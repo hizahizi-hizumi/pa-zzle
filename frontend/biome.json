@@ -1582,6 +1582,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
@@ -1655,6 +1656,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
@@ -1718,6 +1720,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
@@ -1791,6 +1794,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
@@ -1863,6 +1867,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
@@ -1940,6 +1945,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
@@ -2016,6 +2022,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
@@ -2089,6 +2096,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
@@ -2162,6 +2170,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
@@ -2225,6 +2234,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
@@ -2298,6 +2308,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
@@ -2370,6 +2381,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
@@ -2447,6 +2459,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
@@ -2523,6 +2536,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
@@ -2596,6 +2610,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
@@ -2669,6 +2684,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
@@ -2732,6 +2748,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
@@ -2805,6 +2822,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
@@ -2877,6 +2895,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
@@ -2954,6 +2973,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
@@ -3030,6 +3050,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
@@ -3103,6 +3124,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
@@ -3176,6 +3198,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
@@ -3239,6 +3262,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
@@ -3312,6 +3336,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
@@ -3384,6 +3409,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
@@ -3461,6 +3487,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
@@ -3537,6 +3564,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
@@ -3610,6 +3638,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
@@ -3683,6 +3712,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
@@ -3746,6 +3776,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
@@ -3819,6 +3850,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
@@ -3891,6 +3923,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
@@ -3968,6 +4001,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
@@ -4044,6 +4078,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
@@ -4117,6 +4152,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
@@ -4190,6 +4226,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
@@ -4253,6 +4290,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
@@ -4326,6 +4364,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
@@ -4398,6 +4437,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
@@ -4475,6 +4515,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
@@ -4551,6 +4592,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
@@ -5638,6 +5680,7 @@
                       "@/games/light-up/**",
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
@@ -5711,6 +5754,7 @@
                       "@/games/light-up/**",
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
@@ -5774,6 +5818,7 @@
                       "@/games/light-up/**",
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
@@ -5847,6 +5892,7 @@
                       "@/games/light-up/**",
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
@@ -5919,6 +5965,7 @@
                       "@/games/light-up/**",
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
@@ -5996,6 +6043,7 @@
                       "@/games/light-up/**",
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
@@ -6072,6 +6120,7 @@
                       "@/games/light-up/**",
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
@@ -6094,6 +6143,485 @@
                       "@/games/magic-square/problem/generation/**",
                       "@/games/magic-square/play-record",
                       "@/games/magic-square/diagnostics"
+                    ],
+                    "message": "[dependency/game-play-layer] play は ui・tutorial・生成内部・記録接続・診断接続へ逆依存しない。"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/games/make-24/**/*.{ts,tsx}"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["./**", "../**"],
+                    "message": "[dependency/absolute-import] frontend/src 内の内部参照は @/... の絶対 import を使う。"
+                  },
+                  {
+                    "group": ["@/../**", "@/**/../**", "@/**/./**", "@/**//**"],
+                    "message": "[dependency/canonical-import] @/ の内部参照には . や .. を含めず、正規パスを使う。"
+                  },
+                  {
+                    "group": ["bun", "bun:*"],
+                    "message": "[test-runtime/bun-import] frontend/src は Bun 固有モジュールへ依存しない。"
+                  },
+                  {
+                    "group": [
+                      "@/app/**",
+                      "@/features/**",
+                      "@/views/**",
+                      "@/pages/**",
+                      "@/router"
+                    ],
+                    "message": "[dependency/concrete-game-boundary] ゲーム固有の処理はアプリ統合・記録UI・画面合成・ルートへ逆依存しない。"
+                  },
+                  {
+                    "group": [
+                      "@/games/bridges/**",
+                      "@/games/fukumenzan/**",
+                      "@/games/hakoiri-musume/**",
+                      "@/games/hitofude-puzzle/**",
+                      "@/games/ice-floor-maze/**",
+                      "@/games/light-up/**",
+                      "@/games/magic-square/**",
+                      "@/games/minesweeper/**",
+                      "@/games/nanpure/**",
+                      "@/games/parking-jam/**",
+                      "@/games/reflection/**",
+                      "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
+                      "@/games/takuzu/**",
+                      "@/games/tsume-shogi/**",
+                      "@/games/water-sort/**"
+                    ],
+                    "message": "[dependency/cross-game-boundary] concrete game 同士を直接依存させない。"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "src/games/make-24/play-record.ts",
+        "src/games/make-24/play-record.test.ts",
+        "src/games/make-24/play-attempt.ts",
+        "src/games/make-24/ui/play-record-display.ts",
+        "src/games/make-24/ui/play-record-display.test.ts"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["./**", "../**"],
+                    "message": "[dependency/absolute-import] frontend/src 内の内部参照は @/... の絶対 import を使う。"
+                  },
+                  {
+                    "group": ["@/../**", "@/**/../**", "@/**/./**", "@/**//**"],
+                    "message": "[dependency/canonical-import] @/ の内部参照には . や .. を含めず、正規パスを使う。"
+                  },
+                  {
+                    "group": ["bun", "bun:*"],
+                    "message": "[test-runtime/bun-import] frontend/src は Bun 固有モジュールへ依存しない。"
+                  },
+                  {
+                    "group": [
+                      "@/app/**",
+                      "@/features/**",
+                      "!@/features/records/play-record",
+                      "!@/features/records/play-record-definition",
+                      "!@/features/records/play-attempt",
+                      "!@/features/records/ui/play-record-display",
+                      "@/views/**",
+                      "@/pages/**",
+                      "@/router"
+                    ],
+                    "message": "[dependency/concrete-game-boundary] ゲーム固有の処理はアプリ統合・記録UI・画面合成・ルートへ逆依存しない。"
+                  },
+                  {
+                    "group": [
+                      "@/games/bridges/**",
+                      "@/games/fukumenzan/**",
+                      "@/games/hakoiri-musume/**",
+                      "@/games/hitofude-puzzle/**",
+                      "@/games/ice-floor-maze/**",
+                      "@/games/light-up/**",
+                      "@/games/magic-square/**",
+                      "@/games/minesweeper/**",
+                      "@/games/nanpure/**",
+                      "@/games/parking-jam/**",
+                      "@/games/reflection/**",
+                      "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
+                      "@/games/takuzu/**",
+                      "@/games/tsume-shogi/**",
+                      "@/games/water-sort/**"
+                    ],
+                    "message": "[dependency/cross-game-boundary] concrete game 同士を直接依存させない。"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/games/make-24/puzzle/**/*.{ts,tsx}"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["./**", "../**"],
+                    "message": "[dependency/absolute-import] frontend/src 内の内部参照は @/... の絶対 import を使う。"
+                  },
+                  {
+                    "group": ["@/../**", "@/**/../**", "@/**/./**", "@/**//**"],
+                    "message": "[dependency/canonical-import] @/ の内部参照には . や .. を含めず、正規パスを使う。"
+                  },
+                  {
+                    "group": ["bun", "bun:*"],
+                    "message": "[test-runtime/bun-import] frontend/src は Bun 固有モジュールへ依存しない。"
+                  },
+                  {
+                    "group": [
+                      "@/app/**",
+                      "@/features/**",
+                      "@/views/**",
+                      "@/pages/**",
+                      "@/router"
+                    ],
+                    "message": "[dependency/concrete-game-boundary] ゲーム固有の処理はアプリ統合・記録UI・画面合成・ルートへ逆依存しない。"
+                  },
+                  {
+                    "group": [
+                      "@/games/bridges/**",
+                      "@/games/fukumenzan/**",
+                      "@/games/hakoiri-musume/**",
+                      "@/games/hitofude-puzzle/**",
+                      "@/games/ice-floor-maze/**",
+                      "@/games/light-up/**",
+                      "@/games/magic-square/**",
+                      "@/games/minesweeper/**",
+                      "@/games/nanpure/**",
+                      "@/games/parking-jam/**",
+                      "@/games/reflection/**",
+                      "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
+                      "@/games/takuzu/**",
+                      "@/games/tsume-shogi/**",
+                      "@/games/water-sort/**"
+                    ],
+                    "message": "[dependency/cross-game-boundary] concrete game 同士を直接依存させない。"
+                  },
+                  {
+                    "group": [
+                      "@/games/make-24/problem/**",
+                      "@/games/make-24/session/**",
+                      "@/games/make-24/play/**",
+                      "@/games/make-24/tutorial/**",
+                      "@/games/make-24/ui/**"
+                    ],
+                    "message": "[dependency/game-puzzle-layer] puzzle は problem・session・play・tutorial・ui へ依存しない。"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/games/make-24/problem/**/*.{ts,tsx}"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["./**", "../**"],
+                    "message": "[dependency/absolute-import] frontend/src 内の内部参照は @/... の絶対 import を使う。"
+                  },
+                  {
+                    "group": ["@/../**", "@/**/../**", "@/**/./**", "@/**//**"],
+                    "message": "[dependency/canonical-import] @/ の内部参照には . や .. を含めず、正規パスを使う。"
+                  },
+                  {
+                    "group": ["bun", "bun:*"],
+                    "message": "[test-runtime/bun-import] frontend/src は Bun 固有モジュールへ依存しない。"
+                  },
+                  {
+                    "group": [
+                      "@/app/**",
+                      "@/features/**",
+                      "@/views/**",
+                      "@/pages/**",
+                      "@/router"
+                    ],
+                    "message": "[dependency/concrete-game-boundary] ゲーム固有の処理はアプリ統合・記録UI・画面合成・ルートへ逆依存しない。"
+                  },
+                  {
+                    "group": [
+                      "@/games/bridges/**",
+                      "@/games/fukumenzan/**",
+                      "@/games/hakoiri-musume/**",
+                      "@/games/hitofude-puzzle/**",
+                      "@/games/ice-floor-maze/**",
+                      "@/games/light-up/**",
+                      "@/games/magic-square/**",
+                      "@/games/minesweeper/**",
+                      "@/games/nanpure/**",
+                      "@/games/parking-jam/**",
+                      "@/games/reflection/**",
+                      "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
+                      "@/games/takuzu/**",
+                      "@/games/tsume-shogi/**",
+                      "@/games/water-sort/**"
+                    ],
+                    "message": "[dependency/cross-game-boundary] concrete game 同士を直接依存させない。"
+                  },
+                  {
+                    "group": [
+                      "@/games/make-24/session/**",
+                      "@/games/make-24/play/**",
+                      "@/games/make-24/tutorial/**",
+                      "@/games/make-24/ui/**"
+                    ],
+                    "message": "[dependency/game-problem-layer] problem は session・play・tutorial・ui へ依存しない。"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/games/make-24/session/**/*.{ts,tsx}"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["./**", "../**"],
+                    "message": "[dependency/absolute-import] frontend/src 内の内部参照は @/... の絶対 import を使う。"
+                  },
+                  {
+                    "group": ["@/../**", "@/**/../**", "@/**/./**", "@/**//**"],
+                    "message": "[dependency/canonical-import] @/ の内部参照には . や .. を含めず、正規パスを使う。"
+                  },
+                  {
+                    "group": ["bun", "bun:*"],
+                    "message": "[test-runtime/bun-import] frontend/src は Bun 固有モジュールへ依存しない。"
+                  },
+                  {
+                    "group": [
+                      "@/app/**",
+                      "@/features/**",
+                      "@/views/**",
+                      "@/pages/**",
+                      "@/router"
+                    ],
+                    "message": "[dependency/concrete-game-boundary] ゲーム固有の処理はアプリ統合・記録UI・画面合成・ルートへ逆依存しない。"
+                  },
+                  {
+                    "group": [
+                      "@/games/bridges/**",
+                      "@/games/fukumenzan/**",
+                      "@/games/hakoiri-musume/**",
+                      "@/games/hitofude-puzzle/**",
+                      "@/games/ice-floor-maze/**",
+                      "@/games/light-up/**",
+                      "@/games/magic-square/**",
+                      "@/games/minesweeper/**",
+                      "@/games/nanpure/**",
+                      "@/games/parking-jam/**",
+                      "@/games/reflection/**",
+                      "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
+                      "@/games/takuzu/**",
+                      "@/games/tsume-shogi/**",
+                      "@/games/water-sort/**"
+                    ],
+                    "message": "[dependency/cross-game-boundary] concrete game 同士を直接依存させない。"
+                  },
+                  {
+                    "group": [
+                      "@/games/make-24/problem/generation/**",
+                      "@/games/make-24/difficulty",
+                      "@/games/make-24/score",
+                      "@/games/make-24/play/**",
+                      "@/games/make-24/tutorial/**",
+                      "@/games/make-24/ui/**",
+                      "@/games/make-24/play-record",
+                      "@/features/records/**",
+                      "react*"
+                    ],
+                    "message": "[dependency/game-session-layer] session は生成内部・難易度分類・採点・play・tutorial・保存・React・ui へ依存しない。"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/games/make-24/tutorial/**/*.{ts,tsx}"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["./**", "../**"],
+                    "message": "[dependency/absolute-import] frontend/src 内の内部参照は @/... の絶対 import を使う。"
+                  },
+                  {
+                    "group": ["@/../**", "@/**/../**", "@/**/./**", "@/**//**"],
+                    "message": "[dependency/canonical-import] @/ の内部参照には . や .. を含めず、正規パスを使う。"
+                  },
+                  {
+                    "group": ["bun", "bun:*"],
+                    "message": "[test-runtime/bun-import] frontend/src は Bun 固有モジュールへ依存しない。"
+                  },
+                  {
+                    "group": [
+                      "@/app/**",
+                      "@/features/**",
+                      "@/views/**",
+                      "@/pages/**",
+                      "@/router"
+                    ],
+                    "message": "[dependency/concrete-game-boundary] ゲーム固有の処理はアプリ統合・記録UI・画面合成・ルートへ逆依存しない。"
+                  },
+                  {
+                    "group": [
+                      "@/games/bridges/**",
+                      "@/games/fukumenzan/**",
+                      "@/games/hakoiri-musume/**",
+                      "@/games/hitofude-puzzle/**",
+                      "@/games/ice-floor-maze/**",
+                      "@/games/light-up/**",
+                      "@/games/magic-square/**",
+                      "@/games/minesweeper/**",
+                      "@/games/nanpure/**",
+                      "@/games/parking-jam/**",
+                      "@/games/reflection/**",
+                      "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
+                      "@/games/takuzu/**",
+                      "@/games/tsume-shogi/**",
+                      "@/games/water-sort/**"
+                    ],
+                    "message": "[dependency/cross-game-boundary] concrete game 同士を直接依存させない。"
+                  },
+                  {
+                    "group": [
+                      "@/games/make-24/problem/generation/**",
+                      "@/games/make-24/difficulty",
+                      "@/games/make-24/score",
+                      "@/games/make-24/play/**",
+                      "@/games/make-24/ui/**",
+                      "@/games/make-24/play-record",
+                      "@/features/records/**",
+                      "react*"
+                    ],
+                    "message": "[dependency/game-tutorial-layer] tutorial は生成内部・難易度分類・採点・play・保存・React・ui へ依存しない。"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/games/make-24/play/**/*.{ts,tsx}"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["./**", "../**"],
+                    "message": "[dependency/absolute-import] frontend/src 内の内部参照は @/... の絶対 import を使う。"
+                  },
+                  {
+                    "group": ["@/../**", "@/**/../**", "@/**/./**", "@/**//**"],
+                    "message": "[dependency/canonical-import] @/ の内部参照には . や .. を含めず、正規パスを使う。"
+                  },
+                  {
+                    "group": ["bun", "bun:*"],
+                    "message": "[test-runtime/bun-import] frontend/src は Bun 固有モジュールへ依存しない。"
+                  },
+                  {
+                    "group": [
+                      "@/app/**",
+                      "@/features/**",
+                      "@/views/**",
+                      "@/pages/**",
+                      "@/router"
+                    ],
+                    "message": "[dependency/concrete-game-boundary] ゲーム固有の処理はアプリ統合・記録UI・画面合成・ルートへ逆依存しない。"
+                  },
+                  {
+                    "group": [
+                      "@/games/bridges/**",
+                      "@/games/fukumenzan/**",
+                      "@/games/hakoiri-musume/**",
+                      "@/games/hitofude-puzzle/**",
+                      "@/games/ice-floor-maze/**",
+                      "@/games/light-up/**",
+                      "@/games/magic-square/**",
+                      "@/games/minesweeper/**",
+                      "@/games/nanpure/**",
+                      "@/games/parking-jam/**",
+                      "@/games/reflection/**",
+                      "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
+                      "@/games/takuzu/**",
+                      "@/games/tsume-shogi/**",
+                      "@/games/water-sort/**"
+                    ],
+                    "message": "[dependency/cross-game-boundary] concrete game 同士を直接依存させない。"
+                  },
+                  {
+                    "group": [
+                      "@/games/make-24/ui/**",
+                      "@/games/make-24/tutorial/**",
+                      "@/games/make-24/problem/generation/**",
+                      "@/games/make-24/play-record",
+                      "@/games/make-24/diagnostics"
                     ],
                     "message": "[dependency/game-play-layer] play は ui・tutorial・生成内部・記録接続・診断接続へ逆依存しない。"
                   }
@@ -6146,6 +6674,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
                       "@/games/parking-jam/**",
@@ -6219,6 +6748,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
                       "@/games/parking-jam/**",
@@ -6282,6 +6812,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
                       "@/games/parking-jam/**",
@@ -6355,6 +6886,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
                       "@/games/parking-jam/**",
@@ -6427,6 +6959,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
                       "@/games/parking-jam/**",
@@ -6504,6 +7037,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
                       "@/games/parking-jam/**",
@@ -6580,6 +7114,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
                       "@/games/parking-jam/**",
@@ -6653,6 +7188,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nurikabe/**",
                       "@/games/parking-jam/**",
@@ -6726,6 +7262,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nurikabe/**",
                       "@/games/parking-jam/**",
@@ -6789,6 +7326,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nurikabe/**",
                       "@/games/parking-jam/**",
@@ -6862,6 +7400,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nurikabe/**",
                       "@/games/parking-jam/**",
@@ -6934,6 +7473,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nurikabe/**",
                       "@/games/parking-jam/**",
@@ -7011,6 +7551,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nurikabe/**",
                       "@/games/parking-jam/**",
@@ -7087,6 +7628,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nurikabe/**",
                       "@/games/parking-jam/**",
@@ -7667,6 +8209,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
@@ -7740,6 +8283,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
@@ -7803,6 +8347,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
@@ -7876,6 +8421,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
@@ -7948,6 +8494,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
@@ -8025,6 +8572,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
@@ -8101,6 +8649,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
@@ -8174,6 +8723,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
@@ -8247,6 +8797,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
@@ -8310,6 +8861,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
@@ -8383,6 +8935,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
@@ -8455,6 +9008,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
@@ -8532,6 +9086,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
@@ -8608,6 +9163,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
@@ -9695,6 +10251,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
@@ -9768,6 +10325,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
@@ -9831,6 +10389,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
@@ -9904,6 +10463,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
@@ -9976,6 +10536,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
@@ -10053,6 +10614,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
@@ -10129,6 +10691,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
@@ -10202,6 +10765,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
@@ -10275,6 +10839,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
@@ -10338,6 +10903,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
@@ -10411,6 +10977,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
@@ -10483,6 +11050,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
@@ -10560,6 +11128,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
@@ -10636,6 +11205,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
@@ -10709,6 +11279,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
@@ -10782,6 +11353,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
@@ -10845,6 +11417,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
@@ -10918,6 +11491,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
@@ -10990,6 +11564,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
@@ -11067,6 +11642,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
@@ -11143,6 +11719,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
@@ -11216,6 +11793,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
@@ -11289,6 +11867,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
@@ -11352,6 +11931,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
@@ -11425,6 +12005,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
@@ -11497,6 +12078,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
@@ -11574,6 +12156,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
@@ -11650,6 +12233,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
@@ -11723,6 +12307,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
@@ -11796,6 +12381,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
@@ -11859,6 +12445,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
@@ -11932,6 +12519,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
@@ -12004,6 +12592,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
@@ -12081,6 +12670,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
@@ -12157,6 +12747,7 @@
                       "@/games/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
+                      "@/games/make-24/**",
                       "@/games/minesweeper/**",
                       "@/games/nanpure/**",
                       "@/games/nurikabe/**",
@@ -12227,6 +12818,8 @@
                       "@/app/game-integration/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/app/game-integration/magic-square/**",
+                      "@/games/make-24/**",
+                      "@/app/game-integration/make-24/**",
                       "@/games/minesweeper/**",
                       "@/app/game-integration/minesweeper/**",
                       "@/games/nanpure/**",
@@ -12300,6 +12893,8 @@
                       "@/app/game-integration/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/app/game-integration/magic-square/**",
+                      "@/games/make-24/**",
+                      "@/app/game-integration/make-24/**",
                       "@/games/minesweeper/**",
                       "@/app/game-integration/minesweeper/**",
                       "@/games/nanpure/**",
@@ -12373,6 +12968,8 @@
                       "@/app/game-integration/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/app/game-integration/magic-square/**",
+                      "@/games/make-24/**",
+                      "@/app/game-integration/make-24/**",
                       "@/games/minesweeper/**",
                       "@/app/game-integration/minesweeper/**",
                       "@/games/nanpure/**",
@@ -12446,6 +13043,8 @@
                       "@/app/game-integration/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/app/game-integration/magic-square/**",
+                      "@/games/make-24/**",
+                      "@/app/game-integration/make-24/**",
                       "@/games/minesweeper/**",
                       "@/app/game-integration/minesweeper/**",
                       "@/games/nanpure/**",
@@ -12519,6 +13118,8 @@
                       "@/app/game-integration/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/app/game-integration/magic-square/**",
+                      "@/games/make-24/**",
+                      "@/app/game-integration/make-24/**",
                       "@/games/minesweeper/**",
                       "@/app/game-integration/minesweeper/**",
                       "@/games/nanpure/**",
@@ -12592,6 +13193,8 @@
                       "@/app/game-integration/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/app/game-integration/magic-square/**",
+                      "@/games/make-24/**",
+                      "@/app/game-integration/make-24/**",
                       "@/games/minesweeper/**",
                       "@/app/game-integration/minesweeper/**",
                       "@/games/nanpure/**",
@@ -12811,6 +13414,73 @@
                       "@/app/game-integration/line-connect/**",
                       "@/games/loop-puzzle/**",
                       "@/app/game-integration/loop-puzzle/**",
+                      "@/games/make-24/**",
+                      "@/app/game-integration/make-24/**",
+                      "@/games/minesweeper/**",
+                      "@/app/game-integration/minesweeper/**",
+                      "@/games/nanpure/**",
+                      "@/app/game-integration/nanpure/**",
+                      "@/games/parking-jam/**",
+                      "@/app/game-integration/parking-jam/**",
+                      "@/games/reflection/**",
+                      "@/app/game-integration/reflection/**",
+                      "@/games/slide-puzzle/**",
+                      "@/app/game-integration/slide-puzzle/**",
+                      "@/games/solitaire/**",
+                      "@/app/game-integration/solitaire/**",
+                      "@/games/takuzu/**",
+                      "@/app/game-integration/takuzu/**",
+                      "@/games/tsume-shogi/**",
+                      "@/app/game-integration/tsume-shogi/**",
+                      "@/games/water-sort/**",
+                      "@/app/game-integration/water-sort/**"
+                    ],
+                    "message": "[dependency/cross-game-boundary] concrete game 同士を直接依存させない。"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/app/game-integration/make-24/**/*.{ts,tsx}"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["./**", "../**"],
+                    "message": "[dependency/absolute-import] frontend/src 内の内部参照は @/... の絶対 import を使う。"
+                  },
+                  {
+                    "group": ["@/../**", "@/**/../**", "@/**/./**", "@/**//**"],
+                    "message": "[dependency/canonical-import] @/ の内部参照には . や .. を含めず、正規パスを使う。"
+                  },
+                  {
+                    "group": ["bun", "bun:*"],
+                    "message": "[test-runtime/bun-import] frontend/src は Bun 固有モジュールへ依存しない。"
+                  },
+                  {
+                    "group": [
+                      "@/games/bridges/**",
+                      "@/app/game-integration/bridges/**",
+                      "@/games/fukumenzan/**",
+                      "@/app/game-integration/fukumenzan/**",
+                      "@/games/hakoiri-musume/**",
+                      "@/app/game-integration/hakoiri-musume/**",
+                      "@/games/hitofude-puzzle/**",
+                      "@/app/game-integration/hitofude-puzzle/**",
+                      "@/games/ice-floor-maze/**",
+                      "@/app/game-integration/ice-floor-maze/**",
+                      "@/games/light-up/**",
+                      "@/app/game-integration/light-up/**",
+                      "@/games/magic-square/**",
+                      "@/app/game-integration/magic-square/**",
                       "@/games/minesweeper/**",
                       "@/app/game-integration/minesweeper/**",
                       "@/games/nanpure/**",
@@ -12886,6 +13556,8 @@
                       "@/app/game-integration/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/app/game-integration/magic-square/**",
+                      "@/games/make-24/**",
+                      "@/app/game-integration/make-24/**",
                       "@/games/nanpure/**",
                       "@/app/game-integration/nanpure/**",
                       "@/games/nurikabe/**",
@@ -12959,6 +13631,8 @@
                       "@/app/game-integration/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/app/game-integration/magic-square/**",
+                      "@/games/make-24/**",
+                      "@/app/game-integration/make-24/**",
                       "@/games/minesweeper/**",
                       "@/app/game-integration/minesweeper/**",
                       "@/games/nurikabe/**",
@@ -13105,6 +13779,8 @@
                       "@/app/game-integration/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/app/game-integration/magic-square/**",
+                      "@/games/make-24/**",
+                      "@/app/game-integration/make-24/**",
                       "@/games/minesweeper/**",
                       "@/app/game-integration/minesweeper/**",
                       "@/games/nanpure/**",
@@ -13178,6 +13854,8 @@
                       "@/app/game-integration/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/app/game-integration/magic-square/**",
+                      "@/games/make-24/**",
+                      "@/app/game-integration/make-24/**",
                       "@/games/minesweeper/**",
                       "@/app/game-integration/minesweeper/**",
                       "@/games/nanpure/**",
@@ -13397,6 +14075,8 @@
                       "@/app/game-integration/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/app/game-integration/magic-square/**",
+                      "@/games/make-24/**",
+                      "@/app/game-integration/make-24/**",
                       "@/games/minesweeper/**",
                       "@/app/game-integration/minesweeper/**",
                       "@/games/nanpure/**",
@@ -13470,6 +14150,8 @@
                       "@/app/game-integration/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/app/game-integration/magic-square/**",
+                      "@/games/make-24/**",
+                      "@/app/game-integration/make-24/**",
                       "@/games/minesweeper/**",
                       "@/app/game-integration/minesweeper/**",
                       "@/games/nanpure/**",
@@ -13543,6 +14225,8 @@
                       "@/app/game-integration/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/app/game-integration/magic-square/**",
+                      "@/games/make-24/**",
+                      "@/app/game-integration/make-24/**",
                       "@/games/minesweeper/**",
                       "@/app/game-integration/minesweeper/**",
                       "@/games/nanpure/**",
@@ -13616,6 +14300,8 @@
                       "@/app/game-integration/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/app/game-integration/magic-square/**",
+                      "@/games/make-24/**",
+                      "@/app/game-integration/make-24/**",
                       "@/games/minesweeper/**",
                       "@/app/game-integration/minesweeper/**",
                       "@/games/nanpure/**",
@@ -13689,6 +14375,8 @@
                       "@/app/game-integration/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/app/game-integration/magic-square/**",
+                      "@/games/make-24/**",
+                      "@/app/game-integration/make-24/**",
                       "@/games/minesweeper/**",
                       "@/app/game-integration/minesweeper/**",
                       "@/games/nanpure/**",
