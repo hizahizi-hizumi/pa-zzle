@@ -171,6 +171,66 @@ describe("LineConnectBoard", () => {
     });
   });
 
+  describe("画面を送れる盤面の場合", () => {
+    let element: HTMLElement;
+
+    beforeEach(() => {
+      element = renderBoard({ touchScrollLock: "threads" });
+    });
+
+    function getTouchLock(cell: number): HTMLElement | null {
+      return element.querySelector<HTMLElement>(
+        `[data-touch-lock-cell="${cell}"]`,
+      );
+    }
+
+    test("丸・線・しつけ糸の上だけで、画面を送らせないこと", () => {
+      const locked = Array.from(
+        element.querySelectorAll("[data-touch-lock-cell]"),
+        (lock) => Number(lock.getAttribute("data-touch-lock-cell")),
+      ).toSorted((left, right) => left - right);
+
+      expect(locked).toEqual([0, 2, 3, 4, 6, 7, 11]);
+    });
+
+    test("画面を送らせない所から、指でなぞれること", () => {
+      fireEvent.pointerDown(getTouchLock(4)!, atCell(4));
+      fireEvent.pointerMove(element, atCell(5));
+
+      expect(callbacks.onBeginStroke).toHaveBeenCalledExactlyOnceWith(4);
+      expect(callbacks.onTraceStroke).toHaveBeenCalledOnce();
+    });
+
+    test("ほかのマスでは、指を離したときに押した操作として伝えること", () => {
+      fireEvent.pointerDown(element, atCell(5));
+      const beganBeforeRelease = callbacks.onBeginStroke.mock.calls.length;
+      fireEvent.pointerUp(element, atCell(5));
+
+      expect(beganBeforeRelease).toBe(0);
+      expect(callbacks.onBeginStroke).toHaveBeenCalledExactlyOnceWith(5);
+      expect(callbacks.onEndStroke).toHaveBeenCalledOnce();
+    });
+
+    test("ほかのマスに置いた指で画面を送り始めたら、押したことにしないこと", () => {
+      fireEvent.pointerDown(element, atCell(5));
+      fireEvent.pointerCancel(element, atCell(5));
+      fireEvent.pointerUp(element, atCell(5));
+
+      expect(callbacks.onBeginStroke).not.toHaveBeenCalled();
+    });
+
+    test("画面を送らせない所だけで、touchstart の既定の動作を止めること", () => {
+      const onThread = createEvent.touchStart(getTouchLock(4)!);
+      const onEmptyCell = createEvent.touchStart(element);
+      fireEvent(getTouchLock(4)!, onThread);
+      fireEvent(element, onEmptyCell);
+
+      expect([onThread.defaultPrevented, onEmptyCell.defaultPrevented]).toEqual(
+        [true, false],
+      );
+    });
+  });
+
   describe("操作を受けない盤面の場合", () => {
     let element: HTMLElement;
 

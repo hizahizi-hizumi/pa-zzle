@@ -1,4 +1,5 @@
 import {
+  type CSSProperties,
   type PointerEvent as ReactPointerEvent,
   useEffect,
   useRef,
@@ -13,6 +14,7 @@ import {
 import { LINE_CONNECT_DISPLAY_NAME } from "@/games/line-connect/display-name";
 import type { LineConnectPlayNotice } from "@/games/line-connect/play/use-line-connect-play";
 import {
+  getLineConnectCellPosition,
   type LineConnectBoard as LineConnectBoardState,
   listLineConnectCells,
 } from "@/games/line-connect/puzzle/board";
@@ -34,6 +36,7 @@ import {
   findLineConnectPressedCell,
   getLineConnectGripShift,
 } from "@/games/line-connect/ui/board/pressed-cell";
+import { cn } from "@/lib/utils";
 
 type LineConnectBoardProps = {
   board: LineConnectBoardState;
@@ -44,6 +47,7 @@ type LineConnectBoardProps = {
   interactionDisabled: boolean;
   /** チュートリアルが、次に線を通すマスとして印を付けるマス。 */
   markedCells?: readonly number[];
+  touchScrollLock?: LineConnectTouchScrollLock;
   onBeginStroke: (cell: number) => void;
   onTraceStroke: (steps: readonly BoardTraceStep[]) => void;
   onEndStroke: () => void;
@@ -52,12 +56,42 @@ type LineConnectBoardProps = {
   onClearAnimationComplete: () => void;
 };
 
+/**
+ * 指で画面を送らせない所。`"threads"` は、丸と引いた糸の上だけで止め、ほかのマスは押す操作だけを受ける。
+ * 盤面を並べて縦に送る画面で使う。
+ */
+export type LineConnectTouchScrollLock = "board" | "threads";
+
+const TOUCH_TARGET_MIN_PX = 44;
+
+const TOUCH_LOCK_ATTRIBUTE = "data-touch-lock-cell";
+
+function isTouchLockTarget(target: EventTarget | null): boolean {
+  return target instanceof Element && target.hasAttribute(TOUCH_LOCK_ATTRIBUTE);
+}
+
+function getTouchLockStyle(
+  board: LineConnectBoardState,
+  cell: number,
+): CSSProperties {
+  const { row, column } = getLineConnectCellPosition(board, cell);
+  return {
+    left: `${((column + 0.5) / board.width) * 100}%`,
+    top: `${((row + 0.5) / board.height) * 100}%`,
+    width: `max(${100 / board.width}%, ${TOUCH_TARGET_MIN_PX}px)`,
+    height: `max(${100 / board.height}%, ${TOUCH_TARGET_MIN_PX}px)`,
+  };
+}
+
 type FingerDrag = {
   pointerId: number;
   point: BoardPoint;
   cell: number;
   gripShift: BoardPoint;
 };
+
+/** 画面を送るためかもしれない、置いたばかりの指。 */
+type PendingTouchPress = { pointerId: number; cell: number };
 
 export function LineConnectBoard({
   board,
@@ -67,6 +101,7 @@ export function LineConnectBoard({
   clearing,
   interactionDisabled,
   markedCells = [],
+  touchScrollLock = "board",
   onBeginStroke,
   onTraceStroke,
   onEndStroke,
@@ -78,6 +113,7 @@ export function LineConnectBoard({
   const boardRef = useRef<HTMLDivElement>(null);
   const figureRef = useRef<SVGSVGElement>(null);
   const dragRef = useRef<FingerDrag | null>(null);
+  const pendingTouchPressRef = useRef<PendingTouchPress | null>(null);
   const lines = getLineConnectShownLines(board, drawing);
   const bastings = getLineConnectShownBastings(board, drawing);
   const heldHead = findLineConnectHeldHead(board, drawing);
@@ -92,13 +128,15 @@ export function LineConnectBoard({
       return;
     }
     function preventDefault(event: TouchEvent) {
-      event.preventDefault();
+      if (touchScrollLock === "board" || isTouchLockTarget(event.target)) {
+        event.preventDefault();
+      }
     }
     boardElement.addEventListener("touchstart", preventDefault, {
       passive: false,
     });
     return () => boardElement.removeEventListener("touchstart", preventDefault);
-  }, []);
+  }, [touchScrollLock]);
 
   useNoticeAnimation(figureRef, notice);
 
@@ -137,6 +175,14 @@ export function LineConnectBoard({
     }
     // マウスの選択やドラッグを始めない。
     event.preventDefault();
+    if (
+      event.pointerType === "touch" &&
+      touchScrollLock === "threads" &&
+      !isTouchLockTarget(event.target)
+    ) {
+      pendingTouchPressRef.current = { pointerId: event.pointerId, cell };
+      return;
+    }
     event.currentTarget.setPointerCapture?.(event.pointerId);
     const gripShift = getLineConnectGripShift(board, cell, point);
     dragRef.current = {
@@ -175,13 +221,32 @@ export function LineConnectBoard({
     return true;
   }
 
+  function takePendingTouchPress(
+    event: ReactPointerEvent<HTMLDivElement>,
+  ): PendingTouchPress | null {
+    const pending = pendingTouchPressRef.current;
+    if (pending?.pointerId !== event.pointerId) {
+      return null;
+    }
+    pendingTouchPressRef.current = null;
+    return pending;
+  }
+
   function handlePointerUp(event: ReactPointerEvent<HTMLDivElement>) {
+    const pending = takePendingTouchPress(event);
+    if (pending !== null) {
+      onBeginStroke(pending.cell);
+      onEndStroke();
+      return;
+    }
     if (takeDrag(event)) {
       onEndStroke();
     }
   }
 
+  // 画面を送り始めると、ブラウザが指を取って pointercancel を送る。
   function handlePointerCancel(event: ReactPointerEvent<HTMLDivElement>) {
+    takePendingTouchPress(event);
     if (takeDrag(event)) {
       onCancelStroke();
     }
@@ -196,12 +261,26 @@ export function LineConnectBoard({
     onEndStroke();
   }
 
+  const touchLockCells =
+    touchScrollLock === "threads" && !interactionDisabled
+      ? [
+          ...new Set([
+            ...board.pairs.flat(),
+            ...lines.flat(2),
+            ...bastings.flat(),
+          ]),
+        ]
+      : [];
+
   return (
     <div
       ref={boardRef}
       role="group"
       aria-label={`${LINE_CONNECT_DISPLAY_NAME}盤面 ${height}行${width}列`}
-      className="relative size-full touch-none select-none [-webkit-touch-callout:none]"
+      className={cn(
+        "relative size-full select-none [-webkit-touch-callout:none]",
+        touchScrollLock === "board" && "touch-none",
+      )}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
@@ -247,6 +326,15 @@ export function LineConnectBoard({
           />
         ))}
       </div>
+      {touchLockCells.map((cell) => (
+        <span
+          key={cell}
+          aria-hidden="true"
+          {...{ [TOUCH_LOCK_ATTRIBUTE]: cell }}
+          className="absolute -translate-1/2 touch-none"
+          style={getTouchLockStyle(board, cell)}
+        />
+      ))}
     </div>
   );
 }
