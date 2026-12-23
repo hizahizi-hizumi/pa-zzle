@@ -26,7 +26,10 @@ describe("getTentsScoreCriteria", () => {
       "60点から、外したテント1個につき5点、続けて外した2個目からは1個につき1点を減らす。",
     );
     expect(accuracy?.description).toContain(
-      "テントを張ってほかのマスか「盤面を戻す」を押した後に消えたテントの数",
+      "張った直後と外した直後に続けて押すか「待った」で戻した分は数えない。",
+    );
+    expect(accuracy?.description).toContain(
+      "その後は「待った」や「盤面を戻す」で消えても数える。",
     );
   });
 
