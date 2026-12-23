@@ -2,7 +2,8 @@ import type { CSSProperties } from "react";
 
 /**
  * 盤面の色と、その意味。
- * `cord` はつながったことと、選んでいる数字が続く先。`cord-bright` は1本の道が完成したこと。`separated` は続く数字が離れていること。`focus` はキーボードの居場所。
+ * `cord` はつながったことと、選んでいる数字が続く先。`cord-bright` は1本の道が完成したこと。`separated` は続く数字が離れていること。
+ * `focus` はキーボードの居場所で、配色によらず明るい盤の上に出すので、明るい配色の `ring` と同じ色にする。
  */
 export const numberSnakeTone = {
   ground: "#d5ddd8",
@@ -15,7 +16,7 @@ export const numberSnakeTone = {
   cord: "#0f7285",
   "cord-bright": "#19a7bd",
   separated: "#b93a26",
-  focus: "#6a35b5",
+  focus: "#484848",
 } as const;
 
 export type NumberSnakeToneName = keyof typeof numberSnakeTone;

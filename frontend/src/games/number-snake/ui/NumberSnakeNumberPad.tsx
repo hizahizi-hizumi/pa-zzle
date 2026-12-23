@@ -14,7 +14,11 @@ import {
 } from "@/games/number-snake/puzzle/board";
 import { hasModifierKey } from "@/games/number-snake/ui/board/keyboard-input";
 import { NumberSnakeBead } from "@/games/number-snake/ui/NumberSnakeBead";
-import { getNumberPadScrollLeft } from "@/games/number-snake/ui/NumberSnakeNumberPad/number-pad-scroll";
+import { findNumberInAdjacentRow } from "@/games/number-snake/ui/NumberSnakeNumberPad/adjacent-row-number";
+import {
+  getNumberPadGap,
+  getNumberPadScrollLeft,
+} from "@/games/number-snake/ui/NumberSnakeNumberPad/number-pad-scroll";
 import { numberSnakeToneStyle } from "@/games/number-snake/ui/number-snake-tone";
 import { cn } from "@/lib/utils";
 
@@ -25,14 +29,19 @@ type NumberSnakeNumberPadProps = {
   interactionDisabled: boolean;
   /** `beside-on-wide` は、広い画面では盤面の横に全部を並べ、置いた数字の場所は空けておく。 */
   placement?: "below" | "beside-on-wide";
-  /** 押しを数字へ通す物にする。 */
+  /** 押しを数字へ通す物にする。数字の下へはみ出しても切れない。 */
   numberOverlays?: ReadonlyMap<number, ReactNode>;
   onSelectNumber: (number: number) => void;
 };
 
-const numberSteps: Readonly<Record<string, number>> = {
+const numberSteps: Readonly<Record<string, 1 | -1>> = {
   ArrowLeft: -1,
   ArrowRight: 1,
+};
+
+const rowSteps: Readonly<Record<string, 1 | -1>> = {
+  ArrowUp: -1,
+  ArrowDown: 1,
 };
 
 /** 縦のホイールしか無いマウスでも、横に並んだ数字を送れるようにする。 */
@@ -59,6 +68,28 @@ export function NumberSnakeNumberPad({
   const unplacedNumbers = listUnplacedNumberSnakeNumbers(numbers);
   const unplaced = new Set(unplacedNumbers);
 
+  // 選んでいる数字の位置は間隔で決まるので、送る前に測る。
+  useLayoutEffect(() => {
+    const scroller = scrollerRef.current;
+    if (!scroller) {
+      return;
+    }
+    const element = scroller;
+    function fitGap(): void {
+      element.style.setProperty(
+        "--number-pad-gap",
+        `${getNumberPadGap(element.clientWidth)}px`,
+      );
+    }
+    fitGap();
+    if (typeof ResizeObserver === "undefined") {
+      return;
+    }
+    const observer = new ResizeObserver(fitGap);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
   useLayoutEffect(() => {
     const numbersChanged = shownNumbersRef.current !== numbers;
     shownNumbersRef.current = numbers;
@@ -76,82 +107,110 @@ export function NumberSnakeNumberPad({
     }
   }, [selectedNumber, numbers]);
 
+  function findNumberByKey(key: string, from: number): number | null {
+    const step = numberSteps[key];
+    if (step !== undefined) {
+      return unplacedNumbers[unplacedNumbers.indexOf(from) + step] ?? null;
+    }
+    const rowStep = rowSteps[key];
+    return rowStep === undefined
+      ? null
+      : findNumberInAdjacentRow(
+          [...buttonRefs.current].map(([number, button]) => ({
+            number,
+            left: button.offsetLeft,
+            top: button.offsetTop,
+          })),
+          from,
+          rowStep,
+        );
+  }
+
   function handleKeyDown(event: ReactKeyboardEvent<HTMLElement>): void {
-    const step = numberSteps[event.key];
-    if (
-      interactionDisabled ||
-      step === undefined ||
-      selectedNumber === null ||
-      hasModifierKey(event)
-    ) {
+    const next =
+      interactionDisabled || selectedNumber === null || hasModifierKey(event)
+        ? null
+        : findNumberByKey(event.key, selectedNumber);
+    if (next === null) {
       return;
     }
     event.preventDefault();
-    const next =
-      unplacedNumbers[unplacedNumbers.indexOf(selectedNumber) + step];
-    if (next !== undefined) {
-      onSelectNumber(next);
-      buttonRefs.current.get(next)?.focus({ preventScroll: true });
-    }
+    onSelectNumber(next);
+    buttonRefs.current.get(next)?.focus({ preventScroll: true });
   }
 
   return (
     <div
-      ref={scrollerRef}
-      role="group"
-      aria-label="並んだ数字"
       className={cn(
-        "relative flex h-14 w-full touch-manipulation select-none items-center gap-1 overflow-x-auto overscroll-x-contain rounded-full bg-(--bead-tray) px-2 shadow-[inset_0_2px_4px_rgb(70_45_10/0.35)] [-webkit-touch-callout:none] [scrollbar-width:none]",
-        beside &&
-          "lg:h-auto lg:flex-wrap lg:content-start lg:rounded-[1.75rem] lg:p-3",
+        "h-14 w-full rounded-full bg-(--bead-tray) shadow-[inset_0_2px_4px_rgb(70_45_10/0.35)]",
+        beside && "lg:h-auto lg:rounded-[1.75rem]",
       )}
       style={numberSnakeToneStyle}
-      onKeyDown={handleKeyDown}
-      onWheel={scrollByWheel}
     >
-      {listUnplacedNumberSnakeNumbers(board.givens).map((number) => {
-        if (!unplaced.has(number)) {
+      <div
+        ref={scrollerRef}
+        role="group"
+        aria-label="並んだ数字"
+        className={cn(
+          "relative flex touch-manipulation select-none items-center gap-(--number-pad-gap) overflow-x-auto overscroll-x-contain px-2 [-webkit-touch-callout:none] [scrollbar-width:none]",
+          // 横へ送るために切り落とす範囲を、数字の下へはみ出す物の分だけ下へ広げる。
+          numberOverlays
+            ? "h-[calc(100%+1.25rem)] rounded-t-[1.75rem] pb-5"
+            : "h-full rounded-full",
+          beside &&
+            "lg:h-auto lg:flex-wrap lg:content-start lg:gap-1 lg:overflow-visible lg:rounded-none lg:p-3",
+        )}
+        onKeyDown={handleKeyDown}
+        onWheel={scrollByWheel}
+      >
+        {listUnplacedNumberSnakeNumbers(board.givens).map((number) => {
+          if (!unplaced.has(number)) {
+            return (
+              beside && (
+                <span
+                  key={number}
+                  aria-hidden="true"
+                  className="hidden size-11 shrink-0 items-center justify-center lg:flex"
+                >
+                  <span className="size-5 rounded-full bg-(--bead-hollow) shadow-[inset_0_1px_2px_rgb(70_45_10/0.4)]" />
+                </span>
+              )
+            );
+          }
+          const selected = number === selectedNumber;
           return (
-            beside && (
+            <button
+              key={number}
+              ref={(element) => {
+                if (element) {
+                  buttonRefs.current.set(number, element);
+                } else {
+                  buttonRefs.current.delete(number);
+                }
+              }}
+              type="button"
+              aria-label={String(number)}
+              aria-pressed={selected}
+              tabIndex={selected ? 0 : -1}
+              disabled={interactionDisabled}
+              className="group relative size-11 shrink-0 rounded-full text-lg outline-none"
+              {...getTapHandlers(() => onSelectNumber(number))}
+            >
+              <NumberSnakeBead
+                number={number}
+                given={false}
+                separated={false}
+                ringed={selected}
+              />
               <span
-                key={number}
                 aria-hidden="true"
-                className="hidden size-11 shrink-0 items-center justify-center lg:flex"
-              >
-                <span className="size-5 rounded-full bg-(--bead-hollow) shadow-[inset_0_1px_2px_rgb(70_45_10/0.4)]" />
-              </span>
-            )
+                className="pointer-events-none absolute -inset-[3px] rounded-[24%] inset-ring-(--bead-focus) group-focus-visible:inset-ring-3"
+              />
+              {numberOverlays?.get(number)}
+            </button>
           );
-        }
-        const selected = number === selectedNumber;
-        return (
-          <button
-            key={number}
-            ref={(element) => {
-              if (element) {
-                buttonRefs.current.set(number, element);
-              } else {
-                buttonRefs.current.delete(number);
-              }
-            }}
-            type="button"
-            aria-label={String(number)}
-            aria-pressed={selected}
-            tabIndex={selected ? 0 : -1}
-            disabled={interactionDisabled}
-            className="relative size-11 shrink-0 rounded-full text-lg outline-none focus-visible:outline-3 focus-visible:outline-(--bead-focus)"
-            {...getTapHandlers(() => onSelectNumber(number))}
-          >
-            <NumberSnakeBead
-              number={number}
-              given={false}
-              separated={false}
-              ringed={selected}
-            />
-            {numberOverlays?.get(number)}
-          </button>
-        );
-      })}
+        })}
+      </div>
     </div>
   );
 }

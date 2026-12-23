@@ -1,4 +1,7 @@
-import { getNumberPadScrollLeft } from "@/games/number-snake/ui/NumberSnakeNumberPad/number-pad-scroll";
+import {
+  getNumberPadGap,
+  getNumberPadScrollLeft,
+} from "@/games/number-snake/ui/NumberSnakeNumberPad/number-pad-scroll";
 
 /** 幅 300px の欄を 100px 送った所に、幅 40px の数字がある。 */
 const view = { scrollLeft: 100, viewWidth: 300, numberWidth: 40 };
@@ -23,4 +26,21 @@ describe("getNumberPadScrollLeft", () => {
 
     expect(scrollLeft).toBe(expected);
   });
+});
+
+describe("getNumberPadGap", () => {
+  const viewWidths = [288, 343, 361, 398, 608];
+
+  test.each(viewWidths)(
+    "幅 %i px の欄で、右の端の数字が途中まで見えること",
+    (viewWidth) => {
+      const pitch = getNumberPadGap(viewWidth) + 44;
+      const lastLeft = 8 + Math.floor((viewWidth - 8) / pitch) * pitch;
+      const shownWidth = viewWidth - lastLeft;
+
+      expect(pitch).toBeGreaterThan(44);
+      expect(shownWidth).toBeGreaterThan(8);
+      expect(shownWidth).toBeLessThan(36);
+    },
+  );
 });
