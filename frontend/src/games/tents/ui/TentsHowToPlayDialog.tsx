@@ -170,7 +170,7 @@ export function TentsHowToPlayDialog({
         <>
           <HowToPlayRule
             text="どの木にも/上下左右の/どこかに/テントを/1つ/張ります。"
-            note="木1本と/テント1つで/1組に/なります。/1本の木に/2つ/張ると/赤く/なります。"
+            note="木1本と/テント1つで/1組に/なります。/1本の木に/張れる/テントは/1つだけです。"
             examples={renderExamples(pairExamples)}
           />
           <HowToPlayRule

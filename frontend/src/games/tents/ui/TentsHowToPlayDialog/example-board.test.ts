@@ -57,11 +57,11 @@ function playHints(example: TentsRuleExample, count: number): TentsFigureState {
 
 describe("judgeTentsExample", () => {
   const initialCases = [
-    ["木の隣に1つ張った例", pairExamples[0], ["allowed", null, null]],
+    ["まだ張っていない木の例", pairExamples[0], ["incomplete", null, null]],
     ["斜めにも張った例", pairExamples[1], ["disallowed", "treeless", null]],
     ["下の木にもう1つある例", sharedTentExamples[0], ["allowed", null, null]],
     ["左の木にもう1つある例", sharedTentExamples[1], ["allowed", null, null]],
-    ["離して張った例", spacingExamples[0], ["allowed", null, null]],
+    ["1つだけ張った例", spacingExamples[0], ["incomplete", null, null]],
     [
       "くっつけて張った例",
       spacingExamples[1],
@@ -87,11 +87,7 @@ describe("judgeTentsExample", () => {
   );
 
   const hintCases = [
-    [
-      "木の隣に1つ張った例",
-      pairExamples[0],
-      [["disallowed", "same-tree", null]],
-    ],
+    ["まだ張っていない木の例", pairExamples[0], [["allowed", null, null]]],
     ["斜めにも張った例", pairExamples[1], [["allowed", null, null]]],
     [
       "下の木にもう1つある例",
@@ -109,7 +105,7 @@ describe("judgeTentsExample", () => {
         ["allowed", null, null],
       ],
     ],
-    ["離して張った例", spacingExamples[0], [["disallowed", "touching", null]]],
+    ["1つだけ張った例", spacingExamples[0], [["allowed", null, null]]],
     [
       "くっつけて張った例",
       spacingExamples[1],
@@ -160,10 +156,13 @@ describe("judgeTentsExample", () => {
 
   const changedCases = [
     [
-      "木からテントを外すと、途中になること",
+      "1本の木に2つ張ると、組にならないこと",
       pairExamples[0],
-      [[3, "grass"]],
-      ["incomplete", null, null],
+      [
+        [3, "tent"],
+        [5, "tent"],
+      ],
+      ["disallowed", "same-tree", null],
     ],
     [
       "どの木も組になった後にもう1つ張ると、盤面に赤い所が無いので途中とすること",
@@ -251,16 +250,25 @@ describe("isTentsExampleSolved", () => {
 describe("hasTentsExampleDelayedMarkAppeared", () => {
   test("外の数字を出さない例では、見えない数字の変わり目を待たないこと", () => {
     const example = pairExamples[0];
-    const before = placeTentsExampleCell(
-      createTentsExampleState(example),
-      3,
-      "grass",
-    );
+    const before = createTentsExampleState(example);
 
     const appeared = hasTentsExampleDelayedMarkAppeared(
       example,
       before,
-      createTentsExampleState(example),
+      placeTentsExampleCell(before, 3, "tent"),
+    );
+
+    expect(appeared).toBe(false);
+  });
+
+  test("0 の行と列は薄くしないので、多すぎる所から数字どおりに戻るのを待たないこと", () => {
+    const example = countExamples[0];
+    const initial = createTentsExampleState(example);
+
+    const appeared = hasTentsExampleDelayedMarkAppeared(
+      example,
+      placeTentsExampleCell(initial, 8, "tent"),
+      placeTentsExampleCell(initial, 8, "grass"),
     );
 
     expect(appeared).toBe(false);

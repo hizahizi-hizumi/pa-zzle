@@ -66,7 +66,7 @@ function press(cellIndex: number): TentsExampleHint {
 }
 
 export const pairExamples: TentsRuleExamplePair = [
-  { rule: "pair", rows: ["...", "AT.", "..."], hints: [press(5)] },
+  { rule: "pair", rows: ["...", ".T.", "..."], hints: [press(3)] },
   { rule: "pair", rows: ["A..", ".TA", "..."], hints: [press(0)] },
 ];
 
@@ -87,7 +87,7 @@ export const sharedTentExamples: TentsRuleExamplePair = [
 ];
 
 export const spacingExamples: TentsRuleExamplePair = [
-  { rule: "spacing", rows: ["TA.", "..T", "T.A"], hints: [press(3)] },
+  { rule: "spacing", rows: ["TA.", "..T", "T.."], hints: [press(8)] },
   { rule: "spacing", rows: ["TA.", "A.T", "T.."], hints: [press(3), press(7)] },
 ];
 

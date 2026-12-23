@@ -268,8 +268,10 @@ export function hasTentsExampleDelayedMarkAppeared(
     ) ||
     (answerRows !== undefined &&
       [...nextView.rows, ...nextView.columns].some(
-        ({ state }, line) =>
-          state !== "short" && state !== previousLines[line]?.state,
+        ({ state, tentCount }, line) =>
+          // 0 は最初から数字どおりなので、盤面は薄くしない。
+          (state === "over" || (state === "exact" && tentCount > 0)) &&
+          state !== previousLines[line]?.state,
       ))
   );
 }

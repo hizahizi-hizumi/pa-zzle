@@ -133,21 +133,72 @@ function getResetButton(): HTMLButtonElement {
 }
 
 describe("TouchableRuleExample", () => {
-  describe("木の隣に1つ張った例の場合", () => {
+  describe("まだ張っていない木の例の場合", () => {
     beforeEach(() => {
       renderExample(pairExamples[0]);
     });
 
-    test("触る前は組になると言い、手がかりを出し、元に戻せず、外の数字を出さないこと", () => {
+    test("触る前は途中と言い、手がかりを出し、元に戻せず、外の数字を出さないこと", () => {
       const caption = readCaption();
 
-      expect(caption).toBe("組になる");
-      expect(readHintedCells()).toBe("5");
+      expect(caption).toBe("途中");
+      expect(readHintedCells()).toBe("3");
       expect(getResetButton().disabled).toBe(true);
       expect(screen.queryAllByRole("img")).toEqual([]);
     });
 
-    test("手がかりを押すと、本番と同じ音でテントを張り、赤くなるのを待ってから組にならないわけを言うこと", () => {
+    test("手がかりを押すと、本番と同じ音でテントを張り、組になると言うこと", () => {
+      pressHint();
+
+      const caption = readCaption();
+
+      expect(caption).toBe("組になる");
+      expect(listPlayedSounds()).toEqual(["tent-pitched"]);
+      expect(readHintedCells()).toBeNull();
+    });
+
+    test("触った後に元に戻すと、最初の姿・判定・手がかりに戻ること", () => {
+      pressHint();
+      fireEvent.click(getResetButton());
+
+      const caption = readCaption();
+
+      expect(caption).toBe("途中");
+      expect(
+        screen.getByRole("button", { name: "2行1列 空き地" }),
+      ).toBeDefined();
+      expect(readHintedCells()).toBe("3");
+      expect(getResetButton().disabled).toBe(true);
+    });
+
+    test("押し続けて最初の姿に戻すと、手がかりも戻り、元に戻すボタンを押せなくなること", () => {
+      press(/^2行1列/);
+      press(/^2行1列/);
+      press(/^2行1列/);
+
+      const hinted = readHintedCells();
+
+      expect(hinted).toBe("3");
+      expect(getResetButton().disabled).toBe(true);
+    });
+
+    test("木を押しても、変えず音も鳴らさないこと", () => {
+      press(/^2行2列/);
+
+      const sounds = listPlayedSounds();
+
+      expect(sounds).toEqual([]);
+      expect(getResetButton().disabled).toBe(true);
+    });
+  });
+
+  describe("木の隣に1つ張った後の場合", () => {
+    beforeEach(() => {
+      renderExample(pairExamples[0]);
+      pressHint();
+    });
+
+    test("同じ木の反対側にも張ると、赤くなるのを待ってから、組にならないわけを言うこと", () => {
       press(/^2行3列/);
       const beforeDelay = readCaption();
       waitForMarks();
@@ -159,43 +210,6 @@ describe("TouchableRuleExample", () => {
         "組にならない・木1本に2つ以上",
       ]);
       expect(listViolatedCells()).toEqual(["2行1列", "2行3列"]);
-      expect(listPlayedSounds()).toEqual(["tent-pitched"]);
-      expect(readHintedCells()).toBeNull();
-    });
-
-    test("触った後に元に戻すと、最初の姿・判定・手がかりに戻ること", () => {
-      press(/^2行3列/);
-      waitForMarks();
-      fireEvent.click(getResetButton());
-
-      const caption = readCaption();
-
-      expect(caption).toBe("組になる");
-      expect(
-        screen.getByRole("button", { name: "2行3列 空き地" }),
-      ).toBeDefined();
-      expect(readHintedCells()).toBe("5");
-      expect(getResetButton().disabled).toBe(true);
-    });
-
-    test("押し続けて最初の姿に戻すと、手がかりも戻り、元に戻すボタンを押せなくなること", () => {
-      press(/^2行3列/);
-      press(/^2行3列/);
-      press(/^2行3列/);
-
-      const hinted = readHintedCells();
-
-      expect(hinted).toBe("5");
-      expect(getResetButton().disabled).toBe(true);
-    });
-
-    test("木を押しても、変えず音も鳴らさないこと", () => {
-      press(/^2行2列/);
-
-      const sounds = listPlayedSounds();
-
-      expect(sounds).toEqual([]);
-      expect(getResetButton().disabled).toBe(true);
     });
   });
 
@@ -267,20 +281,15 @@ describe("TouchableRuleExample", () => {
     );
   });
 
-  test("離して張った例は、手がかりを押すと、待ってからくっついていると言うこと", () => {
+  test("1つだけ張った例は、手がかりを押すと、離れていると言うこと", () => {
     renderExample(spacingExamples[0]);
-    const before = [readCaption(), listHiddenVerdicts()];
+    const before = readCaption();
     pressHint();
-    waitForMarks();
 
     const after = [readCaption(), listHiddenVerdicts(), listViolatedCells()];
 
-    expect(before).toEqual(["離れている", ["くっついている", "途中"]]);
-    expect(after).toEqual([
-      "くっついている",
-      ["離れている", "途中"],
-      ["1行2列", "2行1列"],
-    ]);
+    expect(before).toBe("途中");
+    expect(after).toEqual(["離れている", ["くっついている", "途中"], []]);
   });
 
   test("くっつけて張った例は、テントが1つになると途中、離して張り直すと離れていると言うこと", () => {
