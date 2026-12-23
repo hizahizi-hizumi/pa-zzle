@@ -1,4 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+} from "react";
 
 import { TutorialCrossFadeIntroScene } from "@/components/TutorialCrossFadeIntroScene";
 import { TutorialCue } from "@/components/TutorialCue";
@@ -10,10 +16,7 @@ import {
 } from "@/components/TutorialOverlay";
 import pictogramSvg from "@/games/make-24/assets/pictogram.svg?raw";
 import { MAKE_24_DISPLAY_NAME } from "@/games/make-24/display-name";
-import {
-  type Make24Selection,
-  selectUndoneMake24Card,
-} from "@/games/make-24/play/press";
+import { selectUndoneMake24Card } from "@/games/make-24/play/press";
 import { make24Operators } from "@/games/make-24/puzzle/operator";
 import { isLastMake24CardLeft } from "@/games/make-24/puzzle/rules";
 import type {
@@ -74,6 +77,12 @@ type Make24TutorialProgress = TutorialProgress<
   Make24TutorialBoardState
 >;
 
+/** 示し始めた盤面と、示す手。24へ届く手が無ければ `null` にして「待った」を示す。 */
+type Make24TutorialHint = {
+  progress: Make24TutorialProgress;
+  combination: Make24Combination | null;
+};
+
 type Make24TutorialProps = {
   open: boolean;
   playStart?: TutorialPlayStart;
@@ -88,21 +97,14 @@ const soundProgressByPhase = {
   completed: "result",
 } as const satisfies Record<TutorialPhase, GameProgress>;
 
+/** `Make24CardButton` が選んだ札を浮かせる動きと揃え、できた札の縁に合図の輪郭を重ねる。 */
+const liftedCardClassName =
+  "absolute inset-0 rounded-[inherit] -translate-y-[1.6cqw] scale-[1.03]";
+
 const goalCards = make24Tutorial.goal().cards;
 
 function isSameTarget(left: Make24KeyTarget, right: Make24KeyTarget): boolean {
   return left.kind === right.kind && left.index === right.index;
-}
-
-/** 別の数と記号を選んだままなら、選んだ記号を外す所から示す。 */
-function findHintTarget(
-  combination: Make24Combination,
-  selection: Make24Selection | null,
-): Make24KeyTarget | null {
-  const next = findMake24NextTarget(combination, selection);
-  return next === null && selection?.operator
-    ? { kind: "operator", index: make24Operators.indexOf(selection.operator) }
-    : next;
 }
 
 export function Make24Tutorial({
@@ -119,8 +121,9 @@ export function Make24Tutorial({
     durationMs: number;
     acknowledgedCardIndex: number | null;
   } | null>(null);
-  const [hintedProgress, setHintedProgress] =
-    useState<Make24TutorialProgress | null>(null);
+  const [requestedHint, setRequestedHint] = useState<Make24TutorialHint | null>(
+    null,
+  );
   const keyboardAreaRef = useRef<HTMLElement>(null);
   const [recallId, setRecallId] = useState<number | null>(null);
   const { boardState, phase } = progress;
@@ -178,39 +181,82 @@ export function Make24Tutorial({
     playing && step?.kind === "combine"
       ? findMake24NextTarget(step.combination, selection)
       : null;
-  const hinted = playing && !mustUndo && hintedProgress === progress;
-  const hint = hinted
-    ? step?.kind === "search"
-      ? step.combination
-      : findMake24TutorialHint(boardState.cards, selection?.cardIndex ?? null)
-    : null;
+  const hint =
+    playing && !mustUndo && requestedHint?.progress === progress
+      ? requestedHint
+      : null;
   const pointedTarget =
-    guidedTarget ?? (hint && findHintTarget(hint, selection));
-  const undoPointed = !holding && (mustUndo || (hinted && hint === null));
+    guidedTarget ??
+    (hint?.combination
+      ? findMake24NextTarget(hint.combination, selection)
+      : null);
+  const undoPointed =
+    !holding && (mustUndo || (hint !== null && hint.combination === null));
   const searching = playing && step?.kind === "search" && !mustUndo;
 
+  function showHint(): void {
+    const combination = findMake24TutorialHint(
+      situation,
+      boardState,
+      selection?.cardIndex ?? null,
+    );
+    // 示す手と違う数と記号を選んだままだと続きを押せないので、選び直す所から示す。
+    if (combination && findMake24NextTarget(combination, selection) === null) {
+      input.clearSelection();
+    }
+    setRequestedHint({ progress, combination });
+  }
+
+  const showIdleHint = useEffectEvent(showHint);
+
   // 選びが変わったら、手が止まっていないとみなして待ち直す。
-  // biome-ignore lint/correctness/useExhaustiveDependencies: selection は待ち直すきっかけにだけ使う
+  // biome-ignore lint/correctness/useExhaustiveDependencies: progress と selection は待ち直すきっかけにだけ使う
   useEffect(() => {
-    if (!open || !searching || holding) {
+    if (!open || !searching || holding || hint) {
       return;
     }
-    const timer = window.setTimeout(
-      () => setHintedProgress(progress),
-      SEARCH_IDLE_CUE_DELAY_MS,
-    );
+    const timer = window.setTimeout(showIdleHint, SEARCH_IDLE_CUE_DELAY_MS);
     return () => window.clearTimeout(timer);
-  }, [open, searching, holding, progress, selection]);
+  }, [open, searching, holding, hint, progress, selection]);
+
+  const handleEscape = useEffectEvent((event: KeyboardEvent) => {
+    const { target } = event;
+    if (
+      event.key === "Escape" &&
+      (target === document.body ||
+        (target instanceof Node && keyboardAreaRef.current?.contains(target)))
+    ) {
+      event.stopPropagation();
+    }
+  });
+
+  // Esc はチュートリアルを閉じる操作でもあるので、何か選んでいる間は選びを外すだけにする。
+  // 閉じる操作は document で受けられるので、それより先に window で受ける。
+  const selecting = playing && selection !== null;
+  useEffect(() => {
+    if (!open || !selecting) {
+      return;
+    }
+    window.addEventListener("keydown", handleEscape, { capture: true });
+    return () =>
+      window.removeEventListener("keydown", handleEscape, { capture: true });
+  }, [open, selecting]);
 
   useMake24SoundEffects(input.operation, soundProgressByPhase[phase]);
 
-  /** 押す所が決まっている間は、ほかの所を押しても盤面を変えず、印を濃くし直す。 */
+  /** 押す所が決まっている間は、ほかの所を押しても選びを変えず、印を濃くし直す。 */
   function press(target: Make24KeyTarget, apply: () => void): void {
     if (mustUndo || (guidedTarget && !isSameTarget(guidedTarget, target))) {
       setRecallId((current) => (current ?? -1) + 1);
+      if (isLastMake24CardLeft(boardState.cards)) {
+        apply();
+      }
       return;
     }
     setRecallId(null);
+    if (pointedTarget && !isSameTarget(pointedTarget, target)) {
+      setRequestedHint(null);
+    }
     apply();
   }
 
@@ -246,7 +292,7 @@ export function Make24Tutorial({
 
   function restart(): void {
     input.reset();
-    setHintedProgress(null);
+    setRequestedHint(null);
     setRecallId(null);
     setResultHold(null);
     setProgress(startTutorial(make24Tutorial));
@@ -280,11 +326,13 @@ export function Make24Tutorial({
             target={{ kind: "card", index: acknowledgedCardIndex }}
             cardCount={cardCount}
           >
-            <TutorialCue
-              kind="acknowledgement"
-              id={input.operation?.id ?? 0}
-              ground="dark"
-            />
+            <div className={liftedCardClassName}>
+              <TutorialCue
+                kind="acknowledgement"
+                id={input.operation?.id ?? 0}
+                ground="dark"
+              />
+            </div>
           </KeyTargetOverlay>
         )
       );
@@ -400,8 +448,8 @@ export function Make24Tutorial({
       intro={make24Tutorial.intro}
       recap={make24TutorialRecap}
       message={
-        hinted && step === null
-          ? describeMake24TutorialHint(boardState.cards, hint)
+        hint && step === null
+          ? describeMake24TutorialHint(boardState.cards, hint.combination)
           : getTutorialMessage(make24Tutorial, shownProgress, {
               entry: finish.entry,
               violationSettled: true,
@@ -418,8 +466,8 @@ export function Make24Tutorial({
       onIntroEnd={() => setProgress(finishTutorialIntro)}
       onRestart={handleRestart}
       onRequestHint={
-        playing && step === null && !holding && !mustUndo && !hinted
-          ? () => setHintedProgress(progress)
+        playing && step === null && !holding && !mustUndo && !hint
+          ? showHint
           : null
       }
       renderHowToPlayDialog={(control) => (
