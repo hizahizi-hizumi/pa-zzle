@@ -19,6 +19,8 @@ export const MAKE_24_SPEED_OPERATION_MS = 6_750;
 // 1手目を1つ試して、残り3つで24にできるかを見る時間。意外な数を通る問題ほど、見ても気づきにくい。
 export const MAKE_24_SPEED_PER_FIRST_MOVE_AND_STAGE_MS = 2_500;
 export const MAKE_24_SPEED_ZERO_SCORE_RATIO = 5;
+/** 採点内訳は時間を0.1秒まで見せる。見えている基準時間と、その倍の0点の時間を食い違わせない。 */
+const FULL_SCORE_TIME_STEP_MS = 100;
 
 export type Make24PlayScore = PlayScore<keyof typeof MAKE_24_SCORE_MAXIMUMS>;
 
@@ -32,13 +34,14 @@ export function calculateMake24SpeedFullScoreMs({
   averageFirstMoveMisses,
 }: Make24SolveWorkload): number {
   const triedFirstMoveCount = averageFirstMoveMisses + 1;
-  // 外す回数の平均は割り切れないことがある。記録と自己ベスト差に端数を出さないよう、整数ミリ秒にする。
-  return Math.round(
+  const thinkingMs =
+    triedFirstMoveCount * formStage * MAKE_24_SPEED_PER_FIRST_MOVE_AND_STAGE_MS;
+  const fullScoreMs =
     MAKE_24_SPEED_INITIAL_RECOGNITION_MS +
-      MAKE_24_SPEED_OPERATION_MS +
-      triedFirstMoveCount *
-        formStage *
-        MAKE_24_SPEED_PER_FIRST_MOVE_AND_STAGE_MS,
+    MAKE_24_SPEED_OPERATION_MS +
+    thinkingMs;
+  return (
+    Math.round(fullScoreMs / FULL_SCORE_TIME_STEP_MS) * FULL_SCORE_TIME_STEP_MS
   );
 }
 

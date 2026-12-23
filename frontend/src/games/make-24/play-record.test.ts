@@ -78,7 +78,7 @@ describe("getMake24PlayRecordTimeDelta", () => {
   test("基準時間との差を返すこと", () => {
     const delta = getMake24PlayRecordTimeDelta(record);
 
-    expect(delta).toBe(49_500);
+    expect(delta).toBe(49_450);
   });
 });
 
@@ -174,7 +174,7 @@ describe("restoreMake24RecordedResult", () => {
 describe("make24PlayRecordDefinition", () => {
   const cases = [
     ["play-score", 50],
-    ["time-delta-ms", 49_500],
+    ["time-delta-ms", 49_450],
   ] as const;
 
   test.each(cases)(

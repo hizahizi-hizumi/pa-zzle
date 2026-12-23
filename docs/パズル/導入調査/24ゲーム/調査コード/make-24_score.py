@@ -6,6 +6,7 @@
 """
 
 import json
+import math
 import random
 from fractions import Fraction
 from functools import lru_cache
@@ -28,11 +29,13 @@ CLEAR_SECONDS = CLEAR_PRESSES * PRESS_SECONDS
 
 
 def product_rule(look_around, per_try, ratio):
-    """基準時間＝見渡す秒＋押す秒＋形の段×試す1手目の数×1つを見る秒。"""
-    return lambda stage, misses: (
-        look_around + CLEAR_SECONDS + per_try * stage * (misses + 1),
-        ratio,
-    )
+    """基準時間＝見渡す秒＋押す秒＋形の段×試す1手目の数×1つを見る秒。0.1秒の単位に丸める。"""
+
+    def rule(stage, misses):
+        full = look_around + CLEAR_SECONDS + per_try * stage * (misses + 1)
+        return math.floor(full * 10 + 0.5) / 10, ratio
+
+    return rule
 
 
 # 採点式の案。形の段と1手目を外す回数から、(基準時間の秒, 0点になる倍率) を返す。
