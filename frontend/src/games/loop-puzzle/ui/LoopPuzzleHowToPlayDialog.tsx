@@ -184,7 +184,7 @@ export function LoopPuzzleHowToPlayDialog({
                 </span>
               }
               text={`「${undo}」で/1つ前の盤面に/戻します。/時間は/そのままで/「${undo}」の/回数が/増えます。`}
-              note="なぞって/引いた線は/1回で/全部/取り消せます。/押して/変えた所は/1回ずつ/取り消せます。"
+              note="なぞって/引いた線も/同じ所を/続けて/押した分も/1回で/取り消せます。"
             />
             <HowToPlayMenuOperations operations={menuOperations} />
           </HowToPlaySection>

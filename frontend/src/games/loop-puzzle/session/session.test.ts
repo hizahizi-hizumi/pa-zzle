@@ -141,6 +141,80 @@ describe("undoLoopPuzzleSession", () => {
     expect(session.undoCount).toBe(1);
   });
 
+  test.each([
+    ["線から×に", "forward"],
+    ["×から線に", "backward"],
+  ] as const)(
+    "同じ辺を続けて押して%sした分を、1回で押し始める前に戻すこと",
+    (_, direction) => {
+      const pressed = [1, 1].reduce(
+        (session, edge) =>
+          cycleLoopPuzzleSessionEdge(session, edge, direction, operatedAt),
+        tapped,
+      );
+
+      const session = undoLoopPuzzleSession(pressed);
+
+      expect(session.puzzleState).toEqual(tapped.puzzleState);
+      expect(session.undoCount).toBe(1);
+      expect(session.inputCount).toBe(3);
+    },
+  );
+
+  test("同じ辺を1周押して元の姿に戻ったら、その分を戻すものに残さないこと", () => {
+    const circled = tap(tap(tap(tapped, 1), 1), 1);
+
+    const session = undoLoopPuzzleSession(circled);
+
+    expect(circled.puzzleState).toEqual(tapped.puzzleState);
+    expect(session.puzzleState).toEqual(empty);
+  });
+
+  test("1周した後にもう一度押した分は、新しい操作として戻すこと", () => {
+    const pressed = tap(tap(tap(tap(tapped, 1), 1), 1), 1);
+
+    const session = undoLoopPuzzleSession(pressed);
+
+    expect(session.puzzleState).toEqual(tapped.puzzleState);
+  });
+
+  test.each([
+    [
+      "ほかの辺を押した",
+      (session: LoopPuzzleSession) => tap(session, 2),
+      empty.with(1, "line").with(2, "line"),
+    ],
+    [
+      "なぞった",
+      (session: LoopPuzzleSession) =>
+        endLoopPuzzleSessionStroke(trace(session, [3, 4])),
+      empty.with(1, "line").with(2, "line"),
+    ],
+    [
+      "待ったを押した",
+      (session: LoopPuzzleSession) => undoLoopPuzzleSession(tap(session, 2)),
+      empty.with(1, "line"),
+    ],
+    ["盤面を戻した", restartLoopPuzzleSession, empty],
+  ])(
+    "間に%s後に同じ辺を押した分は、別の操作として戻すこと",
+    (_, operate, expected) => {
+      const pressed = tap(operate(tap(initial, 1)), 1);
+
+      const session = undoLoopPuzzleSession(pressed);
+
+      expect(session.puzzleState).toEqual(expected);
+    },
+  );
+
+  test("なぞりの後に、なぞって引いた辺を押した分は、なぞりとは別に戻すこと", () => {
+    const pressed = tap(traced, 1);
+
+    const session = undoLoopPuzzleSession(pressed);
+
+    expect(session.puzzleState).toEqual(traced.puzzleState);
+  });
+
   describe("戻す操作が無い場合", () => {
     test("session をそのまま返すこと", () => {
       const session = undoLoopPuzzleSession(initial);

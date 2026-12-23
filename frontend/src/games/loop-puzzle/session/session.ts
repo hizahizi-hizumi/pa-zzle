@@ -21,7 +21,10 @@ type LoopPuzzleActiveStroke = {
   edgeStatesBefore: LoopPuzzleEdgeStates;
 };
 
-/** なぞりは、指を離すまで `activeStroke` に持ち、盤面が変わっていれば1回の操作として `history` に積む。 */
+/**
+ * なぞりは、指を離すまで `activeStroke` に持ち、盤面が変わっていれば1回の操作として `history` に積む。
+ * 同じ辺を続けて押した分は、`history` には1回の操作として積む。`repeatedEdge` は、次に押しても同じ操作に含める辺。
+ */
 export type LoopPuzzleSession = GameSession<
   LoopPuzzleProblem,
   LoopPuzzleEdgeStates
@@ -31,6 +34,7 @@ export type LoopPuzzleSession = GameSession<
   undoCount: number;
   history: readonly LoopPuzzleEdgeStates[];
   activeStroke: LoopPuzzleActiveStroke | null;
+  repeatedEdge: number | null;
 };
 
 export type LoopPuzzleSessionResult = {
@@ -57,6 +61,7 @@ export function createLoopPuzzleSessionFromEdgeStates(
     undoCount: 0,
     history: [],
     activeStroke: null,
+    repeatedEdge: null,
   };
 }
 
@@ -74,6 +79,20 @@ export function createLoopPuzzleSession(
 
 /** 操作した時刻。`null` なら、解けてもクリアにせず、そのまま操作を続けられる。 */
 type LoopPuzzleOperatedAt = number | null;
+
+/** 続けて押した辺が押し始める前の姿に戻ったら、待ったで戻すものを残さない。 */
+function recordCycle(
+  { history, puzzleState, repeatedEdge }: LoopPuzzleSession,
+  edge: number,
+  next: LoopPuzzleEdgeStates,
+): Pick<LoopPuzzleSession, "history" | "repeatedEdge"> {
+  if (repeatedEdge !== edge) {
+    return { history: [...history, puzzleState], repeatedEdge: edge };
+  }
+  return history.at(-1)?.[edge] === next[edge]
+    ? { history: history.slice(0, -1), repeatedEdge: null }
+    : { history, repeatedEdge };
+}
 
 function clearIfSolved(
   session: LoopPuzzleSession,
@@ -107,7 +126,7 @@ export function cycleLoopPuzzleSessionEdge(
         {
           ...settled,
           puzzleState,
-          history: [...settled.history, settled.puzzleState],
+          ...recordCycle(settled, edge, puzzleState),
           inputCount: settled.inputCount + 1,
         },
         operatedAt,
@@ -124,6 +143,7 @@ export function beginLoopPuzzleSessionStroke(
   const settled = endLoopPuzzleSessionStroke(session);
   return {
     ...settled,
+    repeatedEdge: null,
     activeStroke: {
       stroke: startLoopPuzzleStroke(dot),
       edgeStatesBefore: settled.puzzleState,
@@ -199,6 +219,7 @@ export function restartLoopPuzzleSession(
     ...endLoopPuzzleSessionStroke(session),
     puzzleState: createEmptyLoopPuzzleEdgeStates(session.problem.board),
     history: [],
+    repeatedEdge: null,
     restartCount: session.restartCount + 1,
   };
 }
@@ -225,6 +246,7 @@ export function undoLoopPuzzleSession(
         ...settled,
         puzzleState: previous,
         history: settled.history.slice(0, -1),
+        repeatedEdge: null,
         undoCount: settled.undoCount + 1,
       };
 }
