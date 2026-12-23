@@ -12,12 +12,15 @@ type ClueButtonProps = {
   overlay?: ReactNode;
 };
 
-/** 帯より外側の余白も、押せる範囲にする。 */
+/**
+ * 帯より外側の余白も、押せる範囲にする。
+ * 離した所をボタンの矩形で確かめるので（`touch-tap.ts`）、擬似要素ではなくボタンそのものを広げる。
+ */
 const outerTapAreaClassNames = {
-  left: "before:-left-2 before:inset-y-0 before:right-0",
-  right: "before:-right-2 before:inset-y-0 before:left-0",
-  top: "before:-top-2 before:inset-x-0 before:bottom-0",
-  bottom: "before:-bottom-2 before:inset-x-0 before:top-0",
+  left: "inset-y-0 right-0 -left-2 pl-2",
+  right: "inset-y-0 -right-2 left-0 pr-2",
+  top: "inset-x-0 -top-2 bottom-0 pt-2",
+  bottom: "inset-x-0 top-0 -bottom-2 pb-2",
 } as const satisfies Record<SkyscrapersSide, string>;
 
 export function ClueButton({ clue, tapHandlers, overlay }: ClueButtonProps) {
@@ -27,18 +30,22 @@ export function ClueButton({ clue, tapHandlers, overlay }: ClueButtonProps) {
       aria-label={getSkyscrapersClueAccessibleName(clue)}
       aria-pressed={clue.viewed}
       className={cn(
-        "relative flex size-full items-center justify-center outline-none before:absolute before:content-[''] focus-visible:outline-2 focus-visible:outline-ring",
+        "group absolute outline-none",
         outerTapAreaClassNames[clue.viewpoint.side],
       )}
       {...tapHandlers}
     >
-      <ClueSign
-        side={clue.viewpoint.side}
-        clue={clue.clue}
-        state={clue.state}
-        viewed={clue.viewed}
-      />
-      {overlay}
+      <span className="relative flex size-full items-center justify-center">
+        <span className="rounded-sm outline-offset-2 outline-ring group-focus-visible:outline-2 group-focus-visible:outline-solid">
+          <ClueSign
+            side={clue.viewpoint.side}
+            clue={clue.clue}
+            state={clue.state}
+            viewed={clue.viewed}
+          />
+        </span>
+        {overlay}
+      </span>
     </button>
   );
 }

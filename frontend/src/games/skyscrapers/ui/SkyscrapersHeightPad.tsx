@@ -64,7 +64,7 @@ export function SkyscrapersHeightPad({
             aria-pressed={entered}
             disabled={disabled}
             className={cn(
-              "relative flex h-14 items-center bg-(--city-lot) active:bg-(--city-lot-on-selected-line) justify-center outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-45",
+              "relative flex h-14 items-center bg-(--city-lot) active:bg-(--city-lot-on-selected-line) justify-center outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-45",
               besideBoardOnWideScreen && "lg:landscape:h-20",
             )}
             {...getTapHandlers(() => onInputHeight(height))}

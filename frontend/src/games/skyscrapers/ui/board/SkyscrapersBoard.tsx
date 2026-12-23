@@ -235,7 +235,7 @@ export function SkyscrapersBoard({
                 aria-label={getSkyscrapersLotAccessibleName(row, column, lot)}
                 aria-pressed={cellIndex === selectedCellIndex}
                 tabIndex={cellIndex === (currentCellIndex ?? 0) ? 0 : -1}
-                className="relative p-[5%] outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring aria-pressed:outline-none"
+                className="relative p-[5%] outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-ring aria-pressed:outline-none"
                 onFocus={() => setFocusedCellIndex(cellIndex)}
                 {...getHandlers(() => onSelectCell(cellIndex))}
               >
@@ -251,6 +251,7 @@ export function SkyscrapersBoard({
         {clues.map((clue) => (
           <div
             key={`${clue.viewpoint.side}:${clue.viewpoint.index}`}
+            className="relative"
             style={getClueArea(range, clue.viewpoint)}
           >
             <ClueButton
