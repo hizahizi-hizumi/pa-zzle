@@ -167,7 +167,6 @@ export type FleetPuzzleDifficultyAssessment = DifficultyAssessment<{
   invalid: NoAssessmentDetail;
 }>;
 
-/** 頭の中で3手先まで進めないと決まらない問題は、試しに置いて確かめる遊びになるので出さない。 */
 const DEEPEST_REASONED_LOOKAHEAD = 2;
 
 type RangedFeature = Exclude<
@@ -221,7 +220,6 @@ export function assessFleetPuzzleDifficulty(
         return { status: "out-of-range", reason: "requires-trial" };
       }
       const features = toAssessedFeatures(scale.size, reading);
-      // 船の長さと数を考えることがこのパズルならではの面白さなので、どのレベルも船の一覧が要り、船が1マスは見えている問題にする。
       const usesFleetAndShownShip =
         reading.requiresFleet && scale.shownShipCellCount > 0;
       const difficulty = usesFleetAndShownShip
