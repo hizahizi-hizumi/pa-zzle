@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { type CSSProperties, useRef, useState } from "react";
 
 import type { PackingPuzzleOperation } from "@/games/packing-puzzle/play/operation";
 import type {
@@ -16,7 +16,7 @@ import { PackingPuzzleCookie } from "@/games/packing-puzzle/ui/board/PackingPuzz
 import { getPieceAccessibleName } from "@/games/packing-puzzle/ui/board/piece-accessible-name";
 import type { PackingPuzzlePieceHandlers } from "@/games/packing-puzzle/ui/board/use-packing-puzzle-input";
 import { PIECE_INDEX_ATTRIBUTE } from "@/games/packing-puzzle/ui/board/use-packing-puzzle-keyboard";
-import type { CookieIcing } from "@/games/packing-puzzle/ui/packing-puzzle-colors";
+import type { CookieDough } from "@/games/packing-puzzle/ui/packing-puzzle-colors";
 import { cn } from "@/lib/utils";
 
 type PackingPuzzlePieceButtonProps = {
@@ -24,7 +24,9 @@ type PackingPuzzlePieceButtonProps = {
   /** 手元の並びでの番号。 */
   trayIndex: number;
   shape: PackingPuzzleShape;
-  icing: CookieIcing;
+  dough: CookieDough;
+  /** 全部詰まった後に締まる動きを始めるまでの時間。詰まっていなければ `null`。 */
+  packedDelayMs: number | null;
   position: PackingPuzzleCell | null;
   placement: PiecePlacement;
   /** 手元にあって運んでいない間だけ渡し、四角の全体で押せるようにする。 */
@@ -45,7 +47,8 @@ export function PackingPuzzlePieceButton({
   pieceIndex,
   trayIndex,
   shape,
-  icing,
+  dough,
+  packedDelayMs,
   position,
   placement,
   slot,
@@ -105,8 +108,17 @@ export function PackingPuzzlePieceButton({
     >
       <span
         ref={faceRef}
-        className="pointer-events-none absolute origin-top-left"
-        style={{ left: shown.x - box.x, top: shown.y - box.y }}
+        className={cn(
+          "pointer-events-none absolute origin-top-left",
+          packedDelayMs !== null && "packing-cookie-packed",
+        )}
+        style={
+          {
+            left: shown.x - box.x,
+            top: shown.y - box.y,
+            "--packing-packed-delay": `${packedDelayMs ?? 0}ms`,
+          } as CSSProperties
+        }
       >
         <span
           ref={turnRef}
@@ -131,8 +143,10 @@ export function PackingPuzzlePieceButton({
           <PackingPuzzleCookie
             shape={shape}
             cellPx={shown.cellPx}
-            icing={icing}
-            lifted={carried}
+            dough={dough}
+            state={
+              carried ? "lifted" : position === null ? "resting" : "packed"
+            }
             pressableByShape={slot === null}
           />
         </span>

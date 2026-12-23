@@ -23,6 +23,17 @@
   }
 }
 
+/* 隣と押し合って、ふくらんで戻る。縮めると、間から紙が見えて詰まっていないように見える。 */
+@keyframes packing-cookie-packed {
+  0%,
+  100% {
+    scale: 1;
+  }
+  45% {
+    scale: 1.05;
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .packing-cookie-arrival {
     animation: packing-cookie-arrival 420ms var(--ease-celebrate) backwards;
@@ -30,5 +41,11 @@
 
   .packing-cookie-nudge {
     animation: packing-cookie-nudge 3.2s var(--ease-standard) 3;
+  }
+
+  /* 最後のクッキーが押し込まれてから始める。 */
+  .packing-cookie-packed > * {
+    animation: packing-cookie-packed 260ms var(--ease-standard)
+      calc(200ms + var(--packing-packed-delay)) backwards;
   }
 }

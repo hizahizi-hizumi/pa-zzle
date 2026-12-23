@@ -13,6 +13,8 @@ const SETTLE_MS = 130;
 const RETURN_MS = 260;
 const REJECTION_SHAKE_MS = 220;
 const TURN_MS = 170;
+/** 着いたクッキーが、すき間に押し込まれて落ち着くまで。 */
+const PRESS_IN_MS = 200;
 /** 動いている間、ほかのクッキーと缶の上に描く。 */
 const MOVING_Z_INDEX = 20;
 
@@ -23,6 +25,13 @@ const rejectionShakeKeyframes: Keyframe[] = [
   { translate: "5px", offset: 0.45 },
   { translate: "-3px", offset: 0.7 },
   { translate: "0px" },
+];
+
+/** 回る動きの `transform` と重ねられるよう、`scale` で縮める。 */
+const pressInKeyframes: Keyframe[] = [
+  { scale: "1.07" },
+  { scale: "0.985", offset: 0.5 },
+  { scale: "1" },
 ];
 
 type CookieMotionOptions = {
@@ -143,6 +152,13 @@ export function useCookieMotion({
     if (rejected) {
       playRejectionShake(turn, rejectionShakeKeyframes, {
         durationMs: REJECTION_SHAKE_MS,
+        easing: MOTION_EASING.standard,
+      });
+    }
+    if (!carried && !rejected && positionKey !== "") {
+      turn.animate(pressInKeyframes, {
+        duration: PRESS_IN_MS,
+        delay: travelMs,
         easing: MOTION_EASING.standard,
       });
     }

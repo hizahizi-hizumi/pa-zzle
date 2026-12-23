@@ -95,8 +95,8 @@ export function createStraightOutlinePath(
     .join("");
 }
 
-/** クッキーの縁の、マスの境からの引っ込みと波1つの幅（1マスを 1 とした長さ）。 */
-export const COOKIE_EDGE_INSET_CELLS = 0.085;
+/** クッキーの縁の、マスの境からの引っ込みと波1つの幅（1マスを 1 とした長さ）。波の先が、ちょうど隣のクッキーに触れる。 */
+export const COOKIE_EDGE_INSET_CELLS = 0.063;
 export const COOKIE_CRINKLE_WIDTH_CELLS = 0.25;
 
 /** 弧の半径を弧の幅の何倍にするか。大きいほど波が浅い。 */

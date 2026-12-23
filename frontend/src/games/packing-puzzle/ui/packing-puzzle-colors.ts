@@ -8,30 +8,18 @@ export const packingPuzzleColors = {
   "tin-print": "#ecc987",
   "tin-paper": "#fffaf0",
   "tin-paper-crease": "#eadfca",
-  sheet: "#767e86",
-  "sheet-lip": "#a3aab0",
+  sheet: "#8b939a",
+  "sheet-paper": "#e9dcc4",
+  "sheet-trace": "#d9c6a3",
   shadow: "rgb(66 40 30 / 0.24)",
+  nest: "rgb(66 40 30 / 0.62)",
   landing: "rgb(66 40 30 / 0.34)",
   blocked: "#a00016",
   "blocked-edge": "#fffaf0",
   focus: "#1b5fd0",
-  dough: "#e6b06a",
-  "dough-baked": "#b87432",
-  "icing-shade": "#b87a3c",
-  "icing-milk": "#fdf0d8",
-  "icing-strawberry": "#f29ea9",
-  "icing-pistachio": "#b3cd86",
-  "icing-cocoa": "#70412f",
-  "icing-blueberry": "#a598d3",
-  "icing-lemon": "#f7d75e",
-  gloss: "rgb(255 255 255 / 0.7)",
-  pearl: "#d3dbe0",
-  "pearl-shade": "rgb(66 40 30 / 0.45)",
-  "cup-card": "#d9b98a",
-  cup: "#a8434d",
-  "cup-pleat": "#c9636b",
-  candy: "#4f2c22",
-  "candy-drizzle": "#f3d9b5",
+  "round-cookie-card": "#dcc29a",
+  "round-cookie-edge": "#a97a48",
+  "round-cookie": "#cfa06a",
 } as const;
 
 export const packingPuzzleColorStyle = Object.fromEntries(
@@ -41,42 +29,117 @@ export const packingPuzzleColorStyle = Object.fromEntries(
   ]),
 ) as CSSProperties;
 
-const icingColorNames = [
-  "icing-strawberry",
-  "icing-milk",
-  "icing-pistachio",
-  "icing-cocoa",
-  "icing-lemon",
-  "icing-blueberry",
-] as const satisfies readonly (keyof typeof packingPuzzleColors)[];
-
-type IcingColorName = (typeof icingColorNames)[number];
-
-export type CookieIcing = {
-  color: IcingColorName;
-  /** 縁に沿って絞った線の色。`null` なら線を絞らない。 */
-  piping: IcingColorName | null;
+export type CookieDough = {
+  /** よく焼けた縁。 */
+  edge: string;
+  /** 縁の内側の、焼き色が薄く付いた帯。 */
+  toasted: string;
+  face: string;
+  /** 1マスに1つ開けた焼き穴。 */
+  hole: string;
+  /** `core`: 真ん中に別の生地を通した。`chips`・`sesame`: 粒を混ぜた。 */
+  mixIn: { type: "core" | "chips" | "sesame"; color: string } | null;
 };
 
-const pipingColorNames: Record<IcingColorName, IcingColorName> = {
-  "icing-strawberry": "icing-milk",
-  "icing-milk": "icing-strawberry",
-  "icing-pistachio": "icing-milk",
-  "icing-cocoa": "icing-milk",
-  "icing-lemon": "icing-cocoa",
-  "icing-blueberry": "icing-milk",
-};
-
-/** 1問の中で見た目が重ならないよう、色を使い切ってから、縁に線を絞ったものへ進む。 */
-export const cookieIcings: readonly CookieIcing[] = [
-  ...icingColorNames.map((color) => ({ color, piping: null })),
-  ...icingColorNames.map((color) => ({
-    color,
-    piping: pipingColorNames[color],
-  })),
+/** 1問の中で見た目が重ならないよう、手元の並びの順に使う。並びの近いものほど、明るさと色を離す。 */
+export const cookieDoughs: readonly CookieDough[] = [
+  // プレーン
+  {
+    edge: "#ad6625",
+    toasted: "#dda052",
+    face: "#f3cd8b",
+    hole: "#b97a35",
+    mixIn: null,
+  },
+  // ココア
+  {
+    edge: "#3f2217",
+    toasted: "#613625",
+    face: "#7d4c38",
+    hole: "#432519",
+    mixIn: null,
+  },
+  // いちご
+  {
+    edge: "#ad6625",
+    toasted: "#e08f74",
+    face: "#f2ada3",
+    hole: "#c06a5a",
+    mixIn: null,
+  },
+  // 抹茶
+  {
+    edge: "#8a5f22",
+    toasted: "#a29a45",
+    face: "#b9c272",
+    hole: "#7d7f35",
+    mixIn: null,
+  },
+  // 黒ごま
+  {
+    edge: "#8a6238",
+    toasted: "#c0a780",
+    face: "#dfd2bb",
+    hole: "#97805f",
+    mixIn: { type: "sesame", color: "#40342c" },
+  },
+  // 紫いも
+  {
+    edge: "#7b4a3a",
+    toasted: "#9a7196",
+    face: "#b797bd",
+    hole: "#77507a",
+    mixIn: null,
+  },
+  // チョコチップ
+  {
+    edge: "#8a4a1c",
+    toasted: "#c07a38",
+    face: "#dc9c57",
+    hole: "#9a5a26",
+    mixIn: { type: "chips", color: "#4a271a" },
+  },
+  // レモン
+  {
+    edge: "#ad6625",
+    toasted: "#ebbd45",
+    face: "#fae382",
+    hole: "#c08f2c",
+    mixIn: null,
+  },
+  // ココアを巻いたプレーン
+  {
+    edge: "#ad6625",
+    toasted: "#dda052",
+    face: "#f7ddac",
+    hole: "#d9a878",
+    mixIn: { type: "core", color: "#7d4c38" },
+  },
+  // ベリー
+  {
+    edge: "#6b2820",
+    toasted: "#a2453f",
+    face: "#c1605a",
+    hole: "#7f332d",
+    mixIn: null,
+  },
+  // かぼちゃ
+  {
+    edge: "#9a4f16",
+    toasted: "#da7f2b",
+    face: "#f0a04a",
+    hole: "#a85a1a",
+    mixIn: null,
+  },
+  // プレーンを巻いた抹茶
+  {
+    edge: "#8a5f22",
+    toasted: "#a29a45",
+    face: "#b9c272",
+    hole: "#b97a35",
+    mixIn: { type: "core", color: "#f7ddac" },
+  },
 ];
 
-export const plainStrawberryIcing: CookieIcing = {
-  color: "icing-strawberry",
-  piping: null,
-};
+export const plainDough = cookieDoughs[0]!;
+export const cocoaDough = cookieDoughs[1]!;

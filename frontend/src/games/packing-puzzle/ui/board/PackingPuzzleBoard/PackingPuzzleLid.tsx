@@ -13,7 +13,10 @@ import {
   LID_SEAT_MS,
 } from "@/games/packing-puzzle/ui/board/clear/clear-timing";
 import { PackingPuzzleCookie } from "@/games/packing-puzzle/ui/board/PackingPuzzleCookie";
-import { plainStrawberryIcing } from "@/games/packing-puzzle/ui/packing-puzzle-colors";
+import {
+  cocoaDough,
+  plainDough,
+} from "@/games/packing-puzzle/ui/packing-puzzle-colors";
 import { MOTION_EASING, prefersReducedMotion } from "@/lib/motion";
 
 type PackingPuzzleLidProps = {
@@ -23,12 +26,33 @@ type PackingPuzzleLidProps = {
   closing: boolean;
 };
 
-const printedCookieShape = createPackingPuzzleShape([
-  { row: 0, column: 0 },
-  { row: 0, column: 1 },
-  { row: 1, column: 0 },
-  { row: 1, column: 1 },
-]);
+/** 蓋に刷った、ぴったりかみ合う2枚のクッキー。 */
+const printedCookies = [
+  {
+    row: 0,
+    column: 0,
+    dough: plainDough,
+    shape: createPackingPuzzleShape([
+      { row: 0, column: 0 },
+      { row: 0, column: 1 },
+      { row: 0, column: 2 },
+      { row: 1, column: 0 },
+      { row: 2, column: 0 },
+    ]),
+  },
+  {
+    row: 1,
+    column: 1,
+    dough: cocoaDough,
+    shape: createPackingPuzzleShape([
+      { row: 0, column: 0 },
+      { row: 0, column: 1 },
+      { row: 1, column: 0 },
+      { row: 1, column: 1 },
+    ]),
+  },
+];
+const PRINTED_SPAN_CELLS = 3;
 
 const LID_LIP_CELLS = 0.1;
 const SPARKLE_MS = 520;
@@ -64,7 +88,7 @@ export function PackingPuzzleLid({
   const width = columnCount + FRAME_RIM_CELLS * 2;
   const height = rowCount + FRAME_RIM_CELLS * 2;
   const medallionRadius = Math.min(width, height) * 0.27;
-  const cookieCellSize = medallionRadius * 0.62;
+  const cookieCellSize = medallionRadius * 0.42;
 
   useLayoutEffect(() => {
     const lid = lidRef.current;
@@ -165,13 +189,19 @@ export function PackingPuzzleLid({
         <g transform={`translate(${width / 2} ${height / 2})`}>
           <circle r={medallionRadius} fill="var(--packing-tin-print)" />
           <circle r={medallionRadius - 0.09} fill="var(--packing-tin-paper)" />
-          <g transform={`translate(${-cookieCellSize} ${-cookieCellSize})`}>
-            <PackingPuzzleCookie
-              shape={printedCookieShape}
-              cellPx={cookieCellSize}
-              icing={plainStrawberryIcing}
-            />
-          </g>
+          {printedCookies.map(({ row, column, dough, shape }) => (
+            <g
+              key={`${row},${column}`}
+              transform={`translate(${(column - PRINTED_SPAN_CELLS / 2) * cookieCellSize} ${(row - PRINTED_SPAN_CELLS / 2) * cookieCellSize})`}
+            >
+              <PackingPuzzleCookie
+                shape={shape}
+                cellPx={cookieCellSize}
+                dough={dough}
+                state="packed"
+              />
+            </g>
+          ))}
         </g>
       </g>
       {closing && (

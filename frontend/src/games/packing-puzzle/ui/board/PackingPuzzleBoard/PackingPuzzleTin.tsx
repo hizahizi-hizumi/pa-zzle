@@ -10,7 +10,7 @@ import {
   TIN_CORNER_RADIUS_CELLS,
 } from "@/games/packing-puzzle/ui/board/board-geometry";
 import { createStraightOutlinePath } from "@/games/packing-puzzle/ui/board/cell-outline";
-import { PackingPuzzleCandyCup } from "@/games/packing-puzzle/ui/board/PackingPuzzleBoard/PackingPuzzleCandyCup";
+import { PackingPuzzleRoundCookie } from "@/games/packing-puzzle/ui/board/PackingPuzzleBoard/PackingPuzzleRoundCookie";
 
 type PackingPuzzleTinProps = {
   frame: PackingPuzzleFrame;
@@ -22,7 +22,7 @@ const TIN_SHADOW_OFFSET_CELLS = { x: 0.08, y: 0.11 } as const;
 const TIN_LIP_CELLS = 0.1;
 const CARD_CORNER_RADIUS_CELLS = 0.1;
 
-/** 紙を敷いた缶。置けないマスには、カップに入った菓子を先に詰めてある。 */
+/** 紙を敷いた缶。置けないマスには、丸いクッキーを先に詰めてある。 */
 export function PackingPuzzleTin({ frame, layout }: PackingPuzzleTinProps) {
   const { rowCount, columnCount, openCells } = frame;
   const tin = getTinRect(layout, frame);
@@ -98,14 +98,14 @@ export function PackingPuzzleTin({ frame, layout }: PackingPuzzleTinProps) {
         <path
           d={createStraightOutlinePath(filledCells, CARD_CORNER_RADIUS_CELLS)}
           fillRule="evenodd"
-          fill="var(--packing-cup-card)"
-          stroke="var(--packing-cup-card)"
+          fill="var(--packing-round-cookie-card)"
+          stroke="var(--packing-round-cookie-card)"
           strokeWidth={CARD_CORNER_RADIUS_CELLS * 2}
           strokeLinejoin="round"
         />
       )}
       {filledCells.map(({ row, column }) => (
-        <PackingPuzzleCandyCup
+        <PackingPuzzleRoundCookie
           key={`${row},${column}`}
           row={row}
           column={column}

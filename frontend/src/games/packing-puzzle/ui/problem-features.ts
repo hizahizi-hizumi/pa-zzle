@@ -13,7 +13,7 @@ import {
 export const packingPuzzleProblemFeatureAxisDisplays = {
   "frame-size": { label: "枠", valueFormat: { kind: "board-size" } },
   "inner-closed-group": {
-    label: "内側のチョコ",
+    label: "内側の丸いクッキー",
     valueFormat: { kind: "count", unit: "か所" },
   },
   "longest-piece": {

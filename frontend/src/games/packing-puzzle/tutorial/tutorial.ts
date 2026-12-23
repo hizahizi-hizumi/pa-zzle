@@ -162,7 +162,7 @@ const steps: readonly PackingPuzzleTutorialStep[] = [
 
 const obstacleHeadlines: Record<PackingPuzzleObstacle, string> = {
   outside: "枠からはみ出しました",
-  "closed-cell": "チョコに重なりました",
+  "closed-cell": "丸いクッキーに重なりました",
   piece: "置いてあるピースに重なりました",
 };
 
@@ -600,11 +600,11 @@ export const packingPuzzleTutorial: Tutorial<
 > = {
   intro: {
     purpose: "枠をピースで埋めるパズルです",
-    goalCaption: "チョコ以外のマスがすべて埋まると完成です",
+    goalCaption: "丸いクッキー以外のマスがすべて埋まると完成です",
   },
   // `fill` は導入の解き終えた盤面で伝えるので、どの手順の始まりにも持たせない。
   rules: [
-    { id: "fill", label: "チョコ以外のマスをすべて埋めます" },
+    { id: "fill", label: "丸いクッキー以外のマスをすべて埋めます" },
     { id: "compare", label: "置いた後に残るすき間を見て置く所を選びます" },
   ],
   steps,
