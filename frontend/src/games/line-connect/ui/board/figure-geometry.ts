@@ -6,6 +6,9 @@ import {
 /** 図の座標。盤面の左上を原点に、マス幅を 1 とする。 */
 export type LineConnectFigurePoint = { x: number; y: number };
 
+/** 布の縁が盤面の外へ出る幅。 */
+export const LINE_CONNECT_CLOTH_MARGIN = 0.18;
+
 /** 糸が曲がるマスで、中心の手前と先のこの長さだけを丸める。 */
 const CORNER_RADIUS = 0.28;
 

@@ -41,7 +41,7 @@ import {
 } from "@/games/line-connect/tutorial/tutorial";
 import type { LineConnectCellCue } from "@/games/line-connect/ui/board/cell-cue";
 import { LineConnectBoard } from "@/games/line-connect/ui/board/LineConnectBoard";
-import { LINE_CONNECT_CLOTH_MARGIN } from "@/games/line-connect/ui/board/LineConnectFigure/LineConnectCloth";
+import { LINE_CONNECT_CLOTH_MARGIN } from "@/games/line-connect/ui/board/figure-geometry";
 import { LineConnectGround } from "@/games/line-connect/ui/LineConnectGround";
 import { LineConnectHowToPlayDialog } from "@/games/line-connect/ui/LineConnectHowToPlayDialog";
 import { LineConnectTutorialRewind } from "@/games/line-connect/ui/LineConnectTutorial/LineConnectTutorialRewind";

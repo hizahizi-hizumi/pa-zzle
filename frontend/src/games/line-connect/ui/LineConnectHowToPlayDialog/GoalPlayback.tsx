@@ -13,8 +13,8 @@ import {
 } from "@/components/HowToPlayGoalFrame";
 import { animateLineConnectNotice } from "@/games/line-connect/ui/board/animate-notice";
 import { playLineConnectClear } from "@/games/line-connect/ui/board/clear/play-line-clear";
+import { LINE_CONNECT_CLOTH_MARGIN } from "@/games/line-connect/ui/board/figure-geometry";
 import { LineConnectFigure } from "@/games/line-connect/ui/board/LineConnectFigure";
-import { LINE_CONNECT_CLOTH_MARGIN } from "@/games/line-connect/ui/board/LineConnectFigure/LineConnectCloth";
 import { goalFigure } from "@/games/line-connect/ui/LineConnectHowToPlayDialog/figure-boards";
 import { getLineConnectFigureStyle } from "@/games/line-connect/ui/LineConnectHowToPlayDialog/figure-size";
 import { listLineConnectGoalFrames } from "@/games/line-connect/ui/LineConnectHowToPlayDialog/goal-frames";

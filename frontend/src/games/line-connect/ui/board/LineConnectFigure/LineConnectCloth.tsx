@@ -1,10 +1,9 @@
 import type { LineConnectBoard } from "@/games/line-connect/puzzle/board";
+import { LINE_CONNECT_CLOTH_MARGIN } from "@/games/line-connect/ui/board/figure-geometry";
 import { LINE_CONNECT_CLOTH_COLOR } from "@/games/line-connect/ui/board/line-colors";
 
 type LineConnectClothProps = Pick<LineConnectBoard, "width" | "height">;
 
-/** 布の縁が盤面の外へ出る幅。マス幅を 1 とする。 */
-export const LINE_CONNECT_CLOTH_MARGIN = 0.18;
 const HEM_MARGIN = 0.1;
 const HEM_COLOR = "#c9bda3";
 const GRID_COLOR = "#d8cdb6";
