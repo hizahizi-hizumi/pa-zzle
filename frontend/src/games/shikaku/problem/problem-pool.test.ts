@@ -9,6 +9,7 @@ import {
   toShikakuPoolEntry,
   toShikakuPooledProblem,
 } from "@/games/shikaku/problem/problem-pool";
+import researchCases from "@/games/shikaku/problem/research-feature-cases.json";
 
 const difficulties = difficultyLevels.map(({ id }) => id);
 
@@ -111,6 +112,16 @@ describe("findShikakuPoolProblemFeatures", () => {
 });
 
 describe("readShikakuEncodedBoardFeatures", () => {
+  test("調査の全問で、盤面・数字の個数・数字の種類が調査の値と同じになること", () => {
+    const features = researchCases.cases.map(({ board }) =>
+      readShikakuEncodedBoardFeatures(board),
+    );
+
+    expect(features).toEqual(
+      researchCases.cases.map(({ features: expected }) => expected),
+    );
+  });
+
   test("行と列の数・数字の個数・違う数字の種類を数えること", () => {
     const features = readShikakuEncodedBoardFeatures("4a./..2/4../...");
 

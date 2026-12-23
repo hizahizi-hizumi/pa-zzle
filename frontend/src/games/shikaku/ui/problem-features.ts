@@ -15,11 +15,11 @@ export const shikakuProblemFeatureAxisDisplays = {
     valueFormat: { kind: "square-board-size" },
   },
   "clue-count": {
-    label: "数字",
+    label: "四角の数",
     valueFormat: { kind: "count", unit: "個", rangeWidth: 2 },
   },
   "clue-kind-count": {
-    label: "数字の種類",
+    label: "四角の大きさ",
     valueFormat: { kind: "count", unit: "種類" },
   },
 } as const satisfies Record<

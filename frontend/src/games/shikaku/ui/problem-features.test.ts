@@ -15,14 +15,14 @@ describe("formatShikakuProblemFeatures", () => {
   ] as const;
 
   test.each(cases)(
-    "%s の盤面の大きさと、数字の個数・種類を示すこと",
+    "%s の盤面の大きさと、四角の数と大きさの種類を示すこと",
     (_, features, boardSize) => {
       const result = formatShikakuProblemFeatures(features);
 
       expect(result).toEqual([
         { label: "盤面", value: boardSize },
-        { label: "数字", value: "14個" },
-        { label: "数字の種類", value: "5種類" },
+        { label: "四角の数", value: "14個" },
+        { label: "四角の大きさ", value: "5種類" },
       ]);
     },
   );
