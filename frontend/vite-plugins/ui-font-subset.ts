@@ -5,7 +5,7 @@ import subsetFont from "subset-font";
 import type { Plugin, Rolldown } from "vite";
 
 const FONT_WEIGHTS = [400, 500, 600, 700] as const;
-const FONTSOURCE_PACKAGE = "@fontsource/m-plus-2";
+export const UI_FONT_PACKAGE = "@fontsource/m-plus-2";
 const PRINTABLE_ASCII = Array.from({ length: 0x7e - 0x20 + 1 }, (_, offset) =>
   String.fromCodePoint(0x20 + offset),
 ).join("");
@@ -45,7 +45,7 @@ export function uiFontSubset({
   const sourceFontsDir = path.join(
     root,
     "node_modules",
-    FONTSOURCE_PACKAGE,
+    UI_FONT_PACKAGE,
     "files",
   );
   let pending: Promise<void> = Promise.resolve();
@@ -241,7 +241,7 @@ async function collectUiText(root: string): Promise<string> {
 async function readFontsourceVersion(root: string): Promise<string> {
   const packageJson = JSON.parse(
     await readFile(
-      path.join(root, "node_modules", FONTSOURCE_PACKAGE, "package.json"),
+      path.join(root, "node_modules", UI_FONT_PACKAGE, "package.json"),
       "utf8",
     ),
   ) as { version: string };
