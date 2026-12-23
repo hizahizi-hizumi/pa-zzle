@@ -10,6 +10,7 @@ import { isNumberSnakeSolved } from "@/games/number-snake/puzzle/rules";
 import {
   advanceNumberSnakeTrace,
   chooseNumberSnakeTraceStep,
+  continuesToSmallerNumberSnakeNumber,
   findNumberSnakeNumberAfterPlacing,
   findNumberSnakeNumberNear,
   type NumberSnakeStep,
@@ -52,6 +53,8 @@ export type NumberSnakeSession = GameSession<
   undoCount: number;
   restartCount: number;
   judgments: NumberSnakeJudgments;
+  /** 続けて置く向きを知るための、直前に置いた数字。選び直す・外す・待ったで途切れたら `null`。 */
+  latestPlacedNumber: number | null;
   history: readonly NumberSnakeSessionSnapshot[];
   trace: NumberSnakeTrace | null;
 };
@@ -69,6 +72,7 @@ function getInitialPuzzleFields({ board }: NumberSnakeProblem) {
     puzzleState: board.givens,
     selectedNumber: findNumberSnakeNumberAfterPlacing(board.givens, 1),
     history: [],
+    latestPlacedNumber: null,
     trace: null,
   } satisfies Partial<NumberSnakeSession>;
 }
@@ -94,12 +98,13 @@ export function createNumberSnakeSession(
 type NumbersChange = {
   numbers: NumberSnakeNumbers;
   selectedNumber: number | null;
+  placedNumber: number | null;
   trace?: NumberSnakeTrace;
 };
 
 function applyNumbers(
   session: NumberSnakeSession,
-  { numbers, selectedNumber, trace }: NumbersChange,
+  { numbers, selectedNumber, placedNumber, trace }: NumbersChange,
   operatedAt: number,
 ): NumberSnakeSession {
   const { size } = session.problem.board;
@@ -114,6 +119,7 @@ function applyNumbers(
     ...session,
     puzzleState: numbers,
     selectedNumber,
+    latestPlacedNumber: placedNumber,
     inputCount: session.inputCount + (continuesTrace ? 0 : 1),
     judgments,
     history: continuesTrace
@@ -138,7 +144,7 @@ function applyNumbers(
     : next;
 }
 
-export function selectNumberSnakeSessionNumber(
+function selectUnplacedNumber(
   session: NumberSnakeSession,
   number: number,
 ): NumberSnakeSession {
@@ -152,15 +158,39 @@ export function selectNumberSnakeSessionNumber(
   return selectable ? { ...session, selectedNumber: number } : session;
 }
 
+export function selectNumberSnakeSessionNumber(
+  session: NumberSnakeSession,
+  number: number,
+): NumberSnakeSession {
+  const selected = selectUnplacedNumber(session, number);
+  return selected === session
+    ? session
+    : { ...selected, latestPlacedNumber: null };
+}
+
+/** 小さい方へ続けて置いていれば、見えている数字を飛ばして、同じ向きの次の数字を選ぶ。 */
+function findNumberAfterPlacing(
+  { latestPlacedNumber }: NumberSnakeSession,
+  numbers: NumberSnakeNumbers,
+  placed: number,
+  traceStep?: NumberSnakeStep,
+): number | null {
+  const goesToSmaller =
+    traceStep === -1 ||
+    (latestPlacedNumber !== null &&
+      continuesToSmallerNumberSnakeNumber(numbers, latestPlacedNumber, placed));
+  return goesToSmaller
+    ? findNumberSnakeNumberNear(numbers, placed, -1)
+    : findNumberSnakeNumberAfterPlacing(numbers, placed);
+}
+
 function selectNumberNear(
   session: NumberSnakeSession,
   from: number,
   step: NumberSnakeStep,
 ): NumberSnakeSession {
   const next = findNumberSnakeNumberNear(session.puzzleState, from, step);
-  return next === null
-    ? session
-    : selectNumberSnakeSessionNumber(session, next);
+  return next === null ? session : selectUnplacedNumber(session, next);
 }
 
 function placeSelectedNumber(
@@ -185,10 +215,12 @@ function placeSelectedNumber(
         session,
         {
           numbers,
-          selectedNumber: findNumberSnakeNumberAfterPlacing(
+          selectedNumber: findNumberAfterPlacing(
+            session,
             numbers,
             selectedNumber,
           ),
+          placedNumber: selectedNumber,
           trace,
         },
         operatedAt,
@@ -211,7 +243,11 @@ export function pressNumberSnakeSessionCell(
 
   const { board } = session.problem;
   if (isNumberSnakeGivenCell(board, cellIndex)) {
-    return selectNumberNear(session, number, 1);
+    return selectNumberNear(
+      { ...session, latestPlacedNumber: null },
+      number,
+      1,
+    );
   }
 
   return applyNumbers(
@@ -219,6 +255,7 @@ export function pressNumberSnakeSessionCell(
     {
       numbers: removeNumberSnakeNumber(board, session.puzzleState, cellIndex),
       selectedNumber: number,
+      placedNumber: null,
     },
     operatedAt,
   );
@@ -241,7 +278,7 @@ export function beginNumberSnakeSessionTrace(
       recorded: false,
     };
     return selectNumberNear(
-      { ...session, trace },
+      { ...session, trace, latestPlacedNumber: null },
       number,
       chooseNumberSnakeTraceStep(
         session.puzzleState,
@@ -316,6 +353,7 @@ function retreatTrace(
         left.cellIndex,
       ),
       selectedNumber: left.number,
+      placedNumber: null,
       trace: nextTrace,
     },
     operatedAt,
@@ -372,10 +410,13 @@ export function extendNumberSnakeSessionTrace(
         session,
         {
           numbers: advanced.numbers,
-          selectedNumber: findNumberSnakeNumberAfterPlacing(
+          selectedNumber: findNumberAfterPlacing(
+            session,
             advanced.numbers,
             advanced.head.number,
+            step,
           ),
+          placedNumber: advanced.head.number,
           trace: nextTrace,
         },
         operatedAt,
@@ -417,6 +458,7 @@ export function undoNumberSnakeSession(
       undone: true,
     }),
     history: session.history.slice(0, -1),
+    latestPlacedNumber: null,
     trace: null,
     undoCount: session.undoCount + 1,
   };

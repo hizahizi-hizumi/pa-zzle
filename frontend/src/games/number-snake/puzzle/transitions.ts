@@ -67,6 +67,20 @@ export function findNumberSnakeNumberAfterPlacing(
   );
 }
 
+/** `previousPlaced` から、間の置いてある数字だけを飛ばして、小さい方へ続けて `placed` を置いたか。 */
+export function continuesToSmallerNumberSnakeNumber(
+  numbers: NumberSnakeNumbers,
+  previousPlaced: number,
+  placed: number,
+): boolean {
+  return (
+    placed < previousPlaced &&
+    !listUnplacedNumberSnakeNumbers(numbers).some(
+      (number) => placed < number && number < previousPlaced,
+    )
+  );
+}
+
 /** 番号の進む向き。1 は大きい方、-1 は小さい方。 */
 export type NumberSnakeStep = 1 | -1;
 

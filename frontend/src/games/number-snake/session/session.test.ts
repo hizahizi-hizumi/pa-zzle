@@ -148,6 +148,84 @@ describe("pressNumberSnakeSessionCell", () => {
   });
 });
 
+/**
+ * ```
+ * 1  . 3 .      1  2  3  4
+ * .  7 . .   →  8  7  6  5
+ * .  . . 12     9  10 11 12
+ * 16 . . .      16 15 14 13
+ * ```
+ */
+const seenBetweenProblem: NumberSnakeProblem = {
+  board: parseNumberSnakeBoard(["1 . 3 .", ". 7 . .", ". . . 12", "16 . . ."]),
+};
+const seenBetweenStart = createNumberSnakeSession(seenBetweenProblem, 100);
+
+describe("続けて置いたときに次に選ぶ数字", () => {
+  type Operate = (session: NumberSnakeSession) => NumberSnakeSession;
+  function place(
+    session: NumberSnakeSession,
+    number: number,
+    cellIndex: number,
+  ): NumberSnakeSession {
+    return press(selectNumberSnakeSessionNumber(session, number), [cellIndex]);
+  }
+  const placed10And9 = place(place(seenBetweenStart, 10, 9), 9, 8);
+
+  test("小さい方へ続けて置くと、見えている数字を飛ばして、小さい方の次の数字を選ぶこと", () => {
+    const placed8 = press(placed10And9, [4]);
+    const placed6 = press(placed8, [6]);
+
+    expect(placed10And9.selectedNumber).toBe(8);
+    expect(placed8.selectedNumber).toBe(6);
+    expect(placed6.selectedNumber).toBe(5);
+  });
+
+  test("小さい方へなぞって見えている数字の手前で終えても、その先の小さい数字を選ぶこと", () => {
+    const session = trace(
+      selectNumberSnakeSessionNumber(place(seenBetweenStart, 9, 8), 8),
+      [8, 4],
+    );
+
+    expect(session.puzzleState[4]).toBe(8);
+    expect(session.selectedNumber).toBe(6);
+  });
+
+  test("小さい方に残りが無ければ、大きい方でいちばん近い数字を選ぶこと", () => {
+    const session = press(placed10And9, [4, 6, 7, 3, 1]);
+
+    expect(session.puzzleState.slice(0, 8)).toEqual(
+      parseNumberSnakeNumbers(["1 2 3 4", "8 7 6 5"]),
+    );
+    expect(session.selectedNumber).toBe(11);
+  });
+
+  const interruptions: readonly (readonly [string, Operate])[] = [
+    [
+      "数字を選び直した",
+      (session) =>
+        selectNumberSnakeSessionNumber(
+          selectNumberSnakeSessionNumber(session, 11),
+          8,
+        ),
+    ],
+    [
+      "待ったで戻した",
+      (session) => undoNumberSnakeSession(press(session, [4])),
+    ],
+    ["置いた数字を外した", (session) => press(session, [4, 4])],
+  ];
+
+  test.each(interruptions)(
+    "%s後に1つ置いても、前の向きを引き継がず、大きい方の近い数字を選ぶこと",
+    (_, interrupt) => {
+      const session = press(interrupt(placed10And9), [4]);
+
+      expect(session.selectedNumber).toBe(11);
+    },
+  );
+});
+
 describe("selectNumberSnakeSessionNumber", () => {
   test("まだ置いていない数字を選ぶこと", () => {
     const session = selectNumberSnakeSessionNumber(start, 7);
