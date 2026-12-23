@@ -173,10 +173,19 @@ describe("KotobaAteTutorial", () => {
     beforeEach(async () => {
       loadKotobaAteAcceptedWords.mockRejectedValue(new Error());
       await openTutorial();
-      await press(...guidedKeys.slice(0, 5));
+    });
+
+    test("「決定」を押す手順でなければ、一言を替えないこと", async () => {
+      await press("決定");
+
+      const told = hasMessage(steps[0]!.message.headline);
+
+      expect(told).toBe(true);
+      expect(listCuedKeys()).toEqual(["た"]);
     });
 
     test("わけを伝え、読めたらもう一度の「決定」で進めること", async () => {
+      await press(...guidedKeys.slice(0, 5));
       const toldFailure = hasMessage("辞書を読めませんでした");
       loadKotobaAteAcceptedWords.mockResolvedValue({ has: () => true });
       await press("決定");
@@ -185,6 +194,33 @@ describe("KotobaAteTutorial", () => {
       const toldNext = hasMessage(steps[5]!.message.headline);
 
       expect(toldFailure).toBe(true);
+      expect(toldNext).toBe(true);
+    });
+  });
+
+  describe("辞書を読み終えていない場合", () => {
+    let finishLoading: () => void;
+
+    beforeEach(async () => {
+      loadKotobaAteAcceptedWords.mockReturnValue(
+        new Promise((resolve) => {
+          finishLoading = () => resolve({ has: () => true });
+        }),
+      );
+      await openTutorial();
+      await press(...guidedKeys.slice(0, 4));
+    });
+
+    test("待っていることを伝え、読み終えたら「決定」の結果を見せて進むこと", async () => {
+      await press("決定");
+      const toldWaiting = hasMessage("辞書を読み込んでいます");
+      finishLoading();
+      await advance(HOLD_MS);
+      await advance(HOLD_MS);
+
+      const toldNext = hasMessage(steps[5]!.message.headline);
+
+      expect(toldWaiting).toBe(true);
       expect(toldNext).toBe(true);
     });
   });
@@ -223,13 +259,27 @@ describe("KotobaAteTutorial", () => {
 
     test("ヒントは次の手で消えること", async () => {
       fireEvent.click(screen.getByRole("button", { name: "ヒント" }));
-      const hinted = hasMessage("橙の丸の「み」も");
+      const hinted = hasMessage("橙の丸の「み」は");
       await press("み");
 
-      const stillHinted = hasMessage("橙の丸の「み」も");
+      const stillHinted = hasMessage("橙の丸の「み」は");
 
       expect(hinted).toBe(true);
       expect(stillHinted).toBe(false);
+    });
+
+    test("PC のキーボードで、最後の「ん」を n の1打のまま「決定」できること", async () => {
+      const dialog = screen.getByRole("dialog");
+      for (const key of [..."misan", "Enter"]) {
+        fireEvent.keyDown(dialog, { key });
+      }
+      await advance(HOLD_MS);
+
+      const submitted = screen
+        .getAllByRole("img", { name: /^2回目 / })
+        .map((flap) => flap.getAttribute("aria-label")?.split(" ")[2]?.[0]);
+
+      expect(submitted.join("")).toBe("かみさん");
     });
 
     test("PC のキーボードでも、4文字の後に打つとわけを返すこと", async () => {

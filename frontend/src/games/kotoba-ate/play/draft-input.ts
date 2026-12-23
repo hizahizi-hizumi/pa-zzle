@@ -30,7 +30,8 @@ export type KotobaAteDraftInputState = Pick<
   | "waitingSubmittedAt"
 >;
 
-const everyWord: KotobaAteAcceptedWords = { has: () => true };
+/** 辞書が無くても分かる断りだけを確かめるときの、どの言葉も受け付ける辞書。 */
+export const everyWord: KotobaAteAcceptedWords = { has: () => true };
 
 function editDraft<State extends KotobaAteDraftInputState>(
   current: State,

@@ -118,27 +118,27 @@ const submitKey = { type: "submit" } as const satisfies KotobaAteTutorialKey;
 const ruleMessages = {
   elsewhere: {
     headline: "橙の丸の文字は\n答えに入っていますが場所が違います",
-    detail: "印の付いた文字から橙の丸の文字を押します",
+    detail: "印の付いた文字のうち\n橙の丸の文字を押して2文字目に入れます",
   },
   exact: {
     headline: "青い文字は場所も合っています",
-    detail: "印の付いた文字から青い文字を押します",
+    detail: "印の付いた文字のうち\n青い文字を押して同じ3文字目に入れます",
   },
   absent: {
     headline: "暗い文字は答えに入っていません",
-    detail: "印の付いた文字から\nまだ出ていない文字を押します",
+    detail: "印の付いた文字のうち\nまだ出ていない文字を押して4文字目に入れます",
   },
 } as const satisfies Record<KotobaAteTutorialRuleId, TutorialMessage>;
 
 const readingMessage = {
   headline: "2つの言葉の色を見比べて\n1文字目に入る文字を探します",
-  detail: "入る場所が1つだけ残る\n橙の丸の文字を押します",
+  detail: "橙の丸の文字のうち\n1文字目にしか入らない文字を押します",
 } as const satisfies TutorialMessage;
 
 const steps: readonly KotobaAteTutorialStep[] = [
   {
     message: {
-      headline: "いちばん上の最初の言葉を手がかりに\n次の言葉を入れます",
+      headline: "いちばん上の最初の言葉を手がかりに\n2つ目の言葉を入れます",
       detail: "印の「た」を押すと1文字目に入ります",
     },
     introducedRuleId: null,
@@ -298,14 +298,14 @@ function describeContradiction({
     case "absent":
       return `「${kana}」は暗いので\n答えに入っていません`;
     case "elsewhere":
-      return `「${kana}」は橙の丸なので\n${position}ではありません`;
+      return `「${kana}」は${position}で橙の丸が付いたので\nほかの場所に入ります`;
     case "exact":
       return `${position}には\n青い「${kana}」が入ります`;
   }
 }
 
-function describeUnused({ kana }: KotobaAteClue): string {
-  return `橙の丸の「${kana}」も\n答えのどこかに入ります`;
+function describeMissing({ kana }: KotobaAteClue): string {
+  return `入れた言葉に「${kana}」がありません\n橙の丸の文字は答えのどこかに入ります`;
 }
 
 /** 決定した言葉が、その前までに付いていた色に合わないわけ。 */
@@ -323,7 +323,7 @@ function describeSubmittedContradiction(
     return describeContradiction(contradicted);
   }
   const unused = findUnusedClue(clues, submitted.word);
-  return unused === null ? null : describeUnused(unused);
+  return unused === null ? null : describeMissing(unused);
 }
 
 function isSameKey(
@@ -555,7 +555,7 @@ function describeOutsideStep(
     headline:
       otherPosition === undefined
         ? `「${outsideKana}」が入るかは\nまだ分かりません`
-        : `「${outsideKana}」は\n${otherPosition + 1}文字目に入ることもあります`,
+        : `「${outsideKana}」は${otherPosition + 1}文字目かもしれないので\nまだ${draft.length + 1}文字目に決まりません`,
     detail,
   };
 }
@@ -567,7 +567,7 @@ const rejectionMessages = {
   },
   full: {
     headline: `もう${KOTOBA_ATE_WORD_LENGTH}文字入っています`,
-    detail: "直すときは「消す」を押すと\n最後の文字が消えます",
+    detail: "「消す」を押すと最後の文字が消えて\n入れ直せます",
   },
   repeated: {
     headline: "もう入れた言葉です",
@@ -598,7 +598,7 @@ function describeKotobaAteTutorialViolation(
   }
   return {
     headline: describeSubmittedContradiction(state) ?? freePlay.headline,
-    detail: "色に合う言葉をもう一度考えます",
+    detail: "上の言葉の色を手がかりに\nもう一度考えます",
   };
 }
 
@@ -608,14 +608,14 @@ export type KotobaAteTutorialHint = {
   reasonFlaps: readonly KotobaAteTutorialFlap[];
 };
 
-/** 次に見る色を示す。入れる文字そのものは、色から決まるときも言わない。 */
+/** 次に見る色を示す。まだ色の付いていない文字は言わない。色の付いた言葉が上へ隠れていても通じるよう、文字と場所を言う。 */
 export function findKotobaAteTutorialHint(
   state: KotobaAteTutorialBoardState,
 ): KotobaAteTutorialHint {
   const { draft } = state.puzzleState;
   const clues = listClues(listKotobaAteTutorialMarkedWords(state));
   const erase = {
-    detail: "「消す」を押すと最後の文字が消えます",
+    detail: "「消す」を押すと\n後ろから1文字ずつ消えます",
     key: { type: "erase" },
   } as const;
   const contradicted = findContradictedClue(clues, draft);
@@ -633,16 +633,17 @@ export function findKotobaAteTutorialHint(
   if (draft.length === KOTOBA_ATE_WORD_LENGTH) {
     if (unused !== null) {
       return {
-        message: { headline: describeUnused(unused), detail: erase.detail },
+        message: { headline: describeMissing(unused), detail: erase.detail },
         key: erase.key,
         reasonFlaps: listSameClueFlaps(clues, unused),
       };
     }
     // 断られた言葉をもう一度決定させない。
-    if (isKotobaAteTutorialDraftReplaceable(state)) {
+    const { lastMove } = state;
+    if (lastMove?.type === "rejected" && lastMove.reason !== "full") {
       return {
         message: {
-          headline: "この言葉は決定できません",
+          headline: rejectionMessages[lastMove.reason].headline,
           detail: erase.detail,
         },
         key: erase.key,
@@ -658,36 +659,41 @@ export function findKotobaAteTutorialHint(
       reasonFlaps: [],
     };
   }
-  const here = clues.filter(
+  const exact = clues.find(
     ({ mark, flap }) => mark === "exact" && flap.kanaIndex === draft.length,
   );
-  if (here.length > 0) {
+  if (exact !== undefined) {
     return {
       message: {
         headline: "青い文字は場所も合っています",
-        detail: `上の言葉の青い文字を\n${draft.length + 1}文字目にも入れます`,
+        detail: `青い「${exact.kana}」を\n同じ${draft.length + 1}文字目に入れます`,
       },
       key: null,
-      reasonFlaps: here.map(({ flap }) => flap),
+      reasonFlaps: listSameClueFlaps(clues, exact),
     };
   }
   if (unused !== null) {
+    const markedFlaps = clues
+      .filter(({ mark, kana }) => mark === "elsewhere" && kana === unused.kana)
+      .map(({ flap }) => flap);
+    const markedPositions = [
+      ...new Set(markedFlaps.map(({ kanaIndex }) => kanaIndex)),
+    ]
+      .sort()
+      .map((kanaIndex) => `${kanaIndex + 1}文字目`)
+      .join("・");
     return {
       message: {
-        headline: describeUnused(unused),
-        detail: "橙の丸が付いた所とは\n違う場所に入れます",
+        headline: `橙の丸の「${unused.kana}」は\n答えのどこかに入ります`,
+        detail: `橙の丸が付いた${markedPositions}とは\n違う場所に入れます`,
       },
       key: null,
-      reasonFlaps: clues
-        .filter(
-          ({ mark, kana }) => mark === "elsewhere" && kana === unused.kana,
-        )
-        .map(({ flap }) => flap),
+      reasonFlaps: markedFlaps,
     };
   }
   return {
     message: {
-      headline: "まだ出ていない文字を足して\n色に合う言葉を考えます",
+      headline: "上の言葉の色を手がかりに\nまだ出ていない文字を足します",
       detail: "暗い文字は答えに入っていません",
     },
     key: null,
@@ -701,7 +707,7 @@ export const KOTOBA_ATE_TUTORIAL_PROGRESS_STEP_COUNT = steps.length + 1;
 
 const freePlay: TutorialMessage = {
   headline: "残りの文字を入れて\n答えを当ててみましょう",
-  detail: "色に合う言葉を考えます",
+  detail: "上の言葉の色を手がかりに考えます",
 };
 
 /** 手を離した所では、最後の手順の文字が決まったわけを添える。 */
@@ -713,10 +719,14 @@ export function describeKotobaAteTutorialFreePlay({
     ? {
         ...freePlay,
         detail:
-          "「か」は橙の丸の付いた2・4文字目と\n青い「な」の3文字目に入らないので\n1文字目です",
+          "「か」は2文字目と4文字目で橙の丸が付き\n3文字目は青い「な」なので\n1文字目に入ります",
       }
     : freePlay;
 }
+
+// 手順に無い文字の区別は、レベル1でも要るので、終わりに伝える。
+const completionDetail =
+  "「が」や「っ」は「か」や「つ」と別の文字です\n入れ方や細かいルールは\n上の「遊び方」で見られます";
 
 export const kotobaAteTutorial: Tutorial<
   KotobaAteTutorialRuleId,
@@ -729,7 +739,7 @@ export const kotobaAteTutorial: Tutorial<
     goalCaption: "全ての文字が青くなると当たりです",
   },
   rules: [
-    { id: "elsewhere", label: "橙の丸の文字は違う場所に入ります" },
+    { id: "elsewhere", label: "橙の丸の文字は入っていますが場所が違います" },
     { id: "exact", label: "青い文字は場所も合っています" },
     { id: "absent", label: "暗い文字は答えに入っていません" },
   ],
@@ -737,14 +747,12 @@ export const kotobaAteTutorial: Tutorial<
   freePlay,
   completion: {
     home: {
-      headline: "当たりです",
-      detail:
-        "本番でも同じように当てます\n「が」の入れ方や細かいルールは\n上の「遊び方」で見られます",
+      headline: "当たりです\n本番でも同じように当てます",
+      detail: completionDetail,
     },
     play: {
-      headline: "当たりです",
-      detail:
-        "プレイ中の問題も同じように当てます\n「が」の入れ方や細かいルールは\n上の「遊び方」で見られます",
+      headline: "当たりです\nプレイ中の問題も同じように当てます",
+      detail: completionDetail,
     },
   },
   start: () => ({

@@ -251,7 +251,7 @@ describe("手を引く手順", () => {
     [2, "ま", "3文字目には\n青い「な」が入ります"],
     [2, "か", "3文字目には\n青い「な」が入ります"],
     [3, "ま", "「ま」は暗いので\n答えに入っていません"],
-    [3, "か", "「か」は橙の丸なので\n4文字目ではありません"],
+    [3, "か", "「か」は4文字目で橙の丸が付いたので\nほかの場所に入ります"],
   ])(
     "%d番目の次の手順で「%s」を押すと、伝え終えたルールだけでわけを返すこと",
     (stepIndex, character, headline) => {
@@ -289,7 +289,7 @@ describe("読みを使わせる手順", () => {
 
   test.each([
     ["ま", "「ま」は暗いので\n答えに入っていません"],
-    ["み", "「み」は\n2文字目に入ることもあります"],
+    ["み", "「み」は2文字目かもしれないので\nまだ1文字目に決まりません"],
     ["な", "3文字目には\n青い「な」が入ります"],
     ["さ", "「さ」が入るかは\nまだ分かりません"],
   ])("「%s」を押すと、入れずにわけを返すこと", (character, headline) => {
@@ -332,7 +332,7 @@ describe("手を離した後", () => {
       perform(freeProgress, ...kana("み")).boardState,
     );
 
-    expect(handedOff.detail).toContain("1文字目です");
+    expect(handedOff.detail).toContain("1文字目に入ります");
     expect(typed).toEqual(freePlay);
   });
 
@@ -370,7 +370,10 @@ describe("手を離した後", () => {
   test.each([
     ["まんなか", "「ま」は暗いので\n答えに入っていません"],
     ["かいもの", "3文字目には\n青い「な」が入ります"],
-    ["おおなべ", "橙の丸の「か」も\n答えのどこかに入ります"],
+    [
+      "おおなべ",
+      "入れた言葉に「か」がありません\n橙の丸の文字は答えのどこかに入ります",
+    ],
   ])(
     "色に合わない「%s」は、本番と同じに入れてから、合わないわけを返すこと",
     (word, headline) => {
@@ -455,12 +458,16 @@ describe("findKotobaAteTutorialHint", () => {
   }
 
   test.each([
-    ["か", "橙の丸の「み」も\n答えのどこかに入ります", null],
+    ["か", "橙の丸の「み」は\n答えのどこかに入ります", null],
     ["かみ", "青い文字は場所も合っています", null],
-    ["かみな", "まだ出ていない文字を足して\n色に合う言葉を考えます", null],
+    ["かみな", "上の言葉の色を手がかりに\nまだ出ていない文字を足します", null],
     ["かみなり", "4文字そろいました", { type: "submit" }],
     ["かま", "「ま」は暗いので\n答えに入っていません", { type: "erase" }],
-    ["かさなり", "橙の丸の「み」も\n答えのどこかに入ります", { type: "erase" }],
+    [
+      "かさなり",
+      "入れた言葉に「み」がありません\n橙の丸の文字は答えのどこかに入ります",
+      { type: "erase" },
+    ],
   ])("「%s」まで入れたときは、次に見る色を示すこと", (draft, headline, key) => {
     const hint = hintAfter(draft);
 
@@ -484,5 +491,31 @@ describe("findKotobaAteTutorialHint", () => {
     const hint = findKotobaAteTutorialHint(boardState);
 
     expect(hint.key).toEqual({ type: "erase" });
+    expect(hint.message.headline).toBe("辞書に無い言葉です");
   });
+
+  test.each([
+    [
+      "かみ",
+      ["かみそり", "かみとり", "かみきり"],
+      "青い「な」を\n同じ3文字目に入れます",
+    ],
+    [
+      "か",
+      ["かくなり", "かいない", "かいなん"],
+      "橙の丸が付いた4文字目とは\n違う場所に入れます",
+    ],
+  ])(
+    "「%s」の次の決め手の行が上へ隠れていても、文字か場所を言うこと",
+    (draft, guesses, detail) => {
+      const { boardState } = reachStep(steps.length);
+
+      const hint = findKotobaAteTutorialHint({
+        ...boardState,
+        puzzleState: { guesses: [guidedWord, ...guesses], draft },
+      });
+
+      expect(hint.message.detail).toBe(detail);
+    },
+  );
 });
