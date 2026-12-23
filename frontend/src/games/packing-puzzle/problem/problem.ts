@@ -52,7 +52,7 @@ type SolvedPiece = {
   position: PackingPuzzleCell;
 };
 
-type SolvedGrid = {
+export type PackingPuzzleSolvedGrid = {
   frame: PackingPuzzleBoard["frame"];
   pieces: readonly SolvedPiece[];
 };
@@ -62,7 +62,7 @@ const closedCellNotation = "#";
 const firstPieceCharCode = "A".charCodeAt(0);
 
 /** 答えの格子。`/` で行を区切り、`#` を枠の欠けと穴、`A` から続く文字をその記号のピースが占めるマスとする。 */
-export function parsePackingPuzzleGrid(grid: string): SolvedGrid {
+export function parsePackingPuzzleGrid(grid: string): PackingPuzzleSolvedGrid {
   const rows = grid.split(rowSeparator);
   const columnCount = rows[0]!.length;
   if (
