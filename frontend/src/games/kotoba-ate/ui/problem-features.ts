@@ -15,7 +15,7 @@ export const kotobaAteProblemFeatureAxisDisplays = {
     valueFormat: { kind: "count", unit: "個" },
   },
   "exact-kana-count": {
-    label: "場所も合う文字",
+    label: "うち場所も合う文字",
     valueFormat: { kind: "count", unit: "個" },
   },
 } as const satisfies Record<
