@@ -152,7 +152,7 @@ export const loopPuzzleLevelRequirements = {
       expertLookaheadDepth: atLeast(3),
       expertLookaheadDepthWithCorners: atLeast(2),
       stallCount: asManyStallsAsLoopLevel,
-      // 先読みが1回だけの問題は、当てずっぽうの戻しが L4 の典型より少ない。どの深さから見つける人にも2回以上になるようにする。
+      // 角の定石と輪を読む人の、先読みの回数。1回だけの問題は、当てずっぽうの戻しが L4 の典型より少ない。内と外の読みを先に使う人には、1回以下になることもある。
       combinedLookaheadCount: atLeast(2),
     },
   },
