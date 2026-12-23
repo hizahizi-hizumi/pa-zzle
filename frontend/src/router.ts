@@ -26,6 +26,8 @@ export type Path =
   | `/puzzles/loop-puzzle/play/:problemId`
   | `/puzzles/magic-square`
   | `/puzzles/magic-square/play/:problemId`
+  | `/puzzles/make-24`
+  | `/puzzles/make-24/play/:problemId`
   | `/puzzles/minesweeper`
   | `/puzzles/minesweeper/play/:problemId`
   | `/puzzles/nanpure`
@@ -65,6 +67,7 @@ export type Params = {
   '/puzzles/line-connect/play/:problemId': { problemId: string }
   '/puzzles/loop-puzzle/play/:problemId': { problemId: string }
   '/puzzles/magic-square/play/:problemId': { problemId: string }
+  '/puzzles/make-24/play/:problemId': { problemId: string }
   '/puzzles/minesweeper/play/:problemId': { problemId: string }
   '/puzzles/nanpure/play/:problemId': { problemId: string }
   '/puzzles/nurikabe/play/:problemId': { problemId: string }

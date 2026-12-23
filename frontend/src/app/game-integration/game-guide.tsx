@@ -19,6 +19,8 @@ import { LoopPuzzleHowToPlayDialog } from "@/games/loop-puzzle/ui/LoopPuzzleHowT
 import { LoopPuzzleTutorial } from "@/games/loop-puzzle/ui/LoopPuzzleTutorial";
 import { MagicSquareHowToPlayDialog } from "@/games/magic-square/ui/MagicSquareHowToPlayDialog";
 import { MagicSquareTutorial } from "@/games/magic-square/ui/MagicSquareTutorial";
+import { Make24HowToPlayDialog } from "@/games/make-24/ui/Make24HowToPlayDialog";
+import { Make24Tutorial } from "@/games/make-24/ui/Make24Tutorial";
 import { MinesweeperHowToPlayDialog } from "@/games/minesweeper/ui/MinesweeperHowToPlayDialog";
 import { MinesweeperTutorial } from "@/games/minesweeper/ui/MinesweeperTutorial";
 import { NanpureHowToPlayDialog } from "@/games/nanpure/ui/NanpureHowToPlayDialog";
@@ -82,6 +84,7 @@ const guides: Record<string, GuideComponents> = {
     HowToPlay: MagicSquareHowToPlayDialog,
     Tutorial: MagicSquareTutorial,
   },
+  "make-24": { HowToPlay: Make24HowToPlayDialog, Tutorial: Make24Tutorial },
   minesweeper: {
     HowToPlay: MinesweeperHowToPlayDialog,
     Tutorial: MinesweeperTutorial,
