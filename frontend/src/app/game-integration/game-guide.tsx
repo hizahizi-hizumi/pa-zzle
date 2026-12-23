@@ -15,6 +15,8 @@ import { LightUpHowToPlayDialog } from "@/games/light-up/ui/LightUpHowToPlayDial
 import { LightUpTutorial } from "@/games/light-up/ui/LightUpTutorial";
 import { LoopPuzzleHowToPlayDialog } from "@/games/loop-puzzle/ui/LoopPuzzleHowToPlayDialog";
 import { LoopPuzzleTutorial } from "@/games/loop-puzzle/ui/LoopPuzzleTutorial";
+import { LineConnectHowToPlayDialog } from "@/games/line-connect/ui/LineConnectHowToPlayDialog";
+import { LineConnectTutorial } from "@/games/line-connect/ui/LineConnectTutorial";
 import { MagicSquareHowToPlayDialog } from "@/games/magic-square/ui/MagicSquareHowToPlayDialog";
 import { MagicSquareTutorial } from "@/games/magic-square/ui/MagicSquareTutorial";
 import { MinesweeperHowToPlayDialog } from "@/games/minesweeper/ui/MinesweeperHowToPlayDialog";
@@ -71,6 +73,9 @@ const guides: Record<string, GuideComponents> = {
   "loop-puzzle": {
     HowToPlay: LoopPuzzleHowToPlayDialog,
     Tutorial: LoopPuzzleTutorial,
+  "line-connect": {
+    HowToPlay: LineConnectHowToPlayDialog,
+    Tutorial: LineConnectTutorial,
   },
   "magic-square": {
     HowToPlay: MagicSquareHowToPlayDialog,

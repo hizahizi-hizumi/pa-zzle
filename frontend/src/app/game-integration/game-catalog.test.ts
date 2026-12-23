@@ -24,9 +24,6 @@ vi.mock("@/lib/internal-diagnostics", () => ({
   buildRevision: null,
 }));
 
-// 画面と記録をつないでいないゲームは、ゲームカタログに無い。
-const gamesNotInCatalog = ["line-connect"];
-
 describe("gameCatalog", () => {
   // Vite は `new URL(..., import.meta.url)` を配信用の URL へ書き換え、jsdom では http の URL になるので、ファイルのパスから求める。
   const gamesDirectory = path.resolve(
@@ -36,7 +33,6 @@ describe("gameCatalog", () => {
   const concreteGames = readdirSync(gamesDirectory, { withFileTypes: true })
     .filter((entry) => entry.isDirectory())
     .map((entry) => entry.name)
-    .filter((name) => !gamesNotInCatalog.includes(name))
     .sort();
 
   test("src/games の全ゲームを1つずつ持つこと", () => {

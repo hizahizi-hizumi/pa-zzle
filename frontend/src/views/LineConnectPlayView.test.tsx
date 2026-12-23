@@ -1,0 +1,163 @@
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
+import { createMemoryRouter, RouterProvider } from "react-router";
+import { lineConnectCatalogEntry } from "@/app/game-integration/line-connect/line-connect-catalog-entry";
+import { readPlayAttempts } from "@/features/records/play-attempt-storage";
+import { readPlayRecords } from "@/features/records/storage";
+import { LINE_CONNECT_DISPLAY_NAME } from "@/games/line-connect/display-name";
+import { testPlayUrl } from "@/testing/play-url";
+import { LineConnectPlayView } from "@/views/LineConnectPlayView";
+import { PlayResultView } from "@/views/PlayResultView";
+
+vi.mock("@/lib/internal-diagnostics", () => ({
+  internalDiagnosticsAvailable: false,
+  buildRevision: null,
+}));
+
+afterEach(() => {
+  cleanup();
+  window.localStorage.clear();
+  window.sessionStorage.clear();
+});
+
+type PlayRouter = ReturnType<typeof createMemoryRouter>;
+
+function renderAt(path: string): PlayRouter {
+  const router = createMemoryRouter(
+    [
+      {
+        path: "/puzzles/line-connect/play/:problemId",
+        element: <LineConnectPlayView />,
+      },
+      { path: "/puzzles/line-connect", element: <p>ゲームのホーム画面</p> },
+      {
+        path: "/puzzles/:game/result/:recordId",
+        element: <PlayResultView />,
+      },
+      { path: "/", element: <p>ホーム画面</p> },
+    ],
+    { initialEntries: [testPlayUrl(lineConnectCatalogEntry, path)] },
+  );
+  render(<RouterProvider router={router} />);
+  return router;
+}
+
+const BOARD_WIDTH = 5;
+const solution = [
+  [0, 5, 10, 15, 16, 21, 20, 25, 26],
+  [1, 2, 3, 4, 9],
+  [11, 6, 7, 8, 13, 14, 19],
+  [12, 17, 18, 23, 24, 29, 28, 27, 22],
+];
+
+function getBoard(): HTMLElement {
+  return screen.getByRole("group", {
+    name: `${LINE_CONNECT_DISPLAY_NAME}盤面 6行5列`,
+  });
+}
+
+/** 線の始まりの丸を選び、隣のマスを1つずつ押して延ばす。 */
+function drawLines(paths: readonly (readonly number[])[]): void {
+  for (const cell of paths.flat()) {
+    const row = Math.floor(cell / BOARD_WIDTH) + 1;
+    const column = (cell % BOARD_WIDTH) + 1;
+    fireEvent.click(
+      within(getBoard()).getByRole("button", {
+        name: new RegExp(`^${row}行${column}列`),
+      }),
+    );
+  }
+}
+
+const problemPath = "/puzzles/line-connect/play/1";
+
+describe("LineConnectPlayView", () => {
+  describe("レベル1 の問題を開いた場合", () => {
+    beforeEach(() => {
+      renderAt(problemPath);
+    });
+
+    test("ゲーム名の見出しと、丸を並べた盤面を出すこと", () => {
+      const heading = screen.getByRole("heading", {
+        name: LINE_CONNECT_DISPLAY_NAME,
+      });
+      const terminals = within(getBoard()).getAllByRole("button", {
+        name: /丸/,
+      });
+
+      expect(heading).toBeTruthy();
+      expect(terminals).toHaveLength(8);
+    });
+  });
+
+  describe("全部つないで全部のマスを埋めた場合", () => {
+    let router: PlayRouter;
+
+    beforeEach(async () => {
+      router = renderAt(problemPath);
+      drawLines(solution);
+      await screen.findByRole("region", { name: "プレイ結果" });
+    });
+
+    test("記録の結果画面へ移ること", () => {
+      const { pathname } = router.state.location;
+
+      expect(pathname).toMatch(/^\/puzzles\/line-connect\/result\//);
+    });
+
+    test("遊んだ問題とプレイの事実を記録へ保存すること", () => {
+      const records = readPlayRecords();
+
+      expect(records).toHaveLength(1);
+      expect(records[0]).toMatchObject({
+        gameId: "line-connect",
+        payload: {
+          difficulty: "1",
+          workload: { cellCount: 30, lineCount: 4 },
+          performance: { rerouteCount: 0, undoCount: 0, restartCount: 0 },
+        },
+      });
+    });
+  });
+
+  describe("途中でプレイを離れた場合", () => {
+    beforeEach(() => {
+      renderAt(problemPath);
+      drawLines(solution.slice(0, 1));
+    });
+
+    test("離れた時点までの進み具合を記録すること", async () => {
+      fireEvent.click(screen.getByRole("button", { name: "問題選択へ戻る" }));
+      await act(async () => {
+        await Promise.resolve();
+      });
+      const [attempt] = readPlayAttempts();
+
+      expect(attempt).toMatchObject({
+        gameId: "line-connect",
+        start: { difficulty: "1" },
+        abandonment: { progress: { connectedLineCount: 1, lineCount: 4 } },
+      });
+    });
+  });
+
+  describe("問題集に無い問題の場合", () => {
+    beforeEach(() => {
+      renderAt("/puzzles/line-connect/play/6");
+    });
+
+    test("遊べないことを示し、ゲームのホームへ戻る導線を出すこと", () => {
+      const message = screen.getByText("この問題は現在遊べません");
+      const backLink = screen.getByRole("link", { name: "問題選択へ戻る" });
+
+      expect(message).toBeTruthy();
+      expect(backLink.getAttribute("href")).toBe("/puzzles/line-connect");
+    });
+  });
+});

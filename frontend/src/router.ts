@@ -22,6 +22,8 @@ export type Path =
   | `/puzzles/light-up/play/:problemId`
   | `/puzzles/loop-puzzle`
   | `/puzzles/loop-puzzle/play/:problemId`
+  | `/puzzles/line-connect`
+  | `/puzzles/line-connect/play/:problemId`
   | `/puzzles/magic-square`
   | `/puzzles/magic-square/play/:problemId`
   | `/puzzles/minesweeper`
@@ -61,6 +63,7 @@ export type Params = {
   '/puzzles/ice-floor-maze/play/:problemId': { problemId: string }
   '/puzzles/light-up/play/:problemId': { problemId: string }
   '/puzzles/loop-puzzle/play/:problemId': { problemId: string }
+  '/puzzles/line-connect/play/:problemId': { problemId: string }
   '/puzzles/magic-square/play/:problemId': { problemId: string }
   '/puzzles/minesweeper/play/:problemId': { problemId: string }
   '/puzzles/nanpure/play/:problemId': { problemId: string }
