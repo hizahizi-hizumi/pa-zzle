@@ -250,24 +250,37 @@ export function traceShikakuHumanSolve(
   };
 }
 
-const requiredReadingSets = [
-  { id: "single-placement", readings: ["single-placement"] },
-  { id: "must-cover", readings: ["single-placement", "must-cover"] },
-  { id: "sole-reach", readings: ["single-placement", "sole-reach"] },
+/** `readingSets` のどの組でも解けるとき、その名前の読みが要ると言う。 */
+const requiredReadingRules = [
+  { id: "single-placement", readingSets: [["single-placement"]] },
+  {
+    id: "must-cover-or-sole-reach",
+    readingSets: [
+      ["single-placement", "must-cover"],
+      ["single-placement", "sole-reach"],
+    ],
+  },
+  { id: "must-cover", readingSets: [["single-placement", "must-cover"]] },
+  { id: "sole-reach", readingSets: [["single-placement", "sole-reach"]] },
   {
     id: "must-cover-and-sole-reach",
-    readings: ["single-placement", "must-cover", "sole-reach"],
+    readingSets: [["single-placement", "must-cover", "sole-reach"]],
   },
-  { id: "one-ahead", readings: shikakuReadings.slice(0, 4) },
-  { id: "two-ahead", readings: shikakuReadings.slice(0, 5) },
-  { id: "three-ahead", readings: shikakuReadings },
+  { id: "one-ahead", readingSets: [shikakuReadings.slice(0, 4)] },
+  { id: "two-ahead", readingSets: [shikakuReadings.slice(0, 5)] },
+  { id: "three-ahead", readingSets: [shikakuReadings] },
 ] as const satisfies readonly {
   id: string;
-  readings: readonly ShikakuReading[];
+  readingSets: readonly (readonly ShikakuReading[])[];
 }[];
 
-/** 解くのに要る読み。下のどの組でも解けないとき、初めて解けた組の名前。 */
-export type ShikakuRequiredReading = (typeof requiredReadingSets)[number]["id"];
+/**
+ * 解くのに要る読み。
+ * - `must-cover-or-sole-reach`: 2つの読みのどちらか1つだけで解ける。
+ * - `must-cover`・`sole-reach`: その読みでないと解けない。
+ */
+export type ShikakuRequiredReading =
+  (typeof requiredReadingRules)[number]["id"];
 
 /**
  * 「どの読みまで許せば解けるか」で決める。読みは置き方を減らすだけなので、当てる順に依らない。
@@ -277,9 +290,11 @@ export function findShikakuRequiredReading(
   board: ShikakuReadingBoard,
 ): ShikakuRequiredReading | null {
   return (
-    requiredReadingSets.find(
-      ({ readings }) =>
-        traceShikakuHumanSolve(board, readings).status === "solved",
+    requiredReadingRules.find(({ readingSets }) =>
+      readingSets.every(
+        (readings) =>
+          traceShikakuHumanSolve(board, readings).status === "solved",
+      ),
     )?.id ?? null
   );
 }

@@ -20,6 +20,7 @@ import {
   createShikakuSolveWorkload,
   type ShikakuDifficultyAnalysis,
 } from "@/games/shikaku/problem/difficulty-analysis";
+import { measureShikakuGuessUndoAverage } from "@/games/shikaku/problem/generation/guess-undo";
 import { traceShikakuHumanSolve } from "@/games/shikaku/problem/generation/human-solver";
 import {
   playShikakuNaively,
@@ -29,6 +30,7 @@ import { createShikakuReadingBoard } from "@/games/shikaku/problem/generation/re
 import { generateShikakuProblem } from "@/games/shikaku/problem/generator";
 import {
   SHIKAKU_GENERATOR_VERSION,
+  type ShikakuProblem,
   type ShikakuProblemIdentity,
 } from "@/games/shikaku/problem/problem";
 import {
@@ -47,14 +49,30 @@ import { isShikakuSolved } from "@/games/shikaku/puzzle/rules";
 
 const defaultPerLevel = 500;
 const candidatesPerLevel = 1_000_000;
-const maximumCandidatesPerStream = 600_000;
+
+/** 盤の大きさが2種類でも、候補番号がほかのレベルと重ならない数にする。 */
+const maximumCandidatesPerStream = {
+  "1": 100_000,
+  "2": 100_000,
+  "3": 100_000,
+  "4": 100_000,
+  "5": 1_000_000,
+} as const satisfies Record<ShikakuDifficulty, number>;
+
+/**
+ * 基本の読みを使い切り、止まった所だけ当てずっぽうする人が、1問あたり平均で戻す回数の下限。
+ * 乱数で動く量なので、レベルの分類には使わず、問題集に採るかだけを決める。
+ */
+const minimumGuessUndoAverage: Partial<Record<ShikakuDifficulty, number>> = {
+  "5": 2,
+};
 const nearSolutionRatio = 0.7;
 
 const usage = `Usage: bun run generate:shikaku-pool -- [options]
 
 レベルと盤の大きさごとの流れで、候補番号の順に生成条件（listShikakuGenerationConditions）を巡回して候補を作り、
-分析・分類する。レベル 1 から順に、そのレベルに分類された候補を採る。ただし、答えの四角が（回転・反転でそろえて）
-問題集のどれかの問題と7割以上一致する候補は除く。大きさが2種類のレベルは半分ずつ採り、1問おきに並べる。
+分析・分類する。レベル 1 から順に、そのレベルに分類された候補を採る。ただし、レベル 5 で試し置きの戻しが少ない候補と、
+答えの四角が（回転・反転でそろえて）問題集のどれかの問題と7割以上一致する候補は除く。大きさが2種類のレベルは半分ずつ採り、1問おきに並べる。
 
 Options:
   --per-level <n>    レベルごとの問題数 (default: ${defaultPerLevel})
@@ -87,6 +105,7 @@ type Candidate = {
   outcome: string;
   board?: string;
   solution?: readonly ShikakuRectangle[];
+  isEasyToGuess?: boolean;
 };
 
 function readOption(name: string): string | undefined {
@@ -149,9 +168,22 @@ function describeOutcome(analysis: ShikakuDifficultyAnalysis): string {
   }
 }
 
+function isEasyToGuess(
+  difficulty: ShikakuDifficulty,
+  { seed }: ShikakuProblemIdentity,
+  problem: ShikakuProblem,
+): boolean {
+  const minimum = minimumGuessUndoAverage[difficulty];
+  return (
+    minimum !== undefined &&
+    measureShikakuGuessUndoAverage(problem, seed) < minimum
+  );
+}
+
 function evaluateCandidate(stream: Stream, position: number): Candidate {
   const startedAt = performance.now();
-  const result = generateShikakuProblem(createStreamIdentity(stream, position));
+  const identity = createStreamIdentity(stream, position);
+  const result = generateShikakuProblem(identity);
   if (result.status === "rejected") {
     return {
       position,
@@ -161,15 +193,18 @@ function evaluateCandidate(stream: Stream, position: number): Candidate {
   }
   const analysis = analyzeShikakuDifficulty(result.problem);
   const outcome = describeOutcome(analysis);
+  const isHit =
+    analysis.status === "analyzed" && outcome === `level-${stream.difficulty}`;
+  const details = isHit && {
+    board: encodeShikakuPoolBoard(result.problem.board),
+    solution: analysis.solution,
+    isEasyToGuess: isEasyToGuess(stream.difficulty, identity, result.problem),
+  };
   return {
     position,
     milliseconds: performance.now() - startedAt,
     outcome,
-    ...(analysis.status === "analyzed" &&
-      outcome === `level-${stream.difficulty}` && {
-        board: encodeShikakuPoolBoard(result.problem.board),
-        solution: analysis.solution,
-      }),
+    ...details,
   };
 }
 
@@ -266,10 +301,11 @@ function getSolutionSimilarity(
 type StreamSelection = {
   chosen: Candidate[];
   scannedCount: number;
+  easyToGuessCount: number;
   nearCount: number;
 };
 
-/** レベル 1 から順に、流れごとに候補番号の順で、答えの近い問題がまだ無い候補を採る。 */
+/** レベル 1 から順に、流れごとに候補番号の順で、試し置きの戻しが足り、答えの近い問題がまだ無い候補を採る。 */
 function selectProblems(
   candidatesByStream: ReadonlyMap<Stream, readonly Candidate[]>,
   perLevel: number,
@@ -286,6 +322,7 @@ function selectProblems(
     const selection: StreamSelection = {
       chosen: [],
       scannedCount: 0,
+      easyToGuessCount: 0,
       nearCount: 0,
     };
     for (const candidate of candidatesByStream.get(stream) ?? []) {
@@ -294,6 +331,10 @@ function selectProblems(
       }
       selection.scannedCount += 1;
       if (!candidate.solution) {
+        continue;
+      }
+      if (candidate.isEasyToGuess) {
+        selection.easyToGuessCount += 1;
         continue;
       }
       const symmetricKeys = listSymmetricRectangleKeys(
@@ -386,10 +427,13 @@ function printGenerationReport(
 ): void {
   console.log("\n## 収率（候補番号の順に、採り終えた位置まで。E1・A1）");
   console.log(
-    "| 流れ | 採った | 見た候補 | 候補/問 | 内訳 | 近い問題で除いた | CPU 秒（和） | 1候補 平均 / p95 ms |",
+    "| 流れ | 採った | 見た候補 | 候補/問 | 内訳 | 戻しが少なく除いた | 近い問題で除いた | CPU 秒（和） | 1候補 平均 / p95 ms |",
   );
-  console.log("|---|---|---|---|---|---|---|---|");
-  for (const [stream, { chosen, scannedCount, nearCount }] of selections) {
+  console.log("|---|---|---|---|---|---|---|---|---|");
+  for (const [
+    stream,
+    { chosen, scannedCount, easyToGuessCount, nearCount },
+  ] of selections) {
     const scanned = (candidatesByStream.get(stream) ?? []).slice(
       0,
       scannedCount,
@@ -399,7 +443,7 @@ function printGenerationReport(
       .sort((left, right) => left - right);
     const total = milliseconds.reduce((sum, value) => sum + value, 0);
     console.log(
-      `| ${getStreamKey(stream)} | ${chosen.length} | ${scannedCount} | ${formatNumber(scannedCount / Math.max(chosen.length, 1))} | ${countBy(scanned, ({ outcome }) => outcome)} | ${nearCount} | ${(total / 1000).toFixed(0)} | ${formatNumber(total / Math.max(scannedCount, 1))} / ${formatNumber(quantile(milliseconds, 0.95))} |`,
+      `| ${getStreamKey(stream)} | ${chosen.length} | ${scannedCount} | ${formatNumber(scannedCount / Math.max(chosen.length, 1))} | ${countBy(scanned, ({ outcome }) => outcome)} | ${easyToGuessCount} | ${nearCount} | ${(total / 1000).toFixed(0)} | ${formatNumber(total / Math.max(scannedCount, 1))} / ${formatNumber(quantile(milliseconds, 0.95))} |`,
     );
   }
 }
@@ -477,7 +521,9 @@ async function generatePool(): Promise<void> {
         continue;
       }
       const start = candidatesByStream.get(stream)!.length;
-      if (start >= maximumCandidatesPerStream) {
+      const maximumCandidateCount =
+        maximumCandidatesPerStream[stream.difficulty];
+      if (start >= maximumCandidateCount) {
         throw new Error(
           `${getStreamKey(stream)}: ${start} 候補で ${chosen.length}/${quota} 問しか採れない`,
         );
@@ -487,7 +533,7 @@ async function generatePool(): Promise<void> {
       const width = Math.min(
         Math.max(needed, block),
         block * jobs * 4,
-        maximumCandidatesPerStream - start,
+        maximumCandidateCount - start,
       );
       for (let offset = 0; offset < width; offset += block) {
         batches.push({
@@ -709,6 +755,9 @@ function verifyProblem(
   if (JSON.stringify(measured) !== JSON.stringify(workload)) {
     failures.push(`${label}: 作業の量が分析し直した値と合わない`);
   }
+  if (isEasyToGuess(difficulty, identity, problem)) {
+    failures.push(`${label}: 試し置きの戻しが少ない`);
+  }
   if (!isShikakuSolved(problem.board, analysis.solution)) {
     failures.push(`${label}: 答えがプレイ側の判定を通らない`);
   }
@@ -775,6 +824,13 @@ function verifyNearSolutions(
   }
 }
 
+function measureGuessUndoAverage({ entry }: VerifiedProblem): number {
+  return measureShikakuGuessUndoAverage(
+    decodeShikakuPoolProblem(entry[2]),
+    toShikakuPoolIdentity(entry).seed,
+  );
+}
+
 /** 読みの種類・消えた置き方の数・残る数字の数を、読んだ順に並べた、解く手順の指紋。 */
 function getSolvingFingerprint({ entry }: VerifiedProblem): string {
   const { board } = decodeShikakuPoolProblem(entry[2]);
@@ -799,6 +855,20 @@ function printSolvingFingerprints(problems: readonly VerifiedProblem[]): void {
     );
     console.log(
       `${key}: 同じ手順の組 ${shared.length}、そこに入る問題 ${shared.reduce((sum, { length }) => sum + length, 0)}/${group.length}`,
+    );
+  }
+}
+
+function printGuessUndoAverages(problems: readonly VerifiedProblem[]): void {
+  console.log(
+    "\n## 止まった所だけ当てずっぽうする人の、1問あたりの平均戻し（D1。採るときと同じ試行）",
+  );
+  for (const [key, group] of groupBy(
+    problems,
+    ({ difficulty }) => `L${difficulty}`,
+  )) {
+    console.log(
+      `${key}: ${describeDistribution(group.map(measureGuessUndoAverage))}`,
     );
   }
 }
@@ -881,6 +951,7 @@ function verifyPool(): void {
   verifyArrangement(problems, failures);
   verifyNearSolutions(problems, failures);
   printSolvingFingerprints(problems);
+  printGuessUndoAverages(problems);
 
   const json = readFileSync(outputPath);
   console.log(
@@ -919,27 +990,38 @@ const sampleFeatureLabels = [
   "幅1の帯",
 ] as const satisfies readonly (keyof typeof featureReaders)[];
 
-/** 特徴が組の中央値に最も近い問題。 */
+/** 特徴と平均戻しが組の中央値に最も近い問題。 */
 function findTypicalProblem(
   problems: readonly VerifiedProblem[],
 ): VerifiedProblem {
-  const scales = sampleFeatureLabels.map((label) => {
-    const values = problems
-      .map(({ analysis }) => featureReaders[label](analysis))
+  const measurements = problems.map((problem) => ({
+    problem,
+    values: [
+      ...sampleFeatureLabels.map((label) =>
+        featureReaders[label](problem.analysis),
+      ),
+      measureGuessUndoAverage(problem),
+    ],
+  }));
+  const scales = (measurements[0]?.values ?? []).map((_, axis) => {
+    const values = measurements
+      .map((measurement) => measurement.values[axis]!)
       .sort((left, right) => left - right);
     const spread = quantile(values, 0.9) - quantile(values, 0.1);
-    return { label, median: quantile(values, 0.5), spread: spread || 1 };
+    return { median: quantile(values, 0.5), spread: spread || 1 };
   });
-  function getDistance({ analysis }: VerifiedProblem): number {
+  function getDistance(values: readonly number[]): number {
     return scales.reduce(
-      (sum, { label, median, spread }) =>
-        sum + Math.abs(featureReaders[label](analysis) - median) / spread,
+      (sum, { median, spread }, axis) =>
+        sum + Math.abs(values[axis]! - median) / spread,
       0,
     );
   }
-  return problems.reduce((nearest, problem) =>
-    getDistance(problem) < getDistance(nearest) ? problem : nearest,
-  );
+  return measurements.reduce((nearest, measurement) =>
+    getDistance(measurement.values) < getDistance(nearest.values)
+      ? measurement
+      : nearest,
+  ).problem;
 }
 
 /** 要る読みの重さの順（2手先以上、先読み、重ねる読み、入口の狭さ）。 */
@@ -955,15 +1037,15 @@ function compareReadingWeight(
   );
 }
 
-function printSample(
-  label: string,
-  { difficulty, entry, boardSize, analysis }: VerifiedProblem,
-): void {
+function printSample(label: string, verified: VerifiedProblem): void {
+  const { difficulty, entry, boardSize, analysis } = verified;
   const { problem, identity } = toShikakuPooledProblem(entry);
   console.log(
     `\n### ${label}: L${difficulty} ${createProblemId(identity)}（候補 ${entry[0]}、${boardSize.columns}×${boardSize.rows}） ${sampleFeatureLabels
       .map((name) => `${name} ${formatNumber(featureReaders[name](analysis))}`)
-      .join("、")}、2手先以上 ${analysis.reading.deepLookaheadCount}`,
+      .join(
+        "、",
+      )}、2手先以上 ${analysis.reading.deepLookaheadCount}、平均戻し ${formatNumber(measureGuessUndoAverage(verified))}`,
   );
   console.log(`/puzzles/shikaku/play/${createProblemId(identity)}`);
   for (let row = 0; row < boardSize.rows; row += 1) {

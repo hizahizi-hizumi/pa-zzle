@@ -3,6 +3,7 @@ import {
   assessShikakuDifficulty,
   listShikakuGenerationConditions,
   type ShikakuDifficulty,
+  type ShikakuLevelCombination,
   shikakuLevelCombinations,
 } from "@/games/shikaku/difficulty";
 import {
@@ -66,7 +67,7 @@ function describeAssessment(analysis: ShikakuDifficultyAnalysis): string {
 }
 
 describe("assessShikakuDifficulty", () => {
-  test("調査の全問を、調査の案J と同じレベルに分けること", () => {
+  test("調査の全問を、調査の値に基準表を当てたのと同じレベルに分けること", () => {
     const levels = researchCases.cases.map(({ board }) => {
       const assessment = assessShikakuDifficulty(
         analyzeShikakuDifficulty({
@@ -92,50 +93,88 @@ describe("assessShikakuDifficulty", () => {
     deepLookaheadCount: 0,
     heldReadingCount: 0,
   } as const;
+  const eitherReadingBoard = {
+    ...easyBoard,
+    entryRatio: 0.6,
+    requiredReading: "must-cover-or-sole-reach",
+    heldReadingCount: 1,
+  } as const;
+  const bothReadingsBoard = {
+    ...easyBoard,
+    rows: 8,
+    columns: 8,
+    clueCount: 10,
+    averagePlacementCount: 4,
+    entryRatio: 0.4,
+    requiredReading: "must-cover-and-sole-reach",
+    heldReadingCount: 2,
+  } as const;
+  const oneAheadBoard = {
+    rows: 10,
+    entryRatio: 0.3,
+    requiredReading: "one-ahead",
+    oneAheadCount: 1,
+    deepLookaheadCount: 0,
+    heldReadingCount: 3,
+  } as const;
   const boundaryCases = [
-    ["2手先以上が2回の盤面", {}, "5"],
-    ["2手先以上が1回の盤面", { deepLookaheadCount: 1 }, "unlisted-combination"],
-    [
-      "重ねる読みが17回の盤面",
-      { heldReadingCount: 17 },
-      "unlisted-combination",
-    ],
-    ["幅1の帯が6割の盤面", { stripRatio: 0.6 }, "5"],
-    ["幅1の帯が6割を超える盤面", { stripRatio: 0.61 }, "monotonous-shapes"],
-    [
-      "1手先が終盤にしか無い 10×10 の盤面",
-      {
-        rows: 10,
-        requiredReading: "one-ahead",
-        oneAheadCount: 0,
-        deepLookaheadCount: 0,
-        heldReadingCount: 4,
-      },
-      "unlisted-combination",
-    ],
-    ["置き方1つで解ける 7×7 の盤面", easyBoard, "1"],
+    ["置き方1つで解ける盤面", "1", easyBoard],
     [
       "置き方1つで解けるが、置き方の平均が5の盤面",
+      "unlisted-combination",
       { ...easyBoard, averagePlacementCount: 5 },
+    ],
+    ["2つの読みのどちらか1つで解ける盤面", "2", eitherReadingBoard],
+    [
+      "2つの読みのどちらか1つで解けるが、入口が6割を超える盤面",
       "unlisted-combination",
+      { ...eitherReadingBoard, entryRatio: 0.61 },
     ],
     [
-      "必ず入るマスが要る 7×7 の盤面",
-      { ...easyBoard, requiredReading: "must-cover" },
-      "2",
+      "必ず入るマスでないと解けない盤面",
+      "unlisted-combination",
+      { ...eitherReadingBoard, requiredReading: "must-cover" },
     ],
     [
-      "必ず入るマスを使わず、届くのは1つだけで解ける盤面",
-      { ...easyBoard, rows: 8, columns: 8, requiredReading: "sole-reach" },
+      "届くのは1つのマスでないと解けない盤面",
       "unlisted-combination",
+      { ...eitherReadingBoard, requiredReading: "sole-reach" },
     ],
+    ["2つの読みの両方が要る盤面", "3", bothReadingsBoard],
+    [
+      "2つの読みの両方が要るが、重ねる読みが1回の盤面",
+      "unlisted-combination",
+      { ...bothReadingsBoard, heldReadingCount: 1 },
+    ],
+    ["1手先が要る盤面", "4", oneAheadBoard],
+    [
+      "1手先が終盤にしか無い盤面",
+      "unlisted-combination",
+      { ...oneAheadBoard, oneAheadCount: 0 },
+    ],
+    [
+      "1手先が要るが、重ねる読みが2回の盤面",
+      "unlisted-combination",
+      { ...oneAheadBoard, heldReadingCount: 2 },
+    ],
+    ["2手先以上が2回の盤面", "5", {}],
+    ["2手先以上が1回の盤面", "unlisted-combination", { deepLookaheadCount: 1 }],
+    [
+      "重ねる読みが17回の盤面",
+      "unlisted-combination",
+      { heldReadingCount: 17 },
+    ],
+    ["入口が2割の盤面", "5", { entryRatio: 0.2 }],
+    ["入口が2割を超える盤面", "unlisted-combination", { entryRatio: 0.21 }],
+    ["幅1の帯が6割の盤面", "5", { stripRatio: 0.6 }],
+    ["幅1の帯が6割を超える盤面", "monotonous-shapes", { stripRatio: 0.61 }],
   ] as const satisfies readonly (readonly [
     string,
-    AnalysisOverrides,
     string,
+    AnalysisOverrides,
   ])[];
 
-  test.each(boundaryCases)("%s を %s に分けること", (_, values, expected) => {
+  test.each(boundaryCases)("%s を %s に分けること", (_, expected, values) => {
     const result = describeAssessment(analysisOf(values));
 
     expect(result).toBe(expected);
@@ -152,25 +191,30 @@ describe("assessShikakuDifficulty", () => {
 });
 
 describe("shikakuLevelCombinations", () => {
-  test("上のレベルほど、盤面の広さと置き方の平均と四角の数の下限を下げないこと", () => {
-    const lowerBounds = difficultyLevels.map(({ id }) => {
-      const { boardSizes, averagePlacementCount, clueCount } =
-        shikakuLevelCombinations[id];
-      return [
+  const combinations = difficultyLevels.map(
+    ({ id }): ShikakuLevelCombination => shikakuLevelCombinations[id],
+  );
+  const cases = [
+    [
+      "盤面の広さの下限",
+      combinations.map(({ boardSizes }) =>
         Math.min(...boardSizes.map(({ rows, columns }) => rows * columns)),
-        averagePlacementCount.minimum,
-        clueCount.minimum,
-      ];
-    });
-
-    const isNonDecreasing = [0, 1, 2].map((column) =>
-      lowerBounds.every(
-        (bounds, index) =>
-          index === 0 || bounds[column]! >= lowerBounds[index - 1]![column]!,
       ),
-    );
+    ],
+    [
+      "置き方の平均の下限",
+      combinations.map(
+        ({ averagePlacementCount }) => averagePlacementCount.minimum,
+      ),
+    ],
+    ["四角の数の下限", combinations.map(({ clueCount }) => clueCount.minimum)],
+    ["入口の狭さ", combinations.map(({ entryRatio }) => -entryRatio.maximum)],
+  ] as const;
 
-    expect(isNonDecreasing).toEqual([true, true, true]);
+  test.each(cases)("上のレベルほど%sを下げないこと", (_, values) => {
+    const sorted = values.toSorted((left, right) => left - right);
+
+    expect(values).toEqual(sorted);
   });
 });
 

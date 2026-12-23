@@ -53,13 +53,14 @@ function between(minimum: number, maximum: number): NumericRange {
 }
 
 /**
- * レベルは要る読みの種類で分ける（置き方1つ → 必ず入るマス → 届くのは1つ、も合わせる → 1手先 → 2手先以上を何回も）。
+ * レベルは要る読みの種類で分ける（置き方1つ → 必ず入るマスと届くのは1つのマスのどちらか → 両方 → 1手先 → 2手先以上を何回も）。
  * 読みの種類は当てる順に依らず決まるので、数え方を変えても隣のレベルへは移らない。
- * - 1つの数字からしか届かないマスは使うが、必ず入るマスを使わない盤面は、L2 と読みが1つ入れ替わるだけなので、どのレベルにも入れない。
+ * - 必ず入るマスと届くのは1つのマスの、決まった片方でしか解けない盤面は、もう片方だけを知る人には L3 と同じ手間になるので、どのレベルにも入れない。
  * - 2手先以上が1回だけの盤面は、試し置きの手間が L4 と変わらないので、どのレベルにも入れない。
  * - 置き方の平均の下限は、数字の置き方の多さを上のレベルほど増やす帯。
  *   上限の 4.99 と 6.99 は「5未満」「7未満」で、平均の分母（数字の数、60以下）から間の値は無い。
- * - 入口・四角の数・重ねる読みの範囲は、同じレベルの中の極端な盤面を除くためのもの。
+ * - 入口の上限は上のレベルほど狭くし、重ねる読みの下限は上のレベルほど上げて、下のレベルの典型より軽い盤面を除く。
+ * - 四角の数の下限と重ねる読みの上限は、同じレベルの中の極端な盤面を除くためのもの。
  * 境界は人間の実プレイで確かめる前の暫定値。
  */
 export const shikakuLevelCombinations = {
@@ -78,11 +79,11 @@ export const shikakuLevelCombinations = {
       { rows: 7, columns: 7 },
       { rows: 8, columns: 8 },
     ],
-    requiredReadings: ["must-cover"],
+    requiredReadings: ["must-cover-or-sole-reach"],
     oneAheadCount: none,
     deepLookaheadCount: none,
     averagePlacementCount: between(3, 6.99),
-    entryRatio: atMost(0.75),
+    entryRatio: between(0.25, 0.6),
     clueCount: atLeast(8),
     heldReadingCount: unbounded,
   },
@@ -95,9 +96,9 @@ export const shikakuLevelCombinations = {
     oneAheadCount: none,
     deepLookaheadCount: none,
     averagePlacementCount: atLeast(4),
-    entryRatio: atMost(0.5),
+    entryRatio: atMost(0.4),
     clueCount: atLeast(10),
-    heldReadingCount: unbounded,
+    heldReadingCount: atLeast(2),
   },
   "4": {
     boardSizes: [
@@ -108,9 +109,9 @@ export const shikakuLevelCombinations = {
     oneAheadCount: atLeast(1),
     deepLookaheadCount: none,
     averagePlacementCount: atLeast(5),
-    entryRatio: unbounded,
+    entryRatio: atMost(0.3),
     clueCount: atLeast(11),
-    heldReadingCount: atMost(9),
+    heldReadingCount: between(3, 9),
   },
   "5": {
     boardSizes: [
@@ -121,7 +122,7 @@ export const shikakuLevelCombinations = {
     oneAheadCount: unbounded,
     deepLookaheadCount: atLeast(2),
     averagePlacementCount: atLeast(5.5),
-    entryRatio: unbounded,
+    entryRatio: atMost(0.2),
     clueCount: atLeast(12),
     heldReadingCount: atMost(16),
   },

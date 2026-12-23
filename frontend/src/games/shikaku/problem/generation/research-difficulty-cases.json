@@ -1,5 +1,5 @@
 {
-  "about": "導入調査の調査コード shikaku_difficulty.py の移植の期待値（shikaku_difficulty.expected.json）を、盤面の記法と TypeScript の名前で書いたもの。source は調査の seed、level は案J のレベル（どのレベルにも当たらなければ null）。lookaheads は先読み1回ごとの [読み, 消えた置き方, 置き方の決まっていない数字, 決まった四角に覆われていないマス]。heldReadings は次の四角が決まるまでに重ねた読みの回数で、先読みを使った区間は負の数。割合は小数6桁に丸めてある。",
+  "about": "導入調査の調査コード shikaku_difficulty.py の移植の期待値（shikaku_difficulty.expected.json）を、盤面の記法と TypeScript の名前で書いたもの。source は調査の seed、level は同じ調査の値に今の基準表を当てたレベル（どのレベルにも当たらなければ null）。lookaheads は先読み1回ごとの [読み, 消えた置き方, 置き方の決まっていない数字, 決まった四角に覆われていないマス]。heldReadings は次の四角が決まるまでに重ねた読みの回数で、先読みを使った区間は負の数。割合は小数6桁に丸めてある。",
   "cases": [
     {
       "source": "1000004",
@@ -203,7 +203,7 @@
       "lookaheads": [],
       "heldReadings": [0, 0, 1, 0, 0, 0, 0],
       "features": {
-        "requiredReading": "must-cover",
+        "requiredReading": "must-cover-or-sole-reach",
         "clueCount": 14,
         "oneAheadCount": 0,
         "deepLookaheadCount": 0,
@@ -220,14 +220,14 @@
     {
       "source": "2000013",
       "board": "8......./......4./..3.8.../..6....3/3.....3./..6.4..6/3......./..3.4...",
-      "level": 2,
+      "level": null,
       "solutionCount": 1,
       "exactNodeCount": 15,
       "placementCounts": [3, 7, 3, 5, 4, 3, 3, 5, 4, 6, 2, 2, 2, 4],
       "lookaheads": [],
       "heldReadings": [1, 0, 0, 0, 1, 1, 0, 1, 0, 0],
       "features": {
-        "requiredReading": "must-cover",
+        "requiredReading": "must-cover-or-sole-reach",
         "clueCount": 14,
         "oneAheadCount": 0,
         "deepLookaheadCount": 0,
@@ -251,7 +251,7 @@
       "lookaheads": [],
       "heldReadings": [0, 1, 0, 0, 0],
       "features": {
-        "requiredReading": "must-cover",
+        "requiredReading": "must-cover-or-sole-reach",
         "clueCount": 10,
         "oneAheadCount": 0,
         "deepLookaheadCount": 0,
@@ -275,7 +275,7 @@
       "lookaheads": [],
       "heldReadings": [1, 1, 1, 0, 0, 0],
       "features": {
-        "requiredReading": "must-cover",
+        "requiredReading": "must-cover-or-sole-reach",
         "clueCount": 12,
         "oneAheadCount": 0,
         "deepLookaheadCount": 0,
@@ -299,7 +299,7 @@
       "lookaheads": [],
       "heldReadings": [0, 1, 0, 0],
       "features": {
-        "requiredReading": "must-cover",
+        "requiredReading": "must-cover-or-sole-reach",
         "clueCount": 9,
         "oneAheadCount": 0,
         "deepLookaheadCount": 0,
@@ -316,14 +316,14 @@
     {
       "source": "2000027",
       "board": "..4c..c./......../......../......../......../.6...8../84....../....a...",
-      "level": 2,
+      "level": null,
       "solutionCount": 1,
       "exactNodeCount": 8,
       "placementCounts": [2, 2, 4, 5, 12, 1, 2, 3],
       "lookaheads": [],
       "heldReadings": [0, 1, 1, 0, 0],
       "features": {
-        "requiredReading": "must-cover",
+        "requiredReading": "must-cover-or-sole-reach",
         "clueCount": 8,
         "oneAheadCount": 0,
         "deepLookaheadCount": 0,
@@ -347,7 +347,7 @@
       "lookaheads": [],
       "heldReadings": [1, 0, 0, 0, 0],
       "features": {
-        "requiredReading": "must-cover",
+        "requiredReading": "must-cover-or-sole-reach",
         "clueCount": 9,
         "oneAheadCount": 0,
         "deepLookaheadCount": 0,
@@ -371,7 +371,7 @@
       "lookaheads": [],
       "heldReadings": [0, 1, 0, 0, 0],
       "features": {
-        "requiredReading": "must-cover",
+        "requiredReading": "must-cover-or-sole-reach",
         "clueCount": 10,
         "oneAheadCount": 0,
         "deepLookaheadCount": 0,
@@ -388,7 +388,7 @@
     {
       "source": "3000003",
       "board": "6...6..../........./..8...c../.....4.../........4/....6..../.......8./.....8.4./.f.......",
-      "level": 3,
+      "level": null,
       "solutionCount": 1,
       "exactNodeCount": 16,
       "placementCounts": [3, 8, 13, 4, 11, 7, 17, 4, 6, 2, 3],
@@ -460,7 +460,7 @@
     {
       "source": "3000242",
       "board": "4.....c./......../4......4/....66../.8....../......../...8..../.....6.6",
-      "level": 3,
+      "level": null,
       "solutionCount": 1,
       "exactNodeCount": 15,
       "placementCounts": [2, 3, 5, 6, 8, 6, 11, 11, 5, 1],
@@ -752,7 +752,7 @@
     {
       "source": "4000158",
       "board": "....4..../..6...6.4/........./......g../...4.46../8......../........6/...8...../...9.....",
-      "level": 4,
+      "level": null,
       "solutionCount": 1,
       "exactNodeCount": 27,
       "placementCounts": [7, 12, 5, 4, 2, 9, 6, 2, 8, 8, 6, 1],
@@ -1038,7 +1038,7 @@
       "lookaheads": [],
       "heldReadings": [0, 0, 0, 0, 1, 0, 0, 0, 0, 0],
       "features": {
-        "requiredReading": "must-cover",
+        "requiredReading": "must-cover-or-sole-reach",
         "clueCount": 22,
         "oneAheadCount": 0,
         "deepLookaheadCount": 0,
@@ -1062,7 +1062,7 @@
       "lookaheads": [],
       "heldReadings": [0, 0, 0, 1, 0, 0, 0],
       "features": {
-        "requiredReading": "must-cover",
+        "requiredReading": "must-cover-or-sole-reach",
         "clueCount": 17,
         "oneAheadCount": 0,
         "deepLookaheadCount": 0,
@@ -1136,7 +1136,7 @@
       "lookaheads": [],
       "heldReadings": [0, 1, 0, 0, 1, 0],
       "features": {
-        "requiredReading": "must-cover",
+        "requiredReading": "must-cover-or-sole-reach",
         "clueCount": 17,
         "oneAheadCount": 0,
         "deepLookaheadCount": 0,
@@ -1160,7 +1160,7 @@
       "lookaheads": [],
       "heldReadings": [0, 0, 1, 0, 1, 0],
       "features": {
-        "requiredReading": "must-cover",
+        "requiredReading": "must-cover-or-sole-reach",
         "clueCount": 9,
         "oneAheadCount": 0,
         "deepLookaheadCount": 0,
@@ -1235,7 +1235,7 @@
       "lookaheads": [],
       "heldReadings": [0, 0, 1, 0, 0, 0],
       "features": {
-        "requiredReading": "must-cover",
+        "requiredReading": "must-cover-or-sole-reach",
         "clueCount": 10,
         "oneAheadCount": 0,
         "deepLookaheadCount": 0,
@@ -1285,7 +1285,7 @@
       "lookaheads": [],
       "heldReadings": [0, 0, 1, 0, 0, 0, 1, 0, 0],
       "features": {
-        "requiredReading": "must-cover",
+        "requiredReading": "must-cover-or-sole-reach",
         "clueCount": 17,
         "oneAheadCount": 0,
         "deepLookaheadCount": 0,
@@ -1309,7 +1309,7 @@
       "lookaheads": [],
       "heldReadings": [1, 1, 2, 0, 0, 0],
       "features": {
-        "requiredReading": "must-cover",
+        "requiredReading": "must-cover-or-sole-reach",
         "clueCount": 11,
         "oneAheadCount": 0,
         "deepLookaheadCount": 0,
@@ -1434,7 +1434,7 @@
       "lookaheads": [],
       "heldReadings": [0, 0, 0, 0, 0, 0, 1],
       "features": {
-        "requiredReading": "must-cover",
+        "requiredReading": "must-cover-or-sole-reach",
         "clueCount": 16,
         "oneAheadCount": 0,
         "deepLookaheadCount": 0,
@@ -1484,7 +1484,7 @@
       "lookaheads": [],
       "heldReadings": [0, 0, 1, 0, 0, 1, 0, 0, 0],
       "features": {
-        "requiredReading": "must-cover",
+        "requiredReading": "must-cover-or-sole-reach",
         "clueCount": 24,
         "oneAheadCount": 0,
         "deepLookaheadCount": 0,
