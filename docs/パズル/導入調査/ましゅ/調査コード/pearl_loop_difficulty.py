@@ -1815,7 +1815,7 @@ def cmd_expected(a):
         "sizes": SIZES, "streams": STREAMS, "shares": SHARES, "crits": CRITS, "part": PART, "one_loop": ONE_LOOP, "entry": ENTRY,
         "luck": LUCK, "max_stages": MAX_STAGES, "upper_pair": UPPER_PAIR,
         "edge_order": "横 r*W+c（右のマスとの間）、縦 W*H+r*W+c（下のマスとの間）。sol は辺の番号を桁とする16進",
-        "log": "[読み（R 輪・M 組み合わせ・C 囲み・K 内外・G 先読み）, 先読みの深さ]",
+        "log": "[読み（R 輪・M 組み合わせ・N 連なり・C 囲み・K 内外・D 白の斜め・P つながり・G 先読み）, 先読みの深さ]",
         "stages": "[浅さ, 効く仮置き, 未定の辺, 頭の中で決まる辺の最小]",
     }
     text = json.dumps(head, ensure_ascii=False)[:-1] + ', "cases": [\n' + ",\n".join(json.dumps(c, ensure_ascii=False) for c in cases) + "\n]}\n"
