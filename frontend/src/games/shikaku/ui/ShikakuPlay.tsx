@@ -24,6 +24,8 @@ import { ShikakuResultScreen } from "@/games/shikaku/ui/result/ShikakuResultScre
 import { ShikakuGround } from "@/games/shikaku/ui/ShikakuGround";
 import { ShikakuStatusAnnouncement } from "@/games/shikaku/ui/ShikakuPlay/ShikakuStatusAnnouncement";
 import { useShikakuSoundEffects } from "@/games/shikaku/ui/use-shikaku-sound-effects";
+import { TrialWorldSwitcher } from "@/games/shikaku/ui/world-trial/TrialWorldSwitcher";
+import { useTrialWorld } from "@/games/shikaku/ui/world-trial/use-trial-world";
 
 type ShikakuPlayProps = GamePlayScreenProps<ShikakuDifficulty, ShikakuResult> &
   RestartableGamePlayScreenProps &
@@ -60,6 +62,7 @@ export function ShikakuPlay({
   renderSettingsDialog,
 }: ShikakuPlayProps) {
   const { stepCount } = listShikakuClearSteps(rectangles);
+  const { worldId, world, selectWorld } = useTrialWorld();
   const { playDraftSound } = useShikakuSoundEffects(
     operation,
     progress,
@@ -71,7 +74,13 @@ export function ShikakuPlay({
       progress={progress}
       result={result}
       title={SHIKAKU_DISPLAY_NAME}
-      background={<ShikakuGround />}
+      background={
+        world ? (
+          <div className="size-full" style={world.page} />
+        ) : (
+          <ShikakuGround />
+        )
+      }
       metrics={[{ type: "elapsed-time", elapsedMs }]}
       canRestart={canRestart}
       onRestart={onRestart}
@@ -108,7 +117,9 @@ export function ShikakuPlay({
             onComplete={onClearAnimationComplete}
           >
             <ShikakuBoard
+              key={worldId}
               board={board}
+              world={world}
               rectangles={rectangles}
               interactionDisabled={progress !== "playing"}
               completed={progress !== "playing"}
@@ -124,6 +135,7 @@ export function ShikakuPlay({
         />
       </main>
       <footer className="grid h-28 shrink-0 items-end px-4 pb-2">
+        <TrialWorldSwitcher worldId={worldId} onSelect={selectWorld} />
         <div className="flex h-14 items-center justify-center">
           <UndoButton disabled={!canUndo} onUndo={onUndo} />
         </div>

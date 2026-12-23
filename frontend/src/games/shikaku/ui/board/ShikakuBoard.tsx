@@ -1,4 +1,5 @@
 import {
+  type CSSProperties,
   type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
   type PointerEvent as ReactPointerEvent,
@@ -39,10 +40,18 @@ import { ShikakuDraftFrame } from "@/games/shikaku/ui/board/ShikakuBoard/Shikaku
 import { ShikakuPiece } from "@/games/shikaku/ui/board/ShikakuBoard/ShikakuPiece";
 import { ShikakuUnwrapping } from "@/games/shikaku/ui/board/ShikakuBoard/ShikakuUnwrapping";
 import { chocolateColorStyle } from "@/games/shikaku/ui/chocolate-colors";
+import {
+  TrialFinish,
+  TrialGround,
+  TrialPiece,
+} from "@/games/shikaku/ui/world-trial/TrialBoard";
+import type { TrialWorld } from "@/games/shikaku/ui/world-trial/trial-world";
 import { cn } from "@/lib/utils";
 
 type ShikakuBoardProps = {
   board: ShikakuBoardState;
+  /** 世界を選ぶための試作の見た目。 */
+  world?: TrialWorld;
   rectangles: readonly ShikakuDrawnRectangle[];
   interactionDisabled: boolean;
   /** 箱に詰め終えた姿で描く。 */
@@ -88,6 +97,7 @@ function getRectangleKey({ top, left, height, width }: ShikakuRectangle) {
 
 export function ShikakuBoard({
   board,
+  world,
   rectangles,
   interactionDisabled,
   completed = false,
@@ -327,7 +337,16 @@ export function ShikakuBoard({
         "relative isolate size-full select-none [-webkit-touch-callout:none]",
         touchLockCells === undefined ? "touch-none" : "touch-pan-y",
       )}
-      style={chocolateColorStyle}
+      style={
+        {
+          ...chocolateColorStyle,
+          ...(world && {
+            "--chocolate-draft-line": world.draft.line,
+            "--chocolate-draft-edge": world.draft.edge,
+            "--trial-draft-wash": world.draft.wash,
+          }),
+        } as CSSProperties
+      }
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
@@ -340,27 +359,32 @@ export function ShikakuBoard({
       <span
         aria-hidden="true"
         className="absolute -inset-2.5 bg-(--chocolate-liner-paper)"
+        style={world?.rim}
       />
-      <svg
-        aria-hidden="true"
-        className="absolute inset-0 block size-full"
-        viewBox={`0 0 ${columns * CELL_UNIT} ${rows * CELL_UNIT}`}
-        preserveAspectRatio="none"
-      >
-        <rect
-          width={columns * CELL_UNIT}
-          height={rows * CELL_UNIT}
-          className="fill-(--chocolate-tray)"
-        />
-        <ShikakuBlocks
-          cells={clues.map((_, cellIndex) =>
-            getShikakuCellPosition(board, cellIndex),
-          )}
-          tone="chocolate"
-        />
-        <ShikakuClues board={board} area={boardArea} ground="chocolate" />
-      </svg>
-      {unwrapping.map((rectangle) => (
+      {world ? (
+        <TrialGround board={board} world={world} />
+      ) : (
+        <svg
+          aria-hidden="true"
+          className="absolute inset-0 block size-full"
+          viewBox={`0 0 ${columns * CELL_UNIT} ${rows * CELL_UNIT}`}
+          preserveAspectRatio="none"
+        >
+          <rect
+            width={columns * CELL_UNIT}
+            height={rows * CELL_UNIT}
+            className="fill-(--chocolate-tray)"
+          />
+          <ShikakuBlocks
+            cells={clues.map((_, cellIndex) =>
+              getShikakuCellPosition(board, cellIndex),
+            )}
+            tone="chocolate"
+          />
+          <ShikakuClues board={board} area={boardArea} ground="chocolate" />
+        </svg>
+      )}
+      {(world ? [] : unwrapping).map((rectangle) => (
         <ShikakuUnwrapping
           key={getRectangleKey(rectangle)}
           board={board}
@@ -372,20 +396,24 @@ export function ShikakuBoard({
           }
         />
       ))}
-      {rectangles.map((rectangle, index) => (
-        <ShikakuPiece
-          key={getRectangleKey(rectangle)}
-          board={board}
-          rectangle={rectangle}
-          entering={!initialRectangles.includes(rectangle)}
-          faded={
+      {rectangles.map((rectangle, index) => {
+        const pieceProps = {
+          board,
+          rectangle,
+          entering: !initialRectangles.includes(rectangle),
+          faded:
             draftRectangle !== null &&
             draftCoversSeveralCells &&
-            doShikakuRectanglesOverlap(rectangle, draftRectangle)
-          }
-          clearStep={clearSteps[index] ?? null}
-        />
-      ))}
+            doShikakuRectanglesOverlap(rectangle, draftRectangle),
+          clearStep: clearSteps[index] ?? null,
+        };
+        const key = getRectangleKey(rectangle);
+        return world ? (
+          <TrialPiece key={key} world={world} {...pieceProps} />
+        ) : (
+          <ShikakuPiece key={key} {...pieceProps} />
+        );
+      })}
       <div
         className="absolute inset-0 grid"
         style={{
@@ -421,7 +449,8 @@ export function ShikakuBoard({
           style={getTouchLockStyle(board, cellIndex)}
         />
       ))}
-      {completed && (
+      {completed && world && <TrialFinish board={board} world={world} />}
+      {completed && !world && (
         <span
           aria-hidden="true"
           data-clear-part="box"
