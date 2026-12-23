@@ -10,7 +10,11 @@ import type { ComponentProps } from "react";
 
 import { LINE_CONNECT_DISPLAY_NAME } from "@/games/line-connect/display-name";
 import { parseLineConnectBoard } from "@/games/line-connect/puzzle/board";
-import type { LineConnectDrawing } from "@/games/line-connect/puzzle/drawing";
+import {
+  beginLineConnectStroke,
+  type LineConnectDrawing,
+  traceLineConnectStroke,
+} from "@/games/line-connect/puzzle/drawing";
 import { lineConnectFigureParts } from "@/games/line-connect/ui/board/figure-parts";
 import { LineConnectBoard } from "@/games/line-connect/ui/board/LineConnectBoard";
 
@@ -322,7 +326,7 @@ describe("LineConnectBoard", () => {
     });
   });
 
-  describe("マスにフォーカスがある場合", () => {
+  describe("線がつながって選びが外れる場合", () => {
     const props = {
       board,
       notice: null,
@@ -331,7 +335,7 @@ describe("LineConnectBoard", () => {
       interactionDisabled: false,
       ...callbacks,
     };
-    const before: LineConnectDrawing = {
+    const selected: LineConnectDrawing = {
       lines: [
         [[0, 1], []],
         [[], []],
@@ -340,32 +344,59 @@ describe("LineConnectBoard", () => {
       stroke: null,
       selectedCell: 1,
     };
+    const traced = traceLineConnectStroke(
+      board,
+      beginLineConnectStroke({ ...selected, selectedCell: null }, 1),
+      { from: 1, to: 4, horizontalFirst: false },
+    ).drawing;
+    const connected: LineConnectDrawing = {
+      lines: [
+        [[0, 1, 2], []],
+        [[], []],
+      ],
+      bastings: [],
+      stroke: null,
+      selectedCell: null,
+    };
     let rerender: ReturnType<typeof render>["rerender"];
 
-    beforeEach(() => {
-      ({ rerender } = render(<LineConnectBoard {...props} drawing={before} />));
-      screen.getByRole("button", { name: "1行2列 線1 選択中" }).focus();
+    describe.each([
+      ["選んだ先端から進めてつながる", selected, "1行2列 線1 選択中"],
+      ["なぞってつながる", traced, "2行2列 線1 選択中"],
+    ] as const)("マスにフォーカスがあり、%s場合", (_, before, name) => {
+      beforeEach(() => {
+        ({ rerender } = render(
+          <LineConnectBoard {...props} drawing={before} />,
+        ));
+        screen.getByRole("button", { name }).focus();
+      });
+
+      test("着いた丸へフォーカスを移すこと", () => {
+        rerender(<LineConnectBoard {...props} drawing={connected} />);
+
+        expect(document.activeElement?.getAttribute("aria-label")).toBe(
+          "1行3列 丸1",
+        );
+      });
     });
 
-    test("線がつながって選びが外れても、つながった丸へフォーカスを移すこと", () => {
-      rerender(
-        <LineConnectBoard
-          {...props}
-          drawing={{
-            lines: [
-              [[0, 1, 2], []],
-              [[], []],
-            ],
-            bastings: [],
-            stroke: null,
-            selectedCell: null,
-          }}
-        />,
-      );
+    describe("マスにフォーカスが無い場合", () => {
+      beforeEach(() => {
+        ({ rerender } = render(
+          <LineConnectBoard {...props} drawing={traced} />,
+        ));
+      });
 
-      expect(document.activeElement?.getAttribute("aria-label")).toBe(
-        "1行3列 丸1",
-      );
+      test("着いた丸を、次にフォーカスが入るマスにすること", () => {
+        rerender(<LineConnectBoard {...props} drawing={connected} />);
+        const tabStops = screen
+          .getAllByRole("button")
+          .filter((cell) => cell.tabIndex === 0)
+          .map((cell) => cell.getAttribute("aria-label"));
+
+        expect(tabStops).toEqual(["1行3列 丸1"]);
+        expect(document.activeElement).toBe(document.body);
+      });
     });
   });
 });

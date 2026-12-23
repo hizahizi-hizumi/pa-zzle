@@ -131,7 +131,7 @@ export function LineConnectBoard({
   const heldHead = findLineConnectHeldHead(board, drawing);
   const [focusedCell, setFocusedCell] = useState(board.pairs[0]![0]);
 
-  useFocusFollowsLine(boardRef, board, drawing);
+  useFocusFollowsLine(boardRef, board, drawing, setFocusedCell);
 
   // なぞった直後のボタンの click が届くよう、touchstart の既定の動作を止める。React は touchstart を passive で受けるので、直接受ける。
   useEffect(() => {
