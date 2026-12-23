@@ -25,10 +25,10 @@ describe("areShikakuRectanglesAdjacent", () => {
 });
 
 describe("chooseShikakuRoomKind", () => {
-  /** `room` の上に、左から順に1マス幅の四角を並べる。 */
-  function lineUpAbove(roomKinds: readonly (ShikakuRoomKind | null)[]) {
+  /** `top` の行に、左から順に1マス幅の四角を並べる。`room` には、0行目なら接し、5行目なら接しない。 */
+  function lineUp(roomKinds: readonly (ShikakuRoomKind | null)[], top: number) {
     return roomKinds.map((roomKind, column) => ({
-      top: 0,
+      top,
       left: 1 + column,
       height: 1,
       width: 1,
@@ -37,35 +37,34 @@ describe("chooseShikakuRoomKind", () => {
   }
 
   const adjacentCases = [
-    ["接する部屋が無い", [], 0],
-    ["0と2の部屋に接する", [0, 2], 1],
-    ["部屋でない四角に接する", [null], 0],
-    ["すべての種類に接し、0だけ2つに接する", [...shikakuRoomKinds, 0], 1],
+    ["接する部屋が無い", [], "dining"],
+    ["食堂と寝室に接する", ["dining", "bedroom"], "bath"],
+    ["部屋でない四角に接する", [null], "dining"],
+    [
+      "すべての種類に接し、食堂だけ2つに接する",
+      [...shikakuRoomKinds, "dining"],
+      "bath",
+    ],
   ] as const;
 
   test.each(adjacentCases)(
     "%s 四角の部屋の種類を選ぶこと",
     (_, roomKinds, expected) => {
-      const result = chooseShikakuRoomKind(lineUpAbove(roomKinds), room);
+      const result = chooseShikakuRoomKind(lineUp(roomKinds, 0), room);
 
       expect(result).toBe(expected);
     },
   );
 
   const apartCases = [
-    ["離れた所に0がある", [0], 1],
-    ["離れた所に0と1が1つずつある", [0, 1], 0],
+    ["離れた所に食堂がある", ["dining"], "bath"],
+    ["離れた所に食堂と風呂が1つずつある", ["dining", "bath"], "dining"],
   ] as const;
 
   test.each(apartCases)(
     "%s ときは、少ない方の種類を選ぶこと",
     (_, roomKinds, expected) => {
-      const apart = lineUpAbove(roomKinds).map((rectangle) => ({
-        ...rectangle,
-        top: 5,
-      }));
-
-      const result = chooseShikakuRoomKind(apart, room);
+      const result = chooseShikakuRoomKind(lineUp(roomKinds, 5), room);
 
       expect(result).toBe(expected);
     },

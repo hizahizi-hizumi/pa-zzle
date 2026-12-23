@@ -41,7 +41,7 @@ import { ShikakuDraft } from "@/games/shikaku/ui/board/ShikakuBoard/ShikakuDraft
 import { ShikakuDraftFrame } from "@/games/shikaku/ui/board/ShikakuBoard/ShikakuDraftFrame";
 import { ShikakuErasing } from "@/games/shikaku/ui/board/ShikakuBoard/ShikakuErasing";
 import { ShikakuPiece } from "@/games/shikaku/ui/board/ShikakuBoard/ShikakuPiece";
-import { ShikakuWallJoints } from "@/games/shikaku/ui/board/ShikakuBoard/ShikakuWallJoints";
+import { ShikakuWallJoint } from "@/games/shikaku/ui/board/ShikakuBoard/ShikakuWallJoint";
 import { floorPlanColorStyle } from "@/games/shikaku/ui/floor-plan-colors";
 import { cn } from "@/lib/utils";
 
@@ -136,7 +136,6 @@ export function ShikakuBoard({
   const draftCoversSeveralCells =
     draft !== null && draft.startCellIndex !== draft.endCellIndex;
   const { steps: clearSteps } = listShikakuClearSteps(rectangles);
-  const rooms = rectangles.filter(isShikakuRoom);
   const rectangleByCellIndex = new Map(
     rectangles.flatMap((rectangle) =>
       listShikakuRectangleCellIndices(board, rectangle).map(
@@ -346,7 +345,13 @@ export function ShikakuBoard({
       >
         <ShikakuBlueprint board={board} />
         <ShikakuClues board={board} area={boardArea} ground="blueprint" />
-        <ShikakuWallJoints rooms={rooms} />
+        {rectangles.filter(isShikakuRoom).map((room) => (
+          <ShikakuWallJoint
+            key={getRectangleKey(room)}
+            room={room}
+            entering={!initialRectangles.includes(room)}
+          />
+        ))}
       </svg>
       {erasing.map((rectangle) => (
         <ShikakuErasing

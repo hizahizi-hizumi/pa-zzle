@@ -14,6 +14,10 @@ export type FurnitureSpot = {
   area: ShikakuRectangle;
 };
 
+export function isHorizontalSide(side: RoomSide): boolean {
+  return side === "top" || side === "bottom";
+}
+
 export type RoomLayout = {
   furniture: FurnitureSpot;
   /** `row`・`column` は、戸が開くマス。 */
@@ -95,7 +99,7 @@ function listSideCells(
   { top, left, height, width }: ShikakuRectangle,
   side: RoomSide,
 ): ShikakuCellPosition[] {
-  const isHorizontal = side === "top" || side === "bottom";
+  const isHorizontal = isHorizontalSide(side);
   return Array.from({ length: isHorizontal ? width : height }, (_, index) =>
     isHorizontal
       ? { row: side === "top" ? top : top + height - 1, column: left + index }
@@ -122,7 +126,7 @@ function chooseDoor(
     listSideCells(room, side).map((cell) => ({ side, ...cell })),
   );
   if (first === undefined) {
-    throw new Error("Shikaku room must have a side for its door");
+    throw new Error("Shikaku room must not cover the whole board");
   }
   return others.reduce(
     (best, cell) => (getCost(cell) < getCost(best) ? cell : best),
@@ -150,12 +154,7 @@ export function getRoomLayout(
   };
   const innerSides = doorSidePreference.filter((side) => !isOuterSide[side]);
   const furniture = chooseFurnitureSpot(room, clue);
-  const door = chooseDoor(
-    room,
-    innerSides.length > 0 ? innerSides : doorSidePreference,
-    clue,
-    furniture.area,
-  );
+  const door = chooseDoor(room, innerSides, clue, furniture.area);
 
   return {
     furniture,

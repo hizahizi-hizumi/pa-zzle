@@ -159,7 +159,7 @@ describe("TouchableExample", () => {
     });
   });
 
-  describe("余りなく切り終える手を見せる例の場合", () => {
+  describe("余りなく切り分け終える手を見せる例の場合", () => {
     beforeEach(() => {
       renderExample(
         <TouchableExample example={coverExamples[1]} rule="cover" />,
@@ -180,7 +180,9 @@ describe("TouchableExample", () => {
           .mock.calls.map(([sound]) => getSoundName(sound))
           .filter((name) => name !== "traced"),
       ).toEqual([]);
-      expect(document.querySelector('[data-clear-part="box"]')).toBeNull();
+      expect(
+        document.querySelector('[data-clear-part="outer-wall"]'),
+      ).toBeNull();
     });
   });
 

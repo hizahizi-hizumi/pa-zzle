@@ -1,13 +1,15 @@
 import type { ReactNode } from "react";
 
 import type { ShikakuRectangle } from "@/games/shikaku/puzzle/board";
-import type { ShikakuRoomKind } from "@/games/shikaku/puzzle/rooms";
+import type {
+  ShikakuRoomKind,
+  ShikakuRoomRectangle,
+} from "@/games/shikaku/puzzle/rooms";
 import { CELL_UNIT } from "@/games/shikaku/ui/board/board-geometry";
 import type { FurnitureSpot } from "@/games/shikaku/ui/board/ShikakuBoard/room-layout";
 
 type ShikakuFurnitureProps = {
-  room: ShikakuRectangle;
-  roomKind: ShikakuRoomKind;
+  room: ShikakuRoomRectangle;
   spot: FurnitureSpot;
 };
 
@@ -18,8 +20,7 @@ const furnitureByKind: Record<
   ShikakuRoomKind,
   Record<FurnitureSpot["size"], ReactNode>
 > = {
-  // 食堂
-  0: {
+  dining: {
     large: (
       <>
         <circle cx="100" cy="100" r="80" fill="#f6e6c8" />
@@ -68,8 +69,7 @@ const furnitureByKind: Record<
       </>
     ),
   },
-  // 風呂
-  1: {
+  bath: {
     large: (
       <>
         <rect x="22" y="22" width="156" height="86" rx="30" fill="#ffffff" />
@@ -91,8 +91,7 @@ const furnitureByKind: Record<
       </>
     ),
   },
-  // 寝室
-  2: {
+  bedroom: {
     large: (
       <>
         <rect x="32" y="20" width="136" height="158" rx="10" fill="#6d5799" />
@@ -127,8 +126,7 @@ const furnitureByKind: Record<
       </>
     ),
   },
-  // 和室
-  3: {
+  tatami: {
     large: (
       <>
         <path
@@ -153,8 +151,7 @@ const furnitureByKind: Record<
       </>
     ),
   },
-  // 台所
-  4: {
+  kitchen: {
     large: (
       <>
         <path fill="#6f7b85" d="M16 16h168v50h-118v118h-50z" />
@@ -192,8 +189,7 @@ const furnitureByKind: Record<
       </>
     ),
   },
-  // サンルーム
-  5: {
+  sunroom: {
     large: (
       <>
         <circle cx="82" cy="82" r="60" fill="#2f7048" />
@@ -250,23 +246,20 @@ function getSpotTransform(
   const [length, depth] =
     size === "large" ? [200, 200] : size === "long" ? [200, 100] : [100, 100];
   if (area.height > area.width) {
-    return `translate(${x + (atRight ? 0 : depth)} ${y + (atBottom ? length : 0)}) rotate(90) scale(${atBottom ? -1 : 1} ${atRight ? -1 : 1})`;
+    // 1×2 の家具は奥行きの向きに対称なので、左右の壁で向きを変えない。
+    return `translate(${x + depth} ${y + (atBottom ? length : 0)}) rotate(90) scale(${atBottom ? -1 : 1} 1)`;
   }
   return `translate(${x + (atRight ? length : 0)} ${y + (atBottom ? depth : 0)}) scale(${atRight ? -1 : 1} ${atBottom ? -1 : 1})`;
 }
 
-export function ShikakuFurniture({
-  room,
-  roomKind,
-  spot,
-}: ShikakuFurnitureProps) {
+export function ShikakuFurniture({ room, spot }: ShikakuFurnitureProps) {
   return (
     <g fill="none" transform={getSpotTransform(spot, room)}>
       <g
         data-room-part="furniture"
         className="origin-center [transform-box:fill-box]"
       >
-        {furnitureByKind[roomKind][spot.size]}
+        {furnitureByKind[room.roomKind][spot.size]}
       </g>
     </g>
   );

@@ -6,7 +6,6 @@ import {
   screen,
 } from "@testing-library/react";
 
-import { _private as roomMotion } from "@/games/shikaku/ui/board/ShikakuBoard/room-motion";
 import { goalRectangles } from "@/games/shikaku/ui/ShikakuHowToPlayDialog/figure-boards";
 import {
   _private,
@@ -14,7 +13,6 @@ import {
 } from "@/games/shikaku/ui/ShikakuHowToPlayDialog/GoalPlayback";
 
 const { GOAL_START_HOLD_MS, GOAL_DRAW_INTERVAL_MS } = _private;
-const { FURNISHING_START } = roomMotion;
 const goalCount = goalRectangles.length;
 
 const animate = vi.fn((_keyframes?: Keyframe[] | null) => ({
@@ -81,8 +79,8 @@ describe("GoalPlayback", () => {
   test("引いた四角ごとに、家具を置く動きを一度だけ流し、最後は外の壁で囲むこと", () => {
     playUntilCelebration();
 
-    const furnishings = animate.mock.calls.filter(
-      ([keyframes]) => keyframes?.[0]?.transform === FURNISHING_START,
+    const furnishings = animate.mock.contexts.filter((element) =>
+      (element as unknown as Element).matches('[data-room-part="furniture"]'),
     );
 
     expect(furnishings).toHaveLength(goalCount);

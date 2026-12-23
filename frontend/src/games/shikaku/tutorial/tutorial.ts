@@ -7,7 +7,10 @@ import {
   parseShikakuBoard,
   type ShikakuRectangle,
 } from "@/games/shikaku/puzzle/board";
-import type { ShikakuDrawnRectangle } from "@/games/shikaku/puzzle/rooms";
+import {
+  isShikakuRoom,
+  type ShikakuDrawnRectangle,
+} from "@/games/shikaku/puzzle/rooms";
 import {
   isShikakuRectangleFitting,
   isShikakuSolved,
@@ -249,7 +252,7 @@ function followsStep(
 function listRooms({
   rectangles,
 }: ShikakuTutorialBoardState): ShikakuDrawnRectangle[] {
-  return rectangles.filter(({ roomKind }) => roomKind !== null);
+  return rectangles.filter(isShikakuRoom);
 }
 
 /** 引く数字を探す手順は、引き方が1通りだった数字ならどれを引いても終える。 */
@@ -265,7 +268,7 @@ function isStepDone(
 export function hasShikakuTutorialViolation({
   rectangles,
 }: ShikakuTutorialBoardState): boolean {
-  return rectangles.some(({ roomKind }) => roomKind === null);
+  return !rectangles.every(isShikakuRoom);
 }
 
 function getOutcome(

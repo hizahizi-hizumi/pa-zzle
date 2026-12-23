@@ -168,7 +168,7 @@ describe("操作の例の手がかりの手", () => {
       left: 0,
       height: 2,
       width: 3,
-      roomKind: expect.any(Number),
+      roomKind: expect.any(String),
     });
     expect(others).toEqual([]);
   });

@@ -19,7 +19,7 @@ describe("playShikakuMisplacedCountFlow", () => {
     ).toBe(1);
   });
 
-  const opening = { top: 0, left: 0, height: 1, width: 2, roomKind: 0 };
+  const opening = { top: 0, left: 0, height: 1, width: 2, roomKind: "dining" };
 
   test("どの流れも、部屋が1つある同じ姿から始めて、手の後にその姿で終えること", () => {
     const edges = figures.map(({ frames }) => [
@@ -34,7 +34,7 @@ describe("playShikakuMisplacedCountFlow", () => {
     const middles = figures.map(({ frames }) => frames[1]?.rectangles);
 
     expect(middles).toEqual([
-      [{ top: 0, left: 0, height: 2, width: 1, roomKind: 0 }],
+      [{ top: 0, left: 0, height: 2, width: 1, roomKind: "dining" }],
       [],
       [opening, { top: 1, left: 0, height: 1, width: 2, roomKind: null }],
     ]);

@@ -7,7 +7,7 @@ describe("getShikakuCellAccessibleName", () => {
     left: 0,
     height: 2,
     width: 3,
-    roomKind: 0,
+    roomKind: "dining",
   } as const;
 
   const cases = [

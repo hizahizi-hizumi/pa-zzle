@@ -78,7 +78,7 @@ describe("useShikakuSoundEffects", () => {
     });
 
     const drawnCases = [
-      ["決まりに合う", 0, ["walled", "furnished"]],
+      ["決まりに合う", "dining", ["walled", "furnished"]],
       ["決まりに反した", null, ["walled"]],
     ] as const;
 
@@ -99,7 +99,7 @@ describe("useShikakuSoundEffects", () => {
     );
 
     const removedCases = [
-      ["部屋", 0],
+      ["部屋", "dining"],
       ["赤い四角", null],
     ] as const;
 

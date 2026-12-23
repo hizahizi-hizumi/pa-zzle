@@ -2,7 +2,10 @@ import {
   listShikakuRectangleCellIndices,
   type ShikakuBoard,
 } from "@/games/shikaku/puzzle/board";
-import type { ShikakuDrawnRectangle } from "@/games/shikaku/puzzle/rooms";
+import {
+  isShikakuRoom,
+  type ShikakuDrawnRectangle,
+} from "@/games/shikaku/puzzle/rooms";
 
 export function isShikakuRoomCell(
   board: Pick<ShikakuBoard, "columns">,
@@ -11,7 +14,7 @@ export function isShikakuRoomCell(
 ): boolean {
   return rectangles.some(
     (rectangle) =>
-      rectangle.roomKind !== null &&
+      isShikakuRoom(rectangle) &&
       listShikakuRectangleCellIndices(board, rectangle).includes(cellIndex),
   );
 }

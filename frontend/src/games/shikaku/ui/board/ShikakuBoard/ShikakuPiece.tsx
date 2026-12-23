@@ -63,6 +63,7 @@ export function ShikakuPiece({
           ref={drawingRef}
           board={board}
           room={rectangle}
+          faded={faded}
           lit={lit}
           clearStep={clearStep}
         />

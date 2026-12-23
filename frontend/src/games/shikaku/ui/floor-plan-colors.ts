@@ -27,8 +27,6 @@ export const floorPlanColors = {
   "count-text": "#ffffff",
 } as const;
 
-export type FloorPlanColorName = keyof typeof floorPlanColors;
-
 export type FloorColors = {
   face: string;
   pattern: string;
@@ -36,14 +34,13 @@ export type FloorColors = {
   seam: string;
 };
 
-/** 赤は決まりに反した四角にだけ使う。 */
 export const floorColors: Record<ShikakuRoomKind, FloorColors> = {
-  0: { face: "#e3b375", pattern: "#d6a263", seam: "#bd8746" },
-  1: { face: "#aed6e8", pattern: "#c4e2ef", seam: "#82b9d2" },
-  2: { face: "#cfbfe6", pattern: "#bfaddd", seam: "#a891cd" },
-  3: { face: "#cdd694", pattern: "#bfca80", seam: "#a5b163" },
-  4: { face: "#efe9dd", pattern: "#e2d9c8", seam: "#c9bca2" },
-  5: { face: "#98d0c2", pattern: "#86c3b4", seam: "#66a998" },
+  dining: { face: "#e3b375", pattern: "#d6a263", seam: "#bd8746" },
+  bath: { face: "#aed6e8", pattern: "#c4e2ef", seam: "#82b9d2" },
+  bedroom: { face: "#cfbfe6", pattern: "#bfaddd", seam: "#a891cd" },
+  tatami: { face: "#cdd694", pattern: "#bfca80", seam: "#a5b163" },
+  kitchen: { face: "#efe9dd", pattern: "#e2d9c8", seam: "#c9bca2" },
+  sunroom: { face: "#98d0c2", pattern: "#86c3b4", seam: "#66a998" },
 };
 
 export const floorPlanColorStyle = Object.fromEntries(

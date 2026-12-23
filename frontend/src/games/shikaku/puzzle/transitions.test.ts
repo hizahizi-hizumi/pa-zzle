@@ -24,7 +24,7 @@ describe("drawShikakuRectangle", () => {
       topLeftRoom,
       topRightRoom,
       bottomRoom,
-      { ...middle, roomKind: 2 },
+      { ...middle, roomKind: "bedroom" },
     ]);
   });
 
@@ -55,8 +55,8 @@ describe("drawShikakuRectangles", () => {
     const result = drawShikakuRectangles(board, [topLeft, topRight]);
 
     expect(result).toEqual([
-      { ...topLeft, roomKind: 0 },
-      { ...topRight, roomKind: 1 },
+      { ...topLeft, roomKind: "dining" },
+      { ...topRight, roomKind: "bath" },
     ]);
   });
 });

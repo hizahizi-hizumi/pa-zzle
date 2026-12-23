@@ -1,7 +1,13 @@
 import type { ShikakuRectangle } from "@/games/shikaku/puzzle/board";
 
-/** 部屋の種類の番号。 */
-export const shikakuRoomKinds = [0, 1, 2, 3, 4, 5] as const;
+export const shikakuRoomKinds = [
+  "dining",
+  "bath",
+  "bedroom",
+  "tatami",
+  "kitchen",
+  "sunroom",
+] as const;
 
 export type ShikakuRoomKind = (typeof shikakuRoomKinds)[number];
 

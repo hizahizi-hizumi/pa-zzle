@@ -22,6 +22,9 @@ export const CELL_UNIT = 100;
 /** 境目を行き来する指で囲む範囲がちらつかないよう、今のマスの外へこの幅（マスの辺に対する比）だけ出るまで移らない。 */
 export const CELL_SWITCH_INSET = 0.15;
 
+/** SVG の座標での、部屋の側の壁の厚み。隣の部屋の壁と合わせると、この2倍の太さの1枚の壁に見える。 */
+export const WALL_WIDTH = 9;
+
 /** 盤のまわりの紙と、家の外の壁の幅。 */
 export const BOARD_RIM_PX = 10;
 

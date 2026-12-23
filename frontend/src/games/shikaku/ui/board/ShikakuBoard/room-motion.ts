@@ -24,8 +24,6 @@ function getHidden({ height, width }: ShikakuRectangle) {
 
 const fadeIn: Keyframe[] = [{ opacity: 0 }, { opacity: 1 }];
 
-const FURNISHING_START = "scale(1.25)";
-
 const buildingParts = [
   {
     part: "wall",
@@ -50,7 +48,7 @@ const buildingParts = [
   {
     part: "furniture",
     keyframes: [
-      { opacity: 0, transform: FURNISHING_START },
+      { opacity: 0, transform: "scale(1.25)" },
       { opacity: 1, transform: "scale(1)" },
     ],
     timing: {
@@ -76,7 +74,13 @@ export function animateBuilding(room: Element | null): void {
   }
 }
 
-/** 赤鉛筆で塗る。 */
+/** 壁を引き終えるまで、継ぎ目の線を見せない。 */
+export function animateWallJoint(element: Element | null): void {
+  element?.animate?.([{ opacity: 0 }, { opacity: 0 }], {
+    duration: WALL_DURATION_MS,
+  });
+}
+
 export function animateHatching(
   element: Element | null,
   rectangle: ShikakuRectangle,
@@ -87,7 +91,6 @@ export function animateHatching(
   );
 }
 
-/** 消しゴムで端から消す。 */
 export function animateErasing(
   element: Element | null,
   rectangle: ShikakuRectangle,
@@ -97,5 +100,3 @@ export function animateErasing(
     { duration: ERASE_DURATION_MS, easing: ERASE_EASING, fill: "forwards" },
   );
 }
-
-export const _private = { FURNISHING_START };

@@ -3,21 +3,21 @@ import {
   listShikakuRectangleCellIndices,
   type ShikakuBoard,
   type ShikakuCellPosition,
-  type ShikakuRectangle,
 } from "@/games/shikaku/puzzle/board";
-import type { ShikakuRoomKind } from "@/games/shikaku/puzzle/rooms";
+import type {
+  ShikakuRoomKind,
+  ShikakuRoomRectangle,
+} from "@/games/shikaku/puzzle/rooms";
 import {
   CELL_UNIT,
   getInnerSeamPath,
+  WALL_WIDTH,
 } from "@/games/shikaku/ui/board/board-geometry";
 import { floorColors } from "@/games/shikaku/ui/floor-plan-colors";
 
 type ShikakuFloorProps = {
   board: ShikakuBoard;
-  room: ShikakuRectangle;
-  roomKind: ShikakuRoomKind;
-  /** 壁の下に隠す幅。隣の部屋との継ぎ目に床の色を出さない。 */
-  inset: number;
+  room: ShikakuRoomRectangle;
 };
 
 /** 1マスの左上の角から始める、床の模様。 */
@@ -28,49 +28,45 @@ type FloorPattern = {
 };
 
 const SEAM_WIDTH = 4;
+/** 壁の下に隠す幅。隣の部屋との継ぎ目に床の色を出さない。 */
+const HIDDEN_WIDTH = WALL_WIDTH / 2;
 
 function isEven({ row, column }: ShikakuCellPosition): boolean {
   return (row + column) % 2 === 0;
 }
 
 const floorPatterns: Record<ShikakuRoomKind, FloorPattern> = {
-  // 食堂の板の間
-  0: { strokeWidth: 4, getPath: () => "m0 25h100m-100 25h100m-100 25h100" },
-  // 風呂のタイル
-  1: { strokeWidth: 4, getPath: () => "m0 50h100m-50 -50v100" },
-  // 寝室のじゅうたん。長さ0の線の丸い端で、水玉にする。
-  2: {
+  dining: {
+    strokeWidth: 4,
+    getPath: () => "m0 25h100m-100 25h100m-100 25h100",
+  },
+  bath: { strokeWidth: 4, getPath: () => "m0 50h100m-50 -50v100" },
+  // 長さ0の線の丸い端で、水玉にする。
+  bedroom: {
     strokeWidth: 10,
     getPath: () => "m25 25h0m50 0h0m-50 50h0m50 0h0",
   },
-  // 和室。1マスを1畳とし、目の向きを変えて並べる。
-  3: { getPath: (position) => (isEven(position) ? "" : "h100v100h-100z") },
-  // 台所の市松
-  4: { getPath: () => "h50v50h-50zm50 50h50v50h-50z" },
-  // サンルームのすのこ
-  5: {
+  // 1マスを1畳とし、目の向きを変えて並べる。
+  tatami: { getPath: (position) => (isEven(position) ? "" : "h100v100h-100z") },
+  kitchen: { getPath: () => "h50v50h-50zm50 50h50v50h-50z" },
+  sunroom: {
     strokeWidth: 5,
     getPath: () => "m20 0v100m20 -100v100m20 -100v100m20 -100v100",
   },
 };
 
-export function ShikakuFloor({
-  board,
-  room,
-  roomKind,
-  inset,
-}: ShikakuFloorProps) {
-  const colors = floorColors[roomKind];
-  const pattern = floorPatterns[roomKind];
+export function ShikakuFloor({ board, room }: ShikakuFloorProps) {
+  const colors = floorColors[room.roomKind];
+  const pattern = floorPatterns[room.roomKind];
   const lined = pattern.strokeWidth !== undefined;
   const cells = listShikakuRectangleCellIndices(board, room).map((cellIndex) =>
     getShikakuCellPosition(board, cellIndex),
   );
   const box = {
-    x: room.left * CELL_UNIT + inset,
-    y: room.top * CELL_UNIT + inset,
-    width: room.width * CELL_UNIT - inset * 2,
-    height: room.height * CELL_UNIT - inset * 2,
+    x: room.left * CELL_UNIT + HIDDEN_WIDTH,
+    y: room.top * CELL_UNIT + HIDDEN_WIDTH,
+    width: room.width * CELL_UNIT - HIDDEN_WIDTH * 2,
+    height: room.height * CELL_UNIT - HIDDEN_WIDTH * 2,
   };
   return (
     // 入れ子の svg の枠で切り、模様を部屋の外へ出さない。
