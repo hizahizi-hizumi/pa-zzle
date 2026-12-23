@@ -318,7 +318,10 @@ export function useFleetPuzzlePlay(
           initialProblem ?? selectProblem(difficulty, avoidedProblemId),
           Date.now(),
         ),
-      playStateCodec,
+      {
+        codec: playStateCodec,
+        createHistoryEntry: (session) => session.puzzleState,
+      },
     ),
   );
   useEffect(

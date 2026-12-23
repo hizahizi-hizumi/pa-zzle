@@ -3,6 +3,7 @@ import {
   type CompletedGamePlay,
   usePlayableGame,
 } from "@/app/game-integration/playable-game";
+import { useRequestedProblem } from "@/app/game-integration/requested-problem";
 import { createFleetPuzzleDiagnosticSnapshot } from "@/games/fleet-puzzle/diagnostics";
 import type { FleetPuzzleDifficulty } from "@/games/fleet-puzzle/difficulty";
 import {
@@ -42,9 +43,11 @@ export function PlayableFleetPuzzle({
   difficulty,
   problemId,
 }: PlayableFleetPuzzleProps) {
-  const requestedProblem = selectFleetPuzzleProblemById(difficulty, problemId);
-  if (requestedProblem === null)
-    throw new Error("指定された問題を復元できません");
+  const requestedProblem = useRequestedProblem(
+    selectFleetPuzzleProblemById,
+    difficulty,
+    problemId,
+  );
   const play = useFleetPuzzlePlay(
     difficulty,
     requestedProblem,

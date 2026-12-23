@@ -31,7 +31,8 @@
       "!src/games/line-connect/problem/problem-pool.json",
       "!src/games/packing-puzzle/problem/problem-pool.json",
       "!src/games/skyscrapers/problem/problem-pool.json",
-      "!src/games/make-24/problem/problem-pool.json"
+      "!src/games/make-24/problem/problem-pool.json",
+      "!src/games/fleet-puzzle/problem/problem-pool.json"
     ]
   },
   "formatter": {
