@@ -1,4 +1,5 @@
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -29,6 +30,31 @@ function getScreen() {
 
 function shownText(text: string): string {
   return text.replaceAll("\n", " ");
+}
+
+function isMessageShown(text: string): boolean {
+  return getScreen().queryByText(shownText(text)) !== null;
+}
+
+function pressCells(positions: readonly string[]): void {
+  for (const position of positions) {
+    fireEvent.click(
+      getScreen().getByRole("button", { name: new RegExp(`^${position}`) }),
+    );
+  }
+}
+
+function listMarkedCells(): string[] {
+  return getScreen()
+    .getAllByRole("button", { name: /^\d行\d列/ })
+    .filter((cell) => cell.querySelector('[data-tutorial-cue="mark"]'))
+    .map((cell) => cell.getAttribute("aria-label")!.split(" ")[0]!);
+}
+
+function advanceTime(ms: number): void {
+  act(() => {
+    vi.advanceTimersByTime(ms);
+  });
 }
 
 afterEach(cleanup);
@@ -71,20 +97,76 @@ describe("LineConnectTutorial", () => {
     });
 
     test("手順の丸を押すと、その丸を選ぶこと", () => {
-      fireEvent.click(getScreen().getByRole("button", { name: "1行4列 丸1" }));
+      fireEvent.click(getScreen().getByRole("button", { name: "1行1列 丸1" }));
       const selected = getScreen().getByRole("button", {
-        name: "1行4列 丸1 選択中",
+        name: "1行1列 丸1 選択中",
       });
 
       expect(selected).toBeTruthy();
     });
 
     test("手順でない線の丸を押しても、選ばないこと", () => {
-      fireEvent.click(getScreen().getByRole("button", { name: "2行4列 丸2" }));
+      fireEvent.click(getScreen().getByRole("button", { name: "4行1列 丸2" }));
       const selected = getScreen().queryByRole("button", { name: /選択中/ });
 
       expect(selected).toBeNull();
     });
+  });
+
+  describe("手順の線をつないだ場合", () => {
+    const [firstStep, secondStep] = lineConnectTutorial.steps;
+
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+      render(
+        <LineConnectTutorial
+          open
+          initialProgress={playing}
+          onClose={vi.fn()}
+        />,
+      );
+      pressCells(["1行1列", "2行1列", "3行1列"]);
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    test("つながった姿を読み取れるまで、前の一言を残してから、次の一言へ替えること", () => {
+      const lingering = isMessageShown(firstStep!.message.headline);
+      advanceTime(1_000);
+
+      expect(lingering).toBe(true);
+      expect(isMessageShown(secondStep!.message.headline)).toBe(true);
+    });
+
+    test("近道でつなぐと、残るマスの数を伝え、残るマスに印を付けること", () => {
+      advanceTime(1_000);
+      pressCells(["4行1列", "4行2列"]);
+      advanceTime(500);
+
+      expect(isMessageShown("空いたマスが2つ残ります")).toBe(true);
+      expect(listMarkedCells()).toEqual(["5行1列", "5行2列"]);
+    });
+  });
+
+  test("手を離した後に「ヒント」を押すと、次に通すマスの印と一言を出すこと", () => {
+    render(
+      <LineConnectTutorial
+        open
+        initialProgress={{
+          ...playing,
+          stepIndex: lineConnectTutorial.steps.length,
+        }}
+        onClose={vi.fn()}
+      />,
+    );
+    const before = listMarkedCells();
+    fireEvent.click(getScreen().getByRole("button", { name: "ヒント" }));
+
+    expect(before).toEqual([]);
+    expect(listMarkedCells()).toHaveLength(1);
+    expect(getScreen().queryByRole("button", { name: "ヒント" })).toBeNull();
   });
 
   describe("ゲームのホームから開いて完成した場合", () => {

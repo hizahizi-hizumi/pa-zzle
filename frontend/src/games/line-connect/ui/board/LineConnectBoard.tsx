@@ -7,6 +7,10 @@ import {
 } from "react";
 
 import {
+  getTutorialSpotlightAreaColorStyle,
+  TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE,
+} from "@/components/TutorialSpotlight";
+import {
   type BoardPoint,
   type BoardTraceStep,
   listBoardFingerSteps,
@@ -26,12 +30,14 @@ import {
   type LineConnectDrawing,
 } from "@/games/line-connect/puzzle/drawing";
 import { listLineConnectLeftoverCells } from "@/games/line-connect/puzzle/rules";
+import type { LineConnectCellCue } from "@/games/line-connect/ui/board/cell-cue";
 import { getLineConnectCellName } from "@/games/line-connect/ui/board/cell-name";
 import { playLineConnectClear } from "@/games/line-connect/ui/board/clear/play-line-clear";
 import { LineConnectCell } from "@/games/line-connect/ui/board/LineConnectBoard/LineConnectCell";
 import { useFocusFollowsLine } from "@/games/line-connect/ui/board/LineConnectBoard/use-focus-follows-line";
 import { useNoticeAnimation } from "@/games/line-connect/ui/board/LineConnectBoard/use-notice-animation";
 import { LineConnectFigure } from "@/games/line-connect/ui/board/LineConnectFigure";
+import { LINE_CONNECT_CLOTH_COLOR } from "@/games/line-connect/ui/board/line-colors";
 import {
   findLineConnectPressedCell,
   getLineConnectGripShift,
@@ -45,8 +51,9 @@ type LineConnectBoardProps = {
   solved: boolean;
   clearing: boolean;
   interactionDisabled: boolean;
-  /** チュートリアルが、次に線を通すマスとして印を付けるマス。 */
-  markedCells?: readonly number[];
+  cues?: readonly LineConnectCellCue[];
+  /** 覆いから抜くマス。盤面を覆わないときは `null`。 */
+  spotlitCells?: readonly number[] | null;
   touchScrollLock?: LineConnectTouchScrollLock;
   onBeginStroke: (cell: number) => void;
   onTraceStroke: (steps: readonly BoardTraceStep[]) => void;
@@ -100,7 +107,8 @@ export function LineConnectBoard({
   solved,
   clearing,
   interactionDisabled,
-  markedCells = [],
+  cues = [],
+  spotlitCells = null,
   touchScrollLock = "board",
   onBeginStroke,
   onTraceStroke,
@@ -277,6 +285,10 @@ export function LineConnectBoard({
       ref={boardRef}
       role="group"
       aria-label={`${LINE_CONNECT_DISPLAY_NAME}盤面 ${height}行${width}列`}
+      {...(spotlitCells !== null && {
+        [TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE]: "",
+        style: getTutorialSpotlightAreaColorStyle(LINE_CONNECT_CLOTH_COLOR),
+      })}
       className={cn(
         "relative size-full select-none [-webkit-touch-callout:none]",
         touchScrollLock === "board" && "touch-none",
@@ -320,7 +332,8 @@ export function LineConnectBoard({
             )}
             disabled={interactionDisabled}
             isTabStop={cell === focusedCell}
-            marked={markedCells.includes(cell)}
+            cue={cues.find((cue) => cue.cell === cell)}
+            spotlit={spotlitCells?.includes(cell) ?? false}
             onPress={pressCell}
             onFocus={setFocusedCell}
           />
