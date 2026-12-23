@@ -1,4 +1,4 @@
-import { type ReactNode, useMemo, useRef, useState } from "react";
+import { type ReactNode, Suspense, useMemo, useRef, useState } from "react";
 
 import { PACKING_PUZZLE_DISPLAY_NAME } from "@/games/packing-puzzle/display-name";
 import type { PackingPuzzleOperation } from "@/games/packing-puzzle/play/operation";
@@ -16,6 +16,7 @@ import type { PackingPuzzleCell } from "@/games/packing-puzzle/puzzle/shape";
 import {
   type BoardLayout,
   createBoardLayout,
+  FRAME_RIM_CELLS,
   getCellPoint,
   getPiecePlacement,
   listTrayOrder,
@@ -34,6 +35,7 @@ import {
   cookieIcings,
   packingPuzzleColorStyle,
 } from "@/games/packing-puzzle/ui/packing-puzzle-colors";
+import { usePrototypeWorld } from "@/games/packing-puzzle/ui/world-prototype/world-store";
 import { cn } from "@/lib/utils";
 import "@/games/packing-puzzle/ui/board/packing-puzzle-board.css";
 
@@ -152,6 +154,15 @@ export function PackingPuzzleBoard({
     onHoldingChange: changeHolding,
   });
   const carried = draggedPiece ?? heldPiece;
+  const world = usePrototypeWorld();
+  const worldFrame = {
+    frame: board.frame,
+    x: layout.frame.x,
+    y: layout.frame.y,
+    cellPx: layout.frame.cellPx,
+    rim: FRAME_RIM_CELLS * layout.frame.cellPx,
+  };
+  const cleared = puzzleState.every(({ position }) => position !== null);
 
   const getTurnHint = useTurnHint({
     board,
@@ -171,8 +182,27 @@ export function PackingPuzzleBoard({
       )}
       style={packingPuzzleColorStyle}
     >
-      {layout.tray !== null && <PackingPuzzleSheet tray={layout.tray} />}
-      <PackingPuzzleTin frame={board.frame} layout={layout} />
+      <span
+        data-prototype-frame=""
+        className="invisible absolute"
+        style={{
+          left: layout.frame.x,
+          top: layout.frame.y,
+          width: board.frame.columnCount * layout.frame.cellPx,
+          height: board.frame.rowCount * layout.frame.cellPx,
+        }}
+      />
+      {world === null ? (
+        <>
+          {layout.tray !== null && <PackingPuzzleSheet tray={layout.tray} />}
+          <PackingPuzzleTin frame={board.frame} layout={layout} />
+        </>
+      ) : (
+        <Suspense fallback={null}>
+          {layout.tray !== null && <world.Tray {...layout.tray} />}
+          <world.Frame {...worldFrame} />
+        </Suspense>
+      )}
       {carried !== null && carried.landing !== null && (
         <PackingPuzzleLandingShadow
           layout={layout}
@@ -224,6 +254,8 @@ export function PackingPuzzleBoard({
             }
             carriedPoint={carriedPoint}
             frameCellPx={layout.frame.cellPx}
+            rotation={puzzleState[pieceIndex]!.rotation}
+            cleared={cleared}
             pressed={pressedPieceIndex === pieceIndex}
             turnHint={getTurnHint(pieceIndex)}
             operation={operation}
@@ -255,13 +287,20 @@ export function PackingPuzzleBoard({
           );
         })}
       {renderOverlay?.(layout)}
-      {lid !== "open" && (
-        <PackingPuzzleLid
-          frame={board.frame}
-          layout={layout}
-          closing={lid === "closing"}
-        />
-      )}
+      {lid !== "open" &&
+        (world === null ? (
+          <PackingPuzzleLid
+            frame={board.frame}
+            layout={layout}
+            closing={lid === "closing"}
+          />
+        ) : (
+          <Suspense fallback={null}>
+            <div className="pointer-events-none absolute inset-0 z-30">
+              <world.Cover {...worldFrame} closing={lid === "closing"} />
+            </div>
+          </Suspense>
+        ))}
     </div>
   );
 }

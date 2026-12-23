@@ -10,7 +10,12 @@ import {
   COOKIE_CRINKLE_WIDTH_CELLS,
   COOKIE_EDGE_INSET_CELLS,
   createCrinkledOutlinePath,
+  createStraightOutlinePath,
 } from "@/games/packing-puzzle/ui/board/cell-outline";
+import {
+  landingColors,
+  usePrototypeWorldId,
+} from "@/games/packing-puzzle/ui/world-prototype/world-store";
 
 type PackingPuzzleLandingShadowProps = {
   layout: BoardLayout;
@@ -24,6 +29,7 @@ export function PackingPuzzleLandingShadow({
   shape,
   landing,
 }: PackingPuzzleLandingShadowProps) {
+  const worldId = usePrototypeWorldId();
   const { rowCount, columnCount, cells } = shape;
   const { x, y } = getCellPoint(layout, landing);
   const { cellPx } = layout.frame;
@@ -41,12 +47,16 @@ export function PackingPuzzleLandingShadow({
       viewBox={`0 0 ${columnCount} ${rowCount}`}
     >
       <path
-        d={createCrinkledOutlinePath(
-          cells,
-          COOKIE_EDGE_INSET_CELLS,
-          COOKIE_CRINKLE_WIDTH_CELLS,
-        )}
-        fill="var(--packing-landing)"
+        d={
+          worldId === "now"
+            ? createCrinkledOutlinePath(
+                cells,
+                COOKIE_EDGE_INSET_CELLS,
+                COOKIE_CRINKLE_WIDTH_CELLS,
+              )
+            : createStraightOutlinePath(cells, 0.03)
+        }
+        fill={landingColors[worldId]}
       />
     </svg>
   );

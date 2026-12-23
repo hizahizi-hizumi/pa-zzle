@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { Suspense, useRef, useState } from "react";
 
 import type { PackingPuzzleOperation } from "@/games/packing-puzzle/play/operation";
 import type {
@@ -17,6 +17,8 @@ import { getPieceAccessibleName } from "@/games/packing-puzzle/ui/board/piece-ac
 import type { PackingPuzzlePieceHandlers } from "@/games/packing-puzzle/ui/board/use-packing-puzzle-input";
 import { PIECE_INDEX_ATTRIBUTE } from "@/games/packing-puzzle/ui/board/use-packing-puzzle-keyboard";
 import type { CookieIcing } from "@/games/packing-puzzle/ui/packing-puzzle-colors";
+import { useTurnCount } from "@/games/packing-puzzle/ui/world-prototype/use-turn-count";
+import { usePrototypeWorld } from "@/games/packing-puzzle/ui/world-prototype/world-store";
 import { cn } from "@/lib/utils";
 
 type PackingPuzzlePieceButtonProps = {
@@ -31,6 +33,8 @@ type PackingPuzzlePieceButtonProps = {
   slot: TraySlot | null;
   carriedPoint: BoardPoint | null;
   frameCellPx: number;
+  rotation: number;
+  cleared: boolean;
   pressed: boolean;
   turnHint: PieceTurnHint | null;
   operation: PackingPuzzleOperation | null;
@@ -51,6 +55,8 @@ export function PackingPuzzlePieceButton({
   slot,
   carriedPoint,
   frameCellPx,
+  rotation,
+  cleared,
   pressed,
   turnHint,
   operation,
@@ -58,6 +64,8 @@ export function PackingPuzzlePieceButton({
   handlers,
   placeDurationMs,
 }: PackingPuzzlePieceButtonProps) {
+  const world = usePrototypeWorld();
+  const turnCount = useTurnCount(shape, rotation);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const faceRef = useRef<HTMLSpanElement>(null);
   const turnRef = useRef<HTMLSpanElement>(null);
@@ -128,13 +136,28 @@ export function PackingPuzzlePieceButton({
               : undefined
           }
         >
-          <PackingPuzzleCookie
-            shape={shape}
-            cellPx={shown.cellPx}
-            icing={icing}
-            lifted={carried}
-            pressableByShape={slot === null}
-          />
+          {world === null ? (
+            <PackingPuzzleCookie
+              shape={shape}
+              cellPx={shown.cellPx}
+              icing={icing}
+              lifted={carried}
+              pressableByShape={slot === null}
+            />
+          ) : (
+            <Suspense fallback={null}>
+              <world.Piece
+                shape={shape}
+                cellPx={shown.cellPx}
+                variant={trayIndex}
+                rotation={turnCount}
+                lifted={carried}
+                placed={position !== null && !carried}
+                cleared={cleared}
+                pressableByShape={slot === null}
+              />
+            </Suspense>
+          )}
         </span>
       </span>
     </button>
