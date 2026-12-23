@@ -11,7 +11,7 @@ import { HowToPlaySection } from "@/components/HowToPlaySection";
 import { playMenuOperationItems } from "@/components/play-menu-operations";
 import pictogramSvg from "@/games/kotoba-ate/assets/pictogram.svg?raw";
 import { KOTOBA_ATE_DISPLAY_NAME } from "@/games/kotoba-ate/display-name";
-import { kotobaAteHowToPlayExample } from "@/games/kotoba-ate/problem/guide-examples";
+import { kotobaAteHowToPlayExample } from "@/games/kotoba-ate/ui/KotobaAteHowToPlayDialog/example-words";
 import {
   KOTOBA_ATE_GUESS_LIMIT,
   listKotobaAteMarkedWords,
