@@ -1,13 +1,20 @@
 import { make24CatalogEntry } from "@/app/game-integration/make-24/make-24-catalog-entry";
-import { usePlayableGame } from "@/app/game-integration/playable-game";
+import {
+  type CompletedGamePlay,
+  usePlayableGame,
+} from "@/app/game-integration/playable-game";
 import { createMake24DiagnosticSnapshot } from "@/games/make-24/diagnostics";
 import type { Make24Difficulty } from "@/games/make-24/difficulty";
-import { useMake24Play } from "@/games/make-24/play/use-make-24-play";
+import {
+  type Make24Result,
+  useMake24Play,
+} from "@/games/make-24/play/use-make-24-play";
 import { createMake24PlayAttemptProgress } from "@/games/make-24/play-attempt";
 import {
   createMake24PlayRecord,
   make24PlayRecordDefinition,
 } from "@/games/make-24/play-record";
+import type { Make24ProblemIdentity } from "@/games/make-24/problem/problem";
 import { selectMake24ProblemById } from "@/games/make-24/problem-selection";
 import { Make24Diagnostics } from "@/games/make-24/ui/Make24Diagnostics";
 import { Make24Play } from "@/games/make-24/ui/Make24Play";
@@ -17,6 +24,19 @@ type PlayableMake24Props = {
   difficulty: Make24Difficulty;
   problemId: ProblemId;
 };
+
+function createPlayRecord(
+  completed: CompletedGamePlay<
+    Make24Difficulty,
+    Make24ProblemIdentity,
+    Make24Result
+  >,
+) {
+  return createMake24PlayRecord({
+    ...completed,
+    workload: completed.result.workload,
+  });
+}
 
 export function PlayableMake24({ difficulty, problemId }: PlayableMake24Props) {
   const requestedProblem = selectMake24ProblemById(difficulty, problemId);
@@ -32,7 +52,7 @@ export function PlayableMake24({ difficulty, problemId }: PlayableMake24Props) {
     game: make24CatalogEntry,
     play,
     playRecordDefinition: make24PlayRecordDefinition,
-    createPlayRecord: createMake24PlayRecord,
+    createPlayRecord,
     createPlayAttemptProgress: createMake24PlayAttemptProgress,
     createDiagnosticSnapshot(buildRevision) {
       return createMake24DiagnosticSnapshot({
@@ -67,3 +87,5 @@ export function PlayableMake24({ difficulty, problemId }: PlayableMake24Props) {
     </>
   );
 }
+
+export const _private = { createPlayRecord };

@@ -12,18 +12,19 @@ import {
 import {
   isCurrentMake24ProblemIdentity,
   isMake24RecordedProblemIdentity,
+  isMake24SolveWorkload,
   type Make24ProblemIdentity,
   type Make24RecordedProblemIdentity,
+  type Make24SolveWorkload,
 } from "@/games/make-24/problem/problem";
 import {
   calculateMake24PlayScore,
-  make24SpeedScoreRule,
+  calculateMake24TimeDeltaMs,
 } from "@/games/make-24/score";
 import {
   MAKE_24_COMBINATION_COUNT_TO_CLEAR,
   type Make24SessionResult,
 } from "@/games/make-24/session/session";
-import { calculateTimeDeltaMs } from "@/games/score";
 import {
   isNonNegativeFiniteNumber,
   isNonNegativeInteger,
@@ -36,6 +37,7 @@ const MAKE_24_PLAY_RECORD_PAYLOAD_VERSION = 1;
 type Make24PlayRecordPayload = {
   difficulty: Make24Difficulty;
   problemIdentity: Make24RecordedProblemIdentity;
+  workload: Make24SolveWorkload;
   performance: Make24SessionResult;
 };
 
@@ -48,6 +50,7 @@ export type Make24PlayRecord = PlayRecord & {
 type CreateMake24PlayRecordInput = {
   difficulty: Make24Difficulty;
   problemIdentity: Make24ProblemIdentity;
+  workload: Make24SolveWorkload;
   startedAt: number;
   completedAt: number;
   result: Make24SessionResult;
@@ -77,11 +80,12 @@ export function isMake24PlayRecord(
     return false;
   }
 
-  const { difficulty, problemIdentity, performance } = record.payload;
+  const { difficulty, problemIdentity, workload, performance } = record.payload;
   return (
     typeof difficulty === "string" &&
     parseDifficultyLevel(difficulty) !== undefined &&
     isMake24RecordedProblemIdentity(problemIdentity) &&
+    isMake24SolveWorkload(workload) &&
     isMake24Performance(performance)
   );
 }
@@ -102,17 +106,18 @@ export function restoreMake24RecordedResult(
     return null;
   }
 
-  const { difficulty, problemIdentity, performance } = record.payload;
+  const { difficulty, problemIdentity, workload, performance } = record.payload;
   return {
     difficulty,
     problemIdentity,
-    result: createMake24Result(performance),
+    result: createMake24Result(performance, workload),
   };
 }
 
 export function createMake24PlayRecord({
   difficulty,
   problemIdentity,
+  workload,
   startedAt,
   completedAt,
   result,
@@ -134,6 +139,10 @@ export function createMake24PlayRecord({
         ...problemIdentity,
         conditions: { ...problemIdentity.conditions },
       },
+      workload: {
+        formStage: workload.formStage,
+        averageFirstMoveMisses: workload.averageFirstMoveMisses,
+      },
       performance: {
         elapsedMs: result.elapsedMs,
         combinationCount: result.combinationCount,
@@ -145,20 +154,29 @@ export function createMake24PlayRecord({
 }
 
 export function getMake24PlayRecordScore(record: PlayRecord): number | null {
-  return isMake24PlayRecord(record)
-    ? calculateMake24PlayScore(record.payload.performance.elapsedMs).total
-    : null;
+  if (!isMake24PlayRecord(record)) {
+    return null;
+  }
+
+  const { workload, performance } = record.payload;
+  return calculateMake24PlayScore({
+    elapsedMs: performance.elapsedMs,
+    workload,
+  }).total;
 }
 
 export function getMake24PlayRecordTimeDelta(
   record: PlayRecord,
 ): number | null {
-  return isMake24PlayRecord(record)
-    ? calculateTimeDeltaMs(
-        record.payload.performance.elapsedMs,
-        make24SpeedScoreRule,
-      )
-    : null;
+  if (!isMake24PlayRecord(record)) {
+    return null;
+  }
+
+  const { workload, performance } = record.payload;
+  return calculateMake24TimeDeltaMs({
+    elapsedMs: performance.elapsedMs,
+    workload,
+  });
 }
 
 export type Make24PlayRecordMetricId = "play-score" | "time-delta-ms";

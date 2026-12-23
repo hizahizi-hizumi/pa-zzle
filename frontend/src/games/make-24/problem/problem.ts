@@ -4,7 +4,11 @@ import {
   type RecordedProblemIdentity,
 } from "@/games/problem-id";
 import type { ProblemSeed } from "@/games/problem-seed";
-import { isPositiveInteger, isRecordObject } from "@/lib/type-guards";
+import {
+  isNonNegativeFiniteNumber,
+  isPositiveInteger,
+  isRecordObject,
+} from "@/lib/type-guards";
 
 /** 作り方はどれでも正解なので、答えは持たず、最後の1枚が24かでクリアを決める。 */
 export type Make24Problem = {
@@ -22,8 +26,10 @@ export type Make24ProblemIdentity = {
   conditions: Readonly<Record<string, never>>;
 };
 
+const make24FormStages = [1, 2, 3, 4, 5] as const;
+
 /** いちばん気づきやすい作り方が、見慣れた形からどれだけ意外な数を通るか。大きいほど意外。 */
-export type Make24FormStage = 1 | 2 | 3 | 4 | 5;
+export type Make24FormStage = (typeof make24FormStages)[number];
 
 /**
  * 問題を解くのに要る探す量。
@@ -33,6 +39,16 @@ export type Make24SolveWorkload = {
   formStage: Make24FormStage;
   averageFirstMoveMisses: number;
 };
+
+export function isMake24SolveWorkload(
+  value: unknown,
+): value is Make24SolveWorkload {
+  return (
+    isRecordObject(value) &&
+    make24FormStages.some((stage) => stage === value.formStage) &&
+    isNonNegativeFiniteNumber(value.averageFirstMoveMisses)
+  );
+}
 
 export type Make24FirstMoveCounts = {
   /** 1手目のうち、まだ24にできる手の数。 */

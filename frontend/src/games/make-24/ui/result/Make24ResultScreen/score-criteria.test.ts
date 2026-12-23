@@ -2,11 +2,22 @@ import { createMake24Result } from "@/games/make-24/play/use-make-24-play";
 import { getMake24ScoreCriteria } from "@/games/make-24/ui/result/Make24ResultScreen/score-criteria";
 
 describe("getMake24ScoreCriteria", () => {
-  const result = createMake24Result({
-    elapsedMs: 90_000,
-    combinationCount: 5,
-    undoCount: 2,
-    restartCount: 0,
+  const result = createMake24Result(
+    {
+      elapsedMs: 90_000,
+      combinationCount: 5,
+      undoCount: 2,
+      restartCount: 0,
+    },
+    { formStage: 1, averageFirstMoveMisses: 3 },
+  );
+
+  test("基準時間が何から決まるかを、式ではなく言葉で示すこと", () => {
+    const [speed] = getMake24ScoreCriteria(result);
+
+    expect(speed?.description).toContain(
+      "基準時間は、この問題で24になる作り方の気づきにくさと、1手目の当たりの少なさで決まる。",
+    );
   });
 
   test("戻す操作では減点しないと示すこと", () => {

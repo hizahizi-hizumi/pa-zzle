@@ -11,8 +11,10 @@ import { createMake24ProblemIdentity } from "@/games/make-24/problem/problem";
 
 const problemIdentity = createMake24ProblemIdentity({ numbers: [2, 5, 7, 10] });
 
+const workload = { formStage: 1, averageFirstMoveMisses: 3 } as const;
+
 const performance = {
-  elapsedMs: 180_000,
+  elapsedMs: 74_250,
   combinationCount: 6,
   undoCount: 1,
   restartCount: 1,
@@ -21,8 +23,9 @@ const performance = {
 const record = createMake24PlayRecord({
   difficulty: "1",
   problemIdentity,
+  workload,
   startedAt: 1_000,
-  completedAt: 181_000,
+  completedAt: 75_250,
   result: performance,
 });
 
@@ -34,7 +37,12 @@ describe("createMake24PlayRecord", () => {
   test("完了プレイと遊んだ問題の事実だけを保存用記録へ写すこと", () => {
     const { payload } = record;
 
-    expect(payload).toEqual({ difficulty: "1", problemIdentity, performance });
+    expect(payload).toEqual({
+      difficulty: "1",
+      problemIdentity,
+      workload,
+      performance,
+    });
     expect(payload.problemIdentity).not.toBe(problemIdentity);
   });
 });
@@ -51,7 +59,7 @@ describe("getMake24PlayRecordTimeDelta", () => {
   test("基準時間との差を返すこと", () => {
     const delta = getMake24PlayRecordTimeDelta(record);
 
-    expect(delta).toBe(120_000);
+    expect(delta).toBe(49_500);
   });
 });
 
@@ -74,6 +82,16 @@ describe("isMake24PlayRecord", () => {
     [
       "戻した手より多く戻した",
       withPayload({ performance: { ...performance, undoCount: 3 } }),
+      false,
+    ],
+    [
+      "段に無い形の段の",
+      withPayload({ workload: { ...workload, formStage: 6 } }),
+      false,
+    ],
+    [
+      "1手目を外す回数が負の",
+      withPayload({ workload: { ...workload, averageFirstMoveMisses: -1 } }),
       false,
     ],
     ["別のゲーム", { ...record, gameId: "takuzu" }, false],
@@ -112,7 +130,7 @@ describe("restoreMake24RecordedResult", () => {
 describe("make24PlayRecordDefinition", () => {
   const cases = [
     ["play-score", 50],
-    ["time-delta-ms", 120_000],
+    ["time-delta-ms", 49_500],
   ] as const;
 
   test.each(cases)(
@@ -138,6 +156,6 @@ describe("make24PlayRecordDefinition", () => {
     const performanceOfClear =
       make24PlayRecordDefinition.getClearPerformance(record);
 
-    expect(performanceOfClear).toEqual({ elapsedMs: 180_000 });
+    expect(performanceOfClear).toEqual({ elapsedMs: 74_250 });
   });
 });
