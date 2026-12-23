@@ -1,41 +1,45 @@
+import type { BoardTraceStep } from "@/games/board-finger-trace";
 import {
   areLineConnectCellsAdjacent,
-  findLineConnectTerminalLine,
   getLineConnectNeighborCell,
   type LineConnectBoard,
   type LineConnectDirection,
 } from "@/games/line-connect/puzzle/board";
 import {
   createInitialLineConnectLines,
-  getLineConnectGoalCell,
+  findLineConnectRoute,
+  haveSameLineConnectCells,
   haveSameLineConnectLines,
-  isLineConnectPathConnected,
   type LineConnectLines,
 } from "@/games/line-connect/puzzle/state";
 import {
+  connectLineConnectRoute,
   drawLineConnectGrip,
+  findLineConnectLineAt,
   getLineConnectGripHead,
   gripLineConnectCell,
   type LineConnectGrip,
-  type LineConnectStep,
   type LineConnectStepRejection,
   type LineConnectTrace,
-  type LineConnectTraceStep,
   stepLineConnectGrip,
   traceLineConnectGrip,
 } from "@/games/line-connect/puzzle/transitions";
 
 /** 押してから離すまでの、まだ確定していないなぞり。 */
-export type LineConnectStroke = LineConnectGrip & {
-  anchor: readonly number[];
+type LineConnectStroke = {
+  startCell: number;
+  /** 握った所から動いた線。動いていないか、握った所へ戻ったときは `null`。 */
+  moved: LineConnectGrip | null;
+  /** 押した所から指が別のマスへ動いたか。握った所へ戻っても、押しただけの操作とは区別する。 */
+  dragged: boolean;
 };
 
 export type LineConnectDrawing = {
   /** 確定した線。なぞっている間は、なぞる前のまま変えない。 */
   lines: LineConnectLines;
   stroke: LineConnectStroke | null;
-  /** 選んでいる線の、次に延ばす所。 */
-  selection: LineConnectGrip | null;
+  /** 選んでいる丸か線のマス。次にここから延ばす。 */
+  selectedCell: number | null;
 };
 
 export type LineConnectBlockedStep = {
@@ -49,13 +53,15 @@ export type LineConnectDrawingChange = {
   blockedStep: LineConnectBlockedStep | null;
 };
 
+export type LineConnectHeldHead = { line: number; cell: number };
+
 export function createLineConnectDrawing(
   board: LineConnectBoard,
 ): LineConnectDrawing {
   return {
     lines: createInitialLineConnectLines(board),
     stroke: null,
-    selection: null,
+    selectedCell: null,
   };
 }
 
@@ -64,83 +70,114 @@ export function getLineConnectShownLines(
   board: LineConnectBoard,
   { lines, stroke }: LineConnectDrawing,
 ): LineConnectLines {
-  return stroke === null
-    ? lines
-    : drawLineConnectGrip(board, lines, stroke, stroke.anchor);
+  return stroke?.moved
+    ? drawLineConnectGrip(board, lines, stroke.moved)
+    : lines;
 }
 
-export function getLineConnectHeldGrip({
-  stroke,
-  selection,
-}: LineConnectDrawing): LineConnectGrip | null {
-  return stroke ?? selection;
-}
-
-function commitStroke(
+/** なぞっているか選んでいる線の、いまの先端。 */
+export function findLineConnectHeldHead(
   board: LineConnectBoard,
-  drawing: LineConnectDrawing,
-): LineConnectDrawing {
-  const { lines, stroke } = drawing;
-  if (stroke === null) {
-    return drawing;
+  { lines, stroke, selectedCell }: LineConnectDrawing,
+): LineConnectHeldHead | null {
+  if (stroke?.moved) {
+    return {
+      line: stroke.moved.line,
+      cell: getLineConnectGripHead(stroke.moved),
+    };
   }
-  const { line, path } = stroke;
-  const drawn = getLineConnectShownLines(board, drawing);
+  const cell = stroke?.startCell ?? selectedCell;
+  const line = cell === null ? null : findLineConnectLineAt(board, lines, cell);
+  return cell === null || line === null ? null : { line, cell };
+}
+
+/** なぞっている線がつながる、同じ組のもう一方の側の先端。つながった線の途中を握って、まだ動いていないときは無い。 */
+export function findLineConnectStrokeGoal(
+  board: LineConnectBoard,
+  { lines, stroke }: LineConnectDrawing,
+): number | null {
+  if (stroke === null) {
+    return null;
+  }
+  const grip =
+    stroke.moved ?? gripLineConnectCell(board, lines, stroke.startCell, null);
+  return grip === null || (stroke.moved === null && grip.splitsRoute)
+    ? null
+    : grip.otherPath.at(-1)!;
+}
+
+function commitLines(
+  { lines }: LineConnectDrawing,
+  drawn: LineConnectLines,
+  selectedCell: number | null,
+): LineConnectDrawing {
   return {
     lines: haveSameLineConnectLines(drawn, lines) ? lines : drawn,
     stroke: null,
-    selection: isLineConnectPathConnected(board, line, path)
-      ? null
-      : { line, path },
+    selectedCell,
   };
 }
 
-function applyStep(
+function advanceStroke(
   board: LineConnectBoard,
   drawing: LineConnectDrawing,
   stroke: LineConnectStroke,
-  cell: number,
-  step: LineConnectStep | LineConnectTrace,
+  toward: number,
+  advance: (grip: LineConnectGrip) => LineConnectTrace,
 ): LineConnectDrawingChange {
+  const { lines } = drawing;
+  const grip =
+    stroke.moved ?? gripLineConnectCell(board, lines, stroke.startCell, toward);
+  if (grip === null) {
+    return { drawing, blockedStep: null };
+  }
+  const step = advance(grip);
   switch (step.kind) {
     case "unchanged":
       return { drawing, blockedStep: null };
     case "rejected":
-      return { drawing, blockedStep: { cell, reason: step.reason } };
-    case "extended":
-    case "retracted":
-    case "connected": {
-      const stroking = { ...drawing, stroke: { ...stroke, path: step.path } };
       return {
-        // 相手の丸に入ったら、離すのを待たずにそのなぞりを終える。
-        drawing:
-          step.kind === "connected" ? commitStroke(board, stroking) : stroking,
+        drawing: { ...drawing, stroke: { ...stroke, dragged: true } },
+        blockedStep: { cell: toward, reason: step.reason },
+      };
+    case "connected":
+      return {
+        // つながったら、離すのを待たずにそのなぞりを終える。
+        drawing: commitLines(
+          drawing,
+          connectLineConnectRoute(board, lines, grip.line, step.route),
+          null,
+        ),
         blockedStep: null,
       };
-    }
+    case "extended":
+    case "retracted":
+      return {
+        drawing: {
+          ...drawing,
+          stroke: {
+            ...stroke,
+            moved: haveSameLineConnectCells(step.path, grip.gripped)
+              ? null
+              : { ...grip, path: step.path },
+            dragged: true,
+          },
+        },
+        blockedStep: null,
+      };
   }
 }
 
-function toStroke(grip: LineConnectGrip): LineConnectStroke {
-  return { ...grip, anchor: grip.path };
-}
-
-/** そのマスを押すと、選んでいる線がそこへ1マス延びるか。線や丸のマスは、延ばさずに選び直す。 */
+/** そのマスを押すと、選んでいる線がそこへ1マス延びるか。 */
 export function canLineConnectSelectionReach(
   board: LineConnectBoard,
-  { lines, selection }: LineConnectDrawing,
+  { lines, selectedCell }: LineConnectDrawing,
   cell: number,
 ): boolean {
-  if (
-    selection === null ||
-    !areLineConnectCellsAdjacent(board, getLineConnectGripHead(selection), cell)
-  ) {
-    return false;
-  }
   return (
-    cell === getLineConnectGoalCell(board, selection.line, selection.path) ||
-    (findLineConnectTerminalLine(board, cell) === null &&
-      !lines.some((path) => path.includes(cell)))
+    selectedCell !== null &&
+    areLineConnectCellsAdjacent(board, selectedCell, cell) &&
+    findLineConnectLineAt(board, lines, cell) === null
   );
 }
 
@@ -148,48 +185,98 @@ export function beginLineConnectStroke(
   board: LineConnectBoard,
   current: LineConnectDrawing,
   cell: number,
-): LineConnectDrawing {
+): LineConnectDrawingChange {
   const drawing = cancelLineConnectStroke(current);
-  const { lines, selection } = drawing;
-  if (
-    selection !== null &&
-    canLineConnectSelectionReach(board, drawing, cell)
-  ) {
-    const stroke = toStroke(selection);
-    return applyStep(
-      board,
-      drawing,
-      stroke,
-      cell,
-      stepLineConnectGrip(board, stroke, cell),
-    ).drawing;
+  const { lines, selectedCell } = drawing;
+  if (findLineConnectLineAt(board, lines, cell) !== null) {
+    return {
+      drawing: {
+        ...drawing,
+        stroke: { startCell: cell, moved: null, dragged: false },
+      },
+      blockedStep: null,
+    };
   }
-  const grip = gripLineConnectCell(board, lines, cell);
-  return grip === null ? drawing : { ...drawing, stroke: toStroke(grip) };
+  if (selectedCell === null) {
+    return { drawing, blockedStep: null };
+  }
+  return canLineConnectSelectionReach(board, drawing, cell)
+    ? advanceSelection(board, drawing, selectedCell, cell)
+    : { drawing, blockedStep: null };
+}
+
+function advanceSelection(
+  board: LineConnectBoard,
+  drawing: LineConnectDrawing,
+  selectedCell: number,
+  cell: number,
+): LineConnectDrawingChange {
+  return advanceStroke(
+    board,
+    drawing,
+    { startCell: selectedCell, moved: null, dragged: false },
+    cell,
+    (grip) => stepLineConnectGrip(board, grip, cell),
+  );
 }
 
 export function traceLineConnectStroke(
   board: LineConnectBoard,
   drawing: LineConnectDrawing,
-  step: LineConnectTraceStep,
+  step: BoardTraceStep,
 ): LineConnectDrawingChange {
   const { stroke } = drawing;
   return stroke === null
     ? { drawing, blockedStep: null }
-    : applyStep(
-        board,
-        drawing,
-        stroke,
-        step.to,
-        traceLineConnectGrip(board, stroke, step),
+    : advanceStroke(board, drawing, stroke, step.to, (grip) =>
+        traceLineConnectGrip(board, grip, step),
       );
+}
+
+/**
+ * 選んだ先端の隣にある、同じ組のもう一方の側を押しただけで離したときの、つながった姿。
+ * 押したときにつなぐと、そこから引き始められないので、離してから決める。
+ */
+function joinPressedSide(
+  board: LineConnectBoard,
+  { lines, stroke, selectedCell }: LineConnectDrawing,
+): LineConnectDrawing | null {
+  if (stroke === null || stroke.dragged || selectedCell === null) {
+    return null;
+  }
+  const { startCell } = stroke;
+  const grip = gripLineConnectCell(board, lines, selectedCell, startCell);
+  if (
+    grip === null ||
+    findLineConnectRoute(board, lines, grip.line) !== null ||
+    !grip.otherPath.includes(startCell) ||
+    !areLineConnectCellsAdjacent(board, selectedCell, startCell)
+  ) {
+    return null;
+  }
+  return advanceSelection(
+    board,
+    { lines, stroke: null, selectedCell },
+    selectedCell,
+    startCell,
+  ).drawing;
 }
 
 export function endLineConnectStroke(
   board: LineConnectBoard,
   drawing: LineConnectDrawing,
 ): LineConnectDrawing {
-  return commitStroke(board, drawing);
+  if (drawing.stroke === null) {
+    return drawing;
+  }
+  return (
+    joinPressedSide(board, drawing) ??
+    commitLines(
+      drawing,
+      getLineConnectShownLines(board, drawing),
+      findLineConnectHeldHead(board, drawing)?.cell ?? null,
+    )
+  );
 }
 
 export function cancelLineConnectStroke(
@@ -204,63 +291,62 @@ export function moveLineConnectSelection(
   current: LineConnectDrawing,
   direction: LineConnectDirection,
 ): LineConnectDrawingChange {
-  const { selection } = current;
-  if (selection === null) {
+  const { selectedCell } = current;
+  if (selectedCell === null) {
     return { drawing: current, blockedStep: null };
   }
-  const cell = getLineConnectNeighborCell(
-    board,
-    getLineConnectGripHead(selection),
-    direction,
-  );
+  const cell = getLineConnectNeighborCell(board, selectedCell, direction);
   if (cell === null) {
     return {
       drawing: current,
       blockedStep: { cell: null, reason: "outside-board" },
     };
   }
-  const stroke = toStroke(selection);
-  const step = stepLineConnectGrip(board, stroke, cell);
-  if (step.kind === "rejected") {
-    return { drawing: current, blockedStep: { cell, reason: step.reason } };
-  }
-  const { drawing } = applyStep(
+  const { drawing, blockedStep } = advanceSelection(
     board,
     cancelLineConnectStroke(current),
-    stroke,
+    selectedCell,
     cell,
-    step,
   );
-  return { drawing: commitStroke(board, drawing), blockedStep: null };
+  return blockedStep === null
+    ? { drawing: endLineConnectStroke(board, drawing), blockedStep }
+    : { drawing: current, blockedStep };
 }
 
 export function releaseLineConnectSelection(
   drawing: LineConnectDrawing,
 ): LineConnectDrawing {
-  return drawing.selection === null ? drawing : { ...drawing, selection: null };
+  return drawing.selectedCell === null
+    ? drawing
+    : { ...drawing, selectedCell: null };
 }
 
-/** 盤面を `lines` に置き換える。選んでいた線は、置き換えた後の先端を選び直す。 */
+/** 盤面を `lines` に置き換える。選んでいた線は、同じ丸の側の先端を選び直す。 */
 export function replaceLineConnectLines(
   board: LineConnectBoard,
-  { selection }: LineConnectDrawing,
+  current: LineConnectDrawing,
   lines: LineConnectLines,
 ): LineConnectDrawing {
   return {
     lines,
     stroke: null,
-    selection: selection === null ? null : regripLine(board, lines, selection),
+    selectedCell: findReselectedCell(board, current, lines),
   };
 }
 
-function regripLine(
+function findReselectedCell(
   board: LineConnectBoard,
+  current: LineConnectDrawing,
   lines: LineConnectLines,
-  { line, path }: LineConnectGrip,
-): LineConnectGrip | null {
-  const drawn = lines[line]!;
-  if (isLineConnectPathConnected(board, line, drawn)) {
+): number | null {
+  const grip =
+    current.selectedCell === null
+      ? null
+      : gripLineConnectCell(board, current.lines, current.selectedCell, null);
+  if (grip === null || findLineConnectRoute(board, lines, grip.line) !== null) {
     return null;
   }
-  return { line, path: drawn.length > 0 ? drawn : path.slice(0, 1) };
+  return (
+    lines[grip.line]![grip.side].at(-1) ?? board.pairs[grip.line]![grip.side]
+  );
 }

@@ -2,8 +2,12 @@ import {
   type LineConnectBoard,
   parseLineConnectBoard,
 } from "@/games/line-connect/puzzle/board";
-import type { LineConnectLines } from "@/games/line-connect/puzzle/state";
-import type { LineConnectGrip } from "@/games/line-connect/puzzle/transitions";
+import type { LineConnectHeldHead } from "@/games/line-connect/puzzle/drawing";
+import {
+  createConnectedLineConnectLine,
+  type LineConnectLine,
+  type LineConnectLines,
+} from "@/games/line-connect/puzzle/state";
 
 export const howToPlayBoard: LineConnectBoard = parseLineConnectBoard([
   "A..A",
@@ -12,25 +16,42 @@ export const howToPlayBoard: LineConnectBoard = parseLineConnectBoard([
   ".CB.",
 ]);
 
-const line1 = [0, 1, 2, 3];
-const line2 = [4, 5, 6, 7, 11, 15, 14];
-const line3 = [10, 9, 8, 12, 13];
-const shortLine3 = [10, 9, 13];
+const route1 = [0, 1, 2, 3];
+const route2 = [4, 5, 6, 7, 11, 15, 14];
+const route3 = [10, 9, 8, 12, 13];
+const line1 = createConnectedLineConnectLine(route1);
+const line2 = createConnectedLineConnectLine(route2);
+const shortLine3 = createConnectedLineConnectLine([10, 9, 13]);
+const emptyLine: LineConnectLine = [[], []];
 
-export const goalLines: LineConnectLines = [line1, line2, line3];
+export const goalLines: LineConnectLines = [
+  line1,
+  line2,
+  createConnectedLineConnectLine(route3),
+];
 
 export type LineConnectHowToPlayFigure = {
   lines: LineConnectLines;
-  heldGrip?: LineConnectGrip;
+  heldHead?: LineConnectHeldHead;
 };
 
 export const connectFigure: LineConnectHowToPlayFigure = {
-  lines: [line1, [], []],
+  lines: [line1, emptyLine, emptyLine],
 };
 
 export const cutFigures = {
-  before: { lines: [line1, [4, 5, 9, 8], []] },
-  after: { lines: [line1, [4, 5], shortLine3] },
+  before: { lines: [line1, line2, emptyLine] },
+  after: {
+    lines: [
+      line1,
+      [
+        [4, 5, 6, 7],
+        [14, 15],
+      ],
+      [[10, 11], []],
+    ],
+    heldHead: { line: 2, cell: 11 },
+  },
 } as const satisfies Record<string, LineConnectHowToPlayFigure>;
 
 export const coverageFigures = {
@@ -39,6 +60,13 @@ export const coverageFigures = {
 } as const satisfies Record<string, LineConnectHowToPlayFigure>;
 
 export const drawFigure: LineConnectHowToPlayFigure = {
-  lines: [line1, [4, 5, 6, 7], []],
-  heldGrip: { line: 1, path: [4, 5, 6, 7] },
+  lines: [
+    line1,
+    [
+      [4, 5, 6],
+      [14, 15],
+    ],
+    emptyLine,
+  ],
+  heldHead: { line: 1, cell: 6 },
 };

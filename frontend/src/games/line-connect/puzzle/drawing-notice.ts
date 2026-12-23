@@ -1,24 +1,31 @@
 import type { LineConnectBoard } from "@/games/line-connect/puzzle/board";
 import {
+  findLineConnectHeldHead,
   getLineConnectShownLines,
   type LineConnectBlockedStep,
   type LineConnectDrawing,
   type LineConnectDrawingChange,
 } from "@/games/line-connect/puzzle/drawing";
 import {
-  haveSameLineConnectCells,
-  isLineConnectPathConnected,
+  findLineConnectRoute,
+  haveSameLineConnectLine,
+  type LineConnectLine,
 } from "@/games/line-connect/puzzle/state";
 
 /** 1つの操作で盤面の見え方がどう変わったか。重なったときは、つながる・切る・延ばす（縮む）の順に先のものを知らせる。 */
 export type LineConnectNotice =
   | ({ change: "blocked" } & LineConnectBlockedStep)
+  | { change: "connected"; line: number }
   | {
-      change: "connected" | "cut" | "extended" | "shortened";
+      change: "cut" | "extended" | "shortened";
       line: number;
-      /** 線の先端のマス。線が無くなったときは、その線を引いていた丸。 */
+      /** 線の先端のマス。 */
       head: number;
     };
+
+function countCells(line: LineConnectLine): number {
+  return line.flat().length;
+}
 
 export function findLineConnectDrawingNotice(
   board: LineConnectBoard,
@@ -30,42 +37,37 @@ export function findLineConnectDrawingNotice(
   }
   const shownBefore = getLineConnectShownLines(board, before);
   const shownAfter = getLineConnectShownLines(board, after);
-  const changedLines = shownAfter.flatMap((path, line) =>
-    haveSameLineConnectCells(path, shownBefore[line]!) ? [] : [line],
+  const changedLines = shownAfter.flatMap((shown, line) =>
+    haveSameLineConnectLine(shown, shownBefore[line]!) ? [] : [line],
   );
-  // 相手の丸に入ると選びが外れるので、変わる前に持っていた線も見る。
-  const drawnLine =
-    (after.stroke ?? after.selection ?? before.stroke ?? before.selection)
-      ?.line ?? null;
-  if (drawnLine === null || changedLines.length === 0) {
+  if (changedLines.length === 0) {
     return null;
   }
-  const path = shownAfter[drawnLine]!;
-  const previousPath = shownBefore[drawnLine]!;
-  const notice = {
-    line: drawnLine,
-    head:
-      path.at(-1) ??
-      (after.stroke ?? after.selection)?.path[0] ??
-      previousPath[0]!,
-  };
-  if (
-    changedLines.includes(drawnLine) &&
-    isLineConnectPathConnected(board, drawnLine, path) &&
-    after.stroke === null
-  ) {
-    return { change: "connected", ...notice };
+  const head = findLineConnectHeldHead(board, after);
+  if (head === null) {
+    // 操作の後に線を持っていないのは、つながって選びが外れたときだけ。
+    const connectedLine = changedLines.find(
+      (line) => findLineConnectRoute(board, shownAfter, line) !== null,
+    );
+    return connectedLine === undefined
+      ? null
+      : { change: "connected", line: connectedLine };
   }
+  const { line, cell } = head;
   const cutsAnotherLine = changedLines.some(
-    (line) =>
-      line !== drawnLine &&
-      shownAfter[line]!.length < shownBefore[line]!.length,
+    (changed) =>
+      changed !== line &&
+      countCells(shownAfter[changed]!) < countCells(shownBefore[changed]!),
   );
   if (cutsAnotherLine) {
-    return { change: "cut", ...notice };
+    return { change: "cut", line, head: cell };
   }
   return {
-    change: path.length > previousPath.length ? "extended" : "shortened",
-    ...notice,
+    change:
+      countCells(shownAfter[line]!) > countCells(shownBefore[line]!)
+        ? "extended"
+        : "shortened",
+    line,
+    head: cell,
   };
 }

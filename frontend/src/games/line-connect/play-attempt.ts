@@ -1,5 +1,5 @@
 import type { PlayAttemptProgress } from "@/features/records/play-attempt";
-import { isLineConnectPathConnected } from "@/games/line-connect/puzzle/state";
+import { findLineConnectRoute } from "@/games/line-connect/puzzle/state";
 import type { LineConnectSession } from "@/games/line-connect/session/session";
 import { getSessionElapsedMs } from "@/games/session";
 
@@ -11,8 +11,8 @@ export function createLineConnectPlayAttemptProgress(
   const { lines } = session.puzzleState;
   return {
     elapsedMs: getSessionElapsedMs(session, abandonedAt),
-    connectedLineCount: lines.filter((path, line) =>
-      isLineConnectPathConnected(board, line, path),
+    connectedLineCount: lines.filter(
+      (_, line) => findLineConnectRoute(board, lines, line) !== null,
     ).length,
     lineCount: lines.length,
     rerouteCount: session.rerouteCount,

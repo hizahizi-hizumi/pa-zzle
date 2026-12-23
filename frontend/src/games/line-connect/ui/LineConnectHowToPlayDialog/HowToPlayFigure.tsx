@@ -12,7 +12,7 @@ type HowToPlayFigureProps = {
 };
 
 export function HowToPlayFigure({
-  figure: { lines, heldGrip },
+  figure: { lines, heldHead },
   caption,
 }: HowToPlayFigureProps) {
   return (
@@ -23,7 +23,7 @@ export function HowToPlayFigure({
           <LineConnectFigure
             board={howToPlayBoard}
             lines={lines}
-            heldGrip={heldGrip}
+            heldHead={heldHead}
             leftoverCells={listLineConnectLeftoverCells(howToPlayBoard, lines)}
           />
         </span>

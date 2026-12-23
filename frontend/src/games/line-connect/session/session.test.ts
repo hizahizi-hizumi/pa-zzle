@@ -1,6 +1,5 @@
 import type { LineConnectProblem } from "@/games/line-connect/problem/problem";
 import { parseLineConnectBoard } from "@/games/line-connect/puzzle/board";
-import type { LineConnectLines } from "@/games/line-connect/puzzle/state";
 import {
   beginLineConnectSessionStroke,
   cancelLineConnectSessionStroke,
@@ -28,7 +27,7 @@ const problem: LineConnectProblem = {
     ".A...",
   ]),
 };
-const solution: LineConnectLines = [
+const solution: readonly (readonly number[])[] = [
   [0, 5, 10, 15, 16, 21, 20, 25, 26],
   [1, 2, 3, 4, 9],
   [11, 6, 7, 8, 13, 14, 19],
@@ -45,7 +44,11 @@ function begin(
   session: LineConnectSession,
   [pressed, ...rest]: readonly number[],
 ): LineConnectSession {
-  let current = beginLineConnectSessionStroke(session, pressed!, operatedAt);
+  let current = beginLineConnectSessionStroke(
+    session,
+    pressed!,
+    operatedAt,
+  ).session;
   let from = pressed!;
   for (const to of rest) {
     current = traceLineConnectSessionStroke(
@@ -75,7 +78,16 @@ describe("createLineConnectSession", () => {
 
     expect(session).toMatchObject({
       status: "playing",
-      puzzleState: { lines: [[], [], [], []], stroke: null, selection: null },
+      puzzleState: {
+        lines: [
+          [[], []],
+          [[], []],
+          [[], []],
+          [[], []],
+        ],
+        stroke: null,
+        selectedCell: null,
+      },
       startedAt,
       clearedAt: null,
       rerouteCount: 0,
@@ -87,11 +99,11 @@ describe("createLineConnectSession", () => {
   });
 });
 
-describe("線を引く操作", () => {
+describe("endLineConnectSessionStroke", () => {
   test("押してから離すまでを、待ったの1回分として残すこと", () => {
     const session = draw(initial, [0, 5, 10, 15]);
 
-    expect(session.puzzleState.lines[0]).toEqual([0, 5, 10, 15]);
+    expect(session.puzzleState.lines[0]).toEqual([[0, 5, 10, 15], []]);
     expect(session.history).toEqual([initial.puzzleState.lines]);
     expect(session.inputCount).toBe(1);
   });
@@ -106,11 +118,27 @@ describe("線を引く操作", () => {
   test("押しただけの操作は、履歴も操作の数も増やさないこと", () => {
     const session = draw(initial, [0]);
 
-    expect(session.puzzleState.selection).toEqual({ line: 0, path: [0] });
+    expect(session.puzzleState.selectedCell).toBe(0);
     expect(session.history).toEqual([]);
     expect(session.inputCount).toBe(0);
   });
 
+  test("つながった線の途中で分けて引いた側も、待ったの1回分として残すこと", () => {
+    const connected = draw(initial, line2);
+    const session = draw(connected, [3, 8]);
+
+    expect(session.puzzleState.lines[1]).toEqual([
+      [1, 2, 3, 8],
+      [9, 4],
+    ]);
+    expect(session.history).toEqual([
+      initial.puzzleState.lines,
+      connected.puzzleState.lines,
+    ]);
+  });
+});
+
+describe("moveLineConnectSessionSelection", () => {
   test("選んだ線を矢印の向きへ1マス延ばすと、1回の操作として残すこと", () => {
     const { session } = moveLineConnectSessionSelection(
       draw(initial, [0]),
@@ -118,7 +146,7 @@ describe("線を引く操作", () => {
       operatedAt,
     );
 
-    expect(session.puzzleState.lines[0]).toEqual([0, 5]);
+    expect(session.puzzleState.lines[0]).toEqual([[0, 5], []]);
     expect(session.inputCount).toBe(1);
   });
 
@@ -151,7 +179,7 @@ describe("releaseLineConnectSessionSelection", () => {
     const drawn = draw(initial, [0, 5]);
     const released = releaseLineConnectSessionSelection(drawn);
 
-    expect(released.puzzleState.selection).toBeNull();
+    expect(released.puzzleState.selectedCell).toBeNull();
     expect(released.puzzleState.lines).toBe(drawn.puzzleState.lines);
     expect(released.inputCount).toBe(1);
   });
@@ -171,6 +199,16 @@ describe("rerouteCount", () => {
       "つないだ後に縮めて、同じ道筋でつなぎ直した線",
       draw(connected, [1, 2], line2),
       0,
+    ],
+    [
+      "両方の丸から引いて、同じ道筋でつなぎ直した線",
+      draw(connected, [1, 2], [9, 4, 3, 2]),
+      0,
+    ],
+    [
+      "途中で分けて、別の道筋でつなぎ直した線",
+      draw(connected, [3, 8, 7, 2]),
+      1,
     ],
     ["つなぐ前に道筋を変えた線", draw(initial, [1, 2, 7], line2), 0],
     [
@@ -214,6 +252,14 @@ describe("undoLineConnectSession", () => {
 
     expect(undone.puzzleState.lines).toEqual(drawn.puzzleState.lines);
     expect(undone.undoCount).toBe(1);
+  });
+
+  test("両方の丸から引いた線を、後に引いた側から1つずつ戻すこと", () => {
+    const oneSide = draw(initial, [1, 2]);
+    const undone = undoLineConnectSession(draw(oneSide, [9, 4]));
+
+    expect(undone.puzzleState.lines[1]).toEqual([[1, 2], []]);
+    expect(undone.puzzleState.selectedCell).toBe(9);
   });
 
   test("戻す操作が無ければ、同じ session を返すこと", () => {

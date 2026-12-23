@@ -7,9 +7,11 @@ import {
   toLineConnectPooledProblem,
 } from "@/games/line-connect/problem/problem-pool";
 import { isLineConnectSolved } from "@/games/line-connect/puzzle/rules";
-import type { LineConnectLines } from "@/games/line-connect/puzzle/state";
+import { createConnectedLineConnectLine } from "@/games/line-connect/puzzle/state";
 
-const solutions: Readonly<Record<DifficultyLevel, LineConnectLines>> = {
+const solutions: Readonly<
+  Record<DifficultyLevel, readonly (readonly number[])[]>
+> = {
   "1": [
     [0, 5, 10, 15, 16, 21, 20, 25, 26],
     [1, 2, 3, 4, 9],
@@ -64,10 +66,12 @@ describe("toLineConnectPooledProblem", () => {
     (difficulty) => {
       const [entry] = listLineConnectPoolEntries(difficulty);
       const { problem } = toLineConnectPooledProblem(entry!);
-
-      expect(isLineConnectSolved(problem.board, solutions[difficulty])).toBe(
-        true,
+      const solved = isLineConnectSolved(
+        problem.board,
+        solutions[difficulty].map(createConnectedLineConnectLine),
       );
+
+      expect(solved).toBe(true);
     },
   );
 

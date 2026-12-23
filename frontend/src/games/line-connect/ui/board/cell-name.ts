@@ -4,6 +4,7 @@ import {
   type LineConnectBoard,
 } from "@/games/line-connect/puzzle/board";
 import type { LineConnectLines } from "@/games/line-connect/puzzle/state";
+import { findLineConnectLineAt } from "@/games/line-connect/puzzle/transitions";
 
 export function describeLineConnectCellPosition(
   board: LineConnectBoard,
@@ -22,8 +23,8 @@ function describeContent(
   if (terminalLine !== null) {
     return `丸${terminalLine + 1}`;
   }
-  const line = lines.findIndex((path) => path.includes(cell));
-  return line < 0 ? "空き" : `線${line + 1}`;
+  const line = findLineConnectLineAt(board, lines, cell);
+  return line === null ? "空き" : `線${line + 1}`;
 }
 
 export function getLineConnectCellName(

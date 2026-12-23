@@ -76,9 +76,9 @@ describe("lineConnectTutorial", () => {
   test("ゴールの盤面が決まりを全部満たすこと", () => {
     const { drawing } = lineConnectTutorial.goal();
 
-    expect(isLineConnectSolved(lineConnectTutorialBoard, drawing.lines)).toBe(
-      true,
-    );
+    const solved = isLineConnectSolved(lineConnectTutorialBoard, drawing.lines);
+
+    expect(solved).toBe(true);
   });
 
   test("手順どおりに1本ずつつなぐと、次の手順、残りの線、完成へ進むこと", () => {
@@ -97,7 +97,9 @@ describe("lineConnectTutorial", () => {
   test.each(acceptedCases)("%sを受けること", (_, cells, expectedStepIndex) => {
     const progress = drag(playing, cells);
 
-    expect(progress.boardState.drawing.lines[0]?.length).toBe(cells.length);
+    expect(progress.boardState.drawing.lines[0]?.flat().length).toBe(
+      cells.length,
+    );
     expect(progress.stepIndex).toBe(expectedStepIndex);
   });
 
@@ -129,27 +131,43 @@ describe("lineConnectTutorial", () => {
     const after = drag(secondStep, [10, 11]);
 
     expect(after.stepIndex).toBe(1);
-    expect(after.boardState.drawing.lines[2]).toEqual([]);
+    expect(after.boardState.drawing.lines[2]).toEqual([[], []]);
   });
 
-  test("残りの線を引く間にマスを余らせて全部つなぐと、余ったことを伝えること", () => {
-    const leftover = drag(drag(free, solution[1]!.slice(0, 5)), [10, 11]);
-    const connected = drag(leftover, solution[1]!);
-    const message = getTutorialMessage(lineConnectTutorial, connected, {
-      entry: "home",
-      violationSettled: true,
-    });
+  describe("マスを余らせて全部つないだ場合", () => {
+    const shortened = drag(drag(free, solution[1]!.slice(0, 5)), [10, 11]);
+    const leftover = drag(shortened, solution[1]!);
 
-    expect(connected.phase).toBe("playing");
-    expect(message.headline).toBe("空いたマスが残っています");
+    test("完成にせず、余ったことを伝えること", () => {
+      const message = getTutorialMessage(lineConnectTutorial, leftover, {
+        entry: "home",
+        violationSettled: true,
+      });
+
+      expect(leftover.phase).toBe("playing");
+      expect(message.headline).toBe("空いたマスが残っています");
+    });
+  });
+
+  test("両方の丸から引いた線が触れると、手順を終えること", () => {
+    const progress = drag(
+      drag(playing, solution[0]!.slice(0, 3)),
+      [8, 4, 0, 1],
+    );
+
+    expect(progress.stepIndex).toBe(1);
   });
 
   test("ほかの丸へ入ろうとすると、そのマスを知らせ、続けると別の知らせにすること", () => {
     const first = drag(free, [7, 11]);
     const second = drag(first, [7, 11]);
 
-    expect(first.boardState.blockedStep).toEqual({ id: 1, cell: 11 });
-    expect(second.boardState.blockedStep).toEqual({ id: 2, cell: 11 });
+    expect(first.boardState.blockedStep).toEqual({
+      id: 1,
+      cell: 11,
+      reason: "other-terminal",
+    });
+    expect(second.boardState.blockedStep).toMatchObject({ id: 2, cell: 11 });
   });
 });
 

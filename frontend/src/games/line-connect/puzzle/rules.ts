@@ -6,20 +6,21 @@ import {
   listLineConnectCells,
 } from "@/games/line-connect/puzzle/board";
 import {
-  isLineConnectPathConnected,
+  findLineConnectRoute,
   type LineConnectLines,
 } from "@/games/line-connect/puzzle/state";
 
-function isValidConnection(
+function isValidRoute(
   board: LineConnectBoard,
   line: number,
-  path: readonly number[],
+  route: readonly number[],
 ): boolean {
+  const [start, goal] = board.pairs[line]!;
   return (
-    board.pairs[line]!.includes(path[0] ?? -1) &&
-    isLineConnectPathConnected(board, line, path) &&
-    path.every(function followsRules(cell, index) {
-      const previous = path[index - 1];
+    route[0] === start &&
+    route.at(-1) === goal &&
+    route.every(function followsRules(cell, index) {
+      const previous = route[index - 1];
       const terminalLine = findLineConnectTerminalLine(board, cell);
       return (
         (previous === undefined ||
@@ -30,6 +31,17 @@ function isValidConnection(
   );
 }
 
+function listRoutes(
+  board: LineConnectBoard,
+  lines: LineConnectLines,
+): readonly (readonly number[])[] | null {
+  const routes = lines.flatMap((_, line) => {
+    const route = findLineConnectRoute(board, lines, line);
+    return route === null ? [] : [route];
+  });
+  return routes.length === board.pairs.length ? routes : null;
+}
+
 /**
  * 線を引いた入力処理を信頼せず、決まりだけで確かめる。
  * 決まりを全部満たしたかで決めるので、答えの線との一致は見ない。
@@ -38,12 +50,15 @@ export function isLineConnectSolved(
   board: LineConnectBoard,
   lines: LineConnectLines,
 ): boolean {
-  const cells = lines.flat();
+  const routes = listRoutes(board, lines);
+  if (routes === null) {
+    return false;
+  }
+  const cells = routes.flat();
   return (
-    lines.length === board.pairs.length &&
     cells.length === countLineConnectCells(board) &&
     new Set(cells).size === cells.length &&
-    lines.every((path, line) => isValidConnection(board, line, path))
+    routes.every((route, line) => isValidRoute(board, line, route))
   );
 }
 
@@ -52,11 +67,10 @@ export function listLineConnectLeftoverCells(
   board: LineConnectBoard,
   lines: LineConnectLines,
 ): number[] {
-  if (
-    !lines.every((path, line) => isLineConnectPathConnected(board, line, path))
-  ) {
+  const routes = listRoutes(board, lines);
+  if (routes === null) {
     return [];
   }
-  const covered = new Set(lines.flat());
+  const covered = new Set(routes.flat());
   return listLineConnectCells(board).filter((cell) => !covered.has(cell));
 }

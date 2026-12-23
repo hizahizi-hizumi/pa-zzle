@@ -2,6 +2,7 @@ import { useRef } from "react";
 
 import { GamePlayFrame } from "@/components/GamePlayFrame";
 import { UndoButton } from "@/components/UndoButton";
+import type { BoardTraceStep } from "@/games/board-finger-trace";
 import type { LineConnectDifficulty } from "@/games/line-connect/difficulty";
 import { LINE_CONNECT_DISPLAY_NAME } from "@/games/line-connect/display-name";
 import type {
@@ -14,7 +15,6 @@ import type {
 } from "@/games/line-connect/puzzle/board";
 import type { LineConnectDrawing } from "@/games/line-connect/puzzle/drawing";
 import { listLineConnectLeftoverCells } from "@/games/line-connect/puzzle/rules";
-import type { LineConnectTraceStep } from "@/games/line-connect/puzzle/transitions";
 import { LineConnectBoard } from "@/games/line-connect/ui/board/LineConnectBoard";
 import { LineConnectGround } from "@/games/line-connect/ui/LineConnectGround";
 import { LineConnectStatusAnnouncement } from "@/games/line-connect/ui/LineConnectPlay/LineConnectStatusAnnouncement";
@@ -40,7 +40,7 @@ type LineConnectPlayProps = GamePlayScreenProps<
     rerouteCount: number;
     undoCount: number;
     onBeginStroke: (cell: number) => void;
-    onTraceStroke: (step: LineConnectTraceStep) => void;
+    onTraceStroke: (step: BoardTraceStep) => void;
     onEndStroke: () => void;
     onCancelStroke: () => void;
     onMoveSelection: (direction: LineConnectDirection) => void;
@@ -82,7 +82,7 @@ export function LineConnectPlay({
   useLineConnectArrowKeys({
     enabled: playing,
     board,
-    lineSelected: drawing.selection !== null,
+    lineSelected: drawing.selectedCell !== null,
     getScope: () => playAreaRef.current,
     onMoveSelection,
   });

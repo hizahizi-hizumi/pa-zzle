@@ -5,7 +5,11 @@ import {
   useLineConnectPlay,
 } from "@/games/line-connect/play/use-line-connect-play";
 import { selectLineConnectProblemForDifficulty } from "@/games/line-connect/problem-selection";
-import type { LineConnectLines } from "@/games/line-connect/puzzle/state";
+import {
+  createConnectedLineConnectLine,
+  type LineConnectLine,
+  type LineConnectLines,
+} from "@/games/line-connect/puzzle/state";
 import type { LineConnectSession } from "@/games/line-connect/session/session";
 import {
   restorePlayState,
@@ -18,12 +22,14 @@ const { createPlayState } = _private;
 const difficulty = "1";
 const initial = selectLineConnectProblemForDifficulty(difficulty, "seed");
 const problemId = createProblemId(initial.identity);
-const solution: LineConnectLines = [
+const solution: readonly (readonly number[])[] = [
   [0, 5, 10, 15, 16, 21, 20, 25, 26],
   [1, 2, 3, 4, 9],
   [11, 6, 7, 8, 13, 14, 19],
   [12, 17, 18, 23, 24, 29, 28, 27, 22],
 ];
+
+const none: LineConnectLine = [[], []];
 
 type HookResult = { current: ReturnType<typeof useLineConnectPlay> };
 
@@ -37,7 +43,7 @@ function renderPlay(
       ...state,
       session: {
         ...state.session,
-        puzzleState: { lines, stroke: null, selection: null },
+        puzzleState: { lines, stroke: null, selectedCell: null },
         ...overrides,
       },
     });
@@ -87,7 +93,7 @@ describe("useLineConnectPlay", () => {
       act(() => press(result, [0, 5, 10]));
       act(() => result.current.endStroke());
 
-      expect(result.current.drawing.lines[0]).toEqual([0, 5, 10]);
+      expect(result.current.drawing.lines[0]).toEqual([[0, 5, 10], []]);
       expect(result.current.notice).toMatchObject({
         change: "extended",
         line: 0,
@@ -99,7 +105,7 @@ describe("useLineConnectPlay", () => {
       act(() => press(result, [0, 5, 10]));
       act(() => result.current.cancelStroke());
 
-      expect(result.current.drawing.lines[0]).toEqual([]);
+      expect(result.current.drawing.lines[0]).toEqual(none);
       expect(result.current.canUndo).toBe(false);
     });
 
@@ -120,7 +126,7 @@ describe("useLineConnectPlay", () => {
       );
 
       expect(saved.session.puzzleState.stroke).toBeNull();
-      expect(saved.session.puzzleState.lines[0]).toEqual([]);
+      expect(saved.session.puzzleState.lines[0]).toEqual(none);
     });
   });
 
@@ -128,15 +134,15 @@ describe("useLineConnectPlay", () => {
     let result: HookResult;
 
     beforeEach(() => {
-      result = renderPlay([[0, 5], [], [], []], {
-        history: [[[], [], [], []]],
+      result = renderPlay([[[0, 5], []], none, none, none], {
+        history: [[none, none, none, none]],
       });
     });
 
     test("待ったで1つ前の盤面に戻し、回数と知らせを出すこと", () => {
       act(() => result.current.undo());
 
-      expect(result.current.drawing.lines[0]).toEqual([]);
+      expect(result.current.drawing.lines[0]).toEqual(none);
       expect(result.current.undoCount).toBe(1);
       expect(result.current.notice).toMatchObject({ change: "undone" });
     });
@@ -144,7 +150,7 @@ describe("useLineConnectPlay", () => {
     test("盤面を戻すと、線が消えること", () => {
       act(() => result.current.restart());
 
-      expect(result.current.drawing.lines).toEqual([[], [], [], []]);
+      expect(result.current.drawing.lines).toEqual([none, none, none, none]);
       expect(result.current.canRestart).toBe(false);
     });
 
@@ -155,15 +161,41 @@ describe("useLineConnectPlay", () => {
       expect(result.current.undoCount).toBe(0);
       expect(result.current.board).toEqual(initial.problem.board);
     });
+  });
 
-    test("選んだ線を矢印の向きへ延ばし、選びを外せること", () => {
-      act(() => press(result, [5]));
-      act(() => result.current.endStroke());
+  describe("線の先端を選んだ盤面の場合", () => {
+    let result: HookResult;
+
+    beforeEach(() => {
+      result = renderPlay([[[0, 5], []], none, none, none], {
+        puzzleState: {
+          lines: [[[0, 5], []], none, none, none],
+          stroke: null,
+          selectedCell: 5,
+        },
+      });
+    });
+
+    test("選んだ線を矢印の向きへ延ばすこと", () => {
       act(() => result.current.moveSelection("down"));
+
+      expect(result.current.drawing.lines[0]).toEqual([[0, 5, 10], []]);
+      expect(result.current.drawing.selectedCell).toBe(10);
+    });
+
+    test("線を残して選びを外すこと", () => {
       act(() => result.current.releaseSelection());
 
-      expect(result.current.drawing.lines[0]).toEqual([0, 5, 10]);
-      expect(result.current.drawing.selection).toBeNull();
+      expect(result.current.drawing.lines[0]).toEqual([[0, 5], []]);
+      expect(result.current.drawing.selectedCell).toBeNull();
+    });
+  });
+
+  describe("保存した線の形が違う場合", () => {
+    test("線の無い盤面から始めること", () => {
+      const result = renderPlay([[0, 5], [], [], []] as never);
+
+      expect(result.current.drawing.lines).toEqual([none, none, none, none]);
     });
   });
 
@@ -171,7 +203,10 @@ describe("useLineConnectPlay", () => {
     let result: HookResult;
 
     beforeEach(() => {
-      result = renderPlay([...solution.slice(0, -1), []]);
+      result = renderPlay([
+        ...solution.slice(0, -1).map(createConnectedLineConnectLine),
+        none,
+      ]);
     });
 
     test("最後の線をつなぐと、評価を添えてクリア演出へ進み、終わると結果へ進むこと", () => {

@@ -19,9 +19,12 @@ import { LineConnectBoard } from "@/games/line-connect/ui/board/LineConnectBoard
 // 9 10 11
 const board = parseLineConnectBoard(["A.A", "B..", "...", "..B"]);
 const drawing: LineConnectDrawing = {
-  lines: [[], [3, 4]],
+  lines: [
+    [[], []],
+    [[3, 4], []],
+  ],
   stroke: null,
-  selection: { line: 1, path: [3, 4] },
+  selectedCell: 4,
 };
 const callbacks = {
   onBeginStroke: vi.fn(),
@@ -175,17 +178,33 @@ describe("LineConnectBoard", () => {
     beforeEach(() => {
       element = renderBoard({
         drawing: {
-          lines: [[], [3, 4, 5]],
-          stroke: { line: 0, anchor: [0], path: [0, 1, 4] },
-          selection: null,
+          lines: [
+            [[], []],
+            [[3, 4, 5], []],
+          ],
+          stroke: {
+            startCell: 0,
+            moved: {
+              line: 0,
+              side: 0,
+              path: [0, 1, 4],
+              otherPath: [2],
+              gripped: [0],
+              splitsRoute: false,
+            },
+            dragged: true,
+          },
+          selectedCell: null,
         },
       });
     });
 
     test("切れる線の元の道筋を残して見せること", () => {
       const suspendedLines = Array.from(
-        element.querySelectorAll<SVGElement>("[data-suspended-line]"),
-        (line) => line.dataset.suspendedLine,
+        element.querySelectorAll<SVGElement>(
+          "[data-suspended-lines] [data-line]",
+        ),
+        (line) => line.dataset.line,
       );
 
       expect(suspendedLines).toEqual(["1"]);
@@ -199,11 +218,11 @@ describe("LineConnectBoard", () => {
       element = renderBoard({
         drawing: {
           lines: [
-            [0, 1, 2],
-            [3, 4, 5, 8, 11],
+            [[0, 1, 2], []],
+            [[3, 4, 5, 8, 11], []],
           ],
           stroke: null,
-          selection: null,
+          selectedCell: null,
         },
       });
     });
@@ -228,9 +247,12 @@ describe("LineConnectBoard", () => {
       ...callbacks,
     };
     const before: LineConnectDrawing = {
-      lines: [[0, 1], []],
+      lines: [
+        [[0, 1], []],
+        [[], []],
+      ],
       stroke: null,
-      selection: { line: 0, path: [0, 1] },
+      selectedCell: 1,
     };
     let rerender: ReturnType<typeof render>["rerender"];
 
@@ -243,7 +265,14 @@ describe("LineConnectBoard", () => {
       rerender(
         <LineConnectBoard
           {...props}
-          drawing={{ lines: [[0, 1, 2], []], stroke: null, selection: null }}
+          drawing={{
+            lines: [
+              [[0, 1, 2], []],
+              [[], []],
+            ],
+            stroke: null,
+            selectedCell: null,
+          }}
         />,
       );
 

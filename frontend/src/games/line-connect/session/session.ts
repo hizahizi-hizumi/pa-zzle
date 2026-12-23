@@ -1,3 +1,4 @@
+import type { BoardTraceStep } from "@/games/board-finger-trace";
 import {
   assertLineConnectProblem,
   type LineConnectProblem,
@@ -18,11 +19,10 @@ import {
 } from "@/games/line-connect/puzzle/drawing";
 import { isLineConnectSolved } from "@/games/line-connect/puzzle/rules";
 import {
+  findLineConnectRoute,
   haveSameLineConnectCells,
-  isLineConnectPathConnected,
   type LineConnectLines,
 } from "@/games/line-connect/puzzle/state";
-import type { LineConnectTraceStep } from "@/games/line-connect/puzzle/transitions";
 import { type GameSession, getClearedSessionElapsedMs } from "@/games/session";
 
 export type LineConnectSession = GameSession<
@@ -76,34 +76,22 @@ export function createLineConnectSession(
   };
 }
 
-/** つなぎ終えた線の道筋を、どちらの丸から引いても同じ向きにそろえる。つないでいない線は `null`。 */
-function getConnectedRoute(
-  { problem: { board } }: LineConnectSession,
-  lines: LineConnectLines,
-  line: number,
-): readonly number[] | null {
-  const path = lines[line]!;
-  if (!isLineConnectPathConnected(board, line, path)) {
-    return null;
-  }
-  return path[0] === board.pairs[line]![0] ? path : path.toReversed();
-}
-
 function rememberConnectedRoutes(
-  session: LineConnectSession,
+  { problem, connectedRoutes }: LineConnectSession,
   lines: LineConnectLines,
 ): LineConnectSession["connectedRoutes"] {
-  return session.connectedRoutes.map(
-    (previous, line) => getConnectedRoute(session, lines, line) ?? previous,
+  return connectedRoutes.map(
+    (previous, line) =>
+      findLineConnectRoute(problem.board, lines, line) ?? previous,
   );
 }
 
 function countReroutes(
-  session: LineConnectSession,
+  { problem, connectedRoutes }: LineConnectSession,
   lines: LineConnectLines,
 ): number {
-  return session.connectedRoutes.filter(function isRerouted(previous, line) {
-    const route = getConnectedRoute(session, lines, line);
+  return connectedRoutes.filter(function isRerouted(previous, line) {
+    const route = findLineConnectRoute(problem.board, lines, line);
     return (
       previous !== null &&
       route !== null &&
@@ -150,9 +138,9 @@ export function beginLineConnectSessionStroke(
   session: LineConnectSession,
   cell: number,
   operatedAt: number,
-): LineConnectSession {
+): LineConnectSessionChange {
   return session.status === "playing"
-    ? applyDrawing(
+    ? applyDrawingChange(
         session,
         beginLineConnectStroke(
           session.problem.board,
@@ -161,12 +149,12 @@ export function beginLineConnectSessionStroke(
         ),
         operatedAt,
       )
-    : session;
+    : { session, blockedStep: null };
 }
 
 export function traceLineConnectSessionStroke(
   session: LineConnectSession,
-  step: LineConnectTraceStep,
+  step: BoardTraceStep,
   operatedAt: number,
 ): LineConnectSessionChange {
   return session.status === "playing"
@@ -264,7 +252,8 @@ export function canRestartLineConnectSession({
   puzzleState,
 }: LineConnectSession): boolean {
   return (
-    status === "playing" && puzzleState.lines.some((path) => path.length > 0)
+    status === "playing" &&
+    puzzleState.lines.some((line) => line.flat().length > 0)
   );
 }
 

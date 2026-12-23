@@ -6,45 +6,43 @@ import {
   useState,
 } from "react";
 
+import {
+  type BoardPoint,
+  type BoardTraceStep,
+  listBoardFingerSteps,
+} from "@/games/board-finger-trace";
 import { LINE_CONNECT_DISPLAY_NAME } from "@/games/line-connect/display-name";
 import {
   type LineConnectBoard as LineConnectBoardState,
   listLineConnectCells,
 } from "@/games/line-connect/puzzle/board";
 import {
-  getLineConnectHeldGrip,
+  findLineConnectHeldHead,
+  findLineConnectStrokeGoal,
   getLineConnectShownLines,
+  type LineConnectBlockedStep,
   type LineConnectDrawing,
 } from "@/games/line-connect/puzzle/drawing";
 import { listLineConnectLeftoverCells } from "@/games/line-connect/puzzle/rules";
-import { getLineConnectGoalCell } from "@/games/line-connect/puzzle/state";
-import {
-  getLineConnectGripHead,
-  type LineConnectTraceStep,
-} from "@/games/line-connect/puzzle/transitions";
 import { animateBlockedStep } from "@/games/line-connect/ui/board/animate-blocked-step";
 import { getLineConnectCellName } from "@/games/line-connect/ui/board/cell-name";
 import { playLineConnectClear } from "@/games/line-connect/ui/board/clear/play-line-clear";
-import {
-  findLineConnectPressedCell,
-  type LineConnectBoardPoint,
-  listLineConnectFingerSteps,
-} from "@/games/line-connect/ui/board/finger-trace";
 import { LineConnectCell } from "@/games/line-connect/ui/board/LineConnectBoard/LineConnectCell";
 import { useFocusFollowsLine } from "@/games/line-connect/ui/board/LineConnectBoard/use-focus-follows-line";
 import { LineConnectFigure } from "@/games/line-connect/ui/board/LineConnectFigure";
+import { findLineConnectPressedCell } from "@/games/line-connect/ui/board/pressed-cell";
 
 type LineConnectBoardProps = {
   board: LineConnectBoardState;
   drawing: LineConnectDrawing;
-  blockedStep: { id: number; cell: number | null } | null;
+  blockedStep: ({ id: number } & LineConnectBlockedStep) | null;
   solved: boolean;
   clearing: boolean;
   interactionDisabled: boolean;
   /** チュートリアルが、次に線を通すマスとして印を付けるマス。 */
   markedCells?: readonly number[];
   onBeginStroke: (cell: number) => void;
-  onTraceStroke: (step: LineConnectTraceStep) => void;
+  onTraceStroke: (step: BoardTraceStep) => void;
   onEndStroke: () => void;
   onCancelStroke: () => void;
   onReleaseSelection: () => void;
@@ -53,7 +51,7 @@ type LineConnectBoardProps = {
 
 type FingerDrag = {
   pointerId: number;
-  point: LineConnectBoardPoint;
+  point: BoardPoint;
   cell: number;
 };
 
@@ -76,10 +74,8 @@ export function LineConnectBoard({
   const boardRef = useRef<HTMLDivElement>(null);
   const figureRef = useRef<SVGSVGElement>(null);
   const dragRef = useRef<FingerDrag | null>(null);
-  const { stroke, selection } = drawing;
   const lines = getLineConnectShownLines(board, drawing);
-  const heldGrip = getLineConnectHeldGrip(drawing);
-  const heldHead = heldGrip === null ? null : getLineConnectGripHead(heldGrip);
+  const heldHead = findLineConnectHeldHead(board, drawing);
   const [focusedCell, setFocusedCell] = useState(board.pairs[0]![0]);
 
   useFocusFollowsLine(boardRef, board, drawing);
@@ -112,9 +108,7 @@ export function LineConnectBoard({
     return playLineConnectClear(figureRef.current, onClearAnimationComplete);
   }, [clearing, onClearAnimationComplete]);
 
-  function toBoardPoint(
-    event: ReactPointerEvent<HTMLElement>,
-  ): LineConnectBoardPoint {
+  function toBoardPoint(event: ReactPointerEvent<HTMLElement>): BoardPoint {
     const rect = event.currentTarget.getBoundingClientRect();
     return {
       x: ((event.clientX - rect.left) / rect.width) * width,
@@ -150,14 +144,12 @@ export function LineConnectBoard({
       return;
     }
     const point = toBoardPoint(event);
-    const { steps, cell } = listLineConnectFingerSteps(
+    const { steps, cell } = listBoardFingerSteps(
       board,
       drag.point,
       point,
       drag.cell,
-      stroke === null
-        ? null
-        : getLineConnectGoalCell(board, stroke.line, stroke.path),
+      findLineConnectStrokeGoal(board, drawing),
     );
     dragRef.current = { ...drag, point, cell };
     for (const step of steps) {
@@ -186,7 +178,7 @@ export function LineConnectBoard({
   }
 
   function pressCell(cell: number) {
-    if (selection !== null && cell === getLineConnectGripHead(selection)) {
+    if (cell === drawing.selectedCell) {
       onReleaseSelection();
       return;
     }
@@ -212,9 +204,9 @@ export function LineConnectBoard({
         board={board}
         lines={lines}
         suspendedLines={drawing.lines.map((path, line) =>
-          path === lines[line] ? [] : path,
+          path === lines[line] ? [[], []] : path,
         )}
-        heldGrip={interactionDisabled ? null : heldGrip}
+        heldHead={interactionDisabled ? null : heldHead}
         leftoverCells={listLineConnectLeftoverCells(board, lines)}
         solved={solved}
       />
@@ -229,7 +221,12 @@ export function LineConnectBoard({
           <LineConnectCell
             key={cell}
             cell={cell}
-            name={getLineConnectCellName(board, lines, cell, cell === heldHead)}
+            name={getLineConnectCellName(
+              board,
+              lines,
+              cell,
+              cell === heldHead?.cell,
+            )}
             disabled={interactionDisabled}
             isTabStop={cell === focusedCell}
             marked={markedCells.includes(cell)}

@@ -1,14 +1,25 @@
 import { createLineConnectPlayAttemptProgress } from "@/games/line-connect/play-attempt";
 import { selectLineConnectProblemForDifficulty } from "@/games/line-connect/problem-selection";
-import { createLineConnectSession } from "@/games/line-connect/session/session";
+import {
+  createLineConnectSession,
+  type LineConnectSession,
+} from "@/games/line-connect/session/session";
 
 const { problem } = selectLineConnectProblemForDifficulty("1", "attempt");
-const session = {
+const session: LineConnectSession = {
   ...createLineConnectSession(problem, 1_000),
   puzzleState: {
-    lines: [[0, 5], [1, 2, 3, 4, 9], [], []],
+    lines: [
+      [
+        [0, 5],
+        [26, 25],
+      ],
+      [[1, 2, 3, 4, 9], []],
+      [[], []],
+      [[], []],
+    ],
     stroke: null,
-    selection: null,
+    selectedCell: null,
   },
   rerouteCount: 1,
   undoCount: 2,

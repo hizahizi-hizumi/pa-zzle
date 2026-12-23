@@ -15,7 +15,6 @@ const blockedReasonTexts = {
   "not-adjacent": "隣のマスにだけ延ばせる",
   "other-terminal": "ほかの丸の上は通れない",
   "own-line": "自分の線の上は通れない",
-  connected: "もうつながっている",
 } as const satisfies Record<LineConnectStepRejection, string>;
 
 function describeNotice(

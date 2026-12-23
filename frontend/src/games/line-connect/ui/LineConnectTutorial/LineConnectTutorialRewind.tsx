@@ -47,7 +47,9 @@ export function LineConnectTutorialRewind({
   }, [active, onComplete, lines]);
 
   return children(
-    active ? lines.map((path, line) => (line < shownCount ? path : [])) : null,
+    active
+      ? lines.map((path, line) => (line < shownCount ? path : [[], []]))
+      : null,
   );
 }
 

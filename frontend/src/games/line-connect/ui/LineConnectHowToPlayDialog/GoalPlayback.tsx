@@ -76,7 +76,7 @@ export function GoalPlayback() {
             ref={figureRef}
             board={howToPlayBoard}
             lines={goalLines.map((path, line) =>
-              line < drawnCount ? path : [],
+              line < drawnCount ? path : [[], []],
             )}
             solved={phase !== "drawing"}
           />

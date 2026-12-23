@@ -1,3 +1,4 @@
+import type { BoardTraceStep } from "@/games/board-finger-trace";
 import {
   type LineConnectBoard,
   type LineConnectDirection,
@@ -8,8 +9,9 @@ import {
   cancelLineConnectStroke,
   createLineConnectDrawing,
   endLineConnectStroke,
-  getLineConnectHeldGrip,
+  findLineConnectHeldHead,
   getLineConnectShownLines,
+  type LineConnectBlockedStep,
   type LineConnectDrawing,
   type LineConnectDrawingChange,
   moveLineConnectSelection,
@@ -21,11 +23,11 @@ import {
   listLineConnectLeftoverCells,
 } from "@/games/line-connect/puzzle/rules";
 import {
-  haveSameLineConnectCells,
-  isLineConnectPathConnected,
-  type LineConnectLines,
+  createConnectedLineConnectLine,
+  findLineConnectRoute,
+  haveSameLineConnectLine,
+  type LineConnectLine,
 } from "@/games/line-connect/puzzle/state";
-import type { LineConnectTraceStep } from "@/games/line-connect/puzzle/transitions";
 import type {
   Tutorial,
   TutorialMoveOutcome,
@@ -37,7 +39,7 @@ export type LineConnectTutorialRuleId = "connect" | "cover";
 
 export type LineConnectTutorialAction =
   | { type: "begin"; cell: number }
-  | { type: "trace"; step: LineConnectTraceStep }
+  | { type: "trace"; step: BoardTraceStep }
   | { type: "end" }
   | { type: "cancel" }
   | { type: "move"; direction: LineConnectDirection }
@@ -49,7 +51,7 @@ export type LineConnectTutorialStep =
 
 export type LineConnectTutorialBoardState = {
   drawing: LineConnectDrawing;
-  blockedStep: { id: number; cell: number | null } | null;
+  blockedStep: ({ id: number } & LineConnectBlockedStep) | null;
 };
 
 export type LineConnectTutorialSituation = TutorialSituation<
@@ -64,7 +66,7 @@ const board: LineConnectBoard = parseLineConnectBoard([
   "B...",
 ]);
 
-const solution: LineConnectLines = [
+const solution: readonly (readonly number[])[] = [
   [3, 2, 1, 0, 4, 8],
   [7, 6, 5, 9, 13, 12],
   [10, 14, 15, 11],
@@ -95,7 +97,11 @@ function start(): LineConnectTutorialBoardState {
 
 function goal(): LineConnectTutorialBoardState {
   return {
-    drawing: { lines: solution, stroke: null, selection: null },
+    drawing: {
+      lines: solution.map(createConnectedLineConnectLine),
+      stroke: null,
+      selectedCell: null,
+    },
     blockedStep: null,
   };
 }
@@ -106,10 +112,7 @@ function operate(
 ): LineConnectDrawingChange {
   switch (action.type) {
     case "begin":
-      return {
-        drawing: beginLineConnectStroke(board, drawing, action.cell),
-        blockedStep: null,
-      };
+      return beginLineConnectStroke(board, drawing, action.cell);
     case "trace":
       return traceLineConnectStroke(board, drawing, action.step);
     case "end":
@@ -129,12 +132,14 @@ function operate(
   }
 }
 
-function isPathOnRoute(
-  path: readonly number[],
+function isLineOnRoute(
+  [startPath, goalPath]: LineConnectLine,
   route: readonly number[],
 ): boolean {
-  return [route, route.toReversed()].some((cells) =>
-    path.every((cell, index) => cells[index] === cell),
+  const routeFromGoal = route.toReversed();
+  return (
+    startPath.every((cell, index) => route[index] === cell) &&
+    goalPath.every((cell, index) => routeFromGoal[index] === cell)
   );
 }
 
@@ -144,35 +149,37 @@ function followsStep(
   before: LineConnectDrawing,
   after: LineConnectDrawing,
 ): boolean {
-  const held = getLineConnectHeldGrip(after);
+  const held = findLineConnectHeldHead(board, after);
   const linesBefore = getLineConnectShownLines(board, before);
   const linesAfter = getLineConnectShownLines(board, after);
   return (
-    (held === null ||
-      (held.line === line && isPathOnRoute(held.path, solution[line]!))) &&
-    linesAfter.every((path, index) =>
+    (held === null || held.line === line) &&
+    linesAfter.every((shown, index) =>
       index === line
-        ? isPathOnRoute(path, solution[line]!)
-        : haveSameLineConnectCells(path, linesBefore[index]!),
+        ? isLineOnRoute(shown, solution[line]!)
+        : haveSameLineConnectLine(shown, linesBefore[index]!),
     )
   );
 }
 
+function hasLeftoverCells({ lines }: LineConnectDrawing): boolean {
+  return listLineConnectLeftoverCells(board, lines).length > 0;
+}
+
 function judge(
   { step }: LineConnectTutorialSituation,
-  { lines }: LineConnectDrawing,
+  drawing: LineConnectDrawing,
 ): TutorialMoveOutcome {
+  const { lines } = drawing;
   if (step !== null) {
-    return isLineConnectPathConnected(board, step.line, lines[step.line]!)
-      ? "stepped"
-      : "continued";
+    return findLineConnectRoute(board, lines, step.line) === null
+      ? "continued"
+      : "stepped";
   }
   if (isLineConnectSolved(board, lines)) {
     return "solved";
   }
-  return listLineConnectLeftoverCells(board, lines).length > 0
-    ? "violated"
-    : "continued";
+  return hasLeftoverCells(drawing) ? "violated" : "continued";
 }
 
 function perform(
@@ -187,7 +194,7 @@ function perform(
         ...state,
         blockedStep: {
           id: (state.blockedStep?.id ?? 0) + 1,
-          cell: blockedStep.cell,
+          ...blockedStep,
         },
       },
       outcome: "continued",
@@ -211,9 +218,10 @@ export function getLineConnectTutorialMarkedCells(
   if (step === null) {
     return [];
   }
+  const held = findLineConnectHeldHead(board, drawing);
   const covered = new Set([
-    ...getLineConnectShownLines(board, drawing).flat(),
-    ...(getLineConnectHeldGrip(drawing)?.path ?? []),
+    ...getLineConnectShownLines(board, drawing).flat(2),
+    ...(held === null ? [] : [held.cell]),
   ]);
   return solution[step.line]!.filter((cell) => !covered.has(cell));
 }
@@ -221,8 +229,8 @@ export function getLineConnectTutorialMarkedCells(
 export function countLineConnectTutorialConnectedLines({
   drawing: { lines },
 }: LineConnectTutorialBoardState): number {
-  return lines.filter((path, line) =>
-    isLineConnectPathConnected(board, line, path),
+  return lines.filter(
+    (_, line) => findLineConnectRoute(board, lines, line) !== null,
   ).length;
 }
 
@@ -265,7 +273,7 @@ export const lineConnectTutorial: Tutorial<
   describeViolation() {
     return {
       headline: "空いたマスが残っています",
-      detail: "線を引き直して空いたマスも通します",
+      detail: "線の途中から引き直して空いたマスも通します",
     };
   },
 };

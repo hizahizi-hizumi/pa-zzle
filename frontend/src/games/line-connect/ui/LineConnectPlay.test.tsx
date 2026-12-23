@@ -16,14 +16,20 @@ import { LineConnectPlay } from "@/games/line-connect/ui/LineConnectPlay";
 
 const board = parseLineConnectBoard(["A.A", "B..", "..B"]);
 const idleDrawing: LineConnectDrawing = {
-  lines: [[], []],
+  lines: [
+    [[], []],
+    [[], []],
+  ],
   stroke: null,
-  selection: null,
+  selectedCell: null,
 };
 const selectedDrawing: LineConnectDrawing = {
-  lines: [[0, 1], []],
+  lines: [
+    [[0, 1], []],
+    [[], []],
+  ],
   stroke: null,
-  selection: { line: 0, path: [0, 1] },
+  selectedCell: 1,
 };
 // 基準時間は 10 + 30×1.2 + 4×2 = 54秒。
 const result = createLineConnectResult(
@@ -126,7 +132,7 @@ describe("LineConnectPlay", () => {
     const cases = [
       [
         "つながった線",
-        { id: 1, change: "connected", line: 0, head: 2 },
+        { id: 1, change: "connected", line: 0 },
         idleDrawing,
         "線1がつながった",
       ],
@@ -138,14 +144,14 @@ describe("LineConnectPlay", () => {
       ],
       [
         "余ったマス",
-        { id: 1, change: "connected", line: 1, head: 8 },
+        { id: 1, change: "connected", line: 1 },
         {
           lines: [
-            [0, 1, 2],
-            [3, 4, 5, 8],
+            [[0, 1, 2], []],
+            [[3, 4, 5, 8], []],
           ],
           stroke: null,
-          selection: null,
+          selectedCell: null,
         },
         "線2がつながった。空きのマスが2残っている",
       ],

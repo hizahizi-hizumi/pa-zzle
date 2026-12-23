@@ -6,11 +6,11 @@ import {
   type LineConnectBoard,
   listLineConnectCells,
 } from "@/games/line-connect/puzzle/board";
-import type { LineConnectLines } from "@/games/line-connect/puzzle/state";
+import type { LineConnectHeldHead } from "@/games/line-connect/puzzle/drawing";
 import {
-  getLineConnectGripHead,
-  type LineConnectGrip,
-} from "@/games/line-connect/puzzle/transitions";
+  findLineConnectRoute,
+  type LineConnectLines,
+} from "@/games/line-connect/puzzle/state";
 import {
   getLineConnectLineColor,
   LINE_CONNECT_CLOTH_COLOR,
@@ -19,6 +19,7 @@ import {
 export const lineConnectFigureParts = {
   terminal: "data-terminal",
   clearTrace: "data-clear-trace",
+  heldHead: "data-held-head",
 } as const;
 
 type LineConnectFigureProps = {
@@ -26,7 +27,7 @@ type LineConnectFigureProps = {
   lines: LineConnectLines;
   /** なぞっている間の切断を確定するまで、元の道筋を薄く残して見せる線。 */
   suspendedLines?: LineConnectLines;
-  heldGrip?: LineConnectGrip | null;
+  heldHead?: LineConnectHeldHead | null;
   leftoverCells?: readonly number[];
   solved?: boolean;
   ref?: Ref<SVGSVGElement>;
@@ -60,19 +61,31 @@ export function LineConnectFigure({
   board,
   lines,
   suspendedLines = [],
-  heldGrip = null,
+  heldHead = null,
   leftoverCells = [],
   solved = false,
   ref,
 }: LineConnectFigureProps) {
   const { width, height } = board;
-  const heldHead =
-    heldGrip === null
-      ? null
-      : {
-          ...getCellCenter(board, getLineConnectGripHead(heldGrip)),
-          color: getLineConnectLineColor(heldGrip.line),
-        };
+  const heldCenter =
+    heldHead === null ? null : getCellCenter(board, heldHead.cell);
+
+  function renderPaths(drawnLines: LineConnectLines) {
+    return drawnLines.flatMap((paths, line) =>
+      paths.map((path, side) =>
+        path.length === 0 ? null : (
+          <path
+            // biome-ignore lint/suspicious/noArrayIndexKey: 並びの位置が線の番号と丸の側そのもの
+            key={`${line}-${side}`}
+            data-line={line}
+            d={describePath(board, path)}
+            stroke={getLineConnectLineColor(line)}
+          />
+        ),
+      ),
+    );
+  }
+
   return (
     <svg
       ref={ref}
@@ -115,38 +128,22 @@ export function LineConnectFigure({
         );
       })}
       <g fill="none" strokeLinecap="round" strokeLinejoin="round">
-        {suspendedLines.map((path, line) =>
-          path.length === 0 ? null : (
-            <path
-              // biome-ignore lint/suspicious/noArrayIndexKey: 並びの位置が線の番号そのもの
-              key={line}
-              data-suspended-line={line}
-              d={describePath(board, path)}
-              stroke={getLineConnectLineColor(line)}
-              strokeWidth={LINE_WIDTH / 2}
-              opacity={0.35}
-            />
-          ),
-        )}
-        {lines.map((path, line) =>
-          path.length === 0 ? null : (
-            <path
-              // biome-ignore lint/suspicious/noArrayIndexKey: 並びの位置が線の番号そのもの
-              key={line}
-              data-line={line}
-              d={describePath(board, path)}
-              stroke={getLineConnectLineColor(line)}
-              strokeWidth={LINE_WIDTH}
-            />
-          ),
-        )}
+        <g data-suspended-lines="" strokeWidth={LINE_WIDTH / 2} opacity={0.35}>
+          {renderPaths(suspendedLines)}
+        </g>
+        <g data-shown-lines="" strokeWidth={LINE_WIDTH}>
+          {renderPaths(lines)}
+        </g>
         {solved
-          ? lines.map((path, line) => (
+          ? lines.map((_, line) => (
               <path
                 // biome-ignore lint/suspicious/noArrayIndexKey: 並びの位置が線の番号そのもの
                 key={line}
                 {...{ [lineConnectFigureParts.clearTrace]: line }}
-                d={describePath(board, path)}
+                d={describePath(
+                  board,
+                  findLineConnectRoute(board, lines, line) ?? [],
+                )}
                 pathLength={1}
                 strokeDasharray="1 2"
                 stroke="#ffffff"
@@ -156,14 +153,14 @@ export function LineConnectFigure({
             ))
           : null}
       </g>
-      {heldHead === null ? null : (
+      {heldHead === null || heldCenter === null ? null : (
         <circle
-          data-held-head={heldGrip?.line}
-          cx={heldHead.x}
-          cy={heldHead.y}
+          {...{ [lineConnectFigureParts.heldHead]: heldHead.line }}
+          cx={heldCenter.x}
+          cy={heldCenter.y}
           r={0.43}
           fill="none"
-          stroke={heldHead.color}
+          stroke={getLineConnectLineColor(heldHead.line)}
           strokeWidth={0.07}
         />
       )}

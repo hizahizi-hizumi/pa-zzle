@@ -1,62 +1,71 @@
 import { parseLineConnectBoard } from "@/games/line-connect/puzzle/board";
 import type { LineConnectDrawing } from "@/games/line-connect/puzzle/drawing";
 import { findLineConnectDrawingNotice } from "@/games/line-connect/puzzle/drawing-notice";
+import {
+  createConnectedLineConnectLine,
+  type LineConnectLine,
+} from "@/games/line-connect/puzzle/state";
 
 const board = parseLineConnectBoard(["A..A", "B...", "..C.", ".CB."]);
+const none: LineConnectLine = [[], []];
 
 const before: LineConnectDrawing = {
-  lines: [[0, 1, 2], [4, 5, 6], []],
+  lines: [[[0, 1, 2], []], [[4, 5, 6], []], none],
   stroke: null,
-  selection: { line: 0, path: [0, 1, 2] },
+  selectedCell: 2,
 };
-
-function withLines(
-  lines: LineConnectDrawing["lines"],
-  selection: LineConnectDrawing["selection"],
-): LineConnectDrawing {
-  return { lines, stroke: null, selection };
-}
 
 describe("findLineConnectDrawingNotice", () => {
   const cases = [
     [
       "延びた線",
-      withLines([[0, 1, 2], [4, 5, 6, 7], []], {
-        line: 1,
-        path: [4, 5, 6, 7],
-      }),
+      [[[0, 1, 2], []], [[4, 5, 6, 7], []], none],
+      7,
       { change: "extended", line: 1, head: 7 },
     ],
     [
+      "反対の丸から足した線",
+      [
+        [[0, 1, 2], []],
+        [
+          [4, 5, 6],
+          [14, 15],
+        ],
+        none,
+      ],
+      15,
+      { change: "extended", line: 1, head: 15 },
+    ],
+    [
       "縮んだ線",
-      withLines([[0, 1], [4, 5, 6], []], { line: 0, path: [0, 1] }),
+      [[[0, 1], []], [[4, 5, 6], []], none],
+      1,
       { change: "shortened", line: 0, head: 1 },
     ],
     [
       "丸だけになった線",
-      withLines([[], [4, 5, 6], []], { line: 0, path: [0] }),
+      [none, [[4, 5, 6], []], none],
+      0,
       { change: "shortened", line: 0, head: 0 },
     ],
     [
       "ほかの線を切って延びた線",
-      withLines([[0, 1, 2, 6], [4, 5], []], { line: 0, path: [0, 1, 2, 6] }),
+      [[[0, 1, 2, 6], []], [[4, 5], []], none],
+      6,
       { change: "cut", line: 0, head: 6 },
     ],
     [
       "つながった線",
-      withLines([[0, 1, 2, 3], [4, 5, 6], []], null),
-      { change: "connected", line: 0, head: 3 },
-    ],
-    [
-      "選んだだけの線",
-      withLines(before.lines, { line: 1, path: [4, 5] }),
+      [createConnectedLineConnectLine([0, 1, 2, 3]), [[4, 5, 6], []], none],
       null,
+      { change: "connected", line: 0 },
     ],
+    ["選んだだけの線", before.lines, 5, null],
   ] as const;
 
-  test.each(cases)("%sを知らせること", (_, drawing, expected) => {
+  test.each(cases)("%sを知らせること", (_, lines, selectedCell, expected) => {
     const notice = findLineConnectDrawingNotice(board, before, {
-      drawing,
+      drawing: { lines, stroke: null, selectedCell },
       blockedStep: null,
     });
 

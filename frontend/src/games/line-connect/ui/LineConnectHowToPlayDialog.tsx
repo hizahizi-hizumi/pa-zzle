@@ -131,7 +131,7 @@ export function LineConnectHowToPlayDialog({
           />
           <HowToPlayRule
             text="線は/交わりません。"
-            note="ほかの線の上を/通ると/通られた線が/そこで/切れます。"
+            note="ほかの線の上を/通ると/通られた線が/そこで/切れて/丸につながる側が/残ります。"
             resettable={false}
             examples={
               <>
@@ -167,8 +167,8 @@ export function LineConnectHowToPlayDialog({
             <li>
               <HowToPlayRule
                 headingLevel={4}
-                text="丸か/引いた線の/途中から/なぞって/線を/引きます。"
-                note="来た道を/なぞって戻ると/線が/縮みます。/丸か線を押して/選んでから/隣のマスを/押しても/1マス/延びます。"
+                text="丸か/引いた線の/途中から/なぞって/線を/引きます。/両方の丸から/引けます。"
+                note="同じ数字の/線どうしが/触れると/つながります。/来た道を/なぞって戻ると/線が/縮みます。/丸か線を押して/選んでから/隣のマスを/押しても/1マス/延びます。"
                 arrangement="stacked"
                 resettable={false}
                 examples={<HowToPlayFigure figure={drawFigure} />}

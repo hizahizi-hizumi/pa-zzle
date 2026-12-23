@@ -73,7 +73,7 @@ export function LineConnectTutorial({
   useLineConnectArrowKeys({
     enabled: open && playing,
     board: lineConnectTutorialBoard,
-    lineSelected: boardState.drawing.selection !== null,
+    lineSelected: boardState.drawing.selectedCell !== null,
     getScope: () => boardAreaRef.current?.closest('[role="dialog"]') ?? null,
     onMoveSelection: (direction) => perform({ type: "move", direction }),
   });

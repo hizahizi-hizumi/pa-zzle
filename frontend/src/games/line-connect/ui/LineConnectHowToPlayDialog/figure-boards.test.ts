@@ -1,8 +1,12 @@
 import {
+  beginLineConnectStroke,
+  getLineConnectShownLines,
+  traceLineConnectStroke,
+} from "@/games/line-connect/puzzle/drawing";
+import {
   isLineConnectSolved,
   listLineConnectLeftoverCells,
 } from "@/games/line-connect/puzzle/rules";
-import { drawLineConnectGrip } from "@/games/line-connect/puzzle/transitions";
 import {
   coverageFigures,
   cutFigures,
@@ -31,13 +35,17 @@ describe("coverageFigures", () => {
 
 describe("cutFigures", () => {
   test("通った後の例が、本番の線の切れ方と同じであること", () => {
-    const [, , crossingPath] = cutFigures.after.lines;
-    const lines = drawLineConnectGrip(
+    const { drawing } = beginLineConnectStroke(
       howToPlayBoard,
-      cutFigures.before.lines,
-      { line: 2, path: crossingPath },
-      [],
+      { lines: cutFigures.before.lines, stroke: null, selectedCell: null },
+      10,
     );
+    const crossing = traceLineConnectStroke(howToPlayBoard, drawing, {
+      from: 10,
+      to: 11,
+      horizontalFirst: true,
+    });
+    const lines = getLineConnectShownLines(howToPlayBoard, crossing.drawing);
 
     expect(lines).toEqual(cutFigures.after.lines);
   });

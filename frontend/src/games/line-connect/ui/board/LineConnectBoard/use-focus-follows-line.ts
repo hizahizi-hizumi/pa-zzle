@@ -2,32 +2,39 @@ import { type RefObject, useEffect, useRef } from "react";
 
 import type { LineConnectBoard } from "@/games/line-connect/puzzle/board";
 import {
-  getLineConnectHeldGrip,
+  findLineConnectHeldHead,
   type LineConnectDrawing,
 } from "@/games/line-connect/puzzle/drawing";
-import {
-  isLineConnectPathConnected,
-  type LineConnectLines,
-} from "@/games/line-connect/puzzle/state";
-import { getLineConnectGripHead } from "@/games/line-connect/puzzle/transitions";
+import { findLineConnectRoute } from "@/games/line-connect/puzzle/state";
+import { findLineConnectLineAt } from "@/games/line-connect/puzzle/transitions";
 import { focusLineConnectCell } from "@/games/line-connect/ui/board/focus-cell";
 
-/** つながると選びが外れるので、線を持っていなければ、いまつながった線の先の丸を返す。 */
-function findDrawnHead(
+/** 選んでいた先端から1マス進んでつながったときの、触れた先のマス。 */
+function findTouchedCell(
   board: LineConnectBoard,
-  previousLines: LineConnectLines,
-  drawing: LineConnectDrawing,
+  { lines: previousLines, selectedCell }: LineConnectDrawing,
+  { lines }: LineConnectDrawing,
 ): number | null {
-  const heldGrip = getLineConnectHeldGrip(drawing);
-  if (heldGrip !== null) {
-    return getLineConnectGripHead(heldGrip);
+  const line =
+    selectedCell === null
+      ? null
+      : findLineConnectLineAt(board, previousLines, selectedCell);
+  if (
+    selectedCell === null ||
+    line === null ||
+    lines[line] === previousLines[line]
+  ) {
+    return null;
   }
-  const connectedPath = drawing.lines.find(
-    (path, line) =>
-      path !== previousLines[line] &&
-      isLineConnectPathConnected(board, line, path),
+  const route = findLineConnectRoute(board, lines, line) ?? [];
+  const drawnPath =
+    previousLines[line]!.find((path) => path.includes(selectedCell)) ?? [];
+  const index = route.indexOf(selectedCell);
+  return (
+    [route[index - 1], route[index + 1]].find(
+      (cell) => cell !== undefined && !drawnPath.includes(cell),
+    ) ?? null
   );
-  return connectedPath?.at(-1) ?? null;
 }
 
 /** 盤面の中にフォーカスがある間、線の先端のマスへフォーカスを移す。 */
@@ -36,15 +43,16 @@ export function useFocusFollowsLine(
   board: LineConnectBoard,
   drawing: LineConnectDrawing,
 ): void {
-  const previousLinesRef = useRef(drawing.lines);
+  const previousDrawingRef = useRef(drawing);
   useEffect(() => {
-    const drawnHead = findDrawnHead(board, previousLinesRef.current, drawing);
-    previousLinesRef.current = drawing.lines;
-    if (
-      drawnHead !== null &&
-      boardRef.current?.contains(document.activeElement)
-    ) {
-      focusLineConnectCell(boardRef.current, drawnHead);
+    const previousDrawing = previousDrawingRef.current;
+    previousDrawingRef.current = drawing;
+    // つながると選びが外れて先端が無くなるので、触れた先のマスへ移す。
+    const cell =
+      findLineConnectHeldHead(board, drawing)?.cell ??
+      findTouchedCell(board, previousDrawing, drawing);
+    if (cell !== null && boardRef.current?.contains(document.activeElement)) {
+      focusLineConnectCell(boardRef.current, cell);
     }
   }, [boardRef, board, drawing]);
 }

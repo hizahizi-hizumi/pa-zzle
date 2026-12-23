@@ -4,13 +4,17 @@ import {
   parseLineConnectBoard,
 } from "@/games/line-connect/puzzle/board";
 import {
+  createConnectedLineConnectLine,
   createInitialLineConnectLines,
-  isLineConnectPathConnected,
+  findLineConnectRoute,
+  type LineConnectLine,
   type LineConnectLines,
 } from "@/games/line-connect/puzzle/state";
 import {
+  connectLineConnectRoute,
   drawLineConnectGrip,
   gripLineConnectCell,
+  type LineConnectGrip,
   stepLineConnectGrip,
   traceLineConnectGrip,
 } from "@/games/line-connect/puzzle/transitions";
@@ -24,48 +28,148 @@ import {
 // 8  9 10 11
 // 12 13 14 15
 const board = parseLineConnectBoard(["A..A", "B...", "..C.", ".CB."]);
+const none: LineConnectLine = [[], []];
+
+function createGrip(overrides: Partial<LineConnectGrip>): LineConnectGrip {
+  return {
+    line: 1,
+    side: 0,
+    path: [4],
+    otherPath: [14],
+    gripped: [4],
+    splitsRoute: false,
+    ...overrides,
+  };
+}
 
 describe("gripLineConnectCell", () => {
   const lines: LineConnectLines = [
-    [0, 1, 2, 3],
-    [4, 5, 6],
-    [10, 9, 8, 12, 13],
+    createConnectedLineConnectLine([0, 1, 2, 3]),
+    [
+      [4, 5, 6],
+      [14, 15],
+    ],
+    none,
   ];
   const cases = [
-    ["線の始まりの丸", 4, { line: 1, path: [4] }],
-    ["線の相手の丸", 14, { line: 1, path: [14] }],
-    ["引きかけの線の先端", 6, { line: 1, path: [4, 5, 6] }],
-    ["引きかけの線の途中", 5, { line: 1, path: [4, 5] }],
-    ["つないだ線の、始まりに近い所", 9, { line: 2, path: [13, 12, 8, 9] }],
-    ["つないだ線の、終わりに近い所", 12, { line: 2, path: [10, 9, 8, 12] }],
-    ["空いたマス", 7, null],
+    ["引きかけの線の丸", 4, { side: 0, path: [4], otherPath: [14, 15] }],
+    [
+      "引きかけの線の先端",
+      6,
+      { side: 0, path: [4, 5, 6], otherPath: [14, 15] },
+    ],
+    ["引きかけの線の途中", 5, { side: 0, path: [4, 5], otherPath: [14, 15] }],
+    [
+      "2つ目の丸の側の先端",
+      15,
+      { side: 1, path: [14, 15], otherPath: [4, 5, 6] },
+    ],
+    ["線の無い組の丸", 13, { side: 1, path: [13], otherPath: [10] }],
+    ["つながった線の1つ目の丸", 0, { side: 0, path: [0], otherPath: [3] }],
+    ["つながった線の2つ目の丸", 3, { side: 1, path: [3], otherPath: [0] }],
   ] as const;
 
-  test.each(cases)("%sを握った道筋を返すこと", (_, cell, expected) => {
-    const grip = gripLineConnectCell(board, lines, cell);
+  test.each(cases)(
+    "%sを握ると、握った側ともう一方の側を返すこと",
+    (_, cell, expected) => {
+      const grip = gripLineConnectCell(board, lines, cell, null);
 
-    expect(grip).toEqual(expected);
+      expect(grip).toMatchObject({ ...expected, splitsRoute: false });
+    },
+  );
+
+  test("空いたマスは握れないこと", () => {
+    const grip = gripLineConnectCell(board, lines, 9, null);
+
+    expect(grip).toBeNull();
+  });
+
+  describe("つながった線の途中を握った場合", () => {
+    const route = [4, 5, 6, 7, 11, 15, 14];
+    const connected: LineConnectLines = [
+      none,
+      createConnectedLineConnectLine(route),
+      none,
+    ];
+    const splitCases = [
+      ["線に沿って1つ目の丸の向き", 7, 6, 0, [4, 5, 6, 7], [14, 15, 11]],
+      ["線に沿って2つ目の丸の向き", 6, 7, 1, [14, 15, 11, 7, 6], [4, 5]],
+      ["線を離れて1つ目の丸に近いマス", 5, 1, 1, [14, 15, 11, 7, 6, 5], [4]],
+      [
+        "線を離れて、どちらの丸へも同じ遠さのマス",
+        5,
+        9,
+        1,
+        [14, 15, 11, 7, 6, 5],
+        [4],
+      ],
+      ["線を離れて2つ目の丸に近いマス", 11, 10, 0, [4, 5, 6, 7, 11], [14, 15]],
+    ] as const;
+
+    test.each(splitCases)(
+      "%sへ動くと、そこで分け、延ばす側を選ぶこと",
+      (_, cell, toward, side, path, otherPath) => {
+        const grip = gripLineConnectCell(board, connected, cell, toward);
+
+        expect(grip).toMatchObject({
+          side,
+          path,
+          otherPath,
+          splitsRoute: true,
+        });
+      },
+    );
   });
 });
 
 describe("stepLineConnectGrip", () => {
-  const grip = { line: 1, path: [4, 5, 9] };
+  const grip = createGrip({ path: [4, 5, 9], otherPath: [14, 15, 11] });
+  const split = createGrip({
+    path: [4, 5, 6, 7, 3, 2],
+    otherPath: [14, 15, 11],
+    gripped: [4, 5, 6, 7],
+    splitsRoute: true,
+  });
   const cases = [
     ["空いた隣のマス", grip, 8, { kind: "extended", path: [4, 5, 9, 8] }],
     ["直前のマス", grip, 5, { kind: "retracted", path: [4, 5] }],
     ["離れたマス", grip, 7, { kind: "rejected", reason: "not-adjacent" }],
     ["ほかの組の丸", grip, 10, { kind: "rejected", reason: "other-terminal" }],
     [
-      "自分の線の、直前でないマス",
-      { line: 1, path: [4, 5, 9, 8] },
+      "自分の側の、直前でないマス",
+      createGrip({ path: [4, 5, 9, 8] }),
       4,
       { kind: "rejected", reason: "own-line" },
     ],
     [
-      "相手の丸",
-      { line: 1, path: [4, 5, 6, 7, 11, 15] },
+      "線の無い相手の丸",
+      createGrip({ path: [4, 5, 6, 7, 11, 15] }),
       14,
-      { kind: "connected", path: [4, 5, 6, 7, 11, 15, 14] },
+      { kind: "connected", route: [4, 5, 6, 7, 11, 15, 14] },
+    ],
+    [
+      "もう一方の側の先端",
+      createGrip({ path: [4, 5, 6, 7], otherPath: [14, 15, 11] }),
+      11,
+      { kind: "connected", route: [4, 5, 6, 7, 11, 15, 14] },
+    ],
+    [
+      "もう一方の側の途中",
+      createGrip({ path: [4, 5, 9, 8], otherPath: [14, 13, 12, 0] }),
+      12,
+      { kind: "connected", route: [4, 5, 9, 8, 12, 13, 14] },
+    ],
+    [
+      "2つ目の丸から延ばした線が触れたマス",
+      createGrip({ side: 1, path: [14, 15, 11], otherPath: [4, 5, 6, 7] }),
+      7,
+      { kind: "connected", route: [4, 5, 6, 7, 11, 15, 14] },
+    ],
+    [
+      "分けた所より手前の自分の側",
+      split,
+      6,
+      { kind: "connected", route: [4, 5, 6, 2, 3, 7, 11, 15, 14] },
     ],
   ] as const;
 
@@ -80,55 +184,55 @@ describe("traceLineConnectGrip", () => {
   const cases = [
     [
       "斜めに移ると、横を先に通って進む",
-      { line: 1, path: [4, 5] },
+      createGrip({ path: [4, 5] }),
       { from: 5, to: 2, horizontalFirst: true },
       { kind: "extended", path: [4, 5, 6, 2] },
     ],
     [
       "斜めに移ると、縦を先に通って進む",
-      { line: 1, path: [4, 5] },
+      createGrip({ path: [4, 5] }),
       { from: 5, to: 2, horizontalFirst: false },
       { kind: "extended", path: [4, 5, 1, 2] },
     ],
     [
       "先に通る角がほかの丸なら、もう一方の角を通る",
-      { line: 0, path: [0, 1, 5] },
+      createGrip({ line: 0, path: [0, 1, 5], otherPath: [3] }),
       { from: 5, to: 8, horizontalFirst: true },
       { kind: "extended", path: [0, 1, 5, 9, 8] },
     ],
     [
       "どちらの角もほかの丸なら、進まない",
-      { line: 1, path: [4, 5, 9] },
+      createGrip({ path: [4, 5, 9] }),
       { from: 9, to: 14, horizontalFirst: true },
       { kind: "unchanged" },
     ],
     [
       "2マス前へ斜めに戻ると、角ごと縮む",
-      { line: 1, path: [4, 5, 6, 2] },
+      createGrip({ path: [4, 5, 6, 2] }),
       { from: 2, to: 5, horizontalFirst: true },
       { kind: "retracted", path: [4, 5] },
     ],
     [
-      "自分の線に触れても巻き戻さない",
-      { line: 1, path: [4, 5, 9, 8] },
+      "自分の側に触れても巻き戻さない",
+      createGrip({ path: [4, 5, 9, 8] }),
       { from: 8, to: 4, horizontalFirst: false },
       { kind: "unchanged" },
     ],
     [
       "先端からほかの丸へ入ると、通れないことを返す",
-      { line: 1, path: [4, 5, 6] },
+      createGrip({ path: [4, 5, 6] }),
       { from: 6, to: 10, horizontalFirst: false },
       { kind: "rejected", reason: "other-terminal" },
     ],
     [
       "指が先端を離れている間は、ほかの丸へ入っても何もしない",
-      { line: 1, path: [4, 5, 6] },
+      createGrip({ path: [4, 5, 6] }),
       { from: 11, to: 10, horizontalFirst: true },
       { kind: "unchanged" },
     ],
     [
       "離れていた指が先端の隣へ戻ると、そこへ進む",
-      { line: 1, path: [4, 5, 6] },
+      createGrip({ path: [4, 5, 6] }),
       { from: 11, to: 7, horizontalFirst: false },
       { kind: "extended", path: [4, 5, 6, 7] },
     ],
@@ -142,133 +246,204 @@ describe("traceLineConnectGrip", () => {
 });
 
 describe("drawLineConnectGrip", () => {
-  const connected: LineConnectLines = [[], [4, 5, 6, 7, 11, 15, 14], []];
-  const drawing: LineConnectLines = [[], [4, 5, 6, 7], []];
+  const connected: LineConnectLines = [
+    none,
+    createConnectedLineConnectLine([4, 5, 6, 7, 11, 15, 14]),
+    none,
+  ];
+  const strands: LineConnectLines = [
+    none,
+    [
+      [4, 5, 6, 7],
+      [14, 15, 11],
+    ],
+    none,
+  ];
+  const redLine = { line: 0, otherPath: [3] };
 
   const cases = [
     [
-      "引きかけの線を通ると、始まりの丸の側だけを残す",
-      drawing,
-      { line: 0, path: [0, 1, 5] },
-      [[0, 1, 5], [], []],
-    ],
-    [
-      "丸から離れた所を通ると、手前までを残す",
-      drawing,
-      { line: 0, path: [0, 1, 2, 6] },
-      [[0, 1, 2, 6], [4, 5], []],
-    ],
-    [
-      "つないだ線の始まりの近くを通ると、相手の丸の側を残す",
+      "つながった線を通ると、通ったマスで切れて両側が残る",
       connected,
-      { line: 0, path: [0, 1, 5] },
-      [[0, 1, 5], [14, 15, 11, 7, 6], []],
+      createGrip({ ...redLine, path: [0, 1, 2, 6] }),
+      [
+        [[0, 1, 2, 6], []],
+        [
+          [4, 5],
+          [14, 15, 11, 7],
+        ],
+        none,
+      ],
     ],
     [
-      "つないだ線の終わりの近くを通ると、始まりの側を残す",
+      "丸の隣で切れた側は、線を残さない",
       connected,
-      { line: 2, path: [10, 11] },
-      [[], [4, 5, 6, 7], [10, 11]],
+      createGrip({ ...redLine, path: [0, 1, 5] }),
+      [[[0, 1, 5], []], [[], [14, 15, 11, 7, 6]], none],
     ],
     [
-      "つないだ線を2か所で通ると、両方の外側の長い方を残す",
+      "つながった線を2か所で通ると、間の切れ端は残さない",
       connected,
-      { line: 0, path: [3, 7, 11] },
-      [[3, 7, 11], [4, 5, 6], []],
+      createGrip({ ...redLine, side: 1, path: [3, 7, 11], otherPath: [0] }),
+      [
+        [[], [3, 7, 11]],
+        [
+          [4, 5, 6],
+          [14, 15],
+        ],
+        none,
+      ],
     ],
     [
-      "丸だけまで縮めた線は、引いていない線にする",
-      drawing,
-      { line: 1, path: [4] },
-      [[], [], []],
+      "引きかけの線を通ると、通られた側だけが丸の近くまで縮む",
+      strands,
+      createGrip({ ...redLine, path: [0, 1, 2, 6] }),
+      [
+        [[0, 1, 2, 6], []],
+        [
+          [4, 5],
+          [14, 15, 11],
+        ],
+        none,
+      ],
+    ],
+    [
+      "片側を引き直しても、もう一方の側を残す",
+      strands,
+      createGrip({ path: [4, 8], otherPath: [14, 15, 11] }),
+      [
+        none,
+        [
+          [4, 8],
+          [14, 15, 11],
+        ],
+        none,
+      ],
+    ],
+    [
+      "丸だけまで縮めた側は、引いていない線にする",
+      strands,
+      createGrip({ path: [4], otherPath: [14, 15, 11] }),
+      [none, [[], [14, 15, 11]], none],
     ],
   ] as const;
 
   test.each(cases)("%sこと", (_, lines, grip, expected) => {
-    const drawn = drawLineConnectGrip(board, lines, grip, []);
+    const drawn = drawLineConnectGrip(board, lines, grip);
 
     expect(drawn).toEqual(expected);
   });
+});
 
-  test("握ったときの道筋のままなら、線を変えないこと", () => {
-    const drawn = drawLineConnectGrip(
+describe("connectLineConnectRoute", () => {
+  test("つないだ道筋が通ったほかの線を、両側を残して切ること", () => {
+    const lines: LineConnectLines = [
+      none,
+      createConnectedLineConnectLine([4, 5, 6, 7, 11, 15, 14]),
+      none,
+    ];
+    const connected = connectLineConnectRoute(
       board,
-      connected,
-      { line: 1, path: [4, 5] },
-      [4, 5],
+      lines,
+      0,
+      [0, 1, 2, 6, 7, 3],
     );
 
-    expect(drawn).toBe(connected);
+    expect(connected).toEqual([
+      [[0, 1, 2, 6, 7, 3], []],
+      [
+        [4, 5],
+        [14, 15, 11],
+      ],
+      none,
+    ]);
   });
 });
 
-describe("でたらめに引いた線", () => {
+describe("gripLineConnectCell・stepLineConnectGrip・drawLineConnectGrip", () => {
   const random = createProblemSeededRandom("line-connect-transitions");
   const cells = Array.from({ length: 16 }, (_, cell) => cell);
 
   function drawRandomly(lines: LineConnectLines): LineConnectLines {
-    const start = gripLineConnectCell(
+    let grip = gripLineConnectCell(
       board,
       lines,
       pickProblemValue(cells, random),
+      pickProblemValue(cells, random),
     );
-    if (start === null) {
+    if (grip === null) {
       return lines;
     }
-    let grip = start;
-    for (let count = 0; count < 8; count += 1) {
+    for (let count = 0; count < 12; count += 1) {
       const step = stepLineConnectGrip(
         board,
         grip,
         pickProblemValue(cells, random),
       );
+      if (step.kind === "connected") {
+        return connectLineConnectRoute(board, lines, grip.line, step.route);
+      }
       if (step.kind !== "rejected") {
         grip = { ...grip, path: step.path };
       }
-      if (step.kind === "connected") {
-        break;
-      }
     }
-    return drawLineConnectGrip(board, lines, grip, start.path);
+    return drawLineConnectGrip(board, lines, grip);
   }
 
   const states: LineConnectLines[] = [createInitialLineConnectLines(board)];
-  for (let count = 0; count < 400; count += 1) {
+  for (let count = 0; count < 600; count += 1) {
     states.push(drawRandomly(states.at(-1)!));
   }
 
-  function keepsRules(lines: LineConnectLines): boolean {
-    const drawnCells = lines.flat();
+  function isPathFromTerminal(
+    path: readonly number[],
+    terminal: number,
+    goal: number | null,
+  ): boolean {
     return (
-      new Set(drawnCells).size === drawnCells.length &&
-      lines.every(
-        (path, line) =>
-          path.length === 0 ||
-          (path.length >= 2 &&
-            board.pairs[line]!.includes(path[0]!) &&
-            path.every(
-              (cell, index) =>
-                index === 0 ||
-                (areLineConnectCellsAdjacent(board, path[index - 1]!, cell) &&
-                  (findLineConnectTerminalLine(board, cell) === null ||
-                    (index === path.length - 1 &&
-                      isLineConnectPathConnected(board, line, path)))),
-            )),
-      )
+      path.length === 0 ||
+      (path.length >= 2 &&
+        path[0] === terminal &&
+        path.every(
+          (cell, index) =>
+            index === 0 ||
+            (areLineConnectCellsAdjacent(board, path[index - 1]!, cell) &&
+              (findLineConnectTerminalLine(board, cell) === null ||
+                (index === path.length - 1 && cell === goal))),
+        ))
     );
   }
 
-  test("どの盤面でも、線が丸から1マスずつ続き、重ならず、ほかの丸を通らないこと", () => {
+  function keepsRules(lines: LineConnectLines): boolean {
+    const drawnCells = lines.flat(2);
+    return (
+      new Set(drawnCells).size === drawnCells.length &&
+      lines.every(function keepsLineRules([startPath, goalPath], line) {
+        const [start, goal] = board.pairs[line]!;
+        return (
+          isPathFromTerminal(startPath, start, goal) &&
+          isPathFromTerminal(goalPath, goal, null) &&
+          (findLineConnectRoute(board, lines, line) === null ||
+            goalPath.length === 0)
+        );
+      })
+    );
+  }
+
+  test("どう引いても、線がそれぞれの丸から1マスずつ続き、重ならず、ほかの丸を通らないこと", () => {
     const brokenStates = states.filter((lines) => !keepsRules(lines));
 
     expect(brokenStates).toEqual([]);
   });
 
-  test("引く・切る・つなぐを含む盤面を通っていること", () => {
+  test("つながった線と、両側から引いた線の、どちらの盤面も通っていること", () => {
     const connectedCount = states.filter((lines) =>
-      lines.some((path, line) => isLineConnectPathConnected(board, line, path)),
+      lines.some((_, line) => findLineConnectRoute(board, lines, line)),
+    ).length;
+    const bothSidesCount = states.filter((lines) =>
+      lines.some(([start, goal]) => start.length > 0 && goal.length > 0),
     ).length;
 
-    expect(connectedCount).toBeGreaterThan(0);
+    expect(Math.min(connectedCount, bothSidesCount)).toBeGreaterThan(0);
   });
 });

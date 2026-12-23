@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { BoardTraceStep } from "@/games/board-finger-trace";
 import type { LineConnectDifficulty } from "@/games/line-connect/difficulty";
 import type {
   LineConnectProblemIdentity,
@@ -15,7 +16,6 @@ import {
   findLineConnectDrawingNotice,
   type LineConnectNotice,
 } from "@/games/line-connect/puzzle/drawing-notice";
-import type { LineConnectTraceStep } from "@/games/line-connect/puzzle/transitions";
 import {
   calculateLineConnectPlayScore,
   calculateLineConnectSpeedScoreRule,
@@ -84,7 +84,7 @@ export type LineConnectPlay = GamePlay<
     rerouteCount: number;
     undoCount: number;
     beginStroke: (cell: number) => void;
-    traceStroke: (step: LineConnectTraceStep) => void;
+    traceStroke: (step: BoardTraceStep) => void;
     endStroke: () => void;
     cancelStroke: () => void;
     moveSelection: (direction: LineConnectDirection) => void;
@@ -99,13 +99,26 @@ type LineConnectPlayState = {
   notice: LineConnectPlayNotice | null;
 };
 
+function isSavedLines(value: unknown): boolean {
+  return (
+    Array.isArray(value) &&
+    value.every(
+      (line) =>
+        Array.isArray(line) &&
+        line.length === 2 &&
+        line.every((path) => Array.isArray(path)),
+    )
+  );
+}
+
 // なぞっている途中で画面を閉じると指は戻ってこないので、なぞる前の盤面を残す。
 const playStateCodec: PlayStateCodec<LineConnectPlayState> = {
   serialize(state) {
     return { ...state, session: cancelLineConnectSessionStroke(state.session) };
   },
   deserialize(value) {
-    return value as LineConnectPlayState;
+    const state = value as LineConnectPlayState;
+    return isSavedLines(state.session.puzzleState.lines) ? state : null;
   },
 };
 
@@ -217,16 +230,15 @@ export function useLineConnectPlay(
 
   const beginStroke = useCallback(
     (cell: number) => {
-      operate((current, operatedAt) => ({
-        session: beginLineConnectSessionStroke(current, cell, operatedAt),
-        blockedStep: null,
-      }));
+      operate((current, operatedAt) =>
+        beginLineConnectSessionStroke(current, cell, operatedAt),
+      );
     },
     [operate],
   );
 
   const traceStroke = useCallback(
-    (step: LineConnectTraceStep) => {
+    (step: BoardTraceStep) => {
       operate((current, operatedAt) =>
         traceLineConnectSessionStroke(current, step, operatedAt),
       );

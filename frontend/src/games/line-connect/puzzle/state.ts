@@ -1,36 +1,35 @@
 import type { LineConnectBoard } from "@/games/line-connect/puzzle/board";
 
 /**
- * 線の番号の順に、引いてある線が通るマスの並び。
- * 引いていない線は空で、引いてある線は組のどちらかの丸から始まり、2マス以上ある。
+ * 1つの組の、それぞれの丸から引いた線。並びは組の丸と同じ順で、引いていない側は空、引いてある側は丸から2マス以上続く。
+ * つながった線は、1つ目の側が相手の丸まで続き、2つ目の側は空になる。
  */
-export type LineConnectLines = readonly (readonly number[])[];
+export type LineConnectLine = readonly [readonly number[], readonly number[]];
+
+/** 線の番号の順の線。 */
+export type LineConnectLines = readonly LineConnectLine[];
 
 export function createInitialLineConnectLines({
   pairs,
 }: Pick<LineConnectBoard, "pairs">): LineConnectLines {
-  return pairs.map(() => []);
+  return pairs.map(() => [[], []]);
 }
 
-/** `path` が始まる丸の、相手の丸のマス。 */
-export function getLineConnectGoalCell(
+/** `route` は、組の1つ目の丸から2つ目の丸までの道筋。 */
+export function createConnectedLineConnectLine(
+  route: readonly number[],
+): LineConnectLine {
+  return [route, []];
+}
+
+/** つながった線の道筋。1つ目の丸から始まる向きで返し、つながっていなければ `null`。 */
+export function findLineConnectRoute(
   { pairs }: Pick<LineConnectBoard, "pairs">,
+  lines: LineConnectLines,
   line: number,
-  path: readonly number[],
-): number {
-  const [first, second] = pairs[line]!;
-  return path[0] === first ? second : first;
-}
-
-export function isLineConnectPathConnected(
-  board: Pick<LineConnectBoard, "pairs">,
-  line: number,
-  path: readonly number[],
-): boolean {
-  return (
-    path.length >= 2 &&
-    path.at(-1) === getLineConnectGoalCell(board, line, path)
-  );
+): readonly number[] | null {
+  const [path] = lines[line]!;
+  return path.at(-1) === pairs[line]![1] ? path : null;
 }
 
 export function haveSameLineConnectCells(
@@ -43,12 +42,22 @@ export function haveSameLineConnectCells(
   );
 }
 
+export function haveSameLineConnectLine(
+  left: LineConnectLine,
+  right: LineConnectLine,
+): boolean {
+  return (
+    haveSameLineConnectCells(left[0], right[0]) &&
+    haveSameLineConnectCells(left[1], right[1])
+  );
+}
+
 export function haveSameLineConnectLines(
   left: LineConnectLines,
   right: LineConnectLines,
 ): boolean {
   return (
     left.length === right.length &&
-    left.every((path, line) => haveSameLineConnectCells(path, right[line]!))
+    left.every((path, line) => haveSameLineConnectLine(path, right[line]!))
   );
 }

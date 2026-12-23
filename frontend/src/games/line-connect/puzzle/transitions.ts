@@ -1,3 +1,4 @@
+import type { BoardTraceStep } from "@/games/board-finger-trace";
 import {
   areLineConnectCellsAdjacent,
   findLineConnectTerminalLine,
@@ -5,82 +6,196 @@ import {
   type LineConnectBoard,
 } from "@/games/line-connect/puzzle/board";
 import {
-  getLineConnectGoalCell,
+  createConnectedLineConnectLine,
+  findLineConnectRoute,
   haveSameLineConnectCells,
-  isLineConnectPathConnected,
+  type LineConnectLine,
   type LineConnectLines,
 } from "@/games/line-connect/puzzle/state";
 
-/** 線の握った所。`path` は丸から握ったマスまでの並びで、丸だけを握ったときは1マス。 */
+/** 組の丸の並びの、どちらの丸から引く線か。 */
+type LineConnectSide = 0 | 1;
+
+/** 線の握った所。握った側と、同じ組のもう一方の側を持つ。 */
 export type LineConnectGrip = {
   line: number;
+  side: LineConnectSide;
+  /** 握った側の丸から、先端のマスまで。丸だけを握ったときは1マス。 */
   path: readonly number[];
+  /** もう一方の側の丸から、その先端のマスまで。引いていなければ丸の1マス。 */
+  otherPath: readonly number[];
+  /** 握ったときの `path`。 */
+  gripped: readonly number[];
+  /** つながった線の途中を握り、そこで2本に分けたか。 */
+  splitsRoute: boolean;
 };
 
 export type LineConnectStepRejection =
   | "outside-board"
   | "not-adjacent"
   | "other-terminal"
-  | "own-line"
-  | "connected";
+  | "own-line";
 
 export type LineConnectStep =
-  | { kind: "extended" | "retracted" | "connected"; path: readonly number[] }
+  | { kind: "extended" | "retracted"; path: readonly number[] }
+  | {
+      kind: "connected";
+      /** 組の1つ目の丸からの、つながった道筋。 */
+      route: readonly number[];
+    }
   | { kind: "rejected"; reason: LineConnectStepRejection };
 
-export function getLineConnectGripHead({ path }: LineConnectGrip): number {
+const oppositeSides = { 0: 1, 1: 0 } as const;
+
+export function getLineConnectGripHead({
+  path,
+}: Pick<LineConnectGrip, "path">): number {
   return path.at(-1)!;
 }
 
+export function findLineConnectLineAt(
+  board: LineConnectBoard,
+  lines: LineConnectLines,
+  cell: number,
+): number | null {
+  const terminalLine = findLineConnectTerminalLine(board, cell);
+  if (terminalLine !== null) {
+    return terminalLine;
+  }
+  const line = lines.findIndex((paths) => paths.flat().includes(cell));
+  return line < 0 ? null : line;
+}
+
+function measureDistance(
+  board: LineConnectBoard,
+  left: number,
+  right: number,
+): number {
+  const from = getLineConnectCellPosition(board, left);
+  const to = getLineConnectCellPosition(board, right);
+  return Math.abs(from.row - to.row) + Math.abs(from.column - to.column);
+}
+
 /**
- * 丸を握ると、その丸だけの道筋から引き直す。
- * つなぎ終えた線の途中を握ると、どちらの丸から引いた線かは見えないので、長く残る側を残す。
+ * つながった線を途中で分けるとき、どちらの丸の側を延ばすか。
+ * 線に沿って動いたら、その向きへ縮む側。線から離れたら、動いた先に近い丸へ向かうように、遠い方の丸の側。
+ */
+function chooseSplitSide(
+  board: LineConnectBoard,
+  route: readonly number[],
+  index: number,
+  toward: number | null,
+): LineConnectSide {
+  const longerSide = index >= route.length - 1 - index ? 0 : 1;
+  if (toward === null) {
+    return longerSide;
+  }
+  if (toward === route[index - 1]) {
+    return 0;
+  }
+  if (toward === route[index + 1]) {
+    return 1;
+  }
+  const distanceFromStart = measureDistance(board, toward, route[0]!);
+  const distanceFromGoal = measureDistance(board, toward, route.at(-1)!);
+  if (distanceFromStart === distanceFromGoal) {
+    return longerSide;
+  }
+  return distanceFromStart > distanceFromGoal ? 0 : 1;
+}
+
+function splitRoute(
+  board: LineConnectBoard,
+  line: number,
+  route: readonly number[],
+  index: number,
+  toward: number | null,
+): LineConnectGrip {
+  const side = chooseSplitSide(board, route, index, toward);
+  const path =
+    side === 0 ? route.slice(0, index + 1) : route.slice(index).reverse();
+  const otherPath =
+    side === 0 ? route.slice(index + 1).reverse() : route.slice(0, index);
+  return {
+    line,
+    side,
+    path,
+    otherPath,
+    gripped: path,
+    splitsRoute: true,
+  };
+}
+
+/**
+ * `cell` にある丸か線を握る。`toward` は、これから進むマス。
+ * つながった線の丸を握ったときは、もう一方の側を残さず、その丸から引き直す。
  */
 export function gripLineConnectCell(
   board: LineConnectBoard,
   lines: LineConnectLines,
   cell: number,
+  toward: number | null,
 ): LineConnectGrip | null {
-  const terminalLine = findLineConnectTerminalLine(board, cell);
-  if (terminalLine !== null) {
-    return { line: terminalLine, path: [cell] };
-  }
-  const line = lines.findIndex((path) => path.includes(cell));
-  if (line < 0) {
+  const line = findLineConnectLineAt(board, lines, cell);
+  if (line === null) {
     return null;
   }
-  const path = lines[line]!;
-  const index = path.indexOf(cell);
-  const fromStart = path.slice(0, index + 1);
-  const fromGoal = path.slice(index).reverse();
+  const pair = board.pairs[line]!;
+  const route = findLineConnectRoute(board, lines, line);
+  if (route !== null && !pair.includes(cell)) {
+    return splitRoute(board, line, route, route.indexOf(cell), toward);
+  }
+  const paths = lines[line]!;
+  const side: LineConnectSide =
+    cell === pair[0] || (cell !== pair[1] && paths[0].includes(cell)) ? 0 : 1;
+  const path = pair.includes(cell)
+    ? [cell]
+    : paths[side].slice(0, paths[side].indexOf(cell) + 1);
+  const otherSide = oppositeSides[side];
+  const otherPath = route === null ? paths[otherSide] : [];
   return {
     line,
-    path:
-      isLineConnectPathConnected(board, line, path) &&
-      fromGoal.length > fromStart.length
-        ? fromGoal
-        : fromStart,
+    side,
+    path,
+    otherPath: otherPath.length > 0 ? otherPath : [pair[otherSide]],
+    gripped: path,
+    splitsRoute: false,
   };
 }
 
-function findStepRejection(
-  board: LineConnectBoard,
-  { line, path }: LineConnectGrip,
+function toRoute(
+  { side }: LineConnectGrip,
+  routeFromGrippedSide: readonly number[],
+): LineConnectStep {
+  return {
+    kind: "connected",
+    route:
+      side === 0 ? routeFromGrippedSide : routeFromGrippedSide.toReversed(),
+  };
+}
+
+/**
+ * 分けた線から延ばした先端が、握った側の手前へ戻って触れたときの道筋。
+ * どちらの側を延ばすかは動き始めの向きで決めるので、反対の側へ戻す引き直しも、触れた所でつなぐ。
+ */
+function findRouteBackToGrippedSide(
+  { path, otherPath, gripped, splitsRoute }: LineConnectGrip,
   cell: number,
-): LineConnectStepRejection | null {
-  if (isLineConnectPathConnected(board, line, path)) {
-    return "connected";
+): readonly number[] | null {
+  const index = path.indexOf(cell);
+  const splitIndex = gripped.length - 1;
+  if (
+    !splitsRoute ||
+    index >= splitIndex ||
+    !haveSameLineConnectCells(path.slice(0, gripped.length), gripped)
+  ) {
+    return null;
   }
-  if (!areLineConnectCellsAdjacent(board, path.at(-1)!, cell)) {
-    return "not-adjacent";
-  }
-  if (path.includes(cell)) {
-    return "own-line";
-  }
-  const terminalLine = findLineConnectTerminalLine(board, cell);
-  return terminalLine === null || terminalLine === line
-    ? null
-    : "other-terminal";
+  return [
+    ...path.slice(0, index + 1),
+    ...path.slice(splitIndex).reverse(),
+    ...otherPath.toReversed(),
+  ];
 }
 
 export function stepLineConnectGrip(
@@ -88,29 +203,31 @@ export function stepLineConnectGrip(
   grip: LineConnectGrip,
   cell: number,
 ): LineConnectStep {
-  const { line, path } = grip;
+  const { line, path, otherPath } = grip;
   if (path.length >= 2 && path.at(-2) === cell) {
     return { kind: "retracted", path: path.slice(0, -1) };
   }
-  const reason = findStepRejection(board, grip, cell);
-  if (reason !== null) {
-    return { kind: "rejected", reason };
+  if (!areLineConnectCellsAdjacent(board, getLineConnectGripHead(grip), cell)) {
+    return { kind: "rejected", reason: "not-adjacent" };
   }
-  return {
-    kind:
-      cell === getLineConnectGoalCell(board, line, path)
-        ? "connected"
-        : "extended",
-    path: [...path, cell],
-  };
+  const touched = otherPath.indexOf(cell);
+  if (touched >= 0) {
+    return toRoute(grip, [
+      ...path,
+      ...otherPath.slice(0, touched + 1).reverse(),
+    ]);
+  }
+  if (path.includes(cell)) {
+    const route = findRouteBackToGrippedSide(grip, cell);
+    return route === null
+      ? { kind: "rejected", reason: "own-line" }
+      : toRoute(grip, route);
+  }
+  const terminalLine = findLineConnectTerminalLine(board, cell);
+  return terminalLine === null || terminalLine === line
+    ? { kind: "extended", path: [...path, cell] }
+    : { kind: "rejected", reason: "other-terminal" };
 }
-
-/** 指が1つのマスから次のマスへ移ったこと。斜めに移ることもある。 */
-export type LineConnectTraceStep = {
-  from: number;
-  to: number;
-  horizontalFirst: boolean;
-};
 
 export type LineConnectTrace = LineConnectStep | { kind: "unchanged" };
 
@@ -135,13 +252,12 @@ function listCorners(
     : [verticalCorner, horizontalCorner];
 }
 
-/** なぞりの途中で指が自分の線に触れただけでは、直前のマスへ戻るとき以外は何もしない。 */
 export function traceLineConnectGrip(
   board: LineConnectBoard,
   grip: LineConnectGrip,
-  { from, to, horizontalFirst }: LineConnectTraceStep,
+  { from, to, horizontalFirst }: BoardTraceStep,
 ): LineConnectTrace {
-  const { line, path } = grip;
+  const { path } = grip;
   const head = getLineConnectGripHead(grip);
   const movedFromHead = from === head;
   if (movedFromHead && path.length >= 3 && path.at(-3) === to) {
@@ -162,7 +278,11 @@ export function traceLineConnectGrip(
     if (turned.kind !== "extended") {
       continue;
     }
-    const arrived = stepLineConnectGrip(board, { line, path: turned.path }, to);
+    const arrived = stepLineConnectGrip(
+      board,
+      { ...grip, path: turned.path },
+      to,
+    );
     if (arrived.kind === "extended" || arrived.kind === "connected") {
       return arrived;
     }
@@ -174,42 +294,59 @@ function toDrawnPath(path: readonly number[]): readonly number[] {
   return path.length >= 2 ? path : [];
 }
 
-/** ほかの線に通られた線は、丸につながる側だけが残る。つなぎ終えていた線は、両側のうち長い方を残す。 */
+/** ほかの線に通られた線は、通られたマスで切れ、それぞれの丸につながる側だけが残る。 */
 function cutLine(
   board: LineConnectBoard,
+  lines: LineConnectLines,
   line: number,
-  path: readonly number[],
   crossedCells: ReadonlySet<number>,
-): readonly number[] {
-  const firstCut = path.findIndex((cell) => crossedCells.has(cell));
-  if (firstCut < 0) {
-    return path;
+): LineConnectLine {
+  function keepUntilCrossed(path: readonly number[]): readonly number[] {
+    const crossed = path.findIndex((cell) => crossedCells.has(cell));
+    return crossed < 0 ? path : toDrawnPath(path.slice(0, crossed));
   }
-  const fromStart = path.slice(0, firstCut);
-  const lastCut = path.findLastIndex((cell) => crossedCells.has(cell));
-  const fromGoal = path.slice(lastCut + 1).reverse();
-  return toDrawnPath(
-    isLineConnectPathConnected(board, line, path) &&
-      fromGoal.length > fromStart.length
-      ? fromGoal
-      : fromStart,
+  const current = lines[line]!;
+  if (!current.flat().some((cell) => crossedCells.has(cell))) {
+    return current;
+  }
+  const route = findLineConnectRoute(board, lines, line);
+  return route === null
+    ? [keepUntilCrossed(current[0]), keepUntilCrossed(current[1])]
+    : [keepUntilCrossed(route), keepUntilCrossed(route.toReversed())];
+}
+
+function replaceLine(
+  board: LineConnectBoard,
+  lines: LineConnectLines,
+  line: number,
+  drawn: LineConnectLine,
+): LineConnectLines {
+  const crossedCells = new Set(drawn.flat());
+  return lines.map((_, index) =>
+    index === line ? drawn : cutLine(board, lines, index, crossedCells),
   );
 }
 
-/** `anchor`（握ったときの道筋）から動いていないか、そこへ戻ったときは、線を変えない。 */
 export function drawLineConnectGrip(
   board: LineConnectBoard,
   lines: LineConnectLines,
-  { line, path }: LineConnectGrip,
-  anchor: readonly number[],
+  { line, side, path, otherPath }: LineConnectGrip,
 ): LineConnectLines {
-  if (haveSameLineConnectCells(path, anchor)) {
-    return lines;
-  }
-  const crossedCells = new Set(path);
-  return lines.map((current, index) =>
-    index === line
-      ? toDrawnPath(path)
-      : cutLine(board, index, current, crossedCells),
+  const drawnPath = toDrawnPath(path);
+  const drawnOtherPath = toDrawnPath(otherPath);
+  return replaceLine(
+    board,
+    lines,
+    line,
+    side === 0 ? [drawnPath, drawnOtherPath] : [drawnOtherPath, drawnPath],
   );
+}
+
+export function connectLineConnectRoute(
+  board: LineConnectBoard,
+  lines: LineConnectLines,
+  line: number,
+  route: readonly number[],
+): LineConnectLines {
+  return replaceLine(board, lines, line, createConnectedLineConnectLine(route));
 }
