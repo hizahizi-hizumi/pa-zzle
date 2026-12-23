@@ -119,6 +119,17 @@ describe("paintFleetPuzzleSessionStroke", () => {
     });
   });
 
+  describe("見えている船から1マスだけ伸ばして解けた場合", () => {
+    const beforeLast = pressCells(session, [6], 200);
+
+    test("押したマスを海へ進める途中ではないので、すぐクリアにすること", () => {
+      const result = paintFleetPuzzleSessionStroke(beforeLast, [0, 1], 5_100);
+
+      expect(result.status).toBe("cleared");
+      expect(result.clearedAt).toBe(5_100);
+    });
+  });
+
   describe("クリアした後の場合", () => {
     test("操作を受け付けないこと", () => {
       const result = pressCells(cleared, [8], 6_000);
@@ -132,35 +143,30 @@ describe("fillFleetPuzzleSessionLineWater", () => {
   const emptyRow = { axis: "row", index: 1 } as const;
 
   test("数字の合った行を海で埋め、操作を1回と数えること", () => {
-    const result = fillFleetPuzzleSessionLineWater(session, emptyRow, 200);
+    const result = fillFleetPuzzleSessionLineWater(session, emptyRow);
 
     expect(result.puzzleState.slice(3, 6)).toEqual(["water", "water", "water"]);
     expect(result.inputCount).toBe(1);
   });
 
   test("数字の合っていない行では何も記録しないこと", () => {
-    const result = fillFleetPuzzleSessionLineWater(
-      session,
-      { axis: "row", index: 0 },
-      200,
-    );
+    const result = fillFleetPuzzleSessionLineWater(session, {
+      axis: "row",
+      index: 0,
+    });
 
     expect(result).toBe(session);
   });
 
   test("クリアを待っている間に押すと、解けた時刻でクリアにすること", () => {
-    const result = fillFleetPuzzleSessionLineWater(
-      waitingForClear,
-      emptyRow,
-      9_000,
-    );
+    const result = fillFleetPuzzleSessionLineWater(waitingForClear, emptyRow);
 
     expect(result.status).toBe("cleared");
     expect(result.clearedAt).toBe(5_100);
   });
 
   test("クリアした後は受け付けないこと", () => {
-    const result = fillFleetPuzzleSessionLineWater(cleared, emptyRow, 9_000);
+    const result = fillFleetPuzzleSessionLineWater(cleared, emptyRow);
 
     expect(result).toBe(cleared);
   });
@@ -188,7 +194,7 @@ describe("undoFleetPuzzleSession", () => {
     ["なぞった1本", paintFleetPuzzleSessionStroke(session, [3, 4, 5], 200)],
     [
       "数字を押した1回",
-      fillFleetPuzzleSessionLineWater(session, { axis: "row", index: 1 }, 200),
+      fillFleetPuzzleSessionLineWater(session, { axis: "row", index: 1 }),
     ],
   ] as const;
 
@@ -207,13 +213,15 @@ describe("undoFleetPuzzleSession", () => {
     expect(result.pendingClear).toBeNull();
   });
 
-  test("解けた盤面へ戻ると、戻した時刻でクリアにすること", () => {
+  describe("解けた盤面の最後の船を海へ進めた後の場合", () => {
     const passed = pressCells(waitingForClear, [6], 5_200);
 
-    const result = undoFleetPuzzleSession(passed, 9_000);
+    test("解けた盤面へ戻し、戻した時刻でクリアにすること", () => {
+      const result = undoFleetPuzzleSession(passed, 9_000);
 
-    expect(result.status).toBe("cleared");
-    expect(result.clearedAt).toBe(9_000);
+      expect(result.status).toBe("cleared");
+      expect(result.clearedAt).toBe(9_000);
+    });
   });
 
   test("戻せる操作が無ければ何も変えないこと", () => {
@@ -238,15 +246,22 @@ describe("canUndoFleetPuzzleSession", () => {
 });
 
 describe("restartFleetPuzzleSession", () => {
-  test("見えているマスだけの盤面へ戻し、回数を数え、待ったの履歴を消すこと", () => {
-    const placed = pressCells(session, [1, 5, 5], 200);
+  const placed = pressCells(session, [1, 5, 5], 200);
 
+  test("見えているマスだけの盤面へ戻し、回数を数え、待ったの履歴を消すこと", () => {
     const result = restartFleetPuzzleSession(placed);
 
     expect(result.puzzleState).toEqual(session.puzzleState);
     expect(result.restartCount).toBe(1);
     expect(result.inputCount).toBe(3);
     expect(result.history).toEqual([]);
+  });
+
+  test("クリアを待っている間は、待つのをやめること", () => {
+    const result = restartFleetPuzzleSession(waitingForClear);
+
+    expect(result.status).toBe("playing");
+    expect(result.pendingClear).toBeNull();
   });
 
   test("何も置いていなければ何も変えないこと", () => {
@@ -271,15 +286,15 @@ describe("canRestartFleetPuzzleSession", () => {
 });
 
 describe("getFleetPuzzleSessionResult", () => {
-  test("クリア時刻までの事実を返すこと", () => {
-    const solved = confirmFleetPuzzleSessionClear(
-      pressCells(
-        undoFleetPuzzleSession(pressCells(session, [4], 200), 300),
-        [1, 6],
-        5_100,
-      ),
-    );
+  const solved = confirmFleetPuzzleSessionClear(
+    pressCells(
+      undoFleetPuzzleSession(pressCells(session, [4], 200), 300),
+      [1, 6],
+      5_100,
+    ),
+  );
 
+  test("クリア時刻までの事実を返すこと", () => {
     const result = getFleetPuzzleSessionResult(solved);
 
     expect(result).toEqual({

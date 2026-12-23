@@ -27,7 +27,8 @@ export type FleetPuzzleSession = GameSession<
   history: readonly FleetPuzzleMarks[];
   /**
    * 1マスを船にして盤面が解けても、海へ進める途中で船を通っただけかもしれないので、ここに残してクリアを待つ。
-   * 続けて同じマスを海にすれば取り消し、ほかの操作をするか `confirmFleetPuzzleSessionClear` を呼べばクリアにする。
+   * 続けて同じマスを海にするか、待った・盤面を戻すで船を戻せば取り消す。
+   * ほかのマスか数字を押すか、`confirmFleetPuzzleSessionClear` を呼べばクリアにする。
    */
   pendingClear: FleetPuzzlePendingClear | null;
 };
@@ -73,48 +74,30 @@ export function confirmFleetPuzzleSessionClear(
     : clearSession(session, session.pendingClear.solvedAt);
 }
 
-function findSoleNewShipCell(
+/** 始めのマスだけを船にしたなら、続けて押して海へ進める途中かもしれない。 */
+function isPassingShip(
   previous: FleetPuzzleMarks,
   next: FleetPuzzleMarks,
-): number | null {
-  const changed = next.flatMap((mark, cellIndex) =>
-    mark === previous[cellIndex] ? [] : [cellIndex],
+  startIndex: number,
+): boolean {
+  return next.every(
+    (mark, cellIndex) =>
+      (mark !== previous[cellIndex]) ===
+      (cellIndex === startIndex && mark === "ship"),
   );
-  const [cellIndex] = changed;
-  return changed.length === 1 &&
-    cellIndex !== undefined &&
-    next[cellIndex] === "ship"
-    ? cellIndex
-    : null;
 }
 
-function applyInput(
+function recordInput(
   session: FleetPuzzleSession,
   marks: FleetPuzzleMarks,
-  operatedAt: number,
 ): FleetPuzzleSession {
-  if (marks === session.puzzleState) {
-    return session;
-  }
-
-  const next: FleetPuzzleSession = {
+  return {
     ...session,
     puzzleState: marks,
     inputCount: session.inputCount + 1,
     history: [...session.history, session.puzzleState],
     pendingClear: null,
   };
-  if (!isFleetPuzzleSolved(session.problem.board, marks)) {
-    return next;
-  }
-
-  const passingCell = findSoleNewShipCell(session.puzzleState, marks);
-  return passingCell === null
-    ? clearSession(next, operatedAt)
-    : {
-        ...next,
-        pendingClear: { cellIndex: passingCell, solvedAt: operatedAt },
-      };
 }
 
 /** `cellIndices` は、なぞりの始めのマスから通った順のマス。1マスを押すだけなら、そのマスだけを渡す。 */
@@ -133,21 +116,28 @@ export function paintFleetPuzzleSessionStroke(
     return confirmFleetPuzzleSessionClear(session);
   }
 
-  return applyInput(
-    session,
-    paintFleetPuzzleStroke(
-      session.problem.board,
-      session.puzzleState,
-      cellIndices,
-    ),
-    operatedAt,
-  );
+  const { board } = session.problem;
+  const marks = paintFleetPuzzleStroke(board, session.puzzleState, cellIndices);
+  if (marks === session.puzzleState) {
+    return session;
+  }
+
+  const next = recordInput(session, marks);
+  const [startIndex] = cellIndices;
+  if (startIndex === undefined || !isFleetPuzzleSolved(board, marks)) {
+    return next;
+  }
+  return isPassingShip(session.puzzleState, marks, startIndex)
+    ? {
+        ...next,
+        pendingClear: { cellIndex: startIndex, solvedAt: operatedAt },
+      }
+    : clearSession(next, operatedAt);
 }
 
 export function fillFleetPuzzleSessionLineWater(
   session: FleetPuzzleSession,
   line: FleetPuzzleLine,
-  operatedAt: number,
 ): FleetPuzzleSession {
   if (session.status !== "playing") {
     return session;
@@ -156,11 +146,12 @@ export function fillFleetPuzzleSessionLineWater(
     return confirmFleetPuzzleSessionClear(session);
   }
 
-  return applyInput(
-    session,
-    fillFleetPuzzleLineWater(session.problem.board, session.puzzleState, line),
-    operatedAt,
+  const marks = fillFleetPuzzleLineWater(
+    session.problem.board,
+    session.puzzleState,
+    line,
   );
+  return marks === session.puzzleState ? session : recordInput(session, marks);
 }
 
 export function canUndoFleetPuzzleSession(

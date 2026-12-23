@@ -122,20 +122,26 @@ const operationTypeByMark = {
   FleetPuzzleOperation["type"]
 >;
 
-/** `after` で変わったマスを1つの操作にまとめる。1回の操作で変わったマスは、どれも同じ状態になる。 */
-export function createFleetPuzzleOperation(
-  id: number,
+function listChangedCells(
   before: FleetPuzzleMarks,
   after: FleetPuzzleMarks,
-): FleetPuzzleOperation | null {
-  const cellIndices = after.flatMap((mark, cellIndex) =>
+): number[] {
+  return after.flatMap((mark, cellIndex) =>
     mark === before[cellIndex] ? [] : [cellIndex],
   );
+}
+
+/** 1回の操作で変わったマスは、どれも同じ状態になる。 */
+export function createFleetPuzzleOperation(
+  id: number,
+  marks: FleetPuzzleMarks,
+  cellIndices: readonly number[],
+): FleetPuzzleOperation | null {
   const [firstCellIndex] = cellIndices;
   if (firstCellIndex === undefined) {
     return null;
   }
-  const mark = after[firstCellIndex] ?? null;
+  const mark = marks[firstCellIndex] ?? null;
   return {
     id,
     type: mark === null ? "emptied" : operationTypeByMark[mark],
@@ -201,14 +207,20 @@ function traceStroke(
   }
 
   const next = { ...state, strokeCellIndices: cellIndices };
+  const marks = getShownMarks(next);
+  const paintedCells = new Set(
+    listChangedCells(state.session.puzzleState, marks),
+  );
+  // なぞりを縮めて元へ戻ったマスは、塗る操作ではないので知らせない。
+  const newlyPaintedCells = listChangedCells(
+    getShownMarks(state),
+    marks,
+  ).filter((cellIndex) => paintedCells.has(cellIndex));
   return {
     ...next,
     operation:
-      createFleetPuzzleOperation(
-        operationId,
-        getShownMarks(state),
-        getShownMarks(next),
-      ) ?? state.operation,
+      createFleetPuzzleOperation(operationId, marks, newlyPaintedCells) ??
+      state.operation,
   };
 }
 
@@ -232,11 +244,10 @@ function fillLineWater(
   state: FleetPuzzlePlayState,
   line: FleetPuzzleLine,
   operationId: number,
-  operatedAt: number,
 ): FleetPuzzlePlayState {
   const next = applyPlaySession(
     state,
-    fillFleetPuzzleSessionLineWater(state.session, line, operatedAt),
+    fillFleetPuzzleSessionLineWater(state.session, line),
   );
   return next === state
     ? state
@@ -245,8 +256,11 @@ function fillLineWater(
         operation:
           createFleetPuzzleOperation(
             operationId,
-            state.session.puzzleState,
             next.session.puzzleState,
+            listChangedCells(
+              state.session.puzzleState,
+              next.session.puzzleState,
+            ),
           ) ?? state.operation,
       };
 }
@@ -337,9 +351,8 @@ export function useFleetPuzzlePlay(
   }, []);
 
   const handleFillLineWater = useCallback((line: FleetPuzzleLine) => {
-    const operatedAt = Date.now();
     const operationId = nextOperationId.current++;
-    setPlay((current) => fillLineWater(current, line, operationId, operatedAt));
+    setPlay((current) => fillLineWater(current, line, operationId));
   }, []);
 
   const undo = useCallback(() => {
