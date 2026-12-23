@@ -20,6 +20,15 @@ type NumberSnakeResultScreenProps = GamePlayResultScreenProps<
   NumberSnakeResult
 >;
 
+function createCorrectionMetric({ correctionCount }: NumberSnakeResult) {
+  return createCountMetric(
+    NUMBER_SNAKE_CORRECTION_LABEL,
+    correctionCount,
+    "回",
+    "correction-count",
+  );
+}
+
 export function NumberSnakeResultScreen({
   difficulty,
   result,
@@ -36,17 +45,13 @@ export function NumberSnakeResultScreen({
       score={result.score.total}
       metrics={[
         createElapsedTimeMetric(result),
-        createCountMetric(
-          NUMBER_SNAKE_CORRECTION_LABEL,
-          result.correctionCount,
-          "回",
-          "correction-count",
-        ),
+        createCorrectionMetric(result),
       ]}
       recordFeedback={recordFeedback}
       scoreBreakdown={[
         ...listScoreBreakdownMetrics(result.score, NUMBER_SNAKE_SCORE_MAXIMUMS),
         createSpeedFullScoreMetric(result.speedRule),
+        createCorrectionMetric(result),
         createOperationCountMetric("undo", result.undoCount),
         createOperationCountMetric("restart", result.restartCount),
       ]}

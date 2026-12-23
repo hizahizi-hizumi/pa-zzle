@@ -4,6 +4,7 @@ import {
   encodeNumberSnakePath,
   readNumberSnakeEncodedPathFeatures,
 } from "@/games/number-snake/problem/encoded-path";
+import featureReference from "@/games/number-snake/problem/research-feature-reference.json";
 import { parseNumberSnakeBoard } from "@/games/number-snake/puzzle/board";
 
 describe("decodeNumberSnakeProblem", () => {
@@ -56,4 +57,13 @@ describe("readNumberSnakeEncodedPathFeatures", () => {
       longestHiddenRunLength: 2,
     });
   });
+
+  test.each(featureReference.cases)(
+    "調査の期待値のレベル $level・候補 $candidateNumber で、3つの特徴が調査と一致すること",
+    ({ encodedPath, size, givenCount, longestHiddenRunLength }) => {
+      const features = readNumberSnakeEncodedPathFeatures(encodedPath);
+
+      expect(features).toEqual({ size, givenCount, longestHiddenRunLength });
+    },
+  );
 });
