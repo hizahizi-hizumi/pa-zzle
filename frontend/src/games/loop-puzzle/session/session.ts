@@ -40,15 +40,16 @@ export type LoopPuzzleSessionResult = {
   inputCount: number;
 };
 
-export function createLoopPuzzleSession(
+/** 線や×のある盤面から始める。問題としての条件を確かめないので、遊び方の例の小さな盤面にも使える。 */
+export function createLoopPuzzleSessionFromEdgeStates(
   problem: LoopPuzzleProblem,
+  edgeStates: LoopPuzzleEdgeStates,
   startedAt: number,
 ): LoopPuzzleSession {
-  assertLoopPuzzleProblem(problem);
   return {
     status: "playing",
     problem,
-    puzzleState: createEmptyLoopPuzzleEdgeStates(problem.board),
+    puzzleState: edgeStates,
     startedAt,
     clearedAt: null,
     inputCount: 0,
@@ -59,11 +60,27 @@ export function createLoopPuzzleSession(
   };
 }
 
+export function createLoopPuzzleSession(
+  problem: LoopPuzzleProblem,
+  startedAt: number,
+): LoopPuzzleSession {
+  assertLoopPuzzleProblem(problem);
+  return createLoopPuzzleSessionFromEdgeStates(
+    problem,
+    createEmptyLoopPuzzleEdgeStates(problem.board),
+    startedAt,
+  );
+}
+
+/** 操作した時刻。`null` なら、解けてもクリアにせず、そのまま操作を続けられる。 */
+type LoopPuzzleOperatedAt = number | null;
+
 function clearIfSolved(
   session: LoopPuzzleSession,
-  operatedAt: number,
+  operatedAt: LoopPuzzleOperatedAt,
 ): LoopPuzzleSession {
-  return isLoopPuzzleSolved(session.problem.board, session.puzzleState)
+  return operatedAt !== null &&
+    isLoopPuzzleSolved(session.problem.board, session.puzzleState)
     ? {
         ...endLoopPuzzleSessionStroke(session),
         status: "cleared",
@@ -76,7 +93,7 @@ export function cycleLoopPuzzleSessionEdge(
   session: LoopPuzzleSession,
   edge: number,
   direction: LoopPuzzleCycleDirection,
-  operatedAt: number,
+  operatedAt: LoopPuzzleOperatedAt,
 ): LoopPuzzleSession {
   if (session.status !== "playing") {
     return session;
@@ -117,7 +134,7 @@ export function beginLoopPuzzleSessionStroke(
 export function moveLoopPuzzleSessionStroke(
   session: LoopPuzzleSession,
   dot: number,
-  operatedAt: number,
+  operatedAt: LoopPuzzleOperatedAt,
 ): LoopPuzzleSession {
   if (session.status !== "playing" || session.activeStroke === null) {
     return session;

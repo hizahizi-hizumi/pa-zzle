@@ -6,6 +6,7 @@ import {
   canRestartLoopPuzzleSession,
   canUndoLoopPuzzleSession,
   createLoopPuzzleSession,
+  createLoopPuzzleSessionFromEdgeStates,
   cycleLoopPuzzleSessionEdge,
   endLoopPuzzleSessionStroke,
   getLoopPuzzleSessionResult,
@@ -231,6 +232,48 @@ describe("クリアした後の場合", () => {
     const session = operate(cleared);
 
     expect(session).toBe(cleared);
+  });
+});
+
+describe("createLoopPuzzleSessionFromEdgeStates", () => {
+  test("渡した盤面から始め、それより前へは戻せないこと", () => {
+    const edgeStates = empty.with(1, "line").with(2, "cross");
+
+    const session = createLoopPuzzleSessionFromEdgeStates(
+      problem,
+      edgeStates,
+      startedAt,
+    );
+    const canUndo = canUndoLoopPuzzleSession(session);
+
+    expect(session.puzzleState).toEqual(edgeStates);
+    expect(session.status).toBe("playing");
+    expect(canUndo).toBe(false);
+  });
+});
+
+describe("解けてもクリアにしない操作の場合", () => {
+  const [start, ...rest] = loopDots;
+  const closed = rest.reduce(
+    (session, dot) => moveLoopPuzzleSessionStroke(session, dot, null),
+    beginLoopPuzzleSessionStroke(initial, start),
+  );
+
+  test("なぞって解けても、なぞりが続き、来た道を戻ると今引いた線が消えること", () => {
+    const returned = moveLoopPuzzleSessionStroke(closed, 3, null);
+
+    expect(closed.status).toBe("playing");
+    expect(returned.puzzleState).toEqual(closed.puzzleState.with(6, null));
+    expect(returned.activeStroke?.stroke.dots).toEqual(loopDots.slice(0, -1));
+  });
+
+  test("押して解けても、続けて押せること", () => {
+    const pressed = cycleLoopPuzzleSessionEdge(closed, 6, "forward", null);
+    const drawnAgain = cycleLoopPuzzleSessionEdge(pressed, 6, "backward", null);
+
+    expect(pressed.puzzleState[6]).toBe("cross");
+    expect(drawnAgain.puzzleState).toEqual(closed.puzzleState);
+    expect(drawnAgain.status).toBe("playing");
   });
 });
 

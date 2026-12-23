@@ -3,20 +3,18 @@ import { inspectLoopPuzzleBoard } from "@/games/loop-puzzle/puzzle/rules";
 import { cycleLoopPuzzleEdge } from "@/games/loop-puzzle/puzzle/transitions";
 import {
   beginLoopPuzzleSessionStroke,
-  cycleLoopPuzzleSessionEdge,
+  createLoopPuzzleSessionFromEdgeStates,
   endLoopPuzzleSessionStroke,
   type LoopPuzzleSession,
   moveLoopPuzzleSessionStroke,
 } from "@/games/loop-puzzle/session/session";
 import {
-  createLoopPuzzleExampleSession,
   findLoopPuzzleExampleHintEdge,
   findLoopPuzzleTraceHintDot,
   findLoopPuzzleTraceReturnHintDot,
   hasLoopPuzzleDelayedMarkAppeared,
   judgeLoopPuzzleExample,
   listLoopPuzzleTraceStartDots,
-  operateLoopPuzzleExample,
 } from "@/games/loop-puzzle/ui/LoopPuzzleHowToPlayDialog/example-board";
 import {
   clueExamples,
@@ -127,44 +125,6 @@ describe("ルールの例", () => {
   });
 });
 
-describe("operateLoopPuzzleExample", () => {
-  test("輪ができても、続けて触れること", () => {
-    const [, example] = pathExamples;
-    const session = createLoopPuzzleExampleSession(example);
-
-    const closed = operateLoopPuzzleExample(session, (current) =>
-      cycleLoopPuzzleSessionEdge(current, 3, "forward", 0),
-    );
-
-    expect(closed.puzzleState[3]).toBe("line");
-    expect(closed.status).toBe("playing");
-  });
-});
-
-describe("なぞって輪を閉じた場合", () => {
-  test("なぞりが続き、来た道を戻ると今引いた線が消えること", () => {
-    const [start = 0, ...rest] = [0, 1, 4, 3, 0, 3, 4];
-
-    const session = rest.reduce(
-      (current, dot) =>
-        operateLoopPuzzleExample(current, (operated) =>
-          moveLoopPuzzleSessionStroke(operated, dot, 0),
-        ),
-      beginLoopPuzzleSessionStroke(
-        createLoopPuzzleExampleSession(traceExample),
-        start,
-      ),
-    );
-
-    const lineEdges = session.puzzleState.flatMap((state, edge) =>
-      state === "line" ? [edge] : [],
-    );
-
-    expect(lineEdges).toEqual([0, 7]);
-    expect(session.activeStroke?.stroke.dots).toEqual([0, 1, 4]);
-  });
-});
-
 describe("hasLoopPuzzleDelayedMarkAppeared", () => {
   const { board, edgeStates } = clueExamples[0];
   const over = edgeStates.with(7, "line");
@@ -184,7 +144,11 @@ describe("hasLoopPuzzleDelayedMarkAppeared", () => {
 });
 
 describe("なぞる例", () => {
-  const initial = createLoopPuzzleExampleSession(traceExample);
+  const initial = createLoopPuzzleSessionFromEdgeStates(
+    { board: traceExample.board },
+    traceExample.edgeStates,
+    0,
+  );
 
   function trace(dots: readonly number[]): LoopPuzzleSession {
     const [start = 0, ...rest] = dots;

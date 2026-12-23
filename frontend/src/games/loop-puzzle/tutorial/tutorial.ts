@@ -19,7 +19,7 @@ import {
 } from "@/games/loop-puzzle/session/operation";
 import {
   beginLoopPuzzleSessionStroke,
-  createLoopPuzzleSession,
+  createLoopPuzzleSessionFromEdgeStates,
   cycleLoopPuzzleSessionEdge,
   endLoopPuzzleSessionStroke,
   type LoopPuzzleSession,
@@ -495,10 +495,11 @@ function createBoardState(
   edgeStates: LoopPuzzleEdgeStates,
 ): LoopPuzzleTutorialBoardState {
   return {
-    session: {
-      ...createLoopPuzzleSession({ board: loopPuzzleTutorialBoard }, 0),
-      puzzleState: edgeStates,
-    },
+    session: createLoopPuzzleSessionFromEdgeStates(
+      { board: loopPuzzleTutorialBoard },
+      edgeStates,
+      0,
+    ),
     operations: [],
     offStep: false,
     rejectedMoveCount: 0,

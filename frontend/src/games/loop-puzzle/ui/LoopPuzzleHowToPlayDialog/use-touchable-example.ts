@@ -8,16 +8,13 @@ import {
 } from "@/games/loop-puzzle/session/operation";
 import {
   beginLoopPuzzleSessionStroke,
+  createLoopPuzzleSessionFromEdgeStates,
   cycleLoopPuzzleSessionEdge,
   endLoopPuzzleSessionStroke,
   type LoopPuzzleSession,
   moveLoopPuzzleSessionStroke,
 } from "@/games/loop-puzzle/session/session";
-import {
-  createLoopPuzzleExampleSession,
-  isLoopPuzzleExampleChanged,
-  operateLoopPuzzleExample,
-} from "@/games/loop-puzzle/ui/LoopPuzzleHowToPlayDialog/example-board";
+import { isLoopPuzzleExampleChanged } from "@/games/loop-puzzle/ui/LoopPuzzleHowToPlayDialog/example-board";
 import type { LoopPuzzleHowToPlayExample } from "@/games/loop-puzzle/ui/LoopPuzzleHowToPlayDialog/figure-boards";
 import { useLoopPuzzleSoundEffects } from "@/games/loop-puzzle/ui/use-loop-puzzle-sound-effects";
 
@@ -38,14 +35,18 @@ type ExampleState = {
   pressedEdge: number | null;
 };
 
-/** 例では経過時間を使わない。 */
-const EXAMPLE_OPERATED_AT = 0;
+/** 例は解き終える問題ではないので、輪ができても続けて触れるようにする。 */
+const EXAMPLE_OPERATED_AT = null;
 
 export function useTouchableExample(
   example: LoopPuzzleHowToPlayExample,
 ): LoopPuzzleTouchableExample {
   const [state, setState] = useState<ExampleState>(() => ({
-    session: createLoopPuzzleExampleSession(example),
+    session: createLoopPuzzleSessionFromEdgeStates(
+      { board: example.board },
+      example.edgeStates,
+      0,
+    ),
     operations: [],
     pressedEdge: null,
   }));
@@ -60,7 +61,7 @@ export function useTouchableExample(
     pressedEdge: number | null,
   ): void {
     const { session, operations } = stateRef.current;
-    const next = operateLoopPuzzleExample(session, operate);
+    const next = operate(session);
     stateRef.current = {
       session: next,
       operations: followLoopPuzzleOperations(operations, session, next),
