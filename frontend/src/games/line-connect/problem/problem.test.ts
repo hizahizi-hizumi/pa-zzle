@@ -52,7 +52,13 @@ describe("assertLineConnectProblem", () => {
 const identity = {
   generatorVersion: LINE_CONNECT_GENERATOR_VERSION,
   seed: "seed",
-  conditions: { width: 5, height: 6, lineCount: 4 },
+  conditions: {
+    width: 5,
+    height: 6,
+    lineCount: 4,
+    readingDepthLimit: 6,
+    deepeningStepCount: 0,
+  },
 };
 
 describe("isCurrentLineConnectProblemIdentity", () => {
@@ -63,6 +69,11 @@ describe("isCurrentLineConnectProblemIdentity", () => {
     [
       "範囲の外の盤面の identity",
       { ...identity, conditions: { ...identity.conditions, width: 9 } },
+      false,
+    ],
+    [
+      "生成の深さの無い identity",
+      { ...identity, conditions: { width: 5, height: 6, lineCount: 4 } },
       false,
     ],
     ["identity でない値", null, false],

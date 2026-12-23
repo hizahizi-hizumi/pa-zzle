@@ -38,10 +38,16 @@ export const lineConnectLineCountRange = {
   maximum: 9,
 } as const satisfies NumericRange;
 
+/**
+ * - `readingDepthLimit`: 読み切れる盤面を探すときに許す、線を延ばして読む回数。
+ * - `deepeningStepCount`: 手詰まりが深く多くなる向きへ、線をつなぎ替える回数。
+ */
 export type LineConnectGenerationConditions = {
   width: number;
   height: number;
   lineCount: number;
+  readingDepthLimit: number;
+  deepeningStepCount: number;
 };
 
 export type LineConnectProblemIdentity = {
@@ -59,7 +65,7 @@ export type LineConnectIdentifiedProblem = {
 
 /**
  * 問題を解き切るのに要る作業の量。速さの基準時間を問題ごとに決めるのに使う。
- * - `readingCount`: 通り道の数だけでは決まらず、先を読む必要がある所の数。
+ * - `readingCount`: 通り道の数だけでは決まらず、先を読む必要がある所の数。残りを見渡せる終盤の分は数えない。
  * - `lookaheadCount`: そのうち、線を何マスもたどって先まで読む所の数。
  */
 export type LineConnectSolveWorkload = {
@@ -101,7 +107,9 @@ export function isCurrentLineConnectProblemIdentity(
     isNonEmptyString(value.seed) &&
     isIntegerInRange(conditions.width, lineConnectWidthRange) &&
     isIntegerInRange(conditions.height, lineConnectHeightRange) &&
-    isIntegerInRange(conditions.lineCount, lineConnectLineCountRange)
+    isIntegerInRange(conditions.lineCount, lineConnectLineCountRange) &&
+    isNonNegativeInteger(conditions.readingDepthLimit) &&
+    isNonNegativeInteger(conditions.deepeningStepCount)
   );
 }
 

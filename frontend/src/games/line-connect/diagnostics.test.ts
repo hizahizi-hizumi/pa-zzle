@@ -40,6 +40,8 @@ describe("LineConnectDiagnosticSnapshot", () => {
         width: 5,
         height: 5,
         lineCount: 4,
+        readingDepthLimit: 6,
+        deepeningStepCount: 0,
       },
     },
     buildRevision: null,

@@ -15,7 +15,13 @@ import {
 const problemIdentity: LineConnectProblemIdentity = {
   generatorVersion: LINE_CONNECT_GENERATOR_VERSION,
   seed: "seed",
-  conditions: { width: 5, height: 6, lineCount: 4 },
+  conditions: {
+    width: 5,
+    height: 6,
+    lineCount: 4,
+    readingDepthLimit: 6,
+    deepeningStepCount: 0,
+  },
 };
 
 const workload = {

@@ -10,7 +10,13 @@ const snapshot: LineConnectDiagnosticSnapshot = {
   problemIdentity: {
     generatorVersion: "1",
     seed: "diagnostic-seed",
-    conditions: { width: 8, height: 10, lineCount: 9 },
+    conditions: {
+      width: 8,
+      height: 10,
+      lineCount: 9,
+      readingDepthLimit: 4,
+      deepeningStepCount: 60,
+    },
   },
   buildRevision: "abcdef1234567890",
 };
