@@ -154,7 +154,9 @@ export function PackingPuzzleBoard({
             )}
           />
         )}
-      {puzzleState.map(({ position }, pieceIndex) => {
+      {/* 問題のピースの並びは答えを左上から読んだ順なので、Tab の順と読み上げの番号には手元の並びを使う。 */}
+      {trayOrder.map((pieceIndex, trayIndex) => {
+        const { position } = puzzleState[pieceIndex]!;
         const shape = shapes[pieceIndex]!;
         const placement = getPiecePlacement(
           layout,
@@ -169,13 +171,11 @@ export function PackingPuzzleBoard({
           carried?.pieceIndex === pieceIndex ? carried.point : null;
         return (
           <PackingPuzzlePieceButton
-            // biome-ignore lint/suspicious/noArrayIndexKey: ピースは並びの番号そのもので識別する
             key={pieceIndex}
             pieceIndex={pieceIndex}
+            trayIndex={trayIndex}
             shape={shape}
-            icing={
-              cookieIcings[trayOrder.indexOf(pieceIndex) % cookieIcings.length]!
-            }
+            icing={cookieIcings[trayIndex % cookieIcings.length]!}
             position={position}
             placement={placement}
             slot={

@@ -10,7 +10,9 @@ import {
   _private,
   type PackingPuzzleTutorialAction,
   packingPuzzleTutorial,
+  packingPuzzleTutorialBoard,
 } from "@/games/packing-puzzle/tutorial/tutorial";
+import { listTrayOrder } from "@/games/packing-puzzle/ui/board/board-geometry";
 import { PackingPuzzleTutorial } from "@/games/packing-puzzle/ui/PackingPuzzleTutorial";
 import {
   completeTutorial,
@@ -56,6 +58,15 @@ function getScreen(): HTMLElement {
   return screen.getByRole("dialog", { name: "詰め込みパズル" });
 }
 
+function getPieceButton(pieceIndex: number): HTMLElement {
+  const trayIndex = listTrayOrder(packingPuzzleTutorialBoard.pieces).indexOf(
+    pieceIndex,
+  );
+  return within(getScreen()).getByRole("button", {
+    name: new RegExp(`^ピース${trayIndex + 1} `),
+  });
+}
+
 describe("PackingPuzzleTutorial", () => {
   const onClose = vi.fn();
   const onStart = vi.fn();
@@ -90,9 +101,7 @@ describe("PackingPuzzleTutorial", () => {
     });
 
     test("手順のピースを押すと、次の手順の一言に替わること", () => {
-      fireEvent.click(
-        within(getScreen()).getByRole("button", { name: /^ピース3 / }),
-      );
+      fireEvent.click(getPieceButton(_private.hookedPieceIndex));
 
       const message = within(getScreen()).getByText(
         packingPuzzleTutorial.steps[2]!.message.headline.replaceAll("\n", " "),
@@ -102,9 +111,7 @@ describe("PackingPuzzleTutorial", () => {
     });
 
     test("ほかのピースを押しても、手順を進めないこと", () => {
-      fireEvent.click(
-        within(getScreen()).getByRole("button", { name: /^ピース1 / }),
-      );
+      fireEvent.click(getPieceButton(_private.largePieceIndex));
 
       const message = within(getScreen()).getByText(
         packingPuzzleTutorial.steps[1]!.message.headline,

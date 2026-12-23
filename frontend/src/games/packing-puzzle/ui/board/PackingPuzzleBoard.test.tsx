@@ -11,6 +11,7 @@ import {
 import {
   createBoardLayout,
   getPiecePlacement,
+  listTrayOrder,
 } from "@/games/packing-puzzle/ui/board/board-geometry";
 import { PackingPuzzleBoard } from "@/games/packing-puzzle/ui/board/PackingPuzzleBoard";
 import { UNMEASURED_BOARD_AREA } from "@/games/packing-puzzle/ui/board/use-board-area";
@@ -97,6 +98,39 @@ describe("PackingPuzzleBoard", () => {
       "ピース3 4マス 手元",
       "ピース4 4マス 枠の1行1列から",
     ]);
+  });
+
+  test("答えを左上から読んだ順ではなく、手元の並びの順に描いて番号を付けること", () => {
+    const upsideDownBoard = createPackingPuzzleProblem({
+      generatorVersion: PACKING_PUZZLE_GENERATOR_VERSION,
+      seed: "AAABB/A##BB/CCCDD/#CDDD",
+      conditions: { initialRotations: [0, 0, 0, 1] },
+    });
+    render(
+      <PackingPuzzleBoard
+        board={upsideDownBoard}
+        puzzleState={createInitialPackingPuzzleState(upsideDownBoard)}
+        interactionDisabled={false}
+        onTapPiece={onTapPiece}
+        onDropPiece={onDropPiece}
+      />,
+    );
+
+    const buttons = screen.getAllByRole("button");
+    for (const button of buttons) {
+      fireEvent.click(button, { detail: 1 });
+    }
+
+    expect(buttons.map((button) => button.getAttribute("aria-label"))).toEqual([
+      "ピース1 5マス 手元",
+      "ピース2 4マス 手元",
+      "ピース3 4マス 手元",
+      "ピース4 4マス 手元",
+    ]);
+    expect(onTapPiece.mock.calls.map(([pieceIndex]) => pieceIndex)).toEqual(
+      listTrayOrder(upsideDownBoard.pieces),
+    );
+    expect(onTapPiece.mock.calls[0]).toEqual([3]);
   });
 
   describe("手元のピースの場合", () => {

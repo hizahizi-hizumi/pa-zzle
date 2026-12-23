@@ -41,15 +41,20 @@ type PackingPuzzleKeyboardOptions = {
   onCancelPointer: () => void;
 };
 
-/** `direction` の向きにあるピースのうち、いちばん近いもの。横へのずれは、前へ進む距離の2倍に数える。 */
+/**
+ * `direction` の向きにあるピースのうち、いちばん近いもの。横へのずれは、前へ進む距離の2倍に数える。
+ * 同じ近さなら `trayOrder` で先のものを選ぶ。
+ */
 function findNeighborPiece(
   centers: readonly BoardPoint[],
+  trayOrder: readonly number[],
   fromIndex: number,
   { row, column }: PackingPuzzleCell,
 ): number | null {
   const from = centers[fromIndex]!;
-  const neighbors = centers
-    .map(({ x, y }, pieceIndex) => {
+  const neighbors = trayOrder
+    .map((pieceIndex) => {
+      const { x, y } = centers[pieceIndex]!;
       const forward = (x - from.x) * column + (y - from.y) * row;
       const sideways = Math.abs((x - from.x) * row + (y - from.y) * column);
       return { pieceIndex, forward, cost: forward + sideways * 2 };
@@ -104,12 +109,12 @@ export function usePackingPuzzleKeyboard({
   }
 
   function moveFocus(direction: PackingPuzzleCell) {
+    const trayOrder = listTrayOrder(board.pieces);
     const focusedIndex = getFocusedPieceIndex();
     if (focusedIndex === null) {
-      const order = listTrayOrder(board.pieces);
       focusPiece(
-        order.find((index) => puzzleState[index]?.position === null) ??
-          order[0] ??
+        trayOrder.find((index) => puzzleState[index]?.position === null) ??
+          trayOrder[0] ??
           null,
       );
       return;
@@ -127,7 +132,7 @@ export function usePackingPuzzleKeyboard({
         y: y + (shape.rowCount * cellPx) / 2,
       };
     });
-    focusPiece(findNeighborPiece(centers, focusedIndex, direction));
+    focusPiece(findNeighborPiece(centers, trayOrder, focusedIndex, direction));
   }
 
   function pickUp(pieceIndex: number) {

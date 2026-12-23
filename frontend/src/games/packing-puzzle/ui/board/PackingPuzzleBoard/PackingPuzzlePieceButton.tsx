@@ -21,6 +21,8 @@ import { cn } from "@/lib/utils";
 
 type PackingPuzzlePieceButtonProps = {
   pieceIndex: number;
+  /** 手元の並びでの番号。 */
+  trayIndex: number;
   shape: PackingPuzzleShape;
   icing: CookieIcing;
   position: PackingPuzzleCell | null;
@@ -41,6 +43,7 @@ const ARRIVAL_STAGGER_MS = 45;
 
 export function PackingPuzzlePieceButton({
   pieceIndex,
+  trayIndex,
   shape,
   icing,
   position,
@@ -75,7 +78,7 @@ export function PackingPuzzlePieceButton({
     <button
       ref={buttonRef}
       type="button"
-      aria-label={getPieceAccessibleName(pieceIndex, shape, position)}
+      aria-label={getPieceAccessibleName(trayIndex, shape, position)}
       disabled={disabled}
       data-carried={carried ? "" : undefined}
       {...{ [PIECE_INDEX_ATTRIBUTE]: pieceIndex }}

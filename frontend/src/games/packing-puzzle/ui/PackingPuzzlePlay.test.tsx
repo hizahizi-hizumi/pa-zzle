@@ -13,6 +13,7 @@ import {
 } from "@/games/packing-puzzle/play/use-packing-puzzle-play";
 import { selectPackingPuzzleProblemForDifficulty } from "@/games/packing-puzzle/problem-selection";
 import { createInitialPackingPuzzleState } from "@/games/packing-puzzle/puzzle/board";
+import { listTrayOrder } from "@/games/packing-puzzle/ui/board/board-geometry";
 import { PackingPuzzlePlay } from "@/games/packing-puzzle/ui/PackingPuzzlePlay";
 import type { GameProgress } from "@/games/play";
 
@@ -88,7 +89,9 @@ describe("PackingPuzzlePlay", () => {
     test("盤面のピースを押すと、押したピースを知らせること", () => {
       fireEvent.click(getFirstPiece());
 
-      expect(callbacks.onTapPiece).toHaveBeenCalledWith(0);
+      expect(callbacks.onTapPiece).toHaveBeenCalledWith(
+        listTrayOrder(problem.pieces)[0],
+      );
     });
 
     describe("メニューを開いた場合", () => {
