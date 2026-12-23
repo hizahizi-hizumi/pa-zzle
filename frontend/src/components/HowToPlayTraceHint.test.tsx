@@ -38,3 +38,27 @@ describe("HowToPlayTraceHint", () => {
     });
   });
 });
+
+describe("向きを渡した HowToPlayTraceHint", () => {
+  const cornerOffset = "calc(var(--how-to-play-hint-unit) * 0.06)";
+
+  test.each([
+    ["左", "left", ["bottom", "right"], "lucide-arrow-left"],
+    ["下", "down", ["top", "right"], "lucide-arrow-down"],
+    ["上", "up", ["bottom", "right"], "lucide-arrow-up"],
+  ] as const)(
+    "%sへなぞる手がかりは、なぞり始める側の角に指を、その向きの矢印を置くこと",
+    (_, direction, sides, arrowClassName) => {
+      const { container } = render(
+        <HowToPlayTraceHint direction={direction} />,
+      );
+      const { style } = getPointer(container);
+
+      expect(sides.map((side) => style[side])).toEqual([
+        cornerOffset,
+        cornerOffset,
+      ]);
+      expect(container.querySelector(`.${arrowClassName}`)).not.toBeNull();
+    },
+  );
+});

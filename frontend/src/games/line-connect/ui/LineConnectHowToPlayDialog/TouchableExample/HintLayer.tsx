@@ -1,5 +1,5 @@
 import { HowToPlayPressHint } from "@/components/HowToPlayPressHint";
-import { HowToPlayLineTraceHint } from "@/components/HowToPlayLineTraceHint";
+import { HowToPlayTraceHint } from "@/components/HowToPlayTraceHint";
 import {
   getLineConnectNeighborCell,
   type LineConnectBoard,
@@ -47,7 +47,8 @@ export function HintLayer({ board, hint, framesMark }: HintLayerProps) {
           ground="light"
         />
       ) : (
-        <HowToPlayLineTraceHint direction={direction} ground="light" />
+        // なぞる範囲は、布より暗い線の上にもかかる。
+        <HowToPlayTraceHint direction={direction} ground="mixed" />
       )}
     </span>
   );
