@@ -8,6 +8,13 @@ import {
 
 import { LoopPuzzleHowToPlayDialog } from "@/games/loop-puzzle/ui/LoopPuzzleHowToPlayDialog";
 
+vi.mock("@/lib/audio/sound-effects", () => ({
+  REPEATED_SOUND_VARIATION: {},
+  defineSoundEffect: (url: string) => ({ url }),
+  playSound: vi.fn(),
+  prepareSoundEffects: vi.fn(),
+}));
+
 afterEach(cleanup);
 
 function openTab(name: string): HTMLElement {
@@ -16,6 +23,12 @@ function openTab(name: string): HTMLElement {
     ctrlKey: false,
   });
   return screen.getByRole("tabpanel", { name });
+}
+
+function listHeadings(panel: HTMLElement, level: number): (string | null)[] {
+  return within(panel)
+    .getAllByRole("heading", { level })
+    .map((heading) => heading.textContent);
 }
 
 describe("LoopPuzzleHowToPlayDialog", () => {
@@ -31,36 +44,48 @@ describe("LoopPuzzleHowToPlayDialog", () => {
     );
   });
 
-  test("ルールのタブで、数字・線・輪の順に言うこと", () => {
+  test("ルールのタブで、数字・線の形・輪の数を分けて言うこと", () => {
     const panel = screen.getByRole("tabpanel", { name: "ルール" });
 
-    const rules = within(panel)
-      .getAllByRole("heading", { level: 3 })
-      .map((heading) => heading.textContent);
+    const rules = listHeadings(panel, 3);
 
     expect(rules).toEqual([
-      "数字はそのマスのまわりに引く線の本数です。",
-      "線は枝分かれも行き止まりもしません。",
+      "数字のまわりに数字と同じ本数の線を引きます。",
+      "枝分かれも行き止まりも無い線にします。",
       "全部の線で輪を1つだけ作ります。",
     ]);
   });
 
-  test("操作のタブで、押すたびの変わり方を順に見せること", () => {
+  test("操作のタブで、引き方・やり直し・知らせ・キーボードの順に見せること", () => {
     const panel = openTab("操作");
 
-    const states = within(panel)
-      .getAllByRole("img")
-      .map((figure) => figure.getAttribute("aria-label"));
+    const sections = listHeadings(panel, 3);
 
-    expect(states).toEqual(["空白", "線", "×"]);
+    expect(sections).toEqual([
+      "引き方",
+      "やり直し",
+      "盤面の下の知らせ",
+      "キーボード",
+    ]);
   });
 
-  test("採点のタブで、速さが100点であることを言うこと", () => {
+  test("輪が分かれた知らせに、本番と同じ文を見せること", async () => {
+    const panel = openTab("操作");
+
+    const notice = await within(panel).findByText(
+      "線が1つの輪になっていません",
+    );
+
+    expect(notice.closest("[inert]")).not.toBeNull();
+  });
+
+  test("採点のタブで、速さが100点であることと、0点になる倍率を言うこと", () => {
     const panel = openTab("採点");
 
     const heading = within(panel).getByRole("heading", { level: 3 });
 
     expect(heading.textContent).toContain("速さ");
     expect(heading.textContent).toContain("100点");
+    expect(panel.textContent).toContain("基準時間の3〜6倍です。");
   });
 });

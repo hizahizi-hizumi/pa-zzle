@@ -1,13 +1,17 @@
+import { getLoopPuzzleNeighborDot } from "@/games/loop-puzzle/puzzle/grid";
 import {
   inspectLoopPuzzleBoard,
   isLoopPuzzleSolved,
 } from "@/games/loop-puzzle/puzzle/rules";
+import { getNextLoopPuzzleEdgeState } from "@/games/loop-puzzle/puzzle/transitions";
 import {
-  clueFigures,
+  backwardCycleFigure,
   createGoalFigure,
+  cycleFigure,
   goalLineCount,
-  loopFigures,
-  pathFigures,
+  splitFigure,
+  traceDots,
+  traceExample,
 } from "@/games/loop-puzzle/ui/LoopPuzzleHowToPlayDialog/figure-boards";
 
 describe("createGoalFigure", () => {
@@ -28,31 +32,47 @@ describe("createGoalFigure", () => {
   });
 });
 
-describe("ルールの例", () => {
-  test("数字の例が、ちょうどと多すぎになっていること", () => {
-    const states = clueFigures.map(
-      ({ board, edgeStates }) =>
-        inspectLoopPuzzleBoard(board, edgeStates).clueStates[1],
+describe("押すたびに変わる順の図", () => {
+  test.each([
+    ["押したとき", cycleFigure],
+    ["右クリックしたとき", backwardCycleFigure],
+  ])("%s の順が、本番の変わり方と一致すること", (_, { direction, states }) => {
+    const nextStates = states.map((state) =>
+      getNextLoopPuzzleEdgeState(state, direction),
     );
 
-    expect(states).toEqual(["settled", "over"]);
+    expect(nextStates).toEqual([...states.slice(1), states[0]]);
   });
+});
 
-  test("枝分かれの例にだけ、枝分かれした点があること", () => {
-    const branching = pathFigures.map(
-      ({ board, edgeStates }) =>
-        inspectLoopPuzzleBoard(board, edgeStates).branchingDots.length > 0,
+describe("splitFigure", () => {
+  test("本番で、輪が分かれている知らせが出る盤面であること", () => {
+    const { splitIntoLoops } = inspectLoopPuzzleBoard(
+      splitFigure.board,
+      splitFigure.edgeStates,
     );
 
-    expect(branching).toEqual([true, false]);
+    expect(splitIntoLoops).toBe(true);
   });
+});
 
-  test("輪の例のうち、輪が1つの例だけを輪が仕上がった姿にすること", () => {
-    const finished = loopFigures.map(
-      ({ board, edgeStates }) =>
-        !inspectLoopPuzzleBoard(board, edgeStates).splitIntoLoops,
-    );
+describe("traceDots", () => {
+  test("隣どうしの点が順に並んでいること", () => {
+    const directions = ["up", "right", "down", "left"] as const;
 
-    expect(finished).toEqual([true, false]);
+    const adjacent = traceDots
+      .slice(1)
+      .every((dot, order) =>
+        directions.some(
+          (direction) =>
+            getLoopPuzzleNeighborDot(
+              traceExample.board,
+              traceDots[order] ?? dot,
+              direction,
+            ) === dot,
+        ),
+      );
+
+    expect(adjacent).toBe(true);
   });
 });

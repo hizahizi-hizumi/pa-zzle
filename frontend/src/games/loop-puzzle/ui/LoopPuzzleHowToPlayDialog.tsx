@@ -1,5 +1,9 @@
 import { HowToPlayExample } from "@/components/HowToPlayExample";
 import {
+  type HowToPlayKey,
+  HowToPlayKeyTable,
+} from "@/components/HowToPlayKeyTable";
+import {
   type HowToPlayMenuOperation,
   HowToPlayMenuOperations,
 } from "@/components/HowToPlayMenuOperations";
@@ -8,8 +12,6 @@ import { HowToPlayOverlay } from "@/components/HowToPlayOverlay";
 import { HowToPlayRule } from "@/components/HowToPlayRule";
 import { HowToPlayScoreRow } from "@/components/HowToPlayScoreRow";
 import { HowToPlaySection } from "@/components/HowToPlaySection";
-import { HowToPlayTransition } from "@/components/HowToPlayTransition";
-import { HowToPlayVerdict } from "@/components/HowToPlayVerdict";
 import { howToPlayAvailabilityClassNames } from "@/components/how-to-play-availability";
 import { playMenuOperationItems } from "@/components/play-menu-operations";
 import { UndoButton } from "@/components/UndoButton";
@@ -19,16 +21,22 @@ import {
   LOOP_PUZZLE_SCORE_MAXIMUMS,
   LOOP_PUZZLE_SPEED_ZERO_SCORE_RATIO_RANGE,
 } from "@/games/loop-puzzle/score";
+import type { LoopPuzzleExampleRule } from "@/games/loop-puzzle/ui/LoopPuzzleHowToPlayDialog/example-board";
 import {
-  clueFigures,
-  cycleFigures,
-  type LoopPuzzleFigureState,
-  type LoopPuzzleRuleFigure,
-  loopFigures,
-  pathFigures,
+  backwardCycleFigure,
+  clueExamples,
+  cycleFigure,
+  type LoopPuzzleHowToPlayExamplePair,
+  loopExamples,
+  pathExamples,
+  splitFigure,
 } from "@/games/loop-puzzle/ui/LoopPuzzleHowToPlayDialog/figure-boards";
 import { GoalPlayback } from "@/games/loop-puzzle/ui/LoopPuzzleHowToPlayDialog/GoalPlayback";
 import { HowToPlayFigure } from "@/games/loop-puzzle/ui/LoopPuzzleHowToPlayDialog/HowToPlayFigure";
+import { TouchableCycleExample } from "@/games/loop-puzzle/ui/LoopPuzzleHowToPlayDialog/TouchableCycleExample";
+import { TouchableRuleExample } from "@/games/loop-puzzle/ui/LoopPuzzleHowToPlayDialog/TouchableRuleExample";
+import { TouchableTraceExample } from "@/games/loop-puzzle/ui/LoopPuzzleHowToPlayDialog/TouchableTraceExample";
+import { LoopPuzzleLoopNotice } from "@/games/loop-puzzle/ui/LoopPuzzlePlay/LoopPuzzleLoopNotice";
 import {
   PLAY_OPERATION_LABELS,
   SCORE_ITEM_LABELS,
@@ -48,50 +56,22 @@ function ignoreFigurePress() {}
 
 function renderRule(
   text: string,
-  figures: readonly LoopPuzzleRuleFigure[],
-  note?: string,
+  rule: LoopPuzzleExampleRule,
+  examples: LoopPuzzleHowToPlayExamplePair,
+  note: string,
 ) {
   return (
     <HowToPlayRule
       text={text}
       note={note}
-      resettable={false}
-      examples={figures.map((figure) => (
-        <HowToPlayExample
-          key={figure.id}
-          figure={
-            <HowToPlayFigure
-              figure={figure}
-              size="example"
-              label={figure.label}
-            />
-          }
-          caption={
-            <HowToPlayVerdict
-              verdict={figure.verdict}
-              labels={{ allowed: figure.label, disallowed: figure.label }}
-            />
-          }
+      examples={examples.map((example) => (
+        <TouchableRuleExample
+          key={example.edgeStates.join()}
+          example={example}
+          rule={rule}
         />
       ))}
     />
-  );
-}
-
-const edgeStateLabels = ["空白", "線", "×"] as const;
-
-function renderCycle(figures: readonly LoopPuzzleFigureState[]) {
-  return (
-    <HowToPlayTransition>
-      {figures.map((figure, order) => (
-        <HowToPlayFigure
-          key={edgeStateLabels[order]}
-          figure={figure}
-          size="example"
-          label={edgeStateLabels[order] ?? ""}
-        />
-      ))}
-    </HowToPlayTransition>
   );
 }
 
@@ -99,15 +79,26 @@ function renderCycle(figures: readonly LoopPuzzleFigureState[]) {
 const menuOperations: readonly HowToPlayMenuOperation[] = [
   {
     item: playMenuOperationItems.restart,
-    text: "線と×を/全部消して/何も無い盤面に/戻します。/時間は/戻りません。",
+    text: `線と×を/全部消して/始めの盤面に/戻します。/時間と/「${undo}」の回数は/戻りません。`,
+    note: `「${undo}」を/押しても/消した線と×は/戻りません。`,
   },
   {
     item: playMenuOperationItems.replay,
-    text: "同じ問題を/最初から/やり直します。/時間も/0に/戻ります。",
+    text: `同じ問題を/最初から/やり直します。/時間・/「${undo}」の回数・/「${restart}」の回数は/0に/戻ります。`,
   },
   {
     item: playMenuOperationItems.startNewProblem,
     text: "同じレベルの別の問題に/変えます。",
+  },
+];
+
+const keyboardKeys: readonly HowToPlayKey[] = [
+  { keys: ["Tab"], description: "盤面の点に/丸い枠を/出します。" },
+  { keys: ["↑", "↓", "←", "→"], description: "枠を/隣の点へ/動かします。" },
+  {
+    keys: ["Shift", "↑", "↓", "←", "→"],
+    description:
+      "枠の付いた点と/その向きの隣の点の間を/線・×・空白の順に/変えます。",
   },
 ];
 
@@ -120,19 +111,30 @@ export function LoopPuzzleHowToPlayDialog({
     <HowToPlayOverlay
       open={open}
       game={game}
-      description="点を/つないで/1つの輪を/作る/パズルです。"
+      description="点を/線で/つないで/1つの輪を/作る/パズルです。"
       goal={<GoalPlayback />}
       onClose={onClose}
       onOpenTutorial={onOpenTutorial}
       rules={
         <>
           {renderRule(
-            "数字は/そのマスのまわりに/引く線の/本数です。",
-            clueFigures,
-            "数字どおりに/引くと/薄くなります。/0は/まわりが全部×に/なると/薄くなります。",
+            "数字の/まわりに/数字と/同じ本数の線を/引きます。",
+            "clue",
+            clueExamples,
+            "数字の無いマスの/まわりには/何本でも/引けます。",
           )}
-          {renderRule("線は/枝分かれも/行き止まりも/しません。", pathFigures)}
-          {renderRule("全部の線で/輪を1つだけ/作ります。", loopFigures)}
+          {renderRule(
+            "枝分かれも/行き止まりも/無い線に/します。",
+            "path",
+            pathExamples,
+            "線の/通らない点が/あっても/かまいません。",
+          )}
+          {renderRule(
+            "全部の線で/輪を/1つだけ/作ります。",
+            "loop",
+            loopExamples,
+            "全部の数字に/合う輪が/1つ/できたら/完成です。",
+          )}
         </>
       }
       operations={
@@ -142,19 +144,26 @@ export function LoopPuzzleHowToPlayDialog({
               <HowToPlayRule
                 headingLevel={4}
                 text="点と点の間を/押すたびに/線・×・空白の順に/変わります。"
-                note="×は/線を/引かないと/決めた所に/付ける印です。"
+                note="×は/線を/引かないと/決めた所に/付けておく/印です。/0の/まわりに/全部付けると/0が/薄くなります。"
                 arrangement="stacked"
-                resettable={false}
-                examples={renderCycle(cycleFigures)}
+                examples={<TouchableCycleExample cycle={cycleFigure} />}
               />
             </li>
-            <li className="text-body">
-              点から点へなぞると、続けて線を引けます。来た道を戻ると、最後の1本から消えます。
+            <li>
+              <HowToPlayRule
+                headingLevel={4}
+                text="点から/点へ/なぞると/続けて/線を/引けます。/離さずに/来た道を/戻ると/戻った分の線が/消えます。"
+                arrangement="stacked"
+                examples={<TouchableTraceExample />}
+              />
             </li>
-            <li
-              className={`text-body ${howToPlayAvailabilityClassNames["fine-pointer"]}`}
-            >
-              右クリックすると、×・線・空白の順に変わります。
+            <li className={howToPlayAvailabilityClassNames["fine-pointer"]}>
+              <HowToPlayRule
+                headingLevel={4}
+                text="点と点の間を/右クリックすると/×・線・空白の順に/変わります。"
+                arrangement="stacked"
+                examples={<TouchableCycleExample cycle={backwardCycleFigure} />}
+              />
             </li>
           </HowToPlaySection>
           <HowToPlaySection title="やり直し">
@@ -164,10 +173,41 @@ export function LoopPuzzleHowToPlayDialog({
                   <UndoButton disabled={false} onUndo={ignoreFigurePress} />
                 </span>
               }
-              text={`「${undo}」で/1つ前の盤面に/戻します。`}
-              note="続けて/なぞった線は/1回で/戻ります。"
+              text={`「${undo}」で/1つ前の盤面に/戻します。/時間は/戻りません。`}
+              note="×を/付けた/直後に/押すと/線に/戻ります。/続けて/なぞった線は/1回で/全部/戻ります。"
             />
             <HowToPlayMenuOperations operations={menuOperations} />
+          </HowToPlaySection>
+          <HowToPlaySection title="盤面の下の知らせ">
+            <li>
+              <HowToPlayRule
+                headingLevel={4}
+                text="数字が/全部/合っても/輪が/2つ以上あると/盤面の下で/知らせます。"
+                arrangement="stacked"
+                resettable={false}
+                examples={
+                  <HowToPlayExample
+                    figure={
+                      <div className="flex flex-col items-center gap-3">
+                        <HowToPlayFigure
+                          figure={splitFigure}
+                          size="example"
+                          label="数字が全部合っていて、輪が2つある盤面"
+                        />
+                        <div inert>
+                          <LoopPuzzleLoopNotice splitIntoLoops />
+                        </div>
+                      </div>
+                    }
+                  />
+                }
+              />
+            </li>
+          </HowToPlaySection>
+          <HowToPlaySection title="キーボード" availability="fine-pointer">
+            <li>
+              <HowToPlayKeyTable keys={keyboardKeys} />
+            </li>
           </HowToPlaySection>
         </>
       }

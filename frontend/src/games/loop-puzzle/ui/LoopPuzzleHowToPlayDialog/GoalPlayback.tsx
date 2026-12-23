@@ -70,3 +70,5 @@ export function GoalPlayback() {
     />
   );
 }
+
+export const _private = { GOAL_START_HOLD_MS, GOAL_LINE_INTERVAL_MS };

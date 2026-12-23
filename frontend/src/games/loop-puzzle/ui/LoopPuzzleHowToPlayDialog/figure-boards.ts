@@ -11,86 +11,127 @@ import {
   createLoopPuzzleEnclosingLines,
   listLoopPuzzleLoopEdges,
 } from "@/games/loop-puzzle/puzzle/loop";
+import type { LoopPuzzleCycleDirection } from "@/games/loop-puzzle/puzzle/transitions";
 
 export type LoopPuzzleFigureState = {
   board: LoopPuzzleBoard;
   edgeStates: LoopPuzzleEdgeStates;
 };
 
-export type LoopPuzzleRuleFigure = LoopPuzzleFigureState & {
-  id: string;
-  label: string;
-  verdict: "allowed" | "disallowed";
+/** `hintEdges` は、最初の姿から順に押して見せる辺。 */
+export type LoopPuzzleHowToPlayExample = LoopPuzzleFigureState & {
+  hintEdges: readonly number[];
 };
 
-const blankBoard = parseLoopPuzzleBoard(["...", "..."]);
-const clueBoard = parseLoopPuzzleBoard([".2.", "..."]);
-const singleClueBoard = parseLoopPuzzleBoard(["2"]);
+/** 左が最初からルールに合う例、右が合わない例。 */
+export type LoopPuzzleHowToPlayExamplePair = readonly [
+  LoopPuzzleHowToPlayExample,
+  LoopPuzzleHowToPlayExample,
+];
 
-const oneLoop = createLoopPuzzleEnclosingLines(blankBoard, [0, 1, 4]);
-const twoLoops = createLoopPuzzleEnclosingLines(blankBoard, [0, 5]);
-/** 2列目の点から下へ延びる縦の線。 */
-const middleVerticalEdge = 14;
+function drawLines(
+  board: LoopPuzzleBoard,
+  edges: readonly number[],
+): LoopPuzzleEdgeStates {
+  return edges.reduce<LoopPuzzleEdgeStates>(
+    (edgeStates, edge) => edgeStates.with(edge, "line"),
+    createEmptyLoopPuzzleEdgeStates(board),
+  );
+}
 
-export const loopFigures: readonly LoopPuzzleRuleFigure[] = [
+// 縦横2マスの盤面の辺は、横が上の段から 0・1、2・3、4・5、縦が 6・7・8、9・10・11。
+const smallBoard = parseLoopPuzzleBoard(["..", ".."]);
+const twoClueBoard = parseLoopPuzzleBoard(["2.", ".."]);
+const oneClueBoard = parseLoopPuzzleBoard(["..", ".1"]);
+
+export const clueExamples: LoopPuzzleHowToPlayExamplePair = [
   {
-    id: "one-loop",
-    label: "1つの輪",
-    verdict: "allowed",
-    board: blankBoard,
-    edgeStates: oneLoop,
+    board: twoClueBoard,
+    edgeStates: drawLines(twoClueBoard, [4, 9, 6, 0]),
+    hintEdges: [7],
   },
   {
-    id: "two-loops",
-    label: "輪が2つ",
-    verdict: "disallowed",
-    board: blankBoard,
-    edgeStates: twoLoops,
+    board: oneClueBoard,
+    edgeStates: drawLines(oneClueBoard, [4, 5, 11, 8]),
+    hintEdges: [],
   },
 ];
 
-export const pathFigures: readonly LoopPuzzleRuleFigure[] = [
+const ring = createLoopPuzzleEnclosingLines(smallBoard, [0, 1]);
+
+export const pathExamples: LoopPuzzleHowToPlayExamplePair = [
+  { board: smallBoard, edgeStates: ring, hintEdges: [7] },
+  { board: smallBoard, edgeStates: ring.with(3, null), hintEdges: [] },
+];
+
+// 縦3マスの盤面の辺は、横が 0〜7、縦が上の段から 8〜10、11〜13、14〜16。
+const tallBoard = parseLoopPuzzleBoard(["..", "..", ".."]);
+
+export const loopExamples: LoopPuzzleHowToPlayExamplePair = [
   {
-    id: "branching",
-    label: "枝分かれ",
-    verdict: "disallowed",
-    board: blankBoard,
-    edgeStates: createLoopPuzzleEnclosingLines(blankBoard, [0, 1, 2, 3, 4, 5])
-      .with(10, "line")
-      .with(middleVerticalEdge, "line"),
+    board: tallBoard,
+    edgeStates: createLoopPuzzleEnclosingLines(tallBoard, [0, 1, 2, 4, 5]),
+    hintEdges: [],
   },
   {
-    id: "dead-end",
-    label: "行き止まり",
-    verdict: "disallowed",
-    board: blankBoard,
-    edgeStates: oneLoop.with(0, null),
+    board: tallBoard,
+    edgeStates: createLoopPuzzleEnclosingLines(tallBoard, [0, 1, 4, 5]),
+    // 2つの輪が向き合う線を消し、空いた両側をつないで1つの輪にする。
+    hintEdges: [2, 4, 11, 12],
   },
 ];
 
-export const clueFigures: readonly LoopPuzzleRuleFigure[] = [
-  {
-    id: "exact",
-    label: "2本でちょうど",
-    verdict: "allowed",
-    board: clueBoard,
-    edgeStates: createLoopPuzzleEnclosingLines(clueBoard, [0, 1, 4]),
-  },
-  {
-    id: "over",
-    label: "3本で多すぎ",
-    verdict: "disallowed",
-    board: clueBoard,
-    edgeStates: createLoopPuzzleEnclosingLines(clueBoard, [1]).with(1, null),
-  },
-];
+export type LoopPuzzleCycleFigure = {
+  direction: LoopPuzzleCycleDirection;
+  states: readonly LoopPuzzleEdgeState[];
+};
 
-export const cycleFigures: readonly LoopPuzzleFigureState[] = (
-  [null, "line", "cross"] as const satisfies readonly LoopPuzzleEdgeState[]
-).map((state) => ({
-  board: singleClueBoard,
-  edgeStates: createEmptyLoopPuzzleEdgeStates(singleClueBoard).with(0, state),
-}));
+export const cycleFigure: LoopPuzzleCycleFigure = {
+  direction: "forward",
+  states: [null, "line", "cross"],
+};
+
+export const backwardCycleFigure: LoopPuzzleCycleFigure = {
+  direction: "backward",
+  states: [null, "cross", "line"],
+};
+
+const singleCellBoard = parseLoopPuzzleBoard(["."]);
+
+/** 1マスの盤面の、上の辺だけの姿。 */
+export function createCycleFrame(
+  state: LoopPuzzleEdgeState,
+): LoopPuzzleFigureState {
+  return {
+    board: singleCellBoard,
+    edgeStates: createEmptyLoopPuzzleEdgeStates(singleCellBoard).with(0, state),
+  };
+}
+
+const wideBoard = parseLoopPuzzleBoard([".."]);
+
+export const cycleExample: LoopPuzzleHowToPlayExample = {
+  board: wideBoard,
+  edgeStates: createEmptyLoopPuzzleEdgeStates(wideBoard),
+  hintEdges: [0],
+};
+
+export const traceExample: LoopPuzzleHowToPlayExample = {
+  board: smallBoard,
+  edgeStates: createEmptyLoopPuzzleEdgeStates(smallBoard),
+  hintEdges: [],
+};
+
+/** `traceExample` で、左上の点から右下の点まで順になぞる点。 */
+export const traceDots = [0, 1, 2, 5, 8] as const;
+
+/** 数字が全部合っているのに、輪が2つに分かれている盤面。 */
+const splitBoard = parseLoopPuzzleBoard(["33", "..", "33"]);
+
+export const splitFigure: LoopPuzzleFigureState = {
+  board: splitBoard,
+  edgeStates: createLoopPuzzleEnclosingLines(splitBoard, [0, 1, 4, 5]),
+};
 
 const goalBoard = parseLoopPuzzleBoard(["..32", ".0.2", "3322", "2.2."]);
 const goalEdgeStates = createLoopPuzzleEnclosingLines(
