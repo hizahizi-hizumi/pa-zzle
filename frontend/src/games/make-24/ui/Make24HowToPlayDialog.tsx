@@ -133,7 +133,7 @@ export function Make24HowToPlayDialog({
             examples={<TouchableExample example={targetExample} />}
           />
           <HowToPlayRule
-            text="引き算と/割り算は/押した順に/計算します。"
+            text="引き算と/割り算は/押す順で/答えが/変わります。"
             arrangement="stacked"
             ground={panelGround}
             examples={renderExamples(orderExamples)}
