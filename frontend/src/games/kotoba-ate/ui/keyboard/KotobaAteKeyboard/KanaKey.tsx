@@ -67,8 +67,8 @@ export function KanaKey({
         {appearance.disc ? (
           <span
             className={cn(
-              // 「ぽ」のように幅のある字の濁点・半濁点も収まる大きさ。
-              "absolute size-[1.38em] rounded-full",
+              // 「ぽ」のように幅のある字の濁点・半濁点も収まる大きさ。背の低いキーでは、キーの縁で欠けない大きさにする。
+              "absolute size-[min(1.38em,calc(var(--key-height)*0.6))] rounded-full",
               appearance.disc,
             )}
           />
