@@ -10,6 +10,7 @@ hint [CSV]      特徴の値ごとの読みの量と、値の組から4つの数
 why [CSV]       数の種類が入口の狭さと重なる理由
 wider           使う数を 1〜15・1〜20 に広げたとき
 sample          件数で絞ったときに割合が保たれるか
+pool            決まった問題集（make-24_supply.expected.json の801問）で、採る特徴を測り直す
 expected        移植の期待値を make-24_zukan.expected.json に書く
 
 対象は、難易度の期待値 make-24_difficulty.expected.json でレベル1〜5 に分類された 1,154 問の全部。
@@ -215,6 +216,33 @@ def cmd_sample(_):
                 print(f"L{k} {n}/{len(rows)}問 {name} |",
                       " ".join(f"{w} ずれ{gap(s):.0%}" for w, s in ways.items()),
                       f"| でたらめ ずれ中央{gaps[150]:.0%} 95%点{gaps[285]:.0%} 値の種類の最少{kinds}/{len(full)} |ρ|の95%点{rho[285]:.2f}")
+
+
+def cmd_pool(_):
+    """決まった問題集だけに絞って、分かれ方・重なり・入口の狭さとの重なり・全問との割合のずれを測る。"""
+    full = load()
+    chosen = json.loads((HERE / "make-24_supply.expected.json").read_text(encoding="utf-8"))["levels"]
+    pool = {}
+    for k in LEVELS:
+        rows = {r["p"]: r for r in full[k]}
+        pool[k] = [rows[tuple(map(int, text.split(".")))] for text in chosen[str(k)]]
+    every = [r for k in LEVELS for r in pool[k]]
+    print("問題数", {k: len(pool[k]) for k in LEVELS}, "計", len(every))
+    for name in (*CHOSEN.values(), RUNNER_UP):
+        print(f"\n{name} レベルとの ρ {D.spearman(column(every, name), [r['level'] for r in every]):+.2f}")
+        for k in LEVELS:
+            o = options(column(pool[k], name))
+            before, now = shares(full[k], name), shares(pool[k], name)
+            gap = max(abs(now.get(v, 0) - s) for v, s in before.items())
+            rho = [D.spearman(column(pool[k], name), [r[key] for r in pool[k]]) for key in ("misses", "form")]
+            print(f"  L{k}", " ".join(f"{a}:{n}" for a, _, n in o), f"| 最多 {max(n for *_, n in o) / len(pool[k]):.0%}",
+                  f"| 入口 {rho[0]:+.2f} 形の段 {rho[1]:+.2f} | 絞る前からのずれ {gap * 100:.1f}ポイント")
+    a, b = CHOSEN.values()
+    print(f"\n{a} × {b}", " ".join(f"L{k} {D.spearman(column(pool[k], a), column(pool[k], b)):+.2f}" for k in LEVELS))
+    for k in LEVELS:
+        size = Counter(tuple(FEATURES[n](r["p"]) for n in CHOSEN.values()) for r in pool[k])
+        mates = sorted(n for n in size.values() for _ in range(n))
+        print(f"L{k} 2つの値が同じ問題の中央 {mates[len(mates) // 2]}、1問に決まる {sum(m == 1 for m in mates) / len(mates):.0%}")
 
 
 def cmd_expected(_):
