@@ -10,9 +10,112 @@
     <link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials" />
     <meta name="apple-mobile-web-app-title" content="pa-zzle" />
     <title>パズル pa-zzle</title>
+    <style>
+      /* アプリの CSS が届く前に描くので、色と角丸は styles/globals.css の値を写す。 */
+      body {
+        margin: 0;
+      }
+      #boot {
+        display: grid;
+        min-height: 100dvh;
+        box-sizing: border-box;
+        padding: 24px;
+        place-content: center;
+        justify-items: center;
+        background: #cbd1d8;
+        color: #27313a;
+        font: 16px / 1.5 system-ui, sans-serif;
+        text-align: center;
+      }
+      #boot p {
+        margin: 0;
+      }
+      #boot button {
+        margin-top: 16px;
+        border: 0;
+        border-radius: 2px;
+        padding: 8px 24px;
+        background: #171717;
+        color: #fafafa;
+        font: inherit;
+      }
+      /* すぐ始まるときに一瞬だけ出て消えないよう、待たせてから出す。 */
+      #boot-loading {
+        animation: boot-loading-appear 1ms 500ms backwards;
+      }
+      @keyframes boot-loading-appear {
+        from {
+          visibility: hidden;
+        }
+      }
+      #boot-failed,
+      [data-boot] #boot-loading {
+        display: none;
+      }
+      [data-boot] #boot-failed {
+        display: block;
+      }
+      #root:not(:empty) + #boot {
+        display: none;
+      }
+    </style>
+    <script>
+      const assetsUrl = `${location.origin}/assets/`;
+      function isAppStylesheet(target) {
+        return (
+          target instanceof HTMLLinkElement &&
+          target.rel === "stylesheet" &&
+          target.href.startsWith(assetsUrl) &&
+          document.readyState !== "complete"
+        );
+      }
+      // 案内は #root が空の間だけ見えるので、動き出した後の例外で印を付けても画面は変わらない。
+      // 描いた画面が例外で丸ごと消えたときは、この印で読み込み中ではなく案内を出す。
+      function showFailure() {
+        document.documentElement.dataset.boot = "failed";
+      }
+      // CSS が無いまま動き出すと崩れた画面になるので、描く先を除いて動き出させない。
+      function stopWithoutStyles() {
+        document.getElementById("root")?.remove();
+        showFailure();
+      }
+      addEventListener(
+        "error",
+        ({ target, filename }) => {
+          if (isAppStylesheet(target)) {
+            stopWithoutStyles();
+          } else if (
+            (target instanceof HTMLScriptElement &&
+              target.src.startsWith(assetsUrl)) ||
+            filename?.startsWith(assetsUrl)
+          ) {
+            showFailure();
+          }
+        },
+        true,
+      );
+      // 無くなった CSS の URL には配信元が index.html を返し、Chromium はそれを中身の無い CSS として読み終える。
+      // 要素の load は window へ届かないので、document で受ける。
+      document.addEventListener(
+        "load",
+        ({ target }) => {
+          if (isAppStylesheet(target) && !target.sheet?.cssRules.length) {
+            stopWithoutStyles();
+          }
+        },
+        true,
+      );
+    </script>
     <script type="module" src="/src/frontend.tsx"></script>
   </head>
   <body>
     <div id="root"></div>
+    <div id="boot">
+      <p id="boot-loading">読み込んでいます</p>
+      <div id="boot-failed">
+        <p>アプリを読み込めませんでした</p>
+        <button type="button" onclick="location.reload()">再読み込み</button>
+      </div>
+    </div>
   </body>
 </html>
