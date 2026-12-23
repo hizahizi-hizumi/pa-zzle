@@ -1,5 +1,5 @@
 import { HowToPlayPressHint } from "@/components/HowToPlayPressHint";
-import { HowToPlayTraceHint } from "@/components/HowToPlayTraceHint";
+import { HowToPlayLineTraceHint } from "@/components/HowToPlayLineTraceHint";
 import {
   getLineConnectNeighborCell,
   type LineConnectBoard,
@@ -47,7 +47,7 @@ export function HintLayer({ board, hint, framesMark }: HintLayerProps) {
           ground="light"
         />
       ) : (
-        <HowToPlayTraceHint direction={direction} ground="light" />
+        <HowToPlayLineTraceHint direction={direction} ground="light" />
       )}
     </span>
   );
