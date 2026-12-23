@@ -3,6 +3,7 @@ import {
   createCountMetric,
   createElapsedTimeMetric,
   createSpeedFullScoreMetric,
+  createTargetCountMetric,
   listScoreBreakdownMetrics,
 } from "@/components/game-result-metrics";
 import { getDifficultyLabel } from "@/games/difficulty";
@@ -32,7 +33,12 @@ export function KotobaAteResultScreen({
       gameName={KOTOBA_ATE_DISPLAY_NAME}
       difficultyLabel={getDifficultyLabel(difficulty)}
       metrics={[
-        createCountMetric("入れた回数", result.guessCount, "回"),
+        createTargetCountMetric({
+          label: "入れた回数",
+          count: result.guessCount,
+          targetCount: result.targetGuessCount,
+          unit: "回",
+        }),
         createElapsedTimeMetric(result),
       ]}
       score={result.score.total}

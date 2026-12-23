@@ -88,6 +88,28 @@ export function createMoveCountMetric({
   };
 }
 
+export function createTargetCountMetric({
+  label,
+  count,
+  targetCount,
+  unit,
+}: {
+  label: string;
+  count: number;
+  targetCount: number;
+  unit: GameResultCountUnit;
+}): GameResultMetric {
+  const difference = count - targetCount;
+  return {
+    ...createCountMetric(label, count, unit),
+    comparison: {
+      basis: "targetCount",
+      difference,
+      display: formatCountDelta(difference),
+    },
+  };
+}
+
 export function createSpeedFullScoreMetric({
   fullScoreMs,
 }: SpeedScoreRule): GameResultDetailMetric {
