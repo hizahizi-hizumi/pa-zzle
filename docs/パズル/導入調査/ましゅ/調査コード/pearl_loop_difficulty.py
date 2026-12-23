@@ -8,12 +8,14 @@
 
 読み（どの読みも、盤の上で決まった辺が増えて言えることが減らない。だから、どの順に使っても止まる所は同じ）
   基本      丸1つと、そのすぐ前・すぐ次のマスの通り方を全部並べ、共通する辺を決める。マスを通る線は0本か2本
-  R 輪      1本につながった線の両端をつないで、輪を早く閉じない（丸の通り方が輪を閉じる場合も除く）
+  R 輪      1本につながった線の両端をつないで、輪を早く閉じない（丸の通り方が輪を閉じる場合も除く。M が除いた通り方とは合わせない）
   M 組み合わせ  丸の通り方のうち、近くの丸のどれかが通れなくなるものを除く
   N 連なり    M で除いた通り方を、その先の丸へ次々に伝える
   C 囲み     入って出てこられない所は通らない。両側に丸か線があり、出口が2本しか無ければ両方通る
   K 内と外    線をまたぐと輪の内と外が入れ替わることから決める
-  G 先読み    辺を線（×）と仮に決め、基本の読みと R を盤全体に同時に n 回まで進めると行き詰まる（n 手先）
+  D 白の斜め   K に、白い丸の斜めに向かい合う2面は必ず内と外に分かれることを足す
+  P つながり   輪の内側どうし、外側どうしは、線をまたがずにつながっている（1回だけ塗り足す）
+  G 先読み    辺を線（×）と仮に決め、基本の読みと、R のうち線の両端をつなぐ辺の読みを、盤全体に同時に n 回まで進めると行き詰まる（n 手先）
 
 ほかの観点からは次を import して使う（採った案は plan='I'）:
   candidate(level, i, SIZES[level])   レベルの流れの i 番目の生成条件（generate の引数の組）
@@ -22,14 +24,16 @@
   plan_level('I', features)           1〜5。当たらなければ None
   count_loops(rows)                   答えの数（読みを使わない。2 で打ち切り）
 
-調査の数値の再現（<F> はこのファイル。jsonl は一時の場所に置く。--procs の既定は 4）:
+調査の数値の再現（<F> はこのファイル。jsonl は一時の場所に置く。--procs の既定は 4。PyPy でも同じ結果になる）:
   python3 <F> check                                                # 読みの正しさ（4×4・5×4・5×5 の輪の全数え上げ）
   python3 <F> survey --out s.jsonl --reps 24 --rich                # 案を比べる候補 6,912
   python3 <F> compare --inp s.jsonl --plans A,B,C,D,E,F,G,H,I      # 案の表
-  python3 <F> pool --out p1.jsonl --deadline 1200 --sizes "1:6x6,6x8;2:6x8,7x8;3:7x8,8x8"
-  python3 <F> pool --out p2.jsonl --deadline 490 --sizes "4:8x8,8x9"            # 続きは --start 26000 --n 42
-  python3 <F> pool --out p3.jsonl --deadline 580 --sizes "5:8x9,8x10"           # 続きは --start 10000
-  python3 <F> pool --out p4.jsonl --deadline 535 --n 80 --sizes "5:9x11,10x12"  # 広さの比べ
+  python3 <F> pool --out p1.jsonl --n 240 --deadline 1200 --sizes "1:6x6,6x8;2:6x8,7x8;3:7x8,8x8"
+  python3 <F> pool --out p2.jsonl --n 500 --tries 400000 --deadline 9000 --sizes "4:8x8,8x9"    # 分けて流すときは --start
+  python3 <F> pool --out p3.jsonl --n 500 --tries 400000 --deadline 9000 --sizes "5:8x9,8x10"
+  python3 <F> pool --out p4.jsonl --start 200000 --n 500 --deadline 580 --sizes "5:9x11,10x12"  # 広さの比べ
+  python3 <F> pool --known K --out k.jsonl --n 500 --tries 400000 --sizes "4:8x8,8x9;5:8x9,8x10"  # D・P を知らない前提の束
+  python3 <F> knowledge --inp k.jsonl --names K,Kd,KD,KDP,KD+,KDP+ # 知っている読みを替えると、束がどれだけ残るか
   python3 <F> stats --inp p1.jsonl,p2.jsonl,...                    # レベルごと・広さごとの分布、素朴な解き方、相関
   python3 <F> variants --inp p1.jsonl,p2.jsonl,... --n 60          # 数え方の変種
   python3 <F> verify --inp p1.jsonl,p2.jsonl,...                   # 答えが1つか、特徴が同じか
@@ -112,6 +116,7 @@ class Geo:
                     self.ends[e] = (i, j)
                     self.faces[e] = (face(r - 1, c), face(r, c)) if d == 1 else (face(r, c - 1), face(r, c))
         self.nfaces = out + 1
+        self.around = [(face(r - 1, c - 1), face(r - 1, c), face(r, c), face(r, c - 1)) for r in range(H) for c in range(W)]
         self.edges = sorted(self.ends)
         self.all = sum(1 << e for e in self.edges)
         self.inc = [sum(1 << e for e in es if e >= 0) for es in self.edge]
@@ -206,6 +211,7 @@ class Board:
         self.g = g = Geo(W, H)
         self.type = [None if ch == "." else ch for r in rows for ch in r]
         self.pearls = [i for i, t in enumerate(self.type) if t]
+        self.whites = [i for i in self.pearls if self.type[i] == "W"]
         self.cell = [g.cell(i, t) for i, t in enumerate(self.type)]
         near = {e: set(g.ends[e]) for e in g.edges}
         for i in self.pearls:
@@ -361,7 +367,7 @@ class State:
                 if completes(b, self.on, x, y):
                     raise Solved(self.on | 1 << e, e)
                 off |= 1 << e
-        if off or OPTIONS["loop"] == "edge":
+        if OPTIONS["loop"] == "edge":
             return 0, off
         for i in b.pearls:
             v = g.look(b.cell[i], self.on, self.off)
@@ -389,9 +395,13 @@ class State:
                 off |= f
         return on & ~self.on, off & ~self.off
 
-    def by_side(self):
-        """輪の内と外: 線をまたぐと入れ替わることから、面の内外がつながった辺を決める"""
-        g = self.b.g
+    def sides(self, white):
+        """面の内外のつながりをたどる関数。面から (根, 根と逆の側か) を返す
+
+        線をまたぐと内外が入れ替わり、×をまたぐと同じ。white=True は白い丸も使う: 斜めに向かい合う2面は、
+        縦に通っても横に通っても線の反対側になるので、通り方が決まる前から内外が逆になる。
+        """
+        b, g = self.b, self.b.g
         up, par = list(range(g.nfaces)), [0] * g.nfaces
 
         def find(x):
@@ -401,20 +411,153 @@ class State:
                 x = up[x]
             return x, p
 
-        known = self.on | self.off
-        for e in bits(known):
-            (x, p), (y, q) = find(g.faces[e][0]), find(g.faces[e][1])
-            v = self.on >> e & 1
+        def join(a, c, v):
+            (x, p), (y, q) = find(a), find(c)
             if x == y:
                 if p ^ q != v:
                     raise Bad
             else:
                 up[x], par[x] = y, p ^ q ^ v
+
+        for e in bits(self.on | self.off):
+            join(*g.faces[e], self.on >> e & 1)
+        if white:
+            for i in b.whites:
+                nw, ne, se, sw = g.around[i]
+                join(nw, se, 1)
+                join(ne, sw, 1)
+        return find
+
+    def by_side(self, white=False):
+        """内と外: 面の内外がつながった辺を決める"""
+        g = self.b.g
+        find = self.sides(white)
         on = off = 0
-        for e in bits(g.all & ~known):
+        for e in bits(g.all & ~(self.on | self.off)):
             (x, p), (y, q) = find(g.faces[e][0]), find(g.faces[e][1])
             if x == y:
                 if p ^ q:
+                    on |= 1 << e
+                else:
+                    off |= 1 << e
+        return on, off
+
+    def by_white(self):
+        """白の斜め: 白い丸も使った内と外"""
+        return self.by_side(True)
+
+    def by_short_white(self, most=4):
+        """白の斜めを、渡る面の数 most までの鎖だけで使う"""
+        b, g = self.b, self.b.g
+        link = [[] for _ in range(g.nfaces)]
+        for e in bits(self.on | self.off):
+            x, y = g.faces[e]
+            v = self.on >> e & 1
+            link[x].append((y, v))
+            link[y].append((x, v))
+        for i in b.whites:
+            nw, ne, se, sw = g.around[i]
+            for x, y in ((nw, se), (ne, sw)):
+                link[x].append((y, 1))
+                link[y].append((x, 1))
+        on = off = 0
+        start: dict = {}
+        for e in bits(g.all & ~(self.on | self.off)):
+            start.setdefault(g.faces[e][0], []).append(e)
+        for x, es in start.items():
+            seen = {(x, 0)}
+            front = [(x, 0)]
+            for _ in range(most):
+                nxt = []
+                for f, p in front:
+                    for y, v in link[f]:
+                        k = (y, p ^ v)
+                        if k not in seen:
+                            seen.add(k)
+                            nxt.append(k)
+                front = nxt
+            for e in es:
+                y = g.faces[e][1]
+                on |= ((y, 1) in seen) << e
+                off |= ((y, 0) in seen) << e
+        if on & off:
+            raise Bad
+        return on, off
+
+    def by_region(self):
+        """つながり: 輪の内側どうし、外側どうしは、線をまたがずにつながっている。1回だけ塗り足す
+
+        線と×をたどって外とのちがいが分かる面だけを使う（白の斜めは使わない）。同じ側の面から行き着けない面は反対側。
+        そこを通らないと同じ側どうしがつながらない面は、同じ側。
+        """
+        g = self.b.g
+        find = self.sides(False)
+        root, base = find(g.nfaces - 1)
+        side = [None] * g.nfaces  # 0 外 1 内 None 未定
+        for f in range(g.nfaces):
+            r, p = find(f)
+            if r == root:
+                side[f] = p ^ base
+        link = [[] for _ in range(g.nfaces)]
+        for e in bits(g.all & ~self.on):
+            x, y = g.faces[e]
+            if x != y:
+                link[x].append(y)
+                link[y].append(x)
+        new: dict = {}
+        for col in (0, 1):
+            known = [f for f in range(g.nfaces) if side[f] == col]
+            if not known:
+                continue
+            num, low, below = [0] * g.nfaces, [0] * g.nfaces, [0] * g.nfaces
+            top = known[0]
+            num[top] = low[top] = cnt = 1
+            below[top] = 1
+            todo = [(top, -1, iter(link[top]))]
+            while todo:
+                x, via, it = todo[-1]
+                for y in it:
+                    if side[y] == 1 - col or y == via:
+                        continue
+                    if num[y]:
+                        low[x] = min(low[x], num[y])
+                        continue
+                    cnt += 1
+                    num[y] = low[y] = cnt
+                    below[y] = side[y] == col
+                    todo.append((y, x, iter(link[y])))
+                    break
+                else:
+                    todo.pop()
+                    if todo:
+                        p = todo[-1][0]
+                        low[p] = min(low[p], low[x])
+                        below[p] += below[x]
+                        if low[x] >= num[p] and below[x] and side[p] is None:
+                            if new.get(p, col) != col:
+                                raise Bad
+                            new[p] = col
+            for f in range(g.nfaces):
+                if not num[f]:
+                    if side[f] == col:
+                        raise Bad
+                    if side[f] is None:
+                        if new.get(f, 1 - col) != 1 - col:
+                            raise Bad
+                        new[f] = 1 - col
+        if not new:
+            return 0, 0
+        root_side: dict = {root: base}  # 根の面の側
+        for f, col in new.items():
+            r, p = find(f)
+            if root_side.get(r, col ^ p) != col ^ p:
+                raise Bad
+            root_side[r] = col ^ p
+        on = off = 0
+        for e in bits(g.all & ~(self.on | self.off)):
+            (x, p), (y, q) = find(g.faces[e][0]), find(g.faces[e][1])
+            if x in root_side and y in root_side:
+                if root_side[x] ^ p ^ root_side[y] ^ q:
                     on |= 1 << e
                 else:
                     off |= 1 << e
@@ -469,10 +612,8 @@ class State:
         for k in good:
             keep |= k
         off = open_ & ~keep
-        if off:
-            if off & self.on:
-                raise Bad
-            return 0, off
+        if off & self.on:
+            raise Bad
         # 出口が2本だけの所
         up = list(range(g.nfaces))
 
@@ -505,7 +646,9 @@ class State:
                     inside = sum(1 for i in must if i in seen)
                     if 0 < inside < len(must):
                         on |= 1 << es[a] | 1 << es[c]
-        return on & ~self.on, 0
+        if on & off:
+            raise Bad
+        return on & ~self.on, off
 
     # ---- 先読み
 
@@ -590,7 +733,8 @@ class State:
         return on, off, best
 
 
-TIERS = {"R": State.by_loop, "M": State.by_pair, "N": State.by_pair_chain, "C": State.by_pocket, "K": State.by_side}
+TIERS = {"R": State.by_loop, "M": State.by_pair, "N": State.by_pair_chain, "C": State.by_pocket, "K": State.by_side, "P": State.by_region,
+         "D": State.by_white, "d": State.by_short_white}
 
 
 def close(b, use, depth=0, s=None, log=None, loop=True):
@@ -820,8 +964,9 @@ def thin(rng, cells, W, crit, stop=0, floor=2):
 
 # ---------------------------------------------------------------- 特徴
 
-FULL = "RMNCK"  # 輪・丸の組み合わせ・丸の連なり・囲み・内と外
-HEAD = "RNCK"  # 頭の中で同時に当てる読み（N は M を含む）
+FULL = "RMNCKDP"  # 盤の上で知っている読み: 輪・丸の組み合わせ・連なり・囲み・内と外・白の斜め・つながり
+ALONE = "RCKDP"  # 丸の組み合わせと連なりだけを知らない
+HEAD = "RNCK"  # 頭の中で同時に当てる読み（N は M を含む）。白の斜めとつながりを仮の盤で尽くすことは求めない
 
 
 def rich_round(s, use):
@@ -894,6 +1039,8 @@ def rich_depth(b, know, inner, limit=6):
                 off |= 1 << e
             elif rich_suppose(s, e, 0, depth, inner):
                 on |= 1 << e
+        if not on | off:
+            return 99, 99
         count += 1
         try:
             s.put(on, off)
@@ -993,7 +1140,14 @@ def lucky(b, sol, use):
     return round(hit / len(un), 3)
 
 
-SETS = ("", "R", "M", "RM", "RCK", FULL)
+SETS = ("", "R", "M", "RM", ALONE, FULL)
+
+
+def set_known(extra):
+    """盤の上で知っている読みのうち、内と外の仲間を差し替える（knowledge で比べるときだけ使う）"""
+    global FULL, ALONE, SETS
+    FULL, ALONE = "RMNC" + extra, "RC" + extra
+    SETS = ("", "R", "M", "RM", ALONE, FULL)
 
 
 def analyze(rows, sol=None, rich=False):
@@ -1156,11 +1310,15 @@ def quick(rows, level):
     if level <= 3:
         return close(b, "R" if level == 1 else "RM")[1] and (level == 1 or not close(b, "R")[1])
     s, ok = close(b, FULL)
-    if ok or close(b, "RCK")[0].on.bit_count() == s.on.bit_count():
+    if ok or close(b, ALONE)[0].on.bit_count() == s.on.bit_count():
         return False
     if level == 4:
-        return not close(b, FULL, 1, s)[1] and close(b, "RM", 2, loop=False)[1]
-    return not close(b, "RM", 2)[1] and rich_depth(b, FULL, HEAD)[0] >= 2
+        s = close(b, "RM", 2, loop=False)
+        return s[1] and lucky(b, s[0].on, FULL) <= LUCK[4] and not close(b, FULL, 1)[1]
+    sol = close(b, "RM", 4)[0].on
+    if close(b, "RM", 2)[1] or lucky(b, sol, FULL) > LUCK[5]:
+        return False
+    return rich_depth(b, FULL, HEAD)[0] >= 2
 
 
 STREAMS = {1: (("B", 0.36), ("B", 0.42), ("R", 0.36)), 2: (("RM", 0.0), ("M", 0.0), ("RM", 0.35)),
@@ -1179,7 +1337,8 @@ def candidate(level, i, sizes):
 
 
 def _pool_one(a):
-    level, i, sizes, plan = a
+    level, i, sizes, plan, known = a
+    set_known(known)
     t = time.process_time()
     c = generate(*candidate(level, i, sizes))
     c.update(want=level, i=i)
@@ -1214,7 +1373,7 @@ def cmd_pool(a):
             cpu = 0.0
             why: dict = {}
             t0 = time.time()
-            for c in pool.imap(_pool_one, ((level, i, sizes, a.plan) for i in range(a.start, a.start + a.tries)), 4):
+            for c in pool.imap(_pool_one, ((level, i, sizes, a.plan, a.known) for i in range(a.start, a.start + a.tries)), 4):
                 seen += 1
                 cpu += c["t"]
                 why[c["why"]] = why.get(c["why"], 0) + 1
@@ -1248,6 +1407,7 @@ def run_pool(fn, jobs, procs, deadline, out):
     with multiprocessing.Pool(procs) as pool, open(out, "a") as fp:
         for c in pool.imap(fn, jobs, 2):
             fp.write(json.dumps(c, ensure_ascii=False) + "\n")
+            fp.flush()
             n += 1
             if time.time() - start > deadline:
                 pool.terminate()
@@ -1306,7 +1466,7 @@ def plan_level(plan, f, part=PART):
         n = plan_level("G", f, part)
         if n is None or not ENTRY[n][0] <= f["first"] <= ENTRY[n][1] or f["luck"] > LUCK.get(n, 1):
             return None
-        if n >= 2 and round(r("RCK") - r(FULL), 3) < (part if n <= 3 else UPPER_PAIR):
+        if n >= 2 and round(r(ALONE) - r(FULL), 3) < (part if n <= 3 else UPPER_PAIR):
             return None
         if n in (2, 3) and f["d0"] > 2:
             return None
@@ -1430,7 +1590,7 @@ def cmd_stats(a):
               "戻しとの順位相関", {k: rho([f[k] for f in fs], backs) for k in ("luck", "T", "first", "narrow", "length")})
         used = lambda t: sum(any(x == t for x, _ in f["log"]) for f in fs) / len(fs)
         deep = lambda d: sum(any(x == "G" and y == d for x, y in f["log"]) for f in fs) / len(fs)
-        print("  読みの出方:", {"輪": round(used("R"), 2), "組み合わせ": round(used("M"), 2), "連なり": round(used("N"), 2), "囲み": round(used("C"), 2), "内外": round(used("K"), 2),
+        print("  読みの出方:", {"輪": round(used("R"), 2), "組み合わせ": round(used("M"), 2), "連なり": round(used("N"), 2), "囲み": round(used("C"), 2), "内外": round(used("K"), 2), "白の斜め": round(used("D"), 2), "つながり": round(used("P"), 2),
               **{f"{d}手先": round(deep(d), 2) for d in (1, 2, 3, 4)}, "頭の中で輪が要る": round(sum(f["dl"] > f["dx"] for f in fs) / len(fs), 2)})
     size = [c["W"] * c["H"] for c in rows]
     print("マスの数とレベルの順位相関", rho(size, [c["level"] for c in rows]))
@@ -1552,9 +1712,9 @@ def _variant_one(a):
         elif name in ("part15", "part25"):
             out[name] = plan_level(plan, f, int(name[4:]) / 100)
         elif name == "expert":  # 囲みと内外を知っている人から見て、丸の組み合わせが要るか
-            out[name] = plan_level(plan, {**f, "r_R": f["r_RCK"]}) if base in (2, 3) else base
+            out[name] = plan_level(plan, {**f, "r_R": f["r_" + ALONE]}) if base in (2, 3) else base
         elif name == "novice":  # 囲みと内外を知らない人から見て、先読みの深さ
-            out[name] = plan_level(plan, {**f, "dx": f["d"], "r_" + FULL: f["r_RM"], "r_RCK": f["r_R"]}) if base >= 4 else base
+            out[name] = plan_level(plan, {**f, "dx": f["d"], "r_" + FULL: f["r_RM"], "r_" + ALONE: f["r_R"]}) if base >= 4 else base
         else:
             set_option(**{"adjacent": {"pair": "adjacent"}, "edge": {"loop": "edge"}, "shape": {"one": "shape"}}[name])
             out[name] = plan_level(plan, analyze(rows, sol, True))
@@ -1580,6 +1740,27 @@ def cmd_variants(a):
                     key = f"{base}→{out[name]}"
                     moves[key] = moves.get(key, 0) + 1
             print(f"案{plan} {name}: {sum(moves.values())}/{len(got)}", dict(sorted(moves.items())), flush=True)
+
+
+def _knowledge_one(a):
+    c, extra, head = a
+    set_known(extra)
+    f = analyze(c["rows"], int(c["sol"], 16), rich=c["level"] >= 4)
+    if head and f["dx"]:
+        f["dr"], f["Tr"] = rich_depth(Board(c["rows"]), FULL, HEAD + "".join(t for t in extra if t != "K"))
+    return c["level"], plan_level("I", f), f["dx"], f["dr"] if c["level"] >= 4 else 0
+
+
+def cmd_knowledge(a):
+    """盤の上で知っている読みを差し替えると、束の問題がどれだけ同じレベルに残るか。末尾の + は、頭の中でも使う"""
+    rows = [c for c in load(a.inp) if c["why"] == "ok"]
+    for name in a.names.split(","):
+        with multiprocessing.Pool(a.procs) as pool:
+            got = pool.map(_knowledge_one, [(c, name.rstrip("+"), name.endswith("+")) for c in rows], 4)
+        for level in range(2, 6):
+            v = [x for x in got if x[0] == level]
+            if v:
+                print(f"{name} L{level}: 残る {sum(x[1] == level for x in v)}/{len(v)}、先読みが要らない {sum(x[2] == 0 for x in v) if level >= 4 else '-'}", flush=True)
 
 
 def cmd_reps(a):
@@ -1659,10 +1840,11 @@ def main():
     s.add_argument("--n", type=int, default=120)
     s.add_argument("--tries", type=int, default=100_000)
     s.add_argument("--start", type=int, default=0)
+    s.add_argument("--known", default="KDP", help="盤の上で知っている読みのうち、内と外の仲間（比べる束を作るときは K）")
     s.add_argument("--plan", default="I")
     s.add_argument("--sizes", default=";".join(f"{k}:" + ",".join(f"{w}x{h}" for w, h in v) for k, v in SIZES.items()))
     s.set_defaults(fn=cmd_pool)
-    for name, fn in (("check", cmd_check), ("stats", cmd_stats), ("compare", cmd_compare), ("verify", cmd_verify), ("variants", cmd_variants), ("reps", cmd_reps), ("expected", cmd_expected)):
+    for name, fn in (("check", cmd_check), ("stats", cmd_stats), ("compare", cmd_compare), ("verify", cmd_verify), ("variants", cmd_variants), ("knowledge", cmd_knowledge), ("reps", cmd_reps), ("expected", cmd_expected)):
         s = q.add_parser(name)
         s.add_argument("--inp", default="", help="pool か survey の出力。カンマで並べられる")
         s.add_argument("--runs", type=int, default=3, help="素朴な解き方を1問に当てる回数")
