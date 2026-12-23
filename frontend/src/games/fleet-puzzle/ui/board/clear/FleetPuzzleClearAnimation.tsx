@@ -1,6 +1,10 @@
 import { type ReactNode, useLayoutEffect, useRef } from "react";
 
-import { getClearFinishOffsetMs } from "@/games/fleet-puzzle/ui/board/clear/clear-steps";
+import {
+  getClearFinishOffsetMs,
+  getClearStepOffsetMs,
+  type MistOpeningFrame,
+} from "@/games/fleet-puzzle/ui/board/clear/clear-steps";
 import { MOTION_EASING, playAnimations } from "@/lib/motion";
 
 type FleetPuzzleClearAnimationProps = {
@@ -11,7 +15,7 @@ type FleetPuzzleClearAnimationProps = {
 };
 
 const CHART_FADE_DURATION_MS = 700;
-const MIST_CLEAR_DURATION_MS = 420;
+const OPEN_SEA_GLINT_DURATION_MS = 260;
 const SHIP_STEP_DURATION_MS = 620;
 const SHIP_STEP_PEAK_OFFSET = 0.3;
 /** 段の中で、船が波に持ち上がり切るまでの時間。段の音はここに合わせる。 */
@@ -33,14 +37,9 @@ const partMotions = {
     durationMs: CHART_FADE_DURATION_MS,
     easing: MOTION_EASING.standard,
   },
-  mist: {
-    keyframes: [{ opacity: 1 }, { opacity: 0 }],
-    durationMs: MIST_CLEAR_DURATION_MS,
-    easing: MOTION_EASING.standard,
-  },
   "open-sea": {
     keyframes: [{ opacity: 0 }, { opacity: 1 }],
-    durationMs: CHART_FADE_DURATION_MS,
+    durationMs: OPEN_SEA_GLINT_DURATION_MS,
     easing: MOTION_EASING.standard,
   },
   ship: {
@@ -68,6 +67,39 @@ const sunlightKeyframes: Keyframe[] = [
   { opacity: 0.55, transform: "translateX(230%)" },
 ];
 
+/** 霧を敷いたまま、海の色の切れ間を時間割りどおりに広げ、霧と海図の線がどちらも消えるまで見せる。 */
+function animateMistOpening(
+  container: HTMLElement,
+  stepCount: number,
+): Animation[] {
+  const durationMs = Math.max(
+    getClearStepOffsetMs(Math.max(0, stepCount - 1)),
+    CHART_FADE_DURATION_MS,
+  );
+  const mist = container
+    .querySelector('[data-clear-part="mist"]')
+    ?.animate?.([{ opacity: 1 }, { opacity: 1 }], durationMs);
+  const openingElement = container.querySelector(
+    '[data-clear-part="mist-opening"]',
+  );
+  const frames: readonly MistOpeningFrame[] = JSON.parse(
+    openingElement?.getAttribute("data-clear-frames") ?? "[]",
+  );
+  const finalRadius = frames.at(-1)?.radius ?? 0;
+  const opening = openingElement?.animate?.(
+    [
+      ...frames.map(({ offsetMs, radius }) => ({
+        opacity: 1,
+        transform: `scale(${radius})`,
+        offset: offsetMs / durationMs,
+      })),
+      { opacity: 1, transform: `scale(${finalRadius})`, offset: 1 },
+    ],
+    durationMs,
+  );
+  return [mist, opening].filter((animation) => animation !== undefined);
+}
+
 function animateParts(container: HTMLElement, stepCount: number): Animation[] {
   const parts = Object.entries(partMotions).flatMap(function animatePart([
     part,
@@ -92,10 +124,14 @@ function animateParts(container: HTMLElement, stepCount: number): Animation[] {
       delay: getClearFinishOffsetMs(stepCount),
       easing: MOTION_EASING.standard,
     });
-  return sunlight ? [...parts, sunlight] : parts;
+  return [
+    ...parts,
+    ...animateMistOpening(container, stepCount),
+    ...(sunlight ? [sunlight] : []),
+  ];
 }
 
-/** 霧と海図の線が晴れてひと続きの海になり、船が段ごとに波に揺れて、最後に朝日が海を渡る。 */
+/** 最後に手を入れた所から霧の切れ間が広がってひと続きの海になり、切れ間の通り過ぎた船が段ごとに波に揺れて、最後に朝日が海を渡る。 */
 export function FleetPuzzleClearAnimation({
   active,
   stepCount,
