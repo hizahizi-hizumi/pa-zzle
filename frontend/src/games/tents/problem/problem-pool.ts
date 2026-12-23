@@ -16,6 +16,7 @@ import {
 } from "@/games/tents/problem/problem";
 import problemPoolJson from "@/games/tents/problem/problem-pool.json";
 import {
+  listTentsSurroundingIndices,
   parseTentsSolvedLayout,
   type TentsBoard,
   type TentsPlacements,
@@ -105,11 +106,10 @@ export function encodeTentsLayout(
     .join("");
 }
 
-export function decodeTentsLayout(
-  size: number,
-  encodedLayout: string,
-): TentsSolvedLayout {
-  const cells = Array<string>(size * size).fill(".");
+type EncodedTree = { treeIndex: number; tentDirection: TentDirection };
+
+function listEncodedTrees(encodedLayout: string): EncodedTree[] {
+  const trees: EncodedTree[] = [];
   let nextCell = 0;
   for (const notation of encodedLayout) {
     if (notation === gapNotation) {
@@ -117,14 +117,25 @@ export function decodeTentsLayout(
       continue;
     }
     const code = treeNotations.indexOf(notation);
-    const direction = tentDirections[code % tentDirections.length];
-    if (code < 0 || !direction) {
+    const tentDirection = tentDirections[code % tentDirections.length];
+    if (code < 0 || !tentDirection) {
       throw new RangeError(`Unknown Tents tree notation: ${notation}`);
     }
     const treeIndex = nextCell + Math.floor(code / tentDirections.length);
-    cells[treeIndex] = "T";
-    cells[treeIndex + getTentOffset(size, direction)] = "A";
+    trees.push({ treeIndex, tentDirection });
     nextCell = treeIndex + 1;
+  }
+  return trees;
+}
+
+export function decodeTentsLayout(
+  size: number,
+  encodedLayout: string,
+): TentsSolvedLayout {
+  const cells = Array<string>(size * size).fill(".");
+  for (const { treeIndex, tentDirection } of listEncodedTrees(encodedLayout)) {
+    cells[treeIndex] = "T";
+    cells[treeIndex + getTentOffset(size, tentDirection)] = "A";
   }
   return parseTentsSolvedLayout(
     Array.from({ length: size }, (_, row) =>
@@ -248,19 +259,40 @@ export function findTentsPoolEntry(
   return matches ? entry : null;
 }
 
+/** `isolatedTreeCount` は、まわり8マスにほかの木が無い木の本数。多いほど、木がばらけている。 */
 export type TentsProblemFeatures = {
   size: number;
   treeCount: number;
+  isolatedTreeCount: number;
 };
 
-/** 図鑑の絞り込みでレベルの全問について求めるので、盤面を作り直さず、記法の文字を数える。 */
+export function measureTentsProblemFeatures(
+  size: number,
+  treeIndices: readonly number[],
+): TentsProblemFeatures {
+  const trees = new Set(treeIndices);
+  return {
+    size,
+    treeCount: treeIndices.length,
+    isolatedTreeCount: treeIndices.filter((treeIndex) =>
+      listTentsSurroundingIndices(size, treeIndex).every(
+        (cellIndex) => !trees.has(cellIndex),
+      ),
+    ).length,
+  };
+}
+
+/** 図鑑の絞り込みでレベルの全問について求めるので、盤面を作り直さず、記法から木の場所だけを読む。 */
 export function findTentsPoolProblemFeatures(
   difficulty: TentsDifficulty,
   problemId: string,
 ): TentsProblemFeatures | null {
   const entry = findTentsPoolEntryByProblemId(difficulty, problemId);
   return entry
-    ? { size: entry[1], treeCount: countEncodedTrees(entry[3]) }
+    ? measureTentsProblemFeatures(
+        entry[1],
+        listEncodedTrees(entry[3]).map(({ treeIndex }) => treeIndex),
+      )
     : null;
 }
 
@@ -275,6 +307,12 @@ export const tentsProblemFeatureAxes = [
     id: "tree-count",
     getValue({ treeCount }) {
       return createCountFeatureValue(treeCount);
+    },
+  },
+  {
+    id: "isolated-tree-count",
+    getValue({ isolatedTreeCount }) {
+      return createCountFeatureValue(isolatedTreeCount);
     },
   },
 ] as const satisfies readonly ProblemFeatureAxis<TentsProblemFeatures>[];

@@ -12,10 +12,12 @@ import {
   findTentsPoolProblemFeatures,
   listTentsPoolEntries,
   listTentsPoolProblemIds,
+  measureTentsProblemFeatures,
   toTentsPoolEntry,
   toTentsPooledProblem,
   toTentsPoolIdentity,
 } from "@/games/tents/problem/problem-pool";
+import researchCases from "@/games/tents/problem/research-feature-cases.json";
 import { parseTentsSolvedLayout } from "@/games/tents/puzzle/board";
 import { isTentsSolved } from "@/games/tents/puzzle/rules";
 
@@ -163,17 +165,50 @@ describe("findTentsPoolEntry", () => {
   });
 });
 
+function listTreeIndices(rows: readonly string[]): number[] {
+  return [...rows.join("")].flatMap((square, cellIndex) =>
+    square === "T" ? [cellIndex] : [],
+  );
+}
+
+describe("measureTentsProblemFeatures", () => {
+  test("調査コードの期待値の全問と同じ値を返すこと", () => {
+    const measured = researchCases.cases.map(({ rows }) =>
+      measureTentsProblemFeatures(rows.length, listTreeIndices(rows)),
+    );
+
+    expect(measured).toEqual(
+      researchCases.cases.map(({ features }) => features),
+    );
+  });
+
+  test("斜めにほかの木がある木を、まわりに木の無い木に数えないこと", () => {
+    const { isolatedTreeCount } = measureTentsProblemFeatures(
+      4,
+      listTreeIndices(["T...", ".T..", "....", "...T"]),
+    );
+
+    expect(isolatedTreeCount).toBe(1);
+  });
+});
+
 describe("findTentsPoolProblemFeatures", () => {
   const [entry] = listTentsPoolEntries("1");
   const [problemId = ""] = listTentsPoolProblemIds("1");
 
-  test("盤面の一辺と木の数を返すこと", () => {
+  test("盤面に戻した問題から数えた特徴と同じ値を返すこと", () => {
     const features = findTentsPoolProblemFeatures("1", problemId);
+    const board = entry && toTentsPooledProblem(entry).problem.board;
 
-    expect(features).toEqual({
-      size: entry?.[1],
-      treeCount: entry && toTentsPooledProblem(entry).workload.treeCount,
-    });
+    expect(features).toEqual(
+      board &&
+        measureTentsProblemFeatures(
+          board.size,
+          board.squares.flatMap((square, cellIndex) =>
+            square === "tree" ? [cellIndex] : [],
+          ),
+        ),
+    );
   });
 
   test("別の難易度の問題 ID には null を返すこと", () => {
