@@ -1,5 +1,6 @@
 import {
   createShikakuRectangleBetweenCells,
+  getShikakuRectangleArea,
   listShikakuRectangleCellIndices,
 } from "@/games/shikaku/puzzle/board";
 import {
@@ -9,6 +10,7 @@ import {
 } from "@/games/shikaku/puzzle/transitions";
 import type { ShikakuDrawnRectangle } from "@/games/shikaku/puzzle/wrapping";
 import {
+  countShikakuExampleTracedCells,
   createShikakuExampleRectangles,
   isShikakuExampleChanged,
   judgeShikakuExample,
@@ -72,8 +74,8 @@ describe("judgeShikakuExample", () => {
       "placement",
       placementExamples,
       [
-        ["allowed 余りも切れる", "disallowed 余りが切れない"],
-        ["disallowed 余りが切れない", "allowed 余りも切れる"],
+        ["allowed 余りも分けられる", "disallowed 余りを分けられない"],
+        ["disallowed 余りを分けられない", "allowed 余りも分けられる"],
       ],
     ],
   ] as const;
@@ -169,6 +171,14 @@ describe("操作の例の手がかりの手", () => {
       wrapIndex: expect.any(Number),
     });
     expect(others).toEqual([]);
+  });
+
+  test("引く例の手がかりで囲むマスの数が、できた四角のマスの数と同じになること", () => {
+    const [drawn] = followHint(drawExample, []);
+
+    const count = countShikakuExampleTracedCells(drawExample);
+
+    expect(count).toBe(drawn && getShikakuRectangleArea(drawn));
   });
 
   test("重ねて引く例では、1マスだけ重なる前の四角が消えて、新しい四角だけが残ること", () => {

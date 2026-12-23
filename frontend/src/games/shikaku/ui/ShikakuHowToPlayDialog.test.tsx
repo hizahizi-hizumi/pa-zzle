@@ -55,7 +55,7 @@ describe("ShikakuHowToPlayDialog", () => {
     const rules = listHeadings(openTab("ルール"), 3);
 
     expect(rules).toEqual([
-      "盤面を数字とマスの数が同じ四角に切り分けます。",
+      "数字とマスの数が同じ四角に盤面を切り分けます。",
       "全ての四角に数字が1つだけ入るように切り分けます。",
       "盤面を余りなく切り分けます。",
       "包み紙に包まれた四角でも場所が違うことがあります。",
@@ -81,8 +81,8 @@ describe("ShikakuHowToPlayDialog", () => {
       "数字が2つ",
       "余りなし",
       "途中",
-      "余りも切れる",
-      "余りが切れない",
+      "余りも分けられる",
+      "余りを分けられない",
     ]);
   });
 
@@ -95,10 +95,13 @@ describe("ShikakuHowToPlayDialog", () => {
     expect(listHeadings(panel, 4)).toEqual([
       "引きたい四角の角のマスから反対の角のマスまでなぞって離すと四角が引けます。",
       "引くのをやめるときはなぞり始めたマスまで戻って離します。",
-      "引いてある四角に重ねて引くと重なった四角が消えます。",
+      "引いてある四角に重ねて新しい四角を引くと重なった前の四角が消えます。",
       "四角を押すと消えます。",
     ]);
-    expect(panel.textContent).toContain("時間と置き違いは戻りません。");
+    expect(panel.textContent).toContain("6マスなぞっている間は");
+    expect(panel.textContent).toContain(
+      "「待った」を押すと1つ前の盤面に戻ります。時間と採点に使う置き違いの数は戻りません。",
+    );
   });
 
   test("採点のタブで、結果画面と同じ順と満点を示し、正確さの下がり方を score.ts の式から言うこと", () => {
@@ -111,7 +114,7 @@ describe("ShikakuHowToPlayDialog", () => {
       `速さ ${SHIKAKU_SCORE_MAXIMUMS.speed}点`,
     ]);
     expect(panel.textContent).toContain(
-      `四角が10個の問題なら1回で${calculateShikakuAccuracyScore(1, 10)}点・3回で${calculateShikakuAccuracyScore(3, 10)}点・10回で${calculateShikakuAccuracyScore(10, 10)}点です。`,
+      `四角が10個の問題なら置き違い1回で${calculateShikakuAccuracyScore(1, 10)}点・3回で${calculateShikakuAccuracyScore(3, 10)}点・10回で${calculateShikakuAccuracyScore(10, 10)}点に下がります。`,
     );
   });
 
@@ -119,7 +122,7 @@ describe("ShikakuHowToPlayDialog", () => {
     const text = openTab("採点").textContent;
 
     expect(text).toContain(
-      "「待った」・「盤面を戻す」消した四角が完成した盤面に残っていなければ置き違いに数えます。押した回数では点は下がりません。",
+      "「待った」・「盤面を戻す」包み紙に包まれた四角が消えたまま完成すると置き違いに数えます。押した回数では点は下がりません。",
     );
   });
 

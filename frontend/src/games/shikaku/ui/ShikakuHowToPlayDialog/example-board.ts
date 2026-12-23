@@ -1,5 +1,6 @@
 import {
   areSameShikakuRectangles,
+  createShikakuRectangleBetweenCells,
   getShikakuRectangleArea,
   listShikakuRectangleCellIndices,
   type ShikakuBoard,
@@ -52,6 +53,23 @@ export function isShikakuExampleChanged(
 ): boolean {
   return (
     rectangles.length !== drawn.length || !isEveryRectangleIn(rectangles, drawn)
+  );
+}
+
+/** 手がかりどおりになぞったときに囲むマスの数。 */
+export function countShikakuExampleTracedCells({
+  board,
+  hint,
+}: ShikakuHowToPlayExample): number {
+  if (hint.type === "press") {
+    return 0;
+  }
+  return getShikakuRectangleArea(
+    createShikakuRectangleBetweenCells(
+      board,
+      hint.startCell,
+      hint.type === "trace" ? hint.endCell : hint.turnCell,
+    ),
   );
 }
 
@@ -143,7 +161,7 @@ export function judgeShikakuExample(
         return solved;
       }
       return isEveryRectangleIn(rectangles, placementSolution)
-        ? { verdict: "allowed", label: "余りも切れる" }
-        : { verdict: "disallowed", label: "余りが切れない" };
+        ? { verdict: "allowed", label: "余りも分けられる" }
+        : { verdict: "disallowed", label: "余りを分けられない" };
   }
 }
