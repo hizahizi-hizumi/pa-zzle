@@ -115,6 +115,15 @@ describe("useLoopPuzzlePlay", () => {
       expect(session.history).toHaveLength(2);
     });
 
+    test("盤面に無い辺の操作では、何も変えず描き直さないこと", () => {
+      const before = result.current;
+      act(() => result.current.cycleEdge(99, "forward"));
+
+      const after = result.current;
+
+      expect(after).toBe(before);
+    });
+
     test("待ったで線を消し、知らせも消すこと", () => {
       act(() => result.current.undo());
       const { edgeStates, session, operations } = result.current;

@@ -126,6 +126,9 @@ function applyBoardOperation(
     return state;
   }
   const next = applyPlaySession(state, operate(state.session));
+  if (next === state) {
+    return state;
+  }
   return {
     ...next,
     operations: followLoopPuzzleOperations(
