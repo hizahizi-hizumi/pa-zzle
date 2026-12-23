@@ -52,18 +52,26 @@ function pressNumber(number: number): NumberSnakeTutorialAction {
 
 const placeStep = finishTutorialIntro(startTutorial(numberSnakeTutorial));
 const adjacentStep = perform(placeStep, [pressNumber(2)]);
-const violated = perform(adjacentStep, [{ type: "press", cellIndex: 5 }]);
-const traceStep = perform(adjacentStep, [pressNumber(4)]);
+const violated = perform(adjacentStep, [{ type: "press", cellIndex: 15 }]);
+const traceStep = perform(adjacentStep, [pressNumber(5)]);
 const cornerStep = perform(traceStep, [
-  { type: "beginTrace", cellIndices: [10, 5, 0, 4] },
+  { type: "beginTrace", cellIndices: [16, 20, 15] },
 ]);
-const freePlayProgress = perform(cornerStep, [pressNumber(10)]);
+const gapStep = perform(cornerStep, [pressNumber(11)]);
+const freePlayProgress = perform(gapStep, [pressNumber(14)]);
 const completed = completeTutorial(
-  perform(freePlayProgress, [12, 14, 15].map(pressNumber)),
+  perform(
+    freePlayProgress,
+    [15, 20, 21, 23, 24].flatMap((number): NumberSnakeTutorialAction[] => [
+      { type: "select", number },
+      pressNumber(number),
+    ]),
+  ),
 );
 
 afterEach(() => {
   cleanup();
+  vi.restoreAllMocks();
   vi.useRealTimers();
 });
 
@@ -75,9 +83,11 @@ function getScreen(): HTMLElement {
 function queryMessage(
   message: Pick<TutorialMessage, "headline"> | undefined,
 ): HTMLElement | null {
-  return within(getScreen()).queryByText(
-    (message?.headline ?? "").replaceAll("\n", " "),
-  );
+  return queryText(message?.headline);
+}
+
+function queryText(text: string | null | undefined): HTMLElement | null {
+  return within(getScreen()).queryByText((text ?? "").replaceAll("\n", " "));
 }
 
 function getCell(row: number, column: number): HTMLButtonElement {
@@ -86,12 +96,47 @@ function getCell(row: number, column: number): HTMLButtonElement {
   });
 }
 
-function listCuedCells(kind: "hint" | "choice" = "hint"): string[] {
+function listCuedCells(kind: "hint" | "choice" | "route" = "hint"): string[] {
   return Array.from(
     getScreen().querySelectorAll(`[data-cell-cue="${kind}"]`),
     (cue) =>
       cue.closest("button")?.getAttribute("aria-label")?.split(" ")[0] ?? "",
   );
+}
+
+/** 盤面の1マスを、縦横 10px とみなす。 */
+function mockBoardRect(): void {
+  vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue(
+    new DOMRect(0, 0, 50, 50),
+  );
+}
+
+type CellPosition = readonly [row: number, column: number];
+
+function pressDown([row, column]: CellPosition): void {
+  fireEvent.pointerDown(getCell(row, column), {
+    pointerId: 1,
+    isPrimary: true,
+    clientX: column * 10 - 5,
+    clientY: row * 10 - 5,
+  });
+}
+
+function moveTo([row, column]: CellPosition): void {
+  fireEvent.pointerMove(getCell(row, column), {
+    pointerId: 1,
+    isPrimary: true,
+    clientX: column * 10 - 5,
+    clientY: row * 10 - 5,
+  });
+}
+
+function trace(start: CellPosition, ...cells: CellPosition[]): void {
+  pressDown(start);
+  for (const cell of cells) {
+    moveTo(cell);
+  }
+  fireEvent.pointerUp(getCell(...start), { pointerId: 1, isPrimary: true });
 }
 
 function advanceTime(ms: number): void {
@@ -130,10 +175,8 @@ describe("NumberSnakeTutorial", () => {
     });
 
     test("何をするパズルかの一文と、解き終えた盤面を押せないまま見せること", () => {
-      const purpose = within(getScreen()).queryByText(
-        intro.purpose.replaceAll("\n", " "),
-      );
-      const cell = getCell(1, 3);
+      const purpose = queryText(intro.purpose);
+      const cell = getCell(5, 3);
 
       expect(purpose).not.toBeNull();
       expect(cell.textContent).toBe("2");
@@ -146,9 +189,9 @@ describe("NumberSnakeTutorial", () => {
       );
       advanceTime(0);
 
-      expect(getCell(1, 3).textContent).toBe("");
+      expect(getCell(5, 3).textContent).toBe("");
       expect(queryMessage(steps[0]?.message)).not.toBeNull();
-      expect(listCuedCells()).toEqual(["1行3列"]);
+      expect(listCuedCells()).toEqual(["5行3列"]);
     });
   });
 
@@ -158,7 +201,7 @@ describe("NumberSnakeTutorial", () => {
     });
 
     test("数字を置くと、つながったのを見せてから次の一言と印に替えること", () => {
-      fireEvent.click(getCell(1, 3));
+      fireEvent.click(getCell(5, 3));
       const messageWhileLingering = queryMessage(steps[0]?.message);
       advanceTime(nextStepCueDelayMs);
 
@@ -167,12 +210,21 @@ describe("NumberSnakeTutorial", () => {
       expect(listCuedCells()).toEqual([]);
     });
 
+    test("置いた直後にもう一度押しても、盤面を変えずに、次の手順の一言へ替えること", () => {
+      fireEvent.click(getCell(5, 3));
+      fireEvent.click(getCell(5, 3));
+
+      expect(getCell(5, 3).textContent).toBe("2");
+      expect(queryMessage(steps[1]?.message)).not.toBeNull();
+      expect(queryMessage(steps[1]?.redirection)).toBeNull();
+    });
+
     test("手順に無いマスを押すと、盤面を変えずに、押すマスの印を濃くし直し、今の手順ですることを言うこと", () => {
-      fireEvent.click(getCell(4, 1));
+      fireEvent.click(getCell(1, 1));
 
       const recall = getScreen().querySelector('[data-tutorial-cue="recall"]');
 
-      expect(getCell(4, 1).textContent).toBe("");
+      expect(getCell(1, 1).textContent).toBe("");
       expect(recall).not.toBeNull();
       expect(queryMessage(steps[0]?.redirection)).not.toBeNull();
     });
@@ -188,49 +240,96 @@ describe("NumberSnakeTutorial", () => {
       advanceTime(idleHintDelayMs);
 
       expect(cuedAtFirst).toEqual([]);
-      expect(listCuedCells()).toEqual(["2行3列"]);
+      expect(listCuedCells()).toEqual(["3行2列"]);
     });
   });
 
   describe("なぞる手順の場合", () => {
     beforeEach(() => {
+      mockBoardRect();
       renderTutorial(traceStep);
     });
 
     test("なぞって着くマスだけに、指を出さない印を付けること", () => {
       expect(listCuedCells("choice")).toEqual(["3行1列"]);
       expect(listCuedCells()).toEqual([]);
+      expect(listCuedCells("route")).toEqual([]);
     });
 
-    test("始まりの数字を押すと、選んでいる数字を変えずに、なぞることを言うこと", () => {
-      fireEvent.click(getCell(3, 3));
+    test("手が止まったら、押す印を出さずに、続きを置き始める数字から道をなぞって見せること", () => {
+      advanceTime(idleHintDelayMs);
+
+      expect(listCuedCells("route")).toEqual(["4行2列"]);
+      expect(listCuedCells()).toEqual([]);
+    });
+
+    test("始まりの数字を押すと、選んでいる数字を変えずに、なぞることを言って道を見せること", () => {
+      fireEvent.click(getCell(4, 2));
 
       const selected = within(getScreen()).getByRole("button", {
         pressed: true,
       });
 
-      expect(selected.textContent).toBe("6");
+      expect(selected.textContent).toBe("7");
       expect(queryMessage(steps[2]?.redirection)).not.toBeNull();
+      expect(listCuedCells("route")).toEqual(["4行2列"]);
+    });
+
+    test("9へまっすぐなぞって何も置けなければ、空いているマスを通ることを言って道を見せること", () => {
+      trace([4, 2], [3, 1]);
+
+      expect(queryText("空いているマスを通ると数字を置けます")).not.toBeNull();
+      expect(listCuedCells("route")).toEqual(["4行2列"]);
+    });
+
+    test("途中まで置いて手が止まったら、置いた数字から先のことを言い、そこから道を見せること", () => {
+      trace([4, 2], [5, 1]);
+      advanceTime(idleHintDelayMs);
+
+      expect(
+        queryText("7から空いているマスを1つ通って\n9までなぞります"),
+      ).not.toBeNull();
+      expect(listCuedCells("route")).toEqual(["5行1列"]);
+    });
+
+    test("なぞっている間に続く数字が離れても、指を離すまで外す印を出さないこと", () => {
+      pressDown([4, 2]);
+      moveTo([4, 1]);
+      moveTo([5, 1]);
+      const cuedWhileTracing = listCuedCells();
+      fireEvent.pointerUp(getCell(4, 2), { pointerId: 1, isPrimary: true });
+
+      expect(cuedWhileTracing).toEqual([]);
+      expect(listCuedCells()).toEqual(["5行1列"]);
+      expect(queryText("8と9が離れています")).not.toBeNull();
     });
   });
 
   describe("置くマスを2つから選ぶ手順の場合", () => {
-    beforeEach(() => {
-      renderTutorial(cornerStep);
-    });
+    const choiceCases = [
+      ["角を残さない方を選ぶ手順", cornerStep, ["1行1列", "1行2列"]],
+      ["見えている数字まで届く方を選ぶ手順", gapStep, ["2行3列", "4行4列"]],
+    ] as const;
 
-    test("両方のマスに、指を出さない印を付けること", () => {
-      expect(listCuedCells("choice")).toEqual(["4行1列", "4行2列"]);
-      expect(listCuedCells()).toEqual([]);
-    });
+    test.each(choiceCases)(
+      "%sでは、両方のマスに、指を出さない印を付けること",
+      (_, progress, cells) => {
+        renderTutorial(progress);
+
+        expect(listCuedCells("choice")).toEqual(cells);
+        expect(listCuedCells()).toEqual([]);
+      },
+    );
 
     test("角を残す方に置くと、起きたことを言い、外す数字を指すこと", () => {
-      fireEvent.click(getCell(4, 2));
+      renderTutorial(cornerStep);
+
+      fireEvent.click(getCell(1, 2));
 
       expect(
-        queryMessage({ headline: "左下の角に入る数字が無くなります" }),
+        queryMessage({ headline: "左上の角に入る数字が無くなります" }),
       ).not.toBeNull();
-      expect(listCuedCells()).toEqual(["4行2列"]);
+      expect(listCuedCells()).toEqual(["1行2列"]);
     });
   });
 
@@ -240,10 +339,10 @@ describe("NumberSnakeTutorial", () => {
     });
 
     test("離れている数字を言い、外す数字を指すこと", () => {
-      const message = queryMessage({ headline: "3と4が離れています" });
+      const message = queryMessage({ headline: "4と5が離れています" });
 
       expect(message).not.toBeNull();
-      expect(listCuedCells()).toEqual(["2行2列"]);
+      expect(listCuedCells()).toEqual(["4行1列"]);
     });
   });
 
@@ -278,7 +377,7 @@ describe("NumberSnakeTutorial", () => {
     test("覚えたルールを振り返り、開いていたレベルを始められること", () => {
       const message = queryMessage(completion.home);
       const rule = within(getScreen()).queryByText(
-        "全部のマスに数字が1つずつ入ります",
+        "全部のマスに数字を1つずつ入れます",
       );
       fireEvent.click(
         within(getScreen()).getByRole("button", { name: "レベル 1を遊ぶ" }),

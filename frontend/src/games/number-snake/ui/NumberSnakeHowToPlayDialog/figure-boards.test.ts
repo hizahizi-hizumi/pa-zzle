@@ -1,5 +1,9 @@
+import { difficultyLevels } from "@/games/difficulty";
 import { createNumberSnakeSymmetryKey } from "@/games/number-snake/problem/generation/likeness";
-import { numberSnakeBoardSizes } from "@/games/number-snake/problem/problem";
+import {
+  listNumberSnakePoolEntries,
+  toNumberSnakePooledProblem,
+} from "@/games/number-snake/problem/problem-pool";
 import { isNumberSnakeSolved } from "@/games/number-snake/puzzle/rules";
 import { numberSnakeTutorial } from "@/games/number-snake/tutorial/tutorial";
 import {
@@ -31,11 +35,23 @@ describe("遊び方の盤面", () => {
     expect(keys).not.toContain(createNumberSnakeSymmetryKey(tutorialBoard));
   });
 
-  test("チュートリアルの盤面とともに、問題集に無い大きさで、どの問題とも重ならないこと", () => {
-    const sizes = new Set<number>(numberSnakeBoardSizes);
-    const overlapping = [tutorialBoard, ...numberSnakeHowToPlayBoards].filter(
-      ({ size }) => sizes.has(size),
-    );
+  test("チュートリアルの盤面とともに、向きと数字の順をそろえても、問題集のどの問題とも重ならないこと", () => {
+    const shownBoards = [tutorialBoard, ...numberSnakeHowToPlayBoards];
+    const sizes = new Set(shownBoards.map(({ size }) => size));
+    const shownKeys = new Set(shownBoards.map(createNumberSnakeSymmetryKey));
+
+    const overlapping = difficultyLevels
+      .flatMap(({ id: difficulty }) =>
+        listNumberSnakePoolEntries(difficulty).map(
+          (entry) =>
+            toNumberSnakePooledProblem(entry, difficulty).problem.board,
+        ),
+      )
+      .filter(
+        (board) =>
+          sizes.has(board.size) &&
+          shownKeys.has(createNumberSnakeSymmetryKey(board)),
+      );
 
     expect(overlapping).toEqual([]);
   });

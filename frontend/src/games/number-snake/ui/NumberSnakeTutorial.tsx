@@ -2,6 +2,7 @@ import {
   type ReactNode,
   useCallback,
   useEffect,
+  useMemo,
   useRef,
   useState,
 } from "react";
@@ -21,16 +22,22 @@ import {
   findNumberSnakeOperation,
   type NumberSnakeOperation,
 } from "@/games/number-snake/play/use-number-snake-play";
+import { getNumberSnakeCellPosition } from "@/games/number-snake/puzzle/board";
 import {
   findNumberSnakeTutorialHint,
   findNumberSnakeTutorialStepMistake,
   findNumberSnakeTutorialViolationFixCellIndex,
   getNumberSnakeTutorialProgressRatio,
+  getNumberSnakeTutorialRedirection,
   getNumberSnakeTutorialStepCellIndex,
+  getNumberSnakeTutorialStepMessage,
+  hasNumberSnakeTutorialEmptyTrace,
+  listNumberSnakeTutorialTraceCellIndices,
   NUMBER_SNAKE_TUTORIAL_PROGRESS_STEP_COUNT,
   type NumberSnakeTutorialAction,
   type NumberSnakeTutorialBoardState,
   type NumberSnakeTutorialRuleId,
+  type NumberSnakeTutorialStep,
   numberSnakeTutorial,
 } from "@/games/number-snake/tutorial/tutorial";
 import { NumberSnakeClearAnimation } from "@/games/number-snake/ui/board/clear/NumberSnakeClearAnimation";
@@ -46,6 +53,7 @@ import {
   getTutorialSituation,
   performTutorialAction,
   startTutorial,
+  type TutorialMessage,
   type TutorialProgress,
 } from "@/games/tutorial";
 
@@ -67,6 +75,23 @@ const IDLE_HINT_DELAY_MS = 4000;
 
 const goalBoardState = numberSnakeTutorial.goal();
 
+/** 始まりのマスから見た、道のマスの位置。 */
+function toCueRoute(
+  size: number,
+  cellIndices: readonly number[],
+): readonly { x: number; y: number }[] {
+  const positions = cellIndices.map((cellIndex) =>
+    getNumberSnakeCellPosition(size, cellIndex),
+  );
+  const [start] = positions;
+  return start
+    ? positions.map(({ row, column }) => ({
+        x: column - start.column,
+        y: row - start.row,
+      }))
+    : [];
+}
+
 export function NumberSnakeTutorial({
   open,
   playStart,
@@ -82,6 +107,7 @@ export function NumberSnakeTutorial({
     /** 続けて押されても応え直すよう、押されるたびに増やす。 */
     id: number;
     progress: NumberSnakeTutorialProgress;
+    operation: NumberSnakeTutorialStep["operation"];
   } | null>(null);
   const [idleProgress, setIdleProgress] =
     useState<NumberSnakeTutorialProgress | null>(null);
@@ -136,22 +162,37 @@ export function NumberSnakeTutorial({
     hintRequestable && hintRequestedProgress === progress
       ? findNumberSnakeTutorialHint(boardState)
       : null;
+  // なぞる指の下に、外す印を出さない。
   const violationFixCellIndex =
-    playing && progress.violated
+    playing && progress.violated && session.trace === null
       ? findNumberSnakeTutorialViolationFixCellIndex(situation, boardState)
       : null;
   const fixCellIndex = violationFixCellIndex ?? stepMistake?.cellIndex ?? null;
   const stepMark =
     playing && !lingering && fixCellIndex === null ? step?.mark : null;
+  const recalled = recall?.progress === progress ? recall : null;
+  const recallId = recalled?.id ?? null;
+  const showsTraceRoute =
+    step?.operation === "trace" && searching && (idle || recalled !== null);
+  const traceCellIndices = useMemo(
+    () =>
+      step !== null && showsTraceRoute
+        ? listNumberSnakeTutorialTraceCellIndices(step, boardState)
+        : [],
+    [step, boardState, showsTraceRoute],
+  );
+  const traceRoute = useMemo(
+    () => toCueRoute(session.problem.board.size, traceCellIndices),
+    [session.problem.board.size, traceCellIndices],
+  );
   const stepCellIndex =
-    step !== null && (stepMark?.type === "answer" || idle)
+    step?.operation === "press" && (stepMark?.type === "answer" || idle)
       ? getNumberSnakeTutorialStepCellIndex(step, boardState)
       : null;
   const pointedCellIndex = fixCellIndex ?? hint?.cellIndex ?? stepCellIndex;
   const outlinedCellIndices = (stepMark?.cellIndices ?? []).filter(
     (cellIndex) => cellIndex !== pointedCellIndex,
   );
-  const recallId = recall?.progress === progress ? recall.id : null;
 
   function listSpotlitCellIndices(): readonly number[] {
     if (hint) {
@@ -199,15 +240,29 @@ export function NumberSnakeTutorial({
     if (previous.phase !== "playing") {
       return;
     }
+    // なぞりの続きは、手順を終えて切ったなぞりの残りのことがあるので、新しい操作とみなさない。
+    const continuesTrace =
+      action.type === "extendTrace" || action.type === "endTrace";
+    // 余韻の間の操作を次の手順に当てると、次の一言を読む前に応えてしまうので、次の一言へ替えるだけにする。
+    if (lingering && !continuesTrace) {
+      setLingerEndedProgress(progress);
+      return;
+    }
     const next = performTutorialAction(numberSnakeTutorial, previous, action);
+    const tracedNothing =
+      action.type === "endTrace" &&
+      hasNumberSnakeTutorialEmptyTrace(previous.boardState);
+    if (tracedNothing || (next === previous && !continuesTrace)) {
+      setRecall((current) => ({
+        id: (current?.id ?? 0) + 1,
+        progress: next,
+        operation:
+          action.type === "press" || action.type === "select"
+            ? "press"
+            : "trace",
+      }));
+    }
     if (next === previous) {
-      // なぞりの続きは、手順を終えて切ったなぞりの残りなので、手順に無い操作とみなさない。
-      if (action.type !== "extendTrace" && action.type !== "endTrace") {
-        setRecall((current) => ({
-          id: (current?.id ?? 0) + 1,
-          progress: previous,
-        }));
-      }
       return;
     }
     if (next.stepIndex !== previous.stepIndex) {
@@ -255,6 +310,7 @@ export function NumberSnakeTutorial({
     const cellIndices = new Set([
       ...spotlitCellIndices,
       ...outlinedCellIndices,
+      ...traceCellIndices.slice(0, 1),
       ...[pointedCellIndex, placedCellIndex].filter(
         (cellIndex) => cellIndex !== null,
       ),
@@ -267,9 +323,10 @@ export function NumberSnakeTutorial({
           aria-hidden="true"
           className="pointer-events-none absolute inset-0"
         >
+          {/* マスの角を通る、ほかの数字の線を抜かない。 */}
           <TutorialSpotlight
             active={spotlitCellIndices.includes(cellIndex)}
-            className="inset-0"
+            className="inset-0 rounded-[26%]"
           />
           {cellIndex === placedCellIndex && (
             <span
@@ -279,6 +336,18 @@ export function NumberSnakeTutorial({
               <TutorialCue
                 kind="acknowledgement"
                 id={boardState.moveCount}
+                ground="light"
+              />
+            </span>
+          )}
+          {cellIndex === traceCellIndices[0] && (
+            <span data-cell-cue="route" className="absolute inset-0">
+              <TutorialCue
+                kind="pointer"
+                placement="center"
+                outlined={false}
+                route={traceRoute}
+                recallId={recallId}
                 ground="light"
               />
             </span>
@@ -317,15 +386,28 @@ export function NumberSnakeTutorial({
       }
     : { entry: "play", onReturnToPlay: handleClose };
 
+  // なぞる指が通り過ぎるだけの間は、離れた数字を言葉で知らせない。
+  const violationSettled = session.trace === null;
+
+  function getStepMessage(): TutorialMessage | null {
+    if (lingering) {
+      return shownStep?.message ?? null;
+    }
+    if (!playing || step === null || (progress.violated && violationSettled)) {
+      return null;
+    }
+    return recalled
+      ? getNumberSnakeTutorialRedirection(step, boardState, recalled.operation)
+      : getNumberSnakeTutorialStepMessage(step, boardState);
+  }
+
   const message =
     hint?.message ??
     stepMistake?.message ??
-    (recallId !== null && !progress.violated ? step?.redirection : null) ??
-    (lingering ? shownStep?.message : null) ??
+    getStepMessage() ??
     getTutorialMessage(numberSnakeTutorial, progress, {
       entry: finish.entry,
-      // なぞる指が通り過ぎるだけの間は、離れた数字を言葉で知らせない。
-      violationSettled: session.trace === null,
+      violationSettled,
     });
 
   function renderBoard({
