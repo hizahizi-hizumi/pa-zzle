@@ -6,7 +6,7 @@ import {
 } from "@/games/loop-puzzle/puzzle/clues";
 import type { LoopPuzzleEdgeStates } from "@/games/loop-puzzle/puzzle/edge-state";
 import {
-  isSingleLoopPuzzleLoop,
+  getLoopPuzzleLineShape,
   listLoopPuzzleBranchingDots,
 } from "@/games/loop-puzzle/puzzle/loop";
 
@@ -14,8 +14,8 @@ export type LoopPuzzleBoardStatus = {
   /** マスの番号の順。数字の無いマスは `null`。 */
   clueStates: readonly (LoopPuzzleClueState | null)[];
   branchingDots: readonly number[];
-  /** 数字は全部合っているのに、線が1つの輪になっていない。 */
-  onlyLoopUnfinished: boolean;
+  /** 数字が全部合い、途切れも枝分かれも無いのに、輪が2つ以上に分かれている。 */
+  splitIntoLoops: boolean;
 };
 
 export function isLoopPuzzleSolved(
@@ -24,7 +24,7 @@ export function isLoopPuzzleSolved(
 ): boolean {
   return (
     isEveryLoopPuzzleClueMatched(board, edgeStates) &&
-    isSingleLoopPuzzleLoop(board, edgeStates)
+    getLoopPuzzleLineShape(board, edgeStates) === "one-loop"
   );
 }
 
@@ -37,8 +37,8 @@ export function inspectLoopPuzzleBoard(
       getLoopPuzzleClueState(board, edgeStates, cell),
     ),
     branchingDots: listLoopPuzzleBranchingDots(board, edgeStates),
-    onlyLoopUnfinished:
+    splitIntoLoops:
       isEveryLoopPuzzleClueMatched(board, edgeStates) &&
-      !isSingleLoopPuzzleLoop(board, edgeStates),
+      getLoopPuzzleLineShape(board, edgeStates) === "many-loops",
   };
 }

@@ -50,7 +50,7 @@ describe("ルールの例", () => {
   test("輪の例のうち、輪が1つの例だけを輪が仕上がった姿にすること", () => {
     const finished = loopFigures.map(
       ({ board, edgeStates }) =>
-        !inspectLoopPuzzleBoard(board, edgeStates).onlyLoopUnfinished,
+        !inspectLoopPuzzleBoard(board, edgeStates).splitIntoLoops,
     );
 
     expect(finished).toEqual([true, false]);

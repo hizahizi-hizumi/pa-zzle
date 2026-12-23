@@ -7,7 +7,7 @@ import {
 } from "@/games/loop-puzzle/puzzle/grid";
 import {
   createLoopPuzzleEnclosingLines,
-  isSingleLoopPuzzleLoop,
+  getLoopPuzzleLineShape,
   listLoopPuzzleBranchingDots,
   listLoopPuzzleLoopEdges,
 } from "@/games/loop-puzzle/puzzle/loop";
@@ -84,18 +84,18 @@ function createRandomLines(random: ProblemRandom) {
   return { target, edgeStates };
 }
 
-describe("isSingleLoopPuzzleLoop", () => {
+describe("getLoopPuzzleLineShape", () => {
   test.each([
-    ["1マスを囲む輪", drawAround("#..", "...", "..."), true],
-    ["曲がった輪", drawAround("##.", "#..", "###"), true],
-    ["離れた2つの輪", drawAround("#..", "...", "..#"), false],
-    ["内側にもう1つ輪がある輪", drawAround("###", "#.#", "###"), false],
-    ["1つの点で触れる2つの輪", drawAround("#..", ".#.", "..."), false],
-    ["線の無い盤", drawAround("...", "...", "..."), false],
-    ["1か所切れた線", drawAround("#..", "...", "...").with(0, "cross"), false],
-    ["輪から出た線", drawAround("#..", "...", "...").with(1, "line"), false],
+    ["1マスを囲む輪", drawAround("#..", "...", "..."), "one-loop"],
+    ["曲がった輪", drawAround("##.", "#..", "###"), "one-loop"],
+    ["離れた2つの輪", drawAround("#..", "...", "..#"), "many-loops"],
+    ["内側にもう1つ輪がある輪", drawAround("###", "#.#", "###"), "many-loops"],
+    ["1つの点で触れる2つの輪", drawAround("#..", ".#.", "..."), "open"],
+    ["線の無い盤", drawAround("...", "...", "..."), "none"],
+    ["1か所切れた線", drawAround("#..", "...", "...").with(0, "cross"), "open"],
+    ["輪から出た線", drawAround("#..", "...", "...").with(1, "line"), "open"],
   ] as const)("%s を判定すること", (_, edgeStates, expected) => {
-    const result = isSingleLoopPuzzleLoop(grid, edgeStates);
+    const result = getLoopPuzzleLineShape(grid, edgeStates);
 
     expect(result).toBe(expected);
   });
@@ -110,8 +110,9 @@ describe("isSingleLoopPuzzleLoop", () => {
     );
 
     test("つながった点の組をまとめる別の数え方と、いつも一致すること", () => {
-      const results = samples.map(({ target, edgeStates }) =>
-        isSingleLoopPuzzleLoop(target, edgeStates),
+      const results = samples.map(
+        ({ target, edgeStates }) =>
+          getLoopPuzzleLineShape(target, edgeStates) === "one-loop",
       );
 
       expect(results).toEqual(expected);

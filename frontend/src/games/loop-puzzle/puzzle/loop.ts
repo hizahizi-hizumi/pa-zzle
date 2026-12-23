@@ -57,21 +57,27 @@ function traceLoopDots(
   return dots;
 }
 
-/** 引いた線の全部が、枝分かれも行き止まりも無い1つの輪になっているか。 */
-export function isSingleLoopPuzzleLoop(
+/** 引いた線の作る形。どこかで途切れるか枝分かれしていれば `open`。 */
+export type LoopPuzzleLineShape = "none" | "open" | "one-loop" | "many-loops";
+
+export function getLoopPuzzleLineShape(
   grid: LoopPuzzleGrid,
   edgeStates: LoopPuzzleEdgeStates,
-): boolean {
+): LoopPuzzleLineShape {
   const linkedDots = listLinkedDots(grid, edgeStates);
   const usedDots = linkedDots.flatMap((linked, dot) =>
     linked.length > 0 ? [dot] : [],
   );
   const [start] = usedDots;
-  return (
-    start !== undefined &&
-    usedDots.every((dot) => linkedDots[dot]?.length === LOOP_LINES_PER_DOT) &&
-    traceLoopDots(linkedDots, start).length === usedDots.length
-  );
+  if (start === undefined) {
+    return "none";
+  }
+  if (usedDots.some((dot) => linkedDots[dot]?.length !== LOOP_LINES_PER_DOT)) {
+    return "open";
+  }
+  return traceLoopDots(linkedDots, start).length === usedDots.length
+    ? "one-loop"
+    : "many-loops";
 }
 
 /** 線は1つの輪になっているものとして、輪の線を、いちばん上の左の点から右へ回る順に並べる。 */

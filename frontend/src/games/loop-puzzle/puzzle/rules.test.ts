@@ -108,7 +108,12 @@ describe("inspectLoopPuzzleBoard", () => {
 
   const unfinishedLoopCases = [
     ["数字は全部合うが、輪が2つある盤", board, twoLoops, true],
-    ["数字は全部合うが、線が切れている盤", board, twoLoops.with(0, null), true],
+    [
+      "数字は全部合うが、線が切れている盤",
+      board,
+      twoLoops.with(0, null),
+      false,
+    ],
     [
       "輪は1つに閉じているが、線の足りない数字がある盤",
       board,
@@ -130,11 +135,11 @@ describe("inspectLoopPuzzleBoard", () => {
   ] as const;
 
   test.each(unfinishedLoopCases)(
-    "%s で、輪だけが仕上がっていないかを判定すること",
+    "%s で、輪が分かれていることだけが残っているかを判定すること",
     (_, target, edgeStates, expected) => {
       const status = inspectLoopPuzzleBoard(target, edgeStates);
 
-      expect(status.onlyLoopUnfinished).toBe(expected);
+      expect(status.splitIntoLoops).toBe(expected);
     },
   );
 
@@ -158,7 +163,7 @@ describe("inspectLoopPuzzleBoard", () => {
         null,
       ],
       branchingDots: [1],
-      onlyLoopUnfinished: false,
+      splitIntoLoops: false,
     });
   });
 });
