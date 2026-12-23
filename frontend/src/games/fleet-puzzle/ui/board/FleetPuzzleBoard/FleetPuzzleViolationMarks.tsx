@@ -9,6 +9,8 @@ type FleetPuzzleViolationMarksProps = {
 };
 
 const SPAN_TICK = 0.12;
+const SPAN_LINE_WIDTH = 0.07;
+const SPAN_HALO_WIDTH = 0.05;
 
 /** くっついた船には触れ合う点に✕を、長すぎる船には続いたマスの数を添えた寸法の線を付ける。 */
 export function FleetPuzzleViolationMarks({
@@ -21,6 +23,45 @@ export function FleetPuzzleViolationMarks({
   );
   return (
     <g strokeLinecap="round">
+      {overlongRuns.map(function renderSpan(run) {
+        const { from, to, label, vertical } = getLengthSpan(size, run, [
+          ...touchingPoints.values(),
+        ]);
+        const tick = vertical
+          ? `m${-SPAN_TICK} 0h${SPAN_TICK * 2}`
+          : `m0 ${-SPAN_TICK}v${SPAN_TICK * 2}`;
+        const path = `M${from.x} ${from.y}L${to.x} ${to.y}M${from.x} ${from.y}${tick}M${to.x} ${to.y}${tick}`;
+        return (
+          <g key={run.join(",")} data-violation-mark="overlong">
+            {/* 赤は海と明るさがほとんど変わらないので、白い縁で見分けさせる。 */}
+            <path
+              d={path}
+              className="fill-none stroke-(--sea-alert-ink)"
+              strokeWidth={SPAN_LINE_WIDTH + SPAN_HALO_WIDTH * 2}
+            />
+            <path
+              d={path}
+              className="fill-none stroke-(--sea-alert)"
+              strokeWidth={SPAN_LINE_WIDTH}
+            />
+            <g transform={`translate(${label.x} ${label.y})`}>
+              <circle
+                r={0.23 + SPAN_HALO_WIDTH}
+                className="fill-(--sea-alert-ink)"
+              />
+              <circle r={0.23} className="fill-(--sea-alert)" />
+              <text
+                textAnchor="middle"
+                dominantBaseline="central"
+                fontSize={0.34}
+                className="fill-(--sea-alert-ink) font-bold"
+              >
+                {run.length}
+              </text>
+            </g>
+          </g>
+        );
+      })}
       {[...touchingPoints].map(([key, { x, y }]) => (
         <g
           key={key}
@@ -35,34 +76,6 @@ export function FleetPuzzleViolationMarks({
           />
         </g>
       ))}
-      {overlongRuns.map(function renderSpan(run) {
-        const { from, to, vertical } = getLengthSpan(size, run);
-        const tick = vertical
-          ? `m${-SPAN_TICK} 0h${SPAN_TICK * 2}`
-          : `m0 ${-SPAN_TICK}v${SPAN_TICK * 2}`;
-        return (
-          <g key={run.join(",")} data-violation-mark="overlong">
-            <path
-              d={`M${from.x} ${from.y}L${to.x} ${to.y}M${from.x} ${from.y}${tick}M${to.x} ${to.y}${tick}`}
-              className="fill-none stroke-(--sea-alert)"
-              strokeWidth={0.07}
-            />
-            <g
-              transform={`translate(${(from.x + to.x) / 2} ${(from.y + to.y) / 2})`}
-            >
-              <circle r={0.23} className="fill-(--sea-alert)" />
-              <text
-                textAnchor="middle"
-                dominantBaseline="central"
-                fontSize={0.34}
-                className="fill-(--sea-alert-ink) font-bold"
-              >
-                {run.length}
-              </text>
-            </g>
-          </g>
-        );
-      })}
     </g>
   );
 }

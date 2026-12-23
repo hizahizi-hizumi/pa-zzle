@@ -120,34 +120,76 @@ export function getTouchingPoint(
 
 const SPAN_GAP = 0.14;
 const SPAN_END_INSET = 0.12;
+/** 数の丸と✕の丸が重ならない、中心どうしの間。 */
+const LABEL_CLEARANCE = 0.5;
+const LABEL_STEP = 0.5;
 
 export type LengthSpan = {
   from: BoardPoint;
   to: BoardPoint;
+  /** 続いたマスの数を添える所。 */
+  label: BoardPoint;
   vertical: boolean;
 };
 
-/** 続いた船のマスの長さを示す線。船の上（縦の船は左）に添え、盤の縁に接する船だけ反対側に添える。 */
+/**
+ * 続いた船のマスの長さを示す線。船の上（縦の船は左）に添える。
+ * 盤の縁に接する船と、そちらでほかの船がくっついている船は、反対側に添える。
+ * 両側でくっついていれば、✕を避けて数をずらす。
+ */
 export function getLengthSpan(
   size: number,
   run: readonly number[],
+  touchingPoints: readonly BoardPoint[] = [],
 ): LengthSpan {
   const start = getCellCenter(size, run[0] ?? 0);
   const end = getCellCenter(size, run.at(-1) ?? 0);
   const vertical = start.x === end.x;
-  const cross = vertical ? start.x : start.y;
-  const offset = 0.5 + SPAN_GAP;
-  const side = cross - offset < 0 ? cross + offset : cross - offset;
+  const [first, last, cross] = vertical
+    ? [start.y, end.y, start.x]
+    : [start.x, end.x, start.y];
+
+  function toPoint(along: number, across: number): BoardPoint {
+    return vertical ? { x: across, y: along } : { x: along, y: across };
+  }
+
+  /** 船のその側の縁で、ほかの船が触れている所。船に沿った位置で返す。 */
+  function listTouches(direction: -1 | 1): number[] {
+    const edge = cross + direction * 0.5;
+    return touchingPoints
+      .map(({ x, y }) => (vertical ? [y, x] : [x, y]) as [number, number])
+      .filter(
+        ([along, across]) =>
+          across === edge && along >= first - 0.5 && along <= last + 0.5,
+      )
+      .map(([along]) => along);
+  }
+
+  const sides = ([-1, 1] as const)
+    .filter((direction) => {
+      const edge = cross + direction * 0.5;
+      return edge > 0 && edge < size;
+    })
+    .map((direction) => ({ direction, touches: listTouches(direction) }));
+  const { direction, touches } = sides.find(
+    (side) => side.touches.length === 0,
+  ) ??
+    sides[0] ?? { direction: 1, touches: [] };
+  const middle = (first + last) / 2;
+  const labelPositions = Array.from(
+    { length: (last - first) / LABEL_STEP + 1 },
+    (_, index) => first + index * LABEL_STEP,
+  ).sort((left, right) => Math.abs(left - middle) - Math.abs(right - middle));
+  const labelAlong =
+    labelPositions.find((along) =>
+      touches.every((touch) => Math.abs(touch - along) >= LABEL_CLEARANCE),
+    ) ?? middle;
+  const across = cross + direction * (0.5 + SPAN_GAP);
   const reach = 0.5 - SPAN_END_INSET;
-  return vertical
-    ? {
-        from: { x: side, y: start.y - reach },
-        to: { x: side, y: end.y + reach },
-        vertical,
-      }
-    : {
-        from: { x: start.x - reach, y: side },
-        to: { x: end.x + reach, y: side },
-        vertical,
-      };
+  return {
+    from: toPoint(first - reach, across),
+    to: toPoint(last + reach, across),
+    label: toPoint(labelAlong, across),
+    vertical,
+  };
 }

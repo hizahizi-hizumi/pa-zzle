@@ -1,6 +1,7 @@
 import {
   extendStraightStroke,
   findBoardTarget,
+  getLengthSpan,
   startStraightStroke,
 } from "@/games/fleet-puzzle/ui/board/board-geometry";
 
@@ -81,6 +82,41 @@ describe("extendStraightStroke", () => {
         axis,
         stroke: { cellIndices, firstNeighborIndex },
       });
+    },
+  );
+});
+
+describe("getLengthSpan", () => {
+  test.each([
+    ["縁に接しない横の船は、上", [12, 13, 14], [], 1.86, 3.5, false],
+    ["上の縁に接する横の船は、下", [1, 2, 3], [], 1.14, 2.5, false],
+    ["縁に接しない縦の船は、左", [7, 12, 17], [], 1.86, 2.5, true],
+    [
+      "上でくっついている船は、下",
+      [11, 12, 13],
+      [{ x: 2, y: 2 }],
+      3.14,
+      2.5,
+      false,
+    ],
+    [
+      "上が縁で下がくっついている船は、✕を避けて数をずらした下",
+      [1, 2, 3],
+      [{ x: 2.5, y: 1 }],
+      1.14,
+      2,
+      false,
+    ],
+  ] as const)(
+    "%sに添えること",
+    (_, run, touchingPoints, across, along, vertical) => {
+      const span = getLengthSpan(5, run, touchingPoints);
+
+      expect(span.vertical).toBe(vertical);
+      expect(vertical ? span.label.x : span.label.y).toBeCloseTo(across);
+      expect(vertical ? span.label.y : span.label.x).toBeCloseTo(along);
+      expect(vertical ? span.from.x : span.from.y).toBeCloseTo(across);
+      expect(vertical ? span.to.x : span.to.y).toBeCloseTo(across);
     },
   );
 });
