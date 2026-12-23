@@ -12,7 +12,7 @@ import {
   GoalPlayback,
 } from "@/games/skyscrapers/ui/SkyscrapersHowToPlayDialog/GoalPlayback";
 
-const { GOAL_START_HOLD_MS, GOAL_BUILD_INTERVAL_MS } = _private;
+const { getStepDelayMs } = _private;
 
 const animate = vi.fn(() => ({
   cancel: vi.fn(),
@@ -39,10 +39,13 @@ function advanceTime(ms: number): void {
 
 /** 1棟建てた描画で次の1棟の時間を計り始めるので、まとめて進めずに1棟ずつ進める。 */
 function advanceUntilBuilt(count: number): void {
-  advanceTime(GOAL_START_HOLD_MS);
-  for (let built = 1; built < count; built += 1) {
-    advanceTime(GOAL_BUILD_INTERVAL_MS);
+  for (let built = 0; built < count; built += 1) {
+    advanceTime(getStepDelayMs(built));
   }
+}
+
+function countViewedClues(): number {
+  return document.querySelectorAll("[data-viewed]").length;
 }
 
 beforeEach(() => {
@@ -81,6 +84,17 @@ describe("GoalPlayback", () => {
       },
     );
 
+    test("建てる間は見ている数字を1つ光らせ、始まりと終わりには光らせないこと", () => {
+      const start = countViewedClues();
+      advanceUntilBuilt(5);
+      const building = countViewedClues();
+      fireEvent.click(screen.getByLabelText("街ができた姿まで飛ばす"));
+
+      const end = countViewedClues();
+
+      expect([start, building, end]).toEqual([0, 1, 0]);
+    });
+
     test("飛ばすと、全部建った街にして、見せ直せるようにすること", () => {
       // 飛ばす面は指とマウスだけで受け、読み上げには出さないので、名前で探す。
       fireEvent.click(screen.getByLabelText("街ができた姿まで飛ばす"));
@@ -118,7 +132,7 @@ describe("GoalPlayback", () => {
 
     test("始まりの街を見せてから、全部建った街を動かさず一度に見せること", () => {
       const before = countBuildings();
-      advanceTime(GOAL_START_HOLD_MS);
+      advanceTime(getStepDelayMs(0));
 
       const after = countBuildings();
 

@@ -31,38 +31,38 @@ describe("SkyscrapersHowToPlayDialog", () => {
     render(<SkyscrapersHowToPlayDialog open onClose={vi.fn()} />);
   });
 
-  test("ルールのタブで、外の数字の意味と同じ高さを並べないことを、できる形とできない形の例を添えて言うこと", () => {
+  test("ルールのタブで、見えるビルの数・違う高さ・数字の色の3つのルールを、触れる例を添えて言うこと", () => {
     const panel = getPanel("ルール");
 
     const headings = within(panel)
       .getAllByRole("heading", { level: 3 })
       .map((heading) => heading.textContent);
-    const figures = [
-      "2棟見える",
-      "3棟見える",
-      "全部違う高さ",
-      "同じ高さが並ぶ",
-    ];
+    const examples = within(panel).getAllByRole("button", {
+      name: "例を元に戻す",
+    });
 
     expect(headings).toEqual([
-      "外の数字はそこから見えるビルの数です。",
-      "どの行にもどの列にも同じ高さのビルは1つずつです。",
+      "外の数字と同じ数のビルがそこから見えるように建てます。",
+      "どの行にもどの列にも違う高さのビルを1つずつ建てます。",
+      "行や列に全部建つと合った数字は薄くなり合わない数字は赤くなります。",
     ]);
-    expect(
-      figures
-        .map((name) => within(panel).queryAllByRole("figure", { name }))
-        .map((found) => found.length),
-    ).toEqual([1, 1, 1, 1]);
+    expect(examples).toHaveLength(3);
   });
 
-  test("操作のタブを、建て方・やり直し・キーボードのまとまりに分けること", () => {
+  test("操作のタブを、建て方・数え方・メモ・やり直し・キーボードのまとまりに分けること", () => {
     openTab("操作");
 
     const headings = within(getPanel("操作"))
       .getAllByRole("heading", { level: 3 })
       .map((heading) => heading.textContent);
 
-    expect(headings).toEqual(["建て方", "やり直し", "キーボード"]);
+    expect(headings).toEqual([
+      "建て方",
+      "見えるビルを確かめる",
+      "メモ",
+      "やり直し",
+      "キーボード",
+    ]);
   });
 
   test("採点のタブで、満点と減点を score.ts の値から示すこと", () => {
