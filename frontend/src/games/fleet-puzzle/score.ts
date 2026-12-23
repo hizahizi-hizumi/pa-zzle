@@ -2,6 +2,7 @@ import type { FleetPuzzleSolveWorkload } from "@/games/fleet-puzzle/problem/prob
 import type { FleetPuzzleSessionResult } from "@/games/fleet-puzzle/session/session";
 import {
   calculateSpeedScore,
+  calculateTimeDeltaMs,
   createSpeedScoreRule,
   type PlayScore,
   type ScoreMaximums,
@@ -66,6 +67,16 @@ export function calculateFleetPuzzleSpeedScoreRule(
       singleLookaheadCount * FLEET_PUZZLE_SPEED_PER_SINGLE_LOOKAHEAD_MS +
       deepLookaheadCount * FLEET_PUZZLE_SPEED_PER_DEEP_LOOKAHEAD_MS,
     FLEET_PUZZLE_SPEED_ZERO_SCORE_RATIO,
+  );
+}
+
+export function calculateFleetPuzzleTimeDeltaMs({
+  elapsedMs,
+  workload,
+}: Pick<FleetPuzzlePlayScoreInput, "elapsedMs" | "workload">): number {
+  return calculateTimeDeltaMs(
+    elapsedMs,
+    calculateFleetPuzzleSpeedScoreRule(workload),
   );
 }
 

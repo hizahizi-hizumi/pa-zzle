@@ -19,10 +19,9 @@ import {
 } from "@/games/fleet-puzzle/problem/problem";
 import {
   calculateFleetPuzzlePlayScore,
-  calculateFleetPuzzleSpeedScoreRule,
+  calculateFleetPuzzleTimeDeltaMs,
 } from "@/games/fleet-puzzle/score";
 import type { FleetPuzzleSessionResult } from "@/games/fleet-puzzle/session/session";
-import { calculateTimeDeltaMs } from "@/games/score";
 import {
   isNonNegativeFiniteNumber,
   isNonNegativeInteger,
@@ -170,10 +169,10 @@ export function getFleetPuzzlePlayRecordTimeDelta(
   }
 
   const { workload, performance } = record.payload;
-  return calculateTimeDeltaMs(
-    performance.elapsedMs,
-    calculateFleetPuzzleSpeedScoreRule(workload),
-  );
+  return calculateFleetPuzzleTimeDeltaMs({
+    elapsedMs: performance.elapsedMs,
+    workload,
+  });
 }
 
 export type FleetPuzzlePlayRecordMetricId =

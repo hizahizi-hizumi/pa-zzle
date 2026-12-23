@@ -2,6 +2,7 @@ import type { FleetPuzzleSolveWorkload } from "@/games/fleet-puzzle/problem/prob
 import {
   calculateFleetPuzzlePlayScore,
   calculateFleetPuzzleSpeedScoreRule,
+  calculateFleetPuzzleTimeDeltaMs,
 } from "@/games/fleet-puzzle/score";
 import { getGameResultLevel } from "@/games/result";
 
@@ -38,6 +39,17 @@ describe("calculateFleetPuzzleSpeedScoreRule", () => {
       expect(rule).toEqual({ fullScoreMs, zeroScoreMs: fullScoreMs * 2 });
     },
   );
+});
+
+describe("calculateFleetPuzzleTimeDeltaMs", () => {
+  test("基準時間より速いクリアを負の差にすること", () => {
+    const delta = calculateFleetPuzzleTimeDeltaMs({
+      elapsedMs: lightFullScoreMs - 10_000,
+      workload: lightWorkload,
+    });
+
+    expect(delta).toBe(-10_000);
+  });
 });
 
 type PlayExample = { elapsedRatio: number; retractedShipCount: number };
