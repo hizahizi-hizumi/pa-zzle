@@ -21,7 +21,7 @@ import { isNonNegativeInteger, isRecordObject } from "@/lib/type-guards";
 /** 全部のピースが重ならずに枠へ入ればクリアなので、答えの置き方は持たない。 */
 export type PackingPuzzleProblem = PackingPuzzleBoard;
 
-/** identity の形を変えたら上げる。答えの格子と始めの向きだけで問題が決まるので、生成の手順を変えても問題は変わらない。 */
+/** 同じ identity から別の問題ができるようになったら上げる。問題は答えの格子と始めの向きだけで決まるので、候補の生成の手順を変えるだけなら上げない。 */
 export const PACKING_PUZZLE_GENERATOR_VERSION = "1";
 
 export const PACKING_PUZZLE_MAXIMUM_FRAME_LENGTH = 8;
@@ -117,6 +117,9 @@ export function assertPackingPuzzleProblem({
   frame,
   pieces,
 }: PackingPuzzleProblem): void {
+  if (pieces.length === 0) {
+    throw new RangeError("Packing puzzle must have a piece");
+  }
   const { rowCount, columnCount, openCells } = frame;
   if (
     Math.max(rowCount, columnCount) > PACKING_PUZZLE_MAXIMUM_FRAME_LENGTH ||

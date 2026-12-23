@@ -52,7 +52,7 @@ export function rotatePackingPuzzleShape(
   return rotated;
 }
 
-export function isSamePackingPuzzleShape(
+function isSamePackingPuzzleShape(
   first: PackingPuzzleShape,
   second: PackingPuzzleShape,
 ): boolean {

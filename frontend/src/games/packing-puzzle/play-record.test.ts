@@ -10,28 +10,29 @@ import {
   PACKING_PUZZLE_GENERATOR_VERSION,
   type PackingPuzzleProblemIdentity,
 } from "@/games/packing-puzzle/problem/problem";
+import { measurePackingPuzzleWorkload } from "@/games/packing-puzzle/problem/workload";
 
 const problemIdentity: PackingPuzzleProblemIdentity = {
   generatorVersion: PACKING_PUZZLE_GENERATOR_VERSION,
   seed: "AAAB#/AABBB/DD##C/DDCCC",
   conditions: { initialRotations: [3, 2, 1, 0] },
 };
-const workload = { pieceCount: 4, rotationCount: 8 };
+const workload = measurePackingPuzzleWorkload(problemIdentity);
 const performance = {
-  elapsedMs: 108_000,
+  elapsedMs: 106_000,
   placeCount: 6,
   returnCount: 2,
   restartCount: 1,
 };
 const expectedScore = 50;
-const expectedTimeDeltaMs = 54_000;
+const expectedTimeDeltaMs = 53_000;
 
 const record = createPackingPuzzlePlayRecord({
   difficulty: "1",
   problemIdentity,
   workload,
   startedAt: 1_000,
-  completedAt: 109_000,
+  completedAt: 107_000,
   result: createPackingPuzzleResult(performance, workload),
 });
 
@@ -50,7 +51,7 @@ describe("createPackingPuzzlePlayRecord", () => {
     const { id, gameId, payloadVersion, payload } = record;
 
     expect({ id, gameId, payloadVersion }).toEqual({
-      id: "packing-puzzle:1000:109000:AAAB#/AABBB/DD##C/DDCCC",
+      id: "packing-puzzle:1000:107000:AAAB#/AABBB/DD##C/DDCCC",
       gameId: "packing-puzzle",
       payloadVersion: 1,
     });
@@ -145,7 +146,7 @@ describe("restorePackingPuzzleRecordedResult", () => {
       result: {
         ...performance,
         workload,
-        speedRule: { fullScoreMs: 54_000, zeroScoreMs: 162_000 },
+        speedRule: { fullScoreMs: 53_000, zeroScoreMs: 159_000 },
         timeDeltaMs: expectedTimeDeltaMs,
         score: { total: expectedScore, breakdown: { speed: expectedScore } },
       },

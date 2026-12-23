@@ -8,6 +8,7 @@ import {
   canPlacePackingPuzzlePiece,
   isPackingPuzzleSolved,
 } from "@/games/packing-puzzle/puzzle/rules";
+import type { PackingPuzzleCell } from "@/games/packing-puzzle/puzzle/shape";
 import {
   dropPackingPuzzlePiece,
   tapPackingPuzzlePiece,
@@ -19,6 +20,16 @@ const { board, filledState: solution } = parseFilledBoard([
   "AABBB",
   "DD##C",
   "DDCCC",
+]);
+const { board: largeBoard, filledState: largeSolution } = parseFilledBoard([
+  "A##CCC##",
+  "AAAAC#E#",
+  "BBBBCEE#",
+  "##BIIIE#",
+  "D#BIIHEE",
+  "DDDFGHHH",
+  "##DFGGGH",
+  "#FFFFGGH",
 ]);
 const squareIndex = 3;
 
@@ -136,67 +147,109 @@ function countUnpaintedCells(
 
 describe("でたらめな操作の途中での判定", () => {
   const boards = [
-    ["小さい枠", board],
-    [
-      "8×8 の枠",
-      parseFilledBoard([
-        "A##CCC##",
-        "AAAAC#E#",
-        "BBBBCEE#",
-        "##BIIIE#",
-        "D#BIIHEE",
-        "DDDFGHHH",
-        "##DFGGGH",
-        "#FFFFGGH",
-      ]).board,
-    ],
+    ["小さい枠", board, solution],
+    ["8×8 の枠", largeBoard, largeSolution],
   ] as const;
 
+  type Walk = {
+    mismatches: unknown[];
+    placedCount: number;
+    solvedCount: number;
+  };
+  type Operation = {
+    pieceIndex: number;
+    position: PackingPuzzleCell;
+    taps: boolean;
+  };
+
+  /** `operations` を順に行い、置けるかと完成したかを、マスを1つずつ塗る判定と突き合わせる。 */
+  function walk(
+    target: PackingPuzzleBoard,
+    start: PackingPuzzleState,
+    operations: readonly Operation[],
+  ): Walk {
+    const result: Walk = { mismatches: [], placedCount: 0, solvedCount: 0 };
+    let state = start;
+    for (const { pieceIndex, position, taps } of operations) {
+      const placeable = canPlacePackingPuzzlePiece(
+        target,
+        state,
+        pieceIndex,
+        position,
+      );
+      const naivePlaceable =
+        countUnpaintedCells(
+          target,
+          state.with(pieceIndex, { ...state[pieceIndex]!, position }),
+        ) !== null;
+      state = taps
+        ? tapPackingPuzzlePiece(target, state, pieceIndex)
+        : dropPackingPuzzlePiece(target, state, pieceIndex, position);
+      const solved = isPackingPuzzleSolved(target, state);
+      const naiveSolved = countUnpaintedCells(target, state) === 0;
+      if (placeable !== naivePlaceable || solved !== naiveSolved) {
+        result.mismatches.push({ state, pieceIndex, position });
+      }
+      result.placedCount += placeable ? 1 : 0;
+      result.solvedCount += naiveSolved ? 1 : 0;
+    }
+    return result;
+  }
+
   test.each(boards)(
-    "%sで、置けるかと完成したかが、マスを1つずつ塗る判定と一致すること",
+    "%sを始めの状態から歩いて、マスを1つずつ塗る判定と一致すること",
     (name, target) => {
       const random = createProblemSeededRandom(name);
-      function pick(limit: number) {
-        return Math.floor(random() * limit);
-      }
       const { rowCount, columnCount } = target.frame;
-      let state = createInitialPackingPuzzleState(target);
-      let placedCount = 0;
-      const mismatches: unknown[] = [];
+      const operations = Array.from({ length: 400 }, () => ({
+        pieceIndex: Math.floor(random() * target.pieces.length),
+        position: {
+          row: Math.floor(random() * (rowCount + 2)) - 1,
+          column: Math.floor(random() * (columnCount + 2)) - 1,
+        },
+        taps: random() < 0.3,
+      }));
 
-      for (let step = 0; step < 400; step += 1) {
-        const pieceIndex = pick(target.pieces.length);
-        const position = {
-          row: pick(rowCount + 2) - 1,
-          column: pick(columnCount + 2) - 1,
-        };
-        const naivePlaceable =
-          countUnpaintedCells(
-            target,
-            state.with(pieceIndex, { ...state[pieceIndex]!, position }),
-          ) !== null;
-        const placeable = canPlacePackingPuzzlePiece(
-          target,
-          state,
-          pieceIndex,
-          position,
-        );
-        if (placeable !== naivePlaceable) {
-          mismatches.push({ state, pieceIndex, position });
-        }
-        placedCount += placeable ? 1 : 0;
-        state =
-          random() < 0.3
-            ? tapPackingPuzzlePiece(target, state, pieceIndex)
-            : dropPackingPuzzlePiece(target, state, pieceIndex, position);
-        const naiveSolved = countUnpaintedCells(target, state) === 0;
-        if (isPackingPuzzleSolved(target, state) !== naiveSolved) {
-          mismatches.push({ state });
-        }
-      }
+      const { mismatches, placedCount } = walk(
+        target,
+        createInitialPackingPuzzleState(target),
+        operations,
+      );
 
       expect(mismatches).toEqual([]);
       expect(placedCount).toBeGreaterThan(20);
+    },
+  );
+
+  test.each(boards)(
+    "%sを答えから2個外した状態から歩いて、完成の前後もマスを1つずつ塗る判定と一致すること",
+    (name, target, answer) => {
+      const random = createProblemSeededRandom(name);
+      const removedIndices = [0, target.pieces.length - 1] as const;
+      const start = answer.map((piece, pieceIndex) =>
+        (removedIndices as readonly number[]).includes(pieceIndex)
+          ? { ...piece, position: null }
+          : piece,
+      );
+      // 外したピースを答えの1マス以内へ戻す手だけを引き、完成と、完成から外れる手を何度も通す。
+      const operations = Array.from({ length: 400 }, () => {
+        const pieceIndex = removedIndices[random() < 0.5 ? 0 : 1];
+        const { row, column } = answer[pieceIndex]!.position!;
+        return {
+          pieceIndex,
+          position: {
+            row: row + Math.floor(random() * 3) - 1,
+            column: column + Math.floor(random() * 3) - 1,
+          },
+          // 回すと答えの向きから外れて完成に戻れなくなる。
+          taps: false,
+        };
+      });
+
+      const { mismatches, solvedCount } = walk(target, start, operations);
+
+      expect(mismatches).toEqual([]);
+      expect(solvedCount).toBeGreaterThan(0);
     },
   );
 });

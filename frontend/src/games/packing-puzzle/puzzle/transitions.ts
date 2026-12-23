@@ -17,7 +17,7 @@ function changePiece(
   return state.with(pieceIndex, pieceState);
 }
 
-export function returnPackingPuzzlePiece(
+function returnPackingPuzzlePiece(
   state: PackingPuzzleState,
   pieceIndex: number,
 ): PackingPuzzleState {

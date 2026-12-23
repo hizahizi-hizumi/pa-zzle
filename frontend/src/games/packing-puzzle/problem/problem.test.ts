@@ -68,6 +68,7 @@ describe("assertPackingPuzzleProblem", () => {
   });
 
   const invalidCases = [
+    ["ピースが1個も無い問題", parseProblem("##/##")],
     ["3マスのピースがある問題", parseProblem("AAAB/BBB#")],
     ["7マスのピースがある問題", parseProblem("AAAAAAA/BBBB###")],
     ["つながっていないピースがある問題", parseProblem("AABB/BBAA")],

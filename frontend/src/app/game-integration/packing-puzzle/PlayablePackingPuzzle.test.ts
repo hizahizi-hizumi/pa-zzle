@@ -1,17 +1,22 @@
 import { _private } from "@/app/game-integration/packing-puzzle/PlayablePackingPuzzle";
 import { createPackingPuzzleResult } from "@/games/packing-puzzle/play/use-packing-puzzle-play";
-import { PACKING_PUZZLE_GENERATOR_VERSION } from "@/games/packing-puzzle/problem/problem";
+import {
+  PACKING_PUZZLE_GENERATOR_VERSION,
+  type PackingPuzzleProblemIdentity,
+} from "@/games/packing-puzzle/problem/problem";
+import { measurePackingPuzzleWorkload } from "@/games/packing-puzzle/problem/workload";
 
 describe("createPlayRecord", () => {
   const { createPlayRecord } = _private;
-  const workload = { pieceCount: 4, rotationCount: 8 };
+  const problemIdentity: PackingPuzzleProblemIdentity = {
+    generatorVersion: PACKING_PUZZLE_GENERATOR_VERSION,
+    seed: "AAAB#/AABBB/DD##C/DDCCC",
+    conditions: { initialRotations: [3, 2, 1, 0] },
+  };
+  const workload = measurePackingPuzzleWorkload(problemIdentity);
   const completed = {
     difficulty: "1",
-    problemIdentity: {
-      generatorVersion: PACKING_PUZZLE_GENERATOR_VERSION,
-      seed: "AAAB#/AABBB/DD##C/DDCCC",
-      conditions: { initialRotations: [3, 2, 1, 0] },
-    },
+    problemIdentity,
     startedAt: 1_000,
     completedAt: 61_000,
     result: createPackingPuzzleResult(
