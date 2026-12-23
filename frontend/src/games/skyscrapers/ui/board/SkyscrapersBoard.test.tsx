@@ -258,8 +258,8 @@ describe("SkyscrapersBoard", () => {
 
     test("並んだビルと合わない数字を示すこと", () => {
       const names = [
-        "1行1列 高さ1 同じ高さが並ぶ",
-        "1行3列 高さ1 同じ高さが並ぶ",
+        "1行1列 高さ1 同じ高さがある",
+        "1行3列 高さ1 同じ高さがある",
         "1行目の左から見える数 1 合わない",
       ].map((name) => screen.queryByRole("button", { name }));
 

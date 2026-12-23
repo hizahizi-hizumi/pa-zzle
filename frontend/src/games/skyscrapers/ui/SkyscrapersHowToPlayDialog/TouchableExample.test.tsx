@@ -209,9 +209,9 @@ describe("違う高さのルールの例", () => {
     expect(verdicts).toEqual(["全部違う高さ", "同じ高さがある"]);
     expect(readLots(1)).toEqual([
       "高さ3",
-      "高さ1 同じ高さが並ぶ",
+      "高さ1 同じ高さがある",
       "高さ4",
-      "高さ1 同じ高さが並ぶ",
+      "高さ1 同じ高さがある",
     ]);
     expect(findHinted()).toEqual([getLot(4, 0)]);
   });

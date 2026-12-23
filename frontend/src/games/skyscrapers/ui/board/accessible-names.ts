@@ -31,7 +31,7 @@ export function getSkyscrapersLotAccessibleName(
     `${row + 1}行${column + 1}列`,
     height === null ? "空き地" : `高さ${height}`,
     memo.length === 0 ? null : `メモ ${memo.join(" ")}`,
-    duplicated ? "同じ高さが並ぶ" : null,
+    duplicated ? "同じ高さがある" : null,
     visibleFromViewpoint ? "見える" : null,
   ]);
 }
