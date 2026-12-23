@@ -1,0 +1,1095 @@
+{
+  "about": "導入調査の調査コード packing_puzzle_zukan.py の期待値（packing_puzzle_zukan.expected.json）から写した、答えの格子と図鑑の特徴。innerClosedGroupCount は期待値の holes、longestPieceLength は longest。",
+  "cases": [
+    {
+      "source": "packing-puzzle-1-0",
+      "rows": ["DDAAA", "DCAB#", "DCABB", "DCABB", "#CCCB"],
+      "innerClosedGroupCount": 0,
+      "longestPieceLength": 4,
+      "pieceCount": 4
+    },
+    {
+      "source": "packing-puzzle-1-2",
+      "rows": ["CAAAA", "CCAB#", "CD#BE", "DDBBE", "DBBEE"],
+      "innerClosedGroupCount": 1,
+      "longestPieceLength": 4,
+      "pieceCount": 5
+    },
+    {
+      "source": "packing-puzzle-1-4",
+      "rows": ["BBBAA", "BD#AA", "BDDDA", "BDD#A", "CCCCC"],
+      "innerClosedGroupCount": 2,
+      "longestPieceLength": 5,
+      "pieceCount": 4
+    },
+    {
+      "source": "packing-puzzle-1-5",
+      "rows": ["DDDDE", "CCE#E", "CCEEE", "CB#AA", "BBAAA", "BBB#A"],
+      "innerClosedGroupCount": 2,
+      "longestPieceLength": 4,
+      "pieceCount": 5
+    },
+    {
+      "source": "packing-puzzle-1-7",
+      "rows": ["CCDDD", "BCEDD", "BCEED", "BBEE#", "BAAA#", "B##AA"],
+      "innerClosedGroupCount": 0,
+      "longestPieceLength": 5,
+      "pieceCount": 5
+    },
+    {
+      "source": "packing-puzzle-1-8",
+      "rows": ["AAAAA", "##D#A", "DDD#B", "DCCCB", "CCCBB"],
+      "innerClosedGroupCount": 1,
+      "longestPieceLength": 5,
+      "pieceCount": 4
+    },
+    {
+      "source": "packing-puzzle-1-10",
+      "rows": ["DDCCB", "DDC#B", "DDC#B", "#A#BB", "AAAAB"],
+      "innerClosedGroupCount": 2,
+      "longestPieceLength": 5,
+      "pieceCount": 4
+    },
+    {
+      "source": "packing-puzzle-1-11",
+      "rows": ["CCCEE", "BCC#E", "B#EEE", "B#DDD", "BBDA#", "BAAAA"],
+      "innerClosedGroupCount": 2,
+      "longestPieceLength": 5,
+      "pieceCount": 5
+    },
+    {
+      "source": "packing-puzzle-1-12",
+      "rows": ["####A", "DDAAA", "DDAAB", "CCBBB", "CCC#B"],
+      "innerClosedGroupCount": 0,
+      "longestPieceLength": 3,
+      "pieceCount": 4
+    },
+    {
+      "source": "packing-puzzle-1-15",
+      "rows": ["AAAAB", "#ABBB", "##CB#", "#CCB#", "EECDD", "EEDDD"],
+      "innerClosedGroupCount": 0,
+      "longestPieceLength": 4,
+      "pieceCount": 5
+    },
+    {
+      "source": "packing-puzzle-1-16",
+      "rows": ["BBDDD", "#BBCD", "##CCC", "#A#CC", "AAAAA"],
+      "innerClosedGroupCount": 1,
+      "longestPieceLength": 5,
+      "pieceCount": 4
+    },
+    {
+      "source": "packing-puzzle-1-17",
+      "rows": ["##CEE", "CCCEE", "BBBBB", "##B#D", "#AADD", "AAADD"],
+      "innerClosedGroupCount": 1,
+      "longestPieceLength": 5,
+      "pieceCount": 5
+    },
+    {
+      "source": "packing-puzzle-1-18",
+      "rows": ["DCCCC", "DDBCB", "#DBBB", "EEAAB", "EE#AA"],
+      "innerClosedGroupCount": 0,
+      "longestPieceLength": 4,
+      "pieceCount": 5
+    },
+    {
+      "source": "packing-puzzle-1-20",
+      "rows": ["AAAAA", "#ABBB", "DD#BC", "DDBBC", "DCCCC"],
+      "innerClosedGroupCount": 1,
+      "longestPieceLength": 5,
+      "pieceCount": 4
+    },
+    {
+      "source": "packing-puzzle-1-21",
+      "rows": ["AAAAC", "#ACCC", "BACDD", "BBC#D", "BEE#D", "BEEED"],
+      "innerClosedGroupCount": 1,
+      "longestPieceLength": 4,
+      "pieceCount": 5
+    },
+    {
+      "source": "packing-puzzle-1-23",
+      "rows": ["ABBBC", "AAABC", "A#BBC", "EE##C", "EEDDC", "DDDDC"],
+      "innerClosedGroupCount": 2,
+      "longestPieceLength": 6,
+      "pieceCount": 5
+    },
+    {
+      "source": "packing-puzzle-1-24",
+      "rows": ["AAAAB", "#DBBB", "#DBB#", "DDCCC", "DCC#C"],
+      "innerClosedGroupCount": 0,
+      "longestPieceLength": 4,
+      "pieceCount": 4
+    },
+    {
+      "source": "packing-puzzle-1-30",
+      "rows": ["DBBB#", "DBAA#", "DCCAA", "DC##A", "DCC#A"],
+      "innerClosedGroupCount": 0,
+      "longestPieceLength": 5,
+      "pieceCount": 4
+    },
+    {
+      "source": "packing-puzzle-1-32",
+      "rows": ["AADDD", "#AD#D", "#AC#D", "BBCCC", "BB#CC"],
+      "innerClosedGroupCount": 1,
+      "longestPieceLength": 3,
+      "pieceCount": 4
+    },
+    {
+      "source": "packing-puzzle-2-0",
+      "rows": ["EECDD", "EECDD", "CCCD#", "BBC##", "BAAAA", "BBBAA"],
+      "innerClosedGroupCount": 0,
+      "longestPieceLength": 4,
+      "pieceCount": 5
+    },
+    {
+      "source": "packing-puzzle-2-2",
+      "rows": ["#CCCC", "BBBCC", "ABBBD", "A#DDD", "A#DED", "AAEEE"],
+      "innerClosedGroupCount": 1,
+      "longestPieceLength": 4,
+      "pieceCount": 5
+    },
+    {
+      "source": "packing-puzzle-2-4",
+      "rows": ["BBDDD", "BBB#D", "BAACD", "#ACCC", "AA#EC", "AEEEE"],
+      "innerClosedGroupCount": 2,
+      "longestPieceLength": 4,
+      "pieceCount": 5
+    },
+    {
+      "source": "packing-puzzle-2-5",
+      "rows": ["FCCCDD", "FC#C#D", "FF#CED", "FFEEEE", "BBAAAA", "BBB#AA"],
+      "innerClosedGroupCount": 2,
+      "longestPieceLength": 4,
+      "pieceCount": 6
+    },
+    {
+      "source": "packing-puzzle-2-7",
+      "rows": ["EEE#FF", "DEE#FF", "DDBBFF", "DCCBAA", "DC#BA#", "CC#AAA"],
+      "innerClosedGroupCount": 0,
+      "longestPieceLength": 4,
+      "pieceCount": 6
+    },
+    {
+      "source": "packing-puzzle-2-8",
+      "rows": ["EECCB", "EECBB", "DDCBB", "DD##B", "DAAAA", "DAA##"],
+      "innerClosedGroupCount": 1,
+      "longestPieceLength": 4,
+      "pieceCount": 5
+    },
+    {
+      "source": "packing-puzzle-2-11",
+      "rows": ["AA##FF", "AA#CFF", "CCCCDF", "BBC#DF", "B#DDDE", "BBBEEE"],
+      "innerClosedGroupCount": 2,
+      "longestPieceLength": 4,
+      "pieceCount": 6
+    },
+    {
+      "source": "packing-puzzle-2-12",
+      "rows": ["B#AAA", "BBAA#", "BBCA#", "BCCC#", "#CCDD", "#DDDD"],
+      "innerClosedGroupCount": 0,
+      "longestPieceLength": 4,
+      "pieceCount": 4
+    },
+    {
+      "source": "packing-puzzle-2-13",
+      "rows": ["BBBAAA", "#BBCA#", "##BCA#", "#DCCC#", "DDDCEE", "DDEEEE"],
+      "innerClosedGroupCount": 0,
+      "longestPieceLength": 4,
+      "pieceCount": 5
+    },
+    {
+      "source": "packing-puzzle-2-16",
+      "rows": ["BB##A", "BBB#A", "B#AAA", "DD##A", "EDDCC", "EEECC"],
+      "innerClosedGroupCount": 2,
+      "longestPieceLength": 4,
+      "pieceCount": 5
+    },
+    {
+      "source": "packing-puzzle-2-17",
+      "rows": ["B###DD", "B#EAAD", "B#EEAD", "BFEEAA", "BFCC#A", "FFCCC#"],
+      "innerClosedGroupCount": 1,
+      "longestPieceLength": 5,
+      "pieceCount": 6
+    },
+    {
+      "source": "packing-puzzle-2-18",
+      "rows": ["A##BB", "A#BBB", "AAABC", "ADDDC", "EEDCC", "EEDCC"],
+      "innerClosedGroupCount": 0,
+      "longestPieceLength": 4,
+      "pieceCount": 5
+    },
+    {
+      "source": "packing-puzzle-2-22",
+      "rows": ["BCCCC", "BBB#C", "BAEEC", "AADEE", "AAD#D", "A#DDD"],
+      "innerClosedGroupCount": 2,
+      "longestPieceLength": 4,
+      "pieceCount": 5
+    },
+    {
+      "source": "packing-puzzle-2-23",
+      "rows": ["FFFCCC", "FF#DBC", "E#DDBB", "E#DABB", "EDDAB#", "EEAAAA"],
+      "innerClosedGroupCount": 2,
+      "longestPieceLength": 4,
+      "pieceCount": 6
+    },
+    {
+      "source": "packing-puzzle-2-25",
+      "rows": ["A#BBBC", "AAABBC", "#ADBCC", "EEDDC#", "EEDFC#", "E#FFFF"],
+      "innerClosedGroupCount": 0,
+      "longestPieceLength": 5,
+      "pieceCount": 6
+    },
+    {
+      "source": "packing-puzzle-3-0",
+      "rows": ["FFFEGG", "FFEEGG", "#DDEE#", "DDBEAA", "CCBBBA", "CCC##A"],
+      "innerClosedGroupCount": 0,
+      "longestPieceLength": 4,
+      "pieceCount": 7
+    },
+    {
+      "source": "packing-puzzle-3-1",
+      "rows": [
+        "FFDDD#",
+        "FFFDC#",
+        "GFDDCC",
+        "GGGBBC",
+        "AAEEBB",
+        "AAEEEB",
+        "A###EB"
+      ],
+      "innerClosedGroupCount": 0,
+      "longestPieceLength": 4,
+      "pieceCount": 7
+    },
+    {
+      "source": "packing-puzzle-3-2",
+      "rows": ["BCCCCC", "BBCDDD", "BB##DE", "BAFFDE", "AAAFEE", "#A#FEE"],
+      "innerClosedGroupCount": 1,
+      "longestPieceLength": 5,
+      "pieceCount": 6
+    },
+    {
+      "source": "packing-puzzle-3-3",
+      "rows": [
+        "GGG#AA",
+        "GFG##A",
+        "FFFEAA",
+        "FDDE#A",
+        "DDEE#B",
+        "DCCBBB",
+        "DCCCBB"
+      ],
+      "innerClosedGroupCount": 1,
+      "longestPieceLength": 4,
+      "pieceCount": 7
+    },
+    {
+      "source": "packing-puzzle-3-4",
+      "rows": ["DFFFCC", "DFECCB", "DEEECB", "DDAE#B", "D#AE#B", "#AAABB"],
+      "innerClosedGroupCount": 2,
+      "longestPieceLength": 5,
+      "pieceCount": 6
+    },
+    {
+      "source": "packing-puzzle-3-5",
+      "rows": [
+        "DBBBAA",
+        "DBBAA#",
+        "DDBAAC",
+        "#D#CCC",
+        "#EEECC",
+        "GGE#FF",
+        "GGEFFF"
+      ],
+      "innerClosedGroupCount": 2,
+      "longestPieceLength": 4,
+      "pieceCount": 7
+    },
+    {
+      "source": "packing-puzzle-3-7",
+      "rows": [
+        "FF#AA#",
+        "FDDAAA",
+        "FDDCA#",
+        "#ECCC#",
+        "#EECBB",
+        "EEGGBB",
+        "GGGG#B"
+      ],
+      "innerClosedGroupCount": 0,
+      "longestPieceLength": 4,
+      "pieceCount": 7
+    },
+    {
+      "source": "packing-puzzle-3-8",
+      "rows": ["EEEEEF", "BBFFFF", "#BBBC#", "#ACCCC", "AA#DDC", "AA##DD"],
+      "innerClosedGroupCount": 0,
+      "longestPieceLength": 5,
+      "pieceCount": 6
+    },
+    {
+      "source": "packing-puzzle-3-10",
+      "rows": ["AA####", "AAAFFF", "A#EEFF", "DCCEEB", "DCCC#B", "DDCBBB"],
+      "innerClosedGroupCount": 2,
+      "longestPieceLength": 3,
+      "pieceCount": 6
+    },
+    {
+      "source": "packing-puzzle-3-11",
+      "rows": [
+        "GGEEFF",
+        "GG#EEF",
+        "#BBEDF",
+        "##BBDD",
+        "ABB##D",
+        "AAAACC",
+        "#ACCCC"
+      ],
+      "innerClosedGroupCount": 2,
+      "longestPieceLength": 4,
+      "pieceCount": 7
+    },
+    {
+      "source": "packing-puzzle-3-13",
+      "rows": [
+        "FFF#GG",
+        "FDEEGG",
+        "DDEE##",
+        "#DCEE#",
+        "CCCBAA",
+        "CBBBAA",
+        "C##B#A"
+      ],
+      "innerClosedGroupCount": 0,
+      "longestPieceLength": 4,
+      "pieceCount": 7
+    },
+    {
+      "source": "packing-puzzle-3-14",
+      "rows": ["FFEEEB", "FFDEEB", "#DDEBB", "#DCCB#", "#CCA##", "#CCAAA"],
+      "innerClosedGroupCount": 0,
+      "longestPieceLength": 4,
+      "pieceCount": 6
+    },
+    {
+      "source": "packing-puzzle-3-16",
+      "rows": ["BBBBFF", "#ABBFF", "AADDDD", "A#C#DE", "##CEEE", "CCCE##"],
+      "innerClosedGroupCount": 1,
+      "longestPieceLength": 4,
+      "pieceCount": 6
+    },
+    {
+      "source": "packing-puzzle-3-17",
+      "rows": [
+        "BBBB#D",
+        "B#AB#D",
+        "#AAAAD",
+        "##AFDD",
+        "#CFFDE",
+        "#CFEEE",
+        "CCCCEE"
+      ],
+      "innerClosedGroupCount": 1,
+      "longestPieceLength": 5,
+      "pieceCount": 6
+    },
+    {
+      "source": "packing-puzzle-3-18",
+      "rows": ["AAAAAB", "##EEAB", "#EEEDB", "FECDDB", "FFCCDB", "FF#CCC"],
+      "innerClosedGroupCount": 0,
+      "longestPieceLength": 5,
+      "pieceCount": 6
+    },
+    {
+      "source": "packing-puzzle-3-19",
+      "rows": [
+        "GGFFCC",
+        "GFFFBC",
+        "GGDFBC",
+        "DDDABC",
+        "DEDAB#",
+        "EE#A##",
+        "EE#AAA"
+      ],
+      "innerClosedGroupCount": 0,
+      "longestPieceLength": 4,
+      "pieceCount": 7
+    },
+    {
+      "source": "packing-puzzle-3-20",
+      "rows": ["A#CCCC", "AAACC#", "AB##FF", "DBBBFF", "DDBEFF", "DDEEEE"],
+      "innerClosedGroupCount": 1,
+      "longestPieceLength": 4,
+      "pieceCount": 6
+    },
+    {
+      "source": "packing-puzzle-3-21",
+      "rows": [
+        "CCCEBB",
+        "DCCEBB",
+        "DDEEEB",
+        "ADD#EF",
+        "AADFFF",
+        "A#GGFF",
+        "A#GG##"
+      ],
+      "innerClosedGroupCount": 1,
+      "longestPieceLength": 4,
+      "pieceCount": 7
+    },
+    {
+      "source": "packing-puzzle-3-22",
+      "rows": ["FDDBBA", "FD#BAA", "FDBBAA", "FFBCCA", "EE##CC", "EEECC#"],
+      "innerClosedGroupCount": 2,
+      "longestPieceLength": 4,
+      "pieceCount": 6
+    },
+    {
+      "source": "packing-puzzle-3-30",
+      "rows": ["AAAACC", "#FFCC#", "#EFFB#", "EEEFBB", "EDDDBB", "##DD#B"],
+      "innerClosedGroupCount": 0,
+      "longestPieceLength": 4,
+      "pieceCount": 6
+    },
+    {
+      "source": "packing-puzzle-4-0",
+      "rows": [
+        "BBBBGG",
+        "#BBDGG",
+        "#DDDGG",
+        "ADCDEE",
+        "ACCEEE",
+        "A#CEFF",
+        "A###FF"
+      ],
+      "innerClosedGroupCount": 0,
+      "longestPieceLength": 4,
+      "pieceCount": 7
+    },
+    {
+      "source": "packing-puzzle-4-2",
+      "rows": [
+        "AAAADDE",
+        "##BADDE",
+        "##BBBDE",
+        "#BBFEEE",
+        "#HFFFFG",
+        "#HHIIFG",
+        "#CHHIGG",
+        "CCCIIGG"
+      ],
+      "innerClosedGroupCount": 0,
+      "longestPieceLength": 4,
+      "pieceCount": 9
+    },
+    {
+      "source": "packing-puzzle-4-3",
+      "rows": [
+        "BBBC#A",
+        "B#CCAA",
+        "##CCDA",
+        "EEDDDA",
+        "EEDGGG",
+        "E##GFG",
+        "EFFFFF"
+      ],
+      "innerClosedGroupCount": 1,
+      "longestPieceLength": 5,
+      "pieceCount": 7
+    },
+    {
+      "source": "packing-puzzle-4-6",
+      "rows": [
+        "GGGFFF",
+        "GGDFEF",
+        "#ADEEC",
+        "#ADDEC",
+        "#A#D#C",
+        "BAAB#C",
+        "BBBBCC"
+      ],
+      "innerClosedGroupCount": 2,
+      "longestPieceLength": 5,
+      "pieceCount": 7
+    },
+    {
+      "source": "packing-puzzle-4-8",
+      "rows": [
+        "AAA#FFF",
+        "BAA#DDF",
+        "BADDDFF",
+        "BCCDE##",
+        "BCCCEGG",
+        "###EEGG",
+        "IIIHH#G",
+        "IIIHHHH"
+      ],
+      "innerClosedGroupCount": 1,
+      "longestPieceLength": 4,
+      "pieceCount": 9
+    },
+    {
+      "source": "packing-puzzle-4-9",
+      "rows": [
+        "##AAAA",
+        "#EECA#",
+        "EECCA#",
+        "DECCC#",
+        "DDDDBB",
+        "DFFBB#",
+        "FFFBB#"
+      ],
+      "innerClosedGroupCount": 0,
+      "longestPieceLength": 4,
+      "pieceCount": 6
+    },
+    {
+      "source": "packing-puzzle-4-10",
+      "rows": [
+        "DCCCB##",
+        "DCCBBB#",
+        "DDBBAAA",
+        "DEEAAA#",
+        "DFEEEG#",
+        "#FEFGG#",
+        "#FFFGG#"
+      ],
+      "innerClosedGroupCount": 0,
+      "longestPieceLength": 5,
+      "pieceCount": 7
+    },
+    {
+      "source": "packing-puzzle-4-12",
+      "rows": [
+        "BBBBFF",
+        "#ABAFF",
+        "AAAADF",
+        "###DD#",
+        "#GECD#",
+        "GGECCC",
+        "GGEEC#"
+      ],
+      "innerClosedGroupCount": 0,
+      "longestPieceLength": 4,
+      "pieceCount": 7
+    },
+    {
+      "source": "packing-puzzle-4-13",
+      "rows": [
+        "#EEHHHH",
+        "#EEE#HG",
+        "#FDE#GG",
+        "FFDDDCG",
+        "#FDADCG",
+        "#AAABC#",
+        "AABBBC#"
+      ],
+      "innerClosedGroupCount": 1,
+      "longestPieceLength": 4,
+      "pieceCount": 8
+    },
+    {
+      "source": "packing-puzzle-4-14",
+      "rows": [
+        "GG#####",
+        "GGCCC#A",
+        "GCCCAAA",
+        "GFFF#D#",
+        "FFEEEDD",
+        "HFIEEED",
+        "HIIIB##",
+        "HHHIBBB"
+      ],
+      "innerClosedGroupCount": 1,
+      "longestPieceLength": 4,
+      "pieceCount": 9
+    },
+    {
+      "source": "packing-puzzle-4-21",
+      "rows": [
+        "DDDBBB",
+        "DDCB##",
+        "CCCC##",
+        "FE##A#",
+        "FEEAAA",
+        "FEGGAA",
+        "FEGG##"
+      ],
+      "innerClosedGroupCount": 1,
+      "longestPieceLength": 4,
+      "pieceCount": 7
+    },
+    {
+      "source": "packing-puzzle-4-22",
+      "rows": [
+        "BB##A##",
+        "BB#AAA#",
+        "#GGGAEE",
+        "#FGGAED",
+        "FFGEEED",
+        "FFCC#DD",
+        "##CCCCD"
+      ],
+      "innerClosedGroupCount": 1,
+      "longestPieceLength": 4,
+      "pieceCount": 7
+    },
+    {
+      "source": "packing-puzzle-4-33",
+      "rows": [
+        "CC##DD",
+        "CC#BBD",
+        "CABBBD",
+        "AA##BD",
+        "#AAGGD",
+        "FFFGGE",
+        "FFFEEE"
+      ],
+      "innerClosedGroupCount": 1,
+      "longestPieceLength": 5,
+      "pieceCount": 7
+    },
+    {
+      "source": "packing-puzzle-4-45",
+      "rows": [
+        "###D##",
+        "EFDDD#",
+        "EFFDD#",
+        "EEFFAA",
+        "ECCBAA",
+        "ECBBBA",
+        "CCC##A"
+      ],
+      "innerClosedGroupCount": 0,
+      "longestPieceLength": 5,
+      "pieceCount": 6
+    },
+    {
+      "source": "packing-puzzle-4-76",
+      "rows": [
+        "#FGBBBB",
+        "#FGGBC#",
+        "#FFGBCC",
+        "AFEGGCD",
+        "AAEDDDD",
+        "A#EEED#",
+        "AA#####"
+      ],
+      "innerClosedGroupCount": 1,
+      "longestPieceLength": 4,
+      "pieceCount": 7
+    },
+    {
+      "source": "packing-puzzle-4-169",
+      "rows": [
+        "DDDDHHG",
+        "CCDHHGG",
+        "CBB#HEG",
+        "CBBBBEE",
+        "CCAAEEF",
+        "###A#EF",
+        "#AAA#FF"
+      ],
+      "innerClosedGroupCount": 1,
+      "longestPieceLength": 4,
+      "pieceCount": 8
+    },
+    {
+      "source": "packing-puzzle-4-192",
+      "rows": [
+        "BB#FFE",
+        "BBDFEE",
+        "#BDF#E",
+        "DDDFGE",
+        "CCDGGE",
+        "CCAAGG",
+        "AAA###"
+      ],
+      "innerClosedGroupCount": 1,
+      "longestPieceLength": 5,
+      "pieceCount": 7
+    },
+    {
+      "source": "packing-puzzle-4-243",
+      "rows": [
+        "BB#GGG",
+        "BBBFFG",
+        "#BEFFF",
+        "#EEFDD",
+        "#ECCCD",
+        "AAACDD",
+        "A##CCD"
+      ],
+      "innerClosedGroupCount": 0,
+      "longestPieceLength": 4,
+      "pieceCount": 7
+    },
+    {
+      "source": "packing-puzzle-4-294",
+      "rows": [
+        "ABBBBD",
+        "AABDDD",
+        "ACCCDE",
+        "A#C#DE",
+        "#GG#FE",
+        "#GGFFE",
+        "####FF"
+      ],
+      "innerClosedGroupCount": 2,
+      "longestPieceLength": 4,
+      "pieceCount": 7
+    },
+    {
+      "source": "packing-puzzle-4-428",
+      "rows": [
+        "HHCAAA#",
+        "HHCAA##",
+        "DCCCAB#",
+        "DCBBBB#",
+        "DDEEFF#",
+        "D#EEEFF",
+        "D#EGGGF",
+        "####GGG"
+      ],
+      "innerClosedGroupCount": 0,
+      "longestPieceLength": 5,
+      "pieceCount": 8
+    },
+    {
+      "source": "packing-puzzle-5-6",
+      "rows": [
+        "#EF##HH",
+        "#EFFFHH",
+        "EEEGFFH",
+        "CECGGG#",
+        "CCCGGAA",
+        "DBCBAA#",
+        "DBBBBAA",
+        "DD#####"
+      ],
+      "innerClosedGroupCount": 0,
+      "longestPieceLength": 4,
+      "pieceCount": 8
+    },
+    {
+      "source": "packing-puzzle-5-8",
+      "rows": [
+        "GGHHIII",
+        "GHHFIII",
+        "GFFF###",
+        "GEEFDD#",
+        "##ECCDD",
+        "#BEECCD",
+        "BBBBCA#",
+        "###AAAA"
+      ],
+      "innerClosedGroupCount": 0,
+      "longestPieceLength": 4,
+      "pieceCount": 9
+    },
+    {
+      "source": "packing-puzzle-5-10",
+      "rows": [
+        "FF####A",
+        "FGGGG#A",
+        "FFFGGAA",
+        "#EHH#BA",
+        "#EHH#BA",
+        "EEDBBBB",
+        "EDDD##C",
+        "EDDCCCC"
+      ],
+      "innerClosedGroupCount": 2,
+      "longestPieceLength": 5,
+      "pieceCount": 8
+    },
+    {
+      "source": "packing-puzzle-5-11",
+      "rows": [
+        "HH#A#JJJ",
+        "HGAAAIJJ",
+        "HGGGAIIJ",
+        "HGGFFFIB",
+        "CCCDFBBB",
+        "C#DDFE#B",
+        "#DD#FE#B",
+        "####EEE#"
+      ],
+      "innerClosedGroupCount": 2,
+      "longestPieceLength": 4,
+      "pieceCount": 10
+    },
+    {
+      "source": "packing-puzzle-5-12",
+      "rows": [
+        "BBBBBGH",
+        "##BGGGH",
+        "FFFGEGH",
+        "F#FFEHH",
+        "##DDEEE",
+        "DDDCEC#",
+        "AAACCC#",
+        "##A#C##"
+      ],
+      "innerClosedGroupCount": 0,
+      "longestPieceLength": 5,
+      "pieceCount": 8
+    },
+    {
+      "source": "packing-puzzle-5-14",
+      "rows": [
+        "##DDDEE",
+        "#BBDDDE",
+        "#BBGFEE",
+        "BBGGFFE",
+        "#GG##FF",
+        "#HGCAAA",
+        "HHCCCA#",
+        "HH###AA"
+      ],
+      "innerClosedGroupCount": 1,
+      "longestPieceLength": 4,
+      "pieceCount": 8
+    },
+    {
+      "source": "packing-puzzle-5-17",
+      "rows": [
+        "DDD#####",
+        "CCDDGGGH",
+        "CC#DEGHH",
+        "CBEEEGH#",
+        "CBBEJJJ#",
+        "#BAFFJJI",
+        "##A#FFFI",
+        "#AA#IIII"
+      ],
+      "innerClosedGroupCount": 1,
+      "longestPieceLength": 4,
+      "pieceCount": 10
+    },
+    {
+      "source": "packing-puzzle-5-18",
+      "rows": [
+        "EE###AA",
+        "FEE#AA#",
+        "FFEGBA#",
+        "FHGGBBB",
+        "FHHGB##",
+        "#CHGBII",
+        "CCCCDII",
+        "CDDDDII"
+      ],
+      "innerClosedGroupCount": 0,
+      "longestPieceLength": 4,
+      "pieceCount": 9
+    },
+    {
+      "source": "packing-puzzle-5-21",
+      "rows": [
+        "AAB##FF#",
+        "AABBBFF#",
+        "ABBDDFD#",
+        "ACCCDDDE",
+        "###CJJEE",
+        "#IICJJE#",
+        "IIHHGEEG",
+        "IHHHGGGG"
+      ],
+      "innerClosedGroupCount": 0,
+      "longestPieceLength": 4,
+      "pieceCount": 10
+    },
+    {
+      "source": "packing-puzzle-5-32",
+      "rows": [
+        "###BCCA",
+        "#BBBBCA",
+        "EEDDCCA",
+        "EDDDC#A",
+        "EFFDG##",
+        "EFFGG##",
+        "FFHGGG#",
+        "#HHHHH#"
+      ],
+      "innerClosedGroupCount": 0,
+      "longestPieceLength": 5,
+      "pieceCount": 8
+    },
+    {
+      "source": "packing-puzzle-5-35",
+      "rows": [
+        "AAAAAC##",
+        "##IH#C##",
+        "IIIHHCCD",
+        "IIFHHCCD",
+        "#FFHG#DD",
+        "BFFFGED#",
+        "BBGGGED#",
+        "B##EEEE#"
+      ],
+      "innerClosedGroupCount": 2,
+      "longestPieceLength": 5,
+      "pieceCount": 9
+    },
+    {
+      "source": "packing-puzzle-5-36",
+      "rows": [
+        "CC##HHI",
+        "CC#HHHI",
+        "CBGGGII",
+        "BBGFG##",
+        "BBFFG#D",
+        "BAAFFDD",
+        "##AFDDE",
+        "#AAAEEE"
+      ],
+      "innerClosedGroupCount": 0,
+      "longestPieceLength": 4,
+      "pieceCount": 9
+    },
+    {
+      "source": "packing-puzzle-5-37",
+      "rows": [
+        "AAAAB#CC",
+        "##ABB#C#",
+        "#FGBBCC#",
+        "FFGGBIII",
+        "FEGGIIHJ",
+        "FEHHHHHJ",
+        "FEEEDDJJ",
+        "###EDDDD"
+      ],
+      "innerClosedGroupCount": 0,
+      "longestPieceLength": 5,
+      "pieceCount": 10
+    },
+    {
+      "source": "packing-puzzle-5-183",
+      "rows": [
+        "AAAJJ#II",
+        "##AJJ#II",
+        "##AHHHHI",
+        "GGGGHCHI",
+        "GFFFFCBB",
+        "GEFDCCCB",
+        "EEDDD#BB",
+        "EEED###B"
+      ],
+      "innerClosedGroupCount": 0,
+      "longestPieceLength": 4,
+      "pieceCount": 10
+    },
+    {
+      "source": "packing-puzzle-5-330",
+      "rows": [
+        "D#II#EE",
+        "D#II#EF",
+        "DDHIEEF",
+        "#HHGFFF",
+        "#HGGG##",
+        "#HGGBCC",
+        "AAAABBC",
+        "##BBBCC"
+      ],
+      "innerClosedGroupCount": 0,
+      "longestPieceLength": 4,
+      "pieceCount": 9
+    },
+    {
+      "source": "packing-puzzle-5-456",
+      "rows": [
+        "##CDDDD",
+        "CCCCEDH",
+        "#CBEEDH",
+        "BBBGEHH",
+        "##BGG##",
+        "A#BGGG#",
+        "AAAFFII",
+        "A#FF#II"
+      ],
+      "innerClosedGroupCount": 0,
+      "longestPieceLength": 4,
+      "pieceCount": 9
+    },
+    {
+      "source": "packing-puzzle-5-1004",
+      "rows": [
+        "CD####B",
+        "CDDDEBB",
+        "CCDDEEB",
+        "#CCEEEB",
+        "AAAFHHH",
+        "##AFHHG",
+        "#AAFFGG",
+        "####GGG"
+      ],
+      "innerClosedGroupCount": 0,
+      "longestPieceLength": 4,
+      "pieceCount": 8
+    },
+    {
+      "source": "packing-puzzle-5-1058",
+      "rows": [
+        "DDDEE##",
+        "DDBEFF#",
+        "CDBEEF#",
+        "C#BBBFG",
+        "CABAHFG",
+        "CAAAHHG",
+        "C#A##HG",
+        "C####HH"
+      ],
+      "innerClosedGroupCount": 1,
+      "longestPieceLength": 6,
+      "pieceCount": 8
+    },
+    {
+      "source": "packing-puzzle-5-1144",
+      "rows": [
+        "#DDD##B",
+        "DDCCCCB",
+        "EE#HHBB",
+        "EEFHH##",
+        "EFF#HII",
+        "EFG#HII",
+        "GGGAA##",
+        "GGAAAA#"
+      ],
+      "innerClosedGroupCount": 2,
+      "longestPieceLength": 4,
+      "pieceCount": 9
+    },
+    {
+      "source": "packing-puzzle-5-1384",
+      "rows": [
+        "#C#FFFF",
+        "CCII#EF",
+        "CCII#E#",
+        "#HHDEE#",
+        "HHDDDEA",
+        "GHBD#AA",
+        "GBBBB#A",
+        "GGB###A"
+      ],
+      "innerClosedGroupCount": 2,
+      "longestPieceLength": 4,
+      "pieceCount": 9
+    },
+    {
+      "source": "packing-puzzle-5-1505",
+      "rows": [
+        "HH#II#A#",
+        "HFFIIAA#",
+        "HFFFGBAA",
+        "#F#GGBBB",
+        "#EGGCC#B",
+        "EEG#CC##",
+        "EED#CJJJ",
+        "EDDDCJJJ"
+      ],
+      "innerClosedGroupCount": 2,
+      "longestPieceLength": 4,
+      "pieceCount": 10
+    }
+  ]
+}

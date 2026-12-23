@@ -1,0 +1,3048 @@
+{
+  "about": "research-candidate-cases.json の、答えが1つの格子を、今の読むモデルと試すモデルで測って固定した値。定義を変えたら測り直す。keenDeepestReading と attentiveReadings は、読み切れない盤面では測らないので null。",
+  "cases": [
+    {
+      "grid": "AABBB/ACBD#/ACBDD/ACBDD/#CCCD",
+      "stuckPieceCount": 0,
+      "reading": {
+        "deepestReading": 1,
+        "stepCount": 1,
+        "lookaheadStepCount": 1,
+        "followStepCount": 0,
+        "heaviestSpotWeight": 3,
+        "imaginedPlacementCount": 3,
+        "settledBeforeDeepest": 0,
+        "widestSpotCandidateCount": 4,
+        "glanceRatio": 0
+      },
+      "keenDeepestReading": 1,
+      "expectedMistakeCount": 4.5,
+      "attentiveReadings": []
+    },
+    {
+      "grid": "ABBBB/AABC#/AD#CE/DDCCE/DCCEE",
+      "stuckPieceCount": 0,
+      "reading": {
+        "deepestReading": 1,
+        "stepCount": 2,
+        "lookaheadStepCount": 1,
+        "followStepCount": 0,
+        "heaviestSpotWeight": 2,
+        "imaginedPlacementCount": 2,
+        "settledBeforeDeepest": 0,
+        "widestSpotCandidateCount": 3,
+        "glanceRatio": 0.2
+      },
+      "keenDeepestReading": 1,
+      "expectedMistakeCount": 4.5,
+      "attentiveReadings": []
+    },
+    {
+      "grid": "AAABB/AC#BB/ACCCB/ACC#B/DDDDD",
+      "stuckPieceCount": 0,
+      "reading": {
+        "deepestReading": 1,
+        "stepCount": 2,
+        "lookaheadStepCount": 1,
+        "followStepCount": 0,
+        "heaviestSpotWeight": 4,
+        "imaginedPlacementCount": 4,
+        "settledBeforeDeepest": 0,
+        "widestSpotCandidateCount": 6,
+        "glanceRatio": 0.5
+      },
+      "keenDeepestReading": 1,
+      "expectedMistakeCount": 2.5,
+      "attentiveReadings": []
+    },
+    {
+      "grid": "AAAAB/CCB#B/CCBBB/CD#EE/DDEEE/DDD#E",
+      "stuckPieceCount": 0,
+      "reading": {
+        "deepestReading": 1,
+        "stepCount": 2,
+        "lookaheadStepCount": 2,
+        "followStepCount": 0,
+        "heaviestSpotWeight": 4,
+        "imaginedPlacementCount": 5,
+        "settledBeforeDeepest": 0,
+        "widestSpotCandidateCount": 12,
+        "glanceRatio": 0
+      },
+      "keenDeepestReading": 1,
+      "expectedMistakeCount": 3.5,
+      "attentiveReadings": []
+    },
+    {
+      "grid": "AABBB/CADBB/CADDB/CCDD#/CEEE#/C##EE",
+      "stuckPieceCount": 0,
+      "reading": {
+        "deepestReading": 1,
+        "stepCount": 2,
+        "lookaheadStepCount": 1,
+        "followStepCount": 0,
+        "heaviestSpotWeight": 4,
+        "imaginedPlacementCount": 4,
+        "settledBeforeDeepest": 0,
+        "widestSpotCandidateCount": 5,
+        "glanceRatio": 0.4
+      },
+      "keenDeepestReading": 1,
+      "expectedMistakeCount": 2.5,
+      "attentiveReadings": []
+    },
+    {
+      "grid": "AAAAA/##B#A/BBB#C/BDDDC/DDDCC",
+      "stuckPieceCount": 0,
+      "reading": {
+        "deepestReading": 0,
+        "stepCount": 2,
+        "lookaheadStepCount": 0,
+        "followStepCount": 0,
+        "heaviestSpotWeight": 0,
+        "imaginedPlacementCount": 0,
+        "settledBeforeDeepest": 0,
+        "widestSpotCandidateCount": 2,
+        "glanceRatio": 0.5
+      },
+      "keenDeepestReading": 0,
+      "expectedMistakeCount": 0.5,
+      "attentiveReadings": []
+    },
+    {
+      "grid": "AABBC/AAB#C/AAB#C/#D#CC/DDDDC",
+      "stuckPieceCount": 0,
+      "reading": {
+        "deepestReading": 1,
+        "stepCount": 1,
+        "lookaheadStepCount": 1,
+        "followStepCount": 0,
+        "heaviestSpotWeight": 1,
+        "imaginedPlacementCount": 1,
+        "settledBeforeDeepest": 0,
+        "widestSpotCandidateCount": 2,
+        "glanceRatio": 0
+      },
+      "keenDeepestReading": 1,
+      "expectedMistakeCount": 1.5,
+      "attentiveReadings": []
+    },
+    {
+      "grid": "AAABB/CAA#B/C#BBB/C#DDD/CCDE#/CEEEE",
+      "stuckPieceCount": 0,
+      "reading": {
+        "deepestReading": 1,
+        "stepCount": 1,
+        "lookaheadStepCount": 1,
+        "followStepCount": 0,
+        "heaviestSpotWeight": 4,
+        "imaginedPlacementCount": 4,
+        "settledBeforeDeepest": 0,
+        "widestSpotCandidateCount": 6,
+        "glanceRatio": 0
+      },
+      "keenDeepestReading": 1,
+      "expectedMistakeCount": 4.5,
+      "attentiveReadings": []
+    },
+    {
+      "grid": "####A/BBAAA/BBAAC/DDCCC/DDD#C",
+      "stuckPieceCount": 0,
+      "reading": {
+        "deepestReading": 0,
+        "stepCount": 2,
+        "lookaheadStepCount": 0,
+        "followStepCount": 0,
+        "heaviestSpotWeight": 0,
+        "imaginedPlacementCount": 0,
+        "settledBeforeDeepest": 0,
+        "widestSpotCandidateCount": 1,
+        "glanceRatio": 0.75
+      },
+      "keenDeepestReading": 0,
+      "expectedMistakeCount": 0,
+      "attentiveReadings": []
+    },
+    {
+      "grid": "AAAAB/#ABBB/##CB#/#CCB#/DDCEE/DDEEE",
+      "stuckPieceCount": 0,
+      "reading": {
+        "deepestReading": 1,
+        "stepCount": 2,
+        "lookaheadStepCount": 1,
+        "followStepCount": 0,
+        "heaviestSpotWeight": 2,
+        "imaginedPlacementCount": 2,
+        "settledBeforeDeepest": 0,
+        "widestSpotCandidateCount": 5,
+        "glanceRatio": 0.2
+      },
+      "keenDeepestReading": 1,
+      "expectedMistakeCount": 2.5,
+      "attentiveReadings": []
+    },
+    {
+      "grid": "AABBB/#AACB/##CCC/#D#CC/DDDDD",
+      "stuckPieceCount": 0,
+      "reading": {
+        "deepestReading": 0,
+        "stepCount": 2,
+        "lookaheadStepCount": 0,
+        "followStepCount": 0,
+        "heaviestSpotWeight": 0,
+        "imaginedPlacementCount": 0,
+        "settledBeforeDeepest": 0,
+        "widestSpotCandidateCount": 1,
+        "glanceRatio": 0.75
+      },
+      "keenDeepestReading": 0,
+      "expectedMistakeCount": 0,
+      "attentiveReadings": []
+    },
+    {
+      "grid": "##ABB/AAABB/CCCCC/##C#D/#EEDD/EEEDD",
+      "stuckPieceCount": 0,
+      "reading": {
+        "deepestReading": 0,
+        "stepCount": 3,
+        "lookaheadStepCount": 0,
+        "followStepCount": 0,
+        "heaviestSpotWeight": 0,
+        "imaginedPlacementCount": 0,
+        "settledBeforeDeepest": 0,
+        "widestSpotCandidateCount": 5,
+        "glanceRatio": 0.8
+      },
+      "keenDeepestReading": 0,
+      "expectedMistakeCount": 1.5,
+      "attentiveReadings": []
+    },
+    {
+      "grid": "ABBBB/AACBC/#ACCC/DDEEC/DD#EE",
+      "stuckPieceCount": 0,
+      "reading": {
+        "deepestReading": 0,
+        "stepCount": 4,
+        "lookaheadStepCount": 0,
+        "followStepCount": 0,
+        "heaviestSpotWeight": 0,
+        "imaginedPlacementCount": 0,
+        "settledBeforeDeepest": 0,
+        "widestSpotCandidateCount": 5,
+        "glanceRatio": 0.6
+      },
+      "keenDeepestReading": 0,
+      "expectedMistakeCount": 1,
+      "attentiveReadings": []
+    },
+    {
+      "grid": "AAAAA/#ABBB/CC#BD/CCBBD/CDDDD",
+      "stuckPieceCount": 0,
+      "reading": {
+        "deepestReading": 1,
+        "stepCount": 1,
+        "lookaheadStepCount": 1,
+        "followStepCount": 0,
+        "heaviestSpotWeight": 2,
+        "imaginedPlacementCount": 2,
+        "settledBeforeDeepest": 0,
+        "widestSpotCandidateCount": 3,
+        "glanceRatio": 0
+      },
+      "keenDeepestReading": 1,
+      "expectedMistakeCount": 3.5,
+      "attentiveReadings": []
+    },
+    {
+      "grid": "AAAAB/#ABBB/CABDD/CCB#D/CEE#D/CEEED",
+      "stuckPieceCount": 0,
+      "reading": {
+        "deepestReading": 1,
+        "stepCount": 2,
+        "lookaheadStepCount": 1,
+        "followStepCount": 0,
+        "heaviestSpotWeight": 7,
+        "imaginedPlacementCount": 7,
+        "settledBeforeDeepest": 0,
+        "widestSpotCandidateCount": 15,
+        "glanceRatio": 0.2
+      },
+      "keenDeepestReading": 1,
+      "expectedMistakeCount": 8.5,
+      "attentiveReadings": []
+    },
+    {
+      "grid": "ABBBC/AAABC/A#BBC/DD##C/DDEEC/EEEEC",
+      "stuckPieceCount": 0,
+      "reading": {
+        "deepestReading": 1,
+        "stepCount": 1,
+        "lookaheadStepCount": 1,
+        "followStepCount": 0,
+        "heaviestSpotWeight": 1,
+        "imaginedPlacementCount": 1,
+        "settledBeforeDeepest": 0,
+        "widestSpotCandidateCount": 2,
+        "glanceRatio": 0
+      },
+      "keenDeepestReading": 1,
+      "expectedMistakeCount": 2,
+      "attentiveReadings": []
+    },
+    {
+      "grid": "AAAAB/#CBBB/#CBB#/CCDDD/CDD#D",
+      "stuckPieceCount": 0,
+      "reading": {
+        "deepestReading": 0,
+        "stepCount": 2,
+        "lookaheadStepCount": 0,
+        "followStepCount": 0,
+        "heaviestSpotWeight": 0,
+        "imaginedPlacementCount": 0,
+        "settledBeforeDeepest": 0,
+        "widestSpotCandidateCount": 4,
+        "glanceRatio": 0.25
+      },
+      "keenDeepestReading": 0,
+      "expectedMistakeCount": 0.5,
+      "attentiveReadings": []
+    },
+    {
+      "grid": "ABBB#/ABCC#/ADDCC/AD##C/ADD#C",
+      "stuckPieceCount": 0,
+      "reading": {
+        "deepestReading": 0,
+        "stepCount": 3,
+        "lookaheadStepCount": 0,
+        "followStepCount": 0,
+        "heaviestSpotWeight": 0,
+        "imaginedPlacementCount": 0,
+        "settledBeforeDeepest": 0,
+        "widestSpotCandidateCount": 3,
+        "glanceRatio": 1
+      },
+      "keenDeepestReading": 0,
+      "expectedMistakeCount": 1,
+      "attentiveReadings": []
+    },
+    {
+      "grid": "AABBB/#AB#B/#AC#B/DDCCC/DD#CC",
+      "stuckPieceCount": 0,
+      "reading": {
+        "deepestReading": 0,
+        "stepCount": 2,
+        "lookaheadStepCount": 0,
+        "followStepCount": 0,
+        "heaviestSpotWeight": 0,
+        "imaginedPlacementCount": 0,
+        "settledBeforeDeepest": 0,
+        "widestSpotCandidateCount": 1,
+        "glanceRatio": 0.75
+      },
+      "keenDeepestReading": 0,
+      "expectedMistakeCount": 0,
+      "attentiveReadings": []
+    },
+    {
+      "grid": "AABCC/AABCC/BBBC#/DDB##/DEEEE/DDDEE",
+      "stuckPieceCount": 0,
+      "reading": {
+        "deepestReading": 1,
+        "stepCount": 2,
+        "lookaheadStepCount": 1,
+        "followStepCount": 0,
+        "heaviestSpotWeight": 11,
+        "imaginedPlacementCount": 11,
+        "settledBeforeDeepest": 0,
+        "widestSpotCandidateCount": 18,
+        "glanceRatio": 0.6
+      },
+      "keenDeepestReading": 1,
+      "expectedMistakeCount": 5.5,
+      "attentiveReadings": []
+    },
+    {
+      "grid": "#AAAA/BBBAA/CBBBD/C#DDD/C#DED/CCEEE",
+      "stuckPieceCount": 0,
+      "reading": {
+        "deepestReading": 1,
+        "stepCount": 2,
+        "lookaheadStepCount": 1,
+        "followStepCount": 0,
+        "heaviestSpotWeight": 1,
+        "imaginedPlacementCount": 1,
+        "settledBeforeDeepest": 0,
+        "widestSpotCandidateCount": 2,
+        "glanceRatio": 0.2
+      },
+      "keenDeepestReading": 1,
+      "expectedMistakeCount": 4,
+      "attentiveReadings": []
+    },
+    {
+      "grid": "AABBB/AAA#B/ACCDB/#CDDD/CC#ED/CEEEE",
+      "stuckPieceCount": 0,
+      "reading": {
+        "deepestReading": 1,
+        "stepCount": 1,
+        "lookaheadStepCount": 1,
+        "followStepCount": 0,
+        "heaviestSpotWeight": 1,
+        "imaginedPlacementCount": 1,
+        "settledBeforeDeepest": 0,
+        "widestSpotCandidateCount": 3,
+        "glanceRatio": 0
+      },
+      "keenDeepestReading": 1,
+      "expectedMistakeCount": 0.5,
+      "attentiveReadings": []
+    },
+    {
+      "grid": "ABBBCC/AB#B#C/AA#BDC/AADDDD/EEFFFF/EEE#FF",
+      "stuckPieceCount": 0,
+      "reading": {
+        "deepestReading": 2,
+        "stepCount": 2,
+        "lookaheadStepCount": 1,
+        "followStepCount": 1,
+        "heaviestSpotWeight": 15,
+        "imaginedPlacementCount": 15,
+        "settledBeforeDeepest": 0,
+        "widestSpotCandidateCount": 19,
+        "glanceRatio": 0.3333333333333333
+      },
+      "keenDeepestReading": 1,
+      "expectedMistakeCount": 8.5,
+      "attentiveReadings": [
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 9,
+          "imaginedPlacementCount": 9
+        },
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 9,
+          "imaginedPlacementCount": 9
+        },
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 9,
+          "imaginedPlacementCount": 9
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 14,
+          "imaginedPlacementCount": 14
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 12,
+          "imaginedPlacementCount": 12
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 8,
+          "imaginedPlacementCount": 8
+        }
+      ]
+    },
+    {
+      "grid": "AAA#BB/CAA#BB/CCDDBB/CEEDFF/CE#DF#/EE#FFF",
+      "stuckPieceCount": 0,
+      "reading": {
+        "deepestReading": 1,
+        "stepCount": 2,
+        "lookaheadStepCount": 1,
+        "followStepCount": 0,
+        "heaviestSpotWeight": 2,
+        "imaginedPlacementCount": 2,
+        "settledBeforeDeepest": 0,
+        "widestSpotCandidateCount": 13,
+        "glanceRatio": 0.16666666666666666
+      },
+      "keenDeepestReading": 1,
+      "expectedMistakeCount": 4.5,
+      "attentiveReadings": []
+    },
+    {
+      "grid": "AABBC/AABCC/DDBCC/DD##C/DEEEE/DEE##",
+      "stuckPieceCount": 0,
+      "reading": {
+        "deepestReading": 2,
+        "stepCount": 1,
+        "lookaheadStepCount": 1,
+        "followStepCount": 1,
+        "heaviestSpotWeight": 3,
+        "imaginedPlacementCount": 3,
+        "settledBeforeDeepest": 0,
+        "widestSpotCandidateCount": 3,
+        "glanceRatio": 0
+      },
+      "keenDeepestReading": 1,
+      "expectedMistakeCount": 3,
+      "attentiveReadings": [
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 2,
+          "imaginedPlacementCount": 2
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 11,
+          "imaginedPlacementCount": 11
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 2,
+          "imaginedPlacementCount": 2
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 2,
+          "imaginedPlacementCount": 2
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 3,
+          "imaginedPlacementCount": 3
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 2,
+          "imaginedPlacementCount": 2
+        }
+      ]
+    },
+    {
+      "grid": "AA##BB/AA#CBB/CCCCDB/EEC#DB/E#DDDF/EEEFFF",
+      "stuckPieceCount": 0,
+      "reading": {
+        "deepestReading": 1,
+        "stepCount": 2,
+        "lookaheadStepCount": 2,
+        "followStepCount": 0,
+        "heaviestSpotWeight": 3,
+        "imaginedPlacementCount": 4,
+        "settledBeforeDeepest": 0,
+        "widestSpotCandidateCount": 10,
+        "glanceRatio": 0
+      },
+      "keenDeepestReading": 1,
+      "expectedMistakeCount": 6.5,
+      "attentiveReadings": []
+    },
+    {
+      "grid": "A#BBB/AABB#/AACB#/ACCC#/#CCDD/#DDDD",
+      "stuckPieceCount": 0,
+      "reading": {
+        "deepestReading": 0,
+        "stepCount": 3,
+        "lookaheadStepCount": 0,
+        "followStepCount": 0,
+        "heaviestSpotWeight": 0,
+        "imaginedPlacementCount": 0,
+        "settledBeforeDeepest": 0,
+        "widestSpotCandidateCount": 2,
+        "glanceRatio": 0.75
+      },
+      "keenDeepestReading": 0,
+      "expectedMistakeCount": 0.5,
+      "attentiveReadings": []
+    },
+    {
+      "grid": "AAABBB/#AACB#/##ACB#/#DCCC#/DDDCEE/DDEEEE",
+      "stuckPieceCount": 0,
+      "reading": {
+        "deepestReading": 0,
+        "stepCount": 4,
+        "lookaheadStepCount": 0,
+        "followStepCount": 0,
+        "heaviestSpotWeight": 0,
+        "imaginedPlacementCount": 0,
+        "settledBeforeDeepest": 0,
+        "widestSpotCandidateCount": 7,
+        "glanceRatio": 0.6
+      },
+      "keenDeepestReading": 0,
+      "expectedMistakeCount": 0.5,
+      "attentiveReadings": []
+    },
+    {
+      "grid": "AA##B/AAA#B/A#BBB/CC##B/DCCEE/DDDEE",
+      "stuckPieceCount": 0,
+      "reading": {
+        "deepestReading": 1,
+        "stepCount": 1,
+        "lookaheadStepCount": 1,
+        "followStepCount": 0,
+        "heaviestSpotWeight": 1,
+        "imaginedPlacementCount": 1,
+        "settledBeforeDeepest": 0,
+        "widestSpotCandidateCount": 2,
+        "glanceRatio": 0
+      },
+      "keenDeepestReading": 1,
+      "expectedMistakeCount": 1.5,
+      "attentiveReadings": []
+    },
+    {
+      "grid": "A###BB/A#CDDB/A#CCDB/AECCDD/AEFF#D/EEFFF#",
+      "stuckPieceCount": 0,
+      "reading": {
+        "deepestReading": 1,
+        "stepCount": 3,
+        "lookaheadStepCount": 1,
+        "followStepCount": 0,
+        "heaviestSpotWeight": 3,
+        "imaginedPlacementCount": 3,
+        "settledBeforeDeepest": 1,
+        "widestSpotCandidateCount": 4,
+        "glanceRatio": 0.6666666666666666
+      },
+      "keenDeepestReading": 1,
+      "expectedMistakeCount": 3.5,
+      "attentiveReadings": []
+    },
+    {
+      "grid": "A##BB/A#BBB/AAABC/ADDDC/EEDCC/EEDCC",
+      "stuckPieceCount": 0,
+      "reading": {
+        "deepestReading": 1,
+        "stepCount": 3,
+        "lookaheadStepCount": 1,
+        "followStepCount": 0,
+        "heaviestSpotWeight": 1,
+        "imaginedPlacementCount": 1,
+        "settledBeforeDeepest": 2,
+        "widestSpotCandidateCount": 4,
+        "glanceRatio": 0.2
+      },
+      "keenDeepestReading": 1,
+      "expectedMistakeCount": 0.5,
+      "attentiveReadings": []
+    },
+    {
+      "grid": "ABBBB/AAA#B/ACDDB/CCEDD/CCE#E/C#EEE",
+      "stuckPieceCount": 0,
+      "reading": {
+        "deepestReading": 1,
+        "stepCount": 2,
+        "lookaheadStepCount": 1,
+        "followStepCount": 0,
+        "heaviestSpotWeight": 5,
+        "imaginedPlacementCount": 5,
+        "settledBeforeDeepest": 0,
+        "widestSpotCandidateCount": 6,
+        "glanceRatio": 0.2
+      },
+      "keenDeepestReading": 1,
+      "expectedMistakeCount": 5,
+      "attentiveReadings": []
+    },
+    {
+      "grid": "AAABBB/AA#CDB/E#CCDD/E#CFDD/ECCFD#/EEFFFF",
+      "stuckPieceCount": 0,
+      "reading": {
+        "deepestReading": 1,
+        "stepCount": 3,
+        "lookaheadStepCount": 1,
+        "followStepCount": 0,
+        "heaviestSpotWeight": 1,
+        "imaginedPlacementCount": 1,
+        "settledBeforeDeepest": 2,
+        "widestSpotCandidateCount": 14,
+        "glanceRatio": 0.3333333333333333
+      },
+      "keenDeepestReading": 1,
+      "expectedMistakeCount": 8,
+      "attentiveReadings": []
+    },
+    {
+      "grid": "A#BBBC/AAABBC/#ADBCC/EEDDC#/EEDFC#/E#FFFF",
+      "stuckPieceCount": 0,
+      "reading": {
+        "deepestReading": 1,
+        "stepCount": 4,
+        "lookaheadStepCount": 1,
+        "followStepCount": 0,
+        "heaviestSpotWeight": 1,
+        "imaginedPlacementCount": 1,
+        "settledBeforeDeepest": 3,
+        "widestSpotCandidateCount": 8,
+        "glanceRatio": 0.3333333333333333
+      },
+      "keenDeepestReading": 1,
+      "expectedMistakeCount": 6,
+      "attentiveReadings": []
+    },
+    {
+      "grid": "AAABCC/AABBCC/#DDBB#/DDEBFF/GGEEEF/GGG##F",
+      "stuckPieceCount": 0,
+      "reading": {
+        "deepestReading": 2,
+        "stepCount": 2,
+        "lookaheadStepCount": 1,
+        "followStepCount": 1,
+        "heaviestSpotWeight": 6,
+        "imaginedPlacementCount": 6,
+        "settledBeforeDeepest": 0,
+        "widestSpotCandidateCount": 17,
+        "glanceRatio": 0.5714285714285714
+      },
+      "keenDeepestReading": 1,
+      "expectedMistakeCount": 30,
+      "attentiveReadings": [
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 6,
+          "imaginedPlacementCount": 6
+        },
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 5,
+          "imaginedPlacementCount": 5
+        },
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 5,
+          "imaginedPlacementCount": 5
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 4,
+          "imaginedPlacementCount": 5
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 4,
+          "imaginedPlacementCount": 5
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 4,
+          "imaginedPlacementCount": 5
+        }
+      ]
+    },
+    {
+      "grid": "AABBB#/AAABC#/DABBCC/DDDEEC/FFGGEE/FFGGGE/F###GE",
+      "stuckPieceCount": 0,
+      "reading": {
+        "deepestReading": 4,
+        "stepCount": 2,
+        "lookaheadStepCount": 1,
+        "followStepCount": 1,
+        "heaviestSpotWeight": 50,
+        "imaginedPlacementCount": 50,
+        "settledBeforeDeepest": 0,
+        "widestSpotCandidateCount": 44,
+        "glanceRatio": 0.14285714285714285
+      },
+      "keenDeepestReading": 4,
+      "expectedMistakeCount": 20.5,
+      "attentiveReadings": [
+        {
+          "deepestReading": 4,
+          "heaviestSpotWeight": 44,
+          "imaginedPlacementCount": 44
+        },
+        {
+          "deepestReading": 4,
+          "heaviestSpotWeight": 43,
+          "imaginedPlacementCount": 43
+        },
+        {
+          "deepestReading": 4,
+          "heaviestSpotWeight": 40,
+          "imaginedPlacementCount": 40
+        },
+        {
+          "deepestReading": 4,
+          "heaviestSpotWeight": 33,
+          "imaginedPlacementCount": 33
+        },
+        {
+          "deepestReading": 4,
+          "heaviestSpotWeight": 30,
+          "imaginedPlacementCount": 30
+        },
+        {
+          "deepestReading": 4,
+          "heaviestSpotWeight": 30,
+          "imaginedPlacementCount": 30
+        }
+      ]
+    },
+    {
+      "grid": "ABBBBB/AABCCC/AA##CD/AEFFCD/EEEFDD/#E#FDD",
+      "stuckPieceCount": 0,
+      "reading": {
+        "deepestReading": 1,
+        "stepCount": 5,
+        "lookaheadStepCount": 1,
+        "followStepCount": 0,
+        "heaviestSpotWeight": 2,
+        "imaginedPlacementCount": 2,
+        "settledBeforeDeepest": 0,
+        "widestSpotCandidateCount": 7,
+        "glanceRatio": 0.5
+      },
+      "keenDeepestReading": 1,
+      "expectedMistakeCount": 7.5,
+      "attentiveReadings": []
+    },
+    {
+      "grid": "AAA#BB/ACA##B/CCCDBB/CEED#B/EEDD#F/EGGFFF/EGGGFF",
+      "stuckPieceCount": 0,
+      "reading": {
+        "deepestReading": 2,
+        "stepCount": 3,
+        "lookaheadStepCount": 3,
+        "followStepCount": 2,
+        "heaviestSpotWeight": 17,
+        "imaginedPlacementCount": 20,
+        "settledBeforeDeepest": 0,
+        "widestSpotCandidateCount": 26,
+        "glanceRatio": 0
+      },
+      "keenDeepestReading": 1,
+      "expectedMistakeCount": 32,
+      "attentiveReadings": [
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 2,
+          "imaginedPlacementCount": 3
+        },
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 2,
+          "imaginedPlacementCount": 4
+        },
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 2,
+          "imaginedPlacementCount": 2
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 20,
+          "imaginedPlacementCount": 22
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 20,
+          "imaginedPlacementCount": 22
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 20,
+          "imaginedPlacementCount": 21
+        }
+      ]
+    },
+    {
+      "grid": "ABBBCC/ABDCCE/ADDDCE/AAFD#E/A#FD#E/#FFFEE",
+      "stuckPieceCount": 0,
+      "reading": {
+        "deepestReading": 1,
+        "stepCount": 2,
+        "lookaheadStepCount": 1,
+        "followStepCount": 0,
+        "heaviestSpotWeight": 8,
+        "imaginedPlacementCount": 8,
+        "settledBeforeDeepest": 0,
+        "widestSpotCandidateCount": 10,
+        "glanceRatio": 0.6666666666666666
+      },
+      "keenDeepestReading": 1,
+      "expectedMistakeCount": 5.5,
+      "attentiveReadings": []
+    },
+    {
+      "grid": "ABBBCC/ABBCC#/AABCCD/#A#DDD/#EEEDD/FFE#GG/FFEGGG",
+      "stuckPieceCount": 0,
+      "reading": {
+        "deepestReading": 1,
+        "stepCount": 2,
+        "lookaheadStepCount": 1,
+        "followStepCount": 0,
+        "heaviestSpotWeight": 3,
+        "imaginedPlacementCount": 3,
+        "settledBeforeDeepest": 0,
+        "widestSpotCandidateCount": 8,
+        "glanceRatio": 0.2857142857142857
+      },
+      "keenDeepestReading": 1,
+      "expectedMistakeCount": 16,
+      "attentiveReadings": []
+    },
+    {
+      "grid": "AA#BB#/ACCBBB/ACCDB#/#EDDD#/#EEDFF/EEGGFF/GGGG#F",
+      "stuckPieceCount": 0,
+      "reading": {
+        "deepestReading": 1,
+        "stepCount": 3,
+        "lookaheadStepCount": 1,
+        "followStepCount": 0,
+        "heaviestSpotWeight": 1,
+        "imaginedPlacementCount": 1,
+        "settledBeforeDeepest": 0,
+        "widestSpotCandidateCount": 3,
+        "glanceRatio": 0.5714285714285714
+      },
+      "keenDeepestReading": 1,
+      "expectedMistakeCount": 5.5,
+      "attentiveReadings": []
+    },
+    {
+      "grid": "AAAAAB/CCBBBB/#CCCD#/#EDDDD/EE#FFD/EE##FF",
+      "stuckPieceCount": 0,
+      "reading": {
+        "deepestReading": 0,
+        "stepCount": 4,
+        "lookaheadStepCount": 0,
+        "followStepCount": 0,
+        "heaviestSpotWeight": 0,
+        "imaginedPlacementCount": 0,
+        "settledBeforeDeepest": 0,
+        "widestSpotCandidateCount": 3,
+        "glanceRatio": 0.6666666666666666
+      },
+      "keenDeepestReading": 0,
+      "expectedMistakeCount": 0,
+      "attentiveReadings": []
+    },
+    {
+      "grid": "AA####/AAABBB/A#CCBB/DEECCF/DEEE#F/DDEFFF",
+      "stuckPieceCount": 0,
+      "reading": {
+        "deepestReading": 3,
+        "stepCount": 2,
+        "lookaheadStepCount": 1,
+        "followStepCount": 1,
+        "heaviestSpotWeight": 21,
+        "imaginedPlacementCount": 21,
+        "settledBeforeDeepest": 0,
+        "widestSpotCandidateCount": 22,
+        "glanceRatio": 0.6666666666666666
+      },
+      "keenDeepestReading": 1,
+      "expectedMistakeCount": 35,
+      "attentiveReadings": [
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 21,
+          "imaginedPlacementCount": 21
+        },
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 19,
+          "imaginedPlacementCount": 20
+        },
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 18,
+          "imaginedPlacementCount": 18
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 15,
+          "imaginedPlacementCount": 16
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 15,
+          "imaginedPlacementCount": 16
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 15,
+          "imaginedPlacementCount": 16
+        }
+      ]
+    },
+    {
+      "grid": "AABBCC/AA#BBC/#DDBEC/##DDEE/FDD##E/FFFFGG/#FGGGG",
+      "stuckPieceCount": 0,
+      "reading": {
+        "deepestReading": 2,
+        "stepCount": 2,
+        "lookaheadStepCount": 1,
+        "followStepCount": 1,
+        "heaviestSpotWeight": 4,
+        "imaginedPlacementCount": 4,
+        "settledBeforeDeepest": 0,
+        "widestSpotCandidateCount": 3,
+        "glanceRatio": 0.14285714285714285
+      },
+      "keenDeepestReading": 1,
+      "expectedMistakeCount": 10,
+      "attentiveReadings": [
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 6,
+          "imaginedPlacementCount": 6
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 7,
+          "imaginedPlacementCount": 8
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 2,
+          "imaginedPlacementCount": 2
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 2,
+          "imaginedPlacementCount": 2
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 2,
+          "imaginedPlacementCount": 2
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 2,
+          "imaginedPlacementCount": 2
+        }
+      ]
+    },
+    {
+      "grid": "AAA#BB/ACDDBB/CCDD##/#CEDD#/EEEFGG/EFFFGG/E##F#G",
+      "stuckPieceCount": 0,
+      "reading": {
+        "deepestReading": 2,
+        "stepCount": 3,
+        "lookaheadStepCount": 2,
+        "followStepCount": 1,
+        "heaviestSpotWeight": 21,
+        "imaginedPlacementCount": 22,
+        "settledBeforeDeepest": 0,
+        "widestSpotCandidateCount": 31,
+        "glanceRatio": 0.14285714285714285
+      },
+      "keenDeepestReading": 2,
+      "expectedMistakeCount": 12.5,
+      "attentiveReadings": [
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 18,
+          "imaginedPlacementCount": 18
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 25,
+          "imaginedPlacementCount": 25
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 17,
+          "imaginedPlacementCount": 17
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 25,
+          "imaginedPlacementCount": 25
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 8,
+          "imaginedPlacementCount": 8
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 8,
+          "imaginedPlacementCount": 8
+        }
+      ]
+    },
+    {
+      "grid": "AABBBC/AADBBC/#DDBCC/#DEEC#/#EEF##/#EEFFF",
+      "stuckPieceCount": 0,
+      "reading": {
+        "deepestReading": 1,
+        "stepCount": 2,
+        "lookaheadStepCount": 1,
+        "followStepCount": 0,
+        "heaviestSpotWeight": 1,
+        "imaginedPlacementCount": 1,
+        "settledBeforeDeepest": 0,
+        "widestSpotCandidateCount": 2,
+        "glanceRatio": 0.5
+      },
+      "keenDeepestReading": 1,
+      "expectedMistakeCount": 5,
+      "attentiveReadings": []
+    },
+    {
+      "grid": "AAAABB/#CAABB/CCDDDD/C#E#DF/##EFFF/EEEF##",
+      "stuckPieceCount": 0,
+      "reading": {
+        "deepestReading": 0,
+        "stepCount": 4,
+        "lookaheadStepCount": 0,
+        "followStepCount": 0,
+        "heaviestSpotWeight": 0,
+        "imaginedPlacementCount": 0,
+        "settledBeforeDeepest": 0,
+        "widestSpotCandidateCount": 5,
+        "glanceRatio": 0.3333333333333333
+      },
+      "keenDeepestReading": 0,
+      "expectedMistakeCount": 0.5,
+      "attentiveReadings": []
+    },
+    {
+      "grid": "AAAA#B/A#CA#B/#CCCCB/##CDBB/#EDDBF/#EDFFF/EEEEFF",
+      "stuckPieceCount": 0,
+      "reading": {
+        "deepestReading": 0,
+        "stepCount": 3,
+        "lookaheadStepCount": 0,
+        "followStepCount": 0,
+        "heaviestSpotWeight": 0,
+        "imaginedPlacementCount": 0,
+        "settledBeforeDeepest": 0,
+        "widestSpotCandidateCount": 1,
+        "glanceRatio": 0.8333333333333334
+      },
+      "keenDeepestReading": 0,
+      "expectedMistakeCount": 0,
+      "attentiveReadings": []
+    },
+    {
+      "grid": "AAAAAB/##CCAB/#CCCDB/ECFDDB/EEFFDB/EE#FFF",
+      "stuckPieceCount": 0,
+      "reading": {
+        "deepestReading": 2,
+        "stepCount": 2,
+        "lookaheadStepCount": 1,
+        "followStepCount": 1,
+        "heaviestSpotWeight": 16,
+        "imaginedPlacementCount": 16,
+        "settledBeforeDeepest": 0,
+        "widestSpotCandidateCount": 34,
+        "glanceRatio": 0.6666666666666666
+      },
+      "keenDeepestReading": 1,
+      "expectedMistakeCount": 11.5,
+      "attentiveReadings": [
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 14,
+          "imaginedPlacementCount": 14
+        },
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 16,
+          "imaginedPlacementCount": 16
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 53,
+          "imaginedPlacementCount": 53
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 14,
+          "imaginedPlacementCount": 14
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 14,
+          "imaginedPlacementCount": 14
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 4,
+          "imaginedPlacementCount": 4
+        }
+      ]
+    },
+    {
+      "grid": "AABBCC/ABBBDC/AAEBDC/EEEFDC/EGEFD#/GG#F##/GG#FFF",
+      "stuckPieceCount": 0,
+      "reading": {
+        "deepestReading": 1,
+        "stepCount": 4,
+        "lookaheadStepCount": 1,
+        "followStepCount": 0,
+        "heaviestSpotWeight": 9,
+        "imaginedPlacementCount": 9,
+        "settledBeforeDeepest": 1,
+        "widestSpotCandidateCount": 29,
+        "glanceRatio": 0.7142857142857143
+      },
+      "keenDeepestReading": 1,
+      "expectedMistakeCount": 4.5,
+      "attentiveReadings": []
+    },
+    {
+      "grid": "A#BBBB/AAABB#/AC##DD/ECCCDD/EECFDD/EEFFFF",
+      "stuckPieceCount": 0,
+      "reading": {
+        "deepestReading": 2,
+        "stepCount": 3,
+        "lookaheadStepCount": 2,
+        "followStepCount": 1,
+        "heaviestSpotWeight": 5,
+        "imaginedPlacementCount": 7,
+        "settledBeforeDeepest": 1,
+        "widestSpotCandidateCount": 7,
+        "glanceRatio": 0.16666666666666666
+      },
+      "keenDeepestReading": 1,
+      "expectedMistakeCount": 9,
+      "attentiveReadings": [
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 4,
+          "imaginedPlacementCount": 6
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 16,
+          "imaginedPlacementCount": 18
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 4,
+          "imaginedPlacementCount": 6
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 2,
+          "imaginedPlacementCount": 2
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 2,
+          "imaginedPlacementCount": 2
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 2,
+          "imaginedPlacementCount": 2
+        }
+      ]
+    },
+    {
+      "grid": "AAABCC/DAABCC/DDBBBC/EDD#BF/EEDFFF/E#GGFF/E#GG##",
+      "stuckPieceCount": 0,
+      "reading": {
+        "deepestReading": 1,
+        "stepCount": 4,
+        "lookaheadStepCount": 1,
+        "followStepCount": 0,
+        "heaviestSpotWeight": 5,
+        "imaginedPlacementCount": 5,
+        "settledBeforeDeepest": 1,
+        "widestSpotCandidateCount": 12,
+        "glanceRatio": 0.5714285714285714
+      },
+      "keenDeepestReading": 1,
+      "expectedMistakeCount": 11,
+      "attentiveReadings": []
+    },
+    {
+      "grid": "ABBCCD/AB#CDD/ABCCDD/AACEED/FF##EE/FFFEE#",
+      "stuckPieceCount": 0,
+      "reading": {
+        "deepestReading": 1,
+        "stepCount": 3,
+        "lookaheadStepCount": 1,
+        "followStepCount": 0,
+        "heaviestSpotWeight": 11,
+        "imaginedPlacementCount": 11,
+        "settledBeforeDeepest": 0,
+        "widestSpotCandidateCount": 15,
+        "glanceRatio": 0.6666666666666666
+      },
+      "keenDeepestReading": 1,
+      "expectedMistakeCount": 11,
+      "attentiveReadings": []
+    },
+    {
+      "grid": "AAAABB/#CCBB#/#DCCE#/DDDCEE/DFFFEE/##FF#E",
+      "stuckPieceCount": 0,
+      "reading": {
+        "deepestReading": 1,
+        "stepCount": 3,
+        "lookaheadStepCount": 1,
+        "followStepCount": 0,
+        "heaviestSpotWeight": 2,
+        "imaginedPlacementCount": 2,
+        "settledBeforeDeepest": 1,
+        "widestSpotCandidateCount": 17,
+        "glanceRatio": 0.5
+      },
+      "keenDeepestReading": 1,
+      "expectedMistakeCount": 7,
+      "attentiveReadings": []
+    },
+    {
+      "grid": "AAAABB/#AACBB/#CCCBB/DCECFF/DEEFFF/D#EFGG/D###GG",
+      "stuckPieceCount": 0,
+      "reading": {
+        "deepestReading": 3,
+        "stepCount": 5,
+        "lookaheadStepCount": 1,
+        "followStepCount": 1,
+        "heaviestSpotWeight": 95,
+        "imaginedPlacementCount": 95,
+        "settledBeforeDeepest": 1,
+        "widestSpotCandidateCount": 94,
+        "glanceRatio": 0.5714285714285714
+      },
+      "keenDeepestReading": 2,
+      "expectedMistakeCount": 26.5,
+      "attentiveReadings": [
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 65,
+          "imaginedPlacementCount": 65
+        },
+        {
+          "deepestReading": 3,
+          "heaviestSpotWeight": 91,
+          "imaginedPlacementCount": 91
+        },
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 72,
+          "imaginedPlacementCount": 72
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 87,
+          "imaginedPlacementCount": 87
+        },
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 82,
+          "imaginedPlacementCount": 82
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 87,
+          "imaginedPlacementCount": 87
+        }
+      ]
+    },
+    {
+      "grid": "AAAABBC/##DABBC/##DDDBC/#DDECCC/#FEEEEG/#FFHHEG/#IFFHGG/IIIHHGG",
+      "stuckPieceCount": 9,
+      "reading": {
+        "deepestReading": -1,
+        "stepCount": 0,
+        "lookaheadStepCount": 0,
+        "followStepCount": 0,
+        "heaviestSpotWeight": 0,
+        "imaginedPlacementCount": 0,
+        "settledBeforeDeepest": 0,
+        "widestSpotCandidateCount": 0,
+        "glanceRatio": 0
+      },
+      "keenDeepestReading": null,
+      "expectedMistakeCount": 348,
+      "attentiveReadings": null
+    },
+    {
+      "grid": "AAAB#C/A#BBCC/##BBDC/EEDDDC/EEDFFF/E##FGF/EGGGGG",
+      "stuckPieceCount": 0,
+      "reading": {
+        "deepestReading": 2,
+        "stepCount": 2,
+        "lookaheadStepCount": 1,
+        "followStepCount": 1,
+        "heaviestSpotWeight": 13,
+        "imaginedPlacementCount": 13,
+        "settledBeforeDeepest": 0,
+        "widestSpotCandidateCount": 20,
+        "glanceRatio": 0.5714285714285714
+      },
+      "keenDeepestReading": 1,
+      "expectedMistakeCount": 23.5,
+      "attentiveReadings": [
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 13,
+          "imaginedPlacementCount": 13
+        },
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 13,
+          "imaginedPlacementCount": 13
+        },
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 5,
+          "imaginedPlacementCount": 5
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 6,
+          "imaginedPlacementCount": 6
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 12,
+          "imaginedPlacementCount": 12
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 6,
+          "imaginedPlacementCount": 6
+        }
+      ]
+    },
+    {
+      "grid": "AAABBB/AACBDB/#ECDDF/#ECCDF/#E#C#F/GEEG#F/GGGGFF",
+      "stuckPieceCount": 0,
+      "reading": {
+        "deepestReading": 4,
+        "stepCount": 3,
+        "lookaheadStepCount": 1,
+        "followStepCount": 1,
+        "heaviestSpotWeight": 50,
+        "imaginedPlacementCount": 50,
+        "settledBeforeDeepest": 0,
+        "widestSpotCandidateCount": 32,
+        "glanceRatio": 0.5714285714285714
+      },
+      "keenDeepestReading": 4,
+      "expectedMistakeCount": 52,
+      "attentiveReadings": [
+        {
+          "deepestReading": 4,
+          "heaviestSpotWeight": 49,
+          "imaginedPlacementCount": 49
+        },
+        {
+          "deepestReading": 4,
+          "heaviestSpotWeight": 42,
+          "imaginedPlacementCount": 42
+        },
+        {
+          "deepestReading": 4,
+          "heaviestSpotWeight": 41,
+          "imaginedPlacementCount": 41
+        },
+        {
+          "deepestReading": 4,
+          "heaviestSpotWeight": 37,
+          "imaginedPlacementCount": 37
+        },
+        {
+          "deepestReading": 4,
+          "heaviestSpotWeight": 32,
+          "imaginedPlacementCount": 32
+        },
+        {
+          "deepestReading": 4,
+          "heaviestSpotWeight": 30,
+          "imaginedPlacementCount": 30
+        }
+      ]
+    },
+    {
+      "grid": "AAA#BBB/CAA#DDB/CADDDBB/CEEDF##/CEEEFGG/###FFGG/HHHII#G/HHHIIII",
+      "stuckPieceCount": 0,
+      "reading": {
+        "deepestReading": 4,
+        "stepCount": 6,
+        "lookaheadStepCount": 3,
+        "followStepCount": 3,
+        "heaviestSpotWeight": 32,
+        "imaginedPlacementCount": 56,
+        "settledBeforeDeepest": 0,
+        "widestSpotCandidateCount": 34,
+        "glanceRatio": 0.2222222222222222
+      },
+      "keenDeepestReading": 4,
+      "expectedMistakeCount": 137.5,
+      "attentiveReadings": [
+        {
+          "deepestReading": 4,
+          "heaviestSpotWeight": 31,
+          "imaginedPlacementCount": 37
+        },
+        {
+          "deepestReading": 4,
+          "heaviestSpotWeight": 26,
+          "imaginedPlacementCount": 37
+        },
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 25,
+          "imaginedPlacementCount": 33
+        },
+        {
+          "deepestReading": 4,
+          "heaviestSpotWeight": 30,
+          "imaginedPlacementCount": 33
+        },
+        {
+          "deepestReading": 4,
+          "heaviestSpotWeight": 25,
+          "imaginedPlacementCount": 28
+        },
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 24,
+          "imaginedPlacementCount": 27
+        }
+      ]
+    },
+    {
+      "grid": "##AAAA/#BBCA#/BBCCA#/DBCCC#/DDDDEE/DFFEE#/FFFEE#",
+      "stuckPieceCount": 0,
+      "reading": {
+        "deepestReading": 2,
+        "stepCount": 2,
+        "lookaheadStepCount": 1,
+        "followStepCount": 1,
+        "heaviestSpotWeight": 69,
+        "imaginedPlacementCount": 69,
+        "settledBeforeDeepest": 0,
+        "widestSpotCandidateCount": 100,
+        "glanceRatio": 0.6666666666666666
+      },
+      "keenDeepestReading": 2,
+      "expectedMistakeCount": 20.5,
+      "attentiveReadings": [
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 25,
+          "imaginedPlacementCount": 25
+        },
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 65,
+          "imaginedPlacementCount": 65
+        },
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 19,
+          "imaginedPlacementCount": 19
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 60,
+          "imaginedPlacementCount": 60
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 62,
+          "imaginedPlacementCount": 62
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 60,
+          "imaginedPlacementCount": 60
+        }
+      ]
+    },
+    {
+      "grid": "ABBBC##/ABBCCC#/AACCDDD/AEEDDD#/AFEEEG#/#FEFGG#/#FFFGG#",
+      "stuckPieceCount": 0,
+      "reading": {
+        "deepestReading": 4,
+        "stepCount": 4,
+        "lookaheadStepCount": 2,
+        "followStepCount": 1,
+        "heaviestSpotWeight": 202,
+        "imaginedPlacementCount": 212,
+        "settledBeforeDeepest": 0,
+        "widestSpotCandidateCount": 136,
+        "glanceRatio": 0.42857142857142855
+      },
+      "keenDeepestReading": 4,
+      "expectedMistakeCount": 56.5,
+      "attentiveReadings": [
+        {
+          "deepestReading": 4,
+          "heaviestSpotWeight": 164,
+          "imaginedPlacementCount": 164
+        },
+        {
+          "deepestReading": 4,
+          "heaviestSpotWeight": 159,
+          "imaginedPlacementCount": 159
+        },
+        {
+          "deepestReading": 4,
+          "heaviestSpotWeight": 43,
+          "imaginedPlacementCount": 43
+        },
+        {
+          "deepestReading": 4,
+          "heaviestSpotWeight": 39,
+          "imaginedPlacementCount": 39
+        },
+        {
+          "deepestReading": 4,
+          "heaviestSpotWeight": 104,
+          "imaginedPlacementCount": 104
+        },
+        {
+          "deepestReading": 4,
+          "heaviestSpotWeight": 38,
+          "imaginedPlacementCount": 38
+        }
+      ]
+    },
+    {
+      "grid": "AAAABB/#CACBB/CCCCDB/###DD#/#EFGD#/EEFGGG/EEFFG#",
+      "stuckPieceCount": 0,
+      "reading": {
+        "deepestReading": 2,
+        "stepCount": 3,
+        "lookaheadStepCount": 2,
+        "followStepCount": 1,
+        "heaviestSpotWeight": 6,
+        "imaginedPlacementCount": 7,
+        "settledBeforeDeepest": 0,
+        "widestSpotCandidateCount": 27,
+        "glanceRatio": 0
+      },
+      "keenDeepestReading": 1,
+      "expectedMistakeCount": 15.5,
+      "attentiveReadings": [
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 6,
+          "imaginedPlacementCount": 7
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 5,
+          "imaginedPlacementCount": 6
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 5,
+          "imaginedPlacementCount": 6
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 4,
+          "imaginedPlacementCount": 4
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 4,
+          "imaginedPlacementCount": 4
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 4,
+          "imaginedPlacementCount": 4
+        }
+      ]
+    },
+    {
+      "grid": "#AABBBB/#AAA#BC/#DEA#CC/DDEEEFC/#DEGEFC/#GGGHF#/GGHHHF#",
+      "stuckPieceCount": 0,
+      "reading": {
+        "deepestReading": 4,
+        "stepCount": 4,
+        "lookaheadStepCount": 3,
+        "followStepCount": 1,
+        "heaviestSpotWeight": 70,
+        "imaginedPlacementCount": 74,
+        "settledBeforeDeepest": 0,
+        "widestSpotCandidateCount": 37,
+        "glanceRatio": 0.125
+      },
+      "keenDeepestReading": 4,
+      "expectedMistakeCount": 250.5,
+      "attentiveReadings": [
+        {
+          "deepestReading": 4,
+          "heaviestSpotWeight": 59,
+          "imaginedPlacementCount": 63
+        },
+        {
+          "deepestReading": 4,
+          "heaviestSpotWeight": 56,
+          "imaginedPlacementCount": 60
+        },
+        {
+          "deepestReading": 4,
+          "heaviestSpotWeight": 45,
+          "imaginedPlacementCount": 49
+        },
+        {
+          "deepestReading": 4,
+          "heaviestSpotWeight": 47,
+          "imaginedPlacementCount": 50
+        },
+        {
+          "deepestReading": 4,
+          "heaviestSpotWeight": 47,
+          "imaginedPlacementCount": 50
+        },
+        {
+          "deepestReading": 4,
+          "heaviestSpotWeight": 40,
+          "imaginedPlacementCount": 43
+        }
+      ]
+    },
+    {
+      "grid": "AA#####/AABBB#C/ABBBCCC/ADDD#E#/DDFFFEE/GDHFFFE/GHHHI##/GGGHIII",
+      "stuckPieceCount": 0,
+      "reading": {
+        "deepestReading": 3,
+        "stepCount": 4,
+        "lookaheadStepCount": 1,
+        "followStepCount": 1,
+        "heaviestSpotWeight": 14,
+        "imaginedPlacementCount": 14,
+        "settledBeforeDeepest": 1,
+        "widestSpotCandidateCount": 47,
+        "glanceRatio": 0.4444444444444444
+      },
+      "keenDeepestReading": 1,
+      "expectedMistakeCount": 23,
+      "attentiveReadings": [
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 13,
+          "imaginedPlacementCount": 13
+        },
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 12,
+          "imaginedPlacementCount": 13
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 11,
+          "imaginedPlacementCount": 13
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 11,
+          "imaginedPlacementCount": 12
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 11,
+          "imaginedPlacementCount": 12
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 11,
+          "imaginedPlacementCount": 12
+        }
+      ]
+    },
+    {
+      "grid": "AAABBB/AACB##/CCCC##/DE##F#/DEEFFF/DEGGFF/DEGG##",
+      "stuckPieceCount": 0,
+      "reading": {
+        "deepestReading": 2,
+        "stepCount": 4,
+        "lookaheadStepCount": 3,
+        "followStepCount": 1,
+        "heaviestSpotWeight": 9,
+        "imaginedPlacementCount": 19,
+        "settledBeforeDeepest": 1,
+        "widestSpotCandidateCount": 27,
+        "glanceRatio": 0.2857142857142857
+      },
+      "keenDeepestReading": 1,
+      "expectedMistakeCount": 18,
+      "attentiveReadings": [
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 9,
+          "imaginedPlacementCount": 18
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 9,
+          "imaginedPlacementCount": 17
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 9,
+          "imaginedPlacementCount": 17
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 9,
+          "imaginedPlacementCount": 16
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 9,
+          "imaginedPlacementCount": 16
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 9,
+          "imaginedPlacementCount": 9
+        }
+      ]
+    },
+    {
+      "grid": "AA##B##/AA#BBB#/#CCCBDD/#ECCBDF/EECDDDF/EEGG#FF/##GGGGF",
+      "stuckPieceCount": 0,
+      "reading": {
+        "deepestReading": 1,
+        "stepCount": 4,
+        "lookaheadStepCount": 2,
+        "followStepCount": 0,
+        "heaviestSpotWeight": 15,
+        "imaginedPlacementCount": 17,
+        "settledBeforeDeepest": 1,
+        "widestSpotCandidateCount": 37,
+        "glanceRatio": 0.42857142857142855
+      },
+      "keenDeepestReading": 1,
+      "expectedMistakeCount": 9.5,
+      "attentiveReadings": []
+    },
+    {
+      "grid": "AA##BB/AA#CCB/ADCCCB/DD##CB/#DDEEB/FFFEEG/FFFGGG",
+      "stuckPieceCount": 0,
+      "reading": {
+        "deepestReading": 3,
+        "stepCount": 3,
+        "lookaheadStepCount": 2,
+        "followStepCount": 1,
+        "heaviestSpotWeight": 16,
+        "imaginedPlacementCount": 17,
+        "settledBeforeDeepest": 0,
+        "widestSpotCandidateCount": 24,
+        "glanceRatio": 0.14285714285714285
+      },
+      "keenDeepestReading": 2,
+      "expectedMistakeCount": 10.5,
+      "attentiveReadings": [
+        {
+          "deepestReading": 3,
+          "heaviestSpotWeight": 16,
+          "imaginedPlacementCount": 17
+        },
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 15,
+          "imaginedPlacementCount": 15
+        },
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 14,
+          "imaginedPlacementCount": 14
+        },
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 9,
+          "imaginedPlacementCount": 10
+        },
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 9,
+          "imaginedPlacementCount": 9
+        },
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 9,
+          "imaginedPlacementCount": 9
+        }
+      ]
+    },
+    {
+      "grid": "###A##/BCAAA#/BCCAA#/BBCCDD/BEEFDD/BEFFFD/EEE##D",
+      "stuckPieceCount": 0,
+      "reading": {
+        "deepestReading": 2,
+        "stepCount": 3,
+        "lookaheadStepCount": 1,
+        "followStepCount": 1,
+        "heaviestSpotWeight": 9,
+        "imaginedPlacementCount": 9,
+        "settledBeforeDeepest": 0,
+        "widestSpotCandidateCount": 13,
+        "glanceRatio": 0.3333333333333333
+      },
+      "keenDeepestReading": 1,
+      "expectedMistakeCount": 11,
+      "attentiveReadings": [
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 9,
+          "imaginedPlacementCount": 9
+        },
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 9,
+          "imaginedPlacementCount": 9
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 35,
+          "imaginedPlacementCount": 35
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 8,
+          "imaginedPlacementCount": 8
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 8,
+          "imaginedPlacementCount": 8
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 8,
+          "imaginedPlacementCount": 8
+        }
+      ]
+    },
+    {
+      "grid": "#ABCCCC/#ABBCD#/#AABCDD/EAFBBDG/EEFGGGG/E#FFFG#/EE#####",
+      "stuckPieceCount": 0,
+      "reading": {
+        "deepestReading": 2,
+        "stepCount": 3,
+        "lookaheadStepCount": 1,
+        "followStepCount": 1,
+        "heaviestSpotWeight": 16,
+        "imaginedPlacementCount": 16,
+        "settledBeforeDeepest": 1,
+        "widestSpotCandidateCount": 28,
+        "glanceRatio": 0.2857142857142857
+      },
+      "keenDeepestReading": 1,
+      "expectedMistakeCount": 14.5,
+      "attentiveReadings": [
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 17,
+          "imaginedPlacementCount": 18
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 20,
+          "imaginedPlacementCount": 21
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 17,
+          "imaginedPlacementCount": 17
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 8,
+          "imaginedPlacementCount": 8
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 12,
+          "imaginedPlacementCount": 12
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 8,
+          "imaginedPlacementCount": 8
+        }
+      ]
+    },
+    {
+      "grid": "AAAABBC/DDABBCC/DEE#BFC/DEEEEFF/DDGGFFH/###G#FH/#GGG#HH",
+      "stuckPieceCount": 0,
+      "reading": {
+        "deepestReading": 2,
+        "stepCount": 4,
+        "lookaheadStepCount": 2,
+        "followStepCount": 1,
+        "heaviestSpotWeight": 5,
+        "imaginedPlacementCount": 6,
+        "settledBeforeDeepest": 1,
+        "widestSpotCandidateCount": 11,
+        "glanceRatio": 0.25
+      },
+      "keenDeepestReading": 1,
+      "expectedMistakeCount": 23.5,
+      "attentiveReadings": [
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 5,
+          "imaginedPlacementCount": 6
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 3,
+          "imaginedPlacementCount": 4
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 3,
+          "imaginedPlacementCount": 4
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 3,
+          "imaginedPlacementCount": 4
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 3,
+          "imaginedPlacementCount": 3
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 3,
+          "imaginedPlacementCount": 3
+        }
+      ]
+    },
+    {
+      "grid": "AA#BBC/AADBCC/#ADB#C/DDDBEC/FFDEEC/FFGGEE/GGG###",
+      "stuckPieceCount": 0,
+      "reading": {
+        "deepestReading": 2,
+        "stepCount": 4,
+        "lookaheadStepCount": 1,
+        "followStepCount": 1,
+        "heaviestSpotWeight": 14,
+        "imaginedPlacementCount": 14,
+        "settledBeforeDeepest": 0,
+        "widestSpotCandidateCount": 29,
+        "glanceRatio": 0.7142857142857143
+      },
+      "keenDeepestReading": 1,
+      "expectedMistakeCount": 13,
+      "attentiveReadings": [
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 13,
+          "imaginedPlacementCount": 13
+        },
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 14,
+          "imaginedPlacementCount": 14
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 13,
+          "imaginedPlacementCount": 13
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 11,
+          "imaginedPlacementCount": 11
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 11,
+          "imaginedPlacementCount": 11
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 11,
+          "imaginedPlacementCount": 11
+        }
+      ]
+    },
+    {
+      "grid": "AA#BBB/AAACCB/#ADCCC/#DDCEE/#DFFFE/GGGFEE/G##FFE",
+      "stuckPieceCount": 0,
+      "reading": {
+        "deepestReading": 1,
+        "stepCount": 4,
+        "lookaheadStepCount": 1,
+        "followStepCount": 0,
+        "heaviestSpotWeight": 13,
+        "imaginedPlacementCount": 13,
+        "settledBeforeDeepest": 1,
+        "widestSpotCandidateCount": 35,
+        "glanceRatio": 0.42857142857142855
+      },
+      "keenDeepestReading": 1,
+      "expectedMistakeCount": 19,
+      "attentiveReadings": []
+    },
+    {
+      "grid": "ABBBBC/AABCCC/ADDDCE/A#D#CE/#FF#GE/#FFGGE/####GG",
+      "stuckPieceCount": 0,
+      "reading": {
+        "deepestReading": 2,
+        "stepCount": 3,
+        "lookaheadStepCount": 1,
+        "followStepCount": 1,
+        "heaviestSpotWeight": 4,
+        "imaginedPlacementCount": 4,
+        "settledBeforeDeepest": 1,
+        "widestSpotCandidateCount": 13,
+        "glanceRatio": 0.14285714285714285
+      },
+      "keenDeepestReading": 1,
+      "expectedMistakeCount": 30.5,
+      "attentiveReadings": [
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 2,
+          "imaginedPlacementCount": 2
+        },
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 2,
+          "imaginedPlacementCount": 2
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 3,
+          "imaginedPlacementCount": 5
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 1,
+          "imaginedPlacementCount": 1
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 2,
+          "imaginedPlacementCount": 2
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 2,
+          "imaginedPlacementCount": 2
+        }
+      ]
+    },
+    {
+      "grid": "AABCCC#/AABCC##/DBBBCE#/DBEEEE#/DDFFGG#/D#FFFGG/D#FHHHG/####HHH",
+      "stuckPieceCount": 0,
+      "reading": {
+        "deepestReading": 2,
+        "stepCount": 4,
+        "lookaheadStepCount": 2,
+        "followStepCount": 1,
+        "heaviestSpotWeight": 12,
+        "imaginedPlacementCount": 13,
+        "settledBeforeDeepest": 1,
+        "widestSpotCandidateCount": 43,
+        "glanceRatio": 0.25
+      },
+      "keenDeepestReading": 1,
+      "expectedMistakeCount": 15,
+      "attentiveReadings": [
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 10,
+          "imaginedPlacementCount": 11
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 15,
+          "imaginedPlacementCount": 17
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 10,
+          "imaginedPlacementCount": 12
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 10,
+          "imaginedPlacementCount": 10
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 10,
+          "imaginedPlacementCount": 10
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 10,
+          "imaginedPlacementCount": 10
+        }
+      ]
+    },
+    {
+      "grid": "#AB##CC/#ABBBCC/AAADBBC/EAEDDD#/EEEDDFF/GHEHFF#/GHHHHFF/GG#####",
+      "stuckPieceCount": 0,
+      "reading": {
+        "deepestReading": 4,
+        "stepCount": 2,
+        "lookaheadStepCount": 1,
+        "followStepCount": 1,
+        "heaviestSpotWeight": 81,
+        "imaginedPlacementCount": 81,
+        "settledBeforeDeepest": 0,
+        "widestSpotCandidateCount": 73,
+        "glanceRatio": 0.25
+      },
+      "keenDeepestReading": 4,
+      "expectedMistakeCount": 109.5,
+      "attentiveReadings": [
+        {
+          "deepestReading": 4,
+          "heaviestSpotWeight": 70,
+          "imaginedPlacementCount": 70
+        },
+        {
+          "deepestReading": 4,
+          "heaviestSpotWeight": 71,
+          "imaginedPlacementCount": 71
+        },
+        {
+          "deepestReading": 4,
+          "heaviestSpotWeight": 59,
+          "imaginedPlacementCount": 59
+        },
+        {
+          "deepestReading": 4,
+          "heaviestSpotWeight": 54,
+          "imaginedPlacementCount": 54
+        },
+        {
+          "deepestReading": 4,
+          "heaviestSpotWeight": 57,
+          "imaginedPlacementCount": 57
+        },
+        {
+          "deepestReading": 4,
+          "heaviestSpotWeight": 48,
+          "imaginedPlacementCount": 48
+        }
+      ]
+    },
+    {
+      "grid": "AABBCCC/ABBDCCC/ADDD###/AEEDFF#/##EGGFF/#HEEGGF/HHHHGI#/###IIII",
+      "stuckPieceCount": 0,
+      "reading": {
+        "deepestReading": 3,
+        "stepCount": 6,
+        "lookaheadStepCount": 3,
+        "followStepCount": 2,
+        "heaviestSpotWeight": 42,
+        "imaginedPlacementCount": 46,
+        "settledBeforeDeepest": 0,
+        "widestSpotCandidateCount": 87,
+        "glanceRatio": 0.1111111111111111
+      },
+      "keenDeepestReading": 2,
+      "expectedMistakeCount": 31,
+      "attentiveReadings": [
+        {
+          "deepestReading": 3,
+          "heaviestSpotWeight": 40,
+          "imaginedPlacementCount": 44
+        },
+        {
+          "deepestReading": 3,
+          "heaviestSpotWeight": 39,
+          "imaginedPlacementCount": 42
+        },
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 38,
+          "imaginedPlacementCount": 41
+        },
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 32,
+          "imaginedPlacementCount": 37
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 30,
+          "imaginedPlacementCount": 35
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 30,
+          "imaginedPlacementCount": 35
+        }
+      ]
+    },
+    {
+      "grid": "AA####B/ACCCC#B/AAACCBB/#DEE#FB/#DEE#FB/DDGFFFF/DGGG##H/DGGHHHH",
+      "stuckPieceCount": 0,
+      "reading": {
+        "deepestReading": 2,
+        "stepCount": 6,
+        "lookaheadStepCount": 1,
+        "followStepCount": 1,
+        "heaviestSpotWeight": 28,
+        "imaginedPlacementCount": 28,
+        "settledBeforeDeepest": 0,
+        "widestSpotCandidateCount": 38,
+        "glanceRatio": 0.5
+      },
+      "keenDeepestReading": 2,
+      "expectedMistakeCount": 11,
+      "attentiveReadings": [
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 5,
+          "imaginedPlacementCount": 5
+        },
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 28,
+          "imaginedPlacementCount": 28
+        },
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 5,
+          "imaginedPlacementCount": 5
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 4,
+          "imaginedPlacementCount": 4
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 35,
+          "imaginedPlacementCount": 37
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 4,
+          "imaginedPlacementCount": 4
+        }
+      ]
+    },
+    {
+      "grid": "AA#B#CCC/ADBBBECC/ADDDBEEC/ADDFFFEG/HHHIFGGG/H#IIFJ#G/#II#FJ#G/####JJJ#",
+      "stuckPieceCount": 0,
+      "reading": {
+        "deepestReading": 4,
+        "stepCount": 3,
+        "lookaheadStepCount": 1,
+        "followStepCount": 1,
+        "heaviestSpotWeight": 16,
+        "imaginedPlacementCount": 16,
+        "settledBeforeDeepest": 0,
+        "widestSpotCandidateCount": 13,
+        "glanceRatio": 0.3
+      },
+      "keenDeepestReading": 4,
+      "expectedMistakeCount": 181.5,
+      "attentiveReadings": [
+        {
+          "deepestReading": 4,
+          "heaviestSpotWeight": 16,
+          "imaginedPlacementCount": 16
+        },
+        {
+          "deepestReading": 4,
+          "heaviestSpotWeight": 12,
+          "imaginedPlacementCount": 12
+        },
+        {
+          "deepestReading": 4,
+          "heaviestSpotWeight": 12,
+          "imaginedPlacementCount": 12
+        },
+        {
+          "deepestReading": 4,
+          "heaviestSpotWeight": 10,
+          "imaginedPlacementCount": 10
+        },
+        {
+          "deepestReading": 3,
+          "heaviestSpotWeight": 14,
+          "imaginedPlacementCount": 14
+        },
+        {
+          "deepestReading": 3,
+          "heaviestSpotWeight": 14,
+          "imaginedPlacementCount": 14
+        }
+      ]
+    },
+    {
+      "grid": "AAAAABC/##ABBBC/DDDBEBC/D#DDECC/##FFEEE/FFFGEG#/HHHGGG#/##H#G##",
+      "stuckPieceCount": 0,
+      "reading": {
+        "deepestReading": 1,
+        "stepCount": 4,
+        "lookaheadStepCount": 2,
+        "followStepCount": 0,
+        "heaviestSpotWeight": 2,
+        "imaginedPlacementCount": 2,
+        "settledBeforeDeepest": 1,
+        "widestSpotCandidateCount": 10,
+        "glanceRatio": 0.125
+      },
+      "keenDeepestReading": 1,
+      "expectedMistakeCount": 14.5,
+      "attentiveReadings": []
+    },
+    {
+      "grid": "##AAABB/#CCAAAB/#CCDEBB/CCDDEEB/#DD##EE/#FDGHHH/FFGGGH#/FF###HH",
+      "stuckPieceCount": 0,
+      "reading": {
+        "deepestReading": 1,
+        "stepCount": 4,
+        "lookaheadStepCount": 3,
+        "followStepCount": 0,
+        "heaviestSpotWeight": 7,
+        "imaginedPlacementCount": 13,
+        "settledBeforeDeepest": 0,
+        "widestSpotCandidateCount": 34,
+        "glanceRatio": 0.125
+      },
+      "keenDeepestReading": 1,
+      "expectedMistakeCount": 38,
+      "attentiveReadings": []
+    },
+    {
+      "grid": "AAA#####/BBAACCCD/BB#AECDD/BFEEECD#/BFFEGGG#/#FHIIGGJ/##H#IIIJ/#HH#JJJJ",
+      "stuckPieceCount": 9,
+      "reading": {
+        "deepestReading": 0,
+        "stepCount": 1,
+        "lookaheadStepCount": 0,
+        "followStepCount": 0,
+        "heaviestSpotWeight": 0,
+        "imaginedPlacementCount": 0,
+        "settledBeforeDeepest": 0,
+        "widestSpotCandidateCount": 1,
+        "glanceRatio": 0.1
+      },
+      "keenDeepestReading": null,
+      "expectedMistakeCount": 166.5,
+      "attentiveReadings": null
+    },
+    {
+      "grid": "AA###BB/CAA#BB#/CCADEB#/CFDDEEE/CFFDE##/#GFDEHH/GGGGIHH/GIIIIHH",
+      "stuckPieceCount": 0,
+      "reading": {
+        "deepestReading": 4,
+        "stepCount": 2,
+        "lookaheadStepCount": 1,
+        "followStepCount": 1,
+        "heaviestSpotWeight": 39,
+        "imaginedPlacementCount": 39,
+        "settledBeforeDeepest": 0,
+        "widestSpotCandidateCount": 53,
+        "glanceRatio": 0.4444444444444444
+      },
+      "keenDeepestReading": 4,
+      "expectedMistakeCount": 84,
+      "attentiveReadings": [
+        {
+          "deepestReading": 4,
+          "heaviestSpotWeight": 39,
+          "imaginedPlacementCount": 39
+        },
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 36,
+          "imaginedPlacementCount": 45
+        },
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 36,
+          "imaginedPlacementCount": 45
+        },
+        {
+          "deepestReading": 4,
+          "heaviestSpotWeight": 19,
+          "imaginedPlacementCount": 19
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 36,
+          "imaginedPlacementCount": 44
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 36,
+          "imaginedPlacementCount": 43
+        }
+      ]
+    },
+    {
+      "grid": "AAB##CC#/AABBBCC#/ABBDDCD#/AEEEDDDF/###EGGFF/#HHEGGF#/HHIIJFFJ/HIIIJJJJ",
+      "stuckPieceCount": 10,
+      "reading": {
+        "deepestReading": -1,
+        "stepCount": 0,
+        "lookaheadStepCount": 0,
+        "followStepCount": 0,
+        "heaviestSpotWeight": 0,
+        "imaginedPlacementCount": 0,
+        "settledBeforeDeepest": 0,
+        "widestSpotCandidateCount": 0,
+        "glanceRatio": 0
+      },
+      "keenDeepestReading": null,
+      "expectedMistakeCount": 558,
+      "attentiveReadings": null
+    },
+    {
+      "grid": "###ABBC/#AAAABC/DDEEBBC/DEEEB#C/DFFEG##/DFFGG##/FFHGGG#/#HHHHH#",
+      "stuckPieceCount": 0,
+      "reading": {
+        "deepestReading": 4,
+        "stepCount": 3,
+        "lookaheadStepCount": 2,
+        "followStepCount": 2,
+        "heaviestSpotWeight": 130,
+        "imaginedPlacementCount": 155,
+        "settledBeforeDeepest": 0,
+        "widestSpotCandidateCount": 65,
+        "glanceRatio": 0.375
+      },
+      "keenDeepestReading": 4,
+      "expectedMistakeCount": 50,
+      "attentiveReadings": [
+        {
+          "deepestReading": 4,
+          "heaviestSpotWeight": 126,
+          "imaginedPlacementCount": 174
+        },
+        {
+          "deepestReading": 4,
+          "heaviestSpotWeight": 80,
+          "imaginedPlacementCount": 84
+        },
+        {
+          "deepestReading": 4,
+          "heaviestSpotWeight": 73,
+          "imaginedPlacementCount": 77
+        },
+        {
+          "deepestReading": 4,
+          "heaviestSpotWeight": 107,
+          "imaginedPlacementCount": 126
+        },
+        {
+          "deepestReading": 4,
+          "heaviestSpotWeight": 71,
+          "imaginedPlacementCount": 72
+        },
+        {
+          "deepestReading": 4,
+          "heaviestSpotWeight": 67,
+          "imaginedPlacementCount": 68
+        }
+      ]
+    },
+    {
+      "grid": "AAAAAB##/##CD#B##/CCCDDBBE/CCFDDBBE/#FFDG#EE/HFFFGIE#/HHGGGIE#/H##IIII#",
+      "stuckPieceCount": 0,
+      "reading": {
+        "deepestReading": 4,
+        "stepCount": 2,
+        "lookaheadStepCount": 2,
+        "followStepCount": 1,
+        "heaviestSpotWeight": 7,
+        "imaginedPlacementCount": 8,
+        "settledBeforeDeepest": 1,
+        "widestSpotCandidateCount": 29,
+        "glanceRatio": 0
+      },
+      "keenDeepestReading": 4,
+      "expectedMistakeCount": 27,
+      "attentiveReadings": [
+        {
+          "deepestReading": 4,
+          "heaviestSpotWeight": 7,
+          "imaginedPlacementCount": 8
+        },
+        {
+          "deepestReading": 4,
+          "heaviestSpotWeight": 7,
+          "imaginedPlacementCount": 8
+        },
+        {
+          "deepestReading": 4,
+          "heaviestSpotWeight": 7,
+          "imaginedPlacementCount": 8
+        },
+        {
+          "deepestReading": 4,
+          "heaviestSpotWeight": 7,
+          "imaginedPlacementCount": 8
+        },
+        {
+          "deepestReading": 4,
+          "heaviestSpotWeight": 7,
+          "imaginedPlacementCount": 8
+        },
+        {
+          "deepestReading": 4,
+          "heaviestSpotWeight": 7,
+          "imaginedPlacementCount": 8
+        }
+      ]
+    },
+    {
+      "grid": "AA##BBC/AA#BBBC/ADEEECC/DDEFE##/DDFFE#G/DHHFFGG/##HFGGI/#HHHIII",
+      "stuckPieceCount": 0,
+      "reading": {
+        "deepestReading": 4,
+        "stepCount": 6,
+        "lookaheadStepCount": 1,
+        "followStepCount": 1,
+        "heaviestSpotWeight": 186,
+        "imaginedPlacementCount": 186,
+        "settledBeforeDeepest": 0,
+        "widestSpotCandidateCount": 128,
+        "glanceRatio": 0.4444444444444444
+      },
+      "keenDeepestReading": 4,
+      "expectedMistakeCount": 64.5,
+      "attentiveReadings": [
+        {
+          "deepestReading": 4,
+          "heaviestSpotWeight": 158,
+          "imaginedPlacementCount": 158
+        },
+        {
+          "deepestReading": 3,
+          "heaviestSpotWeight": 139,
+          "imaginedPlacementCount": 139
+        },
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 122,
+          "imaginedPlacementCount": 122
+        },
+        {
+          "deepestReading": 4,
+          "heaviestSpotWeight": 137,
+          "imaginedPlacementCount": 137
+        },
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 117,
+          "imaginedPlacementCount": 117
+        },
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 114,
+          "imaginedPlacementCount": 114
+        }
+      ]
+    },
+    {
+      "grid": "AAAAB#CC/##ABB#C#/#DEBBCC#/DDEEBFFF/DGEEFFHI/DGHHHHHI/DGGGJJII/###GJJJJ",
+      "stuckPieceCount": 10,
+      "reading": {
+        "deepestReading": -1,
+        "stepCount": 0,
+        "lookaheadStepCount": 0,
+        "followStepCount": 0,
+        "heaviestSpotWeight": 0,
+        "imaginedPlacementCount": 0,
+        "settledBeforeDeepest": 0,
+        "widestSpotCandidateCount": 0,
+        "glanceRatio": 0
+      },
+      "keenDeepestReading": null,
+      "expectedMistakeCount": 564.5,
+      "attentiveReadings": null
+    },
+    {
+      "grid": "AAABB#CC/##ABB#CC/##ADDDDC/EEEEDFDC/EGGGGFHH/EIGJFFFH/IIJJJ#HH/IIIJ###H",
+      "stuckPieceCount": 0,
+      "reading": {
+        "deepestReading": 2,
+        "stepCount": 5,
+        "lookaheadStepCount": 4,
+        "followStepCount": 2,
+        "heaviestSpotWeight": 40,
+        "imaginedPlacementCount": 65,
+        "settledBeforeDeepest": 1,
+        "widestSpotCandidateCount": 56,
+        "glanceRatio": 0.4
+      },
+      "keenDeepestReading": 1,
+      "expectedMistakeCount": 79,
+      "attentiveReadings": [
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 21,
+          "imaginedPlacementCount": 41
+        },
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 36,
+          "imaginedPlacementCount": 66
+        },
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 36,
+          "imaginedPlacementCount": 66
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 21,
+          "imaginedPlacementCount": 29
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 21,
+          "imaginedPlacementCount": 25
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 21,
+          "imaginedPlacementCount": 25
+        }
+      ]
+    },
+    {
+      "grid": "A#BB#CC/A#BB#CD/AAEBCCD/#EEFDDD/#EFFF##/#EFFGHH/IIIIGGH/##GGGHH",
+      "stuckPieceCount": 0,
+      "reading": {
+        "deepestReading": 2,
+        "stepCount": 6,
+        "lookaheadStepCount": 3,
+        "followStepCount": 1,
+        "heaviestSpotWeight": 25,
+        "imaginedPlacementCount": 41,
+        "settledBeforeDeepest": 0,
+        "widestSpotCandidateCount": 40,
+        "glanceRatio": 0.4444444444444444
+      },
+      "keenDeepestReading": 1,
+      "expectedMistakeCount": 71.5,
+      "attentiveReadings": [
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 13,
+          "imaginedPlacementCount": 25
+        },
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 13,
+          "imaginedPlacementCount": 16
+        },
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 10,
+          "imaginedPlacementCount": 15
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 29,
+          "imaginedPlacementCount": 31
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 3,
+          "imaginedPlacementCount": 5
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 3,
+          "imaginedPlacementCount": 5
+        }
+      ]
+    },
+    {
+      "grid": "##ABBBB/AAAACBD/#AECCBD/EEEFCDD/##EFF##/G#EFFF#/GGGHHII/G#HH#II",
+      "stuckPieceCount": 0,
+      "reading": {
+        "deepestReading": 2,
+        "stepCount": 4,
+        "lookaheadStepCount": 2,
+        "followStepCount": 1,
+        "heaviestSpotWeight": 5,
+        "imaginedPlacementCount": 8,
+        "settledBeforeDeepest": 1,
+        "widestSpotCandidateCount": 41,
+        "glanceRatio": 0.2222222222222222
+      },
+      "keenDeepestReading": 1,
+      "expectedMistakeCount": 32,
+      "attentiveReadings": [
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 5,
+          "imaginedPlacementCount": 5
+        },
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 5,
+          "imaginedPlacementCount": 5
+        },
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 5,
+          "imaginedPlacementCount": 5
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 4,
+          "imaginedPlacementCount": 4
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 4,
+          "imaginedPlacementCount": 4
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 4,
+          "imaginedPlacementCount": 4
+        }
+      ]
+    },
+    {
+      "grid": "AB####C/ABBBDCC/AABBDDC/#AADDDC/EEEFGGG/##EFGGH/#EEFFHH/####HHH",
+      "stuckPieceCount": 0,
+      "reading": {
+        "deepestReading": 2,
+        "stepCount": 5,
+        "lookaheadStepCount": 3,
+        "followStepCount": 1,
+        "heaviestSpotWeight": 19,
+        "imaginedPlacementCount": 28,
+        "settledBeforeDeepest": 1,
+        "widestSpotCandidateCount": 34,
+        "glanceRatio": 0.375
+      },
+      "keenDeepestReading": 1,
+      "expectedMistakeCount": 66,
+      "attentiveReadings": [
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 19,
+          "imaginedPlacementCount": 28
+        },
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 17,
+          "imaginedPlacementCount": 26
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 17,
+          "imaginedPlacementCount": 36
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 16,
+          "imaginedPlacementCount": 25
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 16,
+          "imaginedPlacementCount": 25
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 16,
+          "imaginedPlacementCount": 19
+        }
+      ]
+    },
+    {
+      "grid": "AAABB##/AACBDD#/EACBBD#/E#CCCDF/EGCGHDF/EGGGHHF/E#G##HF/E####HH",
+      "stuckPieceCount": 0,
+      "reading": {
+        "deepestReading": 2,
+        "stepCount": 4,
+        "lookaheadStepCount": 3,
+        "followStepCount": 1,
+        "heaviestSpotWeight": 70,
+        "imaginedPlacementCount": 80,
+        "settledBeforeDeepest": 1,
+        "widestSpotCandidateCount": 101,
+        "glanceRatio": 0.25
+      },
+      "keenDeepestReading": 1,
+      "expectedMistakeCount": 43,
+      "attentiveReadings": [
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 67,
+          "imaginedPlacementCount": 77
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 67,
+          "imaginedPlacementCount": 77
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 9,
+          "imaginedPlacementCount": 10
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 9,
+          "imaginedPlacementCount": 10
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 9,
+          "imaginedPlacementCount": 10
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 9,
+          "imaginedPlacementCount": 10
+        }
+      ]
+    },
+    {
+      "grid": "#AAA##B/AACCCCB/DD#EEBB/DDFEE##/DFF#EGG/DFH#EGG/HHHII##/HHIIII#",
+      "stuckPieceCount": 0,
+      "reading": {
+        "deepestReading": 3,
+        "stepCount": 5,
+        "lookaheadStepCount": 3,
+        "followStepCount": 2,
+        "heaviestSpotWeight": 14,
+        "imaginedPlacementCount": 23,
+        "settledBeforeDeepest": 2,
+        "widestSpotCandidateCount": 24,
+        "glanceRatio": 0.3333333333333333
+      },
+      "keenDeepestReading": 2,
+      "expectedMistakeCount": 22.5,
+      "attentiveReadings": [
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 20,
+          "imaginedPlacementCount": 31
+        },
+        {
+          "deepestReading": 3,
+          "heaviestSpotWeight": 14,
+          "imaginedPlacementCount": 22
+        },
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 22,
+          "imaginedPlacementCount": 23
+        },
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 5,
+          "imaginedPlacementCount": 6
+        },
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 6,
+          "imaginedPlacementCount": 12
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 18,
+          "imaginedPlacementCount": 20
+        }
+      ]
+    },
+    {
+      "grid": "#A#BBBB/AACC#DB/AACC#D#/#EEFDD#/EEFFFDG/HEIF#GG/HIIII#G/HHI###G",
+      "stuckPieceCount": 0,
+      "reading": {
+        "deepestReading": 2,
+        "stepCount": 2,
+        "lookaheadStepCount": 1,
+        "followStepCount": 1,
+        "heaviestSpotWeight": 5,
+        "imaginedPlacementCount": 5,
+        "settledBeforeDeepest": 0,
+        "widestSpotCandidateCount": 14,
+        "glanceRatio": 0.3333333333333333
+      },
+      "keenDeepestReading": 1,
+      "expectedMistakeCount": 16,
+      "attentiveReadings": [
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 5,
+          "imaginedPlacementCount": 10
+        },
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 4,
+          "imaginedPlacementCount": 4
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 5,
+          "imaginedPlacementCount": 8
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 5,
+          "imaginedPlacementCount": 6
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 4,
+          "imaginedPlacementCount": 4
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 4,
+          "imaginedPlacementCount": 4
+        }
+      ]
+    },
+    {
+      "grid": "AA#BB#C#/ADDBBCC#/ADDDEFCC/#D#EEFFF/#GEEHH#F/GGE#HH##/GGI#HJJJ/GIIIHJJJ",
+      "stuckPieceCount": 0,
+      "reading": {
+        "deepestReading": 4,
+        "stepCount": 5,
+        "lookaheadStepCount": 2,
+        "followStepCount": 2,
+        "heaviestSpotWeight": 11,
+        "imaginedPlacementCount": 18,
+        "settledBeforeDeepest": 0,
+        "widestSpotCandidateCount": 18,
+        "glanceRatio": 0.4
+      },
+      "keenDeepestReading": 4,
+      "expectedMistakeCount": 71.5,
+      "attentiveReadings": [
+        {
+          "deepestReading": 4,
+          "heaviestSpotWeight": 11,
+          "imaginedPlacementCount": 11
+        },
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 10,
+          "imaginedPlacementCount": 16
+        },
+        {
+          "deepestReading": 2,
+          "heaviestSpotWeight": 10,
+          "imaginedPlacementCount": 13
+        },
+        {
+          "deepestReading": 4,
+          "heaviestSpotWeight": 11,
+          "imaginedPlacementCount": 11
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 9,
+          "imaginedPlacementCount": 12
+        },
+        {
+          "deepestReading": 1,
+          "heaviestSpotWeight": 9,
+          "imaginedPlacementCount": 12
+        }
+      ]
+    }
+  ]
+}
