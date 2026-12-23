@@ -1,3 +1,195 @@
-import type { DifficultyLevel } from "@/games/difficulty";
+import {
+  type DifficultyAssessment,
+  type DifficultyLevel,
+  difficultyLevels,
+  isInNumericRange,
+  type NoAssessmentDetail,
+  type NumericRange,
+} from "@/games/difficulty";
+import type { NumberSnakeDifficultyAnalysis } from "@/games/number-snake/problem/difficulty-analysis";
+import {
+  type NumberSnakeGenerationConditions,
+  numberSnakeBoardSizes,
+} from "@/games/number-snake/problem/problem";
 
 export type NumberSnakeDifficulty = DifficultyLevel;
+
+export type NumberSnakeLevelCombination = {
+  boardSize: NumericRange;
+  cellReadingCount: NumericRange;
+  immediateContradictionCount: NumericRange;
+  lookaheadCount: NumericRange;
+  maximumHeldNumberCount: NumericRange;
+  longestHiddenRunLength: NumericRange;
+  entryRatio: NumericRange;
+};
+
+const unbounded: NumericRange = {
+  minimum: Number.NEGATIVE_INFINITY,
+  maximum: Number.POSITIVE_INFINITY,
+};
+
+const none: NumericRange = { minimum: 0, maximum: 0 };
+
+function atLeast(minimum: number): NumericRange {
+  return { minimum, maximum: Number.POSITIVE_INFINITY };
+}
+
+function between(minimum: number, maximum: number): NumericRange {
+  return { minimum, maximum };
+}
+
+/**
+ * 上のレベルへ、要る読みを1つずつ足す（数字の読み → マスの読み → すぐ行き詰まる仮置き → 先をたどる仮置き → それを何度も）。
+ * L4 と L5 は、先をたどる回数と頭に置く数字の数の両方で分ける。回数だけでは、浅い先読みを3回するだけの問題が L5 に入る。
+ * どのレベルの組み合わせも重ならない。境界は人間の実プレイで確かめる前の暫定値。
+ */
+export const numberSnakeLevelCombinations = {
+  "1": {
+    boardSize: between(5, 5),
+    cellReadingCount: none,
+    immediateContradictionCount: none,
+    lookaheadCount: none,
+    maximumHeldNumberCount: none,
+    longestHiddenRunLength: between(0, 3),
+    // 上限は、始めの1回でほとんど決まる、書き写しに近い盤面を外す。下限は、始めやすさを L2 より広く保つ。
+    entryRatio: between(0.4, 0.75),
+  },
+  "2": {
+    boardSize: between(5, 6),
+    cellReadingCount: atLeast(1),
+    immediateContradictionCount: none,
+    lookaheadCount: none,
+    maximumHeldNumberCount: none,
+    longestHiddenRunLength: unbounded,
+    entryRatio: between(0, 0.75),
+  },
+  "3": {
+    boardSize: between(6, 7),
+    cellReadingCount: unbounded,
+    // 終わり際に1回だけ仮置きが要る、L2 とほとんど変わらない盤面を外す。
+    immediateContradictionCount: atLeast(2),
+    lookaheadCount: none,
+    maximumHeldNumberCount: none,
+    longestHiddenRunLength: unbounded,
+    entryRatio: unbounded,
+  },
+  "4": {
+    boardSize: between(7, 8),
+    cellReadingCount: unbounded,
+    immediateContradictionCount: unbounded,
+    lookaheadCount: between(1, 2),
+    maximumHeldNumberCount: between(2, 3),
+    longestHiddenRunLength: unbounded,
+    entryRatio: unbounded,
+  },
+  "5": {
+    boardSize: between(8, 8),
+    cellReadingCount: unbounded,
+    immediateContradictionCount: unbounded,
+    lookaheadCount: atLeast(3),
+    // 上限は、候補を書くメモが無くても頭の中で追える範囲に保つ。
+    maximumHeldNumberCount: between(3, 6),
+    longestHiddenRunLength: unbounded,
+    entryRatio: unbounded,
+  },
+} as const satisfies Record<NumberSnakeDifficulty, NumberSnakeLevelCombination>;
+
+export type NumberSnakeAssessedFeatures = Record<
+  keyof NumberSnakeLevelCombination,
+  number
+>;
+
+export type NumberSnakeDifficultyAssessment = DifficultyAssessment<{
+  classified: { features: NumberSnakeAssessedFeatures };
+  outOfRange:
+    | {
+        /** 端から番号の順に置くだけで解け、道を読む所が残らない。 */
+        reason: "solvable-in-order";
+      }
+    | { reason: "unlisted-combination"; features: NumberSnakeAssessedFeatures };
+  unsupported: NoAssessmentDetail;
+  invalid: NoAssessmentDetail;
+}>;
+
+function matchesCombination(
+  features: NumberSnakeAssessedFeatures,
+  combination: NumberSnakeLevelCombination,
+): boolean {
+  return (
+    Object.keys(combination) as (keyof NumberSnakeLevelCombination)[]
+  ).every((key) => isInNumericRange(features[key], combination[key]));
+}
+
+export function assessNumberSnakeDifficulty(
+  analysis: NumberSnakeDifficultyAnalysis,
+): NumberSnakeDifficultyAssessment {
+  if (analysis.status !== "analyzed") {
+    return { status: analysis.status };
+  }
+  if (analysis.solvableInOrder) {
+    return { status: "out-of-range", reason: "solvable-in-order" };
+  }
+  const { scale, reading } = analysis;
+  const features: NumberSnakeAssessedFeatures = {
+    boardSize: scale.size,
+    cellReadingCount: reading.cellReadingCount,
+    immediateContradictionCount: reading.immediateContradictionCount,
+    lookaheadCount: reading.lookaheadCount,
+    maximumHeldNumberCount: reading.maximumHeldNumberCount,
+    longestHiddenRunLength: scale.longestHiddenRunLength,
+    entryRatio: reading.entryRatio,
+  };
+  const difficulty = difficultyLevels.find(({ id }) =>
+    matchesCombination(features, numberSnakeLevelCombinations[id]),
+  )?.id;
+  return difficulty
+    ? { status: "classified", difficulty, features }
+    : { status: "out-of-range", reason: "unlisted-combination", features };
+}
+
+export type NumberSnakeHidingConditions = Omit<
+  NumberSnakeGenerationConditions,
+  "size"
+>;
+
+function combineHidingConditions(
+  keepRatios: readonly NumberSnakeHidingConditions["keepRatio"][],
+  hiddenRunLimits: readonly NumberSnakeHidingConditions["hiddenRunLimit"][],
+): NumberSnakeHidingConditions[] {
+  return keepRatios.flatMap((keepRatio) =>
+    hiddenRunLimits.map((hiddenRunLimit) => ({ keepRatio, hiddenRunLimit })),
+  );
+}
+
+/** レベルごとの数字の隠し方。そのレベルの盤面が現れやすい領域を、1つの条件に張り付かないように並べる。 */
+export const numberSnakeHidingConditionsByDifficulty = {
+  "1": combineHidingConditions([0.65, 0.6, 0.55, 0.5], [2, 3]),
+  "2": combineHidingConditions([0.6, 0.55, 0.5, 0.45], [3, 5, null]),
+  "3": combineHidingConditions([0.5, 0.45, 0.4, 0.35], [4, 6, null]),
+  "4": combineHidingConditions([0.45, 0.4, 0.35, 0], [5, 8, null]),
+  "5": combineHidingConditions([0.4, 0.35, 0], [5, 8, null]),
+} as const satisfies Record<
+  NumberSnakeDifficulty,
+  readonly NumberSnakeHidingConditions[]
+>;
+
+/** 候補番号の順に、レベルの盤面の一辺を巡回し、一巡するごとに隠し方を次へ進める。 */
+export function getNumberSnakeCandidateConditions(
+  difficulty: NumberSnakeDifficulty,
+  candidateNumber: number,
+): NumberSnakeGenerationConditions & { hidingConditionIndex: number } {
+  const { boardSize } = numberSnakeLevelCombinations[difficulty];
+  const sizes = numberSnakeBoardSizes.filter((size) =>
+    isInNumericRange(size, boardSize),
+  );
+  const hidingConditions = numberSnakeHidingConditionsByDifficulty[difficulty];
+  const hidingConditionIndex =
+    Math.floor(candidateNumber / sizes.length) % hidingConditions.length;
+  const size = sizes[candidateNumber % sizes.length];
+  const hidingCondition = hidingConditions[hidingConditionIndex];
+  if (size === undefined || hidingCondition === undefined) {
+    throw new RangeError(`Invalid candidate number: ${candidateNumber}`);
+  }
+  return { size, ...hidingCondition, hidingConditionIndex };
+}

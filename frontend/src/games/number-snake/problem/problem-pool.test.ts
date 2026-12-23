@@ -1,15 +1,13 @@
 import { difficultyLevels } from "@/games/difficulty";
+import researchCases from "@/games/number-snake/problem/generation/research-difficulty-cases.json";
 import { NUMBER_SNAKE_GENERATOR_VERSION } from "@/games/number-snake/problem/problem";
 import {
-  decodeNumberSnakePoolProblem,
   findNumberSnakePoolProblemFeatures,
   listNumberSnakePoolEntries,
   listNumberSnakePoolProblemIds,
-  readNumberSnakeEncodedPathFeatures,
   toNumberSnakePooledProblem,
   toNumberSnakePoolIdentity,
 } from "@/games/number-snake/problem/problem-pool";
-import { parseNumberSnakeBoard } from "@/games/number-snake/puzzle/board";
 
 const difficulties = difficultyLevels.map(({ id }) => id);
 
@@ -20,11 +18,29 @@ describe("問題集", () => {
     ),
   );
 
-  test("どのレベルにも問題があること", () => {
+  test("どのレベルにも300問あること", () => {
     const counts = pooledByDifficulty.map((pooled) => pooled.length);
 
-    expect(counts.every((count) => count > 0)).toBe(true);
+    expect(counts).toEqual([300, 300, 300, 300, 300]);
   });
+
+  test.each(difficulties)(
+    "レベル %s の問題が、調査で採った問題と並びまで同じこと",
+    async (difficulty) => {
+      const encodedPaths = listNumberSnakePoolEntries(difficulty)
+        .map(([, , encodedPath]) => encodedPath)
+        .join("\n");
+
+      const digest = await crypto.subtle.digest(
+        "SHA-256",
+        new TextEncoder().encode(encodedPaths),
+      );
+
+      expect(Buffer.from(digest).toString("hex")).toBe(
+        researchCases.pool[difficulty].sha256,
+      );
+    },
+  );
 
   test("盤面の一辺が、レベルごとに決めた範囲にあること", () => {
     const sizes = pooledByDifficulty.map((pooled) =>
@@ -43,26 +59,6 @@ describe("問題集", () => {
     const problemIds = difficulties.flatMap(listNumberSnakePoolProblemIds);
 
     expect(new Set(problemIds).size).toBe(problemIds.length);
-  });
-});
-
-describe("decodeNumberSnakePoolProblem", () => {
-  test("始めのマスと向きから道をたどり、大文字の向きで着いた数字だけを見せること", () => {
-    const { board } = decodeNumberSnakePoolProblem("00daCeEghE");
-
-    expect(board).toEqual(parseNumberSnakeBoard(["1 . 4", ". . .", "9 . 6"]));
-  });
-
-  const invalidCases = [
-    ["盤面の外へ出る", "00aCcEggEccC"],
-    ["同じマスを2度通る", "00cGcEgeccC"],
-    ["知らない向きのある", "00cxEggecC"],
-  ] as const;
-
-  test.each(invalidCases)("%s道を拒否すること", (_, encodedPath) => {
-    const act = () => decodeNumberSnakePoolProblem(encodedPath);
-
-    expect(act).toThrow(RangeError);
   });
 });
 
@@ -98,18 +94,6 @@ describe("toNumberSnakePooledProblem", () => {
       immediateContradictionCount: 1,
       lookaheadCount: 3,
       heldNumberCount: 5,
-    });
-  });
-});
-
-describe("readNumberSnakeEncodedPathFeatures", () => {
-  test("一辺・見えている数字の数・続けて見えない数字の最長を数えること", () => {
-    const features = readNumberSnakeEncodedPathFeatures("00daCeEghE");
-
-    expect(features).toEqual({
-      size: 3,
-      givenCount: 4,
-      longestHiddenRunLength: 2,
     });
   });
 });

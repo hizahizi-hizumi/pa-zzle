@@ -1,0 +1,1107 @@
+{
+  "note": "調査コード number_snake_difficulty.py と number_snake_supply.py の期待値。encodedPath は問題集と同じ表記。answerCounts は、見えている数字をさらに隠した盤面の答えの数（50 で止める）。pool の sha256 は、採った順の encodedPath を改行でつないだもの。",
+  "answerCountLimit": 50,
+  "cases": [
+    {
+      "level": "1",
+      "candidateNumber": 0,
+      "encodedPath": "11HbGDCDgeFGAAddCaDAAaAggD",
+      "nodeLimitHitCount": 0,
+      "nodeCount": 3,
+      "outcome": "level-2",
+      "features": {
+        "immediateContradictionCount": 0,
+        "lookaheadCount": 0,
+        "maximumHeldNumberCount": 0,
+        "longestHiddenRunLength": 2,
+        "entryRatio": 0.667,
+        "solvableInOrder": false
+      }
+    },
+    {
+      "level": "1",
+      "candidateNumber": 1,
+      "encodedPath": "10DbHHedfEcCABaHgDBceEFECA",
+      "nodeLimitHitCount": 0,
+      "nodeCount": 3,
+      "outcome": "unlisted",
+      "features": {
+        "immediateContradictionCount": 0,
+        "lookaheadCount": 0,
+        "maximumHeldNumberCount": 0,
+        "longestHiddenRunLength": 3,
+        "entryRatio": 0.889,
+        "solvableInOrder": false
+      }
+    },
+    {
+      "level": "1",
+      "candidateNumber": 2,
+      "encodedPath": "11BdCfdAfGGGAadCAbBehGgGEC",
+      "nodeLimitHitCount": 0,
+      "nodeCount": 1,
+      "outcome": "level-1",
+      "features": {
+        "immediateContradictionCount": 0,
+        "lookaheadCount": 0,
+        "maximumHeldNumberCount": 0,
+        "longestHiddenRunLength": 2,
+        "entryRatio": 0.5,
+        "solvableInOrder": false
+      }
+    },
+    {
+      "level": "1",
+      "candidateNumber": 3,
+      "encodedPath": "24hfHFchAbHEbDACCefGBdeFHH",
+      "nodeLimitHitCount": 0,
+      "nodeCount": 6,
+      "outcome": "unlisted",
+      "features": {
+        "immediateContradictionCount": 0,
+        "lookaheadCount": 0,
+        "maximumHeldNumberCount": 0,
+        "longestHiddenRunLength": 2,
+        "entryRatio": 1.0,
+        "solvableInOrder": true
+      }
+    },
+    {
+      "level": "1",
+      "candidateNumber": 4,
+      "encodedPath": "18fcCaaHcAgFaFAGEedEgAbDaC",
+      "nodeLimitHitCount": 0,
+      "nodeCount": 6,
+      "outcome": "unlisted",
+      "features": {
+        "immediateContradictionCount": 0,
+        "lookaheadCount": 0,
+        "maximumHeldNumberCount": 0,
+        "longestHiddenRunLength": 2,
+        "entryRatio": 0.833,
+        "solvableInOrder": false
+      }
+    },
+    {
+      "level": "1",
+      "candidateNumber": 5,
+      "encodedPath": "03GggDGecCaCbeEgdEhGDghEHE",
+      "nodeLimitHitCount": 0,
+      "nodeCount": 11,
+      "outcome": "unlisted",
+      "features": {
+        "immediateContradictionCount": 0,
+        "lookaheadCount": 0,
+        "maximumHeldNumberCount": 0,
+        "longestHiddenRunLength": 2,
+        "entryRatio": 0.333,
+        "solvableInOrder": false
+      }
+    },
+    {
+      "level": "1",
+      "candidateNumber": 6,
+      "encodedPath": "15eCAbGgAChCcEbEbEfCeFcHfA",
+      "nodeLimitHitCount": 0,
+      "nodeCount": 15,
+      "outcome": "level-1",
+      "features": {
+        "immediateContradictionCount": 0,
+        "lookaheadCount": 0,
+        "maximumHeldNumberCount": 0,
+        "longestHiddenRunLength": 1,
+        "entryRatio": 0.727,
+        "solvableInOrder": false
+      }
+    },
+    {
+      "level": "1",
+      "candidateNumber": 7,
+      "encodedPath": "24GbAffHeGaaBHebcDAcEfGehB",
+      "nodeLimitHitCount": 0,
+      "nodeCount": 5,
+      "outcome": "unlisted",
+      "features": {
+        "immediateContradictionCount": 0,
+        "lookaheadCount": 0,
+        "maximumHeldNumberCount": 0,
+        "longestHiddenRunLength": 3,
+        "entryRatio": 0.769,
+        "solvableInOrder": false
+      }
+    },
+    {
+      "level": "1",
+      "candidateNumber": 8,
+      "encodedPath": "16FCHbGbhEBCDBeEgeDAFgaAaB",
+      "nodeLimitHitCount": 0,
+      "nodeCount": 6,
+      "outcome": "unlisted",
+      "features": {
+        "immediateContradictionCount": 0,
+        "lookaheadCount": 0,
+        "maximumHeldNumberCount": 0,
+        "longestHiddenRunLength": 2,
+        "entryRatio": 0.778,
+        "solvableInOrder": true
+      }
+    },
+    {
+      "level": "1",
+      "candidateNumber": 9,
+      "encodedPath": "10ebHcHCCEEDDafGHFcbbCaAGE",
+      "nodeLimitHitCount": 0,
+      "nodeCount": 5,
+      "outcome": "unlisted",
+      "features": {
+        "immediateContradictionCount": 0,
+        "lookaheadCount": 0,
+        "maximumHeldNumberCount": 0,
+        "longestHiddenRunLength": 3,
+        "entryRatio": 0.778,
+        "solvableInOrder": true
+      }
+    },
+    {
+      "level": "1",
+      "candidateNumber": 10,
+      "encodedPath": "10aaDAcEEcAaCeEeeHeHEGGaBE",
+      "nodeLimitHitCount": 0,
+      "nodeCount": 7,
+      "outcome": "unlisted",
+      "features": {
+        "immediateContradictionCount": 0,
+        "lookaheadCount": 0,
+        "maximumHeldNumberCount": 0,
+        "longestHiddenRunLength": 2,
+        "entryRatio": 0.8,
+        "solvableInOrder": false
+      }
+    },
+    {
+      "level": "1",
+      "candidateNumber": 11,
+      "encodedPath": "13GBAcEeFcEGghgECBhgBHebCE",
+      "nodeLimitHitCount": 0,
+      "nodeCount": 8,
+      "outcome": "unlisted",
+      "features": {
+        "immediateContradictionCount": 0,
+        "lookaheadCount": 0,
+        "maximumHeldNumberCount": 0,
+        "longestHiddenRunLength": 3,
+        "entryRatio": 0.9,
+        "solvableInOrder": false
+      }
+    },
+    {
+      "level": "1",
+      "candidateNumber": 12,
+      "encodedPath": "21cBdGBaAaFagGGeCdAdfGfaAC",
+      "nodeLimitHitCount": 0,
+      "nodeCount": 10,
+      "outcome": "level-1",
+      "features": {
+        "immediateContradictionCount": 0,
+        "lookaheadCount": 0,
+        "maximumHeldNumberCount": 0,
+        "longestHiddenRunLength": 2,
+        "entryRatio": 0.583,
+        "solvableInOrder": false
+      }
+    },
+    {
+      "level": "2",
+      "candidateNumber": 0,
+      "encodedPath": "19EgGGbAFFAbGaADacdDfAhBcE",
+      "nodeLimitHitCount": 0,
+      "nodeCount": 4,
+      "outcome": "level-1",
+      "features": {
+        "immediateContradictionCount": 0,
+        "lookaheadCount": 0,
+        "maximumHeldNumberCount": 0,
+        "longestHiddenRunLength": 3,
+        "entryRatio": 0.6,
+        "solvableInOrder": false
+      }
+    },
+    {
+      "level": "2",
+      "candidateNumber": 1,
+      "encodedPath": "17AgBGGGEgAgeDgeDAfeCCAdaHcHcADdEeGaA",
+      "nodeLimitHitCount": 0,
+      "nodeCount": 6,
+      "outcome": "level-2",
+      "features": {
+        "immediateContradictionCount": 0,
+        "lookaheadCount": 0,
+        "maximumHeldNumberCount": 0,
+        "longestHiddenRunLength": 2,
+        "entryRatio": 0.533,
+        "solvableInOrder": false
+      }
+    },
+    {
+      "level": "2",
+      "candidateNumber": 2,
+      "encodedPath": "00eeEEcAAccAGHEBCCEeeehfCH",
+      "nodeLimitHitCount": 0,
+      "nodeCount": 8,
+      "outcome": "unlisted",
+      "features": {
+        "immediateContradictionCount": 2,
+        "lookaheadCount": 0,
+        "maximumHeldNumberCount": 0,
+        "longestHiddenRunLength": 5,
+        "entryRatio": 0.5,
+        "solvableInOrder": false
+      }
+    },
+    {
+      "level": "2",
+      "candidateNumber": 3,
+      "encodedPath": "19DbaGhHCFEEdGeCcCBAabAFDeeeGhhHbAcEB",
+      "nodeLimitHitCount": 0,
+      "nodeCount": 8,
+      "outcome": "unlisted",
+      "features": {
+        "immediateContradictionCount": 0,
+        "lookaheadCount": 0,
+        "maximumHeldNumberCount": 0,
+        "longestHiddenRunLength": 3,
+        "entryRatio": 0.733,
+        "solvableInOrder": false
+      }
+    },
+    {
+      "level": "2",
+      "candidateNumber": 4,
+      "encodedPath": "24HAcefhAhBDbEHfhGEDGEdcHF",
+      "nodeLimitHitCount": 0,
+      "nodeCount": 7,
+      "outcome": "unlisted",
+      "features": {
+        "immediateContradictionCount": 0,
+        "lookaheadCount": 0,
+        "maximumHeldNumberCount": 0,
+        "longestHiddenRunLength": 4,
+        "entryRatio": 0.3,
+        "solvableInOrder": false
+      }
+    },
+    {
+      "level": "2",
+      "candidateNumber": 5,
+      "encodedPath": "14AgACcCFcbEfgFCcbeeeHFChGEGaFAABehAA",
+      "nodeLimitHitCount": 0,
+      "nodeCount": 26,
+      "outcome": "unlisted",
+      "features": {
+        "immediateContradictionCount": 1,
+        "lookaheadCount": 0,
+        "maximumHeldNumberCount": 0,
+        "longestHiddenRunLength": 5,
+        "entryRatio": 0.467,
+        "solvableInOrder": false
+      }
+    },
+    {
+      "level": "2",
+      "candidateNumber": 6,
+      "encodedPath": "12bHfhCFdGeCfcCBAfDcaAaaGF",
+      "nodeLimitHitCount": 0,
+      "nodeCount": 6,
+      "outcome": "level-1",
+      "features": {
+        "immediateContradictionCount": 0,
+        "lookaheadCount": 0,
+        "maximumHeldNumberCount": 0,
+        "longestHiddenRunLength": 2,
+        "entryRatio": 0.5,
+        "solvableInOrder": false
+      }
+    },
+    {
+      "level": "2",
+      "candidateNumber": 7,
+      "encodedPath": "12BgAcCDadbGdeEhFebdEHEgGAaFFcHACaccH",
+      "nodeLimitHitCount": 0,
+      "nodeCount": 26,
+      "outcome": "unlisted",
+      "features": {
+        "immediateContradictionCount": 1,
+        "lookaheadCount": 0,
+        "maximumHeldNumberCount": 0,
+        "longestHiddenRunLength": 3,
+        "entryRatio": 0.294,
+        "solvableInOrder": false
+      }
+    },
+    {
+      "level": "2",
+      "candidateNumber": 8,
+      "encodedPath": "04gGdDafDeGAHEeGHeBhbChgeD",
+      "nodeLimitHitCount": 0,
+      "nodeCount": 7,
+      "outcome": "unlisted",
+      "features": {
+        "immediateContradictionCount": 0,
+        "lookaheadCount": 0,
+        "maximumHeldNumberCount": 0,
+        "longestHiddenRunLength": 3,
+        "entryRatio": 0.833,
+        "solvableInOrder": false
+      }
+    },
+    {
+      "level": "2",
+      "candidateNumber": 9,
+      "encodedPath": "02CcceEFEDgbahAGFchhGeCFdcHFEeBEbdGbA",
+      "nodeLimitHitCount": 0,
+      "nodeCount": 20,
+      "outcome": "level-2",
+      "features": {
+        "immediateContradictionCount": 0,
+        "lookaheadCount": 0,
+        "maximumHeldNumberCount": 0,
+        "longestHiddenRunLength": 4,
+        "entryRatio": 0.471,
+        "solvableInOrder": false
+      }
+    },
+    {
+      "level": "2",
+      "candidateNumber": 10,
+      "encodedPath": "08CAGgGddgfaaHEEEecBCbeeGG",
+      "nodeLimitHitCount": 0,
+      "nodeCount": 21,
+      "outcome": "unlisted",
+      "features": {
+        "immediateContradictionCount": 2,
+        "lookaheadCount": 0,
+        "maximumHeldNumberCount": 0,
+        "longestHiddenRunLength": 6,
+        "entryRatio": 0.167,
+        "solvableInOrder": false
+      }
+    },
+    {
+      "level": "2",
+      "candidateNumber": 11,
+      "encodedPath": "35aAAfEeGghAheeEcBcHCAbHcceFHfAagGDGD",
+      "nodeLimitHitCount": 0,
+      "nodeCount": 20,
+      "outcome": "unlisted",
+      "features": {
+        "immediateContradictionCount": 0,
+        "lookaheadCount": 0,
+        "maximumHeldNumberCount": 0,
+        "longestHiddenRunLength": 3,
+        "entryRatio": 0.647,
+        "solvableInOrder": false
+      }
+    },
+    {
+      "level": "2",
+      "candidateNumber": 12,
+      "encodedPath": "15eCbhaDAAGgeeDdCcAHebhBgD",
+      "nodeLimitHitCount": 0,
+      "nodeCount": 12,
+      "outcome": "level-2",
+      "features": {
+        "immediateContradictionCount": 0,
+        "lookaheadCount": 0,
+        "maximumHeldNumberCount": 0,
+        "longestHiddenRunLength": 3,
+        "entryRatio": 0.231,
+        "solvableInOrder": false
+      }
+    },
+    {
+      "level": "3",
+      "candidateNumber": 0,
+      "encodedPath": "16CeEhHbcAgGGdGhgddEeCaDdggGGaaAHeEEE",
+      "nodeLimitHitCount": 0,
+      "nodeCount": 16,
+      "outcome": "level-2",
+      "features": {
+        "immediateContradictionCount": 0,
+        "lookaheadCount": 0,
+        "maximumHeldNumberCount": 0,
+        "longestHiddenRunLength": 4,
+        "entryRatio": 0.389,
+        "solvableInOrder": false
+      }
+    },
+    {
+      "level": "3",
+      "candidateNumber": 1,
+      "encodedPath": "20aAGGEhefGbAfHCfEDFadfEcchBebDeBDgBagHCcHafgfCdFE",
+      "nodeLimitHitCount": 0,
+      "nodeCount": 73,
+      "outcome": "unlisted",
+      "features": {
+        "immediateContradictionCount": 1,
+        "lookaheadCount": 0,
+        "maximumHeldNumberCount": 0,
+        "longestHiddenRunLength": 4,
+        "entryRatio": 0.2,
+        "solvableInOrder": false
+      }
+    },
+    {
+      "level": "3",
+      "candidateNumber": 2,
+      "encodedPath": "31gAaAAdaHcdDEFaGedBebdGBhCHCaGBgggdF",
+      "nodeLimitHitCount": 0,
+      "nodeCount": 48,
+      "outcome": "unlisted",
+      "features": {
+        "immediateContradictionCount": 1,
+        "lookaheadCount": 0,
+        "maximumHeldNumberCount": 0,
+        "longestHiddenRunLength": 4,
+        "entryRatio": 0.278,
+        "solvableInOrder": false
+      }
+    },
+    {
+      "level": "3",
+      "candidateNumber": 3,
+      "encodedPath": "32DFhEghFChacDaHgbdDDdcAHADaAhBgDfhfDghhFAacdACCfD",
+      "nodeLimitHitCount": 0,
+      "nodeCount": 30,
+      "outcome": "unlisted",
+      "features": {
+        "immediateContradictionCount": 1,
+        "lookaheadCount": 0,
+        "maximumHeldNumberCount": 0,
+        "longestHiddenRunLength": 3,
+        "entryRatio": 0.32,
+        "solvableInOrder": false
+      }
+    },
+    {
+      "level": "3",
+      "candidateNumber": 4,
+      "encodedPath": "23gEdAFghHgeeBeCBabcAaGEHeHEhGeDgbDcF",
+      "nodeLimitHitCount": 0,
+      "nodeCount": 14,
+      "outcome": "unlisted",
+      "features": {
+        "immediateContradictionCount": 1,
+        "lookaheadCount": 0,
+        "maximumHeldNumberCount": 0,
+        "longestHiddenRunLength": 3,
+        "entryRatio": 0.444,
+        "solvableInOrder": false
+      }
+    },
+    {
+      "level": "3",
+      "candidateNumber": 5,
+      "encodedPath": "48hBaagfgACDfcDfHeGGbgfhEBhcCcHhfADbAhGeCbDChCDBeH",
+      "nodeLimitHitCount": 0,
+      "nodeCount": 64,
+      "outcome": "level-4",
+      "features": {
+        "immediateContradictionCount": 1,
+        "lookaheadCount": 1,
+        "maximumHeldNumberCount": 3,
+        "longestHiddenRunLength": 5,
+        "entryRatio": 0.24,
+        "solvableInOrder": false
+      }
+    },
+    {
+      "level": "3",
+      "candidateNumber": 6,
+      "encodedPath": "00DafeDcAbeEedCahBEhBAfAGgeffEebDGbdB",
+      "nodeLimitHitCount": 0,
+      "nodeCount": 26,
+      "outcome": "level-2",
+      "features": {
+        "immediateContradictionCount": 0,
+        "lookaheadCount": 0,
+        "maximumHeldNumberCount": 0,
+        "longestHiddenRunLength": 4,
+        "entryRatio": 0.45,
+        "solvableInOrder": false
+      }
+    },
+    {
+      "level": "3",
+      "candidateNumber": 7,
+      "encodedPath": "25ahbGgGgeeeEBcEBDfegHeGabdBdCfcCaHchaDAHcAgfFHfCH",
+      "nodeLimitHitCount": 0,
+      "nodeCount": 25,
+      "outcome": "unlisted",
+      "features": {
+        "immediateContradictionCount": 1,
+        "lookaheadCount": 0,
+        "maximumHeldNumberCount": 0,
+        "longestHiddenRunLength": 4,
+        "entryRatio": 0.37,
+        "solvableInOrder": false
+      }
+    },
+    {
+      "level": "3",
+      "candidateNumber": 8,
+      "encodedPath": "19GeCfCbaahEgaaccdADbGdeEhFddAFGGBbhH",
+      "nodeLimitHitCount": 0,
+      "nodeCount": 35,
+      "outcome": "unlisted",
+      "features": {
+        "immediateContradictionCount": 1,
+        "lookaheadCount": 0,
+        "maximumHeldNumberCount": 0,
+        "longestHiddenRunLength": 6,
+        "entryRatio": 0.3,
+        "solvableInOrder": false
+      }
+    },
+    {
+      "level": "3",
+      "candidateNumber": 9,
+      "encodedPath": "41ehhgeDcHfGafhEBhaADeBHchGaccDGbdAcdAFDGdEgAhEheF",
+      "nodeLimitHitCount": 0,
+      "nodeCount": 104,
+      "outcome": "level-3",
+      "features": {
+        "immediateContradictionCount": 3,
+        "lookaheadCount": 0,
+        "maximumHeldNumberCount": 0,
+        "longestHiddenRunLength": 5,
+        "entryRatio": 0.148,
+        "solvableInOrder": false
+      }
+    },
+    {
+      "level": "3",
+      "candidateNumber": 10,
+      "encodedPath": "13FeBhAaccEGDcBbggEdbEeeHGFAdDchfgggB",
+      "nodeLimitHitCount": 0,
+      "nodeCount": 25,
+      "outcome": "level-3",
+      "features": {
+        "immediateContradictionCount": 2,
+        "lookaheadCount": 0,
+        "maximumHeldNumberCount": 0,
+        "longestHiddenRunLength": 6,
+        "entryRatio": 0.15,
+        "solvableInOrder": false
+      }
+    },
+    {
+      "level": "3",
+      "candidateNumber": 11,
+      "encodedPath": "16GfChBHebdADadegfEbdbGffGaGeecCCaDAdchBEhBaGBGbgG",
+      "nodeLimitHitCount": 0,
+      "nodeCount": 76,
+      "outcome": "level-3",
+      "features": {
+        "immediateContradictionCount": 2,
+        "lookaheadCount": 0,
+        "maximumHeldNumberCount": 0,
+        "longestHiddenRunLength": 5,
+        "entryRatio": 0.333,
+        "solvableInOrder": false
+      }
+    },
+    {
+      "level": "4",
+      "candidateNumber": 0,
+      "encodedPath": "30cBbbaGeHfGBggGddddbBefeBEeGhEGaGeHEgAabAHeEdbbBE",
+      "nodeLimitHitCount": 0,
+      "nodeCount": 35,
+      "outcome": "unlisted",
+      "features": {
+        "immediateContradictionCount": 0,
+        "lookaheadCount": 0,
+        "maximumHeldNumberCount": 0,
+        "longestHiddenRunLength": 5,
+        "entryRatio": 0.667,
+        "solvableInOrder": false
+      }
+    },
+    {
+      "level": "4",
+      "candidateNumber": 1,
+      "encodedPath": "56CchgaAcEbhgAaaCEebaCdcbGGffEbcfEBEfgEDAdbDBehFhbGbdcAHCfhaBeCAA",
+      "nodeLimitHitCount": 0,
+      "nodeCount": 63,
+      "outcome": "unlisted",
+      "features": {
+        "immediateContradictionCount": 1,
+        "lookaheadCount": 0,
+        "maximumHeldNumberCount": 0,
+        "longestHiddenRunLength": 4,
+        "entryRatio": 0.167,
+        "solvableInOrder": false
+      }
+    },
+    {
+      "level": "4",
+      "candidateNumber": 2,
+      "encodedPath": "27efCEgghgBBcaBEhbGfeHbgfFeGAAaccfDcFfFadFccCBBgHF",
+      "nodeLimitHitCount": 0,
+      "nodeCount": 26,
+      "outcome": "unlisted",
+      "features": {
+        "immediateContradictionCount": 1,
+        "lookaheadCount": 0,
+        "maximumHeldNumberCount": 0,
+        "longestHiddenRunLength": 4,
+        "entryRatio": 0.222,
+        "solvableInOrder": false
+      }
+    },
+    {
+      "level": "4",
+      "candidateNumber": 3,
+      "encodedPath": "32BaDbbbGDbEbeeGgfghbDddCaGfFHFadBdfdccAGbGfFgAfAGeGaBgBhaaaCdBGF",
+      "nodeLimitHitCount": 0,
+      "nodeCount": 89,
+      "outcome": "unlisted",
+      "features": {
+        "immediateContradictionCount": 2,
+        "lookaheadCount": 0,
+        "maximumHeldNumberCount": 0,
+        "longestHiddenRunLength": 5,
+        "entryRatio": 0.333,
+        "solvableInOrder": false
+      }
+    },
+    {
+      "level": "4",
+      "candidateNumber": 4,
+      "encodedPath": "18cdGbaAggDGHgDGhGDgEddFHaDfecbDGBdcbEHbghHggddAdE",
+      "nodeLimitHitCount": 0,
+      "nodeCount": 42,
+      "outcome": "level-3",
+      "features": {
+        "immediateContradictionCount": 2,
+        "lookaheadCount": 0,
+        "maximumHeldNumberCount": 0,
+        "longestHiddenRunLength": 4,
+        "entryRatio": 0.519,
+        "solvableInOrder": false
+      }
+    },
+    {
+      "level": "4",
+      "candidateNumber": 5,
+      "encodedPath": "31AaGBggGgGggdfADcACcCdFfCfHedfHGbDfggaAcHaDAdAcACebdDgEffccCaafH",
+      "nodeLimitHitCount": 0,
+      "nodeCount": 37,
+      "outcome": "unlisted",
+      "features": {
+        "immediateContradictionCount": 2,
+        "lookaheadCount": 0,
+        "maximumHeldNumberCount": 0,
+        "longestHiddenRunLength": 4,
+        "entryRatio": 0.222,
+        "solvableInOrder": false
+      }
+    },
+    {
+      "level": "4",
+      "candidateNumber": 6,
+      "encodedPath": "06EfEBhaGEehagfAgeeeCfeeCadCbhChGeGdcDBeCaaafhHhEG",
+      "nodeLimitHitCount": 0,
+      "nodeCount": 89,
+      "outcome": "unlisted",
+      "features": {
+        "immediateContradictionCount": 2,
+        "lookaheadCount": 1,
+        "maximumHeldNumberCount": 7,
+        "longestHiddenRunLength": 5,
+        "entryRatio": 0.167,
+        "solvableInOrder": false
+      }
+    },
+    {
+      "level": "4",
+      "candidateNumber": 7,
+      "encodedPath": "34eFfCcbGbdFccCbEHbaGfgdBhBGbdAaaGeHeFGbdfEhEhfefAaBgaAdbagGdDbaC",
+      "nodeLimitHitCount": 0,
+      "nodeCount": 87,
+      "outcome": "level-4",
+      "features": {
+        "immediateContradictionCount": 3,
+        "lookaheadCount": 1,
+        "maximumHeldNumberCount": 2,
+        "longestHiddenRunLength": 4,
+        "entryRatio": 0.154,
+        "solvableInOrder": false
+      }
+    },
+    {
+      "level": "4",
+      "candidateNumber": 8,
+      "encodedPath": "13AfgBGggGgeEbddceFGbghgeeECadcbEccHcHCaGbgghEhFDF",
+      "nodeLimitHitCount": 0,
+      "nodeCount": 154,
+      "outcome": "level-4",
+      "features": {
+        "immediateContradictionCount": 3,
+        "lookaheadCount": 1,
+        "maximumHeldNumberCount": 2,
+        "longestHiddenRunLength": 6,
+        "entryRatio": 0.167,
+        "solvableInOrder": false
+      }
+    },
+    {
+      "level": "4",
+      "candidateNumber": 9,
+      "encodedPath": "54HbcaaFHcFhhEbbcDaFGhggfFcHAcDedCdgGdEcBceEgggghFgaBeDBHchHcffaA",
+      "nodeLimitHitCount": 0,
+      "nodeCount": 72,
+      "outcome": "unlisted",
+      "features": {
+        "immediateContradictionCount": 3,
+        "lookaheadCount": 0,
+        "maximumHeldNumberCount": 0,
+        "longestHiddenRunLength": 5,
+        "entryRatio": 0.385,
+        "solvableInOrder": false
+      }
+    },
+    {
+      "level": "4",
+      "candidateNumber": 10,
+      "encodedPath": "35eccAdBaddAFGhabCDgBahHccefgFhgGaaCebcDGgDfefHAdA",
+      "nodeLimitHitCount": 0,
+      "nodeCount": 52,
+      "outcome": "unlisted",
+      "features": {
+        "immediateContradictionCount": 1,
+        "lookaheadCount": 0,
+        "maximumHeldNumberCount": 0,
+        "longestHiddenRunLength": 5,
+        "entryRatio": 0.133,
+        "solvableInOrder": false
+      }
+    },
+    {
+      "level": "4",
+      "candidateNumber": 11,
+      "encodedPath": "34bbghefheeeBeCfGecbEcAdAdbCeGhBgHAdAdDaHcAGbaggdFaGaFagGFadEDddG",
+      "nodeLimitHitCount": 0,
+      "nodeCount": 164,
+      "outcome": "unsupported",
+      "features": null
+    },
+    {
+      "level": "4",
+      "candidateNumber": 13,
+      "encodedPath": "18hfDgDEheEEbEbbCchbddFdAfggBGfGbhaahHaccEbdEgeEbbBEdEfHbbAagfAgF",
+      "nodeLimitHitCount": 0,
+      "nodeCount": 136,
+      "outcome": "level-4",
+      "features": {
+        "immediateContradictionCount": 2,
+        "lookaheadCount": 1,
+        "maximumHeldNumberCount": 2,
+        "longestHiddenRunLength": 5,
+        "entryRatio": 0.15,
+        "solvableInOrder": false
+      }
+    },
+    {
+      "level": "5",
+      "candidateNumber": 0,
+      "encodedPath": "38abEeeeEghHedbHCHabhEBBeHggEgdFAheeFdcbaFGfFeccbdGHghaabEHabGDbC",
+      "nodeLimitHitCount": 0,
+      "nodeCount": 89,
+      "outcome": "unlisted",
+      "features": {
+        "immediateContradictionCount": 1,
+        "lookaheadCount": 0,
+        "maximumHeldNumberCount": 0,
+        "longestHiddenRunLength": 5,
+        "entryRatio": 0.256,
+        "solvableInOrder": false
+      }
+    },
+    {
+      "level": "5",
+      "candidateNumber": 1,
+      "encodedPath": "08EDEeGaabahCCeCaCccCEEehagffhEecdDgEHegGhEbBebbdaaghBdDEDEeggbaB",
+      "nodeLimitHitCount": 0,
+      "nodeCount": 915,
+      "outcome": "unsupported",
+      "features": null
+    },
+    {
+      "level": "5",
+      "candidateNumber": 2,
+      "encodedPath": "21eGabggeFdAfhGecDfEgaaCDeCacCFccbEhhHFcbdCAgBgaaDAaggGggEgAgEecC",
+      "nodeLimitHitCount": 0,
+      "nodeCount": 114,
+      "outcome": "level-4",
+      "features": {
+        "immediateContradictionCount": 2,
+        "lookaheadCount": 1,
+        "maximumHeldNumberCount": 2,
+        "longestHiddenRunLength": 5,
+        "entryRatio": 0.154,
+        "solvableInOrder": false
+      }
+    },
+    {
+      "level": "5",
+      "candidateNumber": 3,
+      "encodedPath": "23hbEhgEeGahCFhffEDfabbGhacDdddeBBehaffHgeFEgEccccCcCahCFggHfAdbH",
+      "nodeLimitHitCount": 0,
+      "nodeCount": 182,
+      "outcome": "unlisted",
+      "features": {
+        "immediateContradictionCount": 1,
+        "lookaheadCount": 0,
+        "maximumHeldNumberCount": 0,
+        "longestHiddenRunLength": 5,
+        "entryRatio": 0.22,
+        "solvableInOrder": false
+      }
+    },
+    {
+      "level": "5",
+      "candidateNumber": 4,
+      "encodedPath": "53dcaHcffgggAfAfaaAAbDcHCadbeDaBEhbgGgEhFagFadfdeeBddgHbbcFEbEbcA",
+      "nodeLimitHitCount": 0,
+      "nodeCount": 174,
+      "outcome": "level-4",
+      "features": {
+        "immediateContradictionCount": 1,
+        "lookaheadCount": 2,
+        "maximumHeldNumberCount": 2,
+        "longestHiddenRunLength": 6,
+        "entryRatio": 0.071,
+        "solvableInOrder": false
+      }
+    },
+    {
+      "level": "5",
+      "candidateNumber": 5,
+      "encodedPath": "48DgbHbcbbcEGfHghbhEDfeddAdfcccbBeeghHEhbdAdBgAAdaaafgBGggEcfgAHC",
+      "nodeLimitHitCount": 1,
+      "nodeCount": 1133,
+      "outcome": "unsupported",
+      "features": null
+    },
+    {
+      "level": "5",
+      "candidateNumber": 6,
+      "encodedPath": "28ffeHeGeccBebBcdeGAfgbHgbcbBeeehhBghagGgFadfdDafFaabCBgdebBbGDbE",
+      "nodeLimitHitCount": 0,
+      "nodeCount": 151,
+      "outcome": "level-4",
+      "features": {
+        "immediateContradictionCount": 1,
+        "lookaheadCount": 1,
+        "maximumHeldNumberCount": 2,
+        "longestHiddenRunLength": 5,
+        "entryRatio": 0.114,
+        "solvableInOrder": false
+      }
+    },
+    {
+      "level": "5",
+      "candidateNumber": 7,
+      "encodedPath": "43ffgabCfdcCaGbaHfhEfaaaaaccCFgEcCcDbcaaFaggfCcedEbefDAfdggaaaHfH",
+      "nodeLimitHitCount": 0,
+      "nodeCount": 291,
+      "outcome": "unlisted",
+      "features": {
+        "immediateContradictionCount": 5,
+        "lookaheadCount": 2,
+        "maximumHeldNumberCount": 4,
+        "longestHiddenRunLength": 8,
+        "entryRatio": 0.087,
+        "solvableInOrder": false
+      }
+    },
+    {
+      "level": "5",
+      "candidateNumber": 8,
+      "encodedPath": "48eCadbdCbGDcaahEBaaFagfeGehaChaghCfEDafeeCaDeDbbGbAhaFahcccCDafG",
+      "nodeLimitHitCount": 0,
+      "nodeCount": 972,
+      "outcome": "level-5",
+      "features": {
+        "immediateContradictionCount": 6,
+        "lookaheadCount": 4,
+        "maximumHeldNumberCount": 4,
+        "longestHiddenRunLength": 5,
+        "entryRatio": 0.024,
+        "solvableInOrder": false
+      }
+    },
+    {
+      "level": "5",
+      "candidateNumber": 9,
+      "encodedPath": "30bHbefffDAfdbaBEeeeGafhEgAaAAfabdbGbbgGGdGHFdahGEDFadfdEBeeggaAB",
+      "nodeLimitHitCount": 0,
+      "nodeCount": 172,
+      "outcome": "unlisted",
+      "features": {
+        "immediateContradictionCount": 4,
+        "lookaheadCount": 0,
+        "maximumHeldNumberCount": 0,
+        "longestHiddenRunLength": 5,
+        "entryRatio": 0.077,
+        "solvableInOrder": false
+      }
+    },
+    {
+      "level": "5",
+      "candidateNumber": 10,
+      "encodedPath": "12BdfGFfhHadbcedefAhaHhCcccDbceFfeDFagFhgHadfEebcFCcCaDcBehbAGBAF",
+      "nodeLimitHitCount": 0,
+      "nodeCount": 126,
+      "outcome": "unlisted",
+      "features": {
+        "immediateContradictionCount": 2,
+        "lookaheadCount": 4,
+        "maximumHeldNumberCount": 7,
+        "longestHiddenRunLength": 8,
+        "entryRatio": 0.256,
+        "solvableInOrder": false
+      }
+    },
+    {
+      "level": "5",
+      "candidateNumber": 11,
+      "encodedPath": "34bbghefheeeBeCfGecbEcAdAdbCeGhBgHAdAdDaHcAGbaggdFaGaFagGFadEDddG",
+      "nodeLimitHitCount": 0,
+      "nodeCount": 164,
+      "outcome": "unsupported",
+      "features": null
+    },
+    {
+      "level": "5",
+      "candidateNumber": 36,
+      "encodedPath": "05ccEgdFAdefADeFchhAfdeggBheFgHebhcDAbhBECebAgbhEhfeBhGGdGEEbedgG",
+      "nodeLimitHitCount": 0,
+      "nodeCount": 380,
+      "outcome": "level-5",
+      "features": {
+        "immediateContradictionCount": 4,
+        "lookaheadCount": 4,
+        "maximumHeldNumberCount": 3,
+        "longestHiddenRunLength": 5,
+        "entryRatio": 0.077,
+        "solvableInOrder": false
+      }
+    },
+    {
+      "level": "5",
+      "candidateNumber": 41,
+      "encodedPath": "25cefddgGAfaaBGabGBHEbccdfeedcfhGddcAdbEHbaAFeHHebhcbHcceefAhHfFA",
+      "nodeLimitHitCount": 0,
+      "nodeCount": 500,
+      "outcome": "level-5",
+      "features": {
+        "immediateContradictionCount": 2,
+        "lookaheadCount": 5,
+        "maximumHeldNumberCount": 3,
+        "longestHiddenRunLength": 11,
+        "entryRatio": 0.119,
+        "solvableInOrder": false
+      }
+    }
+  ],
+  "answerCounts": [
+    {
+      "encodedPath": "11HbGDCDgeFGAAddCaDaaaAggD",
+      "answerCount": 2,
+      "nodeCount": 3
+    },
+    {
+      "encodedPath": "10DbHHedfecCABaHgDBceEFeCA",
+      "answerCount": 1,
+      "nodeCount": 1
+    },
+    {
+      "encodedPath": "11BdCfdAfGGGAadCabbehGgGEC",
+      "answerCount": 3,
+      "nodeCount": 9
+    },
+    {
+      "encodedPath": "24hfhFchAbhEbDACCefGBdeFHH",
+      "answerCount": 3,
+      "nodeCount": 5
+    },
+    {
+      "encodedPath": "18fcCaaHcAgFaFAgEedEgAbdaC",
+      "answerCount": 3,
+      "nodeCount": 7
+    },
+    {
+      "encodedPath": "03GggDGecCaCbeEgdehgDghEHE",
+      "answerCount": 8,
+      "nodeCount": 46
+    },
+    {
+      "encodedPath": "19EgGGbAFFAbGaADacddfAhbcE",
+      "answerCount": 1,
+      "nodeCount": 30
+    },
+    {
+      "encodedPath": "17AgBGGgEgAgeDgeDAfeCCAdaHcHcAddEeGaA",
+      "answerCount": 1,
+      "nodeCount": 1
+    },
+    {
+      "encodedPath": "00eeEEcAAccAGHEbcCEeeehfCH",
+      "answerCount": 1,
+      "nodeCount": 5
+    },
+    {
+      "encodedPath": "19dbaGhHCfEEdGeCcCBAabAFDeeeGhhHbAcEB",
+      "answerCount": 1,
+      "nodeCount": 1
+    },
+    {
+      "encodedPath": "24HAcefhAhBDbEHfhGeDGEdchF",
+      "answerCount": 2,
+      "nodeCount": 3
+    },
+    {
+      "encodedPath": "14AgACcCFcbEfgFCcbeeeHFChGegaFAABehAA",
+      "answerCount": 4,
+      "nodeCount": 19
+    }
+  ],
+  "pool": {
+    "1": {
+      "candidateCount": 1166,
+      "closeCandidateNumbers": [562, 645, 710, 1145],
+      "sha256": "cdbf5f44151108306038caa5650580f847f75d341702909d0861b84ada499af7"
+    },
+    "2": {
+      "candidateCount": 1108,
+      "closeCandidateNumbers": [],
+      "sha256": "187d8bb26865de7b935ed68fc127eca19c6356279f3d60c42b552fa1996bcb34"
+    },
+    "3": {
+      "candidateCount": 1237,
+      "closeCandidateNumbers": [],
+      "sha256": "c89581ddb97e59c36b893b0c1a06eae2f591aca398dfa3922bad6856230ad297"
+    },
+    "4": {
+      "candidateCount": 1246,
+      "closeCandidateNumbers": [],
+      "sha256": "a60b3c3852411eb6ff5c9f09f994098ed6b699340d50480495dd92afed605c65"
+    },
+    "5": {
+      "candidateCount": 3850,
+      "closeCandidateNumbers": [],
+      "sha256": "9d56139b29862588a5c02affe7991bd71df95dfb981b007c294489020fbc621d"
+    }
+  }
+}

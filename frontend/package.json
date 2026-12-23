@@ -39,6 +39,7 @@
     "generate:shuttle-parking-pool": "bun scripts/generate-shuttle-parking-problem-pool.ts",
     "generate:fukumenzan-pool": "bun scripts/generate-fukumenzan-problem-pool.ts",
     "generate:light-up-pool": "bun scripts/generate-light-up-problem-pool.ts",
+    "generate:number-snake-pool": "bun scripts/generate-number-snake-problem-pool.ts",
     "generate:loop-puzzle-pool": "bun scripts/generate-loop-puzzle-problem-pool.ts",
     "generate:shikaku-pool": "bun scripts/generate-shikaku-problem-pool.ts",
     "analyze:magic-square-difficulty": "bun scripts/analyze-magic-square-difficulty.ts",

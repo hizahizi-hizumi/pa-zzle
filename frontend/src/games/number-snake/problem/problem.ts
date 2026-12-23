@@ -55,6 +55,14 @@ export type NumberSnakeIdentifiedProblem = {
   identity: NumberSnakeProblemIdentity;
 };
 
+/** 始めたときの盤面から数えられる、問題の特徴。 */
+export type NumberSnakeProblemFeatures = {
+  size: number;
+  givenCount: number;
+  /** 続けて見えない数字の、いちばん長い並びの個数。 */
+  longestHiddenRunLength: number;
+};
+
 /**
  * 問題を解き切るのに要る作業の量。速さの基準時間を問題ごとに決めるのに使い、難易度の判定には使わない。
  * 置く数字の数のほかは、軽い読みから順に当てて解いたときの量。

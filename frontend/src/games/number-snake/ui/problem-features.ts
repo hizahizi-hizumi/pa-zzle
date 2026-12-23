@@ -3,9 +3,9 @@ import {
   type ProblemFeature,
   type ProblemFeatureAxisDisplay,
 } from "@/components/problem-features";
+import type { NumberSnakeProblemFeatures } from "@/games/number-snake/problem/problem";
 import {
   type NumberSnakeProblemFeatureAxisId,
-  type NumberSnakeProblemFeatures,
   numberSnakeProblemFeatureAxes,
 } from "@/games/number-snake/problem/problem-pool";
 
