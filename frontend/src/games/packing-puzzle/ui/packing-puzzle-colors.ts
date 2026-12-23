@@ -12,7 +12,8 @@ export const packingPuzzleColors = {
   "sheet-lip": "#a3aab0",
   shadow: "rgb(66 40 30 / 0.24)",
   landing: "rgb(66 40 30 / 0.34)",
-  blocked: "rgb(168 67 77 / 0.5)",
+  blocked: "#a8434d",
+  "blocked-edge": "#fffaf0",
   focus: "#1b5fd0",
   dough: "#e6b06a",
   "dough-baked": "#b87432",
@@ -40,7 +41,7 @@ export const packingPuzzleColorStyle = Object.fromEntries(
   ]),
 ) as CSSProperties;
 
-export const icingColorNames = [
+const icingColorNames = [
   "icing-strawberry",
   "icing-milk",
   "icing-pistachio",
@@ -49,4 +50,33 @@ export const icingColorNames = [
   "icing-blueberry",
 ] as const satisfies readonly (keyof typeof packingPuzzleColors)[];
 
-export type IcingColorName = (typeof icingColorNames)[number];
+type IcingColorName = (typeof icingColorNames)[number];
+
+export type CookieIcing = {
+  color: IcingColorName;
+  /** 縁に沿って絞った線の色。`null` なら線を絞らない。 */
+  piping: IcingColorName | null;
+};
+
+const pipingColorNames: Record<IcingColorName, IcingColorName> = {
+  "icing-strawberry": "icing-milk",
+  "icing-milk": "icing-strawberry",
+  "icing-pistachio": "icing-milk",
+  "icing-cocoa": "icing-milk",
+  "icing-lemon": "icing-cocoa",
+  "icing-blueberry": "icing-milk",
+};
+
+/** 1問の中で見た目が重ならないよう、色を使い切ってから、縁に線を絞ったものへ進む。 */
+export const cookieIcings: readonly CookieIcing[] = [
+  ...icingColorNames.map((color) => ({ color, piping: null })),
+  ...icingColorNames.map((color) => ({
+    color,
+    piping: pipingColorNames[color],
+  })),
+];
+
+export const plainStrawberryIcing: CookieIcing = {
+  color: "icing-strawberry",
+  piping: null,
+};

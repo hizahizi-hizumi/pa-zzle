@@ -7,12 +7,12 @@ import {
   createCrinkledOutlinePath,
   createStraightOutlinePath,
 } from "@/games/packing-puzzle/ui/board/cell-outline";
-import type { IcingColorName } from "@/games/packing-puzzle/ui/packing-puzzle-colors";
+import type { CookieIcing } from "@/games/packing-puzzle/ui/packing-puzzle-colors";
 
 type PackingPuzzleCookieProps = {
   shape: PackingPuzzleShape;
   cellPx: number;
-  icing: IcingColorName;
+  icing: CookieIcing;
   /** 持ち上げている間は、影を遠くへ落とす。 */
   lifted?: boolean;
   /** 外接する四角の空いた所ではなく、菓子の上だけで押させる。 */
@@ -22,6 +22,8 @@ type PackingPuzzleCookieProps = {
 const DOUGH_INSET_CELLS = 0.125;
 const ICING_INSET_CELLS = 0.21;
 const ICING_CORNER_RADIUS_CELLS = 0.11;
+const PIPING_INSET_CELLS = 0.285;
+const PIPING_WIDTH_CELLS = 0.06;
 const PEARL_RADIUS_CELLS = 0.095;
 const RESTING_SHADOW_OFFSET = "0.035 0.05";
 const LIFTED_SHADOW_OFFSET = "0.12 0.18";
@@ -97,10 +99,19 @@ function PackingPuzzleCookieArt({
         />
         <path
           d={icingPath}
-          fill={`var(--packing-${icing})`}
-          stroke={`var(--packing-${icing})`}
+          fill={`var(--packing-${icing.color})`}
+          stroke={`var(--packing-${icing.color})`}
           {...icingStroke}
         />
+        {icing.piping !== null && (
+          <path
+            d={createStraightOutlinePath(cells, PIPING_INSET_CELLS)}
+            fill="none"
+            stroke={`var(--packing-${icing.piping})`}
+            strokeWidth={PIPING_WIDTH_CELLS}
+            strokeLinejoin="round"
+          />
+        )}
         <path
           d={`M${glossCell.column + 0.3} ${glossCell.row + 0.5}v-0.1q0-0.1 0.1-0.1h0.16`}
           fill="none"

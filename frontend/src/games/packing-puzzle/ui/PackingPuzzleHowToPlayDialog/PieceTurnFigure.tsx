@@ -3,7 +3,10 @@ import { ArrowRight } from "lucide-react";
 import type { PackingPuzzleShape } from "@/games/packing-puzzle/puzzle/shape";
 import { PackingPuzzleCookie } from "@/games/packing-puzzle/ui/board/PackingPuzzleCookie";
 import { figurePieceShape } from "@/games/packing-puzzle/ui/PackingPuzzleHowToPlayDialog/figure-boards";
-import { packingPuzzleColorStyle } from "@/games/packing-puzzle/ui/packing-puzzle-colors";
+import {
+  packingPuzzleColorStyle,
+  plainStrawberryIcing,
+} from "@/games/packing-puzzle/ui/packing-puzzle-colors";
 
 type PieceTurnFigureProps = {
   label: string;
@@ -23,13 +26,13 @@ export function PieceTurnFigure({ label, turnedShape }: PieceTurnFigureProps) {
       <PackingPuzzleCookie
         shape={figurePieceShape}
         cellPx={FIGURE_CELL_PX}
-        icing="icing-strawberry"
+        icing={plainStrawberryIcing}
       />
       <ArrowRight aria-hidden="true" className="size-4 text-muted-foreground" />
       <PackingPuzzleCookie
         shape={turnedShape}
         cellPx={FIGURE_CELL_PX}
-        icing="icing-strawberry"
+        icing={plainStrawberryIcing}
       />
     </div>
   );

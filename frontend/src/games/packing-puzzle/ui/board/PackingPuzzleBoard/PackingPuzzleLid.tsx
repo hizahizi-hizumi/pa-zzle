@@ -13,6 +13,7 @@ import {
   LID_SEAT_MS,
 } from "@/games/packing-puzzle/ui/board/clear/clear-timing";
 import { PackingPuzzleCookie } from "@/games/packing-puzzle/ui/board/PackingPuzzleCookie";
+import { plainStrawberryIcing } from "@/games/packing-puzzle/ui/packing-puzzle-colors";
 import { MOTION_EASING, prefersReducedMotion } from "@/lib/motion";
 
 type PackingPuzzleLidProps = {
@@ -163,7 +164,7 @@ export function PackingPuzzleLid({
             <PackingPuzzleCookie
               shape={printedCookieShape}
               cellPx={cookieCellSize}
-              icing="icing-strawberry"
+              icing={plainStrawberryIcing}
             />
           </g>
         </g>

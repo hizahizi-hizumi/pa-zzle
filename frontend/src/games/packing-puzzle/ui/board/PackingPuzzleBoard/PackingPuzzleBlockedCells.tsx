@@ -9,9 +9,11 @@ type PackingPuzzleBlockedCellsProps = {
   cells: readonly PackingPuzzleCell[];
 };
 
-const CELL_INSET_RATIO = 0.08;
+const CELL_INSET_RATIO = 0.1;
+/** どの色の菓子の上でも境が見えるよう、明るい縁を濃い縁で囲む。 */
+const EDGE_WIDTH_RATIO = 0.07;
 
-/** 置けない所で離したときに、つかえたマスを一瞬だけ示して消える。 */
+/** 置けない所で離したときに、つかえたマスを示して消える。離したピースが上を去って手元へ戻るまでは、消え始めない。 */
 export function PackingPuzzleBlockedCells({
   layout,
   cells,
@@ -25,13 +27,17 @@ export function PackingPuzzleBlockedCells({
         key={`${cell.row},${cell.column}`}
         aria-hidden="true"
         data-blocked-cell=""
-        className="pointer-events-none absolute z-10 animate-out bg-(--packing-blocked) fade-out-0 fill-mode-forwards delay-200 duration-500"
+        className="pointer-events-none absolute z-10 animate-out border-(--packing-blocked-edge) fade-out-0 fill-mode-forwards delay-700 duration-300"
         style={{
           left: x + inset,
           top: y + inset,
           width: cellPx - inset * 2,
           height: cellPx - inset * 2,
           borderRadius: cellPx * 0.2,
+          borderWidth: cellPx * EDGE_WIDTH_RATIO,
+          backgroundColor:
+            "color-mix(in srgb, var(--packing-blocked) 72%, transparent)",
+          boxShadow: `0 0 0 ${cellPx * EDGE_WIDTH_RATIO * 0.5}px var(--packing-blocked)`,
         }}
       />
     );

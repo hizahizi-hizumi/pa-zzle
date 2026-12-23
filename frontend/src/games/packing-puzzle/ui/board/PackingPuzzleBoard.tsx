@@ -29,7 +29,7 @@ import { useBoardArea } from "@/games/packing-puzzle/ui/board/use-board-area";
 import { usePackingPuzzleInput } from "@/games/packing-puzzle/ui/board/use-packing-puzzle-input";
 import { usePackingPuzzleKeyboard } from "@/games/packing-puzzle/ui/board/use-packing-puzzle-keyboard";
 import {
-  icingColorNames,
+  cookieIcings,
   packingPuzzleColorStyle,
 } from "@/games/packing-puzzle/ui/packing-puzzle-colors";
 import "@/games/packing-puzzle/ui/board/packing-puzzle-board.css";
@@ -174,9 +174,7 @@ export function PackingPuzzleBoard({
             pieceIndex={pieceIndex}
             shape={shape}
             icing={
-              icingColorNames[
-                trayOrder.indexOf(pieceIndex) % icingColorNames.length
-              ]!
+              cookieIcings[trayOrder.indexOf(pieceIndex) % cookieIcings.length]!
             }
             position={position}
             placement={placement}

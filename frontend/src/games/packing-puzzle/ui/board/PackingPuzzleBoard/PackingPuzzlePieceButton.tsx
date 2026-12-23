@@ -16,13 +16,13 @@ import { PackingPuzzleCookie } from "@/games/packing-puzzle/ui/board/PackingPuzz
 import { getPieceAccessibleName } from "@/games/packing-puzzle/ui/board/piece-accessible-name";
 import type { PackingPuzzlePieceHandlers } from "@/games/packing-puzzle/ui/board/use-packing-puzzle-input";
 import { PIECE_INDEX_ATTRIBUTE } from "@/games/packing-puzzle/ui/board/use-packing-puzzle-keyboard";
-import type { IcingColorName } from "@/games/packing-puzzle/ui/packing-puzzle-colors";
+import type { CookieIcing } from "@/games/packing-puzzle/ui/packing-puzzle-colors";
 import { cn } from "@/lib/utils";
 
 type PackingPuzzlePieceButtonProps = {
   pieceIndex: number;
   shape: PackingPuzzleShape;
-  icing: IcingColorName;
+  icing: CookieIcing;
   position: PackingPuzzleCell | null;
   placement: PiecePlacement;
   /** 手元にあって運んでいない間だけ渡し、四角の全体で押せるようにする。 */
