@@ -16,7 +16,7 @@ import type { LoopPuzzleOperation } from "@/games/loop-puzzle/session/operation"
 import { getBoardAspectRatio } from "@/games/loop-puzzle/ui/board/board-geometry";
 import { LoopPuzzleBoard } from "@/games/loop-puzzle/ui/board/LoopPuzzleBoard";
 import { LoopPuzzleGround } from "@/games/loop-puzzle/ui/LoopPuzzleGround";
-import { LoopPuzzleLoopNotice } from "@/games/loop-puzzle/ui/LoopPuzzlePlay/LoopPuzzleLoopNotice";
+import { LoopPuzzleLoopNotice } from "@/games/loop-puzzle/ui/LoopPuzzleLoopNotice";
 import { LoopPuzzleResultScreen } from "@/games/loop-puzzle/ui/result/LoopPuzzleResultScreen";
 import { useLoopPuzzleSoundEffects } from "@/games/loop-puzzle/ui/use-loop-puzzle-sound-effects";
 import type {

@@ -1,7 +1,7 @@
 import { act, cleanup, render, screen } from "@testing-library/react";
 
 import { STATE_MARK_DELAY_MS } from "@/games/loop-puzzle/ui/board/state-mark-timing";
-import { LoopPuzzleLoopNotice } from "@/games/loop-puzzle/ui/LoopPuzzlePlay/LoopPuzzleLoopNotice";
+import { LoopPuzzleLoopNotice } from "@/games/loop-puzzle/ui/LoopPuzzleLoopNotice";
 
 const message = "線が1つの輪になっていません";
 

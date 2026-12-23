@@ -1,7 +1,7 @@
 import { HowToPlayExample } from "@/components/HowToPlayExample";
 import { findLoopPuzzleExampleHintEdge } from "@/games/loop-puzzle/ui/LoopPuzzleHowToPlayDialog/example-board";
 import { crossExample } from "@/games/loop-puzzle/ui/LoopPuzzleHowToPlayDialog/figure-boards";
-import { HowToPlayBoard } from "@/games/loop-puzzle/ui/LoopPuzzleHowToPlayDialog/HowToPlayFigure";
+import { HowToPlayBoard } from "@/games/loop-puzzle/ui/LoopPuzzleHowToPlayDialog/HowToPlayBoard";
 import { useTouchableExample } from "@/games/loop-puzzle/ui/LoopPuzzleHowToPlayDialog/use-touchable-example";
 
 export function TouchableCrossExample() {

@@ -9,7 +9,7 @@ import {
   type LoopPuzzleExampleViolation,
 } from "@/games/loop-puzzle/ui/LoopPuzzleHowToPlayDialog/example-board";
 import type { LoopPuzzleHowToPlayExample } from "@/games/loop-puzzle/ui/LoopPuzzleHowToPlayDialog/figure-boards";
-import { HowToPlayBoard } from "@/games/loop-puzzle/ui/LoopPuzzleHowToPlayDialog/HowToPlayFigure";
+import { HowToPlayBoard } from "@/games/loop-puzzle/ui/LoopPuzzleHowToPlayDialog/HowToPlayBoard";
 import { useShownFigure } from "@/games/loop-puzzle/ui/LoopPuzzleHowToPlayDialog/TouchableRuleExample/use-shown-figure";
 import { useTouchableExample } from "@/games/loop-puzzle/ui/LoopPuzzleHowToPlayDialog/use-touchable-example";
 
