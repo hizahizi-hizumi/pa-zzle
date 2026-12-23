@@ -6,6 +6,7 @@ import {
   screen,
 } from "@testing-library/react";
 
+import { loopClearParts } from "@/games/loop-puzzle/ui/board/play-loop-clear";
 import { goalLineCount } from "@/games/loop-puzzle/ui/LoopPuzzleHowToPlayDialog/figure-boards";
 import {
   _private,
@@ -20,10 +21,20 @@ function createFinishedAnimation() {
 
 const animate = vi.fn(createFinishedAnimation);
 
-/** 引いた線の数。線の端の点を2度数える。 */
+/** 柵が立つ動きは数えず、クリア演出で動いた部品だけを数える。 */
+function countClearAnimations(): number {
+  const clearPartSelector = Object.values(loopClearParts)
+    .map((part) => `[${part}]`)
+    .join(",");
+  return animate.mock.contexts.filter((element) =>
+    (element as unknown as Element).matches(clearPartSelector),
+  ).length;
+}
+
+/** 立てた柵の数。柵の端の杭を2度数える。 */
 function countLines(): number {
   const marks = Array.from(document.querySelectorAll("[data-dot]"), (dot) =>
-    Array.from(dot.textContent?.matchAll(/に線/g) ?? []),
+    Array.from(dot.textContent?.matchAll(/に柵/g) ?? []),
   ).flat();
   return marks.length / 2;
 }
@@ -56,7 +67,7 @@ describe("GoalPlayback", () => {
     render(<GoalPlayback />);
   });
 
-  test("何も引いていない盤面から始め、間を置いて線を1本ずつ引いていくこと", async () => {
+  test("何も立てていない盤面から始め、間を置いて柵を1つずつ立てていくこと", async () => {
     const before = countLines();
     await passTime(GOAL_START_HOLD_MS + GOAL_LINE_INTERVAL_MS);
 
@@ -65,14 +76,16 @@ describe("GoalPlayback", () => {
     expect([before, after]).toEqual([0, 2]);
   });
 
-  test("輪を引き終えてクリア演出を見せたら、見せ直せること", async () => {
+  test("輪を囲い終えてクリア演出を見せたら、見せ直せること", async () => {
     await passTime(GOAL_START_HOLD_MS + GOAL_LINE_INTERVAL_MS * goalLineCount);
     await act(() => vi.runAllTimersAsync());
 
     const lines = countLines();
+    const clearAnimationCount = countClearAnimations();
     const replayable = !getReplayButton().disabled;
 
     expect(lines).toBe(goalLineCount);
+    expect(clearAnimationCount).toBeGreaterThan(0);
     expect(replayable).toBe(true);
   });
 
@@ -89,8 +102,9 @@ describe("GoalPlayback", () => {
     expect(animate).toHaveBeenCalledTimes(animationCount);
   });
 
-  test("線を引いている途中で飛ばすと、クリア演出を流さないこと", async () => {
+  test("柵を立てている途中で飛ばすと、残りの柵の動きもクリア演出も見せず、完成した姿にすること", async () => {
     await passTime(GOAL_START_HOLD_MS);
+    animate.mockClear();
     fireEvent.click(screen.getByLabelText("輪ができた姿まで飛ばす"));
     await act(() => vi.runAllTimersAsync());
 
@@ -100,7 +114,7 @@ describe("GoalPlayback", () => {
     expect(animate).not.toHaveBeenCalled();
   });
 
-  test("飛ばすと輪ができた姿にし、見せ直すと何も引いていない盤面へ戻すこと", () => {
+  test("飛ばすと輪ができた姿にし、見せ直すと何も立てていない盤面へ戻すこと", () => {
     // 飛ばす面は指とマウスだけで受け、読み上げには出さないので、名前で探す。
     fireEvent.click(screen.getByLabelText("輪ができた姿まで飛ばす"));
     const skipped = countLines();

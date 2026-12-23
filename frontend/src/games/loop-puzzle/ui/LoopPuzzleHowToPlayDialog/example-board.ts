@@ -120,7 +120,7 @@ export function judgeLoopPuzzleExample(
   return judges[rule](figure);
 }
 
-/** 数字のまわりの線の数。数字は例に1つだけ置く。 */
+/** 数字のまわりの柵の数。数字は例に1つだけ置く。 */
 export function countLoopPuzzleExampleClueLines({
   board,
   edgeStates,
@@ -187,7 +187,7 @@ export function findLoopPuzzleTraceReturnHintDot(
     : null;
 }
 
-/** なぞり始めるときに指を置く点。見せる手の始めの点と、線のある点。 */
+/** なぞり始めるときに指を置く杭。見せる手の始めの杭と、柵の付いた杭。 */
 export function listLoopPuzzleTraceStartDots(
   grid: LoopPuzzleGrid,
   edgeStates: LoopPuzzleEdgeStates,

@@ -44,25 +44,25 @@ describe("LoopPuzzleHowToPlayDialog", () => {
     );
   });
 
-  test("ルールのタブで、数字・線の形・輪の数を分けて言うこと", () => {
+  test("ルールのタブで、数字・柵の形・輪の数を分けて言うこと", () => {
     const panel = screen.getByRole("tabpanel", { name: "ルール" });
 
     const rules = listHeadings(panel, 3);
 
     expect(rules).toEqual([
-      "数字のまわりに数字と同じ本数の線を引きます。",
-      "枝分かれや行き止まりが無いように線をつなげます。",
-      "全部の線で1つの輪を作ります。",
+      "数字のまわりに数字と同じ数の柵を立てます。",
+      "枝分かれや行き止まりが無いように柵をつなげます。",
+      "全部の柵で1つの輪を作ります。",
     ]);
   });
 
-  test("操作のタブで、引き方・やり直し・知らせ・キーボードの順に見せること", () => {
+  test("操作のタブで、立て方・やり直し・知らせ・キーボードの順に見せること", () => {
     const panel = openTab("操作");
 
     const sections = listHeadings(panel, 3);
 
     expect(sections).toEqual([
-      "引き方",
+      "立て方",
       "やり直し",
       "盤面の下の知らせ",
       "キーボード",
@@ -73,7 +73,7 @@ describe("LoopPuzzleHowToPlayDialog", () => {
     const panel = openTab("操作");
 
     const notice = await within(panel).findByText(
-      "線が1つの輪になっていません",
+      "柵が1つの輪になっていません",
       { selector: "[role=status]" },
     );
 

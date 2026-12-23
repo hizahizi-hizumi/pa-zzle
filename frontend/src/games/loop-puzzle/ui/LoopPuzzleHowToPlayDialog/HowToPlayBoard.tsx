@@ -22,7 +22,7 @@ type HowToPlayBoardProps = {
   hintEdge?: number | null;
   hintDirection?: LoopPuzzleCycleDirection;
   dotOverlays?: ReadonlyMap<number, ReactNode>;
-  /** 指で画面を送るのを止める、なぞり始めの点。押すだけの例では止めない。 */
+  /** 指で画面を送るのを止める、なぞり始めの杭。押すだけの例では止めない。 */
   touchLockDots?: readonly number[];
 };
 
@@ -45,9 +45,9 @@ export function HowToPlayBoard({
   if (hintEdge !== null) {
     edgeOverlays.set(
       hintEdge,
-      // 線と×を隠さないよう、押す所に物があるときは指を枠の外の角へ出す。
+      // 柵と×を隠さないよう、押す所に物があるときは指を枠の外の角へ出す。
       <HowToPlayPressHint
-        ground="dark"
+        ground="light"
         frame="edge"
         outline="round"
         pointer={puzzleState[hintEdge] === null ? "center" : "outside-corner"}

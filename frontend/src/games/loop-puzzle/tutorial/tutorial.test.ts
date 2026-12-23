@@ -272,7 +272,7 @@ describe("手順の進み方", () => {
       const fixed = performAll([press(edge)], mistaken);
 
       expect(getMessage(mistaken).headline).toBe(
-        `${clue}のまわりの線が数字より多くなっています`,
+        `${clue}のまわりの柵が数字より多くなっています`,
       );
       expect(fixed.violated).toBe(false);
       expect(fixed.stepIndex).toBe(progress?.stepIndex);
@@ -288,7 +288,7 @@ describe("手順の進み方", () => {
     );
 
     expect(getMessage(progress).headline).toBe(
-      "線の足りない数字が残ったまま輪ができています",
+      "柵の足りない数字が残ったまま輪ができています",
     );
     expect(fixEdge).toBe(26);
   });
@@ -302,7 +302,7 @@ describe("手順の進み方", () => {
       : null;
 
     expect(message?.headline).toBe(
-      "2の右に線を引いても上が0と1に囲まれて行き止まりになります",
+      "2の右に柵を立てても上が0と1に囲まれて行き止まりになります",
     );
     expect(progress.boardState.session.puzzleState).toEqual(
       atLastStep?.boardState.session.puzzleState,
@@ -323,7 +323,7 @@ describe("手順の進み方", () => {
         mistaken.boardState.session.puzzleState,
       );
       expect(getMessage(progress).headline).toBe(
-        "1のまわりの線が数字より多くなっています",
+        "1のまわりの柵が数字より多くなっています",
       );
     },
   );
@@ -341,7 +341,7 @@ describe("手順の進み方", () => {
 
     expect(selectableEdges).toContain(27);
     expect(message?.detail).toBe(
-      "線を引く所の×を点から点へなぞって線に変えます",
+      "柵を立てる所の×を杭から杭へなぞって柵に変えます",
     );
   });
 
@@ -367,13 +367,13 @@ describe("手を離した後", () => {
   });
 
   test.each([
-    ["数字より多い", handedOver, 33, "0のまわりの線が数字より多くなっています"],
-    ["枝分かれ", handedOver, 16, "線が枝分かれしています"],
+    ["数字より多い", handedOver, 33, "0のまわりの柵が数字より多くなっています"],
+    ["枝分かれ", handedOver, 16, "柵が枝分かれしています"],
     [
       "早く閉じた輪",
       beforeLastClue,
       21,
-      "線の足りない数字が残ったまま輪ができています",
+      "柵の足りない数字が残ったまま輪ができています",
     ],
   ])(
     "%s ができたら、何に当たったかを言い、直す線を示すこと",
@@ -404,14 +404,14 @@ describe("数字の線がそろったまま、小さな輪を閉じた場合", (
   test("0 のまわりに×が無くても、数字が足りないとは言わず、輪が1つでないと言うこと", () => {
     const { headline } = getMessage(progress);
 
-    expect(headline).toBe("線が1つの輪になっていません");
+    expect(headline).toBe("柵が1つの輪になっていません");
   });
 });
 
 describe("findLoopPuzzleTutorialStepHint", () => {
   test.each([
-    ["空白", [], "ここに線を引きます"],
-    ["×", [press(27), press(27)], "この×の所を点から点へなぞって線に変えます"],
+    ["空白", [], "ここに柵を立てます"],
+    ["×", [press(27), press(27)], "この×の所を杭から杭へなぞって柵に変えます"],
   ])(
     "引く所が%sなら、その1つを示し、線の引き方を言うこと",
     (_, actions, expected) => {
@@ -443,7 +443,7 @@ describe("findLoopPuzzleTutorialHint", () => {
       : null;
 
     expect(hint?.message.headline).toBe(
-      "線の足りない数字があるうちは輪を作らずに先へ引きます",
+      "柵の足りない数字があるうちは輪を作らずに先へ立てます",
     );
   });
 
@@ -461,7 +461,7 @@ describe("findLoopPuzzleTutorialHint", () => {
     const hint = findLoopPuzzleTutorialHint(drawn.boardState);
 
     expect(hint?.message.headline).toBe(
-      "行き止まりになる所を避けて線を引きます",
+      "行き止まりになる所を避けて柵を立てます",
     );
   });
 
@@ -473,8 +473,8 @@ describe("findLoopPuzzleTutorialHint", () => {
     expect(hint).toEqual({
       edge: 16,
       message: {
-        headline: "この線は答えにありません",
-        detail: "この線を押すと線を引かない印の×に変わります",
+        headline: "この柵は答えにありません",
+        detail: "この柵を押すと柵を立てない印の×に変わります",
       },
     });
   });
@@ -486,7 +486,7 @@ describe("findLoopPuzzleTutorialHint", () => {
 
     expect(hint?.edge).toBe(11);
     expect(hint?.message.detail).toBe(
-      "この×の所を点から点へなぞって線に変えます",
+      "この×の所を杭から杭へなぞって柵に変えます",
     );
   });
 });

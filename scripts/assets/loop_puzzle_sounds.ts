@@ -1,11 +1,10 @@
 /**
  * ループパズルの効果音（frontend/src/games/loop-puzzle/assets/sounds/*.flac）を合成して書き出す。
  *
- * 素材は、板に並ぶピンとひも。線を引く音は張ったひもを弾いて指で止めた短い音、× はチョークで板に2画で書く擦れ、
- * 空白に戻す音は板を布で拭う音にする。クリアは、光がひもを伝う間に高さを変えて鳴らすひもの1音と、布が張られたことを
- * 返すひもの和音。
+ * 素材は、牧場の杭と柵と草。柵を立てる音は木の杭を木づちで打つ短い音、× は草を2度踏む擦れ、空白に戻す音は
+ * 踏んだ草を手で1度ならす音にする。クリアは、柵が順に跳ねる間に高さを変えて鳴らす木の板の1音と、羊の首の鈴を重ねた和音。
  *
- * 録音は使わず、弾いた弦の模型（Karplus-Strong）と、種を固定した雑音を重ねて描く。ffmpeg（6.1）が要る。
+ * 録音は使わず、叩いた木と鈴の振動の模型（減衰する倍音の和）と、種を固定した雑音を重ねて描く。ffmpeg（6.1）が要る。
  *
  *     bun scripts/assets/loop_puzzle_sounds.ts
  */
@@ -25,20 +24,45 @@ const SAMPLE_RATE = 48_000;
 /** 書き出す音のピークの上限。16bit にしたときに割れない余裕を残す。 */
 const PEAK_LIMIT = 0.95;
 
+/** 叩いた物の部分音。`ratio` は基本の高さに対する倍率、`decayRatio` は基本の減衰に対する倍率。 */
+type Overtone = { ratio: number; level: number; decayRatio: number };
+
+/** 両端の自由な木の板。高い部分音ほど早く消え、乾いて聞こえる。 */
+const woodPartials: readonly Overtone[] = [
+  { ratio: 1, level: 1, decayRatio: 1 },
+  { ratio: 2.76, level: 0.45, decayRatio: 0.45 },
+  { ratio: 5.4, level: 0.18, decayRatio: 0.22 },
+];
+
+/** 小さな鈴。わずかにずれた2本の低い部分音が、ゆっくりうなる。 */
+const bellPartials: readonly Overtone[] = [
+  { ratio: 1, level: 1, decayRatio: 1 },
+  { ratio: 1.006, level: 0.6, decayRatio: 0.9 },
+  { ratio: 2.4, level: 0.28, decayRatio: 0.5 },
+  { ratio: 4.1, level: 0.1, decayRatio: 0.3 },
+];
+
+const partialsByMaterial = { wood: woodPartials, bell: bellPartials } as const;
+
 /**
  * 音に重ねる層。`gain` は、層ごとに RMS を 1 にそろえてから掛ける。
- * - `pluck`: `frequencyHz` に張ったひもを弾く。`damping` が大きいほど高い倍音が早く消え、`decayMs` で 1/e まで減る。
+ * - `strike`: `material` の物を叩く。`frequencyHz` で鳴り、`decayMs` で 1/e まで減る。
  * - `rub`: `lowHz`〜`highHz` の擦れる雑音。`attackMs` で立ち上がり、`decayMs` で 1/e まで減る。
  */
 type Layer = {
   atMs: number;
   durationMs: number;
-  seed: number;
   gain: number;
 } & (
-  | { kind: "pluck"; frequencyHz: number; damping: number; decayMs: number }
+  | {
+      kind: "strike";
+      material: keyof typeof partialsByMaterial;
+      frequencyHz: number;
+      decayMs: number;
+    }
   | {
       kind: "rub";
+      seed: number;
       lowHz: number;
       highHz: number;
       attackMs: number;
@@ -54,106 +78,127 @@ type Recipe = {
   layers: readonly Layer[];
 };
 
-const chordFrequencies = [523.25, 659.26, 783.99, 1046.5] as const;
+const chordFrequencies = [523.25, 659.26, 783.99] as const;
 
 const recipes: readonly Recipe[] = [
   {
     name: "line-drawn",
-    durationMs: 80,
-    loudnessDbfs: -38,
+    durationMs: 90,
+    loudnessDbfs: -37,
     layers: [
       {
-        kind: "pluck",
+        kind: "strike",
         atMs: 0,
-        durationMs: 80,
-        seed: 1,
+        durationMs: 90,
         gain: 1,
-        frequencyHz: 392,
-        damping: 0.5,
-        decayMs: 22,
+        material: "wood",
+        frequencyHz: 415,
+        decayMs: 15,
+      },
+      // 杭が土に入る低い手応え。
+      {
+        kind: "strike",
+        atMs: 2,
+        durationMs: 88,
+        gain: 0.7,
+        material: "wood",
+        frequencyHz: 165,
+        decayMs: 20,
       },
       {
         kind: "rub",
         atMs: 0,
-        durationMs: 12,
+        durationMs: 10,
         seed: 2,
-        gain: 0.2,
-        lowHz: 700,
-        highHz: 2400,
+        gain: 0.25,
+        lowHz: 900,
+        highHz: 3200,
         attackMs: 0.5,
-        decayMs: 3,
+        decayMs: 2.5,
       },
     ],
   },
   {
     name: "cross-marked",
-    durationMs: 50,
-    loudnessDbfs: -43,
+    durationMs: 90,
+    loudnessDbfs: -44,
     layers: [3, 4].map(
-      (seed, stroke): Layer => ({
+      (seed, step): Layer => ({
         kind: "rub",
-        atMs: stroke * 24,
-        durationMs: 25,
+        atMs: step * 40,
+        durationMs: 50,
         seed,
-        gain: 1 - stroke * 0.1,
-        lowHz: 1200,
-        highHz: 3600,
-        attackMs: 0.5,
-        decayMs: 5,
+        gain: 1 - step * 0.2,
+        lowHz: 1500,
+        highHz: 5200,
+        attackMs: 5,
+        decayMs: 11,
       }),
     ),
   },
   {
     name: "emptied",
-    durationMs: 60,
-    loudnessDbfs: -42,
+    durationMs: 80,
+    loudnessDbfs: -43,
     layers: [
       {
         kind: "rub",
         atMs: 0,
-        durationMs: 60,
+        durationMs: 80,
         seed: 5,
         gain: 1,
-        lowHz: 300,
-        highHz: 1000,
-        attackMs: 8,
-        decayMs: 14,
+        lowHz: 500,
+        highHz: 2200,
+        attackMs: 14,
+        decayMs: 18,
       },
     ],
   },
   {
     name: "clear-step",
     durationMs: 260,
-    loudnessDbfs: -36,
+    loudnessDbfs: -35,
     layers: [
       {
-        kind: "pluck",
+        kind: "strike",
         atMs: 0,
         durationMs: 260,
-        seed: 6,
         gain: 1,
+        material: "wood",
         frequencyHz: 523.25,
-        damping: 0.3,
-        decayMs: 80,
+        decayMs: 62,
       },
     ],
   },
   {
     name: "clear-chord",
-    durationMs: 650,
+    durationMs: 900,
     loudnessDbfs: -29,
-    layers: chordFrequencies.map(
-      (frequencyHz, index): Layer => ({
-        kind: "pluck",
-        atMs: index * 18,
-        durationMs: 650 - index * 18,
-        seed: 30 + index,
-        gain: 1,
-        frequencyHz,
-        damping: 0.25,
-        decayMs: 220,
-      }),
-    ),
+    layers: [
+      ...chordFrequencies.map(
+        (frequencyHz, index): Layer => ({
+          kind: "strike",
+          atMs: index * 16,
+          durationMs: 900 - index * 16,
+          gain: 1,
+          material: "wood",
+          frequencyHz,
+          decayMs: 210,
+        }),
+      ),
+      // 羊が入ってくるのに合わせて、首の鈴が2度揺れる。
+      ...[140, 300].map(
+        (atMs, index): Layer => ({
+          kind: "strike",
+          atMs,
+          durationMs: 900 - atMs,
+          gain: 0.42 - index * 0.12,
+          material: "bell",
+          frequencyHz: index === 0 ? 1567.98 : 1318.51,
+          decayMs: 170,
+        }),
+      ),
+    ],
   },
 ];
 
@@ -173,54 +218,31 @@ function toSampleCount(durationMs: number): number {
   return Math.round((durationMs / 1000) * SAMPLE_RATE);
 }
 
-/** 爪ではなく指の腹で弾いた丸さにするため、弾く前のひもの形をならす回数。 */
-const PLUCK_SMOOTHING_COUNT = 24;
+/** 叩いた瞬間のぷつっという切れ目を無くす立ち上がり。 */
+const STRIKE_ATTACK_MS = 0.6;
 
-function renderPluck({
+function renderStrike({
+  material,
   frequencyHz,
-  damping,
   decayMs,
   durationMs,
-  seed,
-}: Extract<Layer, { kind: "pluck" }>): Float64Array {
-  const random = createRandom(seed);
-  // ならしと減衰で半標本ずつ遅れる分を長さから除き、残りの端数は隣の標本との間で読む。
-  const period = SAMPLE_RATE / frequencyHz - damping;
-  const length = Math.floor(period);
-  const fraction = period - length;
-  let string = Float64Array.from(
-    { length: length + 1 },
-    () => random() * 2 - 1,
+}: Extract<Layer, { kind: "strike" }>): Float64Array {
+  return Float64Array.from(
+    { length: toSampleCount(durationMs) },
+    (_, index) => {
+      const seconds = index / SAMPLE_RATE;
+      const ms = seconds * 1000;
+      const vibration = partialsByMaterial[material].reduce(
+        (sum, { ratio, level, decayRatio }) =>
+          sum +
+          level *
+            Math.sin(2 * Math.PI * frequencyHz * ratio * seconds) *
+            Math.exp(-ms / (decayMs * decayRatio)),
+        0,
+      );
+      return vibration * Math.min(1, ms / STRIKE_ATTACK_MS);
+    },
   );
-  for (let count = 0; count < PLUCK_SMOOTHING_COUNT; count += 1) {
-    string = string.map(
-      (value, index) => (value + (string.at(index - 1) ?? 0)) / 2,
-    );
-  }
-  const mean = string.reduce((sum, value) => sum + value, 0) / string.length;
-  const output = new Float64Array(toSampleCount(durationMs));
-  const history = new Float64Array(output.length);
-
-  function read(index: number): number {
-    return index < 0
-      ? (string[index + string.length] ?? 0) - mean
-      : (history[index] ?? 0);
-  }
-
-  for (let index = 0; index < output.length; index += 1) {
-    const current =
-      read(index - length) * (1 - fraction) +
-      read(index - length - 1) * fraction;
-    const previous =
-      index < length + 2
-        ? current
-        : read(index - length - 1) * (1 - fraction) +
-          read(index - length - 2) * fraction;
-    history[index] = (1 - damping) * current + damping * previous;
-    const ms = (index / SAMPLE_RATE) * 1000;
-    output[index] = (history[index] ?? 0) * Math.exp(-ms / decayMs);
-  }
-  return output;
 }
 
 /** 1次の低域通過を2回と、高域通過を掛けた雑音。 */
@@ -258,7 +280,7 @@ function renderRecipe({ durationMs, layers }: Recipe): Float32Array {
   const output = new Float32Array(toSampleCount(durationMs));
   for (const layer of layers) {
     const samples =
-      layer.kind === "pluck" ? renderPluck(layer) : renderRub(layer);
+      layer.kind === "strike" ? renderStrike(layer) : renderRub(layer);
     const power =
       samples.reduce((sum, sample) => sum + sample ** 2, 0) / samples.length;
     const scale = layer.gain / Math.sqrt(power);
