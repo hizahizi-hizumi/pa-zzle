@@ -48,6 +48,7 @@ import {
   type TentsBoardView,
   type TentsSession,
   type TentsSessionResult,
+  takeTentsSessionSnapshot,
   undoTentsSession,
 } from "@/games/tents/session/session";
 
@@ -228,11 +229,15 @@ export function useTentsPlay(
   playProblemId?: ProblemId,
 ): TentsPlay {
   const [play, setPlay] = useState(() =>
-    restorePlayState("tents", playProblemId, () =>
-      createPlayState(
-        initialProblem ?? selectProblem(difficulty, avoidedProblemId),
-        Date.now(),
-      ),
+    restorePlayState(
+      "tents",
+      playProblemId,
+      () =>
+        createPlayState(
+          initialProblem ?? selectProblem(difficulty, avoidedProblemId),
+          Date.now(),
+        ),
+      { createHistoryEntry: takeTentsSessionSnapshot },
     ),
   );
   useEffect(

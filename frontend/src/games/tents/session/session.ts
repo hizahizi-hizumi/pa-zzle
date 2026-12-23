@@ -136,11 +136,16 @@ function settleEditingCell(session: TentsSession): TentsSession {
   });
 }
 
+/** 待ったで戻す1手分。 */
+export function takeTentsSessionSnapshot({
+  puzzleState,
+  tentIds,
+}: TentsSession): TentsSessionSnapshot {
+  return { puzzleState, tentIds };
+}
+
 function pushHistory(session: TentsSession): readonly TentsSessionSnapshot[] {
-  return [
-    ...session.history,
-    { puzzleState: session.puzzleState, tentIds: session.tentIds },
-  ];
+  return [...session.history, takeTentsSessionSnapshot(session)];
 }
 
 export function createTentsSession(
