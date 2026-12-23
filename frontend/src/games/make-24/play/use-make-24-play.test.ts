@@ -1,5 +1,5 @@
 import { act, cleanup, renderHook } from "@testing-library/react";
-
+import { make24PlayStateCodec } from "@/games/make-24/play/make-24-play-state";
 import type { Make24Selection } from "@/games/make-24/play/press";
 import { _private, useMake24Play } from "@/games/make-24/play/use-make-24-play";
 import { createMake24ProblemIdentity } from "@/games/make-24/problem/problem";
@@ -59,11 +59,12 @@ function renderRestoredPlay(
   session: Make24Session,
   selection: Make24Selection | null,
 ): HookResult {
-  savePlayState("make-24", problemId, {
-    ...createPlayState(pooled, startedAt),
-    session,
-    selection,
-  } satisfies ReturnType<typeof createPlayState>);
+  savePlayState(
+    "make-24",
+    problemId,
+    { ...createPlayState(pooled, startedAt), session, selection },
+    make24PlayStateCodec,
+  );
   return renderHook(() => useMake24Play("1", pooled, undefined, problemId))
     .result;
 }

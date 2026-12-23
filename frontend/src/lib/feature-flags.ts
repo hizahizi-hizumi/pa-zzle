@@ -20,6 +20,7 @@ const releasedFeatures = {
   "/puzzles/loop-puzzle": true,
   "/puzzles/shikaku": true,
   "/puzzles/line-connect": false,
+  "/puzzles/make-24": false,
 } satisfies Record<string, boolean>;
 
 type FeatureFlag = keyof typeof releasedFeatures;

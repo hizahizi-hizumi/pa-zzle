@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Make24Difficulty } from "@/games/make-24/difficulty";
 import {
+  type Make24PlayState,
+  make24PlayStateCodec,
+} from "@/games/make-24/play/make-24-play-state";
+import {
   createMake24CombinationOperation,
   type Make24Operation,
   type Make24Press,
@@ -39,7 +43,6 @@ import {
   applyPlaySession,
   completePlayClearAnimation,
   type GamePlay,
-  type GameProgress,
   type RestartableGamePlay,
   startPlaySession,
   type UndoableGamePlay,
@@ -91,15 +94,6 @@ export type Make24Play = GamePlay<
     pressOperator: (operator: Make24Operator) => void;
     clearSelection: () => void;
   };
-
-type Make24PlayState = {
-  problemIdentity: Make24ProblemIdentity;
-  workload: Make24SolveWorkload;
-  session: Make24Session;
-  progress: GameProgress;
-  selection: Make24Selection | null;
-  operation: Make24Operation | null;
-};
 
 function createPlayState(
   { problem, identity, workload }: Make24PooledProblem,
@@ -201,15 +195,22 @@ export function useMake24Play(
   playProblemId?: ProblemId,
 ): Make24Play {
   const [play, setPlay] = useState(() =>
-    restorePlayState("make-24", playProblemId, () =>
-      createPlayState(
-        initialProblem ?? selectProblem(difficulty, avoidedProblemId),
-        Date.now(),
-      ),
+    restorePlayState(
+      "make-24",
+      playProblemId,
+      () =>
+        createPlayState(
+          initialProblem ?? selectProblem(difficulty, avoidedProblemId),
+          Date.now(),
+        ),
+      {
+        codec: make24PlayStateCodec,
+        createHistoryEntry: ({ puzzleState }) => puzzleState,
+      },
     ),
   );
   useEffect(
-    () => savePlayState("make-24", playProblemId, play),
+    () => savePlayState("make-24", playProblemId, play, make24PlayStateCodec),
     [playProblemId, play],
   );
   const { session, progress, problemIdentity, workload, selection, operation } =

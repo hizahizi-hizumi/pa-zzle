@@ -3,6 +3,7 @@ import {
   type CompletedGamePlay,
   usePlayableGame,
 } from "@/app/game-integration/playable-game";
+import { useRequestedProblem } from "@/app/game-integration/requested-problem";
 import { createMake24DiagnosticSnapshot } from "@/games/make-24/diagnostics";
 import type { Make24Difficulty } from "@/games/make-24/difficulty";
 import {
@@ -39,9 +40,11 @@ function createPlayRecord(
 }
 
 export function PlayableMake24({ difficulty, problemId }: PlayableMake24Props) {
-  const requestedProblem = selectMake24ProblemById(difficulty, problemId);
-  if (requestedProblem === null)
-    throw new Error("指定された問題を復元できません");
+  const requestedProblem = useRequestedProblem(
+    selectMake24ProblemById,
+    difficulty,
+    problemId,
+  );
   const play = useMake24Play(
     difficulty,
     requestedProblem,
