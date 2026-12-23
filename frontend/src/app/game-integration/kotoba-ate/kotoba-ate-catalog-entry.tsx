@@ -6,6 +6,7 @@ import {
 import { RecordedKotobaAteResult } from "@/app/game-integration/kotoba-ate/RecordedKotobaAteResult";
 import { parseDifficultyLevel } from "@/games/difficulty";
 import pictogramSvg from "@/games/kotoba-ate/assets/pictogram.svg?raw";
+import pictogramShowcaseSvg from "@/games/kotoba-ate/assets/pictogram-showcase.svg?raw";
 import { KOTOBA_ATE_DISPLAY_NAME } from "@/games/kotoba-ate/display-name";
 import {
   isKotobaAtePlayRecord,
@@ -28,6 +29,7 @@ export const kotobaAteCatalogEntry = {
   id: kotobaAtePlayRecordDefinition.gameId,
   name: KOTOBA_ATE_DISPLAY_NAME,
   pictogramSvg,
+  pictogramShowcaseSvg,
   homePath: "/puzzles/kotoba-ate",
   playPath: "/puzzles/kotoba-ate/play/:problemId",
   playRecordDisplay: kotobaAtePlayRecordDisplay,
