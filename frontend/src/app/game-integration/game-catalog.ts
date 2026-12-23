@@ -7,6 +7,7 @@ import type {
 import { hakoiriMusumeCatalogEntry } from "@/app/game-integration/hakoiri-musume/hakoiri-musume-catalog-entry";
 import { hitofudePuzzleCatalogEntry } from "@/app/game-integration/hitofude-puzzle/hitofude-puzzle-catalog-entry";
 import { iceFloorMazeCatalogEntry } from "@/app/game-integration/ice-floor-maze/ice-floor-maze-catalog-entry";
+import { kotobaAteCatalogEntry } from "@/app/game-integration/kotoba-ate/kotoba-ate-catalog-entry";
 import { lightUpCatalogEntry } from "@/app/game-integration/light-up/light-up-catalog-entry";
 import { loopPuzzleCatalogEntry } from "@/app/game-integration/loop-puzzle/loop-puzzle-catalog-entry";
 import { magicSquareCatalogEntry } from "@/app/game-integration/magic-square/magic-square-catalog-entry";
@@ -44,6 +45,7 @@ export const gameCatalog = [
   shuttleParkingCatalogEntry,
   nurikabeCatalogEntry,
   loopPuzzleCatalogEntry,
+  kotobaAteCatalogEntry,
 ] as const satisfies readonly [GameCatalogEntry, ...GameCatalogEntry[]];
 
 export function findGameCatalogEntry(
