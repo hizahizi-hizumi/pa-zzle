@@ -10,6 +10,8 @@ import type {
 export type Make24Selection = {
   cardIndex: number;
   operator: Make24Operator | null;
+  /** 計算や待ったの後に、押さずに選ばれた札か。 */
+  automatic?: true;
 };
 
 /**
@@ -49,7 +51,11 @@ export function pressMake24Card(
     return { type: "refuse", reason: "last-card" };
   }
   if (selection?.cardIndex === cardIndex) {
-    return { type: "select", selection: null };
+    // 自動で選ばれた札を、続きに使おうと押したときに外さない。
+    return {
+      type: "select",
+      selection: selection.automatic ? { cardIndex, operator: null } : null,
+    };
   }
   if (selection === null || selection.operator === null) {
     return { type: "select", selection: { cardIndex, operator: null } };
@@ -78,7 +84,7 @@ export function pressMake24Operator(
   return {
     type: "select",
     selection: {
-      ...selection,
+      cardIndex: selection.cardIndex,
       operator: selection.operator === operator ? null : operator,
     },
   };
@@ -88,7 +94,9 @@ export function selectCombinedMake24Card(
   cards: Make24Cards,
   cardIndex: number,
 ): Make24Selection | null {
-  return isLastMake24CardLeft(cards) ? null : { cardIndex, operator: null };
+  return isLastMake24CardLeft(cards)
+    ? null
+    : { cardIndex, operator: null, automatic: true };
 }
 
 /** 待ったで戻した手の、1つ目に使った札だけを選んだ状態。別の記号や相手を続けて試せるようにする。 */
@@ -99,7 +107,7 @@ export function selectUndoneMake24Card(
   const cardIndex = cardsAfterUndo.findIndex(
     (card, index) => card !== null && cardsBeforeUndo[index] === null,
   );
-  return cardIndex < 0 ? null : { cardIndex, operator: null };
+  return cardIndex < 0 ? null : { cardIndex, operator: null, automatic: true };
 }
 
 export function createMake24CombinationOperation(
