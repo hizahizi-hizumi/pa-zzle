@@ -58,7 +58,7 @@ export function FleetPuzzleCell({
           onPress();
         }
       }}
-      className="group relative min-h-0 min-w-0 bg-(--sea-water) shadow-[inset_0_0_0_1px_var(--sea-grid-line)] outline-none data-[mark=blank]:bg-(--sea-haze) focus-visible:z-10 focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-ring disabled:cursor-default"
+      className="relative min-h-0 min-w-0 bg-(--sea-water) shadow-[inset_0_0_0_1px_var(--sea-grid-line)] outline-none data-[mark=blank]:bg-(--sea-haze) focus-visible:z-10 focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-ring disabled:cursor-default"
     >
       <svg
         aria-hidden="true"
@@ -76,7 +76,7 @@ export function FleetPuzzleCell({
           )
         ) : (
           <g data-ship="" className="[transform-box:view-box] origin-center">
-            <FleetPuzzleShipPart ship={ship} />
+            <FleetPuzzleShipPart ship={ship} violating={violating} />
           </g>
         )}
       </svg>

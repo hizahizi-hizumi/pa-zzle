@@ -4,6 +4,7 @@ import type { FleetPuzzleReadShape } from "@/games/fleet-puzzle/puzzle/ships";
 
 type FleetPuzzleShipPartProps = {
   ship: FleetPuzzleShipCellView;
+  violating?: boolean;
 };
 
 const HULL_START = 18;
@@ -38,23 +39,36 @@ function getArmRect(side: FleetPuzzleDirection, start: number, width: number) {
 /** マスを 100×100 とし、上から見た船の1マス分を描く。 */
 export function FleetPuzzleShipPart({
   ship: { shape, connectedSides },
+  violating = false,
 }: FleetPuzzleShipPartProps) {
   const extendedSide = extendedSideByShape[shape];
   const arms = extendedSide === undefined ? connectedSides : [extendedSide];
+  const hull = (
+    <>
+      <rect
+        x={HULL_START}
+        y={HULL_START}
+        width={HULL_WIDTH}
+        height={HULL_WIDTH}
+        rx={cornerRadiusByShape[shape]}
+      />
+      {arms.map((side) => (
+        <rect key={side} {...getArmRect(side, HULL_START, HULL_WIDTH)} />
+      ))}
+    </>
+  );
   return (
     <g>
-      <g className="fill-(--sea-hull) transition-[fill] duration-0 group-data-violated:fill-(--sea-alert) group-data-violated:delay-[240ms]">
-        <rect
-          x={HULL_START}
-          y={HULL_START}
-          width={HULL_WIDTH}
-          height={HULL_WIDTH}
-          rx={cornerRadiusByShape[shape]}
-        />
-        {arms.map((side) => (
-          <rect key={side} {...getArmRect(side, HULL_START, HULL_WIDTH)} />
-        ))}
-      </g>
+      <g className="fill-(--sea-hull)">{hull}</g>
+      {violating && (
+        // 違反の船が今置かれたばかりで描き始めから違反でも待てるよう、色の遷移ではなく、重ねた船体の表れる動きで待つ。
+        <g
+          data-violation-mark=""
+          className="animate-in fill-(--sea-alert) fill-mode-backwards fade-in-0 delay-[240ms] duration-0"
+        >
+          {hull}
+        </g>
+      )}
       <g className="fill-(--sea-deck)">
         <rect
           x={DECK_START}
