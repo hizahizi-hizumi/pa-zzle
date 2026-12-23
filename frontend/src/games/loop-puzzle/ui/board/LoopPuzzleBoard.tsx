@@ -26,6 +26,7 @@ import {
   type BoardPoint,
   findNearestDot,
   findPressedEdge,
+  getDotPoint,
   getEdgeCenter,
   INPUT_REACH,
   toBoardPoint,
@@ -51,6 +52,7 @@ import {
   resolveTappedEdge,
 } from "@/games/loop-puzzle/ui/board/repeated-tap";
 import { pinBoardColorStyle } from "@/games/loop-puzzle/ui/pin-board-colors";
+import { cn } from "@/lib/utils";
 
 type LoopPuzzleBoardProps = {
   board: LoopPuzzleBoardState;
@@ -61,6 +63,10 @@ type LoopPuzzleBoardProps = {
   interactionDisabled: boolean;
   /** キーは辺の番号。隣の辺と重ならない大きさの正方形を、辺の中央に合わせて置く。 */
   edgeOverlays?: ReadonlyMap<number, ReactNode>;
+  /** キーは点の番号。点の中央に合わせて置く。 */
+  dotOverlays?: ReadonlyMap<number, ReactNode>;
+  /** 渡すと、盤面の全体ではなく、この点のまわりから触れたときだけ、指で画面を送るのを止める。 */
+  touchLockDots?: readonly number[];
   onCycleEdge: (edge: number, direction: LoopPuzzleCycleDirection) => void;
   onBeginStroke: (dot: number) => void;
   onMoveStroke: (dot: number) => void;
@@ -70,6 +76,9 @@ type LoopPuzzleBoardProps = {
 
 /** 点の間隔を 1 とした長さ。 */
 const EDGE_OVERLAY_SIDE = 0.5;
+const DOT_OVERLAY_SIDE = 0.56;
+
+const TOUCH_TARGET_MIN_PX = 44;
 
 const directionByArrowKey: Readonly<
   Partial<Record<string, LoopPuzzleDirection>>
@@ -105,6 +114,8 @@ export function LoopPuzzleBoard({
   clearing,
   interactionDisabled,
   edgeOverlays,
+  dotOverlays,
+  touchLockDots,
   onCycleEdge,
   onBeginStroke,
   onMoveStroke,
@@ -348,6 +359,46 @@ export function LoopPuzzleBoard({
     }
   }
 
+  function renderTouchLock(dot: number) {
+    const { x, y } = getDotPoint(board, dot);
+    return (
+      <span
+        key={dot}
+        data-touch-lock-dot={dot}
+        className="absolute -translate-1/2 touch-none"
+        style={{
+          left: toPercent(x + INPUT_REACH, board.columns + INPUT_REACH * 2),
+          top: toPercent(y + INPUT_REACH, board.rows + INPUT_REACH * 2),
+          width: TOUCH_TARGET_MIN_PX,
+          height: TOUCH_TARGET_MIN_PX,
+        }}
+      />
+    );
+  }
+
+  function renderOverlay(
+    key: string,
+    center: BoardPoint,
+    side: number,
+    overlay: ReactNode,
+  ) {
+    const style: CSSProperties = {
+      left: toPercent(center.x + BOARD_MARGIN, width),
+      top: toPercent(center.y + BOARD_MARGIN, height),
+      width: toPercent(side, width),
+      height: toPercent(side, height),
+    };
+    return (
+      <span
+        key={key}
+        className="pointer-events-none absolute -translate-1/2"
+        style={style}
+      >
+        {overlay}
+      </span>
+    );
+  }
+
   return (
     <div
       role="group"
@@ -378,7 +429,10 @@ export function LoopPuzzleBoard({
       />
       <div
         data-board-input
-        className="absolute touch-none select-none [-webkit-touch-callout:none]"
+        className={cn(
+          "absolute select-none [-webkit-touch-callout:none]",
+          touchLockDots === undefined && "touch-none",
+        )}
         style={{
           inset: `-${toPercent(outsideReach, height)} -${toPercent(outsideReach, width)}`,
         }}
@@ -389,25 +443,25 @@ export function LoopPuzzleBoard({
         onPointerCancel={handlePointerInterrupted}
         onLostPointerCapture={handlePointerInterrupted}
         onContextMenu={(event) => event.preventDefault()}
-      />
-      {[...(edgeOverlays ?? [])].map(function renderOverlay([edge, overlay]) {
-        const center = getEdgeCenter(board, edge);
-        const style: CSSProperties = {
-          left: toPercent(center.x + BOARD_MARGIN, width),
-          top: toPercent(center.y + BOARD_MARGIN, height),
-          width: toPercent(EDGE_OVERLAY_SIDE, width),
-          height: toPercent(EDGE_OVERLAY_SIDE, height),
-        };
-        return (
-          <span
-            key={edge}
-            className="pointer-events-none absolute -translate-1/2"
-            style={style}
-          >
-            {overlay}
-          </span>
-        );
-      })}
+      >
+        {touchLockDots?.map(renderTouchLock)}
+      </div>
+      {[...(edgeOverlays ?? [])].map(([edge, overlay]) =>
+        renderOverlay(
+          `edge-${edge}`,
+          getEdgeCenter(board, edge),
+          EDGE_OVERLAY_SIDE,
+          overlay,
+        ),
+      )}
+      {[...(dotOverlays ?? [])].map(([dot, overlay]) =>
+        renderOverlay(
+          `dot-${dot}`,
+          getDotPoint(board, dot),
+          DOT_OVERLAY_SIDE,
+          overlay,
+        ),
+      )}
     </div>
   );
 }

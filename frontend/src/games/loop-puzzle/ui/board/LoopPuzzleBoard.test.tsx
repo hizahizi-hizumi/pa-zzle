@@ -34,6 +34,7 @@ type BoardState = {
   solved?: boolean;
   clearing?: boolean;
   interactionDisabled?: boolean;
+  touchLockDots?: readonly number[];
 };
 
 function renderBoard({
@@ -41,6 +42,7 @@ function renderBoard({
   solved = false,
   clearing = false,
   interactionDisabled = false,
+  touchLockDots,
 }: BoardState = {}) {
   render(
     <LoopPuzzleBoard
@@ -50,6 +52,7 @@ function renderBoard({
       solved={solved}
       clearing={clearing}
       interactionDisabled={interactionDisabled}
+      touchLockDots={touchLockDots}
       {...callbacks}
     />,
   );
@@ -323,6 +326,35 @@ describe("LoopPuzzleBoard", () => {
       });
 
       expect(callbacks.onCycleEdge).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("指で画面を送るのを止める範囲", () => {
+    test("渡さなければ、盤面の全体で止めること", () => {
+      renderBoard();
+
+      const input = getInput();
+
+      expect(input.classList).toContain("touch-none");
+    });
+
+    test("点を渡すと、その点のまわりだけで止めること", () => {
+      renderBoard({ touchLockDots: [0, 5] });
+
+      const input = getInput();
+      const locks = Array.from(
+        input.querySelectorAll("[data-touch-lock-dot]"),
+        (lock) => [
+          lock.getAttribute("data-touch-lock-dot"),
+          lock.classList.contains("touch-none"),
+        ],
+      );
+
+      expect(input.classList).not.toContain("touch-none");
+      expect(locks).toEqual([
+        ["0", true],
+        ["5", true],
+      ]);
     });
   });
 
