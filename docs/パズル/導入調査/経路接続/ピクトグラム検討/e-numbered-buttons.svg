@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="線つなぎパズル">
+  <path d="M31 25.25L74.5 25.25A20.25 20.25 0 0 1 94.75 45.5L94.75 60L83.25 60L83.25 45.5A8.75 8.75 0 0 0 74.5 36.75L31 36.75Z" fill="var(--game-pictogram-soft)"/>
+  <circle cx="31" cy="31" r="13.5" fill="var(--game-pictogram-soft)"/>
+  <circle cx="89" cy="60" r="13.5" fill="var(--game-pictogram-soft)"/>
+  <path d="M27.4 27.4L31.8 24.6V38.6" fill="none" stroke="var(--game-pictogram-strong)" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M85.4 56.4L89.8 53.6V67.6" fill="none" stroke="var(--game-pictogram-strong)" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M60 65.75L45.5 65.75A8.75 8.75 0 0 0 36.75 74.5L36.75 74.5A8.75 8.75 0 0 0 45.5 83.25L89 83.25L89 94.75L45.5 94.75A20.25 20.25 0 0 1 25.25 74.5L25.25 74.5A20.25 20.25 0 0 1 45.5 54.25L60 54.25Z" fill="var(--game-pictogram-strong)"/>
+  <circle cx="60" cy="60" r="13.5" fill="var(--game-pictogram-strong)"/>
+  <circle cx="89" cy="89" r="13.5" fill="var(--game-pictogram-strong)"/>
+  <path d="M55.6 57.4A4.4 4 0 1 1 63 60.4L56.6 65.6H65.4" fill="none" stroke="var(--game-pictogram-soft)" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M84.6 86.4A4.4 4 0 1 1 92 89.4L85.6 94.6H94.4" fill="none" stroke="var(--game-pictogram-soft)" stroke-width="4" stroke-linejoin="round"/>
+</svg>
