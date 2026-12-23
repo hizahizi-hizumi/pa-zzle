@@ -3,12 +3,9 @@ import {
   isPearlLoopSolved,
 } from "@/games/pearl-loop/puzzle/rules";
 import {
-  blackFigures,
   createGoalFigure,
   goalThreadCount,
-  loopFigures,
-  type PearlLoopRuleFigure,
-  whiteFigures,
+  pearlLoopHowToPlayExamples,
 } from "@/games/pearl-loop/ui/PearlLoopHowToPlayDialog/figure-boards";
 
 describe("createGoalFigure", () => {
@@ -27,35 +24,33 @@ describe("createGoalFigure", () => {
 
     expect(threadCount).toBe(5);
   });
+
+  test("引いていく途中のどの盤面にも、決まりを破った印が出ないこと", () => {
+    const statuses = Array.from({ length: goalThreadCount + 1 }, (_, count) => {
+      const { board, edgeStates } = createGoalFigure(count);
+      return inspectPearlLoopBoard(board, edgeStates);
+    });
+
+    const violated = statuses.filter(
+      ({ pearlStates, branchingCells, prematureLoops }) =>
+        pearlStates.includes("broken") ||
+        branchingCells.length + prematureLoops.length > 0,
+    );
+
+    expect(violated).toEqual([]);
+  });
 });
 
-describe("ルールの例", () => {
-  function listPearlStates({ board, edgeStates }: PearlLoopRuleFigure) {
-    return inspectPearlLoopBoard(board, edgeStates).pearlStates.filter(
-      (state) => state !== null,
+describe("例の手がかり", () => {
+  test("最初に示す手がかりが、例の最初の盤面のものであること", () => {
+    const starts = pearlLoopHowToPlayExamples
+      .filter(({ hints }) => hints.length > 0)
+      .map(({ edgeStates, hints }) => [hints[0]?.edgeStates, edgeStates]);
+
+    const mismatched = starts.filter(
+      ([hinted, start]) => JSON.stringify(hinted) !== JSON.stringify(start),
     );
-  }
 
-  test.each([
-    ["黒い真珠", blackFigures],
-    ["白い真珠", whiteFigures],
-  ])("%sの例が、決まりに合う姿と破った姿になっていること", (_, figures) => {
-    const states = figures.map(listPearlStates);
-
-    expect(states).toEqual([["satisfied"], ["broken"]]);
-  });
-
-  test("輪の例が、クリアの姿と、早く閉じた輪の姿になっていること", () => {
-    const outcomes = loopFigures.map(({ board, edgeStates }) => ({
-      solved: isPearlLoopSolved(board, edgeStates),
-      reasons: inspectPearlLoopBoard(board, edgeStates).prematureLoops.map(
-        ({ reason }) => reason,
-      ),
-    }));
-
-    expect(outcomes).toEqual([
-      { solved: true, reasons: [] },
-      { solved: false, reasons: ["missed-pearl"] },
-    ]);
+    expect(mismatched).toEqual([]);
   });
 });

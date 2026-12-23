@@ -41,6 +41,7 @@ type PearlLoopFigureProps = {
   erasingEdges: readonly number[];
   status: PearlLoopBoardStatus;
   stage: PearlLoopFigureStage;
+  animatesLooseThread: boolean;
   highlightedEdge: number | null;
   focusedCell: number | null;
   ref?: Ref<SVGSVGElement>;
@@ -118,6 +119,7 @@ export function PearlLoopFigure({
   erasingEdges,
   status,
   stage,
+  animatesLooseThread,
   highlightedEdge,
   focusedCell,
   ref,
@@ -213,7 +215,9 @@ export function PearlLoopFigure({
         data-thread={trail.cells.join(" ")}
         data-violated={violated || undefined}
         data-loose={loose || undefined}
-        className={cn(loose && "pearl-loop-loose-thread")}
+        className={cn(
+          loose && animatesLooseThread && "pearl-loop-loose-thread",
+        )}
       >
         {renderSilk(getTrailPath(trail), violated, false)}
       </g>

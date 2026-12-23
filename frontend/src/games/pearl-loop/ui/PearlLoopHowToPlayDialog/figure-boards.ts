@@ -10,81 +10,200 @@ import { findPearlLoopEdgeBetween } from "@/games/pearl-loop/puzzle/grid";
 import { findPearlLoopOnlyLoop } from "@/games/pearl-loop/puzzle/loop";
 import { parsePearlLoopThreads } from "@/games/pearl-loop/puzzle/thread-notation";
 
-export type PearlLoopFigureState = {
+export type PearlLoopHowToPlayHint =
+  | { kind: "press"; edge: number }
+  | { kind: "trace"; from: number; to: number };
+
+/** 盤面が `edgeStates` の間だけ、次の手として `hint` を示す。 */
+export type PearlLoopHowToPlayHintStep = {
+  edgeStates: PearlLoopEdgeStates;
+  hint: PearlLoopHowToPlayHint;
+};
+
+export type PearlLoopHowToPlayExample = {
+  id: string;
+  board: PearlLoopBoard;
+  edgeStates: PearlLoopEdgeStates;
+  /** 押すだけの例では、盤面のどこから始めても指でスクロールできるようにする。 */
+  gesture: "trace" | "press";
+  hints: readonly PearlLoopHowToPlayHintStep[];
+};
+
+function findEdge(board: PearlLoopBoard, from: number, to: number): number {
+  const edge = findPearlLoopEdgeBetween(board, from, to);
+  if (edge === null) {
+    throw new RangeError(`Pearl loop cells are not adjacent: ${from}, ${to}`);
+  }
+  return edge;
+}
+
+const blackBoard = parsePearlLoopBoard(["B..", "...", "..."]);
+const blackSatisfied = parsePearlLoopThreads(["┌─╴", "│・・", "╵・・"]);
+const blackBroken = parsePearlLoopThreads(["┌┐・", "│╵・", "╵・・"]);
+const blackOpened = parsePearlLoopThreads(["┌╴・", "│・・", "╵・・"]);
+
+export const blackRuleExamples: readonly PearlLoopHowToPlayExample[] = [
+  {
+    id: "black-allowed",
+    board: blackBoard,
+    edgeStates: blackSatisfied,
+    gesture: "trace",
+    hints: [],
+  },
+  {
+    id: "black-disallowed",
+    board: blackBoard,
+    edgeStates: blackBroken,
+    gesture: "trace",
+    hints: [
+      {
+        edgeStates: blackBroken,
+        hint: { kind: "press", edge: findEdge(blackBoard, 1, 4) },
+      },
+      { edgeStates: blackOpened, hint: { kind: "trace", from: 1, to: 2 } },
+    ],
+  },
+];
+
+const whiteBoard = parsePearlLoopBoard(["..", "..", "W.", "..", ".."]);
+const whiteSatisfied = parsePearlLoopThreads([
+  "・・",
+  "┌╴",
+  "│・",
+  "│・",
+  "╵・",
+]);
+const whiteBroken = parsePearlLoopThreads(["╷・", "│・", "│・", "│・", "╵・"]);
+const whiteOpened = parsePearlLoopThreads(["・・", "╷・", "│・", "│・", "╵・"]);
+
+export const whiteRuleExamples: readonly PearlLoopHowToPlayExample[] = [
+  {
+    id: "white-allowed",
+    board: whiteBoard,
+    edgeStates: whiteSatisfied,
+    gesture: "trace",
+    hints: [],
+  },
+  {
+    id: "white-disallowed",
+    board: whiteBoard,
+    edgeStates: whiteBroken,
+    gesture: "trace",
+    hints: [
+      {
+        edgeStates: whiteBroken,
+        hint: { kind: "press", edge: findEdge(whiteBoard, 0, 2) },
+      },
+      { edgeStates: whiteOpened, hint: { kind: "trace", from: 2, to: 3 } },
+    ],
+  },
+];
+
+const loopBoard = parsePearlLoopBoard([".W.", "...", "...", ".W."]);
+const oneLoop = parsePearlLoopThreads(["┌─┐", "│・│", "│・│", "└─┘"]);
+
+export const loopRuleExamples: readonly PearlLoopHowToPlayExample[] = [
+  {
+    id: "loop-allowed",
+    board: loopBoard,
+    edgeStates: oneLoop,
+    gesture: "trace",
+    hints: [{ edgeStates: oneLoop, hint: { kind: "trace", from: 3, to: 5 } }],
+  },
+  {
+    id: "loop-disallowed",
+    board: loopBoard,
+    edgeStates: parsePearlLoopThreads(["┌─┐", "│・│", "└─┘", "・・・"]),
+    gesture: "trace",
+    hints: [],
+  },
+];
+
+const leftoverBoard = parsePearlLoopBoard(["B...", "....", ".W.."]);
+const leftoverThreads = parsePearlLoopThreads(["┌─┐╷", "│・│╵", "└─┘・"]);
+
+export const leftoverRuleExample: PearlLoopHowToPlayExample = {
+  id: "leftover",
+  board: leftoverBoard,
+  edgeStates: leftoverThreads,
+  gesture: "press",
+  hints: [
+    {
+      edgeStates: leftoverThreads,
+      hint: { kind: "press", edge: findEdge(leftoverBoard, 3, 7) },
+    },
+  ],
+};
+
+const operationBoard = parsePearlLoopBoard(["W..B", "...."]);
+const blankOperation = createEmptyPearlLoopEdgeStates(operationBoard);
+const shortThread = parsePearlLoopThreads(["・・・・", "╶─╴・"]);
+const longThread = parsePearlLoopThreads(["・・・・", "╶──╴"]);
+const middleEdge = findEdge(operationBoard, 5, 6);
+
+export const drawOperationExample: PearlLoopHowToPlayExample = {
+  id: "draw",
+  board: operationBoard,
+  edgeStates: blankOperation,
+  gesture: "trace",
+  hints: [
+    { edgeStates: blankOperation, hint: { kind: "trace", from: 4, to: 6 } },
+  ],
+};
+
+export const extendOperationExample: PearlLoopHowToPlayExample = {
+  id: "extend",
+  board: operationBoard,
+  edgeStates: shortThread,
+  gesture: "trace",
+  hints: [{ edgeStates: shortThread, hint: { kind: "trace", from: 4, to: 7 } }],
+};
+
+export const eraseOperationExample: PearlLoopHowToPlayExample = {
+  id: "erase",
+  board: operationBoard,
+  edgeStates: longThread,
+  gesture: "trace",
+  hints: [{ edgeStates: longThread, hint: { kind: "trace", from: 5, to: 7 } }],
+};
+
+export const removeOperationExample: PearlLoopHowToPlayExample = {
+  id: "remove",
+  board: operationBoard,
+  edgeStates: longThread,
+  gesture: "press",
+  hints: [
+    { edgeStates: longThread, hint: { kind: "press", edge: middleEdge } },
+  ],
+};
+
+export const crossOperationExample: PearlLoopHowToPlayExample = {
+  id: "cross",
+  board: operationBoard,
+  edgeStates: blankOperation,
+  gesture: "press",
+  hints: [blankOperation, blankOperation.with(middleEdge, "cross")].map(
+    (edgeStates) => ({ edgeStates, hint: { kind: "press", edge: middleEdge } }),
+  ),
+};
+
+export const pearlLoopHowToPlayExamples: readonly PearlLoopHowToPlayExample[] =
+  [
+    ...blackRuleExamples,
+    ...whiteRuleExamples,
+    ...loopRuleExamples,
+    leftoverRuleExample,
+    drawOperationExample,
+    extendOperationExample,
+    eraseOperationExample,
+    removeOperationExample,
+    crossOperationExample,
+  ];
+
+export type PearlLoopGoalFigure = {
   board: PearlLoopBoard;
   edgeStates: PearlLoopEdgeStates;
 };
-
-export type PearlLoopRuleFigure = PearlLoopFigureState & {
-  id: string;
-  label: string;
-  verdict: "allowed" | "disallowed";
-};
-
-const blackBoard = parsePearlLoopBoard(["B..", "...", "..."]);
-const whiteBoard = parsePearlLoopBoard(["...", ".W.", "..."]);
-const loopBoard = parsePearlLoopBoard(["B...", "...W", "...."]);
-
-export const blackFigures: readonly PearlLoopRuleFigure[] = [
-  {
-    id: "black-turn",
-    label: "曲がり、前と次はまっすぐ",
-    verdict: "allowed",
-    board: blackBoard,
-    edgeStates: parsePearlLoopThreads(["┌─╴", "│・・", "╵・・"]),
-  },
-  {
-    id: "black-turn-next",
-    label: "すぐ次で曲がった",
-    verdict: "disallowed",
-    board: blackBoard,
-    edgeStates: parsePearlLoopThreads(["┌┐・", "│╵・", "╵・・"]),
-  },
-];
-
-export const whiteFigures: readonly PearlLoopRuleFigure[] = [
-  {
-    id: "white-straight",
-    label: "まっすぐ通り、次で曲がる",
-    verdict: "allowed",
-    board: whiteBoard,
-    edgeStates: parsePearlLoopThreads(["・・╷", "╶─┘", "・・・"]),
-  },
-  {
-    id: "white-turn",
-    label: "真珠で曲がった",
-    verdict: "disallowed",
-    board: whiteBoard,
-    edgeStates: parsePearlLoopThreads(["・╷・", "╶┘・", "・・・"]),
-  },
-];
-
-export const loopFigures: readonly PearlLoopRuleFigure[] = [
-  {
-    id: "one-loop",
-    label: "全部の真珠を通る",
-    verdict: "allowed",
-    board: loopBoard,
-    edgeStates: parsePearlLoopThreads(["┌──┐", "│・・│", "└──┘"]),
-  },
-  {
-    id: "missed-pearl",
-    label: "通っていない真珠がある",
-    verdict: "disallowed",
-    board: loopBoard,
-    edgeStates: parsePearlLoopThreads(["┌─┐・", "│・│・", "└─┘・"]),
-  },
-];
-
-const tapBoard = parsePearlLoopBoard(["W."]);
-const blankTapEdges = createEmptyPearlLoopEdgeStates(tapBoard);
-
-export const tapFigures: readonly (PearlLoopFigureState & {
-  label: string;
-})[] = [
-  { label: "空白", board: tapBoard, edgeStates: blankTapEdges },
-  { label: "×", board: tapBoard, edgeStates: blankTapEdges.with(0, "cross") },
-];
 
 const goalBoard = parsePearlLoopBoard(["B....", "..W..", ".W...", "....B"]);
 const goalEdgeStates = parsePearlLoopThreads([
@@ -98,13 +217,12 @@ const goalLoopCells = findPearlLoopOnlyLoop(goalBoard, goalEdgeStates) ?? [];
 export const goalThreadCount = goalLoopCells.length;
 
 /** 答えの輪を、左上の真珠からたどって `drawnCount` 本だけ引いた盤面。 */
-export function createGoalFigure(drawnCount: number): PearlLoopFigureState {
+export function createGoalFigure(drawnCount: number): PearlLoopGoalFigure {
   const edgeStates = goalLoopCells
     .slice(0, drawnCount)
     .reduce(function drawNext(drawn, cell, order) {
       const next = goalLoopCells[(order + 1) % goalLoopCells.length] ?? cell;
-      const edge = findPearlLoopEdgeBetween(goalBoard, cell, next);
-      return edge === null ? drawn : drawn.with(edge, "thread");
+      return drawn.with(findEdge(goalBoard, cell, next), "thread");
     }, createEmptyPearlLoopEdgeStates(goalBoard));
   return { board: goalBoard, edgeStates };
 }

@@ -62,7 +62,6 @@ export function GoalPlayback() {
       board={
         <HowToPlayFigure
           figure={createGoalFigure(drawnCount)}
-          size="goal"
           label="ゴールの盤面"
           stage={stageByPhase[phase]}
           onClearAnimationComplete={finishCelebration}

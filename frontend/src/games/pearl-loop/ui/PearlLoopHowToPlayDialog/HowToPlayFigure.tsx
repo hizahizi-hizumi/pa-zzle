@@ -1,45 +1,38 @@
-import type { CSSProperties } from "react";
-
 import { inspectPearlLoopBoard } from "@/games/pearl-loop/puzzle/rules";
-import {
-  BOARD_MARGIN,
-  getBoardAspectRatio,
-} from "@/games/pearl-loop/ui/board/board-geometry";
 import {
   PearlLoopBoard,
   type PearlLoopBoardStage,
 } from "@/games/pearl-loop/ui/board/PearlLoopBoard";
-import type { PearlLoopFigureState } from "@/games/pearl-loop/ui/PearlLoopHowToPlayDialog/figure-boards";
+import type { PearlLoopGoalFigure } from "@/games/pearl-loop/ui/PearlLoopHowToPlayDialog/figure-boards";
+import {
+  getPearlLoopFigureBoxStyle,
+  pearlLoopGoalCellClassName,
+} from "@/games/pearl-loop/ui/PearlLoopHowToPlayDialog/figure-size";
+import { cn } from "@/lib/utils";
 
 type HowToPlayFigureProps = {
-  figure: PearlLoopFigureState;
-  size: "goal" | "example";
+  figure: PearlLoopGoalFigure;
   /** 読み上げでは、この名前の1枚の絵として伝える。 */
   label: string;
-  stage?: PearlLoopBoardStage;
-  onClearAnimationComplete?: () => void;
+  stage: PearlLoopBoardStage;
+  onClearAnimationComplete: () => void;
 };
-
-const cellSidePxBySize = { goal: 52, example: 36 } as const satisfies Record<
-  HowToPlayFigureProps["size"],
-  number
->;
 
 function ignoreFigureOperation() {}
 
 export function HowToPlayFigure({
   figure: { board, edgeStates },
-  size,
   label,
-  stage = "playing",
-  onClearAnimationComplete = ignoreFigureOperation,
+  stage,
+  onClearAnimationComplete,
 }: HowToPlayFigureProps) {
-  const style: CSSProperties = {
-    width: (board.columns + BOARD_MARGIN * 2) * cellSidePxBySize[size],
-    aspectRatio: getBoardAspectRatio(board),
-  };
   return (
-    <div role="img" aria-label={label} className="shrink-0" style={style}>
+    <div
+      role="img"
+      aria-label={label}
+      className={cn("shrink-0", pearlLoopGoalCellClassName)}
+      style={getPearlLoopFigureBoxStyle(board)}
+    >
       <div aria-hidden="true" inert className="size-full">
         <PearlLoopBoard
           board={board}
