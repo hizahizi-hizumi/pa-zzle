@@ -7,7 +7,7 @@ import {
   createEmptyPearlLoopEdgeStates,
   type PearlLoopEdgeStates,
 } from "@/games/pearl-loop/puzzle/edge-state";
-import { getPearlLoopEdgeCells } from "@/games/pearl-loop/puzzle/grid";
+import { findPearlLoopEdgeBetween } from "@/games/pearl-loop/puzzle/grid";
 import {
   getPearlLoopPearlState,
   type PearlLoopPearlState,
@@ -16,7 +16,6 @@ import { parsePearlLoopThreads } from "@/games/pearl-loop/puzzle/thread-notation
 import {
   createProblemSeededRandom,
   type ProblemRandom,
-  shuffleProblemValues,
 } from "@/games/problem-seed";
 
 /** 真珠のとなりのマスから先へも、盤の端に当たらずに糸を引ける広さ。 */
@@ -36,57 +35,74 @@ function createCenterBoard(pearl: PearlLoopPearl): PearlLoopBoard {
   ]);
 }
 
-/** 真珠とその両どなりを通り終えた糸。`ways` は、マスごとの、糸が出ていく2つの向き。 */
+/** 真珠から出る4本と、真珠のとなりの4マスから先へ出る3本ずつの、始めと終わりのマス。 */
+const nearbyLinks = steps.flatMap((step) => [
+  [center, center + step] as const,
+  ...steps
+    .filter((onward) => onward !== -step)
+    .map((onward) => [center + step, center + step + onward] as const),
+]);
+
+/** `nearbyLinks` のどれに糸があるかを、並びの番号を桁とする2進数で表す。 */
+type LinkMask = number;
+
+function listThreadSteps(mask: LinkMask, cell: number): number[] {
+  return nearbyLinks.flatMap(function toStep([from, to], link) {
+    if ((mask & (1 << link)) === 0 || (from !== cell && to !== cell)) {
+      return [];
+    }
+    return [from + to - 2 * cell];
+  });
+}
+
+function isStraight(threadSteps: readonly number[]): boolean {
+  return threadSteps.reduce((sum, step) => sum + step, 0) === 0;
+}
+
 type Completion = {
-  ways: ReadonlyMap<number, readonly [number, number]>;
+  mask: LinkMask;
   satisfies: Record<PearlLoopPearl, boolean>;
 };
 
-function isStraight([one, other]: readonly [number, number]): boolean {
-  return one + other === 0;
-}
-
-function enumerateCompletions(): Completion[] {
-  const pearlWays = steps.flatMap((one, index) =>
-    steps.slice(index + 1).map((other) => [one, other] as const),
+/** 真珠と、糸でつながった両どなりのマスを、どれも糸2本で通り終えた引き方の全部。 */
+const completions = Array.from(
+  { length: 1 << nearbyLinks.length },
+  (_, mask) => mask,
+).flatMap(function toCompletion(mask): Completion[] {
+  const pearlSteps = listThreadSteps(mask, center);
+  const neighborSteps = pearlSteps.map((step) =>
+    listThreadSteps(mask, center + step),
   );
-  return pearlWays.flatMap(function completeNeighbors(pearlWay) {
-    const [one, other] = pearlWay;
-    const waysOut = (step: number) =>
-      steps.filter((out) => out !== -step).map((out) => [-step, out] as const);
-    return waysOut(one).flatMap((oneWay) =>
-      waysOut(other).map(function toCompletion(otherWay): Completion {
-        const straights = [isStraight(oneWay), isStraight(otherWay)];
-        return {
-          ways: new Map([
-            [center, pearlWay],
-            [center + one, oneWay],
-            [center + other, otherWay],
-          ]),
-          satisfies: {
-            white: isStraight(pearlWay) && straights.includes(false),
-            black: !isStraight(pearlWay) && !straights.includes(false),
-          },
-        };
-      }),
-    );
-  });
-}
+  if ([pearlSteps, ...neighborSteps].some(({ length }) => length !== 2)) {
+    return [];
+  }
+  const straightCount = neighborSteps.filter(isStraight).length;
+  return [
+    {
+      mask,
+      satisfies: {
+        white: isStraight(pearlSteps) && straightCount < 2,
+        black: !isStraight(pearlSteps) && straightCount === 2,
+      },
+    },
+  ];
+});
 
-const completions = enumerateCompletions();
-
-function listThreadSteps(
+/** 枝分かれしたとなりのマスは、どの糸が残るか決まらないので、そこから先へ出る糸を無いものとして読む。 */
+function readNearbyThreads(
   board: PearlLoopBoard,
   edgeStates: PearlLoopEdgeStates,
-  cell: number,
-): number[] {
-  return edgeStates.flatMap(function toStep(state, edge) {
-    const cells = getPearlLoopEdgeCells(board, edge);
-    if (state !== "thread" || !cells.includes(cell)) {
-      return [];
-    }
-    return [cells[0] + cells[1] - 2 * cell];
-  });
+): LinkMask {
+  const mask = nearbyLinks.reduce(function addThread(threads, cells, link) {
+    const edge = findPearlLoopEdgeBetween(board, ...cells);
+    return edge !== null && edgeStates[edge] === "thread"
+      ? threads | (1 << link)
+      : threads;
+  }, 0);
+  return nearbyLinks.reduce(function dropBranching(threads, [from], link) {
+    const branching = from !== center && listThreadSteps(mask, from).length > 2;
+    return branching ? threads & ~(1 << link) : threads;
+  }, mask);
 }
 
 function judgeByCompletions(
@@ -94,45 +110,30 @@ function judgeByCompletions(
   pearl: PearlLoopPearl,
   edgeStates: PearlLoopEdgeStates,
 ): PearlLoopPearlState {
-  if (listThreadSteps(board, edgeStates, center).length < 2) {
+  const threads = readNearbyThreads(board, edgeStates);
+  const pearlThreadCount = listThreadSteps(threads, center).length;
+  if (pearlThreadCount === 0) {
     return "pending";
   }
-  const reachable = completions.filter(({ ways }) =>
-    [...ways].every(([cell, way]) =>
-      listThreadSteps(board, edgeStates, cell).every((step) =>
-        (way as readonly number[]).includes(step),
-      ),
-    ),
+  const reachable = completions.filter(
+    ({ mask }) => (mask & threads) === threads,
   );
-  if (reachable.every(({ satisfies }) => satisfies[pearl])) {
-    return "satisfied";
+  if (!reachable.some(({ satisfies }) => satisfies[pearl])) {
+    return "broken";
   }
-  return reachable.some(({ satisfies }) => satisfies[pearl])
-    ? "pending"
-    : "broken";
+  return pearlThreadCount === 2 &&
+    reachable.every(({ satisfies }) => satisfies[pearl])
+    ? "satisfied"
+    : "pending";
 }
 
-/** 枝分かれしないように、無作為の順に糸を引く。 */
 function drawRandomThreads(
   board: PearlLoopBoard,
   random: ProblemRandom,
 ): PearlLoopEdgeStates {
-  const empty = createEmptyPearlLoopEdgeStates(board);
-  const threadCounts = new Map<number, number>();
-  const density = random();
-  return shuffleProblemValues([...empty.keys()], random).reduce(
-    function drawIfOpen(edgeStates, edge) {
-      const cells = getPearlLoopEdgeCells(board, edge);
-      const open = cells.every((cell) => (threadCounts.get(cell) ?? 0) < 2);
-      if (!open || random() > density) {
-        return edgeStates;
-      }
-      for (const cell of cells) {
-        threadCounts.set(cell, (threadCounts.get(cell) ?? 0) + 1);
-      }
-      return edgeStates.with(edge, "thread");
-    },
-    empty,
+  const density = random() * 0.7;
+  return createEmptyPearlLoopEdgeStates(board).map(() =>
+    random() < density ? "thread" : null,
   );
 }
 
@@ -144,7 +145,7 @@ describe("getPearlLoopPearlState", () => {
       drawRandomThreads(board, random),
     );
 
-    test("無作為に引いた途中の盤面で、続きの通り方を全部並べた判定と一致すること", () => {
+    test("枝分かれと片側だけの糸を含む無作為の途中の盤面で、糸の足し方を全部並べた判定と一致すること", () => {
       const states = samples.map((edgeStates) =>
         getPearlLoopPearlState(board, edgeStates, center),
       );
@@ -183,6 +184,30 @@ describe("getPearlLoopPearlState", () => {
       "黒の片側だけを引き、そのとなりで曲がった",
       blackRows,
       ["・・・", "・╶┐", "・・╵"],
+      "broken",
+    ],
+    [
+      "黒の片側だけを引き、そのとなりがまだ決まらない",
+      blackRows,
+      ["・・・", "・╶╴", "・・・"],
+      "pending",
+    ],
+    [
+      "白の片側だけを引き、そのとなりで曲がった",
+      whiteRows,
+      ["・・・", "・╶┐", "・・╵"],
+      "pending",
+    ],
+    [
+      "白の片側だけを引き、反対側のとなりをほかの糸が通り抜けている",
+      whiteRows,
+      ["╷・・", "│╶╴", "╵・・"],
+      "broken",
+    ],
+    [
+      "まだ糸の届かない白の、縦と横のとなりをほかの糸が通り抜けている",
+      whiteRows,
+      ["┌─╴", "│・・", "╵・・"],
       "pending",
     ],
     [
@@ -193,10 +218,28 @@ describe("getPearlLoopPearlState", () => {
     ],
     ["真珠の所で枝分かれした", whiteRows, ["・╷・", "╶┴╴", "・・・"], "broken"],
     [
-      "となりのマスで枝分かれした",
+      "白をまっすぐ通り、片側のとなりだけが枝分かれした",
       whiteRows,
       ["・・╷", "╶─┤", "・・╵"],
       "pending",
+    ],
+    [
+      "白をまっすぐ通り、片側で曲がって反対側のとなりが枝分かれした",
+      whiteRows,
+      ["・・╷", "┌─┤", "╵・╵"],
+      "satisfied",
+    ],
+    [
+      "白の所で曲がり、となりのマスが枝分かれした",
+      whiteRows,
+      ["╶┬╴", "╶┘・", "・・・"],
+      "broken",
+    ],
+    [
+      "黒をまっすぐ通り、となりのマスが枝分かれした",
+      blackRows,
+      ["・・╷", "╶─┤", "・・╵"],
+      "broken",
     ],
   ] as const)("%s盤面を判定すること", (_, pearlRows, threadRows, expected) => {
     const state = getPearlLoopPearlState(
