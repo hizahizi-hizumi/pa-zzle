@@ -192,7 +192,10 @@ function isUsableFrame(grid: Grid, open: readonly boolean[]): boolean {
   );
 }
 
-/** 辺からの欠け（1〜3マスの塊）と、辺にもほかの欠けにも触れない穴（1〜2マスの塊）を取り除いた枠。 */
+/**
+ * 辺にもほかの穴にも触れない穴（1〜2マスの塊）を先に取り除き、残りを、辺に触れるマスから広げた欠け（1〜3マスの塊）で取り除いた枠。
+ * 後から取り除く欠けは穴につながることがあるので、できた枠の穴の数は `holeCount` より少ないことがある。
+ */
 function createFrame(
   grid: Grid,
   { closedCellCount, holeCount }: PackingPuzzleCandidateConditions,

@@ -34,22 +34,38 @@ describe("restorePackingPuzzleProblem", () => {
   });
 });
 
-describe("selectPackingPuzzleProblemById", () => {
-  const problemId = listPackingPuzzlePoolProblemIds("5")[0]!;
+const problemId = listPackingPuzzlePoolProblemIds("5")[0]!;
+const unavailableCases = [
+  ["別の難易度", "4", problemId],
+  ["問題集に無い ID", "5", "unknown"],
+] as const;
 
+describe("selectPackingPuzzleProblemById", () => {
   test("問題 ID から、その難易度の問題を引くこと", () => {
     const selected = selectPackingPuzzleProblemById("5", problemId);
 
     expect(selected && createProblemId(selected.identity)).toBe(problemId);
   });
 
-  const unavailableCases = [
-    ["別の難易度", "4", problemId],
-    ["問題集に無い ID", "5", "unknown"],
-  ] as const;
+  test.each(unavailableCases)(
+    "%sの問題 ID には null を返すこと",
+    (_, difficulty, id) => {
+      const selected = selectPackingPuzzleProblemById(difficulty, id);
+
+      expect(selected).toBeNull();
+    },
+  );
+});
+
+describe("canSelectPackingPuzzleProblemById", () => {
+  test("その難易度の問題集にある問題 ID は引けること", () => {
+    const selectable = canSelectPackingPuzzleProblemById("5", problemId);
+
+    expect(selectable).toBe(true);
+  });
 
   test.each(unavailableCases)(
-    "%s の問題 ID は引けないこと",
+    "%sの問題 ID は引けないこと",
     (_, difficulty, id) => {
       const selectable = canSelectPackingPuzzleProblemById(difficulty, id);
 

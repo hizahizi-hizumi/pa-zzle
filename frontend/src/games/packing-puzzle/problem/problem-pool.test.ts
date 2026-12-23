@@ -13,6 +13,7 @@ import {
   toPackingPuzzlePoolIdentity,
 } from "@/games/packing-puzzle/problem/problem-pool";
 import problemPoolJson from "@/games/packing-puzzle/problem/problem-pool.json";
+import featureReference from "@/games/packing-puzzle/problem/research-feature-reference.json";
 import {
   createInitialPackingPuzzleState,
   listPackingPuzzleOpenCells,
@@ -139,6 +140,20 @@ describe("readPackingPuzzleGridFeatures", () => {
       longestPieceLength: 4,
       pieceCount: 2,
     });
+  });
+
+  test("調査の期待値のどの格子でも、枠の大きさ・内側の置けないまとまり・最長のピース・ピースの数が一致すること", () => {
+    const features = featureReference.cases.map(({ rows }) =>
+      readPackingPuzzleGridFeatures(rows.join("/")),
+    );
+
+    expect(features).toEqual(
+      featureReference.cases.map(({ source: _, rows, ...expected }) => ({
+        rowCount: rows.length,
+        columnCount: rows[0]!.length,
+        ...expected,
+      })),
+    );
   });
 
   const innerClosedCases = [

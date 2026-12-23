@@ -9,11 +9,75 @@ import {
   type PackingPuzzleDifficultyAnalysis,
 } from "@/games/packing-puzzle/problem/difficulty-analysis";
 import { parsePackingPuzzleGrid } from "@/games/packing-puzzle/problem/problem";
+import { listPackingPuzzlePoolEntries } from "@/games/packing-puzzle/problem/problem-pool";
 
 type Analyzed = Extract<
   PackingPuzzleDifficultyAnalysis,
   { status: "analyzed" }
 >;
+
+const levelOne: Analyzed = {
+  status: "analyzed",
+  scale: {
+    rowCount: 5,
+    columnCount: 5,
+    openCellCount: 20,
+    pieceCount: 5,
+    solutionNodeCount: 10,
+  },
+  reading: {
+    deepestReading: 0,
+    keenDeepestReading: 0,
+    stepCount: 2,
+    lookaheadStepCount: 0,
+    followStepCount: 0,
+    heaviestSpotWeight: 0,
+    imaginedPlacementCount: 0,
+    settledBeforeDeepest: 0,
+    widestSpotCandidateCount: 8,
+    glanceRatio: 0.8,
+  },
+  readAttentively: () => [],
+  expectedMistakeCount: 3,
+};
+
+const levelTwo: Analyzed = {
+  ...levelOne,
+  scale: { ...levelOne.scale, rowCount: 6, columnCount: 6, pieceCount: 6 },
+  reading: {
+    ...levelOne.reading,
+    deepestReading: 1,
+    keenDeepestReading: 1,
+    lookaheadStepCount: 1,
+    heaviestSpotWeight: 4,
+    imaginedPlacementCount: 6,
+    settledBeforeDeepest: 3,
+    widestSpotCandidateCount: 12,
+  },
+  expectedMistakeCount: 6,
+};
+
+const levelThree: Analyzed = {
+  ...levelTwo,
+  scale: { ...levelTwo.scale, columnCount: 7 },
+  reading: {
+    ...levelTwo.reading,
+    deepestReading: 2,
+    keenDeepestReading: 2,
+    followStepCount: 1,
+    heaviestSpotWeight: 11,
+    imaginedPlacementCount: 16,
+    settledBeforeDeepest: 2,
+  },
+  readAttentively: () => [
+    {
+      deepestReading: 2,
+      heaviestSpotWeight: 11,
+      imaginedPlacementCount: 16,
+    },
+  ],
+  expectedMistakeCount: 12,
+};
 
 const levelFive: Analyzed = {
   status: "analyzed",
@@ -76,6 +140,9 @@ function withReading(
 
 describe("assessPackingPuzzleDifficulty", () => {
   const classifiedCases = [
+    ["5×5 で見て分かり、2回に分けて決まる", levelOne, "1"],
+    ["6×6 で1個先を読む", levelTwo, "2"],
+    ["6×7 で2個先まで追う", levelThree, "3"],
     ["8×8 で始めから枝分かれを比べ、また止まる", levelFive, "5"],
     ["7×8 で一本道を追う", levelFour, "4"],
     [
@@ -101,6 +168,22 @@ describe("assessPackingPuzzleDifficulty", () => {
   );
 
   const unlistedCases = [
+    [
+      "始めに全部が決まる、レベル1の盤面",
+      withReading(levelOne, { stepCount: 1 }),
+    ],
+    [
+      "決まる所を見つけるのに見比べる置き方が多い、レベル1の盤面",
+      withReading(levelOne, { widestSpotCandidateCount: 9 }),
+    ],
+    [
+      "先を読むまでに4個置ける、レベル2の盤面",
+      withReading(levelTwo, { settledBeforeDeepest: 4 }),
+    ],
+    [
+      "2個先まで追う前に3個置ける、レベル3の盤面",
+      withReading(levelThree, { settledBeforeDeepest: 3 }),
+    ],
     [
       "見落とさない人なら一本道で解ける、レベル5の盤面",
       withReading(levelFive, { keenDeepestReading: 3 }),
@@ -188,6 +271,21 @@ describe("assessPackingPuzzleDifficulty", () => {
         reason: "reads-as-lower-level",
         features: { deepestReading: 3, keenDeepestReading: 3 },
       });
+    },
+  );
+
+  const pooledGrids = difficultyLevels.map(
+    ({ id }) => [id, listPackingPuzzlePoolEntries(id)[0]![0]] as const,
+  );
+
+  test.each(pooledGrids)(
+    "レベル%s の問題集の問題を分析し直しても、同じレベルになること",
+    (difficulty, grid) => {
+      const assessment = assessPackingPuzzleDifficulty(
+        analyzePackingPuzzleDifficulty(parsePackingPuzzleGrid(grid)),
+      );
+
+      expect(assessment).toMatchObject({ status: "classified", difficulty });
     },
   );
 
@@ -289,13 +387,15 @@ describe("listPackingPuzzleCandidateConditions", () => {
   test("広さ・除くマスの数・穴の数のどの組も1回ずつ、広さを1つごとに替えて巡回すること", () => {
     const conditions = listPackingPuzzleCandidateConditions("4");
 
-    expect(
-      conditions
-        .slice(0, 3)
-        .map(({ rowCount, columnCount }) => `${columnCount}x${rowCount}`),
-    ).toEqual(["6x7", "7x7", "7x8"]);
-    expect(new Set(conditions.map((value) => JSON.stringify(value))).size).toBe(
-      27,
+    const firstSizes = conditions
+      .slice(0, 3)
+      .map(({ rowCount, columnCount }) => `${columnCount}x${rowCount}`);
+    const distinctConditions = new Set(
+      conditions.map((value) => JSON.stringify(value)),
     );
+
+    expect(firstSizes).toEqual(["6x7", "7x7", "7x8"]);
+    expect(distinctConditions.size).toBe(27);
+    expect(conditions).toHaveLength(27);
   });
 });

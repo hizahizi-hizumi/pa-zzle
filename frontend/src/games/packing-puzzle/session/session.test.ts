@@ -156,7 +156,7 @@ describe("restartPackingPuzzleSession", () => {
   );
 });
 
-describe("クリアした session", () => {
+describe("クリアした後の場合", () => {
   test("どの操作も受け付けないこと", () => {
     const tapped = tapPackingPuzzleSessionPiece(cleared, squareIndex, 62_000);
     const dropped = dropPackingPuzzleSessionPiece(

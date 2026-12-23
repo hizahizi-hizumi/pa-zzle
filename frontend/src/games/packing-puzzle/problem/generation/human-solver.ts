@@ -39,7 +39,7 @@ type PackingPuzzleReader = {
 };
 
 /** レベルを決める基準の読み方。上限は計算を止めるための値で、人の能力を表さない。 */
-export const standardPackingPuzzleReader: PackingPuzzleReader = {
+const standardPackingPuzzleReader: PackingPuzzleReader = {
   followLimit: 3,
   branchLimit: 3,
   tracksReservedPieces: false,
@@ -120,7 +120,7 @@ function compareSpotReadings(
   );
 }
 
-export function createPackingPuzzleReader(
+function createPackingPuzzleReader(
   board: PackingPuzzleReadingBoard,
   {
     followLimit,
@@ -528,3 +528,8 @@ export function tracePackingPuzzleHumanSolve(
   }
   return { steps, stuckPieceCount: 0 };
 }
+
+export const _private = {
+  standardPackingPuzzleReader,
+  createPackingPuzzleReader,
+};

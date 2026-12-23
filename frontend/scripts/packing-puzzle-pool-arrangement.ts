@@ -1,4 +1,5 @@
 import { parsePackingPuzzleGrid } from "@/games/packing-puzzle/problem/problem";
+import { readPackingPuzzleGridFeatures } from "@/games/packing-puzzle/problem/problem-pool";
 import type { PackingPuzzleFrame } from "@/games/packing-puzzle/puzzle/board";
 import {
   createPackingPuzzleShape,
@@ -60,43 +61,6 @@ function listFrameVariants({
   return variants.toSorted();
 }
 
-function countHoles({
-  rowCount,
-  columnCount,
-  openCells,
-}: PackingPuzzleFrame): number {
-  const rest = new Set(
-    openCells.flatMap((isOpen, index) => (isOpen ? [] : [index])),
-  );
-  let count = 0;
-  for (const start of rest) {
-    rest.delete(start);
-    const lump = [start];
-    let touchesSide = false;
-    for (const cell of lump) {
-      const row = Math.floor(cell / columnCount);
-      const column = cell % columnCount;
-      touchesSide ||=
-        row === 0 ||
-        row === rowCount - 1 ||
-        column === 0 ||
-        column === columnCount - 1;
-      for (const neighbor of [
-        cell - columnCount,
-        cell + columnCount,
-        ...(column > 0 ? [cell - 1] : []),
-        ...(column < columnCount - 1 ? [cell + 1] : []),
-      ]) {
-        if (rest.delete(neighbor)) {
-          lump.push(neighbor);
-        }
-      }
-    }
-    count += touchesSide ? 0 : 1;
-  }
-  return count;
-}
-
 function getShapeKey(shape: PackingPuzzleShape): string {
   const mirrored = createPackingPuzzleShape(
     shape.cells.map(({ row, column }) => ({ row, column: -column })),
@@ -114,7 +78,7 @@ export function describePackingPuzzleAppearance(
     sizeKey: `${Math.min(rowCount, columnCount)}x${Math.max(rowCount, columnCount)}`,
     frameVariants: listFrameVariants(frame),
     closedCellCount: openCells.filter((isOpen) => !isOpen).length,
-    holeCount: countHoles(frame),
+    holeCount: readPackingPuzzleGridFeatures(grid).innerClosedGroupCount,
     shapeKeys: new Set(pieces.map(({ shape }) => getShapeKey(shape))),
   };
 }

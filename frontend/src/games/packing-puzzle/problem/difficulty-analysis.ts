@@ -74,7 +74,7 @@ export type PackingPuzzleDifficultyAnalysis =
 
 const glanceCandidateLimit = 3;
 
-export function summarizePackingPuzzleReading(
+function summarizePackingPuzzleReading(
   { steps, stuckPieceCount }: PackingPuzzleReadingTrace,
   pieceCount: number,
 ): Omit<PackingPuzzleReadingFeatures, "keenDeepestReading"> {
@@ -206,3 +206,5 @@ export function measurePackingPuzzleReadingWorkload(
   const { lookaheadStepCount, imaginedPlacementCount } = analysis.reading;
   return { lookaheadStepCount, imaginedPlacementCount };
 }
+
+export const _private = { summarizePackingPuzzleReading };

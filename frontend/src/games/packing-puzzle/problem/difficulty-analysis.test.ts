@@ -1,12 +1,14 @@
 import {
+  _private,
   analyzePackingPuzzleDifficulty,
   measurePackingPuzzleReadingWorkload,
-  summarizePackingPuzzleReading,
 } from "@/games/packing-puzzle/problem/difficulty-analysis";
 import { tracePackingPuzzleHumanSolve } from "@/games/packing-puzzle/problem/generation/human-solver";
 import { createPackingPuzzleReadingBoard } from "@/games/packing-puzzle/problem/generation/reading-board";
 import readingCases from "@/games/packing-puzzle/problem/generation/reading-cases.json";
 import { parsePackingPuzzleGrid } from "@/games/packing-puzzle/problem/problem";
+
+const { summarizePackingPuzzleReading } = _private;
 
 const solvedCases = readingCases.cases.filter(
   ({ stuckPieceCount }) => stuckPieceCount === 0,
@@ -29,24 +31,23 @@ function summarize(grid: string) {
 }
 
 describe("summarizePackingPuzzleReading", () => {
-  test("読み切れない盤面も含めて、固定した値と同じ特徴になること", () => {
-    const summaries = readingCases.cases.map(({ grid }) => summarize(grid));
+  const summaries = readingCases.cases.map(({ grid }) => summarize(grid));
 
-    expect(summaries).toEqual(
-      readingCases.cases.map(({ stuckPieceCount, reading }) => ({
-        stuckPieceCount,
-        reading,
-      })),
-    );
+  test("読み切れない盤面も含めて、固定した値と同じ特徴になること", () => {
+    const expected = readingCases.cases.map(({ stuckPieceCount, reading }) => ({
+      stuckPieceCount,
+      reading,
+    }));
+
+    expect(summaries).toEqual(expected);
   });
 
   test("裏返した盤面でも、読み解く道筋の特徴が変わらないこと", () => {
-    const [original, mirrored] = [
-      solvedCases.map(({ grid }) => grid),
-      solvedCases.map(({ grid }) => mirrorGrid(grid)),
-    ].map((grids) => grids.map(summarize));
+    const mirrored = solvedCases.map(({ grid }) => summarize(mirrorGrid(grid)));
 
-    expect(mirrored).toEqual(original);
+    expect(mirrored).toEqual(
+      summaries.filter(({ stuckPieceCount }) => stuckPieceCount === 0),
+    );
   });
 });
 

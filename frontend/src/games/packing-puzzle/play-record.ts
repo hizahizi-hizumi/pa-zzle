@@ -41,7 +41,7 @@ type PackingPuzzlePlayRecordPayload = {
   performance: PackingPuzzleSessionResult;
 };
 
-export type PackingPuzzlePlayRecord = PlayRecord & {
+type PackingPuzzlePlayRecord = PlayRecord & {
   gameId: typeof PACKING_PUZZLE_GAME_ID;
   payloadVersion: typeof PACKING_PUZZLE_PLAY_RECORD_PAYLOAD_VERSION;
   payload: PackingPuzzlePlayRecordPayload;
@@ -185,9 +185,7 @@ export function createPackingPuzzlePlayRecord({
   };
 }
 
-export function getPackingPuzzlePlayRecordScore(
-  record: PlayRecord,
-): number | null {
+function getPackingPuzzlePlayRecordScore(record: PlayRecord): number | null {
   if (!isPackingPuzzlePlayRecord(record)) {
     return null;
   }
@@ -198,7 +196,7 @@ export function getPackingPuzzlePlayRecordScore(
   }).total;
 }
 
-export function getPackingPuzzlePlayRecordTimeDelta(
+function getPackingPuzzlePlayRecordTimeDelta(
   record: PlayRecord,
 ): number | null {
   if (!isPackingPuzzlePlayRecord(record)) {

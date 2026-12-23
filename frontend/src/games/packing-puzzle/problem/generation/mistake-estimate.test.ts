@@ -21,12 +21,12 @@ describe("estimatePackingPuzzleMistakes", () => {
     );
   });
 
-  test("調べる局面の上限を超えたら、途中までの値ではなく null を返すこと", () => {
-    const { grid } = readingCases.cases.find(
-      ({ expectedMistakeCount }) => expectedMistakeCount > 1,
-    )!;
+  const { grid: mistakenGrid } = readingCases.cases.find(
+    ({ expectedMistakeCount }) => expectedMistakeCount > 1,
+  )!;
 
-    const expectedMistakeCount = estimate(grid, 1);
+  test("調べる局面の上限を超えたら、途中までの値ではなく null を返すこと", () => {
+    const expectedMistakeCount = estimate(mistakenGrid, 1);
 
     expect(expectedMistakeCount).toBeNull();
   });

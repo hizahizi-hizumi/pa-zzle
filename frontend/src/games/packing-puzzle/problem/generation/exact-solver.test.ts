@@ -36,14 +36,19 @@ describe("countPackingPuzzleSolutions", () => {
     expect(solutionCount).toBe(2);
   });
 
-  test("調べる局面の上限を1つでも超えるなら、打ち切ったと知らせること", () => {
-    const { grid, solutionNodeCount } = cases[0]!;
+  const [{ grid, solutionNodeCount }] = cases as [(typeof cases)[number]];
+  const limitCases = [
+    ["ちょうど上限で足りる探索は、打ち切らないこと", solutionNodeCount, false],
+    [
+      "上限を1つでも超える探索は、打ち切ったと知らせること",
+      solutionNodeCount - 1,
+      true,
+    ],
+  ] as const;
 
-    const [within, beyond] = [solutionNodeCount, solutionNodeCount - 1].map(
-      (nodeLimit) => countSolutions(grid, nodeLimit).exceededNodeLimit,
-    );
+  test.each(limitCases)("%s", (_, nodeLimit, expected) => {
+    const { exceededNodeLimit } = countSolutions(grid, nodeLimit);
 
-    expect(within).toBe(false);
-    expect(beyond).toBe(true);
+    expect(exceededNodeLimit).toBe(expected);
   });
 });
