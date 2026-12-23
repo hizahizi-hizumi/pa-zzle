@@ -388,7 +388,8 @@ export function TutorialStageScreen({
               type="button"
               variant="ghost"
               size="sm"
-              className={appearClassName}
+              // 一言の行数が替わっても、押す所を動かさない。
+              className={cn("mt-auto", appearClassName)}
               onClick={onRequestHint}
             >
               ヒント
