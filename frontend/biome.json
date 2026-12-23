@@ -26,7 +26,8 @@
       "!src/games/magic-square/problem/problem-pool.json",
       "!src/games/hakoiri-musume/problem/problem-pool.json",
       "!src/games/nurikabe/problem/problem-pool.json",
-      "!src/games/loop-puzzle/problem/problem-pool.json"
+      "!src/games/loop-puzzle/problem/problem-pool.json",
+      "!src/games/make-24/problem/problem-pool.json"
     ]
   },
   "formatter": {

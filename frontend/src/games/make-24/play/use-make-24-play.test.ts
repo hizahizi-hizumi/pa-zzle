@@ -2,7 +2,7 @@ import { act, cleanup, renderHook } from "@testing-library/react";
 
 import type { Make24Selection } from "@/games/make-24/play/press";
 import { _private, useMake24Play } from "@/games/make-24/play/use-make-24-play";
-import { toMake24PooledProblem } from "@/games/make-24/problem/problem-pool";
+import { createMake24ProblemIdentity } from "@/games/make-24/problem/problem";
 import { selectMake24ProblemForDifficulty } from "@/games/make-24/problem-selection";
 import type { Make24Combination } from "@/games/make-24/puzzle/transitions";
 import {
@@ -23,7 +23,8 @@ type HookResult = { current: ReturnType<typeof useMake24Play> };
 
 const { createPlayState } = _private;
 
-const pooled = toMake24PooledProblem([2, 5, 7, 10]);
+const problem = { numbers: [2, 5, 7, 10] };
+const pooled = { problem, identity: createMake24ProblemIdentity(problem) };
 const problemId = createProblemId(pooled.identity);
 const startedAt = 1_000;
 const initialSeed = "use-make-24-play";
