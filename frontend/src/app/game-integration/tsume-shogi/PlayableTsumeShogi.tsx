@@ -4,6 +4,7 @@ import {
   type CompletedGamePlay,
   usePlayableGame,
 } from "@/app/game-integration/playable-game";
+import { useRequestedProblem } from "@/app/game-integration/requested-problem";
 import { tsumeShogiCatalogEntry } from "@/app/game-integration/tsume-shogi/tsume-shogi-catalog-entry";
 import type { ProblemId } from "@/games/problem-id";
 import { createTsumeShogiDiagnosticSnapshot } from "@/games/tsume-shogi/diagnostics";
@@ -47,9 +48,11 @@ export function PlayableTsumeShogi({
   difficulty,
   problemId,
 }: PlayableTsumeShogiProps) {
-  const requestedProblem = selectTsumeShogiProblemById(difficulty, problemId);
-  if (requestedProblem === null)
-    throw new Error("指定された問題を復元できません");
+  const requestedProblem = useRequestedProblem(
+    selectTsumeShogiProblemById,
+    difficulty,
+    problemId,
+  );
   const play = useTsumeShogiPlay(
     difficulty,
     requestedProblem,

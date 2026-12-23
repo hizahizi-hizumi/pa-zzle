@@ -1,5 +1,6 @@
 import { nanpureCatalogEntry } from "@/app/game-integration/nanpure/nanpure-catalog-entry";
 import { usePlayableGame } from "@/app/game-integration/playable-game";
+import { useRequestedProblem } from "@/app/game-integration/requested-problem";
 import { createNanpureDiagnosticSnapshot } from "@/games/nanpure/diagnostics";
 import type { NanpureDifficulty } from "@/games/nanpure/difficulty";
 import { useNanpurePlay } from "@/games/nanpure/play/use-nanpure-play";
@@ -22,9 +23,11 @@ export function PlayableNanpure({
   difficulty,
   problemId,
 }: PlayableNanpureProps) {
-  const requestedProblem = selectNanpureProblemById(difficulty, problemId);
-  if (requestedProblem === null)
-    throw new Error("指定された問題を復元できません");
+  const requestedProblem = useRequestedProblem(
+    selectNanpureProblemById,
+    difficulty,
+    problemId,
+  );
   const play = useNanpurePlay(
     difficulty,
     requestedProblem,

@@ -1,4 +1,5 @@
 import { usePlayableGame } from "@/app/game-integration/playable-game";
+import { useRequestedProblem } from "@/app/game-integration/requested-problem";
 import { solitaireCatalogEntry } from "@/app/game-integration/solitaire/solitaire-catalog-entry";
 import type { ProblemId } from "@/games/problem-id";
 import { createSolitaireDiagnosticSnapshot } from "@/games/solitaire/diagnostics";
@@ -22,9 +23,11 @@ export function PlayableSolitaire({
   difficulty,
   problemId,
 }: PlayableSolitaireProps) {
-  const requestedProblem = selectSolitaireProblemById(difficulty, problemId);
-  if (requestedProblem === null)
-    throw new Error("指定された問題を復元できません");
+  const requestedProblem = useRequestedProblem(
+    selectSolitaireProblemById,
+    difficulty,
+    problemId,
+  );
   const play = useSolitairePlay(
     difficulty,
     requestedProblem,

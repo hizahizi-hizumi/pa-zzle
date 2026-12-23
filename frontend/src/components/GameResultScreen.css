@@ -654,14 +654,73 @@
 }
 
 @media (min-width: 850px) {
-  .result-quiet-feedback {
-    top: calc(50% + 160px);
-  }
   .result-screen {
     --result-content-width: 780px;
     --result-gutter: 46px;
+  }
+}
+
+@media (min-width: 850px) and (min-height: 701px) {
+  .result-screen {
     padding-top: 24px;
     padding-bottom: 20px;
+  }
+  .result-quiet-feedback {
+    top: calc(50% + 160px);
+  }
+}
+
+/* 2行になる保存の失敗の知らせも、次の行動の上に収める。 */
+@media (min-width: 850px) and (min-height: 701px) and (max-height: 740px) {
+  .result-quiet-feedback {
+    top: calc(50% + 138px);
+  }
+}
+
+/* 幅で決まる評価の大きさのままでは、低い画面で記録の知らせが次の行動に重なるので、幅の狭い画面と同じ大きさにする。 */
+@media (min-width: 850px) and (min-height: 601px) and (max-height: 700px) {
+  .result-screen .result-grade-name {
+    font-size: 42px;
+  }
+  .result-screen .result-grade-score b {
+    font-size: 105px;
+  }
+}
+
+/* 横持ちのスマートフォンほど低いと、評価と次の行動の間に記録の知らせを置く高さが無いので、評価の横に置く。 */
+@media (min-width: 560px) and (max-height: 520px) {
+  .result-quiet-feedback {
+    /* 評価の高さの中央。.result-quiet-moment の上への寄せに合わせる。 */
+    top: calc(50% - 10px);
+    left: calc(50% + 130px);
+    right: max(22px, env(safe-area-inset-right));
+    translate: 0 -50%;
+  }
+  .result-quiet-feedback .result-record-note {
+    justify-items: start;
+    text-align: left;
+  }
+  .result-grade-best,
+  .result-grade-best-gap {
+    position: absolute;
+    top: 50%;
+    left: calc(100% + 12px);
+    margin-top: 0;
+    white-space: nowrap;
+  }
+}
+
+/* 横に置く幅も無いので、2行の知らせを詰めて次の行動の上に収める。 */
+@media (max-width: 559px) and (max-height: 520px) {
+  .result-quiet-feedback {
+    top: calc(50% + 73px);
+  }
+  .result-quiet-feedback .result-record-note {
+    gap: 0;
+  }
+  .result-record-heading .result-record-award {
+    width: 16px;
+    height: 16px;
   }
 }
 

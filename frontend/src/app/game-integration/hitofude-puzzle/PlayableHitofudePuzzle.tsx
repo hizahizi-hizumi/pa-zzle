@@ -3,6 +3,7 @@ import {
   type CompletedGamePlay,
   usePlayableGame,
 } from "@/app/game-integration/playable-game";
+import { useRequestedProblem } from "@/app/game-integration/requested-problem";
 import { createHitofudePuzzleDiagnosticSnapshot } from "@/games/hitofude-puzzle/diagnostics";
 import type { HitofudePuzzleDifficulty } from "@/games/hitofude-puzzle/difficulty";
 import {
@@ -42,12 +43,11 @@ export function PlayableHitofudePuzzle({
   difficulty,
   problemId,
 }: PlayableHitofudePuzzleProps) {
-  const requestedProblem = selectHitofudePuzzleProblemById(
+  const requestedProblem = useRequestedProblem(
+    selectHitofudePuzzleProblemById,
     difficulty,
     problemId,
   );
-  if (requestedProblem === null)
-    throw new Error("指定された問題を復元できません");
   const play = useHitofudePuzzlePlay(
     difficulty,
     requestedProblem,

@@ -3,6 +3,7 @@ import {
   type CompletedGamePlay,
   usePlayableGame,
 } from "@/app/game-integration/playable-game";
+import { useRequestedProblem } from "@/app/game-integration/requested-problem";
 import { createFukumenzanDiagnosticSnapshot } from "@/games/fukumenzan/diagnostics";
 import type { FukumenzanDifficulty } from "@/games/fukumenzan/difficulty";
 import {
@@ -42,9 +43,11 @@ export function PlayableFukumenzan({
   difficulty,
   problemId,
 }: PlayableFukumenzanProps) {
-  const requestedProblem = selectFukumenzanProblemById(difficulty, problemId);
-  if (requestedProblem === null)
-    throw new Error("指定された問題を復元できません");
+  const requestedProblem = useRequestedProblem(
+    selectFukumenzanProblemById,
+    difficulty,
+    problemId,
+  );
   const play = useFukumenzanPlay(
     difficulty,
     requestedProblem,

@@ -3,6 +3,7 @@ import {
   type CompletedGamePlay,
   usePlayableGame,
 } from "@/app/game-integration/playable-game";
+import { useRequestedProblem } from "@/app/game-integration/requested-problem";
 import { createParkingJamDiagnosticSnapshot } from "@/games/parking-jam/diagnostics";
 import type { ParkingJamDifficulty } from "@/games/parking-jam/difficulty";
 import {
@@ -42,9 +43,11 @@ export function PlayableParkingJam({
   difficulty,
   problemId,
 }: PlayableParkingJamProps) {
-  const requestedProblem = selectParkingJamProblemById(difficulty, problemId);
-  if (requestedProblem === null)
-    throw new Error("指定された問題を復元できません");
+  const requestedProblem = useRequestedProblem(
+    selectParkingJamProblemById,
+    difficulty,
+    problemId,
+  );
   const play = useParkingJamPlay(
     difficulty,
     requestedProblem,

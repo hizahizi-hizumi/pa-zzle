@@ -3,6 +3,7 @@ import {
   type CompletedGamePlay,
   usePlayableGame,
 } from "@/app/game-integration/playable-game";
+import { useRequestedProblem } from "@/app/game-integration/requested-problem";
 import { createLightUpDiagnosticSnapshot } from "@/games/light-up/diagnostics";
 import type { LightUpDifficulty } from "@/games/light-up/difficulty";
 import {
@@ -42,9 +43,11 @@ export function PlayableLightUp({
   difficulty,
   problemId,
 }: PlayableLightUpProps) {
-  const requestedProblem = selectLightUpProblemById(difficulty, problemId);
-  if (requestedProblem === null)
-    throw new Error("指定された問題を復元できません");
+  const requestedProblem = useRequestedProblem(
+    selectLightUpProblemById,
+    difficulty,
+    problemId,
+  );
   const play = useLightUpPlay(
     difficulty,
     requestedProblem,

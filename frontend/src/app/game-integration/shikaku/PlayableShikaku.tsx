@@ -2,6 +2,7 @@ import {
   type CompletedGamePlay,
   usePlayableGame,
 } from "@/app/game-integration/playable-game";
+import { useRequestedProblem } from "@/app/game-integration/requested-problem";
 import { shikakuCatalogEntry } from "@/app/game-integration/shikaku/shikaku-catalog-entry";
 import type { ProblemId } from "@/games/problem-id";
 import { createShikakuDiagnosticSnapshot } from "@/games/shikaku/diagnostics";
@@ -42,9 +43,11 @@ export function PlayableShikaku({
   difficulty,
   problemId,
 }: PlayableShikakuProps) {
-  const requestedProblem = selectShikakuProblemById(difficulty, problemId);
-  if (requestedProblem === null)
-    throw new Error("指定された問題を復元できません");
+  const requestedProblem = useRequestedProblem(
+    selectShikakuProblemById,
+    difficulty,
+    problemId,
+  );
   const play = useShikakuPlay(
     difficulty,
     requestedProblem,

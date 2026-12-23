@@ -41,7 +41,7 @@ export function NanpureBoard({
   conflictCellIndices,
   mistakeCellIndices,
   interactionDisabled = false,
-  sizeClassName = "w-[min(96vw,calc(100svh-12rem),38rem)]",
+  sizeClassName = "w-full",
   cues = [],
   spotlight = null,
   onSelectCell,

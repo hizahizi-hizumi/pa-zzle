@@ -3,6 +3,7 @@ import {
   type CompletedGamePlay,
   usePlayableGame,
 } from "@/app/game-integration/playable-game";
+import { useRequestedProblem } from "@/app/game-integration/requested-problem";
 import { createNurikabeDiagnosticSnapshot } from "@/games/nurikabe/diagnostics";
 import type { NurikabeDifficulty } from "@/games/nurikabe/difficulty";
 import {
@@ -42,9 +43,11 @@ export function PlayableNurikabe({
   difficulty,
   problemId,
 }: PlayableNurikabeProps) {
-  const requestedProblem = selectNurikabeProblemById(difficulty, problemId);
-  if (requestedProblem === null)
-    throw new Error("指定された問題を復元できません");
+  const requestedProblem = useRequestedProblem(
+    selectNurikabeProblemById,
+    difficulty,
+    problemId,
+  );
   const play = useNurikabePlay(
     difficulty,
     requestedProblem,

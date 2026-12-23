@@ -3,6 +3,7 @@ import {
   type CompletedGamePlay,
   usePlayableGame,
 } from "@/app/game-integration/playable-game";
+import { useRequestedProblem } from "@/app/game-integration/requested-problem";
 import { createMagicSquareDiagnosticSnapshot } from "@/games/magic-square/diagnostics";
 import type { MagicSquareDifficulty } from "@/games/magic-square/difficulty";
 import {
@@ -42,9 +43,11 @@ export function PlayableMagicSquare({
   difficulty,
   problemId,
 }: PlayableMagicSquareProps) {
-  const requestedProblem = selectMagicSquareProblemById(difficulty, problemId);
-  if (requestedProblem === null)
-    throw new Error("指定された問題を復元できません");
+  const requestedProblem = useRequestedProblem(
+    selectMagicSquareProblemById,
+    difficulty,
+    problemId,
+  );
   const play = useMagicSquarePlay(
     difficulty,
     requestedProblem,

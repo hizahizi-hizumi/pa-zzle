@@ -14,6 +14,7 @@ import {
   MinesweeperBoard,
   type MinesweeperInputMode,
 } from "@/games/minesweeper/ui/board/MinesweeperBoard";
+import { getMinesweeperBoardNonCellLengthPx } from "@/games/minesweeper/ui/board/MinesweeperBoardGrid";
 import { MinesweeperGround } from "@/games/minesweeper/ui/MinesweeperGround";
 import { MinesweeperResultScreen } from "@/games/minesweeper/ui/result/MinesweeperResultScreen";
 import { useMinesweeperSoundEffects } from "@/games/minesweeper/ui/use-minesweeper-sound-effects";
@@ -110,8 +111,12 @@ export function MinesweeperPlay({
         />
       )}
     >
-      <main className="flex min-h-0 flex-1 items-center justify-center px-2 py-3 sm:px-6">
-        <div className="w-full max-w-[32rem]">
+      <main className="flex min-h-0 flex-1 items-center justify-center px-2 py-3 [container-type:size] sm:px-6">
+        <div
+          style={{
+            width: `min(100cqw, (100cqh - ${getMinesweeperBoardNonCellLengthPx(rows)}px) / ${rows} * ${columns} + ${getMinesweeperBoardNonCellLengthPx(columns)}px, 32rem)`,
+          }}
+        >
           <MinesweeperClearAnimation
             active={progress === "clearing"}
             onComplete={onClearAnimationComplete}
