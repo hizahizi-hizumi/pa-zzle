@@ -20,6 +20,7 @@ const releasedFeatures = {
   "/puzzles/loop-puzzle": true,
   "/puzzles/shikaku": true,
   "/puzzles/line-connect": false,
+  "/puzzles/number-snake": false,
   "/puzzles/packing-puzzle": false,
 } satisfies Record<string, boolean>;
 
