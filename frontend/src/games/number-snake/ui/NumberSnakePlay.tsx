@@ -109,9 +109,9 @@ export function NumberSnakePlay({
         />
       )}
     >
-      <div className="flex min-h-0 flex-1 flex-col lg:flex-row lg:gap-4 lg:px-8 lg:pb-4">
+      <div className="flex min-h-0 flex-1 flex-col lg:flex-row lg:justify-center lg:gap-6 lg:px-8 lg:pb-4">
         {/* 端のマスから始めるなぞりを、画面端から始まるブラウザの戻る操作に取られないよう、盤面の左右を空ける。 */}
-        <main className="flex min-h-0 flex-1 items-center justify-center px-4 py-2 [container-type:size]">
+        <main className="flex min-h-0 flex-1 items-center justify-center px-4 py-2 [container-type:size] lg:aspect-square lg:h-full lg:max-w-224 lg:flex-[0_1_auto] lg:px-0">
           <div className="aspect-square w-[min(100cqw,100cqh,56rem)]">
             <NumberSnakeClearAnimation
               active={progress === "clearing"}
@@ -132,7 +132,7 @@ export function NumberSnakePlay({
             </NumberSnakeClearAnimation>
           </div>
         </main>
-        <footer className="mx-auto w-full max-w-160 shrink-0 px-4 pb-2 lg:flex lg:w-68 lg:flex-col lg:justify-center lg:px-0">
+        <footer className="mx-auto w-full max-w-160 shrink-0 px-4 pb-2 lg:mx-0 lg:flex lg:w-65 lg:flex-col lg:justify-center lg:px-0">
           <NumberSnakeNumberPad
             board={board}
             placement="beside-on-wide"
