@@ -6,9 +6,11 @@
   "packageManager": "bun@1.4.4",
   "scripts": {
     "dev": "vite",
-    "dev:api": "mkdir -p dist && wrangler dev --port 8787 --var API_HOST:localhost",
+    "dev:api": "mkdir -p dist && wrangler d1 migrations apply DB --local && wrangler dev --port 8787 --var API_HOST:localhost --var LOCAL_ACCESS_SUBJECT:local-player",
     "start": "vite --host 0.0.0.0",
     "build": "vite build",
+    "migrate:preview": "wrangler d1 migrations apply DB --remote --env=",
+    "migrate:production": "wrangler d1 migrations apply DB --remote --env=production",
     "check": "biome check .",
     "typecheck": "tsc --noEmit && tsc --noEmit -p worker",
     "test": "vitest run",

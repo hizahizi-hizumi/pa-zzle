@@ -21,7 +21,7 @@ bun install
 bun run dev
 ```
 
-API を使う画面を確かめるときは、別のターミナルで `bun run dev:api` も起動し、`localhost` で開く。開発サーバーは `/api/` をこの API サーバーへ中継する。
+API を使う画面を確かめるときは、別のターミナルで `bun run dev:api` も起動し、`localhost` で開く。開発サーバーは `/api/` をこの API サーバーへ中継する。API サーバーは手元の DB に表を作り、`localhost` からの送信を仮の利用者として扱う。
 
 ## PRプレビュー
 
@@ -32,9 +32,10 @@ Cloudflare 側では GitHub リポジトリを接続し、次のビルド設定�
 - Production branch: `main`（変えるときは「フィーチャーフラグ」の手順に従う）
 - Root directory: `/frontend`
 - Build command: `bun run build`
-- Deploy command: `npx wrangler@4.176.2 deploy --env production`
-- Non-production branch deploy command: `npx wrangler@4.176.2 versions upload`
-  - 2つのコマンドの wrangler の版は `package.json` と揃える。版を書くのは、`package.json` に wrangler の無い古いブランチも同じ版で配信するため。
+- Deploy command: `bun run migrate:production && npx wrangler@4.176.2 deploy --env production`
+- Non-production branch deploy command: `bun run --if-present migrate:preview && npx wrangler@4.176.2 versions upload`
+  - 2つのコマンドの wrangler の版は `package.json` と揃える。版を書くのと `--if-present` を付けるのは、`package.json` に wrangler や `migrate:preview` の無い古いブランチも配信するため。
+- API token: Workers のデプロイに要る権限に加えて、アカウントの D1 の編集
 - Non-production branch builds: 有効
 - Build Variables and Secrets に `BUN_VERSION` を設定しない（`packageManager` を唯一の指定元とする）。本番とプレビューの両方で確認する。
 
@@ -42,11 +43,34 @@ Cloudflare 側では GitHub リポジトリを接続し、次のビルド設定�
 
 プレビューURLはそのままでは公開されるため、Cloudflare Access でこの Worker の **Preview URLs** を保護し、許可した利用者だけが認証後に閲覧できる状態にする。
 
-## API
+## API と記録の DB
 
-`/api/` だけを Worker（`worker/`）が受け、ほかのパスは Worker を起動せずに静的ファイルを返す。
+`/api/` だけを Worker（`worker/`）が受け、ほかのパスは Worker を起動せずに静的ファイルを返す。記録は D1 に保存する。
 
-本番とプレビューは同じ Worker の別の版で、どちらの設定も `wrangler.jsonc` に置く。環境を指定しないとプレビューの設定、`--env production` で本番の設定になる。
+### 接続先
+
+本番とプレビューは同じ Worker の別の版で、使う DB は版を作るときの設定で決まる。どちらの設定も `wrangler.jsonc` に置く。
+
+- 環境を指定しないとプレビューの設定、`--env production` で本番の設定になる。指定を忘れたときに本番の DB につながらないよう、本番のほうを明示させる。
+- `API_HOST` は、その設定の API を呼べるホスト。本番の設定で作った版にもプレビューの URL が付くので、ほかのホストから本番の DB を使えないようにする。ドメインを変えるときは、ここも変える。
+- `ACCESS_TEAM_DOMAIN` と `ACCESS_AUD` は、Cloudflare Access のチームのドメインと、その設定のホストを守る Access アプリケーションの AUD タグ。1つのアプリケーションで本番とプレビューの両方を守るときは、同じ値になる。
+  - API はログインの証明を Access から受け取るので、プレビューだけでなく本番のホストも Access で守る。
+  - どちらかの値が違うと、API はすべての送受信を断る。
+- `SYNC_EPOCH` は、DB を過去の時点に戻したことを端末に知らせる値。戻したら1つ上げる。
+- プレビューの DB は全ブランチで共用する。
+
+### 表を変える
+
+- `worker/migrations/` に番号付きの SQL を足す。配信のコマンドが、版を作る前に未適用の分を当てる。
+- push した移行ファイルは書き換えず、番号を進めたファイルを足す。`main` に入る前でも、push した時点で全ブランチ共用のプレビューの DB に当たっていて、書き換えた分は反映されないため。
+- 前の版の Worker でも動くよう、足す変更だけにする。Worker を前の版に戻しても、DB は戻らない。
+  - 列の制約を変えるためでも、表を作り直さない。親の表を消すと、参照している行も消える。
+
+### DB を過去の時点に戻す
+
+1. 戻す前に、`users` と `identities` の中身を書き出す。
+2. DB を戻し、書き出した中身のうち無くなった行を入れ直す。戻した時点より後に作られた利用者は、入れ直さないと別の利用者 ID になり、その人の端末は持ち主の食い違いとして断られ続ける。
+3. その DB の `SYNC_EPOCH` を1つ上げて配信する。
 
 ## フィーチャーフラグ
 
