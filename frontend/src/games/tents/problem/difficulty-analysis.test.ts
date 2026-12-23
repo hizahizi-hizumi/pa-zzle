@@ -25,6 +25,8 @@ describe("analyzeTentsDifficulty", () => {
 
       expect(analysis).toMatchObject({
         status: "analyzed",
+        requiresTrial:
+          deepestReading === "three-step" || deepestReading === "four-step",
         scale: { size: board.size, treesideCellCount },
         reading: {
           ...counts,

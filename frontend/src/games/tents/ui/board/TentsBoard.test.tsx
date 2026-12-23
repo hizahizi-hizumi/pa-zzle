@@ -256,7 +256,7 @@ describe("TentsBoard", () => {
       );
     });
 
-    test("触れた時は通知せず、離した時に順方向の巡回を通知すること", () => {
+    test("触れただけでは通知せず、離すと順方向の巡回を通知すること", () => {
       fireEvent.pointerDown(getBoard(), at(1, 0));
       const notifiedOnDown = onCycleCell.mock.calls.length;
       fireEvent.pointerUp(getBoard(), at(1, 0));

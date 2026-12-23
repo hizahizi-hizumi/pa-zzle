@@ -15,13 +15,17 @@ describe("countTentsSolutions", () => {
     },
   );
 
-  test("数字を満たせない盤面を、答えが無いとすること", () => {
+  describe("数字を満たせない盤面の場合", () => {
     const { board } = parseTentsSolvedLayout(["TA.", "...", "AT."]);
+    const unsolvableBoard = createTentsReadingBoard({
+      ...board,
+      rowTentCounts: [0, 1, 1],
+    });
 
-    const { solutionCount } = countTentsSolutions(
-      createTentsReadingBoard({ ...board, rowTentCounts: [0, 1, 1] }),
-    );
+    test("答えが無いとすること", () => {
+      const { solutionCount } = countTentsSolutions(unsolvableBoard);
 
-    expect(solutionCount).toBe(0);
+      expect(solutionCount).toBe(0);
+    });
   });
 });

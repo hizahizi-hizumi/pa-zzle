@@ -2,12 +2,14 @@ import { campColorStyle, campColors } from "@/games/tents/ui/camp-colors";
 
 type Rgb = [red: number, green: number, blue: number];
 
+function readHex(hex: string): Rgb {
+  return [1, 3, 5].map((start) =>
+    Number.parseInt(hex.slice(start, start + 2), 16),
+  ) as Rgb;
+}
+
 /** `#rrggbb` か、`#rrggbb` の地に重ねる `rgb(r g b / a)` を読む。 */
 function readColor(color: string, background: string): Rgb {
-  const readHex = (hex: string) =>
-    [1, 3, 5].map((start) =>
-      Number.parseInt(hex.slice(start, start + 2), 16),
-    ) as Rgb;
   if (color.startsWith("#")) {
     return readHex(color);
   }

@@ -456,6 +456,44 @@ describe("手を離した後の操作", () => {
   );
 });
 
+describe("組になるテントが足りない木", () => {
+  // `describeViolation` は、この木だけが赤い盤面の一言を持たない。
+  test("木と同じ数を張ってこの木が赤くなるときは、いつもほかの決まりも破っていること", () => {
+    const { squares } = tentsTutorialBoard;
+    const treeCount = squares.filter((square) => square === "tree").length;
+    const placements: TentsPlacement[] = squares.map(() => null);
+    let onlyUnpairableCount = 0;
+    let completeCount = 0;
+
+    function pitch(fromCell: number, restCount: number): void {
+      const { unpairableTreeIndices, ...others } = findTentsRuleViolations(
+        tentsTutorialBoard,
+        placements,
+      );
+      // 張り足しても消えない赤があれば、その先はどれも「ほかの決まりも破った盤面」になる。
+      if (Object.values(others).some((indices) => indices.length > 0)) {
+        return;
+      }
+      if (restCount === 0) {
+        completeCount += 1;
+        onlyUnpairableCount += unpairableTreeIndices.length > 0 ? 1 : 0;
+        return;
+      }
+      for (let cell = fromCell; cell < squares.length; cell += 1) {
+        if (squares[cell] === "ground") {
+          placements[cell] = "tent";
+          pitch(cell + 1, restCount - 1);
+          placements[cell] = null;
+        }
+      }
+    }
+    pitch(0, treeCount);
+
+    expect(completeCount).toBeGreaterThan(0);
+    expect(onlyUnpairableCount).toBe(0);
+  });
+});
+
 describe("findTentsTutorialHint", () => {
   const cases = [
     ["何も足していないとき、外の数字で決まるマス", [], 21],

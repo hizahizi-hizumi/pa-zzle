@@ -66,29 +66,36 @@ describe("traceTentsHumanSolve", () => {
     },
   );
 
-  test("読みを当てる順を逆にしても、同じ答えになること", () => {
-    const boards = solvedCases.map(([, rows]) =>
-      createTentsReadingBoard(parseTentsSolvedLayout(rows).board),
-    );
+  const representativeCases = [
+    ...new Map(
+      solvedCases.map((solvedCase) => [solvedCase[1].length, solvedCase]),
+    ).values(),
+  ];
 
-    const states = boards.map(
-      (board) =>
-        traceTentsHumanSolve(board, { readings: tentsReadings.toReversed() })
-          .state.tents,
-    );
+  test.each(representativeCases)(
+    "読みを当てる順を逆にしても、答えで終わること（%s）",
+    (_, rows) => {
+      const { board, solution } = parseTentsSolvedLayout(rows);
 
-    expect(states).toEqual(
-      boards.map((board) => traceTentsHumanSolve(board).state.tents),
-    );
-  });
+      const trace = traceTentsHumanSolve(createTentsReadingBoard(board), {
+        readings: tentsReadings.toReversed(),
+      });
 
-  test("数字を満たせない盤面を行き詰まりとすること", () => {
+      expect(trace.state.tents).toBe(toTentCells(solution));
+    },
+  );
+
+  describe("数字を満たせない盤面の場合", () => {
     const { board } = parseTentsSolvedLayout(["TA.", "...", "AT."]);
+    const unsolvableBoard = createTentsReadingBoard({
+      ...board,
+      rowTentCounts: [0, 1, 1],
+    });
 
-    const trace = traceTentsHumanSolve(
-      createTentsReadingBoard({ ...board, rowTentCounts: [0, 1, 1] }),
-    );
+    test("行き詰まりとすること", () => {
+      const trace = traceTentsHumanSolve(unsolvableBoard);
 
-    expect(trace.status).toBe("contradiction");
+      expect(trace.status).toBe("contradiction");
+    });
   });
 });

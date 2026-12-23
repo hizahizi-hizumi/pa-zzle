@@ -177,10 +177,10 @@ describe("useTentsPlay", () => {
         createTentsSession(initial.problem, startedAt),
       );
       act(() => result.current.sweepGrass([0, 1, 2]));
-      act(() => result.current.sweepGrass([0, 1, 2, 3, 4]));
     });
 
-    test("木を通り抜けて空き地だけを草にし、新しく生えたマスを知らせること", () => {
+    test("さらに先へなぞると、木を通り抜けて空き地だけを草にし、新しく生えたマスを知らせること", () => {
+      act(() => result.current.sweepGrass([0, 1, 2, 3, 4]));
       const { operation } = result.current;
 
       expect(listTopRow()).toEqual(grownRow);
@@ -197,7 +197,7 @@ describe("useTentsPlay", () => {
       expect(listTopRow()).toEqual(["grass", ...emptyRow.slice(1)]);
       expect(operation).toMatchObject({
         type: "emptied",
-        cellIndices: [2, 4],
+        cellIndices: [2],
       });
     });
 
@@ -214,7 +214,15 @@ describe("useTentsPlay", () => {
       act(() => result.current.endSweep());
       act(() => result.current.sweepGrass([6]));
 
-      expect(listTopRow()).toEqual([...grownRow.slice(0, 6), "grass"]);
+      expect(listTopRow()).toEqual([
+        "grass",
+        null,
+        "grass",
+        null,
+        null,
+        null,
+        "grass",
+      ]);
     });
 
     test("取り消すと、なぞる前の盤面へ待ったを数えずに戻すこと", () => {
@@ -224,6 +232,33 @@ describe("useTentsPlay", () => {
       expect(listTopRow()).toEqual(emptyRow);
       expect(session.undoCount).toBe(0);
       expect(canUndo).toBe(false);
+    });
+  });
+
+  describe("なぞりの途中で開き直した場合", () => {
+    let result: HookResult;
+
+    beforeEach(() => {
+      const problemId = createProblemId(initial.identity);
+      const beforeReopening = renderRestoredPlay(
+        initial,
+        createTentsSession(initial.problem, startedAt),
+      );
+      act(() => beforeReopening.current.sweepGrass([0]));
+      cleanup();
+      result = renderHook(() =>
+        useTentsPlay(difficulty, initial, undefined, problemId),
+      ).result;
+    });
+
+    test("次のなぞりで、開き直す前に生えた草を残すこと", () => {
+      act(() => result.current.sweepGrass([6]));
+      const { cells } = result.current.board;
+
+      expect([cells[0]?.placement, cells[6]?.placement]).toEqual([
+        "grass",
+        "grass",
+      ]);
     });
   });
 

@@ -28,6 +28,7 @@ describe("createGoalFigure", () => {
     const tentCells = placements.flatMap((placement, cellIndex) =>
       placement === "tent" ? [cellIndex] : [],
     );
+
     expect(tentCells).toEqual([1, 3]);
   });
 

@@ -76,14 +76,12 @@ describe("問題集", () => {
       const { problem, workload } = toTentsPooledProblem(entry);
 
       const analysis = analyzeTentsDifficulty(problem);
+      const assessment = assessTentsDifficulty(analysis);
+      const analyzedWorkload =
+        analysis.status === "analyzed" && createTentsSolveWorkload(analysis);
 
-      expect(assessTentsDifficulty(analysis)).toMatchObject({
-        status: "classified",
-        difficulty,
-      });
-      expect(
-        analysis.status === "analyzed" && createTentsSolveWorkload(analysis),
-      ).toEqual(workload);
+      expect(assessment).toMatchObject({ status: "classified", difficulty });
+      expect(analyzedWorkload).toEqual(workload);
     },
   );
 });
@@ -104,8 +102,9 @@ describe("encodeTentsLayout", () => {
     const layout = parseTentsSolvedLayout(rows);
 
     const encoded = encodeTentsLayout(layout.board, layout.solution);
+    const decoded = decodeTentsLayout(rows.length, encoded);
 
-    expect(decodeTentsLayout(rows.length, encoded)).toEqual(layout);
+    expect(decoded).toEqual(layout);
   });
 });
 

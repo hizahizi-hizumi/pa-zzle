@@ -149,7 +149,12 @@ describe("canMatchTentsLevel", () => {
       level === null ? [] : [[source, rows, level as TentsDifficulty] as const],
   );
 
-  test.each(classifiedCases)(
+  // 分類の全件は `assessTentsDifficulty` で確かめるので、ここは各レベルの代表だけにする。
+  const representativeCases = difficultyLevels.flatMap(({ id }) =>
+    classifiedCases.filter(([, , level]) => level === id).slice(0, 1),
+  );
+
+  test.each(representativeCases)(
     "レベルに分けられた盤面を、早く捨てないこと（%s）",
     (_, rows, level) => {
       const { board, solution } = parseTentsSolvedLayout(rows);

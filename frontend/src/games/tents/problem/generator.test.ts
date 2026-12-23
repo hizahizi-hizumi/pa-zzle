@@ -24,9 +24,9 @@ function identityOf(
 }
 
 describe("generateTentsProblem", () => {
-  test("同じ identity から同じ問題を作ること", () => {
-    const identity = identityOf({});
+  const identity = identityOf({});
 
+  test("同じ identity から同じ問題を作ること", () => {
     const results = [1, 2].map(() => generateTentsProblem(identity));
 
     expect(results[1]).toEqual(results[0]);
