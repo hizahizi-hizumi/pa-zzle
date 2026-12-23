@@ -6,6 +6,7 @@ import {
 import { RecordedTentsResult } from "@/app/game-integration/tents/RecordedTentsResult";
 import { parseDifficultyLevel } from "@/games/difficulty";
 import pictogramSvg from "@/games/tents/assets/pictogram.svg?raw";
+import pictogramShowcaseSvg from "@/games/tents/assets/pictogram-showcase.svg?raw";
 import { TENTS_DISPLAY_NAME } from "@/games/tents/display-name";
 import {
   isTentsPlayRecord,
@@ -28,6 +29,7 @@ export const tentsCatalogEntry = {
   id: tentsPlayRecordDefinition.gameId,
   name: TENTS_DISPLAY_NAME,
   pictogramSvg,
+  pictogramShowcaseSvg,
   homePath: "/puzzles/tents",
   playPath: "/puzzles/tents/play/:problemId",
   playRecordDisplay: tentsPlayRecordDisplay,
