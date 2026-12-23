@@ -4,6 +4,7 @@ import {
   readKotobaAteRomaji,
 } from "@/games/kotoba-ate/puzzle/romaji";
 import { KOTOBA_ATE_WORD_LENGTH } from "@/games/kotoba-ate/puzzle/word";
+import { useReleasedButtonFocus } from "@/games/kotoba-ate/ui/keyboard/use-released-button-focus";
 
 type KotobaAteInputOptions = {
   draft: string;
@@ -67,6 +68,7 @@ export function useKotobaAteInput({
   onSubmit,
 }: KotobaAteInputOptions): KotobaAteInput {
   const [pendingRomaji, setPendingRomaji] = useState("");
+  const releaseButtonFocus = useReleasedButtonFocus(keyboardAreaRef, disabled);
 
   function discardPending() {
     setPendingRomaji("");
@@ -100,14 +102,17 @@ export function useKotobaAteInput({
   }
 
   function typeRomaji(letter: string) {
+    const { kana, pending } = readKotobaAteRomaji(pendingRomaji, letter);
     const full = draft.length >= KOTOBA_ATE_WORD_LENGTH;
     if (full) {
+      if (kana === "" && pending === "") {
+        return;
+      }
       onPrepareForKana();
       if (!draftReplaceable) {
         return;
       }
     }
-    const { kana, pending } = readKotobaAteRomaji(pendingRomaji, letter);
     const keptLength = full ? 0 : draft.length;
     const fills = keptLength + kana.length >= KOTOBA_ATE_WORD_LENGTH;
     setPendingRomaji(fills ? "" : pending);
@@ -137,6 +142,7 @@ export function useKotobaAteInput({
 
     if (event.key === "Backspace" || event.key === "Delete") {
       event.preventDefault();
+      releaseButtonFocus();
       erase();
       return;
     }
@@ -153,6 +159,7 @@ export function useKotobaAteInput({
     const letter = readRomajiLetter(event);
     if (letter !== null) {
       event.preventDefault();
+      releaseButtonFocus();
       typeRomaji(letter);
     }
   });

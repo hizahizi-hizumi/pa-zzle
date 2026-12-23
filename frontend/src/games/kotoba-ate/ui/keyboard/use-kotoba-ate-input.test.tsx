@@ -11,17 +11,19 @@ function renderInput({
   draft = "",
   draftReplaceable = false,
   disabled = false,
+  area = null,
 }: {
   draft?: string;
   draftReplaceable?: boolean;
   disabled?: boolean;
+  area?: HTMLElement | null;
 } = {}) {
   return renderHook(() =>
     useKotobaAteInput({
       draft,
       draftReplaceable,
       disabled,
-      keyboardAreaRef: { current: null },
+      keyboardAreaRef: { current: area },
       onPrepareForKana,
       onAppendKana,
       onEraseKana,
@@ -118,6 +120,22 @@ describe("useKotobaAteInput", () => {
     });
   });
 
+  describe("使えない言葉が残っていて、ローマ字にならない字を打った場合", () => {
+    beforeEach(() => {
+      input = renderInput({
+        draft: "か".repeat(KOTOBA_ATE_WORD_LENGTH),
+        draftReplaceable: true,
+      });
+    });
+
+    test("残っている言葉を空けないこと", () => {
+      pressKeys(["q"]);
+
+      expect(onPrepareForKana).not.toHaveBeenCalled();
+      expect(input.current.pendingRomaji).toBe("");
+    });
+  });
+
   describe("英字を1つ打ちかけている場合", () => {
     beforeEach(() => {
       input = renderInput({ draft: "か" });
@@ -194,6 +212,61 @@ describe("useKotobaAteInput", () => {
 
       expect(onAppendKana).not.toHaveBeenCalled();
       expect(onSubmit).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("プレイの中のボタンにフォーカスが残っている場合", () => {
+    let button: HTMLButtonElement;
+
+    beforeEach(() => {
+      const area = document.createElement("section");
+      button = document.createElement("button");
+      area.append(button);
+      document.body.append(area);
+      renderInput({ area });
+      button.focus();
+    });
+
+    test("文字を打つとフォーカスを外し、次の Enter で決定すること", () => {
+      fireEvent.keyDown(button, { key: "a" });
+      fireEvent.keyDown(document.activeElement!, { key: "Enter" });
+
+      expect(document.activeElement).toBe(document.body);
+      expect(onSubmit).toHaveBeenCalledOnce();
+    });
+
+    test("文字を打つまでは、Enter でそのボタンを押せること", () => {
+      fireEvent.keyDown(button, { key: "Enter" });
+
+      expect(document.activeElement).toBe(button);
+      expect(onSubmit).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("メニューを閉じて、開いたボタンにフォーカスが戻った場合", () => {
+    let button: HTMLButtonElement;
+
+    beforeEach(() => {
+      const area = document.createElement("section");
+      button = document.createElement("button");
+      area.append(button);
+      document.body.append(area);
+      renderInput({ area });
+    });
+
+    test("ポインターで開いていたら、フォーカスを外すこと", () => {
+      fireEvent.pointerDown(button);
+      act(() => button.focus());
+
+      expect(document.activeElement).toBe(document.body);
+    });
+
+    test("Tab で選んで開いていたら、フォーカスを残すこと", () => {
+      fireEvent.pointerDown(button);
+      fireEvent.keyDown(document.body, { key: "Tab" });
+      act(() => button.focus());
+
+      expect(document.activeElement).toBe(button);
     });
   });
 
