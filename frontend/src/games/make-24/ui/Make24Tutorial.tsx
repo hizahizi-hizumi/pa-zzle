@@ -19,7 +19,8 @@ import {
 import type { Make24Operator } from "@/games/make-24/puzzle/operator";
 import {
   canUndoMake24Tutorial,
-  MAKE_24_TUTORIAL_COMBINATION_COUNT,
+  getMake24TutorialProgressRatio,
+  MAKE_24_TUTORIAL_PROGRESS_STEP_COUNT,
   type Make24TutorialAction,
   type Make24TutorialBoardState,
   type Make24TutorialRuleId,
@@ -186,8 +187,8 @@ export function Make24Tutorial({
         violationSettled: true,
       })}
       phase={phase}
-      progress={boardState.history.length / MAKE_24_TUTORIAL_COMBINATION_COUNT}
-      progressStepCount={MAKE_24_TUTORIAL_COMBINATION_COUNT}
+      progress={getMake24TutorialProgressRatio(boardState)}
+      progressStepCount={MAKE_24_TUTORIAL_PROGRESS_STEP_COUNT}
       finish={finish}
       renderBoard={renderBoard}
       onIntroEnd={() => setProgress(finishTutorialIntro)}
