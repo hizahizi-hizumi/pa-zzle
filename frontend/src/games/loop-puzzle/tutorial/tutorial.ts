@@ -152,7 +152,7 @@ const steps: readonly LoopPuzzleTutorialStep[] = [
       edge: 37,
       message: {
         headline: "2の右に柵を立てても上が0と1に囲まれて行き止まりになります",
-        detail: "2の残りの3か所のうち2か所に柵を立てます",
+        detail: "右は空けて2のまわりに柵を2つ立てます",
       },
     },
   },
@@ -171,11 +171,15 @@ export function listLoopPuzzleTutorialRemainingTargets(
   );
 }
 
-/** 選ばせる所。引き終えた組の辺と、引かない所に付けた × は除く。 */
+/** 選ばせる所。引き終えた組の辺、引かない所に付けた ×、引かないわけを言っている辺は除く。 */
 export function listLoopPuzzleTutorialSelectableEdges(
-  { choices }: LoopPuzzleTutorialStep,
-  { session: { puzzleState } }: LoopPuzzleTutorialBoardState,
+  { choices, offStep }: LoopPuzzleTutorialStep,
+  {
+    session: { puzzleState },
+    offStep: offStepExplained,
+  }: LoopPuzzleTutorialBoardState,
 ): number[] {
+  const explainedEdge = offStepExplained ? offStep?.edge : undefined;
   return choices
     .filter(({ targets }) =>
       targets.some((edge) => puzzleState[edge] !== "line"),
@@ -183,8 +187,9 @@ export function listLoopPuzzleTutorialSelectableEdges(
     .flatMap(({ targets, candidateEdges }) =>
       candidateEdges.filter(
         (edge) =>
-          puzzleState[edge] === null ||
-          (puzzleState[edge] === "cross" && targets.includes(edge)),
+          edge !== explainedEdge &&
+          (puzzleState[edge] === null ||
+            (puzzleState[edge] === "cross" && targets.includes(edge))),
       ),
     );
 }
@@ -364,7 +369,7 @@ export function findLoopPuzzleTutorialStepHint(
     : {
         edge,
         message: {
-          headline: step.message.headline,
+          headline: describeLoopPuzzleTutorialStep(step, state).headline,
           detail: describeLineToDraw(state.session.puzzleState, edge),
         },
       };

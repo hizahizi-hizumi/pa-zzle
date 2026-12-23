@@ -107,8 +107,11 @@ export function LoopPuzzleTutorial({
     useState<LoopPuzzleEdgeStates | null>(null);
   const [hintedEdgeStates, setHintedEdgeStates] =
     useState<LoopPuzzleEdgeStates | null>(null);
-  const [idleEdgeStates, setIdleEdgeStates] =
-    useState<LoopPuzzleEdgeStates | null>(null);
+  /** 断った手からも測り直すため、盤面と一緒に、断った手の番号を持つ。 */
+  const [idleMoment, setIdleMoment] = useState<{
+    edgeStates: LoopPuzzleEdgeStates;
+    recallId: number | null;
+  } | null>(null);
   const [recallId, setRecallId] = useState<number | null>(null);
   const [lingeringStep, setLingeringStep] =
     useState<LoopPuzzleTutorialStep | null>(null);
@@ -139,7 +142,9 @@ export function LoopPuzzleTutorial({
     : null;
   const choosing = step?.kind === "choose" && !violated;
   const stepHint =
-    choosing && idleEdgeStates === puzzleState
+    choosing &&
+    idleMoment?.edgeStates === puzzleState &&
+    idleMoment.recallId === recallId
       ? findLoopPuzzleTutorialStepHint(step, boardState)
       : null;
 
@@ -170,11 +175,11 @@ export function LoopPuzzleTutorial({
       return;
     }
     const timer = window.setTimeout(
-      () => setIdleEdgeStates(puzzleState),
+      () => setIdleMoment({ edgeStates: puzzleState, recallId }),
       IDLE_HINT_DELAY_MS,
     );
     return () => window.clearTimeout(timer);
-  }, [open, puzzleState, choosing]);
+  }, [open, puzzleState, recallId, choosing]);
 
   function updateProgress(
     update: (current: LoopPuzzleTutorialProgress) => LoopPuzzleTutorialProgress,
@@ -215,7 +220,7 @@ export function LoopPuzzleTutorial({
   function restart(): void {
     setSettledEdgeStates(null);
     setHintedEdgeStates(null);
-    setIdleEdgeStates(null);
+    setIdleMoment(null);
     setRecallId(null);
     setLingeringStep(null);
     updateProgress(() => startTutorial(loopPuzzleTutorial));
@@ -327,7 +332,7 @@ export function LoopPuzzleTutorial({
     if (fixEdge === null && lingeringStep !== null) {
       return lingeringStep.message;
     }
-    if (stepHint !== null && !boardState.offStep) {
+    if (stepHint !== null) {
       return stepHint.message;
     }
     return step !== null && !violationSettled
