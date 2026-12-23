@@ -79,7 +79,22 @@ describe("runScreenTransition", () => {
     });
 
     describe("動きを減らす設定の場合", () => {
+      let calls: string[];
+      const carrier = {
+        before() {
+          calls.push("before");
+        },
+        withoutMotion() {
+          calls.push("withoutMotion");
+        },
+      };
+
+      function recordNavigate() {
+        calls.push("navigate");
+      }
+
       beforeEach(() => {
+        calls = [];
         stubReducedMotion(true);
       });
 
@@ -88,6 +103,12 @@ describe("runScreenTransition", () => {
 
         expect(navigate).toHaveBeenCalledOnce();
         expect(startViewTransition).not.toHaveBeenCalled();
+      });
+
+      test("行き来の前に、動きを見せないことを運び手へ知らせること", async () => {
+        await runScreenTransition("close", recordNavigate, carrier);
+
+        expect(calls).toEqual(["withoutMotion", "navigate"]);
       });
     });
 
@@ -161,6 +182,39 @@ describe("runScreenTransition", () => {
         );
 
         expect(steps).toEqual(["before", "navigate", "after"]);
+      });
+
+      describe("画面を入れ替える動きが続いている場合", () => {
+        let finishSwap: () => void;
+
+        beforeEach(() => {
+          const finished = new Promise<void>((resolve) => {
+            finishSwap = resolve;
+          });
+          Object.defineProperty(document, "startViewTransition", {
+            configurable: true,
+            value: (update: () => Promise<void>): ViewTransitionStub => ({
+              ready: Promise.resolve(),
+              finished,
+              updateCallbackDone: update(),
+              skipTransition: vi.fn(),
+            }),
+          });
+        });
+
+        test("入れ替えが終わってから、運ぶものへ終わりを知らせること", async () => {
+          await runScreenTransition("close", navigate, {
+            async after(screensSwapped) {
+              await screensSwapped;
+              steps.push("swapped");
+            },
+          });
+          const stepsBeforeSwap = [...steps];
+          finishSwap();
+          await vi.waitFor(() => expect(steps).toEqual(["swapped"]));
+
+          expect(stepsBeforeSwap).toEqual([]);
+        });
       });
 
       describe("動きの途中に重ねて行き来が起きた場合", () => {

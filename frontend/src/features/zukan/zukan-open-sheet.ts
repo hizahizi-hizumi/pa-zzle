@@ -4,6 +4,7 @@ import {
   getZukanProblemStatus,
   type ZukanDifficultySection,
   type ZukanGameSource,
+  type ZukanProblem,
   type ZukanProblemStatus,
 } from "@/features/zukan/zukan-collection";
 import {
@@ -95,20 +96,48 @@ export function findZukanOpenSheet(
   };
 }
 
+function findSheetProblem(
+  zukan: GameZukan,
+  difficulty: string,
+  index: number,
+): { section: ZukanDifficultySection; problem: ZukanProblem } | null {
+  const section = zukan.sections.find(
+    (candidate) => candidate.difficulty === difficulty,
+  );
+  const problem = section?.problems[index];
+  return section === undefined || problem === undefined
+    ? null
+    : { section, problem };
+}
+
+export function hasZukanProblemChanged(
+  zukan: GameZukan,
+  lastViewed: ZukanViewedStatuses | null,
+  difficulty: string,
+  index: number,
+): boolean {
+  const found = findSheetProblem(zukan, difficulty, index);
+  if (found === null) {
+    return false;
+  }
+  const changes = findZukanChanges(zukan, lastViewed).byDifficulty;
+  return (
+    changes[found.section.difficulty]?.has(found.problem.problemId) === true
+  );
+}
+
 export function markZukanProblemViewed(
   zukan: GameZukan,
   lastViewed: ZukanViewedStatuses | null,
   difficulty: string,
   index: number,
 ): ZukanViewedStatuses | null {
-  const section = zukan.sections.find(
-    (candidate) => candidate.difficulty === difficulty,
-  );
-  const problem = section?.problems[index];
+  const found = findSheetProblem(zukan, difficulty, index);
   // 前回の状態がないまま1問だけを保存すると、ほかの解いた問題がすべて変化として扱われるため、書かせない。
-  if (lastViewed === null || section === undefined || problem === undefined) {
+  if (lastViewed === null || found === null) {
     return null;
   }
+  const { section, problem } = found;
   const status = getZukanProblemStatus(problem);
   if (status === "untouched") {
     return null;

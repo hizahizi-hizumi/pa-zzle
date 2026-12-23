@@ -55,19 +55,19 @@ function withFrameMotion(
 ): ScreenTransitionCarrier {
   let restoreContent: (() => void) | undefined;
   return {
+    ...carrier,
     async before() {
       restoreContent = undefined;
       if (MEASURES_FRAME_BEFORE.has(kind)) measureFrame();
       await carrier.before?.();
       if (LEAVES_CONTENT_FIRST.has(kind)) restoreContent = await leaveContent();
     },
-    after() {
+    after(screensSwapped) {
       restoreContent?.();
-      const carried = carrier.after?.();
+      const carried = carrier.after?.(screensSwapped);
       if (!MEASURES_FRAME_BEFORE.has(kind)) measureFrame();
       return carried;
     },
-    skip: carrier.skip,
   };
 }
 
