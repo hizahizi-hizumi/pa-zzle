@@ -6,6 +6,7 @@ import {
 import { ExpressionLine } from "@/games/make-24/ui/board/ExpressionLine";
 import { Make24NumberFace } from "@/games/make-24/ui/board/Make24Ingot/Make24NumberFace";
 import { MetalBarShape } from "@/games/make-24/ui/board/MetalBarShape";
+import { MetalBarSheen } from "@/games/make-24/ui/board/MetalBarSheen";
 
 export type Make24IngotTone = "silver" | "cold" | "hot";
 
@@ -22,7 +23,7 @@ const ingotSize = {
 const EXPRESSION_FONT_SIZE = 4.8;
 const EXPRESSION_WIDTH = 35.5;
 
-/** 数を刻んだ地金。`data-ingot-*` の要素は、溶け合う動きと知らせの動きが掴む。 */
+/** 数を刻んだ地金。`data-ingot-*` の要素は、溶け合う動き・知らせの動き・完成演出が掴む。 */
 export function Make24Ingot({ card, tone }: Make24IngotProps) {
   return (
     <span
@@ -37,6 +38,7 @@ export function Make24Ingot({ card, tone }: Make24IngotProps) {
       <span data-ingot-molten className="absolute inset-0 opacity-0">
         <MetalBarShape size={ingotSize} tone="molten" />
       </span>
+      <MetalBarSheen size={ingotSize} />
       <span
         data-ingot-number
         className="absolute inset-0 flex flex-col items-center justify-center gap-[0.7cqw] font-sans text-(--workshop-ink) [text-shadow:0_0.3cqw_0_var(--workshop-ink-edge)]"

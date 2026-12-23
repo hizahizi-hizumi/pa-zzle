@@ -3,6 +3,8 @@ import { type ReactNode, useLayoutEffect, useRef } from "react";
 import {
   getMake24IngotRect,
   getMake24MoveTransform,
+  MAKE_24_INGOT_HEIGHT,
+  MAKE_24_INGOT_WIDTH,
   make24MoldRect,
 } from "@/games/make-24/ui/board/board-geometry";
 import {
@@ -10,6 +12,7 @@ import {
   CLEAR_FILL_MS,
   CLEAR_FILL_START_MS,
   CLEAR_GOLD_START_MS,
+  CLEAR_HANDOVER_MS,
   CLEAR_HOLD_MS,
   CLEAR_REDUCED_MOTION_HOLD_MS,
   CLEAR_SHINE_MS,
@@ -31,24 +34,22 @@ type ClearPart = {
 };
 
 function listIngotParts(cardIndex: number): ClearPart[] {
-  const toMold = getMake24MoveTransform(
-    getMake24IngotRect(cardIndex),
-    make24MoldRect,
-  );
+  const ingotRect = getMake24IngotRect(cardIndex);
+  const inMold = `${getMake24MoveTransform(ingotRect, make24MoldRect)} scale(${make24MoldRect.height / ingotRect.height})`;
   const travelStart =
     CLEAR_TRAVEL_START_MS / (CLEAR_TRAVEL_START_MS + CLEAR_TRAVEL_DURATION_MS);
   return [
     {
       selector: "[data-finished-ingot]",
       keyframes: [
-        { transform: "translate(0, 0)", opacity: 1 },
+        { transform: "translate(0, 0) scale(1)", opacity: 1 },
         {
-          transform: "translate(0, 0)",
+          transform: "translate(0, 0) scale(1)",
           opacity: 1,
           offset: travelStart,
           easing: MOTION_EASING.standard,
         },
-        { transform: toMold, opacity: 1 },
+        { transform: inMold, opacity: 1 },
       ],
       timing: { duration: CLEAR_TRAVEL_START_MS + CLEAR_TRAVEL_DURATION_MS },
     },
@@ -73,20 +74,71 @@ function listIngotParts(cardIndex: number): ClearPart[] {
   ];
 }
 
+/** 鋳型の高さに縮んだ地金が、鋳型の両端まで広がるのに要る片側の幅。鋳型の幅に対する割合。 */
+const fillInset =
+  (1 -
+    (MAKE_24_INGOT_WIDTH * make24MoldRect.height) /
+      MAKE_24_INGOT_HEIGHT /
+      make24MoldRect.width) /
+  2;
+
+const fillTiming = {
+  delay: CLEAR_FILL_START_MS,
+  duration: CLEAR_FILL_MS,
+  easing: MOTION_EASING.enter,
+  fill: "backwards",
+} as const satisfies KeyframeAnimationOptions;
+
 // 動きは終わった後に残さない。最後の姿は、鋳型に収まった金の延べ棒の見た目と同じにする。
 const goldParts: readonly ClearPart[] = [
   {
+    // 縮んだ地金の下で先に現し、入れ替わりに隙間を作らない。
     selector: "[data-gold-bar]",
+    keyframes: [{ opacity: 0 }, { opacity: 0 }],
+    timing: { duration: CLEAR_FILL_START_MS - CLEAR_HANDOVER_MS },
+  },
+  {
+    selector: '[data-gold-half="left"]',
     keyframes: [
-      { clipPath: "inset(0 50% 0 50%)" },
-      { clipPath: "inset(0 0% 0 0%)" },
+      { transform: `translateX(${fillInset * 100}%)` },
+      { transform: "translateX(0)" },
     ],
-    timing: {
-      delay: CLEAR_FILL_START_MS,
-      duration: CLEAR_FILL_MS,
-      easing: MOTION_EASING.enter,
-      fill: "backwards",
-    },
+    timing: fillTiming,
+  },
+  {
+    selector: '[data-gold-half="right"]',
+    keyframes: [
+      { transform: `translateX(${fillInset * -100}%)` },
+      { transform: "translateX(0)" },
+    ],
+    timing: fillTiming,
+  },
+  {
+    selector: "[data-gold-sheen]",
+    keyframes: [
+      {
+        transform: `translateX(${fillInset * 100}%) scaleX(${1 - fillInset * 2})`,
+      },
+      { transform: "translateX(0) scaleX(1)" },
+    ],
+    timing: fillTiming,
+  },
+  // 数と式は、縮んだ地金の字と重なる大きさから、延べ棒の刻印の大きさへ続けて動かす。
+  {
+    selector: "[data-gold-number]",
+    keyframes: [
+      { transform: "translateY(14%) scale(1.19)" },
+      { transform: "translateY(0) scale(1)" },
+    ],
+    timing: fillTiming,
+  },
+  {
+    selector: "[data-gold-expression]",
+    keyframes: [
+      { transform: "translateY(11%) scale(0.61)" },
+      { transform: "translateY(0) scale(1)" },
+    ],
+    timing: fillTiming,
   },
   {
     selector: "[data-gold-molten]",
@@ -95,15 +147,6 @@ const goldParts: readonly ClearPart[] = [
       delay: CLEAR_GOLD_START_MS,
       duration: CLEAR_COOL_MS,
       easing: MOTION_EASING.standard,
-      fill: "backwards",
-    },
-  },
-  {
-    selector: "[data-gold-stamp]",
-    keyframes: [{ opacity: 0 }, { opacity: 1 }],
-    timing: {
-      delay: CLEAR_GOLD_START_MS + CLEAR_COOL_MS / 4,
-      duration: CLEAR_COOL_MS / 2,
       fill: "backwards",
     },
   },
@@ -166,10 +209,10 @@ export function Make24ClearAnimation({
           ...(ingot ? listIngotParts(Number(ingot.dataset.finishedIngot)) : []),
           ...goldParts,
         ];
-        return parts.flatMap(
-          ({ selector, keyframes, timing }) =>
-            container?.querySelector(selector)?.animate?.(keyframes, timing) ??
-            [],
+        return parts.flatMap(({ selector, keyframes, timing }) =>
+          Array.from(container?.querySelectorAll(selector) ?? []).flatMap(
+            (element) => element.animate?.(keyframes, timing) ?? [],
+          ),
         );
       },
       completion: { type: "after-animations", holdMs: CLEAR_HOLD_MS },
