@@ -1,0 +1,1765 @@
+{
+  "about": "導入調査の調査コード packing_puzzle_difficulty.py の移植の期待値（packing_puzzle_difficulty.expected.json）から写した値。候補ごとの採否、答えの格子、答えの数を数える探索の局面の数。答えの格子の記号は、左上から出た順に付け直した。",
+  "cases": [
+    {
+      "seed": "packing-puzzle-1-0",
+      "conditions": {
+        "rowCount": 5,
+        "columnCount": 5,
+        "closedCellCount": 2,
+        "holeCount": 0
+      },
+      "outcome": "single-solution",
+      "grid": "AABBB/ACBD#/ACBDD/ACBDD/#CCCD",
+      "solutionNodeCount": 10
+    },
+    {
+      "seed": "packing-puzzle-1-1",
+      "conditions": {
+        "rowCount": 6,
+        "columnCount": 5,
+        "closedCellCount": 3,
+        "holeCount": 0
+      },
+      "outcome": "invalid"
+    },
+    {
+      "seed": "packing-puzzle-1-2",
+      "conditions": {
+        "rowCount": 5,
+        "columnCount": 5,
+        "closedCellCount": 2,
+        "holeCount": 1
+      },
+      "outcome": "single-solution",
+      "grid": "ABBBB/AABC#/AD#CE/DDCCE/DCCEE",
+      "solutionNodeCount": 12
+    },
+    {
+      "seed": "packing-puzzle-1-3",
+      "conditions": {
+        "rowCount": 6,
+        "columnCount": 5,
+        "closedCellCount": 3,
+        "holeCount": 1
+      },
+      "outcome": "invalid"
+    },
+    {
+      "seed": "packing-puzzle-1-4",
+      "conditions": {
+        "rowCount": 5,
+        "columnCount": 5,
+        "closedCellCount": 2,
+        "holeCount": 2
+      },
+      "outcome": "single-solution",
+      "grid": "AAABB/AC#BB/ACCCB/ACC#B/DDDDD",
+      "solutionNodeCount": 10
+    },
+    {
+      "seed": "packing-puzzle-1-5",
+      "conditions": {
+        "rowCount": 6,
+        "columnCount": 5,
+        "closedCellCount": 3,
+        "holeCount": 2
+      },
+      "outcome": "single-solution",
+      "grid": "AAAAB/CCB#B/CCBBB/CD#EE/DDEEE/DDD#E",
+      "solutionNodeCount": 13
+    },
+    {
+      "seed": "packing-puzzle-1-6",
+      "conditions": {
+        "rowCount": 5,
+        "columnCount": 5,
+        "closedCellCount": 4,
+        "holeCount": 0
+      },
+      "outcome": "invalid"
+    },
+    {
+      "seed": "packing-puzzle-1-7",
+      "conditions": {
+        "rowCount": 6,
+        "columnCount": 5,
+        "closedCellCount": 4,
+        "holeCount": 0
+      },
+      "outcome": "single-solution",
+      "grid": "AABBB/CADBB/CADDB/CCDD#/CEEE#/C##EE",
+      "solutionNodeCount": 10
+    },
+    {
+      "seed": "packing-puzzle-1-8",
+      "conditions": {
+        "rowCount": 5,
+        "columnCount": 5,
+        "closedCellCount": 4,
+        "holeCount": 1
+      },
+      "outcome": "single-solution",
+      "grid": "AAAAA/##B#A/BBB#C/BDDDC/DDDCC",
+      "solutionNodeCount": 6
+    },
+    {
+      "seed": "packing-puzzle-1-9",
+      "conditions": {
+        "rowCount": 6,
+        "columnCount": 5,
+        "closedCellCount": 4,
+        "holeCount": 1
+      },
+      "outcome": "invalid"
+    },
+    {
+      "seed": "packing-puzzle-1-10",
+      "conditions": {
+        "rowCount": 5,
+        "columnCount": 5,
+        "closedCellCount": 4,
+        "holeCount": 2
+      },
+      "outcome": "single-solution",
+      "grid": "AABBC/AAB#C/AAB#C/#D#CC/DDDDC",
+      "solutionNodeCount": 6
+    },
+    {
+      "seed": "packing-puzzle-1-11",
+      "conditions": {
+        "rowCount": 6,
+        "columnCount": 5,
+        "closedCellCount": 4,
+        "holeCount": 2
+      },
+      "outcome": "single-solution",
+      "grid": "AAABB/CAA#B/C#BBB/C#DDD/CCDE#/CEEEE",
+      "solutionNodeCount": 14
+    },
+    {
+      "seed": "packing-puzzle-1-12",
+      "conditions": {
+        "rowCount": 5,
+        "columnCount": 5,
+        "closedCellCount": 5,
+        "holeCount": 0
+      },
+      "outcome": "single-solution",
+      "grid": "####A/BBAAA/BBAAC/DDCCC/DDD#C",
+      "solutionNodeCount": 4
+    },
+    {
+      "seed": "packing-puzzle-1-13",
+      "conditions": {
+        "rowCount": 6,
+        "columnCount": 5,
+        "closedCellCount": 6,
+        "holeCount": 0
+      },
+      "outcome": "invalid"
+    },
+    {
+      "seed": "packing-puzzle-1-14",
+      "conditions": {
+        "rowCount": 5,
+        "columnCount": 5,
+        "closedCellCount": 5,
+        "holeCount": 1
+      },
+      "outcome": "invalid"
+    },
+    {
+      "seed": "packing-puzzle-1-15",
+      "conditions": {
+        "rowCount": 6,
+        "columnCount": 5,
+        "closedCellCount": 6,
+        "holeCount": 1
+      },
+      "outcome": "single-solution",
+      "grid": "AAAAB/#ABBB/##CB#/#CCB#/DDCEE/DDEEE",
+      "solutionNodeCount": 11
+    },
+    {
+      "seed": "packing-puzzle-1-16",
+      "conditions": {
+        "rowCount": 5,
+        "columnCount": 5,
+        "closedCellCount": 5,
+        "holeCount": 2
+      },
+      "outcome": "single-solution",
+      "grid": "AABBB/#AACB/##CCC/#D#CC/DDDDD",
+      "solutionNodeCount": 4
+    },
+    {
+      "seed": "packing-puzzle-1-17",
+      "conditions": {
+        "rowCount": 6,
+        "columnCount": 5,
+        "closedCellCount": 6,
+        "holeCount": 2
+      },
+      "outcome": "single-solution",
+      "grid": "##ABB/AAABB/CCCCC/##C#D/#EEDD/EEEDD",
+      "solutionNodeCount": 9
+    },
+    {
+      "seed": "packing-puzzle-1-18",
+      "conditions": {
+        "rowCount": 5,
+        "columnCount": 5,
+        "closedCellCount": 2,
+        "holeCount": 0
+      },
+      "outcome": "single-solution",
+      "grid": "ABBBB/AACBC/#ACCC/DDEEC/DD#EE",
+      "solutionNodeCount": 8
+    },
+    {
+      "seed": "packing-puzzle-1-19",
+      "conditions": {
+        "rowCount": 6,
+        "columnCount": 5,
+        "closedCellCount": 3,
+        "holeCount": 0
+      },
+      "outcome": "invalid"
+    },
+    {
+      "seed": "packing-puzzle-1-20",
+      "conditions": {
+        "rowCount": 5,
+        "columnCount": 5,
+        "closedCellCount": 2,
+        "holeCount": 1
+      },
+      "outcome": "single-solution",
+      "grid": "AAAAA/#ABBB/CC#BD/CCBBD/CDDDD",
+      "solutionNodeCount": 11
+    },
+    {
+      "seed": "packing-puzzle-1-21",
+      "conditions": {
+        "rowCount": 6,
+        "columnCount": 5,
+        "closedCellCount": 3,
+        "holeCount": 1
+      },
+      "outcome": "single-solution",
+      "grid": "AAAAB/#ABBB/CABDD/CCB#D/CEE#D/CEEED",
+      "solutionNodeCount": 11
+    },
+    {
+      "seed": "packing-puzzle-1-22",
+      "conditions": {
+        "rowCount": 5,
+        "columnCount": 5,
+        "closedCellCount": 2,
+        "holeCount": 2
+      },
+      "outcome": "invalid"
+    },
+    {
+      "seed": "packing-puzzle-1-23",
+      "conditions": {
+        "rowCount": 6,
+        "columnCount": 5,
+        "closedCellCount": 3,
+        "holeCount": 2
+      },
+      "outcome": "single-solution",
+      "grid": "ABBBC/AAABC/A#BBC/DD##C/DDEEC/EEEEC",
+      "solutionNodeCount": 9
+    },
+    {
+      "seed": "packing-puzzle-1-24",
+      "conditions": {
+        "rowCount": 5,
+        "columnCount": 5,
+        "closedCellCount": 4,
+        "holeCount": 0
+      },
+      "outcome": "single-solution",
+      "grid": "AAAAB/#CBBB/#CBB#/CCDDD/CDD#D",
+      "solutionNodeCount": 5
+    },
+    {
+      "seed": "packing-puzzle-1-30",
+      "conditions": {
+        "rowCount": 5,
+        "columnCount": 5,
+        "closedCellCount": 5,
+        "holeCount": 0
+      },
+      "outcome": "single-solution",
+      "grid": "ABBB#/ABCC#/ADDCC/AD##C/ADD#C",
+      "solutionNodeCount": 6
+    },
+    {
+      "seed": "packing-puzzle-1-32",
+      "conditions": {
+        "rowCount": 5,
+        "columnCount": 5,
+        "closedCellCount": 5,
+        "holeCount": 1
+      },
+      "outcome": "single-solution",
+      "grid": "AABBB/#AB#B/#AC#B/DDCCC/DD#CC",
+      "solutionNodeCount": 4
+    },
+    {
+      "seed": "packing-puzzle-2-0",
+      "conditions": {
+        "rowCount": 6,
+        "columnCount": 5,
+        "closedCellCount": 3,
+        "holeCount": 0
+      },
+      "outcome": "single-solution",
+      "grid": "AABCC/AABCC/BBBC#/DDB##/DEEEE/DDDEE",
+      "solutionNodeCount": 24
+    },
+    {
+      "seed": "packing-puzzle-2-1",
+      "conditions": {
+        "rowCount": 6,
+        "columnCount": 6,
+        "closedCellCount": 4,
+        "holeCount": 0
+      },
+      "outcome": "invalid"
+    },
+    {
+      "seed": "packing-puzzle-2-2",
+      "conditions": {
+        "rowCount": 6,
+        "columnCount": 5,
+        "closedCellCount": 3,
+        "holeCount": 1
+      },
+      "outcome": "single-solution",
+      "grid": "#AAAA/BBBAA/CBBBD/C#DDD/C#DED/CCEEE",
+      "solutionNodeCount": 13
+    },
+    {
+      "seed": "packing-puzzle-2-3",
+      "conditions": {
+        "rowCount": 6,
+        "columnCount": 6,
+        "closedCellCount": 4,
+        "holeCount": 1
+      },
+      "outcome": "invalid"
+    },
+    {
+      "seed": "packing-puzzle-2-4",
+      "conditions": {
+        "rowCount": 6,
+        "columnCount": 5,
+        "closedCellCount": 3,
+        "holeCount": 2
+      },
+      "outcome": "single-solution",
+      "grid": "AABBB/AAA#B/ACCDB/#CDDD/CC#ED/CEEEE",
+      "solutionNodeCount": 7
+    },
+    {
+      "seed": "packing-puzzle-2-5",
+      "conditions": {
+        "rowCount": 6,
+        "columnCount": 6,
+        "closedCellCount": 4,
+        "holeCount": 2
+      },
+      "outcome": "single-solution",
+      "grid": "ABBBCC/AB#B#C/AA#BDC/AADDDD/EEFFFF/EEE#FF",
+      "solutionNodeCount": 29
+    },
+    {
+      "seed": "packing-puzzle-2-6",
+      "conditions": {
+        "rowCount": 6,
+        "columnCount": 5,
+        "closedCellCount": 4,
+        "holeCount": 0
+      },
+      "outcome": "invalid"
+    },
+    {
+      "seed": "packing-puzzle-2-7",
+      "conditions": {
+        "rowCount": 6,
+        "columnCount": 6,
+        "closedCellCount": 5,
+        "holeCount": 0
+      },
+      "outcome": "single-solution",
+      "grid": "AAA#BB/CAA#BB/CCDDBB/CEEDFF/CE#DF#/EE#FFF",
+      "solutionNodeCount": 15
+    },
+    {
+      "seed": "packing-puzzle-2-8",
+      "conditions": {
+        "rowCount": 6,
+        "columnCount": 5,
+        "closedCellCount": 4,
+        "holeCount": 1
+      },
+      "outcome": "single-solution",
+      "grid": "AABBC/AABCC/DDBCC/DD##C/DEEEE/DEE##",
+      "solutionNodeCount": 14
+    },
+    {
+      "seed": "packing-puzzle-2-9",
+      "conditions": {
+        "rowCount": 6,
+        "columnCount": 6,
+        "closedCellCount": 5,
+        "holeCount": 1
+      },
+      "outcome": "invalid"
+    },
+    {
+      "seed": "packing-puzzle-2-10",
+      "conditions": {
+        "rowCount": 6,
+        "columnCount": 5,
+        "closedCellCount": 4,
+        "holeCount": 2
+      },
+      "outcome": "invalid"
+    },
+    {
+      "seed": "packing-puzzle-2-11",
+      "conditions": {
+        "rowCount": 6,
+        "columnCount": 6,
+        "closedCellCount": 5,
+        "holeCount": 2
+      },
+      "outcome": "single-solution",
+      "grid": "AA##BB/AA#CBB/CCCCDB/EEC#DB/E#DDDF/EEEFFF",
+      "solutionNodeCount": 29
+    },
+    {
+      "seed": "packing-puzzle-2-12",
+      "conditions": {
+        "rowCount": 6,
+        "columnCount": 5,
+        "closedCellCount": 6,
+        "holeCount": 0
+      },
+      "outcome": "single-solution",
+      "grid": "A#BBB/AABB#/AACB#/ACCC#/#CCDD/#DDDD",
+      "solutionNodeCount": 5
+    },
+    {
+      "seed": "packing-puzzle-2-13",
+      "conditions": {
+        "rowCount": 6,
+        "columnCount": 6,
+        "closedCellCount": 7,
+        "holeCount": 0
+      },
+      "outcome": "single-solution",
+      "grid": "AAABBB/#AACB#/##ACB#/#DCCC#/DDDCEE/DDEEEE",
+      "solutionNodeCount": 6
+    },
+    {
+      "seed": "packing-puzzle-2-14",
+      "conditions": {
+        "rowCount": 6,
+        "columnCount": 5,
+        "closedCellCount": 6,
+        "holeCount": 1
+      },
+      "outcome": "invalid"
+    },
+    {
+      "seed": "packing-puzzle-2-15",
+      "conditions": {
+        "rowCount": 6,
+        "columnCount": 6,
+        "closedCellCount": 7,
+        "holeCount": 1
+      },
+      "outcome": "invalid"
+    },
+    {
+      "seed": "packing-puzzle-2-16",
+      "conditions": {
+        "rowCount": 6,
+        "columnCount": 5,
+        "closedCellCount": 6,
+        "holeCount": 2
+      },
+      "outcome": "single-solution",
+      "grid": "AA##B/AAA#B/A#BBB/CC##B/DCCEE/DDDEE",
+      "solutionNodeCount": 9
+    },
+    {
+      "seed": "packing-puzzle-2-17",
+      "conditions": {
+        "rowCount": 6,
+        "columnCount": 6,
+        "closedCellCount": 7,
+        "holeCount": 2
+      },
+      "outcome": "single-solution",
+      "grid": "A###BB/A#CDDB/A#CCDB/AECCDD/AEFF#D/EEFFF#",
+      "solutionNodeCount": 13
+    },
+    {
+      "seed": "packing-puzzle-2-18",
+      "conditions": {
+        "rowCount": 6,
+        "columnCount": 5,
+        "closedCellCount": 3,
+        "holeCount": 0
+      },
+      "outcome": "single-solution",
+      "grid": "A##BB/A#BBB/AAABC/ADDDC/EEDCC/EEDCC",
+      "solutionNodeCount": 6
+    },
+    {
+      "seed": "packing-puzzle-2-19",
+      "conditions": {
+        "rowCount": 6,
+        "columnCount": 6,
+        "closedCellCount": 4,
+        "holeCount": 0
+      },
+      "outcome": "invalid"
+    },
+    {
+      "seed": "packing-puzzle-2-20",
+      "conditions": {
+        "rowCount": 6,
+        "columnCount": 5,
+        "closedCellCount": 3,
+        "holeCount": 1
+      },
+      "outcome": "invalid"
+    },
+    {
+      "seed": "packing-puzzle-2-21",
+      "conditions": {
+        "rowCount": 6,
+        "columnCount": 6,
+        "closedCellCount": 4,
+        "holeCount": 1
+      },
+      "outcome": "invalid"
+    },
+    {
+      "seed": "packing-puzzle-2-22",
+      "conditions": {
+        "rowCount": 6,
+        "columnCount": 5,
+        "closedCellCount": 3,
+        "holeCount": 2
+      },
+      "outcome": "single-solution",
+      "grid": "ABBBB/AAA#B/ACDDB/CCEDD/CCE#E/C#EEE",
+      "solutionNodeCount": 14
+    },
+    {
+      "seed": "packing-puzzle-2-23",
+      "conditions": {
+        "rowCount": 6,
+        "columnCount": 6,
+        "closedCellCount": 4,
+        "holeCount": 2
+      },
+      "outcome": "single-solution",
+      "grid": "AAABBB/AA#CDB/E#CCDD/E#CFDD/ECCFD#/EEFFFF",
+      "solutionNodeCount": 12
+    },
+    {
+      "seed": "packing-puzzle-2-25",
+      "conditions": {
+        "rowCount": 6,
+        "columnCount": 6,
+        "closedCellCount": 5,
+        "holeCount": 0
+      },
+      "outcome": "single-solution",
+      "grid": "A#BBBC/AAABBC/#ADBCC/EEDDC#/EEDFC#/E#FFFF",
+      "solutionNodeCount": 19
+    },
+    {
+      "seed": "packing-puzzle-3-0",
+      "conditions": {
+        "rowCount": 6,
+        "columnCount": 6,
+        "closedCellCount": 4,
+        "holeCount": 0
+      },
+      "outcome": "single-solution",
+      "grid": "AAABCC/AABBCC/#DDBB#/DDEBFF/GGEEEF/GGG##F",
+      "solutionNodeCount": 74
+    },
+    {
+      "seed": "packing-puzzle-3-1",
+      "conditions": {
+        "rowCount": 7,
+        "columnCount": 6,
+        "closedCellCount": 5,
+        "holeCount": 0
+      },
+      "outcome": "single-solution",
+      "grid": "AABBB#/AAABC#/DABBCC/DDDEEC/FFGGEE/FFGGGE/F###GE",
+      "solutionNodeCount": 50
+    },
+    {
+      "seed": "packing-puzzle-3-2",
+      "conditions": {
+        "rowCount": 6,
+        "columnCount": 6,
+        "closedCellCount": 4,
+        "holeCount": 1
+      },
+      "outcome": "single-solution",
+      "grid": "ABBBBB/AABCCC/AA##CD/AEFFCD/EEEFDD/#E#FDD",
+      "solutionNodeCount": 22
+    },
+    {
+      "seed": "packing-puzzle-3-3",
+      "conditions": {
+        "rowCount": 7,
+        "columnCount": 6,
+        "closedCellCount": 5,
+        "holeCount": 1
+      },
+      "outcome": "single-solution",
+      "grid": "AAA#BB/ACA##B/CCCDBB/CEED#B/EEDD#F/EGGFFF/EGGGFF",
+      "solutionNodeCount": 72
+    },
+    {
+      "seed": "packing-puzzle-3-4",
+      "conditions": {
+        "rowCount": 6,
+        "columnCount": 6,
+        "closedCellCount": 4,
+        "holeCount": 2
+      },
+      "outcome": "single-solution",
+      "grid": "ABBBCC/ABDCCE/ADDDCE/AAFD#E/A#FD#E/#FFFEE",
+      "solutionNodeCount": 16
+    },
+    {
+      "seed": "packing-puzzle-3-5",
+      "conditions": {
+        "rowCount": 7,
+        "columnCount": 6,
+        "closedCellCount": 5,
+        "holeCount": 2
+      },
+      "outcome": "single-solution",
+      "grid": "ABBBCC/ABBCC#/AABCCD/#A#DDD/#EEEDD/FFE#GG/FFEGGG",
+      "solutionNodeCount": 39
+    },
+    {
+      "seed": "packing-puzzle-3-6",
+      "conditions": {
+        "rowCount": 6,
+        "columnCount": 6,
+        "closedCellCount": 6,
+        "holeCount": 0
+      },
+      "outcome": "invalid"
+    },
+    {
+      "seed": "packing-puzzle-3-7",
+      "conditions": {
+        "rowCount": 7,
+        "columnCount": 6,
+        "closedCellCount": 7,
+        "holeCount": 0
+      },
+      "outcome": "single-solution",
+      "grid": "AA#BB#/ACCBBB/ACCDB#/#EDDD#/#EEDFF/EEGGFF/GGGG#F",
+      "solutionNodeCount": 17
+    },
+    {
+      "seed": "packing-puzzle-3-8",
+      "conditions": {
+        "rowCount": 6,
+        "columnCount": 6,
+        "closedCellCount": 6,
+        "holeCount": 1
+      },
+      "outcome": "single-solution",
+      "grid": "AAAAAB/CCBBBB/#CCCD#/#EDDDD/EE#FFD/EE##FF",
+      "solutionNodeCount": 6
+    },
+    {
+      "seed": "packing-puzzle-3-9",
+      "conditions": {
+        "rowCount": 7,
+        "columnCount": 6,
+        "closedCellCount": 7,
+        "holeCount": 1
+      },
+      "outcome": "invalid"
+    },
+    {
+      "seed": "packing-puzzle-3-10",
+      "conditions": {
+        "rowCount": 6,
+        "columnCount": 6,
+        "closedCellCount": 6,
+        "holeCount": 2
+      },
+      "outcome": "single-solution",
+      "grid": "AA####/AAABBB/A#CCBB/DEECCF/DEEE#F/DDEFFF",
+      "solutionNodeCount": 68
+    },
+    {
+      "seed": "packing-puzzle-3-11",
+      "conditions": {
+        "rowCount": 7,
+        "columnCount": 6,
+        "closedCellCount": 7,
+        "holeCount": 2
+      },
+      "outcome": "single-solution",
+      "grid": "AABBCC/AA#BBC/#DDBEC/##DDEE/FDD##E/FFFFGG/#FGGGG",
+      "solutionNodeCount": 25
+    },
+    {
+      "seed": "packing-puzzle-3-12",
+      "conditions": {
+        "rowCount": 6,
+        "columnCount": 6,
+        "closedCellCount": 7,
+        "holeCount": 0
+      },
+      "outcome": "invalid"
+    },
+    {
+      "seed": "packing-puzzle-3-13",
+      "conditions": {
+        "rowCount": 7,
+        "columnCount": 6,
+        "closedCellCount": 8,
+        "holeCount": 0
+      },
+      "outcome": "single-solution",
+      "grid": "AAA#BB/ACDDBB/CCDD##/#CEDD#/EEEFGG/EFFFGG/E##F#G",
+      "solutionNodeCount": 47
+    },
+    {
+      "seed": "packing-puzzle-3-14",
+      "conditions": {
+        "rowCount": 6,
+        "columnCount": 6,
+        "closedCellCount": 7,
+        "holeCount": 1
+      },
+      "outcome": "single-solution",
+      "grid": "AABBBC/AADBBC/#DDBCC/#DEEC#/#EEF##/#EEFFF",
+      "solutionNodeCount": 14
+    },
+    {
+      "seed": "packing-puzzle-3-15",
+      "conditions": {
+        "rowCount": 7,
+        "columnCount": 6,
+        "closedCellCount": 8,
+        "holeCount": 1
+      },
+      "outcome": "invalid"
+    },
+    {
+      "seed": "packing-puzzle-3-16",
+      "conditions": {
+        "rowCount": 6,
+        "columnCount": 6,
+        "closedCellCount": 7,
+        "holeCount": 2
+      },
+      "outcome": "single-solution",
+      "grid": "AAAABB/#CAABB/CCDDDD/C#E#DF/##EFFF/EEEF##",
+      "solutionNodeCount": 8
+    },
+    {
+      "seed": "packing-puzzle-3-17",
+      "conditions": {
+        "rowCount": 7,
+        "columnCount": 6,
+        "closedCellCount": 8,
+        "holeCount": 2
+      },
+      "outcome": "single-solution",
+      "grid": "AAAA#B/A#CA#B/#CCCCB/##CDBB/#EDDBF/#EDFFF/EEEEFF",
+      "solutionNodeCount": 7
+    },
+    {
+      "seed": "packing-puzzle-3-18",
+      "conditions": {
+        "rowCount": 6,
+        "columnCount": 6,
+        "closedCellCount": 4,
+        "holeCount": 0
+      },
+      "outcome": "single-solution",
+      "grid": "AAAAAB/##CCAB/#CCCDB/ECFDDB/EEFFDB/EE#FFF",
+      "solutionNodeCount": 39
+    },
+    {
+      "seed": "packing-puzzle-3-19",
+      "conditions": {
+        "rowCount": 7,
+        "columnCount": 6,
+        "closedCellCount": 5,
+        "holeCount": 0
+      },
+      "outcome": "single-solution",
+      "grid": "AABBCC/ABBBDC/AAEBDC/EEEFDC/EGEFD#/GG#F##/GG#FFF",
+      "solutionNodeCount": 16
+    },
+    {
+      "seed": "packing-puzzle-3-20",
+      "conditions": {
+        "rowCount": 6,
+        "columnCount": 6,
+        "closedCellCount": 4,
+        "holeCount": 1
+      },
+      "outcome": "single-solution",
+      "grid": "A#BBBB/AAABB#/AC##DD/ECCCDD/EECFDD/EEFFFF",
+      "solutionNodeCount": 27
+    },
+    {
+      "seed": "packing-puzzle-3-21",
+      "conditions": {
+        "rowCount": 7,
+        "columnCount": 6,
+        "closedCellCount": 5,
+        "holeCount": 1
+      },
+      "outcome": "single-solution",
+      "grid": "AAABCC/DAABCC/DDBBBC/EDD#BF/EEDFFF/E#GGFF/E#GG##",
+      "solutionNodeCount": 28
+    },
+    {
+      "seed": "packing-puzzle-3-22",
+      "conditions": {
+        "rowCount": 6,
+        "columnCount": 6,
+        "closedCellCount": 4,
+        "holeCount": 2
+      },
+      "outcome": "single-solution",
+      "grid": "ABBCCD/AB#CDD/ABCCDD/AACEED/FF##EE/FFFEE#",
+      "solutionNodeCount": 18
+    },
+    {
+      "seed": "packing-puzzle-3-23",
+      "conditions": {
+        "rowCount": 7,
+        "columnCount": 6,
+        "closedCellCount": 5,
+        "holeCount": 2
+      },
+      "outcome": "invalid"
+    },
+    {
+      "seed": "packing-puzzle-3-30",
+      "conditions": {
+        "rowCount": 6,
+        "columnCount": 6,
+        "closedCellCount": 7,
+        "holeCount": 0
+      },
+      "outcome": "single-solution",
+      "grid": "AAAABB/#CCBB#/#DCCE#/DDDCEE/DFFFEE/##FF#E",
+      "solutionNodeCount": 20
+    },
+    {
+      "seed": "packing-puzzle-4-0",
+      "conditions": {
+        "rowCount": 7,
+        "columnCount": 6,
+        "closedCellCount": 6,
+        "holeCount": 0
+      },
+      "outcome": "single-solution",
+      "grid": "AAAABB/#AACBB/#CCCBB/DCECFF/DEEFFF/D#EFGG/D###GG",
+      "solutionNodeCount": 67
+    },
+    {
+      "seed": "packing-puzzle-4-1",
+      "conditions": {
+        "rowCount": 7,
+        "columnCount": 7,
+        "closedCellCount": 7,
+        "holeCount": 0
+      },
+      "outcome": "invalid"
+    },
+    {
+      "seed": "packing-puzzle-4-2",
+      "conditions": {
+        "rowCount": 8,
+        "columnCount": 7,
+        "closedCellCount": 8,
+        "holeCount": 0
+      },
+      "outcome": "single-solution",
+      "grid": "AAAABBC/##DABBC/##DDDBC/#DDECCC/#FEEEEG/#FFHHEG/#IFFHGG/IIIHHGG",
+      "solutionNodeCount": 692
+    },
+    {
+      "seed": "packing-puzzle-4-3",
+      "conditions": {
+        "rowCount": 7,
+        "columnCount": 6,
+        "closedCellCount": 6,
+        "holeCount": 1
+      },
+      "outcome": "single-solution",
+      "grid": "AAAB#C/A#BBCC/##BBDC/EEDDDC/EEDFFF/E##FGF/EGGGGG",
+      "solutionNodeCount": 22
+    },
+    {
+      "seed": "packing-puzzle-4-4",
+      "conditions": {
+        "rowCount": 7,
+        "columnCount": 7,
+        "closedCellCount": 7,
+        "holeCount": 1
+      },
+      "outcome": "rejected"
+    },
+    {
+      "seed": "packing-puzzle-4-5",
+      "conditions": {
+        "rowCount": 8,
+        "columnCount": 7,
+        "closedCellCount": 8,
+        "holeCount": 1
+      },
+      "outcome": "invalid"
+    },
+    {
+      "seed": "packing-puzzle-4-6",
+      "conditions": {
+        "rowCount": 7,
+        "columnCount": 6,
+        "closedCellCount": 6,
+        "holeCount": 2
+      },
+      "outcome": "single-solution",
+      "grid": "AAABBB/AACBDB/#ECDDF/#ECCDF/#E#C#F/GEEG#F/GGGGFF",
+      "solutionNodeCount": 80
+    },
+    {
+      "seed": "packing-puzzle-4-7",
+      "conditions": {
+        "rowCount": 7,
+        "columnCount": 7,
+        "closedCellCount": 7,
+        "holeCount": 2
+      },
+      "outcome": "invalid"
+    },
+    {
+      "seed": "packing-puzzle-4-8",
+      "conditions": {
+        "rowCount": 8,
+        "columnCount": 7,
+        "closedCellCount": 8,
+        "holeCount": 2
+      },
+      "outcome": "single-solution",
+      "grid": "AAA#BBB/CAA#DDB/CADDDBB/CEEDF##/CEEEFGG/###FFGG/HHHII#G/HHHIIII",
+      "solutionNodeCount": 258
+    },
+    {
+      "seed": "packing-puzzle-4-9",
+      "conditions": {
+        "rowCount": 7,
+        "columnCount": 6,
+        "closedCellCount": 8,
+        "holeCount": 0
+      },
+      "outcome": "single-solution",
+      "grid": "##AAAA/#BBCA#/BBCCA#/DBCCC#/DDDDEE/DFFEE#/FFFEE#",
+      "solutionNodeCount": 45
+    },
+    {
+      "seed": "packing-puzzle-4-10",
+      "conditions": {
+        "rowCount": 7,
+        "columnCount": 7,
+        "closedCellCount": 9,
+        "holeCount": 0
+      },
+      "outcome": "single-solution",
+      "grid": "ABBBC##/ABBCCC#/AACCDDD/AEEDDD#/AFEEEG#/#FEFGG#/#FFFGG#",
+      "solutionNodeCount": 115
+    },
+    {
+      "seed": "packing-puzzle-4-11",
+      "conditions": {
+        "rowCount": 8,
+        "columnCount": 7,
+        "closedCellCount": 10,
+        "holeCount": 0
+      },
+      "outcome": "invalid"
+    },
+    {
+      "seed": "packing-puzzle-4-12",
+      "conditions": {
+        "rowCount": 7,
+        "columnCount": 6,
+        "closedCellCount": 8,
+        "holeCount": 1
+      },
+      "outcome": "single-solution",
+      "grid": "AAAABB/#CACBB/CCCCDB/###DD#/#EFGD#/EEFGGG/EEFFG#",
+      "solutionNodeCount": 28
+    },
+    {
+      "seed": "packing-puzzle-4-13",
+      "conditions": {
+        "rowCount": 7,
+        "columnCount": 7,
+        "closedCellCount": 9,
+        "holeCount": 1
+      },
+      "outcome": "single-solution",
+      "grid": "#AABBBB/#AAA#BC/#DEA#CC/DDEEEFC/#DEGEFC/#GGGHF#/GGHHHF#",
+      "solutionNodeCount": 276
+    },
+    {
+      "seed": "packing-puzzle-4-14",
+      "conditions": {
+        "rowCount": 8,
+        "columnCount": 7,
+        "closedCellCount": 10,
+        "holeCount": 1
+      },
+      "outcome": "single-solution",
+      "grid": "AA#####/AABBB#C/ABBBCCC/ADDD#E#/DDFFFEE/GDHFFFE/GHHHI##/GGGHIII",
+      "solutionNodeCount": 43
+    },
+    {
+      "seed": "packing-puzzle-4-15",
+      "conditions": {
+        "rowCount": 7,
+        "columnCount": 6,
+        "closedCellCount": 8,
+        "holeCount": 2
+      },
+      "outcome": "invalid"
+    },
+    {
+      "seed": "packing-puzzle-4-16",
+      "conditions": {
+        "rowCount": 7,
+        "columnCount": 7,
+        "closedCellCount": 9,
+        "holeCount": 2
+      },
+      "outcome": "invalid"
+    },
+    {
+      "seed": "packing-puzzle-4-17",
+      "conditions": {
+        "rowCount": 8,
+        "columnCount": 7,
+        "closedCellCount": 10,
+        "holeCount": 2
+      },
+      "outcome": "rejected"
+    },
+    {
+      "seed": "packing-puzzle-4-18",
+      "conditions": {
+        "rowCount": 7,
+        "columnCount": 6,
+        "closedCellCount": 9,
+        "holeCount": 0
+      },
+      "outcome": "invalid"
+    },
+    {
+      "seed": "packing-puzzle-4-19",
+      "conditions": {
+        "rowCount": 7,
+        "columnCount": 7,
+        "closedCellCount": 11,
+        "holeCount": 0
+      },
+      "outcome": "rejected"
+    },
+    {
+      "seed": "packing-puzzle-4-20",
+      "conditions": {
+        "rowCount": 8,
+        "columnCount": 7,
+        "closedCellCount": 12,
+        "holeCount": 0
+      },
+      "outcome": "invalid"
+    },
+    {
+      "seed": "packing-puzzle-4-21",
+      "conditions": {
+        "rowCount": 7,
+        "columnCount": 6,
+        "closedCellCount": 9,
+        "holeCount": 1
+      },
+      "outcome": "single-solution",
+      "grid": "AAABBB/AACB##/CCCC##/DE##F#/DEEFFF/DEGGFF/DEGG##",
+      "solutionNodeCount": 43
+    },
+    {
+      "seed": "packing-puzzle-4-22",
+      "conditions": {
+        "rowCount": 7,
+        "columnCount": 7,
+        "closedCellCount": 11,
+        "holeCount": 1
+      },
+      "outcome": "single-solution",
+      "grid": "AA##B##/AA#BBB#/#CCCBDD/#ECCBDF/EECDDDF/EEGG#FF/##GGGGF",
+      "solutionNodeCount": 15
+    },
+    {
+      "seed": "packing-puzzle-4-23",
+      "conditions": {
+        "rowCount": 8,
+        "columnCount": 7,
+        "closedCellCount": 12,
+        "holeCount": 1
+      },
+      "outcome": "rejected"
+    },
+    {
+      "seed": "packing-puzzle-4-33",
+      "conditions": {
+        "rowCount": 7,
+        "columnCount": 6,
+        "closedCellCount": 6,
+        "holeCount": 2
+      },
+      "outcome": "single-solution",
+      "grid": "AA##BB/AA#CCB/ADCCCB/DD##CB/#DDEEB/FFFEEG/FFFGGG",
+      "solutionNodeCount": 50
+    },
+    {
+      "seed": "packing-puzzle-4-45",
+      "conditions": {
+        "rowCount": 7,
+        "columnCount": 6,
+        "closedCellCount": 9,
+        "holeCount": 0
+      },
+      "outcome": "single-solution",
+      "grid": "###A##/BCAAA#/BCCAA#/BBCCDD/BEEFDD/BEFFFD/EEE##D",
+      "solutionNodeCount": 27
+    },
+    {
+      "seed": "packing-puzzle-4-76",
+      "conditions": {
+        "rowCount": 7,
+        "columnCount": 7,
+        "closedCellCount": 11,
+        "holeCount": 1
+      },
+      "outcome": "single-solution",
+      "grid": "#ABCCCC/#ABBCD#/#AABCDD/EAFBBDG/EEFGGGG/E#FFFG#/EE#####",
+      "solutionNodeCount": 33
+    },
+    {
+      "seed": "packing-puzzle-4-169",
+      "conditions": {
+        "rowCount": 7,
+        "columnCount": 7,
+        "closedCellCount": 7,
+        "holeCount": 2
+      },
+      "outcome": "single-solution",
+      "grid": "AAAABBC/DDABBCC/DEE#BFC/DEEEEFF/DDGGFFH/###G#FH/#GGG#HH",
+      "solutionNodeCount": 49
+    },
+    {
+      "seed": "packing-puzzle-4-192",
+      "conditions": {
+        "rowCount": 7,
+        "columnCount": 6,
+        "closedCellCount": 6,
+        "holeCount": 1
+      },
+      "outcome": "single-solution",
+      "grid": "AA#BBC/AADBCC/#ADB#C/DDDBEC/FFDEEC/FFGGEE/GGG###",
+      "solutionNodeCount": 31
+    },
+    {
+      "seed": "packing-puzzle-4-243",
+      "conditions": {
+        "rowCount": 7,
+        "columnCount": 6,
+        "closedCellCount": 6,
+        "holeCount": 0
+      },
+      "outcome": "single-solution",
+      "grid": "AA#BBB/AAACCB/#ADCCC/#DDCEE/#DFFFE/GGGFEE/G##FFE",
+      "solutionNodeCount": 46
+    },
+    {
+      "seed": "packing-puzzle-4-294",
+      "conditions": {
+        "rowCount": 7,
+        "columnCount": 6,
+        "closedCellCount": 9,
+        "holeCount": 2
+      },
+      "outcome": "single-solution",
+      "grid": "ABBBBC/AABCCC/ADDDCE/A#D#CE/#FF#GE/#FFGGE/####GG",
+      "solutionNodeCount": 22
+    },
+    {
+      "seed": "packing-puzzle-4-428",
+      "conditions": {
+        "rowCount": 8,
+        "columnCount": 7,
+        "closedCellCount": 12,
+        "holeCount": 1
+      },
+      "outcome": "single-solution",
+      "grid": "AABCCC#/AABCC##/DBBBCE#/DBEEEE#/DDFFGG#/D#FFFGG/D#FHHHG/####HHH",
+      "solutionNodeCount": 28
+    },
+    {
+      "seed": "packing-puzzle-5-0",
+      "conditions": {
+        "rowCount": 8,
+        "columnCount": 7,
+        "closedCellCount": 9,
+        "holeCount": 0
+      },
+      "outcome": "invalid"
+    },
+    {
+      "seed": "packing-puzzle-5-1",
+      "conditions": {
+        "rowCount": 8,
+        "columnCount": 8,
+        "closedCellCount": 10,
+        "holeCount": 0
+      },
+      "outcome": "invalid"
+    },
+    {
+      "seed": "packing-puzzle-5-2",
+      "conditions": {
+        "rowCount": 8,
+        "columnCount": 7,
+        "closedCellCount": 9,
+        "holeCount": 1
+      },
+      "outcome": "rejected"
+    },
+    {
+      "seed": "packing-puzzle-5-3",
+      "conditions": {
+        "rowCount": 8,
+        "columnCount": 8,
+        "closedCellCount": 10,
+        "holeCount": 1
+      },
+      "outcome": "rejected"
+    },
+    {
+      "seed": "packing-puzzle-5-4",
+      "conditions": {
+        "rowCount": 8,
+        "columnCount": 7,
+        "closedCellCount": 9,
+        "holeCount": 2
+      },
+      "outcome": "invalid"
+    },
+    {
+      "seed": "packing-puzzle-5-5",
+      "conditions": {
+        "rowCount": 8,
+        "columnCount": 8,
+        "closedCellCount": 10,
+        "holeCount": 2
+      },
+      "outcome": "invalid"
+    },
+    {
+      "seed": "packing-puzzle-5-6",
+      "conditions": {
+        "rowCount": 8,
+        "columnCount": 7,
+        "closedCellCount": 11,
+        "holeCount": 0
+      },
+      "outcome": "single-solution",
+      "grid": "#AB##CC/#ABBBCC/AAADBBC/EAEDDD#/EEEDDFF/GHEHFF#/GHHHHFF/GG#####",
+      "solutionNodeCount": 199
+    },
+    {
+      "seed": "packing-puzzle-5-7",
+      "conditions": {
+        "rowCount": 8,
+        "columnCount": 8,
+        "closedCellCount": 12,
+        "holeCount": 0
+      },
+      "outcome": "rejected"
+    },
+    {
+      "seed": "packing-puzzle-5-8",
+      "conditions": {
+        "rowCount": 8,
+        "columnCount": 7,
+        "closedCellCount": 11,
+        "holeCount": 1
+      },
+      "outcome": "single-solution",
+      "grid": "AABBCCC/ABBDCCC/ADDD###/AEEDFF#/##EGGFF/#HEEGGF/HHHHGI#/###IIII",
+      "solutionNodeCount": 73
+    },
+    {
+      "seed": "packing-puzzle-5-9",
+      "conditions": {
+        "rowCount": 8,
+        "columnCount": 8,
+        "closedCellCount": 12,
+        "holeCount": 1
+      },
+      "outcome": "rejected"
+    },
+    {
+      "seed": "packing-puzzle-5-10",
+      "conditions": {
+        "rowCount": 8,
+        "columnCount": 7,
+        "closedCellCount": 11,
+        "holeCount": 2
+      },
+      "outcome": "single-solution",
+      "grid": "AA####B/ACCCC#B/AAACCBB/#DEE#FB/#DEE#FB/DDGFFFF/DGGG##H/DGGHHHH",
+      "solutionNodeCount": 31
+    },
+    {
+      "seed": "packing-puzzle-5-11",
+      "conditions": {
+        "rowCount": 8,
+        "columnCount": 8,
+        "closedCellCount": 12,
+        "holeCount": 2
+      },
+      "outcome": "single-solution",
+      "grid": "AA#B#CCC/ADBBBECC/ADDDBEEC/ADDFFFEG/HHHIFGGG/H#IIFJ#G/#II#FJ#G/####JJJ#",
+      "solutionNodeCount": 109
+    },
+    {
+      "seed": "packing-puzzle-5-12",
+      "conditions": {
+        "rowCount": 8,
+        "columnCount": 7,
+        "closedCellCount": 12,
+        "holeCount": 0
+      },
+      "outcome": "single-solution",
+      "grid": "AAAAABC/##ABBBC/DDDBEBC/D#DDECC/##FFEEE/FFFGEG#/HHHGGG#/##H#G##",
+      "solutionNodeCount": 23
+    },
+    {
+      "seed": "packing-puzzle-5-13",
+      "conditions": {
+        "rowCount": 8,
+        "columnCount": 8,
+        "closedCellCount": 14,
+        "holeCount": 0
+      },
+      "outcome": "rejected"
+    },
+    {
+      "seed": "packing-puzzle-5-14",
+      "conditions": {
+        "rowCount": 8,
+        "columnCount": 7,
+        "closedCellCount": 12,
+        "holeCount": 1
+      },
+      "outcome": "single-solution",
+      "grid": "##AAABB/#CCAAAB/#CCDEBB/CCDDEEB/#DD##EE/#FDGHHH/FFGGGH#/FF###HH",
+      "solutionNodeCount": 34
+    },
+    {
+      "seed": "packing-puzzle-5-15",
+      "conditions": {
+        "rowCount": 8,
+        "columnCount": 8,
+        "closedCellCount": 14,
+        "holeCount": 1
+      },
+      "outcome": "rejected"
+    },
+    {
+      "seed": "packing-puzzle-5-16",
+      "conditions": {
+        "rowCount": 8,
+        "columnCount": 7,
+        "closedCellCount": 12,
+        "holeCount": 2
+      },
+      "outcome": "invalid"
+    },
+    {
+      "seed": "packing-puzzle-5-17",
+      "conditions": {
+        "rowCount": 8,
+        "columnCount": 8,
+        "closedCellCount": 14,
+        "holeCount": 2
+      },
+      "outcome": "single-solution",
+      "grid": "AAA#####/BBAACCCD/BB#AECDD/BFEEECD#/BFFEGGG#/#FHIIGGJ/##H#IIIJ/#HH#JJJJ",
+      "solutionNodeCount": 410
+    },
+    {
+      "seed": "packing-puzzle-5-18",
+      "conditions": {
+        "rowCount": 8,
+        "columnCount": 7,
+        "closedCellCount": 9,
+        "holeCount": 0
+      },
+      "outcome": "single-solution",
+      "grid": "AA###BB/CAA#BB#/CCADEB#/CFDDEEE/CFFDE##/#GFDEHH/GGGGIHH/GIIIIHH",
+      "solutionNodeCount": 114
+    },
+    {
+      "seed": "packing-puzzle-5-19",
+      "conditions": {
+        "rowCount": 8,
+        "columnCount": 8,
+        "closedCellCount": 10,
+        "holeCount": 0
+      },
+      "outcome": "invalid"
+    },
+    {
+      "seed": "packing-puzzle-5-20",
+      "conditions": {
+        "rowCount": 8,
+        "columnCount": 7,
+        "closedCellCount": 9,
+        "holeCount": 1
+      },
+      "outcome": "invalid"
+    },
+    {
+      "seed": "packing-puzzle-5-21",
+      "conditions": {
+        "rowCount": 8,
+        "columnCount": 8,
+        "closedCellCount": 10,
+        "holeCount": 1
+      },
+      "outcome": "single-solution",
+      "grid": "AAB##CC#/AABBBCC#/ABBDDCD#/AEEEDDDF/###EGGFF/#HHEGGF#/HHIIJFFJ/HIIIJJJJ",
+      "solutionNodeCount": 1427
+    },
+    {
+      "seed": "packing-puzzle-5-22",
+      "conditions": {
+        "rowCount": 8,
+        "columnCount": 7,
+        "closedCellCount": 9,
+        "holeCount": 2
+      },
+      "outcome": "invalid"
+    },
+    {
+      "seed": "packing-puzzle-5-23",
+      "conditions": {
+        "rowCount": 8,
+        "columnCount": 8,
+        "closedCellCount": 10,
+        "holeCount": 2
+      },
+      "outcome": "rejected"
+    },
+    {
+      "seed": "packing-puzzle-5-24",
+      "conditions": {
+        "rowCount": 8,
+        "columnCount": 7,
+        "closedCellCount": 11,
+        "holeCount": 0
+      },
+      "outcome": "rejected"
+    },
+    {
+      "seed": "packing-puzzle-5-25",
+      "conditions": {
+        "rowCount": 8,
+        "columnCount": 8,
+        "closedCellCount": 12,
+        "holeCount": 0
+      },
+      "outcome": "invalid"
+    },
+    {
+      "seed": "packing-puzzle-5-26",
+      "conditions": {
+        "rowCount": 8,
+        "columnCount": 7,
+        "closedCellCount": 11,
+        "holeCount": 1
+      },
+      "outcome": "rejected"
+    },
+    {
+      "seed": "packing-puzzle-5-27",
+      "conditions": {
+        "rowCount": 8,
+        "columnCount": 8,
+        "closedCellCount": 12,
+        "holeCount": 1
+      },
+      "outcome": "invalid"
+    },
+    {
+      "seed": "packing-puzzle-5-28",
+      "conditions": {
+        "rowCount": 8,
+        "columnCount": 7,
+        "closedCellCount": 11,
+        "holeCount": 2
+      },
+      "outcome": "invalid"
+    },
+    {
+      "seed": "packing-puzzle-5-29",
+      "conditions": {
+        "rowCount": 8,
+        "columnCount": 8,
+        "closedCellCount": 12,
+        "holeCount": 2
+      },
+      "outcome": "rejected"
+    },
+    {
+      "seed": "packing-puzzle-5-30",
+      "conditions": {
+        "rowCount": 8,
+        "columnCount": 7,
+        "closedCellCount": 12,
+        "holeCount": 0
+      },
+      "outcome": "invalid"
+    },
+    {
+      "seed": "packing-puzzle-5-31",
+      "conditions": {
+        "rowCount": 8,
+        "columnCount": 8,
+        "closedCellCount": 14,
+        "holeCount": 0
+      },
+      "outcome": "rejected"
+    },
+    {
+      "seed": "packing-puzzle-5-32",
+      "conditions": {
+        "rowCount": 8,
+        "columnCount": 7,
+        "closedCellCount": 12,
+        "holeCount": 1
+      },
+      "outcome": "single-solution",
+      "grid": "###ABBC/#AAAABC/DDEEBBC/DEEEB#C/DFFEG##/DFFGG##/FFHGGG#/#HHHHH#",
+      "solutionNodeCount": 111
+    },
+    {
+      "seed": "packing-puzzle-5-33",
+      "conditions": {
+        "rowCount": 8,
+        "columnCount": 8,
+        "closedCellCount": 14,
+        "holeCount": 1
+      },
+      "outcome": "invalid"
+    },
+    {
+      "seed": "packing-puzzle-5-34",
+      "conditions": {
+        "rowCount": 8,
+        "columnCount": 7,
+        "closedCellCount": 12,
+        "holeCount": 2
+      },
+      "outcome": "rejected"
+    },
+    {
+      "seed": "packing-puzzle-5-35",
+      "conditions": {
+        "rowCount": 8,
+        "columnCount": 8,
+        "closedCellCount": 14,
+        "holeCount": 2
+      },
+      "outcome": "single-solution",
+      "grid": "AAAAAB##/##CD#B##/CCCDDBBE/CCFDDBBE/#FFDG#EE/HFFFGIE#/HHGGGIE#/H##IIII#",
+      "solutionNodeCount": 59
+    },
+    {
+      "seed": "packing-puzzle-5-36",
+      "conditions": {
+        "rowCount": 8,
+        "columnCount": 7,
+        "closedCellCount": 9,
+        "holeCount": 0
+      },
+      "outcome": "single-solution",
+      "grid": "AA##BBC/AA#BBBC/ADEEECC/DDEFE##/DDFFE#G/DHHFFGG/##HFGGI/#HHHIII",
+      "solutionNodeCount": 137
+    },
+    {
+      "seed": "packing-puzzle-5-37",
+      "conditions": {
+        "rowCount": 8,
+        "columnCount": 8,
+        "closedCellCount": 10,
+        "holeCount": 0
+      },
+      "outcome": "single-solution",
+      "grid": "AAAAB#CC/##ABB#C#/#DEBBCC#/DDEEBFFF/DGEEFFHI/DGHHHHHI/DGGGJJII/###GJJJJ",
+      "solutionNodeCount": 1214
+    },
+    {
+      "seed": "packing-puzzle-5-38",
+      "conditions": {
+        "rowCount": 8,
+        "columnCount": 7,
+        "closedCellCount": 9,
+        "holeCount": 1
+      },
+      "outcome": "invalid"
+    },
+    {
+      "seed": "packing-puzzle-5-39",
+      "conditions": {
+        "rowCount": 8,
+        "columnCount": 8,
+        "closedCellCount": 10,
+        "holeCount": 1
+      },
+      "outcome": "invalid"
+    },
+    {
+      "seed": "packing-puzzle-5-183",
+      "conditions": {
+        "rowCount": 8,
+        "columnCount": 8,
+        "closedCellCount": 10,
+        "holeCount": 1
+      },
+      "outcome": "single-solution",
+      "grid": "AAABB#CC/##ABB#CC/##ADDDDC/EEEEDFDC/EGGGGFHH/EIGJFFFH/IIJJJ#HH/IIIJ###H",
+      "solutionNodeCount": 61
+    },
+    {
+      "seed": "packing-puzzle-5-330",
+      "conditions": {
+        "rowCount": 8,
+        "columnCount": 7,
+        "closedCellCount": 11,
+        "holeCount": 0
+      },
+      "outcome": "single-solution",
+      "grid": "A#BB#CC/A#BB#CD/AAEBCCD/#EEFDDD/#EFFF##/#EFFGHH/IIIIGGH/##GGGHH",
+      "solutionNodeCount": 97
+    },
+    {
+      "seed": "packing-puzzle-5-456",
+      "conditions": {
+        "rowCount": 8,
+        "columnCount": 7,
+        "closedCellCount": 11,
+        "holeCount": 0
+      },
+      "outcome": "single-solution",
+      "grid": "##ABBBB/AAAACBD/#AECCBD/EEEFCDD/##EFF##/G#EFFF#/GGGHHII/G#HH#II",
+      "solutionNodeCount": 66
+    },
+    {
+      "seed": "packing-puzzle-5-1004",
+      "conditions": {
+        "rowCount": 8,
+        "columnCount": 7,
+        "closedCellCount": 12,
+        "holeCount": 1
+      },
+      "outcome": "single-solution",
+      "grid": "AB####C/ABBBDCC/AABBDDC/#AADDDC/EEEFGGG/##EFGGH/#EEFFHH/####HHH",
+      "solutionNodeCount": 120
+    },
+    {
+      "seed": "packing-puzzle-5-1058",
+      "conditions": {
+        "rowCount": 8,
+        "columnCount": 7,
+        "closedCellCount": 12,
+        "holeCount": 1
+      },
+      "outcome": "single-solution",
+      "grid": "AAABB##/AACBDD#/EACBBD#/E#CCCDF/EGCGHDF/EGGGHHF/E#G##HF/E####HH",
+      "solutionNodeCount": 46
+    },
+    {
+      "seed": "packing-puzzle-5-1144",
+      "conditions": {
+        "rowCount": 8,
+        "columnCount": 7,
+        "closedCellCount": 11,
+        "holeCount": 2
+      },
+      "outcome": "single-solution",
+      "grid": "#AAA##B/AACCCCB/DD#EEBB/DDFEE##/DFF#EGG/DFH#EGG/HHHII##/HHIIII#",
+      "solutionNodeCount": 46
+    },
+    {
+      "seed": "packing-puzzle-5-1384",
+      "conditions": {
+        "rowCount": 8,
+        "columnCount": 7,
+        "closedCellCount": 12,
+        "holeCount": 2
+      },
+      "outcome": "single-solution",
+      "grid": "#A#BBBB/AACC#DB/AACC#D#/#EEFDD#/EEFFFDG/HEIF#GG/HIIII#G/HHI###G",
+      "solutionNodeCount": 49
+    },
+    {
+      "seed": "packing-puzzle-5-1505",
+      "conditions": {
+        "rowCount": 8,
+        "columnCount": 8,
+        "closedCellCount": 12,
+        "holeCount": 2
+      },
+      "outcome": "single-solution",
+      "grid": "AA#BB#C#/ADDBBCC#/ADDDEFCC/#D#EEFFF/#GEEHH#F/GGE#HH##/GGI#HJJJ/GIIIHJJJ",
+      "solutionNodeCount": 177
+    }
+  ]
+}
