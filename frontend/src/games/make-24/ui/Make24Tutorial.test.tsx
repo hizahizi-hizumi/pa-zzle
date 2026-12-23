@@ -1,6 +1,15 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import type { Make24Combination } from "@/games/make-24/puzzle/transitions";
-import { make24Tutorial } from "@/games/make-24/tutorial/tutorial";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from "@testing-library/react";
+
+import {
+  make24Tutorial,
+  make24TutorialLastCombination,
+} from "@/games/make-24/tutorial/tutorial";
 import { Make24Tutorial } from "@/games/make-24/ui/Make24Tutorial";
 import {
   completeTutorial,
@@ -15,8 +24,12 @@ function startInSteps() {
   return finishTutorialIntro(startTutorial(make24Tutorial));
 }
 
-function combineAll(combinations: readonly Make24Combination[]): Progress {
-  return combinations.reduce(
+const stepCombinations = make24Tutorial.steps.map(
+  ({ combination }) => combination,
+);
+
+function finishSteps(count: number): Progress {
+  return stepCombinations.slice(0, count).reduce(
     (progress, combination) =>
       performTutorialAction(make24Tutorial, progress, {
         type: "combine",
@@ -26,21 +39,51 @@ function combineAll(combinations: readonly Make24Combination[]): Progress {
   );
 }
 
-const stepCombinations = make24Tutorial.steps.map(
-  ({ combination }) => combination,
-);
-const wrongProgress = combineAll([
-  ...stepCombinations,
-  { firstIndex: 0, operator: "add", secondIndex: 1 },
-]);
 const completedProgress = completeTutorial(
-  combineAll([
-    ...stepCombinations,
-    { firstIndex: 0, operator: "multiply", secondIndex: 1 },
-  ]),
+  performTutorialAction(make24Tutorial, finishSteps(2), {
+    type: "combine",
+    combination: make24TutorialLastCombination,
+  }),
 );
 
-afterEach(cleanup);
+beforeEach(() => {
+  vi.useFakeTimers();
+});
+
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
+
+function press(...names: readonly string[]): void {
+  for (const name of names) {
+    fireEvent.click(
+      document.querySelector(`[data-key-target="${name}"]`) ?? document.body,
+    );
+  }
+}
+
+function waitForResult(): void {
+  act(() => {
+    vi.runAllTimers();
+  });
+}
+
+function listCuedTargets(kind: "mark" | "pointer"): (string | null)[] {
+  return Array.from(
+    document.querySelectorAll("[data-overlaid-target]"),
+    (overlay) =>
+      overlay.querySelector(`[data-tutorial-cue="${kind}"]`)
+        ? overlay.getAttribute("data-overlaid-target")
+        : null,
+  ).filter((target) => target !== null);
+}
+
+function listPressedNames(): (string | null)[] {
+  return screen
+    .queryAllByRole("button", { pressed: true })
+    .map((button) => button.getAttribute("aria-label"));
+}
 
 describe("Make24Tutorial", () => {
   const onClose = vi.fn();
@@ -61,41 +104,144 @@ describe("Make24Tutorial", () => {
     vi.clearAllMocks();
   });
 
-  describe("最初の手順の場合", () => {
+  describe("操作を教える手順の場合", () => {
     beforeEach(() => {
       renderTutorial(startInSteps());
     });
 
-    test("押す順を言い、待ったを見せないこと", () => {
-      const message = screen.getByText("10・−・2の順に押します");
-      const undoButton = screen.queryByRole("button", { name: "待った" });
+    test("数・記号・数の順に、押す所へ印を移すこと", () => {
+      const first = listCuedTargets("pointer");
+      press("card-3");
+      const second = listCuedTargets("pointer");
+      press("operator-1");
+      const third = listCuedTargets("pointer");
 
-      expect(message).toBeTruthy();
-      expect(undoButton).toBeNull();
+      expect(first).toEqual(["card-3"]);
+      expect(second).toEqual(["operator-1"]);
+      expect(third).toEqual(["card-1"]);
+    });
+
+    test("印のほかを押すと、選ばず、印を濃くし直すこと", () => {
+      press("card-0");
+
+      const pressed = listPressedNames();
+      const recall = document.querySelector('[data-tutorial-cue="recall"]');
+
+      expect(pressed).toEqual([]);
+      expect(recall).not.toBeNull();
+    });
+
+    test("戻す手が無い間は、待ったを押せないこと", () => {
+      const undoDisabled = screen.getByRole<HTMLButtonElement>("button", {
+        name: "待った",
+      }).disabled;
+
+      expect(undoDisabled).toBe(true);
+    });
+
+    test("印の所を押し終えると、できた数を見せてから、次の一言へ替えること", () => {
+      press("card-3", "operator-1", "card-1");
+      const held = screen.queryByText(/10から2を引きます/);
+      const acknowledged = document.querySelector(
+        '[data-tutorial-cue="acknowledgement"]',
+      );
+      waitForResult();
+
+      const next = screen.queryByText("24は3×8で作れます");
+
+      expect(held).not.toBeNull();
+      expect(acknowledged).not.toBeNull();
+      expect(next).not.toBeNull();
     });
   });
 
-  describe("最後の数が24にならなかった場合", () => {
+  describe("3を作る手を選ばせる手順の場合", () => {
     beforeEach(() => {
-      renderTutorial(wrongProgress);
+      renderTutorial(finishSteps(1));
     });
 
-    test("待ったを押すと、残った2つの数で24を作る所へ戻ること", () => {
-      fireEvent.click(screen.getByRole("button", { name: "待った" }));
+    test("使う2つの数に指の無い印を付け、選んだ数からは印を外すこと", () => {
+      const before = listCuedTargets("mark");
+      const pointers = listCuedTargets("pointer");
+      press("card-2");
+      const after = listCuedTargets("mark");
 
-      const message = screen.getByText("残った2つの数で24を作りましょう");
-
-      expect(message).toBeTruthy();
+      expect(before).toEqual(["card-2", "card-0"]);
+      expect(pointers).toEqual([]);
+      expect(after).toEqual(["card-0"]);
     });
 
-    test("待ったを押すと、間違えた計算で初めに押した数を選んでおくこと", () => {
-      fireEvent.click(screen.getByRole("button", { name: "待った" }));
+    test("外れた手の後は、待ったへ印を付け、数を押しても選ばないこと", () => {
+      press("card-2", "operator-0", "card-0");
+      waitForResult();
+      press("card-1");
 
-      const pressed = screen
-        .getAllByRole("button", { pressed: true })
-        .map((button) => button.getAttribute("aria-label"));
+      const message = screen.queryByText("4+1は5になりました");
+      const undoButton = screen.getByRole("button", { name: "待った" });
+      const pressed = listPressedNames();
 
-      expect(pressed).toEqual(["3、4−1"]);
+      expect(message).not.toBeNull();
+      expect(
+        undoButton.closest(".relative")?.querySelector("[data-tutorial-cue]"),
+      ).not.toBeNull();
+      expect(pressed).toEqual(["5、4+1"]);
+    });
+
+    test.each([
+      [
+        "待ったのボタン",
+        () => fireEvent.click(screen.getByRole("button", { name: "待った" })),
+      ],
+      [
+        "Backspace",
+        () =>
+          fireEvent.keyDown(
+            document.querySelector('[data-key-target="card-0"]') ??
+              document.body,
+            { key: "Backspace" },
+          ),
+      ],
+    ])(
+      "外れた手の後に%sを押すと、計算の前へ戻り、1つ目の数を選んでおくこと",
+      (_, undo) => {
+        press("card-2", "operator-0", "card-0");
+        waitForResult();
+        undo();
+
+        const message = screen.queryByText("24は3×8で作れます");
+        const pressed = listPressedNames();
+
+        expect(message).not.toBeNull();
+        expect(pressed).toEqual(["4"]);
+      },
+    );
+  });
+
+  describe("手を離した場合", () => {
+    beforeEach(() => {
+      renderTutorial(finishSteps(2));
+    });
+
+    test("ヒントを押すまで、印を付けないこと", () => {
+      const pointersBefore = listCuedTargets("pointer");
+      const marksBefore = listCuedTargets("mark");
+      fireEvent.click(screen.getByRole("button", { name: "ヒント" }));
+      const pointersAfter = listCuedTargets("pointer");
+
+      expect(pointersBefore).toEqual([]);
+      expect(marksBefore).toEqual([]);
+      expect(pointersAfter).toEqual(["card-1"]);
+    });
+
+    test("3から押し始めていても、ヒントで続きの所を示すこと", () => {
+      press("card-0");
+      fireEvent.click(screen.getByRole("button", { name: "ヒント" }));
+      const operator = listCuedTargets("pointer");
+      press("operator-2");
+      const card = listCuedTargets("pointer");
+
+      expect(operator).toEqual(["operator-2"]);
+      expect(card).toEqual(["card-1"]);
     });
   });
 
@@ -109,6 +255,14 @@ describe("Make24Tutorial", () => {
 
       expect(onStart).toHaveBeenCalledOnce();
       expect(onClose).not.toHaveBeenCalled();
+    });
+
+    test("もう一度を押すと、導入を見せずに最初の手順から始めること", () => {
+      fireEvent.click(screen.getByRole("button", { name: "もう一度" }));
+
+      const pointed = listCuedTargets("pointer");
+
+      expect(pointed).toEqual(["card-3"]);
     });
   });
 });

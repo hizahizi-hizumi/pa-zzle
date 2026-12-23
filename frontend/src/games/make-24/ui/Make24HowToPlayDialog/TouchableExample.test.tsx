@@ -59,8 +59,8 @@ function press(...names: readonly string[]): void {
 function readHint(): string | null {
   return (
     document
-      .querySelector("[data-hinted-target]")
-      ?.getAttribute("data-hinted-target") ?? null
+      .querySelector("[data-overlaid-target]")
+      ?.getAttribute("data-overlaid-target") ?? null
   );
 }
 
