@@ -1,0 +1,157 @@
+import { type RefObject, useEffect, useEffectEvent, useState } from "react";
+import {
+  finishKotobaAteRomaji,
+  readKotobaAteRomaji,
+} from "@/games/kotoba-ate/puzzle/romaji";
+import { KOTOBA_ATE_WORD_LENGTH } from "@/games/kotoba-ate/puzzle/word";
+
+type KotobaAteInputOptions = {
+  draft: string;
+  disabled: boolean;
+  keyboardAreaRef: RefObject<HTMLElement | null>;
+  onAppendKana: (kana: string) => void;
+  onEraseKana: () => void;
+  onChangeLastKanaForm: () => void;
+  onSubmit: () => void;
+};
+
+export type KotobaAteInput = {
+  pendingRomaji: string;
+  pressKana: (kana: string) => void;
+  erase: () => void;
+  changeForm: () => void;
+  submit: () => void;
+  discardPending: () => void;
+};
+
+const romajiLetterPattern = /^[a-z'-]$/;
+const physicalLetterPattern = /^Key([A-Z])$/;
+
+function readRomajiLetter(event: KeyboardEvent): string | null {
+  // 日本語入力がオンのままだと key に英字が入らないので、キーの位置から読む。
+  const converting = event.isComposing || event.key === "Process";
+  const letter = converting
+    ? physicalLetterPattern.exec(event.code)?.[1]?.toLowerCase()
+    : event.key.toLowerCase();
+  return letter !== undefined && romajiLetterPattern.test(letter)
+    ? letter
+    : null;
+}
+
+function isOnPressable(target: EventTarget | null): boolean {
+  return target instanceof Element && target.closest("button, a") !== null;
+}
+
+export function useKotobaAteInput({
+  draft,
+  disabled,
+  keyboardAreaRef,
+  onAppendKana,
+  onEraseKana,
+  onChangeLastKanaForm,
+  onSubmit,
+}: KotobaAteInputOptions): KotobaAteInput {
+  const [pendingRomaji, setPendingRomaji] = useState("");
+
+  function discardPending() {
+    setPendingRomaji("");
+  }
+
+  function pressKana(kana: string) {
+    discardPending();
+    onAppendKana(kana);
+  }
+
+  function erase() {
+    if (pendingRomaji === "") {
+      onEraseKana();
+    } else {
+      setPendingRomaji(pendingRomaji.slice(0, -1));
+    }
+  }
+
+  function changeForm() {
+    discardPending();
+    onChangeLastKanaForm();
+  }
+
+  function submit() {
+    const kana = finishKotobaAteRomaji(pendingRomaji);
+    discardPending();
+    if (kana !== "") {
+      onAppendKana(kana);
+    }
+    onSubmit();
+  }
+
+  function typeRomaji(letter: string) {
+    if (draft.length >= KOTOBA_ATE_WORD_LENGTH) {
+      return;
+    }
+    const { kana, pending } = readKotobaAteRomaji(pendingRomaji, letter);
+    const fills = draft.length + kana.length >= KOTOBA_ATE_WORD_LENGTH;
+    setPendingRomaji(fills ? "" : pending);
+    if (kana !== "") {
+      onAppendKana(kana);
+    }
+  }
+
+  const handleKeyDown = useEffectEvent(function handleKeyDown(
+    event: KeyboardEvent,
+  ) {
+    const { target } = event;
+    // Safari ではクリックでボタンにフォーカスが移らないため、body にフォーカスがあるときもキーを受ける。
+    const targetsArea =
+      target === document.body ||
+      (target instanceof Node &&
+        (keyboardAreaRef.current?.contains(target) ?? false));
+    if (
+      !targetsArea ||
+      event.defaultPrevented ||
+      event.repeat ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey
+    ) {
+      return;
+    }
+
+    if (event.key === "Enter") {
+      if (!isOnPressable(target)) {
+        event.preventDefault();
+        submit();
+      }
+      return;
+    }
+    if (event.key === "Backspace" || event.key === "Delete") {
+      event.preventDefault();
+      erase();
+      return;
+    }
+    const letter = readRomajiLetter(event);
+    if (letter !== null) {
+      event.preventDefault();
+      typeRomaji(letter);
+    }
+  });
+
+  useEffect(() => {
+    if (disabled) {
+      return;
+    }
+    function receiveKeyDown(event: KeyboardEvent) {
+      handleKeyDown(event);
+    }
+    window.addEventListener("keydown", receiveKeyDown);
+    return () => window.removeEventListener("keydown", receiveKeyDown);
+  }, [disabled]);
+
+  return {
+    pendingRomaji,
+    pressKana,
+    erase,
+    changeForm,
+    submit,
+    discardPending,
+  };
+}

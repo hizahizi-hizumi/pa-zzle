@@ -20,6 +20,7 @@ import { FUKUMENZAN_DISPLAY_NAME } from "@/games/fukumenzan/display-name";
 import { HAKOIRI_MUSUME_DISPLAY_NAME } from "@/games/hakoiri-musume/display-name";
 import { HITOFUDE_PUZZLE_DISPLAY_NAME } from "@/games/hitofude-puzzle/display-name";
 import { ICE_FLOOR_MAZE_DISPLAY_NAME } from "@/games/ice-floor-maze/display-name";
+import { KOTOBA_ATE_DISPLAY_NAME } from "@/games/kotoba-ate/display-name";
 import { LIGHT_UP_DISPLAY_NAME } from "@/games/light-up/display-name";
 import { MAGIC_SQUARE_DISPLAY_NAME } from "@/games/magic-square/display-name";
 import { REFLECTION_DISPLAY_NAME } from "@/games/reflection/display-name";
@@ -141,6 +142,7 @@ describe("PuzzleSelectionView", () => {
     [LIGHT_UP_DISPLAY_NAME, "/puzzles/light-up"],
     [MAGIC_SQUARE_DISPLAY_NAME, "/puzzles/magic-square"],
     [SHUTTLE_PARKING_DISPLAY_NAME, "/puzzles/shuttle-parking"],
+    [KOTOBA_ATE_DISPLAY_NAME, "/puzzles/kotoba-ate"],
   ] as const;
 
   describe("タイトルを閉じた後の場合", () => {

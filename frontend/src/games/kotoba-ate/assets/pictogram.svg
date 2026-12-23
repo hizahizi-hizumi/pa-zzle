@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="ことば当て">
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M16 18H104M16 102H104" stroke="var(--game-pictogram-soft)" stroke-width="4"/>
+    <rect x="14" y="31" width="42" height="58" rx="4" stroke="var(--game-pictogram-strong)" stroke-width="4"/>
+    <path d="M16 60H22M49 60H54" stroke="var(--game-pictogram-soft)" stroke-width="3"/>
+    <path d="M26 47H45M34 40C33 55 33 66 36 76M43 53C39 66 32 74 27 73C22 71 26 59 38 59C47 59 48 71 40 76" stroke="var(--game-pictogram-strong)" stroke-width="3.5"/>
+  </g>
+  <path d="M68 29H102A4 4 0 0 1 106 33V58H64V33A4 4 0 0 1 68 29ZM64 62H106V87A4 4 0 0 1 102 91H68A4 4 0 0 1 64 87Z" fill="var(--game-pictogram-strong)"/>
+</svg>

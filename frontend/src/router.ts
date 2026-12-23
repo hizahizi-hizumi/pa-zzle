@@ -18,6 +18,8 @@ export type Path =
   | `/puzzles/hitofude-puzzle/play/:problemId`
   | `/puzzles/ice-floor-maze`
   | `/puzzles/ice-floor-maze/play/:problemId`
+  | `/puzzles/kotoba-ate`
+  | `/puzzles/kotoba-ate/play/:problemId`
   | `/puzzles/light-up`
   | `/puzzles/light-up/play/:problemId`
   | `/puzzles/magic-square`
@@ -53,6 +55,7 @@ export type Params = {
   '/puzzles/hakoiri-musume/play/:problemId': { problemId: string }
   '/puzzles/hitofude-puzzle/play/:problemId': { problemId: string }
   '/puzzles/ice-floor-maze/play/:problemId': { problemId: string }
+  '/puzzles/kotoba-ate/play/:problemId': { problemId: string }
   '/puzzles/light-up/play/:problemId': { problemId: string }
   '/puzzles/magic-square/play/:problemId': { problemId: string }
   '/puzzles/minesweeper/play/:problemId': { problemId: string }

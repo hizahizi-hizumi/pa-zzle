@@ -27,7 +27,7 @@ export function GameTutorialView() {
       readGameGuideDifficulty(location.state) ?? undefined,
     ) ?? "1";
 
-  if (!game || !guide) return <NotFoundView />;
+  if (!game || !guide?.Tutorial) return <NotFoundView />;
   const homePath = game.homePath;
   function close() {
     if (returnTo !== null) navigate(-1);

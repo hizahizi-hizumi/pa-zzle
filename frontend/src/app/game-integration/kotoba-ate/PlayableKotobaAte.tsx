@@ -1,0 +1,95 @@
+import { kotobaAteCatalogEntry } from "@/app/game-integration/kotoba-ate/kotoba-ate-catalog-entry";
+import {
+  type CompletedGamePlay,
+  usePlayableGame,
+} from "@/app/game-integration/playable-game";
+import { createKotobaAteDiagnosticSnapshot } from "@/games/kotoba-ate/diagnostics";
+import type { KotobaAteDifficulty } from "@/games/kotoba-ate/difficulty";
+import {
+  type KotobaAteResult,
+  useKotobaAtePlay,
+} from "@/games/kotoba-ate/play/use-kotoba-ate-play";
+import { createKotobaAtePlayAttemptProgress } from "@/games/kotoba-ate/play-attempt";
+import {
+  createKotobaAtePlayRecord,
+  kotobaAtePlayRecordDefinition,
+} from "@/games/kotoba-ate/play-record";
+import type { KotobaAteProblemIdentity } from "@/games/kotoba-ate/problem/problem";
+import { selectKotobaAteProblemById } from "@/games/kotoba-ate/problem-selection";
+import { KotobaAteDiagnostics } from "@/games/kotoba-ate/ui/KotobaAteDiagnostics";
+import { KotobaAtePlay } from "@/games/kotoba-ate/ui/KotobaAtePlay";
+import type { ProblemId } from "@/games/problem-id";
+
+type PlayableKotobaAteProps = {
+  difficulty: KotobaAteDifficulty;
+  problemId: ProblemId;
+};
+
+function createPlayRecord(
+  completed: CompletedGamePlay<
+    KotobaAteDifficulty,
+    KotobaAteProblemIdentity,
+    KotobaAteResult
+  >,
+) {
+  return createKotobaAtePlayRecord({
+    ...completed,
+    targetGuessCount: completed.result.targetGuessCount,
+  });
+}
+
+export function PlayableKotobaAte({
+  difficulty,
+  problemId,
+}: PlayableKotobaAteProps) {
+  const requestedProblem = selectKotobaAteProblemById(difficulty, problemId);
+  if (requestedProblem === null)
+    throw new Error("指定された問題を復元できません");
+  const play = useKotobaAtePlay(
+    difficulty,
+    requestedProblem,
+    undefined,
+    problemId,
+  );
+  const { screenProps, diagnostics } = usePlayableGame({
+    game: kotobaAteCatalogEntry,
+    play,
+    playRecordDefinition: kotobaAtePlayRecordDefinition,
+    createPlayRecord,
+    createPlayAttemptProgress: createKotobaAtePlayAttemptProgress,
+    createDiagnosticSnapshot(buildRevision) {
+      return createKotobaAteDiagnosticSnapshot({
+        difficulty,
+        problemIdentity: play.problemIdentity,
+        buildRevision,
+      });
+    },
+  });
+
+  return (
+    <>
+      <KotobaAtePlay
+        {...screenProps}
+        markedWords={play.markedWords}
+        kanaMarks={play.kanaMarks}
+        draft={play.draft}
+        exhausted={play.exhausted}
+        answerSpelling={play.answerSpelling}
+        operation={play.operation}
+        waitingForDictionary={play.waitingForDictionary}
+        onAppendKana={play.appendKana}
+        onEraseKana={play.eraseKana}
+        onChangeLastKanaForm={play.changeLastKanaForm}
+        onSubmitDraft={play.submitDraft}
+      />
+      {diagnostics.snapshot && (
+        <KotobaAteDiagnostics
+          snapshot={diagnostics.snapshot}
+          onClose={diagnostics.close}
+        />
+      )}
+    </>
+  );
+}
+
+export const _private = { createPlayRecord };

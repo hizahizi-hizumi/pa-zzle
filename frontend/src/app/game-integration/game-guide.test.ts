@@ -2,7 +2,10 @@ import { gameCatalog } from "@/app/game-integration/game-catalog";
 import { findGameGuide } from "@/app/game-integration/game-guide";
 
 describe("findGameGuide", () => {
-  const gameIds = gameCatalog.map(({ id }) => id);
+  // ことば当てはチュートリアルを持たない。
+  const gameIds = gameCatalog
+    .map(({ id }) => id)
+    .filter((id) => id !== "kotoba-ate");
 
   test.each(gameIds)(
     "遊び方とチュートリアルを見つけられること: %s",
