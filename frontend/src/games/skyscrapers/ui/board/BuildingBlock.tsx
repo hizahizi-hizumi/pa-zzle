@@ -118,11 +118,10 @@ export function BuildingBlock({
         renderWindows(litWindowFill, light === "evening")}
       <text
         x={label.x}
-        y={label.y}
+        y={label.baseline}
         fontSize={label.fontSize}
         fontWeight={800}
         textAnchor="middle"
-        dominantBaseline="central"
         fill={getLabelFill(light, duplicated)}
       >
         {height}

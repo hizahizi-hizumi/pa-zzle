@@ -1,4 +1,4 @@
-/** 1マスを 100×100 とした座標。ビルは自分のマスの中だけに描き、奥のマスを隠さない。 */
+/** 1マスを 100×100 とした座標。ビルと影は自分のマスの、選択の枠の内側だけに描き、ほかのマスを隠さない。 */
 export const LOT_UNITS = 100;
 
 export type Point = readonly [x: number, y: number];
@@ -16,13 +16,24 @@ export type BuildingGeometry = {
   sideWall: readonly Point[];
   silhouette: readonly Point[];
   shadow: readonly Point[];
-  label: { x: number; y: number; fontSize: number };
+  label: { x: number; baseline: number; fontSize: number };
 };
 
-const GROUND_Y = 94;
-const TALLEST_WALL_HEIGHT = 52;
+const GROUND_Y = 91;
+const TALLEST_WALL_HEIGHT = 47;
+/**
+ * 数字の上端から下端までの高さの半分が、文字の大きさに占める割合。
+ * `dominant-baseline` は字の余白を含めた箱の中心に合わせ、字そのものは上へ寄るので、数字の下端の位置で合わせる。
+ */
+const HALF_DIGIT_HEIGHT_RATIO = 0.36;
+
 /** 屋上の奥の辺が、手前の辺から右へずれる幅。 */
 const ROOF_SKEW = 9;
+
+/** 数字の真ん中を `centerY` に置くときの、数字の下端の位置。 */
+function getDigitBaseline(centerY: number, fontSize: number): number {
+  return centerY + fontSize * HALF_DIGIT_HEIGHT_RATIO;
+}
 
 function interpolate(low: number, tall: number, tallness: number): number {
   return low + (tall - low) * tallness;
@@ -42,14 +53,15 @@ export function getBuildingGeometry(
   const floorHeight = TALLEST_WALL_HEIGHT / size;
   const wallHeight = floorHeight * height;
   const width = interpolate(52, 66, tallness);
-  const roofDepth = interpolate(29, 36, tallness);
-  const shadowLength = interpolate(6, 30, tallness);
-  const left = (LOT_UNITS - width - ROOF_SKEW) / 2;
+  const roofDepth = interpolate(29, 35, tallness);
+  const shadowLength = interpolate(3, 5.5, tallness);
+  const left = (LOT_UNITS - width - ROOF_SKEW - shadowLength) / 2;
   const right = left + width;
   const backRight = right + ROOF_SKEW;
   const wallTop = GROUND_Y - wallHeight;
   const roofBack = wallTop - roofDepth;
   const groundBack = GROUND_Y - roofDepth;
+  const labelFontSize = interpolate(33, 41, tallness);
   return {
     tallness,
     left,
@@ -87,8 +99,8 @@ export function getBuildingGeometry(
     ],
     label: {
       x: left + (width + ROOF_SKEW) / 2,
-      y: wallTop - roofDepth / 2,
-      fontSize: interpolate(33, 41, tallness),
+      baseline: getDigitBaseline(wallTop - roofDepth / 2, labelFontSize),
+      fontSize: labelFontSize,
     },
   };
 }
@@ -108,21 +120,24 @@ function getMemoLayout(size: number): MemoLayout {
     : { columnCount: 3, rowCount: 3, fontSize: 31 };
 }
 
-const MEMO_INSET = 6;
+/** 選択の枠の太さを除いた内側。 */
+const MEMO_INSET = 9;
 
 /** 数字を読まなくても位置で分かるよう、高さごとに書く所を決めておく。 */
 export function getMemoPlace(
   size: number,
   height: number,
-): { x: number; y: number; fontSize: number } {
+): { x: number; baseline: number; fontSize: number } {
   const { columnCount, rowCount, fontSize } = getMemoLayout(size);
   const extent = LOT_UNITS - MEMO_INSET * 2;
   const order = height - 1;
   return {
     x: MEMO_INSET + (extent / columnCount) * ((order % columnCount) + 0.5),
-    y:
+    baseline: getDigitBaseline(
       MEMO_INSET +
-      (extent / rowCount) * (Math.floor(order / columnCount) + 0.5),
+        (extent / rowCount) * (Math.floor(order / columnCount) + 0.5),
+      fontSize,
+    ),
     fontSize,
   };
 }

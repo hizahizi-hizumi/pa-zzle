@@ -9,16 +9,15 @@ type LotMemoProps = {
 /** 空き地に鉛筆で書いた候補。`LOT_UNITS` の座標の SVG の中に描く。 */
 export function LotMemo({ size, memo }: LotMemoProps) {
   return memo.map((height) => {
-    const { x, y, fontSize } = getMemoPlace(size, height);
+    const { x, baseline, fontSize } = getMemoPlace(size, height);
     return (
       <text
         key={height}
         x={x}
-        y={y}
+        y={baseline}
         fontSize={fontSize}
         fontWeight={700}
         textAnchor="middle"
-        dominantBaseline="central"
         fill="var(--city-memo)"
       >
         {height}

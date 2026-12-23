@@ -187,20 +187,17 @@ export function CityScene({
         )),
       )}
       {viewpoint !== null && !completed && renderLamp(viewpoint)}
-      {/* 入れ子の svg は枠の外を描かないので、端のビルの影が台からはみ出さない。 */}
-      <svg width={width} height={height}>
-        {buildings.map(({ cellIndex, height: buildingHeight }) => (
-          <polygon
-            key={cellIndex}
-            data-building-shadow={cellIndex}
-            transform={getLotTransform(cellIndex)}
-            points={formatPoints(
-              getBuildingGeometry(size, buildingHeight).shadow,
-            )}
-            fill="var(--city-shadow)"
-          />
-        ))}
-      </svg>
+      {buildings.map(({ cellIndex, height: buildingHeight }) => (
+        <polygon
+          key={cellIndex}
+          data-building-shadow={cellIndex}
+          transform={getLotTransform(cellIndex)}
+          points={formatPoints(
+            getBuildingGeometry(size, buildingHeight).shadow,
+          )}
+          fill="var(--city-shadow)"
+        />
+      ))}
       {completed && (
         <rect
           data-clear-part="evening"
