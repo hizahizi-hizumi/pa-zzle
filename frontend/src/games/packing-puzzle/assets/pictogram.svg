@@ -1,6 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="詰め込みパズル">
-  <path fill="none" stroke="var(--game-pictogram-strong)" stroke-width="4" stroke-linejoin="round" d="M18 18H78V42H102V102H18Z"/>
-  <path fill="var(--game-pictogram-soft)" d="M23 23H49V49H73V73H49V73H23Z"/>
-  <path fill="var(--game-pictogram-soft)" d="M23 77H73V97H23Z"/>
-  <path fill="var(--game-pictogram-strong)" d="M53 23H73V47H97V97H77V73H77V45H53Z"/>
+  <path fill="none" stroke="var(--game-pictogram-strong)" stroke-width="4" stroke-linejoin="round" d="M18 18H76V44H102V102H18Z"/>
+  <path fill="var(--game-pictogram-soft)" d="M23 23H45V75H71V97H23Z"/>
+  <path fill="var(--game-pictogram-strong)" d="M49 23H71V49H97V97H75V71H49Z"/>
 </svg>
