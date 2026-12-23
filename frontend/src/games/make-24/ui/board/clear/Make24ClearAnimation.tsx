@@ -138,7 +138,7 @@ const goldParts: readonly ClearPart[] = [
   {
     selector: "[data-gold-number]",
     keyframes: [
-      { transform: "translateY(14%) scale(1.19)" },
+      { transform: "translateY(11.4%) scale(1.37)" },
       { transform: "translateY(0) scale(1)" },
     ],
     timing: fillTiming,
@@ -146,7 +146,7 @@ const goldParts: readonly ClearPart[] = [
   {
     selector: "[data-gold-expression]",
     keyframes: [
-      { transform: "translateY(11%) scale(0.61)" },
+      { transform: "translateY(26.4%) scale(0.71)" },
       { transform: "translateY(0) scale(1)" },
     ],
     timing: fillTiming,

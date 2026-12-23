@@ -15,7 +15,7 @@ type TargetMoldProps = {
 
 const { width, height } = make24MoldRect;
 const RECESS = 2.7;
-const EXPRESSION_FONT_SIZE = 5.6;
+const EXPRESSION_FONT_SIZE = 4.8;
 const EXPRESSION_WIDTH = 84;
 
 /** `data-gold-*` と、延べ棒の `data-bar-*` の要素は完成演出が掴む。 */
@@ -79,7 +79,7 @@ export function TargetMold({ finishedCard }: TargetMoldProps) {
             <span className="absolute inset-0 flex flex-col items-center justify-center gap-[0.9cqw] font-bold text-(--workshop-gold-ink) [text-shadow:0_0.3cqw_0_var(--workshop-ink-edge)]">
               <span
                 data-gold-number
-                className="text-[9.2cqw] tabular-nums leading-none"
+                className="text-[8cqw] tabular-nums leading-none"
               >
                 {MAKE_24_TARGET}
               </span>

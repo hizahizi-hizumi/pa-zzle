@@ -17,7 +17,7 @@ export function getMake24ScoreCriteria({
         maximum: MAKE_24_SCORE_MAXIMUMS.speed,
         rule: speedRule,
         notes: [
-          "基準時間は、この問題で24になる作り方の気づきにくさと、1手目の当たりの少なさで決まる。",
+          "基準時間は、24の作り方の思いつきにくさと、最初の計算で24を作れなくなりやすい度合いで決まる。",
           `${formatOperationName("undo")}・${formatOperationName("restart")}では減点しない。`,
         ],
       }),
