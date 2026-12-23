@@ -46,6 +46,20 @@ const excludedSubcategories: ReadonlySet<string> = new Set([
   "数詞",
 ]);
 
+/** 活用する語は言い切る形で受ける。動詞は、「盛り上げ」のように名詞としても使う形も受ける。 */
+function isAcceptedConjugation(
+  partOfSpeech: string,
+  subcategory: string,
+  conjugationForm: string,
+): boolean {
+  return (
+    conjugationForm.startsWith("終止形-一般") ||
+    (partOfSpeech === "動詞" &&
+      subcategory === "一般" &&
+      conjugationForm === "連用形-一般")
+  );
+}
+
 function parseCsvLine(line: string): string[] {
   return line.includes('"')
     ? Array.from(
@@ -64,11 +78,16 @@ function toHiragana(text: string): string {
 function readAcceptedWord(line: string): string | null {
   const fields = parseCsvLine(line);
   const partOfSpeech = fields[columns.partOfSpeech] ?? "";
+  const subcategory = fields[columns.subcategory] ?? "";
   if (
     !acceptedPartsOfSpeech.has(partOfSpeech) ||
-    excludedSubcategories.has(fields[columns.subcategory] ?? "") ||
+    excludedSubcategories.has(subcategory) ||
     (conjugatedPartsOfSpeech.has(partOfSpeech) &&
-      !fields[columns.conjugationForm]?.startsWith("終止形-一般"))
+      !isAcceptedConjugation(
+        partOfSpeech,
+        subcategory,
+        fields[columns.conjugationForm] ?? "",
+      ))
   ) {
     return null;
   }
