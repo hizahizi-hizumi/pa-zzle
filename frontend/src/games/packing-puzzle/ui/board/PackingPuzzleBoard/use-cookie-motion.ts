@@ -35,6 +35,7 @@ type CookieMotionOptions = {
   carried: boolean;
   /** このピースへの操作だけを渡す。 */
   operation: PackingPuzzleOperation | null;
+  placeDurationMs?: number;
 };
 
 type Shown = Pick<
@@ -60,6 +61,7 @@ export function useCookieMotion({
   positionKey,
   carried,
   operation,
+  placeDurationMs = SETTLE_MS,
 }: CookieMotionOptions): void {
   const operationId = operation?.id ?? null;
   const shownRef = useRef<Shown>({
@@ -121,7 +123,7 @@ export function useCookieMotion({
       ? LIFT_MS
       : positionKey === ""
         ? RETURN_MS
-        : SETTLE_MS;
+        : placeDurationMs;
     const holdMs = rejected ? REJECTION_SHAKE_MS : 0;
     const duration = holdMs + travelMs;
     const start = `translate(${from.x}px, ${from.y}px) scale(${from.scale})`;

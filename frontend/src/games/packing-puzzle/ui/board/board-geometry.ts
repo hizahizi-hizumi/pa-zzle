@@ -40,6 +40,10 @@ export type TraySlot = BoardPoint & { size: number };
 
 export type BoardRect = BoardPoint & BoardArea;
 
+export function getRectCenter({ x, y, width, height }: BoardRect): BoardPoint {
+  return { x: x + width / 2, y: y + height / 2 };
+}
+
 /** `frame` は左上のマスの角の座標、`tray` は天板の外形。`traySlots` は `pieces` と同じ並び。 */
 export type BoardLayout = {
   frame: BoardPoint & { cellPx: number };

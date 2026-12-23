@@ -1,4 +1,4 @@
-import { type ReactNode, useMemo, useRef, useState } from "react";
+import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 
 import { PACKING_PUZZLE_DISPLAY_NAME } from "@/games/packing-puzzle/display-name";
 import type { PackingPuzzleOperation } from "@/games/packing-puzzle/play/operation";
@@ -13,6 +13,7 @@ import {
 } from "@/games/packing-puzzle/puzzle/rules";
 import type { PackingPuzzleCell } from "@/games/packing-puzzle/puzzle/shape";
 import {
+  type BoardLayout,
   createBoardLayout,
   getCellPoint,
   getPiecePlacement,
@@ -32,6 +33,7 @@ import {
   cookieIcings,
   packingPuzzleColorStyle,
 } from "@/games/packing-puzzle/ui/packing-puzzle-colors";
+import { cn } from "@/lib/utils";
 import "@/games/packing-puzzle/ui/board/packing-puzzle-board.css";
 
 export type PackingPuzzleLidState = "open" | "closing" | "closed";
@@ -51,6 +53,14 @@ type PackingPuzzleBoardProps = {
   markedCells?: readonly PackingPuzzleCell[];
   renderCellMark?: () => ReactNode;
   pieceOverlays?: ReadonlyMap<number, ReactNode>;
+  /** ピースの上に重ねて描く物。 */
+  renderOverlay?: (layout: BoardLayout) => ReactNode;
+  /** 送る画面の中に並べて使う。指の送りはピースの上でだけ止め、キーは盤面にフォーカスがあるときだけ受ける。 */
+  embedded?: boolean;
+  /** ピースをつかんでいる間、離すのをやめて元へ戻す操作を知らせる。離したら `null` を知らせる。 */
+  onHoldingChange?: (cancelHolding: (() => void) | null) => void;
+  /** 離したピースが置く所へ収まる動きの長さ。 */
+  placeDurationMs?: number;
   onTapPiece: (pieceIndex: number) => void;
   /** `position` が `null` なら、手元で離した。 */
   onDropPiece: (pieceIndex: number, position: PackingPuzzleCell | null) => void;
@@ -69,6 +79,10 @@ export function PackingPuzzleBoard({
   markedCells = noCells,
   renderCellMark,
   pieceOverlays,
+  renderOverlay,
+  embedded = false,
+  onHoldingChange,
+  placeDurationMs,
   onTapPiece,
   onDropPiece,
 }: PackingPuzzleBoardProps) {
@@ -106,18 +120,32 @@ export function PackingPuzzleBoard({
     onTapPiece,
     onDropPiece,
   });
-  const heldPiece = usePackingPuzzleKeyboard({
+  const { heldPiece, releaseHeldPiece } = usePackingPuzzleKeyboard({
     areaRef,
     board,
     puzzleState,
     layout,
     interactionDisabled,
+    acceptsPageKeys: !embedded,
     canPlace,
     onTapPiece,
     onDropPiece,
     onCancelPointer: cancelCarry,
   });
   const carried = draggedPiece ?? heldPiece;
+  const holding = carried !== null;
+
+  useEffect(() => {
+    onHoldingChange?.(
+      holding
+        ? () => {
+            cancelCarry();
+            releaseHeldPiece();
+          }
+        : null,
+    );
+  }, [onHoldingChange, holding, cancelCarry, releaseHeldPiece]);
+
   const getTurnHint = useTurnHint({
     board,
     puzzleState,
@@ -130,7 +158,10 @@ export function PackingPuzzleBoard({
       ref={areaRef}
       role="group"
       aria-label={`${PACKING_PUZZLE_DISPLAY_NAME}盤面`}
-      className="relative size-full touch-none select-none [-webkit-touch-callout:none]"
+      className={cn(
+        "relative size-full select-none [-webkit-touch-callout:none]",
+        !embedded && "touch-none",
+      )}
       style={packingPuzzleColorStyle}
     >
       {layout.tray !== null && <PackingPuzzleSheet tray={layout.tray} />}
@@ -192,6 +223,7 @@ export function PackingPuzzleBoard({
             disabled={interactionDisabled}
             handlers={getPieceHandlers(pieceIndex, shape, position, placement)}
             overlay={pieceOverlays?.get(pieceIndex) ?? null}
+            placeDurationMs={placeDurationMs}
           />
         );
       })}
@@ -216,6 +248,7 @@ export function PackingPuzzleBoard({
             </span>
           );
         })}
+      {renderOverlay?.(layout)}
       {lid !== "open" && (
         <PackingPuzzleLid
           frame={board.frame}

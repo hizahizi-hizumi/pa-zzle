@@ -1,4 +1,10 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from "@testing-library/react";
 
 import {
   createPackingPuzzleProblem,
@@ -426,6 +432,58 @@ describe("PackingPuzzleBoard", () => {
     fireEvent.blur(window);
 
     expect(document.querySelector("[data-carried]")).toBeNull();
+  });
+
+  describe("送る画面の中に並べた場合", () => {
+    const onHoldingChange = vi.fn();
+
+    beforeEach(() => {
+      onHoldingChange.mockClear();
+      render(
+        <PackingPuzzleBoard
+          board={board}
+          puzzleState={initial}
+          interactionDisabled={false}
+          embedded
+          onHoldingChange={onHoldingChange}
+          renderOverlay={({ frame }) => (
+            <span data-testid="overlay">{frame.cellPx}</span>
+          )}
+          onTapPiece={onTapPiece}
+          onDropPiece={onDropPiece}
+        />,
+      );
+    });
+
+    test("指の送りを、盤面では止めずピースの上でだけ止めること", () => {
+      const boardClasses = screen.getByRole("group").classList;
+
+      expect(boardClasses).not.toContain("touch-none");
+      expect(getSquare().outerHTML).toContain("touch-none");
+    });
+
+    test("盤面にフォーカスが無い間は、キーを受けないこと", () => {
+      fireEvent.keyDown(document.body, { key: "ArrowRight" });
+
+      expect(document.activeElement).toBe(document.body);
+    });
+
+    test("つかんでいる間だけ、離すのをやめる操作を知らせること", () => {
+      getSquare().focus();
+      fireEvent.keyDown(getSquare(), { key: "Enter" });
+      const cancelHolding = onHoldingChange.mock.lastCall![0];
+
+      act(() => cancelHolding());
+
+      expect(onHoldingChange.mock.lastCall).toEqual([null]);
+      expect(onDropPiece).not.toHaveBeenCalled();
+    });
+
+    test("盤面の寸法を渡して、重ねる物を描くこと", () => {
+      const overlay = screen.getByTestId("overlay");
+
+      expect(overlay.textContent).toBe(`${layout.frame.cellPx}`);
+    });
   });
 
   describe("操作を受け付けない場合", () => {

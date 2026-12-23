@@ -37,6 +37,7 @@ type PackingPuzzlePieceButtonProps = {
   disabled: boolean;
   handlers: PackingPuzzlePieceHandlers;
   overlay: ReactNode;
+  placeDurationMs?: number;
 };
 
 const ARRIVAL_STAGGER_MS = 45;
@@ -57,6 +58,7 @@ export function PackingPuzzlePieceButton({
   disabled,
   handlers,
   overlay,
+  placeDurationMs,
 }: PackingPuzzlePieceButtonProps) {
   const buttonRef = useRef<HTMLButtonElement>(null);
   const faceRef = useRef<HTMLSpanElement>(null);
@@ -72,6 +74,7 @@ export function PackingPuzzlePieceButton({
     positionKey: position === null ? "" : `${position.row},${position.column}`,
     carried,
     operation: operation?.pieceIndex === pieceIndex ? operation : null,
+    placeDurationMs,
   });
 
   return (

@@ -1,4 +1,10 @@
-import { type RefObject, useEffect, useEffectEvent, useState } from "react";
+import {
+  type RefObject,
+  useCallback,
+  useEffect,
+  useEffectEvent,
+  useState,
+} from "react";
 
 import type {
   PackingPuzzleBoard,
@@ -35,6 +41,8 @@ type PackingPuzzleKeyboardOptions = {
   puzzleState: PackingPuzzleState;
   layout: BoardLayout;
   interactionDisabled: boolean;
+  /** 盤面にフォーカスが無くても、画面のどこにもフォーカスが無ければキーを受けるか。 */
+  acceptsPageKeys: boolean;
   canPlace: (pieceIndex: number, cell: PackingPuzzleCell) => boolean;
   onTapPiece: (pieceIndex: number) => void;
   onDropPiece: (pieceIndex: number, position: PackingPuzzleCell) => void;
@@ -74,11 +82,15 @@ export function usePackingPuzzleKeyboard({
   puzzleState,
   layout,
   interactionDisabled,
+  acceptsPageKeys,
   canPlace,
   onTapPiece,
   onDropPiece,
   onCancelPointer,
-}: PackingPuzzleKeyboardOptions): CarriedPiece | null {
+}: PackingPuzzleKeyboardOptions): {
+  heldPiece: CarriedPiece | null;
+  releaseHeldPiece: () => void;
+} {
   const [held, setHeld] = useState<HeldPiece | null>(null);
 
   function keepInFrame(
@@ -244,7 +256,7 @@ export function usePackingPuzzleKeyboard({
   ) {
     const { target } = event;
     const targetsBoard =
-      target === document.body ||
+      (acceptsPageKeys && target === document.body) ||
       (target instanceof Node && areaRef.current?.contains(target));
     if (
       interactionDisabled ||
@@ -273,16 +285,21 @@ export function usePackingPuzzleKeyboard({
     };
   }, []);
 
+  const releaseHeldPiece = useCallback(() => setHeld(null), []);
+
   if (held === null || interactionDisabled) {
-    return null;
+    return { heldPiece: null, releaseHeldPiece };
   }
   const { x, y } = getCellPoint(layout, held.position);
   return {
-    pieceIndex: held.pieceIndex,
-    point: {
-      x: x - HELD_PIECE_FLOAT_CELLS.x * layout.frame.cellPx,
-      y: y - HELD_PIECE_FLOAT_CELLS.y * layout.frame.cellPx,
+    heldPiece: {
+      pieceIndex: held.pieceIndex,
+      point: {
+        x: x - HELD_PIECE_FLOAT_CELLS.x * layout.frame.cellPx,
+        y: y - HELD_PIECE_FLOAT_CELLS.y * layout.frame.cellPx,
+      },
+      landing: canPlace(held.pieceIndex, held.position) ? held.position : null,
     },
-    landing: canPlace(held.pieceIndex, held.position) ? held.position : null,
+    releaseHeldPiece,
   };
 }
