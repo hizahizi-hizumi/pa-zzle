@@ -68,6 +68,9 @@ function playSubmittedSound({
   exhausts,
 }: Extract<KotobaAteOperation, { type: "submitted" }>): void {
   if (prefersReducedMotion()) {
+    if (marks.every((mark) => mark === "exact")) {
+      return;
+    }
     playSound(exhausts ? exhaustedSound : revealedSounds.absent);
     return;
   }

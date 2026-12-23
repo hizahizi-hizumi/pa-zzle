@@ -159,8 +159,11 @@ describe("useKotobaAteSoundEffects", () => {
       expect(names).toEqual(expected);
     });
 
-    test("クリアすると、和音だけを待たずに鳴らすこと", () => {
-      rerender({ operation: null, progress: "clearing" });
+    test("答えを決定してクリアすると、和音だけを待たずに鳴らすこと", () => {
+      rerender({
+        operation: { ...submitted, marks: ["exact", "exact", "exact"] },
+        progress: "clearing",
+      });
       const sounds = listPlayedSounds();
 
       expect(sounds).toEqual([
