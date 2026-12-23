@@ -33,6 +33,8 @@ describe("gameCatalog", () => {
   const concreteGames = readdirSync(gamesDirectory, { withFileTypes: true })
     .filter((entry) => entry.isDirectory())
     .map((entry) => entry.name)
+    // ことば当てはルールと状態だけを持ち、画面を持たない。
+    .filter((name) => name !== "kotoba-ate")
     .sort();
 
   test("src/games の全ゲームを1つずつ持つこと", () => {
