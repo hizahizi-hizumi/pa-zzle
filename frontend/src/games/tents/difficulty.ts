@@ -10,7 +10,23 @@ import {
   getTentsReadingDepth,
   type TentsDifficultyAnalysis,
 } from "@/games/tents/problem/difficulty-analysis";
-import type { TentsReading } from "@/games/tents/problem/generation/human-solver";
+import {
+  measureTentsEntryRatio,
+  type TentsReading,
+  tentsReadings,
+  traceTentsHumanSolve,
+} from "@/games/tents/problem/generation/human-solver";
+import { hasUniqueTentsPairing } from "@/games/tents/problem/generation/pairing";
+import {
+  type TentsReadingBoard,
+  toTentCells,
+} from "@/games/tents/problem/generation/reading-board";
+import {
+  getTentsTreeCountRange,
+  type TentsGenerationConditions,
+  tentsTreePlacements,
+} from "@/games/tents/problem/problem";
+import type { TentsPlacements } from "@/games/tents/puzzle/board";
 
 export type TentsDifficulty = DifficultyLevel;
 
@@ -168,4 +184,68 @@ export function assessTentsDifficulty(
         : { status: "out-of-range", reason: "unlisted-combination", features };
     }
   }
+}
+
+/**
+ * そのレベルに入りうるかを、軽い条件から見る。`false` の盤面は、分析して分類してもそのレベルにならない。
+ * 問題集の候補の大半を、読みを全部たどらずに除くために使う。
+ */
+export function canMatchTentsLevel(
+  board: TentsReadingBoard,
+  solution: TentsPlacements,
+  difficulty: TentsDifficulty,
+): boolean {
+  const { entryRatio, stallCount, deepestReadingDepth } =
+    tentsLevelCombinations[difficulty];
+  if (
+    !isInNumericRange(measureTentsEntryRatio(board), entryRatio) ||
+    !hasUniqueTentsPairing(board, toTentCells(solution))
+  ) {
+    return false;
+  }
+  const shallow = traceTentsHumanSolve(board, {
+    readings: tentsReadings.filter(
+      (reading) => getTentsReadingDepth(reading) < deepestReadingDepth.minimum,
+    ),
+  });
+  if (
+    shallow.status !== "stuck" ||
+    shallow.stalls.length > stallCount.maximum
+  ) {
+    return false;
+  }
+  const rest = traceTentsHumanSolve(board, {
+    readings: tentsReadings.filter(
+      (reading) => getTentsReadingDepth(reading) <= deepestReadingDepth.maximum,
+    ),
+    startState: shallow.state,
+  });
+  return (
+    rest.status === "solved" &&
+    isInNumericRange(shallow.stalls.length + rest.stalls.length, stallCount)
+  );
+}
+
+/** 候補番号ごとの生成条件。盤面の一辺 → 木の付け方 → 木の本数の順に巡回し、どの一辺にも同じ数の候補を当てる。 */
+export function getTentsGenerationConditions(
+  difficulty: TentsDifficulty,
+  candidateIndex: number,
+): TentsGenerationConditions {
+  const { minimum, maximum } = tentsLevelCombinations[difficulty].boardSize;
+  const sizeCount = maximum - minimum + 1;
+  const size = minimum + (candidateIndex % sizeCount);
+  const placementTurn = Math.floor(candidateIndex / sizeCount);
+  const countTurn = Math.floor(placementTurn / tentsTreePlacements.length);
+  const treeCounts = getTentsTreeCountRange(size);
+  // L5 の22本は、ほとんど分類に当たらない。
+  const largestTreeCount = treeCounts.maximum - (difficulty === "5" ? 1 : 0);
+  return {
+    size,
+    treeCount:
+      treeCounts.minimum +
+      (countTurn % (largestTreeCount - treeCounts.minimum + 1)),
+    treePlacement:
+      tentsTreePlacements[placementTurn % tentsTreePlacements.length] ??
+      "random",
+  };
 }

@@ -12,7 +12,10 @@ import {
   createTentsReadingBoard,
   type TentsReadingBoard,
 } from "@/games/tents/problem/generation/reading-board";
-import type { TentsProblem } from "@/games/tents/problem/problem";
+import type {
+  TentsProblem,
+  TentsSolveWorkload,
+} from "@/games/tents/problem/problem";
 
 /** 未定のマスがこれ以下の手詰まりは、残りを見渡せるので、レベルを名乗る読みに数えない。 */
 const ENDGAME_CELL_COUNT = 6;
@@ -150,4 +153,20 @@ export function analyzeTentsDifficulty({
   board,
 }: TentsProblem): TentsDifficultyAnalysis {
   return analyzeTentsReadingBoard(createTentsReadingBoard(board));
+}
+
+export function createTentsSolveWorkload({
+  scale,
+  reading,
+}: Extract<
+  TentsDifficultyAnalysis,
+  { status: "analyzed" }
+>): TentsSolveWorkload {
+  return {
+    treeCount: scale.treeCount,
+    basicRoundCount: reading.basicRoundCount,
+    stallCount: reading.stallCount,
+    pairingStallCount: reading.pairingStallCount,
+    combiningStallCount: reading.combiningStallCount,
+  };
 }

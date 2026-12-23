@@ -33,7 +33,7 @@ describe("TentsDiagnosticSnapshot", () => {
     problemIdentity: {
       generatorVersion: TENTS_GENERATOR_VERSION,
       seed: "tents-missing",
-      conditions: { size: 7 },
+      conditions: { size: 7, treeCount: 9, treePlacement: "random" },
     },
     buildRevision: null,
   });
@@ -54,7 +54,7 @@ describe("TentsDiagnosticSnapshot", () => {
         ...snapshot,
         problemIdentity: {
           ...snapshot.problemIdentity,
-          conditions: { size: 11 },
+          conditions: { ...snapshot.problemIdentity.conditions, size: 11 },
         },
       },
     ],

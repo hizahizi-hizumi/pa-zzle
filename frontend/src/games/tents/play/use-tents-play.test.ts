@@ -8,8 +8,10 @@ import {
   type TentsOperation,
   useTentsPlay,
 } from "@/games/tents/play/use-tents-play";
+import { TENTS_GENERATOR_VERSION } from "@/games/tents/problem/problem";
 import type { TentsPooledProblem } from "@/games/tents/problem/problem-pool";
 import { selectTentsProblemForDifficulty } from "@/games/tents/problem-selection";
+import { parseTentsSolvedLayout } from "@/games/tents/puzzle/board";
 import { calculateTentsSpeedScoreRule } from "@/games/tents/score";
 import {
   createTentsSession,
@@ -29,11 +31,36 @@ const { createPlayState } = _private;
 
 const difficulty = "1";
 const initialSeed = "use-tents-play";
-const initial = selectTentsProblemForDifficulty(difficulty, initialSeed);
+const otherSeed = "use-tents-play-other";
 const startedAt = 1_000;
 
-/** レベル1の問題（7×7）の答えのテント。 */
-const solvingCells = [0, 2, 12, 14, 24, 28, 34, 43, 48] as const;
+const layout = parseTentsSolvedLayout([
+  "ATAT...",
+  "T....AT",
+  "A..T...",
+  "...A..T",
+  "AT....A",
+  ".......",
+  ".AT..TA",
+]);
+const initial: TentsPooledProblem = {
+  problem: { board: layout.board },
+  identity: {
+    generatorVersion: TENTS_GENERATOR_VERSION,
+    seed: "10000000",
+    conditions: { size: 7, treeCount: 9, treePlacement: "random" },
+  },
+  workload: {
+    treeCount: 9,
+    basicRoundCount: 5,
+    stallCount: 1,
+    pairingStallCount: 1,
+    combiningStallCount: 0,
+  },
+};
+const solvingCells = layout.solution.flatMap((placement, cellIndex) =>
+  placement === "tent" ? [cellIndex] : [],
+);
 const lastSolvingCell = solvingCells.at(-1) ?? 0;
 const treeCell = 1;
 const groundCell = 4;
@@ -75,6 +102,7 @@ afterEach(() => {
 
 describe("useTentsPlay", () => {
   describe("難易度だけを渡した場合", () => {
+    const selected = selectTentsProblemForDifficulty(difficulty, initialSeed);
     let result: HookResult;
 
     beforeEach(() => {
@@ -85,11 +113,21 @@ describe("useTentsPlay", () => {
     test("seed で問題集から選んだ問題の、何も置いていない盤面でプレイを始めること", () => {
       const play = result.current;
 
-      expect(play.board.size).toBe(7);
       expect(isEmpty(play)).toBe(true);
       expect(play.progress).toBe("playing");
-      expect(play.problemIdentity).toEqual(initial.identity);
+      expect(play.problemIdentity).toEqual(selected.identity);
       expect(play.operation).toBeNull();
+    });
+  });
+
+  describe("何も置いていない盤面を開き直した場合", () => {
+    let result: HookResult;
+
+    beforeEach(() => {
+      result = renderRestoredPlay(
+        initial,
+        createTentsSession(initial.problem, startedAt),
+      );
     });
 
     test("空き地を押すと、テントを張ったことを知らせること", () => {
@@ -303,6 +341,54 @@ describe("useTentsPlay", () => {
       expect(play.progress).toBe("playing");
       expect(play.problemIdentity).toEqual(initial.identity);
       expect(isEmpty(play)).toBe(true);
+    });
+  });
+
+  describe("問題集の問題を遊んでいる場合", () => {
+    const current = selectTentsProblemForDifficulty(difficulty, initialSeed);
+    const other = selectTentsProblemForDifficulty(difficulty, otherSeed);
+    let result: HookResult;
+
+    beforeEach(() => {
+      result = renderRestoredPlay(
+        current,
+        cycleTentsSessionCell(
+          createTentsSession(current.problem, startedAt),
+          current.problem.board.squares.indexOf("ground"),
+          "forward",
+          2_000,
+        ),
+      );
+    });
+
+    describe("新しい seed が別の問題を指す場合", () => {
+      beforeEach(() => {
+        vi.mocked(createProblemSeed).mockReturnValueOnce(otherSeed);
+      });
+
+      test("別の問題で、その問題を何も置いていない盤面から始めること", () => {
+        act(() => result.current.startNewProblem());
+        const play = result.current;
+
+        expect(play.progress).toBe("playing");
+        expect(play.problemIdentity).toEqual(other.identity);
+        expect(isEmpty(play)).toBe(true);
+      });
+    });
+
+    describe("最初の新しい seed が今と同じ問題を指す場合", () => {
+      beforeEach(() => {
+        vi.mocked(createProblemSeed)
+          .mockReturnValueOnce(initialSeed)
+          .mockReturnValueOnce(otherSeed);
+      });
+
+      test("別の問題で、seed を引き直して別の問題を始めること", () => {
+        act(() => result.current.startNewProblem());
+        const { problemIdentity } = result.current;
+
+        expect(problemIdentity).toEqual(other.identity);
+      });
     });
   });
 });

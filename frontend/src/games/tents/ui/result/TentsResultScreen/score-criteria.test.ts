@@ -10,7 +10,13 @@ describe("getTentsScoreCriteria", () => {
       undoCount: 2,
       inputCount: 12,
     },
-    { treeCount: 9 },
+    {
+      treeCount: 9,
+      basicRoundCount: 5,
+      stallCount: 1,
+      pairingStallCount: 1,
+      combiningStallCount: 0,
+    },
   );
 
   test("正確さは外したテントだけを減点し、数え方を言うこと", () => {

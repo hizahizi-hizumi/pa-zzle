@@ -137,7 +137,7 @@ export function createTentsPlayRecord({
         ...problemIdentity,
         conditions: { ...problemIdentity.conditions },
       },
-      workload: { treeCount: workload.treeCount },
+      workload: { ...workload },
       performance: {
         elapsedMs: result.elapsedMs,
         removedTentCount: result.removedTentCount,

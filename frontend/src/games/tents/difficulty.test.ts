@@ -1,6 +1,9 @@
 import { difficultyLevels, type NumericRange } from "@/games/difficulty";
 import {
   assessTentsDifficulty,
+  canMatchTentsLevel,
+  getTentsGenerationConditions,
+  type TentsDifficulty,
   type TentsLevelCombination,
   tentsLevelCombinations,
 } from "@/games/tents/difficulty";
@@ -9,6 +12,7 @@ import {
   type TentsDifficultyAnalysis,
   type TentsReadingFeatures,
 } from "@/games/tents/problem/difficulty-analysis";
+import { createTentsReadingBoard } from "@/games/tents/problem/generation/reading-board";
 import researchCases from "@/games/tents/problem/generation/research-difficulty-cases.json";
 import { parseTentsSolvedLayout } from "@/games/tents/puzzle/board";
 
@@ -137,4 +141,71 @@ describe("tentsLevelCombinations", () => {
       expect(lowered).toEqual([]);
     },
   );
+});
+
+describe("canMatchTentsLevel", () => {
+  const classifiedCases = researchCases.cases.flatMap(
+    ({ source, rows, level }) =>
+      level === null ? [] : [[source, rows, level as TentsDifficulty] as const],
+  );
+
+  test.each(classifiedCases)(
+    "レベルに分けられた盤面を、早く捨てないこと（%s）",
+    (_, rows, level) => {
+      const { board, solution } = parseTentsSolvedLayout(rows);
+
+      const result = canMatchTentsLevel(
+        createTentsReadingBoard(board),
+        solution,
+        level,
+      );
+
+      expect(result).toBe(true);
+    },
+  );
+
+  test("上のレベルの盤面を、下のレベルの候補にしないこと", () => {
+    const upperRows = classifiedCases.filter(([, , level]) => level === "5");
+
+    const matched = upperRows.filter(([, rows]) => {
+      const { board, solution } = parseTentsSolvedLayout(rows);
+      return canMatchTentsLevel(createTentsReadingBoard(board), solution, "4");
+    });
+
+    expect(matched).toEqual([]);
+  });
+});
+
+describe("getTentsGenerationConditions", () => {
+  test.each(difficultyLevels)(
+    "$label の一辺と木の付け方をすべて巡回すること",
+    ({ id }) => {
+      const conditions = Array.from({ length: 2_000 }, (_, index) =>
+        getTentsGenerationConditions(id, index),
+      );
+      const { minimum, maximum } = tentsLevelCombinations[id].boardSize;
+
+      const sizes = new Set(conditions.map(({ size }) => size));
+      const placements = new Set(
+        conditions.map(({ treePlacement }) => treePlacement),
+      );
+
+      expect([...sizes]).toEqual(
+        Array.from(
+          { length: maximum - minimum + 1 },
+          (_, index) => minimum + index,
+        ),
+      );
+      expect(placements.size).toBe(3);
+    },
+  );
+
+  test("L5 の木の本数を、15本から21本まで1本きざみで巡回すること", () => {
+    const treeCounts = Array.from(
+      { length: 21 },
+      (_, index) => getTentsGenerationConditions("5", index).treeCount,
+    );
+
+    expect([...new Set(treeCounts)]).toEqual([15, 16, 17, 18, 19, 20, 21]);
+  });
 });

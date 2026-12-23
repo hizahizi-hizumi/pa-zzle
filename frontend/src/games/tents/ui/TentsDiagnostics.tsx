@@ -15,7 +15,7 @@ export function TentsDiagnostics({ snapshot, onClose }: TentsDiagnosticsProps) {
       difficultyLabel={getDifficultyLabel(snapshot.difficulty)}
       seed={seed}
       generatorVersion={generatorVersion}
-      generationConditions={`${conditions.size}×${conditions.size}`}
+      generationConditions={`${conditions.size}×${conditions.size}・木${conditions.treeCount}本・${conditions.treePlacement}`}
       buildRevision={snapshot.buildRevision}
       serializedSnapshot={serializeInternalDiagnosticSnapshot(snapshot)}
       onClose={onClose}

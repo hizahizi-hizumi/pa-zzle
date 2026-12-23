@@ -1,3 +1,4 @@
+import { isInNumericRange, type NumericRange } from "@/games/difficulty";
 import {
   isRecordedProblemIdentity,
   type RecordedProblemIdentity,
@@ -25,9 +26,32 @@ export const TENTS_GENERATOR_VERSION = "1";
 
 export const TENTS_MAXIMUM_BOARD_SIZE = 10;
 
+/** 問題集に入れる盤面の、いちばん小さい一辺。 */
+const TENTS_MINIMUM_GENERATED_BOARD_SIZE = 6;
+
+/**
+ * 木を付ける所の選び方。
+ * - `random`: テントの空いている隣から無作為。
+ * - `shared`・`apart`: ほかのテントにも多く接する隣・あまり接しない隣を先に選ぶ。
+ */
+export const tentsTreePlacements = ["random", "shared", "apart"] as const;
+
+export type TentsTreePlacement = (typeof tentsTreePlacements)[number];
+
 export type TentsGenerationConditions = {
   size: number;
+  treeCount: number;
+  treePlacement: TentsTreePlacement;
 };
+
+/** 生成で調べる木の本数。マスの 15〜22% にする。 */
+export function getTentsTreeCountRange(size: number): NumericRange {
+  const cellCount = size * size;
+  return {
+    minimum: Math.round(cellCount * 0.15),
+    maximum: Math.round(cellCount * 0.22),
+  };
+}
 
 export type TentsProblemIdentity = {
   generatorVersion: typeof TENTS_GENERATOR_VERSION;
@@ -42,9 +66,19 @@ export type TentsIdentifiedProblem = {
   identity: TentsProblemIdentity;
 };
 
-/** 問題を解き切るのに要る作業の量。速さの基準時間を問題ごとに決めるのに使い、難易度の判定には使わない。 */
+/**
+ * 問題を解き切るのに要る作業の量。速さの基準時間を問題ごとに決めるのに使い、難易度の判定には使わない。
+ * - `basicRoundCount`: 見て分かる所を、盤面全体で1回ずつ進めた回数。
+ * - `stallCount`: 見て分かる所が無くなり、立ち止まって読む所の数。
+ * - `pairingStallCount`: そのうち、どのテントがどの木のものかを読んで進む所の数。
+ * - `combiningStallCount`: そのうち、数字と木の本数を合わせる読みか、それより深い読みで進む所の数。
+ */
 export type TentsSolveWorkload = {
   treeCount: number;
+  basicRoundCount: number;
+  stallCount: number;
+  pairingStallCount: number;
+  combiningStallCount: number;
 };
 
 function isBoardSize(value: unknown): value is number {
@@ -95,10 +129,17 @@ export function assertTentsProblem({ board }: TentsProblem): void {
   }
 }
 
-export function createTentsSolveWorkload({
-  board,
-}: TentsProblem): TentsSolveWorkload {
-  return { treeCount: countTrees(board) };
+function isGenerationConditions(
+  value: unknown,
+): value is TentsGenerationConditions {
+  return (
+    isRecordObject(value) &&
+    isBoardSize(value.size) &&
+    value.size >= TENTS_MINIMUM_GENERATED_BOARD_SIZE &&
+    isNonNegativeInteger(value.treeCount) &&
+    isInNumericRange(value.treeCount, getTentsTreeCountRange(value.size)) &&
+    tentsTreePlacements.some((placement) => placement === value.treePlacement)
+  );
 }
 
 export function isCurrentTentsProblemIdentity(
@@ -106,10 +147,9 @@ export function isCurrentTentsProblemIdentity(
 ): value is TentsProblemIdentity {
   return (
     isRecordObject(value) &&
-    isRecordObject(value.conditions) &&
     value.generatorVersion === TENTS_GENERATOR_VERSION &&
     isNonEmptyString(value.seed) &&
-    isBoardSize(value.conditions.size)
+    isGenerationConditions(value.conditions)
   );
 }
 
@@ -129,6 +169,12 @@ export function isTentsSolveWorkload(
     isRecordObject(value) &&
     isNonNegativeInteger(value.treeCount) &&
     value.treeCount > 0 &&
-    value.treeCount <= TENTS_MAXIMUM_BOARD_SIZE * TENTS_MAXIMUM_BOARD_SIZE
+    value.treeCount <= TENTS_MAXIMUM_BOARD_SIZE * TENTS_MAXIMUM_BOARD_SIZE &&
+    isNonNegativeInteger(value.basicRoundCount) &&
+    isNonNegativeInteger(value.stallCount) &&
+    isNonNegativeInteger(value.pairingStallCount) &&
+    isNonNegativeInteger(value.combiningStallCount) &&
+    value.pairingStallCount <= value.stallCount &&
+    value.combiningStallCount <= value.stallCount
   );
 }

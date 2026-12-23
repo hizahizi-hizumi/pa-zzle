@@ -14,11 +14,17 @@ import {
 
 const problemIdentity: TentsProblemIdentity = {
   generatorVersion: TENTS_GENERATOR_VERSION,
-  seed: "50176415070",
-  conditions: { size: 7 },
+  seed: "10000019",
+  conditions: { size: 7, treeCount: 9, treePlacement: "random" },
 };
 
-const workload = { treeCount: 9 };
+const workload = {
+  treeCount: 9,
+  basicRoundCount: 5,
+  stallCount: 1,
+  pairingStallCount: 1,
+  combiningStallCount: 0,
+};
 
 const performance = {
   elapsedMs: 120_000,
@@ -82,7 +88,11 @@ describe("isTentsPlayRecord", () => {
       withPayload({ performance: { ...performance, removedTentCount: 15 } }),
       false,
     ],
-    ["木の無い作業量", withPayload({ workload: { treeCount: 0 } }), false],
+    [
+      "木の無い作業量",
+      withPayload({ workload: { ...workload, treeCount: 0 } }),
+      false,
+    ],
     ["別のゲーム", { ...record, gameId: "takuzu" }, false],
   ] as const;
 

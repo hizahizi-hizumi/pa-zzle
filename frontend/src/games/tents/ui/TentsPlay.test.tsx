@@ -27,7 +27,13 @@ const result = createTentsResult(
     undoCount: 2,
     inputCount: 14,
   },
-  { treeCount: 9 },
+  {
+    treeCount: 9,
+    basicRoundCount: 5,
+    stallCount: 1,
+    pairingStallCount: 1,
+    combiningStallCount: 0,
+  },
 );
 
 afterEach(cleanup);

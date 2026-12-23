@@ -7,21 +7,47 @@ import { createProblemPoolIndex, type ProblemId } from "@/games/problem-id";
 import type { TentsDifficulty } from "@/games/tents/difficulty";
 import {
   assertTentsProblem,
-  createTentsSolveWorkload,
   TENTS_GENERATOR_VERSION,
+  type TentsGenerationConditions,
   type TentsIdentifiedProblem,
   type TentsProblemIdentity,
   type TentsSolveWorkload,
+  type TentsTreePlacement,
 } from "@/games/tents/problem/problem";
 import problemPoolJson from "@/games/tents/problem/problem-pool.json";
-import { parseTentsSolvedLayout } from "@/games/tents/puzzle/board";
+import {
+  parseTentsSolvedLayout,
+  type TentsBoard,
+  type TentsPlacements,
+  type TentsSolvedLayout,
+} from "@/games/tents/puzzle/board";
+import { listTentsPairs } from "@/games/tents/puzzle/rules";
 
-const rowSeparator = "/";
+const treePlacementByCode = {
+  r: "random",
+  s: "shared",
+  a: "apart",
+} as const satisfies Record<string, TentsTreePlacement>;
 
-/** `encodedLayout` は、答えのテントまで書いた盤面の記法（`parseTentsSolvedLayout`）の行を `/` でつないだ文字列。 */
+export type TentsTreePlacementCode = keyof typeof treePlacementByCode;
+
+const codeByTreePlacement = Object.fromEntries(
+  Object.entries(treePlacementByCode).map(([code, placement]) => [
+    placement,
+    code,
+  ]),
+) as Record<TentsTreePlacement, TentsTreePlacementCode>;
+
+/** `encodedLayout` は、木と、その木のテントの書き方（`encodeTentsLayout`）。 */
 export type TentsProblemPoolEntry = readonly [
-  seed: string,
+  candidateNumber: number,
+  size: number,
+  treePlacementCode: TentsTreePlacementCode,
   encodedLayout: string,
+  basicRoundCount: number,
+  stallCount: number,
+  pairingStallCount: number,
+  combiningStallCount: number,
 ];
 
 export type TentsPooledProblem = TentsIdentifiedProblem & {
@@ -35,31 +61,147 @@ export type TentsProblemPool = {
 
 const problemPool = problemPoolJson as unknown as TentsProblemPool;
 
-function getEncodedBoardSize(encodedLayout: string): number {
-  return encodedLayout.split(rowSeparator).length;
+const treeNotations =
+  "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz01234567";
+const gapNotation = ".";
+
+/** 木から見たテントの向き。 */
+const tentDirections = ["up", "right", "down", "left"] as const;
+
+type TentDirection = (typeof tentDirections)[number];
+
+/** `gapNotation` 1字で進むマスの数。木1本の字で表せる間隔は、これより小さい。 */
+const gapCellCount = treeNotations.length / tentDirections.length;
+
+function getTentOffset(size: number, direction: TentDirection): number {
+  return { up: -size, right: 1, down: size, left: -1 }[direction];
+}
+
+/**
+ * 答えまで書いた盤面を、木1本につき1字で書く。前の木からの間隔（行優先の番号の差 − 1）と、その木のテントの向きを1字にし、
+ * 間隔が15以上なら、15マス進む `.` を先に書く。外の数字は答えのテントから数え直せるので書かない。
+ */
+export function encodeTentsLayout(
+  board: TentsBoard,
+  solution: TentsPlacements,
+): string {
+  let nextCell = 0;
+  return [...listTentsPairs(board, solution)]
+    .sort((left, right) => left.treeIndex - right.treeIndex)
+    .map(function encodeTree({ treeIndex, tentIndex }) {
+      const gap = treeIndex - nextCell;
+      nextCell = treeIndex + 1;
+      const directionIndex = tentDirections.findIndex(
+        (direction) =>
+          treeIndex + getTentOffset(board.size, direction) === tentIndex,
+      );
+      const notation =
+        treeNotations[
+          (gap % gapCellCount) * tentDirections.length + directionIndex
+        ];
+      return (
+        gapNotation.repeat(Math.floor(gap / gapCellCount)) + (notation ?? "")
+      );
+    })
+    .join("");
+}
+
+export function decodeTentsLayout(
+  size: number,
+  encodedLayout: string,
+): TentsSolvedLayout {
+  const cells = Array<string>(size * size).fill(".");
+  let nextCell = 0;
+  for (const notation of encodedLayout) {
+    if (notation === gapNotation) {
+      nextCell += gapCellCount;
+      continue;
+    }
+    const code = treeNotations.indexOf(notation);
+    const direction = tentDirections[code % tentDirections.length];
+    if (code < 0 || !direction) {
+      throw new RangeError(`Unknown Tents tree notation: ${notation}`);
+    }
+    const treeIndex = nextCell + Math.floor(code / tentDirections.length);
+    cells[treeIndex] = "T";
+    cells[treeIndex + getTentOffset(size, direction)] = "A";
+    nextCell = treeIndex + 1;
+  }
+  return parseTentsSolvedLayout(
+    Array.from({ length: size }, (_, row) =>
+      cells.slice(row * size, (row + 1) * size).join(""),
+    ),
+  );
+}
+
+function countEncodedTrees(encodedLayout: string): number {
+  return encodedLayout.replaceAll(gapNotation, "").length;
+}
+
+export function toTentsPoolEntry(
+  { seed, conditions }: TentsProblemIdentity,
+  { board, solution }: TentsSolvedLayout,
+  {
+    basicRoundCount,
+    stallCount,
+    pairingStallCount,
+    combiningStallCount,
+  }: TentsSolveWorkload,
+): TentsProblemPoolEntry {
+  return [
+    Number(seed),
+    conditions.size,
+    codeByTreePlacement[conditions.treePlacement],
+    encodeTentsLayout(board, solution),
+    basicRoundCount,
+    stallCount,
+    pairingStallCount,
+    combiningStallCount,
+  ];
 }
 
 export function toTentsPoolIdentity([
-  seed,
+  candidateNumber,
+  size,
+  treePlacementCode,
   encodedLayout,
 ]: TentsProblemPoolEntry): TentsProblemIdentity {
   return {
     generatorVersion: TENTS_GENERATOR_VERSION,
-    seed,
-    conditions: { size: getEncodedBoardSize(encodedLayout) },
+    seed: String(candidateNumber),
+    conditions: {
+      size,
+      treeCount: countEncodedTrees(encodedLayout),
+      treePlacement: treePlacementByCode[treePlacementCode],
+    },
   };
 }
 
 export function toTentsPooledProblem(
   entry: TentsProblemPoolEntry,
 ): TentsPooledProblem {
-  const { board } = parseTentsSolvedLayout(entry[1].split(rowSeparator));
-  const problem = { board };
+  const [
+    ,
+    size,
+    ,
+    encodedLayout,
+    basicRoundCount,
+    stallCount,
+    pairingStallCount,
+    combiningStallCount,
+  ] = entry;
+  const problem = { board: decodeTentsLayout(size, encodedLayout).board };
   assertTentsProblem(problem);
   return {
     problem,
     identity: toTentsPoolIdentity(entry),
-    workload: createTentsSolveWorkload(problem),
+    workload: {
+      treeCount: countEncodedTrees(encodedLayout),
+      basicRoundCount,
+      stallCount,
+      pairingStallCount,
+      combiningStallCount,
+    },
   };
 }
 
@@ -93,7 +235,7 @@ function getEntriesBySeed(): ReadonlyMap<string, TentsProblemPoolEntry> {
   entriesBySeed ??= new Map(
     Object.values(problemPool.levels)
       .flat()
-      .map((entry) => [entry[0], entry]),
+      .map((entry) => [String(entry[0]), entry]),
   );
   return entriesBySeed;
 }
@@ -105,9 +247,14 @@ export function findTentsPoolEntry(
     return null;
   }
   const entry = getEntriesBySeed().get(identity.seed);
-  return entry && getEncodedBoardSize(entry[1]) === identity.conditions.size
-    ? entry
-    : null;
+  if (!entry) {
+    return null;
+  }
+  const { conditions } = toTentsPoolIdentity(entry);
+  const matches = (
+    Object.keys(conditions) as (keyof TentsGenerationConditions)[]
+  ).every((key) => conditions[key] === identity.conditions[key]);
+  return matches ? entry : null;
 }
 
 export type TentsProblemFeatures = {
@@ -121,15 +268,9 @@ export function findTentsPoolProblemFeatures(
   problemId: string,
 ): TentsProblemFeatures | null {
   const entry = findTentsPoolEntryByProblemId(difficulty, problemId);
-  if (!entry) {
-    return null;
-  }
-  const encodedLayout = entry[1];
-  return {
-    size: getEncodedBoardSize(encodedLayout),
-    treeCount: Array.from(encodedLayout).filter((notation) => notation === "T")
-      .length,
-  };
+  return entry
+    ? { size: entry[1], treeCount: countEncodedTrees(entry[3]) }
+    : null;
 }
 
 export const tentsProblemFeatureAxes = [

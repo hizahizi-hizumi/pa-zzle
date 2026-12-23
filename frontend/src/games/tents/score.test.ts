@@ -5,7 +5,13 @@ import {
   calculateTentsTimeDeltaMs,
 } from "@/games/tents/score";
 
-const workload = { treeCount: 9 };
+const workload = {
+  treeCount: 9,
+  basicRoundCount: 5,
+  stallCount: 1,
+  pairingStallCount: 1,
+  combiningStallCount: 0,
+};
 const fullScoreMs = 100_000;
 
 describe("calculateTentsSpeedFullScoreMs", () => {

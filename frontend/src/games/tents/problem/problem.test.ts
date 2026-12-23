@@ -1,6 +1,5 @@
 import {
   assertTentsProblem,
-  createTentsSolveWorkload,
   isCurrentTentsProblemIdentity,
   isTentsRecordedProblemIdentity,
   isTentsSolveWorkload,
@@ -46,20 +45,13 @@ describe("assertTentsProblem", () => {
   });
 });
 
-describe("createTentsSolveWorkload", () => {
-  test("木の数を数えること", () => {
-    const result = createTentsSolveWorkload({ board });
-
-    expect(result).toEqual({ treeCount: 2 });
-  });
-});
-
 describe("isCurrentTentsProblemIdentity", () => {
   const identity = {
     generatorVersion: TENTS_GENERATOR_VERSION,
-    seed: "50176415070",
-    conditions: { size: 7 },
+    seed: "10000019",
+    conditions: { size: 7, treeCount: 9, treePlacement: "random" },
   };
+  const { conditions } = identity;
 
   const cases = [
     ["今の版の identity", identity, true],
@@ -67,7 +59,22 @@ describe("isCurrentTentsProblemIdentity", () => {
     ["seed の無い identity", { ...identity, seed: "" }, false],
     [
       "一辺が10マスを超える identity",
-      { ...identity, conditions: { size: 11 } },
+      { ...identity, conditions: { ...conditions, size: 11 } },
+      false,
+    ],
+    [
+      "一辺が6マスより短い identity",
+      { ...identity, conditions: { ...conditions, size: 5, treeCount: 4 } },
+      false,
+    ],
+    [
+      "生成で調べない木の本数の identity",
+      { ...identity, conditions: { ...conditions, treeCount: 12 } },
+      false,
+    ],
+    [
+      "知らない木の付け方の identity",
+      { ...identity, conditions: { ...conditions, treePlacement: "corner" } },
       false,
     ],
     ["盤面の大きさの無い identity", { ...identity, conditions: {} }, false],
@@ -95,11 +102,24 @@ describe("isTentsRecordedProblemIdentity", () => {
 });
 
 describe("isTentsSolveWorkload", () => {
+  const workload = {
+    treeCount: 9,
+    basicRoundCount: 5,
+    stallCount: 2,
+    pairingStallCount: 1,
+    combiningStallCount: 0,
+  };
   const cases = [
-    ["木のある作業量", { treeCount: 9 }, true],
-    ["木の無い作業量", { treeCount: 0 }, false],
-    ["盤面に入りきらない作業量", { treeCount: 101 }, false],
-    ["数でない作業量", { treeCount: "9" }, false],
+    ["木のある作業量", workload, true],
+    ["木の無い作業量", { ...workload, treeCount: 0 }, false],
+    ["盤面に入りきらない作業量", { ...workload, treeCount: 101 }, false],
+    ["数でない作業量", { ...workload, treeCount: "9" }, false],
+    ["読みの量の無い作業量", { treeCount: 9 }, false],
+    [
+      "手詰まりより多く組を読んだ作業量",
+      { ...workload, pairingStallCount: 3 },
+      false,
+    ],
   ] as const;
 
   test.each(cases)("%s を判定すること", (_, value, expected) => {

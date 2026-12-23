@@ -70,7 +70,7 @@ describe("TentsPlayView", () => {
       const dialog = screen.getByRole("dialog", { name: "検証情報" });
 
       expect(within(dialog).getByText("レベル 2")).toBeTruthy();
-      expect(within(dialog).getByText("8×8")).toBeTruthy();
+      expect(within(dialog).getByText(/^[78]×[78]・木\d+本・/)).toBeTruthy();
     });
   });
 

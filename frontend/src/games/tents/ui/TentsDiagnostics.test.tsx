@@ -9,8 +9,8 @@ const snapshot: TentsDiagnosticSnapshot = {
   difficulty: "5",
   problemIdentity: {
     generatorVersion: "1",
-    seed: "120178850101",
-    conditions: { size: 10 },
+    seed: "50010235",
+    conditions: { size: 10, treeCount: 18, treePlacement: "apart" },
   },
   buildRevision: "abcdef1234567890",
 };
@@ -24,7 +24,7 @@ describe("TentsDiagnostics", () => {
 
   test("テントと木の診断値を共通ダイアログへ表示すること", () => {
     expect(screen.getByText("レベル 5")).toBeTruthy();
-    expect(screen.getByText("120178850101")).toBeTruthy();
-    expect(screen.getByText("10×10")).toBeTruthy();
+    expect(screen.getByText("50010235")).toBeTruthy();
+    expect(screen.getByText("10×10・木18本・apart")).toBeTruthy();
   });
 });
