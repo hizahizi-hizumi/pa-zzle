@@ -77,6 +77,12 @@ export const crossingRuleExample: LineConnectHowToPlayExample = {
   hints: [{ traceTo: 4 }, 7],
 };
 
+// なぞる例と同じ盤面で、押すと横切らずに選び直すことを見せる。
+export const pressLineOperationExample: LineConnectHowToPlayExample = {
+  ...crossingRuleExample,
+  hints: [4],
+};
+
 export const drawOperationExample: LineConnectHowToPlayExample = {
   board: smallBoard,
   strokes: [[0]],
@@ -152,6 +158,6 @@ export const rerouteFlows = {
   },
   undo: {
     ...rerouteStart,
-    steps: [{ kind: "trace", cells: [0, 2, 3] }, { kind: "undo" }],
+    steps: [{ kind: "undo" }, { kind: "trace", cells: [0, 2, 3] }],
   },
 } as const satisfies Record<string, LineConnectHowToPlayRerouteFlow>;

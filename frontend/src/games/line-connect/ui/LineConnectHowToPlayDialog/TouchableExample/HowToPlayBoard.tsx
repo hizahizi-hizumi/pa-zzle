@@ -1,13 +1,12 @@
 import type { CSSProperties } from "react";
 
-import { HowToPlayPressHint } from "@/components/HowToPlayPressHint";
 import { HowToPlayVerdictMark } from "@/components/HowToPlayVerdictMark";
 import {
   LineConnectBoard,
   type LineConnectTouchScrollLock,
 } from "@/games/line-connect/ui/board/LineConnectBoard";
 import {
-  findLineConnectExampleHintCell,
+  findLineConnectExampleHint,
   type LineConnectExampleCandidate,
 } from "@/games/line-connect/ui/LineConnectHowToPlayDialog/example-board";
 import {
@@ -15,6 +14,7 @@ import {
   getLineConnectFigureStyle,
   lineConnectFigureCellClassNames,
 } from "@/games/line-connect/ui/LineConnectHowToPlayDialog/figure-size";
+import { HintLayer } from "@/games/line-connect/ui/LineConnectHowToPlayDialog/TouchableExample/HintLayer";
 import type { LineConnectTouchableExample } from "@/games/line-connect/ui/LineConnectHowToPlayDialog/use-touchable-example";
 import { cn } from "@/lib/utils";
 
@@ -24,12 +24,12 @@ type HowToPlayBoardProps = {
   touchScrollLock: LineConnectTouchScrollLock;
 };
 
-/** 丸の数字と、右下の角の手がかりの指を隠さないよう、左上の角に寄せる。 */
+/** 丸の数字と、右下の角の手がかりの指を隠さないよう、左上の角に寄せる。手がかりの枠は、この印を囲む外側に出す。 */
 const candidateMarkStyle: CSSProperties = {
-  top: "calc(var(--line-connect-figure-cell) * -0.02)",
-  left: "calc(var(--line-connect-figure-cell) * -0.02)",
-  width: "calc(var(--line-connect-figure-cell) * 0.32)",
-  height: "calc(var(--line-connect-figure-cell) * 0.32)",
+  top: 0,
+  left: 0,
+  width: "calc(var(--line-connect-figure-cell) * 0.3)",
+  height: "calc(var(--line-connect-figure-cell) * 0.3)",
 };
 
 export function HowToPlayBoard({
@@ -40,7 +40,11 @@ export function HowToPlayBoard({
   const { example, solved } = touchable;
   const { problem, puzzleState } = example.session;
   const { board } = problem;
-  const hintedCell = findLineConnectExampleHintCell(example);
+  const hint = findLineConnectExampleHint(example);
+  // 弾いた丸に広がる輪と、印を重ねない。
+  const blockedCell =
+    example.lastNotice?.change === "blocked" ? example.lastNotice.cell : null;
+  const shownCandidates = candidates.filter(({ cell }) => cell !== blockedCell);
   return (
     <div
       className={cn(
@@ -65,7 +69,7 @@ export function HowToPlayBoard({
         onReleaseSelection={touchable.releaseSelection}
         onClearAnimationComplete={touchable.completeClearAnimation}
       />
-      {candidates.map(({ cell, verdict }) => (
+      {shownCandidates.map(({ cell, verdict }) => (
         <span
           key={cell}
           aria-hidden="true"
@@ -79,21 +83,12 @@ export function HowToPlayBoard({
           </span>
         </span>
       ))}
-      {hintedCell === null ? null : (
-        <span
-          aria-hidden="true"
-          data-hinted-cell={hintedCell}
-          className="pointer-events-none absolute"
-          style={getLineConnectFigureCellBoxStyle(board, hintedCell)}
-        >
-          <HowToPlayPressHint
-            frame="edge"
-            outline="slightly-rounded"
-            pointer="outside-corner"
-            // 布は、テーマによらず明るい。
-            ground="light"
-          />
-        </span>
+      {hint === null ? null : (
+        <HintLayer
+          board={board}
+          hint={hint}
+          framesMark={shownCandidates.some(({ cell }) => cell === hint.cell)}
+        />
       )}
     </div>
   );

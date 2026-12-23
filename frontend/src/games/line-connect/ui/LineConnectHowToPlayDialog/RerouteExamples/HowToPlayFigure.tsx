@@ -13,6 +13,7 @@ type HowToPlayFigureProps = {
 export function HowToPlayFigure({ board, drawing }: HowToPlayFigureProps) {
   return (
     <span
+      inert
       className="relative block shrink-0"
       style={getLineConnectFigureStyle(board)}
     >

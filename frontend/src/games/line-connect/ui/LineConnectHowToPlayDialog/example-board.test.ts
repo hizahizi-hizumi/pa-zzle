@@ -1,7 +1,7 @@
 import {
   countLineConnectExampleLeftoverCells,
   createLineConnectExampleBoard,
-  findLineConnectExampleHintCell,
+  findLineConnectExampleHint,
   isLineConnectExampleChanged,
   type LineConnectExampleBoard,
   listLineConnectExampleCandidates,
@@ -16,6 +16,7 @@ import {
   drawOperationExample,
   joinOperationExample,
   type LineConnectHowToPlayStroke,
+  pressLineOperationExample,
   redrawOperationExample,
 } from "@/games/line-connect/ui/LineConnectHowToPlayDialog/figure-boards";
 
@@ -49,40 +50,126 @@ function strokeAll(
   return strokes.reduce(stroke, example);
 }
 
-describe("findLineConnectExampleHintCell", () => {
+function findHintCell(example: LineConnectExampleBoard): number | null {
+  return findLineConnectExampleHint(example)?.cell ?? null;
+}
+
+describe("findLineConnectExampleHint", () => {
   test.each([
+    [
+      "つなぐルール",
+      connectRuleExample,
+      [[4, 5]],
+      [5, null],
+      { lines: [[0, 3, 4, 5]], bastings: 0 },
+    ],
     [
       "全部埋めるルール",
       coverageRuleExamples.uncovered,
       [[0], [3], [4], [1], [2], [5]],
       [0, 3, 4, 1, 2, 5, null],
+      {
+        lines: [
+          [0, 3, 4, 1, 2, 5],
+          [6, 7, 8],
+        ],
+        bastings: 0,
+      },
     ],
-    ["交わらないルール", crossingRuleExample, [[1, 4], [7]], [4, 7, null]],
-    ["線を引く操作", drawOperationExample, [[1], [4], [4, 1]], [1, 4, 1, null]],
-    ["つなぐ操作", joinOperationExample, [[4]], [4, null]],
+    [
+      "交わらないルール",
+      crossingRuleExample,
+      [[1, 4], [7]],
+      [4, 7, null],
+      { lines: [[1, 4, 7]], bastings: 0 },
+    ],
+    [
+      "線を引く操作",
+      drawOperationExample,
+      [[1], [4], [4, 1]],
+      [1, 4, 1, null],
+      { lines: [[0, 1]], bastings: 0 },
+    ],
+    [
+      "つなぐ操作",
+      joinOperationExample,
+      [[4]],
+      [4, null],
+      { lines: [[0, 3, 4, 5]], bastings: 0 },
+    ],
     [
       "途中から変える操作",
       redrawOperationExample,
       [[1], [4], [5]],
       [1, 4, 5, null],
+      { lines: [[0, 1, 4, 5]], bastings: 0 },
     ],
-    ["しつけ糸を線にする操作", bastingExamples.join, [[4], [5]], [4, 5, null]],
-    ["しつけ糸を消す操作", bastingExamples.remove, [[4], [4]], [4, 4, null]],
-  ] as const)(
-    "%sの例で、手がかりどおりに進めると、次の所へ移って最後に消えること",
-    (_, definition, strokes, expected) => {
+    [
+      "ほかの線を選ぶ操作",
+      pressLineOperationExample,
+      [[4]],
+      [4, null],
+      { lines: [[3, 4, 5]], bastings: 0 },
+    ],
+    [
+      "しつけ糸を引く操作",
+      bastingExamples.draw,
+      [[1], [4], [3]],
+      [1, 4, 3, null],
+      { lines: [], bastings: 1 },
+    ],
+    [
+      "しつけ糸を線にする操作",
+      bastingExamples.join,
+      [[4], [5]],
+      [4, 5, null],
+      { lines: [[0, 3, 4, 1, 2, 5]], bastings: 0 },
+    ],
+    [
+      "しつけ糸を消す操作",
+      bastingExamples.remove,
+      [[4], [4]],
+      [4, 4, null],
+      { lines: [[6, 7, 8]], bastings: 0 },
+    ],
+  ])(
+    "%sの例で、手がかりどおりに進めると、最後に消えて、見せたい姿になること",
+    (_, definition, strokes, expectedCells, expectedEnd) => {
       const initial = createLineConnectExampleBoard(definition);
-
-      const cells = [
+      const examples = [
         initial,
         ...strokes.map((_stroke, index) =>
           strokeAll(initial, strokes.slice(0, index + 1)),
         ),
-      ].map(findLineConnectExampleHintCell);
+      ];
+      const { lines, bastings } = examples.at(-1)!.session.puzzleState;
 
-      expect(cells).toEqual(expected);
+      expect(examples.map(findHintCell)).toEqual(expectedCells);
+      expect({
+        lines: lines.flat().filter((path) => path.length > 0),
+        bastings: bastings.length,
+      }).toEqual(expectedEnd);
     },
   );
+
+  test("なぞって通る手がかりは、なぞり始めるマスも示すこと", () => {
+    const hint = findLineConnectExampleHint(
+      createLineConnectExampleBoard(crossingRuleExample),
+    );
+
+    expect(hint).toEqual({ cell: 4, traceFrom: 1 });
+  });
+
+  test("弾かれた後に線の先端を押し直すと、手がかりを戻すこと", () => {
+    const blocked = stroke(
+      createLineConnectExampleBoard(connectRuleExample),
+      [4, 7],
+    );
+    const reselected = stroke(blocked, [4]);
+
+    expect(findHintCell(blocked)).toBeNull();
+    expect(findHintCell(reselected)).toBe(5);
+  });
 
   test("1回のなぞりで先まで進んでも、進んだ所の次を示すこと", () => {
     const example = stroke(
@@ -90,7 +177,7 @@ describe("findLineConnectExampleHintCell", () => {
       [0, 3, 4],
     );
 
-    expect(findLineConnectExampleHintCell(example)).toBe(1);
+    expect(findHintCell(example)).toBe(1);
   });
 
   test("手がかりの手に要る端とは別の所を選んだら、選び直す所を示すこと", () => {
@@ -99,7 +186,7 @@ describe("findLineConnectExampleHintCell", () => {
       [6],
     );
 
-    expect(findLineConnectExampleHintCell(example)).toBe(3);
+    expect(findHintCell(example)).toBe(3);
   });
 
   test("押すだけでは進まない手がかりは、なぞるまで進めないこと", () => {
@@ -108,7 +195,7 @@ describe("findLineConnectExampleHintCell", () => {
       [4],
     );
 
-    expect(findLineConnectExampleHintCell(example)).toBe(4);
+    expect(findHintCell(example)).toBe(4);
   });
 
   test("通れない丸へ進もうとしたら、次の操作まで消すこと", () => {
@@ -117,7 +204,7 @@ describe("findLineConnectExampleHintCell", () => {
       [4, 7],
     );
 
-    expect(findLineConnectExampleHintCell(blocked)).toBeNull();
+    expect(findHintCell(blocked)).toBeNull();
   });
 
   test("最初の姿に戻したら、最初の手がかりを示すこと", () => {
@@ -126,7 +213,7 @@ describe("findLineConnectExampleHintCell", () => {
       [[1, 4, 3], [4]],
     );
 
-    expect(findLineConnectExampleHintCell(example)).toBe(1);
+    expect(findHintCell(example)).toBe(1);
     expect(isLineConnectExampleChanged(example)).toBe(false);
   });
 });

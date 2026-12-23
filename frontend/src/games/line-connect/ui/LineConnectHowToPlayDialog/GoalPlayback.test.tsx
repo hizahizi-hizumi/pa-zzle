@@ -6,11 +6,18 @@ import {
   screen,
 } from "@testing-library/react";
 
+import { lineConnectFigureParts } from "@/games/line-connect/ui/board/figure-parts";
 import { goalFigure } from "@/games/line-connect/ui/LineConnectHowToPlayDialog/figure-boards";
 import {
   _private,
   GoalPlayback,
 } from "@/games/line-connect/ui/LineConnectHowToPlayDialog/GoalPlayback";
+import { playSound } from "@/lib/audio/sound-effects";
+
+vi.mock("@/lib/audio/sound-effects", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/audio/sound-effects")>()),
+  playSound: vi.fn(),
+}));
 
 const { GOAL_START_HOLD_MS, GOAL_EXTEND_INTERVAL_MS } = _private;
 
@@ -28,6 +35,11 @@ function advanceTime(ms: number): void {
 
 function getReplayButton(): HTMLButtonElement {
   return screen.getByRole("button", { name: "始まりの盤面から見せ直す" });
+}
+
+function getClearedCellCount(): number {
+  return document.querySelectorAll(`[${lineConnectFigureParts.clearCell}]`)
+    .length;
 }
 
 describe("GoalPlayback", () => {
@@ -53,6 +65,21 @@ describe("GoalPlayback", () => {
       const after = countLines();
 
       expect([before, after]).toEqual([0, 1]);
+    });
+
+    test("最後まで引くと、クリア演出を見せてから見せ直せるようにし、音は鳴らさないこと", () => {
+      const steps = goalFigure.routes.flat().length;
+      const disabledStates: boolean[] = [];
+      for (let step = 0; step <= steps; step += 1) {
+        advanceTime(GOAL_START_HOLD_MS);
+        disabledStates.push(getReplayButton().disabled);
+      }
+
+      expect(disabledStates[0]).toBe(true);
+      expect(disabledStates.at(-1)).toBe(false);
+      expect(countLines()).toBe(goalFigure.routes.length);
+      expect(getClearedCellCount()).toBe(36);
+      expect(playSound).not.toHaveBeenCalled();
     });
 
     test("飛ばすと、全部つないだ姿にして見せ直せるようにすること", () => {

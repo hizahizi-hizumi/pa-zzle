@@ -3,7 +3,7 @@ import { isLineConnectSolved } from "@/games/line-connect/puzzle/rules";
 import { createConnectedLineConnectLine } from "@/games/line-connect/puzzle/state";
 import {
   createLineConnectExampleBoard,
-  findLineConnectExampleHintCell,
+  findLineConnectExampleHint,
 } from "@/games/line-connect/ui/LineConnectHowToPlayDialog/example-board";
 import {
   bastingExamples,
@@ -14,6 +14,7 @@ import {
   getLineConnectHowToPlayHintCell,
   goalFigure,
   joinOperationExample,
+  pressLineOperationExample,
   redrawOperationExample,
 } from "@/games/line-connect/ui/LineConnectHowToPlayDialog/figure-boards";
 
@@ -36,13 +37,14 @@ describe("例の盤面", () => {
     ["線を引く操作", drawOperationExample],
     ["線の先どうしをつなぐ操作", joinOperationExample],
     ["途中から変える操作", redrawOperationExample],
+    ["ほかの線を選ぶ操作", pressLineOperationExample],
     ["しつけ糸を引く操作", bastingExamples.draw],
     ["しつけ糸を線にする操作", bastingExamples.join],
     ["しつけ糸を消す操作", bastingExamples.remove],
   ])("%sの例は、触る前に最初の手がかりを盤面の中に出すこと", (_, example) => {
-    const cell = findLineConnectExampleHintCell(
+    const cell = findLineConnectExampleHint(
       createLineConnectExampleBoard(example),
-    );
+    )?.cell;
 
     expect(cell).toBe(getLineConnectHowToPlayHintCell(example.hints[0]!));
     expect(cell).toBeLessThan(countLineConnectCells(example.board));

@@ -193,7 +193,9 @@ export function operateLineConnectExample(
     before.puzzleState,
     { drawing: session.puzzleState, blockedStep },
   );
-  const reselected = shown.head !== getShownThreads(before).head;
+  // 弾かれた線の先端を押し直したときも、弾かれたことを言い終えて、また手がかりを出す。
+  const reselected =
+    shown.head !== getShownThreads(before).head || operation.kind === "begin";
   return {
     ...example,
     session,
@@ -211,13 +213,19 @@ export function isLineConnectExampleChanged({
   return !haveSameThreads(initial, shown) || initial.head !== shown.head;
 }
 
-export function findLineConnectExampleHintCell({
+export type LineConnectExampleHint = {
+  cell: number;
+  /** なぞって通るときの、なぞり始めるマス。押せばよいときは `null`。 */
+  traceFrom: number | null;
+};
+
+export function findLineConnectExampleHint({
   session,
   hints,
   hintStates,
   hintStep,
   lastNotice,
-}: LineConnectExampleBoard): number | null {
+}: LineConnectExampleBoard): LineConnectExampleHint | null {
   const hint = hints[hintStep];
   const expected = hintStates[hintStep]!;
   const shown = getShownThreads(session);
@@ -228,14 +236,13 @@ export function findLineConnectExampleHintCell({
   ) {
     return null;
   }
+  if (typeof hint !== "number") {
+    return { cell: hint.traceTo, traceFrom: expected.head };
+  }
   // 選ぶ所が違うと、押しても手がかりの手にならないので、先に選ぶ所を示す。
   const needsReselection =
-    typeof hint === "number" &&
-    expected.head !== null &&
-    expected.head !== shown.head;
-  return needsReselection
-    ? expected.head
-    : getLineConnectHowToPlayHintCell(hint);
+    expected.head !== null && expected.head !== shown.head;
+  return { cell: needsReselection ? expected.head! : hint, traceFrom: null };
 }
 
 export type LineConnectExampleCandidate = {

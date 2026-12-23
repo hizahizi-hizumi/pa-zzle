@@ -63,8 +63,8 @@ describe("LineConnectHowToPlayDialog", () => {
 
     expect(rules).toEqual([
       "同じ数字の丸どうしを線でつなぎます。",
-      "丸を全部つないですべてのマスを線で埋めると完成です。",
-      "線どうしは交わりません。なぞって横切ると横切られた線が切れます。",
+      "同じ数字の丸どうしをすべてつないで空いたマスがなくなると完成です。",
+      "線どうしが交わらないように引きます。ほかの線をなぞって横切るとその線が切れます。",
     ]);
   });
 
@@ -110,6 +110,17 @@ describe("LineConnectHowToPlayDialog", () => {
     );
   });
 
+  test("採点のタブの流れの図は、押せない図にすること", () => {
+    const panel = openTab("採点");
+
+    const frames = Array.from(panel.querySelectorAll("figure svg")).filter(
+      (svg) => svg.querySelector("[data-shown-lines]") !== null,
+    );
+
+    expect(frames).toHaveLength(9);
+    expect(frames.every((svg) => svg.closest("[inert]") !== null)).toBe(true);
+  });
+
   test("採点のタブの引き直しの図に、本番の数え方で数えた回数を添えること", () => {
     const panel = openTab("採点");
 
@@ -120,7 +131,7 @@ describe("LineConnectHowToPlayDialog", () => {
     expect(captions).toEqual([
       "同じ道筋でつなぎ直す → 引き直し 0回",
       "別の道筋でつなぎ直す → 引き直し 1回",
-      `別の道筋でつないでから「${PLAY_OPERATION_LABELS.undo}」で戻す → 引き直し 1回`,
+      `「${PLAY_OPERATION_LABELS.undo}」で消してから別の道筋でつなぐ → 引き直し 1回`,
     ]);
   });
 });

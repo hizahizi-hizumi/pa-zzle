@@ -8,7 +8,9 @@ import {
 import type { ReactElement } from "react";
 
 import { HowToPlayExamplePanel } from "@/components/HowToPlayExamplePanel";
+import { lineConnectFigureParts } from "@/games/line-connect/ui/board/figure-parts";
 import {
+  bastingExamples,
   connectRuleExample,
   coverageRuleExamples,
   crossingRuleExample,
@@ -81,6 +83,29 @@ function getResetButton(): HTMLButtonElement {
   return screen.getByRole("button", { name: "例を元に戻す" });
 }
 
+function countParts(part: keyof typeof lineConnectFigureParts): number {
+  return getBoard().querySelectorAll(`[${lineConnectFigureParts[part]}]`)
+    .length;
+}
+
+function listCandidateMarks(): string[] {
+  return Array.from(
+    screen.getByRole("figure").querySelectorAll("[data-candidate-cell]"),
+    (mark) =>
+      `${mark.getAttribute("data-candidate-cell")}:${mark.getAttribute("data-candidate-verdict")}`,
+  );
+}
+
+function getHint(kind: "press" | "trace"): string | null {
+  return (
+    screen
+      .getByRole("figure")
+      .querySelector(`[data-how-to-play-${kind}-hint]`)
+      ?.closest("[data-hinted-cell]")
+      ?.getAttribute("data-hinted-cell") ?? null
+  );
+}
+
 function listPlayedSounds(): (string | undefined)[] {
   return vi
     .mocked(playSound)
@@ -102,6 +127,8 @@ describe("TouchableExample", () => {
 
     test("触る前は、印の凡例だけを出し、音も元に戻すボタンも出さないこと", () => {
       expect(readCaption()).toBe("つなげる、通れない");
+      expect(listCandidateMarks()).toEqual(["5:allowed", "7:disallowed"]);
+      expect(getHint("press")).toBe("5");
       expect(getResetButton().disabled).toBe(true);
       expect(playSound).not.toHaveBeenCalled();
     });
@@ -110,6 +137,8 @@ describe("TouchableExample", () => {
       trace([4, 7]);
 
       expect(readCaption()).toBe("通れない・違う数字の丸");
+      expect(listCandidateMarks()).toEqual(["5:allowed"]);
+      expect(countParts("refusalRing")).toBe(1);
       expect(listPlayedSounds()).toEqual(["blocked"]);
     });
 
@@ -117,10 +146,12 @@ describe("TouchableExample", () => {
       trace([4, 5]);
       const connected = readCaption();
       const played = listPlayedSounds();
+      const marksAfterConnected = listCandidateMarks();
       fireEvent.click(getResetButton());
 
       expect(connected).toBe("つながった");
       expect(played).toEqual(["thread-tied"]);
+      expect(marksAfterConnected).toEqual([]);
       expect(readCaption()).toBe("つなげる、通れない");
     });
   });
@@ -133,12 +164,17 @@ describe("TouchableExample", () => {
       />,
     );
     const before = readCaption();
-    trace([0, 3, 4, 1, 2, 5]);
+    const leftoverCount = countParts("leftoverCell");
+    trace([0, 3, 4]);
+    const midway = readCaption();
+    trace([4, 1, 2, 5]);
 
-    expect([before, readCaption()]).toEqual([
+    expect([before, midway, readCaption()]).toEqual([
       "未完成・2マス空いている",
+      "途中",
       "完成",
     ]);
+    expect(leftoverCount).toBe(2);
     expect(listPlayedSounds().at(-1)).toBe("thread-tied");
   });
 
@@ -147,12 +183,25 @@ describe("TouchableExample", () => {
       <TouchableExample example={crossingRuleExample} caption="crossing" />,
     );
     const before = readCaption();
-    trace([1, 4, 7]);
+    const hint = getHint("trace");
+    trace([1, 4]);
+    const played = listPlayedSounds();
+    trace([4, 7]);
 
     expect([before, readCaption()]).toEqual([
       "2の線はつながっている",
       "2の線が切れた",
     ]);
+    expect(hint).toBe("4");
+    expect(played).toEqual(["thread-cut"]);
+  });
+
+  test("しつけ糸の例では、引く音と消す音を鳴らすこと", () => {
+    renderInPanel(<TouchableExample example={bastingExamples.draw} />);
+    trace([1, 4]);
+    trace([4]);
+
+    expect(listPlayedSounds()).toEqual(["thread-drawn", "thread-pulled"]);
   });
 
   describe("キーボードで操作する場合", () => {

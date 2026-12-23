@@ -28,6 +28,22 @@ export function getLineConnectFigureCellBoxStyle(
   };
 }
 
+/** 隣り合う2マスを囲む箱。 */
+export function getLineConnectFigureTraceBoxStyle(
+  board: LineConnectBoard,
+  from: number,
+  to: number,
+): CSSProperties {
+  const start = getLineConnectCellPosition(board, from);
+  const end = getLineConnectCellPosition(board, to);
+  return {
+    left: `calc(var(--line-connect-figure-cell) * ${Math.min(start.column, end.column)})`,
+    top: `calc(var(--line-connect-figure-cell) * ${Math.min(start.row, end.row)})`,
+    width: `calc(var(--line-connect-figure-cell) * ${Math.abs(start.column - end.column) + 1})`,
+    height: `calc(var(--line-connect-figure-cell) * ${Math.abs(start.row - end.row) + 1})`,
+  };
+}
+
 export function getLineConnectFigureStyle({
   width,
   height,

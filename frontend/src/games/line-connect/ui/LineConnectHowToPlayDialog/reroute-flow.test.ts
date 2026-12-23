@@ -10,9 +10,9 @@ describe("playLineConnectRerouteFlow", () => {
       [0, 0, 1],
     ],
     [
-      "別の道筋を待ったで戻す流れは、つないだ操作の1回が残る",
+      "待ったで消してから別の道筋でつなぐ流れも、つないだ操作で1回数える",
       rerouteFlows.undo,
-      [0, 1, 0],
+      [0, 0, 1],
     ],
   ])("%sこと", (_, flow, expected) => {
     const { frames, rerouteCount } = playLineConnectRerouteFlow(flow);
@@ -21,9 +21,38 @@ describe("playLineConnectRerouteFlow", () => {
     expect(rerouteCount).toBe(expected.reduce((sum, count) => sum + count, 0));
   });
 
-  test("別の道筋を待ったで戻した姿は、始まりの姿と同じ線であること", () => {
-    const { frames } = playLineConnectRerouteFlow(rerouteFlows.undo);
+  test.each([
+    [
+      "同じ道筋",
+      rerouteFlows.same,
+      [
+        [0, 1, 3],
+        [3, 1],
+        [0, 1, 3],
+      ],
+    ],
+    [
+      "別の道筋",
+      rerouteFlows.different,
+      [
+        [0, 1, 3],
+        [3, 1],
+        [0, 2, 3],
+      ],
+    ],
+    [
+      "待ったで消してから別の道筋",
+      rerouteFlows.undo,
+      [[0, 1, 3], [], [0, 2, 3]],
+    ],
+  ])(
+    "%sでつなぐ流れは、つないだ姿・線が途切れた姿・つなぎ直した姿の順に見せること",
+    (_, flow, expected) => {
+      const { frames } = playLineConnectRerouteFlow(flow);
 
-    expect(frames.at(-1)?.drawing.lines).toEqual(frames[0]?.drawing.lines);
-  });
+      expect(frames.map(({ drawing }) => drawing.lines[0]!.flat())).toEqual(
+        expected,
+      );
+    },
+  );
 });
