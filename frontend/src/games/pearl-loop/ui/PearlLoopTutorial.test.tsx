@@ -10,6 +10,14 @@ import { parsePearlLoopThreads } from "@/games/pearl-loop/puzzle/thread-notation
 import { pearlLoopTutorial } from "@/games/pearl-loop/tutorial/tutorial";
 import { PearlLoopTutorial } from "@/games/pearl-loop/ui/PearlLoopTutorial";
 import { finishTutorialIntro, startTutorial } from "@/games/tutorial";
+import { playSound, type SoundEffect } from "@/lib/audio/sound-effects";
+
+vi.mock("@/lib/audio/sound-effects", () => ({
+  defineSoundEffect: (url: string) => ({ url }),
+  playSound: vi.fn(),
+  prepareSoundEffects: vi.fn(),
+  REPEATED_SOUND_VARIATION: { pitchCents: 30, volumeRatio: 0.12 },
+}));
 
 const started = finishTutorialIntro(startTutorial(pearlLoopTutorial));
 /** 手順を全部終えて、手を離した所。 */
@@ -32,7 +40,26 @@ const branching = {
 } as const;
 const completed = { ...started, phase: "completed" } as const;
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.mocked(playSound).mockClear();
+});
+
+/** 盤面にフォーカスがあるマスから、矢印の向きへ操作する。 */
+function pressArrow(key: "ArrowRight" | "ArrowDown", shiftKey: boolean) {
+  fireEvent.keyDown(screen.getByRole("group", { name: /盤面/ }), {
+    key,
+    shiftKey,
+  });
+}
+
+function listPlayedNames() {
+  return vi
+    .mocked(playSound)
+    .mock.calls.map(
+      ([sound]) => (sound as SoundEffect).url.match(/([\w-]+)\.flac/)?.[1],
+    );
+}
 
 describe("PearlLoopTutorial", () => {
   test("始める前に、何をするパズルかを言うこと", () => {
@@ -53,6 +80,28 @@ describe("PearlLoopTutorial", () => {
     );
 
     expect(headline).toBeTruthy();
+  });
+
+  describe("黒い真珠の通し方を教える手順の場合", () => {
+    beforeEach(() => {
+      render(
+        <PearlLoopTutorial open initialProgress={started} onClose={vi.fn()} />,
+      );
+    });
+
+    test("糸を引いて真珠を通すと、本番と同じ音を鳴らすこと", () => {
+      pressArrow("ArrowRight", true);
+      pressArrow("ArrowDown", true);
+
+      expect(listPlayedNames()).toEqual(["line-drawn", "pearl-passed"]);
+    });
+
+    test("手順に無い所を操作しても、盤面が変わらないので鳴らさないこと", () => {
+      pressArrow("ArrowRight", false);
+      pressArrow("ArrowDown", true);
+
+      expect(listPlayedNames()).toEqual([]);
+    });
   });
 
   describe("手を離した後の場合", () => {

@@ -16,6 +16,7 @@ import {
 } from "@/components/TutorialOverlay";
 import pictogramSvg from "@/games/pearl-loop/assets/pictogram.svg?raw";
 import { PEARL_LOOP_DISPLAY_NAME } from "@/games/pearl-loop/display-name";
+import type { PearlLoopBoardOrigin } from "@/games/pearl-loop/play/use-pearl-loop-play";
 import { listPearlLoopErasingEdges } from "@/games/pearl-loop/session/session";
 import {
   findPearlLoopTutorialHint,
@@ -37,6 +38,8 @@ import {
 } from "@/games/pearl-loop/ui/board/PearlLoopBoard";
 import { PearlLoopGround } from "@/games/pearl-loop/ui/PearlLoopGround";
 import { PearlLoopHowToPlayDialog } from "@/games/pearl-loop/ui/PearlLoopHowToPlayDialog";
+import { usePearlLoopSoundEffects } from "@/games/pearl-loop/ui/use-pearl-loop-sound-effects";
+import type { GameProgress } from "@/games/play";
 import {
   completeTutorial,
   finishTutorialIntro,
@@ -75,6 +78,13 @@ const stageByPhase = {
   completed: "necklace",
 } as const satisfies Record<TutorialPhase, PearlLoopBoardStage>;
 
+const gameProgressByPhase = {
+  intro: "playing",
+  playing: "playing",
+  solved: "clearing",
+  completed: "result",
+} as const satisfies Record<TutorialPhase, GameProgress>;
+
 const boardStyle = {
   "--board-aspect-ratio": getBoardAspectRatio(pearlLoopTutorialBoard),
 } as CSSProperties;
@@ -88,6 +98,8 @@ export function PearlLoopTutorial({
   const [progress, setProgress] = useState<PearlLoopTutorialProgress>(
     () => initialProgress ?? startTutorial(pearlLoopTutorial),
   );
+  const [boardOrigin, setBoardOrigin] =
+    useState<PearlLoopBoardOrigin>("returned");
   const [settledViolationProgress, setSettledViolationProgress] =
     useState<PearlLoopTutorialProgress | null>(null);
   const [hintRequestedProgress, setHintRequestedProgress] =
@@ -108,6 +120,13 @@ export function PearlLoopTutorial({
       ? listPearlLoopTutorialCues(situation, boardState)
       : [hint.cue];
 
+  usePearlLoopSoundEffects(
+    pearlLoopTutorialBoard,
+    boardState.session.puzzleState,
+    boardOrigin,
+    gameProgressByPhase[phase],
+  );
+
   useEffect(() => {
     if (!open || !violated) {
       return;
@@ -126,12 +145,14 @@ export function PearlLoopTutorial({
 
   // 1回の指の動きで続けて届く操作を順に当てるので、描いたときの進み具合ではなく今の値から進める。
   function perform(action: PearlLoopTutorialAction): void {
+    setBoardOrigin(action.type === "cancel-stroke" ? "returned" : "operated");
     setProgress((current) =>
       performTutorialAction(pearlLoopTutorial, current, action),
     );
   }
 
   function restart(): void {
+    setBoardOrigin("returned");
     setSettledViolationProgress(null);
     setHintRequestedProgress(null);
     setProgress(startTutorial(pearlLoopTutorial));

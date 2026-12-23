@@ -4,7 +4,10 @@ import { GamePlayFrame } from "@/components/GamePlayFrame";
 import { UndoButton } from "@/components/UndoButton";
 import type { PearlLoopDifficulty } from "@/games/pearl-loop/difficulty";
 import { PEARL_LOOP_DISPLAY_NAME } from "@/games/pearl-loop/display-name";
-import type { PearlLoopResult } from "@/games/pearl-loop/play/use-pearl-loop-play";
+import type {
+  PearlLoopBoardOrigin,
+  PearlLoopResult,
+} from "@/games/pearl-loop/play/use-pearl-loop-play";
 import type { PearlLoopBoard as PearlLoopBoardState } from "@/games/pearl-loop/puzzle/board";
 import type { PearlLoopEdgeStates } from "@/games/pearl-loop/puzzle/edge-state";
 import type { PearlLoopBoardStatus } from "@/games/pearl-loop/puzzle/rules";
@@ -16,6 +19,7 @@ import {
 } from "@/games/pearl-loop/ui/board/PearlLoopBoard";
 import { PearlLoopGround } from "@/games/pearl-loop/ui/PearlLoopGround";
 import { PearlLoopResultScreen } from "@/games/pearl-loop/ui/result/PearlLoopResultScreen";
+import { usePearlLoopSoundEffects } from "@/games/pearl-loop/ui/use-pearl-loop-sound-effects";
 import type {
   GamePlayScreenProps,
   GameProgress,
@@ -31,6 +35,7 @@ type PearlLoopPlayProps = GamePlayScreenProps<
   UndoableGamePlayScreenProps & {
     board: PearlLoopBoardState;
     edgeStates: PearlLoopEdgeStates;
+    boardOrigin: PearlLoopBoardOrigin;
     boardStatus: PearlLoopBoardStatus;
     erasingEdges: readonly number[];
     onTapEdge: (edge: number) => void;
@@ -55,6 +60,7 @@ export function PearlLoopPlay({
   recordFeedback,
   board,
   edgeStates,
+  boardOrigin,
   boardStatus,
   erasingEdges,
   canUndo,
@@ -76,6 +82,8 @@ export function PearlLoopPlay({
   onOpenDiagnostics,
   renderSettingsDialog,
 }: PearlLoopPlayProps) {
+  usePearlLoopSoundEffects(board, edgeStates, boardOrigin, progress);
+
   const boardStyle = {
     "--board-aspect-ratio": getBoardAspectRatio(board),
   } as CSSProperties;

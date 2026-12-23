@@ -62,6 +62,7 @@ describe("PearlLoopPlay", () => {
         difficulty="1"
         board={board}
         edgeStates={edgeStates}
+        boardOrigin="returned"
         boardStatus={inspectPearlLoopBoard(board, edgeStates)}
         erasingEdges={[]}
         progress={progress}

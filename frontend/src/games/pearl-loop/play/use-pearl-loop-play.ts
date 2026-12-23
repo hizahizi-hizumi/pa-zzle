@@ -76,6 +76,13 @@ export function createPearlLoopResult(
   };
 }
 
+/**
+ * 今の盤面が、どうして今の姿になったか。
+ * `operated` は、盤面をなぞったり押したりした結果。`returned` は、待った・盤面を戻す・打ち切られたなぞりなどで、
+ * 前の盤面や何も引いていない盤面にした結果。
+ */
+export type PearlLoopBoardOrigin = "operated" | "returned";
+
 export type PearlLoopPlay = GamePlay<
   PearlLoopDifficulty,
   PearlLoopProblemIdentity,
@@ -86,6 +93,7 @@ export type PearlLoopPlay = GamePlay<
   UndoableGamePlay & {
     board: PearlLoopBoard;
     edgeStates: PearlLoopEdgeStates;
+    boardOrigin: PearlLoopBoardOrigin;
     boardStatus: PearlLoopBoardStatus;
     erasingEdges: readonly number[];
     tapEdge: (edge: number) => void;
@@ -100,6 +108,7 @@ type PearlLoopPlayState = {
   problemIdentity: PearlLoopProblemIdentity;
   workload: PearlLoopSolveWorkload;
   session: PearlLoopSession;
+  boardOrigin: PearlLoopBoardOrigin;
   progress: GameProgress;
 };
 
@@ -111,8 +120,19 @@ function createPlayState(
     problemIdentity: identity,
     workload,
     session: createPearlLoopSession(problem, startedAt),
+    boardOrigin: "returned",
     progress: "playing",
   };
+}
+
+function changeSession(
+  play: PearlLoopPlayState,
+  session: PearlLoopSession,
+  boardOrigin: PearlLoopBoardOrigin,
+): PearlLoopPlayState {
+  return session === play.session
+    ? play
+    : applyPlaySession({ ...play, boardOrigin }, session);
 }
 
 function selectProblem(
@@ -150,7 +170,18 @@ export function usePearlLoopPlay(
 
   const operate = useCallback(
     (change: (current: PearlLoopSession) => PearlLoopSession) => {
-      setPlay((current) => applyPlaySession(current, change(current.session)));
+      setPlay((current) =>
+        changeSession(current, change(current.session), "operated"),
+      );
+    },
+    [],
+  );
+
+  const returnBoard = useCallback(
+    (change: (current: PearlLoopSession) => PearlLoopSession) => {
+      setPlay((current) =>
+        changeSession(current, change(current.session), "returned"),
+      );
     },
     [],
   );
@@ -195,25 +226,29 @@ export function usePearlLoopPlay(
   );
 
   const cancelStroke = useCallback(
-    () => operate(cancelPearlLoopSessionStroke),
-    [operate],
+    () => returnBoard(cancelPearlLoopSessionStroke),
+    [returnBoard],
   );
 
-  const undo = useCallback(() => operate(undoPearlLoopSession), [operate]);
+  const undo = useCallback(
+    () => returnBoard(undoPearlLoopSession),
+    [returnBoard],
+  );
 
   const restart = useCallback(
-    () => operate(restartPearlLoopSession),
-    [operate],
+    () => returnBoard(restartPearlLoopSession),
+    [returnBoard],
   );
 
   const replay = useCallback(() => {
     const startedAt = Date.now();
-    setPlay((current) =>
-      startPlaySession(
+    setPlay((current) => ({
+      ...startPlaySession(
         current,
         createPearlLoopSession(current.session.problem, startedAt),
       ),
-    );
+      boardOrigin: "returned",
+    }));
   }, []);
 
   const startNewProblem = useCallback(() => {
@@ -253,6 +288,7 @@ export function usePearlLoopPlay(
     result,
     board,
     edgeStates: session.puzzleState,
+    boardOrigin: play.boardOrigin,
     boardStatus,
     erasingEdges: listPearlLoopErasingEdges(session),
     canUndo: canUndoPearlLoopSession(session),

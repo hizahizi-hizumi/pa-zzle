@@ -117,6 +117,36 @@ describe("usePearlLoopPlay", () => {
       expect(edgeStates).toEqual(crossedSession.puzzleState);
     });
 
+    test("押して変えた盤面を、操作した結果とすること", () => {
+      act(() => result.current.tapEdge(1));
+      const { boardOrigin } = result.current;
+
+      expect(boardOrigin).toBe("operated");
+    });
+
+    test.each([
+      ["待った", (play) => play.undo()],
+      ["盤面を戻す操作", (play) => play.restart()],
+      ["リセット", (play) => play.replay()],
+      [
+        "打ち切られたなぞり",
+        (play) => {
+          play.beginStroke(0);
+          play.moveStroke(1);
+          play.cancelStroke();
+        },
+      ],
+    ] satisfies [string, (play: HookResult["current"]) => void][])(
+      "%s の後の盤面を、前の盤面に戻した結果とすること",
+      (_, returnBoard) => {
+        act(() => result.current.tapEdge(1));
+        act(() => returnBoard(result.current));
+        const { boardOrigin } = result.current;
+
+        expect(boardOrigin).toBe("returned");
+      },
+    );
+
     test("待ったで×を消し、使った回数を数えること", () => {
       act(() => result.current.undo());
       const { edgeStates, session } = result.current;

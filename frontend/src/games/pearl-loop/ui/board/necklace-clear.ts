@@ -40,6 +40,15 @@ export type NecklaceGathering = {
   to: readonly BoardPoint[];
 };
 
+/** `order` は、輪をたどった順の真珠の番号。最後の真珠が照り始めると、首飾りがそろう。 */
+export function getPearlShineStartMs(
+  order: number,
+  pearlCount: number,
+): number {
+  const intervalMs = PEARL_ROUND_MS / Math.max(1, pearlCount - 1);
+  return GATHER_DELAY_MS + GATHER_MS + order * intervalMs;
+}
+
 export function createNecklaceGathering(
   board: PearlLoopBoard,
   edgeStates: PearlLoopEdgeStates,
@@ -147,11 +156,10 @@ export function playNecklaceClear(
         followPearls(pearlMotion);
       }
       const bodies = listPearlParts("data-pearl-body");
-      const intervalMs = PEARL_ROUND_MS / Math.max(1, bodies.length - 1);
       const pops = bodies.flatMap(({ element }, order) =>
         animatePart(element, pearlPopKeyframes, {
           duration: PEARL_POP_MS,
-          delay: GATHER_DELAY_MS + GATHER_MS + order * intervalMs,
+          delay: getPearlShineStartMs(order, bodies.length),
           easing: MOTION_EASING.celebrate,
         }),
       );

@@ -72,6 +72,7 @@ export function PlayablePearlLoop({
         {...screenProps}
         board={play.board}
         edgeStates={play.edgeStates}
+        boardOrigin={play.boardOrigin}
         boardStatus={play.boardStatus}
         erasingEdges={play.erasingEdges}
         canUndo={play.canUndo}
