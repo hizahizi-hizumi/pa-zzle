@@ -13,8 +13,8 @@ type LoopPuzzleDiagnosticsProps = {
 };
 
 const clueRemovalLabels = {
-  "clue-and-dot": "数字と点で解ける",
-  "clue-dot-and-loop": "数字と点と輪で解ける",
+  "clue-and-dot": "数字とつながりで解ける",
+  "clue-dot-and-loop": "数字とつながりと輪で解ける",
   corner: "角の定石までで解ける",
   loop: "角の定石と輪で解ける",
   "two-steps": "2手先までで解ける",

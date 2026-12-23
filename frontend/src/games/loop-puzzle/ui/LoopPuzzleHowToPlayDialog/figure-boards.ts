@@ -76,7 +76,7 @@ export const loopExamples: LoopPuzzleHowToPlayExamplePair = [
   {
     board: tallBoard,
     edgeStates: createLoopPuzzleEnclosingLines(tallBoard, [0, 1, 4, 5]),
-    // 2つの輪が向き合う線を消し、空いた両側をつないで1つの輪にする。
+    // 2つの輪が向き合う柵を消し、空いた両側をつないで1つの輪にする。
     hintEdges: [2, 4, 11, 12],
   },
 ];

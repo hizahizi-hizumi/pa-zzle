@@ -39,7 +39,7 @@ const result = createLoopPuzzleResult(
   { lineCount: 30, basicStallCount: 1, lookaheadStallCount: 0 },
 );
 
-const unfinishedLoopMessage = "線が1つの輪になっていません";
+const unfinishedLoopMessage = "柵が1つの輪になっていません";
 
 afterEach(cleanup);
 
@@ -153,7 +153,7 @@ describe("LoopPuzzlePlay", () => {
       vi.useRealTimers();
     });
 
-    test("線が1つの輪になっていないことを知らせること", () => {
+    test("柵が1つの輪になっていないことを知らせること", () => {
       act(() => vi.advanceTimersByTime(STATE_MARK_DELAY_MS));
 
       const status = screen.getByRole("status");

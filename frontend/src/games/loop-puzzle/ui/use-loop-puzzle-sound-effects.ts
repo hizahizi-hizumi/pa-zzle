@@ -6,7 +6,7 @@ import crossMarkedSoundUrl from "@/games/loop-puzzle/assets/sounds/cross-marked.
 import emptiedSoundUrl from "@/games/loop-puzzle/assets/sounds/emptied.flac";
 import lineDrawnSoundUrl from "@/games/loop-puzzle/assets/sounds/line-drawn.flac";
 import type { LoopPuzzleOperation } from "@/games/loop-puzzle/session/operation";
-import { getLightDurationMs } from "@/games/loop-puzzle/ui/board/play-loop-clear";
+import { getFenceWaveDurationMs } from "@/games/loop-puzzle/ui/board/play-loop-clear";
 import type { GameProgress } from "@/games/play";
 import {
   useClearSound,
@@ -77,17 +77,17 @@ export function useLoopPuzzleSoundEffects(
   useClearSound(
     progress,
     function playClearSound() {
-      const lightDurationMs = getLightDurationMs(lineCount);
+      const waveDurationMs = getFenceWaveDurationMs(lineCount);
       clearStepSemitones.forEach(function playStep(semitones, step) {
         playSound(clearStepSound, {
-          delayMs: (lightDurationMs * step) / clearStepSemitones.length,
+          delayMs: (waveDurationMs * step) / clearStepSemitones.length,
           playbackRate: 2 ** (semitones / 12),
         });
       });
-      playClearChord(lightDurationMs);
+      playClearChord(waveDurationMs);
     },
     {
-      // 動きを減らす設定では、布を張り終えた盤面をそのまま見せるので、その姿に和音だけを添える。
+      // 動きを減らす設定では、羊の入った盤面をそのまま見せるので、その姿に和音だけを添える。
       playReducedMotionClearSound() {
         playClearChord(0);
       },

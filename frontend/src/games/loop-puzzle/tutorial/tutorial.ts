@@ -100,7 +100,7 @@ const steps: readonly LoopPuzzleTutorialStep[] = [
   {
     kind: "trace",
     message: {
-      headline: "点から点へなぞって線を引きます",
+      headline: "杭から杭へなぞって柵を立てます",
       detail: "左の印から右の印までなぞります",
     },
     introducedRuleId: null,
@@ -110,8 +110,8 @@ const steps: readonly LoopPuzzleTutorialStep[] = [
   {
     kind: "choose",
     message: {
-      headline: "数字のまわりに数字と同じ本数の線を引きます",
-      detail: "0の上にある2のまわりに線を2本引きます",
+      headline: "数字のまわりに数字と同じ数の柵を立てます",
+      detail: "0の上にある2のまわりに柵を2つ立てます",
     },
     introducedRuleId: "clue",
     choices: [{ targets: [27, 28], candidateEdges: [27, 28, 6, 10] }],
@@ -120,8 +120,8 @@ const steps: readonly LoopPuzzleTutorialStep[] = [
   {
     kind: "choose",
     message: {
-      headline: "枝分かれや行き止まりが無いように線をつなげます",
-      detail: "2の左に引いた線の両端から1本ずつ先へ引きます",
+      headline: "枝分かれや行き止まりが無いように柵をつなげます",
+      detail: "2の左に立てた柵の両端から1つずつ先へ立てます",
     },
     introducedRuleId: "path",
     choices: [
@@ -133,8 +133,8 @@ const steps: readonly LoopPuzzleTutorialStep[] = [
   {
     kind: "choose",
     message: {
-      headline: "途中で小さな輪を作らずに全部の線で1つの輪を作ります",
-      detail: "下の1の左上まで引いた線に1本つなげます",
+      headline: "途中で小さな輪を作らずに全部の柵で1つの輪を作ります",
+      detail: "下の1の左上まで立てた柵に1つつなげます",
     },
     introducedRuleId: "loop",
     choices: [{ targets: [8], candidateEdges: [8, 26, 31] }],
@@ -143,16 +143,16 @@ const steps: readonly LoopPuzzleTutorialStep[] = [
   {
     kind: "choose",
     message: {
-      headline: "行き止まりになる所を避けて線を引きます",
-      detail: "いちばん下の2のまわりに線を2本引きます",
+      headline: "行き止まりになる所を避けて柵を立てます",
+      detail: "いちばん下の2のまわりに柵を2つ立てます",
     },
     introducedRuleId: null,
     choices: [{ targets: [36, 17], candidateEdges: [36, 17, 13, 37] }],
     offStep: {
       edge: 37,
       message: {
-        headline: "2の右に線を引いても上が0と1に囲まれて行き止まりになります",
-        detail: "2の残りの3か所のうち2か所に線を引きます",
+        headline: "2の右に柵を立てても上が0と1に囲まれて行き止まりになります",
+        detail: "2の残りの3か所のうち2か所に柵を立てます",
       },
     },
   },
@@ -252,7 +252,7 @@ function findLoopPuzzleTutorialViolation(
     const edges = lines.filter((edge) => cellEdges.includes(edge));
     const clue = loopPuzzleTutorialBoard.clues[overCell];
     return {
-      message: `${clue}のまわりの線が数字より多くなっています`,
+      message: `${clue}のまわりの柵が数字より多くなっています`,
       edges,
     };
   }
@@ -264,7 +264,7 @@ function findLoopPuzzleTutorialViolation(
       branchingDot,
     );
     return {
-      message: "線が枝分かれしています",
+      message: "柵が枝分かれしています",
       edges: lines.filter((edge) => dotEdges.includes(edge)),
     };
   }
@@ -279,8 +279,8 @@ function findLoopPuzzleTutorialViolation(
   if (loopEdges.length > 0) {
     return {
       message: hasClueShortOfLines(puzzleState)
-        ? "線の足りない数字が残ったまま輪ができています"
-        : "線が1つの輪になっていません",
+        ? "柵の足りない数字が残ったまま輪ができています"
+        : "柵が1つの輪になっていません",
       edges: loopEdges,
     };
   }
@@ -302,7 +302,7 @@ export function findLoopPuzzleTutorialViolationFixEdge(
   );
 }
 
-const eraseLineDetail = "この線を押すと線を引かない印の×に変わります";
+const eraseLineDetail = "この柵を押すと柵を立てない印の×に変わります";
 
 const readingKinds = [
   "clue",
@@ -316,14 +316,14 @@ function describeReading(
   kinds: readonly LoopPuzzleTutorialReadingKind[],
 ): string {
   if (kinds.includes("loop")) {
-    return "線の足りない数字があるうちは輪を作らずに先へ引きます";
+    return "柵の足りない数字があるうちは輪を作らずに先へ立てます";
   }
   if (kinds.includes("dead-end")) {
-    return "行き止まりになる所を避けて線を引きます";
+    return "行き止まりになる所を避けて柵を立てます";
   }
   return cell === null
-    ? "線の端から先へ引ける所はもうここだけです"
-    : `${loopPuzzleTutorialBoard.clues[cell]}のまわりで線を引ける所には全部引きます`;
+    ? "柵の端から先へ立てられる所はもうここだけです"
+    : `${loopPuzzleTutorialBoard.clues[cell]}のまわりで柵を立てられる所には全部立てます`;
 }
 
 /** 今の線から、伝えた読みで次に決まる線。後の読みは、それが無いと進めないときだけ使う。 */
@@ -349,8 +349,8 @@ function describeLineToDraw(
   edge: number,
 ): string {
   return edgeStates[edge] === "cross"
-    ? "この×の所を点から点へなぞって線に変えます"
-    : "ここに線を引きます";
+    ? "この×の所を杭から杭へなぞって柵に変えます"
+    : "ここに柵を立てます";
 }
 
 /** 手が止まったときに、引く所を1つだけ示す。 */
@@ -381,7 +381,7 @@ export function findLoopPuzzleTutorialHint({
     return {
       edge: extraEdge,
       message: {
-        headline: "この線は答えにありません",
+        headline: "この柵は答えにありません",
         detail: eraseLineDetail,
       },
     };
@@ -496,7 +496,7 @@ export function describeLoopPuzzleTutorialStep(
   return crossed
     ? {
         headline: step.message.headline,
-        detail: "線を引く所の×を点から点へなぞって線に変えます",
+        detail: "柵を立てる所の×を杭から杭へなぞって柵に変えます",
       }
     : step.message;
 }
@@ -507,7 +507,7 @@ function describeLoopPuzzleTutorialViolation(
 ): TutorialMessage {
   const violation = findLoopPuzzleTutorialViolation(situation, state);
   return {
-    headline: violation?.message ?? "ルールに合わない線があります",
+    headline: violation?.message ?? "ルールに合わない柵があります",
     detail: eraseLineDetail,
   };
 }
@@ -534,18 +534,18 @@ export const loopPuzzleTutorial: Tutorial<
   LoopPuzzleTutorialAction
 > = {
   intro: {
-    purpose: "点を線でつないで1つの輪を作るパズルです",
-    goalCaption: "数字を手がかりに線を引く所を決めていきます",
+    purpose: "杭を柵でつないで1つの輪を作るパズルです",
+    goalCaption: "数字を手がかりに柵を立てる所を決めていきます",
   },
   rules: [
-    { id: "clue", label: "数字のまわりに数字と同じ本数の線を引きます" },
-    { id: "path", label: "枝分かれや行き止まりが無いように線をつなげます" },
-    { id: "loop", label: "全部の線で1つの輪を作ります" },
+    { id: "clue", label: "数字のまわりに数字と同じ数の柵を立てます" },
+    { id: "path", label: "枝分かれや行き止まりが無いように柵をつなげます" },
+    { id: "loop", label: "全部の柵で1つの輪を作ります" },
   ],
   steps,
   freePlay: {
-    headline: "残りの線も引いて1つの輪を作ります",
-    detail: "最後の1本で輪ができて全部の数字も合うように引きます",
+    headline: "残りの柵も立てて1つの輪を作ります",
+    detail: "最後の1つで輪ができて全部の数字も合うように立てます",
   },
   completion: {
     home: {

@@ -21,7 +21,7 @@ const endDot = traceDots[4];
 function renderDotHint(pointer: "outside-corner" | "none") {
   return (
     <HowToPlayPressHint
-      ground="dark"
+      ground="light"
       frame="edge"
       outline="round"
       pointer={pointer}
@@ -52,7 +52,7 @@ export function TouchableTraceExample() {
         traceReturnDot,
       );
     }
-    // なぞる手の手がかりなので、押して引いた線では先へ進めない。
+    // なぞる手の手がかりなので、押して立てた柵では先へ進めない。
     return pressedEdge !== null && changed
       ? null
       : findLoopPuzzleTraceHintDot(session, traceDots);

@@ -102,7 +102,7 @@ export function LoopPuzzleTutorial({
   );
   // 1回の指の動きで続けて届く操作を、描き直しを待たずに順に当てるため、今の進み具合を同時に持つ。
   const progressRef = useRef(progress);
-  // × へ進む途中で通る線が、数字より多くなったり枝分かれしたりしても、一言を替えない。
+  // × へ進む途中で通る柵が、数字より多くなったり枝分かれしたりしても、一言を替えない。
   const [settledEdgeStates, setSettledEdgeStates] =
     useState<LoopPuzzleEdgeStates | null>(null);
   const [hintedEdgeStates, setHintedEdgeStates] =
@@ -250,7 +250,7 @@ export function LoopPuzzleTutorial({
   ): ReactNode {
     return (
       <span key={cue.kind} className="absolute inset-0 rounded-full">
-        <TutorialCue {...cue} ground="dark" />
+        <TutorialCue {...cue} ground="light" />
       </span>
     );
   }
@@ -266,10 +266,10 @@ export function LoopPuzzleTutorial({
       }
     }
     if (fixEdge !== null) {
-      // 指を添えると、線の横の赤い数字を隠す。
+      // 指を添えると、柵の横の赤い数字を隠す。
       return cues.set(fixEdge, renderCue({ kind: "mark", recallId }));
     }
-    // 指を添えると、引く所を決める数字を隠すので、輪郭だけで示す。
+    // 指を添えると、立てる所を決める数字を隠すので、輪郭だけで示す。
     const nextLineCue = renderCue({ kind: "mark", recallId: recallId ?? 0 });
     if (hint !== null) {
       return cues.set(hint.edge, nextLineCue);
@@ -289,7 +289,7 @@ export function LoopPuzzleTutorial({
     return cues;
   }
 
-  /** なぞる手順の、指を置く点と、着く点。 */
+  /** なぞる手順の、指を置く杭と、着く杭。 */
   function renderDotCues(): Map<number, ReactNode> {
     const cues = new Map<number, ReactNode>();
     if (step?.kind !== "trace") {
@@ -394,7 +394,7 @@ export function LoopPuzzleTutorial({
       open={open}
       title={LOOP_PUZZLE_DISPLAY_NAME}
       pictogramSvg={pictogramSvg}
-      background={<LoopPuzzleGround />}
+      background={<LoopPuzzleGround plain />}
       intro={loopPuzzleTutorial.intro}
       recap={loopPuzzleTutorial.rules.map(({ label }) => label)}
       message={getMessage()}
