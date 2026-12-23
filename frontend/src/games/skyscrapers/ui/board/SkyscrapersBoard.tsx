@@ -41,9 +41,29 @@ type SkyscrapersBoardProps = {
   onViewFrom: (viewpoint: SkyscrapersViewpoint) => void;
 };
 
-/** 盤面の大きさによらず押せる幅を同じにする。 */
+/** 外の数字の帯の、いちばん狭い幅。押せる幅を保つため、マスが小さくてもこれより狭めない。 */
 export const SKYSCRAPERS_CLUE_BAND_PX = 28;
+const WIDEST_CLUE_BAND_PX = 44;
+/** 広い画面でビルの数字が大きくなったとき、外の数字だけが小さく残らないよう、帯をマスよりこれだけ狭い幅まで広げる。 */
+const CLUE_BAND_INSET_PX = 64;
+const CLUE_BAND = `clamp(${SKYSCRAPERS_CLUE_BAND_PX}px, var(--city-cell) - ${CLUE_BAND_INSET_PX}px, ${WIDEST_CLUE_BAND_PX}px)`;
 const WIDEST_CITY = "42rem";
+
+/** `extent` の中に、マス `count` 個と、`CLUE_BAND` の幅の帯2本がちょうど収まるマスの大きさ。 */
+function getFittingCell(
+  extent: string,
+  count: number,
+  hasBand: boolean,
+): string {
+  const shown = `min(${extent}, ${WIDEST_CITY})`;
+  if (!hasBand) {
+    return `${shown} / ${count}`;
+  }
+  const besideNarrowest = `(${shown} - ${SKYSCRAPERS_CLUE_BAND_PX * 2}px) / ${count}`;
+  const besideWidest = `(${shown} - ${WIDEST_CLUE_BAND_PX * 2}px) / ${count}`;
+  const besideGrowing = `(${shown} + ${CLUE_BAND_INSET_PX * 2}px) / ${count + 2}`;
+  return `min(${besideNarrowest}, max(${besideGrowing}, ${besideWidest}))`;
+}
 
 /** 左上の角から `columnCount` 列を見せる中での番号。 */
 function toShownIndex(
@@ -110,14 +130,12 @@ export function SkyscrapersBoard({
       viewpoint.index < (isAlongRow(viewpoint) ? rowCount : columnCount),
   );
   const hasEveryBand = shownRange === undefined;
-  const sideBandPx =
-    hasEveryBand || clues.some(({ viewpoint }) => isAlongRow(viewpoint))
-      ? SKYSCRAPERS_CLUE_BAND_PX
-      : 0;
-  const endBandPx =
-    hasEveryBand || clues.some(({ viewpoint }) => !isAlongRow(viewpoint))
-      ? SKYSCRAPERS_CLUE_BAND_PX
-      : 0;
+  const hasSideBand =
+    hasEveryBand || clues.some(({ viewpoint }) => isAlongRow(viewpoint));
+  const hasEndBand =
+    hasEveryBand || clues.some(({ viewpoint }) => !isAlongRow(viewpoint));
+  const sideBand = hasSideBand ? "var(--city-clue-band)" : "0px";
+  const endBand = hasEndBand ? "var(--city-clue-band)" : "0px";
   const currentCellIndex = focusedCellIndex ?? selectedCellIndex;
 
   useLayoutEffect(() => {
@@ -176,9 +194,10 @@ export function SkyscrapersBoard({
         style={
           {
             ...cityColorStyle,
-            "--city-cell": `min((min(100cqw, ${WIDEST_CITY}) - ${sideBandPx * 2}px) / ${columnCount}, (min(100cqh, ${WIDEST_CITY}) - ${endBandPx * 2}px) / ${rowCount})`,
-            gridTemplateColumns: `${sideBandPx}px repeat(${columnCount}, var(--city-cell)) ${sideBandPx}px`,
-            gridTemplateRows: `${endBandPx}px repeat(${rowCount}, var(--city-cell)) ${endBandPx}px`,
+            "--city-cell": `min(${getFittingCell("100cqw", columnCount, hasSideBand)}, ${getFittingCell("100cqh", rowCount, hasEndBand)})`,
+            "--city-clue-band": CLUE_BAND,
+            gridTemplateColumns: `${sideBand} repeat(${columnCount}, var(--city-cell)) ${sideBand}`,
+            gridTemplateRows: `${endBand} repeat(${rowCount}, var(--city-cell)) ${endBand}`,
           } as CSSProperties
         }
       >

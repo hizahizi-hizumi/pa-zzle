@@ -58,7 +58,7 @@ export function ClueSign({ side, clue, state, viewed }: ClueSignProps) {
       data-clue-sign={state}
       data-viewed={viewed || undefined}
       viewBox="0 0 28 28"
-      className="size-7 overflow-visible font-sans"
+      className="block size-(--city-clue-band) overflow-visible font-sans"
       opacity={state === "matched" && !viewed ? 0.4 : undefined}
     >
       <path
