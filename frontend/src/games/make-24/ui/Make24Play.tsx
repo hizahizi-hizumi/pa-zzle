@@ -17,6 +17,7 @@ import { Make24Board } from "@/games/make-24/ui/board/Make24Board";
 import { Make24UndoPad } from "@/games/make-24/ui/board/Make24UndoPad";
 import { Make24Ground } from "@/games/make-24/ui/Make24Ground";
 import { Make24ResultScreen } from "@/games/make-24/ui/result/Make24ResultScreen";
+import { useMake24SoundEffects } from "@/games/make-24/ui/use-make-24-sound-effects";
 import type {
   GamePlayScreenProps,
   RestartableGamePlayScreenProps,
@@ -59,6 +60,7 @@ export function Make24Play({
   onOpenDiagnostics,
   renderSettingsDialog,
 }: Make24PlayProps) {
+  useMake24SoundEffects(operation, progress);
   const playAreaRef = useRef<HTMLElement>(null);
   const keyboardShortcuts = useMemo(
     () => ({ areaRef: playAreaRef, onClearSelection, onUndo }),

@@ -10,6 +10,7 @@ import {
 } from "@/games/make-24/puzzle/transitions";
 import { Make24Board } from "@/games/make-24/ui/board/Make24Board";
 import { useMake24BoardInput } from "@/games/make-24/ui/board/use-make-24-board-input";
+import { useMake24SoundEffects } from "@/games/make-24/ui/use-make-24-sound-effects";
 
 type TouchableExampleProps = {
   numbers: readonly number[];
@@ -29,6 +30,7 @@ export function TouchableExample({ numbers }: TouchableExampleProps) {
   }
 
   const input = useMake24BoardInput(cards, combine);
+  useMake24SoundEffects(input.operation, "playing");
   useHowToPlayExampleSelection(input.selection !== null, input.clearSelection);
 
   return (

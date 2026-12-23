@@ -28,12 +28,15 @@ import { Make24UndoPad } from "@/games/make-24/ui/board/Make24UndoPad";
 import { useMake24BoardInput } from "@/games/make-24/ui/board/use-make-24-board-input";
 import { Make24Ground } from "@/games/make-24/ui/Make24Ground";
 import { Make24HowToPlayDialog } from "@/games/make-24/ui/Make24HowToPlayDialog";
+import { useMake24SoundEffects } from "@/games/make-24/ui/use-make-24-sound-effects";
+import type { GameProgress } from "@/games/play";
 import {
   completeTutorial,
   finishTutorialIntro,
   getTutorialMessage,
   performTutorialAction,
   startTutorial,
+  type TutorialPhase,
   type TutorialProgress,
 } from "@/games/tutorial";
 
@@ -48,6 +51,13 @@ type Make24TutorialProps = {
   initialProgress?: Make24TutorialProgress;
   onClose: () => void;
 };
+
+const soundProgressByPhase = {
+  intro: "playing",
+  playing: "playing",
+  solved: "clearing",
+  completed: "result",
+} as const satisfies Record<TutorialPhase, GameProgress>;
 
 const goalCards = make24Tutorial.goal().cards;
 
@@ -79,6 +89,8 @@ export function Make24Tutorial({
   }
 
   const input = useMake24BoardInput(boardState.cards, combine);
+
+  useMake24SoundEffects(input.operation, soundProgressByPhase[phase]);
 
   function undo(): void {
     input.reset();
