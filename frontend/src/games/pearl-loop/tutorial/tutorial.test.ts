@@ -15,6 +15,7 @@ import {
   findPearlLoopTutorialViolationFixEdge,
   getPearlLoopTutorialBoardStatus,
   getPearlLoopTutorialProgressRatio,
+  getPearlLoopTutorialStepGuide,
   type PearlLoopTutorialAction,
   pearlLoopTutorial,
   pearlLoopTutorialBoard,
@@ -247,14 +248,38 @@ describe("チュートリアルの盤面", () => {
   });
 
   test.each([
-    ["黒い真珠", blackStep, 31, whiteStep],
-    ["白い真珠", whiteStep, 33, loopStep],
-    ["枝分かれさせない", loopStep, 13, readingStep],
-    ["塞がった隣を見る", readingStep, 6, handedOver],
+    [
+      "黒い真珠の手順は、黒の決まり",
+      blackStep,
+      31,
+      { branching: false, loop: false },
+      whiteStep,
+    ],
+    [
+      "白い真珠の手順は、糸の先から続けて引くなら、白の決まり",
+      whiteStep,
+      33,
+      { branching: true, loop: false },
+      loopStep,
+    ],
+    [
+      "枝分かれさせない手順は、3つの決まり",
+      loopStep,
+      13,
+      everyRule,
+      readingStep,
+    ],
+    [
+      "塞がった隣を見る手順は、3つの決まり",
+      readingStep,
+      6,
+      everyRule,
+      handedOver,
+    ],
   ])(
-    "%s の手順の真珠の通し方が、決まりから1つに決まること",
-    (_, before, pearl, after) => {
-      const passages = listPassages(getEdgeStates(before), pearl);
+    "%s だけで、真珠の通し方が1つに決まること",
+    (_, before, pearl, rules, after) => {
+      const passages = listPassages(getEdgeStates(before), pearl, rules);
 
       expect(passages).toHaveLength(1);
       expect(
@@ -372,6 +397,62 @@ describe("手を引いている間", () => {
     },
   );
 
+  test("決まりを全部伝えた後は、先まで続けて引いた正しい糸を残すこと", () => {
+    const progress = performAll(trace(13, 14, 15, 16, 10), loopStep);
+
+    const edgeStates = getEdgeStates(progress);
+
+    expect(edgeStates[edgeBetween(15, 16)]).toBe("thread");
+    expect(edgeStates[edgeBetween(16, 10)]).toBe("thread");
+    expect(progress.boardState.offStep).toBe(false);
+  });
+
+  test("後の手順で引く糸まで続けたら、今の手順の糸だけを残し、することを言えるようにすること", () => {
+    const progress = performAll(trace(13, 7, 1, 0), loopStep);
+
+    const edgeStates = getEdgeStates(progress);
+
+    expect(edgeStates[edgeBetween(7, 1)]).toBe("thread");
+    expect(edgeStates[edgeBetween(1, 0)]).toBeNull();
+    expect(progress.boardState.offStep).toBe(true);
+  });
+
+  test("残りの糸を先に全部引いてから最後の手順を終えると、解き終えること", () => {
+    const progress = performAll(
+      [
+        ...trace(15, 16, 10, 4, 5, 11, 17, 23, 22, 28),
+        ...trace(18, 12, 6, 0, 1),
+      ],
+      readingStep,
+    );
+
+    expect(progress.phase).toBe("solved");
+  });
+
+  test("マスの真ん中を押すと、盤面を変えずに、することを言えるようにすること", () => {
+    const pressed = performAll([{ type: "press-cell" }], loopStep);
+
+    expect(getEdgeStates(pressed)).toBe(getEdgeStates(loopStep));
+    expect(pressed.boardState.offStep).toBe(true);
+    expect(pressed.boardState.offStepCount).toBe(
+      loopStep.boardState.offStepCount + 1,
+    );
+  });
+
+  test.each([
+    ["黒い真珠", blackStep, trace(31, 30), trace(31, 26)],
+    ["黒い真珠", blackStep, trace(25, 31, 32), trace(30, 31)],
+    ["白い真珠", whiteStep, trace(33, 34), trace(33, 27)],
+  ])(
+    "まだ伝えていない枝分かれを、%s の違反として見せないこと",
+    (_, before, first, second) => {
+      const progress = performAll([...first, ...second], before);
+
+      expect(progress.violated).toBe(false);
+      expect(progress.boardState.offStep).toBe(true);
+    },
+  );
+
   test("戻した後は、盤面が変わるまで、触っても離しても戻したことを覚えておくこと", () => {
     const returned = performAll(trace(3, 4), loopStep);
 
@@ -387,7 +468,7 @@ describe("手を引いている間", () => {
       "黒い真珠のすぐ隣で曲げる",
       trace(25, 31, 32, 26),
       blackStep,
-      "黒い真珠のすぐ隣のマスで\n糸が曲がっています",
+      "黒い真珠のすぐ前か次のマスで\n糸が曲がっています",
     ],
     [
       "白い真珠で曲げる",
@@ -455,6 +536,72 @@ describe("手を引いている間", () => {
   });
 });
 
+describe("getPearlLoopTutorialStepGuide", () => {
+  function guideAfter(before: Progress, actions: PearlLoopTutorialAction[]) {
+    const { boardState, stepIndex } = performAll(actions, before);
+    const step = pearlLoopTutorial.steps[stepIndex]!;
+    const { message, cues } = getPearlLoopTutorialStepGuide(step, boardState);
+    return { step, message, cells: cues.map(({ cell }) => cell) };
+  }
+
+  test.each([
+    ["何も引いていない", loopStep, [], "message", [13]],
+    ["黒い真珠の片側だけ", loopStep, trace(13, 14, 15), "halfwayMessage", [13]],
+    [
+      "黒い真珠を通して、着くマスの手前まで",
+      loopStep,
+      trace(7, 13, 14),
+      "remainingMessage",
+      [1, 15],
+    ],
+    [
+      "白い真珠の片側だけ",
+      readingStep,
+      trace(18, 12, 6),
+      "halfwayMessage",
+      [6],
+    ],
+    [
+      "白い真珠を通して上で曲げ、下の糸の先につないでいない",
+      readingStep,
+      trace(12, 6, 0, 1),
+      "remainingMessage",
+      [18],
+    ],
+    ["最初の1マスだけ", started, trace(18, 19), "remainingMessage", [25]],
+  ] as const)(
+    "%s ときに、次にすることと、着くマスを示すこと",
+    (_, before, actions, key, cells) => {
+      const guide = guideAfter(before, [...actions]);
+
+      expect(guide.message).toEqual(guide.step[key]);
+      expect(guide.cells).toEqual(cells);
+    },
+  );
+
+  test("なぞっている間は、触る前の一言のままにすること", () => {
+    const [begin, move] = trace(18, 19);
+
+    const guide = guideAfter(started, [begin!, move!]);
+
+    expect(guide.message).toEqual(guide.step.message);
+  });
+
+  test("手順を終えたとき、終える前に見せていた一言を覚えておくこと", () => {
+    const halved = performAll(trace(18, 19));
+    const finished = [started, halved].map(
+      (progress) =>
+        performAll(trace(18, 19, 25), progress).boardState.finishedMessage,
+    );
+
+    const [{ message, remainingMessage }] = pearlLoopTutorial.steps as [
+      (typeof pearlLoopTutorial.steps)[0],
+    ];
+
+    expect(finished).toEqual([message, remainingMessage]);
+  });
+});
+
 describe("手を離した後", () => {
   test("残りの糸をなぞって輪を閉じると、解き終えること", () => {
     const progress = performAll(
@@ -484,13 +631,13 @@ describe("手を離した後", () => {
     [
       "すぐ隣で曲げた黒い真珠",
       trace(15, 16, 10, 9),
-      "黒い真珠のすぐ隣のマスで\n糸が曲がっています",
+      "黒い真珠のすぐ前か次のマスで\n糸が曲がっています",
       [10, 9],
     ],
     [
       "前も次も曲げない白い真珠",
       trace(5, 11, 17, 23, 29),
-      "白い真珠のすぐ前でも次でも\n糸が曲がっていません",
+      "白い真珠のすぐ前のマスでも\n次のマスでも糸が曲がっていません",
       [23, 29],
     ],
     [
@@ -565,6 +712,26 @@ describe("findPearlLoopTutorialHint", () => {
 
     expect(hintedCells).toEqual([[16], [17], [22, 28]]);
   });
+
+  test.each([
+    ["黒い真珠を上へ曲げ終えた", trace(16, 10, 4), [15, 16]],
+    ["黒い真珠の上の糸が足りない", trace(15, 16, 10), [10, 4]],
+    [
+      "白い真珠を下のマスで曲げ終えた",
+      [...trace(15, 16, 10, 4), ...trace(17, 23, 22)],
+      [4, 17],
+    ],
+  ])(
+    "%s 後は、曲げる向きではなく、糸の途切れた所を示すこと",
+    (_, actions, cells) => {
+      const { boardState } = performAll(actions, handedOver);
+
+      const hint = findPearlLoopTutorialHint(boardState);
+
+      expect(hint?.message.headline).toBe("印の2つのマスの間に糸を引きます");
+      expect(hint?.cues.map(({ cell }) => cell)).toEqual(cells);
+    },
+  );
 
   test("答えに無い糸があれば、その糸を示すこと", () => {
     const { boardState } = performAll(trace(3, 9), handedOver);

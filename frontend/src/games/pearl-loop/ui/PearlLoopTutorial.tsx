@@ -24,6 +24,7 @@ import {
   findPearlLoopTutorialViolationFixEdge,
   getPearlLoopTutorialBoardStatus,
   getPearlLoopTutorialProgressRatio,
+  getPearlLoopTutorialStepGuide,
   PEARL_LOOP_TUTORIAL_PROGRESS_STEP_COUNT,
   type PearlLoopTutorialAction,
   type PearlLoopTutorialBoardState,
@@ -116,28 +117,24 @@ export function PearlLoopTutorial({
   const playing = phase === "playing";
   const celebrating = phase === "solved" || phase === "completed";
   const stage = stageByPhase[phase];
-  const lingeringStep =
-    playing && shownStepIndex !== stepIndex
-      ? pearlLoopTutorial.steps[shownStepIndex]
-      : undefined;
+  const lingering = playing && shownStepIndex !== stepIndex;
   const violationSettled = violated && settledViolationCount === violationCount;
   const fixEdge =
     playing && violationSettled
       ? findPearlLoopTutorialViolationFixEdge(situation, boardState)
       : null;
   const hintRequestable =
-    playing &&
-    situation.step === null &&
-    lingeringStep === undefined &&
-    !violated;
+    playing && situation.step === null && !lingering && !violated;
   const hint =
     hintRequestable && hintedEdgeStates === puzzleState
       ? findPearlLoopTutorialHint(boardState)
       : null;
+  const stepGuide =
+    situation.step === null
+      ? null
+      : getPearlLoopTutorialStepGuide(situation.step, boardState);
   const guide =
-    playing && lingeringStep === undefined && fixEdge === null
-      ? (hint ?? situation.step)
-      : null;
+    playing && !lingering && fixEdge === null ? (hint ?? stepGuide) : null;
   const reasonCells = guide?.reasonCells ?? [];
   const spotlitCells =
     guide === null || reasonCells.length === 0
@@ -218,14 +215,15 @@ export function PearlLoopTutorial({
     : { entry: "play", onReturnToPlay: handleClose };
 
   function getMessage(): TutorialMessage {
-    if (lingeringStep !== undefined) {
-      return lingeringStep.message;
+    if (lingering && boardState.finishedMessage !== null) {
+      return boardState.finishedMessage;
     }
     if (boardState.offStep && situation.step !== null) {
       return situation.step.offStepMessage;
     }
     return (
       hint?.message ??
+      (playing && !violationSettled ? stepGuide?.message : undefined) ??
       getTutorialMessage(pearlLoopTutorial, progress, {
         entry: finish.entry,
         violationSettled,
@@ -240,6 +238,7 @@ export function PearlLoopTutorial({
       <TutorialCue
         kind="pointer"
         placement="center"
+        outlined={false}
         swipe={cue.direction}
         recallId={recallId}
         ground="light"
@@ -321,6 +320,7 @@ export function PearlLoopTutorial({
                 }
                 spotlightArea={guiding && spotlitCells.length > 0}
                 onTapEdge={(edge) => perform({ type: "tap", edge })}
+                onPressCell={() => perform({ type: "press-cell" })}
                 onCycleEdge={(edge) => perform({ type: "cycle", edge })}
                 onBeginStroke={(cell) =>
                   perform({ type: "begin-stroke", cell })

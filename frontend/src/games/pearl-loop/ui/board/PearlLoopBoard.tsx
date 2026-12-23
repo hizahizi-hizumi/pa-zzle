@@ -71,6 +71,8 @@ type PearlLoopBoardProps = {
   /** チュートリアルの覆いを、盤面の範囲に掛ける。 */
   spotlightArea?: boolean;
   onTapEdge: (edge: number) => void;
+  /** 境目から離れた、マスの真ん中を押した。盤面は変わらない。 */
+  onPressCell?: () => void;
   onCycleEdge: (edge: number) => void;
   onBeginStroke: (cell: number) => void;
   onMoveStroke: (cell: number) => void;
@@ -121,6 +123,7 @@ export function PearlLoopBoard({
   cellOverlays,
   spotlightArea = false,
   onTapEdge,
+  onPressCell,
   onCycleEdge,
   onBeginStroke,
   onMoveStroke,
@@ -173,7 +176,9 @@ export function PearlLoopBoard({
 
   function tapAt(point: BoardPoint) {
     const edge = findPressedEdge(board, point);
-    if (edge !== null) {
+    if (edge === null) {
+      onPressCell?.();
+    } else {
       onTapEdge(edge);
     }
   }

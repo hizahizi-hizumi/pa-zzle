@@ -111,9 +111,8 @@ describe("PearlLoopTutorial", () => {
   });
 
   describe("最初の手順の場合", () => {
-    const [{ message, offStepMessage }] = pearlLoopTutorial.steps as [
-      (typeof pearlLoopTutorial.steps)[0],
-    ];
+    const [{ message, offStepMessage, remainingMessage }] =
+      pearlLoopTutorial.steps as [(typeof pearlLoopTutorial.steps)[0]];
 
     beforeEach(() => {
       vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
@@ -130,7 +129,7 @@ describe("PearlLoopTutorial", () => {
       const headline = queryHeadline(message);
 
       expect(headline).toBeTruthy();
-      expect(countCues()).toEqual({ marks: 2, pointers: 1 });
+      expect(countCues()).toEqual({ marks: 1, pointers: 1 });
     });
 
     test("糸を引くと、本番と同じ音を鳴らすこと", () => {
@@ -148,7 +147,29 @@ describe("PearlLoopTutorial", () => {
       expect(queryHeadline(offStepMessage)).toBeTruthy();
       expect(
         document.querySelectorAll("[data-tutorial-cue='recall']"),
-      ).toHaveLength(2);
+      ).toHaveLength(1);
+    });
+
+    test("マスの真ん中を押すと、印を濃くし直して、することを言うこと", () => {
+      const input = document.querySelector("[data-board-input]")!;
+      vi.spyOn(input, "getBoundingClientRect").mockReturnValue(
+        new DOMRect(0, 0, 280, 280),
+      );
+      const touch = {
+        pointerId: 1,
+        isPrimary: true,
+        pointerType: "touch",
+        clientX: 40,
+        clientY: 160,
+      };
+
+      fireEvent.pointerDown(input, touch);
+      fireEvent.pointerUp(input, touch);
+
+      expect(queryHeadline(offStepMessage)).toBeTruthy();
+      expect(
+        document.querySelectorAll("[data-tutorial-cue='recall']"),
+      ).toHaveLength(1);
     });
 
     test("手順を終えると、引いた糸を見せてから、次の一言と印に替えること", () => {
@@ -157,7 +178,7 @@ describe("PearlLoopTutorial", () => {
       pressArrow("ArrowRight", true);
       pressArrow("ArrowRight", false);
       pressArrow("ArrowDown", true);
-      const lingering = [queryHeadline(message), queryHeadline(next)];
+      const lingering = [queryHeadline(remainingMessage!), queryHeadline(next)];
       const cuesWhileLingering = countCues();
       act(() => {
         vi.advanceTimersByTime(900);
@@ -185,7 +206,7 @@ describe("PearlLoopTutorial", () => {
       .getByRole("group", { name: /盤面/ })
       .querySelectorAll("[data-tutorial-spotlight]");
 
-    expect(spotlights).toHaveLength(3);
+    expect(spotlights).toHaveLength(4);
     expect(
       queryHeadline(pearlLoopTutorial.steps[stepIndex]!.message),
     ).toBeTruthy();
