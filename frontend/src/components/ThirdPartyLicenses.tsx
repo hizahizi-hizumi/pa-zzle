@@ -1,0 +1,63 @@
+import { useEffect, useState } from "react";
+
+const LICENSES_URL = "/licenses.txt";
+// 応答が来ないまま待たせ続けないための上限。
+const LICENSES_LOADING_LIMIT_MS = 15_000;
+
+type LicensesLoading =
+  | { status: "loading" }
+  | { status: "loaded"; text: string }
+  | { status: "failed" };
+
+async function fetchLicenses(): Promise<string> {
+  const response = await fetch(LICENSES_URL, {
+    signal: AbortSignal.timeout(LICENSES_LOADING_LIMIT_MS),
+  });
+  // ファイルが無いと、配信元と開発サーバーは成功の応答で index.html を返す。
+  const isHtml = response.headers.get("content-type")?.includes("text/html");
+  if (!response.ok || isHtml) {
+    throw new Error(`Failed to load the licenses: ${response.status}`);
+  }
+  return response.text();
+}
+
+export function ThirdPartyLicenses() {
+  const [loading, setLoading] = useState<LicensesLoading>({
+    status: "loading",
+  });
+
+  useEffect(() => {
+    let active = true;
+    fetchLicenses().then(
+      function showLicenses(text) {
+        if (active) setLoading({ status: "loaded", text });
+      },
+      function showFailure() {
+        if (active) setLoading({ status: "failed" });
+      },
+    );
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  if (loading.status === "failed") {
+    return <p className="text-supporting">読み込めませんでした</p>;
+  }
+  if (loading.status === "loading") {
+    return (
+      // すぐ読み込めたときに一瞬だけ出て消えないよう、待たせてから出す。
+      <p
+        role="status"
+        className="animate-in text-supporting fade-in fill-mode-backwards delay-(--duration-slow) duration-(--duration-normal) ease-enter motion-reduce:duration-0"
+      >
+        読み込んでいます
+      </p>
+    );
+  }
+  return (
+    <pre className="whitespace-pre-wrap wrap-anywhere font-ui text-meta">
+      {loading.text}
+    </pre>
+  );
+}

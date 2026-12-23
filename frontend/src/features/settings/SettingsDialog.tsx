@@ -9,7 +9,9 @@ import {
 } from "lucide-react";
 import { type ReactNode, useState, useSyncExternalStore } from "react";
 
+import { AboutApp } from "@/components/AboutApp";
 import { playSoundEffectsVolumePreview } from "@/components/app-decision-sound";
+import { ThirdPartyLicenses } from "@/components/ThirdPartyLicenses";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -31,6 +33,7 @@ import { RandomProblemSettingsPanel } from "@/features/settings/SettingsDialog/R
 import { VolumeSettingRow } from "@/features/settings/SettingsDialog/VolumeSettingRow";
 import { backgroundMusicVolumeSetting } from "@/lib/audio/background-music-setting";
 import { soundEffectsVolumeSetting } from "@/lib/audio/sound-effects-setting";
+import { cn } from "@/lib/utils";
 
 const MusicOff = createLucideIcon("music-off", [
   ["path", { d: "M9 18V5l12-2v13", key: "music-stem" }],
@@ -39,7 +42,13 @@ const MusicOff = createLucideIcon("music-off", [
   ["path", { d: "m2 2 20 20", key: "off-slash" }],
 ]);
 
-type SettingsPanel = "settings" | "order" | "random" | "sound";
+type SettingsPanel =
+  | "settings"
+  | "order"
+  | "random"
+  | "sound"
+  | "about"
+  | "licenses";
 
 type SettingsDialogProps = {
   open: boolean;
@@ -53,6 +62,8 @@ const panelTitles: Record<SettingsPanel, string> = {
   order: "パズルの並び順",
   random: "ランダム出題",
   sound: "サウンド",
+  about: "このアプリについて",
+  licenses: "第三者の著作権表示",
 };
 
 export function SettingsDialog({
@@ -62,6 +73,7 @@ export function SettingsDialog({
   initialGameId,
 }: SettingsDialogProps) {
   const [panel, setPanel] = useState<SettingsPanel>("settings");
+  const parentPanel = panel === "licenses" ? "about" : "settings";
   const gameCatalog = useGameCatalog();
   const soundEffectsVolume = useSyncExternalStore(
     soundEffectsVolumeSetting.subscribe,
@@ -113,6 +125,7 @@ export function SettingsDialog({
       id: "sound",
       summary: `効果音 ${soundEffectsVolume === 0 ? "オフ" : soundEffectsVolume} · BGM ${backgroundMusicVolume === 0 ? "オフ" : backgroundMusicVolume}`,
     },
+    { id: "about", summary: null },
   ] as const;
 
   function commitSoundEffectsVolume(volume: number) {
@@ -136,8 +149,8 @@ export function SettingsDialog({
                 type="button"
                 variant="ghost"
                 size="icon"
-                aria-label="設定に戻る"
-                onClick={() => setPanel("settings")}
+                aria-label={`${panelTitles[parentPanel]}に戻る`}
+                onClick={() => setPanel(parentPanel)}
               >
                 <ArrowLeft />
               </Button>
@@ -155,10 +168,18 @@ export function SettingsDialog({
             </DialogClose>
           </div>
           <DialogDescription className="sr-only">
-            パズルの並び順、ランダム出題、サウンドを設定します。
+            パズルの並び順、ランダム出題、サウンドの設定と、このアプリの情報です。
           </DialogDescription>
         </DialogHeader>
-        <div className="min-h-0 overflow-y-auto">
+        <div
+          // 前のパネルのスクロール位置を引き継がない。
+          key={panel}
+          // 読み込みの前後でダイアログの大きさが変わらないよう、著作権表示は初めから上限の高さで開く。
+          className={cn(
+            "min-h-0 overflow-y-auto",
+            panel === "licenses" && "h-dvh",
+          )}
+        >
           {panel === "settings" && (
             <nav aria-label="設定項目" className="divide-y divide-border">
               {settingEntries.map(({ id, summary }) => (
@@ -172,9 +193,11 @@ export function SettingsDialog({
                     <span className="text-body font-medium">
                       {panelTitles[id]}
                     </span>
-                    <span className="text-supporting text-muted-foreground">
-                      {summary}
-                    </span>
+                    {summary !== null && (
+                      <span className="text-supporting text-muted-foreground">
+                        {summary}
+                      </span>
+                    )}
                   </span>
                   <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
                 </button>
@@ -207,6 +230,10 @@ export function SettingsDialog({
               />
             </div>
           )}
+          {panel === "about" && (
+            <AboutApp onOpenLicenses={() => setPanel("licenses")} />
+          )}
+          {panel === "licenses" && <ThirdPartyLicenses />}
         </div>
       </DialogContent>
     </Dialog>
