@@ -8,6 +8,10 @@ import {
 import { MemoryRouter, Route, Routes } from "react-router";
 
 import { pearlLoopCatalogEntry } from "@/app/game-integration/pearl-loop/pearl-loop-catalog-entry";
+import {
+  listPearlLoopPoolEntries,
+  toPearlLoopPooledProblem,
+} from "@/games/pearl-loop/problem/problem-pool";
 import { testPlayUrl } from "@/testing/play-url";
 import { PearlLoopPlayView } from "@/views/PearlLoopPlayView";
 
@@ -45,9 +49,14 @@ describe("PearlLoopPlayView", () => {
       renderAt("/puzzles/pearl-loop/play/5");
     });
 
-    test("8列10行の盤面を持つプレイ画面を表示すること", () => {
+    const [firstEntry] = listPearlLoopPoolEntries("5");
+
+    test("問題集のその問題の盤面を持つプレイ画面を表示すること", () => {
+      const { rows, columns } = toPearlLoopPooledProblem(firstEntry!).problem
+        .board;
+
       const board = screen.getByRole("group", {
-        name: "真珠つなぎ盤面 10行8列",
+        name: `真珠つなぎ盤面 ${rows}行${columns}列`,
       });
 
       expect(board).toBeTruthy();

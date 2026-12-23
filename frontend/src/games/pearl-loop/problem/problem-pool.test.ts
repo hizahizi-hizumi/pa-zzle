@@ -1,4 +1,9 @@
 import { difficultyLevels } from "@/games/difficulty";
+import { assessPearlLoopDifficulty } from "@/games/pearl-loop/difficulty";
+import { analyzePearlLoopDifficulty } from "@/games/pearl-loop/problem/difficulty-analysis";
+import { hasEdge } from "@/games/pearl-loop/problem/generation/edge-set";
+import { findSolutionByReading } from "@/games/pearl-loop/problem/generation/human-solver";
+import { createReadingBoard } from "@/games/pearl-loop/problem/generation/reading-board";
 import { PEARL_LOOP_GENERATOR_VERSION } from "@/games/pearl-loop/problem/problem";
 import {
   findPearlLoopPoolEntry,
@@ -13,8 +18,8 @@ import {
 } from "@/games/pearl-loop/problem/problem-pool";
 import researchFeatures from "@/games/pearl-loop/problem/research-feature-cases.json";
 import { formatPearlLoopBoard } from "@/games/pearl-loop/puzzle/board";
+import { createEmptyPearlLoopEdgeStates } from "@/games/pearl-loop/puzzle/edge-state";
 import { isPearlLoopSolved } from "@/games/pearl-loop/puzzle/rules";
-import { parsePearlLoopThreads } from "@/games/pearl-loop/puzzle/thread-notation";
 
 const difficulties = difficultyLevels.map(({ id }) => id);
 
@@ -35,88 +40,65 @@ describe("問題集", () => {
     expect(new Set(problemIds).size).toBe(problemIds.length);
   });
 
-  const answers = [
-    [
-      "1",
-      [
-        "・・・・・・",
-        "┌───┐・",
-        "│┌┐・│・",
-        "│││┌┘・",
-        "││││・・",
-        "└┘└┘・・",
-      ],
-    ],
-    [
-      "2",
-      [
-        "┌──┐┌─┐",
-        "│┌─┘│┌┘",
-        "│└──┘└┐",
-        "└──┐┌┐│",
-        "┌──┘│││",
-        "└───┘││",
-        "・・・・・││",
-        "・・・・・└┘",
-      ],
-    ],
-    [
-      "3",
-      [
-        "・・・┌┐・・・",
-        "・・・││┌─┐",
-        "・・・│││・│",
-        "┌──┘└┘・│",
-        "└──┐・┌┐│",
-        "┌──┘・│││",
-        "└─┐・・│││",
-        "・・└──┘└┘",
-      ],
-    ],
-    [
-      "4",
-      [
-        "┌─┐・・・・・",
-        "└┐│┌┐┌─┐",
-        "・│││││┌┘",
-        "・│││└┘│・",
-        "┌┘└┘┌─┘・",
-        "│・・・│・・・",
-        "│・・・└─┐・",
-        "└──┐・・│・",
-        "・・・└──┘・",
-      ],
-    ],
-    [
-      "5",
-      [
-        "・┌┐┌┐・・・",
-        "・│││└──┐",
-        "┌┘││┌──┘",
-        "│・└┘│┌─┐",
-        "│・・・└┘・│",
-        "│┌───┐・│",
-        "│└──┐│・│",
-        "└┐┌─┘└─┘",
-        "┌┘│・・・・・",
-        "└─┘・・・・・",
-      ],
-    ],
-  ] as const;
+  test("どのレベルも500問あること", () => {
+    const counts = difficulties.map(
+      (difficulty) => listPearlLoopPoolEntries(difficulty).length,
+    );
 
-  test.each(answers)(
-    "レベル %s の問題が、答えの糸でクリアになり、糸の数が作業の量と合うこと",
-    (difficulty, threadRows) => {
-      const edgeStates = parsePearlLoopThreads(threadRows);
-      const [{ problem, workload } = toPearlLoopPooledProblem(entry)] =
-        listPearlLoopPoolEntries(difficulty).map(toPearlLoopPooledProblem);
+    expect(counts).toEqual([500, 500, 500, 500, 500]);
+  });
+
+  test("レベルごとに、決めた2つの広さの盤面だけがあり、上のレベルほど狭くならないこと", () => {
+    const sizes = difficulties.map((difficulty) => [
+      ...new Set(
+        listPearlLoopPoolEntries(difficulty).map((pooledEntry) => {
+          const { columns, rows } =
+            toPearlLoopPoolIdentity(pooledEntry).conditions;
+          return `${columns}×${rows}`;
+        }),
+      ),
+    ]);
+
+    expect(sizes.map((labels) => labels.sort())).toEqual([
+      ["6×6", "6×8"],
+      ["6×8", "7×8"],
+      ["7×8", "8×8"],
+      ["8×8", "8×9"],
+      ["8×10", "8×9"],
+    ]);
+  });
+
+  test("全問題が、白と黒の真珠を2つ以上ずつ持つこと", () => {
+    const lacking = difficulties
+      .flatMap(listPearlLoopPoolEntries)
+      .filter(([, , encodedPearls]) =>
+        ["W", "B"].some((color) => encodedPearls.split(color).length < 3),
+      );
+
+    expect(lacking).toEqual([]);
+  });
+
+  test.each(difficulties)(
+    "レベル %s の先頭の問題が、読んで求めた答えの糸でクリアになり、分類と作業の量も合うこと",
+    (difficulty) => {
+      const [first = entry] = listPearlLoopPoolEntries(difficulty);
+      const { problem, workload } = toPearlLoopPooledProblem(first);
+      const solution = findSolutionByReading(createReadingBoard(problem.board));
+      const edgeStates = createEmptyPearlLoopEdgeStates(problem.board).map(
+        (_, edge) =>
+          solution && hasEdge(solution, edge) ? ("thread" as const) : null,
+      );
 
       const solved = isPearlLoopSolved(problem.board, edgeStates);
+      const assessment = assessPearlLoopDifficulty(
+        analyzePearlLoopDifficulty(problem),
+      );
 
       expect(solved).toBe(true);
       expect(edgeStates.filter((state) => state === "thread")).toHaveLength(
         workload.threadCount,
       );
+      expect(assessment).toMatchObject({ status: "classified", difficulty });
     },
   );
 });
