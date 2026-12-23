@@ -26,12 +26,23 @@ export type KotobaAteInput = {
 
 const romajiLetterPattern = /^[a-z'-]$/;
 const physicalLetterPattern = /^Key([A-Z])$/;
+const physicalSymbols: Readonly<Record<string, string>> = {
+  Minus: "-",
+  Quote: "'",
+};
+
+function readPhysicalLetter(code: string): string | undefined {
+  return (
+    physicalSymbols[code] ??
+    physicalLetterPattern.exec(code)?.[1]?.toLowerCase()
+  );
+}
 
 function readRomajiLetter(event: KeyboardEvent): string | null {
-  // 日本語入力がオンのままだと key に英字が入らないので、キーの位置から読む。
+  // 日本語入力がオンのままだと key に打った文字が入らないので、キーの位置から読む。
   const converting = event.isComposing || event.key === "Process";
   const letter = converting
-    ? physicalLetterPattern.exec(event.code)?.[1]?.toLowerCase()
+    ? readPhysicalLetter(event.code)
     : event.key.toLowerCase();
   return letter !== undefined && romajiLetterPattern.test(letter)
     ? letter
@@ -77,8 +88,8 @@ export function useKotobaAteInput({
 
   function submit() {
     const kana = finishKotobaAteRomaji(pendingRomaji);
-    discardPending();
     if (kana !== "") {
+      discardPending();
       onAppendKana(kana);
     }
     onSubmit();

@@ -44,31 +44,58 @@ afterEach(() => {
 });
 
 describe("useKotobaAteInput", () => {
-  test("ローマ字を1打ずつ読み、決まった文字を入れること", () => {
-    const input = renderInput();
-    pressKeys(["s", "y", "u", "k"]);
+  let input: ReturnType<typeof renderInput>;
 
-    expect(onAppendKana.mock.calls).toEqual([["しゅ"]]);
-    expect(input.current.pendingRomaji).toBe("k");
+  describe("まだ何も入れていない場合", () => {
+    beforeEach(() => {
+      input = renderInput();
+    });
+
+    test("ローマ字を1打ずつ読み、決まった文字を入れること", () => {
+      pressKeys(["s", "y", "u", "k"]);
+
+      expect(onAppendKana.mock.calls).toEqual([["しゅ"]]);
+      expect(input.current.pendingRomaji).toBe("k");
+    });
+
+    test.each([
+      ["英字", ["KeyK", "KeyA"], "か"],
+      ["のばす音", ["Minus"], "ー"],
+      ["「ん」を区切る記号", ["KeyN", "Quote"], "ん"],
+    ])(
+      "日本語入力がオンのままでも、キーの位置から%sを読むこと",
+      (_, codes, expected) => {
+        for (const code of codes) {
+          fireEvent.keyDown(document.body, { key: "Process", code });
+        }
+
+        expect(onAppendKana.mock.calls).toEqual([[expected]]);
+      },
+    );
+
+    test.each([
+      ["修飾キーと一緒に押した英字", { key: "a", ctrlKey: true }],
+      ["押し続けて繰り返した英字", { key: "a", repeat: true }],
+    ])("%sを受けないこと", (_, keyDown) => {
+      fireEvent.keyDown(document.body, keyDown);
+
+      expect(onAppendKana).not.toHaveBeenCalled();
+    });
   });
 
-  test("日本語入力がオンのままでも、キーの位置から英字を読むこと", () => {
-    renderInput();
-    fireEvent.keyDown(document.body, { key: "Process", code: "KeyA" });
+  describe("文字がそろっている場合", () => {
+    beforeEach(() => {
+      input = renderInput({ draft: "か".repeat(KOTOBA_ATE_WORD_LENGTH) });
+    });
 
-    expect(onAppendKana).toHaveBeenCalledWith("あ");
-  });
+    test("打った英字を残さないこと", () => {
+      pressKeys(["k"]);
 
-  test("文字がそろっているときは、打った英字を残さないこと", () => {
-    const input = renderInput({ draft: "か".repeat(KOTOBA_ATE_WORD_LENGTH) });
-    pressKeys(["k"]);
-
-    expect(input.current.pendingRomaji).toBe("");
+      expect(input.current.pendingRomaji).toBe("");
+    });
   });
 
   describe("英字を1つ打ちかけている場合", () => {
-    let input: ReturnType<typeof renderInput>;
-
     beforeEach(() => {
       input = renderInput({ draft: "か" });
       pressKeys(["n"]);
@@ -96,11 +123,30 @@ describe("useKotobaAteInput", () => {
     });
   });
 
-  test("打ちかけが無いときの Backspace で、最後の文字を消すこと", () => {
-    renderInput({ draft: "か" });
-    pressKeys(["Backspace"]);
+  describe("打ちかけの英字が無い場合", () => {
+    beforeEach(() => {
+      renderInput({ draft: "か" });
+    });
 
-    expect(onEraseKana).toHaveBeenCalledOnce();
+    test("Backspace で、最後の文字を消すこと", () => {
+      pressKeys(["Backspace"]);
+
+      expect(onEraseKana).toHaveBeenCalledOnce();
+    });
+  });
+
+  describe("「ん」にならない英字を打ちかけている場合", () => {
+    beforeEach(() => {
+      input = renderInput({ draft: "か" });
+      pressKeys(["s"]);
+    });
+
+    test("Enter で決定しても、続きを打てるよう英字を残すこと", () => {
+      pressKeys(["Enter"]);
+
+      expect(onSubmit).toHaveBeenCalledOnce();
+      expect(input.current.pendingRomaji).toBe("s");
+    });
   });
 
   describe("画面の外側のボタンにフォーカスがある場合", () => {
@@ -121,14 +167,15 @@ describe("useKotobaAteInput", () => {
     });
   });
 
-  test.each([
-    ["入力を止めている間", { disabled: true }, { key: "a" }],
-    ["修飾キーを押している間", {}, { key: "a", ctrlKey: true }],
-    ["押し続けの繰り返し", {}, { key: "a", repeat: true }],
-  ])("%s は受けないこと", (_, options, keyDown) => {
-    renderInput(options);
-    fireEvent.keyDown(document.body, keyDown);
+  describe("入力を止めている場合", () => {
+    beforeEach(() => {
+      renderInput({ disabled: true });
+    });
 
-    expect(onAppendKana).not.toHaveBeenCalled();
+    test("キーを受けないこと", () => {
+      pressKeys(["a"]);
+
+      expect(onAppendKana).not.toHaveBeenCalled();
+    });
   });
 });
