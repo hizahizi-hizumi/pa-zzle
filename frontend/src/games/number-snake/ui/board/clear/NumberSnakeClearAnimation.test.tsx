@@ -1,0 +1,111 @@
+import { act, cleanup, render } from "@testing-library/react";
+
+import {
+  _private,
+  NumberSnakeClearAnimation,
+} from "@/games/number-snake/ui/board/clear/NumberSnakeClearAnimation";
+
+const { CLEAR_REDUCED_MOTION_HOLD_MS } = _private;
+
+type FakeAnimate = ReturnType<typeof vi.fn<Element["animate"]>>;
+
+function installFakeAnimate(): FakeAnimate {
+  const animate = vi.fn<Element["animate"]>(
+    () =>
+      ({
+        cancel: vi.fn(),
+        finished: new Promise(() => {}),
+      }) as unknown as Animation,
+  );
+  Element.prototype.animate = animate;
+  return animate;
+}
+
+afterEach(() => {
+  cleanup();
+  Reflect.deleteProperty(Element.prototype, "animate");
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
+
+describe("NumberSnakeClearAnimation", () => {
+  const onComplete = vi.fn();
+  let animate: FakeAnimate;
+
+  function renderAnimation(active: boolean) {
+    render(
+      <NumberSnakeClearAnimation active={active} onComplete={onComplete}>
+        <span data-bead="3" />
+        <span data-bead="1" />
+        <span data-bead="2" />
+      </NumberSnakeClearAnimation>,
+    );
+  }
+
+  beforeEach(() => {
+    onComplete.mockClear();
+    animate = installFakeAnimate();
+  });
+
+  describe("クリアした場合", () => {
+    beforeEach(() => {
+      renderAnimation(true);
+    });
+
+    test("盤面の並びではなく、数字の小さい順に玉を動かし始めること", () => {
+      const order = animate.mock.contexts
+        .map((bead, call) => ({
+          bead: (bead as HTMLElement).dataset.bead,
+          delay: Number(
+            (
+              animate.mock.calls[call]?.[1] as
+                | KeyframeAnimationOptions
+                | undefined
+            )?.delay,
+          ),
+        }))
+        .sort((left, right) => left.delay - right.delay)
+        .map(({ bead }) => bead);
+
+      expect(order).toEqual(["1", "2", "3"]);
+    });
+  });
+
+  describe("動きを減らす設定の場合", () => {
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+      vi.stubGlobal(
+        "matchMedia",
+        vi.fn(() => ({ matches: true }) as MediaQueryList),
+      );
+      renderAnimation(true);
+    });
+
+    test("動きを当てず、完成した盤面を見せてから完了を知らせること", () => {
+      act(() => {
+        vi.advanceTimersByTime(CLEAR_REDUCED_MOTION_HOLD_MS - 1);
+      });
+      const callsBeforeHoldEnds = onComplete.mock.calls.length;
+      act(() => {
+        vi.advanceTimersByTime(1);
+      });
+
+      expect(animate).not.toHaveBeenCalled();
+      expect(callsBeforeHoldEnds).toBe(0);
+      expect(onComplete).toHaveBeenCalledOnce();
+    });
+  });
+
+  describe("まだクリアしていない場合", () => {
+    beforeEach(() => {
+      renderAnimation(false);
+    });
+
+    test("動きも完了の知らせも無いこと", () => {
+      const animated = animate.mock.calls.length;
+
+      expect(animated).toBe(0);
+      expect(onComplete).not.toHaveBeenCalled();
+    });
+  });
+});
