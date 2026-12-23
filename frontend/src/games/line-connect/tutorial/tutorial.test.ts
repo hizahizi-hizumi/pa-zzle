@@ -12,6 +12,7 @@ import {
 import {
   _private,
   countLineConnectTutorialSolvedLines,
+  describeLineConnectTutorialFreePlay,
   findLineConnectTutorialHint,
   getLineConnectTutorialLeftoverCells,
   getLineConnectTutorialMarks,
@@ -84,6 +85,13 @@ function getMessage(progress: Progress) {
     entry: "home",
     violationSettled: true,
   });
+}
+
+function listMarkedCells(progress: Progress): number[] {
+  return getLineConnectTutorialMarks(
+    getTutorialSituation(lineConnectTutorial, progress),
+    progress.boardState,
+  ).map(({ cell }) => cell);
 }
 
 function connectSolution(count: number): LineConnectLines {
@@ -207,7 +215,7 @@ describe("チュートリアルの盤面", () => {
     expect(isCrossing(nearest, 2)).toBe(true);
   });
 
-  test("向きが決まるマスの手順では、一言で言う向きが、盤面から引ける向きと一致すること", () => {
+  test("向きが決まるマスの手順では、ふさがっている向きだけを盤面どおりに言い、線を通す向きは言わないこと", () => {
     const step = lineConnectTutorial.steps[3]!;
     const directions = listOpenDirections(
       connectSolution(3),
@@ -217,8 +225,8 @@ describe("チュートリアルの盤面", () => {
 
     expect(directions).toEqual(["up", "left"]);
     expect(step.message).toEqual({
-      headline: "右の4の丸の下のマスは\n右と下がふさがっています",
-      detail: "上と左に線を通して4の丸どうしをつなぎます",
+      headline: "右の4の丸の下にある空いたマスは\n右と下がふさがっています",
+      detail: "線はマスに入って出るので残りの2つの向きを通ります",
     });
   });
 
@@ -306,8 +314,8 @@ describe("手を引く間", () => {
     test("残るマスの数と、どの丸から引き直すかを伝えること", () => {
       expect(shortcut.stepIndex).toBe(1);
       expect(getMessage(shortcut)).toEqual({
-        headline: "このままだと\n2マスが空いたまま残ります",
-        detail: "2の丸からなぞり直して空いたマスも通ります",
+        headline: "このままだと\n空いたマスが2個残ります",
+        detail: "空いたマスも通るように2の線を引き直します",
       });
     });
 
@@ -338,8 +346,8 @@ describe("手を引く間", () => {
     test("なぞっている間は、本番と同じく線を切って見せ、交わる線を伝えること", () => {
       expect(crossing.boardState.notice).toMatchObject({ change: "cut" });
       expect(getMessage(crossing)).toEqual({
-        headline: "2の線と交わります",
-        detail: "2の線をよけて3の丸からなぞります",
+        headline: "2の線と交わっています",
+        detail: "2の線をよけて3の丸から線を引き直します",
       });
     });
 
@@ -363,13 +371,13 @@ describe("手を引く間", () => {
       expect(after.boardState.drawing.lines).toEqual(
         before.boardState.drawing.lines,
       );
-      expect(getMessage(after).headline).toBe("2の線と交わります");
+      expect(getMessage(after).headline).toBe("2の線と交わっています");
     });
 
     test("離した後に丸を選んでも、伝え続けること", () => {
       const after = drag(drag(before, [12, 13]), [12]);
 
-      expect(getMessage(after).headline).toBe("2の線と交わります");
+      expect(getMessage(after).headline).toBe("2の線と交わっています");
     });
   });
 });
@@ -382,7 +390,7 @@ describe("手を離した後", () => {
 
     expect(leftover.phase).toBe("playing");
     expect(getMessage(leftover).headline).toBe(
-      "このままだと\n4マスが空いたまま残ります",
+      "このままだと\n空いたマスが4個残ります",
     );
   });
 
@@ -393,8 +401,76 @@ describe("手を離した後", () => {
     expect(drawing.lines[1]).toEqual([[8, 9, 14], []]);
     expect(getMessage(cut)).toEqual({
       headline: "線が交わって\n2の線が切れました",
-      detail: "交わらないように2の丸から線を引き直します",
+      detail: "3の線を引き直してから2の線もつなぎます",
     });
+  });
+
+  test.each([
+    [
+      "切った線が通り道をふさぐ",
+      [[12, 13, 14]],
+      "3の線を引き直してから2の線もつなぎます",
+      [12, 19],
+      [2, 1],
+    ],
+    [
+      "切った線は正しく、切れた線が違う道筋だった",
+      [
+        [15, 20, 21, 22, 17, 16],
+        [12, 17, 22, 23, 24, 19],
+      ],
+      "3の線と交わらないように4の線を引き直します",
+      [21, 16],
+      [3],
+    ],
+    [
+      "切った線も切れた線も違う道筋だった",
+      [
+        [15, 20, 21, 22, 17, 16],
+        [18, 17],
+      ],
+      "2の線と4の線をどちらも丸から引き直します",
+      [8, 18, 15, 16],
+      [1, 3],
+    ],
+  ])(
+    "%s線の切れ方でも、一言のとおりに引き直すと、交わらずに解き終えられること",
+    (_, strokes, detail, markedCells, redrawnLines) => {
+      const cut = strokes.reduce(drag, free);
+      const marks = listMarkedCells(cut);
+      const redrawn = [cut];
+      for (const line of [
+        ...redrawnLines,
+        ...solution.keys().filter((index) => !redrawnLines.includes(index)),
+      ]) {
+        redrawn.push(drag(redrawn.at(-1)!, solution[line]!));
+      }
+
+      expect(cut.violated).toBe(true);
+      expect(getMessage(cut).detail).toBe(detail);
+      expect(marks).toEqual(markedCells);
+      expect(redrawn.slice(1).some(({ violated }) => violated)).toBe(false);
+      expect(redrawn.at(-1)!.phase).toBe("solved");
+    },
+  );
+
+  test.each([
+    ["5の線だけが残る", [], "残った5の丸もつないで"],
+    ["つなぎ終えた線をほどいた", [[8, 9]], "残った2と5の丸もつないで"],
+    [
+      "ほかの線をほどいてから、5の線をつないだ",
+      [
+        [8, 9],
+        [7, 6, 1, 0, 5, 10, 11],
+      ],
+      "残った2の丸もつないで",
+    ],
+  ])("%s盤面では、つながっていない線を言うこと", (_, strokes, expected) => {
+    const { boardState } = strokes.reduce(drag, free);
+
+    const { headline } = describeLineConnectTutorialFreePlay(boardState);
+
+    expect(headline).toBe(`${expected}\nすべてのマスを埋めてみましょう`);
   });
 
   test("空いたマスからは、しつけ糸を引き始めないこと", () => {
@@ -421,12 +497,121 @@ describe("手を離した後", () => {
     });
   });
 
+  test.each([
+    [
+      "2",
+      {
+        headline: "上の2の丸の右のマスは\n上と右がふさがっています",
+        detail: "下と左のマスとつながるように2の線を通します",
+      },
+    ],
+    [
+      "3",
+      {
+        headline: "上の3の丸は\n上と右と左がふさがっています",
+        detail: "下へ線を引いて3の丸どうしをつなぎます",
+      },
+    ],
+  ])(
+    "%sの線をほどいたときの手がかりは、盤面から引ける向きを言うこと",
+    (name, expected) => {
+      const line = Number(name) - 1;
+      const { drawing } = free.boardState;
+      const hint = findLineConnectTutorialHint({
+        ...free.boardState,
+        drawing: { ...drawing, lines: drawing.lines.with(line, [[], []]) },
+      });
+
+      expect(hint).toMatchObject({
+        cells: board.pairs[line],
+        message: expected,
+      });
+    },
+  );
+
+  test.each([
+    [
+      "通れなくなるマスがある",
+      [
+        [8, 13],
+        [19, 14],
+      ],
+      2,
+      [8, 18],
+    ],
+    ["先端が行き止まりへ向かう", [[7, 6, 5]], 5, [7, 11]],
+    ["先端が行き止まりに着いた", [[7, 6, 5, 0, 1]], 5, [7, 11]],
+    [
+      "片側だけが外れた",
+      [
+        [7, 6, 5],
+        [11, 10],
+      ],
+      5,
+      [7, 10],
+    ],
+    [
+      "つなぎ終えた線が外れた",
+      [
+        [12, 17],
+        [15, 16],
+      ],
+      4,
+      [15, 16],
+    ],
+  ])(
+    "引きかけの線がゴールから外れて%s盤面の手がかりは、その線の引き直しを言い、外れた先端に印を付けないこと",
+    (_, strokes, name, cells) => {
+      const stray = strokes.reduce(drag, free);
+      const hint = findLineConnectTutorialHint(stray.boardState);
+
+      expect(hint).toEqual({
+        cells,
+        message: {
+          headline: `${name}の線がこの道筋だと\nすべてのマスを埋められません`,
+          detail: `${name}の丸から線を引き直します`,
+        },
+        reasonCells: [],
+      });
+    },
+  );
+
   test("手がかりを出す間、これから線を通すマスを覆わないこと", () => {
     const hint = findLineConnectTutorialHint(free.boardState);
 
     expect(hint?.reasonCells).toEqual(
       expect.arrayContaining([...solution[4]!]),
     );
+  });
+});
+
+describe("手順の線の先端が、もう一方の丸に届かなくなった場合", () => {
+  test.each([
+    ["引き方の手順で左へ外れた", playing, [2, 1, 0], [2, 4], 1],
+    [
+      "交わらない手順で角へ入った",
+      drawSolution(2),
+      [12, 17, 22, 21, 20],
+      [12, 19],
+      3,
+    ],
+  ])(
+    "%s線は、丸から引き直すことを言い、印を丸に付けること",
+    (_, before, cells, marked, name) => {
+      const stuck = drag(before, cells);
+
+      expect(getMessage(stuck)).toEqual({
+        headline: `この道筋だと\nもう一方の${name}の丸に届きません`,
+        detail: `${name}の丸から線を引き直します`,
+      });
+      expect(listMarkedCells(stuck)).toEqual(marked);
+    },
+  );
+
+  test("丸から引き直すと、手順を終えられること", () => {
+    const redrawn = drag(drag(playing, [2, 1, 0]), solution[0]!);
+
+    expect(redrawn.stepIndex).toBe(1);
   });
 });
 

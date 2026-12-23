@@ -25,6 +25,7 @@ import {
 } from "@/games/line-connect/puzzle/state";
 import {
   countLineConnectTutorialSolvedLines,
+  describeLineConnectTutorialFreePlay,
   findLineConnectTutorialHint,
   getLineConnectTutorialLeftoverCells,
   getLineConnectTutorialMarks,
@@ -40,8 +41,8 @@ import {
   lineConnectTutorialEmptyCellMessage,
 } from "@/games/line-connect/tutorial/tutorial";
 import type { LineConnectCellCue } from "@/games/line-connect/ui/board/cell-cue";
-import { LineConnectBoard } from "@/games/line-connect/ui/board/LineConnectBoard";
 import { LINE_CONNECT_CLOTH_MARGIN } from "@/games/line-connect/ui/board/figure-geometry";
+import { LineConnectBoard } from "@/games/line-connect/ui/board/LineConnectBoard";
 import { LineConnectGround } from "@/games/line-connect/ui/LineConnectGround";
 import { LineConnectHowToPlayDialog } from "@/games/line-connect/ui/LineConnectHowToPlayDialog";
 import { LineConnectTutorialRewind } from "@/games/line-connect/ui/LineConnectTutorial/LineConnectTutorialRewind";
@@ -69,6 +70,9 @@ function isSameViolation(
   right: LineConnectTutorialViolation | null,
 ): boolean {
   if (left?.kind === "crossing" && right?.kind === "crossing") {
+    return left.line === right.line && left.by === right.by;
+  }
+  if (left?.kind === "stuck" && right?.kind === "stuck") {
     return left.line === right.line;
   }
   return left?.kind === "leftover" && right?.kind === "leftover"
@@ -372,6 +376,9 @@ export function LineConnectTutorial({
     }
     if (playing && currentRefusal?.onEmptyCell) {
       return lineConnectTutorialEmptyCellMessage;
+    }
+    if (playing && step === null && hint === null && !violationSettled) {
+      return describeLineConnectTutorialFreePlay(boardState);
     }
     return (
       hint?.message ??

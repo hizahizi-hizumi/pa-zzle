@@ -75,8 +75,10 @@ export type LineConnectTutorialStep =
 export type LineConnectTutorialNotice = { id: number } & LineConnectNotice;
 
 export type LineConnectTutorialViolation =
-  /** 線を引くと、つなぎ終えた線が切れる。 */
-  | { kind: "crossing"; line: number }
+  /** `by` の線を引くと、つなぎ終えた `line` の線が切れる。 */
+  | { kind: "crossing"; line: number; by: number }
+  /** 手順の線の先端が、もう一方の丸まで届かない。 */
+  | { kind: "stuck"; line: number }
   /** どの線も通れなくなったマスが残る。 */
   | { kind: "leftover"; cells: readonly number[] };
 
@@ -112,7 +114,7 @@ const narrowSpots: readonly (readonly NarrowSpot[])[] = [
   [],
   [{ cell: 9, place: "上の2の丸の右のマス" }],
   [{ cell: 12, place: "上の3の丸" }],
-  [{ cell: 21, place: "右の4の丸の下のマス" }],
+  [{ cell: 21, place: "右の4の丸の下にある空いたマス" }],
   [
     { cell: 7, place: "上の5の丸" },
     { cell: 0, place: "左上の角のマス" },
@@ -147,21 +149,30 @@ function listOpenDirections(
   });
 }
 
-function describeNarrowSpot(
+function describeBlockedDirections(
   lines: LineConnectLines,
   line: number,
   { cell, place }: NarrowSpot,
-): TutorialMessage {
+): string {
   const open = listOpenDirections(lines, line, cell);
   const blocked = lineConnectDirections.filter(
     (direction) => !open.includes(direction),
   );
+  return `${place}は\n${joinDirections(blocked)}がふさがっています`;
+}
+
+function describeNarrowSpot(
+  lines: LineConnectLines,
+  line: number,
+  spot: NarrowSpot,
+): TutorialMessage {
+  const open = joinDirections(listOpenDirections(lines, line, spot.cell));
   return {
-    headline: `${place}は\n${joinDirections(blocked)}がふさがっています`,
+    headline: describeBlockedDirections(lines, line, spot),
     detail:
-      findLineConnectTerminalLine(board, cell) === null
-        ? `${joinDirections(open)}に線を通して${line + 1}の丸どうしをつなぎます`
-        : `${joinDirections(open)}へ線を引いて${line + 1}の丸どうしをつなぎます`,
+      findLineConnectTerminalLine(board, spot.cell) === null
+        ? `${open}のマスとつながるように${line + 1}の線を通します`
+        : `${open}へ線を引いて${line + 1}の丸どうしをつなぎます`,
   };
 }
 
@@ -187,7 +198,7 @@ const steps: readonly LineConnectTutorialStep[] = [
   },
   {
     message: {
-      headline: "空いたマスを残さないように\n2の丸どうしをつなぎます",
+      headline: "右側の空いたマスも通って\n2の丸どうしをつなぎます",
       detail: "すべてのマスを線で埋めると完成です",
     },
     introducedRuleId: "cover",
@@ -206,11 +217,15 @@ const steps: readonly LineConnectTutorialStep[] = [
     swipe: null,
   },
   {
-    message: describeNarrowSpot(
-      connectSolution(READING_LINE),
-      READING_LINE,
-      readingSpot,
-    ),
+    message: {
+      headline: describeBlockedDirections(
+        connectSolution(READING_LINE),
+        READING_LINE,
+        readingSpot,
+      ),
+      // 線を通す向きは、ふさがっている向きから自分で決めさせる。
+      detail: "線はマスに入って出るので残りの2つの向きを通ります",
+    },
     introducedRuleId: "narrow",
     line: READING_LINE,
     narrowSpot: readingSpot,
@@ -278,6 +293,58 @@ function isLineSolved(lines: LineConnectLines, line: number): boolean {
   return route !== null && haveSameLineConnectCells(route, solution[line]!);
 }
 
+const lineSides = [0, 1] as const;
+
+type LineSide = (typeof lineSides)[number];
+
+/** 線を引ける所は1通りなので、引きかけの線がゴールの道筋から外れたら、引き直さないと完成しない。 */
+function isSideOnSolution(
+  lines: LineConnectLines,
+  line: number,
+  side: LineSide,
+): boolean {
+  const route = side === 0 ? solution[line]! : solution[line]!.toReversed();
+  return lines[line]![side].every((cell, index) => route[index] === cell);
+}
+
+function isLineOnSolution(lines: LineConnectLines, line: number): boolean {
+  return lineSides.every((side) => isSideOnSolution(lines, line, side));
+}
+
+/** その側の先端から、ほかの線とほかの数字の丸を避けて、もう一方の側まで届くか。 */
+function canReachOtherSide(
+  lines: LineConnectLines,
+  line: number,
+  side: LineSide,
+): boolean {
+  const [path, otherPath] = [side, side === 0 ? 1 : 0].map((index) => {
+    const drawn = lines[line]![index as LineSide];
+    return drawn.length > 0 ? drawn : [board.pairs[line]![index]!];
+  }) as [readonly number[], readonly number[]];
+  const visited = new Set(path);
+  const queue = [path.at(-1)!];
+  for (const cell of queue) {
+    for (const direction of listOpenDirections(lines, line, cell)) {
+      const neighbor = getLineConnectNeighborCell(board, cell, direction)!;
+      if (otherPath.includes(neighbor)) {
+        return true;
+      }
+      if (!visited.has(neighbor)) {
+        visited.add(neighbor);
+        queue.push(neighbor);
+      }
+    }
+  }
+  return false;
+}
+
+function isStuck(lines: LineConnectLines, line: number): boolean {
+  return lineSides.some(
+    (side) =>
+      lines[line]![side].length > 0 && !canReachOtherSide(lines, line, side),
+  );
+}
+
 function listOpenNeighbors(
   cell: number,
   openCells: ReadonlySet<number>,
@@ -332,12 +399,15 @@ function findRouteViolation(
   { step }: LineConnectTutorialSituation,
   lines: LineConnectLines,
 ): LineConnectTutorialViolation | null {
+  if (step !== null && !isConnected(lines, step.line)) {
+    return isStuck(lines, step.line)
+      ? { kind: "stuck", line: step.line }
+      : null;
+  }
   const cells =
     step === null
       ? listLineConnectLeftoverCells(board, lines)
-      : isConnected(lines, step.line)
-        ? listStrandedCells(lines)
-        : [];
+      : listStrandedCells(lines);
   return cells.length === 0 ? null : { kind: "leftover", cells };
 }
 
@@ -420,24 +490,22 @@ function findViolation(
   before: LineConnectTutorialBoardState,
   { drawing, keptLine }: OperatedDrawing,
 ): LineConnectTutorialViolation | null {
-  if (keptLine !== null) {
-    return { kind: "crossing", line: keptLine };
+  if (situation.step !== null && keptLine !== null) {
+    return { kind: "crossing", line: keptLine, by: situation.step.line };
   }
   const shownBefore = getLineConnectShownLines(board, before.drawing);
   const shownAfter = getLineConnectShownLines(board, drawing);
   if (haveSameLineConnectLines(shownBefore, shownAfter)) {
     return before.violation;
   }
-  const cutLine = findCutLine(
-    before.drawing.lines,
-    shownAfter,
+  const heldLine =
     findLineConnectHeldHead(board, drawing)?.line ??
-      findLineConnectHeldHead(board, before.drawing)?.line ??
-      null,
-  );
-  return cutLine === null
+    findLineConnectHeldHead(board, before.drawing)?.line ??
+    null;
+  const cutLine = findCutLine(before.drawing.lines, shownAfter, heldLine);
+  return cutLine === null || heldLine === null
     ? findRouteViolation(situation, shownAfter)
-    : { kind: "crossing", line: cutLine };
+    : { kind: "crossing", line: cutLine, by: heldLine };
 }
 
 function judge(
@@ -502,17 +570,35 @@ function findUnsolvedLine(lines: LineConnectLines): number | null {
   return line < 0 ? null : line;
 }
 
-/** 違反を直すときに、引き直す線。 */
-function findLineToRedraw(
+/** 違反を直すときに、引き直す線。切った線が通り道をふさいだままだと、切れた線だけを引き直しても直らない。 */
+function listLinesToRedraw(
   { step }: LineConnectTutorialSituation,
-  { drawing, violation }: LineConnectTutorialBoardState,
-): number | null {
+  { drawing: { lines }, violation }: LineConnectTutorialBoardState,
+): number[] {
   if (step !== null) {
-    return step.line;
+    return [step.line];
   }
-  return violation?.kind === "crossing"
-    ? violation.line
-    : findUnsolvedLine(drawing.lines);
+  if (violation?.kind === "crossing") {
+    const { line, by } = violation;
+    if (isLineOnSolution(lines, by)) {
+      return [line];
+    }
+    return isLineOnSolution(lines, line) ? [by] : [by, line];
+  }
+  const line = findUnsolvedLine(lines);
+  return line === null ? [] : [line];
+}
+
+function describeCrossingRepair(
+  { line, by }: Extract<LineConnectTutorialViolation, { kind: "crossing" }>,
+  redrawnLines: readonly number[],
+): string {
+  if (!redrawnLines.includes(by)) {
+    return `${by + 1}の線と交わらないように${line + 1}の線を引き直します`;
+  }
+  return redrawnLines.includes(line)
+    ? `${by + 1}の線と${line + 1}の線をどちらも丸から引き直します`
+    : `${by + 1}の線を引き直してから${line + 1}の線もつなぎます`;
 }
 
 function describeViolation(
@@ -520,32 +606,59 @@ function describeViolation(
   state: LineConnectTutorialBoardState,
 ): TutorialMessage {
   const { violation } = state;
+  const redrawnLines = listLinesToRedraw(situation, state);
   if (violation?.kind === "crossing") {
-    const crossed = violation.line + 1;
+    const { line, by } = violation;
     return situation.step === null
       ? {
-          headline: `線が交わって\n${crossed}の線が切れました`,
-          detail: `交わらないように${crossed}の丸から線を引き直します`,
+          headline: `線が交わって\n${line + 1}の線が切れました`,
+          detail: describeCrossingRepair(violation, redrawnLines),
         }
       : {
-          headline: `${crossed}の線と交わります`,
-          detail: `${crossed}の線をよけて${situation.step.line + 1}の丸からなぞります`,
+          headline: `${line + 1}の線と交わっています`,
+          detail: `${line + 1}の線をよけて${by + 1}の丸から線を引き直します`,
         };
   }
-  const line = findLineToRedraw(situation, state);
+  if (violation?.kind === "stuck") {
+    const name = violation.line + 1;
+    return {
+      headline: `この道筋だと\nもう一方の${name}の丸に届きません`,
+      detail: `${name}の丸から線を引き直します`,
+    };
+  }
+  const [line] = redrawnLines;
   return {
-    headline: `このままだと\n${violation?.cells.length ?? 0}マスが空いたまま残ります`,
+    headline: `このままだと\n空いたマスが${violation?.cells.length ?? 0}個残ります`,
     detail:
-      line === null
+      line === undefined
         ? null
-        : `${line + 1}の丸からなぞり直して空いたマスも通ります`,
+        : `空いたマスも通るように${line + 1}の線を引き直します`,
+  };
+}
+
+/** 手を離した後に、まだつないでいない線を言う。全部つないでも完成していなければ、直す線を言う。 */
+export function describeLineConnectTutorialFreePlay({
+  drawing: { lines },
+}: Pick<LineConnectTutorialBoardState, "drawing">): TutorialMessage {
+  const unconnected = solution.flatMap((_, line) =>
+    isConnected(lines, line) ? [] : [line],
+  );
+  const remaining =
+    unconnected.length > 0
+      ? unconnected
+      : solution.flatMap((_, line) =>
+          isLineSolved(lines, line) ? [] : [line],
+        );
+  return {
+    headline: `残った${remaining.map((line) => line + 1).join("と")}の丸もつないで\nすべてのマスを埋めてみましょう`,
+    detail: null,
   };
 }
 
 /** しつけ糸を引き始める空いたマスを押したときの答え。 */
 export const lineConnectTutorialEmptyCellMessage: TutorialMessage = {
-  headline: "丸か線の先端から線を引きます",
-  detail: null,
+  headline: "チュートリアルでは数字の丸か\n引きかけの線の先からなぞります",
+  detail: "空いたマスからの引き方は「遊び方」にあります",
 };
 
 export function isLineConnectTutorialEmptyCell(
@@ -571,15 +684,26 @@ export type LineConnectTutorialMark = {
   swipe: LineConnectDirection | null;
 };
 
-/** `line` の線を次に引き始める所と、着く所。つながっていれば、引き直す丸。 */
-function listEndCells(drawing: LineConnectDrawing, line: number): number[] {
+/** `line` の線を次に引き始める所と、着く所。つながっているか、先端から続けられない側は、引き直す丸。 */
+function listEndCells(
+  drawing: LineConnectDrawing,
+  line: number,
+  canContinue: (
+    lines: LineConnectLines,
+    line: number,
+    side: LineSide,
+  ) => boolean,
+): number[] {
   const lines = getLineConnectShownLines(board, drawing);
   const held = findLineConnectHeldHead(board, drawing);
-  return board.pairs[line]!.map((terminal, side) =>
-    isConnected(lines, line)
-      ? terminal
-      : (lines[line]![side]!.at(-1) ?? terminal),
-  ).filter((cell) => drawing.stroke === null || cell !== held?.cell);
+  return lineSides
+    .map((side) => {
+      const terminal = board.pairs[line]![side];
+      return isConnected(lines, line) || !canContinue(lines, line, side)
+        ? terminal
+        : (lines[line]![side].at(-1) ?? terminal);
+    })
+    .filter((cell) => drawing.stroke === null || cell !== held?.cell);
 }
 
 /** 手順の線か、違反を直す線の、触る所。 */
@@ -589,21 +713,23 @@ export function getLineConnectTutorialMarks(
 ): LineConnectTutorialMark[] {
   const { step } = situation;
   const { drawing, violation } = state;
-  const line =
-    step === null && violation === null
-      ? null
-      : findLineToRedraw(situation, state);
-  if (line === null) {
-    return [];
+  if (step === null) {
+    return violation === null
+      ? []
+      : listLinesToRedraw(situation, state)
+          .flatMap((line) => listEndCells(drawing, line, isSideOnSolution))
+          .map((cell) => ({ cell, swipe: null }));
   }
   const isUntouched =
     drawing.selectedCell === null &&
     drawing.stroke === null &&
-    drawing.lines[line]!.flat().length === 0;
-  return listEndCells(drawing, line).map((cell, index) => ({
-    cell,
-    swipe: index === 0 && isUntouched ? (step?.swipe ?? null) : null,
-  }));
+    drawing.lines[step.line]!.flat().length === 0;
+  return listEndCells(drawing, step.line, canReachOtherSide).map(
+    (cell, index) => ({
+      cell,
+      swipe: index === 0 && isUntouched ? step.swipe : null,
+    }),
+  );
 }
 
 function listNeighbors(cell: number): number[] {
@@ -637,16 +763,29 @@ export type LineConnectTutorialHint = {
   reasonCells: readonly number[];
 };
 
-/** まだ正しくつないでいない最初の線の、通り方が決まる所。 */
+/** 引き直さないと完成しない線があればその線。無ければ、まだ正しくつないでいない最初の線の、通り方が決まる所。 */
 export function findLineConnectTutorialHint({
   drawing,
 }: LineConnectTutorialBoardState): LineConnectTutorialHint | null {
   const { lines } = drawing;
+  const strayLine = solution.findIndex(
+    (_, index) => !isLineOnSolution(lines, index),
+  );
+  if (strayLine >= 0) {
+    return {
+      cells: listEndCells(drawing, strayLine, isSideOnSolution),
+      message: {
+        headline: `${strayLine + 1}の線がこの道筋だと\nすべてのマスを埋められません`,
+        detail: `${strayLine + 1}の丸から線を引き直します`,
+      },
+      reasonCells: [],
+    };
+  }
   const line = findUnsolvedLine(lines);
   if (line === null) {
     return null;
   }
-  const cells = listEndCells(drawing, line);
+  const cells = listEndCells(drawing, line, isSideOnSolution);
   const drawnCells = new Set(lines[line]!.flat());
   const spot = narrowSpots[line]!.find(({ cell }) => !drawnCells.has(cell));
   if (spot === undefined) {
@@ -703,19 +842,18 @@ export const lineConnectTutorial: Tutorial<
 > = {
   intro: {
     purpose: "同じ数字の丸どうしを線でつないで\nすべてのマスを埋めるパズルです",
-    goalCaption: "すべてのマスを線で埋めると完成です",
+    goalCaption: "線は縦か横に引きます",
   },
   rules: [
     { id: "connect", label: "同じ数字の丸どうしを線でつなぎます" },
     { id: "cover", label: "すべてのマスを線で埋めます" },
-    { id: "cross", label: "線どうしが交わらないように引きます" },
-    { id: "narrow", label: "線を引ける向きが少ない丸とマスから考えます" },
+    { id: "cross", label: "ほかの線と交わらないように線を引きます" },
+    { id: "narrow", label: "ふさがっている向きが多い丸やマスから考えます" },
   ],
   steps,
-  freePlay: {
-    headline: "残った5の丸もつないで\nすべてのマスを埋めてみましょう",
-    detail: null,
-  },
+  freePlay: describeLineConnectTutorialFreePlay({
+    drawing: { ...start().drawing, lines: connectSolution(steps.length) },
+  }),
   completion: {
     home: {
       headline: "完成です",

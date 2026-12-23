@@ -8,7 +8,10 @@ import {
 } from "@testing-library/react";
 
 import { LINE_CONNECT_DISPLAY_NAME } from "@/games/line-connect/display-name";
-import { lineConnectTutorial } from "@/games/line-connect/tutorial/tutorial";
+import {
+  lineConnectTutorial,
+  lineConnectTutorialEmptyCellMessage,
+} from "@/games/line-connect/tutorial/tutorial";
 import { lineConnectFigureParts } from "@/games/line-connect/ui/board/figure-parts";
 import { LineConnectTutorial } from "@/games/line-connect/ui/LineConnectTutorial";
 import { finishTutorialIntro, startTutorial } from "@/games/tutorial";
@@ -152,7 +155,7 @@ describe("LineConnectTutorial", () => {
     });
 
     describe("近道でつないだ場合", () => {
-      const violation = "このままだと\n2マスが空いたまま残ります";
+      const violation = "このままだと\n空いたマスが2個残ります";
 
       beforeEach(() => {
         advanceTime(1_000);
@@ -183,7 +186,9 @@ describe("LineConnectTutorial", () => {
       test("空いたマスを押すと、どこから引くかを答えること", () => {
         pressCells(["3行5列"]);
 
-        expect(isMessageShown("丸か線の先端から線を引きます")).toBe(true);
+        expect(
+          isMessageShown(lineConnectTutorialEmptyCellMessage.headline),
+        ).toBe(true);
       });
     });
   });
@@ -201,7 +206,9 @@ describe("LineConnectTutorial", () => {
     );
     pressCells(["1行1列"]);
 
-    expect(isMessageShown("丸か線の先端から線を引きます")).toBe(true);
+    expect(isMessageShown(lineConnectTutorialEmptyCellMessage.headline)).toBe(
+      true,
+    );
   });
 
   test("手を離した後に「ヒント」を押すと、触る丸に印を付けること", () => {
@@ -221,6 +228,30 @@ describe("LineConnectTutorial", () => {
     expect(before).toEqual([]);
     expect(listMarkedCells()).toHaveLength(2);
     expect(getScreen().queryByRole("button", { name: "ヒント" })).toBeNull();
+  });
+
+  test("手を離した後にほかの線をほどくと、残った線の言い方を今の盤面に合わせること", () => {
+    render(
+      <LineConnectTutorial
+        open
+        initialProgress={{
+          ...playing,
+          stepIndex: lineConnectTutorial.steps.length,
+          boardState: {
+            ...lineConnectTutorial.goal(),
+            drawing: {
+              ...lineConnectTutorial.goal().drawing,
+              lines: lineConnectTutorial.goal().drawing.lines.with(1, [[], []]),
+            },
+          },
+        }}
+        onClose={vi.fn()}
+      />,
+    );
+
+    expect(
+      isMessageShown("残った2の丸もつないで\nすべてのマスを埋めてみましょう"),
+    ).toBe(true);
   });
 
   describe("ゲームのホームから開いて完成した場合", () => {
