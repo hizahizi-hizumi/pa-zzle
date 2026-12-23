@@ -22,12 +22,12 @@ const problemIdentity: LoopPuzzleProblemIdentity = {
   },
 };
 
-// 基準時間は 10 + 30×1.5 + 1×6 = 61秒。
+// 基準時間は 20 + 30×1.5 + 1×6 = 71秒で、読みの割合から 3.3倍で0点になる。
 const workload = { lineCount: 30, basicStallCount: 1, lookaheadStallCount: 0 };
 
-// 基準時間の2倍で、50点になる。
+// 基準時間の2倍で、57点になる。
 const performance = {
-  elapsedMs: 122_000,
+  elapsedMs: 142_000,
   restartCount: 0,
   undoCount: 1,
   inputCount: 14,
@@ -38,7 +38,7 @@ const record = createLoopPuzzlePlayRecord({
   problemIdentity,
   workload,
   startedAt: 1_000,
-  completedAt: 123_000,
+  completedAt: 143_000,
   result: performance,
 });
 
@@ -85,7 +85,7 @@ describe("restoreLoopPuzzleRecordedResult", () => {
   test("今の版の記録から結果画面の値を作り直すこと", () => {
     const restored = restoreLoopPuzzleRecordedResult(record);
 
-    expect(restored?.result.score.total).toBe(50);
+    expect(restored?.result.score.total).toBe(57);
     expect(restored?.result.undoCount).toBe(1);
   });
 
@@ -106,8 +106,8 @@ describe("restoreLoopPuzzleRecordedResult", () => {
 
 describe("loopPuzzlePlayRecordDefinition", () => {
   test.each([
-    ["play-score", 50],
-    ["time-delta-ms", 61_000],
+    ["play-score", 57],
+    ["time-delta-ms", 71_000],
   ] as const)("%s の自己ベストの値を返すこと", (metricId, expected) => {
     const value = getPlayRecordMetricValue(
       record,

@@ -33,9 +33,9 @@ const board = parseLoopPuzzleBoard([".1.", "101", ".1."]);
 const empty = createEmptyLoopPuzzleEdgeStates(board);
 const twoLoops = createLoopPuzzleEnclosingLines(board, [0, 8]);
 
-/** 基準時間 01:01 の問題を、その2倍の時間・待った1回・盤面を戻す2回で解いた結果。 */
+/** 基準時間 01:11 の問題を、その2倍の時間・待った1回・盤面を戻す2回で解いた結果。 */
 const result = createLoopPuzzleResult(
-  { elapsedMs: 122_000, restartCount: 2, undoCount: 1, inputCount: 14 },
+  { elapsedMs: 142_000, restartCount: 2, undoCount: 1, inputCount: 14 },
   { lineCount: 30, basicStallCount: 1, lookaheadStallCount: 0 },
 );
 
@@ -174,7 +174,7 @@ describe("LoopPuzzlePlay", () => {
         .map((term) => `${term.textContent} ${term.nextSibling?.textContent}`);
 
       expect(items.slice(0, 3)).toEqual([
-        "速さ 50 / 100",
+        "速さ 57 / 100",
         "待った 1回",
         "盤面を戻す 2回",
       ]);

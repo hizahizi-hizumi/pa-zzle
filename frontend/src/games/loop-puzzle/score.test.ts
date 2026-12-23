@@ -1,26 +1,41 @@
+import type { LoopPuzzleSolveWorkload } from "@/games/loop-puzzle/problem/problem";
 import {
   calculateLoopPuzzlePlayScore,
   calculateLoopPuzzleSpeedFullScoreMs,
+  calculateLoopPuzzleSpeedScoreRule,
   calculateLoopPuzzleTimeDeltaMs,
 } from "@/games/loop-puzzle/score";
 
+const readingFreeWorkload = {
+  lineCount: 28,
+  basicStallCount: 0,
+  lookaheadStallCount: 0,
+};
+/** 今の問題集の、レベル1とレベル5の中央の問題に近い量。 */
 const lightWorkload = {
-  lineCount: 30,
+  lineCount: 32,
   basicStallCount: 1,
   lookaheadStallCount: 0,
 };
 const heavyWorkload = {
-  lineCount: 72,
-  basicStallCount: 5,
-  lookaheadStallCount: 6,
+  lineCount: 64,
+  basicStallCount: 11,
+  lookaheadStallCount: 5,
 };
+
+function scoreAt(workload: LoopPuzzleSolveWorkload, ratio: number): number {
+  return calculateLoopPuzzlePlayScore({
+    elapsedMs: calculateLoopPuzzleSpeedFullScoreMs(workload) * ratio,
+    workload,
+  }).total;
+}
 
 describe("calculateLoopPuzzleSpeedFullScoreMs", () => {
   test.each([
-    // 10 + 30×1.5 + 1×6 = 61秒。
-    ["読みの少ない問題", lightWorkload, 61_000],
-    // 10 + 72×1.5 + 5×6 + 6×20 = 268秒。
-    ["先を読む問題", heavyWorkload, 268_000],
+    // 20 + 32×1.5 + 1×6 = 74秒。
+    ["読みの少ない問題", lightWorkload, 74_000],
+    // 20 + 64×1.5 + 11×6 + 5×20 = 282秒。
+    ["先を読む問題", heavyWorkload, 282_000],
   ])(
     "%s の基準時間を、輪の長さと読みの量から求めること",
     (_, workload, expected) => {
@@ -31,10 +46,25 @@ describe("calculateLoopPuzzleSpeedFullScoreMs", () => {
   );
 });
 
+describe("calculateLoopPuzzleSpeedScoreRule", () => {
+  test.each([
+    ["止まる所の無い問題", readingFreeWorkload, 3],
+    ["読みの少ない問題", lightWorkload, 3.2],
+    ["先を読む問題", heavyWorkload, 4.8],
+  ])(
+    "%s では、読みの割合に応じた倍率で0点になること",
+    (_, workload, expected) => {
+      const rule = calculateLoopPuzzleSpeedScoreRule(workload);
+
+      expect(rule.zeroScoreMs / rule.fullScoreMs).toBeCloseTo(expected);
+    },
+  );
+});
+
 describe("calculateLoopPuzzleTimeDeltaMs", () => {
   test("基準時間より早く解くと負の差にすること", () => {
     const delta = calculateLoopPuzzleTimeDeltaMs({
-      elapsedMs: 51_000,
+      elapsedMs: 64_000,
       workload: lightWorkload,
     });
 
@@ -43,23 +73,22 @@ describe("calculateLoopPuzzleTimeDeltaMs", () => {
 });
 
 describe("calculateLoopPuzzlePlayScore", () => {
+  // 時間は基準時間に対する倍率。
   test.each([
-    ["基準時間ちょうど", 1, 100],
-    ["基準時間の2倍", 2, 50],
-    ["基準時間の3倍", 3, 0],
-    ["基準時間の4倍", 4, 0],
+    ["答えを覚えてなぞる", 0.2, 100, 100],
+    ["迷わず読む", 1, 100, 100],
+    ["少し迷う", 1.3, 86, 92],
+    ["ゆっくり確かめる", 2, 55, 74],
+    ["長く止まる", 3, 9, 47],
+    ["0点になる倍率を超える", 6, 0, 0],
   ])(
-    "%s のプレイを、作業の量が違う問題でも同じ点にすること",
-    (_, ratio, expected) => {
-      const totals = [lightWorkload, heavyWorkload].map(
-        (workload) =>
-          calculateLoopPuzzlePlayScore({
-            elapsedMs: calculateLoopPuzzleSpeedFullScoreMs(workload) * ratio,
-            workload,
-          }).total,
+    "%s プレイの点を、かかった時間から求めること",
+    (_, ratio, lightScore, heavyScore) => {
+      const scores = [lightWorkload, heavyWorkload].map((workload) =>
+        scoreAt(workload, ratio),
       );
 
-      expect(totals).toEqual([expected, expected]);
+      expect(scores).toEqual([lightScore, heavyScore]);
     },
   );
 });

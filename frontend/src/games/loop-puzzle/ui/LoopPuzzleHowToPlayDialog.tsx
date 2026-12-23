@@ -17,7 +17,7 @@ import pictogramSvg from "@/games/loop-puzzle/assets/pictogram.svg?raw";
 import { LOOP_PUZZLE_DISPLAY_NAME } from "@/games/loop-puzzle/display-name";
 import {
   LOOP_PUZZLE_SCORE_MAXIMUMS,
-  LOOP_PUZZLE_SPEED_ZERO_SCORE_RATIO,
+  LOOP_PUZZLE_SPEED_ZERO_SCORE_RATIO_RANGE,
 } from "@/games/loop-puzzle/score";
 import {
   clueFigures,
@@ -175,11 +175,15 @@ export function LoopPuzzleHowToPlayDialog({
         <HowToPlaySection
           title={SCORE_ITEM_LABELS.speed}
           value={`${LOOP_PUZZLE_SCORE_MAXIMUMS.speed}点`}
-          lead={`問題ごとの基準時間/以内なら/満点です。/超えると/下がります。/基準時間の${LOOP_PUZZLE_SPEED_ZERO_SCORE_RATIO}倍で/0点です。`}
+          lead={`問題ごとの基準時間/以内なら/満点です。/超えると/下がります。`}
         >
           <HowToPlayScoreRow
             measure="基準時間"
             text="輪が/長い問題や/先を/読む所が/多い問題ほど/長くなります。"
+          />
+          <HowToPlayScoreRow
+            measure="0点になる時間"
+            text={`基準時間の/${LOOP_PUZZLE_SPEED_ZERO_SCORE_RATIO_RANGE.min}〜${LOOP_PUZZLE_SPEED_ZERO_SCORE_RATIO_RANGE.max}倍です。/考える所が/多い問題ほど/余裕が/あります。`}
           />
           <HowToPlayScoreRow
             measure={`「${undo}」・/「${restart}」`}
