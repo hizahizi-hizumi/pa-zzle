@@ -106,7 +106,6 @@ describe("isTentsSolveWorkload", () => {
     treeCount: 9,
     basicRoundCount: 5,
     stallCount: 2,
-    pairingStallCount: 1,
     combiningStallCount: 0,
   };
   const cases = [
@@ -116,8 +115,8 @@ describe("isTentsSolveWorkload", () => {
     ["数でない作業量", { ...workload, treeCount: "9" }, false],
     ["読みの量の無い作業量", { treeCount: 9 }, false],
     [
-      "手詰まりより多く組を読んだ作業量",
-      { ...workload, pairingStallCount: 3 },
+      "手詰まりより多く数字と木を合わせた作業量",
+      { ...workload, combiningStallCount: 3 },
       false,
     ],
   ] as const;

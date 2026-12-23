@@ -6,6 +6,7 @@ describe("getTentsScoreCriteria", () => {
     {
       elapsedMs: 60_000,
       removedTentCount: 1,
+      chainedRemovedTentCount: 0,
       restartCount: 1,
       undoCount: 2,
       inputCount: 12,
@@ -14,7 +15,6 @@ describe("getTentsScoreCriteria", () => {
       treeCount: 9,
       basicRoundCount: 5,
       stallCount: 1,
-      pairingStallCount: 1,
       combiningStallCount: 0,
     },
   );
@@ -23,16 +23,18 @@ describe("getTentsScoreCriteria", () => {
     const [accuracy] = getTentsScoreCriteria(result);
 
     expect(accuracy?.description).toContain(
-      "60点から、外したテント1個につき5点を減らす。",
+      "60点から、外したテント1個につき5点、続けて外した2個目からは1個につき1点を減らす。",
     );
     expect(accuracy?.description).toContain(
       "テントを張ってほかのマスか「盤面を戻す」を押した後に消えたテントの数",
     );
   });
 
-  test("速さは木の本数から基準時間を求める式を言うこと", () => {
+  test("速さは木の本数と読む所から基準時間を求める式を言い、無い項を出さないこと", () => {
     const [, speed] = getTentsScoreCriteria(result);
 
-    expect(speed?.description).toContain("盤面把握10秒 + 木9本 × 10秒");
+    expect(speed?.description).toContain(
+      "基準時間は盤面把握10秒 + 木9本 × 5秒 + 決められる所を探し直す5回 × 3秒 + 木のまわりを読む所1回 × 15秒。",
+    );
   });
 });

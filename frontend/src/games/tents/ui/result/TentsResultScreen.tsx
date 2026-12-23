@@ -13,7 +13,10 @@ import { TENTS_DISPLAY_NAME } from "@/games/tents/display-name";
 import type { TentsResult } from "@/games/tents/play/use-tents-play";
 import { TENTS_SCORE_MAXIMUMS } from "@/games/tents/score";
 import { getTentsScoreCriteria } from "@/games/tents/ui/result/TentsResultScreen/score-criteria";
-import { TENTS_REMOVED_TENT_LABEL } from "@/games/tents/ui/score-vocabulary";
+import {
+  TENTS_CHAINED_REMOVED_TENT_LABEL,
+  TENTS_REMOVED_TENT_LABEL,
+} from "@/games/tents/ui/score-vocabulary";
 
 type TentsResultScreenProps = GamePlayResultScreenProps<
   TentsDifficulty,
@@ -47,6 +50,11 @@ export function TentsResultScreen({
       scoreBreakdown={[
         ...listScoreBreakdownMetrics(result.score, TENTS_SCORE_MAXIMUMS),
         createSpeedFullScoreMetric(result.speedRule),
+        createCountMetric(
+          TENTS_CHAINED_REMOVED_TENT_LABEL,
+          result.chainedRemovedTentCount,
+          "個",
+        ),
         createOperationCountMetric("undo", result.undoCount),
         createOperationCountMetric("restart", result.restartCount),
       ]}

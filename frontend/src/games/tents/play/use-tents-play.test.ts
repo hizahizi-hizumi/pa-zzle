@@ -54,7 +54,6 @@ const initial: TentsPooledProblem = {
     treeCount: 9,
     basicRoundCount: 5,
     stallCount: 1,
-    pairingStallCount: 1,
     combiningStallCount: 0,
   },
 };

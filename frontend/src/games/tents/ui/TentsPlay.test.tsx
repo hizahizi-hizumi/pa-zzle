@@ -23,6 +23,7 @@ const result = createTentsResult(
   {
     elapsedMs: 120_000,
     removedTentCount: 1,
+    chainedRemovedTentCount: 0,
     restartCount: 1,
     undoCount: 2,
     inputCount: 14,
@@ -31,7 +32,6 @@ const result = createTentsResult(
     treeCount: 9,
     basicRoundCount: 5,
     stallCount: 1,
-    pairingStallCount: 1,
     combiningStallCount: 0,
   },
 );

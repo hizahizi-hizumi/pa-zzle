@@ -46,7 +46,6 @@ export type TentsProblemPoolEntry = readonly [
   encodedLayout: string,
   basicRoundCount: number,
   stallCount: number,
-  pairingStallCount: number,
   combiningStallCount: number,
 ];
 
@@ -141,12 +140,7 @@ function countEncodedTrees(encodedLayout: string): number {
 export function toTentsPoolEntry(
   { seed, conditions }: TentsProblemIdentity,
   { board, solution }: TentsSolvedLayout,
-  {
-    basicRoundCount,
-    stallCount,
-    pairingStallCount,
-    combiningStallCount,
-  }: TentsSolveWorkload,
+  { basicRoundCount, stallCount, combiningStallCount }: TentsSolveWorkload,
 ): TentsProblemPoolEntry {
   return [
     Number(seed),
@@ -155,7 +149,6 @@ export function toTentsPoolEntry(
     encodeTentsLayout(board, solution),
     basicRoundCount,
     stallCount,
-    pairingStallCount,
     combiningStallCount,
   ];
 }
@@ -187,7 +180,6 @@ export function toTentsPooledProblem(
     encodedLayout,
     basicRoundCount,
     stallCount,
-    pairingStallCount,
     combiningStallCount,
   ] = entry;
   const problem = { board: decodeTentsLayout(size, encodedLayout).board };
@@ -199,7 +191,6 @@ export function toTentsPooledProblem(
       treeCount: countEncodedTrees(encodedLayout),
       basicRoundCount,
       stallCount,
-      pairingStallCount,
       combiningStallCount,
     },
   };

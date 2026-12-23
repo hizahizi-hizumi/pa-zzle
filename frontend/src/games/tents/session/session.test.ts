@@ -197,6 +197,38 @@ describe("getTentsSessionRemovedTentCount", () => {
   );
 });
 
+describe("続けて外したテントの数", () => {
+  const twoTents = pressCells(session, [3, 5, 1]);
+  const cases = [
+    ["1つだけ外した", pressCells(session, [3, 5, 3, 4]), 0],
+    [
+      "間に何も張らずに、2つを押して外した",
+      pressCells(session, [3, 5, 3, 5, 4]),
+      1,
+    ],
+    [
+      "2つを待ったで続けて消した",
+      undoTentsSession(undoTentsSession(undoTentsSession(twoTents))),
+      1,
+    ],
+    ["3つ張った盤面を戻した", restartTentsSession(twoTents), 2],
+    [
+      "1つ外し、新しいテントを張ってから、もう1つ外した",
+      pressCells(session, [3, 5, 3, 1, 5, 4]),
+      0,
+    ],
+  ] as const;
+
+  test.each(cases)(
+    "%s 盤面で、2つ目からを数えること",
+    (_, operated, expected) => {
+      const { chainedRemovedTentCount } = operated;
+
+      expect(chainedRemovedTentCount).toBe(expected);
+    },
+  );
+});
+
 describe("undoTentsSession", () => {
   describe("同じマスを続けて押して草にした場合", () => {
     const grown = pressCells(session, [3, 3]);
@@ -386,6 +418,7 @@ describe("getTentsSessionResult", () => {
       expect(result).toEqual({
         elapsedMs: 5_000,
         removedTentCount: 0,
+        chainedRemovedTentCount: 0,
         restartCount: 0,
         undoCount: 1,
         inputCount: 3,

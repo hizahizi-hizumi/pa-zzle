@@ -125,7 +125,6 @@ describe("toTentsPooledProblem", () => {
     treeCount: 2,
     basicRoundCount: 3,
     stallCount: 2,
-    pairingStallCount: 1,
     combiningStallCount: 0,
   };
 

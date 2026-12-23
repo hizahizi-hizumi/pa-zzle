@@ -166,7 +166,6 @@ export function createTentsSolveWorkload({
     treeCount: scale.treeCount,
     basicRoundCount: reading.basicRoundCount,
     stallCount: reading.stallCount,
-    pairingStallCount: reading.pairingStallCount,
     combiningStallCount: reading.combiningStallCount,
   };
 }

@@ -52,12 +52,17 @@ export type TentsSession = GameSession<TentsProblem, TentsPlacements> & {
   nextTentId: number;
   settledTentIds: readonly number[];
   removedTentIds: readonly number[];
+  /** `removedTentIds` のうち、間に新しいテントを張らずに、続けて外した2つ目からの数。 */
+  chainedRemovedTentCount: number;
+  /** 最後にテントを外してから、新しいテントを張っていない。 */
+  continuesRemoving: boolean;
   editingCell: TentsEditingCell | null;
 };
 
 export type TentsSessionResult = {
   elapsedMs: number;
   removedTentCount: number;
+  chainedRemovedTentCount: number;
   restartCount: number;
   undoCount: number;
   inputCount: number;
@@ -101,6 +106,11 @@ function recordRemovedTents(session: TentsSession): TentsSession {
     : {
         ...session,
         removedTentIds: [...session.removedTentIds, ...newlyRemoved],
+        chainedRemovedTentCount:
+          session.chainedRemovedTentCount +
+          newlyRemoved.length -
+          (session.continuesRemoving ? 0 : 1),
+        continuesRemoving: true,
       };
 }
 
@@ -109,11 +119,16 @@ function settleEditingCell(session: TentsSession): TentsSession {
     session.editingCell === null
       ? null
       : (session.tentIds[session.editingCell.cellIndex] ?? null);
-  const settledTentIds =
-    editingTentId === null || session.settledTentIds.includes(editingTentId)
-      ? session.settledTentIds
-      : [...session.settledTentIds, editingTentId];
-  return recordRemovedTents({ ...session, settledTentIds, editingCell: null });
+  const settlesNewTent =
+    editingTentId !== null && !session.settledTentIds.includes(editingTentId);
+  return recordRemovedTents({
+    ...session,
+    settledTentIds: settlesNewTent
+      ? [...session.settledTentIds, editingTentId]
+      : session.settledTentIds,
+    continuesRemoving: session.continuesRemoving && !settlesNewTent,
+    editingCell: null,
+  });
 }
 
 function pushHistory(session: TentsSession): readonly TentsSessionSnapshot[] {
@@ -144,6 +159,8 @@ export function createTentsSession(
     nextTentId: 0,
     settledTentIds: [],
     removedTentIds: [],
+    chainedRemovedTentCount: 0,
+    continuesRemoving: false,
     editingCell: null,
   };
 }
@@ -327,6 +344,7 @@ export function getTentsSessionResult(
   return {
     elapsedMs,
     removedTentCount: getTentsSessionRemovedTentCount(session),
+    chainedRemovedTentCount: session.chainedRemovedTentCount,
     restartCount: session.restartCount,
     undoCount: session.undoCount,
     inputCount: session.inputCount,

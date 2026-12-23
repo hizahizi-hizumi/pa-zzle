@@ -23,6 +23,7 @@ import pictogramSvg from "@/games/tents/assets/pictogram.svg?raw";
 import { TENTS_DISPLAY_NAME } from "@/games/tents/display-name";
 import type { TentsPlacement } from "@/games/tents/puzzle/board";
 import {
+  TENTS_CHAINED_REMOVED_TENT_PENALTY,
   TENTS_REMOVED_TENT_PENALTY,
   TENTS_SCORE_MAXIMUMS,
   TENTS_SPEED_ZERO_SCORE_RATIO,
@@ -144,7 +145,7 @@ function renderScoreRows(item: keyof typeof TENTS_SCORE_MAXIMUMS) {
     return (
       <HowToPlayScoreRow
         measure="基準時間"
-        text="木が/多い問題ほど/長くなります。"
+        text="木や、/立ち止まって/読む所が/多い問題ほど/長くなります。"
       />
     );
   }
@@ -154,7 +155,12 @@ function renderScoreRows(item: keyof typeof TENTS_SCORE_MAXIMUMS) {
         measure={TENTS_REMOVED_TENT_LABEL}
         deduction={`1個 −${TENTS_REMOVED_TENT_PENALTY}点`}
         // 数え方は、本番の session に合わせる。
-        text={`テントを/張って/ほかのマスか/「${restart}」を/押した後に/そのテントが/消えると/1個と/数えます。/「${undo}」で/消えても/同じです。/続けて押して/草に/進めるのは/数えません。`}
+        text={`テントを/張って/ほかのマスか/「${restart}」を/押した後に/そのテントが/消えると/1個と/数えます。/「${undo}」で/消えても/同じです。/ほかのマスを/押す前に/続けて押すか/「${undo}」で/直せば/数えません。`}
+      />
+      <HowToPlayScoreRow
+        measure="続けて/外した/2個目から"
+        deduction={`1個 −${TENTS_CHAINED_REMOVED_TENT_PENALTY}点`}
+        text="間に/新しいテントを/張らずに/外した分です。"
       />
       <HowToPlayScoreRow
         measure={`「${undo}」・/「${restart}」`}

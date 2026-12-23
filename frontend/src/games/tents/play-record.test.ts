@@ -22,13 +22,13 @@ const workload = {
   treeCount: 9,
   basicRoundCount: 5,
   stallCount: 1,
-  pairingStallCount: 1,
   combiningStallCount: 0,
 };
 
 const performance = {
-  elapsedMs: 120_000,
-  removedTentCount: 1,
+  elapsedMs: 90_000,
+  removedTentCount: 2,
+  chainedRemovedTentCount: 1,
   restartCount: 0,
   undoCount: 1,
   inputCount: 14,
@@ -66,8 +66,8 @@ describe("getTentsPlayRecordScore", () => {
   test("保存した事実から今のプレイ評価を導くこと", () => {
     const score = getTentsPlayRecordScore(record);
 
-    // 基準時間 10 + 9×10 = 100秒。正確さ 60 − 5 = 55、速さ 40 × (1 − 20/100) = 32。待ったは減点しない。
-    expect(score).toBe(87);
+    // 基準時間 10 + 9×5 + 5×3 + 1×15 = 85秒。正確さ 60 − 5 − 1 = 54、速さ 40 × (1 − 5/85) = 38。待ったは減点しない。
+    expect(score).toBe(92);
   });
 });
 
@@ -75,7 +75,7 @@ describe("getTentsPlayRecordTimeDelta", () => {
   test("基準時間との差を返すこと", () => {
     const delta = getTentsPlayRecordTimeDelta(record);
 
-    expect(delta).toBe(20_000);
+    expect(delta).toBe(5_000);
   });
 });
 
@@ -86,6 +86,13 @@ describe("isTentsPlayRecord", () => {
     [
       "押した回数より多くテントを外した",
       withPayload({ performance: { ...performance, removedTentCount: 15 } }),
+      false,
+    ],
+    [
+      "外したテントが全部、続けて外したテント",
+      withPayload({
+        performance: { ...performance, chainedRemovedTentCount: 2 },
+      }),
       false,
     ],
     [
@@ -107,8 +114,8 @@ describe("restoreTentsRecordedResult", () => {
   test("今の版の記録から結果画面の値を作り直すこと", () => {
     const restored = restoreTentsRecordedResult(record);
 
-    expect(restored?.result.score.total).toBe(87);
-    expect(restored?.result.removedTentCount).toBe(1);
+    expect(restored?.result.score.total).toBe(92);
+    expect(restored?.result.removedTentCount).toBe(2);
   });
 
   describe("生成器の版が今と違う記録の場合", () => {
@@ -145,9 +152,9 @@ describe("tentsPlayRecordDefinition", () => {
   });
 
   const cases = [
-    ["play-score", 87],
-    ["time-delta-ms", 20_000],
-    ["removed-tent-count", 1],
+    ["play-score", 92],
+    ["time-delta-ms", 5_000],
+    ["removed-tent-count", 2],
   ] as const;
 
   test.each(cases)("%s の自己ベストの値を返すこと", (metricId, expected) => {

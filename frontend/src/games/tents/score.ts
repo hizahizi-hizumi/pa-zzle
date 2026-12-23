@@ -15,10 +15,16 @@ export const TENTS_SCORE_MAXIMUMS = {
   speed: 40,
 } as const satisfies ScoreMaximums<"accuracy" | "speed">;
 
+// 後で気づいた押し間違いを1、2個直しても、評価段階が `great` にとどまる値にする。
 export const TENTS_REMOVED_TENT_PENALTY = 5;
+// 1つの考え違いから続けて張ったテントを、外した数だけ考え違いをしたとは見ない。
+export const TENTS_CHAINED_REMOVED_TENT_PENALTY = 1;
 
 export const TENTS_SPEED_INITIAL_RECOGNITION_MS = 10_000;
-export const TENTS_SPEED_PER_TREE_MS = 10_000;
+export const TENTS_SPEED_PER_TREE_MS = 5_000;
+export const TENTS_SPEED_PER_BASIC_ROUND_MS = 3_000;
+export const TENTS_SPEED_PER_TREESIDE_STALL_MS = 15_000;
+export const TENTS_SPEED_PER_COMBINING_STALL_MS = 25_000;
 
 export const TENTS_SPEED_ZERO_SCORE_RATIO = 2;
 
@@ -31,14 +37,26 @@ type TentsTimeDeltaInput = {
 
 type TentsPlayScoreInput = TentsTimeDeltaInput & {
   removedTentCount: number;
+  chainedRemovedTentCount: number;
 };
 
-export function calculateTentsSpeedFullScoreMs({
-  treeCount,
+/** 手詰まりのうち、数字と木の本数を合わせずに、木のまわりを読んで進む所の数。 */
+export function countTentsTreesideStalls({
+  stallCount,
+  combiningStallCount,
 }: TentsSolveWorkload): number {
+  return stallCount - combiningStallCount;
+}
+
+export function calculateTentsSpeedFullScoreMs(
+  workload: TentsSolveWorkload,
+): number {
   return (
     TENTS_SPEED_INITIAL_RECOGNITION_MS +
-    Math.max(0, treeCount) * TENTS_SPEED_PER_TREE_MS
+    workload.treeCount * TENTS_SPEED_PER_TREE_MS +
+    workload.basicRoundCount * TENTS_SPEED_PER_BASIC_ROUND_MS +
+    countTentsTreesideStalls(workload) * TENTS_SPEED_PER_TREESIDE_STALL_MS +
+    workload.combiningStallCount * TENTS_SPEED_PER_COMBINING_STALL_MS
   );
 }
 
@@ -64,11 +82,13 @@ export function calculateTentsTimeDeltaMs({
 export function calculateTentsPlayScore({
   elapsedMs,
   removedTentCount,
+  chainedRemovedTentCount,
   workload,
 }: TentsPlayScoreInput): TentsPlayScore {
   const accuracy = subtractWithFloor(
     TENTS_SCORE_MAXIMUMS.accuracy,
-    removedTentCount * TENTS_REMOVED_TENT_PENALTY,
+    (removedTentCount - chainedRemovedTentCount) * TENTS_REMOVED_TENT_PENALTY +
+      chainedRemovedTentCount * TENTS_CHAINED_REMOVED_TENT_PENALTY,
   );
   const speed = calculateSpeedScore(
     TENTS_SCORE_MAXIMUMS.speed,

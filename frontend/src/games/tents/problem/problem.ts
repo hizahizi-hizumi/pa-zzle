@@ -70,14 +70,12 @@ export type TentsIdentifiedProblem = {
  * 問題を解き切るのに要る作業の量。速さの基準時間を問題ごとに決めるのに使い、難易度の判定には使わない。
  * - `basicRoundCount`: 見て分かる所を、盤面全体で1回ずつ進めた回数。
  * - `stallCount`: 見て分かる所が無くなり、立ち止まって読む所の数。
- * - `pairingStallCount`: そのうち、どのテントがどの木のものかを読んで進む所の数。
  * - `combiningStallCount`: そのうち、数字と木の本数を合わせる読みか、それより深い読みで進む所の数。
  */
 export type TentsSolveWorkload = {
   treeCount: number;
   basicRoundCount: number;
   stallCount: number;
-  pairingStallCount: number;
   combiningStallCount: number;
 };
 
@@ -172,9 +170,7 @@ export function isTentsSolveWorkload(
     value.treeCount <= TENTS_MAXIMUM_BOARD_SIZE * TENTS_MAXIMUM_BOARD_SIZE &&
     isNonNegativeInteger(value.basicRoundCount) &&
     isNonNegativeInteger(value.stallCount) &&
-    isNonNegativeInteger(value.pairingStallCount) &&
     isNonNegativeInteger(value.combiningStallCount) &&
-    value.pairingStallCount <= value.stallCount &&
     value.combiningStallCount <= value.stallCount
   );
 }
