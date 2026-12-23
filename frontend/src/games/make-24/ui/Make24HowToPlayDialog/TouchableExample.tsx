@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useRef, useState } from "react";
 
 import { HowToPlayExample } from "@/components/HowToPlayExample";
 import { useReportHowToPlayExampleChange } from "@/components/HowToPlayExamplePanel";
@@ -22,8 +22,7 @@ type TouchableExampleProps = {
 };
 
 export function TouchableExample({ numbers }: TouchableExampleProps) {
-  const initialCards = useMemo(() => createMake24Cards(numbers), [numbers]);
-  const [cards, setCards] = useState(initialCards);
+  const [cards, setCards] = useState(() => createMake24Cards(numbers));
   const [selection, setSelection] = useState<Make24Selection | null>(null);
   const [operation, setOperation] = useState<Make24Operation | null>(null);
   const operationIdRef = useRef(0);

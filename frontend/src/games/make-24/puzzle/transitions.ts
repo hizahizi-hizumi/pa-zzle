@@ -16,7 +16,6 @@ export type Make24CombinationResult =
   | { status: "division-by-zero" }
   | { status: "ignored" };
 
-/** できた札は、後に選んだ札の場所に置く。 */
 export function combineMake24Cards(
   cards: Make24Cards,
   { firstIndex, operator, secondIndex }: Make24Combination,
