@@ -729,7 +729,7 @@ function printCorrelations(problems: readonly VerifiedProblem[]): void {
     ["matchedTentCount", "treeCount"],
     ["matchedTentCount", "stallCount"],
     ["entryRatio", "stallCount"],
-    // 次の2つの組は、一方が他方の内数。
+    // 組と、数字と組は、どちらも手詰まりの内数。
     ["stallCount", "combiningStallCount"],
     ["pairingStallCount", "combiningStallCount"],
   ] as const;
@@ -853,6 +853,39 @@ function findSameSolutions(
       }),
     );
   });
+}
+
+/** 一辺と、手詰まりごとの読みと未定のマスの数の並び。同じなら、立ち止まる所の順と重さが同じになる。 */
+function getSolvePathKey({ layout, stalls }: VerifiedProblem): string {
+  return [
+    layout.board.size,
+    ...stalls.map(
+      ({ reading, undecidedCellCount }) => `${reading}${undecidedCellCount}`,
+    ),
+  ].join(" ");
+}
+
+function printSolvePathRepeats(problems: readonly VerifiedProblem[]): void {
+  console.log(
+    "\n## 解く手順の重なり（一辺と、手詰まりの読みと未定の数の並び。E3）",
+  );
+  console.log(
+    "| L | 問題 | 種類 | 1問だけの種類 | いちばん多い並び | その問題の数 |",
+  );
+  console.log("|---|---|---|---|---|---|");
+  for (const [label, group] of groupProblems(
+    problems,
+    ({ difficulty }) => `L${difficulty}`,
+  )) {
+    const repeats = groupProblems(group, getSolvePathKey)
+      .map(([key, { length }]) => ({ key, length }))
+      .sort((left, right) => right.length - left.length);
+    const [largest] = repeats;
+    const uniqueCount = repeats.filter(({ length }) => length === 1).length;
+    console.log(
+      `| ${label} | ${group.length} | ${repeats.length} | ${uniqueCount} | ${largest?.key} | ${largest?.length} |`,
+    );
+  }
 }
 
 function describeProblem({
@@ -1074,9 +1107,11 @@ function verifyPool(): void {
     `テントの置き方が同じ組（回転・反転を含む。E3）: 同じレベルの中 ${sameSolutions.length - crossing.length}、レベルをまたぐ ${crossing.length}${crossing.map(({ numbers }) => ` （${numbers.join(" と ")}）`).join("")}`,
   );
 
+  printSolvePathRepeats(problems);
+
   const json = readFileSync(outputPath);
   console.log(
-    `問題集: ${json.byteLength} バイト、gzip ${gzipSync(json, { level: 9 }).byteLength} バイト`,
+    `\n問題集: ${json.byteLength} バイト、gzip ${gzipSync(json, { level: 9 }).byteLength} バイト`,
   );
   const selectionTimes = difficultyLevels.flatMap(({ id }) =>
     Array.from({ length: 200 }, (_, attempt) => {
