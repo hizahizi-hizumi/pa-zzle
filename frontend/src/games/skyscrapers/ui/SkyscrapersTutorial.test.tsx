@@ -88,6 +88,27 @@ describe("SkyscrapersTutorial", () => {
     });
   });
 
+  describe("最後の空き地をキーだけで建てる場合", () => {
+    beforeEach(() => {
+      renderTutorial(buildCells(freePlay, [1, 2, 7]));
+      getTutorialScreen().getByRole("button", { name: "3行2列 高さ3" }).focus();
+    });
+
+    test("矢印キーで選んだ空き地に、数字のキーで建てること", () => {
+      fireEvent.keyDown(document.activeElement ?? document.body, {
+        key: "ArrowRight",
+      });
+      fireEvent.keyDown(document.activeElement ?? document.body, {
+        key: String(solution[8]),
+      });
+      const built = getTutorialScreen().queryByRole("button", {
+        name: `3行3列 高さ${solution[8]}`,
+      });
+
+      expect(built).not.toBeNull();
+    });
+  });
+
   describe("手順を全部終えた場合", () => {
     beforeEach(() => {
       renderTutorial(freePlay);

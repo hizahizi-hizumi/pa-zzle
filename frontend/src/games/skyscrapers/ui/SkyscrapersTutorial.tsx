@@ -29,6 +29,7 @@ import { SkyscrapersBoard } from "@/games/skyscrapers/ui/board/SkyscrapersBoard"
 import { SkyscrapersGround } from "@/games/skyscrapers/ui/SkyscrapersGround";
 import { SkyscrapersHeightPad } from "@/games/skyscrapers/ui/SkyscrapersHeightPad";
 import { SkyscrapersHowToPlayDialog } from "@/games/skyscrapers/ui/SkyscrapersHowToPlayDialog";
+import { useHeightKeys } from "@/games/skyscrapers/ui/use-height-keys";
 import {
   completeTutorial,
   finishTutorialIntro,
@@ -72,6 +73,7 @@ export function SkyscrapersTutorial({
   } | null>(null);
   const [operation, setOperation] = useState<SkyscrapersOperation | null>(null);
   const operationIdRef = useRef(0);
+  const playAreaRef = useRef<HTMLDivElement>(null);
 
   const { boardState, phase } = progress;
   const situation = getTutorialSituation(skyscrapersTutorial, progress);
@@ -150,6 +152,18 @@ export function SkyscrapersTutorial({
     playStart?.onStart();
   }
 
+  useHeightKeys({
+    areaRef: playAreaRef,
+    enabled: open && playing,
+    receivesUnfocused: false,
+    size: SKYSCRAPERS_TUTORIAL_BOARD_SIZE,
+    onCommand(command) {
+      if (command.type === "height") {
+        perform(command);
+      }
+    },
+  });
+
   const handleClearAnimationComplete = useCallback(() => {
     setProgress(completeTutorial);
   }, []);
@@ -188,7 +202,10 @@ export function SkyscrapersTutorial({
   }: TutorialStageBoardIntro) {
     const { selectedCellIndex } = boardState;
     return (
-      <div className="flex h-[100cqh] w-[100cqw] max-w-md flex-col gap-3 pb-3">
+      <div
+        ref={playAreaRef}
+        className="flex h-[100cqh] w-[100cqw] max-w-md flex-col gap-3 pb-3"
+      >
         <div className="min-h-0 flex-1">
           <SkyscrapersClearAnimation
             active={phase === "solved"}

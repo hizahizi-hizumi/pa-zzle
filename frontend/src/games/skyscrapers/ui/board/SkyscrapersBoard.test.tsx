@@ -1,4 +1,10 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
 import type { SkyscrapersOperation } from "@/games/skyscrapers/play/use-skyscrapers-play";
 import {
   createEmptySkyscrapersCity,
@@ -86,6 +92,53 @@ describe("SkyscrapersBoard", () => {
       );
 
       expect(onViewFrom).toHaveBeenCalledWith({ side: "right", index: 2 });
+    });
+  });
+
+  describe("真ん中のマスを選んだ盤面をキーで操作する場合", () => {
+    let lots: HTMLElement[];
+
+    beforeEach(() => {
+      renderBoard();
+      lots = within(screen.getByRole("group"))
+        .getAllByRole("button")
+        .slice(0, 9);
+    });
+
+    function listTabIndices(): number[] {
+      return lots.map((lot) => lot.tabIndex);
+    }
+
+    test("Tab で入るマスを、選んだマスひとつにすること", () => {
+      const tabIndices = listTabIndices();
+
+      expect(tabIndices).toEqual([-1, -1, -1, -1, 0, -1, -1, -1, -1]);
+    });
+
+    test("矢印キーで隣のマスへフォーカスを移し、そのマスを選ぶことを知らせること", () => {
+      lots[4]?.focus();
+      fireEvent.keyDown(lots[4] ?? document.body, { key: "ArrowRight" });
+      const focused = document.activeElement;
+      const tabIndices = listTabIndices();
+
+      expect(focused).toBe(lots[5]);
+      expect(tabIndices.indexOf(0)).toBe(5);
+      expect(onSelectCell).toHaveBeenCalledWith(5);
+    });
+
+    test("選びが移らなくても、続けて矢印キーを押すとさらに隣へ移ること", () => {
+      lots[4]?.focus();
+      fireEvent.keyDown(lots[4] ?? document.body, { key: "ArrowUp" });
+      fireEvent.keyDown(lots[1] ?? document.body, { key: "ArrowLeft" });
+      const focused = document.activeElement;
+
+      expect(focused).toBe(lots[0]);
+    });
+
+    test("盤面の中にフォーカスが無いときは、矢印キーを受けないこと", () => {
+      fireEvent.keyDown(document.body, { key: "ArrowRight" });
+
+      expect(onSelectCell).not.toHaveBeenCalled();
     });
   });
 

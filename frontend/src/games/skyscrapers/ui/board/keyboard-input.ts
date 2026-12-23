@@ -19,31 +19,35 @@ export const skyscrapersClearKeys: readonly string[] = ["Delete", "Backspace"];
 
 export const SKYSCRAPERS_MEMO_KEY = "m";
 
-export type SkyscrapersKeyCommand =
-  | { type: "select"; cellIndex: number }
-  | { type: "height"; height: number }
-  | { type: "clear" }
-  | { type: "toggle-memo" };
-
 function clampToBoard(size: number, index: number): number {
   return Math.min(size - 1, Math.max(0, index));
 }
 
+/** 端より外へは動かず、矢印キーでなければ `null`。 */
+export function moveSkyscrapersCellByKey(
+  key: string,
+  size: number,
+  cellIndex: number,
+): number | null {
+  const move = skyscrapersArrowKeys.find((arrow) => arrow.key === key);
+  if (!move) {
+    return null;
+  }
+  const { row, column } = getSkyscrapersCellPosition(size, cellIndex);
+  const nextRow = clampToBoard(size, row + move.rowOffset);
+  const nextColumn = clampToBoard(size, column + move.columnOffset);
+  return nextRow * size + nextColumn;
+}
+
+export type SkyscrapersKeyCommand =
+  | { type: "height"; height: number }
+  | { type: "clear" }
+  | { type: "toggle-memo" };
+
 export function getSkyscrapersKeyCommand(
   key: string,
   size: number,
-  selectedCellIndex: number | null,
 ): SkyscrapersKeyCommand | null {
-  const move = skyscrapersArrowKeys.find((arrow) => arrow.key === key);
-  if (move) {
-    if (selectedCellIndex === null) {
-      return { type: "select", cellIndex: 0 };
-    }
-    const { row, column } = getSkyscrapersCellPosition(size, selectedCellIndex);
-    const nextRow = clampToBoard(size, row + move.rowOffset);
-    const nextColumn = clampToBoard(size, column + move.columnOffset);
-    return { type: "select", cellIndex: nextRow * size + nextColumn };
-  }
   if (skyscrapersClearKeys.includes(key)) {
     return { type: "clear" };
   }

@@ -23,7 +23,7 @@ import { SkyscrapersGround } from "@/games/skyscrapers/ui/SkyscrapersGround";
 import { SkyscrapersHeightPad } from "@/games/skyscrapers/ui/SkyscrapersHeightPad";
 import { SkyscrapersMemoToggle } from "@/games/skyscrapers/ui/SkyscrapersMemoToggle";
 import { SKYSCRAPERS_RETRACTION_LABEL } from "@/games/skyscrapers/ui/score-vocabulary";
-import { useSkyscrapersKeyboard } from "@/games/skyscrapers/ui/use-skyscrapers-keyboard";
+import { useHeightKeys } from "@/games/skyscrapers/ui/use-height-keys";
 
 type SkyscrapersPlayProps = GamePlayScreenProps<
   SkyscrapersDifficulty,
@@ -79,15 +79,6 @@ export function SkyscrapersPlay({
 
   function handleKeyCommand(command: SkyscrapersKeyCommand): void {
     switch (command.type) {
-      case "select":
-        onSelectCell(command.cellIndex);
-        // 選んだマスとフォーカスが別の所に見えないよう、一緒に動かす。
-        playAreaRef.current
-          ?.querySelector<HTMLElement>(
-            `[data-cell-index="${command.cellIndex}"]`,
-          )
-          ?.focus({ preventScroll: true });
-        return;
       case "height":
         onInputHeight(command.height);
         return;
@@ -100,11 +91,11 @@ export function SkyscrapersPlay({
     }
   }
 
-  useSkyscrapersKeyboard({
+  useHeightKeys({
     areaRef: playAreaRef,
     enabled: playing,
+    receivesUnfocused: true,
     size: city.size,
-    selectedCellIndex,
     onCommand: handleKeyCommand,
   });
 
@@ -157,6 +148,7 @@ export function SkyscrapersPlay({
               operation={operation}
               interactionDisabled={!playing}
               completed={!playing}
+              keyboardAreaRef={playAreaRef}
               onSelectCell={onSelectCell}
               onViewFrom={onViewFrom}
             />
