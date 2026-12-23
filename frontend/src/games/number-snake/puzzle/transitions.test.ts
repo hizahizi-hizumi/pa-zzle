@@ -4,7 +4,8 @@ import {
 } from "@/games/number-snake/puzzle/board";
 import {
   advanceNumberSnakeTrace,
-  findNextNumberSnakeNumber,
+  findNumberSnakeNumberAfterPlacing,
+  findNumberSnakeNumberNear,
   placeNumberSnakeNumber,
   removeNumberSnakeNumber,
 } from "@/games/number-snake/puzzle/transitions";
@@ -68,10 +69,31 @@ describe("removeNumberSnakeNumber", () => {
   });
 });
 
-describe("findNextNumberSnakeNumber", () => {
+describe("findNumberSnakeNumberAfterPlacing", () => {
   const cases = [
-    ["先にある、いちばん近い数字", ["1 . 4", ". 2 6", "9 . ."], 2, 3],
-    ["置いた数字を飛ばした先の数字", ["1 . 4", "5 2 6", "9 . ."], 4, 7],
+    ["置いた数字の先で、いちばん近い数字", ["1 . 4", "5 2 6", "9 . ."], 4, 7],
+    [
+      "先に無いときの、残りでいちばん小さい数字",
+      ["1 . 4", "7 2 6", "9 8 ."],
+      8,
+      3,
+    ],
+    ["全部置いたときの無し", ["1 3 4", "8 2 5", "9 7 6"], 4, null],
+  ] as const;
+
+  test.each(cases)("%sを返すこと", (_, rows, placed, expected) => {
+    const next = findNumberSnakeNumberAfterPlacing(
+      parseNumberSnakeNumbers(rows),
+      placed,
+    );
+
+    expect(next).toBe(expected);
+  });
+});
+
+describe("findNumberSnakeNumberNear", () => {
+  const cases = [
+    ["押した数字の先で、いちばん近い数字", ["1 . 4", ". 2 6", "9 . ."], 4, 5],
     [
       "先に無いときの、手前でいちばん近い数字",
       ["1 . 4", "7 2 6", "9 8 ."],
@@ -81,8 +103,11 @@ describe("findNextNumberSnakeNumber", () => {
     ["全部置いたときの無し", ["1 3 4", "8 2 5", "9 7 6"], 4, null],
   ] as const;
 
-  test.each(cases)("%sを返すこと", (_, rows, from, expected) => {
-    const next = findNextNumberSnakeNumber(parseNumberSnakeNumbers(rows), from);
+  test.each(cases)("%sを返すこと", (_, rows, pressed, expected) => {
+    const next = findNumberSnakeNumberNear(
+      parseNumberSnakeNumbers(rows),
+      pressed,
+    );
 
     expect(next).toBe(expected);
   });

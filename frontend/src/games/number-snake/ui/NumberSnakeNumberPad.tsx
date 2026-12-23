@@ -50,8 +50,7 @@ export function NumberSnakeNumberPad({
       ref={scrollerRef}
       role="group"
       aria-label="置く数字"
-      // 端の数字も真ん中へ送れるよう、両端にボタンの半分を除いた幅の余白を置く。
-      className="relative flex h-14 w-full touch-pan-x select-none items-center gap-2 overflow-x-auto overscroll-x-contain px-[calc(50%-22px)] [-webkit-touch-callout:none] [scrollbar-width:none]"
+      className="relative flex h-14 w-full touch-pan-x select-none items-center gap-2 overflow-x-auto overscroll-x-contain px-4 [-webkit-touch-callout:none] [scrollbar-width:none]"
       style={numberSnakeToneStyle}
     >
       {unplacedNumbers.map((number) => {

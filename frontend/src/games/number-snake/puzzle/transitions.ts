@@ -50,17 +50,25 @@ export function removeNumberSnakeNumber(
   );
 }
 
-/** `from` の先でいちばん近いまだ置いていない数字。先に無ければ、手前でいちばん近いもの。 */
-export function findNextNumberSnakeNumber(
+/** `placed` を置いた後に続けて置く数字。先にまだ置いていない数字が無ければ、残りでいちばん小さいもの。 */
+export function findNumberSnakeNumberAfterPlacing(
   numbers: NumberSnakeNumbers,
-  from: number,
+  placed: number,
 ): number | null {
   const unplaced = listUnplacedNumberSnakeNumbers(numbers);
-  return (
-    unplaced.find((number) => number > from) ??
-    unplaced.findLast((number) => number < from) ??
-    null
-  );
+  return unplaced.find((number) => number > placed) ?? unplaced[0] ?? null;
+}
+
+/**
+ * 盤面の `pressed` を押して選ぶ数字。その辺りを埋めるために押すので、先にまだ置いていない数字が無ければ、
+ * 手前でいちばん近いものにする。
+ */
+export function findNumberSnakeNumberNear(
+  numbers: NumberSnakeNumbers,
+  pressed: number,
+): number | null {
+  const unplaced = listUnplacedNumberSnakeNumbers(numbers);
+  return unplaced.find((number) => number > pressed) ?? unplaced.at(-1) ?? null;
 }
 
 export type NumberSnakeTraceHead = { number: number; cellIndex: number };

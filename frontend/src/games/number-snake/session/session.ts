@@ -9,7 +9,8 @@ import {
 import { isNumberSnakeSolved } from "@/games/number-snake/puzzle/rules";
 import {
   advanceNumberSnakeTrace,
-  findNextNumberSnakeNumber,
+  findNumberSnakeNumberAfterPlacing,
+  findNumberSnakeNumberNear,
   type NumberSnakeTraceHead,
   placeNumberSnakeNumber,
   removeNumberSnakeNumber,
@@ -54,7 +55,7 @@ export type NumberSnakeSessionResult = {
 function getInitialPuzzleFields({ board }: NumberSnakeProblem) {
   return {
     puzzleState: board.givens,
-    selectedNumber: findNextNumberSnakeNumber(board.givens, 1),
+    selectedNumber: findNumberSnakeNumberAfterPlacing(board.givens, 1),
     history: [],
     latestPlacedNumbers: [],
     trace: null,
@@ -152,11 +153,11 @@ export function selectNumberSnakeSessionNumber(
   return selectable ? { ...session, selectedNumber: number } : session;
 }
 
-function selectNextNumber(
+function selectNumberNear(
   session: NumberSnakeSession,
   from: number,
 ): NumberSnakeSession {
-  const next = findNextNumberSnakeNumber(session.puzzleState, from);
+  const next = findNumberSnakeNumberNear(session.puzzleState, from);
   return next === null
     ? session
     : selectNumberSnakeSessionNumber(session, next);
@@ -184,7 +185,10 @@ function placeSelectedNumber(
         session,
         {
           numbers,
-          selectedNumber: findNextNumberSnakeNumber(numbers, selectedNumber),
+          selectedNumber: findNumberSnakeNumberAfterPlacing(
+            numbers,
+            selectedNumber,
+          ),
           trace,
         },
         operatedAt,
@@ -207,7 +211,7 @@ export function pressNumberSnakeSessionCell(
 
   const { board } = session.problem;
   if (isNumberSnakeGivenCell(board, cellIndex)) {
-    return selectNextNumber(session, number);
+    return selectNumberNear(session, number);
   }
 
   return applyNumbers(
@@ -269,12 +273,15 @@ export function extendNumberSnakeSessionTrace(
 
   const nextTrace = { ...trace, head };
   return numbers === session.puzzleState
-    ? selectNextNumber({ ...session, trace: nextTrace }, head.number)
+    ? selectNumberNear({ ...session, trace: nextTrace }, head.number)
     : applyNumbers(
         session,
         {
           numbers,
-          selectedNumber: findNextNumberSnakeNumber(numbers, head.number),
+          selectedNumber: findNumberSnakeNumberAfterPlacing(
+            numbers,
+            head.number,
+          ),
           trace: nextTrace,
         },
         operatedAt,

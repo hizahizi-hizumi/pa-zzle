@@ -84,6 +84,22 @@ describe("pressNumberSnakeSessionCell", () => {
     expect(canUndoNumberSnakeSession(session)).toBe(false);
   });
 
+  test("先にまだ置いていない数字が無い数字を置くと、残りでいちばん小さい数字を選ぶこと", () => {
+    const session = pressNumberSnakeSessionCell(
+      selectNumberSnakeSessionNumber(start, 8),
+      3,
+      200,
+    );
+
+    expect(session.selectedNumber).toBe(2);
+  });
+
+  test("最後の数字を押すと、手前でいちばん近いまだ置いていない数字を選ぶこと", () => {
+    const session = pressNumberSnakeSessionCell(start, 6, 200);
+
+    expect(session.selectedNumber).toBe(8);
+  });
+
   test("置いた数字を押すと外し、外した数字を選ぶこと", () => {
     const session = press(start, [4, 1, 4]);
 
