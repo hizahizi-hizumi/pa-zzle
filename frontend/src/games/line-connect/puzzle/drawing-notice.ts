@@ -1,7 +1,7 @@
 import { haveSameLineConnectBastings } from "@/games/line-connect/puzzle/basting";
 import type { LineConnectBoard } from "@/games/line-connect/puzzle/board";
 import {
-  findLineConnectHeldHead,
+  findLineConnectThreadEnd,
   getLineConnectShownBastings,
   getLineConnectShownLines,
   type LineConnectBlockedStep,
@@ -49,7 +49,7 @@ function findBastingNotice(
           shownAfter.flat().length > shownBefore.flat().length
             ? "basted"
             : "unbasted",
-        head: findLineConnectHeldHead(board, after)?.cell ?? null,
+        head: findLineConnectThreadEnd(board, after)?.cell ?? null,
       };
 }
 
@@ -69,7 +69,7 @@ export function findLineConnectDrawingNotice(
       (blockedStep === null ? null : { change: "blocked", ...blockedStep })
     );
   }
-  const head = findLineConnectHeldHead(board, after);
+  const head = findLineConnectThreadEnd(board, after);
   if (head === null || head.line === null) {
     // 操作の後に線を持っていないのは、つながって選びが外れたときだけ。
     const connectedLine = changedLines.find(

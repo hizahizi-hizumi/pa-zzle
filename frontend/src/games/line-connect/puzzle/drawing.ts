@@ -164,6 +164,17 @@ export function findLineConnectHeldHead(
     : { line: findLineConnectLineAt(board, lines, cell), cell };
 }
 
+/** なぞっているか選んでいる糸の、いま見せている端。しつけ糸に仮につながっている間は、指のいるマスより先の、しつけ糸の反対の端。 */
+export function findLineConnectThreadEnd(
+  board: LineConnectBoard,
+  drawing: LineConnectDrawing,
+): Pick<LineConnectHeldHead, "line" | "cell"> | null {
+  const moved = findMovedGripWithTail(drawing);
+  return moved === null
+    ? findLineConnectHeldHead(board, drawing)
+    : { line: moved.line, cell: moved.path.at(-1)! };
+}
+
 /** なぞっている線がつながる、同じ組のもう一方の側の先端。押しただけでつながらないよう、線が動くまでは無い。 */
 export function findLineConnectStrokeGoal({
   stroke,

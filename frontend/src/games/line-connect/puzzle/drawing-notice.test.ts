@@ -134,6 +134,25 @@ describe("findLineConnectDrawingNotice", () => {
     expect(continued?.change).toBe("extended");
   });
 
+  test("しつけ糸の端に触れてつながったら、つながった糸の反対の端を知らせること", () => {
+    const touching = beginLineConnectStroke(
+      { ...before, lines: [none, none, none], bastings: [[1, 5, 9]] },
+      0,
+    );
+
+    const notice = findLineConnectDrawingNotice(
+      board,
+      touching,
+      traceLineConnectStroke(board, touching, {
+        from: 0,
+        to: 1,
+        horizontalFirst: true,
+      }),
+    );
+
+    expect(notice).toEqual({ change: "extended", line: 0, head: 9 });
+  });
+
   test("延びた後に進めなくなったら、延びたことを知らせること", () => {
     const notice = findLineConnectDrawingNotice(board, before, {
       drawing: {
