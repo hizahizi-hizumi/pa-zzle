@@ -1,18 +1,13 @@
 import { parsePearlLoopBoard } from "@/games/pearl-loop/puzzle/board";
-import type {
-  PearlLoopEdgeState,
-  PearlLoopEdgeStates,
-} from "@/games/pearl-loop/puzzle/edge-state";
+import type { PearlLoopEdgeStates } from "@/games/pearl-loop/puzzle/edge-state";
 import {
-  findPearlLoopEdgeToward,
+  findPearlLoopEdgeBetween,
   getPearlLoopEdgeCells,
-  getPearlLoopNeighborCell,
   type PearlLoopDirection,
-  pearlLoopDirections,
 } from "@/games/pearl-loop/puzzle/grid";
+import { listPearlLoopThreadDirections } from "@/games/pearl-loop/puzzle/loop";
 import {
   inspectPearlLoopBoard,
-  isPearlLoopSolved,
   type PearlLoopBoardStatus,
 } from "@/games/pearl-loop/puzzle/rules";
 import { parsePearlLoopThreads } from "@/games/pearl-loop/puzzle/thread-notation";
@@ -44,147 +39,240 @@ export type PearlLoopTutorialAction =
   | { type: "end-stroke" }
   | { type: "cancel-stroke" };
 
-/** `direction` は、境目を越える向き。 */
-type PearlLoopTutorialTarget = {
-  edge: number;
-  direction: PearlLoopDirection;
-  state: Exclude<PearlLoopEdgeState, null>;
+/** `trace` は、`direction` へなぞり始めるマス。`mark` は、糸を着けるマスか、通し方を決める真珠。 */
+export type PearlLoopTutorialCellCue =
+  | { cell: number; kind: "mark" }
+  | { cell: number; kind: "trace"; direction: PearlLoopDirection };
+
+/** 引く糸の `path` は印に出さず、どこを通すかは遊ぶ人が決める。 */
+type PearlLoopTutorialGuide = {
+  message: TutorialMessage;
+  path: readonly number[];
+  cues: readonly PearlLoopTutorialCellCue[];
+  /** 通し方を決める物のあるマス。 */
+  reasonCells: readonly number[];
 };
 
-export type PearlLoopTutorialStep = TutorialStep<PearlLoopTutorialRuleId> & {
-  targets: readonly PearlLoopTutorialTarget[];
-};
+export type PearlLoopTutorialStep = TutorialStep<PearlLoopTutorialRuleId> &
+  PearlLoopTutorialGuide & {
+    /** 手順に無い糸を引いて戻したときの一言。 */
+    offStepMessage: TutorialMessage;
+  };
 
-export type PearlLoopTutorialBoardState = { session: PearlLoopSession };
+export type PearlLoopTutorialBoardState = {
+  session: PearlLoopSession;
+  /** 今の手順を始めたときの盤面。手順の間は、ここまでの糸を消させない。 */
+  stepStart: PearlLoopEdgeStates;
+  /** 手順に無い糸を戻した後、盤面が変わるまで真。 */
+  offStep: boolean;
+  /** 手順に無い糸を戻すたびに増える。 */
+  offStepCount: number;
+  /** 盤面が、操作の結果としてではなく元に戻って変わったか。 */
+  returned: boolean;
+  /** 違反の無い盤面が違反のある盤面に変わるたびに増える。 */
+  violationCount: number;
+};
 
 export type PearlLoopTutorialSituation = TutorialSituation<
   PearlLoopTutorialRuleId,
   PearlLoopTutorialStep
 >;
 
-/** 操作する境目に出す印。`press` は押す指、`trace` は `direction` へなぞる指を添える。 */
-export type PearlLoopTutorialCue =
-  | { edge: number; kind: "mark" | "press" }
-  | { edge: number; kind: "trace"; direction: PearlLoopDirection };
-
 export type PearlLoopTutorialHint = {
-  cue: PearlLoopTutorialCue;
   message: TutorialMessage;
+  cues: readonly PearlLoopTutorialCellCue[];
+  reasonCells: readonly number[];
+  /** 押して消す糸の境目。 */
+  fixEdge: number | null;
 };
 
 export const pearlLoopTutorialBoard = parsePearlLoopBoard([
-  "B..W.",
-  "...B.",
-  ".....",
-  ".W...",
+  "......",
+  "W.....",
+  ".B..BW",
+  "......",
+  "....W.",
+  ".B.W..",
 ]);
 
-const solution = parsePearlLoopThreads(["┌───┐", "│┌─┐│", "│└┐││", "└─┘└┘"]);
+const solution = parsePearlLoopThreads([
+  "┌┐・・┌┐",
+  "││・・││",
+  "│└──┘│",
+  "└┐・・┌┘",
+  "・│・・│・",
+  "・└──┘・",
+]);
 
 /** 答えの糸を引き切るまでの進み具合の段の数。 */
 export const PEARL_LOOP_TUTORIAL_PROGRESS_STEP_COUNT = solution.filter(
   (state) => state === "thread",
 ).length;
 
-function listTargetsAlong(
-  cells: readonly number[],
-  state: PearlLoopTutorialTarget["state"],
-): PearlLoopTutorialTarget[] {
-  return cells.slice(1).flatMap(function toTarget(cell, index) {
-    const from = cells[index] ?? cell;
-    return pearlLoopDirections.flatMap(function toTargetToward(direction) {
-      const edge = findPearlLoopEdgeToward(
-        pearlLoopTutorialBoard,
-        from,
-        direction,
-      );
-      const reached = getPearlLoopNeighborCell(
-        pearlLoopTutorialBoard,
-        from,
-        direction,
-      );
-      return edge === null || reached !== cell
-        ? []
-        : [{ edge, direction, state }];
-    });
-  });
+function cellAt(row: number, column: number): number {
+  return (row - 1) * pearlLoopTutorialBoard.columns + (column - 1);
 }
 
 /**
- * - 黒: 左上の角の黒は右と下にしか曲がれず、その先の1マスずつもまっすぐなので、4本が決まる。
- * - 白: 上の端の白は横にしか通れない。左どなりはまっすぐ通ったので、右どなりの角で曲がる。
- * - 輪: 下の端の白も横にしか通れず、左どなりの角から黒の糸につながる。
- * - ×: 右の黒の上は、もう通り終えた白なので、糸は通らない。
+ * - 操作: 左の端から2マス、曲げながらなぞる。
+ * - 黒: 下の端の黒は、上から来た糸を右へしか曲げられない。
+ * - 白: 下の端の白は横にしか通せず、手前はまっすぐ通ったので、次のマスで曲げる。
+ * - 輪: 左の黒は右へ曲げる。上下のうち、下のマスはもう糸が2本出ているので、上へ曲げる。
+ * - 読み: 左の端の白は縦にしか通せない。下のマスで曲がる先は、盤の端と黒を通る糸で塞がっているので、上のマスで曲げる。
  */
 const steps: readonly PearlLoopTutorialStep[] = [
   {
     message: {
-      headline: "黒い真珠では曲がり、その前と次はまっすぐ通します",
-      detail: "左の列を上へなぞり、角の真珠を通して\n右へ2マス進みます",
-    },
-    introducedRuleId: "black",
-    targets: listTargetsAlong([10, 5, 0, 1, 2], "thread"),
-  },
-  {
-    message: {
-      headline: "白い真珠はまっすぐ通し、すぐ前か次で曲がります",
-      detail: "糸の先から白い真珠を通して\n右の角で下へ曲げます",
-    },
-    introducedRuleId: "white",
-    targets: listTargetsAlong([2, 3, 4, 9], "thread"),
-  },
-  {
-    message: {
-      headline: "糸は枝分かれせず、全部で1つの輪になります",
-      detail: "左の糸の先を下の角で曲げて\n下の白い真珠に通します",
-    },
-    introducedRuleId: "loop",
-    targets: listTargetsAlong([10, 15, 16, 17], "thread"),
-  },
-  {
-    message: {
-      headline: "上の白い真珠には、もう糸を足せません",
-      detail: "マスの境目を押すと、通らない印の×が付きます",
+      headline: "マスからマスへなぞると糸を引けます",
+      detail: "左の端から右へ、続けて下へなぞります",
     },
     introducedRuleId: null,
-    targets: listTargetsAlong([3, 8], "cross"),
+    path: [cellAt(4, 1), cellAt(4, 2), cellAt(5, 2)],
+    cues: [
+      { cell: cellAt(4, 1), kind: "trace", direction: "right" },
+      { cell: cellAt(5, 2), kind: "mark" },
+    ],
+    reasonCells: [],
+    offStepMessage: {
+      headline: "左の端のマスから右へ1マス\n続けて下へ1マスなぞります",
+      detail: null,
+    },
+  },
+  {
+    message: {
+      headline: "黒い真珠では糸を曲げて\nすぐ前と次のマスはまっすぐ通します",
+      detail: "糸の先から印のマスまで引きます",
+    },
+    introducedRuleId: "black",
+    path: [cellAt(5, 2), cellAt(6, 2), cellAt(6, 3), cellAt(6, 4)],
+    cues: [{ cell: cellAt(6, 4), kind: "mark" }],
+    reasonCells: [],
+    offStepMessage: {
+      headline: "黒い真珠を通って印のマスまで引きます",
+      detail: "黒い真珠では糸を曲げます",
+    },
+  },
+  {
+    message: {
+      headline: "白い真珠では糸をまっすぐ通して\nすぐ前か次のマスで曲げます",
+      detail: "糸の先から印のマスまで引きます",
+    },
+    introducedRuleId: "white",
+    path: [cellAt(6, 4), cellAt(6, 5), cellAt(5, 5)],
+    cues: [{ cell: cellAt(5, 5), kind: "mark" }],
+    reasonCells: [],
+    offStepMessage: {
+      headline: "糸の先から印のマスまで引きます",
+      detail: "白い真珠では糸をまっすぐ通します",
+    },
+  },
+  {
+    message: {
+      headline: "糸は枝分かれさせずに1つの輪にします",
+      detail: "糸の通っているマスを避けて\n印の黒い真珠を通します",
+    },
+    introducedRuleId: "loop",
+    path: [
+      cellAt(1, 2),
+      cellAt(2, 2),
+      cellAt(3, 2),
+      cellAt(3, 3),
+      cellAt(3, 4),
+    ],
+    cues: [{ cell: cellAt(3, 2), kind: "mark" }],
+    reasonCells: [cellAt(4, 2)],
+    offStepMessage: {
+      headline: "印の黒い真珠に糸を通します",
+      detail: "真珠で曲げて、前と次へ2マスずつ引きます",
+    },
+  },
+  {
+    message: {
+      headline: "印の白い真珠の下のマスは\n左右が塞がっています",
+      detail: "反対側の上のマスで曲げます",
+    },
+    introducedRuleId: null,
+    path: [
+      cellAt(4, 1),
+      cellAt(3, 1),
+      cellAt(2, 1),
+      cellAt(1, 1),
+      cellAt(1, 2),
+    ],
+    cues: [{ cell: cellAt(2, 1), kind: "mark" }],
+    reasonCells: [cellAt(3, 1), cellAt(3, 2)],
+    offStepMessage: {
+      headline: "印の白い真珠に糸を通します",
+      detail: "塞がっていない上のマスで曲げて\n両側の糸の先につなぎます",
+    },
   },
 ];
 
-function isStepDone(
-  { targets }: PearlLoopTutorialStep,
-  edgeStates: PearlLoopEdgeStates,
-): boolean {
-  return targets.every(({ edge, state }) => edgeStates[edge] === state);
+/** 手を離した後に、伝えた決まりと読みで残りの糸が決まる順。 */
+const freePlayGuides: readonly PearlLoopTutorialGuide[] = [
+  {
+    message: {
+      headline: "印の黒い真珠を下へ曲げると\n右の端の真珠を残して輪が閉じます",
+      detail: "反対側の上へ曲げます",
+    },
+    path: [cellAt(3, 4), cellAt(3, 5), cellAt(2, 5), cellAt(1, 5)],
+    cues: [{ cell: cellAt(3, 5), kind: "mark" }],
+    reasonCells: [cellAt(4, 5), cellAt(5, 5), cellAt(3, 6)],
+  },
+  {
+    message: {
+      headline: "印の白い真珠の上のマスは\n左右が塞がっています",
+      detail: "反対側の下のマスで曲げます",
+    },
+    path: [
+      cellAt(1, 5),
+      cellAt(1, 6),
+      cellAt(2, 6),
+      cellAt(3, 6),
+      cellAt(4, 6),
+      cellAt(4, 5),
+    ],
+    cues: [{ cell: cellAt(3, 6), kind: "mark" }],
+    reasonCells: [cellAt(2, 5), cellAt(2, 6)],
+  },
+  {
+    message: {
+      headline: "糸の先どうしをつなぎます",
+      detail: "全部の真珠を通る1つの輪になります",
+    },
+    path: [cellAt(4, 5), cellAt(5, 5)],
+    cues: [
+      { cell: cellAt(4, 5), kind: "mark" },
+      { cell: cellAt(5, 5), kind: "mark" },
+    ],
+    reasonCells: [],
+  },
+];
+
+function listPathEdges(path: readonly number[]): number[] {
+  return path.slice(1).flatMap(function toEdge(cell, index) {
+    const edge = findPearlLoopEdgeBetween(
+      pearlLoopTutorialBoard,
+      path[index] ?? cell,
+      cell,
+    );
+    return edge === null ? [] : [edge];
+  });
 }
 
-/** まだ終えていない所に印を出し、指はそのうち最初の1か所にだけ添える。 */
-export function listPearlLoopTutorialCues(
-  { step }: PearlLoopTutorialSituation,
-  { session }: PearlLoopTutorialBoardState,
-): PearlLoopTutorialCue[] {
-  const remaining = (step?.targets ?? []).filter(
-    ({ edge, state }) => session.puzzleState[edge] !== state,
-  );
-  return remaining.map(function toCue({ edge, direction, state }, order) {
-    if (order > 0) {
-      return { edge, kind: "mark" };
-    }
-    return state === "cross"
-      ? { edge, kind: "press" }
-      : { edge, kind: "trace", direction };
-  });
+function isPathDrawn(
+  { path }: PearlLoopTutorialGuide,
+  edgeStates: PearlLoopEdgeStates,
+): boolean {
+  return listPathEdges(path).every((edge) => edgeStates[edge] === "thread");
 }
 
 /** まだ示していないルールの知らせは出さない。 */
 export function getPearlLoopTutorialBoardStatus(
   { earnedRuleIds }: Pick<PearlLoopTutorialSituation, "earnedRuleIds">,
-  { session }: PearlLoopTutorialBoardState,
+  edgeStates: PearlLoopEdgeStates,
 ): PearlLoopBoardStatus {
-  const status = inspectPearlLoopBoard(
-    pearlLoopTutorialBoard,
-    session.puzzleState,
-  );
+  const status = inspectPearlLoopBoard(pearlLoopTutorialBoard, edgeStates);
   const loopEarned = earnedRuleIds.includes("loop");
   return {
     pearlStates: status.pearlStates.map(function hideUnearned(state, cell) {
@@ -198,6 +286,19 @@ export function getPearlLoopTutorialBoardStatus(
   };
 }
 
+function hasVisibleViolation(
+  situation: PearlLoopTutorialSituation,
+  edgeStates: PearlLoopEdgeStates,
+): boolean {
+  const { pearlStates, branchingCells, prematureLoops } =
+    getPearlLoopTutorialBoardStatus(situation, edgeStates);
+  return (
+    pearlStates.includes("broken") ||
+    branchingCells.length > 0 ||
+    prematureLoops.length > 0
+  );
+}
+
 export function getPearlLoopTutorialProgressRatio({
   session,
 }: PearlLoopTutorialBoardState): number {
@@ -207,44 +308,55 @@ export function getPearlLoopTutorialProgressRatio({
   return drawnCount / PEARL_LOOP_TUTORIAL_PROGRESS_STEP_COUNT;
 }
 
-/** 答えに無い糸があればそれを消す所、無ければまだ引いていない答えの糸を示す。 */
-export function findPearlLoopTutorialHint({
-  session,
-}: PearlLoopTutorialBoardState): PearlLoopTutorialHint | null {
-  const { puzzleState } = session;
-  const extraEdge = puzzleState.findIndex(
-    (state, edge) => state === "thread" && solution[edge] !== "thread",
+function isOffSolutionThread(
+  edgeStates: PearlLoopEdgeStates,
+  edge: number,
+): boolean {
+  return edgeStates[edge] === "thread" && solution[edge] !== "thread";
+}
+
+function findOffSolutionThread(
+  edgeStates: PearlLoopEdgeStates,
+  nearCells?: readonly number[],
+): number | null {
+  const edge = edgeStates.findIndex(
+    (_, index) =>
+      isOffSolutionThread(edgeStates, index) &&
+      (nearCells === undefined ||
+        getPearlLoopEdgeCells(pearlLoopTutorialBoard, index).some((cell) =>
+          nearCells.includes(cell),
+        )),
   );
-  if (extraEdge !== -1) {
+  return edge === -1 ? null : edge;
+}
+
+/** 答えに無い糸があればそれを消す所、無ければ次に通し方が決まる所を示す。 */
+export function findPearlLoopTutorialHint({
+  session: { puzzleState },
+}: PearlLoopTutorialBoardState): PearlLoopTutorialHint | null {
+  const fixEdge = findOffSolutionThread(puzzleState);
+  if (fixEdge !== null) {
     return {
-      cue: { edge: extraEdge, kind: "press" },
       message: {
         headline: "ここには糸を通しません",
-        detail: "押すと糸が消えます",
+        detail: "印の所の糸を押すと消えます",
       },
+      cues: [],
+      reasonCells: [],
+      fixEdge,
     };
   }
-  const missingEdge = puzzleState.findIndex(
-    (state, edge) => state !== "thread" && solution[edge] === "thread",
+  const guide = [...steps, ...freePlayGuides].find(
+    (candidate) => !isPathDrawn(candidate, puzzleState),
   );
-  if (missingEdge === -1) {
-    return null;
-  }
-  const [first, second] = getPearlLoopEdgeCells(
-    pearlLoopTutorialBoard,
-    missingEdge,
-  );
-  return {
-    cue: {
-      edge: missingEdge,
-      kind: "trace",
-      direction: second - first === 1 ? "right" : "down",
-    },
-    message: {
-      headline: "次はここに糸を通せます",
-      detail: "黒い真珠の曲がり方と、糸の先のつながりから決まります",
-    },
-  };
+  return guide === undefined
+    ? null
+    : {
+        message: guide.message,
+        cues: guide.cues,
+        reasonCells: guide.reasonCells,
+        fixEdge: null,
+      };
 }
 
 function operateSession(
@@ -268,110 +380,250 @@ function operateSession(
   }
 }
 
-/** 引いてある糸の手前からなぞっても続きを引けるよう、なぞりは続け、手順に無い変化だけを取り消す。 */
-function restoreOffStepChanges(
-  step: PearlLoopTutorialStep,
-  before: PearlLoopEdgeStates,
-  session: PearlLoopSession,
-): PearlLoopSession {
-  const targetStates = new Map(
-    step.targets.map(({ edge, state }) => [edge, state]),
-  );
-  const puzzleState = session.puzzleState.map(function keepOnStep(state, edge) {
-    const target = targetStates.get(edge);
-    const onStep = target !== undefined && (state === null || state === target);
-    return onStep ? state : (before[edge] ?? null);
-  });
-  return isPearlLoopSolved(pearlLoopTutorialBoard, puzzleState)
-    ? { ...session, puzzleState }
-    : { ...session, puzzleState, status: "playing", clearedAt: null };
+function haveSameEdges(
+  one: PearlLoopEdgeStates,
+  other: PearlLoopEdgeStates,
+): boolean {
+  return one.every((state, edge) => state === other[edge]);
 }
 
-function hasVisibleViolation({
-  pearlStates,
-  branchingCells,
-  prematureLoops,
-}: PearlLoopBoardStatus): boolean {
-  return (
-    pearlStates.includes("broken") ||
-    branchingCells.length > 0 ||
-    prematureLoops.length > 0
+/** 手順を始めたときの盤面に、`edgeStates` のうち手順の糸だけを足す。 */
+function keepStepThreads(
+  { path }: PearlLoopTutorialStep,
+  stepStart: PearlLoopEdgeStates,
+  edgeStates: PearlLoopEdgeStates,
+): PearlLoopEdgeStates {
+  const pathEdges = new Set(listPathEdges(path));
+  return stepStart.map((state, edge) =>
+    pathEdges.has(edge) && edgeStates[edge] === "thread" ? "thread" : state,
   );
+}
+
+function withPuzzleState(
+  session: PearlLoopSession,
+  puzzleState: PearlLoopEdgeStates,
+): PearlLoopSession {
+  return {
+    ...session,
+    puzzleState: haveSameEdges(session.puzzleState, puzzleState)
+      ? session.puzzleState
+      : puzzleState,
+  };
+}
+
+type PerformedAction = {
+  state: PearlLoopTutorialBoardState;
+  outcome: TutorialMoveOutcome;
+};
+
+/** 指を離すまでは本番と同じに見せ、離したときに、ルールの違反でもない手順の外の糸を戻す。 */
+function performStepAction(
+  situation: PearlLoopTutorialSituation,
+  step: PearlLoopTutorialStep,
+  state: PearlLoopTutorialBoardState,
+  operated: PearlLoopSession,
+): PerformedAction {
+  const { stepStart } = state;
+  const changed = operated.puzzleState !== state.session.puzzleState;
+  if (isPathDrawn(step, operated.puzzleState)) {
+    const session = withPuzzleState(
+      { ...operated, activeStroke: null },
+      keepStepThreads(step, stepStart, operated.puzzleState),
+    );
+    return {
+      state: {
+        ...state,
+        session,
+        stepStart: session.puzzleState,
+        offStep: false,
+        returned: false,
+      },
+      outcome: "stepped",
+    };
+  }
+
+  if (operated.activeStroke !== null) {
+    return {
+      state: {
+        ...state,
+        session: operated,
+        offStep: state.offStep && !changed,
+        returned: state.returned && !changed,
+      },
+      outcome: hasVisibleViolation(situation, operated.puzzleState)
+        ? "violated"
+        : "continued",
+    };
+  }
+
+  const withStepStart = operated.puzzleState.map((edgeState, edge) =>
+    stepStart[edge] === "thread" ? "thread" : edgeState,
+  );
+  if (hasVisibleViolation(situation, withStepStart)) {
+    return {
+      state: {
+        ...state,
+        session: withPuzzleState(operated, withStepStart),
+        offStep: false,
+        returned: state.returned && !changed,
+      },
+      outcome: "violated",
+    };
+  }
+
+  const before =
+    state.session.activeStroke?.edgeStatesBefore ?? state.session.puzzleState;
+  const kept = keepStepThreads(step, stepStart, operated.puzzleState);
+  // キーボードでは、引いた糸の次が×なので、手順の糸を消す操作として受ける。
+  const drawn = operated.puzzleState.map((edgeState, edge) =>
+    edgeState === "cross" && before[edge] === "thread" ? null : edgeState,
+  );
+  // 違反を直している途中なら、残りの違う糸も一緒に消し、手順の外の手としては応えない。
+  const strayed =
+    !haveSameEdges(kept, drawn) && !hasVisibleViolation(situation, before);
+  return {
+    state: {
+      ...state,
+      session: withPuzzleState(operated, strayed ? before : kept),
+      offStep: strayed || (state.offStep && !changed),
+      offStepCount: state.offStepCount + (strayed ? 1 : 0),
+      returned: strayed || (state.returned && !changed),
+    },
+    outcome: "continued",
+  };
+}
+
+function applyOperation(
+  situation: PearlLoopTutorialSituation,
+  state: PearlLoopTutorialBoardState,
+  operated: PearlLoopSession,
+): PerformedAction {
+  if (situation.step !== null) {
+    return performStepAction(situation, situation.step, state, operated);
+  }
+
+  const next = { ...state, session: operated, returned: false };
+  if (operated.status === "cleared") {
+    return { state: next, outcome: "solved" };
+  }
+  return {
+    state: next,
+    outcome: hasVisibleViolation(situation, operated.puzzleState)
+      ? "violated"
+      : "continued",
+  };
 }
 
 function performPearlLoopTutorialAction(
   situation: PearlLoopTutorialSituation,
   state: PearlLoopTutorialBoardState,
   action: PearlLoopTutorialAction,
-): { state: PearlLoopTutorialBoardState; outcome: TutorialMoveOutcome } {
-  const { step } = situation;
+): PerformedAction {
   const operated = operateSession(state.session, action);
   if (operated === state.session) {
     return { state, outcome: "ignored" };
   }
-
-  const session =
-    step === null
-      ? operated
-      : restoreOffStepChanges(step, state.session.puzzleState, operated);
-  const next = { session };
-  if (session.status === "cleared") {
-    return { state: next, outcome: "solved" };
-  }
-  if (step !== null && isStepDone(step, session.puzzleState)) {
-    return { state: next, outcome: "stepped" };
-  }
+  const { state: next, outcome } = applyOperation(situation, state, operated);
+  const violatedAnew =
+    outcome === "violated" &&
+    !hasVisibleViolation(situation, state.session.puzzleState);
   return {
-    state: next,
-    outcome: hasVisibleViolation(
-      getPearlLoopTutorialBoardStatus(situation, next),
-    )
-      ? "violated"
-      : "continued",
+    state: {
+      ...next,
+      returned: next.returned || action.type === "cancel-stroke",
+      violationCount: state.violationCount + (violatedAnew ? 1 : 0),
+    },
+    outcome,
   };
 }
 
-function describePearlLoopTutorialViolation(
+const FIX_DETAIL = "印の所の糸を押すと消えます";
+
+type PearlLoopTutorialViolation = {
+  headline: string;
+  cells: readonly number[];
+};
+
+function describeBrokenPearl(
+  edgeStates: PearlLoopEdgeStates,
+  cell: number,
+): string {
+  const directions = listPearlLoopThreadDirections(
+    pearlLoopTutorialBoard,
+    edgeStates,
+    cell,
+  );
+  const straight =
+    (directions.includes("up") && directions.includes("down")) ||
+    (directions.includes("left") && directions.includes("right"));
+  if (pearlLoopTutorialBoard.pearls[cell] === "black") {
+    return straight
+      ? "黒い真珠で糸が曲がっていません"
+      : "黒い真珠のすぐ隣のマスで\n糸が曲がっています";
+  }
+  return straight
+    ? "白い真珠のすぐ前でも次でも\n糸が曲がっていません"
+    : "白い真珠で糸が曲がっています";
+}
+
+function findVisibleViolation(
   situation: PearlLoopTutorialSituation,
-  state: PearlLoopTutorialBoardState,
-): TutorialMessage {
+  { session: { puzzleState } }: PearlLoopTutorialBoardState,
+): PearlLoopTutorialViolation {
   const { pearlStates, branchingCells, prematureLoops } =
-    getPearlLoopTutorialBoardStatus(situation, state);
+    getPearlLoopTutorialBoardStatus(situation, puzzleState);
   if (branchingCells.length > 0) {
-    return {
-      headline: "糸が枝分かれしています",
-      detail: "1つのマスから出る糸を2本までにします",
-    };
+    return { headline: "糸が枝分かれしています", cells: branchingCells };
   }
   const brokenCell = pearlStates.indexOf("broken");
   if (brokenCell !== -1) {
-    return pearlLoopTutorialBoard.pearls[brokenCell] === "black"
-      ? {
-          headline: "赤い印の黒い真珠が、決まりに合っていません",
-          detail: "真珠で曲がり、その前と次のマスはまっすぐ通します",
-        }
-      : {
-          headline: "赤い印の白い真珠が、決まりに合っていません",
-          detail: "真珠はまっすぐ通し、その前か次のマスで曲がります",
-        };
+    const neighbors = puzzleState.flatMap(
+      function getThreadNeighbor(state, edge) {
+        const cells = getPearlLoopEdgeCells(pearlLoopTutorialBoard, edge);
+        return state === "thread" && cells.includes(brokenCell) ? cells : [];
+      },
+    );
+    return {
+      headline: describeBrokenPearl(puzzleState, brokenCell),
+      cells: neighbors,
+    };
   }
-  return prematureLoops.some(({ reason }) => reason === "missed-pearl")
-    ? {
-        headline: "全部の真珠を通る前に、輪が閉じています",
-        detail: "赤い糸を1本消して、ほかの真珠へつなげます",
-      }
+  const missingLoop = prematureLoops.find(
+    ({ reason }) => reason === "missed-pearl",
+  );
+  return missingLoop === undefined
+    ? { headline: "輪につながっていない糸が残っています", cells: [] }
     : {
-        headline: "輪の外に糸が残っています",
-        detail: "輪につながらない糸を消します",
+        headline: "全部の真珠を通る前に輪が閉じています",
+        cells: missingLoop.cells,
       };
+}
+
+/** 違反を直すために押す境目。違反のそばの、答えに無い糸を選ぶ。 */
+export function findPearlLoopTutorialViolationFixEdge(
+  situation: PearlLoopTutorialSituation,
+  state: PearlLoopTutorialBoardState,
+): number | null {
+  const { puzzleState } = state.session;
+  const { cells } = findVisibleViolation(situation, state);
+  return (
+    findOffSolutionThread(puzzleState, cells) ??
+    findOffSolutionThread(puzzleState)
+  );
 }
 
 function createBoardState(
   edgeStates: PearlLoopEdgeStates | null,
 ): PearlLoopTutorialBoardState {
   const session = createPearlLoopSession({ board: pearlLoopTutorialBoard }, 0);
+  const puzzleState = edgeStates ?? session.puzzleState;
   return {
-    session: { ...session, puzzleState: edgeStates ?? session.puzzleState },
+    session: { ...session, puzzleState },
+    stepStart: puzzleState,
+    offStep: false,
+    offStepCount: 0,
+    returned: true,
+    violationCount: 0,
   };
 }
 
@@ -382,31 +634,40 @@ export const pearlLoopTutorial: Tutorial<
   PearlLoopTutorialAction
 > = {
   intro: {
-    purpose: "真珠に糸を通して、1つの首飾りを作るパズルです",
-    goalCaption: "全部の真珠を通る、1つの輪を作ります",
+    purpose: "真珠に糸を通して1つの首飾りを作るパズルです",
+    goalCaption: "全部の真珠を通る1つの輪を作ります",
   },
   rules: [
-    { id: "black", label: "黒い真珠では曲がり、その前と次はまっすぐ" },
-    { id: "white", label: "白い真珠はまっすぐ通し、すぐ前か次で曲がる" },
-    { id: "loop", label: "糸は枝分かれせず、全部で1つの輪になる" },
+    {
+      id: "black",
+      label: "黒い真珠で曲げて、すぐ前と次はまっすぐ通す",
+    },
+    {
+      id: "white",
+      label: "白い真珠はまっすぐ通して、すぐ前か次で曲げる",
+    },
+    { id: "loop", label: "枝分かれの無い1つの輪で、全部の真珠を通る" },
   ],
   steps,
   freePlay: {
-    headline: "残りの糸を引いて、1つの輪にします",
-    detail: "右の黒い真珠が、どちらへ曲がれるかを見ます",
+    headline: "残りの糸を引いて1つの輪にします",
+    detail: "真珠を1つずつ見て\n通し方が決まる所から引きます",
   },
   completion: {
     home: {
       headline: "首飾りができました",
-      detail: "本番では盤面が広くなり、真珠も増えます",
+      detail: "レベル1も同じ決まりと読み方で解けます",
     },
     play: {
       headline: "首飾りができました",
-      detail: "同じ読み方で、プレイ中の盤面も進められます",
+      detail: "プレイ中の盤面も同じ読み方で進められます",
     },
   },
   start: () => createBoardState(null),
   goal: () => createBoardState(solution),
   perform: performPearlLoopTutorialAction,
-  describeViolation: describePearlLoopTutorialViolation,
+  describeViolation: (situation, state) => ({
+    headline: findVisibleViolation(situation, state).headline,
+    detail: FIX_DETAIL,
+  }),
 };

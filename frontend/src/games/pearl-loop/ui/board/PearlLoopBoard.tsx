@@ -1,5 +1,4 @@
 import {
-  type CSSProperties,
   type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
   type PointerEvent as ReactPointerEvent,
@@ -9,6 +8,10 @@ import {
   useState,
 } from "react";
 
+import {
+  getTutorialSpotlightAreaColorStyle,
+  TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE,
+} from "@/components/TutorialSpotlight";
 import { PEARL_LOOP_DISPLAY_NAME } from "@/games/pearl-loop/display-name";
 import type { PearlLoopBoard as PearlLoopBoardState } from "@/games/pearl-loop/puzzle/board";
 import type { PearlLoopEdgeStates } from "@/games/pearl-loop/puzzle/edge-state";
@@ -23,6 +26,7 @@ import {
   type BoardPoint,
   findNearestCell,
   findPressedEdge,
+  getCellCenter,
   getEdgeCenter,
   INPUT_REACH,
   toBoardPoint,
@@ -42,7 +46,10 @@ import {
   PearlLoopFigure,
   type PearlLoopFigureStage,
 } from "@/games/pearl-loop/ui/board/PearlLoopBoard/PearlLoopFigure";
-import { necklaceColorStyle } from "@/games/pearl-loop/ui/necklace-colors";
+import {
+  necklaceColorStyle,
+  necklaceColors,
+} from "@/games/pearl-loop/ui/necklace-colors";
 
 /** `clearing` は、盤面の輪を首飾りの形へ動かすクリア演出の途中。 */
 export type PearlLoopBoardStage = PearlLoopFigureStage | "clearing";
@@ -59,6 +66,10 @@ type PearlLoopBoardProps = {
   interactionDisabled: boolean;
   /** キーは辺の番号。マスの半分の大きさの正方形を、境目の真ん中に合わせて置く。 */
   edgeOverlays?: ReadonlyMap<number, ReactNode>;
+  /** キーはマスの番号。マスの全体に重ねて置く。 */
+  cellOverlays?: ReadonlyMap<number, ReactNode>;
+  /** チュートリアルの覆いを、盤面の範囲に掛ける。 */
+  spotlightArea?: boolean;
   onTapEdge: (edge: number) => void;
   onCycleEdge: (edge: number) => void;
   onBeginStroke: (cell: number) => void;
@@ -107,6 +118,8 @@ export function PearlLoopBoard({
   animatesLooseThread = true,
   interactionDisabled,
   edgeOverlays,
+  cellOverlays,
+  spotlightArea = false,
   onTapEdge,
   onCycleEdge,
   onBeginStroke,
@@ -308,12 +321,38 @@ export function PearlLoopBoard({
     }
   }
 
+  function renderOverlay(
+    key: string,
+    center: BoardPoint,
+    side: number,
+    overlay: ReactNode,
+  ) {
+    return (
+      <span
+        key={key}
+        className="pointer-events-none absolute -translate-1/2 rounded-md"
+        style={{
+          left: toPercent(center.x + BOARD_MARGIN, width),
+          top: toPercent(center.y + BOARD_MARGIN, height),
+          width: toPercent(side, width),
+          height: toPercent(side, height),
+        }}
+      >
+        {overlay}
+      </span>
+    );
+  }
+
   return (
     <div
       role="group"
       aria-label={`${PEARL_LOOP_DISPLAY_NAME}盤面 ${board.rows}行${board.columns}列`}
-      className="relative size-full"
-      style={necklaceColorStyle}
+      {...(spotlightArea && { [TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE]: "" })}
+      className="relative size-full rounded-md"
+      style={{
+        ...necklaceColorStyle,
+        ...getTutorialSpotlightAreaColorStyle(necklaceColors.cloth),
+      }}
       onKeyDown={handleKeyDown}
     >
       <PearlLoopFigure
@@ -353,24 +392,17 @@ export function PearlLoopBoard({
         onLostPointerCapture={handlePointerInterrupted}
         onContextMenu={(event) => event.preventDefault()}
       />
-      {[...(edgeOverlays ?? [])].map(function renderOverlay([edge, overlay]) {
-        const center = getEdgeCenter(board, edge);
-        const style: CSSProperties = {
-          left: toPercent(center.x + BOARD_MARGIN, width),
-          top: toPercent(center.y + BOARD_MARGIN, height),
-          width: toPercent(EDGE_OVERLAY_SIDE, width),
-          height: toPercent(EDGE_OVERLAY_SIDE, height),
-        };
-        return (
-          <span
-            key={edge}
-            className="pointer-events-none absolute -translate-1/2"
-            style={style}
-          >
-            {overlay}
-          </span>
-        );
-      })}
+      {[...(cellOverlays ?? [])].map(([cell, overlay]) =>
+        renderOverlay(`cell-${cell}`, getCellCenter(board, cell), 1, overlay),
+      )}
+      {[...(edgeOverlays ?? [])].map(([edge, overlay]) =>
+        renderOverlay(
+          `edge-${edge}`,
+          getEdgeCenter(board, edge),
+          EDGE_OVERLAY_SIDE,
+          overlay,
+        ),
+      )}
     </div>
   );
 }

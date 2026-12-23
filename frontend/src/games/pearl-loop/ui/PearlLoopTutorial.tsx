@@ -14,18 +14,20 @@ import {
   type TutorialPlayStart,
   type TutorialStageBoardIntro,
 } from "@/components/TutorialOverlay";
+import { TutorialSpotlight } from "@/components/TutorialSpotlight";
 import pictogramSvg from "@/games/pearl-loop/assets/pictogram.svg?raw";
 import { PEARL_LOOP_DISPLAY_NAME } from "@/games/pearl-loop/display-name";
-import type { PearlLoopBoardOrigin } from "@/games/pearl-loop/play/use-pearl-loop-play";
+import type { PearlLoopEdgeStates } from "@/games/pearl-loop/puzzle/edge-state";
 import { listPearlLoopErasingEdges } from "@/games/pearl-loop/session/session";
 import {
   findPearlLoopTutorialHint,
+  findPearlLoopTutorialViolationFixEdge,
   getPearlLoopTutorialBoardStatus,
   getPearlLoopTutorialProgressRatio,
-  listPearlLoopTutorialCues,
   PEARL_LOOP_TUTORIAL_PROGRESS_STEP_COUNT,
   type PearlLoopTutorialAction,
   type PearlLoopTutorialBoardState,
+  type PearlLoopTutorialCellCue,
   type PearlLoopTutorialRuleId,
   pearlLoopTutorial,
   pearlLoopTutorialBoard,
@@ -47,6 +49,7 @@ import {
   getTutorialSituation,
   performTutorialAction,
   startTutorial,
+  type TutorialMessage,
   type TutorialPhase,
   type TutorialProgress,
 } from "@/games/tutorial";
@@ -70,6 +73,8 @@ const goalSituation = {
 };
 
 const VIOLATION_MESSAGE_DELAY_MS = 500;
+
+const NEXT_STEP_CUE_DELAY_MS = 900;
 
 const stageByPhase = {
   intro: "playing",
@@ -98,32 +103,53 @@ export function PearlLoopTutorial({
   const [progress, setProgress] = useState<PearlLoopTutorialProgress>(
     () => initialProgress ?? startTutorial(pearlLoopTutorial),
   );
-  const [boardOrigin, setBoardOrigin] =
-    useState<PearlLoopBoardOrigin>("returned");
-  const [settledViolationProgress, setSettledViolationProgress] =
-    useState<PearlLoopTutorialProgress | null>(null);
-  const [hintRequestedProgress, setHintRequestedProgress] =
-    useState<PearlLoopTutorialProgress | null>(null);
+  const [settledViolationCount, setSettledViolationCount] = useState(0);
+  const [hintedEdgeStates, setHintedEdgeStates] =
+    useState<PearlLoopEdgeStates | null>(null);
+  // 引き終えた糸の結果を見せる間は、一言と印を終えた手順のままにする。
+  const [shownStepIndex, setShownStepIndex] = useState(progress.stepIndex);
 
-  const { boardState, phase, violated } = progress;
+  const { boardState, phase, stepIndex, violated } = progress;
+  const { violationCount } = boardState;
+  const { puzzleState } = boardState.session;
   const situation = getTutorialSituation(pearlLoopTutorial, progress);
   const playing = phase === "playing";
   const celebrating = phase === "solved" || phase === "completed";
   const stage = stageByPhase[phase];
-  const hintRequestable = playing && situation.step === null;
+  const lingeringStep =
+    playing && shownStepIndex !== stepIndex
+      ? pearlLoopTutorial.steps[shownStepIndex]
+      : undefined;
+  const violationSettled = violated && settledViolationCount === violationCount;
+  const fixEdge =
+    playing && violationSettled
+      ? findPearlLoopTutorialViolationFixEdge(situation, boardState)
+      : null;
+  const hintRequestable =
+    playing &&
+    situation.step === null &&
+    lingeringStep === undefined &&
+    !violated;
   const hint =
-    hintRequestable && hintRequestedProgress === progress
+    hintRequestable && hintedEdgeStates === puzzleState
       ? findPearlLoopTutorialHint(boardState)
       : null;
-  const cues =
-    hint === null
-      ? listPearlLoopTutorialCues(situation, boardState)
-      : [hint.cue];
+  const guide =
+    playing && lingeringStep === undefined && fixEdge === null
+      ? (hint ?? situation.step)
+      : null;
+  const reasonCells = guide?.reasonCells ?? [];
+  const spotlitCells =
+    guide === null || reasonCells.length === 0
+      ? []
+      : [...guide.cues.map(({ cell }) => cell), ...reasonCells];
+  const pressedEdge = fixEdge ?? hint?.fixEdge ?? null;
+  const recallId = boardState.offStep ? boardState.offStepCount : null;
 
   usePearlLoopSoundEffects(
     pearlLoopTutorialBoard,
-    boardState.session.puzzleState,
-    boardOrigin,
+    puzzleState,
+    boardState.returned ? "returned" : "operated",
     gameProgressByPhase[phase],
   );
 
@@ -133,11 +159,22 @@ export function PearlLoopTutorial({
     }
     // なぞりが行き過ぎて戻る間の一瞬の違反で、一言がちらつかないようにする。
     const timer = window.setTimeout(
-      () => setSettledViolationProgress(progress),
+      () => setSettledViolationCount(violationCount),
       VIOLATION_MESSAGE_DELAY_MS,
     );
     return () => window.clearTimeout(timer);
-  }, [open, progress, violated]);
+  }, [open, violated, violationCount]);
+
+  useEffect(() => {
+    if (!open || shownStepIndex === stepIndex) {
+      return;
+    }
+    const timer = window.setTimeout(
+      () => setShownStepIndex(stepIndex),
+      NEXT_STEP_CUE_DELAY_MS,
+    );
+    return () => window.clearTimeout(timer);
+  }, [open, shownStepIndex, stepIndex]);
 
   const handleClearAnimationComplete = useCallback(() => {
     setProgress(completeTutorial);
@@ -145,16 +182,15 @@ export function PearlLoopTutorial({
 
   // 1回の指の動きで続けて届く操作を順に当てるので、描いたときの進み具合ではなく今の値から進める。
   function perform(action: PearlLoopTutorialAction): void {
-    setBoardOrigin(action.type === "cancel-stroke" ? "returned" : "operated");
     setProgress((current) =>
       performTutorialAction(pearlLoopTutorial, current, action),
     );
   }
 
   function restart(): void {
-    setBoardOrigin("returned");
-    setSettledViolationProgress(null);
-    setHintRequestedProgress(null);
+    setSettledViolationCount(0);
+    setHintedEdgeStates(null);
+    setShownStepIndex(0);
     setProgress(startTutorial(pearlLoopTutorial));
   }
 
@@ -181,29 +217,69 @@ export function PearlLoopTutorial({
       }
     : { entry: "play", onReturnToPlay: handleClose };
 
-  function renderCues(): Map<number, ReactNode> {
-    return new Map(
-      cues.map((cue) => [
-        cue.edge,
-        cue.kind === "mark" ? (
-          <TutorialCue
-            key={cue.edge}
-            kind="mark"
-            recallId={null}
-            ground="light"
-          />
-        ) : (
-          <TutorialCue
-            key={cue.edge}
-            kind="pointer"
-            placement="center"
-            swipe={cue.kind === "trace" ? cue.direction : undefined}
-            recallId={null}
-            ground="light"
-          />
-        ),
-      ]),
+  function getMessage(): TutorialMessage {
+    if (lingeringStep !== undefined) {
+      return lingeringStep.message;
+    }
+    if (boardState.offStep && situation.step !== null) {
+      return situation.step.offStepMessage;
+    }
+    return (
+      hint?.message ??
+      getTutorialMessage(pearlLoopTutorial, progress, {
+        entry: finish.entry,
+        violationSettled,
+      })
     );
+  }
+
+  function renderCue(cue: PearlLoopTutorialCellCue) {
+    return cue.kind === "mark" ? (
+      <TutorialCue kind="mark" recallId={recallId} ground="light" />
+    ) : (
+      <TutorialCue
+        kind="pointer"
+        placement="center"
+        swipe={cue.direction}
+        recallId={recallId}
+        ground="light"
+      />
+    );
+  }
+
+  function renderCellOverlays(): Map<number, ReactNode> {
+    const cues = guide?.cues ?? [];
+    const cells = new Set([...cues.map(({ cell }) => cell), ...spotlitCells]);
+    return new Map(
+      Array.from(cells, function renderCell(cell) {
+        const cue = cues.find((candidate) => candidate.cell === cell);
+        return [
+          cell,
+          <>
+            <TutorialSpotlight
+              active={spotlitCells.includes(cell)}
+              className="inset-0"
+            />
+            {cue && renderCue(cue)}
+          </>,
+        ];
+      }),
+    );
+  }
+
+  function renderEdgeOverlays(edge: number): Map<number, ReactNode> {
+    return new Map([
+      [
+        edge,
+        <TutorialCue
+          key={edge}
+          kind="pointer"
+          placement="center"
+          recallId={null}
+          ground="light"
+        />,
+      ],
+    ]);
   }
 
   function renderBoard({
@@ -211,9 +287,10 @@ export function PearlLoopTutorial({
     playing: introPlaying,
     onSceneEnd,
   }: TutorialStageBoardIntro) {
+    const guiding = playing && scene === null;
     return (
       <div
-        className="relative aspect-(--board-aspect-ratio) w-[min(100cqw,100cqh*var(--board-aspect-ratio),24rem)]"
+        className="relative aspect-(--board-aspect-ratio) w-[min(100cqw,100cqh*var(--board-aspect-ratio),28rem)]"
         style={boardStyle}
       >
         <TutorialCrossFadeIntroScene
@@ -222,21 +299,27 @@ export function PearlLoopTutorial({
           onSceneEnd={onSceneEnd}
         >
           {function renderScene(showsGoal) {
-            const shown = showsGoal ? pearlLoopTutorial.goal() : boardState;
+            const { session } = showsGoal
+              ? pearlLoopTutorial.goal()
+              : boardState;
             return (
               <PearlLoopBoard
                 board={pearlLoopTutorialBoard}
-                edgeStates={shown.session.puzzleState}
+                edgeStates={session.puzzleState}
                 status={getPearlLoopTutorialBoardStatus(
                   showsGoal ? goalSituation : situation,
-                  shown,
+                  session.puzzleState,
                 )}
                 stage={showsGoal ? "finished-loop" : stage}
-                erasingEdges={listPearlLoopErasingEdges(shown.session)}
+                erasingEdges={listPearlLoopErasingEdges(session)}
                 interactionDisabled={!playing}
+                cellOverlays={guiding ? renderCellOverlays() : undefined}
                 edgeOverlays={
-                  playing && scene === null ? renderCues() : undefined
+                  guiding && pressedEdge !== null
+                    ? renderEdgeOverlays(pressedEdge)
+                    : undefined
                 }
+                spotlightArea={guiding && spotlitCells.length > 0}
                 onTapEdge={(edge) => perform({ type: "tap", edge })}
                 onCycleEdge={(edge) => perform({ type: "cycle", edge })}
                 onBeginStroke={(cell) =>
@@ -266,14 +349,9 @@ export function PearlLoopTutorial({
       background={<PearlLoopGround />}
       intro={pearlLoopTutorial.intro}
       recap={pearlLoopTutorial.rules.map(({ label }) => label)}
-      message={
-        hint?.message ??
-        getTutorialMessage(pearlLoopTutorial, progress, {
-          entry: finish.entry,
-          violationSettled: settledViolationProgress === progress,
-        })
-      }
+      message={getMessage()}
       phase={phase}
+      spotlighting={playing && spotlitCells.length > 0}
       progress={celebrating ? 1 : getPearlLoopTutorialProgressRatio(boardState)}
       progressStepCount={PEARL_LOOP_TUTORIAL_PROGRESS_STEP_COUNT}
       finish={finish}
@@ -285,7 +363,7 @@ export function PearlLoopTutorial({
       )}
       onRequestHint={
         hintRequestable && hint === null
-          ? () => setHintRequestedProgress(progress)
+          ? () => setHintedEdgeStates(puzzleState)
           : null
       }
       onClose={handleClose}

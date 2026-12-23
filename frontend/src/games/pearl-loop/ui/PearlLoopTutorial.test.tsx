@@ -6,10 +6,16 @@ import {
   screen,
 } from "@testing-library/react";
 
-import { parsePearlLoopThreads } from "@/games/pearl-loop/puzzle/thread-notation";
-import { pearlLoopTutorial } from "@/games/pearl-loop/tutorial/tutorial";
+import {
+  type PearlLoopTutorialAction,
+  pearlLoopTutorial,
+} from "@/games/pearl-loop/tutorial/tutorial";
 import { PearlLoopTutorial } from "@/games/pearl-loop/ui/PearlLoopTutorial";
-import { finishTutorialIntro, startTutorial } from "@/games/tutorial";
+import {
+  finishTutorialIntro,
+  performTutorialAction,
+  startTutorial,
+} from "@/games/tutorial";
 import { playSound, type SoundEffect } from "@/lib/audio/sound-effects";
 
 vi.mock("@/lib/audio/sound-effects", () => ({
@@ -20,30 +26,64 @@ vi.mock("@/lib/audio/sound-effects", () => ({
 }));
 
 const started = finishTutorialIntro(startTutorial(pearlLoopTutorial));
+
+function trace(...cells: readonly number[]): PearlLoopTutorialAction[] {
+  return [
+    { type: "begin-stroke", cell: cells[0]! },
+    ...cells.slice(1).map((cell) => ({ type: "move-stroke", cell }) as const),
+    { type: "end-stroke" },
+  ];
+}
+
+function performAll(
+  actions: readonly PearlLoopTutorialAction[],
+  progress = started,
+) {
+  return actions.reduce(
+    (current, action) =>
+      performTutorialAction(pearlLoopTutorial, current, action),
+    progress,
+  );
+}
+
+function createStepStart(stepIndex: number) {
+  return performAll(
+    pearlLoopTutorial.steps
+      .slice(0, stepIndex)
+      .flatMap(({ path }) => trace(...path)),
+  );
+}
+
 /** 手順を全部終えて、手を離した所。 */
-const handedOver = { ...started, stepIndex: pearlLoopTutorial.steps.length };
-const branching = {
-  ...handedOver,
-  earnedRuleIds: ["black", "white", "loop"],
-  violated: true,
-  boardState: {
-    session: {
-      ...handedOver.boardState.session,
-      puzzleState: parsePearlLoopThreads([
-        "・・・・・",
-        "・╷・・・",
-        "╶┼╴・・",
-        "・╵・・・",
-      ]),
-    },
-  },
-} as const;
+const handedOver = createStepStart(pearlLoopTutorial.steps.length);
+const branching = performAll(trace(13, 19), handedOver);
 const completed = { ...started, phase: "completed" } as const;
 
 afterEach(() => {
   cleanup();
   vi.mocked(playSound).mockClear();
 });
+
+/** 文節で分けて描くので、文を1つにつないで探す。 */
+function queryHeadline({ headline }: { headline: string }): Element | null {
+  const text = headline.replaceAll("\n", "");
+  return (
+    Array.from(document.querySelectorAll("[role=dialog] *")).find(
+      (element) => element.textContent?.replaceAll("\n", "") === text,
+    ) ?? null
+  );
+}
+
+function countCues() {
+  return {
+    marks: document.querySelectorAll("[data-tutorial-cue='mark']").length,
+    pointers: document.querySelectorAll("[data-tutorial-cue='pointer']").length,
+  };
+}
+
+function focusCell(cell: number) {
+  fireEvent.focus(document.querySelector(`[data-cell="${cell}"]`)!);
+}
 
 /** 盤面にフォーカスがあるマスから、矢印の向きへ操作する。 */
 function pressArrow(key: "ArrowRight" | "ArrowDown", shiftKey: boolean) {
@@ -70,38 +110,85 @@ describe("PearlLoopTutorial", () => {
     expect(purpose).toBeTruthy();
   });
 
-  test("最初の手順で、黒い真珠の通し方を言うこと", () => {
-    render(
-      <PearlLoopTutorial open initialProgress={started} onClose={vi.fn()} />,
-    );
+  describe("最初の手順の場合", () => {
+    const [{ message, offStepMessage }] = pearlLoopTutorial.steps as [
+      (typeof pearlLoopTutorial.steps)[0],
+    ];
 
-    const headline = screen.getByText(
-      "黒い真珠では曲がり、その前と次はまっすぐ通します",
-    );
-
-    expect(headline).toBeTruthy();
-  });
-
-  describe("黒い真珠の通し方を教える手順の場合", () => {
     beforeEach(() => {
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
       render(
         <PearlLoopTutorial open initialProgress={started} onClose={vi.fn()} />,
       );
     });
 
-    test("糸を引いて真珠を通すと、本番と同じ音を鳴らすこと", () => {
-      pressArrow("ArrowRight", true);
-      pressArrow("ArrowDown", true);
-
-      expect(listPlayedNames()).toEqual(["line-drawn", "pearl-passed"]);
+    afterEach(() => {
+      vi.useRealTimers();
     });
 
-    test("手順に無い所を操作しても、盤面が変わらないので鳴らさないこと", () => {
-      pressArrow("ArrowRight", false);
-      pressArrow("ArrowDown", true);
+    test("糸の引き方を言い、引き始めるマスに指を、着くマスに印を出すこと", () => {
+      const headline = queryHeadline(message);
+
+      expect(headline).toBeTruthy();
+      expect(countCues()).toEqual({ marks: 2, pointers: 1 });
+    });
+
+    test("糸を引くと、本番と同じ音を鳴らすこと", () => {
+      focusCell(18);
+      pressArrow("ArrowRight", true);
+
+      expect(listPlayedNames()).toEqual(["line-drawn"]);
+    });
+
+    test("手順に無い糸は、鳴らさずに戻し、印を濃くし直して、することを言うこと", () => {
+      focusCell(0);
+      pressArrow("ArrowRight", true);
 
       expect(listPlayedNames()).toEqual([]);
+      expect(queryHeadline(offStepMessage)).toBeTruthy();
+      expect(
+        document.querySelectorAll("[data-tutorial-cue='recall']"),
+      ).toHaveLength(2);
     });
+
+    test("手順を終えると、引いた糸を見せてから、次の一言と印に替えること", () => {
+      const next = pearlLoopTutorial.steps[1]!.message;
+      focusCell(18);
+      pressArrow("ArrowRight", true);
+      pressArrow("ArrowRight", false);
+      pressArrow("ArrowDown", true);
+      const lingering = [queryHeadline(message), queryHeadline(next)];
+      const cuesWhileLingering = countCues();
+      act(() => {
+        vi.advanceTimersByTime(900);
+      });
+
+      expect(lingering[0]).toBeTruthy();
+      expect(lingering[1]).toBeNull();
+      expect(cuesWhileLingering).toEqual({ marks: 0, pointers: 0 });
+      expect(queryHeadline(next)).toBeTruthy();
+      expect(countCues()).toEqual({ marks: 1, pointers: 0 });
+    });
+  });
+
+  test("塞がった隣を見る手順で、真珠と塞がったマスを浮かび上がらせること", () => {
+    const stepIndex = 4;
+    render(
+      <PearlLoopTutorial
+        open
+        initialProgress={createStepStart(stepIndex)}
+        onClose={vi.fn()}
+      />,
+    );
+
+    const spotlights = screen
+      .getByRole("group", { name: /盤面/ })
+      .querySelectorAll("[data-tutorial-spotlight]");
+
+    expect(spotlights).toHaveLength(3);
+    expect(
+      queryHeadline(pearlLoopTutorial.steps[stepIndex]!.message),
+    ).toBeTruthy();
   });
 
   describe("手を離した後の場合", () => {
@@ -115,17 +202,23 @@ describe("PearlLoopTutorial", () => {
       );
     });
 
-    test("ヒントを押すと、次に糸を通せる所を言うこと", () => {
+    test("ヒントを求めるまで、印を出さないこと", () => {
+      const cues = countCues();
+
+      expect(cues).toEqual({ marks: 0, pointers: 0 });
+    });
+
+    test("ヒントを押すと、次に通し方が決まる真珠に印を付けること", () => {
       fireEvent.click(screen.getByRole("button", { name: "ヒント" }));
 
-      const headline = screen.getByText("次はここに糸を通せます");
+      const cues = countCues();
 
-      expect(headline).toBeTruthy();
+      expect(cues).toEqual({ marks: 1, pointers: 0 });
     });
   });
 
   describe("糸が枝分かれした直後の場合", () => {
-    const violationHeadline = "糸が枝分かれしています";
+    const violation = { headline: "糸が枝分かれしています" };
 
     beforeEach(() => {
       vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
@@ -142,15 +235,35 @@ describe("PearlLoopTutorial", () => {
       vi.useRealTimers();
     });
 
-    test("違反が続いてから、当たったルールの一言に替えること", () => {
-      const shownAtOnce = screen.queryByText(violationHeadline);
+    test("違反が続いてから、当たったルールの一言と、直す糸を押す指に替えること", () => {
+      const shownAtOnce = queryHeadline(violation);
       act(() => {
         vi.advanceTimersByTime(500);
       });
-      const shownAfterDelay = screen.queryByText(violationHeadline);
 
       expect(shownAtOnce).toBeNull();
-      expect(shownAfterDelay).toBeTruthy();
+      expect(queryHeadline(violation)).toBeTruthy();
+      expect(countCues()).toEqual({ marks: 1, pointers: 1 });
+    });
+
+    test("違反が残っている間は、触っても離しても、違反の一言を出したままにすること", () => {
+      act(() => {
+        vi.advanceTimersByTime(500);
+      });
+      const input = document.querySelector("[data-board-input]")!;
+      const touch = { pointerId: 1, isPrimary: true, pointerType: "touch" };
+      vi.spyOn(input, "getBoundingClientRect").mockReturnValue(
+        new DOMRect(0, 0, 280, 280),
+      );
+
+      fireEvent.pointerDown(input, { ...touch, clientX: 60, clientY: 60 });
+      fireEvent.pointerMove(input, { ...touch, clientX: 100, clientY: 60 });
+      const whileTracing = queryHeadline(violation);
+      fireEvent.pointerMove(input, { ...touch, clientX: 60, clientY: 60 });
+      fireEvent.pointerUp(input, { ...touch, clientX: 60, clientY: 60 });
+
+      expect(whileTracing).toBeTruthy();
+      expect(queryHeadline(violation)).toBeTruthy();
     });
   });
 
