@@ -147,25 +147,17 @@ describe("TutorialCue", () => {
   describe("滑る長さを渡した指さしの場合", () => {
     beforeEach(() => {
       render(
-        <TutorialCue
-          kind="pointer"
-          recallId={null}
-          swipe="up"
-          swipeDistance="5rem"
-        />,
+        <TutorialCue kind="pointer" recallId={null} swipe="up" swipeSpan={3} />,
       );
     });
 
-    test("指に、その向きへその長さだけ滑る量を持たせること", () => {
+    test("指に、その向きへ、印の枠その数分だけ滑る長さを持たせること", () => {
       const hand = document.querySelector<HTMLElement>(
         `[${TUTORIAL_CUE_HAND_ATTRIBUTE}]`,
       );
 
-      expect(hand?.style.getPropertyValue("--tutorial-swipe-x")).toBe(
-        "calc(5rem * 0)",
-      );
       expect(hand?.style.getPropertyValue("--tutorial-swipe-y")).toBe(
-        "calc(5rem * -1)",
+        "calc(3 * -100cqh)",
       );
     });
   });

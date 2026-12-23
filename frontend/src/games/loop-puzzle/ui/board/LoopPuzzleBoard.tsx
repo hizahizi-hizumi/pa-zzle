@@ -24,6 +24,7 @@ import type { LoopPuzzleCycleDirection } from "@/games/loop-puzzle/puzzle/transi
 import {
   BOARD_MARGIN,
   type BoardPoint,
+  DOT_OVERLAY_SIDE,
   findNearestDot,
   findPressedEdge,
   getDotPoint,
@@ -76,7 +77,6 @@ type LoopPuzzleBoardProps = {
 
 /** 点の間隔を 1 とした長さ。 */
 const EDGE_OVERLAY_SIDE = 0.5;
-const DOT_OVERLAY_SIDE = 0.56;
 
 const TOUCH_TARGET_MIN_PX = 44;
 

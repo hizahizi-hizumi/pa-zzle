@@ -40,8 +40,8 @@ import {
   loopPuzzleTutorialBoard,
 } from "@/games/loop-puzzle/tutorial/tutorial";
 import {
+  DOT_OVERLAY_SIDE,
   getBoardAspectRatio,
-  getBoardWidthShare,
 } from "@/games/loop-puzzle/ui/board/board-geometry";
 import { LoopPuzzleBoard } from "@/games/loop-puzzle/ui/board/LoopPuzzleBoard";
 import { STATE_MARK_DELAY_MS } from "@/games/loop-puzzle/ui/board/state-mark-timing";
@@ -65,9 +65,6 @@ import {
 const NEXT_STEP_DELAY_MS = 900;
 
 const IDLE_HINT_DELAY_MS = 6000;
-
-const boardAspectRatio = getBoardAspectRatio(loopPuzzleTutorialBoard);
-const boardWidth = `min(100cqw, 100cqh * ${boardAspectRatio}, 24rem)`;
 
 const soundProgressByPhase = {
   intro: "playing",
@@ -242,12 +239,12 @@ export function LoopPuzzleTutorial({
       }
     : { entry: "play", onReturnToPlay: handleClose };
 
-  /** 印を、隣の辺の印と離れる大きさの丸にする。 */
+  /** 印を、盤面が重ねる物に空けた所いっぱいの丸にする。 */
   function renderCue(
     cue: DistributiveOmit<ComponentProps<typeof TutorialCue>, "ground">,
   ): ReactNode {
     return (
-      <span key={cue.kind} className="absolute inset-[4%] rounded-full">
+      <span key={cue.kind} className="absolute inset-0 rounded-full">
         <TutorialCue {...cue} ground="dark" />
       </span>
     );
@@ -317,7 +314,7 @@ export function LoopPuzzleTutorial({
           kind: "pointer",
           placement: "center",
           swipe: "right",
-          swipeDistance: `calc(${boardWidth} * ${getBoardWidthShare(loopPuzzleTutorialBoard, remainingTargets.length)})`,
+          swipeSpan: remainingTargets.length / DOT_OVERLAY_SIDE,
           recallId,
         }),
       );
@@ -347,12 +344,11 @@ export function LoopPuzzleTutorial({
     onSceneEnd,
   }: TutorialStageBoardIntro) {
     const style = {
-      "--board-aspect-ratio": boardAspectRatio,
-      "--tutorial-board-width": boardWidth,
+      "--board-aspect-ratio": getBoardAspectRatio(loopPuzzleTutorialBoard),
     } as CSSProperties;
     return (
       <div
-        className="aspect-(--board-aspect-ratio) w-(--tutorial-board-width)"
+        className="aspect-(--board-aspect-ratio) w-[min(100cqw,100cqh*var(--board-aspect-ratio),24rem)]"
         style={style}
       >
         <TutorialCrossFadeIntroScene
