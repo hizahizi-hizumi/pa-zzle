@@ -10,6 +10,7 @@ import { useLidClosing } from "@/games/packing-puzzle/ui/board/clear/use-lid-clo
 import { PackingPuzzleBoard } from "@/games/packing-puzzle/ui/board/PackingPuzzleBoard";
 import { PackingPuzzleGround } from "@/games/packing-puzzle/ui/PackingPuzzleGround";
 import { PackingPuzzleResultScreen } from "@/games/packing-puzzle/ui/result/PackingPuzzleResultScreen";
+import { usePackingPuzzleSoundEffects } from "@/games/packing-puzzle/ui/use-packing-puzzle-sound-effects";
 import type {
   GamePlayScreenProps,
   RestartableGamePlayScreenProps,
@@ -49,6 +50,7 @@ export function PackingPuzzlePlay({
   onOpenDiagnostics,
   renderSettingsDialog,
 }: PackingPuzzlePlayProps) {
+  usePackingPuzzleSoundEffects(operation, progress);
   const lidClosing = useLidClosing(
     progress === "clearing",
     onClearAnimationComplete,

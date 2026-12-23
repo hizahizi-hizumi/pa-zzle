@@ -30,6 +30,8 @@ import { useLidClosing } from "@/games/packing-puzzle/ui/board/clear/use-lid-clo
 import { PackingPuzzleBoard } from "@/games/packing-puzzle/ui/board/PackingPuzzleBoard";
 import { PackingPuzzleGround } from "@/games/packing-puzzle/ui/PackingPuzzleGround";
 import { PackingPuzzleHowToPlayDialog } from "@/games/packing-puzzle/ui/PackingPuzzleHowToPlayDialog";
+import { usePackingPuzzleSoundEffects } from "@/games/packing-puzzle/ui/use-packing-puzzle-sound-effects";
+import type { GameProgress } from "@/games/play";
 import {
   completeTutorial,
   finishTutorialIntro,
@@ -37,6 +39,7 @@ import {
   getTutorialSituation,
   performTutorialAction,
   startTutorial,
+  type TutorialPhase,
   type TutorialProgress,
 } from "@/games/tutorial";
 
@@ -60,6 +63,13 @@ type Rejection = {
 };
 
 const goalState = packingPuzzleTutorial.goal();
+
+const soundProgressByPhase = {
+  intro: "playing",
+  playing: "playing",
+  solved: "clearing",
+  completed: "result",
+} as const satisfies Record<TutorialPhase, GameProgress>;
 
 export function PackingPuzzleTutorial({
   open,
@@ -85,6 +95,7 @@ export function PackingPuzzleTutorial({
   const handleClearAnimationComplete = useCallback(() => {
     setProgress(completeTutorial);
   }, []);
+  usePackingPuzzleSoundEffects(operation, soundProgressByPhase[progress.phase]);
   const lidClosing = useLidClosing(
     progress.phase === "solved",
     handleClearAnimationComplete,
