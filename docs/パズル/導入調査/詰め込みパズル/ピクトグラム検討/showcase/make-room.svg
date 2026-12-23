@@ -2,19 +2,21 @@
 <style>
 .pz-packing-puzzle-tin{stroke:var(--game-pictogram-strong)}.dark .pz-packing-puzzle-tin{stroke:#3b9092}.pz-packing-puzzle-stage{transform-box:view-box;transform-origin:60px 60px}.pz-packing-puzzle-l-turn{transform-box:view-box;transform-origin:49px 49px}.pz-packing-puzzle-l-drop{opacity:0}.pz-packing-puzzle-j-turn{transform-box:view-box;transform-origin:82px 60px}.pz-packing-puzzle-j-drop{opacity:0}.pz-packing-puzzle-s-turn{transform-box:view-box;transform-origin:49px 71px}.pz-packing-puzzle-s-drop{opacity:0}
 @media (prefers-reduced-motion: no-preference){
-[data-pictogram-motion="play"] .pz-packing-puzzle-j-move{animation:pz-packing-puzzle-j-move 4700ms linear infinite}
-[data-pictogram-motion="play"] .pz-packing-puzzle-j-turn{animation:pz-packing-puzzle-j-turn 4700ms linear infinite}
-[data-pictogram-motion="play"] .pz-packing-puzzle-j-drop{animation:pz-packing-puzzle-j-drop 4700ms linear infinite}
-[data-pictogram-motion="play"] .pz-packing-puzzle-s-move{animation:pz-packing-puzzle-s-move 4700ms linear infinite}
-[data-pictogram-motion="play"] .pz-packing-puzzle-s-drop{animation:pz-packing-puzzle-s-drop 4700ms linear infinite}
-[data-pictogram-motion="play"] .pz-packing-puzzle-stage{animation:pz-packing-puzzle-stage 4700ms linear infinite}
+[data-pictogram-motion="play"] .pz-packing-puzzle-j-move{animation:pz-packing-puzzle-j-move 4600ms linear infinite}
+[data-pictogram-motion="play"] .pz-packing-puzzle-j-turn{animation:pz-packing-puzzle-j-turn 4600ms linear infinite}
+[data-pictogram-motion="play"] .pz-packing-puzzle-j-drop{animation:pz-packing-puzzle-j-drop 4600ms linear infinite}
+[data-pictogram-motion="play"] .pz-packing-puzzle-s-move{animation:pz-packing-puzzle-s-move 4600ms linear infinite}
+[data-pictogram-motion="play"] .pz-packing-puzzle-s-turn{animation:pz-packing-puzzle-s-turn 4600ms linear infinite}
+[data-pictogram-motion="play"] .pz-packing-puzzle-s-drop{animation:pz-packing-puzzle-s-drop 4600ms linear infinite}
+[data-pictogram-motion="play"] .pz-packing-puzzle-stage{animation:pz-packing-puzzle-stage 4600ms linear infinite}
 }
-@keyframes pz-packing-puzzle-j-move{0%,7.447%{transform:translate(-11px, 11px);animation-timing-function:cubic-bezier(.4, 0, .2, 1)}12.766%{transform:translate(-11px, -1px);animation-timing-function:cubic-bezier(.4, 0, .2, 1)}25.532%,26.383%{transform:translate(0px, -6px);animation-timing-function:cubic-bezier(.4, 0, .2, 1)}30.213%,100%{transform:translate(0px, 0px)}}
-@keyframes pz-packing-puzzle-j-turn{0%,7.447%{transform:rotate(-90deg) scale(1);animation-timing-function:cubic-bezier(.4, 0, .2, 1)}12.766%{transform:rotate(-90deg) scale(1.08);animation-timing-function:cubic-bezier(.4, 0, .2, 1)}25.532%,26.383%{transform:rotate(0deg) scale(1.08);animation-timing-function:cubic-bezier(.4, 0, .2, 1)}30.213%,100%{transform:rotate(0deg) scale(1)}}
-@keyframes pz-packing-puzzle-j-drop{0%,7.447%{opacity:0;transform:translate(0px, 0px);animation-timing-function:cubic-bezier(.4, 0, .2, 1)}12.766%,26.383%{opacity:1;transform:translate(4px, 6px);animation-timing-function:cubic-bezier(.4, 0, .2, 1)}30.213%,100%{opacity:0;transform:translate(0px, 0px)}}
-@keyframes pz-packing-puzzle-s-move{0%,34.043%{transform:translate(0px, -80px);animation-timing-function:cubic-bezier(.4, 0, .2, 1)}52.128%,100%{transform:translate(0px, 0px)}}
-@keyframes pz-packing-puzzle-s-drop{0%,34.043%{opacity:1;transform:translate(4px, 6px);animation-timing-function:cubic-bezier(.4, 0, .2, 1)}52.128%,100%{opacity:0;transform:translate(0px, 0px)}}
-@keyframes pz-packing-puzzle-stage{0%,37.234%{transform:translate(0px, 22.5px) scale(.74);animation-timing-function:cubic-bezier(.4, 0, .2, 1)}58.511%,100%{transform:none}}
+@keyframes pz-packing-puzzle-j-move{0%,7.609%{transform:translate(-11px, 11px);animation-timing-function:cubic-bezier(.4, 0, .2, 1)}13.043%{transform:translate(-11px, -1px);animation-timing-function:cubic-bezier(.4, 0, .2, 1)}26.087%,26.957%{transform:translate(0px, -6px);animation-timing-function:cubic-bezier(.4, 0, .2, 1)}30.87%,100%{transform:translate(0px, 0px)}}
+@keyframes pz-packing-puzzle-j-turn{0%,7.609%{transform:rotate(-90deg) scale(1);animation-timing-function:cubic-bezier(.4, 0, .2, 1)}13.043%{transform:rotate(-90deg) scale(1.08);animation-timing-function:cubic-bezier(.4, 0, .2, 1)}26.087%,26.957%{transform:rotate(0deg) scale(1.08);animation-timing-function:cubic-bezier(.4, 0, .2, 1)}30.87%,100%{transform:rotate(0deg) scale(1)}}
+@keyframes pz-packing-puzzle-j-drop{0%,7.609%{opacity:0;transform:translate(0px, 0px);animation-timing-function:cubic-bezier(.4, 0, .2, 1)}13.043%,26.957%{opacity:1;transform:translate(4px, 6px);animation-timing-function:cubic-bezier(.4, 0, .2, 1)}30.87%,100%{opacity:0;transform:translate(0px, 0px)}}
+@keyframes pz-packing-puzzle-s-move{0%,34.348%{transform:translate(0px, -80px);animation-timing-function:cubic-bezier(.4, 0, .2, 1)}49.565%,100%{transform:translate(0px, 0px)}}
+@keyframes pz-packing-puzzle-s-turn{0%,34.348%{transform:rotate(0deg) scale(1);animation-timing-function:cubic-bezier(.4, 0, .2, 1)}49.565%,52.174%{transform:rotate(0deg) scale(1.12);animation-timing-function:cubic-bezier(.5, 0, .8, .6)}55.217%,100%{transform:rotate(0deg) scale(1)}}
+@keyframes pz-packing-puzzle-s-drop{0%,52.174%{opacity:1;transform:translate(4px, 6px);animation-timing-function:cubic-bezier(.5, 0, .8, .6)}55.217%,100%{opacity:0;transform:translate(0px, 0px)}}
+@keyframes pz-packing-puzzle-stage{0%,34.348%{transform:translate(0px, 22.5px) scale(.74);animation-timing-function:cubic-bezier(.4, 0, .2, 1)}49.565%,100%{transform:none}}
 </style>
 <g class="pz-packing-puzzle-stage">
 <rect x="10" y="21" width="100" height="78" rx="11" fill="#fffaf0"/>
