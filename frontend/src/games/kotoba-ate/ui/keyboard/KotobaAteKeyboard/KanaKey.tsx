@@ -31,7 +31,11 @@ export function KanaKey({ kana, kanaMarks, disabled, onPress }: KanaKeyProps) {
   const [sharedMark] = formMarks.size === 1 ? formMarks : [];
   const keySurface = getAppearance(sharedMark).surface;
 
-  function renderKana(form: KotobaAteKana, className: string) {
+  function renderKana(
+    form: KotobaAteKana,
+    className: string,
+    discKanaClassName: string,
+  ) {
     const mark = kanaMarks.get(form);
     const appearance = getAppearance(mark);
     return (
@@ -43,12 +47,14 @@ export function KanaKey({ kana, kanaMarks, disabled, onPress }: KanaKeyProps) {
           appearance.kana,
           className,
           mark === undefined && form !== kana && "text-[#62666d]",
+          appearance.disc && discKanaClassName,
         )}
       >
         {appearance.disc ? (
           <span
             className={cn(
-              "absolute inset-y-0 aspect-square rounded-full",
+              // 「ぽ」のように幅のある字の濁点・半濁点も収まる大きさ。
+              "absolute size-[1.38em] rounded-full",
               appearance.disc,
             )}
           />
@@ -72,11 +78,19 @@ export function KanaKey({ kana, kanaMarks, disabled, onPress }: KanaKeyProps) {
       )}
       {...createTouchDownHandlers(() => onPress(kana))}
     >
-      {renderKana(kana, "h-[54%] w-[1.625rem] font-bold text-[1.0625rem]")}
+      {renderKana(
+        kana,
+        "h-[54%] w-[1.625rem] font-bold text-[1.0625rem]",
+        "text-[1rem]",
+      )}
       {otherForms.length > 0 ? (
         <span className="flex h-[38%] gap-px">
           {otherForms.map((form) =>
-            renderKana(form, "w-[0.9375rem] font-semibold text-[0.8125rem]"),
+            renderKana(
+              form,
+              "w-[0.9375rem] font-semibold text-[0.8125rem]",
+              "text-[0.71875rem]",
+            ),
           )}
         </span>
       ) : null}

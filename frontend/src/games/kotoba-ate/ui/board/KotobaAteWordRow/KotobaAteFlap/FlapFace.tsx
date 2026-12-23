@@ -46,6 +46,8 @@ export function FlapFace({
           "relative",
           appearance?.kana ?? "text-[#f4f1e8]",
           tentative && "opacity-45",
+          // 「ぽ」のように幅のある字の濁点・半濁点も丸に収まる大きさ。
+          appearance?.disc && "text-[0.9em]",
           // 書体の小さい文字は1文字だけだと元の文字と見分けにくいので、さらに小さく、下に寄せる。
           isSmallKotobaAteKana(kana) && "translate-y-[16%] text-[0.76em]",
         )}
