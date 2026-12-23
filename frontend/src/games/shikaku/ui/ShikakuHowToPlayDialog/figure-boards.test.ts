@@ -30,7 +30,7 @@ describe("ゴールの盤面", () => {
     expect(countSolutions(goalBoard)).toBe(1);
   });
 
-  test("どの四角も、それまでに切った四角を除くと、置き方が1つに決まること", () => {
+  test("どの四角も、それまでに引いた四角を除くと、置き方が1つに決まること", () => {
     const cellIndices = goalBoard.clues.map((_, cellIndex) => cellIndex);
     const placements = cellIndices.flatMap((start) =>
       cellIndices.flatMap((end) => {

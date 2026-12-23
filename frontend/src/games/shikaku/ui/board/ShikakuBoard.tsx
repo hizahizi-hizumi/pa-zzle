@@ -1,5 +1,4 @@
 import {
-  type CSSProperties,
   type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
   type PointerEvent as ReactPointerEvent,
@@ -20,7 +19,7 @@ import {
   type ShikakuBoard as ShikakuBoardState,
   type ShikakuRectangle,
 } from "@/games/shikaku/puzzle/board";
-import type { ShikakuDrawnRectangle } from "@/games/shikaku/puzzle/wrapping";
+import type { ShikakuDrawnRectangle } from "@/games/shikaku/puzzle/rooms";
 import {
   CELL_UNIT,
   findTracedCellIndex,
@@ -32,29 +31,21 @@ import {
   shikakuArrowKeys,
   shikakuRemoveKeys,
 } from "@/games/shikaku/ui/board/keyboard-input";
-import { ShikakuBlocks } from "@/games/shikaku/ui/board/ShikakuBoard/ShikakuBlocks";
+import { ShikakuBlueprint } from "@/games/shikaku/ui/board/ShikakuBoard/ShikakuBlueprint";
 import { ShikakuCell } from "@/games/shikaku/ui/board/ShikakuBoard/ShikakuCell";
 import { ShikakuClues } from "@/games/shikaku/ui/board/ShikakuBoard/ShikakuClues";
 import { ShikakuDraft } from "@/games/shikaku/ui/board/ShikakuBoard/ShikakuDraft";
 import { ShikakuDraftFrame } from "@/games/shikaku/ui/board/ShikakuBoard/ShikakuDraftFrame";
+import { ShikakuErasing } from "@/games/shikaku/ui/board/ShikakuBoard/ShikakuErasing";
 import { ShikakuPiece } from "@/games/shikaku/ui/board/ShikakuBoard/ShikakuPiece";
-import { ShikakuUnwrapping } from "@/games/shikaku/ui/board/ShikakuBoard/ShikakuUnwrapping";
-import { chocolateColorStyle } from "@/games/shikaku/ui/chocolate-colors";
-import {
-  TrialFinish,
-  TrialGround,
-  TrialPiece,
-} from "@/games/shikaku/ui/world-trial/TrialBoard";
-import type { TrialWorld } from "@/games/shikaku/ui/world-trial/trial-world";
+import { floorPlanColorStyle } from "@/games/shikaku/ui/floor-plan-colors";
 import { cn } from "@/lib/utils";
 
 type ShikakuBoardProps = {
   board: ShikakuBoardState;
-  /** 世界を選ぶための試作の見た目。 */
-  world?: TrialWorld;
   rectangles: readonly ShikakuDrawnRectangle[];
   interactionDisabled: boolean;
-  /** 箱に詰め終えた姿で描く。 */
+  /** 家になって明かりのついた姿で描く。 */
   completed?: boolean;
   /** キーはマスの番号。 */
   cellOverlays?: ReadonlyMap<number, ReactNode>;
@@ -83,12 +74,10 @@ type Draft = {
   cellSide: number;
 };
 
-type WrappedRectangle = ShikakuDrawnRectangle & { wrapIndex: number };
+type Room = ShikakuDrawnRectangle & { roomKind: number };
 
-function isWrapped(
-  rectangle: ShikakuDrawnRectangle,
-): rectangle is WrappedRectangle {
-  return rectangle.wrapIndex !== null;
+function isRoom(rectangle: ShikakuDrawnRectangle): rectangle is Room {
+  return rectangle.roomKind !== null;
 }
 
 function getRectangleKey({ top, left, height, width }: ShikakuRectangle) {
@@ -97,7 +86,6 @@ function getRectangleKey({ top, left, height, width }: ShikakuRectangle) {
 
 export function ShikakuBoard({
   board,
-  world,
   rectangles,
   interactionDisabled,
   completed = false,
@@ -117,17 +105,17 @@ export function ShikakuBoard({
   const [focusableCellIndex, setFocusableCellIndex] = useState(0);
   const [initialRectangles] = useState(rectangles);
   const [shown, setShown] = useState({ board, rectangles });
-  const [unwrapping, setUnwrapping] = useState<readonly WrappedRectangle[]>([]);
+  const [erasing, setErasing] = useState<readonly Room[]>([]);
 
   if (shown.board !== board || shown.rectangles !== rectangles) {
     const removed = shown.rectangles
-      .filter(isWrapped)
+      .filter(isRoom)
       .filter((rectangle) => !rectangles.includes(rectangle));
     setShown({ board, rectangles });
-    setUnwrapping(
+    setErasing(
       shown.board === board
         ? [
-            ...unwrapping.filter(
+            ...erasing.filter(
               (rectangle) =>
                 !removed.some((other) =>
                   areSameShikakuRectangles(rectangle, other),
@@ -337,16 +325,7 @@ export function ShikakuBoard({
         "relative isolate size-full select-none [-webkit-touch-callout:none]",
         touchLockCells === undefined ? "touch-none" : "touch-pan-y",
       )}
-      style={
-        {
-          ...chocolateColorStyle,
-          ...(world && {
-            "--chocolate-draft-line": world.draft.line,
-            "--chocolate-draft-edge": world.draft.edge,
-            "--trial-draft-wash": world.draft.wash,
-          }),
-        } as CSSProperties
-      }
+      style={floorPlanColorStyle}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
@@ -358,62 +337,42 @@ export function ShikakuBoard({
       {/* 縁に置いた指も、いちばん近い端のマスとして受ける。 */}
       <span
         aria-hidden="true"
-        className="absolute -inset-2.5 bg-(--chocolate-liner-paper)"
-        style={world?.rim}
+        className="absolute -inset-2.5 bg-(--floor-plan-paper)"
       />
-      {world ? (
-        <TrialGround board={board} world={world} />
-      ) : (
-        <svg
-          aria-hidden="true"
-          className="absolute inset-0 block size-full"
-          viewBox={`0 0 ${columns * CELL_UNIT} ${rows * CELL_UNIT}`}
-          preserveAspectRatio="none"
-        >
-          <rect
-            width={columns * CELL_UNIT}
-            height={rows * CELL_UNIT}
-            className="fill-(--chocolate-tray)"
-          />
-          <ShikakuBlocks
-            cells={clues.map((_, cellIndex) =>
-              getShikakuCellPosition(board, cellIndex),
-            )}
-            tone="chocolate"
-          />
-          <ShikakuClues board={board} area={boardArea} ground="chocolate" />
-        </svg>
-      )}
-      {(world ? [] : unwrapping).map((rectangle) => (
-        <ShikakuUnwrapping
-          key={getRectangleKey(rectangle)}
+      <svg
+        aria-hidden="true"
+        className="absolute inset-0 block size-full"
+        viewBox={`0 0 ${columns * CELL_UNIT} ${rows * CELL_UNIT}`}
+        preserveAspectRatio="none"
+      >
+        <ShikakuBlueprint board={board} />
+        <ShikakuClues board={board} area={boardArea} ground="blueprint" />
+      </svg>
+      {erasing.map((room) => (
+        <ShikakuErasing
+          key={getRectangleKey(room)}
           board={board}
-          rectangle={rectangle}
+          room={room}
           onFinished={() =>
-            setUnwrapping((current) =>
-              current.filter((other) => other !== rectangle),
-            )
+            setErasing((current) => current.filter((other) => other !== room))
           }
         />
       ))}
-      {rectangles.map((rectangle, index) => {
-        const pieceProps = {
-          board,
-          rectangle,
-          entering: !initialRectangles.includes(rectangle),
-          faded:
+      {rectangles.map((rectangle, index) => (
+        <ShikakuPiece
+          key={getRectangleKey(rectangle)}
+          board={board}
+          rectangle={rectangle}
+          entering={!initialRectangles.includes(rectangle)}
+          faded={
             draftRectangle !== null &&
             draftCoversSeveralCells &&
-            doShikakuRectanglesOverlap(rectangle, draftRectangle),
-          clearStep: clearSteps[index] ?? null,
-        };
-        const key = getRectangleKey(rectangle);
-        return world ? (
-          <TrialPiece key={key} world={world} {...pieceProps} />
-        ) : (
-          <ShikakuPiece key={key} {...pieceProps} />
-        );
-      })}
+            doShikakuRectanglesOverlap(rectangle, draftRectangle)
+          }
+          lit={completed}
+          clearStep={clearSteps[index] ?? null}
+        />
+      ))}
       <div
         className="absolute inset-0 grid"
         style={{
@@ -449,12 +408,11 @@ export function ShikakuBoard({
           style={getTouchLockStyle(board, cellIndex)}
         />
       ))}
-      {completed && world && <TrialFinish board={board} world={world} />}
-      {completed && !world && (
+      {completed && (
         <span
           aria-hidden="true"
-          data-clear-part="box"
-          className="pointer-events-none absolute -inset-2.5 border-10 border-t-(--chocolate-box-top) border-r-(--chocolate-box-right) border-b-(--chocolate-box-bottom) border-l-(--chocolate-box-left) inset-ring-2 inset-ring-(--chocolate-box-lining)"
+          data-clear-part="outer-wall"
+          className="pointer-events-none absolute -inset-2.5 border-10 border-(--floor-plan-wall)"
         />
       )}
       {outlinedRectangle && !draft && (

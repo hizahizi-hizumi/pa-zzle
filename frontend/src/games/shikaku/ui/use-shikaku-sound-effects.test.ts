@@ -4,7 +4,7 @@ import type { GameProgress } from "@/games/play";
 import type { ShikakuOperation } from "@/games/shikaku/play/use-shikaku-play";
 import {
   getClearFinishOffsetMs,
-  getClearStepPeakMs,
+  getClearStepLightMs,
 } from "@/games/shikaku/ui/board/clear/ShikakuClearAnimation";
 import { useShikakuSoundEffects } from "@/games/shikaku/ui/use-shikaku-sound-effects";
 import {
@@ -78,18 +78,18 @@ describe("useShikakuSoundEffects", () => {
     });
 
     const drawnCases = [
-      ["決まりに合う", 0, ["cut", "wrapped"]],
-      ["決まりに反した", null, ["cut"]],
+      ["決まりに合う", 0, ["walled", "furnished"]],
+      ["決まりに反した", null, ["walled"]],
     ] as const;
 
     test.each(drawnCases)(
-      "%s 四角を引くと、切る音と、包んだときだけ包む音を鳴らすこと",
-      (_, wrapIndex, expected) => {
+      "%s 四角を引くと、壁を引く音と、部屋になったときだけ家具を置く音を鳴らすこと",
+      (_, roomKind, expected) => {
         rerender({
           operation: {
             id: 1,
             type: "drawn",
-            rectangle: { ...rectangle, wrapIndex },
+            rectangle: { ...rectangle, roomKind },
           },
           progress: "playing",
         });
@@ -99,16 +99,16 @@ describe("useShikakuSoundEffects", () => {
     );
 
     const removedCases = [
-      ["包んだ四角を消すと、ほどける音", 0, "unwrapped"],
-      ["赤い四角を消すと、板をなぞる音", null, "traced"],
+      ["部屋を消すと、消しゴムの音", 0, "erased"],
+      ["赤い四角を消すと、なぞる音", null, "traced"],
     ] as const;
 
-    test.each(removedCases)("%sを鳴らすこと", (_, wrapIndex, expected) => {
+    test.each(removedCases)("%sを鳴らすこと", (_, roomKind, expected) => {
       rerender({
         operation: {
           id: 1,
           type: "removed",
-          rectangle: { ...rectangle, wrapIndex },
+          rectangle: { ...rectangle, roomKind },
         },
         progress: "playing",
       });
@@ -142,22 +142,22 @@ describe("useShikakuSoundEffects", () => {
       ]);
     });
 
-    test("クリアで、段ごとに高くなる音と、箱に詰まる音を演出に合わせて鳴らすこと", () => {
+    test("クリアで、段ごとに高くなる音と、玄関の戸が閉まる音を演出に合わせて鳴らすこと", () => {
       rerender({ operation: null, progress: "clearing" });
 
       expect(listPlayedSounds()).toEqual([
         {
-          name: "clear-step",
-          delayMs: getClearStepPeakMs(0),
+          name: "lit",
+          delayMs: getClearStepLightMs(0),
           playbackRate: 1,
         },
         {
-          name: "clear-step",
-          delayMs: getClearStepPeakMs(1),
+          name: "lit",
+          delayMs: getClearStepLightMs(1),
           playbackRate: 2 ** (2 / 12),
         },
         {
-          name: "boxed",
+          name: "housed",
           delayMs: getClearFinishOffsetMs(2),
           playbackRate: undefined,
         },
@@ -170,11 +170,11 @@ describe("useShikakuSoundEffects", () => {
       renderSoundEffects(true);
     });
 
-    test("クリアで、箱に詰まる音だけを鳴らすこと", () => {
+    test("クリアで、玄関の戸が閉まる音だけを鳴らすこと", () => {
       rerender({ operation: null, progress: "clearing" });
 
       expect(listPlayedSounds()).toEqual([
-        { name: "boxed", delayMs: undefined, playbackRate: undefined },
+        { name: "housed", delayMs: undefined, playbackRate: undefined },
       ]);
     });
   });

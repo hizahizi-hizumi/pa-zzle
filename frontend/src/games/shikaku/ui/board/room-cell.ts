@@ -2,16 +2,16 @@ import {
   listShikakuRectangleCellIndices,
   type ShikakuBoard,
 } from "@/games/shikaku/puzzle/board";
-import type { ShikakuDrawnRectangle } from "@/games/shikaku/puzzle/wrapping";
+import type { ShikakuDrawnRectangle } from "@/games/shikaku/puzzle/rooms";
 
-export function isWrappedShikakuCell(
+export function isShikakuRoomCell(
   board: Pick<ShikakuBoard, "columns">,
   rectangles: readonly ShikakuDrawnRectangle[],
   cellIndex: number,
 ): boolean {
   return rectangles.some(
     (rectangle) =>
-      rectangle.wrapIndex !== null &&
+      rectangle.roomKind !== null &&
       listShikakuRectangleCellIndices(board, rectangle).includes(cellIndex),
   );
 }

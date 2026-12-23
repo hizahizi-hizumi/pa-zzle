@@ -5,13 +5,13 @@ import { ShikakuStatusAnnouncement } from "@/games/shikaku/ui/ShikakuPlay/Shikak
 afterEach(cleanup);
 
 describe("ShikakuStatusAnnouncement", () => {
-  const wrapped = { top: 0, left: 0, height: 2, width: 3, wrapIndex: 0 };
-  const violating = { ...wrapped, wrapIndex: null };
+  const room = { top: 0, left: 0, height: 2, width: 3, roomKind: 0 };
+  const violating = { ...room, roomKind: null };
 
   const cases = [
     [
       "合う四角を引いた",
-      { id: 1, type: "drawn", rectangle: wrapped },
+      { id: 1, type: "drawn", rectangle: room },
       false,
       "2行3列の四角を引いた。数字とマスの数が合っている",
     ],
@@ -23,7 +23,7 @@ describe("ShikakuStatusAnnouncement", () => {
     ],
     [
       "四角を消した",
-      { id: 1, type: "removed", rectangle: wrapped },
+      { id: 1, type: "removed", rectangle: room },
       false,
       "2行3列の四角を消した",
     ],
@@ -41,7 +41,7 @@ describe("ShikakuStatusAnnouncement", () => {
     ],
     [
       "最後の四角を引いた",
-      { id: 1, type: "drawn", rectangle: wrapped },
+      { id: 1, type: "drawn", rectangle: room },
       true,
       "完成。余りなく切り分けた",
     ],

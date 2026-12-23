@@ -4,12 +4,12 @@ import { useReportHowToPlayExampleChange } from "@/components/HowToPlayExamplePa
 import { useHowToPlayExampleSelection } from "@/components/how-to-play-example-selection";
 import type { ShikakuOperation } from "@/games/shikaku/play/use-shikaku-play";
 import type { ShikakuRectangle } from "@/games/shikaku/puzzle/board";
+import type { ShikakuDrawnRectangle } from "@/games/shikaku/puzzle/rooms";
 import {
   drawShikakuRectangle,
   findRemovedShikakuRectangle,
   removeShikakuRectangleAt,
 } from "@/games/shikaku/puzzle/transitions";
-import type { ShikakuDrawnRectangle } from "@/games/shikaku/puzzle/wrapping";
 import {
   createShikakuExampleRectangles,
   isShikakuExampleChanged,
@@ -44,7 +44,7 @@ export function useTouchableExample(
   const [turned, setTurned] = useState(false);
   const reportChange = useReportHowToPlayExampleChange();
 
-  // 例は解き終える問題ではないので、余りなく切っても、クリア音は鳴らさない。
+  // 例は解き終える問題ではないので、余りなく切り分けても、クリア音は鳴らさない。
   const { playDraftSound } = useShikakuSoundEffects(operation, "playing", 0);
   // 本番の盤面は Esc で引くのをやめるので、引いている間を遊び方の層に知らせ、層の Esc で引くのをやめる。
   useHowToPlayExampleSelection(cancelDraft !== null, () => cancelDraft?.());

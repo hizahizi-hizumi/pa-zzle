@@ -15,7 +15,7 @@ function describeRectangle(rectangle: ShikakuRectangle | null): string {
 function describeOperation({ type, rectangle }: ShikakuOperation): string {
   switch (type) {
     case "drawn":
-      return `${describeRectangle(rectangle)}を引いた。${rectangle?.wrapIndex === null ? "決まりに反している" : "数字とマスの数が合っている"}`;
+      return `${describeRectangle(rectangle)}を引いた。${rectangle?.roomKind === null ? "決まりに反している" : "数字とマスの数が合っている"}`;
     case "removed":
       return `${describeRectangle(rectangle)}を消した`;
     case "undone":
