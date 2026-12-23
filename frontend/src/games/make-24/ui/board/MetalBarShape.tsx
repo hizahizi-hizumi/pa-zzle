@@ -2,13 +2,15 @@ import type { Make24BoardRect } from "@/games/make-24/ui/board/board-geometry";
 
 export type MetalBarTone = "silver" | "cold" | "hot" | "molten" | "gold";
 
+export type MetalBarSize = Pick<Make24BoardRect, "width" | "height">;
+
 type MetalBarShapeProps = {
-  size: Pick<Make24BoardRect, "width" | "height">;
+  size: MetalBarSize;
   tone: MetalBarTone;
 };
 
 /** 上の面のまわりに見える斜面の幅（盤面の幅に対する cqw）。 */
-const BEVEL = 3.4;
+export const METAL_BAR_BEVEL = 3.4;
 
 const CORNER_RADIUS = 1.6;
 
@@ -57,7 +59,7 @@ export function MetalBarShape({
   tone,
 }: MetalBarShapeProps) {
   const fills = toneFills[tone];
-  const bevel = BEVEL;
+  const bevel = METAL_BAR_BEVEL;
   const right = width - bevel;
   const bottom = height - bevel;
   return (
@@ -89,11 +91,6 @@ export function MetalBarShape({
         width={width - bevel * 2}
         height={height - bevel * 2}
         rx={CORNER_RADIUS / 2}
-      />
-      {/* 鋳肌の照り。数の読みやすさを変えないよう、字の無い左上の角だけに薄く入れる。 */}
-      <path
-        className="fill-white/20"
-        d={`M${bevel} ${bevel}H${width * 0.42}L${bevel} ${height * 0.5}Z`}
       />
     </svg>
   );
