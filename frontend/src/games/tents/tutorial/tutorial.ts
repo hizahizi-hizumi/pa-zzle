@@ -153,12 +153,18 @@ function describeViolation(
       detail: "テントは木の上下左右に張ります",
     };
   }
+  if (violations.sameTreeTentIndices.length > 0) {
+    return {
+      headline: "1本の木にテントが2つあります",
+      detail: "テントは木1本に1つだけ張ります",
+    };
+  }
   if (
     violations.overfilledRows.length > 0 ||
     violations.overfilledColumns.length > 0
   ) {
     return {
-      headline: "数字よりテントが多い列があります",
+      headline: "数字よりテントが多くなっています",
       detail: "赤い数字の行や列から、テントを減らします",
     };
   }

@@ -20,12 +20,15 @@ type TentsTerrain = Pick<TentsBoard, "size" | "squares">;
 export type TentsPair = { treeIndex: number; tentIndex: number };
 
 /**
+ * - `sameTreeTentIndices`: 1本の木にしか接しないテントのうち、同じ木に2つ以上あるもの。ほかの木にも接するテントは、
+ *   どの木のものかを考える所を先に教えないよう含めない。
  * - `blockedTreeIndices`: 上下左右がすべて草・木・盤の端で、テントを張る所の残っていない木。
  * - `unpairableTreeIndices`: テントの数が木の数に達しても、テントが足りない木。1つのテントを取り合う木は、どれも含む。
  */
 export type TentsRuleViolations = {
   touchingTentIndices: readonly number[];
   treelessTentIndices: readonly number[];
+  sameTreeTentIndices: readonly number[];
   blockedTreeIndices: readonly number[];
   unpairableTreeIndices: readonly number[];
   overfilledRows: readonly number[];
@@ -128,6 +131,39 @@ function findUnpairableTreeIndices(
   return [...unpairable].sort((left, right) => left - right);
 }
 
+function listAdjacentTreeIndices(
+  board: TentsTerrain,
+  tentIndex: number,
+): number[] {
+  return listTentsAdjacentIndices(board.size, tentIndex).filter((cellIndex) =>
+    isTentsTreeCell(board, cellIndex),
+  );
+}
+
+function findSameTreeTentIndices(
+  board: TentsBoard,
+  tentIndices: readonly number[],
+): number[] {
+  const onlyTreeByTent = new Map<number, number>();
+  for (const tentIndex of tentIndices) {
+    const [treeIndex, ...otherTrees] = listAdjacentTreeIndices(
+      board,
+      tentIndex,
+    );
+    if (treeIndex !== undefined && otherTrees.length === 0) {
+      onlyTreeByTent.set(tentIndex, treeIndex);
+    }
+  }
+  return Array.from(onlyTreeByTent).flatMap(([tentIndex, treeIndex]) =>
+    Array.from(onlyTreeByTent).some(
+      ([otherTent, otherTree]) =>
+        otherTent !== tentIndex && otherTree === treeIndex,
+    )
+      ? [tentIndex]
+      : [],
+  );
+}
+
 function isTreeBlocked(
   board: TentsBoard,
   placements: TentsPlacements,
@@ -178,11 +214,9 @@ export function findTentsRuleViolations(
       ),
     ),
     treelessTentIndices: tentIndices.filter(
-      (tentIndex) =>
-        !listTentsAdjacentIndices(board.size, tentIndex).some((cellIndex) =>
-          isTentsTreeCell(board, cellIndex),
-        ),
+      (tentIndex) => listAdjacentTreeIndices(board, tentIndex).length === 0,
     ),
+    sameTreeTentIndices: findSameTreeTentIndices(board, tentIndices),
     blockedTreeIndices: listTreeIndices(board).filter((treeIndex) =>
       isTreeBlocked(board, placements, treeIndex),
     ),

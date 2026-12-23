@@ -65,6 +65,7 @@ export type TentsSessionResult = {
 export type TentsCellViolation =
   | "touching"
   | "treeless"
+  | "same-tree"
   | "blocked"
   | "unpairable";
 
@@ -345,6 +346,7 @@ export function createTentsBoardView(
   const cellIndicesByViolation = {
     touching: violations.touchingTentIndices,
     treeless: violations.treelessTentIndices,
+    "same-tree": violations.sameTreeTentIndices,
     blocked: violations.blockedTreeIndices,
     unpairable: violations.unpairableTreeIndices,
   } as const satisfies Record<TentsCellViolation, readonly number[]>;

@@ -5,6 +5,7 @@ import {
 } from "@/games/problem-seed";
 import {
   countTentsByLine,
+  getTentsCellPosition,
   type TentsBoard,
   type TentsPlacement,
   type TentsPlacements,
@@ -52,6 +53,7 @@ function readPosition(
 const noViolations: TentsRuleViolations = {
   touchingTentIndices: [],
   treelessTentIndices: [],
+  sameTreeTentIndices: [],
   blockedTreeIndices: [],
   unpairableTreeIndices: [],
   overfilledRows: [],
@@ -83,7 +85,17 @@ describe("findTentsRuleViolations", () => {
     [
       "テントの数が木の数に達しても、1つのテントを取り合う木",
       rivalTreeRows,
-      { unpairableTreeIndices: [0, 2] },
+      { sameTreeTentIndices: [20, 22], unpairableTreeIndices: [0, 2] },
+    ],
+    [
+      "その木にしか接しないテントが2つある木",
+      ["T....", ".....", "T....", ".....", "ATA.."],
+      { sameTreeTentIndices: [20, 22] },
+    ],
+    [
+      "2つのテントの片方が、ほかの木にも接する木",
+      ["ATAT.", ".....", "T....", ".....", "....."],
+      {},
     ],
     [
       "テントの数が木の数に達する前に、1つのテントを取り合う木",
@@ -224,6 +236,9 @@ function judgeNaively({ board, placements }: Position): NaiveJudgement {
   const tents = cellIndices.filter(
     (cellIndex) => placements[cellIndex] === "tent",
   );
+  function isOnlyTree(tent: number, tree: number) {
+    return trees.every((other) => isAdjacent(tent, other) === (other === tree));
+  }
   const pairCount = countPairsNaively(trees, tents, isAdjacent);
   const rows = board.rowTentCounts.map((expected, row) =>
     compare(expected, (cellIndex) => Math.floor(cellIndex / size) === row),
@@ -240,6 +255,13 @@ function judgeNaively({ board, placements }: Position): NaiveJudgement {
       touchingTentIndices,
       treelessTentIndices: tents.filter(
         (tent) => !trees.some((tree) => isAdjacent(tent, tree)),
+      ),
+      sameTreeTentIndices: tents.filter((tent) =>
+        trees.some(
+          (tree) =>
+            isOnlyTree(tent, tree) &&
+            tents.some((other) => other !== tent && isOnlyTree(other, tree)),
+        ),
       ),
       blockedTreeIndices: trees.filter((tree) =>
         cellIndices
@@ -438,7 +460,12 @@ describe("答えの置き方の判定", () => {
     );
 
     function isAdjacentPair({ treeIndex, tentIndex }: TentsPair) {
-      return [1, 6].includes(Math.abs(treeIndex - tentIndex));
+      const tree = getTentsCellPosition(6, treeIndex);
+      const tent = getTentsCellPosition(6, tentIndex);
+      return (
+        Math.abs(tree.row - tent.row) + Math.abs(tree.column - tent.column) ===
+        1
+      );
     }
     expect(pairLists.flat().every(isAdjacentPair)).toBe(true);
     expect(
