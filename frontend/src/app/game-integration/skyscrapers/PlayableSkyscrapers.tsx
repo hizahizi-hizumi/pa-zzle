@@ -2,6 +2,7 @@ import {
   type CompletedGamePlay,
   usePlayableGame,
 } from "@/app/game-integration/playable-game";
+import { useRequestedProblem } from "@/app/game-integration/requested-problem";
 import { skyscrapersCatalogEntry } from "@/app/game-integration/skyscrapers/skyscrapers-catalog-entry";
 import type { ProblemId } from "@/games/problem-id";
 import { createSkyscrapersDiagnosticSnapshot } from "@/games/skyscrapers/diagnostics";
@@ -42,9 +43,11 @@ export function PlayableSkyscrapers({
   difficulty,
   problemId,
 }: PlayableSkyscrapersProps) {
-  const requestedProblem = selectSkyscrapersProblemById(difficulty, problemId);
-  if (requestedProblem === null)
-    throw new Error("指定された問題を復元できません");
+  const requestedProblem = useRequestedProblem(
+    selectSkyscrapersProblemById,
+    difficulty,
+    problemId,
+  );
   const play = useSkyscrapersPlay(
     difficulty,
     requestedProblem,

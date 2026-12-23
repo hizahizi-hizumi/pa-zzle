@@ -169,11 +169,20 @@ export function useSkyscrapersPlay(
   playProblemId?: ProblemId,
 ): SkyscrapersPlay {
   const [play, setPlay] = useState<SkyscrapersPlayState>(() =>
-    restorePlayState("skyscrapers", playProblemId, () =>
-      createPlayState(
-        initialProblem ?? selectProblem(difficulty, avoidedProblemId),
-        Date.now(),
-      ),
+    restorePlayState(
+      "skyscrapers",
+      playProblemId,
+      () =>
+        createPlayState(
+          initialProblem ?? selectProblem(difficulty, avoidedProblemId),
+          Date.now(),
+        ),
+      {
+        createHistoryEntry: ({ puzzleState }) => ({
+          puzzleState,
+          cellIndex: 0,
+        }),
+      },
     ),
   );
   useEffect(
