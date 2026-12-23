@@ -43,6 +43,10 @@ type LineConnectFigureProps = {
   ref?: Ref<SVGSVGElement>;
 };
 
+/** 通れない丸に広がる輪。盤面の端の丸でも、布の縁の中に収まる大きさにする。 */
+const REFUSAL_RING_RADIUS = 0.61;
+const REFUSAL_RING_WIDTH = 0.12;
+
 export function LineConnectFigure({
   board,
   lines,
@@ -204,34 +208,26 @@ export function LineConnectFigure({
       {heldPath === null ? null : (
         <LineConnectNeedle board={board} path={heldPath} />
       )}
+      {blockedStep?.reason === "other-terminal" && blockedStep.cell !== null ? (
+        <circle
+          {...{ [lineConnectFigureParts.refusalRing]: blockedStep.cell }}
+          cx={getLineConnectCellCenter(board, blockedStep.cell).x}
+          cy={getLineConnectCellCenter(board, blockedStep.cell).y}
+          r={REFUSAL_RING_RADIUS}
+          fill="none"
+          stroke={getLineConnectLineColor(
+            findLineConnectTerminalLine(board, blockedStep.cell) ?? 0,
+          )}
+          strokeWidth={REFUSAL_RING_WIDTH}
+          opacity={0}
+          style={lineConnectPartOriginStyle}
+        />
+      ) : null}
       {board.pairs.flatMap((pair, line) =>
         pair.map((cell) => (
           <LineConnectButton key={cell} board={board} line={line} cell={cell} />
         )),
       )}
-      {blockedStep?.reason === "other-terminal" && blockedStep.cell !== null ? (
-        // 盤面の外の文字に輪が重ならないよう、入れ子の svg の枠で切り取る。
-        <svg
-          width={width}
-          height={height}
-          viewBox={`0 0 ${width} ${height}`}
-          overflow="hidden"
-        >
-          <circle
-            {...{ [lineConnectFigureParts.refusalRing]: blockedStep.cell }}
-            cx={getLineConnectCellCenter(board, blockedStep.cell).x}
-            cy={getLineConnectCellCenter(board, blockedStep.cell).y}
-            r={1}
-            fill="none"
-            stroke={getLineConnectLineColor(
-              findLineConnectTerminalLine(board, blockedStep.cell) ?? 0,
-            )}
-            strokeWidth={0.12}
-            opacity={0}
-            style={lineConnectPartOriginStyle}
-          />
-        </svg>
-      ) : null}
     </svg>
   );
 }

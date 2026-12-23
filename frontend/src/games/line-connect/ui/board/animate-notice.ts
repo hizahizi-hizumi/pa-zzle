@@ -29,7 +29,7 @@ const fadingMarkKeyframes: Keyframe[] = [
   { opacity: 0.85, offset: 0.4 },
   { opacity: 0 },
 ];
-/** ボタンを隠す指の外まで広がる輪で、押し返したことを見せる。 */
+/** ボタンの外へ広がる輪で、押し返したことを見せる。 */
 const spreadingRingKeyframes: Keyframe[] = [
   { opacity: 0.9, transform: "scale(0.45)" },
   { opacity: 0.9, transform: "scale(1)", offset: 0.55 },

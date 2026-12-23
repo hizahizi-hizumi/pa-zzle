@@ -51,7 +51,7 @@ describe("animateLineConnectNotice", () => {
 
   const cases = [
     [
-      "ほかの丸へ進めなかったとき、その組の両方のボタンと、指の外まで広がる輪",
+      "ほかの丸へ進めなかったとき、その組の両方のボタンと、丸のまわりに広がる輪",
       { change: "blocked", cell: 3, reason: "other-terminal" },
       ["blockedButton", "partnerButton", "refusalRing"],
     ],
