@@ -1,11 +1,11 @@
 import {
   type KeyboardEvent as ReactKeyboardEvent,
+  type ReactNode,
   type WheelEvent as ReactWheelEvent,
   useLayoutEffect,
   useRef,
 } from "react";
 
-import { TutorialCue } from "@/components/TutorialCue";
 import { useTouchTap } from "@/components/touch-tap";
 import {
   listUnplacedNumberSnakeNumbers,
@@ -18,11 +18,6 @@ import { getNumberPadScrollLeft } from "@/games/number-snake/ui/NumberSnakeNumbe
 import { numberSnakeToneStyle } from "@/games/number-snake/ui/number-snake-tone";
 import { cn } from "@/lib/utils";
 
-export type NumberSnakeNumberCue = {
-  number: number;
-  recallId: number | null;
-};
-
 type NumberSnakeNumberPadProps = {
   board: NumberSnakeBoard;
   numbers: NumberSnakeNumbers;
@@ -30,7 +25,8 @@ type NumberSnakeNumberPadProps = {
   interactionDisabled: boolean;
   /** `beside-on-wide` は、広い画面では盤面の横に全部を並べ、置いた数字の場所は空けておく。 */
   placement?: "below" | "beside-on-wide";
-  cue?: NumberSnakeNumberCue | null;
+  /** 押しを数字へ通す物にする。 */
+  numberOverlays?: ReadonlyMap<number, ReactNode>;
   onSelectNumber: (number: number) => void;
 };
 
@@ -52,7 +48,7 @@ export function NumberSnakeNumberPad({
   selectedNumber,
   interactionDisabled,
   placement = "below",
-  cue = null,
+  numberOverlays,
   onSelectNumber,
 }: NumberSnakeNumberPadProps) {
   const { getTapHandlers } = useTouchTap();
@@ -152,13 +148,7 @@ export function NumberSnakeNumberPad({
               separated={false}
               ringed={selected}
             />
-            {cue?.number === number && (
-              <TutorialCue
-                kind="pointer"
-                placement="center"
-                recallId={cue.recallId}
-              />
-            )}
+            {numberOverlays?.get(number)}
           </button>
         );
       })}

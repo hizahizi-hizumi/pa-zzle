@@ -334,10 +334,20 @@ export function NumberSnakeTutorial({
           numbers={padSession.puzzleState}
           selectedNumber={padSession.selectedNumber}
           interactionDisabled={!solving}
-          cue={
+          numberOverlays={
             hint && hint.numberToSelect !== null
-              ? { number: hint.numberToSelect, recallId }
-              : null
+              ? new Map([
+                  [
+                    hint.numberToSelect,
+                    <TutorialCue
+                      key={hint.numberToSelect}
+                      kind="pointer"
+                      placement="center"
+                      recallId={recallId}
+                    />,
+                  ],
+                ])
+              : undefined
           }
           onSelectNumber={(number) => perform({ type: "select", number })}
         />

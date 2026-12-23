@@ -5,6 +5,7 @@ import {
   type NumberSnakeCellView,
 } from "@/games/number-snake/ui/board/cell-accessible-name";
 import { NumberSnakeBead } from "@/games/number-snake/ui/NumberSnakeBead";
+import { cn } from "@/lib/utils";
 
 type NumberSnakeCellProps = {
   row: number;
@@ -15,6 +16,7 @@ type NumberSnakeCellProps = {
   ringed: boolean;
   disabled: boolean;
   focusable: boolean;
+  locksTouchScroll: boolean;
   /** 押しをマスへ通す物にする。 */
   overlay?: ReactNode;
   onPress: (cellIndex: number) => void;
@@ -33,6 +35,7 @@ export function NumberSnakeCell({
   ringed,
   disabled,
   focusable,
+  locksTouchScroll,
   overlay,
   onPress,
   onElementChange,
@@ -58,7 +61,10 @@ export function NumberSnakeCell({
       }}
       onFocus={() => onFocus(cellIndex)}
       data-separated={view.separated || undefined}
-      className="group relative flex min-h-0 min-w-0 items-center justify-center text-[calc(var(--number-snake-cell-size)*0.42)] outline-none disabled:cursor-default"
+      className={cn(
+        "group relative flex min-h-0 min-w-0 items-center justify-center text-[calc(var(--number-snake-cell-size)*0.42)] outline-none disabled:cursor-default",
+        locksTouchScroll && "touch-none",
+      )}
     >
       {view.number === null ? (
         <span

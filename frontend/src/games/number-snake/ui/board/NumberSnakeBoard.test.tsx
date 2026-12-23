@@ -10,7 +10,10 @@ import {
   parseNumberSnakeBoard,
   parseNumberSnakeNumbers,
 } from "@/games/number-snake/puzzle/board";
-import { NumberSnakeBoard } from "@/games/number-snake/ui/board/NumberSnakeBoard";
+import {
+  NumberSnakeBoard,
+  type NumberSnakeTouchScrollLock,
+} from "@/games/number-snake/ui/board/NumberSnakeBoard";
 
 const board = parseNumberSnakeBoard(["1 . 4", ". . .", "9 . ."]);
 
@@ -51,9 +54,11 @@ describe("NumberSnakeBoard", () => {
   function renderBoard({
     rows = ["1 . 4", ". 2 .", "9 . ."],
     interactionDisabled = false,
+    touchScrollLock,
   }: {
     rows?: readonly string[];
     interactionDisabled?: boolean;
+    touchScrollLock?: NumberSnakeTouchScrollLock;
   } = {}) {
     render(
       <NumberSnakeBoard
@@ -63,6 +68,7 @@ describe("NumberSnakeBoard", () => {
         interactionDisabled={interactionDisabled}
         onPressCell={onPressCell}
         trace={trace}
+        touchScrollLock={touchScrollLock}
       />,
     );
   }
@@ -93,6 +99,31 @@ describe("NumberSnakeBoard", () => {
       expect(separated).toEqual(["4", "3"]);
     });
   });
+
+  const scrollLockCases = [
+    ["渡さないと、盤面の全体", undefined, true, []],
+    [
+      "数字のあるマスだけにすると、そのマス",
+      "numbered-cells",
+      false,
+      ["1", "4", "2", "9"],
+    ],
+  ] as const;
+
+  test.each(scrollLockCases)(
+    "指のスクロールを止める範囲を%sにすること",
+    (_, touchScrollLock, expectedBoard, expectedCells) => {
+      renderBoard({ touchScrollLock });
+
+      const lockedCells = within(getBoard())
+        .getAllByRole("button")
+        .filter((cell) => cell.classList.contains("touch-none"))
+        .map((cell) => cell.textContent);
+
+      expect(getBoard().classList.contains("touch-none")).toBe(expectedBoard);
+      expect(lockedCells).toEqual(expectedCells);
+    },
+  );
 
   describe("遊べる盤面の場合", () => {
     beforeEach(() => {

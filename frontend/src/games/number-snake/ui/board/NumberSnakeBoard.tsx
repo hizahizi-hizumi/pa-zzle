@@ -59,6 +59,11 @@ type Finger = {
   tracing: boolean;
 };
 
+/**
+ * 指のスクロールを止める範囲。`numbered-cells` は数字のあるマスだけで止め、ほかのマスでは画面を送れるようにする。
+ */
+export type NumberSnakeTouchScrollLock = "board" | "numbered-cells";
+
 type NumberSnakeBoardProps = {
   board: NumberSnakeBoardState;
   numbers: NumberSnakeNumbers;
@@ -72,6 +77,7 @@ type NumberSnakeBoardProps = {
   onPressCell: (cellIndex: number) => void;
   /** 渡さない盤面は、押すことだけを受ける。 */
   trace?: NumberSnakeBoardTrace;
+  touchScrollLock?: NumberSnakeTouchScrollLock;
 };
 
 export function NumberSnakeBoard({
@@ -83,6 +89,7 @@ export function NumberSnakeBoard({
   spotlightArea = false,
   onPressCell,
   trace,
+  touchScrollLock = "board",
 }: NumberSnakeBoardProps) {
   const { size } = board;
   const [focusableCellIndex, setFocusableCellIndex] = useState(0);
@@ -232,7 +239,9 @@ export function NumberSnakeBoard({
       {...(spotlightArea && { [TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE]: "" })}
       className={cn(
         "relative size-full select-none rounded-[5%] bg-(--bead-tray) shadow-[0_2px_5px_rgb(60_45_20/0.35)] [-webkit-touch-callout:none] [container-type:inline-size]",
-        trace ? "touch-none" : "touch-manipulation",
+        trace && touchScrollLock === "board"
+          ? "touch-none"
+          : "touch-manipulation",
       )}
       style={
         {
@@ -274,6 +283,11 @@ export function NumberSnakeBoard({
                   number === surrounding?.after)
               }
               disabled={interactionDisabled}
+              locksTouchScroll={
+                trace !== undefined &&
+                touchScrollLock === "numbered-cells" &&
+                number !== null
+              }
               focusable={cellIndex === focusableCellIndex}
               overlay={cellOverlays?.get(cellIndex)}
               onPress={onPressCell}

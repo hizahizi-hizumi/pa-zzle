@@ -46,14 +46,17 @@ describe("NumberSnakeHowToPlayDialog", () => {
     );
   });
 
-  test("ルールのタブで、全部のマスに入れることと、続く数字の隣り合い方を言うこと", () => {
+  test("ルールのタブを、続く数字の隣り合い方から始め、解き方のコツで終えること", () => {
     const rules = listHeadings(
       within(getDialog()).getByRole("tabpanel", { name: "ルール" }),
     );
 
     expect(rules).toEqual([
+      "続く数字を縦・横・斜めのどれかで隣り合わせます。",
       "全部のマスに1から最後の数字までを1つずつ入れます。",
-      "続く数字は縦・横・斜めのどれかで隣り合わせます。",
+      "道は斜めに交わってもつながります。",
+      "続く数字が離れたときだけ赤くなります。",
+      "解き方のコツ",
     ]);
   });
 
@@ -69,6 +72,23 @@ describe("NumberSnakeHowToPlayDialog", () => {
     expect(text).toContain(`${NUMBER_SNAKE_SCORE_MAXIMUMS.speed}点`);
     expect(text).toContain(`${NUMBER_SNAKE_SCORE_MAXIMUMS.accuracy}点`);
     expect(text).toContain(`1回 −${NUMBER_SNAKE_CORRECTION_PENALTY}点`);
+  });
+
+  test("採点のタブで、置き直しに数える流れと数えない流れを並べること", () => {
+    const counts = Array.from(
+      openTab("採点").querySelectorAll("figcaption"),
+      (caption) => caption.textContent?.match(/置き直し (\d+回)$/)?.[1],
+    );
+
+    expect(counts).toEqual(["1回", "1回", "0回", "0回"]);
+  });
+
+  test("採点のタブの図を、押せない図にすること", () => {
+    const touchable = Array.from(
+      openTab("採点").querySelectorAll("button"),
+    ).filter((button) => button.closest("[inert]") === null);
+
+    expect(touchable).toEqual([]);
   });
 
   test("チュートリアルを開く操作を知らせること", () => {

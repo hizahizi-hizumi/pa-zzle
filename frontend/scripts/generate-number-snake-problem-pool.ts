@@ -49,11 +49,7 @@ import { selectNumberSnakeProblemForDifficulty } from "@/games/number-snake/prob
 import type { NumberSnakeBoard } from "@/games/number-snake/puzzle/board";
 import { isNumberSnakeSolved } from "@/games/number-snake/puzzle/rules";
 import { numberSnakeTutorial } from "@/games/number-snake/tutorial/tutorial";
-import {
-  createGoalFigure,
-  fillFigures,
-  linkFigures,
-} from "@/games/number-snake/ui/NumberSnakeHowToPlayDialog/figure-boards";
+import { numberSnakeHowToPlayBoards } from "@/games/number-snake/ui/NumberSnakeHowToPlayDialog/figure-boards";
 import { createProblemId } from "@/games/problem-id";
 import { createProblemSeededRandom } from "@/games/problem-seed";
 
@@ -107,9 +103,7 @@ function describeOutcome(analysis: NumberSnakeDifficultyAnalysis): string {
 function listTaughtBoardKeys(): Set<string> {
   const boards: NumberSnakeBoard[] = [
     numberSnakeTutorial.goal().session.problem.board,
-    createGoalFigure(0).board,
-    ...Object.values(linkFigures).map(({ board }) => board),
-    ...Object.values(fillFigures).map(({ board }) => board),
+    ...numberSnakeHowToPlayBoards,
   ];
   return new Set(boards.map(createNumberSnakeSymmetryKey));
 }

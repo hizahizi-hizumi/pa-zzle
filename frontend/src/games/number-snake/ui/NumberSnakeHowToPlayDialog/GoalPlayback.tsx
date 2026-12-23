@@ -6,7 +6,7 @@ import {
   createGoalFigure,
   goalPlacementCount,
 } from "@/games/number-snake/ui/NumberSnakeHowToPlayDialog/figure-boards";
-import { HowToPlayFigure } from "@/games/number-snake/ui/NumberSnakeHowToPlayDialog/HowToPlayFigure";
+import { GoalFigure } from "@/games/number-snake/ui/NumberSnakeHowToPlayDialog/GoalPlayback/GoalFigure";
 import { prefersReducedMotion } from "@/lib/motion";
 
 const GOAL_START_HOLD_MS = 600;
@@ -58,11 +58,7 @@ export function GoalPlayback() {
     <HowToPlayGoalFrame
       board={
         <NumberSnakeClearAnimation active={celebrating} onComplete={showGoal}>
-          <HowToPlayFigure
-            figure={createGoalFigure(placedCount)}
-            size="goal"
-            label="ゴールの盤面"
-          />
+          <GoalFigure figure={createGoalFigure(placedCount)} />
         </NumberSnakeClearAnimation>
       }
       skippable={!settled}

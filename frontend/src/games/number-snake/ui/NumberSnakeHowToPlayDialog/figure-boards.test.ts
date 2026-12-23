@@ -1,48 +1,32 @@
-import {
-  isNumberSnakeSolved,
-  listNumberSnakeLinks,
-} from "@/games/number-snake/puzzle/rules";
+import { numberSnakeBoardSizes } from "@/games/number-snake/problem/problem";
+import { isNumberSnakeSolved } from "@/games/number-snake/puzzle/rules";
 import {
   createGoalFigure,
-  fillFigures,
   goalPlacementCount,
-  linkFigures,
-  type NumberSnakeFigure,
+  numberSnakeHowToPlayBoards,
 } from "@/games/number-snake/ui/NumberSnakeHowToPlayDialog/figure-boards";
 
-function listFirstLinkStates({ board, numbers }: NumberSnakeFigure): string[] {
-  return listNumberSnakeLinks(board.size, numbers)
-    .slice(0, 2)
-    .map(({ state }) => state);
-}
-
-describe("遊び方の図", () => {
-  const solvedCases = [
-    ["全部入れた例", fillFigures.filled, true],
-    ["ゴールの盤面の最後", createGoalFigure(goalPlacementCount), true],
-    ["ゴールの盤面の始まり", createGoalFigure(0), false],
+describe("遊び方の盤面", () => {
+  const goalCases = [
+    ["始まり", 0, false],
+    ["最後", goalPlacementCount, true],
   ] as const;
 
-  test.each(solvedCases)(
-    "%sが解き終えた盤面かを、本番の判定と合わせること",
-    (_, { board, numbers }, expected) => {
-      const solved = isNumberSnakeSolved(board.size, numbers);
+  test.each(goalCases)(
+    "ゴールの盤面の%sが解き終えた盤面かを、本番の判定と合わせること",
+    (_, placedCount, expected) => {
+      const { board, numbers } = createGoalFigure(placedCount);
 
-      expect(solved).toBe(expected);
+      expect(isNumberSnakeSolved(board.size, numbers)).toBe(expected);
     },
   );
 
-  const linkCases = [
-    ["隣り合う例", linkFigures.connected, "connected"],
-    ["離れた例", linkFigures.separated, "separated"],
-  ] as const;
+  test("問題集に無い大きさで、どの問題とも重ならないこと", () => {
+    const sizes = new Set<number>(numberSnakeBoardSizes);
+    const overlapping = numberSnakeHowToPlayBoards.filter(({ size }) =>
+      sizes.has(size),
+    );
 
-  test.each(linkCases)(
-    "%sの1・2・3の組が、本番の判定でどちらも同じ状態になること",
-    (_, figure, expected) => {
-      const states = listFirstLinkStates(figure);
-
-      expect(states).toEqual([expected, expected]);
-    },
-  );
+    expect(overlapping).toEqual([]);
+  });
 });
