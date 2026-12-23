@@ -38,6 +38,10 @@ import {
 } from "@/games/kotoba-ate/problem/generation/mark-table";
 import { countKotobaAteNaiveGuesses } from "@/games/kotoba-ate/problem/generation/naive-play";
 import {
+  kotobaAteGuideWords,
+  kotobaAteReservedGuideWords,
+} from "@/games/kotoba-ate/problem/guide-examples";
+import {
   KOTOBA_ATE_GENERATOR_VERSION,
   type KotobaAteProblem,
 } from "@/games/kotoba-ate/problem/problem";
@@ -57,11 +61,6 @@ import {
   KOTOBA_ATE_WORD_LENGTH,
   type KotobaAteWord,
 } from "@/games/kotoba-ate/puzzle/word";
-import { KOTOBA_ATE_TUTORIAL_WORDS } from "@/games/kotoba-ate/tutorial/tutorial";
-import {
-  howToPlayWords,
-  reservedHowToPlayWords,
-} from "@/games/kotoba-ate/ui/KotobaAteHowToPlayDialog/example-definitions";
 import {
   createProblemSeededRandom,
   type ProblemRandom,
@@ -110,6 +109,7 @@ const usage = `Usage: bun run generate:kotoba-ate-pool [--verify]
 使える答えの少ないレベルから、よく使われる答えを優先して選び、最初の1語は残る言葉の数が散るように選ぶ。答えと最初の1語は、それぞれ問題集の全体で1回だけ使い、
 始まりか終わりの2文字が同じ答えの数を、レベルごとの上限までにする。見比べずに入れる人の平均の回数が、レベルごとの範囲に
 入る組だけを採る。レベルの中は混ぜて、似た答えを ${NEIGHBOR_DISTANCE} 問以内に置かない。
+答えの一覧と頻度の値は、導入調査の調査コード（docs/パズル/導入調査/ことば当て/調査コード）から読む。--verify はそれ無しで動く。
 
   --verify  生成せず、同梱の問題集の全問を、色の判定から別の手順で確かめ直し、分布と解き方ごとの結果を出す`;
 
@@ -128,11 +128,6 @@ const studiedAnswersPath = fileURLToPath(
     import.meta.url,
   ),
 );
-
-const guideWords: ReadonlySet<KotobaAteWord> = new Set([
-  ...howToPlayWords,
-  ...KOTOBA_ATE_TUTORIAL_WORDS,
-]);
 
 const levels = difficultyLevels.map(({ id }) => id);
 
@@ -324,7 +319,8 @@ function assignOpeners(
         .get(word)!
         .filter(
           ({ opener }) =>
-            !reservedHowToPlayWords.has(opener) && !takenOpeners.has(opener),
+            !kotobaAteReservedGuideWords.has(opener) &&
+            !takenOpeners.has(opener),
         ),
       table,
       random,
@@ -353,7 +349,7 @@ function selectLevel(
     .filter(
       (word) =>
         candidates.has(word) &&
-        !reservedHowToPlayWords.has(word) &&
+        !kotobaAteReservedGuideWords.has(word) &&
         !usedAnswers.has(word),
     );
   while (true) {
@@ -629,7 +625,9 @@ function verifyEntry(
     ],
     [
       "遊び方とチュートリアルの言葉を使わない",
-      [entry.opener, entry.answer].every((word) => !guideWords.has(word)),
+      [entry.opener, entry.answer].every(
+        (word) => !kotobaAteGuideWords.has(word),
+      ),
     ],
   ];
   return {

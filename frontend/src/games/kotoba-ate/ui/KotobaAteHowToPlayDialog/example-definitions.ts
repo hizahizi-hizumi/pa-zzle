@@ -210,21 +210,3 @@ export const howToPlayExamples: readonly KotobaAteHowToPlayExample[] = [
   incompleteOperationExample,
   replaceOperationExample,
 ];
-
-/** 問題集を作るときに避ける言葉。ほかの例の言葉は、できた問題集に無いものを選ぶ。 */
-export const reservedHowToPlayWords: ReadonlySet<KotobaAteWord> = new Set([
-  problem.opener,
-  problem.answer,
-  markRuleExample.draft,
-]);
-
-/** 問題集の答えにも最初の1語にも出ない言葉。 */
-export const howToPlayWords: ReadonlySet<KotobaAteWord> = new Set([
-  ...goalFigure.guesses,
-  ...exhaustedFigure.guesses,
-  ...howToPlayExamples.flatMap(({ problem: { opener, answer }, draft }) => [
-    opener,
-    answer,
-    draft,
-  ]),
-]);

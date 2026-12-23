@@ -1,9 +1,8 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { difficultyLevels } from "@/games/difficulty";
 import { decodeKotobaAteAcceptedWords } from "@/games/kotoba-ate/problem/accepted-words";
+import { kotobaAteTutorialWords } from "@/games/kotoba-ate/problem/guide-examples";
 import { assertKotobaAteProblem } from "@/games/kotoba-ate/problem/problem";
-import { listKotobaAtePoolEntries } from "@/games/kotoba-ate/problem/problem-pool";
 import {
   isKotobaAteSolved,
   markKotobaAteWord,
@@ -12,7 +11,6 @@ import {
   _private,
   describeKotobaAteTutorialFreePlay,
   findKotobaAteTutorialHint,
-  KOTOBA_ATE_TUTORIAL_WORDS,
   type KotobaAteTutorialAction,
   type KotobaAteTutorialBoardState,
   type KotobaAteTutorialKey,
@@ -121,26 +119,12 @@ function findStep(ruleId: KotobaAteTutorialRuleId): KotobaAteTutorialStep {
 
 describe("チュートリアルの言葉", () => {
   test("本番の問題として成り立ち、どの言葉も本番の辞書が受け付けること", () => {
-    const unaccepted = KOTOBA_ATE_TUTORIAL_WORDS.filter(
+    const unaccepted = kotobaAteTutorialWords.filter(
       (word) => !acceptedWords.has(word),
     );
 
     expect(() => assertKotobaAteProblem(problem)).not.toThrow();
     expect(unaccepted).toEqual([]);
-  });
-
-  test("問題集の答えにも最初の言葉にも使わないこと", () => {
-    const pooledWords = new Set(
-      difficultyLevels
-        .flatMap(({ id }) => listKotobaAtePoolEntries(id))
-        .flatMap(({ opener, answer }) => [opener, answer]),
-    );
-
-    const pooled = KOTOBA_ATE_TUTORIAL_WORDS.filter((word) =>
-      pooledWords.has(word),
-    );
-
-    expect(pooled).toEqual([]);
   });
 
   test("入口では、これから解くのとは別の言葉を当てた盤面を見せること", () => {

@@ -1,8 +1,11 @@
 import { readFileSync } from "node:fs";
 import { difficultyLevels } from "@/games/difficulty";
-import { findKotobaAteLevel } from "@/games/kotoba-ate/difficulty";
+import { classifyKotobaAteProblem } from "@/games/kotoba-ate/difficulty";
 import { decodeKotobaAteAcceptedWords } from "@/games/kotoba-ate/problem/accepted-words";
+import { parseKotobaAteAnswerWords } from "@/games/kotoba-ate/problem/generation/answer-words";
+import { createKotobaAteMarkTable } from "@/games/kotoba-ate/problem/generation/mark-table";
 import researchCases from "@/games/kotoba-ate/problem/generation/research-feature-cases.json";
+import { kotobaAteGuideWords } from "@/games/kotoba-ate/problem/guide-examples";
 import { assertKotobaAteProblem } from "@/games/kotoba-ate/problem/problem";
 import {
   findKotobaAtePoolEntryByProblemId,
@@ -11,7 +14,6 @@ import {
   listKotobaAtePoolProblemIds,
   measureKotobaAteProblemFeatures,
 } from "@/games/kotoba-ate/problem/problem-pool";
-import { KOTOBA_ATE_GUESS_LIMIT } from "@/games/kotoba-ate/puzzle/rules";
 
 const entries = difficultyLevels.flatMap(({ id }) =>
   listKotobaAtePoolEntries(id),
@@ -20,6 +22,21 @@ const entries = difficultyLevels.flatMap(({ id }) =>
 describe("listKotobaAtePoolEntries", () => {
   const acceptedWords = decodeKotobaAteAcceptedWords(
     readFileSync(new URL("./accepted-words.txt", import.meta.url), "utf8"),
+  );
+
+  const answerWords = parseKotobaAteAnswerWords(
+    readFileSync(
+      new URL("./generation/answer-words.tsv", import.meta.url),
+      "utf8",
+    ),
+  );
+  const table = createKotobaAteMarkTable(answerWords.map(({ word }) => word));
+  const spellingByWord = new Map(
+    answerWords.map(({ word, spelling }) => [word, spelling]),
+  );
+
+  const assessments = entries.map((entry) =>
+    classifyKotobaAteProblem(entry, table),
   );
 
   test("どの問題も成り立つこと", () => {
@@ -36,15 +53,12 @@ describe("listKotobaAtePoolEntries", () => {
     expect(unacceptedWords).toEqual([]);
   });
 
-  test("目安の回数が、入れられる回数に収まること", () => {
-    const targetGuessCounts = entries.map(
-      ({ targetGuessCount }) => targetGuessCount,
-    );
+  test("遊び方とチュートリアルで見せる言葉を使わないこと", () => {
+    const guideWords = entries
+      .flatMap(({ opener, answer }) => [opener, answer])
+      .filter((word) => kotobaAteGuideWords.has(word));
 
-    expect(Math.min(...targetGuessCounts)).toBeGreaterThan(0);
-    expect(Math.max(...targetGuessCounts)).toBeLessThanOrEqual(
-      KOTOBA_ATE_GUESS_LIMIT,
-    );
+    expect(guideWords).toEqual([]);
   });
 
   test.each(difficultyLevels)("$label に200問を持つこと", ({ id }) => {
@@ -61,12 +75,34 @@ describe("listKotobaAtePoolEntries", () => {
     expect(openers.size).toBe(entries.length);
   });
 
-  test("残る言葉と似た言葉の数が、そのレベルの範囲に入ること", () => {
-    const levels = difficultyLevels.map(({ id }) => [
-      ...new Set(listKotobaAtePoolEntries(id).map(findKotobaAteLevel)),
-    ]);
+  test("言葉から数え直したレベルと数が、回数以内に当て切れる問題として、持っている値と一致すること", () => {
+    const recounted = assessments.map((assessment, index) =>
+      assessment.status === "classified"
+        ? {
+            ...entries[index],
+            ...assessment.features,
+            level: assessment.difficulty,
+          }
+        : assessment,
+    );
 
-    expect(levels).toEqual(difficultyLevels.map(({ id }) => [id]));
+    expect(recounted).toEqual(
+      difficultyLevels.flatMap(({ id }) =>
+        listKotobaAtePoolEntries(id).map((entry) => ({
+          ...entry,
+          level: id,
+          guaranteedGuessCount: expect.any(Number),
+        })),
+      ),
+    );
+  });
+
+  test("答えの表記が、答えの一覧と一致すること", () => {
+    const spellings = entries.map(({ answer }) => spellingByWord.get(answer));
+
+    expect(spellings).toEqual(
+      entries.map(({ answerSpelling }) => answerSpelling),
+    );
   });
 });
 

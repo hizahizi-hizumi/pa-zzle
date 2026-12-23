@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { difficultyLevels } from "@/games/difficulty";
 import { decodeKotobaAteAcceptedWords } from "@/games/kotoba-ate/problem/accepted-words";
+import { kotobaAteHowToPlayWords } from "@/games/kotoba-ate/problem/guide-examples";
 import { assertKotobaAteProblem } from "@/games/kotoba-ate/problem/problem";
 import { listKotobaAtePoolEntries } from "@/games/kotoba-ate/problem/problem-pool";
 import {
@@ -10,12 +11,12 @@ import {
   KOTOBA_ATE_GUESS_LIMIT,
   markKotobaAteWord,
 } from "@/games/kotoba-ate/puzzle/rules";
+import { isKotobaAteWord } from "@/games/kotoba-ate/puzzle/word";
 import {
   acceptedWordRuleExamples,
   exhaustedFigure,
   goalFigure,
   howToPlayExamples,
-  howToPlayWords,
   kanaFormRuleExamples,
   knownWrongWordRuleExample,
   markRuleExample,
@@ -68,18 +69,18 @@ describe("遊び方の例の言葉", () => {
     expect(unaccepted).toEqual([]);
   });
 
-  test("どの言葉も、問題集の答えにも最初の1語にも使わないこと", () => {
-    const pooledWords = new Set(
-      difficultyLevels
-        .flatMap(({ id }) => listKotobaAtePoolEntries(id))
-        .flatMap(({ opener, answer }) => [opener, answer]),
-    );
+  test("問題集に出さない言葉の一覧と、図に出る4文字の言葉が一致すること", () => {
+    const shownWords = [
+      ...goalFigure.guesses,
+      ...exhaustedFigure.guesses,
+      ...howToPlayExamples.flatMap(({ problem, draft }) => [
+        problem.opener,
+        problem.answer,
+        draft,
+      ]),
+    ].filter(isKotobaAteWord);
 
-    const pooledExamples = [...howToPlayWords].filter((word) =>
-      pooledWords.has(word),
-    );
-
-    expect(pooledExamples).toEqual([]);
+    expect(new Set(shownWords)).toEqual(new Set(kotobaAteHowToPlayWords));
   });
 });
 

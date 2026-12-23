@@ -1,3 +1,4 @@
+import { kotobaAteTutorialExamples } from "@/games/kotoba-ate/problem/guide-examples";
 import type { KotobaAteProblem } from "@/games/kotoba-ate/problem/problem";
 import type { KotobaAteKana } from "@/games/kotoba-ate/puzzle/kana";
 import {
@@ -26,7 +27,6 @@ import {
 import {
   KOTOBA_ATE_WORD_LENGTH,
   type KotobaAteAcceptedWords,
-  type KotobaAteWord,
 } from "@/games/kotoba-ate/puzzle/word";
 import type {
   Tutorial,
@@ -86,29 +86,13 @@ export type KotobaAteTutorialSituation = TutorialSituation<
   KotobaAteTutorialStep
 >;
 
-const problem = {
-  opener: "まちなか",
-  answer: "かみなり",
-} as const satisfies KotobaAteProblem;
+const { problem, guess: guidedWord } = kotobaAteTutorialExamples.lesson;
 
 export const KOTOBA_ATE_TUTORIAL_ANSWER_SPELLING = "雷";
 
-const guidedWord = "たかなみ";
-
-const goalProblem = {
-  opener: "わりあて",
-  answer: "ひまわり",
-} as const satisfies KotobaAteProblem;
-const goalGuesses = ["ひがわり", goalProblem.answer] as const;
-
-/** 問題集の答えにも最初の言葉にも出ない言葉。 */
-export const KOTOBA_ATE_TUTORIAL_WORDS: readonly KotobaAteWord[] = [
-  problem.opener,
-  guidedWord,
-  problem.answer,
-  goalProblem.opener,
-  ...goalGuesses,
-];
+const { problem: goalProblem, guess: goalGuess } =
+  kotobaAteTutorialExamples.goal;
+const goalGuesses = [goalGuess, goalProblem.answer] as const;
 
 function kanaKey(kana: KotobaAteKana): KotobaAteTutorialKey {
   return { type: "kana", kana };
