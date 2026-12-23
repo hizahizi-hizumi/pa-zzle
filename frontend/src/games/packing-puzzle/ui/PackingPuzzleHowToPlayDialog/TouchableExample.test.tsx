@@ -248,5 +248,17 @@ describe("TouchableExample", () => {
       expect(getPiece(/手元$/)).toBeTruthy();
       expect(readSoundUrls()).toEqual(["piece-removed"]);
     });
+
+    test("置いたピースを持ち上げて R を押すと、手元へ戻して回すこと", () => {
+      const piece = getPiece(/枠の2行1列から$/);
+      const width = piece.style.width;
+      piece.focus();
+      fireEvent.keyDown(piece, { key: "Enter" });
+
+      fireEvent.keyDown(piece, { key: "r" });
+
+      expect(getPiece(/手元$/).style.width).not.toBe(width);
+      expect(readSoundUrls()).toEqual(["piece-turned"]);
+    });
   });
 });

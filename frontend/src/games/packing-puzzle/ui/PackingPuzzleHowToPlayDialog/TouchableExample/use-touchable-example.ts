@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useRef, useState } from "react";
 
 import { useReportHowToPlayExampleChange } from "@/components/HowToPlayExamplePanel";
 import { useHowToPlayExampleSelection } from "@/components/how-to-play-example-selection";
@@ -30,6 +30,8 @@ export function useTouchableExample(
   const [example, setExample] = useState(() =>
     createPackingPuzzleExampleBoard(definition),
   );
+  // 持ち上げたピースを回すキーは、戻す・回すの2つの操作を続けて知らせるので、描き直す前でも最新の盤面から進める。
+  const latestExampleRef = useRef(example);
   const [holding, setHolding] = useState<Holding | null>(null);
   const [touched, setTouched] = useState(false);
   const reportChange = useReportHowToPlayExampleChange();
@@ -39,20 +41,32 @@ export function useTouchableExample(
   useHowToPlayExampleSelection(holding !== null, () => holding?.cancel());
 
   function act(action: PackingPuzzleAction): void {
-    const next = actOnPackingPuzzleExample(example, definition, action);
+    const next = actOnPackingPuzzleExample(
+      latestExampleRef.current,
+      definition,
+      action,
+    );
+    latestExampleRef.current = next;
     setExample(next);
     setTouched(true);
     reportChange(hasPackingPuzzleExampleChanged(next, definition));
   }
 
-  // 盤面が、つかみ始めと離したときだけ知らせるよう、同じ関数を渡し続ける。
-  const [changeHolding] = useState(() => (cancel: (() => void) | null) => {
-    setHolding(cancel === null ? null : { cancel });
-    if (cancel !== null) {
-      setTouched(true);
-      setExample((current) => resumePackingPuzzleExample(current, definition));
-    }
-  });
+  const changeHolding = useCallback(
+    (cancel: (() => void) | null) => {
+      setHolding(cancel === null ? null : { cancel });
+      if (cancel !== null) {
+        const next = resumePackingPuzzleExample(
+          latestExampleRef.current,
+          definition,
+        );
+        latestExampleRef.current = next;
+        setExample(next);
+        setTouched(true);
+      }
+    },
+    [definition],
+  );
 
   return { example, holding: holding !== null, touched, act, changeHolding };
 }

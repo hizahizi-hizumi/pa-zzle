@@ -243,6 +243,35 @@ describe("PackingPuzzleTutorial", () => {
     });
   });
 
+  describe("手を離した後に、ピースを枠に置いてある場合", () => {
+    const placed = performAll(listSolvingActions([...guidedPieces, 0]));
+
+    beforeEach(() => {
+      render(
+        <PackingPuzzleTutorial
+          open
+          initialProgress={placed}
+          onClose={onClose}
+        />,
+      );
+    });
+
+    test("持ち上げて R を押すと、手元へ戻して回すこと", () => {
+      const piece = getPieceButton(0);
+      piece.focus();
+      const placedName = piece.getAttribute("aria-label");
+
+      fireEvent.keyDown(piece, { key: "Enter" });
+      fireEvent.keyDown(piece, { key: "r" });
+
+      expect(placedName).toMatch(/から$/);
+      expect(piece.getAttribute("aria-label")).toMatch(/手元$/);
+      expect(vi.mocked(playSound).mock.lastCall![0].url).toContain(
+        "piece-turned",
+      );
+    });
+  });
+
   describe("解き終えた場合", () => {
     const finishCases = [
       [

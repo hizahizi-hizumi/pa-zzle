@@ -517,6 +517,22 @@ function describeCorrection(
   return step.correction;
 }
 
+/** 手順に無い手への一言。すき間に入るピースを選べていれば、選び直させず、続きですることを言う。 */
+export function describePackingPuzzleTutorialOffStep(
+  step: PackingPuzzleTutorialStep,
+  puzzleState: PackingPuzzleState,
+  { type, pieceIndex }: PackingPuzzleTutorialAction,
+): TutorialMessage {
+  return step.kind === "choose" &&
+    type === "drop" &&
+    pieceIndex === step.pieceIndex
+    ? {
+        headline: step.offStepMessage.headline,
+        detail: describeCorrection(step, puzzleState, pieceIndex),
+      }
+    : step.offStepMessage;
+}
+
 /** 手を離した後に「ヒント」で求められたときの案内。 */
 export function findPackingPuzzleTutorialHint({
   puzzleState,

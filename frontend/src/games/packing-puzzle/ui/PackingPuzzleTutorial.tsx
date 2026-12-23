@@ -1,4 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 
 import { TutorialCrossFadeIntroScene } from "@/components/TutorialCrossFadeIntroScene";
 import { TutorialCue } from "@/components/TutorialCue";
@@ -16,6 +22,7 @@ import {
 } from "@/games/packing-puzzle/play/operation";
 import type { PackingPuzzleCell } from "@/games/packing-puzzle/puzzle/shape";
 import {
+  describePackingPuzzleTutorialOffStep,
   findPackingPuzzleTutorialHint,
   getPackingPuzzleTutorialProgressRatio,
   guidePackingPuzzleTutorialStep,
@@ -64,6 +71,7 @@ type OffStep = {
   /** 続けて外れた手にも応え直すよう、そのたびに増やす。 */
   id: number;
   progress: PackingPuzzleTutorialProgress;
+  message: TutorialMessage;
 };
 
 /** 手順を終えた手で置いたピースや回した向きを見届けてから、次の一言と印へ替える。 */
@@ -87,6 +95,11 @@ export function PackingPuzzleTutorial({
   const [progress, setProgress] = useState<PackingPuzzleTutorialProgress>(
     () => initialProgress ?? startTutorial(packingPuzzleTutorial),
   );
+  // 持ち上げたピースを回すキーは、戻す・回すの2つの操作を続けて知らせるので、描き直す前でも最新の進み具合から進める。
+  const latestProgressRef = useRef(progress);
+  useLayoutEffect(() => {
+    latestProgressRef.current = progress;
+  }, [progress]);
   const [offStep, setOffStep] = useState<OffStep | null>(null);
   const offStepIdRef = useRef(0);
   const [hintedProgress, setHintedProgress] =
@@ -105,7 +118,8 @@ export function PackingPuzzleTutorial({
   const lingering = playing && finishedStep?.progress === progress;
   const shownProgress = lingering ? finishedStep.previous : progress;
   const { step } = getTutorialSituation(packingPuzzleTutorial, progress);
-  const recallId = offStep?.progress === progress ? offStep.id : null;
+  const shownOffStep = offStep?.progress === progress ? offStep : null;
+  const recallId = shownOffStep?.id ?? null;
   const hintRequestable = playing && !lingering && step === null;
   const guide = getGuide();
   const spotlitCells =
@@ -175,38 +189,51 @@ export function PackingPuzzleTutorial({
     if (guide !== null && guide.message !== null) {
       return guide.message;
     }
-    return recallId !== null && step !== null
-      ? step.offStepMessage
-      : settledMessage;
+    return shownOffStep?.message ?? settledMessage;
   }
 
   function perform(action: PackingPuzzleTutorialAction): void {
-    if (!playing) {
+    const current = latestProgressRef.current;
+    if (current.phase !== "playing") {
       return;
     }
     setFinishedStep(null);
-    const next = performTutorialAction(packingPuzzleTutorial, progress, action);
-    const offStepAction = next === progress && step !== null;
+    const { puzzleState } = current.boardState;
+    const { step: currentStep } = getTutorialSituation(
+      packingPuzzleTutorial,
+      current,
+    );
+    const next = performTutorialAction(packingPuzzleTutorial, current, action);
     const detail = describePackingPuzzleOperation(
       packingPuzzleTutorialBoard,
-      progress.boardState.puzzleState,
+      puzzleState,
       action,
     );
+    if (next === current && currentStep !== null) {
+      offStepIdRef.current += 1;
+      setOffStep({
+        id: offStepIdRef.current,
+        progress: current,
+        message: describePackingPuzzleTutorialOffStep(
+          currentStep,
+          puzzleState,
+          action,
+        ),
+      });
+      return;
+    }
     // 正方形のピースは押しても盤面が変わらないが、手を離した後は本番と同じく回る動きを返す。
-    if (detail !== null && !offStepAction) {
+    if (detail !== null) {
       operationIdRef.current += 1;
       setOperation({ ...detail, id: operationIdRef.current });
     }
-    if (offStepAction) {
-      offStepIdRef.current += 1;
-      setOffStep({ id: offStepIdRef.current, progress });
-    }
-    if (next === progress) {
+    if (next === current) {
       return;
     }
-    if (next.stepIndex !== progress.stepIndex) {
-      setFinishedStep({ progress: next, previous: progress });
+    if (next.stepIndex !== current.stepIndex) {
+      setFinishedStep({ progress: next, previous: current });
     }
+    latestProgressRef.current = next;
     setProgress(next);
   }
 

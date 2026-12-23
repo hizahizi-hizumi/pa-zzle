@@ -3,6 +3,7 @@ import { isPackingPuzzleSolved } from "@/games/packing-puzzle/puzzle/rules";
 import type { PackingPuzzleCell } from "@/games/packing-puzzle/puzzle/shape";
 import {
   _private,
+  describePackingPuzzleTutorialOffStep,
   findPackingPuzzleTutorialHint,
   getPackingPuzzleTutorialProgressRatio,
   guidePackingPuzzleTutorialStep,
@@ -257,6 +258,52 @@ describe("印のすき間を埋めるピースを選ぶ手順", () => {
       { pieceIndex: longPieceIndex, ...solution[longPieceIndex] },
     ]);
   });
+});
+
+describe("describePackingPuzzleTutorialOffStep", () => {
+  const step = packingPuzzleTutorial.steps[chooseStep.stepIndex]!;
+  const unturned = chooseStep.boardState.puzzleState;
+  const { puzzleState: turned } = performAll(
+    chooseStep,
+    listTurns(longPieceIndex),
+  ).boardState;
+  const elsewhere = { row: 1, column: 2 };
+  const cases = [
+    [
+      "合うピースを違う向きで置いた手",
+      unturned,
+      drop(longPieceIndex, elsewhere),
+      "手元で押してすき間に合う向きに回します",
+    ],
+    [
+      "合うピースを合う向きで違う所に置いた手",
+      turned,
+      drop(longPieceIndex, elsewhere),
+      "濃い影が印に重なったら離します",
+    ],
+    [
+      "違うピースを置いた手",
+      unturned,
+      drop(squarePieceIndex, elsewhere),
+      "形を見比べて入るピースを選びます",
+    ],
+  ] as const;
+
+  test.each(cases)(
+    "すき間に入るピースを選ぶ手順では、%sに続けてすることを言うこと",
+    (_, puzzleState, action, expected) => {
+      const message = describePackingPuzzleTutorialOffStep(
+        step,
+        puzzleState,
+        action,
+      );
+
+      expect(message).toEqual({
+        headline: "先に印のあるすき間を埋めます",
+        detail: expected,
+      });
+    },
+  );
 });
 
 describe("置く所を選ぶ手順", () => {
