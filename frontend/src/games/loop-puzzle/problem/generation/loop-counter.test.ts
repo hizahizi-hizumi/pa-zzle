@@ -25,31 +25,33 @@ function countByTryingAll(rows: readonly string[]): number {
 }
 
 describe("countLoopPuzzleLoops", () => {
+  const random = createProblemSeededRandom("loop-puzzle:loop-counter");
+  const randomBoards = Array.from({ length: 24 }, () =>
+    Array.from({ length: 2 }, () =>
+      Array.from({ length: 2 }, () =>
+        pickProblemValue([".", ".", "0", "1", "2", "3"], random),
+      ).join(""),
+    ),
+  );
+  const triedCounts = randomBoards.map((rows) =>
+    Math.min(countByTryingAll(rows), 2),
+  );
+
   test.each([...researchCases.cases, ...researchCases.counts])(
     "調査で数えた答えの数と一致すること（$rows）",
     ({ rows, solutionCount }) => {
-      const result = countLoopPuzzleLoops(parseLoopPuzzleBoard(rows));
+      const count = countLoopPuzzleLoops(parseLoopPuzzleBoard(rows));
 
-      expect(result.solutionCount).toBe(solutionCount);
+      expect(count).toBe(solutionCount);
     },
   );
 
   test("無作為の小さな盤面で、線の引き方をすべて試した数と一致すること", () => {
-    const random = createProblemSeededRandom("loop-puzzle:loop-counter");
-    const boards = Array.from({ length: 24 }, () =>
-      Array.from({ length: 2 }, () =>
-        Array.from({ length: 2 }, () =>
-          pickProblemValue([".", ".", "0", "1", "2", "3"], random),
-        ).join(""),
-      ),
-    );
-    const expected = boards.map((rows) => Math.min(countByTryingAll(rows), 2));
-
-    const counts = boards.map(
-      (rows) => countLoopPuzzleLoops(parseLoopPuzzleBoard(rows)).solutionCount,
+    const counts = randomBoards.map((rows) =>
+      countLoopPuzzleLoops(parseLoopPuzzleBoard(rows)),
     );
 
-    expect(counts).toEqual(expected);
+    expect(counts).toEqual(triedCounts);
     expect(new Set(counts)).toEqual(new Set([0, 1, 2]));
   });
 

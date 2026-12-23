@@ -1,23 +1,44 @@
 import { analyzeLoopPuzzleBoard } from "@/games/loop-puzzle/problem/difficulty-analysis";
+import type { LoopPuzzleStall } from "@/games/loop-puzzle/problem/generation/human-solver";
 import researchCases from "@/games/loop-puzzle/problem/generation/research-difficulty-cases.json";
 import { parseLoopPuzzleBoard } from "@/games/loop-puzzle/puzzle/board";
 
+function formatStall({
+  kind,
+  depth,
+  reach,
+  decidedCount,
+  refutationCount,
+  undecidedCount,
+}: LoopPuzzleStall): string {
+  return [
+    kind,
+    depth,
+    reach,
+    decidedCount,
+    refutationCount,
+    undecidedCount,
+  ].join(":");
+}
+
 describe("analyzeLoopPuzzleBoard", () => {
   test.each(researchCases.cases)(
-    "調査と同じ規模・読みごとに残る線・要る深さになること（$source）",
+    "調査と同じ規模・読みごとに残る線・要る深さ・手詰まりの記録になること（$source）",
     ({
       rows,
-      scale,
+      scale: { columns, rows: rowCount, clueCount, lineCount },
       remainingLines,
       lookaheadDepths,
       entryRatio,
       combinedLookaheadCount,
+      stalls,
+      basicRoundCount,
     }) => {
       const analysis = analyzeLoopPuzzleBoard(parseLoopPuzzleBoard(rows));
 
       expect(analysis).toMatchObject({
         status: "analyzed",
-        scale,
+        scale: { columns, rows: rowCount, clueCount, lineCount },
         reading: {
           remainingLines,
           lookaheadDepths: Object.fromEntries(
@@ -28,8 +49,13 @@ describe("analyzeLoopPuzzleBoard", () => {
           ),
           entryRatio: expect.closeTo(entryRatio, 5),
           combinedLookaheadCount,
+          basicRoundCount,
         },
       });
+      expect(
+        analysis.status === "analyzed" &&
+          analysis.reading.stalls.map(formatStall),
+      ).toEqual(stalls);
     },
   );
 

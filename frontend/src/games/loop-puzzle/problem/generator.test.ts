@@ -35,7 +35,7 @@ describe("generateLoopPuzzleProblem", () => {
   test("決めた広さで、答えが1つの問題を作ること", () => {
     const result = generateLoopPuzzleProblem(identityOf("2"));
     const board = result.status === "generated" ? result.problem.board : null;
-    const solutionCount = board && countLoopPuzzleLoops(board).solutionCount;
+    const solutionCount = board && countLoopPuzzleLoops(board);
 
     expect(board).toMatchObject({ columns: 6, rows: 7 });
     expect(solutionCount).toBe(1);

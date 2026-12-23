@@ -4,19 +4,10 @@ import {
   type LoopPuzzleReadingFindings,
   type LoopPuzzleReadingMarks,
 } from "@/games/loop-puzzle/problem/generation/basic-reading";
-import { readLoopPuzzleCorners } from "@/games/loop-puzzle/problem/generation/corner-reading";
-import {
-  readLoopPuzzleEarlyLoops,
-  readLoopPuzzleLinkedCells,
-} from "@/games/loop-puzzle/problem/generation/loop-reading";
 import {
   createLoopPuzzleReadingBoard,
   type LoopPuzzleReadingBoard,
 } from "@/games/loop-puzzle/problem/generation/reading-board";
-import {
-  readLoopPuzzleConnectedSides,
-  readLoopPuzzleSides,
-} from "@/games/loop-puzzle/problem/generation/side-reading";
 import {
   createProblemSeededRandom,
   pickProblemValue,
@@ -97,48 +88,20 @@ const positions = Array.from({ length: 3000 }, () =>
     ),
 );
 
-type Read = (
-  board: LoopPuzzleReadingBoard,
-  marks: LoopPuzzleReadingMarks,
-) => LoopPuzzleReadingFindings | null;
-
-describe("読みで決めた辺が、途中の盤面に合う答えの全部と食い違わないこと", () => {
-  test.each<[string, Read]>([
-    [
-      "1マスを囲む輪",
-      (board, marks) => ({
-        lines: [],
-        crosses: readLoopPuzzleLinkedCells(board, marks),
-      }),
-    ],
-    [
-      "輪を早く閉じない読み",
-      function readEarlyLoops(board, marks) {
-        const result = readLoopPuzzleEarlyLoops(board, marks);
-        return {
-          lines: [],
-          crosses: result.status === "read" ? result.crosses : [],
-        };
-      },
-    ],
-    [
-      "角の定石",
-      (board, marks) => readLoopPuzzleCorners(board, marks, "neighbor"),
-    ],
-    [
-      "斜めの連なり",
-      (board, marks) => readLoopPuzzleCorners(board, marks, "chain"),
-    ],
-    ["内と外", (board, marks) => readLoopPuzzleSides(board, marks, true)],
-    ["内と外のつながり", readLoopPuzzleConnectedSides],
-  ])("%s", (_, read) => {
-    const results = positions.map(({ board, marks, solutions }) => ({
-      findings: read(board, marks),
-      marks,
-      solutions,
-    }));
-
-    const wrongCount = results.filter(
+/** 途中の盤面のそれぞれで読み、合う答えと食い違った盤面の数と、新しく辺が決まった盤面の数を返す。 */
+export function measureLoopPuzzleReadingSoundness(
+  read: (
+    board: LoopPuzzleReadingBoard,
+    marks: LoopPuzzleReadingMarks,
+  ) => LoopPuzzleReadingFindings | null,
+): { wrongCount: number; helpfulCount: number } {
+  const results = positions.map(({ board, marks, solutions }) => ({
+    findings: read(board, marks),
+    marks,
+    solutions,
+  }));
+  return {
+    wrongCount: results.filter(
       ({ findings, solutions }) =>
         findings === null ||
         solutions.some(
@@ -146,13 +109,11 @@ describe("読みで決めた辺が、途中の盤面に合う答えの全部と�
             findings.lines.some((edge) => solution[edge] !== LINE) ||
             findings.crosses.some((edge) => solution[edge] !== CROSS),
         ),
-    ).length;
-    const helpfulCount = results.filter(({ findings, marks }) =>
+    ).length,
+    helpfulCount: results.filter(({ findings, marks }) =>
       [...(findings?.lines ?? []), ...(findings?.crosses ?? [])].some(
         (edge) => marks[edge] === 0,
       ),
-    ).length;
-    expect(wrongCount).toBe(0);
-    expect(helpfulCount).toBeGreaterThan(10);
-  });
-});
+    ).length,
+  };
+}

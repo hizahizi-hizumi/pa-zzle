@@ -79,17 +79,17 @@ describe("findLoopPuzzleEdgeBetween", () => {
 
 describe("getLoopPuzzleNeighborDot", () => {
   test.each([
-    ["up", 5, 1],
-    ["right", 5, 6],
-    ["down", 5, 9],
-    ["left", 5, 4],
-    ["up", 0, null],
-    ["right", 7, null],
-    ["down", 11, null],
-    ["left", 8, null],
+    [5, "up", 1],
+    [5, "right", 6],
+    [5, "down", 9],
+    [5, "left", 4],
+    [0, "up", null],
+    [7, "right", null],
+    [11, "down", null],
+    [8, "left", null],
   ] as const)(
-    "%s の隣の点を返し、盤の外には null を返すこと: 点%d",
-    (direction, dot, expected) => {
+    "点%d の %s の隣の点を返し、盤の外には null を返すこと",
+    (dot, direction, expected) => {
       const neighbor = getLoopPuzzleNeighborDot(grid, dot, direction);
 
       expect(neighbor).toBe(expected);

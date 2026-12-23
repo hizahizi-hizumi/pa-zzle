@@ -7,13 +7,26 @@ import {
 } from "@/games/loop-puzzle/problem/generation/basic-reading";
 import { parseLoopPuzzleReadingBoard } from "@/games/loop-puzzle/problem/generation/reading-board";
 
-function read(rows: readonly string[], lines: readonly number[] = []) {
+function drawLines(rows: readonly string[], lines: readonly number[]) {
   const board = parseLoopPuzzleReadingBoard(rows);
   const marks: LoopPuzzleReadingMarks = new Uint8Array(board.grid.edgeCount);
   for (const edge of lines) {
     marks[edge] = LINE;
   }
+  return { board, marks };
+}
+
+function read(rows: readonly string[], lines: readonly number[] = []) {
+  const { board, marks } = drawLines(rows, lines);
   return { result: applyLoopPuzzleBasicReading(board, marks), marks };
+}
+
+function inspectAroundFirstEdge(
+  rows: readonly string[],
+  lines: readonly number[],
+) {
+  const { board, marks } = drawLines(rows, lines);
+  return inspectClosedLoops(board, marks, [0]);
 }
 
 describe("applyLoopPuzzleBasicReading", () => {
@@ -51,13 +64,7 @@ describe("inspectClosedLoops", () => {
     ["枝のある輪", ["..", ".."], [0, 7, 2, 6, 1], "contradiction"],
     ["まだ閉じていない線", ["..", ".."], [0, 7, 2, 1], "open"],
   ])("%s を見分けること", (_, rows, lines, expected) => {
-    const board = parseLoopPuzzleReadingBoard(rows);
-    const marks: LoopPuzzleReadingMarks = new Uint8Array(board.grid.edgeCount);
-    for (const edge of lines) {
-      marks[edge] = LINE;
-    }
-
-    const state = inspectClosedLoops(board, marks, [0]);
+    const state = inspectAroundFirstEdge(rows, lines);
 
     expect(state).toBe(expected);
   });

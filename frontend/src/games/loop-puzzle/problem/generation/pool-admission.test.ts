@@ -75,14 +75,15 @@ describe("調査の期待値の盤面", () => {
 });
 
 describe("readLoopPuzzleEnclosedCells", () => {
-  test("へこみのある輪の内側だけを返すこと", () => {
-    const grid = { columns: 3, rows: 1 };
-    // 横の辺は 0〜5、縦の辺は 6〜9。左右の2マスを、別々に囲む。
-    const solution = new Uint8Array(countLoopPuzzleEdges(grid));
-    for (const edge of [0, 3, 6, 7, 2, 5, 8, 9]) {
-      solution[edge] = LINE;
-    }
+  const grid = { columns: 3, rows: 1 };
+  /** 横の辺は 0〜5、縦の辺は 6〜9。左右の2マスを、別々に囲む。 */
+  const outlinedEdges = [0, 3, 6, 7, 2, 5, 8, 9];
+  const solution = Uint8Array.from(
+    { length: countLoopPuzzleEdges(grid) },
+    (_, edge) => (outlinedEdges.includes(edge) ? LINE : 0),
+  );
 
+  test("離れて囲んだマスだけを返すこと", () => {
     const enclosed = readLoopPuzzleEnclosedCells(grid, solution);
 
     expect(enclosed).toEqual([true, false, true]);

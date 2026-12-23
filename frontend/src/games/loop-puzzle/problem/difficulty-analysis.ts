@@ -36,8 +36,6 @@ export type LoopPuzzleScaleFeatures = {
   rows: number;
   clueCount: number;
   clueShare: number;
-  zeroCount: number;
-  threeCount: number;
   lineCount: number;
 };
 
@@ -141,10 +139,6 @@ function countCluesOnlyRemainder(
   return countAllMarks(solution, LINE) - countAllMarks(marks, LINE);
 }
 
-function countClue({ clues }: LoopPuzzleBoard, target: number): number {
-  return clues.filter((clue) => clue === target).length;
-}
-
 export function analyzeLoopPuzzleBoard(
   board: LoopPuzzleBoard,
 ): LoopPuzzleDifficultyAnalysis {
@@ -154,7 +148,7 @@ export function analyzeLoopPuzzleBoard(
     lookaheadDepth: LOOP_PUZZLE_MAXIMUM_LOOKAHEAD_DEPTH,
   });
   if (solution === null) {
-    return countLoopPuzzleLoops(board).solutionCount === 1
+    return countLoopPuzzleLoops(board) === 1
       ? { status: "unsupported" }
       : { status: "invalid" };
   }
@@ -232,8 +226,6 @@ export function analyzeLoopPuzzleBoard(
       rows: board.rows,
       clueCount,
       clueShare: clueCount / cellCount,
-      zeroCount: countClue(board, 0),
-      threeCount: countClue(board, 3),
       lineCount,
     },
     reading: {

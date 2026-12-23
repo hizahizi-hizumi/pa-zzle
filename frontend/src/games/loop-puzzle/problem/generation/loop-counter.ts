@@ -8,14 +8,8 @@ const plug = { none: 0, opening: 1, closing: 2 } as const;
 const plugBits = 2;
 const plugMask = 0b11;
 
-/** `solutionCount` は 2 で打ち切る。`peakStateCount` は、同時に持った状態の数の最大。 */
-export type LoopPuzzleLoopCount = {
-  solutionCount: number;
-  peakStateCount: number;
-};
-
 /**
- * 数字に合う1つの輪の数を、読みを使わずに数える。
+ * 数字に合う1つの輪の数を、読みを使わずに、2 で打ち切って数える。
  * 点を左上から1つずつ見て、右と下へ線を出すかを決め、同じ状態をまとめる動的計画法なので、打ち切りの上限が要らない。
  * 状態は、列ごとに下へ出ている線のつながり方・右へ出ている線・数字のあるマスの上の辺・輪が閉じたかの印。
  */
@@ -23,7 +17,7 @@ export function countLoopPuzzleLoops({
   columns,
   rows,
   clues,
-}: LoopPuzzleBoard): LoopPuzzleLoopCount {
+}: LoopPuzzleBoard): number {
   if (columns > MAXIMUM_COLUMNS) {
     throw new RangeError(`columns must be at most ${MAXIMUM_COLUMNS}`);
   }
@@ -65,7 +59,6 @@ export function countLoopPuzzleLoops({
   }
 
   let states = new Map<number, number>([[0, 1]]);
-  let peakStateCount = 1;
   for (let row = 0; row <= rows; row += 1) {
     for (let column = 0; column <= columns; column += 1) {
       const next = new Map<number, number>();
@@ -132,7 +125,6 @@ export function countLoopPuzzleLoops({
         }
       }
       states = next;
-      peakStateCount = Math.max(peakStateCount, states.size);
     }
   }
   let solutionCount = 0;
@@ -141,5 +133,5 @@ export function countLoopPuzzleLoops({
       solutionCount = Math.min(solutionCount + count, 2);
     }
   }
-  return { solutionCount, peakStateCount };
+  return solutionCount;
 }

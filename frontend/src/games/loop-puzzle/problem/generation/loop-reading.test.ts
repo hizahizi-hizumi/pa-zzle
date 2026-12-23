@@ -2,8 +2,12 @@ import {
   CROSS,
   LINE,
 } from "@/games/loop-puzzle/problem/generation/basic-reading";
-import { readLoopPuzzleLinkedCells } from "@/games/loop-puzzle/problem/generation/loop-reading";
+import {
+  readLoopPuzzleEarlyLoops,
+  readLoopPuzzleLinkedCells,
+} from "@/games/loop-puzzle/problem/generation/loop-reading";
 import { parseLoopPuzzleReadingBoard } from "@/games/loop-puzzle/problem/generation/reading-board";
+import { measureLoopPuzzleReadingSoundness } from "@/games/loop-puzzle/problem/generation/reading-soundness.test-support";
 
 /** 横の辺は 0〜5、縦の辺は 6〜11。左上のマスの辺は 0・7・2・6。 */
 const board = parseLoopPuzzleReadingBoard(["..", ".."]);
@@ -33,5 +37,34 @@ describe("readLoopPuzzleLinkedCells", () => {
     const found = readLoopPuzzleLinkedCells(board, markEdges(lines, crosses));
 
     expect(found.toSorted()).toEqual(expected.toSorted());
+  });
+
+  test("× にした辺が、途中の盤面に合う答えの全部と食い違わないこと", () => {
+    const { wrongCount, helpfulCount } = measureLoopPuzzleReadingSoundness(
+      (current, marks) => ({
+        lines: [],
+        crosses: readLoopPuzzleLinkedCells(current, marks),
+      }),
+    );
+
+    expect(wrongCount).toBe(0);
+    expect(helpfulCount).toBeGreaterThan(10);
+  });
+});
+
+describe("readLoopPuzzleEarlyLoops", () => {
+  test("× にした辺が、途中の盤面に合う答えの全部と食い違わないこと", () => {
+    const { wrongCount, helpfulCount } = measureLoopPuzzleReadingSoundness(
+      function readCrosses(current, marks) {
+        const result = readLoopPuzzleEarlyLoops(current, marks);
+        return {
+          lines: [],
+          crosses: result.status === "read" ? result.crosses : [],
+        };
+      },
+    );
+
+    expect(wrongCount).toBe(0);
+    expect(helpfulCount).toBeGreaterThan(10);
   });
 });

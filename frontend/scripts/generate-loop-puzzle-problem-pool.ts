@@ -32,6 +32,7 @@ import {
   playLoopPuzzleByGuessing,
 } from "@/games/loop-puzzle/problem/generation/naive-solver";
 import {
+  areLoopPuzzleLoopsSimilar,
   countLoopPuzzleLoopDifference,
   findLoopPuzzleAdmissionRejection,
   loopPuzzleAdmissionLimits,
@@ -688,8 +689,13 @@ function inspectLoopDifferences(
             other.enclosed,
           ) / problem.enclosed.length;
         closest = Math.min(closest, difference);
-        similarCount +=
-          difference <= loopPuzzleAdmissionLimits.minimumLoopDifference ? 1 : 0;
+        similarCount += areLoopPuzzleLoopsSimilar(
+          problem.board,
+          problem.enclosed,
+          other.enclosed,
+        )
+          ? 1
+          : 0;
       }
     });
     console.log(
@@ -790,7 +796,7 @@ function verifyEntry(
   ) {
     reportFailure("identity から同じ盤面が作れない");
   }
-  if (countLoopPuzzleLoops(board).solutionCount !== 1) {
+  if (countLoopPuzzleLoops(board) !== 1) {
     reportFailure("読みを使わずに数えた答えが1つでない");
   }
 
