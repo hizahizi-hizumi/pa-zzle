@@ -53,7 +53,8 @@ export function useTouchableExample(
     state.board.squares.filter((square) => square === "tree").length,
   );
 
-  useTentsSoundEffects(operation, progress, clearStepCount);
+  // 例の目的の手を終えても、クリアの音は鳴らさない（GAME-007）。
+  useTentsSoundEffects(operation, "playing", 0);
 
   const completeClearAnimation = useCallback(() => setProgress("result"), []);
 

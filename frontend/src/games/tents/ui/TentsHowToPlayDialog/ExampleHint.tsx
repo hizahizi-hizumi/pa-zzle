@@ -16,10 +16,17 @@ type ExampleHintProps = {
   state: TentsFigureState;
   lineNumbers?: TentsLineNumbers;
   gesture?: HowToPlayPressHintGesture;
+  /** 組を囲む線の内側に置く。線と重ならないよう、枠を1まわり小さくする。 */
+  insideOutline?: boolean;
 };
 
 const sweepUnitStyle = {
   "--how-to-play-unit": "var(--tents-figure-cell)",
+} as CSSProperties;
+
+/** 枠は単位の1割だけ内側に引かれるので、単位を大きく伝えて、マスの幅の2割だけ内側へ寄せる。 */
+const insideOutlineUnitStyle = {
+  "--how-to-play-unit": "calc(var(--tents-figure-cell) * 2)",
 } as CSSProperties;
 
 export function ExampleHint({
@@ -27,6 +34,7 @@ export function ExampleHint({
   state,
   lineNumbers = "hidden",
   gesture = "press",
+  insideOutline = false,
 }: ExampleHintProps) {
   const { size } = state.board;
   if (hint.type === "sweep") {
@@ -58,7 +66,11 @@ export function ExampleHint({
       cellIndices={[hint.cellIndex]}
       lineNumbers={lineNumbers}
     >
-      <span data-hint-cells={hint.cellIndex} className="absolute inset-0">
+      <span
+        data-hint-cells={hint.cellIndex}
+        className="absolute inset-0"
+        style={insideOutline ? insideOutlineUnitStyle : undefined}
+      >
         {/* テントや草のあるマスでは、絵を隠さないよう、指を右下の角の外へ半分出して置く。 */}
         <HowToPlayPressHint
           ground="light"

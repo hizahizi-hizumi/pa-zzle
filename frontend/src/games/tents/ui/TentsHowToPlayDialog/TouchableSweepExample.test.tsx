@@ -74,6 +74,23 @@ describe("TouchableSweepExample", () => {
     ).toEqual([expect.stringContaining("grass-grown")]);
   });
 
+  test("なぞる例の盤面だけが、触れた指で画面を送らせないこと", () => {
+    const locked = getBoard().classList.contains("touch-none");
+
+    expect(locked).toBe(true);
+  });
+
+  test("なぞった後に元に戻すと、最初の姿と手がかりに戻ること", () => {
+    fireEvent.pointerMove(getBoard(), { ...touch, ...getCenter(2, 4) });
+    fireEvent.pointerUp(getBoard(), { ...touch, ...getCenter(2, 4) });
+    fireEvent.click(getResetButton());
+
+    const row = readRow(2);
+
+    expect(row).toEqual(["空き地", "空き地", "テント", "空き地"]);
+    expect(countHints()).toBe(1);
+  });
+
   test("途中で縦へそれても、最初に動いた向きの行だけに生えること", () => {
     fireEvent.pointerMove(getBoard(), { ...touch, ...getCenter(2, 2) });
     fireEvent.pointerMove(getBoard(), { ...touch, ...getCenter(4, 2) });

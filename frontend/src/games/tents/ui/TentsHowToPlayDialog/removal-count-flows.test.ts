@@ -53,14 +53,14 @@ describe("createTentsRemovalCountFigure", () => {
         removedTentCount: 0,
       },
       {
-        caption: "ほかのマスを/押した後に/外して/次のマスを/押す",
+        caption: "ほかのマスを/押した後に/外して/また/ほかのマスを/押す",
         frames: ["TA/..", "Tx/A."],
         pressedCells: [[3], [1, 2]],
         steps: ["押す", "2マス/押す"],
         removedTentCount: 1,
       },
       {
-        caption: "ほかのマスを/押した後に/「待った」で消す",
+        caption: "ほかのマスを/押した後に/「待った」で/消す",
         frames: ["TA/..", "T./.x"],
         pressedCells: [[3], []],
         steps: ["押す", "待った/2回"],

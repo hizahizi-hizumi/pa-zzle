@@ -35,6 +35,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   vi.useRealTimers();
+  vi.unstubAllGlobals();
   vi.mocked(playSound).mockClear();
 });
 
@@ -177,6 +178,17 @@ describe("TouchableRuleExample", () => {
       expect(getResetButton().disabled).toBe(true);
     });
 
+    test("押し続けて最初の姿に戻すと、手がかりも戻り、元に戻すボタンを押せなくなること", () => {
+      press(/^2行3列/);
+      press(/^2行3列/);
+      press(/^2行3列/);
+
+      const hinted = readHintedCells();
+
+      expect(hinted).toBe("5");
+      expect(getResetButton().disabled).toBe(true);
+    });
+
     test("木を押しても、変えず音も鳴らさないこと", () => {
       press(/^2行2列/);
 
@@ -296,6 +308,16 @@ describe("TouchableRuleExample", () => {
     expect(after).toEqual(["組になる", [], null]);
   });
 
+  test("テントの足りない木の隣へ先に張ると、どのテントも赤くならないので、途中と言ってテントが余ることを添えること", () => {
+    renderExample(unpairedTreeExample);
+    press(/^3行4列/);
+
+    const caption = readCaption();
+
+    expect(caption).toBe("途中・テントが余る");
+    expect(listViolatedCells()).toEqual([]);
+  });
+
   test("ふさがった木の例は、草を空き地に戻すと、赤い木が無くなること", () => {
     renderExample(blockedTreeExample);
     const before = [readCaption(), listViolatedCells()];
@@ -321,7 +343,7 @@ describe("TouchableRuleExample", () => {
       expect([beforeDelay, afterDelay]).toEqual(["途中", "数字より多い"]);
     });
 
-    test("最後のテントを張ると、待たずに数字どおりと言い、本番と同じく完成してもう押せなくなること", async () => {
+    test("最後のテントを張ると、待たずに数字どおりと言い、盤面だけを完成させてクリアの音は鳴らさず、もう押せなくなること", async () => {
       renderExample(countExamples[0]);
       pressHint();
       const caption = readCaption();
@@ -336,11 +358,45 @@ describe("TouchableRuleExample", () => {
       expect(caption).toBe("数字どおり");
       expect(document.querySelector("[data-completed]")).not.toBeNull();
       expect(cells.every((cell) => cell.disabled)).toBe(true);
-      expect(listPlayedSounds()).toEqual([
-        "tent-pitched",
-        "clear-step",
-        "clear-step",
-        "clear-chord",
+      expect(listPlayedSounds()).toEqual(["tent-pitched"]);
+    });
+
+    test("動きを減らす設定でも、完成の姿に替えてクリアの音を鳴らさないこと", () => {
+      vi.stubGlobal(
+        "matchMedia",
+        vi.fn(() => ({
+          matches: true,
+          addEventListener: vi.fn(),
+          removeEventListener: vi.fn(),
+        })),
+      );
+      renderExample(countExamples[0]);
+      pressHint();
+
+      const completed = document.querySelector("[data-completed]");
+
+      expect(completed).not.toBeNull();
+      expect(listPlayedSounds()).toEqual(["tent-pitched"]);
+    });
+
+    test("多すぎる行と列の数字に赤の印を、数がそろった数字に薄くする印を付けること", () => {
+      renderExample(countExamples[1]);
+
+      const marks = screen
+        .getAllByRole("img")
+        .map((number) => [
+          number.getAttribute("aria-label"),
+          number.hasAttribute("data-violated"),
+          number.hasAttribute("data-exact"),
+        ]);
+
+      expect(marks).toEqual([
+        ["1列目 テント2 足りない", false, false],
+        ["2列目 テント0 数字どおり", false, false],
+        ["3列目 テント0 数字より多い", true, false],
+        ["1行目 テント1 数字より多い", true, false],
+        ["2行目 テント0 数字どおり", false, false],
+        ["3行目 テント1 足りない", false, false],
       ]);
     });
 

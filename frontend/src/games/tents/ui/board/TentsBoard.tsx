@@ -57,8 +57,8 @@ type TentsBoardProps = {
   interactionDisabled: boolean;
   completed?: boolean;
   lineNumbers?: TentsLineNumbers;
-  /** 盤面に触れた指で、画面を送れるようにする。なぞる所の無い、押すだけの盤面で使う。 */
-  touchScrollable?: boolean;
+  /** `false` なら、なぞっても草を生やさず、盤面に触れた指で画面を送れる。押すだけの盤面で使う。 */
+  sweepable?: boolean;
   /** キーはマスの番号。 */
   cellOverlays?: ReadonlyMap<number, ReactNode>;
   onCycleCell: (cellIndex: number, direction: TentsCycleDirection) => void;
@@ -97,7 +97,7 @@ export function TentsBoard({
   interactionDisabled,
   completed = false,
   lineNumbers = "shown",
-  touchScrollable = false,
+  sweepable = true,
   cellOverlays,
   onCycleCell,
   onPlaceCell,
@@ -182,7 +182,9 @@ export function TentsBoard({
     const press = moveFingerPress(size, active.press, toGridPoint(event));
     if (press !== active.press) {
       activePressRef.current = { ...active, press };
-      onSweepGrass(listSweptCells(size, press));
+      if (sweepable) {
+        onSweepGrass(listSweptCells(size, press));
+      }
     }
   }
 
@@ -195,7 +197,9 @@ export function TentsBoard({
     }
     activePressRef.current = null;
     if (active.press.axis !== null) {
-      onSweepEnd();
+      if (sweepable) {
+        onSweepEnd();
+      }
       return;
     }
     const tappedCell = findTappedCell(size, active.press);
@@ -207,7 +211,7 @@ export function TentsBoard({
   function cancelPress(): void {
     const active = activePressRef.current;
     activePressRef.current = null;
-    if (active && active.press.axis !== null) {
+    if (sweepable && active && active.press.axis !== null) {
       onSweepCancel();
     }
   }
@@ -281,7 +285,7 @@ export function TentsBoard({
         // 盤面をなぞる間に、ページを送ったり、文字を選んだり、長押しのメニューを出したりさせない。
         className={cn(
           "relative isolate grid size-full select-none [-webkit-touch-callout:none]",
-          !touchScrollable && "touch-none",
+          sweepable && "touch-none",
         )}
         style={
           {

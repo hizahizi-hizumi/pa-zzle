@@ -9,6 +9,7 @@ import {
   createTentsExampleState,
   findSharedTentPartner,
   findTentsExampleHint,
+  hasTentsExampleSurplus,
   isTentsExampleSolved,
   judgeTentsExample,
   listTentsExamplePairs,
@@ -48,7 +49,6 @@ const problemNames = {
   over: "数字より多い",
   blocked: "ふさがった木",
   unpairable: "テントの足りない木",
-  "extra-tent": "テントが余る",
 } as const satisfies Record<TentsExampleProblem, string>;
 
 const partnerNames = {
@@ -66,9 +66,6 @@ export function TouchableRuleExample({ example }: TouchableRuleExampleProps) {
     completeClearAnimation,
     cycle,
     place,
-    sweep,
-    endSweep,
-    cancelSweep,
   } = useTouchableExample(
     () => createTentsExampleState(example),
     (current) => isTentsExampleSolved(example, current),
@@ -92,9 +89,13 @@ export function TouchableRuleExample({ example }: TouchableRuleExampleProps) {
       return partnerNames[partner];
     }
     // 見出しの言葉が起きたことをそのまま言う例では、同じことを下で繰り返さない。
-    return ruleProblem !== null && verdictLabels[rule] === pairLabels
-      ? problemNames[ruleProblem]
-      : undefined;
+    if (verdictLabels[rule] !== pairLabels) {
+      return undefined;
+    }
+    if (ruleProblem !== null) {
+      return problemNames[ruleProblem];
+    }
+    return hasTentsExampleSurplus(shown) ? "テントが余る" : undefined;
   }
 
   return (
@@ -125,15 +126,13 @@ export function TouchableRuleExample({ example }: TouchableRuleExampleProps) {
                     hint={hint}
                     state={state}
                     lineNumbers={lineNumbers}
+                    insideOutline={pairsShown}
                   />
                 )}
               </>
             }
             onCycleCell={cycle}
             onPlaceCell={place}
-            onSweepGrass={sweep}
-            onSweepEnd={endSweep}
-            onSweepCancel={cancelSweep}
           />
         </TentsClearAnimation>
       }

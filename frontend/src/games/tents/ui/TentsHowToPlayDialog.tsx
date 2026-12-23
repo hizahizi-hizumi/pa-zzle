@@ -74,7 +74,7 @@ function renderExamples(examples: readonly TentsRuleExample[]) {
 const menuOperations: readonly HowToPlayMenuOperation[] = [
   {
     item: playMenuOperationItems.restart,
-    text: `テントも草も/無い/最初の盤面に/戻します。/「${undo}」では/取り消せません。/時間と/「${undo}」の回数は/そのままです。`,
+    text: `テントも草も/無い/最初の盤面に/戻します。/「${undo}」を/押しても/元には/戻りません。/時間と/「${undo}」の回数は/そのままで/消えたテントは/${TENTS_REMOVED_TENT_LABEL}に/数えます。`,
   },
   {
     item: playMenuOperationItems.replay,
@@ -137,7 +137,7 @@ function renderScoreRows(item: keyof typeof TENTS_SCORE_MAXIMUMS) {
       <HowToPlayScoreRow
         measure={TENTS_REMOVED_TENT_LABEL}
         deduction={`1個 −${TENTS_REMOVED_TENT_PENALTY}点`}
-        text={`ほかのマスを/押す前なら/外しても/張り直しても/数えません。/押した後は/「${undo}」で/消した分も/数えます。/「${restart}」で/消えた分は/いつも/数えます。`}
+        text={`テントを/張って/ほかのマスを/触った後に/外すと/数えます。/触る前に/外せば/数えません。/「${undo}」で/消しても/同じです。/「${restart}」では/触る前の/テントも/数えます。`}
         figure={<RemovalCountFlows />}
       />
       <HowToPlayScoreRow
@@ -162,7 +162,7 @@ export function TentsHowToPlayDialog({
     <HowToPlayOverlay
       open={open}
       game={game}
-      description="木1本につき/1つずつ/テントを張る/パズルです。"
+      description="木1本につき/1つずつ/テントを張る/パズルです。/全部の木に/テントを/張って/赤い所が/無ければ/完成です。/空き地は/残っていても/かまいません。"
       goal={<GoalPlayback />}
       onClose={onClose}
       onOpenTutorial={onOpenTutorial}
@@ -170,11 +170,11 @@ export function TentsHowToPlayDialog({
         <>
           <HowToPlayRule
             text="どの木にも/上下左右の/どこかに/テントを/1つ/張ります。"
-            note="木1本と/テント1つで/1組に/なります。"
+            note="木1本と/テント1つで/1組に/なります。/1本の木に/2つ/張ると/赤く/なります。"
             examples={renderExamples(pairExamples)}
           />
           <HowToPlayRule
-            text="2本の木の隣に/張ったテントは/どちらか/1本の木とだけ/組に/なります。"
+            text="テントの隣に/木が/2本/あっても/組に/なるのは/どちらか/1本だけです。"
             examples={renderExamples(sharedTentExamples)}
           />
           <HowToPlayRule
@@ -183,11 +183,10 @@ export function TentsHowToPlayDialog({
           />
           <HowToPlayRule
             text="どの行にも/列にも/外の数字と/同じ数の/テントを/張ります。"
-            note="テントが/全部/そろえば/完成です。/空き地は/残っていても/かまいません。"
             examples={renderExamples(countExamples)}
           />
           <HowToPlayRule
-            text="木と/同じ数の/テントを/張っても/組になる/テントが/足りない木は/赤く/なります。"
+            text="木と/同じ数の/テントを/張っても/まだ/テントが/足りない木は/赤く/なります。"
             examples={<TouchableRuleExample example={unpairedTreeExample} />}
           />
           <HowToPlayRule
@@ -211,7 +210,7 @@ export function TentsHowToPlayDialog({
             <li className={howToPlayAvailabilityClassNames["fine-pointer"]}>
               <HowToPlayRule
                 headingLevel={4}
-                text="マスを/右クリックすると/草・テント・空き地の順に/変わります。"
+                text="空き地を/右クリックするたびに/草・テント・空き地の順に/変わります。"
                 examples={
                   <TouchableCycleExample figure={backwardCycleFigure} />
                 }
@@ -221,7 +220,7 @@ export function TentsHowToPlayDialog({
               <HowToPlayRule
                 headingLevel={4}
                 text="マスを/なぞると/通った空き地が/草に/なります。"
-                note="途中で/曲がっても/最初に/なぞった向きの/行か列だけが/草に/なります。/なぞったまま/戻ると/草も/消えます。"
+                note="途中で/曲がっても/草は/最初の向きに/まっすぐ/生えます。/なぞったまま/来た方へ/戻ると/戻った分の草は/消えます。"
                 examples={<TouchableSweepExample />}
               />
             </li>

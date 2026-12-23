@@ -188,14 +188,14 @@ export const removalCountFlows: readonly TentsRemovalCountFlow[] = [
       { type: "press", cellIndices: [flowOtherCell] },
       { type: "press", cellIndices: [flowTentCell, flowNextCell] },
     ],
-    caption: "ほかのマスを/押した後に/外して/次のマスを/押す",
+    caption: "ほかのマスを/押した後に/外して/また/ほかのマスを/押す",
   },
   {
     moves: [
       { type: "press", cellIndices: [flowOtherCell] },
       { type: "undo", count: 2 },
     ],
-    caption: "ほかのマスを/押した後に/「待った」で消す",
+    caption: "ほかのマスを/押した後に/「待った」で/消す",
   },
   {
     moves: [{ type: "restart" }],

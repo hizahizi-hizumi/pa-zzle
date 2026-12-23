@@ -166,16 +166,16 @@ describe("judgeTentsExample", () => {
       ["incomplete", null, null],
     ],
     [
-      "どの木も組になった後に張ると、赤くならなくてもテントが余ること",
+      "どの木も組になった後にもう1つ張ると、盤面に赤い所が無いので途中とすること",
       sharedTentExamples[0],
       [[0, "tent"]],
-      ["disallowed", "extra-tent", null],
+      ["incomplete", null, null],
     ],
     [
-      "テントの足りない木の隣へ先に張ると、組にならないわけがテントが余るに替わること",
+      "テントの足りない木の隣へ先に張ると、赤い所が無くなって途中になること",
       unpairedTreeExample,
       [[11, "tent"]],
-      ["disallowed", "extra-tent", null],
+      ["incomplete", null, null],
     ],
     [
       "教える決まりを破ったわけと、別の決まりを破ったわけを分けること",

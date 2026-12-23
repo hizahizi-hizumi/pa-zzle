@@ -33,7 +33,7 @@ function renderFrame({ figure, pressedCells }: TentsRemovalCountFrame) {
           cellIndices={[cellIndex]}
           lineNumbers="hidden"
         >
-          <span className="absolute inset-[6%] border-2 border-(--camp-number) border-dashed" />
+          <span className="absolute inset-0 border-2 border-foreground" />
         </CellAreaBox>
       ))}
     />

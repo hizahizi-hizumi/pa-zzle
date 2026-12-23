@@ -108,7 +108,7 @@ export function HowToPlayFigure({
       operation={operation}
       completed={completed}
       lineNumbers={lineNumbers}
-      touchScrollable={!sweepable}
+      sweepable={sweepable}
       interactionDisabled={interactionDisabled || label !== undefined}
       onCycleCell={onCycleCell}
       onPlaceCell={onPlaceCell}

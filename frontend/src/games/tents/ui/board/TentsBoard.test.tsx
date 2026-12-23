@@ -81,15 +81,41 @@ describe("TentsBoard", () => {
     expect(within(getBoard()).getAllByRole("button")).toHaveLength(9);
   });
 
-  test("画面を送れる盤面と言われたときだけ、触れた指で画面を送れること", () => {
-    const locked = [undefined, true].map((touchScrollable) => {
-      renderBoard({ touchScrollable });
+  test("なぞれる盤面だけが、触れた指で画面を送らせないこと", () => {
+    const locked = [undefined, true, false].map((sweepable) => {
+      renderBoard({ sweepable });
       const touchLocked = getBoard().classList.contains("touch-none");
       cleanup();
       return touchLocked;
     });
 
-    expect(locked).toEqual([true, false]);
+    expect(locked).toEqual([true, true, false]);
+  });
+
+  test("なぞれない盤面では、なぞっても離しても打ち切られても、草も押したことも知らせないこと", () => {
+    renderBoard({ sweepable: false });
+    vi.spyOn(getBoard(), "getBoundingClientRect").mockReturnValue(
+      new DOMRect(0, 0, 375, 375),
+    );
+    const touch = { pointerId: 1, pointerType: "touch", isPrimary: true };
+    const start = { ...touch, clientX: 125, clientY: 225 };
+    const end = { ...touch, clientX: 325, clientY: 225 };
+    fireEvent.pointerDown(getBoard(), start);
+    fireEvent.pointerMove(getBoard(), end);
+    fireEvent.pointerUp(getBoard(), end);
+    fireEvent.pointerDown(getBoard(), start);
+    fireEvent.pointerMove(getBoard(), end);
+
+    fireEvent.pointerCancel(getBoard(), touch);
+
+    for (const callback of [
+      onSweepGrass,
+      onSweepEnd,
+      onSweepCancel,
+      onCycleCell,
+    ]) {
+      expect(callback).not.toHaveBeenCalled();
+    }
   });
 
   test("赤と数字の薄さを、操作の無い間は済んだ姿として、操作の後は待って出すこと", () => {

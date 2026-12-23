@@ -29,8 +29,7 @@ import {
 /** 決まりを破っていないが、まだ張り終えていない姿は `incomplete` とする。 */
 export type TentsExampleVerdict = "allowed" | "disallowed" | "incomplete";
 
-/** `extra-tent` は、盤面が赤くしない、木より多いテント。 */
-export type TentsExampleProblem = TentsCellViolation | "extra-tent" | "over";
+export type TentsExampleProblem = TentsCellViolation | "over";
 
 /** 1つの例に2つ以上起きたときは、先にあるものだけを言う。 */
 const problemOrder = [
@@ -40,14 +39,12 @@ const problemOrder = [
   "over",
   "blocked",
   "unpairable",
-  "extra-tent",
 ] as const satisfies readonly TentsExampleProblem[];
 
 const pairProblems = [
   "treeless",
   "same-tree",
   "unpairable",
-  "extra-tent",
 ] as const satisfies readonly TentsExampleProblem[];
 
 const problemsByRule = {
@@ -83,6 +80,14 @@ function countTents(placements: TentsPlacements): number {
   return placements.filter((placement) => placement === "tent").length;
 }
 
+/** どの木も組になっているのに、テントが木より多いか。盤面はどのテントも赤くしないので、破った決まりとはしない。 */
+export function hasTentsExampleSurplus(state: TentsFigureState): boolean {
+  return (
+    isEveryTreePaired(state) &&
+    countTents(state.placements) > listTentsExamplePairs(state).length
+  );
+}
+
 function areAllLinesExact({ board, placements }: TentsFigureState): boolean {
   const { rows, columns } = getTentsLineStates(board, placements);
   return [...rows, ...columns].every((state) => state === "exact");
@@ -112,9 +117,6 @@ function listProblems(
         0,
     blocked: violations.blockedTreeIndices.length > 0,
     unpairable: violations.unpairableTreeIndices.length > 0,
-    "extra-tent":
-      isEveryTreePaired(state) &&
-      countTents(state.placements) > listTentsExamplePairs(state).length,
   } as const satisfies Record<TentsExampleProblem, boolean>;
   return problemOrder.filter((problem) => occurs[problem]);
 }
@@ -123,7 +125,7 @@ function isFinished(state: TentsFigureState, rule: TentsExampleRule): boolean {
   switch (rule) {
     case "pair":
     case "shared-tent":
-      return isEveryTreePaired(state);
+      return isEveryTreePaired(state) && !hasTentsExampleSurplus(state);
     case "count":
       return areAllLinesExact(state);
     case "spacing":
@@ -137,7 +139,7 @@ export type TentsExampleJudgement = {
   verdict: TentsExampleVerdict;
   /** 例が教える決まりを破った所。 */
   ruleProblem: TentsExampleProblem | null;
-  /** 例が教えるのとは別の決まりを破って、盤面が赤くした所。 */
+  /** 例が教えるのとは別の決まりを破った所。 */
   otherProblem: TentsExampleProblem | null;
 };
 
@@ -159,10 +161,7 @@ export function judgeTentsExample(
           : "incomplete",
     ruleProblem,
     otherProblem:
-      problems.find(
-        (problem) =>
-          problem !== "extra-tent" && !ruleProblems.includes(problem),
-      ) ?? null,
+      problems.find((problem) => !ruleProblems.includes(problem)) ?? null,
   };
 }
 
