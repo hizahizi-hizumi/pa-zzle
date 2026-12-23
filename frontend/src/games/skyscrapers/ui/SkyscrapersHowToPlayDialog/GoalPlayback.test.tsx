@@ -6,13 +6,16 @@ import {
   screen,
   within,
 } from "@testing-library/react";
-import { GOAL_BUILDING_COUNT } from "@/games/skyscrapers/ui/SkyscrapersHowToPlayDialog/figure-boards";
+import {
+  GOAL_BUILDING_COUNT,
+  goalFrames,
+} from "@/games/skyscrapers/ui/SkyscrapersHowToPlayDialog/figure-boards";
 import {
   _private,
   GoalPlayback,
 } from "@/games/skyscrapers/ui/SkyscrapersHowToPlayDialog/GoalPlayback";
 
-const { getStepDelayMs } = _private;
+const { goalFrameHoldMs } = _private;
 
 const animate = vi.fn(() => ({
   cancel: vi.fn(),
@@ -37,11 +40,15 @@ function advanceTime(ms: number): void {
   });
 }
 
-/** 1棟建てた描画で次の1棟の時間を計り始めるので、まとめて進めずに1棟ずつ進める。 */
-function advanceUntilBuilt(count: number): void {
-  for (let built = 0; built < count; built += 1) {
-    advanceTime(getStepDelayMs(built));
+/** 1コマの描画で次のコマまでの時間を計り始めるので、まとめて進めずに1コマずつ進める。 */
+function advanceFrames(count: number): void {
+  for (const { kind } of goalFrames.slice(0, count)) {
+    advanceTime(goalFrameHoldMs[kind]);
   }
+}
+
+function advanceUntilBuilt(count: number): void {
+  advanceFrames(goalFrames.findIndex(({ builtCount }) => builtCount === count));
 }
 
 function countViewedClues(): number {
@@ -84,15 +91,28 @@ describe("GoalPlayback", () => {
       },
     );
 
-    test("建てる間は見ている数字を1つ光らせ、始まりと終わりには光らせないこと", () => {
-      const start = countViewedClues();
+    test("始まりの街を見せた後、最初の数字を光らせてから、間を置いて1棟目を建てること", () => {
+      const shown = [];
+      for (const { kind } of goalFrames.slice(0, 2)) {
+        shown.push([countViewedClues(), countBuildings()]);
+        advanceTime(goalFrameHoldMs[kind]);
+      }
+      shown.push([countViewedClues(), countBuildings()]);
+
+      expect(shown).toEqual([
+        [0, 0],
+        [1, 0],
+        [1, 1],
+      ]);
+    });
+
+    test("飛ばすと、光らせた数字を消すこと", () => {
       advanceUntilBuilt(5);
-      const building = countViewedClues();
       fireEvent.click(screen.getByLabelText("街ができた姿まで飛ばす"));
 
-      const end = countViewedClues();
+      const viewed = countViewedClues();
 
-      expect([start, building, end]).toEqual([0, 1, 0]);
+      expect(viewed).toBe(0);
     });
 
     describe("最後の1棟まで建てた場合", () => {
@@ -106,9 +126,9 @@ describe("GoalPlayback", () => {
           cancel: vi.fn(),
           finished: finished.then(() => undefined),
         }));
-        advanceUntilBuilt(GOAL_BUILDING_COUNT);
+        advanceFrames(goalFrames.length - 1);
         animate.mockClear();
-        advanceTime(getStepDelayMs(GOAL_BUILDING_COUNT));
+        advanceTime(goalFrameHoldMs.end);
       });
 
       test("本番のクリア演出を流し、終わるまで見せ直せないこと", () => {
@@ -172,7 +192,7 @@ describe("GoalPlayback", () => {
 
     test("始まりの街を見せてから、全部建った街を動かさず一度に見せること", () => {
       const before = countBuildings();
-      advanceTime(getStepDelayMs(0));
+      advanceTime(goalFrameHoldMs.start);
 
       const after = countBuildings();
 

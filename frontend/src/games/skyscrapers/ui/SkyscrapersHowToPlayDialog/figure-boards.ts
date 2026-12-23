@@ -1,6 +1,7 @@
 import type { SkyscrapersOperation } from "@/games/skyscrapers/play/use-skyscrapers-play";
 import {
   createEmptySkyscrapersCity,
+  isSameSkyscrapersViewpoint,
   parseSkyscrapersBoard,
   type SkyscrapersHeights,
   type SkyscrapersSide,
@@ -57,27 +58,46 @@ const goalReadings: readonly {
 type SkyscrapersGoalStep = {
   cellIndex: number;
   viewpoint: SkyscrapersViewpoint;
-  /** 見る数字が、直前の1棟から替わる。 */
-  startsReading: boolean;
 };
 
 export const goalSteps: readonly SkyscrapersGoalStep[] = goalReadings.flatMap(
   ({ side, index, cellIndices }) =>
-    cellIndices.map((cellIndex, order) => ({
-      cellIndex,
-      viewpoint: { side, index },
-      startsReading: order === 0,
-    })),
+    cellIndices.map((cellIndex) => ({ cellIndex, viewpoint: { side, index } })),
 );
 
 export const GOAL_CITY_SIZE = goalBoard.size;
 export const GOAL_BUILDING_COUNT = goalSteps.length;
 
-/** `reading` の間は、次に建てる所を決める外の数字から見えるビルを光らせる。 */
-export function createGoalCityView(
-  builtCount: number,
-  reading: boolean,
-): SkyscrapersCityView {
+/** ゴールの再生の1コマ。`viewpoint` の外の数字から見えるビルを光らせる。 */
+export type SkyscrapersGoalFrame = {
+  kind: "start" | "read" | "build" | "end";
+  builtCount: number;
+  viewpoint: SkyscrapersViewpoint | null;
+};
+
+/** 次に見る外の数字を先に光らせてから、その数字で決まるビルを建てる。 */
+export const goalFrames: readonly SkyscrapersGoalFrame[] = [
+  { kind: "start", builtCount: 0, viewpoint: null },
+  ...goalSteps.flatMap(({ viewpoint }, order): SkyscrapersGoalFrame[] => {
+    const build: SkyscrapersGoalFrame = {
+      kind: "build",
+      builtCount: order + 1,
+      viewpoint,
+    };
+    return isSameSkyscrapersViewpoint(
+      goalSteps[order - 1]?.viewpoint ?? null,
+      viewpoint,
+    )
+      ? [build]
+      : [{ kind: "read", builtCount: order, viewpoint }, build];
+  }),
+  { kind: "end", builtCount: GOAL_BUILDING_COUNT, viewpoint: null },
+];
+
+export function createGoalCityView({
+  builtCount,
+  viewpoint,
+}: SkyscrapersGoalFrame): SkyscrapersCityView {
   const built = new Set(
     goalSteps.slice(0, builtCount).map(({ cellIndex }) => cellIndex),
   );
@@ -89,15 +109,13 @@ export function createGoalCityView(
         built.has(cellIndex) ? height : null,
       ),
     },
-    reading
-      ? (goalSteps[Math.max(builtCount - 1, 0)]?.viewpoint ?? null)
-      : null,
+    viewpoint,
   );
 }
 
-export function createGoalOperation(
-  builtCount: number,
-): SkyscrapersOperation | null {
+export function createGoalOperation({
+  builtCount,
+}: SkyscrapersGoalFrame): SkyscrapersOperation | null {
   const cellIndex = goalSteps[builtCount - 1]?.cellIndex;
   const buildingHeight =
     cellIndex === undefined ? null : (goalSolution[cellIndex] ?? null);
@@ -279,7 +297,7 @@ export const retractionFlows = {
     },
     { name: "待った", operate: undoSkyscrapersSession },
   ]),
-  continued: createRetractionFlow("間に何も/建てずに/何棟も/消す", [
+  continued: createRetractionFlow("何も/建てずに/続けて/何棟も/消す", [
     {
       name: "待った/2回",
       operate: (session) =>

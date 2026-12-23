@@ -375,6 +375,33 @@ describe("操作の例", () => {
     expect(readSounds()).toEqual(["memo-written", "built"]);
   });
 
+  test("高さのボタンを押した後も、矢印キーで選んだマスから隣へ動き、見せていない行へは動かないこと", () => {
+    renderExample(buildOperationExample);
+    fireEvent.click(getLot(2));
+    const button = getHeight(1);
+    fireEvent.click(button);
+
+    fireEvent.keyDown(button, { key: "ArrowRight" });
+    fireEvent.keyDown(button, { key: "ArrowDown" });
+
+    const pressed = [getLot(2), getLot(3)].map((lot) =>
+      lot.getAttribute("aria-pressed"),
+    );
+    expect(pressed).toEqual(["false", "true"]);
+  });
+
+  test("高さのボタンを置かない例でも、本番と同じキーで建てて消せること", () => {
+    renderExample(viewOperationExample);
+    const target = getLot(2);
+    fireEvent.click(target);
+
+    fireEvent.keyDown(target, { key: "3" });
+    const built = readLots()[1];
+    fireEvent.keyDown(target, { key: "Delete" });
+
+    expect([built, readLots()[1]]).toEqual(["高さ3", "空き地"]);
+  });
+
   test("メモの切り替えの無い例では、メモのキーを受けないこと", () => {
     renderExample(buildOperationExample);
     const target = getLot(2);

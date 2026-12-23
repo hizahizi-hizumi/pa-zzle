@@ -11,7 +11,7 @@ import {
 import {
   _private,
   createGoalCityView,
-  GOAL_BUILDING_COUNT,
+  goalFrames,
   goalSteps,
   retractionFlows,
 } from "@/games/skyscrapers/ui/SkyscrapersHowToPlayDialog/figure-boards";
@@ -19,7 +19,11 @@ import {
 const { goalBoard, goalSolution } = _private;
 
 function createGoalHeights(builtCount: number): SkyscrapersHeights {
-  return createGoalCityView(builtCount, false).lots.map(({ height }) => height);
+  return createGoalCityView({
+    kind: "build",
+    builtCount,
+    viewpoint: null,
+  }).lots.map(({ height }) => height);
 }
 
 /** `viewpoint` から見える行か列を、同じ高さを作らずに埋めて数字と合わせる埋め方の、`cellIndex` の高さ。 */
@@ -77,15 +81,30 @@ describe("ゴールの盤面", () => {
     );
   });
 
-  test("数字を見て建てる間だけ、その数字を押した姿にすること", () => {
-    const readings = [
-      createGoalCityView(1, true),
-      createGoalCityView(GOAL_BUILDING_COUNT, false),
-    ].map(({ clues }) =>
-      clues.filter(({ viewed }) => viewed).map(({ viewpoint }) => viewpoint),
+  test("どの外の数字も、光らせるコマを1つ見せてから、その数字で決まるビルを建てること", () => {
+    const readings = goalFrames.flatMap((frame, index) =>
+      frame.kind === "read" ? [{ frame, next: goalFrames[index + 1] }] : [],
     );
 
-    expect(readings).toEqual([[{ side: "top", index: 1 }], []]);
+    expect(readings).toHaveLength(6);
+    for (const { frame, next } of readings) {
+      expect(next).toEqual({
+        kind: "build",
+        builtCount: frame.builtCount + 1,
+        viewpoint: frame.viewpoint,
+      });
+      expect(
+        createGoalCityView(frame).clues.filter(({ viewed }) => viewed),
+      ).toHaveLength(1);
+    }
+  });
+
+  test("始まりと終わりのコマでは、どの数字も光らせないこと", () => {
+    const viewpoints = [goalFrames[0], goalFrames.at(-1)].map(
+      (frame) => frame?.viewpoint,
+    );
+
+    expect(viewpoints).toEqual([null, null]);
   });
 });
 

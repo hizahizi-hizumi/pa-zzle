@@ -13,7 +13,10 @@ import {
   canInputSkyscrapersSessionHeight,
   type SkyscrapersSession,
 } from "@/games/skyscrapers/session/session";
-import type { SkyscrapersKeyCommand } from "@/games/skyscrapers/ui/board/keyboard-input";
+import {
+  moveSkyscrapersCellByKey,
+  type SkyscrapersKeyCommand,
+} from "@/games/skyscrapers/ui/board/keyboard-input";
 import { SKYSCRAPERS_CLUE_BAND_PX } from "@/games/skyscrapers/ui/board/SkyscrapersBoard";
 import { cityColorStyle } from "@/games/skyscrapers/ui/city-colors";
 import { SkyscrapersHeightPad } from "@/games/skyscrapers/ui/SkyscrapersHeightPad";
@@ -147,13 +150,39 @@ export function TouchableExample({ example, rule }: TouchableExampleProps) {
     }
   }
 
+  /** 高さのボタンを押した後も、プレイ画面と同じく矢印キーで選んだマスから動く。 */
+  function handleArrowKey(key: string): void {
+    const city = selectedCity ?? 0;
+    const selectedCellIndex = selectedSession?.selectedCellIndex ?? null;
+    const cellIndex =
+      selectedCellIndex === null
+        ? 0
+        : moveSkyscrapersCellByKey(
+            key,
+            SKYSCRAPERS_EXAMPLE_SIZE,
+            selectedCellIndex,
+          );
+    if (
+      cellIndex !== null &&
+      cellIndex < getRowCount(city) * SKYSCRAPERS_EXAMPLE_SIZE
+    ) {
+      press({ kind: "lot", city, cellIndex });
+    }
+  }
+
+  function getRowCount(city: number): number {
+    return Math.max(1, example.cities[city]?.rows.length ?? 1);
+  }
+
   function renderCity(session: SkyscrapersSession, city: number) {
-    const rowCount = Math.max(1, example.cities[city]?.rows.length ?? 1);
     return (
-      <ExampleKeyArea enabled={hasControls} onCommand={handleKeyCommand}>
+      <ExampleKeyArea onCommand={handleKeyCommand}>
         <ExampleCity
           session={session}
-          shownRange={{ rowCount, columnCount: SKYSCRAPERS_EXAMPLE_SIZE }}
+          shownRange={{
+            rowCount: getRowCount(city),
+            columnCount: SKYSCRAPERS_EXAMPLE_SIZE,
+          }}
           matWidth={exampleMatWidth}
           operation={operation?.city === city ? operation.operation : null}
           renderLotOverlay={(cellIndex) =>
@@ -174,7 +203,7 @@ export function TouchableExample({ example, rule }: TouchableExampleProps) {
   }
 
   const controls: ReactNode = hasControls ? (
-    <ExampleKeyArea enabled onCommand={handleKeyCommand}>
+    <ExampleKeyArea onCommand={handleKeyCommand} onArrowKey={handleArrowKey}>
       <div
         className="flex max-w-full flex-col items-center gap-2 bg-(--city-mat) p-2"
         style={{
