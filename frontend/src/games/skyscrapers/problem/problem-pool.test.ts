@@ -1,5 +1,6 @@
 import { SKYSCRAPERS_DIFFICULTY_MODEL_VERSION } from "@/games/skyscrapers/difficulty";
 import { SKYSCRAPERS_GENERATOR_VERSION } from "@/games/skyscrapers/problem/problem";
+import featureReference from "@/games/skyscrapers/problem/problem-feature-reference.json";
 import {
   _private,
   findSkyscrapersPoolEntry,
@@ -117,10 +118,18 @@ describe("findSkyscrapersPoolEntry", () => {
 });
 
 describe("readSkyscrapersEncodedBoardFeatures", () => {
-  test("盤面の大きさと、外の数字の数と、そのうちの 1 の数を返すこと", () => {
-    const features = readSkyscrapersEncodedBoardFeatures("1022002002003000");
+  test("調査の38盤面の全部で、盤面の大きさ・外の数字の数・「1」の数が一致すること", () => {
+    const features = featureReference.cases.map(({ board }) =>
+      readSkyscrapersEncodedBoardFeatures(board),
+    );
 
-    expect(features).toEqual({ size: 4, clueCount: 6, oneClueCount: 1 });
+    expect(features).toEqual(
+      featureReference.cases.map(({ size, clueCount, oneClueCount }) => ({
+        size,
+        clueCount,
+        oneClueCount,
+      })),
+    );
   });
 });
 
