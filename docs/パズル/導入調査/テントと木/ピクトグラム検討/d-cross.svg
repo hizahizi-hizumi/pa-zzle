@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="テントと木">
+  <path d="M42.67 42.67H77.33V77.33H42.67Z" fill="none" stroke="var(--game-pictogram-soft)" stroke-width="2"/>
+  <rect x="58" y="61.2" width="4" height="10.4" rx="0.6" fill="var(--game-pictogram-strong)"/>
+  <circle cx="60" cy="52.8" r="6.8" fill="var(--game-pictogram-soft)"/>
+  <circle cx="54.4" cy="59.2" r="6" fill="var(--game-pictogram-soft)"/>
+  <circle cx="65.6" cy="59.2" r="6" fill="var(--game-pictogram-soft)"/>
+  <path d="M91.75 49L94 53L96.25 49" fill="none" stroke="var(--game-pictogram-strong)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M94 52L106.5 72H81.5ZM94 59.6L98.75 69.6H89.25Z" fill="var(--game-pictogram-strong)" fill-rule="evenodd"/>
+  <path d="M60 33V20.65M56.2 33Q55.25 27.3 50.5 24.45M63.8 33Q64.75 27.3 69.5 24.45" fill="none" stroke="var(--game-pictogram-soft)" stroke-width="4" stroke-linecap="round"/>
+  <path d="M25 67V54.65M21.2 67Q20.25 61.3 15.5 58.45M28.8 67Q29.75 61.3 34.5 58.45" fill="none" stroke="var(--game-pictogram-soft)" stroke-width="4" stroke-linecap="round"/>
+  <path d="M60 102V89.65M56.2 102Q55.25 96.3 50.5 93.45M63.8 102Q64.75 96.3 69.5 93.45" fill="none" stroke="var(--game-pictogram-soft)" stroke-width="4" stroke-linecap="round"/>
+  <path d="M42.67 8H77.33V42.67H112V77.33H77.33V112H42.67V77.33H8V42.67H42.67Z" fill="none" stroke="var(--game-pictogram-strong)" stroke-width="4" stroke-linejoin="round"/>
+</svg>
