@@ -238,8 +238,8 @@ export function FleetPuzzleHowToPlayDialog({
             <li>
               <HowToPlayRule
                 headingLevel={4}
-                text="空白か/船から/空白へ/なぞると/通った空白が/船に/なります。/海から/なぞると/海に/なります。"
-                note="海を/並べるときは/先に/1マスを/海に/します。/途中に/ある/船や海は/変わりません。"
+                text="空白か/船から/となりの空白へ/なぞると/通った空白が/船に/なります。/となりも/置いた船なら/消えます。"
+                note="先に/1マスを/海に/して/なぞると/海が/並びます。/途中に/ある/船や海は/変わりません。"
                 examples={renderExamples([
                   [extendExamples.ship, { kind: "fact", text: "空白からは船" }],
                   [extendExamples.water, { kind: "fact", text: "海からは海" }],

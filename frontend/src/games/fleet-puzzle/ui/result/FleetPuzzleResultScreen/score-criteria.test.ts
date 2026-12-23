@@ -25,7 +25,7 @@ describe("getFleetPuzzleScoreCriteria", () => {
       "60点から、置き直し1回につき3点を減らす。",
     );
     expect(accuracy?.description).toContain(
-      "「待った」で消えた船も同じに数え、「盤面を戻す」では置いてすぐの船も数える。",
+      "「盤面を戻す」では、置いてすぐの船も数える。",
     );
   });
 
