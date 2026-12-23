@@ -1,54 +1,91 @@
-import { cleanup, render } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  type RenderResult,
+  render,
+} from "@testing-library/react";
 
+import {
+  DUSK_DELAY_MS,
+  DUSK_DURATION_MS,
+} from "@/games/tents/ui/board/clear/clear-timing";
 import { TentsGround } from "@/games/tents/ui/TentsGround";
 
-type FakeAnimation = { cancel: () => void; onfinish: (() => void) | null };
+const MEADOW = "rgb(203, 224, 168)";
+const TWILIGHT = "rgb(201, 209, 232)";
 
-/** 地の上に残っている昼の野原。 */
-function countDaylight(container: HTMLElement): number {
-  return container.firstElementChild?.childElementCount ?? 0;
+function getGroundColor(container: HTMLElement): string {
+  return (container.firstElementChild as HTMLElement).style.backgroundColor;
+}
+
+/** 昼の野原を見せてから、日を暮れさせる。 */
+function renderAtSunset(): RenderResult {
+  const result = render(<TentsGround dusk={false} duskSkipped={false} />);
+  result.rerender(<TentsGround dusk duskSkipped={false} />);
+  return result;
 }
 
 describe("TentsGround", () => {
-  let animation: FakeAnimation;
-
-  beforeEach(() => {
-    animation = { cancel: vi.fn(), onfinish: null };
-    Element.prototype.animate = vi.fn(
-      () => animation,
-    ) as unknown as Element["animate"];
-  });
-
   afterEach(() => {
     cleanup();
     vi.unstubAllGlobals();
-    Reflect.deleteProperty(Element.prototype, "animate");
   });
 
-  test("日が暮れ始めても、暮れの縁が降りるまで昼の野原を残すこと", () => {
-    const { container } = render(<TentsGround dusk duskSkipped={false} />);
+  test("日が暮れ始めた瞬間は、まだ昼の野原の色であること", () => {
+    const { container } = renderAtSunset();
 
-    expect(countDaylight(container)).toBe(1);
+    expect(getGroundColor(container)).toBe(MEADOW);
   });
 
-  test("演出を飛ばすと、昼の野原をすぐ無くすこと", () => {
-    const { container, rerender } = render(
-      <TentsGround dusk duskSkipped={false} />,
-    );
+  describe("暮れていく間の場合", () => {
+    let runFrame: (now: number) => void;
+
+    beforeEach(() => {
+      let callback: FrameRequestCallback = () => {};
+      vi.stubGlobal("requestAnimationFrame", (next: FrameRequestCallback) => {
+        callback = next;
+        return 1;
+      });
+      vi.stubGlobal("cancelAnimationFrame", vi.fn());
+      runFrame = (now) => act(() => callback(now));
+    });
+
+    test("段ごとに地の要素を入れ替え、最後に宵の色へ着くこと", () => {
+      const { container } = renderAtSunset();
+      runFrame(0);
+      const daytimeGround = container.firstElementChild;
+      runFrame(DUSK_DELAY_MS + DUSK_DURATION_MS / 2);
+      const midwayGround = container.firstElementChild;
+      const midwayColor = getGroundColor(container);
+      runFrame(DUSK_DELAY_MS + DUSK_DURATION_MS);
+
+      expect(midwayGround).not.toBe(daytimeGround);
+      expect([MEADOW, TWILIGHT]).not.toContain(midwayColor);
+      expect(getGroundColor(container)).toBe(TWILIGHT);
+    });
+
+    test("昼に戻すと、野原の色へ戻ること", () => {
+      const { container, rerender } = renderAtSunset();
+      runFrame(0);
+      runFrame(DUSK_DELAY_MS + DUSK_DURATION_MS);
+
+      rerender(<TentsGround dusk={false} duskSkipped={false} />);
+
+      expect(getGroundColor(container)).toBe(MEADOW);
+    });
+  });
+
+  test("演出を飛ばすと、すぐ宵の色にすること", () => {
+    const { container, rerender } = renderAtSunset();
 
     rerender(<TentsGround dusk duskSkipped />);
 
-    expect(countDaylight(container)).toBe(0);
+    expect(getGroundColor(container)).toBe(TWILIGHT);
   });
 
-  test("動きを減らす設定では、昼の野原を残さずに暮れた姿を見せること", () => {
-    vi.stubGlobal(
-      "matchMedia",
-      vi.fn(() => ({ matches: true })),
-    );
-
+  test("解き終えた盤面を開き直すと、初めから宵の色であること", () => {
     const { container } = render(<TentsGround dusk duskSkipped={false} />);
 
-    expect(countDaylight(container)).toBe(0);
+    expect(getGroundColor(container)).toBe(TWILIGHT);
   });
 });

@@ -11,7 +11,7 @@ import {
   TentsClearAnimation,
 } from "@/games/tents/ui/board/clear/TentsClearAnimation";
 
-const { CLEAR_HOLD_MS, CLEAR_REDUCED_MOTION_HOLD_MS } = _private;
+const { CLEAR_HOLD_MS, CLEAR_REDUCED_MOTION_HOLD_MS, SKIP_GUARD_MS } = _private;
 
 afterEach(() => {
   cleanup();
@@ -42,15 +42,18 @@ describe("TentsClearAnimation", () => {
       );
       render(
         <TentsClearAnimation active tentCount={1} onComplete={onComplete}>
+          <span data-clear-part="board-dusk" />
           <span data-clear-part="lantern" data-clear-delay={0} />
         </TentsClearAnimation>,
       );
     });
 
-    test("動きを当てないこと", () => {
-      const called = animate.mock.calls.length;
+    test("灯りは動かさず、暮れていく色だけを移り変わらせること", () => {
+      const animatedParts = animate.mock.contexts.map((element) =>
+        (element as Element).getAttribute("data-clear-part"),
+      );
 
-      expect(called).toBe(0);
+      expect(animatedParts).toEqual(["board-dusk"]);
     });
 
     test("完成した盤面を見せている間は、完了を通知しないこと", () => {
@@ -97,6 +100,12 @@ describe("TentsClearAnimation", () => {
       );
     });
 
+    function passSkipGuard(): void {
+      act(() => {
+        vi.advanceTimersByTime(SKIP_GUARD_MS);
+      });
+    }
+
     function getSkipButton(): HTMLElement {
       return screen.getByRole("button", { name: "演出を飛ばす" });
     }
@@ -123,6 +132,8 @@ describe("TentsClearAnimation", () => {
     test.each(skipCases)(
       "%s と、動きを止めて飛ばしたことを知らせ、最後の姿を見せてから完了を通知すること",
       (_, skip) => {
+        passSkipGuard();
+
         skip();
         const canceledCount = cancel.mock.calls.length;
         const completedAtOnce = onComplete.mock.calls.length;
@@ -137,7 +148,14 @@ describe("TentsClearAnimation", () => {
       },
     );
 
+    test("最後のテントを続けて押した分では、飛ばさないこと", () => {
+      pressSkipButton();
+
+      expect(onSkip).not.toHaveBeenCalled();
+    });
+
     test("続けて押しても、1回だけ飛ばすこと", () => {
+      passSkipGuard();
       pressSkipButton();
       pressSkipButton();
       act(() => {
@@ -149,12 +167,16 @@ describe("TentsClearAnimation", () => {
     });
 
     test("演出が始まる前の押しから続く click では、飛ばさないこと", () => {
+      passSkipGuard();
+
       fireEvent.click(getSkipButton(), { detail: 1 });
 
       expect(onSkip).not.toHaveBeenCalled();
     });
 
     test("最後の1手のキーを押し続けていても、飛ばさないこと", () => {
+      passSkipGuard();
+
       fireEvent.keyDown(document.body, { key: "Enter", repeat: true });
 
       expect(onSkip).not.toHaveBeenCalled();

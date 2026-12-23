@@ -17,6 +17,7 @@ import { getTentsClearStepCount } from "@/games/tents/ui/board/clear/clear-steps
 import {
   getClearFinishOffsetMs,
   getClearStepPeakMs,
+  NIGHT_OFFSET_MS,
 } from "@/games/tents/ui/board/clear/clear-timing";
 import {
   defineSoundEffect,
@@ -90,8 +91,12 @@ export function useTentsSoundEffects(
       ];
     },
     {
-      // 動きを減らす設定では、灯りのともった盤面をそのまま見せるので、その姿に和音だけを添える。
-      playReducedMotionClearSound: playClearChord,
+      // 動きを減らす設定では、灯りを動かさずに見せるので、夜になった姿に和音だけを添える。
+      playReducedMotionClearSound() {
+        clearSoundTimersRef.current = [
+          window.setTimeout(playClearChord, NIGHT_OFFSET_MS),
+        ];
+      },
     },
   );
 

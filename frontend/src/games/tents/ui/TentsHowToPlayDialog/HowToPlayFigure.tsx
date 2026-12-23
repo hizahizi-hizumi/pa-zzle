@@ -105,7 +105,7 @@ export function HowToPlayFigure({
   const twilight = numbered && completed && (
     <span
       aria-hidden="true"
-      data-clear-part="dusk"
+      data-clear-part="ground-dusk"
       className="absolute inset-0 rounded-sm bg-(--camp-twilight)"
     />
   );

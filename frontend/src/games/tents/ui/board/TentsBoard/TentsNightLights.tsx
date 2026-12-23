@@ -83,6 +83,7 @@ export function TentsNightLights({
     <svg
       viewBox={`0 0 ${span} ${span}`}
       aria-hidden="true"
+      data-clear-part="lights"
       className="pointer-events-none absolute inset-0 z-2 size-full"
     >
       <defs>

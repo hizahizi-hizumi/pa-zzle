@@ -10,13 +10,21 @@ import {
 } from "react";
 
 import {
+  DUSK_DELAY_MS,
+  DUSK_DURATION_MS,
   EMBER_DURATION_MS,
+  EVENING_OFFSET,
   getClearFinishOffsetMs,
-  getDuskTiming,
   LIGHT_DURATION_MS,
   LIGHT_PEAK_OFFSET,
+  NIGHT_OFFSET_MS,
 } from "@/games/tents/ui/board/clear/clear-timing";
-import { MOTION_EASING, playAnimations } from "@/lib/motion";
+import { campColors } from "@/games/tents/ui/camp-colors";
+import {
+  MOTION_EASING,
+  playAnimations,
+  prefersReducedMotion,
+} from "@/lib/motion";
 
 type TentsClearAnimationProps = {
   active: boolean;
@@ -28,14 +36,38 @@ type TentsClearAnimationProps = {
 };
 
 const CLEAR_HOLD_MS = 400;
-const CLEAR_REDUCED_MOTION_HOLD_MS = 900;
+const CLEAR_REDUCED_MOTION_HOLD_MS = NIGHT_OFFSET_MS + 700;
+/** 最後のテントを続けて押した分を、演出を飛ばす操作として受けない間。 */
+const SKIP_GUARD_MS = 400;
 
 const skipKeys: ReadonlySet<string> = new Set(["Enter", " "]);
 
 // 動きは終わった後に残さない。最後の姿は、完成した盤面の見た目と同じにする。
-const duskKeyframes: Keyframe[] = [
-  { clipPath: "inset(0 0 100% 0)" },
-  { clipPath: "inset(0)" },
+const duskKeyframesByPart = {
+  "board-dusk": [
+    { opacity: 0, backgroundColor: campColors["evening-light"] },
+    {
+      opacity: 0.36,
+      backgroundColor: campColors["evening-light"],
+      offset: EVENING_OFFSET,
+    },
+    // 夜へ一度に向かうと途中だけ急に暗くなるので、間の色を挟んで明るさの落ち方をならす。
+    { opacity: 0.62, backgroundColor: campColors.nightfall, offset: 0.66 },
+    // 最後の濃さと色は、盤面に重ねた夜に任せる。
+    {},
+  ],
+  "ground-dusk": [
+    { backgroundColor: campColors.meadow },
+    { backgroundColor: campColors.evening, offset: EVENING_OFFSET },
+    {},
+  ],
+} as const satisfies Record<string, Keyframe[]>;
+
+/** 動きを減らす設定では、灯りを動かさず、暮れていく間にそろって浮かび上がらせる。 */
+const lightsAppearKeyframes: Keyframe[] = [
+  { opacity: 0 },
+  { opacity: 0, offset: EVENING_OFFSET },
+  {},
 ];
 
 /** 前の灯りがともった後、続けてともる1つの灯り。`offset` は灯りの動きの中の時刻。 */
@@ -83,27 +115,42 @@ function listParts(container: HTMLElement, part: string): Element[] {
   return Array.from(container.querySelectorAll(`[data-clear-part="${part}"]`));
 }
 
-function animateParts(container: HTMLElement, tentCount: number): Animation[] {
-  function animate(
-    element: Element,
-    keyframes: readonly Keyframe[],
-    timing: KeyframeAnimationOptions,
-  ): Animation[] {
-    const animation = element.animate?.([...keyframes], {
-      easing: MOTION_EASING.celebrate,
-      ...timing,
-    });
-    return animation ? [animation] : [];
-  }
+function animate(
+  element: Element,
+  keyframes: readonly Keyframe[],
+  timing: KeyframeAnimationOptions,
+): Animation[] {
+  const animation = element.animate?.([...keyframes], {
+    easing: MOTION_EASING.celebrate,
+    ...timing,
+  });
+  return animation ? [animation] : [];
+}
 
+function animateAlongDusk(
+  container: HTMLElement,
+  part: string,
+  keyframes: readonly Keyframe[],
+): Animation[] {
+  return listParts(container, part).flatMap((element) =>
+    animate(element, keyframes, {
+      duration: DUSK_DURATION_MS,
+      delay: DUSK_DELAY_MS,
+      easing: "linear",
+      fill: "backwards",
+    }),
+  );
+}
+
+/** 色だけの移り変わりなので、動きを減らす設定でも流す。切り替えると、急に暗くなるため。 */
+function animateDusk(container: HTMLElement): Animation[] {
+  return Object.entries(duskKeyframesByPart).flatMap(([part, keyframes]) =>
+    animateAlongDusk(container, part, keyframes),
+  );
+}
+
+function animateLights(container: HTMLElement, tentCount: number): Animation[] {
   return [
-    ...listParts(container, "dusk").flatMap((element) =>
-      animate(element, duskKeyframes, {
-        ...getDuskTiming(element.getBoundingClientRect(), window.innerHeight),
-        easing: "linear",
-        fill: "backwards",
-      }),
-    ),
     ...Object.entries(lightKeyframesByPart).flatMap(([part, keyframes]) =>
       listParts(container, part).flatMap((element) =>
         animate(element, keyframes, {
@@ -138,6 +185,7 @@ function ClearRun({
 }: ClearRunProps) {
   const [skipped, setSkipped] = useState(false);
   const pressedOnButtonRef = useRef(false);
+  const skipGuardedRef = useRef(true);
 
   // 完成した姿を一瞬見せてから始まりの姿へ戻らないよう、描く前に動きを当てる。
   useLayoutEffect(() => {
@@ -146,19 +194,41 @@ function ClearRun({
       return () => window.clearTimeout(timer);
     }
     const container = containerRef.current;
-    return playAnimations({
+    const colorAnimations =
+      container && prefersReducedMotion()
+        ? [
+            ...animateDusk(container),
+            ...animateAlongDusk(container, "lights", lightsAppearKeyframes),
+          ]
+        : [];
+    const cancelMotion = playAnimations({
       animate() {
-        return container ? animateParts(container, tentCount) : [];
+        return container
+          ? [...animateDusk(container), ...animateLights(container, tentCount)]
+          : [];
       },
       completion: { type: "after-animations", holdMs: CLEAR_HOLD_MS },
       reducedMotionHoldMs: CLEAR_REDUCED_MOTION_HOLD_MS,
       unanimatedHoldMs: 0,
       onFinished: onComplete,
     });
+    return () => {
+      cancelMotion();
+      for (const animation of colorAnimations) {
+        animation.cancel();
+      }
+    };
   }, [containerRef, skipped, tentCount, onComplete]);
 
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      skipGuardedRef.current = false;
+    }, SKIP_GUARD_MS);
+    return () => window.clearTimeout(timer);
+  }, []);
+
   function skip(): void {
-    if (!skipped) {
+    if (!skipped && !skipGuardedRef.current) {
       setSkipped(true);
       onSkip?.();
     }
@@ -214,7 +284,7 @@ function ClearRun({
   );
 }
 
-/** 日が上から暮れ、テントに上の行から段ごとに灯りがともって組の木まで灯りが渡り、最後にそろって明るくなる。 */
+/** 日がゆっくり暮れ、暗くなりきる前に、テントに上の行から段ごとに灯りがともって組の木まで灯りが渡り、最後にそろって明るくなる。 */
 export function TentsClearAnimation({
   active,
   tentCount,
@@ -241,4 +311,8 @@ export function TentsClearAnimation({
   );
 }
 
-export const _private = { CLEAR_HOLD_MS, CLEAR_REDUCED_MOTION_HOLD_MS };
+export const _private = {
+  CLEAR_HOLD_MS,
+  CLEAR_REDUCED_MOTION_HOLD_MS,
+  SKIP_GUARD_MS,
+};

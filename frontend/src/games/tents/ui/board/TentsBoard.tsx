@@ -367,7 +367,7 @@ export function TentsBoard({
           <>
             <span
               aria-hidden="true"
-              data-clear-part="dusk"
+              data-clear-part="board-dusk"
               className="pointer-events-none z-1 -m-0.5 bg-(--camp-night) opacity-87"
               style={{ gridRow: "2 / -1", gridColumn: "2 / -1" }}
             />
