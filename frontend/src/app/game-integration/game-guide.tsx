@@ -23,6 +23,8 @@ import { ParkingJamHowToPlayDialog } from "@/games/parking-jam/ui/ParkingJamHowT
 import { ParkingJamTutorial } from "@/games/parking-jam/ui/ParkingJamTutorial";
 import { ReflectionHowToPlayDialog } from "@/games/reflection/ui/ReflectionHowToPlayDialog";
 import { ReflectionTutorial } from "@/games/reflection/ui/ReflectionTutorial";
+import { ShuttleParkingHowToPlayDialog } from "@/games/shuttle-parking/ui/ShuttleParkingHowToPlayDialog";
+import { ShuttleParkingTutorial } from "@/games/shuttle-parking/ui/ShuttleParkingTutorial";
 import { SlidePuzzleHowToPlayDialog } from "@/games/slide-puzzle/ui/SlidePuzzleHowToPlayDialog";
 import { SlidePuzzleTutorial } from "@/games/slide-puzzle/ui/SlidePuzzleTutorial";
 import { SolitaireHowToPlayDialog } from "@/games/solitaire/ui/SolitaireHowToPlayDialog";
@@ -80,6 +82,10 @@ const guides: Record<string, GuideComponents> = {
   solitaire: {
     HowToPlay: SolitaireHowToPlayDialog,
     Tutorial: SolitaireTutorial,
+  },
+  "shuttle-parking": {
+    HowToPlay: ShuttleParkingHowToPlayDialog,
+    Tutorial: ShuttleParkingTutorial,
   },
   "slide-puzzle": {
     HowToPlay: SlidePuzzleHowToPlayDialog,
