@@ -6,10 +6,11 @@
 
 再現（<D> はこのディレクトリ。1回は長くて約1分。並列は3）:
   python3 <D>/fleet_puzzle_difficulty.py survey --sizes 6 --reps 100 --out v6.jsonl     # 7: 80、8: 40、9: 20、10: 14
-  python3 <D>/fleet_puzzle_difficulty.py survey --sizes 11 --reps 12 --caps f2 --out v11.jsonl   # 12: 8
   python3 <D>/fleet_puzzle_difficulty.py survey --sizes 10 --reps 10 --caps f3 --out w10.jsonl   # 3手先まで許す
   python3 <D>/fleet_puzzle_difficulty.py compare --inp v6.jsonl v7.jsonl v8.jsonl v9.jsonl v10.jsonl
-  python3 <D>/fleet_puzzle_difficulty.py sizes --inp v6.jsonl v7.jsonl v8.jsonl v9.jsonl v10.jsonl v11.jsonl v12.jsonl w10.jsonl
+  python3 <D>/fleet_puzzle_difficulty.py sizes --inp v6.jsonl v7.jsonl v8.jsonl v9.jsonl v10.jsonl w10.jsonl
+  python3 <D>/fleet_puzzle_difficulty.py fleetsurvey --sizes 10 --from 1000 --count 60 --out f10.jsonl  # 船の数と広い盤面。6〜8: 100、9〜11: 60、12: 42。範囲を分けてよい
+  python3 <D>/fleet_puzzle_difficulty.py fleets --inp f*.jsonl
   python3 <D>/fleet_puzzle_difficulty.py shown --inp v6.jsonl v7.jsonl v8.jsonl v9.jsonl v10.jsonl
   python3 <D>/fleet_puzzle_difficulty.py variants --inp v6.jsonl v7.jsonl v8.jsonl v9.jsonl v10.jsonl
   python3 <D>/fleet_puzzle_difficulty.py naive --inp v6.jsonl v7.jsonl v8.jsonl v9.jsonl v10.jsonl
@@ -34,9 +35,18 @@ from fleet_puzzle_levels import (ENDGAME, FLEETS, LEVELS, LOOK, analyze, candida
                                  kinds_count, reading_level)
 from fleet_puzzle_model import Contradiction, Puzzle, Solver, bits, count_solutions, geo, kinds_of, make_puzzle, random_ships
 
-SURVEY_FLEETS = {**FLEETS, 8: ((4, 3, 2, 2, 1, 1, 1), *FLEETS[8]),
-                 11: ((4, 3, 3, 3, 2, 2, 2, 1, 1, 1, 1), (5, 4, 4, 3, 3, 2, 2, 2, 1, 1, 1)),
-                 12: ((5, 4, 3, 3, 3, 2, 2, 2, 1, 1, 1, 1), (5, 4, 4, 3, 3, 3, 2, 2, 2, 1, 1, 1, 1))}
+SURVEY_FLEETS = {**FLEETS, 8: ((4, 3, 2, 2, 1, 1, 1), *FLEETS[8])}
+
+
+# 船の数の比較: 採った一覧（FLEETS）の前後に、少ない案と多い案を足す。11×11・12×12 は 10×10 の3種類と密度をそろえた一覧
+FEWER = {6: ((3, 2, 1, 1),), 7: ((3, 2, 2, 1, 1),), 8: ((3, 2, 2, 1, 1, 1), (4, 3, 2, 2, 1, 1, 1)),
+         9: ((4, 3, 2, 2, 1, 1, 1),), 10: ((4, 3, 3, 2, 2, 1, 1, 1),)}
+MORE = {6: ((3, 3, 2, 2, 1, 1, 1),), 7: ((4, 3, 3, 2, 2, 1, 1, 1),), 8: ((4, 3, 3, 3, 2, 2, 2, 1, 1, 1, 1),),
+        9: ((5, 4, 4, 3, 3, 2, 2, 2, 1, 1, 1),), 10: ((5, 4, 4, 4, 3, 3, 3, 2, 2, 2, 1, 1, 1),)}
+SAME_DENSITY = {11: ((4, 3, 3, 3, 2, 2, 2, 1, 1, 1, 1, 1), (5, 4, 4, 3, 3, 2, 2, 2, 1, 1, 1, 1),
+                     (5, 4, 4, 3, 3, 3, 3, 2, 2, 2, 1, 1, 1)),
+                12: ((4, 4, 3, 3, 3, 2, 2, 2, 1, 1, 1, 1, 1, 1), (5, 4, 4, 3, 3, 3, 3, 2, 2, 2, 1, 1, 1, 1),
+                     (5, 5, 4, 4, 3, 3, 3, 3, 2, 2, 2, 1, 1, 1, 1))}
 
 
 def one(job):
@@ -198,7 +208,7 @@ def cmd_sizes(a):
     R = load(a.inp)
     F = [feat(r) for r in R]
     print("== 大きさごと（案によらない。f2 は2手先まで、f3 は3手先まで許した候補）")
-    for n, cap in [(n, "f2") for n in range(6, 13)] + [(10, "f3")]:
+    for n, cap in [(n, "f2") for n in range(6, 11)] + [(10, "f3")]:
         v = [(r, f) for r, f in zip(R, F) if f["size"] == n and r["cap"] == cap]
         fs = [f for _, f in v]
         if v:
@@ -213,6 +223,51 @@ def cmd_sizes(a):
         for L in range(1, 6):
             fs = [f for lv, f in rows if lv == L]
             print(f"  L{L} {len(fs)}件", " ".join(f"{c}={pct([f[c] for f in fs])}" for c in ("look", "two", "list", "narrow", "entry")))
+
+
+def cmd_fleetsurvey(a):
+    """船の一覧の比較用の候補。一覧ごとに同じ数だけ、2手先まで許した候補と、その大きさのレベルが使う段の候補を作る。"""
+    n = a.sizes
+    fleets = SAME_DENSITY.get(n) or (*FEWER[n], *FLEETS[n], *MORE[n])
+    caps = sorted({"f2"} | {s["cap"] for s in LEVELS.values() if n in s["sizes"]})
+    jobs = [(n, fl, cap, start, bias, s) for s in range(a.lo, a.lo + a.count) for fl in fleets for cap in caps
+            for start, bias in ((0, "any"), (0, "ship"), (n, "any"))]
+    t = time.time()
+    with mp.Pool(a.procs) as pool, open(a.out, "w") as f:
+        for r in pool.imap(one, jobs, chunksize=4):
+            f.write(json.dumps(r) + "\n")
+    print(n, len(jobs), "件", round(time.time() - t, 1), "秒")
+
+
+def mean_se(xs):
+    return f"{st.mean(xs):.2f}±{st.stdev(xs) / len(xs) ** 0.5:.2f}"
+
+
+def cmd_fleets(a):
+    """船の一覧ごとの、読みの重さ（2手先まで許した候補）と、レベルごとの当たる割合。"""
+    rows = {}
+    for r in load(a.inp):
+        rows.setdefault((r["size"][0], tuple(r["fleet"])), []).append((r["cap"], r["ms"], feat(r)))
+
+    def line(name, cells, v):
+        fs = [f for cap, _, f in v if cap == "f2"]
+        n = fs[0]["size"]
+        hit = {f"L{L}": round(st.mean(reading_level(f) == L for f in w), 3) for L, spec in LEVELS.items()
+               if n in spec["sizes"] and (w := [f for cap, _, f in v if cap == spec["cap"]])}
+        print(f"{name} {cells / n / n:.2f} {len(fs)}件 先読み={pct([f['look'] for f in fs])} 平均{mean_se([f['look'] for f in fs])}",
+              f"100マスあたり{mean_se([f['look'] / n / n * 100 for f in fs])} 船のマス1つあたり{st.mean(f['look'] / f['ship'] for f in fs):.3f} 2手先={pct([f['two'] for f in fs])} 平均{mean_se([f['two'] for f in fs])}",
+              f"見つけにくさ={pct([f['narrow'] for f in fs])} 見せる数={pct([f['given'] for f in fs])}",
+              f"L5の読み={st.mean(reading_level(f) == 5 for f in fs):.3f}",
+              "その中の " + " ".join(f"{c}={pct([f[c] for f in fs if reading_level(f) == 5])}" for c in ("look", "two", "narrow")),
+              f"生成ms={pct([ms for cap, ms, _ in v if cap == 'f2'])} 当たる割合 {hit}")
+
+    for n in sorted({n for n, _ in rows}):
+        kinds = {**{fl: "少ない" for fl in FEWER.get(n, ())}, **{fl: "採用" for fl in FLEETS.get(n, ())},
+                 **{fl: "多い" for fl in MORE.get(n, ())}, **{fl: "密度をそろえた" for fl in SAME_DENSITY.get(n, ())}}
+        for fl, kind in kinds.items():
+            line(f"{n}x{n} {kind} {''.join(map(str, fl))} {sum(fl)}マス", sum(fl), rows[n, fl])
+        main = [fl for fl, kind in kinds.items() if kind in ("採用", "密度をそろえた")]
+        line(f"{n}x{n} 合計（採用・密度をそろえた）", st.mean(map(sum, main)), [x for fl in main for x in rows[n, fl]])
 
 
 def cmd_shown(a):
@@ -595,7 +650,14 @@ def main():
     s.add_argument("--reps", type=int, default=10)
     s.add_argument("--out", required=True)
     s.set_defaults(fn=cmd_survey)
-    for name, fn in (("compare", cmd_compare), ("sizes", cmd_sizes), ("shown", cmd_shown), ("naive", cmd_naive),
+    s = sp.add_parser("fleetsurvey")
+    s.add_argument("--sizes", type=int, required=True)
+    s.add_argument("--from", dest="lo", type=int, default=1000)
+    s.add_argument("--count", type=int, default=50)
+    s.add_argument("--procs", type=int, default=3)
+    s.add_argument("--out", required=True)
+    s.set_defaults(fn=cmd_fleetsurvey)
+    for name, fn in (("fleets", cmd_fleets), ("compare", cmd_compare), ("sizes", cmd_sizes), ("shown", cmd_shown), ("naive", cmd_naive),
                      ("variants", cmd_variants), ("checks", cmd_checks), ("pick", cmd_pick)):
         s = sp.add_parser(name)
         s.add_argument("--inp", nargs="+", required=True)
