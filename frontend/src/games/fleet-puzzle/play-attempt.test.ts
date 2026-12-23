@@ -7,6 +7,7 @@ const session = {
     { board: parseFleetPuzzleBoard("3x3|21|201|210|L........") },
     1_000,
   ),
+  retractedShipIds: [0, 3],
   restartCount: 1,
   undoCount: 2,
   inputCount: 14,
@@ -17,6 +18,7 @@ test("離れた時点までの実測値を進み具合にすること", () => {
 
   expect(progress).toEqual({
     elapsedMs: 40_000,
+    retractedShipCount: 2,
     restartCount: 1,
     undoCount: 2,
     inputCount: 14,

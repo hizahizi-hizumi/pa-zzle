@@ -177,7 +177,10 @@ export function getFleetPuzzlePlayRecordTimeDelta(
   );
 }
 
-export type FleetPuzzlePlayRecordMetricId = "play-score" | "time-delta-ms";
+export type FleetPuzzlePlayRecordMetricId =
+  | "play-score"
+  | "time-delta-ms"
+  | "retracted-ship-count";
 
 export const fleetPuzzlePlayRecordDefinition = {
   gameId: FLEET_PUZZLE_GAME_ID,
@@ -200,6 +203,15 @@ export const fleetPuzzlePlayRecordDefinition = {
       id: "time-delta-ms",
       direction: "lower",
       getValue: getFleetPuzzlePlayRecordTimeDelta,
+    },
+    {
+      id: "retracted-ship-count",
+      direction: "lower",
+      getValue(record) {
+        return isFleetPuzzlePlayRecord(record)
+          ? record.payload.performance.retractedShipCount
+          : null;
+      },
     },
   ],
 } satisfies PlayRecordDefinition<FleetPuzzlePlayRecordMetricId>;

@@ -119,6 +119,7 @@ describe("fleetPuzzlePlayRecordDefinition", () => {
   const cases = [
     ["play-score", 89],
     ["time-delta-ms", 17_500],
+    ["retracted-ship-count", 1],
   ] as const;
 
   test.each(cases)("%s の自己ベストの値を返すこと", (metricId, expected) => {

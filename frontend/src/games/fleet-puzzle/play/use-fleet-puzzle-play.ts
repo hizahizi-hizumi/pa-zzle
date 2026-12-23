@@ -37,6 +37,7 @@ import {
   type FleetPuzzleSessionResult,
   fillFleetPuzzleSessionLineWater,
   getFleetPuzzleSessionResult,
+  getFleetPuzzleSessionRetractedShipCount,
   paintFleetPuzzleSessionStroke,
   restartFleetPuzzleSession,
   undoFleetPuzzleSession,
@@ -96,6 +97,7 @@ export type FleetPuzzlePlay = GamePlay<
     /** 違反・数字の比べ・見つけた船の知らせに使う盤面。 */
     settledMarks: FleetPuzzleMarks;
     operation: FleetPuzzleOperation | null;
+    retractedShipCount: number;
     traceStroke: (stroke: FleetPuzzleStroke) => void;
     endStroke: () => void;
     cancelStroke: () => void;
@@ -462,6 +464,7 @@ export function useFleetPuzzlePlay(
     marks,
     settledMarks,
     operation: play.operation,
+    retractedShipCount: getFleetPuzzleSessionRetractedShipCount(session),
     canUndo: canUndoFleetPuzzleSession(session),
     canRestart: canRestartFleetPuzzleSession(session),
     traceStroke: handleTraceStroke,

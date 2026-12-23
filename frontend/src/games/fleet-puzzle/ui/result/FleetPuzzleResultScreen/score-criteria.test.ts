@@ -20,9 +20,9 @@ describe("getFleetPuzzleScoreCriteria", () => {
     }),
   );
 
-  test("船の置き直しで減る点と、待った・盤面を戻すも同じに数えることを言うこと", () => {
+  test("置き直しで減る点と、待った・盤面を戻すも同じに数えることを言うこと", () => {
     expect(accuracy?.description).toContain(
-      "60点から、船の置き直し1回につき3点を減らす。",
+      "60点から、置き直し1回につき3点を減らす。",
     );
     expect(accuracy?.description).toContain(
       "「待った」や「盤面を戻す」で消えた船も同じに数える。",

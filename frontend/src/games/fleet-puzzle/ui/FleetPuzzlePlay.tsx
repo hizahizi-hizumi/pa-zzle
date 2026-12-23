@@ -19,6 +19,7 @@ import type { FleetPuzzleCompletion } from "@/games/fleet-puzzle/ui/board/fleet-
 import { FleetPuzzleFleetList } from "@/games/fleet-puzzle/ui/FleetPuzzleFleetList";
 import { FleetPuzzleGround } from "@/games/fleet-puzzle/ui/FleetPuzzleGround";
 import { FleetPuzzleResultScreen } from "@/games/fleet-puzzle/ui/result/FleetPuzzleResultScreen";
+import { FLEET_PUZZLE_RETRACTED_SHIP_LABEL } from "@/games/fleet-puzzle/ui/score-vocabulary";
 import { useFleetPuzzleSoundEffects } from "@/games/fleet-puzzle/ui/use-fleet-puzzle-sound-effects";
 import type {
   GamePlayScreenProps,
@@ -36,6 +37,7 @@ type FleetPuzzlePlayProps = GamePlayScreenProps<
     marks: FleetPuzzleMarks;
     settledMarks: FleetPuzzleMarks;
     operation: FleetPuzzleOperation | null;
+    retractedShipCount: number;
     onTraceStroke: (stroke: FleetPuzzleStroke) => void;
     onEndStroke: () => void;
     onCancelStroke: () => void;
@@ -66,6 +68,7 @@ export function FleetPuzzlePlay({
   marks,
   settledMarks,
   operation,
+  retractedShipCount,
   canUndo,
   onTraceStroke,
   onEndStroke,
@@ -97,7 +100,14 @@ export function FleetPuzzlePlay({
       result={result}
       title={FLEET_PUZZLE_DISPLAY_NAME}
       background={<FleetPuzzleGround />}
-      metrics={[{ type: "elapsed-time", elapsedMs }]}
+      metrics={[
+        {
+          type: "count",
+          label: FLEET_PUZZLE_RETRACTED_SHIP_LABEL,
+          count: retractedShipCount,
+        },
+        { type: "elapsed-time", elapsedMs },
+      ]}
       canRestart={canRestart}
       onRestart={onRestart}
       onReplay={onReplay}

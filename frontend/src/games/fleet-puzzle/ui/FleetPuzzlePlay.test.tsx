@@ -70,6 +70,7 @@ describe("FleetPuzzlePlay", () => {
         marks={marks}
         settledMarks={marks}
         operation={null}
+        retractedShipCount={3}
         progress={progress}
         canUndo
         canRestart
@@ -91,10 +92,12 @@ describe("FleetPuzzlePlay", () => {
       renderPlay("playing");
     });
 
-    test("表示名と経過時間を見出しに表示すること", () => {
+    test("表示名と、採点に入る置き直しと経過時間を見出しに表示すること", () => {
       const header = screen.getByRole("heading", { name: "戦艦パズル" })
         .parentElement as HTMLElement;
 
+      expect(within(header).getByText("置き直し")).toBeTruthy();
+      expect(within(header).getByText("3")).toBeTruthy();
       expect(within(header).getByText("01:05")).toBeTruthy();
     });
 

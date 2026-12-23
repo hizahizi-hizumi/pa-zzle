@@ -1,1 +1,1 @@
-export const FLEET_PUZZLE_RETRACTED_SHIP_LABEL = "船の置き直し";
+export const FLEET_PUZZLE_RETRACTED_SHIP_LABEL = "置き直し";
