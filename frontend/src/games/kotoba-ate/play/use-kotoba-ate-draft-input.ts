@@ -17,7 +17,7 @@ import {
   waitForKotobaAteDictionary,
 } from "@/games/kotoba-ate/play/draft-input";
 import type { KotobaAteOperation } from "@/games/kotoba-ate/play/kotoba-ate-play-state";
-import { loadKotobaAteAcceptedWords } from "@/games/kotoba-ate/problem/accepted-words-loader";
+import { useKotobaAteDictionary } from "@/games/kotoba-ate/play/use-kotoba-ate-dictionary";
 import type { KotobaAteAcceptedWords } from "@/games/kotoba-ate/puzzle/word";
 import { getNextOperationId } from "@/games/play-sound-effects";
 
@@ -36,12 +36,11 @@ export function useKotobaAteDraftInput<State extends KotobaAteDraftInputState>(
   knownAcceptedWords: KotobaAteAcceptedWords | null = null,
 ): KotobaAteDraftInput {
   const nextOperationId = useRef(getNextOperationId(restoredOperation));
-  const acceptedWordsRef = useRef(knownAcceptedWords);
+  const dictionary = useKotobaAteDictionary(knownAcceptedWords);
 
   const loadDictionary = useCallback(() => {
-    loadKotobaAteAcceptedWords().then(
+    dictionary.load().then(
       function settleWaitingSubmission(acceptedWords) {
-        acceptedWordsRef.current = acceptedWords;
         const id = nextOperationId.current++;
         setPlay((current) =>
           current.waitingSubmittedAt === null
@@ -63,7 +62,7 @@ export function useKotobaAteDraftInput<State extends KotobaAteDraftInputState>(
         );
       },
     );
-  }, [setPlay]);
+  }, [dictionary, setPlay]);
 
   const loadDictionaryAhead = useEffectEvent(loadDictionary);
   const needsDictionary = knownAcceptedWords === null;
@@ -98,7 +97,7 @@ export function useKotobaAteDraftInput<State extends KotobaAteDraftInputState>(
   const submitDraft = useCallback(() => {
     const submittedAt = Date.now();
     const id = nextOperationId.current++;
-    const acceptedWords = acceptedWordsRef.current;
+    const acceptedWords = dictionary.getLoaded();
     if (acceptedWords !== null) {
       setPlay((current) =>
         submitKotobaAteDraftInput(current, acceptedWords, submittedAt, id),
@@ -107,7 +106,7 @@ export function useKotobaAteDraftInput<State extends KotobaAteDraftInputState>(
     }
     setPlay((current) => waitForKotobaAteDictionary(current, submittedAt, id));
     loadDictionary();
-  }, [loadDictionary, setPlay]);
+  }, [dictionary, loadDictionary, setPlay]);
 
   return {
     prepareForKana,

@@ -1,8 +1,10 @@
 import type { KotobaAteProblemIdentity } from "@/games/kotoba-ate/problem/problem";
 import {
+  isReplaceableKotobaAteDraftRejection,
   KOTOBA_ATE_GUESS_LIMIT,
   type KotobaAteDraftRejection,
   type KotobaAteMark,
+  type KotobaAteReplaceableDraftRejection,
 } from "@/games/kotoba-ate/puzzle/rules";
 import type { KotobaAteState } from "@/games/kotoba-ate/puzzle/state";
 import {
@@ -92,25 +94,15 @@ function readSession(
   };
 }
 
-const replaceableRejectionReasons = [
-  "unknown",
-  "repeated",
-] as const satisfies readonly KotobaAteRejectionReason[];
-
-type ReplaceableRejectionReason = (typeof replaceableRejectionReasons)[number];
-
-function isReplaceableRejectionReason(
-  value: unknown,
-): value is ReplaceableRejectionReason {
-  return replaceableRejectionReasons.some((reason) => reason === value);
-}
-
 /** 使えないと分かった言葉が入ったままなら、そのわけ。 */
 export function getReplaceableRejectionReason({
   operation,
-}: Pick<KotobaAtePlayState, "operation">): ReplaceableRejectionReason | null {
+}: Pick<
+  KotobaAtePlayState,
+  "operation"
+>): KotobaAteReplaceableDraftRejection | null {
   return operation?.type === "rejected" &&
-    isReplaceableRejectionReason(operation.reason)
+    isReplaceableKotobaAteDraftRejection(operation.reason)
     ? operation.reason
     : null;
 }
@@ -121,7 +113,7 @@ function restoreRejection(
   reason: unknown,
   { puzzleState }: KotobaAteSession,
 ): KotobaAteOperation | null {
-  return isReplaceableRejectionReason(reason) &&
+  return isReplaceableKotobaAteDraftRejection(reason) &&
     puzzleState.draft.length === KOTOBA_ATE_WORD_LENGTH
     ? {
         id: RESTORED_OPERATION_ID,

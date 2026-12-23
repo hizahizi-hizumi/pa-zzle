@@ -96,6 +96,23 @@ export function isKotobaAteExhausted(
 
 export type KotobaAteDraftRejection = "incomplete" | "repeated" | "unknown";
 
+const replaceableDraftRejections = [
+  "unknown",
+  "repeated",
+] as const satisfies readonly KotobaAteDraftRejection[];
+
+export type KotobaAteReplaceableDraftRejection =
+  (typeof replaceableDraftRejections)[number];
+
+/** 断られた言葉がもう使えず、次の文字で新しい言葉に入れ替えてよいか。 */
+export function isReplaceableKotobaAteDraftRejection(
+  reason: unknown,
+): reason is KotobaAteReplaceableDraftRejection {
+  return replaceableDraftRejections.some(
+    (replaceable) => replaceable === reason,
+  );
+}
+
 export function findKotobaAteDraftRejection(
   { opener }: KotobaAteWordPair,
   { guesses, draft }: KotobaAteState,

@@ -5,6 +5,7 @@ import {
   findKotobaAteDraftRejection,
   isKotobaAteExhausted,
   isKotobaAteSolved,
+  isReplaceableKotobaAteDraftRejection,
   KOTOBA_ATE_GUESS_LIMIT,
   type KotobaAteDraftRejection,
   type KotobaAteMark,
@@ -138,7 +139,7 @@ const readingMessage = {
 const steps: readonly KotobaAteTutorialStep[] = [
   {
     message: {
-      headline: "いちばん上の最初の言葉を手がかりに\n2つ目の言葉を入れます",
+      headline: "いちばん上の最初の言葉を手がかりに\n1回目の言葉を入れます",
       detail: "印の「た」を押すと1文字目に入ります",
     },
     introducedRuleId: null,
@@ -374,7 +375,7 @@ export function isKotobaAteTutorialDraftReplaceable({
 }: KotobaAteTutorialBoardState): boolean {
   return (
     lastMove?.type === "rejected" &&
-    (lastMove.reason === "unknown" || lastMove.reason === "repeated")
+    isReplaceableKotobaAteDraftRejection(lastMove.reason)
   );
 }
 
