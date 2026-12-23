@@ -2,6 +2,7 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
   type WheelEvent as ReactWheelEvent,
+  useContext,
   useLayoutEffect,
   useRef,
 } from "react";
@@ -20,6 +21,7 @@ import {
   getNumberPadScrollLeft,
 } from "@/games/number-snake/ui/NumberSnakeNumberPad/number-pad-scroll";
 import { numberSnakeToneStyle } from "@/games/number-snake/ui/number-snake-tone";
+import { TrialWorldContext } from "@/games/number-snake/ui/world-trial/trial-world";
 import { cn } from "@/lib/utils";
 
 type NumberSnakeNumberPadProps = {
@@ -61,6 +63,7 @@ export function NumberSnakeNumberPad({
   onSelectNumber,
 }: NumberSnakeNumberPadProps) {
   const { getTapHandlers } = useTouchTap();
+  const { world } = useContext(TrialWorldContext);
   const scrollerRef = useRef<HTMLDivElement>(null);
   const buttonRefs = useRef(new Map<number, HTMLButtonElement>());
   const shownNumbersRef = useRef<NumberSnakeNumbers | null>(null);
@@ -145,7 +148,7 @@ export function NumberSnakeNumberPad({
         "h-14 w-full rounded-full bg-(--bead-tray) shadow-[inset_0_2px_4px_rgb(70_45_10/0.35)]",
         beside && "lg:h-auto lg:rounded-[1.75rem]",
       )}
-      style={numberSnakeToneStyle}
+      style={{ ...numberSnakeToneStyle, ...world?.padStyle }}
     >
       <div
         ref={scrollerRef}
@@ -196,12 +199,22 @@ export function NumberSnakeNumberPad({
               className="group relative size-11 shrink-0 rounded-full text-lg outline-none"
               {...getTapHandlers(() => onSelectNumber(number))}
             >
-              <NumberSnakeBead
-                number={number}
-                given={false}
-                separated={false}
-                ringed={selected}
-              />
+              {world ? (
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 100 100"
+                  className="size-full overflow-visible"
+                >
+                  <world.Piece number={number} selected={selected} />
+                </svg>
+              ) : (
+                <NumberSnakeBead
+                  number={number}
+                  given={false}
+                  separated={false}
+                  ringed={selected}
+                />
+              )}
               <span
                 aria-hidden="true"
                 className="pointer-events-none absolute -inset-[3px] rounded-[24%] inset-ring-(--bead-focus) group-focus-visible:inset-ring-3"

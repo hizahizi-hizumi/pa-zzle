@@ -4,6 +4,7 @@ import {
   type ReactNode,
   type PointerEvent as ReactPointerEvent,
   useCallback,
+  useContext,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -42,6 +43,8 @@ import {
   numberSnakeTone,
   numberSnakeToneStyle,
 } from "@/games/number-snake/ui/number-snake-tone";
+import { TrialFigure } from "@/games/number-snake/ui/world-trial/TrialFigure";
+import { TrialWorldContext } from "@/games/number-snake/ui/world-trial/trial-world";
 import { cn } from "@/lib/utils";
 
 export type NumberSnakeBoardTrace = {
@@ -102,6 +105,7 @@ export function NumberSnakeBoard({
   touchScrollLock = "board",
 }: NumberSnakeBoardProps) {
   const { size } = board;
+  const { world } = useContext(TrialWorldContext);
   const [focusableCellIndex, setFocusableCellIndex] = useState(0);
   const cellElementRefs = useRef(new Map<number, HTMLButtonElement>());
   const boardRef = useRef<HTMLDivElement>(null);
@@ -268,6 +272,7 @@ export function NumberSnakeBoard({
           ...numberSnakeToneStyle,
           ...getTutorialSpotlightAreaColorStyle(numberSnakeTone.tray),
           "--number-snake-cell-size": `calc(100cqw / ${size})`,
+          ...world?.boardStyle,
         } as CSSProperties
       }
       onKeyDown={handleKeyDown}
@@ -276,11 +281,34 @@ export function NumberSnakeBoard({
       onPointerUp={handlePointerUp}
       onPointerCancel={handlePointerCancel}
     >
-      <NumberSnakeCord
-        size={size}
-        links={links}
-        completed={links.every(({ state }) => state === "connected")}
-      />
+      {world ? (
+        <TrialFigure
+          key={world.id}
+          world={world}
+          board={board}
+          numbers={numbers}
+          links={links}
+          separatedCells={separatedCells}
+          blockingNumber={blockingNumber}
+          ringedCellIndices={
+            new Set(
+              numbers.flatMap((number, cellIndex) =>
+                number !== null &&
+                (number === surrounding?.before ||
+                  number === surrounding?.after)
+                  ? [cellIndex]
+                  : [],
+              ),
+            )
+          }
+        />
+      ) : (
+        <NumberSnakeCord
+          size={size}
+          links={links}
+          completed={links.every(({ state }) => state === "connected")}
+        />
+      )}
       <div
         className="relative grid size-full"
         style={{
@@ -307,6 +335,7 @@ export function NumberSnakeBoard({
                   number === surrounding?.after) &&
                 !unringedCellIndices.includes(cellIndex)
               }
+              drawn={world === null}
               disabled={interactionDisabled}
               locksTouchScroll={
                 trace !== undefined &&

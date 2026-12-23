@@ -14,6 +14,8 @@ type NumberSnakeCellProps = {
   view: NumberSnakeCellView;
   /** 選んでいる数字の、前か後ろでいちばん近い数字か。 */
   ringed: boolean;
+  /** 玉とくぼみを描くか。試作の世界では、盤面の下の絵が描く。 */
+  drawn: boolean;
   disabled: boolean;
   focusable: boolean;
   locksTouchScroll: boolean;
@@ -33,6 +35,7 @@ export function NumberSnakeCell({
   cellIndex,
   view,
   ringed,
+  drawn,
   disabled,
   focusable,
   locksTouchScroll,
@@ -66,7 +69,15 @@ export function NumberSnakeCell({
         locksTouchScroll && "touch-none",
       )}
     >
-      {view.number === null ? (
+      {!drawn ? (
+        <span
+          aria-hidden="true"
+          className={cn(
+            "size-[56%] rounded-full",
+            view.number === null && "group-enabled:group-active:bg-white/40",
+          )}
+        />
+      ) : view.number === null ? (
         <span
           aria-hidden="true"
           className="size-[46%] rounded-full bg-(--bead-hollow) shadow-[inset_0_0.1em_0.16em_rgb(70_45_10/0.4)] group-enabled:group-active:size-[64%] group-enabled:group-hover:bg-[color-mix(in_oklab,var(--bead-hollow),var(--bead-cord)_35%)]"

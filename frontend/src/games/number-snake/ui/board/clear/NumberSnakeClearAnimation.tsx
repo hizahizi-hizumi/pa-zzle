@@ -1,4 +1,4 @@
-import { type ReactNode, useLayoutEffect, useRef } from "react";
+import { type ReactNode, useContext, useLayoutEffect, useRef } from "react";
 import {
   getNumberSnakeClearArrivalMs,
   NUMBER_SNAKE_CLEAR_BEAD_MS,
@@ -7,6 +7,7 @@ import {
 } from "@/games/number-snake/ui/board/board-motion-timing";
 
 import { numberSnakeTone } from "@/games/number-snake/ui/number-snake-tone";
+import { TrialWorldContext } from "@/games/number-snake/ui/world-trial/trial-world";
 import { MOTION_EASING, playAnimations } from "@/lib/motion";
 
 type NumberSnakeClearAnimationProps = {
@@ -86,6 +87,7 @@ export function NumberSnakeClearAnimation({
   children,
 }: NumberSnakeClearAnimationProps) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const clearMs = useContext(TrialWorldContext).world?.clearMs ?? 0;
 
   useLayoutEffect(() => {
     if (!active) {
@@ -94,14 +96,17 @@ export function NumberSnakeClearAnimation({
 
     return playAnimations({
       animate() {
-        return containerRef.current ? animateStrand(containerRef.current) : [];
+        // 試作の世界は、盤面の絵が自分で動く。
+        return containerRef.current && clearMs === 0
+          ? animateStrand(containerRef.current)
+          : [];
       },
       completion: { type: "after-animations", holdMs: CLEAR_HOLD_MS },
       reducedMotionHoldMs: CLEAR_REDUCED_MOTION_HOLD_MS,
-      unanimatedHoldMs: 0,
+      unanimatedHoldMs: clearMs,
       onFinished: onComplete,
     });
-  }, [active, onComplete]);
+  }, [active, onComplete, clearMs]);
 
   return (
     <div ref={containerRef} className="size-full">

@@ -18,6 +18,9 @@ import { NumberSnakeStatusAnnouncement } from "@/games/number-snake/ui/NumberSna
 import { NumberSnakeResultScreen } from "@/games/number-snake/ui/result/NumberSnakeResultScreen";
 import { NUMBER_SNAKE_CORRECTION_LABEL } from "@/games/number-snake/ui/score-vocabulary";
 import { useNumberSnakeSoundEffects } from "@/games/number-snake/ui/use-number-snake-sound-effects";
+import { TrialWorldSwitcher } from "@/games/number-snake/ui/world-trial/TrialWorldSwitcher";
+import { TrialWorldContext } from "@/games/number-snake/ui/world-trial/trial-world";
+import { useTrialWorld } from "@/games/number-snake/ui/world-trial/use-trial-world";
 import type {
   GamePlayScreenProps,
   RestartableGamePlayScreenProps,
@@ -75,13 +78,14 @@ export function NumberSnakePlay({
 }: NumberSnakePlayProps) {
   const interactionDisabled = progress !== "playing";
   useNumberSnakeSoundEffects(operation, progress, numbers.length);
+  const { worldId, world, selectWorld } = useTrialWorld();
 
   return (
     <GamePlayFrame
       progress={progress}
       result={result}
       title={NUMBER_SNAKE_DISPLAY_NAME}
-      background={<NumberSnakeGround />}
+      background={world ? <world.Page /> : <NumberSnakeGround />}
       metrics={[
         {
           type: "count",
@@ -111,44 +115,47 @@ export function NumberSnakePlay({
         />
       )}
     >
-      <div className="flex min-h-0 flex-1 flex-col lg:flex-row lg:justify-center lg:gap-6 lg:px-8 lg:pb-4">
-        {/* 端のマスから始めるなぞりを、画面端から始まるブラウザの戻る操作に取られないよう、盤面の左右を空ける。 */}
-        <main className="flex min-h-0 flex-1 items-center justify-center px-4 py-2 [container-type:size] lg:aspect-square lg:h-full lg:max-w-224 lg:flex-[0_1_auto] lg:px-0">
-          <div className="aspect-square w-[min(100cqw,100cqh,56rem)]">
-            <NumberSnakeClearAnimation
-              active={progress === "clearing"}
-              onComplete={onClearAnimationComplete}
-            >
-              <NumberSnakeBoard
-                board={board}
-                numbers={numbers}
-                selectedNumber={selectedNumber}
-                blockingNumber={traceBlockedByNumber}
-                interactionDisabled={interactionDisabled}
-                onPressCell={(cellIndex) => onPressCell(cellIndex)}
-                trace={{
-                  onBegin: onBeginTrace,
-                  onExtend: onExtendTrace,
-                  onEnd: onEndTrace,
-                }}
-              />
-            </NumberSnakeClearAnimation>
-          </div>
-        </main>
-        <footer className="mx-auto w-full max-w-160 shrink-0 px-4 pb-2 lg:mx-0 lg:flex lg:w-65 lg:flex-col lg:justify-center lg:px-0">
-          <NumberSnakeNumberPad
-            board={board}
-            placement="beside-on-wide"
-            numbers={numbers}
-            selectedNumber={selectedNumber}
-            interactionDisabled={interactionDisabled}
-            onSelectNumber={onSelectNumber}
-          />
-          <div className="flex h-14 items-center justify-center">
-            <UndoButton disabled={!canUndo} onUndo={onUndo} />
-          </div>
-        </footer>
-      </div>
+      <TrialWorldContext value={{ world, clearing: progress === "clearing" }}>
+        <div className="flex min-h-0 flex-1 flex-col lg:flex-row lg:justify-center lg:gap-6 lg:px-8 lg:pb-4">
+          {/* 端のマスから始めるなぞりを、画面端から始まるブラウザの戻る操作に取られないよう、盤面の左右を空ける。 */}
+          <main className="flex min-h-0 flex-1 items-center justify-center px-4 py-2 [container-type:size] lg:aspect-square lg:h-full lg:max-w-224 lg:flex-[0_1_auto] lg:px-0">
+            <div className="aspect-square w-[min(100cqw,100cqh,56rem)]">
+              <NumberSnakeClearAnimation
+                active={progress === "clearing"}
+                onComplete={onClearAnimationComplete}
+              >
+                <NumberSnakeBoard
+                  board={board}
+                  numbers={numbers}
+                  selectedNumber={selectedNumber}
+                  blockingNumber={traceBlockedByNumber}
+                  interactionDisabled={interactionDisabled}
+                  onPressCell={(cellIndex) => onPressCell(cellIndex)}
+                  trace={{
+                    onBegin: onBeginTrace,
+                    onExtend: onExtendTrace,
+                    onEnd: onEndTrace,
+                  }}
+                />
+              </NumberSnakeClearAnimation>
+            </div>
+          </main>
+          <footer className="mx-auto w-full max-w-160 shrink-0 px-4 pb-2 lg:mx-0 lg:flex lg:w-65 lg:flex-col lg:justify-center lg:px-0">
+            <NumberSnakeNumberPad
+              board={board}
+              placement="beside-on-wide"
+              numbers={numbers}
+              selectedNumber={selectedNumber}
+              interactionDisabled={interactionDisabled}
+              onSelectNumber={onSelectNumber}
+            />
+            <div className="relative flex h-14 items-center justify-center">
+              <TrialWorldSwitcher worldId={worldId} onSelect={selectWorld} />
+              <UndoButton disabled={!canUndo} onUndo={onUndo} />
+            </div>
+          </footer>
+        </div>
+      </TrialWorldContext>
       <NumberSnakeStatusAnnouncement
         board={board}
         numbers={numbers}
