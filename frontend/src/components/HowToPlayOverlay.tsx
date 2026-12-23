@@ -140,7 +140,7 @@ export function HowToPlayOverlay({
         onEscapeKeyDown={handleEscapeKeyDown}
       >
         <HowToPlayExampleSelectionsContext value={exampleSelections}>
-          <div className="flex min-h-0 flex-1 flex-col text-pretty [text-spacing-trim:trim-start]">
+          <div className="flex min-h-0 flex-1 flex-col pt-[env(safe-area-inset-top)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] text-pretty [text-spacing-trim:trim-start]">
             {}
             <header className="mx-auto flex min-h-14 w-full max-w-7xl shrink-0 items-center gap-2 px-4 pt-2 lg:px-8">
               <span className="size-10 shrink-0">
