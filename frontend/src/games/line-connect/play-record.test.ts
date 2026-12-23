@@ -31,9 +31,9 @@ const workload = {
   lookaheadCount: 0,
 };
 
-// 基準時間は 10 + 30×1.2 + 4×2 = 54秒。その1.5倍で解いた。
+// 基準時間は 10 + 30×1 + 4×3 = 52秒。その1.5倍で解いた。
 const performance = {
-  elapsedMs: 81_000,
+  elapsedMs: 78_000,
   rerouteCount: 1,
   restartCount: 0,
   undoCount: 1,
@@ -45,7 +45,7 @@ const record = createLineConnectPlayRecord({
   problemIdentity,
   workload,
   startedAt: 1_000,
-  completedAt: 82_000,
+  completedAt: 79_000,
   result: performance,
 });
 
@@ -73,7 +73,7 @@ describe("getLineConnectPlayRecordScore", () => {
   test("保存した事実から今のプレイ評価を導くこと", () => {
     const score = getLineConnectPlayRecordScore(record);
 
-    // 速さ 70 × (1 − 27/108) = 52.5 → 53、正確さ 30 − 5 = 25。
+    // 速さ 70 × (1 − 26/104) = 52.5 → 53、正確さ 30 − 5 = 25。
     expect(score).toBe(78);
   });
 });
@@ -82,7 +82,7 @@ describe("getLineConnectPlayRecordTimeDelta", () => {
   test("基準時間との差を返すこと", () => {
     const delta = getLineConnectPlayRecordTimeDelta(record);
 
-    expect(delta).toBe(27_000);
+    expect(delta).toBe(26_000);
   });
 });
 
@@ -136,7 +136,7 @@ describe("restoreLineConnectRecordedResult", () => {
 describe("lineConnectPlayRecordDefinition", () => {
   const cases = [
     ["play-score", 78],
-    ["time-delta-ms", 27_000],
+    ["time-delta-ms", 26_000],
     ["reroute-count", 1],
   ] as const;
 

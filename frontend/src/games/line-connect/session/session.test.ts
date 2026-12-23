@@ -216,7 +216,17 @@ describe("rerouteCount", () => {
       draw(connected, [3, 8, 7, 2]),
       1,
     ],
+    [
+      "つないだ線の隣に、しつけ糸を引いて消した盤面",
+      draw(connected, [6, 7, 8], [8, 7, 6]),
+      0,
+    ],
     ["つなぐ前に道筋を変えた線", draw(initial, [1, 2, 7], line2), 0],
+    [
+      "つなぎ終えた線を横切って引き直した線と、横切られて別の道筋にした線",
+      draw(initial, line2Detour, [11, 16, 17, 18, 19], solution[2]!, line2),
+      2,
+    ],
     [
       "ほかの線に切られた後、別の道筋でつないだ線",
       draw(connected, [11, 6, 7, 2], [11, 6], line2Detour),

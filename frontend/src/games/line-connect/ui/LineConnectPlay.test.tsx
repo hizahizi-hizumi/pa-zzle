@@ -33,10 +33,10 @@ const selectedDrawing: LineConnectDrawing = {
   stroke: null,
   selectedCell: 1,
 };
-// 基準時間は 10 + 30×1.2 + 4×2 = 54秒。
+// 基準時間は 10 + 30×1 + 4×3 = 52秒。
 const result = createLineConnectResult(
   {
-    elapsedMs: 81_000,
+    elapsedMs: 78_000,
     rerouteCount: 1,
     undoCount: 2,
     restartCount: 0,

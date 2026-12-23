@@ -6,13 +6,20 @@
 標準ライブラリだけを使い、seed を固定する。製品のコードではない（`.claude/rules/research-artifacts.md`）。人の時間は測らない。
 
 問題: 問題供給の条件（STREAMS）ごとに seed 1000 から作り、レベルに当たって除く条件に当たらないものを QUOTA 問ずつ。
-      それに、line_connect_difficulty.expected.json のうち、レベルが付いて除く条件に当たらない31問を足す。
+      それに、line_connect_difficulty.expected.json のうち、レベルが付いて除く条件に当たらないものを足す（調べた時点の期待値は48問で、足したのは31問）。
 
 再現（<D> はこのファイルのあるディレクトリ。どれも途中から再開できるので、--limit 秒で区切ってくり返す。2プロセスまで並べた）:
   C="python3 <D>/line_connect_scoring.py"
   $C collect --out p0.jsonl --part 0/2 --limit 55      # 「残り0」になるまで。--part 1/2 も同じ
   $C measure --inp p0.jsonl p1.jsonl --out m0.jsonl --part 0/2 --limit 55
   $C report --inp m0.jsonl m1.jsonl
+
+決まった問題集（各レベル500問）で測り、案の配点で模型ごとの点を比べるとき:
+  P=frontend/src/games/line-connect/problem/problem-pool.json
+  $C pool --inp $P --out q.jsonl --each 40              # レベルごとに等間隔で選ぶ
+  $C measure --pool-only --inp q.jsonl --out n0.jsonl --part 0/3 --limit 550
+  $C points --inp n0.jsonl n1.jsonl n2.jsonl
+  $C reference --inp $P                                 # 2,500問の基準時間の分布
 """
 import argparse
 import itertools
@@ -63,8 +70,38 @@ def cmd_collect(a):
     print("残り", left)
 
 
-def load(files):
+def pool_board(entry):
+    """問題集の1問から、盤面と丸。"""
+    rows = entry[1].split("/")
+    marks = sorted({c for c in entry[1] if c.isalpha()})
+    return lc.Grid(len(rows[0]), len(rows)), {i: marks.index(c) + 1 for i, c in enumerate("".join(rows)) if c.isalpha()}
+
+
+def cmd_pool(a):
+    with open(a.out, "w") as f:
+        for level, entries in json.load(open(a.inp[0]))["levels"].items():
+            for i in range(a.each):
+                e = entries[i * len(entries) // a.each]
+                g, terms = pool_board(e)
+                S = lc.human_solve(g, terms)[1]
+                paths = [line_of(S, *dots) for _, dots in sorted(ends(terms).items())]
+                assert sum(map(len, paths)) == g.n
+                f.write(json.dumps({"cond": "pool", "seed": e[0], "W": g.W, "H": g.H, "paths": paths, "level": int(level), "K": len(paths),
+                                    "reading": e[4], "lookahead": e[5], "kept": True}) + "\n")
+
+
+def line_of(S, a, z):
+    """読み終えた盤で、丸 a から丸 z までの線。"""
+    p = [a]
+    while p[-1] != z:
+        p.append(next(d for e, d in S.g.inc[p[-1]] if S.st[e] == 1 and (len(p) < 2 or d != p[-2])))
+    return p
+
+
+def load(files, pool_only=False):
     out = [r for f in files for r in map(json.loads, open(f)) if r["kept"]]
+    if pool_only:
+        return out
     drop = {(c["cond"], c["seed"]) for c in json.load(open(os.path.join(HERE, "line_connect_supply.expected.json")))["cases"] if c["dropped_by"]}
     for c in json.load(open(os.path.join(HERE, "line_connect_difficulty.expected.json")))["cases"]:
         if c["level"] in QUOTA and (c["cond"], c["seed"]) not in drop:
@@ -343,7 +380,7 @@ def cmd_measure(a):
     done = {(r["cond"], r["seed"]) for r in map(json.loads, open(a.out))} if os.path.exists(a.out) else set()
     left = 0
     with open(a.out, "a") as f:
-        for r in load(a.inp)[i::m]:
+        for r in load(a.inp, a.pool_only)[i::m]:
             if (r["cond"], r["seed"]) in done:
                 continue
             if time.time() - t0 > a.limit:
@@ -353,7 +390,7 @@ def cmd_measure(a):
             rng = random.Random(f"scoring:{r['cond']}:{r['seed']}")
             stalls = [s for s in lc.human_solve(g, terms)[0]["stalls"] if s["open"] > cmp.ENDGAME]
             o = {"cond": r["cond"], "seed": r["seed"], "level": r["level"], "n": g.n, "K": r["K"], "stalls": len(stalls),
-                 "chain": sum(s["tier"] == "chain" for s in stalls), "neck": sum(s["tier"] == "neck" for s in stalls),
+                 "chain": sum(s["tier"] == "chain" for s in stalls), "neck": sum(s["tier"] in ("cross", "neck") for s in stalls),
                  "direct": sum(len(p) - 1 == length(g, terms, k) for k, p in enumerate(r["paths"], 1)),
                  "drawable": drawable(g, terms), "wrong": wrong_line(g, terms, r["paths"], rng),
                  "correction": correction(g, terms, r["paths"], rng),
@@ -400,7 +437,7 @@ def cmd_report(a):
             if "lines" in runs[0][1]:
                 s += f" 線÷組 {q(end(lambda r, x: x['lines'] / r['K']))}"
             s += f" 引いたマス÷盤 {q(end(lambda r, x: x['cells'] / r['n']))} 引き直し {q(end(lambda r, x: x['changes']), 0)}"
-            # 省いた読み: 1手先まで読む人が省くのは、くびれと連鎖だけ。ほかの模型は手詰まりの全部
+            # 省いた読み: 1手先まで読む人が省くのは、横切り・くびれと連鎖だけ。ほかの模型は手詰まりの全部
             skipped = lambda r: r["neck"] + r["chain"] if key == "guess1" else r["stalls"]
             some = [(r, x) for r, x in runs if skipped(r)]
             if some:
@@ -416,13 +453,70 @@ def cmd_report(a):
             print(f"  1手先+当てずっぽう: 引き直しと引いたマスの相関 {statistics.correlation([x['changes'] for x in easy], [x['cells'] for x in easy], method='ranked'):.2f}（解けた {len(easy)} 回）")
 
 
+# 案の基準時間（秒）と配点。製品の値は frontend/src/games/line-connect/score.ts
+BASE, PER_CELL, PER_LINE, PER_READING, PER_LOOKAHEAD, ZERO_RATIO = 10, 1, 3, 8, 15, 3
+
+
+def seconds(n, K, reading, lookahead):
+    return BASE + n * PER_CELL + K * PER_LINE + reading * PER_READING + lookahead * PER_LOOKAHEAD
+
+
+def cmd_reference(a):
+    """2,500問の基準時間と、その中で読みが占める割合。"""
+    for level, entries in json.load(open(a.inp[0]))["levels"].items():
+        rows = []
+        for e in entries:
+            g, terms = pool_board(e)
+            K = max(terms.values())
+            t = seconds(g.n, K, e[4] - e[5], e[5])
+            rows.append((t, (t - seconds(g.n, K, 0, 0)) / t, e[5] * PER_LOOKAHEAD / t, e[0]))
+        t = [r[0] for r in rows]
+        print(f"L{level} 基準時間 {q(t, 0)} [{min(t)}〜{max(t)}] 読みの割合 {q([r[1] for r in rows], 2)} 先読みの割合 {q([r[2] for r in rows], 2)} 最大 {max(r[2] for r in rows):.2f}")
+
+
+def cmd_points(a):
+    """模型ごとの点。読む人は基準時間 × pace で解き、引き直さない。ほかの模型は、省いた読みの時間が減り、余分に引いたマスの時間が増える。"""
+    rows = [json.loads(x) for f in a.inp for x in open(f)]
+    names = {"order": "順に試す", "order1": "順に試す+基本", "draw": "引き直すだけ", "guess": "基本+当てずっぽう", "guess1": "1手先+当てずっぽう"}
+    for pace in a.pace:
+        for extra in a.extra:
+            print(f"== 速さ {pace} 倍、余分に引く1マス {extra}秒。値は 10/50/90 パーセンタイル（解けたプレイだけ）")
+            for level in sorted({r["level"] for r in rows}):
+                rs = [r for r in rows if r["level"] == level]
+                speed = lambda t, full: a.speed * min(1, max(0, 1 - max(0, t / full - 1) / (ZERO_RATIO - 1)))
+                print(f" L{level} 読む人 {round(speed(pace, 1)) + 100 - a.speed}点")
+                for key, name in names.items():
+                    runs = [(r, x) for r in rs for x in (r[key] if isinstance(r[key], list) else [r[key]])]
+                    full, bare, acc, changes, ahead = [], [], [], [], 0
+                    for r, x in runs:
+                        if not x["solved"]:
+                            continue
+                        ref = seconds(r["n"], r["K"], r["stalls"] - r["chain"], r["chain"])
+                        read = r["stalls"] - r["chain"] - r["neck"] if key == "guess1" else 0
+                        t = pace * seconds(r["n"], r["K"], read, 0) + extra * max(0, x["cells"] - r["n"])
+                        lost = min(100 - a.speed, a.penalty * x["changes"])
+                        full.append(round(speed(t, ref)) + 100 - a.speed - lost)
+                        bare.append(round(speed(t, ref) * 100 / a.speed))
+                        changes.append(x["changes"])
+                        ahead += full[-1] > round(speed(pace, 1)) + 100 - a.speed
+                    if full:
+                        print(f"   {name}: 解けた {len(full) / len(runs):.0%} 点 {q(full, 0)} 平均 {statistics.mean(full):.0f} / 速さだけ {q(bare, 0)} 平均 {statistics.mean(bare):.0f}"
+                              f" / 引き直し {q(changes, 0)} / 90点以上 {sum(x >= 90 for x in full) / len(full):.0%}（速さだけ {sum(x >= 90 for x in bare) / len(bare):.0%}）/ 読む人を上回る {ahead / len(full):.0%}")
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=("collect", "measure", "report"))
+    ap.add_argument("cmd", choices=("collect", "measure", "report", "pool", "points", "reference"))
     ap.add_argument("--inp", nargs="+")
     ap.add_argument("--out")
     ap.add_argument("--part", default="0/1")
     ap.add_argument("--limit", type=float, default=55)
+    ap.add_argument("--each", type=int, default=40)
+    ap.add_argument("--pool-only", action="store_true")
+    ap.add_argument("--pace", type=float, nargs="+", default=[1, 1.5])
+    ap.add_argument("--extra", type=float, nargs="+", default=[0.5, 1])
+    ap.add_argument("--speed", type=int, default=70)
+    ap.add_argument("--penalty", type=int, default=5)
     a = ap.parse_args()
     globals()["cmd_" + a.cmd](a)
 
