@@ -307,7 +307,8 @@ export function TentsTutorial({
     if (hint !== null) {
       return hint.message;
     }
-    if (hintRequestable) {
+    // 赤くなるのを待つ間は、草へ進む途中かもしれないので、一言を替えない。
+    if (playing && !lingering && situation.step === null && !violationSettled) {
       return describeTentsTutorialFreePlay(situation, boardState);
     }
     return getTutorialMessage(

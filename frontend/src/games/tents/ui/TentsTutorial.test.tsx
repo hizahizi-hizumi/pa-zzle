@@ -226,4 +226,15 @@ describe("TentsTutorial", () => {
     expect(shownAtFirst).toBe(true);
     expect(hasText("テントをあと2つ張ります")).toBe(true);
   });
+
+  test("手を離した後に赤くなるテントを張っても、赤くなるまでは一言を替えないこと", () => {
+    renderAtStep(5);
+
+    pressCell("1行3列");
+    const shownAtOnce = hasText("テントをあと3つ張ります");
+    wait(STATE_MARK_DELAY_MS);
+
+    expect(shownAtOnce).toBe(true);
+    expect(hasText("隣に木が無いテントがあります")).toBe(true);
+  });
 });
