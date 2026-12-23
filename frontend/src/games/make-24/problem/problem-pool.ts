@@ -2,18 +2,38 @@ import type { Make24Difficulty } from "@/games/make-24/difficulty";
 import {
   createMake24ProblemIdentity,
   type MAKE_24_GENERATOR_VERSION,
+  type Make24FormStage,
   type Make24IdentifiedProblem,
+  type Make24Problem,
   type Make24ProblemIdentity,
+  type Make24SolveWorkload,
+  measureMake24AverageFirstMoveMisses,
 } from "@/games/make-24/problem/problem";
 import problemPoolJson from "@/games/make-24/problem/problem-pool.json";
+import { MAKE_24_CARD_COUNT } from "@/games/make-24/puzzle/cards";
 import {
   createCountFeatureValue,
   type ProblemFeatureAxis,
 } from "@/games/problem-feature";
 import { createProblemPoolIndex, type ProblemId } from "@/games/problem-id";
 
-/** 問題集の1問。小さい順に並べた4つの数。 */
-export type Make24ProblemPoolEntry = readonly [number, number, number, number];
+/**
+ * 問題集の1問。小さい順に並べた4つの数と、生成時の分析結果
+ * （`formStage`・`reachableFirstMoveCount`・`firstMoveCount`）。
+ */
+export type Make24ProblemPoolEntry = readonly [
+  first: number,
+  second: number,
+  third: number,
+  fourth: number,
+  formStage: Make24FormStage,
+  reachableFirstMoveCount: number,
+  firstMoveCount: number,
+];
+
+export type Make24PooledProblem = Make24IdentifiedProblem & {
+  workload: Make24SolveWorkload;
+};
 
 export type Make24ProblemPool = {
   generatorVersion: typeof MAKE_24_GENERATOR_VERSION;
@@ -22,16 +42,31 @@ export type Make24ProblemPool = {
 
 const problemPool = problemPoolJson as unknown as Make24ProblemPool;
 
+function toMake24PoolProblem(entry: Make24ProblemPoolEntry): Make24Problem {
+  return { numbers: entry.slice(0, MAKE_24_CARD_COUNT) };
+}
+
 export function toMake24PoolIdentity(
-  numbers: Make24ProblemPoolEntry,
+  entry: Make24ProblemPoolEntry,
 ): Make24ProblemIdentity {
-  return createMake24ProblemIdentity({ numbers });
+  return createMake24ProblemIdentity(toMake24PoolProblem(entry));
 }
 
 export function toMake24PooledProblem(
-  numbers: Make24ProblemPoolEntry,
-): Make24IdentifiedProblem {
-  return { problem: { numbers }, identity: toMake24PoolIdentity(numbers) };
+  entry: Make24ProblemPoolEntry,
+): Make24PooledProblem {
+  const [, , , , formStage, reachableFirstMoveCount, firstMoveCount] = entry;
+  return {
+    problem: toMake24PoolProblem(entry),
+    identity: toMake24PoolIdentity(entry),
+    workload: {
+      formStage,
+      averageFirstMoveMisses: measureMake24AverageFirstMoveMisses({
+        reachableFirstMoveCount,
+        firstMoveCount,
+      }),
+    },
+  };
 }
 
 export function listMake24PoolEntries(
@@ -80,9 +115,9 @@ export type Make24ProblemFeatures = {
   oddNumberCount: number;
 };
 
-function readMake24ProblemFeatures(
-  numbers: Make24ProblemPoolEntry,
-): Make24ProblemFeatures {
+function measureMake24ProblemFeatures({
+  numbers,
+}: Make24Problem): Make24ProblemFeatures {
   return {
     twoDigitNumberCount: numbers.filter((number) => number >= 10).length,
     oddNumberCount: numbers.filter((number) => number % 2 === 1).length,
@@ -94,7 +129,9 @@ export function findMake24PoolProblemFeatures(
   problemId: string,
 ): Make24ProblemFeatures | null {
   const entry = findMake24PoolEntryByProblemId(difficulty, problemId);
-  return entry ? readMake24ProblemFeatures(entry) : null;
+  return entry
+    ? measureMake24ProblemFeatures(toMake24PoolProblem(entry))
+    : null;
 }
 
 export const make24ProblemFeatureAxes = [

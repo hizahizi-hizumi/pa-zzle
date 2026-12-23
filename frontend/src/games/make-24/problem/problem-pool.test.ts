@@ -1,12 +1,15 @@
 import { difficultyLevels } from "@/games/difficulty";
-import { assertMake24Problem } from "@/games/make-24/problem/problem";
+import { make24GuideExampleProblems } from "@/games/make-24/problem/guide-examples";
+import {
+  assertMake24Problem,
+  createMake24ProblemIdentity,
+} from "@/games/make-24/problem/problem";
 import {
   findMake24PoolEntry,
   findMake24PoolProblemFeatures,
   listMake24PoolEntries,
   listMake24PoolProblemIds,
   toMake24PooledProblem,
-  toMake24PoolIdentity,
 } from "@/games/make-24/problem/problem-pool";
 import {
   createMake24Cards,
@@ -15,6 +18,7 @@ import {
 import { make24Operators } from "@/games/make-24/puzzle/operator";
 import { isMake24Solved } from "@/games/make-24/puzzle/rules";
 import { combineMake24Cards } from "@/games/make-24/puzzle/transitions";
+import { createProblemId } from "@/games/problem-id";
 
 const difficulties = difficultyLevels.map(({ id }) => id);
 
@@ -50,6 +54,16 @@ describe("問題集", () => {
     expect(unsolvable).toEqual([]);
   });
 
+  test("作り方を見せる遊び方とチュートリアルの例を含まないこと", () => {
+    const seeds = new Set(pooled.map(({ identity }) => identity.seed));
+
+    const included = Object.values(make24GuideExampleProblems)
+      .map((problem) => createMake24ProblemIdentity(problem).seed)
+      .filter((seed) => seeds.has(seed));
+
+    expect(included).toEqual([]);
+  });
+
   test("全難易度を通して同じ問題 ID を含まないこと", () => {
     const problemIds = difficulties.flatMap(listMake24PoolProblemIds);
 
@@ -57,36 +71,46 @@ describe("問題集", () => {
   });
 });
 
+describe("toMake24PooledProblem", () => {
+  test("4つの数と、採点に使う探す量に分けること", () => {
+    const pooledProblem = toMake24PooledProblem([1, 3, 4, 6, 5, 1, 31]);
+
+    expect(pooledProblem).toEqual({
+      problem: { numbers: [1, 3, 4, 6] },
+      identity: createMake24ProblemIdentity({ numbers: [1, 3, 4, 6] }),
+      workload: { formStage: 5, averageFirstMoveMisses: 15 },
+    });
+  });
+});
+
 describe("findMake24PoolEntry", () => {
-  const entry = listMake24PoolEntries("2")[0] ?? [1, 1, 1, 1];
+  const identity = createMake24ProblemIdentity({ numbers: [1, 3, 4, 6] });
 
   test("問題の identity から、問題集の項目を引くこと", () => {
-    const found = findMake24PoolEntry(toMake24PoolIdentity(entry));
+    const found = findMake24PoolEntry(identity);
 
-    expect(found).toEqual(entry);
+    expect(found?.slice(0, 4)).toEqual([1, 3, 4, 6]);
   });
 
   test("問題集に無い数の組には null を返すこと", () => {
-    const found = findMake24PoolEntry(toMake24PoolIdentity([1, 1, 1, 1]));
+    const found = findMake24PoolEntry(
+      createMake24ProblemIdentity({ numbers: [1, 1, 1, 1] }),
+    );
 
     expect(found).toBeNull();
   });
 });
 
 describe("findMake24PoolProblemFeatures", () => {
-  const difficulty = "1";
-  const entry = listMake24PoolEntries(difficulty).find(
-    (numbers) => numbers.join() === "3,4,5,7",
+  const difficulty = "4";
+  const problemId = createProblemId(
+    createMake24ProblemIdentity({ numbers: [3, 5, 10, 11] }),
   );
-  const position = entry
-    ? listMake24PoolEntries(difficulty).indexOf(entry)
-    : -1;
-  const problemId = listMake24PoolProblemIds(difficulty)[position] ?? "";
 
   test("2けたの数と奇数の個数を返すこと", () => {
     const features = findMake24PoolProblemFeatures(difficulty, problemId);
 
-    expect(features).toEqual({ twoDigitNumberCount: 0, oddNumberCount: 3 });
+    expect(features).toEqual({ twoDigitNumberCount: 2, oddNumberCount: 3 });
   });
 
   test("問題集に無い問題 ID には null を返すこと", () => {
