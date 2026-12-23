@@ -7,6 +7,7 @@ styles         使う数の範囲ごとの、件数・似た問題・解き味
 days CSV       件数の案ごとの、全部集めるのにかかる時間と日数
 draw           ランダム出題で、次の1問が初めての問題である割合
 pick [CSV]     L1 の件数と選び方の比べ
+first [CSV]    L1 の問題が、いちばん気づきやすい作り方で何を思いつけば解けるか
 order          並びの比べ
 size           問題集の形ごとの大きさと、問題 ID の重なり
 expected       推奨する問題集を make-24_supply.expected.json に書く
@@ -314,6 +315,32 @@ def cmd_pick(args):
             print(*line)
 
 
+def cmd_first(args):
+    human = D.human_times(args[0]) if args else None
+    show_first(human)
+
+
+def show_first(human):
+    """L1 の一言に合うか。3×8 の形・足し引きだけ・掛けた数に足し引き、に分ける。"""
+    def group_of(p):
+        way = easiest(p)
+        if only_sums(p):
+            if way[1][2]:
+                return "足し引きだけ（引き算あり）"
+            return "3枚を足すと24で、残りの1を掛けて消す" if way[2] else "足し引きだけ（n÷n の1を足す）"
+        return "3×8・4×6・2×12 の形" if last_step(p) in ("3×8", "4×6", "2×12") else "掛けた数に足し引き"
+
+    for name, group in (("分類の L1", level_groups(13)[1]), ("問題集の L1", recommended()[1])):
+        kinds = {}
+        for p in group:
+            kinds.setdefault(group_of(p), []).append(p)
+        print(name, len(group), "問、4つを全部足すと24", sum(sum(p) == 24 for p in group))
+        for kind_name, part in sorted(kinds.items(), key=lambda item: -len(item[1])):
+            print(f"  {kind_name} {len(part)}問（{len(part) / len(group):.0%}）", f"人の時間の中央 {statistics.median(human[p][0] for p in part):.1f}秒" if human else "", "例", [f"{seed(p)} {D.show_way(easiest(p))}" for p in part[:5]])
+        only = [p for p in group if only_sums(p) and all(not any(D.real_product(x) for x in D.walk(w[1])) for w in D.ways(p))]
+        print("  作り方の全部が足し引きだけ", len(only), f"（{len(only) / len(group):.0%}）")
+
+
 def cmd_order(_):
     pool = recommended()
     for level in LEVELS:
@@ -362,7 +389,7 @@ def cmd_size(_):
 def cmd_expected(_):
     pool = recommended()
     output = {
-        "version": 1,
+        "version": 2,
         "about": "推奨する問題集（使う数 1〜13）。並びは問題集の並び。分類は make-24_difficulty.expected.json と同じ",
         "randomness": f"createProblemSeededRandom({SHUFFLE_SEED!r}) と shuffleProblemValues",
         "l1Count": L1_COUNT,

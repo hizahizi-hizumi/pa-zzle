@@ -480,12 +480,21 @@ def misses(good, total):
     return (total - good) / (good + 1)
 
 
-def too_light(puzzle):
+def cancels_out(puzzle):
     """2枚だけで24になり、残りの2枚は打ち消すだけの作り方があるか（4×6 と 1・1 など）。"""
     return any(
         way[2] and (way[1][0] == "n" or (len(children(way[1])) == 2 and all(x[0] == "n" for x in children(way[1]))))
         for way in ways(puzzle)
     )
+
+
+def adds_up(puzzle):
+    """4つを全部足すだけで24になるか（2・5・7・10 など）。組み合わせを思いつく所が無い。"""
+    return sum(puzzle) == 24
+
+
+def too_light(puzzle):
+    return adds_up(puzzle) or cancels_out(puzzle)
 
 
 def level_of(stage, good, total, light, narrow=NARROW):
@@ -635,6 +644,8 @@ def cmd_levels(args):
             sum(i["form"] == s and not i["light"] and i["misses"] >= NARROW for i in info.values()))
         for s in range(1, 6)
     }, "（広い, 狭い）")
+    print("軽すぎるの内訳: 打ち消すだけ", sum(cancels_out(p) for p in every), "全部足す", sum(adds_up(p) for p in every),
+          "両方", sum(cancels_out(p) and adds_up(p) for p in every))
     previous = None
     for level in range(-1, 6):
         group = [p for p in every if info[p]["level"] == level]
@@ -1017,7 +1028,9 @@ def cmd_narrow(args):
             print(f"  段{stage}", {k: (round(statistics.median(v), 1), len(v)) for k, v in cells.items() if v},
                   "広い / 狭い", [round(statistics.median(h), 1) if h else None for h in halves])
         times = [human[p][0] for p in every]
-        print("\n作れる組の全部での人の時間との順位相関: 外す回数", round(spearman([info[p]["misses"] for p in every], times), 2),
+        for name, part in (("全部足す（打ち消すだけ・入口が狭いものを除く）", [p for p in every if adds_up(p) and not cancels_out(p) and info[p]["misses"] < NARROW]), ("L1", [p for p in every if base[p] == 1])):
+            print(name, len(part), "問 人の時間", quantiles([human[p][0] for p in part]))
+        print("\n作れる組の全部での人の時間との順位相関: 形の段", round(spearman([info[p]["form"] for p in every], times), 2), "外す回数", round(spearman([info[p]["misses"] for p in every], times), 2),
               "届く手の割合", round(spearman([-info[p]["good"] / info[p]["total"] for p in every], times), 2))
 
 
@@ -1090,13 +1103,13 @@ def cmd_expected(_):
         i = analyse(p)
         rows.append([*p, i["form"], i["good"], i["total"], i["level"]])
     output = {
-        "version": 1,
+        "version": 2,
         "maxNumber": MAX_NUMBER,
         "target": 24,
         "randomness": "なし（全数）",
         "formRule": BASE,
         "narrowEntranceMisses": NARROW,
-        "tooLight": "2枚だけで24になり、残りの2枚は打ち消すだけの作り方がある",
+        "tooLight": "4つを全部足すと24、または、2枚だけで24になり残りの2枚は打ち消すだけの作り方がある",
         "levelCounts": {str(k): sum(r[7] == k for r in rows) for k in range(-1, 6)},
         "formCounts": {str(k): sum(r[4] == k for r in rows) for k in range(1, 6)},
         "columns": ["a", "b", "c", "d", "form", "goodFirstMoves", "firstMoves", "level(0=組み合わせ外, -1=軽すぎる)"],

@@ -13,7 +13,7 @@ sample          件数で絞ったときに割合が保たれるか
 pool            決まった問題集（make-24_supply.expected.json の801問）で、採る特徴を測り直す
 expected        移植の期待値を make-24_zukan.expected.json に書く
 
-対象は、難易度の期待値 make-24_difficulty.expected.json でレベル1〜5 に分類された 1,154 問の全部。
+対象は、難易度の期待値 make-24_difficulty.expected.json でレベル1〜5 に分類された 1,080 問の全部。
 CSV は人が解いた時間の表（任意。make-24_difficulty.py と同じもの）。リポジトリには置かない。
 """
 
@@ -249,7 +249,7 @@ def cmd_expected(_):
     pool = load()
     rows = [[*r["p"], k, *(FEATURES[n](r["p"]) for n in CHOSEN.values())] for k in LEVELS for r in pool[k]]
     output = {
-        "version": 1,
+        "version": 2,
         "source": "make-24_difficulty.expected.json のレベル1〜5 の全問",
         "columns": ["a", "b", "c", "d", "level", *CHOSEN],
         "features": {
