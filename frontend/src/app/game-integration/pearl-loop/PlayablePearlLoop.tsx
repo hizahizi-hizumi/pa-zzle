@@ -3,6 +3,7 @@ import {
   type CompletedGamePlay,
   usePlayableGame,
 } from "@/app/game-integration/playable-game";
+import { useRequestedProblem } from "@/app/game-integration/requested-problem";
 import { createPearlLoopDiagnosticSnapshot } from "@/games/pearl-loop/diagnostics";
 import type { PearlLoopDifficulty } from "@/games/pearl-loop/difficulty";
 import {
@@ -42,9 +43,11 @@ export function PlayablePearlLoop({
   difficulty,
   problemId,
 }: PlayablePearlLoopProps) {
-  const requestedProblem = selectPearlLoopProblemById(difficulty, problemId);
-  if (requestedProblem === null)
-    throw new Error("指定された問題を復元できません");
+  const requestedProblem = useRequestedProblem(
+    selectPearlLoopProblemById,
+    difficulty,
+    problemId,
+  );
   const play = usePearlLoopPlay(
     difficulty,
     requestedProblem,
