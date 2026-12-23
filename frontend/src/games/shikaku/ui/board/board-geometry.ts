@@ -105,6 +105,27 @@ export function getRectangleViewBox({
   return [left, top, width, height].map((side) => side * CELL_UNIT).join(" ");
 }
 
+/** 四角の中の、マスとマスの区切り。 */
+export function getInnerSeamPath({
+  top,
+  left,
+  height,
+  width,
+}: ShikakuRectangle): string {
+  return [
+    ...Array.from(
+      { length: width - 1 },
+      (_, index) =>
+        `M${(left + index + 1) * CELL_UNIT} ${top * CELL_UNIT}v${height * CELL_UNIT}`,
+    ),
+    ...Array.from(
+      { length: height - 1 },
+      (_, index) =>
+        `M${left * CELL_UNIT} ${(top + index + 1) * CELL_UNIT}h${width * CELL_UNIT}`,
+    ),
+  ].join("");
+}
+
 export function getBoardWidthWithin(
   { rows, columns }: BoardShape,
   { width, height }: { width: string; height: string },

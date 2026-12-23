@@ -1,4 +1,3 @@
-import { SHIKAKU_ROOM_KIND_COUNT } from "@/games/shikaku/puzzle/rooms";
 import {
   floorColors,
   floorPlanColors,
@@ -20,7 +19,7 @@ function getContrastRatio(one: string, other: string): number {
   return (Math.max(...luminances) + 0.05) / (Math.min(...luminances) + 0.05);
 }
 
-const floorFaces = floorColors.map(({ face }) => face);
+const floorFaces = Object.values(floorColors).map(({ face }) => face);
 const grounds = [
   floorPlanColors.blueprint,
   floorPlanColors["violated-face"],
@@ -79,9 +78,9 @@ describe("盤面の色", () => {
 });
 
 describe("floorColors", () => {
-  test("部屋の種類の数だけ、違う色を持つこと", () => {
+  test("部屋の種類ごとに、違う色を持つこと", () => {
     const faces = new Set(floorFaces);
 
-    expect(faces.size).toBe(SHIKAKU_ROOM_KIND_COUNT);
+    expect(faces.size).toBe(floorFaces.length);
   });
 });

@@ -47,53 +47,87 @@ function contains(
   );
 }
 
-function listAreas(
+/** 部屋の4つの角のどれかに寄せて置ける所。 */
+function listCornerAreas(
   room: ShikakuRectangle,
   { height, width }: Pick<ShikakuRectangle, "height" | "width">,
 ): ShikakuRectangle[] {
-  const rowCount = Math.max(0, room.height - height + 1);
-  const columnCount = Math.max(0, room.width - width + 1);
-  return Array.from({ length: rowCount * columnCount }, (_, index) => ({
-    top: room.top + Math.floor(index / columnCount),
-    left: room.left + (index % columnCount),
-    height,
-    width,
-  }));
+  if (height > room.height || width > room.width) {
+    return [];
+  }
+  const lastTop = room.top + room.height - height;
+  const lastLeft = room.left + room.width - width;
+  return [room.top, lastTop].flatMap((top) =>
+    [room.left, lastLeft].map((left) => ({ top, left, height, width })),
+  );
 }
 
-/** 数字の札と戸の前を空けて、いちばん大きな家具を、札からいちばん遠い所に置く。 */
+/** 数字の札を空けて、いちばん大きな家具を、札からいちばん遠い角に置く。 */
 function chooseFurnitureSpot(
   room: ShikakuRectangle,
   clue: ShikakuCellPosition,
-  door: ShikakuCellPosition,
 ): FurnitureSpot {
-  function getPreference(area: ShikakuRectangle): number {
-    const distance =
+  function getDistance(area: ShikakuRectangle): number {
+    return (
       Math.abs(area.top + (area.height - 1) / 2 - clue.row) +
-      Math.abs(area.left + (area.width - 1) / 2 - clue.column);
-    // 戸の前は、ほかに同じ大きさで置ける所が無いときだけ使う。
-    return contains(area, door)
-      ? distance - (room.height + room.width)
-      : distance;
+      Math.abs(area.left + (area.width - 1) / 2 - clue.column)
+    );
   }
 
   for (const { size, shapes } of shapesBySize) {
-    const areas = shapes
-      .flatMap((shape) => listAreas(room, shape))
+    const [first, ...others] = shapes
+      .flatMap((shape) => listCornerAreas(room, shape))
       .filter((area) => !contains(area, clue));
-    const [first, ...others] = areas;
     if (first) {
       return {
         size,
         area: others.reduce(
-          (best, area) =>
-            getPreference(area) > getPreference(best) ? area : best,
+          (best, area) => (getDistance(area) > getDistance(best) ? area : best),
           first,
         ),
       };
     }
   }
-  throw new Error("Shikaku room must have a cell without a clue");
+  throw new Error("Shikaku room must have a corner without a clue");
+}
+
+function listSideCells(
+  { top, left, height, width }: ShikakuRectangle,
+  side: RoomSide,
+): ShikakuCellPosition[] {
+  const isHorizontal = side === "top" || side === "bottom";
+  return Array.from({ length: isHorizontal ? width : height }, (_, index) =>
+    isHorizontal
+      ? { row: side === "top" ? top : top + height - 1, column: left + index }
+      : { row: top + index, column: side === "left" ? left : left + width - 1 },
+  );
+}
+
+/** 家具にふさがれない、札にいちばん近い所に戸を開ける。 */
+function chooseDoor(
+  room: ShikakuRectangle,
+  sides: readonly RoomSide[],
+  clue: ShikakuCellPosition,
+  furniture: ShikakuRectangle,
+): RoomLayout["door"] {
+  function getCost(cell: ShikakuCellPosition): number {
+    const distance =
+      Math.abs(cell.row - clue.row) + Math.abs(cell.column - clue.column);
+    return contains(furniture, cell)
+      ? distance + room.height + room.width
+      : distance;
+  }
+
+  const [first, ...others] = sides.flatMap((side) =>
+    listSideCells(room, side).map((cell) => ({ side, ...cell })),
+  );
+  if (first === undefined) {
+    throw new Error("Shikaku room must have a side for its door");
+  }
+  return others.reduce(
+    (best, cell) => (getCost(cell) < getCost(best) ? cell : best),
+    first,
+  );
 }
 
 /** 決まりに合う四角を、戸・窓・家具のある1部屋にする。同じ四角はいつも同じ部屋になる。 */
@@ -108,26 +142,26 @@ export function getRoomLayout(
     throw new Error("Shikaku room must have a clue");
   }
   const clue = getShikakuCellPosition(board, clueCellIndex);
-  const outerSides: Record<RoomSide, boolean> = {
+  const isOuterSide: Record<RoomSide, boolean> = {
     top: room.top === 0,
     right: room.left + room.width === board.columns,
     bottom: room.top + room.height === board.rows,
     left: room.left === 0,
   };
-  const doorSide =
-    doorSidePreference.find((side) => !outerSides[side]) ?? "bottom";
-  const doorCell = {
-    top: { row: room.top, column: clue.column },
-    right: { row: clue.row, column: room.left + room.width - 1 },
-    bottom: { row: room.top + room.height - 1, column: clue.column },
-    left: { row: clue.row, column: room.left },
-  }[doorSide];
+  const innerSides = doorSidePreference.filter((side) => !isOuterSide[side]);
+  const furniture = chooseFurnitureSpot(room, clue);
+  const door = chooseDoor(
+    room,
+    innerSides.length > 0 ? innerSides : doorSidePreference,
+    clue,
+    furniture.area,
+  );
 
   return {
-    furniture: chooseFurnitureSpot(room, clue, doorCell),
-    door: { side: doorSide, ...doorCell },
+    furniture,
+    door,
     windowSides: doorSidePreference.filter(
-      (side) => outerSides[side] && side !== doorSide,
+      (side) => isOuterSide[side] && side !== door.side,
     ),
   };
 }

@@ -2,7 +2,13 @@ import { getShikakuCellAccessibleName } from "@/games/shikaku/ui/board/cell-acce
 
 describe("getShikakuCellAccessibleName", () => {
   const position = { row: 2, column: 1 };
-  const rectangle = { top: 2, left: 0, height: 2, width: 3, roomKind: 0 };
+  const rectangle = {
+    top: 2,
+    left: 0,
+    height: 2,
+    width: 3,
+    roomKind: 0,
+  } as const;
 
   const cases = [
     ["空いているマス", null, null, "3行2列"],

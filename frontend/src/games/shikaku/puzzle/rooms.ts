@@ -1,11 +1,24 @@
 import type { ShikakuRectangle } from "@/games/shikaku/puzzle/board";
 
-export const SHIKAKU_ROOM_KIND_COUNT = 6;
+/** 部屋の種類の番号。 */
+export const shikakuRoomKinds = [0, 1, 2, 3, 4, 5] as const;
+
+export type ShikakuRoomKind = (typeof shikakuRoomKinds)[number];
 
 /** `roomKind` は部屋の種類。決まりに反した四角は部屋にならないので `null`。 */
 export type ShikakuDrawnRectangle = ShikakuRectangle & {
-  roomKind: number | null;
+  roomKind: ShikakuRoomKind | null;
 };
+
+export type ShikakuRoomRectangle = ShikakuDrawnRectangle & {
+  roomKind: ShikakuRoomKind;
+};
+
+export function isShikakuRoom(
+  rectangle: ShikakuDrawnRectangle,
+): rectangle is ShikakuRoomRectangle {
+  return rectangle.roomKind !== null;
+}
 
 function getSharedLength(
   start: number,
@@ -48,8 +61,8 @@ const CANDIDATE_COUNT = 2;
 export function chooseShikakuRoomKind(
   rectangles: readonly ShikakuDrawnRectangle[],
   room: ShikakuRectangle,
-): number {
-  const kinds = Array.from({ length: SHIKAKU_ROOM_KIND_COUNT }, (_, kind) => {
+): ShikakuRoomKind {
+  const kinds = shikakuRoomKinds.map((kind) => {
     const sameKind = rectangles.filter(({ roomKind }) => roomKind === kind);
     return {
       kind,

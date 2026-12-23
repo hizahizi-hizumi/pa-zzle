@@ -5,7 +5,7 @@ import { ShikakuStatusAnnouncement } from "@/games/shikaku/ui/ShikakuPlay/Shikak
 afterEach(cleanup);
 
 describe("ShikakuStatusAnnouncement", () => {
-  const room = { top: 0, left: 0, height: 2, width: 3, roomKind: 0 };
+  const room = { top: 0, left: 0, height: 2, width: 3, roomKind: 0 } as const;
   const violating = { ...room, roomKind: null };
 
   const cases = [

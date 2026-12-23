@@ -8,6 +8,7 @@ import {
 } from "@/games/shikaku/puzzle/board";
 import {
   CELL_UNIT,
+  getInnerSeamPath,
   getRectangleViewBox,
 } from "@/games/shikaku/ui/board/board-geometry";
 import { ShikakuClues } from "@/games/shikaku/ui/board/ShikakuBoard/ShikakuClues";
@@ -18,10 +19,11 @@ type ShikakuViolationProps = {
   ref?: Ref<SVGSVGElement>;
 };
 
+const HATCH_WIDTH = 12;
 const FRAME_WIDTH = 6;
 const FRAME_INSET = FRAME_WIDTH / 2;
 
-/** 決まりに反した四角に入れる、赤鉛筆の斜線と枠。 */
+/** 決まりに反した四角を、赤鉛筆で塗って斜線と枠を入れた姿。 */
 export function ShikakuViolation({
   board,
   rectangle,
@@ -51,7 +53,7 @@ export function ShikakuViolation({
       />
       <path
         className="stroke-(--floor-plan-violated-hatch)"
-        strokeWidth={9}
+        strokeWidth={HATCH_WIDTH}
         d={cells
           .map(
             ({ row, column }) =>
@@ -63,16 +65,7 @@ export function ShikakuViolation({
       <path
         className="fill-none stroke-(--floor-plan-violated-line)"
         strokeWidth={3}
-        d={cells
-          .flatMap(({ row, column }) => [
-            ...(column > rectangle.left
-              ? [`M${column * CELL_UNIT} ${row * CELL_UNIT}v${CELL_UNIT}`]
-              : []),
-            ...(row > rectangle.top
-              ? [`M${column * CELL_UNIT} ${row * CELL_UNIT}h${CELL_UNIT}`]
-              : []),
-          ])
-          .join("")}
+        d={getInnerSeamPath(rectangle)}
       />
       <rect
         className="fill-none stroke-(--floor-plan-violated-line)"

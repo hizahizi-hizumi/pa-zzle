@@ -290,7 +290,7 @@ describe("ShikakuBoard", () => {
     },
   );
 
-  describe("部屋が盤面から消えた場合", () => {
+  describe("四角が盤面から消えた場合", () => {
     const animate = vi.fn<Element["animate"]>();
 
     beforeEach(() => {
@@ -317,18 +317,18 @@ describe("ShikakuBoard", () => {
       Reflect.deleteProperty(Element.prototype, "animate");
     });
 
-    test("消えた直後は、部屋を端から消していくこと", () => {
+    test("消えた直後は、部屋も赤い四角も端から消していくこと", () => {
       const erasing = getBoardGroup().querySelectorAll("[data-erasing]");
       const keyframes = animate.mock.lastCall?.[0];
 
-      expect(erasing).toHaveLength(1);
+      expect(erasing).toHaveLength(rectangles.length);
       expect(keyframes).toEqual([
         { clipPath: "inset(0 0 0 0)" },
         { clipPath: "inset(0 0 0 100%)" },
       ]);
     });
 
-    test("消す動きを終えると、その部屋を残さないこと", async () => {
+    test("消す動きを終えると、その四角を残さないこと", async () => {
       await waitFor(() => {
         expect(getBoardGroup().querySelector("[data-erasing]")).toBeNull();
       });

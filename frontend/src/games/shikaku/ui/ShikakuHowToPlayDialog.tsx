@@ -223,7 +223,7 @@ export function ShikakuHowToPlayDialog({
         <>
           {renderRule({
             text: "数字と/マスの数が/同じ四角に/盤面を/切り分けます。",
-            note: "数字と/マスの数が/違う四角は/赤く/なります。",
+            note: "数字と/マスの数が/同じ四角は/部屋に/なり/違う四角は/赤く/なります。",
             rule: "area",
             examples: areaExamples,
           })}

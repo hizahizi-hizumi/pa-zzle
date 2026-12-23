@@ -15,10 +15,15 @@ const CLEAR_DUSK_DURATION_MS = 260;
 const CLEAR_STEP_INTERVAL_MS = 150;
 const CLEAR_LIGHT_DURATION_MS = 90;
 const CLEAR_GLOW_DURATION_MS = 360;
+/** 最後の明かりがともり切るのを待つ時間。 */
+const CLEAR_WALL_DELAY_MS = 240;
 const CLEAR_WALL_DURATION_MS = 420;
 const CLEAR_HOLD_MS = 700;
 const CLEAR_REDUCED_MOTION_HOLD_MS = 900;
 
+/** 沈み切ってから最初の明かりまで、宵のまま置く間を残す。 */
+const DUSK_SETTLED_OFFSET = 0.7;
+const GLOW_PEAK_OFFSET = 0.25;
 const DUSK_OPACITY = 0.62;
 const GLOW_OPACITY = 0.55;
 
@@ -31,7 +36,7 @@ export function getClearStepLightMs(step: number): number {
 
 /** 最後の段に明かりがついた後、外の壁が家を囲み始める時刻。 */
 export function getClearFinishOffsetMs(stepCount: number): number {
-  return getClearStepLightMs(Math.max(1, stepCount) - 1) + 240;
+  return getClearStepLightMs(Math.max(1, stepCount) - 1) + CLEAR_WALL_DELAY_MS;
 }
 
 type StepAnimation = {
@@ -49,7 +54,7 @@ const createStepAnimationByPart = {
         { opacity: 0 },
         {
           opacity: DUSK_OPACITY,
-          offset: (CLEAR_DUSK_DURATION_MS * 0.7) / duration,
+          offset: (CLEAR_DUSK_DURATION_MS * DUSK_SETTLED_OFFSET) / duration,
         },
         {
           opacity: DUSK_OPACITY,
@@ -62,7 +67,7 @@ const createStepAnimationByPart = {
   },
   light(step) {
     return {
-      keyframes: [{ opacity: 0 }, { opacity: 1 }],
+      keyframes: [{ opacity: 0, offset: 0 }],
       timing: {
         delay: getClearStepLightMs(step),
         duration: CLEAR_LIGHT_DURATION_MS,
@@ -74,7 +79,7 @@ const createStepAnimationByPart = {
     return {
       keyframes: [
         { opacity: 0 },
-        { opacity: GLOW_OPACITY, offset: 0.25 },
+        { opacity: GLOW_OPACITY, offset: GLOW_PEAK_OFFSET },
         { opacity: 0 },
       ],
       timing: {

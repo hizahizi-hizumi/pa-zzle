@@ -50,7 +50,7 @@ describe("ゴールの盤面", () => {
     );
 
     const decidedPlacements = goalRectangles.map((rectangle, index) => {
-      const cut = goalRectangles.slice(0, index);
+      const drawn = goalRectangles.slice(0, index);
       const clueCell = listShikakuRectangleCellIndices(
         goalBoard,
         rectangle,
@@ -60,7 +60,7 @@ describe("ゴールの盤面", () => {
           listShikakuRectangleCellIndices(goalBoard, placement).includes(
             clueCell ?? -1,
           ) &&
-          !cut.some((other) => doShikakuRectanglesOverlap(other, placement)),
+          !drawn.some((other) => doShikakuRectanglesOverlap(other, placement)),
       );
     });
 

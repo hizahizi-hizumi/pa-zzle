@@ -1,7 +1,8 @@
 import {
   _private,
   chooseShikakuRoomKind,
-  SHIKAKU_ROOM_KIND_COUNT,
+  type ShikakuRoomKind,
+  shikakuRoomKinds,
 } from "@/games/shikaku/puzzle/rooms";
 
 const { areShikakuRectanglesAdjacent } = _private;
@@ -25,7 +26,7 @@ describe("areShikakuRectanglesAdjacent", () => {
 
 describe("chooseShikakuRoomKind", () => {
   /** `room` の上に、左から順に1マス幅の四角を並べる。 */
-  function lineUpAbove(roomKinds: readonly (number | null)[]) {
+  function lineUpAbove(roomKinds: readonly (ShikakuRoomKind | null)[]) {
     return roomKinds.map((roomKind, column) => ({
       top: 0,
       left: 1 + column,
@@ -35,15 +36,11 @@ describe("chooseShikakuRoomKind", () => {
     }));
   }
 
-  const everyKind = Array.from(
-    { length: SHIKAKU_ROOM_KIND_COUNT },
-    (_, kind) => kind,
-  );
   const adjacentCases = [
     ["接する部屋が無い", [], 0],
     ["0と2の部屋に接する", [0, 2], 1],
     ["部屋でない四角に接する", [null], 0],
-    ["すべての種類に接し、0だけ2つに接する", [...everyKind, 0], 1],
+    ["すべての種類に接し、0だけ2つに接する", [...shikakuRoomKinds, 0], 1],
   ] as const;
 
   test.each(adjacentCases)(

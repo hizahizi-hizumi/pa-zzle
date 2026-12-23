@@ -66,10 +66,7 @@ function playOperationSound({ type, rectangle }: ShikakuOperation) {
       );
       return;
     case "removed":
-      // 赤い四角は、消しゴムで消す動きを見せずに外すので、鉛筆の小さな当たりだけを返す。
-      playSound(rectangle?.roomKind === null ? tracedSound : erasedSound, {
-        variation,
-      });
+      playSound(erasedSound, { variation });
       return;
     case "undone":
     case "restarted":

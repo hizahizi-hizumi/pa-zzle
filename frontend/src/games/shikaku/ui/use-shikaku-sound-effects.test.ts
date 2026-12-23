@@ -99,22 +99,25 @@ describe("useShikakuSoundEffects", () => {
     );
 
     const removedCases = [
-      ["部屋を消すと、消しゴムの音", 0, "erased"],
-      ["赤い四角を消すと、なぞる音", null, "traced"],
+      ["部屋", 0],
+      ["赤い四角", null],
     ] as const;
 
-    test.each(removedCases)("%sを鳴らすこと", (_, roomKind, expected) => {
-      rerender({
-        operation: {
-          id: 1,
-          type: "removed",
-          rectangle: { ...rectangle, roomKind },
-        },
-        progress: "playing",
-      });
+    test.each(removedCases)(
+      "%s を消すと、消しゴムの音を鳴らすこと",
+      (_, roomKind) => {
+        rerender({
+          operation: {
+            id: 1,
+            type: "removed",
+            rectangle: { ...rectangle, roomKind },
+          },
+          progress: "playing",
+        });
 
-      expect(listPlayedSounds()).toMatchObject([{ name: expected }]);
-    });
+        expect(listPlayedSounds()).toMatchObject([{ name: "erased" }]);
+      },
+    );
 
     test.each(["undone", "restarted"] as const)(
       "%s では鳴らさないこと",

@@ -8,6 +8,10 @@ const FURNITURE_DURATION_MS = 150;
 const HATCH_DURATION_MS = 140;
 const ERASE_DURATION_MS = 130;
 
+const LINE_EASING = "ease-out";
+const ERASE_EASING = "ease-in";
+const SETTLE_EASING = "cubic-bezier(.3,.7,.3,1)";
+
 const shown = "inset(0 0 0 0)";
 const hiddenByAxis = {
   horizontal: { start: "inset(0 100% 0 0)", end: "inset(0 0 0 100%)" },
@@ -26,7 +30,7 @@ const buildingParts = [
   {
     part: "wall",
     keyframes: [{ strokeDasharray: "0 1" }, { strokeDasharray: "1 0" }],
-    timing: { duration: WALL_DURATION_MS, easing: "ease-out" },
+    timing: { duration: WALL_DURATION_MS, easing: LINE_EASING },
   },
   {
     part: "floor",
@@ -52,7 +56,7 @@ const buildingParts = [
     timing: {
       duration: FURNITURE_DURATION_MS,
       delay: FURNITURE_DELAY_MS,
-      easing: "cubic-bezier(.3,.7,.3,1)",
+      easing: SETTLE_EASING,
     },
   },
 ] as const satisfies readonly {
@@ -79,7 +83,7 @@ export function animateHatching(
 ): void {
   element?.animate?.(
     [{ clipPath: getHidden(rectangle).start }, { clipPath: shown }],
-    { duration: HATCH_DURATION_MS, easing: "ease-out" },
+    { duration: HATCH_DURATION_MS, easing: LINE_EASING },
   );
 }
 
@@ -90,7 +94,7 @@ export function animateErasing(
 ): Animation | undefined {
   return element?.animate?.(
     [{ clipPath: shown }, { clipPath: getHidden(rectangle).end }],
-    { duration: ERASE_DURATION_MS, easing: "ease-in", fill: "forwards" },
+    { duration: ERASE_DURATION_MS, easing: ERASE_EASING, fill: "forwards" },
   );
 }
 

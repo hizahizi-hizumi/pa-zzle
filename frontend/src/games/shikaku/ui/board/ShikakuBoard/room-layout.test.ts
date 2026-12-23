@@ -16,7 +16,7 @@ const board = parseShikakuBoard([
 describe("getRoomLayout", () => {
   const spotCases = [
     [
-      "2×2が空く部屋では、数字と戸の前を避けた2×2",
+      "2×2が空く部屋では、数字から遠い角の2×2",
       { top: 0, left: 0, height: 2, width: 4 },
       "large",
       { top: 0, left: 2, height: 2, width: 2 },
@@ -25,7 +25,7 @@ describe("getRoomLayout", () => {
       "2×2が空かない部屋では、1×2",
       { top: 3, left: 0, height: 2, width: 2 },
       "long",
-      { top: 3, left: 1, height: 2, width: 1 },
+      { top: 4, left: 0, height: 1, width: 2 },
     ],
     [
       "2マスの部屋では、数字の無い1マス",
@@ -55,15 +55,21 @@ describe("getRoomLayout", () => {
       ["bottom"],
     ],
     [
+      "数字の下に家具を置いた部屋",
+      { top: 3, left: 0, height: 2, width: 2 },
+      { side: "top", row: 3, column: 0 },
+      ["left"],
+    ],
+    [
       "盤の端に接しない部屋",
       { top: 1, left: 1, height: 2, width: 2 },
-      { side: "bottom", row: 2, column: 1 },
+      { side: "top", row: 1, column: 1 },
       [],
     ],
   ] as const;
 
   test.each(openingCases)(
-    "%s では、内側の壁に戸を1つ、外の壁に窓を付けること",
+    "%s では、家具にふさがれない内側の壁に戸を1つ、外の壁に窓を付けること",
     (_, room, door, windowSides) => {
       const layout = getRoomLayout(board, room);
 

@@ -1,22 +1,25 @@
 import type { ReactNode } from "react";
 
 import type { ShikakuRectangle } from "@/games/shikaku/puzzle/board";
+import type { ShikakuRoomKind } from "@/games/shikaku/puzzle/rooms";
 import { CELL_UNIT } from "@/games/shikaku/ui/board/board-geometry";
 import type { FurnitureSpot } from "@/games/shikaku/ui/board/ShikakuBoard/room-layout";
 
 type ShikakuFurnitureProps = {
   room: ShikakuRectangle;
-  roomKind: number;
+  roomKind: ShikakuRoomKind;
   spot: FurnitureSpot;
 };
 
 /**
  * 真上から見た家具。1マスを100とし、`large` は 200×200、`long` は横長の 200×100、`small` は 100×100 の中に描く。
- * 並びは部屋の種類（`roomKind`）の順。
  */
-const furnitureByKind: readonly Record<FurnitureSpot["size"], ReactNode>[] = [
+const furnitureByKind: Record<
+  ShikakuRoomKind,
+  Record<FurnitureSpot["size"], ReactNode>
+> = {
   // 食堂
-  {
+  0: {
     large: (
       <>
         <circle cx="100" cy="100" r="80" fill="#f6e6c8" />
@@ -66,7 +69,7 @@ const furnitureByKind: readonly Record<FurnitureSpot["size"], ReactNode>[] = [
     ),
   },
   // 風呂
-  {
+  1: {
     large: (
       <>
         <rect x="22" y="22" width="156" height="86" rx="30" fill="#ffffff" />
@@ -89,7 +92,7 @@ const furnitureByKind: readonly Record<FurnitureSpot["size"], ReactNode>[] = [
     ),
   },
   // 寝室
-  {
+  2: {
     large: (
       <>
         <rect x="32" y="20" width="136" height="158" rx="10" fill="#6d5799" />
@@ -125,7 +128,7 @@ const furnitureByKind: readonly Record<FurnitureSpot["size"], ReactNode>[] = [
     ),
   },
   // 和室
-  {
+  3: {
     large: (
       <>
         <path
@@ -151,7 +154,7 @@ const furnitureByKind: readonly Record<FurnitureSpot["size"], ReactNode>[] = [
     ),
   },
   // 台所
-  {
+  4: {
     large: (
       <>
         <path fill="#6f7b85" d="M16 16h168v50h-118v118h-50z" />
@@ -190,7 +193,7 @@ const furnitureByKind: readonly Record<FurnitureSpot["size"], ReactNode>[] = [
     ),
   },
   // サンルーム
-  {
+  5: {
     large: (
       <>
         <circle cx="82" cy="82" r="60" fill="#2f7048" />
@@ -233,9 +236,9 @@ const furnitureByKind: readonly Record<FurnitureSpot["size"], ReactNode>[] = [
       </>
     ),
   },
-];
+};
 
-/** 家具の背を、寄せた側の壁に付ける。右か下に寄せたときは、鏡に映した向きにする。 */
+/** 家具はどれも部屋の角に寄せて置く。右か下の角では、背が壁に付くよう、鏡に映した向きにする。 */
 function getSpotTransform(
   { size, area }: FurnitureSpot,
   room: ShikakuRectangle,
@@ -263,7 +266,7 @@ export function ShikakuFurniture({
         data-room-part="furniture"
         className="origin-center [transform-box:fill-box]"
       >
-        {furnitureByKind[roomKind % furnitureByKind.length]?.[spot.size]}
+        {furnitureByKind[roomKind][spot.size]}
       </g>
     </g>
   );

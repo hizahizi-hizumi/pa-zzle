@@ -19,7 +19,10 @@ import {
   type ShikakuBoard as ShikakuBoardState,
   type ShikakuRectangle,
 } from "@/games/shikaku/puzzle/board";
-import type { ShikakuDrawnRectangle } from "@/games/shikaku/puzzle/rooms";
+import {
+  isShikakuRoom,
+  type ShikakuDrawnRectangle,
+} from "@/games/shikaku/puzzle/rooms";
 import {
   CELL_UNIT,
   findTracedCellIndex,
@@ -38,6 +41,7 @@ import { ShikakuDraft } from "@/games/shikaku/ui/board/ShikakuBoard/ShikakuDraft
 import { ShikakuDraftFrame } from "@/games/shikaku/ui/board/ShikakuBoard/ShikakuDraftFrame";
 import { ShikakuErasing } from "@/games/shikaku/ui/board/ShikakuBoard/ShikakuErasing";
 import { ShikakuPiece } from "@/games/shikaku/ui/board/ShikakuBoard/ShikakuPiece";
+import { ShikakuWallJoints } from "@/games/shikaku/ui/board/ShikakuBoard/ShikakuWallJoints";
 import { floorPlanColorStyle } from "@/games/shikaku/ui/floor-plan-colors";
 import { cn } from "@/lib/utils";
 
@@ -74,12 +78,6 @@ type Draft = {
   cellSide: number;
 };
 
-type Room = ShikakuDrawnRectangle & { roomKind: number };
-
-function isRoom(rectangle: ShikakuDrawnRectangle): rectangle is Room {
-  return rectangle.roomKind !== null;
-}
-
 function getRectangleKey({ top, left, height, width }: ShikakuRectangle) {
   return `${top}:${left}:${height}:${width}`;
 }
@@ -105,12 +103,12 @@ export function ShikakuBoard({
   const [focusableCellIndex, setFocusableCellIndex] = useState(0);
   const [initialRectangles] = useState(rectangles);
   const [shown, setShown] = useState({ board, rectangles });
-  const [erasing, setErasing] = useState<readonly Room[]>([]);
+  const [erasing, setErasing] = useState<readonly ShikakuDrawnRectangle[]>([]);
 
   if (shown.board !== board || shown.rectangles !== rectangles) {
-    const removed = shown.rectangles
-      .filter(isRoom)
-      .filter((rectangle) => !rectangles.includes(rectangle));
+    const removed = shown.rectangles.filter(
+      (rectangle) => !rectangles.includes(rectangle),
+    );
     setShown({ board, rectangles });
     setErasing(
       shown.board === board
@@ -138,6 +136,7 @@ export function ShikakuBoard({
   const draftCoversSeveralCells =
     draft !== null && draft.startCellIndex !== draft.endCellIndex;
   const { steps: clearSteps } = listShikakuClearSteps(rectangles);
+  const rooms = rectangles.filter(isShikakuRoom);
   const rectangleByCellIndex = new Map(
     rectangles.flatMap((rectangle) =>
       listShikakuRectangleCellIndices(board, rectangle).map(
@@ -347,14 +346,17 @@ export function ShikakuBoard({
       >
         <ShikakuBlueprint board={board} />
         <ShikakuClues board={board} area={boardArea} ground="blueprint" />
+        <ShikakuWallJoints rooms={rooms} />
       </svg>
-      {erasing.map((room) => (
+      {erasing.map((rectangle) => (
         <ShikakuErasing
-          key={getRectangleKey(room)}
+          key={getRectangleKey(rectangle)}
           board={board}
-          room={room}
+          rectangle={rectangle}
           onFinished={() =>
-            setErasing((current) => current.filter((other) => other !== room))
+            setErasing((current) =>
+              current.filter((other) => other !== rectangle),
+            )
           }
         />
       ))}

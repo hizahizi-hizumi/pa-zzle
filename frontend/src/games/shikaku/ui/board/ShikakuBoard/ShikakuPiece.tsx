@@ -1,7 +1,10 @@
 import { useLayoutEffect, useRef } from "react";
 
 import type { ShikakuBoard } from "@/games/shikaku/puzzle/board";
-import type { ShikakuDrawnRectangle } from "@/games/shikaku/puzzle/rooms";
+import {
+  isShikakuRoom,
+  type ShikakuDrawnRectangle,
+} from "@/games/shikaku/puzzle/rooms";
 import { getRectangleBoxStyle } from "@/games/shikaku/ui/board/board-geometry";
 import {
   animateBuilding,
@@ -33,7 +36,6 @@ export function ShikakuPiece({
   clearStep,
 }: ShikakuPieceProps) {
   const drawingRef = useRef<SVGSVGElement>(null);
-  const { roomKind } = rectangle;
 
   const enteringRef = useRef(entering);
   useLayoutEffect(() => {
@@ -41,34 +43,34 @@ export function ShikakuPiece({
       return;
     }
     enteringRef.current = false;
-    if (rectangle.roomKind === null) {
-      animateHatching(drawingRef.current, rectangle);
-    } else {
+    if (isShikakuRoom(rectangle)) {
       animateBuilding(drawingRef.current);
+    } else {
+      animateHatching(drawingRef.current, rectangle);
     }
   }, [rectangle]);
 
   return (
     <span
       aria-hidden="true"
-      data-piece={roomKind === null ? "violated" : "room"}
+      data-piece={isShikakuRoom(rectangle) ? "room" : "violated"}
       data-faded={faded || undefined}
       className={cn("pointer-events-none absolute", faded && "opacity-30")}
       style={getRectangleBoxStyle(board, rectangle)}
     >
-      {roomKind === null ? (
+      {isShikakuRoom(rectangle) ? (
+        <ShikakuRoom
+          ref={drawingRef}
+          board={board}
+          room={rectangle}
+          lit={lit}
+          clearStep={clearStep}
+        />
+      ) : (
         <ShikakuViolation
           ref={drawingRef}
           board={board}
           rectangle={rectangle}
-        />
-      ) : (
-        <ShikakuRoom
-          ref={drawingRef}
-          board={board}
-          room={{ ...rectangle, roomKind }}
-          lit={lit}
-          clearStep={clearStep}
         />
       )}
       {lit && (
