@@ -1,0 +1,399 @@
+import type { TentsProblem } from "@/games/tents/problem/problem";
+import { parseTentsSolvedLayout } from "@/games/tents/puzzle/board";
+import {
+  canRestartTentsSession,
+  canUndoTentsSession,
+  createTentsSession,
+  cycleTentsSessionCell,
+  getTentsSessionBoardView,
+  getTentsSessionRemovedTentCount,
+  getTentsSessionResult,
+  placeTentsSessionCell,
+  restartTentsSession,
+  sweepTentsSessionGrass,
+  type TentsSession,
+  undoTentsSession,
+} from "@/games/tents/session/session";
+
+/**
+ * ```
+ *   1 1 0
+ * 1 T . .
+ * 0 . . .
+ * 1 . T .
+ * ```
+ * 答えは 1・6 の2つのテントだけ。
+ */
+const problem: TentsProblem = {
+  board: parseTentsSolvedLayout(["TA.", "...", "AT."]).board,
+};
+
+const solvingCells = [1, 6] as const;
+const treeCell = 0;
+
+const session = createTentsSession(problem, 100);
+
+function pressCells(
+  target: TentsSession,
+  cellIndices: readonly number[],
+  operatedAt = 200,
+): TentsSession {
+  return cellIndices.reduce(
+    (current, cellIndex) =>
+      cycleTentsSessionCell(current, cellIndex, "forward", operatedAt),
+    target,
+  );
+}
+
+describe("createTentsSession", () => {
+  test("何も置いていない盤面からプレイを始めること", () => {
+    const result = createTentsSession(problem, 100);
+
+    expect(result.status).toBe("playing");
+    expect(result.puzzleState).toEqual(Array(9).fill(null));
+    expect(result.startedAt).toBe(100);
+  });
+});
+
+describe("cycleTentsSessionCell", () => {
+  test("空き地を押すとテントを張って押した回数を数えること", () => {
+    const result = cycleTentsSessionCell(session, 3, "forward", 200);
+
+    expect(result.puzzleState[3]).toBe("tent");
+    expect(result.inputCount).toBe(1);
+  });
+
+  test("逆の巡回で空き地に草を生やすこと", () => {
+    const result = cycleTentsSessionCell(session, 3, "backward", 200);
+
+    expect(result.puzzleState[3]).toBe("grass");
+  });
+
+  test("木を押しても何も記録しないこと", () => {
+    const result = cycleTentsSessionCell(session, treeCell, "forward", 200);
+
+    expect(result).toBe(session);
+  });
+
+  describe("答えのとおりにテントを張った場合", () => {
+    test("クリアして終了時刻を記録すること", () => {
+      const result = pressCells(session, solvingCells, 5_100);
+
+      expect(result.status).toBe("cleared");
+      expect(result.clearedAt).toBe(5_100);
+    });
+  });
+
+  describe("クリアした後の場合", () => {
+    const cleared = pressCells(session, solvingCells, 5_100);
+
+    test("入力を受け付けないこと", () => {
+      const result = cycleTentsSessionCell(cleared, 3, "forward", 6_000);
+
+      expect(result).toBe(cleared);
+    });
+  });
+});
+
+describe("placeTentsSessionCell", () => {
+  test("空き地へ草を直接置いて押した回数を数えること", () => {
+    const result = placeTentsSessionCell(session, 3, "grass", 200);
+
+    expect(result.puzzleState[3]).toBe("grass");
+    expect(result.inputCount).toBe(1);
+  });
+
+  test("すでに同じもののマスへの入力を記録しないこと", () => {
+    const result = placeTentsSessionCell(session, 3, null, 200);
+
+    expect(result).toBe(session);
+  });
+});
+
+describe("sweepTentsSessionGrass", () => {
+  test("通った空き地だけを草にし、1回の操作と数えること", () => {
+    const result = sweepTentsSessionGrass(pressCells(session, [4]), [3, 4, 5]);
+
+    expect(result.puzzleState.slice(3, 6)).toEqual(["grass", "tent", "grass"]);
+    expect(result.inputCount).toBe(2);
+  });
+
+  test("空き地を通らないなぞりを記録しないこと", () => {
+    const result = sweepTentsSessionGrass(session, [treeCell]);
+
+    expect(result).toBe(session);
+  });
+
+  describe("クリアした後の場合", () => {
+    const cleared = pressCells(session, solvingCells);
+
+    test("なぞりを受け付けないこと", () => {
+      const result = sweepTentsSessionGrass(cleared, [3, 4, 5]);
+
+      expect(result).toBe(cleared);
+    });
+  });
+});
+
+describe("getTentsSessionRemovedTentCount", () => {
+  const cases = [
+    [
+      "同じマスを続けて押し、テントを通り過ぎて草にした",
+      pressCells(session, [3, 3]),
+      0,
+    ],
+    [
+      "同じマスを続けて押し、テント・草・空き地と回した",
+      pressCells(session, [3, 3, 3]),
+      0,
+    ],
+    [
+      "テントを張り、ほかのマスを押してから戻って草にした",
+      pressCells(session, [3, 5, 3]),
+      1,
+    ],
+    [
+      "テントを張り、草をなぞってから戻って草にした",
+      pressCells(sweepTentsSessionGrass(pressCells(session, [3]), [4, 5]), [3]),
+      1,
+    ],
+    [
+      "戻って押している途中で、同じテントへ戻した",
+      pressCells(session, [3, 5, 3, 3, 3]),
+      0,
+    ],
+    [
+      "草にした後、ほかのマスから戻って空き地にした",
+      pressCells(session, [3, 3, 5, 3]),
+      0,
+    ],
+    [
+      "2つのテントを、それぞれほかのマスを押した後に外した",
+      pressCells(session, [3, 5, 3, 5]),
+      2,
+    ],
+  ] as const;
+
+  test.each(cases)(
+    "%s 盤面で、外したテントを数えること",
+    (_, pressed, expected) => {
+      const result = getTentsSessionRemovedTentCount(pressed);
+
+      expect(result).toBe(expected);
+    },
+  );
+});
+
+describe("undoTentsSession", () => {
+  describe("同じマスを続けて押して草にした場合", () => {
+    const grown = pressCells(session, [3, 3]);
+
+    test("途中のテントに止まらず、押す前の空き地へ1回で戻すこと", () => {
+      const result = undoTentsSession(grown);
+
+      expect(result.puzzleState).toEqual(session.puzzleState);
+      expect(canUndoTentsSession(result)).toBe(false);
+      expect(result.undoCount).toBe(1);
+      expect(result.inputCount).toBe(2);
+    });
+  });
+
+  describe("別のマスを押した後、同じマスを続けて押して元の空き地まで回した場合", () => {
+    const returned = pressCells(session, [5, 3, 3, 3]);
+
+    test("何も変わっていない1手を飛ばし、別のマスの操作を戻すこと", () => {
+      const result = undoTentsSession(returned);
+
+      expect(result.puzzleState).toEqual(session.puzzleState);
+    });
+  });
+
+  describe("草をなぞった場合", () => {
+    const swept = sweepTentsSessionGrass(pressCells(session, [4]), [3, 4, 5]);
+
+    test("1回のなぞりを1回で戻し、なぞる前に張ったテントを残すこと", () => {
+      const result = undoTentsSession(swept);
+
+      expect(result.puzzleState).toEqual(pressCells(session, [4]).puzzleState);
+    });
+  });
+
+  describe("ほかのマスを押した後で戻ってテントを外し、まだそのマスを押している場合", () => {
+    const removing = pressCells(session, [3, 5, 3]);
+
+    test("外す前の盤面へ戻し、押して同じテントへ戻したのと同じく外したテントに数えないこと", () => {
+      const result = undoTentsSession(removing);
+
+      expect(result.puzzleState[3]).toBe("tent");
+      expect(getTentsSessionRemovedTentCount(result)).toBe(0);
+    });
+  });
+
+  describe("テントを外してほかのマスへ移った後の場合", () => {
+    const removed = pressCells(session, [3, 5, 3, 4]);
+
+    test("待ったでテントが戻っても、外した記録を残すこと", () => {
+      const result = undoTentsSession(undoTentsSession(removed));
+
+      expect(result.puzzleState[3]).toBe("tent");
+      expect(getTentsSessionRemovedTentCount(result)).toBe(1);
+    });
+  });
+
+  describe("張ったテントを、ほかのマスを押した後で待ったで消した場合", () => {
+    const placed = pressCells(session, [3, 5]);
+
+    test("押して外したのと同じく、外したテントに数えること", () => {
+      const result = undoTentsSession(undoTentsSession(placed));
+
+      expect(result.puzzleState[3]).toBeNull();
+      expect(getTentsSessionRemovedTentCount(result)).toBe(1);
+    });
+  });
+
+  describe("張った直後に待ったで消した場合", () => {
+    test("押し間違いの直しとして、外したテントに数えないこと", () => {
+      const result = undoTentsSession(pressCells(session, [3]));
+
+      expect(result.puzzleState[3]).toBeNull();
+      expect(getTentsSessionRemovedTentCount(result)).toBe(0);
+    });
+  });
+
+  describe("戻せる操作が無い場合", () => {
+    test("何も変えないこと", () => {
+      const result = undoTentsSession(session);
+
+      expect(result).toBe(session);
+    });
+  });
+});
+
+describe("canUndoTentsSession", () => {
+  const cases = [
+    ["何も置いていない", session, false],
+    ["テントを張った", pressCells(session, [3]), true],
+    [
+      "同じマスを続けて押して空き地まで回した",
+      pressCells(session, [3, 3, 3]),
+      false,
+    ],
+    ["クリアした", pressCells(session, solvingCells), false],
+  ] as const;
+
+  test.each(cases)("%s 盤面の待ったの可否を返すこと", (_, target, expected) => {
+    const result = canUndoTentsSession(target);
+
+    expect(result).toBe(expected);
+  });
+});
+
+describe("restartTentsSession", () => {
+  describe("テントと草を置いた後の場合", () => {
+    const placed = pressCells(session, [3, 4, 4, 5]);
+
+    test("何も置いていない盤面へ戻し、盤面を戻した回数を数え、待ったの履歴を消すこと", () => {
+      const result = restartTentsSession(placed);
+
+      expect(result.puzzleState).toEqual(Array(9).fill(null));
+      expect(result.restartCount).toBe(1);
+      expect(result.history).toEqual([]);
+    });
+
+    test("張っていたテントを、押している途中のマスのテントも含めて外したテントに数え、押した回数を引き継ぐこと", () => {
+      const result = restartTentsSession(placed);
+
+      expect(getTentsSessionRemovedTentCount(result)).toBe(2);
+      expect(result.inputCount).toBe(4);
+    });
+  });
+
+  describe("何も置いていない場合", () => {
+    test("何も変えず回数も数えないこと", () => {
+      const result = restartTentsSession(session);
+
+      expect(result).toBe(session);
+    });
+  });
+});
+
+describe("canRestartTentsSession", () => {
+  const cases = [
+    ["何も置いていない", session, false],
+    ["草だけを生やした", pressCells(session, [3, 3]), true],
+    ["クリアした", pressCells(session, solvingCells), false],
+  ] as const;
+
+  test.each(cases)("%s 盤面を戻せるかを返すこと", (_, target, expected) => {
+    const result = canRestartTentsSession(target);
+
+    expect(result).toBe(expected);
+  });
+});
+
+describe("getTentsSessionResult", () => {
+  describe("クリアした場合", () => {
+    const cleared = pressCells(
+      undoTentsSession(pressCells(session, [3])),
+      solvingCells,
+      5_100,
+    );
+
+    test("クリア時刻までの事実を返すこと", () => {
+      const result = getTentsSessionResult(cleared);
+
+      expect(result).toEqual({
+        elapsedMs: 5_000,
+        removedTentCount: 0,
+        restartCount: 0,
+        undoCount: 1,
+        inputCount: 3,
+      });
+    });
+  });
+
+  describe("プレイ中の場合", () => {
+    test("結果を返さないこと", () => {
+      const result = getTentsSessionResult(session);
+
+      expect(result).toBeNull();
+    });
+  });
+});
+
+describe("getTentsSessionBoardView", () => {
+  const placed = pressCells(session, [1, 2, 6, 6]);
+
+  test("マスの置き方と破った決まり、外の数字との比べを返すこと", () => {
+    const result = getTentsSessionBoardView(placed);
+
+    expect(result).toEqual({
+      size: 3,
+      cells: [
+        { square: "tree", placement: null, violations: [] },
+        { square: "ground", placement: "tent", violations: ["touching"] },
+        {
+          square: "ground",
+          placement: "tent",
+          violations: ["touching", "treeless"],
+        },
+        { square: "ground", placement: null, violations: [] },
+        { square: "ground", placement: null, violations: [] },
+        { square: "ground", placement: null, violations: [] },
+        { square: "ground", placement: "grass", violations: [] },
+        { square: "tree", placement: null, violations: ["unpairable"] },
+        { square: "ground", placement: null, violations: [] },
+      ],
+      rows: [
+        { tentCount: 1, state: "over" },
+        { tentCount: 0, state: "exact" },
+        { tentCount: 1, state: "short" },
+      ],
+      columns: [
+        { tentCount: 1, state: "short" },
+        { tentCount: 1, state: "exact" },
+        { tentCount: 0, state: "over" },
+      ],
+    });
+  });
+});
