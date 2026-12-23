@@ -91,6 +91,17 @@ export function selectCombinedMake24Card(
   return isLastMake24CardLeft(cards) ? null : { cardIndex, operator: null };
 }
 
+/** 待ったで戻した手の、1つ目に使った札だけを選んだ状態。別の記号や相手を続けて試せるようにする。 */
+export function selectUndoneMake24Card(
+  cardsBeforeUndo: Make24Cards,
+  cardsAfterUndo: Make24Cards,
+): Make24Selection | null {
+  const cardIndex = cardsAfterUndo.findIndex(
+    (card, index) => card !== null && cardsBeforeUndo[index] === null,
+  );
+  return cardIndex < 0 ? null : { cardIndex, operator: null };
+}
+
 export function createMake24CombinationOperation(
   id: number,
   cardsBefore: Make24Cards,

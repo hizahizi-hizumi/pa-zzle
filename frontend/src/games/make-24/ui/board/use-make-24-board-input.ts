@@ -22,7 +22,8 @@ export type Make24BoardInput = {
   pressCard: (cardIndex: number) => void;
   pressOperator: (operator: Make24Operator) => void;
   clearSelection: () => void;
-  reset: () => void;
+  /** 知らせを消し、選びを `selection` にする。 */
+  reset: (selection?: Make24Selection | null) => void;
 };
 
 /** プレイとして残さない盤面（チュートリアルと遊び方の例）で、本番と同じ押し方を受ける。 */
@@ -62,8 +63,8 @@ export function useMake24BoardInput(
   const clearSelection = useCallback(() => setSelection(null), []);
 
   // 開き直しても同じ操作とみなされないよう、操作の番号は数え直さない。
-  const reset = useCallback(() => {
-    setSelection(null);
+  const reset = useCallback((nextSelection: Make24Selection | null = null) => {
+    setSelection(nextSelection);
     setOperation(null);
   }, []);
 

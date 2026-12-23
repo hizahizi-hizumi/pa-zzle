@@ -87,6 +87,16 @@ describe("Make24Tutorial", () => {
 
       expect(message).toBeTruthy();
     });
+
+    test("待ったを押すと、間違えた計算で初めに押した数を選んでおくこと", () => {
+      fireEvent.click(screen.getByRole("button", { name: "待った" }));
+
+      const pressed = screen
+        .getAllByRole("button", { pressed: true })
+        .map((button) => button.getAttribute("aria-label"));
+
+      expect(pressed).toEqual(["3、4−1"]);
+    });
   });
 
   describe("解き終えた場合", () => {

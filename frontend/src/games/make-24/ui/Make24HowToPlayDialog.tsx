@@ -164,7 +164,7 @@ export function Make24HowToPlayDialog({
                   <UndoButton disabled={false} onUndo={ignoreFigurePress} />
                 </span>
               }
-              text={`「${undo}」で/1つ前の計算の前に/戻します。`}
+              text={`「${undo}」で/1つ前の計算の前に/戻します。/その計算で/初めに押した数は/選んだままに/なります。`}
               note="時間は/戻りません。"
             />
             <HowToPlayMenuOperations operations={menuOperations} />

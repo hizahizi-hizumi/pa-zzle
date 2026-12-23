@@ -9,6 +9,7 @@ import {
 } from "@/components/TutorialOverlay";
 import pictogramSvg from "@/games/make-24/assets/pictogram.svg?raw";
 import { MAKE_24_DISPLAY_NAME } from "@/games/make-24/display-name";
+import { selectUndoneMake24Card } from "@/games/make-24/play/press";
 import type {
   Make24Combination,
   Make24CombinationResult,
@@ -93,10 +94,13 @@ export function Make24Tutorial({
   useMake24SoundEffects(input.operation, soundProgressByPhase[phase]);
 
   function undo(): void {
-    input.reset();
-    setProgress(
-      performTutorialAction(make24Tutorial, progress, { type: "undo" }),
+    const next = performTutorialAction(make24Tutorial, progress, {
+      type: "undo",
+    });
+    input.reset(
+      selectUndoneMake24Card(boardState.cards, next.boardState.cards),
     );
+    setProgress(next);
   }
 
   function restart(): void {
