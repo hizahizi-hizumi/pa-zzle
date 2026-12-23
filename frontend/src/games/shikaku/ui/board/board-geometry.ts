@@ -25,6 +25,8 @@ export const CELL_SWITCH_INSET = 0.15;
 /** 盤のまわりの紙と箱の縁の幅。 */
 export const BOARD_RIM_PX = 10;
 
+const TOUCH_LOCK_MIN_PX = 44;
+
 /** 数字の無い1マスに収まる、囲んだマスの数の札の一辺。 */
 export const COUNT_TAG_SIDE_PX = 28;
 const COUNT_TAG_BOARD_GAP_PX = 6;
@@ -75,6 +77,21 @@ export function getRectangleBoxStyle(
     left: `${(left / columns) * 100}%`,
     height: `${(height / rows) * 100}%`,
     width: `${(width / columns) * 100}%`,
+  };
+}
+
+/** 指のスクロールを止める所。マスが小さくても指で始められるよう、マスの中央から 44px 四方までは広げる。 */
+export function getTouchLockStyle(
+  { rows, columns }: BoardShape,
+  cellIndex: number,
+): CSSProperties {
+  const row = Math.floor(cellIndex / columns);
+  const column = cellIndex % columns;
+  return {
+    top: `${((row + 0.5) / rows) * 100}%`,
+    left: `${((column + 0.5) / columns) * 100}%`,
+    height: `max(${100 / rows}%, ${TOUCH_LOCK_MIN_PX}px)`,
+    width: `max(${100 / columns}%, ${TOUCH_LOCK_MIN_PX}px)`,
   };
 }
 

@@ -3,6 +3,8 @@ import {
   type ReactNode,
   type PointerEvent as ReactPointerEvent,
   useCallback,
+  useEffect,
+  useEffectEvent,
   useRef,
   useState,
 } from "react";
@@ -21,6 +23,7 @@ import type { ShikakuDrawnRectangle } from "@/games/shikaku/puzzle/wrapping";
 import {
   CELL_UNIT,
   findTracedCellIndex,
+  getTouchLockStyle,
 } from "@/games/shikaku/ui/board/board-geometry";
 import { listShikakuClearSteps } from "@/games/shikaku/ui/board/clear/clear-steps";
 import {
@@ -35,6 +38,7 @@ import { ShikakuDraft } from "@/games/shikaku/ui/board/ShikakuBoard/ShikakuDraft
 import { ShikakuPiece } from "@/games/shikaku/ui/board/ShikakuBoard/ShikakuPiece";
 import { ShikakuUnwrapping } from "@/games/shikaku/ui/board/ShikakuBoard/ShikakuUnwrapping";
 import { chocolateColorStyle } from "@/games/shikaku/ui/chocolate-colors";
+import { cn } from "@/lib/utils";
 
 type ShikakuBoardProps = {
   board: ShikakuBoardState;
@@ -46,8 +50,12 @@ type ShikakuBoardProps = {
   cellOverlays?: ReadonlyMap<number, ReactNode>;
   onDrawRectangle: (rectangle: ShikakuRectangle) => void;
   onRemoveRectangle: (cellIndex: number) => void;
+  /** 指のスクロールを、このマスから始まるときだけ止める。渡さないときは盤面の全体で止める。 */
+  touchLockCells?: readonly number[];
   /** 引く前の四角の、囲むマスの数が変わった。 */
   onDraftResize?: () => void;
+  /** 四角を引き始めると、引くのをやめる手を渡す。引き終えるかやめると `null` を渡す。 */
+  onDraftingChange?: (cancelDraft: (() => void) | null) => void;
 };
 
 type PointerDrag = {
@@ -81,9 +89,11 @@ export function ShikakuBoard({
   interactionDisabled,
   completed = false,
   cellOverlays,
+  touchLockCells,
   onDrawRectangle,
   onRemoveRectangle,
   onDraftResize,
+  onDraftingChange,
 }: ShikakuBoardProps) {
   const { rows, columns, clues } = board;
   const boardRef = useRef<HTMLDivElement>(null);
@@ -133,6 +143,25 @@ export function ShikakuBoard({
       ),
     ),
   );
+
+  const drafting = draft !== null;
+  const reportDrafting = useEffectEvent((active: boolean) => {
+    onDraftingChange?.(
+      active
+        ? () => {
+            pointerDragRef.current = null;
+            setDraft(null);
+          }
+        : null,
+    );
+  });
+  useEffect(() => {
+    if (!drafting) {
+      return;
+    }
+    reportDrafting(true);
+    return () => reportDrafting(false);
+  }, [drafting]);
 
   function getCellSide(): number {
     return (boardRef.current?.getBoundingClientRect().width ?? 0) / columns;
@@ -293,7 +322,10 @@ export function ShikakuBoard({
       role="group"
       aria-label={`${SHIKAKU_DISPLAY_NAME}盤面 ${rows}行${columns}列`}
       data-completed={completed || undefined}
-      className="relative isolate size-full touch-none select-none [-webkit-touch-callout:none]"
+      className={cn(
+        "relative isolate size-full select-none [-webkit-touch-callout:none]",
+        touchLockCells === undefined ? "touch-none" : "touch-pan-y",
+      )}
       style={chocolateColorStyle}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
@@ -379,6 +411,15 @@ export function ShikakuBoard({
           );
         })}
       </div>
+      {touchLockCells?.map((cellIndex) => (
+        <span
+          key={cellIndex}
+          aria-hidden="true"
+          data-touch-lock-cell={cellIndex}
+          className="absolute -translate-1/2 touch-none"
+          style={getTouchLockStyle(board, cellIndex)}
+        />
+      ))}
       {completed && (
         <span
           aria-hidden="true"

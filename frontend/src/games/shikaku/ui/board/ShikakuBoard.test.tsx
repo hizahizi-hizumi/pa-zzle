@@ -303,6 +303,67 @@ describe("ShikakuBoard", () => {
     });
   });
 
+  describe("引くのをやめる手を受け取る場合", () => {
+    const onDraftingChange =
+      vi.fn<(cancelDraft: (() => void) | null) => void>();
+
+    beforeEach(() => {
+      render(
+        <ShikakuBoard
+          board={board}
+          rectangles={rectangles}
+          interactionDisabled={false}
+          onDrawRectangle={onDrawRectangle}
+          onRemoveRectangle={onRemoveRectangle}
+          onDraftingChange={onDraftingChange}
+        />,
+      );
+      fireEvent.click(screen.getByRole("button", { name: /^3行3列/ }), {
+        detail: 0,
+      });
+    });
+
+    test("引き始めに受け取った手で、引く前の四角を消して null を受け取ること", () => {
+      const cancelDraft = onDraftingChange.mock.lastCall?.[0];
+      act(() => cancelDraft?.());
+
+      const draft = getBoardGroup().querySelector("[data-draft]");
+
+      expect(cancelDraft).toBeTypeOf("function");
+      expect(draft).toBeNull();
+      expect(onDraftingChange).toHaveBeenLastCalledWith(null);
+    });
+  });
+
+  const touchLockCases = [
+    ["渡さないときは盤面の全体", undefined, true, []],
+    ["渡したときはそのマスの上だけ", [4], false, ["4"]],
+  ] as const;
+
+  test.each(touchLockCases)(
+    "touchLockCells を%sで、指のスクロールを止めること",
+    (_, touchLockCells, locksBoard, lockedCells) => {
+      render(
+        <ShikakuBoard
+          board={board}
+          rectangles={rectangles}
+          interactionDisabled={false}
+          touchLockCells={touchLockCells}
+          onDrawRectangle={onDrawRectangle}
+          onRemoveRectangle={onRemoveRectangle}
+        />,
+      );
+
+      const locks = Array.from(
+        getBoardGroup().querySelectorAll("[data-touch-lock-cell]"),
+        (lock) => lock.getAttribute("data-touch-lock-cell"),
+      );
+
+      expect(getBoardGroup().classList.contains("touch-none")).toBe(locksBoard);
+      expect(locks).toEqual(lockedCells);
+    },
+  );
+
   describe("操作を受け付けない場合", () => {
     beforeEach(() => {
       renderBoard(true);

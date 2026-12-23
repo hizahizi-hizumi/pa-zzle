@@ -159,6 +159,16 @@ export function undoShikakuSession(session: ShikakuSession): ShikakuSession {
   };
 }
 
+/** 引いた決まりに合う四角のうち、今の盤面に残っていないものを数える。 */
+export function countShikakuMisplacedRectangles({
+  fittedRectangles,
+  puzzleState,
+}: Pick<ShikakuSession, "fittedRectangles" | "puzzleState">): number {
+  return fittedRectangles.filter(
+    (rectangle) => !includesRectangle(puzzleState, rectangle),
+  ).length;
+}
+
 export function getShikakuSessionResult(
   session: ShikakuSession,
 ): ShikakuSessionResult | null {
@@ -169,9 +179,7 @@ export function getShikakuSessionResult(
 
   return {
     elapsedMs,
-    misplacedRectangleCount: session.fittedRectangles.filter(
-      (rectangle) => !includesRectangle(session.puzzleState, rectangle),
-    ).length,
+    misplacedRectangleCount: countShikakuMisplacedRectangles(session),
     moveCount: session.moveCount,
     restartCount: session.restartCount,
     undoCount: session.undoCount,

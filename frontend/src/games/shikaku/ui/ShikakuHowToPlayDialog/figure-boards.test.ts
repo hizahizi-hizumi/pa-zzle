@@ -1,45 +1,93 @@
+import { countShikakuSolutions } from "@/games/shikaku/problem/generation/exact-solver";
+import { createShikakuReadingBoard } from "@/games/shikaku/problem/generation/reading-board";
+import {
+  areSameShikakuRectangles,
+  createShikakuRectangleBetweenCells,
+  doShikakuRectanglesOverlap,
+  listShikakuRectangleCellIndices,
+} from "@/games/shikaku/puzzle/board";
 import {
   isShikakuRectangleFitting,
   isShikakuSolved,
 } from "@/games/shikaku/puzzle/rules";
 import {
-  areaExamples,
-  coverExamples,
-  goalFigure,
-  type ShikakuFigure,
-  singleClueExamples,
+  goalBoard,
+  goalRectangles,
+  goalStates,
+  placementExamples,
+  placementSolution,
 } from "@/games/shikaku/ui/ShikakuHowToPlayDialog/figure-boards";
 
-function isEveryRectangleFitting({ board, rectangles }: ShikakuFigure) {
-  return rectangles.every((rectangle) =>
-    isShikakuRectangleFitting(board, rectangle),
-  );
+function countSolutions(board: typeof goalBoard): number {
+  return countShikakuSolutions(createShikakuReadingBoard(board)).solutionCount;
 }
 
-describe("遊び方の図の盤面", () => {
-  test("ゴールの盤面が、余りなく切り分けたクリアの盤面であること", () => {
-    const solved = isShikakuSolved(goalFigure.board, goalFigure.rectangles);
+describe("ゴールの盤面", () => {
+  test("答えが1つだけで、最後の姿が余りなく切り分けた盤面になること", () => {
+    const solved = isShikakuSolved(goalBoard, goalStates.at(-1) ?? []);
 
     expect(solved).toBe(true);
+    expect(countSolutions(goalBoard)).toBe(1);
   });
 
-  test.each([...areaExamples, ...singleClueExamples])(
-    "四角の例 %# の判定が、本番の判定と一致すること",
-    ({ figure, verdict }) => {
-      const fitting = isEveryRectangleFitting(figure);
+  test("どの四角も、それまでに切った四角を除くと、置き方が1つに決まること", () => {
+    const cellIndices = goalBoard.clues.map((_, cellIndex) => cellIndex);
+    const placements = cellIndices.flatMap((start) =>
+      cellIndices.flatMap((end) => {
+        const rectangle = createShikakuRectangleBetweenCells(
+          goalBoard,
+          start,
+          end,
+        );
+        const isCanonical =
+          start === rectangle.top * goalBoard.columns + rectangle.left &&
+          end >= start &&
+          end % goalBoard.columns >= start % goalBoard.columns;
+        return isCanonical && isShikakuRectangleFitting(goalBoard, rectangle)
+          ? [rectangle]
+          : [];
+      }),
+    );
 
-      expect(fitting ? "allowed" : "disallowed").toBe(verdict);
-    },
-  );
+    const decidedPlacements = goalRectangles.map((rectangle, index) => {
+      const cut = goalRectangles.slice(0, index);
+      const clueCell = listShikakuRectangleCellIndices(
+        goalBoard,
+        rectangle,
+      ).find((cellIndex) => goalBoard.clues[cellIndex] !== null);
+      return placements.filter(
+        (placement) =>
+          listShikakuRectangleCellIndices(goalBoard, placement).includes(
+            clueCell ?? -1,
+          ) &&
+          !cut.some((other) => doShikakuRectanglesOverlap(other, placement)),
+      );
+    });
 
-  test.each(coverExamples)(
-    "余りなく切り分ける例 %# の判定が、本番のクリアの判定と一致すること",
-    ({ figure, verdict }) => {
-      const solved = isShikakuSolved(figure.board, figure.rectangles);
-      const fitting = isEveryRectangleFitting(figure);
+    expect(decidedPlacements).toEqual(
+      goalRectangles.map((rectangle) => [rectangle]),
+    );
+  });
+});
 
-      expect(solved ? "allowed" : "incomplete").toBe(verdict);
-      expect(fitting).toBe(true);
-    },
-  );
+describe("placementSolution", () => {
+  const { board } = placementExamples[0];
+
+  test("例の盤面の1つだけの答えで、できない形の四角は数字とマスの数が合っていてもそこに無いこと", () => {
+    const [misplaced] = placementExamples[1].drawn;
+
+    const isFitting =
+      misplaced !== undefined && isShikakuRectangleFitting(board, misplaced);
+
+    expect(isFitting).toBe(true);
+    expect(
+      placementSolution.some(
+        (rectangle) =>
+          misplaced !== undefined &&
+          areSameShikakuRectangles(rectangle, misplaced),
+      ),
+    ).toBe(false);
+    expect(isShikakuSolved(board, placementSolution)).toBe(true);
+    expect(countSolutions(board)).toBe(1);
+  });
 });
