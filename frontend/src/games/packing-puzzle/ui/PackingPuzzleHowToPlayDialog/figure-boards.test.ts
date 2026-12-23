@@ -1,34 +1,38 @@
 import { isPackingPuzzleSolved } from "@/games/packing-puzzle/puzzle/rules";
+import { getPackingPuzzleRotationKey } from "@/games/packing-puzzle/puzzle/shape";
 import {
-  getPackingPuzzleRotationKey,
-  rotatePackingPuzzleShape,
-} from "@/games/packing-puzzle/puzzle/shape";
-import {
-  figureBoard,
-  figurePieceShape,
-  filledFigureState,
-  flippedFigurePieceShape,
-  turnedFigurePieceShape,
-  unfinishedFigureState,
+  completionRuleExample,
+  goalFigure,
+  placementRuleExamples,
+  turnRuleExamples,
 } from "@/games/packing-puzzle/ui/PackingPuzzleHowToPlayDialog/figure-boards";
 
-describe("遊び方の図", () => {
-  const boardCases = [
-    ["完成の図", filledFigureState, true],
-    ["途中の図", unfinishedFigureState, false],
-  ] as const;
+const ruleExamples = [
+  completionRuleExample,
+  ...placementRuleExamples,
+  ...turnRuleExamples,
+];
 
-  test.each(boardCases)("%sが、本番の判定と合うこと", (_, state, expected) => {
-    const solved = isPackingPuzzleSolved(figureBoard, state);
+describe("遊び方の盤面", () => {
+  test("ゴールの盤面が、本番の判定で完成していること", () => {
+    const { board, solution } = goalFigure;
 
-    expect(solved).toBe(expected);
+    const solved = isPackingPuzzleSolved(board, solution);
+
+    expect(solved).toBe(true);
   });
 
-  test("回した図は90度回した形で、裏返した図はどう回しても重ならない形であること", () => {
-    const turned = rotatePackingPuzzleShape(figurePieceShape, 1);
-    const flippedKey = getPackingPuzzleRotationKey(flippedFigurePieceShape);
+  test("ゴールの盤面で、回して重なる形のピースを使わないこと", () => {
+    const keys = goalFigure.board.pieces.map(getPackingPuzzleRotationKey);
 
-    expect(turnedFigurePieceShape).toEqual(turned);
-    expect(flippedKey).not.toBe(getPackingPuzzleRotationKey(figurePieceShape));
+    expect(new Set(keys).size).toBe(keys.length);
+  });
+
+  test("ルールの例は、始めはどれも完成していないこと", () => {
+    const solved = ruleExamples.map(({ board, state }) =>
+      isPackingPuzzleSolved(board, state),
+    );
+
+    expect(solved).toEqual(ruleExamples.map(() => false));
   });
 });

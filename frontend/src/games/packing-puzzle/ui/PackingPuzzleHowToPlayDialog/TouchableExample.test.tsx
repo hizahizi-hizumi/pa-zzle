@@ -1,0 +1,180 @@
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
+
+import { HowToPlayExamplePanel } from "@/components/HowToPlayExamplePanel";
+import {
+  createHowToPlayExampleSelections,
+  HowToPlayExampleSelectionsContext,
+} from "@/components/how-to-play-example-selection";
+import {
+  completionRuleExample,
+  type PackingPuzzleHowToPlayExample,
+  placementRuleExamples,
+  returnOperationExample,
+  turnRuleExamples,
+} from "@/games/packing-puzzle/ui/PackingPuzzleHowToPlayDialog/figure-boards";
+import { TouchableExample } from "@/games/packing-puzzle/ui/PackingPuzzleHowToPlayDialog/TouchableExample";
+import { playSound } from "@/lib/audio/sound-effects";
+
+vi.mock("@/lib/audio/sound-effects", () => ({
+  REPEATED_SOUND_VARIATION: {},
+  defineSoundEffect: (url: string) => ({ url }),
+  playSound: vi.fn(),
+  prepareSoundEffects: vi.fn(),
+}));
+
+const selections = createHowToPlayExampleSelections();
+
+afterEach(() => {
+  cleanup();
+  vi.mocked(playSound).mockClear();
+});
+
+function renderExample(
+  example: PackingPuzzleHowToPlayExample,
+  caption?: "completion" | "placement" | "turn",
+): void {
+  render(
+    <HowToPlayExampleSelectionsContext value={selections}>
+      <HowToPlayExamplePanel resettable>
+        <TouchableExample example={example} caption={caption} />
+      </HowToPlayExamplePanel>
+    </HowToPlayExampleSelectionsContext>,
+  );
+}
+
+function getPiece(name: RegExp): HTMLElement {
+  return within(
+    screen.getByRole("group", { name: "詰め込みパズル盤面" }),
+  ).getByRole("button", { name });
+}
+
+function countHints(): number {
+  return document.querySelectorAll("[data-move-hint]").length;
+}
+
+function readSoundUrls(): string[] {
+  return vi
+    .mocked(playSound)
+    .mock.calls.map(([{ url }]) => url.replace(/^.*\/|\.flac.*$/g, ""));
+}
+
+function isResetShown(): boolean {
+  return !screen.getByRole<HTMLButtonElement>("button", {
+    name: "例を元に戻す",
+    hidden: true,
+  }).disabled;
+}
+
+/** キーで持ち上げ、矢印で動かして置く。 */
+function placeByKeys(piece: HTMLElement, keys: readonly string[]): void {
+  piece.focus();
+  for (const key of ["Enter", ...keys, "Enter"]) {
+    fireEvent.keyDown(piece, { key });
+  }
+}
+
+describe("TouchableExample", () => {
+  describe("回すと入る例の場合", () => {
+    beforeEach(() => {
+      renderExample(turnRuleExamples[0], "turn");
+    });
+
+    test("触る前は、判定と手がかりを出し、元に戻すボタンは出さないこと", () => {
+      const figure = screen.getByRole("figure", { name: /^回すと入る/ });
+
+      expect(figure).toBeTruthy();
+      expect(countHints()).toBe(1);
+      expect(isResetShown()).toBe(false);
+    });
+
+    test("押すと、本番と同じ音で回り、元に戻すボタンを出すこと", () => {
+      fireEvent.click(getPiece(/手元$/));
+
+      const sounds = readSoundUrls();
+
+      expect(sounds).toEqual(["piece-turned"]);
+      expect(isResetShown()).toBe(true);
+    });
+
+    test("元に戻すと、始めの判定と手がかりに戻ること", () => {
+      fireEvent.click(getPiece(/手元$/));
+
+      fireEvent.click(screen.getByRole("button", { name: "例を元に戻す" }));
+
+      expect(countHints()).toBe(1);
+      expect(isResetShown()).toBe(false);
+    });
+  });
+
+  describe("完成の例の場合", () => {
+    beforeEach(() => {
+      renderExample(completionRuleExample, "completion");
+    });
+
+    test("最後のピースを入れると、完成と言い、クリア音は鳴らさないこと", () => {
+      placeByKeys(getPiece(/手元$/), ["ArrowDown", "ArrowRight"]);
+
+      const figure = screen.getByRole("figure", { name: /^完成/ });
+
+      expect(figure).toBeTruthy();
+      expect(readSoundUrls()).toEqual(["piece-placed"]);
+    });
+
+    test("ピースを持ち上げている間は、手がかりを隠すこと", () => {
+      const piece = getPiece(/手元$/);
+      piece.focus();
+
+      fireEvent.keyDown(piece, { key: "Enter" });
+
+      expect(countHints()).toBe(0);
+    });
+
+    test("持ち上げたピースを、遊び方の層の取り消しで離すこと", () => {
+      const piece = getPiece(/手元$/);
+      piece.focus();
+      fireEvent.keyDown(piece, { key: "Enter" });
+
+      act(() => {
+        selections.cancelAll();
+      });
+
+      expect(countHints()).toBe(1);
+    });
+
+    test("画面のどこにもフォーカスが無いときのキーは受けないこと", () => {
+      fireEvent.keyDown(document.body, { key: "ArrowRight" });
+
+      const focused = document.activeElement;
+
+      expect(focused).toBe(document.body);
+    });
+  });
+
+  test("置けない所で離すと、本番と同じ印と音を返し、元に戻すボタンは出さないこと", () => {
+    renderExample(placementRuleExamples[1], "placement");
+
+    placeByKeys(getPiece(/手元$/), ["ArrowUp"]);
+
+    const blocked = document.querySelectorAll("[data-blocked-cell]");
+
+    expect(blocked).toHaveLength(1);
+    expect(readSoundUrls()).toEqual(["placement-rejected"]);
+    expect(isResetShown()).toBe(false);
+  });
+
+  test("置いたピースを押すと手元に戻り、もう一度押すと回ること", () => {
+    renderExample(returnOperationExample);
+
+    fireEvent.click(getPiece(/枠の2行1列から$/));
+    fireEvent.click(getPiece(/手元$/));
+
+    expect(readSoundUrls()).toEqual(["piece-removed", "piece-turned"]);
+  });
+});
