@@ -118,6 +118,31 @@ describe("過去の自己ベストとの比較", () => {
     });
   });
 
+  test("秒未満の端数がある時間は、画面に出す秒どうしの差を示すこと", () => {
+    const withElapsedMs = (record: typeof bestRecord, elapsedMs: number) => ({
+      ...record,
+      payload: {
+        ...record.payload,
+        performance: { ...record.payload.performance, elapsedMs },
+      },
+    });
+
+    const feedback = createResultRecordFeedback(
+      { status: "recorded" },
+      display,
+      {
+        currentRecord: withElapsedMs(slowerRecord, 65_100),
+        previousRecords: [withElapsedMs(bestRecord, 60_900)],
+      },
+    );
+
+    expect(feedback).toMatchObject({
+      comparisons: expect.arrayContaining([
+        expect.objectContaining({ id: "time-delta-ms", delta: "+5秒" }),
+      ]),
+    });
+  });
+
   test("同値の指標を更新扱いせずに自己ベストと同じと示すこと", () => {
     const tiedRecord = {
       ...bestRecord,
