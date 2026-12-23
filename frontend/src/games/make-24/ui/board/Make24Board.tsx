@@ -1,17 +1,42 @@
-import { useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 
 import { useTouchTap } from "@/components/touch-tap";
 import { MAKE_24_DISPLAY_NAME } from "@/games/make-24/display-name";
-import type { Make24Selection } from "@/games/make-24/play/selection";
-import type { Make24Operation } from "@/games/make-24/play/use-make-24-play";
-import type { Make24Cards } from "@/games/make-24/puzzle/cards";
+import type {
+  Make24Operation,
+  Make24Selection,
+} from "@/games/make-24/play/press";
+import {
+  listRemainingMake24Cards,
+  type Make24Cards,
+} from "@/games/make-24/puzzle/cards";
 import {
   type Make24Operator,
   make24Operators,
 } from "@/games/make-24/puzzle/operator";
-import { animateMake24DivisionRejection } from "@/games/make-24/ui/board/animate-division-rejection";
+import { isLastMake24CardLeft } from "@/games/make-24/puzzle/rules";
+import {
+  getMake24IngotRect,
+  getMake24RectStyle,
+  MAKE_24_BOARD_HEIGHT,
+  make24MoldRect,
+} from "@/games/make-24/ui/board/board-geometry";
+import { Hearth } from "@/games/make-24/ui/board/Make24Board/Hearth";
 import { Make24CardButton } from "@/games/make-24/ui/board/Make24Board/Make24CardButton";
 import { Make24OperatorButton } from "@/games/make-24/ui/board/Make24Board/Make24OperatorButton";
+import { MeltingIngots } from "@/games/make-24/ui/board/Make24Board/MeltingIngots";
+import { TargetMold } from "@/games/make-24/ui/board/Make24Board/TargetMold";
+import { Make24Ingot } from "@/games/make-24/ui/board/Make24Ingot";
+import { animateMergedIngot } from "@/games/make-24/ui/board/motion/merge-motion";
+import {
+  animateRepelledIngots,
+  animateSelectableIngots,
+  animateUnfitIngot,
+} from "@/games/make-24/ui/board/motion/refusal-motion";
+import {
+  type Make24KeyboardShortcuts,
+  useMake24Keyboard,
+} from "@/games/make-24/ui/board/use-make-24-keyboard";
 import { workshopColorStyle } from "@/games/make-24/ui/workshop-colors";
 
 type Make24BoardProps = {
@@ -21,12 +46,10 @@ type Make24BoardProps = {
   operation: Make24Operation | null;
   completed: boolean;
   interactionDisabled: boolean;
+  keyboardShortcuts?: Make24KeyboardShortcuts;
   onPressCard: (cardIndex: number) => void;
   onPressOperator: (operator: Make24Operator) => void;
 };
-
-/** 札の正方形の下に置く、記号の段と間の高さ。 */
-export const MAKE_24_OPERATOR_ROW_HEIGHT = "4.25rem";
 
 export function Make24Board({
   label = `${MAKE_24_DISPLAY_NAME}盤面`,
@@ -35,62 +58,132 @@ export function Make24Board({
   operation,
   completed,
   interactionDisabled,
+  keyboardShortcuts,
   onPressCard,
   onPressOperator,
 }: Make24BoardProps) {
   const { getTapHandlers } = useTouchTap();
-  const cardsRef = useRef<HTMLDivElement>(null);
-  const shownOperationIdRef = useRef(operation?.id ?? null);
+  const boardRef = useRef<HTMLDivElement>(null);
+  const placeRefs = useRef(new Map<number, HTMLDivElement>());
+  // 読み込み直した直後に復元した操作では、動きを流さない。
+  const [restoredOperationId] = useState(operation?.id ?? null);
+  const animatedOperationIdRef = useRef(restoredOperationId);
+  const stuck = !completed && isLastMake24CardLeft(cards);
+  const [finishedCard = null] = completed
+    ? listRemainingMake24Cards(cards)
+    : [];
+
+  useMake24Keyboard({
+    boardRef,
+    cards,
+    interactionDisabled,
+    shortcuts: keyboardShortcuts,
+    onPressOperator,
+  });
 
   useLayoutEffect(() => {
-    if (!operation || shownOperationIdRef.current === operation.id) {
+    if (!operation || animatedOperationIdRef.current === operation.id) {
       return;
     }
-    shownOperationIdRef.current = operation.id;
-    if (operation.type === "division-by-zero") {
-      animateMake24DivisionRejection(
-        cardsRef.current?.children[operation.cardIndex],
+    animatedOperationIdRef.current = operation.id;
+    const places = placeRefs.current;
+    function animateUnfit(cardIndex: number, afterMerge: boolean) {
+      animateUnfitIngot(
+        places.get(cardIndex) ?? null,
+        getMake24IngotRect(cardIndex),
+        make24MoldRect,
+        { afterMerge },
       );
     }
-  }, [operation]);
+    switch (operation.type) {
+      case "combined":
+        animateMergedIngot(places.get(operation.secondIndex) ?? null);
+        if (stuck) {
+          animateUnfit(operation.secondIndex, true);
+        }
+        return;
+      case "division-by-zero":
+        animateRepelledIngots(
+          places.get(operation.firstIndex) ?? null,
+          places.get(operation.secondIndex) ?? null,
+          operation.firstIndex,
+          operation.secondIndex,
+        );
+        return;
+      case "card-missing":
+        animateSelectableIngots(
+          cards.flatMap((card, index) => (card && places.get(index)) || []),
+        );
+        return;
+      case "last-card":
+        animateUnfit(
+          cards.findIndex((card) => card !== null),
+          false,
+        );
+    }
+  }, [operation, cards, stuck]);
 
   return (
     <div
+      ref={boardRef}
       role="group"
       aria-label={label}
       data-completed={completed || undefined}
-      className="flex w-full flex-col gap-3"
+      className="w-full [container-type:inline-size]"
       style={workshopColorStyle}
     >
       <div
-        ref={cardsRef}
-        className="grid aspect-square w-full grid-cols-2 grid-rows-2 gap-3"
+        className="relative w-full"
+        style={{ height: `${MAKE_24_BOARD_HEIGHT}cqw` }}
       >
+        <Hearth goldLit={completed} />
+        <TargetMold finishedCard={finishedCard} />
         {cards.map((card, cardIndex) => (
           <div
             // biome-ignore lint/suspicious/noArrayIndexKey: 札の置き場所は並び順そのものが識別になる
             key={cardIndex}
-            className="min-h-0 min-w-0 rounded-lg bg-(--workshop-mold)"
+            ref={(element) => {
+              if (element) {
+                placeRefs.current.set(cardIndex, element);
+              }
+              return () => {
+                placeRefs.current.delete(cardIndex);
+              };
+            }}
+            className="absolute"
+            style={getMake24RectStyle(getMake24IngotRect(cardIndex))}
           >
-            {card && (
-              <Make24CardButton
-                card={card}
-                selected={selection?.cardIndex === cardIndex}
-                finished={completed}
-                interactionDisabled={interactionDisabled}
-                tapHandlers={getTapHandlers(() => onPressCard(cardIndex))}
-              />
-            )}
+            {card &&
+              (completed ? (
+                <span
+                  data-finished-ingot={cardIndex}
+                  className="absolute inset-0 opacity-0"
+                >
+                  <Make24Ingot card={card} tone="silver" />
+                </span>
+              ) : (
+                <Make24CardButton
+                  cardIndex={cardIndex}
+                  card={card}
+                  selected={selection?.cardIndex === cardIndex}
+                  stuck={stuck}
+                  interactionDisabled={interactionDisabled}
+                  tapHandlers={getTapHandlers(() => onPressCard(cardIndex))}
+                />
+              ))}
           </div>
         ))}
-      </div>
-      <div className="grid grid-cols-4 gap-3">
+        {operation?.type === "combined" &&
+          operation.id !== restoredOperationId && (
+            <MeltingIngots key={operation.id} operation={operation} />
+          )}
         {make24Operators.map((operator) => (
           <Make24OperatorButton
             key={operator}
             operator={operator}
             selected={selection?.operator === operator}
-            disabled={interactionDisabled || selection === null}
+            ready={selection !== null}
+            interactionDisabled={interactionDisabled}
             tapHandlers={getTapHandlers(() => onPressOperator(operator))}
           />
         ))}

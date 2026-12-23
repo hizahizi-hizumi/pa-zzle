@@ -1,11 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Make24Difficulty } from "@/games/make-24/difficulty";
 import {
+  createMake24CombinationOperation,
+  type Make24Operation,
+  type Make24Press,
   type Make24Selection,
   pressMake24Card,
   pressMake24Operator,
   selectCombinedMake24Card,
-} from "@/games/make-24/play/selection";
+} from "@/games/make-24/play/press";
 import type {
   Make24IdentifiedProblem,
   Make24ProblemIdentity,
@@ -49,14 +52,6 @@ import { createProblemId, type ProblemId } from "@/games/problem-id";
 import { selectProblemAvoiding } from "@/games/problem-selection";
 import { calculateTimeDeltaMs, type SpeedScoreRule } from "@/games/score";
 
-/** 効果音と盤面の反応を操作ごとに流すため、`id` は操作ごとに増やす。 */
-export type Make24Operation = {
-  id: number;
-  type: "combined" | "division-by-zero";
-  /** 後に選んだ札の場所。できた札もここに置かれる。 */
-  cardIndex: number;
-};
-
 export type Make24Result = Make24SessionResult & {
   speedRule: SpeedScoreRule;
   timeDeltaMs: number;
@@ -90,6 +85,7 @@ export type Make24Play = GamePlay<
     operation: Make24Operation | null;
     pressCard: (cardIndex: number) => void;
     pressOperator: (operator: Make24Operator) => void;
+    clearSelection: () => void;
   };
 
 type Make24PlayState = {
@@ -119,29 +115,31 @@ function combineSelectedCards(
   operationId: number,
   operatedAt: number,
 ): Make24PlayState {
+  const cardsBefore = state.session.puzzleState;
   const { session, outcome } = combineMake24SessionCards(
     state.session,
     combination,
     operatedAt,
   );
-  if (outcome === "ignored") {
-    return state;
-  }
-
-  const cardIndex = combination.secondIndex;
-  const operation = { id: operationId, type: outcome, cardIndex };
-  return outcome === "division-by-zero"
-    ? { ...state, operation }
-    : {
-        ...applyPlaySession(state, session),
-        selection: selectCombinedMake24Card(session.puzzleState, cardIndex),
-        operation,
-      };
+  const operation = createMake24CombinationOperation(
+    operationId,
+    cardsBefore,
+    combination,
+    outcome,
+  );
+  return {
+    ...applyPlaySession(state, session),
+    selection:
+      outcome === "combined"
+        ? selectCombinedMake24Card(session.puzzleState, combination.secondIndex)
+        : state.selection,
+    operation,
+  };
 }
 
-function pressCardInState(
+function applyPress(
   state: Make24PlayState,
-  cardIndex: number,
+  createPress: (state: Make24PlayState) => Make24Press,
   operationId: number,
   operatedAt: number,
 ): Make24PlayState {
@@ -149,14 +147,20 @@ function pressCardInState(
     return state;
   }
 
-  const press = pressMake24Card(
-    state.session.puzzleState,
-    state.selection,
-    cardIndex,
-  );
-  return press.type === "combine"
-    ? combineSelectedCards(state, press.combination, operationId, operatedAt)
-    : { ...state, selection: press.selection };
+  const press = createPress(state);
+  switch (press.type) {
+    case "select":
+      return { ...state, selection: press.selection };
+    case "refuse":
+      return { ...state, operation: { id: operationId, type: press.reason } };
+    case "combine":
+      return combineSelectedCards(
+        state,
+        press.combination,
+        operationId,
+        operatedAt,
+      );
+  }
 }
 
 function rewindSession(
@@ -205,22 +209,42 @@ export function useMake24Play(
   const elapsedMs = useSessionElapsedMs(session);
   const nextOperationId = useRef(getNextOperationId(operation));
 
-  const pressCard = useCallback((cardIndex: number) => {
-    const operatedAt = Date.now();
-    const operationId = nextOperationId.current++;
-    setPlay((current) =>
-      pressCardInState(current, cardIndex, operationId, operatedAt),
-    );
-  }, []);
+  const press = useCallback(
+    (createPress: (state: Make24PlayState) => Make24Press) => {
+      const operatedAt = Date.now();
+      const operationId = nextOperationId.current++;
+      setPlay((current) =>
+        applyPress(current, createPress, operationId, operatedAt),
+      );
+    },
+    [],
+  );
 
-  const pressOperator = useCallback((operator: Make24Operator) => {
+  const pressCard = useCallback(
+    (cardIndex: number) => {
+      press((state) =>
+        pressMake24Card(state.session.puzzleState, state.selection, cardIndex),
+      );
+    },
+    [press],
+  );
+
+  const pressOperator = useCallback(
+    (operator: Make24Operator) => {
+      press((state) =>
+        pressMake24Operator(
+          state.session.puzzleState,
+          state.selection,
+          operator,
+        ),
+      );
+    },
+    [press],
+  );
+
+  const clearSelection = useCallback(() => {
     setPlay((current) =>
-      current.progress === "playing"
-        ? {
-            ...current,
-            selection: pressMake24Operator(current.selection, operator),
-          }
-        : current,
+      current.selection === null ? current : { ...current, selection: null },
     );
   }, []);
 
@@ -283,6 +307,7 @@ export function useMake24Play(
     canRestart: canRestartMake24Session(session),
     pressCard,
     pressOperator,
+    clearSelection,
     undo,
     restart,
     replay,

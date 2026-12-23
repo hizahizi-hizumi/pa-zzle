@@ -1,11 +1,7 @@
 import { act, cleanup, render } from "@testing-library/react";
 
-import {
-  _private,
-  Make24ClearAnimation,
-} from "@/games/make-24/ui/board/clear/Make24ClearAnimation";
-
-const { CLEAR_REDUCED_MOTION_HOLD_MS } = _private;
+import { CLEAR_REDUCED_MOTION_HOLD_MS } from "@/games/make-24/ui/board/clear/clear-timing";
+import { Make24ClearAnimation } from "@/games/make-24/ui/board/clear/Make24ClearAnimation";
 
 afterEach(() => {
   cleanup();
@@ -20,7 +16,7 @@ describe("Make24ClearAnimation", () => {
   function renderAnimation(active: boolean) {
     render(
       <Make24ClearAnimation active={active} onComplete={onComplete}>
-        <span data-make-24-card="finished" />
+        <span data-gold-bar />
       </Make24ClearAnimation>,
     );
   }

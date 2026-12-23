@@ -15,11 +15,19 @@ import { playMenuOperationItems } from "@/components/play-menu-operations";
 import { UndoButton } from "@/components/UndoButton";
 import pictogramSvg from "@/games/make-24/assets/pictogram.svg?raw";
 import { MAKE_24_DISPLAY_NAME } from "@/games/make-24/display-name";
+import { make24Operators } from "@/games/make-24/puzzle/operator";
 import {
   MAKE_24_SCORE_MAXIMUMS,
   MAKE_24_SPEED_ZERO_SCORE_RATIO,
 } from "@/games/make-24/score";
 import { make24Tutorial } from "@/games/make-24/tutorial/tutorial";
+import {
+  MAKE_24_CLEAR_SELECTION_KEY,
+  MAKE_24_UNDO_KEY,
+  type Make24ArrowKey,
+  make24ArrowKeys,
+  make24OperatorKeys,
+} from "@/games/make-24/ui/board/keyboard-input";
 import { Make24Board } from "@/games/make-24/ui/board/Make24Board";
 import { TouchableExample } from "@/games/make-24/ui/Make24HowToPlayDialog/TouchableExample";
 import {
@@ -60,9 +68,29 @@ const menuOperations: readonly HowToPlayMenuOperation[] = [
   },
 ];
 
+const arrowKeyLabels = {
+  ArrowUp: "↑",
+  ArrowDown: "↓",
+  ArrowLeft: "←",
+  ArrowRight: "→",
+} as const satisfies Record<Make24ArrowKey, string>;
+
+// Enter と Space は、数と記号がボタンなのでブラウザが受け、盤面の入力の定義には無い。
 const keyboardKeys: readonly HowToPlayKey[] = [
-  { keys: ["Tab"], description: "数と記号を/順に/選びます。" },
-  { keys: ["Enter", "Space"], description: "選んだ数か記号を/押します。" },
+  {
+    keys: make24ArrowKeys.map((key) => arrowKeyLabels[key]),
+    description: "数と記号の間を/動きます。",
+  },
+  { keys: ["Enter", "Space"], description: "今いる数か記号を/押します。" },
+  {
+    keys: make24Operators.map((operator) => make24OperatorKeys[operator]),
+    description: "記号を/押します。",
+  },
+  {
+    keys: [MAKE_24_CLEAR_SELECTION_KEY],
+    description: "選んだ数と記号を/外します。",
+  },
+  { keys: [MAKE_24_UNDO_KEY], description: `「${undo}」を/使います。` },
 ];
 
 export function Make24HowToPlayDialog({
@@ -76,7 +104,7 @@ export function Make24HowToPlayDialog({
       game={game}
       description="4つの数で/24を/作る/パズルです。"
       goal={
-        <div inert className="w-60">
+        <div inert className="w-72">
           <Make24Board
             label="ゴールの盤面"
             cards={goalCards}

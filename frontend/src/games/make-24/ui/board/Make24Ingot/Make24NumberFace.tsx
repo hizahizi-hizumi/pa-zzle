@@ -1,0 +1,52 @@
+import type { Make24Rational } from "@/games/make-24/puzzle/rational";
+
+type Make24NumberFaceProps = {
+  value: Make24Rational;
+};
+
+/** 数字1字の幅（em）。どのけた数でも上の面に収まるよう、字の大きさをけた数から決める。 */
+const DIGIT_WIDTH_EM = 0.64;
+const SIGN_GAP_EM = 0.12;
+/** 分数の横棒は、数の左右へ少しはみ出す。 */
+const FRACTION_BAR_OVERHANG_EM = 0.24;
+const NUMBER_WIDTH = 35;
+const INTEGER_FONT_SIZE = 15.5;
+const FRACTION_FONT_SIZE = 9.3;
+
+export function Make24NumberFace({ value }: Make24NumberFaceProps) {
+  const { numerator, denominator } = value;
+  const magnitude = Math.abs(numerator);
+  const integral = denominator === 1;
+  const digitCount = Math.max(
+    String(magnitude).length,
+    String(denominator).length,
+  );
+  const signGapEm = numerator < 0 ? SIGN_GAP_EM : 0;
+  const characterCount = digitCount + (numerator < 0 ? 1 : 0);
+  const widthEm =
+    characterCount * DIGIT_WIDTH_EM +
+    signGapEm +
+    (integral ? 0 : FRACTION_BAR_OVERHANG_EM);
+  const fontSize = Math.min(
+    integral ? INTEGER_FONT_SIZE : FRACTION_FONT_SIZE,
+    NUMBER_WIDTH / widthEm,
+  );
+
+  return (
+    <span
+      className="flex items-center gap-[0.12em] font-bold tabular-nums leading-none"
+      style={{ fontSize: `${fontSize}cqw` }}
+    >
+      {numerator < 0 && <span>−</span>}
+      {integral ? (
+        <span>{magnitude}</span>
+      ) : (
+        <span className="flex flex-col items-center">
+          <span className="px-[0.12em]">{magnitude}</span>
+          <span className="my-[0.06em] h-[max(2px,0.08em)] w-full bg-current" />
+          <span className="px-[0.12em]">{denominator}</span>
+        </span>
+      )}
+    </span>
+  );
+}

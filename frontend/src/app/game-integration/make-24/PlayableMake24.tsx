@@ -53,6 +53,7 @@ export function PlayableMake24({ difficulty, problemId }: PlayableMake24Props) {
         canUndo={play.canUndo}
         onPressCard={play.pressCard}
         onPressOperator={play.pressOperator}
+        onClearSelection={play.clearSelection}
         onUndo={play.undo}
         canRestart={play.canRestart}
         onRestart={play.restart}
