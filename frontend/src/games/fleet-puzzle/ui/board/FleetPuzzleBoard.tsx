@@ -73,6 +73,12 @@ function formatPosition({ row, column }: FocusPosition): string {
   return `${row},${column}`;
 }
 
+function getCluePosition({ axis, index }: FleetPuzzleLine): FocusPosition {
+  return axis === "row"
+    ? { row: index, column: -1 }
+    : { row: -1, column: index };
+}
+
 function isSameLine(left: FleetPuzzleLine, right: FleetPuzzleLine): boolean {
   return left.axis === right.axis && left.index === right.index;
 }
@@ -177,8 +183,18 @@ export function FleetPuzzleBoard({
       return;
     }
 
-    // 押したマスのボタンへ focus を移さず、マウスの選択やドラッグも始めない。
+    // マウスの選択やドラッグを始めない。focus も移らなくなるので、押した所からキーで続けられるよう、自分で移す。
     event.preventDefault();
+    if (event.pointerType === "mouse") {
+      focusButton(
+        target.kind === "line"
+          ? getCluePosition(target.line)
+          : {
+              row: Math.floor(target.cellIndex / size),
+              column: target.cellIndex % size,
+            },
+      );
+    }
     event.currentTarget.setPointerCapture?.(event.pointerId);
     const { pointerId } = event;
     if (target.kind === "line") {
@@ -244,6 +260,14 @@ export function FleetPuzzleBoard({
     }
   }
 
+  function focusButton(position: FocusPosition): void {
+    gridRef.current
+      ?.querySelector<HTMLButtonElement>(
+        `[${positionAttribute}="${formatPosition(position)}"] > button`,
+      )
+      ?.focus({ preventScroll: true });
+  }
+
   function handleKeyDown(event: ReactKeyboardEvent<HTMLDivElement>): void {
     const move = offsetByArrowKey.get(event.key);
     if (
@@ -270,11 +294,7 @@ export function FleetPuzzleBoard({
     if (row === -1 && column === -1) {
       return;
     }
-    gridRef.current
-      ?.querySelector<HTMLButtonElement>(
-        `[${positionAttribute}="${formatPosition({ row, column })}"] > button`,
-      )
-      ?.focus();
+    focusButton({ row, column });
   }
 
   function isFocusable({ row, column }: FocusPosition): boolean {
@@ -291,10 +311,7 @@ export function FleetPuzzleBoard({
     const lineView = lines.find((candidate) =>
       isSameLine(candidate.line, line),
     );
-    const position =
-      line.axis === "row"
-        ? { row: line.index, column: -1 }
-        : { row: -1, column: line.index };
+    const position = getCluePosition(line);
     return lineView && !clueBandHidden ? (
       <div
         key={`${line.axis}:${line.index}`}

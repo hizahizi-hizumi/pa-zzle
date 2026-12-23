@@ -116,6 +116,25 @@ describe("FleetPuzzleBoard", () => {
       });
     });
 
+    test.each([
+      ["マス", pointAt(2, 1), /^3行2列 /, "3行3列 空白"],
+      ["数字", rowCluePoint, /^2行目の数字/, "2行1列 空白"],
+    ] as const)(
+      "マウスで%s を押すと、そこから矢印で続けられること",
+      (_, point, pressedName, nextName) => {
+        fireEvent.pointerDown(getBoard(), { ...point, pointerType: "mouse" });
+        const focusedName = document.activeElement?.getAttribute("aria-label");
+        fireEvent.keyDown(document.activeElement ?? getBoard(), {
+          key: "ArrowRight",
+        });
+
+        expect(focusedName).toMatch(pressedName);
+        expect(document.activeElement?.getAttribute("aria-label")).toBe(
+          nextName,
+        );
+      },
+    );
+
     test("左上のマスから左の矢印で、行の数字へ移ること", () => {
       const cell = screen.getByRole("button", { name: /^1行1列/ });
       fireEvent.focus(cell);
