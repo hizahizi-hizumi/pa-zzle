@@ -67,6 +67,12 @@ export function BuildingBlock({
   const litWindowFill = windowFillByLight[light];
   const visible = light === "visible";
   const windowPitch = width / WINDOW_COUNT;
+  const roof = (
+    <polygon
+      points={formatPoints(faces.roof)}
+      fill={getRoofFill(light, duplicated, colors.roof)}
+    />
+  );
 
   function renderWindows(fill: string, stepped: boolean) {
     return floors.map(({ y, height: floorHeight }, floor) => (
@@ -103,10 +109,7 @@ export function BuildingBlock({
         fill={visible ? "var(--city-visible-wall)" : colors.wall}
       />
       {renderWindows("var(--city-window)", false)}
-      <polygon
-        points={formatPoints(faces.roof)}
-        fill={getRoofFill(light, duplicated, colors.roof)}
-      />
+      {!duplicated && roof}
       {shade !== null && (
         <polygon
           points={formatPoints(faces.silhouette)}
@@ -114,6 +117,8 @@ export function BuildingBlock({
           {...(light === "evening" && { "data-clear-part": "evening" })}
         />
       )}
+      {/* 重複の赤は、隠れて陰になっても同じ色のまま見せる。 */}
+      {duplicated && roof}
       {litWindowFill !== null &&
         renderWindows(litWindowFill, light === "evening")}
       <text
