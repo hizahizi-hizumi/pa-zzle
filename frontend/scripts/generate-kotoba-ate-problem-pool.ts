@@ -57,7 +57,10 @@ import {
   KOTOBA_ATE_WORD_LENGTH,
   type KotobaAteWord,
 } from "@/games/kotoba-ate/puzzle/word";
-import { kotobaAteHowToPlayExample } from "@/games/kotoba-ate/ui/KotobaAteHowToPlayDialog/example-words";
+import {
+  howToPlayWords,
+  reservedHowToPlayWords,
+} from "@/games/kotoba-ate/ui/KotobaAteHowToPlayDialog/example-definitions";
 import {
   createProblemSeededRandom,
   type ProblemRandom,
@@ -126,12 +129,6 @@ const studiedAnswersPath = fileURLToPath(
 );
 
 const levels = difficultyLevels.map(({ id }) => id);
-
-const guideWords: ReadonlySet<KotobaAteWord> = new Set([
-  kotobaAteHowToPlayExample.problem.opener,
-  kotobaAteHowToPlayExample.problem.answer,
-  ...kotobaAteHowToPlayExample.guesses,
-]);
 
 type StudiedAnswer = KotobaAteAnswerWord & { frequency: number };
 
@@ -320,7 +317,8 @@ function assignOpeners(
       candidates
         .get(word)!
         .filter(
-          ({ opener }) => !guideWords.has(opener) && !takenOpeners.has(opener),
+          ({ opener }) =>
+            !reservedHowToPlayWords.has(opener) && !takenOpeners.has(opener),
         ),
       table,
       random,
@@ -348,7 +346,9 @@ function selectLevel(
     .map(({ word }) => word)
     .filter(
       (word) =>
-        candidates.has(word) && !guideWords.has(word) && !usedAnswers.has(word),
+        candidates.has(word) &&
+        !reservedHowToPlayWords.has(word) &&
+        !usedAnswers.has(word),
     );
   while (true) {
     const selected = selectBalancedKotobaAteAnswers(
@@ -623,7 +623,7 @@ function verifyEntry(
     ],
     [
       "遊び方の例の言葉を使わない",
-      !guideWords.has(entry.opener) && !guideWords.has(entry.answer),
+      !howToPlayWords.has(entry.opener) && !howToPlayWords.has(entry.answer),
     ],
   ];
   return {

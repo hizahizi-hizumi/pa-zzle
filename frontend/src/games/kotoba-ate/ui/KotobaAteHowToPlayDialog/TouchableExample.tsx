@@ -1,0 +1,124 @@
+import type { ReactNode } from "react";
+import { HowToPlayExample } from "@/components/HowToPlayExample";
+import { HowToPlayPressHint } from "@/components/HowToPlayPressHint";
+import type { KotobaAteDraftInputState } from "@/games/kotoba-ate/play/draft-input";
+import { getKotobaAteBoardNotice } from "@/games/kotoba-ate/ui/board/board-notice";
+import { REVEAL_SETTLED_MS } from "@/games/kotoba-ate/ui/board/board-timing";
+import { KotobaAteClearAnimation } from "@/games/kotoba-ate/ui/board/clear/KotobaAteClearAnimation";
+import { KotobaAteBoard } from "@/games/kotoba-ate/ui/board/KotobaAteBoard";
+import { useRevealedKanaMarks } from "@/games/kotoba-ate/ui/board/use-revealed-kana-marks";
+import {
+  canInputExample,
+  findExampleHint,
+} from "@/games/kotoba-ate/ui/KotobaAteHowToPlayDialog/example-board";
+import {
+  goalFigure,
+  type KotobaAteHowToPlayExample,
+} from "@/games/kotoba-ate/ui/KotobaAteHowToPlayDialog/example-definitions";
+import {
+  exampleFigureStyle,
+  exampleFlapHeight,
+} from "@/games/kotoba-ate/ui/KotobaAteHowToPlayDialog/figure-size";
+import { useTouchableExample } from "@/games/kotoba-ate/ui/KotobaAteHowToPlayDialog/TouchableExample/use-touchable-example";
+import { KotobaAteKeyboard } from "@/games/kotoba-ate/ui/keyboard/KotobaAteKeyboard";
+import { useKotobaAteSoundEffects } from "@/games/kotoba-ate/ui/use-kotoba-ate-sound-effects";
+
+type TouchableExampleProps = {
+  example: KotobaAteHowToPlayExample;
+  renderCaption?: (state: KotobaAteDraftInputState) => ReactNode;
+};
+
+// 文字を指で隠さず、暗い「決定」の上でも枠が見える置き方にする。
+const kanaHint = (
+  <HowToPlayPressHint
+    frame="edge"
+    outline="slightly-rounded"
+    pointer="outside-corner"
+  />
+);
+const actionHint = (
+  <HowToPlayPressHint
+    frame="outside"
+    outline="slightly-rounded"
+    pointer="inside-corner"
+  />
+);
+
+function ignoreEndedKey() {}
+
+export function TouchableExample({
+  example,
+  renderCaption,
+}: TouchableExampleProps) {
+  const { state, markedWords, shownWords, input, completeClearAnimation } =
+    useTouchableExample(example);
+  const { session, progress, operation, latestSubmissionId } = state;
+  const { reveal, kanaMarks } = useRevealedKanaMarks(
+    shownWords,
+    latestSubmissionId,
+  );
+  // 例は解き終える問題ではないので、答えを入れてもクリアの音は鳴らさない。
+  useKotobaAteSoundEffects(operation, "playing");
+  const interactionDisabled = !canInputExample(example, state);
+  const hintKey = interactionDisabled ? null : findExampleHint(example, state);
+  const { draft } = session.puzzleState;
+
+  return (
+    <HowToPlayExample
+      figure={
+        <div
+          className="flex flex-col items-center gap-3"
+          style={exampleFigureStyle}
+        >
+          <KotobaAteClearAnimation
+            active={progress === "clearing"}
+            startDelayMs={REVEAL_SETTLED_MS}
+            onComplete={completeClearAnimation}
+          >
+            <KotobaAteBoard
+              markedWords={markedWords}
+              latestWordRevealed={reveal.settled}
+              draft={draft}
+              pendingRomaji=""
+              interactionDisabled={interactionDisabled}
+              operation={operation}
+              notice={getKotobaAteBoardNotice({
+                operation,
+                waitingForDictionary: state.waitingSubmittedAt !== null,
+                ended: false,
+              })}
+              clearedAnswerSpelling={
+                progress === "playing" ? null : goalFigure.answerSpelling
+              }
+              figure={{ ...example.rows, flapHeight: exampleFlapHeight }}
+            />
+          </KotobaAteClearAnimation>
+          <KotobaAteKeyboard
+            kanaMarks={kanaMarks}
+            draft={draft}
+            interactionDisabled={interactionDisabled}
+            ended={false}
+            onPressKana={input.appendKana}
+            onChangeForm={input.changeLastKanaForm}
+            onErase={input.eraseKana}
+            onSubmit={input.submitDraft}
+            onReplay={ignoreEndedKey}
+            onStartNewProblem={ignoreEndedKey}
+            figure={{
+              columns: example.columns,
+              actions: example.actions,
+              hint:
+                hintKey === null
+                  ? null
+                  : {
+                      key: hintKey,
+                      content: hintKey.type === "kana" ? kanaHint : actionHint,
+                    },
+            }}
+          />
+        </div>
+      }
+      caption={renderCaption?.(state)}
+    />
+  );
+}
