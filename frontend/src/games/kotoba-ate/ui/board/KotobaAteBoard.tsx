@@ -1,209 +1,172 @@
 import {
   type CSSProperties,
   type ReactNode,
-  useEffectEvent,
   useLayoutEffect,
   useRef,
 } from "react";
-import { TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE } from "@/components/TutorialSpotlight";
+import {
+  getTutorialSpotlightAreaColorStyle,
+  TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE,
+} from "@/components/TutorialSpotlight";
 import type { KotobaAteOperation } from "@/games/kotoba-ate/play/kotoba-ate-play-state";
+import type { KotobaAteDraft } from "@/games/kotoba-ate/puzzle/draft";
+import type { KotobaAteKana } from "@/games/kotoba-ate/puzzle/kana";
 import {
   KOTOBA_ATE_GUESS_LIMIT,
   type KotobaAteMarkedWord,
+  listKotobaAteUnlocatedKana,
 } from "@/games/kotoba-ate/puzzle/rules";
-import { KOTOBA_ATE_WORD_LENGTH } from "@/games/kotoba-ate/puzzle/word";
+import { BoardStatus } from "@/games/kotoba-ate/ui/board/KotobaAteBoard/BoardStatus";
+import { ClearedWord } from "@/games/kotoba-ate/ui/board/KotobaAteBoard/ClearedWord";
+import { CurrentWord } from "@/games/kotoba-ate/ui/board/KotobaAteBoard/CurrentWord";
+import { PreviousWords } from "@/games/kotoba-ate/ui/board/KotobaAteBoard/PreviousWords";
+import { UnlocatedKanaList } from "@/games/kotoba-ate/ui/board/KotobaAteBoard/UnlocatedKanaList";
+import { kanaChangeStyle } from "@/games/kotoba-ate/ui/board/kana-change-motion";
+import { listUnlocatedKanaViews } from "@/games/kotoba-ate/ui/board/list-unlocated-kana-views";
 import {
-  BOARD_FRAME_WIDTH,
-  boardFrameStyle,
-  FLAP_ASPECT_RATIO,
-  getBoardFrameHeight,
-} from "@/games/kotoba-ate/ui/board/board-frame";
-import type { KotobaAteBoardNotice } from "@/games/kotoba-ate/ui/board/board-notice";
-import { AnswerSpellingPlate } from "@/games/kotoba-ate/ui/board/KotobaAteBoard/AnswerSpellingPlate";
-import { KotobaAteWordRow } from "@/games/kotoba-ate/ui/board/KotobaAteBoard/KotobaAteWordRow";
-import {
-  liftRejectedFlaps,
-  listRejectedFlaps,
-} from "@/games/kotoba-ate/ui/board/lift-rejected-flaps";
-import { describeKotobaAteKana } from "@/games/kotoba-ate/ui/mark-names";
+  type KotobaAteWordReveal,
+  listRevealedKotobaAteWords,
+} from "@/games/kotoba-ate/ui/board/use-word-reveal";
+import { listKotobaAteWordSlotViews } from "@/games/kotoba-ate/ui/board/word-slot-view";
+import { kotobaAteSceneColorClassName } from "@/games/kotoba-ate/ui/scene-colors";
+import { MOTION_EASING, playRejectionShake } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 export type KotobaAteBoardFigure = {
-  firstRowIndex: number;
-  rowCount: number;
-  flapHeight: string;
-  showsNotice: boolean;
+  /** 前の言葉を、この数まで縮めずに並べられる高さを取る。 */
+  rowCapacity?: number;
   spotlighting?: boolean;
-  renderFlapOverlay?: (rowIndex: number, kanaIndex: number) => ReactNode;
+  /** 今の言葉は、前の言葉のいちばん下の次の行として渡す。 */
+  renderKanaOverlay?: (rowIndex: number, kanaIndex: number) => ReactNode;
 };
 
 type KotobaAteBoardProps = {
   markedWords: readonly KotobaAteMarkedWord[];
-  latestWordRevealed: boolean;
-  draft: string;
+  reveal: KotobaAteWordReveal;
+  draft: KotobaAteDraft;
   pendingRomaji: string;
   interactionDisabled: boolean;
   operation: KotobaAteOperation | null;
-  notice: KotobaAteBoardNotice | null;
+  notice: string | null;
   clearedAnswerSpelling: string | null;
+  onPressSlot: (index: number) => void;
+  onPressUnlocatedKana: (kana: KotobaAteKana) => void;
   figure?: KotobaAteBoardFigure;
 };
 
-const rowCount = KOTOBA_ATE_GUESS_LIMIT + 1;
+const PLAY_ROW_CAPACITY = 5;
 
-const playFlapHeight = `min((100cqw - ${BOARD_FRAME_WIDTH}) / ${KOTOBA_ATE_WORD_LENGTH * FLAP_ASPECT_RATIO}, (100cqh - ${getBoardFrameHeight(rowCount, true)}) / ${rowCount})`;
+const REJECTION_SHAKE_MS = 240;
+const rejectionShakeKeyframes: Keyframe[] = [
+  { transform: "translateX(0)" },
+  { transform: "translateX(-4px)", offset: 0.25 },
+  { transform: "translateX(4px)", offset: 0.75 },
+  { transform: "translateX(0)" },
+];
 
-function getBoardStyle(figure: KotobaAteBoardFigure | undefined) {
+function getBoardStyle(rowCount: number, rowCapacity: number): CSSProperties {
   return {
-    ...boardFrameStyle,
-    "--flap-height": figure?.flapHeight ?? playFlapHeight,
-    "--flap-width": `min(var(--flap-height) * ${FLAP_ASPECT_RATIO}, (100cqw - ${BOARD_FRAME_WIDTH}) / ${KOTOBA_ATE_WORD_LENGTH})`,
+    ...kanaChangeStyle,
+    ...getTutorialSpotlightAreaColorStyle("var(--kotoba-ground)"),
+    "--cell": "min(23cqw, 26cqh)",
+    "--word-height": "calc(var(--cell) * 1.12)",
+    "--status-height": "clamp(1.75rem, 8cqh, 2.125rem)",
+    "--unlocated-height": "min(13cqh, 3.75rem)",
+    "--note-height": `min((100cqh - var(--word-height) - var(--status-height) - var(--unlocated-height)) / ${Math.max(rowCount, rowCapacity)}, 2.875rem)`,
   } as CSSProperties;
 }
 
-const rowIndexes = Array.from({ length: rowCount }, (_, index) => index);
-
-function getRowName(rowIndex: number): string {
-  return rowIndex === 0 ? "最初の言葉" : `${rowIndex}回目`;
-}
-
-function describeLatestWord(
-  markedWords: readonly KotobaAteMarkedWord[],
-): string {
-  const latest = markedWords.at(-1);
-  if (latest === undefined || markedWords.length === 1) {
-    return "";
-  }
-  return [
-    getRowName(markedWords.length - 1),
-    ...Array.from(latest.word, (kana, index) =>
-      describeKotobaAteKana(kana, latest.marks[index]),
-    ),
-  ].join("。");
-}
-
+/** 置いた枠（`container-type: size`）の大きさに合わせて、前の言葉と今の言葉を下から積む。 */
 export function KotobaAteBoard({
   markedWords,
-  latestWordRevealed,
+  reveal,
   draft,
   pendingRomaji,
   interactionDisabled,
   operation,
   notice,
   clearedAnswerSpelling,
+  onPressSlot,
+  onPressUnlocatedKana,
   figure,
 }: KotobaAteBoardProps) {
-  const firstRowIndex = figure?.firstRowIndex ?? 0;
-  const shownRowCount = figure?.rowCount ?? rowCount;
-  const rowRefs = useRef<(HTMLElement | null)[]>([]);
+  const cleared = clearedAnswerSpelling !== null;
+  const wordRef = useRef<HTMLDivElement>(null);
   const rejectedId = operation?.type === "rejected" ? operation.id : null;
-  // 開き直したプレイから戻した知らせでは、板を動かし直さない。
-  const liftedIdRef = useRef(rejectedId);
-
-  const lift = useEffectEvent(function liftForRejection() {
-    if (operation?.type === "rejected") {
-      liftRejectedFlaps(
-        rowRefs.current,
-        listRejectedFlaps(
-          operation.reason,
-          draft,
-          markedWords,
-          KOTOBA_ATE_WORD_LENGTH,
-        ),
-        operation.reason,
-      );
-    }
-  });
+  // 開き直したプレイから戻した知らせでは、言葉を揺らし直さない。
+  const shakenIdRef = useRef(rejectedId);
 
   useLayoutEffect(() => {
-    if (rejectedId !== null && liftedIdRef.current !== rejectedId) {
-      lift();
+    if (rejectedId !== null && shakenIdRef.current !== rejectedId) {
+      playRejectionShake(wordRef.current, rejectionShakeKeyframes, {
+        durationMs: REJECTION_SHAKE_MS,
+        easing: MOTION_EASING.standard,
+      });
     }
-    liftedIdRef.current = rejectedId;
+    shakenIdRef.current = rejectedId;
   }, [rejectedId]);
 
   return (
     <div
       role="group"
       aria-label="盤面"
-      style={getBoardStyle(figure)}
+      style={getBoardStyle(
+        markedWords.length,
+        figure?.rowCapacity ?? PLAY_ROW_CAPACITY,
+      )}
       {...(figure?.spotlighting && {
         [TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE]: "",
       })}
-      className="flex w-fit flex-col gap-(--flap-gap) rounded-md bg-[#17191c] p-(--board-padding) [--word-width:calc(var(--board-columns)*(var(--flap-width)+var(--flap-gap))-var(--flap-gap))]"
+      className={cn(
+        kotobaAteSceneColorClassName,
+        "flex size-full flex-col items-center justify-end rounded-md font-sans",
+      )}
     >
-      <div className="relative flex flex-col gap-(--flap-gap)">
-        {rowIndexes
-          .slice(firstRowIndex, firstRowIndex + shownRowCount)
-          .map((rowIndex) => {
-            const markedWord = markedWords[rowIndex];
-            const isInputRow =
-              !interactionDisabled && rowIndex === markedWords.length;
-            return (
-              <div
-                key={rowIndex}
-                className="flex items-center gap-(--flap-gap)"
-              >
-                <span
-                  aria-hidden="true"
-                  className={cn(
-                    "w-(--label-width) text-center font-sans text-[0.75rem] tabular-nums",
-                    figure === undefined && "lg:landscape:text-[0.875rem]",
-                    isInputRow ? "text-[#f4f1e8]" : "text-[#9aa0a8]",
-                  )}
-                >
-                  {rowIndex === 0 ? "" : `${rowIndex}回`}
-                </span>
-                <KotobaAteWordRow
-                  ref={(row) => {
-                    rowRefs.current[rowIndex] = row;
-                  }}
-                  name={getRowName(rowIndex)}
-                  word={markedWord?.word ?? (isInputRow ? draft : "")}
-                  marks={markedWord?.marks}
-                  pendingRomaji={isInputRow ? pendingRomaji : ""}
-                  acceptsInput={isInputRow}
-                  renderOverlay={(kanaIndex) =>
-                    figure?.renderFlapOverlay?.(rowIndex, kanaIndex)
-                  }
-                  isAnswer={
-                    clearedAnswerSpelling !== null &&
-                    rowIndex === markedWords.length - 1
-                  }
-                />
-                <span className="w-(--label-width)" />
-              </div>
-            );
+      <PreviousWords
+        markedWords={markedWords}
+        reveal={reveal}
+        cleared={cleared}
+        renderKanaOverlay={figure?.renderKanaOverlay}
+      />
+      <UnlocatedKanaList
+        kanaViews={listUnlocatedKanaViews(
+          listKotobaAteUnlocatedKana(
+            listRevealedKotobaAteWords(markedWords, reveal),
+          ),
+          draft.placed,
+        )}
+        disabled={interactionDisabled}
+        cleared={cleared}
+        onPress={onPressUnlocatedKana}
+      />
+      {cleared ? (
+        <ClearedWord
+          word={markedWords.at(-1)?.word ?? ""}
+          spelling={clearedAnswerSpelling}
+        />
+      ) : (
+        <CurrentWord
+          ref={wordRef}
+          slotViews={listKotobaAteWordSlotViews({
+            markedWords,
+            reveal,
+            draft,
+            pendingRomaji,
+            acceptsInput: !interactionDisabled,
           })}
-        {clearedAnswerSpelling === null ? null : (
-          <AnswerSpellingPlate
-            spelling={clearedAnswerSpelling}
-            answerRowIndex={markedWords.length - 1 - firstRowIndex}
-            boardRowCount={shownRowCount}
-          />
-        )}
-      </div>
-      <p
-        role="status"
-        aria-label="お知らせ"
-        className={cn(
-          "flex h-(--notice-height) items-center justify-center whitespace-nowrap font-bold font-sans text-[#f4f1e8] text-[0.9375rem] leading-none",
-          figure === undefined && "lg:landscape:text-[1.125rem]",
-          figure?.showsNotice === false && "sr-only",
-        )}
-      >
-        {notice ? (
-          <span
-            className={cn(notice.conveyedByMotion && "motion-safe:sr-only")}
-          >
-            {notice.text}
-          </span>
-        ) : (
-          <span className="sr-only">
-            {latestWordRevealed ? describeLatestWord(markedWords) : ""}
-          </span>
-        )}
-      </p>
+          disabled={interactionDisabled}
+          onPressSlot={onPressSlot}
+          renderSlotOverlay={(index) =>
+            figure?.renderKanaOverlay?.(markedWords.length, index)
+          }
+        />
+      )}
+      <BoardStatus
+        guessesLeft={KOTOBA_ATE_GUESS_LIMIT - (markedWords.length - 1)}
+        notice={notice}
+        noticeId={operation?.id ?? null}
+        cleared={cleared}
+      />
     </div>
   );
 }

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import type { KotobaAteKana } from "@/games/kotoba-ate/puzzle/kana";
-import { keyFocusClassNames } from "@/games/kotoba-ate/ui/keyboard/KotobaAteKeyboard/key-focus";
+import { keyFocusClassName } from "@/games/kotoba-ate/ui/keyboard/key-focus";
 import {
   type KeyPressTiming,
   useTimedPressHandlers,
@@ -33,10 +33,10 @@ export function KanaRowTab({
       aria-pressed={selected}
       className={cn(
         "relative h-10.5 min-w-0 touch-manipulation select-none rounded-[5px] font-sans font-semibold text-[1.0625rem] leading-none",
-        keyFocusClassNames.light,
+        keyFocusClassName,
         selected
-          ? "bg-[#fbfaf6] text-[#23262b] shadow-[0_1px_2px_#0003]"
-          : "text-[#55595f]",
+          ? "bg-(--kotoba-key) text-(--kotoba-key-ink)"
+          : "text-(--kotoba-meta)",
       )}
       {...pressHandlers}
     >

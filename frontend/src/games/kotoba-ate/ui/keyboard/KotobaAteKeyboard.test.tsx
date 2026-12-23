@@ -40,11 +40,12 @@ function renderKeyboard(
           ["ば", "elsewhere"],
         ])
       }
-      draft=""
+      changeableKana={null}
       erasable
       complete={false}
       interactionDisabled={false}
       ended={false}
+      cleared={false}
       onPressKana={onPressKana}
       onChangeForm={onChangeForm}
       onErase={onErase}
@@ -277,14 +278,14 @@ describe("KotobaAteKeyboard", () => {
   });
 
   describe.each([
-    ["は", null, 1],
-    ["な", "true", 0],
-    ["", "true", 0],
+    ["「は」の", "は", null, 1],
+    ["「な」の", "な", "true", 0],
+    ["無い", null, "true", 0],
   ])(
-    "入力中の最後の文字が「%s」の場合",
-    (draft, expectedDisabled, expectedCalls) => {
+    "形を変える文字が%s場合",
+    (_, changeableKana, expectedDisabled, expectedCalls) => {
       beforeEach(() => {
-        renderKeyboard({ draft });
+        renderKeyboard({ changeableKana });
       });
 
       test("形を変えられるかを伝え、変えられるだけ受けること", () => {
@@ -315,7 +316,7 @@ describe("KotobaAteKeyboard", () => {
 
   describe("入力を止めている場合", () => {
     beforeEach(() => {
-      renderKeyboard({ draft: "かきくけ", interactionDisabled: true });
+      renderKeyboard({ interactionDisabled: true });
     });
 
     test.each([/^あ$/, /^か行$/, /^消す$/, /^決定$/])(
@@ -338,7 +339,7 @@ describe("KotobaAteKeyboard", () => {
   describe("「消す」を押し続けた場合", () => {
     beforeEach(() => {
       vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
-      renderKeyboard({ draft: "かきく" });
+      renderKeyboard();
       fireEvent.pointerDown(getKey(/^消す$/), {
         pointerId: 1,
         pointerType: "touch",

@@ -4,6 +4,10 @@ import { decodeKotobaAteAcceptedWords } from "@/games/kotoba-ate/problem/accepte
 import { kotobaAteTutorialWords } from "@/games/kotoba-ate/problem/guide-examples";
 import { assertKotobaAteProblem } from "@/games/kotoba-ate/problem/problem";
 import {
+  createKotobaAteDraft,
+  type KotobaAteSlots,
+} from "@/games/kotoba-ate/puzzle/draft";
+import {
   isKotobaAteSolved,
   markKotobaAteWord,
 } from "@/games/kotoba-ate/puzzle/rules";
@@ -56,6 +60,32 @@ function listCluesOf(words: readonly string[]) {
       marks: markKotobaAteWord(word, problem.answer),
     })),
   );
+}
+
+function toSlots(word: string): KotobaAteSlots {
+  return createKotobaAteDraft(word).placed;
+}
+
+/** 場所まで分かった文字の上にも置いた言葉を、決定する。 */
+function submitWord(progress: Progress, word: string): Progress {
+  const { boardState } = progress;
+  return perform(
+    {
+      ...progress,
+      boardState: {
+        ...boardState,
+        puzzleState: {
+          ...boardState.puzzleState,
+          draft: createKotobaAteDraft(word),
+        },
+      },
+    },
+    { type: "submit" },
+  );
+}
+
+function readDraft({ boardState }: Progress): string {
+  return boardState.puzzleState.draft.placed.join("");
 }
 
 function toAction(key: KotobaAteTutorialKey): KotobaAteTutorialAction {
@@ -159,7 +189,7 @@ describe("手を引く手順", () => {
       (ruleId) => [
         ruleId,
         new Set(
-          findStep(ruleId).reasonFlaps.map(
+          findStep(ruleId).reasonPlaces.map(
             ({ kanaIndex }) => openerMarks[kanaIndex],
           ),
         ),
@@ -207,14 +237,14 @@ describe("手を引く手順", () => {
         earned.push(introducedRuleId);
         const clues = listCluesOf([problem.opener]);
         const earnedClues = clues.filter(({ mark }) => earned.includes(mark));
-        const { draft } = reachStep(stepIndex).boardState.puzzleState;
+        const typedText = guidedWord.slice(0, stepIndex);
         return [
           cuedKeys
             .flatMap((key) => (key.type === "kana" ? [key.kana] : []))
             .filter((character) =>
               introducedRuleId === "absent"
                 ? !earnedClues.some((clue) =>
-                    contradicts(clue, draft + character),
+                    contradicts(clue, toSlots(typedText + character)),
                   )
                 : clues.some(
                     ({ mark, kana: marked }) =>
@@ -232,8 +262,8 @@ describe("手を引く手順", () => {
   test.each([
     [1, "ま", "「ま」は\n橙の丸の文字ではありません"],
     [1, "な", "「な」は\n橙の丸の文字ではありません"],
-    [2, "ま", "3文字目には\n青い「な」が入ります"],
-    [2, "か", "3文字目には\n青い「な」が入ります"],
+    [2, "ま", "「ま」は\n青い文字ではありません"],
+    [2, "か", "「か」は4文字目で橙の丸が付いたので\nほかの場所に入ります"],
     [3, "ま", "「ま」は暗いので\n答えに入っていません"],
     [3, "か", "「か」は4文字目で橙の丸が付いたので\nほかの場所に入ります"],
   ])(
@@ -274,7 +304,7 @@ describe("読みを使わせる手順", () => {
       [problem.opener],
       [guidedWord],
       [problem.opener, guidedWord],
-    ].map((words) => listOpenPositions(listCluesOf(words), "か", ""));
+    ].map((words) => listOpenPositions(listCluesOf(words), "か", toSlots("")));
 
     expect(step.cuedKeys).toEqual([]);
     expect(step.answer).toEqual({ type: "kana", kana: "か" });
@@ -311,8 +341,8 @@ describe("手を離した後", () => {
   test("最後の手順と同じ読みを使うと、次の橙の丸の文字の場所も1つに決まること", () => {
     const clues = listCluesOf([problem.opener, guidedWord]);
 
-    const before = listOpenPositions(clues, "み", "");
-    const after = listOpenPositions(clues, "み", handOffState.draft);
+    const before = listOpenPositions(clues, "み", toSlots(""));
+    const after = listOpenPositions(clues, "み", handOffState.draft.placed);
 
     expect(before).toEqual([0, 1]);
     expect(after).toEqual([1]);
@@ -338,17 +368,7 @@ describe("手を離した後", () => {
 
   test("答えのほかの言葉を決定すると、どれにも色に合わないわけを返すこと", () => {
     const unexplained = [...acceptedWords].filter((word) => {
-      const { violated } = performTutorialAction(
-        kotobaAteTutorial,
-        {
-          ...freeProgress,
-          boardState: {
-            ...freeProgress.boardState,
-            puzzleState: { guesses: [guidedWord], draft: word },
-          },
-        },
-        { type: "submit", acceptedWords },
-      );
+      const { violated } = submitWord(freeProgress, word);
       return !violated;
     });
 
@@ -371,7 +391,7 @@ describe("手を離した後", () => {
   ])(
     "色に合わない「%s」は、本番と同じに入れてから、合わないわけを返すこと",
     (word, headline) => {
-      const after = perform(freeProgress, erase, ...kana(word), submit);
+      const after = submitWord(freeProgress, word);
 
       expect(after.boardState.puzzleState.guesses.at(-1)).toBe(word);
       expect(readHeadline(after)).toBe(headline);
@@ -397,7 +417,7 @@ describe("手を離した後", () => {
       ...kana("か"),
     );
 
-    expect(after.boardState.puzzleState.draft).toBe("か");
+    expect(readDraft(after)).toBe("か");
   });
 
   test("辞書に無い言葉の後に次の文字を打ち始めると、前の言葉が消えること", () => {
@@ -407,7 +427,7 @@ describe("手を離した後", () => {
       type: "makeRoom",
     });
 
-    expect(after.boardState.puzzleState.draft).toBe("");
+    expect(readDraft(after)).toBe("");
     expect(after.violated).toBe(false);
   });
 
@@ -419,15 +439,12 @@ describe("手を離した後", () => {
     });
 
     expect(readHeadline(after)).toBe("もう4文字入っています");
-    expect(after.boardState.puzzleState.draft).toBe("かみなり");
+    expect(readDraft(after)).toBe("かみり");
   });
 
   test("回数を使い切ると、入れた言葉を残して手を止め、その後で手を離した所へ戻ること", () => {
     const words = ["かみとり", "かみきり", "かみそり", "かみより", "かみわり"];
-    const after = words.reduce(
-      (progress, word) => perform(progress, erase, ...kana(word), submit),
-      freeProgress,
-    );
+    const after = words.reduce(submitWord, freeProgress);
     const pressed = perform(after, ...kana("か"));
     const returned = performTutorialAction(kotobaAteTutorial, after, {
       type: "returnToHandOff",
@@ -447,14 +464,16 @@ describe("findKotobaAteTutorialHint", () => {
     const { boardState } = reachStep(steps.length);
     return findKotobaAteTutorialHint({
       ...boardState,
-      puzzleState: { ...boardState.puzzleState, draft },
+      puzzleState: {
+        ...boardState.puzzleState,
+        draft: createKotobaAteDraft(draft),
+      },
     });
   }
 
   test.each([
     ["か", "橙の丸の「み」は\n答えのどこかに入ります", null],
-    ["かみ", "青い文字は場所も合っています", null],
-    ["かみな", "上の言葉の色を手がかりに\nまだ出ていない文字を足します", null],
+    ["かみ", "上の言葉の色を手がかりに\nまだ出ていない文字を足します", null],
     ["かみなり", "4文字そろいました", { type: "submit" }],
     ["かま", "「ま」は暗いので\n答えに入っていません", { type: "erase" }],
     [
@@ -470,9 +489,9 @@ describe("findKotobaAteTutorialHint", () => {
   });
 
   test("色を示すヒントは、その色の文字を決め手にすること", () => {
-    const { reasonFlaps } = hintAfter("か");
+    const { reasonPlaces } = hintAfter("か");
 
-    expect(reasonFlaps).toEqual([{ rowIndex: 1, kanaIndex: 3 }]);
+    expect(reasonPlaces).toEqual([{ rowIndex: 1, kanaIndex: 3 }]);
   });
 
   test("辞書に無いと断られた後は、同じ言葉の「決定」ではなく「消す」を示すこと", () => {
@@ -490,11 +509,6 @@ describe("findKotobaAteTutorialHint", () => {
 
   test.each([
     [
-      "かみ",
-      ["かみそり", "かみとり", "かみきり"],
-      "青い「な」を\n同じ3文字目に入れます",
-    ],
-    [
       "か",
       ["かくなり", "かいない", "かいなん"],
       "橙の丸が付いた4文字目とは\n違う場所に入れます",
@@ -506,7 +520,10 @@ describe("findKotobaAteTutorialHint", () => {
 
       const hint = findKotobaAteTutorialHint({
         ...boardState,
-        puzzleState: { guesses: [guidedWord, ...guesses], draft },
+        puzzleState: {
+          guesses: [guidedWord, ...guesses],
+          draft: createKotobaAteDraft(draft),
+        },
       });
 
       expect(hint.message.detail).toBe(detail);

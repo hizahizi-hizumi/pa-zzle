@@ -60,7 +60,7 @@ export function KanaRowPicker({
       <div
         role="group"
         aria-label="行"
-        className="relative grid grid-cols-10 gap-0.5 rounded-[6px] bg-[#d3d0c5] p-[3px]"
+        className="relative grid grid-cols-10 gap-0.5 rounded-[6px] bg-(--kotoba-key-base) p-[3px]"
       >
         {kotobaAteKeyColumns.map(([top], rowIndex) => (
           <KanaRowTab
@@ -77,11 +77,7 @@ export function KanaRowPicker({
         ))}
         {renderHint(({ type }) => type === "every-row")}
       </div>
-      <div
-        data-ka-row
-        className="grid h-13.5 grid-cols-5"
-        style={{ columnGap: KANA_GAP }}
-      >
+      <div className="grid h-13.5 grid-cols-5" style={{ columnGap: KANA_GAP }}>
         {kotobaAteKeyColumns[selectedRowIndex]!.map((kana, position) =>
           kana === null ? null : (
             <div
@@ -95,15 +91,13 @@ export function KanaRowPicker({
                 disabled={disabled}
                 onPress={onPressKana}
                 pressTiming={pressTiming}
-                ground="light"
-                className="flex items-center justify-center gap-1 @max-[20.5rem]:gap-0.5 rounded-[6px] bg-[#fbfaf6] shadow-[0_1px_0_#a9a69c] active:brightness-90"
+                className="flex items-center justify-center gap-1 @max-[20.5rem]:gap-0.5 rounded-[6px] bg-(--kotoba-key) active:brightness-90"
               >
                 {/* 幅の狭い端末では、塗った色がキーの縁に着かないよう縮める。 */}
                 <KanaGlyph
                   kana={kana}
                   mark={kanaMarks.get(kana)}
-                  ground="light"
-                  className="size-8.5 @max-[20.5rem]:size-7.5 font-bold text-[1.4375rem]"
+                  className="size-8.5 @max-[20.5rem]:size-7.5 text-[1.4375rem]"
                 />
                 {getKotobaAteKanaForms(kana).length > 1 ? (
                   <span className="grid gap-0.5">
@@ -114,11 +108,7 @@ export function KanaRowPicker({
                           key={form}
                           kana={form}
                           mark={kanaMarks.get(form)}
-                          ground="light"
-                          className={cn(
-                            "size-4.5 font-semibold text-[0.8125rem]",
-                            !kanaMarks.has(form) && "text-[#62666d]",
-                          )}
+                          className="size-4.5 text-[0.8125rem]"
                         />
                       ))}
                   </span>

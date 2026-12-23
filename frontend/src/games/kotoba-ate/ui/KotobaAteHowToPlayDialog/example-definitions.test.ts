@@ -10,6 +10,7 @@ import {
   isKotobaAteSolved,
   KOTOBA_ATE_GUESS_LIMIT,
   markKotobaAteWord,
+  readKotobaAteDraftWord,
 } from "@/games/kotoba-ate/puzzle/rules";
 import { isKotobaAteWord } from "@/games/kotoba-ate/puzzle/word";
 import {
@@ -49,9 +50,12 @@ function listSubmittedWords(
   const submitted: string[] = [];
   let state = createTouchableExampleState(example);
   for (const [index, step] of example.steps.entries()) {
-    const { draft } = state.session.puzzleState;
-    if (step.type === "submit" && isKotobaAteWord(draft)) {
-      submitted.push(draft);
+    const word = readKotobaAteDraftWord(
+      example.problem,
+      state.session.puzzleState,
+    );
+    if (step.type === "submit" && word !== null) {
+      submitted.push(word);
     }
     state = pressExampleKey(
       state,
@@ -159,7 +163,6 @@ describe("goalFigure", () => {
   test("本番の回数の中で答えに着くこと", () => {
     const solved = isKotobaAteSolved(goalFigure.problem, {
       guesses: goalFigure.guesses,
-      draft: "",
     });
 
     expect(solved).toBe(true);
@@ -173,7 +176,6 @@ describe("exhaustedFigure", () => {
   test("本番の判定で回数切れになること", () => {
     const exhausted = isKotobaAteExhausted(exhaustedFigure.problem, {
       guesses: exhaustedFigure.guesses,
-      draft: "",
     });
 
     expect(exhausted).toBe(true);

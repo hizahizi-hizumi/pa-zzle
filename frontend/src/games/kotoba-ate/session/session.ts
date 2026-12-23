@@ -2,6 +2,7 @@ import {
   assertKotobaAteProblem,
   type KotobaAteProblem,
 } from "@/games/kotoba-ate/problem/problem";
+import type { KotobaAteKana } from "@/games/kotoba-ate/puzzle/kana";
 import {
   findKotobaAteDraftRejection,
   isKotobaAteExhausted,
@@ -13,10 +14,11 @@ import {
   type KotobaAteState,
 } from "@/games/kotoba-ate/puzzle/state";
 import {
-  appendKotobaAteKana,
-  changeLastKotobaAteKanaForm,
+  changeKotobaAteKanaForm,
+  chooseKotobaAteSlot,
   clearKotobaAteDraft,
   eraseKotobaAteKana,
+  placeKotobaAteKana,
   submitKotobaAteDraft,
 } from "@/games/kotoba-ate/puzzle/transitions";
 import type { KotobaAteAcceptedWords } from "@/games/kotoba-ate/puzzle/word";
@@ -79,11 +81,14 @@ function editDraft(
     : { ...session, puzzleState };
 }
 
-export function appendKotobaAteSessionKana(
+/** 文字の入る場所が無ければ、同じ session を返す。 */
+export function placeKotobaAteSessionKana(
   session: KotobaAteSession,
-  kana: string,
+  kana: KotobaAteKana,
 ): KotobaAteSession {
-  return editDraft(session, (state) => appendKotobaAteKana(state, kana));
+  return editDraft(session, (state) =>
+    placeKotobaAteKana(session.problem, state, kana),
+  );
 }
 
 export function eraseKotobaAteSessionKana(
@@ -98,10 +103,17 @@ export function clearKotobaAteSessionDraft(
   return editDraft(session, clearKotobaAteDraft);
 }
 
-export function changeLastKotobaAteSessionKanaForm(
+export function changeKotobaAteSessionKanaForm(
   session: KotobaAteSession,
 ): KotobaAteSession {
-  return editDraft(session, changeLastKotobaAteKanaForm);
+  return editDraft(session, changeKotobaAteKanaForm);
+}
+
+export function chooseKotobaAteSessionSlot(
+  session: KotobaAteSession,
+  index: number,
+): KotobaAteSession {
+  return editDraft(session, (state) => chooseKotobaAteSlot(state, index));
 }
 
 export function submitKotobaAteSessionDraft(
@@ -122,7 +134,7 @@ export function submitKotobaAteSessionDraft(
     return { session, rejection };
   }
 
-  const puzzleState = submitKotobaAteDraft(session.puzzleState);
+  const puzzleState = submitKotobaAteDraft(problem, session.puzzleState);
   const submitted = { ...session, puzzleState };
   if (isKotobaAteSolved(problem, puzzleState)) {
     return {

@@ -4,13 +4,18 @@ import type { KotobaAteDifficulty } from "@/games/kotoba-ate/difficulty";
 import { KOTOBA_ATE_DISPLAY_NAME } from "@/games/kotoba-ate/display-name";
 import type { KotobaAteOperation } from "@/games/kotoba-ate/play/kotoba-ate-play-state";
 import type { KotobaAteResult } from "@/games/kotoba-ate/play/use-kotoba-ate-play";
+import {
+  getChangeableKotobaAteKana,
+  type KotobaAteDraft,
+} from "@/games/kotoba-ate/puzzle/draft";
 import type { KotobaAteKana } from "@/games/kotoba-ate/puzzle/kana";
-import type { KotobaAteMarkedWord } from "@/games/kotoba-ate/puzzle/rules";
+import {
+  type KotobaAteMarkedWord,
+  listKotobaAteKnownKana,
+} from "@/games/kotoba-ate/puzzle/rules";
 import { getKotobaAteBoardNotice } from "@/games/kotoba-ate/ui/board/board-notice";
-import { REVEAL_SETTLED_MS } from "@/games/kotoba-ate/ui/board/board-timing";
 import { KotobaAteClearAnimation } from "@/games/kotoba-ate/ui/board/clear/KotobaAteClearAnimation";
 import { KotobaAteBoard } from "@/games/kotoba-ate/ui/board/KotobaAteBoard";
-import { useRevealedKanaMarks } from "@/games/kotoba-ate/ui/board/use-revealed-kana-marks";
 import { KotobaAteGround } from "@/games/kotoba-ate/ui/KotobaAteGround";
 import { KotobaAteKeyboard } from "@/games/kotoba-ate/ui/keyboard/KotobaAteKeyboard";
 import {
@@ -18,10 +23,8 @@ import {
   kotobaAteKeyColumns,
 } from "@/games/kotoba-ate/ui/keyboard/key-layout";
 import { useKotobaAteInput } from "@/games/kotoba-ate/ui/keyboard/use-kotoba-ate-input";
-import { ConceptSwitch } from "@/games/kotoba-ate/ui/prototype/ConceptSwitch";
-import { usePalette } from "@/games/kotoba-ate/ui/prototype/concept";
-import { RecallPlay } from "@/games/kotoba-ate/ui/prototype/RecallPlay";
 import { KotobaAteResultScreen } from "@/games/kotoba-ate/ui/result/KotobaAteResultScreen";
+import { useKotobaAteReply } from "@/games/kotoba-ate/ui/use-kotoba-ate-reply";
 import { useKotobaAteSoundEffects } from "@/games/kotoba-ate/ui/use-kotoba-ate-sound-effects";
 import type { GamePlayScreenProps } from "@/games/play";
 
@@ -30,7 +33,7 @@ export type KotobaAtePlayProps = GamePlayScreenProps<
   KotobaAteResult
 > & {
   markedWords: readonly KotobaAteMarkedWord[];
-  draft: string;
+  draft: KotobaAteDraft;
   exhausted: boolean;
   answerSpelling: string;
   operation: KotobaAteOperation | null;
@@ -40,21 +43,16 @@ export type KotobaAtePlayProps = GamePlayScreenProps<
   selectedRowKana: KotobaAteKana;
   onSelectRow: (rowKana: KotobaAteKana) => void;
   onPrepareForKana: () => void;
-  onAppendKana: (kana: string) => void;
+  onPlaceKana: (kana: string) => void;
   onEraseKana: () => void;
-  onChangeLastKanaForm: () => void;
+  onChangeKanaForm: () => void;
+  onChooseSlot: (index: number) => void;
   onSubmitDraft: () => void;
+  onSubmitUnfinishedDraft: () => void;
+  onReplyShown: () => void;
 };
 
-export function KotobaAtePlay(props: KotobaAtePlayProps) {
-  return usePalette() === "now" ? (
-    <CurrentPlay {...props} />
-  ) : (
-    <RecallPlay {...props} />
-  );
-}
-
-function CurrentPlay({
+export function KotobaAtePlay({
   difficulty,
   progress,
   elapsedMs,
@@ -71,10 +69,13 @@ function CurrentPlay({
   selectedRowKana,
   onSelectRow,
   onPrepareForKana,
-  onAppendKana,
+  onPlaceKana,
   onEraseKana,
-  onChangeLastKanaForm,
+  onChangeKanaForm,
+  onChooseSlot,
   onSubmitDraft,
+  onSubmitUnfinishedDraft,
+  onReplyShown,
   onReplay,
   onClearAnimationComplete,
   onStartNewProblem,
@@ -85,28 +86,49 @@ function CurrentPlay({
   renderSettingsDialog,
 }: KotobaAtePlayProps) {
   const playAreaRef = useRef<HTMLElement>(null);
-  const interactionDisabled = progress !== "playing" || exhausted;
-  const { reveal, kanaMarks } = useRevealedKanaMarks(
+  const { reveal, finishReveal, kanaMarks } = useKotobaAteReply({
     markedWords,
-    latestSubmissionId,
-  );
+    submissionId: latestSubmissionId,
+    operation,
+    onShown: onReplyShown,
+  });
+  // 最後の1回で外れたことを、返事より先に、止まった入力で知らせない。
   const ended = exhausted && reveal.settled;
+  const interactionDisabled = progress !== "playing" || ended;
+  const cleared = progress !== "playing";
   useKotobaAteSoundEffects(operation, progress);
   const input = useKotobaAteInput({
     draft,
+    knownKana: listKotobaAteKnownKana(markedWords),
     draftReplaceable,
     disabled: interactionDisabled,
     keyboardAreaRef: playAreaRef,
+    onStartInput: finishReveal,
     onPrepareForKana,
-    onAppendKana,
+    onPlaceKana,
     onEraseKana,
-    onChangeLastKanaForm,
-    onSubmit: onSubmitDraft,
+    onChangeKanaForm,
+    onSubmit: reveal.settled ? onSubmitDraft : finishReveal,
+    onSubmitUnfinished: onSubmitUnfinishedDraft,
   });
+
+  function pressSlot(index: number) {
+    if (!reveal.settled) {
+      finishReveal();
+      return;
+    }
+    input.discardPending();
+    onChooseSlot(index);
+  }
 
   function handleReplay() {
     input.discardPending();
     onReplay();
+  }
+
+  function handleStartNewProblem() {
+    input.discardPending();
+    onStartNewProblem();
   }
 
   return (
@@ -118,7 +140,7 @@ function CurrentPlay({
       background={<KotobaAteGround />}
       metrics={[{ type: "elapsed-time", elapsedMs }]}
       onReplay={handleReplay}
-      onStartNewProblem={onStartNewProblem}
+      onStartNewProblem={handleStartNewProblem}
       onOpenGameHome={onOpenGameHome}
       onBackToAppHome={onBackToAppHome}
       onOpenHowToPlay={onOpenHowToPlay}
@@ -129,25 +151,22 @@ function CurrentPlay({
           difficulty={difficulty}
           result={clearedResult}
           recordFeedback={recordFeedback}
-          onReplay={onReplay}
-          onStartNewProblem={onStartNewProblem}
+          onReplay={handleReplay}
+          onStartNewProblem={handleStartNewProblem}
           onOpenGameHome={onOpenGameHome}
           onOpenDiagnostics={onOpenDiagnostics}
         />
       )}
     >
-      <ConceptSwitch />
-      {/* 広い画面の main の縦横比は、高さいっぱいの盤面の縦横比に合わせる。 */}
-      <div className="flex min-h-0 flex-1 flex-col sm:landscape:flex-row sm:landscape:items-center sm:landscape:justify-center sm:landscape:gap-4 sm:landscape:px-4 sm:landscape:pb-2 lg:landscape:mx-auto lg:landscape:mb-6 lg:landscape:w-fit lg:landscape:max-w-[calc(100%-4rem)] lg:landscape:gap-2 lg:landscape:rounded-md lg:landscape:bg-[#17191c] lg:landscape:py-0 lg:landscape:pr-6 lg:landscape:pl-0">
-        <main className="flex min-h-0 flex-1 items-center justify-center px-3 [container-type:size] sm:landscape:aspect-[24/25] sm:landscape:h-full sm:landscape:min-w-0 sm:landscape:flex-[0_1_auto] sm:landscape:px-0">
-          <KotobaAteClearAnimation
-            active={progress === "clearing"}
-            startDelayMs={REVEAL_SETTLED_MS}
-            onComplete={onClearAnimationComplete}
-          >
+      <KotobaAteClearAnimation
+        active={progress === "clearing"}
+        onComplete={onClearAnimationComplete}
+      >
+        <div className="flex min-h-0 flex-1 flex-col lg:landscape:flex-row lg:landscape:items-center lg:landscape:justify-center lg:landscape:gap-10 lg:landscape:px-8 lg:landscape:pb-6">
+          <main className="mx-3 min-h-0 flex-1 [container-type:size] lg:landscape:mx-0 lg:landscape:h-full lg:landscape:max-w-160">
             <KotobaAteBoard
               markedWords={markedWords}
-              latestWordRevealed={reveal.settled}
+              reveal={reveal}
               draft={draft}
               pendingRomaji={input.pendingRomaji}
               interactionDisabled={interactionDisabled}
@@ -157,34 +176,38 @@ function CurrentPlay({
                 waitingForDictionary,
                 ended,
               })}
-              clearedAnswerSpelling={
-                progress === "playing" ? null : answerSpelling
-              }
+              clearedAnswerSpelling={cleared ? answerSpelling : null}
+              onPressSlot={pressSlot}
+              onPressUnlocatedKana={input.pressKana}
             />
-          </KotobaAteClearAnimation>
-        </main>
-        <footer className="mx-auto w-full max-w-md shrink-0 px-3 pt-2 pb-1 sm:landscape:mx-0 sm:landscape:w-1/2 sm:landscape:p-0 lg:landscape:w-[40vw] lg:landscape:max-w-md 2xl:landscape:max-w-2xl">
-          <KotobaAteKeyboard
-            kanaMarks={kanaMarks}
-            draft={draft}
-            rowSelection={{
-              selectedRowIndex: findKotobaAteRowIndex(selectedRowKana),
-              onSelectRow: (rowIndex) =>
-                onSelectRow(kotobaAteKeyColumns[rowIndex]![0]!),
-            }}
-            erasable={input.erasable}
-            complete={input.complete}
-            interactionDisabled={interactionDisabled}
-            ended={ended}
-            onPressKana={input.pressKana}
-            onChangeForm={input.changeForm}
-            onErase={input.erase}
-            onSubmit={input.submit}
-            onReplay={handleReplay}
-            onStartNewProblem={onStartNewProblem}
-          />
-        </footer>
-      </div>
+          </main>
+          <footer className="mx-auto w-full max-w-md shrink-0 px-3 pt-1.5 pb-1 lg:landscape:mx-0 lg:landscape:w-[40vw] lg:landscape:p-0 2xl:landscape:max-w-2xl">
+            <KotobaAteKeyboard
+              kanaMarks={kanaMarks}
+              changeableKana={getChangeableKotobaAteKana(draft)}
+              rowSelection={{
+                selectedRowIndex: findKotobaAteRowIndex(selectedRowKana),
+                onSelectRow: (rowIndex) =>
+                  onSelectRow(kotobaAteKeyColumns[rowIndex]![0]!),
+              }}
+              erasable={input.erasable}
+              // 当たりだと返事より先に分からないよう、返事の間は「決定」の見え方を変えない。
+              complete={
+                input.complete && reveal.settled && !interactionDisabled
+              }
+              interactionDisabled={interactionDisabled}
+              ended={ended}
+              cleared={cleared}
+              onPressKana={input.pressKana}
+              onChangeForm={input.changeForm}
+              onErase={input.erase}
+              onSubmit={input.submit}
+              onReplay={handleReplay}
+              onStartNewProblem={handleStartNewProblem}
+            />
+          </footer>
+        </div>
+      </KotobaAteClearAnimation>
     </GamePlayFrame>
   );
 }

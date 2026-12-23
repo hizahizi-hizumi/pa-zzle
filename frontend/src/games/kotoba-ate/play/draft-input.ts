@@ -4,22 +4,24 @@ import {
   type KotobaAtePlayState,
   type KotobaAteRejectionReason,
 } from "@/games/kotoba-ate/play/kotoba-ate-play-state";
-import { listKotobaAteMarkedWords } from "@/games/kotoba-ate/puzzle/rules";
+import { countKotobaAteDraftRoom } from "@/games/kotoba-ate/puzzle/draft";
 import {
-  KOTOBA_ATE_WORD_LENGTH,
-  type KotobaAteAcceptedWords,
-} from "@/games/kotoba-ate/puzzle/word";
+  listKotobaAteKnownKana,
+  listKotobaAteMarkedWords,
+} from "@/games/kotoba-ate/puzzle/rules";
+import type { KotobaAteAcceptedWords } from "@/games/kotoba-ate/puzzle/word";
 import {
-  appendKotobaAteSessionKana,
   canInputKotobaAteSession,
-  changeLastKotobaAteSessionKanaForm,
+  changeKotobaAteSessionKanaForm,
+  chooseKotobaAteSessionSlot,
   clearKotobaAteSessionDraft,
   eraseKotobaAteSessionKana,
   isKotobaAteSessionExhausted,
   type KotobaAteSession,
+  placeKotobaAteSessionKana,
   submitKotobaAteSessionDraft,
 } from "@/games/kotoba-ate/session/session";
-import { applyPlaySession } from "@/games/play";
+import { getProgressAfterSessionChange } from "@/games/play";
 
 export type KotobaAteDraftInputState = Pick<
   KotobaAtePlayState,
@@ -28,6 +30,7 @@ export type KotobaAteDraftInputState = Pick<
   | "operation"
   | "latestSubmissionId"
   | "waitingSubmittedAt"
+  | "repliedSubmittedAt"
 >;
 
 /** 辞書が無くても分かる断りだけを確かめるときの、どの言葉も受け付ける辞書。 */
@@ -62,27 +65,44 @@ export function rejectKotobaAteDraftInput<
   };
 }
 
-// 使えないと分かった言葉は、消さなくても次の言葉を打ち始められるようにする。
+// 使えないと分かった言葉は、消さなくても次の言葉を打ち始められるようにする。直す場所を選んだ後は、その場所だけを直せるようにする。
 export function canReplaceKotobaAteDraft(
-  state: Pick<KotobaAteDraftInputState, "operation">,
+  state: Pick<KotobaAteDraftInputState, "operation" | "session">,
 ): boolean {
-  return getReplaceableRejectionReason(state) !== null;
+  return (
+    getReplaceableRejectionReason(state) !== null &&
+    state.session.puzzleState.draft.selection === null
+  );
+}
+
+function clearReplaceableDraft<State extends KotobaAteDraftInputState>(
+  current: State,
+): State {
+  return canReplaceKotobaAteDraft(current)
+    ? editDraft(current, clearKotobaAteSessionDraft(current.session), null)
+    : current;
+}
+
+function hasRoom({ problem, puzzleState }: KotobaAteSession): boolean {
+  const knownKana = listKotobaAteKnownKana(
+    listKotobaAteMarkedWords(problem, puzzleState),
+  );
+  return countKotobaAteDraftRoom(puzzleState.draft, knownKana) > 0;
 }
 
 export function makeRoomForKotobaAteKana<
   State extends KotobaAteDraftInputState,
 >(current: State, operationId: number): State {
-  const { session, waitingSubmittedAt } = current;
   if (
-    session.puzzleState.draft.length < KOTOBA_ATE_WORD_LENGTH ||
-    waitingSubmittedAt !== null ||
-    !canInputKotobaAteSession(session)
+    current.waitingSubmittedAt !== null ||
+    !canInputKotobaAteSession(current.session)
   ) {
     return current;
   }
-  return canReplaceKotobaAteDraft(current)
-    ? editDraft(current, clearKotobaAteSessionDraft(session), null)
-    : rejectKotobaAteDraftInput(current, "full", operationId);
+  const prepared = clearReplaceableDraft(current);
+  return hasRoom(prepared.session)
+    ? prepared
+    : rejectKotobaAteDraftInput(prepared, "full", operationId);
 }
 
 export function submitKotobaAteDraftInput<
@@ -106,8 +126,10 @@ export function submitKotobaAteDraftInput<
   }
   const { problem, puzzleState } = session;
   return {
-    ...applyPlaySession(current, session),
+    ...current,
+    session,
     waitingSubmittedAt: null,
+    repliedSubmittedAt: submittedAt,
     latestSubmissionId: operationId,
     operation: {
       id: operationId,
@@ -116,6 +138,22 @@ export function submitKotobaAteDraftInput<
       exhausts: isKotobaAteSessionExhausted(session),
     },
   };
+}
+
+/** 決定した言葉への返事を見せ終えてから、当たりへ進める。 */
+export function completeKotobaAteReply<State extends KotobaAteDraftInputState>(
+  current: State,
+): State {
+  return current.repliedSubmittedAt === null
+    ? current
+    : {
+        ...current,
+        repliedSubmittedAt: null,
+        progress: getProgressAfterSessionChange(
+          current.progress,
+          current.session.status,
+        ),
+      };
 }
 
 // 文字が足りない言葉や入れ直しは辞書が無くても分かるので、辞書を待たずに返す。
@@ -135,15 +173,27 @@ export function waitForKotobaAteDictionary<
     : submitKotobaAteDraftInput(current, everyWord, submittedAt, operationId);
 }
 
-export function appendKotobaAteDraftInputKana<
+export function placeKotobaAteDraftInputKana<
   State extends KotobaAteDraftInputState,
 >(current: State, kana: string, operationId: number): State {
-  const prepared = makeRoomForKotobaAteKana(current, operationId);
-  return editDraft(
-    prepared,
-    appendKotobaAteSessionKana(prepared.session, kana),
-    { id: operationId, type: "typed" },
-  );
+  if (!canInputKotobaAteSession(current.session)) {
+    return current;
+  }
+  const prepared = clearReplaceableDraft(current);
+  let { session } = prepared;
+  let overflows = false;
+  for (const character of kana) {
+    const next = placeKotobaAteSessionKana(session, character);
+    overflows ||= next === session;
+    session = next;
+  }
+  const placed = editDraft(prepared, session, {
+    id: operationId,
+    type: "typed",
+  });
+  return overflows && placed.waitingSubmittedAt === null
+    ? rejectKotobaAteDraftInput(placed, "full", operationId)
+    : placed;
 }
 
 export function eraseKotobaAteDraftInputKana<
@@ -152,12 +202,29 @@ export function eraseKotobaAteDraftInputKana<
   return editDraft(current, eraseKotobaAteSessionKana(current.session), null);
 }
 
-export function changeLastKotobaAteDraftInputKanaForm<
+export function changeKotobaAteDraftInputKanaForm<
   State extends KotobaAteDraftInputState,
 >(current: State, operationId: number): State {
-  return editDraft(
-    current,
-    changeLastKotobaAteSessionKanaForm(current.session),
-    { id: operationId, type: "changed" },
-  );
+  return editDraft(current, changeKotobaAteSessionKanaForm(current.session), {
+    id: operationId,
+    type: "changed",
+  });
+}
+
+export function chooseKotobaAteDraftInputSlot<
+  State extends KotobaAteDraftInputState,
+>(current: State, index: number): State {
+  return {
+    ...current,
+    session: chooseKotobaAteSessionSlot(current.session, index),
+  };
+}
+
+/** 打ちかけのローマ字が残ったままの決定を断る。 */
+export function rejectUnfinishedKotobaAteDraftInput<
+  State extends KotobaAteDraftInputState,
+>(current: State, operationId: number): State {
+  return canInputKotobaAteSession(current.session)
+    ? rejectKotobaAteDraftInput(current, "incomplete", operationId)
+    : current;
 }

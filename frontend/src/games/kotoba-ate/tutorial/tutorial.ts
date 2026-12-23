@@ -1,5 +1,14 @@
 import { kotobaAteTutorialExamples } from "@/games/kotoba-ate/problem/guide-examples";
 import type { KotobaAteProblem } from "@/games/kotoba-ate/problem/problem";
+import {
+  countKotobaAteDraftRoom,
+  createKotobaAteDraft,
+  findKotobaAteDraftCursor,
+  type KotobaAteDraft,
+  type KotobaAteSlots,
+  kotobaAteSlotIndexes,
+  readKotobaAteDraftSlots,
+} from "@/games/kotoba-ate/puzzle/draft";
 import type { KotobaAteKana } from "@/games/kotoba-ate/puzzle/kana";
 import {
   collectKotobaAteKanaMarks,
@@ -11,6 +20,7 @@ import {
   type KotobaAteDraftRejection,
   type KotobaAteMark,
   type KotobaAteMarkedWord,
+  listKotobaAteKnownKana,
   listKotobaAteMarkedWords,
 } from "@/games/kotoba-ate/puzzle/rules";
 import {
@@ -18,10 +28,11 @@ import {
   type KotobaAteState,
 } from "@/games/kotoba-ate/puzzle/state";
 import {
-  appendKotobaAteKana,
-  changeLastKotobaAteKanaForm,
+  changeKotobaAteKanaForm,
+  chooseKotobaAteSlot,
   clearKotobaAteDraft,
   eraseKotobaAteKana,
+  placeKotobaAteKana,
   submitKotobaAteDraft,
 } from "@/games/kotoba-ate/puzzle/transitions";
 import {
@@ -43,13 +54,16 @@ export type KotobaAteTutorialAction =
   | { type: "kana"; kana: KotobaAteKana }
   | { type: "changeForm" }
   | { type: "erase" }
+  | { type: "chooseSlot"; index: number }
   | { type: "submit"; acceptedWords: KotobaAteAcceptedWords }
+  /** 文字にならないローマ字が残ったまま決定した。 */
+  | { type: "submitUnfinished" }
   /** 4文字入った所へ次の文字を打ち始めた。 */
   | { type: "makeRoom" }
   /** 使い切った盤面を見せ終えた。 */
   | { type: "returnToHandOff" };
 
-export type KotobaAteTutorialFlap = { rowIndex: number; kanaIndex: number };
+export type KotobaAteTutorialPlace = { rowIndex: number; kanaIndex: number };
 
 export type KotobaAteTutorialKey =
   | { type: "kana"; kana: KotobaAteKana }
@@ -62,12 +76,12 @@ export type KotobaAteTutorialStep = TutorialStep<KotobaAteTutorialRuleId> & {
   /** 答えの文字のキーが、まだ選んでいない行にある間の補足。 */
   rowDetail?: string;
   /** その手を決める、色の付いた文字。 */
-  reasonFlaps: readonly KotobaAteTutorialFlap[];
+  reasonPlaces: readonly KotobaAteTutorialPlace[];
 };
 
 export type KotobaAteTutorialMove =
-  | { type: "typed" | "changed"; kanaIndex: number }
-  | { type: "erased" }
+  | { type: "typed"; kanaIndex: number }
+  | { type: "changed" | "erased" }
   | { type: "submitted" }
   /** 手順の手ではないので、盤面へ入れなかった。 */
   | { type: "outside-step"; kana: KotobaAteKana | null }
@@ -132,7 +146,7 @@ const steps: readonly KotobaAteTutorialStep[] = [
     cuedKeys: [kanaKey("た")],
     answer: kanaKey("た"),
     rowDetail: "上の段の「た」を押すと\n下の段にた行の文字が並びます",
-    reasonFlaps: [],
+    reasonPlaces: [],
   },
   {
     message: ruleMessages.elsewhere,
@@ -141,7 +155,7 @@ const steps: readonly KotobaAteTutorialStep[] = [
     answer: kanaKey("か"),
     rowDetail:
       "最初の言葉で橙の丸が付いた文字を見て\n上の段でその文字の行を押します",
-    reasonFlaps: [{ rowIndex: 0, kanaIndex: 3 }],
+    reasonPlaces: [{ rowIndex: 0, kanaIndex: 3 }],
   },
   {
     message: ruleMessages.exact,
@@ -149,7 +163,7 @@ const steps: readonly KotobaAteTutorialStep[] = [
     cuedKeys: [kanaKey("ま"), kanaKey("か"), kanaKey("な")],
     answer: kanaKey("な"),
     rowDetail: "最初の言葉の青い文字を見て\n上の段でその文字の行を押します",
-    reasonFlaps: [{ rowIndex: 0, kanaIndex: 2 }],
+    reasonPlaces: [{ rowIndex: 0, kanaIndex: 2 }],
   },
   {
     message: ruleMessages.absent,
@@ -157,7 +171,7 @@ const steps: readonly KotobaAteTutorialStep[] = [
     cuedKeys: [kanaKey("ま"), kanaKey("か"), kanaKey("み")],
     answer: kanaKey("み"),
     rowDetail: "上の段の「ま」を押すと\n4文字目に入れる文字が下の段に並びます",
-    reasonFlaps: [
+    reasonPlaces: [
       { rowIndex: 0, kanaIndex: 0 },
       { rowIndex: 0, kanaIndex: 1 },
     ],
@@ -170,14 +184,14 @@ const steps: readonly KotobaAteTutorialStep[] = [
     introducedRuleId: null,
     cuedKeys: [submitKey],
     answer: submitKey,
-    reasonFlaps: [],
+    reasonPlaces: [],
   },
   {
     message: readingMessage,
     introducedRuleId: null,
     cuedKeys: [],
     answer: kanaKey("か"),
-    reasonFlaps: [
+    reasonPlaces: [
       { rowIndex: 0, kanaIndex: 3 },
       { rowIndex: 1, kanaIndex: 1 },
       { rowIndex: 1, kanaIndex: 2 },
@@ -186,7 +200,10 @@ const steps: readonly KotobaAteTutorialStep[] = [
   },
 ];
 
-const handOffState: KotobaAteState = { guesses: [guidedWord], draft: "か" };
+const handOffState: KotobaAteState = {
+  guesses: [guidedWord],
+  draft: createKotobaAteDraft("か"),
+};
 
 export function listKotobaAteTutorialMarkedWords({
   problem: words,
@@ -195,10 +212,29 @@ export function listKotobaAteTutorialMarkedWords({
   return listKotobaAteMarkedWords(words, puzzleState);
 }
 
+type KotobaAteTutorialInput = {
+  /** 場所まで分かった文字を補った、今の言葉。 */
+  slots: KotobaAteSlots;
+  cursor: number | null;
+  room: number;
+};
+
+function readInput(state: KotobaAteTutorialBoardState): KotobaAteTutorialInput {
+  const { draft } = state.puzzleState;
+  const knownKana = listKotobaAteKnownKana(
+    listKotobaAteTutorialMarkedWords(state),
+  );
+  return {
+    slots: readKotobaAteDraftSlots(draft, knownKana),
+    cursor: findKotobaAteDraftCursor(draft, knownKana),
+    room: countKotobaAteDraftRoom(draft, knownKana),
+  };
+}
+
 type KotobaAteClue = {
   mark: KotobaAteMark;
   kana: KotobaAteKana;
-  flap: KotobaAteTutorialFlap;
+  place: KotobaAteTutorialPlace;
 };
 
 function listClues(markedWords: readonly KotobaAteMarkedWord[]) {
@@ -209,39 +245,40 @@ function listClues(markedWords: readonly KotobaAteMarkedWord[]) {
       // 答えにある数より多く入れた文字は、暗くても答えに入っている。
       return mark === "absent" && bestMarks.get(kana) !== "absent"
         ? null
-        : { mark, kana, flap: { rowIndex, kanaIndex } };
+        : { mark, kana, place: { rowIndex, kanaIndex } };
     }).filter((clue) => clue !== null),
   );
 }
 
 function contradicts(
-  { mark, kana, flap: { kanaIndex } }: KotobaAteClue,
-  word: string,
+  { mark, kana, place: { kanaIndex } }: KotobaAteClue,
+  slots: KotobaAteSlots,
 ): boolean {
+  const placed = slots[kanaIndex] ?? null;
   switch (mark) {
     case "absent":
-      return word.includes(kana);
+      return slots.includes(kana);
     case "elsewhere":
-      return word[kanaIndex] === kana;
+      return placed === kana;
     case "exact":
-      return kanaIndex < word.length && word[kanaIndex] !== kana;
+      return placed !== null && placed !== kana;
   }
 }
 
 function findContradictedClue(
   clues: readonly KotobaAteClue[],
-  word: string,
+  slots: KotobaAteSlots,
 ): KotobaAteClue | null {
-  return clues.find((clue) => contradicts(clue, word)) ?? null;
+  return clues.find((clue) => contradicts(clue, slots)) ?? null;
 }
 
 function findUnusedClue(
   clues: readonly KotobaAteClue[],
-  word: string,
+  slots: KotobaAteSlots,
 ): KotobaAteClue | null {
   return (
     clues.find(
-      ({ mark, kana }) => mark === "elsewhere" && !word.includes(kana),
+      ({ mark, kana }) => mark === "elsewhere" && !slots.includes(kana),
     ) ?? null
   );
 }
@@ -250,40 +287,37 @@ function findUnusedClue(
 function listOpenPositions(
   clues: readonly KotobaAteClue[],
   kana: KotobaAteKana,
-  draft: string,
+  slots: KotobaAteSlots,
 ): number[] {
-  return Array.from(
-    { length: KOTOBA_ATE_WORD_LENGTH },
-    (_, position) => position,
-  ).filter(
+  return kotobaAteSlotIndexes.filter(
     (position) =>
-      position >= draft.length &&
+      slots[position] === null &&
       !clues.some(
-        ({ mark, kana: marked, flap }) =>
-          flap.kanaIndex === position &&
+        ({ mark, kana: marked, place }) =>
+          place.kanaIndex === position &&
           (mark === "exact" || (mark === "elsewhere" && marked === kana)),
       ),
   );
 }
 
-function listSameClueFlaps(
+function listSameCluePlaces(
   clues: readonly KotobaAteClue[],
-  { mark, kana, flap: { kanaIndex } }: KotobaAteClue,
-): KotobaAteTutorialFlap[] {
+  { mark, kana, place: { kanaIndex } }: KotobaAteClue,
+): KotobaAteTutorialPlace[] {
   return clues
     .filter(
       (clue) =>
         clue.mark === mark &&
         clue.kana === kana &&
-        (mark === "absent" || clue.flap.kanaIndex === kanaIndex),
+        (mark === "absent" || clue.place.kanaIndex === kanaIndex),
     )
-    .map(({ flap }) => flap);
+    .map(({ place }) => place);
 }
 
 function describeContradiction({
   mark,
   kana,
-  flap: { kanaIndex },
+  place: { kanaIndex },
 }: KotobaAteClue): string {
   const position = `${kanaIndex + 1}文字目`;
   switch (mark) {
@@ -310,11 +344,12 @@ function describeSubmittedContradiction(
     return null;
   }
   const clues = listClues(markedWords.slice(0, -1));
-  const contradicted = findContradictedClue(clues, submitted.word);
+  const submittedSlots = [...submitted.word];
+  const contradicted = findContradictedClue(clues, submittedSlots);
   if (contradicted !== null) {
     return describeContradiction(contradicted);
   }
-  const unused = findUnusedClue(clues, submitted.word);
+  const unused = findUnusedClue(clues, submittedSlots);
   return unused === null ? null : describeMissing(unused);
 }
 
@@ -363,31 +398,50 @@ function reject(
 
 export function isKotobaAteTutorialDraftReplaceable({
   lastMove,
+  puzzleState,
 }: KotobaAteTutorialBoardState): boolean {
   return (
+    puzzleState.draft.selection === null &&
     lastMove?.type === "rejected" &&
     isReplaceableKotobaAteDraftRejection(lastMove.reason)
   );
+}
+
+/** 置いた場所か、場所まで分かった文字を打って通り過ぎた場所。 */
+function findTypedIndex(before: KotobaAteDraft, after: KotobaAteDraft): number {
+  return (
+    (after.passedIndexes.length > before.passedIndexes.length
+      ? after.passedIndexes
+      : after.placedOrder
+    ).at(-1) ?? 0
+  );
+}
+
+function clearReplaceableDraft(
+  state: KotobaAteTutorialBoardState,
+): KotobaAteState {
+  return isKotobaAteTutorialDraftReplaceable(state)
+    ? clearKotobaAteDraft(state.puzzleState)
+    : state.puzzleState;
 }
 
 function typeKana(
   state: KotobaAteTutorialBoardState,
   kana: KotobaAteKana,
 ): MoveResult {
-  const full = state.puzzleState.draft.length >= KOTOBA_ATE_WORD_LENGTH;
-  if (full && !isKotobaAteTutorialDraftReplaceable(state)) {
-    return reject(state, "full");
-  }
-  const puzzleState = appendKotobaAteKana(
-    full ? clearKotobaAteDraft(state.puzzleState) : state.puzzleState,
-    kana,
-  );
-  return move(
-    state,
-    puzzleState,
-    { type: "typed", kanaIndex: puzzleState.draft.length - 1 },
-    "continued",
-  );
+  const before = clearReplaceableDraft(state);
+  const after = placeKotobaAteKana(state.problem, before, kana);
+  return after === before
+    ? reject(state, "full")
+    : move(
+        state,
+        after,
+        {
+          type: "typed",
+          kanaIndex: findTypedIndex(before.draft, after.draft),
+        },
+        "continued",
+      );
 }
 
 function submit(
@@ -402,7 +456,7 @@ function submit(
   if (rejection !== null) {
     return reject(state, rejection);
   }
-  const puzzleState = submitKotobaAteDraft(state.puzzleState);
+  const puzzleState = submitKotobaAteDraft(state.problem, state.puzzleState);
   if (isKotobaAteSolved(state.problem, puzzleState)) {
     return move(state, puzzleState, { type: "submitted" }, "solved");
   }
@@ -421,16 +475,16 @@ function submit(
 }
 
 function makeRoom(state: KotobaAteTutorialBoardState): MoveResult {
-  if (state.puzzleState.draft.length < KOTOBA_ATE_WORD_LENGTH) {
-    return { state, outcome: "ignored" };
+  if (isKotobaAteTutorialDraftReplaceable(state)) {
+    return move(
+      state,
+      clearReplaceableDraft(state),
+      { type: "erased" },
+      "continued",
+    );
   }
-  return isKotobaAteTutorialDraftReplaceable(state)
-    ? move(
-        state,
-        clearKotobaAteDraft(state.puzzleState),
-        { type: "erased" },
-        "continued",
-      )
+  return readInput(state).room > 0
+    ? { state, outcome: "ignored" }
     : reject(state, "full");
 }
 
@@ -453,16 +507,22 @@ function performFreely(
       return typeKana(state, action.kana);
     case "submit":
       return submit(state, action.acceptedWords);
+    case "submitUnfinished":
+      return reject(state, "incomplete");
+    case "chooseSlot":
+      return {
+        state: {
+          ...state,
+          puzzleState: chooseKotobaAteSlot(puzzleState, action.index),
+          lastMove: null,
+        },
+        outcome: "continued",
+      };
     case "changeForm": {
-      const next = changeLastKotobaAteKanaForm(puzzleState);
+      const next = changeKotobaAteKanaForm(puzzleState);
       return next === puzzleState
         ? { state, outcome: "ignored" }
-        : move(
-            state,
-            next,
-            { type: "changed", kanaIndex: next.draft.length - 1 },
-            "continued",
-          );
+        : move(state, next, { type: "changed" }, "continued");
     }
     case "erase": {
       const next = eraseKotobaAteKana(puzzleState);
@@ -484,7 +544,11 @@ function performKotobaAteTutorialAction(
   if (isSameKey(step.answer, action)) {
     return { ...performFreely(state, action), outcome: "stepped" };
   }
-  if (action.type === "makeRoom" || action.type === "returnToHandOff") {
+  if (
+    action.type === "makeRoom" ||
+    action.type === "returnToHandOff" ||
+    action.type === "chooseSlot"
+  ) {
     return { state, outcome: "ignored" };
   }
   const isCued = step.cuedKeys.some((key) => isSameKey(key, action));
@@ -513,16 +577,25 @@ function describeOutsideStep(
   state: KotobaAteTutorialBoardState,
   outsideKana: KotobaAteKana | null,
 ): TutorialMessage {
-  const { draft } = state.puzzleState;
+  const { slots, cursor } = readInput(state);
   const { detail } = step.message;
   // まだ伝えていないルールを、わけに使わない。
   const clues = listClues(listKotobaAteTutorialMarkedWords(state)).filter(
     ({ mark }) => earnedRuleIds.includes(mark),
   );
   if (outsideKana === null) {
-    return { headline: `先に${draft.length + 1}文字目を入れます`, detail };
+    return {
+      headline:
+        cursor === null
+          ? step.message.headline
+          : `先に${cursor + 1}文字目を入れます`,
+      detail,
+    };
   }
-  const contradicted = findContradictedClue(clues, draft + outsideKana);
+  const contradicted = findContradictedClue(
+    clues,
+    slots.map((kana, index) => (index === cursor ? outsideKana : kana)),
+  );
   if (contradicted !== null) {
     return { headline: describeContradiction(contradicted), detail };
   }
@@ -539,15 +612,15 @@ function describeOutsideStep(
     return { headline: describeContradiction(exact), detail };
   }
   const otherPosition = clues.some(({ kana }) => kana === outsideKana)
-    ? listOpenPositions(clues, outsideKana, draft).find(
-        (position) => position !== draft.length,
+    ? listOpenPositions(clues, outsideKana, slots).find(
+        (position) => position !== cursor,
       )
     : undefined;
   return {
     headline:
-      otherPosition === undefined
+      otherPosition === undefined || cursor === null
         ? `「${outsideKana}」が入るかは\nまだ分かりません`
-        : `「${outsideKana}」は${otherPosition + 1}文字目かもしれないので\nまだ${draft.length + 1}文字目に決まりません`,
+        : `「${outsideKana}」は${otherPosition + 1}文字目かもしれないので\nまだ${cursor + 1}文字目に決まりません`,
     detail,
   };
 }
@@ -605,20 +678,20 @@ export function describeKotobaAteTutorialRow(
 export type KotobaAteTutorialHint = {
   message: TutorialMessage;
   key: KotobaAteTutorialKey | null;
-  reasonFlaps: readonly KotobaAteTutorialFlap[];
+  reasonPlaces: readonly KotobaAteTutorialPlace[];
 };
 
 /** 次に見る色を示す。まだ色の付いていない文字は言わない。色の付いた言葉が上へ隠れていても通じるよう、文字と場所を言う。 */
 export function findKotobaAteTutorialHint(
   state: KotobaAteTutorialBoardState,
 ): KotobaAteTutorialHint {
-  const { draft } = state.puzzleState;
+  const { slots } = readInput(state);
   const clues = listClues(listKotobaAteTutorialMarkedWords(state));
   const erase = {
     detail: "「消す」を押すと\n後ろから1文字ずつ消えます",
     key: { type: "erase" },
   } as const;
-  const contradicted = findContradictedClue(clues, draft);
+  const contradicted = findContradictedClue(clues, slots);
   if (contradicted !== null) {
     return {
       message: {
@@ -626,16 +699,16 @@ export function findKotobaAteTutorialHint(
         detail: erase.detail,
       },
       key: erase.key,
-      reasonFlaps: listSameClueFlaps(clues, contradicted),
+      reasonPlaces: listSameCluePlaces(clues, contradicted),
     };
   }
-  const unused = findUnusedClue(clues, draft);
-  if (draft.length === KOTOBA_ATE_WORD_LENGTH) {
+  const unused = findUnusedClue(clues, slots);
+  if (!slots.includes(null)) {
     if (unused !== null) {
       return {
         message: { headline: describeMissing(unused), detail: erase.detail },
         key: erase.key,
-        reasonFlaps: listSameClueFlaps(clues, unused),
+        reasonPlaces: listSameCluePlaces(clues, unused),
       };
     }
     // 断られた言葉をもう一度決定させない。
@@ -647,7 +720,7 @@ export function findKotobaAteTutorialHint(
           detail: erase.detail,
         },
         key: erase.key,
-        reasonFlaps: [],
+        reasonPlaces: [],
       };
     }
     return {
@@ -656,28 +729,15 @@ export function findKotobaAteTutorialHint(
         detail: "「決定」を押すと言葉に色が付きます",
       },
       key: submitKey,
-      reasonFlaps: [],
-    };
-  }
-  const exact = clues.find(
-    ({ mark, flap }) => mark === "exact" && flap.kanaIndex === draft.length,
-  );
-  if (exact !== undefined) {
-    return {
-      message: {
-        headline: "青い文字は場所も合っています",
-        detail: `青い「${exact.kana}」を\n同じ${draft.length + 1}文字目に入れます`,
-      },
-      key: null,
-      reasonFlaps: listSameClueFlaps(clues, exact),
+      reasonPlaces: [],
     };
   }
   if (unused !== null) {
-    const markedFlaps = clues
+    const markedPlaces = clues
       .filter(({ mark, kana }) => mark === "elsewhere" && kana === unused.kana)
-      .map(({ flap }) => flap);
+      .map(({ place }) => place);
     const markedPositions = [
-      ...new Set(markedFlaps.map(({ kanaIndex }) => kanaIndex)),
+      ...new Set(markedPlaces.map(({ kanaIndex }) => kanaIndex)),
     ]
       .sort()
       .map((kanaIndex) => `${kanaIndex + 1}文字目`)
@@ -688,7 +748,7 @@ export function findKotobaAteTutorialHint(
         detail: `橙の丸が付いた${markedPositions}とは\n違う場所に入れます`,
       },
       key: null,
-      reasonFlaps: markedFlaps,
+      reasonPlaces: markedPlaces,
     };
   }
   return {
@@ -697,9 +757,9 @@ export function findKotobaAteTutorialHint(
       detail: "暗い文字は答えに入っていません",
     },
     key: null,
-    reasonFlaps: clues
+    reasonPlaces: clues
       .filter(({ mark }) => mark === "absent")
-      .map(({ flap }) => flap),
+      .map(({ place }) => place),
   };
 }
 
@@ -715,7 +775,7 @@ export function describeKotobaAteTutorialFreePlay({
   puzzleState: { guesses, draft },
 }: KotobaAteTutorialBoardState): TutorialMessage {
   return guesses.length === handOffState.guesses.length &&
-    draft === handOffState.draft
+    draft.placed.join() === handOffState.draft.placed.join()
     ? {
         ...freePlay,
         detail:
@@ -763,7 +823,7 @@ export const kotobaAteTutorial: Tutorial<
   }),
   goal: () => ({
     problem: goalProblem,
-    puzzleState: { guesses: goalGuesses, draft: "" },
+    puzzleState: { guesses: goalGuesses, draft: createKotobaAteDraft() },
     moveCount: 0,
     lastMove: null,
   }),

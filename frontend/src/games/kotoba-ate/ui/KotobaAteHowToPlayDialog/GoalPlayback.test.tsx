@@ -11,7 +11,7 @@ import {
   _private,
   GoalPlayback,
 } from "@/games/kotoba-ate/ui/KotobaAteHowToPlayDialog/GoalPlayback";
-import { playLayeredSound, playSound } from "@/lib/audio/sound-effects";
+import { playSound } from "@/lib/audio/sound-effects";
 import { prefersReducedMotion } from "@/lib/motion";
 
 vi.mock("@/lib/motion", async (importOriginal) => ({
@@ -21,7 +21,6 @@ vi.mock("@/lib/motion", async (importOriginal) => ({
 
 vi.mock("@/lib/audio/sound-effects", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/audio/sound-effects")>()),
-  playLayeredSound: vi.fn(),
   playSound: vi.fn(),
 }));
 
@@ -33,6 +32,7 @@ const totalStepMs = goalSteps.reduce(
 const firstWordMs = goalSteps
   .slice(0, 5)
   .reduce((total, { intervalMs }) => total + intervalMs, 0);
+const replyMs = 3_000;
 const clearAnimationMs = 10_000;
 
 function countMarkedWords(): number {
@@ -89,6 +89,7 @@ describe("GoalPlayback", () => {
 
     test("1語ずつ入れて色を付けていくこと", () => {
       advance(firstWordMs);
+      advance(replyMs);
 
       const count = countMarkedWords();
 
@@ -97,6 +98,7 @@ describe("GoalPlayback", () => {
 
     test("答えに着くと表記を見せて終わり、音は鳴らさないこと", () => {
       advance(totalStepMs);
+      advance(replyMs);
       advance(clearAnimationMs);
 
       const spelling = screen.queryByText(goalFigure.answerSpelling);
@@ -105,7 +107,6 @@ describe("GoalPlayback", () => {
       expect(countMarkedWords()).toBe(goalFigure.guesses.length);
       expect(getReplayButton().disabled).toBe(false);
       expect(playSound).not.toHaveBeenCalled();
-      expect(playLayeredSound).not.toHaveBeenCalled();
     });
   });
 
@@ -122,11 +123,11 @@ describe("GoalPlayback", () => {
     });
 
     test("残りの動きも飛ばして、当てた姿を見せること", () => {
-      const turningFlaps = document.querySelectorAll(".contents");
+      const spelling = screen.queryByText(goalFigure.answerSpelling);
       const count = countMarkedWords();
 
       expect(count).toBe(goalFigure.guesses.length);
-      expect(turningFlaps).toHaveLength(0);
+      expect(spelling).not.toBeNull();
       expect(getReplayButton().disabled).toBe(false);
     });
 

@@ -1,34 +1,43 @@
 import { act, cleanup, fireEvent, renderHook } from "@testing-library/react";
+import { createKotobaAteDraft } from "@/games/kotoba-ate/puzzle/draft";
 import { KOTOBA_ATE_WORD_LENGTH } from "@/games/kotoba-ate/puzzle/word";
 import { useKotobaAteInput } from "@/games/kotoba-ate/ui/keyboard/use-kotoba-ate-input";
 
-const onAppendKana = vi.fn();
+const onPlaceKana = vi.fn();
 const onEraseKana = vi.fn();
 const onPrepareForKana = vi.fn();
+const onStartInput = vi.fn();
 const onSubmit = vi.fn();
+const onSubmitUnfinished = vi.fn();
+const nothingKnown = [null, null, null, null];
 
 function renderInput({
   draft = "",
+  knownKana = nothingKnown,
   draftReplaceable = false,
   disabled = false,
   area = null,
 }: {
   draft?: string;
+  knownKana?: readonly (string | null)[];
   draftReplaceable?: boolean;
   disabled?: boolean;
   area?: HTMLElement | null;
 } = {}) {
   return renderHook(() =>
     useKotobaAteInput({
-      draft,
+      draft: createKotobaAteDraft(draft),
+      knownKana,
       draftReplaceable,
       disabled,
       keyboardAreaRef: { current: area },
+      onStartInput,
       onPrepareForKana,
-      onAppendKana,
+      onPlaceKana,
       onEraseKana,
-      onChangeLastKanaForm: vi.fn(),
+      onChangeKanaForm: vi.fn(),
       onSubmit,
+      onSubmitUnfinished,
     }),
   ).result;
 }
@@ -40,10 +49,12 @@ function pressKeys(keys: readonly string[]): void {
 }
 
 beforeEach(() => {
-  onAppendKana.mockClear();
+  onPlaceKana.mockClear();
   onEraseKana.mockClear();
   onPrepareForKana.mockClear();
+  onStartInput.mockClear();
   onSubmit.mockClear();
+  onSubmitUnfinished.mockClear();
 });
 
 afterEach(() => {
@@ -62,7 +73,7 @@ describe("useKotobaAteInput", () => {
     test("ローマ字を1打ずつ読み、決まった文字を入れること", () => {
       pressKeys(["s", "y", "u", "k"]);
 
-      expect(onAppendKana.mock.calls).toEqual([["しゅ"]]);
+      expect(onPlaceKana.mock.calls).toEqual([["しゅ"]]);
       expect(input.current.pendingRomaji).toBe("k");
     });
 
@@ -77,7 +88,7 @@ describe("useKotobaAteInput", () => {
           fireEvent.keyDown(document.body, { key: "Process", code });
         }
 
-        expect(onAppendKana.mock.calls).toEqual([[expected]]);
+        expect(onPlaceKana.mock.calls).toEqual([[expected]]);
       },
     );
 
@@ -87,7 +98,7 @@ describe("useKotobaAteInput", () => {
     ])("%sを受けないこと", (_, keyDown) => {
       fireEvent.keyDown(document.body, keyDown);
 
-      expect(onAppendKana).not.toHaveBeenCalled();
+      expect(onPlaceKana).not.toHaveBeenCalled();
     });
   });
 
@@ -101,6 +112,23 @@ describe("useKotobaAteInput", () => {
 
       expect(input.current.pendingRomaji).toBe("");
       expect(onPrepareForKana).toHaveBeenCalledOnce();
+    });
+  });
+
+  describe("終わりの文字が分かっていて、残りがそろっている場合", () => {
+    beforeEach(() => {
+      input = renderInput({
+        draft: "はんい",
+        knownKana: [null, null, null, "ん"],
+      });
+    });
+
+    test("n の1打のまま決定すると、分かった「ん」を打ってから決定すること", () => {
+      pressKeys(["n", "Enter"]);
+
+      expect(onPlaceKana.mock.calls).toEqual([["ん"]]);
+      expect(onSubmit).toHaveBeenCalledOnce();
+      expect(onPrepareForKana).not.toHaveBeenCalled();
     });
   });
 
@@ -152,7 +180,7 @@ describe("useKotobaAteInput", () => {
     test("Enter で、残った n を「ん」にしてから決定すること", () => {
       pressKeys(["Enter"]);
 
-      expect(onAppendKana).toHaveBeenCalledWith("ん");
+      expect(onPlaceKana).toHaveBeenCalledWith("ん");
       expect(onSubmit).toHaveBeenCalledOnce();
     });
 
@@ -160,7 +188,7 @@ describe("useKotobaAteInput", () => {
       act(() => input.current.pressKana("か"));
 
       expect(input.current.pendingRomaji).toBe("");
-      expect(onAppendKana.mock.calls).toEqual([["か"]]);
+      expect(onPlaceKana.mock.calls).toEqual([["か"]]);
     });
   });
 
@@ -203,10 +231,11 @@ describe("useKotobaAteInput", () => {
       pressKeys(["s"]);
     });
 
-    test("Enter で決定しても、続きを打てるよう英字を残すこと", () => {
+    test("Enter で決定しても受けず、続きを打てるよう英字を残すこと", () => {
       pressKeys(["Enter"]);
 
-      expect(onSubmit).toHaveBeenCalledOnce();
+      expect(onSubmit).not.toHaveBeenCalled();
+      expect(onSubmitUnfinished).toHaveBeenCalledOnce();
       expect(input.current.pendingRomaji).toBe("s");
     });
   });
@@ -224,7 +253,7 @@ describe("useKotobaAteInput", () => {
       fireEvent.keyDown(outsideButton, { key: "a" });
       fireEvent.keyDown(outsideButton, { key: "Enter" });
 
-      expect(onAppendKana).not.toHaveBeenCalled();
+      expect(onPlaceKana).not.toHaveBeenCalled();
       expect(onSubmit).not.toHaveBeenCalled();
     });
   });
@@ -284,6 +313,23 @@ describe("useKotobaAteInput", () => {
     });
   });
 
+  test.each([
+    ["文字の途中の英字", ["k"], 1],
+    ["消すキー", ["Backspace"], 1],
+    ["ローマ字にならない字", ["q"], 0],
+    ["決定", ["Enter"], 0],
+  ])(
+    "%sを、入力の始まりとして知らせるかを見分けること",
+    (_, keys, expected) => {
+      renderInput();
+      pressKeys(keys);
+
+      const { calls } = onStartInput.mock;
+
+      expect(calls).toHaveLength(expected);
+    },
+  );
+
   describe("入力を止めている場合", () => {
     beforeEach(() => {
       renderInput({ disabled: true });
@@ -292,7 +338,7 @@ describe("useKotobaAteInput", () => {
     test("キーを受けないこと", () => {
       pressKeys(["a"]);
 
-      expect(onAppendKana).not.toHaveBeenCalled();
+      expect(onPlaceKana).not.toHaveBeenCalled();
     });
   });
 });

@@ -1,84 +1,63 @@
 import { type ReactNode, useLayoutEffect, useRef } from "react";
 import {
-  CLEAR_HOP_MS,
-  CLEAR_HOP_PEAK_OFFSET,
-  CLEAR_HOP_STEP_MS,
-  CLEAR_SPELLING_READ_MS,
-  CLEAR_SPELLING_START_MS,
-  CLEAR_SPELLING_TURN_MS,
-} from "@/games/kotoba-ate/ui/board/board-timing";
+  CLEAR_PART_ATTRIBUTE,
+  type KotobaAteClearPart,
+} from "@/games/kotoba-ate/ui/board/clear/clear-parts";
+import {
+  CLEAR_READ_MS,
+  CLEAR_STILL_READ_MS,
+  clearPartMotions,
+} from "@/games/kotoba-ate/ui/board/clear/clear-timing";
 import { MOTION_EASING, playAnimations } from "@/lib/motion";
 
 type KotobaAteClearAnimationProps = {
   active: boolean;
-  startDelayMs?: number;
   onComplete: () => void;
   children: ReactNode;
 };
 
-const answerFlapSelector = "[data-kotoba-ate-answer] > *";
-const spellingSelector = "[data-kotoba-ate-spelling]";
-
-const flapHopKeyframes: Keyframe[] = [
-  { transform: "translateY(0)", filter: "brightness(1)" },
-  {
-    transform: "translateY(-22%)",
-    filter: "brightness(1.35)",
-    offset: CLEAR_HOP_PEAK_OFFSET,
-  },
-  { transform: "translateY(0)", filter: "brightness(1)" },
-];
-
-const spellingTurnKeyframes: Keyframe[] = [
-  { transform: "perspective(20rem) rotateX(-90deg)", opacity: 0 },
-  { transform: "perspective(20rem) rotateX(-90deg)", opacity: 1, offset: 0.01 },
-  { transform: "perspective(20rem) rotateX(12deg)", offset: 0.75 },
-  { transform: "perspective(20rem) rotateX(0deg)", opacity: 1 },
-];
+const clearParts = Object.keys(clearPartMotions) as KotobaAteClearPart[];
 
 export function KotobaAteClearAnimation({
   active,
-  startDelayMs = 0,
   onComplete,
   children,
 }: KotobaAteClearAnimationProps) {
   const containerRef = useRef<HTMLDivElement>(null);
 
-  // 決定が画面の外の処理から届いても、描く前に始めて、開示より先に答えの表記を見せない。
+  // 描く前に始めて、動き出すまでの間に、引かせた後の姿を一瞬見せない。
   useLayoutEffect(() => {
     if (!active) {
       return;
     }
-
     return playAnimations({
-      animate() {
-        const container = containerRef.current;
-        const flaps =
-          container?.querySelectorAll<HTMLElement>(answerFlapSelector) ?? [];
-        const spelling =
-          container?.querySelector<HTMLElement>(spellingSelector);
-        return [
-          ...Array.from(flaps, (flap, index) =>
-            flap.animate?.(flapHopKeyframes, {
-              duration: CLEAR_HOP_MS,
-              delay: startDelayMs + index * CLEAR_HOP_STEP_MS,
+      animate: () =>
+        clearParts.flatMap((part) => {
+          const { keyframes, delayMs, durationMs } = clearPartMotions[part];
+          const elements =
+            containerRef.current?.querySelectorAll<HTMLElement>(
+              `[${CLEAR_PART_ATTRIBUTE}="${part}"]`,
+            ) ?? [];
+          return Array.from(elements, (element) =>
+            element.animate?.(keyframes, {
+              duration: durationMs,
+              delay: delayMs,
               easing: MOTION_EASING.standard,
+              fill: "backwards",
             }),
-          ),
-          spelling?.animate?.(spellingTurnKeyframes, {
-            duration: CLEAR_SPELLING_TURN_MS,
-            delay: startDelayMs + CLEAR_SPELLING_START_MS,
-            easing: MOTION_EASING.exit,
-            fill: "backwards",
-          }),
-        ].filter((animation) => animation !== undefined);
-      },
-      completion: { type: "after-animations", holdMs: CLEAR_SPELLING_READ_MS },
-      reducedMotionHoldMs: CLEAR_SPELLING_READ_MS,
-      unanimatedHoldMs: CLEAR_SPELLING_READ_MS,
+          ).filter((animation) => animation !== undefined);
+        }),
+      completion: { type: "after-animations", holdMs: CLEAR_READ_MS },
+      reducedMotionHoldMs: CLEAR_STILL_READ_MS,
+      unanimatedHoldMs: CLEAR_STILL_READ_MS,
       onFinished: onComplete,
     });
-  }, [active, startDelayMs, onComplete]);
+  }, [active, onComplete]);
 
-  return <div ref={containerRef}>{children}</div>;
+  // 盤面とキーの並べ方を、中に置く画面に任せる。
+  return (
+    <div ref={containerRef} className="contents">
+      {children}
+    </div>
+  );
 }

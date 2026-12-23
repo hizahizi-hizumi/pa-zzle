@@ -73,7 +73,7 @@ describe("findExampleHint", () => {
     const erased = pressSteps(eraseOperationExample, 1);
     const restored = pressExampleKey(
       erased,
-      { type: "kana", kana: "と" },
+      { type: "kana", kana: "う" },
       { has: () => true },
       1,
     );

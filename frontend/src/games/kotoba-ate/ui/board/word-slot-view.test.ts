@@ -1,0 +1,85 @@
+import {
+  chooseKotobaAteDraftSlot,
+  createKotobaAteDraft,
+} from "@/games/kotoba-ate/puzzle/draft";
+import { markKotobaAteWord } from "@/games/kotoba-ate/puzzle/rules";
+import { revealedKotobaAteWord } from "@/games/kotoba-ate/ui/board/use-word-reveal";
+import { listKotobaAteWordSlotViews } from "@/games/kotoba-ate/ui/board/word-slot-view";
+
+const answer = "きんにく";
+const markedWords = ["にんめい", "はんいん"].map((word) => ({
+  word,
+  marks: markKotobaAteWord(word, answer),
+}));
+const settled = {
+  markedWords,
+  reveal: revealedKotobaAteWord,
+  draft: createKotobaAteDraft("き"),
+  pendingRomaji: "",
+  acceptsInput: true,
+};
+
+describe("listKotobaAteWordSlotViews", () => {
+  test("置いた文字と、場所まで分かった文字と、空いた場所を見分けること", () => {
+    const views = listKotobaAteWordSlotViews(settled);
+
+    expect(views).toEqual([
+      {
+        content: { type: "placed", kana: "き", coveredKana: null },
+        next: false,
+      },
+      { content: { type: "known", kana: "ん" }, next: false },
+      { content: { type: "empty" }, next: true },
+      { content: { type: "empty" }, next: false },
+    ]);
+  });
+
+  test("分かった文字の上に別の文字を置くと、隠れた文字も残すこと", () => {
+    const [, covered] = listKotobaAteWordSlotViews({
+      ...settled,
+      draft: createKotobaAteDraft("きか"),
+    });
+
+    expect(covered?.content).toEqual({
+      type: "placed",
+      kana: "か",
+      coveredKana: "ん",
+    });
+  });
+
+  test("打ちかけのローマ字を、選んだ場所に見せること", () => {
+    const views = listKotobaAteWordSlotViews({
+      ...settled,
+      draft: chooseKotobaAteDraftSlot(createKotobaAteDraft("き"), 0),
+      pendingRomaji: "k",
+    });
+
+    expect(views[0]).toEqual({
+      content: { type: "pending", romaji: "k" },
+      next: true,
+    });
+  });
+
+  test("入力を受けない間は、次の文字の場所を示さないこと", () => {
+    const views = listKotobaAteWordSlotViews({
+      ...settled,
+      acceptsInput: false,
+    });
+
+    expect(views.some(({ next }) => next)).toBe(false);
+  });
+
+  test("返事の途中は決定した言葉を見せ、前から分かっていた文字を分かったままにすること", () => {
+    const views = listKotobaAteWordSlotViews({
+      ...settled,
+      reveal: { revealedKanaCount: 1, settled: false },
+    });
+
+    expect(views.map(({ content }) => content)).toEqual([
+      { type: "replied", kana: "は", mark: "absent" },
+      { type: "waiting", kana: "ん", known: true },
+      { type: "waiting", kana: "い", known: false },
+      { type: "waiting", kana: "ん", known: false },
+    ]);
+  });
+});

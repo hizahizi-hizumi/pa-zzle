@@ -23,7 +23,7 @@ type KanaTableProps = {
 // 一部の列だけを出すときも、1つずつの幅を全部並べたときと同じにする。
 const columnWidth = `calc((100% - ${kotobaAteKeyColumns.length - 1} * 2px) / ${kotobaAteKeyColumns.length})`;
 
-/** 黒い表示板の上に、五十音を箱に入れずに並べたキー。使った文字の一覧を兼ねる。 */
+/** 五十音を箱に入れずに並べたキー。使った文字の一覧を兼ねる。 */
 export function KanaTable({
   columns,
   kanaMarks,
@@ -58,15 +58,13 @@ export function KanaTable({
                   disabled={disabled}
                   onPress={onPressKana}
                   pressTiming={pressTiming}
-                  ground="dark"
                   // 小さい文字は、下の段の文字と間違えないよう元の文字に寄せ、色が付いても元の文字が動かないよう場所を空けておく。
-                  className="grid grid-rows-[1.35em_0.75em] content-center justify-items-center rounded-[4px] text-(length:--key-text) enabled:hover:bg-white/10 enabled:active:bg-white/20"
+                  className="grid grid-rows-[1.35em_0.75em] content-center justify-items-center rounded-[4px] text-(length:--key-text) enabled:hover:bg-(--kotoba-key)/50 enabled:active:bg-(--kotoba-key)"
                 >
                   <KanaGlyph
                     kana={kana}
                     mark={kanaMarks.get(kana)}
-                    ground="dark"
-                    className="h-full w-[1.6em] font-semibold"
+                    className="h-full w-[1.6em]"
                   />
                   <span className="flex h-full gap-px">
                     {getKotobaAteKanaForms(kana)
@@ -77,8 +75,7 @@ export function KanaTable({
                           key={form}
                           kana={form}
                           mark={kanaMarks.get(form)}
-                          ground="dark"
-                          className="h-full w-[1.25em] text-[0.6em] font-semibold"
+                          className="h-full w-[1.25em] text-[0.6em]"
                         />
                       ))}
                   </span>

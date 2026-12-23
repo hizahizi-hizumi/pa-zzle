@@ -1,47 +1,31 @@
 import type { KotobaAteMark } from "@/games/kotoba-ate/puzzle/rules";
 
 export type KotobaAteMarkAppearance = {
-  surface: string;
-  disc: string | null;
   kana: string;
+  ring: string | null;
 };
 
-const exactAppearance = {
-  surface: "bg-[#2f7bdc]",
-  disc: null,
-  kana: "text-white",
-} as const satisfies KotobaAteMarkAppearance;
+const knownKana = "font-extrabold text-(--kotoba-known)";
+const absentKana = "font-normal text-(--kotoba-absent)";
 
-const elsewhereDisc = "bg-[#f3a23c]";
-const elsewhereKana = "text-[#23262b]";
-
-export const kotobaAteFlapMarkAppearances = {
-  exact: exactAppearance,
+export const kotobaAteWordMarkAppearances = {
+  exact: { kana: knownKana, ring: null },
   elsewhere: {
-    surface: "bg-[#363b42]",
-    disc: elsewhereDisc,
-    kana: elsewhereKana,
+    kana: "font-semibold text-(--kotoba-known) text-[0.82em]",
+    ring: "size-[1.45em] rounded-full border-[0.075em] border-current",
   },
-  absent: { surface: "bg-[#2a2e33]", disc: null, kana: "text-[#868b92]" },
+  absent: { kana: absentKana, ring: null },
 } as const satisfies Record<KotobaAteMark, KotobaAteMarkAppearance>;
 
-/** キーを載せる地。明るい箱のキーと、黒い表示板の上の箱の無いキーがある。 */
-export type KotobaAteKeyGround = "light" | "dark";
-
-export const kotobaAteKeyAppearances = {
-  light: {
-    exact: exactAppearance,
-    elsewhere: { surface: "", disc: elsewhereDisc, kana: elsewhereKana },
-    absent: { surface: "bg-[#c9c8c3]", disc: null, kana: "text-[#7d7d79]" },
-    unused: { surface: "", disc: null, kana: "text-[#23262b]" },
+export const kotobaAteKeyMarkAppearances = {
+  exact: {
+    kana: "bg-(--kotoba-known) font-bold text-(--kotoba-on-known)",
+    ring: null,
   },
-  dark: {
-    exact: exactAppearance,
-    elsewhere: { surface: "", disc: elsewhereDisc, kana: elsewhereKana },
-    absent: { surface: "", disc: null, kana: "text-[#7d828a]" },
-    unused: { surface: "", disc: null, kana: "text-[#e9eae6]" },
+  elsewhere: {
+    kana: "font-bold text-(--kotoba-known)",
+    ring: "border-2 border-current",
   },
-} as const satisfies Record<
-  KotobaAteKeyGround,
-  Record<KotobaAteMark | "unused", KotobaAteMarkAppearance>
->;
+  absent: { kana: absentKana, ring: null },
+  unused: { kana: "font-bold text-(--kotoba-key-ink)", ring: null },
+} as const satisfies Record<KotobaAteMark | "unused", KotobaAteMarkAppearance>;

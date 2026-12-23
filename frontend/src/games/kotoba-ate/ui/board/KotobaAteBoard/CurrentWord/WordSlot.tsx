@@ -1,0 +1,138 @@
+import type { ReactNode } from "react";
+import { KotobaAteKanaText } from "@/games/kotoba-ate/ui/board/KotobaAteKanaText";
+import type {
+  KotobaAteWordSlotContent,
+  KotobaAteWordSlotView,
+} from "@/games/kotoba-ate/ui/board/word-slot-view";
+import { keyFocusClassName } from "@/games/kotoba-ate/ui/keyboard/key-focus";
+import { useReleaseHandlers } from "@/games/kotoba-ate/ui/keyboard/key-press";
+import { describeKotobaAteKana } from "@/games/kotoba-ate/ui/mark-names";
+import { cn } from "@/lib/utils";
+
+type WordSlotProps = {
+  view: KotobaAteWordSlotView;
+  position: number;
+  disabled: boolean;
+  onPress: () => void;
+  overlay?: ReactNode;
+};
+
+const knownClassName = "font-extrabold text-(--kotoba-known)";
+const placedClassName = "font-medium text-(--kotoba-placed)";
+const replyTransitionClassName =
+  "transition-[color,opacity] duration-(--kana-change) ease-standard motion-reduce:transition-none";
+
+function describeContent(content: KotobaAteWordSlotContent): string {
+  switch (content.type) {
+    case "empty":
+      return "空き";
+    case "known":
+      return describeKotobaAteKana(content.kana, "exact");
+    case "replied":
+      return describeKotobaAteKana(content.kana, content.mark);
+    case "placed":
+    case "waiting":
+      return content.kana;
+    case "pending":
+      return content.romaji;
+  }
+}
+
+function getKanaClassName(
+  content: Exclude<KotobaAteWordSlotContent, { type: "empty" | "pending" }>,
+): string {
+  switch (content.type) {
+    case "known":
+      return knownClassName;
+    case "placed":
+      return placedClassName;
+    case "waiting":
+      return cn(
+        replyTransitionClassName,
+        content.known ? knownClassName : placedClassName,
+      );
+    case "replied":
+      return cn(
+        replyTransitionClassName,
+        content.mark === "exact"
+          ? knownClassName
+          : cn(placedClassName, "opacity-0"),
+      );
+  }
+}
+
+/** 空いた場所の印を描かないなら `null`。 */
+function getHollowClassName(content: KotobaAteWordSlotContent): string | null {
+  switch (content.type) {
+    case "empty":
+      return "";
+    case "waiting":
+      return "opacity-0";
+    case "replied":
+      return cn(
+        replyTransitionClassName,
+        "delay-(--hollow-appear-delay)",
+        content.mark === "exact" && "opacity-0",
+      );
+    case "known":
+    case "placed":
+    case "pending":
+      return null;
+  }
+}
+
+export function WordSlot({
+  view: { content, next },
+  position,
+  disabled,
+  onPress,
+  overlay,
+}: WordSlotProps) {
+  const pressHandlers = useReleaseHandlers(onPress);
+  const hollowClassName = getHollowClassName(content);
+  return (
+    <button
+      type="button"
+      disabled={disabled}
+      aria-label={`${position}文字目 ${describeContent(content)}`}
+      aria-current={next || undefined}
+      className={cn(
+        "relative grid touch-manipulation select-none place-items-center",
+        keyFocusClassName,
+      )}
+      {...pressHandlers}
+    >
+      {hollowClassName === null ? null : (
+        <span
+          className={cn(
+            "col-start-1 row-start-1 size-[0.62em] rounded-full bg-(--kotoba-hollow)",
+            hollowClassName,
+          )}
+        />
+      )}
+      {content.type === "empty" ? null : content.type === "pending" ? (
+        <span className="col-start-1 row-start-1 font-medium text-(--kotoba-placed) text-[0.5em]">
+          {content.romaji}
+        </span>
+      ) : (
+        <span
+          className={cn("col-start-1 row-start-1", getKanaClassName(content))}
+        >
+          <KotobaAteKanaText kana={content.kana} />
+        </span>
+      )}
+      {content.type === "placed" && content.coveredKana !== null ? (
+        <span
+          aria-hidden="true"
+          className="absolute -top-[0.62em] font-bold text-(--kotoba-known) text-[0.28em]"
+        >
+          {content.coveredKana}
+        </span>
+      ) : null}
+      {next ? (
+        <span className="absolute bottom-0 h-[3px] w-[0.6em] rounded-full bg-(--kotoba-placed)" />
+      ) : null}
+      {overlay}
+    </button>
+  );
+}

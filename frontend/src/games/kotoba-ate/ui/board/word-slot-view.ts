@@ -1,0 +1,98 @@
+import {
+  findKotobaAteDraftCursor,
+  type KotobaAteDraft,
+  type KotobaAteSlots,
+  kotobaAteSlotIndexes,
+} from "@/games/kotoba-ate/puzzle/draft";
+import type { KotobaAteKana } from "@/games/kotoba-ate/puzzle/kana";
+import {
+  type KotobaAteMark,
+  type KotobaAteMarkedWord,
+  listKotobaAteKnownKana,
+} from "@/games/kotoba-ate/puzzle/rules";
+import type { KotobaAteWordReveal } from "@/games/kotoba-ate/ui/board/use-word-reveal";
+
+export type KotobaAteWordSlotContent =
+  | { type: "empty" }
+  | { type: "known"; kana: KotobaAteKana }
+  | {
+      type: "placed";
+      kana: KotobaAteKana;
+      /** 別の文字を置いて隠れた、場所まで分かった文字。 */
+      coveredKana: KotobaAteKana | null;
+    }
+  | { type: "pending"; romaji: string }
+  | { type: "waiting"; kana: KotobaAteKana; known: boolean }
+  | { type: "replied"; kana: KotobaAteKana; mark: KotobaAteMark };
+
+/** 今の言葉の1つの場所に見せるもの。 */
+export type KotobaAteWordSlotView = {
+  content: KotobaAteWordSlotContent;
+  /** 次の文字が入る。 */
+  next: boolean;
+};
+
+function listReplyViews(
+  markedWords: readonly KotobaAteMarkedWord[],
+  { revealedKanaCount }: KotobaAteWordReveal,
+): KotobaAteWordSlotView[] {
+  const latest = markedWords.at(-1);
+  const knownKana = listKotobaAteKnownKana(markedWords.slice(0, -1));
+  return Array.from(latest?.word ?? "", (kana, index) => {
+    const mark = latest?.marks[index];
+    return {
+      content:
+        mark !== undefined && index < revealedKanaCount
+          ? { type: "replied", kana, mark }
+          : { type: "waiting", kana, known: knownKana[index] === kana },
+      next: false,
+    };
+  });
+}
+
+function getDraftSlotContent(
+  { placed }: KotobaAteDraft,
+  knownKana: KotobaAteSlots,
+  index: number,
+): KotobaAteWordSlotContent {
+  const known = knownKana[index] ?? null;
+  const kana = placed[index] ?? known;
+  if (kana === null) {
+    return { type: "empty" };
+  }
+  return kana === known
+    ? { type: "known", kana }
+    : { type: "placed", kana, coveredKana: known };
+}
+
+export function listKotobaAteWordSlotViews({
+  markedWords,
+  reveal,
+  draft,
+  pendingRomaji,
+  acceptsInput,
+}: {
+  markedWords: readonly KotobaAteMarkedWord[];
+  reveal: KotobaAteWordReveal;
+  draft: KotobaAteDraft;
+  pendingRomaji: string;
+  acceptsInput: boolean;
+}): KotobaAteWordSlotView[] {
+  if (!reveal.settled) {
+    return listReplyViews(markedWords, reveal);
+  }
+  const knownKana = listKotobaAteKnownKana(markedWords);
+  const nextIndex = acceptsInput
+    ? findKotobaAteDraftCursor(draft, knownKana)
+    : null;
+  return kotobaAteSlotIndexes.map((index) => {
+    const next = index === nextIndex;
+    return {
+      content:
+        next && pendingRomaji !== ""
+          ? { type: "pending", romaji: pendingRomaji }
+          : getDraftSlotContent(draft, knownKana, index),
+      next,
+    };
+  });
+}

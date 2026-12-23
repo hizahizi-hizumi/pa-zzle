@@ -6,11 +6,6 @@ import { KOTOBA_ATE_WORD_LENGTH } from "@/games/kotoba-ate/puzzle/word";
 
 export const EXHAUSTED_NOTICE_LABEL = "回数切れ";
 
-export type KotobaAteBoardNotice = {
-  text: string;
-  conveyedByMotion: boolean;
-};
-
 const rejectionNotices = {
   full: `もう${KOTOBA_ATE_WORD_LENGTH}文字入っている`,
   incomplete: `${KOTOBA_ATE_WORD_LENGTH}文字に足りない`,
@@ -27,19 +22,14 @@ export function getKotobaAteBoardNotice({
   operation: KotobaAteOperation | null;
   waitingForDictionary: boolean;
   ended: boolean;
-}): KotobaAteBoardNotice | null {
+}): string | null {
   if (ended) {
-    return { text: EXHAUSTED_NOTICE_LABEL, conveyedByMotion: false };
+    return EXHAUSTED_NOTICE_LABEL;
   }
   if (waitingForDictionary) {
-    return { text: "辞書を読み込み中", conveyedByMotion: false };
+    return "辞書を読み込み中";
   }
   return operation?.type === "rejected"
-    ? {
-        text: rejectionNotices[operation.reason],
-        // 空いた板か、埋まった板だけが動くので、足りないことと入りきらないことは動きで分かる。
-        conveyedByMotion:
-          operation.reason === "incomplete" || operation.reason === "full",
-      }
+    ? rejectionNotices[operation.reason]
     : null;
 }

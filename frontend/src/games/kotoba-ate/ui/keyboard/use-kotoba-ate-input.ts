@@ -1,5 +1,13 @@
 import { type RefObject, useEffect, useEffectEvent, useState } from "react";
 import {
+  canEraseKotobaAteDraft,
+  countKotobaAteDraftRoom,
+  type KotobaAteDraft,
+  type KotobaAteSlots,
+  placeKanaInKotobaAteDraft,
+  readKotobaAteDraftSlots,
+} from "@/games/kotoba-ate/puzzle/draft";
+import {
   finishKotobaAteRomaji,
   readKotobaAteRomaji,
 } from "@/games/kotoba-ate/puzzle/romaji";
@@ -7,15 +15,20 @@ import { KOTOBA_ATE_WORD_LENGTH } from "@/games/kotoba-ate/puzzle/word";
 import { useReleasedButtonFocus } from "@/games/kotoba-ate/ui/keyboard/use-released-button-focus";
 
 type KotobaAteInputOptions = {
-  draft: string;
+  draft: KotobaAteDraft;
+  knownKana: KotobaAteSlots;
   draftReplaceable: boolean;
   disabled: boolean;
   keyboardAreaRef: RefObject<HTMLElement | null>;
+  /** 文字や消すキーを受けた。言葉を変える知らせより先に届く。 */
+  onStartInput: () => void;
   onPrepareForKana: () => void;
-  onAppendKana: (kana: string) => void;
+  onPlaceKana: (kana: string) => void;
   onEraseKana: () => void;
-  onChangeLastKanaForm: () => void;
+  onChangeKanaForm: () => void;
   onSubmit: () => void;
+  /** 文字にならないローマ字が残ったまま決定した。 */
+  onSubmitUnfinished: () => void;
 };
 
 export type KotobaAteInput = {
@@ -59,16 +72,33 @@ function isOnPressable(target: EventTarget | null): boolean {
   return target instanceof Element && target.closest("button, a") !== null;
 }
 
+function completesWord(
+  draft: KotobaAteDraft,
+  knownKana: KotobaAteSlots,
+  pendingRomaji: string,
+): boolean {
+  const kana = finishKotobaAteRomaji(pendingRomaji);
+  if (pendingRomaji !== "" && kana === "") {
+    return false;
+  }
+  const finished =
+    kana === "" ? draft : placeKanaInKotobaAteDraft(draft, kana, knownKana);
+  return !readKotobaAteDraftSlots(finished, knownKana).includes(null);
+}
+
 export function useKotobaAteInput({
   draft,
+  knownKana,
   draftReplaceable,
   disabled,
   keyboardAreaRef,
+  onStartInput,
   onPrepareForKana,
-  onAppendKana,
+  onPlaceKana,
   onEraseKana,
-  onChangeLastKanaForm,
+  onChangeKanaForm,
   onSubmit,
+  onSubmitUnfinished,
 }: KotobaAteInputOptions): KotobaAteInput {
   const [pendingRomaji, setPendingRomaji] = useState("");
   const releaseButtonFocus = useReleasedButtonFocus(keyboardAreaRef, disabled);
@@ -78,11 +108,13 @@ export function useKotobaAteInput({
   }
 
   function pressKana(kana: string) {
+    onStartInput();
     discardPending();
-    onAppendKana(kana);
+    onPlaceKana(kana);
   }
 
   function erase() {
+    onStartInput();
     if (pendingRomaji === "") {
       onEraseKana();
     } else {
@@ -91,36 +123,43 @@ export function useKotobaAteInput({
   }
 
   function changeForm() {
+    onStartInput();
     discardPending();
-    onChangeLastKanaForm();
+    onChangeKanaForm();
   }
 
   function submit() {
     const kana = finishKotobaAteRomaji(pendingRomaji);
+    if (pendingRomaji !== "" && kana === "") {
+      onSubmitUnfinished();
+      return;
+    }
     if (kana !== "") {
       discardPending();
-      onAppendKana(kana);
+      onPlaceKana(kana);
     }
     onSubmit();
   }
 
   function typeRomaji(letter: string) {
     const { kana, pending } = readKotobaAteRomaji(pendingRomaji, letter);
-    const full = draft.length >= KOTOBA_ATE_WORD_LENGTH;
-    if (full) {
-      if (kana === "" && pending === "") {
-        return;
-      }
+    if (kana === "" && pending === "") {
+      discardPending();
+      return;
+    }
+    onStartInput();
+    const room = draftReplaceable
+      ? KOTOBA_ATE_WORD_LENGTH
+      : countKotobaAteDraftRoom(draft, knownKana);
+    if (draftReplaceable || room === 0) {
       onPrepareForKana();
       if (!draftReplaceable) {
         return;
       }
     }
-    const keptLength = full ? 0 : draft.length;
-    const fills = keptLength + kana.length >= KOTOBA_ATE_WORD_LENGTH;
-    setPendingRomaji(fills ? "" : pending);
+    setPendingRomaji(kana.length >= room ? "" : pending);
     if (kana !== "") {
-      onAppendKana(kana);
+      onPlaceKana(kana);
     }
   }
 
@@ -180,10 +219,8 @@ export function useKotobaAteInput({
 
   return {
     pendingRomaji,
-    erasable: draft !== "" || pendingRomaji !== "",
-    complete:
-      draft.length + finishKotobaAteRomaji(pendingRomaji).length ===
-      KOTOBA_ATE_WORD_LENGTH,
+    erasable: canEraseKotobaAteDraft(draft) || pendingRomaji !== "",
+    complete: completesWord(draft, knownKana, pendingRomaji),
     pressKana,
     erase,
     changeForm,

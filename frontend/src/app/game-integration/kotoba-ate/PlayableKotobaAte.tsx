@@ -80,11 +80,14 @@ export function PlayableKotobaAte({
         draftReplaceable={play.draftReplaceable}
         selectedRowKana={play.selectedRowKana}
         onSelectRow={play.selectRow}
-        onPrepareForKana={play.prepareForKana}
-        onAppendKana={play.appendKana}
-        onEraseKana={play.eraseKana}
-        onChangeLastKanaForm={play.changeLastKanaForm}
-        onSubmitDraft={play.submitDraft}
+        onPrepareForKana={play.draftInput.prepareForKana}
+        onPlaceKana={play.draftInput.placeKana}
+        onEraseKana={play.draftInput.eraseKana}
+        onChangeKanaForm={play.draftInput.changeKanaForm}
+        onChooseSlot={play.draftInput.chooseSlot}
+        onSubmitDraft={play.draftInput.submitDraft}
+        onSubmitUnfinishedDraft={play.draftInput.rejectUnfinishedDraft}
+        onReplyShown={play.draftInput.completeReply}
       />
       {diagnostics.snapshot && (
         <KotobaAteDiagnostics
