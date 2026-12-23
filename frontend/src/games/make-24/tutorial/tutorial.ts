@@ -1,4 +1,3 @@
-import { make24GuideExampleProblems } from "@/games/make-24/problem/guide-examples";
 import {
   createMake24Cards,
   type Make24Cards,
@@ -11,6 +10,7 @@ import {
   combineMake24Cards,
   type Make24Combination,
 } from "@/games/make-24/puzzle/transitions";
+import { make24GuideExampleProblems } from "@/games/make-24/tutorial/guide-examples";
 import { PLAY_OPERATION_LABELS } from "@/games/play-vocabulary";
 import type {
   Tutorial,

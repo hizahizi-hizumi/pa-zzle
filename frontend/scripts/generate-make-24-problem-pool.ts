@@ -41,7 +41,6 @@ import {
   getMake24WayLook,
   make24PoolMaximumCounts,
 } from "@/games/make-24/problem/generation/pool-arrangement";
-import { make24GuideExampleProblems } from "@/games/make-24/problem/guide-examples";
 import {
   assertMake24Problem,
   createMake24ProblemIdentity,
@@ -69,6 +68,7 @@ import {
   isMake24Solved,
 } from "@/games/make-24/puzzle/rules";
 import { combineMake24Cards } from "@/games/make-24/puzzle/transitions";
+import { make24GuideExampleProblems } from "@/games/make-24/tutorial/guide-examples";
 import { createProblemSeededRandom } from "@/games/problem-seed";
 
 const naiveTrialsPerProblem = 10;
