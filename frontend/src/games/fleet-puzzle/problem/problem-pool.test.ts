@@ -5,10 +5,12 @@ import {
   findFleetPuzzlePoolProblemFeatures,
   listFleetPuzzlePoolEntries,
   listFleetPuzzlePoolProblemIds,
+  readFleetPuzzleEncodedBoardFeatures,
   toFleetPuzzlePoolEntry,
   toFleetPuzzlePooledProblem,
   toFleetPuzzlePoolIdentity,
 } from "@/games/fleet-puzzle/problem/problem-pool";
+import featureReference from "@/games/fleet-puzzle/problem/research-feature-reference.json";
 
 const difficulties = difficultyLevels.map(({ id }) => id);
 
@@ -149,10 +151,14 @@ describe("findFleetPuzzlePoolEntry", () => {
 describe("findFleetPuzzlePoolProblemFeatures", () => {
   const [problemId] = listFleetPuzzlePoolProblemIds("5");
 
-  test("盤面の大きさを返すこと", () => {
+  test("その問題の盤面の特徴を返すこと", () => {
+    const [firstEntry] = listFleetPuzzlePoolEntries("5");
     const features = findFleetPuzzlePoolProblemFeatures("5", problemId ?? "");
 
-    expect(features).toEqual({ size: 10 });
+    expect(features?.size).toBe(10);
+    expect(features).toEqual(
+      readFleetPuzzleEncodedBoardFeatures(firstEntry?.[1] ?? ""),
+    );
   });
 
   test("その難易度に無い問題には null を返すこと", () => {
@@ -160,4 +166,15 @@ describe("findFleetPuzzlePoolProblemFeatures", () => {
 
     expect(features).toBeNull();
   });
+});
+
+describe("readFleetPuzzleEncodedBoardFeatures", () => {
+  test.each(featureReference.cases)(
+    "調査の期待値と、大きさ・見えている船のマス・0の行と列が一致すること（$board）",
+    ({ board, ...expected }) => {
+      const features = readFleetPuzzleEncodedBoardFeatures(board);
+
+      expect(features).toEqual(expected);
+    },
+  );
 });

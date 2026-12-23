@@ -18,6 +18,7 @@ import {
 } from "@/games/fleet-puzzle/puzzle/board";
 import {
   createBoardSizeFeatureValue,
+  createCountFeatureValue,
   type ProblemFeatureAxis,
 } from "@/games/problem-feature";
 import {
@@ -197,16 +198,36 @@ export function findFleetPuzzlePoolEntry(
   return null;
 }
 
+/**
+ * - `shownShipCellCount`: 最初から見えている船のマスの数。見えている海は数えない。
+ * - `zeroClueCount`: 外の数字が 0 の行と列の数。
+ */
 export type FleetPuzzleProblemFeatures = {
   size: number;
+  shownShipCellCount: number;
+  zeroClueCount: number;
 };
+
+export function readFleetPuzzleEncodedBoardFeatures(
+  encodedBoard: string,
+): FleetPuzzleProblemFeatures {
+  const [, , rowClues = "", columnClues = "", givens = ""] =
+    encodedBoard.split("|");
+  return {
+    size: readEncodedBoardOutline(encodedBoard).size,
+    shownShipCellCount: givens.replaceAll(/[.~]/g, "").length,
+    zeroClueCount: Array.from(rowClues + columnClues).filter(
+      (clue) => clue === "0",
+    ).length,
+  };
+}
 
 export function findFleetPuzzlePoolProblemFeatures(
   difficulty: FleetPuzzleDifficulty,
   problemId: string,
 ): FleetPuzzleProblemFeatures | null {
   const entry = findFleetPuzzlePoolEntryByProblemId(difficulty, problemId);
-  return entry ? { size: readEncodedBoardOutline(entry[1]).size } : null;
+  return entry ? readFleetPuzzleEncodedBoardFeatures(entry[1]) : null;
 }
 
 export const fleetPuzzleProblemFeatureAxes = [
@@ -214,6 +235,18 @@ export const fleetPuzzleProblemFeatureAxes = [
     id: "board-size",
     getValue({ size }) {
       return createBoardSizeFeatureValue(size, size);
+    },
+  },
+  {
+    id: "shown-ship-cell-count",
+    getValue({ shownShipCellCount }) {
+      return createCountFeatureValue(shownShipCellCount);
+    },
+  },
+  {
+    id: "zero-clue-count",
+    getValue({ zeroClueCount }) {
+      return createCountFeatureValue(zeroClueCount);
     },
   },
 ] as const satisfies readonly ProblemFeatureAxis<FleetPuzzleProblemFeatures>[];

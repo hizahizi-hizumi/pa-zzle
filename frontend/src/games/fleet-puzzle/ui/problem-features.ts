@@ -14,6 +14,14 @@ export const fleetPuzzleProblemFeatureAxisDisplays = {
     label: "盤面",
     valueFormat: { kind: "square-board-size" },
   },
+  "shown-ship-cell-count": {
+    label: "見えている船",
+    valueFormat: { kind: "count", unit: "マス" },
+  },
+  "zero-clue-count": {
+    label: "0の行と列",
+    valueFormat: { kind: "count", unit: "本" },
+  },
 } as const satisfies Record<
   FleetPuzzleProblemFeatureAxisId,
   ProblemFeatureAxisDisplay
