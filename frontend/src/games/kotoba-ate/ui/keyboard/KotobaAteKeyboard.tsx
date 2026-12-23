@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import type { KotobaAteKana } from "@/games/kotoba-ate/puzzle/kana";
 import type { KotobaAteMark } from "@/games/kotoba-ate/puzzle/rules";
 import { KOTOBA_ATE_WORD_LENGTH } from "@/games/kotoba-ate/puzzle/word";
@@ -25,7 +25,10 @@ export type KotobaAteKeyboardFigure = {
   /** 出す列の、いちばん上の文字。 */
   columns: readonly KotobaAteKana[];
   actions: readonly KotobaAteActionKeyName[];
-  hint: { key: KotobaAteKey; content: ReactNode } | null;
+  hints: readonly { key: KotobaAteKey; content: ReactNode }[];
+  /** 遊び方は指で送って読むので、送り始めた指で文字を入れないよう、離した時に受ける。 */
+  pressTiming?: "touch" | "release";
+  size?: { keyHeight: string; actionHeight: string };
 };
 
 type KotobaAteKeyboardProps = {
@@ -76,16 +79,13 @@ export function KotobaAteKeyboard({
           ([top]) => top != null && figure.columns.includes(top),
         );
   const actions = figure?.actions ?? actionKeyNames;
-  const hint = figure?.hint ?? null;
 
-  function renderKanaHint(kana: KotobaAteKana) {
-    return hint?.key.type === "kana" && hint.key.kana === kana
-      ? hint.content
-      : null;
+  function renderHint(matches: (key: KotobaAteKey) => boolean) {
+    return figure?.hints.find(({ key }) => matches(key))?.content ?? null;
   }
 
   function renderActionKey(name: KotobaAteActionKeyName) {
-    const overlay = hint?.key.type === name ? hint.content : null;
+    const overlay = renderHint(({ type }) => type === name);
     switch (name) {
       case "changeForm":
         return (
@@ -132,6 +132,14 @@ export function KotobaAteKeyboard({
     <div
       role="group"
       aria-label="文字のキー"
+      style={
+        figure?.size === undefined
+          ? undefined
+          : ({
+              "--key-height": figure.size.keyHeight,
+              "--action-height": figure.size.actionHeight,
+            } as CSSProperties)
+      }
       className="grid w-full gap-2 [--action-height:2.75rem] [--key-height:2.5rem] [@media(max-height:600px)]:[--action-height:2.25rem] [@media(max-height:600px)]:[--key-height:2rem]"
     >
       {columns.length === 0 ? null : (
@@ -150,7 +158,7 @@ export function KotobaAteKeyboard({
                 kana === null ? null : (
                   <div
                     key={kana}
-                    className="relative grid"
+                    className="relative grid rounded-[4px]"
                     style={{ gridRow: row + 1 }}
                   >
                     <KanaKey
@@ -158,10 +166,11 @@ export function KotobaAteKeyboard({
                       kanaMarks={kanaMarks}
                       disabled={interactionDisabled}
                       onPress={onPressKana}
-                      // 遊び方は指で送って読むので、送り始めた指で文字を入れない。
-                      pressTiming={figure === undefined ? "touch" : "release"}
+                      pressTiming={figure?.pressTiming}
                     />
-                    {renderKanaHint(kana)}
+                    {renderHint(
+                      (key) => key.type === "kana" && key.kana === kana,
+                    )}
                   </div>
                 ),
               )}

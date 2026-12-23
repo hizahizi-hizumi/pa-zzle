@@ -1,4 +1,4 @@
-import type { Ref } from "react";
+import type { ReactNode, Ref } from "react";
 import type { KotobaAteMark } from "@/games/kotoba-ate/puzzle/rules";
 import { KOTOBA_ATE_WORD_LENGTH } from "@/games/kotoba-ate/puzzle/word";
 import { getRevealStartMs } from "@/games/kotoba-ate/ui/board/board-timing";
@@ -12,6 +12,7 @@ type KotobaAteWordRowProps = {
   pendingRomaji?: string;
   acceptsInput?: boolean;
   isAnswer?: boolean;
+  renderOverlay?: (kanaIndex: number) => ReactNode;
   ref?: Ref<HTMLSpanElement>;
 };
 
@@ -27,6 +28,7 @@ export function KotobaAteWordRow({
   pendingRomaji = "",
   acceptsInput = false,
   isAnswer = false,
+  renderOverlay,
   ref,
 }: KotobaAteWordRowProps) {
   return (
@@ -47,6 +49,7 @@ export function KotobaAteWordRow({
             pendingRomaji={isNext ? pendingRomaji : ""}
             tone={isNext ? "next" : acceptsInput ? "input" : "waiting"}
             revealStartMs={getRevealStartMs(index)}
+            overlay={renderOverlay?.(index)}
             label={`${name} ${index + 1}文字目 ${kana === "" ? "空き" : describeKotobaAteKana(kana, mark)}`}
           />
         );

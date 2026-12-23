@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
 import type { KotobaAteMark } from "@/games/kotoba-ate/puzzle/rules";
 import {
   FLAP_MARKED_TURN_MS,
@@ -18,6 +18,7 @@ type KotobaAteFlapProps = {
   tone?: FlapFaceTone;
   revealStartMs?: number;
   label: string;
+  overlay?: ReactNode;
 };
 
 type ShownFace = { kana: string; mark?: KotobaAteMark; tone: FlapFaceTone };
@@ -36,6 +37,7 @@ export function KotobaAteFlap({
   tone = "waiting",
   revealStartMs = 0,
   label,
+  overlay,
 }: KotobaAteFlapProps) {
   const [shown, setShown] = useState<ShownFace>({ kana, mark, tone });
   const [turn, setTurn] = useState<FlapTurn | null>(null);
@@ -75,7 +77,7 @@ export function KotobaAteFlap({
     <span
       role="img"
       aria-label={label}
-      className="relative block h-(--flap-height) w-(--flap-width) font-bold font-sans text-[length:calc(var(--flap-height)*0.74)] leading-none [perspective:12rem]"
+      className="relative block rounded-[3px] h-(--flap-height) w-(--flap-width) font-bold font-sans text-[length:calc(var(--flap-height)*0.74)] leading-none [perspective:12rem]"
     >
       <FlapFace
         kana={kana === "" ? pendingRomaji : kana}
@@ -99,6 +101,7 @@ export function KotobaAteFlap({
           </span>
         </span>
       )}
+      {overlay}
     </span>
   );
 }

@@ -107,13 +107,17 @@ export function TouchableExample({
             figure={{
               columns: example.columns,
               actions: example.actions,
-              hint:
+              pressTiming: "release",
+              hints:
                 hintKey === null
-                  ? null
-                  : {
-                      key: hintKey,
-                      content: hintKey.type === "kana" ? kanaHint : actionHint,
-                    },
+                  ? []
+                  : [
+                      {
+                        key: hintKey,
+                        content:
+                          hintKey.type === "kana" ? kanaHint : actionHint,
+                      },
+                    ],
             }}
           />
         </div>

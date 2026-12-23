@@ -1,9 +1,11 @@
 import {
   type CSSProperties,
+  type ReactNode,
   useEffectEvent,
   useLayoutEffect,
   useRef,
 } from "react";
+import { TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE } from "@/components/TutorialSpotlight";
 import type { KotobaAteOperation } from "@/games/kotoba-ate/play/kotoba-ate-play-state";
 import {
   KOTOBA_ATE_GUESS_LIMIT,
@@ -25,6 +27,8 @@ export type KotobaAteBoardFigure = {
   rowCount: number;
   flapHeight: string;
   showsNotice: boolean;
+  spotlighting?: boolean;
+  renderFlapOverlay?: (rowIndex: number, kanaIndex: number) => ReactNode;
 };
 
 type KotobaAteBoardProps = {
@@ -115,6 +119,9 @@ export function KotobaAteBoard({
       role="group"
       aria-label="盤面"
       style={getBoardStyle(figure)}
+      {...(figure?.spotlighting && {
+        [TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE]: "",
+      })}
       className="flex w-fit flex-col gap-(--flap-gap) rounded-md bg-[#17191c] p-(--board-padding) [--board-padding:0.375rem] [--flap-gap:3px] [--flap-height:min(3.25rem,calc((100cqh-2*var(--board-padding)-var(--notice-height)-var(--board-rows)*var(--flap-gap))/var(--board-rows)))] [--flap-width:min(calc(var(--flap-height)*1.6),calc((100cqw-2*var(--board-padding)-2*var(--label-width)-(var(--board-columns)+1)*var(--flap-gap))/var(--board-columns)))] [--label-width:1.75rem] [--notice-height:1.5rem] [--word-width:calc(var(--board-columns)*(var(--flap-width)+var(--flap-gap))-var(--flap-gap))]"
     >
       <div className="relative flex flex-col gap-(--flap-gap)">
@@ -147,6 +154,9 @@ export function KotobaAteBoard({
                   marks={markedWord?.marks}
                   pendingRomaji={isInputRow ? pendingRomaji : ""}
                   acceptsInput={isInputRow}
+                  renderOverlay={(kanaIndex) =>
+                    figure?.renderFlapOverlay?.(rowIndex, kanaIndex)
+                  }
                   isAnswer={
                     clearedAnswerSpelling !== null &&
                     rowIndex === markedWords.length - 1

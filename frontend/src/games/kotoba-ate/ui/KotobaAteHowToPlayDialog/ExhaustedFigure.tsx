@@ -53,7 +53,7 @@ export function ExhaustedFigure() {
             onSubmit={ignorePress}
             onReplay={ignorePress}
             onStartNewProblem={ignorePress}
-            figure={{ columns: [], actions: [], hint: null }}
+            figure={{ columns: [], actions: [], hints: [] }}
           />
         </div>
       }
