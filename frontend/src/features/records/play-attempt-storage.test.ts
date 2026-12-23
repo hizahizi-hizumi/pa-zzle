@@ -8,20 +8,12 @@ import {
 import type { PlayRecord } from "@/features/records/play-record";
 import { appendPlayRecord } from "@/features/records/storage";
 import type { BrowserStorage as PlayRecordStorage } from "@/lib/browser-storage";
+import {
+  createMemoryStorage,
+  createTwoTabStorages,
+} from "@/testing/browser-storage";
 
-function createMemoryStorage(
-  initial: Record<string, string> = {},
-): PlayRecordStorage {
-  const values = new Map(Object.entries(initial));
-  return {
-    getItem(key) {
-      return values.get(key) ?? null;
-    },
-    setItem(key, value) {
-      values.set(key, value);
-    },
-  };
-}
+const LISTED_ATTEMPTS_KEY = "pa-zzle.play-attempts.v1";
 
 function createAttempt(startedAt: number): PlayAttempt {
   return {
@@ -35,6 +27,13 @@ function createAttempt(startedAt: number): PlayAttempt {
 const attempt = createAttempt(1_000);
 
 const abandonment = { abandonedAt: 5_000, progress: { elapsedMs: 4_000 } };
+
+const brokenListedAttempts = [
+  ["不正なJSON", "not-json"],
+  ["空文字", ""],
+  ["配列ではない値", "{}"],
+  ["一部の試行が壊れた一覧", JSON.stringify([attempt, { gameId: "broken" }])],
+] as const;
 
 const recordOfAttempt: PlayRecord = {
   id: "test-game:1000:4000",
@@ -62,6 +61,44 @@ describe("startPlayAttempt", () => {
       const attempts = readPlayAttempts(storage);
 
       expect(attempts).toEqual([attempt]);
+    });
+  });
+
+  describe("保存した試行を読み出せない場合", () => {
+    const setItem = vi.fn();
+
+    beforeEach(() => {
+      setItem.mockClear();
+      storage = {
+        ...createMemoryStorage(),
+        getItem() {
+          throw new DOMException("denied", "SecurityError");
+        },
+        setItem,
+      };
+    });
+
+    test("書き込まないこと", () => {
+      startPlayAttempt(attempt, storage);
+
+      expect(setItem).not.toHaveBeenCalled();
+    });
+  });
+});
+
+describe("readPlayAttempts", () => {
+  describe("後に始めた試行を先に保存している場合", () => {
+    const later = createAttempt(2_000);
+
+    beforeEach(() => {
+      startPlayAttempt(later, storage);
+      startPlayAttempt(attempt, storage);
+    });
+
+    test("始めた順に読み出すこと", () => {
+      const attempts = readPlayAttempts(storage);
+
+      expect(attempts).toEqual([attempt, later]);
     });
   });
 });
@@ -142,18 +179,33 @@ describe("保存領域へアクセスできない場合", () => {
   });
 });
 
-describe("保存した試行を読み取れない場合", () => {
-  const PLAY_ATTEMPTS_KEY = "pa-zzle.play-attempts.v1";
-  const unreadableStoredAttempts = [
-    ["不正なJSON", "not-json"],
-    ["空文字", ""],
-    ["配列ではない値", "{}"],
-    ["一部の試行が壊れた一覧", JSON.stringify([attempt, { gameId: "broken" }])],
-  ] as const;
+describe("全試行を並べた値がある場合", () => {
+  const abandoned = { ...createAttempt(2_000), abandonment };
+  const listed = JSON.stringify([attempt, abandoned]);
 
-  describe.each(unreadableStoredAttempts)("保存値が%sの場合", (_, stored) => {
+  beforeEach(() => {
+    storage = createMemoryStorage({ [LISTED_ATTEMPTS_KEY]: listed });
+  });
+
+  test("並べた値を書き換えずに、離脱と復帰を重ねて読み出すこと", () => {
+    abandonPlayAttempt(attempt, abandonment, storage);
+    startPlayAttempt(createAttempt(2_000), storage);
+    const attempts = readPlayAttempts(storage);
+    const persisted = storage.getItem(LISTED_ATTEMPTS_KEY);
+
+    expect(attempts).toEqual([
+      { ...attempt, abandonment },
+      createAttempt(2_000),
+    ]);
+    expect(persisted).toBe(listed);
+  });
+});
+
+describe.each(brokenListedAttempts)(
+  "全試行を並べた値が%sの場合",
+  (_, listed) => {
     beforeEach(() => {
-      storage = createMemoryStorage({ [PLAY_ATTEMPTS_KEY]: stored });
+      storage = createMemoryStorage({ [LISTED_ATTEMPTS_KEY]: listed });
       appendPlayRecord(recordOfAttempt, storage);
     });
 
@@ -161,25 +213,62 @@ describe("保存した試行を読み取れない場合", () => {
       startPlayAttempt(createAttempt(2_000), storage);
       abandonPlayAttempt(createAttempt(2_000), abandonment, storage);
       removeClearedPlayAttempts(storage);
-      const persisted = storage.getItem(PLAY_ATTEMPTS_KEY);
+      const persisted = storage.getItem(LISTED_ATTEMPTS_KEY);
 
-      expect(persisted).toBe(stored);
+      expect(persisted).toBe(listed);
     });
+  },
+);
+
+describe("同じプレイの試行の値が壊れている場合", () => {
+  const key = `${LISTED_ATTEMPTS_KEY}:1000:test-game`;
+
+  beforeEach(() => {
+    storage = createMemoryStorage({ [key]: "null" });
+    appendPlayRecord(recordOfAttempt, storage);
   });
 
-  describe("読み出しを拒まれる場合", () => {
-    const setItem = vi.fn();
-    const deniedStorage: PlayRecordStorage = {
-      getItem() {
-        throw new DOMException("denied", "SecurityError");
-      },
-      setItem,
-    };
+  test("開始・離脱・完了のどの保存でも上書きしないこと", () => {
+    startPlayAttempt(attempt, storage);
+    abandonPlayAttempt(attempt, abandonment, storage);
+    removeClearedPlayAttempts(storage);
+    const persisted = storage.getItem(key);
 
-    test("書き込まないこと", () => {
-      startPlayAttempt(attempt, deniedStorage);
+    expect(persisted).toBe("null");
+  });
+});
 
-      expect(setItem).not.toHaveBeenCalled();
-    });
+describe("2つのタブが互いの保存を見る前に保存する場合", () => {
+  const other = createAttempt(2_000);
+  const expected = [
+    { ...attempt, abandonment },
+    { ...other, abandonment },
+  ];
+  let shared: ReturnType<typeof createTwoTabStorages>;
+
+  beforeEach(() => {
+    shared = createTwoTabStorages();
+  });
+
+  test("どちらの試行の開始と離脱も、欠けず重ならずに残すこと", () => {
+    startPlayAttempt(attempt, shared.tabs[0]);
+    startPlayAttempt(other, shared.tabs[1]);
+    abandonPlayAttempt(attempt, abandonment, shared.tabs[0]);
+    abandonPlayAttempt(other, abandonment, shared.tabs[1]);
+    shared.deliver();
+    const seen = shared.tabs.map((tab) => readPlayAttempts(tab));
+
+    expect(seen).toEqual([expected, expected]);
+  });
+
+  test("一方のクリアで試行を除いても、もう一方の試行を残すこと", () => {
+    startPlayAttempt(attempt, shared.tabs[0]);
+    startPlayAttempt(other, shared.tabs[1]);
+    appendPlayRecord(recordOfAttempt, shared.tabs[0]);
+    removeClearedPlayAttempts(shared.tabs[0]);
+    shared.deliver();
+    const seen = shared.tabs.map((tab) => readPlayAttempts(tab));
+
+    expect(seen).toEqual([[other], [other]]);
   });
 });

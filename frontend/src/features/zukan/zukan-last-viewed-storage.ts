@@ -2,19 +2,33 @@ import type {
   ZukanViewedStatus,
   ZukanViewedStatuses,
 } from "@/features/zukan/zukan-last-viewed";
-import { parseDifficultyLevel } from "@/games/difficulty";
+import {
+  type DifficultyLevel,
+  difficultyLevels,
+  parseDifficultyLevel,
+} from "@/games/difficulty";
 import type { ProblemId } from "@/games/problem-id";
 import { gameResultLevelsAscending } from "@/games/result";
 import {
   getDefaultStorage,
   type BrowserStorage as PlayRecordStorage,
+  parseStoredJson,
 } from "@/lib/browser-storage";
 import { isRecordObject } from "@/lib/type-guards";
 
 /**
+ * ゲームと難易度ごとのキーに分ける前の、全ゲームを並べた値。読むだけにし、書き換えない。
  * 挑戦中の問題を残す前の保存は解いた問題の評価段階だけを持ち、同じ形のまま挑戦中の問題が無いものとして読める。
  */
-const ZUKAN_LAST_VIEWED_STORAGE_KEY = "pa-zzle.zukan-last-viewed.v1";
+const LISTED_ZUKAN_LAST_VIEWED_KEY = "pa-zzle.zukan-last-viewed.v1";
+
+// 近い時刻にほかのタブが保存した状態を消さないよう、ゲームと難易度ごとに別のキーへ書く。
+function toZukanLastViewedKey(
+  gameId: string,
+  difficulty: DifficultyLevel,
+): string {
+  return `${LISTED_ZUKAN_LAST_VIEWED_KEY}:${gameId}:${difficulty}`;
+}
 
 function isZukanViewedStatus(value: unknown): value is ZukanViewedStatus {
   return (
@@ -53,46 +67,49 @@ function parseViewedStatuses(value: unknown): ZukanViewedStatuses | null {
   return statuses;
 }
 
-function isWritableViewedStatuses(
-  value: unknown,
-): value is ZukanViewedStatuses {
-  if (!isRecordObject(value)) {
-    return false;
-  }
-  return Object.entries(value).every(
-    ([difficulty, section]) =>
-      parseDifficultyLevel(difficulty) !== undefined &&
-      isRecordObject(section) &&
-      Object.values(section).every(isZukanViewedStatus),
-  );
-}
-
-function readStoredGames(
+function readListedGame(
   storage: PlayRecordStorage,
-): Record<string, unknown> | null {
-  try {
-    const stored = storage.getItem(ZUKAN_LAST_VIEWED_STORAGE_KEY);
-    const parsed: unknown = stored === null ? {} : JSON.parse(stored);
-    return isRecordObject(parsed) ? parsed : null;
-  } catch {
-    return null;
-  }
-}
-
-function readStoredGame(
-  games: Record<string, unknown> | null,
   gameId: string,
 ): ZukanViewedStatuses | null {
-  return games && Object.hasOwn(games, gameId)
+  const stored = storage.getItem(LISTED_ZUKAN_LAST_VIEWED_KEY);
+  const games = stored === null ? null : parseStoredJson(stored);
+  return isRecordObject(games) && Object.hasOwn(games, gameId)
     ? parseViewedStatuses(games[gameId])
     : null;
+}
+
+function readSeparateSections(
+  storage: PlayRecordStorage,
+  gameId: string,
+): ZukanViewedStatuses {
+  const statuses: ZukanViewedStatuses = {};
+  for (const { id: difficulty } of difficultyLevels) {
+    const stored = storage.getItem(toZukanLastViewedKey(gameId, difficulty));
+    const section =
+      stored === null ? null : parseViewedSection(parseStoredJson(stored));
+    if (section !== null) {
+      statuses[difficulty] = section;
+    }
+  }
+  return statuses;
 }
 
 export function readZukanLastViewed(
   gameId: string,
   storage: PlayRecordStorage | null = getDefaultStorage(),
 ): ZukanViewedStatuses | null {
-  return readStoredGame(storage ? readStoredGames(storage) : null, gameId);
+  if (!storage) {
+    return null;
+  }
+  try {
+    const listed = readListedGame(storage, gameId);
+    const separate = readSeparateSections(storage, gameId);
+    return listed === null && Object.keys(separate).length === 0
+      ? null
+      : { ...listed, ...separate };
+  } catch {
+    return null;
+  }
 }
 
 export function writeZukanLastViewed(
@@ -103,21 +120,17 @@ export function writeZukanLastViewed(
   if (!storage) {
     return;
   }
-  const games = readStoredGames(storage);
-  if (games === null) {
-    return;
-  }
-  const previousGame = Object.hasOwn(games, gameId) ? games[gameId] : {};
-  if (!isWritableViewedStatuses(previousGame)) {
-    return;
-  }
-  const game = { ...previousGame, ...statuses };
   // 保存できなくても図鑑を見るのを妨げないよう、失敗は無視する。
   try {
-    storage.setItem(
-      ZUKAN_LAST_VIEWED_STORAGE_KEY,
-      JSON.stringify({ ...games, [gameId]: game }),
-    );
+    for (const { id: difficulty } of difficultyLevels) {
+      const section = statuses[difficulty];
+      if (section !== undefined) {
+        storage.setItem(
+          toZukanLastViewedKey(gameId, difficulty),
+          JSON.stringify(section),
+        );
+      }
+    }
   } catch {
     return;
   }

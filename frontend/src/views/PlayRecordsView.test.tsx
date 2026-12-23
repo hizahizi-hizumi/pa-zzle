@@ -15,7 +15,7 @@ import {
   startPlayAttempt,
 } from "@/features/records/play-attempt-storage";
 import type { PlayRecord } from "@/features/records/play-record";
-import { writePlayRecords } from "@/features/records/storage";
+import { appendPlayRecord } from "@/features/records/storage";
 import {
   gameSelectionOrderSetting,
   _private as orderPrivate,
@@ -62,7 +62,9 @@ function renderRecords(
   records: readonly PlayRecord[],
   initialState: unknown = null,
 ): RecordsRouter {
-  writePlayRecords(records);
+  for (const record of records) {
+    appendPlayRecord(record);
+  }
   const router = createMemoryRouter(
     [
       { path: "/records", element: <PlayRecordsView /> },

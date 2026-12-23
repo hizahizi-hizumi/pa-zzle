@@ -13,7 +13,7 @@ import {
   abandonPlayAttempt,
   startPlayAttempt,
 } from "@/features/records/play-attempt-storage";
-import { writePlayRecords } from "@/features/records/storage";
+import { appendPlayRecord } from "@/features/records/storage";
 import { createNanpurePlayRecord } from "@/games/nanpure/play-record";
 import { selectNanpureProblemById } from "@/games/nanpure/problem-selection";
 
@@ -45,7 +45,9 @@ const attempted = selectNanpureProblemById("1", ids[4] ?? "");
 if (!attempted) throw new Error("テスト用問題が見つかりません");
 
 beforeEach(() => {
-  writePlayRecords(solved);
+  for (const record of solved) {
+    appendPlayRecord(record);
+  }
   startPlayAttempt({
     gameId: game.id,
     startedAt: 1_000_000,
