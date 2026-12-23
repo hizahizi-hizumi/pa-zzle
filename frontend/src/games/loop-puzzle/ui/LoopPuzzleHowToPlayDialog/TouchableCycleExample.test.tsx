@@ -7,6 +7,7 @@ import {
   type LoopPuzzleCycleFigure,
 } from "@/games/loop-puzzle/ui/LoopPuzzleHowToPlayDialog/figure-boards";
 import { TouchableCycleExample } from "@/games/loop-puzzle/ui/LoopPuzzleHowToPlayDialog/TouchableCycleExample";
+import { playSound, type SoundEffect } from "@/lib/audio/sound-effects";
 
 vi.mock("@/lib/audio/sound-effects", () => ({
   REPEATED_SOUND_VARIATION: {},
@@ -15,7 +16,22 @@ vi.mock("@/lib/audio/sound-effects", () => ({
   prepareSoundEffects: vi.fn(),
 }));
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.mocked(playSound).mockClear();
+});
+
+function listPlayedSounds(): (string | undefined)[] {
+  return vi
+    .mocked(playSound)
+    .mock.calls.map(
+      ([sound]) => (sound as SoundEffect).url.match(/([\w-]+)\.flac/)?.[1],
+    );
+}
+
+function getResetButton(): HTMLButtonElement {
+  return screen.getByRole<HTMLButtonElement>("button", { name: /元に戻す/ });
+}
 
 /** 辺の中央の座標。盤面は横2マス縦1マスで、点の間隔を 100px とする。押せる範囲は端の点から半分だけ外側まである。 */
 const topLeftEdge = { clientX: 100, clientY: 50 };
@@ -90,6 +106,30 @@ describe("TouchableCycleExample", () => {
 
       expect(description).toContain("今は×");
     });
+  });
+
+  test("1周押すと、線・×・空白の本番の音を順に鳴らすこと", () => {
+    renderExample(cycleFigure);
+    press(topLeftEdge);
+    press(topLeftEdge);
+    press(topLeftEdge);
+
+    const sounds = listPlayedSounds();
+
+    expect(sounds).toEqual(["line-drawn", "cross-marked", "emptied"]);
+  });
+
+  test("元に戻すボタンは押した後だけ押せて、押すと空白に戻ること", () => {
+    renderExample(cycleFigure);
+    const before = getResetButton().disabled;
+    press(topLeftEdge);
+    const pressed = getResetButton().disabled;
+    fireEvent.click(getResetButton());
+
+    const description = readCycleDescription();
+
+    expect([before, pressed]).toEqual([true, false]);
+    expect(description).toContain("今は空白");
   });
 
   test("右クリックの例では、逆の順を伝え、右クリックで進むこと", () => {

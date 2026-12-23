@@ -39,6 +39,7 @@ async function passTime(milliseconds: number) {
 }
 
 beforeEach(() => {
+  animate.mockClear();
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
   Element.prototype.animate = animate as unknown as Element["animate"];
 });
@@ -73,6 +74,30 @@ describe("GoalPlayback", () => {
 
     expect(lines).toBe(goalLineCount);
     expect(replayable).toBe(true);
+  });
+
+  test("クリア演出の途中で飛ばすと、残りの動きを始めずに見せ直せること", async () => {
+    await passTime(GOAL_START_HOLD_MS + GOAL_LINE_INTERVAL_MS * goalLineCount);
+    fireEvent.click(screen.getByLabelText("輪ができた姿まで飛ばす"));
+    const animationCount = animate.mock.calls.length;
+    await act(() => vi.runAllTimersAsync());
+
+    const replayable = !getReplayButton().disabled;
+
+    expect(countLines()).toBe(goalLineCount);
+    expect(replayable).toBe(true);
+    expect(animate).toHaveBeenCalledTimes(animationCount);
+  });
+
+  test("線を引いている途中で飛ばすと、クリア演出を流さないこと", async () => {
+    await passTime(GOAL_START_HOLD_MS);
+    fireEvent.click(screen.getByLabelText("輪ができた姿まで飛ばす"));
+    await act(() => vi.runAllTimersAsync());
+
+    const lines = countLines();
+
+    expect(lines).toBe(goalLineCount);
+    expect(animate).not.toHaveBeenCalled();
   });
 
   test("飛ばすと輪ができた姿にし、見せ直すと何も引いていない盤面へ戻すこと", () => {
