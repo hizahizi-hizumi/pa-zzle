@@ -22,7 +22,7 @@ describe("formatFleetPuzzleProblemFeatures", () => {
   });
 });
 
-describe("値をまとめないこと", () => {
+describe("fleetPuzzleProblemFeatureAxes", () => {
   const countAxes = fleetPuzzleProblemFeatureAxes.filter(
     ({ id }) => id !== "board-size",
   );

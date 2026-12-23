@@ -101,6 +101,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   vi.useRealTimers();
+  vi.unstubAllGlobals();
   window.sessionStorage.clear();
   vi.mocked(createProblemSeed).mockReset();
 });
@@ -124,6 +125,30 @@ describe("useFleetPuzzlePlay", () => {
       );
       expect(progress).toBe("playing");
       expect(operation).toBeNull();
+    });
+  });
+
+  describe("問題を選び直す場合", () => {
+    const seed = "use-fleet-puzzle-play";
+    const otherSeed = "use-fleet-puzzle-play-other";
+    const selected = selectFleetPuzzleProblemForDifficulty(difficulty, seed);
+    const other = selectFleetPuzzleProblemForDifficulty(difficulty, otherSeed);
+
+    test("最初の新しい seed が今と同じ問題を指すなら、引き直して別の問題を始めること", () => {
+      vi.mocked(createProblemSeed)
+        .mockReturnValueOnce(seed)
+        .mockReturnValueOnce(seed)
+        .mockReturnValueOnce(otherSeed);
+      const { result } = renderHook(() => useFleetPuzzlePlay(difficulty));
+      const firstIdentity = result.current.problemIdentity;
+
+      act(() => result.current.startNewProblem());
+      const { problemIdentity, marks, progress } = result.current;
+
+      expect(firstIdentity).toEqual(selected.identity);
+      expect(problemIdentity).toEqual(other.identity);
+      expect(marks).toEqual(createInitialFleetPuzzleMarks(other.problem.board));
+      expect(progress).toBe("playing");
     });
   });
 
@@ -251,6 +276,19 @@ describe("useFleetPuzzlePlay", () => {
       });
     });
 
+    test("開き直した後の操作を、開き直す前の知らせと別の番号で知らせること", () => {
+      const operationBefore = result.current.operation;
+      cleanup();
+      const reopened = reopenPlay();
+
+      act(() => reopened.current.pressLine({ axis: "row", index: 0 }));
+      const { operation } = reopened.current;
+
+      expect(operationBefore).not.toBeNull();
+      expect(operation).toMatchObject({ type: "line-rejected" });
+      expect(operation?.id).not.toBe(operationBefore?.id);
+    });
+
     test("待った1回で全部戻し、知らせを消すこと", () => {
       act(() => result.current.undo());
       const { marks, session, operation } = result.current;
@@ -308,6 +346,24 @@ describe("useFleetPuzzlePlay", () => {
         expect(completedAt).toBe(solvedAt);
       },
     );
+
+    test("Navigation API があれば、画面が替わる前の navigate でクリアを残すこと", () => {
+      cleanup();
+      const navigation = new EventTarget();
+      vi.stubGlobal("navigation", navigation);
+      result = renderPlay(waitingSession, lastSolvingCell);
+
+      act(() => {
+        window.dispatchEvent(new Event("popstate"));
+      });
+      const afterPopstate = result.current.progress;
+      navigation.dispatchEvent(new Event("navigate"));
+      const { progress, completedAt } = result.current;
+
+      expect(afterPopstate).toBe("playing");
+      expect(progress).toBe("clearing");
+      expect(completedAt).toBe(solvedAt);
+    });
 
     test.each([
       ["待った", "undo"],

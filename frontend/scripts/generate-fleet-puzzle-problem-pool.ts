@@ -1186,12 +1186,12 @@ function printNaivePlays(
             ),
           ),
         );
-      const shareWithin = (limit: number) =>
-        (
-          results.filter(
-            ({ solved, undoCount }) => solved && undoCount <= limit,
-          ).length / results.length
-        ).toFixed(2);
+      function shareWithin(limit: number): string {
+        const solvedCount = results.filter(
+          ({ solved, undoCount }) => solved && undoCount <= limit,
+        ).length;
+        return (solvedCount / results.length).toFixed(2);
+      }
       console.log(
         `| ${level} | ${label} | ${shareWithin(0)} | ${shareWithin(10)} | ${describeDistribution(results.map(({ undoCount }) => undoCount))} |`,
       );

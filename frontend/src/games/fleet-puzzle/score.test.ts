@@ -76,7 +76,10 @@ describe("calculateFleetPuzzlePlayScore", () => {
   test("基準時間に対して同じ割合なら、作業の量が違う問題でも同じ点にすること", () => {
     const play = { elapsedRatio: 1.5, retractedShipCount: 1 };
 
-    expect(scorePlay(play, heavyWorkload)).toEqual(scorePlay(play));
+    const heavyScore = scorePlay(play, heavyWorkload);
+    const score = scorePlay(play);
+
+    expect(heavyScore).toEqual(score);
   });
 });
 

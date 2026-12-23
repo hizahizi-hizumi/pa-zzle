@@ -45,6 +45,7 @@ describe("createFleetPuzzleStrokeOperation", () => {
 
 describe("createFleetPuzzleStrokeEndOperation", () => {
   const strokeMarks = { start: marks, before: marks, after: marks };
+  const shipMarks = marks.with(4, "ship");
 
   test("見えているマスを押したなら、動かせないマスを押したことを返すこと", () => {
     const operation = createFleetPuzzleStrokeEndOperation(
@@ -69,12 +70,15 @@ describe("createFleetPuzzleStrokeEndOperation", () => {
   });
 
   test("離したときに進んだマスを知らせること", () => {
-    const start = marks.with(4, "ship");
     const operation = createFleetPuzzleStrokeEndOperation(
       3,
       board,
       createFleetPuzzlePress(4),
-      { start, before: start, after: marks.with(4, "water") },
+      {
+        start: shipMarks,
+        before: shipMarks,
+        after: marks.with(4, "water"),
+      },
     );
 
     expect(operation).toEqual({
@@ -86,43 +90,40 @@ describe("createFleetPuzzleStrokeEndOperation", () => {
 });
 
 describe("createFleetPuzzleLineOperation", () => {
-  test("数字が合っている行の空白を海にしたことと、そのマスを返すこと", () => {
-    const line = { axis: "row", index: 1 } as const;
-    const after = marks.with(3, "water").with(4, "water").with(5, "water");
+  const matchedRow = { axis: "row", index: 1 } as const;
+  const shortRow = { axis: "row", index: 0 } as const;
+  const filledMarks = marks.with(3, "water").with(4, "water").with(5, "water");
 
+  test("数字が合っている行の空白を海にしたことと、そのマスを返すこと", () => {
     const operation = createFleetPuzzleLineOperation(3, board, {
-      line,
+      line: matchedRow,
       before: marks,
-      after,
+      after: filledMarks,
     });
 
     expect(operation).toEqual({
       id: 3,
       type: "line-filled",
-      line,
+      line: matchedRow,
       cellIndices: [3, 4, 5],
     });
   });
 
   test("数字が合っていない行は、断ったことを返すこと", () => {
-    const line = { axis: "row", index: 0 } as const;
-
     const operation = createFleetPuzzleLineOperation(3, board, {
-      line,
+      line: shortRow,
       before: marks,
       after: marks,
     });
 
-    expect(operation).toEqual({ id: 3, type: "line-rejected", line });
+    expect(operation).toEqual({ id: 3, type: "line-rejected", line: shortRow });
   });
 
   test("数字が合っていて空白が残っていない行は、知らせないこと", () => {
-    const filled = marks.with(3, "water").with(4, "water").with(5, "water");
-
     const operation = createFleetPuzzleLineOperation(3, board, {
-      line: { axis: "row", index: 1 },
-      before: filled,
-      after: filled,
+      line: matchedRow,
+      before: filledMarks,
+      after: filledMarks,
     });
 
     expect(operation).toBeNull();

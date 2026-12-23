@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 
+import type { FleetPuzzleOperation } from "@/games/fleet-puzzle/play/operation";
 import {
   createInitialFleetPuzzleMarks,
   type FleetPuzzleMarks,
@@ -36,17 +37,31 @@ describe("FleetPuzzleBoard", () => {
     onPressClue: vi.fn(),
   };
 
-  function renderBoard(
+  function createBoardElement(
     marks: FleetPuzzleMarks,
-    { interactionDisabled = false } = {},
+    {
+      interactionDisabled = false,
+      operation = null,
+    }: {
+      interactionDisabled?: boolean;
+      operation?: FleetPuzzleOperation | null;
+    } = {},
   ) {
-    render(
+    return (
       <FleetPuzzleBoard
         view={createFleetPuzzleBoardView(board, marks)}
+        operation={operation}
         interactionDisabled={interactionDisabled}
         {...callbacks}
-      />,
+      />
     );
+  }
+
+  function renderBoard(
+    marks: FleetPuzzleMarks,
+    options?: Parameters<typeof createBoardElement>[1],
+  ) {
+    return render(createBoardElement(marks, options));
   }
 
   function getBoard(): HTMLElement {
@@ -63,6 +78,8 @@ describe("FleetPuzzleBoard", () => {
   afterEach(() => {
     cleanup();
     vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+    Reflect.deleteProperty(Element.prototype, "animate");
   });
 
   describe("プレイ中の場合", () => {
@@ -226,6 +243,48 @@ describe("FleetPuzzleBoard", () => {
         firstNeighborIndex: 4,
       });
     });
+  });
+
+  describe("動きを減らす設定の場合", () => {
+    test.each([
+      [
+        "合っていない数字",
+        "その行の枠",
+        { id: 1, type: "line-rejected", line: { axis: "row", index: 0 } },
+        "line-outline",
+      ],
+      [
+        "最初から見えているマス",
+        "動かせない錠",
+        { id: 1, type: "given-pressed", cellIndex: 0 },
+        "given-lock",
+      ],
+    ] as const)(
+      "%s を押した知らせで、%s だけを、濃さも形も変えずに見せること",
+      (_pressed, _shown, operation, motionName) => {
+        const animated: [string | null, Keyframe[]][] = [];
+        vi.stubGlobal(
+          "matchMedia",
+          vi.fn(() => ({ matches: true })),
+        );
+        Element.prototype.animate = function animate(keyframes) {
+          animated.push([
+            this.getAttribute("data-motion"),
+            keyframes as Keyframe[],
+          ]);
+          return {} as Animation;
+        };
+        const { rerender } = renderBoard(initialMarks);
+
+        rerender(createBoardElement(initialMarks, { operation }));
+        const [[shownName, [first, last] = []] = []] = animated;
+
+        expect(animated).toHaveLength(1);
+        expect(shownName).toBe(motionName);
+        expect(first?.opacity).toBeGreaterThan(0);
+        expect(last).toEqual(first);
+      },
+    );
   });
 
   describe("操作を受け付けない場合", () => {

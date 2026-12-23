@@ -117,8 +117,9 @@ function deduceOnce(
       ).map((direction) =>
         getFleetPuzzleNeighborCell(size, cellIndex, direction),
       );
-      const isClosed = (side: number | null) =>
-        side === null || marks[side] === "water";
+      function isClosed(side: number | null): boolean {
+        return side === null || marks[side] === "water";
+      }
       if (isClosed(up) || isClosed(down)) {
         decide(left, "ship");
         decide(right, "ship");
@@ -259,20 +260,30 @@ const allRuleIds = fleetPuzzleTutorial.rules.map(({ id }) => id);
 
 describe("fleetPuzzleTutorial の盤面と手順", () => {
   test("解き終えた盤面が、本番の判定で解けていること", () => {
-    expect(isFleetPuzzleSolved(board, goalMarks)).toBe(true);
+    const solved = isFleetPuzzleSolved(board, goalMarks);
+
+    expect(solved).toBe(true);
   });
 
   test("最初の盤面から、伝えるルールだけで答えが1つに決まること", () => {
     const solved = solveByRules(fleetPuzzleTutorial.start(), allRuleIds);
+    const shipCells = solved.flatMap((mark, index) =>
+      mark === "ship" ? [index] : [],
+    );
 
-    expect(
-      solved.flatMap((mark, index) => (mark === "ship" ? [index] : [])),
-    ).toEqual(solutionShipCells);
+    expect(shipCells).toEqual(solutionShipCells);
   });
 
   const ruleSteps = steps.flatMap((step, index) =>
     step.introducedRuleId !== null && step.goal.type === "decide-cells"
-      ? [{ index, ruleId: step.introducedRuleId, goal: step.goal }]
+      ? [
+          {
+            index,
+            stepNumber: index + 1,
+            ruleId: step.introducedRuleId,
+            goal: step.goal,
+          },
+        ]
       : [],
   );
 
@@ -286,20 +297,22 @@ describe("fleetPuzzleTutorial の盤面と手順", () => {
   });
 
   test.each(ruleSteps.slice(1))(
-    "手順 $index の目当ては、伝えた $ruleId を使うと決まり、伝える前のルールを何回当てはめても決まらないこと",
+    "手順$stepNumber の目当ては、伝えた $ruleId を使うと決まり、伝える前のルールを何回当てはめても決まらないこと",
     ({ index, goal }) => {
       const { boardState, earnedRuleIds } = finishSteps(index);
       const [target = 0] = goal.targetCellIndices;
 
-      expect(
-        countRoundsToDecide(boardState, earnedRuleIds.slice(0, -1), target),
-      ).toBeNull();
-      expect(
-        countRoundsToDecide(boardState, earnedRuleIds, target),
-      ).not.toBeNull();
-      expect(solveByRules(boardState, earnedRuleIds)[target]).toBe(
-        goal.targetMark,
+      const roundsBefore = countRoundsToDecide(
+        boardState,
+        earnedRuleIds.slice(0, -1),
+        target,
       );
+      const rounds = countRoundsToDecide(boardState, earnedRuleIds, target);
+      const solved = solveByRules(boardState, earnedRuleIds);
+
+      expect(roundsBefore).toBeNull();
+      expect(rounds).not.toBeNull();
+      expect(solved[target]).toBe(goal.targetMark);
     },
   );
 
@@ -347,27 +360,33 @@ describe("fleetPuzzleTutorial の盤面と手順", () => {
   });
 
   test("手順をすべて終えると手を離し、残りは伝えたルールを当てはめるだけで解けること", () => {
-    const solved = solveByRules(freePlay.boardState, allRuleIds);
+    const solved = isFleetPuzzleSolved(
+      board,
+      solveByRules(freePlay.boardState, allRuleIds),
+    );
 
     expect(freePlay.stepIndex).toBe(steps.length);
     expect(freePlay.phase).toBe("playing");
-    expect(isFleetPuzzleSolved(board, solved)).toBe(true);
+    expect(solved).toBe(true);
   });
 
   test.each(allRuleIds)(
     "手を離した後の残りは、%s を使わないと解けないこと",
     (ruleId) => {
-      const solved = solveByRules(
-        freePlay.boardState,
-        allRuleIds.filter((id) => id !== ruleId),
+      const solved = isFleetPuzzleSolved(
+        board,
+        solveByRules(
+          freePlay.boardState,
+          allRuleIds.filter((id) => id !== ruleId),
+        ),
       );
 
-      expect(isFleetPuzzleSolved(board, solved)).toBe(false);
+      expect(solved).toBe(false);
     },
   );
 });
 
-describe("手順の間の操作", () => {
+describe("手順の間に操作した場合", () => {
   test("手順に無いマスを押しても、盤面を変えないこと", () => {
     const progress = perform(firstStep, [press(12)]);
 
@@ -440,7 +459,9 @@ describe("手順の間の操作", () => {
   test("数字を押す操作を伝える前は、数字を押しても海にならないこと", () => {
     const progress = finishSteps(2);
 
-    expect(perform(progress, [zeroRow])).toBe(progress);
+    const next = perform(progress, [zeroRow]);
+
+    expect(next).toBe(progress);
   });
 
   test("数字を押す手順は、数字の合ったどの行・列を押しても終わること", () => {
@@ -453,7 +474,9 @@ describe("手順の間の操作", () => {
   test("数字を押す手順で、まだ合っていない数字を押しても進まないこと", () => {
     const progress = finishSteps(3);
 
-    expect(perform(progress, [shortColumn])).toBe(progress);
+    const next = perform(progress, [shortColumn]);
+
+    expect(next).toBe(progress);
   });
 
   test("数字を押す操作を伝えた後の手順でも、数字の合った行を海にできること", () => {
@@ -479,7 +502,7 @@ function placeAllRemaining(progress: Progress): Progress {
   return perform(progress, [6, 18, 20, 22, 23, 33, 35].map(press));
 }
 
-describe("解けたとき", () => {
+describe("最後の船を置いた場合", () => {
   test("船を押して解けた直後は、続けて押して海へ進められること", () => {
     const placed = placeAllRemaining(freePlay);
     const pressedAgain = perform(placed, [press(35)]);
@@ -498,7 +521,9 @@ describe("解けたとき", () => {
   });
 
   test("解けていない盤面は、確かめても変わらないこと", () => {
-    expect(perform(freePlay, [{ type: "confirm-clear" }])).toBe(freePlay);
+    const next = perform(freePlay, [{ type: "confirm-clear" }]);
+
+    expect(next).toBe(freePlay);
   });
 });
 
@@ -588,9 +613,10 @@ describe("findFleetPuzzleTutorialHint", () => {
       hints.push(hint.cellIndex);
       marks = marks.with(hint.cellIndex, "ship");
     }
+    const solved = isFleetPuzzleSolved(board, marks);
 
     expect(hints).toEqual([18, 20, 6, 22, 23, 33, 35]);
-    expect(isFleetPuzzleSolved(board, marks)).toBe(true);
+    expect(solved).toBe(true);
   });
 
   test("違うマスに船があれば、先にそれを示すこと", () => {

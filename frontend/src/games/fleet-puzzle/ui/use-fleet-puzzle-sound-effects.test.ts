@@ -177,6 +177,26 @@ describe("useFleetPuzzleSoundEffects", () => {
       renderSoundEffects(true);
     });
 
+    test.each([
+      [
+        "合っていない数字",
+        { id: 1, type: "line-rejected", line: { axis: "row", index: 0 } },
+        "clue-refused",
+      ],
+      [
+        "最初から見えているマス",
+        { id: 1, type: "given-pressed", cellIndex: 0 },
+        "given-pressed",
+      ],
+    ] as const)(
+      "%s を押した知らせで、枠か錠を見せるのに合わせて音を鳴らすこと",
+      (_, operation, name) => {
+        notify(operation);
+
+        expect(listPlayedSounds()).toEqual([{ name }]);
+      },
+    );
+
     test("クリアで、霧の晴れた盤面に和音だけを鳴らすこと", () => {
       rerender({ operation: null, progress: "clearing" });
 

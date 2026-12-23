@@ -357,7 +357,6 @@ export function FleetPuzzleTutorial({
     playStart?.onStart();
   }
 
-  /** 手順で置いた、正しいマス。 */
   function listFittedCells(): readonly number[] {
     const goal = getTutorialSituation(fleetPuzzleTutorial, shownProgress).step
       ?.goal;

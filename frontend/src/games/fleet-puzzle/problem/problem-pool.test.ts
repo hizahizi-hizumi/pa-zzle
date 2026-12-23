@@ -10,6 +10,7 @@ import {
   toFleetPuzzlePooledProblem,
   toFleetPuzzlePoolIdentity,
 } from "@/games/fleet-puzzle/problem/problem-pool";
+import problemPoolJson from "@/games/fleet-puzzle/problem/problem-pool.json";
 import featureReference from "@/games/fleet-puzzle/problem/research-feature-reference.json";
 
 const difficulties = difficultyLevels.map(({ id }) => id);
@@ -45,13 +46,18 @@ describe("問題集", () => {
     expect(repeated).toEqual([]);
   });
 
-  test("全問題が、今の生成器の版で、生成条件の大きさの盤面であること", () => {
+  test("今の生成器の版で作った問題集であること", () => {
+    const { generatorVersion } = problemPoolJson;
+
+    expect(generatorVersion).toBe(FLEET_PUZZLE_GENERATOR_VERSION);
+  });
+
+  test("全問題が、生成条件の大きさの盤面であること", () => {
     const mismatched = pooledByDifficulty
       .flat()
       .filter(
         ({ problem, identity }) =>
-          problem.board.size !== identity.conditions.size ||
-          identity.generatorVersion !== FLEET_PUZZLE_GENERATOR_VERSION,
+          problem.board.size !== identity.conditions.size,
       );
 
     expect(mismatched).toEqual([]);

@@ -270,7 +270,7 @@ describe("FleetPuzzleTutorial", () => {
 
     test("ルールに合わない船が残ると、どのルールに当たったかを言うこと", () => {
       fireEvent.click(getCell(5, 4));
-      act(() => vi.advanceTimersByTime(600));
+      act(() => vi.advanceTimersByTime(SETTLE_DELAY_MS));
 
       expect(
         within(getScreen()).queryByText(

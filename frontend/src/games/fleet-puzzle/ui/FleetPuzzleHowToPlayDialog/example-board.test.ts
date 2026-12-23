@@ -173,16 +173,13 @@ describe("findFleetPuzzleExampleHint", () => {
         marks,
         toFleetPuzzleTrace(cellIndices),
       );
+      const tracedMarks = cellIndices.map((cellIndex) => traced[cellIndex]);
+      const hintBefore = findFleetPuzzleExampleHint(example, marks, null);
+      const hintAfter = findFleetPuzzleExampleHint(example, traced, null);
 
-      expect(cellIndices.map((cellIndex) => traced[cellIndex])).toEqual([
-        expected,
-        expected,
-        expected,
-      ]);
-      expect(findFleetPuzzleExampleHint(example, marks, null)).toEqual(
-        example.move,
-      );
-      expect(findFleetPuzzleExampleHint(example, traced, null)).toBeNull();
+      expect(tracedMarks).toEqual([expected, expected, expected]);
+      expect(hintBefore).toEqual(example.move);
+      expect(hintAfter).toBeNull();
     },
   );
 

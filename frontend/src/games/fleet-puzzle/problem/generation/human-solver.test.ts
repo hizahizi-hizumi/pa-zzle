@@ -29,31 +29,29 @@ describe("traceFleetPuzzleHumanSolve", () => {
     expect(trace.status).toBe("stuck");
   });
 
-  test.each(researchCases.cases)(
-    "調査の読むモデルと同じ所で、同じ段の読みが要ること（$source）",
-    ({ board, stalls }) => {
-      const trace = traceFleetPuzzleHumanSolve(readBoard(board));
+  const tracedCases = researchCases.cases.map((researchCase) => ({
+    ...researchCase,
+    trace: traceFleetPuzzleHumanSolve(readBoard(researchCase.board)),
+  }));
 
+  test.each(tracedCases)(
+    "調査の読むモデルと同じ所で、同じ段の読みが要ること（$source）",
+    ({ trace, stalls }) => {
       expect(trace.stalls.map(formatStall)).toEqual(stalls);
     },
   );
 
-  const solvedCases = researchCases.cases.filter(
-    ({ features }) => features !== null,
-  );
+  const solvedCases = tracedCases.filter(({ features }) => features !== null);
 
   test.each(solvedCases)(
     "言えることを1マスずつ当てても、同じ答えになること（$source）",
-    ({ board, source }) => {
-      const readingBoard = readBoard(board);
-
-      const together = traceFleetPuzzleHumanSolve(readingBoard);
-      const oneAtATime = traceFleetPuzzleHumanSolve(readingBoard, {
+    ({ board, source, trace }) => {
+      const oneAtATime = traceFleetPuzzleHumanSolve(readBoard(board), {
         decideOneAtATime: createProblemSeededRandom(source),
       });
 
       expect(oneAtATime.status).toBe("solved");
-      expect(oneAtATime.reading).toEqual(together.reading);
+      expect(oneAtATime.reading).toEqual(trace.reading);
     },
   );
 
