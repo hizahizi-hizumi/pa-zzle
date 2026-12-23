@@ -20,10 +20,12 @@
       "!src/games/tsume-shogi/problem/problem-pool.json",
       "!src/games/bridges/problem/problem-pool.json",
       "!src/games/solitaire/problem/problem-pool.json",
+      "!src/games/shuttle-parking/problem/problem-pool.json",
       "!src/games/fukumenzan/problem/problem-pool.json",
       "!src/games/light-up/problem/problem-pool.json",
       "!src/games/magic-square/problem/problem-pool.json",
       "!src/games/hakoiri-musume/problem/problem-pool.json",
+      "!src/games/nurikabe/problem/problem-pool.json",
       "!src/games/line-connect/problem/problem-pool.json"
     ]
   },
