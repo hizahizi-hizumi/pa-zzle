@@ -3,11 +3,13 @@ import {
   HowToPlayVerdict,
   type HowToPlayVerdictLabels,
 } from "@/components/HowToPlayVerdict";
+import { TentsClearAnimation } from "@/games/tents/ui/board/clear/TentsClearAnimation";
 import { ExampleHint } from "@/games/tents/ui/TentsHowToPlayDialog/ExampleHint";
 import {
   createTentsExampleState,
   findSharedTentPartner,
   findTentsExampleHint,
+  isTentsExampleSolved,
   judgeTentsExample,
   listTentsExamplePairs,
   type TentsExampleProblem,
@@ -32,8 +34,10 @@ const verdictLabels = {
   "shared-tent": pairLabels,
   spacing: { allowed: "離れている", disallowed: "くっついている" },
   count: { allowed: "数字どおり", disallowed: "数字より多い" },
-  "blocked-tree": { allowed: "張る所がある", disallowed: "張る所が無い" },
-  "missing-tent": { allowed: "組になる", disallowed: "テントが足りない" },
+  "blocked-tree": {
+    allowed: "ふさがっていない",
+    disallowed: "ふさがっている",
+  },
 } as const satisfies Record<TentsExampleRule, HowToPlayVerdictLabels>;
 
 /** いちばん狭い画面でも、例の盤面の幅に収まる短い言葉にする。 */
@@ -42,7 +46,7 @@ const problemNames = {
   treeless: "隣に木が無い",
   "same-tree": "木1本に2つ以上",
   over: "数字より多い",
-  blocked: "張る所の無い木",
+  blocked: "ふさがった木",
   unpairable: "テントの足りない木",
   "extra-tent": "テントが余る",
 } as const satisfies Record<TentsExampleProblem, string>;
@@ -54,8 +58,22 @@ const partnerNames = {
 
 export function TouchableRuleExample({ example }: TouchableRuleExampleProps) {
   const { rule } = example;
-  const { state, operation, cycle, place, sweep, endSweep, cancelSweep } =
-    useTouchableExample(() => createTentsExampleState(example));
+  const {
+    state,
+    operation,
+    progress,
+    clearStepCount,
+    completeClearAnimation,
+    cycle,
+    place,
+    sweep,
+    endSweep,
+    cancelSweep,
+  } = useTouchableExample(
+    () => createTentsExampleState(example),
+    (current) => isTentsExampleSolved(example, current),
+  );
+  const completed = progress !== "playing";
   const shown = useShownState(example, state);
   const hint = findTentsExampleHint(example, state);
   const lineNumbers = getTentsExampleLineNumbers(example);
@@ -82,41 +100,52 @@ export function TouchableRuleExample({ example }: TouchableRuleExampleProps) {
   return (
     <HowToPlayExample
       figure={
-        <HowToPlayFigure
-          figure={state}
-          size="example"
-          lineNumbers={lineNumbers}
-          operation={operation}
-          overlay={
-            <>
-              {pairsShown ? (
-                <PairOutlines
-                  size={shown.board.size}
-                  pairs={listTentsExamplePairs(shown)}
-                />
-              ) : null}
-              {hint === null ? null : (
-                <ExampleHint
-                  hint={hint}
-                  state={state}
-                  lineNumbers={lineNumbers}
-                />
-              )}
-            </>
-          }
-          onCycleCell={cycle}
-          onPlaceCell={place}
-          onSweepGrass={sweep}
-          onSweepEnd={endSweep}
-          onSweepCancel={cancelSweep}
-        />
+        <TentsClearAnimation
+          active={progress === "clearing"}
+          stepCount={clearStepCount}
+          onComplete={completeClearAnimation}
+        >
+          <HowToPlayFigure
+            figure={state}
+            completed={completed}
+            interactionDisabled={completed}
+            size="example"
+            lineNumbers={lineNumbers}
+            operation={operation}
+            overlay={
+              <>
+                {pairsShown ? (
+                  <PairOutlines
+                    size={shown.board.size}
+                    pairs={listTentsExamplePairs(shown)}
+                  />
+                ) : null}
+                {hint === null ? null : (
+                  <ExampleHint
+                    hint={hint}
+                    state={state}
+                    lineNumbers={lineNumbers}
+                  />
+                )}
+              </>
+            }
+            onCycleCell={cycle}
+            onPlaceCell={place}
+            onSweepGrass={sweep}
+            onSweepEnd={endSweep}
+            onSweepCancel={cancelSweep}
+          />
+        </TentsClearAnimation>
       }
       caption={
         <HowToPlayVerdict
           verdict={verdict}
           labels={verdictLabels[rule]}
+          // 例が教える決まりも破っているときは、そのわけだけを言う。
           reason={
-            otherProblem === null ? undefined : problemNames[otherProblem]
+            ruleProblem !== null || otherProblem === null
+              ? undefined
+              : problemNames[otherProblem]
           }
           ruleReason={describeRuleReason()}
         />

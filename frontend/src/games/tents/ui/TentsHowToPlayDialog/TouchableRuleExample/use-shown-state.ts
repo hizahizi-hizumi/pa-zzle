@@ -1,7 +1,10 @@
 import { useEffect, useState } from "react";
 
 import { STATE_MARK_DELAY_MS } from "@/games/tents/ui/board/state-mark-timing";
-import { hasTentsExampleDelayedMarkAppeared } from "@/games/tents/ui/TentsHowToPlayDialog/example-board";
+import {
+  hasTentsExampleDelayedMarkAppeared,
+  isTentsExampleSolved,
+} from "@/games/tents/ui/TentsHowToPlayDialog/example-board";
 import type {
   TentsFigureState,
   TentsHowToPlayExample,
@@ -9,7 +12,7 @@ import type {
 
 /**
  * 盤面は赤と数字の薄さを出すときだけ `STATE_MARK_DELAY_MS` 待つので、
- * 判定の言葉に使う姿も同じだけ待って替え、言葉と盤面の印をそろえる。
+ * 判定の言葉に使う姿も同じだけ待って替え、言葉と盤面の印をそろえる。完成したときは、盤面が待たずに替わる。
  */
 export function useShownState(
   example: TentsHowToPlayExample,
@@ -21,7 +24,10 @@ export function useShownState(
     if (shown === state) {
       return;
     }
-    if (!hasTentsExampleDelayedMarkAppeared(example, shown, state)) {
+    if (
+      isTentsExampleSolved(example, state) ||
+      !hasTentsExampleDelayedMarkAppeared(example, shown, state)
+    ) {
       setShown(state);
       return;
     }

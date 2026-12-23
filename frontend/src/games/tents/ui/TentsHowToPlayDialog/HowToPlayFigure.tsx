@@ -31,6 +31,7 @@ type HowToPlayFigureProps = {
   violationsShown?: boolean;
   operation?: TentsOperation | null;
   sweepable?: boolean;
+  interactionDisabled?: boolean;
   /** 盤面に重ねる物。盤面と同じ大きさの箱の中に描く。 */
   overlay?: ReactNode;
   onCycleCell?: (cellIndex: number, direction: TentsCycleDirection) => void;
@@ -74,6 +75,7 @@ export function HowToPlayFigure({
   violationsShown = true,
   operation = null,
   sweepable = false,
+  interactionDisabled = false,
   overlay,
   onCycleCell = ignoreInput,
   onPlaceCell = ignoreInput,
@@ -106,8 +108,8 @@ export function HowToPlayFigure({
       operation={operation}
       completed={completed}
       lineNumbers={lineNumbers}
-      touchScrollLock={sweepable ? "sweep-start" : "none"}
-      interactionDisabled={label !== undefined}
+      touchScrollable={!sweepable}
+      interactionDisabled={interactionDisabled || label !== undefined}
       onCycleCell={onCycleCell}
       onPlaceCell={onPlaceCell}
       onSweepGrass={onSweepGrass}

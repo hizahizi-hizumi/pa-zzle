@@ -31,16 +31,20 @@ import {
   tentsArrowKeys,
   tentsPlacementKeys,
 } from "@/games/tents/ui/board/keyboard-input";
-import { TENTS_REMOVED_TENT_LABEL } from "@/games/tents/ui/score-vocabulary";
+import {
+  TENTS_CHAINED_REMOVED_TENT_PHRASES,
+  TENTS_REMOVED_TENT_LABEL,
+} from "@/games/tents/ui/score-vocabulary";
 import {
   backwardCycleFigure,
+  blockedTreeExample,
   countExamples,
   forwardCycleFigure,
   pairExamples,
-  redTreeExamples,
   sharedTentExamples,
   spacingExamples,
   type TentsRuleExample,
+  unpairedTreeExample,
 } from "@/games/tents/ui/TentsHowToPlayDialog/figure-boards";
 import { GoalPlayback } from "@/games/tents/ui/TentsHowToPlayDialog/GoalPlayback";
 import { RemovalCountFlows } from "@/games/tents/ui/TentsHowToPlayDialog/RemovalCountFlows";
@@ -70,11 +74,11 @@ function renderExamples(examples: readonly TentsRuleExample[]) {
 const menuOperations: readonly HowToPlayMenuOperation[] = [
   {
     item: playMenuOperationItems.restart,
-    text: `何も/置いていない/盤面に/戻します。/時間と/「${undo}」の回数は/そのままです。/張っていたテントは/${TENTS_REMOVED_TENT_LABEL}に/数えます。`,
+    text: `テントも草も/無い/最初の盤面に/戻します。/「${undo}」では/取り消せません。/時間と/「${undo}」の回数は/そのままです。`,
   },
   {
     item: playMenuOperationItems.replay,
-    text: `同じ問題を/最初から/やり直します。/時間・${TENTS_REMOVED_TENT_LABEL}・/「${undo}」の回数も/0に/戻ります。`,
+    text: `同じ問題を/最初から/やり直します。/時間・/${TENTS_REMOVED_TENT_LABEL}の数・/「${undo}」の回数が/すべて/0に/戻ります。`,
   },
   {
     item: playMenuOperationItems.startNewProblem,
@@ -98,7 +102,8 @@ const keyboardKeys: readonly HowToPlayKey[] = [
   },
   {
     keys: ["Enter", "Space"],
-    description: "選んだマスを/テント・草・空き地の順に/変えます。",
+    description:
+      "押すたびに/選んだマスが/テント・草・空き地の順に/変わります。",
   },
   {
     keys: tentsPlacementKeys
@@ -123,7 +128,7 @@ function renderScoreRows(item: keyof typeof TENTS_SCORE_MAXIMUMS) {
     return (
       <HowToPlayScoreRow
         measure="基準時間"
-        text="木と/立ち止まって/読む所が/多い問題ほど/長くなります。"
+        text="木が/多い問題ほど/長くなります。/張る所を/探し直したり/じっくり/考えたりする/問題も/長くなります。"
       />
     );
   }
@@ -132,17 +137,17 @@ function renderScoreRows(item: keyof typeof TENTS_SCORE_MAXIMUMS) {
       <HowToPlayScoreRow
         measure={TENTS_REMOVED_TENT_LABEL}
         deduction={`1個 −${TENTS_REMOVED_TENT_PENALTY}点`}
-        text={`張った直後と/外した直後に/続けて押すか/「${undo}」で/戻した分は/数えません。/その後は/「${undo}」や/「${restart}」で/消えても/数えます。`}
+        text={`ほかのマスを/押す前なら/外しても/張り直しても/数えません。/押した後は/「${undo}」で/消した分も/数えます。/「${restart}」で/消えた分は/いつも/数えます。`}
         figure={<RemovalCountFlows />}
       />
       <HowToPlayScoreRow
-        measure="続けて/外した/2個目から"
+        measure={TENTS_CHAINED_REMOVED_TENT_PHRASES}
         deduction={`1個 −${TENTS_CHAINED_REMOVED_TENT_PENALTY}点`}
-        text="間に/新しいテントを/張らずに/外した分です。"
+        text={`新しいテントを/張らずに/続けて/外すと/2個目からは/${TENTS_REMOVED_TENT_PENALTY}点ではなく/${TENTS_CHAINED_REMOVED_TENT_PENALTY}点だけ/引きます。`}
       />
       <HowToPlayScoreRow
         measure={`「${undo}」・/「${restart}」`}
-        text="使った回数では/点は/下がりません。"
+        text="何回/使っても/それだけでは/点は/下がりません。/使った回数は/結果の画面の/「採点内訳」で/見られます。"
       />
     </>
   );
@@ -165,11 +170,11 @@ export function TentsHowToPlayDialog({
         <>
           <HowToPlayRule
             text="どの木にも/上下左右の/どこかに/テントを/1つ/張ります。"
-            note="木1本と/テント1つを/1組に/します。"
+            note="木1本と/テント1つで/1組に/なります。"
             examples={renderExamples(pairExamples)}
           />
           <HowToPlayRule
-            text="テントが/2本の木の隣に/あるときは/どちらか1本とだけ/組に/します。"
+            text="2本の木の隣に/張ったテントは/どちらか/1本の木とだけ/組に/なります。"
             examples={renderExamples(sharedTentExamples)}
           />
           <HowToPlayRule
@@ -177,15 +182,18 @@ export function TentsHowToPlayDialog({
             examples={renderExamples(spacingExamples)}
           />
           <HowToPlayRule
-            text="どの行と列にも/外の数字と/同じ数の/テントを/張ります。"
-            // 0 は最初からちょうどなので、解いている間に薄くするのは 1 以上の数字だけ（盤面の数字と同じ）。
-            note="0以外の数字は/数が/そろうと/薄く/なります。"
+            text="どの行にも/列にも/外の数字と/同じ数の/テントを/張ります。"
+            note="テントが/全部/そろえば/完成です。/空き地は/残っていても/かまいません。"
             examples={renderExamples(countExamples)}
           />
           <HowToPlayRule
-            text="テントを/張る所が/無い木は/赤く/なります。"
-            note="テントを/木の数だけ/張っても/テントが/足りない木も/赤く/なります。"
-            examples={renderExamples(redTreeExamples)}
+            text="木と/同じ数の/テントを/張っても/組になる/テントが/足りない木は/赤く/なります。"
+            examples={<TouchableRuleExample example={unpairedTreeExample} />}
+          />
+          <HowToPlayRule
+            text="上下左右が/草・木・盤面の端で/ふさがった木は/赤く/なります。"
+            note="草は/テントを/張らないマスに/生やす/目印です。"
+            examples={<TouchableRuleExample example={blockedTreeExample} />}
           />
         </>
       }
@@ -195,15 +203,15 @@ export function TentsHowToPlayDialog({
             <li>
               <HowToPlayRule
                 headingLevel={4}
-                text="空き地を/押すたびに/テント・草・空き地の順に/変わります。"
-                note="テントを/張らないと/決めたマスに/草を/生やします。"
+                text="空き地を/押すと/テントを/張れます。/同じマスを/続けて/押すと/草・空き地の順に/変わります。"
+                note="テントを/張らないマスには/目印に/草を/生やします。"
                 examples={<TouchableCycleExample figure={forwardCycleFigure} />}
               />
             </li>
             <li className={howToPlayAvailabilityClassNames["fine-pointer"]}>
               <HowToPlayRule
                 headingLevel={4}
-                text="右クリックでは/逆の順に/変わります。"
+                text="マスを/右クリックすると/草・テント・空き地の順に/変わります。"
                 examples={
                   <TouchableCycleExample figure={backwardCycleFigure} />
                 }
@@ -212,8 +220,8 @@ export function TentsHowToPlayDialog({
             <li>
               <HowToPlayRule
                 headingLevel={4}
-                text="空き地から/なぞると/通った空き地が/草に/なります。"
-                note="最初に/動いた向きの/行か列を/まっすぐ/進みます。"
+                text="マスを/なぞると/通った空き地が/草に/なります。"
+                note="途中で/曲がっても/最初に/なぞった向きの/行か列だけが/草に/なります。/なぞったまま/戻ると/草も/消えます。"
                 examples={<TouchableSweepExample />}
               />
             </li>
@@ -225,8 +233,8 @@ export function TentsHowToPlayDialog({
                   <UndoButton disabled={false} onUndo={ignoreFigurePress} />
                 </span>
               }
-              text={`「${undo}」で/1手前の盤面に/戻します。`}
-              note="同じマスを/続けて押した分や/1回で/なぞった分は/まとめて/1手です。/時間は/戻りません。/使った回数は/結果の画面の/採点内訳に/出ます。"
+              text={`「${undo}」を/押すと/1手前の盤面に/戻ります。`}
+              note="同じマスを/続けて押した分や/1回で/なぞった分は/それぞれ/1手と/数えます。/時間は/戻りません。"
             />
             <HowToPlayMenuOperations operations={menuOperations} />
           </HowToPlaySection>

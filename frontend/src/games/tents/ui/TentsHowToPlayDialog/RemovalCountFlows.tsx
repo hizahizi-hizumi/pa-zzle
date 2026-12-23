@@ -20,23 +20,22 @@ const figures = removalCountFlows.map((flow) => ({
   figure: createTentsRemovalCountFigure(flow),
 }));
 
-function renderFrame({ figure, pressedCell }: TentsRemovalCountFrame) {
+function renderFrame({ figure, pressedCells }: TentsRemovalCountFrame) {
   return (
     <HowToPlayFigure
       figure={figure}
       size="inherited"
       label="数え方の流れの姿"
-      overlay={
-        pressedCell === undefined ? undefined : (
-          <CellAreaBox
-            size={figure.board.size}
-            cellIndices={[pressedCell]}
-            lineNumbers="hidden"
-          >
-            <span className="absolute inset-[6%] border-2 border-(--camp-number) border-dashed" />
-          </CellAreaBox>
-        )
-      }
+      overlay={pressedCells.map((cellIndex) => (
+        <CellAreaBox
+          key={cellIndex}
+          size={figure.board.size}
+          cellIndices={[cellIndex]}
+          lineNumbers="hidden"
+        >
+          <span className="absolute inset-[6%] border-2 border-(--camp-number) border-dashed" />
+        </CellAreaBox>
+      ))}
     />
   );
 }
@@ -49,7 +48,6 @@ export function RemovalCountFlows() {
         figures={figures.map(({ caption, figure }) => ({
           frames: figure.frames,
           steps: figure.steps,
-          returnStep: figure.returnStep,
           caption,
           count: {
             label: TENTS_REMOVED_TENT_LABEL,

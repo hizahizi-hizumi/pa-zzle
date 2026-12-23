@@ -5,6 +5,7 @@ import type {
 import {
   findTentsRuleViolations,
   getTentsLineStates,
+  isTentsSolved,
   listTentsPairs,
   type TentsPair,
 } from "@/games/tents/puzzle/rules";
@@ -55,7 +56,6 @@ const problemsByRule = {
   spacing: ["touching"],
   count: ["over"],
   "blocked-tree": ["blocked"],
-  "missing-tent": ["unpairable"],
 } as const satisfies Record<TentsExampleRule, readonly TentsExampleProblem[]>;
 
 export function createTentsExampleState({
@@ -81,6 +81,19 @@ function isEveryTreePaired(state: TentsFigureState): boolean {
 
 function countTents(placements: TentsPlacements): number {
   return placements.filter((placement) => placement === "tent").length;
+}
+
+function areAllLinesExact({ board, placements }: TentsFigureState): boolean {
+  const { rows, columns } = getTentsLineStates(board, placements);
+  return [...rows, ...columns].every((state) => state === "exact");
+}
+
+/** 外の数字を出さない例は、数字が足りないので完成しない。 */
+export function isTentsExampleSolved(
+  { answerRows }: TentsHowToPlayExample,
+  { board, placements }: TentsFigureState,
+): boolean {
+  return answerRows !== undefined && isTentsSolved(board, placements);
 }
 
 function listProblems(
@@ -110,16 +123,11 @@ function isFinished(state: TentsFigureState, rule: TentsExampleRule): boolean {
   switch (rule) {
     case "pair":
     case "shared-tent":
-    case "missing-tent":
       return isEveryTreePaired(state);
-    case "count": {
-      const { rows, columns } = getTentsLineStates(
-        state.board,
-        state.placements,
-      );
-      return [...rows, ...columns].every((lineState) => lineState === "exact");
-    }
+    case "count":
+      return areAllLinesExact(state);
     case "spacing":
+      return countTents(state.placements) >= 2;
     case "blocked-tree":
       return true;
   }

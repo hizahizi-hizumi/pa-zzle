@@ -9,11 +9,13 @@ import {
 import { HowToPlayExamplePanel } from "@/components/HowToPlayExamplePanel";
 import { STATE_MARK_DELAY_MS } from "@/games/tents/ui/board/state-mark-timing";
 import {
+  blockedTreeExample,
   countExamples,
   pairExamples,
-  redTreeExamples,
   sharedTentExamples,
+  spacingExamples,
   type TentsRuleExample,
+  unpairedTreeExample,
 } from "@/games/tents/ui/TentsHowToPlayDialog/figure-boards";
 import { TouchableRuleExample } from "@/games/tents/ui/TentsHowToPlayDialog/TouchableRuleExample";
 import { playSound, type SoundEffect } from "@/lib/audio/sound-effects";
@@ -58,6 +60,34 @@ function readCaption(): string {
 
 function press(name: RegExp): void {
   fireEvent.click(screen.getByRole("button", { name }));
+}
+
+/** 例に出ている手がかりのマスを押す。 */
+function pressHint(): void {
+  const cellIndex = Number(readHintedCells());
+  const cell = screen
+    .getAllByRole("button")
+    .find(
+      (button) => button.getAttribute("data-cell-index") === String(cellIndex),
+    );
+  if (cell === undefined) {
+    throw new Error("手がかりのマスが無い");
+  }
+  fireEvent.click(cell);
+}
+
+/** 見せていない判定の言葉。 */
+function listHiddenVerdicts(): (string | null)[] {
+  return Array.from(
+    document.querySelectorAll(
+      "[data-how-to-play-caption-layer][aria-hidden='true']",
+    ),
+    (layer) => layer.textContent,
+  );
+}
+
+function areMarksSettled(): boolean {
+  return document.querySelector("[data-marks-settled]") !== null;
 }
 
 function waitForMarks(): void {
@@ -157,78 +187,177 @@ describe("TouchableRuleExample", () => {
     });
   });
 
-  describe("2本の木の隣にテントがある例の場合", () => {
+  describe("斜めにも張った例の場合", () => {
     beforeEach(() => {
-      renderExample(sharedTentExamples[0]);
+      renderExample(pairExamples[1]);
     });
 
+    test("別の決まりも破ったときも、教える決まりを破ったわけだけを言うこと", () => {
+      press(/^3行3列/);
+      waitForMarks();
+
+      const caption = readCaption();
+
+      expect(caption).toBe("組にならない・隣に木が無い");
+      expect(screen.queryByText("くっついたテント")).toBeNull();
+    });
+
+    test("触る前と元に戻した後は、赤を待たずに出すこと", () => {
+      const before = [areMarksSettled(), listViolatedCells()];
+      pressHint();
+      const touched = areMarksSettled();
+      fireEvent.click(getResetButton());
+
+      const after = [areMarksSettled(), listViolatedCells()];
+
+      expect(before).toEqual([true, ["1行1列"]]);
+      expect(touched).toBe(false);
+      expect(after).toEqual([true, ["1行1列"]]);
+    });
+  });
+
+  describe("2本の木の隣にテントがある例の場合", () => {
     test("木とテントの組を囲み、右上のテントがどちらの木と組かを言うこと", () => {
+      renderExample(sharedTentExamples[0]);
+
       const caption = readCaption();
 
       expect(caption).toBe("組になる・右上は左の木と組");
       expect(listPairs()).toEqual(["1-2", "5-8"]);
     });
 
-    test("もう1つのテントを左の木の隣へ移すと、右上のテントが下の木と組に替わること", () => {
-      press(/^3行3列/);
-      const between = [readCaption(), listPairs().length];
-      press(/^1行1列/);
+    test.each([
+      [
+        "下の木のテントを左の木の隣へ移す例",
+        sharedTentExamples[0],
+        "組になる・右上は下の木と組",
+        ["1-0", "5-2"],
+      ],
+      [
+        "左の木のテントを下の木の隣へ移す例",
+        sharedTentExamples[1],
+        "組になる・右上は左の木と組",
+        ["1-2", "5-8"],
+      ],
+    ] as const)(
+      "%s は、手がかりどおりに押すと、右上のテントの組になる木が替わること",
+      (_, example, expectedCaption, expectedPairs) => {
+        renderExample(example);
+        pressHint();
+        const between = [readCaption(), listPairs()];
+        pressHint();
 
-      const caption = readCaption();
+        const after = [readCaption(), listPairs(), readHintedCells()];
 
-      expect(between).toEqual(["途中", 0]);
-      expect(caption).toBe("組になる・右上は下の木と組");
-      expect(listPairs()).toEqual(["1-0", "5-2"]);
-    });
+        expect(between).toEqual(["途中", []]);
+        expect(after).toEqual([expectedCaption, expectedPairs, null]);
+      },
+    );
   });
 
-  describe("数字どおりの例の場合", () => {
-    beforeEach(() => {
+  test("離して張った例は、手がかりを押すと、待ってからくっついていると言うこと", () => {
+    renderExample(spacingExamples[0]);
+    const before = [readCaption(), listHiddenVerdicts()];
+    pressHint();
+    waitForMarks();
+
+    const after = [readCaption(), listHiddenVerdicts(), listViolatedCells()];
+
+    expect(before).toEqual(["離れている", ["くっついている", "途中"]]);
+    expect(after).toEqual([
+      "くっついている",
+      ["離れている", "途中"],
+      ["1行2列", "2行1列"],
+    ]);
+  });
+
+  test("くっつけて張った例は、テントが1つになると途中、離して張り直すと離れていると言うこと", () => {
+    renderExample(spacingExamples[1]);
+
+    const captions = [1, 2].map(() => {
+      pressHint();
+      return readCaption();
+    });
+
+    expect(captions).toEqual(["途中", "離れている"]);
+  });
+
+  test("テントの足りない木の例は、手がかりどおりに押すと、赤い木が無くなって組になること", () => {
+    renderExample(unpairedTreeExample);
+    const before = [readCaption(), listViolatedCells()];
+    pressHint();
+    const between = readCaption();
+    pressHint();
+
+    const after = [readCaption(), listViolatedCells(), readHintedCells()];
+
+    expect(before).toEqual(["組にならない・テントの足りない木", ["4行4列"]]);
+    expect(between).toBe("途中");
+    expect(after).toEqual(["組になる", [], null]);
+  });
+
+  test("ふさがった木の例は、草を空き地に戻すと、赤い木が無くなること", () => {
+    renderExample(blockedTreeExample);
+    const before = [readCaption(), listViolatedCells()];
+    pressHint();
+
+    const after = [readCaption(), listViolatedCells(), listPlayedSounds()];
+
+    expect(before).toEqual(["ふさがっている", ["1行1列"]]);
+    expect(after).toEqual(["ふさがっていない", [], ["emptied"]]);
+  });
+
+  describe("外の数字のある例の場合", () => {
+    test("外の数字を行と列の数だけ出し、数字より多く張ると、赤くなるのを待ってから言葉を替えること", () => {
       renderExample(countExamples[0]);
-    });
-
-    test("外の数字を行と列の数だけ出すこと", () => {
-      const numbers = screen.getAllByRole("img");
-
-      expect(numbers).toHaveLength(6);
-    });
-
-    test("数字より多く張ると、赤くなるのを待ってから言葉を替えること", () => {
+      const numberCount = screen.getAllByRole("img").length;
       press(/^1行3列/);
       const beforeDelay = readCaption();
       waitForMarks();
 
       const afterDelay = readCaption();
 
-      expect([beforeDelay, afterDelay]).toEqual(["数字どおり", "数字より多い"]);
+      expect(numberCount).toBe(6);
+      expect([beforeDelay, afterDelay]).toEqual(["途中", "数字より多い"]);
     });
 
-    test("別の決まりも破ったときは、判定の下でそのわけを言うこと", () => {
-      press(/^2行2列/);
-      waitForMarks();
+    test("最後のテントを張ると、待たずに数字どおりと言い、本番と同じく完成してもう押せなくなること", async () => {
+      renderExample(countExamples[0]);
+      pressHint();
+      const caption = readCaption();
+      await act(async () => {
+        await vi.runAllTimersAsync();
+      });
+
+      const cells = screen.getAllByRole<HTMLButtonElement>("button", {
+        name: /^\d行\d列/,
+      });
+
+      expect(caption).toBe("数字どおり");
+      expect(document.querySelector("[data-completed]")).not.toBeNull();
+      expect(cells.every((cell) => cell.disabled)).toBe(true);
+      expect(listPlayedSounds()).toEqual([
+        "tent-pitched",
+        "clear-step",
+        "clear-step",
+        "clear-chord",
+      ]);
+    });
+
+    test("完成した後に元に戻すと、昼の最初の姿からもう一度張れること", async () => {
+      renderExample(countExamples[0]);
+      pressHint();
+      await act(async () => {
+        await vi.runAllTimersAsync();
+      });
+      fireEvent.click(getResetButton());
+      const restored = document.querySelector("[data-completed]");
+      pressHint();
 
       const caption = readCaption();
 
-      expect(caption).toBe("数字より多い・くっついたテント");
-    });
-  });
-
-  describe("テントが足りない木の例の場合", () => {
-    beforeEach(() => {
-      renderExample(redTreeExamples[1]);
-    });
-
-    test("手がかりどおりに2回押すと、赤い木が無くなり、どの木も組になること", () => {
-      const before = [readCaption(), listViolatedCells()];
-      press(/^1行3列/);
-      const between = [readCaption(), readHintedCells()];
-      press(/^2行3列/);
-
-      const after = [readCaption(), listViolatedCells(), readHintedCells()];
-
-      expect(before).toEqual(["テントが足りない", ["3行3列"]]);
-      expect(between).toEqual(["途中", "5"]);
-      expect(after).toEqual(["組になる", [], null]);
+      expect(restored).toBeNull();
+      expect(caption).toBe("数字どおり");
     });
   });
 });

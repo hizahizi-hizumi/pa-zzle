@@ -1,23 +1,27 @@
 import type { TentsPlacement } from "@/games/tents/puzzle/board";
 import { isTentsSolved } from "@/games/tents/puzzle/rules";
+import { getNextTentsPlacement } from "@/games/tents/puzzle/transitions";
 import {
   createTentsExampleState,
   findSharedTentPartner,
   findTentsExampleHint,
   hasTentsExampleDelayedMarkAppeared,
+  isTentsExampleSolved,
   judgeTentsExample,
   placeTentsExampleCell,
   sweepTentsExampleGrass,
 } from "@/games/tents/ui/TentsHowToPlayDialog/example-board";
 import {
+  blockedTreeExample,
   countExamples,
   pairExamples,
-  redTreeExamples,
   sharedTentCell,
   sharedTentExamples,
   spacingExamples,
   sweepExample,
+  type TentsFigureState,
   type TentsRuleExample,
+  unpairedTreeExample,
 } from "@/games/tents/ui/TentsHowToPlayDialog/figure-boards";
 
 function judge(
@@ -37,6 +41,20 @@ function judge(
   return [verdict, ruleProblem, otherProblem];
 }
 
+/** 例に書いた手がかりを、先頭から `count` 個だけ押す。 */
+function playHints(example: TentsRuleExample, count: number): TentsFigureState {
+  return example.hints.slice(0, count).reduce((state, hint) => {
+    if (hint.type === "sweep") {
+      return sweepTentsExampleGrass(state, hint.cellIndices);
+    }
+    const placement = getNextTentsPlacement(
+      state.placements[hint.cellIndex] ?? null,
+      "forward",
+    );
+    return placeTentsExampleCell(state, hint.cellIndex, placement);
+  }, createTentsExampleState(example));
+}
+
 describe("judgeTentsExample", () => {
   const initialCases = [
     ["木の隣に1つ張った例", pairExamples[0], ["allowed", null, null]],
@@ -49,14 +67,14 @@ describe("judgeTentsExample", () => {
       spacingExamples[1],
       ["disallowed", "touching", null],
     ],
-    ["数字どおりの例", countExamples[0], ["allowed", null, null]],
+    ["あと1つで数字どおりの例", countExamples[0], ["incomplete", null, null]],
     ["数字より多い例", countExamples[1], ["disallowed", "over", null]],
-    ["張る所が無い例", redTreeExamples[0], ["disallowed", "blocked", null]],
     [
-      "テントが足りない例",
-      redTreeExamples[1],
+      "テントの足りない木の例",
+      unpairedTreeExample,
       ["disallowed", "unpairable", null],
     ],
+    ["ふさがった木の例", blockedTreeExample, ["disallowed", "blocked", null]],
   ] as const;
 
   test.each(initialCases)(
@@ -68,29 +86,83 @@ describe("judgeTentsExample", () => {
     },
   );
 
+  const hintCases = [
+    [
+      "木の隣に1つ張った例",
+      pairExamples[0],
+      [["disallowed", "same-tree", null]],
+    ],
+    ["斜めにも張った例", pairExamples[1], [["allowed", null, null]]],
+    [
+      "下の木にもう1つある例",
+      sharedTentExamples[0],
+      [
+        ["incomplete", null, null],
+        ["allowed", null, null],
+      ],
+    ],
+    [
+      "左の木にもう1つある例",
+      sharedTentExamples[1],
+      [
+        ["incomplete", null, null],
+        ["allowed", null, null],
+      ],
+    ],
+    ["離して張った例", spacingExamples[0], [["disallowed", "touching", null]]],
+    [
+      "くっつけて張った例",
+      spacingExamples[1],
+      [
+        ["incomplete", null, null],
+        ["allowed", null, null],
+      ],
+    ],
+    ["あと1つで数字どおりの例", countExamples[0], [["allowed", null, null]]],
+    [
+      "数字より多い例",
+      countExamples[1],
+      [
+        ["incomplete", null, null],
+        ["allowed", null, null],
+      ],
+    ],
+    [
+      "テントの足りない木の例",
+      unpairedTreeExample,
+      [
+        ["incomplete", null, null],
+        ["allowed", null, null],
+      ],
+    ],
+    ["ふさがった木の例", blockedTreeExample, [["allowed", null, null]]],
+  ] as const;
+
+  test.each(hintCases)(
+    "%s は、手がかりどおりに押していくと、別の決まりを破らずに判定が替わること",
+    (_, example, expected) => {
+      const judgements = expected.map((_judgement, order) =>
+        judgeTentsExample(example, playHints(example, order + 1), example.rule),
+      );
+
+      expect(judgements).toEqual(
+        expected.map(([verdict, ruleProblem, otherProblem]) => ({
+          verdict,
+          ruleProblem,
+          otherProblem,
+        })),
+      );
+      expect(
+        findTentsExampleHint(example, playHints(example, expected.length)),
+      ).toBeNull();
+    },
+  );
+
   const changedCases = [
     [
-      "木の反対の隣にも張ると、同じ木に2つで組にならないこと",
-      pairExamples[0],
-      [[5, "tent"]],
-      ["disallowed", "same-tree", null],
-    ],
-    [
-      "テントを外すと、途中になること",
+      "木からテントを外すと、途中になること",
       pairExamples[0],
       [[3, "grass"]],
-      ["incomplete", null, null],
-    ],
-    [
-      "斜めのテントを外すと、組になること",
-      pairExamples[1],
-      [[0, "grass"]],
-      ["allowed", null, null],
-    ],
-    [
-      "2本の木の隣のテントだけを残すと、途中になること",
-      sharedTentExamples[0],
-      [[8, "grass"]],
       ["incomplete", null, null],
     ],
     [
@@ -100,52 +172,16 @@ describe("judgeTentsExample", () => {
       ["disallowed", "extra-tent", null],
     ],
     [
-      "斜めの隣に張ると、くっつくこと",
-      spacingExamples[0],
-      [[3, "tent"]],
-      ["disallowed", "touching", null],
+      "テントの足りない木の隣へ先に張ると、組にならないわけがテントが余るに替わること",
+      unpairedTreeExample,
+      [[11, "tent"]],
+      ["disallowed", "extra-tent", null],
     ],
     [
-      "くっついたテントを外すと、離れること",
-      spacingExamples[1],
-      [[3, "grass"]],
-      ["allowed", null, null],
-    ],
-    [
-      "数字より多く張ると、多すぎること",
-      countExamples[0],
-      [[2, "tent"]],
-      ["disallowed", "over", null],
-    ],
-    [
-      "多いテントを外すと、まだ足りない行があるので途中になること",
-      countExamples[1],
-      [[2, "grass"]],
-      ["incomplete", null, null],
-    ],
-    [
-      "草を空き地に戻すと、張る所ができること",
-      redTreeExamples[0],
-      [[1, null]],
-      ["allowed", null, null],
-    ],
-    [
-      "余るテントを足りない木の隣へ移すと、どの木も組になること",
-      redTreeExamples[1],
-      [
-        [2, "grass"],
-        [5, "tent"],
-      ],
-      ["allowed", null, null],
-    ],
-    [
-      "別の決まりを破ると、教える決まりの判定と分けて言うこと",
-      countExamples[0],
-      [
-        [6, "grass"],
-        [4, "tent"],
-      ],
-      ["disallowed", "over", "touching"],
+      "教える決まりを破ったわけと、別の決まりを破ったわけを分けること",
+      pairExamples[1],
+      [[8, "tent"]],
+      ["disallowed", "treeless", "touching"],
     ],
   ] as const;
 
@@ -179,30 +215,36 @@ describe("findSharedTentPartner", () => {
 });
 
 describe("findTentsExampleHint", () => {
-  const example = redTreeExamples[1];
-  const initial = createTentsExampleState(example);
-
-  test("手がかりどおりに進めると、次の手に移り、終えると消えること", () => {
-    const grown = placeTentsExampleCell(initial, 2, "grass");
-    const moved = placeTentsExampleCell(grown, 5, "tent");
-
-    const hints = [initial, grown, moved].map((state) =>
-      findTentsExampleHint(example, state),
+  test("手がかりと違う手を打つと消えること", () => {
+    const state = placeTentsExampleCell(
+      createTentsExampleState(unpairedTreeExample),
+      6,
+      "grass",
     );
 
-    expect(hints).toEqual([
-      { type: "press", cellIndex: 2 },
-      { type: "press", cellIndex: 5 },
-      null,
-    ]);
-  });
-
-  test("手がかりと違う手を打つと消えること", () => {
-    const state = placeTentsExampleCell(initial, 4, "grass");
-
-    const hint = findTentsExampleHint(example, state);
+    const hint = findTentsExampleHint(unpairedTreeExample, state);
 
     expect(hint).toBeNull();
+  });
+});
+
+describe("isTentsExampleSolved", () => {
+  test("外の数字を出す例だけ、手がかりどおりに押し終えたときに完成すること", () => {
+    const solved = [
+      countExamples[0],
+      countExamples[1],
+      unpairedTreeExample,
+    ].map((example) =>
+      [example.hints.length - 1, example.hints.length].map((count) =>
+        isTentsExampleSolved(example, playHints(example, count)),
+      ),
+    );
+
+    expect(solved).toEqual([
+      [false, true],
+      [false, true],
+      [false, false],
+    ]);
   });
 });
 

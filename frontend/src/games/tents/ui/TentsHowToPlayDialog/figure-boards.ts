@@ -21,7 +21,7 @@ export type TentsHowToPlayExample = {
   rows: readonly string[];
   /** 外の数字のもとになる答え。渡さない例は、外の数字を出さない。 */
   answerRows?: readonly string[];
-  /** 手がかりが示す手を、打つ順に並べる。形を見比べるだけの例では空にする。 */
+  /** 手がかりが示す手を、打つ順に並べる。 */
   hints: readonly TentsExampleHint[];
 };
 
@@ -30,8 +30,7 @@ export type TentsExampleRule =
   | "shared-tent"
   | "spacing"
   | "count"
-  | "blocked-tree"
-  | "missing-tent";
+  | "blocked-tree";
 
 export type TentsRuleExample = TentsHowToPlayExample & {
   rule: TentsExampleRule;
@@ -75,13 +74,21 @@ export const pairExamples: TentsRuleExamplePair = [
 export const sharedTentCell = 2;
 
 export const sharedTentExamples: TentsRuleExamplePair = [
-  { rule: "shared-tent", rows: [".TA", "..T", "..A"], hints: [] },
-  { rule: "shared-tent", rows: ["ATA", "..T", "..."], hints: [] },
+  {
+    rule: "shared-tent",
+    rows: [".TA", "..T", "..A"],
+    hints: [press(8), press(0)],
+  },
+  {
+    rule: "shared-tent",
+    rows: ["ATA", "..T", "..."],
+    hints: [press(0), press(8)],
+  },
 ];
 
 export const spacingExamples: TentsRuleExamplePair = [
   { rule: "spacing", rows: ["TA.", "..T", "T.A"], hints: [press(3)] },
-  { rule: "spacing", rows: ["TA.", "A.T", "T.."], hints: [press(3)] },
+  { rule: "spacing", rows: ["TA.", "A.T", "T.."], hints: [press(3), press(7)] },
 ];
 
 const countAnswerRows = ["AT.", "T..", "A.."] as const;
@@ -89,9 +96,9 @@ const countAnswerRows = ["AT.", "T..", "A.."] as const;
 export const countExamples: TentsRuleExamplePair = [
   {
     rule: "count",
-    rows: countAnswerRows,
+    rows: ["AT.", "T..", "..."],
     answerRows: countAnswerRows,
-    hints: [press(2)],
+    hints: [press(6)],
   },
   {
     rule: "count",
@@ -101,14 +108,18 @@ export const countExamples: TentsRuleExamplePair = [
   },
 ];
 
-export const redTreeExamples: TentsRuleExamplePair = [
-  { rule: "blocked-tree", rows: ["Tx.", "x..", "..."], hints: [press(1)] },
-  {
-    rule: "missing-tent",
-    rows: ["ATA", "T..", "A.T"],
-    hints: [press(2), press(5)],
-  },
-];
+/** 右下の木のどちらの隣に張っても、ほかのテントとくっつかない。 */
+export const unpairedTreeExample: TentsRuleExample = {
+  rule: "pair",
+  rows: ["ATA.", "T...", "A...", "...T"],
+  hints: [press(2), press(11)],
+};
+
+export const blockedTreeExample: TentsRuleExample = {
+  rule: "blocked-tree",
+  rows: ["Tx.", "x..", "..."],
+  hints: [press(1)],
+};
 
 export const sweepExample: TentsHowToPlayExample = {
   rows: ["....", "..A.", "..T.", "...."],
@@ -145,56 +156,43 @@ export const backwardCycleFigure: TentsCycleFigure = {
 };
 
 export type TentsRemovalCountMove =
-  | { type: "press"; cellIndex: number; count?: number }
+  /** 渡したマスを、順に1回ずつ押す。 */
+  | { type: "press"; cellIndices: readonly number[] }
   | { type: "undo"; count: number }
   | { type: "restart" };
 
 export type TentsRemovalCountFlow = {
   moves: readonly TentsRemovalCountMove[];
-  /** 最後のコマから、1つ前のコマと同じ姿へ戻す手。 */
-  returnMove?: TentsRemovalCountMove;
   caption: string;
 };
 
-/** 答えのテントを左下にして、右上に張っても解けて流れが止まらないようにする。 */
-export const removalCountAnswerRows = ["T.", "A."] as const;
+/** 答えのテントを木の隣でない右下にして、どこに張っても解けて流れが止まらないようにする。 */
+export const removalCountAnswerRows = ["T.", ".A"] as const;
 
 const flowTentCell = 1;
+const flowNextCell = 2;
 const flowOtherCell = 3;
 
 /** ほかのマスを押してもテントが増えないよう、右下には草を生やしておく。 */
 export const removalCountOpening: readonly TentsRemovalCountMove[] = [
-  { type: "press", cellIndex: flowOtherCell, count: 2 },
-  { type: "press", cellIndex: flowTentCell },
+  { type: "press", cellIndices: [flowOtherCell, flowOtherCell, flowTentCell] },
 ];
 
 export const removalCountFlows: readonly TentsRemovalCountFlow[] = [
   {
-    moves: [{ type: "press", cellIndex: flowTentCell }],
-    caption: "張った直後に/続けて押す",
-  },
-  {
-    moves: [{ type: "undo", count: 1 }],
-    caption: "張った直後に/「待った」",
+    moves: [{ type: "press", cellIndices: [flowTentCell] }],
+    caption: "ほかのマスを/押す前に/外す",
   },
   {
     moves: [
-      { type: "press", cellIndex: flowOtherCell },
-      { type: "press", cellIndex: flowTentCell },
+      { type: "press", cellIndices: [flowOtherCell] },
+      { type: "press", cellIndices: [flowTentCell, flowNextCell] },
     ],
-    caption: "ほかのマスを/押した後に/外す",
+    caption: "ほかのマスを/押した後に/外して/次のマスを/押す",
   },
   {
     moves: [
-      { type: "press", cellIndex: flowOtherCell },
-      { type: "press", cellIndex: flowTentCell },
-    ],
-    returnMove: { type: "press", cellIndex: flowTentCell, count: 2 },
-    caption: "外した直後に/続けて押して/テントに戻す",
-  },
-  {
-    moves: [
-      { type: "press", cellIndex: flowOtherCell },
+      { type: "press", cellIndices: [flowOtherCell] },
       { type: "undo", count: 2 },
     ],
     caption: "ほかのマスを/押した後に/「待った」で消す",
