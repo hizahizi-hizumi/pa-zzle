@@ -19,7 +19,7 @@ export function getKotobaAteScoreCriteria({
   return [
     createScoreItemCriterion(
       "efficiency",
-      `この問題の目安の${targetGuessCount}回以内に当てれば${KOTOBA_ATE_SCORE_MAXIMUMS.efficiency}点。目安を超えると、1回につき${KOTOBA_ATE_EXTRA_GUESS_PENALTY}点を減らす。答えではない言葉で調べた1回も、ほかの1回と同じに数える。`,
+      `この問題の目安の${targetGuessCount}回以内に当てれば${KOTOBA_ATE_SCORE_MAXIMUMS.efficiency}点。目安を超えると、1回につき${KOTOBA_ATE_EXTRA_GUESS_PENALTY}点を減らす。答えではないと分かっている言葉を決定した1回も、ほかの1回と同じに数える。`,
     ),
     createScoreItemCriterion(
       "speed",
