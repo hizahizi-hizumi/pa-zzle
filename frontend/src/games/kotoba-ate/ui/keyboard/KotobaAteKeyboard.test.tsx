@@ -122,6 +122,20 @@ describe("KotobaAteKeyboard", () => {
     },
   );
 
+  test.each([
+    [true, null],
+    [false, "true"],
+  ])(
+    "消せる文字があるか（%s）を、「消す」で伝えること",
+    (erasable, expectedDisabled) => {
+      renderKeyboard({ erasable });
+
+      const unavailable = getKey(/^消す$/).getAttribute("aria-disabled");
+
+      expect(unavailable).toBe(expectedDisabled);
+    },
+  );
+
   describe("「消す」を押し続けた場合", () => {
     beforeEach(() => {
       vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
