@@ -89,7 +89,7 @@ describe("問題集", () => {
 
 describe("toPackingPuzzlePooledProblem", () => {
   test("始めの向きを1文字ずつ読み、読みの量を問題集の値から渡すこと", () => {
-    const { identity, readingWorkload } = toPackingPuzzlePooledProblem([
+    const { identity, workload } = toPackingPuzzlePooledProblem([
       "AAAB#/AABBB/CC##D/CCDDD",
       "3201",
       2,
@@ -97,7 +97,9 @@ describe("toPackingPuzzlePooledProblem", () => {
     ]);
 
     expect(identity.conditions.initialRotations).toEqual([3, 2, 0, 1]);
-    expect(readingWorkload).toEqual({
+    expect(workload).toEqual({
+      pieceCount: 4,
+      rotationCount: 6,
       lookaheadStepCount: 2,
       imaginedPlacementCount: 7,
     });

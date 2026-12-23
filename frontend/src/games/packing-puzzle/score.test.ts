@@ -4,21 +4,26 @@ import {
   calculatePackingPuzzleTimeDeltaMs,
 } from "@/games/packing-puzzle/score";
 
-const workload = { pieceCount: 5, rotationCount: 8 };
+const workload = {
+  pieceCount: 5,
+  rotationCount: 7,
+  lookaheadStepCount: 1,
+  imaginedPlacementCount: 8,
+};
 
 describe("calculatePackingPuzzleSpeedScoreRule", () => {
-  test("ピースの数と回す回数から基準時間を決め、その3倍を0点にすること", () => {
+  test("作業の量と読みの量から基準時間を決め、その3倍を0点にすること", () => {
     const rule = calculatePackingPuzzleSpeedScoreRule(workload);
 
-    expect(rule).toEqual({ fullScoreMs: 64_000, zeroScoreMs: 192_000 });
+    expect(rule).toEqual({ fullScoreMs: 60_000, zeroScoreMs: 180_000 });
   });
 });
 
 describe("calculatePackingPuzzlePlayScore", () => {
   test.each([
-    [64_000, 100],
-    [128_000, 50],
-    [192_000, 0],
+    [60_999, 100],
+    [120_000, 50],
+    [180_000, 0],
   ])("%d ミリ秒で解くと %d 点にすること", (elapsedMs, expected) => {
     const score = calculatePackingPuzzlePlayScore({ elapsedMs, workload });
 
@@ -27,12 +32,16 @@ describe("calculatePackingPuzzlePlayScore", () => {
 });
 
 describe("calculatePackingPuzzleTimeDeltaMs", () => {
-  test("基準時間との差を返すこと", () => {
-    const delta = calculatePackingPuzzleTimeDeltaMs({
-      elapsedMs: 60_000,
-      workload,
-    });
+  test.each([
+    [59_999, -1_000],
+    [60_999, 0],
+    [61_000, 1_000],
+  ])(
+    "%d ミリ秒で解くと、秒で表示した時間と基準時間の差 %d ミリ秒を返すこと",
+    (elapsedMs, expected) => {
+      const delta = calculatePackingPuzzleTimeDeltaMs({ elapsedMs, workload });
 
-    expect(delta).toBe(-4_000);
-  });
+      expect(delta).toBe(expected);
+    },
+  );
 });

@@ -93,8 +93,15 @@ export function isPackingPuzzlePlayRecord(
 function copyWorkload({
   pieceCount,
   rotationCount,
+  lookaheadStepCount,
+  imaginedPlacementCount,
 }: PackingPuzzleWorkload): PackingPuzzleWorkload {
-  return { pieceCount, rotationCount };
+  return {
+    pieceCount,
+    rotationCount,
+    lookaheadStepCount,
+    imaginedPlacementCount,
+  };
 }
 
 function copyPerformance({

@@ -1,6 +1,5 @@
 import { difficultyLevels } from "@/games/difficulty";
 import type { PackingPuzzleDifficulty } from "@/games/packing-puzzle/difficulty";
-import type { PackingPuzzleReadingWorkload } from "@/games/packing-puzzle/problem/difficulty-analysis";
 import {
   createPackingPuzzleProblem,
   PACKING_PUZZLE_GENERATOR_VERSION,
@@ -10,7 +9,7 @@ import {
 } from "@/games/packing-puzzle/problem/problem";
 import problemPoolJson from "@/games/packing-puzzle/problem/problem-pool.json";
 import {
-  measurePackingPuzzleWorkload,
+  measurePackingPuzzleHandlingWorkload,
   type PackingPuzzleWorkload,
 } from "@/games/packing-puzzle/problem/workload";
 import { getPackingPuzzleShapeLength } from "@/games/packing-puzzle/puzzle/shape";
@@ -40,7 +39,6 @@ export type PackingPuzzleProblemPoolEntry = readonly [
 
 export type PackingPuzzlePooledProblem = PackingPuzzleIdentifiedProblem & {
   workload: PackingPuzzleWorkload;
-  readingWorkload: PackingPuzzleReadingWorkload;
 };
 
 export type PackingPuzzleProblemPool = {
@@ -72,8 +70,11 @@ export function toPackingPuzzlePooledProblem(
   return {
     problem: createPackingPuzzleProblem(identity),
     identity,
-    workload: measurePackingPuzzleWorkload(identity),
-    readingWorkload: { lookaheadStepCount, imaginedPlacementCount },
+    workload: {
+      ...measurePackingPuzzleHandlingWorkload(identity),
+      lookaheadStepCount,
+      imaginedPlacementCount,
+    },
   };
 }
 

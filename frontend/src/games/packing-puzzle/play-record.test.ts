@@ -10,16 +10,20 @@ import {
   PACKING_PUZZLE_GENERATOR_VERSION,
   type PackingPuzzleProblemIdentity,
 } from "@/games/packing-puzzle/problem/problem";
-import { measurePackingPuzzleWorkload } from "@/games/packing-puzzle/problem/workload";
+import { measurePackingPuzzleHandlingWorkload } from "@/games/packing-puzzle/problem/workload";
 
 const problemIdentity: PackingPuzzleProblemIdentity = {
   generatorVersion: PACKING_PUZZLE_GENERATOR_VERSION,
   seed: "AAAB#/AABBB/DD##C/DDCCC",
   conditions: { initialRotations: [3, 2, 1, 0] },
 };
-const workload = measurePackingPuzzleWorkload(problemIdentity);
+const workload = {
+  ...measurePackingPuzzleHandlingWorkload(problemIdentity),
+  lookaheadStepCount: 1,
+  imaginedPlacementCount: 6,
+};
 const performance = {
-  elapsedMs: 106_000,
+  elapsedMs: 106_300,
   placeCount: 6,
   returnCount: 2,
   restartCount: 1,
@@ -85,7 +89,7 @@ describe("isPackingPuzzlePlayRecord", () => {
       withPayload({ problemIdentity: { ...problemIdentity, seed: "AAA" } }),
       false,
     ],
-    ["作業の量が無い記録", withPayload({ workload: undefined }), false],
+    ["問題の量が無い記録", withPayload({ workload: undefined }), false],
     [
       "負の経過時間",
       withPayload({ performance: { ...performance, elapsedMs: -1 } }),
@@ -137,7 +141,7 @@ describe("packingPuzzlePlayRecordDefinition", () => {
 });
 
 describe("restorePackingPuzzleRecordedResult", () => {
-  test("記録の成績と作業の量から結果を作り直すこと", () => {
+  test("記録の成績と問題の量から結果を作り直すこと", () => {
     const recorded = restorePackingPuzzleRecordedResult(record);
 
     expect(recorded).toEqual({

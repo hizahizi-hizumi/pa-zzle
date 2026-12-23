@@ -2,17 +2,27 @@ import {
   createPackingPuzzleSolution,
   type PackingPuzzleProblemIdentity,
 } from "@/games/packing-puzzle/problem/problem";
-import { isPositiveInteger, isRecordObject } from "@/lib/type-guards";
+import {
+  isNonNegativeInteger,
+  isPositiveInteger,
+  isRecordObject,
+} from "@/lib/type-guards";
 
-/** 解き切るのに要る作業の量。`rotationCount` は、全部のピースを答えの向きにするのに最低限要る、回す回数の合計。 */
-export type PackingPuzzleWorkload = {
+type PackingPuzzleHandlingWorkload = {
   pieceCount: number;
+  /** 全部のピースを答えの向きにするのに最低限要る、回す回数の合計。 */
   rotationCount: number;
 };
 
-export function measurePackingPuzzleWorkload(
+/** 読んで詰め切るのに要る、作業の量と読みの量。読みの量は `PackingPuzzleReadingWorkload`。 */
+export type PackingPuzzleWorkload = PackingPuzzleHandlingWorkload & {
+  lookaheadStepCount: number;
+  imaginedPlacementCount: number;
+};
+
+export function measurePackingPuzzleHandlingWorkload(
   identity: PackingPuzzleProblemIdentity,
-): PackingPuzzleWorkload {
+): PackingPuzzleHandlingWorkload {
   const solution = createPackingPuzzleSolution(identity);
   return {
     pieceCount: solution.length,
@@ -26,6 +36,8 @@ export function isPackingPuzzleWorkload(
   return (
     isRecordObject(value) &&
     isPositiveInteger(value.pieceCount) &&
-    isPositiveInteger(value.rotationCount)
+    isPositiveInteger(value.rotationCount) &&
+    isNonNegativeInteger(value.lookaheadStepCount) &&
+    isNonNegativeInteger(value.imaginedPlacementCount)
   );
 }

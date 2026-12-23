@@ -13,6 +13,7 @@ import type { PackingPuzzleCell } from "@/games/packing-puzzle/puzzle/shape";
 import {
   calculatePackingPuzzlePlayScore,
   calculatePackingPuzzleSpeedScoreRule,
+  calculatePackingPuzzleTimeDeltaMs,
   type PackingPuzzlePlayScore,
 } from "@/games/packing-puzzle/score";
 import {
@@ -41,7 +42,7 @@ import {
 } from "@/games/play-state-persistence";
 import { createProblemId, type ProblemId } from "@/games/problem-id";
 import { selectProblemAvoiding } from "@/games/problem-selection";
-import { calculateTimeDeltaMs, type SpeedScoreRule } from "@/games/score";
+import type { SpeedScoreRule } from "@/games/score";
 
 export type PackingPuzzleResult = PackingPuzzleSessionResult & {
   workload: PackingPuzzleWorkload;
@@ -54,16 +55,13 @@ export function createPackingPuzzleResult(
   sessionResult: PackingPuzzleSessionResult,
   workload: PackingPuzzleWorkload,
 ): PackingPuzzleResult {
-  const speedRule = calculatePackingPuzzleSpeedScoreRule(workload);
+  const { elapsedMs } = sessionResult;
   return {
     ...sessionResult,
     workload,
-    speedRule,
-    timeDeltaMs: calculateTimeDeltaMs(sessionResult.elapsedMs, speedRule),
-    score: calculatePackingPuzzlePlayScore({
-      elapsedMs: sessionResult.elapsedMs,
-      workload,
-    }),
+    speedRule: calculatePackingPuzzleSpeedScoreRule(workload),
+    timeDeltaMs: calculatePackingPuzzleTimeDeltaMs({ elapsedMs, workload }),
+    score: calculatePackingPuzzlePlayScore({ elapsedMs, workload }),
   };
 }
 

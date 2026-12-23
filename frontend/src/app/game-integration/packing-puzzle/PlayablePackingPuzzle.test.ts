@@ -4,7 +4,7 @@ import {
   PACKING_PUZZLE_GENERATOR_VERSION,
   type PackingPuzzleProblemIdentity,
 } from "@/games/packing-puzzle/problem/problem";
-import { measurePackingPuzzleWorkload } from "@/games/packing-puzzle/problem/workload";
+import { measurePackingPuzzleHandlingWorkload } from "@/games/packing-puzzle/problem/workload";
 
 describe("createPlayRecord", () => {
   const { createPlayRecord } = _private;
@@ -13,7 +13,11 @@ describe("createPlayRecord", () => {
     seed: "AAAB#/AABBB/DD##C/DDCCC",
     conditions: { initialRotations: [3, 2, 1, 0] },
   };
-  const workload = measurePackingPuzzleWorkload(problemIdentity);
+  const workload = {
+    ...measurePackingPuzzleHandlingWorkload(problemIdentity),
+    lookaheadStepCount: 0,
+    imaginedPlacementCount: 0,
+  };
   const completed = {
     difficulty: "1",
     problemIdentity,
