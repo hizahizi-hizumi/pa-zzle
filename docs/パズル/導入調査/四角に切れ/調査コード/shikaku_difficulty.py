@@ -14,22 +14,25 @@
   c1  仮に置いて K・I・U を1回進めると行き詰まる（2手先）
   c2  同じく2回進めると行き詰まる（3手先）
 
-先読みは l0・c1・c2 を指す。難易度の案は level()、採った案は E、盤面の範囲は SIZES["tall"]。
+先読みは l0・c1・c2 を指す。難易度の案は level()、採った案は J（ADOPTED）、盤面の範囲は SIZES["tall"]。
 
 コマンド（<F> はこのファイル。出力の JSON は手元の一時ディレクトリに置く）:
   python3 <F> survey --out s1.jsonl --reps 200                                                    # 盤面 7×7〜12×12・数の選び方5通り
   python3 <F> survey --out small.jsonl --sizes 7x7,8x8,9x9 --profs mid,big,huge --reps 1000 --seed0 10000
   python3 <F> survey --out big.jsonl --sizes 10x10,10x12 --profs mid,big,huge --reps 1500 --seed0 10000
   python3 <F> survey --out xl.jsonl --sizes 10x14,12x12 --profs mid,big,huge --reps 700 --seed0 10000
-  python3 <F> compare --inp small.jsonl big.jsonl --board tall --plans E --full --dump d_E.json   # 案 A〜G・I
+  python3 <F> survey --out mid.jsonl --sizes 8x8,9x9 --profs mid,big,huge --reps 4000 --seed0 30000
+  python3 <F> deep --out L5.jsonl --start 0 --count 62400                                         # L5 の候補。62400・124800 からも続ける
+  python3 <F> compare --inp small.jsonl big.jsonl --board tall --plans J --full --dump d_J.json   # 案 A〜G・I・J
+  python3 <F> alternatives --inp mid.jsonl --deep L5.jsonl --out alt.json                         # L3 と L5 の分け方。naive --dump alt.json で D1
   python3 <F> variants --dump d_E.json --plan E --board tall --per 60                             # A3
   python3 <F> naive --dump d_E.json --per 40 --how single,basic                                   # D1
   python3 <F> climb --out cl.jsonl --sizes 10x10 --profs mid,big --reps 20 --steps 1500           # D2
   python3 <F> hide --inp big.jsonl --n 300                                                        # 数を伏せた数字を足す案
-  python3 <F> supply --out sup.json --per 150                                                     # 採った案の供給。以下はこの出力を使う
-  python3 <F> check --dump sup.json ; naive --dump sup.json --per 60 ; variants --dump sup.json --plan E --board tall --per 150
-  python3 <F> pick --dump sup.json ; show --seeds 5006722
-  python3 <F> expected --dump sup.json --out shikaku_difficulty.expected.json
+  python3 <F> supply --deep L5.jsonl --out sup.json --per 150                                     # 採った案の供給。以下はこの出力を使う
+  python3 <F> check --dump sup.json ; naive --dump sup.json --per 150 ; variants --dump sup.json --plan J --board tall --per 400
+  python3 <F> pick --dump sup.json ; show --seeds 50167333
+  python3 <F> expected --dump sup.json --deep L5.jsonl --out shikaku_difficulty.expected.json
 """
 from __future__ import annotations
 
@@ -270,6 +273,14 @@ def hold_depths(alive0, full, mode="par"):
             placed[i] = a[i][0]
         out.append(-d if need_look else d)
     return out
+
+
+def deep_batches(alive0, full, tier="c2"):
+    """1手先までを使い切ってから、tier の先読みを盤面全体へ同時に当てることを繰り返した回数（終盤を除く）。
+    読みは置き方を減らすだけなので、tier までの深さをどの順に使っても、これより少ない回数では解けない（導出）。"""
+    tr = []
+    solve(alive0, full, ("K", "I", "U", "l0", tier), tr)
+    return sum(t[0] == tier and t[2] > ENDGAME_CLUES for t in tr)
 
 
 # ---- 一意性（読むモデルと別の手順で数える） ----------------------------------
@@ -628,6 +639,9 @@ def plain_ok(d):
     return d["strip"] <= 0.6 and d["sq2"] <= 0.25 and d["top"] <= 0.35
 
 
+ADOPTED = "J"
+
+
 def rank_kind(d):
     r = RANK[d["kind"]]
     if r == 4 and d["la"] == 0 or r == 5 and d["chain"] == 0:
@@ -658,6 +672,8 @@ def level(plan, d, sizes="sq"):
         want = 1 + sum(d["holdMax"] >= x for x in (1, 2, 4, 7))
     elif plan == "E":  # 読みの種類 × 置き方の多さの帯 × 単調さの線
         want = r if fits(r, d) else 0
+    elif plan == "J":  # 採った案。E の L3 を「I と U の両方が要る」、L5 を「2手先が2回以上要る」に絞る
+        want = r if fits(r, d) and not (r == 3 and d["kind"] != "KIU") and not (r == 5 and d["chain"] < 2) else 0
     elif plan == "F":  # 先読みの回数
         want = 1 + sum(la >= x for x in (1, 2, 3, 5))
     elif plan == "G":  # E に、上の2つのレベルで重ねる読みの下限を足す
@@ -728,6 +744,7 @@ def naive(d, how, seed, budget):
     random: 数字を無作為の順に取り、数に合う四角を置く。置けない数字か、どの四角でも埋められない空きマスができたら最後の1つを戻す
     corner: 左上の空きマスから順に、そこを埋められる四角を置く。無ければ戻す（一度試した置き方は覚えている）
     single: 置き方が1つの数字を置き、止まったら置き方の少ない数字に当てずっぽうで置く
+    must:   K・I で進め（届くのは1つ、は使わない）、止まったら当てずっぽうで置く。only は K・U で同じ
     basic:  K・I・U で進め、止まったら当てずっぽうで置く
     shallow: basic と同じだが、覚えられるのは2回分の絞り込みまで（四角を置くたびに忘れる）。人に近い弱い側
     戻り値 (解けたか, 置いた回数, 戻した回数)。"""
@@ -742,7 +759,7 @@ def naive(d, how, seed, budget):
     stack = []  # (直前の状態, 試した (i, m))
     al = al0
     done = set()
-    use = {"single": "K", "basic": "KIU", "shallow": "KIU"}.get(how)
+    use = {"single": "K", "must": "KI", "only": "KU", "basic": "KIU", "shallow": "KIU"}.get(how)
 
     def dead(al, done):
         cov = 0
@@ -901,7 +918,14 @@ def variant_one(a):
     solve(placements(H, W, clues), full, ("K", "I", "U", "c1", "c2"), tr)
     m = [x for x in tr if x[0] in TIERS[3:] and x[2] > ENDGAME_CLUES]
     e = dict(d); e["la"] = len(m)
+    if d["chain"]:
+        e["chain"] = len(m)
     out["deepfirst"] = level(plan, e, board)
+    # 3手先までを全部同時に当てる
+    e = dict(d)
+    if d["chain"]:
+        e["chain"] = deep_batches(placements(H, W, clues), full)
+    out["c2first"] = level(plan, e, board)
     return base, out
 
 
@@ -913,7 +937,7 @@ def cmd_variants(a):
         P += g[:a.per]
     with Pool(a.procs) as pool:
         R = pool.map(variant_one, [(d, a.plan, a.board) for d in P], chunksize=4)
-    for v in ("transpose", "rot180", "one", "endgame0", "endgame5", "hold_seq", "hold_deep", "deepfirst"):
+    for v in ("transpose", "rot180", "one", "endgame0", "endgame5", "hold_seq", "hold_deep", "deepfirst", "c2first"):
         ch = {}
         n = 0
         for b, o in R:
@@ -958,7 +982,7 @@ def cmd_supply(a):
     G = {}
     allk = {}
     with Pool(a.procs) as pool:
-        for l in range(1, 6):
+        for l in range(1, 5):
             got, seen, cpu, dup, k = [], 0, 0.0, 0, 0
             others = {}
             while len(got) < a.per and k < a.max:
@@ -967,7 +991,7 @@ def cmd_supply(a):
                         break
                     seen += 1
                     cpu += d["ms"] / 1000
-                    v = level("E", d, "tall") if d["kind"] not in ("fail", "none") else -1
+                    v = level(ADOPTED, d, "tall") if d["kind"] not in ("fail", "none") else -1
                     others[v] = others.get(v, 0) + 1
                     if v == l:
                         c = canon(d)
@@ -981,6 +1005,41 @@ def cmd_supply(a):
             from collections import Counter
             print(f"L{l} {len(got)}問 見た候補 {seen} 候補/問 {seen/max(1,len(got)):.1f} CPU秒/問 {cpu/max(1,len(got)):.2f} 重複 {dup} 分類 {dict(sorted(others.items()))}"
                   f" 盤 {dict(Counter(str(d['W'])+'x'+str(d['H']) for d in got))} 数の選び方 {dict(Counter(d['prof'] for d in got))}")
+    # L5 は deep で作った候補から番号の順に採る
+    with open(a.deep) as f:
+        L = [d for d in map(json.loads, f) if level(ADOPTED, d, "tall") == 5]
+    with open(a.deep + ".tot") as f:
+        tot = json.load(f)
+    G[5] = []
+    for d in L:
+        c = canon(d)
+        if c not in allk:
+            allk[c] = 1
+            G[5].append(d)
+    n, cpu = sum(v[0] for v in tot.values()), sum(v[1] for v in tot.values())
+    print(f"L5 {len(G[5])}問 見た候補 {n} 候補/問 {n/len(G[5]):.0f} CPU秒/問 {cpu/len(G[5]):.1f} 重複 {len(L)-len(G[5])}")
+    for k, (n, cpu) in tot.items():
+        g = [d for d in G[5] if f"{d['W']}x{d['H']}:{d['prof']}" == k]
+        print("  ", k, f"候補 {n} 採れた {len(g)} CPU秒/問 {cpu/max(1,len(g)):.1f}")
+    with open(a.out, "w") as f:
+        json.dump(G, f)
+
+
+def cmd_alternatives(a):
+    """L3 と L5 の分け方の候補を、ほかの条件をそろえて並べる。--out は naive の --dump に渡せる。"""
+    R = load([a.inp])
+    G = {}
+    for s in ((8, 8), (9, 9)):
+        S = [d for d in R if (d["W"], d["H"]) == s and d["kind"] in ("KI", "KU", "KIU")]
+        for name, r, kind in (("L2=KI", 2, "KI"), ("L3=KU", 3, "KU"), ("L3=KIU", 3, "KIU")):
+            G[f"{s[0]}x{s[1]} {name}"] = [d for d in S if d["kind"] == kind and fits(r, d)]
+    with open(a.deep) as f:
+        E = [d for d in map(json.loads, f) if level("E", d, "tall") == 5]
+    G["L5 2手先1回以上"] = E
+    G["L5 2手先2回以上"] = [d for d in E if d["chain"] >= 2]
+    G["L5 3手先まで同時でも2回以上"] = [d for d in E if d["deep2"] >= 2]
+    for k, g in G.items():
+        print(k, len(g), {f: qs([d[f] for d in g]) for f in ("n", "la", "chain", "holdMax", "cand", "entry", "narrow")})
     with open(a.out, "w") as f:
         json.dump(G, f)
 
@@ -1009,8 +1068,9 @@ def cmd_pick(a):
 def cmd_show(a):
     """supply の seed（レベル×1,000,000＋番号）から盤を作り直して表示する。"""
     for seed in a.seeds.split(","):
-        d = supply_job((int(seed) // 1000000, int(seed) % 1000000))
-        print(seed, f"{d['W']}×{d['H']} L{level('E', d, 'tall')}", {k: round(d[k], 2) for k in ("n", "la", "chain", "holdMax", "cand", "entry")}, d["kind"])
+        k = int(seed)
+        d = deep_one(deep_job(k - DEEP_SEED0)) if k >= DEEP_SEED0 else supply_job((k // 1000000, k % 1000000))
+        print(seed, f"{d['W']}×{d['H']} L{level(ADOPTED, d, 'tall')}", {k: round(d[k], 2) for k in ("n", "la", "chain", "holdMax", "cand", "entry")}, d["kind"])
         print("\n".join(rows(d)))
 
 
@@ -1055,7 +1115,9 @@ def cmd_expected(a):
     for s in range(a.other):  # どのレベルにも当たらない盤も含める
         d = survey_one((9, 9, ("small", "mid", "big")[s % 3], "any", 900000 + s))
         if d["kind"] != "fail":
-            P.append((level("E", d, "tall"), d))
+            P.append((level(ADOPTED, d, "tall"), d))
+    with open(a.deep) as f:  # 2手先が1回だけの盤（L5 に入らない側の境目）
+        P += [(level(ADOPTED, d, "tall"), d) for d in map(json.loads, f) if level("E", d, "tall") == 5 and d["chain"] == 1][:a.edge]
     for l, d in P:
         H, W = d["H"], d["W"]
         full = (1 << (H * W)) - 1
@@ -1071,8 +1133,9 @@ def cmd_expected(a):
                                    ("kind", "n", "la", "l0", "c1", "c2", "holdMax", "hold2", "cand", "wide", "entry", "narrow", "strip", "sq2", "top")}})
     assert all(c["solutions"] == 1 for c in cases)
     with open(a.out, "w") as f:
-        json.dump({"generator": "shikaku_difficulty.py expected（案E、盤面 tall）", "endgameClues": ENDGAME_CLUES,
+        json.dump({"generator": "shikaku_difficulty.py expected（案J、盤面 tall）", "endgameClues": ENDGAME_CLUES,
                    "sizes": {str(k): v for k, v in SIZES["tall"].items()}, "candBand": {str(k): v for k, v in CAND.items()},
+                   "kinds": {"1": ["K"], "2": ["KI"], "3": ["KIU"], "4": ["l0"], "5": ["c1", "c2"]}, "chainFloor": {"5": 2},
                    "countFloor": COUNT, "entryBand": {str(k): v for k, v in ENTRY.items()}, "holdCap": {str(k): v for k, v in HOLD_CAP.items()}, "cases": cases}, f, ensure_ascii=False, indent=1)
     print(len(cases), "問", "解の数がすべて1")
 
@@ -1091,6 +1154,59 @@ def survey_one(a):
         d.update(features(H, W, clues))
     d["ms"] = round((time.time() - t) * 1000, 1)
     return d
+
+
+def deep_one(a):
+    """2手先が要る盤だけに特徴を付ける（L5 の候補を多く見るため）。"""
+    H, W, prof, seed = a
+    t = time.process_time()
+    clues, step = generate(H, W, prof, seed)
+    d = {"H": H, "W": W, "prof": prof, "cap": "any", "seed": seed, "step": step, "kind": "fail"}
+    if clues is not None:
+        full = (1 << (H * W)) - 1
+        al = placements(H, W, clues)
+        d["kind"] = "other"
+        if not solve(al, full, TIERS[:5])[0]:
+            d["clues"] = [[p, n] for p, n in sorted(clues.items())]
+            d.update(features(H, W, clues))
+            d["deep2"] = deep_batches(al, full)
+    d["ms"] = round((time.process_time() - t) * 1000, 1)
+    return d
+
+
+DEEP_SEED0 = 50000000  # 採った案の L5 の候補の seed。番号 k の盤の大きさと数の選び方は deep_job で決まる
+DEEP_PROFS = ("big", "mid", "big", "huge")  # 2手先が重なりやすい大きめの数を半分にする
+
+
+def deep_job(k):
+    H, W = ((10, 10), (12, 10))[k % 2]
+    return H, W, DEEP_PROFS[k // 2 % 4], DEEP_SEED0 + k
+
+
+def cmd_deep(a):
+    """番号 start から count 個の候補を順に作り、2手先が要る盤だけを追記する。条件ごとの候補の数と CPU 秒を <out>.tot に足す。
+    --limit 秒で止まり、次の start を表示する。"""
+    t = time.time()
+    try:
+        with open(a.out + ".tot") as f:
+            tot = json.load(f)
+    except FileNotFoundError:
+        tot = {}
+    k = a.start
+    with Pool(a.procs) as pool, open(a.out, "a") as f:
+        while k < a.start + a.count and time.time() - t < a.limit:
+            for d in pool.map(deep_one, [deep_job(i) for i in range(k, k + 1200)], chunksize=20):
+                c = tot.setdefault(f"{d['W']}x{d['H']}:{d['prof']}", [0, 0.0])
+                c[0] += 1
+                c[1] += d["ms"] / 1000
+                if "clues" in d:
+                    d["index"] = d["seed"] - DEEP_SEED0
+                    f.write(json.dumps(d) + "\n")
+            k += 1200
+            f.flush()
+            with open(a.out + ".tot", "w") as g:  # 途中で止められても、書けた所までの数が合うようにする
+                json.dump(tot, g)
+    print("次の start", k, {k: (n, round(c)) for k, (n, c) in tot.items()})
 
 
 def parse_sizes(s):
@@ -1119,6 +1235,13 @@ def main():
     p.add_argument("--seed0", type=int, default=0)
     p.add_argument("--procs", type=int, default=2)
     p.set_defaults(f=cmd_survey)
+    p = sp.add_parser("deep")
+    p.add_argument("--out", required=True)
+    p.add_argument("--start", type=int, default=0)
+    p.add_argument("--count", type=int, default=10 ** 7)
+    p.add_argument("--limit", type=float, default=560)
+    p.add_argument("--procs", type=int, default=3)
+    p.set_defaults(f=cmd_deep)
     p = sp.add_parser("climb")
     p.add_argument("--out", required=True)
     p.add_argument("--sizes", default="10x10")
@@ -1141,7 +1264,7 @@ def main():
     p.set_defaults(f=cmd_compare)
     p = sp.add_parser("naive")
     p.add_argument("--dump", required=True)
-    p.add_argument("--how", default="random,corner,single,shallow,basic")
+    p.add_argument("--how", default="random,corner,single,must,only,shallow,basic")
     p.add_argument("--per", type=int, default=30)
     p.add_argument("--tries", type=int, default=3)
     p.add_argument("--budget", type=int, default=5)
@@ -1154,7 +1277,13 @@ def main():
     p.add_argument("--per", type=int, default=60)
     p.add_argument("--procs", type=int, default=2)
     p.set_defaults(f=cmd_variants)
+    p = sp.add_parser("alternatives")
+    p.add_argument("--inp", required=True)
+    p.add_argument("--deep", required=True)
+    p.add_argument("--out", required=True)
+    p.set_defaults(f=cmd_alternatives)
     p = sp.add_parser("supply")
+    p.add_argument("--deep", required=True, help="deep の出力。L5 をここから採る")
     p.add_argument("--out", required=True)
     p.add_argument("--per", type=int, default=100)
     p.add_argument("--max", type=int, default=60000)
@@ -1172,6 +1301,8 @@ def main():
     p = sp.add_parser("expected")
     p.add_argument("--dump", required=True)
     p.add_argument("--out", required=True)
+    p.add_argument("--deep", required=True, help="deep の出力")
+    p.add_argument("--edge", type=int, default=5)
     p.add_argument("--per", type=int, default=8)
     p.add_argument("--other", type=int, default=20)
     p.set_defaults(f=cmd_expected)
