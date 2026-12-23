@@ -37,7 +37,8 @@ type SkyscrapersEditingLot = {
  * 建て直しは、ほかのマスを選んだ後で、建てたビルを消すか別の高さに変えたら1回と数える。
  * 押し間違いの直しと見分けられない、同じマスの中での建て直しは数えない。
  * 1回の読み違いを棟の数だけ重くしないよう、間に何も建てずに続けて消したビルは、まとめて1回にする。
- * 建て替えは建てることを含むので、消した直後でもまとめない。
+ * 「続けて」が途切れるのは、高さを押して建てたときだけにする。建て替えも建てることを含むので、消した直後でもまとめない。
+ * 待ったで戻って建つビルでは途切れず、続けた待ったが何棟を消しても変えても1回になる。
  * どの操作で消えても同じに数え、数えた分は、後で元に戻しても減らさない。
  * 1回の間違いとその直しを2回と数えないよう、別の高さに変えたビルを元の高さへ戻す分は数えない。
  */
@@ -49,7 +50,7 @@ export type SkyscrapersSession = GameSession<
   viewpoint: SkyscrapersViewpoint | null;
   history: readonly SkyscrapersSessionHistoryEntry[];
   editingLot: SkyscrapersEditingLot | null;
-  /** 建て直しで消してから、まだ何も建てていない。 */
+  /** 建て直しを数えてから、まだ高さを押して建てていない。待ったの建て直しも含む。 */
   demolishing: boolean;
   /**
    * マスごとの、消すか変えたビルの前の高さを、古い順に並べたもの。
@@ -84,11 +85,16 @@ function moveToCell(
       };
 }
 
+type SkyscrapersCityReplacement = {
+  cellIndex: number;
+  puzzleState: SkyscrapersCity;
+  cause: "input" | "undo";
+};
+
 /** `cellIndex` のマスを `puzzleState` のものに変え、建て直しを数える。 */
 function replaceCity(
   session: SkyscrapersSession,
-  cellIndex: number,
-  puzzleState: SkyscrapersCity,
+  { cellIndex, puzzleState, cause }: SkyscrapersCityReplacement,
 ): SkyscrapersSession {
   const moved = moveToCell(session, cellIndex);
   const before = session.puzzleState.heights[cellIndex] ?? null;
@@ -97,6 +103,8 @@ function replaceCity(
     return { ...moved, puzzleState };
   }
   const editingLot = { cellIndex, keepsEarlierBuilding: false };
+  const continuesDemolition =
+    moved.demolishing && (height === null || cause === "undo");
   const earlierHeights = moved.replacedHeights[cellIndex] ?? [];
   const restoredIndex =
     height === null ? -1 : earlierHeights.lastIndexOf(height);
@@ -109,22 +117,27 @@ function replaceCity(
       ...moved,
       puzzleState,
       editingLot,
-      demolishing: false,
+      demolishing: continuesDemolition,
       replacedHeights: restoredHeights,
     };
   }
   const changesEarlierBuilding =
     moved.editingLot?.keepsEarlierBuilding === true;
   if (changesEarlierBuilding && restoredIndex !== -1) {
-    return { ...moved, puzzleState, replacedHeights: restoredHeights };
+    return {
+      ...moved,
+      puzzleState,
+      demolishing: continuesDemolition,
+      replacedHeights: restoredHeights,
+    };
   }
-  const demolishes = height === null;
-  const continuesDemolition = demolishes && moved.demolishing;
+  const startsDemolition =
+    changesEarlierBuilding && (height === null || cause === "undo");
   return {
     ...moved,
     puzzleState,
     editingLot,
-    demolishing: demolishes && (changesEarlierBuilding || moved.demolishing),
+    demolishing: continuesDemolition || startsDemolition,
     replacedHeights: changesEarlierBuilding
       ? moved.replacedHeights.with(cellIndex, [...earlierHeights, before])
       : moved.replacedHeights,
@@ -219,7 +232,7 @@ function changeCity(
 ): SkyscrapersSession {
   const { board } = session.problem;
   const changed: SkyscrapersSession = {
-    ...replaceCity(session, cellIndex, puzzleState),
+    ...replaceCity(session, { cellIndex, puzzleState, cause: "input" }),
     history: [
       ...session.history,
       { puzzleState: session.puzzleState, cellIndex },
@@ -336,11 +349,10 @@ export function undoSkyscrapersSession(
     return session;
   }
   return {
-    ...replaceCity(
-      moveSelection(session, previous.cellIndex),
-      previous.cellIndex,
-      previous.puzzleState,
-    ),
+    ...replaceCity(moveSelection(session, previous.cellIndex), {
+      ...previous,
+      cause: "undo",
+    }),
     history: session.history.slice(0, -1),
     undoCount: session.undoCount + 1,
   };
