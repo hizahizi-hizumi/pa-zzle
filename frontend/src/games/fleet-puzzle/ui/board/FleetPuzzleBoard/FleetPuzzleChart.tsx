@@ -14,6 +14,7 @@ import {
 } from "@/games/fleet-puzzle/ui/board/clear/clear-steps";
 import { FleetPuzzleGivenLock } from "@/games/fleet-puzzle/ui/board/FleetPuzzleBoard/FleetPuzzleGivenLock";
 import { FleetPuzzleViolationMarks } from "@/games/fleet-puzzle/ui/board/FleetPuzzleBoard/FleetPuzzleViolationMarks";
+import { FleetPuzzleViolationOutlines } from "@/games/fleet-puzzle/ui/board/FleetPuzzleBoard/FleetPuzzleViolationOutlines";
 import { FleetPuzzleShip } from "@/games/fleet-puzzle/ui/board/FleetPuzzleShip";
 import { FleetPuzzleShipPieceShape } from "@/games/fleet-puzzle/ui/board/FleetPuzzleShipPieceShape";
 import type { FleetPuzzleCompletion } from "@/games/fleet-puzzle/ui/board/fleet-puzzle-completion";
@@ -217,6 +218,7 @@ export function FleetPuzzleChart({
             strokeWidth={0.05}
           />
         )}
+        <FleetPuzzleViolationOutlines view={view} />
         {shipGroups.map(function renderShip(cellIndices, order) {
           const clearOffsetMs = getClearStepOffsetMs(
             getShipClearStep(order, shipGroups.length),
