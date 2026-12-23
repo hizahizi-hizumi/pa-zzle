@@ -20,7 +20,7 @@ export type FleetPuzzleProblem = {
 };
 
 /** 問題の作り方を変えて、同じ identity から別の問題ができるようになったら上げる。 */
-export const FLEET_PUZZLE_GENERATOR_VERSION = "2";
+export const FLEET_PUZZLE_GENERATOR_VERSION = "3";
 
 export const fleetPuzzleBoardSizes = [6, 7, 8, 9, 10] as const;
 

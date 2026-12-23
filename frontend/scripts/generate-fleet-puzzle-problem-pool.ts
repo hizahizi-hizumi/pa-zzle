@@ -75,7 +75,7 @@ Options:
   --deadline <s>     この秒数を過ぎたら新しい候補を流さず、調べた分を残して終える（終わっていなければ終了コード 3）
   --verify           生成せず、同梱の問題集の全問を identity から作り直して盤面が同じかを確かめ、盤面から答えの数・レベル・作業の量を
                      求め直し、近い問題と並びを全問から数え直して、分布・生成条件の内訳・JSON の大きさ・選択時間を出す
-  --variants         --verify と一緒に使う。読みの数え方と盤面の向きを変えて全問を分類し直す（検査 A3）
+  --variants         --verify と一緒に使う。読みの数え方・見比べる組の上限・盤面の向きを変えて全問を分類し直す（検査 A3）
   --naive <n>        --verify と一緒に使う。各レベル n 問に素朴な解き方を3回ずつ当てる（検査 D1）`;
 
 const outputPath = new URL(
@@ -1113,6 +1113,24 @@ function printVariants(problems: readonly VerifiedProblem[]): void {
             ...summarizeFleetPuzzleStalls(trace.stalls, endgameCellCount),
           },
         };
+      },
+    ]),
+    ...[45, 300].map((jointComparisonLimit): (typeof variants)[number] => [
+      `長さの違う船をまとめて置く組の上限 ${jointComparisonLimit}`,
+      ({ board, analysis }) => {
+        const trace = traceFleetPuzzleHumanSolve(
+          createFleetPuzzleReadingBoard(board),
+          { jointComparisonLimit },
+        );
+        return trace.status === "solved"
+          ? {
+              ...analysis,
+              reading: {
+                ...analysis.reading,
+                ...summarizeFleetPuzzleStalls(trace.stalls),
+              },
+            }
+          : { status: "unsupported" };
       },
     ]),
   ];

@@ -70,10 +70,11 @@ function settle(
     if (placed === null) {
       return null;
     }
-    if (isSameReading(placed, reading)) {
+    candidates = placed.candidates;
+    if (isSameReading(placed.reading, reading)) {
       return { reading, shipCounts: remaining.shipCounts, candidates };
     }
-    reading = placed;
+    reading = placed.reading;
   }
 }
 

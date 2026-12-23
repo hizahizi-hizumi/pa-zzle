@@ -8,7 +8,7 @@ const snapshot: FleetPuzzleDiagnosticSnapshot = {
   game: "fleet-puzzle",
   difficulty: "5",
   problemIdentity: {
-    generatorVersion: "2",
+    generatorVersion: "3",
     seed: "5000028",
     conditions: {
       size: 10,

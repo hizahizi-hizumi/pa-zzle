@@ -122,14 +122,14 @@ class Puzzle:
 #   basic  数字（足りた行の残りは海、残り全部が船）と、船の斜めは海、見えている端・1マスのまわり
 #   shape  途中のマスの向き（となりが海か縁、数字の残りが2未満なら反対の向き）
 #   run    見つけた船があと何マス続くか・残りのどの船も入らないマスは海（一覧を使う）
-#   place  長さごとに、残りの船をまとめて置く組（数字を超えないもの）を見比べ、どの組でも同じになるマス（一覧を使う）
+#   place  長さごとに、残りの船をまとめて置く組（数字を超えないもの）を見比べ、どの組でも同じになるマス（一覧を使う）。
+#          どの組でも通るマスはその長さの船のマスと覚え、run とほかの長さの置き場所を見直す
 #   line   1つの行か列の中で、残りの船の長さと隻数に合う埋め方を並べ、どの埋め方でも同じになるマス（一覧を使う）
 #   a1     1手先: 船か海を1つ、または残りで最も長い船を頭の中で置くと、すぐ数字か形が合わない
 #   f1     1手先・一覧: 置くと、残りの船が入りきらなくなる。長い船から何隻かをまとめて置き、数字に収まらない組も消す
 #   a2,f2  2手先（置いたあと basic を1回進めて合わない）、a3,f3 3手先
 TIERS = ("basic", "shape", "run", "place", "line", "a1", "f1", "a2", "f2", "a3", "f3")
 FLEET_TIERS = ("run", "place", "line", "f1", "f2", "f3")
-LOOK_FROM = TIERS.index("a1")
 PAIR_LIMIT = 45  # 同じ長さの船の置き方を見比べる組の数の上限
 JOINT_SHIPS, JOINT_LIMIT = 3, 100  # 長さの違う船も一緒に見比べる隻数と、組の数の上限
 
@@ -320,25 +320,67 @@ class Solver:
             if all(((S | a[0]) & m).bit_count() <= c for m, c in zip(self.g.lines, self.p.counts)):
                 yield from self.combos(S, a, slots[i + 1:], k - 1)
 
-    def common(self, S, W, combos):
+    def owned(self, cand, opened, lengths):
+        """端の決まらない船のうち、lengths のどれかの長さにしかならないもの。"""
+        others = [s.cells for L, ss in cand.items() if L not in lengths for s in ss]
+        return [m for m, _ in opened if not any(c & m == m for c in others)]
+
+    def plan(self, cand, opened, L, k):
+        """L の長さの k 隻について (見比べる組の数, 必ず通る船)。その長さと決まった船があれば、そこから置き始める。"""
+        ss = cand[L]
+        mine = self.owned(cand, opened, (L,))
+        counts = [sum(s.cells & m == m for s in ss) * comb(len(ss) - 1, k - 1) for m in mine]
+        return min([comb(len(ss), k), *counts]), mine
+
+    def combos_through(self, S, base, slots, k, mine):
+        for a in self.combos(S, base, slots, k):
+            if all(a[0] & m == m for m in mine):
+                yield a
+
+    def shared(self, S, combos):
+        """どの組でも (船になるマス, 海になるマス)。海は、船のまわりと、数字を使い切った行・列の残り。"""
         if not combos:
             raise Contradiction
-        cells = halo = self.g.full
+        cells = sea = self.g.full
         for c, h in combos:
             cells &= c
-            halo &= h
-        S, W = S | cells, W | halo
-        if S & W:
-            raise Contradiction
-        return S, W
+            for m, k in zip(self.g.lines, self.p.counts):
+                if ((S | c) & m).bit_count() == k:
+                    h |= m & ~(S | c)
+            sea &= h
+        return cells, sea
 
-    def place_once(self, S, W, left, cand):
-        """長さごとに、残りの船のどの置き方でも同じになるマス。"""
-        nS, nW = S, W
-        for L, k in left.items():
-            if k and comb(len(cand[L]), k) <= PAIR_LIMIT:
-                nS, nW = self.common(nS, nW, list(self.combos(S, (0, 0), cand[L], k)))
-        return nS, nW
+    @staticmethod
+    def narrow(cand, lengths, combos, cells):
+        """見比べた長さは残った組に現れる場所だけに、ほかの長さは cells を通らない場所だけにする。"""
+        return {L: [s for s in ss if (any(s.cells & c == s.cells and not s.halo & c for c, _ in combos)
+                                      if L in lengths else not s.cells & cells)]
+                for L, ss in cand.items()}
+
+    def place_once(self, S, W, left, cand, opened):
+        """長さごとに、残りの船のどの置き方でも同じになるマス。置ける場所を絞ったものも返す。"""
+        while True:
+            nS, nW, narrowed = S, W, cand
+            for L, k in left.items():
+                if not k:
+                    continue
+                count, mine = self.plan(cand, opened, L, k)
+                if count > PAIR_LIMIT:
+                    continue
+                combos = list(self.combos_through(S, (0, 0), cand[L], k, mine))
+                cells, sea = self.shared(S, combos)
+                nS, nW = nS | cells, nW | sea
+                narrowed = self.narrow(narrowed, (L,), combos, cells)
+            if nS & nW:
+                raise Contradiction
+            if (nS, nW) != (S, W):
+                return nS, nW, narrowed
+            if all(len(narrowed[L]) == len(cand[L]) for L in cand):
+                return S, W, cand
+            nS, nW = self.run_once(S, W, left, narrowed, opened)
+            if (nS, nW) != (S, W):
+                return nS, nW, narrowed
+            cand = narrowed
 
     def line_once(self, S, W, left, cand, done):
         """1つの行か列の中で、残りの船の長さと隻数に合う埋め方のどれでも同じになるマス。"""
@@ -385,29 +427,46 @@ class Solver:
             raise Contradiction
         return nS, nW
 
-    def fleet_fits(self, S, W):
-        """端の決まらない船がどれも残りの船のどれかになり、長さごとに残りの船を全部置けるか。"""
-        left, cand, opened, _ = self.refresh(S, W, self.cand)
+    def fleet_fits(self, S, W, done):
+        """頭の中で見つけた船が置ける場所にあり、端の決まらない船がどれも残りの船のどれかになり、長さごとに残りの船を全部置けるか。"""
+        left, cand, opened, found = self.refresh(S, W, self.cand)
+        if any(all(s.cells != m for s in self.cand[m.bit_count()]) for m in self.runs(found & ~done)):
+            return False
         slots = [s for ss in cand.values() for s in ss]
-        return all(any(s.cells & m == m for s in slots) for m, _ in opened) and all(
-            comb(len(cand[L]), k) > PAIR_LIMIT or next(self.combos(S, (0, 0), cand[L], k), None) is not None
-            for L, k in left.items())
+        if not all(any(s.cells & m == m for s in slots) for m, _ in opened):
+            return False
+        for L, k in left.items():
+            if k:
+                count, mine = self.plan(cand, opened, L, k)
+                if count <= PAIR_LIMIT and next(self.combos_through(S, (0, 0), cand[L], k, mine), None) is None:
+                    return False
+        return True
 
-    def joint_once(self, S, W, left, cand, longest):
-        """長い船から何隻かをまとめて置いた組に共通するマス。最も長い船の場所も、残った組にあるものに絞る。"""
+    def joint_once(self, S, W, left, cand, opened):
+        """長い船から何隻かをまとめて置いた組に共通するマス。置ける場所も、残った組にあるものに絞る。"""
         combos = [(0, 0)]
+        lengths: list[int] = []
         ships = 0
         for L, k in left.items():
             if not k:
                 continue
             ships += k
-            if L == 1 or ships > JOINT_SHIPS or len(combos) * comb(len(cand[L]), k) > JOINT_LIMIT:
+            if L == 1 or ships > JOINT_SHIPS:
                 break
-            combos = [b for a in combos for b in self.combos(S, a, cand[L], k)]
-        if combos == [(0, 0)]:
-            return S, W, cand[longest]
-        a, b = self.common(S, W, combos)
-        return a, b, [s for s in cand[longest] if any(s.cells & c == s.cells for c, _ in combos)]
+            count, mine = self.plan(cand, opened, L, k)
+            if len(combos) * count > JOINT_LIMIT:
+                break
+            lengths.append(L)
+            combos = [b for a in combos for b in self.combos_through(S, a, cand[L], k, mine)]
+        if not lengths:
+            return S, W, cand
+        mine = self.owned(cand, opened, lengths)
+        combos = [a for a in combos if all(a[0] & m == m for m in mine)]
+        cells, sea = self.shared(S, combos)
+        S, W = S | cells, W | sea
+        if S & W:
+            raise Contradiction
+        return S, W, self.narrow(cand, lengths, combos, cells)
 
     # -- 先読み ---------------------------------------------------------------
     def refuted(self, S, W, depth, fleet, top, done):
@@ -424,13 +483,13 @@ class Solver:
                 for m in self.runs(S & ~done):
                     if m.bit_count() > top:  # 残りのどの船より長い
                         return True
-                if fleet and not self.fleet_fits(S, W | self.g.diag(S)):
+                if fleet and not self.fleet_fits(S, W | self.g.diag(S), done):
                     return True
             return False
         except Contradiction:
             return True
 
-    def look_once(self, S, W, left, cand, done, steps, fleet):
+    def look_once(self, S, W, left, cand, opened, done, steps, fleet):
         """steps 手先の先読み。船は置いた瞬間のまわりの海までを1手、海はその行の数字を1回進めるまでを1手とする。"""
         g = self.g
         nS, nW = S, W
@@ -453,15 +512,17 @@ class Solver:
                 if len(keep) < len(cand[L]):
                     if len(keep) < left[L]:
                         raise Contradiction
-                    placed.append(self.place_once(S, W, {L: left[L]}, {L: keep}))
-                if fleet:
-                    a, b, keep = self.joint_once(S, W, left, {**cand, L: keep}, L)
+                    a, b, cand = self.place_once(S, W, left, {**cand, L: keep}, opened)
                     placed.append((a, b))
+                if fleet:
+                    a, b, cand = self.joint_once(S, W, left, cand, opened)
+                    c, d, cand = self.place_once(S, W, left, cand, opened)
+                    placed.append((a | c, b | d))
                 for a, b in placed:
                     if (a | b) & U & ~(nS | nW):
                         hits += 1
                     nS, nW = nS | a, nW | b
-                self.cand[L] = keep
+                self.cand = cand
         if nS & nW:
             raise Contradiction
         return nS, nW, hits
@@ -497,29 +558,30 @@ class Solver:
             a, b = self.shape_once(S, W)
             if moved(a, b):
                 return take("shape", a, b)
-        left = cand = done = None
+        left = opened = done = None
         if self.use_fleet:
-            left, cand, opened, done = self.refresh(S, W, self.cand)
-            self.cand = cand
-            if self.limit >= 2 and "run" not in self.skip:
-                a, b = self.run_once(S, W, left, cand, opened)
-                if moved(a, b):
-                    return take("run", a, b)
-            if self.limit >= 3 and "place" not in self.skip:
-                a, b = self.place_once(S, W, left, cand)
-                if moved(a, b):
-                    return take("place", a, b)
-            if self.limit >= 4 and "line" not in self.skip:
-                a, b = self.line_once(S, W, left, cand, done)
-                if moved(a, b):
-                    return take("line", a, b)
-        for t in range(LOOK_FROM, self.limit + 1):
+            left, self.cand, opened, done = self.refresh(S, W, self.cand)
+        # 先読みが置ける場所だけを絞ったら、下の段から読み直し、進めた所はその先読みで進めたと数える
+        narrowing, t = 0, TIERS.index("run")
+        while t <= self.limit:
             tier = TIERS[t]
-            if tier in self.skip or (tier[0] == "f" and not self.use_fleet):
+            t += 1
+            if tier in self.skip or (tier in FLEET_TIERS and not self.use_fleet):
                 continue
-            a, b, hits = self.look_once(S, W, left, cand, done, int(tier[1]), tier[0] == "f")
+            before = sum(map(len, self.cand.values()))
+            hits = None
+            if tier == "run":
+                a, b = self.run_once(S, W, left, self.cand, opened)
+            elif tier == "place":
+                a, b, self.cand = self.place_once(S, W, left, self.cand, opened)
+            elif tier == "line":
+                a, b = self.line_once(S, W, left, self.cand, done)
+            else:
+                a, b, hits = self.look_once(S, W, left, self.cand, opened, done, int(tier[1]), tier[0] == "f")
             if moved(a, b):
-                return take(tier, a, b, hits)
+                return take(TIERS[narrowing], a, b, 1) if narrowing >= t else take(tier, a, b, hits)
+            if hits is not None and sum(map(len, self.cand.values())) < before:
+                narrowing, t = max(narrowing, t - 1), TIERS.index("run")
         return None
 
     def solved(self):
@@ -565,7 +627,7 @@ def count_solutions(p: Puzzle, limit=2, node_limit=20000, use_kind=True):
                     sv.check(S, W)
                     left, cand, opened, _ = sv.refresh(S, W, cand)
                     a, b = sv.run_once(S, W, left, cand, opened)
-                    a, b = sv.place_once(a, b, left, cand)
+                    a, b, cand = sv.place_once(a, b, left, cand, opened)
                     if (a, b) == (S, W):
                         break
                 S, W = a, b

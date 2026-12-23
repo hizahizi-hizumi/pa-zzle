@@ -1,6 +1,7 @@
 import {
   type FleetPuzzleReading,
   getUndecidedCells,
+  isSameReading,
   toConsistentReading,
 } from "@/games/fleet-puzzle/problem/generation/basic-reading";
 import {
@@ -168,7 +169,10 @@ export function narrowRemainingFleet(
 export function applyContinuationReading(
   board: FleetPuzzleReadingBoard,
   reading: FleetPuzzleReading,
-  { candidates, openRuns }: FleetPuzzleRemainingFleet,
+  {
+    candidates,
+    openRuns,
+  }: Pick<FleetPuzzleRemainingFleet, "candidates" | "openRuns">,
 ): FleetPuzzleReading | null {
   const slots = [...candidates.values()].flat();
   const reachable = slots.reduce((cells, slot) => cells | slot.cells, noCells);
@@ -204,7 +208,7 @@ const MAXIMUM_COMPARED_COUNT = 45;
 
 /** 長さの違う船も一緒に見比べる隻数と、組の数の上限。 */
 const MAXIMUM_JOINT_SHIP_COUNT = 3;
-const MAXIMUM_JOINT_COMPARED_COUNT = 100;
+export const MAXIMUM_JOINT_COMPARED_COUNT = 100;
 
 function countCombinations(total: number, picked: number): number {
   let count = 1;
@@ -252,84 +256,259 @@ function* extendArrangement(
   }
 }
 
-function decideCommonCells(
-  { geometry }: FleetPuzzleReadingBoard,
-  { ships, water }: FleetPuzzleReading,
-  arrangements: readonly FleetArrangement[],
-): FleetPuzzleReading | null {
-  if (arrangements.length === 0) {
-    return null;
-  }
-  const common = arrangements.reduce(
-    (shared, { cells, surroundings }) => ({
-      cells: shared.cells & cells,
-      surroundings: shared.surroundings & surroundings,
-    }),
-    { cells: geometry.allCells, surroundings: geometry.allCells },
-  );
-  return toConsistentReading(ships | common.cells, water | common.surroundings);
-}
-
 type RemainingSlots = Pick<
   FleetPuzzleRemainingFleet,
-  "shipCounts" | "candidates"
+  "shipCounts" | "candidates" | "openRuns"
 >;
 
-/** 置き場所の読み。長さごとに、残りの船のどの置き方でも船になるマスと、海になるマスを決める。 */
+/** 端の決まらない船のうち、`lengths` のどれかの長さにしかならないもの。 */
+function listRunsOwnedBy(
+  { candidates, openRuns }: RemainingSlots,
+  lengths: ReadonlySet<number>,
+): CellSet[] {
+  return openRuns
+    .map(({ cells }) => cells)
+    .filter((run) =>
+      [...candidates].every(
+        ([length, slots]) =>
+          lengths.has(length) ||
+          !slots.some((slot) => (slot.cells & run) === run),
+      ),
+    );
+}
+
+function coversRuns(
+  { cells }: FleetArrangement,
+  runs: readonly CellSet[],
+): boolean {
+  return runs.every((run) => (cells & run) === run);
+}
+
+/** `length` の残りの船の置き方。`comparedCount` は見比べる組の数。その長さと決まった船があれば、そこから置き始める。 */
+type LengthArrangements = {
+  comparedCount: number;
+  extend: (base: FleetArrangement) => Generator<FleetArrangement>;
+};
+
+function planArrangements(
+  board: FleetPuzzleReadingBoard,
+  ships: CellSet,
+  remainingSlots: RemainingSlots,
+  length: number,
+  count: number,
+): LengthArrangements {
+  const slots = remainingSlots.candidates.get(length) ?? [];
+  const ownedRuns = listRunsOwnedBy(remainingSlots, new Set([length]));
+  const comparedCounts = ownedRuns.map(
+    (run) =>
+      slots.filter((slot) => (slot.cells & run) === run).length *
+      countCombinations(slots.length - 1, count - 1),
+  );
+  return {
+    comparedCount: Math.min(
+      countCombinations(slots.length, count),
+      ...comparedCounts,
+    ),
+    *extend(base) {
+      for (const arrangement of extendArrangement(
+        board,
+        ships,
+        base,
+        slots,
+        count,
+      )) {
+        if (coversRuns(arrangement, ownedRuns)) {
+          yield arrangement;
+        }
+      }
+    },
+  };
+}
+
+/** 船を置いた後の海。船のまわりと、数字を使い切った行・列の残り。 */
+function getArrangementWater(
+  { geometry, lineClues }: FleetPuzzleReadingBoard,
+  ships: CellSet,
+  { cells, surroundings }: FleetArrangement,
+): CellSet {
+  const placedShips = ships | cells;
+  const shipCounts = countCellsByLine(geometry, placedShips);
+  return geometry.lines.reduce(
+    (water, line, lineIndex) =>
+      shipCounts[lineIndex] === lineClues[lineIndex]
+        ? water | (line & ~placedShips)
+        : water,
+    surroundings,
+  );
+}
+
+type FleetComparison = {
+  arrangements: readonly FleetArrangement[];
+  /** どの置き方でも、見比べた長さの船が通るマス。 */
+  sharedCells: CellSet;
+  /** どの置き方でも海になるマス。 */
+  sharedWater: CellSet;
+};
+
+/** 残りの船の置き方を見比べ、どの置き方でも同じになるマスを挙げる。 */
+function compareArrangements(
+  board: FleetPuzzleReadingBoard,
+  ships: CellSet,
+  arrangements: readonly FleetArrangement[],
+): FleetComparison {
+  const { allCells } = board.geometry;
+  return {
+    arrangements,
+    sharedCells: arrangements.reduce(
+      (shared, { cells }) => shared & cells,
+      allCells,
+    ),
+    sharedWater: arrangements.reduce(
+      (shared, arrangement) =>
+        shared & getArrangementWater(board, ships, arrangement),
+      allCells,
+    ),
+  };
+}
+
+function appearsIn(
+  { cells, surroundings }: FleetPuzzleShipSlot,
+  arrangements: readonly FleetArrangement[],
+): boolean {
+  return arrangements.some(
+    (arrangement) =>
+      (cells & arrangement.cells) === cells &&
+      (surroundings & arrangement.cells) === noCells,
+  );
+}
+
+/** 見比べた長さの船は、残った置き方に現れる場所だけにする。ほかの長さの船は、見比べた長さと決まったマスを通る場所を除く。 */
+function narrowCandidates(
+  candidates: FleetPuzzleSlotCandidates,
+  lengths: ReadonlySet<number>,
+  { arrangements, sharedCells }: FleetComparison,
+): FleetPuzzleSlotCandidates {
+  return new Map(
+    [...candidates].map(([length, slots]) => [
+      length,
+      slots.filter((slot) =>
+        lengths.has(length)
+          ? appearsIn(slot, arrangements)
+          : (slot.cells & sharedCells) === noCells,
+      ),
+    ]),
+  );
+}
+
+export function countSlots(candidates: FleetPuzzleSlotCandidates): number {
+  return [...candidates.values()].reduce(
+    (count, slots) => count + slots.length,
+    0,
+  );
+}
+
+/** 船の一覧を使う読みの結果。盤面のマスのほかに、船の長さごとの置ける場所も絞る。 */
+export type FleetPuzzleFleetReadingResult = {
+  reading: FleetPuzzleReading;
+  candidates: FleetPuzzleSlotCandidates;
+};
+
+/**
+ * 置き場所の読み。長さごとに、残りの船の置き方を並べ、どの置き方でも船になるマスと海になるマスを決める。
+ * どの置き方でもその長さの船が通るマスは、その長さの船のマスと覚え、続き方とほかの長さの置き場所を見直す。
+ */
 export function applyPlacementReading(
   board: FleetPuzzleReadingBoard,
   reading: FleetPuzzleReading,
-  { shipCounts, candidates }: RemainingSlots,
-): FleetPuzzleReading | null {
-  let { ships, water } = reading;
-  for (const [length, count] of shipCounts) {
-    const slots = candidates.get(length) ?? [];
-    if (
-      count === 0 ||
-      countCombinations(slots.length, count) > MAXIMUM_COMPARED_COUNT
-    ) {
-      continue;
-    }
-    const decided = decideCommonCells(board, { ships, water }, [
-      ...extendArrangement(
+  remainingSlots: RemainingSlots,
+): FleetPuzzleFleetReadingResult | null {
+  let { candidates } = remainingSlots;
+  while (true) {
+    const current = { ...remainingSlots, candidates };
+    let { ships, water } = reading;
+    let narrowed = candidates;
+    for (const [length, count] of remainingSlots.shipCounts) {
+      if (count === 0) {
+        continue;
+      }
+      const { comparedCount, extend } = planArrangements(
         board,
         reading.ships,
-        emptyArrangement,
-        slots,
+        current,
+        length,
         count,
-      ),
-    ]);
-    if (decided === null) {
+      );
+      if (comparedCount > MAXIMUM_COMPARED_COUNT) {
+        continue;
+      }
+      const comparison = compareArrangements(board, reading.ships, [
+        ...extend(emptyArrangement),
+      ]);
+      if (comparison.arrangements.length === 0) {
+        return null;
+      }
+      ships |= comparison.sharedCells;
+      water |= comparison.sharedWater;
+      narrowed = narrowCandidates(narrowed, new Set([length]), comparison);
+    }
+    const placed = toConsistentReading(ships, water);
+    if (placed === null) {
       return null;
     }
-    ({ ships, water } = decided);
+    if (!isSameReading(placed, reading)) {
+      return { reading: placed, candidates: narrowed };
+    }
+    if (countSlots(narrowed) === countSlots(candidates)) {
+      return { reading, candidates };
+    }
+    const continued = applyContinuationReading(board, reading, {
+      ...remainingSlots,
+      candidates: narrowed,
+    });
+    if (continued === null) {
+      return null;
+    }
+    if (!isSameReading(continued, reading)) {
+      return { reading: continued, candidates: narrowed };
+    }
+    candidates = narrowed;
   }
-  return { ships, water };
+}
+
+/** 見つけた船が、どれもその長さの船を置ける場所にあるか。 */
+export function areShipsInCandidateSlots(
+  geometry: FleetPuzzleGeometry,
+  foundCells: CellSet,
+  candidates: FleetPuzzleSlotCandidates,
+): boolean {
+  return listShipRuns(geometry, foundCells).every((run) =>
+    (candidates.get(countCells(run)) ?? []).some(({ cells }) => cells === run),
+  );
 }
 
 /** 端の決まらない船がどれも残りの船のどれかになり、長さごとに残りの船を全部置けるか。 */
 export function canPlaceRemainingFleet(
   board: FleetPuzzleReadingBoard,
   { ships }: FleetPuzzleReading,
-  { shipCounts, candidates, openRuns }: FleetPuzzleRemainingFleet,
+  remainingFleet: FleetPuzzleRemainingFleet,
 ): boolean {
+  const { shipCounts, candidates, openRuns } = remainingFleet;
   const slots = [...candidates.values()].flat();
   return (
     openRuns.every((run) =>
       slots.some((slot) => (slot.cells & run.cells) === run.cells),
     ) &&
     [...shipCounts].every(function canPlaceLength([length, count]) {
-      const slotsOfLength = candidates.get(length) ?? [];
+      const { comparedCount, extend } = planArrangements(
+        board,
+        ships,
+        remainingFleet,
+        length,
+        count,
+      );
       return (
-        countCombinations(slotsOfLength.length, count) >
-          MAXIMUM_COMPARED_COUNT ||
-        !extendArrangement(
-          board,
-          ships,
-          emptyArrangement,
-          slotsOfLength,
-          count,
-        ).next().done
+        comparedCount > MAXIMUM_COMPARED_COUNT ||
+        !extend(emptyArrangement).next().done
       );
     })
   );
@@ -339,63 +518,73 @@ export function canPlaceRemainingFleet(
 function listJointArrangements(
   board: FleetPuzzleReadingBoard,
   ships: CellSet,
-  { shipCounts, candidates }: RemainingSlots,
-): FleetArrangement[] {
-  let arrangements: readonly FleetArrangement[] = [emptyArrangement];
+  remainingSlots: RemainingSlots,
+  comparisonLimit: number,
+): { lengths: ReadonlySet<number>; arrangements: FleetArrangement[] } {
+  const lengths = new Set<number>();
+  let arrangements: FleetArrangement[] = [emptyArrangement];
   let shipCount = 0;
-  for (const [length, count] of shipCounts) {
+  for (const [length, count] of remainingSlots.shipCounts) {
     if (count === 0) {
       continue;
     }
-    const slots = candidates.get(length) ?? [];
     shipCount += count;
-    if (
-      length === 1 ||
-      shipCount > MAXIMUM_JOINT_SHIP_COUNT ||
-      arrangements.length * countCombinations(slots.length, count) >
-        MAXIMUM_JOINT_COMPARED_COUNT
-    ) {
+    if (length === 1 || shipCount > MAXIMUM_JOINT_SHIP_COUNT) {
       break;
     }
+    const { comparedCount, extend } = planArrangements(
+      board,
+      ships,
+      remainingSlots,
+      length,
+      count,
+    );
+    if (arrangements.length * comparedCount > comparisonLimit) {
+      break;
+    }
+    lengths.add(length);
     arrangements = arrangements.flatMap((arrangement) => [
-      ...extendArrangement(board, ships, arrangement, slots, count),
+      ...extend(arrangement),
     ]);
   }
-  return [...arrangements];
+  const ownedRuns = listRunsOwnedBy(remainingSlots, lengths);
+  return {
+    lengths,
+    arrangements: arrangements.filter((arrangement) =>
+      coversRuns(arrangement, ownedRuns),
+    ),
+  };
 }
 
-/**
- * 残りの船が数字に収まる形で入りきらない置き方を消し、残った置き方に共通するマスを決める。
- * `length` の船の場所も、残った置き方に現れるものだけに絞る。
- */
+/** 長さの違う船もまとめて置き、数字に収まる形で入りきらない置き方を消して、残った置き方に共通するマスを決める。 */
 export function applyJointPlacementReading(
   board: FleetPuzzleReadingBoard,
   reading: FleetPuzzleReading,
   remainingSlots: RemainingSlots,
-  length: number,
-): {
-  reading: FleetPuzzleReading;
-  candidates: FleetPuzzleSlotCandidates;
-} | null {
+  comparisonLimit: number,
+): FleetPuzzleFleetReadingResult | null {
   const { candidates } = remainingSlots;
-  const arrangements = listJointArrangements(
+  const { lengths, arrangements } = listJointArrangements(
     board,
     reading.ships,
     remainingSlots,
+    comparisonLimit,
   );
-  if (arrangements.some(({ cells }) => cells === noCells)) {
+  if (lengths.size === 0) {
     return { reading, candidates };
   }
-  const decided = decideCommonCells(board, reading, arrangements);
+  if (arrangements.length === 0) {
+    return null;
+  }
+  const comparison = compareArrangements(board, reading.ships, arrangements);
+  const placed = toConsistentReading(
+    reading.ships | comparison.sharedCells,
+    reading.water | comparison.sharedWater,
+  );
   return (
-    decided && {
-      reading: decided,
-      candidates: new Map(candidates).set(
-        length,
-        (candidates.get(length) ?? []).filter((slot) =>
-          arrangements.some(({ cells }) => (slot.cells & cells) === slot.cells),
-        ),
-      ),
+    placed && {
+      reading: placed,
+      candidates: narrowCandidates(candidates, lengths, comparison),
     }
   );
 }

@@ -318,7 +318,7 @@ def notice(sv: Solver, S, W):
 def guess_play(p: Puzzle, rng, assist: bool, lister=False, cap=2000):
     """数字・斜め・形だけを読み、止まったら未定のマスに船を当てずっぽうで置く。行き詰まったら戻して海にする。
 
-    lister=True は一覧の読み（run・place）もできる人。assist=True は知らせが出たらすぐ戻す。False は数字が足りない・合わないときと、最後に一覧と合わないときに気づく。
+    lister=True は一覧の読み（run・place・line）もできる人。assist=True は知らせが出たらすぐ戻す。False は数字が足りない・合わないときと、最後に一覧と合わないときに気づく。
     戻り値 (仮置きの数, 戻した数)。
     """
     sv = Solver(p, "shape")
@@ -333,9 +333,11 @@ def guess_play(p: Puzzle, rng, assist: bool, lister=False, cap=2000):
             a, b = sv.shape_once(a, b)
             sv.check(a, b)
             if lister and (a, b) == (S, W):
-                left, cand, opened, _ = sv.refresh(S, W, sv.cand)
+                left, cand, opened, done = sv.refresh(S, W, sv.cand)
                 a, b = sv.run_once(S, W, left, cand, opened)
-                a, b = sv.place_once(a, b, left, cand)
+                a, b, cand = sv.place_once(a, b, left, cand, opened)
+                if (a, b) == (S, W):
+                    a, b = sv.line_once(S, W, left, cand, done)
             if (a, b) == (S, W):
                 return S, W
             S, W = a, b

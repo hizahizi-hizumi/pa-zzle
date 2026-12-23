@@ -20,6 +20,7 @@ import {
   listShipRuns,
   narrowRemainingFleet,
 } from "@/games/fleet-puzzle/problem/generation/fleet-reading";
+import { applyLineFillingReading } from "@/games/fleet-puzzle/problem/generation/line-reading";
 import {
   countCellsByLine,
   type FleetPuzzleReadingBoard,
@@ -30,7 +31,7 @@ import { type ProblemRandom, pickProblemValue } from "@/games/problem-seed";
 /**
  * 素朴な解き方の遊び方。
  * - `seesViolations`: 盤面の知らせ（くっつき・多すぎる数字・長すぎる船・多すぎる船）が出たらすぐ戻す。
- * - `readsFleet`: 船の一覧の読み（続き方と置き場所）もできる。
+ * - `readsFleet`: 船の一覧の読み（続き方・置き場所・1行の埋め方）もできる。
  */
 export type FleetPuzzleNaivePlayStyle = {
   seesViolations: boolean;
@@ -101,9 +102,22 @@ export function playFleetPuzzleByGuessing(
     reading: FleetPuzzleReading,
   ): FleetPuzzleReading | null {
     const remaining = narrowRemainingFleet(board, reading, candidates);
-    const continued =
-      remaining && applyContinuationReading(board, reading, remaining);
-    return continued && applyPlacementReading(board, continued, remaining);
+    if (remaining === null) {
+      return null;
+    }
+    const continued = applyContinuationReading(board, reading, remaining);
+    const placed =
+      continued && applyPlacementReading(board, continued, remaining);
+    if (placed === null) {
+      return null;
+    }
+    if (!isSameReading(placed.reading, reading)) {
+      return placed.reading;
+    }
+    return applyLineFillingReading(board, reading, {
+      ...remaining,
+      candidates: placed.candidates,
+    });
   }
 
   /** 読みで進めなくなるまで進めた盤面。行き詰まれば `null`。 */
