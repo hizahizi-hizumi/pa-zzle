@@ -1,10 +1,9 @@
 {
- "length": 5,
+ "length": 4,
  "tries": 6,
- "zipfMin": 3.0,
+ "answers": "kotoba_ate_answers_4.tsv",
  "seedBase": 20261222,
- "candidates": 2642,
- "words": 2847,
+ "candidates": 2975,
  "levels": {
   "1": {
    "cluster": [
@@ -13,7 +12,7 @@
    ],
    "left": [
     4,
-    12
+    9
    ]
   },
   "2": {
@@ -22,8 +21,8 @@
     2
    ],
    "left": [
-    20,
-    60
+    12,
+    25
    ]
   },
   "3": {
@@ -38,21 +37,21 @@
   },
   "4": {
    "cluster": [
-    6,
-    7
+    7,
+    8
    ],
    "left": [
-    20,
+    25,
     80
    ]
   },
   "5": {
    "cluster": [
-    8,
+    10,
     99
    ],
    "left": [
-    20,
+    30,
     100
    ]
   }
@@ -60,128 +59,118 @@
  "results": [
   {
    "k": 0,
-   "n": 1798,
+   "n": 176,
    "t": null,
    "level": null,
    "state": "範囲外",
-   "answer": "しゅうれん",
-   "opener": "でめりっと",
+   "answer": "どうよう",
+   "opener": "こうかい",
    "marks": [
     0,
-    0,
-    0,
+    2,
     0,
     0
    ]
   },
   {
    "k": 1,
-   "n": 657,
+   "n": 1699,
    "t": null,
    "level": null,
    "state": "範囲外",
-   "answer": "えんてんか",
-   "opener": "ふぇんだー",
+   "answer": "もくぞう",
+   "opener": "ばっすい",
    "marks": [
     0,
     0,
-    1,
     0,
     0
    ]
   },
   {
    "k": 2,
-   "n": 1000,
+   "n": 353,
    "t": null,
    "level": null,
    "state": "範囲外",
-   "answer": "ぷりんせす",
-   "opener": "しょひょう",
+   "answer": "かんつう",
+   "opener": "たいおん",
    "marks": [
     0,
     0,
     0,
-    0,
-    0
+    1
    ]
   },
   {
    "k": 3,
-   "n": 18,
-   "t": 4,
+   "n": 347,
+   "t": null,
    "level": null,
    "state": "範囲外",
-   "answer": "ちょうしん",
-   "opener": "かんしょう",
+   "answer": "たいがい",
+   "opener": "かいもの",
    "marks": [
     0,
-    1,
-    1,
-    1,
-    1
+    2,
+    0,
+    0
    ]
   },
   {
    "k": 4,
-   "n": 34,
-   "t": 4,
-   "safe": 4,
-   "level": 3,
-   "state": "採る",
-   "answer": "ちょくせん",
-   "opener": "じょうやく",
+   "n": 2298,
+   "t": null,
+   "level": null,
+   "state": "範囲外",
+   "answer": "けいけん",
+   "opener": "みなおし",
    "marks": [
     0,
-    2,
     0,
     0,
-    1
+    0
    ]
   },
   {
    "k": 5,
-   "n": 77,
-   "t": 6,
-   "safe": 6,
-   "level": 4,
-   "state": "採る",
-   "answer": "かいじゅう",
-   "opener": "けんしゅう",
+   "n": 1673,
+   "t": null,
+   "level": null,
+   "state": "範囲外",
+   "answer": "りべらる",
+   "opener": "がったい",
    "marks": [
     0,
     0,
     0,
-    2,
-    2
+    0
    ]
   },
   {
    "k": 6,
-   "n": 127,
+   "n": 1622,
    "t": null,
    "level": null,
    "state": "範囲外",
-   "answer": "きゅうせん",
-   "opener": "おうしゅう",
+   "answer": "たんたい",
+   "opener": "そうさく",
    "marks": [
     0,
-    1,
     0,
-    1,
+    0,
     0
    ]
   },
   {
    "k": 7,
-   "n": 1100,
+   "n": 2721,
    "t": null,
    "level": null,
    "state": "範囲外",
-   "answer": "いんてりあ",
-   "opener": "しゅっこく",
+   "answer": "ゆうざい",
+   "opener": "めでぃあ",
    "marks": [
-    0,
     0,
     0,
     0,
@@ -190,15 +179,14 @@
   },
   {
    "k": 8,
-   "n": 19,
-   "t": 1,
+   "n": 2541,
+   "t": null,
    "level": null,
    "state": "範囲外",
-   "answer": "こんじょう",
-   "opener": "こんでんさ",
+   "answer": "こうげき",
+   "opener": "びじねす",
    "marks": [
-    2,
-    2,
+    0,
     0,
     0,
     0
@@ -206,31 +194,31 @@
   },
   {
    "k": 9,
-   "n": 8,
-   "t": 5,
-   "level": null,
-   "state": "範囲外",
-   "answer": "ようしょく",
-   "opener": "こうりょく",
+   "n": 24,
+   "t": 4,
+   "safe": 4,
+   "level": 3,
+   "state": "採る",
+   "target": 4,
+   "answer": "しゅっせ",
+   "opener": "しゅのう",
    "marks": [
-    0,
+    2,
     2,
     0,
-    2,
-    2
+    0
    ]
   },
   {
    "k": 10,
-   "n": 286,
+   "n": 2141,
    "t": null,
    "level": null,
    "state": "範囲外",
-   "answer": "たんきょり",
-   "opener": "かんがるー",
+   "answer": "ないめん",
+   "opener": "やきにく",
    "marks": [
     0,
-    2,
     0,
     0,
     0
@@ -238,14 +226,13 @@
   },
   {
    "k": 11,
-   "n": 1489,
+   "n": 2665,
    "t": null,
    "level": null,
    "state": "範囲外",
-   "answer": "かいしょう",
-   "opener": "ぷれぜんと",
+   "answer": "うらぎり",
+   "opener": "あるばむ",
    "marks": [
-    0,
     0,
     0,
     0,
@@ -254,14 +241,13 @@
   },
   {
    "k": 12,
-   "n": 724,
+   "n": 2023,
    "t": null,
    "level": null,
    "state": "範囲外",
-   "answer": "はかまいり",
-   "opener": "じゅうちん",
+   "answer": "ていせい",
+   "opener": "ふっこく",
    "marks": [
-    0,
     0,
     0,
     0,
@@ -270,31 +256,30 @@
   },
   {
    "k": 13,
-   "n": 1710,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "しんふぜん",
-   "opener": "ぱいおにあ",
+   "n": 4,
+   "t": 1,
+   "safe": 2,
+   "level": 1,
+   "state": "採る",
+   "target": 2,
+   "answer": "ふんいき",
+   "opener": "ぜんいん",
    "marks": [
     0,
-    0,
-    0,
-    0,
+    2,
+    2,
     0
    ]
   },
   {
    "k": 14,
-   "n": 60,
-   "t": 1,
-   "safe": 4,
-   "level": 2,
-   "state": "採る",
-   "answer": "すてーたす",
-   "opener": "ていちゃく",
+   "n": 2184,
+   "t": null,
+   "level": null,
+   "state": "範囲外",
+   "answer": "けいぞく",
+   "opener": "かえって",
    "marks": [
-    1,
     0,
     0,
     0,
@@ -303,48 +288,46 @@
   },
   {
    "k": 15,
-   "n": 52,
-   "t": 1,
-   "safe": 4,
-   "level": 2,
-   "state": "採る",
-   "answer": "びっぐばん",
-   "opener": "なぐりあい",
+   "n": 33,
+   "t": 13,
+   "safe": 7,
+   "level": null,
+   "state": "保証なし",
+   "target": 4,
+   "answer": "へんとう",
+   "opener": "とうぼう",
    "marks": [
-    0,
     1,
     0,
     0,
-    0
+    2
    ]
   },
   {
    "k": 16,
-   "n": 1334,
-   "t": null,
+   "n": 41,
+   "t": 2,
    "level": null,
    "state": "範囲外",
-   "answer": "ねんちょう",
-   "opener": "かきなおし",
+   "answer": "せんもん",
+   "opener": "もともと",
    "marks": [
     0,
     0,
-    0,
-    0,
+    2,
     0
    ]
   },
   {
    "k": 17,
-   "n": 300,
+   "n": 2244,
    "t": null,
    "level": null,
    "state": "範囲外",
-   "answer": "まうんてん",
-   "opener": "せんきょく",
+   "answer": "さんとら",
+   "opener": "しーるど",
    "marks": [
     0,
-    1,
     0,
     0,
     0
@@ -352,30 +335,28 @@
   },
   {
    "k": 18,
-   "n": 1073,
+   "n": 377,
    "t": null,
    "level": null,
    "state": "範囲外",
-   "answer": "ほうりゅう",
-   "opener": "ばいきんぐ",
+   "answer": "たいへん",
+   "opener": "ざんねん",
    "marks": [
     0,
     0,
     0,
-    0,
-    0
+    2
    ]
   },
   {
    "k": 19,
-   "n": 1474,
+   "n": 1720,
    "t": null,
    "level": null,
    "state": "範囲外",
-   "answer": "じゅんすい",
-   "opener": "ひだりはし",
+   "answer": "おっさん",
+   "opener": "ぶしょう",
    "marks": [
-    0,
     0,
     0,
     0,
@@ -384,79 +365,13 @@
   },
   {
    "k": 20,
-   "n": 1581,
+   "n": 399,
    "t": null,
    "level": null,
    "state": "範囲外",
-   "answer": "じょうしゃ",
-   "opener": "あいことば",
+   "answer": "みんぞく",
+   "opener": "かんばん",
    "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 21,
-   "n": 532,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "しゅぎょう",
-   "opener": "こしひかり",
-   "marks": [
-    0,
-    1,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 22,
-   "n": 781,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "ようちゅう",
-   "opener": "いっしょく",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 23,
-   "n": 120,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "すくわっと",
-   "opener": "はいしょく",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    1
-   ]
-  },
-  {
-   "k": 24,
-   "n": 37,
-   "t": 5,
-   "safe": 4,
-   "level": 3,
-   "state": "採る",
-   "answer": "けっきょく",
-   "opener": "あいきどう",
-   "marks": [
-    0,
     0,
     2,
     0,
@@ -464,15 +379,14 @@
    ]
   },
   {
-   "k": 25,
-   "n": 1156,
+   "k": 21,
+   "n": 1220,
    "t": null,
    "level": null,
    "state": "範囲外",
-   "answer": "かふぇいん",
-   "opener": "しょくよく",
+   "answer": "りはびり",
+   "opener": "かいほう",
    "marks": [
-    0,
     0,
     0,
     0,
@@ -480,31 +394,93 @@
    ]
   },
   {
-   "k": 26,
-   "n": 116,
+   "k": 22,
+   "n": 563,
    "t": null,
    "level": null,
    "state": "範囲外",
-   "answer": "おんがくか",
-   "opener": "せっしょく",
+   "answer": "せんかい",
+   "opener": "まんぞく",
+   "marks": [
+    0,
+    2,
+    0,
+    0
+   ]
+  },
+  {
+   "k": 23,
+   "n": 15,
+   "t": 2,
+   "safe": 3,
+   "level": 2,
+   "state": "採る",
+   "target": 3,
+   "answer": "ちぇりー",
+   "opener": "せいりつ",
+   "marks": [
+    0,
+    0,
+    2,
+    0
+   ]
+  },
+  {
+   "k": 24,
+   "n": 1219,
+   "t": null,
+   "level": null,
+   "state": "範囲外",
+   "answer": "あたっく",
+   "opener": "にんずう",
    "marks": [
     0,
     0,
     0,
+    0
+   ]
+  },
+  {
+   "k": 25,
+   "n": 24,
+   "t": 4,
+   "safe": 4,
+   "level": 3,
+   "state": "採る",
+   "target": 4,
+   "answer": "しゅとく",
+   "opener": "きゅうし",
+   "marks": [
+    0,
+    2,
     0,
     1
    ]
   },
   {
-   "k": 27,
-   "n": 1594,
+   "k": 26,
+   "n": 1307,
    "t": null,
    "level": null,
    "state": "範囲外",
-   "answer": "さんきゃく",
-   "opener": "たいあっぷ",
+   "answer": "らっしゅ",
+   "opener": "せいのう",
    "marks": [
     0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "k": 27,
+   "n": 1299,
+   "t": null,
+   "level": null,
+   "state": "範囲外",
+   "answer": "ばんぜん",
+   "opener": "せいそう",
+   "marks": [
     0,
     0,
     0,
@@ -513,31 +489,28 @@
   },
   {
    "k": 28,
-   "n": 50,
-   "t": 7,
-   "safe": 5,
-   "level": 4,
-   "state": "採る",
-   "answer": "くうしゅう",
-   "opener": "しょうかん",
+   "n": 73,
+   "t": 2,
+   "level": null,
+   "state": "範囲外",
+   "answer": "しょっき",
+   "opener": "かいいき",
    "marks": [
-    1,
     0,
-    1,
     0,
-    0
+    0,
+    2
    ]
   },
   {
    "k": 29,
-   "n": 739,
+   "n": 2202,
    "t": null,
    "level": null,
    "state": "範囲外",
-   "answer": "さきゅばす",
-   "opener": "じょうにん",
+   "answer": "れんぱい",
+   "opener": "まっさき",
    "marks": [
-    0,
     0,
     0,
     0,
@@ -546,30 +519,28 @@
   },
   {
    "k": 30,
-   "n": 128,
+   "n": 2265,
    "t": null,
    "level": null,
    "state": "範囲外",
-   "answer": "みすてりー",
-   "opener": "しゅりけん",
+   "answer": "こくいん",
+   "opener": "まったり",
    "marks": [
     0,
     0,
-    1,
     0,
     0
    ]
   },
   {
    "k": 31,
-   "n": 798,
+   "n": 2045,
    "t": null,
    "level": null,
    "state": "範囲外",
-   "answer": "ふぁしすと",
-   "opener": "ちゅうたい",
+   "answer": "だつらく",
+   "opener": "しょーと",
    "marks": [
-    0,
     0,
     0,
     0,
@@ -578,14 +549,13 @@
   },
   {
    "k": 32,
-   "n": 1074,
+   "n": 1815,
    "t": null,
    "level": null,
    "state": "範囲外",
-   "answer": "びーあーる",
-   "opener": "もんだいじ",
+   "answer": "すぴーど",
+   "opener": "てきごう",
    "marks": [
-    0,
     0,
     0,
     0,
@@ -594,48 +564,43 @@
   },
   {
    "k": 33,
-   "n": 56,
-   "t": 1,
-   "safe": 6,
-   "level": 2,
-   "state": "採る",
-   "answer": "げすいどう",
-   "opener": "いくきゅう",
+   "n": 1565,
+   "t": null,
+   "level": null,
+   "state": "範囲外",
+   "answer": "じゅうし",
+   "opener": "はいぼく",
    "marks": [
-    1,
     0,
     0,
     0,
-    2
+    0
    ]
   },
   {
    "k": 34,
-   "n": 301,
+   "n": 1182,
    "t": null,
    "level": null,
    "state": "範囲外",
-   "answer": "ひだりうで",
-   "opener": "ちゅうけい",
+   "answer": "たまたま",
+   "opener": "えんせい",
    "marks": [
     0,
     0,
-    1,
     0,
     0
    ]
   },
   {
    "k": 35,
-   "n": 28,
-   "t": 1,
-   "safe": 3,
-   "level": 2,
-   "state": "採る",
-   "answer": "やりなおし",
-   "opener": "おんじょう",
+   "n": 1912,
+   "t": null,
+   "level": null,
+   "state": "範囲外",
+   "answer": "きわめて",
+   "opener": "やじゅう",
    "marks": [
-    1,
     0,
     0,
     0,
@@ -644,14 +609,43 @@
   },
   {
    "k": 36,
-   "n": 493,
+   "n": 1404,
    "t": null,
    "level": null,
    "state": "範囲外",
-   "answer": "らしんばん",
-   "opener": "だいもんじ",
+   "answer": "ふしぜん",
+   "opener": "ついらく",
    "marks": [
     0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "k": 37,
+   "n": 347,
+   "t": null,
+   "level": null,
+   "state": "範囲外",
+   "answer": "すぷーん",
+   "opener": "せんれん",
+   "marks": [
+    0,
+    0,
+    0,
+    2
+   ]
+  },
+  {
+   "k": 38,
+   "n": 931,
+   "t": null,
+   "level": null,
+   "state": "範囲外",
+   "answer": "さんぶつ",
+   "opener": "すたんど",
+   "marks": [
     0,
     0,
     1,
@@ -659,47 +653,14 @@
    ]
   },
   {
-   "k": 37,
-   "n": 830,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "ぷれびゅー",
-   "opener": "ふとうめい",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 38,
-   "n": 2046,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "やくしょく",
-   "opener": "はーもにー",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
    "k": 39,
-   "n": 1162,
+   "n": 2030,
    "t": null,
    "level": null,
    "state": "範囲外",
-   "answer": "ふぁみりー",
-   "opener": "やくざいし",
+   "answer": "かたみち",
+   "opener": "さくじょ",
    "marks": [
-    0,
     0,
     0,
     0,
@@ -708,14 +669,28 @@
   },
   {
    "k": 40,
-   "n": 914,
+   "n": 468,
    "t": null,
    "level": null,
    "state": "範囲外",
-   "answer": "くりすます",
-   "opener": "きょしょう",
+   "answer": "ゆうがた",
+   "opener": "いもうと",
    "marks": [
     0,
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "k": 41,
+   "n": 1184,
+   "t": null,
+   "level": null,
+   "state": "範囲外",
+   "answer": "ほうこう",
+   "opener": "まんざい",
+   "marks": [
     0,
     0,
     0,
@@ -723,49 +698,30 @@
    ]
   },
   {
-   "k": 41,
-   "n": 200,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "すぱいだー",
-   "opener": "りょうせい",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    1
-   ]
-  },
-  {
    "k": 42,
-   "n": 146,
+   "n": 1327,
    "t": null,
    "level": null,
    "state": "範囲外",
-   "answer": "ながれぼし",
-   "opener": "せくしょん",
+   "answer": "くーぽん",
+   "opener": "さいぼう",
    "marks": [
     0,
     0,
-    1,
     0,
     0
    ]
   },
   {
    "k": 43,
-   "n": 35,
-   "t": 2,
-   "safe": 3,
-   "level": 2,
-   "state": "採る",
-   "answer": "しゅじゅつ",
-   "opener": "ちゅうかん",
+   "n": 695,
+   "t": null,
+   "level": null,
+   "state": "範囲外",
+   "answer": "みさいる",
+   "opener": "いっしき",
    "marks": [
-    0,
-    2,
+    1,
     0,
     0,
     0
@@ -773,32 +729,29 @@
   },
   {
    "k": 44,
-   "n": 775,
+   "n": 412,
    "t": null,
    "level": null,
    "state": "範囲外",
-   "answer": "うすっぺら",
-   "opener": "ごしゅいん",
+   "answer": "はんてん",
+   "opener": "へいめん",
    "marks": [
     0,
     0,
     0,
-    0,
-    0
+    2
    ]
   },
   {
    "k": 45,
-   "n": 47,
-   "t": 1,
-   "safe": 6,
-   "level": 2,
-   "state": "採る",
-   "answer": "しょるだー",
-   "opener": "しょくひん",
+   "n": 1993,
+   "t": null,
+   "level": null,
+   "state": "範囲外",
+   "answer": "まっちょ",
+   "opener": "いよいよ",
    "marks": [
-    2,
-    2,
+    0,
     0,
     0,
     0
@@ -806,14 +759,13 @@
   },
   {
    "k": 46,
-   "n": 1596,
+   "n": 1945,
    "t": null,
    "level": null,
    "state": "範囲外",
-   "answer": "しゅくしゅ",
-   "opener": "はぷにんぐ",
+   "answer": "ひっしゃ",
+   "opener": "じゅよう",
    "marks": [
-    0,
     0,
     0,
     0,
@@ -822,14 +774,13 @@
   },
   {
    "k": 47,
-   "n": 946,
+   "n": 1367,
    "t": null,
    "level": null,
    "state": "範囲外",
-   "answer": "かきあつめ",
-   "opener": "しゅっぴん",
+   "answer": "みぎうで",
+   "opener": "ねっしん",
    "marks": [
-    0,
     0,
     0,
     0,
@@ -838,14 +789,30 @@
   },
   {
    "k": 48,
-   "n": 2014,
+   "n": 71,
+   "t": 7,
+   "safe": 7,
+   "level": null,
+   "state": "保証なし",
+   "target": 5,
+   "answer": "ぼうすい",
+   "opener": "せいとう",
+   "marks": [
+    0,
+    1,
+    0,
+    1
+   ]
+  },
+  {
+   "k": 49,
+   "n": 1099,
    "t": null,
    "level": null,
    "state": "範囲外",
-   "answer": "とうちょく",
-   "opener": "まりふぁな",
+   "answer": "せんがん",
+   "opener": "とうかい",
    "marks": [
-    0,
     0,
     0,
     0,
@@ -853,96 +820,74 @@
    ]
   },
   {
-   "k": 49,
-   "n": 149,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "おばあさん",
-   "opener": "きょくいん",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    2
-   ]
-  },
-  {
    "k": 50,
-   "n": 1636,
+   "n": 3,
    "t": null,
    "level": null,
    "state": "範囲外",
-   "answer": "れいぞうこ",
-   "opener": "せらみっく",
+   "answer": "かいふく",
+   "opener": "ふきかえ",
    "marks": [
+    1,
     0,
-    0,
-    0,
-    0,
+    1,
     0
    ]
   },
   {
    "k": 51,
-   "n": 16,
-   "t": 3,
+   "n": 143,
+   "t": null,
    "level": null,
    "state": "範囲外",
-   "answer": "すいじょう",
-   "opener": "すらいだー",
+   "answer": "さいへん",
+   "opener": "そんがい",
    "marks": [
-    2,
     0,
     1,
     0,
-    0
+    1
    ]
   },
   {
    "k": 52,
-   "n": 26,
-   "t": 7,
-   "safe": 5,
-   "level": 4,
-   "state": "採る",
-   "answer": "めいきゅう",
-   "opener": "ていじゅう",
+   "n": 199,
+   "t": null,
+   "level": null,
+   "state": "範囲外",
+   "answer": "さくしゃ",
+   "opener": "すなっく",
    "marks": [
     0,
-    2,
     0,
-    2,
-    2
+    0,
+    1
    ]
   },
   {
    "k": 53,
-   "n": 67,
-   "t": 3,
+   "n": 361,
+   "t": null,
    "level": null,
    "state": "範囲外",
-   "answer": "とんじゃく",
-   "opener": "じょしょう",
+   "answer": "ぷらいす",
+   "opener": "だいよう",
    "marks": [
+    0,
     1,
-    0,
-    0,
     0,
     0
    ]
   },
   {
    "k": 54,
-   "n": 755,
+   "n": 1545,
    "t": null,
    "level": null,
    "state": "範囲外",
-   "answer": "かみひとえ",
-   "opener": "ぜんちょう",
+   "answer": "ほしぞら",
+   "opener": "けんちじ",
    "marks": [
-    0,
     0,
     0,
     0,
@@ -951,14 +896,13 @@
   },
   {
    "k": 55,
-   "n": 933,
+   "n": 1759,
    "t": null,
    "level": null,
    "state": "範囲外",
-   "answer": "かえりみち",
-   "opener": "しょくれき",
+   "answer": "しゃせん",
+   "opener": "ひっとう",
    "marks": [
-    0,
     0,
     0,
     0,
@@ -967,47 +911,43 @@
   },
   {
    "k": 56,
-   "n": 100,
-   "t": 9,
-   "safe": 6,
-   "level": 5,
-   "state": "採る",
-   "answer": "ざいしょく",
-   "opener": "てさぎょう",
+   "n": 1785,
+   "t": null,
+   "level": null,
+   "state": "範囲外",
+   "answer": "ぽすたー",
+   "opener": "らいにち",
    "marks": [
     0,
     0,
     0,
-    2,
     0
    ]
   },
   {
    "k": 57,
-   "n": 883,
-   "t": null,
+   "n": 41,
+   "t": 1,
    "level": null,
    "state": "範囲外",
-   "answer": "すぺしゃる",
-   "opener": "せいぎょう",
+   "answer": "うけつけ",
+   "opener": "ひつよう",
    "marks": [
     0,
+    1,
     0,
-    0,
-    0,
-    0
+    1
    ]
   },
   {
    "k": 58,
-   "n": 1419,
+   "n": 1670,
    "t": null,
    "level": null,
    "state": "範囲外",
-   "answer": "しょうけい",
-   "opener": "くれじっと",
+   "answer": "とりっく",
+   "opener": "けいさつ",
    "marks": [
-    0,
     0,
     0,
     0,
@@ -1016,30 +956,28 @@
   },
   {
    "k": 59,
-   "n": 784,
+   "n": 373,
    "t": null,
    "level": null,
    "state": "範囲外",
-   "answer": "ちょっきん",
-   "opener": "しゃくほう",
+   "answer": "しゅうい",
+   "opener": "こうりつ",
    "marks": [
     0,
-    0,
-    0,
+    1,
     0,
     0
    ]
   },
   {
    "k": 60,
-   "n": 240,
+   "n": 341,
    "t": null,
    "level": null,
    "state": "範囲外",
-   "answer": "そつぎょう",
-   "opener": "れんきゅう",
+   "answer": "みならい",
+   "opener": "あつかい",
    "marks": [
-    0,
     0,
     0,
     0,
@@ -1048,15 +986,14 @@
   },
   {
    "k": 61,
-   "n": 865,
+   "n": 582,
    "t": null,
    "level": null,
    "state": "範囲外",
-   "answer": "ぷろぶれむ",
-   "opener": "せんたくし",
+   "answer": "ばいよう",
+   "opener": "うんぬん",
    "marks": [
-    0,
-    0,
+    1,
     0,
     0,
     0
@@ -1064,30 +1001,28 @@
   },
   {
    "k": 62,
-   "n": 326,
+   "n": 504,
    "t": null,
    "level": null,
    "state": "範囲外",
-   "answer": "けいしゅつ",
-   "opener": "まえばらい",
+   "answer": "ほんやく",
+   "opener": "にんしき",
    "marks": [
     0,
+    2,
     0,
-    0,
-    0,
-    1
+    0
    ]
   },
   {
    "k": 63,
-   "n": 1196,
+   "n": 1547,
    "t": null,
    "level": null,
    "state": "範囲外",
-   "answer": "とりおさえ",
-   "opener": "じゅうそう",
+   "answer": "ほんけん",
+   "opener": "ついせき",
    "marks": [
-    0,
     0,
     0,
     0,
@@ -1096,14 +1031,13 @@
   },
   {
    "k": 64,
-   "n": 1824,
+   "n": 2122,
    "t": null,
    "level": null,
    "state": "範囲外",
-   "answer": "さいおおて",
-   "opener": "ふぁみりー",
+   "answer": "もくよう",
+   "opener": "としした",
    "marks": [
-    0,
     0,
     0,
     0,
@@ -1112,46 +1046,43 @@
   },
   {
    "k": 65,
-   "n": 169,
-   "t": null,
+   "n": 44,
+   "t": 1,
    "level": null,
    "state": "範囲外",
-   "answer": "すいようび",
-   "opener": "がんりょう",
+   "answer": "やりがい",
+   "opener": "がくもん",
    "marks": [
+    1,
     0,
     0,
-    0,
-    0,
-    1
+    0
    ]
   },
   {
    "k": 66,
-   "n": 123,
+   "n": 2421,
    "t": null,
    "level": null,
    "state": "範囲外",
-   "answer": "きょうえん",
-   "opener": "けいしょう",
+   "answer": "かくしゃ",
+   "opener": "がらけー",
    "marks": [
     0,
     0,
     0,
-    1,
-    1
+    0
    ]
   },
   {
    "k": 67,
-   "n": 1128,
+   "n": 1580,
    "t": null,
    "level": null,
    "state": "範囲外",
-   "answer": "きょういく",
-   "opener": "かはんしん",
+   "answer": "あくせす",
+   "opener": "きゃんぷ",
    "marks": [
-    0,
     0,
     0,
     0,
@@ -1160,47 +1091,43 @@
   },
   {
    "k": 68,
-   "n": 13,
-   "t": 1,
+   "n": 2354,
+   "t": null,
    "level": null,
    "state": "範囲外",
-   "answer": "じゃんぱー",
-   "opener": "ねえちゃん",
+   "answer": "ばんぱく",
+   "opener": "かぼちゃ",
    "marks": [
     0,
     0,
     0,
-    1,
-    1
+    0
    ]
   },
   {
    "k": 69,
-   "n": 6,
-   "t": 2,
-   "safe": 3,
-   "level": 1,
-   "state": "採る",
-   "answer": "りょうはじ",
-   "opener": "はんちょう",
+   "n": 2514,
+   "t": null,
+   "level": null,
+   "state": "範囲外",
+   "answer": "ちじょう",
+   "opener": "にゅーす",
    "marks": [
-    1,
     0,
     0,
-    1,
-    1
+    0,
+    0
    ]
   },
   {
    "k": 70,
-   "n": 984,
+   "n": 1378,
    "t": null,
    "level": null,
    "state": "範囲外",
-   "answer": "れすぽんす",
-   "opener": "そっきょう",
+   "answer": "ゆうめい",
+   "opener": "そっきん",
    "marks": [
-    0,
     0,
     0,
     0,
@@ -1209,46 +1136,43 @@
   },
   {
    "k": 71,
-   "n": 17,
-   "t": 1,
+   "n": 1938,
+   "t": null,
    "level": null,
    "state": "範囲外",
-   "answer": "しゅつどう",
-   "opener": "きゅうへん",
+   "answer": "げつまつ",
+   "opener": "へいたい",
    "marks": [
     0,
-    2,
-    1,
+    0,
     0,
     0
    ]
   },
   {
    "k": 72,
-   "n": 127,
+   "n": 455,
    "t": null,
    "level": null,
    "state": "範囲外",
-   "answer": "しーふーど",
-   "opener": "ちょうしゅ",
+   "answer": "ぽんぽん",
+   "opener": "こうばん",
    "marks": [
     0,
     0,
     0,
-    1,
-    0
+    2
    ]
   },
   {
    "k": 73,
-   "n": 1962,
+   "n": 2580,
    "t": null,
    "level": null,
    "state": "範囲外",
-   "answer": "だいびんぐ",
-   "opener": "ふとっぱら",
+   "answer": "じいさん",
+   "opener": "まえがみ",
    "marks": [
-    0,
     0,
     0,
     0,
@@ -1257,62 +1181,58 @@
   },
   {
    "k": 74,
-   "n": 2,
+   "n": 377,
    "t": null,
    "level": null,
    "state": "範囲外",
-   "answer": "ふじちゃく",
-   "opener": "ちゅうじつ",
+   "answer": "ぶちょう",
+   "opener": "きにゅう",
    "marks": [
-    1,
     0,
     0,
-    1,
-    0
+    0,
+    2
    ]
   },
   {
    "k": 75,
-   "n": 233,
+   "n": 1869,
    "t": null,
    "level": null,
    "state": "範囲外",
-   "answer": "しゅりょう",
-   "opener": "きょうてい",
+   "answer": "れんたる",
+   "opener": "こくせき",
    "marks": [
     0,
-    1,
-    1,
+    0,
     0,
     0
    ]
   },
   {
    "k": 76,
-   "n": 100,
-   "t": 2,
+   "n": 1184,
+   "t": null,
    "level": null,
    "state": "範囲外",
-   "answer": "ひすとりー",
-   "opener": "ほいっする",
+   "answer": "らっしゅ",
+   "opener": "とうせい",
    "marks": [
     0,
     0,
     0,
-    1,
     0
    ]
   },
   {
    "k": 77,
-   "n": 1357,
+   "n": 1830,
    "t": null,
    "level": null,
    "state": "範囲外",
-   "answer": "ちょうけい",
-   "opener": "らーにんぐ",
+   "answer": "へんじん",
+   "opener": "ふるまい",
    "marks": [
-    0,
     0,
     0,
     0,
@@ -1321,64 +1241,60 @@
   },
   {
    "k": 78,
-   "n": 50,
-   "t": 9,
-   "safe": 5,
-   "level": 5,
-   "state": "採る",
-   "answer": "ばいしゅう",
-   "opener": "しょうてん",
+   "n": 47,
+   "t": 15,
+   "safe": 7,
+   "level": null,
+   "state": "保証なし",
+   "target": 4,
+   "answer": "かいだん",
+   "opener": "かいどう",
    "marks": [
-    1,
-    0,
-    1,
+    2,
+    2,
     0,
     0
    ]
   },
   {
    "k": 79,
-   "n": 937,
+   "n": 164,
    "t": null,
    "level": null,
    "state": "範囲外",
-   "answer": "みほんいち",
-   "opener": "ふっきゅう",
+   "answer": "りすとら",
+   "opener": "ふるさと",
    "marks": [
     0,
     0,
     0,
-    0,
-    0
+    1
    ]
   },
   {
    "k": 80,
-   "n": 29,
-   "t": 7,
-   "safe": 5,
-   "level": 4,
-   "state": "採る",
-   "answer": "たいきゅう",
-   "opener": "ていりょう",
+   "n": 383,
+   "t": null,
+   "level": null,
+   "state": "範囲外",
+   "answer": "かんたい",
+   "opener": "とうべん",
    "marks": [
     0,
-    2,
     0,
     0,
-    2
+    1
    ]
   },
   {
    "k": 81,
-   "n": 1211,
+   "n": 1106,
    "t": null,
    "level": null,
    "state": "範囲外",
-   "answer": "だっしゅつ",
-   "opener": "いぶにんぐ",
+   "answer": "おおかみ",
+   "opener": "ほんとう",
    "marks": [
-    0,
     0,
     0,
     0,
@@ -1387,14 +1303,13 @@
   },
   {
    "k": 82,
-   "n": 1343,
+   "n": 1222,
    "t": null,
    "level": null,
    "state": "範囲外",
-   "answer": "しょうがい",
-   "opener": "きゃんでぃ",
+   "answer": "あつまり",
+   "opener": "ごうかい",
    "marks": [
-    0,
     0,
     0,
     0,
@@ -1403,16 +1318,14 @@
   },
   {
    "k": 83,
-   "n": 44,
-   "t": 5,
-   "safe": 6,
-   "level": 3,
-   "state": "採る",
-   "answer": "ひょうぼう",
-   "opener": "もうじゅう",
+   "n": 284,
+   "t": null,
+   "level": null,
+   "state": "範囲外",
+   "answer": "むしょう",
+   "opener": "なんとう",
    "marks": [
     0,
-    1,
     0,
     0,
     2
@@ -1420,14 +1333,28 @@
   },
   {
    "k": 84,
-   "n": 148,
+   "n": 1821,
    "t": null,
    "level": null,
    "state": "範囲外",
-   "answer": "ちょうかい",
-   "opener": "ひきかえし",
+   "answer": "さまたげ",
+   "opener": "どうきょ",
    "marks": [
     0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "k": 85,
+   "n": 286,
+   "t": null,
+   "level": null,
+   "state": "範囲外",
+   "answer": "へいよう",
+   "opener": "ほうしん",
+   "marks": [
     0,
     1,
     0,
@@ -1435,49 +1362,30 @@
    ]
   },
   {
-   "k": 85,
-   "n": 46,
-   "t": 12,
-   "safe": 6,
-   "level": 5,
-   "state": "採る",
-   "answer": "しょうせい",
-   "opener": "ないじょう",
-   "marks": [
-    0,
-    1,
-    0,
-    1,
-    1
-   ]
-  },
-  {
    "k": 86,
-   "n": 126,
-   "t": null,
+   "n": 13,
+   "t": 5,
    "level": null,
    "state": "範囲外",
-   "answer": "ぜんにほん",
-   "opener": "りょうけん",
+   "answer": "れんぱい",
+   "opener": "れんけつ",
    "marks": [
+    2,
+    2,
     0,
-    0,
-    0,
-    0,
-    2
+    0
    ]
   },
   {
    "k": 87,
-   "n": 262,
+   "n": 520,
    "t": null,
    "level": null,
    "state": "範囲外",
-   "answer": "すとらいぷ",
-   "opener": "いっしゅん",
+   "answer": "たいせい",
+   "opener": "いんふれ",
    "marks": [
     1,
-    0,
     0,
     0,
     0
@@ -1485,31 +1393,28 @@
   },
   {
    "k": 88,
-   "n": 70,
-   "t": 6,
-   "safe": 4,
-   "level": 4,
-   "state": "採る",
-   "answer": "しょくいん",
-   "opener": "そうじょう",
+   "n": 2138,
+   "t": null,
+   "level": null,
+   "state": "範囲外",
+   "answer": "いまどき",
+   "opener": "らっしゅ",
    "marks": [
     0,
     0,
     0,
-    1,
     0
    ]
   },
   {
    "k": 89,
-   "n": 1564,
+   "n": 1894,
    "t": null,
    "level": null,
    "state": "範囲外",
-   "answer": "ひょうしき",
-   "opener": "すくろーる",
+   "answer": "みらくる",
+   "opener": "しっかり",
    "marks": [
-    0,
     0,
     0,
     0,
@@ -1518,46 +1423,43 @@
   },
   {
    "k": 90,
-   "n": 1923,
+   "n": 3,
    "t": null,
    "level": null,
    "state": "範囲外",
-   "answer": "ろうきゅう",
-   "opener": "なかなおり",
+   "answer": "すいえい",
+   "opener": "すいへい",
    "marks": [
+    2,
+    2,
     0,
-    0,
-    0,
-    0,
-    0
+    2
    ]
   },
   {
    "k": 91,
-   "n": 214,
+   "n": 1424,
    "t": null,
    "level": null,
    "state": "範囲外",
-   "answer": "せいぎょう",
-   "opener": "じょうがく",
+   "answer": "ひつよう",
+   "opener": "しょぶん",
    "marks": [
     0,
-    1,
-    1,
+    0,
     0,
     0
    ]
   },
   {
    "k": 92,
-   "n": 2278,
+   "n": 1679,
    "t": null,
    "level": null,
    "state": "範囲外",
-   "answer": "ふこうへい",
-   "opener": "なまけもの",
+   "answer": "しんじゅ",
+   "opener": "ふくごう",
    "marks": [
-    0,
     0,
     0,
     0,
@@ -1566,62 +1468,58 @@
   },
   {
    "k": 93,
-   "n": 1175,
+   "n": 408,
    "t": null,
    "level": null,
    "state": "範囲外",
-   "answer": "ひとくだり",
-   "opener": "びょうどう",
+   "answer": "さいこう",
+   "opener": "くみあい",
    "marks": [
     0,
     0,
     0,
-    0,
-    0
+    1
    ]
   },
   {
    "k": 94,
-   "n": 126,
+   "n": 1887,
    "t": null,
    "level": null,
    "state": "範囲外",
-   "answer": "でらっくす",
-   "opener": "ぴあにすと",
+   "answer": "しょうか",
+   "opener": "せいれい",
    "marks": [
     0,
     0,
     0,
-    1,
     0
    ]
   },
   {
    "k": 95,
-   "n": 1251,
-   "t": null,
+   "n": 26,
+   "t": 2,
    "level": null,
    "state": "範囲外",
-   "answer": "ばくてりあ",
-   "opener": "きゃんせる",
+   "answer": "どようび",
+   "opener": "れびゅー",
    "marks": [
     0,
-    0,
-    0,
+    1,
     0,
     0
    ]
   },
   {
    "k": 96,
-   "n": 722,
+   "n": 1103,
    "t": null,
    "level": null,
    "state": "範囲外",
-   "answer": "つけくわえ",
-   "opener": "もうしいれ",
+   "answer": "せつめい",
+   "opener": "でんとう",
    "marks": [
-    0,
     0,
     0,
     0,
@@ -1630,30 +1528,28 @@
   },
   {
    "k": 97,
-   "n": 233,
+   "n": 271,
    "t": null,
    "level": null,
    "state": "範囲外",
-   "answer": "うぃざーど",
-   "opener": "せいぎょう",
+   "answer": "らくせん",
+   "opener": "てんかい",
    "marks": [
     0,
+    1,
     0,
-    0,
-    0,
-    1
+    0
    ]
   },
   {
    "k": 98,
-   "n": 706,
+   "n": 1597,
    "t": null,
    "level": null,
    "state": "範囲外",
-   "answer": "てぃーぶい",
-   "opener": "えんちょう",
+   "answer": "あぱれる",
+   "opener": "えんぴつ",
    "marks": [
-    0,
     0,
     0,
     0,
@@ -1662,32 +1558,28 @@
   },
   {
    "k": 99,
-   "n": 32,
-   "t": 4,
-   "safe": 5,
-   "level": 3,
-   "state": "採る",
-   "answer": "あくぎょう",
-   "opener": "いんしょく",
+   "n": 408,
+   "t": null,
+   "level": null,
+   "state": "範囲外",
+   "answer": "だんせい",
+   "opener": "かいぶつ",
    "marks": [
     0,
+    1,
     0,
-    0,
-    2,
-    1
+    0
    ]
   },
   {
    "k": 100,
-   "n": 37,
-   "t": 1,
-   "safe": 4,
-   "level": 2,
-   "state": "採る",
-   "answer": "まっさーじ",
-   "opener": "じょうかん",
+   "n": 1093,
+   "t": null,
+   "level": null,
+   "state": "範囲外",
+   "answer": "わしょく",
+   "opener": "かいつう",
    "marks": [
-    1,
     0,
     0,
     0,
@@ -1696,31 +1588,29 @@
   },
   {
    "k": 101,
-   "n": 371,
+   "n": 193,
    "t": null,
    "level": null,
    "state": "範囲外",
-   "answer": "しょうきょ",
-   "opener": "じゅーしー",
+   "answer": "げんじつ",
+   "opener": "たつまき",
    "marks": [
     0,
-    0,
-    0,
     1,
+    0,
     0
    ]
   },
   {
    "k": 102,
-   "n": 732,
+   "n": 187,
    "t": null,
    "level": null,
    "state": "範囲外",
-   "answer": "しゅつげき",
-   "opener": "ちょうぶん",
+   "answer": "けしょう",
+   "opener": "しゅーる",
    "marks": [
-    0,
-    0,
+    1,
     0,
     0,
     0
@@ -1728,14 +1618,13 @@
   },
   {
    "k": 103,
-   "n": 727,
+   "n": 1546,
    "t": null,
    "level": null,
    "state": "範囲外",
-   "answer": "ふぇらちお",
-   "opener": "しょうあく",
+   "answer": "ちょうさ",
+   "opener": "しんしゃ",
    "marks": [
-    0,
     0,
     0,
     0,
@@ -1744,129 +1633,43 @@
   },
   {
    "k": 104,
-   "n": 142,
+   "n": 222,
    "t": null,
    "level": null,
    "state": "範囲外",
-   "answer": "かいしゃく",
-   "opener": "すぴーかー",
+   "answer": "ようこそ",
+   "opener": "おうえん",
    "marks": [
     0,
+    2,
     0,
-    0,
-    1,
     0
    ]
   },
   {
    "k": 105,
-   "n": 5,
-   "t": 1,
-   "safe": 2,
-   "level": 1,
-   "state": "採る",
-   "answer": "こうたいし",
-   "opener": "ぼうはてい",
+   "n": 1357,
+   "t": null,
+   "level": null,
+   "state": "範囲外",
+   "answer": "しゅかん",
+   "opener": "ぼうれい",
    "marks": [
     0,
-    2,
     0,
     0,
-    1
+    0
    ]
   },
   {
    "k": 106,
-   "n": 72,
-   "t": 7,
-   "safe": 8,
-   "level": null,
-   "state": "保証なし",
-   "answer": "ひょうめん",
-   "opener": "ぜんりょう",
-   "marks": [
-    0,
-    1,
-    0,
-    1,
-    1
-   ]
-  },
-  {
-   "k": 107,
-   "n": 706,
+   "n": 1734,
    "t": null,
    "level": null,
    "state": "範囲外",
-   "answer": "べるべっと",
-   "opener": "せんしょく",
+   "answer": "おかえり",
+   "opener": "せんぜん",
    "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 108,
-   "n": 919,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "らしんばん",
-   "opener": "こっきょう",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 109,
-   "n": 1024,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "はくじょう",
-   "opener": "ふぁんしー",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 110,
-   "n": 12,
-   "t": 1,
-   "safe": 3,
-   "level": 1,
-   "state": "採る",
-   "answer": "とるねーど",
-   "opener": "ふぉわーど",
-   "marks": [
-    0,
-    0,
-    0,
-    2,
-    2
-   ]
-  },
-  {
-   "k": 111,
-   "n": 1382,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "すうりょう",
-   "opener": "くらっかー",
-   "marks": [
-    0,
     0,
     0,
     0,
@@ -1875,595 +1678,16 @@
   },
   {
    "k": 112,
-   "n": 1034,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "たいみんぐ",
-   "opener": "そうりょう",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 113,
-   "n": 1024,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "れじぇんど",
-   "opener": "ひょうてき",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 114,
-   "n": 85,
+   "n": 51,
    "t": 4,
-   "level": null,
-   "state": "範囲外",
-   "answer": "みょうじん",
-   "opener": "しゅんぷう",
-   "marks": [
-    0,
-    0,
-    1,
-    0,
-    1
-   ]
-  },
-  {
-   "k": 115,
-   "n": 127,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "がけっぷち",
-   "opener": "くりにっく",
-   "marks": [
-    0,
-    0,
-    0,
-    1,
-    0
-   ]
-  },
-  {
-   "k": 116,
-   "n": 77,
-   "t": 3,
-   "level": null,
-   "state": "範囲外",
-   "answer": "かっちゅう",
-   "opener": "ねっくれす",
-   "marks": [
-    0,
-    2,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 117,
-   "n": 34,
-   "t": 3,
-   "level": null,
-   "state": "範囲外",
-   "answer": "にゅうしゅ",
-   "opener": "しつりょう",
-   "marks": [
-    1,
-    0,
-    0,
-    0,
-    1
-   ]
-  },
-  {
-   "k": 118,
-   "n": 28,
-   "t": 1,
-   "safe": 4,
-   "level": 2,
+   "safe": 5,
+   "level": 3,
    "state": "採る",
-   "answer": "しょっけん",
-   "opener": "ほんりょう",
-   "marks": [
-    0,
-    1,
-    0,
-    1,
-    0
-   ]
-  },
-  {
-   "k": 119,
-   "n": 1566,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "じんみゃく",
-   "opener": "せかいいち",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 120,
-   "n": 4,
-   "t": 1,
-   "safe": 2,
-   "level": 1,
-   "state": "採る",
-   "answer": "たにんずう",
-   "opener": "にゅうこく",
-   "marks": [
-    1,
-    0,
-    1,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 121,
-   "n": 37,
-   "t": 2,
-   "safe": 4,
-   "level": 2,
-   "state": "採る",
-   "answer": "すとーりー",
-   "opener": "はーもにー",
-   "marks": [
-    0,
-    1,
-    0,
-    0,
-    2
-   ]
-  },
-  {
-   "k": 122,
-   "n": 1608,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "ひょうはく",
-   "opener": "かきごおり",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 123,
-   "n": 145,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "にゅうねん",
-   "opener": "きょうとう",
-   "marks": [
-    0,
-    0,
-    2,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 124,
-   "n": 5,
-   "t": 5,
-   "level": null,
-   "state": "範囲外",
-   "answer": "りゅうよう",
-   "opener": "りんしょう",
+   "target": 4,
+   "answer": "いちょう",
+   "opener": "いってい",
    "marks": [
     2,
-    0,
-    0,
-    0,
-    2
-   ]
-  },
-  {
-   "k": 125,
-   "n": 1937,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "えんきょり",
-   "opener": "まちあわせ",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 126,
-   "n": 747,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "じどうてき",
-   "opener": "そうちゃく",
-   "marks": [
-    0,
-    1,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 127,
-   "n": 31,
-   "t": 11,
-   "safe": 6,
-   "level": 5,
-   "state": "採る",
-   "answer": "ちょうせん",
-   "opener": "ちゃれんじ",
-   "marks": [
-    2,
-    0,
-    0,
-    1,
-    0
-   ]
-  },
-  {
-   "k": 128,
-   "n": 732,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "とれじゃー",
-   "opener": "でんきゅう",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 129,
-   "n": 746,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "でっちあげ",
-   "opener": "きょうぞん",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 130,
-   "n": 104,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "きんようび",
-   "opener": "せいきょく",
-   "marks": [
-    0,
-    0,
-    1,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 131,
-   "n": 1754,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "しょくはつ",
-   "opener": "ばーちゃる",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 132,
-   "n": 1422,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "ひとくだり",
-   "opener": "るねさんす",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 133,
-   "n": 1405,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "ちょうみん",
-   "opener": "とりしまり",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 134,
-   "n": 160,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "かみがくし",
-   "opener": "はくちょう",
-   "marks": [
-    0,
-    1,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 135,
-   "n": 1619,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "よっぱらい",
-   "opener": "かえりみち",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 136,
-   "n": 201,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "りょうひん",
-   "opener": "いっしゅう",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    1
-   ]
-  },
-  {
-   "k": 137,
-   "n": 7,
-   "t": 6,
-   "level": null,
-   "state": "範囲外",
-   "answer": "ようしょく",
-   "opener": "しゅうらく",
-   "marks": [
-    1,
-    0,
-    1,
-    0,
-    2
-   ]
-  },
-  {
-   "k": 138,
-   "n": 19,
-   "t": 2,
-   "level": null,
-   "state": "範囲外",
-   "answer": "えんしゅう",
-   "opener": "さしおさえ",
-   "marks": [
-    0,
-    1,
-    0,
-    0,
-    1
-   ]
-  },
-  {
-   "k": 139,
-   "n": 281,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "くれいじー",
-   "opener": "すくらっち",
-   "marks": [
-    0,
-    1,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 140,
-   "n": 631,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "ねいてぃぶ",
-   "opener": "りょうはん",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 141,
-   "n": 1644,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "とーすたー",
-   "opener": "つかいわけ",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 142,
-   "n": 1715,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "ほういがく",
-   "opener": "すぴりっつ",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 143,
-   "n": 177,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "ざいりゅう",
-   "opener": "りょくちゃ",
-   "marks": [
-    1,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 144,
-   "n": 650,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "とれーだー",
-   "opener": "せんしゅう",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 145,
-   "n": 230,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "ふぁくたー",
-   "opener": "ぴーなっつ",
-   "marks": [
-    0,
-    1,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 146,
-   "n": 1799,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "へいりょく",
-   "opener": "ますかっと",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 147,
-   "n": 1521,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "かきおろし",
-   "opener": "れずびあん",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 148,
-   "n": 876,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "おんなのこ",
-   "opener": "てきりょう",
-   "marks": [
-    0,
-    0,
     0,
     0,
     0
@@ -2471,305 +1695,32 @@
   },
   {
    "k": 149,
-   "n": 1249,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "ろーたりー",
-   "opener": "ざんぎゃく",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 150,
-   "n": 50,
+   "n": 9,
    "t": 2,
-   "safe": 5,
-   "level": 2,
-   "state": "採る",
-   "answer": "ころしあむ",
-   "opener": "おうしょく",
-   "marks": [
-    0,
-    0,
-    2,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 151,
-   "n": 151,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "じょうよう",
-   "opener": "しょうへい",
-   "marks": [
-    0,
-    2,
-    2,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 152,
-   "n": 334,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "びせいぶつ",
-   "opener": "げんざいち",
-   "marks": [
-    0,
-    0,
-    0,
-    1,
-    0
-   ]
-  },
-  {
-   "k": 153,
-   "n": 389,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "のみりょう",
-   "opener": "にゅうせき",
-   "marks": [
-    0,
-    0,
-    1,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 154,
-   "n": 100,
-   "t": 3,
-   "level": null,
-   "state": "範囲外",
-   "answer": "せいりゅう",
-   "opener": "すぷりんぐ",
-   "marks": [
-    0,
-    0,
-    2,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 155,
-   "n": 69,
-   "t": 4,
-   "level": null,
-   "state": "範囲外",
-   "answer": "けっちゃく",
-   "opener": "ちょうしゅ",
-   "marks": [
-    1,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 156,
-   "n": 204,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "かいりょう",
-   "opener": "ふくしょく",
-   "marks": [
-    0,
-    0,
-    0,
-    2,
-    0
-   ]
-  },
-  {
-   "k": 157,
-   "n": 1028,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "すえながく",
-   "opener": "にゅうせき",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 158,
-   "n": 1400,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "けんきょう",
-   "opener": "びらーじゅ",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 159,
-   "n": 2014,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "はっちゃく",
-   "opener": "れこーだー",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 160,
-   "n": 165,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "にゅうぼう",
-   "opener": "すいじょう",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    2
-   ]
-  },
-  {
-   "k": 161,
-   "n": 1679,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "そうしょう",
-   "opener": "ならいごと",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 162,
-   "n": 10,
-   "t": 1,
    "safe": 3,
    "level": 1,
    "state": "採る",
-   "answer": "ふせいじつ",
-   "opener": "せいぞろい",
+   "target": 3,
+   "answer": "どろっぷ",
+   "opener": "しょっぷ",
    "marks": [
-    1,
-    1,
     0,
     0,
-    0
-   ]
-  },
-  {
-   "k": 163,
-   "n": 3,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "ちんじゅつ",
-   "opener": "ちゃんねん",
-   "marks": [
     2,
-    0,
-    1,
-    0,
-    0
+    2
    ]
   },
   {
-   "k": 164,
-   "n": 1564,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "まとはずれ",
-   "opener": "せっちゃく",
+   "k": 252,
+   "n": 4,
+   "t": 1,
+   "safe": 2,
+   "level": 1,
+   "state": "採る",
+   "target": 2,
+   "answer": "ふくざつ",
+   "opener": "ふんしつ",
    "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 165,
-   "n": 683,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "じゅうそく",
-   "opener": "ねーしょん",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 166,
-   "n": 512,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "くらべもの",
-   "opener": "りんしょう",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 167,
-   "n": 72,
-   "t": 18,
-   "safe": 8,
-   "level": null,
-   "state": "保証なし",
-   "answer": "ぜんちょう",
-   "opener": "せんしゅう",
-   "marks": [
-    0,
     2,
     0,
     0,
@@ -2777,2177 +1728,34 @@
    ]
   },
   {
-   "k": 168,
-   "n": 1086,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "ひるさがり",
-   "opener": "けいじばん",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 169,
-   "n": 865,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "あうとろー",
-   "opener": "せんたくし",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 170,
-   "n": 50,
-   "t": 1,
-   "safe": 4,
-   "level": 2,
-   "state": "採る",
-   "answer": "あたまかず",
-   "opener": "たいりょく",
-   "marks": [
-    1,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 171,
-   "n": 612,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "かんりょう",
-   "opener": "もーにんぐ",
-   "marks": [
-    0,
-    0,
-    0,
-    1,
-    0
-   ]
-  },
-  {
-   "k": 172,
-   "n": 344,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "しゅうらい",
-   "opener": "はなしかた",
-   "marks": [
-    0,
-    0,
-    1,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 173,
-   "n": 12,
-   "t": 5,
-   "level": null,
-   "state": "範囲外",
-   "answer": "げんりゅう",
-   "opener": "こうりょう",
-   "marks": [
-    0,
-    0,
-    2,
-    0,
-    2
-   ]
-  },
-  {
-   "k": 174,
-   "n": 39,
-   "t": 1,
-   "safe": 4,
-   "level": 2,
-   "state": "採る",
-   "answer": "たなごころ",
-   "opener": "こうくうき",
-   "marks": [
-    1,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 175,
-   "n": 1197,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "ちゅうどう",
-   "opener": "さんらいず",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 176,
-   "n": 1477,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "やくびょう",
-   "opener": "さきゅばす",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 177,
-   "n": 186,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "はんじょう",
-   "opener": "くれいじー",
-   "marks": [
-    0,
-    0,
-    0,
-    1,
-    0
-   ]
-  },
-  {
-   "k": 178,
-   "n": 299,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "こうこがく",
-   "opener": "さっきゅう",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    1
-   ]
-  },
-  {
-   "k": 179,
-   "n": 2216,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "ふぁんしー",
-   "opener": "おおざっぱ",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 180,
-   "n": 103,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "じぼうじき",
-   "opener": "しょうてん",
-   "marks": [
-    0,
-    0,
-    2,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 181,
-   "n": 106,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "ちくしょう",
-   "opener": "ほうがくぶ",
-   "marks": [
-    0,
-    1,
-    0,
-    1,
-    0
-   ]
-  },
-  {
-   "k": 182,
+   "k": 264,
    "n": 7,
    "t": 1,
    "safe": 3,
    "level": 1,
    "state": "採る",
-   "answer": "しょうえね",
-   "opener": "りょうがえ",
-   "marks": [
-    0,
-    2,
-    2,
-    0,
-    1
-   ]
-  },
-  {
-   "k": 183,
-   "n": 620,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "ぷろぶれむ",
-   "opener": "もんしょう",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 184,
-   "n": 56,
-   "t": 2,
-   "safe": 4,
-   "level": 2,
-   "state": "採る",
-   "answer": "まいにんぐ",
-   "opener": "あかわいん",
-   "marks": [
-    0,
-    0,
-    0,
-    1,
-    1
-   ]
-  },
-  {
-   "k": 185,
-   "n": 189,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "みっしゅう",
-   "opener": "きょうさい",
-   "marks": [
-    0,
-    0,
-    1,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 186,
-   "n": 28,
-   "t": 4,
-   "safe": 5,
-   "level": 3,
-   "state": "採る",
-   "answer": "あくりょう",
-   "opener": "がくしゅう",
-   "marks": [
-    0,
-    2,
-    0,
-    0,
-    2
-   ]
-  },
-  {
-   "k": 187,
-   "n": 1191,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "すいじゃく",
-   "opener": "たきしーど",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 188,
-   "n": 67,
-   "t": 1,
-   "level": null,
-   "state": "範囲外",
-   "answer": "ひこうかい",
-   "opener": "かんとりー",
-   "marks": [
-    1,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 189,
-   "n": 315,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "りんしょう",
-   "opener": "えんぶれむ",
-   "marks": [
-    0,
-    2,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 190,
-   "n": 21,
-   "t": 3,
-   "level": null,
-   "state": "範囲外",
-   "answer": "しゅっそう",
-   "opener": "きゅうけい",
-   "marks": [
-    0,
-    2,
-    1,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 191,
-   "n": 1006,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "はむすたー",
-   "opener": "しょうぼう",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 192,
-   "n": 215,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "めかにっく",
-   "opener": "つくりだし",
-   "marks": [
-    0,
-    1,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 193,
-   "n": 1243,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "つかいわけ",
-   "opener": "なしょなる",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 194,
-   "n": 1807,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "せいじゅん",
-   "opener": "まーけっと",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 195,
-   "n": 161,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "くすりゆび",
-   "opener": "じゅうぞく",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    1
-   ]
-  },
-  {
-   "k": 196,
-   "n": 1114,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "ちょうやく",
-   "opener": "じゅんかん",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 197,
-   "n": 56,
-   "t": 4,
-   "safe": 7,
-   "level": null,
-   "state": "保証なし",
-   "answer": "りゅうねん",
-   "opener": "きんきゅう",
-   "marks": [
-    0,
-    1,
-    0,
-    1,
-    1
-   ]
-  },
-  {
-   "k": 198,
-   "n": 1738,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "こうじゅつ",
-   "opener": "かぷちーの",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 199,
-   "n": 304,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "ちゅうねん",
-   "opener": "じょいんと",
-   "marks": [
-    0,
-    0,
-    0,
-    1,
-    0
-   ]
-  },
-  {
-   "k": 200,
-   "n": 1453,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "しゅうらく",
-   "opener": "おばあさん",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 201,
-   "n": 18,
-   "t": 1,
-   "level": null,
-   "state": "範囲外",
-   "answer": "りばうんど",
-   "opener": "ふぃーるど",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    2
-   ]
-  },
-  {
-   "k": 202,
-   "n": 1712,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "へいじょう",
-   "opener": "ひすてりー",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 203,
-   "n": 114,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "ちゃくだつ",
-   "opener": "しょうこく",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    1
-   ]
-  },
-  {
-   "k": 204,
-   "n": 1030,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "ぷろぽーず",
-   "opener": "じゅくせい",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 205,
-   "n": 727,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "ならずもの",
-   "opener": "あくしょう",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 206,
-   "n": 2059,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "しょうぐん",
-   "opener": "ぴらみっど",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 207,
-   "n": 1614,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "きょじゅう",
-   "opener": "でらっくす",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 208,
-   "n": 97,
-   "t": 2,
-   "level": null,
-   "state": "範囲外",
-   "answer": "たいみんぐ",
-   "opener": "しんてんち",
-   "marks": [
-    0,
-    0,
-    0,
-    2,
-    0
-   ]
-  },
-  {
-   "k": 209,
-   "n": 45,
-   "t": 7,
-   "safe": 6,
-   "level": 4,
-   "state": "採る",
-   "answer": "じょうよう",
-   "opener": "ふくちょう",
-   "marks": [
-    0,
-    0,
-    0,
-    1,
-    2
-   ]
-  },
-  {
-   "k": 210,
-   "n": 59,
-   "t": 12,
-   "safe": 7,
-   "level": null,
-   "state": "保証なし",
-   "answer": "へんしゅう",
-   "opener": "じゅんあい",
-   "marks": [
-    0,
-    1,
-    1,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 211,
-   "n": 224,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "りょうはじ",
-   "opener": "ひょうほう",
-   "marks": [
-    0,
-    2,
-    2,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 212,
-   "n": 735,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "ぽーたぶる",
-   "opener": "はんちょう",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 213,
-   "n": 113,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "ほんぎょう",
-   "opener": "してんのう",
-   "marks": [
-    0,
-    0,
-    1,
-    0,
-    2
-   ]
-  },
-  {
-   "k": 214,
-   "n": 1,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "れぽーたー",
-   "opener": "れんたかー",
+   "target": 3,
+   "answer": "あいかた",
+   "opener": "あいろん",
    "marks": [
     2,
-    0,
-    1,
-    0,
-    2
-   ]
-  },
-  {
-   "k": 215,
-   "n": 793,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "てくにかる",
-   "opener": "じょうえい",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 216,
-   "n": 1311,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "すとろーく",
-   "opener": "ちるどれん",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 217,
-   "n": 230,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "しょくぱん",
-   "opener": "せんりゅう",
-   "marks": [
-    0,
-    1,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 218,
-   "n": 1079,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "びょうしゃ",
-   "opener": "さいれんと",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 219,
-   "n": 123,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "みにげーむ",
-   "opener": "ふらいでー",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    1
-   ]
-  },
-  {
-   "k": 220,
-   "n": 75,
-   "t": 1,
-   "level": null,
-   "state": "範囲外",
-   "answer": "くすりゆび",
-   "opener": "せいりゅう",
-   "marks": [
-    0,
-    0,
     2,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 221,
-   "n": 69,
-   "t": 1,
-   "level": null,
-   "state": "範囲外",
-   "answer": "しんせいじ",
-   "opener": "じょうとう",
-   "marks": [
-    1,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 222,
-   "n": 99,
-   "t": 1,
-   "level": null,
-   "state": "範囲外",
-   "answer": "ぷれびゅー",
-   "opener": "しゅじゅつ",
-   "marks": [
-    0,
-    0,
-    0,
-    2,
-    0
-   ]
-  },
-  {
-   "k": 223,
-   "n": 118,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "めだりすと",
-   "opener": "とくしゅう",
-   "marks": [
-    1,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 224,
-   "n": 1933,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "しょうきぼ",
-   "opener": "とぅるーす",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 225,
-   "n": 130,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "ちょうえつ",
-   "opener": "じゅきょう",
-   "marks": [
-    0,
-    0,
-    0,
-    1,
-    1
-   ]
-  },
-  {
-   "k": 226,
-   "n": 1410,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "りっこうほ",
-   "opener": "ふぇんだー",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 227,
-   "n": 1722,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "ちゅうどう",
-   "opener": "ぱてぃしえ",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 228,
-   "n": 206,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "えいぎょう",
-   "opener": "くうちゅう",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    2
-   ]
-  },
-  {
-   "k": 229,
-   "n": 17,
-   "t": 1,
-   "level": null,
-   "state": "範囲外",
-   "answer": "りすぺくと",
-   "opener": "りょうめん",
-   "marks": [
-    2,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 230,
-   "n": 259,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "えんちょう",
-   "opener": "いんてりあ",
-   "marks": [
-    0,
-    2,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 231,
-   "n": 748,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "つとめさき",
-   "opener": "ろんぴょう",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 232,
-   "n": 938,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "おかあさま",
-   "opener": "ちょくそう",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 233,
-   "n": 37,
-   "t": 5,
-   "safe": 6,
-   "level": 3,
-   "state": "採る",
-   "answer": "きゅうそく",
-   "opener": "ひょうがき",
-   "marks": [
-    0,
-    0,
-    2,
-    0,
-    1
-   ]
-  },
-  {
-   "k": 234,
-   "n": 294,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "かいけいし",
-   "opener": "すききらい",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    1
-   ]
-  },
-  {
-   "k": 235,
-   "n": 2273,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "しょうさん",
-   "opener": "ねがてぃぶ",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 236,
-   "n": 215,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "いんさいど",
-   "opener": "きょうてい",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    1
-   ]
-  },
-  {
-   "k": 237,
-   "n": 390,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "こうむいん",
-   "opener": "あんけーと",
-   "marks": [
-    0,
-    1,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 238,
-   "n": 203,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "とっきゅう",
-   "opener": "ぎょうてん",
-   "marks": [
-    0,
-    0,
-    1,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 239,
-   "n": 575,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "ひんじゃく",
-   "opener": "いやりんぐ",
-   "marks": [
-    0,
-    0,
-    0,
-    1,
-    0
-   ]
-  },
-  {
-   "k": 240,
-   "n": 30,
-   "t": 1,
-   "safe": 4,
-   "level": 2,
-   "state": "採る",
-   "answer": "へっどほん",
-   "opener": "いっしょう",
-   "marks": [
-    0,
-    2,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 241,
-   "n": 46,
-   "t": 11,
-   "safe": 6,
-   "level": 5,
-   "state": "採る",
-   "answer": "きんきゅう",
-   "opener": "へんじょう",
-   "marks": [
-    0,
-    2,
-    0,
-    0,
-    2
-   ]
-  },
-  {
-   "k": 242,
-   "n": 1932,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "しゅくじつ",
-   "opener": "よーぐると",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 243,
-   "n": 152,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "ちゅうこく",
-   "opener": "ぴっちゃー",
-   "marks": [
-    0,
-    0,
-    1,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 244,
-   "n": 252,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "のみりょう",
-   "opener": "あくしゅう",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    2
-   ]
-  },
-  {
-   "k": 245,
-   "n": 40,
-   "t": 2,
-   "safe": 4,
-   "level": 2,
-   "state": "採る",
-   "answer": "すてーくす",
-   "opener": "べーしすと",
-   "marks": [
-    0,
-    1,
-    0,
-    1,
-    0
-   ]
-  },
-  {
-   "k": 246,
-   "n": 2020,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "とんちゃく",
-   "opener": "あらためて",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 247,
-   "n": 733,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "たきしーど",
-   "opener": "じょうひん",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 248,
-   "n": 317,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "れいちょう",
-   "opener": "にゅうがん",
-   "marks": [
-    0,
-    0,
-    1,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 249,
-   "n": 190,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "しょうけん",
-   "opener": "やっきょう",
-   "marks": [
-    0,
-    0,
-    0,
-    1,
-    1
-   ]
-  },
-  {
-   "k": 250,
-   "n": 312,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "がいしょく",
-   "opener": "ひかくてき",
-   "marks": [
-    0,
-    0,
-    1,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 251,
-   "n": 119,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "けんしゅう",
-   "opener": "きゅうがた",
-   "marks": [
-    0,
-    1,
-    1,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 252,
-   "n": 48,
-   "t": 10,
-   "safe": 7,
-   "level": null,
-   "state": "保証なし",
-   "answer": "にゅうせん",
-   "opener": "じょうきん",
-   "marks": [
-    0,
-    0,
-    2,
-    0,
-    2
-   ]
-  },
-  {
-   "k": 253,
-   "n": 1007,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "はりねずみ",
-   "opener": "にゅーとん",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 254,
-   "n": 241,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "せんじゅつ",
-   "opener": "ちょうかん",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    1
-   ]
-  },
-  {
-   "k": 255,
-   "n": 1249,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "まるっきり",
-   "opener": "かみしばい",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 256,
-   "n": 171,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "とうちゃん",
-   "opener": "かみひとえ",
-   "marks": [
-    0,
-    0,
-    0,
-    1,
-    0
-   ]
-  },
-  {
-   "k": 257,
-   "n": 348,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "こいごころ",
-   "opener": "みせいねん",
-   "marks": [
-    0,
-    0,
-    1,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 258,
-   "n": 1676,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "ちょうそん",
-   "opener": "あどばいす",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 259,
-   "n": 25,
-   "t": 10,
-   "safe": 5,
-   "level": 5,
-   "state": "採る",
-   "answer": "はいしょく",
-   "opener": "じょうない",
-   "marks": [
-    0,
-    1,
-    0,
-    0,
-    1
-   ]
-  },
-  {
-   "k": 260,
-   "n": 360,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "ちょうやく",
-   "opener": "くりすたる",
-   "marks": [
-    1,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 261,
-   "n": 1410,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "てきちゅう",
-   "opener": "ふぇんだー",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 262,
-   "n": 29,
-   "t": 1,
-   "safe": 4,
-   "level": 2,
-   "state": "採る",
-   "answer": "とりはずし",
-   "opener": "とくひょう",
-   "marks": [
-    2,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 263,
-   "n": 506,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "かんしょう",
-   "opener": "にほんいち",
-   "marks": [
-    0,
-    0,
-    1,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 264,
-   "n": 3,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "ありがとう",
-   "opener": "とうじょう",
-   "marks": [
-    1,
-    0,
-    0,
-    0,
-    2
-   ]
-  },
-  {
-   "k": 265,
-   "n": 300,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "しゅじゅう",
-   "opener": "くらしっく",
-   "marks": [
-    0,
-    0,
-    1,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 266,
-   "n": 1069,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "みせいねん",
-   "opener": "きゅうれき",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 267,
-   "n": 1699,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "ちゅうしゃ",
-   "opener": "ねがいごと",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 268,
-   "n": 460,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "ぎょうしゅ",
-   "opener": "すくうぇあ",
-   "marks": [
-    0,
-    0,
-    2,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 269,
-   "n": 93,
-   "t": 4,
-   "level": null,
-   "state": "範囲外",
-   "answer": "りゅうたい",
-   "opener": "ねんちゅう",
-   "marks": [
-    0,
-    0,
-    0,
-    1,
-    1
-   ]
-  },
-  {
-   "k": 270,
-   "n": 1816,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "さいえんす",
-   "opener": "ろーたりー",
-   "marks": [
-    0,
-    0,
-    0,
     0,
     0
    ]
   },
   {
    "k": 271,
-   "n": 89,
-   "t": 1,
-   "level": null,
-   "state": "範囲外",
-   "answer": "なしょなる",
-   "opener": "ぎょうせき",
-   "marks": [
-    0,
-    1,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 272,
-   "n": 1472,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "ぞうしょく",
-   "opener": "いえあるじ",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 273,
-   "n": 1419,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "ぱらだいす",
-   "opener": "くれじっと",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 274,
-   "n": 1662,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "にゅうしゃ",
-   "opener": "ねっくれす",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 275,
-   "n": 2118,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "なんじゃく",
-   "opener": "おとこのこ",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 276,
-   "n": 1547,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "きんりょく",
-   "opener": "まっしぐら",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 277,
-   "n": 1790,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "どうぎょう",
-   "opener": "きゃぷちゃ",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 278,
-   "n": 1482,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "ぼーりんぐ",
-   "opener": "かたっぱし",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 279,
-   "n": 156,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "ざいりゅう",
-   "opener": "はいきんぐ",
-   "marks": [
-    0,
-    2,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 280,
-   "n": 292,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "おうちょう",
-   "opener": "しゅうげき",
-   "marks": [
-    0,
-    0,
-    1,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 281,
-   "n": 256,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "えんきょり",
-   "opener": "ちゅうだん",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    1
-   ]
-  },
-  {
-   "k": 282,
-   "n": 1482,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "ちょうちん",
-   "opener": "かたっぱし",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 283,
-   "n": 225,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "あんしょう",
-   "opener": "りょきゃく",
-   "marks": [
-    0,
-    1,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 284,
-   "n": 12,
-   "t": 1,
-   "safe": 3,
-   "level": 1,
+   "n": 32,
+   "t": 13,
+   "safe": 6,
+   "level": 5,
    "state": "採る",
-   "answer": "かあちゃん",
-   "opener": "きゅうかん",
-   "marks": [
-    0,
-    0,
-    0,
-    1,
-    2
-   ]
-  },
-  {
-   "k": 285,
-   "n": 984,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "りすぺくと",
-   "opener": "ふうしゅう",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 286,
-   "n": 257,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "けんぎょう",
-   "opener": "びょうどう",
-   "marks": [
-    0,
-    1,
-    0,
-    0,
-    2
-   ]
-  },
-  {
-   "k": 287,
-   "n": 1885,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "あいだがら",
-   "opener": "とーすたー",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 288,
-   "n": 865,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "ぶたいうら",
-   "opener": "てんしょん",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 289,
-   "n": 115,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "ひがしがわ",
-   "opener": "しょうりつ",
+   "target": 4,
+   "answer": "こんかい",
+   "opener": "かんぺき",
    "marks": [
     1,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 290,
-   "n": 66,
-   "t": 5,
-   "level": null,
-   "state": "範囲外",
-   "answer": "すいりょく",
-   "opener": "とうきょく",
-   "marks": [
-    0,
-    0,
-    0,
-    2,
-    2
-   ]
-  },
-  {
-   "k": 291,
-   "n": 752,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "ふるねーむ",
-   "opener": "せんりょく",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 292,
-   "n": 889,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "まっさーじ",
-   "opener": "ぎょうしゃ",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 293,
-   "n": 220,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "じゃくねん",
-   "opener": "きんちょう",
-   "marks": [
-    0,
-    1,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 294,
-   "n": 162,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "すとーかー",
-   "opener": "へるすけあ",
-   "marks": [
-    0,
-    0,
-    1,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 295,
-   "n": 1077,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "ゆうしゅう",
-   "opener": "いんでぃー",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 296,
-   "n": 50,
-   "t": 1,
-   "safe": 5,
-   "level": 2,
-   "state": "採る",
-   "answer": "もくしろく",
-   "opener": "ずいしょう",
-   "marks": [
-    0,
-    0,
-    2,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 297,
-   "n": 1675,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "げんしょく",
-   "opener": "おむらいす",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 298,
-   "n": 478,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "なとりうむ",
-   "opener": "こうじゅつ",
-   "marks": [
-    0,
-    1,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 299,
-   "n": 692,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "まっちんぐ",
-   "opener": "こうたいし",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 300,
-   "n": 117,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "はりねずみ",
-   "opener": "ろうりょく",
-   "marks": [
-    0,
-    0,
-    1,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 301,
-   "n": 1410,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "こっきょう",
-   "opener": "らんどせる",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 302,
-   "n": 136,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "にゅうせき",
-   "opener": "しょうこう",
-   "marks": [
-    0,
-    0,
     2,
     0,
     0
@@ -4955,306 +1763,50 @@
   },
   {
    "k": 303,
-   "n": 593,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "てっしゅう",
-   "opener": "きんようび",
-   "marks": [
-    0,
-    0,
-    0,
-    1,
-    0
-   ]
-  },
-  {
-   "k": 304,
-   "n": 41,
-   "t": 1,
-   "safe": 3,
+   "n": 24,
+   "t": 2,
+   "safe": 4,
    "level": 2,
    "state": "採る",
-   "answer": "せんとらる",
-   "opener": "じょうせき",
+   "target": 3,
+   "answer": "そうおん",
+   "opener": "おわらい",
    "marks": [
-    0,
-    0,
-    0,
     1,
+    0,
+    0,
     0
    ]
   },
   {
    "k": 305,
-   "n": 143,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "ふるねーむ",
-   "opener": "ぴっちゃー",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    1
-   ]
-  },
-  {
-   "k": 306,
-   "n": 76,
-   "t": 1,
-   "level": null,
-   "state": "範囲外",
-   "answer": "あぷろーち",
-   "opener": "りょうあし",
-   "marks": [
-    0,
-    0,
-    0,
-    1,
-    0
-   ]
-  },
-  {
-   "k": 307,
-   "n": 2063,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "ふぁいあー",
-   "opener": "なつやすみ",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 308,
-   "n": 260,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "かめれおん",
-   "opener": "ほんみょう",
-   "marks": [
-    0,
-    1,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 309,
-   "n": 307,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "じゅうげき",
-   "opener": "てぃっしゅ",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    1
-   ]
-  },
-  {
-   "k": 310,
-   "n": 2,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "かくとうぎ",
-   "opener": "ほんぎょう",
-   "marks": [
-    0,
-    0,
-    1,
-    0,
-    1
-   ]
-  },
-  {
-   "k": 311,
-   "n": 2034,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "ひじょうじ",
-   "opener": "みのまわり",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 312,
-   "n": 1122,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "りありてぃ",
-   "opener": "いちぶぶん",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 313,
-   "n": 910,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "ぷりんせす",
-   "opener": "かいぞうど",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 314,
-   "n": 12,
-   "t": 5,
-   "level": null,
-   "state": "範囲外",
-   "answer": "せっきょく",
-   "opener": "きょうかん",
-   "marks": [
-    1,
-    1,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 315,
-   "n": 23,
-   "t": 8,
-   "safe": 5,
-   "level": 5,
+   "n": 6,
+   "t": 2,
+   "safe": 3,
+   "level": 1,
    "state": "採る",
-   "answer": "しゅうやく",
-   "opener": "いくきゅう",
+   "target": 3,
+   "answer": "でんじゅ",
+   "opener": "じゅんさ",
    "marks": [
-    0,
     1,
-    0,
     1,
-    1
+    1,
+    0
    ]
   },
   {
    "k": 316,
-   "n": 17,
+   "n": 20,
    "t": 2,
-   "level": null,
-   "state": "範囲外",
-   "answer": "しんしゅく",
-   "opener": "じゅくすい",
+   "safe": 4,
+   "level": 2,
+   "state": "採る",
+   "target": 3,
+   "answer": "てっきょ",
+   "opener": "ていえん",
    "marks": [
-    0,
-    1,
-    1,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 317,
-   "n": 1189,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "ちょうこう",
-   "opener": "いいかげん",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 318,
-   "n": 2008,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "ぎょうしゃ",
-   "opener": "ぱすわーど",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 319,
-   "n": 96,
-   "t": 17,
-   "safe": 8,
-   "level": null,
-   "state": "保証なし",
-   "answer": "じょうだん",
-   "opener": "でんちゅう",
-   "marks": [
-    0,
-    1,
-    0,
-    0,
-    1
-   ]
-  },
-  {
-   "k": 320,
-   "n": 784,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "あさがすみ",
-   "opener": "しゅりょう",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 321,
-   "n": 1410,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "こるせっと",
-   "opener": "ふぇんだー",
-   "marks": [
-    0,
-    0,
+    2,
     0,
     0,
     0
@@ -5262,840 +1814,50 @@
   },
   {
    "k": 322,
-   "n": 75,
+   "n": 5,
    "t": 1,
-   "level": null,
-   "state": "範囲外",
-   "answer": "せいぞろい",
-   "opener": "だいしょう",
-   "marks": [
-    0,
-    2,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 323,
-   "n": 47,
-   "t": 11,
-   "safe": 7,
-   "level": null,
-   "state": "保証なし",
-   "answer": "でんきゅう",
-   "opener": "じゅんのう",
-   "marks": [
-    0,
-    1,
-    1,
-    0,
-    2
-   ]
-  },
-  {
-   "k": 324,
-   "n": 1239,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "ろうきゅう",
-   "opener": "ぼーりんぐ",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 325,
-   "n": 741,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "はくりょく",
-   "opener": "ちゅうでん",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 326,
-   "n": 15,
-   "t": 2,
-   "level": null,
-   "state": "範囲外",
-   "answer": "ねいちゃー",
-   "opener": "ちゃくりく",
-   "marks": [
-    1,
-    1,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 327,
-   "n": 17,
-   "t": 1,
-   "level": null,
-   "state": "範囲外",
-   "answer": "しゅっしょ",
-   "opener": "しんきょう",
-   "marks": [
-    2,
-    0,
-    0,
-    1,
-    0
-   ]
-  },
-  {
-   "k": 328,
-   "n": 1735,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "みぼうじん",
-   "opener": "すとりっぷ",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 329,
-   "n": 1051,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "ありのまま",
-   "opener": "しゅうよう",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 330,
-   "n": 134,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "あくしょう",
-   "opener": "がいしゅつ",
+   "safe": 3,
+   "level": 1,
+   "state": "採る",
+   "target": 3,
+   "answer": "ほのぼの",
+   "opener": "らんぼう",
    "marks": [
     0,
     0,
     2,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 331,
-   "n": 940,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "ふぉわーど",
-   "opener": "せいきょく",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 332,
-   "n": 1209,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "ろうきゅう",
-   "opener": "ぶんみゃく",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 333,
-   "n": 736,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "かきごおり",
-   "opener": "せんちゅう",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 334,
-   "n": 252,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "きゃんべる",
-   "opener": "しゅうねん",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    1
-   ]
-  },
-  {
-   "k": 335,
-   "n": 1127,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "だいどころ",
-   "opener": "ふうひょう",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
     0
    ]
   },
   {
    "k": 336,
-   "n": 1189,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "ゆうしょく",
-   "opener": "いいかげん",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 337,
-   "n": 13,
-   "t": 2,
-   "level": null,
-   "state": "範囲外",
-   "answer": "きゃくせん",
-   "opener": "ぷりんせす",
-   "marks": [
-    0,
-    0,
-    1,
-    2,
-    0
-   ]
-  },
-  {
-   "k": 338,
-   "n": 1059,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "しゅうかつ",
-   "opener": "ろぐあうと",
-   "marks": [
-    0,
-    0,
-    0,
-    1,
-    0
-   ]
-  },
-  {
-   "k": 339,
-   "n": 1386,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "いのちがけ",
-   "opener": "とっぴんぐ",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 340,
-   "n": 61,
-   "t": 1,
-   "level": null,
-   "state": "範囲外",
-   "answer": "かみかたち",
-   "opener": "かねもうけ",
-   "marks": [
-    2,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 341,
-   "n": 455,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "こんぱいる",
-   "opener": "ふぁいばー",
-   "marks": [
-    0,
-    0,
-    1,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 342,
-   "n": 1780,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "しゅつどう",
-   "opener": "さふぁいあ",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 343,
-   "n": 8,
+   "n": 6,
    "t": 1,
    "safe": 3,
    "level": 1,
    "state": "採る",
-   "answer": "しゅくじょ",
-   "opener": "しょうとう",
+   "target": 3,
+   "answer": "きゃべつ",
+   "opener": "きゃりあ",
    "marks": [
     2,
-    1,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 344,
-   "n": 27,
-   "t": 10,
-   "safe": 6,
-   "level": 5,
-   "state": "採る",
-   "answer": "しょうどう",
-   "opener": "じっしゅう",
-   "marks": [
-    0,
-    0,
-    1,
-    0,
-    2
-   ]
-  },
-  {
-   "k": 345,
-   "n": 1037,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "しゅってん",
-   "opener": "じつりょく",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 346,
-   "n": 90,
-   "t": 4,
-   "level": null,
-   "state": "範囲外",
-   "answer": "りょうかい",
-   "opener": "しぜんたい",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    2
-   ]
-  },
-  {
-   "k": 347,
-   "n": 63,
-   "t": 2,
-   "level": null,
-   "state": "範囲外",
-   "answer": "こんせぷと",
-   "opener": "ふぁしすと",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    2
-   ]
-  },
-  {
-   "k": 348,
-   "n": 71,
-   "t": 1,
-   "level": null,
-   "state": "範囲外",
-   "answer": "おりっくす",
-   "opener": "おるごーる",
-   "marks": [
     2,
     0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 349,
-   "n": 187,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "のうぎょう",
-   "opener": "ちょうかん",
-   "marks": [
-    0,
-    1,
-    1,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 350,
-   "n": 32,
-   "t": 2,
-   "safe": 3,
-   "level": 2,
-   "state": "採る",
-   "answer": "ひだりあし",
-   "opener": "ひにょうき",
-   "marks": [
-    2,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 351,
-   "n": 129,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "でめりっと",
-   "opener": "とくちょう",
-   "marks": [
-    1,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 352,
-   "n": 694,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "ふらいでー",
-   "opener": "じょうおん",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 353,
-   "n": 1406,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "あるちゅう",
-   "opener": "ほりおこし",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 354,
-   "n": 149,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "あともどり",
-   "opener": "りょうめん",
-   "marks": [
-    1,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 355,
-   "n": 167,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "じゅんのう",
-   "opener": "がっしゅく",
-   "marks": [
-    0,
-    0,
-    0,
-    1,
-    0
-   ]
-  },
-  {
-   "k": 356,
-   "n": 325,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "にゅあんす",
-   "opener": "らんげーじ",
-   "marks": [
-    0,
-    1,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 357,
-   "n": 1174,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "じゅうやく",
-   "opener": "ちょこっと",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 358,
-   "n": 105,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "こるせっと",
-   "opener": "たなごころ",
-   "marks": [
-    0,
-    0,
-    0,
-    1,
-    0
-   ]
-  },
-  {
-   "k": 359,
-   "n": 1613,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "きょうどう",
-   "opener": "もてあまし",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 360,
-   "n": 9,
-   "t": 1,
-   "safe": 3,
-   "level": 1,
-   "state": "採る",
-   "answer": "じょぎんぐ",
-   "opener": "よくじょう",
-   "marks": [
-    0,
-    0,
-    1,
-    1,
-    0
-   ]
-  },
-  {
-   "k": 361,
-   "n": 43,
-   "t": 1,
-   "safe": 7,
-   "level": null,
-   "state": "保証なし",
-   "answer": "しうんてん",
-   "opener": "みっしょん",
-   "marks": [
-    0,
-    0,
-    1,
-    0,
-    2
-   ]
-  },
-  {
-   "k": 362,
-   "n": 44,
-   "t": 8,
-   "safe": 5,
-   "level": 5,
-   "state": "採る",
-   "answer": "さんしゅつ",
-   "opener": "あるちゅう",
-   "marks": [
-    0,
-    0,
-    0,
-    2,
     0
    ]
   },
   {
    "k": 363,
-   "n": 418,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "ひばいひん",
-   "opener": "こんどーむ",
-   "marks": [
-    0,
-    1,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 364,
-   "n": 51,
-   "t": 18,
-   "safe": 7,
-   "level": null,
-   "state": "保証なし",
-   "answer": "じょうだん",
-   "opener": "まじしゃん",
-   "marks": [
-    0,
-    1,
-    0,
-    0,
-    2
-   ]
-  },
-  {
-   "k": 365,
-   "n": 114,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "いたしかた",
-   "opener": "かおあわせ",
-   "marks": [
-    1,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 366,
-   "n": 385,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "じゅんせい",
-   "opener": "こんにゃく",
-   "marks": [
-    0,
-    1,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 367,
-   "n": 9,
-   "t": 1,
-   "safe": 3,
-   "level": 1,
+   "n": 45,
+   "t": 11,
+   "safe": 5,
+   "level": 5,
    "state": "採る",
-   "answer": "ぷろろーぐ",
-   "opener": "すてろいど",
-   "marks": [
-    0,
-    0,
-    2,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 368,
-   "n": 225,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "じつみょう",
-   "opener": "ちょっこう",
-   "marks": [
-    0,
-    1,
-    0,
-    0,
-    2
-   ]
-  },
-  {
-   "k": 369,
-   "n": 2071,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "うつびょう",
-   "opener": "ぷろせっさ",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 370,
-   "n": 70,
-   "t": 1,
-   "level": null,
-   "state": "範囲外",
-   "answer": "しゅくてき",
-   "opener": "きょうばい",
+   "target": 4,
+   "answer": "はんげん",
+   "opener": "げつがく",
    "marks": [
     1,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 371,
-   "n": 1158,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "ぴっちゃー",
-   "opener": "ふうにゅう",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 372,
-   "n": 120,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "ぷろぐらま",
-   "opener": "ふぇらちお",
-   "marks": [
-    0,
-    0,
-    1,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 373,
-   "n": 1049,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "あるこーる",
-   "opener": "しょしゅつ",
-   "marks": [
-    0,
-    0,
     0,
     0,
     0
@@ -6103,178 +1865,49 @@
   },
   {
    "k": 374,
-   "n": 1138,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "せいりょく",
-   "opener": "こうとうぶ",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 375,
-   "n": 20,
-   "t": 2,
+   "n": 25,
+   "t": 1,
    "safe": 4,
    "level": 2,
    "state": "採る",
-   "answer": "そうじゅう",
-   "opener": "じょうこく",
+   "target": 3,
+   "answer": "おおあめ",
+   "opener": "わりあて",
    "marks": [
-    1,
     0,
-    1,
     0,
-    0
-   ]
-  },
-  {
-   "k": 376,
-   "n": 243,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "しょうけい",
-   "opener": "しぇぱーど",
-   "marks": [
     2,
-    0,
-    0,
-    0,
     0
    ]
   },
   {
    "k": 377,
-   "n": 960,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "ちょうない",
-   "opener": "ぼくしんぐ",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 378,
-   "n": 852,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "しょくよく",
-   "opener": "ちゅうけい",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 379,
-   "n": 703,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "ちゅうさい",
-   "opener": "めんしょく",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 380,
-   "n": 55,
-   "t": 2,
-   "safe": 4,
+   "n": 20,
+   "t": 1,
+   "safe": 6,
    "level": 2,
    "state": "採る",
-   "answer": "きゃんでー",
-   "opener": "にくじゃが",
+   "target": 4,
+   "answer": "さうんど",
+   "opener": "けんさつ",
    "marks": [
     0,
-    0,
-    0,
+    1,
     1,
     0
    ]
   },
   {
-   "k": 381,
-   "n": 424,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "だいにんき",
-   "opener": "ざんぎゃく",
-   "marks": [
-    0,
-    1,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 382,
-   "n": 48,
-   "t": 7,
-   "safe": 7,
-   "level": null,
-   "state": "保証なし",
-   "answer": "らくしょう",
-   "opener": "はんしょう",
-   "marks": [
-    0,
-    0,
-    2,
-    2,
-    2
-   ]
-  },
-  {
-   "k": 383,
-   "n": 42,
+   "k": 395,
+   "n": 16,
    "t": 1,
    "safe": 4,
    "level": 2,
    "state": "採る",
-   "answer": "ほんるいだ",
-   "opener": "だっしゅつ",
+   "target": 3,
+   "answer": "しゃげき",
+   "opener": "さくしゃ",
    "marks": [
-    1,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 384,
-   "n": 100,
-   "t": 5,
-   "level": null,
-   "state": "範囲外",
-   "answer": "ちゅうもく",
-   "opener": "らいしゅう",
-   "marks": [
-    0,
     0,
     0,
     1,
@@ -6282,177 +1915,84 @@
    ]
   },
   {
-   "k": 385,
-   "n": 714,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "でぃーぜる",
-   "opener": "せんきょう",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 386,
-   "n": 232,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "びょうにん",
-   "opener": "ちょっかい",
-   "marks": [
-    0,
-    2,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 387,
-   "n": 27,
+   "k": 422,
+   "n": 13,
    "t": 2,
-   "safe": 3,
+   "safe": 4,
    "level": 2,
    "state": "採る",
-   "answer": "びらーじゅ",
-   "opener": "ふらいぱん",
+   "target": 3,
+   "answer": "いっこく",
+   "opener": "いってん",
    "marks": [
-    0,
     2,
-    0,
+    2,
     0,
     0
    ]
   },
   {
-   "k": 388,
-   "n": 7,
+   "k": 427,
+   "n": 5,
    "t": 1,
    "safe": 2,
    "level": 1,
    "state": "採る",
-   "answer": "わいしゃつ",
-   "opener": "わーきんぐ",
+   "target": 2,
+   "answer": "ぐっすり",
+   "opener": "ぐんだん",
    "marks": [
     2,
     0,
     0,
-    0,
     0
    ]
   },
   {
-   "k": 389,
-   "n": 1677,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "しゃくねつ",
-   "opener": "すぱいらる",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 390,
-   "n": 370,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "どらいばー",
-   "opener": "ぷろていん",
-   "marks": [
-    0,
-    0,
-    0,
-    1,
-    0
-   ]
-  },
-  {
-   "k": 391,
-   "n": 132,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "ちゅうばん",
-   "opener": "ぽじしょん",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    2
-   ]
-  },
-  {
-   "k": 392,
-   "n": 1066,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "ちょうこう",
-   "opener": "せいでんき",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 393,
-   "n": 1109,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "ひとみしり",
-   "opener": "うけこたえ",
-   "marks": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "k": 394,
-   "n": 968,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "こんしゅう",
-   "opener": "なとりうむ",
-   "marks": [
-    0,
-    0,
-    0,
-    1,
-    0
-   ]
-  },
-  {
-   "k": 395,
-   "n": 66,
+   "k": 443,
+   "n": 22,
    "t": 1,
-   "level": null,
-   "state": "範囲外",
-   "answer": "にゅあんす",
-   "opener": "めいきゅう",
+   "safe": 6,
+   "level": 2,
+   "state": "採る",
+   "target": 4,
+   "answer": "いけめん",
+   "opener": "けいやく",
    "marks": [
+    1,
+    1,
     0,
+    0
+   ]
+  },
+  {
+   "k": 444,
+   "n": 39,
+   "t": 7,
+   "safe": 6,
+   "level": 4,
+   "state": "採る",
+   "target": 4,
+   "answer": "たいない",
+   "opener": "たいりつ",
+   "marks": [
+    2,
+    2,
+    0,
+    0
+   ]
+  },
+  {
+   "k": 461,
+   "n": 15,
+   "t": 1,
+   "safe": 3,
+   "level": 2,
+   "state": "採る",
+   "target": 3,
+   "answer": "ごきぶり",
+   "opener": "なんごく",
+   "marks": [
     0,
     0,
     1,
@@ -6460,15 +2000,33 @@
    ]
   },
   {
-   "k": 396,
-   "n": 320,
-   "t": null,
+   "k": 466,
+   "n": 58,
+   "t": 4,
+   "safe": 7,
    "level": null,
-   "state": "範囲外",
-   "answer": "ばっしんぐ",
-   "opener": "けんりょく",
+   "state": "保証なし",
+   "target": 4,
+   "answer": "かんかつ",
+   "opener": "はんべつ",
    "marks": [
     0,
+    2,
+    0,
+    2
+   ]
+  },
+  {
+   "k": 558,
+   "n": 33,
+   "t": 4,
+   "safe": 4,
+   "level": 3,
+   "state": "採る",
+   "target": 3,
+   "answer": "はつめい",
+   "opener": "めんどう",
+   "marks": [
     1,
     0,
     0,
@@ -6476,51 +2034,4627 @@
    ]
   },
   {
-   "k": 397,
-   "n": 1782,
-   "t": null,
+   "k": 583,
+   "n": 61,
+   "t": 7,
+   "safe": 8,
    "level": null,
-   "state": "範囲外",
-   "answer": "うらばなし",
-   "opener": "たーげっと",
+   "state": "保証なし",
+   "target": 5,
+   "answer": "そうなん",
+   "opener": "こうかん",
+   "marks": [
+    0,
+    2,
+    0,
+    2
+   ]
+  },
+  {
+   "k": 669,
+   "n": 9,
+   "t": 2,
+   "safe": 3,
+   "level": 1,
+   "state": "採る",
+   "target": 3,
+   "answer": "さいころ",
+   "opener": "せいこう",
+   "marks": [
+    0,
+    2,
+    2,
+    0
+   ]
+  },
+  {
+   "k": 724,
+   "n": 24,
+   "t": 1,
+   "safe": 4,
+   "level": 2,
+   "state": "採る",
+   "target": 3,
+   "answer": "りゅっく",
+   "opener": "しゅえん",
+   "marks": [
+    0,
+    2,
+    0,
+    0
+   ]
+  },
+  {
+   "k": 775,
+   "n": 87,
+   "t": 12,
+   "safe": 8,
+   "level": null,
+   "state": "保証なし",
+   "target": 6,
+   "answer": "はんどう",
+   "opener": "きんこう",
+   "marks": [
+    0,
+    2,
+    0,
+    2
+   ]
+  },
+  {
+   "k": 809,
+   "n": 27,
+   "t": 5,
+   "safe": 6,
+   "level": 3,
+   "state": "採る",
+   "target": 4,
+   "answer": "こくさい",
+   "opener": "かくてい",
+   "marks": [
+    0,
+    2,
+    0,
+    2
+   ]
+  },
+  {
+   "k": 813,
+   "n": 61,
+   "t": 7,
+   "safe": 5,
+   "level": 4,
+   "state": "採る",
+   "target": 4,
+   "answer": "けんがく",
+   "opener": "ながいき",
+   "marks": [
+    0,
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "k": 821,
+   "n": 4,
+   "t": 1,
+   "safe": 2,
+   "level": 1,
+   "state": "採る",
+   "target": 2,
+   "answer": "らんなー",
+   "opener": "くれーん",
    "marks": [
     0,
     0,
+    1,
+    1
+   ]
+  },
+  {
+   "k": 823,
+   "n": 89,
+   "t": 14,
+   "safe": 7,
+   "level": null,
+   "state": "保証なし",
+   "target": 5,
+   "answer": "かいだん",
+   "opener": "せいたん",
+   "marks": [
+    0,
+    2,
+    0,
+    2
+   ]
+  },
+  {
+   "k": 843,
+   "n": 12,
+   "t": 1,
+   "safe": 3,
+   "level": 2,
+   "state": "採る",
+   "target": 3,
+   "answer": "あいどる",
+   "opener": "じんるい",
+   "marks": [
+    0,
+    0,
+    1,
+    1
+   ]
+  },
+  {
+   "k": 922,
+   "n": 37,
+   "t": 11,
+   "safe": 7,
+   "level": null,
+   "state": "保証なし",
+   "target": 4,
+   "answer": "なんせい",
+   "opener": "せいしき",
+   "marks": [
+    1,
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "k": 934,
+   "n": 40,
+   "t": 12,
+   "safe": 7,
+   "level": null,
+   "state": "保証なし",
+   "target": 5,
+   "answer": "もくせい",
+   "opener": "せいべつ",
+   "marks": [
+    1,
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "k": 940,
+   "n": 4,
+   "t": 1,
+   "safe": 2,
+   "level": 1,
+   "state": "採る",
+   "target": 2,
+   "answer": "しきょく",
+   "opener": "やきにく",
+   "marks": [
+    0,
+    2,
+    0,
+    2
+   ]
+  },
+  {
+   "k": 972,
+   "n": 47,
+   "t": 4,
+   "safe": 5,
+   "level": 3,
+   "state": "採る",
+   "target": 4,
+   "answer": "びょうき",
+   "opener": "ちょしょ",
+   "marks": [
+    0,
+    2,
+    0,
+    0
+   ]
+  },
+  {
+   "k": 980,
+   "n": 86,
+   "t": 13,
+   "safe": 8,
+   "level": null,
+   "state": "保証なし",
+   "target": 6,
+   "answer": "たんとう",
+   "opener": "げんこう",
+   "marks": [
+    0,
+    2,
+    0,
+    2
+   ]
+  },
+  {
+   "k": 1024,
+   "n": 22,
+   "t": 5,
+   "safe": 5,
+   "level": 3,
+   "state": "採る",
+   "target": 4,
+   "answer": "ごういん",
+   "opener": "やくいん",
+   "marks": [
+    0,
+    0,
+    2,
+    2
+   ]
+  },
+  {
+   "k": 1026,
+   "n": 58,
+   "t": 15,
+   "safe": 8,
+   "level": null,
+   "state": "保証なし",
+   "target": 5,
+   "answer": "こうへん",
+   "opener": "りょこう",
+   "marks": [
+    0,
+    0,
+    1,
+    1
+   ]
+  },
+  {
+   "k": 1031,
+   "n": 50,
+   "t": 8,
+   "safe": 6,
+   "level": 4,
+   "state": "採る",
+   "target": 4,
+   "answer": "きりょく",
+   "opener": "しりーず",
+   "marks": [
+    0,
+    2,
+    0,
+    0
+   ]
+  },
+  {
+   "k": 1060,
+   "n": 20,
+   "t": 2,
+   "safe": 4,
+   "level": 2,
+   "state": "採る",
+   "target": 3,
+   "answer": "めんきょ",
+   "opener": "めいめい",
+   "marks": [
+    2,
     0,
     0,
     0
    ]
   },
   {
-   "k": 398,
-   "n": 876,
-   "t": null,
-   "level": null,
-   "state": "範囲外",
-   "answer": "しゅくせい",
-   "opener": "てきりょう",
+   "k": 1067,
+   "n": 23,
+   "t": 1,
+   "safe": 5,
+   "level": 2,
+   "state": "採る",
+   "target": 4,
+   "answer": "しろもの",
+   "opener": "かくのう",
    "marks": [
     0,
     0,
+    1,
+    0
+   ]
+  },
+  {
+   "k": 1089,
+   "n": 5,
+   "t": 1,
+   "safe": 3,
+   "level": 1,
+   "state": "採る",
+   "target": 3,
+   "answer": "ゆるやか",
+   "opener": "ささやか",
+   "marks": [
+    0,
+    0,
+    2,
+    2
+   ]
+  },
+  {
+   "k": 1115,
+   "n": 80,
+   "t": 10,
+   "safe": 5,
+   "level": 5,
+   "state": "採る",
+   "target": 4,
+   "answer": "ふちょう",
+   "opener": "しょばつ",
+   "marks": [
+    0,
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "k": 1136,
+   "n": 6,
+   "t": 2,
+   "safe": 3,
+   "level": 1,
+   "state": "採る",
+   "target": 3,
+   "answer": "もくげき",
+   "opener": "きのどく",
+   "marks": [
+    1,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "k": 1141,
+   "n": 67,
+   "t": 11,
+   "safe": 6,
+   "level": 5,
+   "state": "採る",
+   "target": 4,
+   "answer": "ふくせい",
+   "opener": "せんもん",
+   "marks": [
+    1,
     0,
     0,
     0
    ]
   },
   {
-   "k": 399,
-   "n": 111,
-   "t": null,
+   "k": 1162,
+   "n": 34,
+   "t": 12,
+   "safe": 7,
    "level": null,
-   "state": "範囲外",
-   "answer": "うぉーたー",
-   "opener": "じんじゃー",
+   "state": "保証なし",
+   "target": 4,
+   "answer": "えんそう",
+   "opener": "ふくそう",
    "marks": [
     0,
+    0,
+    2,
+    2
+   ]
+  },
+  {
+   "k": 1176,
+   "n": 34,
+   "t": 13,
+   "safe": 7,
+   "level": null,
+   "state": "保証なし",
+   "target": 4,
+   "answer": "たんとう",
+   "opener": "どうとく",
+   "marks": [
+    0,
+    1,
+    2,
+    0
+   ]
+  },
+  {
+   "k": 1192,
+   "n": 19,
+   "t": 1,
+   "safe": 4,
+   "level": 2,
+   "state": "採る",
+   "target": 3,
+   "answer": "いろあい",
+   "opener": "くろーん",
+   "marks": [
+    0,
+    2,
+    0,
+    0
+   ]
+  },
+  {
+   "k": 1213,
+   "n": 15,
+   "t": 1,
+   "safe": 3,
+   "level": 2,
+   "state": "採る",
+   "target": 3,
+   "answer": "うんちん",
+   "opener": "しょうち",
+   "marks": [
+    0,
+    0,
+    1,
+    1
+   ]
+  },
+  {
+   "k": 1251,
+   "n": 16,
+   "t": 2,
+   "safe": 4,
+   "level": 2,
+   "state": "採る",
+   "target": 4,
+   "answer": "あくしつ",
+   "opener": "しつぼう",
+   "marks": [
+    1,
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "k": 1260,
+   "n": 32,
+   "t": 5,
+   "safe": 6,
+   "level": 3,
+   "state": "採る",
+   "target": 4,
+   "answer": "いってい",
+   "opener": "しゃてい",
+   "marks": [
+    0,
+    0,
+    2,
+    2
+   ]
+  },
+  {
+   "k": 1295,
+   "n": 63,
+   "t": 7,
+   "safe": 6,
+   "level": 4,
+   "state": "採る",
+   "target": 4,
+   "answer": "ばいたい",
+   "opener": "すいてい",
+   "marks": [
+    0,
+    2,
+    0,
+    2
+   ]
+  },
+  {
+   "k": 1305,
+   "n": 4,
+   "t": 1,
+   "safe": 2,
+   "level": 1,
+   "state": "採る",
+   "target": 2,
+   "answer": "おんえあ",
+   "opener": "たいおん",
+   "marks": [
+    0,
+    0,
+    1,
+    1
+   ]
+  },
+  {
+   "k": 1317,
+   "n": 25,
+   "t": 1,
+   "safe": 4,
+   "level": 2,
+   "state": "採る",
+   "target": 3,
+   "answer": "くにぐに",
+   "opener": "くちこみ",
+   "marks": [
+    2,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "k": 1323,
+   "n": 24,
+   "t": 1,
+   "safe": 4,
+   "level": 2,
+   "state": "採る",
+   "target": 3,
+   "answer": "めいがら",
+   "opener": "めんきょ",
+   "marks": [
+    2,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "k": 1369,
+   "n": 9,
+   "t": 1,
+   "safe": 4,
+   "level": 1,
+   "state": "採る",
+   "target": 3,
+   "answer": "りょこう",
+   "opener": "きょうふ",
+   "marks": [
+    0,
+    2,
+    1,
+    0
+   ]
+  },
+  {
+   "k": 1372,
+   "n": 27,
+   "t": 5,
+   "safe": 4,
+   "level": 3,
+   "state": "採る",
+   "target": 3,
+   "answer": "だんじょ",
+   "opener": "りょうし",
+   "marks": [
+    0,
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "k": 1377,
+   "n": 57,
+   "t": 4,
+   "safe": 4,
+   "level": 3,
+   "state": "採る",
+   "target": 4,
+   "answer": "じゃんぼ",
+   "opener": "きんしん",
+   "marks": [
+    0,
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "k": 1419,
+   "n": 78,
+   "t": 7,
+   "safe": 8,
+   "level": null,
+   "state": "保証なし",
+   "target": 5,
+   "answer": "ほうじん",
+   "opener": "てんそう",
+   "marks": [
+    0,
+    1,
+    0,
+    1
+   ]
+  },
+  {
+   "k": 1448,
+   "n": 19,
+   "t": 2,
+   "safe": 4,
+   "level": 2,
+   "state": "採る",
+   "target": 4,
+   "answer": "ゆうはつ",
+   "opener": "しょゆう",
+   "marks": [
+    0,
+    0,
+    1,
+    1
+   ]
+  },
+  {
+   "k": 1452,
+   "n": 29,
+   "t": 5,
+   "safe": 5,
+   "level": 3,
+   "state": "採る",
+   "target": 4,
+   "answer": "ふういん",
+   "opener": "けいひん",
+   "marks": [
+    0,
+    1,
+    0,
+    2
+   ]
+  },
+  {
+   "k": 1499,
+   "n": 47,
+   "t": 4,
+   "safe": 5,
+   "level": 3,
+   "state": "採る",
+   "target": 4,
+   "answer": "だいざい",
+   "opener": "かいせい",
+   "marks": [
+    0,
+    2,
+    0,
+    2
+   ]
+  },
+  {
+   "k": 1520,
+   "n": 30,
+   "t": 4,
+   "safe": 4,
+   "level": 3,
+   "state": "採る",
+   "target": 3,
+   "answer": "がいでん",
+   "opener": "らくがき",
+   "marks": [
+    0,
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "k": 1523,
+   "n": 83,
+   "t": 12,
+   "safe": 6,
+   "level": 5,
+   "state": "採る",
+   "target": 4,
+   "answer": "たいへん",
+   "opener": "たとえば",
+   "marks": [
+    2,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "k": 1526,
+   "n": 78,
+   "t": 8,
+   "safe": 6,
+   "level": 4,
+   "state": "採る",
+   "target": 4,
+   "answer": "じんけん",
+   "opener": "けつあつ",
+   "marks": [
+    1,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "k": 1529,
+   "n": 27,
+   "t": 4,
+   "safe": 5,
+   "level": 3,
+   "state": "採る",
+   "target": 4,
+   "answer": "そっきん",
+   "opener": "げきだん",
+   "marks": [
+    0,
+    1,
+    0,
+    2
+   ]
+  },
+  {
+   "k": 1555,
+   "n": 60,
+   "t": 4,
+   "safe": 4,
+   "level": 3,
+   "state": "採る",
+   "target": 4,
+   "answer": "じゃんく",
+   "opener": "はんげん",
+   "marks": [
+    0,
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "k": 1558,
+   "n": 20,
+   "t": 2,
+   "safe": 4,
+   "level": 2,
+   "state": "採る",
+   "target": 4,
+   "answer": "てつがく",
+   "opener": "がくしゃ",
+   "marks": [
+    1,
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "k": 1568,
+   "n": 5,
+   "t": 1,
+   "safe": 2,
+   "level": 1,
+   "state": "採る",
+   "target": 2,
+   "answer": "いらすと",
+   "opener": "とーすと",
+   "marks": [
+    0,
+    0,
+    2,
+    2
+   ]
+  },
+  {
+   "k": 1590,
+   "n": 84,
+   "t": 10,
+   "safe": 8,
+   "level": null,
+   "state": "保証なし",
+   "target": 5,
+   "answer": "かいそう",
+   "opener": "どうめい",
+   "marks": [
+    0,
+    1,
+    0,
+    1
+   ]
+  },
+  {
+   "k": 1606,
+   "n": 82,
+   "t": 12,
+   "safe": 7,
+   "level": null,
+   "state": "保証なし",
+   "target": 5,
+   "answer": "だいよう",
+   "opener": "ぼうめい",
+   "marks": [
+    0,
+    1,
+    0,
+    1
+   ]
+  },
+  {
+   "k": 1710,
+   "n": 61,
+   "t": 12,
+   "safe": 7,
+   "level": null,
+   "state": "保証なし",
+   "target": 5,
+   "answer": "とういん",
+   "opener": "ごうこん",
+   "marks": [
+    0,
+    2,
+    0,
+    2
+   ]
+  },
+  {
+   "k": 1803,
+   "n": 35,
+   "t": 5,
+   "safe": 6,
+   "level": 3,
+   "state": "採る",
+   "target": 4,
+   "answer": "せんべつ",
+   "opener": "せいやく",
+   "marks": [
+    2,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "k": 1827,
+   "n": 57,
+   "t": 4,
+   "safe": 6,
+   "level": 3,
+   "state": "採る",
+   "target": 4,
+   "answer": "どうじつ",
+   "opener": "とれんど",
+   "marks": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "k": 1832,
+   "n": 20,
+   "t": 2,
+   "safe": 5,
+   "level": 2,
+   "state": "採る",
+   "target": 4,
+   "answer": "すとっぷ",
+   "opener": "ふっとう",
+   "marks": [
+    0,
+    1,
+    1,
+    0
+   ]
+  },
+  {
+   "k": 1849,
+   "n": 17,
+   "t": 2,
+   "safe": 3,
+   "level": 2,
+   "state": "採る",
+   "target": 3,
+   "answer": "せっかく",
+   "opener": "すいせん",
+   "marks": [
+    0,
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "k": 1902,
+   "n": 31,
+   "t": 7,
+   "safe": 4,
+   "level": 4,
+   "state": "採る",
+   "target": 3,
+   "answer": "ぶんだん",
+   "opener": "だいだい",
+   "marks": [
+    0,
+    0,
+    2,
+    0
+   ]
+  },
+  {
+   "k": 1920,
+   "n": 94,
+   "t": 12,
+   "safe": 8,
+   "level": null,
+   "state": "保証なし",
+   "target": 5,
+   "answer": "なんせい",
+   "opener": "けんかい",
+   "marks": [
+    0,
+    2,
+    0,
+    2
+   ]
+  },
+  {
+   "k": 1921,
+   "n": 21,
+   "t": 5,
+   "safe": 5,
+   "level": 3,
+   "state": "採る",
+   "target": 4,
+   "answer": "めんせき",
+   "opener": "せんかん",
+   "marks": [
+    1,
+    2,
+    0,
+    0
+   ]
+  },
+  {
+   "k": 1944,
+   "n": 30,
+   "t": 7,
+   "safe": 5,
+   "level": 4,
+   "state": "採る",
+   "target": 4,
+   "answer": "たんぺん",
+   "opener": "たいきょ",
+   "marks": [
+    2,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "k": 1956,
+   "n": 47,
+   "t": 5,
+   "safe": 4,
+   "level": 3,
+   "state": "採る",
+   "target": 4,
+   "answer": "ひょうい",
+   "opener": "おひろめ",
+   "marks": [
+    0,
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "k": 2074,
+   "n": 19,
+   "t": 2,
+   "safe": 4,
+   "level": 2,
+   "state": "採る",
+   "target": 4,
+   "answer": "きょだい",
+   "opener": "せいだい",
+   "marks": [
+    0,
+    0,
+    2,
+    2
+   ]
+  },
+  {
+   "k": 2087,
+   "n": 59,
+   "t": 4,
+   "safe": 4,
+   "level": 3,
+   "state": "採る",
+   "target": 4,
+   "answer": "じゃんぷ",
+   "opener": "はんてん",
+   "marks": [
+    0,
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "k": 2118,
+   "n": 12,
+   "t": 1,
+   "safe": 3,
+   "level": 2,
+   "state": "採る",
+   "target": 3,
+   "answer": "けしょう",
+   "opener": "けいけん",
+   "marks": [
+    2,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "k": 2153,
+   "n": 85,
+   "t": 12,
+   "safe": 8,
+   "level": null,
+   "state": "保証なし",
+   "target": 6,
+   "answer": "べんとう",
+   "opener": "せんこう",
+   "marks": [
+    0,
+    2,
+    0,
+    2
+   ]
+  },
+  {
+   "k": 2158,
+   "n": 48,
+   "t": 8,
+   "safe": 5,
+   "level": 4,
+   "state": "採る",
+   "target": 4,
+   "answer": "せいみつ",
+   "opener": "けっせん",
+   "marks": [
+    0,
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "k": 2175,
+   "n": 4,
+   "t": 2,
+   "safe": 2,
+   "level": 1,
+   "state": "採る",
+   "target": 2,
+   "answer": "くりーん",
+   "opener": "しりょく",
+   "marks": [
+    0,
+    2,
+    0,
+    1
+   ]
+  },
+  {
+   "k": 2200,
+   "n": 51,
+   "t": 5,
+   "safe": 6,
+   "level": 3,
+   "state": "採る",
+   "target": 4,
+   "answer": "しんせき",
+   "opener": "せかんど",
+   "marks": [
+    1,
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "k": 2234,
+   "n": 25,
+   "t": 8,
+   "safe": 5,
+   "level": 4,
+   "state": "採る",
+   "target": 4,
+   "answer": "とうざい",
+   "opener": "せんとう",
+   "marks": [
+    0,
+    0,
+    1,
+    1
+   ]
+  },
+  {
+   "k": 2238,
+   "n": 15,
+   "t": 1,
+   "safe": 4,
+   "level": 2,
+   "state": "採る",
+   "target": 3,
+   "answer": "けっさく",
+   "opener": "びっくり",
+   "marks": [
+    0,
+    2,
+    1,
+    0
+   ]
+  },
+  {
+   "k": 2297,
+   "n": 12,
+   "t": 1,
+   "safe": 4,
+   "level": 2,
+   "state": "採る",
+   "target": 3,
+   "answer": "そしょう",
+   "opener": "がいそう",
+   "marks": [
+    0,
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "k": 2346,
+   "n": 23,
+   "t": 2,
+   "safe": 4,
+   "level": 2,
+   "state": "採る",
+   "target": 3,
+   "answer": "とうしょ",
+   "opener": "しゃこう",
+   "marks": [
+    1,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "k": 2348,
+   "n": 7,
+   "t": 2,
+   "safe": 3,
+   "level": 1,
+   "state": "採る",
+   "target": 3,
+   "answer": "しつれい",
+   "opener": "ほんしつ",
+   "marks": [
+    0,
+    0,
+    1,
+    1
+   ]
+  },
+  {
+   "k": 2351,
+   "n": 4,
+   "t": 1,
+   "safe": 2,
+   "level": 1,
+   "state": "採る",
+   "target": 2,
+   "answer": "とりけし",
+   "opener": "はんけい",
+   "marks": [
+    0,
+    0,
+    2,
+    0
+   ]
+  },
+  {
+   "k": 2383,
+   "n": 8,
+   "t": 2,
+   "safe": 4,
+   "level": 1,
+   "state": "採る",
+   "target": 3,
+   "answer": "いわかん",
+   "opener": "だんかい",
+   "marks": [
+    0,
+    1,
+    2,
+    1
+   ]
+  },
+  {
+   "k": 2390,
+   "n": 20,
+   "t": 4,
+   "safe": 4,
+   "level": 3,
+   "state": "採る",
+   "target": 3,
+   "answer": "げんかく",
+   "opener": "げんぶつ",
+   "marks": [
+    2,
+    2,
+    0,
+    0
+   ]
+  },
+  {
+   "k": 2404,
+   "n": 26,
+   "t": 8,
+   "safe": 5,
+   "level": 4,
+   "state": "採る",
+   "target": 4,
+   "answer": "ほんけん",
+   "opener": "はいけい",
+   "marks": [
+    0,
+    0,
+    2,
+    0
+   ]
+  },
+  {
+   "k": 2407,
+   "n": 25,
+   "t": 2,
+   "safe": 4,
+   "level": 2,
+   "state": "採る",
+   "target": 4,
+   "answer": "ぷろせす",
+   "opener": "すたんす",
+   "marks": [
     0,
     0,
     0,
     2
+   ]
+  },
+  {
+   "k": 2418,
+   "n": 52,
+   "t": 8,
+   "safe": 5,
+   "level": 4,
+   "state": "採る",
+   "target": 4,
+   "answer": "くうこう",
+   "opener": "ろうどう",
+   "marks": [
+    0,
+    2,
+    0,
+    2
+   ]
+  },
+  {
+   "k": 2422,
+   "n": 30,
+   "t": 7,
+   "safe": 6,
+   "level": 4,
+   "state": "採る",
+   "target": 4,
+   "answer": "せんしゃ",
+   "opener": "しんらい",
+   "marks": [
+    1,
+    2,
+    0,
+    0
+   ]
+  },
+  {
+   "k": 2430,
+   "n": 25,
+   "t": 1,
+   "safe": 4,
+   "level": 2,
+   "state": "採る",
+   "target": 3,
+   "answer": "くろまく",
+   "opener": "くるしみ",
+   "marks": [
+    2,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "k": 2525,
+   "n": 32,
+   "t": 10,
+   "safe": 6,
+   "level": 5,
+   "state": "採る",
+   "target": 4,
+   "answer": "えんせん",
+   "opener": "せんこう",
+   "marks": [
+    1,
+    2,
+    0,
+    0
+   ]
+  },
+  {
+   "k": 2558,
+   "n": 41,
+   "t": 7,
+   "safe": 5,
+   "level": 4,
+   "state": "採る",
+   "target": 4,
+   "answer": "ひりょう",
+   "opener": "ししょう",
+   "marks": [
+    0,
+    0,
+    2,
+    2
+   ]
+  },
+  {
+   "k": 2567,
+   "n": 4,
+   "t": 2,
+   "safe": 2,
+   "level": 1,
+   "state": "採る",
+   "target": 2,
+   "answer": "ふうとう",
+   "opener": "ふらっと",
+   "marks": [
+    2,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "k": 2572,
+   "n": 8,
+   "t": 2,
+   "safe": 3,
+   "level": 1,
+   "state": "採る",
+   "target": 3,
+   "answer": "のうはう",
+   "opener": "のんびり",
+   "marks": [
+    2,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "k": 2659,
+   "n": 51,
+   "t": 5,
+   "safe": 7,
+   "level": null,
+   "state": "保証なし",
+   "target": 5,
+   "answer": "せんぷく",
+   "opener": "はんがく",
+   "marks": [
+    0,
+    2,
+    0,
+    2
+   ]
+  },
+  {
+   "k": 2673,
+   "n": 20,
+   "t": 1,
+   "safe": 3,
+   "level": 2,
+   "state": "採る",
+   "target": 3,
+   "answer": "おそらく",
+   "opener": "そうてい",
+   "marks": [
+    1,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "k": 2708,
+   "n": 66,
+   "t": 13,
+   "safe": 6,
+   "level": 5,
+   "state": "採る",
+   "target": 4,
+   "answer": "ふしょう",
+   "opener": "そうしゃ",
+   "marks": [
+    0,
+    1,
+    1,
+    0
+   ]
+  },
+  {
+   "k": 2763,
+   "n": 44,
+   "t": 7,
+   "safe": 5,
+   "level": 4,
+   "state": "採る",
+   "target": 4,
+   "answer": "のうこう",
+   "opener": "ほうどう",
+   "marks": [
+    0,
+    2,
+    0,
+    2
+   ]
+  },
+  {
+   "k": 2806,
+   "n": 4,
+   "t": 1,
+   "safe": 2,
+   "level": 1,
+   "state": "採る",
+   "target": 2,
+   "answer": "とちゅう",
+   "opener": "とうせい",
+   "marks": [
+    2,
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "k": 2845,
+   "n": 50,
+   "t": 14,
+   "safe": 7,
+   "level": null,
+   "state": "保証なし",
+   "target": 5,
+   "answer": "かいがん",
+   "opener": "かいさつ",
+   "marks": [
+    2,
+    2,
+    0,
+    0
+   ]
+  },
+  {
+   "k": 2863,
+   "n": 27,
+   "t": 7,
+   "safe": 5,
+   "level": 4,
+   "state": "採る",
+   "target": 4,
+   "answer": "けいとう",
+   "opener": "ほんとう",
+   "marks": [
+    0,
+    0,
+    2,
+    2
+   ]
+  },
+  {
+   "k": 2884,
+   "n": 36,
+   "t": 4,
+   "safe": 5,
+   "level": 3,
+   "state": "採る",
+   "target": 4,
+   "answer": "みょうじ",
+   "opener": "べんじょ",
+   "marks": [
+    0,
+    0,
+    1,
+    1
+   ]
+  },
+  {
+   "k": 2909,
+   "n": 24,
+   "t": 5,
+   "safe": 5,
+   "level": 3,
+   "state": "採る",
+   "target": 4,
+   "answer": "かんかく",
+   "opener": "かいぜん",
+   "marks": [
+    2,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "k": 2942,
+   "n": 59,
+   "t": 16,
+   "safe": 8,
+   "level": null,
+   "state": "保証なし",
+   "target": 5,
+   "answer": "こうはん",
+   "opener": "こうもく",
+   "marks": [
+    2,
+    2,
+    0,
+    0
+   ]
+  },
+  {
+   "k": 2964,
+   "n": 20,
+   "t": 2,
+   "safe": 5,
+   "level": 2,
+   "state": "採る",
+   "target": 3,
+   "answer": "ふんいき",
+   "opener": "せんだい",
+   "marks": [
+    0,
+    2,
+    0,
+    1
+   ]
+  },
+  {
+   "k": 3042,
+   "n": 15,
+   "t": 1,
+   "safe": 4,
+   "level": 2,
+   "state": "採る",
+   "target": 3,
+   "answer": "おしゃれ",
+   "opener": "どくしゃ",
+   "marks": [
+    0,
+    0,
+    1,
+    1
+   ]
+  },
+  {
+   "k": 3068,
+   "n": 61,
+   "t": 7,
+   "safe": 8,
+   "level": null,
+   "state": "保証なし",
+   "target": 5,
+   "answer": "ほうしん",
+   "opener": "こうかん",
+   "marks": [
+    0,
+    2,
+    0,
+    2
+   ]
+  },
+  {
+   "k": 3102,
+   "n": 33,
+   "t": 5,
+   "safe": 6,
+   "level": 3,
+   "state": "採る",
+   "target": 4,
+   "answer": "こくさい",
+   "opener": "やくいん",
+   "marks": [
+    0,
+    2,
+    1,
+    0
+   ]
+  },
+  {
+   "k": 3123,
+   "n": 38,
+   "t": 13,
+   "safe": 7,
+   "level": null,
+   "state": "保証なし",
+   "target": 4,
+   "answer": "ふんそう",
+   "opener": "ほっそく",
+   "marks": [
+    0,
+    0,
+    2,
+    0
+   ]
+  },
+  {
+   "k": 3124,
+   "n": 94,
+   "t": 10,
+   "safe": 7,
+   "level": null,
+   "state": "保証なし",
+   "target": 4,
+   "answer": "ぞくせい",
+   "opener": "こくさん",
+   "marks": [
+    0,
+    2,
+    0,
+    0
+   ]
+  },
+  {
+   "k": 3166,
+   "n": 40,
+   "t": 5,
+   "safe": 6,
+   "level": 3,
+   "state": "採る",
+   "target": 4,
+   "answer": "とうけつ",
+   "opener": "れっとう",
+   "marks": [
+    0,
+    0,
+    1,
+    1
+   ]
+  },
+  {
+   "k": 3181,
+   "n": 81,
+   "t": 16,
+   "safe": 8,
+   "level": null,
+   "state": "保証なし",
+   "target": 5,
+   "answer": "こうばん",
+   "opener": "ほんすう",
+   "marks": [
+    0,
+    1,
+    0,
+    1
+   ]
+  },
+  {
+   "k": 3294,
+   "n": 7,
+   "t": 1,
+   "safe": 3,
+   "level": 1,
+   "state": "採る",
+   "target": 3,
+   "answer": "むりやり",
+   "opener": "むしょく",
+   "marks": [
+    2,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "k": 3328,
+   "n": 23,
+   "t": 2,
+   "safe": 4,
+   "level": 2,
+   "state": "採る",
+   "target": 3,
+   "answer": "ばくはつ",
+   "opener": "らいばる",
+   "marks": [
+    0,
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "k": 3347,
+   "n": 27,
+   "t": 5,
+   "safe": 4,
+   "level": 3,
+   "state": "採る",
+   "target": 4,
+   "answer": "しゅたい",
+   "opener": "しきゅう",
+   "marks": [
+    2,
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "k": 3423,
+   "n": 6,
+   "t": 1,
+   "safe": 3,
+   "level": 1,
+   "state": "採る",
+   "target": 3,
+   "answer": "たましい",
+   "opener": "すいたい",
+   "marks": [
+    0,
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "k": 3437,
+   "n": 34,
+   "t": 14,
+   "safe": 7,
+   "level": null,
+   "state": "保証なし",
+   "target": 5,
+   "answer": "かいさん",
+   "opener": "りょかん",
+   "marks": [
+    0,
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "k": 3440,
+   "n": 6,
+   "t": 1,
+   "safe": 2,
+   "level": 1,
+   "state": "採る",
+   "target": 2,
+   "answer": "ふかけつ",
+   "opener": "かみのけ",
+   "marks": [
+    1,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "k": 3444,
+   "n": 15,
+   "t": 1,
+   "safe": 3,
+   "level": 2,
+   "state": "採る",
+   "target": 3,
+   "answer": "めいぶつ",
+   "opener": "しょめい",
+   "marks": [
+    0,
+    0,
+    1,
+    1
+   ]
+  },
+  {
+   "k": 3466,
+   "n": 54,
+   "t": 4,
+   "safe": 5,
+   "level": 3,
+   "state": "採る",
+   "target": 4,
+   "answer": "しょっき",
+   "opener": "かっこう",
+   "marks": [
+    0,
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "k": 3491,
+   "n": 79,
+   "t": 8,
+   "safe": 7,
+   "level": null,
+   "state": "保証なし",
+   "target": 5,
+   "answer": "とうめい",
+   "opener": "かいすう",
+   "marks": [
+    0,
+    1,
+    0,
+    1
+   ]
+  },
+  {
+   "k": 3495,
+   "n": 96,
+   "t": 12,
+   "safe": 8,
+   "level": null,
+   "state": "保証なし",
+   "target": 6,
+   "answer": "れんそう",
+   "opener": "しんくう",
+   "marks": [
+    0,
+    2,
+    0,
+    2
+   ]
+  },
+  {
+   "k": 3535,
+   "n": 5,
+   "t": 1,
+   "safe": 2,
+   "level": 1,
+   "state": "採る",
+   "target": 2,
+   "answer": "ぜいたく",
+   "opener": "ぜいせい",
+   "marks": [
+    2,
+    2,
+    0,
+    0
+   ]
+  },
+  {
+   "k": 3548,
+   "n": 7,
+   "t": 2,
+   "safe": 3,
+   "level": 1,
+   "state": "採る",
+   "target": 3,
+   "answer": "おこさん",
+   "opener": "にこにこ",
+   "marks": [
+    0,
+    2,
+    0,
+    0
+   ]
+  },
+  {
+   "k": 3558,
+   "n": 18,
+   "t": 2,
+   "safe": 3,
+   "level": 2,
+   "state": "採る",
+   "target": 3,
+   "answer": "きょうい",
+   "opener": "けいれき",
+   "marks": [
+    0,
+    1,
+    0,
+    1
+   ]
+  },
+  {
+   "k": 3570,
+   "n": 40,
+   "t": 7,
+   "safe": 5,
+   "level": 4,
+   "state": "採る",
+   "target": 4,
+   "answer": "ふりょう",
+   "opener": "しょほう",
+   "marks": [
+    0,
+    1,
+    0,
+    2
+   ]
+  },
+  {
+   "k": 3571,
+   "n": 4,
+   "t": 1,
+   "safe": 2,
+   "level": 1,
+   "state": "採る",
+   "target": 2,
+   "answer": "すぴーち",
+   "opener": "ちゅーぶ",
+   "marks": [
+    1,
+    0,
+    2,
+    0
+   ]
+  },
+  {
+   "k": 3613,
+   "n": 59,
+   "t": 12,
+   "safe": 7,
+   "level": null,
+   "state": "保証なし",
+   "target": 4,
+   "answer": "たいだん",
+   "opener": "すたんど",
+   "marks": [
+    0,
+    1,
+    1,
+    0
+   ]
+  },
+  {
+   "k": 3632,
+   "n": 55,
+   "t": 7,
+   "safe": 5,
+   "level": 4,
+   "state": "採る",
+   "target": 4,
+   "answer": "ぜんこく",
+   "opener": "こうどう",
+   "marks": [
+    1,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "k": 3691,
+   "n": 67,
+   "t": 17,
+   "safe": 8,
+   "level": null,
+   "state": "保証なし",
+   "target": 5,
+   "answer": "こうげい",
+   "opener": "こうしゃ",
+   "marks": [
+    2,
+    2,
+    0,
+    0
+   ]
+  },
+  {
+   "k": 3712,
+   "n": 15,
+   "t": 1,
+   "safe": 4,
+   "level": 2,
+   "state": "採る",
+   "target": 3,
+   "answer": "おおもの",
+   "opener": "かおいろ",
+   "marks": [
+    0,
+    2,
+    0,
+    0
+   ]
+  },
+  {
+   "k": 3738,
+   "n": 8,
+   "t": 2,
+   "safe": 3,
+   "level": 1,
+   "state": "採る",
+   "target": 3,
+   "answer": "しっくり",
+   "opener": "しりーず",
+   "marks": [
+    2,
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "k": 3748,
+   "n": 16,
+   "t": 2,
+   "safe": 5,
+   "level": 2,
+   "state": "採る",
+   "target": 4,
+   "answer": "かんげい",
+   "opener": "えんげき",
+   "marks": [
+    0,
+    2,
+    2,
+    0
+   ]
+  },
+  {
+   "k": 3752,
+   "n": 22,
+   "t": 2,
+   "safe": 3,
+   "level": 2,
+   "state": "採る",
+   "target": 3,
+   "answer": "ちゅーぶ",
+   "opener": "どんぶり",
+   "marks": [
+    0,
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "k": 3758,
+   "n": 58,
+   "t": 8,
+   "safe": 6,
+   "level": 4,
+   "state": "採る",
+   "target": 4,
+   "answer": "ていいん",
+   "opener": "てつがく",
+   "marks": [
+    2,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "k": 3760,
+   "n": 53,
+   "t": 7,
+   "safe": 5,
+   "level": 4,
+   "state": "採る",
+   "target": 4,
+   "answer": "じょうき",
+   "opener": "しょだい",
+   "marks": [
+    0,
+    2,
+    0,
+    0
+   ]
+  },
+  {
+   "k": 3848,
+   "n": 5,
+   "t": 1,
+   "safe": 2,
+   "level": 1,
+   "state": "採る",
+   "target": 2,
+   "answer": "ひきだし",
+   "opener": "しょうひ",
+   "marks": [
+    1,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "k": 3849,
+   "n": 13,
+   "t": 1,
+   "safe": 5,
+   "level": 2,
+   "state": "採る",
+   "target": 3,
+   "answer": "かおいろ",
+   "opener": "かいとう",
+   "marks": [
+    2,
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "k": 3923,
+   "n": 22,
+   "t": 1,
+   "safe": 4,
+   "level": 2,
+   "state": "採る",
+   "target": 3,
+   "answer": "みならい",
+   "opener": "ふらいと",
+   "marks": [
+    0,
+    1,
+    1,
+    0
+   ]
+  },
+  {
+   "k": 3945,
+   "n": 59,
+   "t": 4,
+   "safe": 6,
+   "level": 3,
+   "state": "採る",
+   "target": 4,
+   "answer": "れんけつ",
+   "opener": "えんぜつ",
+   "marks": [
+    0,
+    2,
+    0,
+    2
+   ]
+  },
+  {
+   "k": 4013,
+   "n": 24,
+   "t": 2,
+   "safe": 4,
+   "level": 2,
+   "state": "採る",
+   "target": 3,
+   "answer": "おおあめ",
+   "opener": "めいかく",
+   "marks": [
+    1,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "k": 4019,
+   "n": 23,
+   "t": 2,
+   "safe": 3,
+   "level": 2,
+   "state": "採る",
+   "target": 3,
+   "answer": "ぎゃっぷ",
+   "opener": "ちょしゃ",
+   "marks": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "k": 4035,
+   "n": 21,
+   "t": 2,
+   "safe": 3,
+   "level": 2,
+   "state": "採る",
+   "target": 3,
+   "answer": "なんかい",
+   "opener": "ながらく",
+   "marks": [
+    2,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "k": 4061,
+   "n": 5,
+   "t": 1,
+   "safe": 2,
+   "level": 1,
+   "state": "採る",
+   "target": 2,
+   "answer": "ありばい",
+   "opener": "かんばい",
+   "marks": [
+    0,
+    0,
+    2,
+    2
+   ]
+  },
+  {
+   "k": 4063,
+   "n": 4,
+   "t": 2,
+   "safe": 2,
+   "level": 1,
+   "state": "採る",
+   "target": 2,
+   "answer": "さいくる",
+   "opener": "けいかく",
+   "marks": [
+    0,
+    2,
+    0,
+    1
+   ]
+  },
+  {
+   "k": 4161,
+   "n": 33,
+   "t": 5,
+   "safe": 6,
+   "level": 3,
+   "state": "採る",
+   "target": 4,
+   "answer": "ごういん",
+   "opener": "すいぶん",
+   "marks": [
+    0,
+    1,
+    0,
+    2
+   ]
+  },
+  {
+   "k": 4163,
+   "n": 14,
+   "t": 2,
+   "safe": 4,
+   "level": 2,
+   "state": "採る",
+   "target": 3,
+   "answer": "かくてる",
+   "opener": "かんこく",
+   "marks": [
+    2,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "k": 4192,
+   "n": 24,
+   "t": 1,
+   "safe": 3,
+   "level": 2,
+   "state": "採る",
+   "target": 3,
+   "answer": "しょうご",
+   "opener": "ものごと",
+   "marks": [
+    0,
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "k": 4196,
+   "n": 63,
+   "t": 12,
+   "safe": 6,
+   "level": 5,
+   "state": "採る",
+   "target": 4,
+   "answer": "そしょう",
+   "opener": "じむしょ",
+   "marks": [
+    0,
+    0,
+    1,
+    1
+   ]
+  },
+  {
+   "k": 4200,
+   "n": 17,
+   "t": 1,
+   "safe": 4,
+   "level": 2,
+   "state": "採る",
+   "target": 3,
+   "answer": "でじたる",
+   "opener": "ほじゅう",
+   "marks": [
+    0,
+    2,
+    0,
+    0
+   ]
+  },
+  {
+   "k": 4201,
+   "n": 14,
+   "t": 1,
+   "safe": 3,
+   "level": 2,
+   "state": "採る",
+   "target": 3,
+   "answer": "うんちん",
+   "opener": "ちゃんす",
+   "marks": [
+    1,
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "k": 4308,
+   "n": 47,
+   "t": 4,
+   "safe": 6,
+   "level": 3,
+   "state": "採る",
+   "target": 4,
+   "answer": "せいそく",
+   "opener": "せかんど",
+   "marks": [
+    2,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "k": 4323,
+   "n": 89,
+   "t": 16,
+   "safe": 8,
+   "level": null,
+   "state": "保証なし",
+   "target": 4,
+   "answer": "こうふん",
+   "opener": "がいこく",
+   "marks": [
+    0,
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "k": 4375,
+   "n": 85,
+   "t": 10,
+   "safe": 7,
+   "level": null,
+   "state": "保証なし",
+   "target": 5,
+   "answer": "けいこう",
+   "opener": "よういく",
+   "marks": [
+    0,
+    1,
+    1,
+    0
+   ]
+  },
+  {
+   "k": 4380,
+   "n": 41,
+   "t": 4,
+   "safe": 5,
+   "level": 3,
+   "state": "採る",
+   "target": 4,
+   "answer": "しょくじ",
+   "opener": "こしょう",
+   "marks": [
+    0,
+    1,
+    1,
+    0
+   ]
+  },
+  {
+   "k": 4425,
+   "n": 9,
+   "t": 1,
+   "safe": 3,
+   "level": 1,
+   "state": "採る",
+   "target": 3,
+   "answer": "まいばん",
+   "opener": "まいかい",
+   "marks": [
+    2,
+    2,
+    0,
+    0
+   ]
+  },
+  {
+   "k": 4427,
+   "n": 12,
+   "t": 1,
+   "safe": 4,
+   "level": 2,
+   "state": "採る",
+   "target": 3,
+   "answer": "おおかみ",
+   "opener": "おおもの",
+   "marks": [
+    2,
+    2,
+    0,
+    0
+   ]
+  },
+  {
+   "k": 4447,
+   "n": 14,
+   "t": 1,
+   "safe": 4,
+   "level": 2,
+   "state": "採る",
+   "target": 3,
+   "answer": "しゅっか",
+   "opener": "あざやか",
+   "marks": [
+    0,
+    0,
+    0,
+    2
+   ]
+  },
+  {
+   "k": 4491,
+   "n": 35,
+   "t": 13,
+   "safe": 6,
+   "level": 5,
+   "state": "採る",
+   "target": 4,
+   "answer": "はんたい",
+   "opener": "たいとう",
+   "marks": [
+    1,
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "k": 4511,
+   "n": 57,
+   "t": 4,
+   "safe": 5,
+   "level": 3,
+   "state": "採る",
+   "target": 4,
+   "answer": "わーるど",
+   "opener": "ちぇーん",
+   "marks": [
+    0,
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "k": 4523,
+   "n": 27,
+   "t": 7,
+   "safe": 5,
+   "level": 4,
+   "state": "採る",
+   "target": 4,
+   "answer": "どうとう",
+   "opener": "なんとう",
+   "marks": [
+    0,
+    0,
+    2,
+    2
+   ]
+  },
+  {
+   "k": 4547,
+   "n": 4,
+   "t": 1,
+   "safe": 2,
+   "level": 1,
+   "state": "採る",
+   "target": 2,
+   "answer": "しぐなる",
+   "opener": "ないしょ",
+   "marks": [
+    1,
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "k": 4575,
+   "n": 69,
+   "t": 14,
+   "safe": 6,
+   "level": 5,
+   "state": "採る",
+   "target": 4,
+   "answer": "むしょう",
+   "opener": "おうしつ",
+   "marks": [
+    0,
+    1,
+    1,
+    0
+   ]
+  },
+  {
+   "k": 4668,
+   "n": 34,
+   "t": 4,
+   "safe": 4,
+   "level": 3,
+   "state": "採る",
+   "target": 3,
+   "answer": "まんざい",
+   "opener": "まっくら",
+   "marks": [
+    2,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "k": 4728,
+   "n": 23,
+   "t": 2,
+   "safe": 5,
+   "level": 2,
+   "state": "採る",
+   "target": 4,
+   "answer": "まいとし",
+   "opener": "とくめい",
+   "marks": [
+    1,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "k": 4733,
+   "n": 4,
+   "t": 2,
+   "safe": 2,
+   "level": 1,
+   "state": "採る",
+   "target": 2,
+   "answer": "いめーじ",
+   "opener": "じゅーす",
+   "marks": [
+    1,
+    0,
+    2,
+    0
+   ]
+  },
+  {
+   "k": 4764,
+   "n": 44,
+   "t": 10,
+   "safe": 6,
+   "level": 5,
+   "state": "採る",
+   "target": 4,
+   "answer": "しんかい",
+   "opener": "ねっしん",
+   "marks": [
+    0,
+    0,
+    1,
+    1
+   ]
+  },
+  {
+   "k": 4775,
+   "n": 7,
+   "t": 1,
+   "safe": 3,
+   "level": 1,
+   "state": "採る",
+   "target": 3,
+   "answer": "こっそり",
+   "opener": "とりこみ",
+   "marks": [
+    0,
+    1,
+    1,
+    0
+   ]
+  },
+  {
+   "k": 4790,
+   "n": 21,
+   "t": 4,
+   "safe": 5,
+   "level": 3,
+   "state": "採る",
+   "target": 4,
+   "answer": "ぶんせき",
+   "opener": "じんせい",
+   "marks": [
+    0,
+    2,
+    2,
+    0
+   ]
+  },
+  {
+   "k": 4795,
+   "n": 7,
+   "t": 1,
+   "safe": 3,
+   "level": 1,
+   "state": "採る",
+   "target": 2,
+   "answer": "かべがみ",
+   "opener": "べつじん",
+   "marks": [
+    1,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "k": 4808,
+   "n": 62,
+   "t": 13,
+   "safe": 7,
+   "level": null,
+   "state": "保証なし",
+   "target": 4,
+   "answer": "ふんとう",
+   "opener": "かくとく",
+   "marks": [
+    0,
+    0,
+    2,
+    0
+   ]
+  },
+  {
+   "k": 4848,
+   "n": 45,
+   "t": 7,
+   "safe": 5,
+   "level": 4,
+   "state": "採る",
+   "target": 4,
+   "answer": "かんこく",
+   "opener": "こうえい",
+   "marks": [
+    1,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "k": 5006,
+   "n": 79,
+   "t": 11,
+   "safe": 6,
+   "level": 5,
+   "state": "採る",
+   "target": 5,
+   "answer": "ぜいせい",
+   "opener": "いみあい",
+   "marks": [
+    1,
+    0,
+    0,
+    2
+   ]
+  },
+  {
+   "k": 5020,
+   "n": 23,
+   "t": 1,
+   "safe": 4,
+   "level": 2,
+   "state": "採る",
+   "target": 3,
+   "answer": "そこそこ",
+   "opener": "ほうそう",
+   "marks": [
+    0,
+    0,
+    2,
+    0
+   ]
+  },
+  {
+   "k": 5037,
+   "n": 76,
+   "t": 11,
+   "safe": 6,
+   "level": 5,
+   "state": "採る",
+   "target": 4,
+   "answer": "しょうひ",
+   "opener": "きょねん",
+   "marks": [
+    0,
+    2,
+    0,
+    0
+   ]
+  },
+  {
+   "k": 5045,
+   "n": 99,
+   "t": 11,
+   "safe": 8,
+   "level": null,
+   "state": "保証なし",
+   "target": 5,
+   "answer": "せいけん",
+   "opener": "たいだん",
+   "marks": [
+    0,
+    2,
+    0,
+    2
+   ]
+  },
+  {
+   "k": 5117,
+   "n": 6,
+   "t": 1,
+   "safe": 3,
+   "level": 1,
+   "state": "採る",
+   "target": 3,
+   "answer": "めいもく",
+   "opener": "こくもつ",
+   "marks": [
+    0,
+    1,
+    2,
+    0
+   ]
+  },
+  {
+   "k": 5169,
+   "n": 15,
+   "t": 2,
+   "safe": 4,
+   "level": 2,
+   "state": "採る",
+   "target": 3,
+   "answer": "きょてん",
+   "opener": "てんとう",
+   "marks": [
+    1,
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "k": 5172,
+   "n": 25,
+   "t": 7,
+   "safe": 4,
+   "level": 4,
+   "state": "採る",
+   "target": 4,
+   "answer": "けいえい",
+   "opener": "けいとう",
+   "marks": [
+    2,
+    2,
+    0,
+    0
+   ]
+  },
+  {
+   "k": 5261,
+   "n": 18,
+   "t": 1,
+   "safe": 4,
+   "level": 2,
+   "state": "採る",
+   "target": 3,
+   "answer": "けいれき",
+   "opener": "いしがき",
+   "marks": [
+    1,
+    0,
+    0,
+    2
+   ]
+  },
+  {
+   "k": 5299,
+   "n": 56,
+   "t": 7,
+   "safe": 6,
+   "level": 4,
+   "state": "採る",
+   "target": 4,
+   "answer": "たりょう",
+   "opener": "ふりーず",
+   "marks": [
+    0,
+    2,
+    0,
+    0
+   ]
+  },
+  {
+   "k": 5321,
+   "n": 24,
+   "t": 4,
+   "safe": 4,
+   "level": 3,
+   "state": "採る",
+   "target": 4,
+   "answer": "しゅぞく",
+   "opener": "しゅのう",
+   "marks": [
+    2,
+    2,
+    0,
+    0
+   ]
+  },
+  {
+   "k": 5344,
+   "n": 17,
+   "t": 2,
+   "safe": 4,
+   "level": 2,
+   "state": "採る",
+   "target": 3,
+   "answer": "すらいむ",
+   "opener": "ほんらい",
+   "marks": [
+    0,
+    0,
+    1,
+    1
+   ]
+  },
+  {
+   "k": 5350,
+   "n": 92,
+   "t": 13,
+   "safe": 8,
+   "level": null,
+   "state": "保証なし",
+   "target": 6,
+   "answer": "けんとう",
+   "opener": "こうおん",
+   "marks": [
+    0,
+    1,
+    0,
+    1
+   ]
+  },
+  {
+   "k": 5365,
+   "n": 57,
+   "t": 10,
+   "safe": 6,
+   "level": 5,
+   "state": "採る",
+   "target": 4,
+   "answer": "あっとう",
+   "opener": "ぴすとん",
+   "marks": [
+    0,
+    0,
+    2,
+    0
+   ]
+  },
+  {
+   "k": 5371,
+   "n": 95,
+   "t": 10,
+   "safe": 7,
+   "level": null,
+   "state": "保証なし",
+   "target": 5,
+   "answer": "すいこう",
+   "opener": "うらない",
+   "marks": [
+    1,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "k": 5387,
+   "n": 80,
+   "t": 11,
+   "safe": 6,
+   "level": 5,
+   "state": "採る",
+   "target": 5,
+   "answer": "かいせい",
+   "opener": "いんぺい",
+   "marks": [
+    1,
+    0,
+    0,
+    2
+   ]
+  },
+  {
+   "k": 5453,
+   "n": 8,
+   "t": 2,
+   "safe": 3,
+   "level": 1,
+   "state": "採る",
+   "target": 3,
+   "answer": "こんてい",
+   "opener": "こうれい",
+   "marks": [
+    2,
+    0,
+    0,
+    2
+   ]
+  },
+  {
+   "k": 5490,
+   "n": 27,
+   "t": 5,
+   "safe": 5,
+   "level": 3,
+   "state": "採る",
+   "target": 4,
+   "answer": "しゅだい",
+   "opener": "たいしん",
+   "marks": [
+    0,
+    1,
+    1,
+    0
+   ]
+  },
+  {
+   "k": 5497,
+   "n": 35,
+   "t": 12,
+   "safe": 6,
+   "level": 5,
+   "state": "採る",
+   "target": 4,
+   "answer": "せんせん",
+   "opener": "せんこう",
+   "marks": [
+    2,
+    2,
+    0,
+    0
+   ]
+  },
+  {
+   "k": 5558,
+   "n": 17,
+   "t": 2,
+   "safe": 5,
+   "level": 2,
+   "state": "採る",
+   "target": 4,
+   "answer": "せっとく",
+   "opener": "じぇっと",
+   "marks": [
+    0,
+    0,
+    1,
+    1
+   ]
+  },
+  {
+   "k": 5585,
+   "n": 17,
+   "t": 1,
+   "safe": 3,
+   "level": 2,
+   "state": "採る",
+   "target": 3,
+   "answer": "たのしみ",
+   "opener": "もちこみ",
+   "marks": [
+    0,
+    0,
+    0,
+    2
+   ]
+  },
+  {
+   "k": 5593,
+   "n": 5,
+   "t": 1,
+   "safe": 2,
+   "level": 1,
+   "state": "採る",
+   "target": 2,
+   "answer": "くうぐん",
+   "opener": "ようやく",
+   "marks": [
+    0,
+    2,
+    0,
+    1
+   ]
+  },
+  {
+   "k": 5601,
+   "n": 15,
+   "t": 1,
+   "safe": 3,
+   "level": 2,
+   "state": "採る",
+   "target": 3,
+   "answer": "よのなか",
+   "opener": "しゅよう",
+   "marks": [
+    0,
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "k": 5611,
+   "n": 4,
+   "t": 1,
+   "safe": 2,
+   "level": 1,
+   "state": "採る",
+   "target": 2,
+   "answer": "ろまんす",
+   "opener": "まんげつ",
+   "marks": [
+    1,
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "k": 5617,
+   "n": 14,
+   "t": 2,
+   "safe": 6,
+   "level": 2,
+   "state": "採る",
+   "target": 4,
+   "answer": "こんてな",
+   "opener": "はんてん",
+   "marks": [
+    0,
+    2,
+    2,
+    0
+   ]
+  },
+  {
+   "k": 5644,
+   "n": 9,
+   "t": 2,
+   "safe": 3,
+   "level": 1,
+   "state": "採る",
+   "target": 3,
+   "answer": "どういつ",
+   "opener": "こういき",
+   "marks": [
+    0,
+    2,
+    2,
+    0
+   ]
+  },
+  {
+   "k": 5650,
+   "n": 49,
+   "t": 4,
+   "safe": 5,
+   "level": 3,
+   "state": "採る",
+   "target": 4,
+   "answer": "いちばん",
+   "opener": "いっきょ",
+   "marks": [
+    2,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "k": 5653,
+   "n": 54,
+   "t": 4,
+   "safe": 5,
+   "level": 3,
+   "state": "採る",
+   "target": 4,
+   "answer": "こうけん",
+   "opener": "けいそく",
+   "marks": [
+    1,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "k": 5700,
+   "n": 6,
+   "t": 1,
+   "safe": 3,
+   "level": 1,
+   "state": "採る",
+   "target": 3,
+   "answer": "いよいよ",
+   "opener": "さいかい",
+   "marks": [
+    0,
+    1,
+    0,
+    1
+   ]
+  },
+  {
+   "k": 5869,
+   "n": 21,
+   "t": 1,
+   "safe": 4,
+   "level": 2,
+   "state": "採る",
+   "target": 4,
+   "answer": "ばすてい",
+   "opener": "ぜんてい",
+   "marks": [
+    0,
+    0,
+    2,
+    2
+   ]
+  },
+  {
+   "k": 5893,
+   "n": 14,
+   "t": 1,
+   "safe": 3,
+   "level": 2,
+   "state": "採る",
+   "target": 3,
+   "answer": "なめらか",
+   "opener": "めいじん",
+   "marks": [
+    1,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "k": 5972,
+   "n": 18,
+   "t": 1,
+   "safe": 3,
+   "level": 2,
+   "state": "採る",
+   "target": 3,
+   "answer": "せっしゅ",
+   "opener": "へんせい",
+   "marks": [
+    0,
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "k": 5974,
+   "n": 14,
+   "t": 2,
+   "safe": 4,
+   "level": 2,
+   "state": "採る",
+   "target": 3,
+   "answer": "せったい",
+   "opener": "ていせい",
+   "marks": [
+    0,
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "k": 5985,
+   "n": 22,
+   "t": 4,
+   "safe": 4,
+   "level": 3,
+   "state": "採る",
+   "target": 3,
+   "answer": "うんてん",
+   "opener": "うたがい",
+   "marks": [
+    2,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "k": 5991,
+   "n": 12,
+   "t": 2,
+   "safe": 3,
+   "level": 2,
+   "state": "採る",
+   "target": 3,
+   "answer": "ばくだん",
+   "opener": "おんだん",
+   "marks": [
+    0,
+    0,
+    2,
+    2
+   ]
+  },
+  {
+   "k": 6004,
+   "n": 9,
+   "t": 2,
+   "safe": 3,
+   "level": 1,
+   "state": "採る",
+   "target": 3,
+   "answer": "さぽーと",
+   "opener": "ほっぽう",
+   "marks": [
+    0,
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "k": 6064,
+   "n": 20,
+   "t": 5,
+   "safe": 4,
+   "level": 3,
+   "state": "採る",
+   "target": 3,
+   "answer": "でんげき",
+   "opener": "きょてん",
+   "marks": [
+    1,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "k": 6119,
+   "n": 9,
+   "t": 1,
+   "safe": 3,
+   "level": 1,
+   "state": "採る",
+   "target": 3,
+   "answer": "かぼちゃ",
+   "opener": "しつぼう",
+   "marks": [
+    0,
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "k": 6139,
+   "n": 7,
+   "t": 1,
+   "safe": 3,
+   "level": 1,
+   "state": "採る",
+   "target": 3,
+   "answer": "せいかつ",
+   "opener": "かんさつ",
+   "marks": [
+    1,
+    0,
+    0,
+    2
+   ]
+  },
+  {
+   "k": 6173,
+   "n": 57,
+   "t": 5,
+   "safe": 8,
+   "level": null,
+   "state": "保証なし",
+   "target": 5,
+   "answer": "ごうけい",
+   "opener": "ほうかい",
+   "marks": [
+    0,
+    2,
+    0,
+    2
+   ]
+  },
+  {
+   "k": 6196,
+   "n": 54,
+   "t": 16,
+   "safe": 8,
+   "level": null,
+   "state": "保証なし",
+   "target": 5,
+   "answer": "こうりん",
+   "opener": "こうずい",
+   "marks": [
+    2,
+    2,
+    0,
+    0
+   ]
+  },
+  {
+   "k": 6279,
+   "n": 20,
+   "t": 1,
+   "safe": 3,
+   "level": 2,
+   "state": "採る",
+   "target": 3,
+   "answer": "やりがい",
+   "opener": "かくやす",
+   "marks": [
+    0,
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "k": 6323,
+   "n": 21,
+   "t": 4,
+   "safe": 6,
+   "level": 3,
+   "state": "採る",
+   "target": 4,
+   "answer": "さんざん",
+   "opener": "おこさん",
+   "marks": [
+    0,
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "k": 6326,
+   "n": 41,
+   "t": 10,
+   "safe": 7,
+   "level": null,
+   "state": "保証なし",
+   "target": 5,
+   "answer": "えいこう",
+   "opener": "つうこう",
+   "marks": [
+    0,
+    0,
+    2,
+    2
+   ]
+  },
+  {
+   "k": 6343,
+   "n": 47,
+   "t": 10,
+   "safe": 6,
+   "level": 5,
+   "state": "採る",
+   "target": 4,
+   "answer": "どじょう",
+   "opener": "こきょう",
+   "marks": [
+    0,
+    0,
+    2,
+    2
+   ]
+  },
+  {
+   "k": 6381,
+   "n": 25,
+   "t": 2,
+   "safe": 4,
+   "level": 2,
+   "state": "採る",
+   "target": 3,
+   "answer": "よびだし",
+   "opener": "びっくり",
+   "marks": [
+    1,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "k": 6413,
+   "n": 64,
+   "t": 7,
+   "safe": 7,
+   "level": null,
+   "state": "保証なし",
+   "target": 5,
+   "answer": "はいとう",
+   "opener": "だいすう",
+   "marks": [
+    0,
+    2,
+    0,
+    2
+   ]
+  },
+  {
+   "k": 6449,
+   "n": 9,
+   "t": 1,
+   "safe": 3,
+   "level": 1,
+   "state": "採る",
+   "target": 3,
+   "answer": "しんちく",
+   "opener": "もちだし",
+   "marks": [
+    0,
+    1,
+    0,
+    1
+   ]
+  },
+  {
+   "k": 6452,
+   "n": 78,
+   "t": 10,
+   "safe": 6,
+   "level": 5,
+   "state": "採る",
+   "target": 4,
+   "answer": "しんしん",
+   "opener": "ていしゃ",
+   "marks": [
+    0,
+    0,
+    2,
+    0
+   ]
+  },
+  {
+   "k": 6462,
+   "n": 41,
+   "t": 13,
+   "safe": 7,
+   "level": null,
+   "state": "保証なし",
+   "target": 5,
+   "answer": "しっこう",
+   "opener": "ゆうこう",
+   "marks": [
+    0,
+    0,
+    2,
+    2
+   ]
+  },
+  {
+   "k": 6467,
+   "n": 51,
+   "t": 14,
+   "safe": 6,
+   "level": 5,
+   "state": "採る",
+   "target": 4,
+   "answer": "ふしょう",
+   "opener": "とうしゅ",
+   "marks": [
+    0,
+    1,
+    1,
+    0
+   ]
+  },
+  {
+   "k": 6494,
+   "n": 43,
+   "t": 11,
+   "safe": 8,
+   "level": null,
+   "state": "保証なし",
+   "target": 5,
+   "answer": "ぞっこう",
+   "opener": "こうはく",
+   "marks": [
+    1,
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "k": 6509,
+   "n": 46,
+   "t": 10,
+   "safe": 5,
+   "level": 5,
+   "state": "採る",
+   "target": 4,
+   "answer": "いちょう",
+   "opener": "しょうご",
+   "marks": [
+    0,
+    1,
+    1,
+    0
+   ]
+  },
+  {
+   "k": 6519,
+   "n": 81,
+   "t": 16,
+   "safe": 8,
+   "level": null,
+   "state": "保証なし",
+   "target": 5,
+   "answer": "こうはい",
+   "opener": "けいもう",
+   "marks": [
+    0,
+    1,
+    0,
+    1
+   ]
+  },
+  {
+   "k": 6562,
+   "n": 45,
+   "t": 5,
+   "safe": 6,
+   "level": 3,
+   "state": "採る",
+   "target": 4,
+   "answer": "せんばつ",
+   "opener": "せいさい",
+   "marks": [
+    2,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "k": 6572,
+   "n": 55,
+   "t": 10,
+   "safe": 5,
+   "level": 5,
+   "state": "採る",
+   "target": 4,
+   "answer": "ほんせん",
+   "opener": "えいせい",
+   "marks": [
+    0,
+    0,
+    2,
+    0
+   ]
+  },
+  {
+   "k": 6603,
+   "n": 25,
+   "t": 1,
+   "safe": 4,
+   "level": 2,
+   "state": "採る",
+   "target": 3,
+   "answer": "さとおや",
+   "opener": "おんえあ",
+   "marks": [
+    1,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "k": 6688,
+   "n": 91,
+   "t": 14,
+   "safe": 8,
+   "level": null,
+   "state": "保証なし",
+   "target": 6,
+   "answer": "かんこう",
+   "opener": "しんよう",
+   "marks": [
+    0,
+    2,
+    0,
+    2
+   ]
+  },
+  {
+   "k": 6707,
+   "n": 36,
+   "t": 11,
+   "safe": 6,
+   "level": 5,
+   "state": "採る",
+   "target": 4,
+   "answer": "とくせい",
+   "opener": "かいかく",
+   "marks": [
+    0,
+    1,
+    0,
+    1
+   ]
+  },
+  {
+   "k": 6718,
+   "n": 5,
+   "t": 2,
+   "safe": 3,
+   "level": 1,
+   "state": "採る",
+   "target": 2,
+   "answer": "かうんと",
+   "opener": "こううん",
+   "marks": [
+    0,
+    2,
+    0,
+    1
+   ]
+  },
+  {
+   "k": 6804,
+   "n": 23,
+   "t": 2,
+   "safe": 4,
+   "level": 2,
+   "state": "採る",
+   "target": 3,
+   "answer": "そうりょ",
+   "opener": "かいじょ",
+   "marks": [
+    0,
+    0,
+    0,
+    2
+   ]
+  },
+  {
+   "k": 6805,
+   "n": 14,
+   "t": 1,
+   "safe": 3,
+   "level": 2,
+   "state": "採る",
+   "target": 3,
+   "answer": "れしーと",
+   "opener": "とうしょ",
+   "marks": [
+    1,
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "k": 6883,
+   "n": 4,
+   "t": 1,
+   "safe": 2,
+   "level": 1,
+   "state": "採る",
+   "target": 2,
+   "answer": "はんとし",
+   "opener": "ふんとう",
+   "marks": [
+    0,
+    2,
+    2,
+    0
+   ]
+  },
+  {
+   "k": 6902,
+   "n": 76,
+   "t": 12,
+   "safe": 6,
+   "level": 5,
+   "state": "採る",
+   "target": 4,
+   "answer": "かっこう",
+   "opener": "こんなん",
+   "marks": [
+    1,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "k": 6940,
+   "n": 14,
+   "t": 1,
+   "safe": 4,
+   "level": 2,
+   "state": "採る",
+   "target": 4,
+   "answer": "こんぱす",
+   "opener": "しっぱい",
+   "marks": [
+    0,
+    0,
+    2,
+    0
+   ]
+  },
+  {
+   "k": 6958,
+   "n": 77,
+   "t": 7,
+   "safe": 6,
+   "level": 4,
+   "state": "採る",
+   "target": 4,
+   "answer": "たいせい",
+   "opener": "たのしみ",
+   "marks": [
+    2,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "k": 6975,
+   "n": 14,
+   "t": 2,
+   "safe": 4,
+   "level": 2,
+   "state": "採る",
+   "target": 3,
+   "answer": "たいしつ",
+   "opener": "あくしつ",
+   "marks": [
+    0,
+    0,
+    2,
+    2
+   ]
+  },
+  {
+   "k": 6989,
+   "n": 24,
+   "t": 2,
+   "safe": 4,
+   "level": 2,
+   "state": "採る",
+   "target": 4,
+   "answer": "しゃせん",
+   "opener": "せんぜん",
+   "marks": [
+    1,
+    0,
+    0,
+    2
+   ]
+  },
+  {
+   "k": 7031,
+   "n": 20,
+   "t": 1,
+   "safe": 4,
+   "level": 2,
+   "state": "採る",
+   "target": 3,
+   "answer": "にしぐち",
+   "opener": "にっぽう",
+   "marks": [
+    2,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "k": 7042,
+   "n": 38,
+   "t": 8,
+   "safe": 5,
+   "level": 4,
+   "state": "採る",
+   "target": 4,
+   "answer": "えんじん",
+   "opener": "じゅんび",
+   "marks": [
+    1,
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "k": 7053,
+   "n": 24,
+   "t": 4,
+   "safe": 4,
+   "level": 3,
+   "state": "採る",
+   "target": 3,
+   "answer": "じゃんる",
+   "opener": "きゃっち",
+   "marks": [
+    0,
+    2,
+    0,
+    0
+   ]
+  },
+  {
+   "k": 7080,
+   "n": 46,
+   "t": 10,
+   "safe": 5,
+   "level": 5,
+   "state": "採る",
+   "target": 4,
+   "answer": "でんせん",
+   "opener": "えっせい",
+   "marks": [
+    0,
+    0,
+    2,
+    0
+   ]
+  },
+  {
+   "k": 7096,
+   "n": 39,
+   "t": 8,
+   "safe": 5,
+   "level": 4,
+   "state": "採る",
+   "target": 4,
+   "answer": "じょうむ",
+   "opener": "くしょう",
+   "marks": [
+    0,
+    0,
+    1,
+    1
+   ]
+  },
+  {
+   "k": 7123,
+   "n": 91,
+   "t": 14,
+   "safe": 8,
+   "level": null,
+   "state": "保証なし",
+   "target": 6,
+   "answer": "げんこう",
+   "opener": "しんよう",
+   "marks": [
+    0,
+    2,
+    0,
+    2
+   ]
+  },
+  {
+   "k": 7157,
+   "n": 21,
+   "t": 2,
+   "safe": 5,
+   "level": 2,
+   "state": "採る",
+   "target": 3,
+   "answer": "いんふれ",
+   "opener": "けんけい",
+   "marks": [
+    0,
+    2,
+    0,
+    1
+   ]
+  },
+  {
+   "k": 7232,
+   "n": 14,
+   "t": 1,
+   "safe": 4,
+   "level": 2,
+   "state": "採る",
+   "target": 3,
+   "answer": "ぱそこん",
+   "opener": "まらそん",
+   "marks": [
+    0,
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "k": 7240,
+   "n": 37,
+   "t": 4,
+   "safe": 6,
+   "level": 3,
+   "state": "採る",
+   "target": 4,
+   "answer": "てんけん",
+   "opener": "べてらん",
+   "marks": [
+    0,
+    1,
+    0,
+    2
+   ]
+  },
+  {
+   "k": 7244,
+   "n": 65,
+   "t": 12,
+   "safe": 7,
+   "level": null,
+   "state": "保証なし",
+   "target": 4,
+   "answer": "しっこう",
+   "opener": "たいこく",
+   "marks": [
+    0,
+    0,
+    2,
+    0
+   ]
+  },
+  {
+   "k": 7291,
+   "n": 65,
+   "t": 7,
+   "safe": 6,
+   "level": 4,
+   "state": "採る",
+   "target": 4,
+   "answer": "さいかい",
+   "opener": "ちょさく",
+   "marks": [
+    0,
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "k": 7303,
+   "n": 23,
+   "t": 5,
+   "safe": 5,
+   "level": 3,
+   "state": "採る",
+   "target": 3,
+   "answer": "ないしょ",
+   "opener": "しょこく",
+   "marks": [
+    1,
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "k": 7312,
+   "n": 80,
+   "t": 10,
+   "safe": 5,
+   "level": 5,
+   "state": "採る",
+   "target": 4,
+   "answer": "はちょう",
+   "opener": "しょばつ",
+   "marks": [
+    0,
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "k": 7316,
+   "n": 52,
+   "t": 11,
+   "safe": 7,
+   "level": null,
+   "state": "保証なし",
+   "target": 5,
+   "answer": "こうどく",
+   "opener": "こうげい",
+   "marks": [
+    2,
+    2,
+    0,
+    0
+   ]
+  },
+  {
+   "k": 7345,
+   "n": 78,
+   "t": 8,
+   "safe": 8,
+   "level": null,
+   "state": "保証なし",
+   "target": 5,
+   "answer": "とうけい",
+   "opener": "さいよう",
+   "marks": [
+    0,
+    1,
+    0,
+    1
+   ]
+  },
+  {
+   "k": 7358,
+   "n": 12,
+   "t": 2,
+   "safe": 3,
+   "level": 2,
+   "state": "採る",
+   "target": 3,
+   "answer": "いんよう",
+   "opener": "せいぞう",
+   "marks": [
+    0,
+    1,
+    0,
+    2
+   ]
+  },
+  {
+   "k": 7446,
+   "n": 17,
+   "t": 1,
+   "safe": 4,
+   "level": 2,
+   "state": "採る",
+   "target": 3,
+   "answer": "うっかり",
+   "opener": "うんめい",
+   "marks": [
+    2,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "k": 7511,
+   "n": 53,
+   "t": 11,
+   "safe": 6,
+   "level": 5,
+   "state": "採る",
+   "target": 4,
+   "answer": "けんげん",
+   "opener": "げーまー",
+   "marks": [
+    1,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "k": 7514,
+   "n": 26,
+   "t": 7,
+   "safe": 4,
+   "level": 4,
+   "state": "採る",
+   "target": 3,
+   "answer": "かんてん",
+   "opener": "せってい",
+   "marks": [
+    0,
+    0,
+    2,
+    0
+   ]
+  },
+  {
+   "k": 7517,
+   "n": 55,
+   "t": 14,
+   "safe": 7,
+   "level": null,
+   "state": "保証なし",
+   "target": 4,
+   "answer": "そしょう",
+   "opener": "さぎょう",
+   "marks": [
+    0,
+    0,
+    2,
+    2
+   ]
+  },
+  {
+   "k": 7524,
+   "n": 20,
+   "t": 1,
+   "safe": 3,
+   "level": 2,
+   "state": "採る",
+   "target": 3,
+   "answer": "ぱそこん",
+   "opener": "そうさい",
+   "marks": [
+    1,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "k": 7589,
+   "n": 47,
+   "t": 10,
+   "safe": 6,
+   "level": 5,
+   "state": "採る",
+   "target": 4,
+   "answer": "れいせい",
+   "opener": "めんせき",
+   "marks": [
+    0,
+    0,
+    2,
+    0
+   ]
+  },
+  {
+   "k": 7591,
+   "n": 51,
+   "t": 4,
+   "safe": 6,
+   "level": 3,
+   "state": "採る",
+   "target": 4,
+   "answer": "はっしん",
+   "opener": "はつばい",
+   "marks": [
+    2,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "k": 7603,
+   "n": 32,
+   "t": 15,
+   "safe": 8,
+   "level": null,
+   "state": "保証なし",
+   "target": 4,
+   "answer": "しんしん",
+   "opener": "しょくん",
+   "marks": [
+    2,
+    0,
+    0,
+    2
+   ]
+  },
+  {
+   "k": 7638,
+   "n": 22,
+   "t": 1,
+   "safe": 3,
+   "level": 2,
+   "state": "採る",
+   "target": 3,
+   "answer": "なかなか",
+   "opener": "こんなん",
+   "marks": [
+    0,
+    0,
+    2,
+    0
+   ]
+  },
+  {
+   "k": 7651,
+   "n": 24,
+   "t": 4,
+   "safe": 4,
+   "level": 3,
+   "state": "採る",
+   "target": 4,
+   "answer": "しゅやく",
+   "opener": "しゅうき",
+   "marks": [
+    2,
+    2,
+    0,
+    0
+   ]
+  },
+  {
+   "k": 7654,
+   "n": 43,
+   "t": 7,
+   "safe": 5,
+   "level": 4,
+   "state": "採る",
+   "target": 4,
+   "answer": "たいてい",
+   "opener": "たんのう",
+   "marks": [
+    2,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "k": 7667,
+   "n": 59,
+   "t": 10,
+   "safe": 6,
+   "level": 5,
+   "state": "採る",
+   "target": 5,
+   "answer": "たいせい",
+   "opener": "かいすい",
+   "marks": [
+    0,
+    2,
+    0,
+    2
+   ]
+  },
+  {
+   "k": 7720,
+   "n": 54,
+   "t": 12,
+   "safe": 6,
+   "level": 5,
+   "state": "採る",
+   "target": 4,
+   "answer": "わくせい",
+   "opener": "せきたん",
+   "marks": [
+    1,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "k": 7723,
+   "n": 66,
+   "t": 13,
+   "safe": 7,
+   "level": null,
+   "state": "保証なし",
+   "target": 4,
+   "answer": "せんそう",
+   "opener": "そのまま",
+   "marks": [
+    1,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "k": 7734,
+   "n": 27,
+   "t": 5,
+   "safe": 4,
+   "level": 3,
+   "state": "採る",
+   "target": 4,
+   "answer": "きょうし",
+   "opener": "しんそう",
+   "marks": [
+    1,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "k": 7735,
+   "n": 40,
+   "t": 5,
+   "safe": 6,
+   "level": 3,
+   "state": "採る",
+   "target": 4,
+   "answer": "たいさく",
+   "opener": "たたかい",
+   "marks": [
+    2,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "k": 7746,
+   "n": 12,
+   "t": 2,
+   "safe": 3,
+   "level": 2,
+   "state": "採る",
+   "target": 3,
+   "answer": "きんいろ",
+   "opener": "きんえん",
+   "marks": [
+    2,
+    2,
+    0,
+    0
+   ]
+  },
+  {
+   "k": 7767,
+   "n": 4,
+   "t": 1,
+   "safe": 2,
+   "level": 1,
+   "state": "採る",
+   "target": 2,
+   "answer": "どりんく",
+   "opener": "ほんやく",
+   "marks": [
+    0,
+    1,
+    0,
+    2
+   ]
+  },
+  {
+   "k": 7791,
+   "n": 41,
+   "t": 14,
+   "safe": 7,
+   "level": null,
+   "state": "保証なし",
+   "target": 5,
+   "answer": "てんこう",
+   "opener": "とうこう",
+   "marks": [
+    0,
+    0,
+    2,
+    2
+   ]
+  },
+  {
+   "k": 7805,
+   "n": 24,
+   "t": 1,
+   "safe": 4,
+   "level": 2,
+   "state": "採る",
+   "target": 3,
+   "answer": "たまたま",
+   "opener": "ぶったい",
+   "marks": [
+    0,
+    0,
+    2,
+    0
+   ]
+  },
+  {
+   "k": 7822,
+   "n": 17,
+   "t": 2,
+   "safe": 4,
+   "level": 2,
+   "state": "採る",
+   "target": 3,
+   "answer": "げーせん",
+   "opener": "せんめい",
+   "marks": [
+    1,
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "k": 7837,
+   "n": 5,
+   "t": 2,
+   "safe": 2,
+   "level": 1,
+   "state": "採る",
+   "target": 2,
+   "answer": "はいたつ",
+   "opener": "たつまき",
+   "marks": [
+    1,
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "k": 7851,
+   "n": 47,
+   "t": 14,
+   "safe": 7,
+   "level": null,
+   "state": "保証なし",
+   "target": 5,
+   "answer": "かいきん",
+   "opener": "たたかい",
+   "marks": [
+    0,
+    0,
+    1,
+    1
+   ]
+  },
+  {
+   "k": 7925,
+   "n": 78,
+   "t": 14,
+   "safe": 7,
+   "level": null,
+   "state": "保証なし",
+   "target": 4,
+   "answer": "てんこう",
+   "opener": "こっかく",
+   "marks": [
+    1,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "k": 7969,
+   "n": 43,
+   "t": 8,
+   "safe": 7,
+   "level": null,
+   "state": "保証なし",
+   "target": 4,
+   "answer": "こんぽん",
+   "opener": "しんそこ",
+   "marks": [
+    0,
+    2,
+    0,
+    1
+   ]
+  },
+  {
+   "k": 7997,
+   "n": 8,
+   "t": 2,
+   "safe": 3,
+   "level": 1,
+   "state": "採る",
+   "target": 3,
+   "answer": "かくとく",
+   "opener": "かいそく",
+   "marks": [
+    2,
+    0,
+    0,
+    2
+   ]
+  },
+  {
+   "k": 8017,
+   "n": 51,
+   "t": 5,
+   "safe": 7,
+   "level": null,
+   "state": "保証なし",
+   "target": 5,
+   "answer": "せんごく",
+   "opener": "こんわく",
+   "marks": [
+    0,
+    2,
+    0,
+    2
+   ]
+  },
+  {
+   "k": 8037,
+   "n": 48,
+   "t": 16,
+   "safe": 7,
+   "level": null,
+   "state": "保証なし",
+   "target": 4,
+   "answer": "こうさい",
+   "opener": "れんこう",
+   "marks": [
+    0,
+    0,
+    1,
+    1
    ]
   }
  ]

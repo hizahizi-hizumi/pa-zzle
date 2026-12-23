@@ -1,7 +1,9 @@
 """ことば当ての「問題供給」の調査。答えの候補の一覧を作り、件数・確かめる量・並びを測る。
 
 使い方（candidates のほかは標準ライブラリだけ。4並列）:
-  python3 kotoba_ate_supply.py candidates <辞書のディレクトリ>   候補の一覧 kotoba_ate_answer_candidates.tsv を書く
+  python3 kotoba_ate_supply.py candidates <辞書のディレクトリ> <文字数> <頻度の下限> <出力の名前>   答えの候補の一覧を書く
+                                                                 5 2.5 kotoba_ate_answer_candidates.tsv
+                                                                 4 3.5 kotoba_ate_answer_candidates_4.tsv
   python3 kotoba_ate_supply.py judged                            標本の判定から、確かめて残る割合を出す
   python3 kotoba_ate_supply.py fill <基準> <頻度の下限> <番号>   残る割合で間引いた一覧から、問題集を1つ作る（1回約1〜3分）
   python3 kotoba_ate_supply.py order <基準> <頻度の下限> <番号>                 fill で作った問題集の並び・単調さ・大きさ
@@ -41,15 +43,16 @@ def relatives(words):
     return {w: max(count[p] for p in patterns(w)) for w in words}
 
 
-def cmd_candidates(folder):
+def cmd_candidates(folder, length="5", low="2.5", name=LIST.name):
     """辞書（SudachiDict 20260428 の small_lex.csv と core_lex.csv）と wordfreq 3.1.1 が要る。ほかのサブコマンドは要らない"""
     from wordfreq import get_frequency_dict
 
+    length, low, target = int(length), float(low), HERE / name
     zipf_of = {w: math.log10(f) + 9 for w, f in get_frequency_dict("ja").items()}
     hira = lambda t: "".join(chr(ord(c) - 0x60) if "ァ" <= c <= "ヴ" else c for c in t)
     entries, normal, cost = collections.defaultdict(dict), set(), collections.defaultdict(dict)
-    for name in ("small", "core"):
-        for r in csv.reader(open(Path(folder) / f"{name}_lex.csv", encoding="utf-8", newline="")):
+    for source in ("small", "core"):
+        for r in csv.reader(open(Path(folder) / f"{source}_lex.csv", encoding="utf-8", newline="")):
             surface, value, pos, pos2, kana = r[4], int(r[3]), r[5], r[6], hira(r[11])
             if pos not in FIXED + ("動詞", "形容詞", "代名詞") or pos2 == "数詞" or not re.fullmatch("[ぁ-ゔー]+", kana):
                 continue
@@ -59,7 +62,7 @@ def cmd_candidates(folder):
                 continue
             normal.add(kana)
             cost[surface][kana] = min(value, cost[surface].get(kana, 99999))
-            if len(kana) == 5 and pos in FIXED:
+            if len(kana) == length and pos in FIXED:
                 entries[kana].setdefault(surface, pos)
     out, dropped = [], collections.Counter()
     swap = str.maketrans("じず", "ぢづ")
@@ -68,15 +71,15 @@ def cmd_candidates(folder):
         # その読みがいちばんふつうの読みである表記だけで、頻度の値と代表の表記を決め直す
         usual = [s for s in surfaces if cost[s][kana] <= min(cost[s].values())]
         zipf, surface = max(((zipf_of.get(s, 0), s) for s in usual), default=(0, ""))
-        if top < 2.5:
+        if top < low:
             continue
         if set(kana) & set("をぢづゔゎゐゑ"):
             dropped["使わない文字"] += 1
-        elif not usual or zipf < 2.5:
-            dropped["もっとふつうの読みがある（表記を選び直すと頻度の値2.5未満）"] += 1
+        elif not usual or zipf < low:
+            dropped["もっとふつうの読みがある（表記を選び直すと頻度の値が下限未満）"] += 1
         elif kana.endswith("ー") and kana[:-1] in normal:
             dropped["語末の「ー」が無くても見出しがある"] += 1
-        elif any(kana[:i] + kana[i].translate(swap) + kana[i + 1:] in {k for k in cost[surface]} for i in range(5) if kana[i] in "じず"):
+        elif any(kana[:i] + kana[i].translate(swap) + kana[i + 1:] in {k for k in cost[surface]} for i in range(length) if kana[i] in "じず"):
             dropped["ぢ・づでも書ける"] += 1
         else:
             other = min((v for k, v in cost[surface].items() if k != kana), default=99999)
@@ -84,7 +87,7 @@ def cmd_candidates(folder):
     family = relatives([r[0] for r in out])
     out.sort(key=lambda r: (family[r[0]] < 4, -r[2], r[0]))
     lines = ["順\t読み\t表記\t頻度の値\t似た言葉の数\t注意"] + [f"{i}\t{k}\t{s}\t{z:.2f}\t{family[k]}\t{note}" for i, (k, s, z, note, _) in enumerate(out, 1)]
-    LIST.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    target.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("候補", len(out), "機械で外した", dict(dropped), "表記を選び直した", sum(r[4] for r in out), "注意つき", sum(bool(r[3]) for r in out))
 
 
