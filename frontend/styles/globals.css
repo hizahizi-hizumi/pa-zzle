@@ -6,6 +6,13 @@
 @custom-variant landscape-phone (
   @media (max-height: 480px) and (max-width: 1023px)
 );
+/* 縦のまま画面を分割したときは幅が狭く、縦に直しようが無いので、向きではなく幅の下限で横向きを見分ける。
+   小さいタブレットはブラウザの枠を除くと高さがスマートフォンに近いので、端末の大きさで除く。 */
+@custom-variant sideways-phone (
+  @media (max-height: 480px) and (min-width: 560px) and (pointer: coarse) and (
+      not ((min-device-width: 600px) and (min-device-height: 600px))
+    )
+);
 
 @theme inline {
   /* 先頭はビルド時に使用文字だけを切り出したもの（vite.config.ts の uiFontSubsetFamily）。
@@ -18,6 +25,7 @@
   /* 縁を画素の境目に合わせて描けるよう、太さを 1px の倍数にする。 */
   --border-width-frame: round(clamp(5px, 1.5vw, 8px), 1px);
   --layer-overlay: 50;
+  --layer-portrait-notice: 60;
   --duration-fast: 100ms;
   --duration-normal: 150ms;
   --duration-slow: 200ms;
