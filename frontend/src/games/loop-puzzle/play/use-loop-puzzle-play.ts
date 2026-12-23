@@ -54,7 +54,7 @@ import { createProblemId, type ProblemId } from "@/games/problem-id";
 import { selectProblemAvoiding } from "@/games/problem-selection";
 import { calculateTimeDeltaMs, type SpeedScoreRule } from "@/games/score";
 
-/** 盤面の反応を操作ごとに流すため、`id` は操作ごとに増やす。 */
+/** 同じ辺に続けてした同じ操作も別の操作と見分けられるよう、`id` は操作ごとに増やす。 */
 export type LoopPuzzleOperation = {
   id: number;
   type: "line-drawn" | "cross-marked" | "emptied";
