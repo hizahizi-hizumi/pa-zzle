@@ -1,0 +1,48 @@
+import { HowToPlayPressHint } from "@/components/HowToPlayPressHint";
+
+type TraceHintProps = {
+  ground: "light" | "dark";
+  /** 始めのマスを含めた、右へなぞるマスの数。 */
+  cellCount: number;
+};
+
+/** マス幅を 1 とし、始めのマスの左上を原点にする。船や海を隠さないよう、なぞる行のすぐ下に引く。 */
+const ARROW = { startX: 1.42, y: 1.2, head: 0.16, stroke: 0.07 } as const;
+
+/** 明るい霧の上で枠と矢印が1つの手がかりに見えるよう、共通の ground="light" の枠と同じ色を使う。 */
+const ARROW_COLOR = "rgba(0, 0, 0, 0.7)";
+
+export function TraceHint({ ground, cellCount }: TraceHintProps) {
+  const tip = cellCount - 0.1;
+  const headBase = tip - ARROW.head;
+  const headHalfWidth = ARROW.head * 0.7;
+  return (
+    <>
+      <HowToPlayPressHint
+        ground={ground}
+        outline="square"
+        pointer="outside-corner"
+      />
+      <svg
+        aria-hidden="true"
+        data-trace-hint=""
+        viewBox="0 0 1 1"
+        className="pointer-events-none absolute inset-0 z-10 size-full overflow-visible"
+      >
+        <path
+          d={`M${ARROW.startX} ${ARROW.y}H${headBase}`}
+          stroke={ARROW_COLOR}
+          strokeWidth={ARROW.stroke}
+          strokeLinecap="round"
+        />
+        <path
+          d={`M${tip} ${ARROW.y}L${headBase} ${ARROW.y - headHalfWidth}V${ARROW.y + headHalfWidth}Z`}
+          fill={ARROW_COLOR}
+          stroke={ARROW_COLOR}
+          strokeWidth={ARROW.stroke / 2}
+          strokeLinejoin="round"
+        />
+      </svg>
+    </>
+  );
+}

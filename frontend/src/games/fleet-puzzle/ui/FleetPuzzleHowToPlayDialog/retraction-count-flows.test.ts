@@ -1,0 +1,46 @@
+import { retractionCountFlows } from "@/games/fleet-puzzle/ui/FleetPuzzleHowToPlayDialog/figure-boards";
+import { createFleetPuzzleRetractionCountFigure } from "@/games/fleet-puzzle/ui/FleetPuzzleHowToPlayDialog/retraction-count-flows";
+
+describe("createFleetPuzzleRetractionCountFigure", () => {
+  const figures = retractionCountFlows.map(
+    createFleetPuzzleRetractionCountFigure,
+  );
+
+  test("本番と同じ数え方で、流れごとの置き直しの回数を求めること", () => {
+    const counts = figures.map(({ retractedShipCount }) => retractedShipCount);
+
+    expect(counts).toEqual([0, 1, 0, 1, 0, 1]);
+  });
+
+  test("どの流れも、右上に船があり左下に海がある同じ姿から始まること", () => {
+    const openings = figures.map(({ frames }) => frames[0]?.figure.marks);
+
+    expect(new Set(openings.map((marks) => JSON.stringify(marks)))).toEqual(
+      new Set([JSON.stringify([null, "ship", "water", null])]),
+    );
+  });
+
+  test("矢印の言葉に、手と2回以上の回数を言うこと", () => {
+    const steps = figures.map(({ steps: names, returnStep }) => [
+      ...names,
+      ...(returnStep === undefined ? [] : [`戻る:${returnStep}`]),
+    ]);
+
+    expect(steps).toEqual([
+      ["押す"],
+      ["押す", "押す"],
+      ["押す", "押す", "戻る:押す/2回"],
+      ["押す", "待った/2回"],
+      ["待った"],
+      ["盤面を/戻す"],
+    ]);
+  });
+
+  test("最後のコマで船が消えていること", () => {
+    const remaining = figures.map(({ frames }) =>
+      frames.at(-1)?.figure.marks.includes("ship"),
+    );
+
+    expect(remaining).toEqual(figures.map(() => false));
+  });
+});

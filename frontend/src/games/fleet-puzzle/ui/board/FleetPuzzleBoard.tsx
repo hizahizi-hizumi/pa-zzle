@@ -33,6 +33,7 @@ import {
   fleetPuzzleArrowKeys,
 } from "@/games/fleet-puzzle/ui/board/keyboard-input";
 import { seaColorStyle } from "@/games/fleet-puzzle/ui/sea-colors";
+import { cn } from "@/lib/utils";
 
 type FleetPuzzleBoardProps = {
   view: FleetPuzzleBoardView;
@@ -43,6 +44,9 @@ type FleetPuzzleBoardProps = {
   /** キーはマスの番号。 */
   cellOverlays?: ReadonlyMap<number, ReactNode>;
   clueOverlay?: { line: FleetPuzzleLine; overlay: ReactNode } | null;
+  clueBandHidden?: boolean;
+  /** 渡すと、指のスクロールをこのマスの上でだけ止める。ほかのマスは、押して離したときに1つ進める。 */
+  touchTraceCells?: readonly number[];
   onTraceStroke: (stroke: FleetPuzzleStroke) => void;
   onEndStroke: (stroke: FleetPuzzleStroke) => void;
   onCancelStroke: () => void;
@@ -51,6 +55,7 @@ type FleetPuzzleBoardProps = {
 
 type BoardGesture =
   | { kind: "stroke"; pointerId: number; straight: StraightStroke }
+  | { kind: "press"; pointerId: number; cellIndex: number }
   | { kind: "clue"; pointerId: number; line: FleetPuzzleLine };
 
 /** 数字の帯は -1 の行・列とする。 */
@@ -77,12 +82,15 @@ export function FleetPuzzleBoard({
   completion = null,
   cellOverlays,
   clueOverlay = null,
+  clueBandHidden = false,
+  touchTraceCells,
   onTraceStroke,
   onEndStroke,
   onCancelStroke,
   onPressClue,
 }: FleetPuzzleBoardProps) {
   const { size, cells, lines } = view;
+  const clueBandWidth = clueBandHidden ? 0 : CLUE_BAND_WIDTH;
   const gridRef = useRef<HTMLDivElement>(null);
   useBoardMotion(gridRef, operation);
   const gestureRef = useRef<BoardGesture | null>(null);
@@ -98,14 +106,12 @@ export function FleetPuzzleBoard({
     if (!rect) {
       return null;
     }
-    const boardWidth = size + CLUE_BAND_WIDTH;
+    const boardWidth = size + clueBandWidth;
     return {
       x:
-        ((event.clientX - rect.left) / rect.width) * boardWidth -
-        CLUE_BAND_WIDTH,
+        ((event.clientX - rect.left) / rect.width) * boardWidth - clueBandWidth,
       y:
-        ((event.clientY - rect.top) / rect.height) * boardWidth -
-        CLUE_BAND_WIDTH,
+        ((event.clientY - rect.top) / rect.height) * boardWidth - clueBandWidth,
     };
   }
 
@@ -123,6 +129,19 @@ export function FleetPuzzleBoard({
     }
     const target = findBoardTarget(size, point);
     if (target === null) {
+      return;
+    }
+    if (
+      target.kind === "cell" &&
+      event.pointerType === "touch" &&
+      touchTraceCells !== undefined &&
+      !touchTraceCells.includes(target.cellIndex)
+    ) {
+      gestureRef.current = {
+        kind: "press",
+        pointerId: event.pointerId,
+        cellIndex: target.cellIndex,
+      };
       return;
     }
 
@@ -171,6 +190,12 @@ export function FleetPuzzleBoard({
     }
     const point = toBoardPoint(event);
     const target = point && findBoardTarget(size, point);
+    if (gesture.kind === "press") {
+      if (target?.kind === "cell" && target.cellIndex === gesture.cellIndex) {
+        pressCell(gesture.cellIndex);
+      }
+      return;
+    }
     if (target?.kind === "line" && isSameLine(target.line, gesture.line)) {
       onPressClue(gesture.line);
     }
@@ -200,13 +225,14 @@ export function FleetPuzzleBoard({
       return;
     }
     event.preventDefault();
+    const firstPosition = clueBandHidden ? 0 : -1;
     const row = Math.min(
       size - 1,
-      Math.max(-1, focusPosition.row + move.rowOffset),
+      Math.max(firstPosition, focusPosition.row + move.rowOffset),
     );
     const column = Math.min(
       size - 1,
-      Math.max(-1, focusPosition.column + move.columnOffset),
+      Math.max(firstPosition, focusPosition.column + move.columnOffset),
     );
     // 左上の角には数字が無い。
     if (row === -1 && column === -1) {
@@ -237,7 +263,7 @@ export function FleetPuzzleBoard({
       line.axis === "row"
         ? { row: line.index, column: -1 }
         : { row: -1, column: line.index };
-    return lineView ? (
+    return lineView && !clueBandHidden ? (
       <div
         key={`${line.axis}:${line.index}`}
         className="grid"
@@ -256,7 +282,9 @@ export function FleetPuzzleBoard({
           onFocus={() => setFocusPosition(position)}
         />
       </div>
-    ) : null;
+    ) : (
+      <span key={`${line.axis}:${line.index}`} />
+    );
   }
 
   const lineIndices = Array.from({ length: size }, (_, index) => index);
@@ -266,7 +294,10 @@ export function FleetPuzzleBoard({
       role="group"
       aria-label={`${FLEET_PUZZLE_DISPLAY_NAME}盤面`}
       // 数字の外側の余白でも数字を押せるよう、余白を盤面の要素に含める。
-      className="relative size-full touch-none select-none p-3 [-webkit-touch-callout:none]"
+      className={cn(
+        "relative size-full select-none p-(--fleet-puzzle-board-margin,--spacing(3)) [-webkit-touch-callout:none]",
+        touchTraceCells === undefined && "touch-none",
+      )}
       style={seaColorStyle}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
@@ -282,9 +313,9 @@ export function FleetPuzzleBoard({
           className="relative grid size-full"
           style={
             {
-              gridTemplateColumns: `${CLUE_BAND_WIDTH}fr repeat(${size}, minmax(0, 1fr))`,
-              gridTemplateRows: `${CLUE_BAND_WIDTH}fr repeat(${size}, minmax(0, 1fr))`,
-              "--fleet-puzzle-cell-size": `calc(100cqw / ${size + CLUE_BAND_WIDTH})`,
+              gridTemplateColumns: `${clueBandWidth}fr repeat(${size}, minmax(0, 1fr))`,
+              gridTemplateRows: `${clueBandWidth}fr repeat(${size}, minmax(0, 1fr))`,
+              "--fleet-puzzle-cell-size": `calc(100cqw / ${size + clueBandWidth})`,
             } as CSSProperties
           }
         >
@@ -307,7 +338,10 @@ export function FleetPuzzleBoard({
                 return (
                   <div
                     key={cellIndex}
-                    className="grid"
+                    className={cn(
+                      "grid",
+                      touchTraceCells?.includes(cellIndex) && "touch-none",
+                    )}
                     {...{ [positionAttribute]: formatPosition(position) }}
                   >
                     <FleetPuzzleCell

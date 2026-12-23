@@ -6,7 +6,10 @@ import {
   within,
 } from "@testing-library/react";
 
-import { FLEET_PUZZLE_SCORE_MAXIMUMS } from "@/games/fleet-puzzle/score";
+import {
+  FLEET_PUZZLE_RETRACTED_SHIP_PENALTY,
+  FLEET_PUZZLE_SCORE_MAXIMUMS,
+} from "@/games/fleet-puzzle/score";
 import { FleetPuzzleHowToPlayDialog } from "@/games/fleet-puzzle/ui/FleetPuzzleHowToPlayDialog";
 
 afterEach(cleanup);
@@ -28,34 +31,87 @@ describe("FleetPuzzleHowToPlayDialog", () => {
     return within(getDialog()).getByRole("tabpanel", { name });
   }
 
-  test("ルールのタブで、数字・船の並び方・見えている形の順に言うこと", () => {
+  function listHeadings(panel: HTMLElement, level: number) {
+    return within(panel)
+      .getAllByRole("heading", { level })
+      .map((heading) => heading.textContent);
+  }
+
+  test("ゴールの盤面を、1つだけ描くこと", () => {
+    const goals = within(getDialog()).getAllByRole("img", {
+      name: "ゴールの盤面",
+    });
+
+    expect(goals).toHaveLength(1);
+  });
+
+  test("ルールのタブで、数字・一覧・まっすぐ・離れ方・見えている形・形の決まり方の順に言うこと", () => {
     const panel = within(getDialog()).getByRole("tabpanel", { name: "ルール" });
 
-    const rules = within(panel)
-      .getAllByRole("heading", { level: 3 })
-      .map((heading) => heading.textContent);
+    const rules = listHeadings(panel, 3);
 
     expect(rules).toEqual([
-      "数字はその行や列にある船のマスの数です。",
-      "船は縦か横にまっすぐで斜めにもくっつきません。",
-      "最初から見えている船は形も手がかりです。",
+      "左と上の数字にはその行や列にある船のマスの数が書かれています。",
+      "盤面の下の一覧にある船を全部見つけます。",
+      "船は縦か横にまっすぐ並んでいます。",
+      "船どうしは縦にも横にも斜めにも離れています。",
+      "最初から見えている船の形でどちらへ続くかが分かります。",
+      "自分で置いた船は両端が決まると船の形に変わります。",
     ]);
   });
 
-  test("操作のタブで、押す・なぞる・数字を押す操作を言うこと", () => {
-    const text = openTab("操作").textContent ?? "";
+  test("ルールの例に、できる形とできない形の判定を添えること", () => {
+    const panel = within(getDialog()).getByRole("tabpanel", { name: "ルール" });
 
-    expect(text).toContain("マスは押すたびに船・海・空白の順に変わります。");
-    expect(text).toContain("なぞると始めたマスと同じものがまっすぐ続きます。");
-    expect(text).toContain("置いた船や海の続きをなぞると空白に戻ります。");
-    expect(text).toContain(
-      "船の数が合った数字を押すと残りの空白が海になります。",
-    );
+    const counts = [
+      "数字どおり",
+      "数字より多い",
+      "一覧どおり",
+      "一覧に無い・多すぎる船",
+      "まっすぐ",
+      "曲がっている",
+      "離れている",
+      "くっついている",
+    ].map((name) => within(panel).queryAllByRole("figure", { name }).length);
+
+    expect(counts).toEqual([1, 1, 1, 1, 1, 1, 1, 1]);
   });
 
-  test("採点のタブで、満点を score.ts の値から示すこと", () => {
-    const text = openTab("採点").textContent ?? "";
+  test("操作のタブで、押す・なぞる・数字を押す操作とやり直しを言うこと", () => {
+    const panel = openTab("操作");
 
+    expect(listHeadings(panel, 3)).toEqual([
+      "見つけ方",
+      "やり直し",
+      "キーボード",
+    ]);
+    expect(listHeadings(panel, 4)).toEqual([
+      "マスは押すたびに船・海・空白の順に変わります。",
+      "なぞると始めたマスと同じものがまっすぐ続きます。",
+      "続けて置いた船や海をなぞると空白に戻ります。",
+      "船の数が合った数字を押すとその行や列の残りの空白が海になります。",
+    ]);
+  });
+
+  test("採点のタブで、満点と減点を score.ts の値から示し、数え方の流れごとの回数を添えること", () => {
+    const panel = openTab("採点");
+
+    const text = panel.textContent ?? "";
+
+    expect(text).toContain(`${FLEET_PUZZLE_SCORE_MAXIMUMS.accuracy}点`);
     expect(text).toContain(`${FLEET_PUZZLE_SCORE_MAXIMUMS.speed}点`);
+    expect(text).toContain(`1回 −${FLEET_PUZZLE_RETRACTED_SHIP_PENALTY}点`);
+    expect(
+      within(panel)
+        .getAllByRole("figure")
+        .map((figure) => figure.querySelector("figcaption")?.textContent),
+    ).toEqual([
+      "同じマスを続けて押す → 置き直し 0回",
+      "ほかのマスを押してから戻って押す → 置き直し 1回",
+      "戻って押してから続けて押して船に戻す → 置き直し 0回",
+      "ほかのマスを押してから「待った」で消す → 置き直し 1回",
+      "置いてすぐ「待った」 → 置き直し 0回",
+      "置いてすぐ「盤面を戻す」 → 置き直し 1回",
+    ]);
   });
 });

@@ -232,4 +232,61 @@ describe("FleetPuzzleBoard", () => {
       expect(lengths).toEqual(["3"]);
     });
   });
+
+  describe("指のスクロールを一部のマスだけで止める場合", () => {
+    beforeEach(() => {
+      render(
+        <FleetPuzzleBoard
+          view={createFleetPuzzleBoardView(board, initialMarks)}
+          interactionDisabled={false}
+          clueBandHidden
+          touchTraceCells={[4]}
+          {...callbacks}
+        />,
+      );
+    });
+
+    /** 数字の帯が無いので、盤面の幅を3等分した所がマスになる。 */
+    function pointInCropped(row: number, column: number) {
+      const cell = boardWidth / 3;
+      return {
+        ...pointAt(row, column),
+        clientX: (column + 0.5) * cell,
+        clientY: (row + 0.5) * cell,
+      };
+    }
+
+    test("止めないマスは、指を離すまで盤面に知らせず、離したときに押したことにすること", () => {
+      fireEvent.pointerDown(getBoard(), pointInCropped(2, 2));
+      const tracedWhilePressing = callbacks.onTraceStroke.mock.calls.length;
+      fireEvent.pointerUp(getBoard(), pointInCropped(2, 2));
+
+      expect(tracedWhilePressing).toBe(0);
+      expect(callbacks.onEndStroke).toHaveBeenCalledWith(
+        createFleetPuzzlePress(8),
+      );
+    });
+
+    test("止めないマスからスクロールが始まると、何も置かないこと", () => {
+      fireEvent.pointerDown(getBoard(), pointInCropped(2, 2));
+      fireEvent.pointerCancel(getBoard(), pointInCropped(2, 2));
+
+      expect(callbacks.onTraceStroke).not.toHaveBeenCalled();
+      expect(callbacks.onEndStroke).not.toHaveBeenCalled();
+    });
+
+    test("止めるマスでは、すぐになぞりを始めること", () => {
+      fireEvent.pointerDown(getBoard(), pointInCropped(1, 1));
+
+      expect(callbacks.onTraceStroke).toHaveBeenCalledWith(
+        createFleetPuzzlePress(4),
+      );
+    });
+
+    test("数字を描かないこと", () => {
+      const clues = screen.queryAllByRole("button", { name: /の数字/ });
+
+      expect(clues).toEqual([]);
+    });
+  });
 });
