@@ -17,7 +17,6 @@ export const pinBoardColors = {
   "pin-shine": "#fdfbfc",
   string: "#f6b73c",
   "string-twist": "#c9851a",
-  "string-shadow": "#2c1626",
   "string-lit": "#ffe7a3",
   chalk: "#97808f",
   clue: "#fff8ec",

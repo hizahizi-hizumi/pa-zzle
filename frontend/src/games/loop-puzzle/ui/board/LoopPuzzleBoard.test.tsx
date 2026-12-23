@@ -102,7 +102,7 @@ function getFocusedDot(): string | null {
   );
 }
 
-function getDotButton(name: string): HTMLElement {
+function getDotButton(name: string | RegExp): HTMLElement {
   return screen.getByRole("button", { name });
 }
 
@@ -396,6 +396,15 @@ describe("LoopPuzzleBoard", () => {
       renderBoard({ edgeStates });
     });
 
+    test("多すぎる数字の印の下に、印が消えた瞬間から読める数字を置くこと", () => {
+      const overClues = Array.from(
+        getBoard().querySelectorAll('[data-clue-state="over"]'),
+        (clue) => clue.classList.contains("fill-(--pin-board-clue-settled)"),
+      );
+
+      expect(overClues).toEqual([true, true]);
+    });
+
     test("数字の状態と、枝分かれした点を示すこと", () => {
       const clues = listClues();
       const branchingDots = Array.from(
@@ -431,10 +440,20 @@ describe("LoopPuzzleBoard", () => {
       expect(crosses).toEqual([]);
     });
 
-    test("まわりに×の無い 0 も、ほかの数字と同じ済んだ姿にすること", () => {
+    test("まわりに×の無い 0 も、ほかの数字と同じ済んだ姿に、待たずに替えること", () => {
       const clues = listClues();
+      const delayedMarks = getBoard().querySelectorAll("[data-marked]");
 
       expect(clues).toEqual(["3:settled", "1:settled", "0:settled"]);
+      expect(delayedMarks).toHaveLength(0);
+    });
+
+    test("キーボードで点に合わせても、完成した絵に枠を重ねないこと", () => {
+      fireEvent.focus(getDotButton(/^1行1列の点/));
+
+      const focusedDot = getFocusedDot();
+
+      expect(focusedDot).toBeNull();
     });
 
     test("演出を終えたことを伝えること", () => {

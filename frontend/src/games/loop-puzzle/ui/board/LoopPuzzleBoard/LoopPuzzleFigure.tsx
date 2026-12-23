@@ -3,10 +3,7 @@ import { type Ref, useId } from "react";
 import type { LoopPuzzleBoard } from "@/games/loop-puzzle/puzzle/board";
 import type { LoopPuzzleClueState } from "@/games/loop-puzzle/puzzle/clues";
 import type { LoopPuzzleEdgeStates } from "@/games/loop-puzzle/puzzle/edge-state";
-import {
-  countLoopPuzzleDots,
-  getLoopPuzzleEdgeDots,
-} from "@/games/loop-puzzle/puzzle/grid";
+import { countLoopPuzzleDots } from "@/games/loop-puzzle/puzzle/grid";
 import type { LoopPuzzleBoardStatus } from "@/games/loop-puzzle/puzzle/rules";
 import {
   BOARD_MARGIN,
@@ -23,6 +20,7 @@ import { stateMarkTimingClassName } from "@/games/loop-puzzle/ui/board/state-mar
 import {
   createLoopPath,
   createStringPath,
+  getEdgeSegment,
 } from "@/games/loop-puzzle/ui/board/string-geometry";
 import { cn } from "@/lib/utils";
 
@@ -35,13 +33,13 @@ type LoopPuzzleFigureProps = {
   highlightedEdge: number | null;
   /** キーボードの今の点。 */
   focusedDot: number | null;
+  /** 最後に変えた辺。クリアの光は、この辺から輪を1周する。 */
+  lastChangedEdge: number | null;
   ref?: Ref<SVGSVGElement>;
 };
 
 /** 点の間隔を 1 とした寸法。 */
 const STRING_WIDTH = 0.12;
-const STRING_SHADOW_WIDTH = 0.17;
-const STRING_SHADOW_DROP = 0.025;
 const TWIST_WIDTH = 0.035;
 const TWIST_LENGTH = 0.05;
 const LIGHT_WIDTH = 0.2;
@@ -66,7 +64,8 @@ const CLUE_BASELINE_OFFSET = 0.187;
 const clueClassNames = {
   open: "fill-(--pin-board-clue)",
   settled: "fill-(--pin-board-clue-settled)",
-  over: "fill-(--pin-board-board)",
+  // 多すぎを知らせる印に隠れる。印は待たずに消えるので、下の数字は読める色のままにしておく。
+  over: "fill-(--pin-board-clue-settled)",
 } as const satisfies Record<LoopPuzzleClueState, string>;
 
 export function LoopPuzzleFigure({
@@ -76,18 +75,19 @@ export function LoopPuzzleFigure({
   solved,
   highlightedEdge,
   focusedDot,
+  lastChangedEdge,
   ref,
 }: LoopPuzzleFigureProps) {
   const loopClipId = useId();
   const { columns, rows, clues } = board;
   const branchingDots = new Set(status.branchingDots);
   const stringPath = createStringPath(board, edgeStates);
-  const loopPath = solved ? createLoopPath(board, edgeStates) : null;
+  const loopPath = solved
+    ? createLoopPath(board, edgeStates, lastChangedEdge)
+    : null;
 
   function renderHighlight(edge: number) {
-    const [from, to] = getLoopPuzzleEdgeDots(board, edge);
-    const start = getDotPoint(board, from);
-    const end = getDotPoint(board, to);
+    const { start, end } = getEdgeSegment(board, edgeStates, edge);
     const alongX = (end.x - start.x) * HIGHLIGHT_INSET;
     const alongY = (end.y - start.y) * HIGHLIGHT_INSET;
     return (
@@ -109,7 +109,8 @@ export function LoopPuzzleFigure({
       ref={ref}
       aria-hidden="true"
       viewBox={`${-BOARD_MARGIN} ${-BOARD_MARGIN} ${columns + BOARD_MARGIN * 2} ${rows + BOARD_MARGIN * 2}`}
-      className="block size-full"
+      // 盤の幅が端数になると、角丸の端が枠の外へ出る。
+      className="block size-full overflow-visible"
     >
       <rect
         x={-BOARD_MARGIN}
@@ -147,24 +148,13 @@ export function LoopPuzzleFigure({
         return (
           // biome-ignore lint/suspicious/noArrayIndexKey: マスの番号が数字の識別になる。
           <g key={cell}>
-            <circle
-              cx={x}
-              cy={y}
-              r={OVER_CLUE_RADIUS}
-              data-marked={state === "over" ? "" : undefined}
-              className={cn(
-                "fill-(--pin-board-violation)",
-                stateMarkTimingClassName,
-                state === "over" ? "opacity-100" : "opacity-0",
-              )}
-            />
             <text
               x={x}
               y={y + CLUE_BASELINE_OFFSET}
               textAnchor="middle"
               fontSize={CLUE_FONT_SIZE}
               data-clue-state={state}
-              data-marked={state === "open" ? undefined : ""}
+              data-marked={state === "open" || solved ? undefined : ""}
               className={cn(
                 "font-sans font-semibold",
                 stateMarkTimingClassName,
@@ -173,6 +163,29 @@ export function LoopPuzzleFigure({
             >
               {clue}
             </text>
+            <g
+              data-marked={state === "over" ? "" : undefined}
+              className={cn(
+                stateMarkTimingClassName,
+                state === "over" ? "opacity-100" : "opacity-0",
+              )}
+            >
+              <circle
+                cx={x}
+                cy={y}
+                r={OVER_CLUE_RADIUS}
+                className="fill-(--pin-board-violation)"
+              />
+              <text
+                x={x}
+                y={y + CLUE_BASELINE_OFFSET}
+                textAnchor="middle"
+                fontSize={CLUE_FONT_SIZE}
+                className="fill-(--pin-board-board) font-sans font-semibold"
+              >
+                {clue}
+              </text>
+            </g>
           </g>
         );
       })}
@@ -194,13 +207,6 @@ export function LoopPuzzleFigure({
             />
           );
         })}
-      <path
-        d={stringPath}
-        transform={`translate(0 ${STRING_SHADOW_DROP})`}
-        strokeWidth={STRING_SHADOW_WIDTH}
-        strokeLinecap="round"
-        className="fill-none stroke-(--pin-board-string-shadow)"
-      />
       <path
         d={stringPath}
         strokeWidth={STRING_WIDTH}

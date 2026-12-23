@@ -119,6 +119,7 @@ export function LoopPuzzlePlay({
             solved={progress !== "playing"}
             clearing={progress === "clearing"}
             interactionDisabled={progress !== "playing"}
+            lastChangedEdge={operations.at(-1)?.edge}
             onCycleEdge={onCycleEdge}
             onBeginStroke={onBeginStroke}
             onMoveStroke={onMoveStroke}

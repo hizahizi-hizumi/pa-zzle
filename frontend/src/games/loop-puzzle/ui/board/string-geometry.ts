@@ -14,12 +14,6 @@ import {
 /** ピンの中心から、角でピンの外側に掛かるひもの中心までの長さ。点の間隔を 1 とする。 */
 const STRING_WRAP_RADIUS = 0.08;
 
-type StringSegment = {
-  edge: number;
-  start: BoardPoint;
-  end: BoardPoint;
-};
-
 function listStringEdges(
   grid: LoopPuzzleGrid,
   edgeStates: LoopPuzzleEdgeStates,
@@ -78,23 +72,28 @@ function getStringEnd(
   };
 }
 
+/** 辺に沿う線分。線のある辺では、ひもと同じく、曲がる角でピンの外側へずれる。 */
+export function getEdgeSegment(
+  grid: LoopPuzzleGrid,
+  edgeStates: LoopPuzzleEdgeStates,
+  edge: number,
+): { start: BoardPoint; end: BoardPoint } {
+  const [from, to] = getLoopPuzzleEdgeDots(grid, edge);
+  return edgeStates[edge] === "line"
+    ? {
+        start: getStringEnd(grid, edgeStates, from, edge),
+        end: getStringEnd(grid, edgeStates, to, edge),
+      }
+    : { start: getDotPoint(grid, from), end: getDotPoint(grid, to) };
+}
+
 function listStringSegments(
   grid: LoopPuzzleGrid,
   edgeStates: LoopPuzzleEdgeStates,
-): StringSegment[] {
-  return edgeStates.flatMap(function createSegment(state, edge) {
-    if (state !== "line") {
-      return [];
-    }
-    const [from, to] = getLoopPuzzleEdgeDots(grid, edge);
-    return [
-      {
-        edge,
-        start: getStringEnd(grid, edgeStates, from, edge),
-        end: getStringEnd(grid, edgeStates, to, edge),
-      },
-    ];
-  });
+): { start: BoardPoint; end: BoardPoint }[] {
+  return edgeStates.flatMap((state, edge) =>
+    state === "line" ? [getEdgeSegment(grid, edgeStates, edge)] : [],
+  );
 }
 
 function formatPoint({ x, y }: BoardPoint): string {
@@ -152,12 +151,19 @@ function findSharedDot(
   return getLoopPuzzleEdgeDots(grid, otherEdge).includes(from) ? from : to;
 }
 
-/** 完成した輪を、最上段の左の点から右回りに1周する、閉じた `d` にする。 */
+/** 完成した輪を、`firstEdge` から右回りに1周する、閉じた `d` にする。`firstEdge` が輪に無ければ、最上段の左の点から始める。 */
 export function createLoopPath(
   grid: LoopPuzzleGrid,
   edgeStates: LoopPuzzleEdgeStates,
+  firstEdge: number | null,
 ): string {
-  const edges = listLoopPuzzleLoopEdges(grid, edgeStates);
+  const loopEdges = listLoopPuzzleLoopEdges(grid, edgeStates);
+  const firstOrder =
+    firstEdge === null ? 0 : Math.max(loopEdges.indexOf(firstEdge), 0);
+  const edges = [
+    ...loopEdges.slice(firstOrder),
+    ...loopEdges.slice(0, firstOrder),
+  ];
   const steps = edges.map(function createStep(edge, order) {
     const nextEdge = edges[(order + 1) % edges.length] ?? edge;
     const dot = findSharedDot(grid, edge, nextEdge);

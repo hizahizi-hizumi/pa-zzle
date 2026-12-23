@@ -62,6 +62,8 @@ type LoopPuzzleBoardProps = {
   solved: boolean;
   clearing: boolean;
   interactionDisabled: boolean;
+  /** 最後に変えた辺。クリアの光は、この辺から輪を1周する。渡さなければ、最上段の左の点から始める。 */
+  lastChangedEdge?: number | null;
   /** キーは辺の番号。隣の辺と重ならない大きさの正方形を、辺の中央に合わせて置く。 */
   edgeOverlays?: ReadonlyMap<number, ReactNode>;
   /** キーは点の番号。点の中央に合わせて置く。 */
@@ -113,6 +115,7 @@ export function LoopPuzzleBoard({
   solved,
   clearing,
   interactionDisabled,
+  lastChangedEdge = null,
   edgeOverlays,
   dotOverlays,
   touchLockDots,
@@ -415,7 +418,8 @@ export function LoopPuzzleBoard({
         status={status}
         solved={solved}
         highlightedEdge={interactionDisabled ? null : highlightedEdge}
-        focusedDot={keyboardFocused ? focusedDot : null}
+        focusedDot={keyboardFocused && !solved ? focusedDot : null}
+        lastChangedEdge={lastChangedEdge}
       />
       <LoopPuzzleReadout
         board={board}
