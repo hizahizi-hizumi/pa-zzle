@@ -36,7 +36,7 @@ export function NotFoundView() {
       {layout && (
         // 領域の高さは利用可能な高さとして測るため、盤面は領域を押し広げない絶対配置にし、足りない分は縦スクロールで見せる。
         <div
-          className="absolute inset-x-0 top-0 bg-background"
+          className="absolute inset-x-0 top-0 bg-[#e4e8ea]"
           style={{ height: layout.height }}
         >
           <JigsawBoard

@@ -242,7 +242,7 @@ export function TutorialStageScreen({
         {background}
       </div>
       <DialogDescription className="sr-only">チュートリアル</DialogDescription>
-      <BrandIdentityHeader surface="game" pinned />
+      <BrandIdentityHeader pinned />
       <div className="flex min-h-0 flex-1 flex-col pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]">
         <header className="flex h-11 shrink-0 items-center gap-2 pr-3 pl-4">
           {}
@@ -439,7 +439,7 @@ export function TutorialStageScreen({
           )}
         </footer>
       </div>
-      <BrowserBottomSurface surface="game" />
+      <BrowserBottomSurface />
       <TutorialFocusScrim
         scope="area"
         active={spotlighting && introScene === null && phase === "playing"}

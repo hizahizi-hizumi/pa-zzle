@@ -7,16 +7,24 @@ import {
   type UIEvent,
   useDeferredValue,
   useEffect,
-  useEffectEvent,
   useLayoutEffect,
   useMemo,
   useRef,
   useState,
 } from "react";
 import { ZukanProblemSquare } from "@/app/game-home/GameHomeScreen/ZukanProblemSheet/ZukanProblemSquare";
-import { ZukanSheetPieceMaterialDefs } from "@/app/game-home/GameHomeScreen/ZukanProblemSheet/ZukanSheetPieceMaterialDefs";
 import type { ZukanChangeStage } from "@/app/game-home/GameHomeScreen/zukan-change-reveal";
-import { findZukanPieceShape } from "@/features/zukan/ui/zukan-piece-shape";
+import { ZukanPieceMaterialDefs } from "@/features/zukan/ui/ZukanPieceMaterialDefs";
+import {
+  getZukanSheetPieceClipId,
+  ZUKAN_SHEET_MATERIAL,
+  ZUKAN_SHEET_PIECE_LIGHT_ID,
+} from "@/features/zukan/ui/zukan-piece-material";
+import {
+  findZukanPieceShape,
+  getZukanPiecePath,
+  zukanPieceShapes,
+} from "@/features/zukan/ui/zukan-piece-shape";
 import {
   getNarrowZukanSquareSizePx,
   getWideZukanSquareSizePx,
@@ -52,12 +60,17 @@ type ZukanProblemSheetProps = {
 
   scrollerRef: RefObject<HTMLDivElement | null>;
   coveredBottomHeight: number;
-  onWidthChange: (widthPx: number) => void;
 
   onSelect: (problem: ZukanProblem) => void;
 
   onDeselect: () => void;
 };
+
+// マスごとに切り抜きを持たせないよう、形ごとの切り抜きを台紙に1組だけ置く。
+const sheetPieceClips = zukanPieceShapes.map((shape) => ({
+  id: getZukanSheetPieceClipId(shape),
+  path: getZukanPiecePath(shape),
+}));
 
 type SquareRow = { start: number; length: number };
 
@@ -156,7 +169,6 @@ function ZukanProblemSheetContent({
   changeStages,
   scrollerRef,
   coveredBottomHeight,
-  onWidthChange,
   onSelect,
   onDeselect,
 }: ZukanProblemSheetProps) {
@@ -168,7 +180,6 @@ function ZukanProblemSheetContent({
   const gridRef = useRef<HTMLDivElement>(null);
   const openingRowRef = useRef(peekOpeningZukanSheetRow());
   useEffect(() => clearOpeningZukanSheetRow(), []);
-  const reportWidth = useEffectEvent(onWidthChange);
   const shownScrollTopRef = useRef(0);
   const previousCoveredBottomHeightRef = useRef(coveredBottomHeight);
   const indices = useMemo(
@@ -199,7 +210,6 @@ function ZukanProblemSheetContent({
     function updateColumnCount() {
       setColumnCount(countGridColumns(grid));
       if (grid !== null) {
-        reportWidth(grid.clientWidth);
       }
     }
     updateColumnCount();
@@ -342,7 +352,10 @@ function ZukanProblemSheetContent({
       />
       {/* Chromium では `display: none` の SVG 内の定義を別の SVG から参照できないため、非表示にしない。 */}
       <svg aria-hidden="true" className="absolute size-0">
-        <ZukanSheetPieceMaterialDefs />
+        <ZukanPieceMaterialDefs
+          lightId={ZUKAN_SHEET_PIECE_LIGHT_ID}
+          clips={sheetPieceClips}
+        />
       </svg>
       <div
         ref={gridRef}
@@ -355,6 +368,7 @@ function ZukanProblemSheetContent({
           {
             "--wide-square-size": `${getWideZukanSquareSizePx(problemsInNumberOrder.length)}px`,
             "--narrow-square-size": `${getNarrowZukanSquareSizePx(problemsInNumberOrder.length)}px`,
+            backgroundColor: ZUKAN_SHEET_MATERIAL.boardColor,
           } as CSSProperties
         }
         // 条件を変えるたびに多くのマスを置き直さないよう、マスは番号の順に置いたまま、当たらなかったマスを CSS の `order` で区切りの後ろへ並べて見せる。

@@ -12,6 +12,7 @@
   padding: 9px var(--result-inset-right) max(12px, env(safe-area-inset-bottom))
     var(--result-inset-left);
   color: var(--foreground);
+  --muted-foreground: #5a666e;
 
   /* 背景の光を内容の幅で切らないよう、面は画面幅いっぱいに取り、内容の幅は左右の余白で保つ。 */
   --result-content-width: 650px;
@@ -150,11 +151,13 @@
   /* 広がる途中で箱の端が見えないよう、光が端へ届かない大きさの箱に描く。 */
   inset: -25%;
   background: radial-gradient(
-    ellipse 50% 38.67% at 50% 46.67%,
-    color-mix(in srgb, var(--result-award-soft) 24%, var(--background)),
-    transparent 92%
+    ellipse 46% 29% at 50% 47.5%,
+    color-mix(in srgb, var(--result-award-soft) 16%, #fff),
+    color-mix(in srgb, var(--result-award-soft) 12%, rgb(255 255 255 / 0.82))
+      42%,
+    transparent
   );
-  opacity: 0.58;
+  opacity: 1;
   animation: result-06-atmosphere var(--result-motion-atmosphere) both;
 }
 
@@ -330,14 +333,14 @@
   position: absolute;
   z-index: -1;
   width: min(96vw, 640px);
-  height: 122%;
+  height: 92%;
   left: 50%;
   top: 50%;
   border-radius: 50%;
   background: radial-gradient(
     ellipse,
-    color-mix(in srgb, var(--result-award-soft) 29%, var(--background)) 0%,
-    transparent 71%
+    color-mix(in srgb, var(--result-award-soft) 26%, #fff) 0%,
+    transparent 68%
   );
   transform: translate(-50%, -50%);
   animation: result-06-daybreak var(--result-motion-daybreak) both;
@@ -494,11 +497,11 @@
     transform: scale(0.3);
   }
   48% {
-    opacity: 0.95;
+    opacity: 1;
     transform: scale(1.08);
   }
   100% {
-    opacity: 0.58;
+    opacity: 1;
     transform: scale(1);
   }
 }

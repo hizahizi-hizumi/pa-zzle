@@ -1,0 +1,153 @@
+/* 厚みを持つのは額とピースだけにする。見出し・レベル・ボタンは、額の縁に刷った平らなものとして、影も面取りも角丸も付けない。 */
+.game-home [data-slot="tabs-trigger"] {
+  border-radius: 0;
+}
+.game-home .game-home__board {
+  --background: var(--frame-mat);
+}
+.game-home .game-home__play-random > button,
+.game-home .game-home__heading :is(a, button) {
+  border-radius: 0;
+}
+/* 画面ぜんぶを1つの額に収める。見出し・レベル・始めるボタンは、額の広い縁に刷る。 */
+.game-home {
+  padding: 0 8px 10px;
+}
+.game-home__frame {
+  position: relative;
+  padding: var(--border-width-frame);
+  background: var(--frame-rail-face);
+}
+.game-home__frame-edge {
+  position: absolute;
+  z-index: 11;
+  inset: 0;
+  border: var(--border-width-frame) solid;
+  border-color: var(--frame-edge-sides);
+  box-shadow: var(--shadow-frame);
+  pointer-events: none;
+}
+.game-home .game-home__heading {
+  --foreground: #f3f4f2;
+  --muted-foreground: #a9b4bc;
+  --accent: rgb(255 255 255 / 0.1);
+  --accent-foreground: #fff;
+  padding: 4px 10px 0 12px;
+  color: var(--foreground);
+}
+.game-home__frame > [data-slot="tabs"] {
+  gap: 0;
+  margin-top: 4px;
+}
+.game-home .game-home__heading .game-nameplate {
+  padding-left: 0;
+}
+.game-home [data-slot="tabs-list"] {
+  gap: 0;
+  padding: 0 6px;
+}
+.game-home [data-slot="tabs-trigger"] {
+  padding: 6px 6px 5px;
+  background: transparent;
+  box-shadow: none;
+  color: #dfe4e7;
+}
+.game-home [data-slot="tabs-trigger"] * {
+  --muted-foreground: #a9b4bc;
+}
+/* 濃い縁の上では、空き枠を縁より少し明るいだけにし、解いたピースの色を浮かせる。 */
+.game-home
+  [data-slot="tabs-trigger"]:not([data-state="active"])
+  [data-level-mosaic]
+  path[data-status="untouched"] {
+  color: rgb(255 255 255 / 0.16);
+}
+/* 開いているレベルは、台紙のマットの続きにする。 */
+.game-home [data-slot="tabs-trigger"][data-state="active"] {
+  background: var(--frame-mat);
+  color: #202a2d;
+}
+.game-home [data-slot="tabs-trigger"][data-state="active"] * {
+  --muted-foreground: #5d6a72;
+}
+.game-home .game-home__board {
+  margin-top: 0;
+  /* 台紙の送る範囲は額より広く取ってある。額からはみ出すと画面の幅が変わり、行き来の動きが途切れる。 */
+  overflow-x: clip;
+  background: var(--frame-mat);
+}
+.game-home .game-home__play-random {
+  margin: 0;
+  padding: 8px 8px 6px;
+  background: var(--frame-rail-face);
+}
+.game-home .game-home__play-random > button {
+  background: var(--frame-mat);
+  color: #202a2d;
+}
+.game-home .game-home__board > aside {
+  right: 0;
+  left: 0;
+}
+
+@media (min-width: 1024px) {
+  .game-home .game-home__board {
+    padding: 14px 18px 0 6px;
+  }
+  .game-home .game-home__play-random {
+    padding: 0;
+    background: none;
+  }
+  .game-home .game-home__play-random > button {
+    background: var(--primary);
+    color: var(--primary-foreground);
+  }
+  .game-home .game-home__heading {
+    padding: 8px 18px 0;
+  }
+  .game-home [data-slot="tabs-list"] {
+    padding: 0 14px;
+  }
+}
+/* 横向きのスマホでは、縁に収めたものを薄くまとめ、台紙の高さを残す。 */
+@media (max-height: 480px) and (max-width: 1023px) {
+  .game-home .game-home__heading .game-nameplate {
+    --nameplate-unit: 0.64px;
+  }
+  .game-home .game-home__heading p {
+    margin-top: 0;
+  }
+  .game-home [data-slot="tabs-trigger"] {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 4px;
+  }
+  .game-home [data-slot="tabs-trigger"] > span:first-child {
+    width: 24px;
+    flex: none;
+  }
+  .game-home [data-slot="tabs-trigger"] > span:last-child {
+    flex-direction: row;
+    justify-content: center;
+    gap: 4px;
+  }
+  .game-home .game-home__board {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .game-home .game-home__board > [data-slot="tabs-content"] {
+    grid-column: 1 / -1;
+  }
+  .game-home .game-home__play-random {
+    grid-column: 2;
+    grid-row: 1;
+    padding: 6px 12px 0 0;
+    background: none;
+  }
+  .game-home .game-home__play-random > button {
+    height: 32px;
+    background: var(--primary);
+    color: var(--primary-foreground);
+  }
+}

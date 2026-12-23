@@ -1,7 +1,7 @@
 import { X } from "lucide-react";
 import { type ReactNode, useRef, useState } from "react";
 
-import { GamePictogram } from "@/components/GamePictogram";
+import { GamePictogramPlate } from "@/components/GamePictogramPlate";
 import { HowToPlayTabContent } from "@/components/HowToPlayOverlay/HowToPlayTabContent";
 import { HowToPlayPhrases } from "@/components/HowToPlayPhrases";
 import { HowToPlayTutorialButton } from "@/components/HowToPlayTutorialButton";
@@ -143,8 +143,8 @@ export function HowToPlayOverlay({
           <div className="flex min-h-0 flex-1 flex-col text-pretty [text-spacing-trim:trim-start]">
             {}
             <header className="mx-auto flex min-h-14 w-full max-w-7xl shrink-0 items-center gap-2 px-4 pt-2 lg:px-8">
-              <span className="size-8 shrink-0">
-                <GamePictogram svg={game.pictogramSvg} />
+              <span className="size-10 shrink-0">
+                <GamePictogramPlate svg={game.pictogramSvg} />
               </span>
               <DialogTitle ref={titleRef} tabIndex={-1} size="banner">
                 {game.name}

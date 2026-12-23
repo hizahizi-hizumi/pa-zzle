@@ -1,55 +1,11 @@
 import { handOpeningZukanSheetRow } from "@/features/zukan/zukan-sheet-opening";
-import {
-  afterScreenTransition,
-  type ScreenTransitionCarrier,
-} from "@/lib/screen-transition";
-
-const SHARED_PICTOGRAM_SELECTOR = '[data-screen-shared="pictogram"]';
-
-function listPictogramAnimations(): Animation[] {
-  const pictogram = document.querySelector(SHARED_PICTOGRAM_SELECTOR);
-  return typeof pictogram?.getAnimations === "function"
-    ? pictogram.getAnimations({ subtree: true })
-    : [];
-}
-
-let heldPictogramTimes: (number | null)[] = [];
-
-/** 静止した姿へ戻してから運ぶと、押した瞬間にピクトグラムの姿が跳ぶため、今の時点を保つ。 */
-function holdSharedPictogram(): void {
-  const animations = listPictogramAnimations();
-  for (const animation of animations) animation.pause();
-  heldPictogramTimes = animations.map(({ currentTime }) =>
-    currentTime === null ? null : Number(currentTime),
-  );
-}
-
-/** 遷移先のピクトグラムが描画後に動きの始まりを決め直すため、その後も運んできた時点へ合わせ直す。 */
-function resumeSharedPictogram(): void {
-  const times = heldPictogramTimes;
-  function hold(): Animation[] {
-    const animations = listPictogramAnimations();
-    if (animations.length === 0 || animations.length !== times.length) {
-      return [];
-    }
-    for (const [index, animation] of animations.entries()) {
-      animation.currentTime = times[index] ?? null;
-      animation.pause();
-    }
-    return animations;
-  }
-  hold();
-  let frame = requestAnimationFrame(() => {
-    hold();
-    frame = requestAnimationFrame(hold);
-  });
-  afterScreenTransition(() => {
-    cancelAnimationFrame(frame);
-    for (const animation of hold()) animation.play();
-  });
-}
+import type { ScreenTransitionCarrier } from "@/lib/screen-transition";
 
 const FRAMED_SHEET_SELECTOR = '[data-screen-shared="surface"]';
+const FRAME_RAIL_SELECTOR = '[data-screen-shared="frame"] [data-frame-rail]';
+const FRAME_SELECTOR = '[data-screen-shared="frame"]';
+const FRAME_BOARD_SELECTOR = "[data-frame-board]";
+const FRAME_FOOT_SELECTOR = "[data-frame-foot]";
 const OPEN_SHEET_SELECTOR = '[data-screen-shared="sheet"]';
 
 type OpenSheet = {
@@ -59,10 +15,13 @@ type OpenSheet = {
   visibleTop: number;
   visibleBottom: number;
   columnCount: number;
+  headHeight: number;
+  footHeight: number;
 };
 
 type FramedSheet = {
   rect: DOMRect;
+  railHeight: number;
   hiddenTop: number;
   shownHeight: number;
   openingRow: number;
@@ -77,14 +36,32 @@ function readFramedSheet(): FramedSheet | null {
   const { sheetColumns, sheetLastOpenableRow } = sheet.dataset;
   const hiddenTop = shown.top - rect.top;
   const squareSize = rect.width / Number(sheetColumns ?? 1);
+  const rail = document.querySelector(FRAME_RAIL_SELECTOR);
   return {
     rect,
+    railHeight: rail?.getBoundingClientRect().height ?? 0,
     hiddenTop,
     shownHeight: shown.height,
     openingRow: Math.min(
       squareSize > 0 ? hiddenTop / squareSize : 0,
       Number(sheetLastOpenableRow ?? 0),
     ),
+  };
+}
+
+/** ゲームのホームの額の、見出しと始めるボタンを収めた上下の縁の太さ。縁に収めていなければ 0。 */
+function readOpenFrameRails(): { headHeight: number; footHeight: number } {
+  const frame = document.querySelector(FRAME_SELECTOR);
+  const board = document.querySelector(FRAME_BOARD_SELECTOR);
+  const foot = document.querySelector(FRAME_FOOT_SELECTOR);
+  if (!frame || !board || !foot) return { headHeight: 0, footHeight: 0 };
+  const { top, bottom } = frame.getBoundingClientRect();
+  const edge = Number.parseFloat(getComputedStyle(frame).borderTopWidth) || 0;
+  const footRect = foot.getBoundingClientRect();
+  const isFootInFrame = Math.abs(bottom - edge - footRect.bottom) < 1;
+  return {
+    headHeight: Math.max(board.getBoundingClientRect().top - top - edge, 0),
+    footHeight: isFootInFrame ? footRect.height : 0,
   };
 }
 
@@ -104,6 +81,7 @@ function readOpenSheet(): OpenSheet | null {
     visibleTop: visible.top,
     visibleBottom: visible.bottom,
     columnCount: Math.max(columnCount, 1),
+    ...readOpenFrameRails(),
   };
 }
 
@@ -133,6 +111,9 @@ function pointZoomAtSheet(
   const scale = open.width / rect.width;
   const style = document.documentElement.style;
   style.setProperty("--screen-zoom-scale", String(scale));
+  style.setProperty("--screen-frame-rail", `${framed.railHeight}px`);
+  style.setProperty("--screen-frame-head", `${open.headHeight}px`);
+  style.setProperty("--screen-frame-foot", `${open.footHeight}px`);
   style.setProperty("--screen-zoom-dx", `${open.left - rect.left * scale}px`);
   style.setProperty("--screen-zoom-dy", `${top - rect.top * scale}px`);
   style.setProperty("--screen-sheet-left", `${rect.left}px`);
@@ -160,23 +141,19 @@ let openSheetBefore: OpenSheet | null = null;
 
 export const gameFrameEnterCarrier: ScreenTransitionCarrier = {
   before() {
-    holdSharedPictogram();
     framedSheetBefore = readFramedSheet();
     handOpeningZukanSheetRow(framedSheetBefore?.openingRow ?? 0);
   },
   after() {
-    resumeSharedPictogram();
     pointZoomAtSheet(framedSheetBefore, readOpenSheet(), true);
   },
 };
 
 export const gameFrameLeaveCarrier: ScreenTransitionCarrier = {
   before() {
-    holdSharedPictogram();
     openSheetBefore = readOpenSheet();
   },
   after() {
-    resumeSharedPictogram();
     pointZoomAtSheet(readFramedSheet(), openSheetBefore, false);
   },
 };

@@ -1,14 +1,22 @@
 import type { PlayAmountLevel } from "@/features/records/play-timeline";
+import type { ZukanProblemStatus } from "@/features/zukan/zukan-collection";
 
-const playAmountClassNames: Record<PlayAmountLevel, string> = {
-  0: "bg-muted",
-  1: "bg-foreground/25",
-  2: "bg-foreground/55",
-  3: "bg-foreground/90",
+// 遊んだ量は評価ではないので、評価の色を使わず、濃さだけで示す。
+export const playCalendarPieceColors = {
+  clear: "#a5b0b8",
+  good: "#6b7882",
+  great: "#2f3a44",
+} as const;
+
+const pieceStatuses: Record<PlayAmountLevel, ZukanProblemStatus> = {
+  0: "untouched",
+  1: "clear",
+  2: "good",
+  3: "great",
 };
 
-export function getPlayCalendarDayClassName(
+export function getPlayCalendarPieceStatus(
   level: PlayAmountLevel | null,
-): string {
-  return level === null ? "bg-transparent" : playAmountClassNames[level];
+): ZukanProblemStatus {
+  return level === null ? "untouched" : pieceStatuses[level];
 }

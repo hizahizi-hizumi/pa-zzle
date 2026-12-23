@@ -3,7 +3,7 @@ import { isSortable } from "@dnd-kit/react/sortable";
 import { GripVertical } from "lucide-react";
 import { useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
-import { GamePictogram } from "@/components/GamePictogram";
+import { GamePictogramPlate } from "@/components/GamePictogramPlate";
 import { Button } from "@/components/ui/button";
 import { useGameCatalog } from "@/features/settings/GameCatalogContext";
 import { gameSelectionOrderSetting } from "@/features/settings/game-selection-order-setting";
@@ -117,8 +117,10 @@ export function GameSelectionOrderPanel() {
               return (
                 <div className="flex h-12 items-center gap-2 rounded-md bg-popover px-2 shadow-raised">
                   {game.pictogramSvg && (
-                    <span className="size-8 shrink-0 p-1">
-                      <GamePictogram svg={game.pictogramSvg} />
+                    <span className="size-9 shrink-0">
+                      <GamePictogramPlate
+                        svg={game.pictogramShowcaseSvg ?? game.pictogramSvg}
+                      />
                     </span>
                   )}
                   <span className="min-w-0 flex-1 truncate text-body font-medium">

@@ -1,4 +1,5 @@
 import { getGameResultStyle } from "@/components/game-result-style";
+import { ZukanPieceSwatch } from "@/features/zukan/ui/ZukanPieceSwatch";
 import {
   type GameResultLevel,
   gameResultLevelsAscending,
@@ -20,9 +21,10 @@ export function CollectionLegend({ counts }: CollectionLegendProps) {
         <div key={level} className="min-w-0">
           <div className="flex items-center gap-1.5">
             <span
-              className={`size-2 shrink-0 rounded-[2px] bg-current ${getGameResultStyle(level).fillColorClassName}`}
-              aria-hidden="true"
-            />
+              className={`size-4 shrink-0 ${getGameResultStyle(level).fillColorClassName}`}
+            >
+              <ZukanPieceSwatch status={level} />
+            </span>
             <span className="font-semibold tabular-nums sm:text-lg">
               {counts[level].toLocaleString("ja-JP")}
             </span>

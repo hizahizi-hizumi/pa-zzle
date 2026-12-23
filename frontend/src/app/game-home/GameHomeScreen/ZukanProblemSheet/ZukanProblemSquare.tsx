@@ -8,23 +8,23 @@ import {
   describeZukanProblem,
   getZukanProblemStatusColorClassName,
 } from "@/app/game-home/GameHomeScreen/zukan-problem-appearance";
+import { ZukanPieceSurface } from "@/features/zukan/ui/ZukanPieceSurface";
 import {
-  getZukanSheetPieceFaceId,
-  ZUKAN_SHEET_PIECE_GROOVE_ID,
+  getZukanSheetPieceClipId,
+  ZUKAN_SHEET_MATERIAL,
+  ZUKAN_SHEET_PIECE_LIGHT_ID,
 } from "@/features/zukan/ui/zukan-piece-material";
 import {
   getZukanPiecePath,
-  ZUKAN_PIECE_GROOVE_WIDTH,
   ZUKAN_PIECE_VIEW_BOX,
   type ZukanPieceShape,
 } from "@/features/zukan/ui/zukan-piece-shape";
 import {
   getZukanProblemStatus,
+  isSolvedZukanStatus,
   type ZukanProblem,
-  type ZukanProblemStatus,
 } from "@/features/zukan/zukan-collection";
 import type { ZukanProblemChange } from "@/features/zukan/zukan-last-viewed";
-import type { GameResultLevel } from "@/games/result";
 
 type ZukanProblemSquareProps = {
   problem: ZukanProblem;
@@ -42,12 +42,29 @@ const SELECTION_HALO_WIDTH = 0.2;
 const SELECTION_LINE_WIDTH = 0.083;
 const HOVER_LINE_WIDTH = 0.11;
 
-function isSolvedStatus(status: ZukanProblemStatus): status is GameResultLevel {
-  return status !== "untouched" && status !== "attempted";
-}
-
 const PIECE_LAYER_CLASS_NAME =
   "pointer-events-none absolute -top-1/2 -left-1/2 size-[200%] overflow-visible";
+
+function drawLine(
+  path: string,
+  line: {
+    color: string;
+    width: number;
+    offset: { x: number; y: number };
+  },
+) {
+  return (
+    <path
+      key={line.color}
+      d={path}
+      fill="none"
+      stroke={line.color}
+      strokeWidth={line.width}
+      strokeLinejoin="round"
+      transform={`translate(${line.offset.x} ${line.offset.y})`}
+    />
+  );
+}
 
 function ZukanProblemSquareContent({
   problem,
@@ -67,6 +84,7 @@ function ZukanProblemSquareContent({
   const shownStatus =
     change !== null && isPending ? change.previousStatus : status;
   const path = getZukanPiecePath(pieceShape);
+  const clipId = getZukanSheetPieceClipId(pieceShape);
 
   // 選んだピースの囲みと、ホバー・フォーカス・入るピースの線は隣のピースへはみ出すので、そのピースを手前に重ねる。選んだピースと入るピースは、隣のホバーより手前に置く。
   // 重ね順は台紙の中に閉じ（台紙が `isolate`）、台紙の外の詳細やレベルのカードより手前には出ない。
@@ -111,22 +129,30 @@ function ZukanProblemSquareContent({
             strokeLinejoin="round"
           />
         )}
-        {isSolvedStatus(shownStatus) ? (
-          <path
-            d={path}
-            fill={`url(#${getZukanSheetPieceFaceId(shownStatus)})`}
-            stroke={`url(#${ZUKAN_SHEET_PIECE_GROOVE_ID})`}
-            strokeWidth={ZUKAN_PIECE_GROOVE_WIDTH}
-            strokeLinejoin="round"
-          />
+        {isSolvedZukanStatus(shownStatus) ? (
+          <>
+            {ZUKAN_SHEET_MATERIAL.pieceShadows.map(({ color, offset }) => (
+              <path
+                key={color}
+                d={path}
+                fill={color}
+                transform={`translate(${offset.x} ${offset.y})`}
+              />
+            ))}
+            <ZukanPieceSurface
+              path={path}
+              clipId={clipId}
+              lightId={ZUKAN_SHEET_PIECE_LIGHT_ID}
+            />
+            {drawLine(path, ZUKAN_SHEET_MATERIAL.pieceSeam)}
+          </>
         ) : (
-          <path
-            d={path}
-            fill="currentColor"
-            className="stroke-background"
-            strokeWidth={ZUKAN_PIECE_GROOVE_WIDTH}
-            strokeLinejoin="round"
-          />
+          <>
+            {shownStatus === "attempted" && (
+              <path d={path} fill={ZUKAN_SHEET_MATERIAL.attemptedColor} />
+            )}
+            {ZUKAN_SHEET_MATERIAL.slotLines.map((line) => drawLine(path, line))}
+          </>
         )}
         <path
           d={path}
@@ -158,25 +184,29 @@ function ZukanProblemSquareContent({
           className={`${PIECE_LAYER_CLASS_NAME} opacity-0`}
         >
           <svg viewBox={ZUKAN_PIECE_VIEW_BOX} className="size-full">
-            <path
-              d={path}
-              fill={`url(#${getZukanSheetPieceFaceId(stamp.level)})`}
-            />
+            <g className={getZukanProblemStatusColorClassName(stamp.level)}>
+              <ZukanPieceSurface
+                path={path}
+                clipId={clipId}
+                lightId={ZUKAN_SHEET_PIECE_LIGHT_ID}
+              />
+            </g>
             {}
             {change?.kind === "raised" && (
-              <path
+              <g
                 data-stamp-part="previous"
-                d={path}
-                fill={`url(#${getZukanSheetPieceFaceId(change.previousStatus)})`}
-              />
+                className={getZukanProblemStatusColorClassName(
+                  change.previousStatus,
+                )}
+              >
+                <ZukanPieceSurface
+                  path={path}
+                  clipId={clipId}
+                  lightId={ZUKAN_SHEET_PIECE_LIGHT_ID}
+                />
+              </g>
             )}
-            <path
-              d={path}
-              fill="none"
-              stroke={`url(#${ZUKAN_SHEET_PIECE_GROOVE_ID})`}
-              strokeWidth={ZUKAN_PIECE_GROOVE_WIDTH}
-              strokeLinejoin="round"
-            />
+            {drawLine(path, ZUKAN_SHEET_MATERIAL.pieceSeam)}
           </svg>
         </span>
       )}

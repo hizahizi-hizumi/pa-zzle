@@ -4,7 +4,7 @@ import { Link } from "react-router";
 
 import { playGameSelectSound } from "@/components/app-decision-sound";
 import { BrandMark } from "@/components/BrandMark";
-import { GamePictogram } from "@/components/GamePictogram";
+import { GamePictogramPlate } from "@/components/GamePictogramPlate";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogPortal, DialogTitle } from "@/components/ui/dialog";
 import { Progress } from "@/components/ui/progress";
@@ -15,6 +15,7 @@ import type { Path } from "@/router";
 type AppTitleScreenGame = {
   name: string;
   pictogramSvg: string;
+  pictogramShowcaseSvg?: string;
   to: Path;
 };
 
@@ -66,7 +67,7 @@ export function AppTitleScreen({ title, games, onEnter }: AppTitleScreenProps) {
           data-browser-surface="self"
           onOpenAutoFocus={focusSurface}
           onClick={enter}
-          className="fixed inset-0 z-(--layer-overlay) flex flex-col bg-background pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] font-ui outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:duration-(--duration-normal) data-[state=closed]:ease-exit motion-reduce:animate-none"
+          className="fixed inset-0 z-(--layer-overlay) flex flex-col bg-brand [--muted-foreground:#4f5b63] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] font-ui outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:duration-(--duration-normal) data-[state=closed]:ease-exit motion-reduce:animate-none"
         >
           {/* 設定のボタンと、開いた設定のダイアログの中の操作で入らないよう、押した操作を面へ伝えない。 */}
           <div
@@ -91,9 +92,11 @@ export function AppTitleScreen({ title, games, onEnter }: AppTitleScreenProps) {
                     aria-label={`${game.name}を遊ぶ`}
                     inert={!ready}
                     onClick={enterGame}
-                    className="flex size-full items-center justify-center rounded-md border-(length:--border-width-normal) border-border bg-background p-[18%] transition-colors hover:bg-accent outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring"
+                    className="flex size-full items-center justify-center bg-frame-rail p-[9%] transition-opacity hover:opacity-85 outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring"
                   >
-                    <GamePictogram svg={game.pictogramSvg} />
+                    <GamePictogramPlate
+                      svg={game.pictogramShowcaseSvg ?? game.pictogramSvg}
+                    />
                   </Link>
                 </li>
               ))}

@@ -513,7 +513,7 @@ describe("GameHomeScreen", () => {
       expect(counts).toEqual(["0/3", "0/1", "2/4", "0/1", "0/1"]);
     });
 
-    test("カードごとに、そのレベルの全問を台紙と同じ列の数で1問1マスに並べ、状態の色で塗った縮図を描くこと", () => {
+    test("カードごとに、そのレベルの全問を1問1マスで番号の順に並べ、状態の色で塗った縮図を描くこと", () => {
       const mosaicCounts = within(
         screen.getByRole("tablist", { name: "レベル" }),
       )
@@ -525,13 +525,13 @@ describe("GameHomeScreen", () => {
       expect(mosaicCounts).toEqual([1, 1, 1, 1, 1]);
       // jsdom は台紙の列を1列と数えるので、縮図も1列に並ぶ。
       expect(levelOnePaths).toEqual({
-        untouched: "M0,0h1v1h-1zM0,1h1v1h-1zM0,2h1v1h-1z",
+        untouched: "M0,0h3v1h-3z",
       });
       expect(levelThreePaths).toEqual({
         great: "M0,0h1v1h-1z",
-        attempted: "M0,1h1v1h-1z",
-        clear: "M0,2h1v1h-1z",
-        untouched: "M0,3h1v1h-1z",
+        attempted: "M1,0h1v1h-1z",
+        clear: "M2,0h1v1h-1z",
+        untouched: "M0,1h1v1h-1z",
       });
     });
 
@@ -1730,12 +1730,12 @@ describe("GameHomeScreen", () => {
 
           expect(openLevelPaths).toEqual({
             good: "M0,0h1v1h-1z",
-            attempted: "M0,1h1v1h-1z",
-            untouched: "M0,2h1v1h-1zM0,3h1v1h-1z",
+            attempted: "M1,0h1v1h-1z",
+            untouched: "M2,0h1v1h-1zM0,1h1v1h-1z",
           });
           expect(unseenLevelPaths).toEqual({
             attempted: "M0,0h1v1h-1z",
-            untouched: "M0,1h1v1h-1zM0,2h1v1h-1z",
+            untouched: "M1,0h2v1h-2z",
           });
         });
 
@@ -1806,13 +1806,13 @@ describe("GameHomeScreen", () => {
 
           expect(openLevelPaths).toEqual({
             great: "M0,0h1v1h-1z",
-            attempted: "M0,1h1v1h-1z",
-            clear: "M0,2h1v1h-1z",
-            untouched: "M0,3h1v1h-1z",
+            attempted: "M1,0h1v1h-1z",
+            clear: "M2,0h1v1h-1z",
+            untouched: "M0,1h1v1h-1z",
           });
           expect(unseenLevelPaths).toEqual({
             attempted: "M0,0h1v1h-1z",
-            untouched: "M0,1h1v1h-1zM0,2h1v1h-1z",
+            untouched: "M1,0h2v1h-2z",
           });
         });
 

@@ -106,7 +106,6 @@ export function PuzzleSelectionView() {
         selectedIndex={orderedSelectedIndex}
         continuation={selectedGameContinuation}
         onSelect={selectOrderedGame}
-        isCovered={isCovered}
       />
       <AppTitleScreen title={title} games={orderedGames} onEnter={enterApp} />
     </>

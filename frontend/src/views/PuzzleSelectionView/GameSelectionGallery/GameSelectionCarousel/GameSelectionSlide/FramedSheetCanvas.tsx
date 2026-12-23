@@ -4,7 +4,6 @@ import {
   paintZukanSheet,
   readZukanSheetColors,
   type ZukanSheetColors,
-  type ZukanSheetLayer,
 } from "@/features/zukan/ui/zukan-sheet-preview";
 import { scheduleIdleTask } from "@/lib/idle-task";
 import { isScreenTransitionRunning } from "@/lib/screen-transition";
@@ -12,7 +11,6 @@ import type { GameSelectionSheetPreview } from "@/views/PuzzleSelectionView/Game
 
 type FramedSheetCanvasProps = {
   preview: GameSelectionSheetPreview;
-  layer: ZukanSheetLayer;
 };
 
 const MAX_PIXEL_RATIO = 3;
@@ -23,18 +21,13 @@ const ROWS_PER_IDLE_PAINT = 8;
 
 /**
  * 描く細かさ。台紙の絵は、額からゲームのホームへ寄る動きで、ゲームのホームの台紙の大きさまで引き伸ばされるので、寄り切ってもぼやけない細かさで描く。
- * 溝の絵は、寄り始めてすぐに消えるので、画面の画素の細かさで描く。
  */
-function findPixelRatio(
-  layer: ZukanSheetLayer,
-  width: number,
-  height: number,
-): number {
+function findPixelRatio(width: number, height: number): number {
   const deviceRatio = Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO);
-  const zoom =
-    layer === "sheet"
-      ? Math.max(1, estimateZukanSheetWidthPx(window.innerWidth) / width)
-      : 1;
+  const zoom = Math.max(
+    1,
+    estimateZukanSheetWidthPx(window.innerWidth) / width,
+  );
   return Math.min(
     deviceRatio * zoom,
     Math.sqrt(MAX_CANVAS_PIXELS / (width * height)),
@@ -73,7 +66,7 @@ export function finishFramedSheetPaints(): void {
   for (const finish of Array.from(unfinishedPaints)) finish();
 }
 
-export function FramedSheetCanvas({ preview, layer }: FramedSheetCanvasProps) {
+export function FramedSheetCanvas({ preview }: FramedSheetCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   // 額の中に置いた最初の描画から絵が見えるよう、描画の前に描く。
@@ -96,7 +89,6 @@ export function FramedSheetCanvas({ preview, layer }: FramedSheetCanvasProps) {
           width: preview.columnCount,
           height: preview.rowCount,
         },
-        layer,
         colors,
         rows,
       );
@@ -127,7 +119,7 @@ export function FramedSheetCanvas({ preview, layer }: FramedSheetCanvasProps) {
       if (canvas === null) return;
       const { width, height } = canvas.getBoundingClientRect();
       if (width === 0 || height === 0) return;
-      const ratio = findPixelRatio(layer, width, height);
+      const ratio = findPixelRatio(width, height);
       canvas.width = Math.round(width * ratio);
       canvas.height = Math.round(height * ratio);
       const context = canvas.getContext("2d");
@@ -154,7 +146,7 @@ export function FramedSheetCanvas({ preview, layer }: FramedSheetCanvasProps) {
       canvas.width = 0;
       canvas.height = 0;
     };
-  }, [preview, layer]);
+  }, [preview]);
 
   return (
     <canvas

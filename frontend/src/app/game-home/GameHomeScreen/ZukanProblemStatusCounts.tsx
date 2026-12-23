@@ -3,6 +3,7 @@ import {
   zukanProblemStatusLabels,
   zukanProblemStatusOrder,
 } from "@/app/game-home/GameHomeScreen/zukan-problem-appearance";
+import { ZukanPieceSwatch } from "@/features/zukan/ui/ZukanPieceSwatch";
 import type { ZukanProblemStatus } from "@/features/zukan/zukan-collection";
 
 type ZukanProblemStatusCountsProps = {
@@ -26,8 +27,10 @@ export function ZukanProblemStatusCounts({
         >
           <span
             aria-hidden="true"
-            className={`size-3 shrink-0 bg-current ${getZukanProblemStatusColorClassName(status)}`}
-          />
+            className={`size-4 shrink-0 ${getZukanProblemStatusColorClassName(status)}`}
+          >
+            <ZukanPieceSwatch status={status} />
+          </span>
           <span
             aria-hidden="true"
             className="hidden text-muted-foreground lg:inline"

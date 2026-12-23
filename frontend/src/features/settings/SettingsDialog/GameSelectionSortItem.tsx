@@ -1,7 +1,7 @@
 import { pointerDistance } from "@dnd-kit/collision";
 import { useSortable } from "@dnd-kit/react/sortable";
 import { Eye, EyeOff, GripVertical } from "lucide-react";
-import { GamePictogram } from "@/components/GamePictogram";
+import { GamePictogramPlate } from "@/components/GamePictogramPlate";
 import type { GameCatalogOption } from "@/features/settings/GameCatalogContext";
 import {
   MOTION_DURATION_MS,
@@ -45,8 +45,10 @@ export function GameSelectionSortItem({
       className={`flex min-h-12 items-center gap-2 border-b border-border py-1 last:border-b-0 ${isDragSource ? "opacity-30" : ""}`}
     >
       {game.pictogramSvg && (
-        <span className={`size-8 shrink-0 p-1 ${isHidden ? "opacity-40" : ""}`}>
-          <GamePictogram svg={game.pictogramSvg} />
+        <span className={`size-9 shrink-0 ${isHidden ? "opacity-40" : ""}`}>
+          <GamePictogramPlate
+            svg={game.pictogramShowcaseSvg ?? game.pictogramSvg}
+          />
         </span>
       )}
       <span

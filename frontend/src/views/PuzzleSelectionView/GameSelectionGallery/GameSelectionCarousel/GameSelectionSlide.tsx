@@ -2,20 +2,16 @@ import { type CSSProperties, memo } from "react";
 import { Link } from "react-router";
 
 import { playPlayStartSound } from "@/components/app-decision-sound";
-import { GamePictogram } from "@/components/GamePictogram";
+import { GameNameplate } from "@/components/GameNameplate";
 import { Badge } from "@/components/ui/badge";
 import { type DifficultyLevel, getDifficultyLabel } from "@/games/difficulty";
 import type { Path } from "@/router";
-import {
-  type FramedSheetPictures,
-  findFramedSheetOffsetPx,
-} from "@/views/PuzzleSelectionView/GameSelectionGallery/GameSelectionCarousel/framed-sheet-pictures";
+import { findFramedSheetOffsetPx } from "@/views/PuzzleSelectionView/GameSelectionGallery/GameSelectionCarousel/framed-sheet-pictures";
 import {
   FramedSheetCanvas,
   finishFramedSheetPaints,
 } from "@/views/PuzzleSelectionView/GameSelectionGallery/GameSelectionCarousel/GameSelectionSlide/FramedSheetCanvas";
 import type { GameSelectionSheetPreview } from "@/views/PuzzleSelectionView/GameSelectionGallery/game-selection-sheet-preview";
-import { SelectedGamePictogram } from "@/views/PuzzleSelectionView/GameSelectionGallery/SelectedGamePictogram";
 
 type GameSelectionSlideProps = {
   name: string;
@@ -28,12 +24,10 @@ type GameSelectionSlideProps = {
   active: boolean;
   selected: boolean;
   resting: boolean;
-  isCovered: boolean;
-  colorsIn: boolean;
   continuation: { difficulty: DifficultyLevel; attemptedCount: number } | null;
   continuationId: string;
   sheetPreview?: GameSelectionSheetPreview;
-  sheetPictures?: FramedSheetPictures;
+  sheetPictureUrl?: string;
   onChoose: (physicalIndex: number) => void;
   onOpen: () => void;
 };
@@ -66,12 +60,10 @@ function GameSelectionSlideContent({
   active,
   selected,
   resting,
-  isCovered,
-  colorsIn,
   continuation,
   continuationId,
   sheetPreview,
-  sheetPictures,
+  sheetPictureUrl,
   onChoose,
   onOpen,
 }: GameSelectionSlideProps) {
@@ -103,76 +95,54 @@ function GameSelectionSlideContent({
         data-screen-frame={active ? "" : undefined}
         data-screen-shared={active ? "frame" : undefined}
       >
-        <span
-          className="game-selection__paper"
-          data-resting={wholeSheet !== undefined}
-          ref={(paper) => scrollPaperToFirstRow(paper, wholeSheet)}
-          style={
-            sheetPreview &&
-            ({
-              "--sheet-columns": sheetPreview.columnCount,
-              "--sheet-rows": sheetPreview.rowCount,
-            } as CSSProperties)
-          }
-        >
+        <span className="game-selection__window">
           <span
-            className="game-selection__sheet"
-            data-pending={
-              sheetPreview !== undefined && !wholeSheet && !sheetPictures
+            className="game-selection__paper"
+            data-resting={wholeSheet !== undefined}
+            ref={(paper) => scrollPaperToFirstRow(paper, wholeSheet)}
+            style={
+              sheetPreview &&
+              ({
+                "--sheet-columns": sheetPreview.columnCount,
+                "--sheet-rows": sheetPreview.rowCount,
+              } as CSSProperties)
             }
-            data-screen-shared={active && wholeSheet ? "surface" : undefined}
-            data-sheet-columns={wholeSheet?.columnCount}
-            data-sheet-last-openable-row={wholeSheet?.lastOpenableRow}
-            data-sheet-game-id={wholeSheet?.gameId}
-            data-sheet-difficulty={wholeSheet?.difficulty}
-            data-sheet-problem-count={wholeSheet?.problemCount}
           >
-            {wholeSheet ? (
-              <FramedSheetCanvas preview={wholeSheet} layer="sheet" />
-            ) : (
-              sheetPictures && (
-                <img
-                  className="game-selection__view"
-                  src={sheetPictures.sheetUrl}
-                  alt=""
-                  decoding="sync"
-                  draggable={false}
-                />
-              )
-            )}
             <span
-              className="game-selection__picture"
-              data-screen-shared={active ? "pictogram" : undefined}
+              className="game-selection__sheet"
+              data-pending={
+                sheetPreview !== undefined && !wholeSheet && !sheetPictureUrl
+              }
+              data-screen-shared={active && wholeSheet ? "surface" : undefined}
+              data-sheet-columns={wholeSheet?.columnCount}
+              data-sheet-last-openable-row={wholeSheet?.lastOpenableRow}
+              data-sheet-game-id={wholeSheet?.gameId}
+              data-sheet-difficulty={wholeSheet?.difficulty}
+              data-sheet-problem-count={wholeSheet?.problemCount}
             >
-              {selected ? (
-                <SelectedGamePictogram
-                  pictogramSvg={pictogramSvg}
-                  pictogramShowcaseSvg={pictogramShowcaseSvg}
-                  size="hero"
-                  motion={isCovered ? "rest" : "play"}
-                  colorsIn={colorsIn}
-                />
+              {wholeSheet ? (
+                <FramedSheetCanvas preview={wholeSheet} />
               ) : (
-                <GamePictogram svg={pictogramSvg} />
-              )}
-              {!wholeSheet && sheetPictures && (
-                <img
-                  className="game-selection__view game-selection__view--grooves"
-                  src={sheetPictures.groovesUrl}
-                  alt=""
-                  decoding="sync"
-                  draggable={false}
-                />
+                sheetPictureUrl && (
+                  <img
+                    className="game-selection__view"
+                    src={sheetPictureUrl}
+                    alt=""
+                    decoding="sync"
+                    draggable={false}
+                  />
+                )
               )}
             </span>
-            {wholeSheet && (
-              <span
-                className="game-selection__grooves"
-                data-screen-shared={active ? "grooves" : undefined}
-              >
-                <FramedSheetCanvas preview={wholeSheet} layer="grooves" />
-              </span>
-            )}
+          </span>
+        </span>
+        <span className="game-selection__rail" data-frame-rail="">
+          <span data-screen-shared={active ? "nameplate" : undefined}>
+            <GameNameplate
+              name={name}
+              pictogramSvg={pictogramShowcaseSvg ?? pictogramSvg}
+              size="framed"
+            />
           </span>
         </span>
       </span>
@@ -185,12 +155,6 @@ function GameSelectionSlideContent({
           <span>{String(position).padStart(2, "0")}</span>
           <span>/</span>
           <span>{String(count).padStart(2, "0")}</span>
-        </span>
-        <span
-          className="game-selection__name"
-          data-screen-shared={active ? "title" : undefined}
-        >
-          {name}
         </span>
         <span className="game-selection__meta" data-screen-content="">
           {continuation && (

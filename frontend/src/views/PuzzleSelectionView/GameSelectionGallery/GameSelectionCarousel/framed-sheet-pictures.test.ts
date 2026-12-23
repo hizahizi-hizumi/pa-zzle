@@ -6,7 +6,7 @@ import {
 } from "@/views/PuzzleSelectionView/GameSelectionGallery/GameSelectionCarousel/framed-sheet-pictures";
 import type { GameSelectionSheetPreview } from "@/views/PuzzleSelectionView/GameSelectionGallery/game-selection-sheet-preview";
 
-const { requestPictures, getCachedPictures } = _private;
+const { requestPicture, getCachedPictures } = _private;
 
 type PendingDraw = {
   appearanceKey: string;
@@ -58,7 +58,7 @@ describe("findFramedSheetOffsetPx", () => {
   });
 });
 
-describe("requestPictures", () => {
+describe("requestPicture", () => {
   const size = { width: 280, height: 280, pixelRatio: 1 };
   function previewOf(appearanceKey: string): GameSelectionSheetPreview {
     return {
@@ -76,20 +76,20 @@ describe("requestPictures", () => {
 
   describe("持っている絵から別の姿を描き始め、描き終える前に持っている絵の姿へ戻った場合", () => {
     beforeEach(async () => {
-      requestPictures(previewOf("s1"), size);
+      requestPicture(previewOf("s1"), size);
       await finishDraws("s1");
-      requestPictures(previewOf("s2"), size);
+      requestPicture(previewOf("s2"), size);
     });
 
     test("後から描き終えた途中の絵を捨て、持っている絵を残すこと", async () => {
-      requestPictures(previewOf("s1"), size);
+      requestPicture(previewOf("s1"), size);
       await finishDraws("s2");
       const kept = getCachedPictures().get("game");
       const abandoned = pendingDraws.filter(
         ({ appearanceKey }) => appearanceKey === "s2",
       );
 
-      expect(kept?.pictures.sheetUrl).toBe("blob:s1");
+      expect(kept?.picture.url).toBe("blob:s1");
       for (const { picture } of abandoned) {
         expect(picture.release).toHaveBeenCalledOnce();
       }

@@ -1,5 +1,10 @@
 import type { ZukanProblemStatus } from "@/features/zukan/zukan-collection";
 
+/** 横長の縮図でもマスが正方形に見える列の数。 */
+export function countZukanLevelMosaicColumns(problemCount: number): number {
+  return Math.max(1, Math.ceil(Math.sqrt(problemCount * 2)));
+}
+
 export function listZukanLevelMosaicPaths(
   statuses: readonly ZukanProblemStatus[],
   columnCount: number,

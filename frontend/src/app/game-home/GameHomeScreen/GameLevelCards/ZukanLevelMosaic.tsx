@@ -35,6 +35,7 @@ function ZukanLevelMosaicContent({
         return path === undefined ? null : (
           <path
             key={status}
+            data-status={status}
             d={path}
             fill="currentColor"
             className={getZukanProblemStatusColorClassName(status)}

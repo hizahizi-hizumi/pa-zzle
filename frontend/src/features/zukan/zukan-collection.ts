@@ -287,6 +287,12 @@ export function deriveZukanContinuation(
 
 export type ZukanProblemStatus = GameResultLevel | "attempted" | "untouched";
 
+export function isSolvedZukanStatus(
+  status: ZukanProblemStatus,
+): status is GameResultLevel {
+  return status !== "attempted" && status !== "untouched";
+}
+
 export function getZukanProblemStatus(
   problem: ZukanProblem,
 ): ZukanProblemStatus {

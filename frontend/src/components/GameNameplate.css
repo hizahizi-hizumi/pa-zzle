@@ -1,0 +1,45 @@
+.game-nameplate {
+  --nameplate-unit: 1px;
+  display: flex;
+  box-sizing: border-box;
+  width: fit-content;
+  height: calc(var(--nameplate-unit) * 50);
+  align-items: center;
+  gap: calc(var(--nameplate-unit) * 8);
+  padding: 0 calc(var(--nameplate-unit) * 13) 0 calc(var(--nameplate-unit) * 8);
+  background: var(--frame-rail-face);
+  color: #f3f4f2;
+}
+/* 名前の長さによらず、額の幅に対して同じ割合の大きさにする。 */
+.game-nameplate[data-size="framed"] {
+  --nameplate-unit: min(calc(100cqw / 280), 1.14px);
+}
+.game-nameplate[data-size="heading"] {
+  --nameplate-unit: 0.84px;
+}
+.game-nameplate__pictogram {
+  --foreground: #f3f4f2;
+  --muted-foreground: #929ea7;
+  display: block;
+  width: calc(var(--nameplate-unit) * 47);
+  height: calc(var(--nameplate-unit) * 47);
+  flex: none;
+}
+.game-nameplate__name {
+  font-family: var(--font-nameplate);
+  font-size: calc(var(--nameplate-unit) * 19.5);
+  font-weight: 500;
+  letter-spacing: 0.065em;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+@media (max-width: 374px) {
+  .game-nameplate[data-size="heading"] {
+    --nameplate-unit: 0.7px;
+  }
+}
+@media (min-width: 1024px) {
+  .game-nameplate[data-size="heading"] {
+    --nameplate-unit: 1.04px;
+  }
+}

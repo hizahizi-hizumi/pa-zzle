@@ -36,6 +36,9 @@ import {
   readPlayRecordsLocationState,
 } from "@/views/play-records-location-state";
 
+const flatTabClassName =
+  "group-data-[variant=default]/tabs-list:data-[state=active]:shadow-none";
+
 export function PlayRecordsView() {
   const [records] = useState(() => readPlayRecords());
   const [now] = useState(() => Date.now());
@@ -105,7 +108,7 @@ export function PlayRecordsView() {
   return (
     <section className="mx-auto w-full max-w-5xl">
       <HomeBackLink />
-      <header className="mt-2 mb-4">
+      <header className="mt-1 mb-3">
         <h1 className="text-screen-title">記録</h1>
       </header>
       <Tabs
@@ -118,8 +121,12 @@ export function PlayRecordsView() {
       >
         <div>
           <TabsList>
-            <TabsTrigger value="collection">コレクション</TabsTrigger>
-            <TabsTrigger value="history">プレイ履歴</TabsTrigger>
+            <TabsTrigger value="collection" className={flatTabClassName}>
+              コレクション
+            </TabsTrigger>
+            <TabsTrigger value="history" className={flatTabClassName}>
+              プレイ履歴
+            </TabsTrigger>
           </TabsList>
         </div>
         <TabsContent value="collection">

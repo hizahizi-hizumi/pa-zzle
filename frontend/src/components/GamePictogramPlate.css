@@ -1,0 +1,9 @@
+.game-pictogram-plate {
+  --foreground: #f3f4f2;
+  --muted-foreground: #929ea7;
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  background: var(--frame-rail-face);
+}

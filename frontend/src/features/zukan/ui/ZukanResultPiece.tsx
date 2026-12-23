@@ -1,7 +1,7 @@
 import { useId, useRef } from "react";
 import { useZukanPieceModel } from "@/features/zukan/ui/use-zukan-piece-model";
-import { ZukanPieceMaterialDefs } from "@/features/zukan/ui/ZukanResultPiece/ZukanPieceMaterialDefs";
-import { ZukanPieceSurface } from "@/features/zukan/ui/ZukanResultPiece/ZukanPieceSurface";
+import { ZukanPieceMaterialDefs } from "@/features/zukan/ui/ZukanPieceMaterialDefs";
+import { ZukanPieceSurface } from "@/features/zukan/ui/ZukanPieceSurface";
 import { ZUKAN_PIECE_MATERIAL } from "@/features/zukan/ui/zukan-piece-material";
 import { ZUKAN_PIECE_VIEW_BOX } from "@/features/zukan/ui/zukan-piece-shape";
 import { getZukanSolvedPiecePath } from "@/features/zukan/ui/zukan-play-piece";

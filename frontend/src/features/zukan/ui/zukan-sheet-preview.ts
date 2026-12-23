@@ -1,7 +1,13 @@
 import {
+  getZukanPieceLightAxis,
+  listZukanPieceLayers,
+  ZUKAN_PIECE_LIGHT_STOPS,
+  ZUKAN_SHEET_MATERIAL,
+  type ZukanPieceLayer,
+} from "@/features/zukan/ui/zukan-piece-material";
+import {
   findZukanPieceShape,
   getZukanPiecePath,
-  ZUKAN_PIECE_GROOVE_WIDTH,
   type ZukanPieceShape,
 } from "@/features/zukan/ui/zukan-piece-shape";
 import {
@@ -10,7 +16,11 @@ import {
   estimateZukanSheetWidthPx,
 } from "@/features/zukan/ui/zukan-sheet-layout";
 
-import type { ZukanProblemStatus } from "@/features/zukan/zukan-collection";
+import {
+  isSolvedZukanStatus,
+  type ZukanProblemStatus,
+} from "@/features/zukan/zukan-collection";
+import type { GameResultLevel } from "@/games/result";
 import { scheduleIdleTask } from "@/lib/idle-task";
 
 export type ZukanSheetPreview = {
@@ -30,43 +40,120 @@ export type ZukanSheetArea = {
   height: number;
 };
 
-export type ZukanSheetLayer = "sheet" | "grooves";
-
-const GROOVE_COLOR = "oklch(1 0 0)";
-const UNSOLVED_COLORS = {
-  untouched: "oklch(0.95 0 0)",
-  attempted: "oklch(0.86 0 0)",
-} as const;
+type SheetContext =
+  | CanvasRenderingContext2D
+  | OffscreenCanvasRenderingContext2D;
 
 export type ZukanSheetColors = Readonly<
-  Partial<Record<ZukanProblemStatus, string>>
+  Partial<Record<GameResultLevel, string>>
 >;
 
 export function readZukanSheetColors(
   statuses: readonly ZukanProblemStatus[],
 ): ZukanSheetColors {
-  const colors: Partial<Record<ZukanProblemStatus, string>> = {
-    ...UNSOLVED_COLORS,
-  };
+  const colors: Partial<Record<GameResultLevel, string>> = {};
   // キャンバスに渡す評価色には CSS トークンの実値が必要なので、現在の値を読む。
   const style = getComputedStyle(document.documentElement);
   for (const status of new Set(statuses)) {
-    colors[status] ??= style.getPropertyValue(`--grade-${status}`).trim();
+    if (!isSolvedZukanStatus(status)) continue;
+    colors[status] = style.getPropertyValue(`--grade-${status}`).trim();
   }
   return colors;
 }
 
 // 形は辺の組み合わせの数しかないので、同じ形には作り置いた図形を返す。
-const piecePaths = new Map<ZukanPieceShape, Path2D>();
+type DrawablePiece = {
+  outline: Path2D;
+  layers: readonly { layer: ZukanPieceLayer; path: Path2D }[];
+};
+const drawablePieces = new Map<ZukanPieceShape, DrawablePiece>();
 
-function findPiecePath(shape: ZukanPieceShape): Path2D {
-  const cached = piecePaths.get(shape);
+function findDrawablePiece(shape: ZukanPieceShape): DrawablePiece {
+  const cached = drawablePieces.get(shape);
   if (cached !== undefined) {
     return cached;
   }
-  const path = new Path2D(getZukanPiecePath(shape));
-  piecePaths.set(shape, path);
-  return path;
+  const path = getZukanPiecePath(shape);
+  const piece = {
+    outline: new Path2D(path),
+    layers: listZukanPieceLayers(path).map((layer) => ({
+      layer,
+      path: new Path2D(layer.d),
+    })),
+  };
+  drawablePieces.set(shape, piece);
+  return piece;
+}
+
+function createPieceLight(context: SheetContext): CanvasGradient {
+  const { from, to } = getZukanPieceLightAxis();
+  const light = context.createLinearGradient(from.x, from.y, to.x, to.y);
+  for (const { offset, color, opacity } of ZUKAN_PIECE_LIGHT_STOPS) {
+    const channel = color === "#fff" ? 255 : 0;
+    light.addColorStop(
+      offset,
+      `rgba(${channel}, ${channel}, ${channel}, ${opacity})`,
+    );
+  }
+  return light;
+}
+
+function strokeLine(
+  context: SheetContext,
+  outline: Path2D,
+  line: { color: string; width: number; offset: { x: number; y: number } },
+): void {
+  context.translate(line.offset.x, line.offset.y);
+  context.strokeStyle = line.color;
+  context.lineWidth = line.width;
+  context.stroke(outline);
+  context.translate(-line.offset.x, -line.offset.y);
+}
+
+function paintSlot(
+  context: SheetContext,
+  { outline }: DrawablePiece,
+  isAttempted: boolean,
+): void {
+  if (isAttempted) {
+    context.fillStyle = ZUKAN_SHEET_MATERIAL.attemptedColor;
+    context.fill(outline);
+  }
+  for (const line of ZUKAN_SHEET_MATERIAL.slotLines) {
+    strokeLine(context, outline, line);
+  }
+}
+
+function paintPiece(
+  context: SheetContext,
+  { outline, layers }: DrawablePiece,
+  color: string,
+  light: CanvasGradient,
+): void {
+  context.save();
+  context.clip(outline);
+  for (const { layer, path } of layers) {
+    switch (layer.kind) {
+      case "face":
+        context.fillStyle = color;
+        context.fill(path);
+        break;
+      case "light":
+        context.fillStyle = light;
+        context.fill(path);
+        break;
+      case "bevel-light":
+        context.fillStyle = `rgba(255, 255, 255, ${layer.opacity})`;
+        context.fill(path, "evenodd");
+        break;
+      case "bevel-shade":
+        context.fillStyle = `rgba(0, 0, 0, ${layer.opacity})`;
+        context.fill(path, "evenodd");
+        break;
+    }
+  }
+  context.restore();
+  strokeLine(context, outline, ZUKAN_SHEET_MATERIAL.pieceSeam);
 }
 
 function listPiecesInArea(
@@ -94,54 +181,67 @@ function listPiecesInArea(
   return positions;
 }
 
-/** 隣り合うピースは同じ線で接するので、同じ色の塗りと溝をまとめて描き、描く回数を減らす。 */
+/** 影と辺の重なり方をゲームのホームの台紙と揃えるため、同じ番号順にマスを1つずつ描く。地は塗らず、置く側に任せる。 */
 export function paintZukanSheet(
-  context: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D,
+  context: SheetContext,
   preview: Pick<ZukanSheetPreview, "statuses" | "columnCount">,
   area: ZukanSheetArea,
-  layer: ZukanSheetLayer,
   colors: ZukanSheetColors = readZukanSheetColors(preview.statuses),
   rows?: { start: number; end: number },
 ): void {
   const { statuses, columnCount } = preview;
   const { width, height } = context.canvas;
   const problemCount = statuses.length;
-  const fills = new Map<string, Path2D>();
-  const grooves = new Path2D();
-  for (const position of listPiecesInArea(problemCount, columnCount, area)) {
-    const row = Math.floor(position / columnCount);
-    if (rows !== undefined && (row < rows.start || row >= rows.end)) {
-      continue;
-    }
-    const path = findPiecePath(
-      findZukanPieceShape(position, problemCount, problemCount, columnCount),
-    );
-    const place = {
-      e: (position % columnCount) - area.left,
-      f: row - area.top,
-    };
-    grooves.addPath(path, place);
-    if (layer === "sheet") {
-      const color =
-        colors[statuses[position] ?? "untouched"] ?? UNSOLVED_COLORS.untouched;
-      let fill = fills.get(color);
-      if (fill === undefined) {
-        fill = new Path2D();
-        fills.set(color, fill);
-      }
-      fill.addPath(path, place);
-    }
-  }
+  const light = createPieceLight(context);
+  context.save();
   context.setTransform(width / area.width, 0, 0, height / area.height, 0, 0);
-  for (const [color, fill] of fills) {
-    context.fillStyle = color;
-    context.fill(fill);
-  }
-  context.lineWidth = ZUKAN_PIECE_GROOVE_WIDTH;
   context.lineJoin = "round";
-  context.strokeStyle = GROOVE_COLOR;
-  context.stroke(grooves);
-  context.setTransform(1, 0, 0, 1, 0, 0);
+  const placedPieces = listPiecesInArea(problemCount, columnCount, area)
+    .map((position) => ({
+      position,
+      x: (position % columnCount) - area.left,
+      y: Math.floor(position / columnCount) - area.top,
+      status: statuses[position] ?? "untouched",
+    }))
+    .filter(({ position }) => {
+      const row = Math.floor(position / columnCount);
+      return rows === undefined || (row >= rows.start && row < rows.end);
+    })
+    .map((placed) => ({
+      ...placed,
+      piece: findDrawablePiece(
+        findZukanPieceShape(
+          placed.position,
+          problemCount,
+          problemCount,
+          columnCount,
+        ),
+      ),
+    }));
+
+  // 影は右下へ落ち、後に描くピースに隠れるので、先にまとめて塗っても1枚ずつ塗ったのと同じ絵になる。
+  const solvedOutlines = new Path2D();
+  for (const { piece, status, x, y } of placedPieces) {
+    if (isSolvedZukanStatus(status)) {
+      solvedOutlines.addPath(piece.outline, { e: x, f: y });
+    }
+  }
+  for (const { color, offset } of ZUKAN_SHEET_MATERIAL.pieceShadows) {
+    context.translate(offset.x, offset.y);
+    context.fillStyle = color;
+    context.fill(solvedOutlines);
+    context.translate(-offset.x, -offset.y);
+  }
+  for (const { piece, status, x, y } of placedPieces) {
+    context.translate(x, y);
+    if (isSolvedZukanStatus(status)) {
+      paintPiece(context, piece, colors[status] ?? "", light);
+    } else {
+      paintSlot(context, piece, status === "attempted");
+    }
+    context.translate(-x, -y);
+  }
+  context.restore();
 }
 
 /** Worker に渡すため、構造化複製できる値だけで持つ。 */
@@ -151,7 +251,6 @@ export type ZukanSheetRasterRequest = {
   area: ZukanSheetArea;
   widthPx: number;
   heightPx: number;
-  layer: ZukanSheetLayer;
   colors: ZukanSheetColors;
 };
 
@@ -163,13 +262,7 @@ export async function encodeZukanSheet(
     const canvas = new OffscreenCanvas(widthPx, heightPx);
     const context = canvas.getContext("2d");
     if (context === null) return null;
-    paintZukanSheet(
-      context,
-      request,
-      request.area,
-      request.layer,
-      request.colors,
-    );
+    paintZukanSheet(context, request, request.area, request.colors);
     return canvas.convertToBlob({ type: "image/png" });
   }
   const canvas = document.createElement("canvas");
@@ -177,13 +270,7 @@ export async function encodeZukanSheet(
   canvas.height = heightPx;
   const context = canvas.getContext("2d");
   if (context === null) return null;
-  paintZukanSheet(
-    context,
-    request,
-    request.area,
-    request.layer,
-    request.colors,
-  );
+  paintZukanSheet(context, request, request.area, request.colors);
   const blob = await new Promise<Blob | null>((resolve) =>
     canvas.toBlob(resolve, "image/png"),
   );
@@ -264,7 +351,6 @@ export async function rasterizeZukanSheet(
   area: ZukanSheetArea,
   widthPx: number,
   heightPx: number,
-  layer: ZukanSheetLayer,
 ): Promise<ZukanSheetPicture | null> {
   const request: ZukanSheetRasterRequest = {
     statuses: preview.statuses,
@@ -272,7 +358,6 @@ export async function rasterizeZukanSheet(
     area,
     widthPx,
     heightPx,
-    layer,
     colors: readZukanSheetColors(preview.statuses),
   };
   const workers = findRasterWorkers();

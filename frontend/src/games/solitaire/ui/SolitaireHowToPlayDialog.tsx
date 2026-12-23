@@ -13,7 +13,7 @@ import {
   PLAY_OPERATION_LABELS,
   SCORE_ITEM_LABELS,
 } from "@/games/play-vocabulary";
-import pictogramSvg from "@/games/solitaire/assets/pictogram.svg?raw";
+import pictogramSvg from "@/games/solitaire/assets/pictogram-showcase.svg?raw";
 import { SOLITAIRE_DISPLAY_NAME } from "@/games/solitaire/display-name";
 import {
   SOLITAIRE_RETRACTED_MOVE_PENALTY,

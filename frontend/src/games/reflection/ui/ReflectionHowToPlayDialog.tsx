@@ -15,7 +15,7 @@ import {
   PLAY_OPERATION_LABELS,
   SCORE_ITEM_LABELS,
 } from "@/games/play-vocabulary";
-import pictogramSvg from "@/games/reflection/assets/pictogram.svg?raw";
+import pictogramSvg from "@/games/reflection/assets/pictogram-showcase.svg?raw";
 import { REFLECTION_DISPLAY_NAME } from "@/games/reflection/display-name";
 import {
   REFLECTION_SCORE_MAXIMUMS,

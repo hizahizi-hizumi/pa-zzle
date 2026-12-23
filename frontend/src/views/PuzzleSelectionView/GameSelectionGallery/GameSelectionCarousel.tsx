@@ -27,8 +27,6 @@ type GameSelectionCarouselProps = {
   selectedIndex: number;
   continuation: { difficulty: DifficultyLevel; attemptedCount: number } | null;
   continuationId: string;
-  colorsInGame: Path | null;
-  isCovered: boolean;
   onSelect: (index: number) => void;
 };
 
@@ -156,8 +154,6 @@ export function GameSelectionCarousel({
   selectedIndex,
   continuation,
   continuationId,
-  colorsInGame,
-  isCovered,
   onSelect,
 }: GameSelectionCarouselProps) {
   const scrollerRef = useRef<HTMLDivElement>(null);
@@ -482,12 +478,10 @@ export function GameSelectionCarousel({
                 active={active}
                 selected={selected}
                 resting={restingSlide === physicalIndex}
-                isCovered={isCovered}
-                colorsIn={colorsInGame === game.to && selectedIndex === index}
                 continuation={showsContinuation ? continuation : null}
                 continuationId={continuationId}
                 sheetPreview={game.sheetPreview}
-                sheetPictures={
+                sheetPictureUrl={
                   game.sheetPreview &&
                   sheetPictures.get(game.sheetPreview.gameId)
                 }
