@@ -21,8 +21,8 @@ import { HAKOIRI_MUSUME_DISPLAY_NAME } from "@/games/hakoiri-musume/display-name
 import { HITOFUDE_PUZZLE_DISPLAY_NAME } from "@/games/hitofude-puzzle/display-name";
 import { ICE_FLOOR_MAZE_DISPLAY_NAME } from "@/games/ice-floor-maze/display-name";
 import { LIGHT_UP_DISPLAY_NAME } from "@/games/light-up/display-name";
-import { LOOP_PUZZLE_DISPLAY_NAME } from "@/games/loop-puzzle/display-name";
 import { LINE_CONNECT_DISPLAY_NAME } from "@/games/line-connect/display-name";
+import { LOOP_PUZZLE_DISPLAY_NAME } from "@/games/loop-puzzle/display-name";
 import { MAGIC_SQUARE_DISPLAY_NAME } from "@/games/magic-square/display-name";
 import { NURIKABE_DISPLAY_NAME } from "@/games/nurikabe/display-name";
 import { REFLECTION_DISPLAY_NAME } from "@/games/reflection/display-name";
