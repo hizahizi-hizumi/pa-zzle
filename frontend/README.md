@@ -21,6 +21,8 @@ bun install
 bun run dev
 ```
 
+API を使う画面を確かめるときは、別のターミナルで `bun run dev:api` も起動し、`localhost` で開く。開発サーバーは `/api/` をこの API サーバーへ中継する。
+
 ## PRプレビュー
 
 Cloudflare Workers Builds の GitHub 連携を使い、非本番ブランチを Workers Static Assets のプレビューとして配信する。Worker の設定は `wrangler.jsonc` を正本とする。
@@ -30,14 +32,21 @@ Cloudflare 側では GitHub リポジトリを接続し、次のビルド設定�
 - Production branch: `main`（変えるときは「フィーチャーフラグ」の手順に従う）
 - Root directory: `/frontend`
 - Build command: `bun run build`
-- Deploy command: `npx wrangler@4.132.0 deploy`
-- Non-production branch deploy command: `npx wrangler@4.132.0 versions upload`
+- Deploy command: `npx wrangler@4.176.2 deploy --env production`
+- Non-production branch deploy command: `npx wrangler@4.176.2 versions upload`
+  - 2つのコマンドの wrangler の版は `package.json` と揃える。版を書くのは、`package.json` に wrangler の無い古いブランチも同じ版で配信するため。
 - Non-production branch builds: 有効
 - Build Variables and Secrets に `BUN_VERSION` を設定しない（`packageManager` を唯一の指定元とする）。本番とプレビューの両方で確認する。
 
 非本番ブランチのビルドでは、Cloudflare の GitHub 連携が、PRのコメントと、コミットのチェック `Workers Builds: pa-zzle` の結果にプレビューURLを出す。ブランチごとに変わらないURL（Branch Preview URL）は、チェックの結果では Preview Alias URL と表示される。プレビューURLは `wrangler.jsonc` で明示的に有効化している。
 
-プレビューURLはそのままでは公開されるため、運用開始前に Cloudflare Access でこの Worker の **Preview URLs** を保護し、許可した利用者だけが認証後に閲覧できる状態にする。本番公開の設定はこのプレビュー環境とは分けて扱う。
+プレビューURLはそのままでは公開されるため、Cloudflare Access でこの Worker の **Preview URLs** を保護し、許可した利用者だけが認証後に閲覧できる状態にする。
+
+## API
+
+`/api/` だけを Worker（`worker/`）が受け、ほかのパスは Worker を起動せずに静的ファイルを返す。
+
+本番とプレビューは同じ Worker の別の版で、どちらの設定も `wrangler.jsonc` に置く。環境を指定しないとプレビューの設定、`--env production` で本番の設定になる。
 
 ## フィーチャーフラグ
 

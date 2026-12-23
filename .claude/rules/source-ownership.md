@@ -1,6 +1,8 @@
 ---
 paths:
   - "frontend/src/**/*.{ts,tsx,css}"
+  - "frontend/worker/**"
+  - "frontend/wrangler.jsonc"
   - "frontend/scripts/dependency-rules*.ts"
   - "frontend/biome.json"
 ---
@@ -13,7 +15,7 @@ paths:
 - `app/game-home/` は各ゲームのホーム画面の合成と専用UIを所有する。
 - `app/navigation/` は具体ゲームの登録情報を必要としないURL・遷移の契約と、画面の組から決まる行き来の動きの種類を所有する。
 - `app/shell/` はアプリ全体の外枠、画面の行き来の動きと行き来で運ぶものの動き、場面に応じたBGMの選択・接続を所有する。
-- `features/records/` はプレイの記録・試行・自己ベストの保存と計算を所有する。
+- `features/records/` はプレイの記録・試行・自己ベストの保存と計算、API と送受信する記録の型と検証を所有する。
 - `features/zukan/` は問題別の進捗・閲覧・絞り込みと、台紙とピースの形・並び、複数の画面で共有するピースの描画を所有する。
 - `features/collection/` はゲーム横断の集計・推移を所有する。
 - `features/random-play/` は出題条件と候補の選択を所有する。
@@ -24,6 +26,11 @@ paths:
 - `lib/app-launch.ts` は共有起動ランタイムの限定例外として、タイトルの読み込み進捗・開始・終了・購読を所有する。
 - `lib/feature-flags.ts` は限定例外として、機能を本番に出すか隠すかの一覧と判定を所有する。
   - フラグを足す・本番に出す・消すときは `frontend/README.md` の「フィーチャーフラグ」に従う。
+- `frontend/worker/` は `/api/` の入口を所有する。
+  - 接続先を変えるときは `frontend/README.md` の「API」に従う。
+  - `frontend/worker/` の中は相対パスで参照する。
+  - `src/` のモジュールは `@/...` で参照する。
+  - `src/` と `frontend/worker/` の間の参照は、`frontend/worker/` から `src/` への向きにする。
 - 領域をまたぐ参照は `frontend/scripts/dependency-rules.ts` で公開したモジュールと依存方向に従う。
 - 新しい責務は所有範囲・公開契約・依存方向を定めてから階層を選ぶ。
 - トップレベルの領域を新設するときは `docs/adr/README.md` の作成基準に照らして ADR の要否を判断する。

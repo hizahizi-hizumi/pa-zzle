@@ -15,6 +15,7 @@
 
 ```sh
 bun run --cwd frontend dev # PC環境の開発サーバー起動
+bun run --cwd frontend dev:api # API の手元サーバー起動
 bun run --cwd frontend check # Biome のチェック
 bun run --cwd frontend typecheck # TypeScript の型検査
 bun run --cwd frontend test # Vitest の1回実行

@@ -219,6 +219,9 @@ describe("Biomeの依存制約", () => {
       false,
     ],
     ["src/features/records/example.test.ts", "bun:test", false],
+    ["worker/example.ts", "@/features/records/sync/sync-contract", true],
+    ["worker/example.ts", "@/features/records/storage", false],
+    ["worker/example.ts", "../../src/features/records/storage", false],
   ] as const;
 
   const publicFeatureCases = featureAreas.flatMap((area) => [

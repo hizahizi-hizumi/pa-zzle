@@ -1,9 +1,31 @@
 {
-  "name": "pa-zzle-preview",
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "pa-zzle",
+  "main": "./worker/index.ts",
   "compatibility_date": "2026-09-16",
   "preview_urls": true,
   "assets": {
     "directory": "./dist",
-    "not_found_handling": "single-page-application"
+    "not_found_handling": "single-page-application",
+    // ここに無いパスは Worker を起動せず、静的ファイルとして返す。
+    "run_worker_first": ["/api/*"]
+  },
+  "observability": {
+    "enabled": true,
+    // 呼び出しごとの自動のログには、IP アドレスなどのリクエストヘッダーが入る。
+    "logs": { "invocation_logs": false }
+  },
+
+  // 環境を指定しないとプレビューの設定になる。
+  "vars": {
+    "API_HOST": "*-pa-zzle.hizahizihizumi.workers.dev"
+  },
+  "env": {
+    "production": {
+      "name": "pa-zzle",
+      "vars": {
+        "API_HOST": "pa-zzle.hizahizihizumi.workers.dev"
+      }
+    }
   }
 }

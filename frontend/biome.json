@@ -12989,6 +12989,44 @@
       }
     },
     {
+      "includes": ["worker/**/*.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "@/**",
+                      "!@/features/records/play-attempt",
+                      "!@/features/records/play-record",
+                      "!@/features/records/sync/sync-contract",
+                      "!@/games/problem-id",
+                      "!@/lib/type-guards",
+                      "**/src/**"
+                    ],
+                    "message": "[dependency/worker-boundary] Worker は src の画面に依存しない公開モジュールだけを参照する。"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["worker/index.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noDefaultExport": "off"
+          }
+        }
+      }
+    },
+    {
       "includes": ["src/**/*.test.{ts,tsx,mjs}"],
       "linter": {
         "rules": {
