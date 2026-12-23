@@ -8,8 +8,8 @@ import { KanaKey } from "@/games/kotoba-ate/ui/keyboard/KotobaAteKeyboard/KanaKe
 import { KOTOBA_ATE_KEY_LABELS } from "@/games/kotoba-ate/ui/keyboard/key-labels";
 import { kotobaAteKeyColumns } from "@/games/kotoba-ate/ui/keyboard/key-layout";
 import {
-  createTouchDownHandlers,
   useReleaseHandlers,
+  useRepeatingTouchHandlers,
 } from "@/games/kotoba-ate/ui/keyboard/key-press";
 import { cn } from "@/lib/utils";
 
@@ -38,6 +38,7 @@ export function KotobaAteKeyboard({
   onReplay,
   onStartNewProblem,
 }: KotobaAteKeyboardProps) {
+  const eraseHandlers = useRepeatingTouchHandlers(onErase);
   const submitHandlers = useReleaseHandlers(onSubmit);
   return (
     <div
@@ -78,7 +79,7 @@ export function KotobaAteKeyboard({
           <ActionKey
             tone="edit"
             disabled={interactionDisabled}
-            handlers={createTouchDownHandlers(onErase)}
+            handlers={eraseHandlers}
           >
             {KOTOBA_ATE_KEY_LABELS.erase}
           </ActionKey>

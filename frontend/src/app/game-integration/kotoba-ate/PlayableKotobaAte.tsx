@@ -77,6 +77,8 @@ export function PlayableKotobaAte({
         operation={play.operation}
         latestSubmissionId={play.latestSubmissionId}
         waitingForDictionary={play.waitingForDictionary}
+        draftReplaceable={play.draftReplaceable}
+        onPrepareForKana={play.prepareForKana}
         onAppendKana={play.appendKana}
         onEraseKana={play.eraseKana}
         onChangeLastKanaForm={play.changeLastKanaForm}

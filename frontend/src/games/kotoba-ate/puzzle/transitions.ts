@@ -16,6 +16,10 @@ export function eraseKotobaAteKana(state: KotobaAteState): KotobaAteState {
     : { ...state, draft: state.draft.slice(0, -1) };
 }
 
+export function clearKotobaAteDraft(state: KotobaAteState): KotobaAteState {
+  return state.draft === "" ? state : { ...state, draft: "" };
+}
+
 export function changeLastKotobaAteKanaForm(
   state: KotobaAteState,
 ): KotobaAteState {

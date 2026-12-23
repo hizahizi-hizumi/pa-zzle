@@ -105,11 +105,12 @@ describe("useKotobaAtePlay", () => {
       });
     });
 
-    test("文字を足しても、操作の知らせを出さないこと", () => {
+    test("文字を足すと、言葉を変えずに入りきらないことを知らせること", () => {
       act(() => result.current.appendKana("か"));
-      const { operation } = result.current;
+      const { draft, operation } = result.current;
 
-      expect(operation).toBeNull();
+      expect(draft).toBe(wrongWord);
+      expect(operation).toMatchObject({ type: "rejected", reason: "full" });
     });
   });
 
@@ -148,6 +149,36 @@ describe("useKotobaAtePlay", () => {
       expect(operation).toMatchObject({ type: "rejected", reason: "unknown" });
       expect(draft).toBe(unknownWord);
       expect(markedWords).toHaveLength(1);
+    });
+  });
+
+  describe("辞書に無い言葉を断った後の場合", () => {
+    beforeEach(async () => {
+      result = await renderPlay({ draft: unknownWord });
+      act(() => result.current.submitDraft());
+    });
+
+    test("文字を足すと、断った言葉の代わりに新しい言葉を始めること", () => {
+      act(() => result.current.appendKana("か"));
+      const { draft, operation } = result.current;
+
+      expect(draft).toBe("か");
+      expect(operation).toMatchObject({ type: "typed" });
+    });
+
+    test("文字を打ち始めると、断った言葉を空けること", () => {
+      act(() => result.current.prepareForKana());
+      const { draft, operation } = result.current;
+
+      expect({ draft, operation }).toEqual({ draft: "", operation: null });
+    });
+
+    test("文字を消すと、断った言葉の残りを直せること", () => {
+      act(() => result.current.eraseKana());
+      act(() => result.current.appendKana("か"));
+      const { draft } = result.current;
+
+      expect(draft).toBe(`${unknownWord.slice(0, -1)}か`);
     });
   });
 
@@ -250,6 +281,16 @@ describe("useKotobaAtePlay", () => {
       expect({ waitingForDictionary, completedAt }).toEqual({
         waitingForDictionary: false,
         completedAt: submittedAt,
+      });
+    });
+
+    test("待つ間に文字を足しても、決定を待ち続けること", () => {
+      act(() => result.current.appendKana("さ"));
+      const { waitingForDictionary, draft } = result.current;
+
+      expect({ waitingForDictionary, draft }).toEqual({
+        waitingForDictionary: true,
+        draft: problem.answer,
       });
     });
 

@@ -16,6 +16,7 @@ import { isFiniteNumber, isRecordObject } from "@/lib/type-guards";
 
 export type KotobaAteRejectionReason =
   | KotobaAteDraftRejection
+  | "full"
   | "dictionary-unavailable";
 
 export type KotobaAteOperation =

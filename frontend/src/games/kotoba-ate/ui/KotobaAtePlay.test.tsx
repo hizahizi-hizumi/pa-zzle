@@ -36,6 +36,8 @@ function renderPlay(
       operation={null}
       latestSubmissionId={null}
       waitingForDictionary={false}
+      draftReplaceable={false}
+      onPrepareForKana={vi.fn()}
       onAppendKana={vi.fn()}
       onEraseKana={vi.fn()}
       onChangeLastKanaForm={vi.fn()}

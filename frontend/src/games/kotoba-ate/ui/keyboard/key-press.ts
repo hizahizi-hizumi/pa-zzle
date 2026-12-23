@@ -1,7 +1,11 @@
 import {
   type MouseEvent as ReactMouseEvent,
   type PointerEvent as ReactPointerEvent,
+  useEffect,
+  useEffectEvent,
+  useLayoutEffect,
   useRef,
+  useState,
 } from "react";
 import { isInsideElement } from "@/components/touch-tap";
 
@@ -67,5 +71,65 @@ export function useReleaseHandlers(onPress: () => void): KeyPressHandlers {
     },
     onMouseDown: keepFocus,
     onClick: createKeyboardClickHandler(onPress),
+  };
+}
+
+const REPEAT_START_MS = 400;
+const REPEAT_INTERVAL_MS = 90;
+
+// 押し続けると、続けて押したことにする。
+export function useRepeatingTouchHandlers(
+  onPress: () => void,
+): KeyPressHandlers {
+  const [held, setHeld] = useState(false);
+  const repeatPress = useEffectEvent(onPress);
+
+  useEffect(() => {
+    if (!held) {
+      return;
+    }
+    let timer = window.setTimeout(function repeat() {
+      repeatPress();
+      timer = window.setTimeout(repeat, REPEAT_INTERVAL_MS);
+    }, REPEAT_START_MS);
+    return () => window.clearTimeout(timer);
+  }, [held]);
+
+  function release() {
+    setHeld(false);
+  }
+
+  return {
+    ...createTouchDownHandlers(onPress),
+    onPointerDown(event) {
+      if (isPressingButton(event)) {
+        event.currentTarget.setPointerCapture?.(event.pointerId);
+        setHeld(true);
+        onPress();
+      }
+    },
+    onPointerUp: release,
+    onPointerCancel: release,
+  };
+}
+
+const SETTLED_PRESS_MS = 600;
+
+// 同じ場所にあったキーを続けて押している指が、替わって出たキーを押さないよう、間を置いた押下だけを通す。
+export function useSettledPressGuard(): (
+  event: ReactPointerEvent<HTMLElement>,
+) => void {
+  const lastPressAtRef = useRef(0);
+
+  useLayoutEffect(() => {
+    lastPressAtRef.current = performance.now();
+  }, []);
+
+  return function ignoreUnsettledPress(event) {
+    const pressedAt = performance.now();
+    if (pressedAt - lastPressAtRef.current < SETTLED_PRESS_MS) {
+      event.stopPropagation();
+    }
+    lastPressAtRef.current = pressedAt;
   };
 }

@@ -13,6 +13,7 @@ export type KotobaAteBoardNotice = {
 };
 
 const rejectionNotices = {
+  full: `もう${KOTOBA_ATE_WORD_LENGTH}文字入っている`,
   incomplete: `${KOTOBA_ATE_WORD_LENGTH}文字に足りない`,
   repeated: "もう入れた言葉",
   unknown: "辞書に無い言葉",
@@ -42,8 +43,9 @@ export function getKotobaAteBoardNotice({
     ? {
         text: rejectionNotices[operation.reason],
         tone: "input",
-        // 空いている板だけが浮くので、足りないことは動きで分かる。
-        conveyedByMotion: operation.reason === "incomplete",
+        // 空いた板か、埋まった板だけが動くので、足りないことと入りきらないことは動きで分かる。
+        conveyedByMotion:
+          operation.reason === "incomplete" || operation.reason === "full",
       }
     : null;
 }

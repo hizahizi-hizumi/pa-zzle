@@ -1,6 +1,7 @@
 import {
   appendKotobaAteKana,
   changeLastKotobaAteKanaForm,
+  clearKotobaAteDraft,
   eraseKotobaAteKana,
   submitKotobaAteDraft,
 } from "@/games/kotoba-ate/puzzle/transitions";
@@ -75,5 +76,16 @@ describe("submitKotobaAteDraft", () => {
     const state = submitKotobaAteDraft({ guesses: ["さ"], draft: "か" });
 
     expect(state).toEqual({ guesses: ["さ", "か"], draft: "" });
+  });
+});
+
+describe("clearKotobaAteDraft", () => {
+  test("入れた言葉を残し、入力中の文字をすべて消すこと", () => {
+    const state = clearKotobaAteDraft({
+      guesses: ["かきくけこ"],
+      draft: "さし",
+    });
+
+    expect(state).toEqual({ guesses: ["かきくけこ"], draft: "" });
   });
 });

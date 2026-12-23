@@ -29,4 +29,5 @@ export const CLEAR_SPELLING_START_MS =
 export const CLEAR_SPELLING_TURN_MS = 260;
 export const CLEAR_SPELLING_READ_MS = 1_100;
 
-export const REJECTION_LIFT_MS = 320;
+export const REJECTION_EMPTY_LIFT_MS = 480;
+export const REJECTION_LIFT_MS = 360;

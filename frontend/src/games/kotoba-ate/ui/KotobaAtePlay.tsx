@@ -31,6 +31,8 @@ type KotobaAtePlayProps = GamePlayScreenProps<
   operation: KotobaAteOperation | null;
   latestSubmissionId: number | null;
   waitingForDictionary: boolean;
+  draftReplaceable: boolean;
+  onPrepareForKana: () => void;
   onAppendKana: (kana: string) => void;
   onEraseKana: () => void;
   onChangeLastKanaForm: () => void;
@@ -67,6 +69,8 @@ export function KotobaAtePlay({
   operation,
   latestSubmissionId,
   waitingForDictionary,
+  draftReplaceable,
+  onPrepareForKana,
   onAppendKana,
   onEraseKana,
   onChangeLastKanaForm,
@@ -94,8 +98,10 @@ export function KotobaAtePlay({
   useKotobaAteSoundEffects(operation, progress);
   const input = useKotobaAteInput({
     draft,
+    draftReplaceable,
     disabled: interactionDisabled,
     keyboardAreaRef: playAreaRef,
+    onPrepareForKana,
     onAppendKana,
     onEraseKana,
     onChangeLastKanaForm,

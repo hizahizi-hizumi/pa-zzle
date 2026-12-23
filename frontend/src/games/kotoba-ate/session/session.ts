@@ -15,6 +15,7 @@ import {
 import {
   appendKotobaAteKana,
   changeLastKotobaAteKanaForm,
+  clearKotobaAteDraft,
   eraseKotobaAteKana,
   submitKotobaAteDraft,
 } from "@/games/kotoba-ate/puzzle/transitions";
@@ -89,6 +90,12 @@ export function eraseKotobaAteSessionKana(
   session: KotobaAteSession,
 ): KotobaAteSession {
   return editDraft(session, eraseKotobaAteKana);
+}
+
+export function clearKotobaAteSessionDraft(
+  session: KotobaAteSession,
+): KotobaAteSession {
+  return editDraft(session, clearKotobaAteDraft);
 }
 
 export function changeLastKotobaAteSessionKanaForm(

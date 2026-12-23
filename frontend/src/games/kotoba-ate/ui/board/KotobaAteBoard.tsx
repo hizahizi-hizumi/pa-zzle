@@ -82,6 +82,7 @@ export function KotobaAteBoard({
           markedWords,
           KOTOBA_ATE_WORD_LENGTH,
         ),
+        operation.reason,
       );
     }
   });

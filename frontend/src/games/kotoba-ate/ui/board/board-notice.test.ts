@@ -7,6 +7,7 @@ const quiet = { operation: null, waitingForDictionary: false, ended: false };
 describe("getKotobaAteBoardNotice", () => {
   test.each<[KotobaAteRejectionReason, string, boolean]>([
     ["incomplete", `${KOTOBA_ATE_WORD_LENGTH}文字に足りない`, true],
+    ["full", `もう${KOTOBA_ATE_WORD_LENGTH}文字入っている`, true],
     ["repeated", "もう入れた言葉", false],
     ["unknown", "辞書に無い言葉", false],
     ["dictionary-unavailable", "辞書を読めない。もう一度「決定」", false],

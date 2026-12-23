@@ -1,4 +1,5 @@
 import {
+  act,
   cleanup,
   createEvent,
   fireEvent,
@@ -10,6 +11,9 @@ import { KotobaAteKeyboard } from "@/games/kotoba-ate/ui/keyboard/KotobaAteKeybo
 
 const onPressKana = vi.fn();
 const onSubmit = vi.fn();
+const onChangeForm = vi.fn();
+const onErase = vi.fn();
+const onStartNewProblem = vi.fn();
 
 function renderKeyboard(
   overrides: Partial<ComponentProps<typeof KotobaAteKeyboard>> = {},
@@ -26,11 +30,11 @@ function renderKeyboard(
       interactionDisabled={false}
       ended={false}
       onPressKana={onPressKana}
-      onChangeForm={vi.fn()}
-      onErase={vi.fn()}
+      onChangeForm={onChangeForm}
+      onErase={onErase}
       onSubmit={onSubmit}
       onReplay={vi.fn()}
-      onStartNewProblem={vi.fn()}
+      onStartNewProblem={onStartNewProblem}
       {...overrides}
     />,
   );
@@ -43,6 +47,9 @@ function getKey(name: RegExp): HTMLElement {
 beforeEach(() => {
   onPressKana.mockClear();
   onSubmit.mockClear();
+  onChangeForm.mockClear();
+  onErase.mockClear();
+  onStartNewProblem.mockClear();
 });
 
 afterEach(cleanup);
@@ -98,19 +105,53 @@ describe("KotobaAteKeyboard", () => {
   });
 
   test.each([
-    ["は", null],
-    ["な", "true"],
-    ["", "true"],
+    ["は", null, 1],
+    ["な", "true", 0],
+    ["", "true", 0],
   ])(
-    "入力中の最後の文字が「%s」の言葉で、形を変えられるかを伝えること",
-    (draft, expected) => {
+    "入力中の最後の文字が「%s」の言葉で、形を変えられるかを伝え、変えられるだけ受けること",
+    (draft, expectedDisabled, expectedCalls) => {
       renderKeyboard({ draft });
+      const key = getKey(/゛゜小/);
+      fireEvent.pointerDown(key, { pointerId: 1, pointerType: "touch" });
+      const unavailable = key.getAttribute("aria-disabled");
 
-      const unavailable = getKey(/゛゜小/).getAttribute("aria-disabled");
-
-      expect(unavailable).toBe(expected);
+      expect(unavailable).toBe(expectedDisabled);
+      expect(onChangeForm).toHaveBeenCalledTimes(expectedCalls);
     },
   );
+
+  describe("「消す」を押し続けた場合", () => {
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+      renderKeyboard({ draft: "かきく" });
+      fireEvent.pointerDown(getKey(/^消す$/), {
+        pointerId: 1,
+        pointerType: "touch",
+      });
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    test("離すまで続けて消すこと", () => {
+      act(() => vi.advanceTimersByTime(1_000));
+      const callsWhileHeld = onErase.mock.calls.length;
+      fireEvent.pointerUp(getKey(/^消す$/), { pointerId: 1 });
+      act(() => vi.advanceTimersByTime(1_000));
+
+      expect(callsWhileHeld).toBeGreaterThan(2);
+      expect(onErase).toHaveBeenCalledTimes(callsWhileHeld);
+    });
+
+    test("すぐ離すと1回だけ消すこと", () => {
+      fireEvent.pointerUp(getKey(/^消す$/), { pointerId: 1 });
+      act(() => vi.advanceTimersByTime(1_000));
+
+      expect(onErase).toHaveBeenCalledOnce();
+    });
+  });
 
   describe("「決定」にマウスを押し下げた場合", () => {
     const mouse = { pointerId: 1, pointerType: "mouse", button: 0 };
@@ -148,8 +189,37 @@ describe("KotobaAteKeyboard", () => {
   });
 
   describe("使い切った場合", () => {
+    const touch = { pointerId: 1, pointerType: "touch", clientX: 0 };
+
+    function tapStartNewProblem(): void {
+      const key = getKey(/^別の問題$/);
+      fireEvent.pointerDown(key, touch);
+      fireEvent.pointerUp(key, touch);
+    }
+
     beforeEach(() => {
+      vi.useFakeTimers({ toFake: ["performance"] });
       renderKeyboard({ interactionDisabled: true, ended: true });
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    test("前のキーを続けて押している指では始め直さないこと", () => {
+      for (let count = 0; count < 10; count += 1) {
+        vi.advanceTimersByTime(120);
+        tapStartNewProblem();
+      }
+
+      expect(onStartNewProblem).not.toHaveBeenCalled();
+    });
+
+    test("間を置いて押すと始め直すこと", () => {
+      vi.advanceTimersByTime(1_000);
+      tapStartNewProblem();
+
+      expect(onStartNewProblem).toHaveBeenCalledOnce();
     });
 
     test("入力の操作の代わりに、始め直す操作を並べること", () => {

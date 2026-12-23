@@ -14,7 +14,10 @@ import {
   type KotobaAteMarkedWord,
   listKotobaAteMarkedWords,
 } from "@/games/kotoba-ate/puzzle/rules";
-import type { KotobaAteAcceptedWords } from "@/games/kotoba-ate/puzzle/word";
+import {
+  KOTOBA_ATE_WORD_LENGTH,
+  type KotobaAteAcceptedWords,
+} from "@/games/kotoba-ate/puzzle/word";
 import {
   calculateKotobaAtePlayScore,
   calculateKotobaAteSpeedScoreRule,
@@ -24,6 +27,7 @@ import {
   appendKotobaAteSessionKana,
   canInputKotobaAteSession,
   changeLastKotobaAteSessionKanaForm,
+  clearKotobaAteSessionDraft,
   createKotobaAteSession,
   eraseKotobaAteSessionKana,
   getKotobaAteSessionClock,
@@ -69,6 +73,8 @@ export type KotobaAtePlay = GamePlay<
   answerSpelling: string;
   operation: KotobaAteOperation | null;
   waitingForDictionary: boolean;
+  draftReplaceable: boolean;
+  prepareForKana: () => void;
   appendKana: (kana: string) => void;
   eraseKana: () => void;
   changeLastKanaForm: () => void;
@@ -151,6 +157,31 @@ function reject(
         operation.reason !== reason,
     },
   };
+}
+
+// 使えないと分かった言葉は、消さなくても次の言葉を打ち始められるようにする。
+function canReplaceDraft({ operation }: KotobaAtePlayState): boolean {
+  return (
+    operation?.type === "rejected" &&
+    (operation.reason === "unknown" || operation.reason === "repeated")
+  );
+}
+
+function makeRoomForKana(
+  current: KotobaAtePlayState,
+  operationId: number,
+): KotobaAtePlayState {
+  const { session, waitingSubmittedAt } = current;
+  if (
+    session.puzzleState.draft.length < KOTOBA_ATE_WORD_LENGTH ||
+    waitingSubmittedAt !== null ||
+    !canInputKotobaAteSession(session)
+  ) {
+    return current;
+  }
+  return canReplaceDraft(current)
+    ? editDraft(current, clearKotobaAteSessionDraft(session), null)
+    : reject(current, "full", operationId);
 }
 
 function submitDraft(
@@ -265,12 +296,19 @@ export function useKotobaAtePlay(
 
   const appendKana = useCallback((kana: string) => {
     const id = nextOperationId.current++;
-    setPlay((current) =>
-      editDraft(current, appendKotobaAteSessionKana(current.session, kana), {
-        id,
-        type: "typed",
-      }),
-    );
+    setPlay((current) => {
+      const prepared = makeRoomForKana(current, id);
+      return editDraft(
+        prepared,
+        appendKotobaAteSessionKana(prepared.session, kana),
+        { id, type: "typed" },
+      );
+    });
+  }, []);
+
+  const prepareForKana = useCallback(() => {
+    const id = nextOperationId.current++;
+    setPlay((current) => makeRoomForKana(current, id));
   }, []);
 
   const eraseKana = useCallback(() => {
@@ -357,6 +395,8 @@ export function useKotobaAtePlay(
     answerSpelling,
     operation: play.operation,
     waitingForDictionary: play.waitingSubmittedAt !== null,
+    draftReplaceable: canReplaceDraft(play),
+    prepareForKana,
     appendKana,
     eraseKana,
     changeLastKanaForm,

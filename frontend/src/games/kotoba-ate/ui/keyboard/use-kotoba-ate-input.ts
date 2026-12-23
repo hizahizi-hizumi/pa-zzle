@@ -7,8 +7,10 @@ import { KOTOBA_ATE_WORD_LENGTH } from "@/games/kotoba-ate/puzzle/word";
 
 type KotobaAteInputOptions = {
   draft: string;
+  draftReplaceable: boolean;
   disabled: boolean;
   keyboardAreaRef: RefObject<HTMLElement | null>;
+  onPrepareForKana: () => void;
   onAppendKana: (kana: string) => void;
   onEraseKana: () => void;
   onChangeLastKanaForm: () => void;
@@ -55,8 +57,10 @@ function isOnPressable(target: EventTarget | null): boolean {
 
 export function useKotobaAteInput({
   draft,
+  draftReplaceable,
   disabled,
   keyboardAreaRef,
+  onPrepareForKana,
   onAppendKana,
   onEraseKana,
   onChangeLastKanaForm,
@@ -96,11 +100,16 @@ export function useKotobaAteInput({
   }
 
   function typeRomaji(letter: string) {
-    if (draft.length >= KOTOBA_ATE_WORD_LENGTH) {
-      return;
+    const full = draft.length >= KOTOBA_ATE_WORD_LENGTH;
+    if (full) {
+      onPrepareForKana();
+      if (!draftReplaceable) {
+        return;
+      }
     }
     const { kana, pending } = readKotobaAteRomaji(pendingRomaji, letter);
-    const fills = draft.length + kana.length >= KOTOBA_ATE_WORD_LENGTH;
+    const keptLength = full ? 0 : draft.length;
+    const fills = keptLength + kana.length >= KOTOBA_ATE_WORD_LENGTH;
     setPendingRomaji(fills ? "" : pending);
     if (kana !== "") {
       onAppendKana(kana);
@@ -119,7 +128,6 @@ export function useKotobaAteInput({
     if (
       !targetsArea ||
       event.defaultPrevented ||
-      event.repeat ||
       event.altKey ||
       event.ctrlKey ||
       event.metaKey
@@ -127,16 +135,19 @@ export function useKotobaAteInput({
       return;
     }
 
+    if (event.key === "Backspace" || event.key === "Delete") {
+      event.preventDefault();
+      erase();
+      return;
+    }
+    if (event.repeat) {
+      return;
+    }
     if (event.key === "Enter") {
       if (!isOnPressable(target)) {
         event.preventDefault();
         submit();
       }
-      return;
-    }
-    if (event.key === "Backspace" || event.key === "Delete") {
-      event.preventDefault();
-      erase();
       return;
     }
     const letter = readRomajiLetter(event);

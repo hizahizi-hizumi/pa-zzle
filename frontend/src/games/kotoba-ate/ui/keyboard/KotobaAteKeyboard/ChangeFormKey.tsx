@@ -21,12 +21,17 @@ export function ChangeFormKey({
 }: ChangeFormKeyProps) {
   const changeable =
     lastKana !== undefined && getNextKotobaAteKanaForm(lastKana) !== lastKana;
+  function changeForm() {
+    if (changeable) {
+      onPress();
+    }
+  }
   const shownKana = changeable ? lastKana : exampleKana;
   return (
     <ActionKey
       tone={changeable ? "edit" : "edit-idle"}
       disabled={disabled}
-      handlers={createTouchDownHandlers(onPress)}
+      handlers={createTouchDownHandlers(changeForm)}
     >
       <span className="flex flex-col items-center gap-0.5 text-[0.9375rem] leading-none">
         <ChangeFormLabel />

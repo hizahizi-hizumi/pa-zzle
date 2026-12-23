@@ -4,20 +4,25 @@ import { useKotobaAteInput } from "@/games/kotoba-ate/ui/keyboard/use-kotoba-ate
 
 const onAppendKana = vi.fn();
 const onEraseKana = vi.fn();
+const onPrepareForKana = vi.fn();
 const onSubmit = vi.fn();
 
 function renderInput({
   draft = "",
+  draftReplaceable = false,
   disabled = false,
 }: {
   draft?: string;
+  draftReplaceable?: boolean;
   disabled?: boolean;
 } = {}) {
   return renderHook(() =>
     useKotobaAteInput({
       draft,
+      draftReplaceable,
       disabled,
       keyboardAreaRef: { current: null },
+      onPrepareForKana,
       onAppendKana,
       onEraseKana,
       onChangeLastKanaForm: vi.fn(),
@@ -35,6 +40,7 @@ function pressKeys(keys: readonly string[]): void {
 beforeEach(() => {
   onAppendKana.mockClear();
   onEraseKana.mockClear();
+  onPrepareForKana.mockClear();
   onSubmit.mockClear();
 });
 
@@ -88,10 +94,27 @@ describe("useKotobaAteInput", () => {
       input = renderInput({ draft: "か".repeat(KOTOBA_ATE_WORD_LENGTH) });
     });
 
-    test("打った英字を残さないこと", () => {
+    test("打った英字を残さず、入りきらないことを知らせること", () => {
       pressKeys(["k"]);
 
       expect(input.current.pendingRomaji).toBe("");
+      expect(onPrepareForKana).toHaveBeenCalledOnce();
+    });
+  });
+
+  describe("使えない言葉が残っている場合", () => {
+    beforeEach(() => {
+      input = renderInput({
+        draft: "か".repeat(KOTOBA_ATE_WORD_LENGTH),
+        draftReplaceable: true,
+      });
+    });
+
+    test("打った英字を、新しい言葉の打ちかけにすること", () => {
+      pressKeys(["k"]);
+
+      expect(onPrepareForKana).toHaveBeenCalledOnce();
+      expect(input.current.pendingRomaji).toBe("k");
     });
   });
 
@@ -132,6 +155,13 @@ describe("useKotobaAteInput", () => {
       pressKeys(["Backspace"]);
 
       expect(onEraseKana).toHaveBeenCalledOnce();
+    });
+
+    test("Backspace を押し続けると、続けて消すこと", () => {
+      fireEvent.keyDown(document.body, { key: "Backspace" });
+      fireEvent.keyDown(document.body, { key: "Backspace", repeat: true });
+
+      expect(onEraseKana).toHaveBeenCalledTimes(2);
     });
   });
 
