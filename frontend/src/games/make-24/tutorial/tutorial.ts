@@ -3,6 +3,7 @@ import {
   createMake24Cards,
   type Make24Cards,
 } from "@/games/make-24/puzzle/cards";
+import { make24Operators } from "@/games/make-24/puzzle/operator";
 import {
   isLastMake24CardLeft,
   isMake24Solved,
@@ -21,16 +22,18 @@ import type {
   TutorialStep,
 } from "@/games/tutorial";
 
-export type Make24TutorialRuleId = "combine" | "order" | "target";
+export type Make24TutorialRuleId = "order";
 
 /**
- * - `guided`: 押す所を順に示して、操作を教える。
- * - `search`: 使う2つの数だけを示し、記号と押す順は選ばせる。
+ * - `combine`: 押す所を順に示して、計算の仕方を教える。
+ * - `undo`: 「待った」を示して、計算の前へ戻させる。
+ * - `search`: 押す所を示さず、24から考えて使う数と記号を選ばせる。
  */
-export type Make24TutorialStep = TutorialStep<Make24TutorialRuleId> & {
-  kind: "guided" | "search";
-  combination: Make24Combination;
-};
+export type Make24TutorialStep = TutorialStep<Make24TutorialRuleId> &
+  (
+    | { kind: "combine" | "search"; combination: Make24Combination }
+    | { kind: "undo" }
+  );
 
 export type Make24TutorialMove = {
   cardsBefore: Make24Cards;
@@ -51,36 +54,63 @@ export type Make24TutorialSituation = TutorialSituation<
   Make24TutorialStep
 >;
 
+const { undo: UNDO_LABEL } = PLAY_OPERATION_LABELS;
+
+const makeFour = {
+  firstIndex: 3,
+  operator: "subtract",
+  secondIndex: 2,
+} as const satisfies Make24Combination;
+
 const steps: readonly Make24TutorialStep[] = [
   {
-    kind: "guided",
+    kind: "combine",
     message: {
-      headline: "10・−・2の順に押して\n10から2を引きます",
-      detail: "引き算と割り算は押した順に計算します",
+      headline: "8・+・7の順に押して\n8に7を足します",
+      detail: null,
     },
-    introducedRuleId: "order",
-    combination: { firstIndex: 3, operator: "subtract", secondIndex: 1 },
+    introducedRuleId: null,
+    combination: { firstIndex: 2, operator: "add", secondIndex: 1 },
+  },
+  {
+    kind: "undo",
+    message: {
+      headline: `「${UNDO_LABEL}」を押して\n計算の前に戻します`,
+      detail: null,
+    },
+    introducedRuleId: null,
   },
   {
     kind: "search",
     message: {
-      headline: "24は3×8で作れます",
-      detail: "8ができたので残りの1と4で3を作ります",
+      headline: "4に6を掛けると24です\nまず4を作ります",
+      detail: "引き算は押す順で答えが変わります",
     },
-    introducedRuleId: "target",
-    combination: { firstIndex: 2, operator: "subtract", secondIndex: 0 },
+    introducedRuleId: "order",
+    combination: makeFour,
   },
 ];
 
-const lastCombination = {
+/** 手を離したときまでに打ち終えている手の数。「待った」で戻せるのはここまで。 */
+const FREED_MOVE_COUNT = 1;
+
+const makeSix = {
   firstIndex: 1,
-  operator: "multiply",
+  operator: "subtract",
   secondIndex: 0,
 } as const satisfies Make24Combination;
 
+/** 掛けて24になる4と6を作る手。どちらを先に作っても、残りの数でもう片方を作れる。 */
+const factorCombinations: readonly Make24Combination[] = [makeFour, makeSix];
+
+const goalCombinations: readonly Make24Combination[] = [
+  ...factorCombinations,
+  { firstIndex: 0, operator: "multiply", secondIndex: 2 },
+];
+
 export const MAKE_24_TUTORIAL_PROGRESS_STEP_COUNT = steps.length + 1;
 
-/** 24になったときの最後の1手のほかは、手を引く手順を終えた数だけを進みとして数える。 */
+/** 手を離した後は、24ができたときにだけ進める。 */
 export function getMake24TutorialProgressRatio(
   stepIndex: number,
   { cards }: Make24TutorialBoardState,
@@ -110,10 +140,7 @@ function combine(
 }
 
 function goal(): Make24TutorialBoardState {
-  return [
-    ...steps.map(({ combination }) => combination),
-    lastCombination,
-  ].reduce(combine, start());
+  return goalCombinations.reduce(combine, start());
 }
 
 function isSameCombination(
@@ -127,55 +154,137 @@ function isSameCombination(
   );
 }
 
-function getStepIndex(step: Make24TutorialStep | null): number {
-  return step === null ? steps.length : steps.indexOf(step);
+function listCombinations(cards: Make24Cards): Make24Combination[] {
+  const indexes = cards.flatMap((card, index) => (card ? [index] : []));
+  return indexes.flatMap((firstIndex) =>
+    indexes
+      .filter((secondIndex) => secondIndex !== firstIndex)
+      .flatMap((secondIndex) =>
+        make24Operators.map((operator) => ({
+          firstIndex,
+          operator,
+          secondIndex,
+        })),
+      ),
+  );
 }
 
-/** 手順どおりに進んだ手の後に、24から外れた手が残っているか。戻すほかに進めない。 */
-export function mustUndoMake24Tutorial(
+/** 24へ届く手。チュートリアルの盤面は小さいので、全部の手を試して求める。 */
+export function listMake24TutorialReachingCombinations(
+  cards: Make24Cards,
+): Make24Combination[] {
+  return listCombinations(cards).filter((combination) => {
+    const result = combineMake24Cards(cards, combination);
+    return (
+      result.status === "combined" &&
+      (isMake24Solved(result.cards) ||
+        listMake24TutorialReachingCombinations(result.cards).length > 0)
+    );
+  });
+}
+
+function makesFactor(combination: Make24Combination): boolean {
+  return factorCombinations.some((factor) =>
+    isSameCombination(factor, combination),
+  );
+}
+
+function getUndoableMoveCount(
   { step }: Make24TutorialSituation,
   { cards, moves }: Make24TutorialBoardState,
+): number {
+  if (isMake24Solved(cards) || step?.kind === "combine") {
+    return 0;
+  }
+  return step === null ? moves.length - FREED_MOVE_COUNT : moves.length;
+}
+
+export function canUndoMake24Tutorial(
+  situation: Make24TutorialSituation,
+  state: Make24TutorialBoardState,
 ): boolean {
-  return moves.length > getStepIndex(step) && !isMake24Solved(cards);
+  return getUndoableMoveCount(situation, state) > 0;
+}
+
+/** 「待った」のほかに、押して進める所が無いか。 */
+export function mustUndoMake24Tutorial(
+  situation: Make24TutorialSituation,
+  state: Make24TutorialBoardState,
+): boolean {
+  return (
+    canUndoMake24Tutorial(situation, state) &&
+    (situation.step !== null || isLastMake24CardLeft(state.cards))
+  );
 }
 
 function performCombine(
-  step: Make24TutorialStep | null,
+  situation: Make24TutorialSituation,
   state: Make24TutorialBoardState,
   combination: Make24Combination,
 ): { state: Make24TutorialBoardState; outcome: TutorialMoveOutcome } {
-  const matched =
-    step !== null && isSameCombination(step.combination, combination);
-  if (step?.kind === "guided" && !matched) {
-    return { state, outcome: "ignored" };
-  }
-  const next = combine(state, combination);
+  const { step } = situation;
+  const accepted =
+    !mustUndoMake24Tutorial(situation, state) &&
+    (step?.kind !== "combine" ||
+      isSameCombination(step.combination, combination));
+  const next = accepted ? combine(state, combination) : state;
   if (next === state) {
     return { state, outcome: "ignored" };
+  }
+  if (step?.kind === "combine") {
+    return { state: next, outcome: "stepped" };
+  }
+  if (step?.kind === "search") {
+    return {
+      state: next,
+      outcome: makesFactor(combination) ? "stepped" : "violated",
+    };
   }
   if (isMake24Solved(next.cards)) {
     return { state: next, outcome: "solved" };
   }
-  return { state: next, outcome: matched ? "stepped" : "violated" };
+  return {
+    state: next,
+    outcome: isLastMake24CardLeft(next.cards) ? "violated" : "continued",
+  };
+}
+
+function performUndo(
+  situation: Make24TutorialSituation,
+  state: Make24TutorialBoardState,
+): { state: Make24TutorialBoardState; outcome: TutorialMoveOutcome } {
+  const lastMove = state.moves.at(-1);
+  if (!lastMove || !canUndoMake24Tutorial(situation, state)) {
+    return { state, outcome: "ignored" };
+  }
+  return {
+    state: { cards: lastMove.cardsBefore, moves: state.moves.slice(0, -1) },
+    outcome: situation.step?.kind === "undo" ? "stepped" : "continued",
+  };
+}
+
+function formatNumber(cards: Make24Cards, index: number): string {
+  const card = cards[index];
+  return card?.expression.kind === "number" ? `${card.expression.value}` : "";
 }
 
 function describeViolation(
   { step }: Make24TutorialSituation,
-  { cards, moves }: Make24TutorialBoardState,
+  { moves }: Make24TutorialBoardState,
 ): TutorialMessage {
-  const { undo } = PLAY_OPERATION_LABELS;
   const lastMove = moves.at(-1);
   const text =
     lastMove &&
     describeMake24Calculation(lastMove.cardsBefore, lastMove.combination);
-  if (!lastMove || !text || step === null || isLastMake24CardLeft(cards)) {
+  if (!lastMove || !text || step === null) {
     return {
-      headline: `最後に残った${text?.result ?? "数"}は24ではありません`,
-      detail: `「${undo}」で戻して別の計算を試します`,
+      headline: `24ではなく${text?.result ?? "別の数"}になりました`,
+      detail: `「${UNDO_LABEL}」を押して戻します\n別の計算を試します`,
     };
   }
-  const { firstIndex, operator, secondIndex } = step.combination;
-  const reversed = isSameCombination(lastMove.combination, {
+  const { cardsBefore, combination } = lastMove;
+  const { firstIndex, operator, secondIndex } = combination;
+  const reversed = makesFactor({
     firstIndex: secondIndex,
     operator,
     secondIndex: firstIndex,
@@ -183,8 +292,35 @@ function describeViolation(
   return {
     headline: `${text.operation}は${text.result}になりました`,
     detail: reversed
-      ? `「${undo}」で戻して押す順を替えます`
-      : `「${undo}」で戻して1と4で3を作ります`,
+      ? `「${UNDO_LABEL}」を押して戻します\n${formatNumber(cardsBefore, firstIndex)}と${formatNumber(cardsBefore, secondIndex)}を押す順を入れ替えます`
+      : `「${UNDO_LABEL}」を押して戻します\nまず4を作ります`,
+  };
+}
+
+/** 「ヒント」で示す手。24へ届く手が無ければ `null` を返す。選んでいる数から続けられる手、4か6を作る手の順に選ぶ。 */
+export function findMake24TutorialHint(
+  cards: Make24Cards,
+  selectedCardIndex: number | null,
+): Make24Combination | null {
+  const reaching = listMake24TutorialReachingCombinations(cards);
+  return (
+    reaching.find(({ firstIndex }) => firstIndex === selectedCardIndex) ??
+    reaching.find(makesFactor) ??
+    reaching[0] ??
+    null
+  );
+}
+
+export function describeMake24TutorialHint(
+  cards: Make24Cards,
+  hint: Make24Combination | null,
+): TutorialMessage {
+  const text = hint && describeMake24Calculation(cards, hint);
+  return {
+    headline: text
+      ? `${text.operation}を計算して\n${text.result}を作ります`
+      : `残りの数では24にならないので\n「${UNDO_LABEL}」を押して戻します`,
+    detail: null,
   };
 }
 
@@ -196,53 +332,37 @@ export const make24Tutorial: Tutorial<
 > = {
   intro: {
     purpose: "4つの数を全部使って24を作るパズルです",
-    goalCaption: "4つの数を1回ずつ使って24ができています",
+    goalCaption: "足し算・引き算・掛け算・割り算で\n4つの数を1回ずつ使います",
   },
-  rules: [
-    {
-      id: "combine",
-      label: "数・記号・数の順に押して計算します",
-    },
-    { id: "order", label: "引き算と割り算は押した順に計算します" },
-    { id: "target", label: "4つの数を全部1回ずつ使って24を作ります" },
-  ],
+  rules: [{ id: "order", label: "引き算と割り算は押す順で答えが変わります" }],
   steps,
   freePlay: {
-    headline: "残った2つの数で24を作りましょう",
+    headline: "残りの数で24を作りましょう",
     detail: null,
   },
   completion: {
     home: {
       headline: "24ができました",
-      detail: "本番も同じように4つの数で24を作ります\n速く作れるほど高評価です",
+      detail: "本番には3×8や足し算で24になる問題もあります",
     },
     play: {
       headline: "24ができました",
-      detail: "プレイ中の問題も作り方は同じです",
+      detail: "プレイ中の問題と同じルールです",
     },
   },
   start,
   goal,
   perform(situation, state, action) {
-    const mustUndo = mustUndoMake24Tutorial(situation, state);
-    if (action.type === "combine") {
-      return mustUndo
-        ? { state, outcome: "ignored" }
-        : performCombine(situation.step, state, action.combination);
-    }
-    const lastMove = state.moves.at(-1);
-    return mustUndo && lastMove
-      ? {
-          state: {
-            cards: lastMove.cardsBefore,
-            moves: state.moves.slice(0, -1),
-          },
-          outcome: "continued",
-        }
-      : { state, outcome: "ignored" };
+    return action.type === "combine"
+      ? performCombine(situation, state, action.combination)
+      : performUndo(situation, state);
   },
   describeViolation,
 };
 
-/** 残った2つの数を24にする手。「ヒント」で押す所を示すのに使う。 */
-export const make24TutorialLastCombination: Make24Combination = lastCombination;
+/** 解き終えたときに振り返る、ルールと考え方。 */
+export const make24TutorialRecap: readonly string[] = [
+  ...make24Tutorial.rules.map(({ label }) => label),
+  "4つの数を全部1回ずつ使って24を作ります",
+  "24になる計算を考えて足りない数を作ります",
+];

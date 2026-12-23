@@ -126,7 +126,7 @@ export const zeroExample: Make24HowToPlayExample = {
 export const pressExample: Make24HowToPlayExample = {
   label: "8と3で計算する例",
   cards: createLastPair(
-    make24GuideExampleProblems.tutorial,
+    make24GuideExampleProblems.goal,
     { firstIndex: 3, operator: "subtract", secondIndex: 1 },
     { firstIndex: 2, operator: "subtract", secondIndex: 0 },
   ),
@@ -183,7 +183,7 @@ export const stuckExample: Make24HowToPlayExample = {
 };
 
 export const goalStartCards = createMake24Cards(
-  make24GuideExampleProblems.tutorial.numbers,
+  make24GuideExampleProblems.goal.numbers,
 );
 
 // 2手目でできた数を選んだまま3手目へ続け、できた数を次の計算に使うことを見せる。
