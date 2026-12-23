@@ -1,5 +1,5 @@
 {
-  "about": "導入調査の調査コード pearl_loop_supply.py の移植の期待値（pearl_loop_supply.expected.json）。pairs は輪の内側の面の違いの割合、picks はレベル1の 6×6 を番号の順に見て似た輪の規則をかけたときの採否、counts は答えの数（2 は2つ以上）。sol は research-difficulty-cases.json と同じ16進。",
+  "about": "導入調査の調査コード pearl_loop_supply.py の移植の期待値（pearl_loop_supply.expected.json）。pairs は輪の内側の面の違いの割合、picks はレベル1の 6×6 を番号の順に見て似た輪の規則をかけたときの採否、counts は答えの数（2 は2つ以上）。sol は research-candidate-cases.json と同じ16進。",
   "pairs": [
     {
       "gap": 0.12,

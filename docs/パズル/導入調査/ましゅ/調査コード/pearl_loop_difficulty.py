@@ -39,6 +39,7 @@
   python3 <F> verify --inp p1.jsonl,p2.jsonl,...                   # 答えが1つか、特徴が同じか
   python3 <F> reps --inp p1.jsonl,p2.jsonl,...                     # 代表・最も弱い・最も重い
   python3 <F> expected --inp p1.jsonl,p2.jsonl,... --n 4 --out <F のディレクトリ>/pearl_loop_difficulty.expected.json
+  python3 <F> port --inp <F のディレクトリ>/pearl_loop_difficulty.expected.json --out <frontend/src/games/pearl-loop/problem/generation>/research-candidate-cases.json  # 移植した生成の期待値（製品の乱数列）
 時間で打ち切るので、pool の問題数は機械の速さで変わる。番号ごとの候補は同じになる。
 """
 from __future__ import annotations
@@ -1283,9 +1284,29 @@ def spread_ok(rows_sol, g):
     return min(rs) <= 1 and min(cs) <= 1 and max(rs) >= g.H - 2 and max(cs) >= g.W - 2
 
 
-def generate(seed, W, H, share, crit, density=0.0, floor=2, base="RM"):
+class ProductRandom(random.Random):
+    """製品の乱数列（`frontend/src/games/problem-seed.ts` の createProblemSeededRandom）。port だけが使う"""
+
+    def seed(self, text=None, version=2):
+        h = 0x811C9DC5
+        for ch in str(text):
+            h = (h ^ ord(ch)) * 0x01000193 & 0xFFFFFFFF
+        self.state = h
+
+    def random(self):
+        self.state = self.state + 0x6D2B79F5 & 0xFFFFFFFF
+        v = self.state
+        v = (v ^ v >> 15) * (v | 1) & 0xFFFFFFFF
+        v ^= v + (v ^ v >> 7) * (v | 61) & 0xFFFFFFFF
+        return (v ^ v >> 14) / 0x1_0000_0000
+
+    def _randbelow(self, n):
+        return int(self.random() * n)
+
+
+def generate(seed, W, H, share, crit, density=0.0, floor=2, base="RM", rng=None):
     """候補を1つ作る。why が 'ok' のときだけ rows と sol を持つ"""
-    rng = random.Random(seed)
+    rng = rng or random.Random(seed)
     g = Geo(W, H)
     out = {"seed": seed, "W": W, "H": H, "share": share, "crit": crit, "density": density}
     use, depth = CRITS[base]
@@ -1823,6 +1844,19 @@ def cmd_expected(a):
         fp.write(text)
 
 
+def cmd_port(a):
+    """移植した生成の期待値。expected と同じ番号の候補を、製品の乱数列で作る"""
+    with open(a.inp) as fp:
+        seeds = list(dict.fromkeys(c["seed"] for c in json.load(fp)["cases"]))
+    cases = []
+    for seed in seeds:
+        level, i = divmod(seed, 10_000_000)
+        c = generate(*candidate(level, i, SIZES[level]), rng=ProductRandom(f"pearl-loop:{seed}"))
+        cases.append({k: c[k] for k in ("seed", "share", "crit", "density", "why", "steps", "rows", "sol") if k in c})
+    with open(a.out, "w") as fp:
+        json.dump({"about": "導入調査の調査コード pearl_loop_difficulty.py の port が書き出した、生成の移植の期待値。製品と同じ乱数列で作った候補。why は候補が落ちた理由（ok は盤になった候補）、steps は輪を組み替えた回数、sol は辺の番号（横 r*W+c、縦 W*H+r*W+c）を桁とする16進。", "cases": cases}, fp, ensure_ascii=False, indent=2)
+
+
 def main():
     p = argparse.ArgumentParser()
     q = p.add_subparsers(dest="cmd", required=True)
@@ -1844,7 +1878,7 @@ def main():
     s.add_argument("--plan", default="I")
     s.add_argument("--sizes", default=";".join(f"{k}:" + ",".join(f"{w}x{h}" for w, h in v) for k, v in SIZES.items()))
     s.set_defaults(fn=cmd_pool)
-    for name, fn in (("check", cmd_check), ("stats", cmd_stats), ("compare", cmd_compare), ("verify", cmd_verify), ("variants", cmd_variants), ("knowledge", cmd_knowledge), ("reps", cmd_reps), ("expected", cmd_expected)):
+    for name, fn in (("check", cmd_check), ("stats", cmd_stats), ("compare", cmd_compare), ("verify", cmd_verify), ("variants", cmd_variants), ("knowledge", cmd_knowledge), ("reps", cmd_reps), ("expected", cmd_expected), ("port", cmd_port)):
         s = q.add_parser(name)
         s.add_argument("--inp", default="", help="pool か survey の出力。カンマで並べられる")
         s.add_argument("--runs", type=int, default=3, help="素朴な解き方を1問に当てる回数")

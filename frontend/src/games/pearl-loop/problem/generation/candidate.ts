@@ -8,11 +8,11 @@ import {
 } from "@/games/pearl-loop/problem/generation/edge-set";
 import {
   type KnownReadings,
+  noviceReadings,
   provesUniqueSolution,
   type ReadingOptions,
 } from "@/games/pearl-loop/problem/generation/human-solver";
 import {
-  type GenerationRandom,
   growLoopInterior,
   type LoopInterior,
   placeEveryPearl,
@@ -22,13 +22,12 @@ import {
 } from "@/games/pearl-loop/problem/generation/loop-shape";
 import { createReadingBoard } from "@/games/pearl-loop/problem/generation/reading-board";
 import { roundHalfToEven } from "@/games/pearl-loop/problem/generation/rounding";
+import { MAXIMUM_REASONED_DEPTH } from "@/games/pearl-loop/problem/reasoned-depth";
 import type {
   PearlLoopBoard,
   PearlLoopPearl,
 } from "@/games/pearl-loop/puzzle/board";
-
-/** 輪を組み替えるときに読む、慣れていない人の読み。 */
-const settlingReadings = ["loop", "pair"] as const satisfies KnownReadings;
+import { type ProblemRandom, shuffleProblemValues } from "@/games/problem-seed";
 
 const MAXIMUM_SETTLING_STEP_COUNT = 1_500;
 
@@ -39,14 +38,14 @@ const removalReadings = {
   basic: { known: [], options: {} },
   loop: { known: ["loop"], options: {} },
   pair: { known: ["pair"], options: {} },
-  "loop-and-pair": { known: ["loop", "pair"], options: {} },
+  "loop-and-pair": { known: noviceReadings, options: {} },
   "pearl-lookahead": {
-    known: ["loop", "pair"],
+    known: noviceReadings,
     options: { lookaheadDepth: 2, seesLoopAhead: false },
   },
   "deep-lookahead": {
-    known: ["loop", "pair"],
-    options: { lookaheadDepth: 4 },
+    known: noviceReadings,
+    options: { lookaheadDepth: MAXIMUM_REASONED_DEPTH },
   },
 } as const satisfies Record<
   PearlRemovalCheck,
@@ -77,26 +76,15 @@ function countPearls(
   return pearls.filter((pearl) => pearl === color).length;
 }
 
-function shuffleCells(cells: readonly number[], random: GenerationRandom) {
-  const shuffled = [...cells];
-  for (let index = shuffled.length - 1; index > 0; index -= 1) {
-    const swapIndex = random.pickIndex(index + 1);
-    const cell = shuffled[index]!;
-    shuffled[index] = shuffled[swapIndex]!;
-    shuffled[swapIndex] = cell;
-  }
-  return shuffled;
-}
-
 /** 無作為の順に真珠を1つずつ外し、`canRead` が真のままのときだけ外したままにする。 */
 function removePearls(
   board: PearlLoopBoard,
   keptCount: number,
   canRead: (board: PearlLoopBoard) => boolean,
-  random: GenerationRandom,
+  random: ProblemRandom,
 ): PearlLoopBoard {
   const pearls = [...board.pearls];
-  const order = shuffleCells(
+  const order = shuffleProblemValues(
     [...pearls.keys()].filter((cell) => pearls[cell] !== null),
     random,
   );
@@ -122,12 +110,12 @@ function removePearls(
 /** 輪を先に決め、答えが1つに決まるまで組み替えてから、`check` の読みで解けるあいだ真珠を外す。 */
 export function createCandidate(
   { grid, insideShare, check, keptPearlRatio }: CandidateConditions,
-  random: GenerationRandom,
+  random: ProblemRandom,
 ): Candidate {
   const settled = settleLoop(
     grid,
     growLoopInterior(grid, insideShare, random),
-    settlingReadings,
+    noviceReadings,
     MAXIMUM_SETTLING_STEP_COUNT,
     random,
   );

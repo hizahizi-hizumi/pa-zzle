@@ -1,6 +1,9 @@
 import { difficultyLevels } from "@/games/difficulty";
 import { assessPearlLoopDifficulty } from "@/games/pearl-loop/difficulty";
-import { analyzePearlLoopDifficulty } from "@/games/pearl-loop/problem/difficulty-analysis";
+import {
+  analyzePearlLoopDifficulty,
+  createPearlLoopPlayWorkload,
+} from "@/games/pearl-loop/problem/difficulty-analysis";
 import { hasEdge } from "@/games/pearl-loop/problem/generation/edge-set";
 import { findSolutionByReading } from "@/games/pearl-loop/problem/generation/human-solver";
 import { createReadingBoard } from "@/games/pearl-loop/problem/generation/reading-board";
@@ -90,14 +93,16 @@ describe("問題集", () => {
       );
 
       const solved = isPearlLoopSolved(problem.board, edgeStates);
-      const assessment = assessPearlLoopDifficulty(
-        analyzePearlLoopDifficulty(problem),
-      );
+      const analysis = analyzePearlLoopDifficulty(problem);
+      const assessment = assessPearlLoopDifficulty(analysis);
 
       expect(solved).toBe(true);
       expect(edgeStates.filter((state) => state === "thread")).toHaveLength(
         workload.threadCount,
       );
+      expect(
+        analysis.status === "analyzed" && createPearlLoopPlayWorkload(analysis),
+      ).toEqual(workload);
       expect(assessment).toMatchObject({ status: "classified", difficulty });
     },
   );

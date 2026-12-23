@@ -13,7 +13,7 @@ import {
 } from "@/games/pearl-loop/difficulty";
 import {
   analyzePearlLoopDifficulty,
-  createPearlLoopSolveWorkload,
+  createPearlLoopPlayWorkload,
   type PearlLoopDifficultyAnalysis,
   type PearlLoopReadingFeatures,
   type PearlLoopScaleFeatures,
@@ -27,6 +27,7 @@ import {
   expertReadings,
   findSolutionByReading,
   type KnownReadings,
+  noviceReadings,
 } from "@/games/pearl-loop/problem/generation/human-solver";
 import { canReachPearlLoopDifficulty } from "@/games/pearl-loop/problem/generation/level-prefilter";
 import type { LoopInterior } from "@/games/pearl-loop/problem/generation/loop-shape";
@@ -410,15 +411,16 @@ function toPoolEntry(
   if (analysis.status !== "analyzed") {
     throw new Error(`L${difficulty} ${index}: ${analysis.status}`);
   }
-  const features = collectFeatures(analysis);
+  const { threadCount, roundCount, stallCount, lookaheadCount } =
+    createPearlLoopPlayWorkload(analysis);
   return [
     getCandidateNumber(difficulty, index),
     board.columns,
     (rows ?? []).join(""),
-    features.threadCount,
-    features.roundCount,
-    features.stallCount,
-    features.lookaheadCount,
+    threadCount,
+    roundCount,
+    stallCount,
+    lookaheadCount,
   ];
 }
 
@@ -487,17 +489,13 @@ async function generatePool(): Promise<void> {
   }
 }
 
-function collectFeatures({
-  scale,
-  reading,
-  stalls,
-}: Extract<PearlLoopDifficultyAnalysis, { status: "analyzed" }>): Features {
+function collectFeatures(
+  analysis: Extract<PearlLoopDifficultyAnalysis, { status: "analyzed" }>,
+): Features {
   return {
-    ...scale,
-    ...reading,
-    stallCount: stalls.length,
-    lookaheadCount: stalls.filter(({ reading: name }) => name === "lookahead")
-      .length,
+    ...analysis.scale,
+    ...analysis.reading,
+    ...createPearlLoopPlayWorkload(analysis),
   };
 }
 
@@ -646,22 +644,7 @@ function verifyEntry(
     failures.push(`${label}: 解がプレイ側の判定を通らない`);
   }
   const features = collectFeatures(analysis);
-  const heldCounts = entry.slice(3);
-  const measuredCounts = [
-    features.threadCount,
-    features.roundCount,
-    features.stallCount,
-    features.lookaheadCount,
-  ];
-  if (
-    heldCounts.join() !== measuredCounts.join() ||
-    !Bun.deepEquals(workload, {
-      ...createPearlLoopSolveWorkload(analysis),
-      roundCount: features.roundCount,
-      stallCount: features.stallCount,
-      lookaheadCount: features.lookaheadCount,
-    })
-  ) {
+  if (!Bun.deepEquals(workload, createPearlLoopPlayWorkload(analysis))) {
     failures.push(`${label}: 持っている数が、測り直した値と合わない`);
   }
   return {
@@ -738,7 +721,7 @@ function countTurnedChanges(problems: readonly VerifiedProblem[]): void {
 const naivePlays = [
   ["読まずに引く", null],
   ["基本の読みと当て推量", []],
-  ["輪と見比べと当て推量", ["loop", "pair"]],
+  ["輪と見比べと当て推量", noviceReadings],
   ["慣れた人の読みと当て推量", expertReadings],
 ] as const satisfies readonly (readonly [string, KnownReadings | null])[];
 

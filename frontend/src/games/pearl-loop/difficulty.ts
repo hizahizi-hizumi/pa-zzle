@@ -10,6 +10,7 @@ import type {
   PearlLoopDifficultyAnalysis,
   PearlLoopReadingFeatures,
 } from "@/games/pearl-loop/problem/difficulty-analysis";
+import { MAXIMUM_REASONED_DEPTH } from "@/games/pearl-loop/problem/reasoned-depth";
 
 export type PearlLoopDifficulty = DifficultyLevel;
 
@@ -138,7 +139,7 @@ export const pearlLoopLevelCombinations = {
     ...unrestricted,
     noviceRemainder: needed,
     expertRemainder: needed,
-    noviceDepth: between(3, 4),
+    noviceDepth: between(3, MAXIMUM_REASONED_DEPTH),
     headDepth: atLeast(2),
     headStageCount: atLeast(2),
     stageCount: atMost(5),
@@ -157,9 +158,6 @@ export type PearlLoopDifficultyAssessment = DifficultyAssessment<{
   invalid: NoAssessmentDetail;
 }>;
 
-/** 推理で読むとみなす先読みの深さ。これより深い先読みが要る問題は、どのレベルにも入れない。 */
-const reasonedDepth = atMost(4);
-
 function matchesCombination(
   features: PearlLoopAssessedFeatures,
   combination: PearlLoopLevelCombination,
@@ -176,7 +174,7 @@ export function assessPearlLoopDifficulty(
     return { status: analysis.status };
   }
   const { reading } = analysis;
-  if (!isInNumericRange(reading.noviceDepth, reasonedDepth)) {
+  if (reading.noviceDepth > MAXIMUM_REASONED_DEPTH) {
     return { status: "out-of-range", reason: "requires-trial" };
   }
   const features: PearlLoopAssessedFeatures = {

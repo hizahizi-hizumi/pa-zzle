@@ -32,6 +32,9 @@ import {
 /** 使う順に並べる。順で変わるのは手詰まりの記録だけで、止まる所と先読みの深さは変わらない。 */
 export type KnownReadings = readonly ReadingName[];
 
+/** 慣れていない人も使う読み。 */
+export const noviceReadings = ["loop", "pair"] as const satisfies KnownReadings;
+
 /** 慣れた人が盤の上で使う読みの全部。 */
 export const expertReadings = [
   "loop",
@@ -42,6 +45,11 @@ export const expertReadings = [
   "white-diagonal",
   "region",
 ] as const satisfies KnownReadings;
+
+/** 慣れた人の読みから、真珠の見比べと、見比べを伝える連なりを除いたもの。 */
+export const expertReadingsWithoutPair = expertReadings.filter(
+  (reading) => reading !== "pair" && reading !== "chain",
+);
 
 /** 慣れた人が、仮に決めた先の盤面でも使うとみなす読み。 */
 export const expertHeadReadings = [

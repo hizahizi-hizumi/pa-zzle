@@ -43,19 +43,16 @@ export type PearlLoopIdentifiedProblem = {
   identity: PearlLoopProblemIdentity;
 };
 
-/** 盤面と答えの大きさ。`threadCount` は、答えの輪で境目を越える糸の数。 */
-export type PearlLoopSolveWorkload = {
-  threadCount: number;
-  pearlCount: number;
-};
-
 /**
  * 問題を解き切るのに要る作業と読みの量。速さの基準時間を問題ごとに決めるのに使う。
+ * - `threadCount`: 答えの輪で境目を越える糸の数。
  * - `roundCount`: 慣れた人の道筋で、基本の読みを進めた回の数。
  * - `stallCount`: 基本の読みが止まった回の数。先読みが要った回も含む。
  * - `lookaheadCount`: 止まった所のうち、先読みが要った回の数。
  */
-export type PearlLoopPlayWorkload = PearlLoopSolveWorkload & {
+export type PearlLoopPlayWorkload = {
+  threadCount: number;
+  pearlCount: number;
   roundCount: number;
   stallCount: number;
   lookaheadCount: number;

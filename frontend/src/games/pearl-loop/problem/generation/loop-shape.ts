@@ -21,18 +21,11 @@ import type {
   PearlLoopPearl,
 } from "@/games/pearl-loop/puzzle/board";
 import type { PearlLoopGrid } from "@/games/pearl-loop/puzzle/grid";
+import { type ProblemRandom, pickProblemValue } from "@/games/problem-seed";
 
-/**
- * 問題の生成に使う乱数。`pickIndex` は 0 以上 `count` 未満の整数。
- * 整数の作り方を分けるのは、調査コードと同じ乱数列を渡して、同じ問題ができることを確かめるため。
- */
-export type GenerationRandom = {
-  next: () => number;
-  pickIndex: (count: number) => number;
-};
-
-function pick<T>(random: GenerationRandom, values: readonly T[]): T {
-  return values[random.pickIndex(values.length)]!;
+/** 0 以上 `count` 未満の整数。 */
+function pickIndex(count: number, random: ProblemRandom): number {
+  return Math.floor(random() * count);
 }
 
 /** 輪の内側の面。面の番号の順に、内側なら 1。面は4つのマスの中心で囲まれた四角。 */
@@ -86,13 +79,13 @@ function countInside(interior: LoopInterior): number {
 export function growLoopInterior(
   { columns, rows }: PearlLoopGrid,
   insideShare: number,
-  random: GenerationRandom,
+  random: ProblemRandom,
 ): LoopInterior {
   const faceColumns = columns - 1;
   const faceRows = rows - 1;
   const faceCount = faceColumns * faceRows;
   const interior = new Uint8Array(faceCount);
-  interior[random.pickIndex(faceCount)] = 1;
+  interior[pickIndex(faceCount, random)] = 1;
   const goal = roundHalfToEven(insideShare * faceCount);
   let insideCount = 1;
   for (
@@ -100,7 +93,7 @@ export function growLoopInterior(
     attempt < 40 * faceCount && insideCount < goal;
     attempt += 1
   ) {
-    const face = random.pickIndex(faceCount);
+    const face = pickIndex(faceCount, random);
     if (
       interior[face] === 0 &&
       canFlipFace(interior, faceColumns, faceRows, face)
@@ -200,7 +193,7 @@ export function settleLoop(
   start: LoopInterior,
   known: KnownReadings,
   maximumStepCount: number,
-  random: GenerationRandom,
+  random: ProblemRandom,
 ): SettledLoop | null {
   const { edgeFaces } = getReadingGeometry(grid);
   const faceColumns = grid.columns - 1;
@@ -214,12 +207,12 @@ export function settleLoop(
       return { interior, stepCount };
     }
     const changed = interior.slice();
-    const flipCount = pick(random, flipCounts);
+    const flipCount = pickProblemValue(flipCounts, random);
     for (let flip = 0; flip < flipCount; flip += 1) {
-      const edge = pick(random, edges);
-      let face = edgeFaces[edge * 2 + random.pickIndex(2)]!;
-      if (face === faceCount || random.next() < DISTANT_FLIP_RATIO) {
-        face = random.pickIndex(faceCount);
+      const edge = pickProblemValue(edges, random);
+      let face = edgeFaces[edge * 2 + pickIndex(2, random)]!;
+      if (face === faceCount || random() < DISTANT_FLIP_RATIO) {
+        face = pickIndex(faceCount, random);
       }
       if (canFlipFace(changed, faceColumns, faceRows, face)) {
         changed[face] = changed[face] === 1 ? 0 : 1;

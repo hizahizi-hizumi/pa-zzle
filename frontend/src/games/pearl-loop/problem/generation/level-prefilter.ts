@@ -6,9 +6,11 @@ import { countEdges } from "@/games/pearl-loop/problem/generation/edge-set";
 import {
   expertHeadReadings,
   expertReadings,
+  expertReadingsWithoutPair,
   type KnownReadings,
   measureHeadLookahead,
   measureLuckyGuessRatio,
+  noviceReadings,
   type ReadingOptions,
   readThrough,
 } from "@/games/pearl-loop/problem/generation/human-solver";
@@ -18,12 +20,8 @@ import {
 } from "@/games/pearl-loop/problem/generation/reading-board";
 import { createReadingState } from "@/games/pearl-loop/problem/generation/reading-state";
 import { roundRatio } from "@/games/pearl-loop/problem/generation/rounding";
+import { MAXIMUM_REASONED_DEPTH } from "@/games/pearl-loop/problem/reasoned-depth";
 import type { PearlLoopBoard } from "@/games/pearl-loop/puzzle/board";
-
-const noviceReadings = ["loop", "pair"] as const satisfies KnownReadings;
-const expertReadingsWithoutPair = expertReadings.filter(
-  (reading) => reading !== "pair" && reading !== "chain",
-);
 
 function read(
   board: ReadingBoard,
@@ -50,7 +48,7 @@ function canNeedLookahead(board: ReadingBoard, difficulty: "4" | "5"): boolean {
           lookaheadDepth: 2,
           seesLoopAhead: false,
         })
-      : read(board, noviceReadings, { lookaheadDepth: 4 });
+      : read(board, noviceReadings, { lookaheadDepth: MAXIMUM_REASONED_DEPTH });
   if (!novice.solved) {
     return false;
   }

@@ -3,7 +3,7 @@ import {
   findLoopInterior,
   measureLoopDifference,
 } from "@/games/pearl-loop/problem/generation/loop-similarity";
-import { parseResearchThreads } from "@/games/pearl-loop/problem/generation/research-notation";
+import { parseResearchThreads } from "@/games/pearl-loop/problem/generation/research-notation.test-support";
 import researchCases from "@/games/pearl-loop/problem/generation/research-supply-cases.json";
 import { parsePearlLoopBoard } from "@/games/pearl-loop/puzzle/board";
 

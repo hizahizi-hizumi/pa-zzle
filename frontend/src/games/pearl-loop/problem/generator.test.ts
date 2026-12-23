@@ -17,14 +17,16 @@ describe("generatePearlLoopProblem", () => {
     );
   }
 
-  test("同じ identity からは同じ結果を作ること", () => {
-    const [first, second] = [generateAll(), generateAll()];
+  const results = generateAll();
 
-    expect(first).toEqual(second);
+  test("同じ identity からは同じ結果を作ること", () => {
+    const regenerated = generateAll();
+
+    expect(regenerated).toEqual(results);
   });
 
   test("できた問題は答えが1つで、白と黒の真珠を2つ以上ずつ持つこと", () => {
-    const boards = generateAll().flatMap((result) =>
+    const boards = results.flatMap((result) =>
       result.status === "generated" ? [result.problem.board] : [],
     );
 

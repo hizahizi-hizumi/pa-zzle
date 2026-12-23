@@ -7,10 +7,10 @@ import {
   type PearlRemovalCheck,
 } from "@/games/pearl-loop/problem/generation/candidate-stream";
 import { listEdges } from "@/games/pearl-loop/problem/generation/edge-set";
-import researchCases from "@/games/pearl-loop/problem/generation/research-difficulty-cases.json";
-import { parseResearchThreads } from "@/games/pearl-loop/problem/generation/research-notation";
-import { createResearchRandom } from "@/games/pearl-loop/problem/generation/research-random";
+import researchCases from "@/games/pearl-loop/problem/generation/research-candidate-cases.json";
+import { parseResearchThreads } from "@/games/pearl-loop/problem/generation/research-notation.test-support";
 import { formatPearlLoopBoard } from "@/games/pearl-loop/puzzle/board";
+import { createProblemSeededRandom } from "@/games/problem-seed";
 
 const researchReasons = {
   "unsettled-loop": "unsettled",
@@ -65,11 +65,14 @@ describe("findCandidateConditions", () => {
 
 describe("createCandidate", () => {
   test.each(researchCases.cases)(
-    "調査コードと同じ乱数列から、同じ候補を同じ手間で作ること（候補番号 $seed）",
+    "製品の乱数列から、同じ候補を同じ手間で作ること（候補番号 $seed）",
     ({ seed, why, steps, rows, sol }) => {
       const conditions = getConditions(seed);
 
-      const candidate = createCandidate(conditions, createResearchRandom(seed));
+      const candidate = createCandidate(
+        conditions,
+        createProblemSeededRandom(`pearl-loop:${seed}`),
+      );
 
       expect(
         candidate.status === "rejected"

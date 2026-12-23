@@ -9,12 +9,14 @@ import {
   countUndecidedThreads,
   expertHeadReadings,
   expertReadings,
+  expertReadingsWithoutPair,
   findSolutionByReading,
   type KnownReadings,
   listLookaheadStages,
   measureHeadLookahead,
   measureLookaheadDepth,
   measureLuckyGuessRatio,
+  noviceReadings,
   type ReadingStall,
   readThrough,
 } from "@/games/pearl-loop/problem/generation/human-solver";
@@ -29,21 +31,10 @@ import {
 } from "@/games/pearl-loop/problem/generation/reading-state";
 import { roundRatio } from "@/games/pearl-loop/problem/generation/rounding";
 import type {
+  PearlLoopPlayWorkload,
   PearlLoopProblem,
-  PearlLoopSolveWorkload,
 } from "@/games/pearl-loop/problem/problem";
-
-/** 推理で解けるとみなす先読みの深さの上限。これより先は、頭の中で決まる境目が中央で20本を超える。 */
-export const MAXIMUM_REASONED_DEPTH = 4;
-
-const noviceReadings = ["loop", "pair"] as const satisfies KnownReadings;
-const expertReadingsWithoutPair = [
-  "loop",
-  "pocket",
-  "side",
-  "white-diagonal",
-  "region",
-] as const satisfies KnownReadings;
+import { MAXIMUM_REASONED_DEPTH } from "@/games/pearl-loop/problem/reasoned-depth";
 
 /**
  * - `threadCount`: 答えの輪の糸の数。
@@ -253,11 +244,20 @@ export function analyzePearlLoopDifficulty({
   };
 }
 
-export function createPearlLoopSolveWorkload({
-  scale,
+export function createPearlLoopPlayWorkload({
+  scale: { threadCount, pearlCount },
+  reading: { roundCount },
+  stalls,
 }: Extract<
   PearlLoopDifficultyAnalysis,
   { status: "analyzed" }
->): PearlLoopSolveWorkload {
-  return { threadCount: scale.threadCount, pearlCount: scale.pearlCount };
+>): PearlLoopPlayWorkload {
+  return {
+    threadCount,
+    pearlCount,
+    roundCount,
+    stallCount: stalls.length,
+    lookaheadCount: stalls.filter(({ reading }) => reading === "lookahead")
+      .length,
+  };
 }

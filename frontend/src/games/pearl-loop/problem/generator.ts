@@ -3,10 +3,7 @@ import {
   createCandidate,
 } from "@/games/pearl-loop/problem/generation/candidate";
 import { findCandidateConditions } from "@/games/pearl-loop/problem/generation/candidate-stream";
-import type {
-  GenerationRandom,
-  LoopInterior,
-} from "@/games/pearl-loop/problem/generation/loop-shape";
+import type { LoopInterior } from "@/games/pearl-loop/problem/generation/loop-shape";
 import {
   PEARL_LOOP_GENERATOR_VERSION,
   type PearlLoopIdentifiedProblem,
@@ -21,11 +18,6 @@ export type PearlLoopGenerationResult =
       interior: LoopInterior;
     })
   | { status: "rejected"; reason: CandidateRejection };
-
-function createGenerationRandom(seed: string): GenerationRandom {
-  const next = createProblemSeededRandom(`pearl-loop:${seed}`);
-  return { next, pickIndex: (count) => Math.floor(next() * count) };
-}
 
 /** 盤面の広さのほかの生成条件は、候補番号から決まる。難易度は指定できず、できた問題を分類して振り分ける。 */
 export function createPearlLoopProblemIdentity(
@@ -62,7 +54,7 @@ export function generatePearlLoopProblem(
   }
   const candidate = createCandidate(
     conditions,
-    createGenerationRandom(identity.seed),
+    createProblemSeededRandom(`pearl-loop:${identity.seed}`),
   );
   return candidate.status === "rejected"
     ? candidate
