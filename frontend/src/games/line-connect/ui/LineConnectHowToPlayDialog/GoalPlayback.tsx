@@ -81,11 +81,12 @@ export function GoalPlayback() {
     setPhase("settled");
   }, []);
 
-  useEffect(() => {
+  // 仕上がった姿を1コマ先に見せないよう、描かれる前に動かし始める。
+  useLayoutEffect(() => {
     if (phase !== "celebrating") {
       return;
     }
-    return playLineConnectClear(figureRef.current, settle);
+    return playLineConnectClear(figureRef.current, settle).cancel;
   }, [phase, settle]);
 
   function replay() {

@@ -282,7 +282,7 @@ export function LineConnectTutorial({
     onMoveSelection: handleMoveSelection,
   });
 
-  useLineConnectSoundEffects(
+  const { skipClearSound } = useLineConnectSoundEffects(
     boardState.notice,
     soundProgressByPhase[progress.phase],
     lineCount,
@@ -432,6 +432,7 @@ export function LineConnectTutorial({
               onEndStroke={handleEndStroke}
               onCancelStroke={handleCancelStroke}
               onReleaseSelection={() => perform({ type: "release" })}
+              onClearSkip={skipClearSound}
               onClearAnimationComplete={
                 scene === "goal" ? onSceneEnd : handleClearAnimationComplete
               }

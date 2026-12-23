@@ -2,6 +2,7 @@ import {
   type CSSProperties,
   type PointerEvent as ReactPointerEvent,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
 } from "react";
@@ -33,10 +34,14 @@ import {
 import { listLineConnectLeftoverCells } from "@/games/line-connect/puzzle/rules";
 import type { LineConnectCellCue } from "@/games/line-connect/ui/board/cell-cue";
 import { getLineConnectCellName } from "@/games/line-connect/ui/board/cell-name";
-import { playLineConnectClear } from "@/games/line-connect/ui/board/clear/play-line-clear";
+import {
+  type LineConnectClearPlayback,
+  playLineConnectClear,
+} from "@/games/line-connect/ui/board/clear/play-line-clear";
 import { LineConnectCell } from "@/games/line-connect/ui/board/LineConnectBoard/LineConnectCell";
 import { useFocusFollowsLine } from "@/games/line-connect/ui/board/LineConnectBoard/use-focus-follows-line";
 import { useNoticeAnimation } from "@/games/line-connect/ui/board/LineConnectBoard/use-notice-animation";
+import { useRecentCuts } from "@/games/line-connect/ui/board/LineConnectBoard/use-recent-cuts";
 import { LineConnectFigure } from "@/games/line-connect/ui/board/LineConnectFigure";
 import { LINE_CONNECT_CLOTH_COLOR } from "@/games/line-connect/ui/board/line-colors";
 import {
@@ -63,6 +68,8 @@ type LineConnectBoardProps = {
   onEndStroke: () => void;
   onCancelStroke: () => void;
   onReleaseSelection: () => void;
+  /** 完成の演出を、仕上がった姿まで飛ばした。 */
+  onClearSkip?: () => void;
   onClearAnimationComplete: () => void;
 };
 
@@ -119,6 +126,7 @@ export function LineConnectBoard({
   onEndStroke,
   onCancelStroke,
   onReleaseSelection,
+  onClearSkip,
   onClearAnimationComplete,
 }: LineConnectBoardProps) {
   const { width, height } = board;
@@ -126,6 +134,7 @@ export function LineConnectBoard({
   const figureRef = useRef<SVGSVGElement>(null);
   const dragRef = useRef<FingerDrag | null>(null);
   const pendingTouchPressRef = useRef<PendingTouchPress | null>(null);
+  const clearPlaybackRef = useRef<LineConnectClearPlayback | null>(null);
   const lines = getLineConnectShownLines(board, drawing);
   const bastings = getLineConnectShownBastings(board, drawing);
   const heldHead = findLineConnectHeldHead(board, drawing);
@@ -150,13 +159,23 @@ export function LineConnectBoard({
     return () => boardElement.removeEventListener("touchstart", preventDefault);
   }, [touchScrollLock]);
 
+  const recentCuts = useRecentCuts(notice);
   useNoticeAnimation(figureRef, notice);
 
-  useEffect(() => {
+  // 仕上がった姿を1コマ先に見せないよう、描かれる前に動かし始める。
+  useLayoutEffect(() => {
     if (!clearing) {
       return;
     }
-    return playLineConnectClear(figureRef.current, onClearAnimationComplete);
+    const playback = playLineConnectClear(
+      figureRef.current,
+      onClearAnimationComplete,
+    );
+    clearPlaybackRef.current = playback;
+    return () => {
+      clearPlaybackRef.current = null;
+      playback.cancel();
+    };
   }, [clearing, onClearAnimationComplete]);
 
   function toBoardPoint(
@@ -171,6 +190,9 @@ export function LineConnectBoard({
   }
 
   function handlePointerDown(event: ReactPointerEvent<HTMLDivElement>) {
+    if (clearPlaybackRef.current?.skip()) {
+      onClearSkip?.();
+    }
     const isMainButton = event.pointerType !== "mouse" || event.button === 0;
     if (
       interactionDisabled ||
@@ -277,6 +299,11 @@ export function LineConnectBoard({
     onEndStroke();
   }
 
+  // 握っているマスは線の印で分かるので、触る所の印を重ねない。
+  const shownCues = cues.filter(
+    ({ kind, cell }) => kind !== "mark" || cell !== heldHead?.cell,
+  );
+
   const touchLockCells =
     touchScrollLock === "threads" && !interactionDisabled
       ? [
@@ -316,6 +343,7 @@ export function LineConnectBoard({
         suspendedLines={drawing.lines.map((path, line) =>
           path === lines[line] ? [[], []] : path,
         )}
+        recentCuts={recentCuts}
         heldHead={interactionDisabled ? null : heldHead}
         leftoverCells={
           leftoverCells ??
@@ -346,7 +374,7 @@ export function LineConnectBoard({
             )}
             disabled={interactionDisabled}
             isTabStop={cell === focusedCell}
-            cue={cues.find((cue) => cue.cell === cell)}
+            cue={shownCues.find((cue) => cue.cell === cell)}
             spotlit={spotlitCells?.includes(cell) ?? false}
             onPress={pressCell}
             onFocus={setFocusedCell}

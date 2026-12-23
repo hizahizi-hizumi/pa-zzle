@@ -89,7 +89,11 @@ export function LineConnectPlay({
     onMoveSelection,
   });
 
-  useLineConnectSoundEffects(notice, progress, board.pairs.length);
+  const { skipClearSound } = useLineConnectSoundEffects(
+    notice,
+    progress,
+    board.pairs.length,
+  );
 
   // 布は盤面の外へ出る。マスの大きい盤面でも、布の縁を余白の中に収める。
   const cellSide = `min(${[
@@ -157,6 +161,7 @@ export function LineConnectPlay({
             onEndStroke={onEndStroke}
             onCancelStroke={onCancelStroke}
             onReleaseSelection={onReleaseSelection}
+            onClearSkip={skipClearSound}
             onClearAnimationComplete={onClearAnimationComplete}
           />
         </div>

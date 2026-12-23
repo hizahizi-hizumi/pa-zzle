@@ -1,12 +1,27 @@
-export const CLEAR_LINE_MS = 560;
-const CLEAR_LINE_STAGGER_MS = 90;
+/** 最後の線が引き締まるのを見てから、仕上げを始める。 */
+const CLEAR_START_MS = 320;
+export const CLEAR_LINE_MS = 420;
+const CLEAR_LINE_STAGGER_MS = 60;
 
-/** その線を刺し埋め始める時刻。 */
+export const CLEAR_HEM_MS = 520;
+/** 最後の線の布が濃くなり切る少し前から、縁をかがり始める。 */
+const CLEAR_HEM_OVERLAP_MS = 160;
+
+/** その線の布を濃く仕上げ始める時刻。 */
 export function getClearLineStartMs(line: number): number {
-  return line * CLEAR_LINE_STAGGER_MS;
+  return CLEAR_START_MS + line * CLEAR_LINE_STAGGER_MS;
 }
 
-/** 全部の線を刺し埋め、ボタンがそろって弾む時刻。 */
+/** 布の縁をかがり始める時刻。 */
+export function getClearHemStartMs(lineCount: number): number {
+  return (
+    getClearLineStartMs(Math.max(0, lineCount - 1)) +
+    CLEAR_LINE_MS -
+    CLEAR_HEM_OVERLAP_MS
+  );
+}
+
+/** 縁のかがりが閉じて、1枚に仕上がる時刻。 */
 export function getClearFinishMs(lineCount: number): number {
-  return getClearLineStartMs(Math.max(0, lineCount - 1)) + CLEAR_LINE_MS;
+  return getClearHemStartMs(lineCount) + CLEAR_HEM_MS;
 }

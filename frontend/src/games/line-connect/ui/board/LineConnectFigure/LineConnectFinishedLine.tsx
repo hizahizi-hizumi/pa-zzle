@@ -1,9 +1,10 @@
 import type { LineConnectBoard } from "@/games/line-connect/puzzle/board";
 import {
-  describeLineConnectStitches,
-  describeLineConnectThread,
-} from "@/games/line-connect/ui/board/figure-geometry";
-import { lineConnectFigureParts } from "@/games/line-connect/ui/board/figure-parts";
+  LINE_CONNECT_PART_CELL_ATTRIBUTE,
+  lineConnectFigureParts,
+} from "@/games/line-connect/ui/board/figure-parts";
+import { LineConnectRope } from "@/games/line-connect/ui/board/LineConnectFigure/LineConnectRope";
+import { LineConnectRunningStitch } from "@/games/line-connect/ui/board/LineConnectFigure/LineConnectRunningStitch";
 import { getLineConnectLineColor } from "@/games/line-connect/ui/board/line-colors";
 
 type LineConnectFinishedLineProps = {
@@ -12,23 +13,7 @@ type LineConnectFinishedLineProps = {
   route: readonly number[];
 };
 
-const BAND_WIDTH = 0.5;
-const STITCH_INTERVAL = 0.13;
-
-const stitchGap = {
-  interval: STITCH_INTERVAL,
-  offset: STITCH_INTERVAL / 2,
-  reach: BAND_WIDTH / 2,
-  slant: 0.07,
-};
-const stitchSheen = {
-  interval: STITCH_INTERVAL,
-  offset: STITCH_INTERVAL,
-  reach: 0.13,
-  slant: 0.036,
-};
-
-/** つながった線。斜めの刺し目を隙間なく並べた太い帯で、布を刺し埋めた姿にする。 */
+/** つながった線。綱のように、すき間なく縫った線にする。 */
 export function LineConnectFinishedLine({
   board,
   line,
@@ -36,27 +21,25 @@ export function LineConnectFinishedLine({
 }: LineConnectFinishedLineProps) {
   return (
     <g data-line={line} data-cells={route.join("-")}>
-      <path
-        {...{ [lineConnectFigureParts.connectedThread]: line }}
-        d={describeLineConnectThread(board, route)}
-        stroke={getLineConnectLineColor(line)}
-        strokeWidth={BAND_WIDTH}
-      />
-      <g {...{ [lineConnectFigureParts.connectedStitches]: line }}>
-        <path
-          d={describeLineConnectStitches(board, route, stitchGap)}
-          stroke="#000000"
-          strokeOpacity={0.22}
-          strokeWidth={0.03}
-        />
-        <path
-          d={describeLineConnectStitches(board, route, stitchSheen)}
-          stroke="#ffffff"
-          strokeOpacity={0.32}
-          strokeWidth={0.045}
-          strokeLinecap="round"
+      {/* 引き締まっていく間だけ、まだ締まっていない所に見せる並縫い。 */}
+      <g {...{ [lineConnectFigureParts.tighteningThread]: line }} opacity={0}>
+        <LineConnectRunningStitch
+          board={board}
+          path={route}
+          color={getLineConnectLineColor(line)}
         />
       </g>
+      <LineConnectRope
+        board={board}
+        line={line}
+        route={route}
+        getPartAttributes={(layer, cell) => ({
+          [layer === "thread"
+            ? lineConnectFigureParts.connectedThread
+            : lineConnectFigureParts.connectedStitches]: line,
+          [LINE_CONNECT_PART_CELL_ATTRIBUTE]: cell,
+        })}
+      />
     </g>
   );
 }

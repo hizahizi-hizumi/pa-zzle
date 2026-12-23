@@ -21,20 +21,25 @@ import {
   getLineConnectCellCenter,
 } from "@/games/line-connect/ui/board/figure-geometry";
 import {
+  LINE_CONNECT_PART_CELL_ATTRIBUTE,
   lineConnectFigureParts,
   lineConnectPartOriginStyle,
 } from "@/games/line-connect/ui/board/figure-parts";
 import { LineConnectBastingThread } from "@/games/line-connect/ui/board/LineConnectFigure/LineConnectBastingThread";
 import { LineConnectButton } from "@/games/line-connect/ui/board/LineConnectFigure/LineConnectButton";
 import { LineConnectCloth } from "@/games/line-connect/ui/board/LineConnectFigure/LineConnectCloth";
+import { LineConnectFilledCell } from "@/games/line-connect/ui/board/LineConnectFigure/LineConnectFilledCell";
 import { LineConnectFinishedLine } from "@/games/line-connect/ui/board/LineConnectFigure/LineConnectFinishedLine";
+import { LineConnectHeldMark } from "@/games/line-connect/ui/board/LineConnectFigure/LineConnectHeldMark";
+import { LineConnectHem } from "@/games/line-connect/ui/board/LineConnectFigure/LineConnectHem";
 import { LineConnectLooseLine } from "@/games/line-connect/ui/board/LineConnectFigure/LineConnectLooseLine";
 import { LineConnectNeedle } from "@/games/line-connect/ui/board/LineConnectFigure/LineConnectNeedle";
+import { LineConnectUnravelingLine } from "@/games/line-connect/ui/board/LineConnectFigure/LineConnectUnravelingLine";
 import {
   getLineConnectLineColor,
   LINE_CONNECT_BASTING_EDGE_COLOR,
-  LINE_CONNECT_CLOTH_COLOR,
 } from "@/games/line-connect/ui/board/line-colors";
+import type { LineConnectRecentCut } from "@/games/line-connect/ui/board/recent-cut";
 
 type LineConnectFigureProps = {
   board: LineConnectBoard;
@@ -42,6 +47,8 @@ type LineConnectFigureProps = {
   bastings?: LineConnectBastings;
   /** なぞっている間の切断を確定するまで、元の道筋を縫い穴で残して見せる線。 */
   suspendedLines?: LineConnectLines;
+  /** ほどける動きを見せる切れ方。動きのときだけ見える。 */
+  recentCuts?: readonly LineConnectRecentCut[];
   heldHead?: LineConnectHeldHead | null;
   leftoverCells?: readonly number[];
   /** 進めなかったマス。動きのときだけ見える印を、このマスに置く。 */
@@ -50,15 +57,29 @@ type LineConnectFigureProps = {
   ref?: Ref<SVGSVGElement>;
 };
 
+/** 余ったマスの四隅を囲む目。マスの辺の中央を通るしつけ糸と、重ならない。 */
+const LEFTOVER_CORNERS = [
+  [-1, -1],
+  [1, -1],
+  [-1, 1],
+  [1, 1],
+]
+  .map(
+    ([toX, toY]) =>
+      `M${toX! * 0.36} ${toY! * 0.18}V${toY! * 0.36}H${toX! * 0.18}`,
+  )
+  .join("");
+
 /** 通れない丸に広がる輪。盤面の端の丸でも、布の縁の中に収まる大きさにする。 */
-const REFUSAL_RING_RADIUS = 0.61;
-const REFUSAL_RING_WIDTH = 0.12;
+const REFUSAL_RING_RADIUS = 0.62;
+const REFUSAL_RING_WIDTH = 0.09;
 
 export function LineConnectFigure({
   board,
   lines,
   bastings = [],
   suspendedLines = [],
+  recentCuts = [],
   heldHead = null,
   leftoverCells = [],
   blockedStep = null,
@@ -84,6 +105,24 @@ export function LineConnectFigure({
       : orientLineConnectBastingFrom(bastings, heldHead.cell)?.toReversed()) ??
     null;
 
+  const heldLine = heldHead?.line ?? null;
+  const heldThreadColor =
+    heldLine === null
+      ? LINE_CONNECT_BASTING_EDGE_COLOR
+      : getLineConnectLineColor(heldLine);
+
+  function renderLooseLine({ line, path }: (typeof loosePaths)[number]) {
+    return (
+      <LineConnectLooseLine
+        key={path[0]}
+        board={board}
+        line={line}
+        path={path}
+        held={path === heldLinePath}
+      />
+    );
+  }
+
   function getCellRect(cell: number) {
     const { x, y } = getLineConnectCellCenter(board, cell);
     return { x: x - 0.5, y: y - 0.5, width: 1, height: 1 };
@@ -97,17 +136,23 @@ export function LineConnectFigure({
       className="pointer-events-none absolute inset-0 size-full overflow-visible"
     >
       <LineConnectCloth width={width} height={height} />
+      <LineConnectHem width={width} height={height} finished={solved} />
       {routes.map((route, line) =>
         route === null ? null : (
           <g
             // biome-ignore lint/suspicious/noArrayIndexKey: 並びの位置が線の番号そのもの
             key={line}
-            {...{ [lineConnectFigureParts.finishedCloth]: line }}
-            fill={getLineConnectLineColor(line)}
-            fillOpacity={0.24}
           >
             {route.map((cell) => (
-              <rect key={cell} {...getCellRect(cell)} />
+              <g
+                key={cell}
+                {...{
+                  [lineConnectFigureParts.finishedCloth]: line,
+                  [LINE_CONNECT_PART_CELL_ATTRIBUTE]: cell,
+                }}
+              >
+                <LineConnectFilledCell board={board} line={line} cell={cell} />
+              </g>
             ))}
           </g>
         ),
@@ -116,39 +161,43 @@ export function LineConnectFigure({
         <rect
           {...{ [lineConnectFigureParts.unreachedMark]: blockedStep.cell }}
           {...getCellRect(blockedStep.cell)}
-          fill="#b9aa8a"
+          // 素の布にも、どの色で埋まったマスにも溶けないよう、地の色を透かして暗くする。
+          fill="#5b5347"
+          fillOpacity={0.6}
           opacity={0}
         />
       )}
       {leftoverCells.map(function renderLeftover(cell) {
         const { x, y } = getLineConnectCellCenter(board, cell);
         return (
-          <rect
+          <path
             key={cell}
             {...{ [lineConnectFigureParts.leftoverCell]: cell }}
-            x={x - 0.33}
-            y={y - 0.33}
-            width={0.66}
-            height={0.66}
-            rx={0.1}
+            transform={`translate(${x} ${y})`}
+            d={LEFTOVER_CORNERS}
             fill="none"
             stroke="#5b5347"
-            strokeWidth={0.06}
-            strokeDasharray="0.14 0.1"
-            style={lineConnectPartOriginStyle}
+            strokeWidth={0.07}
+            strokeLinecap="round"
+            strokeLinejoin="round"
           />
         );
       })}
       {solved
         ? routes.map((route, line) =>
             route?.map((cell, index) => (
-              <rect
+              <g
                 key={cell}
                 {...{ [lineConnectFigureParts.clearCell]: line }}
                 data-order={index / route.length}
-                {...getCellRect(cell)}
-                fill={`color-mix(in srgb, ${getLineConnectLineColor(line)} 52%, ${LINE_CONNECT_CLOTH_COLOR})`}
-              />
+              >
+                <LineConnectFilledCell
+                  board={board}
+                  line={line}
+                  cell={cell}
+                  depth="finished"
+                />
+              </g>
             )),
           )
         : null}
@@ -163,9 +212,9 @@ export function LineConnectFigure({
                   data-line={line}
                   d={describeLineConnectThread(board, path)}
                   stroke={getLineConnectLineColor(line)}
-                  strokeWidth={0.08}
-                  strokeDasharray="0.08 0.11"
-                  opacity={0.7}
+                  strokeWidth={0.05}
+                  strokeDasharray="0.05 0.13"
+                  opacity={0.6}
                 />
               ),
             ),
@@ -179,15 +228,22 @@ export function LineConnectFigure({
           />
         ))}
         <g data-shown-lines="">
-          {loosePaths.map(({ line, path }) => (
-            <LineConnectLooseLine
-              key={path[0]}
-              board={board}
-              line={line}
-              path={path}
-              held={path === heldLinePath}
-            />
-          ))}
+          {loosePaths
+            .filter(({ path }) => path !== heldLinePath)
+            .map(renderLooseLine)}
+          {recentCuts
+            // 来た道を戻るか引き直すかしてつながった線には、切れた姿を重ねない。
+            .filter(({ line }) => routes[line] === null)
+            .map((cut) => (
+              <LineConnectUnravelingLine
+                key={`${cut.noticeId}-${cut.line}`}
+                board={board}
+                cut={cut}
+              />
+            ))}
+          {loosePaths
+            .filter(({ path }) => path === heldLinePath)
+            .map(renderLooseLine)}
           {routes.map((route, line) =>
             route === null ? null : (
               <LineConnectFinishedLine
@@ -200,39 +256,22 @@ export function LineConnectFigure({
             ),
           )}
         </g>
-        {solved
-          ? routes.map((route, line) => (
-              <path
-                // biome-ignore lint/suspicious/noArrayIndexKey: 並びの位置が線の番号そのもの
-                key={line}
-                {...{ [lineConnectFigureParts.clearTrace]: line }}
-                d={describeLineConnectThread(board, route ?? [])}
-                pathLength={1}
-                stroke="#ffffff"
-                strokeWidth={0.5}
-                strokeDasharray="0.12 2"
-                opacity={0}
-              />
-            ))
-          : null}
       </g>
       {heldHead === null ? null : (
-        <circle
-          {...{ [lineConnectFigureParts.heldHead]: heldHead.cell }}
-          cx={getLineConnectCellCenter(board, heldHead.cell).x}
-          cy={getLineConnectCellCenter(board, heldHead.cell).y}
-          r={0.45}
-          fill="none"
-          stroke={
-            heldHead.line === null
-              ? LINE_CONNECT_BASTING_EDGE_COLOR
-              : getLineConnectLineColor(heldHead.line)
-          }
-          strokeWidth={0.06}
-        />
-      )}
-      {heldPath === null || heldPath.length < 2 ? null : (
-        <LineConnectNeedle board={board} path={heldPath} />
+        <g {...{ [lineConnectFigureParts.heldHead]: heldHead.cell }}>
+          <LineConnectHeldMark
+            board={board}
+            cell={heldHead.cell}
+            threadColor={heldThreadColor}
+          />
+          {heldPath !== null && heldPath.length >= 2 ? (
+            <LineConnectNeedle
+              board={board}
+              path={heldPath}
+              threadColor={heldThreadColor}
+            />
+          ) : null}
+        </g>
       )}
       {blockedStep?.reason === "other-terminal" && blockedStep.cell !== null ? (
         <circle

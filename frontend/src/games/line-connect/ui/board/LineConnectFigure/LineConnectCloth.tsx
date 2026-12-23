@@ -4,24 +4,45 @@ import { LINE_CONNECT_CLOTH_COLOR } from "@/games/line-connect/ui/board/line-col
 
 type LineConnectClothProps = Pick<LineConnectBoard, "width" | "height">;
 
-const HEM_MARGIN = 0.1;
-const HEM_COLOR = "#c9bda3";
-const GRID_COLOR = "#d8cdb6";
+const GRID_COLOR = "#d3c7ad";
+const WEAVE_COLOR = "#e2d9c4";
 
-function describeGrid({ width, height }: LineConnectClothProps): string {
-  const columns = Array.from(
-    { length: width + 1 },
-    (_, column) => `M${column} 0V${height}`,
-  );
-  const rows = Array.from(
-    { length: height + 1 },
-    (_, row) => `M0 ${row}H${width}`,
-  );
-  return [...columns, ...rows].join("");
+/** 布の織り目の数。1マスの幅を、この数の升目に分ける。 */
+const WEAVE_COUNT = 5;
+const WEAVE_INTERVAL = 1 / WEAVE_COUNT;
+const WEAVE_MARK_LENGTH = 0.05;
+
+function describeLines(
+  { width, height }: LineConnectClothProps,
+  positionsPerCell: number,
+  offset: number,
+  overrun: number,
+): { rows: string; columns: string } {
+  function listPositions(size: number): number[] {
+    return Array.from(
+      { length: size * positionsPerCell + (offset === 0 ? 1 : 0) },
+      (_, index) => index / positionsPerCell + offset,
+    );
+  }
+  return {
+    rows: listPositions(height)
+      .map((y) => `M${overrun} ${y}H${width}`)
+      .join(""),
+    columns: listPositions(width)
+      .map((x) => `M${x} ${overrun}V${height}`)
+      .join(""),
+  };
 }
 
-/** 端を縫ってとめた布と、マスを分ける筋。布の縁は、マスを狭めないよう盤面の外へ出す。 */
+/** 目を数えられる刺繍用の布と、マスを分ける筋。布の縁は、マスを狭めないよう盤面の外へ出す。 */
 export function LineConnectCloth({ width, height }: LineConnectClothProps) {
+  const grid = describeLines({ width, height }, 1, 0, 0);
+  const weave = describeLines(
+    { width, height },
+    WEAVE_COUNT,
+    WEAVE_INTERVAL / 2,
+    (WEAVE_INTERVAL - WEAVE_MARK_LENGTH) / 2,
+  );
   return (
     <>
       <rect
@@ -29,22 +50,17 @@ export function LineConnectCloth({ width, height }: LineConnectClothProps) {
         y={-LINE_CONNECT_CLOTH_MARGIN}
         width={width + LINE_CONNECT_CLOTH_MARGIN * 2}
         height={height + LINE_CONNECT_CLOTH_MARGIN * 2}
-        rx={0.12}
+        rx={0.1}
         fill={LINE_CONNECT_CLOTH_COLOR}
       />
-      <rect
-        x={-HEM_MARGIN}
-        y={-HEM_MARGIN}
-        width={width + HEM_MARGIN * 2}
-        height={height + HEM_MARGIN * 2}
-        rx={0.06}
-        fill="none"
-        stroke={HEM_COLOR}
-        strokeWidth={0.035}
-        strokeDasharray="0.14 0.09"
+      <path
+        d={weave.rows + weave.columns}
+        stroke={WEAVE_COLOR}
+        strokeWidth={0.022}
+        strokeDasharray={`${WEAVE_MARK_LENGTH} ${WEAVE_INTERVAL - WEAVE_MARK_LENGTH}`}
       />
       <path
-        d={describeGrid({ width, height })}
+        d={grid.rows + grid.columns}
         stroke={GRID_COLOR}
         strokeWidth={0.03}
       />

@@ -1,4 +1,4 @@
-/** 刺繍を広げた作業机の、落ち着いた緑のフェルト。 */
+/** 布を置く作業台。 */
 export function LineConnectGround() {
-  return <div className="size-full bg-[#cdd7d0] dark:bg-[#1b211e]" />;
+  return <div className="size-full bg-[#cbd5ce] dark:bg-[#1b211e]" />;
 }
