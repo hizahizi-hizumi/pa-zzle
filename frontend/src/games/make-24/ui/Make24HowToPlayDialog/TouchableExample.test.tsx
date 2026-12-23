@@ -68,6 +68,13 @@ function getUndoButton(): HTMLButtonElement {
   return screen.getByRole<HTMLButtonElement>("button", { name: "待った" });
 }
 
+function listCardNames(): (string | null)[] {
+  return Array.from(
+    document.querySelectorAll("[data-key-target^=card]"),
+    (card) => card.getAttribute("aria-label"),
+  );
+}
+
 function isUndoHinted(): boolean {
   return (
     document.querySelector(
@@ -212,7 +219,7 @@ describe("TouchableExample", () => {
 
       const caption = readCaption();
 
-      expect(caption).toBe("途中・0では割れない");
+      expect(caption).toBe("途中・0では割れず元のまま");
     });
   });
 
@@ -313,7 +320,42 @@ describe("TouchableExample", () => {
       expect(pressed).toEqual(["30、5×6"]);
       expect(hint).toBe("operator-1");
       expect(hinted).toBe(false);
+      expect(undoDisabled).toBe(false);
+    });
+
+    test("待ったを続けて押すと、最初の4つの数まで戻り、そこで待ったが押せなくなること", () => {
+      const undoneNames = [1, 2, 3].map(() => {
+        fireEvent.click(getUndoButton());
+        return listCardNames();
+      });
+
+      const undoDisabled = getUndoButton().disabled;
+
+      expect(undoneNames).toEqual([
+        ["6、2×3", "30、5×6"],
+        ["2", "3", "30、5×6"],
+        ["2", "3", "5", "6"],
+      ]);
       expect(undoDisabled).toBe(true);
+    });
+
+    test("最初の4つの数まで戻しても、手がかりどおりに押すと24ができること", () => {
+      for (let count = 0; count < 3; count += 1) {
+        fireEvent.click(getUndoButton());
+      }
+      followHints();
+
+      const goldBar = document.querySelector("[data-gold-bar]");
+
+      expect(goldBar).not.toBeNull();
+    });
+
+    test("盤面にフォーカスがあるとき、Backspace で待ったを押すこと", () => {
+      fireEvent.keyDown(getTarget("card-1"), { key: "Backspace" });
+
+      const names = listCardNames();
+
+      expect(names).toEqual(["6、2×3", "30、5×6"]);
     });
 
     test("戻した後にまた24でない1つを残すと、待ったへ手がかりを付け直すこと", () => {
@@ -344,6 +386,12 @@ describe("TouchableExample", () => {
       expect(hint).toBeNull();
     });
 
+    test("弾かれたことが分かるよう、盤面が元のままだと添えること", () => {
+      const caption = readCaption();
+
+      expect(caption).toBe("8÷0・0では割れず元のまま");
+    });
+
     test("選び直すと、手がかりをまた出すこと", () => {
       press("operator-3");
 
@@ -351,6 +399,29 @@ describe("TouchableExample", () => {
 
       expect(hint).toBe("operator-3");
     });
+  });
+
+  test("0で割る例で手がかりと違う数を0で割っても、試した手の式とわけを添えること", () => {
+    renderExample(zeroExample);
+    const before = readCaption();
+    press("card-0", "operator-3", "card-2");
+
+    const caption = readCaption();
+
+    expect(before).toBe("8÷0・0では割れない");
+    expect(caption).toBe("3÷0・0では割れず元のまま");
+  });
+
+  test("0で割る例で、できる計算の後に0で割ると、できた式を残さず弾かれた手の式に替えること", () => {
+    renderExample(zeroExample);
+    press("card-3", "operator-2", "card-2");
+    const afterMultiplied = readCaption();
+    press("card-0", "operator-3", "card-2");
+
+    const caption = readCaption();
+
+    expect(afterMultiplied).toBe("8×0 = 0");
+    expect(caption).toBe("3÷0・0では割れず元のまま");
   });
 
   test("計算を続ける例では、できた数が選ばれた姿から始め、次の記号へ手がかりを付けること", () => {
