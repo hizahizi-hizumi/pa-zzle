@@ -307,7 +307,7 @@ export function useTsumeShogiPlay(
           initialProblem ?? selectProblem(difficulty, avoidedProblemId),
           Date.now(),
         ),
-      tsumeShogiPlayStateCodec,
+      { codec: tsumeShogiPlayStateCodec, createHistoryEntry: null },
     ),
   );
   useEffect(

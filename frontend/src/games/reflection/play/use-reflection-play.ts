@@ -170,11 +170,15 @@ export function useReflectionPlay(
   playProblemId?: ProblemId,
 ): ReflectionPlay {
   const [play, setPlay] = useState<ReflectionPlayState>(() =>
-    restorePlayState("reflection", playProblemId, () =>
-      createPlayState(
-        initialProblem ?? selectProblem(difficulty, avoidedProblemId),
-        Date.now(),
-      ),
+    restorePlayState(
+      "reflection",
+      playProblemId,
+      () =>
+        createPlayState(
+          initialProblem ?? selectProblem(difficulty, avoidedProblemId),
+          Date.now(),
+        ),
+      { createHistoryEntry: null },
     ),
   );
   useEffect(

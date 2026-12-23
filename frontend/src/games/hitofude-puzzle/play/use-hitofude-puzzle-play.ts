@@ -239,11 +239,15 @@ export function useHitofudePuzzlePlay(
   playProblemId?: ProblemId,
 ): HitofudePuzzlePlay {
   const [play, setPlay] = useState(() =>
-    restorePlayState("hitofude-puzzle", playProblemId, () =>
-      createPlayState(
-        initialProblem ?? selectProblem(difficulty, avoidedProblemId),
-        Date.now(),
-      ),
+    restorePlayState(
+      "hitofude-puzzle",
+      playProblemId,
+      () =>
+        createPlayState(
+          initialProblem ?? selectProblem(difficulty, avoidedProblemId),
+          Date.now(),
+        ),
+      { createHistoryEntry: (session) => session.puzzleState },
     ),
   );
   useEffect(

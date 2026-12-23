@@ -152,11 +152,15 @@ export function useNurikabePlay(
   playProblemId?: ProblemId,
 ): NurikabePlay {
   const [play, setPlay] = useState(() =>
-    restorePlayState("nurikabe", playProblemId, () =>
-      createPlayState(
-        initialProblem ?? selectProblem(difficulty, avoidedProblemId),
-        Date.now(),
-      ),
+    restorePlayState(
+      "nurikabe",
+      playProblemId,
+      () =>
+        createPlayState(
+          initialProblem ?? selectProblem(difficulty, avoidedProblemId),
+          Date.now(),
+        ),
+      { createHistoryEntry: (session) => session.puzzleState },
     ),
   );
   useEffect(

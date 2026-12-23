@@ -160,11 +160,15 @@ export function useWaterSortPlay(
   playProblemId?: ProblemId,
 ): WaterSortPlay {
   const [play, setPlay] = useState<WaterSortPlayState>(() =>
-    restorePlayState("water-sort", playProblemId, () =>
-      createPlayState(
-        initialProblem ?? selectProblem(difficulty, avoidedProblemId),
-        Date.now(),
-      ),
+    restorePlayState(
+      "water-sort",
+      playProblemId,
+      () =>
+        createPlayState(
+          initialProblem ?? selectProblem(difficulty, avoidedProblemId),
+          Date.now(),
+        ),
+      { createHistoryEntry: (session) => session.puzzleState },
     ),
   );
   useEffect(

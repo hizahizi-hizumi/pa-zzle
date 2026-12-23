@@ -158,11 +158,15 @@ export function useShuttleParkingPlay(
   playProblemId?: ProblemId,
 ): ShuttleParkingPlay {
   const [play, setPlay] = useState<ShuttleParkingPlayState>(() =>
-    restorePlayState(SHUTTLE_PARKING_GAME_ID, playProblemId, () =>
-      createPlayState(
-        initialProblem ?? selectProblem(difficulty, avoidedProblemId),
-        Date.now(),
-      ),
+    restorePlayState(
+      SHUTTLE_PARKING_GAME_ID,
+      playProblemId,
+      () =>
+        createPlayState(
+          initialProblem ?? selectProblem(difficulty, avoidedProblemId),
+          Date.now(),
+        ),
+      { createHistoryEntry: (session) => session.puzzleState },
     ),
   );
   useEffect(

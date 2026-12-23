@@ -184,11 +184,15 @@ export function useSlidePuzzlePlay(
   playProblemId?: ProblemId,
 ): SlidePuzzlePlay {
   const [play, setPlay] = useState<SlidePuzzlePlayState>(() =>
-    restorePlayState("slide-puzzle", playProblemId, () =>
-      createPlayState(
-        initialProblem ?? selectProblem(difficulty, avoidedProblemId),
-        Date.now(),
-      ),
+    restorePlayState(
+      "slide-puzzle",
+      playProblemId,
+      () =>
+        createPlayState(
+          initialProblem ?? selectProblem(difficulty, avoidedProblemId),
+          Date.now(),
+        ),
+      { createHistoryEntry: null },
     ),
   );
   useEffect(

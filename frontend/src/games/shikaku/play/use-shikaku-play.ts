@@ -158,7 +158,10 @@ export function useShikakuPlay(
           initialProblem ?? selectProblem(difficulty, avoidedProblemId),
           Date.now(),
         ),
-      shikakuPlayStateCodec,
+      {
+        codec: shikakuPlayStateCodec,
+        createHistoryEntry: (session) => session.puzzleState,
+      },
     ),
   );
   useEffect(

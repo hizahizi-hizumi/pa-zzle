@@ -164,11 +164,15 @@ export function useLoopPuzzlePlay(
   playProblemId?: ProblemId,
 ): LoopPuzzlePlay {
   const [play, setPlay] = useState(() =>
-    restorePlayState("loop-puzzle", playProblemId, () =>
-      createPlayState(
-        initialProblem ?? selectProblem(difficulty, avoidedProblemId),
-        Date.now(),
-      ),
+    restorePlayState(
+      "loop-puzzle",
+      playProblemId,
+      () =>
+        createPlayState(
+          initialProblem ?? selectProblem(difficulty, avoidedProblemId),
+          Date.now(),
+        ),
+      { createHistoryEntry: (session) => session.puzzleState },
     ),
   );
   useEffect(

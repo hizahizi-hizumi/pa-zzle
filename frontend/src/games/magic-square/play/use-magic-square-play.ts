@@ -203,11 +203,20 @@ export function useMagicSquarePlay(
   playProblemId?: ProblemId,
 ): MagicSquarePlay {
   const [play, setPlay] = useState<MagicSquarePlayState>(() =>
-    restorePlayState("magic-square", playProblemId, () =>
-      createPlayState(
-        initialProblem ?? selectProblem(difficulty, avoidedProblemId),
-        Date.now(),
-      ),
+    restorePlayState(
+      "magic-square",
+      playProblemId,
+      () =>
+        createPlayState(
+          initialProblem ?? selectProblem(difficulty, avoidedProblemId),
+          Date.now(),
+        ),
+      {
+        createHistoryEntry: ({ puzzleState }) => ({
+          puzzleState,
+          cellIndex: 0,
+        }),
+      },
     ),
   );
   useEffect(

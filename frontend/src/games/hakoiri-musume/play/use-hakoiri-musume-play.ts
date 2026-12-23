@@ -210,11 +210,15 @@ export function useHakoiriMusumePlay(
   playProblemId?: ProblemId,
 ): HakoiriMusumePlay {
   const [play, setPlay] = useState<HakoiriMusumePlayState>(() =>
-    restorePlayState("hakoiri-musume", playProblemId, () =>
-      createPlayState(
-        initialProblem ?? selectProblem(difficulty, avoidedProblemId),
-        Date.now(),
-      ),
+    restorePlayState(
+      "hakoiri-musume",
+      playProblemId,
+      () =>
+        createPlayState(
+          initialProblem ?? selectProblem(difficulty, avoidedProblemId),
+          Date.now(),
+        ),
+      { createHistoryEntry: (session) => session.puzzleState },
     ),
   );
   useEffect(

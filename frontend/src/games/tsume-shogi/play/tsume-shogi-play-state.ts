@@ -14,7 +14,7 @@ import type {
   TsumeShogiSession,
   TsumeShogiSessionTurn,
 } from "@/games/tsume-shogi/session/session";
-import { isRecordObject } from "@/lib/type-guards";
+import { isRecordObject, matchesFieldGuards } from "@/lib/type-guards";
 
 export type TsumeShogiPlayState = {
   session: TsumeShogiSession;
@@ -34,21 +34,25 @@ function encodeTurn(turn: TsumeShogiSessionTurn) {
   };
 }
 
+// 1手分の項目を足したら型が合わなくなり、読み戻すときの確かめを足し忘れない。
+const turnFieldGuards = {
+  line: (value) => typeof value === "string",
+  attackerMove: isRecordObject,
+  positionAfterAttack: (value) => typeof value === "string",
+  defenderMove: (value) => value === null || isRecordObject(value),
+  positionAfterDefense: (value) => typeof value === "string",
+  canContinue: (value) => typeof value === "boolean",
+} satisfies Record<keyof TsumeShogiSessionTurn, (value: unknown) => boolean>;
+
 function decodeTurn(value: unknown): TsumeShogiSessionTurn | null {
-  if (
-    !isRecordObject(value) ||
-    typeof value.positionAfterAttack !== "string" ||
-    typeof value.positionAfterDefense !== "string"
-  ) {
+  if (!isRecordObject(value) || !matchesFieldGuards(value, turnFieldGuards)) {
     return null;
   }
+  const saved = value as ReturnType<typeof encodeTurn>;
   return {
-    ...(value as Omit<
-      TsumeShogiSessionTurn,
-      "positionAfterAttack" | "positionAfterDefense"
-    >),
-    positionAfterAttack: parseTsumeShogiPosition(value.positionAfterAttack),
-    positionAfterDefense: parseTsumeShogiPosition(value.positionAfterDefense),
+    ...saved,
+    positionAfterAttack: parseTsumeShogiPosition(saved.positionAfterAttack),
+    positionAfterDefense: parseTsumeShogiPosition(saved.positionAfterDefense),
   };
 }
 

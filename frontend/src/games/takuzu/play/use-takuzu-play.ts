@@ -49,6 +49,7 @@ import {
   type TakuzuLineViolationView,
   type TakuzuSession,
   type TakuzuSessionResult,
+  takeTakuzuSessionSnapshot,
   undoTakuzuSession,
 } from "@/games/takuzu/session/session";
 
@@ -174,11 +175,15 @@ export function useTakuzuPlay(
   playProblemId?: ProblemId,
 ): TakuzuPlay {
   const [play, setPlay] = useState(() =>
-    restorePlayState("takuzu", playProblemId, () =>
-      createPlayState(
-        initialProblem ?? selectProblem(difficulty, avoidedProblemId),
-        Date.now(),
-      ),
+    restorePlayState(
+      "takuzu",
+      playProblemId,
+      () =>
+        createPlayState(
+          initialProblem ?? selectProblem(difficulty, avoidedProblemId),
+          Date.now(),
+        ),
+      { createHistoryEntry: takeTakuzuSessionSnapshot },
     ),
   );
   useEffect(

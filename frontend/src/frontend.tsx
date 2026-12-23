@@ -20,6 +20,7 @@ import {
   zukanPieceSettleCarrier,
   zukanPieceStowCarrier,
 } from "@/app/shell/zukan-piece-transit";
+import { UnreadablePlayDialog } from "@/app/UnreadablePlayDialog";
 import { GameCatalogProvider } from "@/features/settings/GameCatalogContext";
 import { startAppLaunch } from "@/lib/app-launch";
 import { defineSoundEffect } from "@/lib/audio/sound-effects";
@@ -74,6 +75,7 @@ createRoot(root).render(
       <RouterProvider router={router} />
       <RandomProblemUnavailableDialog />
       <PortraitNotice />
+      <UnreadablePlayDialog />
     </GameCatalogProvider>
   </StrictMode>,
 );

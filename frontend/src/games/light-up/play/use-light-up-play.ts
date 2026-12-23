@@ -26,6 +26,7 @@ import {
   type LightUpSessionResult,
   placeLightUpSessionCell,
   restartLightUpSession,
+  takeLightUpSessionSnapshot,
   undoLightUpSession,
 } from "@/games/light-up/session/session";
 import {
@@ -176,11 +177,15 @@ export function useLightUpPlay(
   playProblemId?: ProblemId,
 ): LightUpPlay {
   const [play, setPlay] = useState(() =>
-    restorePlayState("light-up", playProblemId, () =>
-      createPlayState(
-        initialProblem ?? selectProblem(difficulty, avoidedProblemId),
-        Date.now(),
-      ),
+    restorePlayState(
+      "light-up",
+      playProblemId,
+      () =>
+        createPlayState(
+          initialProblem ?? selectProblem(difficulty, avoidedProblemId),
+          Date.now(),
+        ),
+      { createHistoryEntry: takeLightUpSessionSnapshot },
     ),
   );
   useEffect(

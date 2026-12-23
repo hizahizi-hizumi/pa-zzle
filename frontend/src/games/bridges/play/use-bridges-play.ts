@@ -138,11 +138,15 @@ export function useBridgesPlay(
   playProblemId?: ProblemId,
 ): BridgesPlay {
   const [play, setPlay] = useState(() =>
-    restorePlayState("bridges", playProblemId, () =>
-      createPlayState(
-        initialProblem ?? selectProblem(difficulty, avoidedProblemId),
-        Date.now(),
-      ),
+    restorePlayState(
+      "bridges",
+      playProblemId,
+      () =>
+        createPlayState(
+          initialProblem ?? selectProblem(difficulty, avoidedProblemId),
+          Date.now(),
+        ),
+      { createHistoryEntry: (session) => session.puzzleState },
     ),
   );
   useEffect(

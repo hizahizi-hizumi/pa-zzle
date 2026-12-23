@@ -175,7 +175,10 @@ export function useFukumenzanPlay(
           initialProblem ?? selectProblem(difficulty, avoidedProblemId),
           Date.now(),
         ),
-      fukumenzanPlayStateCodec,
+      {
+        codec: fukumenzanPlayStateCodec,
+        createHistoryEntry: (session) => session.puzzleState,
+      },
     );
     return {
       ...restored,

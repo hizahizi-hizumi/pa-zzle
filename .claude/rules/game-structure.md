@@ -71,6 +71,16 @@ paths:
 - 盤面を戻す操作は、盤面が初期状態のときとクリア後は何もせず、回数も数えない。
 - session の結果は、クリア時刻までの事実を返す。
 - 評価に使う問題の事実は session の結果に含めず、`create<Game>Result` の引数として問題側から渡す。
+- 途中の状態として保存する項目の形か意味を変えても、前の版で保存した値を `@/games/play-state-persistence` の `restorePlayState` が受け入れるときは、始めたときの状態か `createHistoryEntry` の1手分に現れる項目のうち、変えた所を含むいちばん内側の項目の名前を変える。
+  - その項目が `@/games/session` の `GameSession` の項目のときは、名前を変えず、中身を新しい名前の項目を持つオブジェクトで包む。
+
+  ```
+  OK:
+  - `editingCell`（始めたときは `null`）の中身を変え、`editingCell` の名前を変える
+  NG:
+  - `editingCell` の中の `cellIndex` の名前だけを変える
+  ```
+
 - `canUndo`・`canRestart` はプレイフックが返し、UI は合成せずにそのまま使う。
 
 ## プレイ画面と結果画面の共通契約
