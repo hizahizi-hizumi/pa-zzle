@@ -205,6 +205,11 @@ describe("rerouteCount", () => {
     ["初めてつないだ線", connected, 0],
     ["別の道筋でつなぎ直した線", draw(connected, line2Detour), 1],
     [
+      "別の道筋でつなぎ直した後、初めの道筋でつなぎ直した線",
+      draw(connected, line2Detour, line2),
+      2,
+    ],
+    [
       "反対の丸から同じ道筋でつなぎ直した線",
       draw(connected, line2.toReversed()),
       0,
