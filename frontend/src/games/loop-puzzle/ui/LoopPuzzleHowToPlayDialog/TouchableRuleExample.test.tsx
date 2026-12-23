@@ -140,58 +140,71 @@ describe("TouchableRuleExample", () => {
       expect(caption).toContain("数字どおり・線は2本");
       expect(hints).toBe(1);
     });
+
+    test("数字に、本番と同じ赤い印を付けること", () => {
+      const clue = document.querySelector("[data-clue-state]");
+
+      expect(clue?.getAttribute("data-clue-state")).toBe("over");
+    });
   });
 
-  test("数字より多くなると、本番と同じ赤い印を付けること", () => {
-    renderExample("clue", clueExamples[0]);
-    pressEdge(/^1行2列の点/, "ArrowDown");
+  describe("ひとつながりの例で枝分かれを作った場合", () => {
+    beforeEach(() => {
+      renderExample("path", pathExamples[0]);
+      pressEdge(/^1行2列の点/, "ArrowDown");
+      settleMarks();
+    });
 
-    const clue = document.querySelector("[data-clue-state]");
+    test("判定を替え、枝分かれした点に本番と同じ赤い印を付けること", () => {
+      const branchingDots = Array.from(
+        document.querySelectorAll("[data-branching]"),
+        (dot) => dot.getAttribute("data-branching"),
+      );
 
-    expect(clue?.getAttribute("data-clue-state")).toBe("over");
+      expect(readCaption()).toContain("枝分かれ");
+      expect(branchingDots).toEqual(["1", "4"]);
+    });
   });
 
-  test("枝分かれすると、判定を替え、枝分かれした点に本番と同じ赤い印を付けること", () => {
-    renderExample("path", pathExamples[0]);
-    pressEdge(/^1行2列の点/, "ArrowDown");
-    settleMarks();
+  describe("行き止まりの例で輪を1つにした場合", () => {
+    beforeEach(() => {
+      renderExample("path", pathExamples[1]);
+      pressEdge(/^2行2列の点/, "ArrowRight");
+      settleMarks();
+    });
 
-    const branchingDots = Array.from(
-      document.querySelectorAll("[data-branching]"),
-      (dot) => dot.getAttribute("data-branching"),
-    );
+    test("判定を替え、クリアの音を鳴らさないこと", () => {
+      const sounds = listPlayedSounds();
 
-    expect(readCaption()).toContain("枝分かれ");
-    expect(branchingDots).toEqual(["1", "4"]);
+      expect(readCaption()).toContain("ひとつながり");
+      expect(sounds).toEqual(["line-drawn"]);
+    });
   });
 
-  test("輪の例で線を×に変えたら、×が何の印かを添えること", () => {
-    renderExample("loop", loopExamples[1]);
-    pressEdge(/^2行1列の点/, "ArrowRight");
+  describe("輪が2つの例で線を×に変えた場合", () => {
+    beforeEach(() => {
+      renderExample("loop", loopExamples[1]);
+      pressEdge(/^2行1列の点/, "ArrowRight");
+    });
 
-    const caption = readCaption();
+    test("×が何の印かを添えること", () => {
+      const caption = readCaption();
 
-    expect(caption).toContain("途中・×は引かない印");
+      expect(caption).toContain("途中・×は引かない印");
+    });
   });
 
-  test("別のルールの枝分かれができたら、そのわけを添えること", () => {
-    renderExample("loop", loopExamples[0]);
-    pressEdge(/^2行1列の点/, "ArrowRight");
-    settleMarks();
+  describe("輪が1つの例で枝分かれを作った場合", () => {
+    beforeEach(() => {
+      renderExample("loop", loopExamples[0]);
+      pressEdge(/^2行1列の点/, "ArrowRight");
+      settleMarks();
+    });
 
-    const caption = readCaption();
+    test("別のルールのわけを添えること", () => {
+      const caption = readCaption();
 
-    expect(caption).toContain("途中・枝分かれした線");
-  });
-
-  test("輪を1つにしても、クリアの音を鳴らさないこと", () => {
-    renderExample("path", pathExamples[1]);
-    pressEdge(/^2行2列の点/, "ArrowRight");
-    settleMarks();
-
-    const sounds = listPlayedSounds();
-
-    expect(readCaption()).toContain("ひとつながり");
-    expect(sounds).toEqual(["line-drawn"]);
+      expect(caption).toContain("途中・枝分かれした線");
+    });
   });
 });

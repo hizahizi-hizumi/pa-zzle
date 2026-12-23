@@ -5,7 +5,7 @@ export function formatElapsedTimeDelta(timeDeltaMs: number): string {
     return "±00:00";
   }
 
-  // 経過時間は1秒未満を切り捨てて表示するので、並べて引いた差と合うよう、差も小さいほうの秒へ丸める。
+  // 経過時間は1秒未満を切り捨てて表示するので、比べる時間が整数秒のとき、並べて引いた差と合うよう、差も小さいほうの秒へ丸める。
   const deltaSeconds = Math.floor(timeDeltaMs / 1_000);
   const sign = deltaSeconds >= 0 ? "+" : "-";
   return `${sign}${formatElapsedTime(Math.abs(deltaSeconds) * 1_000)}`;

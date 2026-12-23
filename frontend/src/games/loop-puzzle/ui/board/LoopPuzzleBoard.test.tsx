@@ -329,18 +329,24 @@ describe("LoopPuzzleBoard", () => {
     });
   });
 
-  describe("指で画面を送るのを止める範囲", () => {
-    test("渡さなければ、盤面の全体で止めること", () => {
+  describe("指で画面を送るのを止める点を渡さない場合", () => {
+    beforeEach(() => {
       renderBoard();
+    });
 
+    test("盤面の全体で止めること", () => {
       const input = getInput();
 
       expect(input.classList).toContain("touch-none");
     });
+  });
 
-    test("点を渡すと、その点のまわりだけで止めること", () => {
+  describe("指で画面を送るのを止める点を渡した場合", () => {
+    beforeEach(() => {
       renderBoard({ touchLockDots: [0, 5] });
+    });
 
+    test("その点のまわりだけで止めること", () => {
       const input = getInput();
       const locks = Array.from(
         input.querySelectorAll("[data-touch-lock-dot]"),

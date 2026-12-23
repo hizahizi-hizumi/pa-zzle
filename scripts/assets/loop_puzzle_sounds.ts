@@ -200,16 +200,22 @@ function renderPluck({
   const mean = string.reduce((sum, value) => sum + value, 0) / string.length;
   const output = new Float64Array(toSampleCount(durationMs));
   const history = new Float64Array(output.length);
+
+  function read(index: number): number {
+    return index < 0
+      ? (string[index + string.length] ?? 0) - mean
+      : (history[index] ?? 0);
+  }
+
   for (let index = 0; index < output.length; index += 1) {
-    const read = (back: number) =>
-      index - back < 0
-        ? (string[index - back + string.length] ?? 0) - mean
-        : (history[index - back] ?? 0);
-    const current = read(length) * (1 - fraction) + read(length + 1) * fraction;
+    const current =
+      read(index - length) * (1 - fraction) +
+      read(index - length - 1) * fraction;
     const previous =
       index < length + 2
         ? current
-        : read(length + 1) * (1 - fraction) + read(length + 2) * fraction;
+        : read(index - length - 1) * (1 - fraction) +
+          read(index - length - 2) * fraction;
     history[index] = (1 - damping) * current + damping * previous;
     const ms = (index / SAMPLE_RATE) * 1000;
     output[index] = (history[index] ?? 0) * Math.exp(-ms / decayMs);

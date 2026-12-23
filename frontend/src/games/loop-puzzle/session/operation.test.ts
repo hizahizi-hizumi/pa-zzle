@@ -20,18 +20,18 @@ const session = createLoopPuzzleSession(
 
 type Step = (session: LoopPuzzleSession) => LoopPuzzleSession;
 
-const cycle =
-  (edge: number): Step =>
-  (current) =>
-    cycleLoopPuzzleSessionEdge(current, edge, "forward", 0);
-const begin =
-  (dot: number): Step =>
-  (current) =>
-    beginLoopPuzzleSessionStroke(current, dot);
-const move =
-  (dot: number): Step =>
-  (current) =>
-    moveLoopPuzzleSessionStroke(current, dot, 0);
+function cycle(edge: number): Step {
+  return (current) => cycleLoopPuzzleSessionEdge(current, edge, "forward", 0);
+}
+
+function begin(dot: number): Step {
+  return (current) => beginLoopPuzzleSessionStroke(current, dot);
+}
+
+function move(dot: number): Step {
+  return (current) => moveLoopPuzzleSessionStroke(current, dot, 0);
+}
+
 const end: Step = endLoopPuzzleSessionStroke;
 
 function follow(steps: readonly Step[]): readonly LoopPuzzleOperation[] {

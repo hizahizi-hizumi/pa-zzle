@@ -106,38 +106,41 @@ describe("TouchableCycleExample", () => {
 
       expect(description).toContain("今は×");
     });
+
+    test("1周押すと、線・×・空白の本番の音を順に鳴らすこと", () => {
+      press(topLeftEdge);
+      press(topLeftEdge);
+      press(topLeftEdge);
+
+      const sounds = listPlayedSounds();
+
+      expect(sounds).toEqual(["line-drawn", "cross-marked", "emptied"]);
+    });
+
+    test("元に戻すボタンは押した後だけ押せて、押すと空白に戻ること", () => {
+      const before = getResetButton().disabled;
+      press(topLeftEdge);
+      const pressed = getResetButton().disabled;
+      fireEvent.click(getResetButton());
+
+      const description = readCycleDescription();
+
+      expect([before, pressed]).toEqual([true, false]);
+      expect(description).toContain("今は空白");
+    });
   });
 
-  test("1周押すと、線・×・空白の本番の音を順に鳴らすこと", () => {
-    renderExample(cycleFigure);
-    press(topLeftEdge);
-    press(topLeftEdge);
-    press(topLeftEdge);
+  describe("右クリックの例の場合", () => {
+    beforeEach(() => {
+      renderExample(backwardCycleFigure);
+    });
 
-    const sounds = listPlayedSounds();
+    test("逆の順を伝え、右クリックで進むこと", () => {
+      press(topLeftEdge, { button: 2 });
 
-    expect(sounds).toEqual(["line-drawn", "cross-marked", "emptied"]);
-  });
+      const description = readCycleDescription();
 
-  test("元に戻すボタンは押した後だけ押せて、押すと空白に戻ること", () => {
-    renderExample(cycleFigure);
-    const before = getResetButton().disabled;
-    press(topLeftEdge);
-    const pressed = getResetButton().disabled;
-    fireEvent.click(getResetButton());
-
-    const description = readCycleDescription();
-
-    expect([before, pressed]).toEqual([true, false]);
-    expect(description).toContain("今は空白");
-  });
-
-  test("右クリックの例では、逆の順を伝え、右クリックで進むこと", () => {
-    renderExample(backwardCycleFigure);
-    press(topLeftEdge, { button: 2 });
-
-    const description = readCycleDescription();
-
-    expect(description).toBe("右クリックでは空白、×、線の順に変わる。今は×");
+      expect(description).toBe("右クリックでは空白、×、線の順に変わる。今は×");
+    });
   });
 });
