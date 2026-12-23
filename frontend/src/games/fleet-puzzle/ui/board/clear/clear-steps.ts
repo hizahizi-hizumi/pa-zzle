@@ -18,7 +18,7 @@ export function getClearStepOffsetMs(step: number): number {
   return FIRST_SHIP_STEP_MS + step * SHIP_STEP_INTERVAL_MS;
 }
 
-/** 最後の船が揺れた後、朝日が海を渡る仕上げを始める時刻。 */
+/** 最後の船が波に持ち上がり切った後、朝日が海を渡る仕上げを始める時刻。 */
 export function getClearFinishOffsetMs(stepCount: number): number {
   return (
     getClearStepOffsetMs(Math.max(0, stepCount - 1)) +

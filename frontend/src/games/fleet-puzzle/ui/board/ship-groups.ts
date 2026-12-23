@@ -1,34 +1,21 @@
-import {
-  type FleetPuzzleDirection,
-  getFleetPuzzleNeighborCell,
-} from "@/games/fleet-puzzle/puzzle/board";
 import type { FleetPuzzleBoardView } from "@/games/fleet-puzzle/puzzle/board-view";
+import { listFleetPuzzleConnectedShipCells } from "@/games/fleet-puzzle/puzzle/ships";
 
 /** 隣り合う船のマスを、左上から見つかる順に、1隻ずつのまとまりにする。 */
 export function listShipGroups({
   size,
   cells,
 }: Pick<FleetPuzzleBoardView, "size" | "cells">): number[][] {
+  const marks = cells.map(({ mark }) => mark);
   const grouped = new Set<number>();
-  return cells.flatMap(function collectGroup({ ship }, startIndex) {
-    if (ship === null || grouped.has(startIndex)) {
+  return marks.flatMap(function collectGroup(mark, startIndex) {
+    if (mark !== "ship" || grouped.has(startIndex)) {
       return [];
     }
-    const group = new Set([startIndex]);
-    // 走査の途中で足したマスも、続けて走査される。
-    for (const cellIndex of group) {
-      const sides: readonly FleetPuzzleDirection[] =
-        cells[cellIndex]?.ship?.connectedSides ?? [];
-      for (const side of sides) {
-        const neighbor = getFleetPuzzleNeighborCell(size, cellIndex, side);
-        if (neighbor !== null) {
-          group.add(neighbor);
-        }
-      }
-    }
+    const group = listFleetPuzzleConnectedShipCells(size, marks, startIndex);
     for (const cellIndex of group) {
       grouped.add(cellIndex);
     }
-    return [[...group].sort((left, right) => left - right)];
+    return [group];
   });
 }

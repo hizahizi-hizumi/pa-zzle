@@ -1,7 +1,11 @@
 import { type RefObject, useLayoutEffect, useRef } from "react";
 
 import type { FleetPuzzleOperation } from "@/games/fleet-puzzle/play/operation";
-import { MOTION_EASING, prefersReducedMotion } from "@/lib/motion";
+import {
+  MOTION_EASING,
+  playRejectionShake,
+  prefersReducedMotion,
+} from "@/lib/motion";
 
 const RIPPLE_DURATION_MS = 360;
 const MIST_CLEARING_DURATION_MS = 260;
@@ -119,11 +123,12 @@ export function useBoardMotion(
           lineOutlineKeyframes,
           { duration: LINE_OUTLINE_DURATION_MS },
         );
-        animateAll(
-          container,
-          `[data-clue="${operation.line.axis}:${operation.line.index}"]`,
+        playRejectionShake(
+          container.querySelector(
+            `[data-clue="${operation.line.axis}:${operation.line.index}"]`,
+          ),
           clueShakeKeyframes,
-          { duration: LINE_OUTLINE_DURATION_MS },
+          { durationMs: LINE_OUTLINE_DURATION_MS, easing: "linear" },
         );
         break;
       case "given-pressed":
