@@ -68,6 +68,7 @@ export function Make24Board({
   // 読み込み直した直後に復元した操作では、動きを流さない。
   const [restoredOperationId] = useState(operation?.id ?? null);
   const animatedOperationIdRef = useRef(restoredOperationId);
+  const runningAnimationsRef = useRef<readonly Animation[]>([]);
   const stuck = !completed && isLastMake24CardLeft(cards);
   const [finishedCard = null] = completed
     ? listRemainingMake24Cards(cards)
@@ -82,45 +83,52 @@ export function Make24Board({
   });
 
   useLayoutEffect(() => {
-    if (!operation || animatedOperationIdRef.current === operation.id) {
+    const operationId = operation?.id ?? null;
+    if (animatedOperationIdRef.current === operationId) {
       return;
     }
-    animatedOperationIdRef.current = operation.id;
+    animatedOperationIdRef.current = operationId;
+    // 待ったや次の操作で同じ場所に別の地金が来ても、前の手の動きを続けない。
+    for (const animation of runningAnimationsRef.current) {
+      animation.cancel();
+    }
     const places = placeRefs.current;
     function animateUnfit(cardIndex: number, afterMerge: boolean) {
-      animateUnfitIngot(
+      return animateUnfitIngot(
         places.get(cardIndex) ?? null,
         getMake24IngotRect(cardIndex),
         make24MoldRect,
         { afterMerge },
       );
     }
-    switch (operation.type) {
-      case "combined":
-        animateMergedIngot(places.get(operation.secondIndex) ?? null);
-        if (stuck) {
-          animateUnfit(operation.secondIndex, true);
-        }
-        return;
-      case "division-by-zero":
-        animateRepelledIngots(
-          places.get(operation.firstIndex) ?? null,
-          places.get(operation.secondIndex) ?? null,
-          operation.firstIndex,
-          operation.secondIndex,
-        );
-        return;
-      case "card-missing":
-        animateSelectableIngots(
-          cards.flatMap((card, index) => (card && places.get(index)) || []),
-        );
-        return;
-      case "last-card":
-        animateUnfit(
-          cards.findIndex((card) => card !== null),
-          false,
-        );
+    function animateOperation(): readonly Animation[] {
+      switch (operation?.type) {
+        case undefined:
+          return [];
+        case "combined":
+          return [
+            ...animateMergedIngot(places.get(operation.secondIndex) ?? null),
+            ...(stuck ? animateUnfit(operation.secondIndex, true) : []),
+          ];
+        case "division-by-zero":
+          return animateRepelledIngots(
+            places.get(operation.firstIndex) ?? null,
+            places.get(operation.secondIndex) ?? null,
+            operation.firstIndex,
+            operation.secondIndex,
+          );
+        case "card-missing":
+          return animateSelectableIngots(
+            cards.flatMap((card, index) => (card && places.get(index)) || []),
+          );
+        case "last-card":
+          return animateUnfit(
+            cards.findIndex((card) => card !== null),
+            false,
+          );
+      }
     }
+    runningAnimationsRef.current = animateOperation();
   }, [operation, cards, stuck]);
 
   return (
