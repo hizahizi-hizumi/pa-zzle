@@ -36,6 +36,7 @@ import {
 import type {
   SolitaireMove,
   SolitaireSource,
+  SolitaireTransfer,
 } from "@/games/solitaire/puzzle/rules";
 import type {
   SolitaireColumn,
@@ -59,7 +60,11 @@ import {
   type SolitaireSessionResult,
   undoSolitaireSession,
 } from "@/games/solitaire/session/session";
-import { isRecordObject } from "@/lib/type-guards";
+import {
+  isPositiveInteger,
+  isRecordObject,
+  matchesFieldGuards,
+} from "@/lib/type-guards";
 
 export type SolitaireOperation =
   | {
@@ -145,6 +150,22 @@ type SolitairePlayState = {
   operation: SolitaireOperation | null;
 };
 
+// 1手分の見本には山札をめくる手しか入れられないので、札を移した手の項目はここで確かめる。
+const transferFieldGuards = {
+  kind: (value) => value === "transfer",
+  source: isRecordObject,
+  destination: isRecordObject,
+  cardCount: isPositiveInteger,
+} satisfies Record<keyof SolitaireTransfer, (value: unknown) => boolean>;
+
+function isReadableStep(step: unknown): boolean {
+  if (!isRecordObject(step) || !isRecordObject(step.move)) return false;
+  const { move } = step;
+  return (
+    move.kind !== "transfer" || matchesFieldGuards(move, transferFieldGuards)
+  );
+}
+
 /**
  * 直前の操作の知らせは、押した時の動きと音を1回だけ出すためのものなので、保存しない。読み戻した盤面で、前の操作の動きを
  * もう一度出したり、読み戻した後に押した操作を前の操作と取り違えたりしないようにする。
@@ -154,7 +175,10 @@ const solitairePlayStateCodec: PlayStateCodec<SolitairePlayState> = {
     return state;
   },
   deserialize(value) {
-    return isRecordObject(value)
+    return isRecordObject(value) &&
+      isRecordObject(value.session) &&
+      Array.isArray(value.session.history) &&
+      value.session.history.every(isReadableStep)
       ? ({ ...value, operation: null } as SolitairePlayState)
       : null;
   },
@@ -268,7 +292,13 @@ export function useSolitairePlay(
           initialProblem ?? selectProblem(difficulty, avoidedProblemId),
           Date.now(),
         ),
-      solitairePlayStateCodec,
+      {
+        codec: solitairePlayStateCodec,
+        createHistoryEntry: ({ puzzleState }) => ({
+          state: puzzleState,
+          move: { kind: "draw" },
+        }),
+      },
     ),
   );
   useEffect(

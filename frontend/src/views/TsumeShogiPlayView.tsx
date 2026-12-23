@@ -4,6 +4,7 @@ import { tsumeShogiCatalogEntry } from "@/app/game-integration/tsume-shogi/tsume
 import { PlayUnavailableNotice } from "@/components/PlayUnavailableNotice";
 import { useTsumeShogiProblemPool } from "@/games/tsume-shogi/play/use-tsume-shogi-problem-pool";
 import { useParams } from "@/router";
+import { ProblemPoolLoadingNotice } from "@/views/TsumeShogiPlayView/ProblemPoolLoadingNotice";
 
 export function TsumeShogiPlayView() {
   const { problemId } = useParams(tsumeShogiCatalogEntry.playPath);
@@ -17,13 +18,13 @@ export function TsumeShogiPlayView() {
     return (
       <PlayUnavailableNotice
         title="問題を読み込めませんでした"
-        description="通信できることを確かめて、もう一度開いてください。"
+        recoverableByReload
         backTo={tsumeShogiCatalogEntry.homePath}
       />
     );
   }
   if (problemPoolStatus === "loading") {
-    return null;
+    return <ProblemPoolLoadingNotice />;
   }
 
   if (!difficulty) {

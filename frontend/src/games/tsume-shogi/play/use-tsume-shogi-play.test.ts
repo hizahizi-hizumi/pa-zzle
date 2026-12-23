@@ -326,23 +326,42 @@ describe("useTsumeShogiPlay", () => {
     });
   });
 
-  describe("壊れた局面を保存した場合", () => {
+  describe("今の版で読めない内容を保存していた場合", () => {
     const key = "pa-zzle.active-play.v1.tsume-shogi";
-    let result: HookResult;
 
-    beforeEach(() => {
-      saveFivePlyPlay(createPlayState(afterFirstTurn));
-      const saved = JSON.parse(window.sessionStorage.getItem(key)!);
-      saved.state.session.puzzleState = "invalid SFEN";
-      window.sessionStorage.setItem(key, JSON.stringify(saved));
-      result = renderFivePlyPlay();
-    });
+    type SavedSession = { puzzleState: string; turns: object[] };
+    const cases: [string, (session: SavedSession) => void][] = [
+      [
+        "局面が壊れた",
+        (session) => {
+          session.puzzleState = "invalid SFEN";
+        },
+      ],
+      [
+        "1手分の項目が足りない",
+        (session) => {
+          Reflect.deleteProperty(session.turns[0]!, "canContinue");
+        },
+      ],
+    ];
 
-    test("開き直すと、保存した局面を使わず初期局面から始めること", () => {
-      const { boardPieces, session } = result.current;
+    describe.each(cases)("%s場合", (_, breakSession) => {
+      let result: HookResult;
 
-      expect(boardPieces.length).toBeGreaterThan(0);
-      expect(session.turns).toHaveLength(0);
+      beforeEach(() => {
+        saveFivePlyPlay(createPlayState(afterFirstTurn));
+        const saved = JSON.parse(window.sessionStorage.getItem(key)!);
+        breakSession(saved.state.session);
+        window.sessionStorage.setItem(key, JSON.stringify(saved));
+        result = renderFivePlyPlay();
+      });
+
+      test("開き直すと、保存した内容を使わず初期局面から始めること", () => {
+        const { boardPieces, session } = result.current;
+
+        expect(boardPieces.length).toBeGreaterThan(0);
+        expect(session.turns).toHaveLength(0);
+      });
     });
   });
 });

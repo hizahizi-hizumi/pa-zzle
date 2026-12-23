@@ -160,11 +160,15 @@ export function useParkingJamPlay(
   playProblemId?: ProblemId,
 ): ParkingJamPlay {
   const [play, setPlay] = useState<ParkingJamPlayState>(() =>
-    restorePlayState("parking-jam", playProblemId, () =>
-      createPlayState(
-        initialProblem ?? selectProblem(difficulty, avoidedProblemId),
-        Date.now(),
-      ),
+    restorePlayState(
+      "parking-jam",
+      playProblemId,
+      () =>
+        createPlayState(
+          initialProblem ?? selectProblem(difficulty, avoidedProblemId),
+          Date.now(),
+        ),
+      { createHistoryEntry: (session) => session.puzzleState },
     ),
   );
   useEffect(

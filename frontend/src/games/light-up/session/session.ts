@@ -103,7 +103,9 @@ function settleEditingCell(session: LightUpSession): LightUpSession {
   });
 }
 
-function takeSnapshot(session: LightUpSession): LightUpSessionSnapshot {
+export function takeLightUpSessionSnapshot(
+  session: LightUpSession,
+): LightUpSessionSnapshot {
   return {
     puzzleState: session.puzzleState,
     bulbIds: session.bulbIds,
@@ -190,7 +192,7 @@ export function placeLightUpSessionCell(
     ...beforeInput,
     ...assignBulbId(beforeInput, cellIndex, placement),
     puzzleState: placements,
-    history: [...session.history, takeSnapshot(session)],
+    history: [...session.history, takeLightUpSessionSnapshot(session)],
     inputCount: session.inputCount + 1,
   };
 

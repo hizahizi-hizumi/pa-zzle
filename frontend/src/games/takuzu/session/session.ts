@@ -69,7 +69,9 @@ function isCorrection(
   return board.cells[editingCell.cellIndex] !== editingCell.cellBeforeEditing;
 }
 
-function takeSnapshot(session: TakuzuSession): TakuzuSessionSnapshot {
+export function takeTakuzuSessionSnapshot(
+  session: TakuzuSession,
+): TakuzuSessionSnapshot {
   return {
     puzzleState: session.puzzleState,
     settledCorrectionCount: session.settledCorrectionCount,
@@ -131,7 +133,7 @@ export function placeTakuzuSessionCell(
   const next: TakuzuSession = {
     ...beforeInput,
     puzzleState: board,
-    history: [...session.history, takeSnapshot(session)],
+    history: [...session.history, takeTakuzuSessionSnapshot(session)],
     inputCount: session.inputCount + 1,
     editingCell: beforeInput.editingCell ?? {
       cellIndex,

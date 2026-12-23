@@ -13,6 +13,12 @@ vi.mock("@/lib/feature-flags", () => ({
   isFeatureEnabled: (flag: string) => flag !== "/puzzles/takuzu",
 }));
 
+vi.mock("@/views/GameHowToView", () => ({
+  GameHowToView(): never {
+    throw new Error("broken screen");
+  },
+}));
+
 type AppRouter = ReturnType<typeof createMemoryRouter>;
 
 // jsdom はレイアウトを計算しないため、見つからない画面の盤面を描ける寸法を返させる。
@@ -111,6 +117,19 @@ describe("AppPage", () => {
 
       expect(heading.textContent).toBe(waterSortCatalogEntry.name);
       expect(main.className).toContain(viewportClassName);
+    });
+  });
+
+  describe("画面を描いている途中で例外が出た場合", () => {
+    beforeEach(() => {
+      vi.spyOn(console, "error").mockImplementation(() => {});
+      renderAppAt("/puzzles/water-sort/how-to");
+    });
+
+    test("画面を表示できなかったことを出すこと", () => {
+      const message = screen.getByText("画面を表示できませんでした");
+
+      expect(message).toBeTruthy();
     });
   });
 

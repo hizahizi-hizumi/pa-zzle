@@ -4,6 +4,15 @@ export function isRecordObject(
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
+export function matchesFieldGuards(
+  value: Record<string, unknown>,
+  guards: Record<string, (value: unknown) => boolean>,
+): boolean {
+  return Object.entries(guards).every(([field, accepts]) =>
+    accepts(value[field]),
+  );
+}
+
 export function isNonEmptyString(value: unknown): value is string {
   return typeof value === "string" && value.length > 0;
 }

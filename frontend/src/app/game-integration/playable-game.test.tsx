@@ -12,18 +12,25 @@ import {
   usePlayableGame,
 } from "@/app/game-integration/playable-game";
 import { takuzuCatalogEntry } from "@/app/game-integration/takuzu/takuzu-catalog-entry";
+import { unreadablePlayNotice } from "@/app/game-integration/unreadable-play-notice";
 import { readPlayAttempts } from "@/features/records/play-attempt-storage";
 import { enterPlay } from "@/features/records/play-presence-storage";
 import type { PlayRecord } from "@/features/records/play-record";
 import type { PlayRecordDefinition } from "@/features/records/play-record-definition";
 import { readPlayRecords } from "@/features/records/storage";
 import type { GamePlay } from "@/games/play";
+import { replacesUnreadablePlay } from "@/games/play-state-persistence";
 import { createProblemId } from "@/games/problem-id";
 import { selectTakuzuProblemForDifficulty } from "@/games/takuzu/problem-selection";
 
 vi.mock("@/lib/internal-diagnostics", () => ({
   internalDiagnosticsAvailable: false,
   buildRevision: null,
+}));
+
+vi.mock("@/games/play-state-persistence", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/games/play-state-persistence")>()),
+  replacesUnreadablePlay: vi.fn(() => false),
 }));
 
 type TestSession = { placedCount: number };
@@ -132,6 +139,36 @@ afterEach(() => {
 });
 
 describe("usePlayableGame", () => {
+  describe("保存した途中の盤面を読めずに始め直した場合", () => {
+    let rendered: RenderedPlayableGame;
+
+    beforeEach(() => {
+      vi.mocked(replacesUnreadablePlay).mockReturnValue(true);
+      rendered = renderHook(usePlayableGameWithLocation, {
+        initialProps: createPlayingPlay(),
+        wrapper: RouterWrapper,
+      });
+    });
+
+    afterEach(() => {
+      vi.mocked(replacesUnreadablePlay).mockReturnValue(false);
+      unreadablePlayNotice.dismiss();
+    });
+
+    test("途中の盤面を引き継げなかったことを知らせること", () => {
+      const shown = unreadablePlayNotice.isShown();
+
+      expect(shown).toBe(true);
+    });
+
+    test("プレイ画面を離れると、知らせを閉じること", () => {
+      rendered.unmount();
+      const shown = unreadablePlayNotice.isShown();
+
+      expect(shown).toBe(false);
+    });
+  });
+
   describe("プレイ中の場合", () => {
     let playingPlay: TestPlay;
     let rendered: RenderedPlayableGame;

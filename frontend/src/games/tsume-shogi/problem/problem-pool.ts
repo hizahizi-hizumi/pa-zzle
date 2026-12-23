@@ -76,6 +76,9 @@ export type TsumeShogiProblemPoolIndex = {
 const problemPoolIndex =
   problemPoolIndexJson as unknown as TsumeShogiProblemPoolIndex;
 
+// 応答が来ないまま待たせ続けないための上限。本体は圧縮して約110KBなので、100kbps ほどの遅い回線でも読み終わる。
+const PROBLEM_POOL_LOADING_LIMIT_MS = 15_000;
+
 let loadedProblemPool: TsumeShogiProblemPool | undefined;
 let problemPoolLoading: Promise<void> | undefined;
 
@@ -92,7 +95,9 @@ export function loadTsumeShogiProblemPool(): Promise<void> {
 }
 
 async function fetchProblemPool(): Promise<unknown> {
-  const response = await fetch(problemPoolUrl);
+  const response = await fetch(problemPoolUrl, {
+    signal: AbortSignal.timeout(PROBLEM_POOL_LOADING_LIMIT_MS),
+  });
   if (!response.ok) {
     throw new Error(
       `Failed to load the Tsume Shogi problem pool: ${response.status}`,

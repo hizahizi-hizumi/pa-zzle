@@ -6,6 +6,8 @@ import { findGameCatalogEntry } from "@/app/game-integration/game-catalog";
 import { AppShell } from "@/app/shell/AppShell";
 import { NotFoundView } from "@/views/NotFoundView";
 
+export { AppErrorView as Catch } from "@/views/AppErrorView";
+
 // generouted は 404.tsx を `path: "*"` のフォールバックルートとして登録するため、スプラットの一致で判定する。
 function isNotFoundMatch(match: UIMatch | undefined): boolean {
   return match?.params["*"] !== undefined;

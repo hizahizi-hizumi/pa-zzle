@@ -5,6 +5,7 @@ import {
   isNonNegativeInteger,
   isPositiveInteger,
   isRecordObject,
+  matchesFieldGuards,
 } from "@/lib/type-guards";
 
 describe("isRecordObject", () => {
@@ -21,6 +22,24 @@ describe("isRecordObject", () => {
     "オブジェクトだけを受け入れること: %s",
     (_, value, expected) => {
       const result = isRecordObject(value);
+
+      expect(result).toBe(expected);
+    },
+  );
+});
+
+describe("matchesFieldGuards", () => {
+  const guards = { count: isPositiveInteger };
+  const cases = [
+    ["すべての項目が合う値", { count: 1 }, true],
+    ["項目が足りない値", {}, false],
+    ["項目の種類が違う値", { count: "1" }, false],
+  ] as const;
+
+  test.each(cases)(
+    "すべての項目が合う値だけを受け入れること: %s",
+    (_, value, expected) => {
+      const result = matchesFieldGuards(value, guards);
 
       expect(result).toBe(expected);
     },

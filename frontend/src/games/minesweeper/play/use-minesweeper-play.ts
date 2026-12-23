@@ -198,11 +198,15 @@ export function useMinesweeperPlay(
   playProblemId?: ProblemId,
 ): MinesweeperPlay {
   const [play, setPlay] = useState(() =>
-    restorePlayState("minesweeper", playProblemId, () =>
-      createPlayState(
-        initialProblem ?? selectProblem(difficulty, avoidedProblemId),
-        Date.now(),
-      ),
+    restorePlayState(
+      "minesweeper",
+      playProblemId,
+      () =>
+        createPlayState(
+          initialProblem ?? selectProblem(difficulty, avoidedProblemId),
+          Date.now(),
+        ),
+      { createHistoryEntry: null },
     ),
   );
   useEffect(

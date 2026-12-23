@@ -5,6 +5,7 @@ import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 import { isPreviewBuild } from "./scripts/preview-build.ts";
+import { deferredStylesheet } from "./vite-plugins/deferred-stylesheet.ts";
 import { licenseNotices } from "./vite-plugins/license-notices.ts";
 import {
   UI_FONT_PACKAGE,
@@ -34,6 +35,7 @@ export default defineConfig({
       outputDir: uiFontDir,
       fontFamily: uiFontSubsetFamily,
     }),
+    deferredStylesheet(),
     generouted({
       source: {
         routes: `${pagesRoot}**/[\\w[-]*.{jsx,tsx,mdx}`,

@@ -16,6 +16,7 @@ import type { SolitairePile } from "@/games/solitaire/puzzle/pile-selection";
 import type {
   SolitaireMove,
   SolitaireSource,
+  SolitaireTransfer,
 } from "@/games/solitaire/puzzle/rules";
 import { createSolitaireInitialState } from "@/games/solitaire/puzzle/state";
 import {
@@ -408,6 +409,29 @@ describe("useSolitairePlay", () => {
         selectedSource: column(2),
         operation: null,
       });
+    });
+  });
+
+  describe("札を移した手の項目が足りない内容を保存していた場合", () => {
+    let result: HookResult;
+
+    beforeEach(() => {
+      const { cardCount: _cardCount, ...moveWithoutCardCount } =
+        wasteToFoundation as SolitaireTransfer;
+      result = renderRestoredPlay({
+        ...clubAceSentSession,
+        history: clubAceSentSession.history.map((step) =>
+          step.move.kind === "transfer"
+            ? { ...step, move: moveWithoutCardCount as SolitaireTransfer }
+            : step,
+        ),
+      });
+    });
+
+    test("保存した内容を使わず、始めた盤面から始めること", () => {
+      const { state, moveCount } = result.current;
+
+      expect({ state, moveCount }).toEqual({ state: dealtState, moveCount: 0 });
     });
   });
 

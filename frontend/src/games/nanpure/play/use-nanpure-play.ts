@@ -160,11 +160,20 @@ export function useNanpurePlay(
   playProblemId?: ProblemId,
 ): NanpurePlay {
   const [play, setPlay] = useState<NanpurePlayState>(() =>
-    restorePlayState("nanpure", playProblemId, () =>
-      createPlayState(
-        initialProblem ?? selectProblem(difficulty, avoidedProblemId),
-        Date.now(),
-      ),
+    restorePlayState(
+      "nanpure",
+      playProblemId,
+      () =>
+        createPlayState(
+          initialProblem ?? selectProblem(difficulty, avoidedProblemId),
+          Date.now(),
+        ),
+      {
+        createHistoryEntry: ({ puzzleState, notes }) => ({
+          puzzleState,
+          notes,
+        }),
+      },
     ),
   );
   useEffect(

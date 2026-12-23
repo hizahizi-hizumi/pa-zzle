@@ -372,11 +372,15 @@ export function useIceFloorMazePlay(
   playProblemId?: ProblemId,
 ): IceFloorMazePlay {
   const [play, setPlay] = useState<IceFloorMazePlayState>(() =>
-    restorePlayState("ice-floor-maze", playProblemId, () =>
-      createPlayState(
-        initialProblem ?? selectProblem(difficulty, avoidedProblemId),
-        Date.now(),
-      ),
+    restorePlayState(
+      "ice-floor-maze",
+      playProblemId,
+      () =>
+        createPlayState(
+          initialProblem ?? selectProblem(difficulty, avoidedProblemId),
+          Date.now(),
+        ),
+      { createHistoryEntry: (session) => session.puzzleState },
     ),
   );
   useEffect(
