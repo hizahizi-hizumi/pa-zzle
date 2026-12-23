@@ -3,6 +3,7 @@ import { flushSync } from "react-dom";
 import type { FleetPuzzleDifficulty } from "@/games/fleet-puzzle/difficulty";
 import {
   createFleetPuzzleLineOperation,
+  createFleetPuzzleStrokeEndOperation,
   createFleetPuzzleStrokeOperation,
   type FleetPuzzleOperation,
 } from "@/games/fleet-puzzle/play/operation";
@@ -18,7 +19,10 @@ import type {
   FleetPuzzleLine,
   FleetPuzzleMarks,
 } from "@/games/fleet-puzzle/puzzle/board";
-import { paintFleetPuzzleStroke } from "@/games/fleet-puzzle/puzzle/transitions";
+import {
+  type FleetPuzzleStroke,
+  previewFleetPuzzleStroke,
+} from "@/games/fleet-puzzle/puzzle/transitions";
 import {
   calculateFleetPuzzlePlayScore,
   calculateFleetPuzzleSpeedScoreRule,
@@ -90,13 +94,12 @@ export type FleetPuzzlePlay = GamePlay<
   RestartableGamePlay &
   UndoableGamePlay & {
     board: FleetPuzzleBoard;
-    /** 指を離す前のなぞりも塗った盤面。 */
+    /** 指を離す前の操作も塗った盤面。 */
     marks: FleetPuzzleMarks;
     /** 違反・数字の比べ・見つけた船の知らせに使う盤面。 */
     settledMarks: FleetPuzzleMarks;
     operation: FleetPuzzleOperation | null;
-    /** 始めのマスから今の指の位置までのマス。1マスを押すだけなら、そのマスだけを渡す。 */
-    traceStroke: (cellIndices: readonly number[]) => void;
+    traceStroke: (stroke: FleetPuzzleStroke) => void;
     endStroke: () => void;
     cancelStroke: () => void;
     pressLine: (line: FleetPuzzleLine) => void;
@@ -108,7 +111,7 @@ type FleetPuzzlePlayState = {
   session: FleetPuzzleSession;
   progress: GameProgress;
   /** 指を離すまでのなぞり。離したときに session の1手にする。 */
-  strokeCellIndices: readonly number[] | null;
+  stroke: FleetPuzzleStroke | null;
   /** 1マスだけ押して置いたばかりの船。海へ進める途中かもしれないので、まだ知らせとクリアに数えない。 */
   unsettledCellIndex: number | null;
   operation: FleetPuzzleOperation | null;
@@ -123,7 +126,7 @@ function createPlayState(
     workload,
     session: createFleetPuzzleSession(problem, startedAt),
     progress: "playing",
-    strokeCellIndices: null,
+    stroke: null,
     unsettledCellIndex: null,
     operation: null,
   };
@@ -132,7 +135,7 @@ function createPlayState(
 // 離していない指は開き直した画面に続かないので、なぞりは残さない。
 const playStateCodec: PlayStateCodec<FleetPuzzlePlayState> = {
   serialize(state) {
-    return { ...state, strokeCellIndices: null };
+    return { ...state, stroke: null };
   },
   deserialize(value) {
     return value as FleetPuzzlePlayState;
@@ -141,17 +144,14 @@ const playStateCodec: PlayStateCodec<FleetPuzzlePlayState> = {
 
 function getShownMarks({
   session,
-  strokeCellIndices,
-}: Pick<
-  FleetPuzzlePlayState,
-  "session" | "strokeCellIndices"
->): FleetPuzzleMarks {
-  return strokeCellIndices === null
+  stroke,
+}: Pick<FleetPuzzlePlayState, "session" | "stroke">): FleetPuzzleMarks {
+  return stroke === null
     ? session.puzzleState
-    : paintFleetPuzzleStroke(
+    : previewFleetPuzzleStroke(
         session.problem.board,
         session.puzzleState,
-        strokeCellIndices,
+        stroke,
       );
 }
 
@@ -181,21 +181,23 @@ function settle(state: FleetPuzzlePlayState): FleetPuzzlePlayState {
 function settleUnlessPressing(
   state: FleetPuzzlePlayState,
 ): FleetPuzzlePlayState {
-  return state.strokeCellIndices === null ? settle(state) : state;
+  return state.stroke === null ? settle(state) : state;
 }
 
 function traceStroke(
   current: FleetPuzzlePlayState,
-  cellIndices: readonly number[],
+  stroke: FleetPuzzleStroke,
   operationId: number,
 ): FleetPuzzlePlayState {
   const state =
-    current.unsettledCellIndex === cellIndices[0] ? current : settle(current);
+    current.unsettledCellIndex === stroke.cellIndices[0]
+      ? current
+      : settle(current);
   if (state.progress !== "playing") {
     return state;
   }
 
-  const next = { ...state, strokeCellIndices: cellIndices };
+  const next = { ...state, stroke };
   return {
     ...next,
     operation:
@@ -209,30 +211,45 @@ function traceStroke(
 
 function endStroke(
   state: FleetPuzzlePlayState,
-  operatedAt: number,
+  { operatedAt, operationId }: { operatedAt: number; operationId: number },
 ): FleetPuzzlePlayState {
-  if (state.strokeCellIndices === null) {
+  const { stroke, session } = state;
+  if (stroke === null) {
     return state;
   }
 
-  const [startIndex, ...passedIndices] = state.strokeCellIndices;
-  const session = paintFleetPuzzleSessionStroke(
-    state.session,
-    state.strokeCellIndices,
+  const nextSession = paintFleetPuzzleSessionStroke(
+    session,
+    stroke,
     operatedAt,
   );
+  const next = {
+    ...state,
+    stroke: null,
+    operation:
+      createFleetPuzzleStrokeEndOperation(
+        operationId,
+        session.problem.board,
+        stroke,
+        {
+          start: session.puzzleState,
+          before: getShownMarks(state),
+          after: nextSession.puzzleState,
+        },
+      ) ?? state.operation,
+  };
+  if (nextSession === session) {
+    return next;
+  }
+
+  const [startIndex = null] = stroke.cellIndices;
   const pressedShip =
-    session !== state.session &&
-    passedIndices.length === 0 &&
-    startIndex !== undefined &&
-    session.puzzleState[startIndex] === "ship";
+    stroke.firstNeighborIndex === null &&
+    startIndex !== null &&
+    nextSession.puzzleState[startIndex] === "ship";
   return applyPlaySession(
-    {
-      ...state,
-      strokeCellIndices: null,
-      unsettledCellIndex: pressedShip ? startIndex : null,
-    },
-    session,
+    { ...next, unsettledCellIndex: pressedShip ? startIndex : null },
+    nextSession,
   );
 }
 
@@ -270,7 +287,7 @@ function replaceSession(
     ? state
     : {
         ...next,
-        strokeCellIndices: null,
+        stroke: null,
         unsettledCellIndex: null,
         operation: null,
       };
@@ -314,13 +331,16 @@ export function useFleetPuzzlePlay(
     progress,
     problemIdentity,
     workload,
-    strokeCellIndices,
+    stroke,
     unsettledCellIndex,
   } = play;
-  const elapsedMs = useSessionElapsedMs(session);
+  // クリアが決まると解けた時刻に戻るので、決まるのを待つ間も解けた時刻で止めておく。
+  const elapsedMs = useSessionElapsedMs(
+    confirmFleetPuzzleSessionClear(session),
+  );
   const nextOperationId = useRef(getNextOperationId(play.operation));
 
-  const settling = unsettledCellIndex !== null && strokeCellIndices === null;
+  const settling = unsettledCellIndex !== null && stroke === null;
   // 待つ間に別のマスを押して待つ相手が替わったら、待ち直す。
   // biome-ignore lint/correctness/useExhaustiveDependencies: 上の理由で `unsettledCellIndex` を足す。
   useEffect(() => {
@@ -350,21 +370,20 @@ export function useFleetPuzzlePlay(
     };
   }, [settling, unsettledCellIndex]);
 
-  const handleTraceStroke = useCallback((cellIndices: readonly number[]) => {
+  const handleTraceStroke = useCallback((nextStroke: FleetPuzzleStroke) => {
     const operationId = nextOperationId.current++;
-    setPlay((current) => traceStroke(current, cellIndices, operationId));
+    setPlay((current) => traceStroke(current, nextStroke, operationId));
   }, []);
 
   const handleEndStroke = useCallback(() => {
     const operatedAt = Date.now();
-    setPlay((current) => endStroke(current, operatedAt));
+    const operationId = nextOperationId.current++;
+    setPlay((current) => endStroke(current, { operatedAt, operationId }));
   }, []);
 
   const cancelStroke = useCallback(() => {
     setPlay((current) =>
-      current.strokeCellIndices === null
-        ? current
-        : { ...current, strokeCellIndices: null },
+      current.stroke === null ? current : { ...current, stroke: null },
     );
   }, []);
 
@@ -396,7 +415,7 @@ export function useFleetPuzzlePlay(
         current,
         createFleetPuzzleSession(current.session.problem, startedAt),
       ),
-      strokeCellIndices: null,
+      stroke: null,
       unsettledCellIndex: null,
       operation: null,
     }));
@@ -416,8 +435,8 @@ export function useFleetPuzzlePlay(
   }, []);
 
   const marks = useMemo(
-    () => getShownMarks({ session, strokeCellIndices }),
-    [session, strokeCellIndices],
+    () => getShownMarks({ session, stroke }),
+    [session, stroke],
   );
 
   const settledMarks = useMemo(

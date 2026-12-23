@@ -30,34 +30,57 @@ describe("findBoardTarget", () => {
 
 describe("extendStraightStroke", () => {
   const fromCell5 = startStraightStroke(5);
+  const rightward = extendStraightStroke(4, fromCell5, { x: 2.5, y: 1.5 });
+  const returned = extendStraightStroke(4, rightward, { x: 1.5, y: 1.9 });
   const cases = [
-    ["隣のマスへ少し滑った", fromCell5, { x: 2.1, y: 1.5 }, null, [5]],
-    ["右へ2マス動いた", fromCell5, { x: 3.2, y: 1.5 }, "row", [5, 6, 7]],
-    ["左へ1マス動いた", fromCell5, { x: 0.8, y: 1.5 }, "row", [5, 4]],
-    ["下へ2マス動いた", fromCell5, { x: 1.5, y: 3.5 }, "column", [5, 9, 13]],
-    ["上の盤の外まで動いた", fromCell5, { x: 1.5, y: -2 }, "column", [5, 1]],
+    ["隣のマスへ少し滑った", fromCell5, { x: 2.1, y: 1.5 }, null, [5], null],
+    ["右へ2マス動いた", fromCell5, { x: 3.2, y: 1.5 }, "row", [5, 6, 7], 6],
+    ["左へ1マス動いた", fromCell5, { x: 0.8, y: 1.5 }, "row", [5, 4], 4],
+    ["下へ2マス動いた", fromCell5, { x: 1.5, y: 3.5 }, "column", [5, 9, 13], 9],
+    ["上の盤の外まで動いた", fromCell5, { x: 1.5, y: -2 }, "column", [5, 1], 1],
     [
       "横へなぞる途中で隣の行へはみ出した",
-      { axis: "row", cellIndices: [5, 6] },
+      rightward,
       { x: 3.5, y: 2.6 },
       "row",
       [5, 6, 7],
+      6,
     ],
     [
-      "横へなぞってから戻り、下へ出た",
-      { axis: "row", cellIndices: [5, 6] },
+      "右へなぞってから始めのマスへ戻った",
+      rightward,
       { x: 1.5, y: 1.9 },
       null,
       [5],
+      6,
+    ],
+    [
+      "右へなぞって戻ってから、下へ出た",
+      returned,
+      { x: 1.5, y: 2.5 },
+      "column",
+      [5, 9],
+      6,
+    ],
+    [
+      "右へなぞってから、左へ折り返した",
+      rightward,
+      { x: 0.5, y: 1.5 },
+      "row",
+      [5, 4],
+      6,
     ],
   ] as const;
 
   test.each(cases)(
-    "%s ときの向きとマスを返すこと",
-    (_, stroke, point, axis, cellIndices) => {
-      const result = extendStraightStroke(4, stroke, point);
+    "%s ときの向き・マス・最初に入った隣のマスを返すこと",
+    (_, straight, point, axis, cellIndices, firstNeighborIndex) => {
+      const result = extendStraightStroke(4, straight, point);
 
-      expect(result).toEqual({ axis, cellIndices });
+      expect(result).toEqual({
+        axis,
+        stroke: { cellIndices, firstNeighborIndex },
+      });
     },
   );
 });

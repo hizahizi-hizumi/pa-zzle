@@ -1,5 +1,6 @@
 import type { FleetPuzzleMarks } from "@/games/fleet-puzzle/puzzle/board";
 import { isFleetPuzzleSolved } from "@/games/fleet-puzzle/puzzle/rules";
+import { createFleetPuzzlePress } from "@/games/fleet-puzzle/puzzle/transitions";
 import {
   type FleetPuzzleTutorialAction,
   type FleetPuzzleTutorialRuleId,
@@ -18,7 +19,7 @@ import {
 type Progress = TutorialProgress<FleetPuzzleTutorialRuleId, FleetPuzzleMarks>;
 
 function press(cellIndex: number): FleetPuzzleTutorialAction {
-  return { type: "stroke", cellIndices: [cellIndex] };
+  return { type: "stroke", stroke: createFleetPuzzlePress(cellIndex) };
 }
 
 function perform(

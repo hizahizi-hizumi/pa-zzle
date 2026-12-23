@@ -18,6 +18,7 @@ import pictogramSvg from "@/games/fleet-puzzle/assets/pictogram.svg?raw";
 import { FLEET_PUZZLE_DISPLAY_NAME } from "@/games/fleet-puzzle/display-name";
 import {
   createFleetPuzzleLineOperation,
+  createFleetPuzzleStrokeEndOperation,
   createFleetPuzzleStrokeOperation,
   type FleetPuzzleOperation,
 } from "@/games/fleet-puzzle/play/operation";
@@ -28,7 +29,10 @@ import {
   fillFleetPuzzleBlanks,
 } from "@/games/fleet-puzzle/puzzle/board";
 import { createFleetPuzzleBoardView } from "@/games/fleet-puzzle/puzzle/board-view";
-import { paintFleetPuzzleStroke } from "@/games/fleet-puzzle/puzzle/transitions";
+import {
+  type FleetPuzzleStroke,
+  previewFleetPuzzleStroke,
+} from "@/games/fleet-puzzle/puzzle/transitions";
 import {
   FLEET_PUZZLE_TUTORIAL_PROGRESS_STEP_COUNT,
   type FleetPuzzleTutorialRuleId,
@@ -101,9 +105,7 @@ export function FleetPuzzleTutorial({
   const [progress, setProgress] = useState<FleetPuzzleTutorialProgress>(
     () => initialProgress ?? startTutorial(fleetPuzzleTutorial),
   );
-  const [strokeCellIndices, setStrokeCellIndices] = useState<
-    readonly number[] | null
-  >(null);
+  const [stroke, setStroke] = useState<FleetPuzzleStroke | null>(null);
   const [operation, setOperation] = useState<FleetPuzzleOperation | null>(null);
   const nextOperationId = useRef(0);
   const [settledProgress, setSettledProgress] =
@@ -144,28 +146,37 @@ export function FleetPuzzleTutorial({
     setProgress(completeTutorial);
   }, []);
 
-  function handleEndStroke(cellIndices: readonly number[]): void {
-    setStrokeCellIndices(null);
-    setProgress(
-      performTutorialAction(fleetPuzzleTutorial, progress, {
-        type: "stroke",
-        cellIndices,
-      }),
+  function handleEndStroke(endedStroke: FleetPuzzleStroke): void {
+    const next = performTutorialAction(fleetPuzzleTutorial, progress, {
+      type: "stroke",
+      stroke: endedStroke,
+    });
+    const id = nextOperationId.current++;
+    setStroke(null);
+    setProgress(next);
+    setOperation(
+      (current) =>
+        createFleetPuzzleStrokeEndOperation(
+          id,
+          fleetPuzzleTutorialBoard,
+          endedStroke,
+          { start: marks, before: shownMarks, after: next.boardState },
+        ) ?? current,
     );
   }
 
-  function handleTraceStroke(cellIndices: readonly number[]): void {
+  function handleTraceStroke(nextStroke: FleetPuzzleStroke): void {
     const id = nextOperationId.current++;
-    setStrokeCellIndices(cellIndices);
+    setStroke(nextStroke);
     setOperation(
       (current) =>
         createFleetPuzzleStrokeOperation(id, {
           start: marks,
           before: shownMarks,
-          after: paintFleetPuzzleStroke(
+          after: previewFleetPuzzleStroke(
             fleetPuzzleTutorialBoard,
             marks,
-            cellIndices,
+            nextStroke,
           ),
         }) ?? current,
     );
@@ -189,7 +200,7 @@ export function FleetPuzzleTutorial({
   }
 
   function restart(): void {
-    setStrokeCellIndices(null);
+    setStroke(null);
     setOperation(null);
     setSettledProgress(null);
     setHintedProgress(null);
@@ -225,13 +236,9 @@ export function FleetPuzzleTutorial({
 
   const completed = phase === "solved" || phase === "completed";
   const shownMarks =
-    strokeCellIndices === null
+    stroke === null
       ? marks
-      : paintFleetPuzzleStroke(
-          fleetPuzzleTutorialBoard,
-          marks,
-          strokeCellIndices,
-        );
+      : previewFleetPuzzleStroke(fleetPuzzleTutorialBoard, marks, stroke);
   const view = completed
     ? goalView
     : createFleetPuzzleBoardView(
@@ -249,7 +256,7 @@ export function FleetPuzzleTutorial({
     onSceneEnd,
   }: TutorialStageBoardIntro) {
     return (
-      <div className="flex w-[min(100cqw,100cqh-3rem,28rem)] flex-col items-center gap-3">
+      <div className="flex w-[min(100cqw,100cqh-3.75rem,28rem)] flex-col items-center gap-3">
         <div className="aspect-square w-full">
           <FleetPuzzleClearAnimation
             active={phase === "solved"}
@@ -275,7 +282,7 @@ export function FleetPuzzleTutorial({
                   }
                   onTraceStroke={handleTraceStroke}
                   onEndStroke={handleEndStroke}
-                  onCancelStroke={() => setStrokeCellIndices(null)}
+                  onCancelStroke={() => setStroke(null)}
                   onPressClue={handlePressLine}
                 />
               )}

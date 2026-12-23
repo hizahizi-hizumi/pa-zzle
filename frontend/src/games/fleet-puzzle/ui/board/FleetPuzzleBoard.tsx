@@ -12,6 +12,10 @@ import type { FleetPuzzleOperation } from "@/games/fleet-puzzle/play/operation";
 import type { FleetPuzzleLine } from "@/games/fleet-puzzle/puzzle/board";
 import type { FleetPuzzleBoardView } from "@/games/fleet-puzzle/puzzle/board-view";
 import {
+  createFleetPuzzlePress,
+  type FleetPuzzleStroke,
+} from "@/games/fleet-puzzle/puzzle/transitions";
+import {
   type BoardPoint,
   CLUE_BAND_WIDTH,
   extendStraightStroke,
@@ -39,14 +43,14 @@ type FleetPuzzleBoardProps = {
   /** キーはマスの番号。 */
   cellOverlays?: ReadonlyMap<number, ReactNode>;
   clueOverlay?: { line: FleetPuzzleLine; overlay: ReactNode } | null;
-  onTraceStroke: (cellIndices: readonly number[]) => void;
-  onEndStroke: (cellIndices: readonly number[]) => void;
+  onTraceStroke: (stroke: FleetPuzzleStroke) => void;
+  onEndStroke: (stroke: FleetPuzzleStroke) => void;
   onCancelStroke: () => void;
   onPressClue: (line: FleetPuzzleLine) => void;
 };
 
 type BoardGesture =
-  | { kind: "stroke"; pointerId: number; stroke: StraightStroke }
+  | { kind: "stroke"; pointerId: number; straight: StraightStroke }
   | { kind: "clue"; pointerId: number; line: FleetPuzzleLine };
 
 /** 数字の帯は -1 の行・列とする。 */
@@ -130,9 +134,9 @@ export function FleetPuzzleBoard({
       gestureRef.current = { kind: "clue", pointerId, line: target.line };
       return;
     }
-    const stroke = startStraightStroke(target.cellIndex);
-    gestureRef.current = { kind: "stroke", pointerId, stroke };
-    onTraceStroke(stroke.cellIndices);
+    const straight = startStraightStroke(target.cellIndex);
+    gestureRef.current = { kind: "stroke", pointerId, straight };
+    onTraceStroke(straight.stroke);
   }
 
   function handlePointerMove(event: ReactPointerEvent<HTMLDivElement>): void {
@@ -145,10 +149,13 @@ export function FleetPuzzleBoard({
     ) {
       return;
     }
-    const stroke = extendStraightStroke(size, gesture.stroke, point);
-    gestureRef.current = { ...gesture, stroke };
-    if (stroke.cellIndices.at(-1) !== gesture.stroke.cellIndices.at(-1)) {
-      onTraceStroke(stroke.cellIndices);
+    const straight = extendStraightStroke(size, gesture.straight, point);
+    gestureRef.current = { ...gesture, straight };
+    const { stroke } = straight;
+    if (
+      stroke.cellIndices.at(-1) !== gesture.straight.stroke.cellIndices.at(-1)
+    ) {
+      onTraceStroke(stroke);
     }
   }
 
@@ -159,7 +166,7 @@ export function FleetPuzzleBoard({
     }
     gestureRef.current = null;
     if (gesture.kind === "stroke") {
-      onEndStroke(gesture.stroke.cellIndices);
+      onEndStroke(gesture.straight.stroke);
       return;
     }
     const point = toBoardPoint(event);
@@ -217,8 +224,9 @@ export function FleetPuzzleBoard({
   }
 
   function pressCell(cellIndex: number): void {
-    onTraceStroke([cellIndex]);
-    onEndStroke([cellIndex]);
+    const press = createFleetPuzzlePress(cellIndex);
+    onTraceStroke(press);
+    onEndStroke(press);
   }
 
   function renderClue(line: FleetPuzzleLine) {

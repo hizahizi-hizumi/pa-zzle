@@ -152,7 +152,10 @@ export function FleetPuzzleHowToPlayDialog({
               <HowToPlayPhrases text="マスは/押すたびに/船・海・空白の順に/変わります。" />
             </li>
             <li>
-              <HowToPlayPhrases text="なぞると/まっすぐ/続けて/塗れます。" />
+              <HowToPlayPhrases text="なぞると/始めたマスと/同じものが/まっすぐ/続きます。/空白からは/船です。" />
+            </li>
+            <li>
+              <HowToPlayPhrases text="置いた船や/海の/続きを/なぞると/空白に/戻ります。" />
             </li>
             <li>
               <HowToPlayPhrases text="船の数が/合った数字を/押すと/残りの空白が/海に/なります。" />

@@ -10,6 +10,7 @@ import {
   isFleetPuzzleSolved,
 } from "@/games/fleet-puzzle/puzzle/rules";
 import {
+  type FleetPuzzleStroke,
   fillFleetPuzzleLineWater,
   paintFleetPuzzleStroke,
 } from "@/games/fleet-puzzle/puzzle/transitions";
@@ -24,7 +25,7 @@ import type {
 export type FleetPuzzleTutorialRuleId = "straight" | "fleet" | "clue" | "apart";
 
 export type FleetPuzzleTutorialAction =
-  | { type: "stroke"; cellIndices: readonly number[] }
+  | { type: "stroke"; stroke: FleetPuzzleStroke }
   | { type: "fill-line"; line: FleetPuzzleLine };
 
 export type FleetPuzzleTutorialStep =
@@ -117,11 +118,7 @@ function applyAction(
   action: FleetPuzzleTutorialAction,
 ): FleetPuzzleMarks {
   return action.type === "stroke"
-    ? paintFleetPuzzleStroke(
-        fleetPuzzleTutorialBoard,
-        marks,
-        action.cellIndices,
-      )
+    ? paintFleetPuzzleStroke(fleetPuzzleTutorialBoard, marks, action.stroke)
     : fillFleetPuzzleLineWater(fleetPuzzleTutorialBoard, marks, action.line);
 }
 

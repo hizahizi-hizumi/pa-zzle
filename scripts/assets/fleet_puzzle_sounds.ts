@@ -3,7 +3,7 @@
  *
  * 素材は、朝霧の静かな水面と、そこに浮かぶ木の甲板の小さな船。船を置く音は、船体が水に落ち着く低く丸い音にする。
  * 海を付ける音は水面に触れる軽い滴、空白に戻す音は霧の中へ引いていくこもった水にする。
- * 数字の合っていない行・列を押した音は、船べりを軽く叩いた木の音にする。
+ * 数字の合っていない行・列を押した音は、船べりを軽く叩いた木の音にする。最初から見えているマスを押した音は、動かない物に触れた短く詰まった音にする。
  * クリアは、船が波に持ち上がる木琴のような音（1本を高さを変えて鳴らす）と、朝日が海を渡るやわらかい和音。
  *
  * 録音は使わず、Chromium の OfflineAudioContext で、種を固定した雑音と減衰する正弦波を重ねて描く。ffmpeg（6.1）と、
@@ -191,6 +191,29 @@ const recipes: readonly Recipe[] = [
         attackMs: 2,
         decayMs: 13,
         gain: 0.26,
+      },
+    ],
+  },
+  {
+    name: "given-pressed",
+    durationMs: 45,
+    loudnessDbfs: -43,
+    layers: [
+      {
+        kind: "noise",
+        seed: 61,
+        atMs: 0,
+        decayMs: 2.5,
+        gain: 0.5,
+        filters: [{ type: "lowpass", frequencyHz: 420, q: 0.7 }],
+      },
+      {
+        kind: "tone",
+        frequencyHz: 130.81,
+        atMs: 0,
+        attackMs: 2,
+        decayMs: 9,
+        gain: 0.4,
       },
     ],
   },

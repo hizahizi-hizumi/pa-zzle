@@ -11,6 +11,7 @@ import {
   fillFleetPuzzleBlanks,
 } from "@/games/fleet-puzzle/puzzle/board";
 import { createFleetPuzzleBoardView } from "@/games/fleet-puzzle/puzzle/board-view";
+import type { FleetPuzzleStroke } from "@/games/fleet-puzzle/puzzle/transitions";
 import { getClearStepCount } from "@/games/fleet-puzzle/ui/board/clear/clear-steps";
 import { FleetPuzzleClearAnimation } from "@/games/fleet-puzzle/ui/board/clear/FleetPuzzleClearAnimation";
 import { FleetPuzzleBoard } from "@/games/fleet-puzzle/ui/board/FleetPuzzleBoard";
@@ -35,7 +36,7 @@ type FleetPuzzlePlayProps = GamePlayScreenProps<
     marks: FleetPuzzleMarks;
     settledMarks: FleetPuzzleMarks;
     operation: FleetPuzzleOperation | null;
-    onTraceStroke: (cellIndices: readonly number[]) => void;
+    onTraceStroke: (stroke: FleetPuzzleStroke) => void;
     onEndStroke: () => void;
     onCancelStroke: () => void;
     onPressLine: (line: FleetPuzzleLine) => void;
@@ -139,9 +140,7 @@ export function FleetPuzzlePlay({
         </div>
       </main>
       <footer className="flex h-28 shrink-0 flex-col items-center justify-between px-4 pb-2">
-        <div className="flex h-12 items-center">
-          <FleetPuzzleFleetList fleet={view.fleet} />
-        </div>
+        <FleetPuzzleFleetList fleet={view.fleet} />
         <div className="flex h-14 items-center">
           <UndoButton disabled={!canUndo} onUndo={onUndo} />
         </div>

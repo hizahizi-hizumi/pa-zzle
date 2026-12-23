@@ -2,6 +2,7 @@ import clearChordSoundUrl from "@/games/fleet-puzzle/assets/sounds/clear-chord.f
 import clearStepSoundUrl from "@/games/fleet-puzzle/assets/sounds/clear-step.flac";
 import clueRefusedSoundUrl from "@/games/fleet-puzzle/assets/sounds/clue-refused.flac";
 import emptiedSoundUrl from "@/games/fleet-puzzle/assets/sounds/emptied.flac";
+import givenPressedSoundUrl from "@/games/fleet-puzzle/assets/sounds/given-pressed.flac";
 import shipPlacedSoundUrl from "@/games/fleet-puzzle/assets/sounds/ship-placed.flac";
 import waterPlacedSoundUrl from "@/games/fleet-puzzle/assets/sounds/water-placed.flac";
 import type { FleetPuzzleOperation } from "@/games/fleet-puzzle/play/operation";
@@ -29,6 +30,7 @@ const operationSounds = {
   emptied: defineSoundEffect(emptiedSoundUrl),
   "line-filled": defineSoundEffect(waterPlacedSoundUrl),
   "line-rejected": defineSoundEffect(clueRefusedSoundUrl),
+  "given-pressed": defineSoundEffect(givenPressedSoundUrl),
 } as const satisfies Record<FleetPuzzleOperation["type"], SoundEffect>;
 
 const clearStepSound = defineSoundEffect(clearStepSoundUrl);
@@ -85,6 +87,7 @@ function playOperationSound(operation: FleetPuzzleOperation) {
       }
       return;
     case "line-rejected":
+    case "given-pressed":
       playSound(sound);
       return;
     default:

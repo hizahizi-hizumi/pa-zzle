@@ -46,7 +46,8 @@ describe("FleetPuzzleHowToPlayDialog", () => {
     const text = openTab("操作").textContent ?? "";
 
     expect(text).toContain("マスは押すたびに船・海・空白の順に変わります。");
-    expect(text).toContain("なぞるとまっすぐ続けて塗れます。");
+    expect(text).toContain("なぞると始めたマスと同じものがまっすぐ続きます。");
+    expect(text).toContain("置いた船や海の続きをなぞると空白に戻ります。");
     expect(text).toContain(
       "船の数が合った数字を押すと残りの空白が海になります。",
     );

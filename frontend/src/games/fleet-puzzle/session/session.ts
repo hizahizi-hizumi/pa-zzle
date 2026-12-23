@@ -9,6 +9,7 @@ import {
 } from "@/games/fleet-puzzle/puzzle/board";
 import { isFleetPuzzleSolved } from "@/games/fleet-puzzle/puzzle/rules";
 import {
+  type FleetPuzzleStroke,
   fillFleetPuzzleLineWater,
   paintFleetPuzzleStroke,
 } from "@/games/fleet-puzzle/puzzle/transitions";
@@ -74,19 +75,6 @@ export function confirmFleetPuzzleSessionClear(
     : clearSession(session, session.pendingClear.solvedAt);
 }
 
-/** 始めのマスだけを船にしたなら、続けて押して海へ進める途中かもしれない。 */
-function isPassingShip(
-  previous: FleetPuzzleMarks,
-  next: FleetPuzzleMarks,
-  startIndex: number,
-): boolean {
-  return next.every(
-    (mark, cellIndex) =>
-      (mark !== previous[cellIndex]) ===
-      (cellIndex === startIndex && mark === "ship"),
-  );
-}
-
 function recordInput(
   session: FleetPuzzleSession,
   marks: FleetPuzzleMarks,
@@ -100,34 +88,34 @@ function recordInput(
   };
 }
 
-/** `cellIndices` は、なぞりの始めのマスから通った順のマス。1マスを押すだけなら、そのマスだけを渡す。 */
 export function paintFleetPuzzleSessionStroke(
   session: FleetPuzzleSession,
-  cellIndices: readonly number[],
+  stroke: FleetPuzzleStroke,
   operatedAt: number,
 ): FleetPuzzleSession {
   if (session.status !== "playing") {
     return session;
   }
+  const [startIndex] = stroke.cellIndices;
   if (
     session.pendingClear !== null &&
-    session.pendingClear.cellIndex !== cellIndices[0]
+    session.pendingClear.cellIndex !== startIndex
   ) {
     return confirmFleetPuzzleSessionClear(session);
   }
 
   const { board } = session.problem;
-  const marks = paintFleetPuzzleStroke(board, session.puzzleState, cellIndices);
+  const marks = paintFleetPuzzleStroke(board, session.puzzleState, stroke);
   if (marks === session.puzzleState) {
     return session;
   }
 
   const next = recordInput(session, marks);
-  const [startIndex] = cellIndices;
   if (startIndex === undefined || !isFleetPuzzleSolved(board, marks)) {
     return next;
   }
-  return isPassingShip(session.puzzleState, marks, startIndex)
+  // 1マスを押して船にしただけなら、続けて押して海へ進める途中かもしれない。
+  return stroke.firstNeighborIndex === null && marks[startIndex] === "ship"
     ? {
         ...next,
         pendingClear: { cellIndex: startIndex, solvedAt: operatedAt },

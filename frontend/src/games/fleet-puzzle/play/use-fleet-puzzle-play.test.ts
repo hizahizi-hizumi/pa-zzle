@@ -9,6 +9,10 @@ import { toFleetPuzzlePooledProblem } from "@/games/fleet-puzzle/problem/problem
 import { selectFleetPuzzleProblemForDifficulty } from "@/games/fleet-puzzle/problem-selection";
 import { createInitialFleetPuzzleMarks } from "@/games/fleet-puzzle/puzzle/board";
 import {
+  createFleetPuzzlePress,
+  type FleetPuzzleStroke,
+} from "@/games/fleet-puzzle/puzzle/transitions";
+import {
   createFleetPuzzleSession,
   type FleetPuzzleSession,
   paintFleetPuzzleSessionStroke,
@@ -47,13 +51,17 @@ const lastCellSession = solvingCells
   .slice(0, -1)
   .reduce(
     (session, cellIndex) =>
-      paintFleetPuzzleSessionStroke(session, [cellIndex], 2_000),
+      paintFleetPuzzleSessionStroke(
+        session,
+        createFleetPuzzlePress(cellIndex),
+        2_000,
+      ),
     freshSession,
   );
 const solvedAt = 5_000;
 const waitingSession = paintFleetPuzzleSessionStroke(
   lastCellSession,
-  [lastSolvingCell],
+  createFleetPuzzlePress(lastSolvingCell),
   solvedAt,
 );
 
@@ -75,9 +83,13 @@ function renderPlay(
   return reopenPlay();
 }
 
+function drag(cellIndices: readonly number[]): FleetPuzzleStroke {
+  return { cellIndices, firstNeighborIndex: cellIndices[1] ?? null };
+}
+
 function press(result: HookResult, cellIndex: number): void {
   act(() => {
-    result.current.traceStroke([cellIndex]);
+    result.current.traceStroke(createFleetPuzzlePress(cellIndex));
     result.current.endStroke();
   });
 }
@@ -123,7 +135,7 @@ describe("useFleetPuzzlePlay", () => {
     });
 
     test("なぞっている間は、塗った盤面を見せて知らせ、まだ1手にしないこと", () => {
-      act(() => result.current.traceStroke([6, 7, 8]));
+      act(() => result.current.traceStroke(drag([6, 7, 8])));
       const { marks, operation, canUndo } = result.current;
 
       expect(marks.slice(6, 9)).toEqual(["ship", "ship", "ship"]);
@@ -134,11 +146,11 @@ describe("useFleetPuzzlePlay", () => {
       expect(canUndo).toBe(false);
     });
 
-    test("見えているマスを押しても知らせないこと", () => {
+    test("見えているマスを押すと、盤面を変えずに動かせないことを知らせること", () => {
       press(result, 20);
       const { operation, canUndo } = result.current;
 
-      expect(operation).toBeNull();
+      expect(operation).toMatchObject({ type: "given-pressed", cellIndex: 20 });
       expect(canUndo).toBe(false);
     });
 
@@ -171,11 +183,11 @@ describe("useFleetPuzzlePlay", () => {
 
     beforeEach(() => {
       result = renderPlay(freshSession);
-      act(() => result.current.traceStroke([6, 7, 8]));
+      act(() => result.current.traceStroke(drag([6, 7, 8])));
     });
 
     test("先へ伸ばすと、新しく塗ったマスだけを知らせること", () => {
-      act(() => result.current.traceStroke([6, 7, 8, 9]));
+      act(() => result.current.traceStroke(drag([6, 7, 8, 9])));
       const { operation } = result.current;
 
       expect(operation).toMatchObject({
@@ -185,7 +197,7 @@ describe("useFleetPuzzlePlay", () => {
     });
 
     test("縮めて元へ戻ったマスは知らせず、前の知らせを保つこと", () => {
-      act(() => result.current.traceStroke([6, 7]));
+      act(() => result.current.traceStroke(drag([6, 7])));
       const { operation, marks } = result.current;
 
       expect(marks[8]).toBeNull();
@@ -196,7 +208,7 @@ describe("useFleetPuzzlePlay", () => {
     });
 
     test("始めのマスへ戻って別の向きへ折り返すと、新しく塗ったマスだけを知らせること", () => {
-      act(() => result.current.traceStroke([6, 12, 18]));
+      act(() => result.current.traceStroke(drag([6, 12, 18])));
       const { operation } = result.current;
 
       expect(operation).toMatchObject({
@@ -234,7 +246,7 @@ describe("useFleetPuzzlePlay", () => {
     beforeEach(() => {
       result = renderPlay(freshSession);
       act(() => {
-        result.current.traceStroke([6, 7, 8]);
+        result.current.traceStroke(drag([6, 7, 8]));
         result.current.endStroke();
       });
     });
@@ -261,6 +273,12 @@ describe("useFleetPuzzlePlay", () => {
       const { progress } = result.current;
 
       expect(progress).toBe("playing");
+    });
+
+    test("次の指を待つ間も、解けた時刻で時間を止めて見せること", () => {
+      const { elapsedMs } = result.current;
+
+      expect(elapsedMs).toBe(solvedAt - startedAt);
     });
 
     test("次の指が来なければ、解けた時刻でクリアにして完成演出へ進むこと", () => {
@@ -333,10 +351,43 @@ describe("useFleetPuzzlePlay", () => {
     });
 
     test("ほかのマスを押すと、前の船をすぐ知らせに数えること", () => {
-      act(() => result.current.traceStroke([7]));
+      act(() => result.current.traceStroke(createFleetPuzzlePress(7)));
       const { settledMarks } = result.current;
 
       expect(settledMarks[6]).toBe("ship");
+    });
+  });
+
+  describe("置いた船を押している場合", () => {
+    let result: HookResult;
+
+    beforeEach(() => {
+      result = renderPlay(
+        paintFleetPuzzleSessionStroke(
+          freshSession,
+          createFleetPuzzlePress(6),
+          2_000,
+        ),
+      );
+      act(() => result.current.traceStroke(createFleetPuzzlePress(6)));
+    });
+
+    test("そこから伸ばす始めかもしれないので、指を離すまで変えずに見せること", () => {
+      const { marks, operation } = result.current;
+
+      expect(marks[6]).toBe("ship");
+      expect(operation).toBeNull();
+    });
+
+    test("指を離すと海にして、知らせること", () => {
+      act(() => result.current.endStroke());
+      const { marks, operation } = result.current;
+
+      expect(marks[6]).toBe("water");
+      expect(operation).toMatchObject({
+        type: "water-placed",
+        cellIndices: [6],
+      });
     });
   });
 
@@ -345,7 +396,24 @@ describe("useFleetPuzzlePlay", () => {
 
     beforeEach(() => {
       result = renderPlay(waitingSession, lastSolvingCell);
-      act(() => result.current.traceStroke([lastSolvingCell]));
+      act(() =>
+        result.current.traceStroke(createFleetPuzzlePress(lastSolvingCell)),
+      );
+    });
+
+    test("隣のマスから戻して離しても、待ち直してからクリアにすること", () => {
+      act(() => {
+        result.current.traceStroke({
+          cellIndices: [lastSolvingCell],
+          firstNeighborIndex: 26,
+        });
+        result.current.endStroke();
+      });
+      act(() => vi.advanceTimersByTime(SETTLE_DELAY_MS));
+      const { progress, completedAt } = result.current;
+
+      expect(progress).toBe("clearing");
+      expect(completedAt).toBe(solvedAt);
     });
 
     test("待つ時間が過ぎても、指を離すまでクリアにしないこと", () => {

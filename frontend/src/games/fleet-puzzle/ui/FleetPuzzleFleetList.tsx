@@ -1,4 +1,13 @@
+import type { CSSProperties } from "react";
+
 import type { FleetPuzzleFleetView } from "@/games/fleet-puzzle/puzzle/board-view";
+import {
+  FLEET_LIST_GROUP_GAP,
+  FLEET_LIST_GROUP_PADDING,
+  FLEET_LIST_SHIP_GAP,
+  FLEET_LIST_SHIP_HEIGHT,
+  layoutFleetList,
+} from "@/games/fleet-puzzle/ui/FleetPuzzleFleetList/fleet-list-layout";
 import { seaColorStyle } from "@/games/fleet-puzzle/ui/sea-colors";
 import { cn } from "@/lib/utils";
 
@@ -6,37 +15,56 @@ type FleetPuzzleFleetListProps = {
   fleet: readonly FleetPuzzleFleetView[];
 };
 
-const CELL_LENGTH = 11;
-const SHIP_HEIGHT = 12;
+const MAXIMUM_CELL_SIZE = "1.25rem";
 
-/** 船を大きく描いても、いちばん狭い端末で1段に収まるマスの数。 */
-const ROOMY_FLEET_CELL_COUNT = 14;
+const DECK_TOP = 0.08;
+/** 舳先と艫が細くなり始めるまでの長さ。 */
+const TAPER_LENGTH = 0.68;
 
-function getSilhouettePath(length: number): string {
-  const right = length * CELL_LENGTH - 1;
-  return `M1 6C1.8 3.4 4 1.6 7 1.6H${right - 6}C${right - 3} 1.6 ${right - 0.8} 3.4 ${right} 6C${right - 0.8} 8.6 ${right - 3} 10.4 ${right - 6} 10.4H7C4 10.4 1.8 8.6 1 6Z`;
+function toLength(cells: number): string {
+  return `calc(var(--fleet-list-cell) * ${cells})`;
 }
 
-function renderShip(length: number, found: boolean, sizeClassName: string) {
-  const width = length * CELL_LENGTH;
+function getSilhouettePath(length: number): string {
+  const middle = FLEET_LIST_SHIP_HEIGHT / 2;
+  const top = DECK_TOP;
+  const bottom = FLEET_LIST_SHIP_HEIGHT - DECK_TOP;
+  const left = 0.04;
+  const right = length - left;
+  return [
+    `M${left} ${middle}`,
+    `C${left + 0.14} 0.3 ${left + 0.36} ${top} ${left + TAPER_LENGTH} ${top}`,
+    `H${right - TAPER_LENGTH}`,
+    `C${right - 0.36} ${top} ${right - 0.14} 0.3 ${right} ${middle}`,
+    `C${right - 0.14} 0.8 ${right - 0.36} ${bottom} ${right - TAPER_LENGTH} ${bottom}`,
+    `H${left + TAPER_LENGTH}`,
+    `C${left + 0.36} ${bottom} ${left + 0.14} 0.8 ${left} ${middle}Z`,
+  ].join("");
+}
+
+function renderShip(length: number, found: boolean) {
+  const middle = FLEET_LIST_SHIP_HEIGHT / 2;
   return (
     <svg
       aria-hidden="true"
-      viewBox={`0 0 ${width} ${SHIP_HEIGHT}`}
-      className={sizeClassName}
+      viewBox={`0 0 ${length} ${FLEET_LIST_SHIP_HEIGHT}`}
+      style={{
+        width: toLength(length),
+        height: toLength(FLEET_LIST_SHIP_HEIGHT),
+      }}
     >
       <g className={found ? "fill-(--sea-found-ship)" : "fill-(--sea-ink)"}>
         {length === 1 ? (
-          <circle cx={CELL_LENGTH / 2} cy={SHIP_HEIGHT / 2} r={4.6} />
+          <circle cx={0.5} cy={middle} r={0.46} />
         ) : (
           <path d={getSilhouettePath(length)} />
         )}
       </g>
       {found ? (
         <path
-          d={`M${width / 2 - 3} 6l2.2 2.4 4-4.6`}
+          d={`M${length / 2 - 0.21} ${middle + 0.02}l.15 .16 .27-.33`}
           className="fill-none stroke-(--sea-water)"
-          strokeWidth={1.7}
+          strokeWidth={0.14}
           strokeLinecap="round"
           strokeLinejoin="round"
         />
@@ -45,9 +73,9 @@ function renderShip(length: number, found: boolean, sizeClassName: string) {
           <circle
             // biome-ignore lint/suspicious/noArrayIndexKey: 船のマスは並びが変わらない。
             key={position}
-            cx={(position + 0.5) * CELL_LENGTH}
-            cy={SHIP_HEIGHT / 2}
-            r={1.5}
+            cx={position + 0.5}
+            cy={middle}
+            r={0.14}
             className="fill-(--sea-ground)"
           />
         ))
@@ -56,40 +84,74 @@ function renderShip(length: number, found: boolean, sizeClassName: string) {
   );
 }
 
-/** まだ見つけていない船はマスの数だけ点を並べて濃く、見つけた船は薄くして印を付ける。 */
+function describeGroup({
+  length,
+  requiredCount,
+  foundCount,
+  violated,
+}: FleetPuzzleFleetView): string {
+  const surplusCount = foundCount - requiredCount;
+  return [
+    `${length}マスの船 ${requiredCount}隻中${Math.min(foundCount, requiredCount)}隻`,
+    surplusCount > 0 ? ` ${surplusCount}隻多い` : "",
+    violated ? " 決まりに反している" : "",
+  ].join("");
+}
+
+/**
+ * まだ見つけていない船はマスの数だけ点を並べて濃く、見つけた船は薄くして印を付ける。
+ * 一覧より多く見つけた長さには、多い数を添える。
+ */
 export function FleetPuzzleFleetList({ fleet }: FleetPuzzleFleetListProps) {
-  const cellCount = fleet.reduce(
-    (total, { length, requiredCount }) => total + length * requiredCount,
-    0,
-  );
-  const sizeClassName =
-    cellCount <= ROOMY_FLEET_CELL_COUNT ? "h-4.5" : "h-3 lg:h-4.5";
+  const { width, height } = layoutFleetList(fleet);
   return (
-    <ul
-      aria-label="船の一覧"
-      className="flex flex-wrap items-center justify-center gap-1"
-      style={seaColorStyle}
-    >
-      {fleet.map(({ length, requiredCount, foundCount, violated }) => (
-        <li
-          key={length}
-          aria-label={`${length}マスの船 ${requiredCount}隻中${Math.min(foundCount, requiredCount)}隻${violated ? " 決まりに反している" : ""}`}
-          className={cn(
-            "flex gap-1 rounded-full px-1 py-0.5",
-            violated && "shadow-[0_0_0_1.5px_var(--sea-alert)]",
-          )}
-        >
-          {Array.from({ length: requiredCount }, (_, order) => (
-            <span
-              // biome-ignore lint/suspicious/noArrayIndexKey: 同じ長さの船は入れ替わらない。
-              key={order}
-              className="flex"
+    <div className="flex h-12 w-full items-center justify-center [container-type:size]">
+      <ul
+        aria-label="船の一覧"
+        className="flex shrink-0 flex-wrap items-center justify-center"
+        style={
+          {
+            ...seaColorStyle,
+            "--fleet-list-cell": `min(100cqw / ${width}, 100cqh / ${height}, ${MAXIMUM_CELL_SIZE})`,
+            width: toLength(width),
+            columnGap: toLength(FLEET_LIST_GROUP_GAP.x),
+            rowGap: toLength(FLEET_LIST_GROUP_GAP.y),
+          } as CSSProperties
+        }
+      >
+        {fleet.map(function renderGroup(group) {
+          const { length, requiredCount, foundCount, violated } = group;
+          return (
+            <li
+              key={length}
+              aria-label={describeGroup(group)}
+              className={cn(
+                "relative flex rounded-full",
+                violated && "shadow-[0_0_0_1.5px_var(--sea-alert)]",
+              )}
+              style={{
+                gap: toLength(FLEET_LIST_SHIP_GAP),
+                padding: `${toLength(FLEET_LIST_GROUP_PADDING.y)} ${toLength(FLEET_LIST_GROUP_PADDING.x)}`,
+              }}
             >
-              {renderShip(length, order < foundCount, sizeClassName)}
-            </span>
-          ))}
-        </li>
-      ))}
-    </ul>
+              {Array.from({ length: requiredCount }, (_, order) => (
+                <span
+                  // biome-ignore lint/suspicious/noArrayIndexKey: 同じ長さの船は入れ替わらない。
+                  key={order}
+                  className="flex"
+                >
+                  {renderShip(length, order < foundCount)}
+                </span>
+              ))}
+              {foundCount > requiredCount && (
+                <span className="absolute -top-1.5 -right-2 rounded-full bg-(--sea-alert) px-1 font-bold text-(--sea-alert-ink) text-[0.625rem] leading-4 tabular-nums">
+                  +{foundCount - requiredCount}
+                </span>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
   );
 }

@@ -31,7 +31,7 @@ function describeCell({ given, mark, ship }: FleetPuzzleCellView): string {
   return [
     content,
     given === null ? "" : " 最初から",
-    ship?.violating ? " 決まりに反している" : "",
+    (ship?.violation ?? null) !== null ? " 決まりに反している" : "",
   ].join("");
 }
 

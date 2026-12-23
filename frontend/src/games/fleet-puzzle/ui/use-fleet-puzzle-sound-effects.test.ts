@@ -83,6 +83,12 @@ describe("useFleetPuzzleSoundEffects", () => {
       expect(listPlayedSounds()).toEqual([{ name: "clue-refused" }]);
     });
 
+    test("最初から見えているマスを押した知らせで、動かせない音を鳴らすこと", () => {
+      notify({ id: 1, type: "given-pressed", cellIndex: 0 });
+
+      expect(listPlayedSounds()).toEqual([{ name: "given-pressed" }]);
+    });
+
     const filledCases = [
       [2, [[0, 1]]],
       [

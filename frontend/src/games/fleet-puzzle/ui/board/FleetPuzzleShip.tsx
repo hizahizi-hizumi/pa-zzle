@@ -1,4 +1,9 @@
-import type { FleetPuzzleBoardView } from "@/games/fleet-puzzle/puzzle/board-view";
+import type { SVGProps } from "react";
+
+import type {
+  FleetPuzzleBoardView,
+  FleetPuzzleShipCellView,
+} from "@/games/fleet-puzzle/puzzle/board-view";
 import { getCellCenter } from "@/games/fleet-puzzle/ui/board/board-geometry";
 import { FleetPuzzleShipPieceShape } from "@/games/fleet-puzzle/ui/board/FleetPuzzleShipPieceShape";
 import {
@@ -12,7 +17,14 @@ type FleetPuzzleShipProps = {
   cellIndices: readonly number[];
 };
 
-const ALERT_OUTLINE_WIDTH = 0.18;
+/** 直す所がそのマスにある船は太く縁取り、どれが余分か決まらない多すぎる船は、細い破線にとどめる。 */
+const violationOutlines = {
+  misplaced: { strokeWidth: 0.18 },
+  surplus: { strokeWidth: 0.11, strokeDasharray: "0.13 0.1" },
+} as const satisfies Record<
+  Exclude<FleetPuzzleShipCellView["violation"], null>,
+  SVGProps<SVGGElement>
+>;
 
 const plankRotations = { left: 0, up: 90, right: 180, down: 270 } as const;
 
@@ -38,19 +50,19 @@ export function FleetPuzzleShip({ view, cellIndices }: FleetPuzzleShipProps) {
 
   return (
     <g data-ship="">
-      {pieces
-        .filter(({ violating }) => violating)
-        .map(({ cellIndex, piece, center }) => (
+      {pieces.map(({ cellIndex, piece, violation, center }) =>
+        violation === null ? null : (
           <g
             key={cellIndex}
-            data-violation-mark="outline"
+            data-violation-mark={violation}
             transform={`translate(${center.x} ${center.y})`}
-            className="fill-(--sea-alert) stroke-(--sea-alert)"
-            strokeWidth={ALERT_OUTLINE_WIDTH}
+            className="fill-none stroke-(--sea-alert)"
+            {...violationOutlines[violation]}
           >
             <FleetPuzzleShipPieceShape piece={piece} layer="hull" />
           </g>
-        ))}
+        ),
+      )}
       {pieces.map(({ cellIndex, piece, clear, center }) => (
         <g
           key={cellIndex}

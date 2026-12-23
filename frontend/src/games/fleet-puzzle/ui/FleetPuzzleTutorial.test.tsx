@@ -8,6 +8,7 @@ import {
 } from "@testing-library/react";
 
 import type { FleetPuzzleMarks } from "@/games/fleet-puzzle/puzzle/board";
+import { createFleetPuzzlePress } from "@/games/fleet-puzzle/puzzle/transitions";
 import {
   type FleetPuzzleTutorialRuleId,
   fleetPuzzleTutorial,
@@ -29,9 +30,9 @@ const firstStepProgress = finishTutorialIntro(
 );
 const freePlayProgress = (
   [
-    { type: "stroke", cellIndices: [0] },
-    { type: "stroke", cellIndices: [2] },
-    { type: "stroke", cellIndices: [4] },
+    { type: "stroke", stroke: createFleetPuzzlePress(0) },
+    { type: "stroke", stroke: createFleetPuzzlePress(2) },
+    { type: "stroke", stroke: createFleetPuzzlePress(4) },
     { type: "fill-line", line: { axis: "column", index: 1 } },
   ] as const
 ).reduce<Progress>(

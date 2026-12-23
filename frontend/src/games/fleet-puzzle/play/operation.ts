@@ -5,10 +5,11 @@ import type {
   FleetPuzzleMarks,
 } from "@/games/fleet-puzzle/puzzle/board";
 import { getFleetPuzzleClueState } from "@/games/fleet-puzzle/puzzle/rules";
+import type { FleetPuzzleStroke } from "@/games/fleet-puzzle/puzzle/transitions";
 
 /**
  * 盤面の反応を操作ごとに流すため、`id` は操作ごとに増やす。`cellIndices` は、その操作で変わったマス。
- * `line-rejected` は、船の数が合っていない数字を押したこと。盤面は変わらない。
+ * 盤面が変わらない操作は、船の数が合っていない数字を押した `line-rejected` と、最初から見えているマスを押した `given-pressed`。
  */
 export type FleetPuzzleOperation = { id: number } & (
   | {
@@ -21,6 +22,7 @@ export type FleetPuzzleOperation = { id: number } & (
       cellIndices: readonly number[];
     }
   | { type: "line-rejected"; line: FleetPuzzleLine }
+  | { type: "given-pressed"; cellIndex: number }
 );
 
 type FleetPuzzlePaintOperation = Extract<
@@ -44,6 +46,11 @@ function listChangedCells(
     mark === before[cellIndex] ? [] : [cellIndex],
   );
 }
+
+type FleetPuzzleStrokeMarks = Record<
+  "start" | "before" | "after",
+  FleetPuzzleMarks
+>;
 
 /** 1回の操作で変わったマスは、どれも同じ状態になる。 */
 function createPaintOperation(
@@ -69,11 +76,7 @@ function createPaintOperation(
  */
 export function createFleetPuzzleStrokeOperation(
   id: number,
-  {
-    start,
-    before,
-    after,
-  }: Record<"start" | "before" | "after", FleetPuzzleMarks>,
+  { start, before, after }: FleetPuzzleStrokeMarks,
 ): FleetPuzzleOperation | null {
   const paintedCells = new Set(listChangedCells(start, after));
   return createPaintOperation(
@@ -83,6 +86,21 @@ export function createFleetPuzzleStrokeOperation(
       paintedCells.has(cellIndex),
     ),
   );
+}
+
+/** 指を離したときの知らせ。`before` は指を離す前に見せていた盤面。 */
+export function createFleetPuzzleStrokeEndOperation(
+  id: number,
+  board: FleetPuzzleBoard,
+  { cellIndices, firstNeighborIndex }: FleetPuzzleStroke,
+  strokeMarks: FleetPuzzleStrokeMarks,
+): FleetPuzzleOperation | null {
+  const [startIndex] = cellIndices;
+  return startIndex !== undefined &&
+    firstNeighborIndex === null &&
+    board.givens[startIndex] !== null
+    ? { id, type: "given-pressed", cellIndex: startIndex }
+    : createFleetPuzzleStrokeOperation(id, strokeMarks);
 }
 
 /** 数字は合っていても、海にする空白が残っていなければ知らせない。 */

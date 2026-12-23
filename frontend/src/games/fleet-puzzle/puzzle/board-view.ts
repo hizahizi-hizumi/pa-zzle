@@ -16,13 +16,13 @@ import {
   type FleetPuzzleFleetCount,
   findFleetPuzzleRuleViolations,
   getFleetPuzzleClueState,
+  listFleetPuzzleFoundShips,
   readFleetPuzzleImpliedWater,
 } from "@/games/fleet-puzzle/puzzle/rules";
 import {
   type FleetPuzzleReadShape,
   fleetPuzzleDirections,
   listFleetPuzzleConnectedShipCells,
-  listFleetPuzzleShips,
   readFleetPuzzleShipShapes,
 } from "@/games/fleet-puzzle/puzzle/ships";
 
@@ -32,8 +32,8 @@ export type FleetPuzzleShipCellView = {
   connectedSides: readonly FleetPuzzleDirection[];
   /** 両端が決まり、一覧の船として見つかった船のマス。 */
   found: boolean;
-  /** くっつき・長すぎる船・多すぎる船のどれかに当たる船のマス。 */
-  violating: boolean;
+  /** 決まりに反している船の、反し方。`misplaced` は、くっついているか長すぎる船。`surplus` は、同じ長さが一覧より多い船。 */
+  violation: "misplaced" | "surplus" | null;
 };
 
 export type FleetPuzzleCellView = {
@@ -82,26 +82,30 @@ export function createFleetPuzzleBoardView(
     ),
   );
   const violations = findFleetPuzzleRuleViolations(board, settledMarks);
-  const violatingCells = new Set(
-    [
-      ...violations.touchingPairs,
-      ...violations.overlongRuns,
-      ...violations.surplusShips,
-    ]
+  const misplacedCells = new Set(
+    [...violations.touchingPairs, ...violations.overlongRuns]
       .flat()
       .flatMap((cellIndex) =>
         listFleetPuzzleConnectedShipCells(size, settledMarks, cellIndex),
       ),
   );
+  const surplusCells = new Set(violations.surplusShips.flat());
   const foundCells = new Set(
-    listFleetPuzzleShips(board, impliedWater)
-      .filter(({ complete }) => complete)
-      .flatMap(({ cellIndices }) => cellIndices),
+    listFleetPuzzleFoundShips(board, settledMarks).flat(),
   );
   const surplusLengths = new Set(
     violations.surplusShips.map(({ length }) => length),
   );
   const longestLength = Math.max(...board.fleet);
+
+  function getViolation(
+    cellIndex: number,
+  ): FleetPuzzleShipCellView["violation"] {
+    if (misplacedCells.has(cellIndex)) {
+      return "misplaced";
+    }
+    return surplusCells.has(cellIndex) ? "surplus" : null;
+  }
 
   function listConnectedSides(cellIndex: number): FleetPuzzleDirection[] {
     return fleetPuzzleDirections.filter(function isConnected(direction) {
@@ -124,7 +128,7 @@ export function createFleetPuzzleBoardView(
                 shape,
                 connectedSides: listConnectedSides(cellIndex),
                 found: foundCells.has(cellIndex),
-                violating: violatingCells.has(cellIndex),
+                violation: getViolation(cellIndex),
               },
       };
     }),

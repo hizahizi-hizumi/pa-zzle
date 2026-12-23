@@ -7,6 +7,7 @@ const RIPPLE_DURATION_MS = 360;
 const MIST_CLEARING_DURATION_MS = 260;
 const MIST_CLEARING_INTERVAL_MS = 28;
 const LINE_OUTLINE_DURATION_MS = 420;
+const GIVEN_LOCK_DURATION_MS = 700;
 
 const rippleKeyframes: Keyframe[] = [
   { opacity: 0.9, transform: "scale(0.7)" },
@@ -19,11 +20,18 @@ const lineOutlineKeyframes: Keyframe[] = [
   { opacity: 0.8, offset: 0.6 },
   { opacity: 0 },
 ];
-/** 動きを減らす設定では、濃さも移り変わらせずに、押した行・列の枠だけを示す。 */
+/** 動きを減らす設定では、濃さも移り変わらせずに、押した行・列の枠か、動かせないマスの錠だけを示す。 */
 const stillLineOutlineKeyframes: Keyframe[] = [
   { opacity: 0.8 },
   { opacity: 0.8 },
 ];
+const givenLockKeyframes: Keyframe[] = [
+  { opacity: 0, transform: "scale(0.7)" },
+  { opacity: 1, transform: "scale(1)", offset: 0.15 },
+  { opacity: 1, transform: "scale(1)", offset: 0.7 },
+  { opacity: 0, transform: "scale(1)" },
+];
+const stillGivenLockKeyframes: Keyframe[] = [{ opacity: 1 }, { opacity: 1 }];
 const clueShakeKeyframes: Keyframe[] = [
   { transform: "translateX(0)" },
   { transform: "translateX(-14%)" },
@@ -48,7 +56,8 @@ function animateAll(
   }
 }
 
-/** 船を置くと波紋が広がり、数字を押すと霧が数字の側から晴れ、合っていない数字を押すと数字とその行・列が揺れて光る。 */
+/** 船を置くと波紋が広がり、数字を押すと霧が数字の側から晴れ、合っていない数字を押すと数字とその行・列が揺れて光る。
+ * 最初から見えているマスを押すと、動かせないと分かる錠が浮かぶ。 */
 export function useBoardMotion(
   containerRef: RefObject<HTMLElement | null>,
   operation: FleetPuzzleOperation | null,
@@ -73,6 +82,14 @@ export function useBoardMotion(
           '[data-motion="line-outline"]',
           stillLineOutlineKeyframes,
           { duration: LINE_OUTLINE_DURATION_MS },
+        );
+      }
+      if (operation.type === "given-pressed") {
+        animateAll(
+          container,
+          '[data-motion="given-lock"]',
+          stillGivenLockKeyframes,
+          { duration: GIVEN_LOCK_DURATION_MS },
         );
       }
       return;
@@ -107,6 +124,14 @@ export function useBoardMotion(
           `[data-clue="${operation.line.axis}:${operation.line.index}"]`,
           clueShakeKeyframes,
           { duration: LINE_OUTLINE_DURATION_MS },
+        );
+        break;
+      case "given-pressed":
+        animateAll(
+          container,
+          '[data-motion="given-lock"]',
+          givenLockKeyframes,
+          { duration: GIVEN_LOCK_DURATION_MS },
         );
         break;
     }

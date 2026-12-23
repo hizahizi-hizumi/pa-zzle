@@ -1,6 +1,10 @@
 import type { FleetPuzzleProblem } from "@/games/fleet-puzzle/problem/problem";
 import { parseFleetPuzzleBoard } from "@/games/fleet-puzzle/puzzle/board";
 import {
+  createFleetPuzzlePress,
+  type FleetPuzzleStroke,
+} from "@/games/fleet-puzzle/puzzle/transitions";
+import {
   canRestartFleetPuzzleSession,
   canUndoFleetPuzzleSession,
   confirmFleetPuzzleSessionClear,
@@ -12,6 +16,10 @@ import {
   restartFleetPuzzleSession,
   undoFleetPuzzleSession,
 } from "@/games/fleet-puzzle/session/session";
+
+function drag(cellIndices: readonly number[]): FleetPuzzleStroke {
+  return { cellIndices, firstNeighborIndex: cellIndices[1] ?? null };
+}
 
 /**
  * ```
@@ -34,7 +42,11 @@ function pressCells(
 ): FleetPuzzleSession {
   return cellIndices.reduce(
     (pressed, cellIndex) =>
-      paintFleetPuzzleSessionStroke(pressed, [cellIndex], operatedAt),
+      paintFleetPuzzleSessionStroke(
+        pressed,
+        createFleetPuzzlePress(cellIndex),
+        operatedAt,
+      ),
     current,
   );
 }
@@ -54,14 +66,18 @@ describe("createFleetPuzzleSession", () => {
 
 describe("paintFleetPuzzleSessionStroke", () => {
   test("何マス塗っても、操作を1回と数えること", () => {
-    const result = paintFleetPuzzleSessionStroke(session, [3, 4, 5], 200);
+    const result = paintFleetPuzzleSessionStroke(session, drag([3, 4, 5]), 200);
 
     expect(result.puzzleState.slice(3, 6)).toEqual(["ship", "ship", "ship"]);
     expect(result.inputCount).toBe(1);
   });
 
   test("見えているマスを押しても何も記録しないこと", () => {
-    const result = paintFleetPuzzleSessionStroke(session, [0], 200);
+    const result = paintFleetPuzzleSessionStroke(
+      session,
+      createFleetPuzzlePress(0),
+      200,
+    );
 
     expect(result).toBe(session);
   });
@@ -110,7 +126,7 @@ describe("paintFleetPuzzleSessionStroke", () => {
     test("すぐクリアにすること", () => {
       const result = paintFleetPuzzleSessionStroke(
         wideSession,
-        [0, 1, 2],
+        drag([0, 1, 2]),
         5_100,
       );
 
@@ -119,15 +135,25 @@ describe("paintFleetPuzzleSessionStroke", () => {
     });
   });
 
-  describe("見えている船から1マスだけ伸ばして解けた場合", () => {
+  describe("なぞって1マスだけを船にして解けた場合", () => {
     const beforeLast = pressCells(session, [6], 200);
 
-    test("押したマスを海へ進める途中ではないので、すぐクリアにすること", () => {
-      const result = paintFleetPuzzleSessionStroke(beforeLast, [0, 1], 5_100);
+    test.each([
+      ["見えている船から伸ばす", [0, 1]],
+      ["空白から見えている船までなぞる", [1, 0]],
+    ] as const)(
+      "%s と、海へ進める途中ではないので、すぐクリアにすること",
+      (_, cellIndices) => {
+        const result = paintFleetPuzzleSessionStroke(
+          beforeLast,
+          drag(cellIndices),
+          5_100,
+        );
 
-      expect(result.status).toBe("cleared");
-      expect(result.clearedAt).toBe(5_100);
-    });
+        expect(result.status).toBe("cleared");
+        expect(result.clearedAt).toBe(5_100);
+      },
+    );
   });
 
   describe("クリアした後の場合", () => {
@@ -191,7 +217,10 @@ describe("confirmFleetPuzzleSessionClear", () => {
 describe("undoFleetPuzzleSession", () => {
   const operations = [
     ["押した1回", pressCells(session, [1], 200)],
-    ["なぞった1本", paintFleetPuzzleSessionStroke(session, [3, 4, 5], 200)],
+    [
+      "なぞった1本",
+      paintFleetPuzzleSessionStroke(session, drag([3, 4, 5]), 200),
+    ],
     [
       "数字を押した1回",
       fillFleetPuzzleSessionLineWater(session, { axis: "row", index: 1 }),

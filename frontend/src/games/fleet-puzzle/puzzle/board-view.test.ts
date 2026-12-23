@@ -18,7 +18,7 @@ function listViolatingCells(
   view: ReturnType<typeof createFleetPuzzleBoardView>,
 ) {
   return view.cells.flatMap(({ ship }, cellIndex) =>
-    ship?.violating ? [cellIndex] : [],
+    ship?.violation ? [[cellIndex, ship.violation]] : [],
   );
 }
 
@@ -36,7 +36,7 @@ describe("createFleetPuzzleBoardView", () => {
           shape: "left",
           connectedSides: ["right"],
           found: true,
-          violating: false,
+          violation: null,
         },
       },
       {
@@ -46,7 +46,7 @@ describe("createFleetPuzzleBoardView", () => {
           shape: "right",
           connectedSides: ["left"],
           found: true,
-          violating: false,
+          violation: null,
         },
       },
       { given: null, mark: null, ship: null },
@@ -88,11 +88,25 @@ describe("createFleetPuzzleBoardView", () => {
     });
   });
 
+  test("くっついた船には、両端が決まっていても見つけた印を付けないこと", () => {
+    const { cells, fleet } = createFleetPuzzleBoardView(
+      board,
+      extendedMarks.with(5, "ship"),
+    );
+
+    expect(cells[0]?.ship?.found).toBe(false);
+    expect(fleet[0]?.foundCount).toBe(0);
+  });
+
   const violationCases = [
     [
       "くっついた船",
       extendedMarks.with(5, "ship"),
-      [0, 1, 5],
+      [
+        [0, "misplaced"],
+        [1, "misplaced"],
+        [5, "misplaced"],
+      ],
       [
         [2, false],
         [1, false],
@@ -101,7 +115,11 @@ describe("createFleetPuzzleBoardView", () => {
     [
       "長すぎる船",
       extendedMarks.with(2, "ship"),
-      [0, 1, 2],
+      [
+        [0, "misplaced"],
+        [1, "misplaced"],
+        [2, "misplaced"],
+      ],
       [
         [2, true],
         [1, false],
@@ -115,7 +133,10 @@ describe("createFleetPuzzleBoardView", () => {
         .with(6, "ship")
         .with(7, "water")
         .with(8, "ship"),
-      [6, 8],
+      [
+        [6, "surplus"],
+        [8, "surplus"],
+      ],
       [
         [2, false],
         [1, true],
@@ -124,7 +145,7 @@ describe("createFleetPuzzleBoardView", () => {
   ] as const;
 
   test.each(violationCases)(
-    "%s のマスを船ごと違反とし、一覧の当たる長さにも示すこと",
+    "%s のマスに船ごと反し方を付け、一覧の当たる長さにも示すこと",
     (_, marks, violatingCells, fleet) => {
       const view = createFleetPuzzleBoardView(board, marks);
 

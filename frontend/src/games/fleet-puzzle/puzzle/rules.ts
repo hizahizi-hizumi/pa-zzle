@@ -116,12 +116,24 @@ function listLineRuns(
   return runs;
 }
 
-function listFoundShips(
+function getMaximumShipLength({ fleet }: FleetPuzzleBoard): number {
+  return Math.max(...fleet);
+}
+
+/** 両端が決まり、一覧の船として見つけた船。ほかの船とくっついた船と、長すぎる船は含めない。 */
+export function listFleetPuzzleFoundShips(
   board: FleetPuzzleBoard,
   marks: FleetPuzzleMarks,
 ): (readonly number[])[] {
+  const maximumLength = getMaximumShipLength(board);
+  const touchingCells = new Set(listTouchingPairs(board, marks).flat());
   return listFleetPuzzleShips(board, readFleetPuzzleImpliedWater(board, marks))
-    .filter(({ complete }) => complete)
+    .filter(
+      ({ cellIndices, complete }) =>
+        complete &&
+        cellIndices.length <= maximumLength &&
+        !cellIndices.some((cellIndex) => touchingCells.has(cellIndex)),
+    )
     .map(({ cellIndices }) => cellIndices);
 }
 
@@ -141,7 +153,7 @@ export function countFleetPuzzleFleet(
   board: FleetPuzzleBoard,
   marks: FleetPuzzleMarks,
 ): FleetPuzzleFleetCount[] {
-  const foundShips = listFoundShips(board, marks);
+  const foundShips = listFleetPuzzleFoundShips(board, marks);
   return [...new Set(board.fleet)].map((length) => ({
     length,
     requiredCount: countRequiredShips(board, length),
@@ -154,8 +166,8 @@ export function findFleetPuzzleRuleViolations(
   marks: FleetPuzzleMarks,
 ): FleetPuzzleRuleViolations {
   const lines = listFleetPuzzleLines(board.size);
-  const maximumLength = Math.max(...board.fleet);
-  const foundShips = listFoundShips(board, marks);
+  const maximumLength = getMaximumShipLength(board);
+  const foundShips = listFleetPuzzleFoundShips(board, marks);
 
   return {
     touchingPairs: listTouchingPairs(board, marks),

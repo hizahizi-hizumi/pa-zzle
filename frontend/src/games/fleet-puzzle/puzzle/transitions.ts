@@ -36,52 +36,79 @@ function setMarks(
       );
 }
 
-/** 見えているマスは変わらないので、そこから始めたなぞりは同じ状態を先へ伸ばす。 */
-function getStrokeMark(
-  board: FleetPuzzleBoard,
+/** 1マスを押すか、マスをまっすぐ続けて通る1回の操作。 */
+export type FleetPuzzleStroke = {
+  /** 始めのマスから今の指の位置までのマス。 */
+  cellIndices: readonly number[];
+  /** 始めのマスから最初に入った隣のマス。始めのマスを出ていなければ `null`。戻っても、折り返しても変えない。 */
+  firstNeighborIndex: number | null;
+};
+
+export function createFleetPuzzlePress(cellIndex: number): FleetPuzzleStroke {
+  return { cellIndices: [cellIndex], firstNeighborIndex: null };
+}
+
+/** 始めのマスと同じものが途切れずに続くところまで。 */
+function listStartingRun(
   marks: FleetPuzzleMarks,
-  startIndex: number,
-): FleetPuzzleMark {
-  const startMark = marks[startIndex] ?? null;
-  return board.givens[startIndex] === null
-    ? getNextFleetPuzzleMark(startMark)
-    : startMark;
+  cellIndices: readonly number[],
+): readonly number[] {
+  const startMark = marks[cellIndices[0] ?? 0];
+  const end = cellIndices.findIndex(
+    (cellIndex) => marks[cellIndex] !== startMark,
+  );
+  return end === -1 ? cellIndices : cellIndices.slice(0, end);
 }
 
 /**
- * 始めのマスを押したときと同じく1つ進め、通ったほかのマスも同じ状態にする。1マスだけなら、押すのと同じになる。
- * 置いてある船と海を壊さないよう、ほかのマスは、塗るときは空白だけ、消すときは海だけを変える。
- * 置き違えた船を1本で消せるよう、置いた船から始めたときだけは、始めのマスから途切れずに続く船も海にする。
+ * 始めのマスを出ていなければ、そのマスを1つ進める。
+ * 出ていれば、始めのマスと同じもの（空白からは船）を、通った空白へ伸ばす。
+ * 最初に入った隣のマスも自分で置いた同じものなら、置き違えたものを1本で消せるよう、途切れず続く分を空白に戻す。
  */
 export function paintFleetPuzzleStroke(
   board: FleetPuzzleBoard,
   marks: FleetPuzzleMarks,
-  cellIndices: readonly number[],
+  { cellIndices, firstNeighborIndex }: FleetPuzzleStroke,
 ): FleetPuzzleMarks {
-  const [startIndex, ...passedIndices] = cellIndices;
+  const [startIndex] = cellIndices;
   if (startIndex === undefined) {
     return marks;
   }
 
-  const strokeMark = getStrokeMark(board, marks, startIndex);
-  const replacedMark = strokeMark === null ? "water" : null;
-  const shipEnd = cellIndices.findIndex(
-    (cellIndex) => marks[cellIndex] !== "ship",
-  );
-  const startingShip = cellIndices.slice(
-    0,
-    shipEnd === -1 ? cellIndices.length : shipEnd,
-  );
-  return setMarks(
-    board,
-    marks,
-    [
-      startIndex,
-      ...startingShip,
-      ...passedIndices.filter((cellIndex) => marks[cellIndex] === replacedMark),
-    ],
-    strokeMark,
-  );
+  const startMark = marks[startIndex] ?? null;
+  if (firstNeighborIndex === null) {
+    return setMarks(
+      board,
+      marks,
+      [startIndex],
+      getNextFleetPuzzleMark(startMark),
+    );
+  }
+
+  const erases =
+    startMark !== null &&
+    marks[firstNeighborIndex] === startMark &&
+    board.givens[firstNeighborIndex] === null;
+  return erases
+    ? setMarks(board, marks, listStartingRun(marks, cellIndices), null)
+    : setMarks(
+        board,
+        marks,
+        cellIndices.filter((cellIndex) => marks[cellIndex] === null),
+        startMark ?? "ship",
+      );
+}
+
+/** 指を離す前に見せる盤面。置いてある船か海を押しただけなら、そこから伸ばす始めかもしれないので、まだ進めない。 */
+export function previewFleetPuzzleStroke(
+  board: FleetPuzzleBoard,
+  marks: FleetPuzzleMarks,
+  stroke: FleetPuzzleStroke,
+): FleetPuzzleMarks {
+  const pressesMark =
+    stroke.firstNeighborIndex === null &&
+    stroke.cellIndices.some((cellIndex) => marks[cellIndex] !== null);
+  return pressesMark ? marks : paintFleetPuzzleStroke(board, marks, stroke);
 }
 
 /** 船の数が数字と合っている行・列だけ、残りの空白を海にする。 */

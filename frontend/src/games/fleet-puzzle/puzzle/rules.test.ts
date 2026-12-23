@@ -182,9 +182,9 @@ describe("findFleetPuzzleRuleViolations", () => {
       [],
     ],
     [
-      "一覧に無い長さの船がある盤面",
-      parseMarks(["###~", "....", "....", "...."]),
-      [[0, 1, 2]],
+      "2隻のうち1隻がほかの船とくっついている盤面",
+      parseMarks(["##~.", "~~#.", "##~.", "...."]),
+      [],
     ],
   ] as const;
 
@@ -218,6 +218,11 @@ describe("countFleetPuzzleFleet", () => {
       [0, 1],
     ],
     ["端が決まらない船", ["....", "....", "....", ".#.."], [0, 0]],
+    [
+      "両端が決まっていても、くっついている船",
+      ["##~.", "~~#~", "..~.", "...."],
+      [0, 0],
+    ],
   ] as const;
   const matchedBoard = { ...board, columnClues: [1, 2, 0, 1] };
 
@@ -380,16 +385,13 @@ describe("性質", () => {
           settledLines.some(({ includes }) => includes(cell)))
       );
     }
+    const longest = Math.max(...fleet);
     const found = slots
       .filter(({ cells, shapes, ends }) => {
         const alone = shipCells.every(
           (other) =>
             cells.includes(other) ||
-            cells.every(
-              (cell) =>
-                !areAdjacent(size, cell, other) ||
-                ![1, size].includes(Math.abs(cell - other)),
-            ),
+            cells.every((cell) => !areAdjacent(size, cell, other)),
         );
         const shapesMatch = cells.every((cell, position) => {
           const given = givens[cell] ?? null;
@@ -407,6 +409,7 @@ describe("性質", () => {
             ),
         );
         return (
+          cells.length <= longest &&
           cells.every((cell) => marks[cell] === "ship") &&
           alone &&
           shapesMatch &&
@@ -418,7 +421,6 @@ describe("性質", () => {
       return ships.filter((ship) => ship.length === length).length;
     }
     const fleetShips = fleet.map((length) => ({ length }));
-    const longest = Math.max(...fleet);
     const overlongCells = slots
       .filter(
         ({ cells }) =>

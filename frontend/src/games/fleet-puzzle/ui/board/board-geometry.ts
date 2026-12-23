@@ -1,4 +1,8 @@
 import type { FleetPuzzleLine } from "@/games/fleet-puzzle/puzzle/board";
+import {
+  createFleetPuzzlePress,
+  type FleetPuzzleStroke,
+} from "@/games/fleet-puzzle/puzzle/transitions";
 
 /** 左と上の数字の帯の太さ。マス幅を 1 とする。 */
 export const CLUE_BAND_WIDTH = 0.8;
@@ -36,12 +40,11 @@ export function findBoardTarget(
 export type StraightStroke = {
   /** なぞりの向き。始めのマスから出ていない間は `null`。 */
   axis: FleetPuzzleLine["axis"] | null;
-  /** 始めのマスから指のあるマスまで。 */
-  cellIndices: readonly number[];
+  stroke: FleetPuzzleStroke;
 };
 
 export function startStraightStroke(cellIndex: number): StraightStroke {
-  return { axis: null, cellIndices: [cellIndex] };
+  return { axis: null, stroke: createFleetPuzzlePress(cellIndex) };
 }
 
 function getOvershoot(position: number, start: number): number {
@@ -51,10 +54,14 @@ function getOvershoot(position: number, start: number): number {
 /** 隣の行や列へはみ出さないよう、始めのマスを先に出た向きに固定する。始めのマスへ戻ったら、向きを決め直せる。 */
 export function extendStraightStroke(
   size: number,
-  { axis, cellIndices }: StraightStroke,
+  { axis, stroke }: StraightStroke,
   { x, y }: BoardPoint,
 ): StraightStroke {
-  const startIndex = cellIndices[0] ?? 0;
+  const startIndex = stroke.cellIndices[0] ?? 0;
+  const returnedToStart = {
+    axis: null,
+    stroke: { ...stroke, cellIndices: [startIndex] },
+  };
   const startRow = Math.floor(startIndex / size);
   const startColumn = startIndex % size;
   const horizontalOvershoot = getOvershoot(x, startColumn);
@@ -62,7 +69,7 @@ export function extendStraightStroke(
   const started =
     Math.max(horizontalOvershoot, verticalOvershoot) >= STROKE_START_INSET;
   if (axis === null && !started) {
-    return startStraightStroke(startIndex);
+    return returnedToStart;
   }
 
   const strokeAxis =
@@ -71,15 +78,18 @@ export function extendStraightStroke(
     strokeAxis === "row" ? [x, startColumn, 1] : [y, startRow, size];
   const end = Math.min(size - 1, Math.max(0, Math.floor(position)));
   if (end === start) {
-    return startStraightStroke(startIndex);
+    return returnedToStart;
   }
-  const direction = Math.sign(end - start);
+  const cellStep = Math.sign(end - start) * step;
   return {
     axis: strokeAxis,
-    cellIndices: Array.from(
-      { length: Math.abs(end - start) + 1 },
-      (_, distance) => startIndex + distance * direction * step,
-    ),
+    stroke: {
+      cellIndices: Array.from(
+        { length: Math.abs(end - start) + 1 },
+        (_, distance) => startIndex + distance * cellStep,
+      ),
+      firstNeighborIndex: stroke.firstNeighborIndex ?? startIndex + cellStep,
+    },
   };
 }
 

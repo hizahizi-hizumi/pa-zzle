@@ -4,8 +4,11 @@ import {
   parseFleetPuzzleBoard,
 } from "@/games/fleet-puzzle/puzzle/board";
 import {
+  createFleetPuzzlePress,
+  type FleetPuzzleStroke,
   fillFleetPuzzleLineWater,
   paintFleetPuzzleStroke,
+  previewFleetPuzzleStroke,
 } from "@/games/fleet-puzzle/puzzle/transitions";
 
 /**
@@ -18,6 +21,21 @@ import {
  */
 const board = parseFleetPuzzleBoard("4x4|211|1201|2101|....L..........~");
 const initialMarks = createInitialFleetPuzzleMarks(board);
+const emptyBoard = parseFleetPuzzleBoard("4x4|211|1201|2101|................");
+
+/** `#` は船、`~` は海。 */
+function parseMarks(text: string): FleetPuzzleMarks {
+  return Array.from(text, (character) => {
+    if (character === "#") {
+      return "ship";
+    }
+    return character === "~" ? "water" : null;
+  });
+}
+
+function drag(cellIndices: readonly number[]): FleetPuzzleStroke {
+  return { cellIndices, firstNeighborIndex: cellIndices[1] ?? null };
+}
 
 function listChanges(before: FleetPuzzleMarks, after: FleetPuzzleMarks) {
   return after.flatMap((mark, cellIndex) =>
@@ -37,115 +55,176 @@ describe("paintFleetPuzzleStroke", () => {
   test.each(pressCases)(
     "1マスだけなら %s に進めること",
     (_, cellIndex, expected) => {
-      const result = paintFleetPuzzleStroke(board, marks, [cellIndex]);
+      const result = paintFleetPuzzleStroke(
+        board,
+        marks,
+        createFleetPuzzlePress(cellIndex),
+      );
 
       expect(listChanges(marks, result)).toEqual([[cellIndex, expected]]);
     },
   );
 
-  const strokeCases = [
-    ["空白から始めると、空白だけを船にする", [0, 1, 2, 3], [[0, "ship"]]],
-    [
-      "置いた船から始めると、始めの船と空白を海にする",
-      [1, 5, 9, 13],
-      [
-        [1, "water"],
-        [5, "water"],
-        [9, "water"],
-        [13, "water"],
-      ],
-    ],
-    ["置いた海から始めると、海だけを空白にする", [2, 1, 0], [[2, null]]],
-    [
-      "見えている船から始めると、空白だけを船にする",
-      [4, 5, 6, 7],
-      [
-        [5, "ship"],
-        [6, "ship"],
-        [7, "ship"],
-      ],
-    ],
-    [
-      "見えている海から始めると、空白だけを海にする",
-      [15, 11, 7, 3],
-      [
-        [7, "water"],
-        [11, "water"],
-      ],
-    ],
-    [
-      "見えている船を通っても、見えている船は変えない",
-      [0, 4, 8],
-      [
-        [0, "ship"],
-        [8, "ship"],
-      ],
-    ],
-    [
-      "見えている海を通っても、見えている海は変えない",
-      [2, 3, 7, 11, 15],
-      [[2, null]],
-    ],
+  /** 空白・置いた船・置いた海と、見えている船・見えている海を、始めのマスと隣のマスの組にした1行の盤面。 */
+  const neighborCases = [
+    ["空白", "空白", "..", "..", "##"],
+    ["空白", "置いた船", "..", ".#", "##"],
+    ["空白", "置いた海", "..", ".~", "#~"],
+    ["空白", "見えている船", ".M", ".#", "##"],
+    ["空白", "見えている海", ".~", ".~", "#~"],
+    ["置いた船", "空白", "..", "#.", "##"],
+    ["置いた船", "置いた船", "..", "##", ".."],
+    ["置いた船", "置いた海", "..", "#~", "#~"],
+    ["置いた船", "見えている船", ".M", "##", "##"],
+    ["置いた船", "見えている海", ".~", "#~", "#~"],
+    ["置いた海", "空白", "..", "~.", "~~"],
+    ["置いた海", "置いた船", "..", "~#", "~#"],
+    ["置いた海", "置いた海", "..", "~~", ".."],
+    ["置いた海", "見えている船", ".M", "~#", "~#"],
+    ["置いた海", "見えている海", ".~", "~~", "~~"],
+    ["見えている船", "空白", "M.", "#.", "##"],
+    ["見えている船", "置いた船", "M.", "##", "#."],
+    ["見えている船", "置いた海", "M.", "#~", "#~"],
+    ["見えている船", "見えている船", "MM", "##", "##"],
+    ["見えている船", "見えている海", "M~", "#~", "#~"],
+    ["見えている海", "空白", "~.", "~.", "~~"],
+    ["見えている海", "置いた船", "~.", "~#", "~#"],
+    ["見えている海", "置いた海", "~.", "~~", "~."],
+    ["見えている海", "見えている船", "~M", "~#", "~#"],
+    ["見えている海", "見えている海", "~~", "~~", "~~"],
   ] as const;
 
-  test.each(strokeCases)("%s こと", (_, cellIndices, expected) => {
-    const result = paintFleetPuzzleStroke(board, marks, cellIndices);
+  test.each(neighborCases)(
+    "%s から隣の%sへなぞると、始めと同じものを伸ばすか、続く分を消すこと",
+    (_from, _to, givens, before, expected) => {
+      const pairBoard = parseFleetPuzzleBoard(`2x2|2|20|11|${givens}..`);
 
-    expect(listChanges(marks, result)).toEqual(expected);
-  });
+      const result = paintFleetPuzzleStroke(
+        pairBoard,
+        parseMarks(`${before}..`),
+        drag([0, 1]),
+      );
 
-  describe("置いた船が続いている場合", () => {
-    const connectedCases = [
-      [
-        "途切れずに続く船を海にし、空白を挟んで離れた船は残す",
-        initialMarks.with(8, "ship").with(9, "ship").with(11, "ship"),
-        [8, 9, 10, 11],
-        [
-          [8, "water"],
-          [9, "water"],
-          [10, "water"],
-        ],
-      ],
-      [
-        "見えている船を挟んで続く船も海にし、見えている船は残す",
-        initialMarks.with(0, "ship").with(8, "ship"),
-        [0, 4, 8, 12],
-        [
-          [0, "water"],
-          [8, "water"],
-          [12, "water"],
-        ],
-      ],
-    ] as const;
-
-    test.each(connectedCases)(
-      "%s こと",
-      (_, connectedMarks, cellIndices, expected) => {
-        const result = paintFleetPuzzleStroke(
-          board,
-          connectedMarks,
-          cellIndices,
-        );
-
-        expect(listChanges(connectedMarks, result)).toEqual(expected);
-      },
-    );
-  });
-
-  const unchangedCases = [
-    ["見えている船を押すこと", [4]],
-    ["見えている海を押すこと", [15]],
-    ["どのマスも通らないなぞり", []],
-  ] as const;
-
-  test.each(unchangedCases)(
-    "%s では、同じ盤面をそのまま返すこと",
-    (_, cellIndices) => {
-      const result = paintFleetPuzzleStroke(board, marks, cellIndices);
-
-      expect(result).toBe(marks);
+      expect(result).toEqual(parseMarks(`${expected}..`));
     },
   );
+
+  const strokeCases = [
+    ["空白から始めると、途中の船と海を残して空白を船にする", ".#~.", "##~#"],
+    [
+      "船から空白へ出ると、先にある船と海を残して空白を船にする",
+      "#.#~",
+      "###~",
+    ],
+    [
+      "海から空白へ出ると、先にある船と海を残して空白を海にする",
+      "~.~#",
+      "~~~#",
+    ],
+    ["船から船へ出ると、途切れず続く船だけを消す", "##.#", "...#"],
+    ["海から海へ出ると、途切れず続く海だけを消す", "~~~#", "...#"],
+  ] as const;
+
+  test.each(strokeCases)("%s こと", (_, before, expected) => {
+    const result = paintFleetPuzzleStroke(
+      emptyBoard,
+      parseMarks(`${before}............`),
+      drag([0, 1, 2, 3]),
+    );
+
+    expect(result).toEqual(parseMarks(`${expected}............`));
+  });
+
+  describe("見えている船を挟んで、置いた船が続いている場合", () => {
+    const connectedMarks = initialMarks.with(0, "ship").with(8, "ship");
+
+    test("端の船から見えている船へなぞると、何も消さずに先の空白を船にすること", () => {
+      const result = paintFleetPuzzleStroke(
+        board,
+        connectedMarks,
+        drag([0, 4, 8, 12]),
+      );
+
+      expect(listChanges(connectedMarks, result)).toEqual([[12, "ship"]]);
+    });
+  });
+
+  describe("隣へ出てから指を戻した場合", () => {
+    const placedMarks = parseMarks("##.#............");
+
+    test("伸ばしていたなら、始めのマスを変えないこと", () => {
+      const result = paintFleetPuzzleStroke(emptyBoard, placedMarks, {
+        cellIndices: [3],
+        firstNeighborIndex: 2,
+      });
+
+      expect(result).toBe(placedMarks);
+    });
+
+    test("消していたなら、始めのマスだけを消すこと", () => {
+      const result = paintFleetPuzzleStroke(emptyBoard, placedMarks, {
+        cellIndices: [0],
+        firstNeighborIndex: 1,
+      });
+
+      expect(listChanges(placedMarks, result)).toEqual([[0, null]]);
+    });
+
+    test("反対の側へ折り返しても、最初に入った隣のマスで決めたほうを続けること", () => {
+      const result = paintFleetPuzzleStroke(emptyBoard, placedMarks, {
+        cellIndices: [1, 2, 3],
+        firstNeighborIndex: 0,
+      });
+
+      expect(listChanges(placedMarks, result)).toEqual([[1, null]]);
+    });
+  });
+
+  test.each([
+    ["船", 4],
+    ["海", 15],
+  ])("見えている%sを押しても、同じ盤面をそのまま返すこと", (_, cellIndex) => {
+    const result = paintFleetPuzzleStroke(
+      board,
+      marks,
+      createFleetPuzzlePress(cellIndex),
+    );
+
+    expect(result).toBe(marks);
+  });
+});
+
+describe("previewFleetPuzzleStroke", () => {
+  const marks = initialMarks.with(1, "ship").with(2, "water");
+
+  test("空白を押している間は、船にして見せること", () => {
+    const result = previewFleetPuzzleStroke(
+      board,
+      marks,
+      createFleetPuzzlePress(0),
+    );
+
+    expect(listChanges(marks, result)).toEqual([[0, "ship"]]);
+  });
+
+  test.each([
+    ["船", 1],
+    ["海", 2],
+  ])("置いた%sを押している間は、まだ進めずに見せること", (_, cellIndex) => {
+    const result = previewFleetPuzzleStroke(
+      board,
+      marks,
+      createFleetPuzzlePress(cellIndex),
+    );
+
+    expect(result).toBe(marks);
+  });
+
+  test("置いた船から隣の空白へ出ると、伸ばした船を見せること", () => {
+    const result = previewFleetPuzzleStroke(board, marks, drag([1, 5]));
+
+    expect(listChanges(marks, result)).toEqual([[5, "ship"]]);
+  });
 });
 
 describe("fillFleetPuzzleLineWater", () => {

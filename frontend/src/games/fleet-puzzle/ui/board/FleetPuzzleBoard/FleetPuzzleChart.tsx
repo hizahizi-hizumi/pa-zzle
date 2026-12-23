@@ -10,6 +10,7 @@ import {
   getMistClearOffsetMs,
   getShipClearStep,
 } from "@/games/fleet-puzzle/ui/board/clear/clear-steps";
+import { FleetPuzzleGivenLock } from "@/games/fleet-puzzle/ui/board/FleetPuzzleBoard/FleetPuzzleGivenLock";
 import { FleetPuzzleViolationMarks } from "@/games/fleet-puzzle/ui/board/FleetPuzzleBoard/FleetPuzzleViolationMarks";
 import { FleetPuzzleShip } from "@/games/fleet-puzzle/ui/board/FleetPuzzleShip";
 import { FleetPuzzleShipPieceShape } from "@/games/fleet-puzzle/ui/board/FleetPuzzleShipPieceShape";
@@ -229,6 +230,12 @@ export function FleetPuzzleChart({
           rx={0.2}
           className="fill-none stroke-(--sea-ink) opacity-0"
           strokeWidth={0.07}
+        />
+      )}
+      {operation?.type === "given-pressed" && (
+        <FleetPuzzleGivenLock
+          key={operation.id}
+          center={getCellCenter(size, operation.cellIndex)}
         />
       )}
       {completed && (

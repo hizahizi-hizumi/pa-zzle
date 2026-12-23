@@ -6,6 +6,7 @@ import {
   parseFleetPuzzleBoard,
 } from "@/games/fleet-puzzle/puzzle/board";
 import { createFleetPuzzleBoardView } from "@/games/fleet-puzzle/puzzle/board-view";
+import { createFleetPuzzlePress } from "@/games/fleet-puzzle/puzzle/transitions";
 import { FleetPuzzleBoard } from "@/games/fleet-puzzle/ui/board/FleetPuzzleBoard";
 
 const board = parseFleetPuzzleBoard("3x3|21|201|210|L........");
@@ -72,7 +73,9 @@ describe("FleetPuzzleBoard", () => {
     test("マスを押すと、そのマスだけのなぞりを始めること", () => {
       fireEvent.pointerDown(getBoard(), pointAt(1, 1));
 
-      expect(callbacks.onTraceStroke).toHaveBeenCalledExactlyOnceWith([4]);
+      expect(callbacks.onTraceStroke).toHaveBeenCalledExactlyOnceWith(
+        createFleetPuzzlePress(4),
+      );
     });
 
     test("数字を押して離すと、その行を知らせること", () => {
@@ -96,8 +99,12 @@ describe("FleetPuzzleBoard", () => {
     test("キーボードでマスを押すと、1マスのなぞりとして終えること", () => {
       fireEvent.click(screen.getByRole("button", { name: /^2行2列/ }));
 
-      expect(callbacks.onTraceStroke).toHaveBeenCalledExactlyOnceWith([4]);
-      expect(callbacks.onEndStroke).toHaveBeenCalledExactlyOnceWith([4]);
+      expect(callbacks.onTraceStroke).toHaveBeenCalledExactlyOnceWith(
+        createFleetPuzzlePress(4),
+      );
+      expect(callbacks.onEndStroke).toHaveBeenCalledExactlyOnceWith(
+        createFleetPuzzlePress(4),
+      );
     });
 
     test("キーボードで数字を押せること", () => {
@@ -130,15 +137,18 @@ describe("FleetPuzzleBoard", () => {
     test("横へ動かすと、通ったマスまでのなぞりを知らせること", () => {
       fireEvent.pointerMove(getBoard(), pointAt(1, 2));
 
-      expect(callbacks.onTraceStroke).toHaveBeenCalledExactlyOnceWith([
-        3, 4, 5,
-      ]);
+      expect(callbacks.onTraceStroke).toHaveBeenCalledExactlyOnceWith({
+        cellIndices: [3, 4, 5],
+        firstNeighborIndex: 4,
+      });
     });
 
     test("離すと、なぞりの終わりを知らせること", () => {
       fireEvent.pointerUp(getBoard(), pointAt(1, 0));
 
-      expect(callbacks.onEndStroke).toHaveBeenCalledExactlyOnceWith([3]);
+      expect(callbacks.onEndStroke).toHaveBeenCalledExactlyOnceWith(
+        createFleetPuzzlePress(3),
+      );
       expect(callbacks.onCancelStroke).not.toHaveBeenCalled();
     });
 

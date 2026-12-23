@@ -1,11 +1,13 @@
 import {
   createFleetPuzzleLineOperation,
+  createFleetPuzzleStrokeEndOperation,
   createFleetPuzzleStrokeOperation,
 } from "@/games/fleet-puzzle/play/operation";
 import {
   createInitialFleetPuzzleMarks,
   parseFleetPuzzleBoard,
 } from "@/games/fleet-puzzle/puzzle/board";
+import { createFleetPuzzlePress } from "@/games/fleet-puzzle/puzzle/transitions";
 
 const board = parseFleetPuzzleBoard("3x3|21|201|210|L........");
 const marks = createInitialFleetPuzzleMarks(board);
@@ -38,6 +40,48 @@ describe("createFleetPuzzleStrokeOperation", () => {
     });
 
     expect(operation).toBeNull();
+  });
+});
+
+describe("createFleetPuzzleStrokeEndOperation", () => {
+  const strokeMarks = { start: marks, before: marks, after: marks };
+
+  test("見えているマスを押したなら、動かせないマスを押したことを返すこと", () => {
+    const operation = createFleetPuzzleStrokeEndOperation(
+      3,
+      board,
+      createFleetPuzzlePress(0),
+      strokeMarks,
+    );
+
+    expect(operation).toEqual({ id: 3, type: "given-pressed", cellIndex: 0 });
+  });
+
+  test("見えているマスから隣へなぞったなら、押したことにしないこと", () => {
+    const operation = createFleetPuzzleStrokeEndOperation(
+      3,
+      board,
+      { cellIndices: [0], firstNeighborIndex: 1 },
+      strokeMarks,
+    );
+
+    expect(operation).toBeNull();
+  });
+
+  test("離したときに進んだマスを知らせること", () => {
+    const start = marks.with(4, "ship");
+    const operation = createFleetPuzzleStrokeEndOperation(
+      3,
+      board,
+      createFleetPuzzlePress(4),
+      { start, before: start, after: marks.with(4, "water") },
+    );
+
+    expect(operation).toEqual({
+      id: 3,
+      type: "water-placed",
+      cellIndices: [4],
+    });
   });
 });
 
