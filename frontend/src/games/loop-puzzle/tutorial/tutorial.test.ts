@@ -310,6 +310,23 @@ describe("手順の進み方", () => {
   });
 
   test.each([
+    ["何も引いていないうちに", [], [36, 17, 13]],
+    ["1本引いた後に", [36], [17, 13]],
+  ])(
+    "最後の手順で、%s行き止まりになる辺を選ぶと、わけを言う間はその辺を選ばせる所から除くこと",
+    (_, drawnEdges, expected) => {
+      const progress = performAll([...drawnEdges, 37].map(press), atLastStep);
+      const { step } = getTutorialSituation(loopPuzzleTutorial, progress);
+
+      const selectableEdges = step
+        ? listLoopPuzzleTutorialSelectableEdges(step, progress.boardState)
+        : [];
+
+      expect(selectableEdges).toEqual(expected);
+    },
+  );
+
+  test.each([
     ["1のまわり", [13]],
     ["1のまわりと2の左", [13, 36]],
   ])(
@@ -409,6 +426,23 @@ describe("数字の線がそろったまま、小さな輪を閉じた場合", (
 });
 
 describe("findLoopPuzzleTutorialStepHint", () => {
+  describe("最後の手順で、行き止まりになる辺を選んだ場合", () => {
+    const { boardState } = performAll([press(37)], atLastStep);
+    const step = steps[4];
+
+    test("わけを残したまま、引く所を1つ示すこと", () => {
+      const hint = step && findLoopPuzzleTutorialStepHint(step, boardState);
+
+      expect(hint).toEqual({
+        edge: 36,
+        message: {
+          headline: "2の右に柵を立てても上が0と1に囲まれて行き止まりになります",
+          detail: "ここに柵を立てます",
+        },
+      });
+    });
+  });
+
   test.each([
     ["空白", [], "ここに柵を立てます"],
     ["×", [press(27), press(27)], "この×の所を杭から杭へなぞって柵に変えます"],

@@ -9,13 +9,25 @@ import {
 import { loopPuzzleTutorial } from "@/games/loop-puzzle/tutorial/tutorial";
 import { STATE_MARK_DELAY_MS } from "@/games/loop-puzzle/ui/board/state-mark-timing";
 import { LoopPuzzleTutorial } from "@/games/loop-puzzle/ui/LoopPuzzleTutorial";
-import { finishTutorialIntro, startTutorial } from "@/games/tutorial";
+import {
+  finishTutorialIntro,
+  performTutorialAction,
+  startTutorial,
+} from "@/games/tutorial";
 
 const started = finishTutorialIntro(startTutorial(loopPuzzleTutorial));
 /** 手順を全部終えて、手を離した所。 */
 const handedOver = { ...started, stepIndex: loopPuzzleTutorial.steps.length };
+const atLastStep: typeof started = {
+  ...started,
+  stepIndex: loopPuzzleTutorial.steps.length - 1,
+  earnedRuleIds: ["clue", "path", "loop"],
+};
 const completed = { ...started, phase: "completed" } as const;
 
+const IDLE_HINT_DELAY_MS = 6000;
+const deadEndHeadline =
+  "2の右に柵を立てても上が0と1に囲まれて行き止まりになります";
 const clueHeadline = "数字のまわりに数字と同じ数の柵を立てます";
 
 /** 点に合わせたフォーカスから、その向きの辺を押す。 */
@@ -29,6 +41,10 @@ function listCues(): (string | null)[] {
   return Array.from(document.querySelectorAll("[data-tutorial-cue]"), (cue) =>
     cue.getAttribute("data-tutorial-cue"),
   );
+}
+
+function countMarks(): number {
+  return listCues().filter((cue) => cue === "mark").length;
 }
 
 beforeEach(() => {
@@ -135,13 +151,79 @@ describe("LoopPuzzleTutorial", () => {
 
     test("手が止まったら、印を引く所の1つだけにし、そこに引くことを言うこと", () => {
       const before = listCues();
-      act(() => vi.advanceTimersByTime(6000));
+      act(() => vi.advanceTimersByTime(IDLE_HINT_DELAY_MS));
 
       const after = listCues();
 
       expect(before).toEqual(["mark", "mark", "mark", "mark"]);
       expect(after).toEqual(["mark", "recall"]);
       expect(screen.queryByText("ここに柵を立てます")).not.toBeNull();
+    });
+  });
+
+  describe("最後の手順で、手が止まって引く所を示している場合", () => {
+    beforeEach(() => {
+      render(
+        <LoopPuzzleTutorial
+          open
+          initialProgress={atLastStep}
+          onClose={vi.fn()}
+        />,
+      );
+      act(() => vi.advanceTimersByTime(IDLE_HINT_DELAY_MS));
+    });
+
+    test("行き止まりになる辺を選ぶと、わけを言い、その辺を除いた、選べる所のすべてに印を付けること", () => {
+      pressEdge(/^4行3列の杭/, "ArrowDown");
+
+      const headline = screen.queryByText(deadEndHeadline);
+      const markCount = countMarks();
+
+      expect(headline).not.toBeNull();
+      expect(markCount).toBe(3);
+    });
+  });
+
+  describe("最後の手順で、行き止まりになる辺を選んだ場合", () => {
+    beforeEach(() => {
+      render(
+        <LoopPuzzleTutorial
+          open
+          initialProgress={performTutorialAction(
+            loopPuzzleTutorial,
+            atLastStep,
+            { type: "cycle", edge: 37, direction: "forward" },
+          )}
+          onClose={vi.fn()}
+        />,
+      );
+    });
+
+    test("手が止まったら、わけを残したまま、引く所を1つだけ示すこと", () => {
+      act(() => vi.advanceTimersByTime(IDLE_HINT_DELAY_MS));
+
+      const headline = screen.queryByText(deadEndHeadline);
+      const detail = screen.queryByText("ここに柵を立てます");
+      const markCount = countMarks();
+
+      expect(headline).not.toBeNull();
+      expect(detail).not.toBeNull();
+      expect(markCount).toBe(1);
+    });
+
+    describe("引く所を1つだけ示す直前の場合", () => {
+      beforeEach(() => {
+        act(() => vi.advanceTimersByTime(IDLE_HINT_DELAY_MS - 1));
+      });
+
+      test("もう一度その辺を選ぶと、手が止まるまでを測り直すこと", () => {
+        pressEdge(/^4行3列の杭/, "ArrowDown");
+        act(() => vi.advanceTimersByTime(IDLE_HINT_DELAY_MS - 1));
+
+        const markCount = countMarks();
+
+        expect(markCount).toBe(3);
+      });
     });
   });
 
