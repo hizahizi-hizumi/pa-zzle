@@ -91,6 +91,11 @@ describe("isPackingPuzzlePlayRecord", () => {
     ],
     ["問題の量が無い記録", withPayload({ workload: undefined }), false],
     [
+      "問題と合わない量の記録",
+      withPayload({ workload: { ...workload, pieceCount: 9 } }),
+      false,
+    ],
+    [
       "負の経過時間",
       withPayload({ performance: { ...performance, elapsedMs: -1 } }),
       false,

@@ -41,3 +41,14 @@ export function isPackingPuzzleWorkload(
     isNonNegativeInteger(value.imaginedPlacementCount)
   );
 }
+
+export function isPackingPuzzleWorkloadOfIdentity(
+  { pieceCount, rotationCount }: PackingPuzzleWorkload,
+  identity: PackingPuzzleProblemIdentity,
+): boolean {
+  const handling = measurePackingPuzzleHandlingWorkload(identity);
+  return (
+    pieceCount === handling.pieceCount &&
+    rotationCount === handling.rotationCount
+  );
+}

@@ -4,6 +4,7 @@ import {
 } from "@/games/packing-puzzle/problem/problem";
 import {
   isPackingPuzzleWorkload,
+  isPackingPuzzleWorkloadOfIdentity,
   measurePackingPuzzleHandlingWorkload,
 } from "@/games/packing-puzzle/problem/workload";
 
@@ -42,6 +43,29 @@ describe("isPackingPuzzleWorkload", () => {
 
   test.each(cases)("%sを判定すること", (_, value, expected) => {
     const result = isPackingPuzzleWorkload(value);
+
+    expect(result).toBe(expected);
+  });
+});
+
+describe("isPackingPuzzleWorkloadOfIdentity", () => {
+  const reading = { lookaheadStepCount: 1, imaginedPlacementCount: 3 };
+  const cases = [
+    ["問題と合う量", { pieceCount: 4, rotationCount: 6, ...reading }, true],
+    [
+      "ピースの数が違う量",
+      { pieceCount: 5, rotationCount: 6, ...reading },
+      false,
+    ],
+    [
+      "回す回数が違う量",
+      { pieceCount: 4, rotationCount: 5, ...reading },
+      false,
+    ],
+  ] as const;
+
+  test.each(cases)("%sを判定すること", (_, value, expected) => {
+    const result = isPackingPuzzleWorkloadOfIdentity(value, identity);
 
     expect(result).toBe(expected);
   });

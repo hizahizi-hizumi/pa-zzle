@@ -17,6 +17,7 @@ import {
 } from "@/games/packing-puzzle/problem/problem";
 import {
   isPackingPuzzleWorkload,
+  isPackingPuzzleWorkloadOfIdentity,
   type PackingPuzzleWorkload,
 } from "@/games/packing-puzzle/problem/workload";
 import {
@@ -69,6 +70,16 @@ function isPackingPuzzlePerformance(
   );
 }
 
+function isWorkloadOfRecordedIdentity(
+  workload: PackingPuzzleWorkload,
+  identity: PackingPuzzleRecordedProblemIdentity,
+): boolean {
+  return (
+    !isCurrentPackingPuzzleProblemIdentity(identity) ||
+    isPackingPuzzleWorkloadOfIdentity(workload, identity)
+  );
+}
+
 export function isPackingPuzzlePlayRecord(
   record: PlayRecord,
 ): record is PackingPuzzlePlayRecord {
@@ -86,6 +97,7 @@ export function isPackingPuzzlePlayRecord(
     parseDifficultyLevel(difficulty) !== undefined &&
     isPackingPuzzleRecordedProblemIdentity(problemIdentity) &&
     isPackingPuzzleWorkload(workload) &&
+    isWorkloadOfRecordedIdentity(workload, problemIdentity) &&
     isPackingPuzzlePerformance(performance)
   );
 }
