@@ -1,0 +1,274 @@
+import {
+  type CSSProperties,
+  type ReactNode,
+  type PointerEvent as ReactPointerEvent,
+  useLayoutEffect,
+  useRef,
+} from "react";
+
+import { LOOP_PUZZLE_DISPLAY_NAME } from "@/games/loop-puzzle/display-name";
+import type { LoopPuzzleBoard as LoopPuzzleBoardState } from "@/games/loop-puzzle/puzzle/board";
+import type { LoopPuzzleEdgeStates } from "@/games/loop-puzzle/puzzle/edge-state";
+import type { LoopPuzzleBoardStatus } from "@/games/loop-puzzle/puzzle/rules";
+import type { LoopPuzzleCycleDirection } from "@/games/loop-puzzle/puzzle/transitions";
+import {
+  BOARD_MARGIN,
+  type BoardPoint,
+  findNearestDot,
+  findNearestEdge,
+  getEdgeCenter,
+  INPUT_REACH,
+  toBoardPoint,
+} from "@/games/loop-puzzle/ui/board/board-geometry";
+import {
+  hasLeftDot,
+  listDotsToward,
+  listTracedDots,
+  TRACE_RELEASE_ADVANCE,
+  TRACE_START_DISTANCE_PX,
+} from "@/games/loop-puzzle/ui/board/finger-trace";
+import { LoopPuzzleFigure } from "@/games/loop-puzzle/ui/board/LoopPuzzleBoard/LoopPuzzleFigure";
+import { playClothSpread } from "@/games/loop-puzzle/ui/board/play-cloth-spread";
+import {
+  type EdgeTap,
+  resolveTappedEdge,
+} from "@/games/loop-puzzle/ui/board/repeated-tap";
+import { pinBoardColorStyle } from "@/games/loop-puzzle/ui/pin-board-colors";
+
+type LoopPuzzleBoardProps = {
+  board: LoopPuzzleBoardState;
+  edgeStates: LoopPuzzleEdgeStates;
+  status: LoopPuzzleBoardStatus;
+  solved: boolean;
+  clearing: boolean;
+  interactionDisabled: boolean;
+  /** キーは辺の番号。隣の辺と重ならない大きさの正方形を、辺の中央に合わせて置く。 */
+  edgeOverlays?: ReadonlyMap<number, ReactNode>;
+  onCycleEdge: (edge: number, direction: LoopPuzzleCycleDirection) => void;
+  onBeginStroke: (dot: number) => void;
+  onMoveStroke: (dot: number) => void;
+  onEndStroke: () => void;
+  onClearAnimationComplete: () => void;
+};
+
+/** 点の間隔を 1 とした長さ。 */
+const EDGE_OVERLAY_SIDE = 0.5;
+
+type Press = {
+  pointerId: number;
+  clientX: number;
+  clientY: number;
+  /** 最後に見た指の位置。 */
+  point: BoardPoint;
+  startDot: number;
+  startEdge: number;
+  /** なぞりとみなすまでは `null`。 */
+  tracedDot: number | null;
+};
+
+function toPercent(value: number, whole: number): string {
+  return `${(value / whole) * 100}%`;
+}
+
+export function LoopPuzzleBoard({
+  board,
+  edgeStates,
+  status,
+  solved,
+  clearing,
+  interactionDisabled,
+  edgeOverlays,
+  onCycleEdge,
+  onBeginStroke,
+  onMoveStroke,
+  onEndStroke,
+  onClearAnimationComplete,
+}: LoopPuzzleBoardProps) {
+  const figureRef = useRef<SVGSVGElement>(null);
+  const pressRef = useRef<Press | null>(null);
+  const previousTapRef = useRef<EdgeTap | null>(null);
+  const width = board.columns + BOARD_MARGIN * 2;
+  const height = board.rows + BOARD_MARGIN * 2;
+  const outsideReach = INPUT_REACH - BOARD_MARGIN;
+
+  // 布の無い完成した盤面を1コマも見せないよう、描く前に演出を始める。
+  useLayoutEffect(() => {
+    if (clearing) {
+      return playClothSpread(figureRef.current, onClearAnimationComplete);
+    }
+  }, [clearing, onClearAnimationComplete]);
+
+  function readPoint(event: ReactPointerEvent<HTMLDivElement>): BoardPoint {
+    return toBoardPoint(
+      board,
+      event.currentTarget.getBoundingClientRect(),
+      event.clientX,
+      event.clientY,
+    );
+  }
+
+  function handlePointerDown(event: ReactPointerEvent<HTMLDivElement>) {
+    if (interactionDisabled || !event.isPrimary || pressRef.current !== null) {
+      return;
+    }
+    const point = readPoint(event);
+    const mouse = event.pointerType === "mouse";
+    if (
+      mouse &&
+      (event.button === 2 || (event.button === 0 && event.ctrlKey))
+    ) {
+      onCycleEdge(findNearestEdge(board, point), "backward");
+      return;
+    }
+    if (mouse && event.button !== 0) {
+      return;
+    }
+    // マウスの選択やドラッグを始めない。
+    event.preventDefault();
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+    pressRef.current = {
+      pointerId: event.pointerId,
+      clientX: event.clientX,
+      clientY: event.clientY,
+      point,
+      startDot: findNearestDot(board, point),
+      startEdge: findNearestEdge(board, point),
+      tracedDot: null,
+    };
+  }
+
+  function hasStartedTrace(
+    press: Press,
+    point: BoardPoint,
+    { clientX, clientY }: ReactPointerEvent<HTMLDivElement>,
+  ): boolean {
+    return (
+      hasLeftDot(board, press.startDot, point) &&
+      Math.hypot(clientX - press.clientX, clientY - press.clientY) >=
+        TRACE_START_DISTANCE_PX
+    );
+  }
+
+  function handlePointerMove(event: ReactPointerEvent<HTMLDivElement>) {
+    const press = pressRef.current;
+    if (press?.pointerId !== event.pointerId) {
+      return;
+    }
+    const point = readPoint(event);
+    if (press.tracedDot === null) {
+      if (!hasStartedTrace(press, point, event)) {
+        return;
+      }
+      onBeginStroke(press.startDot);
+    }
+    const current = press.tracedDot ?? press.startDot;
+    const dots = listTracedDots(board, current, press.point, point);
+    for (const dot of dots) {
+      onMoveStroke(dot);
+    }
+    pressRef.current = {
+      ...press,
+      point,
+      tracedDot: dots.at(-1) ?? current,
+    };
+  }
+
+  function finishTrace(press: Press) {
+    if (press.tracedDot === null) {
+      return;
+    }
+    for (const dot of listDotsToward(
+      board,
+      press.tracedDot,
+      press.point,
+      TRACE_RELEASE_ADVANCE,
+    )) {
+      onMoveStroke(dot);
+    }
+    onEndStroke();
+  }
+
+  function handlePointerUp(event: ReactPointerEvent<HTMLDivElement>) {
+    const press = pressRef.current;
+    if (press?.pointerId !== event.pointerId) {
+      return;
+    }
+    pressRef.current = null;
+    if (press.tracedDot !== null) {
+      finishTrace({ ...press, point: readPoint(event) });
+      return;
+    }
+    if (interactionDisabled) {
+      return;
+    }
+    const tap = {
+      edge: press.startEdge,
+      clientX: press.clientX,
+      clientY: press.clientY,
+      timeStamp: event.timeStamp,
+    };
+    const edge = resolveTappedEdge(previousTapRef.current, tap);
+    previousTapRef.current = { ...tap, edge };
+    onCycleEdge(edge, "forward");
+  }
+
+  function handlePointerInterrupted(event: ReactPointerEvent<HTMLDivElement>) {
+    if (pressRef.current?.pointerId !== event.pointerId) {
+      return;
+    }
+    const interrupted = pressRef.current;
+    pressRef.current = null;
+    if (interrupted.tracedDot !== null) {
+      onEndStroke();
+    }
+  }
+
+  return (
+    <div
+      role="group"
+      aria-label={`${LOOP_PUZZLE_DISPLAY_NAME}盤面 ${board.rows}行${board.columns}列`}
+      data-completed={solved || undefined}
+      className="relative size-full"
+      style={pinBoardColorStyle}
+    >
+      <LoopPuzzleFigure
+        ref={figureRef}
+        board={board}
+        edgeStates={edgeStates}
+        status={status}
+        solved={solved}
+      />
+      <div
+        data-board-input
+        className="absolute touch-none select-none [-webkit-touch-callout:none]"
+        style={{
+          inset: `-${toPercent(outsideReach, height)} -${toPercent(outsideReach, width)}`,
+        }}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerUp}
+        onPointerCancel={handlePointerInterrupted}
+        onLostPointerCapture={handlePointerInterrupted}
+        onContextMenu={(event) => event.preventDefault()}
+      />
+      {[...(edgeOverlays ?? [])].map(function renderOverlay([edge, overlay]) {
+        const center = getEdgeCenter(board, edge);
+        const style: CSSProperties = {
+          left: toPercent(center.x + BOARD_MARGIN, width),
+          top: toPercent(center.y + BOARD_MARGIN, height),
+          width: toPercent(EDGE_OVERLAY_SIDE, width),
+          height: toPercent(EDGE_OVERLAY_SIDE, height),
+        };
+        return (
+          <span
+            key={edge}
+            className="pointer-events-none absolute -translate-1/2"
+            style={style}
+          >
+            {overlay}
+          </span>
+        );
+      })}
+    </div>
+  );
+}

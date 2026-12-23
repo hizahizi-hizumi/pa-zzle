@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="ループパズル">
+<style>@media (prefers-reduced-motion: no-preference){[data-pictogram-motion="play"] .pz-loop-puzzle-string{animation:pz-loop-puzzle-string 5000ms linear infinite}[data-pictogram-motion="play"] .pz-loop-puzzle-cloth{animation:pz-loop-puzzle-cloth 5000ms linear infinite}}@keyframes pz-loop-puzzle-string{0%{stroke-dashoffset:288}50%{stroke-dashoffset:0}100%{stroke-dashoffset:0}}@keyframes pz-loop-puzzle-cloth{0%{opacity:0}50%{opacity:0}62%{opacity:1}100%{opacity:1}}</style>
+<rect x="10" y="10" width="100" height="100" rx="4" fill="#4b382b"/>
+<path class="pz-loop-puzzle-cloth" fill="#2f8a7d" d="M24 24H96V60H60V96H24Z"/>
+<g fill="#d8c4a4"><circle cx="24" cy="24" r="5"/><circle cx="60" cy="24" r="5"/><circle cx="96" cy="24" r="5"/><circle cx="24" cy="60" r="5"/><circle cx="60" cy="60" r="5"/><circle cx="96" cy="60" r="5"/><circle cx="24" cy="96" r="5"/><circle cx="60" cy="96" r="5"/><circle cx="96" cy="96" r="5"/></g>
+<path class="pz-loop-puzzle-string" fill="none" stroke="#ffc44d" stroke-width="9" stroke-linejoin="round" stroke-dasharray="288" d="M24 24H96V60H60V96H24Z"/>
+</svg>

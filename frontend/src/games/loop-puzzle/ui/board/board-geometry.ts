@@ -1,0 +1,106 @@
+import {
+  countLoopPuzzleEdges,
+  getLoopPuzzleDotAt,
+  getLoopPuzzleDotPosition,
+  getLoopPuzzleEdgeDots,
+  type LoopPuzzleGrid,
+} from "@/games/loop-puzzle/puzzle/grid";
+
+/** 左上の点を原点に、点の間隔を 1 とした座標。 */
+export type BoardPoint = { x: number; y: number };
+
+/** 盤面の絵で、点のまわりに空ける余白。 */
+export const BOARD_MARGIN = 0.3;
+
+export function getBoardAspectRatio({ columns, rows }: LoopPuzzleGrid): number {
+  return (columns + BOARD_MARGIN * 2) / (rows + BOARD_MARGIN * 2);
+}
+
+/** 端の辺を外側から押しても受けるよう、押せる範囲を端の点から広げる幅。 */
+export const INPUT_REACH = 0.5;
+
+export function getDotPoint(grid: LoopPuzzleGrid, dot: number): BoardPoint {
+  const { row, column } = getLoopPuzzleDotPosition(grid, dot);
+  return { x: column, y: row };
+}
+
+export function getEdgeCenter(grid: LoopPuzzleGrid, edge: number): BoardPoint {
+  const [from, to] = getLoopPuzzleEdgeDots(grid, edge);
+  const start = getDotPoint(grid, from);
+  const end = getDotPoint(grid, to);
+  return { x: (start.x + end.x) / 2, y: (start.y + end.y) / 2 };
+}
+
+export function getCellCenter(
+  { columns }: LoopPuzzleGrid,
+  cell: number,
+): BoardPoint {
+  return { x: (cell % columns) + 0.5, y: Math.floor(cell / columns) + 0.5 };
+}
+
+type InputFrame = Pick<DOMRect, "left" | "top" | "width" | "height">;
+
+/** `frame` は、盤面の押せる範囲（端の点から `INPUT_REACH` だけ外側まで）の外接矩形。 */
+export function toBoardPoint(
+  { columns, rows }: LoopPuzzleGrid,
+  frame: InputFrame,
+  clientX: number,
+  clientY: number,
+): BoardPoint {
+  return {
+    x:
+      ((clientX - frame.left) / frame.width) * (columns + INPUT_REACH * 2) -
+      INPUT_REACH,
+    y:
+      ((clientY - frame.top) / frame.height) * (rows + INPUT_REACH * 2) -
+      INPUT_REACH,
+  };
+}
+
+function clamp(value: number, minimum: number, maximum: number): number {
+  return Math.min(Math.max(value, minimum), maximum);
+}
+
+export function clampToDots(
+  { columns, rows }: LoopPuzzleGrid,
+  { x, y }: BoardPoint,
+): BoardPoint {
+  return { x: clamp(x, 0, columns), y: clamp(y, 0, rows) };
+}
+
+export function findNearestDot(
+  grid: LoopPuzzleGrid,
+  point: BoardPoint,
+): number {
+  const { x, y } = clampToDots(grid, point);
+  return (
+    getLoopPuzzleDotAt(grid, { row: Math.round(y), column: Math.round(x) }) ?? 0
+  );
+}
+
+function getDistanceToEdge(
+  grid: LoopPuzzleGrid,
+  edge: number,
+  { x, y }: BoardPoint,
+): number {
+  const [from, to] = getLoopPuzzleEdgeDots(grid, edge);
+  const start = getDotPoint(grid, from);
+  const end = getDotPoint(grid, to);
+  return Math.hypot(x - clamp(x, start.x, end.x), y - clamp(y, start.y, end.y));
+}
+
+export function findNearestEdge(
+  grid: LoopPuzzleGrid,
+  point: BoardPoint,
+): number {
+  let nearestEdge = 0;
+  let nearestDistance = Number.POSITIVE_INFINITY;
+  for (let edge = 0; edge < countLoopPuzzleEdges(grid); edge += 1) {
+    const distance = getDistanceToEdge(grid, edge, point);
+    if (distance < nearestDistance) {
+      nearestEdge = edge;
+      nearestDistance = distance;
+    }
+  }
+  return nearestEdge;
+}

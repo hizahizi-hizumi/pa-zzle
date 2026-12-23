@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="ループパズル">
+  <path fill="var(--game-pictogram-soft)" d="M24 24H96V60H60V96H24Z"/>
+  <path fill="none" stroke="var(--game-pictogram-strong)" stroke-width="9" stroke-linejoin="round" d="M24 24H96V60H60V96H24Z"/>
+  <g fill="var(--game-pictogram-strong)"><circle cx="60" cy="24" r="8"/><circle cx="24" cy="24" r="8"/><circle cx="96" cy="24" r="8"/><circle cx="24" cy="60" r="8"/><circle cx="60" cy="60" r="8"/><circle cx="96" cy="60" r="8"/><circle cx="24" cy="96" r="8"/><circle cx="60" cy="96" r="8"/><circle cx="96" cy="96" r="8"/></g>
+</svg>

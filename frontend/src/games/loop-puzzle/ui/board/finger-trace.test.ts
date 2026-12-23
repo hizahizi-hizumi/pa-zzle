@@ -1,0 +1,62 @@
+import {
+  hasLeftDot,
+  listDotsToward,
+  listTracedDots,
+  TRACE_ADVANCE,
+  TRACE_RELEASE_ADVANCE,
+} from "@/games/loop-puzzle/ui/board/finger-trace";
+
+/** 点は1段に4つずつ、左上から 0〜11。 */
+const grid = { columns: 3, rows: 2 };
+
+describe("listDotsToward", () => {
+  test.each([
+    ["隣の点の手前", { x: 0.6, y: 0 }, TRACE_ADVANCE, []],
+    ["隣の点へ移る所", { x: 0.66, y: 0 }, TRACE_ADVANCE, [1]],
+    ["離したときに移る所", { x: 0.51, y: 0 }, TRACE_RELEASE_ADVANCE, [1]],
+    [
+      "離したときの、2点のちょうど間",
+      { x: 0.5, y: 0 },
+      TRACE_RELEASE_ADVANCE,
+      [],
+    ],
+    ["横より縦へ大きく動いた所", { x: 0.6, y: 0.7 }, TRACE_ADVANCE, [4]],
+    ["2つ先の点", { x: 2, y: 0 }, TRACE_ADVANCE, [1, 2]],
+    ["盤の外", { x: 0, y: -0.9 }, TRACE_ADVANCE, []],
+  ])("%s まで動いたときに進む点を返すこと", (_, point, advance, expected) => {
+    const dots = listDotsToward(grid, 0, point, advance);
+
+    expect(dots).toEqual(expected);
+  });
+});
+
+describe("listTracedDots", () => {
+  test("1回で遠くへ動いても、間の点を順に通ること", () => {
+    const dots = listTracedDots(grid, 0, { x: 0, y: 0 }, { x: 3, y: 0 });
+
+    expect(dots).toEqual([1, 2, 3]);
+  });
+
+  test("盤の外へはみ出したまま動いても、端の点をたどること", () => {
+    const dots = listTracedDots(grid, 0, { x: 0, y: -0.4 }, { x: 2, y: -0.9 });
+
+    expect(dots).toEqual([1, 2]);
+  });
+
+  test("来た道を戻ると、前の点へ戻ること", () => {
+    const dots = listTracedDots(grid, 2, { x: 2, y: 0 }, { x: 1.2, y: 0 });
+
+    expect(dots).toEqual([1]);
+  });
+});
+
+describe("hasLeftDot", () => {
+  test.each([
+    ["点の近く", { x: 0.4, y: 0.5 }, false],
+    ["点から離れた所", { x: 0.1, y: 0.7 }, true],
+  ])("%s を判定すること", (_, point, expected) => {
+    const left = hasLeftDot(grid, 0, point);
+
+    expect(left).toBe(expected);
+  });
+});
