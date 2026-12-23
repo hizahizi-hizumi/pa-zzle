@@ -10,21 +10,25 @@ function createFleet(requiredCounts: Readonly<Record<number, number>>) {
 }
 
 describe("layoutFleetList", () => {
-  test("船の少ない一覧は、1段に並べること", () => {
-    const { width, height } = layoutFleetList(
-      createFleet({ 1: 3, 2: 2, 3: 1 }),
-    );
+  test("1段の幅は、すべての船を並べた幅にすること", () => {
+    const { single } = layoutFleetList(createFleet({ 1: 3, 2: 2, 3: 1 }));
 
-    expect(height).toBeCloseTo(1.42);
-    expect(width).toBeCloseTo(13.2);
+    expect(single.height).toBeCloseTo(1.42);
+    expect(single.width).toBeCloseTo(13.2);
   });
 
-  test("船の多い一覧は、長い2種類とほかに分けた2段の、長いほうの幅で並べること", () => {
-    const { width, height } = layoutFleetList(
+  test("2段の幅は、長いほうの段がいちばん短くなる分け方の幅にすること", () => {
+    const { double } = layoutFleetList(
       createFleet({ 1: 3, 2: 3, 3: 2, 4: 1, 5: 1 }),
     );
 
-    expect(height).toBeCloseTo(2.96);
-    expect(width).toBeCloseTo(17.7);
+    expect(double.height).toBeCloseTo(2.96);
+    expect(double.width).toBeCloseTo(17.7);
+  });
+
+  test("船の長さが1種類なら、2段でも分けずに1段と同じ幅にすること", () => {
+    const { single, double } = layoutFleetList(createFleet({ 2: 2 }));
+
+    expect(double.width).toBe(single.width);
   });
 });

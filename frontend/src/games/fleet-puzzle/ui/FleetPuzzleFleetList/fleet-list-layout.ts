@@ -9,10 +9,9 @@ export const FLEET_LIST_GROUP_GAP = { x: 0.3, y: 0.12 } as const;
 /** 折り返しが端数で早まらない余り。 */
 const WRAP_SLACK = 0.05;
 
-/** 一覧の帯の幅と高さの比。いちばん狭い端末のもの。 */
-const BAND_ASPECT_RATIO = 343 / 48;
+export type FleetListRows = { width: number; height: number };
 
-export type FleetListLayout = { width: number; height: number };
+export type FleetListLayout = { single: FleetListRows; double: FleetListRows };
 
 type FleetGroup = Pick<FleetPuzzleFleetView, "length" | "requiredCount">;
 
@@ -36,12 +35,9 @@ function getHeight(rowCount: number): number {
   );
 }
 
-function getCellSize({ width, height }: FleetListLayout): number {
-  return Math.min(BAND_ASPECT_RATIO / width, 1 / height);
-}
-
-/** 同じ長さの船を分けずに1段か2段に並べ、船が大きく描けるほうの、帯に収める幅と高さを返す。 */
+/** 同じ長さの船を分けずに1段と2段に並べたときの、折り返しが起きない幅と高さ。 */
 export function layoutFleetList(fleet: readonly FleetGroup[]): FleetListLayout {
+  const singleWidth = getRowWidth(fleet);
   const splitWidths = fleet
     .slice(1)
     .map((_, index) =>
@@ -50,15 +46,11 @@ export function layoutFleetList(fleet: readonly FleetGroup[]): FleetListLayout {
         getRowWidth(fleet.slice(index + 1)),
       ),
     );
-  const singleRow = {
-    width: getRowWidth(fleet) + WRAP_SLACK,
-    height: getHeight(1),
+  return {
+    single: { width: singleWidth + WRAP_SLACK, height: getHeight(1) },
+    double: {
+      width: Math.min(singleWidth, ...splitWidths) + WRAP_SLACK,
+      height: getHeight(2),
+    },
   };
-  const doubleRow = {
-    width: Math.min(...splitWidths) + WRAP_SLACK,
-    height: getHeight(2),
-  };
-  return getCellSize(doubleRow) > getCellSize(singleRow)
-    ? doubleRow
-    : singleRow;
 }

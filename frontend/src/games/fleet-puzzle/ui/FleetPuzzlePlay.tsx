@@ -149,7 +149,7 @@ export function FleetPuzzlePlay({
           </FleetPuzzleClearAnimation>
         </div>
       </main>
-      <footer className="flex h-28 shrink-0 flex-col items-center justify-between px-4 pb-2">
+      <footer className="flex h-34 shrink-0 flex-col items-center justify-between px-4 pb-2">
         <FleetPuzzleFleetList fleet={view.fleet} />
         <div className="flex h-14 items-center">
           <UndoButton disabled={!canUndo} onUndo={onUndo} />

@@ -6,6 +6,8 @@ import {
   FLEET_LIST_GROUP_PADDING,
   FLEET_LIST_SHIP_GAP,
   FLEET_LIST_SHIP_HEIGHT,
+  type FleetListLayout,
+  type FleetListRows,
   layoutFleetList,
 } from "@/games/fleet-puzzle/ui/FleetPuzzleFleetList/fleet-list-layout";
 import { seaColorStyle } from "@/games/fleet-puzzle/ui/sea-colors";
@@ -23,6 +25,17 @@ const TAPER_LENGTH = 0.68;
 
 function toLength(cells: number): string {
   return `calc(var(--fleet-list-cell) * ${cells})`;
+}
+
+/** 帯に収まる1マスの幅。 */
+function getFittingCell({ width, height }: FleetListRows): string {
+  return `min(100cqw / ${width}, 100cqh / ${height}, ${MAXIMUM_CELL_SIZE})`;
+}
+
+/** 1段で帯に収まるなら1段の幅、収まらなければ2段の幅。CSS の長さは比べて選べないので、余りの有無を大きく伸ばして切り替える。 */
+function getListWidth({ single, double }: FleetListLayout): string {
+  const spare = `(100cqw - ${toLength(single.width)} + 0.5px) * 9999`;
+  return `calc(${toLength(double.width)} + clamp(0px, ${spare}, ${toLength(single.width - double.width)}))`;
 }
 
 function getSilhouettePath(length: number): string {
@@ -99,11 +112,12 @@ function describeGroup({
 }
 
 /**
+ * 1段と2段のうち、船が大きく描けるほうで並べる。
  * まだ見つけていない船はマスの数だけ点を並べて濃く、見つけた船は薄くして印を付ける。
  * 一覧より多く見つけた長さには、多い数を添える。
  */
 export function FleetPuzzleFleetList({ fleet }: FleetPuzzleFleetListProps) {
-  const { width, height } = layoutFleetList(fleet);
+  const layout = layoutFleetList(fleet);
   return (
     <div className="flex h-12 w-full items-center justify-center [container-type:size]">
       <ul
@@ -112,8 +126,8 @@ export function FleetPuzzleFleetList({ fleet }: FleetPuzzleFleetListProps) {
         style={
           {
             ...seaColorStyle,
-            "--fleet-list-cell": `min(100cqw / ${width}, 100cqh / ${height}, ${MAXIMUM_CELL_SIZE})`,
-            width: toLength(width),
+            "--fleet-list-cell": `max(${getFittingCell(layout.single)}, ${getFittingCell(layout.double)})`,
+            width: getListWidth(layout),
             columnGap: toLength(FLEET_LIST_GROUP_GAP.x),
             rowGap: toLength(FLEET_LIST_GROUP_GAP.y),
           } as CSSProperties
