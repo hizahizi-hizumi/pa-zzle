@@ -1,6 +1,9 @@
 import { cleanup, render } from "@testing-library/react";
 
-import { TutorialCue } from "@/components/TutorialCue";
+import {
+  TUTORIAL_CUE_HAND_ATTRIBUTE,
+  TutorialCue,
+} from "@/components/TutorialCue";
 
 afterEach(cleanup);
 
@@ -138,6 +141,32 @@ describe("TutorialCue", () => {
 
       expect(pointer).toBeDefined();
       expect(ripple).toBeNull();
+    });
+  });
+
+  describe("滑る長さを渡した指さしの場合", () => {
+    beforeEach(() => {
+      render(
+        <TutorialCue
+          kind="pointer"
+          recallId={null}
+          swipe="up"
+          swipeDistance="5rem"
+        />,
+      );
+    });
+
+    test("指に、その向きへその長さだけ滑る量を持たせること", () => {
+      const hand = document.querySelector<HTMLElement>(
+        `[${TUTORIAL_CUE_HAND_ATTRIBUTE}]`,
+      );
+
+      expect(hand?.style.getPropertyValue("--tutorial-swipe-x")).toBe(
+        "calc(5rem * 0)",
+      );
+      expect(hand?.style.getPropertyValue("--tutorial-swipe-y")).toBe(
+        "calc(5rem * -1)",
+      );
     });
   });
 

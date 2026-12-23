@@ -1,5 +1,5 @@
 import { Check, Pointer } from "lucide-react";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -14,6 +14,8 @@ type TutorialCueKindProps =
       recallId: number | null;
       placement?: "below" | "center";
       swipe?: TutorialCueSwipeDirection;
+      /** 滑る長さ（CSS の長さ）。着く所の印まで届かせるときに渡す。動きを減らす設定では、始める所を指したままにする。 */
+      swipeDistance?: string;
       outlined?: boolean;
     }
   | { kind: "acknowledgement"; id: number }
@@ -41,6 +43,27 @@ const swipeClassNames = {
   left: "[--tutorial-swipe-x:-2.25rem] motion-reduce:-translate-x-9",
   right: "[--tutorial-swipe-x:2.25rem] motion-reduce:translate-x-9",
 } as const satisfies Record<TutorialCueSwipeDirection, string>;
+
+const swipeUnits = {
+  up: { x: 0, y: -1 },
+  down: { x: 0, y: 1 },
+  left: { x: -1, y: 0 },
+  right: { x: 1, y: 0 },
+} as const satisfies Record<
+  TutorialCueSwipeDirection,
+  { x: number; y: number }
+>;
+
+function createSwipeStyle(
+  direction: TutorialCueSwipeDirection,
+  distance: string,
+): CSSProperties {
+  const { x, y } = swipeUnits[direction];
+  return {
+    "--tutorial-swipe-x": `calc(${distance} * ${x})`,
+    "--tutorial-swipe-y": `calc(${distance} * ${y})`,
+  } as CSSProperties;
+}
 
 export function TutorialCue({ ground = "theme", ...props }: TutorialCueProps) {
   const cue = renderCue(props);
@@ -117,9 +140,17 @@ function renderCue(props: TutorialCueKindProps): ReactNode {
                 className={cn(
                   "flex size-8 motion-reduce:animate-none",
                   props.swipe
-                    ? ["animate-tutorial-swipe", swipeClassNames[props.swipe]]
+                    ? "animate-tutorial-swipe"
                     : "animate-tutorial-tap",
+                  props.swipe &&
+                    props.swipeDistance === undefined &&
+                    swipeClassNames[props.swipe],
                 )}
+                style={
+                  props.swipe && props.swipeDistance !== undefined
+                    ? createSwipeStyle(props.swipe, props.swipeDistance)
+                    : undefined
+                }
               >
                 {/* 中央の丸い波紋は、盤面の丸いタイルなどに見えるため出さない。 */}
                 {props.placement !== "center" && !props.swipe && (
