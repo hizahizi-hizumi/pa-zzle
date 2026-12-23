@@ -30,11 +30,11 @@ const fadingMarkKeyframes: Keyframe[] = [
   { opacity: 0.85, offset: 0.4 },
   { opacity: 0 },
 ];
-/** ボタンの外へ広がる輪で、押し返したことを見せる。 */
+/** ボタンの外へ広がる輪で、押し返したことを見せる。布の縁を越えないよう、輪の大きさまでで止める。 */
 const spreadingRingKeyframes: Keyframe[] = [
   { opacity: 0.9, transform: "scale(0.45)" },
-  { opacity: 0.9, transform: "scale(1)", offset: 0.55 },
-  { opacity: 0, transform: "scale(1.08)" },
+  { opacity: 0.9, transform: "scale(0.94)", offset: 0.55 },
+  { opacity: 0, transform: "scale(1)" },
 ];
 
 const TIGHTEN_MS = 300;
