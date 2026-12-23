@@ -118,10 +118,14 @@ describe("useSkyscrapersPlay", () => {
     });
 
     test("外の数字の所から見始めること", () => {
-      act(() => result.current.viewFrom({ side: "left", index: 0 }));
-      const { clues } = result.current.city;
+      const { viewpoint } = result.current.city.clues[0]!;
 
-      expect(clues.filter(({ viewed }) => viewed)).toHaveLength(1);
+      act(() => result.current.viewFrom(viewpoint));
+      const viewedClues = result.current.city.clues.filter(
+        ({ viewed }) => viewed,
+      );
+
+      expect(viewedClues.map((clue) => clue.viewpoint)).toEqual([viewpoint]);
     });
   });
 
