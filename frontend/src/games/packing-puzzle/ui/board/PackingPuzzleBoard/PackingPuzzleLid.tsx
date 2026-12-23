@@ -21,8 +21,6 @@ type PackingPuzzleLidProps = {
   layout: BoardLayout;
   /** `false` なら、閉まる動きを見せずに閉まった姿で描く。 */
   closing: boolean;
-  /** 閉まる動きを始める高さ。`low` は、すぐ上に文があるとき、文に重ならない高さから始める。 */
-  descent: "high" | "low";
 };
 
 const printedCookieShape = createPackingPuzzleShape([
@@ -36,10 +34,9 @@ const LID_LIP_CELLS = 0.1;
 const SPARKLE_MS = 520;
 const SPARKLE_STAGGER_MS = 70;
 
-const raisedLidTransforms = {
-  high: "translate(9%, -26%) rotate(-7deg) scale(1.14)",
-  low: "translate(3%, -3%) rotate(-2deg) scale(1.02)",
-} as const satisfies Record<PackingPuzzleLidProps["descent"], string>;
+/** 降り始めの姿。枠のすぐ上にある題名や文、画面の端に掛からない範囲で、浮いて傾ける。 */
+const RAISED_LID_TRANSFORM =
+  "translate(min(2.5%, 8px), max(-2%, -8px)) rotate(-1.2deg) scale(1.012)";
 const seatKeyframes: Keyframe[] = [
   { transform: "none" },
   { transform: "scale(0.982)", offset: 0.4 },
@@ -59,7 +56,6 @@ export function PackingPuzzleLid({
   frame,
   layout,
   closing,
-  descent,
 }: PackingPuzzleLidProps) {
   const lidRef = useRef<SVGGElement>(null);
   const sparklesRef = useRef<SVGGElement>(null);
@@ -83,7 +79,7 @@ export function PackingPuzzleLid({
       lid.animate(
         [
           {
-            transform: raisedLidTransforms[descent],
+            transform: RAISED_LID_TRANSFORM,
             opacity: 0,
             easing: MOTION_EASING.exit,
           },
@@ -111,7 +107,7 @@ export function PackingPuzzleLid({
         animation.cancel();
       }
     };
-  }, [closing, descent]);
+  }, [closing]);
 
   const sparkles = [
     { x: width * 0.1, y: height * 0.12, size: 0.9 },

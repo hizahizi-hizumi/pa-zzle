@@ -263,7 +263,6 @@ export function PackingPuzzleBoard({
           frame={board.frame}
           layout={layout}
           closing={lid === "closing"}
-          descent={embedded ? "low" : "high"}
         />
       )}
     </div>
