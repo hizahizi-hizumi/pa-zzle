@@ -122,12 +122,23 @@ describe("useMake24Play", () => {
       expect(result.current.selection).toEqual({
         cardIndex: 1,
         operator: null,
+        automatic: true,
       });
       expect(result.current.operation).toMatchObject({
         type: "combined",
         firstIndex: 2,
         secondIndex: 1,
       });
+    });
+
+    test("計算の後、できた札を押すと選んだままで、もう一度押すと外れること", () => {
+      act(() => result.current.pressCard(1));
+      act(() => result.current.pressCard(1));
+      const kept = result.current.selection;
+      act(() => result.current.pressCard(1));
+
+      expect(kept).toEqual({ cardIndex: 1, operator: null });
+      expect(result.current.selection).toBeNull();
     });
 
     test("記号を押すと、選んでいる記号を替えること", () => {
@@ -220,7 +231,17 @@ describe("useMake24Play", () => {
       expect(result.current.selection).toEqual({
         cardIndex: 0,
         operator: null,
+        automatic: true,
       });
+    });
+
+    test("待ったの後、選ばれた札から押し直しても、続けて記号と別の札で合わせられること", () => {
+      act(() => result.current.undo());
+      act(() => result.current.pressCard(0));
+      act(() => result.current.pressOperator("add"));
+      act(() => result.current.pressCard(1));
+
+      expect(readValues(result.current)).toEqual([null, 4, null, 10]);
     });
 
     test("盤面を戻すで最初の4枚に戻し、選びを外すこと", () => {

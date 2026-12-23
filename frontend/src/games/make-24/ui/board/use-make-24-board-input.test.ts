@@ -44,6 +44,16 @@ describe("useMake24BoardInput", () => {
       });
     });
 
+    test("合わせてできた札を押しても、選んだままにすること", () => {
+      act(() => result.current.pressCard(0));
+      act(() => result.current.pressCard(0));
+
+      expect(result.current.selection).toEqual({
+        cardIndex: 0,
+        operator: null,
+      });
+    });
+
     test("0の札を押すと、選びを残して0で割れないと知らせること", () => {
       act(() => result.current.pressCard(3));
 

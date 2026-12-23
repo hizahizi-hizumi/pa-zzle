@@ -26,6 +26,16 @@ describe("pressMake24Card", () => {
       { cardIndex: 0, operator: null },
     ],
     [
+      "押して選んだ札をもう一度押すと、選びを外す",
+      { cardIndex: 0, operator: null },
+      null,
+    ],
+    [
+      "自動で選ばれた札を押すと、押して選んだ札として選んだままにする",
+      { cardIndex: 0, operator: null, automatic: true },
+      { cardIndex: 0, operator: null },
+    ],
+    [
       "選んでいる札をもう一度押すと、選んだ記号ごと外す",
       { cardIndex: 0, operator: "add" },
       null,
@@ -88,6 +98,19 @@ describe("pressMake24Operator", () => {
     });
   });
 
+  test("自動で選ばれた札に記号を選ぶと、押して選んだ札と同じ扱いにすること", () => {
+    const press = pressMake24Operator(
+      cards,
+      { cardIndex: 1, operator: null, automatic: true },
+      "divide",
+    );
+
+    expect(press).toEqual({
+      type: "select",
+      selection: { cardIndex: 1, operator: "divide" },
+    });
+  });
+
   const refusedCases = [
     ["札が残っていて何も選んでいない", cards, "card-missing"],
     ["札が最後の1枚の", lastCard, "last-card"],
@@ -104,10 +127,14 @@ describe("pressMake24Operator", () => {
 });
 
 describe("selectCombinedMake24Card", () => {
-  test("ほかの札が残っていれば、できた札を選ぶこと", () => {
+  test("ほかの札が残っていれば、できた札を自動で選ぶこと", () => {
     const selection = selectCombinedMake24Card(cards, 2);
 
-    expect(selection).toEqual({ cardIndex: 2, operator: null });
+    expect(selection).toEqual({
+      cardIndex: 2,
+      operator: null,
+      automatic: true,
+    });
   });
 
   test("最後の1枚になったら、何も選ばないこと", () => {
