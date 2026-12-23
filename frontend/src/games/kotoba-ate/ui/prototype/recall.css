@@ -8,8 +8,8 @@
   --ink: #1b1d21;
   --exact: #1f6fd6;
   --float: #f3a23c;
-  --faint: #a3a39d;
-  --line: #cfcfc8;
+  --faint: #7f7f79;
+  --line: #9a9a93;
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -163,10 +163,9 @@
 }
 .rc-under {
   position: absolute;
-  top: 0;
-  right: 6%;
-  font-size: 0.26em;
-  color: var(--exact);
+  top: -0.62em;
+  font-size: 0.28em;
+  color: #1a5fba;
 }
 .rc-status {
   height: min(8cqh, 34px);
@@ -323,6 +322,7 @@
 }
 @keyframes rc-gather {
   from {
+    color: var(--exact);
     font-size: 0.86em;
     letter-spacing: 0.3em;
     transform: translateY(0.9em);
@@ -356,7 +356,7 @@
     color: var(--ink);
   }
   .rc-keys [class*="text-[#7d828a]"] {
-    color: #9c9c96;
+    color: #7f7f79;
   }
   .rc-keys [data-ka-tone="edit"] {
     background: #d3d0c5;
@@ -376,12 +376,6 @@
   }
 }
 
-.rc-note,
-.rc-trace > span {
-  transition:
-    height 0.3s,
-    font-size 0.3s;
-}
 .rc-flood {
   position: absolute;
   left: 50%;
@@ -394,7 +388,7 @@
   transform: scale(90);
   animation: rc-flood 0.55s cubic-bezier(0.6, 0, 0.3, 1);
 }
-.rc-answer > * {
+.rc-answer > span {
   position: relative;
 }
 .rc-ground[data-won] {
@@ -443,6 +437,34 @@
     transition: none;
   }
 }
+.rc-word {
+  transition: translate 0.35s;
+}
+.rc-ruby {
+  white-space: nowrap;
+}
+.rc-keys :focus-visible {
+  outline-color: var(--ink) !important;
+}
 @media (width >= 64rem) and (orientation: landscape) {
-  .rc-play:has([data-won]) .rc-keys { display: none; }
+  .rc-main[data-won] .rc-word {
+    translate: calc((min(40vw, 28rem) + 40px) / 2) -12cqh;
+  }
+}
+@media (width >= 40rem) and (width < 64rem) and (orientation: landscape) {
+  .rc-play {
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    padding: 0 12px;
+  }
+  .rc-main {
+    height: 100%;
+    padding: 0;
+  }
+  .rc-keys {
+    width: 50%;
+    margin: 0;
+    padding: 0;
+  }
 }

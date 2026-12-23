@@ -3,6 +3,7 @@ import { GamePlayFrame } from "@/components/GamePlayFrame";
 import { KOTOBA_ATE_DISPLAY_NAME } from "@/games/kotoba-ate/display-name";
 import { isSmallKotobaAteKana } from "@/games/kotoba-ate/puzzle/kana";
 import { KOTOBA_ATE_GUESS_LIMIT } from "@/games/kotoba-ate/puzzle/rules";
+import { finishKotobaAteRomaji } from "@/games/kotoba-ate/puzzle/romaji";
 import { getKotobaAteBoardNotice } from "@/games/kotoba-ate/ui/board/board-notice";
 import type { KotobaAtePlayProps } from "@/games/kotoba-ate/ui/KotobaAtePlay";
 import { KotobaAteKeyboard } from "@/games/kotoba-ate/ui/keyboard/KotobaAteKeyboard";
@@ -11,6 +12,7 @@ import {
   kotobaAteKeyColumns,
 } from "@/games/kotoba-ate/ui/keyboard/key-layout";
 import { useKotobaAteInput } from "@/games/kotoba-ate/ui/keyboard/use-kotoba-ate-input";
+import { describeKotobaAteKana } from "@/games/kotoba-ate/ui/mark-names";
 import { ConceptSwitch } from "@/games/kotoba-ate/ui/prototype/ConceptSwitch";
 import {
   useRecall,
@@ -21,6 +23,7 @@ import {
   playRecallSound,
   usePrepareRecallSounds,
 } from "@/games/kotoba-ate/ui/use-kotoba-ate-sound-effects";
+import { prefersReducedMotion } from "@/lib/motion";
 import "@/games/kotoba-ate/ui/prototype/recall.css";
 
 const WORD_READ_MS = 2_300;
@@ -49,6 +52,7 @@ export function RecallPlay(props: KotobaAtePlayProps) {
     operation,
     latestSubmissionId,
     waitingForDictionary,
+    draftReplaceable,
     selectedRowKana,
     onSelectRow,
     onAppendKana,
@@ -66,17 +70,16 @@ export function RecallPlay(props: KotobaAtePlayProps) {
   const playAreaRef = useRef<HTMLElement>(null);
   const recall = useRecall({ markedWords, submissionId: latestSubmissionId });
   const slots = useSlots(
-    recall.known,
+    recall.settledKnown,
     markedWords.map(({ word }) => word).join(),
   );
   const [flooded, setFlooded] = useState(false);
   const [shakes, setShakes] = useState(0);
-  const [hiddenNoticeId, setHiddenNoticeId] = useState<number | null>(null);
+  const [localNotice, setLocalNotice] = useState<string | null>(null);
   const disabled = progress !== "playing" || exhausted;
   const solved = progress !== "playing";
   const latest = markedWords.at(-1)!;
   const rejected = operation?.type === "rejected" ? operation : null;
-  const noticed = rejected !== null && rejected.id !== hiddenNoticeId;
   const ended = exhausted && !recall.animating;
   const cursor = recall.animating || disabled ? null : slots.cursor;
   const missing = slots.word.filter((kana) => kana === null).length;
@@ -109,75 +112,95 @@ export function RecallPlay(props: KotobaAtePlayProps) {
       return;
     }
     playRecallSound("word");
-    const flood = window.setTimeout(() => setFlooded(true), 450);
+    const flood = window.setTimeout(
+      () => setFlooded(true),
+      prefersReducedMotion() ? 0 : 450,
+    );
     const timer = window.setTimeout(() => complete(), WORD_READ_MS);
     return () => {
       window.clearTimeout(flood);
       window.clearTimeout(timer);
-      setFlooded(false);
     };
   }, [progress, recall.animating]);
 
-  function hideNotice() {
-    setHiddenNoticeId(rejectedId);
+  /** 打ち直し始めたら、前の知らせと、辞書を待っている決定を取り消す。 */
+  function startEditing() {
+    recall.finishReveal();
+    setLocalNotice(null);
+    if (rejected !== null || waitingForDictionary) {
+      onEraseKana();
+    }
   }
   function placeKana(kana: string) {
-    recall.finishReveal();
-    if (slots.cursor === null && noticed) {
+    startEditing();
+    if (slots.cursor === null && draftReplaceable) {
       slots.clear();
     }
     for (const letter of kana) {
       if (slots.place(letter)) {
         playRecallSound("typed");
       } else {
+        setLocalNotice("もう4文字入っている");
         shake();
       }
     }
-    hideNotice();
   }
 
   const input = useKotobaAteInput({
-    draft: "＿".repeat(
-      slots.cursor === null && !noticed ? 4 : Math.min(3, 4 - missing),
-    ),
-    draftReplaceable: noticed,
+    draft: "＿".repeat(Math.min(3, 4 - missing)),
+    draftReplaceable: true,
     disabled,
     keyboardAreaRef: playAreaRef,
-    onPrepareForKana: shake,
+    onPrepareForKana() {},
     onAppendKana: placeKana,
     onEraseKana() {
-      recall.finishReveal();
-      hideNotice();
+      startEditing();
       slots.erase();
     },
     onChangeLastKanaForm() {
-      hideNotice();
+      startEditing();
       if (slots.changeForm()) {
         playRecallSound("changed");
       }
     },
     onSubmit() {
-      if (missing > 0 || recall.animating) {
+      if (recall.animating) {
+        recall.finishReveal();
+        return;
+      }
+      // 「n」で終えた決定では、「ん」を置いたすぐ後に呼ばれるので、いちばん新しい言葉を読む。
+      const word = slots.readLatestWord();
+      const unfinished =
+        input.pendingRomaji !== "" &&
+        finishKotobaAteRomaji(input.pendingRomaji) === "";
+      if (unfinished || word.includes(null)) {
+        setLocalNotice("4文字に足りない");
         shake();
         return;
       }
+      setLocalNotice(null);
       for (let count = 0; count < 4; count += 1) {
         onEraseKana();
       }
-      onAppendKana(slots.word.join(""));
+      onAppendKana(word.join(""));
       onSubmitDraft();
     },
   });
 
   function handleReplay() {
     input.discardPending();
+    setLocalNotice(null);
+    setFlooded(false);
     slots.clear();
     onReplay();
   }
 
-  const notice = noticed
-    ? getKotobaAteBoardNotice({ operation, waitingForDictionary, ended })
-    : getKotobaAteBoardNotice({ operation: null, waitingForDictionary, ended });
+  const notice = getKotobaAteBoardNotice({
+    operation,
+    waitingForDictionary,
+    ended,
+  });
+  const noticeText = localNotice ?? notice?.text ?? null;
   const left = KOTOBA_ATE_GUESS_LIMIT - (markedWords.length - 1);
   // 今の言葉に使った分は、浮いている字から減らして見せる。
   const unused = [...slots.placed];
@@ -190,7 +213,7 @@ export function RecallPlay(props: KotobaAtePlayProps) {
       title={KOTOBA_ATE_DISPLAY_NAME}
       background={
         <div
-          key={`${flooded}`}
+          key={String(flooded)}
           className="rc-ground"
           data-won={flooded || undefined}
         />
@@ -227,7 +250,19 @@ export function RecallPlay(props: KotobaAtePlayProps) {
               const isLatest = row === markedWords.length - 1;
               const shownCount = isLatest ? recall.revealedCount : 4;
               return (
-                <div key={word} className="rc-note">
+                <div
+                  key={word}
+                  className="rc-note"
+                  role="img"
+                  aria-label={[...word]
+                    .map((kana, index) =>
+                      describeKotobaAteKana(
+                        kana,
+                        index < shownCount ? marks[index] : undefined,
+                      ),
+                    )
+                    .join("。")}
+                >
                   {[...word].map((kana, index) => (
                     <span
                       key={`${index}${kana}`}
@@ -256,7 +291,7 @@ export function RecallPlay(props: KotobaAtePlayProps) {
                   data-used={at >= 0 || undefined}
                   disabled={disabled}
                   aria-label={`${kana} 答えのどこかに入る`}
-                  onClick={() => placeKana(kana)}
+                  onClick={() => input.pressKana(kana)}
                   style={{ "--i": order } as React.CSSProperties}
                 >
                   <Kana kana={kana} />
@@ -271,6 +306,7 @@ export function RecallPlay(props: KotobaAtePlayProps) {
             className="rc-word"
             key={`shake${shakes}`}
             data-shake={shakes > 0 || undefined}
+            onPointerDown={recall.finishReveal}
           >
             {solved && !recall.animating ? (
               <div className="rc-answer">
@@ -315,7 +351,10 @@ export function RecallPlay(props: KotobaAtePlayProps) {
                     }
                     disabled={disabled}
                     aria-label={`${index + 1}文字目 ${slot ?? "空き"}`}
-                    onClick={() => slots.select(index)}
+                    onClick={() => {
+                      input.discardPending();
+                      slots.select(index);
+                    }}
                   >
                     {slot === null || pending ? (
                       <i className="rc-hole" />
@@ -335,7 +374,11 @@ export function RecallPlay(props: KotobaAtePlayProps) {
           </div>
 
           <p className="rc-status" role="status" aria-label="お知らせ">
-            {notice ? <b>{notice.text}</b> : solved ? null : `あと${left}回`}
+            {noticeText !== null ? (
+              <b>{noticeText}</b>
+            ) : solved && !recall.animating ? null : (
+              `あと${left}回`
+            )}
           </p>
         </main>
         <footer className="rc-keys">

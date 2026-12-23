@@ -145,6 +145,8 @@ export function useRecall({
     animating,
     revealedCount: shown.count,
     known: useMemo(() => collectKnown(revealed), [revealed]),
+    /** 返事を出し終えたときに分かっている字。返事の途中に打った字の場所は、これで決める。 */
+    settledKnown: useMemo(() => collectKnown(markedWords), [markedWords]),
     floating: useMemo(() => collectFloating(revealed), [revealed]),
     kanaMarks: useMemo(() => collectKotobaAteKanaMarks(revealed), [revealed]),
     finishReveal,
@@ -152,27 +154,44 @@ export function useRecall({
   };
 }
 
+type SlotState = {
+  key: string;
+  placed: Slots;
+  order: readonly number[];
+  selected: number | null;
+  tapped: boolean;
+  /** 分かっている字を打ち直して、通り過ぎた場所。 */
+  passed: readonly number[];
+};
+
+function createSlotState(key: string): SlotState {
+  return {
+    key,
+    placed: emptySlots,
+    order: [],
+    selected: null,
+    tapped: false,
+    passed: [],
+  };
+}
+
+// 遊び方を開いて戻っても、打ちかけの字を残す。
+let savedState = createSlotState("");
+
 /** 4つの場所に、好きな順で字を置く。 */
 export function useSlots(known: Slots, resetKey: string) {
-  const [state, setState] = useState({
-    key: resetKey,
-    placed: emptySlots,
-    order: [] as readonly number[],
-    selected: null as number | null,
-  });
-  const current =
-    state.key === resetKey
-      ? state
-      : { key: resetKey, placed: emptySlots, order: [], selected: null };
+  const [state, setState] = useState(savedState);
+  const current = state.key === resetKey ? state : createSlotState(resetKey);
   // 続けて打った字を取りこぼさないよう、いちばん新しい値を持っておく。
   const latest = useRef(current);
   latest.current = current;
 
-  function update(next: typeof current) {
+  function update(next: SlotState) {
     latest.current = next;
+    savedState = next;
     setState(next);
   }
-  function findCursor(value: typeof current): number | null {
+  function findCursor(value: SlotState): number | null {
     if (value.selected !== null) {
       return value.selected;
     }
@@ -183,21 +202,51 @@ export function useSlots(known: Slots, resetKey: string) {
       ) ?? null
     );
   }
+  /** 頭から全部打つ人のために、飛ばした場所の分かっている字は、打っても置かずに通す。 */
+  function findPassing(value: SlotState, kana: string): number | null {
+    if (value.selected !== null) {
+      return null;
+    }
+    const from = (value.order.at(-1) ?? -1) + 1;
+    const cursor = findCursor(value);
+    const to = cursor === null || cursor < from ? positions.length : cursor;
+    const next = positions
+      .slice(from, to)
+      .find((index) => !value.passed.includes(index));
+    return next !== undefined && known[next] === kana ? next : null;
+  }
+  /** 「゛゜小」が効く場所。選んだ字があればその字、無ければ最後に置いた字。 */
+  function findEditable(value: SlotState): number | undefined {
+    return value.selected !== null && value.placed[value.selected] !== null
+      ? value.selected
+      : value.order.at(-1);
+  }
+  function read(value: SlotState): (string | null)[] {
+    return positions.map((index) => value.placed[index] ?? known[index]!);
+  }
 
   return {
     placed: current.placed,
-    word: positions.map((index) => current.placed[index] ?? known[index]!),
+    word: read(current),
+    readLatestWord: () => read(latest.current),
     cursor: findCursor(current),
-    lastKana: current.placed[current.order.at(-1) ?? -1] ?? "",
+    lastKana: current.placed[findEditable(current) ?? -1] ?? "",
     hasPlaced: current.order.length > 0,
     select(index: number) {
+      const same = latest.current.tapped && latest.current.selected === index;
       update({
         ...latest.current,
-        selected: latest.current.selected === index ? null : index,
+        selected: same ? null : index,
+        tapped: !same,
       });
     },
     place(kana: string): boolean {
       const value = latest.current;
+      const passing = findPassing(value, kana);
+      if (passing !== null) {
+        update({ ...value, passed: [...value.passed, passing] });
+        return true;
+      }
       const index = findCursor(value);
       if (index === null) {
         return false;
@@ -205,6 +254,7 @@ export function useSlots(known: Slots, resetKey: string) {
       update({
         ...value,
         selected: null,
+        tapped: false,
         placed: value.placed.map((slot, at) => (at === index ? kana : slot)),
         order: [...value.order.filter((at) => at !== index), index],
       });
@@ -212,23 +262,26 @@ export function useSlots(known: Slots, resetKey: string) {
     },
     erase() {
       const value = latest.current;
-      const index =
-        value.selected !== null && value.placed[value.selected] !== null
-          ? value.selected
-          : value.order.at(-1);
+      const tapped = value.tapped ? value.selected : null;
+      if (tapped !== null && value.placed[tapped] === null) {
+        return;
+      }
+      const index = tapped ?? value.order.at(-1);
       if (index === undefined) {
         return;
       }
       update({
         ...value,
         selected: index,
+        tapped: false,
+        passed: value.passed.filter((at) => at < index),
         placed: value.placed.map((slot, at) => (at === index ? null : slot)),
         order: value.order.filter((at) => at !== index),
       });
     },
     changeForm(): boolean {
       const value = latest.current;
-      const index = value.order.at(-1);
+      const index = findEditable(value);
       const kana = index === undefined ? null : value.placed[index]!;
       if (index === undefined || !kana) {
         return false;
@@ -241,12 +294,7 @@ export function useSlots(known: Slots, resetKey: string) {
       return next !== kana;
     },
     clear() {
-      update({
-        key: resetKey,
-        placed: emptySlots,
-        order: [],
-        selected: null,
-      });
+      update(createSlotState(resetKey));
     },
   };
 }
