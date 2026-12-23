@@ -160,7 +160,7 @@ describe("TouchableExample", () => {
   test("置けない所で離すと、本番と同じ印と音を返し、元に戻すボタンは出さないこと", () => {
     renderExample(placementRuleExamples[1], "placement");
 
-    placeByKeys(getPiece(/手元$/), ["ArrowDown"]);
+    placeByKeys(getPiece(/手元$/), ["ArrowUp"]);
 
     const blocked = document.querySelectorAll("[data-blocked-cell]");
 
@@ -181,7 +181,7 @@ describe("TouchableExample", () => {
       "置ける所の例で置いた後",
       placementRuleExamples[0],
       "placement",
-      ["ArrowDown"],
+      ["ArrowUp"],
       /^置けた/,
     ],
     [
