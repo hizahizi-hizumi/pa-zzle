@@ -4,7 +4,10 @@ import {
   pickProblemValue,
   shuffleProblemValues,
 } from "@/games/problem-seed";
-import { countShikakuSolutions } from "@/games/shikaku/problem/generation/exact-solver";
+import {
+  countShikakuSolutions,
+  type ShikakuSolutionCount,
+} from "@/games/shikaku/problem/generation/exact-solver";
 import { traceShikakuHumanSolve } from "@/games/shikaku/problem/generation/human-solver";
 import { partitionShikakuBoard } from "@/games/shikaku/problem/generation/partition";
 import { createShikakuReadingBoard } from "@/games/shikaku/problem/generation/reading-board";
@@ -29,11 +32,13 @@ const cluesPerRepair = 2;
  * 候補を作れなかった理由。
  * - `no-partition`: 盤面を四角で敷き詰められない。
  * - `ambiguous`: 数字を置き直しても答えが2つ以上ある。
+ * - `uncounted`: 答えを数える探索が上限に達し、答えが1つか決まらない。
  * - `unreadable`: 答えは1つだが、3手先まで読んでも決まらない。
  */
 export type ShikakuRejectionReason =
   | "no-partition"
   | "ambiguous"
+  | "uncounted"
   | "unreadable";
 
 export type ShikakuGenerationResult =
@@ -64,6 +69,19 @@ function createBoard(
     }
   });
   return { rows, columns, clues };
+}
+
+function readRejectionReason({
+  solutionCount,
+  exceededNodeLimit,
+}: Pick<
+  ShikakuSolutionCount,
+  "solutionCount" | "exceededNodeLimit"
+>): ShikakuRejectionReason {
+  if (solutionCount >= 2) {
+    return "ambiguous";
+  }
+  return exceededNodeLimit ? "uncounted" : "unreadable";
 }
 
 /** 盤面を四角で敷き詰め、数字を四角の中に無作為に置き、読んで決まらなかった数字の場所だけを置き直す。 */
@@ -97,10 +115,9 @@ export function generateShikakuProblem({
       return { status: "generated", problem: { board } };
     }
     if (repairCount === maximumRepairCount) {
-      const { solutionCount } = countShikakuSolutions(readingBoard);
       return {
         status: "rejected",
-        reason: solutionCount === 1 ? "unreadable" : "ambiguous",
+        reason: readRejectionReason(countShikakuSolutions(readingBoard)),
       };
     }
 
@@ -122,3 +139,5 @@ export function generateShikakuProblem({
     }
   }
 }
+
+export const _private = { readRejectionReason };
