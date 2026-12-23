@@ -56,6 +56,8 @@ const STITCH_HOLE_WIDTH = 0.085;
 const STITCH_HOLE_DASHES = "0 0.1667";
 const CROSS_REACH = 0.08;
 const CROSS_WIDTH = 0.05;
+/** 隣り合う真珠の印の輪を断ち切り、真珠の縁には届かない大きさ。 */
+const CROSS_CLEARING_RADIUS = 0.135;
 const PEARL_RADIUS = 0.36;
 const PEARL_RIM_WIDTH = 0.022;
 const PEARL_SHADOW_RADIUS = 0.45;
@@ -164,18 +166,28 @@ export function PearlLoopFigure({
     const { x, y } = getEdgeCenter(board, edge);
     const side = CROSS_REACH * 2;
     return (
-      <path
+      <g
         key={edge}
         data-cross={faint ? undefined : edge}
         data-cross-preview={faint ? edge : undefined}
-        d={`M${x - CROSS_REACH} ${y - CROSS_REACH}l${side} ${side}m0 ${-side}l${-side} ${side}`}
-        strokeWidth={CROSS_WIDTH}
-        strokeLinecap="round"
-        className={cn(
-          "fill-none stroke-(--necklace-cross)",
-          faint && "opacity-45",
+        className={cn(faint && "opacity-45")}
+      >
+        {/* 真珠どうしが隣り合う狭い境目でも、×が真珠の印の輪に紛れないよう、下の地を空ける。 */}
+        {!faint && (
+          <circle
+            cx={x}
+            cy={y}
+            r={CROSS_CLEARING_RADIUS}
+            className="fill-(--necklace-cloth)"
+          />
         )}
-      />
+        <path
+          d={`M${x - CROSS_REACH} ${y - CROSS_REACH}l${side} ${side}m0 ${-side}l${-side} ${side}`}
+          strokeWidth={CROSS_WIDTH}
+          strokeLinecap="round"
+          className="fill-none stroke-(--necklace-cross)"
+        />
+      </g>
     );
   }
 

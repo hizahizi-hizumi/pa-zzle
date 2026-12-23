@@ -15,7 +15,7 @@ export const necklaceColors = {
   seam: "#b9c7b3",
   thread: "#23465c",
   "thread-shine": "#6f94a8",
-  cross: "#66755f",
+  cross: "#47543f",
   "white-pearl-shine": "#ffffff",
   "white-pearl": "#fbf6f0",
   "white-pearl-shade": "#b9aeb0",
