@@ -1,4 +1,5 @@
 import {
+  completedLineStateClassName,
   lineStateTimingClassName,
   STATE_MARK_DELAY_MS,
   violationMarkTimingClassName,
@@ -26,5 +27,13 @@ describe("lineStateTimingClassName", () => {
     expect(className).toContain(
       `data-${state}:delay-[${STATE_MARK_DELAY_MS}ms]`,
     );
+  });
+});
+
+describe("completedLineStateClassName", () => {
+  test("待っている途中の薄さを、完成の姿に残さないこと", () => {
+    const className = completedLineStateClassName;
+
+    expect(className.split(" ")).toContain("transition-none");
   });
 });

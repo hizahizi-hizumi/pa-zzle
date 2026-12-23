@@ -10,5 +10,5 @@ export const violationMarkTimingClassName =
 export const lineStateTimingClassName =
   "transition-[color,opacity] duration-0 data-violated:text-(--camp-violated) data-violated:delay-[240ms] data-exact:opacity-35 data-exact:delay-[240ms] in-data-marks-settled:delay-0!";
 
-/** 完成したら、盤面の姿と同時に切り替える。 */
-export const completedLineStateClassName = "opacity-35";
+/** 完成したら、盤面の姿と同時に切り替える。待っている途中の薄さも打ち切るよう、切り替わりごと無くす。 */
+export const completedLineStateClassName = "opacity-35 transition-none";
