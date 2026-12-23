@@ -144,8 +144,12 @@ function readOption(name: string): string | undefined {
   return index >= 0 ? Bun.argv[index + 1] : undefined;
 }
 
+function hasOption(name: string): boolean {
+  return Bun.argv.includes(`--${name}`);
+}
+
 function readPositiveInteger(name: string, fallback: number): number {
-  const value = Number(readOption(name) ?? fallback);
+  const value = hasOption(name) ? Number(readOption(name)) : fallback;
   if (!Number.isInteger(value) || value < 1) {
     throw new RangeError(`--${name} must be a positive integer`);
   }
@@ -568,10 +572,9 @@ async function generatePool(): Promise<void> {
   const jobs = readPositiveInteger("jobs", 3);
   const block = readPositiveInteger("block", 20);
   const maximumCandidates = readPositiveInteger("max-candidates", 10_000);
-  const deadline =
-    readOption("deadline") === undefined
-      ? Number.POSITIVE_INFINITY
-      : performance.now() + readPositiveInteger("deadline", 1) * 1000;
+  const deadline = hasOption("deadline")
+    ? performance.now() + readPositiveInteger("deadline", 1) * 1000
+    : Number.POSITIVE_INFINITY;
   const cacheDirectory = readOption("cache-dir");
   if (cacheDirectory !== undefined) {
     mkdirSync(cacheDirectory, { recursive: true });
@@ -1078,6 +1081,13 @@ function verifyRegeneration(
 
 function verifyPool(): void {
   const startedAt = performance.now();
+  // 書き方の誤りは、時間のかかる確かめの前に止める。
+  const regenerateCount = hasOption("regenerate")
+    ? readPositiveInteger("regenerate", 1)
+    : null;
+  const naiveCount = hasOption("naive")
+    ? readPositiveInteger("naive", 1)
+    : null;
   const failures: string[] = [];
   const problemsByLevel = new Map<LineConnectDifficulty, VerifiedProblem[]>();
   for (const { id } of difficultyLevels) {
@@ -1192,13 +1202,11 @@ function verifyPool(): void {
     `選んで復元する時間: ${describeDistribution(selectionTimes)} ms（E4）`,
   );
 
-  const regenerateCount = readOption("regenerate");
-  if (regenerateCount !== undefined) {
-    verifyRegeneration(problemsByLevel, Number(regenerateCount), failures);
+  if (regenerateCount !== null) {
+    verifyRegeneration(problemsByLevel, regenerateCount, failures);
   }
-  const naiveCount = readOption("naive");
-  if (naiveCount !== undefined) {
-    runNaivePlays(problemsByLevel, Number(naiveCount));
+  if (naiveCount !== null) {
+    runNaivePlays(problemsByLevel, naiveCount);
   }
   console.log(
     `\n確かめた時間 ${((performance.now() - startedAt) / 1000).toFixed(1)} 秒`,
