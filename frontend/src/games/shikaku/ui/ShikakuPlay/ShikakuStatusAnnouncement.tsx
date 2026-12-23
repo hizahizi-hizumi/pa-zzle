@@ -1,4 +1,4 @@
-import type { ShikakuOperation } from "@/games/shikaku/play/use-shikaku-play";
+import type { ShikakuOperation } from "@/games/shikaku/play/shikaku-play-state";
 import type { ShikakuRectangle } from "@/games/shikaku/puzzle/board";
 
 type ShikakuStatusAnnouncementProps = {

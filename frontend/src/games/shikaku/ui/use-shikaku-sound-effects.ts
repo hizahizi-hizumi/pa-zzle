@@ -12,7 +12,7 @@ import housedSoundUrl from "@/games/shikaku/assets/sounds/housed.flac";
 import litSoundUrl from "@/games/shikaku/assets/sounds/lit.flac";
 import tracedSoundUrl from "@/games/shikaku/assets/sounds/traced.flac";
 import walledSoundUrl from "@/games/shikaku/assets/sounds/walled.flac";
-import type { ShikakuOperation } from "@/games/shikaku/play/use-shikaku-play";
+import type { ShikakuOperation } from "@/games/shikaku/play/shikaku-play-state";
 import {
   getClearFinishOffsetMs,
   getClearStepLightMs,

@@ -3,7 +3,6 @@ import {
   applyPlaySession,
   completePlayClearAnimation,
   type GamePlay,
-  type GameProgress,
   type RestartableGamePlay,
   startPlaySession,
   type UndoableGamePlay,
@@ -18,6 +17,11 @@ import { createProblemId, type ProblemId } from "@/games/problem-id";
 import { selectProblemAvoiding } from "@/games/problem-selection";
 import { calculateTimeDeltaMs, type SpeedScoreRule } from "@/games/score";
 import type { ShikakuDifficulty } from "@/games/shikaku/difficulty";
+import {
+  type ShikakuOperation,
+  type ShikakuPlayState,
+  shikakuPlayStateCodec,
+} from "@/games/shikaku/play/shikaku-play-state";
 import type {
   ShikakuProblemIdentity,
   ShikakuSolveWorkload,
@@ -44,16 +48,6 @@ import {
   type ShikakuSessionResult,
   undoShikakuSession,
 } from "@/games/shikaku/session/session";
-
-/**
- * 効果音と読み上げを操作ごとに流すため、`id` は操作ごとに増やす。
- * `rectangle` は、引いた四角か消した四角。盤面をまとめて変える操作では `null`。
- */
-export type ShikakuOperation = {
-  id: number;
-  type: "drawn" | "removed" | "undone" | "restarted";
-  rectangle: ShikakuDrawnRectangle | null;
-};
 
 export type ShikakuResult = ShikakuSessionResult & {
   workload: ShikakuSolveWorkload;
@@ -89,14 +83,6 @@ export type ShikakuPlay = GamePlay<
     drawRectangle: (rectangle: ShikakuRectangle) => void;
     removeRectangle: (cellIndex: number) => void;
   };
-
-type ShikakuPlayState = {
-  problemIdentity: ShikakuProblemIdentity;
-  workload: ShikakuSolveWorkload;
-  session: ShikakuSession;
-  progress: GameProgress;
-  operation: ShikakuOperation | null;
-};
 
 function createPlayState(
   { problem, identity, workload }: ShikakuPooledProblem,
@@ -164,15 +150,19 @@ export function useShikakuPlay(
   playProblemId?: ProblemId,
 ): ShikakuPlay {
   const [play, setPlay] = useState(() =>
-    restorePlayState("shikaku", playProblemId, () =>
-      createPlayState(
-        initialProblem ?? selectProblem(difficulty, avoidedProblemId),
-        Date.now(),
-      ),
+    restorePlayState(
+      "shikaku",
+      playProblemId,
+      () =>
+        createPlayState(
+          initialProblem ?? selectProblem(difficulty, avoidedProblemId),
+          Date.now(),
+        ),
+      shikakuPlayStateCodec,
     ),
   );
   useEffect(
-    () => savePlayState("shikaku", playProblemId, play),
+    () => savePlayState("shikaku", playProblemId, play, shikakuPlayStateCodec),
     [playProblemId, play],
   );
   const { session, progress, problemIdentity, workload } = play;

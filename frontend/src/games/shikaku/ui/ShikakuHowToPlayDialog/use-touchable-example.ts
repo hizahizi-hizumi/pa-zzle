@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 
 import { useReportHowToPlayExampleChange } from "@/components/HowToPlayExamplePanel";
 import { useHowToPlayExampleSelection } from "@/components/how-to-play-example-selection";
-import type { ShikakuOperation } from "@/games/shikaku/play/use-shikaku-play";
+import type { ShikakuOperation } from "@/games/shikaku/play/shikaku-play-state";
 import type { ShikakuRectangle } from "@/games/shikaku/puzzle/board";
 import type { ShikakuDrawnRectangle } from "@/games/shikaku/puzzle/rooms";
 import {

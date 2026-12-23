@@ -7,10 +7,8 @@ import type {
 } from "@/games/play";
 import type { ShikakuDifficulty } from "@/games/shikaku/difficulty";
 import { SHIKAKU_DISPLAY_NAME } from "@/games/shikaku/display-name";
-import type {
-  ShikakuOperation,
-  ShikakuResult,
-} from "@/games/shikaku/play/use-shikaku-play";
+import type { ShikakuOperation } from "@/games/shikaku/play/shikaku-play-state";
+import type { ShikakuResult } from "@/games/shikaku/play/use-shikaku-play";
 import type {
   ShikakuBoard as ShikakuBoardState,
   ShikakuRectangle,

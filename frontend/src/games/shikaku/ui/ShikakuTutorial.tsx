@@ -20,7 +20,7 @@ import {
 import type { GameProgress } from "@/games/play";
 import pictogramSvg from "@/games/shikaku/assets/pictogram.svg?raw";
 import { SHIKAKU_DISPLAY_NAME } from "@/games/shikaku/display-name";
-import type { ShikakuOperation } from "@/games/shikaku/play/use-shikaku-play";
+import type { ShikakuOperation } from "@/games/shikaku/play/shikaku-play-state";
 import {
   getShikakuCellPosition,
   type ShikakuRectangle,
