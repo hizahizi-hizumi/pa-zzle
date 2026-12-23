@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="ループパズル">
+  <g fill="var(--game-pictogram-soft)"><circle cx="46" cy="74" r="3.5"/><circle cx="102" cy="102" r="3.5"/></g>
+  <path d="M18 18L46 18L46 46L74 46L74 18L102 18L102 74L74 74L74 102L18 102Z" fill="none" stroke="var(--game-pictogram-strong)" stroke-width="4" stroke-linejoin="round"/>
+  <g fill="var(--game-pictogram-strong)"><circle cx="18" cy="18" r="4.5"/><circle cx="18" cy="46" r="4.5"/><circle cx="18" cy="74" r="4.5"/><circle cx="18" cy="102" r="4.5"/><circle cx="46" cy="18" r="4.5"/><circle cx="46" cy="46" r="4.5"/><circle cx="46" cy="102" r="4.5"/><circle cx="74" cy="18" r="4.5"/><circle cx="74" cy="46" r="4.5"/><circle cx="74" cy="74" r="4.5"/><circle cx="74" cy="102" r="4.5"/><circle cx="102" cy="18" r="4.5"/><circle cx="102" cy="46" r="4.5"/><circle cx="102" cy="74" r="4.5"/></g>
+  <path d="M55.75 23.58Q60 20.78 63.65 24.98Q64.25 30.48 59 30.48Q65.05 30.88 64.25 35.13Q62.65 40.58 55.15 37.78" fill="none" stroke="var(--game-pictogram-strong)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M82.91 81.66Q83.91 78.66 87.16 78.66Q92.41 79.26 90.81 86.16L82.71 95.66H92.01" fill="none" stroke="var(--game-pictogram-strong)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M57.4 54.1L61 51.5V68.5" fill="none" stroke="var(--game-pictogram-soft)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M29.4 54.1L33 51.5V68.5" fill="none" stroke="var(--game-pictogram-soft)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
