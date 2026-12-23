@@ -27,7 +27,6 @@ import type {
   RestartableGamePlayScreenProps,
   UndoableGamePlayScreenProps,
 } from "@/games/play";
-import { PLAY_OPERATION_LABELS } from "@/games/play-vocabulary";
 
 type LineConnectPlayProps = GamePlayScreenProps<
   LineConnectDifficulty,
@@ -39,7 +38,6 @@ type LineConnectPlayProps = GamePlayScreenProps<
     drawing: LineConnectDrawing;
     notice: LineConnectPlayNotice | null;
     rerouteCount: number;
-    undoCount: number;
     onBeginStroke: (cell: number) => void;
     onTraceStroke: (steps: readonly BoardTraceStep[]) => void;
     onEndStroke: () => void;
@@ -58,7 +56,6 @@ export function LineConnectPlay({
   drawing,
   notice,
   rerouteCount,
-  undoCount,
   canUndo,
   canRestart,
   onBeginStroke,
@@ -104,7 +101,6 @@ export function LineConnectPlay({
           count: rerouteCount,
         },
         { type: "elapsed-time", elapsedMs },
-        { type: "count", label: PLAY_OPERATION_LABELS.undo, count: undoCount },
       ]}
       canRestart={canRestart}
       onRestart={onRestart}

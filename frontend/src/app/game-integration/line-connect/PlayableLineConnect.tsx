@@ -74,7 +74,6 @@ export function PlayableLineConnect({
         drawing={play.drawing}
         notice={play.notice}
         rerouteCount={play.rerouteCount}
-        undoCount={play.undoCount}
         canUndo={play.canUndo}
         canRestart={play.canRestart}
         onBeginStroke={play.beginStroke}

@@ -82,7 +82,6 @@ export type LineConnectPlay = GamePlay<
     drawing: LineConnectDrawing;
     notice: LineConnectPlayNotice | null;
     rerouteCount: number;
-    undoCount: number;
     beginStroke: (cell: number) => void;
     traceStroke: (steps: readonly BoardTraceStep[]) => void;
     endStroke: () => void;
@@ -345,7 +344,6 @@ export function useLineConnectPlay(
     drawing: puzzleState,
     notice,
     rerouteCount: session.rerouteCount,
-    undoCount: session.undoCount,
     canUndo: canUndoLineConnectSession(session),
     canRestart: canRestartLineConnectSession(session),
     beginStroke,

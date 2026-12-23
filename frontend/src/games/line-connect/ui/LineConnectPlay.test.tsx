@@ -77,7 +77,6 @@ function renderPlay(
       drawing={idleDrawing}
       notice={null}
       rerouteCount={0}
-      undoCount={0}
       canUndo={false}
       canRestart={false}
       {...callbacks}

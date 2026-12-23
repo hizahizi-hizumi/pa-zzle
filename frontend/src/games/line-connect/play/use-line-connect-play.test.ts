@@ -183,7 +183,7 @@ describe("useLineConnectPlay", () => {
       act(() => result.current.undo());
 
       expect(result.current.drawing.lines[0]).toEqual(none);
-      expect(result.current.undoCount).toBe(1);
+      expect(result.current.session.undoCount).toBe(1);
       expect(result.current.notice).toMatchObject({ change: "undone" });
     });
 
@@ -205,7 +205,7 @@ describe("useLineConnectPlay", () => {
     test("リセットすると、同じ問題を0の計数で始めること", () => {
       act(() => result.current.replay());
 
-      expect(result.current.undoCount).toBe(0);
+      expect(result.current.session.undoCount).toBe(0);
       expect(result.current.board).toEqual(board);
     });
   });
