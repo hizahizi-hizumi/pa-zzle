@@ -11,7 +11,8 @@ const SIGN_GAP_EM = 0.12;
 const FRACTION_BAR_OVERHANG_EM = 0.24;
 const NUMBER_WIDTH = 35;
 const INTEGER_FONT_SIZE = 15.5;
-const FRACTION_FONT_SIZE = 9.3;
+/** 分子・分母・式の3段でも、整数と式の2段と同じくらいの余白を上の面に残す大きさ。 */
+const FRACTION_FONT_SIZE = 8.2;
 
 export function Make24NumberFace({ value }: Make24NumberFaceProps) {
   const { numerator, denominator } = value;
@@ -41,9 +42,9 @@ export function Make24NumberFace({ value }: Make24NumberFaceProps) {
       {integral ? (
         <span>{magnitude}</span>
       ) : (
-        <span className="flex flex-col items-center">
+        <span className="flex flex-col items-center leading-[0.8]">
           <span className="px-[0.12em]">{magnitude}</span>
-          <span className="my-[0.06em] h-[max(2px,0.08em)] w-full bg-current" />
+          <span className="my-[0.1em] h-[max(2px,0.08em)] w-full bg-current" />
           <span className="px-[0.12em]">{denominator}</span>
         </span>
       )}
