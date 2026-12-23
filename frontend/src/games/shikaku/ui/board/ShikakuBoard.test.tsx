@@ -13,6 +13,7 @@ const violating = { top: 2, left: 0, height: 1, width: 2 };
 
 const cellSide = 100;
 const touch = { pointerId: 1, pointerType: "touch", isPrimary: true };
+const secondTouch = { ...touch, pointerId: 2, isPrimary: false };
 
 function getCellCenter(cellIndex: number) {
   return {
@@ -140,8 +141,28 @@ describe("ShikakuBoard", () => {
       expect(screen.queryByRole("status")).toBeNull();
     });
 
+    const secondTouchEnds = [
+      ["盤から離れて", fireEvent.lostPointerCapture],
+      ["中断して", fireEvent.pointerCancel],
+    ] as const;
+
+    test.each(secondTouchEnds)(
+      "なぞっている途中に触れた別の指が%sも、1本目の指を離すと四角を1回引くこと",
+      (_, endSecondTouch) => {
+        press(8);
+        trace([7]);
+        press(0, secondTouch);
+        endSecondTouch(getBoardGroup(), secondTouch);
+        release();
+
+        expect(onDrawRectangle.mock.calls).toEqual([
+          [{ top: 2, left: 1, height: 1, width: 2 }],
+        ]);
+      },
+    );
+
     const ignoredPointers = [
-      ["2本目の指", { ...touch, pointerId: 2, isPrimary: false, button: 0 }],
+      ["2本目の指", { ...secondTouch, button: 0 }],
       [
         "マウスの右ボタン",
         { pointerId: 1, pointerType: "mouse", isPrimary: true, button: 2 },

@@ -120,7 +120,7 @@ export function ShikakuBoard({
     if (drag?.pointerId !== event.pointerId) {
       return;
     }
-    abandonDrag();
+    endDrag();
     if (drag.cellIndex !== drag.startCellIndex) {
       onDrawRectangle(
         createShikakuRectangleBetweenCells(
@@ -134,7 +134,13 @@ export function ShikakuBoard({
     }
   }
 
-  function abandonDrag(): void {
+  function handlePointerCancel(event: ReactPointerEvent<HTMLDivElement>): void {
+    if (dragRef.current?.pointerId === event.pointerId) {
+      endDrag();
+    }
+  }
+
+  function endDrag(): void {
     dragRef.current = null;
     setDraft(null);
   }
@@ -153,8 +159,8 @@ export function ShikakuBoard({
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
-      onPointerCancel={abandonDrag}
-      onLostPointerCapture={abandonDrag}
+      onPointerCancel={handlePointerCancel}
+      onLostPointerCapture={handlePointerCancel}
       onContextMenu={(event) => event.preventDefault()}
     >
       <span
