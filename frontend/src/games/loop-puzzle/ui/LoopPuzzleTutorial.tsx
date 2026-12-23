@@ -26,6 +26,7 @@ import { getLoopPuzzleEdgeDots } from "@/games/loop-puzzle/puzzle/grid";
 import {
   describeLoopPuzzleTutorialStep,
   findLoopPuzzleTutorialHint,
+  findLoopPuzzleTutorialStepHint,
   findLoopPuzzleTutorialViolationFixEdge,
   getLoopPuzzleTutorialBoardStatus,
   getLoopPuzzleTutorialProgressRatio,
@@ -137,6 +138,10 @@ export function LoopPuzzleTutorial({
     ? findLoopPuzzleTutorialViolationFixEdge(situation, boardState)
     : null;
   const choosing = step?.kind === "choose" && !violated;
+  const stepHint =
+    choosing && idleEdgeStates === puzzleState
+      ? findLoopPuzzleTutorialStepHint(step, boardState)
+      : null;
 
   useEffect(() => {
     if (!open || !violated) {
@@ -272,16 +277,8 @@ export function LoopPuzzleTutorial({
     if (step?.kind !== "choose") {
       return cues;
     }
-    const [nextTarget] = listLoopPuzzleTutorialRemainingTargets(
-      step,
-      boardState,
-    );
-    if (
-      choosing &&
-      idleEdgeStates === puzzleState &&
-      nextTarget !== undefined
-    ) {
-      return cues.set(nextTarget, nextLineCue);
+    if (stepHint !== null) {
+      return cues.set(stepHint.edge, nextLineCue);
     }
     for (const edge of listLoopPuzzleTutorialSelectableEdges(
       step,
@@ -330,6 +327,9 @@ export function LoopPuzzleTutorial({
     if (fixEdge === null && lingeringStep !== null) {
       return lingeringStep.message;
     }
+    if (stepHint !== null && !boardState.offStep) {
+      return stepHint.message;
+    }
     return step !== null && !violationSettled
       ? describeLoopPuzzleTutorialStep(step, boardState)
       : getTutorialMessage(loopPuzzleTutorial, progress, {
@@ -366,6 +366,7 @@ export function LoopPuzzleTutorial({
                 solved={showsGoal || celebrating}
                 clearing={!showsGoal && phase === "solved"}
                 interactionDisabled={!playing}
+                lastChangedEdge={shown.operations.at(-1)?.edge}
                 edgeOverlays={
                   playing && scene === null ? renderEdgeCues() : undefined
                 }

@@ -133,7 +133,7 @@ describe("LoopPuzzleTutorial", () => {
       expect(listCues()).toEqual(["mark"]);
     });
 
-    test("手が止まったら、印を引く所の1つだけにすること", () => {
+    test("手が止まったら、印を引く所の1つだけにし、そこに引くことを言うこと", () => {
       const before = listCues();
       act(() => vi.advanceTimersByTime(6000));
 
@@ -141,6 +141,7 @@ describe("LoopPuzzleTutorial", () => {
 
       expect(before).toEqual(["mark", "mark", "mark", "mark"]);
       expect(after).toEqual(["mark", "recall"]);
+      expect(screen.queryByText("ここに線を引きます")).not.toBeNull();
     });
   });
 

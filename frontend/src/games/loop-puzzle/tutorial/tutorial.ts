@@ -1,4 +1,5 @@
 import { parseLoopPuzzleBoard } from "@/games/loop-puzzle/puzzle/board";
+import { countLoopPuzzleCellLines } from "@/games/loop-puzzle/puzzle/clues";
 import {
   createEmptyLoopPuzzleEdgeStates,
   type LoopPuzzleEdgeStates,
@@ -53,18 +54,18 @@ type LoopPuzzleTutorialChoice = {
   candidateEdges: readonly number[];
 };
 
-/** `offStepMessage` は、ルールの違反がまだ盤面に出ない、引かない辺を選んだときの一言。 */
+/** `offStep` は、選ばせる辺のうち、引いてもルールの違反がまだ盤面に出ない、引かない辺と、それを選んだときの一言。 */
 export type LoopPuzzleTutorialStep = TutorialStep<LoopPuzzleTutorialRuleId> & {
   kind: "trace" | "choose";
   choices: readonly LoopPuzzleTutorialChoice[];
-  offStepMessage: TutorialMessage | null;
+  offStep: { edge: number; message: TutorialMessage } | null;
 };
 
 export type LoopPuzzleTutorialBoardState = {
   session: LoopPuzzleSession;
   /** 直前の入力で変わった辺の知らせ。 */
   operations: readonly LoopPuzzleOperation[];
-  /** 直前に選んだ辺が、`offStepMessage` を返す所だったか。 */
+  /** 直前に選んだ辺が、手順の `offStep` の辺だったか。 */
   offStep: boolean;
   /** 手順に無いので盤面を変えなかった手の数。 */
   rejectedMoveCount: number;
@@ -100,11 +101,11 @@ const steps: readonly LoopPuzzleTutorialStep[] = [
     kind: "trace",
     message: {
       headline: "点から点へなぞって線を引きます",
-      detail: "左の印の点から右の印の点までなぞります",
+      detail: "左の印から右の印までなぞります",
     },
     introducedRuleId: null,
     choices: [{ targets: [2, 3], candidateEdges: [2, 3] }],
-    offStepMessage: null,
+    offStep: null,
   },
   {
     kind: "choose",
@@ -114,7 +115,7 @@ const steps: readonly LoopPuzzleTutorialStep[] = [
     },
     introducedRuleId: "clue",
     choices: [{ targets: [27, 28], candidateEdges: [27, 28, 6, 10] }],
-    offStepMessage: null,
+    offStep: null,
   },
   {
     kind: "choose",
@@ -127,29 +128,32 @@ const steps: readonly LoopPuzzleTutorialStep[] = [
       { targets: [5], candidateEdges: [5, 6, 22] },
       { targets: [9], candidateEdges: [9, 10, 32] },
     ],
-    offStepMessage: null,
+    offStep: null,
   },
   {
     kind: "choose",
     message: {
-      headline: "途中では輪を作らず全部の線で1つの輪にします",
-      detail: "下の1の上に引いた線の左の端から1本先へ引きます",
+      headline: "途中で小さな輪を作らずに全部の線で1つの輪を作ります",
+      detail: "下の1の左上まで引いた線に1本つなげます",
     },
     introducedRuleId: "loop",
     choices: [{ targets: [8], candidateEdges: [8, 26, 31] }],
-    offStepMessage: null,
+    offStep: null,
   },
   {
     kind: "choose",
     message: {
-      headline: "線は先へつなげられる所にだけ引きます",
+      headline: "行き止まりになる所を避けて線を引きます",
       detail: "いちばん下の2のまわりに線を2本引きます",
     },
     introducedRuleId: null,
     choices: [{ targets: [36, 17], candidateEdges: [36, 17, 13, 37] }],
-    offStepMessage: {
-      headline: "2の右に引くと線の上の端が行き止まりになります",
-      detail: "ほかの所から先へつなげられる2本を選びます",
+    offStep: {
+      edge: 37,
+      message: {
+        headline: "2の右に線を引いても上が0と1に囲まれて行き止まりになります",
+        detail: "2の残りの3か所のうち2か所に線を引きます",
+      },
     },
   },
 ];
@@ -218,6 +222,16 @@ function listLines(edgeStates: LoopPuzzleEdgeStates): number[] {
   return edgeStates.flatMap((state, edge) => (state === "line" ? [edge] : []));
 }
 
+/** 0 はまわりが全部 × になるまで済んだ姿にならないので、数字の姿ではなく線の数で見る。 */
+function hasClueShortOfLines(edgeStates: LoopPuzzleEdgeStates): boolean {
+  return loopPuzzleTutorialBoard.clues.some(
+    (clue, cell) =>
+      clue !== null &&
+      countLoopPuzzleCellLines(loopPuzzleTutorialBoard, edgeStates, cell) <
+        clue,
+  );
+}
+
 function findLoopPuzzleTutorialViolation(
   situation: LoopPuzzleTutorialSituation,
   state: LoopPuzzleTutorialBoardState,
@@ -264,7 +278,7 @@ function findLoopPuzzleTutorialViolation(
       : [];
   if (loopEdges.length > 0) {
     return {
-      message: clueStates.includes("open")
+      message: hasClueShortOfLines(puzzleState)
         ? "線の足りない数字が残ったまま輪ができています"
         : "線が1つの輪になっていません",
       edges: loopEdges,
@@ -330,6 +344,32 @@ function findNextLine(
   return null;
 }
 
+function describeLineToDraw(
+  edgeStates: LoopPuzzleEdgeStates,
+  edge: number,
+): string {
+  return edgeStates[edge] === "cross"
+    ? "この×の所を点から点へなぞって線に変えます"
+    : "ここに線を引きます";
+}
+
+/** 手が止まったときに、引く所を1つだけ示す。 */
+export function findLoopPuzzleTutorialStepHint(
+  step: LoopPuzzleTutorialStep,
+  state: LoopPuzzleTutorialBoardState,
+): LoopPuzzleTutorialHint | null {
+  const [edge] = listLoopPuzzleTutorialRemainingTargets(step, state);
+  return edge === undefined
+    ? null
+    : {
+        edge,
+        message: {
+          headline: step.message.headline,
+          detail: describeLineToDraw(state.session.puzzleState, edge),
+        },
+      };
+}
+
 /** 答えに無い線があればそれを消す所、無ければ伝えた読みで次に決まる線を示す。 */
 export function findLoopPuzzleTutorialHint({
   session: { puzzleState },
@@ -355,10 +395,7 @@ export function findLoopPuzzleTutorialHint({
         edge: next.edge,
         message: {
           headline: next.headline,
-          detail:
-            puzzleState[next.edge] === "cross"
-              ? "この×の所を点から点へなぞって線に変えます"
-              : "ここに線を引きます",
+          detail: describeLineToDraw(puzzleState, next.edge),
         },
       };
 }
@@ -395,23 +432,6 @@ function isSelectable(
   return choices.some(({ candidateEdges }) => candidateEdges.includes(edge));
 }
 
-/** 引いた線が、引かない所なのに、ルールの違反としてはまだ盤面に出ないか。 */
-function isOffStepLine(
-  { choices }: LoopPuzzleTutorialStep,
-  { puzzleState }: LoopPuzzleSession,
-  edge: number,
-): boolean {
-  return (
-    puzzleState[edge] === "line" &&
-    isSelectable(choices, edge) &&
-    !choices.some(({ targets }) => targets.includes(edge)) &&
-    !inspectLoopPuzzleBoard(
-      loopPuzzleTutorialBoard,
-      puzzleState,
-    ).clueStates.includes("over")
-  );
-}
-
 function performLoopPuzzleTutorialAction(
   situation: LoopPuzzleTutorialSituation,
   state: LoopPuzzleTutorialBoardState,
@@ -427,9 +447,10 @@ function performLoopPuzzleTutorialAction(
   const changedEdges = operated.puzzleState.flatMap((edgeState, edge) =>
     edgeState === before[edge] ? [] : [edge],
   );
-  const offStep =
-    step?.offStepMessage != null &&
-    changedEdges.some((edge) => isOffStepLine(step, operated, edge));
+  const offStepEdge = step?.offStep?.edge;
+  const offStep = changedEdges.some(
+    (edge) => edge === offStepEdge && operated.puzzleState[edge] === "line",
+  );
   const rejected =
     offStep ||
     (step !== null &&
@@ -466,8 +487,8 @@ export function describeLoopPuzzleTutorialStep(
   step: LoopPuzzleTutorialStep,
   state: LoopPuzzleTutorialBoardState,
 ): TutorialMessage {
-  if (state.offStep && step.offStepMessage !== null) {
-    return step.offStepMessage;
+  if (state.offStep && step.offStep !== null) {
+    return step.offStep.message;
   }
   const crossed = listTargets(step).some(
     (edge) => state.session.puzzleState[edge] === "cross",
@@ -475,7 +496,7 @@ export function describeLoopPuzzleTutorialStep(
   return crossed
     ? {
         headline: step.message.headline,
-        detail: "線を引く所の×は押すと空白に戻ります",
+        detail: "線を引く所の×を点から点へなぞって線に変えます",
       }
     : step.message;
 }

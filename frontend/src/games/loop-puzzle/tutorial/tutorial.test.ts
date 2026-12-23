@@ -14,6 +14,7 @@ import {
   _private,
   describeLoopPuzzleTutorialStep,
   findLoopPuzzleTutorialHint,
+  findLoopPuzzleTutorialStepHint,
   findLoopPuzzleTutorialViolationFixEdge,
   getLoopPuzzleTutorialProgressRatio,
   type LoopPuzzleTutorialAction,
@@ -292,7 +293,7 @@ describe("手順の進み方", () => {
     expect(fixEdge).toBe(26);
   });
 
-  test("最後の手順で、行き止まりになる辺を選ぶと、盤面を変えずにそれを言うこと", () => {
+  test("最後の手順で、行き止まりになる辺を選ぶと、盤面を変えずにわけを言うこと", () => {
     const progress = performAll([press(37)], atLastStep);
 
     const { step } = getTutorialSituation(loopPuzzleTutorial, progress);
@@ -301,12 +302,31 @@ describe("手順の進み方", () => {
       : null;
 
     expect(message?.headline).toBe(
-      "2の右に引くと線の上の端が行き止まりになります",
+      "2の右に線を引いても上が0と1に囲まれて行き止まりになります",
     );
     expect(progress.boardState.session.puzzleState).toEqual(
       atLastStep?.boardState.session.puzzleState,
     );
   });
+
+  test.each([
+    ["1のまわり", [13]],
+    ["1のまわりと2の左", [13, 36]],
+  ])(
+    "最後の手順で、%s に引いた違反が残っていても、行き止まりになる辺には引かないこと",
+    (_, edges) => {
+      const mistaken = performAll(edges.map(press), atLastStep);
+
+      const progress = performAll([press(37)], mistaken);
+
+      expect(progress.boardState.session.puzzleState).toBe(
+        mistaken.boardState.session.puzzleState,
+      );
+      expect(getMessage(progress).headline).toBe(
+        "1のまわりの線が数字より多くなっています",
+      );
+    },
+  );
 
   test("引く所を×にすると、選ばせる所に残し、×の消し方を言うこと", () => {
     const progress = performAll([press(27), press(27)], atClueStep);
@@ -320,7 +340,9 @@ describe("手順の進み方", () => {
       : null;
 
     expect(selectableEdges).toContain(27);
-    expect(message?.detail).toBe("線を引く所の×は押すと空白に戻ります");
+    expect(message?.detail).toBe(
+      "線を引く所の×を点から点へなぞって線に変えます",
+    );
   });
 
   test("つながりの手順で片方の端を引くと、選ばせる所をもう片方の端だけにすること", () => {
@@ -365,6 +387,41 @@ describe("手を離した後", () => {
 
       expect(getMessage(mistaken).headline).toBe(headline);
       expect(fixEdge).toBe(edge);
+    },
+  );
+});
+
+describe("数字の線がそろったまま、小さな輪を閉じた場合", () => {
+  const progress = performAll(
+    [
+      ...trace(4, 9, 8),
+      ...trace(13, 14, 19, 18, 23, 22),
+      ...trace(6, 1, 0, 5, 10),
+    ],
+    handedOver,
+  );
+
+  test("0 のまわりに×が無くても、数字が足りないとは言わず、輪が1つでないと言うこと", () => {
+    const { headline } = getMessage(progress);
+
+    expect(headline).toBe("線が1つの輪になっていません");
+  });
+});
+
+describe("findLoopPuzzleTutorialStepHint", () => {
+  test.each([
+    ["空白", [], "ここに線を引きます"],
+    ["×", [press(27), press(27)], "この×の所を点から点へなぞって線に変えます"],
+  ])(
+    "引く所が%sなら、その1つを示し、線の引き方を言うこと",
+    (_, actions, expected) => {
+      const { boardState } = performAll(actions, atClueStep);
+      const step = steps[1];
+
+      const hint = step && findLoopPuzzleTutorialStepHint(step, boardState);
+
+      expect(hint?.edge).toBe(27);
+      expect(hint?.message.detail).toBe(expected);
     },
   );
 });
