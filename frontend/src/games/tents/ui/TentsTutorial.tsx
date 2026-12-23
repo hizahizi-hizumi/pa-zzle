@@ -15,6 +15,7 @@ import {
   type TutorialPlayStart,
   type TutorialStageBoardIntro,
 } from "@/components/TutorialOverlay";
+import type { GameProgress } from "@/games/play";
 import pictogramSvg from "@/games/tents/assets/pictogram.svg?raw";
 import { TENTS_DISPLAY_NAME } from "@/games/tents/display-name";
 import {
@@ -35,6 +36,7 @@ import { STATE_MARK_DELAY_MS } from "@/games/tents/ui/board/state-mark-timing";
 import { TentsBoard } from "@/games/tents/ui/board/TentsBoard";
 import { TentsGround } from "@/games/tents/ui/TentsGround";
 import { TentsHowToPlayDialog } from "@/games/tents/ui/TentsHowToPlayDialog";
+import { useTentsSoundEffects } from "@/games/tents/ui/use-tents-sound-effects";
 import {
   completeTutorial,
   finishTutorialIntro,
@@ -42,6 +44,7 @@ import {
   getTutorialSituation,
   performTutorialAction,
   startTutorial,
+  type TutorialPhase,
   type TutorialProgress,
 } from "@/games/tutorial";
 
@@ -61,6 +64,13 @@ const goalBoardView = createTentsBoardView(
   tentsTutorialBoard,
   tentsTutorial.goal(),
 );
+const soundProgressByPhase = {
+  intro: "playing",
+  playing: "playing",
+  solved: "clearing",
+  completed: "result",
+} as const satisfies Record<TutorialPhase, GameProgress>;
+
 const clearStepCount = getTentsClearStepCount(
   tentsTutorialBoard.squares.filter((square) => square === "tree").length,
 );
@@ -89,6 +99,7 @@ export function TentsTutorial({
   const sweepBaseRef = useRef<TentsTutorialProgress | null>(null);
   const { step } = getTutorialSituation(tentsTutorial, progress);
   const { boardState, phase, violated } = progress;
+  useTentsSoundEffects(operation, soundProgressByPhase[phase], clearStepCount);
   const playing = phase === "playing";
   const finished = phase === "solved" || phase === "completed";
   const boardView = useMemo(

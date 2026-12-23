@@ -20,6 +20,7 @@ import { TentsBoard } from "@/games/tents/ui/board/TentsBoard";
 import { TentsResultScreen } from "@/games/tents/ui/result/TentsResultScreen";
 import { TENTS_REMOVED_TENT_LABEL } from "@/games/tents/ui/score-vocabulary";
 import { TentsGround } from "@/games/tents/ui/TentsGround";
+import { useTentsSoundEffects } from "@/games/tents/ui/use-tents-sound-effects";
 
 type TentsPlayProps = GamePlayScreenProps<TentsDifficulty, TentsResult> &
   RestartableGamePlayScreenProps &
@@ -64,6 +65,7 @@ export function TentsPlay({
   const clearStepCount = getTentsClearStepCount(
     board.cells.filter(({ square }) => square === "tree").length,
   );
+  useTentsSoundEffects(operation, progress, clearStepCount);
 
   return (
     <GamePlayFrame
