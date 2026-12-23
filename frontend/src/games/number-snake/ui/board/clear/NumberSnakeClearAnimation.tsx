@@ -12,6 +12,9 @@ type NumberSnakeClearAnimationProps = {
 /** 1の玉から最後の玉まで進む時間。広い盤面でも道をたどり終えるまでを長引かせない。 */
 export const CLEAR_TRAVEL_MS = 1_100;
 const CLEAR_BEAD_MS = 360;
+const CLEAR_BEAD_PEAK_OFFSET = 0.35;
+/** 道が着いてから、玉がいちばん持ち上がるまで。 */
+export const CLEAR_BEAD_PEAK_MS = CLEAR_BEAD_MS * CLEAR_BEAD_PEAK_OFFSET;
 /** 道をたどり終え、1本になった全体が持ち上がるまで。 */
 export const CLEAR_FINISH_OFFSET_MS = CLEAR_TRAVEL_MS + 180;
 const CLEAR_FINISH_MS = 420;
@@ -20,7 +23,7 @@ const CLEAR_REDUCED_MOTION_HOLD_MS = 900;
 
 const beadKeyframes: Keyframe[] = [
   { transform: "none" },
-  { transform: "translateY(-6%) scale(1.2)", offset: 0.35 },
+  { transform: "translateY(-6%) scale(1.2)", offset: CLEAR_BEAD_PEAK_OFFSET },
   { transform: "none" },
 ];
 

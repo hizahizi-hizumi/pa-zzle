@@ -1,4 +1,10 @@
-import { type ReactNode, useCallback, useEffect, useState } from "react";
+import {
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 
 import { TutorialCrossFadeIntroScene } from "@/components/TutorialCrossFadeIntroScene";
 import { TutorialCue } from "@/components/TutorialCue";
@@ -11,6 +17,10 @@ import {
 import { TutorialSpotlight } from "@/components/TutorialSpotlight";
 import pictogramSvg from "@/games/number-snake/assets/pictogram.svg?raw";
 import { NUMBER_SNAKE_DISPLAY_NAME } from "@/games/number-snake/display-name";
+import {
+  findNumberSnakeOperation,
+  type NumberSnakeOperation,
+} from "@/games/number-snake/play/use-number-snake-play";
 import {
   findNumberSnakeTutorialHint,
   findNumberSnakeTutorialViolationFixCellIndex,
@@ -26,6 +36,7 @@ import { NumberSnakeBoard } from "@/games/number-snake/ui/board/NumberSnakeBoard
 import { NumberSnakeGround } from "@/games/number-snake/ui/NumberSnakeGround";
 import { NumberSnakeHowToPlayDialog } from "@/games/number-snake/ui/NumberSnakeHowToPlayDialog";
 import { NumberSnakeNumberPad } from "@/games/number-snake/ui/NumberSnakeNumberPad";
+import { useNumberSnakeSoundEffects } from "@/games/number-snake/ui/use-number-snake-sound-effects";
 import {
   completeTutorial,
   finishTutorialIntro,
@@ -80,10 +91,18 @@ export function NumberSnakeTutorial({
   const [lingerEndedProgress, setLingerEndedProgress] =
     useState<NumberSnakeTutorialProgress | null>(null);
 
+  const [operation, setOperation] = useState<NumberSnakeOperation | null>(null);
+  const nextOperationIdRef = useRef(0);
+
   const { step } = getTutorialSituation(numberSnakeTutorial, progress);
   const { boardState } = progress;
   const { session } = boardState;
   const playing = progress.phase === "playing";
+  useNumberSnakeSoundEffects(
+    operation,
+    progress.phase === "solved" ? "clearing" : "playing",
+    session.puzzleState.length,
+  );
   const lingering =
     playing &&
     finishedStep?.progress === progress &&
@@ -168,6 +187,14 @@ export function NumberSnakeTutorial({
     if (next.stepIndex !== progress.stepIndex) {
       setFinishedStep({ progress: next, previous: progress });
     }
+    setOperation(
+      findNumberSnakeOperation(
+        session.problem.board.size,
+        session.puzzleState,
+        next.boardState.session.puzzleState,
+        nextOperationIdRef.current++,
+      ),
+    );
     setProgress(next);
   }
 
@@ -177,6 +204,7 @@ export function NumberSnakeTutorial({
     setHintRequestedProgress(null);
     setFinishedStep(null);
     setLingerEndedProgress(null);
+    setOperation(null);
     setProgress(startTutorial(numberSnakeTutorial));
   }
 

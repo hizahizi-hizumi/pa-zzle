@@ -73,6 +73,7 @@ describe("NumberSnakePlay", () => {
         numbers={numbers}
         selectedNumber={3}
         withdrawalCount={2}
+        operation={null}
         progress={progress}
         canUndo
         canRestart

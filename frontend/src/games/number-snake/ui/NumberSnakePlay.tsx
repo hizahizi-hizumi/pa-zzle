@@ -2,7 +2,10 @@ import { GamePlayFrame } from "@/components/GamePlayFrame";
 import { UndoButton } from "@/components/UndoButton";
 import type { NumberSnakeDifficulty } from "@/games/number-snake/difficulty";
 import { NUMBER_SNAKE_DISPLAY_NAME } from "@/games/number-snake/display-name";
-import type { NumberSnakeResult } from "@/games/number-snake/play/use-number-snake-play";
+import type {
+  NumberSnakeOperation,
+  NumberSnakeResult,
+} from "@/games/number-snake/play/use-number-snake-play";
 import type {
   NumberSnakeBoard as NumberSnakeBoardState,
   NumberSnakeNumbers,
@@ -14,6 +17,7 @@ import { NumberSnakeNumberPad } from "@/games/number-snake/ui/NumberSnakeNumberP
 import { NumberSnakeStatusAnnouncement } from "@/games/number-snake/ui/NumberSnakePlay/NumberSnakeStatusAnnouncement";
 import { NumberSnakeResultScreen } from "@/games/number-snake/ui/result/NumberSnakeResultScreen";
 import { NUMBER_SNAKE_WITHDRAWAL_LABEL } from "@/games/number-snake/ui/score-vocabulary";
+import { useNumberSnakeSoundEffects } from "@/games/number-snake/ui/use-number-snake-sound-effects";
 import type {
   GamePlayScreenProps,
   RestartableGamePlayScreenProps,
@@ -30,6 +34,7 @@ type NumberSnakePlayProps = GamePlayScreenProps<
     numbers: NumberSnakeNumbers;
     selectedNumber: number | null;
     withdrawalCount: number;
+    operation: NumberSnakeOperation | null;
     onPressCell: (cellIndex: number) => void;
     onBeginTrace: (cellIndex: number) => void;
     onExtendTrace: (cellIndex: number) => void;
@@ -47,6 +52,7 @@ export function NumberSnakePlay({
   numbers,
   selectedNumber,
   withdrawalCount,
+  operation,
   canUndo,
   onPressCell,
   onBeginTrace,
@@ -66,6 +72,7 @@ export function NumberSnakePlay({
   renderSettingsDialog,
 }: NumberSnakePlayProps) {
   const interactionDisabled = progress !== "playing";
+  useNumberSnakeSoundEffects(operation, progress, numbers.length);
 
   return (
     <GamePlayFrame

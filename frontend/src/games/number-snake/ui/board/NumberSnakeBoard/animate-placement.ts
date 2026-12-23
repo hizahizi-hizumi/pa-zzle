@@ -5,6 +5,9 @@ import { MOTION_EASING, prefersReducedMotion } from "@/lib/motion";
 
 const SETTLE_MS = 180;
 const CORD_PULL_MS = 200;
+const CORD_TUG_PEAK_OFFSET = 0.4;
+/** 置いてから、つながった相手の玉がいちばん引かれるまで。 */
+export const CORD_TUG_PEAK_MS = CORD_PULL_MS * CORD_TUG_PEAK_OFFSET;
 
 /** つながった相手の玉が、置いた玉へ引かれる距離。玉の大きさを1とする。 */
 const TUG_DISTANCE = 0.07;
@@ -39,7 +42,7 @@ function getTugKeyframes(
   const y = (placed.y - neighbor.y) * TUG_DISTANCE * 100;
   return [
     { transform: "none" },
-    { transform: `translate(${x}%, ${y}%)`, offset: 0.4 },
+    { transform: `translate(${x}%, ${y}%)`, offset: CORD_TUG_PEAK_OFFSET },
     { transform: "none" },
   ];
 }
