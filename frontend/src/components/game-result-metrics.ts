@@ -31,6 +31,7 @@ export type GameResultCountUnit =
   | "マス"
   | "か所"
   | "人";
+  | "棟";
 
 export function formatScoreReferenceTime(milliseconds: number): string {
   return formatElapsedTimeWithTenths(milliseconds);
