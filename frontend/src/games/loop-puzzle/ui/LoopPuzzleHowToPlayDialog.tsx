@@ -19,7 +19,7 @@ import pictogramSvg from "@/games/loop-puzzle/assets/pictogram.svg?raw";
 import { LOOP_PUZZLE_DISPLAY_NAME } from "@/games/loop-puzzle/display-name";
 import {
   LOOP_PUZZLE_SCORE_MAXIMUMS,
-  LOOP_PUZZLE_SPEED_ZERO_SCORE_RATIO_RANGE,
+  LOOP_PUZZLE_SPEED_BASE_ZERO_SCORE_RATIO,
 } from "@/games/loop-puzzle/score";
 import type { LoopPuzzleExampleRule } from "@/games/loop-puzzle/ui/LoopPuzzleHowToPlayDialog/example-board";
 import {
@@ -33,6 +33,7 @@ import {
 } from "@/games/loop-puzzle/ui/LoopPuzzleHowToPlayDialog/figure-boards";
 import { GoalPlayback } from "@/games/loop-puzzle/ui/LoopPuzzleHowToPlayDialog/GoalPlayback";
 import { HowToPlayFigure } from "@/games/loop-puzzle/ui/LoopPuzzleHowToPlayDialog/HowToPlayFigure";
+import { TouchableCrossExample } from "@/games/loop-puzzle/ui/LoopPuzzleHowToPlayDialog/TouchableCrossExample";
 import { TouchableCycleExample } from "@/games/loop-puzzle/ui/LoopPuzzleHowToPlayDialog/TouchableCycleExample";
 import { TouchableRuleExample } from "@/games/loop-puzzle/ui/LoopPuzzleHowToPlayDialog/TouchableRuleExample";
 import { TouchableTraceExample } from "@/games/loop-puzzle/ui/LoopPuzzleHowToPlayDialog/TouchableTraceExample";
@@ -79,7 +80,7 @@ function renderRule(
 const menuOperations: readonly HowToPlayMenuOperation[] = [
   {
     item: playMenuOperationItems.restart,
-    text: `線と×を/全部消して/始めの盤面に/戻します。/時間と/「${undo}」の回数は/戻りません。`,
+    text: `線と×を/全部消して/最初の盤面に/戻します。/時間と/「${undo}」の回数は/そのままです。`,
     note: `「${undo}」を/押しても/消した線と×は/戻りません。`,
   },
   {
@@ -98,7 +99,7 @@ const keyboardKeys: readonly HowToPlayKey[] = [
   {
     keys: ["Shift", "↑", "↓", "←", "→"],
     description:
-      "枠の付いた点と/その向きの隣の点の間を/線・×・空白の順に/変えます。",
+      "押すたびに/枠の付いた点と/矢印の向きにある/隣の点の間が/線・×・空白の順に/変わります。",
   },
 ];
 
@@ -118,13 +119,13 @@ export function LoopPuzzleHowToPlayDialog({
       rules={
         <>
           {renderRule(
-            "数字の/まわりに/数字と/同じ本数の線を/引きます。",
+            "数字のまわりに/数字と/同じ本数の線を/引きます。",
             "clue",
             clueExamples,
-            "数字の無いマスの/まわりには/何本でも/引けます。",
+            "数字の無いマスのまわりには/何本でも/引けます。",
           )}
           {renderRule(
-            "枝分かれも/行き止まりも/無い線に/します。",
+            "線を/枝分かれや/行き止まりが/無いように/つなげます。",
             "path",
             pathExamples,
             "線の/通らない点が/あっても/かまいません。",
@@ -133,7 +134,7 @@ export function LoopPuzzleHowToPlayDialog({
             "全部の線で/輪を/1つだけ/作ります。",
             "loop",
             loopExamples,
-            "全部の数字に/合う輪が/1つ/できたら/完成です。",
+            "線の本数が/全部の数字と/合って/輪が/1つに/なったら/完成です。",
           )}
         </>
       }
@@ -144,7 +145,6 @@ export function LoopPuzzleHowToPlayDialog({
               <HowToPlayRule
                 headingLevel={4}
                 text="点と点の間を/押すたびに/線・×・空白の順に/変わります。"
-                note="×は/線を/引かないと/決めた所に/付けておく/印です。/0の/まわりに/全部付けると/0が/薄くなります。"
                 arrangement="stacked"
                 examples={<TouchableCycleExample cycle={cycleFigure} />}
               />
@@ -152,7 +152,17 @@ export function LoopPuzzleHowToPlayDialog({
             <li>
               <HowToPlayRule
                 headingLevel={4}
+                text="線を/引かないと/決めた所には/×を/付けておけます。"
+                note="0のまわり全部に/付けると/0が/薄くなります。/付けなくても/完成できます。"
+                arrangement="stacked"
+                examples={<TouchableCrossExample />}
+              />
+            </li>
+            <li>
+              <HowToPlayRule
+                headingLevel={4}
                 text="点から/点へ/なぞると/続けて/線を/引けます。/離さずに/来た道を/戻ると/戻った分の線が/消えます。"
+                note="×の所も/なぞると/線に/変わります。"
                 arrangement="stacked"
                 examples={<TouchableTraceExample />}
               />
@@ -160,7 +170,7 @@ export function LoopPuzzleHowToPlayDialog({
             <li className={howToPlayAvailabilityClassNames["fine-pointer"]}>
               <HowToPlayRule
                 headingLevel={4}
-                text="点と点の間を/右クリックすると/×・線・空白の順に/変わります。"
+                text="点と点の間を/右クリックするたびに/×・線・空白の順に/変わります。"
                 arrangement="stacked"
                 examples={<TouchableCycleExample cycle={backwardCycleFigure} />}
               />
@@ -173,8 +183,8 @@ export function LoopPuzzleHowToPlayDialog({
                   <UndoButton disabled={false} onUndo={ignoreFigurePress} />
                 </span>
               }
-              text={`「${undo}」で/1つ前の盤面に/戻します。/時間は/戻りません。`}
-              note="×を/付けた/直後に/押すと/線に/戻ります。/続けて/なぞった線は/1回で/全部/戻ります。"
+              text={`「${undo}」で/1つ前の盤面に/戻します。/時間は/そのままです。`}
+              note="なぞって/引いた線は/まとめて/戻ります。/押して/変えた所は/1回ずつ/戻ります。"
             />
             <HowToPlayMenuOperations operations={menuOperations} />
           </HowToPlaySection>
@@ -182,7 +192,8 @@ export function LoopPuzzleHowToPlayDialog({
             <li>
               <HowToPlayRule
                 headingLevel={4}
-                text="数字が/全部/合っても/輪が/2つ以上あると/盤面の下で/知らせます。"
+                text="数字が/全部/合っても/線が/2つ以上の輪に/分かれていると/盤面の下に/文が/出ます。"
+                note="枝分かれや/行き止まりが/ある間は/出ません。"
                 arrangement="stacked"
                 resettable={false}
                 examples={
@@ -219,15 +230,15 @@ export function LoopPuzzleHowToPlayDialog({
         >
           <HowToPlayScoreRow
             measure="基準時間"
-            text="輪が/長い問題や/先を/読む所が/多い問題ほど/長くなります。"
+            text="輪が/長い問題や/考えて/決める所が/多い問題ほど/長くなります。"
           />
           <HowToPlayScoreRow
             measure="0点になる時間"
-            text={`基準時間の/${LOOP_PUZZLE_SPEED_ZERO_SCORE_RATIO_RANGE.min}〜${LOOP_PUZZLE_SPEED_ZERO_SCORE_RATIO_RANGE.max}倍です。/考える所が/多い問題ほど/余裕が/あります。`}
+            text={`基準時間の/${LOOP_PUZZLE_SPEED_BASE_ZERO_SCORE_RATIO}倍以上です。/考えて/決める所が/多い問題ほど/長くなります。`}
           />
           <HowToPlayScoreRow
             measure={`「${undo}」・/「${restart}」`}
-            text="使った回数や/線の/引き直しでは/点は下がりません。"
+            text="何回/使っても/点は/下がりません。/線の引き直しや/×の付け外しでも/同じです。"
           />
         </HowToPlaySection>
       }

@@ -18,12 +18,14 @@ type FigureSize = "goal" | "example" | "frame";
 /**
  * 点の間隔。`goal` は上限で、置き場所に収まる大きさまで縮む。
  * `example` は、狭い画面で横2マスの盤面を2つ並べて面に収め、ゴールの盤面に近づけた値。
+ * `frame` は、狭い画面で3つを矢印とともに1行に収める値。
  */
 const spacingClassNames = {
   goal: "[--loop-puzzle-figure-spacing:60px] lg:[--loop-puzzle-figure-spacing:72px]",
   example:
     "[--loop-puzzle-figure-spacing:52px] lg:[--loop-puzzle-figure-spacing:60px]",
-  frame: "[--loop-puzzle-figure-spacing:44px]",
+  frame:
+    "[--loop-puzzle-figure-spacing:44px] lg:[--loop-puzzle-figure-spacing:60px]",
 } as const satisfies Record<FigureSize, string>;
 
 /** 見せ直すボタンの段と、遊び方の層が盤面の下に置くボタンの段を、置き場所の高さから除く。 */
@@ -89,7 +91,7 @@ export function HowToPlayFigure({
   );
 }
 
-/** 1マスの盤面から、上の辺とその両端の点だけを見せる。 */
+/** 1マスの盤面から、上の辺とその両端の点だけを見せる。角の丸みは盤面の板に合わせる。 */
 export function HowToPlayEdgeFrame({
   figure,
   label,
@@ -98,7 +100,8 @@ export function HowToPlayEdgeFrame({
   return (
     <span
       className={cn(
-        "flex aspect-(--loop-puzzle-frame-ratio) items-start overflow-hidden rounded-sm outline-2 outline-offset-2",
+        "flex aspect-(--loop-puzzle-frame-ratio) items-start overflow-hidden rounded-[calc(0.12*var(--loop-puzzle-figure-spacing))] outline-2 outline-offset-2",
+        spacingClassNames.frame,
         current ? "outline-foreground" : "outline-transparent",
       )}
       style={

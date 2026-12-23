@@ -82,14 +82,11 @@ export function findLoopPuzzleExampleHintEdge(
 export type LoopPuzzleExampleRule = "clue" | "path" | "loop";
 
 export type LoopPuzzleExampleJudgement =
-  | { verdict: "allowed" | "incomplete" }
+  | { verdict: "allowed" }
+  | { verdict: "incomplete"; deadEnd?: true }
   | { verdict: "disallowed"; violation: LoopPuzzleExampleViolation };
 
-export type LoopPuzzleExampleViolation =
-  | "over"
-  | "branching"
-  | "dead-end"
-  | "many-loops";
+export type LoopPuzzleExampleViolation = "over" | "branching" | "many-loops";
 
 function judgeClues({
   board,
@@ -115,11 +112,10 @@ function judgePath({
   if (shape !== "open") {
     return { verdict: "allowed" };
   }
-  const branching = listLoopPuzzleBranchingDots(board, edgeStates).length > 0;
-  return {
-    verdict: "disallowed",
-    violation: branching ? "branching" : "dead-end",
-  };
+  // 行き止まりは引いている途中にいつも出る姿で、本番も違反として示さない。
+  return listLoopPuzzleBranchingDots(board, edgeStates).length > 0
+    ? { verdict: "disallowed", violation: "branching" }
+    : { verdict: "incomplete", deadEnd: true };
 }
 
 function judgeLoop({
@@ -201,6 +197,22 @@ export function findLoopPuzzleTraceHintDot(
   }
   return activeStroke.stroke.dots.at(-1) === dots[drawnCount]
     ? (dots[drawnCount + 1] ?? null)
+    : null;
+}
+
+/**
+ * 見せる手の終わりまでなぞった指を、離さずに `returnDot` まで戻すときの、次に進む点。
+ * 指を離したか、見せる道から外れたか、戻り終えていれば `null`。
+ */
+export function findLoopPuzzleTraceReturnHintDot(
+  { activeStroke }: LoopPuzzleSession,
+  dots: readonly number[],
+  returnDot: number,
+): number | null {
+  const traced = activeStroke?.stroke.dots ?? [];
+  const onRoute = traced.every((dot, order) => dot === dots[order]);
+  return onRoute && traced.length - 1 > dots.indexOf(returnDot)
+    ? (traced.at(-2) ?? null)
     : null;
 }
 

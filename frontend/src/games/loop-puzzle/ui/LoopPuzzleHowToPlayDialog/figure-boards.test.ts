@@ -6,6 +6,7 @@ import {
 import { getNextLoopPuzzleEdgeState } from "@/games/loop-puzzle/puzzle/transitions";
 import {
   backwardCycleFigure,
+  createCycleFrame,
   createGoalFigure,
   cycleFigure,
   goalLineCount,
@@ -43,6 +44,17 @@ describe("押すたびに変わる順の図", () => {
 
     expect(nextStates).toEqual([...states.slice(1), states[0]]);
   });
+});
+
+describe("createCycleFrame", () => {
+  test.each(cycleFigure.states)(
+    "上の辺だけを、渡した姿 %s にすること",
+    (state) => {
+      const { edgeStates } = createCycleFrame(state);
+
+      expect(edgeStates).toEqual([state, null, null, null]);
+    },
+  );
 });
 
 describe("splitFigure", () => {

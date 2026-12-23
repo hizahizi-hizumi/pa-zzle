@@ -23,7 +23,7 @@ export type LoopPuzzleHowToPlayExample = LoopPuzzleFigureState & {
   hintEdges: readonly number[];
 };
 
-/** 左が最初からルールに合う例、右が合わない例。 */
+/** 左が最初からルールに合う例、右がまだ合っていない例。 */
 export type LoopPuzzleHowToPlayExamplePair = readonly [
   LoopPuzzleHowToPlayExample,
   LoopPuzzleHowToPlayExample,
@@ -61,7 +61,7 @@ const ring = createLoopPuzzleEnclosingLines(smallBoard, [0, 1]);
 
 export const pathExamples: LoopPuzzleHowToPlayExamplePair = [
   { board: smallBoard, edgeStates: ring, hintEdges: [7] },
-  { board: smallBoard, edgeStates: ring.with(3, null), hintEdges: [] },
+  { board: smallBoard, edgeStates: ring.with(3, null), hintEdges: [3] },
 ];
 
 // 縦3マスの盤面の辺は、横が 0〜7、縦が上の段から 8〜10、11〜13、14〜16。
@@ -116,6 +116,19 @@ export const cycleExample: LoopPuzzleHowToPlayExample = {
   hintEdges: [0],
 };
 
+const zeroBoard = parseLoopPuzzleBoard(["0."]);
+
+/** 0のまわりの1本を×に変えると、まわりが全部×になる盤面。 */
+export const crossExample: LoopPuzzleHowToPlayExample = {
+  board: zeroBoard,
+  edgeStates: createEmptyLoopPuzzleEdgeStates(zeroBoard)
+    .with(0, "cross")
+    .with(2, "line")
+    .with(4, "cross")
+    .with(5, "cross"),
+  hintEdges: [2],
+};
+
 export const traceExample: LoopPuzzleHowToPlayExample = {
   board: smallBoard,
   edgeStates: createEmptyLoopPuzzleEdgeStates(smallBoard),
@@ -124,6 +137,9 @@ export const traceExample: LoopPuzzleHowToPlayExample = {
 
 /** `traceExample` で、左上の点から右下の点まで順になぞる点。 */
 export const traceDots = [0, 1, 2, 5, 8] as const;
+
+/** `traceDots` の終わりから、来た道を戻って見せる先の点。 */
+export const traceReturnDot = traceDots[2];
 
 /** 数字が全部合っているのに、輪が2つに分かれている盤面。 */
 const splitBoard = parseLoopPuzzleBoard(["33", "..", "33"]);

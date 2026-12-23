@@ -12,6 +12,7 @@ import {
   createLoopPuzzleExampleSession,
   findLoopPuzzleExampleHintEdge,
   findLoopPuzzleTraceHintDot,
+  findLoopPuzzleTraceReturnHintDot,
   hasLoopPuzzleDelayedMarkAppeared,
   judgeLoopPuzzleExample,
   listLoopPuzzleTraceStartDots,
@@ -19,11 +20,13 @@ import {
 } from "@/games/loop-puzzle/ui/LoopPuzzleHowToPlayDialog/example-board";
 import {
   clueExamples,
+  crossExample,
   type LoopPuzzleHowToPlayExample,
   loopExamples,
   pathExamples,
   traceDots,
   traceExample,
+  traceReturnDot,
 } from "@/games/loop-puzzle/ui/LoopPuzzleHowToPlayDialog/figure-boards";
 
 /** 手がかりどおりに最後まで押したときに、順に通る姿。最初の姿も含める。 */
@@ -46,7 +49,7 @@ describe("ルールの例", () => {
     ["数字どおりの例", "clue", clueExamples[0], ["allowed", "over"]],
     ["数字より多い例", "clue", clueExamples[1], ["over"]],
     ["ひとつながりの例", "path", pathExamples[0], ["allowed", "branching"]],
-    ["行き止まりの例", "path", pathExamples[1], ["dead-end"]],
+    ["行き止まりの例", "path", pathExamples[1], ["incomplete", "allowed"]],
     ["輪が1つの例", "loop", loopExamples[0], ["allowed"]],
     [
       "輪が2つの例",
@@ -95,6 +98,21 @@ describe("ルールの例", () => {
     );
 
     expect(judgement).toEqual({ verdict: "incomplete" });
+  });
+
+  test("枝分かれの無い、先の切れた線は、行き止まりを添えて途中と判定すること", () => {
+    const judgement = judgeLoopPuzzleExample(pathExamples[1], "path");
+
+    expect(judgement).toEqual({ verdict: "incomplete", deadEnd: true });
+  });
+
+  test("×の例は、手がかりの線を×に変えると、赤い0が合った数字になること", () => {
+    const clueStates = followHints(crossExample).map(
+      (edgeStates) =>
+        inspectLoopPuzzleBoard(crossExample.board, edgeStates).clueStates[0],
+    );
+
+    expect(clueStates).toEqual(["over", "settled"]);
   });
 
   test("手がかりから外れた姿では、手がかりを出さないこと", () => {
@@ -164,6 +182,25 @@ describe("なぞる例", () => {
 
     expect(dot).toBe(expected);
   });
+
+  test.each([
+    ["終わりに着いたら、来た道の1つ手前の点", trace(traceDots), 5],
+    ["戻る途中なら、さらに1つ手前の点", trace([0, 1, 2, 5, 8, 5]), 2],
+    ["戻り終えたら無し", trace([0, 1, 2, 5, 8, 5, 2]), null],
+    ["離したら無し", endLoopPuzzleSessionStroke(trace(traceDots)), null],
+    ["見せる道から外れたら無し", trace([0, 1, 4, 5]), null],
+  ])(
+    "来た道を戻す手がかりを出す点が、%s であること",
+    (_, session, expected) => {
+      const dot = findLoopPuzzleTraceReturnHintDot(
+        session,
+        traceDots,
+        traceReturnDot,
+      );
+
+      expect(dot).toBe(expected);
+    },
+  );
 
   test("なぞり始められる点が、始めの点と線のある点であること", () => {
     const { puzzleState } = trace([0, 1, 4]);

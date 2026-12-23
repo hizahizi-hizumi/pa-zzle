@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 
 import { HowToPlayExamplePanel } from "@/components/HowToPlayExamplePanel";
 import { TouchableTraceExample } from "@/games/loop-puzzle/ui/LoopPuzzleHowToPlayDialog/TouchableTraceExample";
+import { playSound, type SoundEffect } from "@/lib/audio/sound-effects";
 
 vi.mock("@/lib/audio/sound-effects", () => ({
   REPEATED_SOUND_VARIATION: {},
@@ -23,7 +24,10 @@ function getInput(): Element {
 }
 
 /** 点の間隔を 1 とした座標を順にたどる。押せる範囲は端の点から 0.5 だけ外側まである。 */
-function trace(points: readonly (readonly [number, number])[]) {
+function trace(
+  points: readonly (readonly [number, number])[],
+  { release = true }: { release?: boolean } = {},
+) {
   const input = getInput();
   const events = points.map(([x, y]) => ({
     pointerId: 1,
@@ -37,7 +41,21 @@ function trace(points: readonly (readonly [number, number])[]) {
   for (const event of events.slice(1)) {
     fireEvent.pointerMove(input, event);
   }
-  fireEvent.pointerUp(input, last);
+  if (release) {
+    fireEvent.pointerUp(input, last);
+  }
+}
+
+function listPlayedSounds(): (string | undefined)[] {
+  return vi
+    .mocked(playSound)
+    .mock.calls.map(
+      ([sound]) => (sound as SoundEffect).url.match(/([\w-]+)\.flac/)?.[1],
+    );
+}
+
+function getResetButton(): HTMLButtonElement {
+  return screen.getByRole<HTMLButtonElement>("button", { name: /元に戻す/ });
 }
 
 function countDotsWithLine(): number {
@@ -55,7 +73,10 @@ function listTouchLocks(): (string | null)[] {
   );
 }
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.mocked(playSound).mockClear();
+});
 
 describe("TouchableTraceExample", () => {
   beforeEach(() => {
@@ -101,6 +122,47 @@ describe("TouchableTraceExample", () => {
     const dots = countDotsWithLine();
 
     expect(dots).toBe(2);
+  });
+
+  test("最後まで来て離さずにいると、来た道を戻る手がかりを見せること", () => {
+    trace(
+      [
+        [0, 0],
+        [2, 0],
+        [2, 2],
+      ],
+      { release: false },
+    );
+
+    const hints = countHints();
+
+    expect(hints).toBe(2);
+  });
+
+  test("通った線の数だけ、本番の線の音を鳴らすこと", () => {
+    trace([
+      [0, 0],
+      [2, 0],
+    ]);
+
+    const sounds = listPlayedSounds();
+
+    expect(sounds).toEqual(["line-drawn", "line-drawn"]);
+  });
+
+  test("元に戻すと、線を消して手がかりをまた見せること", () => {
+    trace([
+      [0, 0],
+      [2, 0],
+      [2, 2],
+    ]);
+    fireEvent.click(getResetButton());
+
+    const lines = screen.queryAllByRole("button", { name: /に線/ });
+    const hints = countHints();
+
+    expect(lines).toHaveLength(0);
+    expect(hints).toBe(2);
   });
 
   test("押して引いた線では、なぞる手がかりを進めないこと", () => {

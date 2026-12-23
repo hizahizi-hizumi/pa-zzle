@@ -90,7 +90,7 @@ describe("TouchableRuleExample", () => {
     ["clue", clueExamples[0], "数字どおり・線は2本", 1],
     ["clue", clueExamples[1], "数字より多い・線は2本", 0],
     ["path", pathExamples[0], "ひとつながり", 1],
-    ["path", pathExamples[1], "行き止まり", 0],
+    ["path", pathExamples[1], "途中・行き止まり", 1],
     ["loop", loopExamples[0], "輪が1つ", 0],
     ["loop", loopExamples[1], "輪が2つ", 1],
   ] as const)(
@@ -140,6 +140,38 @@ describe("TouchableRuleExample", () => {
       expect(caption).toContain("数字どおり・線は2本");
       expect(hints).toBe(1);
     });
+  });
+
+  test("数字より多くなると、本番と同じ赤い印を付けること", () => {
+    renderExample("clue", clueExamples[0]);
+    pressEdge(/^1行2列の点/, "ArrowDown");
+
+    const clue = document.querySelector("[data-clue-state]");
+
+    expect(clue?.getAttribute("data-clue-state")).toBe("over");
+  });
+
+  test("枝分かれすると、判定を替え、枝分かれした点に本番と同じ赤い印を付けること", () => {
+    renderExample("path", pathExamples[0]);
+    pressEdge(/^1行2列の点/, "ArrowDown");
+    settleMarks();
+
+    const branchingDots = Array.from(
+      document.querySelectorAll("[data-branching]"),
+      (dot) => dot.getAttribute("data-branching"),
+    );
+
+    expect(readCaption()).toContain("枝分かれ");
+    expect(branchingDots).toEqual(["1", "4"]);
+  });
+
+  test("輪の例で線を×に変えたら、×が何の印かを添えること", () => {
+    renderExample("loop", loopExamples[1]);
+    pressEdge(/^2行1列の点/, "ArrowRight");
+
+    const caption = readCaption();
+
+    expect(caption).toContain("途中・×は引かない印");
   });
 
   test("別のルールの枝分かれができたら、そのわけを添えること", () => {

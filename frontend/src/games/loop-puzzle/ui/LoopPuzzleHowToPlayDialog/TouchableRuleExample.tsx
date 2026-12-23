@@ -27,14 +27,13 @@ const allowedLabels = {
 const violationLabels = {
   over: "数字より多い",
   branching: "枝分かれ",
-  "dead-end": "行き止まり",
   "many-loops": "輪が2つ",
 } as const satisfies Record<LoopPuzzleExampleViolation, string>;
 
 /** その例のルールに合わない盤面に、判定の前から付けておく言葉。 */
 const initialViolations = {
   clue: "over",
-  path: "dead-end",
+  path: "branching",
   loop: "many-loops",
 } as const satisfies Record<LoopPuzzleExampleRule, LoopPuzzleExampleViolation>;
 
@@ -47,9 +46,21 @@ export function TouchableRuleExample({
   const { puzzleState } = touchable.session;
   const shown = useShownFigure({ board, edgeStates: puzzleState });
   const judgement = judgeLoopPuzzleExample(shown, rule);
+  const hasCross = shown.edgeStates.includes("cross");
   const branching =
     rule !== "path" &&
     listLoopPuzzleBranchingDots(board, shown.edgeStates).length > 0;
+
+  function getRuleReason(): string | undefined {
+    if (rule === "clue") {
+      return `線は${countLoopPuzzleExampleClueLines(shown)}本`;
+    }
+    if (judgement.verdict === "incomplete" && judgement.deadEnd) {
+      return "行き止まり";
+    }
+    // ×は、操作のタブより先にこの例で出ることがある。
+    return hasCross ? "×は引かない印" : undefined;
+  }
 
   return (
     <HowToPlayExample
@@ -72,11 +83,7 @@ export function TouchableRuleExample({
               ],
           }}
           reason={branching ? "枝分かれした線" : undefined}
-          ruleReason={
-            rule === "clue"
-              ? `線は${countLoopPuzzleExampleClueLines(shown)}本`
-              : undefined
-          }
+          ruleReason={getRuleReason()}
         />
       }
     />
