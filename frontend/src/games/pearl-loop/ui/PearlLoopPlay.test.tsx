@@ -26,9 +26,9 @@ function render(ui: ReactElement) {
 const board = parsePearlLoopBoard(["B..", "..W", "..."]);
 const edgeStates = createEmptyPearlLoopEdgeStates(board);
 
-/** 基準時間 01:30 の問題を、その2倍の時間・待った1回・盤面を戻す2回で解いた結果。 */
+/** 基準時間 01:09 の問題を、その2倍の時間・待った1回・盤面を戻す2回で解いた結果。 */
 const result = createPearlLoopResult(
-  { elapsedMs: 180_000, restartCount: 2, undoCount: 1 },
+  { elapsedMs: 138_000, restartCount: 2, undoCount: 1 },
   {
     threadCount: 28,
     pearlCount: 10,

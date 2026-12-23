@@ -16,7 +16,7 @@ const problemIdentity: PearlLoopProblemIdentity = {
   conditions: { columns: 6, rows: 6 },
 };
 
-// 基準時間は 10 + 28×1 + 10×2 + 10×2 + 2×6 = 90秒。
+// 基準時間は 5 + 28×1 + 10×2 + 10×1 + 2×3 = 69秒。
 const workload = {
   threadCount: 28,
   pearlCount: 10,
@@ -26,14 +26,14 @@ const workload = {
 };
 
 // 基準時間の2倍で、50点になる。
-const performance = { elapsedMs: 180_000, restartCount: 0, undoCount: 1 };
+const performance = { elapsedMs: 138_000, restartCount: 0, undoCount: 1 };
 
 const record = createPearlLoopPlayRecord({
   difficulty: "1",
   problemIdentity,
   workload,
   startedAt: 1_000,
-  completedAt: 181_000,
+  completedAt: 139_000,
   result: performance,
 });
 
@@ -108,7 +108,7 @@ describe("restorePearlLoopRecordedResult", () => {
 describe("pearlLoopPlayRecordDefinition", () => {
   test.each([
     ["play-score", 50],
-    ["time-delta-ms", 90_000],
+    ["time-delta-ms", 69_000],
   ] as const)("%s の自己ベストの値を返すこと", (metricId, expected) => {
     const value = getPlayRecordMetricValue(
       record,

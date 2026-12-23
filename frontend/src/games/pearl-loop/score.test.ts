@@ -21,10 +21,10 @@ const longWorkload = {
 
 describe("calculatePearlLoopSpeedFullScoreMs", () => {
   test.each([
-    // 10 + 28×1 + 10×2 + 10×2 + 2×6 = 90秒。
-    ["先読みの無い問題", shortWorkload, 90_000],
-    // 10 + 56×1 + 18×2 + 24×2 + 6×6 + 3×30 = 276秒。
-    ["先読みの要る問題", longWorkload, 276_000],
+    // 5 + 28×1 + 10×2 + 10×1 + 2×3 = 69秒。
+    ["先読みの無い問題", shortWorkload, 69_000],
+    // 5 + 56×1 + 18×2 + 24×1 + 6×3 + 3×18 = 193秒。
+    ["先読みの要る問題", longWorkload, 193_000],
   ])(
     "%s の基準時間を、作業と読みの量から求め、先読みの回をつながりを見る回と重ねて数えないこと",
     (_, workload, expected) => {
@@ -38,7 +38,7 @@ describe("calculatePearlLoopSpeedFullScoreMs", () => {
 describe("calculatePearlLoopTimeDeltaMs", () => {
   test("基準時間より早く解くと負の差にすること", () => {
     const delta = calculatePearlLoopTimeDeltaMs({
-      elapsedMs: 80_000,
+      elapsedMs: 59_000,
       workload: shortWorkload,
     });
 

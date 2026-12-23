@@ -17,7 +17,7 @@ describe("getPearlLoopScoreCriteria", () => {
 
     expect(criteria).toHaveLength(1);
     expect(criteria[0]?.description).toContain(
-      "基準時間は盤面把握10秒 + 輪の糸28本 × 1秒 + 真珠10個 × 2秒 + 決められる所を探し直す10回 × 2秒 + 真珠どうしや糸の両端を見比べる所2回 × 6秒。",
+      "基準時間は盤面把握5秒 + 輪の糸28本 × 1秒 + 真珠10個 × 2秒 + 決められる所を探し直す10回 × 1秒 + 真珠どうしや糸の両端を見比べる所2回 × 3秒。",
     );
   });
 
@@ -31,7 +31,7 @@ describe("getPearlLoopScoreCriteria", () => {
     );
 
     expect(speed?.description).toContain(
-      "真珠どうしや糸の両端を見比べる所3回 × 6秒 + 先を読む所2回 × 30秒。",
+      "真珠どうしや糸の両端を見比べる所3回 × 3秒 + 先を読む所2回 × 18秒。",
     );
   });
 
@@ -40,7 +40,7 @@ describe("getPearlLoopScoreCriteria", () => {
       createPearlLoopResult(performance, { ...workload, stallCount: 0 }),
     );
 
-    expect(speed?.description).toContain("決められる所を探し直す10回 × 2秒。");
+    expect(speed?.description).toContain("決められる所を探し直す10回 × 1秒。");
   });
 
   test("引き直し・×・待った・盤面を戻すでは減点しないと言うこと", () => {

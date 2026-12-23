@@ -13,12 +13,12 @@ export const PEARL_LOOP_SCORE_MAXIMUMS = {
   speed: 100,
 } as const satisfies ScoreMaximums<"speed">;
 
-export const PEARL_LOOP_SPEED_INITIAL_RECOGNITION_MS = 10_000;
+export const PEARL_LOOP_SPEED_INITIAL_RECOGNITION_MS = 5_000;
 export const PEARL_LOOP_SPEED_PER_THREAD_MS = 1_000;
 export const PEARL_LOOP_SPEED_PER_PEARL_MS = 2_000;
-export const PEARL_LOOP_SPEED_PER_ROUND_MS = 2_000;
-export const PEARL_LOOP_SPEED_PER_LINK_STALL_MS = 6_000;
-export const PEARL_LOOP_SPEED_PER_LOOKAHEAD_MS = 30_000;
+export const PEARL_LOOP_SPEED_PER_ROUND_MS = 1_000;
+export const PEARL_LOOP_SPEED_PER_LINK_STALL_MS = 3_000;
+export const PEARL_LOOP_SPEED_PER_LOOKAHEAD_MS = 18_000;
 
 export const PEARL_LOOP_SPEED_ZERO_SCORE_RATIO = 3;
 
@@ -31,7 +31,7 @@ type PearlLoopPlayScoreInput = {
   workload: PearlLoopPlayWorkload;
 };
 
-/** 基本の読みが止まり、先読みをせずに、糸や丸のつながりを見て進める回の数。 */
+/** 基本の読みが止まり、先読みをせずに、糸や真珠のつながりを見て進める回の数。 */
 export function countPearlLoopLinkStalls({
   stallCount,
   lookaheadCount,
