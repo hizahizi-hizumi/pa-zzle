@@ -180,6 +180,11 @@ describe("getTentsSessionRemovedTentCount", () => {
       pressCells(session, [3, 5, 3, 5, 4]),
       2,
     ],
+    [
+      "余分に張ったテントを草にした1手でクリアした",
+      pressCells(session, [1, 3, 6, 3]),
+      1,
+    ],
   ] as const;
 
   test.each(cases)(
@@ -399,6 +404,22 @@ describe("getTentsSessionResult", () => {
 
 describe("getTentsSessionBoardView", () => {
   const placed = pressCells(session, [1, 2, 6, 6]);
+
+  test("1本の木にしか接しない2つのテントに、同じ木の違反を付けること", () => {
+    const { cells } = getTentsSessionBoardView(pressCells(session, [6, 8]));
+
+    expect(cells.map(({ violations }) => violations)).toEqual([
+      ["unpairable"],
+      [],
+      [],
+      [],
+      [],
+      [],
+      ["same-tree"],
+      [],
+      ["same-tree"],
+    ]);
+  });
 
   test("マスの置き方と破った決まり、外の数字との比べを返すこと", () => {
     const result = getTentsSessionBoardView(placed);

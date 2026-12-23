@@ -1,6 +1,9 @@
 import type { TentsLineView } from "@/games/tents/session/session";
 import { getTentsLineAccessibleName } from "@/games/tents/ui/board/accessible-name";
-import { lineStateTimingClassName } from "@/games/tents/ui/board/state-mark-timing";
+import {
+  completedLineStateClassName,
+  lineStateTimingClassName,
+} from "@/games/tents/ui/board/state-mark-timing";
 import { cn } from "@/lib/utils";
 
 type TentsLineNumberProps = {
@@ -31,7 +34,7 @@ export function TentsLineNumber({
       data-exact={exact || undefined}
       className={cn(
         "flex select-none items-center justify-center font-bold font-sans text-(--camp-number) text-[calc(var(--tents-cell-size)*0.54)] leading-none",
-        lineStateTimingClassName,
+        completed ? completedLineStateClassName : lineStateTimingClassName,
       )}
       style={position}
     >

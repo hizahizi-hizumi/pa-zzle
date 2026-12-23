@@ -15,7 +15,7 @@ export const TENTS_EMPTY_CELL_NAME = "空き地";
 const violationNames = {
   touching: "くっついている",
   treeless: "隣に木が無い",
-  "same-tree": "同じ木にテントが2つある",
+  "same-tree": "同じ木にテントが2つ以上ある",
   blocked: "張る所が無い",
   unpairable: "テントが足りない",
 } as const satisfies Record<TentsCellViolation, string>;

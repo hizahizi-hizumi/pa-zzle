@@ -133,6 +133,7 @@ describe("tentsPlayRecordDefinition", () => {
       ["removed-tent-count", "lower"],
     ]);
   });
+
   const cases = [
     ["play-score", 87],
     ["time-delta-ms", 20_000],

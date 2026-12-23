@@ -226,8 +226,8 @@ describe("useTentsPlay", () => {
     });
   });
 
-  describe("ほかのマスへ移った後の盤面を開き直した場合", () => {
-    const movedSession = [groundCell, otherGroundCell].reduce(
+  describe("ほかのマスへ移ってから戻ってテントを外した盤面を開き直した場合", () => {
+    const removingSession = [groundCell, otherGroundCell, groundCell].reduce(
       (session, cellIndex) =>
         cycleTentsSessionCell(session, cellIndex, "forward", 2_000),
       createTentsSession(initial.problem, startedAt),
@@ -235,14 +235,11 @@ describe("useTentsPlay", () => {
     let result: HookResult;
 
     beforeEach(() => {
-      result = renderRestoredPlay(initial, movedSession);
+      result = renderRestoredPlay(initial, removingSession);
     });
 
-    test("戻ってテントを外し、また別のマスへ移ると、外したテントを数えること", () => {
-      act(() => {
-        result.current.cycleCell(groundCell, "forward");
-        result.current.cycleCell(otherGroundCell, "forward");
-      });
+    test("また別のマスへ移ると、外したテントを数えること", () => {
+      act(() => result.current.cycleCell(otherGroundCell, "forward"));
       const { removedTentCount } = result.current;
 
       expect(removedTentCount).toBe(1);

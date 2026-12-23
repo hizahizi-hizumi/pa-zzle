@@ -37,7 +37,8 @@ type TentsSessionSnapshot = {
 
 /**
  * 同じテントを二重に数えないよう、テントを番号で追う。押していたマスを離れた時点で張ってあった番号を `settledTentIds` に入れ、
- * そこから盤面に無くなった番号を `removedTentIds` に入れる。押している途中のマスで消えた番号は、離れるまで入れない。
+ * そこから盤面に無くなった番号を `removedTentIds` に入れる。押している途中のマスで消えた番号は、離れるか、盤面を戻すか、
+ * クリアするまで入れない。
  */
 export type TentsSession = GameSession<TentsProblem, TentsPlacements> & {
   /** 1回のなぞりは1回と数える。 */
@@ -88,9 +89,12 @@ export type TentsBoardView = {
 };
 
 function recordRemovedTents(session: TentsSession): TentsSession {
-  const remaining = new Set([...session.tentIds, ...session.removedTentIds]);
+  const keptOrRecordedTentIds = new Set([
+    ...session.tentIds,
+    ...session.removedTentIds,
+  ]);
   const newlyRemoved = session.settledTentIds.filter(
-    (tentId) => !remaining.has(tentId),
+    (tentId) => !keptOrRecordedTentIds.has(tentId),
   );
   return newlyRemoved.length === 0
     ? session

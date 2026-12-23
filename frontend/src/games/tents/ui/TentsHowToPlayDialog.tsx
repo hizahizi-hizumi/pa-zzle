@@ -209,7 +209,7 @@ export function TentsHowToPlayDialog({
           <HowToPlayRule
             resettable={false}
             text="外の数字は/その行や列に/張る/テントの数です。"
-            // 0 は最初からちょうどなので、薄くするのは 1 以上の数字だけ（盤面の数字と同じ）。
+            // 0 は最初からちょうどなので、解いている間に薄くするのは 1 以上の数字だけ（盤面の数字と同じ）。
             note="0以外の数字は/数が/そろうと/薄く/なります。"
             examples={
               <>

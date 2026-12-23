@@ -15,6 +15,7 @@ const difficulties = difficultyLevels.map(({ id }) => id);
 
 describe("問題集", () => {
   const entries = difficulties.flatMap(listTentsPoolEntries);
+
   test("レベルが上がるほど盤面が狭くならないこと", () => {
     const sizes = difficulties.map((difficulty) =>
       Math.min(
