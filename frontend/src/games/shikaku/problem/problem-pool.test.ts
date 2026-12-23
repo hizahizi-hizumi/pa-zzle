@@ -50,7 +50,7 @@ describe("問題集", () => {
 });
 
 describe("toShikakuPooledProblem", () => {
-  const entry = [5000001, "x", "4../..2/3../..3", 1, 2, 7] as const;
+  const entry = [5000001, "x", "4../..2/3../..3", 7, 1, 2] as const;
 
   test("候補番号を seed にし、盤面の記法と問題集の値から問題・生成条件・作業の量を作ること", () => {
     const pooled = toShikakuPooledProblem(entry);
@@ -62,11 +62,10 @@ describe("toShikakuPooledProblem", () => {
       conditions: { rows: 4, columns: 3, areaProfile: "extra-large" },
     });
     expect(pooled.workload).toEqual({
-      cellCount: 12,
       clueCount: 4,
+      basicReadingCount: 7,
       oneAheadCount: 1,
       deepLookaheadCount: 2,
-      heldReadingCount: 7,
     });
   });
 

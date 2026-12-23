@@ -23,7 +23,6 @@ import {
 import pictogramSvg from "@/games/shikaku/assets/pictogram.svg?raw";
 import { SHIKAKU_DISPLAY_NAME } from "@/games/shikaku/display-name";
 import {
-  SHIKAKU_MISPLACED_RECTANGLE_PENALTY,
   SHIKAKU_SCORE_MAXIMUMS,
   SHIKAKU_SPEED_ZERO_SCORE_RATIO,
 } from "@/games/shikaku/score";
@@ -159,27 +158,27 @@ export function ShikakuHowToPlayDialog({
       scoring={
         <>
           <HowToPlaySection
+            title={SCORE_ITEM_LABELS.accuracy}
+            value={`${SHIKAKU_SCORE_MAXIMUMS.accuracy}点`}
+            lead={`${SHIKAKU_MISPLACED_RECTANGLE_LABEL}が/無ければ/満点です。/多いほど/下がります。`}
+          >
+            <HowToPlayScoreRow
+              measure={SHIKAKU_MISPLACED_RECTANGLE_LABEL}
+              text={SHIKAKU_MISPLACED_RECTANGLE_DEFINITION}
+            />
+            <HowToPlayScoreRow
+              measure={`「${undo}」・/「${restart}」`}
+              text="使った回数では/点は下がりません。"
+            />
+          </HowToPlaySection>
+          <HowToPlaySection
             title={SCORE_ITEM_LABELS.speed}
             value={`${SHIKAKU_SCORE_MAXIMUMS.speed}点`}
             lead={`問題ごとの基準時間/以内なら/満点です。/超えると/下がります。/基準時間の${SHIKAKU_SPEED_ZERO_SCORE_RATIO}倍で/0点です。`}
           >
             <HowToPlayScoreRow
               measure="基準時間"
-              text="盤面が/広く/数字が/多い問題ほど/長くなります。"
-            />
-          </HowToPlaySection>
-          <HowToPlaySection
-            title={SCORE_ITEM_LABELS.accuracy}
-            value={`${SHIKAKU_SCORE_MAXIMUMS.accuracy}点`}
-          >
-            <HowToPlayScoreRow
-              measure={SHIKAKU_MISPLACED_RECTANGLE_LABEL}
-              deduction={`1回 −${SHIKAKU_MISPLACED_RECTANGLE_PENALTY}点`}
-              text={SHIKAKU_MISPLACED_RECTANGLE_DEFINITION}
-            />
-            <HowToPlayScoreRow
-              measure={`「${undo}」・/「${restart}」`}
-              text="使った回数では/点は下がりません。"
+              text="数字が/多く/先を読む所が/多い問題ほど/長くなります。"
             />
           </HowToPlaySection>
         </>

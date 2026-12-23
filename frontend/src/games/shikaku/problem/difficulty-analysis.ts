@@ -41,12 +41,14 @@ export type ShikakuShapeFeatures = {
 
 /**
  * 先読みの回数は、終盤を除いて数える。
+ * - `basicReadingCount`: 解き切るまでに、基本の読みを盤面全体へ当てた回数。
  * - `deepLookaheadCount`: 2手先と3手先の合計。
  * - `heldReadingCount`: 盤面に置いた四角だけを見て、次の四角が決まるまでに読みを重ねる回数の最大。
  * - `narrowestLookaheadRatio`: 先読みで消える置き方 ÷ 残りの置き方、の最小（先読みが無ければ 1）。
  */
 export type ShikakuReadingFeatures = {
   requiredReading: ShikakuRequiredReading;
+  basicReadingCount: number;
   oneAheadCount: number;
   deepLookaheadCount: number;
   threeAheadCount: number;
@@ -88,10 +90,11 @@ function summarizeShapes(
   };
 }
 
-function summarizeLookaheads(
+function summarizeSteps(
   steps: readonly ShikakuReadingStep[],
 ): Pick<
   ShikakuReadingFeatures,
+  | "basicReadingCount"
   | "oneAheadCount"
   | "deepLookaheadCount"
   | "threeAheadCount"
@@ -106,6 +109,7 @@ function summarizeLookaheads(
     ({ reading }) => reading === "one-ahead",
   ).length;
   return {
+    basicReadingCount: steps.length - lookaheads.length,
     oneAheadCount,
     deepLookaheadCount: beforeEndgame.length - oneAheadCount,
     threeAheadCount: beforeEndgame.filter(
@@ -160,7 +164,7 @@ export function analyzeShikakuDifficulty({
     shape: summarizeShapes(solution),
     reading: {
       requiredReading,
-      ...summarizeLookaheads(steps),
+      ...summarizeSteps(steps),
       heldReadingCount: Math.max(
         ...heldReadings.map(({ readingCount }) => readingCount),
       ),
@@ -170,17 +174,11 @@ export function analyzeShikakuDifficulty({
 
 /** 記録と採点に渡す作業の量。 */
 export function createShikakuSolveWorkload({
-  scale: { rows, columns, clueCount },
-  reading: { oneAheadCount, deepLookaheadCount, heldReadingCount },
+  scale: { clueCount },
+  reading: { basicReadingCount, oneAheadCount, deepLookaheadCount },
 }: Extract<
   ShikakuDifficultyAnalysis,
   { status: "analyzed" }
 >): ShikakuSolveWorkload {
-  return {
-    cellCount: rows * columns,
-    clueCount,
-    oneAheadCount,
-    deepLookaheadCount,
-    heldReadingCount,
-  };
+  return { clueCount, basicReadingCount, oneAheadCount, deepLookaheadCount };
 }

@@ -46,6 +46,7 @@ function analysisOf({
     shape: { stripRatio, twoByTwoRatio, commonestSizeRatio },
     reading: {
       requiredReading: "two-ahead",
+      basicReadingCount: 20,
       oneAheadCount: 4,
       deepLookaheadCount: 2,
       threeAheadCount: 0,

@@ -18,13 +18,12 @@ const problemIdentity: ShikakuProblemIdentity = {
   conditions: { rows: 7, columns: 7, areaProfile: "medium" },
 };
 
-// 基準時間は 10 + 49×1 + 10×4 = 99秒。
+// 基準時間は 10 + 10×4 + 4×5 = 70秒。
 const workload = {
-  cellCount: 49,
   clueCount: 10,
+  basicReadingCount: 4,
   oneAheadCount: 0,
   deepLookaheadCount: 0,
-  heldReadingCount: 0,
 };
 
 const performance = {
@@ -40,7 +39,7 @@ const record = createShikakuPlayRecord({
   problemIdentity,
   workload,
   startedAt: 1_000,
-  completedAt: 121_000,
+  completedAt: 150_000,
   result: performance,
 });
 
@@ -67,8 +66,8 @@ describe("getShikakuPlayRecordScore", () => {
   test("保存した事実から今のプレイ評価を導くこと", () => {
     const score = getShikakuPlayRecordScore(record);
 
-    // 速さ 70 × (1 − 21/99) = 55、正確さ 30 − 3 = 27。待ったは減点しない。
-    expect(score).toBe(82);
+    // 正確さ 60 × 10/11 = 55、速さ 40 × (1 − 50/70) = 11。待ったは減点しない。
+    expect(score).toBe(66);
   });
 });
 
@@ -76,7 +75,7 @@ describe("getShikakuPlayRecordTimeDelta", () => {
   test("基準時間との差を返すこと", () => {
     const delta = getShikakuPlayRecordTimeDelta(record);
 
-    expect(delta).toBe(21_000);
+    expect(delta).toBe(50_000);
   });
 });
 
@@ -110,7 +109,7 @@ describe("restoreShikakuRecordedResult", () => {
   test("今の版の記録から結果画面の値を作り直すこと", () => {
     const restored = restoreShikakuRecordedResult(record);
 
-    expect(restored?.result.score.total).toBe(82);
+    expect(restored?.result.score.total).toBe(66);
     expect(restored?.result.misplacedRectangleCount).toBe(1);
   });
 
@@ -131,8 +130,8 @@ describe("restoreShikakuRecordedResult", () => {
 
 describe("shikakuPlayRecordDefinition", () => {
   const cases = [
-    ["play-score", 82],
-    ["time-delta-ms", 21_000],
+    ["play-score", 66],
+    ["time-delta-ms", 50_000],
     ["misplaced-rectangle-count", 1],
   ] as const;
 

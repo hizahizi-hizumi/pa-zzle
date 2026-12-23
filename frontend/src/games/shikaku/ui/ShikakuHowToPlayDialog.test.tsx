@@ -50,13 +50,12 @@ describe("ShikakuHowToPlayDialog", () => {
     expect(text).toContain("重ねて引くと前の四角は消えます。");
   });
 
-  test("採点のタブで、満点と減点を示すこと", () => {
+  test("採点のタブで、正確さと速さの満点と、何で下がるかを示すこと", () => {
     const panel = openTab("採点");
 
     const text = panel.textContent ?? "";
 
-    expect(text).toContain("70点");
-    expect(text).toContain("30点");
-    expect(text).toContain("1回 −3点");
+    expect(text).toContain("60点置き違いが無ければ満点です。");
+    expect(text).toContain("40点問題ごとの基準時間以内なら満点です。");
   });
 });

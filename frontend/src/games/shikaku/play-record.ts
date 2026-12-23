@@ -138,11 +138,10 @@ export function createShikakuPlayRecord({
         conditions: { ...problemIdentity.conditions },
       },
       workload: {
-        cellCount: workload.cellCount,
         clueCount: workload.clueCount,
+        basicReadingCount: workload.basicReadingCount,
         oneAheadCount: workload.oneAheadCount,
         deepLookaheadCount: workload.deepLookaheadCount,
-        heldReadingCount: workload.heldReadingCount,
       },
       performance: {
         elapsedMs: result.elapsedMs,

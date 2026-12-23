@@ -81,23 +81,21 @@ describe("isShikakuRecordedProblemIdentity", () => {
 
 describe("isShikakuSolveWorkload", () => {
   const workload = {
-    cellCount: 120,
     clueCount: 16,
+    basicReadingCount: 4,
     oneAheadCount: 4,
     deepLookaheadCount: 2,
-    heldReadingCount: 10,
   };
   const cases = [
-    ["マス・数字・読みの量のある作業量", workload, true],
-    ["盤面に入りきらない作業量", { ...workload, cellCount: 121 }, false],
+    ["数字と読みの量のある作業量", workload, true],
     ["数字の無い作業量", { ...workload, clueCount: 0 }, false],
     [
-      "数字の多すぎる作業量",
-      { ...workload, cellCount: 49, clueCount: 25 },
+      "いちばん広い盤面に入りきらない作業量",
+      { ...workload, clueCount: 61 },
       false,
     ],
-    ["数でない作業量", { ...workload, cellCount: "120" }, false],
-    ["読みの量の無い作業量", { cellCount: 120, clueCount: 16 }, false],
+    ["数でない作業量", { ...workload, clueCount: "16" }, false],
+    ["読みの量の無い作業量", { clueCount: 16 }, false],
   ] as const;
 
   test.each(cases)("%s を判定すること", (_, value, expected) => {

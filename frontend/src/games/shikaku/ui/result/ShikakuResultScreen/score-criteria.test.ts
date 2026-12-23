@@ -1,43 +1,51 @@
 import { createShikakuResult } from "@/games/shikaku/play/use-shikaku-play";
 import { getShikakuScoreCriteria } from "@/games/shikaku/ui/result/ShikakuResultScreen/score-criteria";
 
-describe("getShikakuScoreCriteria", () => {
-  const result = createShikakuResult(
-    {
-      elapsedMs: 60_000,
-      misplacedRectangleCount: 1,
-      moveCount: 14,
-      restartCount: 1,
-      undoCount: 2,
-    },
-    {
-      cellCount: 49,
-      clueCount: 10,
-      oneAheadCount: 0,
-      deepLookaheadCount: 0,
-      heldReadingCount: 0,
-    },
+function describeCriteria(oneAheadCount: number, deepLookaheadCount: number) {
+  const [accuracy, speed] = getShikakuScoreCriteria(
+    createShikakuResult(
+      {
+        elapsedMs: 60_000,
+        misplacedRectangleCount: 1,
+        moveCount: 14,
+        restartCount: 1,
+        undoCount: 2,
+      },
+      {
+        clueCount: 10,
+        basicReadingCount: 6,
+        oneAheadCount,
+        deepLookaheadCount,
+      },
+    ),
   );
+  return { accuracy: accuracy?.description, speed: speed?.description };
+}
 
-  test("速さはマスと数字の数から基準時間を求める式を言うこと", () => {
-    const [speed] = getShikakuScoreCriteria(result);
+describe("getShikakuScoreCriteria", () => {
+  test("正確さは、この問題で置き違いの回数が何点になるかと、その数え方を言うこと", () => {
+    const { accuracy } = describeCriteria(0, 0);
 
-    expect(speed?.description).toContain(
-      "盤面把握10秒 + 盤面49マス × 1秒 + 数字10個 × 4秒",
+    expect(accuracy).toContain(
+      "四角10個のこの問題では、1回で55点、3回で46点、10回で30点",
+    );
+    expect(accuracy).toContain("クリアした盤面に残らなかった四角の数");
+    expect(accuracy).toContain(
+      "「待った」・「盤面を戻す」の回数では下がらない",
     );
   });
 
-  test("正確さは置き違いだけを減点し、その数え方を言うこと", () => {
-    const [, accuracy] = getShikakuScoreCriteria(result);
+  test("速さは、四角の数と読みの量から基準時間を求める式を言うこと", () => {
+    const { speed } = describeCriteria(4, 2);
 
-    expect(accuracy?.description).toContain(
-      "30点から、置き違い1回につき3点を減らす。",
+    expect(speed).toContain(
+      "盤面把握10秒 + 四角10個 × 4秒 + 決められる所を探し直す6回 × 5秒 + 1手先を読む所4回 × 15秒 + 2手先以上を読む所2回 × 30秒",
     );
-    expect(accuracy?.description).toContain(
-      "クリアした盤面に残らなかった四角の数",
-    );
-    expect(accuracy?.description).toContain(
-      "「待った」・「盤面を戻す」の回数は減点しない",
-    );
+  });
+
+  test("先読みの無い問題では、先読みの時間を式に出さないこと", () => {
+    const { speed } = describeCriteria(0, 0);
+
+    expect(speed).not.toContain("手先");
   });
 });

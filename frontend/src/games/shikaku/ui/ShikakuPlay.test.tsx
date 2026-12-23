@@ -31,11 +31,10 @@ const result = createShikakuResult(
     undoCount: 1,
   },
   {
-    cellCount: 49,
     clueCount: 10,
+    basicReadingCount: 4,
     oneAheadCount: 0,
     deepLookaheadCount: 0,
-    heldReadingCount: 0,
   },
 );
 
@@ -175,16 +174,16 @@ describe("ShikakuPlay", () => {
       expect(definitions).toContain("2回");
     });
 
-    test("採点内訳に、点に入らない待ったと盤面を戻した回数を示すこと", () => {
+    test("採点内訳に、点に効く事実だけを示すこと", () => {
       fireEvent.click(screen.getByRole("button", { name: "採点内訳" }));
 
-      const items = screen
-        .getAllByRole("term")
-        .map((term) => `${term.textContent} ${term.nextSibling?.textContent}`);
+      const terms = screen.getAllByRole("term").map((term) => term.textContent);
 
-      expect(items).toEqual(
-        expect.arrayContaining(["待った 1回", "盤面を戻す 1回"]),
+      expect(terms).toEqual(
+        expect.arrayContaining(["正確さ", "置き違い", "速さ", "基準時間"]),
       );
+      expect(terms).not.toContain("待った");
+      expect(terms).not.toContain("盤面を戻す");
     });
   });
 });

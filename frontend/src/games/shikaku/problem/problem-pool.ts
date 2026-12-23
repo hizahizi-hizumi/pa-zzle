@@ -42,15 +42,15 @@ const codeByAreaProfile = Object.fromEntries(
  * 答えは1つで、使う処理が無いので持たない。
  * - `candidateNumber`: レベル × 1,000,000 + そのレベルの流れの中の番号。identity の seed にする。
  * - `encodedBoard`: 盤面の記法（`parseShikakuBoard`）の行を `/` でつないだ文字列。
- * - `oneAheadCount`・`deepLookaheadCount`・`heldReadingCount`: 生成時の分析結果（`ShikakuSolveWorkload`）。
+ * - `basicReadingCount`・`oneAheadCount`・`deepLookaheadCount`: 生成時の分析結果（`ShikakuSolveWorkload`）。
  */
 export type ShikakuProblemPoolEntry = readonly [
   candidateNumber: number,
   areaProfileCode: ShikakuAreaProfileCode,
   encodedBoard: string,
+  basicReadingCount: number,
   oneAheadCount: number,
   deepLookaheadCount: number,
-  heldReadingCount: number,
 ];
 
 export type ShikakuPooledProblem = ShikakuIdentifiedProblem & {
@@ -117,15 +117,19 @@ export function toShikakuPoolIdentity([
 export function toShikakuPoolEntry(
   { seed, conditions }: ShikakuProblemIdentity,
   board: ShikakuBoard,
-  { oneAheadCount, deepLookaheadCount, heldReadingCount }: ShikakuSolveWorkload,
+  {
+    basicReadingCount,
+    oneAheadCount,
+    deepLookaheadCount,
+  }: ShikakuSolveWorkload,
 ): ShikakuProblemPoolEntry {
   return [
     Number(seed),
     codeByAreaProfile[conditions.areaProfile],
     encodeShikakuPoolBoard(board),
+    basicReadingCount,
     oneAheadCount,
     deepLookaheadCount,
-    heldReadingCount,
   ];
 }
 
@@ -136,21 +140,19 @@ export function toShikakuPooledProblem(
     ,
     ,
     encodedBoard,
+    basicReadingCount,
     oneAheadCount,
     deepLookaheadCount,
-    heldReadingCount,
   ] = entry;
   const problem = decodeShikakuPoolProblem(encodedBoard);
-  const { clues } = problem.board;
   return {
     problem,
     identity: toShikakuPoolIdentity(entry),
     workload: {
-      cellCount: clues.length,
-      clueCount: clues.filter((clue) => clue !== null).length,
+      clueCount: problem.board.clues.filter((clue) => clue !== null).length,
+      basicReadingCount,
       oneAheadCount,
       deepLookaheadCount,
-      heldReadingCount,
     },
   };
 }

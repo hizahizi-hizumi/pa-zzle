@@ -2,7 +2,6 @@ import { GameResultScreen } from "@/components/GameResultScreen";
 import {
   createCountMetric,
   createElapsedTimeMetric,
-  createOperationCountMetric,
   createSpeedFullScoreMetric,
   listScoreBreakdownMetrics,
 } from "@/components/game-result-metrics";
@@ -29,26 +28,23 @@ export function ShikakuResultScreen({
   onOpenGameHome,
   onOpenDiagnostics,
 }: ShikakuResultScreenProps) {
+  const misplacedMetric = createCountMetric(
+    SHIKAKU_MISPLACED_RECTANGLE_LABEL,
+    result.misplacedRectangleCount,
+    "回",
+    "misplaced-rectangle-count",
+  );
   return (
     <GameResultScreen
       gameName={SHIKAKU_DISPLAY_NAME}
       difficultyLabel={getDifficultyLabel(difficulty)}
       score={result.score.total}
-      metrics={[
-        createElapsedTimeMetric(result),
-        createCountMetric(
-          SHIKAKU_MISPLACED_RECTANGLE_LABEL,
-          result.misplacedRectangleCount,
-          "回",
-          "misplaced-rectangle-count",
-        ),
-      ]}
+      metrics={[createElapsedTimeMetric(result), misplacedMetric]}
       recordFeedback={recordFeedback}
       scoreBreakdown={[
         ...listScoreBreakdownMetrics(result.score, SHIKAKU_SCORE_MAXIMUMS),
+        misplacedMetric,
         createSpeedFullScoreMetric(result.speedRule),
-        createOperationCountMetric("undo", result.undoCount),
-        createOperationCountMetric("restart", result.restartCount),
       ]}
       scoreCriteria={getShikakuScoreCriteria(result)}
       onStartNewProblem={onStartNewProblem}
