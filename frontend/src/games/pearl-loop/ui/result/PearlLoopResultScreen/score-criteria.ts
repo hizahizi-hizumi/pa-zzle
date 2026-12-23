@@ -19,6 +19,7 @@ import {
 import {
   PEARL_LOOP_LINK_STALL_LABEL,
   PEARL_LOOP_LOOKAHEAD_LABEL,
+  PEARL_LOOP_ROUND_LABEL,
 } from "@/games/pearl-loop/ui/score-vocabulary";
 
 function listSpeedFormula(
@@ -54,7 +55,7 @@ function listSpeedFormula(
       durationMsPerUnit: PEARL_LOOP_SPEED_PER_PEARL_MS,
     },
     {
-      label: "決められる所を探し直す",
+      label: PEARL_LOOP_ROUND_LABEL,
       count: roundCount,
       unit: "回",
       durationMsPerUnit: PEARL_LOOP_SPEED_PER_ROUND_MS,

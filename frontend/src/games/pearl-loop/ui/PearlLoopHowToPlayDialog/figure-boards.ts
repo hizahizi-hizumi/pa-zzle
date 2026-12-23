@@ -24,8 +24,6 @@ export type PearlLoopHowToPlayExample = {
   id: string;
   board: PearlLoopBoard;
   edgeStates: PearlLoopEdgeStates;
-  /** 押すだけの例では、盤面のどこから始めても指でスクロールできるようにする。 */
-  gesture: "trace" | "press";
   hints: readonly PearlLoopHowToPlayHintStep[];
 };
 
@@ -47,14 +45,12 @@ export const blackRuleExamples: readonly PearlLoopHowToPlayExample[] = [
     id: "black-allowed",
     board: blackBoard,
     edgeStates: blackSatisfied,
-    gesture: "trace",
     hints: [],
   },
   {
     id: "black-disallowed",
     board: blackBoard,
     edgeStates: blackBroken,
-    gesture: "trace",
     hints: [
       {
         edgeStates: blackBroken,
@@ -81,14 +77,12 @@ export const whiteRuleExamples: readonly PearlLoopHowToPlayExample[] = [
     id: "white-allowed",
     board: whiteBoard,
     edgeStates: whiteSatisfied,
-    gesture: "trace",
     hints: [],
   },
   {
     id: "white-disallowed",
     board: whiteBoard,
     edgeStates: whiteBroken,
-    gesture: "trace",
     hints: [
       {
         edgeStates: whiteBroken,
@@ -101,21 +95,30 @@ export const whiteRuleExamples: readonly PearlLoopHowToPlayExample[] = [
 
 const loopBoard = parsePearlLoopBoard([".W.", "...", "...", ".W."]);
 const oneLoop = parsePearlLoopThreads(["┌─┐", "│・│", "│・│", "└─┘"]);
+const branchedLoop = parsePearlLoopThreads(["┌─┐", "├╴│", "│・│", "└─┘"]);
 
 export const loopRuleExamples: readonly PearlLoopHowToPlayExample[] = [
-  {
-    id: "loop-allowed",
-    board: loopBoard,
-    edgeStates: oneLoop,
-    gesture: "trace",
-    hints: [{ edgeStates: oneLoop, hint: { kind: "trace", from: 3, to: 5 } }],
-  },
+  { id: "loop-allowed", board: loopBoard, edgeStates: oneLoop, hints: [] },
   {
     id: "loop-disallowed",
     board: loopBoard,
     edgeStates: parsePearlLoopThreads(["┌─┐", "│・│", "└─┘", "・・・"]),
-    gesture: "trace",
     hints: [],
+  },
+];
+
+export const branchRuleExamples: readonly PearlLoopHowToPlayExample[] = [
+  { id: "branch-allowed", board: loopBoard, edgeStates: oneLoop, hints: [] },
+  {
+    id: "branch-disallowed",
+    board: loopBoard,
+    edgeStates: branchedLoop,
+    hints: [
+      {
+        edgeStates: branchedLoop,
+        hint: { kind: "press", edge: findEdge(loopBoard, 3, 4) },
+      },
+    ],
   },
 ];
 
@@ -126,7 +129,6 @@ export const leftoverRuleExample: PearlLoopHowToPlayExample = {
   id: "leftover",
   board: leftoverBoard,
   edgeStates: leftoverThreads,
-  gesture: "press",
   hints: [
     {
       edgeStates: leftoverThreads,
@@ -145,7 +147,6 @@ export const drawOperationExample: PearlLoopHowToPlayExample = {
   id: "draw",
   board: operationBoard,
   edgeStates: blankOperation,
-  gesture: "trace",
   hints: [
     { edgeStates: blankOperation, hint: { kind: "trace", from: 4, to: 6 } },
   ],
@@ -155,7 +156,6 @@ export const extendOperationExample: PearlLoopHowToPlayExample = {
   id: "extend",
   board: operationBoard,
   edgeStates: shortThread,
-  gesture: "trace",
   hints: [{ edgeStates: shortThread, hint: { kind: "trace", from: 4, to: 7 } }],
 };
 
@@ -163,7 +163,6 @@ export const eraseOperationExample: PearlLoopHowToPlayExample = {
   id: "erase",
   board: operationBoard,
   edgeStates: longThread,
-  gesture: "trace",
   hints: [{ edgeStates: longThread, hint: { kind: "trace", from: 5, to: 7 } }],
 };
 
@@ -171,7 +170,6 @@ export const removeOperationExample: PearlLoopHowToPlayExample = {
   id: "remove",
   board: operationBoard,
   edgeStates: longThread,
-  gesture: "press",
   hints: [
     { edgeStates: longThread, hint: { kind: "press", edge: middleEdge } },
   ],
@@ -181,7 +179,6 @@ export const crossOperationExample: PearlLoopHowToPlayExample = {
   id: "cross",
   board: operationBoard,
   edgeStates: blankOperation,
-  gesture: "press",
   hints: [blankOperation, blankOperation.with(middleEdge, "cross")].map(
     (edgeStates) => ({ edgeStates, hint: { kind: "press", edge: middleEdge } }),
   ),
@@ -192,6 +189,7 @@ export const pearlLoopHowToPlayExamples: readonly PearlLoopHowToPlayExample[] =
     ...blackRuleExamples,
     ...whiteRuleExamples,
     ...loopRuleExamples,
+    ...branchRuleExamples,
     leftoverRuleExample,
     drawOperationExample,
     extendOperationExample,

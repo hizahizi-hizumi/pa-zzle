@@ -22,6 +22,7 @@ import {
 import type { PearlLoopExampleRule } from "@/games/pearl-loop/ui/PearlLoopHowToPlayDialog/example-board";
 import {
   blackRuleExamples,
+  branchRuleExamples,
   crossOperationExample,
   drawOperationExample,
   eraseOperationExample,
@@ -37,6 +38,7 @@ import { TouchableExample } from "@/games/pearl-loop/ui/PearlLoopHowToPlayDialog
 import {
   PEARL_LOOP_LINK_STALL_PHRASES,
   PEARL_LOOP_LOOKAHEAD_LABEL,
+  PEARL_LOOP_ROUND_PHRASES,
 } from "@/games/pearl-loop/ui/score-vocabulary";
 import {
   PLAY_OPERATION_LABELS,
@@ -102,18 +104,22 @@ const menuOperations: readonly HowToPlayMenuOperation[] = [
   },
   {
     item: playMenuOperationItems.startNewProblem,
-    text: "同じレベルの/別の問題に/変えます。",
+    text: "同じレベルの別の問題に/変えます。",
   },
 ];
 
 const keyboardKeys: readonly HowToPlayKey[] = [
-  { keys: ["Tab"], description: "盤面の/マスに/移ります。" },
-  { keys: ["↑", "↓", "←", "→"], description: "隣の/マスへ/移ります。" },
+  { keys: ["Tab"], description: "盤面のマスに/移ります。" },
+  { keys: ["↑", "↓", "←", "→"], description: "隣のマスに/移ります。" },
   {
     keys: ["Shift", "↑", "↓", "←", "→"],
-    description: "その向きの/境目が/糸・×・なしの/順に/変わります。",
+    description:
+      "今いるマスから/矢印の向きにある境目が/糸・×・なしの順に/変わります。",
   },
-  { keys: ["右クリック"], description: "境目を/押すのと/同じです。" },
+  {
+    keys: ["右クリック"],
+    description: "押した境目の糸を/消したり/×を/付け外ししたり/します。",
+  },
 ];
 
 export function PearlLoopHowToPlayDialog({
@@ -132,26 +138,32 @@ export function PearlLoopHowToPlayDialog({
       rules={
         <>
           {renderRule(
-            "黒い真珠で/糸を曲げて/その前と次の/マスは/まっすぐ/通します。",
-            "決まりに合った真珠には/金の輪が/付きます。/答えと/同じ通し方とは/限りません。",
+            "黒い真珠では/糸を曲げます。/真珠のすぐ前と次のマスは/まっすぐ/通します。",
+            "下の図は/なぞったり/押したりして/試せます。",
             blackRuleExamples,
             "pearl",
           )}
           {renderRule(
-            "白い真珠は/まっすぐ/通して/その前か次の/マスで/曲げます。",
-            "前と次の/両方で/曲げることも/できます。",
+            "白い真珠では/糸を/まっすぐ/通します。/真珠のすぐ前か次のマスで/曲げます。",
+            "前と次の両方で/曲げることも/できます。/黒い真珠も/白い真珠も/決まりに合うと/金の縁取りが/付きます。/縁取りが/付いても/答えと/同じ通し方とは/限りません。",
             whiteRuleExamples,
             "pearl",
           )}
           {renderRule(
-            "全部の真珠を/枝分かれの無い/1つの輪に/つなぎます。",
+            "全部の真珠を通る/1つの輪を/作ります。",
             "真珠の無いマスは/通らなくても/かまいません。",
             loopRuleExamples,
             "loop",
           )}
           {renderRule(
+            "糸は/枝分かれさせずに/つなぎます。",
+            "1つのマスから/出す糸は/2本までに/します。",
+            branchRuleExamples,
+            "loop",
+          )}
+          {renderRule(
             "輪に/つながっていない糸は/残さず/消します。",
-            "全部の真珠を/輪につないでも/糸が余っていると/クリアに/なりません。",
+            "全部の真珠を通る/輪ができても/ほかの糸が/残っていると/クリアできません。",
             [leftoverRuleExample],
             "loop",
           )}
@@ -163,25 +175,25 @@ export function PearlLoopHowToPlayDialog({
             {renderOperation(
               "マスからマスへ/なぞると/糸を/引けます。",
               drawOperationExample,
-              "どのマスからでも/引き始められます。",
+              "どのマスからでも/引き始められます。/行き過ぎたら/離す前に/なぞった所を/戻ると/戻った分の糸が/消えます。",
             )}
             {renderOperation(
-              "引いた糸の上から/先へ/なぞり続けると/糸が/延びます。",
+              "引いた糸の上から/糸の無いマスまで/なぞると/糸が/延びます。",
               extendOperationExample,
             )}
             {renderOperation(
-              "引いた糸の/上だけを/なぞると/なぞった分が/消えます。",
+              "引いた糸の上だけを/なぞると/なぞった分が/消えます。",
               eraseOperationExample,
             )}
             {renderOperation(
-              "糸が通っている/マスの境目を/押すと/そこの糸が/消えます。",
+              "マスの境目を/通る糸を/押すと/そこの糸だけが/消えます。",
               removeOperationExample,
-              "マスの真ん中を/押しても/変わりません。",
+              "マスの真ん中を/押しても/何も/変わりません。",
             )}
             {renderOperation(
-              "糸の無い/マスの境目を/押すと/×が付きます。/もう一度/押すと/消えます。",
+              "マスの境目のうち/糸の無い所を/押すと/×が付きます。/もう一度/押すと/×が消えます。",
               crossOperationExample,
-              "×は/糸を通さない所に/付けておく印です。/×の上を/なぞると/糸に/変わります。",
+              "糸を通さない所に/×を付けて/目印にできます。/×の上を/なぞると/×が/糸に/変わります。",
             )}
           </HowToPlaySection>
           <HowToPlaySection title="やり直し">
@@ -191,8 +203,8 @@ export function PearlLoopHowToPlayDialog({
                   <UndoButton disabled={false} onUndo={ignoreFigurePress} />
                 </span>
               }
-              text={`「${undo}」を/押すと/最後に/なぞった所や/押した所が/元に戻ります。`}
-              note={`続けて/なぞった糸は/1回で/戻ります。/時間は/そのままで/「${undo}」の回数が/増えます。`}
+              text={`「${undo}」を/押すと/最後に/なぞったり/押したりした所が/元に戻ります。`}
+              note={`一度に/なぞった所は/何マスあっても/「${undo}」1回で/戻ります。/時間は/そのままで/「${undo}」の回数が/増えます。`}
             />
             <HowToPlayMenuOperations operations={menuOperations} />
           </HowToPlaySection>
@@ -214,10 +226,10 @@ export function PearlLoopHowToPlayDialog({
         >
           <HowToPlayScoreRow
             measure="基準時間"
-            text={`輪が/長い問題や/真珠が/多い問題ほど/長くなります。/${PEARL_LOOP_LINK_STALL_PHRASES}や/${PEARL_LOOP_LOOKAHEAD_LABEL}が/多い問題も/長くなります。`}
+            text={`難しい問題ほど/長くなります。/輪の糸・/真珠・/${PEARL_LOOP_ROUND_PHRASES}回数・/${PEARL_LOOP_LINK_STALL_PHRASES}・/${PEARL_LOOP_LOOKAHEAD_LABEL}の多さで/決まります。`}
           />
           <HowToPlayScoreRow
-            measure={`「${undo}」・/「${restart}」・/引き直し`}
+            measure={`「${undo}」・/「${restart}」・/糸の引き直し`}
             text="何回/しても/点は/下がりません。/×を/付けても/同じです。"
           />
         </HowToPlaySection>

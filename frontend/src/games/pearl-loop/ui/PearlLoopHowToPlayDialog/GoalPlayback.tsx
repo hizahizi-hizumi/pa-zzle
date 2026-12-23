@@ -12,6 +12,9 @@ import { prefersReducedMotion } from "@/lib/motion";
 const GOAL_START_HOLD_MS = 600;
 const GOAL_THREAD_INTERVAL_MS = 160;
 
+/** 動きを減らす設定で、1本ずつ引く代わりに、輪になった盤面を見せておく間。 */
+const GOAL_FINISHED_HOLD_MS = 1000;
+
 type GoalPhase = "drawing" | "celebrating" | "settled";
 
 const stageByPhase = {
@@ -33,13 +36,16 @@ export function GoalPlayback() {
     let timer = window.setTimeout(drawNext, GOAL_START_HOLD_MS);
 
     function drawNext() {
-      shownCount = drawsAtOnce ? goalThreadCount : shownCount + 1;
-      setDrawnCount(shownCount);
       if (shownCount === goalThreadCount) {
         setPhase("celebrating");
         return;
       }
-      timer = window.setTimeout(drawNext, GOAL_THREAD_INTERVAL_MS);
+      shownCount = drawsAtOnce ? goalThreadCount : shownCount + 1;
+      setDrawnCount(shownCount);
+      timer = window.setTimeout(
+        drawNext,
+        drawsAtOnce ? GOAL_FINISHED_HOLD_MS : GOAL_THREAD_INTERVAL_MS,
+      );
     }
 
     return () => window.clearTimeout(timer);
@@ -75,3 +81,9 @@ export function GoalPlayback() {
     />
   );
 }
+
+export const _private = {
+  GOAL_START_HOLD_MS,
+  GOAL_THREAD_INTERVAL_MS,
+  GOAL_FINISHED_HOLD_MS,
+};

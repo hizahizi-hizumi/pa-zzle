@@ -1,37 +1,140 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from "@testing-library/react";
 
-import { GoalPlayback } from "@/games/pearl-loop/ui/PearlLoopHowToPlayDialog/GoalPlayback";
+import { goalThreadCount } from "@/games/pearl-loop/ui/PearlLoopHowToPlayDialog/figure-boards";
+import {
+  _private,
+  GoalPlayback,
+} from "@/games/pearl-loop/ui/PearlLoopHowToPlayDialog/GoalPlayback";
+import { prefersReducedMotion } from "@/lib/motion";
 
-function hasPart(attribute: string): boolean {
-  return (
-    screen
-      .getByRole("img", { name: "ゴールの盤面" })
-      .querySelector(`[${attribute}]`) !== null
-  );
+vi.mock("@/lib/motion", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/motion")>()),
+  prefersReducedMotion: vi.fn(() => false),
+}));
+
+const { GOAL_START_HOLD_MS, GOAL_THREAD_INTERVAL_MS, GOAL_FINISHED_HOLD_MS } =
+  _private;
+
+const CLEAR_ANIMATION_MS = 10_000;
+
+function getFigure(): HTMLElement {
+  return screen.getByRole("img", { name: "ゴールの盤面" });
 }
 
+function hasNecklace(): boolean {
+  return getFigure().querySelector("[data-necklace-thread]") !== null;
+}
+
+/** 開いた糸はマスを1つずつ、閉じた輪は始めのマスを数えずに並べるので、本数へ直して返す。 */
+function countDrawnThreads(): number {
+  const cells =
+    getFigure()
+      .querySelector("[data-thread]")
+      ?.getAttribute("data-thread")
+      ?.split(" ") ?? [];
+  if (cells.length === 0) {
+    return 0;
+  }
+  return cells.length === goalThreadCount ? goalThreadCount : cells.length - 1;
+}
+
+function getReplayButton(): HTMLButtonElement {
+  return screen.getByRole<HTMLButtonElement>("button", {
+    name: "始まりの盤面から見せ直す",
+  });
+}
+
+/** 読み上げ対象外なので role ではなくラベルで検索する。 */
+function querySkipTarget(): HTMLElement | null {
+  return screen.queryByLabelText("首飾りができた姿まで飛ばす");
+}
+
+function advance(ms: number): void {
+  act(() => {
+    vi.advanceTimersByTime(ms);
+  });
+}
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+});
+
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
+
 describe("GoalPlayback", () => {
-  beforeEach(() => {
-    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  describe("動きを減らす設定でない場合", () => {
+    beforeEach(() => {
+      vi.mocked(prefersReducedMotion).mockReturnValue(false);
+      render(<GoalPlayback />);
+    });
+
+    test("何も引いていない盤面から始め、見せ直すボタンを出さないこと", () => {
+      const drawn = countDrawnThreads();
+
+      expect(drawn).toBe(0);
+      expect(getReplayButton().disabled).toBe(true);
+    });
+
+    test("始まりの盤面を見せた後、糸を1本ずつ引いていくこと", () => {
+      const counts = [GOAL_START_HOLD_MS, GOAL_THREAD_INTERVAL_MS].map((ms) => {
+        advance(ms);
+        return countDrawnThreads();
+      });
+
+      expect(counts).toEqual([1, 2]);
+    });
+
+    test("引き終えると、首飾りの姿にし、見せ直すボタンだけを残すこと", () => {
+      advance(GOAL_START_HOLD_MS + goalThreadCount * GOAL_THREAD_INTERVAL_MS);
+      const gathering = hasNecklace();
+      advance(CLEAR_ANIMATION_MS);
+
+      expect(gathering).toBe(true);
+      expect(hasNecklace()).toBe(true);
+      expect(getReplayButton().disabled).toBe(false);
+      expect(querySkipTarget()).toBeNull();
+    });
+
+    test("途中で飛ばすと、首飾りができた姿を見せ、続きを引かないこと", () => {
+      advance(GOAL_START_HOLD_MS);
+      fireEvent.click(querySkipTarget() as HTMLElement);
+      advance(GOAL_THREAD_INTERVAL_MS);
+
+      expect(hasNecklace()).toBe(true);
+      expect(querySkipTarget()).toBeNull();
+    });
+
+    test("見せ直すと、何も引いていない盤面からもう一度引くこと", () => {
+      fireEvent.click(querySkipTarget() as HTMLElement);
+      fireEvent.click(getReplayButton());
+      const restarted = countDrawnThreads();
+      advance(GOAL_START_HOLD_MS);
+
+      expect(restarted).toBe(0);
+      expect(hasNecklace()).toBe(false);
+      expect(countDrawnThreads()).toBe(1);
+      expect(getReplayButton().disabled).toBe(true);
+    });
+  });
+
+  test("動きを減らす設定では、始まりの盤面・輪になった盤面・首飾りを1枚ずつ見せること", () => {
+    vi.mocked(prefersReducedMotion).mockReturnValue(true);
     render(<GoalPlayback />);
-  });
 
-  afterEach(() => {
-    cleanup();
-    vi.useRealTimers();
-  });
+    const shown = [0, GOAL_START_HOLD_MS, GOAL_FINISHED_HOLD_MS].map((ms) => {
+      advance(ms);
+      return hasNecklace() ? "necklace" : countDrawnThreads();
+    });
 
-  test("何も引いていない盤面から始めること", () => {
-    const threaded = hasPart("data-thread");
-
-    expect(threaded).toBe(false);
-  });
-
-  test("飛ばすと、首飾りができた姿を見せること", () => {
-    // 読み上げ対象外なので role ではなくラベルで検索する。
-    fireEvent.click(screen.getByLabelText("首飾りができた姿まで飛ばす"));
-    const gathered = hasPart("data-necklace-thread");
-
-    expect(gathered).toBe(true);
+    expect(shown).toEqual([0, goalThreadCount, "necklace"]);
   });
 });

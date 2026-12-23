@@ -14,6 +14,7 @@ import { PearlLoopHowToPlayDialog } from "@/games/pearl-loop/ui/PearlLoopHowToPl
 import {
   PEARL_LOOP_LINK_STALL_LABEL,
   PEARL_LOOP_LOOKAHEAD_LABEL,
+  PEARL_LOOP_ROUND_LABEL,
 } from "@/games/pearl-loop/ui/score-vocabulary";
 
 afterEach(cleanup);
@@ -37,7 +38,7 @@ describe("PearlLoopHowToPlayDialog", () => {
     );
   });
 
-  test("ルールのタブで、黒い真珠・白い真珠・輪・余った糸の順に言うこと", () => {
+  test("ルールのタブで、黒い真珠・白い真珠・輪・枝分かれ・残った糸の順に言うこと", () => {
     const panel = screen.getByRole("tabpanel", { name: "ルール" });
 
     const rules = within(panel)
@@ -45,18 +46,19 @@ describe("PearlLoopHowToPlayDialog", () => {
       .map((heading) => heading.textContent);
 
     expect(rules).toEqual([
-      "黒い真珠で糸を曲げてその前と次のマスはまっすぐ通します。",
-      "白い真珠はまっすぐ通してその前か次のマスで曲げます。",
-      "全部の真珠を枝分かれの無い1つの輪につなぎます。",
+      "黒い真珠では糸を曲げます。真珠のすぐ前と次のマスはまっすぐ通します。",
+      "白い真珠では糸をまっすぐ通します。真珠のすぐ前か次のマスで曲げます。",
+      "全部の真珠を通る1つの輪を作ります。",
+      "糸は枝分かれさせずにつなぎます。",
       "輪につながっていない糸は残さず消します。",
     ]);
   });
 
-  test("金の輪が答え合わせではないことを、真珠の決まりのそばで言うこと", () => {
+  test("金の縁取りが答え合わせではないことを、2つの真珠の決まりを言った後に言うこと", () => {
     const panel = screen.getByRole("tabpanel", { name: "ルール" });
 
     expect(panel.textContent).toContain(
-      "決まりに合った真珠には金の輪が付きます。答えと同じ通し方とは限りません。",
+      "黒い真珠も白い真珠も決まりに合うと金の縁取りが付きます。縁取りが付いても答えと同じ通し方とは限りません。",
     );
   });
 
@@ -76,7 +78,7 @@ describe("PearlLoopHowToPlayDialog", () => {
     const panel = openTab("採点");
 
     expect(panel.textContent).toContain(
-      `${PEARL_LOOP_LINK_STALL_LABEL}や${PEARL_LOOP_LOOKAHEAD_LABEL}が多い問題も長くなります。`,
+      `${PEARL_LOOP_ROUND_LABEL}回数・${PEARL_LOOP_LINK_STALL_LABEL}・${PEARL_LOOP_LOOKAHEAD_LABEL}の多さで決まります。`,
     );
   });
 

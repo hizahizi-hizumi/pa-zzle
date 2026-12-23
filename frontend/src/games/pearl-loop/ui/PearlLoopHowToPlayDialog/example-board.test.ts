@@ -11,14 +11,13 @@ import {
   findPearlLoopExampleHint,
   isPearlLoopExampleChanged,
   judgePearlLoopExample,
-  listPearlLoopExampleScrollLockedCells,
-  listPearlLoopHintCells,
   operatePearlLoopExample,
   type PearlLoopExampleBoard,
   type PearlLoopExampleRule,
 } from "@/games/pearl-loop/ui/PearlLoopHowToPlayDialog/example-board";
 import {
   blackRuleExamples,
+  branchRuleExamples,
   crossOperationExample,
   drawOperationExample,
   eraseOperationExample,
@@ -52,7 +51,15 @@ function followHint(
       tapPearlLoopSessionEdge(session, hint.edge, 0),
     );
   }
-  const cells = listPearlLoopHintCells(example.definition.board, hint);
+  const { from, to } = hint;
+  const step =
+    (to - from) % example.definition.board.columns === 0
+      ? example.definition.board.columns
+      : 1;
+  const cells = Array.from(
+    { length: (to - from) / step + 1 },
+    (_, index) => from + index * step,
+  );
   return operatePearlLoopExample(example, trace(cells));
 }
 
@@ -79,6 +86,7 @@ describe("judgePearlLoopExample", () => {
   const [blackAllowed, blackDisallowed] = blackRuleExamples;
   const [whiteAllowed, whiteDisallowed] = whiteRuleExamples;
   const [loopAllowed, loopDisallowed] = loopRuleExamples;
+  const [branchAllowed, branchDisallowed] = branchRuleExamples;
   const allowed = { verdict: "allowed" };
   const incomplete = { verdict: "incomplete" };
 
@@ -103,18 +111,20 @@ describe("judgePearlLoopExample", () => {
       "pearl",
       [disallow("前も次もまっすぐ"), incomplete, allowed],
     ],
-    [
-      "輪のできる例",
-      loopAllowed!,
-      "loop",
-      [allowed, disallow("枝分かれしている")],
-    ],
+    ["輪のできる例", loopAllowed!, "loop", [allowed]],
     ["輪のできない例", loopDisallowed!, "loop", [disallow("真珠が残っている")]],
+    ["枝分かれのできる例", branchAllowed!, "loop", [allowed]],
     [
-      "糸が余った例",
+      "枝分かれのできない例",
+      branchDisallowed!,
+      "loop",
+      [disallow("枝分かれしている"), allowed],
+    ],
+    [
+      "糸が残った例",
       leftoverRuleExample,
       "loop",
-      [disallow("糸が余っている"), allowed],
+      [disallow("糸が残っている"), allowed],
     ],
   ])(
     "%s を、手がかりどおりに触るたびに今の盤面で判定すること",
@@ -166,6 +176,20 @@ describe("judgePearlLoopExample", () => {
     const judgement = judgePearlLoopExample(touched, rule);
 
     expect(judgement).toEqual(expected);
+  });
+
+  test("真珠を輪につないでも、ほかの糸が残っていれば、できるにしないこと", () => {
+    const loopWithLeftover = [trace([0, 1]), trace([3, 5, 7, 9, 8])].reduce(
+      operatePearlLoopExample,
+      createPearlLoopExampleBoard(whiteAllowed!),
+    );
+
+    const judgement = judgePearlLoopExample(loopWithLeftover, "pearl");
+
+    expect(judgement).toEqual({
+      verdict: "disallowed",
+      reason: "糸が残っている",
+    });
   });
 
   test("曲がらずに通した黒い真珠と、曲げた白い真珠のわけを言うこと", () => {
@@ -281,7 +305,7 @@ describe("operatePearlLoopExample", () => {
     const closed = operatePearlLoopExample(reopened, trace([0, 1]));
 
     expect(judgePearlLoopExample(closed, "loop").ruleReason).toBe(
-      "糸が余っている",
+      "糸が残っている",
     );
     expect(closed.looseThreadAtRest).toBe(false);
   });
@@ -292,22 +316,5 @@ describe("operatePearlLoopExample", () => {
     );
 
     expect(cleared.session.status).toBe("cleared");
-  });
-});
-
-describe("listPearlLoopExampleScrollLockedCells", () => {
-  test.each([
-    [
-      "なぞる例では、真珠と手がかりのマス",
-      drawOperationExample,
-      [0, 3, 4, 5, 6],
-    ],
-    ["押すだけの例では、どこも", removeOperationExample, []],
-  ])("%s を返すこと", (_, definition, expected) => {
-    const cells = listPearlLoopExampleScrollLockedCells(
-      createPearlLoopExampleBoard(definition),
-    );
-
-    expect(cells).toEqual(expected);
   });
 });

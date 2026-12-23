@@ -1,5 +1,4 @@
 import type { PearlLoopEdgeStates } from "@/games/pearl-loop/puzzle/edge-state";
-import type { PearlLoopGrid } from "@/games/pearl-loop/puzzle/grid";
 import { listPearlLoopThreadDirections } from "@/games/pearl-loop/puzzle/loop";
 import {
   findPearlLoopFinishedLoop,
@@ -95,47 +94,11 @@ export function findPearlLoopExampleHint({
   );
 }
 
-/** なぞる手がかりが通るマスを、始めから終わりまで並べる。 */
-export function listPearlLoopHintCells(
-  { columns }: PearlLoopGrid,
-  hint: PearlLoopHowToPlayHint,
-): number[] {
-  if (hint.kind === "press") {
-    return [];
-  }
-  const { from, to } = hint;
-  const step = (to - from) % columns === 0 ? columns : 1;
-  return Array.from(
-    { length: (to - from) / step + 1 },
-    (_, index) => from + index * step,
-  );
-}
-
-/** 糸・真珠・手がかりのあるマスから始めた指だけを、なぞりとして受ける。 */
-export function listPearlLoopExampleScrollLockedCells({
-  definition: { board, gesture, hints },
-  session,
-}: PearlLoopExampleBoard): number[] {
-  if (gesture === "press") {
-    return [];
-  }
-  const hintedCells = hints.flatMap(({ hint }) =>
-    listPearlLoopHintCells(board, hint),
-  );
-  return board.pearls.flatMap((pearl, cell) =>
-    pearl !== null ||
-    hintedCells.includes(cell) ||
-    listPearlLoopThreadDirections(board, session.puzzleState, cell).length > 0
-      ? [cell]
-      : [],
-  );
-}
-
 /** 狭い画面でも例を2つ横に並べられるよう、3マスの幅に収まる長さにする。 */
 const branchingReason = "枝分かれしている";
 const missedPearlReason = "真珠が残っている";
 const brokenPearlReason = "決まりに合わない";
-const leftoverReason = "糸が余っている";
+const leftoverReason = "糸が残っている";
 
 function describeBrokenPearl({
   definition: { board },
@@ -165,6 +128,9 @@ function judgePearlExample(
   }
   if (prematureLoops.some(({ reason }) => reason === "missed-pearl")) {
     return { verdict: "disallowed", reason: missedPearlReason };
+  }
+  if (prematureLoops.length > 0) {
+    return { verdict: "disallowed", reason: leftoverReason };
   }
   return {
     verdict: pearlStates.includes("satisfied") ? "allowed" : "incomplete",

@@ -11,9 +11,14 @@ import { HowToPlayExamplePanel } from "@/components/HowToPlayExamplePanel";
 import { INPUT_REACH } from "@/games/pearl-loop/ui/board/board-geometry";
 import {
   blackRuleExamples,
+  branchRuleExamples,
+  crossOperationExample,
   drawOperationExample,
   leftoverRuleExample,
+  loopRuleExamples,
   type PearlLoopHowToPlayExample,
+  pearlLoopHowToPlayExamples,
+  removeOperationExample,
 } from "@/games/pearl-loop/ui/PearlLoopHowToPlayDialog/figure-boards";
 import { TouchableExample } from "@/games/pearl-loop/ui/PearlLoopHowToPlayDialog/TouchableExample";
 import { playSound, type SoundEffect } from "@/lib/audio/sound-effects";
@@ -75,6 +80,16 @@ function trace(...points: readonly (readonly [number, number])[]): void {
   fireEvent.pointerUp(getInput(), at(...others.at(-1)!));
 }
 
+function getThreads(): (string | null)[] {
+  return Array.from(document.querySelectorAll("[data-thread]"), (thread) =>
+    thread.getAttribute("data-thread"),
+  );
+}
+
+function getResetButton(): HTMLButtonElement {
+  return screen.getByRole<HTMLButtonElement>("button", { name: /元に戻す/ });
+}
+
 function hasPart(selector: string): boolean {
   return document.querySelector(selector) !== null;
 }
@@ -115,20 +130,36 @@ describe("TouchableExample", () => {
     test("手がかりどおりになぞると、糸を引いて本番の音を鳴らし、手がかりを消すこと", () => {
       trace([0.5, 1.5], [1.5, 1.5], [2.5, 1.5]);
 
-      const thread = document
-        .querySelector("[data-thread]")
-        ?.getAttribute("data-thread");
-
-      expect(thread).toBe("4 5 6");
+      expect(getThreads()).toEqual(["4 5 6"]);
       expect(listPlayedNames()).toEqual(["line-drawn", "line-drawn"]);
       expect(hasPart("[data-hint]")).toBe(false);
+    });
+
+    test("上の段の、真珠も手がかりも無いマスから下へなぞっても、糸を引くこと", () => {
+      trace([1.5, 0.5], [1.5, 1.5]);
+
+      expect(getThreads()).toEqual(["1 5"]);
+    });
+
+    test("離す前に1つ前のマスへ戻ると、最後の糸を消すこと", () => {
+      trace([0.5, 1.5], [1.5, 1.5], [2.5, 1.5], [1.5, 1.5]);
+
+      expect(getThreads()).toEqual(["4 5"]);
+    });
+
+    test("元に戻すボタンを、触る前は押せず、触ると押せるようにすること", () => {
+      const disabled = [getResetButton().disabled];
+      trace([0.5, 1.5], [1.5, 1.5]);
+      disabled.push(getResetButton().disabled);
+
+      expect(disabled).toEqual([true, false]);
     });
 
     test("元に戻すと、最初の盤面と手がかりに戻し、音を鳴らさないこと", () => {
       trace([0.5, 1.5], [1.5, 1.5]);
       vi.mocked(playSound).mockClear();
 
-      fireEvent.click(screen.getByRole("button", { name: /元に戻す/ }));
+      fireEvent.click(getResetButton());
 
       expect(hasPart("[data-thread]")).toBe(false);
       expect(hasPart("[data-hint='trace']")).toBe(true);
@@ -146,6 +177,81 @@ describe("TouchableExample", () => {
 
     expect(verdicts).toEqual(["できない", "途中", "できる"]);
   });
+
+  test("合っていた真珠を破る手を打つと、判定と真珠の印を一緒に替えること", () => {
+    renderExample(blackRuleExamples[0]!, "pearl");
+    const pearl = document.querySelector("[data-pearl='0']")!;
+    const shown = [[getVerdict(), pearl.getAttribute("data-pearl-state")]];
+
+    press(1, 0.5);
+    trace([0.5, 1.5], [1.5, 1.5]);
+    press(0.5, 2);
+    trace([0.5, 0.5], [1.5, 0.5], [1.5, 1.5]);
+    shown.push([getVerdict(), pearl.getAttribute("data-pearl-state")]);
+
+    expect(shown).toEqual([
+      ["できる", "satisfied"],
+      ["できない", "broken"],
+    ]);
+  });
+
+  test("枝分かれを消すと、判定と枝分かれの印を一緒に替えること", () => {
+    renderExample(branchRuleExamples[1]!, "loop");
+    const shown = [[getVerdict(), hasPart("[data-branching]")]];
+
+    press(1, 1.5);
+    shown.push([getVerdict(), hasPart("[data-branching]")]);
+
+    expect(shown).toEqual([
+      ["できない", true],
+      ["できる", false],
+    ]);
+  });
+
+  test("真珠を残した輪を切ると、判定と糸の印を一緒に替えること", () => {
+    renderExample(loopRuleExamples[1]!, "loop");
+    const shown = [[getVerdict(), hasPart("[data-violated]")]];
+
+    press(1, 2.5);
+    shown.push([getVerdict(), hasPart("[data-violated]")]);
+
+    expect(shown).toEqual([
+      ["できない", true],
+      ["途中", false],
+    ]);
+  });
+
+  test("×の上をなぞると、×を糸に替えること", () => {
+    renderExample(crossOperationExample);
+    press(2, 1.5);
+    const crossed = hasPart("[data-cross]");
+
+    trace([1.5, 1.5], [2.5, 1.5]);
+
+    expect(crossed).toBe(true);
+    expect(hasPart("[data-cross]")).toBe(false);
+    expect(getThreads()).toEqual(["5 6"]);
+  });
+
+  test("マスの真ん中を押しても、盤面を変えないこと", () => {
+    renderExample(removeOperationExample);
+
+    press(1.5, 1.5);
+
+    expect(getThreads()).toEqual(["4 5 6 7"]);
+    expect(getResetButton().disabled).toBe(true);
+  });
+
+  test.each(pearlLoopHowToPlayExamples.map((example) => [example.id, example]))(
+    "%s の例の盤面から始めた指を、画面のスクロールに渡さないこと",
+    (_, example) => {
+      renderExample(example as PearlLoopHowToPlayExample);
+
+      const accepted = fireEvent.touchStart(getInput());
+
+      expect(accepted).toBe(false);
+    },
+  );
 
   describe("余った糸を消した場合", () => {
     beforeEach(() => {

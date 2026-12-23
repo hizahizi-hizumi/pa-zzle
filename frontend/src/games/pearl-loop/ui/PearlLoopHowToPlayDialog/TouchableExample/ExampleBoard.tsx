@@ -7,7 +7,6 @@ import { PearlLoopBoard } from "@/games/pearl-loop/ui/board/PearlLoopBoard";
 import {
   findPearlLoopExampleHint,
   getPearlLoopExampleStatus,
-  listPearlLoopExampleScrollLockedCells,
 } from "@/games/pearl-loop/ui/PearlLoopHowToPlayDialog/example-board";
 import {
   getPearlLoopFigureBoxStyle,
@@ -74,7 +73,6 @@ export function ExampleBoard({ touchable }: ExampleBoardProps) {
           stage={stage}
           erasingEdges={listPearlLoopErasingEdges(example.session)}
           animatesLooseThread={!example.looseThreadAtRest}
-          scrollLockedCells={listPearlLoopExampleScrollLockedCells(example)}
           interactionDisabled={stage !== "playing"}
           onTapEdge={touchable.tapEdge}
           onCycleEdge={touchable.cycleEdge}

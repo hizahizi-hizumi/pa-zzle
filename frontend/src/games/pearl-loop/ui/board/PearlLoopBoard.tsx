@@ -23,7 +23,6 @@ import {
   type BoardPoint,
   findNearestCell,
   findPressedEdge,
-  getCellCenter,
   getEdgeCenter,
   INPUT_REACH,
   toBoardPoint,
@@ -44,7 +43,6 @@ import {
   type PearlLoopFigureStage,
 } from "@/games/pearl-loop/ui/board/PearlLoopBoard/PearlLoopFigure";
 import { necklaceColorStyle } from "@/games/pearl-loop/ui/necklace-colors";
-import { cn } from "@/lib/utils";
 
 /** `clearing` は、盤面の輪を首飾りの形へ動かすクリア演出の途中。 */
 export type PearlLoopBoardStage = PearlLoopFigureStage | "clearing";
@@ -58,8 +56,6 @@ type PearlLoopBoardProps = {
   erasingEdges?: readonly number[];
   /** 偽なら、輪の外に残った糸を揺らさずに見せる。 */
   animatesLooseThread?: boolean;
-  /** 指のスクロールを止めるマス。渡さなければ盤面の全体で止める。 */
-  scrollLockedCells?: readonly number[];
   interactionDisabled: boolean;
   /** キーは辺の番号。マスの半分の大きさの正方形を、境目の真ん中に合わせて置く。 */
   edgeOverlays?: ReadonlyMap<number, ReactNode>;
@@ -94,15 +90,8 @@ type Press = {
   tracedCell: number | null;
 };
 
-const SCROLL_LOCK_ATTRIBUTE = "data-scroll-lock";
-
 function preventBrowserGesture(event: TouchEvent): void {
-  if (
-    event.target instanceof Element &&
-    event.target.hasAttribute(SCROLL_LOCK_ATTRIBUTE)
-  ) {
-    event.preventDefault();
-  }
+  event.preventDefault();
 }
 
 function toPercent(value: number, whole: number): string {
@@ -116,7 +105,6 @@ export function PearlLoopBoard({
   stage,
   erasingEdges = [],
   animatesLooseThread = true,
-  scrollLockedCells,
   interactionDisabled,
   edgeOverlays,
   onTapEdge,
@@ -353,13 +341,7 @@ export function PearlLoopBoard({
       <div
         ref={inputRef}
         data-board-input
-        {...(scrollLockedCells === undefined && {
-          [SCROLL_LOCK_ATTRIBUTE]: "",
-        })}
-        className={cn(
-          "absolute select-none [-webkit-touch-callout:none]",
-          scrollLockedCells === undefined ? "touch-none" : "touch-pan-y",
-        )}
+        className="absolute touch-none select-none [-webkit-touch-callout:none]"
         style={{
           inset: `-${toPercent(outsideReach, height)} -${toPercent(outsideReach, width)}`,
         }}
@@ -370,26 +352,7 @@ export function PearlLoopBoard({
         onPointerCancel={handlePointerInterrupted}
         onLostPointerCapture={handlePointerInterrupted}
         onContextMenu={(event) => event.preventDefault()}
-      >
-        {scrollLockedCells?.map(function renderScrollLock(cell) {
-          const { x, y } = getCellCenter(board, cell);
-          const reachWidth = board.columns + INPUT_REACH * 2;
-          const reachHeight = board.rows + INPUT_REACH * 2;
-          return (
-            <span
-              key={cell}
-              {...{ [SCROLL_LOCK_ATTRIBUTE]: "" }}
-              className="absolute -translate-1/2 touch-none"
-              style={{
-                left: toPercent(x + INPUT_REACH, reachWidth),
-                top: toPercent(y + INPUT_REACH, reachHeight),
-                width: toPercent(1, reachWidth),
-                height: toPercent(1, reachHeight),
-              }}
-            />
-          );
-        })}
-      </div>
+      />
       {[...(edgeOverlays ?? [])].map(function renderOverlay([edge, overlay]) {
         const center = getEdgeCenter(board, edge);
         const style: CSSProperties = {

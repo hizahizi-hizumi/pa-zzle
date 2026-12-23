@@ -48,12 +48,10 @@ function renderBoard(
     stage = "playing",
     erasingEdges,
     animatesLooseThread,
-    scrollLockedCells,
   }: {
     stage?: PearlLoopBoardStage;
     erasingEdges?: readonly number[];
     animatesLooseThread?: boolean;
-    scrollLockedCells?: readonly number[];
   } = {},
 ) {
   render(
@@ -64,7 +62,6 @@ function renderBoard(
       stage={stage}
       erasingEdges={erasingEdges}
       animatesLooseThread={animatesLooseThread}
-      scrollLockedCells={scrollLockedCells}
       interactionDisabled={stage !== "playing"}
       {...callbacks}
     />,
@@ -299,32 +296,6 @@ describe("PearlLoopBoard", () => {
     };
 
     expect(marks).toEqual({ threads: ["0 1"], erasing: ["1 2 3"] });
-  });
-
-  describe("スクロールを止めるマスを渡した場合", () => {
-    beforeEach(() => {
-      renderBoard(empty, { scrollLockedCells: [5] });
-    });
-
-    test("渡したマスから始めた指だけを、ブラウザのスクロールに渡さないこと", () => {
-      const lock = getInput().querySelector("[data-scroll-lock]")!;
-
-      const accepted = [lock, getInput()].map((target) =>
-        fireEvent.touchStart(target),
-      );
-
-      expect(accepted).toEqual([false, true]);
-    });
-
-    test("渡したマスから始めたなぞりも、盤面のなぞりとして伝えること", () => {
-      const lock = getInput().querySelector("[data-scroll-lock]")!;
-      fireEvent.pointerDown(lock, at(1.5, 1.5));
-      fireEvent.pointerMove(lock, at(2.5, 1.5));
-      fireEvent.pointerUp(lock, at(2.5, 1.5));
-
-      expect(callbacks.onBeginStroke).toHaveBeenCalledExactlyOnceWith(5);
-      expect(callbacks.onMoveStroke).toHaveBeenCalledExactlyOnceWith(6);
-    });
   });
 
   test.each([
