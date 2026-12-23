@@ -129,7 +129,7 @@ export function PackingPuzzleHowToPlayDialog({
           />
           <HowToPlayRule
             text="ピースは/チョコや/ほかのピースに/重ならず/枠からも/はみ出さない所に/置けます。"
-            note="置けない所で/離すと/つかえたマスに/印が出て/元の場所に/戻ります。"
+            note="置けない所で/離すと/つかえたマスに/印が出て/手元に/戻ります。"
             ground={<PackingPuzzleGround />}
             examples={
               <>

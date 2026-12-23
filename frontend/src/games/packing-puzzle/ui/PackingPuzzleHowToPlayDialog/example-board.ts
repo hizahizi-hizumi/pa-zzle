@@ -4,14 +4,13 @@ import {
   type PackingPuzzleOperation,
 } from "@/games/packing-puzzle/play/operation";
 import {
-  isPackingPuzzleOpenCell,
   listPackingPuzzleOpenCells,
   type PackingPuzzleState,
 } from "@/games/packing-puzzle/puzzle/board";
 import {
-  canPlacePackingPuzzlePiece,
+  findPackingPuzzleObstacle,
   isPackingPuzzleSolved,
-  listPackingPuzzleBlockedCells,
+  type PackingPuzzleObstacle,
 } from "@/games/packing-puzzle/puzzle/rules";
 import {
   countPackingPuzzleOrientations,
@@ -131,75 +130,43 @@ export function isPackingPuzzleExampleSolved(
   return isPackingPuzzleSolved(board, puzzleState);
 }
 
-function describeBlockedReason(
-  { board }: PackingPuzzleHowToPlayExample,
-  puzzleState: PackingPuzzleState,
-  pieceIndex: number,
-  position: PackingPuzzleCell,
-): string {
-  const { frame } = board;
-  const blocked = listPackingPuzzleBlockedCells(
-    board,
-    puzzleState,
-    pieceIndex,
-    position,
-  );
-  if (
-    blocked.some(
-      ({ row, column }) =>
-        row < 0 ||
-        row >= frame.rowCount ||
-        column < 0 ||
-        column >= frame.columnCount,
-    )
-  ) {
-    return "枠からはみ出す";
-  }
-  return blocked.some((cell) => !isPackingPuzzleOpenCell(frame, cell))
-    ? "チョコに重なる"
-    : "ピースに重なる";
-}
+const obstacleReasons: Record<PackingPuzzleObstacle, string> = {
+  outside: "枠からはみ出す",
+  "closed-cell": "チョコに重なる",
+  piece: "ピースに重なる",
+};
 
 /** 例が見せる手でピースを置けるか。置いた後と、置けなかった後は、その結果を言う。 */
 export function judgePackingPuzzlePlacement(
   { puzzleState, operation }: PackingPuzzleExampleBoard,
-  example: PackingPuzzleHowToPlayExample,
+  { board, hand }: PackingPuzzleHowToPlayExample,
 ): PackingPuzzleExampleAnswer {
-  if (operation?.type === "rejected") {
-    return {
-      verdict: "disallowed",
-      reason: describeBlockedReason(
-        example,
-        puzzleState,
-        operation.pieceIndex,
-        operation.position,
-      ),
-    };
-  }
-  if (puzzleState.every(({ position }) => position !== null)) {
+  if (
+    operation?.type !== "rejected" &&
+    puzzleState.every(({ position }) => position !== null)
+  ) {
     return { verdict: "done" };
   }
-  const shown = example.hand.find(({ type }) => type === "drop");
-  if (shown?.type !== "drop" || shown.position === null) {
+  const tried =
+    operation?.type === "rejected"
+      ? operation
+      : hand.find(({ type }) => type === "drop");
+  if (
+    tried === undefined ||
+    !("position" in tried) ||
+    tried.position === null
+  ) {
     throw new Error("Packing puzzle placement example must show a drop");
   }
-  const { pieceIndex, position } = shown;
-  return canPlacePackingPuzzlePiece(
-    example.board,
+  const obstacle = findPackingPuzzleObstacle(
+    board,
     puzzleState,
-    pieceIndex,
-    position,
-  )
+    tried.pieceIndex,
+    tried.position,
+  );
+  return obstacle === null
     ? { verdict: "allowed" }
-    : {
-        verdict: "disallowed",
-        reason: describeBlockedReason(
-          example,
-          puzzleState,
-          pieceIndex,
-          position,
-        ),
-      };
+    : { verdict: "disallowed", reason: obstacleReasons[obstacle] };
 }
 
 /** 1個のピースが、回すだけで空いた所の全部に合うか。 */

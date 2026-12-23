@@ -6,6 +6,7 @@ import {
 import { parseFilledBoard } from "@/games/packing-puzzle/puzzle/board.test-support";
 import {
   canPlacePackingPuzzlePiece,
+  findPackingPuzzleObstacle,
   isPackingPuzzlePieceOverFrame,
   isPackingPuzzleSolved,
   listPackingPuzzleBlockedCells,
@@ -57,6 +58,30 @@ describe("listPackingPuzzleBlockedCells", () => {
     expect(blocked.map(({ row, column }) => `${row},${column}`)).toEqual(
       expected,
     );
+  });
+});
+
+describe("findPackingPuzzleObstacle", () => {
+  const placed = createInitialPackingPuzzleState(board).with(0, {
+    rotation: 0,
+    position: { row: 0, column: 0 },
+  });
+  const cases = [
+    ["置ける所", { row: 2, column: 0 }, null],
+    ["枠の外とほかのピースに掛かる所", { row: 0, column: -1 }, "outside"],
+    ["置けないマスに掛かる所", { row: 0, column: 3 }, "closed-cell"],
+    ["ほかのピースだけに重なる所", { row: 0, column: 1 }, "piece"],
+  ] as const;
+
+  test.each(cases)("%sで妨げる物を返すこと", (_, position, expected) => {
+    const obstacle = findPackingPuzzleObstacle(
+      board,
+      placed,
+      squareIndex,
+      position,
+    );
+
+    expect(obstacle).toBe(expected);
   });
 });
 

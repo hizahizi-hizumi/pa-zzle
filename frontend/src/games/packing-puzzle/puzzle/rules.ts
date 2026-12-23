@@ -1,6 +1,7 @@
 import {
   isPackingPuzzleOpenCell,
   type PackingPuzzleBoard,
+  type PackingPuzzleFrame,
   type PackingPuzzleState,
 } from "@/games/packing-puzzle/puzzle/board";
 import {
@@ -30,6 +31,13 @@ export function listPackingPuzzleCoveredCells(
     row: position.row + row,
     column: position.column + column,
   }));
+}
+
+function isInsideFrame(
+  { rowCount, columnCount }: PackingPuzzleFrame,
+  { row, column }: PackingPuzzleCell,
+): boolean {
+  return row >= 0 && row < rowCount && column >= 0 && column < columnCount;
 }
 
 function getCellKey({ row, column }: PackingPuzzleCell): string {
@@ -74,6 +82,34 @@ export function listPackingPuzzleBlockedCells(
   );
 }
 
+/** 置くのを妨げる物。枠の外・ピースを置けないマス・ほかのピース。 */
+export type PackingPuzzleObstacle = "outside" | "closed-cell" | "piece";
+
+/** `position` へ置くのを妨げる物。2つ以上に掛かるなら、動かせない物から順に1つを選ぶ。 */
+export function findPackingPuzzleObstacle(
+  board: PackingPuzzleBoard,
+  state: PackingPuzzleState,
+  pieceIndex: number,
+  position: PackingPuzzleCell,
+): PackingPuzzleObstacle | null {
+  const { frame } = board;
+  const blocked = listPackingPuzzleBlockedCells(
+    board,
+    state,
+    pieceIndex,
+    position,
+  );
+  if (blocked.length === 0) {
+    return null;
+  }
+  if (blocked.some((cell) => !isInsideFrame(frame, cell))) {
+    return "outside";
+  }
+  return blocked.some((cell) => !isPackingPuzzleOpenCell(frame, cell))
+    ? "closed-cell"
+    : "piece";
+}
+
 export function canPlacePackingPuzzlePiece(
   board: PackingPuzzleBoard,
   state: PackingPuzzleState,
@@ -93,14 +129,10 @@ export function isPackingPuzzlePieceOverFrame(
   pieceIndex: number,
   position: PackingPuzzleCell,
 ): boolean {
-  const { rowCount, columnCount } = board.frame;
   return listPackingPuzzleCoveredCells(
     getPackingPuzzlePieceShape(board, state, pieceIndex),
     position,
-  ).some(
-    ({ row, column }) =>
-      row >= 0 && row < rowCount && column >= 0 && column < columnCount,
-  );
+  ).some((cell) => isInsideFrame(board.frame, cell));
 }
 
 export function isPackingPuzzleSolved(
