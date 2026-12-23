@@ -1,5 +1,5 @@
 import { cleanup, render, screen } from "@testing-library/react";
-import { ClueSign } from "@/games/skyscrapers/ui/board/ClueSign";
+import { ClueSign } from "@/games/skyscrapers/ui/board/SkyscrapersBoard/ClueButton/ClueSign";
 
 afterEach(cleanup);
 

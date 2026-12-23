@@ -16,8 +16,8 @@ import {
 import type { SkyscrapersCityView } from "@/games/skyscrapers/session/city-view";
 import { getSkyscrapersLotAccessibleName } from "@/games/skyscrapers/ui/board/accessible-names";
 import { animateSkyscrapersOperation } from "@/games/skyscrapers/ui/board/building-animation";
-import { CityScene } from "@/games/skyscrapers/ui/board/CityScene";
 import { moveSkyscrapersCellByKey } from "@/games/skyscrapers/ui/board/keyboard-input";
+import { CityScene } from "@/games/skyscrapers/ui/board/SkyscrapersBoard/CityScene";
 import { ClueButton } from "@/games/skyscrapers/ui/board/SkyscrapersBoard/ClueButton";
 import { cityColorStyle } from "@/games/skyscrapers/ui/city-colors";
 import { useAreaKeyDown } from "@/games/skyscrapers/ui/use-area-key-down";

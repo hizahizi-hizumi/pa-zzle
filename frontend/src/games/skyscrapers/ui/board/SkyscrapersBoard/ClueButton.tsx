@@ -3,7 +3,7 @@ import type { TapHandlers } from "@/components/touch-tap";
 import type { SkyscrapersSide } from "@/games/skyscrapers/puzzle/board";
 import type { SkyscrapersClueView } from "@/games/skyscrapers/session/city-view";
 import { getSkyscrapersClueAccessibleName } from "@/games/skyscrapers/ui/board/accessible-names";
-import { ClueSign } from "@/games/skyscrapers/ui/board/ClueSign";
+import { ClueSign } from "@/games/skyscrapers/ui/board/SkyscrapersBoard/ClueButton/ClueSign";
 import { cn } from "@/lib/utils";
 
 type ClueButtonProps = {

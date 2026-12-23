@@ -25,7 +25,6 @@ import {
   SKYSCRAPERS_EXAMPLE_CELL,
   SKYSCRAPERS_EXAMPLE_MAT_PADDING,
 } from "@/games/skyscrapers/ui/SkyscrapersHowToPlayDialog/ExampleCity";
-import { ExampleKeyArea } from "@/games/skyscrapers/ui/SkyscrapersHowToPlayDialog/ExampleKeyArea";
 import {
   isExampleViewBlockedBySameHeight,
   judgeSkyscrapersExampleHeights,
@@ -34,6 +33,7 @@ import {
 } from "@/games/skyscrapers/ui/SkyscrapersHowToPlayDialog/example-city";
 import { findSelectedExampleCity } from "@/games/skyscrapers/ui/SkyscrapersHowToPlayDialog/example-group";
 import type { SkyscrapersHowToPlayExample } from "@/games/skyscrapers/ui/SkyscrapersHowToPlayDialog/figure-boards";
+import { ExampleKeyArea } from "@/games/skyscrapers/ui/SkyscrapersHowToPlayDialog/TouchableExample/ExampleKeyArea";
 import { useTouchableExample } from "@/games/skyscrapers/ui/SkyscrapersHowToPlayDialog/use-touchable-example";
 import { SkyscrapersMemoToggle } from "@/games/skyscrapers/ui/SkyscrapersMemoToggle";
 
