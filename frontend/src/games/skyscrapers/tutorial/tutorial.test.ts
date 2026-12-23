@@ -116,6 +116,14 @@ function getCueCells(progress: Progress) {
   );
 }
 
+function getCueHeights(progress: Progress) {
+  return listSkyscrapersTutorialCueHeights(
+    getTutorialSituation(skyscrapersTutorial, progress),
+    progress.boardState,
+    null,
+  );
+}
+
 /** 空き地を、同じ高さが並ばず `viewpoint` の数字とも合うように埋める建て方を全部返す。 */
 function listFillings(
   heights: SkyscrapersHeights,
@@ -370,30 +378,23 @@ describe("手を引く間", () => {
     },
   );
 
-  test("高さまで示す手順では、空き地を選ぶと押す高さを示すこと", () => {
-    const progress = perform(start, [{ type: "select", cellIndex: 0 }]);
+  const cueHeightCases: [string, Progress, number[]][] = [
+    [
+      "高さまで示す手順で空き地を選ぶと、押す高さだけ",
+      perform(start, [{ type: "select", cellIndex: 0 }]),
+      [1],
+    ],
+    [
+      "高さを選ばせる手順で空き地を選ぶと、全部の高さ",
+      perform(reachStep(uniqueStepIndex), [{ type: "select", cellIndex: 2 }]),
+      [1, 2, 3, 4],
+    ],
+  ];
 
-    const heights = listSkyscrapersTutorialCueHeights(
-      getTutorialSituation(skyscrapersTutorial, progress),
-      progress.boardState,
-      null,
-    );
+  test.each(cueHeightCases)("%s を示すこと", (_, progress, expected) => {
+    const heights = getCueHeights(progress);
 
-    expect(heights).toEqual([1]);
-  });
-
-  test("高さを選ばせる手順では、空き地を選ぶと全部の高さを示すこと", () => {
-    const progress = perform(reachStep(uniqueStepIndex), [
-      { type: "select", cellIndex: 2 },
-    ]);
-
-    const heights = listSkyscrapersTutorialCueHeights(
-      getTutorialSituation(skyscrapersTutorial, progress),
-      progress.boardState,
-      null,
-    );
-
-    expect(heights).toEqual([1, 2, 3, 4]);
+    expect(heights).toEqual(expected);
   });
 
   test("外の数字を押す手順では、押した所から見えるビルを光らせること", () => {
@@ -463,47 +464,40 @@ describe("手順に合わない高さを建てたとき", () => {
     },
   );
 
-  test("高さ4を建てる所を間違えたら、直すまで、そのビルだけを示すこと", () => {
-    const progress = perform(reachStep(placementStepIndex), [
-      ...build(7, 4),
-      { type: "select", cellIndex: 15 },
-    ]);
+  describe("高さ4を建てる所を間違えた場合", () => {
+    const misplaced = perform(reachStep(placementStepIndex), build(7, 4));
+    const bothBuilt = perform(misplaced, build(15, 4));
 
-    const cells = getCueCells(progress);
-    const heights = listSkyscrapersTutorialCueHeights(
-      getTutorialSituation(skyscrapersTutorial, progress),
-      progress.boardState,
-      null,
-    );
+    test("ほかの空き地を選んでも、直すまで、そのビルだけを示すこと", () => {
+      const progress = perform(misplaced, [{ type: "select", cellIndex: 15 }]);
+      const cells = getCueCells(progress);
+      const heights = getCueHeights(progress);
 
-    expect(cells).toEqual([7]);
-    expect(heights).toEqual([]);
-  });
+      expect(cells).toEqual([7]);
+      expect(heights).toEqual([]);
+    });
 
-  test("間違えた高さ4を消すと、選べる空き地を選び直すところへ戻ること", () => {
-    const progress = perform(reachStep(placementStepIndex), [
-      ...build(7, 4),
-      { type: "height", height: 4 },
-    ]);
+    test("そのビルを消すと、選べる空き地を選び直すところへ戻ること", () => {
+      const progress = perform(misplaced, [{ type: "height", height: 4 }]);
+      const cells = getCueCells(progress);
 
-    const cells = getCueCells(progress);
+      expect(progress.boardState.selectedCellIndex).toBeNull();
+      expect(cells).toEqual([7, 11, 15]);
+    });
 
-    expect(progress.boardState.selectedCellIndex).toBeNull();
-    expect(cells).toEqual([7, 11, 15]);
-  });
+    test("正しい所にも建てた後で、違うほうを消すと手順が終わること", () => {
+      const progress = perform(bothBuilt, build(7, 4));
 
-  test("高さ4を2棟建てても、違うほうを消すと手順が終わること", () => {
-    const progress = perform(reachStep(placementStepIndex), [
-      ...build(7, 4),
-      ...build(15, 4),
-      ...build(7, 4),
-    ]);
-
-    expect(progress.stepIndex).toBe(comparisonStepIndex);
+      expect(progress.stepIndex).toBe(comparisonStepIndex);
+    });
   });
 });
 
 describe("手を離した後", () => {
+  const rest = cellIndices.filter(
+    (cellIndex) => freePlay.boardState.city.heights[cellIndex] === null,
+  );
+
   function followHints(progress: Progress): {
     solved: Progress;
     headlines: string[];
@@ -554,10 +548,6 @@ describe("手を離した後", () => {
   });
 
   test("残りの空き地に全部建てると解き終えること", () => {
-    const rest = cellIndices.filter(
-      (cellIndex) => freePlay.boardState.city.heights[cellIndex] === null,
-    );
-
     const progress = perform(
       freePlay,
       rest.flatMap((cell) => build(cell)),
@@ -585,22 +575,27 @@ describe("手を離した後", () => {
     },
   );
 
-  test("違反は無くても高さの違うビルがあれば、手がかりで先にそれを示すこと", () => {
+  describe("違反は無いが高さの違うビルがある場合", () => {
     const wrong = perform(freePlay, build(5, 2));
 
-    const hint = getHint(wrong);
+    test("手がかりで先にそのビルを示すこと", () => {
+      const hint = getHint(wrong);
 
-    expect(wrong.violated).toBe(false);
-    expect(hint?.cellIndex).toBe(5);
-    expect(hint?.message.headline).toBe("選んだビルの高さが間違っています");
+      expect(wrong.violated).toBe(false);
+      expect(hint?.cellIndex).toBe(5);
+      expect(hint?.message.headline).toBe("選んだビルの高さが間違っています");
+    });
   });
 
-  test("見ている行の外のマスを選ぶと、光を消すこと", () => {
-    const progress = perform(freePlay, [
+  describe("外の数字から見ている場合", () => {
+    const viewed = perform(freePlay, [
       { type: "view", viewpoint: { side: "left", index: 0 } },
-      { type: "select", cellIndex: 5 },
     ]);
 
-    expect(progress.boardState.viewpoint).toBeNull();
+    test("見ている行の外のマスを選ぶと、光を消すこと", () => {
+      const progress = perform(viewed, [{ type: "select", cellIndex: 5 }]);
+
+      expect(progress.boardState.viewpoint).toBeNull();
+    });
   });
 });

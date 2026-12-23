@@ -1,5 +1,10 @@
+import { difficultyLevels } from "@/games/difficulty";
 import { SKYSCRAPERS_DIFFICULTY_MODEL_VERSION } from "@/games/skyscrapers/difficulty";
-import { SKYSCRAPERS_GENERATOR_VERSION } from "@/games/skyscrapers/problem/problem";
+import {
+  isCurrentSkyscrapersProblemIdentity,
+  isSkyscrapersSolveWorkload,
+  SKYSCRAPERS_GENERATOR_VERSION,
+} from "@/games/skyscrapers/problem/problem";
 import featureReference from "@/games/skyscrapers/problem/problem-feature-reference.json";
 import {
   _private,
@@ -70,6 +75,23 @@ describe("toSkyscrapersPooledProblem", () => {
     1,
     2,
   ];
+
+  const everyEntry = difficultyLevels.flatMap(({ id }) =>
+    listSkyscrapersPoolEntries(id),
+  );
+
+  test("問題集の全問を、今の版の identity と作業の量を持つ問題へ復元できること", () => {
+    const broken = everyEntry
+      .map(toSkyscrapersPooledProblem)
+      .filter(
+        ({ identity, workload }) =>
+          !isCurrentSkyscrapersProblemIdentity(identity) ||
+          !isSkyscrapersSolveWorkload(workload),
+      );
+
+    expect(everyEntry).toHaveLength(2_500);
+    expect(broken).toEqual([]);
+  });
 
   test("候補番号を seed にし、記法の盤面と生成条件と作業の量を戻すこと", () => {
     const { problem, identity, workload } = toSkyscrapersPooledProblem(entry);

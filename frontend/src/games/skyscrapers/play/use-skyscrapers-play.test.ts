@@ -1,6 +1,7 @@
 import { act, cleanup, renderHook } from "@testing-library/react";
 import { savePlayState } from "@/games/play-state-persistence";
 import { createProblemId } from "@/games/problem-id";
+import { createProblemSeed } from "@/games/problem-seed";
 import {
   _private,
   type SkyscrapersOperation,
@@ -8,12 +9,25 @@ import {
 } from "@/games/skyscrapers/play/use-skyscrapers-play";
 import { SKYSCRAPERS_GENERATOR_VERSION } from "@/games/skyscrapers/problem/problem";
 import type { SkyscrapersPooledProblem } from "@/games/skyscrapers/problem/problem-pool";
-import { parseSkyscrapersBoard } from "@/games/skyscrapers/puzzle/board";
+import { selectSkyscrapersProblemForDifficulty } from "@/games/skyscrapers/problem-selection";
+import {
+  isSkyscrapersCityEmpty,
+  parseSkyscrapersBoard,
+} from "@/games/skyscrapers/puzzle/board";
 import {
   inputSkyscrapersSessionHeight,
   type SkyscrapersSession,
   selectSkyscrapersSessionCell,
 } from "@/games/skyscrapers/session/session";
+
+vi.mock("@/games/problem-seed", async (importOriginal) => {
+  const original =
+    await importOriginal<typeof import("@/games/problem-seed")>();
+  return {
+    ...original,
+    createProblemSeed: vi.fn(original.createProblemSeed),
+  };
+});
 
 type HookResult = { current: ReturnType<typeof useSkyscrapersPlay> };
 
@@ -185,6 +199,61 @@ describe("useSkyscrapersPlay", () => {
       const { operation } = result.current;
 
       expect(operation).toEqual(restoredOperation);
+    });
+  });
+
+  describe("建てたビルのあるマスを選んだ街を開き直した場合", () => {
+    let result: HookResult;
+
+    beforeEach(() => {
+      result = renderRestoredPlay(build(initialState.session, 0, 4));
+    });
+
+    test("消す操作でビルを消し、音を鳴らさない操作として知らせること", () => {
+      act(() => result.current.clearLot());
+      const { operation, city } = result.current;
+
+      expect(operation).toMatchObject({
+        type: "demolished",
+        cellIndex: 0,
+        buildingHeight: 4,
+        silent: true,
+      });
+      expect(city.lots[0]?.height).toBeNull();
+    });
+  });
+
+  describe("メモに切り替えてビルとメモを置いた、問題集の問題の場合", () => {
+    const seeds = { current: "current", next: "next" };
+    const [current, next] = [seeds.current, seeds.next].map((seed) =>
+      selectSkyscrapersProblemForDifficulty("1", seed),
+    );
+    let result: HookResult;
+
+    beforeEach(() => {
+      vi.mocked(createProblemSeed)
+        .mockReturnValueOnce(seeds.current)
+        .mockReturnValueOnce(seeds.next);
+      ({ result } = renderHook(() => useSkyscrapersPlay("1", current)));
+      act(() => {
+        result.current.selectCell(0);
+        result.current.inputHeight(1);
+        result.current.selectCell(1);
+        result.current.toggleMemoInput();
+        result.current.inputHeight(2);
+      });
+    });
+
+    test("別の問題を選ぶと、今の問題を避けて選び直し、何も置いていない街から始めること", () => {
+      act(() => result.current.startNewProblem());
+      const { problemIdentity, status, inputMode, operation, session } =
+        result.current;
+
+      expect(problemIdentity).toEqual(next?.identity);
+      expect(status).toBe("playing");
+      expect(inputMode).toBe("building");
+      expect(operation).toBeNull();
+      expect(isSkyscrapersCityEmpty(session.puzzleState)).toBe(true);
     });
   });
 

@@ -28,7 +28,7 @@ const workload = {
   crossCheckCount: 0,
 };
 
-// 基準時間は 10 + 16×3 + 3×8 = 82秒。その1.2倍で解き、2棟を建て直した。
+// 基準時間は 10 + 16×4 + 3×10 = 104秒。その1.2倍で解き、2棟を建て直した。
 const performance = {
   elapsedMs: 124_800,
   retractionCount: 2,

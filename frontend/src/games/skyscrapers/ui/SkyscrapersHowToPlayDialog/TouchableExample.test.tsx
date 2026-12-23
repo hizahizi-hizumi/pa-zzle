@@ -249,24 +249,34 @@ describe("違う高さのルールの例", () => {
 });
 
 describe("数字が薄くなるか赤くなるルールの例", () => {
-  test("最初はどちらも途中とし、手がかりどおりに全部建てると、合った数字と合わない数字に分かれること", () => {
+  beforeEach(() => {
     renderExample(matchRuleExample, "view");
-    const before = { verdicts: readVerdicts(), clue: readClue(1) };
+  });
 
-    followHints();
+  test("最初は、どちらの街も途中とすること", () => {
+    const shown = { verdicts: readVerdicts(), clue: readClue(1) };
 
-    expect(before).toEqual({
+    expect(shown).toEqual({
       verdicts: ["途中", "途中"],
       clue: "1行目の左から見える数 2",
     });
-    expect([readClue(0), readClue(1)]).toEqual([
-      "1行目の左から見える数 2 合った",
-      "1行目の左から見える数 2 合わない",
-    ]);
-    expect(readVerdicts()).toEqual([
-      "数字と合う 2棟見える",
-      "数字と合わない 3棟見える",
-    ]);
+  });
+
+  test("手がかりどおりに全部建てると、合った数字と合わない数字に分かれること", () => {
+    followHints();
+
+    const shown = {
+      verdicts: readVerdicts(),
+      clues: [readClue(0), readClue(1)],
+    };
+
+    expect(shown).toEqual({
+      verdicts: ["数字と合う 2棟見える", "数字と合わない 3棟見える"],
+      clues: [
+        "1行目の左から見える数 2 合った",
+        "1行目の左から見える数 2 合わない",
+      ],
+    });
   });
 });
 
@@ -309,127 +319,166 @@ describe("操作の例", () => {
     ],
   ] as const;
 
-  test.each(cases)(
-    "%s 例は、手がかりどおりに押すと、本番と同じ姿と音になること",
+  describe.each(cases)(
+    "%s 例の場合",
     (_, example, expectedHints, expectedLots, expectedSounds) => {
-      renderExample(example);
+      beforeEach(() => {
+        renderExample(example);
+      });
 
-      const names = followHints();
+      test("手がかりどおりに押すと、本番と同じ姿と音になること", () => {
+        const names = followHints();
 
-      expect(names).toEqual(expectedHints);
-      expect(readLots()).toEqual(expectedLots);
-      expect(readSounds()).toEqual(expectedSounds);
+        expect(names).toEqual(expectedHints);
+        expect(readLots()).toEqual(expectedLots);
+        expect(readSounds()).toEqual(expectedSounds);
+      });
     },
   );
+});
+
+describe("見えるビルを光らせる操作の例", () => {
+  beforeEach(() => {
+    renderExample(viewOperationExample);
+  });
 
   test("外の数字を1度押すと、空き地の奥まで、今見えるビルを光らせること", () => {
-    renderExample(viewOperationExample);
-
     fireEvent.click(getClue());
 
-    expect(readLots()).toEqual([
-      "高さ1 見える",
-      "空き地",
-      "高さ4 見える",
-      "高さ2",
-    ]);
+    const lots = readLots();
+
+    expect(lots).toEqual(["高さ1 見える", "空き地", "高さ4 見える", "高さ2"]);
   });
 
-  test("外の数字を押した後に光の外のマスを選ぶと、光が消えること", () => {
-    renderExample(viewOperationExample);
-    fireEvent.click(getClue());
-
-    fireEvent.click(
-      within(getCity(0)).getByRole("button", { name: "2行1列 高さ3" }),
-    );
-
-    expect(readLots()).toEqual(["高さ1", "空き地", "高さ4", "高さ2"]);
-  });
-
-  test("見えるビルを光らせる例には、高さのボタンを置かないこと", () => {
-    renderExample(viewOperationExample);
-
+  test("高さのボタンを置かないこと", () => {
     const pad = screen.queryByRole("group", { name: "高さ" });
 
     expect(pad).toBeNull();
   });
 
-  test("本番と同じキーで、メモを書き、ビルを建て、消すキーでは音を鳴らさないこと", () => {
-    renderExample(memoOperationExample);
-    const target = getLot(3);
-    fireEvent.click(target);
+  describe("外の数字を押して光らせた場合", () => {
+    beforeEach(() => {
+      fireEvent.click(getClue());
+    });
 
-    fireEvent.keyDown(target, { key: "m" });
-    fireEvent.keyDown(target, { key: "2" });
-    const noted = readLots()[2];
-    fireEvent.keyDown(target, { key: "m" });
-    fireEvent.keyDown(target, { key: "1" });
-    const built = readLots()[2];
-    fireEvent.keyDown(target, { key: "Delete" });
+    test("光の外のマスを選ぶと、光が消えること", () => {
+      fireEvent.click(
+        within(getCity(0)).getByRole("button", { name: "2行1列 高さ3" }),
+      );
 
-    expect([noted, built, readLots()[2]]).toEqual([
-      "空き地 メモ 2",
-      "高さ1",
-      "空き地 メモ 2",
-    ]);
-    expect(readSounds()).toEqual(["memo-written", "built"]);
+      const lots = readLots();
+
+      expect(lots).toEqual(["高さ1", "空き地", "高さ4", "高さ2"]);
+    });
   });
 
-  test("高さのボタンを押した後も、矢印キーで選んだマスから隣へ動き、見せていない行へは動かないこと", () => {
+  describe("空き地を選んだ場合", () => {
+    beforeEach(() => {
+      fireEvent.click(getLot(2));
+    });
+
+    test("高さのボタンが無くても、本番と同じキーで建てて消せること", () => {
+      fireEvent.keyDown(getLot(2), { key: "3" });
+      const built = readLots()[1];
+      fireEvent.keyDown(getLot(2), { key: "Delete" });
+      const cleared = readLots()[1];
+
+      expect([built, cleared]).toEqual(["高さ3", "空き地"]);
+    });
+  });
+});
+
+describe("建てる操作の例", () => {
+  beforeEach(() => {
     renderExample(buildOperationExample);
-    fireEvent.click(getLot(2));
-    const button = getHeight(1);
-    fireEvent.click(button);
-
-    fireEvent.keyDown(button, { key: "ArrowRight" });
-    fireEvent.keyDown(button, { key: "ArrowDown" });
-
-    const pressed = [getLot(2), getLot(3)].map((lot) =>
-      lot.getAttribute("aria-pressed"),
-    );
-    expect(pressed).toEqual(["false", "true"]);
-  });
-
-  test("高さのボタンを置かない例でも、本番と同じキーで建てて消せること", () => {
-    renderExample(viewOperationExample);
-    const target = getLot(2);
-    fireEvent.click(target);
-
-    fireEvent.keyDown(target, { key: "3" });
-    const built = readLots()[1];
-    fireEvent.keyDown(target, { key: "Delete" });
-
-    expect([built, readLots()[1]]).toEqual(["高さ3", "空き地"]);
-  });
-
-  test("メモの切り替えの無い例では、メモのキーを受けないこと", () => {
-    renderExample(buildOperationExample);
-    const target = getLot(2);
-    fireEvent.click(target);
-
-    fireEvent.keyDown(target, { key: "m" });
-    fireEvent.keyDown(target, { key: "1" });
-
-    expect(readLots()[1]).toBe("高さ1");
   });
 
   test("マスを選ぶまで、高さのボタンを押せなくすること", () => {
-    renderExample(buildOperationExample);
     const before = getHeight(1).disabled;
-
     fireEvent.click(getLot(2));
+    const after = getHeight(1).disabled;
 
-    expect([before, getHeight(1).disabled]).toEqual([true, false]);
+    expect([before, after]).toEqual([true, false]);
   });
 
-  test("元に戻すと、メモと切り替えを消し、最初の手がかりを出すこと", () => {
+  describe("空き地を選んだ場合", () => {
+    beforeEach(() => {
+      fireEvent.click(getLot(2));
+    });
+
+    test("高さのボタンを押した後も、矢印キーで選んだマスから隣へ動き、見せていない行へは動かないこと", () => {
+      const button = getHeight(1);
+      fireEvent.click(button);
+      fireEvent.keyDown(button, { key: "ArrowRight" });
+      fireEvent.keyDown(button, { key: "ArrowDown" });
+
+      const pressed = [getLot(2), getLot(3)].map((lot) =>
+        lot.getAttribute("aria-pressed"),
+      );
+
+      expect(pressed).toEqual(["false", "true"]);
+    });
+
+    test("メモの切り替えが無いので、メモのキーを受けないこと", () => {
+      fireEvent.keyDown(getLot(2), { key: "m" });
+      fireEvent.keyDown(getLot(2), { key: "1" });
+
+      const lot = readLots()[1];
+
+      expect(lot).toBe("高さ1");
+    });
+  });
+});
+
+describe("メモの操作の例", () => {
+  beforeEach(() => {
     renderExample(memoOperationExample);
-    followHints();
+  });
 
-    fireEvent.click(getReset());
+  describe("空き地を選んだ場合", () => {
+    beforeEach(() => {
+      fireEvent.click(getLot(3));
+    });
 
-    expect(readLots()[2]).toBe("空き地");
-    expect(findHinted()).toEqual([getMemo()]);
-    expect(getReset().disabled).toBe(true);
+    test("本番と同じキーで、メモを書き、ビルを建て、消すキーでは音を鳴らさないこと", () => {
+      const target = getLot(3);
+      fireEvent.keyDown(target, { key: "m" });
+      fireEvent.keyDown(target, { key: "2" });
+      const noted = readLots()[2];
+      fireEvent.keyDown(target, { key: "m" });
+      fireEvent.keyDown(target, { key: "1" });
+      const built = readLots()[2];
+      fireEvent.keyDown(target, { key: "Delete" });
+      const cleared = readLots()[2];
+
+      expect([noted, built, cleared]).toEqual([
+        "空き地 メモ 2",
+        "高さ1",
+        "空き地 メモ 2",
+      ]);
+      expect(readSounds()).toEqual(["memo-written", "built"]);
+    });
+  });
+
+  describe("手がかりどおりに終えた場合", () => {
+    beforeEach(() => {
+      followHints();
+    });
+
+    test("元に戻すと、メモと切り替えを消し、最初の手がかりを出すこと", () => {
+      fireEvent.click(getReset());
+
+      const shown = {
+        lot: readLots()[2],
+        hinted: findHinted(),
+        resetDisabled: getReset().disabled,
+      };
+
+      expect(shown).toEqual({
+        lot: "空き地",
+        hinted: [getMemo()],
+        resetDisabled: true,
+      });
+    });
   });
 });

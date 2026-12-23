@@ -19,7 +19,7 @@ export function getClearFloorOffsetMs(floor: number): number {
   return FIRST_FLOOR_OFFSET_MS + floor * FLOOR_INTERVAL_MS;
 }
 
-/** いちばん上の階がともり始めてから、街の全部がともるまで。 */
+/** 演出の始まりから、街の全部がともるまで。 */
 export function getClearFinishOffsetMs(floorCount: number): number {
   return getClearFloorOffsetMs(floorCount - 1) + FLOOR_DURATION_MS;
 }
