@@ -182,60 +182,76 @@ describe("TouchableExample", () => {
     });
   });
 
-  test("全部埋めるルールの例を埋めると、クリア音を鳴らさずに完成へ変わること", () => {
-    renderInPanel(
-      <TouchableExample
-        example={coverageRuleExamples.uncovered}
-        caption="coverage"
-      />,
-    );
-    const before = readCaption();
-    const leftoverCount = countParts("leftoverCell");
-    trace([0, 3, 4]);
-    const midway = readCaption();
-    trace([4, 1, 2, 5]);
+  describe("全部埋めるルールの例の場合", () => {
+    beforeEach(() => {
+      renderInPanel(
+        <TouchableExample
+          example={coverageRuleExamples.uncovered}
+          caption="coverage"
+        />,
+      );
+    });
 
-    expect([before, midway, readCaption()]).toEqual([
-      "未完成・2マス空いている",
-      "途中",
-      "完成",
-    ]);
-    expect(leftoverCount).toBe(2);
-    expect(listPlayedSounds().at(-1)).toBe("thread-tied");
+    test("埋めると、クリア音を鳴らさずに完成へ変わること", () => {
+      const before = readCaption();
+      const leftoverCount = countParts("leftoverCell");
+      trace([0, 3, 4]);
+      const midway = readCaption();
+      trace([4, 1, 2, 5]);
+      const after = readCaption();
+
+      expect([before, midway, after]).toEqual([
+        "未完成・2マス空いている",
+        "途中",
+        "完成",
+      ]);
+      expect(leftoverCount).toBe(2);
+      expect(listPlayedSounds().at(-1)).toBe("thread-tied");
+    });
   });
 
-  test("交わらないルールの例で横切ると、切れた線を言うこと", () => {
-    renderInPanel(
-      <TouchableExample example={crossingRuleExample} caption="crossing" />,
-    );
-    const before = readCaption();
-    const hint = getHint("trace");
-    trace([5, 4]);
-    const played = listPlayedSounds();
+  describe("交わらないルールの例の場合", () => {
+    beforeEach(() => {
+      renderInPanel(
+        <TouchableExample example={crossingRuleExample} caption="crossing" />,
+      );
+    });
 
-    expect([before, readCaption()]).toEqual([
-      "2の線はつながっている",
-      "2の線が切れた",
-    ]);
-    expect(hint).toBe("8");
-    expect(played).toEqual(["thread-cut"]);
+    test("触る前は、つながっている線を言い、横切らない向きへの手がかりを出すこと", () => {
+      const caption = readCaption();
+      const hint = getHint("trace");
+
+      expect(caption).toBe("2の線はつながっている");
+      expect(hint).toBe("8");
+    });
+
+    test("横切ると、切れた線を言うこと", () => {
+      trace([5, 4]);
+      const caption = readCaption();
+
+      expect(caption).toBe("2の線が切れた");
+      expect(listPlayedSounds()).toEqual(["thread-cut"]);
+    });
+
+    test("横切らずにつなぐと、両方つながったと言うこと", () => {
+      trace([5, 8, 7, 6]);
+      const caption = readCaption();
+
+      expect(caption).toBe("両方つながった");
+    });
   });
 
-  test("交わらないルールの例で横切らずにつなぐと、両方つながったと言うこと", () => {
-    renderInPanel(
-      <TouchableExample example={crossingRuleExample} caption="crossing" />,
-    );
-    trace([5, 8, 7, 6]);
+  describe("しつけ糸の例の場合", () => {
+    beforeEach(() => {
+      renderInPanel(<TouchableExample example={bastingExamples.draw} />);
+    });
 
-    expect(readCaption()).toBe("両方つながった");
-  });
+    test("引く音と消す音を鳴らすこと", () => {
+      trace([1, 4]);
+      trace([4]);
 
-  test("しつけ糸の例では、引く音と消す音を鳴らすこと", () => {
-    renderInPanel(<TouchableExample example={bastingExamples.draw} />);
-    trace([1, 4]);
-    trace([4]);
-
-    expect(listPlayedSounds()).toEqual(["thread-drawn", "thread-pulled"]);
+      expect(listPlayedSounds()).toEqual(["thread-drawn", "thread-pulled"]);
+    });
   });
 
   describe("キーボードで操作する場合", () => {

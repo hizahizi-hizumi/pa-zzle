@@ -22,8 +22,10 @@ const identity: LineConnectProblemIdentity = {
 };
 
 describe("generateLineConnectProblem", () => {
+  const generated = generateLineConnectProblem(identity);
+
   test("条件どおりの大きさと線の本数で、読んで解ける問題を作ること", () => {
-    const result = generateLineConnectProblem(identity);
+    const result = generated;
 
     expect(result).toMatchObject({
       status: "generated",
@@ -33,18 +35,17 @@ describe("generateLineConnectProblem", () => {
   });
 
   test("線の番号を、盤面を左上から読んで丸が先に出てくる順に付けること", () => {
-    const result = generateLineConnectProblem(identity);
     const pairs =
-      result.status === "generated" ? result.problem.board.pairs : [];
+      generated.status === "generated" ? generated.problem.board.pairs : [];
 
     expect(pairs.every(([first, second]) => first < second)).toBe(true);
     expect(pairs).toEqual(pairs.toSorted(([left], [right]) => left - right));
   });
 
   test("同じ identity から同じ問題を作ること", () => {
-    const results = [0, 1].map(() => generateLineConnectProblem(identity));
+    const regenerated = generateLineConnectProblem(identity);
 
-    expect(results[0]).toEqual(results[1]);
+    expect(regenerated).toEqual(generated);
   });
 
   test.each(["1", "2", "3", "4", "5"] as const)(

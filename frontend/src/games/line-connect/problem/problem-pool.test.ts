@@ -27,6 +27,11 @@ import { createConnectedLineConnectLine } from "@/games/line-connect/puzzle/stat
 const difficultyIds = difficultyLevels.map(({ id }) => id);
 
 describe("listLineConnectPoolEntries", () => {
+  const firstProblems = difficultyIds.map((difficulty) => ({
+    difficulty,
+    ...toLineConnectPooledProblem(listLineConnectPoolEntries(difficulty)[0]!),
+  }));
+
   test.each(difficultyIds)(
     "レベル %s の500問を、ちがう問題 ID で持つこと",
     (difficulty) => {
@@ -57,27 +62,21 @@ describe("listLineConnectPoolEntries", () => {
   );
 
   // 全問は問題集の生成スクリプトの --verify で確かめる。
-  test.each(difficultyIds)(
-    "レベル %s の問題が、そのレベルに分類され、読んで解いた線で決まりを満たすこと",
-    (difficulty) => {
-      const [entry] = listLineConnectPoolEntries(difficulty);
-      const { problem, workload } = toLineConnectPooledProblem(entry!);
-
+  test.each(firstProblems)(
+    "レベル $difficulty の問題が、そのレベルに分類され、読んで解いた線で決まりを満たすこと",
+    ({ difficulty, problem, workload }) => {
       const analysis = analyzeLineConnectDifficulty(problem);
+      const assessment = assessLineConnectDifficulty(analysis);
+      const solved = analysis.status === "analyzed" && {
+        workload: createLineConnectSolveWorkload(analysis),
+        isSolved: isLineConnectSolved(
+          problem.board,
+          analysis.lines.map(createConnectedLineConnectLine),
+        ),
+      };
 
-      expect(assessLineConnectDifficulty(analysis)).toMatchObject({
-        status: "classified",
-        difficulty,
-      });
-      expect(
-        analysis.status === "analyzed" && {
-          workload: createLineConnectSolveWorkload(analysis),
-          isSolved: isLineConnectSolved(
-            problem.board,
-            analysis.lines.map(createConnectedLineConnectLine),
-          ),
-        },
-      ).toEqual({ workload, isSolved: true });
+      expect(assessment).toMatchObject({ status: "classified", difficulty });
+      expect(solved).toEqual({ workload, isSolved: true });
     },
   );
 });

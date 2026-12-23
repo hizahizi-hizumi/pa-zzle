@@ -9,14 +9,31 @@ import {
 
 import { LINE_CONNECT_DISPLAY_NAME } from "@/games/line-connect/display-name";
 import {
+  type LineConnectTutorialAction,
+  type LineConnectTutorialBoardState,
+  type LineConnectTutorialRuleId,
   lineConnectTutorial,
   lineConnectTutorialEmptyCellMessage,
 } from "@/games/line-connect/tutorial/tutorial";
 import { lineConnectFigureParts } from "@/games/line-connect/ui/board/figure-parts";
 import { LineConnectTutorial } from "@/games/line-connect/ui/LineConnectTutorial";
-import { finishTutorialIntro, startTutorial } from "@/games/tutorial";
+import {
+  finishTutorialIntro,
+  performTutorialAction,
+  startTutorial,
+  type TutorialProgress,
+} from "@/games/tutorial";
+
+type Progress = TutorialProgress<
+  LineConnectTutorialRuleId,
+  LineConnectTutorialBoardState
+>;
 
 const playing = finishTutorialIntro(startTutorial(lineConnectTutorial));
+const freePlayProgress = {
+  ...playing,
+  stepIndex: lineConnectTutorial.steps.length,
+};
 const completed = {
   ...playing,
   boardState: lineConnectTutorial.goal(),
@@ -62,7 +79,40 @@ function advanceTime(ms: number): void {
   });
 }
 
-afterEach(cleanup);
+function drag(progress: Progress, cells: readonly number[]): Progress {
+  const actions: LineConnectTutorialAction[] = [
+    { type: "begin", cell: cells[0]! },
+    {
+      type: "trace",
+      steps: cells.slice(1).map((to, index) => ({
+        from: cells[index]!,
+        to,
+        horizontalFirst: true,
+      })),
+    },
+    { type: "end" },
+  ];
+  return actions.reduce(
+    (current, action) =>
+      performTutorialAction(lineConnectTutorial, current, action),
+    progress,
+  );
+}
+
+function renderTutorial(initialProgress: Progress): void {
+  render(
+    <LineConnectTutorial
+      open
+      initialProgress={initialProgress}
+      onClose={vi.fn()}
+    />,
+  );
+}
+
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
 
 describe("LineConnectTutorial", () => {
   describe("開いた場合", () => {
@@ -84,13 +134,7 @@ describe("LineConnectTutorial", () => {
 
   describe("始めの手順の場合", () => {
     beforeEach(() => {
-      render(
-        <LineConnectTutorial
-          open
-          initialProgress={playing}
-          onClose={vi.fn()}
-        />,
-      );
+      renderTutorial(playing);
     });
 
     test("手順の一言を出すこと", () => {
@@ -127,131 +171,111 @@ describe("LineConnectTutorial", () => {
     });
   });
 
-  describe("手順の線をつないだ場合", () => {
+  describe("手順の線をあと1マスでつなぐ場合", () => {
     const [firstStep, secondStep] = lineConnectTutorial.steps;
 
     beforeEach(() => {
       vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
-      render(
-        <LineConnectTutorial
-          open
-          initialProgress={playing}
-          onClose={vi.fn()}
-        />,
-      );
-      pressCells(["1行3列", "1行4列", "1行5列"]);
-    });
-
-    afterEach(() => {
-      vi.useRealTimers();
+      renderTutorial(drag(playing, [2, 3]));
     });
 
     test("つながった姿を読み取れるまで、前の一言を残してから、次の一言へ替えること", () => {
+      pressCells(["1行5列"]);
       const lingering = isMessageShown(firstStep!.message.headline);
       advanceTime(1_000);
 
       expect(lingering).toBe(true);
       expect(isMessageShown(secondStep!.message.headline)).toBe(true);
     });
+  });
 
-    describe("近道でつないだ場合", () => {
-      const violation = "このままだと\n空いたマスが2個残ります";
+  describe("手順の線を近道でつないだ場合", () => {
+    const violation = "このままだと\n空いたマスが2個残ります";
+    const shortcutProgress = drag(drag(playing, [2, 3, 4]), [8, 13, 18]);
 
-      beforeEach(() => {
-        advanceTime(1_000);
-        pressCells(["2行4列", "3行4列", "4行4列"]);
-        advanceTime(500);
-      });
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+      renderTutorial(shortcutProgress);
+      advanceTime(500);
+    });
 
-      test("残るマスの数を伝え、触る丸に印を付けること", () => {
-        expect(isMessageShown(violation)).toBe(true);
-        expect(listMarkedCells()).toEqual(["2行4列", "4行4列"]);
-      });
+    test("残るマスの数を伝え、触る丸に印を付けること", () => {
+      const markedCells = listMarkedCells();
 
-      test("残るマスに、本番で余ったマスと同じ印を付けること", () => {
-        const cells = Array.from(
-          document.querySelectorAll(`[${lineConnectFigureParts.leftoverCell}]`),
-          (cell) => cell.getAttribute(lineConnectFigureParts.leftoverCell),
-        );
+      expect(isMessageShown(violation)).toBe(true);
+      expect(markedCells).toEqual(["2行4列", "4行4列"]);
+    });
 
-        expect(cells).toEqual(["9", "14"]);
-      });
+    test("残るマスに、本番で余ったマスと同じ印を付けること", () => {
+      const cells = Array.from(
+        document.querySelectorAll(`[${lineConnectFigureParts.leftoverCell}]`),
+        (cell) => cell.getAttribute(lineConnectFigureParts.leftoverCell),
+      );
 
-      test("線を変えずに丸を押しても、伝えるのを途切れさせないこと", () => {
-        pressCells(["2行4列"]);
+      expect(cells).toEqual(["9", "14"]);
+    });
 
-        expect(isMessageShown(violation)).toBe(true);
-      });
+    test("線を変えずに丸を押しても、伝えるのを途切れさせないこと", () => {
+      pressCells(["2行4列"]);
 
-      test("空いたマスを押すと、どこから引くかを答えること", () => {
-        pressCells(["3行5列"]);
+      expect(isMessageShown(violation)).toBe(true);
+    });
 
-        expect(
-          isMessageShown(lineConnectTutorialEmptyCellMessage.headline),
-        ).toBe(true);
-      });
+    test("空いたマスを押すと、どこから引くかを答えること", () => {
+      pressCells(["3行5列"]);
+
+      expect(isMessageShown(lineConnectTutorialEmptyCellMessage.headline)).toBe(
+        true,
+      );
     });
   });
 
-  test("手を離した後に空いたマスを押しても、どこから引くかを答えること", () => {
-    render(
-      <LineConnectTutorial
-        open
-        initialProgress={{
-          ...playing,
-          stepIndex: lineConnectTutorial.steps.length,
-        }}
-        onClose={vi.fn()}
-      />,
-    );
-    pressCells(["1行1列"]);
+  describe("手を離した後の場合", () => {
+    beforeEach(() => {
+      renderTutorial(freePlayProgress);
+    });
 
-    expect(isMessageShown(lineConnectTutorialEmptyCellMessage.headline)).toBe(
-      true,
-    );
+    test("空いたマスを押しても、どこから引くかを答えること", () => {
+      pressCells(["1行1列"]);
+
+      expect(isMessageShown(lineConnectTutorialEmptyCellMessage.headline)).toBe(
+        true,
+      );
+    });
+
+    test("「ヒント」を押すと、触る丸に印を付けること", () => {
+      const before = listMarkedCells();
+      fireEvent.click(getScreen().getByRole("button", { name: "ヒント" }));
+
+      expect(before).toEqual([]);
+      expect(listMarkedCells()).toHaveLength(2);
+      expect(getScreen().queryByRole("button", { name: "ヒント" })).toBeNull();
+    });
   });
 
-  test("手を離した後に「ヒント」を押すと、触る丸に印を付けること", () => {
-    render(
-      <LineConnectTutorial
-        open
-        initialProgress={{
-          ...playing,
-          stepIndex: lineConnectTutorial.steps.length,
-        }}
-        onClose={vi.fn()}
-      />,
-    );
-    const before = listMarkedCells();
-    fireEvent.click(getScreen().getByRole("button", { name: "ヒント" }));
+  describe("手を離した後に線を1本ほどいた場合", () => {
+    const goal = lineConnectTutorial.goal();
 
-    expect(before).toEqual([]);
-    expect(listMarkedCells()).toHaveLength(2);
-    expect(getScreen().queryByRole("button", { name: "ヒント" })).toBeNull();
-  });
-
-  test("手を離した後にほかの線をほどくと、残った線の言い方を今の盤面に合わせること", () => {
-    render(
-      <LineConnectTutorial
-        open
-        initialProgress={{
-          ...playing,
-          stepIndex: lineConnectTutorial.steps.length,
-          boardState: {
-            ...lineConnectTutorial.goal(),
-            drawing: {
-              ...lineConnectTutorial.goal().drawing,
-              lines: lineConnectTutorial.goal().drawing.lines.with(1, [[], []]),
-            },
+    beforeEach(() => {
+      renderTutorial({
+        ...freePlayProgress,
+        boardState: {
+          ...goal,
+          drawing: {
+            ...goal.drawing,
+            lines: goal.drawing.lines.with(1, [[], []]),
           },
-        }}
-        onClose={vi.fn()}
-      />,
-    );
+        },
+      });
+    });
 
-    expect(
-      isMessageShown("残った2の丸もつないで\nすべてのマスを埋めてみましょう"),
-    ).toBe(true);
+    test("残った線の言い方を今の盤面に合わせること", () => {
+      const shown = isMessageShown(
+        "残った2の丸もつないで\nすべてのマスを埋めてみましょう",
+      );
+
+      expect(shown).toBe(true);
+    });
   });
 
   describe("ゲームのホームから開いて完成した場合", () => {
