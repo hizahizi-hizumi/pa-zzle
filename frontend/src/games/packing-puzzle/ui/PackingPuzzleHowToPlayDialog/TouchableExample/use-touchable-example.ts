@@ -16,6 +16,8 @@ import { usePackingPuzzleSoundEffects } from "@/games/packing-puzzle/ui/use-pack
 type PackingPuzzleTouchableExample = {
   example: PackingPuzzleExampleBoard;
   holding: boolean;
+  /** 一度でもピースに触ったか。 */
+  touched: boolean;
   act: (action: PackingPuzzleAction) => void;
   changeHolding: (cancelHolding: (() => void) | null) => void;
 };
@@ -29,6 +31,7 @@ export function useTouchableExample(
     createPackingPuzzleExampleBoard(definition),
   );
   const [holding, setHolding] = useState<Holding | null>(null);
+  const [touched, setTouched] = useState(false);
   const reportChange = useReportHowToPlayExampleChange();
 
   // 例は解き終える問題ではないので、枠が埋まってもクリア音を鳴らさない。
@@ -38,6 +41,7 @@ export function useTouchableExample(
   function act(action: PackingPuzzleAction): void {
     const next = actOnPackingPuzzleExample(example, definition, action);
     setExample(next);
+    setTouched(true);
     reportChange(hasPackingPuzzleExampleChanged(next, definition));
   }
 
@@ -45,9 +49,10 @@ export function useTouchableExample(
   const [changeHolding] = useState(() => (cancel: (() => void) | null) => {
     setHolding(cancel === null ? null : { cancel });
     if (cancel !== null) {
+      setTouched(true);
       setExample((current) => resumePackingPuzzleExample(current, definition));
     }
   });
 
-  return { example, holding: holding !== null, act, changeHolding };
+  return { example, holding: holding !== null, touched, act, changeHolding };
 }

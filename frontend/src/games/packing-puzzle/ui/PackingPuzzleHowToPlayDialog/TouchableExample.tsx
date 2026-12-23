@@ -38,7 +38,7 @@ export function TouchableExample({
   example: definition,
   caption,
 }: TouchableExampleProps) {
-  const { example, holding, act, changeHolding } =
+  const { example, holding, touched, act, changeHolding } =
     useTouchableExample(definition);
   const { board } = definition;
   const { puzzleState, operation } = example;
@@ -48,6 +48,11 @@ export function TouchableExample({
     : getPackingPuzzleExampleHint(example, definition);
 
   function renderCaption() {
+    // 弾かれた直後は、ほかに入る所や向きがあっても、試した手の結果を言う。
+    const answer =
+      rejection === undefined
+        ? judgePackingPuzzlePiece(example, definition)
+        : "disallowed";
     switch (caption) {
       case undefined:
         return undefined;
@@ -66,12 +71,7 @@ export function TouchableExample({
       case "placement":
         return (
           <ExampleCaption
-            // 弾かれた直後は、ほかに入る所があっても、試した手の結果を言う。
-            answer={
-              rejection === undefined
-                ? judgePackingPuzzlePiece(example, definition)
-                : "disallowed"
-            }
+            answer={answer}
             labels={placementLabels}
             ruleReason={rejection ?? "チョコに重なる"}
           />
@@ -79,9 +79,13 @@ export function TouchableExample({
       case "turn":
         return (
           <ExampleCaption
-            answer={judgePackingPuzzlePiece(example, definition)}
-            labels={turnLabels}
-            rejection={rejection}
+            answer={answer}
+            labels={
+              rejection === undefined
+                ? turnLabels
+                : { ...turnLabels, disallowed: "そこには入らない" }
+            }
+            ruleReason={rejection}
           />
         );
     }
@@ -106,6 +110,7 @@ export function TouchableExample({
                     board={board}
                     puzzleState={puzzleState}
                     action={hint}
+                    settling={touched}
                   />
                 )
               }

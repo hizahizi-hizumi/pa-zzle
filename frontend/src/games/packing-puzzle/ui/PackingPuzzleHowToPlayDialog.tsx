@@ -65,11 +65,11 @@ function renderOperation(
 const menuOperations: readonly HowToPlayMenuOperation[] = [
   {
     item: playMenuOperationItems.restart,
-    text: "時間は/そのままで/すべてのピースを/始めの向きで/手元に/戻します。",
+    text: "すべてのピースを/始めの向きで/手元に/戻します。/時間は/戻りません。",
   },
   {
     item: playMenuOperationItems.replay,
-    text: "時間も/0に戻して/同じ問題を/最初から/やり直します。",
+    text: "同じ問題を/最初から/やり直します。/時間も/0に/戻ります。",
   },
   {
     item: playMenuOperationItems.startNewProblem,
@@ -97,7 +97,7 @@ const keyboardKeys: readonly HowToPlayKey[] = [
     keys: ["Delete", "Backspace"],
     description: "置いたピースを/手元に/戻します。",
   },
-  { keys: ["Esc"], description: "持ち上げるのを/やめます。" },
+  { keys: ["Esc"], description: "持ち上げたピースを/動かすのを/やめます。" },
 ];
 
 export function PackingPuzzleHowToPlayDialog({
@@ -131,7 +131,7 @@ export function PackingPuzzleHowToPlayDialog({
           />
           <HowToPlayRule
             text="枠の中で/チョコにも/ほかのピースにも/重ならない所に/ピースを/置けます。"
-            note="置けない所で/離すと/重なったマスや/はみ出したマスに/印が出ます。/ピースは/手元に/戻ります。"
+            note="置けない所で/離すと/重なったマスや/枠から/はみ出したマスに/印が出ます。/ピースは/手元に/戻ります。"
             ground={<PackingPuzzleGround />}
             examples={
               <>
@@ -162,16 +162,16 @@ export function PackingPuzzleHowToPlayDialog({
             )}
             {renderOperation(
               "手元のピースを/枠まで/運んで/離すと/置けます。",
-              "指で運ぶ間は/ピースが/指より/少し上に/見えます。/入るマスに/濃い影が/出たら/離します。",
+              "指で/運ぶと/ピースは/指の少し上に/見えます。/ピースが/入るマスに/濃い影が/出たら/離します。",
               placeOperationExample,
             )}
             {renderOperation(
-              "置いたピースも/運んで/置き直せます。",
+              "置いたピースを/枠の中の/別の所へ/運んで/離すと/置き直せます。",
               undefined,
               moveOperationExample,
             )}
             {renderOperation(
-              "置いたピースを/押すか/手元まで/運ぶと/手元に/戻ります。",
+              "置いたピースを/押すと/手元に/戻ります。/手元か/枠の外まで/運んで/離しても/戻ります。",
               "向きを/変えるときは/手元に/戻してから/もう一度/押して/回します。",
               returnOperationExample,
             )}
@@ -195,12 +195,12 @@ export function PackingPuzzleHowToPlayDialog({
           >
             <HowToPlayScoreRow
               measure="基準時間"
-              text="ピースの数や/答えの向きまで/回す回数が/多い問題ほど/長くなります。/入るピースを/見つけにくい問題も/長くなります。"
+              text="ピースが/多い問題ほど/長くなります。/答えの向きまで/回す回数が/多い問題と/入るピースを/見つけにくい問題も/長くなります。"
             />
           </HowToPlaySection>
           <HowToPlaySection
             title="点に入らないもの"
-            lead={`ピースを/何回/回しても/置き直しても/点は/下がりません。/「${PLAY_OPERATION_LABELS.restart}」を/使っても/下がりません。`}
+            lead={`ピースを/回すのも/置き直すのも/何回/しても/点は/下がりません。/「${PLAY_OPERATION_LABELS.restart}」を/使っても/下がりません。`}
           />
         </>
       }

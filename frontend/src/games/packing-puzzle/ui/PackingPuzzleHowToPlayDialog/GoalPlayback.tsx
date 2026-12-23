@@ -114,6 +114,8 @@ function ignoreBoardOperation() {}
 export function GoalPlayback() {
   const [sceneIndex, setSceneIndex] = useState(0);
   const [progress, setProgress] = useState<GameProgress>("playing");
+  // 飛ばしたときと見せ直すときに、途中の姿からの動きを流さないよう、盤面を作り直す。
+  const [boardKey, setBoardKey] = useState(0);
   const settled = progress === "result";
 
   useEffect(() => {
@@ -124,7 +126,7 @@ export function GoalPlayback() {
     const timer = window.setTimeout(() => {
       if (reduced) {
         setSceneIndex(lastSceneIndex);
-        setProgress("result");
+        setProgress("clearing");
         return;
       }
       setSceneIndex(sceneIndex + 1);
@@ -141,11 +143,13 @@ export function GoalPlayback() {
   function skipToGoal() {
     setSceneIndex(lastSceneIndex);
     setProgress("result");
+    setBoardKey(boardKey + 1);
   }
 
   function replay() {
     setSceneIndex(0);
     setProgress("playing");
+    setBoardKey(boardKey + 1);
   }
 
   const { puzzleState, operation } = goalScenes[sceneIndex]!;
@@ -161,6 +165,7 @@ export function GoalPlayback() {
             style={goalBoxStyle}
           >
             <PackingPuzzleBoard
+              key={boardKey}
               board={board}
               puzzleState={puzzleState}
               operation={operation}

@@ -7,7 +7,10 @@ import {
 } from "@testing-library/react";
 
 import { isPackingPuzzleSolved } from "@/games/packing-puzzle/puzzle/rules";
-import { CLEAR_ANIMATION_MS } from "@/games/packing-puzzle/ui/board/clear/clear-timing";
+import {
+  CLEAR_ANIMATION_MS,
+  FILLED_TIN_HOLD_MS,
+} from "@/games/packing-puzzle/ui/board/clear/clear-timing";
 import { goalFigure } from "@/games/packing-puzzle/ui/PackingPuzzleHowToPlayDialog/figure-boards";
 import {
   _private,
@@ -32,10 +35,6 @@ const { goalScenes, getSceneDurationMs } = _private;
 const pieceCount = goalFigure.board.pieces.length;
 
 function countPiecesInTray(): number {
-  return screen.getAllByRole("button", { name: /手元$/, hidden: true }).length;
-}
-
-function queryPiecesInTray(): number {
   return screen.queryAllByRole("button", { name: /手元$/, hidden: true })
     .length;
 }
@@ -83,52 +82,90 @@ describe("ゴールの盤面の場面", () => {
   });
 });
 
+function isLidShown(): boolean {
+  return document.querySelector("[data-tin-lid]") !== null;
+}
+
 describe("GoalPlayback", () => {
-  test("開いた直後は、どのピースも手元にあり、見せ直すボタンを出さないこと", () => {
-    render(<GoalPlayback />);
+  describe("開いた場合", () => {
+    beforeEach(() => {
+      render(<GoalPlayback />);
+    });
 
-    const trayCount = countPiecesInTray();
+    test("どのピースも手元にあり、見せ直すボタンを出さないこと", () => {
+      const trayCount = countPiecesInTray();
 
-    expect(trayCount).toBe(pieceCount);
-    expect(getReplayButton().disabled).toBe(true);
+      expect(trayCount).toBe(pieceCount);
+      expect(getReplayButton().disabled).toBe(true);
+    });
+
+    test("途中で押すと、蓋を閉めずに詰め終わった姿まで飛ばすこと", () => {
+      fireEvent.click(screen.getByLabelText("詰め終わった姿まで飛ばす"));
+
+      expect(countPiecesInTray()).toBe(0);
+      expect(isLidShown()).toBe(false);
+      expect(getReplayButton().disabled).toBe(false);
+    });
   });
 
-  test("蓋を閉めて見せた後、詰め終わった姿と見せ直すボタンを出し、音は鳴らさないこと", () => {
-    render(<GoalPlayback />);
-    playToEnd();
+  describe("最後のピースまで置き終えた場合", () => {
+    beforeEach(() => {
+      render(<GoalPlayback />);
+      playToEnd();
+    });
 
-    advance(CLEAR_ANIMATION_MS);
+    test("本番と同じく、蓋を閉めて見せること", () => {
+      advance(FILLED_TIN_HOLD_MS);
 
-    expect(queryPiecesInTray()).toBe(0);
-    expect(getReplayButton().disabled).toBe(false);
-    expect(playSound).not.toHaveBeenCalled();
+      const lidShown = isLidShown();
+
+      expect(lidShown).toBe(true);
+    });
+
+    test("蓋を見せ終えたら、詰め終わった姿と見せ直すボタンを出し、音は鳴らさないこと", () => {
+      advance(CLEAR_ANIMATION_MS);
+
+      expect(countPiecesInTray()).toBe(0);
+      expect(isLidShown()).toBe(false);
+      expect(getReplayButton().disabled).toBe(false);
+      expect(playSound).not.toHaveBeenCalled();
+    });
   });
 
-  test("途中で押すと、詰め終わった姿まで飛ばすこと", () => {
-    render(<GoalPlayback />);
+  describe("詰め終わった姿の場合", () => {
+    beforeEach(() => {
+      render(<GoalPlayback />);
+      fireEvent.click(screen.getByLabelText("詰め終わった姿まで飛ばす"));
+    });
 
-    fireEvent.click(screen.getByLabelText("詰め終わった姿まで飛ばす"));
+    test("見せ直すと、すべてのピースが手元にある始まりから流すこと", () => {
+      fireEvent.click(getReplayButton());
 
-    expect(queryPiecesInTray()).toBe(0);
-    expect(getReplayButton().disabled).toBe(false);
+      const trayCount = countPiecesInTray();
+
+      expect(trayCount).toBe(pieceCount);
+    });
   });
 
-  test("見せ直すと、すべてのピースが手元にある始まりから流すこと", () => {
-    render(<GoalPlayback />);
-    fireEvent.click(screen.getByLabelText("詰め終わった姿まで飛ばす"));
+  describe("動きを減らす設定の場合", () => {
+    beforeEach(() => {
+      vi.mocked(prefersReducedMotion).mockReturnValue(true);
+      render(<GoalPlayback />);
+      advance(getSceneDurationMs(0));
+    });
 
-    fireEvent.click(getReplayButton());
+    test("途中を見せずに詰め終わり、閉まった蓋を見せること", () => {
+      advance(FILLED_TIN_HOLD_MS);
 
-    expect(countPiecesInTray()).toBe(pieceCount);
-  });
+      expect(countPiecesInTray()).toBe(0);
+      expect(isLidShown()).toBe(true);
+    });
 
-  test("動きを減らす設定では、始まりの次に詰め終わった姿を見せること", () => {
-    vi.mocked(prefersReducedMotion).mockReturnValue(true);
-    render(<GoalPlayback />);
+    test("蓋を見せ終えたら、詰め終わった姿と見せ直すボタンを出すこと", () => {
+      advance(CLEAR_ANIMATION_MS);
 
-    advance(getSceneDurationMs(0));
-
-    expect(queryPiecesInTray()).toBe(0);
-    expect(getReplayButton().disabled).toBe(false);
+      expect(isLidShown()).toBe(false);
+      expect(getReplayButton().disabled).toBe(false);
+    });
   });
 });

@@ -1,9 +1,16 @@
-import { isPackingPuzzleSolved } from "@/games/packing-puzzle/puzzle/rules";
+import {
+  canPlacePackingPuzzlePiece,
+  isPackingPuzzleSolved,
+} from "@/games/packing-puzzle/puzzle/rules";
 import { getPackingPuzzleRotationKey } from "@/games/packing-puzzle/puzzle/shape";
 import {
   completionRuleExample,
   goalFigure,
+  moveOperationExample,
   placementRuleExamples,
+  placeOperationExample,
+  returnOperationExample,
+  turnOperationExample,
   turnRuleExamples,
 } from "@/games/packing-puzzle/ui/PackingPuzzleHowToPlayDialog/figure-boards";
 
@@ -11,6 +18,13 @@ const ruleExamples = [
   completionRuleExample,
   ...placementRuleExamples,
   ...turnRuleExamples,
+];
+
+const operationExamples = [
+  turnOperationExample,
+  placeOperationExample,
+  moveOperationExample,
+  returnOperationExample,
 ];
 
 describe("遊び方の盤面", () => {
@@ -34,5 +48,19 @@ describe("遊び方の盤面", () => {
     );
 
     expect(solved).toEqual(ruleExamples.map(() => false));
+  });
+
+  test("始めから置いてあるピースは、本番で置ける所にあること", () => {
+    const placeable = [...ruleExamples, ...operationExamples].flatMap(
+      ({ board, state }) =>
+        state.flatMap(({ position }, pieceIndex) =>
+          position === null
+            ? []
+            : [canPlacePackingPuzzlePiece(board, state, pieceIndex, position)],
+        ),
+    );
+
+    expect(placeable).not.toHaveLength(0);
+    expect(placeable).not.toContain(false);
   });
 });

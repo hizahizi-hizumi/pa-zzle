@@ -198,6 +198,21 @@ describe("TouchableExample", () => {
       [],
       /^回しても入らない/,
     ],
+    ["回すと入る例の始め", turnRuleExamples[0], "turn", [], /^回すと入る/],
+    [
+      "回すと入る例を、回さずに枠からはみ出して離した後",
+      turnRuleExamples[0],
+      "turn",
+      ["ArrowUp"],
+      /^そこには入らない.*枠からはみ出す/,
+    ],
+    [
+      "回すと入る例で、回して入れた後",
+      turnRuleExamples[0],
+      "turn",
+      ["r", "ArrowUp"],
+      /^入った/,
+    ],
     ["完成の例の始め", completionRuleExample, "completion", [], /^途中/],
     [
       "完成の例でピースに重ねた後",
@@ -222,12 +237,16 @@ describe("TouchableExample", () => {
     },
   );
 
-  test("置いたピースを押すと手元に戻り、もう一度押すと回ること", () => {
-    renderExample(returnOperationExample);
+  describe("手元に戻す例の場合", () => {
+    beforeEach(() => {
+      renderExample(returnOperationExample);
+    });
 
-    fireEvent.click(getPiece(/枠の2行1列から$/));
-    fireEvent.click(getPiece(/手元$/));
+    test("置いたピースを押すと、本番と同じ音で手元に戻ること", () => {
+      fireEvent.click(getPiece(/枠の2行1列から$/));
 
-    expect(readSoundUrls()).toEqual(["piece-removed", "piece-turned"]);
+      expect(getPiece(/手元$/)).toBeTruthy();
+      expect(readSoundUrls()).toEqual(["piece-removed"]);
+    });
   });
 });
