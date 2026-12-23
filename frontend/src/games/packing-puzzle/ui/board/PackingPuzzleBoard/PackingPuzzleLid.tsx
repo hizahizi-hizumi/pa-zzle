@@ -21,6 +21,8 @@ type PackingPuzzleLidProps = {
   layout: BoardLayout;
   /** `false` なら、閉まる動きを見せずに閉まった姿で描く。 */
   closing: boolean;
+  /** 閉まる動きを始める高さ。`low` は、すぐ上に文があるとき、文に重ならない高さから始める。 */
+  descent: "high" | "low";
 };
 
 const printedCookieShape = createPackingPuzzleShape([
@@ -34,15 +36,10 @@ const LID_LIP_CELLS = 0.1;
 const SPARKLE_MS = 520;
 const SPARKLE_STAGGER_MS = 70;
 
-const closeKeyframes: Keyframe[] = [
-  {
-    transform: "translate(9%, -26%) rotate(-7deg) scale(1.14)",
-    opacity: 0,
-    easing: MOTION_EASING.exit,
-  },
-  { opacity: 1, offset: 0.25, easing: MOTION_EASING.exit },
-  { transform: "none", opacity: 1 },
-];
+const raisedLidTransforms = {
+  high: "translate(9%, -26%) rotate(-7deg) scale(1.14)",
+  low: "translate(3%, -3%) rotate(-2deg) scale(1.02)",
+} as const satisfies Record<PackingPuzzleLidProps["descent"], string>;
 const seatKeyframes: Keyframe[] = [
   { transform: "none" },
   { transform: "scale(0.982)", offset: 0.4 },
@@ -62,6 +59,7 @@ export function PackingPuzzleLid({
   frame,
   layout,
   closing,
+  descent,
 }: PackingPuzzleLidProps) {
   const lidRef = useRef<SVGGElement>(null);
   const sparklesRef = useRef<SVGGElement>(null);
@@ -82,7 +80,18 @@ export function PackingPuzzleLid({
       return;
     }
     const animations = [
-      lid.animate(closeKeyframes, LID_CLOSE_MS),
+      lid.animate(
+        [
+          {
+            transform: raisedLidTransforms[descent],
+            opacity: 0,
+            easing: MOTION_EASING.exit,
+          },
+          { opacity: 1, offset: 0.25, easing: MOTION_EASING.exit },
+          { transform: "none", opacity: 1 },
+        ],
+        LID_CLOSE_MS,
+      ),
       lid.animate(seatKeyframes, {
         duration: LID_SEAT_MS,
         delay: LID_CLOSE_MS,
@@ -102,7 +111,7 @@ export function PackingPuzzleLid({
         animation.cancel();
       }
     };
-  }, [closing]);
+  }, [closing, descent]);
 
   const sparkles = [
     { x: width * 0.1, y: height * 0.12, size: 0.9 },

@@ -8,6 +8,7 @@ import type {
 } from "@/games/packing-puzzle/puzzle/board";
 import {
   canPlacePackingPuzzlePiece,
+  findPackingPuzzleObstacle,
   getPackingPuzzlePieceShape,
   listPackingPuzzleBlockedCells,
 } from "@/games/packing-puzzle/puzzle/rules";
@@ -105,6 +106,16 @@ export function PackingPuzzleBoard({
     return canPlacePackingPuzzlePiece(board, puzzleState, pieceIndex, cell);
   }
 
+  function isOverlapping(pieceIndex: number, cell: PackingPuzzleCell): boolean {
+    const obstacle = findPackingPuzzleObstacle(
+      board,
+      puzzleState,
+      pieceIndex,
+      cell,
+    );
+    return obstacle !== null && obstacle !== "outside";
+  }
+
   const {
     carried: draggedPiece,
     pressedPieceIndex,
@@ -115,6 +126,7 @@ export function PackingPuzzleBoard({
     layout,
     interactionDisabled,
     canPlace,
+    isOverlapping,
     onTapPiece,
     onDropPiece,
   });
@@ -251,6 +263,7 @@ export function PackingPuzzleBoard({
           frame={board.frame}
           layout={layout}
           closing={lid === "closing"}
+          descent={embedded ? "low" : "high"}
         />
       )}
     </div>

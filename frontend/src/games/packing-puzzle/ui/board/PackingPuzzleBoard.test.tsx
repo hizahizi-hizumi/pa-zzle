@@ -8,7 +8,9 @@ import {
 
 import {
   createPackingPuzzleProblem,
+  createPackingPuzzleSolution,
   PACKING_PUZZLE_GENERATOR_VERSION,
+  type PackingPuzzleProblemIdentity,
 } from "@/games/packing-puzzle/problem/problem";
 import {
   createInitialPackingPuzzleState,
@@ -22,11 +24,13 @@ import {
 import { PackingPuzzleBoard } from "@/games/packing-puzzle/ui/board/PackingPuzzleBoard";
 import { UNMEASURED_BOARD_AREA } from "@/games/packing-puzzle/ui/board/use-board-area";
 
-const board = createPackingPuzzleProblem({
+const identity: PackingPuzzleProblemIdentity = {
   generatorVersion: PACKING_PUZZLE_GENERATOR_VERSION,
   seed: "AAAB#/AABBB/DD##C/DDCCC",
   conditions: { initialRotations: [3, 2, 1, 0] },
-});
+};
+const board = createPackingPuzzleProblem(identity);
+const solution = createPackingPuzzleSolution(identity);
 const squareIndex = 3;
 const layout = createBoardLayout(board, UNMEASURED_BOARD_AREA, true);
 const initial = createInitialPackingPuzzleState(board);
@@ -251,6 +255,43 @@ describe("PackingPuzzleBoard", () => {
 
       expect(onDropPiece).not.toHaveBeenCalled();
       expect(getSquare().style.left).toBe(slotLeft);
+    });
+  });
+
+  describe("空いた所の無い枠の下の端で、指が手元に入った場合", () => {
+    const column3 = layout.frame.x + 3.5 * layout.frame.cellPx;
+    const { y, height } = layout.tray!;
+    const releaseCases = [
+      [
+        "ピースが枠の中に収まって見えていれば、重なった所で離したこと",
+        { clientX: column3, clientY: y + 4 },
+        { row: board.frame.rowCount - 2, column: 3 },
+      ],
+      [
+        "ピースが枠の下へ出ていれば、手元で離したこと",
+        { clientX: column3, clientY: y + height - 4 },
+        null,
+      ],
+    ] as const;
+
+    beforeEach(() => {
+      renderBoard(solution.with(squareIndex, { rotation: 0, position: null }));
+    });
+
+    test.each(releaseCases)("%sを知らせること", (_, point, expected) => {
+      const touch = { ...pointer, pointerType: "touch" };
+      fireEvent.pointerDown(getSquare(), {
+        ...touch,
+        ...getPressPoint(initial),
+      });
+      fireEvent.pointerMove(getSquare(), { ...touch, ...point });
+
+      fireEvent.pointerUp(getSquare(), { ...touch, ...point });
+
+      expect(onDropPiece).toHaveBeenCalledExactlyOnceWith(
+        squareIndex,
+        expected,
+      );
     });
   });
 

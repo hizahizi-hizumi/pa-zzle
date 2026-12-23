@@ -55,6 +55,8 @@ type PackingPuzzleInputOptions = {
   layout: BoardLayout;
   interactionDisabled: boolean;
   canPlace: (pieceIndex: number, cell: PackingPuzzleCell) => boolean;
+  /** 枠の中に全部収まるが、ほかの物に重なって置けないか。 */
+  isOverlapping: (pieceIndex: number, cell: PackingPuzzleCell) => boolean;
   onTapPiece: (pieceIndex: number) => void;
   /** `position` が `null` なら、手元で離した。 */
   onDropPiece: (pieceIndex: number, position: PackingPuzzleCell | null) => void;
@@ -65,6 +67,7 @@ export function usePackingPuzzleInput({
   layout,
   interactionDisabled,
   canPlace,
+  isOverlapping,
   onTapPiece,
   onDropPiece,
 }: PackingPuzzleInputOptions) {
@@ -121,6 +124,24 @@ export function usePackingPuzzleInput({
         ? position
         : findLandingCell(layout, point, (cell) => canPlace(pieceIndex, cell)),
     };
+  }
+
+  /**
+   * 指で運ぶピースは指の上に浮くので、いちばん下の行を狙うと指は天板に入る。
+   * ピースが枠の中に収まって見えていれば枠を狙ったとみなし、そうでなければ手元で離したとみなす。
+   */
+  function getDropCell(
+    { pieceIndex }: Press,
+    pointer: BoardPoint,
+    { point, landing }: CarriedPiece,
+  ): PackingPuzzleCell | null {
+    if (landing !== null) {
+      return landing;
+    }
+    const nearest = getNearestCell(layout, point);
+    return isOverTray(layout, pointer) && !isOverlapping(pieceIndex, nearest)
+      ? null
+      : nearest;
   }
 
   function cancelPress(event: ReactPointerEvent<HTMLElement>) {
@@ -191,13 +212,9 @@ export function usePackingPuzzleInput({
             draggedRef.current = true;
             if (!interactionDisabled) {
               const pointer = getPointer(event, press.areaOrigin);
-              const { point, landing } = carry(press, pointer);
               onDropPiece(
                 press.pieceIndex,
-                landing ??
-                  (isOverTray(layout, pointer)
-                    ? null
-                    : getNearestCell(layout, point)),
+                getDropCell(press, pointer, carry(press, pointer)),
               );
             }
             return;
