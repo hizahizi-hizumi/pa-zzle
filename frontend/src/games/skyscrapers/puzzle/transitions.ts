@@ -71,7 +71,6 @@ export function toggleSkyscrapersMemo(
   );
 }
 
-/** ビルがあればビルだけを消し、空き地ならメモを全部消す。 */
 export function clearSkyscrapersLot(
   city: SkyscrapersCity,
   cellIndex: number,

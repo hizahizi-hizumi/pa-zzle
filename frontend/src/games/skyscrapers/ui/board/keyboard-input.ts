@@ -1,3 +1,5 @@
+import { getSkyscrapersCellPosition } from "@/games/skyscrapers/puzzle/board";
+
 export type SkyscrapersArrowKeyMove = {
   key: "ArrowUp" | "ArrowDown" | "ArrowLeft" | "ArrowRight";
   rowOffset: number;
@@ -37,12 +39,10 @@ export function getSkyscrapersKeyCommand(
     if (selectedCellIndex === null) {
       return { type: "select", cellIndex: 0 };
     }
-    const row = Math.floor(selectedCellIndex / size) + move.rowOffset;
-    const column = (selectedCellIndex % size) + move.columnOffset;
-    return {
-      type: "select",
-      cellIndex: clampToBoard(size, row) * size + clampToBoard(size, column),
-    };
+    const { row, column } = getSkyscrapersCellPosition(size, selectedCellIndex);
+    const nextRow = clampToBoard(size, row + move.rowOffset);
+    const nextColumn = clampToBoard(size, column + move.columnOffset);
+    return { type: "select", cellIndex: nextRow * size + nextColumn };
   }
   if (skyscrapersClearKeys.includes(key)) {
     return { type: "clear" };

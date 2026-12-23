@@ -1,6 +1,7 @@
 import {
   createEmptySkyscrapersCity,
   getSkyscrapersCellPosition,
+  listSkyscrapersViewpoints,
   parseSkyscrapersBoard,
   type SkyscrapersCity,
   type SkyscrapersHeights,
@@ -97,18 +98,11 @@ function isCorrect(heights: SkyscrapersHeights, cellIndex: number): boolean {
 function hasRuleViolation({ heights }: SkyscrapersCity): boolean {
   return (
     listDuplicatedSkyscrapers(board.size, heights).length > 0 ||
-    listTutorialClueViewpoints().some(
+    listSkyscrapersViewpoints(board.size).some(
       (viewpoint) =>
         getSkyscrapersClueState(board, heights, viewpoint) === "unmatched",
     )
   );
-}
-
-function listTutorialClueViewpoints(): SkyscrapersViewpoint[] {
-  return createSkyscrapersCityView(
-    board,
-    createEmptySkyscrapersCity(board.size),
-  ).clues.map(({ viewpoint }) => viewpoint);
 }
 
 export function listSkyscrapersTutorialCueCells(

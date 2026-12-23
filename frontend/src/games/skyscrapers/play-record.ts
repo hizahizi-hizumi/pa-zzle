@@ -150,9 +150,7 @@ export function createSkyscrapersPlayRecord({
   };
 }
 
-export function getSkyscrapersPlayRecordScore(
-  record: PlayRecord,
-): number | null {
+function getSkyscrapersPlayRecordScore(record: PlayRecord): number | null {
   if (!isSkyscrapersPlayRecord(record)) {
     return null;
   }
@@ -161,9 +159,7 @@ export function getSkyscrapersPlayRecordScore(
   return calculateSkyscrapersPlayScore({ ...performance, workload }).total;
 }
 
-export function getSkyscrapersPlayRecordTimeDelta(
-  record: PlayRecord,
-): number | null {
+function getSkyscrapersPlayRecordTimeDelta(record: PlayRecord): number | null {
   if (!isSkyscrapersPlayRecord(record)) {
     return null;
   }
