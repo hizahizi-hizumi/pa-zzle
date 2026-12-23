@@ -30,6 +30,8 @@ export type Path =
   | `/puzzles/parking-jam/play/:problemId`
   | `/puzzles/reflection`
   | `/puzzles/reflection/play/:problemId`
+  | `/puzzles/shuttle-parking`
+  | `/puzzles/shuttle-parking/play/:problemId`
   | `/puzzles/slide-puzzle`
   | `/puzzles/slide-puzzle/play/:problemId`
   | `/puzzles/solitaire`
@@ -57,6 +59,7 @@ export type Params = {
   '/puzzles/nanpure/play/:problemId': { problemId: string }
   '/puzzles/parking-jam/play/:problemId': { problemId: string }
   '/puzzles/reflection/play/:problemId': { problemId: string }
+  '/puzzles/shuttle-parking/play/:problemId': { problemId: string }
   '/puzzles/slide-puzzle/play/:problemId': { problemId: string }
   '/puzzles/solitaire/play/:problemId': { problemId: string }
   '/puzzles/takuzu/play/:problemId': { problemId: string }
