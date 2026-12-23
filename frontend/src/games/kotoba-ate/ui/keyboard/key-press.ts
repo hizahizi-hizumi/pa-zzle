@@ -36,7 +36,7 @@ function createKeyboardClickHandler(onPress: () => void) {
 }
 
 // useTouchTap は重ねて押した2つ目の指を捨てるので、両手の親指で速く打てるよう、どの指も触れた時に受ける。
-export function createTouchDownHandlers(onPress: () => void): KeyPressHandlers {
+function createTouchDownHandlers(onPress: () => void): KeyPressHandlers {
   return {
     onPointerDown(event) {
       if (isPressingButton(event)) {
@@ -74,15 +74,22 @@ export function useReleaseHandlers(onPress: () => void): KeyPressHandlers {
   };
 }
 
+export type KeyPressTiming = "touch" | "release";
+
 const REPEAT_START_MS = 400;
 const REPEAT_INTERVAL_MS = 90;
 
 // 押し続けると、続けて押したことにする。
-export function useRepeatingTouchHandlers(
+export function useRepeatingHandlers(
   onPress: () => void,
+  pressTiming: KeyPressTiming,
 ): KeyPressHandlers {
   const [held, setHeld] = useState(false);
-  const repeatPress = useEffectEvent(onPress);
+  const pressedRef = useRef(false);
+  const repeatPress = useEffectEvent(function press() {
+    pressedRef.current = true;
+    onPress();
+  });
 
   useEffect(() => {
     if (!held) {
@@ -95,22 +102,39 @@ export function useRepeatingTouchHandlers(
     return () => window.clearTimeout(timer);
   }, [held]);
 
-  function release() {
-    setHeld(false);
-  }
-
   return {
-    ...createTouchDownHandlers(onPress),
     onPointerDown(event) {
       if (isPressingButton(event)) {
         event.currentTarget.setPointerCapture?.(event.pointerId);
         setHeld(true);
-        onPress();
+        pressedRef.current = pressTiming === "touch";
+        if (pressTiming === "touch") {
+          onPress();
+        }
       }
     },
-    onPointerUp: release,
-    onPointerCancel: release,
+    onPointerUp(event) {
+      if (held && !pressedRef.current && isInsideElement(event)) {
+        onPress();
+      }
+      setHeld(false);
+    },
+    onPointerCancel() {
+      setHeld(false);
+    },
+    onMouseDown: keepFocus,
+    onClick: createKeyboardClickHandler(onPress),
   };
+}
+
+export function useTimedPressHandlers(
+  onPress: () => void,
+  pressTiming: KeyPressTiming,
+): KeyPressHandlers {
+  const releaseHandlers = useReleaseHandlers(onPress);
+  return pressTiming === "touch"
+    ? createTouchDownHandlers(onPress)
+    : releaseHandlers;
 }
 
 const SETTLED_PRESS_MS = 600;

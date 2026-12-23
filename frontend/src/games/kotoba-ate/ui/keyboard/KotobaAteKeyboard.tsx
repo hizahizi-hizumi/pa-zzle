@@ -12,8 +12,9 @@ import {
 } from "@/games/kotoba-ate/ui/keyboard/key-labels";
 import { kotobaAteKeyColumns } from "@/games/kotoba-ate/ui/keyboard/key-layout";
 import {
+  type KeyPressTiming,
   useReleaseHandlers,
-  useRepeatingTouchHandlers,
+  useRepeatingHandlers,
 } from "@/games/kotoba-ate/ui/keyboard/key-press";
 import { cn } from "@/lib/utils";
 
@@ -27,7 +28,7 @@ export type KotobaAteKeyboardFigure = {
   actions: readonly KotobaAteActionKeyName[];
   hints: readonly { key: KotobaAteKey; content: ReactNode }[];
   /** 遊び方は指で送って読むので、送り始めた指で文字を入れないよう、離した時に受ける。 */
-  pressTiming?: "touch" | "release";
+  pressTiming?: KeyPressTiming;
   size?: { keyHeight: string; actionHeight: string };
 };
 
@@ -70,7 +71,8 @@ export function KotobaAteKeyboard({
   onStartNewProblem,
   figure,
 }: KotobaAteKeyboardProps) {
-  const eraseHandlers = useRepeatingTouchHandlers(onErase);
+  const pressTiming = figure?.pressTiming ?? "touch";
+  const eraseHandlers = useRepeatingHandlers(onErase, pressTiming);
   const submitHandlers = useReleaseHandlers(onSubmit);
   const columns =
     figure === undefined
@@ -94,6 +96,7 @@ export function KotobaAteKeyboard({
             lastKana={draft.at(-1)}
             disabled={interactionDisabled}
             onPress={onChangeForm}
+            pressTiming={pressTiming}
             overlay={overlay}
           />
         );
@@ -166,7 +169,7 @@ export function KotobaAteKeyboard({
                       kanaMarks={kanaMarks}
                       disabled={interactionDisabled}
                       onPress={onPressKana}
-                      pressTiming={figure?.pressTiming}
+                      pressTiming={pressTiming}
                     />
                     {renderHint(
                       (key) => key.type === "kana" && key.kana === kana,

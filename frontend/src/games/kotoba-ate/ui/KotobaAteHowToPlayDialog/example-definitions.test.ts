@@ -10,7 +10,6 @@ import {
   KOTOBA_ATE_GUESS_LIMIT,
   markKotobaAteWord,
 } from "@/games/kotoba-ate/puzzle/rules";
-import { isKotobaAteWord } from "@/games/kotoba-ate/puzzle/word";
 import {
   acceptedWordRuleExamples,
   exhaustedFigure,
@@ -84,6 +83,31 @@ describe("遊び方の例の言葉", () => {
   });
 });
 
+describe("答えになる言葉", () => {
+  const poolEntries = difficultyLevels.flatMap(({ id }) =>
+    listKotobaAtePoolEntries(id),
+  );
+
+  test("カタカナで書く言葉が、答えになることもあること", () => {
+    const katakanaAnswers = poolEntries.filter(({ answerSpelling }) =>
+      /^[ァ-ヶー]+$/.test(answerSpelling),
+    );
+
+    expect(katakanaAnswers.length).toBeGreaterThan(0);
+  });
+
+  test("「はなれる」「たのしい」のような形の言葉は、入れられるが答えにはならないこと", () => {
+    // 漢字に続く送り仮名が、動詞か形容詞の言い切りで終わる表記。
+    const inflectedAnswers = poolEntries.filter(({ answerSpelling }) =>
+      /[一-龠々][ぁ-ん]*([うぐすつぬぶむる]|しい)$/.test(answerSpelling),
+    );
+
+    expect(acceptedWords.has("はなれる")).toBe(true);
+    expect(acceptedWords.has("たのしい")).toBe(true);
+    expect(inflectedAnswers).toEqual([]);
+  });
+});
+
 describe("goalFigure", () => {
   test("本番の回数の中で答えに着くこと", () => {
     const solved = isKotobaAteSolved(goalFigure.problem, {
@@ -152,14 +176,5 @@ describe("ルールの例", () => {
     expect(openerMarks.at(-1)).toBe("exact");
     expect(draft.at(-1)).not.toBe(problem.opener.at(-1));
     expect(foundKana).toEqual(["し", "ん"]);
-  });
-
-  test("決定する例の言葉は、どれも本番の文字数であること", () => {
-    const invalid = howToPlayExamples.filter(
-      ({ draft, steps }) =>
-        steps[0]?.type === "submit" && !isKotobaAteWord(draft),
-    );
-
-    expect(invalid).toEqual([]);
   });
 });

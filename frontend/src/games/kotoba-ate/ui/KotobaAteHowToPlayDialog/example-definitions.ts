@@ -14,6 +14,7 @@ export type KotobaAteHowToPlayExample = {
     KotobaAteBoardFigure,
     "firstRowIndex" | "rowCount" | "showsNotice"
   >;
+  /** 出す列の、いちばん上の文字。 */
   columns: readonly KotobaAteKana[];
   actions: readonly KotobaAteActionKeyName[];
   /** 手がかりで示す、押す順のキー。 */
@@ -105,14 +106,18 @@ export const kanaFormRuleExamples = [
 ] as const;
 
 export const acceptedWordRuleExamples = [
-  createSubmitExample("しらべる", { rows: guessRowWithNotice }),
-  createSubmitExample("しらべた", {
+  createSubmitExample("はなれる", { rows: guessRowWithNotice }),
+  createSubmitExample("はなれた", {
     draftAccepted: false,
     rows: guessRowWithNotice,
   }),
 ] as const;
 
-export const katakanaRuleExample = createSubmitExample("たくしー");
+export const repeatedWordRuleExample = createSubmitExample(problem.opener, {
+  rows: { firstRowIndex: 0, rowCount: 2, showsNotice: true },
+});
+
+export const katakanaRuleExample = createSubmitExample("せーたー");
 
 export const knownWrongWordRuleExample = createSubmitExample("しょてん", {
   rows: { firstRowIndex: 0, rowCount: 2, showsNotice: false },
@@ -127,9 +132,9 @@ export const typeOperationExample: KotobaAteHowToPlayExample = {
   draft: "",
   draftAccepted: false,
   rows: guessRowWithNotice,
-  columns: ["か", "た"],
+  columns: ["な", "ま"],
   actions: [],
-  steps: listKanaSteps("かたこと"),
+  steps: listKanaSteps("のみものの"),
 };
 
 export const changeFormOperationExample: KotobaAteHowToPlayExample = {
@@ -152,6 +157,16 @@ export const eraseOperationExample: KotobaAteHowToPlayExample = {
   steps: [{ type: "erase" }],
 };
 
+export const incompleteOperationExample: KotobaAteHowToPlayExample = {
+  problem,
+  draft: "かたこ",
+  draftAccepted: false,
+  rows: guessRowWithNotice,
+  columns: [],
+  actions: ["submit"],
+  steps: [submitKey],
+};
+
 export const submitOperationExample: KotobaAteHowToPlayExample = {
   problem,
   draft: "だんごう",
@@ -164,12 +179,12 @@ export const submitOperationExample: KotobaAteHowToPlayExample = {
 
 export const replaceOperationExample: KotobaAteHowToPlayExample = {
   problem,
-  draft: "しらべた",
+  draft: "はなれた",
   draftAccepted: false,
   rows: guessRowWithNotice,
-  columns: ["な", "は", "ら"],
-  actions: ["submit"],
-  steps: [submitKey, { type: "kana", kana: "は" }],
+  columns: ["な", "ま", "ら"],
+  actions: ["changeForm", "erase", "submit"],
+  steps: [submitKey, { type: "kana", kana: "な" }],
 };
 
 export const howToPlayExamples: readonly KotobaAteHowToPlayExample[] = [
@@ -178,12 +193,14 @@ export const howToPlayExamples: readonly KotobaAteHowToPlayExample[] = [
   ...repeatedKanaRuleExamples,
   ...kanaFormRuleExamples,
   ...acceptedWordRuleExamples,
+  repeatedWordRuleExample,
   katakanaRuleExample,
   knownWrongWordRuleExample,
   typeOperationExample,
   changeFormOperationExample,
   eraseOperationExample,
   submitOperationExample,
+  incompleteOperationExample,
   replaceOperationExample,
 ];
 

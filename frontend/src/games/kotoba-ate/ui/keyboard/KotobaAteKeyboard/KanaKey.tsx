@@ -4,8 +4,8 @@ import {
 } from "@/games/kotoba-ate/puzzle/kana";
 import type { KotobaAteMark } from "@/games/kotoba-ate/puzzle/rules";
 import {
-  createTouchDownHandlers,
-  useReleaseHandlers,
+  type KeyPressTiming,
+  useTimedPressHandlers,
 } from "@/games/kotoba-ate/ui/keyboard/key-press";
 import {
   kotobaAteKeyMarkAppearances,
@@ -19,7 +19,7 @@ type KanaKeyProps = {
   kanaMarks: ReadonlyMap<KotobaAteKana, KotobaAteMark>;
   disabled: boolean;
   onPress: (kana: KotobaAteKana) => void;
-  pressTiming?: "touch" | "release";
+  pressTiming: KeyPressTiming;
 };
 
 function getAppearance(mark: KotobaAteMark | undefined) {
@@ -33,12 +33,9 @@ export function KanaKey({
   kanaMarks,
   disabled,
   onPress,
-  pressTiming = "touch",
+  pressTiming,
 }: KanaKeyProps) {
-  function press() {
-    onPress(kana);
-  }
-  const releaseHandlers = useReleaseHandlers(press);
+  const pressHandlers = useTimedPressHandlers(() => onPress(kana), pressTiming);
   const forms = getKotobaAteKanaForms(kana);
   const otherForms = forms.slice(1);
   const formMarks = new Set(forms.map((form) => kanaMarks.get(form)));
@@ -90,9 +87,7 @@ export function KanaKey({
         "flex h-(--key-height) min-w-0 touch-manipulation select-none flex-col items-center justify-center gap-px overflow-hidden rounded-[4px] font-sans leading-none shadow-[0_1px_0_#a9a69c] active:brightness-90",
         keySurface,
       )}
-      {...(pressTiming === "touch"
-        ? createTouchDownHandlers(press)
-        : releaseHandlers)}
+      {...pressHandlers}
     >
       {renderKana(
         kana,

@@ -57,6 +57,13 @@ function advance(ms: number): void {
   });
 }
 
+function keepAnimating(): Animation {
+  return {
+    finished: new Promise(() => {}),
+    cancel() {},
+  } as unknown as Animation;
+}
+
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
 });
@@ -104,15 +111,22 @@ describe("GoalPlayback", () => {
 
   describe("途中で盤面を押した場合", () => {
     beforeEach(() => {
+      Element.prototype.animate = keepAnimating;
       render(<GoalPlayback />);
       advance(firstWordMs);
       fireEvent.click(screen.getByLabelText("当てた姿まで飛ばす"));
     });
 
-    test("残りを飛ばして、当てた姿を見せること", () => {
+    afterEach(() => {
+      Reflect.deleteProperty(Element.prototype, "animate");
+    });
+
+    test("残りの動きも飛ばして、当てた姿を見せること", () => {
+      const turningFlaps = document.querySelectorAll(".contents");
       const count = countMarkedWords();
 
       expect(count).toBe(goalFigure.guesses.length);
+      expect(turningFlaps).toHaveLength(0);
       expect(getReplayButton().disabled).toBe(false);
     });
 

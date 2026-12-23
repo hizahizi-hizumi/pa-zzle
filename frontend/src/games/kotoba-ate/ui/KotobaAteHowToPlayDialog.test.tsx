@@ -43,34 +43,37 @@ describe("KotobaAteHowToPlayDialog", () => {
   });
 
   test("最初の言葉の例で、入れた回数を自分で入れた言葉だけで数えること", () => {
-    const figure = getFigure(/入れた回数/);
+    const figure = screen.getAllByRole("figure", {
+      name: /6回のうち/,
+      hidden: true,
+    })[0]!;
     const before = readShownLayer(figure);
     submitIn(figure);
 
     const after = readShownLayer(figure);
 
-    expect(before).toBe("入れた回数 0回");
-    expect(after).toBe("入れた回数 1回");
+    expect(before).toBe("6回のうち0回");
+    expect(after).toBe("6回のうち1回");
   });
 
-  test("入れられる言葉を決定すると、入れられたことに言い替えること", () => {
-    const figure = getFigure(/1回に数える/);
+  test("辞書に載っている言葉を決定すると、決定できたことに言い替えること", () => {
+    const figure = getFigure(/辞書に載っている形/);
     const before = readShownLayer(figure);
     submitIn(figure);
 
     const after = readShownLayer(figure);
 
-    expect(before).toBe("入れられる");
-    expect(after).toBe("入れられた");
+    expect(before).toBe("決定できる");
+    expect(after).toBe("決定できた");
   });
 
-  test("辞書に無い言葉を決定しても、入れられないことと数えないことを言い続けること", () => {
-    const figure = getFigure(/回数に数えない/);
+  test("辞書に無い言葉を決定しても、決定できないことを言い続けること", () => {
+    const figure = getFigure(/の形なら決定できる/);
     submitIn(figure);
 
     const verdict = readShownLayer(figure);
 
-    expect(verdict).toBe("入れられない");
+    expect(verdict).toBe("決定できない");
     expect(within(figure).queryByText("辞書に無い言葉")).not.toBeNull();
   });
 

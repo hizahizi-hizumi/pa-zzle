@@ -11,8 +11,10 @@ import {
   changeFormOperationExample,
   eraseOperationExample,
   goalFigure,
+  incompleteOperationExample,
   type KotobaAteHowToPlayExample,
   markRuleExample,
+  repeatedWordRuleExample,
   replaceOperationExample,
   submitOperationExample,
   typeOperationExample,
@@ -138,15 +140,15 @@ describe("TouchableExample", () => {
       expect(readSoundName(vi.mocked(playSound).mock.calls[0]![0])).toBe(
         "rejected",
       );
-      expect(readHintTarget()).toBe("は");
+      expect(readHintTarget()).toBe("な");
     });
 
     test("次の文字を押すと、新しい言葉の1文字目になること", () => {
-      pressKey("は");
+      pressKey("な");
 
       const word = readWord();
 
-      expect(word).toEqual(["は", "空き", "空き", "空き"]);
+      expect(word).toEqual(["な", "空き", "空き", "空き"]);
       expect(readHintTarget()).toBeNull();
     });
   });
@@ -154,19 +156,23 @@ describe("TouchableExample", () => {
   describe("文字を入れる例の場合", () => {
     beforeEach(() => renderExample(typeOperationExample));
 
-    test("手がかりの順に押すと、左から順に入ること", () => {
-      for (const kana of "かたこと") {
+    test("手がかりの順に押すと、左から順に4文字まで入り、5文字目は本番の知らせで弾くこと", () => {
+      for (const kana of "のみもの") {
         pressKey(kana);
       }
+      const hintAfterFull = readHintTarget();
+      pressKey("の");
 
-      const word = readWord();
+      const notice = screen.getByRole("status", { name: "お知らせ" });
 
-      expect(word).toEqual(["か", "た", "こ", "と"]);
+      expect(readWord()).toEqual(["の", "み", "も", "の"]);
+      expect(hintAfterFull).toBe("の");
+      expect(notice.textContent).toBe("もう4文字入っている");
       expect(readHintTarget()).toBeNull();
     });
 
     test("指でスクロールを始めたキーの文字は、入れないこと", () => {
-      const key = screen.getByRole("button", { name: "か" });
+      const key = screen.getByRole("button", { name: "の" });
       fireEvent.pointerDown(key, { pointerId: 1, pointerType: "touch" });
       fireEvent.pointerCancel(key, { pointerId: 1, pointerType: "touch" });
 
@@ -208,6 +214,48 @@ describe("TouchableExample", () => {
       const word = readWord();
 
       expect(word).toEqual(["か", "た", "こ", "空き"]);
+    });
+  });
+
+  describe("4文字に足りない例の場合", () => {
+    beforeEach(() => renderExample(incompleteOperationExample));
+
+    test("「決定」を押すと、本番の知らせで弾くこと", () => {
+      pressKey("決定");
+
+      const notice = screen.getByRole("status", { name: "お知らせ" });
+
+      expect(notice.textContent).toBe("4文字に足りない");
+      expect(readWord()).toEqual(["か", "た", "こ", "空き"]);
+    });
+  });
+
+  describe("もう入れた言葉の例の場合", () => {
+    beforeEach(() => renderExample(repeatedWordRuleExample));
+
+    test("最初の言葉と同じ言葉を、本番の知らせで弾くこと", () => {
+      pressKey("決定");
+
+      const notice = screen.getByRole("status", { name: "お知らせ" });
+
+      expect(notice.textContent).toBe("もう入れた言葉");
+    });
+  });
+
+  describe("「゛゜小」と「消す」の上から指で送り始めた場合", () => {
+    test.each([
+      ["゛゜小", changeFormOperationExample],
+      ["消す", eraseOperationExample],
+    ])("「%s」を押したことにしないこと", async (name, example) => {
+      await renderExample(example);
+      const before = readWord();
+      const key = screen.getByRole("button", { name });
+      fireEvent.pointerDown(key, { pointerId: 1, pointerType: "touch" });
+      fireEvent.pointerCancel(key, { pointerId: 1, pointerType: "touch" });
+
+      const after = readWord();
+
+      expect(after).toEqual(before);
     });
   });
 

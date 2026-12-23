@@ -5,12 +5,16 @@ import {
 } from "@/games/kotoba-ate/puzzle/kana";
 import { ActionKey } from "@/games/kotoba-ate/ui/keyboard/KotobaAteKeyboard/ActionKey";
 import { ChangeFormLabel } from "@/games/kotoba-ate/ui/keyboard/KotobaAteKeyboard/ChangeFormLabel";
-import { createTouchDownHandlers } from "@/games/kotoba-ate/ui/keyboard/key-press";
+import {
+  type KeyPressTiming,
+  useTimedPressHandlers,
+} from "@/games/kotoba-ate/ui/keyboard/key-press";
 
 type ChangeFormKeyProps = {
   lastKana: KotobaAteKana | undefined;
   disabled: boolean;
   onPress: () => void;
+  pressTiming: KeyPressTiming;
   overlay?: ReactNode;
 };
 
@@ -20,6 +24,7 @@ export function ChangeFormKey({
   lastKana,
   disabled,
   onPress,
+  pressTiming,
   overlay,
 }: ChangeFormKeyProps) {
   const changeable =
@@ -29,12 +34,13 @@ export function ChangeFormKey({
       onPress();
     }
   }
+  const handlers = useTimedPressHandlers(changeForm, pressTiming);
   const shownKana = changeable ? lastKana : exampleKana;
   return (
     <ActionKey
       tone={changeable ? "edit" : "edit-idle"}
       disabled={disabled}
-      handlers={createTouchDownHandlers(changeForm)}
+      handlers={handlers}
       overlay={overlay}
     >
       <span className="flex flex-col items-center gap-0.5 text-[0.9375rem] leading-none">

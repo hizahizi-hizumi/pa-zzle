@@ -14,6 +14,7 @@ import {
   markRuleExample,
   openerRuleExample,
 } from "@/games/kotoba-ate/ui/KotobaAteHowToPlayDialog/example-definitions";
+import { kotobaAteKeyColumns } from "@/games/kotoba-ate/ui/keyboard/key-layout";
 
 function pressSteps(
   example: KotobaAteHowToPlayExample,
@@ -33,6 +34,12 @@ function pressSteps(
     );
 }
 
+function listColumnKana(columns: readonly string[]): (string | null)[] {
+  return kotobaAteKeyColumns
+    .filter(([top]) => columns.includes(top ?? ""))
+    .flat();
+}
+
 describe("findExampleHint", () => {
   test("どの例でも、手がかりどおりに押すと次のキーを示し、押し終えると消えること", () => {
     const hints = howToPlayExamples.map((example) =>
@@ -50,7 +57,7 @@ describe("findExampleHint", () => {
     const missing = howToPlayExamples.flatMap(({ steps, actions, columns }) =>
       steps.filter((step) =>
         step.type === "kana"
-          ? columns.length === 0
+          ? !listColumnKana(columns).includes(step.kana)
           : !actions.includes(step.type),
       ),
     );

@@ -60,6 +60,7 @@ const goalBoardFigure = { ...wholeBoardRows, flapHeight: goalFlapHeight };
 
 export function GoalPlayback() {
   const [playCount, setPlayCount] = useState(0);
+  const [jumpCount, setJumpCount] = useState(0);
   const [stepCount, setStepCount] = useState(0);
   const [progress, setProgress] = useState<GameProgress>("playing");
   const settled = progress === "result";
@@ -97,11 +98,13 @@ export function GoalPlayback() {
   const finishClearing = useCallback(() => setProgress("result"), []);
 
   function skipToGoal() {
+    setJumpCount((current) => current + 1);
     setStepCount(goalSteps.length);
     setProgress("result");
   }
 
   function replay() {
+    setJumpCount((current) => current + 1);
     setStepCount(0);
     setProgress("playing");
     setPlayCount((current) => current + 1);
@@ -117,6 +120,8 @@ export function GoalPlayback() {
             onComplete={finishClearing}
           >
             <KotobaAteBoard
+              // 飛ばした時と見せ直す時は、間の動きを流さずに、着いた先の姿を済んだ姿として描き直す。
+              key={jumpCount}
               markedWords={listKotobaAteMarkedWords(problem, puzzleState)}
               latestWordRevealed
               draft={puzzleState.draft}
