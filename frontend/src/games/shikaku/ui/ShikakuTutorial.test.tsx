@@ -1,4 +1,5 @@
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -7,11 +8,13 @@ import {
 } from "@testing-library/react";
 
 import type { TutorialPlayStart } from "@/components/TutorialOverlay";
+import type { ShikakuRectangle } from "@/games/shikaku/puzzle/board";
 import {
   type ShikakuTutorialBoardState,
   type ShikakuTutorialRuleId,
   shikakuTutorial,
   shikakuTutorialBoard,
+  shikakuTutorialRecap,
 } from "@/games/shikaku/tutorial/tutorial";
 import { ShikakuTutorial } from "@/games/shikaku/ui/ShikakuTutorial";
 import {
@@ -19,6 +22,7 @@ import {
   finishTutorialIntro,
   performTutorialAction,
   startTutorial,
+  type TutorialMessage,
   type TutorialProgress,
 } from "@/games/tutorial";
 
@@ -27,21 +31,52 @@ type Progress = TutorialProgress<
   ShikakuTutorialBoardState
 >;
 
-const firstStepProgress = finishTutorialIntro(startTutorial(shikakuTutorial));
-const completedProgress = completeTutorial(
-  shikakuTutorial.goal().rectangles.reduce(
-    (progress, rectangle) =>
-      performTutorialAction(shikakuTutorial, progress, {
+type Cell = readonly [row: number, column: number];
+
+const { steps, freePlay, intro } = shikakuTutorial;
+
+const nextStepDelayMs = 900;
+const violationReactionDelayMs = 500;
+const idleHintDelayMs = 4000;
+
+const misplacedRectangle = { top: 4, left: 1, height: 1, width: 3 };
+
+function drawAll(
+  progress: Progress,
+  rectangles: readonly ShikakuRectangle[],
+): Progress {
+  return rectangles.reduce(
+    (current, rectangle) =>
+      performTutorialAction(shikakuTutorial, current, {
         type: "draw",
         rectangle,
       }),
-    firstStepProgress,
-  ),
+    progress,
+  );
+}
+
+function beginStep(stepNumber: number): Progress {
+  return drawAll(
+    finishTutorialIntro(startTutorial(shikakuTutorial)),
+    steps.slice(0, stepNumber - 1).map(({ target }) => target),
+  );
+}
+
+const freePlayProgress = beginStep(steps.length + 1);
+const completedProgress = completeTutorial(
+  drawAll(freePlayProgress, shikakuTutorial.goal().rectangles),
 );
 
 const playStart: TutorialPlayStart = { difficulty: "1", onStart: vi.fn() };
 
-afterEach(cleanup);
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+});
+
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
 
 function renderTutorial(progress?: Progress, start?: TutorialPlayStart) {
   const onClose = vi.fn();
@@ -56,8 +91,47 @@ function renderTutorial(progress?: Progress, start?: TutorialPlayStart) {
   return onClose;
 }
 
-function listCues(): Element[] {
-  return Array.from(document.querySelectorAll('[data-tutorial-cue="mark"]'));
+function wait(ms: number): void {
+  act(() => {
+    vi.advanceTimersByTime(ms);
+  });
+}
+
+function getCell([row, column]: Cell): HTMLElement {
+  return screen.getByRole("button", {
+    name: new RegExp(`^${row}行${column}列`),
+  });
+}
+
+function press(cell: Cell): void {
+  fireEvent.click(getCell(cell), { detail: 0 });
+}
+
+function draw(start: Cell, end: Cell): void {
+  press(start);
+  press(end);
+}
+
+function requestHint(): void {
+  fireEvent.click(screen.getByRole("button", { name: "ヒント" }));
+}
+
+function listCuedCells(cue: "mark" | "pointer" | "recall"): string[] {
+  return [
+    ...document.querySelectorAll(`button [data-tutorial-cue="${cue}"]`),
+  ].map(
+    (element) =>
+      element
+        .closest("button")
+        ?.getAttribute("aria-label")
+        ?.match(/^\d+行\d+列/)?.[0] ?? "",
+  );
+}
+
+/** 一言は文節ごとに分けて描かれるので、画面の文字の並びで比べる。 */
+function isMessageShown({ headline }: TutorialMessage): boolean {
+  const text = screen.getByRole("dialog").textContent ?? "";
+  return text.includes(headline);
 }
 
 describe("ShikakuTutorial", () => {
@@ -72,20 +146,166 @@ describe("ShikakuTutorial", () => {
       );
       const cells = tutorial.getAllByRole("button", { name: /の四角$/ });
 
-      expect(tutorial.getByText(shikakuTutorial.intro.purpose)).toBeTruthy();
+      expect(isMessageShown({ headline: intro.purpose, detail: null })).toBe(
+        true,
+      );
       expect(cells).toHaveLength(shikakuTutorialBoard.clues.length);
     });
   });
 
   describe("最初の手順の場合", () => {
     beforeEach(() => {
-      renderTutorial(firstStepProgress);
+      renderTutorial(beginStep(1));
     });
 
-    test("引く四角の始めと終わりのマスに印を付けること", () => {
-      const cues = listCues();
+    test("なぞり始めるマスに指を、始めと終わりのマスに印を付けること", () => {
+      const pointed = listCuedCells("pointer");
+      const marked = listCuedCells("mark");
 
-      expect(cues).toHaveLength(2);
+      expect(pointed).toEqual(["1行1列"]);
+      expect(marked).toEqual(["1行1列", "2行3列"]);
+    });
+
+    test("引いている間は、終わりのマスの印だけを残すこと", () => {
+      press([1, 1]);
+
+      expect(listCuedCells("mark")).toEqual(["2行3列"]);
+    });
+
+    test("印と違うマスまで引くと、印を濃くし直して引き方を言うこと", () => {
+      draw([1, 1], [2, 2]);
+
+      expect(listCuedCells("recall")).toEqual(["1行1列", "2行3列"]);
+      expect(
+        isMessageShown({
+          headline: "もう1つの印のマスまでなぞります",
+          detail: null,
+        }),
+      ).toBe(true);
+    });
+
+    test("引いている間の Escape では、チュートリアルを閉じずに引くのをやめること", () => {
+      press([1, 1]);
+
+      fireEvent.keyDown(getCell([1, 1]), { key: "Escape" });
+
+      expect(document.querySelector("[data-draft]")).toBeNull();
+      expect(screen.getByRole("dialog")).toBeTruthy();
+    });
+  });
+
+  describe("最初の手順の四角を引いた場合", () => {
+    beforeEach(() => {
+      renderTutorial(beginStep(1));
+      draw([1, 1], [2, 3]);
+    });
+
+    test("すぐには一言を替えず、印を消すこと", () => {
+      const messageShown = isMessageShown(steps[0]!.message);
+
+      expect(messageShown).toBe(true);
+      expect(listCuedCells("mark")).toEqual([]);
+    });
+
+    test("四角を見せた後に、次の一言と、なぞり始めるマスの印へ替えること", () => {
+      wait(nextStepDelayMs);
+
+      expect(isMessageShown(steps[1]!.message)).toBe(true);
+      expect(listCuedCells("mark")).toEqual(["1行5列"]);
+    });
+  });
+
+  describe("数字とマスの数が違う四角を引いた場合", () => {
+    beforeEach(() => {
+      renderTutorial(beginStep(2));
+      draw([1, 5], [2, 5]);
+    });
+
+    test("四角を見せた後に、どのルールに合わないかを言い、なぞり始めるマスの印を残すこと", () => {
+      wait(violationReactionDelayMs);
+
+      expect(
+        isMessageShown({
+          headline: "3の四角が2マスになっています",
+          detail: null,
+        }),
+      ).toBe(true);
+      expect(listCuedCells("mark")).toEqual(["1行5列"]);
+    });
+  });
+
+  describe("引く数字を探す手順の場合", () => {
+    beforeEach(() => {
+      renderTutorial(beginStep(4));
+    });
+
+    test("印を付けないこと", () => {
+      const marked = listCuedCells("mark");
+
+      expect(marked).toEqual([]);
+    });
+
+    test("手が止まると、なぞり始めるマスに印を付けること", () => {
+      wait(idleHintDelayMs);
+
+      expect(listCuedCells("mark")).toEqual(["1行4列"]);
+    });
+
+    test("引き方が2つある数字を引くと、盤面に残して、ほかの引き方もあると言うこと", () => {
+      draw([5, 2], [5, 4]);
+
+      expect(getCell([5, 4]).getAttribute("aria-label")).toMatch(/の四角$/);
+      expect(
+        isMessageShown({
+          headline: "今引いた3は別の引き方もできます",
+          detail: null,
+        }),
+      ).toBe(true);
+    });
+  });
+
+  describe("手を離した場合", () => {
+    beforeEach(() => {
+      renderTutorial(freePlayProgress);
+    });
+
+    test("手が止まっても、手がかりを出さないこと", () => {
+      wait(idleHintDelayMs * 2);
+
+      expect(isMessageShown(freePlay)).toBe(true);
+      expect(listCuedCells("mark")).toEqual([]);
+    });
+
+    test("「ヒント」を押すと、引き方が1つだけの数字のなぞり始めるマスに印を付けること", () => {
+      requestHint();
+
+      expect(listCuedCells("mark")).toEqual(["3行3列"]);
+    });
+
+    test("赤い四角を引くと、押すと消えるマスを指すこと", () => {
+      draw([5, 4], [5, 5]);
+      wait(violationReactionDelayMs);
+
+      expect(listCuedCells("pointer")).toEqual(["5行4列"]);
+    });
+  });
+
+  describe("包まれた四角の場所が違う場合", () => {
+    beforeEach(() => {
+      renderTutorial(drawAll(freePlayProgress, [misplacedRectangle]));
+    });
+
+    test("求められるまで、場所が違うことを知らせないこと", () => {
+      const cued = listCuedCells("mark");
+
+      expect(cued).toEqual([]);
+      expect(isMessageShown(freePlay)).toBe(true);
+    });
+
+    test("「ヒント」を押すと、消す四角を指すこと", () => {
+      requestHint();
+
+      expect(listCuedCells("pointer")).toEqual(["5行3列"]);
     });
   });
 
@@ -94,18 +314,26 @@ describe("ShikakuTutorial", () => {
       renderTutorial(completedProgress, playStart);
     });
 
-    test("覚えた決まりを振り返ること", () => {
-      const labels = shikakuTutorial.rules.map(({ label }) =>
-        screen.queryByText(label),
-      );
+    test("覚えたことを振り返ること", () => {
+      const items = within(
+        screen.getByRole("list", { name: "覚えたルール" }),
+      ).getAllByRole("listitem");
 
-      expect(labels.every((label) => label !== null)).toBe(true);
+      expect(items.map(({ textContent }) => textContent)).toEqual(
+        shikakuTutorialRecap,
+      );
     });
 
     test("遊び始める操作で、選んでいた難易度のプレイを始めること", () => {
       fireEvent.click(screen.getByRole("button", { name: /を遊ぶ$/ }));
 
       expect(playStart.onStart).toHaveBeenCalledOnce();
+    });
+
+    test("「もう一度」を押すと、導入を見せずに最初の手順から始めること", () => {
+      fireEvent.click(screen.getByRole("button", { name: "もう一度" }));
+
+      expect(isMessageShown(steps[0]!.message)).toBe(true);
     });
   });
 

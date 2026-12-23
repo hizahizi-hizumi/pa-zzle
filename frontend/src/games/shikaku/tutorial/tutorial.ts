@@ -1,5 +1,7 @@
 import {
   areSameShikakuRectangles,
+  createShikakuRectangleBetweenCells,
+  doShikakuRectanglesOverlap,
   getShikakuRectangleArea,
   listShikakuRectangleCellIndices,
   parseShikakuBoard,
@@ -23,13 +25,19 @@ import type {
   TutorialStep,
 } from "@/games/tutorial";
 
-export type ShikakuTutorialRuleId = "area" | "single-clue" | "cover";
+export type ShikakuTutorialRuleId = "area" | "single-clue";
 
 export type ShikakuTutorialAction =
   | { type: "draw"; rectangle: ShikakuRectangle }
   | { type: "remove"; cellIndex: number };
 
+/**
+ * - `traced`: なぞり始めるマスと離すマスの両方を示す。
+ * - `sized`: なぞり始めるマスだけを示し、どこまで囲むかを選ばせる。
+ * - `searched`: どの数字から引くかも選ばせる。
+ */
 export type ShikakuTutorialStep = TutorialStep<ShikakuTutorialRuleId> & {
+  kind: "traced" | "sized" | "searched";
   target: ShikakuRectangle;
 };
 
@@ -44,64 +52,192 @@ export type ShikakuTutorialSituation = TutorialSituation<
 
 /**
  * ```text
- * 始まり  解
- * 6..4    AAAB
- * ....    AAAB
- * .4..    CCDB
- * ..2.    CCDB
+ * 始まり   解
+ * ....3    AAABC
+ * .6.3.    AAABC
+ * ..2..    DDEBC
+ * .4.4.    DDEFF
+ * .3...    GGGFF
  * ```
  */
 export const shikakuTutorialBoard = parseShikakuBoard([
-  "6..4",
-  "....",
-  ".4..",
-  "..2.",
+  "....3",
+  ".6.3.",
+  "..2..",
+  ".4.4.",
+  ".3...",
 ]);
-
-const clue6Rectangle = { top: 0, left: 0, height: 2, width: 3 };
-const rightEdgeRectangle = { top: 0, left: 3, height: 4, width: 1 };
-
-const solution: readonly ShikakuRectangle[] = [
-  clue6Rectangle,
-  rightEdgeRectangle,
-  { top: 2, left: 0, height: 2, width: 2 },
-  { top: 2, left: 2, height: 2, width: 1 },
-];
 
 const steps: readonly ShikakuTutorialStep[] = [
   {
+    kind: "traced",
     message: {
-      headline: "印から印までなぞって\n6マスの四角を引きます",
-      detail: "数字は四角のマスの数です",
+      headline: "角のマスから反対の角のマスまで\nなぞって離すと四角が引けます",
+      detail: "印のマスから印のマスまでなぞります",
     },
-    introducedRuleId: "area",
-    target: clue6Rectangle,
+    introducedRuleId: null,
+    target: { top: 0, left: 0, height: 2, width: 3 },
   },
   {
+    kind: "sized",
     message: {
-      headline: "どの四角にも数字は1つだけです",
-      detail: "右端の4を縦に4マス引きます",
+      headline: "数字と同じ数のマスを四角で囲みます",
+      detail: "6の四角は6マスです\n次は印の3から引きます",
+    },
+    introducedRuleId: "area",
+    target: { top: 0, left: 4, height: 3, width: 1 },
+  },
+  {
+    kind: "sized",
+    message: {
+      headline: "全ての四角に数字が1つだけ\n入るように引きます",
+      detail: "印の4から引きます",
     },
     introducedRuleId: "single-clue",
-    target: rightEdgeRectangle,
+    target: { top: 2, left: 0, height: 2, width: 2 },
+  },
+  {
+    kind: "searched",
+    message: {
+      headline: "引き方が1つだけの数字を探して\n四角を引きます",
+      detail: "ほかの数字には引き方が2つあります",
+    },
+    introducedRuleId: null,
+    target: { top: 0, left: 3, height: 3, width: 1 },
   },
 ];
 
+const solution: readonly ShikakuRectangle[] = [
+  ...steps.map(({ target }) => target),
+  { top: 2, left: 2, height: 2, width: 1 },
+  { top: 3, left: 3, height: 2, width: 2 },
+  { top: 4, left: 0, height: 1, width: 3 },
+];
+
+const boardCellIndices = [...shikakuTutorialBoard.clues.keys()];
+
+function getClue(cellIndex: number): number | null {
+  return shikakuTutorialBoard.clues[cellIndex] ?? null;
+}
+
+function listRectangleClues(rectangle: ShikakuRectangle): number[] {
+  return listShikakuRectangleCellIndices(
+    shikakuTutorialBoard,
+    rectangle,
+  ).flatMap((cellIndex) => getClue(cellIndex) ?? []);
+}
+
+function includesRectangle(
+  rectangles: readonly ShikakuRectangle[],
+  rectangle: ShikakuRectangle,
+): boolean {
+  return rectangles.some((other) => areSameShikakuRectangles(other, rectangle));
+}
+
+/** なぞり始めにも離すところにもなれる、四隅のマス。同じマスが重なることがある。 */
+function listCornerCellIndices(rectangle: ShikakuRectangle): number[] {
+  const { columns } = shikakuTutorialBoard;
+  const { top, left, height, width } = rectangle;
+  return [top, top + height - 1].flatMap((row) =>
+    [left, left + width - 1].map((column) => row * columns + column),
+  );
+}
+
+export type ShikakuTutorialTraceCells = {
+  startCellIndex: number;
+  endCellIndex: number;
+};
+
+/** 数字が角にあれば、数字のマスからなぞり始める。 */
+function getTraceCells(rectangle: ShikakuRectangle): ShikakuTutorialTraceCells {
+  const corners = listCornerCellIndices(rectangle);
+  const [topLeft = 0] = corners;
+  const startCellIndex =
+    corners.find((cellIndex) => getClue(cellIndex) !== null) ?? topLeft;
+  const opposite =
+    corners[corners.length - 1 - corners.indexOf(startCellIndex)];
+  return { startCellIndex, endCellIndex: opposite ?? startCellIndex };
+}
+
+export function getShikakuTutorialStepTraceCells({
+  target,
+}: ShikakuTutorialStep): ShikakuTutorialTraceCells {
+  return getTraceCells(target);
+}
+
+function listFinishedTargets(step: ShikakuTutorialStep): ShikakuRectangle[] {
+  return steps.slice(0, steps.indexOf(step)).map(({ target }) => target);
+}
+
+function applyAction(
+  { rectangles }: ShikakuTutorialBoardState,
+  action: ShikakuTutorialAction,
+): readonly ShikakuDrawnRectangle[] {
+  return action.type === "draw"
+    ? drawShikakuRectangle(shikakuTutorialBoard, rectangles, action.rectangle)
+    : removeShikakuRectangleAt(
+        shikakuTutorialBoard,
+        rectangles,
+        action.cellIndex,
+      );
+}
+
+/** 手順で引いた四角を消す手か。消えると、伝えたルールだけでは次の手が決まらなくなる。 */
+function breaksFinishedTarget(
+  step: ShikakuTutorialStep,
+  action: ShikakuTutorialAction,
+): boolean {
+  return listFinishedTargets(step).some((target) =>
+    action.type === "draw"
+      ? doShikakuRectanglesOverlap(target, action.rectangle)
+      : listShikakuRectangleCellIndices(shikakuTutorialBoard, target).includes(
+          action.cellIndex,
+        ),
+  );
+}
+
+function followsStep(
+  step: ShikakuTutorialStep,
+  action: ShikakuTutorialAction,
+): boolean {
+  if (breaksFinishedTarget(step, action)) {
+    return false;
+  }
+  switch (step.kind) {
+    case "traced":
+      return (
+        action.type === "draw" &&
+        areSameShikakuRectangles(action.rectangle, step.target)
+      );
+    case "sized":
+      return (
+        action.type === "draw" &&
+        listCornerCellIndices(action.rectangle).includes(
+          getTraceCells(step.target).startCellIndex,
+        )
+      );
+    case "searched":
+      return true;
+  }
+}
+
+export function hasShikakuTutorialViolation({
+  rectangles,
+}: ShikakuTutorialBoardState): boolean {
+  return rectangles.some(({ wrapIndex }) => wrapIndex === null);
+}
+
 function getOutcome(
   { step }: ShikakuTutorialSituation,
-  rectangles: readonly ShikakuRectangle[],
+  state: ShikakuTutorialBoardState,
 ): TutorialMoveOutcome {
-  if (step !== null) {
-    return "stepped";
-  }
-  if (isShikakuSolved(shikakuTutorialBoard, rectangles)) {
+  if (isShikakuSolved(shikakuTutorialBoard, state.rectangles)) {
     return "solved";
   }
-  return rectangles.every((rectangle) =>
-    isShikakuRectangleFitting(shikakuTutorialBoard, rectangle),
-  )
-    ? "continued"
-    : "violated";
+  if (step !== null && includesRectangle(state.rectangles, step.target)) {
+    return "stepped";
+  }
+  return hasShikakuTutorialViolation(state) ? "violated" : "continued";
 }
 
 function performShikakuTutorialAction(
@@ -110,58 +246,206 @@ function performShikakuTutorialAction(
   action: ShikakuTutorialAction,
 ): { state: ShikakuTutorialBoardState; outcome: TutorialMoveOutcome } {
   const { step } = situation;
-  const followsStep =
-    step === null ||
-    (action.type === "draw" &&
-      areSameShikakuRectangles(action.rectangle, step.target));
-  const rectangles =
-    action.type === "draw"
-      ? drawShikakuRectangle(
-          shikakuTutorialBoard,
-          state.rectangles,
-          action.rectangle,
-        )
-      : removeShikakuRectangleAt(
-          shikakuTutorialBoard,
-          state.rectangles,
-          action.cellIndex,
-        );
-  return followsStep && rectangles !== state.rectangles
-    ? { state: { rectangles }, outcome: getOutcome(situation, rectangles) }
-    : { state, outcome: "ignored" };
+  const rectangles = applyAction(state, action);
+  if (
+    rectangles === state.rectangles ||
+    (step !== null && !followsStep(step, action))
+  ) {
+    return { state, outcome: "ignored" };
+  }
+  const next = { rectangles };
+  return { state: next, outcome: getOutcome(situation, next) };
+}
+
+/** 手順に無い手への一言。手順どおりの手と、違反として伝える手と、四角を消した手には `null` を返す。 */
+export function describeShikakuTutorialOffStepMove(
+  { step }: ShikakuTutorialSituation,
+  state: ShikakuTutorialBoardState,
+  action: ShikakuTutorialAction,
+): TutorialMessage | null {
+  if (step === null) {
+    return null;
+  }
+  if (breaksFinishedTarget(step, action)) {
+    return {
+      headline: "先に引いた四角はそのままにします",
+      detail:
+        step.kind === "searched"
+          ? "引き方が1つだけの数字を探します"
+          : "印のマスから引き直します",
+    };
+  }
+  switch (step.kind) {
+    case "traced":
+      return followsStep(step, action)
+        ? null
+        : {
+            headline: "印のマスを押したまま\nもう1つの印のマスまでなぞります",
+            detail: null,
+          };
+    case "sized":
+      return followsStep(step, action) ? null : describeTrace("印のマス");
+    case "searched":
+      return action.type === "draw"
+        ? describeOtherPlacement(step, action.rectangle)
+        : applyAction(state, action) === state.rectangles
+          ? describeTrace("角のマス")
+          : null;
+  }
+}
+
+function describeOtherPlacement(
+  { target }: ShikakuTutorialStep,
+  rectangle: ShikakuRectangle,
+): TutorialMessage | null {
+  if (
+    !isShikakuRectangleFitting(shikakuTutorialBoard, rectangle) ||
+    areSameShikakuRectangles(rectangle, target)
+  ) {
+    return null;
+  }
+  const [clue] = listRectangleClues(rectangle);
+  return {
+    headline: "包まれた四角でも\n場所が違うことがあります",
+    detail: `今引いた${clue}は別の引き方もできます\n引き方が1つだけの数字を探します`,
+  };
+}
+
+function describeTrace(startCellName: string): TutorialMessage {
+  return {
+    headline: `${startCellName}を押したまま\n反対の角のマスまでなぞります`,
+    detail: null,
+  };
+}
+
+function describeBrokenRule(
+  rectangle: ShikakuRectangle,
+  earnedRuleIds: readonly ShikakuTutorialRuleId[],
+): string {
+  const clues = listRectangleClues(rectangle);
+  const [clue] = clues;
+  if (clue === undefined) {
+    return "四角に数字が入っていません";
+  }
+  return clues.length > 1 && earnedRuleIds.includes("single-clue")
+    ? `四角に数字が${clues.length}つ入っています`
+    : `${clue}の四角が${getShikakuRectangleArea(rectangle)}マスになっています`;
+}
+
+function findLastBrokenRectangle({
+  rectangles,
+}: ShikakuTutorialBoardState): ShikakuDrawnRectangle | undefined {
+  return rectangles.findLast(({ wrapIndex }) => wrapIndex === null);
 }
 
 function describeShikakuTutorialViolation(
-  _: ShikakuTutorialSituation,
-  { rectangles }: ShikakuTutorialBoardState,
+  { step, earnedRuleIds }: ShikakuTutorialSituation,
+  state: ShikakuTutorialBoardState,
 ): TutorialMessage {
-  const violating = rectangles.findLast(
-    (rectangle) => !isShikakuRectangleFitting(shikakuTutorialBoard, rectangle),
-  );
-  const clues =
-    violating === undefined
-      ? []
-      : listShikakuRectangleCellIndices(
-          shikakuTutorialBoard,
-          violating,
-        ).flatMap((cellIndex) => shikakuTutorialBoard.clues[cellIndex] ?? []);
-  const [clue] = clues;
-  if (violating === undefined || clue === undefined) {
-    return {
-      headline: "数字の無い四角ができています",
-      detail: "どの四角にも数字を1つ入れます",
-    };
-  }
-  if (clues.length > 1) {
-    return {
-      headline: `1つの四角に数字が${clues.length}つ入っています`,
-      detail: "どの四角にも数字は1つだけです",
-    };
-  }
+  const broken = findLastBrokenRectangle(state);
   return {
-    headline: `${clue}の四角が${getShikakuRectangleArea(violating)}マスになっています`,
-    detail: "数字と同じマスの数に引き直します",
+    headline: broken
+      ? describeBrokenRule(broken, earnedRuleIds)
+      : "赤い四角があります",
+    detail:
+      step?.kind === "sized"
+        ? "印のマスから引き直します"
+        : "印の四角は押すと消えます",
   };
+}
+
+/** 数字を隠さないよう、押すと四角が消えるマスのうち、数字の無いマスを選ぶ。 */
+function getRemovalCellIndex(rectangle: ShikakuRectangle): number {
+  const cellIndices = listShikakuRectangleCellIndices(
+    shikakuTutorialBoard,
+    rectangle,
+  );
+  return (
+    cellIndices.find((cellIndex) => getClue(cellIndex) === null) ??
+    cellIndices[0] ??
+    0
+  );
+}
+
+/** 赤い四角を直すために押すマス。なぞり始めるマスを示す手順では、そこから引き直せるので `null`。 */
+export function findShikakuTutorialViolationFixCellIndex(
+  { step }: ShikakuTutorialSituation,
+  state: ShikakuTutorialBoardState,
+): number | null {
+  const broken = findLastBrokenRectangle(state);
+  return broken && step?.kind !== "sized" ? getRemovalCellIndex(broken) : null;
+}
+
+/** 今ある四角に重ならず、その数字だけを数どおりに囲む引き方。 */
+function listPlacements(
+  rectangles: readonly ShikakuRectangle[],
+  clueCellIndex: number,
+): ShikakuRectangle[] {
+  const candidates = boardCellIndices.flatMap((startCellIndex) =>
+    boardCellIndices
+      .filter((endCellIndex) => endCellIndex > startCellIndex)
+      .map((endCellIndex) =>
+        createShikakuRectangleBetweenCells(
+          shikakuTutorialBoard,
+          startCellIndex,
+          endCellIndex,
+        ),
+      ),
+  );
+  return candidates.filter(
+    (candidate, index) =>
+      candidates.findIndex((other) =>
+        areSameShikakuRectangles(candidate, other),
+      ) === index &&
+      isShikakuRectangleFitting(shikakuTutorialBoard, candidate) &&
+      listShikakuRectangleCellIndices(shikakuTutorialBoard, candidate).includes(
+        clueCellIndex,
+      ) &&
+      !rectangles.some((rectangle) =>
+        doShikakuRectanglesOverlap(rectangle, candidate),
+      ),
+  );
+}
+
+export type ShikakuTutorialHint = {
+  kind: "remove" | "draw";
+  cellIndex: number;
+  message: TutorialMessage;
+};
+
+/** 「ヒント」で見せる手がかり。違う場所の四角があれば、先に消すことを勧める。 */
+export function findShikakuTutorialHint({
+  rectangles,
+}: ShikakuTutorialBoardState): ShikakuTutorialHint | null {
+  const misplaced = rectangles.findLast(
+    (rectangle) => !includesRectangle(solution, rectangle),
+  );
+  if (misplaced) {
+    return {
+      kind: "remove",
+      cellIndex: getRemovalCellIndex(misplaced),
+      message: {
+        headline: "包まれた四角でも\n場所が違うことがあります",
+        detail: "印の四角は押すと消えます",
+      },
+    };
+  }
+  for (const clueCellIndex of boardCellIndices) {
+    const clue = getClue(clueCellIndex);
+    const [placement, ...others] =
+      clue === null ? [] : listPlacements(rectangles, clueCellIndex);
+    if (placement && others.length === 0) {
+      return {
+        kind: "draw",
+        cellIndex: getTraceCells(placement).startCellIndex,
+        message: {
+          headline: `今は${clue}の引き方が1つだけです`,
+          detail: "印のマスから引きます",
+        },
+      };
+    }
+  }
+  return null;
 }
 
 export const SHIKAKU_TUTORIAL_PROGRESS_STEP_COUNT = solution.length;
@@ -170,7 +454,7 @@ export function getShikakuTutorialProgressRatio({
   rectangles,
 }: ShikakuTutorialBoardState): number {
   const placed = solution.filter((target) =>
-    rectangles.some((rectangle) => areSameShikakuRectangles(rectangle, target)),
+    includesRectangle(rectangles, target),
   );
   return placed.length / solution.length;
 }
@@ -182,23 +466,25 @@ export const shikakuTutorial: Tutorial<
   ShikakuTutorialAction
 > = {
   intro: {
-    purpose: "線を引いて盤面を四角に切り分けるパズルです",
-    goalCaption: "盤面が余りなく\n四角に切り分けられています",
+    purpose: "数字を手がかりに\n盤面を四角に切り分けるパズルです",
+    goalCaption: "余りなく切り分けると完成です",
   },
   rules: [
-    { id: "area", label: "数字は四角のマスの数です" },
-    { id: "single-clue", label: "どの四角にも数字は1つだけです" },
-    { id: "cover", label: "盤面を余りなく切り分けます" },
+    { id: "area", label: "数字と同じ数のマスを四角で囲みます" },
+    {
+      id: "single-clue",
+      label: "全ての四角に数字が1つだけ入るように引きます",
+    },
   ],
   steps,
   freePlay: {
-    headline: "残りも余りなく切り分けましょう",
-    detail: "四角は押すと消えます",
+    headline: "残りも余りなく切り分けます",
+    detail: "四角を引くたびに\nほかの数字の引き方が減ります",
   },
   completion: {
     home: {
       headline: "完成です",
-      detail: "本番はもっと大きな盤面です",
+      detail: "本番も引き方が1つだけの数字から\n引くと進められます",
     },
     play: {
       headline: "完成です",
@@ -216,3 +502,11 @@ export const shikakuTutorial: Tutorial<
   perform: performShikakuTutorialAction,
   describeViolation: describeShikakuTutorialViolation,
 };
+
+/** 解き終えた後に振り返る、覚えたこと。 */
+export const shikakuTutorialRecap: readonly string[] = [
+  ...shikakuTutorial.rules.map(({ label }) => label),
+  "盤面を余りなく切り分けます",
+];
+
+export const _private = { listPlacements };
