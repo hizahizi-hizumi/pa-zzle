@@ -128,6 +128,10 @@ export function useKotobaAteInput({
     event: KeyboardEvent,
   ) {
     const { target } = event;
+    // 入力欄に打った文字は、端末の変換を通すため、入力欄の側で読む。
+    if (target instanceof HTMLInputElement) {
+      return;
+    }
     // Safari ではクリックでボタンにフォーカスが移らないため、body にフォーカスがあるときもキーを受ける。
     const targetsArea =
       target === document.body ||
