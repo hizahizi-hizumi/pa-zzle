@@ -25,13 +25,18 @@ import { testPlayUrl } from "@/testing/play-url";
 import { LineConnectPlayView } from "@/views/LineConnectPlayView";
 import { PlayResultView } from "@/views/PlayResultView";
 
+const internalDiagnostics = vi.hoisted(() => ({ available: false }));
+
 vi.mock("@/lib/internal-diagnostics", () => ({
-  internalDiagnosticsAvailable: false,
+  get internalDiagnosticsAvailable() {
+    return internalDiagnostics.available;
+  },
   buildRevision: null,
 }));
 
 afterEach(() => {
   cleanup();
+  internalDiagnostics.available = false;
   window.localStorage.clear();
   window.sessionStorage.clear();
 });
@@ -188,6 +193,26 @@ describe("LineConnectPlayView", () => {
           },
         },
       });
+    });
+  });
+
+  describe("内部診断を使える環境の場合", () => {
+    beforeEach(() => {
+      internalDiagnostics.available = true;
+      renderAt(problemPath);
+      fireEvent.pointerDown(
+        screen.getByRole("button", { name: "その他の操作" }),
+        { button: 0, ctrlKey: false },
+      );
+    });
+
+    test("メニューの検証情報から、出題中の問題の検証情報を開けること", () => {
+      fireEvent.click(screen.getByRole("menuitem", { name: "検証情報" }));
+
+      const dialog = screen.getByRole("dialog", { name: "検証情報" });
+
+      expect(within(dialog).getByText("レベル 1")).toBeTruthy();
+      expect(within(dialog).getByText(identity.seed)).toBeTruthy();
     });
   });
 
