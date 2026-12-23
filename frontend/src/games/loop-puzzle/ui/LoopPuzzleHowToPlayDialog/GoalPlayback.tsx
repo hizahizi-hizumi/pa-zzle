@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { HowToPlayGoalFrame } from "@/components/HowToPlayGoalFrame";
 import {
@@ -38,6 +38,9 @@ export function GoalPlayback() {
     return () => window.clearTimeout(timer);
   }, [phase]);
 
+  // クリア演出の途中で描き直しても演出を流し直さないよう、引いた数が変わるときだけ作る。
+  const figure = useMemo(() => createGoalFigure(drawnCount), [drawnCount]);
+
   const finishCelebration = useCallback(() => setPhase("settled"), []);
 
   function skipToGoal() {
@@ -54,7 +57,7 @@ export function GoalPlayback() {
     <HowToPlayGoalFrame
       board={
         <HowToPlayFigure
-          figure={createGoalFigure(drawnCount)}
+          figure={figure}
           size="goal"
           label="ゴールの盤面"
           solved={phase !== "drawing"}

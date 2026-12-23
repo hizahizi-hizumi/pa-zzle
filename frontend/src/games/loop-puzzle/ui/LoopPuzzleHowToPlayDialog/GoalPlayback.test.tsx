@@ -112,8 +112,21 @@ describe("GoalPlayback", () => {
   });
 });
 
+describe("クリア演出の途中で親が描き直した場合", () => {
+  beforeEach(async () => {
+    const { rerender } = render(<GoalPlayback />);
+    await passTime(GOAL_START_HOLD_MS + GOAL_LINE_INTERVAL_MS * goalLineCount);
+    animate.mockClear();
+    rerender(<GoalPlayback />);
+  });
+
+  test("演出を流し直さないこと", () => {
+    expect(animate).not.toHaveBeenCalled();
+  });
+});
+
 describe("GoalPlayback を動きを減らす設定で開いた場合", () => {
-  test("始まりの盤面を見せてから、輪ができた姿へ1度に替えること", async () => {
+  beforeEach(() => {
     vi.stubGlobal(
       "matchMedia",
       vi.fn(() => ({
@@ -123,6 +136,9 @@ describe("GoalPlayback を動きを減らす設定で開いた場合", () => {
       })),
     );
     render(<GoalPlayback />);
+  });
+
+  test("始まりの盤面を見せてから、輪ができた姿へ1度に替えること", async () => {
     const before = countLines();
     await passTime(GOAL_START_HOLD_MS);
 
