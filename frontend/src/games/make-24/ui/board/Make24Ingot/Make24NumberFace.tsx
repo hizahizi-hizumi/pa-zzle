@@ -6,7 +6,6 @@ type Make24NumberFaceProps = {
 
 /** 数字1字の幅（em）。どのけた数でも上の面に収まるよう、字の大きさをけた数から決める。 */
 const DIGIT_WIDTH_EM = 0.64;
-const SIGN_GAP_EM = 0.12;
 /** 分数の横棒は、数の左右へ少しはみ出す。 */
 const FRACTION_BAR_OVERHANG_EM = 0.24;
 const NUMBER_WIDTH = 35;
@@ -22,12 +21,9 @@ export function Make24NumberFace({ value }: Make24NumberFaceProps) {
     String(magnitude).length,
     String(denominator).length,
   );
-  const signGapEm = numerator < 0 ? SIGN_GAP_EM : 0;
   const characterCount = digitCount + (numerator < 0 ? 1 : 0);
   const widthEm =
-    characterCount * DIGIT_WIDTH_EM +
-    signGapEm +
-    (integral ? 0 : FRACTION_BAR_OVERHANG_EM);
+    characterCount * DIGIT_WIDTH_EM + (integral ? 0 : FRACTION_BAR_OVERHANG_EM);
   const fontSize = Math.min(
     integral ? INTEGER_FONT_SIZE : FRACTION_FONT_SIZE,
     NUMBER_WIDTH / widthEm,
@@ -35,7 +31,7 @@ export function Make24NumberFace({ value }: Make24NumberFaceProps) {
 
   return (
     <span
-      className="flex items-center gap-[0.12em] font-bold tabular-nums leading-none"
+      className="flex items-center font-bold tabular-nums leading-none"
       style={{ fontSize: `${fontSize}cqw` }}
     >
       {numerator < 0 && <span>−</span>}

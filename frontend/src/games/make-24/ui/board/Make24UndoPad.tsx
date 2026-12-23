@@ -50,7 +50,7 @@ export function Make24UndoPad({
       className={cn(
         "flex rounded-full",
         onlyWayForward &&
-          "shadow-[0_0_0_4px_var(--workshop-hot-left),0_0_18px_8px_var(--workshop-ember)]",
+          "shadow-[0_0_0_4px_var(--workshop-hot-left),0_0_8px_4px_var(--workshop-ember)]",
       )}
     >
       <UndoButton disabled={!canUndo} onUndo={onUndo} />
