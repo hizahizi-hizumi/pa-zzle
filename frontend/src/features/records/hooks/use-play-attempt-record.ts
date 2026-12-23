@@ -12,10 +12,8 @@ import {
   abandonPlayAttempt,
   startPlayAttempt,
 } from "@/features/records/play-attempt-storage";
-import {
-  capturePlayContext,
-  type PlayContext,
-} from "@/features/records/play-context";
+import { capturePlayContext } from "@/features/records/play-context";
+import type { PlayContext } from "@/features/records/play-record";
 
 type PlayAttemptSource = Pick<PlayAttempt, "gameId" | "startedAt"> & {
   start: PlayAttemptStart;

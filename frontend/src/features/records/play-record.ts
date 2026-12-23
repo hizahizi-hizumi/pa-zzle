@@ -5,6 +5,13 @@ import {
   isRecordObject,
 } from "@/lib/type-guards";
 
+export type PlayContext = {
+  clientId: string | null;
+  appRevision: string | null;
+  awayMs: number | null;
+  howToPlayMs: number | null;
+};
+
 export type PlayRecord = {
   id: string;
   gameId: string;
