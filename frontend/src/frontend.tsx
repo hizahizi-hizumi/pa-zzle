@@ -11,6 +11,7 @@ import {
   gameFrameEnterCarrier,
   gameFrameLeaveCarrier,
 } from "@/app/shell/game-frame-transit";
+import { PortraitNotice } from "@/app/shell/PortraitNotice";
 import { installScreenTransitions } from "@/app/shell/screen-transitions";
 import {
   zukanPieceEnterCarrier,
@@ -72,6 +73,7 @@ createRoot(root).render(
     <GameCatalogProvider games={gameCatalog}>
       <RouterProvider router={router} />
       <RandomProblemUnavailableDialog />
+      <PortraitNotice />
     </GameCatalogProvider>
   </StrictMode>,
 );
