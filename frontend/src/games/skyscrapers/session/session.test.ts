@@ -70,24 +70,26 @@ const solvingSteps = solution.map(
 describe("inputSkyscrapersSessionHeight", () => {
   const selected = selectSkyscrapersSessionCell(initial, 4);
 
-  const typeCases = [
-    ["空き地に建てる", selected, "building", 2, "built"],
-    ["別の高さに変える", perform(initial, [[4, 1]]), "building", 2, "built"],
-    ["同じ高さで消す", perform(initial, [[4, 2]]), "building", 2, "demolished"],
-    ["メモを書く", selected, "memo", 2, "memo-written"],
+  const built = { cellIndex: 4, type: "built", buildingHeight: 2 };
+  const demolished = { cellIndex: 4, type: "demolished", buildingHeight: 2 };
+  const changeCases = [
+    ["空き地に建てる", selected, "building", 2, built],
+    ["別の高さに変える", perform(initial, [[4, 1]]), "building", 2, built],
+    ["同じ高さで消す", perform(initial, [[4, 2]]), "building", 2, demolished],
+    ["メモを書く", selected, "memo", 2, { cellIndex: 4, type: "memo-written" }],
     [
       "メモを消す",
       perform(initial, [[4, 2]], "memo"),
       "memo",
       2,
-      "memo-erased",
+      { cellIndex: 4, type: "memo-erased" },
     ],
     ["マスを選んでいない", initial, "building", 2, null],
     ["ビルのあるマスのメモ", perform(initial, [[4, 2]]), "memo", 1, null],
   ] as const;
 
-  test.each(typeCases)(
-    "%s 操作の結果の種類を返すこと",
+  test.each(changeCases)(
+    "%s 操作でマスに起きたことを返すこと",
     (_, session, inputMode, height, expected) => {
       const result = inputSkyscrapersSessionHeight(
         session,
@@ -96,7 +98,7 @@ describe("inputSkyscrapersSessionHeight", () => {
         2_000,
       );
 
-      expect(result.type).toBe(expected);
+      expect(result.change).toEqual(expected);
     },
   );
 
@@ -137,7 +139,7 @@ describe("clearSkyscrapersSessionLot", () => {
       2_000,
     );
 
-    expect(result.type).toBe("demolished");
+    expect(result.change?.type).toBe("demolished");
     expect(result.session.puzzleState).toEqual(initial.puzzleState);
   });
 });
@@ -199,33 +201,36 @@ describe("toggleSkyscrapersSessionViewpoint", () => {
 });
 
 describe("undoSkyscrapersSession", () => {
-  test("直前の1手だけを戻して回数を数えること", () => {
-    const before = perform(initial, [[0, 3]]);
+  const before = perform(initial, [[0, 3]]);
+  const played = perform(initial, [[0, 3], [1, 2], { select: 5 }]);
 
+  test("直前の1手だけを戻して回数を数えること", () => {
     const result = undoSkyscrapersSession(perform(before, [[1, 2]]));
 
     expect(result.puzzleState).toEqual(before.puzzleState);
     expect(result.undoCount).toBe(1);
   });
 
-  test("選びを、戻したマスへ移すこと", () => {
-    const session = perform(initial, [[0, 3], [1, 2], { select: 5 }]);
+  const selectionCases = [
+    ["1回", ["undo"], 1],
+    ["続けて2回", ["undo", "undo"], 0],
+  ] as const;
 
-    const results = [
-      undoSkyscrapersSession(session),
-      perform(session, ["undo", "undo"]),
-    ];
+  test.each(selectionCases)(
+    "%s 戻すと、選びを、最後に戻したマスへ移すこと",
+    (_, steps, expected) => {
+      const { selectedCellIndex } = perform(played, steps);
 
-    expect(results.map(({ selectedCellIndex }) => selectedCellIndex)).toEqual([
-      1, 0,
-    ]);
-  });
+      expect(selectedCellIndex).toBe(expected);
+    },
+  );
 
   test("戻す手が無ければ何もしないこと", () => {
     const result = undoSkyscrapersSession(initial);
+    const undoable = canUndoSkyscrapersSession(result);
 
     expect(result).toBe(initial);
-    expect(canUndoSkyscrapersSession(result)).toBe(false);
+    expect(undoable).toBe(false);
   });
 });
 
@@ -234,18 +239,20 @@ describe("restartSkyscrapersSession", () => {
 
   test("ビルとメモと待ったの履歴を消し、開始時刻は保つこと", () => {
     const result = restartSkyscrapersSession(played);
+    const undoable = canUndoSkyscrapersSession(result);
 
     expect(result.puzzleState).toEqual(initial.puzzleState);
-    expect(canUndoSkyscrapersSession(result)).toBe(false);
+    expect(undoable).toBe(false);
     expect(result.startedAt).toBe(1_000);
     expect(result.restartCount).toBe(1);
   });
 
   test("何も無い街では何もせず、回数も数えないこと", () => {
     const result = restartSkyscrapersSession(initial);
+    const restartable = canRestartSkyscrapersSession(initial);
 
     expect(result).toBe(initial);
-    expect(canRestartSkyscrapersSession(initial)).toBe(false);
+    expect(restartable).toBe(false);
   });
 });
 
@@ -324,10 +331,10 @@ describe("countSkyscrapersSessionRetractions", () => {
     expect(result).toBe(expected);
   });
 
-  test("メモの操作を数えないこと", () => {
-    const session = perform(initial, [[0, 1], [1, 1], [0, 1], "undo"], "memo");
+  const memoOnly = perform(initial, [[0, 1], [1, 1], [0, 1], "undo"], "memo");
 
-    const result = countSkyscrapersSessionRetractions(session);
+  test("メモの操作を数えないこと", () => {
+    const result = countSkyscrapersSessionRetractions(memoOnly);
 
     expect(result).toBe(0);
   });

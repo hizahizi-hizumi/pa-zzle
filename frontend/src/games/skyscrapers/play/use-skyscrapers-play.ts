@@ -45,7 +45,7 @@ import {
   inputSkyscrapersSessionHeight,
   restartSkyscrapersSession,
   type SkyscrapersInputMode,
-  type SkyscrapersInputType,
+  type SkyscrapersLotChange,
   type SkyscrapersSession,
   type SkyscrapersSessionInput,
   type SkyscrapersSessionResult,
@@ -55,11 +55,7 @@ import {
 } from "@/games/skyscrapers/session/session";
 
 /** 盤面の反応を操作ごとに流すため、`id` は操作ごとに増やす。 */
-export type SkyscrapersOperation = {
-  id: number;
-  type: SkyscrapersInputType;
-  cellIndex: number;
-};
+export type SkyscrapersOperation = { id: number } & SkyscrapersLotChange;
 
 export type SkyscrapersResult = SkyscrapersSessionResult & {
   workload: SkyscrapersSolveWorkload;
@@ -147,18 +143,17 @@ function operateInPlay(
 function changeLotInPlay(
   current: SkyscrapersPlayState,
   operationId: number,
-  change: (
+  operate: (
     session: SkyscrapersSession,
     inputMode: SkyscrapersInputMode,
   ) => SkyscrapersSessionInput,
 ): SkyscrapersPlayState {
-  const { selectedCellIndex: cellIndex } = current.session;
-  const { session, type } = change(current.session, current.inputMode);
-  return type === null || cellIndex === null
+  const input = operate(current.session, current.inputMode);
+  return input.change === null
     ? current
     : {
-        ...applyPlaySession(current, session),
-        operation: { id: operationId, type, cellIndex },
+        ...applyPlaySession(current, input.session),
+        operation: { id: operationId, ...input.change },
       };
 }
 

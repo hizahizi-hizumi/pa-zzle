@@ -194,47 +194,54 @@ function changeCity(
   };
 }
 
-export type SkyscrapersInputType =
-  | "built"
-  | "demolished"
-  | "memo-written"
-  | "memo-erased";
+/** `buildingHeight` は、建てたビルか消したビルの高さ。 */
+export type SkyscrapersLotChange = { cellIndex: number } & (
+  | { type: "built" | "demolished"; buildingHeight: number }
+  | { type: "memo-written" | "memo-erased" }
+);
 
 export type SkyscrapersSessionInput = {
   session: SkyscrapersSession;
   /** 受け付けなかったら `null`。 */
-  type: SkyscrapersInputType | null;
+  change: SkyscrapersLotChange | null;
 };
 
-function describeChange(
+export function describeSkyscrapersLotChange(
   before: SkyscrapersCity,
   after: SkyscrapersCity,
   cellIndex: number,
-): SkyscrapersInputType {
-  const height = after.heights[cellIndex] ?? null;
-  if (before.heights[cellIndex] !== height) {
-    return height === null ? "demolished" : "built";
+): SkyscrapersLotChange {
+  const heightBefore = before.heights[cellIndex] ?? null;
+  const heightAfter = after.heights[cellIndex] ?? null;
+  if (heightAfter !== null && heightAfter !== heightBefore) {
+    return { cellIndex, type: "built", buildingHeight: heightAfter };
+  }
+  if (heightBefore !== null && heightAfter === null) {
+    return { cellIndex, type: "demolished", buildingHeight: heightBefore };
   }
   const memoCountBefore = before.memos[cellIndex]?.length ?? 0;
   const memoCountAfter = after.memos[cellIndex]?.length ?? 0;
-  return memoCountAfter > memoCountBefore ? "memo-written" : "memo-erased";
+  return {
+    cellIndex,
+    type: memoCountAfter > memoCountBefore ? "memo-written" : "memo-erased",
+  };
 }
 
 function changeSelectedLot(
   session: SkyscrapersSession,
   changedAt: number,
-  change: (city: SkyscrapersCity, cellIndex: number) => SkyscrapersCity,
+  changeCityAt: (city: SkyscrapersCity, cellIndex: number) => SkyscrapersCity,
 ): SkyscrapersSessionInput {
   const { selectedCellIndex: cellIndex, puzzleState } = session;
   if (session.status !== "playing" || cellIndex === null) {
-    return { session, type: null };
+    return { session, change: null };
   }
-  const changed = change(puzzleState, cellIndex);
+  const changed = changeCityAt(puzzleState, cellIndex);
   return changed === puzzleState
-    ? { session, type: null }
+    ? { session, change: null }
     : {
         session: changeCity(session, cellIndex, changed, changedAt),
-        type: describeChange(puzzleState, changed, cellIndex),
+        change: describeSkyscrapersLotChange(puzzleState, changed, cellIndex),
       };
 }
 

@@ -102,7 +102,12 @@ describe("useSkyscrapersPlay", () => {
   });
 
   describe("マスを選んだ街を開き直した場合", () => {
-    const restoredOperation = { id: 3, type: "built", cellIndex: 0 } as const;
+    const restoredOperation = {
+      id: 3,
+      type: "built",
+      cellIndex: 0,
+      buildingHeight: 4,
+    } as const;
     let result: HookResult;
 
     beforeEach(() => {
@@ -116,7 +121,11 @@ describe("useSkyscrapersPlay", () => {
       act(() => result.current.inputHeight(4));
       const { operation, city } = result.current;
 
-      expect(operation).toMatchObject({ type: "built", cellIndex: 5 });
+      expect(operation).toMatchObject({
+        type: "built",
+        cellIndex: 5,
+        buildingHeight: 4,
+      });
       expect(operation?.id).not.toBe(restoredOperation.id);
       expect(city.lots[5]?.height).toBe(4);
     });

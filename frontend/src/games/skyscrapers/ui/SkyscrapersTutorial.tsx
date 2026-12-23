@@ -10,6 +10,7 @@ import {
 import pictogramSvg from "@/games/skyscrapers/assets/pictogram.svg?raw";
 import { SKYSCRAPERS_DISPLAY_NAME } from "@/games/skyscrapers/display-name";
 import type { SkyscrapersOperation } from "@/games/skyscrapers/play/use-skyscrapers-play";
+import { describeSkyscrapersLotChange } from "@/games/skyscrapers/session/session";
 import {
   findSkyscrapersTutorialHint,
   getSkyscrapersTutorialCityView,
@@ -118,11 +119,11 @@ export function SkyscrapersTutorial({
       operationIdRef.current += 1;
       setOperation({
         id: operationIdRef.current,
-        type:
-          next.boardState.city.heights[selectedCellIndex] === null
-            ? "demolished"
-            : "built",
-        cellIndex: selectedCellIndex,
+        ...describeSkyscrapersLotChange(
+          boardState.city,
+          next.boardState.city,
+          selectedCellIndex,
+        ),
       });
     }
   }
