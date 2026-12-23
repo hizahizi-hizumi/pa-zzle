@@ -9,7 +9,6 @@ type ShikakuDraftFrameProps = {
   rectangle: ShikakuRectangle;
 };
 
-/** 引く前の四角の枠。 */
 export function ShikakuDraftFrame({
   board,
   rectangle,

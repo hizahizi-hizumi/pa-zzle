@@ -51,7 +51,7 @@ export function ShikakuCell({
         }
       }}
       onFocus={() => onFocus(cellIndex)}
-      className="relative min-h-0 min-w-0 cursor-crosshair select-none outline-none disabled:cursor-default focus-visible:shadow-[inset_0_0_0_3px_var(--chocolate-draft-line),inset_0_0_0_5px_var(--chocolate-draft-edge)]"
+      className="relative min-h-0 min-w-0 cursor-crosshair select-none outline-none disabled:cursor-default focus-visible:bg-white/40 focus-visible:shadow-[inset_0_0_0_3px_var(--chocolate-draft-edge)]"
     >
       {overlay}
     </button>

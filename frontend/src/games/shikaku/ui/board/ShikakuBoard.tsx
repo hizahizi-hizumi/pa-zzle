@@ -148,27 +148,31 @@ export function ShikakuBoard({
     ),
   );
 
-  const drafting = draft !== null;
-  const reportDrafting = useEffectEvent((active: boolean) => {
-    onDraftingChange?.(
-      active
-        ? () => {
-            pointerDragRef.current = null;
-            setDraft(null);
-          }
-        : null,
-    );
-  });
-  useEffect(() => {
-    if (!drafting) {
-      return;
+  const reportUnmount = useEffectEvent(() => {
+    if (draft) {
+      onDraftingChange?.(null);
     }
-    reportDrafting(true);
-    return () => reportDrafting(false);
-  }, [drafting]);
+  });
+  // 引いている途中で盤面が外れると、終わりを知らせるハンドラが来ない。
+  useEffect(() => () => reportUnmount(), []);
 
   function getCellSide(): number {
     return (boardRef.current?.getBoundingClientRect().width ?? 0) / columns;
+  }
+
+  function beginDraft(cellIndex: number): void {
+    setDraft({
+      startCellIndex: cellIndex,
+      endCellIndex: cellIndex,
+      cellSide: getCellSide(),
+    });
+    onDraftingChange?.(endDraft);
+  }
+
+  function endDraft(): void {
+    pointerDragRef.current = null;
+    setDraft(null);
+    onDraftingChange?.(null);
   }
 
   function resizeDraft(startCellIndex: number, endCellIndex: number): void {
@@ -177,7 +181,7 @@ export function ShikakuBoard({
   }
 
   function finishDraft(startCellIndex: number, endCellIndex: number): void {
-    setDraft(null);
+    endDraft();
     if (startCellIndex !== endCellIndex) {
       onDrawRectangle(
         createShikakuRectangleBetweenCells(board, startCellIndex, endCellIndex),
@@ -195,8 +199,10 @@ export function ShikakuBoard({
     ) {
       return;
     }
-    // 押したマスのボタンへフォーカスを移さず、文字の選択も始めない。
-    event.preventDefault();
+    // 指では、押したマスのボタンへフォーカスを移さず、文字の選択も始めない。マウスでは、引いた後に矢印キーで続けられるよう、フォーカスを移す。
+    if (event.pointerType !== "mouse") {
+      event.preventDefault();
+    }
     event.currentTarget.setPointerCapture?.(event.pointerId);
     const cellIndex = findTracedCellIndex(
       board,
@@ -210,11 +216,7 @@ export function ShikakuBoard({
       cellIndex,
       leftStartCell: false,
     };
-    setDraft({
-      startCellIndex: cellIndex,
-      endCellIndex: cellIndex,
-      cellSide: getCellSide(),
-    });
+    beginDraft(cellIndex);
   }
 
   function handlePointerMove(event: ReactPointerEvent<HTMLDivElement>): void {
@@ -240,7 +242,6 @@ export function ShikakuBoard({
     if (drag?.pointerId !== event.pointerId) {
       return;
     }
-    pointerDragRef.current = null;
     finishDraft(drag.startCellIndex, drag.cellIndex);
     if (!drag.leftStartCell) {
       onRemoveRectangle(drag.startCellIndex);
@@ -249,8 +250,7 @@ export function ShikakuBoard({
 
   function handlePointerCancel(event: ReactPointerEvent<HTMLDivElement>): void {
     if (pointerDragRef.current?.pointerId === event.pointerId) {
-      pointerDragRef.current = null;
-      setDraft(null);
+      endDraft();
     }
   }
 
@@ -289,10 +289,12 @@ export function ShikakuBoard({
       moveFocus(move.rowOffset, move.columnOffset);
     } else if (event.key === SHIKAKU_CANCEL_KEY && draft) {
       event.preventDefault();
-      setDraft(null);
+      endDraft();
     } else if (shikakuRemoveKeys.some((key) => key === event.key)) {
       event.preventDefault();
-      setDraft(null);
+      if (draft) {
+        endDraft();
+      }
       onRemoveRectangle(focusableCellIndex);
     }
   }
@@ -302,11 +304,7 @@ export function ShikakuBoard({
       finishDraft(draft.startCellIndex, cellIndex);
       return;
     }
-    setDraft({
-      startCellIndex: cellIndex,
-      endCellIndex: cellIndex,
-      cellSide: getCellSide(),
-    });
+    beginDraft(cellIndex);
   }
 
   const handleCellElementChange = useCallback(
@@ -325,7 +323,6 @@ export function ShikakuBoard({
       ref={boardRef}
       role="group"
       aria-label={`${SHIKAKU_DISPLAY_NAME}盤面 ${rows}行${columns}列`}
-      data-completed={completed || undefined}
       className={cn(
         "relative isolate size-full select-none [-webkit-touch-callout:none]",
         touchLockCells === undefined ? "touch-none" : "touch-pan-y",

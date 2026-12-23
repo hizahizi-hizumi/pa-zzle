@@ -98,17 +98,22 @@ describe("useShikakuSoundEffects", () => {
       },
     );
 
-    test("四角を消すと、ほどける音を鳴らすこと", () => {
+    const removedCases = [
+      ["包んだ四角を消すと、ほどける音", 0, "unwrapped"],
+      ["赤い四角を消すと、板をなぞる音", null, "traced"],
+    ] as const;
+
+    test.each(removedCases)("%sを鳴らすこと", (_, wrapIndex, expected) => {
       rerender({
         operation: {
           id: 1,
           type: "removed",
-          rectangle: { ...rectangle, wrapIndex: 0 },
+          rectangle: { ...rectangle, wrapIndex },
         },
         progress: "playing",
       });
 
-      expect(listPlayedSounds()).toMatchObject([{ name: "unwrapped" }]);
+      expect(listPlayedSounds()).toMatchObject([{ name: expected }]);
     });
 
     test.each(["undone", "restarted"] as const)(

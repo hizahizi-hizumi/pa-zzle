@@ -14,7 +14,7 @@ type ShikakuDraftProps = {
   cellSide: number;
 };
 
-/** 引く前の四角の枠と、囲んだマスの数の札。周りの数字を隠さないよう、札は数だけにして1マスに収める。始めのマスだけの間は離しても何も引かないので、札を出さない。 */
+/** 周りの数字を隠さないよう、札は数だけにして1マスに収める。 */
 export function ShikakuDraft({
   board,
   rectangle,
@@ -26,13 +26,11 @@ export function ShikakuDraft({
   return (
     <>
       <ShikakuDraftFrame board={board} rectangle={rectangle} />
+      {/* 始めのマスだけの間は離しても何も引かないので、札を出さない。 */}
       {cellCount > 1 && (
-        <ShikakuCountTag
-          count={cellCount}
-          role="status"
-          className="pointer-events-none absolute"
-          style={tag}
-        />
+        <span className="pointer-events-none absolute" style={tag}>
+          <ShikakuCountTag count={cellCount} role="status" />
+        </span>
       )}
     </>
   );

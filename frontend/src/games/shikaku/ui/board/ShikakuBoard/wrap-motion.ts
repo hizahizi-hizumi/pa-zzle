@@ -1,4 +1,5 @@
 import type { ShikakuRectangle } from "@/games/shikaku/puzzle/board";
+import { getSwellScale } from "@/games/shikaku/ui/board/board-geometry";
 
 const WRAP_DURATION_MS = 160;
 const UNWRAP_DURATION_MS = 130;
@@ -34,9 +35,12 @@ export function animateUnwrapping(
   );
 }
 
-export function animateCut(element: Element | null): void {
+export function animateCut(element: HTMLElement | null): void {
   element?.animate?.(
-    [{ transform: "scale(1.04)" }, { transform: "scale(1)" }],
+    [
+      { transform: `scale(${getSwellScale(element)})` },
+      { transform: "scale(1)" },
+    ],
     {
       duration: CUT_DURATION_MS,
       easing: "ease-out",

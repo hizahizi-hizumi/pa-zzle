@@ -1,5 +1,6 @@
 import { type ReactNode, useLayoutEffect, useRef } from "react";
 
+import { getSwellScale } from "@/games/shikaku/ui/board/board-geometry";
 import { MOTION_EASING, playAnimations } from "@/lib/motion";
 
 type ShikakuClearAnimationProps = {
@@ -38,32 +39,47 @@ export function getClearFinishOffsetMs(stepCount: number): number {
 
 // 動きは終わった後に残さない。最後の姿は、完成した盤面の見た目と同じにする。
 const keyframesByPart = {
-  piece: [
-    { transform: "scale(1)" },
-    { transform: "scale(1.04)", offset: CLEAR_STEP_PEAK_OFFSET },
-    { transform: "scale(1)" },
-  ],
-  glint: [
-    { opacity: 0 },
-    { opacity: 0.45, offset: CLEAR_STEP_PEAK_OFFSET },
-    { opacity: 0 },
-  ],
-} as const satisfies Record<string, Keyframe[]>;
+  piece(element) {
+    return [
+      { transform: "scale(1)" },
+      {
+        transform: `scale(${getSwellScale(element)})`,
+        offset: CLEAR_STEP_PEAK_OFFSET,
+      },
+      { transform: "scale(1)" },
+    ];
+  },
+  glint() {
+    return [
+      { opacity: 0 },
+      { opacity: 0.45, offset: CLEAR_STEP_PEAK_OFFSET },
+      { opacity: 0 },
+    ];
+  },
+} as const satisfies Record<string, (element: HTMLElement) => Keyframe[]>;
 
-const boxKeyframes: Keyframe[] = [
-  { transform: "scale(1.1)", opacity: 0 },
-  { transform: "scale(1)", opacity: 1 },
-];
+/** 縁が外から閉じ始める幅。スマートフォンの左右の余白に収める。 */
+const BOX_APPROACH_PX = 5;
+
+function createBoxKeyframes({ offsetWidth }: HTMLElement): Keyframe[] {
+  return [
+    {
+      transform: `scale(${1 + (BOX_APPROACH_PX * 2) / offsetWidth})`,
+      opacity: 0,
+    },
+    { transform: "scale(1)", opacity: 1 },
+  ];
+}
 
 function animateParts(container: HTMLElement): Animation[] {
-  return Object.entries(keyframesByPart).flatMap(([part, keyframes]) =>
+  return Object.entries(keyframesByPart).flatMap(([part, createKeyframes]) =>
     Array.from(
-      container.querySelectorAll(
+      container.querySelectorAll<HTMLElement>(
         `[data-clear-part="${part}"][data-clear-step]`,
       ),
     ).flatMap(
       (element) =>
-        element.animate?.([...keyframes], {
+        element.animate?.(createKeyframes(element), {
           duration: CLEAR_STEP_DURATION_MS,
           delay:
             CLEAR_START_MS +
@@ -96,15 +112,16 @@ export function ShikakuClearAnimation({
         if (!container) {
           return [];
         }
-        const box = container
-          .querySelector('[data-clear-part="box"]')
-          ?.animate?.(boxKeyframes, {
-            duration: CLEAR_FINISH_DURATION_MS,
-            delay: getClearFinishOffsetMs(stepCount),
-            easing: MOTION_EASING.celebrate,
-            fill: "backwards",
-          });
-        return [...animateParts(container), ...(box ? [box] : [])];
+        const box = container.querySelector<HTMLElement>(
+          '[data-clear-part="box"]',
+        );
+        const closing = box?.animate?.(createBoxKeyframes(box), {
+          duration: CLEAR_FINISH_DURATION_MS,
+          delay: getClearFinishOffsetMs(stepCount),
+          easing: MOTION_EASING.celebrate,
+          fill: "backwards",
+        });
+        return [...animateParts(container), ...(closing ? [closing] : [])];
       },
       completion: { type: "after-animations", holdMs: CLEAR_HOLD_MS },
       reducedMotionHoldMs: CLEAR_REDUCED_MOTION_HOLD_MS,

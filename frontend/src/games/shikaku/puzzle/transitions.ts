@@ -59,3 +59,10 @@ export function removeShikakuRectangleAt(
   );
   return remaining.length === rectangles.length ? rectangles : remaining;
 }
+
+export function findRemovedShikakuRectangle(
+  before: readonly ShikakuDrawnRectangle[],
+  after: readonly ShikakuDrawnRectangle[],
+): ShikakuDrawnRectangle | null {
+  return before.find((rectangle) => !after.includes(rectangle)) ?? null;
+}

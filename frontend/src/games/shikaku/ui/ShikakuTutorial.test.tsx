@@ -8,7 +8,10 @@ import {
 } from "@testing-library/react";
 
 import type { TutorialPlayStart } from "@/components/TutorialOverlay";
-import type { ShikakuRectangle } from "@/games/shikaku/puzzle/board";
+import {
+  areSameShikakuRectangles,
+  type ShikakuRectangle,
+} from "@/games/shikaku/puzzle/board";
 import {
   type ShikakuTutorialBoardState,
   type ShikakuTutorialRuleId,
@@ -16,6 +19,10 @@ import {
   shikakuTutorialBoard,
   shikakuTutorialRecap,
 } from "@/games/shikaku/tutorial/tutorial";
+import {
+  getClearFinishOffsetMs,
+  getClearStepPeakMs,
+} from "@/games/shikaku/ui/board/clear/ShikakuClearAnimation";
 import { ShikakuTutorial } from "@/games/shikaku/ui/ShikakuTutorial";
 import {
   completeTutorial,
@@ -25,6 +32,15 @@ import {
   type TutorialMessage,
   type TutorialProgress,
 } from "@/games/tutorial";
+import { playLayeredSound, playSound } from "@/lib/audio/sound-effects";
+
+vi.mock("@/lib/audio/sound-effects", () => ({
+  REPEATED_SOUND_VARIATION: {},
+  defineSoundEffect: (url: string) => ({ url }),
+  playLayeredSound: vi.fn(),
+  playSound: vi.fn(),
+  prepareSoundEffects: vi.fn(),
+}));
 
 type Progress = TutorialProgress<
   ShikakuTutorialRuleId,
@@ -33,7 +49,7 @@ type Progress = TutorialProgress<
 
 type Cell = readonly [row: number, column: number];
 
-const { steps, freePlay, intro } = shikakuTutorial;
+const { steps, freePlay, intro, completion } = shikakuTutorial;
 
 const nextStepDelayMs = 900;
 const violationReactionDelayMs = 500;
@@ -65,8 +81,21 @@ function beginStep(stepNumber: number): Progress {
 }
 
 const freePlayProgress = beginStep(steps.length + 1);
+const remainingRectangles = shikakuTutorial
+  .goal()
+  .rectangles.filter(
+    (rectangle) =>
+      !freePlayProgress.boardState.rectangles.some((drawn) =>
+        areSameShikakuRectangles(drawn, rectangle),
+      ),
+  );
+const lastRectangle = remainingRectangles.at(-1)!;
+const beforeLastMoveProgress = drawAll(
+  freePlayProgress,
+  remainingRectangles.slice(0, -1),
+);
 const completedProgress = completeTutorial(
-  drawAll(freePlayProgress, shikakuTutorial.goal().rectangles),
+  drawAll(beforeLastMoveProgress, [lastRectangle]),
 );
 
 const playStart: TutorialPlayStart = { difficulty: "1", onStart: vi.fn() };
@@ -79,20 +108,29 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  vi.clearAllMocks();
   vi.useRealTimers();
 });
 
 function renderTutorial(progress?: Progress, start?: TutorialPlayStart) {
   const onClose = vi.fn();
-  render(
-    <ShikakuTutorial
-      open
-      playStart={start}
-      initialProgress={progress}
-      onClose={onClose}
-    />,
-  );
-  return onClose;
+  function createElement(open: boolean) {
+    return (
+      <ShikakuTutorial
+        open={open}
+        playStart={start}
+        initialProgress={progress}
+        onClose={onClose}
+      />
+    );
+  }
+  const { rerender } = render(createElement(true));
+  return {
+    onClose,
+    setOpen(open: boolean) {
+      rerender(createElement(open));
+    },
+  };
 }
 
 function wait(ms: number): void {
@@ -114,6 +152,22 @@ function press(cell: Cell): void {
 function draw(start: Cell, end: Cell): void {
   press(start);
   press(end);
+}
+
+function drawRectangle({ top, left, height, width }: ShikakuRectangle): void {
+  draw([top + 1, left + 1], [top + height, left + width]);
+}
+
+function pressButton(name: string): void {
+  fireEvent.click(screen.getByRole("button", { name }));
+}
+
+function getSoundName(url: string): string {
+  return url.match(/([\w-]+)\.flac/)?.[1] ?? "";
+}
+
+function listPlayedSoundNames(): string[] {
+  return vi.mocked(playSound).mock.calls.map(([{ url }]) => getSoundName(url));
 }
 
 function requestHint(): void {
@@ -161,6 +215,117 @@ describe("ShikakuTutorial", () => {
     });
   });
 
+  describe("「はじめる」を押した場合", () => {
+    beforeEach(() => {
+      renderTutorial();
+      pressButton("はじめる");
+      wait(0);
+    });
+
+    test("始めの盤面で、最初の手順の一言と印を見せること", () => {
+      const drawnCells = screen.queryAllByRole("button", { name: /の四角$/ });
+
+      expect(drawnCells).toEqual([]);
+      expect(isMessageShown(steps[0]!.message)).toBe(true);
+      expect(listCuedCells("mark")).toEqual(["1行1列", "2行3列"]);
+    });
+  });
+
+  describe("手順の途中で閉じた場合", () => {
+    let tutorial: ReturnType<typeof renderTutorial>;
+
+    beforeEach(() => {
+      tutorial = renderTutorial(beginStep(3));
+      pressButton("閉じる");
+      tutorial.setOpen(false);
+    });
+
+    test("開き直すと、導入から始まること", () => {
+      tutorial.setOpen(true);
+
+      expect(tutorial.onClose).toHaveBeenCalledOnce();
+      expect(isMessageShown({ headline: intro.purpose, detail: null })).toBe(
+        true,
+      );
+    });
+  });
+
+  describe("引き始めたまま遊び方を開いた場合", () => {
+    beforeEach(() => {
+      renderTutorial(beginStep(1));
+      press([1, 1]);
+      pressButton("遊び方");
+    });
+
+    test("Escape で、引くのをやめずに遊び方だけを閉じること", () => {
+      const howToPlay = screen.getAllByRole("dialog").at(-1)!;
+      fireEvent.keyDown(howToPlay, { key: "Escape" });
+
+      const draft = document.querySelector("[data-draft]");
+
+      expect(howToPlay.isConnected).toBe(false);
+      expect(draft).not.toBeNull();
+    });
+  });
+
+  describe("四角を引いて消した場合", () => {
+    beforeEach(() => {
+      renderTutorial(freePlayProgress);
+      drawRectangle(lastRectangle);
+      const drawnCell = getCell([
+        lastRectangle.top + 1,
+        lastRectangle.left + 1,
+      ]);
+      act(() => drawnCell.focus());
+      fireEvent.keyDown(drawnCell, { key: "Delete" });
+    });
+
+    test("本番と同じ、切って包む音と、ほどける音を鳴らすこと", () => {
+      const layers = vi
+        .mocked(playLayeredSound)
+        .mock.calls.map(([soundLayers]) =>
+          soundLayers.map(({ sound }) => getSoundName(sound.url)),
+        );
+
+      expect(layers).toEqual([["cut", "wrapped"]]);
+      expect(listPlayedSoundNames()).toEqual(["unwrapped"]);
+    });
+  });
+
+  describe("最後の四角を引いた場合", () => {
+    beforeEach(() => {
+      renderTutorial(beforeLastMoveProgress, playStart);
+      drawRectangle(lastRectangle);
+      wait(0);
+    });
+
+    test("本番と同じクリアの音を、光る段と箱の縁に合わせて鳴らすこと", () => {
+      const played = vi
+        .mocked(playSound)
+        .mock.calls.map(([{ url }, options]) => [
+          getSoundName(url),
+          options?.delayMs,
+        ]);
+      const stepCount = played.length - 1;
+
+      expect(stepCount).toBeGreaterThan(1);
+      expect(played).toEqual([
+        ...Array.from({ length: stepCount }, (_, step) => [
+          "clear-step",
+          getClearStepPeakMs(step),
+        ]),
+        ["boxed", getClearFinishOffsetMs(stepCount)],
+      ]);
+    });
+
+    test("クリアの演出を終えると、完成の一言と、遊び始める操作を見せること", () => {
+      const start = screen.queryByRole("button", { name: /を遊ぶ$/ });
+
+      expect(isMessageShown(completion.home)).toBe(true);
+      expect(start).not.toBeNull();
+    });
+  });
+
   describe("最初の手順の場合", () => {
     beforeEach(() => {
       renderTutorial(beginStep(1));
@@ -186,7 +351,7 @@ describe("ShikakuTutorial", () => {
       expect(listCuedCells("recall")).toEqual(["1行1列", "2行3列"]);
       expect(
         isMessageShown({
-          headline: "もう1つの印のマスまでなぞります",
+          headline: "印のマスを押したまま\nもう1つの印のマスまでなぞります",
           detail: null,
         }),
       ).toBe(true);
@@ -456,7 +621,7 @@ describe("ShikakuTutorial", () => {
     let onClose: ReturnType<typeof vi.fn>;
 
     beforeEach(() => {
-      onClose = renderTutorial(completedProgress);
+      ({ onClose } = renderTutorial(completedProgress));
     });
 
     test("プレイに戻る操作で閉じること", () => {

@@ -6,6 +6,7 @@ import type { ShikakuOperation } from "@/games/shikaku/play/use-shikaku-play";
 import type { ShikakuRectangle } from "@/games/shikaku/puzzle/board";
 import {
   drawShikakuRectangle,
+  findRemovedShikakuRectangle,
   removeShikakuRectangleAt,
 } from "@/games/shikaku/puzzle/transitions";
 import type { ShikakuDrawnRectangle } from "@/games/shikaku/puzzle/wrapping";
@@ -72,11 +73,12 @@ export function useTouchableExample(
       apply("drawn", next, next.at(-1) ?? null);
     },
     removeRectangle(cellIndex) {
-      apply(
-        "removed",
-        removeShikakuRectangleAt(example.board, rectangles, cellIndex),
-        null,
+      const next = removeShikakuRectangleAt(
+        example.board,
+        rectangles,
+        cellIndex,
       );
+      apply("removed", next, findRemovedShikakuRectangle(rectangles, next));
     },
     resizeDraft(endCellIndex) {
       playDraftSound();

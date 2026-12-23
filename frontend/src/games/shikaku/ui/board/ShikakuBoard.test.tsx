@@ -269,9 +269,32 @@ describe("ShikakuBoard", () => {
     );
   });
 
+  const focusCases = [
+    ["マウス", "mouse", true],
+    ["指", "touch", false],
+  ] as const;
+
+  test.each(focusCases)(
+    "%sで押すとき、押したマスへフォーカスを移すかを分けること",
+    (_, pointerType, movesFocus) => {
+      renderBoard();
+
+      const notPrevented = fireEvent.pointerDown(getBoardGroup(), {
+        ...touch,
+        ...getCellCenter(8),
+        pointerType,
+        button: 0,
+      });
+
+      expect(notPrevented).toBe(movesFocus);
+    },
+  );
+
   describe("包んだ四角が盤面から消えた場合", () => {
+    const animate = vi.fn<Element["animate"]>();
+
     beforeEach(() => {
-      Element.prototype.animate = vi.fn<Element["animate"]>(
+      Element.prototype.animate = animate.mockImplementation(
         () =>
           ({
             finished: Promise.resolve(),
@@ -294,6 +317,17 @@ describe("ShikakuBoard", () => {
       Reflect.deleteProperty(Element.prototype, "animate");
     });
 
+    test("消えた直後は、包みを端から隠していくこと", () => {
+      const unwrapping = getBoardGroup().querySelectorAll("[data-unwrapping]");
+      const keyframes = animate.mock.lastCall?.[0];
+
+      expect(unwrapping).toHaveLength(1);
+      expect(keyframes).toEqual([
+        { clipPath: "inset(0 0 0 0)" },
+        { clipPath: "inset(0 0 0 100%)" },
+      ]);
+    });
+
     test("包みがほどける動きを終えると、その包みを残さないこと", async () => {
       await waitFor(() => {
         expect(getBoardGroup().querySelector("[data-unwrapping]")).toBeNull();
@@ -306,9 +340,10 @@ describe("ShikakuBoard", () => {
   describe("引くのをやめる手を受け取る場合", () => {
     const onDraftingChange =
       vi.fn<(cancelDraft: (() => void) | null) => void>();
+    let unmount: () => void;
 
     beforeEach(() => {
-      render(
+      const rendered = render(
         <ShikakuBoard
           board={board}
           rectangles={rectangles}
@@ -318,6 +353,7 @@ describe("ShikakuBoard", () => {
           onDraftingChange={onDraftingChange}
         />,
       );
+      unmount = rendered.unmount;
       fireEvent.click(screen.getByRole("button", { name: /^3行3列/ }), {
         detail: 0,
       });
@@ -331,6 +367,12 @@ describe("ShikakuBoard", () => {
 
       expect(cancelDraft).toBeTypeOf("function");
       expect(draft).toBeNull();
+      expect(onDraftingChange).toHaveBeenLastCalledWith(null);
+    });
+
+    test("引いている途中で盤面が外れると、null を受け取ること", () => {
+      unmount();
+
       expect(onDraftingChange).toHaveBeenLastCalledWith(null);
     });
   });

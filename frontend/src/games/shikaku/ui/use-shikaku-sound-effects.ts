@@ -65,7 +65,10 @@ function playOperationSound({ type, rectangle }: ShikakuOperation) {
       );
       return;
     case "removed":
-      playSound(unwrappedSound, { variation });
+      // 赤い四角は包まれていないので、包みの音を鳴らさない。
+      playSound(rectangle?.wrapIndex === null ? tracedSound : unwrappedSound, {
+        variation,
+      });
       return;
     case "undone":
     case "restarted":

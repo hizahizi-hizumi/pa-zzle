@@ -23,9 +23,9 @@ import { SHIKAKU_DISPLAY_NAME } from "@/games/shikaku/display-name";
 import type { ShikakuOperation } from "@/games/shikaku/play/use-shikaku-play";
 import {
   getShikakuCellPosition,
-  listShikakuRectangleCellIndices,
   type ShikakuRectangle,
 } from "@/games/shikaku/puzzle/board";
+import { findRemovedShikakuRectangle } from "@/games/shikaku/puzzle/transitions";
 import {
   findShikakuTutorialHint,
   findShikakuTutorialViolationFixCellIndex,
@@ -48,6 +48,7 @@ import { listShikakuClearSteps } from "@/games/shikaku/ui/board/clear/clear-step
 import { ShikakuClearAnimation } from "@/games/shikaku/ui/board/clear/ShikakuClearAnimation";
 import { SHIKAKU_CANCEL_KEY } from "@/games/shikaku/ui/board/keyboard-input";
 import { ShikakuBoard } from "@/games/shikaku/ui/board/ShikakuBoard";
+import { isWrappedShikakuCell } from "@/games/shikaku/ui/board/wrapped-cell";
 import { ShikakuGround } from "@/games/shikaku/ui/ShikakuGround";
 import { ShikakuHowToPlayDialog } from "@/games/shikaku/ui/ShikakuHowToPlayDialog";
 import { useAlternatingItem } from "@/games/shikaku/ui/ShikakuTutorial/use-alternating-item";
@@ -152,17 +153,15 @@ function listStepCues(step: ShikakuTutorialStep, drafting: boolean): CellCue[] {
   }
 }
 
-function isWrappedCell(
-  { rectangles }: ShikakuTutorialBoardState,
-  cellIndex: number,
+/** 上に開いた遊び方の中のキーを、下の盤面のキーとして受けないために使う。 */
+function isInSameDialog(
+  element: Element | null,
+  target: EventTarget | null,
 ): boolean {
-  return rectangles.some(
-    (rectangle) =>
-      rectangle.wrapIndex !== null &&
-      listShikakuRectangleCellIndices(shikakuTutorialBoard, rectangle).includes(
-        cellIndex,
-      ),
-  );
+  const dialog = element?.closest('[role="dialog"]');
+  const targetDialog =
+    target instanceof Element ? target.closest('[role="dialog"]') : null;
+  return targetDialog === null || targetDialog === dialog;
 }
 
 function renderCues(
@@ -187,7 +186,15 @@ function renderCues(
             ? { kind: "pointer", placement: "center", traceTo }
             : { kind: "mark" })}
           recallId={recallId}
-          ground={isWrappedCell(boardState, cellIndex) ? "light" : "dark"}
+          ground={
+            isWrappedShikakuCell(
+              shikakuTutorialBoard,
+              boardState.rectangles,
+              cellIndex,
+            )
+              ? "light"
+              : "dark"
+          }
         />
       </span>,
     ]),
@@ -215,6 +222,7 @@ export function ShikakuTutorial({
   const [operation, setOperation] = useState<ShikakuOperation | null>(null);
   // 開き直しても同じ知らせとみなされないよう、もう一度始めても数え直さない。
   const operationIdRef = useRef(0);
+  const boardFrameRef = useRef<HTMLDivElement>(null);
   const { boardState, phase } = progress;
   const { stepCount } = listShikakuClearSteps(boardState.rectangles);
   const { playDraftSound } = useShikakuSoundEffects(
@@ -268,7 +276,10 @@ export function ShikakuTutorial({
     }
     // Esc はチュートリアルを閉じる操作でもある。閉じる操作は document で受けられるので、引いている間は先に window で受けて、引くのをやめるのに使う。
     function handleKeyDown(event: KeyboardEvent): void {
-      if (event.key === SHIKAKU_CANCEL_KEY) {
+      if (
+        event.key === SHIKAKU_CANCEL_KEY &&
+        isInSameDialog(boardFrameRef.current, event.target)
+      ) {
         event.preventDefault();
         event.stopPropagation();
         cancelDraft?.();
@@ -338,7 +349,10 @@ export function ShikakuTutorial({
       rectangle:
         action.type === "draw"
           ? (next.boardState.rectangles.at(-1) ?? null)
-          : null,
+          : findRemovedShikakuRectangle(
+              boardState.rectangles,
+              next.boardState.rectangles,
+            ),
     });
     if (next.stepIndex !== progress.stepIndex) {
       setFinishedStep({ progress: next, previous: progress });
@@ -400,7 +414,10 @@ export function ShikakuTutorial({
     onSceneEnd,
   }: TutorialStageBoardIntro) {
     return (
-      <div className="aspect-square w-[min(100cqw,100cqh,28rem)] p-5">
+      <div
+        ref={boardFrameRef}
+        className="aspect-square w-[min(100cqw,100cqh,28rem)] p-5"
+      >
         <ShikakuClearAnimation
           active={phase === "solved"}
           stepCount={stepCount}

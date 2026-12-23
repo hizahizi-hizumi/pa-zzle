@@ -25,6 +25,23 @@ export const CELL_SWITCH_INSET = 0.15;
 /** 盤のまわりの紙と箱の縁の幅。 */
 export const BOARD_RIM_PX = 10;
 
+const swellRatio = 0.04;
+const SWELL_MAX_PX = 8;
+
+/** 弾ませる倍率。盤のまわりの縁を越えないよう、広がりを片側 `SWELL_MAX_PX` までにする。 */
+export function getSwellScale({
+  offsetWidth,
+  offsetHeight,
+}: Pick<HTMLElement, "offsetWidth" | "offsetHeight">): number {
+  return (
+    1 +
+    Math.min(
+      swellRatio,
+      (SWELL_MAX_PX * 2) / Math.max(offsetWidth, offsetHeight),
+    )
+  );
+}
+
 const TOUCH_LOCK_MIN_PX = 44;
 
 /** 数字の無い1マスに収まる、囲んだマスの数の札の一辺。 */

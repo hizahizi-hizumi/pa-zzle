@@ -2,6 +2,7 @@ import { parseShikakuBoard } from "@/games/shikaku/puzzle/board";
 import {
   drawShikakuRectangle,
   drawShikakuRectangles,
+  findRemovedShikakuRectangle,
   removeShikakuRectangleAt,
 } from "@/games/shikaku/puzzle/transitions";
 
@@ -75,4 +76,22 @@ describe("removeShikakuRectangleAt", () => {
 
     expect(result).toBe(rectangles);
   });
+});
+
+describe("findRemovedShikakuRectangle", () => {
+  const cases = [
+    ["四角が消えた", 7, rectangles[1]],
+    ["何も消えていない", 8, null],
+  ] as const;
+
+  test.each(cases)(
+    "%s盤面から、消えた四角を見つけること",
+    (_, cellIndex, expected) => {
+      const after = removeShikakuRectangleAt(board, rectangles, cellIndex);
+
+      const removed = findRemovedShikakuRectangle(rectangles, after);
+
+      expect(removed).toBe(expected);
+    },
+  );
 });

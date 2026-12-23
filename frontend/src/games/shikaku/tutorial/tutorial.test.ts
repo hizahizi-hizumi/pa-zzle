@@ -505,9 +505,14 @@ describe("getShikakuTutorialProgressRatio", () => {
 });
 
 describe("手順の四角", () => {
-  test.each(steps)("数字とマスの数が合っていること", ({ target }) => {
-    const fitting = isShikakuRectangleFitting(shikakuTutorialBoard, target);
+  const cases = steps.map(({ target }, index) => [index + 1, target] as const);
 
-    expect(fitting).toBe(true);
-  });
+  test.each(cases)(
+    "%i番目の手順で、数字とマスの数が合っていること",
+    (_, target) => {
+      const fitting = isShikakuRectangleFitting(shikakuTutorialBoard, target);
+
+      expect(fitting).toBe(true);
+    },
+  );
 });

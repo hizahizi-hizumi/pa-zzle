@@ -1,12 +1,8 @@
 import { HowToPlayExample } from "@/components/HowToPlayExample";
 import { HowToPlayPressHint } from "@/components/HowToPlayPressHint";
 import { HowToPlayVerdict } from "@/components/HowToPlayVerdict";
-import {
-  listShikakuRectangleCellIndices,
-  type ShikakuBoard as ShikakuBoardState,
-} from "@/games/shikaku/puzzle/board";
-import type { ShikakuDrawnRectangle } from "@/games/shikaku/puzzle/wrapping";
 import { ShikakuBoard } from "@/games/shikaku/ui/board/ShikakuBoard";
+import { isWrappedShikakuCell } from "@/games/shikaku/ui/board/wrapped-cell";
 import {
   judgeShikakuExample,
   type ShikakuExampleRule,
@@ -70,20 +66,6 @@ function listTouchLockCells(hint: ShikakuExampleHint): readonly number[] {
   }
 }
 
-function isWrappedCell(
-  { columns }: ShikakuBoardState,
-  rectangles: readonly ShikakuDrawnRectangle[],
-  cellIndex: number,
-): boolean {
-  return rectangles.some(
-    (rectangle) =>
-      rectangle.wrapIndex !== null &&
-      listShikakuRectangleCellIndices({ columns }, rectangle).includes(
-        cellIndex,
-      ),
-  );
-}
-
 export function TouchableExample({ example, rule }: TouchableExampleProps) {
   const {
     rectangles,
@@ -132,7 +114,7 @@ export function TouchableExample({ example, rule }: TouchableExampleProps) {
                         <HowToPlayPressHint
                           key={cellIndex}
                           ground={
-                            isWrappedCell(board, rectangles, cellIndex)
+                            isWrappedShikakuCell(board, rectangles, cellIndex)
                               ? "light"
                               : "dark"
                           }

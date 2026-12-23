@@ -25,6 +25,7 @@ import type {
 import type { ShikakuPooledProblem } from "@/games/shikaku/problem/problem-pool";
 import { selectShikakuProblemForDifficulty } from "@/games/shikaku/problem-selection";
 import type { ShikakuRectangle } from "@/games/shikaku/puzzle/board";
+import { findRemovedShikakuRectangle } from "@/games/shikaku/puzzle/transitions";
 import type { ShikakuDrawnRectangle } from "@/games/shikaku/puzzle/wrapping";
 import {
   calculateShikakuPlayScore,
@@ -119,11 +120,7 @@ function findOperatedRectangle(
     case "drawn":
       return after.puzzleState.at(-1) ?? null;
     case "removed":
-      return (
-        before.puzzleState.find(
-          (rectangle) => !after.puzzleState.includes(rectangle),
-        ) ?? null
-      );
+      return findRemovedShikakuRectangle(before.puzzleState, after.puzzleState);
     case "undone":
     case "restarted":
       return null;
