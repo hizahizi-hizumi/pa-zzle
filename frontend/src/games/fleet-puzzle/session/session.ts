@@ -94,7 +94,8 @@ function listRetractedShipIds({
 
 /** 今の盤面の船を、置くと決めたものとして番号を付ける。前に決めた船が消えていれば、消した船に入れる。 */
 function decideShips(session: FleetPuzzleSession): FleetPuzzleSession {
-  const { problem, puzzleState, nextShipId } = session;
+  const { problem, puzzleState } = session;
+  let { nextShipId } = session;
   const { size, givens } = problem.board;
   const retractedShipIds = listRetractedShipIds(session);
   const decidedShipIds = session.decidedShipIds.map((shipId, cellIndex) =>
@@ -117,7 +118,7 @@ function decideShips(session: FleetPuzzleSession): FleetPuzzleSession {
       .map((connectedIndex) => decidedShipIds[connectedIndex] ?? null)
       .filter((shipId) => shipId !== null)
       .filter((shipId) => !retractedShipIds.includes(shipId));
-    const shipId = joinedShipIds[0] ?? nextShipId;
+    const shipId = joinedShipIds[0] ?? nextShipId++;
     decidedShipIds[cellIndex] = shipId;
     for (const connectedIndex of connected) {
       const connectedShipId = decidedShipIds[connectedIndex] ?? null;
@@ -130,9 +131,7 @@ function decideShips(session: FleetPuzzleSession): FleetPuzzleSession {
     ...session,
     decidedShipIds,
     retractedShipIds,
-    nextShipId: decidedShipIds.includes(nextShipId)
-      ? nextShipId + 1
-      : nextShipId,
+    nextShipId,
   };
 }
 

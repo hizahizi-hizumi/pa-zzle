@@ -74,9 +74,9 @@ describe("isFleetPuzzlePlayRecord", () => {
       false,
     ],
     [
-      "操作より多い船の置き直し",
+      "1本のなぞりで2隻を置いて消した、操作より多い船の置き直し",
       withPayload({ performance: { ...performance, retractedShipCount: 15 } }),
-      false,
+      true,
     ],
     [
       "隠れたマスの無い作業量",
@@ -107,9 +107,10 @@ describe("restoreFleetPuzzleRecordedResult", () => {
     });
 
     test("記録としては読み、結果画面は作り直さないこと", () => {
+      const readable = isFleetPuzzlePlayRecord(olderRecord);
       const restored = restoreFleetPuzzleRecordedResult(olderRecord);
 
-      expect(isFleetPuzzlePlayRecord(olderRecord)).toBe(true);
+      expect(readable).toBe(true);
       expect(restored).toBeNull();
     });
   });

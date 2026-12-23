@@ -64,8 +64,7 @@ function isFleetPuzzlePerformance(
     isNonNegativeInteger(value.restartCount) &&
     isNonNegativeInteger(value.undoCount) &&
     isNonNegativeInteger(value.inputCount) &&
-    // 船を置く操作1回で決まる船は1つまでで、待ったは履歴に残る操作を1回ずつ戻すので、どちらも操作の回数を超えない。
-    value.retractedShipCount <= value.inputCount &&
+    // 待ったは履歴に残る操作を1回ずつ戻すので、操作の回数を超えない。1本のなぞりで2隻以上を置けるので、置き直しには同じ上限が無い。
     value.undoCount <= value.inputCount
   );
 }
