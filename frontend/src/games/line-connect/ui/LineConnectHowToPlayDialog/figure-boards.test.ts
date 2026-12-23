@@ -1,56 +1,50 @@
+import { countLineConnectCells } from "@/games/line-connect/puzzle/board";
+import { isLineConnectSolved } from "@/games/line-connect/puzzle/rules";
+import { createConnectedLineConnectLine } from "@/games/line-connect/puzzle/state";
 import {
-  beginLineConnectStroke,
-  getLineConnectShownLines,
-  traceLineConnectStroke,
-} from "@/games/line-connect/puzzle/drawing";
+  createLineConnectExampleBoard,
+  findLineConnectExampleHintCell,
+} from "@/games/line-connect/ui/LineConnectHowToPlayDialog/example-board";
 import {
-  isLineConnectSolved,
-  listLineConnectLeftoverCells,
-} from "@/games/line-connect/puzzle/rules";
-import {
-  coverageFigures,
-  cutFigures,
-  howToPlayBoard,
+  bastingExamples,
+  connectRuleExample,
+  coverageRuleExamples,
+  crossingRuleExample,
+  drawOperationExample,
+  getLineConnectHowToPlayHintCell,
+  goalFigure,
+  joinOperationExample,
+  redrawOperationExample,
 } from "@/games/line-connect/ui/LineConnectHowToPlayDialog/figure-boards";
 
-describe("coverageFigures", () => {
-  test("完成の例が決まりを全部満たすこと", () => {
+describe("goalFigure", () => {
+  test("線を全部つないだ姿が、決まりを満たした完成になること", () => {
     const solved = isLineConnectSolved(
-      howToPlayBoard,
-      coverageFigures.covered.lines,
+      goalFigure.board,
+      goalFigure.routes.map((route) => createConnectedLineConnectLine(route)),
     );
 
     expect(solved).toBe(true);
   });
-
-  test("余る例が、全部つながってマスだけが余ること", () => {
-    const cells = listLineConnectLeftoverCells(
-      howToPlayBoard,
-      coverageFigures.leftover.lines,
-    );
-
-    expect(cells).toEqual([8, 12]);
-  });
 });
 
-describe("cutFigures", () => {
-  test("通った後の例が、本番の線の切れ方と同じであること", () => {
-    const drawing = beginLineConnectStroke(
-      {
-        lines: cutFigures.before.lines,
-        bastings: [],
-        stroke: null,
-        selectedCell: null,
-      },
-      10,
+describe("例の盤面", () => {
+  test.each([
+    ["つなぐルール", connectRuleExample],
+    ["全部埋めるルール", coverageRuleExamples.uncovered],
+    ["交わらないルール", crossingRuleExample],
+    ["線を引く操作", drawOperationExample],
+    ["線の先どうしをつなぐ操作", joinOperationExample],
+    ["途中から変える操作", redrawOperationExample],
+    ["しつけ糸を引く操作", bastingExamples.draw],
+    ["しつけ糸を線にする操作", bastingExamples.join],
+    ["しつけ糸を消す操作", bastingExamples.remove],
+  ])("%sの例は、触る前に最初の手がかりを盤面の中に出すこと", (_, example) => {
+    const cell = findLineConnectExampleHintCell(
+      createLineConnectExampleBoard(example),
     );
-    const crossing = traceLineConnectStroke(howToPlayBoard, drawing, {
-      from: 10,
-      to: 11,
-      horizontalFirst: true,
-    });
-    const lines = getLineConnectShownLines(howToPlayBoard, crossing.drawing);
 
-    expect(lines).toEqual(cutFigures.after.lines);
+    expect(cell).toBe(getLineConnectHowToPlayHintCell(example.hints[0]!));
+    expect(cell).toBeLessThan(countLineConnectCells(example.board));
   });
 });

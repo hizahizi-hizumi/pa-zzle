@@ -1,79 +1,157 @@
-import type { LineConnectBastings } from "@/games/line-connect/puzzle/basting";
 import {
   type LineConnectBoard,
   parseLineConnectBoard,
 } from "@/games/line-connect/puzzle/board";
-import type { LineConnectHeldHead } from "@/games/line-connect/puzzle/drawing";
-import {
-  createConnectedLineConnectLine,
-  type LineConnectLine,
-  type LineConnectLines,
-} from "@/games/line-connect/puzzle/state";
 
-export const howToPlayBoard: LineConnectBoard = parseLineConnectBoard([
-  "A..A",
-  "B...",
-  "..C.",
-  ".CB.",
-]);
+/** 次に押すマス。`traceTo` は、押すだけでは別の結果になるので、なぞって通るマス。 */
+export type LineConnectHowToPlayHint = number | { traceTo: number };
 
-const route1 = [0, 1, 2, 3];
-const route2 = [4, 5, 6, 7, 11, 15, 14];
-const route3 = [10, 9, 8, 12, 13];
-const line1 = createConnectedLineConnectLine(route1);
-const line2 = createConnectedLineConnectLine(route2);
-const shortLine3 = createConnectedLineConnectLine([10, 9, 13]);
-const emptyLine: LineConnectLine = [[], []];
+/** 盤面を1回なぞる間に通るマス。1マスだけなら、押す操作。 */
+export type LineConnectHowToPlayStroke = readonly number[];
 
-export const goalLines: LineConnectLines = [
-  line1,
-  line2,
-  createConnectedLineConnectLine(route3),
-];
-
-export type LineConnectHowToPlayFigure = {
-  lines: LineConnectLines;
-  bastings?: LineConnectBastings;
-  heldHead?: LineConnectHeldHead;
+export type LineConnectHowToPlayExample = {
+  board: LineConnectBoard;
+  /** まっさらな盤面を、最初の姿にするまでの操作。 */
+  strokes: readonly LineConnectHowToPlayStroke[];
+  hints: readonly LineConnectHowToPlayHint[];
 };
 
-export const connectFigure: LineConnectHowToPlayFigure = {
-  lines: [line1, emptyLine, emptyLine],
-};
+export function getLineConnectHowToPlayHintCell(
+  hint: LineConnectHowToPlayHint,
+): number {
+  return typeof hint === "number" ? hint : hint.traceTo;
+}
 
-export const cutFigures = {
-  before: { lines: [line1, line2, emptyLine] },
-  after: {
-    lines: [
-      line1,
-      [
-        [4, 5, 6, 7],
-        [14, 15],
-      ],
-      [[10, 11], []],
-    ],
-    heldHead: { line: 2, cell: 11 },
-  },
-} as const satisfies Record<string, LineConnectHowToPlayFigure>;
-
-export const coverageFigures = {
-  leftover: { lines: [line1, line2, shortLine3] },
-  covered: { lines: goalLines },
-} as const satisfies Record<string, LineConnectHowToPlayFigure>;
-
-export const drawFigure: LineConnectHowToPlayFigure = {
-  lines: [
-    line1,
-    [
-      [4, 5, 6],
-      [14, 15],
-    ],
-    emptyLine,
+export const goalFigure = {
+  board: parseLineConnectBoard([
+    ".....A",
+    ".BC.D.",
+    "A.....",
+    ".E.DC.",
+    ".E....",
+    ".....B",
+  ]),
+  routes: [
+    [5, 4, 3, 2, 1, 0, 6, 12],
+    [7, 13, 14, 20, 26, 32, 33, 34, 35],
+    [8, 9, 15, 16, 22],
+    [10, 11, 17, 23, 29, 28, 27, 21],
+    [19, 18, 24, 30, 31, 25],
   ],
-  heldHead: { line: 1, cell: 6 },
+} as const satisfies {
+  board: LineConnectBoard;
+  routes: readonly (readonly number[])[];
 };
 
-export const bastingFigure: LineConnectHowToPlayFigure = {
-  lines: [line1, emptyLine, emptyLine],
-  bastings: [[5, 6, 7, 11, 15]],
+const smallBoard = parseLineConnectBoard(["A..", "..A", "B.B"]);
+
+export const connectRuleExample: LineConnectHowToPlayExample = {
+  board: parseLineConnectBoard(["A.B", "..A", ".B."]),
+  strokes: [[0, 3, 4]],
+  hints: [5],
 };
+
+export const coverageRuleExamples = {
+  covered: {
+    board: smallBoard,
+    strokes: [
+      [0, 3, 4, 1, 2, 5],
+      [6, 7, 8],
+    ],
+    hints: [],
+  },
+  // 押すだけでも引き直せるよう、埋める道筋が、始めの線と違うマスへ進む形にする。
+  uncovered: {
+    board: smallBoard,
+    strokes: [
+      [0, 1, 2, 5],
+      [6, 7, 8],
+    ],
+    hints: [0, 3, 4, 1, 2, 5],
+  },
+} as const satisfies Record<string, LineConnectHowToPlayExample>;
+
+export const crossingRuleExample: LineConnectHowToPlayExample = {
+  board: parseLineConnectBoard([".A.", "B.B", ".A."]),
+  strokes: [[3, 4, 5], [1]],
+  hints: [{ traceTo: 4 }, 7],
+};
+
+export const drawOperationExample: LineConnectHowToPlayExample = {
+  board: smallBoard,
+  strokes: [[0]],
+  hints: [1, 4, { traceTo: 1 }],
+};
+
+// 線の先どうしが隣り合うだけの姿から始め、もう1マス進めるとつながる所を見せる。
+export const joinOperationExample: LineConnectHowToPlayExample = {
+  board: smallBoard,
+  strokes: [
+    [5, 4],
+    [0, 3],
+  ],
+  hints: [4],
+};
+
+export const redrawOperationExample: LineConnectHowToPlayExample = {
+  board: smallBoard,
+  strokes: [[0, 1, 2]],
+  hints: [1, 4, 5],
+};
+
+export const bastingExamples = {
+  draw: { board: smallBoard, strokes: [], hints: [1, 4, 3] },
+  join: {
+    board: smallBoard,
+    strokes: [
+      [4, 1, 2],
+      [0, 3],
+    ],
+    hints: [4, 5],
+  },
+  // 引いた直後は選ばれたままなので、2の線をつないで選びを外しておく。
+  remove: {
+    board: smallBoard,
+    strokes: [
+      [1, 4, 3],
+      [6, 7, 8],
+    ],
+    hints: [4, 4],
+  },
+} as const satisfies Record<string, LineConnectHowToPlayExample>;
+
+export type LineConnectHowToPlayFlowStep =
+  | { kind: "trace"; cells: LineConnectHowToPlayStroke }
+  | { kind: "undo" };
+
+export type LineConnectHowToPlayRerouteFlow = {
+  board: LineConnectBoard;
+  strokes: readonly LineConnectHowToPlayStroke[];
+  steps: readonly LineConnectHowToPlayFlowStep[];
+};
+
+const rerouteStart = {
+  board: parseLineConnectBoard(["A.", ".A", "BB"]),
+  strokes: [[0, 1, 3]],
+} as const;
+
+export const rerouteFlows = {
+  same: {
+    ...rerouteStart,
+    steps: [
+      { kind: "trace", cells: [3, 1] },
+      { kind: "trace", cells: [1, 0] },
+    ],
+  },
+  different: {
+    ...rerouteStart,
+    steps: [
+      { kind: "trace", cells: [3, 1] },
+      { kind: "trace", cells: [0, 2, 3] },
+    ],
+  },
+  undo: {
+    ...rerouteStart,
+    steps: [{ kind: "trace", cells: [0, 2, 3] }, { kind: "undo" }],
+  },
+} as const satisfies Record<string, LineConnectHowToPlayRerouteFlow>;

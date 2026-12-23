@@ -1,0 +1,184 @@
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
+import type { ReactElement } from "react";
+
+import { HowToPlayExamplePanel } from "@/components/HowToPlayExamplePanel";
+import {
+  connectRuleExample,
+  coverageRuleExamples,
+  crossingRuleExample,
+  drawOperationExample,
+} from "@/games/line-connect/ui/LineConnectHowToPlayDialog/figure-boards";
+import { TouchableExample } from "@/games/line-connect/ui/LineConnectHowToPlayDialog/TouchableExample";
+import { playSound, type SoundEffect } from "@/lib/audio/sound-effects";
+
+vi.mock("@/lib/audio/sound-effects", () => ({
+  REPEATED_SOUND_VARIATION: {},
+  defineSoundEffect: (url: string) => ({ url }),
+  playLayeredSound: vi.fn(),
+  playSound: vi.fn(),
+  prepareSoundEffects: vi.fn(),
+}));
+
+afterEach(() => {
+  cleanup();
+  vi.mocked(playSound).mockClear();
+});
+
+function renderInPanel(example: ReactElement): void {
+  render(<HowToPlayExamplePanel resettable>{example}</HowToPlayExamplePanel>);
+}
+
+// 見えない判定は読み上げから外れるので、図のアクセシブル名で取得できる。
+function readCaption(): string {
+  let caption = "";
+  screen.getByRole("figure", {
+    name: (name) => {
+      caption = name;
+      return true;
+    },
+  });
+  return caption;
+}
+
+function getBoard(): HTMLElement {
+  return screen.getByRole("group", { name: /盤面 3行3列$/ });
+}
+
+function atCell(cell: number) {
+  return {
+    pointerId: 1,
+    pointerType: "mouse",
+    isPrimary: true,
+    button: 0,
+    clientX: ((cell % 3) + 0.5) * 100,
+    clientY: (Math.floor(cell / 3) + 0.5) * 100,
+  };
+}
+
+function trace(cells: readonly number[]): void {
+  const board = getBoard();
+  vi.spyOn(board, "getBoundingClientRect").mockReturnValue(
+    new DOMRect(0, 0, 300, 300),
+  );
+  fireEvent.pointerDown(board, atCell(cells[0]!));
+  for (const cell of cells.slice(1)) {
+    fireEvent.pointerMove(board, atCell(cell));
+  }
+  fireEvent.pointerUp(board, atCell(cells.at(-1)!));
+}
+
+function getCell(name: RegExp): HTMLElement {
+  return within(getBoard()).getByRole("button", { name });
+}
+
+function getResetButton(): HTMLButtonElement {
+  return screen.getByRole("button", { name: "例を元に戻す" });
+}
+
+function listPlayedSounds(): (string | undefined)[] {
+  return vi
+    .mocked(playSound)
+    .mock.calls.map(([sound]) =>
+      (sound as SoundEffect & { url: string }).url
+        .split("/")
+        .at(-1)
+        ?.replace(/\..*$/, ""),
+    );
+}
+
+describe("TouchableExample", () => {
+  describe("つなぐルールの例の場合", () => {
+    beforeEach(() => {
+      renderInPanel(
+        <TouchableExample example={connectRuleExample} caption="connect" />,
+      );
+    });
+
+    test("触る前は、印の凡例だけを出し、音も元に戻すボタンも出さないこと", () => {
+      expect(readCaption()).toBe("つなげる、通れない");
+      expect(getResetButton().disabled).toBe(true);
+      expect(playSound).not.toHaveBeenCalled();
+    });
+
+    test("違う数字の丸へなぞると、本番と同じ音で弾き、わけを出すこと", () => {
+      trace([4, 7]);
+
+      expect(readCaption()).toBe("通れない・違う数字の丸");
+      expect(listPlayedSounds()).toEqual(["blocked"]);
+    });
+
+    test("同じ数字の丸へなぞると、つながったことを出し、元に戻せること", () => {
+      trace([4, 5]);
+      const connected = readCaption();
+      const played = listPlayedSounds();
+      fireEvent.click(getResetButton());
+
+      expect(connected).toBe("つながった");
+      expect(played).toEqual(["thread-tied"]);
+      expect(readCaption()).toBe("つなげる、通れない");
+    });
+  });
+
+  test("全部埋めるルールの例を埋めると、クリア音を鳴らさずに完成へ変わること", () => {
+    renderInPanel(
+      <TouchableExample
+        example={coverageRuleExamples.uncovered}
+        caption="coverage"
+      />,
+    );
+    const before = readCaption();
+    trace([0, 3, 4, 1, 2, 5]);
+
+    expect([before, readCaption()]).toEqual([
+      "未完成・2マス空いている",
+      "完成",
+    ]);
+    expect(listPlayedSounds().at(-1)).toBe("thread-tied");
+  });
+
+  test("交わらないルールの例で横切ると、切れた線を言うこと", () => {
+    renderInPanel(
+      <TouchableExample example={crossingRuleExample} caption="crossing" />,
+    );
+    const before = readCaption();
+    trace([1, 4, 7]);
+
+    expect([before, readCaption()]).toEqual([
+      "2の線はつながっている",
+      "2の線が切れた",
+    ]);
+  });
+
+  describe("キーボードで操作する場合", () => {
+    beforeEach(() => {
+      renderInPanel(<TouchableExample example={drawOperationExample} />);
+    });
+
+    test("選んだ丸から、矢印キーの向きへ線を延ばすこと", () => {
+      const terminal = getCell(/^1行1列/);
+      terminal.focus();
+      fireEvent.keyDown(terminal, { key: "ArrowRight" });
+
+      expect(getCell(/^1行2列/).getAttribute("aria-label")).toBe(
+        "1行2列 線1 選択中",
+      );
+    });
+
+    test("選びを外すと、矢印キーでマスを移ること", () => {
+      const terminal = getCell(/^1行1列/);
+      terminal.focus();
+      fireEvent.click(terminal);
+      fireEvent.keyDown(terminal, { key: "ArrowRight" });
+
+      expect(document.activeElement?.getAttribute("aria-label")).toBe(
+        "1行2列 空き",
+      );
+    });
+  });
+});

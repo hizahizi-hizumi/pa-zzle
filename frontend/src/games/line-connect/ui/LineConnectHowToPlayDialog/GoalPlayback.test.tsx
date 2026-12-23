@@ -6,24 +6,28 @@ import {
   screen,
 } from "@testing-library/react";
 
-import { goalLines } from "@/games/line-connect/ui/LineConnectHowToPlayDialog/figure-boards";
+import { goalFigure } from "@/games/line-connect/ui/LineConnectHowToPlayDialog/figure-boards";
 import {
   _private,
   GoalPlayback,
 } from "@/games/line-connect/ui/LineConnectHowToPlayDialog/GoalPlayback";
 
-const { GOAL_START_HOLD_MS, GOAL_LINE_INTERVAL_MS } = _private;
+const { GOAL_START_HOLD_MS, GOAL_EXTEND_INTERVAL_MS } = _private;
 
 function countLines(): number {
   return screen
     .getByRole("img", { name: "ゴールの盤面" })
-    .querySelectorAll("[data-line]").length;
+    .querySelectorAll("[data-shown-lines] > [data-line]").length;
 }
 
 function advanceTime(ms: number): void {
   act(() => {
     vi.advanceTimersByTime(ms);
   });
+}
+
+function getReplayButton(): HTMLButtonElement {
+  return screen.getByRole("button", { name: "始まりの盤面から見せ直す" });
 }
 
 describe("GoalPlayback", () => {
@@ -42,24 +46,28 @@ describe("GoalPlayback", () => {
       render(<GoalPlayback />);
     });
 
-    test("間を置いてから、線を1本ずつ引くこと", () => {
+    test("始まりの盤面を見せてから、最初の線を引き始めること", () => {
       const before = countLines();
       advanceTime(GOAL_START_HOLD_MS);
-      advanceTime(GOAL_LINE_INTERVAL_MS);
+      advanceTime(GOAL_EXTEND_INTERVAL_MS);
       const after = countLines();
 
-      expect([before, after]).toEqual([0, 2]);
+      expect([before, after]).toEqual([0, 1]);
     });
 
     test("飛ばすと、全部つないだ姿にして見せ直せるようにすること", () => {
       // 飛ばす面は指とマウスだけで受け、読み上げには出さないので、名前で探す。
       fireEvent.click(screen.getByLabelText("つなぎ終えた姿まで飛ばす"));
-      const replay = screen.getByRole<HTMLButtonElement>("button", {
-        name: "始まりの盤面から見せ直す",
-      });
 
-      expect(countLines()).toBe(goalLines.length);
-      expect(replay.disabled).toBe(false);
+      expect(countLines()).toBe(goalFigure.routes.length);
+      expect(getReplayButton().disabled).toBe(false);
+    });
+
+    test("見せ直すと、始まりの盤面へ戻すこと", () => {
+      fireEvent.click(screen.getByLabelText("つなぎ終えた姿まで飛ばす"));
+      fireEvent.click(getReplayButton());
+
+      expect(countLines()).toBe(0);
     });
   });
 
@@ -73,7 +81,7 @@ describe("GoalPlayback", () => {
       advanceTime(GOAL_START_HOLD_MS);
       const lineCount = countLines();
 
-      expect(lineCount).toBe(goalLines.length);
+      expect(lineCount).toBe(goalFigure.routes.length);
     });
   });
 });

@@ -3,7 +3,8 @@ import { LINE_CONNECT_CLOTH_COLOR } from "@/games/line-connect/ui/board/line-col
 
 type LineConnectClothProps = Pick<LineConnectBoard, "width" | "height">;
 
-const CLOTH_MARGIN = 0.18;
+/** 布の縁が盤面の外へ出る幅。マス幅を 1 とする。 */
+export const LINE_CONNECT_CLOTH_MARGIN = 0.18;
 const HEM_MARGIN = 0.1;
 const HEM_COLOR = "#c9bda3";
 const GRID_COLOR = "#d8cdb6";
@@ -25,10 +26,10 @@ export function LineConnectCloth({ width, height }: LineConnectClothProps) {
   return (
     <>
       <rect
-        x={-CLOTH_MARGIN}
-        y={-CLOTH_MARGIN}
-        width={width + CLOTH_MARGIN * 2}
-        height={height + CLOTH_MARGIN * 2}
+        x={-LINE_CONNECT_CLOTH_MARGIN}
+        y={-LINE_CONNECT_CLOTH_MARGIN}
+        width={width + LINE_CONNECT_CLOTH_MARGIN * 2}
+        height={height + LINE_CONNECT_CLOTH_MARGIN * 2}
         rx={0.12}
         fill={LINE_CONNECT_CLOTH_COLOR}
       />

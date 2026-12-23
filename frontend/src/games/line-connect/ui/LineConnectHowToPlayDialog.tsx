@@ -21,14 +21,18 @@ import {
   LINE_CONNECT_SPEED_ZERO_SCORE_RATIO,
 } from "@/games/line-connect/score";
 import {
-  bastingFigure,
-  connectFigure,
-  coverageFigures,
-  cutFigures,
-  drawFigure,
+  bastingExamples,
+  connectRuleExample,
+  coverageRuleExamples,
+  crossingRuleExample,
+  drawOperationExample,
+  joinOperationExample,
+  redrawOperationExample,
+  rerouteFlows,
 } from "@/games/line-connect/ui/LineConnectHowToPlayDialog/figure-boards";
 import { GoalPlayback } from "@/games/line-connect/ui/LineConnectHowToPlayDialog/GoalPlayback";
-import { HowToPlayFigure } from "@/games/line-connect/ui/LineConnectHowToPlayDialog/HowToPlayFigure";
+import { RerouteExamples } from "@/games/line-connect/ui/LineConnectHowToPlayDialog/RerouteExamples";
+import { TouchableExample } from "@/games/line-connect/ui/LineConnectHowToPlayDialog/TouchableExample";
 import { LINE_CONNECT_REROUTE_LABEL } from "@/games/line-connect/ui/score-vocabulary";
 import {
   PLAY_OPERATION_LABELS,
@@ -50,11 +54,11 @@ function ignoreFigurePress() {}
 const menuOperations: readonly HowToPlayMenuOperation[] = [
   {
     item: playMenuOperationItems.restart,
-    text: `線を/全部消して/最初の盤面に/戻します。/時間・${LINE_CONNECT_REROUTE_LABEL}・/「${undo}」の回数は/そのままです。`,
+    text: `時間・${LINE_CONNECT_REROUTE_LABEL}・/「${undo}」の回数は/そのままで/最初の盤面に/戻します。`,
   },
   {
     item: playMenuOperationItems.replay,
-    text: `同じ問題を/最初から/やり直します。/時間・${LINE_CONNECT_REROUTE_LABEL}・/「${undo}」の回数も/0に/戻ります。`,
+    text: `時間・${LINE_CONNECT_REROUTE_LABEL}・/「${undo}」の回数も/0に戻して/同じ問題を/最初からやり直します。`,
   },
   {
     item: playMenuOperationItems.startNewProblem,
@@ -66,12 +70,12 @@ const keyboardKeys: readonly HowToPlayKey[] = [
   {
     keys: ["↑", "↓", "←", "→"],
     description:
-      "マスを/選びます。/線や/しつけ糸を/選んでいる間は、/その向きへ/1マス/延ばします。",
+      "マスを/移ります。/丸か線を/選んでいる間は/その向きへ/1マス/延ばします。/来た向きなら/縮めます。",
   },
   {
     keys: ["Enter", "Space"],
     description:
-      "丸か線、/しつけ糸、/しつけ糸を/引き始める/空いたマスを/選びます。/もう一度押すと/選ぶのを/やめます。",
+      "移ったマスを/押して/選びます。/もう一度押すと/選ぶのを/やめます。",
   },
 ];
 
@@ -80,9 +84,14 @@ const scoreItems = Object.entries(LINE_CONNECT_SCORE_MAXIMUMS) as [
   number,
 ][];
 
+const accuracyZeroReroutes = Math.ceil(
+  LINE_CONNECT_SCORE_MAXIMUMS.accuracy / LINE_CONNECT_REROUTE_PENALTY,
+);
+
+// 一文は、すぐ下の数えるものの行（1回ごとの減点）と同じことを言わず、どこで0点になるかを言う。
 const scoreLeads = {
   speed: `問題ごとの/基準時間以内なら/満点です。/超えると/下がります。/基準時間の/${LINE_CONNECT_SPEED_ZERO_SCORE_RATIO}倍で/0点です。`,
-  accuracy: `${LINE_CONNECT_SCORE_MAXIMUMS.accuracy}点から/${LINE_CONNECT_REROUTE_LABEL}の分を/引きます。`,
+  accuracy: `${LINE_CONNECT_REROUTE_LABEL}/${accuracyZeroReroutes}回で/0点です。`,
 } as const satisfies Record<keyof typeof LINE_CONNECT_SCORE_MAXIMUMS, string>;
 
 function renderScoreRows(item: keyof typeof LINE_CONNECT_SCORE_MAXIMUMS) {
@@ -90,7 +99,7 @@ function renderScoreRows(item: keyof typeof LINE_CONNECT_SCORE_MAXIMUMS) {
     return (
       <HowToPlayScoreRow
         measure="基準時間"
-        text="マスや線が/多い問題ほど/長くなります。/先を/読む所が/多い問題も/長くなります。"
+        text="マス・線・/先を読む所が/多い問題ほど/長くなります。"
       />
     );
   }
@@ -99,7 +108,19 @@ function renderScoreRows(item: keyof typeof LINE_CONNECT_SCORE_MAXIMUMS) {
       <HowToPlayScoreRow
         measure={LINE_CONNECT_REROUTE_LABEL}
         deduction={`1回 −${LINE_CONNECT_REROUTE_PENALTY}点`}
-        text="つなぎ終えた線を/別の道筋で/つなぎ直すと/1回です。/つなぎ終える前に/変えた線は/数えません。"
+        text="つなぎ終えた線を/別の道筋で/つなぎ直すと/1本につき/1回です。/つなぎ終える前なら/何度変えても/数えません。"
+        figure={
+          <RerouteExamples
+            examples={[
+              { flow: rerouteFlows.same, caption: "同じ道筋でつなぎ直す" },
+              { flow: rerouteFlows.different, caption: "別の道筋でつなぎ直す" },
+              {
+                flow: rerouteFlows.undo,
+                caption: `別の道筋で/つないでから/「${undo}」で戻す`,
+              },
+            ]}
+          />
+        }
       />
       <HowToPlayScoreRow
         measure={`「${undo}」・/「${restart}」`}
@@ -126,39 +147,37 @@ export function LineConnectHowToPlayDialog({
         <>
           <HowToPlayRule
             text="同じ数字の/丸どうしを/線でつなぎます。"
-            note="線は/縦と横に/進みます。/ほかの数字の/丸の上は/通れません。"
             arrangement="stacked"
-            resettable={false}
-            examples={<HowToPlayFigure figure={connectFigure} />}
+            examples={
+              <TouchableExample
+                example={connectRuleExample}
+                caption="connect"
+              />
+            }
           />
           <HowToPlayRule
-            text="線は/交わりません。"
-            note="ほかの線の上を/通ると/通られた線が/そこで/切れて/丸につながる側が/残ります。"
-            resettable={false}
+            text="丸を/全部つないで/すべてのマスを/線で埋めると/完成です。"
             examples={
               <>
-                <HowToPlayFigure figure={cutFigures.before} caption="通る前" />
-                <HowToPlayFigure
-                  figure={cutFigures.after}
-                  caption="2の線が切れた"
+                <TouchableExample
+                  example={coverageRuleExamples.covered}
+                  caption="coverage"
+                />
+                <TouchableExample
+                  example={coverageRuleExamples.uncovered}
+                  caption="coverage"
                 />
               </>
             }
           />
           <HowToPlayRule
-            text="全部つないで/すべてのマスを/埋めると/完成です。"
-            resettable={false}
+            text="線どうしは/交わりません。/なぞって/横切ると/横切られた線が/切れます。"
+            arrangement="stacked"
             examples={
-              <>
-                <HowToPlayFigure
-                  figure={coverageFigures.leftover}
-                  caption="マスが余っている"
-                />
-                <HowToPlayFigure
-                  figure={coverageFigures.covered}
-                  caption="完成"
-                />
-              </>
+              <TouchableExample
+                example={crossingRuleExample}
+                caption="crossing"
+              />
             }
           />
         </>
@@ -169,21 +188,60 @@ export function LineConnectHowToPlayDialog({
             <li>
               <HowToPlayRule
                 headingLevel={4}
-                text="丸か/引いた線の/途中から/なぞって/線を/引きます。/両方の丸から/引けます。"
-                note="同じ数字の/線どうしが/触れると/つながります。/来た道を/なぞって戻ると/線が/縮みます。/丸か線を押して/選んでから/隣のマスを/押しても/1マス/延びます。"
+                text="丸から/縦か横に/なぞって/線を引きます。/来た道を/なぞって戻ると/線が縮みます。"
+                note="なぞらずに/隣のマスを/1つずつ/押しても/引けます。"
                 arrangement="stacked"
-                resettable={false}
-                examples={<HowToPlayFigure figure={drawFigure} />}
+                examples={<TouchableExample example={drawOperationExample} />}
               />
             </li>
             <li>
               <HowToPlayRule
                 headingLevel={4}
-                text="空いたマスから/なぞると、/どの数字の線か/決めていない/しつけ糸を/引けます。"
-                note="丸か/引いた線の先と/つなげると、/その数字の/線になります。/押して選び、/もう一度押すと/外れます。/マスを/埋めたことには/なりません。"
+                text="両方の丸から/引けます。/線の先を/もう一方の線の先まで/進めると/つながります。"
                 arrangement="stacked"
-                resettable={false}
-                examples={<HowToPlayFigure figure={bastingFigure} />}
+                examples={<TouchableExample example={joinOperationExample} />}
+              />
+            </li>
+            <li>
+              <HowToPlayRule
+                headingLevel={4}
+                text="引いた線の途中から/なぞると/そこから先の道筋を/変えられます。"
+                arrangement="stacked"
+                examples={<TouchableExample example={redrawOperationExample} />}
+              />
+            </li>
+          </HowToPlaySection>
+          <HowToPlaySection title="しつけ糸">
+            <li>
+              <HowToPlayRule
+                headingLevel={4}
+                text="空いたマスから/なぞると/しつけ糸を/引けます。/数字を/決めずに/道筋を/試せる糸です。"
+                note="マスを/埋めたことには/なりません。/線のあるマスは/通れません。/点にも/関係しません。"
+                arrangement="stacked"
+                examples={
+                  <TouchableExample
+                    example={bastingExamples.draw}
+                    touchScrollLock="board"
+                  />
+                }
+              />
+            </li>
+            <li>
+              <HowToPlayRule
+                headingLevel={4}
+                text="線の先と/しつけ糸の端を/つなぐと/しつけ糸が/その数字の線に/なります。"
+                note="端で/離さずに/通り抜けると/しつけ糸は/通ったマスで/切れます。"
+                arrangement="stacked"
+                examples={<TouchableExample example={bastingExamples.join} />}
+              />
+            </li>
+            <li>
+              <HowToPlayRule
+                headingLevel={4}
+                text="しつけ糸を/押すと/選べます。/もう一度押すと/しつけ糸が/消えます。"
+                note="引いた直後は/選ばれているので/1回押すと/消えます。"
+                arrangement="stacked"
+                examples={<TouchableExample example={bastingExamples.remove} />}
               />
             </li>
           </HowToPlaySection>

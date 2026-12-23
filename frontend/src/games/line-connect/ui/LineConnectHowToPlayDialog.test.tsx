@@ -12,6 +12,7 @@ import {
   LINE_CONNECT_SCORE_MAXIMUMS,
 } from "@/games/line-connect/score";
 import { LineConnectHowToPlayDialog } from "@/games/line-connect/ui/LineConnectHowToPlayDialog";
+import { PLAY_OPERATION_LABELS } from "@/games/play-vocabulary";
 
 function getDialog(): HTMLElement {
   return screen.getByRole("dialog", {
@@ -25,6 +26,12 @@ function openTab(name: string): HTMLElement {
     ctrlKey: false,
   });
   return within(getDialog()).getByRole("tabpanel", { name });
+}
+
+function listHeadings(panel: HTMLElement, level: number): (string | null)[] {
+  return within(panel)
+    .getAllByRole("heading", { level })
+    .map((heading) => heading.textContent);
 }
 
 afterEach(cleanup);
@@ -43,33 +50,77 @@ describe("LineConnectHowToPlayDialog", () => {
     );
   });
 
-  test("つなぐこと・交わらないこと・全部埋めることの順に言うこと", () => {
-    const rules = within(getDialog())
-      .getAllByRole("heading", { level: 3 })
-      .slice(0, 3)
-      .map((heading) => heading.textContent);
-
-    expect(rules).toEqual([
-      "同じ数字の丸どうしを線でつなぎます。",
-      "線は交わりません。",
-      "全部つないですべてのマスを埋めると完成です。",
-    ]);
-  });
-
-  test("採点のタブで、満点と引き直しの減点を今の採点規則どおりに言うこと", () => {
-    const panel = openTab("採点");
-    const text = panel.textContent;
-
-    expect(text).toContain(`速さ ${LINE_CONNECT_SCORE_MAXIMUMS.speed}点`);
-    expect(text).toContain(`正確さ ${LINE_CONNECT_SCORE_MAXIMUMS.accuracy}点`);
-    expect(text).toContain(`1回 −${LINE_CONNECT_REROUTE_PENALTY}点`);
-  });
-
   test("チュートリアルを開けること", () => {
     fireEvent.click(
       within(getDialog()).getByRole("button", { name: /チュートリアル/ }),
     );
 
     expect(onOpenTutorial).toHaveBeenCalledOnce();
+  });
+
+  test("ルールのタブに、つなぐ・全部埋める・交わらないの順に並べること", () => {
+    const rules = listHeadings(openTab("ルール"), 3);
+
+    expect(rules).toEqual([
+      "同じ数字の丸どうしを線でつなぎます。",
+      "丸を全部つないですべてのマスを線で埋めると完成です。",
+      "線どうしは交わりません。なぞって横切ると横切られた線が切れます。",
+    ]);
+  });
+
+  test("ルールの例に、本番の判定から求めた言葉を添えること", () => {
+    const panel = openTab("ルール");
+
+    const names: string[] = [];
+    within(panel).getAllByRole("figure", {
+      name: (name) => {
+        names.push(name);
+        return true;
+      },
+    });
+
+    expect(names).toEqual([
+      "つなげる、通れない",
+      "完成",
+      "未完成・2マス空いている",
+      "2の線はつながっている",
+    ]);
+  });
+
+  test("操作のタブで、しつけ糸をほかの引き方と別のまとまりにすること", () => {
+    const titles = listHeadings(openTab("操作"), 3);
+
+    expect(titles).toEqual(["引き方", "しつけ糸", "やり直し", "キーボード"]);
+  });
+
+  test("採点のタブで、満点・減点・0点になる回数を、今の採点規則どおりに言うこと", () => {
+    const panel = openTab("採点");
+
+    expect(listHeadings(panel, 3)).toEqual([
+      `速さ ${LINE_CONNECT_SCORE_MAXIMUMS.speed}点`,
+      `正確さ ${LINE_CONNECT_SCORE_MAXIMUMS.accuracy}点`,
+    ]);
+    expect(panel.textContent).toContain(
+      `1回 −${LINE_CONNECT_REROUTE_PENALTY}点`,
+    );
+    expect(panel.textContent).toContain(
+      `引き直し${Math.ceil(
+        LINE_CONNECT_SCORE_MAXIMUMS.accuracy / LINE_CONNECT_REROUTE_PENALTY,
+      )}回で0点です。`,
+    );
+  });
+
+  test("採点のタブの引き直しの図に、本番の数え方で数えた回数を添えること", () => {
+    const panel = openTab("採点");
+
+    const captions = within(panel)
+      .getAllByRole("figure")
+      .map((figure) => figure.querySelector("figcaption")?.textContent);
+
+    expect(captions).toEqual([
+      "同じ道筋でつなぎ直す → 引き直し 0回",
+      "別の道筋でつなぎ直す → 引き直し 1回",
+      `別の道筋でつないでから「${PLAY_OPERATION_LABELS.undo}」で戻す → 引き直し 1回`,
+    ]);
   });
 });
