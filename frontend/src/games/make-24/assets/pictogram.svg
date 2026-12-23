@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="メイク24">
+  <path fill="var(--game-pictogram-soft)" d="M22 24H42L50 50H14ZM78 24H98L106 50H70Z"/>
+  <path fill="var(--game-pictogram-strong)" d="M57 28H63V35H70V41H63V48H57V41H50V35H57Z"/>
+  <path fill="var(--game-pictogram-strong)" d="M34 62H86L102 100H18Z"/>
+</svg>
