@@ -19,9 +19,19 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  quality-gate:
+  verify-part:
+    name: verify (${{ matrix.part }})
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        # テストを分ける数を変えるときは、すべての番号を並べる。
+        part:
+          - static
+          - test 1/3
+          - test 2/3
+          - test 3/3
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
@@ -43,4 +53,16 @@ jobs:
         run: bun install --frozen-lockfile
 
       - name: Verify repository quality
-        run: ./scripts/verify.sh
+        run: ./scripts/verify.sh ${{ matrix.part }}
+
+  quality-gate:
+    needs: verify-part
+    # 枠が落ちたときに skipped になると必須チェックを通過するので、必ず走らせて結果を見る。
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require every part to pass
+        env:
+          RESULT: ${{ needs.verify-part.result }}
+        run: test "$RESULT" = success
