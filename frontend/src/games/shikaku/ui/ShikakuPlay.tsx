@@ -23,6 +23,7 @@ import { ShikakuBoard } from "@/games/shikaku/ui/board/ShikakuBoard";
 import { ShikakuResultScreen } from "@/games/shikaku/ui/result/ShikakuResultScreen";
 import { ShikakuGround } from "@/games/shikaku/ui/ShikakuGround";
 import { ShikakuStatusAnnouncement } from "@/games/shikaku/ui/ShikakuPlay/ShikakuStatusAnnouncement";
+import { useShikakuSoundEffects } from "@/games/shikaku/ui/use-shikaku-sound-effects";
 
 type ShikakuPlayProps = GamePlayScreenProps<ShikakuDifficulty, ShikakuResult> &
   RestartableGamePlayScreenProps &
@@ -59,6 +60,11 @@ export function ShikakuPlay({
   renderSettingsDialog,
 }: ShikakuPlayProps) {
   const { stepCount } = listShikakuClearSteps(rectangles);
+  const { playDraftSound } = useShikakuSoundEffects(
+    operation,
+    progress,
+    stepCount,
+  );
 
   return (
     <GamePlayFrame
@@ -108,6 +114,7 @@ export function ShikakuPlay({
               completed={progress !== "playing"}
               onDrawRectangle={onDrawRectangle}
               onRemoveRectangle={onRemoveRectangle}
+              onDraftResize={playDraftSound}
             />
           </ShikakuClearAnimation>
         </div>

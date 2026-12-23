@@ -1,4 +1,4 @@
-import { type ReactNode, useCallback, useState } from "react";
+import { type ReactNode, useCallback, useRef, useState } from "react";
 
 import { TutorialCrossFadeIntroScene } from "@/components/TutorialCrossFadeIntroScene";
 import { TutorialCue } from "@/components/TutorialCue";
@@ -8,8 +8,10 @@ import {
   type TutorialPlayStart,
   type TutorialStageBoardIntro,
 } from "@/components/TutorialOverlay";
+import type { GameProgress } from "@/games/play";
 import pictogramSvg from "@/games/shikaku/assets/pictogram.svg?raw";
 import { SHIKAKU_DISPLAY_NAME } from "@/games/shikaku/display-name";
+import type { ShikakuOperation } from "@/games/shikaku/play/use-shikaku-play";
 import type { ShikakuRectangle } from "@/games/shikaku/puzzle/board";
 import {
   getShikakuTutorialProgressRatio,
@@ -25,6 +27,7 @@ import { ShikakuClearAnimation } from "@/games/shikaku/ui/board/clear/ShikakuCle
 import { ShikakuBoard } from "@/games/shikaku/ui/board/ShikakuBoard";
 import { ShikakuGround } from "@/games/shikaku/ui/ShikakuGround";
 import { ShikakuHowToPlayDialog } from "@/games/shikaku/ui/ShikakuHowToPlayDialog";
+import { useShikakuSoundEffects } from "@/games/shikaku/ui/use-shikaku-sound-effects";
 import {
   completeTutorial,
   finishTutorialIntro,
@@ -32,6 +35,7 @@ import {
   getTutorialMessage,
   performTutorialAction,
   startTutorial,
+  type TutorialPhase,
   type TutorialProgress,
 } from "@/games/tutorial";
 
@@ -48,6 +52,13 @@ type ShikakuTutorialProps = {
 };
 
 const { rectangles: goalRectangles } = shikakuTutorial.goal();
+
+const soundProgressByPhase = {
+  intro: "playing",
+  playing: "playing",
+  solved: "clearing",
+  completed: "result",
+} as const satisfies Record<TutorialPhase, GameProgress>;
 
 function renderCornerCues({
   top,
@@ -82,7 +93,14 @@ export function ShikakuTutorial({
     () => initialProgress ?? startTutorial(shikakuTutorial),
   );
   const { boardState, phase } = progress;
+  const [operation, setOperation] = useState<ShikakuOperation | null>(null);
+  const operationIdRef = useRef(0);
   const { stepCount } = listShikakuClearSteps(boardState.rectangles);
+  const { playDraftSound } = useShikakuSoundEffects(
+    operation,
+    soundProgressByPhase[phase],
+    stepCount,
+  );
   const step =
     phase === "playing"
       ? getCurrentTutorialStep(shikakuTutorial, progress)
@@ -97,6 +115,15 @@ export function ShikakuTutorial({
     if (next === progress) {
       return;
     }
+    operationIdRef.current += 1;
+    setOperation({
+      id: operationIdRef.current,
+      type: action.type === "draw" ? "drawn" : "removed",
+      rectangle:
+        action.type === "draw"
+          ? (next.boardState.rectangles.at(-1) ?? null)
+          : null,
+    });
     setProgress(next);
   }
 
@@ -156,6 +183,7 @@ export function ShikakuTutorial({
                 onRemoveRectangle={(cellIndex) =>
                   perform({ type: "remove", cellIndex })
                 }
+                onDraftResize={playDraftSound}
               />
             )}
           </TutorialCrossFadeIntroScene>
