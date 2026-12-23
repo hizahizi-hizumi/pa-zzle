@@ -1,9 +1,10 @@
+import { findLineConnectBastingAt } from "@/games/line-connect/puzzle/basting";
 import {
   findLineConnectTerminalLine,
   getLineConnectCellPosition,
   type LineConnectBoard,
 } from "@/games/line-connect/puzzle/board";
-import type { LineConnectLines } from "@/games/line-connect/puzzle/state";
+import type { LineConnectThreads } from "@/games/line-connect/puzzle/drawing";
 import { findLineConnectLineAt } from "@/games/line-connect/puzzle/transitions";
 
 export function describeLineConnectCellPosition(
@@ -16,7 +17,7 @@ export function describeLineConnectCellPosition(
 
 function describeContent(
   board: LineConnectBoard,
-  lines: LineConnectLines,
+  { lines, bastings }: LineConnectThreads,
   cell: number,
 ): string {
   const terminalLine = findLineConnectTerminalLine(board, cell);
@@ -24,18 +25,23 @@ function describeContent(
     return `丸${terminalLine + 1}`;
   }
   const line = findLineConnectLineAt(board, lines, cell);
-  return line === null ? "空き" : `線${line + 1}`;
+  if (line !== null) {
+    return `線${line + 1}`;
+  }
+  return findLineConnectBastingAt(bastings, cell) === null
+    ? "空き"
+    : "しつけ糸";
 }
 
 export function getLineConnectCellName(
   board: LineConnectBoard,
-  lines: LineConnectLines,
+  threads: LineConnectThreads,
   cell: number,
   held: boolean,
 ): string {
   return [
     describeLineConnectCellPosition(board, cell),
-    describeContent(board, lines, cell),
+    describeContent(board, threads, cell),
     ...(held ? ["選択中"] : []),
   ].join(" ");
 }

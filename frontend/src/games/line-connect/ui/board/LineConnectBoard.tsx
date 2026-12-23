@@ -19,6 +19,7 @@ import {
 import {
   findLineConnectHeldHead,
   findLineConnectStrokeGoal,
+  getLineConnectShownBastings,
   getLineConnectShownLines,
   type LineConnectDrawing,
 } from "@/games/line-connect/puzzle/drawing";
@@ -78,6 +79,7 @@ export function LineConnectBoard({
   const figureRef = useRef<SVGSVGElement>(null);
   const dragRef = useRef<FingerDrag | null>(null);
   const lines = getLineConnectShownLines(board, drawing);
+  const bastings = getLineConnectShownBastings(board, drawing);
   const heldHead = findLineConnectHeldHead(board, drawing);
   const [focusedCell, setFocusedCell] = useState(board.pairs[0]![0]);
 
@@ -211,6 +213,7 @@ export function LineConnectBoard({
         ref={figureRef}
         board={board}
         lines={lines}
+        bastings={bastings}
         suspendedLines={drawing.lines.map((path, line) =>
           path === lines[line] ? [[], []] : path,
         )}
@@ -232,7 +235,7 @@ export function LineConnectBoard({
             cell={cell}
             name={getLineConnectCellName(
               board,
-              lines,
+              { lines, bastings },
               cell,
               cell === heldHead?.cell,
             )}

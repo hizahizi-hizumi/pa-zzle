@@ -46,7 +46,7 @@ function begin(
 ): LineConnectSession {
   const [pressed, ...rest] = cells;
   return traceLineConnectSessionStroke(
-    beginLineConnectSessionStroke(session, pressed!, operatedAt).session,
+    beginLineConnectSessionStroke(session, pressed!),
     rest.map((to, index) => ({
       from: cells[index]!,
       to,
@@ -62,7 +62,7 @@ function draw(
 ): LineConnectSession {
   return paths.reduce(
     (current, path) =>
-      endLineConnectSessionStroke(begin(current, path), operatedAt),
+      endLineConnectSessionStroke(begin(current, path), operatedAt).session,
     session,
   );
 }
@@ -80,6 +80,7 @@ describe("createLineConnectSession", () => {
           [[], []],
           [[], []],
         ],
+        bastings: [],
         stroke: null,
         selectedCell: null,
       },
@@ -99,8 +100,18 @@ describe("endLineConnectSessionStroke", () => {
     const session = draw(initial, [0, 5, 10, 15]);
 
     expect(session.puzzleState.lines[0]).toEqual([[0, 5, 10, 15], []]);
-    expect(session.history).toEqual([initial.puzzleState.lines]);
+    expect(session.history).toEqual([
+      { lines: initial.puzzleState.lines, bastings: [] },
+    ]);
     expect(session.inputCount).toBe(1);
+  });
+
+  test("しつけ糸だけを引いた操作は、待ったの1回分に残し、線が変わった操作には数えないこと", () => {
+    const session = draw(initial, [6, 7, 8]);
+
+    expect(session.puzzleState.bastings).toEqual([[6, 7, 8]]);
+    expect(session.history).toHaveLength(1);
+    expect(session.inputCount).toBe(0);
   });
 
   test("なぞっている間は、履歴も操作の数も増やさないこと", () => {
@@ -127,8 +138,8 @@ describe("endLineConnectSessionStroke", () => {
       [9, 4],
     ]);
     expect(session.history).toEqual([
-      initial.puzzleState.lines,
-      connected.puzzleState.lines,
+      { lines: initial.puzzleState.lines, bastings: [] },
+      { lines: connected.puzzleState.lines, bastings: [] },
     ]);
   });
 });
@@ -249,6 +260,16 @@ describe("undoLineConnectSession", () => {
     expect(undone.undoCount).toBe(1);
   });
 
+  test("線の続きになったしつけ糸を、待ったで元のしつけ糸に戻すこと", () => {
+    const basted = draw(initial, [6, 7, 8]);
+    const undone = undoLineConnectSession(draw(basted, [1, 6]));
+
+    expect(undone.puzzleState).toMatchObject({
+      lines: basted.puzzleState.lines,
+      bastings: [[6, 7, 8]],
+    });
+  });
+
   test("両方の丸から引いた線を、後に引いた側から1つずつ戻すこと", () => {
     const oneSide = draw(initial, [1, 2]);
     const undone = undoLineConnectSession(draw(oneSide, [9, 4]));
@@ -277,6 +298,13 @@ describe("restartLineConnectSession", () => {
       inputCount: 2,
       restartCount: 1,
     });
+  });
+
+  test("しつけ糸だけを引いた盤面も、最初の盤面に戻すこと", () => {
+    const restarted = restartLineConnectSession(draw(initial, [6, 7, 8]));
+
+    expect(restarted.puzzleState).toEqual(initial.puzzleState);
+    expect(restarted.restartCount).toBe(1);
   });
 
   test("線の無い盤面では、同じ session を返すこと", () => {

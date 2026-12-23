@@ -35,9 +35,13 @@ describe("coverageFigures", () => {
 
 describe("cutFigures", () => {
   test("通った後の例が、本番の線の切れ方と同じであること", () => {
-    const { drawing } = beginLineConnectStroke(
-      howToPlayBoard,
-      { lines: cutFigures.before.lines, stroke: null, selectedCell: null },
+    const drawing = beginLineConnectStroke(
+      {
+        lines: cutFigures.before.lines,
+        bastings: [],
+        stroke: null,
+        selectedCell: null,
+      },
       10,
     );
     const crossing = traceLineConnectStroke(howToPlayBoard, drawing, {

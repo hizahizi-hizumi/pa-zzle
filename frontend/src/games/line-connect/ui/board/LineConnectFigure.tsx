@@ -1,6 +1,10 @@
 import type { Ref } from "react";
 
 import {
+  type LineConnectBastings,
+  orientLineConnectBastingFrom,
+} from "@/games/line-connect/puzzle/basting";
+import {
   findLineConnectTerminalLine,
   type LineConnectBoard,
 } from "@/games/line-connect/puzzle/board";
@@ -20,6 +24,7 @@ import {
   lineConnectFigureParts,
   lineConnectPartOriginStyle,
 } from "@/games/line-connect/ui/board/figure-parts";
+import { LineConnectBastingThread } from "@/games/line-connect/ui/board/LineConnectFigure/LineConnectBastingThread";
 import { LineConnectButton } from "@/games/line-connect/ui/board/LineConnectFigure/LineConnectButton";
 import { LineConnectCloth } from "@/games/line-connect/ui/board/LineConnectFigure/LineConnectCloth";
 import { LineConnectFinishedLine } from "@/games/line-connect/ui/board/LineConnectFigure/LineConnectFinishedLine";
@@ -27,12 +32,14 @@ import { LineConnectLooseLine } from "@/games/line-connect/ui/board/LineConnectF
 import { LineConnectNeedle } from "@/games/line-connect/ui/board/LineConnectFigure/LineConnectNeedle";
 import {
   getLineConnectLineColor,
+  LINE_CONNECT_BASTING_EDGE_COLOR,
   LINE_CONNECT_CLOTH_COLOR,
 } from "@/games/line-connect/ui/board/line-colors";
 
 type LineConnectFigureProps = {
   board: LineConnectBoard;
   lines: LineConnectLines;
+  bastings?: LineConnectBastings;
   /** なぞっている間の切断を確定するまで、元の道筋を縫い穴で残して見せる線。 */
   suspendedLines?: LineConnectLines;
   heldHead?: LineConnectHeldHead | null;
@@ -50,6 +57,7 @@ const REFUSAL_RING_WIDTH = 0.12;
 export function LineConnectFigure({
   board,
   lines,
+  bastings = [],
   suspendedLines = [],
   heldHead = null,
   leftoverCells = [],
@@ -66,8 +74,14 @@ export function LineConnectFigure({
       ? paths.flatMap((path) => (path.length === 0 ? [] : [{ line, path }]))
       : [],
   );
-  const heldPath =
+  const heldLinePath =
     loosePaths.find(({ path }) => path.at(-1) === heldHead?.cell)?.path ?? null;
+  const heldPath =
+    heldLinePath ??
+    (heldHead === null
+      ? null
+      : orientLineConnectBastingFrom(bastings, heldHead.cell)?.toReversed()) ??
+    null;
 
   function getCellRect(cell: number) {
     const { x, y } = getLineConnectCellCenter(board, cell);
@@ -156,6 +170,13 @@ export function LineConnectFigure({
             ),
           )}
         </g>
+        {bastings.map((basting) => (
+          <LineConnectBastingThread
+            key={basting[0]}
+            board={board}
+            basting={basting}
+          />
+        ))}
         <g data-shown-lines="">
           {loosePaths.map(({ line, path }) => (
             <LineConnectLooseLine
@@ -163,7 +184,7 @@ export function LineConnectFigure({
               board={board}
               line={line}
               path={path}
-              held={path === heldPath}
+              held={path === heldLinePath}
             />
           ))}
           {routes.map((route, line) =>
@@ -196,12 +217,16 @@ export function LineConnectFigure({
       </g>
       {heldHead === null ? null : (
         <circle
-          {...{ [lineConnectFigureParts.heldHead]: heldHead.line }}
+          {...{ [lineConnectFigureParts.heldHead]: heldHead.cell }}
           cx={getLineConnectCellCenter(board, heldHead.cell).x}
           cy={getLineConnectCellCenter(board, heldHead.cell).y}
           r={0.45}
           fill="none"
-          stroke={getLineConnectLineColor(heldHead.line)}
+          stroke={
+            heldHead.line === null
+              ? LINE_CONNECT_BASTING_EDGE_COLOR
+              : getLineConnectLineColor(heldHead.line)
+          }
           strokeWidth={0.06}
         />
       )}

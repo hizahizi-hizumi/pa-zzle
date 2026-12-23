@@ -55,9 +55,11 @@ function isBlockedWithoutVisibleChange({
 function playNoticeSound(notice: LineConnectPlayNotice) {
   switch (notice.change) {
     case "extended":
+    case "basted":
       playSound(threadDrawnSound, { variation: REPEATED_SOUND_VARIATION });
       return;
     case "shortened":
+    case "unbasted":
       playSound(threadPulledSound, { variation: REPEATED_SOUND_VARIATION });
       return;
     case "cut":

@@ -91,7 +91,7 @@ function animateBlocked(
     prefersReducedMotion() ? fadingMarkKeyframes : spreadingRingKeyframes,
     markOptions,
   );
-  if (reason === "not-adjacent" || reason === "nothing-selected") {
+  if (reason === "not-adjacent" || reason === "stitched-line") {
     animateAll(
       listParts(figure, "unreachedMark"),
       fadingMarkKeyframes,

@@ -15,6 +15,7 @@ const none: LineConnectLine = [[], []];
 
 const before: LineConnectDrawing = {
   lines: [[[0, 1, 2], []], [[4, 5, 6], []], none],
+  bastings: [],
   stroke: null,
   selectedCell: 2,
 };
@@ -69,12 +70,35 @@ describe("findLineConnectDrawingNotice", () => {
 
   test.each(cases)("%sを知らせること", (_, lines, selectedCell, expected) => {
     const notice = findLineConnectDrawingNotice(board, before, {
-      drawing: { lines, stroke: null, selectedCell },
+      drawing: { lines, bastings: [], stroke: null, selectedCell },
       blockedStep: null,
     });
 
     expect(notice).toEqual(expected);
   });
+
+  const basted: LineConnectDrawing = {
+    ...before,
+    bastings: [[8, 9]],
+    selectedCell: 9,
+  };
+  const bastingCases = [
+    ["延びたしつけ糸", [[8, 9, 13]], 13, { change: "basted", head: 13 }],
+    ["外れたしつけ糸", [], null, { change: "unbasted", head: null }],
+    ["選んだだけのしつけ糸", basted.bastings, 8, null],
+  ] as const;
+
+  test.each(bastingCases)(
+    "%sを知らせること",
+    (_, bastings, selectedCell, expected) => {
+      const notice = findLineConnectDrawingNotice(board, basted, {
+        drawing: { ...basted, bastings, selectedCell },
+        blockedStep: null,
+      });
+
+      expect(notice).toEqual(expected);
+    },
+  );
 
   test("通れなかったマスと理由を知らせること", () => {
     const notice = findLineConnectDrawingNotice(board, before, {
@@ -92,7 +116,7 @@ describe("findLineConnectDrawingNotice", () => {
   test("なぞっている間に同じ線をさらに通っても、切ったことを繰り返し知らせないこと", () => {
     const crossing = traceLineConnectStroke(
       board,
-      beginLineConnectStroke(board, before, 2).drawing,
+      beginLineConnectStroke(before, 2),
       { from: 2, to: 6, horizontalFirst: false },
     );
     const crossed = findLineConnectDrawingNotice(board, before, crossing);
@@ -114,6 +138,7 @@ describe("findLineConnectDrawingNotice", () => {
     const notice = findLineConnectDrawingNotice(board, before, {
       drawing: {
         lines: [[[0, 1, 2], []], [[4, 5, 6, 7], []], none],
+        bastings: [],
         stroke: null,
         selectedCell: 7,
       },

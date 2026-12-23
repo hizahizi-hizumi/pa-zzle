@@ -76,7 +76,12 @@ function renderPlay(
       ...state,
       session: {
         ...state.session,
-        puzzleState: { lines, stroke: null, selectedCell: null },
+        puzzleState: {
+          lines,
+          bastings: [],
+          stroke: null,
+          selectedCell: null,
+        },
         ...overrides,
       },
     });
@@ -170,7 +175,7 @@ describe("useLineConnectPlay", () => {
 
     beforeEach(() => {
       result = renderPlay([[[0, 5], []], none, none, none], {
-        history: [[none, none, none, none]],
+        history: [{ lines: [none, none, none, none], bastings: [] }],
       });
     });
 
@@ -212,6 +217,7 @@ describe("useLineConnectPlay", () => {
       result = renderPlay([[[0, 5], []], none, none, none], {
         puzzleState: {
           lines: [[[0, 5], []], none, none, none],
+          bastings: [],
           stroke: null,
           selectedCell: 5,
         },
@@ -233,7 +239,10 @@ describe("useLineConnectPlay", () => {
     });
 
     test("離れた空いたマスを押すと、届かないマスを知らせること", () => {
-      act(() => result.current.beginStroke(20));
+      act(() => {
+        result.current.beginStroke(20);
+        result.current.endStroke();
+      });
 
       expect(result.current.notice).toMatchObject({
         change: "blocked",

@@ -21,6 +21,7 @@ import {
   LINE_CONNECT_SPEED_ZERO_SCORE_RATIO,
 } from "@/games/line-connect/score";
 import {
+  bastingFigure,
   connectFigure,
   coverageFigures,
   cutFigures,
@@ -65,11 +66,12 @@ const keyboardKeys: readonly HowToPlayKey[] = [
   {
     keys: ["↑", "↓", "←", "→"],
     description:
-      "マスを/選びます。/線を選んでいる間は/線を/その向きへ/1マス/延ばします。",
+      "マスを/選びます。/線や/しつけ糸を/選んでいる間は、/その向きへ/1マス/延ばします。",
   },
   {
     keys: ["Enter", "Space"],
-    description: "丸か線を/選びます。/もう一度押すと/選ぶのを/やめます。",
+    description:
+      "丸か線、/しつけ糸、/しつけ糸を/引き始める/空いたマスを/選びます。/もう一度押すと/選ぶのを/やめます。",
   },
 ];
 
@@ -172,6 +174,16 @@ export function LineConnectHowToPlayDialog({
                 arrangement="stacked"
                 resettable={false}
                 examples={<HowToPlayFigure figure={drawFigure} />}
+              />
+            </li>
+            <li>
+              <HowToPlayRule
+                headingLevel={4}
+                text="空いたマスから/なぞると、/どの数字の線か/決めていない/しつけ糸を/引けます。"
+                note="丸か/引いた線の先と/つなげると、/その数字の/線になります。/押して選び、/もう一度押すと/外れます。/マスを/埋めたことには/なりません。"
+                arrangement="stacked"
+                resettable={false}
+                examples={<HowToPlayFigure figure={bastingFigure} />}
               />
             </li>
           </HowToPlaySection>

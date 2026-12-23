@@ -12,9 +12,10 @@ import {
   type LineConnectBlockedStep,
   type LineConnectDrawing,
   type LineConnectDrawingChange,
+  type LineConnectThreads,
   moveLineConnectSelection,
   releaseLineConnectSelection,
-  replaceLineConnectLines,
+  replaceLineConnectThreads,
   traceLineConnectStroke,
 } from "@/games/line-connect/puzzle/drawing";
 import { isLineConnectSolved } from "@/games/line-connect/puzzle/rules";
@@ -38,9 +39,9 @@ export type LineConnectSession = GameSession<
   connectedRoutes: readonly (readonly number[] | null)[];
   undoCount: number;
   restartCount: number;
-  /** 線が変わった操作の数。押してから離すまでを1回と数える。 */
+  /** 線が変わった操作の数。押してから離すまでを1回と数え、しつけ糸だけの変化は数えない。 */
   inputCount: number;
-  history: readonly LineConnectLines[];
+  history: readonly LineConnectThreads[];
 };
 
 export type LineConnectSessionResult = {
@@ -110,15 +111,25 @@ function applyDrawing(
     return session;
   }
   const { lines } = drawing;
-  if (lines === puzzleState.lines) {
+  const { lines: previousLines, bastings: previousBastings } = puzzleState;
+  if (lines === previousLines && drawing.bastings === previousBastings) {
     return { ...session, puzzleState: drawing };
   }
-  const applied = {
+  const recorded = {
     ...session,
+    puzzleState: drawing,
+    history: [
+      ...session.history,
+      { lines: previousLines, bastings: previousBastings },
+    ],
+  };
+  if (lines === previousLines) {
+    return recorded;
+  }
+  const applied = {
+    ...recorded,
     rerouteCount: session.rerouteCount + countReroutes(session, lines),
     connectedRoutes: rememberConnectedRoutes(session, lines),
-    puzzleState: drawing,
-    history: [...session.history, puzzleState.lines],
     inputCount: session.inputCount + 1,
   };
   return isLineConnectSolved(problem.board, lines)
@@ -137,19 +148,13 @@ function applyDrawingChange(
 export function beginLineConnectSessionStroke(
   session: LineConnectSession,
   cell: number,
-  operatedAt: number,
-): LineConnectSessionChange {
+): LineConnectSession {
   return session.status === "playing"
-    ? applyDrawingChange(
-        session,
-        beginLineConnectStroke(
-          session.problem.board,
-          session.puzzleState,
-          cell,
-        ),
-        operatedAt,
-      )
-    : { session, blockedStep: null };
+    ? {
+        ...session,
+        puzzleState: beginLineConnectStroke(session.puzzleState, cell),
+      }
+    : session;
 }
 
 /** 指が1回の動きで続けて移ったマスを、順にたどる。 */
@@ -181,14 +186,14 @@ export function traceLineConnectSessionStroke(
 export function endLineConnectSessionStroke(
   session: LineConnectSession,
   operatedAt: number,
-): LineConnectSession {
+): LineConnectSessionChange {
   return session.status === "playing"
-    ? applyDrawing(
+    ? applyDrawingChange(
         session,
         endLineConnectStroke(session.problem.board, session.puzzleState),
         operatedAt,
       )
-    : session;
+    : { session, blockedStep: null };
 }
 
 export function cancelLineConnectSessionStroke(
@@ -243,13 +248,13 @@ export function undoLineConnectSession(
   }
   return {
     ...session,
-    puzzleState: replaceLineConnectLines(
+    puzzleState: replaceLineConnectThreads(
       session.problem.board,
       session.puzzleState,
       previous,
     ),
     // 待ったで戻した道筋は、つなぎ直したことに数えず、次に比べる元にする。
-    connectedRoutes: rememberConnectedRoutes(session, previous),
+    connectedRoutes: rememberConnectedRoutes(session, previous.lines),
     history: session.history.slice(0, -1),
     undoCount: session.undoCount + 1,
   };
@@ -261,7 +266,8 @@ export function canRestartLineConnectSession({
 }: LineConnectSession): boolean {
   return (
     status === "playing" &&
-    puzzleState.lines.some((line) => line.flat().length > 0)
+    (puzzleState.bastings.length > 0 ||
+      puzzleState.lines.some((line) => line.flat().length > 0))
   );
 }
 

@@ -20,6 +20,7 @@ const idleDrawing: LineConnectDrawing = {
     [[], []],
     [[], []],
   ],
+  bastings: [],
   stroke: null,
   selectedCell: null,
 };
@@ -28,6 +29,7 @@ const selectedDrawing: LineConnectDrawing = {
     [[0, 1], []],
     [[], []],
   ],
+  bastings: [],
   stroke: null,
   selectedCell: 1,
 };
@@ -143,6 +145,18 @@ describe("LineConnectPlay", () => {
         "ほかの丸の上は通れない",
       ],
       [
+        "引いたしつけ糸",
+        { id: 1, change: "basted", head: 5 },
+        idleDrawing,
+        "しつけ糸の先端は2行3列",
+      ],
+      [
+        "外したしつけ糸",
+        { id: 1, change: "unbasted", head: null },
+        idleDrawing,
+        "しつけ糸を外した",
+      ],
+      [
         "余ったマス",
         { id: 1, change: "connected", line: 1 },
         {
@@ -150,6 +164,7 @@ describe("LineConnectPlay", () => {
             [[0, 1, 2], []],
             [[3, 4, 5, 8], []],
           ],
+          bastings: [],
           stroke: null,
           selectedCell: null,
         },

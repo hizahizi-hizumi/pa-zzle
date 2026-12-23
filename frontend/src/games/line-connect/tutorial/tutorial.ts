@@ -104,6 +104,7 @@ function goal(): LineConnectTutorialBoardState {
   return {
     drawing: {
       lines: solution.map(createConnectedLineConnectLine),
+      bastings: [],
       stroke: null,
       selectedCell: null,
     },
@@ -121,14 +122,14 @@ function operate(
 ): LineConnectDrawingChange {
   switch (stroke.type) {
     case "begin":
-      return beginLineConnectStroke(board, drawing, stroke.cell);
+      return {
+        drawing: beginLineConnectStroke(drawing, stroke.cell),
+        blockedStep: null,
+      };
     case "trace":
       return traceLineConnectStroke(board, drawing, stroke.step);
     case "end":
-      return {
-        drawing: endLineConnectStroke(board, drawing),
-        blockedStep: null,
-      };
+      return endLineConnectStroke(board, drawing);
     case "cancel":
       return { drawing: cancelLineConnectStroke(drawing), blockedStep: null };
     case "move":

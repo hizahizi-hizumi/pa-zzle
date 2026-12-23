@@ -66,6 +66,11 @@ describe("animateLineConnectNotice", () => {
       ["heldHead", "refusalRing", "unreachedMark"],
     ],
     [
+      "しつけ糸が線へ入れなかったとき、先端とそのマス",
+      { change: "blocked", cell: 7, reason: "stitched-line" },
+      ["heldHead", "refusalRing", "unreachedMark"],
+    ],
+    [
       "つながったとき、その線の帯と布と両端のボタン、余りの印",
       { change: "connected", line: 1 },
       [

@@ -91,6 +91,7 @@ function saveAlmostSolvedPlay(): void {
           ...solution.slice(0, -1).map(createConnectedLineConnectLine),
           [lastPath, []],
         ],
+        bastings: [],
         stroke: null,
         selectedCell: lastPath.at(-1)!,
       },

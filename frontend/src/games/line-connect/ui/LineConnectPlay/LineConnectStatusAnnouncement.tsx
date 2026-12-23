@@ -15,7 +15,7 @@ const blockedReasonTexts = {
   "not-adjacent": "隣のマスにだけ延ばせる",
   "other-terminal": "ほかの丸の上は通れない",
   "own-line": "自分の線の上は通れない",
-  "nothing-selected": "丸か線を選んでから延ばす",
+  "stitched-line": "ほかの線の上は通れない",
 } as const satisfies Record<LineConnectBlockedStep["reason"], string>;
 
 function describeNotice(
@@ -31,6 +31,11 @@ function describeNotice(
       return `線${notice.line + 1}がつながった`;
     case "cut":
       return `線${notice.line + 1}がほかの線を切った。先端は${describeLineConnectCellPosition(board, notice.head)}`;
+    case "basted":
+    case "unbasted":
+      return notice.head === null
+        ? "しつけ糸を外した"
+        : `しつけ糸の先端は${describeLineConnectCellPosition(board, notice.head)}`;
     case "extended":
     case "shortened":
       return `線${notice.line + 1}の先端は${describeLineConnectCellPosition(board, notice.head)}`;

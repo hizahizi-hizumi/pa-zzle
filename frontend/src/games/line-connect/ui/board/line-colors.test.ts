@@ -1,6 +1,7 @@
 import { lineConnectLineCountRange } from "@/games/line-connect/problem/problem";
 import {
   _private,
+  LINE_CONNECT_BASTING_EDGE_COLOR,
   LINE_CONNECT_CLOTH_COLOR,
 } from "@/games/line-connect/ui/board/line-colors";
 
@@ -38,4 +39,15 @@ describe("lineColors", () => {
       expect(Math.min(...contrasts)).toBeGreaterThanOrEqual(3);
     },
   );
+});
+
+describe("LINE_CONNECT_BASTING_EDGE_COLOR", () => {
+  test("しつけ糸の縁が、布に 3:1 以上の輝度比を持つこと", () => {
+    const contrast = getContrast(
+      LINE_CONNECT_BASTING_EDGE_COLOR,
+      LINE_CONNECT_CLOTH_COLOR,
+    );
+
+    expect(contrast).toBeGreaterThanOrEqual(3);
+  });
 });

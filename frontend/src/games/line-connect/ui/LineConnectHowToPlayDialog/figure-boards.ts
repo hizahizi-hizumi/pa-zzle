@@ -1,3 +1,4 @@
+import type { LineConnectBastings } from "@/games/line-connect/puzzle/basting";
 import {
   type LineConnectBoard,
   parseLineConnectBoard,
@@ -32,6 +33,7 @@ export const goalLines: LineConnectLines = [
 
 export type LineConnectHowToPlayFigure = {
   lines: LineConnectLines;
+  bastings?: LineConnectBastings;
   heldHead?: LineConnectHeldHead;
 };
 
@@ -69,4 +71,9 @@ export const drawFigure: LineConnectHowToPlayFigure = {
     emptyLine,
   ],
   heldHead: { line: 1, cell: 6 },
+};
+
+export const bastingFigure: LineConnectHowToPlayFigure = {
+  lines: [line1, emptyLine, emptyLine],
+  bastings: [[5, 6, 7, 11, 15]],
 };

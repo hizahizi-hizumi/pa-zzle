@@ -1,4 +1,5 @@
 import { type BoardPoint, findBoardCellAt } from "@/games/board-finger-trace";
+import { findLineConnectBastingAt } from "@/games/line-connect/puzzle/basting";
 import type { LineConnectBoard } from "@/games/line-connect/puzzle/board";
 import {
   canLineConnectSelectionReach,
@@ -7,7 +8,7 @@ import {
 import { findLineConnectLineAt } from "@/games/line-connect/puzzle/transitions";
 import { getLineConnectCellCenter } from "@/games/line-connect/ui/board/figure-geometry";
 
-const TERMINAL_GRIP_RADIUS = 0.75;
+const TERMINAL_GRIP_RADIUS = 0.6;
 
 function findNearestTerminal(
   board: LineConnectBoard,
@@ -24,7 +25,7 @@ function findNearestTerminal(
   return nearest?.cell ?? null;
 }
 
-/** 押した所から、握るマスを決める。押しても線を引けないマスでは、近くの丸を握る。 */
+/** 押した所から、握るマスを決める。丸のすぐ外の空いたマスでは、しつけ糸を引き始めず、丸を握る。 */
 export function findLineConnectPressedCell(
   board: LineConnectBoard,
   drawing: LineConnectDrawing,
@@ -34,6 +35,7 @@ export function findLineConnectPressedCell(
   if (
     cell === null ||
     findLineConnectLineAt(board, drawing.lines, cell) !== null ||
+    findLineConnectBastingAt(drawing.bastings, cell) !== null ||
     canLineConnectSelectionReach(board, drawing, cell)
   ) {
     return cell;

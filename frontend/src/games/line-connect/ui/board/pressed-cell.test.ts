@@ -23,6 +23,7 @@ describe("findLineConnectPressedCell", () => {
       [[4, 5], []],
       [[], []],
     ],
+    bastings: [],
     stroke: null,
     selectedCell: null,
   };

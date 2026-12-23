@@ -10,11 +10,12 @@ import {
   endLineConnectStroke,
   findLineConnectHeldHead,
   findLineConnectStrokeGoal,
+  getLineConnectShownBastings,
   getLineConnectShownLines,
   type LineConnectDrawing,
   moveLineConnectSelection,
   releaseLineConnectSelection,
-  replaceLineConnectLines,
+  replaceLineConnectThreads,
   traceLineConnectStroke,
 } from "@/games/line-connect/puzzle/drawing";
 import {
@@ -35,7 +36,7 @@ function trace(
   on: LineConnectBoard = board,
 ): LineConnectDrawing {
   const [pressed, ...rest] = cells;
-  let current = beginLineConnectStroke(on, drawing, pressed!).drawing;
+  let current = beginLineConnectStroke(drawing, pressed!);
   let from = pressed!;
   for (const to of rest) {
     current = traceLineConnectStroke(on, current, {
@@ -50,6 +51,7 @@ function trace(
 
 const drawn: LineConnectDrawing = {
   lines: [none, [[4, 5, 6, 7], []], none],
+  bastings: [],
   stroke: null,
   selectedCell: null,
 };
@@ -131,6 +133,7 @@ describe("traceLineConnectStroke", () => {
 
     expect(traced).toEqual({
       lines: [createConnectedLineConnectLine([0, 1, 2, 3]), none, none],
+      bastings: [],
       stroke: null,
       selectedCell: null,
     });
@@ -195,6 +198,7 @@ describe("traceLineConnectStroke", () => {
         } satisfies LineConnectBoard,
         drawing: {
           lines: [createConnectedLineConnectLine(straight)],
+          bastings: [],
           stroke: null,
           selectedCell: null,
         } satisfies LineConnectDrawing,
@@ -219,7 +223,7 @@ describe("traceLineConnectStroke", () => {
           board,
           trace(drawing, cells.slice(0, 3), board),
         );
-        const traced = trace(released, cells.slice(2), board);
+        const traced = trace(released.drawing, cells.slice(2), board);
 
         expect(traced.lines[0]).toEqual(createConnectedLineConnectLine(route));
       },
@@ -244,17 +248,24 @@ describe("traceLineConnectStroke", () => {
 
 describe("endLineConnectStroke", () => {
   test("見せていた線を確定し、先端を選ぶこと", () => {
-    const ended = endLineConnectStroke(board, trace(drawn, [10, 6, 2]));
+    const { drawing: ended } = endLineConnectStroke(
+      board,
+      trace(drawn, [10, 6, 2]),
+    );
 
     expect(ended).toEqual({
       lines: [none, [[4, 5], []], [[10, 6, 2], []]],
+      bastings: [],
       stroke: null,
       selectedCell: 2,
     });
   });
 
   test("反対の丸から引いた線を足しても、先に引いた側を残すこと", () => {
-    const ended = endLineConnectStroke(board, trace(drawn, [14, 15]));
+    const { drawing: ended } = endLineConnectStroke(
+      board,
+      trace(drawn, [14, 15]),
+    );
 
     expect(ended.lines[1]).toEqual([
       [4, 5, 6, 7],
@@ -271,7 +282,10 @@ describe("endLineConnectStroke", () => {
   test.each(unmovedCases)(
     "%sを押しただけでは線を変えず、押した所を選ぶこと",
     (_, drawing, cell) => {
-      const ended = endLineConnectStroke(board, trace(drawing, [cell]));
+      const { drawing: ended } = endLineConnectStroke(
+        board,
+        trace(drawing, [cell]),
+      );
 
       expect(ended).toEqual({ ...drawing, selectedCell: cell });
       expect(ended.lines).toBe(drawing.lines);
@@ -288,15 +302,20 @@ describe("endLineConnectStroke", () => {
         none,
         none,
       ],
+      bastings: [],
       stroke: null,
       selectedCell: 1,
     };
 
     test("もう一方の先端を押しただけで離すと、つながること", () => {
-      const ended = endLineConnectStroke(board, trace(adjacentTips, [2]));
+      const { drawing: ended } = endLineConnectStroke(
+        board,
+        trace(adjacentTips, [2]),
+      );
 
       expect(ended).toEqual({
         lines: [createConnectedLineConnectLine([0, 1, 2, 3]), none, none],
+        bastings: [],
         stroke: null,
         selectedCell: null,
       });
@@ -319,10 +338,11 @@ describe("endLineConnectStroke", () => {
             ],
             none,
           ],
+          bastings: [],
           stroke: null,
           selectedCell,
         };
-        const ended = endLineConnectStroke(
+        const { drawing: ended } = endLineConnectStroke(
           board,
           trace(drawing, [pressedCell]),
         );
@@ -337,20 +357,26 @@ describe("endLineConnectStroke", () => {
         to: 15,
         horizontalFirst: true,
       });
-      const ended = endLineConnectStroke(board, wandered.drawing);
+      const { drawing: ended } = endLineConnectStroke(board, wandered.drawing);
 
       expect(ended.lines).toBe(adjacentTips.lines);
     });
 
     test("もう一方の先端から引いて戻して離すと、つながずに選び直すこと", () => {
-      const ended = endLineConnectStroke(board, trace(adjacentTips, [2, 6, 2]));
+      const { drawing: ended } = endLineConnectStroke(
+        board,
+        trace(adjacentTips, [2, 6, 2]),
+      );
 
       expect(ended).toEqual({ ...adjacentTips, selectedCell: 2 });
     });
   });
 
   test("元と同じ道筋を引き直したときは、線を変えないこと", () => {
-    const ended = endLineConnectStroke(board, trace(drawn, [4, 5, 6, 7]));
+    const { drawing: ended } = endLineConnectStroke(
+      board,
+      trace(drawn, [4, 5, 6, 7]),
+    );
 
     expect(ended.lines).toBe(drawn.lines);
   });
@@ -367,6 +393,7 @@ describe("cancelLineConnectStroke", () => {
         ],
         none,
       ],
+      bastings: [],
       stroke: null,
       selectedCell: 7,
     };
@@ -378,42 +405,51 @@ describe("cancelLineConnectStroke", () => {
 
 describe("beginLineConnectStroke", () => {
   const selected: LineConnectDrawing = {
-    lines: [
-      [
-        [0, 1],
-        [3, 2],
-      ],
-      [[4, 5], []],
-      none,
-    ],
+    lines: [none, [[4, 5], []], none],
+    bastings: [],
     stroke: null,
     selectedCell: 5,
   };
   const cases = [
-    ["選んだ先端の隣の空いたマスへ延ばす", 6, { line: 1, cell: 6 }],
-    ["隣でも、ほかの線のマスは選び直す", 1, { line: 0, cell: 1 }],
-    ["離れた丸を握り直す", 13, { line: 2, cell: 13 }],
+    ["選んだ先端の隣の空いたマス", 6, { line: null, cell: 6 }],
+    ["離れた丸", 13, { line: 2, cell: 13 }],
   ] as const;
 
-  test.each(cases)("%sこと", (_, cell, expected) => {
-    const { drawing } = beginLineConnectStroke(board, selected, cell);
-    const head = findLineConnectHeldHead(board, drawing);
+  test.each(cases)(
+    "%sを押すと、糸を変えずに、そのマスを握ること",
+    (_, cell, expected) => {
+      const begun = beginLineConnectStroke(selected, cell);
+      const head = findLineConnectHeldHead(board, begun);
 
-    expect(head).toEqual(expected);
+      expect(head).toEqual(expected);
+      expect(getLineConnectShownLines(board, begun)).toBe(selected.lines);
+    },
+  );
+});
+
+describe("空いたマスを押しただけで離したときの endLineConnectStroke", () => {
+  const selected: LineConnectDrawing = {
+    lines: [none, [[4, 5], []], none],
+    bastings: [],
+    stroke: null,
+    selectedCell: 5,
+  };
+
+  test("選んだ先端の隣なら、線をそこへ延ばすこと", () => {
+    const change = endLineConnectStroke(board, trace(selected, [6]));
+
+    expect(change).toEqual({
+      drawing: {
+        ...selected,
+        lines: [none, [[4, 5, 6], []], none],
+        selectedCell: 6,
+      },
+      blockedStep: null,
+    });
   });
 
-  test("選んだ先端の隣にある、同じ組のもう一方の側からも引き始められること", () => {
-    const adjacentTips = { ...selected, selectedCell: 1 };
-    const { lines } = endLineConnectStroke(board, trace(adjacentTips, [2, 6]));
-
-    expect(lines[0]).toEqual([
-      [0, 1],
-      [3, 2, 6],
-    ]);
-  });
-
-  test("選んだ先端から離れた空いたマスでは、選びを変えずに届かないことを返すこと", () => {
-    const change = beginLineConnectStroke(board, selected, 15);
+  test("選んだ先端から離れていれば、選びを変えずに届かないことを返すこと", () => {
+    const change = endLineConnectStroke(board, trace(selected, [15]));
 
     expect(change).toEqual({
       drawing: selected,
@@ -421,19 +457,256 @@ describe("beginLineConnectStroke", () => {
     });
   });
 
-  test("線を選んでいなければ、空いたマスでは延ばす線が無いことを返すこと", () => {
-    const change = beginLineConnectStroke(board, drawn, 15);
+  const startCases = [
+    ["何も選んでいなければ", null],
+    ["ほかの空いたマスを選んでいれば", 9],
+  ] as const;
 
-    expect(change).toEqual({
-      drawing: drawn,
-      blockedStep: { cell: 15, reason: "nothing-selected" },
-    });
+  test.each(startCases)(
+    "%s、しつけ糸を引き始めるマスとして選ぶこと",
+    (_, selectedCell) => {
+      const change = endLineConnectStroke(
+        board,
+        trace({ ...drawn, selectedCell }, [2]),
+      );
+
+      expect(change).toEqual({
+        drawing: { ...drawn, selectedCell: 2 },
+        blockedStep: null,
+      });
+    },
+  );
+});
+
+describe("しつけ糸のなぞり", () => {
+  // 0  1  2  3
+  // 4  5  6  7
+  // 8  9 10 11
+  // 12 13 14 15
+  const wideBoard = parseLineConnectBoard(["A..A", "....", "....", "B..B"]);
+  const basted: LineConnectDrawing = {
+    lines: [none, none],
+    bastings: [[4, 5, 6, 7]],
+    stroke: null,
+    selectedCell: null,
+  };
+
+  function draw(
+    drawing: LineConnectDrawing,
+    cells: readonly number[],
+  ): LineConnectDrawing {
+    return endLineConnectStroke(wideBoard, trace(drawing, cells, wideBoard))
+      .drawing;
+  }
+
+  const cases = [
+    [
+      "線の先端を選んでいても、その隣の空いたマスからなぞると、線を延ばさず、しつけ糸を引く",
+      {
+        ...basted,
+        lines: [[[0, 1], []], none],
+        bastings: [],
+        selectedCell: 1,
+      },
+      [5, 6, 7],
+      { lines: [[[0, 1], []], none], bastings: [[5, 6, 7]], selectedCell: 7 },
+    ],
+    [
+      "端から来た道を戻ると、縮む",
+      basted,
+      [7, 6],
+      { lines: [none, none], bastings: [[4, 5, 6]], selectedCell: 6 },
+    ],
+    [
+      "端から反対の端まで戻ると、無くなる",
+      basted,
+      [7, 6, 5, 4],
+      { lines: [none, none], bastings: [], selectedCell: null },
+    ],
+    [
+      "途中から離れると、そこで分かれて延びる",
+      basted,
+      [5, 9],
+      {
+        lines: [none, none],
+        bastings: [[7, 6, 5, 9]],
+        selectedCell: 9,
+      },
+    ],
+    [
+      "ほかのしつけ糸の端に入ると、1本になる",
+      basted,
+      [10, 11, 7],
+      {
+        lines: [none, none],
+        bastings: [[10, 11, 7, 6, 5, 4]],
+        selectedCell: 4,
+      },
+    ],
+    [
+      "ほかのしつけ糸の途中を通ると、通られた方が切れ、1マスの切れ端は残らない",
+      basted,
+      [9, 5, 1],
+      {
+        lines: [none, none],
+        bastings: [
+          [6, 7],
+          [9, 5, 1],
+        ],
+        selectedCell: 1,
+      },
+    ],
+    [
+      "丸に入ると、その組の線になる",
+      basted,
+      [4, 0],
+      { lines: [[[0, 4, 5, 6, 7], []], none], bastings: [], selectedCell: 7 },
+    ],
+    [
+      "線の先端に入ると、その線の続きになる",
+      { ...basted, lines: [none, [[12, 8], []]] },
+      [4, 8],
+      {
+        lines: [none, [[12, 8, 4, 5, 6, 7], []]],
+        bastings: [],
+        selectedCell: 7,
+      },
+    ],
+    [
+      "線がしつけ糸の端に入ると、反対の端まで線になる",
+      basted,
+      [0, 4],
+      { lines: [[[0, 4, 5, 6, 7], []], none], bastings: [], selectedCell: 7 },
+    ],
+    [
+      "線がしつけ糸の途中を通ると、通ったマスで切れる",
+      { ...basted, bastings: [[4, 5, 9, 10, 11]] },
+      [12, 13, 9],
+      {
+        lines: [none, [[12, 13, 9], []]],
+        bastings: [
+          [4, 5],
+          [10, 11],
+        ],
+        selectedCell: 9,
+      },
+    ],
+    [
+      "つながった線は、通ったマスでしつけ糸を切る",
+      { ...basted, bastings: [[2, 6, 10, 9]] },
+      [12, 8, 4, 5, 6, 7, 11, 15],
+      {
+        lines: [
+          none,
+          createConnectedLineConnectLine([12, 8, 4, 5, 6, 7, 11, 15]),
+        ],
+        bastings: [[10, 9]],
+        selectedCell: null,
+      },
+    ],
+  ] as const satisfies readonly (readonly [
+    string,
+    LineConnectDrawing,
+    readonly number[],
+    unknown,
+  ])[];
+
+  test.each(cases)("%sこと", (_, drawing, cells, expected) => {
+    const drawnThreads = draw(drawing, cells);
+
+    expect(drawnThreads).toEqual({ ...expected, stroke: null });
+  });
+
+  const blockedCases = [
+    ["線の途中", { ...basted, lines: [[[0, 1, 2], []], none] }, 5, 1],
+    ["線を引いた側の丸", { ...basted, lines: [[[0, 1, 2], []], none] }, 4, 0],
+  ] as const satisfies readonly (readonly [
+    string,
+    LineConnectDrawing,
+    number,
+    number,
+  ])[];
+
+  test.each(blockedCases)(
+    "しつけ糸で%sへ入ろうとすると、線を切らずに、通れないことを返すこと",
+    (_, drawing, from, to) => {
+      const change = traceLineConnectStroke(
+        wideBoard,
+        beginLineConnectStroke({ ...drawing, bastings: [] }, from),
+        { from, to, horizontalFirst: true },
+      );
+
+      expect(change.blockedStep?.cell).toBe(to);
+      expect(getLineConnectShownLines(wideBoard, change.drawing)).toBe(
+        drawing.lines,
+      );
+    },
+  );
+
+  test("なぞっている間の線は、しつけ糸を仮に切れた姿で見せ、確定したしつけ糸を変えないこと", () => {
+    const crossing = trace(
+      { ...basted, bastings: [[5, 9, 10, 11]] },
+      [12, 13, 9],
+      wideBoard,
+    );
+    const shown = getLineConnectShownBastings(wideBoard, crossing);
+
+    expect(shown).toEqual([[10, 11]]);
+    expect(crossing.bastings).toEqual([[5, 9, 10, 11]]);
+  });
+
+  const pressCases = [
+    ["選んでいなければ、近い方の端を選ぶ", null, 5, [[4, 5, 6, 7]], 4],
+    ["選んであれば、丸ごと外す", 7, 5, [], null],
+    [
+      "選んだ線の先端がしつけ糸の途中の隣にあるだけなら、線を延ばさずに選ぶ",
+      1,
+      5,
+      [[4, 5, 6, 7]],
+      4,
+    ],
+  ] as const;
+
+  test.each(pressCases)(
+    "押しただけで離すと、%sこと",
+    (_, selectedCell, cell, bastings, expected) => {
+      const pressed = draw(
+        { ...basted, lines: [[[0, 1], []], none], selectedCell },
+        [cell],
+      );
+
+      expect(pressed.bastings).toEqual(bastings);
+      expect(pressed.selectedCell).toBe(expected);
+    },
+  );
+
+  test("選んだ線の先端の隣にある端を押しただけで離すと、しつけ糸が線の続きになること", () => {
+    const pressed = draw({ ...basted, selectedCell: 0 }, [4]);
+
+    expect(pressed.lines[0]).toEqual([[0, 4, 5, 6, 7], []]);
+    expect(pressed.bastings).toEqual([]);
+  });
+
+  test("選んだ空いたマスから矢印の向きへ引けること", () => {
+    const { drawing } = moveLineConnectSelection(
+      wideBoard,
+      { ...basted, selectedCell: 9 },
+      "right",
+    );
+
+    expect(drawing.bastings).toEqual([
+      [4, 5, 6, 7],
+      [9, 10],
+    ]);
+    expect(drawing.selectedCell).toBe(10);
   });
 });
 
 describe("canLineConnectSelectionReach", () => {
   const cases = [
-    ["隣の空いたマス", 9, true],
+    ["隣の空いたマス", 1, true],
+    ["隣のしつけ糸の端", 9, true],
+    ["隣のしつけ糸の途中", 6, false],
     ["同じ線の隣のマス", 4, false],
     ["離れた空いたマス", 15, false],
   ] as const;
@@ -441,7 +714,15 @@ describe("canLineConnectSelectionReach", () => {
   test.each(cases)("%sへ延びるかを返すこと", (_, cell, expected) => {
     const reachable = canLineConnectSelectionReach(
       board,
-      { lines: [none, [[4, 5], []], none], stroke: null, selectedCell: 5 },
+      {
+        lines: [none, [[4, 5], []], none],
+        bastings: [
+          [9, 8],
+          [2, 6, 7],
+        ],
+        stroke: null,
+        selectedCell: 5,
+      },
       cell,
     );
 
@@ -480,6 +761,7 @@ describe("findLineConnectStrokeGoal", () => {
 describe("moveLineConnectSelection", () => {
   const selected: LineConnectDrawing = {
     lines: [[[0, 1], []], [[4, 5], []], none],
+    bastings: [],
     stroke: null,
     selectedCell: 1,
   };
@@ -519,7 +801,7 @@ describe("releaseLineConnectSelection", () => {
   });
 });
 
-describe("replaceLineConnectLines", () => {
+describe("replaceLineConnectThreads", () => {
   const selected: LineConnectDrawing = {
     ...drawn,
     lines: [
@@ -550,11 +832,10 @@ describe("replaceLineConnectLines", () => {
   ] as const;
 
   test.each(cases)("%sこと", (_, line, expected) => {
-    const replaced = replaceLineConnectLines(board, selected, [
-      none,
-      line,
-      none,
-    ]);
+    const replaced = replaceLineConnectThreads(board, selected, {
+      lines: [none, line, none],
+      bastings: [],
+    });
 
     expect(replaced.selectedCell).toBe(expected);
   });

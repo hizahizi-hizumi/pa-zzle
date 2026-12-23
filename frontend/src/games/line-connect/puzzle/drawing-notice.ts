@@ -1,6 +1,8 @@
+import { haveSameLineConnectBastings } from "@/games/line-connect/puzzle/basting";
 import type { LineConnectBoard } from "@/games/line-connect/puzzle/board";
 import {
   findLineConnectHeldHead,
+  getLineConnectShownBastings,
   getLineConnectShownLines,
   type LineConnectBlockedStep,
   type LineConnectDrawing,
@@ -21,10 +23,34 @@ export type LineConnectNotice =
       line: number;
       /** 線の先端のマス。 */
       head: number;
+    }
+  | {
+      /** しつけ糸だけが延びた・縮んだか外れた。 */
+      change: "basted" | "unbasted";
+      /** 握っている端のマス。外れて握るものが無ければ `null`。 */
+      head: number | null;
     };
 
 function countCells(line: LineConnectLine): number {
   return line.flat().length;
+}
+
+function findBastingNotice(
+  board: LineConnectBoard,
+  before: LineConnectDrawing,
+  after: LineConnectDrawing,
+): LineConnectNotice | null {
+  const shownBefore = getLineConnectShownBastings(board, before);
+  const shownAfter = getLineConnectShownBastings(board, after);
+  return haveSameLineConnectBastings(shownBefore, shownAfter)
+    ? null
+    : {
+        change:
+          shownAfter.flat().length > shownBefore.flat().length
+            ? "basted"
+            : "unbasted",
+        head: findLineConnectHeldHead(board, after)?.cell ?? null,
+      };
 }
 
 export function findLineConnectDrawingNotice(
@@ -38,10 +64,13 @@ export function findLineConnectDrawingNotice(
     haveSameLineConnectLine(shown, shownBefore[line]!) ? [] : [line],
   );
   if (changedLines.length === 0) {
-    return blockedStep === null ? null : { change: "blocked", ...blockedStep };
+    return (
+      findBastingNotice(board, before, after) ??
+      (blockedStep === null ? null : { change: "blocked", ...blockedStep })
+    );
   }
   const head = findLineConnectHeldHead(board, after);
-  if (head === null) {
+  if (head === null || head.line === null) {
     // 操作の後に線を持っていないのは、つながって選びが外れたときだけ。
     const connectedLine = changedLines.find(
       (line) => findLineConnectRoute(board, shownAfter, line) !== null,

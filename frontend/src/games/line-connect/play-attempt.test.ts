@@ -27,6 +27,7 @@ const session: LineConnectSession = {
       [[], []],
       [[], []],
     ],
+    bastings: [],
     stroke: null,
     selectedCell: null,
   },

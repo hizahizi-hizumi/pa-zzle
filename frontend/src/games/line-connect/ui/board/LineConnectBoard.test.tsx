@@ -24,6 +24,7 @@ const drawing: LineConnectDrawing = {
     [[], []],
     [[3, 4], []],
   ],
+  bastings: [[6, 7]],
   stroke: null,
   selectedCell: 4,
 };
@@ -94,7 +95,8 @@ describe("LineConnectBoard", () => {
     const nameCases = [
       ["丸", "1行1列 丸1"],
       ["選んだ先端", "2行2列 線2 選択中"],
-      ["空いたマス", "3行1列 空き"],
+      ["空いたマス", "3行3列 空き"],
+      ["しつけ糸", "3行1列 しつけ糸"],
     ] as const;
 
     test.each(nameCases)("%sの位置と中身を読み上げること", (_, name) => {
@@ -117,11 +119,11 @@ describe("LineConnectBoard", () => {
     });
 
     test("丸のすぐ外を押して丸を握ったら、指が少し動いただけでは移ったマスを伝えないこと", () => {
-      const nearTerminal = { ...atCell(8), clientY: 2.8 * CELL_PX };
+      const nearTerminal = { ...atCell(8), clientY: 2.95 * CELL_PX };
       fireEvent.pointerDown(element, nearTerminal);
       fireEvent.pointerMove(element, {
         ...nearTerminal,
-        clientY: 2.78 * CELL_PX,
+        clientY: 2.93 * CELL_PX,
       });
 
       expect(callbacks.onBeginStroke).toHaveBeenCalledExactlyOnceWith(11);
@@ -193,6 +195,7 @@ describe("LineConnectBoard", () => {
             [[], []],
             [[3, 4, 5], []],
           ],
+          bastings: [],
           stroke: {
             startCell: 0,
             moved: {
@@ -232,6 +235,7 @@ describe("LineConnectBoard", () => {
             [[0, 1, 2], []],
             [[3, 4, 5, 8, 11], []],
           ],
+          bastings: [],
           stroke: null,
           selectedCell: null,
         },
@@ -264,6 +268,7 @@ describe("LineConnectBoard", () => {
         [[0, 1], []],
         [[], []],
       ],
+      bastings: [],
       stroke: null,
       selectedCell: 1,
     };
@@ -283,6 +288,7 @@ describe("LineConnectBoard", () => {
               [[0, 1, 2], []],
               [[], []],
             ],
+            bastings: [],
             stroke: null,
             selectedCell: null,
           }}

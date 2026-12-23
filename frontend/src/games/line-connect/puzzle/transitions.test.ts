@@ -147,31 +147,31 @@ describe("stepLineConnectGrip", () => {
       "線の無い相手の丸",
       createGrip({ path: [4, 5, 6, 7, 11, 15] }),
       14,
-      { kind: "connected", route: [4, 5, 6, 7, 11, 15, 14] },
+      { kind: "connected", line: 1, route: [4, 5, 6, 7, 11, 15, 14] },
     ],
     [
       "もう一方の側の先端",
       createGrip({ path: [4, 5, 6, 7], otherPath: [14, 15, 11] }),
       11,
-      { kind: "connected", route: [4, 5, 6, 7, 11, 15, 14] },
+      { kind: "connected", line: 1, route: [4, 5, 6, 7, 11, 15, 14] },
     ],
     [
       "もう一方の側の途中",
       createGrip({ path: [4, 5, 9, 8], otherPath: [14, 13, 12, 0] }),
       12,
-      { kind: "connected", route: [4, 5, 9, 8, 12, 13, 14] },
+      { kind: "connected", line: 1, route: [4, 5, 9, 8, 12, 13, 14] },
     ],
     [
       "2つ目の丸から延ばした線が触れたマス",
       createGrip({ side: 1, path: [14, 15, 11], otherPath: [4, 5, 6, 7] }),
       7,
-      { kind: "connected", route: [4, 5, 6, 7, 11, 15, 14] },
+      { kind: "connected", line: 1, route: [4, 5, 6, 7, 11, 15, 14] },
     ],
     [
       "分けた所より手前の自分の側",
       split,
       6,
-      { kind: "connected", route: [4, 5, 6, 2, 3, 7, 11, 15, 14] },
+      { kind: "connected", line: 1, route: [4, 5, 6, 2, 3, 7, 11, 15, 14] },
     ],
   ] as const;
 
@@ -302,7 +302,7 @@ describe("traceLineConnectGrip", () => {
       "先に通る角がもう一方の側なら、そこでつながる",
       createGrip({ path: [4, 5, 6], otherPath: [14, 15, 11, 7] }),
       { from: 6, to: 3, horizontalFirst: true },
-      { kind: "connected", route: [4, 5, 6, 7, 11, 15, 14] },
+      { kind: "connected", line: 1, route: [4, 5, 6, 7, 11, 15, 14] },
     ],
     [
       "分けたばかりの線では、もう一方の側の角でつなぎ戻さず、別の角を通る",

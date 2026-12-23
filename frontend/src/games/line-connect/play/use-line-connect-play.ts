@@ -99,15 +99,14 @@ type LineConnectPlayState = {
   notice: LineConnectPlayNotice | null;
 };
 
+function isSavedPaths(value: unknown): value is unknown[][] {
+  return Array.isArray(value) && value.every((path) => Array.isArray(path));
+}
+
 function isSavedLines(value: unknown): boolean {
   return (
     Array.isArray(value) &&
-    value.every(
-      (line) =>
-        Array.isArray(line) &&
-        line.length === 2 &&
-        line.every((path) => Array.isArray(path)),
-    )
+    value.every((line) => isSavedPaths(line) && line.length === 2)
   );
 }
 
@@ -118,7 +117,8 @@ const playStateCodec: PlayStateCodec<LineConnectPlayState> = {
   },
   deserialize(value) {
     const state = value as LineConnectPlayState;
-    return isSavedLines(state.session.puzzleState.lines) ? state : null;
+    const { lines, bastings } = state.session.puzzleState;
+    return isSavedLines(lines) && isSavedPaths(bastings) ? state : null;
   },
 };
 
@@ -228,14 +228,14 @@ export function useLineConnectPlay(
     [],
   );
 
-  const beginStroke = useCallback(
-    (cell: number) => {
-      operate((current, operatedAt) =>
-        beginLineConnectSessionStroke(current, cell, operatedAt),
-      );
-    },
-    [operate],
-  );
+  const beginStroke = useCallback((cell: number) => {
+    setPlay((current) =>
+      applyPlaySession(
+        current,
+        beginLineConnectSessionStroke(current.session, cell),
+      ),
+    );
+  }, []);
 
   const traceStroke = useCallback(
     (steps: readonly BoardTraceStep[]) => {
@@ -247,10 +247,7 @@ export function useLineConnectPlay(
   );
 
   const endStroke = useCallback(() => {
-    operate((current, operatedAt) => ({
-      session: endLineConnectSessionStroke(current, operatedAt),
-      blockedStep: null,
-    }));
+    operate(endLineConnectSessionStroke);
   }, [operate]);
 
   const cancelStroke = useCallback(() => {
