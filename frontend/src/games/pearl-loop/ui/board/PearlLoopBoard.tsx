@@ -3,6 +3,7 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
   type PointerEvent as ReactPointerEvent,
+  useEffect,
   useLayoutEffect,
   useRef,
   useState,
@@ -87,6 +88,10 @@ type Press = {
   tracedCell: number | null;
 };
 
+function preventBrowserGesture(event: TouchEvent): void {
+  event.preventDefault();
+}
+
 function toPercent(value: number, whole: number): string {
   return `${(value / whole) * 100}%`;
 }
@@ -108,6 +113,7 @@ export function PearlLoopBoard({
   onClearAnimationComplete,
 }: PearlLoopBoardProps) {
   const figureRef = useRef<SVGSVGElement>(null);
+  const inputRef = useRef<HTMLDivElement>(null);
   const pressRef = useRef<Press | null>(null);
   const [hoveredEdge, setHoveredEdge] = useState<number | null>(null);
   const [focusedCell, setFocusedCell] = useState(0);
@@ -128,6 +134,17 @@ export function PearlLoopBoard({
       onClearAnimationComplete,
     );
   }, [board, clearing, edgeStates, onClearAnimationComplete]);
+
+  // 指をはじくように離すと、Chromium は触れた範囲の慣性スクロールとみなし、直後のタップを捨てる。
+  // 待ったと演出を飛ばす操作が効かなくなるので、ブラウザに指の動きを渡さない。React の touchstart は取り消せない。
+  useEffect(() => {
+    const input = inputRef.current;
+    input?.addEventListener("touchstart", preventBrowserGesture, {
+      passive: false,
+    });
+    return () =>
+      input?.removeEventListener("touchstart", preventBrowserGesture);
+  }, []);
 
   function readPoint(event: ReactPointerEvent<HTMLDivElement>): BoardPoint {
     return toBoardPoint(
@@ -318,6 +335,7 @@ export function PearlLoopBoard({
         onBlurCell={() => setKeyboardFocused(false)}
       />
       <div
+        ref={inputRef}
         data-board-input
         className="absolute touch-none select-none [-webkit-touch-callout:none]"
         style={{

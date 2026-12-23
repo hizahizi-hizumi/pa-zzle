@@ -122,6 +122,12 @@ describe("PearlLoopBoard", () => {
       expect(callbacks.onBeginStroke).not.toHaveBeenCalled();
     });
 
+    test("触れた指の動きを、ブラウザのスクロールやタップの判定に渡さないこと", () => {
+      const accepted = fireEvent.touchStart(getInput());
+
+      expect(accepted).toBe(false);
+    });
+
     test("右クリックでも境目を押したと伝えること", () => {
       fireEvent.pointerDown(getInput(), {
         ...at(1.5, 1),
