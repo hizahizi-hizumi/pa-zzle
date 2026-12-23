@@ -16,57 +16,76 @@ afterEach(cleanup);
 const cards = [...createMake24Cards([2, 5, 7]), createMake24Card(0)];
 
 describe("useMake24BoardInput", () => {
-  function renderSelected(
+  let result: { current: ReturnType<typeof useMake24BoardInput> };
+
+  function renderInput(
     onCombine: (combination: Make24Combination) => Make24CombinationResult,
   ) {
-    const { result } = renderHook(() => useMake24BoardInput(cards, onCombine));
-    act(() => result.current.pressCard(1));
-    act(() => result.current.pressOperator("divide"));
-    return result;
+    result = renderHook(() => useMake24BoardInput(cards, onCombine)).result;
   }
 
-  describe("本番と同じ決まりで合わせる場合", () => {
-    let result: ReturnType<typeof renderSelected>;
+  function selectFiveAndDivide() {
+    act(() => result.current.pressCard(1));
+    act(() => result.current.pressOperator("divide"));
+  }
 
+  describe("数と割る記号を選んだ場合", () => {
     beforeEach(() => {
-      result = renderSelected((combination) =>
-        combineMake24Cards(cards, combination),
-      );
+      renderInput((combination) => combineMake24Cards(cards, combination));
+      selectFiveAndDivide();
     });
 
-    test("2枚を合わせると、できた札を選んだまま知らせること", () => {
+    test("別の札を押すと合わせ、できた札を選んだままにすること", () => {
       act(() => result.current.pressCard(0));
 
-      expect(result.current.selection).toEqual({
-        cardIndex: 0,
-        operator: null,
+      expect(result.current).toMatchObject({
+        selection: { cardIndex: 0, operator: null },
+        operation: { type: "combined" },
       });
-      expect(result.current.operation?.type).toBe("combined");
     });
 
-    test("0で割ると、選びを残して知らせること", () => {
+    test("0の札を押すと、選びを残して0で割れないと知らせること", () => {
       act(() => result.current.pressCard(3));
 
-      expect(result.current.selection).toEqual({
-        cardIndex: 1,
-        operator: "divide",
+      expect(result.current).toMatchObject({
+        selection: { cardIndex: 1, operator: "divide" },
+        operation: { type: "division-by-zero" },
       });
-      expect(result.current.operation?.type).toBe("division-by-zero");
     });
   });
 
   describe("合わせる手を受け付けない場合", () => {
-    let result: ReturnType<typeof renderSelected>;
-
     beforeEach(() => {
-      result = renderSelected(() => ({ status: "ignored" }));
+      renderInput(() => ({ status: "ignored" }));
+      selectFiveAndDivide();
     });
 
-    test("選びを外し、知らせを残さないこと", () => {
+    test("別の札を押すと選びを外し、知らせを残さないこと", () => {
       act(() => result.current.pressCard(0));
 
-      expect(result.current.selection).toBeNull();
-      expect(result.current.operation).toBeNull();
+      expect(result.current).toMatchObject({
+        selection: null,
+        operation: null,
+      });
+    });
+  });
+
+  describe("知らせを出した後に初めへ戻した場合", () => {
+    let operationIdBeforeReset = 0;
+
+    beforeEach(() => {
+      renderInput((combination) => combineMake24Cards(cards, combination));
+      act(() => result.current.pressOperator("add"));
+      operationIdBeforeReset = result.current.operation?.id ?? 0;
+      act(() => result.current.reset());
+    });
+
+    test("次の知らせの番号を、前の知らせより大きくすること", () => {
+      act(() => result.current.pressOperator("add"));
+
+      expect(result.current.operation?.id).toBeGreaterThan(
+        operationIdBeforeReset,
+      );
     });
   });
 });

@@ -2,7 +2,6 @@ import type { CSSProperties } from "react";
 
 export const workshopColors = {
   bench: "#dcd3c5",
-  "bench-edge": "#c4b8a5",
   hearth: "#413c39",
   "hearth-edge": "#5b5550",
   "hearth-shade": "#2b2826",

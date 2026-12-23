@@ -1,10 +1,12 @@
 import { make24GuideExampleProblems } from "@/games/make-24/problem/guide-examples";
 import {
   createMake24Cards,
-  listRemainingMake24Cards,
   type Make24Cards,
 } from "@/games/make-24/puzzle/cards";
-import { isMake24Solved } from "@/games/make-24/puzzle/rules";
+import {
+  isLastMake24CardLeft,
+  isMake24Solved,
+} from "@/games/make-24/puzzle/rules";
 import {
   combineMake24Cards,
   type Make24Combination,
@@ -109,9 +111,7 @@ function getFreePlayOutcome(cards: Make24Cards): TutorialMoveOutcome {
   if (isMake24Solved(cards)) {
     return "solved";
   }
-  return listRemainingMake24Cards(cards).length === 1
-    ? "violated"
-    : "continued";
+  return isLastMake24CardLeft(cards) ? "violated" : "continued";
 }
 
 /** 手を引いて合わせた分までは戻さない。 */
