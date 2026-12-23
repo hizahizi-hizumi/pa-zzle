@@ -43,7 +43,8 @@
     "analyze:magic-square-difficulty": "bun scripts/analyze-magic-square-difficulty.ts",
     "generate:magic-square-pool": "bun scripts/generate-magic-square-problem-pool.ts",
     "generate:hakoiri-musume-pool": "bun scripts/generate-hakoiri-musume-problem-pool.ts",
-    "generate:nurikabe-pool": "bun scripts/generate-nurikabe-problem-pool.ts"
+    "generate:nurikabe-pool": "bun scripts/generate-nurikabe-problem-pool.ts",
+    "generate:make-24-pool": "bun scripts/generate-make-24-problem-pool.ts"
   },
   "dependencies": {
     "@dnd-kit/collision": "0.5.3",
