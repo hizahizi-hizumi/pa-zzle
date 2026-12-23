@@ -3,6 +3,7 @@ import {
   type CompletedGamePlay,
   usePlayableGame,
 } from "@/app/game-integration/playable-game";
+import { useRequestedProblem } from "@/app/game-integration/requested-problem";
 import { createPackingPuzzleDiagnosticSnapshot } from "@/games/packing-puzzle/diagnostics";
 import type { PackingPuzzleDifficulty } from "@/games/packing-puzzle/difficulty";
 import {
@@ -42,12 +43,11 @@ export function PlayablePackingPuzzle({
   difficulty,
   problemId,
 }: PlayablePackingPuzzleProps) {
-  const requestedProblem = selectPackingPuzzleProblemById(
+  const requestedProblem = useRequestedProblem(
+    selectPackingPuzzleProblemById,
     difficulty,
     problemId,
   );
-  if (requestedProblem === null)
-    throw new Error("指定された問題を復元できません");
   const play = usePackingPuzzlePlay(
     difficulty,
     requestedProblem,
