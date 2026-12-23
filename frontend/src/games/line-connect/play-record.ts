@@ -64,9 +64,8 @@ function isLineConnectPerformance(
     isNonNegativeInteger(value.restartCount) &&
     isNonNegativeInteger(value.undoCount) &&
     isNonNegativeInteger(value.inputCount) &&
-    // つなぎ直しも、待ったで戻す操作も、それぞれ線が変わった操作を1回以上伴う。
-    value.rerouteCount <= value.inputCount &&
-    value.undoCount <= value.inputCount
+    // つなぎ直しは、線が変わった操作の中だけで、1回に1本ずつ起きる。
+    value.rerouteCount <= value.inputCount
   );
 }
 

@@ -96,6 +96,11 @@ describe("isLineConnectPlayRecord", () => {
       false,
     ],
     [
+      "しつけ糸だけの操作を戻して、線の操作より多く待ったをした",
+      withPayload({ performance: { ...performance, undoCount: 10 } }),
+      true,
+    ],
+    [
       "マスの無い作業量",
       withPayload({ workload: { ...workload, cellCount: 0 } }),
       false,
