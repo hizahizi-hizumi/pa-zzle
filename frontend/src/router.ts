@@ -34,6 +34,8 @@ export type Path =
   | `/puzzles/parking-jam/play/:problemId`
   | `/puzzles/reflection`
   | `/puzzles/reflection/play/:problemId`
+  | `/puzzles/shikaku`
+  | `/puzzles/shikaku/play/:problemId`
   | `/puzzles/shuttle-parking`
   | `/puzzles/shuttle-parking/play/:problemId`
   | `/puzzles/slide-puzzle`
@@ -65,6 +67,7 @@ export type Params = {
   '/puzzles/nurikabe/play/:problemId': { problemId: string }
   '/puzzles/parking-jam/play/:problemId': { problemId: string }
   '/puzzles/reflection/play/:problemId': { problemId: string }
+  '/puzzles/shikaku/play/:problemId': { problemId: string }
   '/puzzles/shuttle-parking/play/:problemId': { problemId: string }
   '/puzzles/slide-puzzle/play/:problemId': { problemId: string }
   '/puzzles/solitaire/play/:problemId': { problemId: string }
