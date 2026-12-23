@@ -105,6 +105,30 @@ export function toNumberSnakePooledProblem(
   };
 }
 
+export function toNumberSnakePoolEntry(
+  {
+    candidateNumber,
+    hidingConditionIndex,
+  }: { candidateNumber: number; hidingConditionIndex: number },
+  encodedPath: EncodedPath,
+  {
+    cellReadingCount,
+    immediateContradictionCount,
+    lookaheadCount,
+    heldNumberCount,
+  }: NumberSnakeSolveWorkload,
+): NumberSnakeProblemPoolEntry {
+  return [
+    candidateNumber,
+    hidingConditionIndex,
+    encodedPath,
+    cellReadingCount,
+    immediateContradictionCount,
+    lookaheadCount,
+    heldNumberCount,
+  ];
+}
+
 export function listNumberSnakePoolEntries(
   difficulty: NumberSnakeDifficulty,
 ): readonly NumberSnakeProblemPoolEntry[] {

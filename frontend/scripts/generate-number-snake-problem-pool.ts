@@ -13,6 +13,7 @@ import {
 } from "@/games/number-snake/problem/difficulty-analysis";
 import {
   decodeNumberSnakeAnswerPath,
+  decodeNumberSnakeProblem,
   encodeNumberSnakePath,
 } from "@/games/number-snake/problem/encoded-path";
 import { countNumberSnakeAnswers } from "@/games/number-snake/problem/generation/exact-solver";
@@ -30,10 +31,7 @@ import {
   playNumberSnakeByTrial,
   playNumberSnakeInOrder,
 } from "@/games/number-snake/problem/generation/naive-solver";
-import {
-  generateNumberSnakeProblem,
-  type NumberSnakeGenerationResult,
-} from "@/games/number-snake/problem/generator";
+import { generateNumberSnakeProblem } from "@/games/number-snake/problem/generator";
 import {
   NUMBER_SNAKE_GENERATOR_VERSION,
   type NumberSnakeProblem,
@@ -43,6 +41,7 @@ import {
   listNumberSnakePoolEntries,
   type NumberSnakeProblemPool,
   type NumberSnakeProblemPoolEntry,
+  toNumberSnakePoolEntry,
   toNumberSnakePooledProblem,
   toNumberSnakePoolIdentity,
 } from "@/games/number-snake/problem/problem-pool";
@@ -55,6 +54,7 @@ import {
   fillFigures,
   linkFigures,
 } from "@/games/number-snake/ui/NumberSnakeHowToPlayDialog/figure-boards";
+import { createProblemId } from "@/games/problem-id";
 import { createProblemSeededRandom } from "@/games/problem-seed";
 
 const defaultPerLevel = 300;
@@ -114,11 +114,13 @@ function listTaughtBoardKeys(): Set<string> {
   return new Set(boards.map(createNumberSnakeSymmetryKey));
 }
 
-type Candidate = NumberSnakeGenerationResult & {
+type Candidate = {
   candidateNumber: number;
-  hidingConditionIndex: number;
-  analysis: NumberSnakeDifficultyAnalysis;
   outcome: string;
+  /** 分析できた候補だけに持つ。 */
+  entry: NumberSnakeProblemPoolEntry | null;
+  nodeCount: number;
+  nodeLimitHitCount: number;
   milliseconds: number;
 };
 
@@ -129,90 +131,138 @@ function createCandidate(
   const startedAt = performance.now();
   const { hidingConditionIndex, ...conditions } =
     getNumberSnakeCandidateConditions(difficulty, candidateNumber);
-  const generated = generateNumberSnakeProblem({
-    generatorVersion: NUMBER_SNAKE_GENERATOR_VERSION,
-    seed: String(candidateNumber),
-    conditions,
-  });
-  const analysis = analyzeNumberSnakeDifficulty(generated.problem);
+  const { problem, answerPath, nodeCount, nodeLimitHitCount } =
+    generateNumberSnakeProblem({
+      generatorVersion: NUMBER_SNAKE_GENERATOR_VERSION,
+      seed: String(candidateNumber),
+      conditions,
+    });
+  const analysis = analyzeNumberSnakeDifficulty(problem);
   return {
-    ...generated,
     candidateNumber,
-    hidingConditionIndex,
-    analysis,
     outcome: describeOutcome(analysis),
+    entry:
+      analysis.status === "analyzed"
+        ? toNumberSnakePoolEntry(
+            { candidateNumber, hidingConditionIndex },
+            encodeNumberSnakePath(problem, answerPath),
+            createNumberSnakeSolveWorkload(analysis),
+          )
+        : null,
+    nodeCount,
+    nodeLimitHitCount,
     milliseconds: performance.now() - startedAt,
   };
 }
 
-function toPoolEntry({
-  candidateNumber,
-  hidingConditionIndex,
-  problem,
-  answerPath,
-  analysis,
-}: Candidate): NumberSnakeProblemPoolEntry {
-  if (analysis.status !== "analyzed") {
-    throw new RangeError("Only analyzed candidates can enter the pool");
+const workerCount = 4;
+const candidatesPerBatch = 50;
+
+/** 候補どうしは互いに影響しないので、番号の範囲ごとに別のプロセスで調べる。 */
+async function createCandidatesInWorker(
+  difficulty: NumberSnakeDifficulty,
+  firstCandidateNumber: number,
+): Promise<Candidate[]> {
+  const worker = Bun.spawn(
+    [
+      process.execPath,
+      Bun.fileURLToPath(import.meta.url),
+      "--worker",
+      difficulty,
+      String(firstCandidateNumber),
+    ],
+    { stdout: "pipe", stderr: "inherit" },
+  );
+  const output = await new Response(worker.stdout).text();
+  if ((await worker.exited) !== 0) {
+    throw new Error(`Worker failed for level ${difficulty}`);
   }
-  const workload = createNumberSnakeSolveWorkload(analysis);
-  return [
-    candidateNumber,
-    hidingConditionIndex,
-    encodeNumberSnakePath(problem, answerPath),
-    workload.cellReadingCount,
-    workload.immediateContradictionCount,
-    workload.lookaheadCount,
-    workload.heldNumberCount,
-  ];
+  return JSON.parse(output) as Candidate[];
 }
 
-type CandidateSummary = Pick<
-  Candidate,
-  "outcome" | "milliseconds" | "nodeCount" | "nodeLimitHitCount"
->;
+function runWorker(): void {
+  const [difficulty, firstCandidateNumber] = Bun.argv.slice(
+    Bun.argv.indexOf("--worker") + 1,
+  );
+  console.log(
+    JSON.stringify(
+      Array.from({ length: candidatesPerBatch }, (_, index) =>
+        createCandidate(
+          difficulty as NumberSnakeDifficulty,
+          Number(firstCandidateNumber) + index,
+        ),
+      ),
+    ),
+  );
+}
+
+function createEntryLikeness([
+  ,
+  ,
+  encodedPath,
+]: NumberSnakeProblemPoolEntry): NumberSnakeLikeness {
+  return createNumberSnakeLikeness(
+    decodeNumberSnakeProblem(encodedPath).board,
+    decodeNumberSnakeAnswerPath(encodedPath),
+  );
+}
 
 type LevelGeneration = {
   entries: NumberSnakeProblemPoolEntry[];
-  candidates: CandidateSummary[];
+  candidates: Candidate[];
   closeCandidateNumbers: number[];
 };
 
-function generateLevel(
+async function generateLevel(
   difficulty: NumberSnakeDifficulty,
   perLevel: number,
-): LevelGeneration {
+): Promise<LevelGeneration> {
   const taughtBoardKeys = listTaughtBoardKeys();
-  const chosen: { candidate: Candidate; likeness: NumberSnakeLikeness }[] = [];
-  const candidates: CandidateSummary[] = [];
+  const entries: NumberSnakeProblemPoolEntry[] = [];
+  const likenesses: NumberSnakeLikeness[] = [];
+  const candidates: Candidate[] = [];
   const closeCandidateNumbers: number[] = [];
-  while (chosen.length < perLevel) {
-    const candidate = createCandidate(difficulty, candidates.length);
-    const { outcome, milliseconds, nodeCount, nodeLimitHitCount } = candidate;
-    candidates.push({ outcome, milliseconds, nodeCount, nodeLimitHitCount });
-    const { board } = candidate.problem;
+
+  function examine(candidate: Candidate): void {
+    candidates.push(candidate);
+    const { entry, outcome, candidateNumber } = candidate;
     if (
-      candidate.outcome !== `level-${difficulty}` ||
-      taughtBoardKeys.has(createNumberSnakeSymmetryKey(board))
-    ) {
-      continue;
-    }
-    const likeness = createNumberSnakeLikeness(board, candidate.answerPath);
-    if (
-      chosen.some((other) =>
-        isCloseNumberSnakeProblem(likeness, other.likeness),
+      entry === null ||
+      outcome !== `level-${difficulty}` ||
+      taughtBoardKeys.has(
+        createNumberSnakeSymmetryKey(decodeNumberSnakeProblem(entry[2]).board),
       )
     ) {
-      closeCandidateNumbers.push(candidate.candidateNumber);
-      continue;
+      return;
     }
-    chosen.push({ candidate, likeness });
+    const likeness = createEntryLikeness(entry);
+    if (
+      likenesses.some((other) => isCloseNumberSnakeProblem(likeness, other))
+    ) {
+      closeCandidateNumbers.push(candidateNumber);
+      return;
+    }
+    entries.push(entry);
+    likenesses.push(likeness);
   }
-  return {
-    entries: chosen.map(({ candidate }) => toPoolEntry(candidate)),
-    candidates,
-    closeCandidateNumbers,
-  };
+
+  while (entries.length < perLevel) {
+    const firstCandidateNumber = candidates.length;
+    const batches = await Promise.all(
+      Array.from({ length: workerCount }, (_, index) =>
+        createCandidatesInWorker(
+          difficulty,
+          firstCandidateNumber + index * candidatesPerBatch,
+        ),
+      ),
+    );
+    for (const candidate of batches.flat()) {
+      if (entries.length < perLevel) {
+        examine(candidate);
+      }
+    }
+  }
+  return { entries, candidates, closeCandidateNumbers };
 }
 
 function quantile(sortedValues: readonly number[], ratio: number): number {
@@ -266,47 +316,16 @@ function formatPoolJson(pool: NumberSnakeProblemPool): string {
   return `{\n  "generatorVersion": ${JSON.stringify(pool.generatorVersion)},\n  "levels": {\n${formattedLevels}\n  }\n}\n`;
 }
 
-/** レベルどうしは互いに影響しないので、1レベルずつ別のプロセスで作る。 */
-async function generateLevelInWorker(
-  difficulty: NumberSnakeDifficulty,
-  perLevel: number,
-): Promise<LevelGeneration> {
-  const worker = Bun.spawn(
-    [
-      process.execPath,
-      Bun.fileURLToPath(import.meta.url),
-      "--worker",
-      difficulty,
-      String(perLevel),
-    ],
-    { stdout: "pipe", stderr: "inherit" },
-  );
-  const output = await new Response(worker.stdout).text();
-  if ((await worker.exited) !== 0) {
-    throw new Error(`Worker failed for level ${difficulty}`);
-  }
-  return JSON.parse(output) as LevelGeneration;
-}
-
-function runWorker(): void {
-  const [difficulty, perLevel] = Bun.argv.slice(
-    Bun.argv.indexOf("--worker") + 1,
-  );
-  console.log(
-    JSON.stringify(
-      generateLevel(difficulty as NumberSnakeDifficulty, Number(perLevel)),
-    ),
-  );
-}
-
 async function generatePool(): Promise<void> {
   const perLevel = readPositiveInteger("per-level", defaultPerLevel);
-  const generations = await Promise.all(
-    levels.map(async (difficulty) => {
-      const generation = await generateLevelInWorker(difficulty, perLevel);
-      return [difficulty, generation] as const;
-    }),
-  );
+  const generations: (readonly [NumberSnakeDifficulty, LevelGeneration])[] = [];
+  for (const difficulty of levels) {
+    const generation = await generateLevel(difficulty, perLevel);
+    generations.push([difficulty, generation]);
+    console.log(
+      `L${difficulty}: ${perLevel}問 / 候補 ${generation.candidates.length}`,
+    );
+  }
   writeFileSync(
     outputPath,
     formatPoolJson({
@@ -496,6 +515,11 @@ function printFeatureDistributions(problems: readonly VerifiedProblem[]): void {
       "すぐ行き詰まる仮置き",
       ({ reading }) => reading.immediateContradictionCount,
     ],
+    [
+      "仮に置く合計",
+      ({ reading }) =>
+        reading.immediateContradictionCount + reading.lookaheadCount,
+    ],
     ["先をたどる仮置き", ({ reading }) => reading.lookaheadCount],
     ["頭に置く最大", ({ reading }) => reading.maximumHeldNumberCount],
     ["頭に置く合計", ({ reading }) => reading.heldNumberCount],
@@ -522,11 +546,49 @@ function printFeatureDistributions(problems: readonly VerifiedProblem[]): void {
   );
 }
 
+/** 各レベルで、要る読みがいちばん少ない問題（検査 C1）。 */
+function printWeakestProblems(problems: readonly VerifiedProblem[]): void {
+  const weakestCount = 3;
+  console.log("\n## 要る読みがいちばん少ない問題");
+  const weightKeys = [
+    "lookaheadCount",
+    "immediateContradictionCount",
+    "maximumHeldNumberCount",
+    "cellReadingCount",
+  ] as const;
+  printTable(
+    ["L", "問題 ID", "盤面", "先", "すぐ", "頭", "マスの読み", "入口"],
+    [...Map.groupBy(problems, ({ difficulty }) => difficulty)].flatMap(
+      ([difficulty, group]) =>
+        group
+          .toSorted(
+            (left, right) =>
+              weightKeys
+                .map(
+                  (key) =>
+                    left.analysis.reading[key] - right.analysis.reading[key],
+                )
+                .find((difference) => difference !== 0) ??
+              right.analysis.reading.entryRatio -
+                left.analysis.reading.entryRatio,
+          )
+          .slice(0, weakestCount)
+          .map(({ identity, analysis: { scale, reading } }) => [
+            difficulty,
+            createProblemId(identity),
+            `${scale.size}×${scale.size}`,
+            ...weightKeys.map((key) => reading[key]),
+            formatNumber(reading.entryRatio),
+          ]),
+    ),
+  );
+}
+
 function printNaivePlays(
   problems: readonly VerifiedProblem[],
   problemsPerLevel: number,
 ): void {
-  const attempts = 5;
+  const attempts = 30;
   const wrongTrialLimit = 60;
   const acceptableWrongTrialCount = 3;
   console.log(
@@ -537,36 +599,49 @@ function printNaivePlays(
       "L",
       "1から順: 置く数以内の戻しで解けた",
       `試し置き: 外れ${acceptableWrongTrialCount}回以内かつ置く数以内の戻しで解けた`,
+      "同左の、1問ごとの割合",
+      "同左が半分以上の問題",
       `試し置き: 外れた試し（${wrongTrialLimit}で打ち切り）`,
     ],
     [...Map.groupBy(problems, ({ difficulty }) => difficulty)].map(
       ([difficulty, group]) => {
-        const plays = group.slice(0, problemsPerLevel).flatMap((verified) =>
-          Array.from({ length: attempts }, (_, attempt) => {
-            const { board } = verified.problem;
-            const { hiddenNumberCount } = verified.analysis.scale;
-            const random = createProblemSeededRandom(
-              `number-snake-naive:${difficulty}:${verified.entry[0]}:${attempt}`,
-            );
-            const inOrder = playNumberSnakeInOrder(
-              board,
-              random,
-              hiddenNumberCount + 1,
-            );
-            const trial = playNumberSnakeByTrial(
-              board,
-              random,
-              wrongTrialLimit,
-            );
-            return {
-              solvedInOrder: inOrder.solved,
-              pushedThrough:
-                trial.solved &&
-                trial.wrongTrialCount <= acceptableWrongTrialCount &&
-                trial.undoneNumberCount <= hiddenNumberCount,
-              wrongTrialCount: Math.min(trial.wrongTrialCount, wrongTrialLimit),
-            };
-          }),
+        const playsByProblem = group
+          .slice(0, problemsPerLevel)
+          .map((verified) =>
+            Array.from({ length: attempts }, (_, attempt) => {
+              const { board } = verified.problem;
+              const { hiddenNumberCount } = verified.analysis.scale;
+              const random = createProblemSeededRandom(
+                `number-snake-naive:${difficulty}:${verified.entry[0]}:${attempt}`,
+              );
+              const inOrder = playNumberSnakeInOrder(
+                board,
+                random,
+                hiddenNumberCount + 1,
+              );
+              const trial = playNumberSnakeByTrial(
+                board,
+                random,
+                wrongTrialLimit,
+              );
+              return {
+                solvedInOrder: inOrder.solved,
+                pushedThrough:
+                  trial.solved &&
+                  trial.wrongTrialCount <= acceptableWrongTrialCount &&
+                  trial.undoneNumberCount <= hiddenNumberCount,
+                wrongTrialCount: Math.min(
+                  trial.wrongTrialCount,
+                  wrongTrialLimit,
+                ),
+              };
+            }),
+          );
+        const plays = playsByProblem.flat();
+        const pushedThroughRatios = playsByProblem.map(
+          (problemPlays) =>
+            problemPlays.filter(({ pushedThrough }) => pushedThrough).length /
+            attempts,
         );
         return [
           difficulty,
@@ -578,6 +653,8 @@ function printNaivePlays(
             plays.filter(({ pushedThrough }) => pushedThrough).length /
               plays.length,
           ),
+          describeDistribution(pushedThroughRatios),
+          pushedThroughRatios.filter((ratio) => ratio >= 0.5).length,
           describeDistribution(
             plays.map(({ wrongTrialCount }) => wrongTrialCount),
           ),
@@ -666,6 +743,7 @@ function verifyPool(): void {
     rows,
   );
   printFeatureDistributions(problems);
+  printWeakestProblems(problems);
 
   if (Bun.argv.includes("--naive")) {
     printNaivePlays(problems, readPositiveInteger("naive", defaultPerLevel));
