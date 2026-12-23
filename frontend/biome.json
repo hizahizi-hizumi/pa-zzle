@@ -27,7 +27,8 @@
       "!src/games/magic-square/problem/problem-pool.json",
       "!src/games/hakoiri-musume/problem/problem-pool.json",
       "!src/games/nurikabe/problem/problem-pool.json",
-      "!src/games/loop-puzzle/problem/problem-pool.json"
+      "!src/games/loop-puzzle/problem/problem-pool.json",
+      "!src/games/kotoba-ate/problem/problem-pool.json"
     ]
   },
   "formatter": {
@@ -1577,6 +1578,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -1649,6 +1651,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -1711,6 +1714,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -1783,6 +1787,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -1854,6 +1859,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -1930,6 +1936,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -2005,6 +2012,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -2077,6 +2085,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -2149,6 +2158,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -2211,6 +2221,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -2283,6 +2294,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -2354,6 +2366,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -2430,6 +2443,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -2505,6 +2519,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -2577,6 +2592,7 @@
                       "@/games/fukumenzan/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -2649,6 +2665,7 @@
                       "@/games/fukumenzan/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -2711,6 +2728,7 @@
                       "@/games/fukumenzan/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -2783,6 +2801,7 @@
                       "@/games/fukumenzan/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -2854,6 +2873,7 @@
                       "@/games/fukumenzan/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -2930,6 +2950,7 @@
                       "@/games/fukumenzan/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -3005,6 +3026,7 @@
                       "@/games/fukumenzan/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -3077,6 +3099,7 @@
                       "@/games/fukumenzan/**",
                       "@/games/hakoiri-musume/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -3149,6 +3172,7 @@
                       "@/games/fukumenzan/**",
                       "@/games/hakoiri-musume/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -3211,6 +3235,7 @@
                       "@/games/fukumenzan/**",
                       "@/games/hakoiri-musume/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -3283,6 +3308,7 @@
                       "@/games/fukumenzan/**",
                       "@/games/hakoiri-musume/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -3354,6 +3380,7 @@
                       "@/games/fukumenzan/**",
                       "@/games/hakoiri-musume/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -3430,6 +3457,7 @@
                       "@/games/fukumenzan/**",
                       "@/games/hakoiri-musume/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -3505,6 +3533,7 @@
                       "@/games/fukumenzan/**",
                       "@/games/hakoiri-musume/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -3577,6 +3606,7 @@
                       "@/games/fukumenzan/**",
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -3649,6 +3679,7 @@
                       "@/games/fukumenzan/**",
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -3711,6 +3742,7 @@
                       "@/games/fukumenzan/**",
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -3783,6 +3815,7 @@
                       "@/games/fukumenzan/**",
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -3854,6 +3887,7 @@
                       "@/games/fukumenzan/**",
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -3930,6 +3964,7 @@
                       "@/games/fukumenzan/**",
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -4005,6 +4040,7 @@
                       "@/games/fukumenzan/**",
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -4030,6 +4066,513 @@
                       "@/games/ice-floor-maze/problem/generation/**",
                       "@/games/ice-floor-maze/play-record",
                       "@/games/ice-floor-maze/diagnostics"
+                    ],
+                    "message": "[dependency/game-play-layer] play は ui・tutorial・生成内部・記録接続・診断接続へ逆依存しない。"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/games/kotoba-ate/**/*.{ts,tsx}"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["./**", "../**"],
+                    "message": "[dependency/absolute-import] frontend/src 内の内部参照は @/... の絶対 import を使う。"
+                  },
+                  {
+                    "group": ["@/../**", "@/**/../**", "@/**/./**", "@/**//**"],
+                    "message": "[dependency/canonical-import] @/ の内部参照には . や .. を含めず、正規パスを使う。"
+                  },
+                  {
+                    "group": ["bun", "bun:*"],
+                    "message": "[test-runtime/bun-import] frontend/src は Bun 固有モジュールへ依存しない。"
+                  },
+                  {
+                    "group": [
+                      "@/app/**",
+                      "@/features/**",
+                      "@/views/**",
+                      "@/pages/**",
+                      "@/router"
+                    ],
+                    "message": "[dependency/concrete-game-boundary] ゲーム固有の処理はアプリ統合・記録UI・画面合成・ルートへ逆依存しない。"
+                  },
+                  {
+                    "group": [
+                      "@/games/bridges/**",
+                      "@/games/fukumenzan/**",
+                      "@/games/hakoiri-musume/**",
+                      "@/games/hitofude-puzzle/**",
+                      "@/games/ice-floor-maze/**",
+                      "@/games/light-up/**",
+                      "@/games/loop-puzzle/**",
+                      "@/games/magic-square/**",
+                      "@/games/minesweeper/**",
+                      "@/games/nanpure/**",
+                      "@/games/nurikabe/**",
+                      "@/games/parking-jam/**",
+                      "@/games/reflection/**",
+                      "@/games/shikaku/**",
+                      "@/games/shuttle-parking/**",
+                      "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
+                      "@/games/takuzu/**",
+                      "@/games/tsume-shogi/**",
+                      "@/games/water-sort/**"
+                    ],
+                    "message": "[dependency/cross-game-boundary] concrete game 同士を直接依存させない。"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "src/games/kotoba-ate/play-record.ts",
+        "src/games/kotoba-ate/play-record.test.ts",
+        "src/games/kotoba-ate/play-attempt.ts",
+        "src/games/kotoba-ate/ui/play-record-display.ts",
+        "src/games/kotoba-ate/ui/play-record-display.test.ts"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["./**", "../**"],
+                    "message": "[dependency/absolute-import] frontend/src 内の内部参照は @/... の絶対 import を使う。"
+                  },
+                  {
+                    "group": ["@/../**", "@/**/../**", "@/**/./**", "@/**//**"],
+                    "message": "[dependency/canonical-import] @/ の内部参照には . や .. を含めず、正規パスを使う。"
+                  },
+                  {
+                    "group": ["bun", "bun:*"],
+                    "message": "[test-runtime/bun-import] frontend/src は Bun 固有モジュールへ依存しない。"
+                  },
+                  {
+                    "group": [
+                      "@/app/**",
+                      "@/features/**",
+                      "!@/features/records/play-record",
+                      "!@/features/records/play-record-definition",
+                      "!@/features/records/play-attempt",
+                      "!@/features/records/ui/play-record-display",
+                      "@/views/**",
+                      "@/pages/**",
+                      "@/router"
+                    ],
+                    "message": "[dependency/concrete-game-boundary] ゲーム固有の処理はアプリ統合・記録UI・画面合成・ルートへ逆依存しない。"
+                  },
+                  {
+                    "group": [
+                      "@/games/bridges/**",
+                      "@/games/fukumenzan/**",
+                      "@/games/hakoiri-musume/**",
+                      "@/games/hitofude-puzzle/**",
+                      "@/games/ice-floor-maze/**",
+                      "@/games/light-up/**",
+                      "@/games/loop-puzzle/**",
+                      "@/games/magic-square/**",
+                      "@/games/minesweeper/**",
+                      "@/games/nanpure/**",
+                      "@/games/nurikabe/**",
+                      "@/games/parking-jam/**",
+                      "@/games/reflection/**",
+                      "@/games/shikaku/**",
+                      "@/games/shuttle-parking/**",
+                      "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
+                      "@/games/takuzu/**",
+                      "@/games/tsume-shogi/**",
+                      "@/games/water-sort/**"
+                    ],
+                    "message": "[dependency/cross-game-boundary] concrete game 同士を直接依存させない。"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/games/kotoba-ate/puzzle/**/*.{ts,tsx}"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["./**", "../**"],
+                    "message": "[dependency/absolute-import] frontend/src 内の内部参照は @/... の絶対 import を使う。"
+                  },
+                  {
+                    "group": ["@/../**", "@/**/../**", "@/**/./**", "@/**//**"],
+                    "message": "[dependency/canonical-import] @/ の内部参照には . や .. を含めず、正規パスを使う。"
+                  },
+                  {
+                    "group": ["bun", "bun:*"],
+                    "message": "[test-runtime/bun-import] frontend/src は Bun 固有モジュールへ依存しない。"
+                  },
+                  {
+                    "group": [
+                      "@/app/**",
+                      "@/features/**",
+                      "@/views/**",
+                      "@/pages/**",
+                      "@/router"
+                    ],
+                    "message": "[dependency/concrete-game-boundary] ゲーム固有の処理はアプリ統合・記録UI・画面合成・ルートへ逆依存しない。"
+                  },
+                  {
+                    "group": [
+                      "@/games/bridges/**",
+                      "@/games/fukumenzan/**",
+                      "@/games/hakoiri-musume/**",
+                      "@/games/hitofude-puzzle/**",
+                      "@/games/ice-floor-maze/**",
+                      "@/games/light-up/**",
+                      "@/games/loop-puzzle/**",
+                      "@/games/magic-square/**",
+                      "@/games/minesweeper/**",
+                      "@/games/nanpure/**",
+                      "@/games/nurikabe/**",
+                      "@/games/parking-jam/**",
+                      "@/games/reflection/**",
+                      "@/games/shikaku/**",
+                      "@/games/shuttle-parking/**",
+                      "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
+                      "@/games/takuzu/**",
+                      "@/games/tsume-shogi/**",
+                      "@/games/water-sort/**"
+                    ],
+                    "message": "[dependency/cross-game-boundary] concrete game 同士を直接依存させない。"
+                  },
+                  {
+                    "group": [
+                      "@/games/kotoba-ate/problem/**",
+                      "@/games/kotoba-ate/session/**",
+                      "@/games/kotoba-ate/play/**",
+                      "@/games/kotoba-ate/tutorial/**",
+                      "@/games/kotoba-ate/ui/**"
+                    ],
+                    "message": "[dependency/game-puzzle-layer] puzzle は problem・session・play・tutorial・ui へ依存しない。"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/games/kotoba-ate/problem/**/*.{ts,tsx}"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["./**", "../**"],
+                    "message": "[dependency/absolute-import] frontend/src 内の内部参照は @/... の絶対 import を使う。"
+                  },
+                  {
+                    "group": ["@/../**", "@/**/../**", "@/**/./**", "@/**//**"],
+                    "message": "[dependency/canonical-import] @/ の内部参照には . や .. を含めず、正規パスを使う。"
+                  },
+                  {
+                    "group": ["bun", "bun:*"],
+                    "message": "[test-runtime/bun-import] frontend/src は Bun 固有モジュールへ依存しない。"
+                  },
+                  {
+                    "group": [
+                      "@/app/**",
+                      "@/features/**",
+                      "@/views/**",
+                      "@/pages/**",
+                      "@/router"
+                    ],
+                    "message": "[dependency/concrete-game-boundary] ゲーム固有の処理はアプリ統合・記録UI・画面合成・ルートへ逆依存しない。"
+                  },
+                  {
+                    "group": [
+                      "@/games/bridges/**",
+                      "@/games/fukumenzan/**",
+                      "@/games/hakoiri-musume/**",
+                      "@/games/hitofude-puzzle/**",
+                      "@/games/ice-floor-maze/**",
+                      "@/games/light-up/**",
+                      "@/games/loop-puzzle/**",
+                      "@/games/magic-square/**",
+                      "@/games/minesweeper/**",
+                      "@/games/nanpure/**",
+                      "@/games/nurikabe/**",
+                      "@/games/parking-jam/**",
+                      "@/games/reflection/**",
+                      "@/games/shikaku/**",
+                      "@/games/shuttle-parking/**",
+                      "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
+                      "@/games/takuzu/**",
+                      "@/games/tsume-shogi/**",
+                      "@/games/water-sort/**"
+                    ],
+                    "message": "[dependency/cross-game-boundary] concrete game 同士を直接依存させない。"
+                  },
+                  {
+                    "group": [
+                      "@/games/kotoba-ate/session/**",
+                      "@/games/kotoba-ate/play/**",
+                      "@/games/kotoba-ate/tutorial/**",
+                      "@/games/kotoba-ate/ui/**"
+                    ],
+                    "message": "[dependency/game-problem-layer] problem は session・play・tutorial・ui へ依存しない。"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/games/kotoba-ate/session/**/*.{ts,tsx}"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["./**", "../**"],
+                    "message": "[dependency/absolute-import] frontend/src 内の内部参照は @/... の絶対 import を使う。"
+                  },
+                  {
+                    "group": ["@/../**", "@/**/../**", "@/**/./**", "@/**//**"],
+                    "message": "[dependency/canonical-import] @/ の内部参照には . や .. を含めず、正規パスを使う。"
+                  },
+                  {
+                    "group": ["bun", "bun:*"],
+                    "message": "[test-runtime/bun-import] frontend/src は Bun 固有モジュールへ依存しない。"
+                  },
+                  {
+                    "group": [
+                      "@/app/**",
+                      "@/features/**",
+                      "@/views/**",
+                      "@/pages/**",
+                      "@/router"
+                    ],
+                    "message": "[dependency/concrete-game-boundary] ゲーム固有の処理はアプリ統合・記録UI・画面合成・ルートへ逆依存しない。"
+                  },
+                  {
+                    "group": [
+                      "@/games/bridges/**",
+                      "@/games/fukumenzan/**",
+                      "@/games/hakoiri-musume/**",
+                      "@/games/hitofude-puzzle/**",
+                      "@/games/ice-floor-maze/**",
+                      "@/games/light-up/**",
+                      "@/games/loop-puzzle/**",
+                      "@/games/magic-square/**",
+                      "@/games/minesweeper/**",
+                      "@/games/nanpure/**",
+                      "@/games/nurikabe/**",
+                      "@/games/parking-jam/**",
+                      "@/games/reflection/**",
+                      "@/games/shikaku/**",
+                      "@/games/shuttle-parking/**",
+                      "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
+                      "@/games/takuzu/**",
+                      "@/games/tsume-shogi/**",
+                      "@/games/water-sort/**"
+                    ],
+                    "message": "[dependency/cross-game-boundary] concrete game 同士を直接依存させない。"
+                  },
+                  {
+                    "group": [
+                      "@/games/kotoba-ate/problem/generation/**",
+                      "@/games/kotoba-ate/difficulty",
+                      "@/games/kotoba-ate/score",
+                      "@/games/kotoba-ate/play/**",
+                      "@/games/kotoba-ate/tutorial/**",
+                      "@/games/kotoba-ate/ui/**",
+                      "@/games/kotoba-ate/play-record",
+                      "@/features/records/**",
+                      "react*"
+                    ],
+                    "message": "[dependency/game-session-layer] session は生成内部・難易度分類・採点・play・tutorial・保存・React・ui へ依存しない。"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/games/kotoba-ate/tutorial/**/*.{ts,tsx}"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["./**", "../**"],
+                    "message": "[dependency/absolute-import] frontend/src 内の内部参照は @/... の絶対 import を使う。"
+                  },
+                  {
+                    "group": ["@/../**", "@/**/../**", "@/**/./**", "@/**//**"],
+                    "message": "[dependency/canonical-import] @/ の内部参照には . や .. を含めず、正規パスを使う。"
+                  },
+                  {
+                    "group": ["bun", "bun:*"],
+                    "message": "[test-runtime/bun-import] frontend/src は Bun 固有モジュールへ依存しない。"
+                  },
+                  {
+                    "group": [
+                      "@/app/**",
+                      "@/features/**",
+                      "@/views/**",
+                      "@/pages/**",
+                      "@/router"
+                    ],
+                    "message": "[dependency/concrete-game-boundary] ゲーム固有の処理はアプリ統合・記録UI・画面合成・ルートへ逆依存しない。"
+                  },
+                  {
+                    "group": [
+                      "@/games/bridges/**",
+                      "@/games/fukumenzan/**",
+                      "@/games/hakoiri-musume/**",
+                      "@/games/hitofude-puzzle/**",
+                      "@/games/ice-floor-maze/**",
+                      "@/games/light-up/**",
+                      "@/games/loop-puzzle/**",
+                      "@/games/magic-square/**",
+                      "@/games/minesweeper/**",
+                      "@/games/nanpure/**",
+                      "@/games/nurikabe/**",
+                      "@/games/parking-jam/**",
+                      "@/games/reflection/**",
+                      "@/games/shikaku/**",
+                      "@/games/shuttle-parking/**",
+                      "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
+                      "@/games/takuzu/**",
+                      "@/games/tsume-shogi/**",
+                      "@/games/water-sort/**"
+                    ],
+                    "message": "[dependency/cross-game-boundary] concrete game 同士を直接依存させない。"
+                  },
+                  {
+                    "group": [
+                      "@/games/kotoba-ate/problem/generation/**",
+                      "@/games/kotoba-ate/difficulty",
+                      "@/games/kotoba-ate/score",
+                      "@/games/kotoba-ate/play/**",
+                      "@/games/kotoba-ate/ui/**",
+                      "@/games/kotoba-ate/play-record",
+                      "@/features/records/**",
+                      "react*"
+                    ],
+                    "message": "[dependency/game-tutorial-layer] tutorial は生成内部・難易度分類・採点・play・保存・React・ui へ依存しない。"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/games/kotoba-ate/play/**/*.{ts,tsx}"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["./**", "../**"],
+                    "message": "[dependency/absolute-import] frontend/src 内の内部参照は @/... の絶対 import を使う。"
+                  },
+                  {
+                    "group": ["@/../**", "@/**/../**", "@/**/./**", "@/**//**"],
+                    "message": "[dependency/canonical-import] @/ の内部参照には . や .. を含めず、正規パスを使う。"
+                  },
+                  {
+                    "group": ["bun", "bun:*"],
+                    "message": "[test-runtime/bun-import] frontend/src は Bun 固有モジュールへ依存しない。"
+                  },
+                  {
+                    "group": [
+                      "@/app/**",
+                      "@/features/**",
+                      "@/views/**",
+                      "@/pages/**",
+                      "@/router"
+                    ],
+                    "message": "[dependency/concrete-game-boundary] ゲーム固有の処理はアプリ統合・記録UI・画面合成・ルートへ逆依存しない。"
+                  },
+                  {
+                    "group": [
+                      "@/games/bridges/**",
+                      "@/games/fukumenzan/**",
+                      "@/games/hakoiri-musume/**",
+                      "@/games/hitofude-puzzle/**",
+                      "@/games/ice-floor-maze/**",
+                      "@/games/light-up/**",
+                      "@/games/loop-puzzle/**",
+                      "@/games/magic-square/**",
+                      "@/games/minesweeper/**",
+                      "@/games/nanpure/**",
+                      "@/games/nurikabe/**",
+                      "@/games/parking-jam/**",
+                      "@/games/reflection/**",
+                      "@/games/shikaku/**",
+                      "@/games/shuttle-parking/**",
+                      "@/games/slide-puzzle/**",
+                      "@/games/solitaire/**",
+                      "@/games/takuzu/**",
+                      "@/games/tsume-shogi/**",
+                      "@/games/water-sort/**"
+                    ],
+                    "message": "[dependency/cross-game-boundary] concrete game 同士を直接依存させない。"
+                  },
+                  {
+                    "group": [
+                      "@/games/kotoba-ate/ui/**",
+                      "@/games/kotoba-ate/tutorial/**",
+                      "@/games/kotoba-ate/problem/generation/**",
+                      "@/games/kotoba-ate/play-record",
+                      "@/games/kotoba-ate/diagnostics"
                     ],
                     "message": "[dependency/game-play-layer] play は ui・tutorial・生成内部・記録接続・診断接続へ逆依存しない。"
                   }
@@ -4078,6 +4621,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -4150,6 +4694,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -4212,6 +4757,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -4284,6 +4830,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -4355,6 +4902,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -4431,6 +4979,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -4506,6 +5055,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -4578,6 +5128,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -4650,6 +5201,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -4712,6 +5264,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -4784,6 +5337,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -4855,6 +5409,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -4931,6 +5486,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -5006,6 +5562,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/magic-square/**",
                       "@/games/minesweeper/**",
@@ -5078,6 +5635,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/minesweeper/**",
@@ -5150,6 +5708,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/minesweeper/**",
@@ -5212,6 +5771,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/minesweeper/**",
@@ -5284,6 +5844,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/minesweeper/**",
@@ -5355,6 +5916,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/minesweeper/**",
@@ -5431,6 +5993,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/minesweeper/**",
@@ -5506,6 +6069,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/minesweeper/**",
@@ -5578,6 +6142,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -5650,6 +6215,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -5712,6 +6278,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -5784,6 +6351,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -5855,6 +6423,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -5931,6 +6500,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -6006,6 +6576,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -6078,6 +6649,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -6150,6 +6722,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -6212,6 +6785,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -6284,6 +6858,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -6355,6 +6930,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -6431,6 +7007,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -6506,6 +7083,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -6578,6 +7156,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -6650,6 +7229,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -6712,6 +7292,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -6784,6 +7365,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -6855,6 +7437,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -6931,6 +7514,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -7006,6 +7590,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -7078,6 +7663,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -7150,6 +7736,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -7212,6 +7799,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -7284,6 +7872,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -7355,6 +7944,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -7431,6 +8021,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -7506,6 +8097,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -7578,6 +8170,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -7650,6 +8243,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -7712,6 +8306,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -7784,6 +8379,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -7855,6 +8451,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -7931,6 +8528,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -8006,6 +8604,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -8078,6 +8677,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -8150,6 +8750,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -8212,6 +8813,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -8284,6 +8886,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -8355,6 +8958,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -8431,6 +9035,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -8506,6 +9111,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -8578,6 +9184,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -8650,6 +9257,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -8712,6 +9320,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -8784,6 +9393,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -8855,6 +9465,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -8931,6 +9542,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -9006,6 +9618,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -9078,6 +9691,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -9150,6 +9764,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -9212,6 +9827,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -9284,6 +9900,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -9355,6 +9972,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -9431,6 +10049,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -9506,6 +10125,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -9578,6 +10198,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -9650,6 +10271,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -9712,6 +10334,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -9784,6 +10407,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -9855,6 +10479,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -9931,6 +10556,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -10006,6 +10632,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -10078,6 +10705,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -10150,6 +10778,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -10212,6 +10841,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -10284,6 +10914,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -10355,6 +10986,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -10431,6 +11063,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -10506,6 +11139,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -10578,6 +11212,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -10650,6 +11285,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -10712,6 +11348,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -10784,6 +11421,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -10855,6 +11493,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -10931,6 +11570,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -11006,6 +11646,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -11078,6 +11719,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -11150,6 +11792,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -11212,6 +11855,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -11284,6 +11928,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -11355,6 +12000,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -11431,6 +12077,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -11506,6 +12153,7 @@
                       "@/games/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/games/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -11571,6 +12219,8 @@
                       "@/app/game-integration/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/app/game-integration/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
+                      "@/app/game-integration/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/app/game-integration/light-up/**",
                       "@/games/loop-puzzle/**",
@@ -11642,6 +12292,8 @@
                       "@/app/game-integration/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/app/game-integration/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
+                      "@/app/game-integration/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/app/game-integration/light-up/**",
                       "@/games/loop-puzzle/**",
@@ -11713,6 +12365,8 @@
                       "@/app/game-integration/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/app/game-integration/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
+                      "@/app/game-integration/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/app/game-integration/light-up/**",
                       "@/games/loop-puzzle/**",
@@ -11784,6 +12438,8 @@
                       "@/app/game-integration/hakoiri-musume/**",
                       "@/games/ice-floor-maze/**",
                       "@/app/game-integration/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
+                      "@/app/game-integration/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/app/game-integration/light-up/**",
                       "@/games/loop-puzzle/**",
@@ -11855,6 +12511,81 @@
                       "@/app/game-integration/hakoiri-musume/**",
                       "@/games/hitofude-puzzle/**",
                       "@/app/game-integration/hitofude-puzzle/**",
+                      "@/games/kotoba-ate/**",
+                      "@/app/game-integration/kotoba-ate/**",
+                      "@/games/light-up/**",
+                      "@/app/game-integration/light-up/**",
+                      "@/games/loop-puzzle/**",
+                      "@/app/game-integration/loop-puzzle/**",
+                      "@/games/magic-square/**",
+                      "@/app/game-integration/magic-square/**",
+                      "@/games/minesweeper/**",
+                      "@/app/game-integration/minesweeper/**",
+                      "@/games/nanpure/**",
+                      "@/app/game-integration/nanpure/**",
+                      "@/games/nurikabe/**",
+                      "@/app/game-integration/nurikabe/**",
+                      "@/games/parking-jam/**",
+                      "@/app/game-integration/parking-jam/**",
+                      "@/games/reflection/**",
+                      "@/app/game-integration/reflection/**",
+                      "@/games/shikaku/**",
+                      "@/app/game-integration/shikaku/**",
+                      "@/games/shuttle-parking/**",
+                      "@/app/game-integration/shuttle-parking/**",
+                      "@/games/slide-puzzle/**",
+                      "@/app/game-integration/slide-puzzle/**",
+                      "@/games/solitaire/**",
+                      "@/app/game-integration/solitaire/**",
+                      "@/games/takuzu/**",
+                      "@/app/game-integration/takuzu/**",
+                      "@/games/tsume-shogi/**",
+                      "@/app/game-integration/tsume-shogi/**",
+                      "@/games/water-sort/**",
+                      "@/app/game-integration/water-sort/**"
+                    ],
+                    "message": "[dependency/cross-game-boundary] concrete game 同士を直接依存させない。"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/app/game-integration/kotoba-ate/**/*.{ts,tsx}"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["./**", "../**"],
+                    "message": "[dependency/absolute-import] frontend/src 内の内部参照は @/... の絶対 import を使う。"
+                  },
+                  {
+                    "group": ["@/../**", "@/**/../**", "@/**/./**", "@/**//**"],
+                    "message": "[dependency/canonical-import] @/ の内部参照には . や .. を含めず、正規パスを使う。"
+                  },
+                  {
+                    "group": ["bun", "bun:*"],
+                    "message": "[test-runtime/bun-import] frontend/src は Bun 固有モジュールへ依存しない。"
+                  },
+                  {
+                    "group": [
+                      "@/games/bridges/**",
+                      "@/app/game-integration/bridges/**",
+                      "@/games/fukumenzan/**",
+                      "@/app/game-integration/fukumenzan/**",
+                      "@/games/hakoiri-musume/**",
+                      "@/app/game-integration/hakoiri-musume/**",
+                      "@/games/hitofude-puzzle/**",
+                      "@/app/game-integration/hitofude-puzzle/**",
+                      "@/games/ice-floor-maze/**",
+                      "@/app/game-integration/ice-floor-maze/**",
                       "@/games/light-up/**",
                       "@/app/game-integration/light-up/**",
                       "@/games/loop-puzzle/**",
@@ -11928,6 +12659,8 @@
                       "@/app/game-integration/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/app/game-integration/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
+                      "@/app/game-integration/kotoba-ate/**",
                       "@/games/loop-puzzle/**",
                       "@/app/game-integration/loop-puzzle/**",
                       "@/games/magic-square/**",
@@ -11999,6 +12732,8 @@
                       "@/app/game-integration/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/app/game-integration/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
+                      "@/app/game-integration/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/app/game-integration/light-up/**",
                       "@/games/magic-square/**",
@@ -12070,6 +12805,8 @@
                       "@/app/game-integration/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/app/game-integration/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
+                      "@/app/game-integration/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/app/game-integration/light-up/**",
                       "@/games/loop-puzzle/**",
@@ -12141,6 +12878,8 @@
                       "@/app/game-integration/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/app/game-integration/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
+                      "@/app/game-integration/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/app/game-integration/light-up/**",
                       "@/games/loop-puzzle/**",
@@ -12212,6 +12951,8 @@
                       "@/app/game-integration/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/app/game-integration/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
+                      "@/app/game-integration/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/app/game-integration/light-up/**",
                       "@/games/loop-puzzle/**",
@@ -12283,6 +13024,8 @@
                       "@/app/game-integration/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/app/game-integration/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
+                      "@/app/game-integration/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/app/game-integration/light-up/**",
                       "@/games/loop-puzzle/**",
@@ -12354,6 +13097,8 @@
                       "@/app/game-integration/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/app/game-integration/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
+                      "@/app/game-integration/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/app/game-integration/light-up/**",
                       "@/games/loop-puzzle/**",
@@ -12425,6 +13170,8 @@
                       "@/app/game-integration/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/app/game-integration/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
+                      "@/app/game-integration/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/app/game-integration/light-up/**",
                       "@/games/loop-puzzle/**",
@@ -12496,6 +13243,8 @@
                       "@/app/game-integration/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/app/game-integration/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
+                      "@/app/game-integration/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/app/game-integration/light-up/**",
                       "@/games/loop-puzzle/**",
@@ -12567,6 +13316,8 @@
                       "@/app/game-integration/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/app/game-integration/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
+                      "@/app/game-integration/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/app/game-integration/light-up/**",
                       "@/games/loop-puzzle/**",
@@ -12638,6 +13389,8 @@
                       "@/app/game-integration/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/app/game-integration/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
+                      "@/app/game-integration/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/app/game-integration/light-up/**",
                       "@/games/loop-puzzle/**",
@@ -12709,6 +13462,8 @@
                       "@/app/game-integration/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/app/game-integration/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
+                      "@/app/game-integration/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/app/game-integration/light-up/**",
                       "@/games/loop-puzzle/**",
@@ -12780,6 +13535,8 @@
                       "@/app/game-integration/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/app/game-integration/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
+                      "@/app/game-integration/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/app/game-integration/light-up/**",
                       "@/games/loop-puzzle/**",
@@ -12851,6 +13608,8 @@
                       "@/app/game-integration/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/app/game-integration/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
+                      "@/app/game-integration/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/app/game-integration/light-up/**",
                       "@/games/loop-puzzle/**",
@@ -12922,6 +13681,8 @@
                       "@/app/game-integration/hitofude-puzzle/**",
                       "@/games/ice-floor-maze/**",
                       "@/app/game-integration/ice-floor-maze/**",
+                      "@/games/kotoba-ate/**",
+                      "@/app/game-integration/kotoba-ate/**",
                       "@/games/light-up/**",
                       "@/app/game-integration/light-up/**",
                       "@/games/loop-puzzle/**",

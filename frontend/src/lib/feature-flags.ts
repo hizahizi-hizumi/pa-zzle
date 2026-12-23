@@ -19,6 +19,7 @@ const releasedFeatures = {
   "/puzzles/nurikabe": true,
   "/puzzles/loop-puzzle": true,
   "/puzzles/shikaku": true,
+  "/puzzles/kotoba-ate": false,
 } satisfies Record<string, boolean>;
 
 type FeatureFlag = keyof typeof releasedFeatures;

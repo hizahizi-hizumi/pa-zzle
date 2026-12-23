@@ -1,0 +1,212 @@
+import {
+  appendKotobaAteDraftInputKana,
+  changeLastKotobaAteDraftInputKanaForm,
+  eraseKotobaAteDraftInputKana,
+  everyWord,
+  type KotobaAteDraftInputState,
+  makeRoomForKotobaAteKana,
+  rejectKotobaAteDraftInput,
+  submitKotobaAteDraftInput,
+  waitForKotobaAteDictionary,
+} from "@/games/kotoba-ate/play/draft-input";
+import type { KotobaAteRejectionReason } from "@/games/kotoba-ate/play/kotoba-ate-play-state";
+import { createKotobaAteSession } from "@/games/kotoba-ate/session/session";
+
+const problem = { opener: "ああああ", answer: "かかかか" };
+const wrongWord = "ささささ";
+const submittedAt = 11_000;
+const operationId = 7;
+
+function createState(
+  draft: string,
+  overrides: Partial<KotobaAteDraftInputState> = {},
+): KotobaAteDraftInputState {
+  const session = createKotobaAteSession(problem, 1_000);
+  return {
+    session: { ...session, puzzleState: { guesses: [], draft } },
+    progress: "playing",
+    operation: null,
+    latestSubmissionId: null,
+    waitingSubmittedAt: null,
+    ...overrides,
+  };
+}
+
+function createRejectedState(
+  reason: KotobaAteRejectionReason,
+  draft = wrongWord,
+): KotobaAteDraftInputState {
+  return createState(draft, {
+    operation: { id: 1, type: "rejected", reason, changesNotice: true },
+  });
+}
+
+const waitingState = createState(wrongWord, {
+  waitingSubmittedAt: submittedAt,
+});
+
+function getDraft({ session }: KotobaAteDraftInputState): string {
+  return session.puzzleState.draft;
+}
+
+describe("appendKotobaAteDraftInputKana", () => {
+  test("4文字入っていれば、言葉を変えずに入りきらないことを知らせること", () => {
+    const state = appendKotobaAteDraftInputKana(
+      createState(wrongWord),
+      "か",
+      operationId,
+    );
+
+    expect(getDraft(state)).toBe(wrongWord);
+    expect(state.operation).toMatchObject({ type: "rejected", reason: "full" });
+  });
+
+  test.each(["unknown", "repeated"] as const)(
+    "%s で断った言葉の代わりに、新しい言葉を始めること",
+    (reason) => {
+      const state = appendKotobaAteDraftInputKana(
+        createRejectedState(reason),
+        "か",
+        operationId,
+      );
+
+      expect(getDraft(state)).toBe("か");
+      expect(state.operation).toEqual({ id: operationId, type: "typed" });
+    },
+  );
+
+  test("辞書を待つ間は、言葉も待っている決定も変えないこと", () => {
+    const state = appendKotobaAteDraftInputKana(
+      waitingState,
+      "か",
+      operationId,
+    );
+
+    expect(state).toBe(waitingState);
+  });
+});
+
+describe("makeRoomForKotobaAteKana", () => {
+  test("使えないと分かった言葉を空けること", () => {
+    const state = makeRoomForKotobaAteKana(
+      createRejectedState("unknown"),
+      operationId,
+    );
+
+    expect(getDraft(state)).toBe("");
+    expect(state.operation).toBeNull();
+  });
+});
+
+describe("eraseKotobaAteDraftInputKana", () => {
+  test("断った言葉の最後の文字だけを消し、続きを足せるようにすること", () => {
+    const erased = eraseKotobaAteDraftInputKana(createRejectedState("unknown"));
+    const state = appendKotobaAteDraftInputKana(erased, "か", operationId);
+
+    expect(getDraft(state)).toBe("さささか");
+  });
+
+  test("辞書を待つ決定を取りやめること", () => {
+    const state = eraseKotobaAteDraftInputKana(waitingState);
+
+    expect(state.waitingSubmittedAt).toBeNull();
+    expect(getDraft(state)).toBe("さささ");
+  });
+});
+
+describe("changeLastKotobaAteDraftInputKanaForm", () => {
+  test("断った言葉の最後の文字だけを変えること", () => {
+    const state = changeLastKotobaAteDraftInputKanaForm(
+      createRejectedState("unknown"),
+      operationId,
+    );
+
+    expect(getDraft(state)).toBe("さささざ");
+    expect(state.operation).toEqual({ id: operationId, type: "changed" });
+  });
+});
+
+describe("rejectKotobaAteDraftInput", () => {
+  test.each([
+    ["初めての断り", createState("か"), true],
+    ["同じわけの続けての断り", createRejectedState("incomplete", "か"), false],
+    ["別のわけの断り", createRejectedState("unknown"), true],
+    [
+      "待っていた決定の断り",
+      { ...createRejectedState("incomplete"), waitingSubmittedAt: submittedAt },
+      true,
+    ],
+  ])("%sで、知らせが変わるかを伝えること", (_, current, changesNotice) => {
+    const { operation } = rejectKotobaAteDraftInput(
+      current,
+      "incomplete",
+      operationId,
+    );
+
+    expect(operation).toMatchObject({ reason: "incomplete", changesNotice });
+  });
+});
+
+describe("submitKotobaAteDraftInput", () => {
+  test("辞書に無い言葉は、理由を知らせて残すこと", () => {
+    const state = submitKotobaAteDraftInput(
+      createState(wrongWord),
+      { has: () => false },
+      submittedAt,
+      operationId,
+    );
+
+    expect(state.operation).toMatchObject({
+      type: "rejected",
+      reason: "unknown",
+    });
+    expect(state.session.puzzleState).toEqual({
+      guesses: [],
+      draft: wrongWord,
+    });
+  });
+
+  test("受け付けた言葉に付いた色を知らせること", () => {
+    const state = submitKotobaAteDraftInput(
+      createState(wrongWord),
+      everyWord,
+      submittedAt,
+      operationId,
+    );
+
+    expect(state.operation).toEqual({
+      id: operationId,
+      type: "submitted",
+      marks: ["absent", "absent", "absent", "absent"],
+      exhausts: false,
+    });
+    expect(state.latestSubmissionId).toBe(operationId);
+  });
+});
+
+describe("waitForKotobaAteDictionary", () => {
+  test("4文字の新しい言葉なら、決定した時刻を残して待つこと", () => {
+    const state = waitForKotobaAteDictionary(
+      createState(wrongWord),
+      submittedAt,
+      operationId,
+    );
+
+    expect(state.waitingSubmittedAt).toBe(submittedAt);
+    expect(state.session.puzzleState.guesses).toEqual([]);
+  });
+
+  test.each([
+    ["文字の足りない言葉", "か", "incomplete"],
+    ["最初の1語と同じ言葉", problem.opener, "repeated"],
+  ])("%sは、待たずに断ること", (_, draft, reason) => {
+    const state = waitForKotobaAteDictionary(
+      createState(draft),
+      submittedAt,
+      operationId,
+    );
+
+    expect(state.waitingSubmittedAt).toBeNull();
+    expect(state.operation).toMatchObject({ type: "rejected", reason });
+  });
+});

@@ -11,6 +11,8 @@ import { HitofudePuzzleHowToPlayDialog } from "@/games/hitofude-puzzle/ui/Hitofu
 import { HitofudePuzzleTutorial } from "@/games/hitofude-puzzle/ui/HitofudePuzzleTutorial";
 import { IceFloorMazeHowToPlayDialog } from "@/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog";
 import { IceFloorMazeTutorial } from "@/games/ice-floor-maze/ui/IceFloorMazeTutorial";
+import { KotobaAteHowToPlayDialog } from "@/games/kotoba-ate/ui/KotobaAteHowToPlayDialog";
+import { KotobaAteTutorial } from "@/games/kotoba-ate/ui/KotobaAteTutorial";
 import { LightUpHowToPlayDialog } from "@/games/light-up/ui/LightUpHowToPlayDialog";
 import { LightUpTutorial } from "@/games/light-up/ui/LightUpTutorial";
 import { LoopPuzzleHowToPlayDialog } from "@/games/loop-puzzle/ui/LoopPuzzleHowToPlayDialog";
@@ -66,6 +68,10 @@ const guides: Record<string, GuideComponents> = {
   "ice-floor-maze": {
     HowToPlay: IceFloorMazeHowToPlayDialog,
     Tutorial: IceFloorMazeTutorial,
+  },
+  "kotoba-ate": {
+    HowToPlay: KotobaAteHowToPlayDialog,
+    Tutorial: KotobaAteTutorial,
   },
   "light-up": { HowToPlay: LightUpHowToPlayDialog, Tutorial: LightUpTutorial },
   "loop-puzzle": {
