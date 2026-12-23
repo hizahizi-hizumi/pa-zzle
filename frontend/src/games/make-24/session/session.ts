@@ -4,6 +4,7 @@ import {
 } from "@/games/make-24/problem/problem";
 import {
   createMake24Cards,
+  MAKE_24_CARD_COUNT,
   type Make24Cards,
 } from "@/games/make-24/puzzle/cards";
 import { isMake24Solved } from "@/games/make-24/puzzle/rules";
@@ -21,7 +22,9 @@ export type Make24Session = GameSession<Make24Problem, Make24Cards> & {
   restartCount: number;
 };
 
-/** クリアまでに残る手はいつも3手なので、戻した手の数は `combinationCount` から3を引いて求まる。 */
+/** 4枚を1枚にする手の数。戻した手の数は、`combinationCount` からこれを引いて求まる。 */
+export const MAKE_24_COMBINATION_COUNT_TO_CLEAR = MAKE_24_CARD_COUNT - 1;
+
 export type Make24SessionResult = {
   elapsedMs: number;
   combinationCount: number;

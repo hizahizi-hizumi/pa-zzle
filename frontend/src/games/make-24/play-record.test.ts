@@ -1,0 +1,107 @@
+import {
+  createMake24PlayRecord,
+  getMake24PlayRecordScore,
+  getMake24PlayRecordTimeDelta,
+  isMake24PlayRecord,
+  restoreMake24RecordedResult,
+} from "@/games/make-24/play-record";
+import { createMake24ProblemIdentity } from "@/games/make-24/problem/problem";
+
+const problemIdentity = createMake24ProblemIdentity({ numbers: [2, 5, 7, 10] });
+
+const performance = {
+  elapsedMs: 180_000,
+  combinationCount: 6,
+  undoCount: 1,
+  restartCount: 1,
+};
+
+const record = createMake24PlayRecord({
+  difficulty: "1",
+  problemIdentity,
+  startedAt: 1_000,
+  completedAt: 181_000,
+  result: performance,
+});
+
+function withPayload(overrides: Record<string, unknown>) {
+  return { ...record, payload: { ...record.payload, ...overrides } };
+}
+
+describe("createMake24PlayRecord", () => {
+  test("完了プレイと遊んだ問題の事実だけを保存用記録へ写すこと", () => {
+    const { payload } = record;
+
+    expect(payload).toEqual({ difficulty: "1", problemIdentity, performance });
+    expect(payload.problemIdentity).not.toBe(problemIdentity);
+  });
+});
+
+describe("getMake24PlayRecordScore", () => {
+  test("保存した事実から今のプレイ評価を導くこと", () => {
+    const score = getMake24PlayRecordScore(record);
+
+    expect(score).toBe(50);
+  });
+});
+
+describe("getMake24PlayRecordTimeDelta", () => {
+  test("基準時間との差を返すこと", () => {
+    const delta = getMake24PlayRecordTimeDelta(record);
+
+    expect(delta).toBe(120_000);
+  });
+});
+
+describe("isMake24PlayRecord", () => {
+  const cases = [
+    ["作った記録", record, true],
+    ["未定義の難易度", withPayload({ difficulty: "9" }), false],
+    [
+      "合わせた手がクリアに足りない",
+      withPayload({
+        performance: {
+          ...performance,
+          combinationCount: 2,
+          undoCount: 0,
+          restartCount: 0,
+        },
+      }),
+      false,
+    ],
+    [
+      "戻した手より多く戻した",
+      withPayload({ performance: { ...performance, undoCount: 3 } }),
+      false,
+    ],
+    ["別のゲーム", { ...record, gameId: "takuzu" }, false],
+  ] as const;
+
+  test.each(cases)("%s 記録かを判定すること", (_, value, expected) => {
+    const result = isMake24PlayRecord(value);
+
+    expect(result).toBe(expected);
+  });
+});
+
+describe("restoreMake24RecordedResult", () => {
+  test("今の版の記録から結果画面の値を作り直すこと", () => {
+    const restored = restoreMake24RecordedResult(record);
+
+    expect(restored?.result.score.total).toBe(50);
+    expect(restored?.result.undoCount).toBe(1);
+  });
+
+  describe("生成器の版が今と違う記録の場合", () => {
+    const olderRecord = withPayload({
+      problemIdentity: { ...problemIdentity, generatorVersion: "0" },
+    });
+
+    test("記録としては読み、結果画面は作り直さないこと", () => {
+      const restored = restoreMake24RecordedResult(olderRecord);
+
+      expect(isMake24PlayRecord(olderRecord)).toBe(true);
+      expect(restored).toBeNull();
+    });
+  });
+});
