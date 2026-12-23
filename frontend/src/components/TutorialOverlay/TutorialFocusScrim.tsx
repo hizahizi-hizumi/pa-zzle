@@ -143,6 +143,13 @@ function round(value: number): number {
   return Math.round(value * 2) / 2;
 }
 
+/** 計算後の角丸は、割合で決めた物では割合のまま返る。 */
+function resolveCornerRadius(value: string, shortSide: number): number {
+  const amount = Number.parseFloat(value) || 0;
+  const radius = value.endsWith("%") ? (amount / 100) * shortSide : amount;
+  return round(Math.min(radius, shortSide / 2));
+}
+
 function getHoleKey({ x, y, width, height, radii }: Hole): string {
   return [
     x,
@@ -196,10 +203,10 @@ function measureElements(
       return [];
     }
     const style = getComputedStyle(element);
-    const maxRadius = Math.min(rect.width, rect.height) / 2;
+    const shortSide = Math.min(rect.width, rect.height);
     const [topLeft, topRight, bottomRight, bottomLeft] =
       cornerRadiusProperties.map((property) =>
-        round(Math.min(Number.parseFloat(style[property]) || 0, maxRadius)),
+        resolveCornerRadius(style[property], shortSide),
       );
     return [
       {

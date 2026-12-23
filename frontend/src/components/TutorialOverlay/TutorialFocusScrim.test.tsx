@@ -116,6 +116,21 @@ describe("TutorialFocusScrim", () => {
     });
   });
 
+  describe("角丸を割合で決めた物の場合", () => {
+    beforeEach(() => {
+      addSpotlight({ left: 0, top: 0, width: 200, height: 200, radius: "5%" });
+      renderScrim(true);
+    });
+
+    test("短い辺に対する割合の角丸で抜くこと", () => {
+      const holes = getHolePaths();
+
+      expect(holes).toEqual([
+        "M10,0 H190 A10,10 0 0 1 200,10 V190 A10,10 0 0 1 190,200 H10 A10,10 0 0 1 0,190 V10 A10,10 0 0 1 10,0 Z",
+      ]);
+    });
+  });
+
   describe("抜く所が同じ形で重なった場合", () => {
     beforeEach(() => {
       addSpotlight({ left: 0, top: 0, width: 20, height: 20 });
