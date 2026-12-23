@@ -1,0 +1,465 @@
+{
+ "source": "number_snake_difficulty.expected.json の cases（level と number で引く）",
+ "features": {
+  "side": "盤面の一辺",
+  "shown": "見えている数字の数（1と最後を含む）",
+  "longest": "続けて見えない数字の、いちばん長い並び（例: 7 と 13 の間は 5）"
+ },
+ "cases": [
+  {
+   "level": 1,
+   "number": 0,
+   "side": 5,
+   "shown": 16,
+   "longest": 2
+  },
+  {
+   "level": 1,
+   "number": 1,
+   "side": 5,
+   "shown": 16,
+   "longest": 3
+  },
+  {
+   "level": 1,
+   "number": 2,
+   "side": 5,
+   "shown": 15,
+   "longest": 2
+  },
+  {
+   "level": 1,
+   "number": 3,
+   "side": 5,
+   "shown": 15,
+   "longest": 2
+  },
+  {
+   "level": 1,
+   "number": 4,
+   "side": 5,
+   "shown": 13,
+   "longest": 2
+  },
+  {
+   "level": 1,
+   "number": 5,
+   "side": 5,
+   "shown": 13,
+   "longest": 2
+  },
+  {
+   "level": 1,
+   "number": 6,
+   "side": 5,
+   "shown": 14,
+   "longest": 1
+  },
+  {
+   "level": 1,
+   "number": 7,
+   "side": 5,
+   "shown": 12,
+   "longest": 3
+  },
+  {
+   "level": 1,
+   "number": 8,
+   "side": 5,
+   "shown": 16,
+   "longest": 2
+  },
+  {
+   "level": 1,
+   "number": 9,
+   "side": 5,
+   "shown": 16,
+   "longest": 3
+  },
+  {
+   "level": 1,
+   "number": 10,
+   "side": 5,
+   "shown": 15,
+   "longest": 2
+  },
+  {
+   "level": 1,
+   "number": 11,
+   "side": 5,
+   "shown": 15,
+   "longest": 3
+  },
+  {
+   "level": 1,
+   "number": 12,
+   "side": 5,
+   "shown": 13,
+   "longest": 2
+  },
+  {
+   "level": 2,
+   "number": 0,
+   "side": 5,
+   "shown": 15,
+   "longest": 3
+  },
+  {
+   "level": 2,
+   "number": 1,
+   "side": 6,
+   "shown": 21,
+   "longest": 2
+  },
+  {
+   "level": 2,
+   "number": 2,
+   "side": 5,
+   "shown": 15,
+   "longest": 5
+  },
+  {
+   "level": 2,
+   "number": 3,
+   "side": 6,
+   "shown": 21,
+   "longest": 3
+  },
+  {
+   "level": 2,
+   "number": 4,
+   "side": 5,
+   "shown": 15,
+   "longest": 4
+  },
+  {
+   "level": 2,
+   "number": 5,
+   "side": 6,
+   "shown": 21,
+   "longest": 5
+  },
+  {
+   "level": 2,
+   "number": 6,
+   "side": 5,
+   "shown": 13,
+   "longest": 2
+  },
+  {
+   "level": 2,
+   "number": 7,
+   "side": 6,
+   "shown": 19,
+   "longest": 3
+  },
+  {
+   "level": 2,
+   "number": 8,
+   "side": 5,
+   "shown": 13,
+   "longest": 3
+  },
+  {
+   "level": 2,
+   "number": 9,
+   "side": 6,
+   "shown": 19,
+   "longest": 4
+  },
+  {
+   "level": 2,
+   "number": 10,
+   "side": 5,
+   "shown": 13,
+   "longest": 6
+  },
+  {
+   "level": 2,
+   "number": 11,
+   "side": 6,
+   "shown": 19,
+   "longest": 3
+  },
+  {
+   "level": 2,
+   "number": 12,
+   "side": 5,
+   "shown": 12,
+   "longest": 3
+  },
+  {
+   "level": 3,
+   "number": 0,
+   "side": 6,
+   "shown": 18,
+   "longest": 4
+  },
+  {
+   "level": 3,
+   "number": 1,
+   "side": 7,
+   "shown": 24,
+   "longest": 4
+  },
+  {
+   "level": 3,
+   "number": 2,
+   "side": 6,
+   "shown": 18,
+   "longest": 4
+  },
+  {
+   "level": 3,
+   "number": 3,
+   "side": 7,
+   "shown": 24,
+   "longest": 3
+  },
+  {
+   "level": 3,
+   "number": 4,
+   "side": 6,
+   "shown": 18,
+   "longest": 3
+  },
+  {
+   "level": 3,
+   "number": 5,
+   "side": 7,
+   "shown": 24,
+   "longest": 5
+  },
+  {
+   "level": 3,
+   "number": 6,
+   "side": 6,
+   "shown": 16,
+   "longest": 4
+  },
+  {
+   "level": 3,
+   "number": 7,
+   "side": 7,
+   "shown": 22,
+   "longest": 4
+  },
+  {
+   "level": 3,
+   "number": 8,
+   "side": 6,
+   "shown": 16,
+   "longest": 6
+  },
+  {
+   "level": 3,
+   "number": 9,
+   "side": 7,
+   "shown": 22,
+   "longest": 5
+  },
+  {
+   "level": 3,
+   "number": 10,
+   "side": 6,
+   "shown": 16,
+   "longest": 6
+  },
+  {
+   "level": 3,
+   "number": 11,
+   "side": 7,
+   "shown": 22,
+   "longest": 5
+  },
+  {
+   "level": 4,
+   "number": 0,
+   "side": 7,
+   "shown": 22,
+   "longest": 5
+  },
+  {
+   "level": 4,
+   "number": 1,
+   "side": 8,
+   "shown": 28,
+   "longest": 4
+  },
+  {
+   "level": 4,
+   "number": 2,
+   "side": 7,
+   "shown": 22,
+   "longest": 4
+  },
+  {
+   "level": 4,
+   "number": 3,
+   "side": 8,
+   "shown": 28,
+   "longest": 5
+  },
+  {
+   "level": 4,
+   "number": 4,
+   "side": 7,
+   "shown": 22,
+   "longest": 4
+  },
+  {
+   "level": 4,
+   "number": 5,
+   "side": 8,
+   "shown": 28,
+   "longest": 4
+  },
+  {
+   "level": 4,
+   "number": 6,
+   "side": 7,
+   "shown": 19,
+   "longest": 5
+  },
+  {
+   "level": 4,
+   "number": 7,
+   "side": 8,
+   "shown": 25,
+   "longest": 4
+  },
+  {
+   "level": 4,
+   "number": 8,
+   "side": 7,
+   "shown": 19,
+   "longest": 6
+  },
+  {
+   "level": 4,
+   "number": 9,
+   "side": 8,
+   "shown": 25,
+   "longest": 5
+  },
+  {
+   "level": 4,
+   "number": 10,
+   "side": 7,
+   "shown": 19,
+   "longest": 5
+  },
+  {
+   "level": 4,
+   "number": 11,
+   "side": 8,
+   "shown": 25,
+   "longest": 10
+  },
+  {
+   "level": 4,
+   "number": 13,
+   "side": 8,
+   "shown": 24,
+   "longest": 5
+  },
+  {
+   "level": 5,
+   "number": 0,
+   "side": 8,
+   "shown": 25,
+   "longest": 5
+  },
+  {
+   "level": 5,
+   "number": 1,
+   "side": 8,
+   "shown": 25,
+   "longest": 8
+  },
+  {
+   "level": 5,
+   "number": 2,
+   "side": 8,
+   "shown": 25,
+   "longest": 5
+  },
+  {
+   "level": 5,
+   "number": 3,
+   "side": 8,
+   "shown": 23,
+   "longest": 5
+  },
+  {
+   "level": 5,
+   "number": 4,
+   "side": 8,
+   "shown": 22,
+   "longest": 6
+  },
+  {
+   "level": 5,
+   "number": 5,
+   "side": 8,
+   "shown": 22,
+   "longest": 6
+  },
+  {
+   "level": 5,
+   "number": 6,
+   "side": 8,
+   "shown": 20,
+   "longest": 5
+  },
+  {
+   "level": 5,
+   "number": 7,
+   "side": 8,
+   "shown": 18,
+   "longest": 8
+  },
+  {
+   "level": 5,
+   "number": 8,
+   "side": 8,
+   "shown": 22,
+   "longest": 5
+  },
+  {
+   "level": 5,
+   "number": 9,
+   "side": 8,
+   "shown": 25,
+   "longest": 5
+  },
+  {
+   "level": 5,
+   "number": 10,
+   "side": 8,
+   "shown": 25,
+   "longest": 8
+  },
+  {
+   "level": 5,
+   "number": 11,
+   "side": 8,
+   "shown": 25,
+   "longest": 10
+  },
+  {
+   "level": 5,
+   "number": 36,
+   "side": 8,
+   "shown": 25,
+   "longest": 5
+  },
+  {
+   "level": 5,
+   "number": 41,
+   "side": 8,
+   "shown": 22,
+   "longest": 11
+  }
+ ]
+}
