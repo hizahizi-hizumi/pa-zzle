@@ -206,14 +206,10 @@ export type LoopPuzzleProblemFeatures = {
 };
 
 /** 図鑑の絞り込みでレベルの全問について求めるので、盤面を作り直さず、記法の文字を数える。 */
-function readEntryFeatures([
-  ,
-  ,
-  ,
-  ,
-  columns,
-  encodedClues,
-]: LoopPuzzleProblemPoolEntry): LoopPuzzleProblemFeatures {
+export function readLoopPuzzleEncodedCluesFeatures(
+  columns: number,
+  encodedClues: string,
+): LoopPuzzleProblemFeatures {
   return {
     columns,
     rows: encodedClues.length / columns,
@@ -227,7 +223,11 @@ export function findLoopPuzzlePoolProblemFeatures(
   problemId: string,
 ): LoopPuzzleProblemFeatures | null {
   const entry = findLoopPuzzlePoolEntryByProblemId(difficulty, problemId);
-  return entry ? readEntryFeatures(entry) : null;
+  if (!entry) {
+    return null;
+  }
+  const [, , , , columns, encodedClues] = entry;
+  return readLoopPuzzleEncodedCluesFeatures(columns, encodedClues);
 }
 
 export const loopPuzzleProblemFeatureAxes = [

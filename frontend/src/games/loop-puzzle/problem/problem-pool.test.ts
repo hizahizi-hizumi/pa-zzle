@@ -7,10 +7,12 @@ import {
   type LoopPuzzleProblemPoolEntry,
   listLoopPuzzlePoolEntries,
   listLoopPuzzlePoolProblemIds,
+  readLoopPuzzleEncodedCluesFeatures,
   toLoopPuzzlePoolEntry,
   toLoopPuzzlePooledProblem,
   toLoopPuzzlePoolIdentity,
 } from "@/games/loop-puzzle/problem/problem-pool";
+import featureReference from "@/games/loop-puzzle/problem/research-feature-reference.json";
 import { formatLoopPuzzleBoard } from "@/games/loop-puzzle/puzzle/board";
 
 const difficulties = difficultyLevels.map(({ id }) => id);
@@ -174,4 +176,22 @@ describe("findLoopPuzzlePoolProblemFeatures", () => {
 
     expect(features).toBeNull();
   });
+});
+
+describe("readLoopPuzzleEncodedCluesFeatures", () => {
+  test.each(featureReference.cases)(
+    "調査の期待値の $source の盤面で、広さと 3 の数が調査と一致すること",
+    ({ rows, rowCount, columnCount, threeCount }) => {
+      const features = readLoopPuzzleEncodedCluesFeatures(
+        columnCount,
+        rows.join(""),
+      );
+
+      expect(features).toEqual({
+        columns: columnCount,
+        rows: rowCount,
+        threeCount,
+      });
+    },
+  );
 });
