@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { KotobaAteKana } from "@/games/kotoba-ate/puzzle/kana";
 import {
   clearedSurroundingsClassName,
@@ -13,6 +14,7 @@ type UnlocatedKanaListProps = {
   disabled: boolean;
   cleared: boolean;
   onPress: (kana: KotobaAteKana) => void;
+  renderKanaOverlay?: (kana: KotobaAteKana) => ReactNode;
 };
 
 export function UnlocatedKanaList({
@@ -20,6 +22,7 @@ export function UnlocatedKanaList({
   disabled,
   cleared,
   onPress,
+  renderKanaOverlay,
 }: UnlocatedKanaListProps) {
   const listRef = useSlideIntoPlace(kanaViews.map(({ id }) => id).join());
   return (
@@ -40,6 +43,7 @@ export function UnlocatedKanaList({
           used={used}
           disabled={disabled}
           onPress={() => onPress(kana)}
+          overlay={used ? null : renderKanaOverlay?.(kana)}
         />
       ))}
     </div>

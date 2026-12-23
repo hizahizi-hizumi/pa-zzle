@@ -7,11 +7,12 @@ import {
 } from "@testing-library/react";
 import { HowToPlayExamplePanel } from "@/components/HowToPlayExamplePanel";
 import {
+  carriedKanaOperationExample,
   changeFormOperationExample,
+  chooseSlotOperationExample,
   eraseOperationExample,
   fixOperationExample,
   goalFigure,
-  incompleteOperationExample,
   type KotobaAteHowToPlayExample,
   markRuleExample,
   repeatedWordRuleExample,
@@ -76,6 +77,10 @@ function readWord(): (string | undefined)[] {
 
 function readHintTarget(): string | null {
   const hint = document.querySelector("[data-how-to-play-press-hint]");
+  const slot = hint?.closest('button[aria-label*="文字目 "]');
+  if (slot) {
+    return slot.getAttribute("aria-label");
+  }
   const key =
     hint?.closest("button") ??
     hint?.closest(".relative.grid")?.querySelector("button");
@@ -120,7 +125,7 @@ describe("TouchableExample", () => {
       vi.useRealTimers();
     });
 
-    test("最初は色を付けず、「決定」を手がかりで示すこと", () => {
+    test("最初は印を付けず、「決定」を手がかりで示すこと", () => {
       const word = readWord();
 
       expect(word).toEqual(["こ", "し", "ょ", "う"]);
@@ -173,26 +178,25 @@ describe("TouchableExample", () => {
       pressKey("決定");
     });
 
-    test("本番の知らせと音を返し、「消す」を手がかりで示すこと", () => {
+    test("本番の知らせと音を返し、直す文字を手がかりで示すこと", () => {
       const notice = screen.getByRole("status", { name: "お知らせ" });
 
       expect(notice.textContent).toBe("辞書に無い言葉");
       expect(readSoundName(vi.mocked(playSound).mock.calls[0]![0])).toBe(
         "rejected",
       );
-      expect(readHintTarget()).toBe("消す");
+      expect(readHintTarget()).toBe("4文字目 た");
     });
 
-    test("「消す」を押すと、最後の文字だけが消えること", () => {
+    test("「消す」を押すと、最後に入れた文字だけが消えること", () => {
       pressKey("消す");
 
       const word = readWord();
 
       expect(word).toEqual(["は", "な", "れ", "空き"]);
-      expect(readHintTarget()).toBe("ら行");
     });
 
-    test("「゛゜小」を押すと、最後の文字の形だけが変わること", () => {
+    test("「゛゜小」を押すと、最後に入れた文字の形だけが変わること", () => {
       pressKey("゛゜小");
 
       const word = readWord();
@@ -205,7 +209,7 @@ describe("TouchableExample", () => {
 
       const word = readSubmittedWord().map((kana) => kana?.[0]);
 
-      expect(keys).toEqual(["消す", "ら行", "る", "決定"]);
+      expect(keys).toEqual(["4文字目 た", "ら行", "る", "決定"]);
       expect(word).toEqual(["は", "な", "れ", "る"]);
       expect(screen.queryByText("辞書に無い言葉")).toBeNull();
       expect(readHintTarget()).toBeNull();
@@ -232,7 +236,7 @@ describe("TouchableExample", () => {
     });
   });
 
-  describe("言葉とキーに色が付く例の場合", () => {
+  describe("言葉とキーに結果が出る例の場合", () => {
     beforeEach(() => {
       vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
       return renderExample(submitOperationExample);
@@ -242,7 +246,7 @@ describe("TouchableExample", () => {
       vi.useRealTimers();
     });
 
-    test("「決定」を押すと、初めから見えているキーの中の文字に色が付くこと", () => {
+    test("「決定」を押すと、初めから見えているキーの中の文字に結果が出ること", () => {
       const key = screen.getByRole("button", { name: /^こ/ });
       const nameBefore = key.getAttribute("aria-label");
       submitAndWait();
@@ -365,7 +369,7 @@ describe("TouchableExample", () => {
   describe("文字を消す例の場合", () => {
     beforeEach(() => renderExample(eraseOperationExample));
 
-    test("最後の文字が消えること", () => {
+    test("最後に入れた文字が消えること", () => {
       pressKey("消す");
 
       const word = readWord();
@@ -374,16 +378,39 @@ describe("TouchableExample", () => {
     });
   });
 
-  describe("4文字に足りない例の場合", () => {
-    beforeEach(() => renderExample(incompleteOperationExample));
+  describe("場所を選ぶ例の場合", () => {
+    beforeEach(() => renderExample(chooseSlotOperationExample));
 
-    test("「決定」を押すと、本番の知らせで弾くこと", () => {
-      pressKey("決定");
+    test("手がかりの順に押すと、選んだ文字だけが入れ替わること", () => {
+      const pressed = followHints(2);
 
-      const notice = screen.getByRole("status", { name: "お知らせ" });
+      expect(pressed).toEqual(["3文字目 ゆ", "こ"]);
+      expect(readWord()).toEqual(["し", "ん", "こ", "う、場所も合っている"]);
+      expect(readHintTarget()).toBeNull();
+    });
 
-      expect(notice.textContent).toBe("4文字に足りない");
-      expect(readWord()).toEqual(["し", "ん", "ゆ", "空き"]);
+    test("場所を選んだだけでも、元に戻せること", () => {
+      followHints(1);
+
+      const { disabled } = getResetButton();
+
+      expect(disabled).toBe(false);
+    });
+  });
+
+  describe("場所も合っている文字の残る例の場合", () => {
+    beforeEach(() => renderExample(carriedKanaOperationExample));
+
+    test("手がかりの、場所の決まらない文字を押すと、空いた場所に入ること", () => {
+      const before = readWord();
+      const pressed = followHints(1);
+
+      const word = readWord();
+
+      expect(before).toEqual(["空き", "空き", "空き", "う、場所も合っている"]);
+      expect(pressed).toEqual(["し、答えのどこかに入る"]);
+      expect(word).toEqual(["し", "空き", "空き", "う、場所も合っている"]);
+      expect(readHintTarget()).toBeNull();
     });
   });
 

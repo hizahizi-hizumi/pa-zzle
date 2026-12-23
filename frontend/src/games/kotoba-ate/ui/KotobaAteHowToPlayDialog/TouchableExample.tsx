@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { HowToPlayExample } from "@/components/HowToPlayExample";
 import { HowToPlayPressHint } from "@/components/HowToPlayPressHint";
 import type { KotobaAteDraftInputState } from "@/games/kotoba-ate/play/draft-input";
@@ -17,13 +17,11 @@ import {
 } from "@/games/kotoba-ate/ui/KotobaAteHowToPlayDialog/example-board";
 import {
   goalFigure,
+  type KotobaAteExampleStep,
   type KotobaAteHowToPlayExample,
 } from "@/games/kotoba-ate/ui/KotobaAteHowToPlayDialog/example-definitions";
 import { useTouchableExample } from "@/games/kotoba-ate/ui/KotobaAteHowToPlayDialog/TouchableExample/use-touchable-example";
-import {
-  type KotobaAteKey,
-  KotobaAteKeyboard,
-} from "@/games/kotoba-ate/ui/keyboard/KotobaAteKeyboard";
+import { KotobaAteKeyboard } from "@/games/kotoba-ate/ui/keyboard/KotobaAteKeyboard";
 import { useKotobaAteReply } from "@/games/kotoba-ate/ui/use-kotoba-ate-reply";
 import { useKotobaAteSoundEffects } from "@/games/kotoba-ate/ui/use-kotoba-ate-sound-effects";
 
@@ -32,22 +30,46 @@ type TouchableExampleProps = {
   renderCaption?: (state: KotobaAteDraftInputState) => ReactNode;
 };
 
-// 文字を指で隠さず、暗い「決定」の上でも枠が見える置き方にする。
-function renderHint({ type }: KotobaAteKey): ReactNode {
-  return type === "kana" ? (
-    <HowToPlayPressHint
-      frame="edge"
-      outline="slightly-rounded"
-      pointer="outside-corner"
-      ground="light"
-    />
+const actionKeyHintPlacement = {
+  frame: "outside",
+  outline: "slightly-rounded",
+  pointer: "inside-corner",
+} as const;
+
+// 文字を指で隠さず、濃い「決定」の上でも枠が見える置き方にする。
+const pressHintPlacements = {
+  kana: {
+    frame: "edge",
+    outline: "slightly-rounded",
+    pointer: "outside-corner",
+  },
+  slot: {
+    frame: "edge",
+    outline: "slightly-rounded",
+    pointer: "outside-corner",
+  },
+  unlocatedKana: {
+    frame: "edge",
+    outline: "round",
+    pointer: "outside-corner",
+  },
+  changeForm: actionKeyHintPlacement,
+  erase: actionKeyHintPlacement,
+  submit: actionKeyHintPlacement,
+} as const satisfies Record<
+  KotobaAteExampleStep["type"],
+  ComponentProps<typeof HowToPlayPressHint>
+>;
+
+function renderHint({ type }: KotobaAteExampleStep): ReactNode {
+  const hint = (
+    <HowToPlayPressHint {...pressHintPlacements[type]} ground="light" />
+  );
+  return type === "unlocatedKana" ? (
+    // 文字を囲む丸に、枠と指を重ねない。
+    <span className="pointer-events-none absolute -inset-2">{hint}</span>
   ) : (
-    <HowToPlayPressHint
-      frame="outside"
-      outline="slightly-rounded"
-      pointer="inside-corner"
-      ground="light"
-    />
+    hint
   );
 }
 
@@ -72,10 +94,15 @@ export function TouchableExample({
   // 例は解き終える問題ではないので、答えを入れてもクリアの音は鳴らさない。
   useKotobaAteSoundEffects(operation, "playing");
   const interactionDisabled = !canInputExample(example, state);
-  const hintKey = interactionDisabled ? null : findExampleHint(example, state);
+  const hintStep = interactionDisabled ? null : findExampleHint(example, state);
   const { problem, puzzleState } = session;
   const { draft } = puzzleState;
   const cleared = progress !== "playing";
+
+  function chooseSlot(index: number) {
+    finishReveal();
+    input.chooseSlot(index);
+  }
 
   function placeKana(kana: string) {
     finishReveal();
@@ -106,9 +133,21 @@ export function TouchableExample({
                 clearedAnswerSpelling={
                   cleared ? goalFigure.answerSpelling : null
                 }
-                onPressSlot={input.chooseSlot}
+                onPressSlot={chooseSlot}
                 onPressUnlocatedKana={placeKana}
-                figure={{ rowCapacity: EXAMPLE_ROW_CAPACITY }}
+                figure={{
+                  rowCapacity: EXAMPLE_ROW_CAPACITY,
+                  renderKanaOverlay: (rowIndex, kanaIndex) =>
+                    hintStep?.type === "slot" &&
+                    rowIndex === markedWords.length &&
+                    kanaIndex === hintStep.index
+                      ? renderHint(hintStep)
+                      : null,
+                  renderUnlocatedKanaOverlay: (kana) =>
+                    hintStep?.type === "unlocatedKana" && kana === hintStep.kana
+                      ? renderHint(hintStep)
+                      : null,
+                }}
               />
             }
             keyboard={
@@ -132,9 +171,11 @@ export function TouchableExample({
                   actions: example.actions,
                   pressTiming: "release",
                   hint:
-                    hintKey === null
+                    hintStep === null ||
+                    hintStep.type === "slot" ||
+                    hintStep.type === "unlocatedKana"
                       ? null
-                      : { key: hintKey, content: renderHint(hintKey) },
+                      : { key: hintStep, content: renderHint(hintStep) },
                 }}
               />
             }

@@ -38,6 +38,8 @@ export type KotobaAteBoardFigure = {
   spotlighting?: boolean;
   /** 今の言葉は、前の言葉のいちばん下の次の行として渡す。 */
   renderKanaOverlay?: (rowIndex: number, kanaIndex: number) => ReactNode;
+  /** 場所の決まらない文字のうち、まだ今の言葉に置いていないものに重ねる。 */
+  renderUnlocatedKanaOverlay?: (kana: KotobaAteKana) => ReactNode;
 };
 
 type KotobaAteBoardProps = {
@@ -138,6 +140,7 @@ export function KotobaAteBoard({
         disabled={interactionDisabled}
         cleared={cleared}
         onPress={onPressUnlocatedKana}
+        renderKanaOverlay={figure?.renderUnlocatedKanaOverlay}
       />
       {cleared ? (
         <ClearedWord

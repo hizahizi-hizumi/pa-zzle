@@ -5,6 +5,12 @@ import type { KotobaAteKey } from "@/games/kotoba-ate/ui/keyboard/KotobaAteKeybo
 import type { KotobaAteActionKeyName } from "@/games/kotoba-ate/ui/keyboard/key-labels";
 import { kotobaAteKeyColumns } from "@/games/kotoba-ate/ui/keyboard/key-layout";
 
+/** 例の中で押す1手。盤面の中の、文字の場所と、場所の決まらない文字も押す。 */
+export type KotobaAteExampleStep =
+  | KotobaAteKey
+  | { type: "slot"; index: number }
+  | { type: "unlocatedKana"; kana: KotobaAteKana };
+
 export type KotobaAteHowToPlayExample = {
   problem: KotobaAteProblem;
   /** 初めから入れておく言葉。左から順に入れる。 */
@@ -18,8 +24,8 @@ export type KotobaAteHowToPlayExample = {
   actions: readonly KotobaAteActionKeyName[];
   /** 初めに選んでおく行にある文字。省くと、入っている言葉の最後の文字の行にする。 */
   initialRowKana?: KotobaAteKana;
-  /** 手がかりで示す、押す順のキー。 */
-  steps: readonly KotobaAteKey[];
+  /** 手がかりで示す、押す順の手。 */
+  steps: readonly KotobaAteExampleStep[];
 };
 
 const problem = {
@@ -148,6 +154,20 @@ export const typeOperationExample: KotobaAteHowToPlayExample = {
   steps: listKanaSteps("のみものの"),
 };
 
+export const chooseSlotOperationExample: KotobaAteHowToPlayExample = {
+  problem,
+  draft: "しんゆう",
+  acceptedWords: [],
+  guessLimit: 1,
+  columns: ["か"],
+  actions: ["changeForm", "erase"],
+  initialRowKana: "か",
+  steps: [
+    { type: "slot", index: 2 },
+    { type: "kana", kana: "こ" },
+  ],
+};
+
 export const changeFormOperationExample: KotobaAteHowToPlayExample = {
   problem: blankProblem,
   draft: "かっは",
@@ -168,16 +188,6 @@ export const eraseOperationExample: KotobaAteHowToPlayExample = {
   steps: [{ type: "erase" }],
 };
 
-export const incompleteOperationExample: KotobaAteHowToPlayExample = {
-  problem: blankProblem,
-  draft: "しんゆ",
-  acceptedWords: [],
-  guessLimit: 1,
-  columns: [],
-  actions: ["submit"],
-  steps: [submitKey],
-};
-
 export const submitOperationExample: KotobaAteHowToPlayExample = {
   problem,
   draft: "だんごう",
@@ -185,9 +195,20 @@ export const submitOperationExample: KotobaAteHowToPlayExample = {
   guessLimit: 2,
   columns: kotobaAteKeyColumns.flatMap(([top]) => top ?? []),
   actions: ["changeForm", "erase", "submit"],
-  // 「決定」で、見えているキーの中の「ご」に色が付くようにする。
+  // 「決定」で、見えているキーの中の「ご」に結果が出るようにする。
   initialRowKana: "ご",
   steps: [submitKey],
+};
+
+/** 「う」は場所も合っていて、「し」は場所が違う。 */
+export const carriedKanaOperationExample: KotobaAteHowToPlayExample = {
+  problem: { opener: "こしょう", answer: problem.answer },
+  draft: "",
+  acceptedWords: [],
+  guessLimit: 1,
+  columns: [],
+  actions: [],
+  steps: [{ type: "unlocatedKana", kana: "し" }],
 };
 
 export const fixOperationExample: KotobaAteHowToPlayExample = {
@@ -199,7 +220,7 @@ export const fixOperationExample: KotobaAteHowToPlayExample = {
   actions: ["changeForm", "erase", "submit"],
   steps: [
     submitKey,
-    { type: "erase" },
+    { type: "slot", index: 3 },
     { type: "kana", kana: "る" },
     submitKey,
   ],
@@ -227,10 +248,11 @@ export const howToPlayExamples: readonly KotobaAteHowToPlayExample[] = [
   katakanaRuleExample,
   knownWrongWordRuleExample,
   typeOperationExample,
+  chooseSlotOperationExample,
   changeFormOperationExample,
   eraseOperationExample,
   submitOperationExample,
-  incompleteOperationExample,
-  fixOperationExample,
+  carriedKanaOperationExample,
   replaceOperationExample,
+  fixOperationExample,
 ];

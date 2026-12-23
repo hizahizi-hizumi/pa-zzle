@@ -15,7 +15,7 @@ import {
 import { isKotobaAteWord } from "@/games/kotoba-ate/puzzle/word";
 import {
   createTouchableExampleState,
-  pressExampleKey,
+  performExampleStep,
 } from "@/games/kotoba-ate/ui/KotobaAteHowToPlayDialog/example-board";
 import {
   acceptedWordRuleExamples,
@@ -57,7 +57,7 @@ function listSubmittedWords(
     if (step.type === "submit" && word !== null) {
       submitted.push(word);
     }
-    state = pressExampleKey(
+    state = performExampleStep(
       state,
       step,
       { has: (word) => example.acceptedWords.includes(word) },
@@ -183,24 +183,24 @@ describe("exhaustedFigure", () => {
 });
 
 describe("ルールの例", () => {
-  test("色の意味の例に、3つの色がすべて出ること", () => {
+  test("印の意味の例に、3つの印がすべて出ること", () => {
     const marks = new Set(markDraft(markRuleExample));
 
     expect(marks).toEqual(new Set(["exact", "elsewhere", "absent"]));
   });
 
-  test("同じ文字の例で、答えにある数だけ色が付くこと", () => {
-    const coloredCounts = repeatedKanaRuleExamples.map(
+  test("同じ文字の例で、答えにある数だけ、入っている文字の印が付くこと", () => {
+    const includedCounts = repeatedKanaRuleExamples.map(
       (example) =>
         markDraft(example).filter(
           (mark, index) => example.draft[index] === "う" && mark !== "absent",
         ).length,
     );
 
-    expect(coloredCounts).toEqual([1, 2]);
+    expect(includedCounts).toEqual([1, 2]);
   });
 
-  test("別の文字の例で、「こ」には色が付かず「ご」には付くこと", () => {
+  test("別の文字の例で、「こ」は入っておらず「ご」は入っていること", () => {
     const marks = kanaFormRuleExamples.map((example) => markDraft(example)[2]);
 
     expect(marks).toEqual(["absent", "exact"]);

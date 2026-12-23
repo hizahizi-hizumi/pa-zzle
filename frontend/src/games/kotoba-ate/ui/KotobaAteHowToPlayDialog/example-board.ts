@@ -1,5 +1,6 @@
 import {
   changeKotobaAteDraftInputKanaForm,
+  chooseKotobaAteDraftInputSlot,
   eraseKotobaAteDraftInputKana,
   type KotobaAteDraftInputState,
   placeKotobaAteDraftInputKana,
@@ -7,15 +8,20 @@ import {
 } from "@/games/kotoba-ate/play/draft-input";
 import type { KotobaAteRejectionReason } from "@/games/kotoba-ate/play/kotoba-ate-play-state";
 import type { KotobaAteProblem } from "@/games/kotoba-ate/problem/problem";
-import { createKotobaAteDraft } from "@/games/kotoba-ate/puzzle/draft";
+import {
+  createKotobaAteDraft,
+  type KotobaAteDraft,
+} from "@/games/kotoba-ate/puzzle/draft";
 import type { KotobaAteState } from "@/games/kotoba-ate/puzzle/state";
 import type { KotobaAteAcceptedWords } from "@/games/kotoba-ate/puzzle/word";
 import {
   canInputKotobaAteSession,
   createKotobaAteSession,
 } from "@/games/kotoba-ate/session/session";
-import type { KotobaAteHowToPlayExample } from "@/games/kotoba-ate/ui/KotobaAteHowToPlayDialog/example-definitions";
-import type { KotobaAteKey } from "@/games/kotoba-ate/ui/keyboard/KotobaAteKeyboard";
+import type {
+  KotobaAteExampleStep,
+  KotobaAteHowToPlayExample,
+} from "@/games/kotoba-ate/ui/KotobaAteHowToPlayDialog/example-definitions";
 
 // 例は時間を使わないので、どの操作も同じ時刻に行ったことにする。
 const EXAMPLE_TIME = 0;
@@ -44,15 +50,18 @@ export function createTouchableExampleState({
   });
 }
 
-export function pressExampleKey(
+export function performExampleStep(
   state: KotobaAteDraftInputState,
-  key: KotobaAteKey,
+  step: KotobaAteExampleStep,
   acceptedWords: KotobaAteAcceptedWords,
   operationId: number,
 ): KotobaAteDraftInputState {
-  switch (key.type) {
+  switch (step.type) {
     case "kana":
-      return placeKotobaAteDraftInputKana(state, key.kana, operationId);
+    case "unlocatedKana":
+      return placeKotobaAteDraftInputKana(state, step.kana, operationId);
+    case "slot":
+      return chooseKotobaAteDraftInputSlot(state, step.index);
     case "changeForm":
       return changeKotobaAteDraftInputKanaForm(state, operationId);
     case "erase":
@@ -93,6 +102,10 @@ function getWordRejection({
     : null;
 }
 
+function getChosenIndex({ selection }: KotobaAteDraft): number | null {
+  return selection?.origin === "chosen" ? selection.index : null;
+}
+
 function isSameSituation(
   left: KotobaAteDraftInputState,
   right: KotobaAteDraftInputState,
@@ -103,6 +116,8 @@ function isSameSituation(
   );
   return (
     leftWords === rightWords &&
+    getChosenIndex(left.session.puzzleState.draft) ===
+      getChosenIndex(right.session.puzzleState.draft) &&
     getWordRejection(left) === getWordRejection(right)
   );
 }
@@ -110,7 +125,7 @@ function isSameSituation(
 export function findExampleHint(
   example: KotobaAteHowToPlayExample,
   state: KotobaAteDraftInputState,
-): KotobaAteKey | null {
+): KotobaAteExampleStep | null {
   const { steps } = example;
   const acceptedWords = listAcceptedWords(example);
   let before = createTouchableExampleState(example);
@@ -118,7 +133,7 @@ export function findExampleHint(
     if (isSameSituation(before, state)) {
       return step;
     }
-    before = pressExampleKey(before, step, acceptedWords, index);
+    before = performExampleStep(before, step, acceptedWords, index);
   }
   return null;
 }

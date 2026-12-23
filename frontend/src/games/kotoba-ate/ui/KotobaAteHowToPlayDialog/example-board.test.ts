@@ -2,21 +2,28 @@ import {
   type KotobaAteDraftInputState,
   rejectKotobaAteDraftInput,
 } from "@/games/kotoba-ate/play/draft-input";
+import { kotobaAteSlotIndexes } from "@/games/kotoba-ate/puzzle/draft";
+import {
+  listKotobaAteMarkedWords,
+  listKotobaAteUnlocatedKana,
+} from "@/games/kotoba-ate/puzzle/rules";
 import {
   canInputExample,
   createTouchableExampleState,
   findExampleHint,
   isExampleChanged,
-  pressExampleKey,
+  performExampleStep,
 } from "@/games/kotoba-ate/ui/KotobaAteHowToPlayDialog/example-board";
 import {
   acceptedWordRuleExamples,
   eraseOperationExample,
   fixOperationExample,
   howToPlayExamples,
+  type KotobaAteExampleStep,
   type KotobaAteHowToPlayExample,
   markRuleExample,
   openerRuleExample,
+  typeOperationExample,
 } from "@/games/kotoba-ate/ui/KotobaAteHowToPlayDialog/example-definitions";
 import { kotobaAteKeyColumns } from "@/games/kotoba-ate/ui/keyboard/key-layout";
 
@@ -28,7 +35,7 @@ function pressSteps(
     .slice(0, stepCount)
     .reduce(
       (state, step, index) =>
-        pressExampleKey(
+        performExampleStep(
           state,
           step,
           { has: (word) => example.acceptedWords.includes(word) },
@@ -44,6 +51,26 @@ function listColumnKana(columns: readonly string[]): (string | null)[] {
     .flat();
 }
 
+function canPress(
+  { problem, actions, columns }: KotobaAteHowToPlayExample,
+  step: KotobaAteExampleStep,
+): boolean {
+  switch (step.type) {
+    case "slot":
+      return kotobaAteSlotIndexes.includes(step.index);
+    case "unlocatedKana":
+      return listKotobaAteUnlocatedKana(
+        listKotobaAteMarkedWords(problem, { guesses: [] }),
+      ).includes(step.kana);
+    case "kana":
+      return listColumnKana(columns).includes(step.kana);
+    case "changeForm":
+    case "erase":
+    case "submit":
+      return actions.includes(step.type);
+  }
+}
+
 describe("findExampleHint", () => {
   test("どの例でも、手がかりどおりに押すと次のキーを示し、押し終えると消えること", () => {
     const hints = howToPlayExamples.map((example) =>
@@ -57,21 +84,31 @@ describe("findExampleHint", () => {
     );
   });
 
-  test("手がかりにするキーは、どれも例に出ているキーであること", () => {
-    const missing = howToPlayExamples.flatMap(({ steps, actions, columns }) =>
-      steps.filter((step) =>
-        step.type === "kana"
-          ? !listColumnKana(columns).includes(step.kana)
-          : !actions.includes(step.type),
-      ),
+  test("手がかりにする手は、どれも例の中で押せること", () => {
+    const missing = howToPlayExamples.flatMap((example) =>
+      example.steps.filter((step) => !canPress(example, step)),
     );
 
     expect(missing).toEqual([]);
   });
 
+  test("示した場所でない場所を選んでいる間は、手がかりを出さず、例が変わったことにすること", () => {
+    const chosen = performExampleStep(
+      createTouchableExampleState(typeOperationExample),
+      { type: "slot", index: 2 },
+      { has: () => true },
+      1,
+    );
+
+    const hint = findExampleHint(typeOperationExample, chosen);
+
+    expect(hint).toBeNull();
+    expect(isExampleChanged(typeOperationExample, chosen)).toBe(true);
+  });
+
   test("消した文字を入れ直して元の形に戻ると、また手がかりを示すこと", () => {
     const erased = pressSteps(eraseOperationExample, 1);
-    const restored = pressExampleKey(
+    const restored = performExampleStep(
       erased,
       { type: "kana", kana: "う" },
       { has: () => true },

@@ -12,7 +12,7 @@ import { planKotobaAteReply } from "@/games/kotoba-ate/ui/board/reply-timing";
 import { useWordReveal } from "@/games/kotoba-ate/ui/board/use-word-reveal";
 import {
   createExampleState,
-  pressExampleKey,
+  performExampleStep,
 } from "@/games/kotoba-ate/ui/KotobaAteHowToPlayDialog/example-board";
 import { goalFigure } from "@/games/kotoba-ate/ui/KotobaAteHowToPlayDialog/example-definitions";
 import type { KotobaAteKey } from "@/games/kotoba-ate/ui/keyboard/KotobaAteKeyboard";
@@ -63,7 +63,8 @@ function getGoalState(stepCount: number): KotobaAteDraftInputState {
   return goalSteps
     .slice(0, stepCount)
     .reduce(
-      (state, { key }, index) => pressExampleKey(state, key, goalWords, index),
+      (state, { key }, index) =>
+        performExampleStep(state, key, goalWords, index),
       initialGoalState,
     );
 }

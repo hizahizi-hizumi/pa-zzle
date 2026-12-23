@@ -87,7 +87,7 @@ describe("GoalPlayback", () => {
       expect(getReplayButton().disabled).toBe(true);
     });
 
-    test("1語ずつ入れて色を付けていくこと", () => {
+    test("1語ずつ入れて返事を見せていくこと", () => {
       advance(firstWordMs);
       advance(replyMs);
 

@@ -29,11 +29,12 @@ import { ExhaustedFigure } from "@/games/kotoba-ate/ui/KotobaAteHowToPlayDialog/
 import {
   acceptedWordRuleExamples,
   answerWordRuleExamples,
+  carriedKanaOperationExample,
   changeFormOperationExample,
+  chooseSlotOperationExample,
   eraseOperationExample,
   fixOperationExample,
   howToPlayAnswer,
-  incompleteOperationExample,
   type KotobaAteHowToPlayExample,
   kanaFormRuleExamples,
   katakanaRuleExample,
@@ -149,7 +150,7 @@ const answerWordLabels = {
 
 function renderOperation(
   text: string,
-  example: KotobaAteHowToPlayExample,
+  examples: readonly KotobaAteHowToPlayExample[],
   note?: string,
 ) {
   return (
@@ -159,7 +160,10 @@ function renderOperation(
         text={text}
         note={note}
         arrangement="stacked"
-        examples={<TouchableExample example={example} />}
+        examples={examples.map((example, index) => (
+          // biome-ignore lint/suspicious/noArrayIndexKey: 例の並びは変わらない。
+          <TouchableExample key={index} example={example} />
+        ))}
       />
     </li>
   );
@@ -193,7 +197,7 @@ export function KotobaAteHowToPlayDialog({
       rules={
         <>
           <HowToPlayRule
-            text="言葉を/入れて/「決定」を/押すと/答えに/入っている文字と/場所も/合っている文字が/色で/分かります。"
+            text="言葉を/入れて/「決定」を/押すと/答えに/入っている文字と/場所も/合っている文字が/濃さと丸で/分かります。"
             arrangement="stacked"
             examples={
               <TouchableExample
@@ -208,7 +212,7 @@ export function KotobaAteHowToPlayDialog({
             }
           />
           <HowToPlayRule
-            text={`いちばん上には/問題ごとに違う/最初の言葉が/色の付いた形で/入っています。/${KOTOBA_ATE_GUESS_LIMIT}回には/数えません。`}
+            text={`いちばん上には/問題ごとに違う/最初の言葉が/決定した後の形で/入っています。/${KOTOBA_ATE_GUESS_LIMIT}回には/数えません。`}
             arrangement="stacked"
             examples={
               <TouchableExample
@@ -218,7 +222,7 @@ export function KotobaAteHowToPlayDialog({
             }
           />
           <HowToPlayRule
-            text="同じ文字を/2つ入れると/答えに/入っている数より/多い分は/暗く/なります。"
+            text="同じ文字を/2つ入れると/答えに/入っている数より/多い分は/薄く/なります。"
             arrangement="stacked"
             examples={repeatedKanaRuleExamples.map((example) => (
               <TouchableExample
@@ -344,37 +348,37 @@ export function KotobaAteHowToPlayDialog({
             {renderOperation(
               `${
                 wide
-                  ? "文字のキーを/押すと/文字が/左から順に/入ります。"
-                  : "上の段で/「か」などの/行を/押してから/下の段の/文字を/押すと/左から順に/入ります。"
+                  ? "文字のキーを/押すと/空いた場所に/左から順に/入ります。"
+                  : "上の段で/「か」などの/行を/押してから/下の段の/文字を/押すと/空いた場所に/左から順に/入ります。"
               }/${KOTOBA_ATE_WORD_LENGTH}文字より/多くは/入りません。`,
-              typeOperationExample,
+              [typeOperationExample],
             )}
             {renderOperation(
-              `「${changeForm}」を/押すと/最後の文字が/「ば」「ぱ」や/小さい「っ」などに/変わります。/押すたびに/「は」「ば」「ぱ」と/順に/変わります。`,
-              changeFormOperationExample,
+              `入れたい場所や/直したい文字を/押してから/文字のキーを/押すと/そこに/入ります。/「${erase}」と/「${changeForm}」も/押した文字に/使えます。`,
+              [chooseSlotOperationExample],
             )}
             {renderOperation(
-              `「${erase}」を/押すと/最後の文字が/消えます。/押し続けると/1文字ずつ/次々に/消えます。`,
-              eraseOperationExample,
+              `「${changeForm}」を/押すと/最後に入れた文字が/「ば」「ぱ」や/小さい「っ」などに/変わります。/押すたびに/「は」「ば」「ぱ」と/順に/変わります。`,
+              [changeFormOperationExample],
             )}
             {renderOperation(
-              `${KOTOBA_ATE_WORD_LENGTH}文字/入れて/「${submit}」を/押すと/言葉と/文字のキーに/色が/付きます。/決定した言葉は/取り消せません。`,
-              submitOperationExample,
+              `「${erase}」を/押すと/最後に入れた文字が/消えます。/押し続けると/1文字ずつ/次々に/消えます。`,
+              [eraseOperationExample],
+            )}
+            {renderOperation(
+              `${KOTOBA_ATE_WORD_LENGTH}文字/そろえて/「${submit}」を/押すと/調べた結果が/言葉と/文字のキーに/出ます。/決定した言葉は/取り消せません。`,
+              [submitOperationExample],
               wide
-                ? "「だ」や「ご」は/「た」や「こ」の/下に/小さく/出て/色が/付きます。"
-                : "「だ」や「ご」の/色は/「た」や「こ」の/キーの中の/小さい文字に/付きます。/ほかの行の/色は/上の段で/その行を/押すと/見えます。",
+                ? "「だ」や「ご」の/結果は/「た」や「こ」の/下に/小さく/出ます。"
+                : "「だ」や「ご」の/結果は/「た」や「こ」の/キーの中の/小さい文字に/出ます。/ほかの行の/結果は/上の段で/その行を/押すと/見えます。",
             )}
             {renderOperation(
-              `${KOTOBA_ATE_WORD_LENGTH}文字に/足りないままでは/「${submit}」を/押しても/決定できません。/残りの文字を/入れてから/押します。`,
-              incompleteOperationExample,
+              "場所も/合っている文字は/次の言葉に/残ります。/すぐ上に出る/丸で囲まれた文字を/押すと/空いた場所に/入ります。",
+              [carriedKanaOperationExample],
             )}
             {renderOperation(
-              `「辞書に無い言葉」や/「もう入れた言葉」と/出た後は/「${erase}」や/「${changeForm}」で/最後の文字だけを/直せます。`,
-              fixOperationExample,
-            )}
-            {renderOperation(
-              "「辞書に無い言葉」や/「もう入れた言葉」と/出た後に/そのまま/次の文字を/入れると/前の言葉が/消えて/1文字目から/入れ直せます。",
-              replaceOperationExample,
+              "「辞書に無い言葉」や/「もう入れた言葉」と/出た後に/次の文字を/入れると/前の言葉が/消えます。/1文字だけ/直すときは/先に/その文字を/押します。",
+              [replaceOperationExample, fixOperationExample],
             )}
           </HowToPlaySection>
           <HowToPlaySection title="キーボード" availability="fine-pointer">
@@ -383,12 +387,13 @@ export function KotobaAteHowToPlayDialog({
                 keys={[
                   {
                     keys: ["A", "〜", "Z"],
-                    description: "文字を/ローマ字で/入れます。",
+                    description:
+                      "文字を/ローマ字で/入れます。/残っている文字は/打っても/飛ばしても/同じです。",
                   },
                   { keys: ["-"], description: "「ー」を/入れます。" },
                   {
                     keys: ["Backspace"],
-                    description: "最後の文字を/消します。",
+                    description: "最後に入れた文字を/消します。",
                   },
                   {
                     keys: ["Enter"],
