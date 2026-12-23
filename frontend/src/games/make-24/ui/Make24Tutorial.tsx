@@ -40,6 +40,7 @@ import { CLEAR_GOLD_START_MS } from "@/games/make-24/ui/board/clear/clear-timing
 import { Make24ClearAnimation } from "@/games/make-24/ui/board/clear/Make24ClearAnimation";
 import { KeyTargetOverlay } from "@/games/make-24/ui/board/KeyTargetOverlay";
 import type { Make24KeyTarget } from "@/games/make-24/ui/board/keyboard-input";
+import { LIFTED_CARD_CLASS_NAME } from "@/games/make-24/ui/board/lifted-card";
 import { Make24Board } from "@/games/make-24/ui/board/Make24Board";
 import { Make24UndoPad } from "@/games/make-24/ui/board/Make24UndoPad";
 import { findMake24NextTarget } from "@/games/make-24/ui/board/next-target";
@@ -60,6 +61,7 @@ import {
   type TutorialProgress,
 } from "@/games/tutorial";
 import { prefersReducedMotion } from "@/lib/motion";
+import { cn } from "@/lib/utils";
 
 /** 盤面の右に置く「待った」と、盤面との間（px）。下に置くと、記号が指で押しにくい大きさまで縮む。 */
 const UNDO_COLUMN_WIDTH_PX = 56;
@@ -96,10 +98,6 @@ const soundProgressByPhase = {
   solved: "clearing",
   completed: "result",
 } as const satisfies Record<TutorialPhase, GameProgress>;
-
-/** `Make24CardButton` が選んだ札を浮かせる動きと揃え、できた札の縁に合図の輪郭を重ねる。 */
-const liftedCardClassName =
-  "absolute inset-0 rounded-[inherit] -translate-y-[1.6cqw] scale-[1.03]";
 
 const goalCards = make24Tutorial.goal().cards;
 
@@ -219,29 +217,6 @@ export function Make24Tutorial({
     return () => window.clearTimeout(timer);
   }, [open, searching, holding, hint, progress, selection]);
 
-  const handleEscape = useEffectEvent((event: KeyboardEvent) => {
-    const { target } = event;
-    if (
-      event.key === "Escape" &&
-      (target === document.body ||
-        (target instanceof Node && keyboardAreaRef.current?.contains(target)))
-    ) {
-      event.stopPropagation();
-    }
-  });
-
-  // Esc はチュートリアルを閉じる操作でもあるので、何か選んでいる間は選びを外すだけにする。
-  // 閉じる操作は document で受けられるので、それより先に window で受ける。
-  const selecting = playing && selection !== null;
-  useEffect(() => {
-    if (!open || !selecting) {
-      return;
-    }
-    window.addEventListener("keydown", handleEscape, { capture: true });
-    return () =>
-      window.removeEventListener("keydown", handleEscape, { capture: true });
-  }, [open, selecting]);
-
   useMake24SoundEffects(input.operation, soundProgressByPhase[phase]);
 
   /** 押す所が決まっている間は、ほかの所を押しても選びを変えず、印を濃くし直す。 */
@@ -326,7 +301,12 @@ export function Make24Tutorial({
             target={{ kind: "card", index: acknowledgedCardIndex }}
             cardCount={cardCount}
           >
-            <div className={liftedCardClassName}>
+            <div
+              className={cn(
+                "absolute inset-0 rounded-[inherit]",
+                LIFTED_CARD_CLASS_NAME,
+              )}
+            >
               <TutorialCue
                 kind="acknowledgement"
                 id={input.operation?.id ?? 0}

@@ -1,4 +1,5 @@
 import { type RefObject, useEffect } from "react";
+import { flushSync } from "react-dom";
 
 import type { Make24Cards } from "@/games/make-24/puzzle/cards";
 import type { Make24Operator } from "@/games/make-24/puzzle/operator";
@@ -22,6 +23,7 @@ export type Make24KeyboardShortcuts = {
 type Make24KeyboardInput = {
   boardRef: RefObject<HTMLElement | null>;
   cards: Make24Cards;
+  selecting: boolean;
   interactionDisabled: boolean;
   shortcuts: Make24KeyboardShortcuts | undefined;
   onPressCard: (cardIndex: number) => void;
@@ -45,9 +47,23 @@ function readKeyTarget(element: EventTarget | null): Make24KeyTarget | null {
     : null;
 }
 
+/** 待ったのキーを押した後、続きの矢印キーが選ばれた札から動くよう、枠を札へ合わせる。 */
+export function undoWithMake24CardFocus(
+  board: HTMLElement | null,
+  undo: () => void,
+): void {
+  flushSync(undo);
+  board
+    ?.querySelector<HTMLElement>(
+      '[data-key-target^="card-"][aria-pressed="true"]',
+    )
+    ?.focus();
+}
+
 export function useMake24Keyboard({
   boardRef,
   cards,
+  selecting,
   interactionDisabled,
   shortcuts,
   onPressCard,
@@ -107,10 +123,18 @@ export function useMake24Keyboard({
       if (cardIndex !== null) {
         onPressCard(cardIndex);
       } else if (event.key === MAKE_24_CLEAR_SELECTION_KEY) {
-        shortcuts?.onClearSelection();
+        if (selecting && shortcuts) {
+          // Esc は盤面を載せたダイアログを閉じる操作でもあるので、選びを外したときはそこへ伝えない。
+          event.stopPropagation();
+          shortcuts.onClearSelection();
+        }
       } else if (event.key === MAKE_24_UNDO_KEY && shortcuts) {
         event.preventDefault();
-        shortcuts.onUndo();
+        if (targetsBoard) {
+          undoWithMake24CardFocus(board, shortcuts.onUndo);
+        } else {
+          shortcuts.onUndo();
+        }
       }
     }
 
@@ -121,6 +145,7 @@ export function useMake24Keyboard({
   }, [
     boardRef,
     cards,
+    selecting,
     interactionDisabled,
     shortcuts,
     onPressCard,

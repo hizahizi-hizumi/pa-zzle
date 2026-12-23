@@ -98,7 +98,7 @@ const keyboardKeys: readonly HowToPlayKey[] = [
   {
     keys: ["0〜9"],
     description:
-      "キーの数字と/同じ数を/押します。/盤面に/同じ数が/2つ以上あるときは/矢印キーと/Enterで/押します。",
+      "キーの数字と/同じ数を/押します。/10以上の数・/マイナスの数・/分数と、/同じ数が/2つ以上/あるときは/矢印キーと/Enterで/押します。",
   },
   {
     keys: make24Operators.map((operator) => make24OperatorKeys[operator]),

@@ -98,7 +98,7 @@ describe("Make24Play", () => {
       <Make24Play
         difficulty="1"
         cards={cards}
-        selection={null}
+        selection={{ cardIndex: 0, operator: null }}
         operation={null}
         progress={progress}
         canUndo
