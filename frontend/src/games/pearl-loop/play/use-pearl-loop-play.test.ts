@@ -10,9 +10,13 @@ import { parsePearlLoopBoard } from "@/games/pearl-loop/puzzle/board";
 import { parsePearlLoopThreads } from "@/games/pearl-loop/puzzle/thread-notation";
 import { calculatePearlLoopSpeedScoreRule } from "@/games/pearl-loop/score";
 import {
+  beginPearlLoopSessionStroke,
   createPearlLoopSession,
+  endPearlLoopSessionStroke,
+  movePearlLoopSessionStroke,
   type PearlLoopSession,
   tapPearlLoopSessionEdge,
+  undoPearlLoopSession,
 } from "@/games/pearl-loop/session/session";
 import { savePlayState } from "@/games/play-state-persistence";
 import { createProblemId } from "@/games/problem-id";
@@ -40,6 +44,12 @@ const lastEdge = 6;
 
 const initialSession = createPearlLoopSession(pooled.problem, startedAt);
 const crossedSession = tapPearlLoopSessionEdge(initialSession, 3, 2_000);
+const strokingSession = movePearlLoopSessionStroke(
+  beginPearlLoopSessionStroke(crossedSession, 0),
+  1,
+  3_000,
+);
+const strokedSession = endPearlLoopSessionStroke(strokingSession);
 const lastThreadSession: PearlLoopSession = {
   ...initialSession,
   puzzleState: parsePearlLoopThreads(["╶─┐", "╷・│", "└─┘"]),
@@ -76,6 +86,38 @@ describe("usePearlLoopPlay", () => {
       expect(progress).toBe("playing");
       expect(canUndo).toBe(false);
       expect(canRestart).toBe(false);
+    });
+  });
+
+  describe("途中まで遊んだ盤面を開き直した場合", () => {
+    test.each([
+      ["×を付けた後", crossedSession],
+      ["なぞって引いた後", strokedSession],
+      ["なぞっている途中", strokingSession],
+      ["待ったの後", undoPearlLoopSession(strokedSession)],
+    ])("%s の盤面・待ったの履歴・回数・開始時刻を引き継ぐこと", (_, saved) => {
+      const { session } = renderRestoredPlay(saved).current;
+
+      expect(session).toEqual(saved);
+    });
+  });
+
+  describe("待ったの履歴の1手分を読めない盤面を開き直した場合", () => {
+    let result: HookResult;
+
+    beforeEach(() => {
+      const unreadableEntry = {} as PearlLoopSession["puzzleState"];
+      result = renderRestoredPlay({
+        ...crossedSession,
+        history: [unreadableEntry],
+      });
+    });
+
+    test("保存した内容を使わず、何も引いていない盤面から始めること", () => {
+      const { edgeStates, canUndo } = result.current;
+
+      expect(edgeStates).toEqual(initialSession.puzzleState);
+      expect(canUndo).toBe(false);
     });
   });
 

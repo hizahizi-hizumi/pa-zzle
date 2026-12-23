@@ -153,11 +153,15 @@ export function usePearlLoopPlay(
   playProblemId?: ProblemId,
 ): PearlLoopPlay {
   const [play, setPlay] = useState(() =>
-    restorePlayState("pearl-loop", playProblemId, () =>
-      createPlayState(
-        initialProblem ?? selectProblem(difficulty, avoidedProblemId),
-        Date.now(),
-      ),
+    restorePlayState(
+      "pearl-loop",
+      playProblemId,
+      () =>
+        createPlayState(
+          initialProblem ?? selectProblem(difficulty, avoidedProblemId),
+          Date.now(),
+        ),
+      { createHistoryEntry: (session) => session.puzzleState },
     ),
   );
   useEffect(
