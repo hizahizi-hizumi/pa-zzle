@@ -32,9 +32,10 @@ const slots = [0, 1, 2, 3];
 describe("盤面の配置", () => {
   const ingots = slots.map(getMake24IngotRect);
   const operators = slots.map(getMake24OperatorRect);
+  const rects = [make24MoldRect, ...ingots, ...operators];
+  const board = { left: 0, top: 0, width: 100, height: MAKE_24_BOARD_HEIGHT };
 
   test("鋳型・地金・記号が、互いに重ならないこと", () => {
-    const rects = [make24MoldRect, ...ingots, ...operators];
     const overlapping = rects.flatMap((rect, index) =>
       rects.slice(index + 1).filter((other) => overlaps(rect, other)),
     );
@@ -43,12 +44,6 @@ describe("盤面の配置", () => {
   });
 
   test("鋳型と煉瓦が炉の中に、記号が盤面の中に収まること", () => {
-    const board = {
-      left: 0,
-      top: 0,
-      width: 100,
-      height: MAKE_24_BOARD_HEIGHT,
-    };
     const inHearth = [make24MoldRect, ...slots.map(getMake24BrickRect)].every(
       (rect) => contains(make24HearthRect, rect),
     );
@@ -60,9 +55,10 @@ describe("盤面の配置", () => {
 });
 
 describe("getMake24MoveTransform", () => {
+  const from = { left: 0, top: 0, width: 40, height: 20 };
+  const to = { left: 60, top: 30, width: 20, height: 40 };
+
   test("相手の中心までの距離を、自分の大きさに対する割合で返すこと", () => {
-    const from = { left: 0, top: 0, width: 40, height: 20 };
-    const to = { left: 60, top: 30, width: 20, height: 40 };
     const transform = getMake24MoveTransform(from, to, 0.5);
 
     expect(transform).toBe("translate(62.5%, 100%)");
