@@ -356,7 +356,8 @@ export function TentsBoard({
         })}
         <span
           aria-hidden="true"
-          className="pointer-events-none z-1 border-2 border-(--camp-frame)"
+          // テントのペグと灯りに重ならないよう、マスの外側に引く。
+          className="pointer-events-none -m-0.5 border-2 border-(--camp-frame)"
           style={{ gridRow: "2 / -1", gridColumn: "2 / -1" }}
         />
         {completed && (
