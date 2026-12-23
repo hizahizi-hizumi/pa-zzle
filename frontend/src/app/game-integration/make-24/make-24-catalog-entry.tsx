@@ -6,6 +6,7 @@ import {
 import { RecordedMake24Result } from "@/app/game-integration/make-24/RecordedMake24Result";
 import { parseDifficultyLevel } from "@/games/difficulty";
 import pictogramSvg from "@/games/make-24/assets/pictogram.svg?raw";
+import pictogramShowcaseSvg from "@/games/make-24/assets/pictogram-showcase.svg?raw";
 import { MAKE_24_DISPLAY_NAME } from "@/games/make-24/display-name";
 import {
   isMake24PlayRecord,
@@ -28,6 +29,7 @@ export const make24CatalogEntry = {
   id: make24PlayRecordDefinition.gameId,
   name: MAKE_24_DISPLAY_NAME,
   pictogramSvg,
+  pictogramShowcaseSvg,
   homePath: "/puzzles/make-24",
   playPath: "/puzzles/make-24/play/:problemId",
   playRecordDisplay: make24PlayRecordDisplay,
