@@ -316,10 +316,38 @@ describe("ShikakuTutorial", () => {
       expect(getFrameStyle()).toBe(drawnFrame);
     });
 
+    test("返しの間に「ヒント」を押すと、枠を消して、すぐに手がかりの一言と印を見せること", () => {
+      requestHint();
+
+      expect(getFrameStyle()).toBeNull();
+      expect(listCuedCells("mark")).toEqual(["1行4列"]);
+      expect(
+        isMessageShown({
+          headline: "印のマスから3の四角を引きます",
+          detail: null,
+        }),
+      ).toBe(true);
+    });
+
     test("しばらくすると、枠を消して手順の一言へ戻ること", () => {
       wait(offStepReplyMs);
 
       expect(getFrameStyle()).toBeNull();
+      expect(isMessageShown(steps[3]!.message)).toBe(true);
+    });
+  });
+
+  describe("「ヒント」を押した後に、手順に無い手を打った場合", () => {
+    beforeEach(() => {
+      renderTutorial(beginStep(4));
+      requestHint();
+      draw([5, 2], [5, 4]);
+    });
+
+    test("返しを終えても、求めた手がかりを出し直さないこと", () => {
+      wait(offStepReplyMs);
+
+      expect(listCuedCells("mark")).toEqual([]);
       expect(isMessageShown(steps[3]!.message)).toBe(true);
     });
   });

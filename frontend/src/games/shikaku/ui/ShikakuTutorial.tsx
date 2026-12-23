@@ -307,6 +307,8 @@ export function ShikakuTutorial({
   }
 
   function noticeOffStep(reply: ShikakuTutorialOffStepReply | null): void {
+    // 求めた手がかりは、次の手で消す。
+    setHintRequestedProgress(null);
     setOffStepNotice((current) => ({
       progress,
       id: (current?.id ?? 0) + 1,
@@ -342,6 +344,11 @@ export function ShikakuTutorial({
       setFinishedStep({ progress: next, previous: progress });
     }
     setProgress(next);
+  }
+
+  function handleRequestHint(): void {
+    setOffStepNotice(null);
+    setHintRequestedProgress(progress);
   }
 
   function handleIntroEnd(): void {
@@ -457,9 +464,7 @@ export function ShikakuTutorial({
         <ShikakuHowToPlayDialog {...control} />
       )}
       onRequestHint={
-        hintRequestable && hint === null
-          ? () => setHintRequestedProgress(progress)
-          : null
+        hintRequestable && hint === null ? handleRequestHint : null
       }
       onClose={handleClose}
     />

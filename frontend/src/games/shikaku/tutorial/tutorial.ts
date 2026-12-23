@@ -91,7 +91,7 @@ const steps: readonly ShikakuTutorialStep[] = [
   {
     kind: "sized",
     message: {
-      headline: "全ての四角に数字が1つだけ\n入るように引きます",
+      headline: "全ての四角に数字が1つだけ\n入るように盤面を切り分けます",
       detail: "印の4から四角を引きます",
     },
     introducedRuleId: "single-clue",
@@ -368,7 +368,7 @@ function comparePlacements(
   return {
     message: {
       headline: `今引いた${clue}には\n引き方が${placements.length}通りあります`,
-      detail: misplacedCaution,
+      detail: `順に出る枠が${clue}の引き方です\n${misplacedCaution}`,
     },
     placements,
   };
@@ -481,8 +481,8 @@ export function findShikakuTutorialHint({
       kind: "remove",
       cellIndex: getRemovalCellIndex(misplaced),
       message: {
-        headline: misplacedCaution,
-        detail: "印のマスを押すと四角が消えます",
+        headline: "この四角は場所が違います\n印のマスを押すと四角が消えます",
+        detail: misplacedCaution,
       },
     };
   }
@@ -529,14 +529,13 @@ export const shikakuTutorial: Tutorial<
     { id: "area", label: "数字と同じ数のマスを四角で囲みます" },
     {
       id: "single-clue",
-      label: "全ての四角に数字が1つだけ入るように引きます",
+      label: "数字が1つだけ入る四角に切り分けます",
     },
   ],
   steps,
   freePlay: {
-    headline: "残りのマスも四角に切り分けます",
-    detail:
-      "引くたびにほかの数字の引き方が減ります\n引いた四角は押すと消えます",
+    headline: "残りのマスも四角に切り分けます\n引いた四角は押すと消えます",
+    detail: "引くたびにほかの数字の引き方が減ります",
   },
   completion: {
     home: {
