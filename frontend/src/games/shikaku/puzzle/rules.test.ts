@@ -301,17 +301,12 @@ describe("ランダムな盤面と四角の判定", () => {
     );
   });
 
-  test("崩した盤面に、合う四角と反した四角の両方を含むこと", () => {
-    const fittings = new Set(
-      naiveJudgements.flatMap((judgement) => judgement.fittings),
-    );
-
-    expect(fittings).toEqual(new Set([true, false]));
-  });
-
   test("途中や反した四角のある盤面の判定が、1マスずつ数える判定器と一致すること", () => {
     const judgements = disturbedSamples.map(judge);
+    const fittings = new Set(judgements.flatMap((judged) => judged.fittings));
 
     expect(judgements).toEqual(naiveJudgements);
+    // 合う四角と反した四角のどちらかしか無い盤面では、一致しても判定を確かめたことにならない。
+    expect(fittings).toEqual(new Set([true, false]));
   });
 });

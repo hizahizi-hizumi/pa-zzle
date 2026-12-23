@@ -186,9 +186,12 @@ describe("restartShikakuSession", () => {
 });
 
 describe("canRestartShikakuSession", () => {
+  const emptied = removeShikakuSessionRectangle(drawAll(session, [square]), 0);
+
   const cases = [
     ["四角を引いた", twoDrawn, true],
     ["何も引いていない", session, false],
+    ["引いた四角を全部消した", emptied, false],
     ["クリアした後の", cleared, false],
   ] as const;
 

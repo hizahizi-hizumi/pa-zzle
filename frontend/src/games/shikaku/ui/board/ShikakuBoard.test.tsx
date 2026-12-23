@@ -143,15 +143,24 @@ describe("ShikakuBoard", () => {
       expect(onRemoveRectangle).not.toHaveBeenCalled();
     });
 
-    test("なぞりが中断すると、引きも消しもしないこと", () => {
-      press(4);
-      trace([5]);
-      fireEvent.pointerCancel(getBoardGroup(), touch);
+    const interruptions = [
+      ["pointercancel", fireEvent.pointerCancel],
+      ["lostpointercapture", fireEvent.lostPointerCapture],
+    ] as const;
 
-      expect(onDrawRectangle).not.toHaveBeenCalled();
-      expect(onRemoveRectangle).not.toHaveBeenCalled();
-      expect(screen.queryByRole("status")).toBeNull();
-    });
+    test.each(interruptions)(
+      "なぞりが %s で中断すると、引きも消しもしないこと",
+      (_, interrupt) => {
+        press(4);
+        trace([5]);
+        interrupt(getBoardGroup(), touch);
+        release();
+
+        expect(onDrawRectangle).not.toHaveBeenCalled();
+        expect(onRemoveRectangle).not.toHaveBeenCalled();
+        expect(screen.queryByRole("status")).toBeNull();
+      },
+    );
 
     test("盤の外で離すと、いちばん近い端のマスまでの四角を引くこと", () => {
       press(8);
