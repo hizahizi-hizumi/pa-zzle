@@ -116,6 +116,23 @@ describe("restoreTentsRecordedResult", () => {
 });
 
 describe("tentsPlayRecordDefinition", () => {
+  test("難易度を自己ベストの比較単位として扱うこと", () => {
+    const comparisonKey = tentsPlayRecordDefinition.getComparisonKey(record);
+
+    expect(comparisonKey).toBe("1");
+  });
+
+  test("自己ベストを評価点は高いほど、基準時間との差と外したテントは小さいほど良いとして比べること", () => {
+    const directions = tentsPlayRecordDefinition.personalBestMetrics.map(
+      ({ id, direction }) => [id, direction],
+    );
+
+    expect(directions).toEqual([
+      ["play-score", "higher"],
+      ["time-delta-ms", "lower"],
+      ["removed-tent-count", "lower"],
+    ]);
+  });
   const cases = [
     ["play-score", 87],
     ["time-delta-ms", 20_000],
@@ -130,5 +147,28 @@ describe("tentsPlayRecordDefinition", () => {
     );
 
     expect(value).toBe(expected);
+  });
+
+  describe("生成器の版が今と違う記録の場合", () => {
+    const pastRecord = withPayload({
+      problemIdentity: {
+        generatorVersion: "0",
+        seed: "tents-old",
+        conditions: { size: 7 },
+      },
+    });
+
+    test.each(cases)(
+      "記録に残した作業の量で評価し、%s を自己ベストの比較に含めること",
+      (metricId, expected) => {
+        const value = getPlayRecordMetricValue(
+          pastRecord,
+          tentsPlayRecordDefinition,
+          metricId,
+        );
+
+        expect(value).toBe(expected);
+      },
+    );
   });
 });

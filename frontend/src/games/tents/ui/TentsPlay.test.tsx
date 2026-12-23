@@ -24,7 +24,7 @@ const result = createTentsResult(
     elapsedMs: 120_000,
     removedTentCount: 1,
     restartCount: 1,
-    undoCount: 1,
+    undoCount: 2,
     inputCount: 14,
   },
   { treeCount: 9 },
@@ -168,6 +168,18 @@ describe("TentsPlay", () => {
         .map((definition) => definition.textContent);
 
       expect(definitions.slice(2)).toEqual(["1個"]);
+    });
+
+    test("採点内訳に、点に入らない待ったと盤面を戻した回数を示すこと", () => {
+      fireEvent.click(screen.getByRole("button", { name: "採点内訳" }));
+
+      const items = screen
+        .getAllByRole("term")
+        .map((term) => `${term.textContent} ${term.nextSibling?.textContent}`);
+
+      expect(items).toEqual(
+        expect.arrayContaining(["待った 2回", "盤面を戻す 1回"]),
+      );
     });
   });
 });
