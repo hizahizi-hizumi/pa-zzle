@@ -2,8 +2,8 @@ import {
   type MouseEvent as ReactMouseEvent,
   type PointerEvent as ReactPointerEvent,
   type RefObject,
-  useCallback,
   useEffect,
+  useEffectEvent,
   useRef,
   useState,
 } from "react";
@@ -55,11 +55,13 @@ type PackingPuzzleInputOptions = {
   layout: BoardLayout;
   interactionDisabled: boolean;
   canPlace: (pieceIndex: number, cell: PackingPuzzleCell) => boolean;
-  /** 枠の中に全部収まるが、ほかの物に重なって置けないか。 */
-  isOverlapping: (pieceIndex: number, cell: PackingPuzzleCell) => boolean;
+  /** 枠へ置こうとしたとみなせるだけ、枠に掛かっているか。 */
+  isAimedAtFrame: (pieceIndex: number, cell: PackingPuzzleCell) => boolean;
   onTapPiece: (pieceIndex: number) => void;
   /** `position` が `null` なら、手元で離した。 */
   onDropPiece: (pieceIndex: number, position: PackingPuzzleCell | null) => void;
+  /** ピースを運び始めたときに `true`、放したときに `false` を知らせる。 */
+  onHoldingChange: (holding: boolean) => void;
 };
 
 export function usePackingPuzzleInput({
@@ -67,9 +69,10 @@ export function usePackingPuzzleInput({
   layout,
   interactionDisabled,
   canPlace,
-  isOverlapping,
+  isAimedAtFrame,
   onTapPiece,
   onDropPiece,
+  onHoldingChange,
 }: PackingPuzzleInputOptions) {
   const { getTapHandlers } = useTouchTap();
   const [carried, setCarried] = useState<CarriedPiece | null>(null);
@@ -80,26 +83,31 @@ export function usePackingPuzzleInput({
   // 運び終えた直後にブラウザが送る click を、タップとして受けないために使う。
   const draggedRef = useRef(false);
 
-  const cancel = useCallback(() => {
+  function cancel() {
+    if (pressRef.current?.dragging) {
+      onHoldingChange(false);
+    }
     pressRef.current = null;
     setPressedPieceIndex(null);
     setCarried(null);
-  }, []);
+  }
+
+  const cancelByWindow = useEffectEvent(cancel);
 
   // 画面が隠れると、指を離した知らせが来ないことがある。
   useEffect(() => {
     function cancelWhenHidden() {
       if (document.hidden) {
-        cancel();
+        cancelByWindow();
       }
     }
-    window.addEventListener("blur", cancel);
+    window.addEventListener("blur", cancelByWindow);
     document.addEventListener("visibilitychange", cancelWhenHidden);
     return () => {
-      window.removeEventListener("blur", cancel);
+      window.removeEventListener("blur", cancelByWindow);
       document.removeEventListener("visibilitychange", cancelWhenHidden);
     };
-  }, [cancel]);
+  }, []);
 
   function getPointer(
     event: ReactPointerEvent<HTMLElement>,
@@ -128,7 +136,7 @@ export function usePackingPuzzleInput({
 
   /**
    * 指で運ぶピースは指の上に浮くので、いちばん下の行を狙うと指は天板に入る。
-   * ピースが枠の中に収まって見えていれば枠を狙ったとみなし、そうでなければ手元で離したとみなす。
+   * 見えているピースが枠に大きく掛かっていれば枠を狙ったとみなし、そうでなければ手元で離したとみなす。
    */
   function getDropCell(
     { pieceIndex }: Press,
@@ -139,7 +147,7 @@ export function usePackingPuzzleInput({
       return landing;
     }
     const nearest = getNearestCell(layout, point);
-    return isOverTray(layout, pointer) && !isOverlapping(pieceIndex, nearest)
+    return isOverTray(layout, pointer) && !isAimedAtFrame(pieceIndex, nearest)
       ? null
       : nearest;
   }
@@ -201,7 +209,10 @@ export function usePackingPuzzleInput({
         ) {
           return;
         }
-        press.dragging = true;
+        if (!press.dragging) {
+          press.dragging = true;
+          onHoldingChange(true);
+        }
         setCarried(carry(press, pointer));
       },
       onPointerUp(event) {

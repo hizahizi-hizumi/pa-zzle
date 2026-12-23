@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { type ReactNode, useMemo, useRef, useState } from "react";
 
 import { PACKING_PUZZLE_DISPLAY_NAME } from "@/games/packing-puzzle/display-name";
 import type { PackingPuzzleOperation } from "@/games/packing-puzzle/play/operation";
@@ -8,8 +8,8 @@ import type {
 } from "@/games/packing-puzzle/puzzle/board";
 import {
   canPlacePackingPuzzlePiece,
-  findPackingPuzzleObstacle,
   getPackingPuzzlePieceShape,
+  isPackingPuzzlePieceHalfOverFrame,
   listPackingPuzzleBlockedCells,
 } from "@/games/packing-puzzle/puzzle/rules";
 import type { PackingPuzzleCell } from "@/games/packing-puzzle/puzzle/shape";
@@ -48,8 +48,6 @@ type PackingPuzzleBoardProps = {
   lid?: PackingPuzzleLidState;
   /** ピースが回ることを、問題を開いたときの動きで伝える。 */
   hintsTurning?: boolean;
-  /** `false` なら枠と置いたピースだけを描き、手元のピースは描かない。 */
-  showsTray?: boolean;
   /** 枠の中で見せる所（チュートリアルの置き先など）。 */
   markedCells?: readonly PackingPuzzleCell[];
   renderCellMark?: () => ReactNode;
@@ -75,7 +73,6 @@ export function PackingPuzzleBoard({
   interactionDisabled,
   lid = "open",
   hintsTurning = false,
-  showsTray = true,
   markedCells = noCells,
   renderCellMark,
   renderOverlay,
@@ -89,10 +86,7 @@ export function PackingPuzzleBoard({
   // 開き直したプレイが読み戻した知らせには、もう一度反応を返さない。
   const [restoredOperationId] = useState(operation?.id ?? null);
   const area = useBoardArea(areaRef);
-  const layout = useMemo(
-    () => createBoardLayout(board, area, showsTray),
-    [board, area, showsTray],
-  );
+  const layout = useMemo(() => createBoardLayout(board, area), [board, area]);
   const shapes = useMemo(
     () =>
       puzzleState.map((_, pieceIndex) =>
@@ -106,14 +100,27 @@ export function PackingPuzzleBoard({
     return canPlacePackingPuzzlePiece(board, puzzleState, pieceIndex, cell);
   }
 
-  function isOverlapping(pieceIndex: number, cell: PackingPuzzleCell): boolean {
-    const obstacle = findPackingPuzzleObstacle(
+  function isAimedAtFrame(
+    pieceIndex: number,
+    cell: PackingPuzzleCell,
+  ): boolean {
+    return isPackingPuzzlePieceHalfOverFrame(
       board,
       puzzleState,
       pieceIndex,
       cell,
     );
-    return obstacle !== null && obstacle !== "outside";
+  }
+
+  function changeHolding(holding: boolean) {
+    onHoldingChange?.(
+      holding
+        ? () => {
+            cancelCarry();
+            releaseHeldPiece();
+          }
+        : null,
+    );
   }
 
   const {
@@ -126,9 +133,10 @@ export function PackingPuzzleBoard({
     layout,
     interactionDisabled,
     canPlace,
-    isOverlapping,
+    isAimedAtFrame,
     onTapPiece,
     onDropPiece,
+    onHoldingChange: changeHolding,
   });
   const { heldPiece, releaseHeldPiece } = usePackingPuzzleKeyboard({
     areaRef,
@@ -141,20 +149,9 @@ export function PackingPuzzleBoard({
     onTapPiece,
     onDropPiece,
     onCancelPointer: cancelCarry,
+    onHoldingChange: changeHolding,
   });
   const carried = draggedPiece ?? heldPiece;
-  const holding = carried !== null;
-
-  useEffect(() => {
-    onHoldingChange?.(
-      holding
-        ? () => {
-            cancelCarry();
-            releaseHeldPiece();
-          }
-        : null,
-    );
-  }, [onHoldingChange, holding, cancelCarry, releaseHeldPiece]);
 
   const getTurnHint = useTurnHint({
     board,

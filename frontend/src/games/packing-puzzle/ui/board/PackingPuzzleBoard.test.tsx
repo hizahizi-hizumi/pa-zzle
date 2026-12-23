@@ -32,7 +32,7 @@ const identity: PackingPuzzleProblemIdentity = {
 const board = createPackingPuzzleProblem(identity);
 const solution = createPackingPuzzleSolution(identity);
 const squareIndex = 3;
-const layout = createBoardLayout(board, UNMEASURED_BOARD_AREA, true);
+const layout = createBoardLayout(board, UNMEASURED_BOARD_AREA);
 const initial = createInitialPackingPuzzleState(board);
 const placed = initial.with(squareIndex, {
   rotation: 0,
@@ -94,53 +94,50 @@ beforeEach(() => {
 
 afterEach(cleanup);
 
+/** 盤面のピースの読み上げ名を、描いた順に並べる。 */
+function readPieceNames(): (string | null)[] {
+  return screen
+    .getAllByRole("button")
+    .map((button) => button.getAttribute("aria-label"));
+}
+
 describe("PackingPuzzleBoard", () => {
-  test("ピースごとに、マスの数と場所を名前に持つボタンを描くこと", () => {
-    renderBoard(placed);
-
-    const names = screen
-      .getAllByRole("button")
-      .map((button) => button.getAttribute("aria-label"));
-
-    expect(names).toEqual([
-      "ピース1 5マス 手元",
-      "ピース2 4マス 手元",
-      "ピース3 4マス 手元",
-      "ピース4 4マス 枠の1行1列から",
-    ]);
-  });
-
-  test("答えを左上から読んだ順ではなく、手元の並びの順に描いて番号を付けること", () => {
+  describe("答えを左上から読んだ順と、手元の並びが違う問題の場合", () => {
     const upsideDownBoard = createPackingPuzzleProblem({
       generatorVersion: PACKING_PUZZLE_GENERATOR_VERSION,
       seed: "AAABB/A##BB/CCCDD/#CDDD",
       conditions: { initialRotations: [0, 0, 0, 1] },
     });
-    render(
-      <PackingPuzzleBoard
-        board={upsideDownBoard}
-        puzzleState={createInitialPackingPuzzleState(upsideDownBoard)}
-        interactionDisabled={false}
-        onTapPiece={onTapPiece}
-        onDropPiece={onDropPiece}
-      />,
-    );
 
-    const buttons = screen.getAllByRole("button");
-    for (const button of buttons) {
-      fireEvent.click(button, { detail: 1 });
-    }
+    beforeEach(() => {
+      render(
+        <PackingPuzzleBoard
+          board={upsideDownBoard}
+          puzzleState={createInitialPackingPuzzleState(upsideDownBoard)}
+          interactionDisabled={false}
+          onTapPiece={onTapPiece}
+          onDropPiece={onDropPiece}
+        />,
+      );
+    });
 
-    expect(buttons.map((button) => button.getAttribute("aria-label"))).toEqual([
-      "ピース1 5マス 手元",
-      "ピース2 4マス 手元",
-      "ピース3 4マス 手元",
-      "ピース4 4マス 手元",
-    ]);
-    expect(onTapPiece.mock.calls.map(([pieceIndex]) => pieceIndex)).toEqual(
-      listTrayOrder(upsideDownBoard.pieces),
-    );
-    expect(onTapPiece.mock.calls[0]).toEqual([3]);
+    test("手元の並びの順に描いて番号を付けること", () => {
+      const names = readPieceNames();
+
+      expect(names).toEqual([
+        "ピース1 5マス 手元",
+        "ピース2 4マス 手元",
+        "ピース3 4マス 手元",
+        "ピース4 4マス 手元",
+      ]);
+      expect(listTrayOrder(upsideDownBoard.pieces)[0]).toBe(3);
+    });
+
+    test("いちばん先に描いたピースを押すと、手元の並びで先頭のピースを知らせること", () => {
+      fireEvent.click(screen.getAllByRole("button")[0]!, { detail: 1 });
+
+      expect(onTapPiece).toHaveBeenCalledExactlyOnceWith(3);
+    });
   });
 
   describe("手元のピースの場合", () => {
@@ -259,40 +256,52 @@ describe("PackingPuzzleBoard", () => {
   });
 
   describe("空いた所の無い枠の下の端で、指が手元に入った場合", () => {
-    const column3 = layout.frame.x + 3.5 * layout.frame.cellPx;
-    const { y, height } = layout.tray!;
+    const { frame } = layout;
+    /** 見えているピースの左上が、この行の高さに来る指の位置。 */
+    function getFingerPoint(visibleRow: number) {
+      return {
+        clientX: frame.x + 3.5 * frame.cellPx,
+        clientY: frame.y + (visibleRow + 2) * frame.cellPx + 30,
+      };
+    }
+    const { rowCount } = board.frame;
     const releaseCases = [
       [
-        "ピースが枠の中に収まって見えていれば、重なった所で離したこと",
-        { clientX: column3, clientY: y + 4 },
-        { row: board.frame.rowCount - 2, column: 3 },
+        "枠の中に収まって見えていれば、重なった所",
+        rowCount - 2,
+        { row: rowCount - 2, column: 3 },
       ],
       [
-        "ピースが枠の下へ出ていれば、手元で離したこと",
-        { clientX: column3, clientY: y + height - 4 },
-        null,
+        "半分が枠の中に見えていれば、はみ出した所",
+        rowCount - 0.6,
+        { row: rowCount - 1, column: 3 },
       ],
+      ["枠の中に見えているのが半分より少なければ、手元", rowCount - 0.4, null],
     ] as const;
 
     beforeEach(() => {
       renderBoard(solution.with(squareIndex, { rotation: 0, position: null }));
     });
 
-    test.each(releaseCases)("%sを知らせること", (_, point, expected) => {
-      const touch = { ...pointer, pointerType: "touch" };
-      fireEvent.pointerDown(getSquare(), {
-        ...touch,
-        ...getPressPoint(initial),
-      });
-      fireEvent.pointerMove(getSquare(), { ...touch, ...point });
+    test.each(releaseCases)(
+      "ピースが%sで離したことを知らせること",
+      (_, visibleRow, expected) => {
+        const touch = { ...pointer, pointerType: "touch" };
+        const point = getFingerPoint(visibleRow);
+        fireEvent.pointerDown(getSquare(), {
+          ...touch,
+          ...getPressPoint(initial),
+        });
+        fireEvent.pointerMove(getSquare(), { ...touch, ...point });
 
-      fireEvent.pointerUp(getSquare(), { ...touch, ...point });
+        fireEvent.pointerUp(getSquare(), { ...touch, ...point });
 
-      expect(onDropPiece).toHaveBeenCalledExactlyOnceWith(
-        squareIndex,
-        expected,
-      );
-    });
+        expect(onDropPiece).toHaveBeenCalledExactlyOnceWith(
+          squareIndex,
+          expected,
+        );
+      },
+    );
   });
 
   describe("運んでいるピースの影の場合", () => {
@@ -301,10 +310,13 @@ describe("PackingPuzzleBoard", () => {
       ["置ける所が近くに無い所", 9, 2, 0],
     ] as const;
 
+    beforeEach(() => {
+      renderBoard(initial);
+    });
+
     test.each(cases)(
       "%sでは、落ちる先の影を出すかを決めること",
       (_, row, column, expected) => {
-        renderBoard(initial);
         fireEvent.pointerDown(getSquare(), {
           ...pointer,
           ...getPressPoint(initial),
@@ -323,10 +335,24 @@ describe("PackingPuzzleBoard", () => {
   });
 
   describe("枠に置いたピースの場合", () => {
-    test("指が少し滑っても、置いた所のままにすること", () => {
-      renderBoard(placed);
-      const { clientX, clientY } = getPressPoint(placed);
+    const { clientX, clientY } = getPressPoint(placed);
 
+    beforeEach(() => {
+      renderBoard(placed);
+    });
+
+    test("ピースごとに、マスの数と場所を名前に持つボタンを描くこと", () => {
+      const names = readPieceNames();
+
+      expect(names).toEqual([
+        "ピース1 5マス 手元",
+        "ピース2 4マス 手元",
+        "ピース3 4マス 手元",
+        "ピース4 4マス 枠の1行1列から",
+      ]);
+    });
+
+    test("指が少し滑っても、置いた所のままにすること", () => {
       fireEvent.pointerDown(getSquare(), { ...pointer, clientX, clientY });
       fireEvent.pointerMove(getSquare(), {
         ...pointer,
@@ -353,48 +379,65 @@ describe("PackingPuzzleBoard", () => {
       }
     }
 
-    test("フォーカスが無くても、矢印で手元のピースを選び始めること", () => {
-      renderBoard(initial);
+    describe("枠に置いたピースにフォーカスがある場合", () => {
+      beforeEach(() => {
+        renderBoard(placed);
+        getSquare().focus();
+      });
 
-      press("ArrowDown");
+      test("持ち上げて矢印で運び、置けること", () => {
+        press("Enter", "ArrowRight", "ArrowRight", "ArrowLeft", "Enter");
 
-      expect(document.activeElement?.getAttribute("aria-label")).toMatch(
-        /手元$/,
+        expect(onDropPiece).toHaveBeenCalledExactlyOnceWith(squareIndex, {
+          row: 0,
+          column: 1,
+        });
+      });
+
+      test("枠の外へは運ばないこと", () => {
+        press("Enter", "ArrowUp", "ArrowLeft", "Enter");
+
+        expect(onDropPiece).toHaveBeenCalledExactlyOnceWith(squareIndex, {
+          row: 0,
+          column: 0,
+        });
+      });
+
+      test("Esc で、置かずにやめること", () => {
+        press("Enter", "ArrowRight", "Escape");
+
+        expect(onDropPiece).not.toHaveBeenCalled();
+        expect(document.querySelector("[data-carried]")).toBeNull();
+      });
+
+      const pickUpKeys = [
+        ["Enter", "Enter"],
+        ["Space", " "],
+      ] as const;
+
+      test.each(pickUpKeys)(
+        "%s を押し続けても、ピースの click にせず、持ち上げたままにすること",
+        (_, key) => {
+          press(key);
+
+          const clickable = fireEvent.keyDown(getSquare(), {
+            key,
+            repeat: true,
+          });
+
+          expect(clickable).toBe(false);
+          expect(document.querySelector("[data-carried]")).not.toBeNull();
+        },
       );
-    });
 
-    test("持ち上げて矢印で運び、置けること", () => {
-      renderBoard(placed);
-      getSquare().focus();
+      test("ほかのキーの押し続けは、ブラウザに任せること", () => {
+        const handledByBrowser = fireEvent.keyDown(getSquare(), {
+          key: "Tab",
+          repeat: true,
+        });
 
-      press("Enter", "ArrowRight", "ArrowRight", "ArrowLeft", "Enter");
-
-      expect(onDropPiece).toHaveBeenCalledExactlyOnceWith(squareIndex, {
-        row: 0,
-        column: 1,
+        expect(handledByBrowser).toBe(true);
       });
-    });
-
-    test("枠の外へは運ばないこと", () => {
-      renderBoard(placed);
-      getSquare().focus();
-
-      press("Enter", "ArrowUp", "ArrowLeft", "Enter");
-
-      expect(onDropPiece).toHaveBeenCalledExactlyOnceWith(squareIndex, {
-        row: 0,
-        column: 0,
-      });
-    });
-
-    test("Esc で、置かずにやめること", () => {
-      renderBoard(placed);
-      getSquare().focus();
-
-      press("Enter", "ArrowRight", "Escape");
-
-      expect(onDropPiece).not.toHaveBeenCalled();
-      expect(document.querySelector("[data-carried]")).toBeNull();
     });
 
     const tapCases = [
@@ -413,13 +456,18 @@ describe("PackingPuzzleBoard", () => {
       expect(onTapPiece).toHaveBeenCalledTimes(expected);
     });
 
-    test("操作を受け付けない間は、キーで何も知らせないこと", () => {
-      renderBoard(placed, true);
+    describe("どこにもフォーカスが無い場合", () => {
+      beforeEach(() => {
+        renderBoard(initial);
+      });
 
-      press("ArrowDown", "Enter", "Backspace");
+      test("矢印で手元のピースを選び始めること", () => {
+        press("ArrowDown");
 
-      expect(onTapPiece).not.toHaveBeenCalled();
-      expect(onDropPiece).not.toHaveBeenCalled();
+        expect(document.activeElement?.getAttribute("aria-label")).toMatch(
+          /手元$/,
+        );
+      });
     });
   });
 
@@ -462,17 +510,21 @@ describe("PackingPuzzleBoard", () => {
     });
   });
 
-  test("運ぶ途中で画面が隠れたら、運ぶのをやめること", () => {
-    renderBoard(initial);
-    fireEvent.pointerDown(getSquare(), {
-      ...pointer,
-      ...getPressPoint(initial),
+  describe("ピースを運んでいる場合", () => {
+    beforeEach(() => {
+      renderBoard(initial);
+      fireEvent.pointerDown(getSquare(), {
+        ...pointer,
+        ...getPressPoint(initial),
+      });
+      fireEvent.pointerMove(getSquare(), { ...pointer, ...getCellPoint(1, 2) });
     });
-    fireEvent.pointerMove(getSquare(), { ...pointer, ...getCellPoint(1, 2) });
 
-    fireEvent.blur(window);
+    test("画面が隠れたら、運ぶのをやめること", () => {
+      fireEvent.blur(window);
 
-    expect(document.querySelector("[data-carried]")).toBeNull();
+      expect(document.querySelector("[data-carried]")).toBeNull();
+    });
   });
 
   describe("送る画面の中に並べた場合", () => {
@@ -509,15 +561,30 @@ describe("PackingPuzzleBoard", () => {
       expect(document.activeElement).toBe(document.body);
     });
 
-    test("つかんでいる間だけ、離すのをやめる操作を知らせること", () => {
+    test("キーで持ち上げると、離すのをやめる操作を知らせること", () => {
       getSquare().focus();
       fireEvent.keyDown(getSquare(), { key: "Enter" });
-      const cancelHolding = onHoldingChange.mock.lastCall![0];
 
-      act(() => cancelHolding());
+      act(() => onHoldingChange.mock.lastCall![0]());
 
       expect(onHoldingChange.mock.lastCall).toEqual([null]);
+      expect(document.querySelector("[data-carried]")).toBeNull();
       expect(onDropPiece).not.toHaveBeenCalled();
+    });
+
+    test("ポインターで運んで離すと、つかんだことと離したことを1回ずつ知らせること", () => {
+      fireEvent.pointerDown(getSquare(), {
+        ...pointer,
+        ...getPressPoint(initial),
+      });
+      fireEvent.pointerMove(getSquare(), { ...pointer, ...getCellPoint(1, 2) });
+      fireEvent.pointerMove(getSquare(), { ...pointer, ...getCellPoint(1, 3) });
+      fireEvent.pointerUp(getSquare(), { ...pointer, ...getCellPoint(1, 3) });
+
+      expect(onHoldingChange.mock.calls).toEqual([
+        [expect.any(Function)],
+        [null],
+      ]);
     });
 
     test("盤面の寸法を渡して、重ねる物を描くこと", () => {
@@ -540,6 +607,15 @@ describe("PackingPuzzleBoard", () => {
       });
       fireEvent.pointerMove(getSquare(), { ...pointer, ...getCellPoint(1, 2) });
       fireEvent.pointerUp(getSquare(), { ...pointer, ...getCellPoint(1, 2) });
+
+      expect(onTapPiece).not.toHaveBeenCalled();
+      expect(onDropPiece).not.toHaveBeenCalled();
+    });
+
+    test("キーでも何も知らせないこと", () => {
+      for (const key of ["ArrowDown", "Enter", "Backspace"]) {
+        fireEvent.keyDown(document.body, { key });
+      }
 
       expect(onTapPiece).not.toHaveBeenCalled();
       expect(onDropPiece).not.toHaveBeenCalled();

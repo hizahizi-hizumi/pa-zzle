@@ -1,10 +1,4 @@
-import {
-  type RefObject,
-  useCallback,
-  useEffect,
-  useEffectEvent,
-  useState,
-} from "react";
+import { type RefObject, useEffect, useEffectEvent, useState } from "react";
 
 import type {
   PackingPuzzleBoard,
@@ -47,6 +41,8 @@ type PackingPuzzleKeyboardOptions = {
   onTapPiece: (pieceIndex: number) => void;
   onDropPiece: (pieceIndex: number, position: PackingPuzzleCell) => void;
   onCancelPointer: () => void;
+  /** ピースを持ち上げたときに `true`、放したときに `false` を知らせる。 */
+  onHoldingChange: (holding: boolean) => void;
 };
 
 /**
@@ -87,11 +83,17 @@ export function usePackingPuzzleKeyboard({
   onTapPiece,
   onDropPiece,
   onCancelPointer,
+  onHoldingChange,
 }: PackingPuzzleKeyboardOptions): {
   heldPiece: CarriedPiece | null;
   releaseHeldPiece: () => void;
 } {
   const [held, setHeld] = useState<HeldPiece | null>(null);
+
+  function releaseHeldPiece() {
+    setHeld(null);
+    onHoldingChange(false);
+  }
 
   function keepInFrame(
     { row, column }: PackingPuzzleCell,
@@ -154,6 +156,7 @@ export function usePackingPuzzleKeyboard({
       pieceIndex,
     );
     const { frame } = board;
+    onHoldingChange(true);
     setHeld({
       pieceIndex,
       position: puzzleState[pieceIndex]?.position ?? {
@@ -206,19 +209,23 @@ export function usePackingPuzzleKeyboard({
       return true;
     }
     if (event.repeat) {
-      return false;
+      // 押し続けた Enter と Space が、フォーカスのあるピースの click になると、ピースが戻るか回る。
+      return event.key === "Enter" || event.key === " ";
     }
 
     const pieceIndex = held?.pieceIndex ?? getFocusedPieceIndex();
     switch (event.key) {
       case "Escape":
         onCancelPointer();
-        setHeld(null);
-        return held !== null;
+        if (held === null) {
+          return false;
+        }
+        releaseHeldPiece();
+        return true;
       case "Enter":
       case " ":
         if (held !== null) {
-          setHeld(null);
+          releaseHeldPiece();
           onDropPiece(held.pieceIndex, held.position);
           return true;
         }
@@ -240,7 +247,9 @@ export function usePackingPuzzleKeyboard({
         return true;
       case "Backspace":
       case "Delete":
-        setHeld(null);
+        if (held !== null) {
+          releaseHeldPiece();
+        }
         if (pieceIndex !== null && puzzleState[pieceIndex]?.position) {
           onTapPiece(pieceIndex);
         }
@@ -273,10 +282,13 @@ export function usePackingPuzzleKeyboard({
     }
   });
 
-  useEffect(() => {
-    function release() {
-      setHeld(null);
+  const release = useEffectEvent(function release() {
+    if (held !== null) {
+      releaseHeldPiece();
     }
+  });
+
+  useEffect(() => {
     window.addEventListener("keydown", handleKeyDown);
     window.addEventListener("pointerdown", release, true);
     return () => {
@@ -284,8 +296,6 @@ export function usePackingPuzzleKeyboard({
       window.removeEventListener("pointerdown", release, true);
     };
   }, []);
-
-  const releaseHeldPiece = useCallback(() => setHeld(null), []);
 
   if (held === null || interactionDisabled) {
     return { heldPiece: null, releaseHeldPiece };

@@ -165,18 +165,12 @@ function createFrameOnlyLayout(
 
 /**
  * 縦長の場所では枠の下に、横長の場所では枠の右に手元を置く。手元が `TRAY_CELL_MINIMUM_RATIO` を保てる範囲で、枠をいちばん大きくする。
- * `showsTray` が `false` なら手元の場所を取らない。
  */
 export function createBoardLayout(
   board: PackingPuzzleBoard,
   area: BoardArea,
-  showsTray: boolean,
 ): BoardLayout {
   const frameOnly = createFrameOnlyLayout(board, area);
-  if (!showsTray) {
-    return frameOnly;
-  }
-
   const { frame, pieces } = board;
   const columnSpan = frame.columnCount + FRAME_RIM_CELLS * 2;
   const rowSpan = frame.rowCount + FRAME_RIM_CELLS * 2;

@@ -135,6 +135,23 @@ export function isPackingPuzzlePieceOverFrame(
   ).some((cell) => isInsideFrame(board.frame, cell));
 }
 
+/** 枠の四角に、マスの半分以上が掛かるか。 */
+export function isPackingPuzzlePieceHalfOverFrame(
+  board: PackingPuzzleBoard,
+  state: PackingPuzzleState,
+  pieceIndex: number,
+  position: PackingPuzzleCell,
+): boolean {
+  const cells = listPackingPuzzleCoveredCells(
+    getPackingPuzzlePieceShape(board, state, pieceIndex),
+    position,
+  );
+  const insideCount = cells.filter((cell) =>
+    isInsideFrame(board.frame, cell),
+  ).length;
+  return insideCount * 2 >= cells.length;
+}
+
 export function isPackingPuzzleSolved(
   board: PackingPuzzleBoard,
   state: PackingPuzzleState,

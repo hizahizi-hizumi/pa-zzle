@@ -26,7 +26,7 @@ const board = createPackingPuzzleProblem({
   conditions: { initialRotations: [3, 2, 1, 0] },
 });
 const area = { width: 360, height: 540 };
-const layout = createBoardLayout(board, area, true);
+const layout = createBoardLayout(board, area);
 
 type Box = { left: number; top: number; right: number; bottom: number };
 
@@ -89,7 +89,7 @@ describe("createBoardLayout", () => {
     "%s のプレイ画面で、全問と、6マスの棒を含む15個の盤面の枠と手元の四角をはみ出しも重なりもなく置き、四角の一辺を44px以上にすること",
     (_, phoneArea) => {
       const broken = problems.filter((problem) => {
-        const phoneLayout = createBoardLayout(problem, phoneArea, true);
+        const phoneLayout = createBoardLayout(problem, phoneArea);
         const boxes = listBoxes(phoneLayout, problem.frame);
         const outside = boxes.some(
           ({ left, top, right, bottom }) =>
@@ -114,11 +114,10 @@ describe("createBoardLayout", () => {
   );
 
   test("横長の場所では、手元を枠の右に置くこと", () => {
-    const { frame, traySlots } = createBoardLayout(
-      board,
-      { width: 1_248, height: 676 },
-      true,
-    );
+    const { frame, traySlots } = createBoardLayout(board, {
+      width: 1_248,
+      height: 676,
+    });
     const frameRight = frame.x + board.frame.columnCount * frame.cellPx;
 
     expect(traySlots.every(({ x }) => x > frameRight)).toBe(true);
@@ -132,16 +131,6 @@ describe("createBoardLayout", () => {
     );
 
     expect(tooSmall).toEqual([]);
-  });
-
-  test("手元を見せないと、その分も枠に使うこと", () => {
-    const shortArea = { width: 360, height: 240 };
-
-    const withoutTray = createBoardLayout(board, shortArea, false);
-    const withTray = createBoardLayout(board, shortArea, true);
-
-    expect(withoutTray.traySlots).toEqual([]);
-    expect(withoutTray.frame.cellPx).toBeGreaterThan(withTray.frame.cellPx);
   });
 });
 

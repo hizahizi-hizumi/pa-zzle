@@ -7,6 +7,7 @@ import { parseFilledBoard } from "@/games/packing-puzzle/puzzle/board.test-suppo
 import {
   canPlacePackingPuzzlePiece,
   findPackingPuzzleObstacle,
+  isPackingPuzzlePieceHalfOverFrame,
   isPackingPuzzlePieceOverFrame,
   isPackingPuzzleSolved,
   listPackingPuzzleBlockedCells,
@@ -103,6 +104,37 @@ describe("isPackingPuzzlePieceOverFrame", () => {
     );
 
     expect(over).toBe(expected);
+  });
+});
+
+describe("isPackingPuzzlePieceHalfOverFrame", () => {
+  const initial = createInitialPackingPuzzleState(board);
+  const cases = [
+    [
+      "4マスのうち2マスが枠の下へ出る所",
+      squareIndex,
+      { row: 3, column: 0 },
+      true,
+    ],
+    [
+      "4マスのうち3マスが枠の角の外へ出る所",
+      squareIndex,
+      { row: 3, column: 4 },
+      false,
+    ],
+    ["5マスのうち2マスが枠の下へ出る所", 0, { row: 3, column: 0 }, true],
+    ["枠の下へ離れた所", squareIndex, { row: 4, column: 0 }, false],
+  ] as const;
+
+  test.each(cases)("%sを判定すること", (_, pieceIndex, position, expected) => {
+    const half = isPackingPuzzlePieceHalfOverFrame(
+      board,
+      initial,
+      pieceIndex,
+      position,
+    );
+
+    expect(half).toBe(expected);
   });
 });
 
