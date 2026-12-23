@@ -87,15 +87,10 @@ export type TentsBoardView = {
   columns: readonly TentsLineView[];
 };
 
-function listMissingSettledTentIds(session: TentsSession): number[] {
-  const presentTentIds = new Set(session.tentIds);
-  return session.settledTentIds.filter((tentId) => !presentTentIds.has(tentId));
-}
-
 function recordRemovedTents(session: TentsSession): TentsSession {
-  const removed = new Set(session.removedTentIds);
-  const newlyRemoved = listMissingSettledTentIds(session).filter(
-    (tentId) => !removed.has(tentId),
+  const remaining = new Set([...session.tentIds, ...session.removedTentIds]);
+  const newlyRemoved = session.settledTentIds.filter(
+    (tentId) => !remaining.has(tentId),
   );
   return newlyRemoved.length === 0
     ? session
@@ -314,11 +309,7 @@ export function undoTentsSession(session: TentsSession): TentsSession {
 }
 
 export function getTentsSessionRemovedTentCount(session: TentsSession): number {
-  return new Set([
-    ...session.removedTentIds,
-    // 押している途中のマスで消えたテントは、まだ `removedTentIds` に入っていない。
-    ...listMissingSettledTentIds(session),
-  ]).size;
+  return session.removedTentIds.length;
 }
 
 export function getTentsSessionResult(

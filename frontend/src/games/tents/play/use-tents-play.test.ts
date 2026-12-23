@@ -70,7 +70,6 @@ function isEmpty({ board }: ReturnType<typeof useTentsPlay>): boolean {
 
 afterEach(() => {
   cleanup();
-  window.localStorage.clear();
   vi.mocked(createProblemSeed).mockReset();
 });
 
@@ -171,8 +170,11 @@ describe("useTentsPlay", () => {
       result = renderRestoredPlay(initial, movedSession);
     });
 
-    test("戻ってテントを外すと、外したテントを数えること", () => {
-      act(() => result.current.cycleCell(groundCell, "forward"));
+    test("戻ってテントを外し、また別のマスへ移ると、外したテントを数えること", () => {
+      act(() => {
+        result.current.cycleCell(groundCell, "forward");
+        result.current.cycleCell(otherGroundCell, "forward");
+      });
       const { removedTentCount } = result.current;
 
       expect(removedTentCount).toBe(1);

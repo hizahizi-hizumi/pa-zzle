@@ -148,13 +148,21 @@ describe("getTentsSessionRemovedTentCount", () => {
       0,
     ],
     [
-      "テントを張り、ほかのマスを押してから戻って草にした",
+      "テントを張り、ほかのマスを押してから戻って草にし、まだそのマスを押している",
       pressCells(session, [3, 5, 3]),
+      0,
+    ],
+    [
+      "テントを張り、ほかのマスを押してから戻って草にし、別のマスへ移った",
+      pressCells(session, [3, 5, 3, 4]),
       1,
     ],
     [
-      "テントを張り、草をなぞってから戻って草にした",
-      pressCells(sweepTentsSessionGrass(pressCells(session, [3]), [4, 5]), [3]),
+      "テントを張り、草をなぞってから戻って草にし、別のマスへ移った",
+      pressCells(
+        sweepTentsSessionGrass(pressCells(session, [3]), [4, 5]),
+        [3, 8],
+      ),
       1,
     ],
     [
@@ -168,8 +176,8 @@ describe("getTentsSessionRemovedTentCount", () => {
       0,
     ],
     [
-      "2つのテントを、それぞれほかのマスを押した後に外した",
-      pressCells(session, [3, 5, 3, 5]),
+      "2つのテントを、それぞれほかのマスを押した後に外し、別のマスへ移った",
+      pressCells(session, [3, 5, 3, 5, 4]),
       2,
     ],
   ] as const;
@@ -231,12 +239,40 @@ describe("undoTentsSession", () => {
 
   describe("テントを外してほかのマスへ移った後の場合", () => {
     const removed = pressCells(session, [3, 5, 3, 4]);
+    const returned = undoTentsSession(undoTentsSession(removed));
 
-    test("待ったでテントが戻っても、外した記録を残すこと", () => {
-      const result = undoTentsSession(undoTentsSession(removed));
+    test("待ったでテントが戻っても、外した数を減らさないこと", () => {
+      const result = getTentsSessionRemovedTentCount(returned);
 
-      expect(result.puzzleState[3]).toBe("tent");
-      expect(getTentsSessionRemovedTentCount(result)).toBe(1);
+      expect(returned.puzzleState[3]).toBe("tent");
+      expect(result).toBe(1);
+    });
+
+    test("待ったで戻した同じテントをまた外しても、数え直さないこと", () => {
+      const result = getTentsSessionRemovedTentCount(
+        pressCells(returned, [3, 4]),
+      );
+
+      expect(result).toBe(1);
+    });
+  });
+
+  describe("2つのテントを続けて外し、2つ目のマスをまだ押している場合", () => {
+    const removing = pressCells(session, [3, 5, 4, 4, 3, 5]);
+
+    test("待ったのたびに数を変えず、離れたマスのテントだけを数え続けること", () => {
+      const undoneOnce = undoTentsSession(removing);
+      const undoneTwice = undoTentsSession(undoneOnce);
+
+      const counts = [removing, undoneOnce, undoneTwice].map(
+        getTentsSessionRemovedTentCount,
+      );
+
+      expect([undoneTwice.puzzleState[3], undoneTwice.puzzleState[5]]).toEqual([
+        "tent",
+        "tent",
+      ]);
+      expect(counts).toEqual([1, 1, 1]);
     });
   });
 
