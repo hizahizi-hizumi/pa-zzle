@@ -133,7 +133,7 @@ const readingMessage: TutorialMessage = {
 const steps: readonly KotobaAteTutorialStep[] = [
   {
     message: {
-      headline: "いちばん上の言葉の色を手がかりに\n次の言葉を入れます",
+      headline: "いちばん上の最初の言葉を手がかりに\n次の言葉を入れます",
       detail: "印の「み」を押すと左から入ります",
     },
     introducedRuleId: null,
@@ -168,7 +168,7 @@ const steps: readonly KotobaAteTutorialStep[] = [
   {
     message: {
       headline: "「決定」を押すと\n入れた言葉に色が付きます",
-      detail: `言葉は${KOTOBA_ATE_GUESS_LIMIT}回まで入れられます`,
+      detail: `決定できるのは${KOTOBA_ATE_GUESS_LIMIT}回までです`,
     },
     introducedRuleId: null,
     cuedKeys: [submitKey],
