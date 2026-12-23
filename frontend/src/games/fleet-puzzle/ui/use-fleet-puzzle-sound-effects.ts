@@ -7,7 +7,7 @@ import shipDecidedSoundUrl from "@/games/fleet-puzzle/assets/sounds/ship-decided
 import shipPlacedSoundUrl from "@/games/fleet-puzzle/assets/sounds/ship-placed.flac";
 import waterPlacedSoundUrl from "@/games/fleet-puzzle/assets/sounds/water-placed.flac";
 import type { FleetPuzzleOperation } from "@/games/fleet-puzzle/play/operation";
-import type { FleetPuzzleShipDecision } from "@/games/fleet-puzzle/play/use-ship-decision";
+import type { FleetPuzzleShipDecision } from "@/games/fleet-puzzle/play/ship-decision";
 import {
   getClearFinishOffsetMs,
   getClearStepOffsetMs,
@@ -104,6 +104,14 @@ function playOperationSound(operation: FleetPuzzleOperation) {
   }
 }
 
+/**
+ * 船が決まるのと同じ瞬間の操作の音は、決まった音に替える。
+ * 盤面を変えない操作だけは、押しても変わらないと分かるように、自分の音を鳴らして決まった音を鳴らさない。
+ */
+function keepsOwnSound({ type }: FleetPuzzleOperation): boolean {
+  return type === "line-rejected" || type === "given-pressed";
+}
+
 /** 同時に何隻決まっても1回だけ、いちばん長い船の高さで鳴らす。 */
 function playShipDecidedSound({ ships }: FleetPuzzleShipDecision) {
   const longestLength = Math.max(...ships.map(({ length }) => length));
@@ -123,12 +131,19 @@ export function useFleetPuzzleSoundEffects(
 ) {
   usePrepareSoundEffects(fleetPuzzleSounds);
   useOperationSound(operation, function playUnlessShipDecided(current) {
-    // 同じ瞬間に船が決まったときは、決まった音に替える。
-    if (shipDecision?.operationId !== current.id) {
+    if (shipDecision?.operationId !== current.id || keepsOwnSound(current)) {
       playOperationSound(current);
     }
   });
-  useOperationSound(shipDecision, playShipDecidedSound);
+  useOperationSound(shipDecision, function playUnlessRefused(current) {
+    const refused =
+      operation !== null &&
+      operation.id === current.operationId &&
+      keepsOwnSound(operation);
+    if (!refused) {
+      playShipDecidedSound(current);
+    }
+  });
   useClearSound(
     progress,
     function playClearSound() {

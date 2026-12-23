@@ -8,6 +8,8 @@ import {
   type FleetPuzzleOperation,
 } from "@/games/fleet-puzzle/play/operation";
 import { SETTLE_DELAY_MS } from "@/games/fleet-puzzle/play/settle-delay";
+import type { FleetPuzzleShipDecision } from "@/games/fleet-puzzle/play/ship-decision";
+import { useShipDecision } from "@/games/fleet-puzzle/play/use-ship-decision";
 import type {
   FleetPuzzleProblemIdentity,
   FleetPuzzleSolveWorkload,
@@ -97,6 +99,7 @@ export type FleetPuzzlePlay = GamePlay<
     /** 違反・数字の比べ・見つけた船の知らせに使う盤面。 */
     settledMarks: FleetPuzzleMarks;
     operation: FleetPuzzleOperation | null;
+    shipDecision: FleetPuzzleShipDecision | null;
     retractedShipCount: number;
     traceStroke: (stroke: FleetPuzzleStroke) => void;
     endStroke: () => void;
@@ -450,6 +453,14 @@ export function useFleetPuzzlePlay(
     [session, unsettledCellIndex],
   );
 
+  const shipDecision = useShipDecision({
+    board: session.problem.board,
+    settledMarks,
+    operation: play.operation,
+    playing: progress === "playing",
+    round: `${session.startedAt}:${session.restartCount}`,
+  });
+
   const result = useMemo(() => {
     const sessionResult = getFleetPuzzleSessionResult(session);
     return sessionResult
@@ -471,6 +482,7 @@ export function useFleetPuzzlePlay(
     marks,
     settledMarks,
     operation: play.operation,
+    shipDecision,
     retractedShipCount: getFleetPuzzleSessionRetractedShipCount(session),
     canUndo: canUndoFleetPuzzleSession(session),
     canRestart: canRestartFleetPuzzleSession(session),

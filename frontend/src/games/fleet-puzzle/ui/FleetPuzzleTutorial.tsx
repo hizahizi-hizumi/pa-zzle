@@ -139,6 +139,8 @@ export function FleetPuzzleTutorial({
   const [stroke, setStroke] = useState<FleetPuzzleStroke | null>(null);
   const [operation, setOperation] = useState<FleetPuzzleOperation | null>(null);
   const nextOperationId = useRef(0);
+  /** 始めからやり直した回数。 */
+  const [round, setRound] = useState(0);
   const [lastPressedCellIndex, setLastPressedCellIndex] = useState<
     number | null
   >(null);
@@ -197,6 +199,7 @@ export function FleetPuzzleTutorial({
     settledMarks,
     operation,
     playing,
+    round,
   });
   useFleetPuzzleSoundEffects(
     operation,
@@ -339,6 +342,7 @@ export function FleetPuzzleTutorial({
   }
 
   function restart(): void {
+    setRound((current) => current + 1);
     setStroke(null);
     setOperation(null);
     setSettledProgress(null);

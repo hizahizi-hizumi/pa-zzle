@@ -1,6 +1,6 @@
 import { type RefObject, useLayoutEffect, useRef } from "react";
 
-import type { FleetPuzzleShipDecision } from "@/games/fleet-puzzle/play/use-ship-decision";
+import type { FleetPuzzleShipDecision } from "@/games/fleet-puzzle/play/ship-decision";
 import { prefersReducedMotion } from "@/lib/motion";
 
 /** 船が決まった知らせごとに、描いたばかりの要素へ動きを1回だけ付ける。 */

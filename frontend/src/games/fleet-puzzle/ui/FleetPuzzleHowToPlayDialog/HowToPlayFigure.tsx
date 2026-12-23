@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 import { HOW_TO_PLAY_GOAL_REPLAY_ROW_HEIGHT_PX } from "@/components/HowToPlayGoalFrame";
 import type { FleetPuzzleOperation } from "@/games/fleet-puzzle/play/operation";
-import type { FleetPuzzleShipDecision } from "@/games/fleet-puzzle/play/use-ship-decision";
+import type { FleetPuzzleShipDecision } from "@/games/fleet-puzzle/play/ship-decision";
 import type { FleetPuzzleLine } from "@/games/fleet-puzzle/puzzle/board";
 import type { FleetPuzzleBoardView } from "@/games/fleet-puzzle/puzzle/board-view";
 import type { FleetPuzzleStroke } from "@/games/fleet-puzzle/puzzle/transitions";

@@ -8,10 +8,8 @@ import {
   type FleetPuzzleOperation,
 } from "@/games/fleet-puzzle/play/operation";
 import { SETTLE_DELAY_MS } from "@/games/fleet-puzzle/play/settle-delay";
-import {
-  type FleetPuzzleShipDecision,
-  useShipDecision,
-} from "@/games/fleet-puzzle/play/use-ship-decision";
+import type { FleetPuzzleShipDecision } from "@/games/fleet-puzzle/play/ship-decision";
+import { useShipDecision } from "@/games/fleet-puzzle/play/use-ship-decision";
 import type {
   FleetPuzzleBoard,
   FleetPuzzleLine,
@@ -84,6 +82,7 @@ export function useTouchableExample(
     settledMarks,
     operation,
     playing: true,
+    round: 0,
   });
   useFleetPuzzleSoundEffects(operation, shipDecision, "playing", 0);
 

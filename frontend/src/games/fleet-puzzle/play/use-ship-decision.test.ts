@@ -2,7 +2,6 @@ import { act, cleanup, renderHook } from "@testing-library/react";
 
 import { SETTLE_DELAY_MS } from "@/games/fleet-puzzle/play/settle-delay";
 import { useFleetPuzzlePlay } from "@/games/fleet-puzzle/play/use-fleet-puzzle-play";
-import { useShipDecision } from "@/games/fleet-puzzle/play/use-ship-decision";
 import { toFleetPuzzlePooledProblem } from "@/games/fleet-puzzle/problem/problem-pool";
 import {
   createFleetPuzzlePress,
@@ -26,13 +25,7 @@ const problemId = createProblemId(problem.identity);
 function renderDecision() {
   return renderHook(() => {
     const play = useFleetPuzzlePlay("1", problem, undefined, problemId);
-    const decision = useShipDecision({
-      board: play.board,
-      settledMarks: play.settledMarks,
-      operation: play.operation,
-      playing: play.progress === "playing",
-    });
-    return { play, decision };
+    return { play, decision: play.shipDecision };
   }).result;
 }
 
@@ -180,6 +173,21 @@ describe("useShipDecision", () => {
 
     expect(tracing).toBeNull();
     expect(decision?.ships).toEqual([[1, 2, 3]]);
+  });
+
+  test("最後の1マスを押し、待つ時間が過ぎてクリアになっても、知らせないこと", () => {
+    drag(result, [1, 2, 3]);
+    for (const cellIndex of [5, 17, 18, 21, 24, 32]) {
+      press(result, cellIndex);
+    }
+    const waiting = result.current;
+    waitToSettle();
+    const { decision, play } = result.current;
+
+    expect(waiting.play.progress).toBe("playing");
+    expect(waiting.decision?.ships ?? []).not.toContainEqual([32]);
+    expect(play.progress).toBe("clearing");
+    expect(decision).toBeNull();
   });
 
   test("クリアした手で決まった船は知らせないこと", () => {

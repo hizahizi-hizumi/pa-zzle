@@ -9,7 +9,7 @@ import {
   findFleetPuzzleRuleViolations,
   getFleetPuzzleClueState,
   isFleetPuzzleSolved,
-  listFleetPuzzleNewlyFoundShips,
+  listFleetPuzzleDecidedShips,
   readFleetPuzzleImpliedWater,
 } from "@/games/fleet-puzzle/puzzle/rules";
 import {
@@ -240,69 +240,48 @@ describe("countFleetPuzzleFleet", () => {
   );
 });
 
-describe("listFleetPuzzleNewlyFoundShips", () => {
+describe("listFleetPuzzleDecidedShips", () => {
   const board = parseFleetPuzzleBoard(
     "5x5|33222221111|44444|44444|.........................",
   );
+  const blankRow = ".....";
   const cases = [
     [
-      "海を付けて端が決まった船を、置いた所から離れていても返す",
-      ["##...", ".....", ".....", ".....", "....."],
-      ["##~..", ".....", ".....", ".....", "....."],
+      "端が決まった船を、決まっていない船を除いて返す",
+      ["##~..", blankRow, "##...", blankRow, blankRow],
       [[0, 1]],
     ],
     [
-      "同時に決まった船を全部返す",
-      ["##...", ".....", "##...", ".....", "....."],
-      ["##~..", ".....", "##~..", ".....", "....."],
-      [
-        [0, 1],
-        [10, 11],
-      ],
-    ],
-    [
-      "前から決まっていた船は返さない",
-      ["##~..", ".....", ".....", ".....", "....."],
-      ["##~..", ".....", "#....", ".....", "....."],
-      [],
-    ],
-    [
-      "決まっていた船が伸びて、違う長さで決まれば返す",
-      ["##~..", ".....", ".....", ".....", "....."],
-      ["###~.", ".....", ".....", ".....", "....."],
-      [[0, 1, 2]],
-    ],
-    [
       "ほかの船とくっついた船は返さない",
-      ["##...", "..#..", ".....", ".....", "....."],
-      ["##~..", "..#..", ".....", ".....", "....."],
+      ["##~..", "..#..", blankRow, blankRow, blankRow],
       [],
     ],
     [
       "一覧にある長さより長い船は返さない",
-      ["####.", ".....", ".....", ".....", "....."],
-      ["####~", ".....", ".....", ".....", "....."],
+      ["####~", blankRow, blankRow, blankRow, blankRow],
       [],
     ],
   ] as const;
 
-  test.each(cases)("%s こと", (_, before, after, expected) => {
-    const ships = listFleetPuzzleNewlyFoundShips(
-      board,
-      parseMarks(before),
-      parseMarks(after),
-    );
+  test.each(cases)("%s こと", (_, rows, expected) => {
+    const ships = listFleetPuzzleDecidedShips(board, parseMarks(rows));
 
     expect(ships).toEqual(expected);
   });
 
-  test("船が数字より多い行や列を通る船は返さないこと", () => {
-    const overfilledBoard = parseFleetPuzzleBoard("3x3|21|120|111|.........");
+  const violatingCases = [
+    [
+      "数字より多い行を通る船",
+      "3x3|21|120|111|.........",
+      ["##.", "...", "..."],
+    ],
+    ["一覧より多い船", "3x3|21|201|210|.........", ["#.#", "...", "..."]],
+  ] as const;
 
-    const ships = listFleetPuzzleNewlyFoundShips(
-      overfilledBoard,
-      parseMarks(["#..", "...", "..."]),
-      parseMarks(["##.", "...", "..."]),
+  test.each(violatingCases)("%s は返さないこと", (_, encodedBoard, rows) => {
+    const ships = listFleetPuzzleDecidedShips(
+      parseFleetPuzzleBoard(encodedBoard),
+      parseMarks(rows),
     );
 
     expect(ships).toEqual([]);

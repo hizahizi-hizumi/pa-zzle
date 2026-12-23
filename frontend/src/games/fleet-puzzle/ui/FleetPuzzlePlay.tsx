@@ -3,8 +3,8 @@ import { UndoButton } from "@/components/UndoButton";
 import type { FleetPuzzleDifficulty } from "@/games/fleet-puzzle/difficulty";
 import { FLEET_PUZZLE_DISPLAY_NAME } from "@/games/fleet-puzzle/display-name";
 import type { FleetPuzzleOperation } from "@/games/fleet-puzzle/play/operation";
+import type { FleetPuzzleShipDecision } from "@/games/fleet-puzzle/play/ship-decision";
 import type { FleetPuzzleResult } from "@/games/fleet-puzzle/play/use-fleet-puzzle-play";
-import { useShipDecision } from "@/games/fleet-puzzle/play/use-ship-decision";
 import {
   type FleetPuzzleBoard as FleetPuzzleBoardState,
   type FleetPuzzleLine,
@@ -38,6 +38,7 @@ type FleetPuzzlePlayProps = GamePlayScreenProps<
     marks: FleetPuzzleMarks;
     settledMarks: FleetPuzzleMarks;
     operation: FleetPuzzleOperation | null;
+    shipDecision: FleetPuzzleShipDecision | null;
     retractedShipCount: number;
     onTraceStroke: (stroke: FleetPuzzleStroke) => void;
     onEndStroke: () => void;
@@ -69,6 +70,7 @@ export function FleetPuzzlePlay({
   marks,
   settledMarks,
   operation,
+  shipDecision,
   retractedShipCount,
   canUndo,
   onTraceStroke,
@@ -93,12 +95,6 @@ export function FleetPuzzlePlay({
     : createFleetPuzzleBoardView(board, marks, settledMarks);
   const completion = completed ? getCompletion(marks, operation) : null;
   const clearStepCount = getClearStepCount(board.fleet.length);
-  const shipDecision = useShipDecision({
-    board,
-    settledMarks,
-    operation,
-    playing: !completed,
-  });
   useFleetPuzzleSoundEffects(operation, shipDecision, progress, clearStepCount);
 
   return (

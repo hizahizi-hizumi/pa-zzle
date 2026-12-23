@@ -1,6 +1,6 @@
 import { type CSSProperties, useRef } from "react";
 
-import type { FleetPuzzleShipDecision } from "@/games/fleet-puzzle/play/use-ship-decision";
+import type { FleetPuzzleShipDecision } from "@/games/fleet-puzzle/play/ship-decision";
 import type { FleetPuzzleFleetView } from "@/games/fleet-puzzle/puzzle/board-view";
 import {
   FLEET_LIST_GROUP_GAP,

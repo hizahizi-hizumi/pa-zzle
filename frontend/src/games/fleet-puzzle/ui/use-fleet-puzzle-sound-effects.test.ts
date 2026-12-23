@@ -1,7 +1,7 @@
 import { renderHook } from "@testing-library/react";
 
 import type { FleetPuzzleOperation } from "@/games/fleet-puzzle/play/operation";
-import type { FleetPuzzleShipDecision } from "@/games/fleet-puzzle/play/use-ship-decision";
+import type { FleetPuzzleShipDecision } from "@/games/fleet-puzzle/play/ship-decision";
 import {
   getClearFinishOffsetMs,
   getClearStepOffsetMs,
@@ -167,6 +167,30 @@ describe("useFleetPuzzleSoundEffects", () => {
         { name: "ship-decided", playbackRate: 1 },
       ]);
     });
+
+    test.each([
+      [
+        "合っていない数字",
+        { id: 5, type: "line-rejected", line: { axis: "row", index: 0 } },
+        "clue-refused",
+      ],
+      [
+        "最初から見えているマス",
+        { id: 5, type: "given-pressed", cellIndex: 0 },
+        "given-pressed",
+      ],
+    ] as const)(
+      "%s を押したのと同じ瞬間なら、その音だけを鳴らし、決まった音は鳴らさないこと",
+      (_, operation, name) => {
+        rerender({
+          operation,
+          shipDecision: { id: 0, ships: [[1, 2, 3]], operationId: 5 },
+          progress: "playing",
+        });
+
+        expect(listPlayedSounds()).toEqual([{ name }]);
+      },
+    );
 
     test("待ってから決まったときは、置いた音の後に決まった音を鳴らすこと", () => {
       notify(waterPlaced);
