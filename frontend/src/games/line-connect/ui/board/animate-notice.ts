@@ -23,7 +23,8 @@ const shakeKeyframes: Keyframe[] = [
   { transform: "translateX(0)" },
 ];
 
-const MARK_MS = 450;
+/** 進めなかったマスの印が消えるまで。 */
+export const LINE_CONNECT_BLOCKED_MARK_MS = 450;
 const fadingMarkKeyframes: Keyframe[] = [
   { opacity: 0.85 },
   { opacity: 0.85, offset: 0.4 },
@@ -85,7 +86,10 @@ function animateBlocked(
   for (const part of shakenParts) {
     playRejectionShake(part, shakeKeyframes, shakeTiming);
   }
-  const markOptions = { duration: MARK_MS, easing: "ease-out" };
+  const markOptions = {
+    duration: LINE_CONNECT_BLOCKED_MARK_MS,
+    easing: "ease-out",
+  };
   animateAll(
     listParts(figure, "refusalRing"),
     prefersReducedMotion() ? fadingMarkKeyframes : spreadingRingKeyframes,

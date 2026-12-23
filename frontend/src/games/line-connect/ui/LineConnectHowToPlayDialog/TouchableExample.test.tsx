@@ -1,4 +1,5 @@
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -8,6 +9,7 @@ import {
 import type { ReactElement } from "react";
 
 import { HowToPlayExamplePanel } from "@/components/HowToPlayExamplePanel";
+import { LINE_CONNECT_BLOCKED_MARK_MS } from "@/games/line-connect/ui/board/animate-notice";
 import { lineConnectFigureParts } from "@/games/line-connect/ui/board/figure-parts";
 import {
   bastingExamples,
@@ -133,13 +135,37 @@ describe("TouchableExample", () => {
       expect(playSound).not.toHaveBeenCalled();
     });
 
-    test("違う数字の丸へなぞると、本番と同じ音で弾き、わけを出すこと", () => {
+    test("違う数字の丸へなぞると、本番と同じ音で弾き、輪が消えてから印を戻すこと", () => {
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
       trace([4, 7]);
+      const marksDuringRing = listCandidateMarks();
+      act(() => {
+        vi.advanceTimersByTime(LINE_CONNECT_BLOCKED_MARK_MS);
+      });
+      vi.useRealTimers();
 
       expect(readCaption()).toBe("通れない・違う数字の丸");
-      expect(listCandidateMarks()).toEqual(["5:allowed"]);
+      expect(marksDuringRing).toEqual(["5:allowed"]);
+      expect(listCandidateMarks()).toEqual(["5:allowed", "7:disallowed"]);
       expect(countParts("refusalRing")).toBe(1);
       expect(listPlayedSounds()).toEqual(["blocked"]);
+    });
+
+    test.each([
+      ["通れない丸", 7],
+      ["線の始まりの丸", 0],
+    ])("%sを押しても、印と凡例を出し続けること", (_, cell) => {
+      trace([cell]);
+
+      expect(readCaption()).toBe("つなげる、通れない");
+      expect(listCandidateMarks()).toEqual(["5:allowed", "7:disallowed"]);
+    });
+
+    test("隣に丸の無い所まで線を縮めると、途中と言うこと", () => {
+      trace([4, 3]);
+
+      expect(readCaption()).toBe("途中");
+      expect(listCandidateMarks()).toEqual([]);
     });
 
     test("同じ数字の丸へなぞると、つながったことを出し、元に戻せること", () => {
@@ -184,16 +210,24 @@ describe("TouchableExample", () => {
     );
     const before = readCaption();
     const hint = getHint("trace");
-    trace([1, 4]);
+    trace([5, 4]);
     const played = listPlayedSounds();
-    trace([4, 7]);
 
     expect([before, readCaption()]).toEqual([
       "2の線はつながっている",
       "2の線が切れた",
     ]);
-    expect(hint).toBe("4");
+    expect(hint).toBe("8");
     expect(played).toEqual(["thread-cut"]);
+  });
+
+  test("交わらないルールの例で横切らずにつなぐと、両方つながったと言うこと", () => {
+    renderInPanel(
+      <TouchableExample example={crossingRuleExample} caption="crossing" />,
+    );
+    trace([5, 8, 7, 6]);
+
+    expect(readCaption()).toBe("両方つながった");
   });
 
   test("しつけ糸の例では、引く音と消す音を鳴らすこと", () => {

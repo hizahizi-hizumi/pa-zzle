@@ -3,8 +3,10 @@ import {
   parseLineConnectBoard,
 } from "@/games/line-connect/puzzle/board";
 
-/** 次に押すマス。`traceTo` は、押すだけでは別の結果になるので、なぞって通るマス。 */
-export type LineConnectHowToPlayHint = number | { traceTo: number };
+/** 次に押すマスか、なぞって通るマス。なぞり始める所は、`traceFrom` が無ければ選んでいる先端。 */
+export type LineConnectHowToPlayHint =
+  | number
+  | { traceFrom?: number; traceTo: number };
 
 /** 盤面を1回なぞる間に通るマス。1マスだけなら、押す操作。 */
 export type LineConnectHowToPlayStroke = readonly number[];
@@ -71,22 +73,27 @@ export const coverageRuleExamples = {
   },
 } as const satisfies Record<string, LineConnectHowToPlayExample>;
 
+// 手がかりは2の線をよけて進み、同じ長さで2の線を横切る道筋も試せる。
 export const crossingRuleExample: LineConnectHowToPlayExample = {
-  board: parseLineConnectBoard([".A.", "B.B", ".A."]),
-  strokes: [[3, 4, 5], [1]],
-  hints: [{ traceTo: 4 }, 7],
+  board: parseLineConnectBoard(["B.A", "B..", "A.."]),
+  strokes: [
+    [0, 1, 4, 3],
+    [2, 5],
+  ],
+  hints: [{ traceTo: 8 }, { traceTo: 7 }, { traceTo: 6 }],
 };
 
-// なぞる例と同じ盤面で、押すと横切らずに選び直すことを見せる。
+// 押すと選び直し、なぞると横切ることを、同じ線の上で続けて見せる。
 export const pressLineOperationExample: LineConnectHowToPlayExample = {
-  ...crossingRuleExample,
-  hints: [4],
+  board: parseLineConnectBoard([".A.", "B.B", ".A."]),
+  strokes: [[3, 4, 5], [1]],
+  hints: [4, { traceFrom: 1, traceTo: 4 }],
 };
 
 export const drawOperationExample: LineConnectHowToPlayExample = {
   board: smallBoard,
   strokes: [[0]],
-  hints: [1, 4, { traceTo: 1 }],
+  hints: [{ traceTo: 1 }, { traceTo: 4 }, { traceTo: 1 }],
 };
 
 // 線の先どうしが隣り合うだけの姿から始め、もう1マス進めるとつながる所を見せる。
@@ -96,24 +103,28 @@ export const joinOperationExample: LineConnectHowToPlayExample = {
     [5, 4],
     [0, 3],
   ],
-  hints: [4],
+  hints: [{ traceTo: 4 }],
 };
 
 export const redrawOperationExample: LineConnectHowToPlayExample = {
   board: smallBoard,
   strokes: [[0, 1, 2]],
-  hints: [1, 4, 5],
+  hints: [{ traceFrom: 1, traceTo: 4 }, { traceTo: 5 }],
 };
 
 export const bastingExamples = {
-  draw: { board: smallBoard, strokes: [], hints: [1, 4, 3] },
+  draw: {
+    board: smallBoard,
+    strokes: [],
+    hints: [{ traceFrom: 1, traceTo: 4 }, { traceTo: 3 }],
+  },
   join: {
     board: smallBoard,
     strokes: [
       [4, 1, 2],
       [0, 3],
     ],
-    hints: [4, 5],
+    hints: [{ traceTo: 4 }, { traceTo: 5 }],
   },
   // 引いた直後は選ばれたままなので、2の線をつないで選びを外しておく。
   remove: {

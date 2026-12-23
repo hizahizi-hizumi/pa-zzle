@@ -36,10 +36,9 @@ import {
   releaseLineConnectSessionSelection,
   traceLineConnectSessionStroke,
 } from "@/games/line-connect/session/session";
-import {
-  getLineConnectHowToPlayHintCell,
-  type LineConnectHowToPlayExample,
-  type LineConnectHowToPlayHint,
+import type {
+  LineConnectHowToPlayExample,
+  LineConnectHowToPlayHint,
 } from "@/games/line-connect/ui/LineConnectHowToPlayDialog/figure-boards";
 import {
   createStrokedLineConnectSession,
@@ -99,12 +98,14 @@ function listHintStates(
   const states = [getShownThreads(initial)];
   let session = initial;
   for (const hint of hints) {
-    const { head } = getShownThreads(session);
     session = strokeLineConnectSession(
       session,
-      typeof hint === "number" || head === null
-        ? [getLineConnectHowToPlayHintCell(hint)]
-        : [head, hint.traceTo],
+      typeof hint === "number"
+        ? [hint]
+        : [
+            hint.traceFrom ?? getShownThreads(session).head ?? hint.traceTo,
+            hint.traceTo,
+          ],
     );
     states.push(getShownThreads(session));
   }
@@ -237,7 +238,7 @@ export function findLineConnectExampleHint({
     return null;
   }
   if (typeof hint !== "number") {
-    return { cell: hint.traceTo, traceFrom: expected.head };
+    return { cell: hint.traceTo, traceFrom: hint.traceFrom ?? expected.head };
   }
   // 選ぶ所が違うと、押しても手がかりの手にならないので、先に選ぶ所を示す。
   const needsReselection =
@@ -250,15 +251,31 @@ export type LineConnectExampleCandidate = {
   verdict: "allowed" | "disallowed";
 };
 
-/** 線の先の隣にある丸へ、線を進められるか。 */
+/** 選んでいる線の先の隣にある丸へ、線を進められるか。丸だけを選び直した間は、引きかけの線の先から求め続ける。 */
 export function listLineConnectExampleCandidates({
   session,
 }: LineConnectExampleBoard): LineConnectExampleCandidate[] {
   const board = getBoard(session);
   const { lines, bastings, head } = getShownThreads(session);
-  if (head === null) {
-    return [];
-  }
+  const looseTips = lines.flatMap((paths, line) =>
+    findLineConnectRoute(board, lines, line) === null
+      ? paths.flatMap((path) => path.slice(-1))
+      : [],
+  );
+  const selectedTips =
+    head !== null && (looseTips.includes(head) || looseTips.length === 0)
+      ? [head]
+      : looseTips;
+  return selectedTips.flatMap((tip) =>
+    listTipCandidates(board, { lines, bastings }, tip),
+  );
+}
+
+function listTipCandidates(
+  board: LineConnectBoard,
+  { lines, bastings }: LineConnectThreads,
+  head: number,
+): LineConnectExampleCandidate[] {
   const drawing: LineConnectDrawing = beginLineConnectStroke(
     { lines, bastings, stroke: null, selectedCell: null },
     head,

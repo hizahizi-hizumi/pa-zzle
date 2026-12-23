@@ -13,7 +13,7 @@ type LineConnectStatusAnnouncementProps = {
 const blockedReasonTexts = {
   "outside-board": "盤面の外へは進めない",
   "not-adjacent": "隣のマスにだけ延ばせる",
-  "other-terminal": "ほかの丸の上は通れない",
+  "other-terminal": "違う数字の丸の上は通れない",
   "own-line": "自分の線の上は通れない",
   "stitched-line": "ほかの線の上は通れない",
 } as const satisfies Record<LineConnectBlockedStep["reason"], string>;

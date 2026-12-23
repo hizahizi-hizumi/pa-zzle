@@ -41,10 +41,10 @@ export function HowToPlayBoard({
   const { problem, puzzleState } = example.session;
   const { board } = problem;
   const hint = findLineConnectExampleHint(example);
-  // 弾いた丸に広がる輪と、印を重ねない。
-  const blockedCell =
-    example.lastNotice?.change === "blocked" ? example.lastNotice.cell : null;
-  const shownCandidates = candidates.filter(({ cell }) => cell !== blockedCell);
+  // 弾いた丸に輪が広がる間は、印を重ねない。
+  const shownCandidates = candidates.filter(
+    ({ cell }) => cell !== touchable.blockedMarkCell,
+  );
   return (
     <div
       className={cn(

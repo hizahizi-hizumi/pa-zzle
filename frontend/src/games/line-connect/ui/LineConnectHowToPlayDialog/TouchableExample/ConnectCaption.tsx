@@ -36,7 +36,7 @@ export function ConnectCaption({ example, candidates }: ConnectCaptionProps) {
       layers={[
         {
           id: "candidates",
-          shown: !settled,
+          shown: !settled && candidates.length > 0,
           content: (
             <HowToPlayMarkLegend
               labels={candidateLabels}
@@ -49,6 +49,13 @@ export function ConnectCaption({ example, candidates }: ConnectCaptionProps) {
                 ),
               }}
             />
+          ),
+        },
+        {
+          id: "incomplete",
+          shown: !settled && candidates.length === 0,
+          content: (
+            <HowToPlayVerdict verdict="incomplete" labels={resultLabels} />
           ),
         },
         {

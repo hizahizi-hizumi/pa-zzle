@@ -1,9 +1,16 @@
-import { type KeyboardEvent, useCallback, useRef, useState } from "react";
+import {
+  type KeyboardEvent,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 
 import { useReportHowToPlayExampleChange } from "@/components/HowToPlayExamplePanel";
 import { findArrowKeyDirection } from "@/games/arrow-key-direction";
 import type { BoardTraceStep } from "@/games/board-finger-trace";
 import type { LineConnectPlayNotice } from "@/games/line-connect/play/use-line-connect-play";
+import { LINE_CONNECT_BLOCKED_MARK_MS } from "@/games/line-connect/ui/board/animate-notice";
 import { moveLineConnectCellFocus } from "@/games/line-connect/ui/board/focus-cell";
 import {
   createLineConnectExampleBoard,
@@ -18,6 +25,8 @@ import { useLineConnectSoundEffects } from "@/games/line-connect/ui/use-line-con
 export type LineConnectTouchableExample = {
   example: LineConnectExampleBoard;
   notice: LineConnectPlayNotice | null;
+  /** 弾いた輪が広がっている丸。 */
+  blockedMarkCell: number | null;
   solved: boolean;
   clearing: boolean;
   beginStroke: (cell: number) => void;
@@ -38,6 +47,7 @@ export function useTouchableExample(
   // 1回のなぞりで指が何マスも移ると、描き直しを待たずに続けて操作を受ける。次の操作を今の姿へ当てるため、姿を同時に持つ。
   const exampleRef = useRef(example);
   const [notice, setNotice] = useState<LineConnectPlayNotice | null>(null);
+  const [expiredNoticeId, setExpiredNoticeId] = useState<number | null>(null);
   const operationIdRef = useRef(0);
   const [clearAnimationDone, setClearAnimationDone] = useState(
     () => example.session.status === "cleared",
@@ -62,6 +72,17 @@ export function useTouchableExample(
     }
     reportChange(isLineConnectExampleChanged(next));
   }
+
+  useEffect(() => {
+    if (notice?.change !== "blocked") {
+      return;
+    }
+    const timer = window.setTimeout(
+      () => setExpiredNoticeId(notice.id),
+      LINE_CONNECT_BLOCKED_MARK_MS,
+    );
+    return () => window.clearTimeout(timer);
+  }, [notice]);
 
   const completeClearAnimation = useCallback(() => {
     setClearAnimationDone(true);
@@ -94,6 +115,10 @@ export function useTouchableExample(
   return {
     example,
     notice,
+    blockedMarkCell:
+      notice?.change === "blocked" && notice.id !== expiredNoticeId
+        ? notice.cell
+        : null,
     solved,
     clearing: solved && !clearAnimationDone,
     beginStroke: (cell) => operate({ kind: "begin", cell }),

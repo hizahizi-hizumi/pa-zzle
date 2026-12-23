@@ -64,7 +64,7 @@ describe("LineConnectHowToPlayDialog", () => {
     expect(rules).toEqual([
       "同じ数字の丸どうしを線でつなぎます。",
       "同じ数字の丸どうしをすべてつないで空いたマスがなくなると完成です。",
-      "線どうしが交わらないように引きます。ほかの線をなぞって横切るとその線が切れます。",
+      "線どうしが交わらないように引きます。引いている線でほかの線を横切ると横切られた線が切れます。",
     ]);
   });
 
@@ -131,7 +131,7 @@ describe("LineConnectHowToPlayDialog", () => {
     expect(captions).toEqual([
       "同じ道筋でつなぎ直す → 引き直し 0回",
       "別の道筋でつなぎ直す → 引き直し 1回",
-      `「${PLAY_OPERATION_LABELS.undo}」で消してから別の道筋でつなぐ → 引き直し 1回`,
+      `「${PLAY_OPERATION_LABELS.undo}」で戻してから別の道筋でつなぎ直す → 引き直し 1回`,
     ]);
   });
 });

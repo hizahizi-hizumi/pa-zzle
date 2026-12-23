@@ -142,7 +142,7 @@ describe("LineConnectPlay", () => {
         "通れない丸",
         { id: 1, change: "blocked", cell: 3, reason: "other-terminal" },
         idleDrawing,
-        "ほかの丸の上は通れない",
+        "違う数字の丸の上は通れない",
       ],
       [
         "引いたしつけ糸",
