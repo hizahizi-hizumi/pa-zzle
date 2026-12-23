@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { KotobaAteKana } from "@/games/kotoba-ate/puzzle/kana";
 import type { KotobaAteMark } from "@/games/kotoba-ate/puzzle/rules";
 import { KOTOBA_ATE_WORD_LENGTH } from "@/games/kotoba-ate/puzzle/word";
@@ -5,13 +6,27 @@ import { ActionKey } from "@/games/kotoba-ate/ui/keyboard/KotobaAteKeyboard/Acti
 import { ChangeFormKey } from "@/games/kotoba-ate/ui/keyboard/KotobaAteKeyboard/ChangeFormKey";
 import { EndedKeys } from "@/games/kotoba-ate/ui/keyboard/KotobaAteKeyboard/EndedKeys";
 import { KanaKey } from "@/games/kotoba-ate/ui/keyboard/KotobaAteKeyboard/KanaKey";
-import { KOTOBA_ATE_KEY_LABELS } from "@/games/kotoba-ate/ui/keyboard/key-labels";
+import {
+  KOTOBA_ATE_KEY_LABELS,
+  type KotobaAteActionKeyName,
+} from "@/games/kotoba-ate/ui/keyboard/key-labels";
 import { kotobaAteKeyColumns } from "@/games/kotoba-ate/ui/keyboard/key-layout";
 import {
   useReleaseHandlers,
   useRepeatingTouchHandlers,
 } from "@/games/kotoba-ate/ui/keyboard/key-press";
 import { cn } from "@/lib/utils";
+
+export type KotobaAteKey =
+  | { type: "kana"; kana: KotobaAteKana }
+  | { type: KotobaAteActionKeyName };
+
+export type KotobaAteKeyboardFigure = {
+  /** 出す列の、いちばん上の文字。 */
+  columns: readonly KotobaAteKana[];
+  actions: readonly KotobaAteActionKeyName[];
+  hint: { key: KotobaAteKey; content: ReactNode } | null;
+};
 
 type KotobaAteKeyboardProps = {
   kanaMarks: ReadonlyMap<KotobaAteKana, KotobaAteMark>;
@@ -24,7 +39,20 @@ type KotobaAteKeyboardProps = {
   onSubmit: () => void;
   onReplay: () => void;
   onStartNewProblem: () => void;
+  figure?: KotobaAteKeyboardFigure;
 };
+
+const actionKeyNames = Object.keys(
+  KOTOBA_ATE_KEY_LABELS,
+) as KotobaAteActionKeyName[];
+
+// 一部のキーだけを出すときも、1つずつの幅を全部並べたときと同じにする。
+const kanaColumnWidth = `calc((100% - ${kotobaAteKeyColumns.length - 1} * 0.25rem) / ${kotobaAteKeyColumns.length})`;
+const actionWidths = {
+  changeForm: "calc((100% - 1rem) / 3.5)",
+  erase: "calc((100% - 1rem) / 3.5)",
+  submit: "calc((100% - 1rem) * 1.5 / 3.5)",
+} as const satisfies Record<KotobaAteActionKeyName, string>;
 
 export function KotobaAteKeyboard({
   kanaMarks,
@@ -37,53 +65,54 @@ export function KotobaAteKeyboard({
   onSubmit,
   onReplay,
   onStartNewProblem,
+  figure,
 }: KotobaAteKeyboardProps) {
   const eraseHandlers = useRepeatingTouchHandlers(onErase);
   const submitHandlers = useReleaseHandlers(onSubmit);
-  return (
-    <div
-      role="group"
-      aria-label="文字のキー"
-      className="grid w-full gap-2 [--action-height:2.75rem] [--key-height:2.5rem] [@media(max-height:600px)]:[--action-height:2.25rem] [@media(max-height:600px)]:[--key-height:2rem]"
-    >
-      <div className={cn("grid grid-cols-10 gap-1", ended && "opacity-60")}>
-        {kotobaAteKeyColumns.map((column) => (
-          <div
-            key={column[0]}
-            className="grid grid-rows-[repeat(5,var(--key-height))] gap-1"
-          >
-            {column.map((kana, row) =>
-              kana === null ? null : (
-                <div key={kana} className="grid" style={{ gridRow: row + 1 }}>
-                  <KanaKey
-                    kana={kana}
-                    kanaMarks={kanaMarks}
-                    disabled={interactionDisabled}
-                    onPress={onPressKana}
-                  />
-                </div>
-              ),
-            )}
-          </div>
-        ))}
-      </div>
-      {ended ? (
-        <EndedKeys onReplay={onReplay} onStartNewProblem={onStartNewProblem} />
-      ) : (
-        <div className="grid grid-cols-[1fr_1fr_1.5fr] gap-2">
+  const columns =
+    figure === undefined
+      ? kotobaAteKeyColumns
+      : kotobaAteKeyColumns.filter(
+          ([top]) => top != null && figure.columns.includes(top),
+        );
+  const actions = figure?.actions ?? actionKeyNames;
+  const hint = figure?.hint ?? null;
+
+  function renderKanaHint(kana: KotobaAteKana) {
+    return hint?.key.type === "kana" && hint.key.kana === kana
+      ? hint.content
+      : null;
+  }
+
+  function renderActionKey(name: KotobaAteActionKeyName) {
+    const overlay = hint?.key.type === name ? hint.content : null;
+    switch (name) {
+      case "changeForm":
+        return (
           <ChangeFormKey
+            key={name}
             lastKana={draft.at(-1)}
             disabled={interactionDisabled}
             onPress={onChangeForm}
+            overlay={overlay}
           />
+        );
+      case "erase":
+        return (
           <ActionKey
+            key={name}
             tone="edit"
             disabled={interactionDisabled}
             handlers={eraseHandlers}
+            overlay={overlay}
           >
             {KOTOBA_ATE_KEY_LABELS.erase}
           </ActionKey>
+        );
+      case "submit":
+        return (
           <ActionKey
+            key={name}
             tone={
               draft.length === KOTOBA_ATE_WORD_LENGTH
                 ? "submit-ready"
@@ -91,9 +120,67 @@ export function KotobaAteKeyboard({
             }
             disabled={interactionDisabled}
             handlers={submitHandlers}
+            overlay={overlay}
           >
             {KOTOBA_ATE_KEY_LABELS.submit}
           </ActionKey>
+        );
+    }
+  }
+
+  return (
+    <div
+      role="group"
+      aria-label="文字のキー"
+      className="grid w-full gap-2 [--action-height:2.75rem] [--key-height:2.5rem] [@media(max-height:600px)]:[--action-height:2.25rem] [@media(max-height:600px)]:[--key-height:2rem]"
+    >
+      {columns.length === 0 ? null : (
+        <div
+          className={cn("grid justify-center gap-1", ended && "opacity-60")}
+          style={{
+            gridTemplateColumns: `repeat(${columns.length}, ${kanaColumnWidth})`,
+          }}
+        >
+          {columns.map((column) => (
+            <div
+              key={column[0]}
+              className="grid grid-rows-[repeat(5,var(--key-height))] gap-1"
+            >
+              {column.map((kana, row) =>
+                kana === null ? null : (
+                  <div
+                    key={kana}
+                    className="relative grid"
+                    style={{ gridRow: row + 1 }}
+                  >
+                    <KanaKey
+                      kana={kana}
+                      kanaMarks={kanaMarks}
+                      disabled={interactionDisabled}
+                      onPress={onPressKana}
+                      // 遊び方は指で送って読むので、送り始めた指で文字を入れない。
+                      pressTiming={figure === undefined ? "touch" : "release"}
+                    />
+                    {renderKanaHint(kana)}
+                  </div>
+                ),
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+      {ended ? (
+        <EndedKeys onReplay={onReplay} onStartNewProblem={onStartNewProblem} />
+      ) : actions.length === 0 ? null : (
+        <div
+          className="grid justify-center gap-2"
+          style={{
+            gridTemplateColumns: actions
+              .map((name) => actionWidths[name])
+              .join(" "),
+          }}
+        >
+          {actions.map(renderActionKey)}
         </div>
       )}
     </div>

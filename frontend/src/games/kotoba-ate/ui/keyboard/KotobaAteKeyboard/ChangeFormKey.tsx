@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import {
   getNextKotobaAteKanaForm,
   type KotobaAteKana,
@@ -10,6 +11,7 @@ type ChangeFormKeyProps = {
   lastKana: KotobaAteKana | undefined;
   disabled: boolean;
   onPress: () => void;
+  overlay?: ReactNode;
 };
 
 const exampleKana = "は";
@@ -18,6 +20,7 @@ export function ChangeFormKey({
   lastKana,
   disabled,
   onPress,
+  overlay,
 }: ChangeFormKeyProps) {
   const changeable =
     lastKana !== undefined && getNextKotobaAteKanaForm(lastKana) !== lastKana;
@@ -32,6 +35,7 @@ export function ChangeFormKey({
       tone={changeable ? "edit" : "edit-idle"}
       disabled={disabled}
       handlers={createTouchDownHandlers(changeForm)}
+      overlay={overlay}
     >
       <span className="flex flex-col items-center gap-0.5 text-[0.9375rem] leading-none">
         <ChangeFormLabel />

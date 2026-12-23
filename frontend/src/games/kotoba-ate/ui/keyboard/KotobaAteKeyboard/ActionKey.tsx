@@ -7,6 +7,7 @@ type ActionKeyProps = {
   disabled?: boolean;
   handlers: KeyPressHandlers;
   children: ReactNode;
+  overlay?: ReactNode;
 };
 
 const toneClassNames = {
@@ -24,6 +25,7 @@ export function ActionKey({
   disabled = false,
   handlers,
   children,
+  overlay,
 }: ActionKeyProps) {
   return (
     <button
@@ -31,12 +33,13 @@ export function ActionKey({
       disabled={disabled}
       aria-disabled={tone === "edit-idle" || undefined}
       className={cn(
-        "flex h-(--action-height) min-w-0 touch-manipulation select-none items-center justify-center gap-1.5 rounded-[4px] font-bold font-sans text-[1rem] [&>svg]:size-4",
+        "relative flex h-(--action-height) min-w-0 touch-manipulation select-none items-center justify-center gap-1.5 rounded-[4px] font-bold font-sans text-[1rem] [&>svg]:size-4",
         toneClassNames[tone],
       )}
       {...handlers}
     >
       {children}
+      {overlay}
     </button>
   );
 }

@@ -20,6 +20,13 @@ import {
 import { describeKotobaAteKana } from "@/games/kotoba-ate/ui/mark-names";
 import { cn } from "@/lib/utils";
 
+export type KotobaAteBoardFigure = {
+  firstRowIndex: number;
+  rowCount: number;
+  flapHeight: string;
+  showsNotice: boolean;
+};
+
 type KotobaAteBoardProps = {
   markedWords: readonly KotobaAteMarkedWord[];
   latestWordRevealed: boolean;
@@ -29,6 +36,7 @@ type KotobaAteBoardProps = {
   operation: KotobaAteOperation | null;
   notice: KotobaAteBoardNotice | null;
   clearedAnswerSpelling: string | null;
+  figure?: KotobaAteBoardFigure;
 };
 
 const rowCount = KOTOBA_ATE_GUESS_LIMIT + 1;
@@ -37,6 +45,12 @@ const boardStyle = {
   "--board-rows": rowCount,
   "--board-columns": KOTOBA_ATE_WORD_LENGTH,
 } as CSSProperties;
+
+function getBoardStyle(figure: KotobaAteBoardFigure | undefined) {
+  return figure === undefined
+    ? boardStyle
+    : ({ ...boardStyle, "--flap-height": figure.flapHeight } as CSSProperties);
+}
 
 const rowIndexes = Array.from({ length: rowCount }, (_, index) => index);
 
@@ -68,7 +82,10 @@ export function KotobaAteBoard({
   operation,
   notice,
   clearedAnswerSpelling,
+  figure,
 }: KotobaAteBoardProps) {
+  const firstRowIndex = figure?.firstRowIndex ?? 0;
+  const shownRowCount = figure?.rowCount ?? rowCount;
   const rowRefs = useRef<(HTMLElement | null)[]>([]);
   const rejectedId = operation?.type === "rejected" ? operation.id : null;
 
@@ -97,48 +114,53 @@ export function KotobaAteBoard({
     <div
       role="group"
       aria-label="盤面"
-      style={boardStyle}
+      style={getBoardStyle(figure)}
       className="flex w-fit flex-col gap-(--flap-gap) rounded-md bg-[#17191c] p-(--board-padding) [--board-padding:0.375rem] [--flap-gap:3px] [--flap-height:min(3.25rem,calc((100cqh-2*var(--board-padding)-var(--notice-height)-var(--board-rows)*var(--flap-gap))/var(--board-rows)))] [--flap-width:min(calc(var(--flap-height)*1.6),calc((100cqw-2*var(--board-padding)-2*var(--label-width)-(var(--board-columns)+1)*var(--flap-gap))/var(--board-columns)))] [--label-width:1.75rem] [--notice-height:1.5rem] [--word-width:calc(var(--board-columns)*(var(--flap-width)+var(--flap-gap))-var(--flap-gap))]"
     >
       <div className="relative flex flex-col gap-(--flap-gap)">
-        {rowIndexes.map((rowIndex) => {
-          const markedWord = markedWords[rowIndex];
-          const isInputRow =
-            !interactionDisabled && rowIndex === markedWords.length;
-          return (
-            <div key={rowIndex} className="flex items-center gap-(--flap-gap)">
-              <span
-                aria-hidden="true"
-                className={cn(
-                  "w-(--label-width) text-center font-sans text-[0.75rem] tabular-nums",
-                  isInputRow ? "text-[#f4f1e8]" : "text-[#9aa0a8]",
-                )}
+        {rowIndexes
+          .slice(firstRowIndex, firstRowIndex + shownRowCount)
+          .map((rowIndex) => {
+            const markedWord = markedWords[rowIndex];
+            const isInputRow =
+              !interactionDisabled && rowIndex === markedWords.length;
+            return (
+              <div
+                key={rowIndex}
+                className="flex items-center gap-(--flap-gap)"
               >
-                {rowIndex === 0 ? "" : `${rowIndex}回`}
-              </span>
-              <KotobaAteWordRow
-                ref={(row) => {
-                  rowRefs.current[rowIndex] = row;
-                }}
-                name={getRowName(rowIndex)}
-                word={markedWord?.word ?? (isInputRow ? draft : "")}
-                marks={markedWord?.marks}
-                pendingRomaji={isInputRow ? pendingRomaji : ""}
-                acceptsInput={isInputRow}
-                isAnswer={
-                  clearedAnswerSpelling !== null &&
-                  rowIndex === markedWords.length - 1
-                }
-              />
-              <span className="w-(--label-width)" />
-            </div>
-          );
-        })}
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    "w-(--label-width) text-center font-sans text-[0.75rem] tabular-nums",
+                    isInputRow ? "text-[#f4f1e8]" : "text-[#9aa0a8]",
+                  )}
+                >
+                  {rowIndex === 0 ? "" : `${rowIndex}回`}
+                </span>
+                <KotobaAteWordRow
+                  ref={(row) => {
+                    rowRefs.current[rowIndex] = row;
+                  }}
+                  name={getRowName(rowIndex)}
+                  word={markedWord?.word ?? (isInputRow ? draft : "")}
+                  marks={markedWord?.marks}
+                  pendingRomaji={isInputRow ? pendingRomaji : ""}
+                  acceptsInput={isInputRow}
+                  isAnswer={
+                    clearedAnswerSpelling !== null &&
+                    rowIndex === markedWords.length - 1
+                  }
+                />
+                <span className="w-(--label-width)" />
+              </div>
+            );
+          })}
         {clearedAnswerSpelling === null ? null : (
           <AnswerSpellingPlate
             spelling={clearedAnswerSpelling}
-            answerRowIndex={markedWords.length - 1}
-            boardRowCount={rowCount}
+            answerRowIndex={markedWords.length - 1 - firstRowIndex}
+            boardRowCount={shownRowCount}
           />
         )}
       </div>
@@ -148,6 +170,7 @@ export function KotobaAteBoard({
         className={cn(
           "flex h-(--notice-height) items-center justify-center whitespace-nowrap font-bold font-sans text-[0.9375rem] leading-none",
           notice?.tone === "ended" ? "text-[#f4f1e8]" : "text-[#ffc069]",
+          figure?.showsNotice === false && "sr-only",
         )}
       >
         {notice ? (
