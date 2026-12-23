@@ -12,6 +12,7 @@ import {
 
 type ChangeFormKeyProps = {
   lastKana: KotobaAteKana | undefined;
+  idle: boolean;
   disabled: boolean;
   onPress: () => void;
   pressTiming: KeyPressTiming;
@@ -22,6 +23,7 @@ const exampleKana = "は";
 
 export function ChangeFormKey({
   lastKana,
+  idle,
   disabled,
   onPress,
   pressTiming,
@@ -38,7 +40,7 @@ export function ChangeFormKey({
   const shownKana = changeable ? lastKana : exampleKana;
   return (
     <ActionKey
-      tone={changeable ? "edit" : "edit-idle"}
+      tone={changeable && !idle ? "edit" : "edit-idle"}
       disabled={disabled}
       handlers={handlers}
       overlay={overlay}

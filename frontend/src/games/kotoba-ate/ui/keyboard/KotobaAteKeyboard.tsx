@@ -29,6 +29,8 @@ export type KotobaAteKeyboardFigure = {
   hints: readonly { key: KotobaAteKey; content: ReactNode }[];
   /** 遊び方は指で送って読むので、送り始めた指で文字を入れないよう、離した時に受ける。 */
   pressTiming?: KeyPressTiming;
+  /** 今は使わないので、押せそうに見せないキー。 */
+  idleActions?: readonly KotobaAteActionKeyName[];
   size?: { keyHeight: string; actionHeight: string };
 };
 
@@ -88,12 +90,14 @@ export function KotobaAteKeyboard({
 
   function renderActionKey(name: KotobaAteActionKeyName) {
     const overlay = renderHint(({ type }) => type === name);
+    const idle = figure?.idleActions?.includes(name) ?? false;
     switch (name) {
       case "changeForm":
         return (
           <ChangeFormKey
             key={name}
             lastKana={draft.at(-1)}
+            idle={idle}
             disabled={interactionDisabled}
             onPress={onChangeForm}
             pressTiming={pressTiming}
@@ -104,7 +108,7 @@ export function KotobaAteKeyboard({
         return (
           <ActionKey
             key={name}
-            tone="edit"
+            tone={idle ? "edit-idle" : "edit"}
             disabled={interactionDisabled}
             handlers={eraseHandlers}
             overlay={overlay}

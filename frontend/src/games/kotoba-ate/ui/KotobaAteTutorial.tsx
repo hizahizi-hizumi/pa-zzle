@@ -19,8 +19,10 @@ import pictogramSvg from "@/games/kotoba-ate/assets/pictogram.svg?raw";
 import { KOTOBA_ATE_DISPLAY_NAME } from "@/games/kotoba-ate/display-name";
 import type { KotobaAteOperation } from "@/games/kotoba-ate/play/kotoba-ate-play-state";
 import { loadKotobaAteAcceptedWords } from "@/games/kotoba-ate/problem/accepted-words-loader";
+import { KOTOBA_ATE_GUESS_LIMIT } from "@/games/kotoba-ate/puzzle/rules";
 import type { KotobaAteAcceptedWords } from "@/games/kotoba-ate/puzzle/word";
 import {
+  describeKotobaAteTutorialFreePlay,
   findKotobaAteTutorialHint,
   isKotobaAteTutorialDraftReplaceable,
   KOTOBA_ATE_TUTORIAL_ANSWER_SPELLING,
@@ -80,6 +82,8 @@ const TYPED_HOLD_MS = 600;
 const SUBMITTED_HOLD_MS = REVEAL_SETTLED_MS + 900;
 /** 押す所を自分で探す手順で、手が止まってから次に押す所を示すまでの間。 */
 const SEARCH_IDLE_MS = 12_000;
+/** 回数を使い切った盤面と一言を読み終えてから、手を離した所へ戻すまでの間。 */
+const EXHAUSTED_READ_MS = 2_600;
 
 const gameProgressByPhase = {
   intro: "playing",
@@ -104,12 +108,15 @@ const keyboardSize = {
   actionHeight: "var(--tutorial-action-height)",
 };
 
+/** 下のキーを指す指が一言に重ならないよう、キーの下に空ける高さ。 */
+const KEYBOARD_BOTTOM_ROOM = "0.5rem";
+
 /** 盤面のうち、板のほかが取る高さ（上下の余白とすき間）。 */
 const BOARD_FRAME_HEIGHT = "1.5rem";
 
 function getFlapHeight(showsKeyboard: boolean): string {
   const keyboardRoom = showsKeyboard
-    ? "var(--tutorial-keyboard-height) + 0.75rem"
+    ? `var(--tutorial-keyboard-height) + 0.75rem + ${KEYBOARD_BOTTOM_ROOM}`
     : "0px";
   return `min(3.25rem, calc((100cqh - (${keyboardRoom}) - ${BOARD_FRAME_HEIGHT}) / ${SHOWN_ROW_COUNT}))`;
 }
@@ -131,13 +138,14 @@ function createOperation(
         changesNotice: true,
       };
     case "submitted":
+    case "exhausted":
       return {
         id,
         type: "submitted",
         marks: listKotobaAteTutorialMarkedWords(boardState).at(-1)!.marks,
-        exhausts: false,
+        exhausts: lastMove.type === "exhausted",
       };
-    case "exhausted":
+    case "returned":
     case "erased":
     case "outside-step":
     case undefined:
@@ -151,10 +159,30 @@ function getHoldMs({ boardState }: KotobaAteTutorialProgress): number {
       return TYPED_HOLD_MS;
     case "submitted":
       return SUBMITTED_HOLD_MS;
+    case "exhausted":
+      return REVEAL_SETTLED_MS;
     default:
       return 0;
   }
 }
+
+function getFirstRowIndex({
+  puzzleState: { guesses },
+}: KotobaAteTutorialBoardState): number {
+  const inputRowIndex = Math.min(guesses.length + 1, KOTOBA_ATE_GUESS_LIMIT);
+  return Math.max(0, inputRowIndex + 1 - SHOWN_ROW_COUNT);
+}
+
+const dictionaryMessages = {
+  waiting: {
+    headline: "辞書を読み込んでいます",
+    detail: "読み込めたら言葉に色が付きます",
+  },
+  failed: {
+    headline: "辞書を読めませんでした",
+    detail: "もう一度「決定」を押します",
+  },
+} as const satisfies Record<string, TutorialMessage>;
 
 function ignoreEndedKey() {}
 
@@ -189,6 +217,9 @@ export function KotobaAteTutorial({
     null,
   );
   const [waitingForDictionary, setWaitingForDictionary] = useState(false);
+  const [dictionaryFailedProgress, setDictionaryFailedProgress] =
+    useState<KotobaAteTutorialProgress | null>(null);
+  const [returnCount, setReturnCount] = useState(0);
   // `id` は、もう一度始めても本番の効果音が同じ知らせとみなさないよう、開いている間ずっと増やす。
   const nextOperationIdRef = useRef(1);
   const acceptedWordsRef = useRef<KotobaAteAcceptedWords | null>(null);
@@ -208,16 +239,22 @@ export function KotobaAteTutorial({
   const situation = getTutorialSituation(kotobaAteTutorial, progress);
   const { step } = situation;
   const playing = progress.phase === "playing";
+  const exhausted = boardState.lastMove?.type === "exhausted";
   const searching = playing && step !== null && step.cuedKeys.length === 0;
-  const hintRequestable = playing && step === null && !holding;
+  const hintRequestable = playing && step === null && !holding && !exhausted;
   const hint =
     hintRequestable && hintRequestedProgress === progress
       ? findKotobaAteTutorialHint(boardState)
       : null;
   const recallId = recall?.progress === progress ? recall.id : null;
   const cuedKeys = listCuedKeys();
+  const firstRowIndex = getFirstRowIndex(boardState);
   const reasonFlaps =
-    !playing || holding ? [] : (step?.reasonFlaps ?? hint?.reasonFlaps ?? []);
+    !playing || holding
+      ? []
+      : (step?.reasonFlaps ?? hint?.reasonFlaps ?? []).filter(
+          ({ rowIndex }) => rowIndex >= firstRowIndex,
+        );
   const markedWords = listKotobaAteTutorialMarkedWords(boardState);
   const { reveal, kanaMarks } = useRevealedKanaMarks(
     markedWords,
@@ -273,18 +310,49 @@ export function KotobaAteTutorial({
     return () => window.clearTimeout(timer);
   }, [open, searching, holding, progress]);
 
+  useEffect(() => {
+    if (!open || !exhausted || holding) {
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      setProgress(
+        performTutorialAction(kotobaAteTutorial, progress, {
+          type: "returnToHandOff",
+        }),
+      );
+      setOperation(null);
+      setLatestSubmissionId(null);
+      setReturnCount((current) => current + 1);
+    }, EXHAUSTED_READ_MS);
+    return () => window.clearTimeout(timer);
+  }, [open, exhausted, holding, progress]);
+
   function describe(shown: KotobaAteTutorialProgress): TutorialMessage {
+    if (shown.phase === "playing" && step === null && !shown.violated) {
+      return describeKotobaAteTutorialFreePlay(shown.boardState);
+    }
     return getTutorialMessage(kotobaAteTutorial, shown, {
       entry: finish.entry,
       // 1回の操作で決まる手なので、一瞬だけ違反になる途中の状態は無い。
       violationSettled: true,
     });
   }
-  const message = holding
-    ? held.message
-    : (hint?.message ?? describe(progress));
+  function getMessage(): TutorialMessage {
+    if (waitingForDictionary) {
+      return dictionaryMessages.waiting;
+    }
+    if (dictionaryFailedProgress === progress) {
+      return dictionaryMessages.failed;
+    }
+    return holding ? held.message : (hint?.message ?? describe(progress));
+  }
+  const message = getMessage();
 
   function perform(action: KotobaAteTutorialAction): void {
+    // 次の手順の一言を見せる前の手を、その手順の手として受けない。
+    if (holding && step !== null) {
+      return;
+    }
     const next = performTutorialAction(kotobaAteTutorial, progress, action);
     if (next === progress) {
       if (step !== null) {
@@ -294,7 +362,9 @@ export function KotobaAteTutorial({
     }
     setProgress(next);
     const moved = next.stepIndex !== progress.stepIndex;
-    const submitted = next.boardState.lastMove?.type === "submitted";
+    const lastMoveType = next.boardState.lastMove?.type;
+    const submitted =
+      lastMoveType === "submitted" || lastMoveType === "exhausted";
     setHeld(
       moved || submitted ? { progress: next, shown: progress, message } : null,
     );
@@ -316,24 +386,27 @@ export function KotobaAteTutorial({
       return;
     }
     setWaitingForDictionary(true);
+    setDictionaryFailedProgress(null);
     loadKotobaAteAcceptedWords()
       .then(
         (loadedWords) => {
           acceptedWordsRef.current = loadedWords;
           perform({ type: "submit", acceptedWords: loadedWords });
         },
-        function keepDraft() {},
+        function tellFailure() {
+          setDictionaryFailedProgress(progress);
+        },
       )
       .finally(() => setWaitingForDictionary(false));
   }
 
-  const interactionDisabled = !playing || waitingForDictionary;
+  const interactionDisabled = !playing || waitingForDictionary || exhausted;
   const input = useKotobaAteInput({
     draft: boardState.puzzleState.draft,
     draftReplaceable: isKotobaAteTutorialDraftReplaceable(boardState),
     disabled: interactionDisabled,
     keyboardAreaRef,
-    onPrepareForKana() {},
+    onPrepareForKana: () => perform({ type: "makeRoom" }),
     onAppendKana: appendKana,
     onEraseKana: () => perform({ type: "erase" }),
     onChangeLastKanaForm: () => perform({ type: "changeForm" }),
@@ -352,6 +425,7 @@ export function KotobaAteTutorial({
     setRecall(null);
     setOperation(null);
     setLatestSubmissionId(null);
+    setDictionaryFailedProgress(null);
     setProgress(startTutorial(kotobaAteTutorial));
   }
 
@@ -419,7 +493,6 @@ export function KotobaAteTutorial({
         {(showsGoal) => {
           const shownState = showsGoal ? goalBoardState : boardState;
           const showsKeyboard = !showsGoal && progress.phase !== "completed";
-          const rowIndexOfInput = shownState.puzzleState.guesses.length + 1;
           return (
             <div
               ref={(element) => {
@@ -435,6 +508,8 @@ export function KotobaAteTutorial({
                 onComplete={handleClearAnimationComplete}
               >
                 <KotobaAteBoard
+                  // 手を離した所へ戻すときは、入っていた言葉が消えていく動きを流さない。
+                  key={returnCount}
                   markedWords={listKotobaAteTutorialMarkedWords(shownState)}
                   latestWordRevealed={showsGoal || reveal.settled}
                   draft={shownState.puzzleState.draft}
@@ -442,7 +517,8 @@ export function KotobaAteTutorial({
                   interactionDisabled={
                     showsGoal ||
                     progress.phase === "solved" ||
-                    progress.phase === "completed"
+                    progress.phase === "completed" ||
+                    exhausted
                   }
                   operation={showsGoal ? null : operation}
                   notice={null}
@@ -453,10 +529,7 @@ export function KotobaAteTutorial({
                       : null
                   }
                   figure={{
-                    firstRowIndex: Math.max(
-                      0,
-                      rowIndexOfInput + 1 - SHOWN_ROW_COUNT,
-                    ),
+                    firstRowIndex: getFirstRowIndex(shownState),
                     rowCount: SHOWN_ROW_COUNT,
                     flapHeight: getFlapHeight(showsKeyboard),
                     showsNotice: false,
@@ -468,7 +541,10 @@ export function KotobaAteTutorial({
                 />
               </KotobaAteClearAnimation>
               {showsKeyboard ? (
-                <div className="w-full max-w-md">
+                <div
+                  className="w-full max-w-md"
+                  style={{ paddingBottom: KEYBOARD_BOTTOM_ROOM }}
+                >
                   <KotobaAteKeyboard
                     kanaMarks={kanaMarks}
                     draft={boardState.puzzleState.draft}
@@ -485,6 +561,7 @@ export function KotobaAteTutorial({
                       actions: ["changeForm", "erase", "submit"],
                       hints: cuedKeys.map((key) => ({ key, content: cue })),
                       size: keyboardSize,
+                      idleActions: step === null ? [] : ["changeForm", "erase"],
                     }}
                   />
                 </div>
