@@ -28,18 +28,27 @@ describe("isShikakuRectangleFitting", () => {
   const board = parseShikakuBoard(["4..", "..2", "..."]);
 
   const cases = [
-    ["数字が1つでマスの数と同じ", [0, 0, 2, 2], true],
-    ["数字が1つでマスの数より大きい", [0, 0, 1, 2], false],
-    ["数字が1つでマスの数より小さい", [1, 1, 2, 2], false],
-    ["数字が2つ", [0, 0, 2, 3], false],
-    ["数字が無い", [2, 0, 1, 2], false],
+    [
+      "数字が1つでマスの数と同じ",
+      { top: 0, left: 0, height: 2, width: 2 },
+      true,
+    ],
+    [
+      "数字が1つでマスの数より大きい",
+      { top: 0, left: 0, height: 1, width: 2 },
+      false,
+    ],
+    [
+      "数字が1つでマスの数より小さい",
+      { top: 1, left: 1, height: 2, width: 2 },
+      false,
+    ],
+    ["数字が2つ", { top: 0, left: 0, height: 2, width: 3 }, false],
+    ["数字が無い", { top: 2, left: 0, height: 1, width: 2 }, false],
   ] as const;
 
-  test.each(cases)("%s 四角を判定すること", (_, sides, expected) => {
-    const [rectangle] = toRectangles([sides]);
-
-    const result =
-      rectangle !== undefined && isShikakuRectangleFitting(board, rectangle);
+  test.each(cases)("%s 四角を判定すること", (_, rectangle, expected) => {
+    const result = isShikakuRectangleFitting(board, rectangle);
 
     expect(result).toBe(expected);
   });
@@ -234,11 +243,10 @@ function coversNaively(
   );
 }
 
+type Judgement = { fittings: boolean[]; solved: boolean };
+
 /** 盤面のすべてのマスを1つずつ見て、定義どおりに確かめる判定器。 */
-function judgeNaively({ board, rectangles }: Sample): {
-  fittings: boolean[];
-  solved: boolean;
-} {
+function judgeNaively({ board, rectangles }: Sample): Judgement {
   const fittings = rectangles.map((rectangle) => {
     let cellCount = 0;
     const clues: number[] = [];
@@ -271,33 +279,39 @@ describe("ランダムな盤面と四角の判定", () => {
   const disturbedSamples = solvedSamples.map((sample) =>
     disturbSample(sample, random),
   );
+  const naiveJudgements = disturbedSamples.map(judgeNaively);
 
-  test("正解の切り分けで、すべての四角が合い、クリアになること", () => {
-    const judgements = solvedSamples.map(({ board, rectangles }) => ({
+  function judge({ board, rectangles }: Sample): Judgement {
+    return {
       fittings: rectangles.map((rectangle) =>
         isShikakuRectangleFitting(board, rectangle),
       ),
       solved: isShikakuSolved(board, rectangles),
-    }));
+    };
+  }
 
-    expect(
-      judgements.every(
-        ({ fittings, solved }) => solved && fittings.every(Boolean),
-      ),
-    ).toBe(true);
+  test("正解の切り分けで、すべての四角が合い、クリアになること", () => {
+    const judgements = solvedSamples.map(judge);
+
+    expect(judgements).toEqual(
+      solvedSamples.map(({ rectangles }) => ({
+        fittings: rectangles.map(() => true),
+        solved: true,
+      })),
+    );
+  });
+
+  test("崩した盤面に、合う四角と反した四角の両方を含むこと", () => {
+    const fittings = new Set(
+      naiveJudgements.flatMap((judgement) => judgement.fittings),
+    );
+
+    expect(fittings).toEqual(new Set([true, false]));
   });
 
   test("途中や反した四角のある盤面の判定が、1マスずつ数える判定器と一致すること", () => {
-    const judgements = disturbedSamples.map(({ board, rectangles }) => ({
-      fittings: rectangles.map((rectangle) =>
-        isShikakuRectangleFitting(board, rectangle),
-      ),
-      solved: isShikakuSolved(board, rectangles),
-    }));
+    const judgements = disturbedSamples.map(judge);
 
-    expect(judgements).toEqual(disturbedSamples.map(judgeNaively));
-    expect(new Set(judgements.flatMap(({ fittings }) => fittings))).toEqual(
-      new Set([true, false]),
-    );
+    expect(judgements).toEqual(naiveJudgements);
   });
 });

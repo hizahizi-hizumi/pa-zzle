@@ -11,20 +11,19 @@ const bottom = { top: 4, left: 0, height: 1, width: 4 };
 const rectangles = [topLeft, topRight, bottom];
 
 describe("drawShikakuRectangle", () => {
+  const separate = { top: 2, left: 0, height: 2, width: 4 };
+  const overlapping = { top: 1, left: 1, height: 2, width: 2 };
+
   test("空いている所に引いた四角を足すこと", () => {
-    const drawn = { top: 2, left: 0, height: 2, width: 4 };
+    const result = drawShikakuRectangle(board, rectangles, separate);
 
-    const result = drawShikakuRectangle(board, rectangles, drawn);
-
-    expect(result).toEqual([topLeft, topRight, bottom, drawn]);
+    expect(result).toEqual([topLeft, topRight, bottom, separate]);
   });
 
   test("重なる四角をすべて消し、重ならない四角を残すこと", () => {
-    const drawn = { top: 1, left: 1, height: 2, width: 2 };
+    const result = drawShikakuRectangle(board, rectangles, overlapping);
 
-    const result = drawShikakuRectangle(board, rectangles, drawn);
-
-    expect(result).toEqual([bottom, drawn]);
+    expect(result).toEqual([bottom, overlapping]);
   });
 
   const ignoredCases = [

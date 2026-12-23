@@ -49,21 +49,19 @@ describe("ShikakuDiagnosticSnapshot", () => {
     ["別のゲーム", { ...snapshot, game: "takuzu" }],
     ["未定義の難易度", { ...snapshot, difficulty: "9" }],
     [
-      "盤面の大きさが範囲の外",
+      "盤面の行数が範囲の外",
       {
         ...snapshot,
         problemIdentity: {
           ...snapshot.problemIdentity,
-          conditions: { rows: 13, columns: 10 },
+          conditions: { ...snapshot.problemIdentity.conditions, rows: 13 },
         },
       },
     ],
   ] as const;
 
   test.each(invalidCases)("%s JSON を拒否すること", (_, value) => {
-    function act() {
-      return parseShikakuDiagnosticSnapshot(JSON.stringify(value));
-    }
+    const act = () => parseShikakuDiagnosticSnapshot(JSON.stringify(value));
 
     expect(act).toThrow("Invalid shikaku diagnostic snapshot");
   });

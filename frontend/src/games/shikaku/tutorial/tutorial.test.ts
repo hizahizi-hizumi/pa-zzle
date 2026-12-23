@@ -1,8 +1,5 @@
 import { formatShikakuBoard } from "@/games/shikaku/puzzle/board";
-import {
-  isShikakuRectangleFitting,
-  isShikakuSolved,
-} from "@/games/shikaku/puzzle/rules";
+import { isShikakuSolved } from "@/games/shikaku/puzzle/rules";
 import {
   getShikakuTutorialProgressRatio,
   type ShikakuTutorialAction,
@@ -13,7 +10,7 @@ import {
 } from "@/games/shikaku/tutorial/tutorial";
 import {
   finishTutorialIntro,
-  getTutorialMessage,
+  getTutorialSituation,
   performTutorialAction,
   startTutorial,
   type TutorialProgress,
@@ -39,10 +36,10 @@ function performAll(
 }
 
 const begun = finishTutorialIntro(startTutorial(shikakuTutorial));
-const freePlay = performAll(
-  begun,
-  steps.map(({ target }) => ({ type: "draw", rectangle: target })),
+const stepActions = steps.map(
+  ({ target }) => ({ type: "draw", rectangle: target }) as const,
 );
+const freePlay = performAll(begun, stepActions);
 
 describe("shikakuTutorial の盤面と手順", () => {
   test("ゴールの盤面が、余りなく切り分けたクリアの盤面であること", () => {
@@ -51,15 +48,10 @@ describe("shikakuTutorial の盤面と手順", () => {
     expect(solved).toBe(true);
   });
 
-  test("どの手順の目当ても、決まりに合い、ゴールの盤面にある四角であること", () => {
+  test("どの手順の目当ても、ゴールの盤面にある四角であること", () => {
     const targets = steps.map(({ target }) => target);
 
     expect(solution).toEqual(expect.arrayContaining(targets));
-    expect(
-      targets.every((target) =>
-        isShikakuRectangleFitting(shikakuTutorialBoard, target),
-      ),
-    ).toBe(true);
   });
 
   test("盤面が4×4であること", () => {
@@ -91,11 +83,21 @@ describe("shikakuTutorial.perform", () => {
   );
 
   test("手順の四角をすべて引くと、手を離して残りを任せること", () => {
-    const { stepIndex, phase, boardState } = freePlay;
+    const result = performAll(begun, stepActions);
 
-    expect(stepIndex).toBe(steps.length);
-    expect(phase).toBe("playing");
-    expect(getShikakuTutorialProgressRatio(boardState)).toBe(0.5);
+    expect(result.stepIndex).toBe(steps.length);
+    expect(result.phase).toBe("playing");
+  });
+
+  test("決まりに反した四角を引くと、違反として伝えること", () => {
+    const result = performAll(freePlay, [
+      {
+        type: "draw",
+        rectangle: { top: 3, left: 0, height: 1, width: 2 },
+      },
+    ]);
+
+    expect(result.violated).toBe(true);
   });
 
   test("残りを切り分けると、解き終えること", () => {
@@ -105,11 +107,29 @@ describe("shikakuTutorial.perform", () => {
     );
 
     expect(result.phase).toBe("solved");
-    expect(getShikakuTutorialProgressRatio(result.boardState)).toBe(1);
   });
 });
 
+describe("getShikakuTutorialProgressRatio", () => {
+  const cases = [
+    ["始まり", begun.boardState, 0],
+    ["手順をすべて終えた後", freePlay.boardState, 0.5],
+    ["ゴール", shikakuTutorial.goal(), 1],
+  ] as const;
+
+  test.each(cases)(
+    "%s の盤面に、ゴールの四角がどれだけあるかを返すこと",
+    (_, boardState, expected) => {
+      const ratio = getShikakuTutorialProgressRatio(boardState);
+
+      expect(ratio).toBe(expected);
+    },
+  );
+});
+
 describe("shikakuTutorial.describeViolation", () => {
+  const situation = getTutorialSituation(shikakuTutorial, freePlay);
+
   const cases = [
     [
       "数字の無い",
@@ -129,16 +149,10 @@ describe("shikakuTutorial.describeViolation", () => {
   ] as const;
 
   test.each(cases)(
-    "%s 四角ができたら、どの決まりに合わないかを言うこと",
+    "%s 四角のある盤面で、どの決まりに合わないかを言うこと",
     (_, rectangle, expected) => {
-      const progress = performTutorialAction(shikakuTutorial, freePlay, {
-        type: "draw",
-        rectangle,
-      });
-
-      const message = getTutorialMessage(shikakuTutorial, progress, {
-        entry: "home",
-        violationSettled: true,
+      const message = shikakuTutorial.describeViolation(situation, {
+        rectangles: [rectangle],
       });
 
       expect(message.headline).toBe(expected);

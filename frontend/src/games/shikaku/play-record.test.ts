@@ -114,9 +114,10 @@ describe("restoreShikakuRecordedResult", () => {
     });
 
     test("記録としては読み、結果画面は作り直さないこと", () => {
+      const readable = isShikakuPlayRecord(olderRecord);
       const restored = restoreShikakuRecordedResult(olderRecord);
 
-      expect(isShikakuPlayRecord(olderRecord)).toBe(true);
+      expect(readable).toBe(true);
       expect(restored).toBeNull();
     });
   });

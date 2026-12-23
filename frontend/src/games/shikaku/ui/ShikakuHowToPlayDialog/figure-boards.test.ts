@@ -36,9 +36,10 @@ describe("遊び方の図の盤面", () => {
     "余りなく切り分ける例 %# の判定が、本番のクリアの判定と一致すること",
     ({ figure, verdict }) => {
       const solved = isShikakuSolved(figure.board, figure.rectangles);
+      const fitting = isEveryRectangleFitting(figure);
 
       expect(solved ? "allowed" : "incomplete").toBe(verdict);
-      expect(isEveryRectangleFitting(figure)).toBe(true);
+      expect(fitting).toBe(true);
     },
   );
 });

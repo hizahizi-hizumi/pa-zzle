@@ -48,6 +48,7 @@ function drawAll(
 }
 
 const session = createShikakuSession(problem, 100);
+const twoDrawn = drawAll(session, [square, rightEdge]);
 const cleared = drawAll(session, [square, rightEdge, bottomRow], 5_100);
 
 describe("createShikakuSession", () => {
@@ -62,55 +63,49 @@ describe("createShikakuSession", () => {
 
 describe("drawShikakuSessionRectangle", () => {
   test("重なる四角を消して新しい四角を引いても、1手と数えること", () => {
-    const before = drawAll(session, [square, rightEdge]);
-
-    const result = drawShikakuSessionRectangle(before, violating, 300);
+    const result = drawShikakuSessionRectangle(twoDrawn, violating, 300);
 
     expect(result.puzzleState).toEqual([violating]);
-    expect(result.moveCount).toBe(before.moveCount + 1);
-  });
-
-  test("盤面が変わらない四角では、受け取った session をそのまま返すこと", () => {
-    const before = drawAll(session, [square]);
-
-    const result = drawShikakuSessionRectangle(before, square, 300);
-
-    expect(result).toBe(before);
+    expect(result.moveCount).toBe(3);
   });
 
   test("余りなく切り分けて全部が決まりに合うと、クリアして終了時刻を記録すること", () => {
-    const before = drawAll(session, [square, rightEdge]);
-
-    const result = drawShikakuSessionRectangle(before, bottomRow, 5_100);
+    const result = drawShikakuSessionRectangle(twoDrawn, bottomRow, 5_100);
 
     expect(result.status).toBe("cleared");
     expect(result.clearedAt).toBe(5_100);
   });
 
-  test("クリアした後は受け付けないこと", () => {
-    const result = drawShikakuSessionRectangle(cleared, violating, 6_000);
+  const ignoredCases = [
+    ["もうある四角と同じ四角", twoDrawn, square],
+    ["クリアした後の四角", cleared, violating],
+  ] as const;
 
-    expect(result).toBe(cleared);
-  });
+  test.each(ignoredCases)(
+    "%s は受け付けず、受け取った session をそのまま返すこと",
+    (_, before, rectangle) => {
+      const result = drawShikakuSessionRectangle(before, rectangle, 6_000);
+
+      expect(result).toBe(before);
+    },
+  );
 });
 
 describe("removeShikakuSessionRectangle", () => {
   test("押したマスの四角を消して、1手と数えること", () => {
-    const before = drawAll(session, [square, rightEdge]);
-
-    const result = removeShikakuSessionRectangle(before, 4);
+    const result = removeShikakuSessionRectangle(twoDrawn, 4);
 
     expect(result.puzzleState).toEqual([rightEdge]);
     expect(result.moveCount).toBe(3);
   });
 
   const ignoredCases = [
-    ["四角の無いマスを押した", drawAll(session, [square]), 8],
-    ["クリアした後に押した", cleared, 0],
+    ["四角の無いマス", twoDrawn, 8],
+    ["クリアした後のマス", cleared, 0],
   ] as const;
 
   test.each(ignoredCases)(
-    "%s とき、受け取った session をそのまま返すこと",
+    "%s では、受け取った session をそのまま返すこと",
     (_, before, cellIndex) => {
       const result = removeShikakuSessionRectangle(before, cellIndex);
 
@@ -120,45 +115,56 @@ describe("removeShikakuSessionRectangle", () => {
 });
 
 describe("undoShikakuSession", () => {
-  test("重ねて引いて消えた四角を、1回で全部戻すこと", () => {
-    const before = drawAll(session, [square, rightEdge, violating]);
+  const overdrawn = drawAll(twoDrawn, [violating]);
+  const removed = removeShikakuSessionRectangle(twoDrawn, 0);
 
-    const result = undoShikakuSession(before);
+  test("重ねて引いて消えた四角を、1回で全部戻すこと", () => {
+    const result = undoShikakuSession(overdrawn);
 
     expect(result.puzzleState).toEqual([square, rightEdge]);
     expect(result.undoCount).toBe(1);
     expect(result.moveCount).toBe(3);
   });
 
-  test("消した四角を戻すこと", () => {
-    const before = removeShikakuSessionRectangle(drawAll(session, [square]), 0);
+  test("押して消した四角を戻すこと", () => {
+    const result = undoShikakuSession(removed);
 
-    const result = undoShikakuSession(before);
-
-    expect(result.puzzleState).toEqual([square]);
+    expect(result.puzzleState).toEqual([square, rightEdge]);
   });
 
   const ignoredCases = [
     ["まだ何もしていない", session],
-    ["クリアした後", cleared],
+    ["クリアした後の", cleared],
   ] as const;
 
-  test.each(ignoredCases)(
-    "%s ときは使えず、受け取った session をそのまま返すこと",
-    (_, before) => {
-      const result = undoShikakuSession(before);
+  test.each(ignoredCases)("%s session をそのまま返すこと", (_, before) => {
+    const result = undoShikakuSession(before);
 
-      expect(result).toBe(before);
-      expect(canUndoShikakuSession(before)).toBe(false);
+    expect(result).toBe(before);
+  });
+});
+
+describe("canUndoShikakuSession", () => {
+  const cases = [
+    ["四角を引いた", twoDrawn, true],
+    ["まだ何もしていない", session, false],
+    ["盤面を戻した直後の", restartShikakuSession(twoDrawn), false],
+    ["クリアした後の", cleared, false],
+  ] as const;
+
+  test.each(cases)(
+    "%s session で待ったを使えるか判定すること",
+    (_, before, expected) => {
+      const result = canUndoShikakuSession(before);
+
+      expect(result).toBe(expected);
     },
   );
 });
 
 describe("restartShikakuSession", () => {
   test("四角を全部消し、時刻と手の数を続けたまま、戻した回数を数えること", () => {
-    const before = drawAll(session, [square, rightEdge]);
-
-    const result = restartShikakuSession(before);
+    const result = restartShikakuSession(twoDrawn);
 
     expect(result).toMatchObject({
       puzzleState: [],
@@ -166,21 +172,33 @@ describe("restartShikakuSession", () => {
       moveCount: 2,
       restartCount: 1,
     });
-    expect(canUndoShikakuSession(result)).toBe(false);
   });
 
   const ignoredCases = [
     ["何も引いていない", session],
-    ["クリアした後", cleared],
+    ["クリアした後の", cleared],
   ] as const;
 
-  test.each(ignoredCases)(
-    "%s ときは使えず、受け取った session をそのまま返すこと",
-    (_, before) => {
-      const result = restartShikakuSession(before);
+  test.each(ignoredCases)("%s session をそのまま返すこと", (_, before) => {
+    const result = restartShikakuSession(before);
 
-      expect(result).toBe(before);
-      expect(canRestartShikakuSession(before)).toBe(false);
+    expect(result).toBe(before);
+  });
+});
+
+describe("canRestartShikakuSession", () => {
+  const cases = [
+    ["四角を引いた", twoDrawn, true],
+    ["何も引いていない", session, false],
+    ["クリアした後の", cleared, false],
+  ] as const;
+
+  test.each(cases)(
+    "%s session で盤面を戻せるか判定すること",
+    (_, before, expected) => {
+      const result = canRestartShikakuSession(before);
+
+      expect(result).toBe(expected);
     },
   );
 });
@@ -234,7 +252,7 @@ describe("getShikakuSessionResult", () => {
     ["決まりに反した四角を引いた", clear(drawAll(session, [violating])), 0],
     [
       "正しい四角を巻き添えで消してから引き直した",
-      clear(drawAll(session, [square, rightEdge, violating])),
+      clear(drawAll(twoDrawn, [violating])),
       0,
     ],
   ] as const;
@@ -252,11 +270,13 @@ describe("getShikakuSessionResult", () => {
 describe("createShikakuRectangleViews", () => {
   test("四角ごとに、決まりに合っているかを添えること", () => {
     const views = createShikakuRectangleViews(problem.board, [
-      misplaced,
       bottomRow,
-      { top: 1, left: 0, height: 1, width: 2 },
+      violating,
     ]);
 
-    expect(views.map(({ fitting }) => fitting)).toEqual([true, true, false]);
+    expect(views).toEqual([
+      { rectangle: bottomRow, fitting: true },
+      { rectangle: violating, fitting: false },
+    ]);
   });
 });
