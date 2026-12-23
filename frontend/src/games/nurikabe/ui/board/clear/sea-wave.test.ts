@@ -1,5 +1,8 @@
 import { parseNurikabePosition } from "@/games/nurikabe/puzzle/board";
-import { listSeaWaveSteps } from "@/games/nurikabe/ui/board/clear/sea-wave";
+import {
+  listBloomSteps,
+  listSeaWaveSteps,
+} from "@/games/nurikabe/ui/board/clear/sea-wave";
 
 describe("listSeaWaveSteps", () => {
   const { board } = parseNurikabePosition(["1##", "+2#", "###"]);
@@ -30,4 +33,19 @@ describe("listSeaWaveSteps", () => {
       expect(steps).toEqual(expected);
     },
   );
+});
+
+describe("listBloomSteps", () => {
+  test("波が着いた岸のマスから、島の中へ1マス進むごとに順番を1増やし、海のマスには付けないこと", () => {
+    // 0 と 1 の列が海、2〜4 の列が島の1行。
+    const steps = listBloomSteps(5, 1, [3, 4, null, null, null]);
+
+    expect(steps).toEqual([null, null, 5, 6, 7]);
+  });
+
+  test("2つの岸から波が着く島のマスには、早く着く方の順番を付けること", () => {
+    const steps = listBloomSteps(4, 1, [0, null, null, 6]);
+
+    expect(steps).toEqual([null, 1, 2, null]);
+  });
 });

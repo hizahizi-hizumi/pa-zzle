@@ -378,6 +378,185 @@ describe("NurikabeBoard", () => {
     });
   });
 
+  describe("閉じた島の中に島の印がある場合", () => {
+    const closedIsland: NurikabeCellView[] = [
+      { cell: "island", clue: 2, violating: false, closesIsland: true },
+      { cell: "island", clue: null, violating: false, closesIsland: false },
+      { cell: "sea", clue: null, violating: false, closesIsland: false },
+    ];
+    beforeEach(() => {
+      render(
+        <NurikabeBoard
+          width={3}
+          height={1}
+          cells={closedIsland}
+          operation={null}
+          solved={false}
+          interactionDisabled={false}
+          onStartStroke={onStartStroke}
+          onExtendStroke={onExtendStroke}
+          onEndStroke={onEndStroke}
+          onCancelStroke={onCancelStroke}
+        />,
+      );
+    });
+
+    test("島のどのマスも、閉じた島の中だと名前で伝えること", () => {
+      const labels = screen
+        .getAllByRole("button")
+        .map((cell) => cell.getAttribute("aria-label"));
+
+      expect(labels).toEqual([
+        "1行1列 数字2 閉じた島",
+        "1行2列 島の印 閉じた島",
+        "1行3列 海",
+      ]);
+    });
+
+    test("島の印を見せること", () => {
+      const marked = screen.getByRole("button", {
+        name: "1行2列 島の印 閉じた島",
+      });
+
+      const mark = marked.querySelector("[data-island-mark]");
+
+      expect(mark).not.toBeNull();
+    });
+  });
+
+  describe("動かせる環境で盤面が変わった場合", () => {
+    const openCells: NurikabeCellView[] = cells.map((view) => ({
+      ...view,
+      cell: view.clue === null ? "blank" : view.cell,
+      violating: false,
+      closesIsland: false,
+    }));
+    const seaPainted = openCells.with(4, { ...openCells[4]!, cell: "sea" });
+    const animatedElements: Element[] = [];
+    const cancel = vi.fn();
+    let rerender: ReturnType<typeof render>["rerender"];
+
+    function renderCells(nextCells: NurikabeCellView[], solved = false) {
+      return (
+        <NurikabeBoard
+          width={3}
+          height={3}
+          cells={nextCells}
+          operation={null}
+          solved={solved}
+          interactionDisabled={false}
+          onStartStroke={onStartStroke}
+          onExtendStroke={onExtendStroke}
+          onEndStroke={onEndStroke}
+          onCancelStroke={onCancelStroke}
+        />
+      );
+    }
+
+    beforeEach(() => {
+      animatedElements.length = 0;
+      cancel.mockClear();
+      Element.prototype.animate = function recordAnimation(this: Element) {
+        animatedElements.push(this);
+        return { playState: "running", cancel } as unknown as Animation;
+      };
+      ({ rerender } = render(renderCells(openCells)));
+    });
+
+    afterEach(() => {
+      Reflect.deleteProperty(Element.prototype, "animate");
+      vi.unstubAllGlobals();
+    });
+
+    test("塗ったマスだけに、砂に筋を引く動きを見せること", () => {
+      rerender(renderCells(seaPainted));
+
+      expect(
+        animatedElements.map((element) =>
+          element.closest("[data-cell]")?.getAttribute("data-cell"),
+        ),
+      ).toEqual(["4"]);
+    });
+
+    describe("塗ってある海から左へなぞり始めた場合", () => {
+      const seaAtRight = openCells.with(5, { ...openCells[5]!, cell: "sea" });
+
+      beforeEach(() => {
+        rerender(renderCells(seaAtRight));
+        vi.spyOn(getBoardGroup(), "getBoundingClientRect").mockReturnValue(
+          boardRect,
+        );
+        animatedElements.length = 0;
+        fireEvent.pointerDown(getBoardGroup(), {
+          ...touch,
+          ...getCellCenter(5),
+        });
+      });
+
+      test("一度に何マスも塗れても、なぞった順に筋を引くこと", () => {
+        rerender(
+          renderCells(
+            seaAtRight.map((view, index) =>
+              index === 3 || index === 4 ? { ...view, cell: "sea" } : view,
+            ),
+          ),
+        );
+
+        expect(
+          animatedElements.map((element) =>
+            element.closest("[data-cell]")?.getAttribute("data-cell"),
+          ),
+        ).toEqual(["4", "3"]);
+      });
+    });
+
+    test("島が閉じると、島のマスの数だけ苔を生やすこと", () => {
+      rerender(
+        renderCells(
+          openCells.map((view, index) => {
+            if (index === 0) return { ...view, closesIsland: true };
+            return [2, 3, 4].includes(index) ? { ...view, cell: "sea" } : view;
+          }),
+        ),
+      );
+
+      expect(
+        animatedElements.filter((element) =>
+          element.matches("[data-moss-step]"),
+        ),
+      ).toHaveLength(2);
+    });
+
+    describe("塗った動きの途中の場合", () => {
+      beforeEach(() => {
+        rerender(renderCells(seaPainted));
+        animatedElements.length = 0;
+      });
+
+      test("完成した盤面に変わると、途中の動きを止め、新しく動かさないこと", () => {
+        rerender(renderCells(cells, true));
+
+        expect(cancel).toHaveBeenCalledOnce();
+        expect(animatedElements).toEqual([]);
+      });
+    });
+
+    describe("動きを減らす設定の場合", () => {
+      beforeEach(() => {
+        vi.stubGlobal(
+          "matchMedia",
+          vi.fn(() => ({ matches: true }) as MediaQueryList),
+        );
+      });
+
+      test("変わったマスを動かさないこと", () => {
+        rerender(renderCells(seaPainted));
+
+        expect(animatedElements).toEqual([]);
+      });
+    });
+  });
+
   describe("解き終えた場合", () => {
     beforeEach(() => {
       render(
@@ -402,6 +581,26 @@ describe("NurikabeBoard", () => {
       );
 
       expect(steps).toEqual(["0"]);
+    });
+
+    test("海でないマスのすべてに花を咲かせること", () => {
+      const bloomingCells = new Set(
+        Array.from(
+          getBoardGroup().querySelectorAll("[data-bloom-step]"),
+          (bloom) => bloom.closest("[data-cell]")?.getAttribute("data-cell"),
+        ),
+      );
+
+      expect([...bloomingCells]).toEqual([
+        "0",
+        "1",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+      ]);
     });
   });
 

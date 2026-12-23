@@ -105,7 +105,6 @@ export function HowToPlayFigure({
       );
     }
     const view = cells[shown.cell];
-    const onSea = view?.cell === "sea";
     return (
       <span
         data-hinted-cell={shown.cell}
@@ -113,7 +112,7 @@ export function HowToPlayFigure({
         style={getCellsBoxStyle(width, shown.cell, 1)}
       >
         <HowToPlayPressHint
-          ground={onSea ? "dark" : "light"}
+          ground="light"
           frame="inside"
           outline="slightly-rounded"
           pointer={

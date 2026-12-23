@@ -253,7 +253,7 @@ describe("NurikabeTutorial", () => {
 
       expect(purpose).not.toBeNull();
       expect(caption).not.toBeNull();
-      expect(states).toEqual(["空白", "海"]);
+      expect(states).toEqual(["空白 閉じた島", "海"]);
       expect(getMarkedCells()).toEqual([]);
       expect(getSpotlitCells()).toEqual([]);
       expect(getProgressValue()).toBe("0");

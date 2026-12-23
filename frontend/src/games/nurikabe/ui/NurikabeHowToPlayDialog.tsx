@@ -183,7 +183,7 @@ export function NurikabeHowToPlayDialog({
           {renderRule(
             {
               text: "数字のマスも/入れて/数字と/同じ数のマスを/縦か横に/つなげて/島に残します。",
-              note: "島に/残すマスには/点で/島の印を/付けられます。/数字と/同じ数のマスを/海で囲むと/数字が/薄くなります。",
+              note: "島に/残すマスには/島の印を/付けられます。/数字と/同じ数のマスを/海で囲むと/島に/苔が/生えます。",
             },
             "islandSize",
             islandSizeRuleExamples,
