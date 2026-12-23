@@ -205,7 +205,7 @@ describe("SkyscrapersPlay", () => {
       expect(definitions).toContain("3回");
     });
 
-    test("採点内訳に、点に入らない待ったと盤面を戻した回数を示すこと", () => {
+    test("採点内訳に、減点の元になる建て直しと、待ったと盤面を戻した回数を示すこと", () => {
       fireEvent.click(screen.getByRole("button", { name: "採点内訳" }));
 
       const items = screen
@@ -213,7 +213,11 @@ describe("SkyscrapersPlay", () => {
         .map((term) => `${term.textContent} ${term.nextSibling?.textContent}`);
 
       expect(items).toEqual(
-        expect.arrayContaining(["待った 2回", "盤面を戻す 1回"]),
+        expect.arrayContaining([
+          "建て直し 3回",
+          "待った 2回",
+          "盤面を戻す 1回",
+        ]),
       );
     });
   });

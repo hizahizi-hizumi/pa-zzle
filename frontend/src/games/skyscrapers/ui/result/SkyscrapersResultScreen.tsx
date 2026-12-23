@@ -50,6 +50,11 @@ export function SkyscrapersResultScreen({
       scoreBreakdown={[
         ...listScoreBreakdownMetrics(result.score, SKYSCRAPERS_SCORE_MAXIMUMS),
         createSpeedFullScoreMetric(result.speedRule),
+        createCountMetric(
+          SKYSCRAPERS_RETRACTION_LABEL,
+          result.retractionCount,
+          SKYSCRAPERS_RETRACTION_UNIT,
+        ),
         createOperationCountMetric("undo", result.undoCount),
         createOperationCountMetric("restart", result.restartCount),
       ]}
