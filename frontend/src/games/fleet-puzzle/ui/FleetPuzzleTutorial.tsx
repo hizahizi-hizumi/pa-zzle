@@ -25,6 +25,7 @@ import {
 import { SETTLE_DELAY_MS } from "@/games/fleet-puzzle/play/settle-delay";
 import {
   type FleetPuzzleLine,
+  type FleetPuzzleMark,
   type FleetPuzzleMarks,
   fillFleetPuzzleBlanks,
 } from "@/games/fleet-puzzle/puzzle/board";
@@ -35,11 +36,15 @@ import {
 } from "@/games/fleet-puzzle/puzzle/transitions";
 import {
   FLEET_PUZZLE_TUTORIAL_PROGRESS_STEP_COUNT,
+  type FleetPuzzleTutorialAction,
   type FleetPuzzleTutorialRuleId,
+  findFleetPuzzleTutorialCorrection,
+  findFleetPuzzleTutorialFixCell,
   findFleetPuzzleTutorialHint,
   fleetPuzzleTutorial,
   fleetPuzzleTutorialBoard,
   getFleetPuzzleTutorialProgressRatio,
+  listFleetPuzzleTutorialStepCells,
 } from "@/games/fleet-puzzle/tutorial/tutorial";
 import { getClearStepCount } from "@/games/fleet-puzzle/ui/board/clear/clear-steps";
 import { FleetPuzzleClearAnimation } from "@/games/fleet-puzzle/ui/board/clear/FleetPuzzleClearAnimation";
@@ -72,6 +77,9 @@ type FleetPuzzleTutorialProps = {
   onClose: () => void;
 };
 
+/** 終えた手の結果を見せてから、次の一言と印へ替えるまでの時間。 */
+const NEXT_STEP_CUE_DELAY_MS = 900;
+
 const clearStepCount = getClearStepCount(fleetPuzzleTutorialBoard.fleet.length);
 
 const soundProgressByPhase = {
@@ -90,11 +98,31 @@ const goalView = createFleetPuzzleBoardView(
   goalMarks,
 );
 
-const pointer = (
-  <span aria-hidden="true" className="pointer-events-none absolute inset-1">
-    <TutorialCue kind="pointer" placement="center" recallId={null} />
-  </span>
-);
+type FleetPuzzleTutorialCue = "pointer" | "mark" | "acknowledgement";
+
+function renderCue(
+  kind: FleetPuzzleTutorialCue,
+  id: number | null,
+  mark: FleetPuzzleMark,
+) {
+  const ground = mark === null ? "light" : "dark";
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-1">
+      {kind === "acknowledgement" ? (
+        <TutorialCue kind="acknowledgement" id={id ?? 0} ground={ground} />
+      ) : kind === "mark" ? (
+        <TutorialCue kind="mark" recallId={id} ground={ground} />
+      ) : (
+        <TutorialCue
+          kind="pointer"
+          placement="center"
+          recallId={id}
+          ground={ground}
+        />
+      )}
+    </span>
+  );
+}
 
 export function FleetPuzzleTutorial({
   open,
@@ -112,20 +140,49 @@ export function FleetPuzzleTutorial({
     useState<FleetPuzzleTutorialProgress | null>(null);
   const [hintedProgress, setHintedProgress] =
     useState<FleetPuzzleTutorialProgress | null>(null);
+  // 終えた手の結果を見せる間は、一言と印も終えた手順のままにする。
+  const [finishedStep, setFinishedStep] = useState<{
+    progress: FleetPuzzleTutorialProgress;
+    previous: FleetPuzzleTutorialProgress;
+  } | null>(null);
+  const [lingerEndedProgress, setLingerEndedProgress] =
+    useState<FleetPuzzleTutorialProgress | null>(null);
+  /** 印の無い所を押されて、印を濃くし直した回。 */
+  const [recall, setRecall] = useState<{
+    id: number;
+    progress: FleetPuzzleTutorialProgress;
+  } | null>(null);
+  const nextRecallId = useRef(0);
 
   const { boardState: marks, phase, violated } = progress;
-  const { step } = getTutorialSituation(fleetPuzzleTutorial, progress);
   const playing = phase === "playing";
+  const lingering =
+    playing &&
+    finishedStep?.progress === progress &&
+    lingerEndedProgress !== progress;
+  const shownProgress =
+    lingering && finishedStep ? finishedStep.previous : progress;
+  const { step } = getTutorialSituation(fleetPuzzleTutorial, progress);
+  const { earnedRuleIds } = shownProgress;
   const settledMarks = marks.map((mark, cellIndex) =>
     mark === "ship" && settledProgress?.boardState[cellIndex] !== "ship"
       ? null
       : mark,
   );
-  const hintRequestable = playing && step === null && !violated;
+  const violationSettled = violated && settledProgress === progress;
+  const fixCellIndex =
+    playing && violationSettled ? findFleetPuzzleTutorialFixCell(marks) : null;
+  const correction =
+    playing && !lingering && !violated
+      ? findFleetPuzzleTutorialCorrection(step, marks)
+      : null;
+  const hintRequestable =
+    playing && step === null && !lingering && !violationSettled;
   const hint =
     hintRequestable && hintedProgress === progress
       ? findFleetPuzzleTutorialHint(marks)
       : null;
+  const recallId = recall?.progress === progress ? recall.id : null;
 
   useFleetPuzzleSoundEffects(
     operation,
@@ -142,18 +199,42 @@ export function FleetPuzzleTutorial({
     return () => window.clearTimeout(timer);
   }, [progress]);
 
+  useEffect(() => {
+    if (!lingering) {
+      return;
+    }
+    const timer = window.setTimeout(
+      () => setLingerEndedProgress(progress),
+      NEXT_STEP_CUE_DELAY_MS,
+    );
+    return () => window.clearTimeout(timer);
+  }, [progress, lingering]);
+
   const handleClearAnimationComplete = useCallback(() => {
     setProgress(completeTutorial);
   }, []);
 
+  function perform(
+    action: FleetPuzzleTutorialAction,
+  ): FleetPuzzleTutorialProgress {
+    const next = performTutorialAction(fleetPuzzleTutorial, progress, action);
+    if (next === progress) {
+      if (step !== null) {
+        setRecall({ id: nextRecallId.current++, progress });
+      }
+      return progress;
+    }
+    if (next.stepIndex !== progress.stepIndex) {
+      setFinishedStep({ progress: next, previous: progress });
+    }
+    setProgress(next);
+    return next;
+  }
+
   function handleEndStroke(endedStroke: FleetPuzzleStroke): void {
-    const next = performTutorialAction(fleetPuzzleTutorial, progress, {
-      type: "stroke",
-      stroke: endedStroke,
-    });
+    const next = perform({ type: "stroke", stroke: endedStroke });
     const id = nextOperationId.current++;
     setStroke(null);
-    setProgress(next);
     setOperation(
       (current) =>
         createFleetPuzzleStrokeEndOperation(
@@ -166,6 +247,16 @@ export function FleetPuzzleTutorial({
   }
 
   function handleTraceStroke(nextStroke: FleetPuzzleStroke): void {
+    // 手順が受け付けないなぞりは、指を離す前にも塗って見せない。
+    const accepted =
+      performTutorialAction(fleetPuzzleTutorial, progress, {
+        type: "stroke",
+        stroke: nextStroke,
+      }) !== progress;
+    if (!accepted) {
+      setStroke(null);
+      return;
+    }
     const id = nextOperationId.current++;
     setStroke(nextStroke);
     setOperation(
@@ -183,12 +274,8 @@ export function FleetPuzzleTutorial({
   }
 
   function handlePressLine(line: FleetPuzzleLine): void {
-    const next = performTutorialAction(fleetPuzzleTutorial, progress, {
-      type: "fill-line",
-      line,
-    });
+    const next = perform({ type: "fill-line", line });
     const id = nextOperationId.current++;
-    setProgress(next);
     setOperation(
       (current) =>
         createFleetPuzzleLineOperation(id, fleetPuzzleTutorialBoard, {
@@ -204,6 +291,9 @@ export function FleetPuzzleTutorial({
     setOperation(null);
     setSettledProgress(null);
     setHintedProgress(null);
+    setFinishedStep(null);
+    setLingerEndedProgress(null);
+    setRecall(null);
     setProgress(startTutorial(fleetPuzzleTutorial));
   }
 
@@ -222,16 +312,56 @@ export function FleetPuzzleTutorial({
     playStart?.onStart();
   }
 
-  function listCuedCells(): readonly number[] {
-    if (!playing) {
+  /** 手順で置いた、正しいマス。 */
+  function listFittedCells(): readonly number[] {
+    const goal = getTutorialSituation(fleetPuzzleTutorial, shownProgress).step
+      ?.goal;
+    if (!playing || goal === undefined) {
       return [];
     }
-    if (hint !== null) {
-      return [hint.cellIndex];
-    }
-    return step?.goal.type === "place-ships"
-      ? step.goal.cellIndices.filter((cellIndex) => marks[cellIndex] !== "ship")
+    return operation !== null &&
+      "cellIndices" in operation &&
+      goal.type === "decide-cells"
+      ? operation.cellIndices.filter(
+          (cellIndex) =>
+            goal.targetCellIndices.includes(cellIndex) &&
+            marks[cellIndex] === goal.targetMark,
+        )
       : [];
+  }
+
+  function createCellOverlays(): ReadonlyMap<number, ReactNode> {
+    const overlays = new Map<number, ReactNode>();
+    function add(
+      cellIndex: number,
+      kind: FleetPuzzleTutorialCue,
+      id = recallId,
+    ) {
+      overlays.set(cellIndex, renderCue(kind, id, marks[cellIndex] ?? null));
+    }
+    if (!playing) {
+      return overlays;
+    }
+    for (const cellIndex of listFittedCells()) {
+      add(cellIndex, "acknowledgement", operation?.id ?? 0);
+    }
+    const pointed = fixCellIndex ?? correction?.cellIndex ?? hint?.cellIndex;
+    if (pointed !== undefined) {
+      add(pointed, "pointer");
+      return overlays;
+    }
+    if (lingering || step?.goal.type !== "decide-cells") {
+      return overlays;
+    }
+    // 印の付いたマスから選ばせる手順は、指を添えずに自分で選ばせる。
+    const chooses =
+      step.goal.markedCellIndices.length > step.goal.targetCellIndices.length;
+    listFleetPuzzleTutorialStepCells(step, marks).forEach(
+      function addStepCue(cellIndex, order) {
+        add(cellIndex, chooses || order > 0 ? "mark" : "pointer");
+      },
+    );
+    return overlays;
   }
 
   const completed = phase === "solved" || phase === "completed";
@@ -246,9 +376,23 @@ export function FleetPuzzleTutorial({
         shownMarks,
         settledMarks,
       );
-  const cellOverlays: ReadonlyMap<number, ReactNode> = new Map(
-    listCuedCells().map((cellIndex) => [cellIndex, pointer]),
-  );
+  // 数字の意味を伝えるまでは、数字が合った知らせを見せない。
+  const taughtView = earnedRuleIds.includes("clue")
+    ? view
+    : {
+        ...view,
+        lines: view.lines.map((line) => ({
+          ...line,
+          state: "short" as const,
+          fillable: false,
+        })),
+      };
+  const shownView = completed ? view : taughtView;
+  const cellOverlays = createCellOverlays();
+  const cuedLine =
+    playing && !lingering && step?.goal.type === "fill-line"
+      ? step.goal.line
+      : null;
 
   function renderBoard({
     scene,
@@ -256,40 +400,48 @@ export function FleetPuzzleTutorial({
     onSceneEnd,
   }: TutorialStageBoardIntro) {
     return (
-      <div className="flex w-[min(100cqw,100cqh-3.75rem,28rem)] flex-col items-center gap-3">
-        <div className="aspect-square w-full">
-          <FleetPuzzleClearAnimation
-            active={phase === "solved"}
-            stepCount={clearStepCount}
-            onComplete={handleClearAnimationComplete}
+      <div className="w-[min(100cqw,100cqh-3.75rem,28rem)]">
+        <FleetPuzzleClearAnimation
+          active={phase === "solved"}
+          stepCount={clearStepCount}
+          onComplete={handleClearAnimationComplete}
+        >
+          <TutorialCrossFadeIntroScene
+            scene={scene}
+            playing={introPlaying}
+            onSceneEnd={onSceneEnd}
           >
-            <TutorialCrossFadeIntroScene
-              scene={scene}
-              playing={introPlaying}
-              onSceneEnd={onSceneEnd}
-            >
-              {(showsGoal) => (
-                <FleetPuzzleBoard
-                  view={showsGoal ? goalView : view}
-                  operation={showsGoal ? null : operation}
-                  completion={showsGoal || completed ? goalCompletion : null}
-                  interactionDisabled={!playing}
-                  cellOverlays={showsGoal ? undefined : cellOverlays}
-                  clueOverlay={
-                    !showsGoal && playing && step?.goal.type === "fill-line"
-                      ? { line: step.goal.line, overlay: pointer }
-                      : null
-                  }
-                  onTraceStroke={handleTraceStroke}
-                  onEndStroke={handleEndStroke}
-                  onCancelStroke={() => setStroke(null)}
-                  onPressClue={handlePressLine}
+            {(showsGoal) => (
+              <div className="flex flex-col items-center gap-3">
+                <div className="aspect-square w-full">
+                  <FleetPuzzleBoard
+                    view={showsGoal ? goalView : shownView}
+                    operation={showsGoal ? null : operation}
+                    completion={showsGoal || completed ? goalCompletion : null}
+                    interactionDisabled={!playing}
+                    cellOverlays={showsGoal ? undefined : cellOverlays}
+                    clueOverlay={
+                      showsGoal || cuedLine === null
+                        ? null
+                        : {
+                            line: cuedLine,
+                            // 合った数字を読ませるので、数字に重なる指は添えない。
+                            overlay: renderCue("mark", recallId, null),
+                          }
+                    }
+                    onTraceStroke={handleTraceStroke}
+                    onEndStroke={handleEndStroke}
+                    onCancelStroke={() => setStroke(null)}
+                    onPressClue={handlePressLine}
+                  />
+                </div>
+                <FleetPuzzleFleetList
+                  fleet={(showsGoal ? goalView : shownView).fleet}
                 />
-              )}
-            </TutorialCrossFadeIntroScene>
-          </FleetPuzzleClearAnimation>
-        </div>
-        <FleetPuzzleFleetList fleet={view.fleet} />
+              </div>
+            )}
+          </TutorialCrossFadeIntroScene>
+        </FleetPuzzleClearAnimation>
       </div>
     );
   }
@@ -312,10 +464,11 @@ export function FleetPuzzleTutorial({
       intro={fleetPuzzleTutorial.intro}
       recap={fleetPuzzleTutorial.rules.map((rule) => rule.label)}
       message={
+        correction?.message ??
         hint?.message ??
-        getTutorialMessage(fleetPuzzleTutorial, progress, {
+        getTutorialMessage(fleetPuzzleTutorial, shownProgress, {
           entry: finish.entry,
-          violationSettled: settledProgress === progress,
+          violationSettled,
         })
       }
       phase={phase}
@@ -341,3 +494,5 @@ export function FleetPuzzleTutorial({
     />
   );
 }
+
+export const _private = { NEXT_STEP_CUE_DELAY_MS };
