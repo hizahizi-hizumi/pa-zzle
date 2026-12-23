@@ -95,7 +95,7 @@ describe("LineConnectBoard", () => {
     const nameCases = [
       ["丸", "1行1列 丸1"],
       ["選んだ先端", "2行2列 線2 選択中"],
-      ["空いたマス", "3行3列 空き"],
+      ["空いたマス", "3行3列 空いたマス"],
       ["しつけ糸", "3行1列 しつけ糸"],
     ] as const;
 
@@ -169,6 +169,14 @@ describe("LineConnectBoard", () => {
       expect(callbacks.onReleaseSelection).toHaveBeenCalledOnce();
       expect(callbacks.onBeginStroke).not.toHaveBeenCalled();
     });
+  });
+
+  test("キーボードで選んだしつけ糸の端を押すと、指で押したときと同じ操作として伝えること", () => {
+    const element = renderBoard({ drawing: { ...drawing, selectedCell: 7 } });
+    fireEvent.click(getCell(element, "3行2列 しつけ糸 選択中"));
+
+    expect(callbacks.onBeginStroke).toHaveBeenCalledExactlyOnceWith(7);
+    expect(callbacks.onReleaseSelection).not.toHaveBeenCalled();
   });
 
   describe("画面を送れる盤面の場合", () => {

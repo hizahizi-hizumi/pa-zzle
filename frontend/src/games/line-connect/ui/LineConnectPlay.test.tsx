@@ -148,13 +148,13 @@ describe("LineConnectPlay", () => {
         "引いたしつけ糸",
         { id: 1, change: "basted", head: 5 },
         idleDrawing,
-        "しつけ糸の先端は2行3列",
+        "しつけ糸の端は2行3列",
       ],
       [
-        "外したしつけ糸",
+        "消したしつけ糸",
         { id: 1, change: "unbasted", head: null },
         idleDrawing,
-        "しつけ糸を外した",
+        "しつけ糸を消した",
       ],
       [
         "余ったマス",
@@ -168,7 +168,7 @@ describe("LineConnectPlay", () => {
           stroke: null,
           selectedCell: null,
         },
-        "線2がつながった。空きのマスが2残っている",
+        "線2がつながった。空いたマスが2残っている",
       ],
     ] as const;
 

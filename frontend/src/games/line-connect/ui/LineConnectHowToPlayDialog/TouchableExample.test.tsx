@@ -177,7 +177,7 @@ describe("TouchableExample", () => {
       fireEvent.keyDown(terminal, { key: "ArrowRight" });
 
       expect(document.activeElement?.getAttribute("aria-label")).toBe(
-        "1行2列 空き",
+        "1行2列 空いたマス",
       );
     });
   });

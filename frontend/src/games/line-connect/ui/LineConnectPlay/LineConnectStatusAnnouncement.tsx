@@ -34,8 +34,8 @@ function describeNotice(
     case "basted":
     case "unbasted":
       return notice.head === null
-        ? "しつけ糸を外した"
-        : `しつけ糸の先端は${describeLineConnectCellPosition(board, notice.head)}`;
+        ? "しつけ糸を消した"
+        : `しつけ糸の端は${describeLineConnectCellPosition(board, notice.head)}`;
     case "extended":
     case "shortened":
       return `線${notice.line + 1}の先端は${describeLineConnectCellPosition(board, notice.head)}`;
@@ -57,7 +57,7 @@ export function LineConnectStatusAnnouncement({
     }
     const text = describeNotice(board, notice);
     return leftoverCellCount > 0
-      ? `${text}。空きのマスが${leftoverCellCount}残っている`
+      ? `${text}。空いたマスが${leftoverCellCount}残っている`
       : text;
   }
 

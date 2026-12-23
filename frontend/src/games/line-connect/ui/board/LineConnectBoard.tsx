@@ -17,6 +17,7 @@ import {
 } from "@/games/board-finger-trace";
 import { LINE_CONNECT_DISPLAY_NAME } from "@/games/line-connect/display-name";
 import type { LineConnectPlayNotice } from "@/games/line-connect/play/use-line-connect-play";
+import { findLineConnectBastingAt } from "@/games/line-connect/puzzle/basting";
 import {
   getLineConnectCellPosition,
   type LineConnectBoard as LineConnectBoardState,
@@ -261,7 +262,11 @@ export function LineConnectBoard({
   }
 
   function pressCell(cell: number) {
-    if (cell === drawing.selectedCell) {
+    // 選んだしつけ糸は、指とマウスで押したときと同じく、もう一度押すと消す。
+    if (
+      cell === drawing.selectedCell &&
+      findLineConnectBastingAt(drawing.bastings, cell) === null
+    ) {
       onReleaseSelection();
       return;
     }
