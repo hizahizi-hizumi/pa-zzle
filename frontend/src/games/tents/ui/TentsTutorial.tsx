@@ -3,6 +3,7 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 
@@ -16,6 +17,10 @@ import {
 } from "@/components/TutorialOverlay";
 import pictogramSvg from "@/games/tents/assets/pictogram.svg?raw";
 import { TENTS_DISPLAY_NAME } from "@/games/tents/display-name";
+import {
+  createTentsOperation,
+  type TentsOperation,
+} from "@/games/tents/play/use-tents-play";
 import type { TentsPlacements } from "@/games/tents/puzzle/board";
 import { createTentsBoardView } from "@/games/tents/session/session";
 import {
@@ -24,6 +29,7 @@ import {
   tentsTutorial,
   tentsTutorialBoard,
 } from "@/games/tents/tutorial/tutorial";
+import { getTentsClearStepCount } from "@/games/tents/ui/board/clear/clear-steps";
 import { TentsClearAnimation } from "@/games/tents/ui/board/clear/TentsClearAnimation";
 import { STATE_MARK_DELAY_MS } from "@/games/tents/ui/board/state-mark-timing";
 import { TentsBoard } from "@/games/tents/ui/board/TentsBoard";
@@ -55,6 +61,9 @@ const goalBoardView = createTentsBoardView(
   tentsTutorialBoard,
   tentsTutorial.goal(),
 );
+const clearStepCount = getTentsClearStepCount(
+  tentsTutorialBoard.squares.filter((square) => square === "tree").length,
+);
 const recap = tentsTutorial.rules.map(({ label }) => label);
 /** 手を引く手順と、手を離してから解き終えるまでの1段。 */
 const progressStepCount = tentsTutorial.steps.length + 1;
@@ -74,6 +83,10 @@ export function TentsTutorial({
   } | null>(null);
   const [settledViolationProgress, setSettledViolationProgress] =
     useState<TentsTutorialProgress | null>(null);
+  const [operation, setOperation] = useState<TentsOperation | null>(null);
+  // 開き直しても同じ知らせとみなされないよう、もう一度始めても数え直さない。
+  const operationIdRef = useRef(0);
+  const sweepBaseRef = useRef<TentsTutorialProgress | null>(null);
   const { step } = getTutorialSituation(tentsTutorial, progress);
   const { boardState, phase, violated } = progress;
   const playing = phase === "playing";
@@ -99,21 +112,71 @@ export function TentsTutorial({
     setProgress(completeTutorial);
   }, []);
 
+  function recallCue(): void {
+    setRecall((current) => ({
+      progress,
+      id: current?.progress === progress ? current.id + 1 : 0,
+    }));
+  }
+
+  function applyProgress(next: TentsTutorialProgress): void {
+    const changed = next.boardState.some(
+      (placement, cellIndex) => placement !== boardState[cellIndex],
+    );
+    if (changed) {
+      operationIdRef.current += 1;
+      setOperation(
+        createTentsOperation(
+          operationIdRef.current,
+          boardState,
+          next.boardState,
+        ),
+      );
+    }
+    setProgress(next);
+  }
+
   function perform(action: TentsTutorialAction): void {
     const next = performTutorialAction(tentsTutorial, progress, action);
-    if (next !== progress) {
-      setProgress(next);
+    if (next === progress && playing && step !== null) {
+      recallCue();
       return;
     }
-    if (playing && step !== null) {
-      setRecall((current) => ({
-        progress,
-        id: current?.progress === progress ? current.id + 1 : 0,
-      }));
+    applyProgress(next);
+  }
+
+  // 指を戻すと草も戻るよう、なぞっている間はいつもなぞり始める前の盤面から生やし直す。
+  function sweepGrass(cellIndices: readonly number[]): void {
+    const base = sweepBaseRef.current ?? progress;
+    if (sweepBaseRef.current === null) {
+      sweepBaseRef.current = base;
+      if (step !== null) {
+        recallCue();
+      }
     }
+    applyProgress(
+      performTutorialAction(tentsTutorial, base, {
+        type: "sweep",
+        cellIndices,
+      }),
+    );
+  }
+
+  function endSweep(): void {
+    sweepBaseRef.current = null;
+  }
+
+  function cancelSweep(): void {
+    if (sweepBaseRef.current) {
+      setProgress(sweepBaseRef.current);
+      setOperation(null);
+    }
+    endSweep();
   }
 
   function restart(): void {
+    sweepBaseRef.current = null;
+    setOperation(null);
     setRecall(null);
     setSettledViolationProgress(null);
     setProgress(startTutorial(tentsTutorial));
@@ -174,6 +237,7 @@ export function TentsTutorial({
       <div className="aspect-square w-[min(100cqw,100cqh,28rem)]">
         <TentsClearAnimation
           active={phase === "solved"}
+          stepCount={clearStepCount}
           onComplete={handleClearAnimationComplete}
         >
           <TutorialCrossFadeIntroScene
@@ -184,6 +248,7 @@ export function TentsTutorial({
             {(showsGoal) => (
               <TentsBoard
                 board={showsGoal ? goalBoardView : boardView}
+                operation={showsGoal ? null : operation}
                 completed={showsGoal || finished}
                 interactionDisabled={!playing}
                 cellOverlays={showsGoal ? undefined : cellOverlays}
@@ -193,6 +258,9 @@ export function TentsTutorial({
                 onPlaceCell={(cellIndex, placement) =>
                   perform({ type: "place", cellIndex, placement })
                 }
+                onSweepGrass={sweepGrass}
+                onSweepEnd={endSweep}
+                onSweepCancel={cancelSweep}
               />
             )}
           </TutorialCrossFadeIntroScene>

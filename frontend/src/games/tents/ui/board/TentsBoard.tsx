@@ -1,45 +1,70 @@
 import {
   type CSSProperties,
   type KeyboardEvent as ReactKeyboardEvent,
+  type MouseEvent as ReactMouseEvent,
   type ReactNode,
+  type PointerEvent as ReactPointerEvent,
   useCallback,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
 } from "react";
 
-import { useTouchTap } from "@/components/touch-tap";
+import { useCellSecondaryClick } from "@/components/cell-secondary-click";
 import { TENTS_DISPLAY_NAME } from "@/games/tents/display-name";
+import type { TentsOperation } from "@/games/tents/play/use-tents-play";
 import {
   getTentsCellPosition,
   type TentsPlacement,
 } from "@/games/tents/puzzle/board";
 import type { TentsCycleDirection } from "@/games/tents/puzzle/transitions";
 import type { TentsBoardView } from "@/games/tents/session/session";
+import { animateOperation } from "@/games/tents/ui/board/animate-operation";
 import {
   getTentsBoardSpan,
   getTentsGridTemplate,
+  type TentsBoardPoint,
+  toTentsGridPoint,
 } from "@/games/tents/ui/board/board-geometry";
-import { listTentsClearSteps } from "@/games/tents/ui/board/clear/clear-steps";
+import { listTentsClearLights } from "@/games/tents/ui/board/clear/clear-steps";
+import { getClearLightOffsetMs } from "@/games/tents/ui/board/clear/clear-timing";
+import {
+  type FingerPress,
+  findTappedCell,
+  listSweptCells,
+  moveFingerPress,
+  startFingerPress,
+} from "@/games/tents/ui/board/finger-sweep";
 import {
   type TentsArrowKeyMove,
   tentsArrowKeys,
   tentsPlacementKeys,
 } from "@/games/tents/ui/board/keyboard-input";
-import { TentsCell } from "@/games/tents/ui/board/TentsBoard/TentsCell";
+import {
+  TENTS_CELL_INDEX_ATTRIBUTE,
+  TentsCell,
+} from "@/games/tents/ui/board/TentsBoard/TentsCell";
 import { TentsLineNumber } from "@/games/tents/ui/board/TentsBoard/TentsLineNumber";
-import { TentsPairLines } from "@/games/tents/ui/board/TentsBoard/TentsPairLines";
+import { TentsNightLights } from "@/games/tents/ui/board/TentsBoard/TentsNightLights";
 import { campColorStyle } from "@/games/tents/ui/camp-colors";
 
 type TentsBoardProps = {
   board: TentsBoardView;
+  operation?: TentsOperation | null;
   interactionDisabled: boolean;
   completed?: boolean;
   /** キーはマスの番号。 */
   cellOverlays?: ReadonlyMap<number, ReactNode>;
   onCycleCell: (cellIndex: number, direction: TentsCycleDirection) => void;
   onPlaceCell: (cellIndex: number, placement: TentsPlacement) => void;
+  /** なぞりの間、始めのマスから今の指の位置までのマスを渡し直す。 */
+  onSweepGrass: (sweptCellIndices: readonly number[]) => void;
+  onSweepEnd: () => void;
+  onSweepCancel: () => void;
 };
+
+type ActivePress = { pointerId: number; press: FingerPress };
 
 const placementByInputKey: ReadonlyMap<string, TentsPlacement> = new Map(
   tentsPlacementKeys.map(({ key, placement }) => [key, placement]),
@@ -49,29 +74,54 @@ const offsetByArrowKey: ReadonlyMap<string, TentsArrowKeyMove> = new Map(
   tentsArrowKeys.map((move) => [move.key, move]),
 );
 
+function findCellIndex(target: EventTarget): number | null {
+  const cell =
+    target instanceof Element
+      ? target.closest(`[${TENTS_CELL_INDEX_ATTRIBUTE}]`)
+      : null;
+  return cell ? Number(cell.getAttribute(TENTS_CELL_INDEX_ATTRIBUTE)) : null;
+}
+
 function hasModifierKey(event: ReactKeyboardEvent): boolean {
   return event.altKey || event.ctrlKey || event.metaKey || event.shiftKey;
 }
 
 export function TentsBoard({
   board,
+  operation = null,
   interactionDisabled,
   completed = false,
   cellOverlays,
   onCycleCell,
   onPlaceCell,
+  onSweepGrass,
+  onSweepEnd,
+  onSweepCancel,
 }: TentsBoardProps) {
   const { size, cells, rows, columns } = board;
   const [focusableCellIndex, setFocusableCellIndex] = useState(0);
   const cellElementRefs = useRef(new Map<number, HTMLButtonElement>());
-  const { getTapHandlers } = useTouchTap();
-  const clearSteps = useMemo(
-    () => (completed ? listTentsClearSteps(board) : []),
+  const activePressRef = useRef<ActivePress | null>(null);
+  const secondaryClick = useCellSecondaryClick();
+  const clearLights = useMemo(
+    () => (completed ? listTentsClearLights(board) : []),
     [completed, board],
   );
-  const clearStepByTent = new Map(
-    clearSteps.map(({ tentIndex, step }) => [tentIndex, step]),
+  const lanternDelayByTent = new Map(
+    clearLights.map((light) => [light.tentIndex, getClearLightOffsetMs(light)]),
   );
+
+  // 動きを流し終えた操作。読み込み直した直後に復元した操作と、操作の無い描き直しでは流さない。
+  const animatedOperationIdRef = useRef(operation?.id ?? null);
+  useLayoutEffect(() => {
+    if (!operation || animatedOperationIdRef.current === operation.id) {
+      return;
+    }
+    animatedOperationIdRef.current = operation.id;
+    animateOperation(operation, (cellIndex) =>
+      cellElementRefs.current.get(cellIndex),
+    );
+  }, [operation]);
 
   const handleCellElementChange = useCallback(
     (cellIndex: number, element: HTMLButtonElement | null) => {
@@ -84,10 +134,96 @@ export function TentsBoard({
     [],
   );
 
-  const cycleBackward = useCallback(
-    (cellIndex: number) => onCycleCell(cellIndex, "backward"),
+  const cycleForward = useCallback(
+    (cellIndex: number) => onCycleCell(cellIndex, "forward"),
     [onCycleCell],
   );
+
+  function toGridPoint(event: ReactPointerEvent<HTMLElement>): TentsBoardPoint {
+    return toTentsGridPoint(
+      size,
+      event.currentTarget.getBoundingClientRect(),
+      event,
+    );
+  }
+
+  function handlePointerDown(event: ReactPointerEvent<HTMLElement>): void {
+    secondaryClick.handlePointerDown(event);
+    const isMainButton = event.pointerType !== "mouse" || event.button === 0;
+    if (
+      interactionDisabled ||
+      !event.isPrimary ||
+      !isMainButton ||
+      activePressRef.current
+    ) {
+      return;
+    }
+    // 指が盤面の外へ出ても、なぞりを追い続ける。
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+    activePressRef.current = {
+      pointerId: event.pointerId,
+      press: startFingerPress(size, toGridPoint(event)),
+    };
+  }
+
+  function handlePointerMove(event: ReactPointerEvent<HTMLElement>): void {
+    const active = activePressRef.current;
+    if (active?.pointerId !== event.pointerId) {
+      return;
+    }
+    const press = moveFingerPress(size, active.press, toGridPoint(event));
+    if (press !== active.press) {
+      activePressRef.current = { ...active, press };
+      onSweepGrass(listSweptCells(size, press));
+    }
+  }
+
+  function handlePointerUp(event: ReactPointerEvent<HTMLElement>): void {
+    // 動かした知らせの無いまま離した所まで飛ぶ速いなぞりを、取りこぼさない。
+    handlePointerMove(event);
+    const active = activePressRef.current;
+    if (active?.pointerId !== event.pointerId) {
+      return;
+    }
+    activePressRef.current = null;
+    if (active.press.axis !== null) {
+      onSweepEnd();
+      return;
+    }
+    const tappedCell = findTappedCell(size, active.press);
+    if (tappedCell !== null && cells[tappedCell]?.square === "ground") {
+      onCycleCell(tappedCell, "forward");
+    }
+  }
+
+  function cancelPress(): void {
+    const active = activePressRef.current;
+    activePressRef.current = null;
+    if (active && active.press.axis !== null) {
+      onSweepCancel();
+    }
+  }
+
+  function handlePointerCancel(event: ReactPointerEvent<HTMLElement>): void {
+    if (activePressRef.current?.pointerId === event.pointerId) {
+      cancelPress();
+    }
+  }
+
+  function handleContextMenu(event: ReactMouseEvent<HTMLElement>): void {
+    const cellIndex = findCellIndex(event.target);
+    secondaryClick.handleContextMenu(event, () => {
+      // macOS の Ctrl＋クリックは、主ボタンを押した扱いのまま右クリックになる。
+      cancelPress();
+      if (
+        !interactionDisabled &&
+        cellIndex !== null &&
+        cells[cellIndex]?.square === "ground"
+      ) {
+        onCycleCell(cellIndex, "backward");
+      }
+    });
+  }
 
   function moveFocus({ rowOffset, columnOffset }: TentsArrowKeyMove): void {
     const { row, column } = getTentsCellPosition(size, focusableCellIndex);
@@ -128,7 +264,8 @@ export function TentsBoard({
         role="group"
         aria-label={`${TENTS_DISPLAY_NAME}盤面`}
         data-completed={completed || undefined}
-        className="relative grid size-full"
+        // 盤面をなぞる間に、ページを送ったり、文字を選んだり、長押しのメニューを出したりさせない。
+        className="relative isolate grid size-full touch-none select-none [-webkit-touch-callout:none]"
         style={
           {
             ...campColorStyle,
@@ -137,6 +274,12 @@ export function TentsBoard({
             "--tents-cell-size": `calc(100cqw / ${getTentsBoardSpan(size)})`,
           } as CSSProperties
         }
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerUp}
+        onPointerCancel={handlePointerCancel}
+        onLostPointerCapture={handlePointerCancel}
+        onContextMenu={handleContextMenu}
         onKeyDown={handleKeyDown}
       >
         {lineNumbers.map(({ axis, line, view }) => (
@@ -157,25 +300,22 @@ export function TentsBoard({
               column={column}
               cellIndex={cellIndex}
               view={view}
-              tentClearStep={clearStepByTent.get(cellIndex) ?? null}
+              lanternDelayMs={lanternDelayByTent.get(cellIndex) ?? null}
               disabled={interactionDisabled}
               focusable={cellIndex === focusableCellIndex}
               overlay={cellOverlays?.get(cellIndex)}
-              tapHandlers={getTapHandlers(() =>
-                onCycleCell(cellIndex, "forward"),
-              )}
               onElementChange={handleCellElementChange}
-              onCycleBackward={cycleBackward}
+              onKeyPress={cycleForward}
               onFocus={setFocusableCellIndex}
             />
           );
         })}
         <span
           aria-hidden="true"
-          className="pointer-events-none relative border-2 border-(--camp-frame)"
+          className="pointer-events-none z-1 border-2 border-(--camp-frame)"
           style={{ gridRow: "2 / -1", gridColumn: "2 / -1" }}
         />
-        {completed && <TentsPairLines size={size} steps={clearSteps} />}
+        {completed && <TentsNightLights size={size} lights={clearLights} />}
       </div>
     </div>
   );

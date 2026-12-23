@@ -24,7 +24,10 @@ import type {
 } from "@/games/tents/problem/problem";
 import type { TentsPooledProblem } from "@/games/tents/problem/problem-pool";
 import { selectTentsProblemForDifficulty } from "@/games/tents/problem-selection";
-import type { TentsPlacement } from "@/games/tents/puzzle/board";
+import type {
+  TentsPlacement,
+  TentsPlacements,
+} from "@/games/tents/puzzle/board";
 import type { TentsCycleDirection } from "@/games/tents/puzzle/transitions";
 import {
   calculateTentsPlayScore,
@@ -41,6 +44,7 @@ import {
   getTentsSessionResult,
   placeTentsSessionCell,
   restartTentsSession,
+  sweepTentsSessionGrass,
   type TentsBoardView,
   type TentsSession,
   type TentsSessionResult,
@@ -51,7 +55,8 @@ import {
 export type TentsOperation = {
   id: number;
   type: "tent-pitched" | "grass-grown" | "emptied";
-  cellIndex: number;
+  /** なぞりでは、1回の知らせで2つ以上のマスが変わることがある。 */
+  cellIndices: readonly number[];
 };
 
 export type TentsResult = TentsSessionResult & {
@@ -88,6 +93,10 @@ export type TentsPlay = GamePlay<
     operation: TentsOperation | null;
     cycleCell: (cellIndex: number, direction: TentsCycleDirection) => void;
     placeCell: (cellIndex: number, placement: TentsPlacement) => void;
+    /** なぞりの間、始めのマスから今の指の位置までのマスを渡し直す。 */
+    sweepGrass: (sweptCellIndices: readonly number[]) => void;
+    endSweep: () => void;
+    cancelSweep: () => void;
   };
 
 type TentsPlayState = {
@@ -96,20 +105,32 @@ type TentsPlayState = {
   session: TentsSession;
   progress: GameProgress;
   operation: TentsOperation | null;
+  /** なぞっている間の、なぞり始める前の状態。指を戻すと草も戻るよう、いつもここから生やし直す。 */
+  sweepBase: TentsSession | null;
 };
 
-const operationTypeByPlacement = {
-  tent: "tent-pitched",
-  grass: "grass-grown",
-} as const satisfies Record<
-  Exclude<TentsPlacement, null>,
-  TentsOperation["type"]
->;
-
-function getTentsOperationType(
-  placement: TentsPlacement,
-): TentsOperation["type"] {
-  return placement === null ? "emptied" : operationTypeByPlacement[placement];
+/** 1回の操作の前後の置き方の違いから、起きたことを知らせる。 */
+export function createTentsOperation(
+  id: number,
+  before: TentsPlacements,
+  after: TentsPlacements,
+): TentsOperation {
+  const changedCellIndices = after.flatMap((placement, cellIndex) =>
+    placement === before[cellIndex] ? [] : [cellIndex],
+  );
+  function listChangedTo(placement: TentsPlacement) {
+    return changedCellIndices.filter(
+      (cellIndex) => after[cellIndex] === placement,
+    );
+  }
+  const pitched = listChangedTo("tent");
+  if (pitched.length > 0) {
+    return { id, type: "tent-pitched", cellIndices: pitched };
+  }
+  const grown = listChangedTo("grass");
+  return grown.length > 0
+    ? { id, type: "grass-grown", cellIndices: grown }
+    : { id, type: "emptied", cellIndices: changedCellIndices };
 }
 
 function createPlayState(
@@ -122,12 +143,12 @@ function createPlayState(
     session: createTentsSession(problem, startedAt),
     progress: "playing",
     operation: null,
+    sweepBase: null,
   };
 }
 
-function applyCellOperation(
+function applyBoardOperation(
   state: TentsPlayState,
-  cellIndex: number,
   operationId: number,
   operate: (session: TentsSession) => TentsSession,
 ): TentsPlayState {
@@ -136,18 +157,48 @@ function applyCellOperation(
   }
 
   const next = applyPlaySession(state, operate(state.session));
-  if (next === state) {
-    return state;
-  }
-  const placement = next.session.puzzleState[cellIndex] ?? null;
-  return {
-    ...next,
-    operation: {
-      id: operationId,
-      type: getTentsOperationType(placement),
-      cellIndex,
-    },
-  };
+  return next === state
+    ? state
+    : {
+        ...next,
+        operation: createTentsOperation(
+          operationId,
+          state.session.puzzleState,
+          next.session.puzzleState,
+        ),
+        sweepBase: null,
+      };
+}
+
+function applySweep(
+  state: TentsPlayState,
+  sweptCellIndices: readonly number[],
+  operationId: number,
+): TentsPlayState {
+  const sweepBase = state.sweepBase ?? state.session;
+  const next = applyBoardOperation(state, operationId, (session) => {
+    const swept = sweepTentsSessionGrass(sweepBase, sweptCellIndices);
+    const unchanged = swept.puzzleState.every(
+      (placement, cellIndex) => placement === session.puzzleState[cellIndex],
+    );
+    return unchanged ? session : swept;
+  });
+  return next === state ? state : { ...next, sweepBase };
+}
+
+function endSweepState(state: TentsPlayState): TentsPlayState {
+  return state.sweepBase === null ? state : { ...state, sweepBase: null };
+}
+
+function cancelSweepState(state: TentsPlayState): TentsPlayState {
+  return state.sweepBase === null
+    ? state
+    : {
+        ...state,
+        session: state.sweepBase,
+        operation: null,
+        sweepBase: null,
+      };
 }
 
 function selectProblem(
@@ -164,7 +215,9 @@ function clearOperationIfChanged(
   current: TentsPlayState,
   next: TentsPlayState,
 ): TentsPlayState {
-  return next === current ? current : { ...next, operation: null };
+  return next === current
+    ? current
+    : { ...next, operation: null, sweepBase: null };
 }
 
 export function useTentsPlay(
@@ -183,7 +236,9 @@ export function useTentsPlay(
     ),
   );
   useEffect(
-    () => savePlayState("tents", playProblemId, play),
+    () =>
+      // なぞりの途中で開き直したら、その後のなぞりが前の草を消さないよう、生えた所までで終わったことにする。
+      savePlayState("tents", playProblemId, { ...play, sweepBase: null }),
     [playProblemId, play],
   );
   const { session, progress, problemIdentity, workload } = play;
@@ -195,7 +250,7 @@ export function useTentsPlay(
       const operatedAt = Date.now();
       const operationId = nextOperationId.current++;
       setPlay((current) =>
-        applyCellOperation(current, cellIndex, operationId, (session) =>
+        applyBoardOperation(current, operationId, (session) =>
           cycleTentsSessionCell(session, cellIndex, direction, operatedAt),
         ),
       );
@@ -208,13 +263,22 @@ export function useTentsPlay(
       const operatedAt = Date.now();
       const operationId = nextOperationId.current++;
       setPlay((current) =>
-        applyCellOperation(current, cellIndex, operationId, (session) =>
+        applyBoardOperation(current, operationId, (session) =>
           placeTentsSessionCell(session, cellIndex, placement, operatedAt),
         ),
       );
     },
     [],
   );
+
+  const sweepGrass = useCallback((sweptCellIndices: readonly number[]) => {
+    const operationId = nextOperationId.current++;
+    setPlay((current) => applySweep(current, sweptCellIndices, operationId));
+  }, []);
+
+  const endSweep = useCallback(() => setPlay(endSweepState), []);
+
+  const cancelSweep = useCallback(() => setPlay(cancelSweepState), []);
 
   const undo = useCallback(() => {
     setPlay((current) =>
@@ -242,6 +306,7 @@ export function useTentsPlay(
         createTentsSession(current.session.problem, startedAt),
       ),
       operation: null,
+      sweepBase: null,
     }));
   }, []);
 
@@ -282,6 +347,9 @@ export function useTentsPlay(
     canRestart: canRestartTentsSession(session),
     cycleCell,
     placeCell,
+    sweepGrass,
+    endSweep,
+    cancelSweep,
     undo,
     restart,
     replay,

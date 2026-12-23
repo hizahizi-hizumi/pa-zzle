@@ -63,10 +63,14 @@ export function PlayableTents({ difficulty, problemId }: PlayableTentsProps) {
       <TentsPlay
         {...screenProps}
         board={play.board}
+        operation={play.operation}
         removedTentCount={play.removedTentCount}
         canUndo={play.canUndo}
         onCycleCell={play.cycleCell}
         onPlaceCell={play.placeCell}
+        onSweepGrass={play.sweepGrass}
+        onSweepEnd={play.endSweep}
+        onSweepCancel={play.cancelSweep}
         onUndo={play.undo}
         canRestart={play.canRestart}
         onRestart={play.restart}

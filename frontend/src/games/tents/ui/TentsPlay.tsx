@@ -7,10 +7,14 @@ import type {
 } from "@/games/play";
 import type { TentsDifficulty } from "@/games/tents/difficulty";
 import { TENTS_DISPLAY_NAME } from "@/games/tents/display-name";
-import type { TentsResult } from "@/games/tents/play/use-tents-play";
+import type {
+  TentsOperation,
+  TentsResult,
+} from "@/games/tents/play/use-tents-play";
 import type { TentsPlacement } from "@/games/tents/puzzle/board";
 import type { TentsCycleDirection } from "@/games/tents/puzzle/transitions";
 import type { TentsBoardView } from "@/games/tents/session/session";
+import { getTentsClearStepCount } from "@/games/tents/ui/board/clear/clear-steps";
 import { TentsClearAnimation } from "@/games/tents/ui/board/clear/TentsClearAnimation";
 import { TentsBoard } from "@/games/tents/ui/board/TentsBoard";
 import { TentsResultScreen } from "@/games/tents/ui/result/TentsResultScreen";
@@ -21,9 +25,13 @@ type TentsPlayProps = GamePlayScreenProps<TentsDifficulty, TentsResult> &
   RestartableGamePlayScreenProps &
   UndoableGamePlayScreenProps & {
     board: TentsBoardView;
+    operation: TentsOperation | null;
     removedTentCount: number;
     onCycleCell: (cellIndex: number, direction: TentsCycleDirection) => void;
     onPlaceCell: (cellIndex: number, placement: TentsPlacement) => void;
+    onSweepGrass: (sweptCellIndices: readonly number[]) => void;
+    onSweepEnd: () => void;
+    onSweepCancel: () => void;
   };
 
 export function TentsPlay({
@@ -33,10 +41,14 @@ export function TentsPlay({
   result,
   recordFeedback,
   board,
+  operation,
   removedTentCount,
   canUndo,
   onCycleCell,
   onPlaceCell,
+  onSweepGrass,
+  onSweepEnd,
+  onSweepCancel,
   onUndo,
   canRestart,
   onRestart,
@@ -49,6 +61,10 @@ export function TentsPlay({
   onOpenDiagnostics,
   renderSettingsDialog,
 }: TentsPlayProps) {
+  const clearStepCount = getTentsClearStepCount(
+    board.cells.filter(({ square }) => square === "tree").length,
+  );
+
   return (
     <GamePlayFrame
       progress={progress}
@@ -88,14 +104,19 @@ export function TentsPlay({
         <div className="aspect-square w-[min(100cqw,100cqh,42rem)]">
           <TentsClearAnimation
             active={progress === "clearing"}
+            stepCount={clearStepCount}
             onComplete={onClearAnimationComplete}
           >
             <TentsBoard
               board={board}
+              operation={operation}
               completed={progress !== "playing"}
               interactionDisabled={progress !== "playing"}
               onCycleCell={onCycleCell}
               onPlaceCell={onPlaceCell}
+              onSweepGrass={onSweepGrass}
+              onSweepEnd={onSweepEnd}
+              onSweepCancel={onSweepCancel}
             />
           </TentsClearAnimation>
         </div>

@@ -98,7 +98,7 @@ describe("useTentsPlay", () => {
 
       expect(operation).toMatchObject({
         type: "tent-pitched",
-        cellIndex: groundCell,
+        cellIndices: [groundCell],
       });
       expect(board.cells[groundCell]?.placement).toBe("tent");
     });
@@ -109,7 +109,7 @@ describe("useTentsPlay", () => {
 
       expect(operation).toMatchObject({
         type: "grass-grown",
-        cellIndex: groundCell,
+        cellIndices: [groundCell],
       });
     });
 
@@ -118,6 +118,74 @@ describe("useTentsPlay", () => {
       const { operation, canUndo } = result.current;
 
       expect(operation).toBeNull();
+      expect(canUndo).toBe(false);
+    });
+  });
+
+  describe("1行目を右へなぞっている場合", () => {
+    /** 1行目は ATAT... で、木は 1 と 3。 */
+    const grownRow = ["grass", null, "grass", null, "grass", null, null];
+    const emptyRow = Array(7).fill(null);
+    let result: HookResult;
+
+    function listTopRow() {
+      return result.current.board.cells
+        .slice(0, 7)
+        .map(({ placement }) => placement);
+    }
+
+    beforeEach(() => {
+      result = renderRestoredPlay(
+        initial,
+        createTentsSession(initial.problem, startedAt),
+      );
+      act(() => result.current.sweepGrass([0, 1, 2]));
+      act(() => result.current.sweepGrass([0, 1, 2, 3, 4]));
+    });
+
+    test("木を通り抜けて空き地だけを草にし、新しく生えたマスを知らせること", () => {
+      const { operation } = result.current;
+
+      expect(listTopRow()).toEqual(grownRow);
+      expect(operation).toMatchObject({
+        type: "grass-grown",
+        cellIndices: [4],
+      });
+    });
+
+    test("指を戻すと、戻った分の草を消して知らせること", () => {
+      act(() => result.current.sweepGrass([0, 1]));
+      const { operation } = result.current;
+
+      expect(listTopRow()).toEqual(["grass", ...emptyRow.slice(1)]);
+      expect(operation).toMatchObject({
+        type: "emptied",
+        cellIndices: [2, 4],
+      });
+    });
+
+    test("離した後、待った1回で全部戻ること", () => {
+      act(() => result.current.endSweep());
+      act(() => result.current.undo());
+      const { canUndo } = result.current;
+
+      expect(listTopRow()).toEqual(emptyRow);
+      expect(canUndo).toBe(false);
+    });
+
+    test("離した後の次のなぞりで、前の草を残すこと", () => {
+      act(() => result.current.endSweep());
+      act(() => result.current.sweepGrass([6]));
+
+      expect(listTopRow()).toEqual([...grownRow.slice(0, 6), "grass"]);
+    });
+
+    test("取り消すと、なぞる前の盤面へ待ったを数えずに戻すこと", () => {
+      act(() => result.current.cancelSweep());
+      const { session, canUndo } = result.current;
+
+      expect(listTopRow()).toEqual(emptyRow);
+      expect(session.undoCount).toBe(0);
       expect(canUndo).toBe(false);
     });
   });
@@ -132,7 +200,7 @@ describe("useTentsPlay", () => {
     const pitched: TentsOperation = {
       id: 0,
       type: "tent-pitched",
-      cellIndex: groundCell,
+      cellIndices: [groundCell],
     };
     let result: HookResult;
 

@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 
-const campColors = {
+export const campColors = {
   meadow: "#dde8c4",
   soil: "#f4ebd6",
   "soil-line": "#d2c4a0",
@@ -12,14 +12,14 @@ const campColors = {
   canopy: "#2c7443",
   "canopy-light": "#4b975b",
   trunk: "#76502f",
-  tent: "#f0822a",
+  tent: "#f58a2c",
   "tent-shade": "#c85c14",
   "tent-door": "#6a300f",
   lantern: "#ffe07a",
   violated: "#d8262f",
   "violated-shade": "#a3151d",
-  press: "rgb(67 55 31 / 0.14)",
-  dusk: "rgb(30 44 84 / 0.62)",
+  press: "rgb(67 55 31 / 0.17)",
+  dusk: "#26335c",
   pair: "#fff2c2",
 } as const;
 

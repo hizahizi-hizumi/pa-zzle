@@ -1,7 +1,7 @@
 type TentIconProps = {
   tone: "normal" | "violated";
   /** 渡すと、クリアでともる灯りを重ねる。 */
-  lanternClearStep?: number | null;
+  lanternDelayMs?: number | null;
 };
 
 const toneClassNames = {
@@ -17,7 +17,7 @@ const toneClassNames = {
 
 const doorPath = "M50 36 66 82H34Z";
 
-export function TentIcon({ tone, lanternClearStep = null }: TentIconProps) {
+export function TentIcon({ tone, lanternDelayMs = null }: TentIconProps) {
   const { cloth, shade } = toneClassNames[tone];
   return (
     <svg viewBox="0 0 100 100" aria-hidden="true" className="size-full">
@@ -30,11 +30,11 @@ export function TentIcon({ tone, lanternClearStep = null }: TentIconProps) {
       <path d="M50 18 92 82H8Z" className={cloth} />
       <path d="M50 18 92 82H66L50 36Z" className={shade} />
       <path d={doorPath} className="fill-(--camp-tent-door)" />
-      {lanternClearStep !== null && (
+      {lanternDelayMs !== null && (
         <path
           d={doorPath}
           data-clear-part="lantern"
-          data-clear-step={lanternClearStep}
+          data-clear-delay={lanternDelayMs}
           className="fill-(--camp-lantern) opacity-0 in-data-completed:opacity-100"
         />
       )}

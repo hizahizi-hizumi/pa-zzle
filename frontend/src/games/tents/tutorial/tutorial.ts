@@ -11,6 +11,7 @@ import {
 } from "@/games/tents/puzzle/rules";
 import {
   getNextTentsPlacement,
+  growTentsGrass,
   placeTentsPlacement,
   type TentsCycleDirection,
 } from "@/games/tents/puzzle/transitions";
@@ -26,7 +27,8 @@ export type TentsTutorialRuleId = "pair" | "spacing" | "count";
 
 export type TentsTutorialAction =
   | { type: "cycle"; cellIndex: number; direction: TentsCycleDirection }
-  | { type: "place"; cellIndex: number; placement: TentsPlacement };
+  | { type: "place"; cellIndex: number; placement: TentsPlacement }
+  | { type: "sweep"; cellIndices: readonly number[] };
 
 export type TentsTutorialStep = TutorialStep<TentsTutorialRuleId> & {
   targetCellIndex: number;
@@ -98,7 +100,7 @@ const steps: readonly TentsTutorialStep[] = [
 
 function getActionPlacement(
   placements: TentsPlacements,
-  action: TentsTutorialAction,
+  action: Exclude<TentsTutorialAction, { type: "sweep" }>,
 ): TentsPlacement {
   return action.type === "place"
     ? action.placement
@@ -113,13 +115,17 @@ function perform(
   state: TentsPlacements,
   action: TentsTutorialAction,
 ): TentsTutorialMove {
-  const { cellIndex } = action;
-  const placement = getActionPlacement(state, action);
-  const next = placeTentsPlacement(board, state, cellIndex, placement);
-  const offStep =
-    step !== null &&
-    (cellIndex !== step.targetCellIndex || placement !== "tent");
-  if (next === state || offStep) {
+  const next =
+    action.type === "sweep"
+      ? growTentsGrass(board, state, action.cellIndices)
+      : placeTentsPlacement(
+          board,
+          state,
+          action.cellIndex,
+          getActionPlacement(state, action),
+        );
+  const fitsStep = step === null || next[step.targetCellIndex] === "tent";
+  if (next === state || !fitsStep) {
     return { state, outcome: "ignored" };
   }
   if (step !== null) {

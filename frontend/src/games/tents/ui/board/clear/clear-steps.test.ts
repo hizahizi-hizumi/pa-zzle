@@ -1,16 +1,44 @@
 import { parseTentsSolvedLayout } from "@/games/tents/puzzle/board";
 import { createTentsBoardView } from "@/games/tents/session/session";
-import { listTentsClearSteps } from "@/games/tents/ui/board/clear/clear-steps";
+import {
+  getTentsClearStepCount,
+  listTentsClearLights,
+} from "@/games/tents/ui/board/clear/clear-steps";
 
-describe("listTentsClearSteps", () => {
-  const { board, solution } = parseTentsSolvedLayout(["TA.", "...", "AT."]);
+describe("getTentsClearStepCount", () => {
+  const cases = [
+    [2, 2],
+    [6, 3],
+    [16, 4],
+    [21, 5],
+    [30, 5],
+  ] as const;
 
-  test("組になる木を添えて、テントを上の行から順に並べること", () => {
-    const steps = listTentsClearSteps(createTentsBoardView(board, solution));
+  test.each(cases)("%s 張りを %s 段に分けること", (tentCount, expected) => {
+    const result = getTentsClearStepCount(tentCount);
 
-    expect(steps).toEqual([
-      { treeIndex: 0, tentIndex: 1, step: 0 },
-      { treeIndex: 7, tentIndex: 6, step: 1 },
+    expect(result).toBe(expected);
+  });
+});
+
+describe("listTentsClearLights", () => {
+  const { board, solution } = parseTentsSolvedLayout([
+    "TA.AT",
+    ".....",
+    "AT..T",
+    "..ATA",
+    ".....",
+  ]);
+
+  test("組になる木を添えて、テントを上の行から並べ、段と段の中の順を付けること", () => {
+    const lights = listTentsClearLights(createTentsBoardView(board, solution));
+
+    expect(lights).toEqual([
+      { treeIndex: 0, tentIndex: 1, step: 0, orderInStep: 0 },
+      { treeIndex: 4, tentIndex: 3, step: 0, orderInStep: 1 },
+      { treeIndex: 11, tentIndex: 10, step: 1, orderInStep: 0 },
+      { treeIndex: 18, tentIndex: 17, step: 1, orderInStep: 1 },
+      { treeIndex: 14, tentIndex: 19, step: 2, orderInStep: 0 },
     ]);
   });
 });

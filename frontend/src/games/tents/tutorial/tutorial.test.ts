@@ -56,6 +56,7 @@ describe("手順のある間の操作", () => {
       "印のマスを草にする",
       { type: "cycle", cellIndex: stepTargets[0] ?? 0, direction: "backward" },
     ],
+    ["印のマスを通ってなぞる", { type: "sweep", cellIndices: [13, 14] }],
   ];
 
   test("印のマスにテントを張ると次の手順へ進み、最後の手順で手を離すこと", () => {
@@ -79,6 +80,15 @@ describe("手を離した後の操作", () => {
     const result = press(freePlay, freeTargets);
 
     expect(result.phase).toBe("solved");
+  });
+
+  test("なぞった空き地を草にし、テントを残すこと", () => {
+    const { boardState } = performTutorialAction(tentsTutorial, freePlay, {
+      type: "sweep",
+      cellIndices: [12, 13, 14],
+    });
+
+    expect([boardState[12], boardState[14]]).toEqual(["grass", "tent"]);
   });
 
   test("張ったテントを草にすると、違反が消えて続けられること", () => {

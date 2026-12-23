@@ -42,6 +42,9 @@ describe("TentsPlay", () => {
   const callbacks = {
     onCycleCell: vi.fn(),
     onPlaceCell: vi.fn(),
+    onSweepGrass: vi.fn(),
+    onSweepEnd: vi.fn(),
+    onSweepCancel: vi.fn(),
     onUndo: vi.fn(),
     onRestart: vi.fn(),
     onReplay: vi.fn(),
@@ -62,6 +65,7 @@ describe("TentsPlay", () => {
       <TentsPlay
         difficulty="1"
         board={boardView}
+        operation={null}
         progress={progress}
         removedTentCount={3}
         canUndo

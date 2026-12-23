@@ -1,61 +1,98 @@
 import { type ReactNode, useLayoutEffect, useRef } from "react";
 
+import {
+  DUSK_DURATION_MS,
+  EMBER_DURATION_MS,
+  getClearFinishOffsetMs,
+  LIGHT_DURATION_MS,
+  LIGHT_PEAK_OFFSET,
+} from "@/games/tents/ui/board/clear/clear-timing";
 import { MOTION_EASING, playAnimations } from "@/lib/motion";
 
 type TentsClearAnimationProps = {
   active: boolean;
+  stepCount: number;
   onComplete: () => void;
   children: ReactNode;
 };
 
-const DUSK_DURATION_MS = 420;
-const FIRST_LIGHT_OFFSET_MS = 300;
-/** 20張り前後の盤面でも、灯りがともり切るまでを2秒ほどに収める。 */
-const LIGHT_INTERVAL_MS = 90;
-const LIGHT_DURATION_MS = 420;
-const CLEAR_HOLD_MS = 700;
+const CLEAR_HOLD_MS = 400;
 const CLEAR_REDUCED_MOTION_HOLD_MS = 900;
 
 // 動きは終わった後に残さない。最後の姿は、完成した盤面（`data-completed`）の見た目と同じにする。
-const keyframesByPart = {
-  dusk: [{ opacity: 0 }, { opacity: 1 }],
-  tent: [
-    { transform: "scale(1)" },
-    { transform: "scale(1.16)", offset: 0.4 },
-    { transform: "scale(1)" },
+const duskKeyframes: Keyframe[] = [{ opacity: 0 }, { opacity: 1 }];
+
+/** 灯りがともってから、木との組の線を出す。 */
+const lightKeyframesByPart = {
+  lantern: [
+    { opacity: 0 },
+    { opacity: 1, offset: LIGHT_PEAK_OFFSET },
+    { opacity: 1 },
   ],
-  lantern: [{ opacity: 0 }, { opacity: 1, offset: 0.4 }, { opacity: 1 }],
-  pair: [{ opacity: 0 }, { opacity: 0, offset: 0.4 }, { opacity: 1 }],
+  glow: [
+    { opacity: 0, transform: "scale(0.3)" },
+    { opacity: 1, transform: "scale(1.15)", offset: LIGHT_PEAK_OFFSET },
+    { opacity: 1, transform: "scale(1)" },
+  ],
+  pair: [
+    { opacity: 0 },
+    { opacity: 0, offset: LIGHT_PEAK_OFFSET },
+    { opacity: 1 },
+  ],
 } as const satisfies Record<string, Keyframe[]>;
 
-function getLightOffsetMs(step: number): number {
-  return FIRST_LIGHT_OFFSET_MS + step * LIGHT_INTERVAL_MS;
+const emberKeyframes: Keyframe[] = [
+  { transform: "scale(1)" },
+  { transform: "scale(1.3)", offset: 0.35 },
+  { transform: "scale(1)" },
+];
+
+function listParts(container: HTMLElement, part: string): Element[] {
+  return Array.from(container.querySelectorAll(`[data-clear-part="${part}"]`));
 }
 
-function animatePart(
-  container: HTMLElement,
-  part: keyof typeof keyframesByPart,
-): Animation[] {
-  return Array.from(
-    container.querySelectorAll(`[data-clear-part="${part}"]`),
-  ).flatMap(function animateElement(element) {
-    return (
-      element.animate?.([...keyframesByPart[part]], {
-        duration: part === "dusk" ? DUSK_DURATION_MS : LIGHT_DURATION_MS,
-        delay:
-          part === "dusk"
-            ? 0
-            : getLightOffsetMs(Number(element.getAttribute("data-clear-step"))),
-        easing: MOTION_EASING.celebrate,
+function animateParts(container: HTMLElement, stepCount: number): Animation[] {
+  function animate(
+    element: Element,
+    keyframes: readonly Keyframe[],
+    timing: KeyframeAnimationOptions,
+  ): Animation[] {
+    const animation = element.animate?.([...keyframes], {
+      easing: MOTION_EASING.celebrate,
+      ...timing,
+    });
+    return animation ? [animation] : [];
+  }
+
+  return [
+    ...listParts(container, "dusk").flatMap((element) =>
+      animate(element, duskKeyframes, {
+        duration: DUSK_DURATION_MS,
         fill: "backwards",
-      }) ?? []
-    );
-  });
+      }),
+    ),
+    ...Object.entries(lightKeyframesByPart).flatMap(([part, keyframes]) =>
+      listParts(container, part).flatMap((element) =>
+        animate(element, keyframes, {
+          duration: LIGHT_DURATION_MS,
+          delay: Number(element.getAttribute("data-clear-delay")),
+          fill: "backwards",
+        }),
+      ),
+    ),
+    ...listParts(container, "glow").flatMap((element) =>
+      animate(element, emberKeyframes, {
+        duration: EMBER_DURATION_MS,
+        delay: getClearFinishOffsetMs(stepCount),
+      }),
+    ),
+  ];
 }
 
-/** 日が暮れて、テントの灯りと木との組の線が上の行から順に出る。 */
+/** 日が暮れ、テントに上の行から段ごとに灯りがともって木との組の線が出て、最後にそろって明るくなる。 */
 export function TentsClearAnimation({
   active,
+  stepCount,
   onComplete,
   children,
 }: TentsClearAnimationProps) {
@@ -70,21 +107,14 @@ export function TentsClearAnimation({
     const container = containerRef.current;
     return playAnimations({
       animate() {
-        return container
-          ? [
-              ...animatePart(container, "dusk"),
-              ...animatePart(container, "tent"),
-              ...animatePart(container, "lantern"),
-              ...animatePart(container, "pair"),
-            ]
-          : [];
+        return container ? animateParts(container, stepCount) : [];
       },
       completion: { type: "after-animations", holdMs: CLEAR_HOLD_MS },
       reducedMotionHoldMs: CLEAR_REDUCED_MOTION_HOLD_MS,
       unanimatedHoldMs: 0,
       onFinished: onComplete,
     });
-  }, [active, onComplete]);
+  }, [active, stepCount, onComplete]);
 
   return (
     <div ref={containerRef} className="size-full">

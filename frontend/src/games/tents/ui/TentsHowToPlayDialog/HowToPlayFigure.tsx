@@ -49,6 +49,9 @@ export function HowToPlayFigure({
           interactionDisabled
           onCycleCell={ignorePress}
           onPlaceCell={ignorePress}
+          onSweepGrass={ignorePress}
+          onSweepEnd={ignorePress}
+          onSweepCancel={ignorePress}
         />
       </div>
     </div>

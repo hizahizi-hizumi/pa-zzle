@@ -7,7 +7,8 @@ import { cn } from "@/lib/utils";
 
 type TentsCellFaceProps = {
   view: TentsCellView;
-  tentClearStep?: number | null;
+  /** クリアで、テントに灯りがともり始めるまでの時間。 */
+  lanternDelayMs?: number | null;
 };
 
 function getSoilClassName({ square, placement }: TentsCellView): string {
@@ -20,7 +21,7 @@ function getSoilClassName({ square, placement }: TentsCellView): string {
 /** 赤は、囲む要素の `group` と `data-violated` で出す。 */
 export function TentsCellFace({
   view,
-  tentClearStep = null,
+  lanternDelayMs = null,
 }: TentsCellFaceProps) {
   const { square, placement } = view;
   return (
@@ -38,7 +39,10 @@ export function TentsCellFace({
         className="pointer-events-none absolute inset-0 bg-(--camp-dusk) opacity-0 in-data-completed:opacity-100"
       />
       {placement === "grass" && (
-        <span className="pointer-events-none absolute inset-0">
+        <span
+          data-grown=""
+          className="pointer-events-none absolute inset-0 origin-[50%_76%]"
+        >
           <GrassIcon />
         </span>
       )}
@@ -54,11 +58,10 @@ export function TentsCellFace({
       )}
       {placement === "tent" && (
         <span
-          data-clear-part="tent"
-          data-clear-step={tentClearStep ?? undefined}
-          className="pointer-events-none absolute inset-[4%]"
+          data-pitched=""
+          className="pointer-events-none absolute inset-[4%] origin-[50%_86%]"
         >
-          <TentIcon tone="normal" lanternClearStep={tentClearStep} />
+          <TentIcon tone="normal" lanternDelayMs={lanternDelayMs} />
           <span
             className={cn("absolute inset-0", violationMarkTimingClassName)}
           >

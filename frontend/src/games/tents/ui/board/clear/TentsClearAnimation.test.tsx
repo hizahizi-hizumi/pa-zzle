@@ -35,8 +35,8 @@ describe("TentsClearAnimation", () => {
         vi.fn(() => ({ matches: true }) as MediaQueryList),
       );
       render(
-        <TentsClearAnimation active onComplete={onComplete}>
-          <span data-clear-part="tent" data-clear-step={0} />
+        <TentsClearAnimation active stepCount={1} onComplete={onComplete}>
+          <span data-clear-part="lantern" data-clear-delay={0} />
         </TentsClearAnimation>,
       );
     });
@@ -67,8 +67,12 @@ describe("TentsClearAnimation", () => {
   describe("完成演出に入っていない場合", () => {
     beforeEach(() => {
       render(
-        <TentsClearAnimation active={false} onComplete={onComplete}>
-          <span data-clear-part="tent" data-clear-step={0} />
+        <TentsClearAnimation
+          active={false}
+          stepCount={1}
+          onComplete={onComplete}
+        >
+          <span data-clear-part="lantern" data-clear-delay={0} />
         </TentsClearAnimation>,
       );
     });

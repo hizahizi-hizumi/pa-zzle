@@ -40,6 +40,10 @@ describe("TentsBoard", () => {
   const onPlaceCell =
     vi.fn<(cellIndex: number, placement: TentsPlacement) => void>();
 
+  const onSweepGrass = vi.fn<(sweptCellIndices: readonly number[]) => void>();
+  const onSweepEnd = vi.fn<() => void>();
+  const onSweepCancel = vi.fn<() => void>();
+
   beforeEach(() => {
     vi.clearAllMocks();
   });
@@ -61,6 +65,9 @@ describe("TentsBoard", () => {
           cellOverlays={new Map([[4, <span key="hint" data-overlay="" />]])}
           onCycleCell={onCycleCell}
           onPlaceCell={onPlaceCell}
+          onSweepGrass={onSweepGrass}
+          onSweepEnd={onSweepEnd}
+          onSweepCancel={onSweepCancel}
         />,
       );
     });
@@ -94,13 +101,13 @@ describe("TentsBoard", () => {
       ]);
     });
 
-    test("空き地のタップで順方向の巡回を通知すること", () => {
-      fireEvent.click(getCell(/^2行1列/));
+    test("Enter と Space の送る click で順方向の巡回を通知すること", () => {
+      fireEvent.click(getCell(/^2行1列/), { detail: 0 });
 
       expect(onCycleCell).toHaveBeenCalledWith(3, "forward");
     });
 
-    test("木のタップと右クリックを通知しないこと", () => {
+    test("木の click と右クリックを通知しないこと", () => {
       const tree = getCell(/^1行1列/);
 
       fireEvent.click(tree);
@@ -141,6 +148,97 @@ describe("TentsBoard", () => {
     });
   });
 
+  describe("盤面を指で触る場合", () => {
+    /** 外の数字を含めて 3.75 マス分の盤面を、マスの一辺 100px で置く。 */
+    const cellSize = 100;
+    const touch = { pointerId: 1, pointerType: "touch", isPrimary: true };
+
+    function at(row: number, column: number, finger = touch) {
+      return {
+        ...finger,
+        clientX: (column + 0.5 + 0.75) * cellSize,
+        clientY: (row + 0.5 + 0.75) * cellSize,
+      };
+    }
+
+    beforeEach(() => {
+      render(
+        <TentsBoard
+          board={placedView}
+          interactionDisabled={false}
+          onCycleCell={onCycleCell}
+          onPlaceCell={onPlaceCell}
+          onSweepGrass={onSweepGrass}
+          onSweepEnd={onSweepEnd}
+          onSweepCancel={onSweepCancel}
+        />,
+      );
+      vi.spyOn(getBoard(), "getBoundingClientRect").mockReturnValue(
+        new DOMRect(0, 0, cellSize * 3.75, cellSize * 3.75),
+      );
+    });
+
+    test("触れた時は通知せず、離した時に順方向の巡回を通知すること", () => {
+      fireEvent.pointerDown(getBoard(), at(1, 0));
+      const notifiedOnDown = onCycleCell.mock.calls.length;
+      fireEvent.pointerUp(getBoard(), at(1, 0));
+
+      expect(notifiedOnDown).toBe(0);
+      expect(onCycleCell.mock.calls).toEqual([[3, "forward"]]);
+    });
+
+    test("タップに続く click を、もう1回の巡回にしないこと", () => {
+      fireEvent.pointerDown(getBoard(), at(1, 0));
+      fireEvent.pointerUp(getBoard(), at(1, 0));
+      fireEvent.click(getCell(/^2行1列/), { detail: 1 });
+
+      expect(onCycleCell).toHaveBeenCalledOnce();
+    });
+
+    test("木のタップを通知しないこと", () => {
+      fireEvent.pointerDown(getBoard(), at(0, 0));
+      fireEvent.pointerUp(getBoard(), at(0, 0));
+
+      expect(onCycleCell).not.toHaveBeenCalled();
+    });
+
+    test("なぞったマスを指の進むたびに通知し、離すと終わりを通知すること", () => {
+      fireEvent.pointerDown(getBoard(), at(1, 0));
+      fireEvent.pointerMove(getBoard(), at(1, 1));
+      fireEvent.pointerUp(getBoard(), at(1, 2));
+
+      expect(onSweepGrass.mock.calls).toEqual([[[3, 4]], [[3, 4, 5]]]);
+      expect(onSweepEnd).toHaveBeenCalledOnce();
+      expect(onCycleCell).not.toHaveBeenCalled();
+    });
+
+    test("なぞりが OS に取り上げられたら、取り消しを通知すること", () => {
+      fireEvent.pointerDown(getBoard(), at(1, 0));
+      fireEvent.pointerMove(getBoard(), at(1, 1));
+      fireEvent.pointerCancel(getBoard(), at(1, 1));
+
+      expect(onSweepCancel).toHaveBeenCalledOnce();
+      expect(onSweepEnd).not.toHaveBeenCalled();
+    });
+
+    test("2本目の指の動きを通知しないこと", () => {
+      const secondFinger = { ...touch, pointerId: 2, isPrimary: false };
+
+      fireEvent.pointerDown(getBoard(), at(1, 0));
+      fireEvent.pointerDown(getBoard(), at(2, 0, secondFinger));
+      fireEvent.pointerMove(getBoard(), at(2, 2, secondFinger));
+
+      expect(onSweepGrass).not.toHaveBeenCalled();
+    });
+
+    test("長押しで届く contextmenu を、逆方向の巡回にしないこと", () => {
+      fireEvent.pointerDown(getBoard(), at(1, 0));
+      fireEvent.contextMenu(getCell(/^2行1列/));
+
+      expect(onCycleCell).not.toHaveBeenCalled();
+    });
+  });
+
   describe("操作を受け付けない場合", () => {
     beforeEach(() => {
       render(
@@ -149,6 +247,9 @@ describe("TentsBoard", () => {
           interactionDisabled
           onCycleCell={onCycleCell}
           onPlaceCell={onPlaceCell}
+          onSweepGrass={onSweepGrass}
+          onSweepEnd={onSweepEnd}
+          onSweepCancel={onSweepCancel}
         />,
       );
     });
@@ -172,6 +273,9 @@ describe("TentsBoard", () => {
           interactionDisabled
           onCycleCell={onCycleCell}
           onPlaceCell={onPlaceCell}
+          onSweepGrass={onSweepGrass}
+          onSweepEnd={onSweepEnd}
+          onSweepCancel={onSweepCancel}
         />,
       );
     });
