@@ -9,19 +9,37 @@ type HowToPlayLineTraceHintProps = {
   ground?: "theme" | "light";
 };
 
-const rotationDegrees = {
-  right: 0,
-  down: 90,
-  left: 180,
-  up: 270,
-} as const satisfies Record<HowToPlayLineTraceHintDirection, number>;
+/**
+ * 矢印の始まりと終わり。2つの物の境を原点とし、物1つの幅を 1 とする。
+ * 物の中央を通る線や印を隠さないよう、進む向きの脇に寄せ、着く物へ入った所で止める。
+ */
+const arrows = {
+  right: { from: [-0.26, 0.38], to: [0.24, 0.38] },
+  down: { from: [0.38, -0.26], to: [0.38, 0.24] },
+  left: { from: [0.26, 0.38], to: [-0.24, 0.38] },
+  up: { from: [0.38, 0.26], to: [0.38, -0.24] },
+} as const satisfies Record<
+  HowToPlayLineTraceHintDirection,
+  { from: readonly [number, number]; to: readonly [number, number] }
+>;
 
-/** 指先を矢印の始まりに置く、指の絵の左上の位置。隣り合う2つの物を 2 とした長さで表す。 */
+const HEAD_LENGTH = 0.15;
+
+function describeArrow({
+  from: [fromX, fromY],
+  to: [toX, toY],
+}: (typeof arrows)[HowToPlayLineTraceHintDirection]): string {
+  const x = Math.sign(toX - fromX) * HEAD_LENGTH;
+  const y = Math.sign(toY - fromY) * HEAD_LENGTH;
+  return `M${fromX} ${fromY}L${toX} ${toY}M${toX - x - y} ${toY - y - x}L${toX} ${toY}L${toX - x + y} ${toY - y + x}`;
+}
+
+/** 指先を矢印の始まりに置く、指の絵の左上の位置。 */
 const pointerPlacements = {
-  right: { left: "44%", top: "62%" },
-  down: { left: "62%", top: "44%" },
-  left: { left: "50%", top: "62%" },
-  up: { left: "62%", top: "50%" },
+  right: { left: "29%", top: "93%" },
+  down: { left: "97%", top: "34%" },
+  left: { left: "57%", top: "93%" },
+  up: { left: "97%", top: "58%" },
 } as const satisfies Record<
   HowToPlayLineTraceHintDirection,
   { left: string; top: string }
@@ -40,8 +58,6 @@ const toneClassNames = {
   },
 } as const;
 
-const ARROW = "M-0.1 0H0.52M0.28 -0.2L0.52 0L0.28 0.2";
-
 /**
  * 押すだけでは進まず、隣の物までなぞることを示す手がかり。触る前から静止した矢印と指で見せる。
  * 始める物と着く物の、2つ分の箱いっぱいに置く。
@@ -51,6 +67,7 @@ export function HowToPlayLineTraceHint({
   ground = "theme",
 }: HowToPlayLineTraceHintProps) {
   const tones = toneClassNames[ground];
+  const arrow = describeArrow(arrows[direction]);
   const isVertical = direction === "up" || direction === "down";
   return (
     <span
@@ -63,14 +80,9 @@ export function HowToPlayLineTraceHint({
         viewBox={isVertical ? "-0.5 -1 1 2" : "-1 -0.5 2 1"}
         className="absolute inset-0 size-full overflow-visible"
       >
-        <g
-          transform={`rotate(${rotationDegrees[direction]})`}
-          fill="none"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <path d={ARROW} strokeWidth={0.17} className={tones.halo} />
-          <path d={ARROW} strokeWidth={0.065} className={tones.line} />
+        <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+          <path d={arrow} strokeWidth={0.15} className={tones.halo} />
+          <path d={arrow} strokeWidth={0.065} className={tones.line} />
         </g>
       </svg>
       <Pointer
