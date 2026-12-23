@@ -209,20 +209,6 @@ const definitions: readonly SoundDefinition[] = [
     ],
   },
   {
-    name: "cleared-step",
-    lengthMs: 110,
-    rms50Db: -35,
-    layers: [
-      ...flapHit({
-        gain: 0.35,
-        clackFrequency: 1100,
-        bodyFrequency: 400,
-        seed: 81,
-      }),
-      chime(C5, { gain: 0.5, decayMs: 105 }),
-    ],
-  },
-  {
     name: "cleared-chord",
     lengthMs: 340,
     rms50Db: -29.5,
