@@ -90,6 +90,37 @@ describe("pearlLoopTutorial", () => {
     expect(drawnRatio).toBe(7 / 20);
   });
 
+  test.each([
+    [
+      "順回り",
+      trace(
+        ...[10, 5, 0, 1, 2, 3, 4, 9, 14, 19, 18, 13, 8, 7, 6, 11, 12, 17, 16],
+        ...[15, 10],
+      ),
+      { stepIndex: 3, drawnRatio: 10 / 20 },
+    ],
+    [
+      "逆回り",
+      trace(
+        ...[10, 15, 16, 17, 12, 11, 6, 7, 8, 13, 18, 19, 14, 9, 4, 3, 2, 1, 0],
+        ...[5, 10],
+      ),
+      { stepIndex: 1, drawnRatio: 4 / 20 },
+    ],
+  ])(
+    "手を引いている間に答えの輪を%sに一筆でなぞっても、解き終えずに手順の糸だけを引くこと",
+    (_, stroke, expected) => {
+      const { phase, stepIndex, boardState } = performAll(stroke);
+
+      expect(phase).toBe("playing");
+      expect(boardState.session.status).toBe("playing");
+      expect({
+        stepIndex,
+        drawnRatio: getPearlLoopTutorialProgressRatio(boardState),
+      }).toEqual(expected);
+    },
+  );
+
   test("全部の手順を終えると、残りを自由に引けるようにすること", () => {
     const situation = getTutorialSituation(pearlLoopTutorial, handedOver);
 

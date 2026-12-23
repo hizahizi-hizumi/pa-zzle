@@ -12,6 +12,7 @@ import {
 } from "@/games/pearl-loop/puzzle/grid";
 import {
   inspectPearlLoopBoard,
+  isPearlLoopSolved,
   type PearlLoopBoardStatus,
 } from "@/games/pearl-loop/puzzle/rules";
 import { parsePearlLoopThreads } from "@/games/pearl-loop/puzzle/thread-notation";
@@ -276,15 +277,14 @@ function restoreOffStepChanges(
   const targetStates = new Map(
     step.targets.map(({ edge, state }) => [edge, state]),
   );
-  return {
-    ...session,
-    puzzleState: session.puzzleState.map(function keepOnStep(state, edge) {
-      const target = targetStates.get(edge);
-      const onStep =
-        target !== undefined && (state === null || state === target);
-      return onStep ? state : (before[edge] ?? null);
-    }),
-  };
+  const puzzleState = session.puzzleState.map(function keepOnStep(state, edge) {
+    const target = targetStates.get(edge);
+    const onStep = target !== undefined && (state === null || state === target);
+    return onStep ? state : (before[edge] ?? null);
+  });
+  return isPearlLoopSolved(pearlLoopTutorialBoard, puzzleState)
+    ? { ...session, puzzleState }
+    : { ...session, puzzleState, status: "playing", clearedAt: null };
 }
 
 function hasVisibleViolation({
