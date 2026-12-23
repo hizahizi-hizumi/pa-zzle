@@ -189,7 +189,7 @@ export function LineConnectHowToPlayDialog({
               <HowToPlayRule
                 headingLevel={4}
                 text="丸から/縦か横に/なぞって/線を引きます。/来た道を/なぞって戻ると/線が縮みます。"
-                note="なぞらずに/隣のマスを/1つずつ/押しても/引けます。"
+                note="丸を/押して/選んでから/隣のマスを/1つずつ/押しても/引けます。"
                 arrangement="stacked"
                 examples={<TouchableExample example={drawOperationExample} />}
               />
