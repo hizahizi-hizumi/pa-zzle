@@ -20,6 +20,9 @@ const entry = [
   6,
   "......BW..B........WW...W.WW........",
   22,
+  7,
+  0,
+  0,
 ] as const satisfies PearlLoopProblemPoolEntry;
 
 describe("問題集", () => {
@@ -136,7 +139,8 @@ describe("toPearlLoopPooledProblem", () => {
   });
 
   test("横の数で割り切れない文字列を拒否すること", () => {
-    const act = () => toPearlLoopPooledProblem([10000000, 5, "W......", 4]);
+    const act = () =>
+      toPearlLoopPooledProblem([10000000, 5, "W......", 4, 1, 0, 0]);
 
     expect(act).toThrow(RangeError);
   });

@@ -21,19 +21,24 @@ import { createProblemPoolIndex, type ProblemId } from "@/games/problem-id";
  * - `candidateNumber`: identity の seed にする番号。
  * - `encodedPearls`: 盤面の記法（`parsePearlLoopBoard`）の段を、区切らずにつないだ文字列。
  * - `threadCount`: 答えの輪の糸の数。
+ * - `roundCount`・`stallCount`・`lookaheadCount`: 慣れた人の道筋で、基本の読みを進めた回の数、その読みが止まった回の数、
+ *   止まった所のうち先読みが要った回の数。
  */
 export type PearlLoopProblemPoolEntry = readonly [
   candidateNumber: number,
   columns: number,
   encodedPearls: string,
   threadCount: number,
+  roundCount: number,
+  stallCount: number,
+  lookaheadCount: number,
 ];
 
 export type PearlLoopPooledProblem = PearlLoopIdentifiedProblem & {
   workload: PearlLoopSolveWorkload;
 };
 
-type PearlLoopProblemPool = {
+export type PearlLoopProblemPool = {
   generatorVersion: typeof PEARL_LOOP_GENERATOR_VERSION;
   levels: Record<PearlLoopDifficulty, readonly PearlLoopProblemPoolEntry[]>;
 };
