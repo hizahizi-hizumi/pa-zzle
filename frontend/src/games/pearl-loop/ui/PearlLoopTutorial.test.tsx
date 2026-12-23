@@ -111,8 +111,9 @@ describe("PearlLoopTutorial", () => {
   });
 
   describe("最初の手順の場合", () => {
-    const [{ message, offStepMessage, remainingMessage }] =
-      pearlLoopTutorial.steps as [(typeof pearlLoopTutorial.steps)[0]];
+    const [{ message, offStepMessage }] = pearlLoopTutorial.steps as [
+      (typeof pearlLoopTutorial.steps)[0],
+    ];
 
     beforeEach(() => {
       vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
@@ -176,9 +177,7 @@ describe("PearlLoopTutorial", () => {
       const next = pearlLoopTutorial.steps[1]!.message;
       focusCell(18);
       pressArrow("ArrowRight", true);
-      pressArrow("ArrowRight", false);
-      pressArrow("ArrowDown", true);
-      const lingering = [queryHeadline(remainingMessage!), queryHeadline(next)];
+      const lingering = [queryHeadline(message), queryHeadline(next)];
       const cuesWhileLingering = countCues();
       act(() => {
         vi.advanceTimersByTime(900);
@@ -189,6 +188,18 @@ describe("PearlLoopTutorial", () => {
       expect(cuesWhileLingering).toEqual({ marks: 0, pointers: 0 });
       expect(queryHeadline(next)).toBeTruthy();
       expect(countCues()).toEqual({ marks: 1, pointers: 0 });
+    });
+
+    test("結果を見せている間に手順に無い所を触っても、次の手順の一言を見せること", () => {
+      focusCell(18);
+      pressArrow("ArrowRight", true);
+      focusCell(0);
+      pressArrow("ArrowRight", true);
+      act(() => {
+        vi.advanceTimersByTime(900);
+      });
+
+      expect(queryHeadline(pearlLoopTutorial.steps[1]!.message)).toBeTruthy();
     });
   });
 

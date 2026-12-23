@@ -22,6 +22,7 @@ import { listPearlLoopErasingEdges } from "@/games/pearl-loop/session/session";
 import {
   findPearlLoopTutorialHint,
   findPearlLoopTutorialViolationFixEdge,
+  forgetPearlLoopTutorialOffStep,
   getPearlLoopTutorialBoardStatus,
   getPearlLoopTutorialProgressRatio,
   getPearlLoopTutorialStepGuide,
@@ -166,10 +167,13 @@ export function PearlLoopTutorial({
     if (!open || shownStepIndex === stepIndex) {
       return;
     }
-    const timer = window.setTimeout(
-      () => setShownStepIndex(stepIndex),
-      NEXT_STEP_CUE_DELAY_MS,
-    );
+    const timer = window.setTimeout(() => {
+      setShownStepIndex(stepIndex);
+      setProgress((current) => ({
+        ...current,
+        boardState: forgetPearlLoopTutorialOffStep(current.boardState),
+      }));
+    }, NEXT_STEP_CUE_DELAY_MS);
     return () => window.clearTimeout(timer);
   }, [open, shownStepIndex, stepIndex]);
 
@@ -217,9 +221,6 @@ export function PearlLoopTutorial({
   function getMessage(): TutorialMessage {
     if (lingering && boardState.finishedMessage !== null) {
       return boardState.finishedMessage;
-    }
-    if (boardState.offStep && situation.step !== null) {
-      return situation.step.offStepMessage;
     }
     return (
       hint?.message ??
@@ -274,7 +275,7 @@ export function PearlLoopTutorial({
           key={edge}
           kind="pointer"
           placement="center"
-          recallId={null}
+          recallId={recallId}
           ground="light"
         />,
       ],
