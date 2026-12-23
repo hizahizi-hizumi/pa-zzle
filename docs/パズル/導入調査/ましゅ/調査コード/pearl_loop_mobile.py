@@ -59,7 +59,7 @@ def existing_cells(w, h):
     out["美術館10×10"], out["タクズ8×8"] = (area - 4) / 10, (area - 28) / 8
     out["一筆8×8"] = min(*play_area(w, h, 16, FOOTER), 640) / 8
     a, b = play_area(w, h, 16, FOOTER)
-    out["スリザーリンク8×10（作業中、点の間隔）"] = min(a / 8.6, b / 10.6)
+    out["スリザーリンク8×10（点の間隔）"] = min(a / 8.6, b / 10.6)
     return out
 
 
