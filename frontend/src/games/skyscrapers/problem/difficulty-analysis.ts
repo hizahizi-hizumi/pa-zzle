@@ -2,6 +2,7 @@ import {
   countEntryCells,
   measureEliminationDepth,
   measureMemolessWeight,
+  type ReadingStall,
   type ReadingStyle,
   readSkyscrapers,
   type SkyscrapersReading,
@@ -39,7 +40,11 @@ export type SkyscrapersReadingFeatures = {
   entryRatio: number;
   /** 最後に外の数字を使うときの、未定のマスの割合。この後は行・列の重複だけで埋まる。 */
   lastClueOpenRatio: number;
-  /** 未定の行・列のうち、読んでも高さを消せないものの割合の平均。 */
+  /**
+   * 1本の読みで進む手詰まりでの、読んでも高さを消せない行・列の割合の平均。
+   * 解くときの重さの上限までの読みを数え、突き合わせが要らない問題では上限が無い。
+   * だから、突き合わせの要否が違う問題どうしでは比べられない。
+   */
   idleLineRatio: number;
 };
 
@@ -73,6 +78,18 @@ export function solveSkyscrapersByReading(
       };
 }
 
+export function measureIdleLineRatio(stalls: readonly ReadingStall[]): number {
+  const ratios = stalls
+    .filter(({ kind }) => kind === "line")
+    .map(
+      ({ effectiveCount, openCluedLineCount }) =>
+        1 - effectiveCount / Math.max(openCluedLineCount, effectiveCount),
+    );
+  return (
+    ratios.reduce((sum, ratio) => sum + ratio, 0) / Math.max(1, ratios.length)
+  );
+}
+
 export function analyzeSkyscrapersReading(
   clues: ClueNumbers,
   style: ReadingStyle,
@@ -89,10 +106,6 @@ export function analyzeSkyscrapersReading(
   const crossCheckCount = stalls.filter(
     ({ kind }) => kind === "cross-check",
   ).length;
-  const idleRatios = lineStalls.map(
-    ({ effectiveCount, openCluedLineCount }) =>
-      1 - effectiveCount / Math.max(openCluedLineCount, effectiveCount),
-  );
   return {
     status: "analyzed",
     features: {
@@ -113,9 +126,7 @@ export function analyzeSkyscrapersReading(
       lastClueOpenRatio:
         (stalls.findLast(({ usesClue }) => usesClue)?.openCellCount ?? 0) /
         cellCount,
-      idleLineRatio:
-        idleRatios.reduce((sum, ratio) => sum + ratio, 0) /
-        Math.max(1, idleRatios.length),
+      idleLineRatio: measureIdleLineRatio(stalls),
     },
   };
 }

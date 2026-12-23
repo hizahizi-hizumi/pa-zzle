@@ -9,9 +9,13 @@ import { createProblemId, type ProblemId } from "@/games/problem-id";
 import { createProblemSeededRandom } from "@/games/problem-seed";
 import { assessSkyscrapersDifficulty } from "@/games/skyscrapers/difficulty";
 import {
+  measureIdleLineRatio,
+  SKYSCRAPERS_CROSS_CHECK_ROUNDS,
+  SKYSCRAPERS_WEIGHT_LIMIT,
   type SkyscrapersReadingFeatures,
   solveSkyscrapersByReading,
 } from "@/games/skyscrapers/problem/difficulty-analysis";
+import { readSkyscrapers } from "@/games/skyscrapers/problem/generation/read-model";
 import type { ClueNumbers } from "@/games/skyscrapers/problem/generation/reading-board";
 import {
   orientations,
@@ -91,6 +95,19 @@ function measureTrials(
   };
 }
 
+/** 突き合わせの要否が違うレベルどうしでも比べられるよう、どの問題も同じ重さの上限で数える。 */
+function measureComparableIdleLineRatio(clues: ClueNumbers): number {
+  const { stalls } = readSkyscrapers(
+    clues,
+    {
+      weightLimit: SKYSCRAPERS_WEIGHT_LIMIT,
+      crossCheckRounds: SKYSCRAPERS_CROSS_CHECK_ROUNDS,
+    },
+    "patterns",
+  );
+  return measureIdleLineRatio(stalls);
+}
+
 function analyzeLevel(
   level: DifficultyLevel,
   trialCount: number,
@@ -107,6 +124,7 @@ function analyzeLevel(
       clues,
       features: {
         ...assessment.features,
+        idleLineRatio: measureComparableIdleLineRatio(clues),
         buildingCount: assessment.features.size ** 2,
         clueCount: clues.filter((clue) => clue > 0).length,
         oneClueCount: clues.filter((clue) => clue === 1).length,
