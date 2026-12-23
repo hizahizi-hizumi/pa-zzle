@@ -267,7 +267,7 @@ describe("PearlLoopTutorial", () => {
       vi.useRealTimers();
     });
 
-    test("違反が続いてから、当たったルールの一言と、直す糸を押す指に替えること", () => {
+    test("違反が続いてから、当たったルールの一言と、直す糸の印に替えること", () => {
       const shownAtOnce = queryHeadline(violation);
       act(() => {
         vi.advanceTimersByTime(500);
@@ -275,7 +275,7 @@ describe("PearlLoopTutorial", () => {
 
       expect(shownAtOnce).toBeNull();
       expect(queryHeadline(violation)).toBeTruthy();
-      expect(countCues()).toEqual({ marks: 1, pointers: 1 });
+      expect(countCues()).toEqual({ marks: 1, pointers: 0 });
     });
 
     test("違反が残っている間は、触っても離しても、違反の一言を出したままにすること", () => {

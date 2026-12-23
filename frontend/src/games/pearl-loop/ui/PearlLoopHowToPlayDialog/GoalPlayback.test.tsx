@@ -18,8 +18,7 @@ vi.mock("@/lib/motion", async (importOriginal) => ({
   prefersReducedMotion: vi.fn(() => false),
 }));
 
-const { GOAL_START_HOLD_MS, GOAL_THREAD_INTERVAL_MS, GOAL_FINISHED_HOLD_MS } =
-  _private;
+const { GOAL_START_HOLD_MS, GOAL_THREAD_INTERVAL_MS } = _private;
 
 const CLEAR_ANIMATION_MS = 10_000;
 
@@ -126,15 +125,16 @@ describe("GoalPlayback", () => {
     });
   });
 
-  test("動きを減らす設定では、始まりの盤面・輪になった盤面・首飾りを1枚ずつ見せること", () => {
+  test("動きを減らす設定では、始まりの盤面から輪になった盤面へ1度だけ替え、マス目を残すこと", () => {
     vi.mocked(prefersReducedMotion).mockReturnValue(true);
     render(<GoalPlayback />);
 
-    const shown = [0, GOAL_START_HOLD_MS, GOAL_FINISHED_HOLD_MS].map((ms) => {
+    const shown = [0, GOAL_START_HOLD_MS, CLEAR_ANIMATION_MS].map((ms) => {
       advance(ms);
       return hasNecklace() ? "necklace" : countDrawnThreads();
     });
 
-    expect(shown).toEqual([0, goalThreadCount, "necklace"]);
+    expect(shown).toEqual([0, goalThreadCount, goalThreadCount]);
+    expect(getReplayButton().disabled).toBe(false);
   });
 });

@@ -274,8 +274,8 @@ export function PearlLoopTutorial({
         edge,
         <TutorialCue
           key={edge}
-          kind="pointer"
-          placement="center"
+          // 指を添えると、糸の横の枝分かれの赤い丸や真珠の赤い輪を隠す。
+          kind="mark"
           recallId={recallId}
           ground="light"
         />,

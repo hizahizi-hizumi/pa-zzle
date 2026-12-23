@@ -12,16 +12,20 @@ import { prefersReducedMotion } from "@/lib/motion";
 const GOAL_START_HOLD_MS = 600;
 const GOAL_THREAD_INTERVAL_MS = 160;
 
-/** 動きを減らす設定で、1本ずつ引く代わりに、輪になった盤面を見せておく間。 */
-const GOAL_FINISHED_HOLD_MS = 1000;
-
-type GoalPhase = "drawing" | "celebrating" | "settled";
+/** `finished` は、輪になった盤面のまま見せ終えること。`settled` は、首飾りの形にして見せ終えること。 */
+type GoalPhase = "drawing" | "celebrating" | "finished" | "settled";
 
 const stageByPhase = {
   drawing: "playing",
   celebrating: "clearing",
+  finished: "finished-loop",
   settled: "necklace",
 } as const satisfies Record<GoalPhase, PearlLoopBoardStage>;
+
+/** 動きを減らす設定では、形が動かずに差し替わるとマス目の図を見逃すので、首飾りの形にはしない。 */
+function chooseLastPhase(): GoalPhase {
+  return prefersReducedMotion() ? "finished" : "settled";
+}
 
 export function GoalPlayback() {
   const [phase, setPhase] = useState<GoalPhase>("drawing");
@@ -29,11 +33,19 @@ export function GoalPlayback() {
   // 盤面の演出は、同じ盤面なら続ける。描き直すたびに作り直すと、演出が始めに戻る。
   const figure = useMemo(() => createGoalFigure(drawnCount), [drawnCount]);
 
+  const skipToGoal = useCallback(() => {
+    setDrawnCount(goalThreadCount);
+    setPhase(chooseLastPhase());
+  }, []);
+
   useEffect(() => {
     if (phase !== "drawing") {
       return;
     }
-    const drawsAtOnce = prefersReducedMotion();
+    if (prefersReducedMotion()) {
+      const timer = window.setTimeout(skipToGoal, GOAL_START_HOLD_MS);
+      return () => window.clearTimeout(timer);
+    }
     let shownCount = 0;
     let timer = window.setTimeout(drawNext, GOAL_START_HOLD_MS);
 
@@ -42,29 +54,22 @@ export function GoalPlayback() {
         setPhase("celebrating");
         return;
       }
-      shownCount = drawsAtOnce ? goalThreadCount : shownCount + 1;
+      shownCount += 1;
       setDrawnCount(shownCount);
-      timer = window.setTimeout(
-        drawNext,
-        drawsAtOnce ? GOAL_FINISHED_HOLD_MS : GOAL_THREAD_INTERVAL_MS,
-      );
+      timer = window.setTimeout(drawNext, GOAL_THREAD_INTERVAL_MS);
     }
 
     return () => window.clearTimeout(timer);
-  }, [phase]);
+  }, [phase, skipToGoal]);
 
   const finishCelebration = useCallback(() => setPhase("settled"), []);
-
-  function skipToGoal() {
-    setDrawnCount(goalThreadCount);
-    setPhase("settled");
-  }
 
   function replay() {
     setDrawnCount(0);
     setPhase("drawing");
   }
 
+  const ended = phase === "finished" || phase === "settled";
   return (
     <HowToPlayGoalFrame
       board={
@@ -75,10 +80,10 @@ export function GoalPlayback() {
           onClearAnimationComplete={finishCelebration}
         />
       }
-      skippable={phase !== "settled"}
+      skippable={!ended}
       skipLabel="首飾りができた姿まで飛ばす"
       onSkip={skipToGoal}
-      replayable={phase === "settled"}
+      replayable={ended}
       onReplay={replay}
     />
   );
@@ -87,5 +92,4 @@ export function GoalPlayback() {
 export const _private = {
   GOAL_START_HOLD_MS,
   GOAL_THREAD_INTERVAL_MS,
-  GOAL_FINISHED_HOLD_MS,
 };
