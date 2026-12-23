@@ -729,6 +729,9 @@ function printCorrelations(problems: readonly VerifiedProblem[]): void {
     ["matchedTentCount", "treeCount"],
     ["matchedTentCount", "stallCount"],
     ["entryRatio", "stallCount"],
+    // 次の2つの組は、一方が他方の内数。
+    ["stallCount", "combiningStallCount"],
+    ["pairingStallCount", "combiningStallCount"],
   ] as const;
   console.log("\n## レベルの中の順位相関（A5・B4）");
   console.log(
@@ -817,6 +820,39 @@ function findCloseProblems(problems: readonly VerifiedProblem[]): string[] {
     });
   }
   return close;
+}
+
+type SameSolutionPair = {
+  numbers: [number, number];
+  crossesLevels: boolean;
+};
+
+/** テントの置き方が、回転・反転のどれかで同じになる組。 */
+function findSameSolutions(
+  problems: readonly VerifiedProblem[],
+): SameSolutionPair[] {
+  const seenByKey = new Map<string, VerifiedProblem[]>();
+  return problems.flatMap((problem) => {
+    const { size } = problem.layout.board;
+    const tents = problem.layout.solution.flatMap((placement, cellIndex) =>
+      placement === "tent" ? [cellIndex] : [],
+    );
+    const orientations = listSymmetryTransforms(size).map((transform) =>
+      toCellSet(transformCells(size, tents, transform)),
+    );
+    const smallest = orientations.reduce((left, right) =>
+      left < right ? left : right,
+    );
+    const key = `${size}:${smallest}`;
+    const seen = seenByKey.get(key) ?? [];
+    seenByKey.set(key, [...seen, problem]);
+    return seen.map(
+      ({ entry, difficulty }): SameSolutionPair => ({
+        numbers: [entry[0], problem.entry[0]],
+        crossesLevels: difficulty !== problem.difficulty,
+      }),
+    );
+  });
 }
 
 function describeProblem({
@@ -932,9 +968,9 @@ function printNaivePlays(
     `\n## 素朴な解き方（D1。各レベルの先頭から ${problemsPerLevel} 問 × ${tries} 回、仮に張る上限は木の数 × ${guessesPerTree}）`,
   );
   console.log(
-    "| L | 解き方 | 同じ木の2つを赤くする | 解けた割合 | 1度も戻さず解けた割合 | 戻した回数（解けた回） |",
+    "| L | 解き方 | 同じ木の2つを赤くする | 解けた割合 | 1度も戻さず解けた割合 | 戻した回数（解けた回） | 仮に張った数 ÷ 木の数（解けた回） | 全部の回を戻し1回以下で解けた問題の割合 |",
   );
-  console.log("|---|---|---|---|---|---|");
+  console.log("|---|---|---|---|---|---|---|---|");
   for (const { id } of difficultyLevels) {
     const boards = problems
       .filter(({ difficulty }) => difficulty === id)
@@ -945,9 +981,10 @@ function printNaivePlays(
       }));
     for (const policy of tentsNaivePolicies) {
       for (const marksSameTree of [true, false]) {
-        const plays = boards.flatMap(({ number, board }) =>
-          Array.from({ length: tries }, (_, attempt) =>
-            playTentsNaively(
+        const playsByProblem = boards.map(({ number, board }) =>
+          Array.from({ length: tries }, (_, attempt) => ({
+            treeCount: board.treeIndices.length,
+            ...playTentsNaively(
               board,
               policy,
               { marksSameTree },
@@ -956,12 +993,16 @@ function printNaivePlays(
               ),
               board.treeIndices.length * guessesPerTree,
             ),
-          ),
+          })),
         );
+        const plays = playsByProblem.flat();
         const solved = plays.filter((play) => play.solved);
         const unbroken = solved.filter(({ undoCount }) => undoCount === 0);
+        const nearlyUnbroken = playsByProblem.filter((tried) =>
+          tried.every(({ solved, undoCount }) => solved && undoCount <= 1),
+        );
         console.log(
-          `| ${id} | ${policy} | ${marksSameTree ? "する" : "しない"} | ${formatNumber(solved.length / plays.length)} | ${formatNumber(unbroken.length / plays.length)} | ${describeDistribution(solved.map(({ undoCount }) => undoCount))} |`,
+          `| ${id} | ${policy} | ${marksSameTree ? "する" : "しない"} | ${formatNumber(solved.length / plays.length)} | ${formatNumber(unbroken.length / plays.length)} | ${describeDistribution(solved.map(({ undoCount }) => undoCount))} | ${describeDistribution(solved.map(({ guessCount, treeCount }) => guessCount / treeCount))} | ${formatNumber(nearlyUnbroken.length / playsByProblem.length)} |`,
         );
       }
     }
@@ -1025,6 +1066,12 @@ function verifyPool(): void {
   failures.push(...closeProblems);
   console.log(
     `\n木の置き方が${closeLayoutDifference}マス以下しか違わない組（回転・反転の重複を含む。E3）: ${closeProblems.length}`,
+  );
+
+  const sameSolutions = findSameSolutions(problems);
+  const crossing = sameSolutions.filter(({ crossesLevels }) => crossesLevels);
+  console.log(
+    `テントの置き方が同じ組（回転・反転を含む。E3）: 同じレベルの中 ${sameSolutions.length - crossing.length}、レベルをまたぐ ${crossing.length}${crossing.map(({ numbers }) => ` （${numbers.join(" と ")}）`).join("")}`,
   );
 
   const json = readFileSync(outputPath);
