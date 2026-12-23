@@ -92,7 +92,7 @@ describe("保存した事実からの評価", () => {
 });
 
 describe("restoreKotobaAteRecordedResult", () => {
-  test("今の版の記録から、遊んだときと同じ結果を作り直すこと", () => {
+  test("今の版の記録から、遊んだ直後と同じ結果を作り直すこと", () => {
     const restored = restoreKotobaAteRecordedResult(record);
 
     expect(restored).toEqual({ difficulty: "3", problemIdentity, result });

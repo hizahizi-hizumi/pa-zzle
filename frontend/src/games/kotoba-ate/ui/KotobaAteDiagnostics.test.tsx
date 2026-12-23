@@ -20,7 +20,10 @@ describe("KotobaAteDiagnostics", () => {
   });
 
   test("最初の1語と答えを共通ダイアログへ表示すること", () => {
-    expect(screen.getByText("レベル 3")).toBeTruthy();
-    expect(screen.getByText("けんしゅう/かいじゅう")).toBeTruthy();
+    const shown = ["レベル 3", "けんしゅう/かいじゅう"].map((text) =>
+      screen.queryByText(text),
+    );
+
+    expect(shown).not.toContain(null);
   });
 });

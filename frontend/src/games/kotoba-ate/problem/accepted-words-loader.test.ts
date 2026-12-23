@@ -40,7 +40,7 @@ describe("loadKotobaAteAcceptedWords", () => {
       await loadKotobaAteAcceptedWords().catch(() => undefined);
     });
 
-    test("次に求めたときに読み込み直すこと", async () => {
+    test("もう1度求めると読み込み直すこと", async () => {
       const words = await loadKotobaAteAcceptedWords();
 
       expect(words.has(word)).toBe(true);

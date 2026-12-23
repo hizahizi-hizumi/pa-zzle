@@ -17,19 +17,23 @@ describe("appendKotobaAteKana", () => {
     expect(state.draft).toBe("かき");
   });
 
-  test("空きが1つのとき、2文字のうち入る1文字だけを足すこと", () => {
-    const state = appendKotobaAteKana(
-      { guesses: [], draft: almostFullDraft },
-      "しゃ",
-    );
+  describe("空きが1つの場合", () => {
+    test("2文字のうち入る1文字だけを足すこと", () => {
+      const state = appendKotobaAteKana(
+        { guesses: [], draft: almostFullDraft },
+        "しゃ",
+      );
 
-    expect(state.draft).toBe(`${almostFullDraft}し`);
+      expect(state.draft).toBe(`${almostFullDraft}し`);
+    });
   });
 
-  test("空きが無いときは状態を変えないこと", () => {
-    const state = appendKotobaAteKana(fullState, "き");
+  describe("空きが無い場合", () => {
+    test("状態を変えないこと", () => {
+      const state = appendKotobaAteKana(fullState, "き");
 
-    expect(state).toBe(fullState);
+      expect(state).toBe(fullState);
+    });
   });
 });
 
@@ -40,10 +44,12 @@ describe("eraseKotobaAteKana", () => {
     expect(state.draft).toBe("か");
   });
 
-  test("消す文字が無いときは状態を変えないこと", () => {
-    const state = eraseKotobaAteKana(emptyState);
+  describe("消す文字が無い場合", () => {
+    test("状態を変えないこと", () => {
+      const state = eraseKotobaAteKana(emptyState);
 
-    expect(state).toBe(emptyState);
+      expect(state).toBe(emptyState);
+    });
   });
 });
 

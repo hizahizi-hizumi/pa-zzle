@@ -2,7 +2,7 @@ import { calculateKotobaAteSpeedScoreRule } from "@/games/kotoba-ate/score";
 import { getKotobaAteScoreCriteria } from "@/games/kotoba-ate/ui/result/KotobaAteResultScreen/score-criteria";
 
 describe("getKotobaAteScoreCriteria", () => {
-  test("その問題の目安の回数と、超えたときに減らす点を示すこと", () => {
+  test("その問題の目安の回数と、超えた1回ごとに減らす点を示すこと", () => {
     const [efficiency] = getKotobaAteScoreCriteria({
       targetGuessCount: 4,
       speedRule: calculateKotobaAteSpeedScoreRule(4),

@@ -4,7 +4,6 @@ import type { KotobaAteAcceptedWords } from "@/games/kotoba-ate/puzzle/word";
 
 let acceptedWordsLoading: Promise<KotobaAteAcceptedWords> | undefined;
 
-/** 読み込み失敗後も再取得できるよう、動的importではなくfetchを使う。 */
 export function loadKotobaAteAcceptedWords(): Promise<KotobaAteAcceptedWords> {
   acceptedWordsLoading ??= fetchAcceptedWords().catch(
     function forgetFailedLoading(error: unknown) {
@@ -16,6 +15,7 @@ export function loadKotobaAteAcceptedWords(): Promise<KotobaAteAcceptedWords> {
 }
 
 async function fetchAcceptedWords(): Promise<KotobaAteAcceptedWords> {
+  // 読み込み失敗後も再取得できるよう、動的importではなくfetchを使う。
   const response = await fetch(acceptedWordsUrl);
   if (!response.ok) {
     throw new Error(

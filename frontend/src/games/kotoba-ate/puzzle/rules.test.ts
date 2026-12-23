@@ -139,33 +139,39 @@ describe("collectKotobaAteKanaMarks", () => {
   });
 });
 
-describe("クリアと使い切り", () => {
-  const words = { opener: repeatKana("あ"), answer: repeatKana("か") };
-  const wrongGuesses = kotobaAteKanaList.slice(10).map(repeatKana);
-  const lastGuessMissing = wrongGuesses.slice(0, KOTOBA_ATE_GUESS_LIMIT - 1);
+const words = { opener: repeatKana("あ"), answer: repeatKana("か") };
+const wrongGuesses = kotobaAteKanaList
+  .map(repeatKana)
+  .filter((word) => word !== words.opener && word !== words.answer);
+const guessesWithOneLeft = wrongGuesses.slice(0, KOTOBA_ATE_GUESS_LIMIT - 1);
+const missedGuesses = wrongGuesses.slice(0, KOTOBA_ATE_GUESS_LIMIT);
+const solvedGuesses = [...guessesWithOneLeft, words.answer];
 
+describe("isKotobaAteSolved", () => {
   test.each([
-    ["まだ残っている", lastGuessMissing, false, false],
-    [
-      "最後の1回で外した",
-      wrongGuesses.slice(0, KOTOBA_ATE_GUESS_LIMIT),
-      false,
-      true,
-    ],
-    ["最後の1回で当てた", [...lastGuessMissing, words.answer], true, false],
-  ])("%s ことを見分けること", (_, guesses, solved, exhausted) => {
-    const state = { guesses, draft: "" };
-    const actual = {
-      solved: isKotobaAteSolved(words, state),
-      exhausted: isKotobaAteExhausted(words, state),
-    };
+    ["まだ1回残っている", guessesWithOneLeft, false],
+    ["最後の1回で外した", missedGuesses, false],
+    ["最後の1回で当てた", solvedGuesses, true],
+  ])("%s盤面を見分けること", (_, guesses, expected) => {
+    const solved = isKotobaAteSolved(words, { guesses, draft: "" });
 
-    expect(actual).toEqual({ solved, exhausted });
+    expect(solved).toBe(expected);
+  });
+});
+
+describe("isKotobaAteExhausted", () => {
+  test.each([
+    ["まだ1回残っている", guessesWithOneLeft, false],
+    ["最後の1回で外した", missedGuesses, true],
+    ["最後の1回で当てた", solvedGuesses, false],
+  ])("%s盤面を見分けること", (_, guesses, expected) => {
+    const exhausted = isKotobaAteExhausted(words, { guesses, draft: "" });
+
+    expect(exhausted).toBe(expected);
   });
 });
 
 describe("findKotobaAteDraftRejection", () => {
-  const words = { opener: repeatKana("あ"), answer: repeatKana("か") };
   const guesses = [repeatKana("さ")];
   const acceptedWords = new Set(["あ", "か", "さ", "た"].map(repeatKana));
 
