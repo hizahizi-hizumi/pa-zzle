@@ -20,6 +20,7 @@ import {
   createShikakuSolveWorkload,
   type ShikakuDifficultyAnalysis,
 } from "@/games/shikaku/problem/difficulty-analysis";
+import { traceShikakuHumanSolve } from "@/games/shikaku/problem/generation/human-solver";
 import {
   playShikakuNaively,
   shikakuNaiveStrategies,
@@ -774,6 +775,34 @@ function verifyNearSolutions(
   }
 }
 
+/** 読みの種類・消えた置き方の数・残る数字の数を、読んだ順に並べた、解く手順の指紋。 */
+function getSolvingFingerprint({ entry }: VerifiedProblem): string {
+  const { board } = decodeShikakuPoolProblem(entry[2]);
+  return traceShikakuHumanSolve(createShikakuReadingBoard(board))
+    .steps.map(
+      ({ reading, removedPlacementCount, openClueCount }) =>
+        `${reading}:${removedPlacementCount}:${openClueCount}`,
+    )
+    .join(" ");
+}
+
+function printSolvingFingerprints(problems: readonly VerifiedProblem[]): void {
+  console.log(
+    "\n## 解く手順の指紋（E3。読みの種類・消えた置き方の数・残る数字の数の並び）",
+  );
+  for (const [key, group] of groupBy(
+    problems,
+    ({ difficulty }) => `L${difficulty}`,
+  )) {
+    const shared = [...groupBy(group, getSolvingFingerprint).values()].filter(
+      ({ length }) => length > 1,
+    );
+    console.log(
+      `${key}: 同じ手順の組 ${shared.length}、そこに入る問題 ${shared.reduce((sum, { length }) => sum + length, 0)}/${group.length}`,
+    );
+  }
+}
+
 function printNaivePlays(
   problems: readonly VerifiedProblem[],
   problemsPerLevel: number,
@@ -851,6 +880,7 @@ function verifyPool(): void {
   }
   verifyArrangement(problems, failures);
   verifyNearSolutions(problems, failures);
+  printSolvingFingerprints(problems);
 
   const json = readFileSync(outputPath);
   console.log(
