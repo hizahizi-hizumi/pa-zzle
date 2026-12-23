@@ -49,10 +49,22 @@ const kotobaAteSounds: readonly SoundEffect[] = [
 
 type SubmittedOperation = Extract<KotobaAteOperation, { type: "submitted" }>;
 
-// 動かさずに見せるときは、文字ごとの返事が一度に出るので、1つの音で返す。当たりはクリアの音に任せる。
+const marksFromSurest = [
+  "exact",
+  "elsewhere",
+  "absent",
+] as const satisfies readonly KotobaAteMark[];
+
+// 動かさずに見せるときは、文字ごとの返事が一度に出るので、いちばん確かな返事の音だけで返す。当たりはクリアの音に任せる。
 function playStillReplySound({ marks, exhausts }: SubmittedOperation): void {
-  if (prefersReducedMotion() && marks.some((mark) => mark !== "exact")) {
-    playSound(exhausts ? exhaustedSound : revealedSounds.absent);
+  if (!prefersReducedMotion() || marks.every((mark) => mark === "exact")) {
+    return;
+  }
+  const surestMark = marksFromSurest.find((mark) => marks.includes(mark));
+  if (exhausts) {
+    playSound(exhaustedSound);
+  } else if (surestMark !== undefined) {
+    playSound(revealedSounds[surestMark]);
   }
 }
 

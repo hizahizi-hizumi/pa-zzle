@@ -114,11 +114,16 @@ describe("useKotobaAteSoundEffects", () => {
     });
 
     test.each<[string, KotobaAteOperation, readonly string[]]>([
-      ["決定した", submitted, ["revealed-absent"]],
-      ["使い切った", { ...submitted, exhausts: true }, ["exhausted"]],
-      ["知らせの出る断り", rejected, ["rejected"]],
-      ["画面の変わらない断り", rejectedAgain, []],
-    ])("%s知らせに合う音だけを鳴らすこと", (_, operation, expected) => {
+      ["場所も合う文字のある決定の", submitted, ["revealed-exact"]],
+      [
+        "どの文字も入っていない決定の",
+        { ...submitted, marks: ["absent", "absent"] },
+        ["revealed-absent"],
+      ],
+      ["使い切った決定の", { ...submitted, exhausts: true }, ["exhausted"]],
+      ["文の出る断りの", rejected, ["rejected"]],
+      ["画面の変わらない断りの", rejectedAgain, []],
+    ])("%s知らせには、合う音だけを鳴らすこと", (_, operation, expected) => {
       rerender({ operation, progress: "playing" });
       const names = listPlayedSounds().map(({ name }) => name);
 

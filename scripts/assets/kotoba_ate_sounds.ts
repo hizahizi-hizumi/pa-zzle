@@ -1,7 +1,7 @@
 // ことば当ての効果音（frontend/src/games/kotoba-ate/assets/sounds/*.flac）を書き出す。
 //
-// 素材は駅の案内板の、ぱたぱたとめくれる文字板。板が落ちて当たる音は、樹脂の薄い板の乾いた当たり（帯を絞った雑音）に
-// 板の胴の短い鳴りを添える。場所の違う文字と合った文字は、板の当たりに発車の合図のような柔らかい響きを重ねる。
+// 素材は、フェルトで包んだ木を軽くたたいたような、立ち上がりの丸い短い響き。文字の確かさを、同じ響きの芯の太さで表す。
+// 芯（基音）と倍音をそろえると場所も合う文字、倍音だけを残すと場所の違う文字、響きを抜いた息だけにすると入っていない文字になる。
 // 録音は使わず、音の定義を Chromium の OfflineAudioContext で描き、50ms 窓の最大 RMS をそろえてから ffmpeg で
 // FLAC にする。
 //
@@ -31,12 +31,18 @@ type LayerEnvelope = {
 
 type SoundLayer = LayerEnvelope &
   (
-    | { kind: "noise"; frequency: number; q: number; seed: number }
+    | {
+        kind: "noise";
+        filter: "lowpass" | "bandpass";
+        frequency: number;
+        q: number;
+        seed: number;
+      }
     | {
         kind: "tone";
         frequency: number;
-        endFrequency?: number;
-        overtones?: readonly number[];
+        /** 基音から順に並べた、倍音ごとの強さ。 */
+        partials: readonly number[];
       }
   );
 
@@ -47,182 +53,186 @@ type SoundDefinition = {
   layers: readonly SoundLayer[];
 };
 
+const G3 = 196;
+const C4 = 261.63;
+const G4 = 392;
 const C5 = 523.25;
 const E5 = 659.26;
-const G5 = 783.99;
-const C6 = 1046.5;
 
-type FlapHit = {
+type Touch = {
   startMs?: number;
   gain?: number;
-  clackFrequency: number;
-  bodyFrequency: number;
+  feltFrequency: number;
+  woodFrequency: number;
   seed: number;
 };
 
-function flapHit({
+/** フェルト越しに木へ触れた、高さをほとんど感じない当たり。 */
+function touch({
   startMs = 0,
   gain = 1,
-  clackFrequency,
-  bodyFrequency,
+  feltFrequency,
+  woodFrequency,
   seed,
-}: FlapHit): SoundLayer[] {
+}: Touch): SoundLayer[] {
   return [
     {
       kind: "noise",
-      frequency: clackFrequency,
-      q: 1.1,
+      filter: "lowpass",
+      frequency: feltFrequency,
+      q: 0.7,
       gain,
-      attackMs: 0.5,
-      decayMs: 16,
+      attackMs: 4,
+      decayMs: 52,
       startMs,
       seed,
     },
     {
       kind: "tone",
-      frequency: bodyFrequency,
-      endFrequency: bodyFrequency * 0.8,
-      gain: gain * 0.35,
-      attackMs: 0.8,
-      decayMs: 30,
+      frequency: woodFrequency,
+      partials: [1],
+      gain: gain * 0.1,
+      attackMs: 4,
+      decayMs: 60,
       startMs,
     },
   ];
 }
 
-type Chime = {
-  startMs?: number;
-  attackMs?: number;
-  overtones?: readonly number[];
+type Ring = {
+  partials: readonly number[];
   gain: number;
+  attackMs: number;
   decayMs: number;
 };
 
-function chime(
+function ring(
   frequency: number,
-  { startMs = 0, attackMs = 3, overtones = [0.12, 0.04], gain, decayMs }: Chime,
+  { partials, gain, attackMs, decayMs }: Ring,
 ): SoundLayer {
   return {
     kind: "tone",
     frequency,
-    overtones,
+    partials,
     gain,
     attackMs,
     decayMs,
-    startMs,
+    startMs: 0,
   };
 }
+
+/** 文字の確かさを表す音の高さ。どの文字でも変えない。 */
+const REPLY_PITCH = C5;
 
 const definitions: readonly SoundDefinition[] = [
   {
     name: "kana-typed-1",
-    lengthMs: 55,
+    lengthMs: 60,
     rms50Db: -40,
-    layers: flapHit({ clackFrequency: 1150, bodyFrequency: 430, seed: 11 }),
+    layers: touch({ feltFrequency: 640, woodFrequency: 330, seed: 11 }),
   },
   {
     name: "kana-typed-2",
-    lengthMs: 55,
+    lengthMs: 60,
     rms50Db: -40,
-    layers: flapHit({ clackFrequency: 1020, bodyFrequency: 400, seed: 12 }),
+    layers: touch({ feltFrequency: 560, woodFrequency: 295, seed: 12 }),
   },
   {
     name: "kana-changed",
-    lengthMs: 45,
-    rms50Db: -42,
-    layers: flapHit({ clackFrequency: 1500, bodyFrequency: 540, seed: 21 }),
+    lengthMs: 60,
+    rms50Db: -39.5,
+    layers: touch({ feltFrequency: 860, woodFrequency: 390, seed: 21 }),
   },
   {
     name: "rejected",
-    lengthMs: 130,
-    rms50Db: -39,
+    lengthMs: 160,
+    rms50Db: -38,
     layers: [
-      ...flapHit({ clackFrequency: 480, bodyFrequency: 190, seed: 31 }),
-      ...flapHit({
-        startMs: 70,
-        gain: 0.7,
-        clackFrequency: 420,
-        bodyFrequency: 165,
+      ...touch({ feltFrequency: 460, woodFrequency: 235, seed: 31 }),
+      ...touch({
+        startMs: 85,
+        gain: 0.75,
+        feltFrequency: 400,
+        woodFrequency: 205,
         seed: 32,
       }),
     ],
   },
   {
     name: "revealed-absent",
-    lengthMs: 60,
-    rms50Db: -41,
-    layers: flapHit({ clackFrequency: 900, bodyFrequency: 340, seed: 41 }),
+    lengthMs: 80,
+    rms50Db: -43,
+    layers: [
+      {
+        kind: "noise",
+        filter: "bandpass",
+        frequency: 850,
+        q: 0.9,
+        gain: 1,
+        attackMs: 14,
+        decayMs: 62,
+        startMs: 0,
+        seed: 41,
+      },
+    ],
   },
   {
     name: "revealed-elsewhere",
-    lengthMs: 90,
-    rms50Db: -39,
+    lengthMs: 170,
+    rms50Db: -38.5,
     layers: [
-      ...flapHit({
-        gain: 0.55,
-        clackFrequency: 900,
-        bodyFrequency: 340,
-        seed: 51,
+      ring(REPLY_PITCH, {
+        partials: [0, 1, 0.4],
+        gain: 0.4,
+        attackMs: 6,
+        decayMs: 160,
       }),
-      chime(G5, { gain: 0.42, decayMs: 80 }),
     ],
   },
   {
     name: "revealed-exact",
-    lengthMs: 90,
-    rms50Db: -37,
+    lengthMs: 220,
+    rms50Db: -35.5,
     layers: [
-      ...flapHit({
-        gain: 0.55,
-        clackFrequency: 900,
-        bodyFrequency: 340,
+      ...touch({
+        gain: 0.3,
+        feltFrequency: 640,
+        woodFrequency: 330,
         seed: 61,
       }),
-      chime(C6, { gain: 0.5, decayMs: 85 }),
-    ],
-  },
-  {
-    name: "exhausted",
-    lengthMs: 260,
-    rms50Db: -34,
-    layers: [
-      ...flapHit({
-        gain: 0.35,
-        clackFrequency: 520,
-        bodyFrequency: 220,
-        seed: 71,
-      }),
-      chime(C5 / 2, {
-        startMs: 4,
-        attackMs: 14,
-        overtones: [0.2],
+      ring(REPLY_PITCH, {
+        partials: [1, 0.28, 0.08],
         gain: 0.5,
-        decayMs: 240,
-      }),
-      chime(G5 / 2, {
-        startMs: 12,
-        attackMs: 14,
-        overtones: [0.1],
-        gain: 0.28,
+        attackMs: 6,
         decayMs: 210,
       }),
     ],
   },
   {
-    name: "cleared-chord",
-    lengthMs: 340,
-    rms50Db: -29.5,
-    layers: [
-      ...flapHit({
-        gain: 0.4,
-        clackFrequency: 800,
-        bodyFrequency: 300,
-        seed: 91,
+    name: "exhausted",
+    lengthMs: 600,
+    rms50Db: -34,
+    layers: [C4, G3].map((frequency) =>
+      ring(frequency, {
+        partials: [1, 0.55, 0.16],
+        gain: 0.35,
+        attackMs: 24,
+        decayMs: 570,
       }),
-      ...[C5, E5, G5, C6].map((frequency, index) =>
-        chime(frequency, { startMs: index * 11, gain: 0.3, decayMs: 320 }),
-      ),
-    ],
+    ),
+  },
+  {
+    name: "cleared-chord",
+    lengthMs: 900,
+    rms50Db: -30,
+    layers: [C4, G4, C5, E5].map((frequency) =>
+      ring(frequency, {
+        partials: [1, 0.22, 0.06],
+        gain: 0.22,
+        attackMs: 36,
+        decayMs: 860,
+      }),
+    ),
   },
 ];
 
@@ -289,26 +299,20 @@ async function renderInPage({
         channel[index] = random() * 2 - 1;
       }
       const source = new AudioBufferSourceNode(context, { buffer });
-      const { frequency, q } = layer;
+      const { filter, frequency, q } = layer;
       source
         .connect(
-          new BiquadFilterNode(context, { type: "bandpass", frequency, Q: q }),
+          new BiquadFilterNode(context, { type: filter, frequency, Q: q }),
         )
         .connect(envelope);
       source.start(start);
       continue;
     }
 
-    for (const [index, level] of [1, ...(layer.overtones ?? [])].entries()) {
-      const frequency = layer.frequency * (index + 1);
-      const oscillator = new OscillatorNode(context, { frequency });
-      if (layer.endFrequency !== undefined) {
-        oscillator.frequency.setValueAtTime(frequency, start);
-        oscillator.frequency.exponentialRampToValueAtTime(
-          layer.endFrequency * (index + 1),
-          end,
-        );
-      }
+    for (const [index, level] of layer.partials.entries()) {
+      const oscillator = new OscillatorNode(context, {
+        frequency: layer.frequency * (index + 1),
+      });
       oscillator
         .connect(new GainNode(context, { gain: level }))
         .connect(envelope);
