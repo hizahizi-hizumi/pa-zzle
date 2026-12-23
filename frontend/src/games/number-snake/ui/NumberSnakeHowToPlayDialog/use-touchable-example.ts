@@ -47,7 +47,7 @@ export function useTouchableExample(
   const reportChange = useReportHowToPlayExampleChange();
   const { session, operation, traced } = state;
 
-  // クリア音は、ゴールの盤面と本番の盤面だけで鳴らす。
+  // 例は解き終える盤面ではないので、クリア音は鳴らさない。
   useNumberSnakeSoundEffects(operation, "playing", session.puzzleState.length);
 
   function operate(exampleOperation: NumberSnakeExampleOperation): void {

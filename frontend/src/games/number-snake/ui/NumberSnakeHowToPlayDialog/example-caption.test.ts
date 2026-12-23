@@ -7,7 +7,15 @@ import {
   createCellGrid,
 } from "@/games/number-snake/problem/generation/cell-mask";
 import { countNumberSnakeAnswers } from "@/games/number-snake/problem/generation/exact-solver";
-import type { NumberSnakeNumbers } from "@/games/number-snake/puzzle/board";
+import {
+  getNumberSnakeCellDistance,
+  type NumberSnakeNumbers,
+} from "@/games/number-snake/puzzle/board";
+import {
+  isNumberSnakeSolved,
+  listNumberSnakeLinks,
+  listNumberSnakeSeparatedCells,
+} from "@/games/number-snake/puzzle/rules";
 import {
   createNumberSnakeExampleSession,
   operateNumberSnakeExample,
@@ -88,7 +96,12 @@ describe("describeNumberSnakeExample", () => {
     [
       "正しいマスでない例",
       reddenedExamples.misplaced,
-      ["3は右上が正しい", "離れた数字が赤い"],
+      [
+        "3は赤くないが違うマス",
+        "赤い数字は無い",
+        "赤い数字は無い",
+        "赤い数字は無い",
+      ],
     ],
     [
       "マスに入る数字を探す例",
@@ -157,7 +170,48 @@ describe("describeNumberSnakeExample", () => {
         cellIndex in moves ? (moves[cellIndex] ?? null) : number,
       );
 
-      expect(describeAs(example, numbers)).toBe(expected);
+      const described = describeAs(example, numbers);
+
+      expect(described).toBe(expected);
+    },
+  );
+
+  const separatedCases: readonly (readonly [
+    string,
+    NumberSnakeExampleDefinition,
+    Readonly<Record<number, number | null>>,
+    readonly number[],
+  ])[] = [
+    ["離れた例の始め", linkedExamples.separated, {}, [1, 2, 3]],
+    ["離れた例を直した後", linkedExamples.separated, { 8: null, 4: 2 }, []],
+    [
+      "間の数字を離れたマスに置いた後",
+      reddenedExamples.unplaced,
+      { 1: 2 },
+      [2, 3],
+    ],
+    ["正しいマスでない例の始め", reddenedExamples.misplaced, {}, []],
+    [
+      "正しいマスでない例の右上に、先に5を置いた後",
+      reddenedExamples.misplaced,
+      { 2: 5 },
+      [5, 6],
+    ],
+  ];
+
+  test.each(separatedCases)(
+    "%sに、赤くなる数字が続く数字の離れた組だけであること",
+    (_, example, moves, expected) => {
+      const { size } = example.board;
+      const numbers = example.numbers.map((number, cellIndex) =>
+        cellIndex in moves ? (moves[cellIndex] ?? null) : number,
+      );
+
+      const separated = [
+        ...listNumberSnakeSeparatedCells(listNumberSnakeLinks(size, numbers)),
+      ].map((cellIndex) => numbers[cellIndex]);
+
+      expect(separated).toEqual(expected);
     },
   );
 });
@@ -171,7 +225,9 @@ describe("解き方のコツと、正しいマスでない例の盤面", () => {
   ] as const;
 
   test.each(givenCases)("%sの答えが1つに決まること", (_, { board }) => {
-    expect(countAnswers(board.size, board.givens)).toBe(1);
+    const answerCount = countAnswers(board.size, board.givens);
+
+    expect(answerCount).toBe(1);
   });
 
   const deadCases = [
@@ -180,16 +236,34 @@ describe("解き方のコツと、正しいマスでない例の盤面", () => {
   ] as const;
 
   test.each(deadCases)("%sが、もう解けない盤面であること", (_, example) => {
-    const numbers = getNumbersAfter(example, 0);
+    const answerCount = countAnswers(
+      example.board.size,
+      getNumbersAfter(example, 0),
+    );
 
-    expect(countAnswers(example.board.size, numbers)).toBe(0);
+    expect(answerCount).toBe(0);
   });
 
-  test("正しいマスでない例の答えで、3が、言葉で言う右上のマスに入ること", () => {
-    const { board } = reddenedExamples.misplaced;
-    const givens = board.givens.with(2, 3);
+  test("正しいマスでない例を、手がかりどおりに直すと、全部つながること", () => {
+    const { board, hints } = reddenedExamples.misplaced;
+    const numbers = getNumbersAfter(reddenedExamples.misplaced, hints.length);
 
-    expect(countAnswers(board.size, givens)).toBe(1);
+    const solved = isNumberSnakeSolved(board.size, numbers);
+
+    expect(solved).toBe(true);
+  });
+
+  test("マスに入る数字を探す例の右上が、文で言うとおり5とも6とも隣り合わないこと", () => {
+    const { board, topic } = fittingExample;
+    const distances = [5, 6].map((number) =>
+      getNumberSnakeCellDistance(
+        board.size,
+        topic.cellIndex,
+        board.givens.indexOf(number),
+      ),
+    );
+
+    expect(Math.min(...distances)).toBeGreaterThan(1);
   });
 
   test("マスに入る数字を探す例で、どの数字も入りそうなマスが2つずつあること", () => {
@@ -199,13 +273,13 @@ describe("解き方のコツと、正しいマスでない例の盤面", () => {
       createReadingState(grid, fittingExample.board),
     );
 
-    expect(
-      Object.fromEntries(
-        [...(candidates ?? [])].map(([order, cells]) => [
-          order + 1,
-          countCells(cells),
-        ]),
-      ),
-    ).toEqual({ 3: 2, 4: 2, 7: 2 });
+    const cellCounts = Object.fromEntries(
+      [...(candidates ?? [])].map(([order, cells]) => [
+        order + 1,
+        countCells(cells),
+      ]),
+    );
+
+    expect(cellCounts).toEqual({ 3: 2, 4: 2, 7: 2 });
   });
 });

@@ -23,7 +23,9 @@ describe("遊び方の盤面", () => {
     (_, placedCount, expected) => {
       const { board, numbers } = createGoalFigure(placedCount);
 
-      expect(isNumberSnakeSolved(board.size, numbers)).toBe(expected);
+      const solved = isNumberSnakeSolved(board.size, numbers);
+
+      expect(solved).toBe(expected);
     },
   );
 

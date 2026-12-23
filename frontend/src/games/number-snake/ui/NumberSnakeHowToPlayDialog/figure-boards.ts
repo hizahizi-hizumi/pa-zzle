@@ -100,13 +100,17 @@ export const reddenedExamples = {
     },
   },
   misplaced: {
-    ...createFigure(["1 2 .", ". 4 8", "6 . 9"], ["1 2 .", "3 4 8", "6 5 9"]),
-    hints: [{ type: "press", cellIndex: 2 }],
+    ...createFigure(["1 2 .", "9 4 .", "8 7 6"], ["1 2 .", "9 4 3", "8 7 6"]),
+    hints: [
+      { type: "press", cellIndex: 5 },
+      { type: "press", cellIndex: 2 },
+      { type: "press", cellIndex: 5 },
+    ],
     topic: {
       type: "reddened",
       number: 3,
-      cellIndex: 3,
-      situation: "3は右上が正しい",
+      cellIndex: 5,
+      situation: "3は赤くないが違うマス",
     },
   },
 } as const satisfies Record<string, NumberSnakeExampleDefinition>;
@@ -143,19 +147,20 @@ export const operationExamples = {
     ],
   },
   traceToLarger: {
-    ...createFigure(["1 5 .", "6 . .", "7 . 9"]),
-    hints: [{ type: "trace", cellIndices: [0, 4, 5, 2] }],
+    ...createFigure(["1 . .", ". . 5", "9 . 6"]),
+    hints: [{ type: "trace", cellIndices: [0, 4, 1, 2] }],
   },
   traceToSmaller: {
     ...createFigure([". 5 9", ". . 4", "1 . 3"]),
     hints: [{ type: "trace", cellIndices: [2, 4, 3, 0] }],
   },
-  pressNumbers: {
+  remove: {
     ...createFigure(["1 . 3", "6 . 4", ". . 9"], ["1 . 3", "6 5 4", ". . 9"]),
-    hints: [
-      { type: "press", cellIndex: 4 },
-      { type: "press", cellIndex: 3 },
-    ],
+    hints: [{ type: "press", cellIndex: 4 }],
+  },
+  selectNext: {
+    ...createFigure(["1 . .", ". 5 4", ". 8 9"]),
+    hints: [{ type: "press", cellIndex: 4 }],
   },
 } as const satisfies Record<string, NumberSnakeExampleDefinition>;
 

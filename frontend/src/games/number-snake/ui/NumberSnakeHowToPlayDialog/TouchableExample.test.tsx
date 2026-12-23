@@ -174,7 +174,7 @@ describe("TouchableExample", () => {
   });
 
   test("置いた数字を外すと、外した音だけを鳴らすこと", () => {
-    renderExample(operationExamples.pressNumbers, { padShown: true });
+    renderExample(operationExamples.remove);
 
     fireEvent.click(getCell(/^2行2列 5/));
 

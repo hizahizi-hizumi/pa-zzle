@@ -8,24 +8,36 @@ import { correctionFlows } from "@/games/number-snake/ui/NumberSnakeHowToPlayDia
 
 describe("playNumberSnakeCorrectionFlow", () => {
   const countCases = [
-    ["前に置いた数字を別のマスに置き直す", correctionFlows.moved, 1],
+    ["置いた数字を後から別のマスに置き直す", correctionFlows.moved, 1],
     ["つながった数字をまとめて置き直す", correctionFlows.movedTogether, 1],
-    ["外した数字を同じマスに戻す", correctionFlows.returned, 0],
-    ["ほかの数字を置く前に別のマスに置く", correctionFlows.movedAtOnce, 0],
+    ["外した数字を同じマスに置く", correctionFlows.returned, 0],
     [
-      "待ったで戻した数字を同じマスに置く",
+      "置いたばかりの数字をすぐに別のマスに置く",
+      correctionFlows.movedAtOnce,
+      0,
+    ],
+    [
+      "待ったで外れた数字を同じマスに置く",
       correctionFlows.undoneAndReturned,
       0,
     ],
-    ["待ったで戻した数字を別のマスに置く", correctionFlows.undoneAndMoved, 1],
+    ["待ったで外れた数字を別のマスに置く", correctionFlows.undoneAndMoved, 1],
+    [
+      "置いたばかりの数字を待った1回で外して別のマスに置く",
+      {
+        start: correctionFlows.moved.start,
+        steps: [{ type: "undo" }, { type: "press", cellIndex: 5 }],
+      },
+      0,
+    ],
   ] as const;
 
   test.each(countCases)(
     "%s流れの回数を、本番の数え方で出すこと",
     (_, flow, expected) => {
-      expect(playNumberSnakeCorrectionFlow(flow).correctionCount).toBe(
-        expected,
-      );
+      const { correctionCount } = playNumberSnakeCorrectionFlow(flow);
+
+      expect(correctionCount).toBe(expected);
     },
   );
 
@@ -53,10 +65,18 @@ describe("playNumberSnakeCorrectionFlow", () => {
   const endCases = [
     ["置き直した", correctionFlows.moved, "1..23..49"],
     ["まとめて置き直した", correctionFlows.movedTogether, "1..2..349"],
-    ["同じマスに戻した", correctionFlows.returned, "12..3..49"],
+    ["同じマスに置いた", correctionFlows.returned, "12..3..49"],
     ["すぐ別のマスに置いた", correctionFlows.movedAtOnce, "12..34..9"],
-    ["待ったの後に戻した", correctionFlows.undoneAndReturned, "12..3...9"],
-    ["待ったの後に変えた", correctionFlows.undoneAndMoved, "12...3..9"],
+    [
+      "待ったの後に同じマスへ置いた",
+      correctionFlows.undoneAndReturned,
+      "12..3...9",
+    ],
+    [
+      "待ったの後に別のマスへ置いた",
+      correctionFlows.undoneAndMoved,
+      "12...3..9",
+    ],
   ] as const;
 
   test.each(endCases)(
@@ -64,12 +84,12 @@ describe("playNumberSnakeCorrectionFlow", () => {
     (_, flow, expected) => {
       const { frames } = playNumberSnakeCorrectionFlow(flow);
 
-      expect(
-        frames
-          .at(-1)
-          ?.numbers.map((number) => number ?? ".")
-          .join(""),
-      ).toBe(expected);
+      const shown = frames
+        .at(-1)
+        ?.numbers.map((number) => number ?? ".")
+        .join("");
+
+      expect(shown).toBe(expected);
     },
   );
 
@@ -90,9 +110,11 @@ describe("playNumberSnakeCorrectionFlow", () => {
       correctionFlows.movedTogether,
     );
 
-    expect(
-      frames.map(({ operatedCellIndices }) => operatedCellIndices),
-    ).toEqual([
+    const operated = frames.map(
+      ({ operatedCellIndices }) => operatedCellIndices,
+    );
+
+    expect(operated).toEqual([
       [1, 4],
       [3, 6],
     ]);

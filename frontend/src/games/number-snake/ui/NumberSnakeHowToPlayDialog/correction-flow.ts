@@ -1,6 +1,6 @@
 import type { NumberSnakeNumbers } from "@/games/number-snake/puzzle/board";
-import { decidePendingNumberSnakeNumbers } from "@/games/number-snake/session/placement-judgments";
 import {
+  getNumberSnakeSessionCorrectionCount,
   type NumberSnakeSession,
   undoNumberSnakeSession,
 } from "@/games/number-snake/session/session";
@@ -31,12 +31,6 @@ function operate(
   return step.type === "undo"
     ? undoNumberSnakeSession(session)
     : operateNumberSnakeExample(session, step);
-}
-
-/** この盤面のまま次の数字を置いたときの、置き直しの回数。 */
-function countCorrections({ judgments, problem }: NumberSnakeSession): number {
-  return decidePendingNumberSnakeNumbers(judgments, problem.board.size)
-    .correctionCount;
 }
 
 /** `numbers` にあった数字のうち、`other` では無くなっているマス。 */
@@ -76,6 +70,7 @@ export function playNumberSnakeCorrectionFlow({
       ),
     })),
     correctionCount:
-      countCorrections(endSession) - countCorrections(startSession),
+      getNumberSnakeSessionCorrectionCount(endSession) -
+      getNumberSnakeSessionCorrectionCount(startSession),
   };
 }

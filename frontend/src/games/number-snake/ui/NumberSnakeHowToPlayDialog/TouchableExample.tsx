@@ -68,18 +68,13 @@ function renderNumberHints(
     : new Map([
         [
           mark.pressNumber,
-          // 数字の欄は横へ送るために欄の外を切り落とすので、欄の余白から指がはみ出ないよう内側へ寄せる。
-          <span
+          <HowToPlayPressHint
             key={mark.pressNumber}
-            className="pointer-events-none absolute inset-[3px]"
-          >
-            <HowToPlayPressHint
-              frame="edge"
-              outline="round"
-              pointer="outside-corner"
-              ground="light"
-            />
-          </span>,
+            frame="edge"
+            outline="round"
+            pointer="outside-corner"
+            ground="light"
+          />,
         ],
       ]);
 }
@@ -105,6 +100,7 @@ export function TouchableExample({
               board={board}
               numbers={numbers}
               selectedNumber={padShown ? selectedNumber : null}
+              blockingNumber={session.trace?.blockedByNumber}
               interactionDisabled={cleared}
               cellOverlays={renderCellHints(hintMark)}
               touchScrollLock="numbered-cells"

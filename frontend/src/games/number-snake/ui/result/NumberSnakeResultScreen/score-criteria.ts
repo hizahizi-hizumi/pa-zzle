@@ -91,7 +91,7 @@ export function getNumberSnakeScoreCriteria(
           },
         ],
         [
-          `置いた数字を、後から別のマスに置き直した回数。一緒に置き直した、つながった数字と、場所を入れ替えた2つの数字は、まとめて1回と数える。置いた直後の直しと、同じマスに戻した数字は数えない。${formatOperationName("undo")}と${formatOperationName("restart")}の回数そのものは減点しない。`,
+          `置いた数字を、後から別のマスに置き直した回数。一緒に置き直した、つながった数字と、場所を入れ替えた2つの数字は、まとめて1回と数える。置いた直後の直しと、外して同じマスに置いた数字は数えない。${formatOperationName("undo")}と${formatOperationName("restart")}の回数そのものは減点しない。`,
         ],
       ),
     ),
