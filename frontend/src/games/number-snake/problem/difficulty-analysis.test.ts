@@ -24,11 +24,10 @@ describe("analyzeNumberSnakeDifficulty", () => {
           : null;
 
       expect(measured).toEqual(
-        features &&
-          expect.objectContaining({
-            ...features,
-            entryRatio: expect.closeTo(features.entryRatio, 3),
-          }),
+        expect.objectContaining({
+          ...features,
+          entryRatio: expect.closeTo(features.entryRatio, 3),
+        }),
       );
     },
   );
@@ -44,6 +43,22 @@ describe("analyzeNumberSnakeDifficulty", () => {
     });
 
     expect(analysis).toEqual({ status: "invalid" });
+  });
+
+  const boardNeedingRememberedCandidates = parseNumberSnakeBoard([
+    "13 . .  .  .",
+    ".  . .  17 .",
+    ".  . 10 21 .",
+    "1  3 .  25 .",
+    ".  . .  .  23",
+  ]);
+
+  test("答えが1つでも、消した候補を覚えておかないと解けない盤面を、評価できないとすること", () => {
+    const analysis = analyzeNumberSnakeDifficulty({
+      board: boardNeedingRememberedCandidates,
+    });
+
+    expect(analysis).toEqual({ status: "unsupported" });
   });
 });
 

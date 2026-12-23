@@ -13,15 +13,17 @@ describe("decodeNumberSnakeProblem", () => {
 
     expect(board).toEqual(parseNumberSnakeBoard(["1 . 4", ". . .", "9 . 6"]));
   });
+});
 
+describe("decodeNumberSnakeAnswerPath", () => {
   const invalidCases = [
-    ["盤面の外へ出る", "00aCcEggEccC"],
-    ["同じマスを2度通る", "00cGcEgeccC"],
-    ["知らない向きのある", "00cxEggecC"],
+    ["盤面の外へ出る", "00cccccccc"],
+    ["同じマスを2度通る", "00cgeeccaa"],
+    ["知らない向きのある", "00cxeggecc"],
   ] as const;
 
   test.each(invalidCases)("%s道を拒否すること", (_, encodedPath) => {
-    const act = () => decodeNumberSnakeProblem(encodedPath);
+    const act = () => decodeNumberSnakeAnswerPath(encodedPath);
 
     expect(act).toThrow(RangeError);
   });

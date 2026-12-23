@@ -5,6 +5,17 @@ import {
 import { parseNumberSnakeBoard } from "@/games/number-snake/puzzle/board";
 
 describe("traceNumberSnakeHumanSolve", () => {
+  const boardReadableFromDeadEnds = parseNumberSnakeBoard([
+    "10 .  14 .  16 .  23 .",
+    ".  12 .  17 .  20 .  .",
+    ".  .  64 63 62 .  25 .",
+    "52 .  7  .  60 .  .  26",
+    ".  .  .  .  57 .  .  30",
+    ".  49 .  1  2  .  .  .",
+    ".  47 44 4  .  39 36 .",
+    ".  .  .  .  .  .  .  .",
+  ]);
+
   const cases = [
     [
       "前後の数字から入れるマスが1つに決まる盤面",
@@ -36,18 +47,9 @@ describe("traceNumberSnakeHumanSolve", () => {
   });
 
   test("角と袋小路が行き止まりになることを見れば、先をたどらずに解ける盤面では、先をたどらないこと", () => {
-    const board = parseNumberSnakeBoard([
-      "10 .  14 .  16 .  23 .",
-      ".  12 .  17 .  20 .  .",
-      ".  .  64 63 62 .  25 .",
-      "52 .  7  .  60 .  .  26",
-      ".  .  .  .  57 .  .  30",
-      ".  49 .  1  2  .  .  .",
-      ".  47 44 4  .  39 36 .",
-      ".  .  .  .  .  .  .  .",
-    ]);
-
-    const { status, steps } = traceNumberSnakeHumanSolve(board);
+    const { status, steps } = traceNumberSnakeHumanSolve(
+      boardReadableFromDeadEnds,
+    );
 
     expect(status).toBe("solved");
     expect(steps.filter(({ type }) => type === "lookahead")).toEqual([]);
@@ -55,9 +57,9 @@ describe("traceNumberSnakeHumanSolve", () => {
 });
 
 describe("measureNumberSnakeEntryRatio", () => {
-  test("解き始めの1回の読みで決まる数字の割合を返すこと", () => {
-    const board = parseNumberSnakeBoard(["1 2 3", "6 . 4", "7 8 9"]);
+  const board = parseNumberSnakeBoard(["1 2 3", "6 . 4", "7 8 9"]);
 
+  test("解き始めの1回の読みで決まる数字の割合を返すこと", () => {
     const entryRatio = measureNumberSnakeEntryRatio(board);
 
     expect(entryRatio).toBe(1);
