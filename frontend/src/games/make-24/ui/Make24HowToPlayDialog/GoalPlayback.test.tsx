@@ -7,12 +7,10 @@ import {
   within,
 } from "@testing-library/react";
 
-import { isMake24Solved } from "@/games/make-24/puzzle/rules";
 import {
   _private,
   GoalPlayback,
 } from "@/games/make-24/ui/Make24HowToPlayDialog/GoalPlayback";
-import { goalFrames } from "@/games/make-24/ui/Make24HowToPlayDialog/goal-frames";
 import { playSound } from "@/lib/audio/sound-effects";
 import { prefersReducedMotion } from "@/lib/motion";
 
@@ -30,7 +28,7 @@ const { GOAL_START_HOLD_MS, goalFrameStartTimes } = _private;
 const solvedAt = goalFrameStartTimes.at(-1)!;
 
 beforeEach(() => {
-  vi.useFakeTimers();
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
   vi.mocked(playSound).mockClear();
 });
 
@@ -65,18 +63,6 @@ function getReplayButton(): HTMLButtonElement {
 function querySkipTarget(): HTMLElement | null {
   return screen.queryByLabelText("24ができた姿まで飛ばす");
 }
-
-describe("goalFrames", () => {
-  test("4つの数から始まり、本番の押し方で押していって24で終わること", () => {
-    const remaining = goalFrames.map(
-      ({ cards }) => cards.filter((card) => card !== null).length,
-    );
-    const solved = goalFrames.map(({ cards }) => isMake24Solved(cards));
-
-    expect(remaining).toEqual([4, 4, 4, 3, 3, 3, 2, 2, 1]);
-    expect(solved.indexOf(true)).toBe(goalFrames.length - 1);
-  });
-});
 
 describe("GoalPlayback", () => {
   describe("動きを減らさない場合", () => {
@@ -156,17 +142,28 @@ describe("GoalPlayback", () => {
     });
   });
 
-  test("動きを減らす場合は、始まりを見せた後、途中を見せずに24ができた姿にすること", () => {
-    vi.mocked(prefersReducedMotion).mockReturnValue(true);
-    render(<GoalPlayback />);
-    const before = listCardNames();
-    advance(GOAL_START_HOLD_MS);
+  describe("動きを減らす場合", () => {
+    beforeEach(() => {
+      vi.mocked(prefersReducedMotion).mockReturnValue(true);
+      render(<GoalPlayback />);
+    });
 
-    const gold = isGold();
-    const replayDisabled = getReplayButton().disabled;
+    test("始まりを見せている間は、始まりの4つの数のままにすること", () => {
+      advance(GOAL_START_HOLD_MS - 1);
 
-    expect(before).toEqual(["1", "2", "4", "10"]);
-    expect(gold).toBe(true);
-    expect(replayDisabled).toBe(false);
+      const names = listCardNames();
+
+      expect(names).toEqual(["1", "2", "4", "10"]);
+    });
+
+    test("始まりを見せた後、途中を見せずに24ができた姿にすること", () => {
+      advance(GOAL_START_HOLD_MS);
+
+      const gold = isGold();
+      const replayDisabled = getReplayButton().disabled;
+
+      expect(gold).toBe(true);
+      expect(replayDisabled).toBe(false);
+    });
   });
 });

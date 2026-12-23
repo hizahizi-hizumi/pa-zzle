@@ -173,7 +173,7 @@ export function TouchableExample({ example }: TouchableExampleProps) {
               />
             </Make24ClearAnimation>
             {hint && hint.kind !== "undo" && (
-              <KeyTargetOverlay target={hint} cardCount={cards.length}>
+              <KeyTargetOverlay target={hint} cardPlaceCount={cards.length}>
                 {/* 数と式と記号を隠さないよう、指は角の外へ出す。 */}
                 <HowToPlayPressHint
                   frame="outside"

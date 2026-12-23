@@ -1,7 +1,8 @@
-import type { Make24Cards } from "@/games/make-24/puzzle/cards";
-import { make24Operators } from "@/games/make-24/puzzle/operator";
 import { isMake24Solved } from "@/games/make-24/puzzle/rules";
-import type { Make24Combination } from "@/games/make-24/puzzle/transitions";
+import {
+  listMake24Combinations,
+  type Make24Combination,
+} from "@/games/make-24/puzzle/transitions";
 import {
   canUndoMake24Tutorial,
   describeMake24TutorialHint,
@@ -54,23 +55,8 @@ function getMessage(progress: Progress) {
   });
 }
 
-function listCombinations(cards: Make24Cards): Make24Combination[] {
-  const indexes = cards.flatMap((card, index) => (card ? [index] : []));
-  return indexes.flatMap((firstIndex) =>
-    indexes
-      .filter((secondIndex) => secondIndex !== firstIndex)
-      .flatMap((secondIndex) =>
-        make24Operators.map((operator) => ({
-          firstIndex,
-          operator,
-          secondIndex,
-        })),
-      ),
-  );
-}
-
 function performAll(progress: Progress): Progress[] {
-  return listCombinations(progress.boardState.cards).map(
+  return listMake24Combinations(progress.boardState.cards).map(
     ({ firstIndex, operator, secondIndex }) =>
       combine(progress, firstIndex, operator, secondIndex),
   );
@@ -135,7 +121,7 @@ describe("make24Tutorial", () => {
     });
 
     test("選べる手が2通り以上あること", () => {
-      const choices = listCombinations(searching.boardState.cards);
+      const choices = listMake24Combinations(searching.boardState.cards);
 
       expect(choices.length).toBeGreaterThan(1);
     });
@@ -259,37 +245,37 @@ describe("findMake24TutorialHint", () => {
 
   test.each([
     {
-      name: "4を作る手順で7を選んでいる場合",
+      name: "4を作る手順で7を選んだ盤面",
       progress: searching,
       selected: 1,
       expected: { firstIndex: 1, operator: "subtract", secondIndex: 0 },
     },
     {
-      name: "4を作る手順で8を選んでいる場合",
+      name: "4を作る手順で8を選んだ盤面",
       progress: searching,
       selected: 2,
       expected: { firstIndex: 3, operator: "subtract", secondIndex: 2 },
     },
     {
-      name: "6を先に作った後に8を選んでいる場合",
+      name: "6を先に作った後に8を選んだ盤面",
       progress: sixFirst,
       selected: 2,
       expected: { firstIndex: 3, operator: "subtract", secondIndex: 2 },
     },
     {
-      name: "4と6を作り終えて4を選んでいる場合",
+      name: "4と6を作り終えて4を選んだ盤面",
       progress: sixMade,
       selected: 2,
       expected: { firstIndex: 2, operator: "multiply", secondIndex: 0 },
     },
     {
-      name: "24へ届かない盤面の場合",
+      name: "24へ届かない盤面",
       progress: combine(freed, 1, "add", 0),
       selected: null,
       expected: null,
     },
   ])(
-    "$name に、4×6から外れない手だけを示すこと",
+    "$name では、4×6から外れない手だけを示すこと",
     ({ progress, selected, expected }) => {
       const hint = findHint(progress, selected);
 

@@ -147,7 +147,7 @@ export function Make24Board({
         className="relative w-full"
         style={{ height: `${getMake24BoardHeight(cards.length)}cqw` }}
       >
-        <Hearth cardCount={cards.length} goldLit={completed} />
+        <Hearth cardPlaceCount={cards.length} goldLit={completed} />
         <TargetMold finishedCard={finishedCard} />
         {cards.map((card, cardIndex) => (
           <div
@@ -192,7 +192,7 @@ export function Make24Board({
           <Make24OperatorButton
             key={operator}
             operator={operator}
-            cardCount={cards.length}
+            cardPlaceCount={cards.length}
             selected={selection?.operator === operator}
             ready={selection !== null}
             interactionDisabled={interactionDisabled}

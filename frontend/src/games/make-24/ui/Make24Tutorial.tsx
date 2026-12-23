@@ -292,14 +292,14 @@ export function Make24Tutorial({
     if (!playing) {
       return null;
     }
-    const cardCount = boardState.cards.length;
+    const cardPlaceCount = boardState.cards.length;
     if (holding) {
       const { acknowledgedCardIndex } = resultHold;
       return (
         acknowledgedCardIndex !== null && (
           <KeyTargetOverlay
             target={{ kind: "card", index: acknowledgedCardIndex }}
-            cardCount={cardCount}
+            cardPlaceCount={cardPlaceCount}
           >
             <div
               className={cn(
@@ -319,7 +319,10 @@ export function Make24Tutorial({
     }
     return (
       pointedTarget && (
-        <KeyTargetOverlay target={pointedTarget} cardCount={cardCount}>
+        <KeyTargetOverlay
+          target={pointedTarget}
+          cardPlaceCount={cardPlaceCount}
+        >
           <TutorialCue
             kind="pointer"
             placement="center"
