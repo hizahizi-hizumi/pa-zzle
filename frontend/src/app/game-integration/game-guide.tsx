@@ -23,6 +23,8 @@ import { NanpureHowToPlayDialog } from "@/games/nanpure/ui/NanpureHowToPlayDialo
 import { NanpureTutorial } from "@/games/nanpure/ui/NanpureTutorial";
 import { NurikabeHowToPlayDialog } from "@/games/nurikabe/ui/NurikabeHowToPlayDialog";
 import { NurikabeTutorial } from "@/games/nurikabe/ui/NurikabeTutorial";
+import { PackingPuzzleHowToPlayDialog } from "@/games/packing-puzzle/ui/PackingPuzzleHowToPlayDialog";
+import { PackingPuzzleTutorial } from "@/games/packing-puzzle/ui/PackingPuzzleTutorial";
 import { ParkingJamHowToPlayDialog } from "@/games/parking-jam/ui/ParkingJamHowToPlayDialog";
 import { ParkingJamTutorial } from "@/games/parking-jam/ui/ParkingJamTutorial";
 import { ReflectionHowToPlayDialog } from "@/games/reflection/ui/ReflectionHowToPlayDialog";
@@ -82,6 +84,10 @@ const guides: Record<string, GuideComponents> = {
   },
   nanpure: { HowToPlay: NanpureHowToPlayDialog, Tutorial: NanpureTutorial },
   nurikabe: { HowToPlay: NurikabeHowToPlayDialog, Tutorial: NurikabeTutorial },
+  "packing-puzzle": {
+    HowToPlay: PackingPuzzleHowToPlayDialog,
+    Tutorial: PackingPuzzleTutorial,
+  },
   "parking-jam": {
     HowToPlay: ParkingJamHowToPlayDialog,
     Tutorial: ParkingJamTutorial,
