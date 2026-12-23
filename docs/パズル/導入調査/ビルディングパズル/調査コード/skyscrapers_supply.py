@@ -5,7 +5,8 @@
 
     python3 skyscrapers_supply.py cities                     4×4・5×5 の街の全数（向きを除く）と、レベル1・2の条件で解ける街の数
     python3 skyscrapers_supply.py city4 --tries 200          4×4 の街ごとに、レベル1の問題が何問取れるか
-    python3 skyscrapers_supply.py pool --out <pool> --want 1=1500 2=500 3=500 4=250 5=100
+    python3 skyscrapers_supply.py pool --out <pool> --want 1=1500 2=960 3=500 4=250 5=100
+                                                             （unique・flip の記録した値は 2=500 で止めた時点のもの）
     python3 skyscrapers_supply.py stats --pool <pool>        収率・時間・同じ問題・同じ街・近い問題
     python3 skyscrapers_supply.py rules --pool <pool>        レベル1の 4×4 の割合と、同じ街の上限ごとに、500問そろうか
     python3 skyscrapers_supply.py unique --pool <pool>       採る前の当たりの全部の、答えの数
