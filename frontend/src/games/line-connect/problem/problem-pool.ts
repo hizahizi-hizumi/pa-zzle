@@ -154,8 +154,8 @@ export type LineConnectProblemFeatures = {
   rows: number;
   columns: number;
   lineCount: number;
-  /** いちばん外側のマスにある丸の数。 */
-  outerTerminalCount: number;
+  /** 盤面の四隅のマスにある丸の数。 */
+  cornerTerminalCount: number;
 };
 
 export function getLineConnectProblemFeatures(
@@ -166,10 +166,11 @@ export function getLineConnectProblemFeatures(
     rows: height,
     columns: width,
     lineCount: pairs.length,
-    outerTerminalCount: pairs.flat().filter(function isOuter(cell) {
+    cornerTerminalCount: pairs.flat().filter(function isCorner(cell) {
       const { row, column } = getLineConnectCellPosition(board, cell);
       return (
-        row === 0 || row === height - 1 || column === 0 || column === width - 1
+        (row === 0 || row === height - 1) &&
+        (column === 0 || column === width - 1)
       );
     }).length,
   };
@@ -197,9 +198,9 @@ export const lineConnectProblemFeatureAxes = [
     },
   },
   {
-    id: "outer-terminal-count",
-    getValue({ outerTerminalCount }) {
-      return createCountFeatureValue(outerTerminalCount);
+    id: "corner-terminal-count",
+    getValue({ cornerTerminalCount }) {
+      return createCountFeatureValue(cornerTerminalCount);
     },
   },
 ] as const satisfies readonly ProblemFeatureAxis<LineConnectProblemFeatures>[];

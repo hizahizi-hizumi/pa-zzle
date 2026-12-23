@@ -175,14 +175,14 @@ describe("findLineConnectPoolEntry", () => {
 });
 
 describe("getLineConnectProblemFeatures", () => {
-  test("盤面の行と列・線の数・いちばん外側の丸の数を返すこと", () => {
+  test("盤面の行と列・線の数・四隅の丸の数を返すこと", () => {
     const features = getLineConnectProblemFeatures(board);
 
     expect(features).toEqual({
       rows: 6,
       columns: 5,
       lineCount: 4,
-      outerTerminalCount: 5,
+      cornerTerminalCount: 1,
     });
   });
 });

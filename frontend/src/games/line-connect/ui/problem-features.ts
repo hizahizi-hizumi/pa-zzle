@@ -12,9 +12,9 @@ import {
 export const lineConnectProblemFeatureAxisDisplays = {
   "board-size": { label: "盤面", valueFormat: { kind: "board-size" } },
   "line-count": { label: "線", valueFormat: { kind: "count", unit: "本" } },
-  "outer-terminal-count": {
-    label: "外周の丸",
-    valueFormat: { kind: "count", unit: "個", rangeWidth: 2 },
+  "corner-terminal-count": {
+    label: "四隅の丸",
+    valueFormat: { kind: "count", unit: "個" },
   },
 } as const satisfies Record<
   LineConnectProblemFeatureAxisId,

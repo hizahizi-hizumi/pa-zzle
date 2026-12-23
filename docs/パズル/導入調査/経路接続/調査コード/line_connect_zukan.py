@@ -32,6 +32,7 @@
   $S --out y5.jsonl --limit 520 --cond 7x9:6:4:60,7x9:8:4:60,8x9:7:4:60,8x10:8:4:60
   I="--inp f.jsonl x3.jsonl x5.jsonl y4.jsonl y5.jsonl"
   python3 <D>/line_connect_zukan.py measure $I --naive n.jsonl      # widths・mix・boards・check も同じ $I
+  python3 <D>/line_connect_zukan.py measure --pool frontend/src/games/line-connect/problem/problem-pool.json   # 決まった問題集（各500問）。widths も同じ
   python3 <D>/line_connect_zukan.py expected --out <D>/line_connect_zukan.expected.json
 """
 from __future__ import annotations
@@ -78,7 +79,7 @@ NAMES = {
     "crossings": "丸の組を直線で結んだとき、交わる所の数",
     "crossedPairs": "直線で結んだとき、ほかの組と交わる組の数",
 }
-ADOPTED = ("pairs", "edgeDots")
+ADOPTED = ("pairs", "cornerDots")
 
 
 def features_of(W, H, pairs):
@@ -177,8 +178,28 @@ def steps_of(r):
     return None
 
 
+def load_pool(file):
+    """決まった問題集の全問を、レベルごとに。読みの量は問題集に書いてある値を使う。"""
+    out = {}
+    for level, entries in json.load(open(file))["levels"].items():
+        for e in entries:
+            rows = e[1].split("/")
+            at = {}
+            for i, ch in enumerate("".join(rows)):
+                if ch != ".":
+                    at.setdefault(ch, []).append(i)
+            r = {"W": len(rows[0]), "H": len(rows), "paths": list(at.values())}
+            read = {"stalls": e[4], "chain": e[5]}
+            if level == "1":
+                read["steps"] = steps_of(r)
+            out.setdefault(int(level), []).append({"cond": f"{r['W']}x{r['H']}:{len(at)}", "x": features_of(r["W"], r["H"], list(at.values())), "read": read})
+    return out
+
+
 def load(a):
     """案F でレベルの付いた問題を、レベルごとに。回転・反転・色の付け替えで重なる問題は1つだけ残す。"""
+    if a.pool:
+        return load_pool(a.pool)
     naive = {}
     for f in a.naive or []:
         for x in open(f):
@@ -379,7 +400,8 @@ def main():
     ap.add_argument("cmd")
     ap.add_argument("--inp", nargs="+")
     ap.add_argument("--naive", nargs="*")
-    ap.add_argument("--focus", default="board,pairs,edgeDots,closePairs,farthest,innerDots,straightPairs,crossings",
+    ap.add_argument("--pool", help="問題集の JSON。渡すと --inp の代わりに使う")
+    ap.add_argument("--focus", default="board,pairs,cornerDots,edgeDots,closePairs,farthest,innerDots,straightPairs,crossings",
                     type=lambda s: s.split(","), help="値ごとの数・重なり・幅・配合を出す特徴")
     ap.add_argument("--out")
     a = ap.parse_args()
