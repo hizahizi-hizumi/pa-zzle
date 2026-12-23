@@ -85,13 +85,10 @@ const stepByDirection: Readonly<
 type EncodedStep = { direction: string; shown: boolean };
 
 function readEncodedSteps(encodedPath: string): EncodedStep[] {
-  return Array.from(
-    encodedPath.slice(encodedStartLength),
-    function readStep(notation) {
-      const direction = notation.toLowerCase();
-      return { direction, shown: notation !== direction };
-    },
-  );
+  return Array.from(encodedPath.slice(encodedStartLength), (notation) => {
+    const direction = notation.toLowerCase();
+    return { direction, shown: notation !== direction };
+  });
 }
 
 function getEncodedBoardSize(steps: readonly EncodedStep[]): number {
@@ -110,7 +107,7 @@ export function decodeNumberSnakePoolProblem(
 
   let row = Math.floor(start / size);
   let column = start % size;
-  steps.forEach(function followStep({ direction, shown }, index) {
+  steps.forEach(({ direction, shown }, index) => {
     const step = stepByDirection[direction];
     if (!step) {
       throw new RangeError(`Unknown Number Snake path direction: ${direction}`);

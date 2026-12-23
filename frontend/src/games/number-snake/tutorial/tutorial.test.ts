@@ -24,6 +24,7 @@ type Progress = TutorialProgress<
 >;
 
 const { solution } = _private;
+const { steps } = numberSnakeTutorial;
 
 function pressAt(row: number, column: number): NumberSnakeTutorialAction {
   return { type: "press", cellIndex: (row - 1) * 4 + (column - 1) };
@@ -95,12 +96,14 @@ describe("チュートリアルの盤面", () => {
 
 describe("手順", () => {
   test("2を置き、6を押して7を選び、7を置くと、手を離すこと", () => {
-    const stepIndices = [firstStep, secondStep, thirdStep, freePlay].map(
-      ({ stepIndex }) => stepIndex,
-    );
+    const placedTwo = perform(firstStep, [pressNumber(2)]);
+    const selectedSeven = perform(placedTwo, [pressNumber(6)]);
+    const placedSeven = perform(selectedSeven, [pressNumber(7)]);
 
-    expect(stepIndices).toEqual([0, 1, 2, 3]);
-    expect(thirdStep.boardState.session.selectedNumber).toBe(7);
+    expect(placedTwo.stepIndex).toBe(1);
+    expect(selectedSeven.stepIndex).toBe(2);
+    expect(selectedSeven.boardState.session.selectedNumber).toBe(7);
+    expect(placedSeven.stepIndex).toBe(steps.length);
   });
 
   test("並んだ数字から7を選んでも、選ぶ手順を終えること", () => {

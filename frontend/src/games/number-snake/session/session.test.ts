@@ -239,38 +239,48 @@ describe("restartNumberSnakeSession", () => {
 });
 
 describe("外した回数", () => {
-  const cases = [
-    ["置いた直後に押して外しても数えない", press(start, [4, 4]), 0],
+  type Operate = (session: NumberSnakeSession) => NumberSnakeSession;
+  function pressCells(...cellIndices: number[]): Operate {
+    return (session) => press(session, cellIndices);
+  }
+  function traceCells(...cellIndices: number[]): Operate {
+    return (session) => trace(session, cellIndices);
+  }
+  const cases: readonly (readonly [string, readonly Operate[], number])[] = [
+    ["置いた直後に押して外しても数えない", [pressCells(4, 4)], 0],
     [
       "置いた直後に待ったで消しても数えない",
-      undoNumberSnakeSession(press(start, [4])),
+      [pressCells(4), undoNumberSnakeSession],
       0,
     ],
     [
       "なぞった直後に待ったで全部消しても数えない",
-      undoNumberSnakeSession(trace(start, [0, 4, 1])),
+      [traceCells(0, 4, 1), undoNumberSnakeSession],
       0,
     ],
-    ["ほかの数字を置いた後に外すと数える", press(start, [4, 1, 4]), 1],
+    ["ほかの数字を置いた後に外すと数える", [pressCells(4, 1, 4)], 1],
     [
       "ほかの数字を置いた後に待ったで消すと数える",
-      undoNumberSnakeSession(undoNumberSnakeSession(press(start, [4, 1]))),
+      [pressCells(4, 1), undoNumberSnakeSession, undoNumberSnakeSession],
       1,
     ],
     [
       "盤面を戻して消えた数字は、何個でも1回と数える",
-      restartNumberSnakeSession(press(start, [4, 1, 5])),
+      [pressCells(4, 1, 5), restartNumberSnakeSession],
       1,
     ],
     [
       "一度数えたら、待ったで戻しても減らさない",
-      undoNumberSnakeSession(press(start, [4, 1, 4])),
+      [pressCells(4, 1, 4), undoNumberSnakeSession],
       1,
     ],
-  ] as const;
+  ];
 
-  test.each(cases)("%sこと", (_, session, expected) => {
-    const { withdrawalCount } = session;
+  test.each(cases)("%sこと", (_, operations, expected) => {
+    const { withdrawalCount } = operations.reduce(
+      (session, operate) => operate(session),
+      start,
+    );
 
     expect(withdrawalCount).toBe(expected);
   });

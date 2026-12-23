@@ -264,30 +264,28 @@ export function deduceNumberSnakeTutorialNumbers(
 ): NumberSnakeTutorialDeduction[] {
   const cellsByNumber = listNumberSnakeCellsByNumber(numbers);
   const placed = [...cellsByNumber.keys()].sort((left, right) => left - right);
-  return listUnplacedNumberSnakeNumbers(numbers).flatMap(
-    function deduceNumber(number) {
-      const before = placed.findLast((other) => other < number);
-      const after = placed.find((other) => other > number);
-      if (before === undefined || after === undefined) {
-        return [];
-      }
-      const candidates = numbers.flatMap((current, cellIndex) => {
-        const reachable = [before, after].every(
-          (other) =>
-            getNumberSnakeCellDistance(
-              size,
-              cellIndex,
-              cellsByNumber.get(other) ?? cellIndex,
-            ) <= Math.abs(other - number),
-        );
-        return current === null && reachable ? [cellIndex] : [];
-      });
-      const [cellIndex] = candidates;
-      return candidates.length === 1 && cellIndex !== undefined
-        ? [{ number, cellIndex, before, after }]
-        : [];
-    },
-  );
+  return listUnplacedNumberSnakeNumbers(numbers).flatMap((number) => {
+    const before = placed.findLast((other) => other < number);
+    const after = placed.find((other) => other > number);
+    if (before === undefined || after === undefined) {
+      return [];
+    }
+    const candidates = numbers.flatMap((current, cellIndex) => {
+      const reachable = [before, after].every(
+        (other) =>
+          getNumberSnakeCellDistance(
+            size,
+            cellIndex,
+            cellsByNumber.get(other) ?? cellIndex,
+          ) <= Math.abs(other - number),
+      );
+      return current === null && reachable ? [cellIndex] : [];
+    });
+    const [cellIndex] = candidates;
+    return candidates.length === 1 && cellIndex !== undefined
+      ? [{ number, cellIndex, before, after }]
+      : [];
+  });
 }
 
 export type NumberSnakeTutorialHint = {

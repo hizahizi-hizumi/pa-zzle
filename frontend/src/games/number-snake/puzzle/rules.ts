@@ -21,7 +21,7 @@ export function listNumberSnakeLinks(
   const cellsByNumber = listNumberSnakeCellsByNumber(numbers);
   return Array.from(
     { length: getNumberSnakeLastNumber({ size }) - 1 },
-    function inspectLink(_, index): NumberSnakeLink {
+    (_, index): NumberSnakeLink => {
       const number = index + 1;
       const cellIndex = cellsByNumber.get(number);
       const nextCellIndex = cellsByNumber.get(number + 1);

@@ -64,9 +64,7 @@ describe("NumberSnakeDiagnosticSnapshot", () => {
   ] as const;
 
   test.each(invalidCases)("%s JSON を拒否すること", (_, value) => {
-    function act() {
-      return parseNumberSnakeDiagnosticSnapshot(JSON.stringify(value));
-    }
+    const act = () => parseNumberSnakeDiagnosticSnapshot(JSON.stringify(value));
 
     expect(act).toThrow("Invalid number-snake diagnostic snapshot");
   });

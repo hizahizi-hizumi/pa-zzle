@@ -23,10 +23,13 @@ import {
   listNumberSnakeLinks,
   listNumberSnakeSeparatedCells,
 } from "@/games/number-snake/puzzle/rules";
-import { beadTone, beadToneStyle } from "@/games/number-snake/ui/bead-tone";
 import { numberSnakeArrowKeys } from "@/games/number-snake/ui/board/keyboard-input";
 import { NumberSnakeCell } from "@/games/number-snake/ui/board/NumberSnakeBoard/NumberSnakeCell";
 import { NumberSnakeCord } from "@/games/number-snake/ui/board/NumberSnakeBoard/NumberSnakeCord";
+import {
+  numberSnakeTone,
+  numberSnakeToneStyle,
+} from "@/games/number-snake/ui/number-snake-tone";
 
 type NumberSnakeBoardProps = {
   board: NumberSnakeBoardState;
@@ -100,8 +103,8 @@ export function NumberSnakeBoard({
       className="relative size-full rounded-[5%] bg-(--bead-tray) [container-type:inline-size]"
       style={
         {
-          ...beadToneStyle,
-          ...getTutorialSpotlightAreaColorStyle(beadTone.tray),
+          ...numberSnakeToneStyle,
+          ...getTutorialSpotlightAreaColorStyle(numberSnakeTone.tray),
           "--number-snake-cell-size": `calc(100cqw / ${size})`,
         } as CSSProperties
       }
@@ -115,7 +118,7 @@ export function NumberSnakeBoard({
           gridTemplateRows: `repeat(${size}, minmax(0, 1fr))`,
         }}
       >
-        {numbers.map(function renderCell(number, cellIndex) {
+        {numbers.map((number, cellIndex) => {
           const { row, column } = getNumberSnakeCellPosition(size, cellIndex);
           return (
             <NumberSnakeCell

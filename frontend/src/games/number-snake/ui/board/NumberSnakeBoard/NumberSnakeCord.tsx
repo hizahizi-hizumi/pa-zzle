@@ -21,7 +21,7 @@ export function NumberSnakeCord({ size, links }: NumberSnakeCordProps) {
       viewBox={`0 0 ${size} ${size}`}
       className="pointer-events-none absolute inset-0 size-full"
     >
-      {links.map(function renderLink(link) {
+      {links.map((link) => {
         if (link.state !== "connected") {
           return null;
         }

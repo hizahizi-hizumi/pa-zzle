@@ -26,7 +26,7 @@ export function placeNumberSnakeNumber(
     return numbers;
   }
 
-  return numbers.map(function writeNumber(current, index) {
+  return numbers.map((current, index) => {
     if (index === cellIndex) {
       return number;
     }

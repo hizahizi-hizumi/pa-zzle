@@ -25,7 +25,7 @@ function animateBeads(container: HTMLElement): Animation[] {
   const beads = Array.from(
     container.querySelectorAll<HTMLElement>("[data-bead]"),
   );
-  return beads.flatMap(function animateBead(bead) {
+  return beads.flatMap((bead) => {
     const order = Number(bead.dataset.bead) - 1;
     return (
       bead.animate?.(beadKeyframes, {

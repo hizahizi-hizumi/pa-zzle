@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 
-export const beadTone = {
+export const numberSnakeTone = {
   ground: "#d3dbd6",
   tray: "#f4efe4",
   socket: "#e2dac8",
@@ -13,6 +13,9 @@ export const beadTone = {
   focus: "#1d6fb8",
 } as const;
 
-export const beadToneStyle = Object.fromEntries(
-  Object.entries(beadTone).map(([name, color]) => [`--bead-${name}`, color]),
+export const numberSnakeToneStyle = Object.fromEntries(
+  Object.entries(numberSnakeTone).map(([name, color]) => [
+    `--bead-${name}`,
+    color,
+  ]),
 ) as CSSProperties;
