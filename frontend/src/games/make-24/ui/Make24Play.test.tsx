@@ -45,12 +45,15 @@ const wrongCards = combineAll([
   { firstIndex: 3, operator: "add", secondIndex: 1 },
 ]);
 
-const result = createMake24Result({
-  elapsedMs: 90_000,
-  combinationCount: 6,
-  undoCount: 2,
-  restartCount: 1,
-});
+const result = createMake24Result(
+  {
+    elapsedMs: 90_000,
+    combinationCount: 6,
+    undoCount: 2,
+    restartCount: 1,
+  },
+  { formStage: 1, averageFirstMoveMisses: 3 },
+);
 
 afterEach(cleanup);
 

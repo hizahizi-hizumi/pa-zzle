@@ -24,7 +24,11 @@ type HookResult = { current: ReturnType<typeof useMake24Play> };
 const { createPlayState } = _private;
 
 const problem = { numbers: [2, 5, 7, 10] };
-const pooled = { problem, identity: createMake24ProblemIdentity(problem) };
+const pooled = {
+  problem,
+  identity: createMake24ProblemIdentity(problem),
+  workload: { formStage: 1, averageFirstMoveMisses: 3 },
+} as const;
 const problemId = createProblemId(pooled.identity);
 const startedAt = 1_000;
 const initialSeed = "use-make-24-play";

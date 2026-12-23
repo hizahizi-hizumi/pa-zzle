@@ -1,5 +1,7 @@
+import type { Make24SolveWorkload } from "@/games/make-24/problem/problem";
 import {
   calculateSpeedScore,
+  calculateTimeDeltaMs,
   createSpeedScoreRule,
   type PlayScore,
   type ScoreMaximums,
@@ -11,22 +13,60 @@ export const MAKE_24_SCORE_MAXIMUMS = {
   speed: 100,
 } as const satisfies ScoreMaximums<"speed">;
 
-export const MAKE_24_SPEED_FULL_SCORE_MS = 60_000;
+export const MAKE_24_SPEED_INITIAL_RECOGNITION_MS = 8_000;
+// 数・記号・数を3回押す時間（1押し0.75秒。24ゲーム成績評価§5）。
+export const MAKE_24_SPEED_OPERATION_MS = 6_750;
+// 1手目を1つ試して、残り3つで24にできるかを見る時間。意外な数を通る問題ほど、見ても気づきにくい。
+export const MAKE_24_SPEED_PER_FIRST_MOVE_AND_STAGE_MS = 2_500;
 export const MAKE_24_SPEED_ZERO_SCORE_RATIO = 5;
 
 export type Make24PlayScore = PlayScore<keyof typeof MAKE_24_SCORE_MAXIMUMS>;
 
-export const make24SpeedScoreRule: SpeedScoreRule = createSpeedScoreRule(
-  MAKE_24_SPEED_FULL_SCORE_MS,
-  MAKE_24_SPEED_ZERO_SCORE_RATIO,
-);
+type Make24PlayScoreInput = {
+  elapsedMs: number;
+  workload: Make24SolveWorkload;
+};
 
-export function calculateMake24PlayScore(elapsedMs: number): Make24PlayScore {
+export function calculateMake24SpeedFullScoreMs({
+  formStage,
+  averageFirstMoveMisses,
+}: Make24SolveWorkload): number {
+  const triedFirstMoveCount = averageFirstMoveMisses + 1;
+  return (
+    MAKE_24_SPEED_INITIAL_RECOGNITION_MS +
+    MAKE_24_SPEED_OPERATION_MS +
+    triedFirstMoveCount * formStage * MAKE_24_SPEED_PER_FIRST_MOVE_AND_STAGE_MS
+  );
+}
+
+export function calculateMake24SpeedScoreRule(
+  workload: Make24SolveWorkload,
+): SpeedScoreRule {
+  return createSpeedScoreRule(
+    calculateMake24SpeedFullScoreMs(workload),
+    MAKE_24_SPEED_ZERO_SCORE_RATIO,
+  );
+}
+
+export function calculateMake24TimeDeltaMs({
+  elapsedMs,
+  workload,
+}: Make24PlayScoreInput): number {
+  return calculateTimeDeltaMs(
+    elapsedMs,
+    calculateMake24SpeedScoreRule(workload),
+  );
+}
+
+export function calculateMake24PlayScore({
+  elapsedMs,
+  workload,
+}: Make24PlayScoreInput): Make24PlayScore {
   return sumPlayScore({
     speed: calculateSpeedScore(
       MAKE_24_SCORE_MAXIMUMS.speed,
       elapsedMs,
-      make24SpeedScoreRule,
+      calculateMake24SpeedScoreRule(workload),
     ),
   });
 }

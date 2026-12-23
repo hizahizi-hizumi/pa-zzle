@@ -11,17 +11,18 @@ import {
   selectUndoneMake24Card,
 } from "@/games/make-24/play/press";
 import type {
-  Make24IdentifiedProblem,
   Make24ProblemIdentity,
+  Make24SolveWorkload,
 } from "@/games/make-24/problem/problem";
+import type { Make24PooledProblem } from "@/games/make-24/problem/problem-pool";
 import { selectMake24ProblemForDifficulty } from "@/games/make-24/problem-selection";
 import type { Make24Cards } from "@/games/make-24/puzzle/cards";
 import type { Make24Operator } from "@/games/make-24/puzzle/operator";
 import type { Make24Combination } from "@/games/make-24/puzzle/transitions";
 import {
   calculateMake24PlayScore,
+  calculateMake24SpeedScoreRule,
   type Make24PlayScore,
-  make24SpeedScoreRule,
 } from "@/games/make-24/score";
 import {
   canRestartMake24Session,
@@ -54,6 +55,7 @@ import { selectProblemAvoiding } from "@/games/problem-selection";
 import { calculateTimeDeltaMs, type SpeedScoreRule } from "@/games/score";
 
 export type Make24Result = Make24SessionResult & {
+  workload: Make24SolveWorkload;
   speedRule: SpeedScoreRule;
   timeDeltaMs: number;
   score: Make24PlayScore;
@@ -61,15 +63,16 @@ export type Make24Result = Make24SessionResult & {
 
 export function createMake24Result(
   sessionResult: Make24SessionResult,
+  workload: Make24SolveWorkload,
 ): Make24Result {
+  const speedRule = calculateMake24SpeedScoreRule(workload);
+  const { elapsedMs } = sessionResult;
   return {
     ...sessionResult,
-    speedRule: make24SpeedScoreRule,
-    timeDeltaMs: calculateTimeDeltaMs(
-      sessionResult.elapsedMs,
-      make24SpeedScoreRule,
-    ),
-    score: calculateMake24PlayScore(sessionResult.elapsedMs),
+    workload,
+    speedRule,
+    timeDeltaMs: calculateTimeDeltaMs(elapsedMs, speedRule),
+    score: calculateMake24PlayScore({ elapsedMs, workload }),
   };
 }
 
@@ -91,6 +94,7 @@ export type Make24Play = GamePlay<
 
 type Make24PlayState = {
   problemIdentity: Make24ProblemIdentity;
+  workload: Make24SolveWorkload;
   session: Make24Session;
   progress: GameProgress;
   selection: Make24Selection | null;
@@ -98,11 +102,12 @@ type Make24PlayState = {
 };
 
 function createPlayState(
-  { problem, identity }: Make24IdentifiedProblem,
+  { problem, identity, workload }: Make24PooledProblem,
   startedAt: number,
 ): Make24PlayState {
   return {
     problemIdentity: identity,
+    workload,
     session: createMake24Session(problem, startedAt),
     progress: "playing",
     selection: null,
@@ -181,7 +186,7 @@ function rewindSession(
 function selectProblem(
   difficulty: Make24Difficulty,
   avoidedProblemId: ProblemId | undefined,
-): Make24IdentifiedProblem {
+): Make24PooledProblem {
   return selectProblemAvoiding(
     (seed) => selectMake24ProblemForDifficulty(difficulty, seed),
     avoidedProblemId,
@@ -191,7 +196,7 @@ function selectProblem(
 export function useMake24Play(
   difficulty: Make24Difficulty,
   // 問題集から引けない記録を遊び直せないものとして呼び出し側で扱えるよう、identity ではなく引いた問題を受け取る。
-  initialProblem?: Make24IdentifiedProblem,
+  initialProblem?: Make24PooledProblem,
   avoidedProblemId?: ProblemId,
   playProblemId?: ProblemId,
 ): Make24Play {
@@ -207,7 +212,8 @@ export function useMake24Play(
     () => savePlayState("make-24", playProblemId, play),
     [playProblemId, play],
   );
-  const { session, progress, problemIdentity, selection, operation } = play;
+  const { session, progress, problemIdentity, workload, selection, operation } =
+    play;
   const elapsedMs = useSessionElapsedMs(session);
   const nextOperationId = useRef(getNextOperationId(operation));
 
@@ -297,8 +303,8 @@ export function useMake24Play(
 
   const result = useMemo(() => {
     const sessionResult = getMake24SessionResult(session);
-    return sessionResult ? createMake24Result(sessionResult) : null;
-  }, [session]);
+    return sessionResult ? createMake24Result(sessionResult, workload) : null;
+  }, [session, workload]);
 
   return {
     difficulty,
