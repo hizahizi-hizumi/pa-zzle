@@ -1,0 +1,149 @@
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
+
+import {
+  _private,
+  type PackingPuzzleTutorialAction,
+  packingPuzzleTutorial,
+} from "@/games/packing-puzzle/tutorial/tutorial";
+import { PackingPuzzleTutorial } from "@/games/packing-puzzle/ui/PackingPuzzleTutorial";
+import {
+  completeTutorial,
+  finishTutorialIntro,
+  performTutorialAction,
+  startTutorial,
+} from "@/games/tutorial";
+
+const { solution } = _private;
+
+const firstStep = finishTutorialIntro(startTutorial(packingPuzzleTutorial));
+const rotateStep = performTutorialAction(packingPuzzleTutorial, firstStep, {
+  type: "drop",
+  pieceIndex: _private.squarePieceIndex,
+  position: solution[_private.squarePieceIndex]!.position!,
+});
+const solvingOrder = [
+  _private.squarePieceIndex,
+  _private.hookedPieceIndex,
+  _private.forkedPieceIndex,
+  _private.largePieceIndex,
+];
+const solvingActions = solvingOrder.flatMap(
+  (pieceIndex): PackingPuzzleTutorialAction[] => [
+    ...Array.from({ length: solution[pieceIndex]!.rotation }, () => ({
+      type: "tap" as const,
+      pieceIndex,
+    })),
+    { type: "drop", pieceIndex, position: solution[pieceIndex]!.position! },
+  ],
+);
+const completed = completeTutorial(
+  solvingActions.reduce(
+    (progress, action) =>
+      performTutorialAction(packingPuzzleTutorial, progress, action),
+    firstStep,
+  ),
+);
+
+afterEach(cleanup);
+
+function getScreen(): HTMLElement {
+  return screen.getByRole("dialog", { name: "詰め込みパズル" });
+}
+
+describe("PackingPuzzleTutorial", () => {
+  const onClose = vi.fn();
+  const onStart = vi.fn();
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  describe("開いた場合", () => {
+    beforeEach(() => {
+      render(<PackingPuzzleTutorial open onClose={onClose} />);
+    });
+
+    test("操作より先に、何のパズルかを見せること", () => {
+      const purpose = within(getScreen()).getByText(
+        packingPuzzleTutorial.intro.purpose,
+      );
+
+      expect(purpose).toBeTruthy();
+    });
+  });
+
+  describe("ピースを回す手順の場合", () => {
+    beforeEach(() => {
+      render(
+        <PackingPuzzleTutorial
+          open
+          initialProgress={rotateStep}
+          onClose={onClose}
+        />,
+      );
+    });
+
+    test("手順のピースを押すと、次の手順の一言に替わること", () => {
+      fireEvent.click(
+        within(getScreen()).getByRole("button", { name: /^ピース3 / }),
+      );
+
+      const message = within(getScreen()).getByText(
+        packingPuzzleTutorial.steps[2]!.message.headline.replaceAll("\n", " "),
+      );
+
+      expect(message).toBeTruthy();
+    });
+
+    test("ほかのピースを押しても、手順を進めないこと", () => {
+      fireEvent.click(
+        within(getScreen()).getByRole("button", { name: /^ピース1 / }),
+      );
+
+      const message = within(getScreen()).getByText(
+        packingPuzzleTutorial.steps[1]!.message.headline,
+      );
+
+      expect(message).toBeTruthy();
+    });
+  });
+
+  describe("解き終えた場合", () => {
+    const finishCases = [
+      [
+        "ゲームのホームから開いたら、本番を始めること",
+        { difficulty: "2", onStart },
+        "レベル 2を遊ぶ",
+        onStart,
+      ],
+      [
+        "プレイ中に開いたら、閉じてプレイへ戻すこと",
+        undefined,
+        "プレイに戻る",
+        onClose,
+      ],
+    ] as const;
+
+    test.each(finishCases)("%s", (_, playStart, buttonName, expectedCall) => {
+      render(
+        <PackingPuzzleTutorial
+          open
+          playStart={playStart}
+          initialProgress={completed}
+          onClose={onClose}
+        />,
+      );
+      fireEvent.click(
+        within(getScreen()).getByRole("button", { name: buttonName }),
+      );
+
+      expect(expectedCall).toHaveBeenCalledOnce();
+    });
+  });
+});
