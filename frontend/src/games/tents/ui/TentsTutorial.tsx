@@ -37,7 +37,6 @@ import {
   type TentsTutorialRuleId,
   tentsTutorial,
   tentsTutorialBoard,
-  tentsTutorialRecap,
 } from "@/games/tents/tutorial/tutorial";
 import { getTentsClearStepCount } from "@/games/tents/ui/board/clear/clear-steps";
 import { TentsClearAnimation } from "@/games/tents/ui/board/clear/TentsClearAnimation";
@@ -87,6 +86,8 @@ const soundProgressByPhase = {
 
 const clearStepCount = getTentsClearStepCount(TENTS_TUTORIAL_TENT_COUNT);
 
+const recap = tentsTutorial.rules.map(({ label }) => label);
+
 function renderCueOverlay(cue: ReactNode): ReactNode {
   return (
     <span
@@ -114,9 +115,10 @@ export function TentsTutorial({
     progress: TentsTutorialProgress;
     previous: TentsTutorialProgress;
   } | null>(null);
-  /** 手順に無い手を打った回数。同じ印をもう一度目立たせる目印に使う。 */
+  /** 手順に無い手を打った回数。同じ印や合図をもう一度見せる目印に使う。 */
   const [recall, setRecall] = useState<{
     progress: TentsTutorialProgress;
+    lingering: boolean;
     id: number;
   } | null>(null);
   const [hintedProgress, setHintedProgress] =
@@ -134,7 +136,8 @@ export function TentsTutorial({
   const situation = getTutorialSituation(tentsTutorial, progress);
   const lingering = playing && finishedStep?.progress === progress;
   const step = lingering ? null : situation.step;
-  const recalled = recall?.progress === progress;
+  const recalled =
+    recall?.progress === progress && recall.lingering === lingering;
   const violationSettled = violated && settledViolationProgress === progress;
   const hintRequestable =
     playing && !lingering && situation.step === null && !violated;
@@ -189,15 +192,12 @@ export function TentsTutorial({
     setProgress(completeTutorial);
   }, []);
 
-  // 前の手の結果を見せている間の押しは、まだ見せていない次の手順の印を目立たせない。
+  // 手の結果を見せている間は正しい手の合図を、手順の間はその手順の印を、もう一度見せる。
   function recallStep(): void {
-    if (step === null) {
+    if (situation.step === null) {
       return;
     }
-    setRecall((current) => ({
-      progress,
-      id: current?.progress === progress ? current.id + 1 : 0,
-    }));
+    setRecall({ progress, lingering, id: recalled ? recall.id + 1 : 0 });
   }
 
   function applyProgress(next: TentsTutorialProgress): void {
@@ -219,7 +219,12 @@ export function TentsTutorial({
 
   function perform(action: TentsTutorialAction): void {
     const next = performTutorialAction(tentsTutorial, progress, action);
-    if (next !== progress) {
+    // 次の手順の一言を見せる前に、その手順の外れの違反を見せない。
+    const mistakenBeforeStep =
+      lingering &&
+      situation.step !== null &&
+      next.stepIndex === progress.stepIndex;
+    if (next !== progress && !mistakenBeforeStep) {
       applyProgress(next);
     } else {
       recallStep();
@@ -299,7 +304,7 @@ export function TentsTutorial({
       return hint.message;
     }
     if (hintRequestable) {
-      return describeTentsTutorialFreePlay(boardState);
+      return describeTentsTutorialFreePlay(situation, boardState);
     }
     return getTutorialMessage(
       tentsTutorial,
@@ -321,7 +326,7 @@ export function TentsTutorial({
               <TutorialCue
                 key="fitted"
                 kind="acknowledgement"
-                id={progress.stepIndex}
+                id={recalled ? recall.id + 1 : 0}
                 ground="light"
               />,
             ],
@@ -437,11 +442,13 @@ export function TentsTutorial({
       pictogramSvg={pictogramSvg}
       background={<TentsGround />}
       intro={tentsTutorial.intro}
-      recap={tentsTutorialRecap}
+      recap={recap}
       message={getMessage()}
       phase={phase}
       spotlighting={spotlight !== null}
-      progress={finished ? 1 : getTentsTutorialProgressRatio(boardState)}
+      progress={
+        finished ? 1 : getTentsTutorialProgressRatio(situation, boardState)
+      }
       progressStepCount={TENTS_TUTORIAL_TENT_COUNT}
       finish={finish}
       renderBoard={renderBoard}

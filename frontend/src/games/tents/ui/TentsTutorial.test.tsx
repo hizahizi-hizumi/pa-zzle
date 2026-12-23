@@ -128,6 +128,23 @@ describe("TentsTutorial", () => {
     expect(hasText("テントどうしは縦・横・斜めとも")).toBe(true);
   });
 
+  test("手の結果を見せている間に次の手順の外れを押すと、張らずに、正しい手の合図をもう一度見せること", () => {
+    renderAtStep(3);
+
+    pressCell("2行1列");
+    const cueAtFirst = document.querySelector("[data-tutorial-cue]");
+    pressCell("2行3列");
+    const cueAfterPress = document.querySelector("[data-tutorial-cue]");
+    const cuesAfterPress = listCues();
+    wait(nextStepDelayMs);
+
+    expect(screen.getByRole("button", { name: "2行3列 空き地" })).toBeTruthy();
+    expect(cuesAfterPress).toEqual(["2行1列 acknowledgement"]);
+    expect(cueAfterPress).not.toBe(cueAtFirst);
+    expect(hasText("テントの隣に木が2本あっても")).toBe(true);
+    expect(listCues()).toEqual(["2行3列 mark", "6行3列 mark"]);
+  });
+
   test("手の結果を見せている間に同じマスを押しても、次の印を目立たせないこと", () => {
     renderAtStep(3);
 

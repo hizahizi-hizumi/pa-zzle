@@ -11,9 +11,11 @@ import {
   listTentsPairs,
 } from "@/games/tents/puzzle/rules";
 import {
+  describeTentsTutorialFreePlay,
   findTentsTutorialHint,
   findTentsTutorialViolation,
   getTentsTutorialBoardView,
+  getTentsTutorialProgressRatio,
   type TentsTutorialAction,
   type TentsTutorialBoardState,
   type TentsTutorialRuleId,
@@ -126,6 +128,87 @@ function listCompletions(
   return completions;
 }
 
+/**
+ * 伝えたルールで1つに決まるテントだけを、決まらなくなるまで張る。仮に置いて試すことはしない。
+ * - 外の数字: 張れるマスが、足りない数と同じだけ残った行と列
+ * - 組: 組になれるテントか張れるマスが1つだけの木
+ */
+function deduceTents(placements: TentsPlacements): TentsPlacements {
+  const { size, squares, rowTentCounts, columnTentCounts } = tentsTutorialBoard;
+  const deduced: TentsPlacement[] = [...placements];
+  const pairedTrees = new Set<number>();
+  const pairedTents = new Set<number>();
+  const cellIndices = [...squares.keys()];
+  const lines = [
+    ...rowTentCounts.map((tentCount, row) => ({
+      tentCount,
+      cells: cellIndices.filter((index) => Math.floor(index / size) === row),
+    })),
+    ...columnTentCounts.map((tentCount, column) => ({
+      tentCount,
+      cells: cellIndices.filter((index) => index % size === column),
+    })),
+  ];
+
+  function canPitch(cellIndex: number): boolean {
+    if (deduced[cellIndex] !== null || squares[cellIndex] === "tree") {
+      return false;
+    }
+    const violations = findTentsRuleViolations(
+      tentsTutorialBoard,
+      deduced.with(cellIndex, "tent"),
+    );
+    return (
+      violations.treelessTentIndices.length +
+        violations.touchingTentIndices.length +
+        violations.overfilledRows.length +
+        violations.overfilledColumns.length ===
+      0
+    );
+  }
+
+  function pitchByLines(): boolean {
+    return lines.some(({ tentCount, cells }) => {
+      const shortCount =
+        tentCount - cells.filter((index) => deduced[index] === "tent").length;
+      const openCells = cells.filter(canPitch);
+      if (shortCount === 0 || openCells.length !== shortCount) {
+        return false;
+      }
+      for (const cellIndex of openCells) {
+        deduced[cellIndex] = "tent";
+      }
+      return true;
+    });
+  }
+
+  function pairByTrees(): boolean {
+    return cellIndices.some((treeIndex) => {
+      if (squares[treeIndex] !== "tree" || pairedTrees.has(treeIndex)) {
+        return false;
+      }
+      const [onlyCell, ...others] = listTentsAdjacentIndices(
+        size,
+        treeIndex,
+      ).filter(
+        (index) =>
+          canPitch(index) ||
+          (deduced[index] === "tent" && !pairedTents.has(index)),
+      );
+      if (onlyCell === undefined || others.length > 0) {
+        return false;
+      }
+      deduced[onlyCell] = "tent";
+      pairedTrees.add(treeIndex);
+      pairedTents.add(onlyCell);
+      return true;
+    });
+  }
+
+  while (pitchByLines() || pairByTrees()) {}
+  return deduced;
+}
+
 function listTents(placements: TentsPlacements): number[] {
   return [...placements.keys()].filter(
     (cellIndex) => placements[cellIndex] === "tent",
@@ -160,6 +243,39 @@ describe("チュートリアルの盤面", () => {
 
     expect(withoutPartner).toHaveLength(2);
     expect(withPartner).toEqual([listTents(goal)]);
+  });
+});
+
+describe("手を離した後の盤面", () => {
+  test("伝えたルールの読みだけで、仮に置いて試さずに解き切れること", () => {
+    const deduced = deduceTents(freePlay.boardState.placements);
+
+    expect(listTents(deduced)).toEqual(listTents(goal));
+  });
+
+  test("赤くならない間違いも、張った数と進み具合に数えること", () => {
+    const mistaken = press(freePlay, [3]);
+    const situation = getTutorialSituation(tentsTutorial, mistaken);
+
+    const message = describeTentsTutorialFreePlay(
+      situation,
+      mistaken.boardState,
+    );
+    const ratio = getTentsTutorialProgressRatio(situation, mistaken.boardState);
+
+    expect(message.headline).toBe("テントをあと2つ張ります");
+    expect(ratio).toBe(6 / 8);
+  });
+
+  test("赤くした間違いは、進み具合に数えないこと", () => {
+    const mistaken = press(freePlay, [2]);
+
+    const ratio = getTentsTutorialProgressRatio(
+      getTutorialSituation(tentsTutorial, mistaken),
+      mistaken.boardState,
+    );
+
+    expect(ratio).toBe(5 / 8);
   });
 });
 
