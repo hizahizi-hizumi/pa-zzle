@@ -10,17 +10,22 @@ export type TutorialCueTraceOffset = { x: string; y: string };
 
 export type TutorialCueSwipeDirection = "up" | "down" | "left" | "right";
 
+type TutorialCuePointerMotion =
+  | { swipe?: TutorialCueSwipeDirection; traceTo?: undefined }
+  | {
+      swipe?: undefined;
+      /** 渡すと、指が始めの所からここまでなぞる。動きを減らす設定では、始めの所に止める。 */
+      traceTo?: TutorialCueTraceOffset;
+    };
+
 type TutorialCueKindProps =
   | { kind: "mark"; recallId: number | null }
-  | {
+  | ({
       kind: "pointer";
       recallId: number | null;
       placement?: "below" | "center";
-      swipe?: TutorialCueSwipeDirection;
-      /** 渡すと、指が始めの所からここまでなぞる。動きを減らす設定では、始めの所に止める。 */
-      traceTo?: TutorialCueTraceOffset;
       outlined?: boolean;
-    }
+    } & TutorialCuePointerMotion)
   | { kind: "acknowledgement"; id: number }
   | { kind: "achievement" };
 
