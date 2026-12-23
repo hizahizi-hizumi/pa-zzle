@@ -44,10 +44,17 @@ const recordOfAttempt: PlayRecord = {
   payload: {},
 };
 
+const savedAt = 3_000;
+
 let storage: PlayRecordStorage;
 
 beforeEach(() => {
   storage = createMemoryStorage();
+  vi.spyOn(Date, "now").mockReturnValue(savedAt);
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
 });
 
 describe("startPlayAttempt", () => {
@@ -60,7 +67,7 @@ describe("startPlayAttempt", () => {
       startPlayAttempt(attempt, storage);
       const attempts = readPlayAttempts(storage);
 
-      expect(attempts).toEqual([attempt]);
+      expect(attempts).toEqual([{ ...attempt, updatedAt: savedAt }]);
     });
   });
 
@@ -98,7 +105,10 @@ describe("readPlayAttempts", () => {
     test("始めた順に読み出すこと", () => {
       const attempts = readPlayAttempts(storage);
 
-      expect(attempts).toEqual([attempt, later]);
+      expect(attempts).toEqual([
+        { ...attempt, updatedAt: savedAt },
+        { ...later, updatedAt: savedAt },
+      ]);
     });
   });
 });
@@ -118,7 +128,9 @@ describe("abandonPlayAttempt", () => {
       );
       const attempts = readPlayAttempts(storage);
 
-      expect(attempts).toEqual([{ ...attempt, abandonment }]);
+      expect(attempts).toEqual([
+        { ...attempt, abandonment, updatedAt: abandonment.abandonedAt },
+      ]);
     });
   });
 
@@ -134,6 +146,31 @@ describe("abandonPlayAttempt", () => {
 
       expect(stored).toBeNull();
     });
+  });
+});
+
+describe("同じ時刻に開始・離脱・復帰が続いた場合", () => {
+  beforeEach(() => {
+    vi.mocked(Date.now).mockReturnValue(1_000);
+  });
+
+  test("後の状態ほど大きい更新時刻と、その時の状況を残すこと", () => {
+    startPlayAttempt({ ...attempt, context: "started" }, storage);
+    const [started] = readPlayAttempts(storage);
+    abandonPlayAttempt(
+      { ...attempt, context: "abandoned" },
+      { ...abandonment, abandonedAt: 1_000 },
+      storage,
+    );
+    const [abandoned] = readPlayAttempts(storage);
+    startPlayAttempt({ ...attempt, context: "resumed" }, storage);
+    const [resumed] = readPlayAttempts(storage);
+
+    expect([started, abandoned, resumed]).toMatchObject([
+      { updatedAt: 1_000, context: "started" },
+      { updatedAt: 1_001, context: "abandoned" },
+      { updatedAt: 1_002, context: "resumed" },
+    ]);
   });
 });
 
@@ -166,10 +203,6 @@ describe("保存領域へアクセスできない場合", () => {
     });
   });
 
-  afterEach(() => {
-    vi.restoreAllMocks();
-  });
-
   test("プレイを妨げないこと", () => {
     startPlayAttempt(attempt);
     abandonPlayAttempt(attempt, abandonment);
@@ -194,8 +227,8 @@ describe("全試行を並べた値がある場合", () => {
     const persisted = storage.getItem(LISTED_ATTEMPTS_KEY);
 
     expect(attempts).toEqual([
-      { ...attempt, abandonment },
-      createAttempt(2_000),
+      { ...attempt, abandonment, updatedAt: abandonment.abandonedAt },
+      { ...createAttempt(2_000), updatedAt: abandonment.abandonedAt + 1 },
     ]);
     expect(persisted).toBe(listed);
   });
@@ -241,8 +274,8 @@ describe("同じプレイの試行の値が壊れている場合", () => {
 describe("2つのタブが互いの保存を見る前に保存する場合", () => {
   const other = createAttempt(2_000);
   const expected = [
-    { ...attempt, abandonment },
-    { ...other, abandonment },
+    { ...attempt, abandonment, updatedAt: abandonment.abandonedAt },
+    { ...other, abandonment, updatedAt: abandonment.abandonedAt },
   ];
   let shared: ReturnType<typeof createTwoTabStorages>;
 
@@ -269,6 +302,9 @@ describe("2つのタブが互いの保存を見る前に保存する場合", () 
     shared.deliver();
     const seen = shared.tabs.map((tab) => readPlayAttempts(tab));
 
-    expect(seen).toEqual([[other], [other]]);
+    expect(seen).toEqual([
+      [{ ...other, updatedAt: savedAt }],
+      [{ ...other, updatedAt: savedAt }],
+    ]);
   });
 });

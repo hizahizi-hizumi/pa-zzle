@@ -68,6 +68,7 @@ export const featureAreas = Object.keys(featurePublicImports) as FeatureArea[];
 export const featurePublicModules: Record<FeatureArea, readonly string[]> = {
   records: [
     "cleared-problem",
+    "hooks/use-how-to-play-presence",
     "hooks/use-play-attempt-record",
     "hooks/use-save-play-record",
     "play-attempt",

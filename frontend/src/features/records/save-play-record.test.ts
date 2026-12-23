@@ -140,18 +140,20 @@ describe("savePlayRecord", () => {
 
   beforeEach(() => {
     window.localStorage.clear();
+    vi.spyOn(Date, "now").mockReturnValue(1_000);
     startPlayAttempt(attemptOfRecord);
     startPlayAttempt(abandonedAttempt);
   });
 
   afterEach(() => {
     window.localStorage.clear();
+    vi.restoreAllMocks();
   });
 
   test("保存した記録のプレイの試行を除き、離脱した試行を残すこと", () => {
     savePlayRecord(record, definition);
     const remaining = readPlayAttempts();
 
-    expect(remaining).toEqual([abandonedAttempt]);
+    expect(remaining).toEqual([{ ...abandonedAttempt, updatedAt: 1_000 }]);
   });
 });

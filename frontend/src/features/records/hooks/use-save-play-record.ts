@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 
+import { capturePlayContext } from "@/features/records/play-context";
 import type { PlayRecord } from "@/features/records/play-record";
 import type { PlayRecordDefinition } from "@/features/records/play-record-definition";
 import type { PlayRecordSaveOutcome } from "@/features/records/save-play-record";
@@ -25,7 +26,10 @@ export function useSavePlayRecord(
     savedRecordId.current = record.id;
     setSaved({
       recordId: record.id,
-      outcome: savePlayRecord(record, definition),
+      outcome: savePlayRecord(
+        { ...record, context: capturePlayContext(record, record.completedAt) },
+        definition,
+      ),
     });
   }, [definition, record]);
 

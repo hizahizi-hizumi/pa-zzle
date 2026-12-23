@@ -399,6 +399,7 @@
                     "group": [
                       "@/features/records/**",
                       "!@/features/records/cleared-problem",
+                      "!@/features/records/hooks/use-how-to-play-presence",
                       "!@/features/records/hooks/use-play-attempt-record",
                       "!@/features/records/hooks/use-save-play-record",
                       "!@/features/records/play-attempt",
@@ -551,6 +552,7 @@
                     "group": [
                       "@/features/records/**",
                       "!@/features/records/cleared-problem",
+                      "!@/features/records/hooks/use-how-to-play-presence",
                       "!@/features/records/hooks/use-play-attempt-record",
                       "!@/features/records/hooks/use-save-play-record",
                       "!@/features/records/play-attempt",
@@ -701,6 +703,7 @@
                     "group": [
                       "@/features/records/**",
                       "!@/features/records/cleared-problem",
+                      "!@/features/records/hooks/use-how-to-play-presence",
                       "!@/features/records/hooks/use-play-attempt-record",
                       "!@/features/records/hooks/use-save-play-record",
                       "!@/features/records/play-attempt",
@@ -841,6 +844,7 @@
                     "group": [
                       "@/features/records/**",
                       "!@/features/records/cleared-problem",
+                      "!@/features/records/hooks/use-how-to-play-presence",
                       "!@/features/records/hooks/use-play-attempt-record",
                       "!@/features/records/hooks/use-save-play-record",
                       "!@/features/records/play-attempt",
@@ -981,6 +985,7 @@
                     "group": [
                       "@/features/records/**",
                       "!@/features/records/cleared-problem",
+                      "!@/features/records/hooks/use-how-to-play-presence",
                       "!@/features/records/hooks/use-play-attempt-record",
                       "!@/features/records/hooks/use-save-play-record",
                       "!@/features/records/play-attempt",
@@ -1444,6 +1449,7 @@
                     "group": [
                       "@/features/records/**",
                       "!@/features/records/cleared-problem",
+                      "!@/features/records/hooks/use-how-to-play-presence",
                       "!@/features/records/hooks/use-play-attempt-record",
                       "!@/features/records/hooks/use-save-play-record",
                       "!@/features/records/play-attempt",

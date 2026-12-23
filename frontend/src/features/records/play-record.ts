@@ -12,6 +12,8 @@ export type PlayRecord = {
   completedAt: number;
   payloadVersion: number;
   payload: unknown;
+  /** 読めない形でも記録を失わないよう確かめずに通すので、使う側が型を確かめる。 */
+  context?: unknown;
 };
 
 export function createPlayRecordId(

@@ -1,4 +1,5 @@
 import {
+  getPlayAttemptUpdatedAt,
   isPlayAttempt,
   isPlayAttemptCleared,
   isSamePlayStart,
@@ -124,6 +125,17 @@ function findListedPlayAttempt(
   );
 }
 
+export function hasStartedPlay(play: PlayStartKey): boolean {
+  // クリアすると試行は消えるので、完了記録も始めた証拠にする。
+  return [...readPlayAttempts(), ...readPlayRecords()].some((started) =>
+    isSamePlayStart(started, play),
+  );
+}
+
+function getNextUpdatedAt(current: PlayAttempt, at: number): number {
+  return Math.max(at, getPlayAttemptUpdatedAt(current) + 1);
+}
+
 function updatePlayAttempt(
   play: PlayStartKey,
   storage: PlayRecordStorage | null,
@@ -159,19 +171,25 @@ function updatePlayAttempt(
 }
 
 export function startPlayAttempt(
-  attempt: PlayAttempt,
+  attempt: Omit<PlayAttempt, "updatedAt">,
   storage: PlayRecordStorage | null = getDefaultStorage(),
 ): void {
+  const now = Date.now();
   updatePlayAttempt(attempt, storage, (current) => {
-    if (!current) return attempt;
+    if (!current) return { ...attempt, updatedAt: now };
     return current.abandonment === null
       ? null
-      : { ...current, abandonment: null };
+      : {
+          ...current,
+          abandonment: null,
+          updatedAt: getNextUpdatedAt(current, now),
+          context: attempt.context,
+        };
   });
 }
 
 export function abandonPlayAttempt(
-  play: PlayStartKey,
+  play: PlayStartKey & Pick<PlayAttempt, "context">,
   abandonment: PlayAttemptAbandonment,
   storage: PlayRecordStorage | null = getDefaultStorage(),
 ): void {
@@ -184,7 +202,12 @@ export function abandonPlayAttempt(
     ) {
       return null;
     }
-    return { ...current, abandonment };
+    return {
+      ...current,
+      abandonment,
+      updatedAt: getNextUpdatedAt(current, abandonment.abandonedAt),
+      context: play.context,
+    };
   });
 }
 

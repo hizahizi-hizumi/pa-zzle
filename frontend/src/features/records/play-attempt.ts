@@ -24,6 +24,9 @@ export type PlayAttempt = {
   startedAt: number;
   start: PlayAttemptStart;
   abandonment: PlayAttemptAbandonment | null;
+  updatedAt?: number;
+  /** 読めない形でも試行を失わないよう確かめずに通すので、使う側が型を確かめる。 */
+  context?: unknown;
 };
 
 export type AbandonedPlayAttempt = PlayAttempt & {
@@ -34,6 +37,14 @@ export type PlayStartKey = Pick<PlayAttempt, "gameId" | "startedAt">;
 
 export function isSamePlayStart(left: PlayStartKey, right: PlayStartKey) {
   return left.gameId === right.gameId && left.startedAt === right.startedAt;
+}
+
+export function getPlayAttemptUpdatedAt({
+  startedAt,
+  abandonment,
+  updatedAt,
+}: PlayAttempt): number {
+  return Math.max(startedAt, abandonment?.abandonedAt ?? 0, updatedAt ?? 0);
 }
 
 export function isPlayAttemptCleared(
@@ -89,6 +100,7 @@ export function isPlayAttempt(value: unknown): value is PlayAttempt {
     isFiniteNumber(value.startedAt) &&
     isPlayAttemptStart(value.start) &&
     (value.abandonment === null ||
-      isPlayAttemptAbandonment(value.abandonment, value.startedAt))
+      isPlayAttemptAbandonment(value.abandonment, value.startedAt)) &&
+    (value.updatedAt === undefined || isFiniteNumber(value.updatedAt))
   );
 }
