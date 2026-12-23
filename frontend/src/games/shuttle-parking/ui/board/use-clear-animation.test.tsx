@@ -1,6 +1,6 @@
 import { act, cleanup, render } from "@testing-library/react";
 import { useRef } from "react";
-import { ShuttleParkingClearLights } from "@/games/shuttle-parking/ui/board/ShuttleParkingLot/ShuttleParkingClearLights";
+import { ShuttleParkingClearCrowd } from "@/games/shuttle-parking/ui/board/ShuttleParkingLot/ShuttleParkingClearCrowd";
 import { useShuttleParkingClearAnimation } from "@/games/shuttle-parking/ui/board/use-clear-animation";
 
 function ClearingLot({
@@ -14,7 +14,7 @@ function ClearingLot({
   useShuttleParkingClearAnimation(ref, true, departureShown, onComplete);
   return (
     <div ref={ref}>
-      <ShuttleParkingClearLights size={4} fills={["red", "blue"]} />
+      <ShuttleParkingClearCrowd size={4} colors={["a", "b"]} shown={false} />
     </div>
   );
 }
@@ -32,7 +32,7 @@ describe("useShuttleParkingClearAnimation", () => {
     Element.prototype.animate = originalAnimate;
   });
 
-  test("全部の段の明かりが終わってから、完了を1回だけ知らせること", async () => {
+  test("全員が現れ終えてから、完了を1回だけ知らせること", async () => {
     const finishers: (() => void)[] = [];
     Element.prototype.animate = vi.fn(
       () =>

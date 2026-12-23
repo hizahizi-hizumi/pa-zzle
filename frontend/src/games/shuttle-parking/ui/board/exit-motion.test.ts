@@ -1,8 +1,4 @@
-import {
-  createShuttleParkingExitTimeline,
-  SHUTTLE_PARKING_BOARD_MS,
-  SHUTTLE_PARKING_EXIT_MS,
-} from "@/games/shuttle-parking/play/exit-timeline";
+import { createShuttleParkingExitTimeline } from "@/games/shuttle-parking/play/exit-timeline";
 import { findShuttleParkingExitMotion } from "@/games/shuttle-parking/ui/board/exit-motion";
 
 describe("findShuttleParkingExitMotion", () => {
@@ -28,15 +24,11 @@ describe("findShuttleParkingExitMotion", () => {
     expect(motions).toEqual([
       {
         type: "driving",
-        startMs: 0,
-        durationMs: SHUTTLE_PARKING_EXIT_MS,
         carId: 1,
         bayIndex: 1,
       },
       {
         type: "boarding",
-        startMs: SHUTTLE_PARKING_EXIT_MS,
-        durationMs: SHUTTLE_PARKING_BOARD_MS,
         passengerIndex: 4,
         carId: 1,
         bayIndex: 1,
@@ -44,8 +36,6 @@ describe("findShuttleParkingExitMotion", () => {
       },
       {
         type: "boarding",
-        startMs: SHUTTLE_PARKING_EXIT_MS + SHUTTLE_PARKING_BOARD_MS,
-        durationMs: SHUTTLE_PARKING_BOARD_MS,
         passengerIndex: 5,
         carId: 1,
         bayIndex: 1,

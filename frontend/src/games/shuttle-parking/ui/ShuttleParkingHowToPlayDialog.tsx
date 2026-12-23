@@ -116,7 +116,7 @@ export function ShuttleParkingHowToPlayDialog({
       rules={
         <>
           <HowToPlayRule
-            text="車は/向いている方へ/まっすぐ進み/矢印の道路から/出て/待機枠に/入ります。/前に車があると/出られません。"
+            text="車は/向いている方へ/まっすぐ進み/駐車場から/出て/待機枠に/入ります。/前に車があると/出られません。"
             examples={
               <>
                 <TouchableExample

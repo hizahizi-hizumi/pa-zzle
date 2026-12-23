@@ -3,51 +3,34 @@ import { ShuttleParkingQueue } from "@/games/shuttle-parking/ui/board/ShuttlePar
 
 afterEach(cleanup);
 
-function listRunCounts(container: HTMLElement): string[] {
-  return [...container.querySelectorAll("[data-run-count]")].map(
-    (element) => element.textContent ?? "",
-  );
-}
+const passengers = ["a", "a", "b", "c", "c", "c"] as const;
 
 describe("ShuttleParkingQueue", () => {
-  test("1人の塊にも、残っている人数の数字を重ねること", () => {
+  test("同じ色が続くまとまりごとに、1人ずつ並べること", () => {
     const { container } = render(
-      <ShuttleParkingQueue
-        passengers={["a", "a", "b", "c", "c", "c"]}
-        boardedCount={0}
-      />,
+      <ShuttleParkingQueue passengers={passengers} boardedCount={0} />,
     );
 
-    expect(listRunCounts(container)).toEqual(["2", "1", "3"]);
+    expect(
+      [...container.querySelectorAll("[data-passenger-group]")].map(
+        (group) => group.querySelectorAll("[data-passenger]").length,
+      ),
+    ).toEqual([2, 1, 3]);
   });
 
-  test("乗り終えた塊の数字を消し、途中の塊は残りの人数にすること", () => {
-    const { container } = render(
-      <ShuttleParkingQueue
-        passengers={["a", "a", "b", "c", "c", "c"]}
-        boardedCount={4}
-      />,
+  test("乗った人がいても残りの人の並びを変えず、次に乗る人だけに印を付けること", () => {
+    const { container, getByRole } = render(
+      <ShuttleParkingQueue passengers={passengers} boardedCount={4} />,
     );
 
-    expect(listRunCounts(container)).toEqual(["2"]);
-  });
-
-  test("2桁の人数だけを暗い札に載せ、1桁の人数と見分けられるようにすること", () => {
-    const { container } = render(
-      <ShuttleParkingQueue
-        passengers={[
-          ...Array.from({ length: 9 }, () => "a" as const),
-          ...Array.from({ length: 10 }, () => "b" as const),
-        ]}
-        boardedCount={0}
-      />,
-    );
-
-    const twoDigit = [
-      ...container.querySelectorAll("[data-run-count][data-two-digit]"),
-    ].map((element) => element.textContent);
-
-    expect(listRunCounts(container)).toEqual(["9", "10"]);
-    expect(twoDigit).toEqual(["10"]);
+    expect(container.querySelectorAll("[data-passenger]")).toHaveLength(6);
+    expect(
+      [...container.querySelectorAll("[data-next-passenger]")].map((mark) =>
+        mark.closest("[data-passenger]")?.getAttribute("data-passenger"),
+      ),
+    ).toEqual(["4"]);
+    expect(
+      getByRole("img", { name: "乗客の列 残り2人 先頭から 黄 黄" }),
+    ).toBeTruthy();
   });
 });

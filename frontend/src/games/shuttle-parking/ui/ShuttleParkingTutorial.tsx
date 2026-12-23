@@ -269,6 +269,7 @@ export function ShuttleParkingTutorial({
                 />
               }
               clearing={!showsGoal && progress.phase === "solved"}
+              cleared={showsGoal || progress.phase === "completed"}
               onClearAnimationComplete={handleClearAnimationComplete}
             />
           </div>

@@ -3,7 +3,7 @@ import type { ShuttleParkingProblem } from "@/games/shuttle-parking/problem/prob
 const HORIZONTAL_SHARE = { minimum: 0.25, maximum: 0.75 };
 /** 幅320の端末で、盤面の広さを残せる行数。 */
 const MAXIMUM_QUEUE_ROWS = 3;
-/** 単位は px。列に使える幅は、幅320の端末での304より狭く見積もり、ほかは `ShuttleParkingQueue` が長い列を描く寸法に合わせる。 */
+/** 単位は px。列に使える幅は、幅320の端末での304より狭く見積もり、ほかは問題集を作ったときに見積もった寸法のままにする。 */
 const NARROW_QUEUE_WIDTH = 288;
 const RUN_GAP = 4;
 const SINGLE_RUN_WIDTH = 8;
