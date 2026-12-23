@@ -11,7 +11,7 @@ type NumberSnakeCellProps = {
   column: number;
   cellIndex: number;
   view: NumberSnakeCellView;
-  /** 選んでいる数字が続く先の数字か。 */
+  /** 選んでいる数字の、前か後ろでいちばん近い数字か。 */
   ringed: boolean;
   disabled: boolean;
   focusable: boolean;

@@ -85,11 +85,19 @@ describe("pressNumberSnakeSessionCell", () => {
     expect(undoable).toBe(false);
   });
 
-  test("先にまだ置いていない数字が無い数字を置くと、残りでいちばん小さい数字を選ぶこと", () => {
-    const session = pressNumberSnakeSessionCell(
-      selectNumberSnakeSessionNumber(start, 8),
-      3,
-      200,
+  test("次の数字が盤面にある数字を置くと、1つ前の数字を選び、小さい方へ続けて置けること", () => {
+    const session = press(selectNumberSnakeSessionNumber(start, 8), [3, 7]);
+
+    expect(session.puzzleState).toEqual(
+      parseNumberSnakeNumbers(["1 . 4", "8 . .", "9 7 ."]),
+    );
+    expect(session.selectedNumber).toBe(6);
+  });
+
+  test("先にまだ置いていない数字が無く、前も置いてあれば、残りでいちばん小さい数字を選ぶこと", () => {
+    const session = press(
+      selectNumberSnakeSessionNumber(start, 5),
+      [5, 8, 7, 3],
     );
 
     expect(session.selectedNumber).toBe(2);
@@ -242,6 +250,63 @@ describe("なぞり", () => {
     expect(session.history).toHaveLength(1);
     expect(session.inputCount).toBe(1);
     expect(session.withdrawalCount).toBe(0);
+  });
+
+  test("1つ前の数字を選んでいれば、小さい方へ続けて置き、待った1回で戻ること", () => {
+    const placed = press(selectNumberSnakeSessionNumber(start, 7), [7]);
+
+    const traced = trace(selectNumberSnakeSessionNumber(placed, 6), [7, 8, 5]);
+    const undone = undoNumberSnakeSession(traced);
+
+    expect(traced.puzzleState).toEqual(
+      parseNumberSnakeNumbers(["1 . 4", ". . 5", "9 7 6"]),
+    );
+    expect(traced.inputCount).toBe(2);
+    expect(undone.puzzleState).toEqual(placed.puzzleState);
+    expect(undone.selectedNumber).toBe(6);
+  });
+
+  test("続く先が無い数字からは、選んでいる数字によらず小さい方へ置くこと", () => {
+    const session = trace(start, [6, 3, 7]);
+
+    expect(session.puzzleState).toEqual(
+      parseNumberSnakeNumbers(["1 . 4", "8 . .", "9 7 ."]),
+    );
+  });
+
+  test("小さい方へなぞっても、途中にある見えている数字を通って、その先まで続けて置くこと", () => {
+    const session = trace(start, [6, 3, 7, 8, 5, 2, 1, 4]);
+
+    expect(session.status).toBe("cleared");
+  });
+
+  test("小さい方へなぞった指を1つ手前のマスへ戻すと、置いた数字だけを外し、その数字を選ぶこと", () => {
+    const session = trace(start, [6, 3, 7, 3]);
+
+    expect(session.puzzleState).toEqual(
+      parseNumberSnakeNumbers(["1 . 4", "8 . .", "9 . ."]),
+    );
+    expect(session.selectedNumber).toBe(7);
+  });
+
+  test("前だけが空いている数字からも、次の数字のあるマスへ入れば大きい方へ進むこと", () => {
+    const placed = press(selectNumberSnakeSessionNumber(start, 5), [5]);
+
+    const session = trace(placed, [2, 5, 8]);
+
+    expect(session.puzzleState).toEqual(
+      parseNumberSnakeNumbers(["1 . 4", ". . 5", "9 . 6"]),
+    );
+  });
+
+  test("進んだ後は、逆の向きへ続かないこと", () => {
+    const placed = press(selectNumberSnakeSessionNumber(start, 3), [1]);
+
+    const session = trace(placed, [2, 1, 4, 5]);
+
+    expect(session.puzzleState).toEqual(
+      parseNumberSnakeNumbers(["1 3 4", ". 2 .", "9 . ."]),
+    );
   });
 
   test("始めていないなぞりは進めないこと", () => {

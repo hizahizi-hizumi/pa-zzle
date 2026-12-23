@@ -9,8 +9,10 @@ import {
 import { isNumberSnakeSolved } from "@/games/number-snake/puzzle/rules";
 import {
   advanceNumberSnakeTrace,
+  chooseNumberSnakeTraceStep,
   findNumberSnakeNumberAfterPlacing,
   findNumberSnakeNumberNear,
+  type NumberSnakeStep,
   type NumberSnakeTraceHead,
   placeNumberSnakeNumber,
   removeNumberSnakeNumber,
@@ -174,8 +176,9 @@ export function selectNumberSnakeSessionNumber(
 function selectNumberNear(
   session: NumberSnakeSession,
   from: number,
+  step: NumberSnakeStep,
 ): NumberSnakeSession {
-  const next = findNumberSnakeNumberNear(session.puzzleState, from);
+  const next = findNumberSnakeNumberNear(session.puzzleState, from, step);
   return next === null
     ? session
     : selectNumberSnakeSessionNumber(session, next);
@@ -229,7 +232,7 @@ export function pressNumberSnakeSessionCell(
 
   const { board } = session.problem;
   if (isNumberSnakeGivenCell(board, cellIndex)) {
-    return selectNumberNear(session, number);
+    return selectNumberNear(session, number, 1);
   }
 
   return applyNumbers(
@@ -242,7 +245,7 @@ export function pressNumberSnakeSessionCell(
   );
 }
 
-/** 空いているマスからは選んでいる数字を置いて始め、数字のあるマスからはその数字の続きをなぞる。 */
+/** 空いているマスからは選んでいる数字を置いて始め、数字のあるマスからはその数字の続きを、大きい方か小さい方へなぞる。 */
 export function beginNumberSnakeSessionTrace(
   session: NumberSnakeSession,
   cellIndex: number,
@@ -258,7 +261,15 @@ export function beginNumberSnakeSessionTrace(
       stops: [{ number, cellIndex, placed: false }],
       previousLatestPlacedNumbers: null,
     };
-    return selectNumberNear({ ...session, trace }, number);
+    return selectNumberNear(
+      { ...session, trace },
+      number,
+      chooseNumberSnakeTraceStep(
+        session.puzzleState,
+        number,
+        session.selectedNumber,
+      ),
+    );
   }
 
   const { selectedNumber } = session;
@@ -277,6 +288,25 @@ function hasSameNumbers(
   return numbers.every((number, cellIndex) => number === others?.[cellIndex]);
 }
 
+/**
+ * なぞりの向きは、始めたマスから初めて進むときに決め、始めたマスへ引き戻すまで変えない。
+ * 続く数字が見えているマスへ入れば、その数字の向きにする。
+ */
+function getTraceStep(
+  { puzzleState, selectedNumber }: NumberSnakeSession,
+  { stops }: NumberSnakeTrace,
+  start: NumberSnakeTraceHead,
+  cellIndex: number,
+): NumberSnakeStep {
+  const secondNumber = stops[1]?.number ?? puzzleState[cellIndex];
+  if (secondNumber === start.number + 1) {
+    return 1;
+  }
+  return secondNumber === start.number - 1
+    ? -1
+    : chooseNumberSnakeTraceStep(puzzleState, start.number, selectedNumber);
+}
+
 /** 先端から1つ手前のマスへ引き戻し、このなぞりで置いた数字なら外す。 */
 function retreatTrace(
   session: NumberSnakeSession,
@@ -291,7 +321,11 @@ function retreatTrace(
 
   const nextTrace = { ...trace, stops };
   if (!left.placed) {
-    return selectNumberNear({ ...session, trace: nextTrace }, head.number);
+    return selectNumberNear(
+      { ...session, trace: nextTrace },
+      head.number,
+      left.number > head.number ? 1 : -1,
+    );
   }
 
   const retreated = applyNumbers(
@@ -330,8 +364,8 @@ export function extendNumberSnakeSessionTrace(
   operatedAt: number,
 ): NumberSnakeSession {
   const { trace } = session;
-  const head = trace?.stops.at(-1);
-  if (session.status !== "playing" || !trace || !head) {
+  const [start, head] = [trace?.stops[0], trace?.stops.at(-1)];
+  if (session.status !== "playing" || !trace || !start || !head) {
     return session;
   }
 
@@ -339,11 +373,13 @@ export function extendNumberSnakeSessionTrace(
     return retreatTrace(session, trace, operatedAt);
   }
 
+  const step = getTraceStep(session, trace, start, cellIndex);
   const advanced = advanceNumberSnakeTrace(
     session.problem.board,
     session.puzzleState,
     head,
     cellIndex,
+    step,
   );
   if (advanced.head === head) {
     return session;
@@ -367,7 +403,11 @@ export function extendNumberSnakeSessionTrace(
         },
         operatedAt,
       )
-    : selectNumberNear({ ...session, trace: nextTrace }, advanced.head.number);
+    : selectNumberNear(
+        { ...session, trace: nextTrace },
+        advanced.head.number,
+        step,
+      );
 }
 
 export function endNumberSnakeSessionTrace(

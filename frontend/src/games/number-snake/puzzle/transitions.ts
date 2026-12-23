@@ -50,41 +50,68 @@ export function removeNumberSnakeNumber(
   );
 }
 
-/** `placed` を置いた後に続けて置く数字。先にまだ置いていない数字が無ければ、残りでいちばん小さいもの。 */
+/**
+ * `placed` を置いた後に続けて置く数字。道の切れはしは前後どちらへも延ばすので、まず隣の数字を、先・手前の順に見る。
+ * どちらも置いてあれば、先でいちばん近いもの、先に無ければ残りでいちばん小さいもの。
+ */
 export function findNumberSnakeNumberAfterPlacing(
   numbers: NumberSnakeNumbers,
   placed: number,
 ): number | null {
   const unplaced = listUnplacedNumberSnakeNumbers(numbers);
-  return unplaced.find((number) => number > placed) ?? unplaced[0] ?? null;
+  return (
+    [placed + 1, placed - 1].find((number) => unplaced.includes(number)) ??
+    unplaced.find((number) => number > placed) ??
+    unplaced[0] ??
+    null
+  );
 }
 
+/** 番号の進む向き。1 は大きい方、-1 は小さい方。 */
+export type NumberSnakeStep = 1 | -1;
+
 /**
- * 盤面の `pressed` を押して選ぶ数字。その辺りを埋めるために押すので、先にまだ置いていない数字が無ければ、
- * 手前でいちばん近いものにする。
+ * 盤面の `from` から `step` の向きで、いちばん近いまだ置いていない数字。その辺りを埋めるために選ぶので、その向きに無ければ、
+ * 逆の向きでいちばん近いものにする。
  */
 export function findNumberSnakeNumberNear(
   numbers: NumberSnakeNumbers,
-  pressed: number,
+  from: number,
+  step: NumberSnakeStep,
 ): number | null {
   const unplaced = listUnplacedNumberSnakeNumbers(numbers);
-  return unplaced.find((number) => number > pressed) ?? unplaced.at(-1) ?? null;
+  const smaller = unplaced.findLast((number) => number < from);
+  const larger = unplaced.find((number) => number > from);
+  return (step === 1 ? (larger ?? smaller) : (smaller ?? larger)) ?? null;
+}
+
+/** 盤面の `from` から空いているマスへなぞるときの向き。選んでいる数字が続くか、手前だけが空いていれば、小さい方へ進む。 */
+export function chooseNumberSnakeTraceStep(
+  numbers: NumberSnakeNumbers,
+  from: number,
+  selectedNumber: number | null,
+): NumberSnakeStep {
+  const unplaced = listUnplacedNumberSnakeNumbers(numbers);
+  const onlySmallerIsUnplaced =
+    unplaced.includes(from - 1) && !unplaced.includes(from + 1);
+  return selectedNumber === from - 1 || onlySmallerIsUnplaced ? -1 : 1;
 }
 
 export type NumberSnakeTraceHead = { number: number; cellIndex: number };
 
 /**
- * なぞりを、先端の隣のマスへ1つ進める。空いているマスには次の数字を置き、次の数字が既にあるマスへはそのまま進む。
- * 次の数字がほかのマスにあるか、マスに違う数字があるときは進めない。
+ * なぞりを、先端の隣のマスへ `step` の向きに1つ進める。空いているマスには続く数字を置き、続く数字が既にあるマスへは
+ * そのまま進む。続く数字がほかのマスにあるか、マスに違う数字があるときは進めない。
  */
 export function advanceNumberSnakeTrace(
   board: NumberSnakeBoard,
   numbers: NumberSnakeNumbers,
   head: NumberSnakeTraceHead,
   cellIndex: number,
+  step: NumberSnakeStep,
 ): { numbers: NumberSnakeNumbers; head: NumberSnakeTraceHead } {
   const stopped = { numbers, head };
-  const nextNumber = head.number + 1;
+  const nextNumber = head.number + step;
   if (
     !(cellIndex in numbers) ||
     getNumberSnakeCellDistance(board.size, head.cellIndex, cellIndex) !== 1

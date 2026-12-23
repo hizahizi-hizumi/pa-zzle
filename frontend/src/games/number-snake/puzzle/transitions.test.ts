@@ -4,6 +4,7 @@ import {
 } from "@/games/number-snake/puzzle/board";
 import {
   advanceNumberSnakeTrace,
+  chooseNumberSnakeTraceStep,
   findNumberSnakeNumberAfterPlacing,
   findNumberSnakeNumberNear,
   placeNumberSnakeNumber,
@@ -71,10 +72,17 @@ describe("removeNumberSnakeNumber", () => {
 
 describe("findNumberSnakeNumberAfterPlacing", () => {
   const cases = [
-    ["置いた数字の先で、いちばん近い数字", ["1 . 4", "5 2 6", "9 . ."], 4, 7],
+    ["次の数字", ["1 . 4", ". . .", "9 . ."], 4, 5],
+    ["次が置いてあるときの、1つ前の数字", ["1 . .", "7 . 6", "9 . ."], 6, 5],
+    [
+      "前後とも置いてあるときの、先でいちばん近い数字",
+      ["1 3 4", "5 2 .", "9 . ."],
+      4,
+      6,
+    ],
     [
       "先に無いときの、残りでいちばん小さい数字",
-      ["1 . 4", "7 2 6", "9 8 ."],
+      ["1 . 4", ". 2 6", "9 8 7"],
       8,
       3,
     ],
@@ -93,23 +101,62 @@ describe("findNumberSnakeNumberAfterPlacing", () => {
 
 describe("findNumberSnakeNumberNear", () => {
   const cases = [
-    ["押した数字の先で、いちばん近い数字", ["1 . 4", ". 2 6", "9 . ."], 4, 5],
+    ["大きい方で、いちばん近い数字", ["1 . 4", ". 2 6", "9 . ."], 4, 1, 5],
     [
-      "先に無いときの、手前でいちばん近い数字",
+      "大きい方に無いときの、小さい方でいちばん近い数字",
       ["1 . 4", "7 2 6", "9 8 ."],
       9,
+      1,
       5,
     ],
-    ["全部置いたときの無し", ["1 3 4", "8 2 5", "9 7 6"], 4, null],
+    ["小さい方で、いちばん近い数字", ["1 . .", ". 2 6", "9 . ."], 6, -1, 5],
+    [
+      "小さい方に無いときの、大きい方でいちばん近い数字",
+      ["1 3 4", ". 2 6", "9 . ."],
+      4,
+      -1,
+      5,
+    ],
+    ["全部置いたときの無し", ["1 3 4", "8 2 5", "9 7 6"], 4, 1, null],
   ] as const;
 
-  test.each(cases)("%sを返すこと", (_, rows, pressed, expected) => {
+  test.each(cases)("%sを返すこと", (_, rows, from, step, expected) => {
     const next = findNumberSnakeNumberNear(
       parseNumberSnakeNumbers(rows),
-      pressed,
+      from,
+      step,
     );
 
     expect(next).toBe(expected);
+  });
+});
+
+describe("chooseNumberSnakeTraceStep", () => {
+  const cases = [
+    ["1つ前の数字を選んでいれば、小さい方", ["1 . .", ". 6 .", "9 . ."], 5, -1],
+    ["次の数字を選んでいれば、大きい方", ["1 . .", ". 6 .", "9 . ."], 7, 1],
+    [
+      "離れた数字を選んでいて前後とも空いていれば、大きい方",
+      ["1 . .", ". 6 .", "9 . ."],
+      2,
+      1,
+    ],
+    [
+      "離れた数字を選んでいて次だけが置いてあれば、小さい方",
+      ["1 . .", "7 6 .", "9 . ."],
+      8,
+      -1,
+    ],
+  ] as const;
+
+  test.each(cases)("%sへ進むこと", (_, rows, selectedNumber, expected) => {
+    const step = chooseNumberSnakeTraceStep(
+      parseNumberSnakeNumbers(rows),
+      6,
+      selectedNumber,
+    );
+
+    expect(step).toBe(expected);
   });
 });
 
@@ -122,11 +169,27 @@ describe("advanceNumberSnakeTrace", () => {
       start,
       { number: 1, cellIndex: 0 },
       4,
+      1,
     );
 
     expect(result).toEqual({
       numbers: parseNumberSnakeNumbers(["1 . 4", ". 2 .", "9 . ."]),
       head: { number: 2, cellIndex: 4 },
+    });
+  });
+
+  test("小さい方へなぞると、1つ前の数字を置いて先端を進めること", () => {
+    const result = advanceNumberSnakeTrace(
+      board,
+      start,
+      { number: 9, cellIndex: 6 },
+      7,
+      -1,
+    );
+
+    expect(result).toEqual({
+      numbers: parseNumberSnakeNumbers(["1 . 4", ". . .", "9 8 ."]),
+      head: { number: 8, cellIndex: 7 },
     });
   });
 
@@ -136,6 +199,7 @@ describe("advanceNumberSnakeTrace", () => {
       numbers,
       { number: 3, cellIndex: 1 },
       2,
+      1,
     );
 
     expect(result.numbers).toBe(numbers);
@@ -143,14 +207,21 @@ describe("advanceNumberSnakeTrace", () => {
   });
 
   const stoppedCases = [
-    ["隣でないマス", { number: 1, cellIndex: 0 }, 5],
-    ["違う数字のあるマス", { number: 4, cellIndex: 2 }, 1],
-    ["次の数字がほかのマスにあるとき", { number: 1, cellIndex: 0 }, 3],
-    ["最後の数字の先", { number: 9, cellIndex: 6 }, 7],
+    ["隣でないマス", { number: 1, cellIndex: 0 }, 5, 1],
+    ["違う数字のあるマス", { number: 4, cellIndex: 2 }, 1, 1],
+    ["次の数字がほかのマスにあるとき", { number: 1, cellIndex: 0 }, 3, 1],
+    ["最後の数字の先", { number: 9, cellIndex: 6 }, 7, 1],
+    ["1 より小さい数字", { number: 1, cellIndex: 0 }, 3, -1],
   ] as const;
 
-  test.each(stoppedCases)("%sへは進まないこと", (_, head, cellIndex) => {
-    const result = advanceNumberSnakeTrace(board, numbers, head, cellIndex);
+  test.each(stoppedCases)("%sへは進まないこと", (_, head, cellIndex, step) => {
+    const result = advanceNumberSnakeTrace(
+      board,
+      numbers,
+      head,
+      cellIndex,
+      step,
+    );
 
     expect(result).toEqual({ numbers, head });
   });
