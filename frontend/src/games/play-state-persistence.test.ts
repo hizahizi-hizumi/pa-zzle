@@ -1,4 +1,6 @@
 import {
+  discardSavedPlay,
+  hasSavedPlay,
   replacesUnreadablePlay,
   restorePlayState,
   savePlayState,
@@ -130,5 +132,22 @@ describe("restorePlayState / savePlayState", () => {
 
       expect(next.session.startedAt).toBe(4000);
     });
+  });
+});
+
+describe("discardSavedPlay", () => {
+  beforeEach(() => {
+    window.sessionStorage.clear();
+    savePlayState("test-game", problemId, newPlay(1000));
+    savePlayState("other-game", problemId, newPlay(1000));
+  });
+
+  test("指定したゲームの保存だけを消すこと", () => {
+    discardSavedPlay("test-game");
+    const saved = ["test-game", "other-game"].map((gameId) =>
+      hasSavedPlay(gameId, problemId),
+    );
+
+    expect(saved).toEqual([false, true]);
   });
 });

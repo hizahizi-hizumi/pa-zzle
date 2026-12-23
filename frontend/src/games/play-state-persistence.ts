@@ -152,3 +152,13 @@ export function savePlayState<State extends PersistablePlayState>(
     }
   } catch {}
 }
+
+export function hasSavedPlay(gameId: string, problemId: ProblemId): boolean {
+  return findSavedPlay(gameId, problemId) !== null;
+}
+
+export function discardSavedPlay(gameId: string): void {
+  try {
+    window.sessionStorage.removeItem(`${storagePrefix}${gameId}`);
+  } catch {}
+}
