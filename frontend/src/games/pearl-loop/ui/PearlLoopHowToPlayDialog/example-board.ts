@@ -1,5 +1,8 @@
-import type { PearlLoopEdgeStates } from "@/games/pearl-loop/puzzle/edge-state";
-import { listPearlLoopThreadDirections } from "@/games/pearl-loop/puzzle/loop";
+import { haveSamePearlLoopEdges } from "@/games/pearl-loop/puzzle/edge-state";
+import {
+  findPearlLoopPearlBreach,
+  type PearlLoopPearlBreach,
+} from "@/games/pearl-loop/puzzle/pearls";
 import {
   findPearlLoopFinishedLoop,
   inspectPearlLoopBoard,
@@ -33,13 +36,6 @@ export type PearlLoopExampleJudgement = {
 };
 
 export type PearlLoopExampleRule = "pearl" | "loop";
-
-function haveSameEdges(
-  one: PearlLoopEdgeStates,
-  other: PearlLoopEdgeStates,
-): boolean {
-  return one.every((state, edge) => state === other[edge]);
-}
 
 export function getPearlLoopExampleStatus({
   definition,
@@ -111,7 +107,7 @@ export function isPearlLoopExampleChanged({
   definition,
   session,
 }: PearlLoopExampleBoard): boolean {
-  return !haveSameEdges(session.puzzleState, definition.edgeStates);
+  return !haveSamePearlLoopEdges(session.puzzleState, definition.edgeStates);
 }
 
 export function findPearlLoopExampleHint({
@@ -123,7 +119,7 @@ export function findPearlLoopExampleHint({
   }
   return (
     definition.hints.find(({ edgeStates }) =>
-      haveSameEdges(edgeStates, session.puzzleState),
+      haveSamePearlLoopEdges(edgeStates, session.puzzleState),
     )?.hint ?? null
   );
 }
@@ -134,19 +130,21 @@ const missedPearlReason = "真珠が残っている";
 const brokenPearlReason = "決まりに合わない";
 const leftoverReason = "糸が残っている";
 
-function describeBrokenPearl({
+const breachReasons = {
+  branched: branchingReason,
+  "black-straight": "曲がっていない",
+  "black-turned-beside": "次で曲がっている",
+  "white-turned": "真珠で曲がっている",
+  "white-straight-beside": "前も次もまっすぐ",
+} as const satisfies Record<PearlLoopPearlBreach, string>;
+
+/** ルールの例の盤面には、真珠を1つだけ置く。 */
+function findExampleBreach({
   definition: { board },
   session: { puzzleState },
-}: PearlLoopExampleBoard): string {
+}: PearlLoopExampleBoard): PearlLoopPearlBreach | null {
   const cell = board.pearls.findIndex((pearl) => pearl !== null);
-  const directions = listPearlLoopThreadDirections(board, puzzleState, cell);
-  const straight =
-    (directions.includes("up") && directions.includes("down")) ||
-    (directions.includes("left") && directions.includes("right"));
-  if (board.pearls[cell] === "black") {
-    return straight ? "曲がっていない" : "次で曲がっている";
-  }
-  return straight ? "前も次もまっすぐ" : "真珠で曲がっている";
+  return findPearlLoopPearlBreach(board, puzzleState, cell);
 }
 
 function judgePearlExample(
@@ -157,8 +155,9 @@ function judgePearlExample(
   if (branchingCells.length > 0) {
     return { verdict: "disallowed", reason: branchingReason };
   }
-  if (pearlStates.includes("broken")) {
-    return { verdict: "disallowed", ruleReason: describeBrokenPearl(example) };
+  const breach = findExampleBreach(example);
+  if (breach !== null) {
+    return { verdict: "disallowed", ruleReason: breachReasons[breach] };
   }
   if (prematureLoops.some(({ reason }) => reason === "missed-pearl")) {
     return { verdict: "disallowed", reason: missedPearlReason };

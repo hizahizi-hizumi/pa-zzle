@@ -1,6 +1,7 @@
 import { parsePearlLoopBoard } from "@/games/pearl-loop/puzzle/board";
 import { createEmptyPearlLoopEdgeStates } from "@/games/pearl-loop/puzzle/edge-state";
 import {
+  findPearlLoopFinishedLoop,
   inspectPearlLoopBoard,
   isPearlLoopSolved,
 } from "@/games/pearl-loop/puzzle/rules";
@@ -144,6 +145,57 @@ describe("inspectPearlLoopBoard", () => {
       );
 
       expect(prematureLoops).toEqual(expected);
+    },
+  );
+});
+
+describe("findPearlLoopFinishedLoop", () => {
+  const oneBlackRows = ["B....", ".....", ".....", "....."];
+
+  test.each([
+    [
+      "全部の真珠を通る輪の外に糸だけが残る",
+      oneBlackRows,
+      ["┌─┐・・", "│・│╶╴", "└─┘・・", "・・・・・"],
+      [0, 5, 10, 11, 12, 7, 2, 1],
+    ],
+    [
+      "決まりを破った真珠のある",
+      oneBlackRows,
+      ["┌┐・・・", "└┘╶╴・", "・・・・・", "・・・・・"],
+      null,
+    ],
+    [
+      "残った糸が枝分かれした",
+      oneBlackRows,
+      ["┌─┐・╷", "│・│╶┤", "└─┘・╵", "・・・・・"],
+      null,
+    ],
+    [
+      "ほかの輪のある",
+      oneBlackRows,
+      ["┌─┐┌┐", "│・│└┘", "└─┘・・", "・・・・・"],
+      null,
+    ],
+    [
+      "残った糸の無い",
+      oneBlackRows,
+      ["┌─┐・・", "│・│・・", "└─┘・・", "・・・・・"],
+      null,
+    ],
+  ])(
+    "%s盤面から、残った糸を消せば仕上がる輪を求めること",
+    (_, pearlRows, threadRows, expected) => {
+      const status = inspectPearlLoopBoard(
+        parsePearlLoopBoard(pearlRows),
+        parsePearlLoopThreads(threadRows),
+      );
+
+      const loop = findPearlLoopFinishedLoop(status);
+
+      expect(loop?.toSorted((one, other) => one - other) ?? null).toEqual(
+        expected?.toSorted((one, other) => one - other) ?? null,
+      );
     },
   );
 });

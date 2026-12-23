@@ -289,7 +289,6 @@ describe("チュートリアルの盤面", () => {
   );
 
   test.each([
-    ["枝分かれさせない", loopStep, 13],
     ["塞がった隣を見る", readingStep, 6],
     ["手を離した後の右の端の白い真珠", handedOver, 17],
   ])(

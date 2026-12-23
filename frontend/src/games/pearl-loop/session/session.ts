@@ -4,6 +4,7 @@ import {
 } from "@/games/pearl-loop/problem/problem";
 import {
   createEmptyPearlLoopEdgeStates,
+  haveSamePearlLoopEdges,
   type PearlLoopEdgeStates,
 } from "@/games/pearl-loop/puzzle/edge-state";
 import { isPearlLoopSolved } from "@/games/pearl-loop/puzzle/rules";
@@ -164,8 +165,9 @@ export function endPearlLoopSessionStroke(
   }
 
   const { edgeStatesBefore } = session.activeStroke;
-  const changed = session.puzzleState.some(
-    (state, edge) => state !== edgeStatesBefore[edge],
+  const changed = !haveSamePearlLoopEdges(
+    session.puzzleState,
+    edgeStatesBefore,
   );
   return {
     ...session,

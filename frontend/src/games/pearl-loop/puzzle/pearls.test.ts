@@ -9,6 +9,7 @@ import {
 } from "@/games/pearl-loop/puzzle/edge-state";
 import { findPearlLoopEdgeBetween } from "@/games/pearl-loop/puzzle/grid";
 import {
+  findPearlLoopPearlBreach,
   getPearlLoopPearlState,
   type PearlLoopPearlState,
 } from "@/games/pearl-loop/puzzle/pearls";
@@ -116,7 +117,7 @@ function listReachableCompletions(mask: LinkMask): Completion[] {
   );
 }
 
-/** 真珠から出た糸が、となりのマスをまっすぐ抜けたか曲がったか。糸が2本そろい、枝分かれしていないときだけ決まる。 */
+/** 真珠から糸の出たとなりのマスの、その先の糸を1本ずつ見て判定する。 */
 function judgeByDrawnThreads(
   mask: LinkMask,
   pearl: PearlLoopPearl,
@@ -125,17 +126,33 @@ function judgeByDrawnThreads(
   if (pearlSteps.length > 2) {
     return "broken";
   }
-  const decidedNeighbors = pearlSteps
-    .map((step) => listThreadSteps(mask, center + step))
-    .filter(({ length }) => length === 2);
-  const straightCount = decidedNeighbors.filter(isStraight).length;
-  const turnCount = decidedNeighbors.length - straightCount;
+  const onwards = pearlSteps.map((step) => ({
+    step,
+    onward: listThreadSteps(mask, center + step).filter(
+      (other) => other !== -step,
+    ),
+  }));
   const passed = pearlSteps.length === 2;
   const straight = passed && isStraight(pearlSteps);
+  const allGoStraight = onwards.every(({ step, onward }) =>
+    onward.includes(step),
+  );
   const [broken, satisfied] =
     pearl === "black"
-      ? [straight || turnCount > 0, passed && straightCount === 2]
-      : [passed && (!straight || straightCount === 2), passed && turnCount > 0];
+      ? [
+          straight ||
+            onwards.some(({ step, onward }) =>
+              onward.some((other) => other !== step),
+            ),
+          passed && allGoStraight,
+        ]
+      : [
+          passed && (!straight || allGoStraight),
+          passed &&
+            onwards.some(
+              ({ step, onward }) => onward.length === 1 && onward[0] !== step,
+            ),
+        ];
   if (broken) {
     return "broken";
   }
@@ -177,28 +194,42 @@ describe("getPearlLoopPearlState", () => {
       );
     });
 
-    test.each([
-      ["破った", "broken", false],
-      ["合った", "satisfied", true],
-    ] as const)(
-      "%s真珠は、糸をどう足しても判定が覆らないこと",
-      (_, state, satisfied) => {
-        const judgedMasks = masks.filter(
-          (_mask, index) =>
-            getPearlLoopPearlState(board, samples[index] ?? [], center) ===
-            state,
-        );
+    function listJudged(state: PearlLoopPearlState) {
+      return samples.flatMap((edgeStates, index) =>
+        getPearlLoopPearlState(board, edgeStates, center) === state
+          ? [{ edgeStates, mask: masks[index] ?? 0 }]
+          : [],
+      );
+    }
 
-        const overturned = judgedMasks.filter((mask) =>
-          listReachableCompletions(mask).some(
-            ({ satisfies }) => satisfies[pearl] !== satisfied,
+    test("破った真珠は、どこに糸を1本足しても、破ったままであること", () => {
+      const broken = listJudged("broken");
+
+      const states = broken.flatMap(({ edgeStates }) =>
+        edgeStates.map((_state, edge) =>
+          getPearlLoopPearlState(
+            board,
+            edgeStates.with(edge, "thread"),
+            center,
           ),
-        );
+        ),
+      );
 
-        expect(judgedMasks.length).toBeGreaterThan(0);
-        expect(overturned).toEqual([]);
-      },
-    );
+      expect(new Set(states)).toEqual(new Set(["broken"]));
+    });
+
+    test("合った真珠は、糸をどう足しても、決まりどおりに通り終えること", () => {
+      const satisfied = listJudged("satisfied");
+
+      const overturned = satisfied.filter(({ mask }) =>
+        listReachableCompletions(mask).some(
+          ({ satisfies }) => !satisfies[pearl],
+        ),
+      );
+
+      expect(satisfied.length).toBeGreaterThan(0);
+      expect(overturned).toEqual([]);
+    });
   });
 
   const whiteRows = ["...", ".W.", "..."];
@@ -291,6 +322,31 @@ describe("getPearlLoopPearlState", () => {
     expect(state).toBe(expected);
   });
 
+  test.each([
+    [
+      "白の両どなりがまっすぐ続き、片側に枝を足した",
+      ".......",
+      "...W...",
+      ["・・・・╷・・", "・╶──┴╴・"],
+    ],
+    [
+      "黒のとなりで曲がり、そこにまっすぐな枝を足した",
+      ".......",
+      "...B...",
+      ["・・・・╷・・", "・・・╶┴╴・"],
+    ],
+  ])("%s盤面で、破ったままにすること", (_, blankRow, pearlRow, threadRows) => {
+    const board = parsePearlLoopBoard([blankRow, pearlRow]);
+
+    const state = getPearlLoopPearlState(
+      board,
+      parsePearlLoopThreads(threadRows),
+      10,
+    );
+
+    expect(state).toBe("broken");
+  });
+
   describe("真珠のまわりが全部×の場合", () => {
     const board = parsePearlLoopBoard(blackRows);
     const edgeStates = createEmptyPearlLoopEdgeStates(board).map(
@@ -314,5 +370,45 @@ describe("getPearlLoopPearlState", () => {
     );
 
     expect(state).toBeNull();
+  });
+});
+
+describe("findPearlLoopPearlBreach", () => {
+  test.each([
+    ["真珠の所で枝分かれした", "W", ["・╷・", "╶┴╴", "・・・"], "branched"],
+    ["黒をまっすぐ通った", "B", ["・・・", "╶─╴", "・・・"], "black-straight"],
+    [
+      "黒のとなりで曲がった",
+      "B",
+      ["・・・", "・╶┐", "・・╵"],
+      "black-turned-beside",
+    ],
+    ["白の所で曲がった", "W", ["・╷・", "╶┘・", "・・・"], "white-turned"],
+    ["まだ破っていない", "W", ["・・・", "╶─╴", "・・・"], null],
+  ] as const)(
+    "%s真珠の、破れたわけを返すこと",
+    (_, pearl, threadRows, expected) => {
+      const board = parsePearlLoopBoard(["...", `.${pearl}.`, "..."]);
+
+      const breach = findPearlLoopPearlBreach(
+        board,
+        parsePearlLoopThreads(threadRows),
+        4,
+      );
+
+      expect(breach).toBe(expected);
+    },
+  );
+
+  test("白の前も次もまっすぐ通ったことを返すこと", () => {
+    const board = parsePearlLoopBoard(["..W.."]);
+
+    const breach = findPearlLoopPearlBreach(
+      board,
+      parsePearlLoopThreads(["╶───╴"]),
+      2,
+    );
+
+    expect(breach).toBe("white-straight-beside");
   });
 });

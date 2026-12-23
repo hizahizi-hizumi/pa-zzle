@@ -1,11 +1,17 @@
 import { parsePearlLoopBoard } from "@/games/pearl-loop/puzzle/board";
-import type { PearlLoopEdgeStates } from "@/games/pearl-loop/puzzle/edge-state";
+import {
+  haveSamePearlLoopEdges,
+  type PearlLoopEdgeStates,
+} from "@/games/pearl-loop/puzzle/edge-state";
 import {
   findPearlLoopEdgeBetween,
   getPearlLoopEdgeCells,
   type PearlLoopDirection,
 } from "@/games/pearl-loop/puzzle/grid";
-import { listPearlLoopThreadDirections } from "@/games/pearl-loop/puzzle/loop";
+import {
+  findPearlLoopPearlBreach,
+  type PearlLoopPearlBreach,
+} from "@/games/pearl-loop/puzzle/pearls";
 import {
   inspectPearlLoopBoard,
   isPearlLoopSolved,
@@ -508,13 +514,6 @@ function operateSession(
   }
 }
 
-function haveSameEdges(
-  one: PearlLoopEdgeStates,
-  other: PearlLoopEdgeStates,
-): boolean {
-  return one.every((state, edge) => state === other[edge]);
-}
-
 /**
  * 手順を始めたときの盤面に、`edgeStates` のうち手順の糸を足す。
  * 決まりを全部伝えた後は、手を離した後に引く正しい糸も、先に引いたものとして残す。
@@ -542,7 +541,7 @@ function withPuzzleState(
 ): PearlLoopSession {
   return {
     ...session,
-    puzzleState: haveSameEdges(session.puzzleState, puzzleState)
+    puzzleState: haveSamePearlLoopEdges(session.puzzleState, puzzleState)
       ? session.puzzleState
       : puzzleState,
   };
@@ -640,7 +639,7 @@ function performStepAction(
     edgeState === "cross" && before[edge] === "thread" ? null : edgeState,
   );
   // 違反を直している途中なら、残りの違う糸も一緒に消し、手順の外の手としては応えない。
-  const strayed = !haveSameEdges(kept, drawn) && !violatedBefore;
+  const strayed = !haveSamePearlLoopEdges(kept, drawn) && !violatedBefore;
   return {
     state: {
       ...state,
@@ -730,32 +729,21 @@ function performPearlLoopTutorialAction(
   };
 }
 
+const BRANCHING_HEADLINE = "糸が枝分かれしています";
+
 type PearlLoopTutorialViolation = {
   headline: string;
   cells: readonly number[];
 };
 
-function describeBrokenPearl(
-  edgeStates: PearlLoopEdgeStates,
-  cell: number,
-): string {
-  const directions = listPearlLoopThreadDirections(
-    pearlLoopTutorialBoard,
-    edgeStates,
-    cell,
-  );
-  const straight =
-    (directions.includes("up") && directions.includes("down")) ||
-    (directions.includes("left") && directions.includes("right"));
-  if (pearlLoopTutorialBoard.pearls[cell] === "black") {
-    return straight
-      ? "黒い真珠で糸が曲がっていません"
-      : "黒い真珠のすぐ前か次のマスで\n糸が曲がっています";
-  }
-  return straight
-    ? "白い真珠のすぐ前のマスでも\n次のマスでも糸が曲がっていません"
-    : "白い真珠で糸が曲がっています";
-}
+const breachHeadlines = {
+  branched: BRANCHING_HEADLINE,
+  "black-straight": "黒い真珠で糸が曲がっていません",
+  "black-turned-beside": "黒い真珠のすぐ前か次のマスで\n糸が曲がっています",
+  "white-turned": "白い真珠で糸が曲がっています",
+  "white-straight-beside":
+    "白い真珠のすぐ前のマスでも\n次のマスでも糸が曲がっていません",
+} as const satisfies Record<PearlLoopPearlBreach, string>;
 
 function findVisibleViolation(
   situation: PearlLoopTutorialSituation,
@@ -764,10 +752,15 @@ function findVisibleViolation(
   const { pearlStates, branchingCells, prematureLoops } =
     getPearlLoopTutorialBoardStatus(situation, puzzleState);
   if (branchingCells.length > 0) {
-    return { headline: "糸が枝分かれしています", cells: branchingCells };
+    return { headline: BRANCHING_HEADLINE, cells: branchingCells };
   }
   const brokenCell = pearlStates.indexOf("broken");
-  if (brokenCell !== -1) {
+  const breach = findPearlLoopPearlBreach(
+    pearlLoopTutorialBoard,
+    puzzleState,
+    brokenCell,
+  );
+  if (breach !== null) {
     const neighbors = puzzleState.flatMap(
       function getThreadNeighbor(state, edge) {
         const cells = getPearlLoopEdgeCells(pearlLoopTutorialBoard, edge);
@@ -775,7 +768,7 @@ function findVisibleViolation(
       },
     );
     return {
-      headline: describeBrokenPearl(puzzleState, brokenCell),
+      headline: breachHeadlines[breach],
       cells: neighbors,
     };
   }

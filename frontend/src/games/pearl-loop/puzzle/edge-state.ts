@@ -14,3 +14,10 @@ export function createEmptyPearlLoopEdgeStates(
 ): PearlLoopEdgeStates {
   return Array<PearlLoopEdgeState>(countPearlLoopEdges(grid)).fill(null);
 }
+
+export function haveSamePearlLoopEdges(
+  one: PearlLoopEdgeStates,
+  other: PearlLoopEdgeStates,
+): boolean {
+  return one.every((state, edge) => state === other[edge]);
+}
