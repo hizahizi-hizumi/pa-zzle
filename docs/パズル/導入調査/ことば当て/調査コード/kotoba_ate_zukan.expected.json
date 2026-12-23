@@ -1,0 +1,772 @@
+[
+ {
+  "opener": "じょうやく",
+  "answer": "ちょくせん",
+  "level": 3,
+  "marks": [
+   0,
+   2,
+   0,
+   0,
+   1
+  ],
+  "placed": 1,
+  "misplaced": 1
+ },
+ {
+  "opener": "けんしゅう",
+  "answer": "かいじゅう",
+  "level": 4,
+  "marks": [
+   0,
+   0,
+   0,
+   2,
+   2
+  ],
+  "placed": 2,
+  "misplaced": 0
+ },
+ {
+  "opener": "ていちゃく",
+  "answer": "すてーたす",
+  "level": 2,
+  "marks": [
+   1,
+   0,
+   0,
+   0,
+   0
+  ],
+  "placed": 0,
+  "misplaced": 1
+ },
+ {
+  "opener": "なぐりあい",
+  "answer": "びっぐばん",
+  "level": 2,
+  "marks": [
+   0,
+   1,
+   0,
+   0,
+   0
+  ],
+  "placed": 0,
+  "misplaced": 1
+ },
+ {
+  "opener": "あいきどう",
+  "answer": "けっきょく",
+  "level": 3,
+  "marks": [
+   0,
+   0,
+   2,
+   0,
+   0
+  ],
+  "placed": 1,
+  "misplaced": 0
+ },
+ {
+  "opener": "しょうかん",
+  "answer": "くうしゅう",
+  "level": 4,
+  "marks": [
+   1,
+   0,
+   1,
+   0,
+   0
+  ],
+  "placed": 0,
+  "misplaced": 2
+ },
+ {
+  "opener": "いくきゅう",
+  "answer": "げすいどう",
+  "level": 2,
+  "marks": [
+   1,
+   0,
+   0,
+   0,
+   2
+  ],
+  "placed": 1,
+  "misplaced": 1
+ },
+ {
+  "opener": "おんじょう",
+  "answer": "やりなおし",
+  "level": 2,
+  "marks": [
+   1,
+   0,
+   0,
+   0,
+   0
+  ],
+  "placed": 0,
+  "misplaced": 1
+ },
+ {
+  "opener": "ちゅうかん",
+  "answer": "しゅじゅつ",
+  "level": 2,
+  "marks": [
+   0,
+   2,
+   0,
+   0,
+   0
+  ],
+  "placed": 1,
+  "misplaced": 0
+ },
+ {
+  "opener": "しょくひん",
+  "answer": "しょるだー",
+  "level": 2,
+  "marks": [
+   2,
+   2,
+   0,
+   0,
+   0
+  ],
+  "placed": 2,
+  "misplaced": 0
+ },
+ {
+  "opener": "ていじゅう",
+  "answer": "めいきゅう",
+  "level": 4,
+  "marks": [
+   0,
+   2,
+   0,
+   2,
+   2
+  ],
+  "placed": 3,
+  "misplaced": 0
+ },
+ {
+  "opener": "てさぎょう",
+  "answer": "ざいしょく",
+  "level": 5,
+  "marks": [
+   0,
+   0,
+   0,
+   2,
+   0
+  ],
+  "placed": 1,
+  "misplaced": 0
+ },
+ {
+  "opener": "はんちょう",
+  "answer": "りょうはじ",
+  "level": 1,
+  "marks": [
+   1,
+   0,
+   0,
+   1,
+   1
+  ],
+  "placed": 0,
+  "misplaced": 3
+ },
+ {
+  "opener": "しょうてん",
+  "answer": "ばいしゅう",
+  "level": 5,
+  "marks": [
+   1,
+   0,
+   1,
+   0,
+   0
+  ],
+  "placed": 0,
+  "misplaced": 2
+ },
+ {
+  "opener": "ていりょう",
+  "answer": "たいきゅう",
+  "level": 4,
+  "marks": [
+   0,
+   2,
+   0,
+   0,
+   2
+  ],
+  "placed": 2,
+  "misplaced": 0
+ },
+ {
+  "opener": "もうじゅう",
+  "answer": "ひょうぼう",
+  "level": 3,
+  "marks": [
+   0,
+   1,
+   0,
+   0,
+   2
+  ],
+  "placed": 1,
+  "misplaced": 1
+ },
+ {
+  "opener": "ないじょう",
+  "answer": "しょうせい",
+  "level": 5,
+  "marks": [
+   0,
+   1,
+   0,
+   1,
+   1
+  ],
+  "placed": 0,
+  "misplaced": 3
+ },
+ {
+  "opener": "そうじょう",
+  "answer": "しょくいん",
+  "level": 4,
+  "marks": [
+   0,
+   0,
+   0,
+   1,
+   0
+  ],
+  "placed": 0,
+  "misplaced": 1
+ },
+ {
+  "opener": "いんしょく",
+  "answer": "あくぎょう",
+  "level": 3,
+  "marks": [
+   0,
+   0,
+   0,
+   2,
+   1
+  ],
+  "placed": 1,
+  "misplaced": 1
+ },
+ {
+  "opener": "じょうかん",
+  "answer": "まっさーじ",
+  "level": 2,
+  "marks": [
+   1,
+   0,
+   0,
+   0,
+   0
+  ],
+  "placed": 0,
+  "misplaced": 1
+ },
+ {
+  "opener": "ぼうはてい",
+  "answer": "こうたいし",
+  "level": 1,
+  "marks": [
+   0,
+   2,
+   0,
+   0,
+   1
+  ],
+  "placed": 1,
+  "misplaced": 1
+ },
+ {
+  "opener": "ふぉわーど",
+  "answer": "とるねーど",
+  "level": 1,
+  "marks": [
+   0,
+   0,
+   0,
+   2,
+   2
+  ],
+  "placed": 2,
+  "misplaced": 0
+ },
+ {
+  "opener": "ほんりょう",
+  "answer": "しょっけん",
+  "level": 2,
+  "marks": [
+   0,
+   1,
+   0,
+   1,
+   0
+  ],
+  "placed": 0,
+  "misplaced": 2
+ },
+ {
+  "opener": "にゅうこく",
+  "answer": "たにんずう",
+  "level": 1,
+  "marks": [
+   1,
+   0,
+   1,
+   0,
+   0
+  ],
+  "placed": 0,
+  "misplaced": 2
+ },
+ {
+  "opener": "はーもにー",
+  "answer": "すとーりー",
+  "level": 2,
+  "marks": [
+   0,
+   1,
+   0,
+   0,
+   2
+  ],
+  "placed": 1,
+  "misplaced": 1
+ },
+ {
+  "opener": "ちゃれんじ",
+  "answer": "ちょうせん",
+  "level": 5,
+  "marks": [
+   2,
+   0,
+   0,
+   1,
+   0
+  ],
+  "placed": 1,
+  "misplaced": 1
+ },
+ {
+  "opener": "おうしょく",
+  "answer": "ころしあむ",
+  "level": 2,
+  "marks": [
+   0,
+   0,
+   2,
+   0,
+   0
+  ],
+  "placed": 1,
+  "misplaced": 0
+ },
+ {
+  "opener": "せいぞろい",
+  "answer": "ふせいじつ",
+  "level": 1,
+  "marks": [
+   1,
+   1,
+   0,
+   0,
+   0
+  ],
+  "placed": 0,
+  "misplaced": 2
+ },
+ {
+  "opener": "たいりょく",
+  "answer": "あたまかず",
+  "level": 2,
+  "marks": [
+   1,
+   0,
+   0,
+   0,
+   0
+  ],
+  "placed": 0,
+  "misplaced": 1
+ },
+ {
+  "opener": "こうくうき",
+  "answer": "たなごころ",
+  "level": 2,
+  "marks": [
+   1,
+   0,
+   0,
+   0,
+   0
+  ],
+  "placed": 0,
+  "misplaced": 1
+ },
+ {
+  "opener": "りょうがえ",
+  "answer": "しょうえね",
+  "level": 1,
+  "marks": [
+   0,
+   2,
+   2,
+   0,
+   1
+  ],
+  "placed": 2,
+  "misplaced": 1
+ },
+ {
+  "opener": "あかわいん",
+  "answer": "まいにんぐ",
+  "level": 2,
+  "marks": [
+   0,
+   0,
+   0,
+   1,
+   1
+  ],
+  "placed": 0,
+  "misplaced": 2
+ },
+ {
+  "opener": "がくしゅう",
+  "answer": "あくりょう",
+  "level": 3,
+  "marks": [
+   0,
+   2,
+   0,
+   0,
+   2
+  ],
+  "placed": 2,
+  "misplaced": 0
+ },
+ {
+  "opener": "ふくちょう",
+  "answer": "じょうよう",
+  "level": 4,
+  "marks": [
+   0,
+   0,
+   0,
+   1,
+   2
+  ],
+  "placed": 1,
+  "misplaced": 1
+ },
+ {
+  "opener": "ひょうがき",
+  "answer": "きゅうそく",
+  "level": 3,
+  "marks": [
+   0,
+   0,
+   2,
+   0,
+   1
+  ],
+  "placed": 1,
+  "misplaced": 1
+ },
+ {
+  "opener": "いっしょう",
+  "answer": "へっどほん",
+  "level": 2,
+  "marks": [
+   0,
+   2,
+   0,
+   0,
+   0
+  ],
+  "placed": 1,
+  "misplaced": 0
+ },
+ {
+  "opener": "へんじょう",
+  "answer": "きんきゅう",
+  "level": 5,
+  "marks": [
+   0,
+   2,
+   0,
+   0,
+   2
+  ],
+  "placed": 2,
+  "misplaced": 0
+ },
+ {
+  "opener": "べーしすと",
+  "answer": "すてーくす",
+  "level": 2,
+  "marks": [
+   0,
+   1,
+   0,
+   1,
+   0
+  ],
+  "placed": 0,
+  "misplaced": 2
+ },
+ {
+  "opener": "じょうない",
+  "answer": "はいしょく",
+  "level": 5,
+  "marks": [
+   0,
+   1,
+   0,
+   0,
+   1
+  ],
+  "placed": 0,
+  "misplaced": 2
+ },
+ {
+  "opener": "とくひょう",
+  "answer": "とりはずし",
+  "level": 2,
+  "marks": [
+   2,
+   0,
+   0,
+   0,
+   0
+  ],
+  "placed": 1,
+  "misplaced": 0
+ },
+ {
+  "opener": "きゅうかん",
+  "answer": "かあちゃん",
+  "level": 1,
+  "marks": [
+   0,
+   0,
+   0,
+   1,
+   2
+  ],
+  "placed": 1,
+  "misplaced": 1
+ },
+ {
+  "opener": "ずいしょう",
+  "answer": "もくしろく",
+  "level": 2,
+  "marks": [
+   0,
+   0,
+   2,
+   0,
+   0
+  ],
+  "placed": 1,
+  "misplaced": 0
+ },
+ {
+  "opener": "じょうせき",
+  "answer": "せんとらる",
+  "level": 2,
+  "marks": [
+   0,
+   0,
+   0,
+   1,
+   0
+  ],
+  "placed": 0,
+  "misplaced": 1
+ },
+ {
+  "opener": "いくきゅう",
+  "answer": "しゅうやく",
+  "level": 5,
+  "marks": [
+   0,
+   1,
+   0,
+   1,
+   1
+  ],
+  "placed": 0,
+  "misplaced": 3
+ },
+ {
+  "opener": "しょうとう",
+  "answer": "しゅくじょ",
+  "level": 1,
+  "marks": [
+   2,
+   1,
+   0,
+   0,
+   0
+  ],
+  "placed": 1,
+  "misplaced": 1
+ },
+ {
+  "opener": "じっしゅう",
+  "answer": "しょうどう",
+  "level": 5,
+  "marks": [
+   0,
+   0,
+   1,
+   0,
+   2
+  ],
+  "placed": 1,
+  "misplaced": 1
+ },
+ {
+  "opener": "ひにょうき",
+  "answer": "ひだりあし",
+  "level": 2,
+  "marks": [
+   2,
+   0,
+   0,
+   0,
+   0
+  ],
+  "placed": 1,
+  "misplaced": 0
+ },
+ {
+  "opener": "よくじょう",
+  "answer": "じょぎんぐ",
+  "level": 1,
+  "marks": [
+   0,
+   0,
+   1,
+   1,
+   0
+  ],
+  "placed": 0,
+  "misplaced": 2
+ },
+ {
+  "opener": "あるちゅう",
+  "answer": "さんしゅつ",
+  "level": 5,
+  "marks": [
+   0,
+   0,
+   0,
+   2,
+   0
+  ],
+  "placed": 1,
+  "misplaced": 0
+ },
+ {
+  "opener": "すてろいど",
+  "answer": "ぷろろーぐ",
+  "level": 1,
+  "marks": [
+   0,
+   0,
+   2,
+   0,
+   0
+  ],
+  "placed": 1,
+  "misplaced": 0
+ },
+ {
+  "opener": "じょうこく",
+  "answer": "そうじゅう",
+  "level": 2,
+  "marks": [
+   1,
+   0,
+   1,
+   0,
+   0
+  ],
+  "placed": 0,
+  "misplaced": 2
+ },
+ {
+  "opener": "にくじゃが",
+  "answer": "きゃんでー",
+  "level": 2,
+  "marks": [
+   0,
+   0,
+   0,
+   1,
+   0
+  ],
+  "placed": 0,
+  "misplaced": 1
+ },
+ {
+  "opener": "だっしゅつ",
+  "answer": "ほんるいだ",
+  "level": 2,
+  "marks": [
+   1,
+   0,
+   0,
+   0,
+   0
+  ],
+  "placed": 0,
+  "misplaced": 1
+ },
+ {
+  "opener": "ふらいぱん",
+  "answer": "びらーじゅ",
+  "level": 2,
+  "marks": [
+   0,
+   2,
+   0,
+   0,
+   0
+  ],
+  "placed": 1,
+  "misplaced": 0
+ },
+ {
+  "opener": "わーきんぐ",
+  "answer": "わいしゃつ",
+  "level": 1,
+  "marks": [
+   2,
+   0,
+   0,
+   0,
+   0
+  ],
+  "placed": 1,
+  "misplaced": 0
+ }
+]
