@@ -52,17 +52,17 @@ function buildCells(progress: Progress, cellIndices: readonly number[]) {
 }
 
 const firstStep = finishTutorialIntro(startTutorial(skyscrapersTutorial));
-const viewStep = buildCells(firstStep, [0, 2, 3, 1]);
+const viewStep = buildCells(firstStep, [0, 1, 3]);
 const freePlay = perform(
   firstStep,
   steps.flatMap((step) =>
     step.kind === "view"
       ? [{ type: "view", viewpoint: step.viewpoint } as const]
-      : step.targetCellIndices.flatMap(build),
+      : build(step.targetCellIndex),
   ),
 );
-const lastLot = buildCells(freePlay, [5, 6, 7, 9, 10, 11, 13]);
-const completed = completeTutorial(buildCells(lastLot, [15]));
+const lastLot = buildCells(freePlay, [8, 4, 5, 6, 7, 9, 10, 11, 13]);
+const completed = completeTutorial(buildCells(lastLot, [14]));
 
 afterEach(cleanup);
 
@@ -111,7 +111,7 @@ describe("SkyscrapersTutorial", () => {
   describe("最後の空き地をキーだけで建てる場合", () => {
     beforeEach(() => {
       renderTutorial(lastLot);
-      getTutorialScreen().getByRole("button", { name: "4行3列 高さ4" }).focus();
+      getTutorialScreen().getByRole("button", { name: "4行2列 高さ2" }).focus();
     });
 
     test("矢印キーで選んだ空き地に、数字のキーで建てること", () => {
@@ -119,10 +119,10 @@ describe("SkyscrapersTutorial", () => {
         key: "ArrowRight",
       });
       fireEvent.keyDown(document.activeElement ?? document.body, {
-        key: String(solution[15]),
+        key: String(solution[14]),
       });
       const built = getTutorialScreen().queryByRole("button", {
-        name: `4行4列 高さ${solution[15]}`,
+        name: `4行3列 高さ${solution[14]}`,
       });
 
       expect(built).not.toBeNull();
@@ -137,7 +137,7 @@ describe("SkyscrapersTutorial", () => {
     test("示した数字を押すと、そこから見えるビルが光ること", () => {
       fireEvent.click(
         getTutorialScreen().getByRole("button", {
-          name: "1行目の左から見える数 2 合った",
+          name: "1行目の左から見える数 2",
         }),
       );
 
@@ -145,7 +145,7 @@ describe("SkyscrapersTutorial", () => {
         .getAllByRole("button", { name: /見える$/ })
         .map((element) => element.getAttribute("aria-label"));
 
-      expect(lit).toEqual(["1行1列 高さ3 見える", "1行4列 高さ4 見える"]);
+      expect(lit).toEqual(["1行1列 高さ1 見える", "1行2列 高さ4 見える"]);
     });
   });
 
@@ -157,7 +157,7 @@ describe("SkyscrapersTutorial", () => {
         getTutorialScreen().getByRole("button", { name: "1行1列 空き地" }),
       );
       fireEvent.click(
-        getTutorialScreen().getByRole("button", { name: "高さ3" }),
+        getTutorialScreen().getByRole("button", { name: "高さ1" }),
       );
     });
 
@@ -193,10 +193,32 @@ describe("SkyscrapersTutorial", () => {
       const message = getTutorialScreen().queryByText(
         (_, element) =>
           element?.textContent ===
-          "この列で高さ4のビルを\n建てられる空き地は1つだけです",
+          "左の1から1棟だけ見えるように\n印の空き地にビルを建てます",
       );
 
       expect(message).not.toBeNull();
+    });
+  });
+
+  describe("光っている行と関係の無い手がかりを求める場合", () => {
+    const viewpoint = { side: "left", index: 0 } as const;
+
+    beforeEach(() => {
+      renderTutorial(
+        perform(buildCells(freePlay, [8]), [{ type: "view", viewpoint }]),
+      );
+    });
+
+    test("前の光を消すこと", () => {
+      fireEvent.click(
+        getTutorialScreen().getByRole("button", { name: "ヒント" }),
+      );
+
+      const viewed = getTutorialScreen()
+        .getByRole("button", { name: "1行目の左から見える数 2 合った" })
+        .getAttribute("aria-pressed");
+
+      expect(viewed).toBe("false");
     });
   });
 

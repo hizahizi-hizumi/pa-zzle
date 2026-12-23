@@ -39,28 +39,29 @@ export type SkyscrapersTutorialAction =
 
 type SkyscrapersTutorialBuildStep = {
   kind: "build";
-  /** 選べるマス。 */
+  /** 選べる空き地。 */
   cellIndices: readonly number[];
-  /** 全部正しく建つと手順が終わるマス。 */
-  targetCellIndices: readonly number[];
+  targetCellIndex: number;
   /** 建てる高さまで決めている手順の高さ。 */
   height: number | null;
-  /** 手順の始めに光らせておく外の数字。 */
+  /** 手順の間、光らせておく外の数字。 */
   viewpoint: SkyscrapersViewpoint | null;
   /** 決まりに合わない所はまだ無いが、このままでは外の数字と合わないときの一言。 */
   mistakeHeadline: string | null;
 };
 
-export type SkyscrapersTutorialStep = TutorialStep<SkyscrapersTutorialRuleId> &
-  (
-    | SkyscrapersTutorialBuildStep
-    | { kind: "view"; viewpoint: SkyscrapersViewpoint }
-  );
+export type SkyscrapersTutorialStep =
+  TutorialStep<SkyscrapersTutorialRuleId> & {
+    /** 手順を終えてから次の手順へ進むまでの、手の結果を伝える一言。 */
+    resultMessage: TutorialMessage | null;
+  } & (
+      | SkyscrapersTutorialBuildStep
+      | { kind: "view"; viewpoint: SkyscrapersViewpoint }
+    );
 
 export type SkyscrapersTutorialMove = {
   /** 外の数字を押したときは `null`。 */
   cellIndex: number | null;
-  fitsStep: boolean;
   /** 次の手順の数字を光らせる前の、押した直後の見る所。 */
   viewpoint: SkyscrapersViewpoint | null;
 };
@@ -84,17 +85,17 @@ type SkyscrapersTutorialResult = {
 
 /**
  * ```text
- *    .  .  .  .
+ *    .  .  .  3
+ * 2  1  4  3  2  .
+ * .  2  3  4  1  2
+ * 1  4  1  2  3  2
  * 2  3  2  1  4  .
- * 1  4  1  3  2  .
- * .  1  4  2  3  .
- * 3  2  3  4  1  .
- *    2  .  .  3
+ *    .  3  .  .
  * ```
  */
-const board = parseSkyscrapersBoard("2010003002000003");
+const board = parseSkyscrapersBoard("2002122000030030");
 const solution: SkyscrapersHeights = [
-  3, 2, 1, 4, 4, 1, 3, 2, 1, 4, 2, 3, 2, 3, 4, 1,
+  1, 4, 3, 2, 2, 3, 4, 1, 4, 1, 2, 3, 3, 2, 1, 4,
 ];
 const { size } = board;
 
@@ -114,8 +115,9 @@ function createOperationStep(
     kind: "build",
     message,
     introducedRuleId: null,
+    resultMessage: null,
     cellIndices: [cellIndex],
-    targetCellIndices: [cellIndex],
+    targetCellIndex: cellIndex,
     height,
     viewpoint: null,
     mistakeHeadline: null,
@@ -123,36 +125,27 @@ function createOperationStep(
 }
 
 const steps: readonly SkyscrapersTutorialStep[] = [
-  createOperationStep(cellAt(1, 1), 3, {
-    headline: "空き地を押して選んで\n高さのボタンを押すとビルが建ちます",
-    detail: "印の空き地に高さ3のビルを建てます",
+  createOperationStep(cellAt(1, 1), 1, {
+    headline: "空き地を選んで高さのボタンを押すと\nその高さのビルが建ちます",
+    detail: "印の空き地を押して高さ1のビルを建てます",
   }),
-  createOperationStep(cellAt(1, 3), 1, {
-    headline: "同じように印の空き地に\n高さ1のビルを建てます",
+  createOperationStep(cellAt(1, 2), 4, {
+    headline: "同じように印の空き地に\n高さ4のビルを建てます",
     detail: null,
   }),
-  createOperationStep(cellAt(1, 4), 4, {
-    headline: "続けて印の空き地に\n高さ4のビルを建てます",
+  createOperationStep(cellAt(1, 4), 2, {
+    headline: "続けて印の空き地に\n高さ2のビルを建てます",
     detail: null,
   }),
-  {
-    kind: "build",
-    message: {
-      headline: "どの行もどの列も\nビルの高さが全部違うように建てます",
-      detail: "この行にまだ無い高さを印の空き地に建てます",
-    },
-    introducedRuleId: "unique",
-    cellIndices: [cellAt(1, 2)],
-    targetCellIndices: [cellAt(1, 2)],
-    height: null,
-    viewpoint: null,
-    mistakeHeadline: null,
-  },
   {
     kind: "view",
     message: {
       headline: "外の数字を押すと\n今そこから見えるビルが光ります",
-      detail: "左の2を押します",
+      detail: "印の付いた左の2を押します",
+    },
+    resultMessage: {
+      headline: "左の2からは\n高さ1と高さ4の2棟が見えます",
+      detail: "高さ2のビルは高さ4のビルの後ろに隠れています",
     },
     introducedRuleId: "view",
     viewpoint: { side: "left", index: 0 },
@@ -160,41 +153,51 @@ const steps: readonly SkyscrapersTutorialStep[] = [
   {
     kind: "build",
     message: {
-      headline: "3の後ろの2と1は隠れて\n3と4の2棟が見えます",
-      detail: "左の1からは1棟だけ見えるように建てます",
+      headline: "どの行もどの列も\nビルの高さが全部違うように建てます",
+      detail: "この行にまだ無い高さのビルを印の空き地に建てます",
     },
-    introducedRuleId: "hidden",
-    cellIndices: [cellAt(2, 1)],
-    targetCellIndices: [cellAt(2, 1)],
+    resultMessage: null,
+    introducedRuleId: "unique",
+    cellIndices: [cellAt(1, 3)],
+    targetCellIndex: cellAt(1, 3),
     height: null,
     viewpoint: null,
-    mistakeHeadline: "このままだと左の1から\n2棟以上見えます",
+    mistakeHeadline: null,
   },
   {
     kind: "build",
     message: {
-      headline: "下の2から2棟だけ見えるように\n左の列の残りを建てます",
-      detail: "残っている高さは1と2です",
+      headline: "右の列の空き地のどれかに\n高さ4のビルを建てます",
+      detail:
+        "数字のすぐ隣に高さ4のビルを建てると\nその数字からは1棟しか見えません",
     },
-    introducedRuleId: null,
-    cellIndices: [cellAt(3, 1), cellAt(4, 1)],
-    targetCellIndices: [cellAt(3, 1), cellAt(4, 1)],
-    height: null,
-    viewpoint: { side: "bottom", index: 0 },
-    mistakeHeadline: "このままだと下の2から\n3棟見えます",
-  },
-  {
-    kind: "build",
-    message: {
-      headline: "左の3から3棟見える所に\n高さ4のビルを建てます",
-      detail: "4より奥のビルは隠れて見えません",
+    resultMessage: {
+      headline: "反対に外の数字が1なら\nすぐ隣に高さ4のビルを建てます",
+      detail: null,
     },
-    introducedRuleId: null,
-    cellIndices: [cellAt(4, 2), cellAt(4, 3), cellAt(4, 4)],
-    targetCellIndices: [cellAt(4, 3)],
+    introducedRuleId: "hidden",
+    cellIndices: [cellAt(2, 4), cellAt(3, 4), cellAt(4, 4)],
+    targetCellIndex: cellAt(4, 4),
     height: 4,
+    viewpoint: null,
+    mistakeHeadline: "このままだとすぐ右の2から\n1棟しか見えません",
+  },
+  {
+    kind: "build",
+    message: {
+      headline: "左下の2から2棟だけ見えるように\n印の空き地にビルを建てます",
+      detail: "高さ4のビルのほかに見えるのは1棟だけです",
+    },
+    resultMessage: {
+      headline: "間に建つ高さ1と高さ2のビルは\n高さ3のビルの後ろに隠れます",
+      detail: "だから左下の2からは高さ3と高さ4の2棟だけが見えます",
+    },
+    introducedRuleId: null,
+    cellIndices: [cellAt(4, 1)],
+    targetCellIndex: cellAt(4, 1),
+    height: null,
     viewpoint: { side: "left", index: 3 },
-    mistakeHeadline: "このままだと左の3から\n2棟しか見えません",
+    mistakeHeadline: "このままだと左下の2から\n3棟見えます",
   },
 ];
 
@@ -239,8 +242,16 @@ function isWrong(heights: SkyscrapersHeights, cellIndex: number): boolean {
   return heights[cellIndex] !== null && !isCorrect(heights, cellIndex);
 }
 
+/** 同じ向きに同じ数字が2つ以上あれば、何行目・何列目かも言う。 */
 function describeClue(viewpoint: SkyscrapersViewpoint): string {
-  return `${sideNames[viewpoint.side]}の${getSkyscrapersClue(board, viewpoint)}`;
+  const { side, index } = viewpoint;
+  const clue = getSkyscrapersClue(board, viewpoint);
+  const name = `${sideNames[side]}の${clue}`;
+  const sameNameCount = board.clues[side].filter(
+    (other) => other === clue,
+  ).length;
+  const line = side === "left" || side === "right" ? "行" : "列";
+  return sameNameCount === 1 ? name : `${index + 1}${line}目の${name}`;
 }
 
 type SkyscrapersTutorialViolation = {
@@ -275,7 +286,7 @@ function listViolations(
     )
     .map((viewpoint) => ({
       cellIndices: listSkyscrapersSightline(size, viewpoint),
-      headline: `${describeClue(viewpoint)}から見えるビルが\n${listVisibleSkyscrapers(size, heights, viewpoint).length}棟になっています`,
+      headline: `${describeClue(viewpoint)}から\nビルが${listVisibleSkyscrapers(size, heights, viewpoint).length}棟見えています`,
     }));
   return [...duplicates, ...unmatched];
 }
@@ -302,7 +313,7 @@ function describeFix(
   const place =
     wrongCellIndex === selectedCellIndex ? "" : "印のビルを選んで\n";
   return step?.kind === "build" && step.height !== null
-    ? `${place}${step.height}をもう一度押すとビルが消えます`
+    ? `${place}高さ${step.height}のボタンをもう一度押すとビルが消えます`
     : `${place}別の高さを押すと建て替えられます`;
 }
 
@@ -325,10 +336,7 @@ function enterNextStep(
     state: {
       ...state,
       selectedCellIndex: null,
-      viewpoint:
-        next?.kind === "build" && next.viewpoint !== null
-          ? next.viewpoint
-          : state.viewpoint,
+      viewpoint: next?.kind === "build" ? next.viewpoint : null,
     },
     outcome: "stepped",
   };
@@ -355,22 +363,22 @@ function selectCell(
 }
 
 function pressClue(
-  { step, earnedRuleIds }: SkyscrapersTutorialSituation,
+  { step }: SkyscrapersTutorialSituation,
   state: SkyscrapersTutorialBoardState,
   pressed: SkyscrapersViewpoint,
 ): SkyscrapersTutorialResult {
-  if (
-    !earnedRuleIds.includes("view") ||
-    (step?.kind === "view" &&
-      !isSameSkyscrapersViewpoint(step.viewpoint, pressed))
-  ) {
-    return { state, outcome: "ignored" };
+  const same = isSameSkyscrapersViewpoint(state.viewpoint, pressed);
+  const viewpoint = same ? null : pressed;
+  if (step === null) {
+    return getOutcome({ ...state, viewpoint, lastMove: null });
   }
-  const viewpoint = isSameSkyscrapersViewpoint(state.viewpoint, pressed)
-    ? null
-    : pressed;
-  const next = { ...state, viewpoint, lastMove: null };
-  return step?.kind === "view" ? enterNextStep(step, next) : getOutcome(next);
+  return step.kind === "view" &&
+    isSameSkyscrapersViewpoint(step.viewpoint, pressed)
+    ? enterNextStep(step, {
+        ...state,
+        lastMove: { cellIndex: null, viewpoint: pressed },
+      })
+    : { state, outcome: "ignored" };
 }
 
 function inputHeight(
@@ -390,16 +398,17 @@ function inputHeight(
   if (city === state.city) {
     return { state, outcome: "ignored" };
   }
-  const fitsStep =
-    step?.targetCellIndices.includes(cellIndex) === true &&
-    isCorrect(city.heights, cellIndex);
+  const { heights } = city;
+  // 建てる所を選び直す手順では、ビルを消したら、選べる空き地へ目を向けさせる。
+  const choosesLotAgain =
+    step !== null && step.height !== null && heights[cellIndex] === null;
   const next: SkyscrapersTutorialBoardState = {
     city,
     viewpoint,
-    selectedCellIndex: fitsStep ? null : cellIndex,
-    lastMove: { cellIndex, fitsStep, viewpoint },
+    selectedCellIndex: choosesLotAgain ? null : cellIndex,
+    lastMove: { cellIndex, viewpoint },
   };
-  if (isSkyscrapersSolved(board, city.heights)) {
+  if (isSkyscrapersSolved(board, heights)) {
     return {
       state: { ...next, selectedCellIndex: null, viewpoint: null },
       outcome: "solved",
@@ -408,7 +417,7 @@ function inputHeight(
   const moved = getOutcome(next);
   return step !== null &&
     moved.outcome === "continued" &&
-    step.targetCellIndices.every((target) => isCorrect(city.heights, target))
+    isCorrect(heights, step.targetCellIndex)
     ? enterNextStep(step, next)
     : moved;
 }
@@ -529,8 +538,8 @@ function findOnlyHeightHint(
         cellIndex,
         viewpoint: null,
         message: {
-          headline: "印の空き地に建てられる高さは\n1つだけです",
-          detail: "同じ行と列にまだ無い高さを建てます",
+          headline: "印の空き地に建てられるビルの高さは\n1つだけです",
+          detail: "同じ行と列にまだ無い高さのビルを建てます",
         },
       };
 }
@@ -553,7 +562,7 @@ function findOnlyLotHint(
           viewpoint: null,
           message: {
             headline: `この${lineNames[kind]}で高さ${height}のビルを\n建てられる空き地は1つだけです`,
-            detail: `ほかの空き地は同じ${crossing}に高さ${height}があります`,
+            detail: `ほかの空き地のある${crossing}には\nもう高さ${height}のビルがあります`,
           },
         };
       }
@@ -562,39 +571,69 @@ function findOnlyLotHint(
   return null;
 }
 
-/** 残り2つの空き地の、数字と合う建て方が1通りの行・列を探す。 */
-function findOnlyOrderHint(
+/** `viewpoint` の行・列の空き地を、同じ高さが並ばず外の数字とも合うように埋める建て方を全部返す。 */
+function listFittingHeights(
+  heights: SkyscrapersHeights,
+  viewpoint: SkyscrapersViewpoint,
+): SkyscrapersHeights[] {
+  const [cellIndex] = listEmptyCells(
+    heights,
+    listSkyscrapersSightline(size, viewpoint),
+  );
+  if (cellIndex === undefined) {
+    return listVisibleSkyscrapers(size, heights, viewpoint).length ===
+      getSkyscrapersClue(board, viewpoint)
+      ? [heights]
+      : [];
+  }
+  return listCandidates(heights, cellIndex).flatMap((height) =>
+    listFittingHeights(heights.with(cellIndex, height), viewpoint),
+  );
+}
+
+function describeVisibleBuildings(
+  heights: SkyscrapersHeights,
+  viewpoint: SkyscrapersViewpoint,
+): string {
+  const clue = getSkyscrapersClue(board, viewpoint) ?? 0;
+  const sightline = listSkyscrapersSightline(size, viewpoint);
+  if (clue === 1) {
+    return `高さ${size}のビルの後ろは全部隠れます`;
+  }
+  return sightline.some((cellIndex) => heights[cellIndex] === size)
+    ? `高さ${size}のビルのほかに見えるのは${clue - 1}棟だけです`
+    : `残っている高さは${listRemainingHeights(heights, sightline).join("と")}です`;
+}
+
+/** 外の数字と合う建て方を比べると、高さが1つに決まる空き地を、空き地の少ない行・列から探す。 */
+function findFittingHint(
   heights: SkyscrapersHeights,
 ): SkyscrapersTutorialHint | null {
-  for (const viewpoint of listSkyscrapersViewpoints(size)) {
-    const sightline = listSkyscrapersSightline(size, viewpoint);
-    const [nearer, farther, ...others] = listEmptyCells(heights, sightline);
-    const [lower, higher] = listRemainingHeights(heights, sightline);
-    const clue = getSkyscrapersClue(board, viewpoint);
-    if (
-      clue === null ||
-      nearer === undefined ||
-      farther === undefined ||
-      lower === undefined ||
-      higher === undefined ||
-      others.length > 0
-    ) {
-      continue;
-    }
-    const fitting = [
-      heights.with(nearer, lower).with(farther, higher),
-      heights.with(nearer, higher).with(farther, lower),
-    ].filter(
-      (filled) =>
-        listVisibleSkyscrapers(size, filled, viewpoint).length === clue,
+  const viewpoints = listSkyscrapersViewpoints(size)
+    .filter((viewpoint) => getSkyscrapersClue(board, viewpoint) !== null)
+    .map((viewpoint) => ({
+      viewpoint,
+      cellIndices: listEmptyCells(
+        heights,
+        listSkyscrapersSightline(size, viewpoint),
+      ),
+    }))
+    .toSorted(
+      (left, right) => left.cellIndices.length - right.cellIndices.length,
     );
-    if (fitting.length === 1) {
+  for (const { viewpoint, cellIndices } of viewpoints) {
+    const fitting = listFittingHeights(heights, viewpoint);
+    const cellIndex = cellIndices.find(
+      (candidate) =>
+        new Set(fitting.map((filled) => filled[candidate])).size === 1,
+    );
+    if (cellIndex !== undefined) {
       return {
-        cellIndex: nearer,
+        cellIndex,
         viewpoint,
         message: {
-          headline: `${describeClue(viewpoint)}から${clue}棟見えるように\n残りを建てます`,
-          detail: `残っている高さは${lower}と${higher}です`,
+          headline: `${describeClue(viewpoint)}から${getSkyscrapersClue(board, viewpoint)}棟だけ見えるように\n印の空き地にビルを建てます`,
+          detail: describeVisibleBuildings(heights, viewpoint),
         },
       };
     }
@@ -630,7 +669,7 @@ export function findSkyscrapersTutorialHint(
       cellIndex: wrongCellIndex,
       viewpoint: null,
       message: {
-        headline: "印のビルの高さが違います",
+        headline: "印のビルの高さが間違っています",
         detail: describeFix(situation, state, wrongCellIndex),
       },
     };
@@ -638,7 +677,7 @@ export function findSkyscrapersTutorialHint(
   return (
     findOnlyHeightHint(heights) ??
     findOnlyLotHint(heights) ??
-    findOnlyOrderHint(heights) ??
+    findFittingHint(heights) ??
     findGivenHeightHint(heights)
   );
 }
@@ -681,24 +720,26 @@ export const skyscrapersTutorial: Tutorial<
   SkyscrapersTutorialAction
 > = {
   intro: {
-    purpose: "見えるビルの数を外の数字に合わせて\n街にビルを建てるパズルです",
-    goalCaption: "外の数字と同じ数のビルが\nそこから見えています",
+    purpose:
+      "空き地にビルを建てて\n街の外から見えるビルの数を外の数字に合わせるパズルです",
+    goalCaption: "外の数字の所から\n数字と同じ数のビルが見えています",
   },
   rules: [
+    {
+      id: "view",
+      label: "外の数字の所から数字と同じ数のビルが見えます",
+    },
+    { id: "hidden", label: "高いビルの後ろの低いビルは隠れて見えません" },
     {
       id: "unique",
       label: "どの行もどの列もビルの高さが全部違います",
     },
-    {
-      id: "view",
-      label: "外の数字と同じ数のビルがそこから見えます",
-    },
-    { id: "hidden", label: "高いビルの後ろの低いビルは隠れて見えません" },
   ],
   steps,
   freePlay: {
-    headline: "残りの空き地にも建ててみましょう",
-    detail: "建てる高さが1つに決まる空き地を探します",
+    headline: "残りの空き地にもビルを建ててみましょう",
+    detail:
+      "外の数字と建っているビルを見て\n建てる高さが決まる空き地を探します",
   },
   completion: {
     home: {

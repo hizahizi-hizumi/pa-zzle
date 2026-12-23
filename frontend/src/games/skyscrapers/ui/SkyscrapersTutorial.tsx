@@ -18,6 +18,7 @@ import pictogramSvg from "@/games/skyscrapers/assets/pictogram.svg?raw";
 import { SKYSCRAPERS_DISPLAY_NAME } from "@/games/skyscrapers/display-name";
 import type { SkyscrapersOperation } from "@/games/skyscrapers/play/use-skyscrapers-play";
 import {
+  getSkyscrapersCellPosition,
   isSameSkyscrapersViewpoint,
   type SkyscrapersCity,
   type SkyscrapersViewpoint,
@@ -70,6 +71,9 @@ type SkyscrapersTutorialProps = {
 const goalCity = getSkyscrapersTutorialCityView(skyscrapersTutorial.goal());
 
 const NEXT_STEP_DELAY_MS = 900;
+
+/** 手の結果を伝える一言を読み終える時間。次の空き地を押せば、待たずに進む。 */
+const RESULT_MESSAGE_DELAY_MS = 3000;
 
 const gameProgressByPhase = {
   intro: "playing",
@@ -126,22 +130,27 @@ export function SkyscrapersTutorial({
       ? { city: boardState.city, viewpoint: lastMove.viewpoint }
       : boardState,
   );
+  const resultMessage =
+    lingeringProgress === null
+      ? null
+      : (getTutorialSituation(skyscrapersTutorial, lingeringProgress).step
+          ?.resultMessage ?? null);
+  const lingerDelayMs =
+    lingeringProgress === null
+      ? null
+      : resultMessage === null
+        ? NEXT_STEP_DELAY_MS
+        : RESULT_MESSAGE_DELAY_MS;
   const cueShown = playing && lingeringProgress === null;
   const cueCells = cueShown
     ? hint === null
       ? listSkyscrapersTutorialCueCells(situation, boardState)
       : [hint.cellIndex]
     : [];
-  const stepCellIndices =
-    situation.step?.kind === "build" ? situation.step.cellIndices : [];
-  const choosesLot = stepCellIndices.length > 1;
+  const choosesLot =
+    situation.step?.kind === "build" && situation.step.cellIndices.length > 1;
   const achievedCellIndex =
-    !progress.violated &&
-    lastMove?.fitsStep &&
-    lastMove.cellIndex !== null &&
-    (lingeringProgress !== null || stepCellIndices.includes(lastMove.cellIndex))
-      ? lastMove.cellIndex
-      : null;
+    lingeringProgress === null ? null : (lastMove?.cellIndex ?? null);
   const cueHeight = cueShown
     ? getSkyscrapersTutorialCueHeight(situation, boardState)
     : null;
@@ -151,15 +160,22 @@ export function SkyscrapersTutorial({
       : null;
 
   useEffect(() => {
-    if (!open || lingeringProgress === null) {
+    if (!open || finishedStep === null || lingerDelayMs === null) {
       return;
     }
-    const timer = window.setTimeout(
-      () => setFinishedStep(null),
-      NEXT_STEP_DELAY_MS,
-    );
+    const timer = window.setTimeout(() => setFinishedStep(null), lingerDelayMs);
     return () => window.clearTimeout(timer);
-  }, [open, lingeringProgress]);
+  }, [open, finishedStep, lingerDelayMs]);
+
+  function recallCue(): void {
+    if (!cueShown) {
+      return;
+    }
+    setRecall((current) => ({
+      progress,
+      id: current?.progress === progress ? current.id + 1 : 0,
+    }));
+  }
 
   function perform(action: SkyscrapersTutorialAction): void {
     if (!playing) {
@@ -167,18 +183,14 @@ export function SkyscrapersTutorial({
     }
     const next = performTutorialAction(skyscrapersTutorial, progress, action);
     if (next === progress) {
-      setRecall((current) => ({
-        progress,
-        id: current?.progress === progress ? current.id + 1 : 0,
-      }));
+      recallCue();
       return;
     }
     setProgress(next);
-    // 外の数字を押した手順は、光ったビルを見せながら、すぐ次の一言で関係を伝える。
     setFinishedStep(
-      next.stepIndex !== progress.stepIndex && situation.step?.kind === "build"
-        ? { progress: next, previous: progress }
-        : null,
+      next.stepIndex === progress.stepIndex
+        ? null
+        : { progress: next, previous: progress },
     );
     const { selectedCellIndex } = boardState;
     if (action.type === "height" && selectedCellIndex !== null) {
@@ -197,11 +209,15 @@ export function SkyscrapersTutorial({
   function requestHint(): void {
     const requested = findSkyscrapersTutorialHint(situation, boardState);
     setHintRequestedCity(boardState.city);
-    if (
-      requested?.viewpoint &&
-      !isSameSkyscrapersViewpoint(requested.viewpoint, boardState.viewpoint)
-    ) {
-      perform({ type: "view", viewpoint: requested.viewpoint });
+    const current = boardState.viewpoint;
+    const viewpoint = requested?.viewpoint ?? null;
+    if (isSameSkyscrapersViewpoint(viewpoint, current)) {
+      return;
+    }
+    // 手がかりと関係の無い光は、同じ数字をもう一度押したときと同じに消す。
+    const pressed = viewpoint ?? current;
+    if (pressed !== null) {
+      perform({ type: "view", viewpoint: pressed });
     }
   }
 
@@ -275,7 +291,8 @@ export function SkyscrapersTutorial({
     lingeringProgress === null
       ? (hint?.message ?? mistake ?? getProgressMessage(progress))
       : // 直して手順を終えたら、直す前の違反の一言へは戻さない。
-        getProgressMessage({ ...lingeringProgress, violated: false });
+        (resultMessage ??
+        getProgressMessage({ ...lingeringProgress, violated: false }));
 
   function getProgressMessage(
     shown: SkyscrapersTutorialProgress,
@@ -289,12 +306,7 @@ export function SkyscrapersTutorial({
 
   function renderLotCue(cellIndex: number): ReactNode {
     if (cellIndex === achievedCellIndex) {
-      return (
-        // 高いビルの数字に、上の縁の印を重ねない。
-        <span className="absolute inset-0 -top-2">
-          <TutorialCue kind="achievement" />
-        </span>
-      );
+      return <TutorialCue kind="achievement" placement="corner" />;
     }
     // 一言が「印の」と指す手がかりのほかは、選んだマスの枠に印を重ねない。
     if (
@@ -303,7 +315,18 @@ export function SkyscrapersTutorial({
     ) {
       return null;
     }
-    return cueCells.length === 1 && !choosesLot ? (
+    // 指は印の右下へはみ出すので、すぐ下に外の数字があるマスでは、数字を隠さないよう輪郭だけにする。
+    const { row, column } = getSkyscrapersCellPosition(
+      SKYSCRAPERS_TUTORIAL_BOARD_SIZE,
+      cellIndex,
+    );
+    const pointerHidesClue =
+      row === SKYSCRAPERS_TUTORIAL_BOARD_SIZE - 1 &&
+      city.clues.some(
+        ({ viewpoint }) =>
+          viewpoint.side === "bottom" && viewpoint.index === column,
+      );
+    return cueCells.length === 1 && !choosesLot && !pointerHidesClue ? (
       <TutorialCue kind="pointer" placement="center" recallId={recallId} />
     ) : (
       <TutorialCue kind="mark" recallId={recallId} />
@@ -369,18 +392,24 @@ export function SkyscrapersTutorial({
             </TutorialCrossFadeIntroScene>
           </SkyscrapersClearAnimation>
         </div>
-        <SkyscrapersHeightPad
-          size={SKYSCRAPERS_TUTORIAL_BOARD_SIZE}
-          selectedLot={
-            selectedCellIndex === null
-              ? null
-              : (city.lots[selectedCellIndex] ?? null)
-          }
-          inputMode="building"
-          disabled={!playing || selectedCellIndex === null}
-          renderHeightOverlay={renderHeightCue}
-          onInputHeight={(height) => perform({ type: "height", height })}
-        />
+        <div className="relative">
+          <SkyscrapersHeightPad
+            size={SKYSCRAPERS_TUTORIAL_BOARD_SIZE}
+            selectedLot={
+              selectedCellIndex === null
+                ? null
+                : (city.lots[selectedCellIndex] ?? null)
+            }
+            inputMode="building"
+            disabled={!playing || selectedCellIndex === null}
+            renderHeightOverlay={renderHeightCue}
+            onInputHeight={(height) => perform({ type: "height", height })}
+          />
+          {/* 空き地を選ぶ前は高さのボタンを押せないので、先に押す所へ目を向けさせる。 */}
+          {playing && selectedCellIndex === null && (
+            <div className="absolute inset-0" onPointerDown={recallCue} />
+          )}
+        </div>
       </div>
     );
   }

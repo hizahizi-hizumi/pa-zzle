@@ -1,7 +1,7 @@
 import {
   getSkyscrapersClue,
-  isSameSkyscrapersViewpoint,
   listSkyscrapersSightline,
+  listSkyscrapersViewpoints,
   type SkyscrapersHeights,
   type SkyscrapersViewpoint,
 } from "@/games/skyscrapers/puzzle/board";
@@ -68,7 +68,7 @@ function build(
 const stepActions = steps.map((step): readonly SkyscrapersTutorialAction[] =>
   step.kind === "view"
     ? [{ type: "view", viewpoint: step.viewpoint }]
-    : step.targetCellIndices.flatMap((cellIndex) => build(cellIndex)),
+    : build(step.targetCellIndex),
 );
 
 const start = finishTutorialIntro(startTutorial(skyscrapersTutorial));
@@ -83,11 +83,10 @@ const viewStepIndex = steps.findIndex(({ kind }) => kind === "view");
 const uniqueStepIndex = steps.findIndex(
   ({ introducedRuleId }) => introducedRuleId === "unique",
 );
-const hiddenStepIndex = steps.findIndex(
+const placementStepIndex = steps.findIndex(
   ({ introducedRuleId }) => introducedRuleId === "hidden",
 );
-const orderStepIndex = hiddenStepIndex + 1;
-const placementStepIndex = orderStepIndex + 1;
+const comparisonStepIndex = placementStepIndex + 1;
 
 function getMessage(progress: Progress) {
   return getTutorialMessage(skyscrapersTutorial, progress, {
@@ -164,6 +163,87 @@ describe("チュートリアルの街", () => {
   });
 });
 
+type Decision = {
+  cellIndex: number;
+  height: number;
+  /** 数字と合う建て方を比べて決まるときの、その行・列の空き地の数。 */
+  comparedLotCount: number;
+};
+
+function listAllowedHeights(
+  heights: SkyscrapersHeights,
+  cellIndex: number,
+): number[] {
+  return heightsOfBoard.filter(
+    (height) =>
+      !listDuplicatedSkyscrapers(
+        board.size,
+        heights.with(cellIndex, height),
+      ).includes(cellIndex),
+  );
+}
+
+/** 同じ高さの決まりか、外の数字1つと合う建て方だけで決まる空き地を全部返す。 */
+function listDecisions(heights: SkyscrapersHeights): Decision[] {
+  const empties = cellIndices.filter(
+    (cellIndex) => heights[cellIndex] === null,
+  );
+  const onlyHeights = empties.flatMap((cellIndex): Decision[] => {
+    const [height, ...others] = listAllowedHeights(heights, cellIndex);
+    return height === undefined || others.length > 0
+      ? []
+      : [{ cellIndex, height, comparedLotCount: 0 }];
+  });
+  const lines = (["left", "top"] as const).flatMap((side) =>
+    heightsOfBoard.map((height) =>
+      listSkyscrapersSightline(board.size, { side, index: height - 1 }),
+    ),
+  );
+  const onlyLots = lines.flatMap((line) =>
+    heightsOfBoard.flatMap((height): Decision[] => {
+      const [cellIndex, ...others] = line.filter(
+        (candidate) =>
+          heights[candidate] === null &&
+          listAllowedHeights(heights, candidate).includes(height),
+      );
+      return cellIndex === undefined || others.length > 0
+        ? []
+        : [{ cellIndex, height, comparedLotCount: 0 }];
+    }),
+  );
+  const compared = listSkyscrapersViewpoints(board.size)
+    .filter((viewpoint) => getSkyscrapersClue(board, viewpoint) !== null)
+    .flatMap((viewpoint) => {
+      const fillings = listFillings(heights, viewpoint);
+      const lots = listSkyscrapersSightline(board.size, viewpoint).filter(
+        (cellIndex) => heights[cellIndex] === null,
+      );
+      return lots.flatMap((cellIndex): Decision[] => {
+        const [height, ...others] = new Set(
+          fillings.map((filled) => filled[cellIndex]),
+        );
+        return typeof height !== "number" || others.length > 0
+          ? []
+          : [{ cellIndex, height, comparedLotCount: lots.length }];
+      });
+    });
+  return [...onlyHeights, ...onlyLots, ...compared];
+}
+
+/** 認めた読みだけで建てられる所まで建てた街を返す。 */
+function solveWith(
+  accepts: (decision: Decision) => boolean,
+): SkyscrapersHeights {
+  let { heights } = freePlay.boardState.city;
+  for (;;) {
+    const decision = listDecisions(heights).find(accepts);
+    if (!decision) {
+      return heights;
+    }
+    heights = heights.with(decision.cellIndex, decision.height);
+  }
+}
+
 describe("手を引く間", () => {
   test.each(steps.map((_, index) => index))(
     "手順 %i の手を打つと、違反にならずに次の手順へ進むこと",
@@ -193,44 +273,50 @@ describe("手を引く間", () => {
     expect(fitting).toEqual([solution[target]]);
   });
 
-  const clueCases: [string, number, SkyscrapersViewpoint][] = [
-    ["1棟だけ見せる", hiddenStepIndex, { side: "left", index: 1 }],
-    ["残りの2棟を建てる", orderStepIndex, { side: "bottom", index: 0 }],
-    ["高さ4の所を選ぶ", placementStepIndex, { side: "left", index: 3 }],
-  ];
-
-  test.each(clueCases)(
-    "%s 手順の手が、伝えた決まりとその数字だけで決まること",
-    (_, index, viewpoint) => {
-      const step = steps[index];
-      const targets = step?.kind === "build" ? step.targetCellIndices : [];
-      const fillings = listFillings(
-        reachStep(index).boardState.city.heights,
-        viewpoint,
-      );
-      const decided = targets.map((cellIndex) => [
-        ...new Set(fillings.map((heights) => heights[cellIndex])),
-      ]);
-
-      expect(decided).toEqual(
-        targets.map((cellIndex) => [solution[cellIndex]]),
-      );
-    },
-  );
-
-  test("高さ4の所を選ぶ手順は、数字だけでも同じ列の高さ4だけでも決まらないこと", () => {
-    const { heights } = reachStep(placementStepIndex).boardState.city;
+  describe("高さ4の所を選ぶ手順", () => {
     const step = steps[placementStepIndex];
     const candidates = step?.kind === "build" ? step.cellIndices : [];
+    const { heights } = reachStep(placementStepIndex).boardState.city;
 
-    const withoutDuplicate = candidates.filter(
-      (cellIndex) =>
-        listDuplicatedSkyscrapers(board.size, heights.with(cellIndex, 4))
-          .length === 0,
+    test("同じ高さの決まりだけでは、選べる3か所のどこにも建てられること", () => {
+      const allowed = candidates.filter((cellIndex) =>
+        listAllowedHeights(heights, cellIndex).includes(4),
+      );
+
+      expect(candidates).toHaveLength(3);
+      expect(allowed).toEqual(candidates);
+    });
+
+    test("隣の数字と合う所が、1か所だけであること", () => {
+      const fitting = candidates.filter((cellIndex) => {
+        const row = Math.floor(cellIndex / board.size);
+        const viewpoint = { side: "right", index: row } as const;
+        return (
+          getSkyscrapersClue(board, viewpoint) === null ||
+          listFillings(heights.with(cellIndex, 4), viewpoint).length > 0
+        );
+      });
+
+      expect(fitting).toEqual([
+        step?.kind === "build" ? step.targetCellIndex : null,
+      ]);
+    });
+  });
+
+  test("3つの空き地の建て方を比べる手順は、2通り以上の高さから数字だけで1つに決まること", () => {
+    const { heights } = reachStep(comparisonStepIndex).boardState.city;
+    const viewpoint = { side: "left", index: 3 } as const;
+    const target = listSkyscrapersSightline(board.size, viewpoint)[0] ?? -1;
+
+    const allowed = listAllowedHeights(heights, target);
+    const decided = listDecisions(heights).filter(
+      ({ cellIndex }) => cellIndex === target,
     );
 
-    expect(candidates).toHaveLength(3);
-    expect(withoutDuplicate).toHaveLength(2);
+    expect(allowed).toEqual([2, 3]);
+    expect(decided).toEqual([
+      { cellIndex: target, height: 3, comparedLotCount: 3 },
+    ]);
   });
 
   const ignoredCases: [string, number, SkyscrapersTutorialAction[]][] = [
@@ -250,6 +336,21 @@ describe("手を引く間", () => {
       "外の数字を押す手順の空き地",
       viewStepIndex,
       [{ type: "select", cellIndex: 4 }],
+    ],
+    [
+      "高さ4の所を選ぶ手順の外の数字",
+      placementStepIndex,
+      [{ type: "view", viewpoint: { side: "right", index: 1 } }],
+    ],
+    [
+      "建て方を比べる手順の、光っている外の数字",
+      comparisonStepIndex,
+      [{ type: "view", viewpoint: { side: "left", index: 3 } }],
+    ],
+    [
+      "建て方を比べる手順の、ほかの外の数字",
+      comparisonStepIndex,
+      [{ type: "view", viewpoint: { side: "left", index: 2 } }],
     ],
   ];
 
@@ -277,15 +378,19 @@ describe("手を引く間", () => {
       progress.boardState,
     );
 
-    expect(height).toBe(3);
+    expect(height).toBe(1);
   });
 
   test("外の数字を押す手順では、押した所から見えるビルを光らせること", () => {
-    const { viewpoint } = reachStep(viewStepIndex + 1).boardState;
+    const { lastMove } = reachStep(viewStepIndex + 1).boardState;
 
-    expect(
-      isSameSkyscrapersViewpoint(viewpoint, { side: "left", index: 0 }),
-    ).toBe(true);
+    expect(lastMove?.viewpoint).toEqual({ side: "left", index: 0 });
+  });
+
+  test("建て方を比べる手順では、始めからその数字の行を光らせること", () => {
+    const { viewpoint } = reachStep(comparisonStepIndex).boardState;
+
+    expect(viewpoint).toEqual({ side: "left", index: 3 });
   });
 });
 
@@ -293,21 +398,21 @@ describe("手順に合わない高さを建てたとき", () => {
   const violationCases: [string, Progress, string, string][] = [
     [
       "同じ行に同じ高さを建てた",
-      perform(reachStep(uniqueStepIndex), build(1, 3)),
-      "同じ行に\n高さ3のビルが2棟あります",
+      perform(reachStep(uniqueStepIndex), build(2, 1)),
+      "同じ行に\n高さ1のビルが2棟あります",
       "別の高さを押すと建て替えられます",
     ],
     [
       "数字と合わない並びで列を埋めた",
-      perform(reachStep(orderStepIndex), [...build(8, 2), ...build(12, 1)]),
-      "下の2から見えるビルが\n3棟になっています",
+      perform(freePlay, [...build(5, 3), ...build(9, 2), ...build(13, 1)]),
+      "下の3から\nビルが4棟見えています",
       "別の高さを押すと建て替えられます",
     ],
     [
-      "同じ列に高さ4があるマスに高さ4を建てた",
-      perform(reachStep(placementStepIndex), build(15, 4)),
+      "高さ4を2か所に建てた",
+      perform(reachStep(placementStepIndex), [...build(7, 4), ...build(11, 4)]),
       "同じ列に\n高さ4のビルが2棟あります",
-      "4をもう一度押すとビルが消えます",
+      "高さ4のボタンをもう一度押すとビルが消えます",
     ],
   ];
 
@@ -322,19 +427,14 @@ describe("手順に合わない高さを建てたとき", () => {
 
   const mistakeCases: [string, Progress, string][] = [
     [
-      "手前に低いビルを建てた",
-      perform(reachStep(hiddenStepIndex), build(4, 1)),
-      "このままだと左の1から\n2棟以上見えます",
+      "高さ4を右の2の隣に建てた",
+      perform(reachStep(placementStepIndex), build(7, 4)),
+      "このままだとすぐ右の2から\n1棟しか見えません",
     ],
     [
-      "2棟のうち1棟目の高さが違う",
-      perform(reachStep(orderStepIndex), build(12, 1)),
-      "このままだと下の2から\n3棟見えます",
-    ],
-    [
-      "高さ4を手前に建てた",
-      perform(reachStep(placementStepIndex), build(13, 4)),
-      "このままだと左の3から\n2棟しか見えません",
+      "建て方を比べる手順で低いビルを建てた",
+      perform(reachStep(comparisonStepIndex), build(12, 2)),
+      "このままだと左下の2から\n3棟見えます",
     ],
   ];
 
@@ -348,10 +448,10 @@ describe("手順に合わない高さを建てたとき", () => {
     },
   );
 
-  test("高さ4を建て直すまで、直すビルだけを示すこと", () => {
+  test("高さ4を建てる所を間違えたら、直すまで、そのビルだけを示すこと", () => {
     const progress = perform(reachStep(placementStepIndex), [
-      ...build(13, 4),
-      { type: "select", cellIndex: 14 },
+      ...build(7, 4),
+      { type: "select", cellIndex: 15 },
     ]);
 
     const cells = getCueCells(progress);
@@ -360,18 +460,30 @@ describe("手順に合わない高さを建てたとき", () => {
       progress.boardState,
     );
 
-    expect(cells).toEqual([13]);
+    expect(cells).toEqual([7]);
     expect(height).toBeNull();
   });
 
-  test("先に高さ4を2棟建てても、違うほうを消すと手順が終わること", () => {
+  test("間違えた高さ4を消すと、選べる空き地を選び直すところへ戻ること", () => {
     const progress = perform(reachStep(placementStepIndex), [
-      ...build(13, 4),
-      ...build(14, 4),
-      ...build(13, 4),
+      ...build(7, 4),
+      { type: "height", height: 4 },
     ]);
 
-    expect(progress.stepIndex).toBe(steps.length);
+    const cells = getCueCells(progress);
+
+    expect(progress.boardState.selectedCellIndex).toBeNull();
+    expect(cells).toEqual([7, 11, 15]);
+  });
+
+  test("高さ4を2棟建てても、違うほうを消すと手順が終わること", () => {
+    const progress = perform(reachStep(placementStepIndex), [
+      ...build(7, 4),
+      ...build(15, 4),
+      ...build(7, 4),
+    ]);
+
+    expect(progress.stepIndex).toBe(comparisonStepIndex);
   });
 });
 
@@ -394,16 +506,34 @@ describe("手を離した後", () => {
   }
 
   test("伝えた読みだけで、残りを解き切れること", () => {
+    const heights = solveWith(
+      ({ comparedLotCount, height }) => comparedLotCount <= 3 || height === 4,
+    );
+
+    expect(heights).toEqual(solution);
+  });
+
+  const requiredReadings: [string, (decision: Decision) => boolean][] = [
+    [
+      "外の数字から高さ4の所を決める読み",
+      ({ comparedLotCount, height }) => comparedLotCount === 0 || height !== 4,
+    ],
+    [
+      "3つ以上の空き地の建て方を比べる読み",
+      ({ comparedLotCount, height }) => comparedLotCount < 3 || height === 4,
+    ],
+  ];
+
+  test.each(requiredReadings)("%s が無いと、解き切れないこと", (_, accepts) => {
+    const heights = solveWith(accepts);
+
+    expect(heights).toContain(null);
+  });
+
+  test("手がかりどおりに建てると、高さをそのまま教えずに解き終えること", () => {
     const { solved, headlines } = followHints(freePlay);
 
     expect(solved.phase).toBe("solved");
-    expect(headlines).toEqual(
-      expect.arrayContaining([
-        "印の空き地に建てられる高さは\n1つだけです",
-        "この列で高さ4のビルを\n建てられる空き地は1つだけです",
-        "左の3から3棟見えるように\n残りを建てます",
-      ]),
-    );
     expect(headlines.join()).not.toContain("印の空き地には\n");
   });
 
@@ -440,13 +570,13 @@ describe("手を離した後", () => {
   );
 
   test("違反は無くても高さの違うビルがあれば、手がかりで先にそれを示すこと", () => {
-    const wrong = perform(freePlay, build(5, 3));
+    const wrong = perform(freePlay, build(5, 2));
 
     const hint = getHint(wrong);
 
     expect(wrong.violated).toBe(false);
     expect(hint?.cellIndex).toBe(5);
-    expect(hint?.message.headline).toBe("印のビルの高さが違います");
+    expect(hint?.message.headline).toBe("印のビルの高さが間違っています");
   });
 
   test("見ている行の外のマスを選ぶと、光を消すこと", () => {
