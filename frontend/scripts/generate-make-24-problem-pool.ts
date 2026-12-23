@@ -330,6 +330,7 @@ const ideaTests = {
 
 type VerifiedProblem = {
   problem: Make24Problem;
+  wayCount: number;
   easiest: Make24EasiestWay;
   analysis: Extract<Make24DifficultyAnalysis, { status: "analyzed" }>;
 };
@@ -356,7 +357,7 @@ function printStatistics(
     "24に届く1手目": ({ analysis }) =>
       analysis.features.reachableFirstMoveCount,
     選べる1手目: ({ analysis }) => analysis.features.firstMoveCount,
-    作り方の数: ({ analysis }) => analysis.features.wayCount,
+    作り方の数: ({ wayCount }) => wayCount,
     途中の最大の数: ({ easiest }) =>
       findLightestMake24Path(easiest.way.node).peak,
     いちばん大きい手元の数: ({ problem }) => Math.max(...problem.numbers),
@@ -523,7 +524,12 @@ function verifyPool(naiveCountPerLevel: number): void {
       }
       pooledSeeds.add(seed);
       looks.add(look);
-      verified.push({ problem, easiest, analysis });
+      verified.push({
+        problem,
+        wayCount: ways.length,
+        easiest,
+        analysis,
+      });
     }
     problemsByLevel.set(id, verified);
 

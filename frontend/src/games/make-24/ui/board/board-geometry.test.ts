@@ -28,18 +28,18 @@ function contains(outer: Make24BoardRect, inner: Make24BoardRect): boolean {
   );
 }
 
-describe.each([4, 2])("札の置き場所が%iつの盤面の配置", (cardCount) => {
-  const slots = Array.from({ length: cardCount }, (_, index) => index);
+describe.each([4, 2])("札の置き場所が%iつの盤面の配置", (cardPlaceCount) => {
+  const slots = Array.from({ length: cardPlaceCount }, (_, index) => index);
   const ingots = slots.map(getMake24IngotRect);
   const operators = make24Operators.map((_, index) =>
-    getMake24OperatorRect(index, cardCount),
+    getMake24OperatorRect(index, cardPlaceCount),
   );
   const rects = [make24MoldRect, ...ingots, ...operators];
   const board = {
     left: 0,
     top: 0,
     width: 100,
-    height: getMake24BoardHeight(cardCount),
+    height: getMake24BoardHeight(cardPlaceCount),
   };
 
   test("鋳型・地金・記号が、互いに重ならないこと", () => {
@@ -52,7 +52,7 @@ describe.each([4, 2])("札の置き場所が%iつの盤面の配置", (cardCount
 
   test("鋳型と煉瓦が炉の中に、記号が盤面の中に収まること", () => {
     const inHearth = [make24MoldRect, ...slots.map(getMake24BrickRect)].every(
-      (rect) => contains(getMake24HearthRect(cardCount), rect),
+      (rect) => contains(getMake24HearthRect(cardPlaceCount), rect),
     );
     const inBoard = operators.every((rect) => contains(board, rect));
 

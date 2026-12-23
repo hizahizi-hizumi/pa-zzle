@@ -22,7 +22,6 @@ import { MAKE_24_TARGET } from "@/games/make-24/puzzle/rules";
  */
 export type Make24DifficultyFeatures = Make24FirstMoveCounts & {
   formStage: Make24FormStage;
-  wayCount: number;
   addsUpToTarget: boolean;
   cancelsDownToTwoNumbers: boolean;
 };
@@ -56,7 +55,6 @@ export function summarizeMake24Ways(
     features: {
       ...firstMoveCounts,
       formStage: easiest.formStage,
-      wayCount: ways.length,
       addsUpToTarget:
         numbers.reduce((sum, number) => sum + number, 0) === MAKE_24_TARGET,
       cancelsDownToTwoNumbers: ways.some(usesOnlyTwoNumbers),

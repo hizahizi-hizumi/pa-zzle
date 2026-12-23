@@ -5,6 +5,8 @@ import {
 import { createMake24Rational } from "@/games/make-24/puzzle/rational";
 import {
   combineMake24Cards,
+  isSameMake24Combination,
+  listMake24Combinations,
   type Make24Combination,
 } from "@/games/make-24/puzzle/transitions";
 
@@ -58,5 +60,55 @@ describe("combineMake24Cards", () => {
     const result = combineMake24Cards([null, ...cards.slice(1)], combination);
 
     expect(result).toEqual({ status: "ignored" });
+  });
+});
+
+describe("isSameMake24Combination", () => {
+  const combination = {
+    firstIndex: 0,
+    operator: "subtract",
+    secondIndex: 2,
+  } as const satisfies Make24Combination;
+
+  test("札も順も記号も同じ手を、同じとみなすこと", () => {
+    const same = isSameMake24Combination(combination, { ...combination });
+
+    expect(same).toBe(true);
+  });
+
+  test.each([
+    ["押す順が逆の", { firstIndex: 2, operator: "subtract", secondIndex: 0 }],
+    ["記号が違う", { ...combination, operator: "add" }],
+    ["相手の札が違う", { ...combination, secondIndex: 1 }],
+  ] as const satisfies readonly (readonly [string, Make24Combination])[])(
+    "%s手を、違うとみなすこと",
+    (_, other) => {
+      const same = isSameMake24Combination(combination, other);
+
+      expect(same).toBe(false);
+    },
+  );
+});
+
+describe("listMake24Combinations", () => {
+  test("残っている札の、押す順と記号の組み合わせを全部返すこと", () => {
+    const [first, second] = createMake24Cards([2, 5]);
+    const combinations = listMake24Combinations([
+      null,
+      first ?? null,
+      null,
+      second ?? null,
+    ]);
+
+    expect(combinations).toEqual([
+      { firstIndex: 1, operator: "add", secondIndex: 3 },
+      { firstIndex: 1, operator: "subtract", secondIndex: 3 },
+      { firstIndex: 1, operator: "multiply", secondIndex: 3 },
+      { firstIndex: 1, operator: "divide", secondIndex: 3 },
+      { firstIndex: 3, operator: "add", secondIndex: 1 },
+      { firstIndex: 3, operator: "subtract", secondIndex: 1 },
+      { firstIndex: 3, operator: "multiply", secondIndex: 1 },
+      { firstIndex: 3, operator: "divide", secondIndex: 1 },
+    ]);
   });
 });

@@ -3,16 +3,15 @@ import {
   createMake24Cards,
   type Make24Cards,
 } from "@/games/make-24/puzzle/cards";
-import {
-  make24OperatorSymbols,
-  make24Operators,
-} from "@/games/make-24/puzzle/operator";
+import { make24OperatorSymbols } from "@/games/make-24/puzzle/operator";
 import {
   isLastMake24CardLeft,
   isMake24Solved,
 } from "@/games/make-24/puzzle/rules";
 import {
   combineMake24Cards,
+  isSameMake24Combination,
+  listMake24Combinations,
   type Make24Combination,
 } from "@/games/make-24/puzzle/transitions";
 import { make24GuideExampleProblems } from "@/games/make-24/tutorial/guide-examples";
@@ -147,37 +146,11 @@ function goal(): Make24TutorialBoardState {
   return goalCombinations.reduce(combine, start());
 }
 
-function isSameCombination(
-  left: Make24Combination,
-  right: Make24Combination,
-): boolean {
-  return (
-    left.firstIndex === right.firstIndex &&
-    left.operator === right.operator &&
-    left.secondIndex === right.secondIndex
-  );
-}
-
-function listCombinations(cards: Make24Cards): Make24Combination[] {
-  const indexes = cards.flatMap((card, index) => (card ? [index] : []));
-  return indexes.flatMap((firstIndex) =>
-    indexes
-      .filter((secondIndex) => secondIndex !== firstIndex)
-      .flatMap((secondIndex) =>
-        make24Operators.map((operator) => ({
-          firstIndex,
-          operator,
-          secondIndex,
-        })),
-      ),
-  );
-}
-
 /** 24へ届く手。チュートリアルの盤面は小さいので、全部の手を試して求める。 */
 export function listMake24TutorialReachingCombinations(
   cards: Make24Cards,
 ): Make24Combination[] {
-  return listCombinations(cards).filter((combination) => {
+  return listMake24Combinations(cards).filter((combination) => {
     const result = combineMake24Cards(cards, combination);
     return (
       result.status === "combined" &&
@@ -189,7 +162,7 @@ export function listMake24TutorialReachingCombinations(
 
 function makesFactor(combination: Make24Combination): boolean {
   return factorCombinations.some((factor) =>
-    isSameCombination(factor, combination),
+    isSameMake24Combination(factor, combination),
   );
 }
 
@@ -230,7 +203,7 @@ function performCombine(
   const accepted =
     !mustUndoMake24Tutorial(situation, state) &&
     (step?.kind !== "combine" ||
-      isSameCombination(step.combination, combination));
+      isSameMake24Combination(step.combination, combination));
   const next = accepted ? combine(state, combination) : state;
   if (next === state) {
     return { state, outcome: "ignored" };
@@ -312,7 +285,9 @@ export function findMake24TutorialHint(
 ): Make24Combination | null {
   const reaching = listMake24TutorialReachingCombinations(cards);
   const factors = factorCombinations.filter((factor) =>
-    reaching.some((combination) => isSameCombination(factor, combination)),
+    reaching.some((combination) =>
+      isSameMake24Combination(factor, combination),
+    ),
   );
   const candidates = step === null && factors.length === 0 ? reaching : factors;
   return (

@@ -5,13 +5,16 @@ import {
   listRemainingMake24Cards,
   type Make24Cards,
 } from "@/games/make-24/puzzle/cards";
-import { make24Operators } from "@/games/make-24/puzzle/operator";
 import {
   isLastMake24CardLeft,
   isMake24Solved,
   MAKE_24_TARGET,
 } from "@/games/make-24/puzzle/rules";
-import type { Make24Combination } from "@/games/make-24/puzzle/transitions";
+import {
+  isSameMake24Combination,
+  listMake24Combinations,
+  type Make24Combination,
+} from "@/games/make-24/puzzle/transitions";
 import type { Make24KeyTarget } from "@/games/make-24/ui/board/keyboard-input";
 import { findMake24NextTarget } from "@/games/make-24/ui/board/next-target";
 import type { Make24HowToPlayExample } from "@/games/make-24/ui/Make24HowToPlayDialog/example-definitions";
@@ -39,17 +42,6 @@ const targetLabels = {
   disallowed: `${MAKE_24_TARGET}ではない`,
 } as const satisfies HowToPlayVerdictLabels;
 
-function isSameCombination(
-  left: Make24Combination,
-  right: Make24Combination,
-): boolean {
-  return (
-    left.firstIndex === right.firstIndex &&
-    left.operator === right.operator &&
-    left.secondIndex === right.secondIndex
-  );
-}
-
 export type Make24ExampleHint = Make24KeyTarget | { kind: "undo" };
 
 /** 例が見せる手の続きで、次に押す所。見せる手から外れたときと、手を終えたときは `null` を返す。 */
@@ -74,7 +66,7 @@ export function findMake24ExampleHint(
   const next = moves[performed.length];
   const onTrack = performed.every((combination, index) => {
     const move = moves[index];
-    return move !== undefined && isSameCombination(combination, move);
+    return move !== undefined && isSameMake24Combination(combination, move);
   });
   if (next === undefined || !onTrack) {
     return null;
@@ -113,17 +105,8 @@ export function describeMake24ExampleMove(
 
 /** 盤面の2枚で試せる手の、式と答え。同じ数の2枚で同じになる式は1つにまとめる。 */
 export function listMake24PairEquations(cards: Make24Cards): string[] {
-  const indexes = cards.flatMap((card, index) => (card ? [index] : []));
-  const equations = indexes.flatMap((firstIndex) =>
-    indexes
-      .filter((secondIndex) => secondIndex !== firstIndex)
-      .flatMap((secondIndex) =>
-        make24Operators.flatMap(
-          (operator) =>
-            formatEquation(cards, { firstIndex, operator, secondIndex })
-              ?.equation ?? [],
-        ),
-      ),
+  const equations = listMake24Combinations(cards).flatMap(
+    (combination) => formatEquation(cards, combination)?.equation ?? [],
   );
   return [...new Set(equations)];
 }
