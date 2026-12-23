@@ -71,11 +71,11 @@ export function PlayableKotobaAte({
       <KotobaAtePlay
         {...screenProps}
         markedWords={play.markedWords}
-        kanaMarks={play.kanaMarks}
         draft={play.draft}
         exhausted={play.exhausted}
         answerSpelling={play.answerSpelling}
         operation={play.operation}
+        latestSubmissionId={play.latestSubmissionId}
         waitingForDictionary={play.waitingForDictionary}
         onAppendKana={play.appendKana}
         onEraseKana={play.eraseKana}

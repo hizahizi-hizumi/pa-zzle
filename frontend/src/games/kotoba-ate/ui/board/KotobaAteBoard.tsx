@@ -1,20 +1,34 @@
-import type { CSSProperties } from "react";
+import {
+  type CSSProperties,
+  useEffectEvent,
+  useLayoutEffect,
+  useRef,
+} from "react";
+import type { KotobaAteOperation } from "@/games/kotoba-ate/play/kotoba-ate-play-state";
 import {
   KOTOBA_ATE_GUESS_LIMIT,
   type KotobaAteMarkedWord,
 } from "@/games/kotoba-ate/puzzle/rules";
 import { KOTOBA_ATE_WORD_LENGTH } from "@/games/kotoba-ate/puzzle/word";
+import type { KotobaAteBoardNotice } from "@/games/kotoba-ate/ui/board/board-notice";
+import { AnswerSpellingPlate } from "@/games/kotoba-ate/ui/board/KotobaAteBoard/AnswerSpellingPlate";
 import { KotobaAteWordRow } from "@/games/kotoba-ate/ui/board/KotobaAteWordRow";
+import {
+  liftRejectedFlaps,
+  listRejectedFlaps,
+} from "@/games/kotoba-ate/ui/board/lift-rejected-flaps";
 import { describeKotobaAteKana } from "@/games/kotoba-ate/ui/mark-names";
 import { cn } from "@/lib/utils";
 
 type KotobaAteBoardProps = {
   markedWords: readonly KotobaAteMarkedWord[];
+  latestWordRevealed: boolean;
   draft: string;
   pendingRomaji: string;
-  acceptsInput: boolean;
-  notice: string;
-  cleared: boolean;
+  interactionDisabled: boolean;
+  operation: KotobaAteOperation | null;
+  notice: KotobaAteBoardNotice | null;
+  clearedAnswerSpelling: string | null;
 };
 
 const rowCount = KOTOBA_ATE_GUESS_LIMIT + 1;
@@ -47,58 +61,104 @@ function describeLatestWord(
 
 export function KotobaAteBoard({
   markedWords,
+  latestWordRevealed,
   draft,
   pendingRomaji,
-  acceptsInput,
+  interactionDisabled,
+  operation,
   notice,
-  cleared,
+  clearedAnswerSpelling,
 }: KotobaAteBoardProps) {
+  const rowRefs = useRef<(HTMLElement | null)[]>([]);
+  const rejectedId = operation?.type === "rejected" ? operation.id : null;
+
+  const lift = useEffectEvent(function liftForRejection() {
+    if (operation?.type === "rejected") {
+      liftRejectedFlaps(
+        rowRefs.current,
+        listRejectedFlaps(
+          operation.reason,
+          draft,
+          markedWords,
+          KOTOBA_ATE_WORD_LENGTH,
+        ),
+      );
+    }
+  });
+
+  useLayoutEffect(() => {
+    if (rejectedId !== null) {
+      lift();
+    }
+  }, [rejectedId]);
+
   return (
     <div
       role="group"
       aria-label="盤面"
       style={boardStyle}
-      className="flex w-fit flex-col gap-(--flap-gap) rounded-md bg-[#17191c] p-(--board-padding) [--board-padding:0.375rem] [--flap-gap:3px] [--flap-height:min(3.25rem,calc((100cqh-2*var(--board-padding)-var(--notice-height)-var(--board-rows)*var(--flap-gap))/var(--board-rows)),calc((100cqw-2*var(--board-padding)-2*var(--label-width)-(var(--board-columns)+1)*var(--flap-gap))/var(--board-columns)/1.2))] [--flap-width:calc(var(--flap-height)*1.2)] [--label-width:1.75rem] [--notice-height:1.5rem]"
+      className="flex w-fit flex-col gap-(--flap-gap) rounded-md bg-[#17191c] p-(--board-padding) [--board-padding:0.375rem] [--flap-gap:3px] [--flap-height:min(3.25rem,calc((100cqh-2*var(--board-padding)-var(--notice-height)-var(--board-rows)*var(--flap-gap))/var(--board-rows)))] [--flap-width:min(calc(var(--flap-height)*1.6),calc((100cqw-2*var(--board-padding)-2*var(--label-width)-(var(--board-columns)+1)*var(--flap-gap))/var(--board-columns)))] [--label-width:1.75rem] [--notice-height:1.5rem] [--word-width:calc(var(--board-columns)*(var(--flap-width)+var(--flap-gap))-var(--flap-gap))]"
     >
-      {rowIndexes.map((rowIndex) => {
-        const markedWord = markedWords[rowIndex];
-        const isInputRow = acceptsInput && rowIndex === markedWords.length;
-        return (
-          <div key={rowIndex} className="flex items-center gap-(--flap-gap)">
-            <span
-              aria-hidden="true"
-              className={cn(
-                "w-(--label-width) text-center font-sans text-[0.6875rem] tabular-nums",
-                isInputRow ? "text-[#f4f1e8]" : "text-[#868b92]",
-              )}
-            >
-              {rowIndex === 0 ? "" : `${rowIndex}回`}
-            </span>
-            <KotobaAteWordRow
-              name={getRowName(rowIndex)}
-              word={markedWord?.word ?? (isInputRow ? draft : "")}
-              marks={markedWord?.marks}
-              pendingRomaji={isInputRow ? pendingRomaji : ""}
-              acceptsInput={isInputRow}
-              isAnswer={cleared && rowIndex === markedWords.length - 1}
-            />
-            <span className="w-(--label-width)" />
-          </div>
-        );
-      })}
+      <div className="relative flex flex-col gap-(--flap-gap)">
+        {rowIndexes.map((rowIndex) => {
+          const markedWord = markedWords[rowIndex];
+          const isInputRow =
+            !interactionDisabled && rowIndex === markedWords.length;
+          return (
+            <div key={rowIndex} className="flex items-center gap-(--flap-gap)">
+              <span
+                aria-hidden="true"
+                className={cn(
+                  "w-(--label-width) text-center font-sans text-[0.75rem] tabular-nums",
+                  isInputRow ? "text-[#f4f1e8]" : "text-[#9aa0a8]",
+                )}
+              >
+                {rowIndex === 0 ? "" : `${rowIndex}回`}
+              </span>
+              <KotobaAteWordRow
+                ref={(row) => {
+                  rowRefs.current[rowIndex] = row;
+                }}
+                name={getRowName(rowIndex)}
+                word={markedWord?.word ?? (isInputRow ? draft : "")}
+                marks={markedWord?.marks}
+                pendingRomaji={isInputRow ? pendingRomaji : ""}
+                acceptsInput={isInputRow}
+                isAnswer={
+                  clearedAnswerSpelling !== null &&
+                  rowIndex === markedWords.length - 1
+                }
+              />
+              <span className="w-(--label-width)" />
+            </div>
+          );
+        })}
+        {clearedAnswerSpelling === null ? null : (
+          <AnswerSpellingPlate
+            spelling={clearedAnswerSpelling}
+            answerRowIndex={markedWords.length - 1}
+            boardRowCount={rowCount}
+          />
+        )}
+      </div>
       <p
         role="status"
+        aria-label="お知らせ"
         className={cn(
-          "flex h-(--notice-height) items-center justify-center whitespace-nowrap font-sans leading-none",
-          cleared
-            ? "font-bold text-[1.25rem] text-white"
-            : "text-[#ffc069] text-[0.8125rem]",
+          "flex h-(--notice-height) items-center justify-center whitespace-nowrap font-bold font-sans text-[0.9375rem] leading-none",
+          notice?.tone === "ended" ? "text-[#f4f1e8]" : "text-[#ffc069]",
         )}
       >
-        {notice === "" ? (
-          <span className="sr-only">{describeLatestWord(markedWords)}</span>
+        {notice ? (
+          <span
+            className={cn(notice.conveyedByMotion && "motion-safe:sr-only")}
+          >
+            {notice.text}
+          </span>
         ) : (
-          notice
+          <span className="sr-only">
+            {latestWordRevealed ? describeLatestWord(markedWords) : ""}
+          </span>
         )}
       </p>
     </div>

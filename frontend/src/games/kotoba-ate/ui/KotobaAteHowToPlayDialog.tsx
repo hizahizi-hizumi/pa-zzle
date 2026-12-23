@@ -11,7 +11,6 @@ import { HowToPlaySection } from "@/components/HowToPlaySection";
 import { playMenuOperationItems } from "@/components/play-menu-operations";
 import pictogramSvg from "@/games/kotoba-ate/assets/pictogram.svg?raw";
 import { KOTOBA_ATE_DISPLAY_NAME } from "@/games/kotoba-ate/display-name";
-import { kotobaAteHowToPlayExample } from "@/games/kotoba-ate/ui/KotobaAteHowToPlayDialog/example-words";
 import {
   KOTOBA_ATE_GUESS_LIMIT,
   listKotobaAteMarkedWords,
@@ -22,7 +21,8 @@ import {
   KOTOBA_ATE_SCORE_MAXIMUMS,
   KOTOBA_ATE_SPEED_ZERO_SCORE_RATIO,
 } from "@/games/kotoba-ate/score";
-import { EXHAUSTED_NOTICE_LABEL } from "@/games/kotoba-ate/ui/ExhaustedNotice";
+import { EXHAUSTED_NOTICE_LABEL } from "@/games/kotoba-ate/ui/board/board-notice";
+import { kotobaAteHowToPlayExample } from "@/games/kotoba-ate/ui/KotobaAteHowToPlayDialog/example-words";
 import { WordFigure } from "@/games/kotoba-ate/ui/KotobaAteHowToPlayDialog/WordFigure";
 import { KOTOBA_ATE_KEY_LABELS } from "@/games/kotoba-ate/ui/keyboard/key-labels";
 import {

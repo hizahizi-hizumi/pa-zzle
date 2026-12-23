@@ -50,6 +50,8 @@ export function useReleaseHandlers(onPress: () => void): KeyPressHandlers {
   return {
     onPointerDown(event) {
       if (isPressingButton(event)) {
+        // 外へずらして離した時も、このキーで受けて押すのをやめる。
+        event.currentTarget.setPointerCapture?.(event.pointerId);
         pressedPointerIdRef.current = event.pointerId;
       }
     },

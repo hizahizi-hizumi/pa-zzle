@@ -1,6 +1,8 @@
+import type { Ref } from "react";
 import type { KotobaAteMark } from "@/games/kotoba-ate/puzzle/rules";
 import { KOTOBA_ATE_WORD_LENGTH } from "@/games/kotoba-ate/puzzle/word";
-import { KotobaAteFlap } from "@/games/kotoba-ate/ui/board/KotobaAteFlap";
+import { getRevealStartMs } from "@/games/kotoba-ate/ui/board/board-timing";
+import { KotobaAteFlap } from "@/games/kotoba-ate/ui/board/KotobaAteWordRow/KotobaAteFlap";
 import { describeKotobaAteKana } from "@/games/kotoba-ate/ui/mark-names";
 
 type KotobaAteWordRowProps = {
@@ -10,6 +12,7 @@ type KotobaAteWordRowProps = {
   pendingRomaji?: string;
   acceptsInput?: boolean;
   isAnswer?: boolean;
+  ref?: Ref<HTMLSpanElement>;
 };
 
 const positions = Array.from(
@@ -24,9 +27,11 @@ export function KotobaAteWordRow({
   pendingRomaji = "",
   acceptsInput = false,
   isAnswer = false,
+  ref,
 }: KotobaAteWordRowProps) {
   return (
     <span
+      ref={ref}
       data-kotoba-ate-answer={isAnswer || undefined}
       className="flex gap-(--flap-gap)"
     >
@@ -37,10 +42,11 @@ export function KotobaAteWordRow({
         return (
           <KotobaAteFlap
             key={index}
-            kana={isNext ? pendingRomaji : kana}
+            kana={kana}
             mark={mark}
-            tentative={isNext}
+            pendingRomaji={isNext ? pendingRomaji : ""}
             tone={isNext ? "next" : acceptsInput ? "input" : "waiting"}
+            revealStartMs={getRevealStartMs(index)}
             label={`${name} ${index + 1}文字目 ${kana === "" ? "空き" : describeKotobaAteKana(kana, mark)}`}
           />
         );

@@ -1,42 +1,57 @@
-import { useRef } from "react";
+import { useMemo, useRef } from "react";
 import { GamePlayFrame } from "@/components/GamePlayFrame";
 import type { KotobaAteDifficulty } from "@/games/kotoba-ate/difficulty";
 import { KOTOBA_ATE_DISPLAY_NAME } from "@/games/kotoba-ate/display-name";
 import type { KotobaAteOperation } from "@/games/kotoba-ate/play/kotoba-ate-play-state";
 import type { KotobaAteResult } from "@/games/kotoba-ate/play/use-kotoba-ate-play";
-import type { KotobaAteKana } from "@/games/kotoba-ate/puzzle/kana";
-import type {
-  KotobaAteMark,
-  KotobaAteMarkedWord,
+import {
+  collectKotobaAteKanaMarks,
+  type KotobaAteMarkedWord,
 } from "@/games/kotoba-ate/puzzle/rules";
-import { KOTOBA_ATE_WORD_LENGTH } from "@/games/kotoba-ate/puzzle/word";
 import { getKotobaAteBoardNotice } from "@/games/kotoba-ate/ui/board/board-notice";
+import { REVEAL_SETTLED_MS } from "@/games/kotoba-ate/ui/board/board-timing";
 import { KotobaAteClearAnimation } from "@/games/kotoba-ate/ui/board/clear/KotobaAteClearAnimation";
 import { KotobaAteBoard } from "@/games/kotoba-ate/ui/board/KotobaAteBoard";
-import { ExhaustedNotice } from "@/games/kotoba-ate/ui/ExhaustedNotice";
+import { useWordReveal } from "@/games/kotoba-ate/ui/board/use-word-reveal";
 import { KotobaAteGround } from "@/games/kotoba-ate/ui/KotobaAteGround";
 import { KotobaAteKeyboard } from "@/games/kotoba-ate/ui/keyboard/KotobaAteKeyboard";
 import { useKotobaAteInput } from "@/games/kotoba-ate/ui/keyboard/use-kotoba-ate-input";
 import { KotobaAteResultScreen } from "@/games/kotoba-ate/ui/result/KotobaAteResultScreen";
 import type { GamePlayScreenProps } from "@/games/play";
-import { cn } from "@/lib/utils";
 
 type KotobaAtePlayProps = GamePlayScreenProps<
   KotobaAteDifficulty,
   KotobaAteResult
 > & {
   markedWords: readonly KotobaAteMarkedWord[];
-  kanaMarks: ReadonlyMap<KotobaAteKana, KotobaAteMark>;
   draft: string;
   exhausted: boolean;
   answerSpelling: string;
   operation: KotobaAteOperation | null;
+  latestSubmissionId: number | null;
   waitingForDictionary: boolean;
   onAppendKana: (kana: string) => void;
   onEraseKana: () => void;
   onChangeLastKanaForm: () => void;
   onSubmitDraft: () => void;
 };
+
+// キーの色が、まだめくれていない文字の結果を先に見せないようにする。
+function concealLatestMarks(
+  markedWords: readonly KotobaAteMarkedWord[],
+  revealedKanaCount: number,
+): readonly KotobaAteMarkedWord[] {
+  const latest = markedWords.at(-1);
+  return latest === undefined
+    ? markedWords
+    : [
+        ...markedWords.slice(0, -1),
+        {
+          word: latest.word.slice(0, revealedKanaCount),
+          marks: latest.marks.slice(0, revealedKanaCount),
+        },
+      ];
+}
 
 export function KotobaAtePlay({
   difficulty,
@@ -45,11 +60,11 @@ export function KotobaAtePlay({
   result,
   recordFeedback,
   markedWords,
-  kanaMarks,
   draft,
   exhausted,
   answerSpelling,
   operation,
+  latestSubmissionId,
   waitingForDictionary,
   onAppendKana,
   onEraseKana,
@@ -66,7 +81,15 @@ export function KotobaAtePlay({
 }: KotobaAtePlayProps) {
   const playAreaRef = useRef<HTMLElement>(null);
   const interactionDisabled = progress !== "playing" || exhausted;
-  const cleared = progress !== "playing";
+  const reveal = useWordReveal(latestSubmissionId);
+  const kanaMarks = useMemo(
+    () =>
+      collectKotobaAteKanaMarks(
+        concealLatestMarks(markedWords, reveal.revealedKanaCount),
+      ),
+    [markedWords, reveal.revealedKanaCount],
+  );
+  const ended = exhausted && reveal.settled;
   const input = useKotobaAteInput({
     draft,
     disabled: interactionDisabled,
@@ -112,40 +135,40 @@ export function KotobaAtePlay({
       <main className="flex min-h-0 flex-1 items-center justify-center px-3 [container-type:size]">
         <KotobaAteClearAnimation
           active={progress === "clearing"}
+          startDelayMs={REVEAL_SETTLED_MS}
           onComplete={onClearAnimationComplete}
         >
           <KotobaAteBoard
             markedWords={markedWords}
+            latestWordRevealed={reveal.settled}
             draft={draft}
             pendingRomaji={input.pendingRomaji}
-            acceptsInput={!interactionDisabled}
+            interactionDisabled={interactionDisabled}
+            operation={operation}
             notice={getKotobaAteBoardNotice({
               operation,
               waitingForDictionary,
-              clearedAnswerSpelling: cleared ? answerSpelling : null,
+              ended,
             })}
-            cleared={cleared}
+            clearedAnswerSpelling={
+              progress === "playing" ? null : answerSpelling
+            }
           />
         </KotobaAteClearAnimation>
       </main>
-      <footer className="mx-auto grid w-full max-w-md shrink-0 px-3 py-2 [&>*]:[grid-area:1/1]">
-        <div className={cn(exhausted && "invisible")}>
-          <KotobaAteKeyboard
-            kanaMarks={kanaMarks}
-            disabled={interactionDisabled}
-            submitReady={draft.length === KOTOBA_ATE_WORD_LENGTH}
-            onPressKana={input.pressKana}
-            onChangeForm={input.changeForm}
-            onErase={input.erase}
-            onSubmit={input.submit}
-          />
-        </div>
-        {exhausted ? (
-          <ExhaustedNotice
-            onReplay={handleReplay}
-            onStartNewProblem={onStartNewProblem}
-          />
-        ) : null}
+      <footer className="mx-auto w-full max-w-md shrink-0 px-3 pt-2 pb-1">
+        <KotobaAteKeyboard
+          kanaMarks={kanaMarks}
+          draft={draft}
+          interactionDisabled={interactionDisabled}
+          ended={ended}
+          onPressKana={input.pressKana}
+          onChangeForm={input.changeForm}
+          onErase={input.erase}
+          onSubmit={input.submit}
+          onReplay={handleReplay}
+          onStartNewProblem={onStartNewProblem}
+        />
       </footer>
     </GamePlayFrame>
   );

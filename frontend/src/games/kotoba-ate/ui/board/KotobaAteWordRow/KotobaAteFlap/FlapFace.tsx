@@ -1,43 +1,42 @@
+import { isSmallKotobaAteKana } from "@/games/kotoba-ate/puzzle/kana";
 import type { KotobaAteMark } from "@/games/kotoba-ate/puzzle/rules";
 import { kotobaAteFlapMarkAppearances } from "@/games/kotoba-ate/ui/mark-appearance";
 import { cn } from "@/lib/utils";
 
-type KotobaAteFlapProps = {
+export type FlapFaceTone = "waiting" | "input" | "next";
+
+type FlapFaceProps = {
   kana: string;
   mark?: KotobaAteMark;
+  tone: FlapFaceTone;
   tentative?: boolean;
-  tone?: "waiting" | "input" | "next";
-  label: string;
 };
 
 const unmarkedSurfaces = {
   waiting: "bg-[#2a2e33]",
   input: "bg-[#454b54]",
   next: "bg-[#454b54] shadow-[inset_0_-3px_0_#f4f1e8]",
-} as const satisfies Record<NonNullable<KotobaAteFlapProps["tone"]>, string>;
+} as const satisfies Record<FlapFaceTone, string>;
 
-export function KotobaAteFlap({
+export function FlapFace({
   kana,
   mark,
+  tone,
   tentative = false,
-  tone = "waiting",
-  label,
-}: KotobaAteFlapProps) {
+}: FlapFaceProps) {
   const appearance =
     mark === undefined ? null : kotobaAteFlapMarkAppearances[mark];
   return (
     <span
-      role="img"
-      aria-label={label}
       className={cn(
-        "relative flex h-(--flap-height) w-(--flap-width) items-center justify-center overflow-hidden rounded-[3px] font-bold font-sans text-[length:calc(var(--flap-height)*0.62)] leading-none",
+        "absolute inset-0 flex items-center justify-center overflow-hidden rounded-[3px]",
         appearance?.surface ?? unmarkedSurfaces[tone],
       )}
     >
       {appearance?.disc ? (
         <span
           className={cn(
-            "absolute inset-y-[6%] aspect-square rounded-full",
+            "absolute inset-y-[3%] aspect-square rounded-full",
             appearance.disc,
           )}
         />
@@ -47,6 +46,8 @@ export function KotobaAteFlap({
           "relative",
           appearance?.kana ?? "text-[#f4f1e8]",
           tentative && "opacity-45",
+          // 書体の小さい文字は1文字だけだと元の文字と見分けにくいので、さらに小さく、下に寄せる。
+          isSmallKotobaAteKana(kana) && "translate-y-[16%] text-[0.76em]",
         )}
       >
         {kana}

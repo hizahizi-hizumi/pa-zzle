@@ -1,11 +1,27 @@
 import { cleanup, render } from "@testing-library/react";
 import { KotobaAteClearAnimation } from "@/games/kotoba-ate/ui/board/clear/KotobaAteClearAnimation";
 
-describe("KotobaAteClearAnimation", () => {
-  const onComplete = vi.fn();
+const onComplete = vi.fn();
 
+function renderAnimation(active: boolean): void {
+  render(
+    <KotobaAteClearAnimation
+      active={active}
+      startDelayMs={0}
+      onComplete={onComplete}
+    >
+      <p>盤面</p>
+    </KotobaAteClearAnimation>,
+  );
+}
+
+describe("KotobaAteClearAnimation", () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    vi.stubGlobal(
+      "matchMedia",
+      vi.fn(() => ({ matches: true }) as MediaQueryList),
+    );
     onComplete.mockClear();
   });
 
@@ -15,17 +31,9 @@ describe("KotobaAteClearAnimation", () => {
     vi.unstubAllGlobals();
   });
 
-  describe("動きを減らす設定の場合", () => {
+  describe("動きを減らす設定でクリアした場合", () => {
     beforeEach(() => {
-      vi.stubGlobal(
-        "matchMedia",
-        vi.fn(() => ({ matches: true }) as MediaQueryList),
-      );
-      render(
-        <KotobaAteClearAnimation active onComplete={onComplete}>
-          <p>盤面</p>
-        </KotobaAteClearAnimation>,
-      );
+      renderAnimation(true);
     });
 
     test("答えの表記を読む間を置いてから完了を知らせること", () => {
@@ -37,14 +45,15 @@ describe("KotobaAteClearAnimation", () => {
     });
   });
 
-  test("クリアするまでは完了を知らせないこと", () => {
-    render(
-      <KotobaAteClearAnimation active={false} onComplete={onComplete}>
-        <p>盤面</p>
-      </KotobaAteClearAnimation>,
-    );
-    vi.runAllTimers();
+  describe("まだクリアしていない場合", () => {
+    beforeEach(() => {
+      renderAnimation(false);
+    });
 
-    expect(onComplete).not.toHaveBeenCalled();
+    test("完了を知らせないこと", () => {
+      vi.runAllTimers();
+
+      expect(onComplete).not.toHaveBeenCalled();
+    });
   });
 });

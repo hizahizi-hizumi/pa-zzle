@@ -2,6 +2,7 @@ import type { KotobaAteProblemIdentity } from "@/games/kotoba-ate/problem/proble
 import {
   KOTOBA_ATE_GUESS_LIMIT,
   type KotobaAteDraftRejection,
+  type KotobaAteMark,
 } from "@/games/kotoba-ate/puzzle/rules";
 import type { KotobaAteState } from "@/games/kotoba-ate/puzzle/state";
 import {
@@ -18,8 +19,19 @@ export type KotobaAteRejectionReason =
   | "dictionary-unavailable";
 
 export type KotobaAteOperation =
-  | { id: number; type: "rejected"; reason: KotobaAteRejectionReason }
-  | { id: number; type: "submitted" };
+  | { id: number; type: "typed" | "changed" }
+  | {
+      id: number;
+      type: "rejected";
+      reason: KotobaAteRejectionReason;
+      changesNotice: boolean;
+    }
+  | {
+      id: number;
+      type: "submitted";
+      marks: readonly KotobaAteMark[];
+      exhausts: boolean;
+    };
 
 export type KotobaAtePlayState = {
   problemIdentity: KotobaAteProblemIdentity;
@@ -28,6 +40,7 @@ export type KotobaAtePlayState = {
   session: KotobaAteSession;
   progress: GameProgress;
   operation: KotobaAteOperation | null;
+  latestSubmissionId: number | null;
   waitingSubmittedAt: number | null;
 };
 

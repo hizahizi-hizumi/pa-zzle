@@ -3,16 +3,14 @@ import type { KotobaAteDifficulty } from "@/games/kotoba-ate/difficulty";
 import {
   type KotobaAteOperation,
   type KotobaAtePlayState,
+  type KotobaAteRejectionReason,
   kotobaAtePlayStateCodec,
 } from "@/games/kotoba-ate/play/kotoba-ate-play-state";
 import { loadKotobaAteAcceptedWords } from "@/games/kotoba-ate/problem/accepted-words-loader";
 import type { KotobaAteProblemIdentity } from "@/games/kotoba-ate/problem/problem";
 import type { KotobaAtePooledProblem } from "@/games/kotoba-ate/problem/problem-pool";
 import { selectKotobaAteProblemForDifficulty } from "@/games/kotoba-ate/problem-selection";
-import type { KotobaAteKana } from "@/games/kotoba-ate/puzzle/kana";
 import {
-  collectKotobaAteKanaMarks,
-  type KotobaAteMark,
   type KotobaAteMarkedWord,
   listKotobaAteMarkedWords,
 } from "@/games/kotoba-ate/puzzle/rules";
@@ -65,7 +63,7 @@ export type KotobaAtePlay = GamePlay<
   KotobaAteResult
 > & {
   markedWords: readonly KotobaAteMarkedWord[];
-  kanaMarks: ReadonlyMap<KotobaAteKana, KotobaAteMark>;
+  latestSubmissionId: number | null;
   draft: string;
   exhausted: boolean;
   answerSpelling: string;
@@ -95,6 +93,7 @@ function createPlayState(
     session: createKotobaAteSession(problem, startedAt),
     progress: "playing",
     operation: null,
+    latestSubmissionId: null,
     waitingSubmittedAt: null,
   };
 }
@@ -126,10 +125,32 @@ function selectProblem(
 function editDraft(
   current: KotobaAtePlayState,
   session: KotobaAteSession,
+  operation: KotobaAteOperation | null,
 ): KotobaAtePlayState {
   return session === current.session
     ? current
-    : { ...current, session, operation: null, waitingSubmittedAt: null };
+    : { ...current, session, operation, waitingSubmittedAt: null };
+}
+
+function reject(
+  current: KotobaAtePlayState,
+  reason: KotobaAteRejectionReason,
+  id: number,
+): KotobaAtePlayState {
+  const { operation } = current;
+  return {
+    ...current,
+    waitingSubmittedAt: null,
+    operation: {
+      id,
+      type: "rejected",
+      reason,
+      changesNotice:
+        current.waitingSubmittedAt !== null ||
+        operation?.type !== "rejected" ||
+        operation.reason !== reason,
+    },
+  };
 }
 
 function submitDraft(
@@ -143,19 +164,24 @@ function submitDraft(
     acceptedWords,
     submittedAt,
   );
-  const settled = { ...current, waitingSubmittedAt: null };
   if (rejection !== null) {
-    return {
-      ...settled,
-      operation: { id: operationId, type: "rejected", reason: rejection },
-    };
+    return reject(current, rejection, operationId);
   }
-  return session === current.session
-    ? current
-    : {
-        ...applyPlaySession(settled, session),
-        operation: { id: operationId, type: "submitted" },
-      };
+  if (session === current.session) {
+    return current;
+  }
+  const { problem, puzzleState } = session;
+  return {
+    ...applyPlaySession(current, session),
+    waitingSubmittedAt: null,
+    latestSubmissionId: operationId,
+    operation: {
+      id: operationId,
+      type: "submitted",
+      marks: listKotobaAteMarkedWords(problem, puzzleState).at(-1)!.marks,
+      exhausts: isKotobaAteSessionExhausted(session),
+    },
+  };
 }
 
 // 文字が足りない言葉や入れ直しは辞書が無くても分かるので、辞書を待たずに返す。
@@ -227,15 +253,7 @@ export function useKotobaAtePlay(
         setPlay((current) =>
           current.waitingSubmittedAt === null
             ? current
-            : {
-                ...current,
-                waitingSubmittedAt: null,
-                operation: {
-                  id,
-                  type: "rejected",
-                  reason: "dictionary-unavailable",
-                },
-              },
+            : reject(current, "dictionary-unavailable", id),
         );
       },
     );
@@ -246,20 +264,28 @@ export function useKotobaAtePlay(
   }, [loadDictionary]);
 
   const appendKana = useCallback((kana: string) => {
+    const id = nextOperationId.current++;
     setPlay((current) =>
-      editDraft(current, appendKotobaAteSessionKana(current.session, kana)),
+      editDraft(current, appendKotobaAteSessionKana(current.session, kana), {
+        id,
+        type: "typed",
+      }),
     );
   }, []);
 
   const eraseKana = useCallback(() => {
     setPlay((current) =>
-      editDraft(current, eraseKotobaAteSessionKana(current.session)),
+      editDraft(current, eraseKotobaAteSessionKana(current.session), null),
     );
   }, []);
 
   const changeLastKanaForm = useCallback(() => {
+    const id = nextOperationId.current++;
     setPlay((current) =>
-      editDraft(current, changeLastKotobaAteSessionKanaForm(current.session)),
+      editDraft(current, changeLastKotobaAteSessionKanaForm(current.session), {
+        id,
+        type: "changed",
+      }),
     );
   }, []);
 
@@ -285,6 +311,7 @@ export function useKotobaAtePlay(
         createKotobaAteSession(current.session.problem, startedAt),
       ),
       operation: null,
+      latestSubmissionId: null,
       waitingSubmittedAt: null,
     }));
   }, []);
@@ -306,10 +333,6 @@ export function useKotobaAtePlay(
     () => listKotobaAteMarkedWords(problem, puzzleState),
     [problem, puzzleState],
   );
-  const kanaMarks = useMemo(
-    () => collectKotobaAteKanaMarks(markedWords),
-    [markedWords],
-  );
   const result = useMemo(() => {
     const sessionResult = getKotobaAteSessionResult(session);
     return sessionResult
@@ -328,7 +351,7 @@ export function useKotobaAtePlay(
     elapsedMs,
     result,
     markedWords,
-    kanaMarks,
+    latestSubmissionId: play.latestSubmissionId,
     draft: puzzleState.draft,
     exhausted: isKotobaAteSessionExhausted(session),
     answerSpelling,

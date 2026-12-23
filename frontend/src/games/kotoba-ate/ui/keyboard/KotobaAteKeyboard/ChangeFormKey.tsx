@@ -1,0 +1,39 @@
+import {
+  getNextKotobaAteKanaForm,
+  type KotobaAteKana,
+} from "@/games/kotoba-ate/puzzle/kana";
+import { ActionKey } from "@/games/kotoba-ate/ui/keyboard/KotobaAteKeyboard/ActionKey";
+import { ChangeFormLabel } from "@/games/kotoba-ate/ui/keyboard/KotobaAteKeyboard/ChangeFormLabel";
+import { createTouchDownHandlers } from "@/games/kotoba-ate/ui/keyboard/key-press";
+
+type ChangeFormKeyProps = {
+  lastKana: KotobaAteKana | undefined;
+  disabled: boolean;
+  onPress: () => void;
+};
+
+const exampleKana = "は";
+
+export function ChangeFormKey({
+  lastKana,
+  disabled,
+  onPress,
+}: ChangeFormKeyProps) {
+  const changeable =
+    lastKana !== undefined && getNextKotobaAteKanaForm(lastKana) !== lastKana;
+  const shownKana = changeable ? lastKana : exampleKana;
+  return (
+    <ActionKey
+      tone={changeable ? "edit" : "edit-idle"}
+      disabled={disabled}
+      handlers={createTouchDownHandlers(onPress)}
+    >
+      <span className="flex flex-col items-center gap-0.5 text-[0.9375rem] leading-none">
+        <ChangeFormLabel />
+        <span aria-hidden="true" className="font-normal text-[0.8125rem]">
+          {shownKana}→{getNextKotobaAteKanaForm(shownKana)}
+        </span>
+      </span>
+    </ActionKey>
+  );
+}

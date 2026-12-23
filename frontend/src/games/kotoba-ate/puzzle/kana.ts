@@ -73,6 +73,12 @@ export function getKotobaAteKanaForms(
   return cycleByKana.get(kana) ?? [kana];
 }
 
+const smallKana: ReadonlySet<KotobaAteKana> = new Set("ぁぃぅぇぉっゃゅょ");
+
+export function isSmallKotobaAteKana(kana: KotobaAteKana): boolean {
+  return smallKana.has(kana);
+}
+
 export function getNextKotobaAteKanaForm(kana: KotobaAteKana): KotobaAteKana {
   const forms = getKotobaAteKanaForms(kana);
   return forms[(forms.indexOf(kana) + 1) % forms.length] ?? kana;

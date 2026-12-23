@@ -18,6 +18,7 @@ const initial: KotobaAtePlayState = {
   session: createKotobaAteSession(problem, 1_000),
   progress: "playing",
   operation: null,
+  latestSubmissionId: null,
   waitingSubmittedAt: null,
 };
 const played: KotobaAtePlayState = {
@@ -26,7 +27,13 @@ const played: KotobaAtePlayState = {
     ...initial.session,
     puzzleState: { guesses: [repeatKana("さ")], draft: "か" },
   },
-  operation: { id: 3, type: "rejected", reason: "incomplete" },
+  operation: {
+    id: 3,
+    type: "rejected",
+    reason: "incomplete",
+    changesNotice: true,
+  },
+  latestSubmissionId: 2,
   waitingSubmittedAt: 5_000,
 };
 
@@ -50,6 +57,7 @@ describe("kotobaAtePlayStateCodec", () => {
     expect(restored).toEqual({
       ...played,
       operation: null,
+      latestSubmissionId: null,
       waitingSubmittedAt: null,
     });
   });

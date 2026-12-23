@@ -2,6 +2,7 @@ import {
   getKotobaAteKanaForms,
   getNextKotobaAteKanaForm,
   isKotobaAteKana,
+  isSmallKotobaAteKana,
   kotobaAteKanaList,
 } from "@/games/kotoba-ate/puzzle/kana";
 
@@ -25,6 +26,14 @@ describe("isKotobaAteKana", () => {
     const accepted = isKotobaAteKana(kana);
 
     expect(accepted).toBe(expected);
+  });
+});
+
+describe("isSmallKotobaAteKana", () => {
+  test("小さい文字だけを選ぶこと", () => {
+    const smallKana = kotobaAteKanaList.filter(isSmallKotobaAteKana);
+
+    expect(smallKana).toEqual([..."ぁぃぅぇぉっゃゅょ"]);
   });
 });
 

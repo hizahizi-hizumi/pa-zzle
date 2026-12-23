@@ -18,29 +18,37 @@ type KanaKeyProps = {
   onPress: (kana: KotobaAteKana) => void;
 };
 
+function getAppearance(mark: KotobaAteMark | undefined) {
+  return mark === undefined
+    ? kotobaAteUnusedKeyAppearance
+    : kotobaAteKeyMarkAppearances[mark];
+}
+
 export function KanaKey({ kana, kanaMarks, disabled, onPress }: KanaKeyProps) {
-  const [, ...otherForms] = getKotobaAteKanaForms(kana);
+  const forms = getKotobaAteKanaForms(kana);
+  const otherForms = forms.slice(1);
+  const formMarks = new Set(forms.map((form) => kanaMarks.get(form)));
+  const [sharedMark] = formMarks.size === 1 ? formMarks : [];
+  const keySurface = getAppearance(sharedMark).surface;
 
   function renderKana(form: KotobaAteKana, className: string) {
     const mark = kanaMarks.get(form);
-    const appearance =
-      mark === undefined
-        ? kotobaAteUnusedKeyAppearance
-        : kotobaAteKeyMarkAppearances[mark];
+    const appearance = getAppearance(mark);
     return (
       <span
         key={form}
         className={cn(
-          "relative flex min-w-0 flex-1 items-center justify-center",
+          "relative flex items-center justify-center rounded-[3px]",
           appearance.surface,
           appearance.kana,
           className,
+          mark === undefined && form !== kana && "text-[#62666d]",
         )}
       >
         {appearance.disc ? (
           <span
             className={cn(
-              "absolute inset-y-px aspect-square rounded-full",
+              "absolute inset-y-0 aspect-square rounded-full",
               appearance.disc,
             )}
           />
@@ -54,17 +62,22 @@ export function KanaKey({ kana, kanaMarks, disabled, onPress }: KanaKeyProps) {
     <button
       type="button"
       disabled={disabled}
-      aria-label={[kana, ...otherForms]
+      aria-label={forms
         .filter((form) => form === kana || kanaMarks.has(form))
         .map((form) => describeKotobaAteKana(form, kanaMarks.get(form)))
         .join("。")}
-      className="flex h-(--key-height) min-w-0 touch-manipulation select-none flex-col overflow-hidden rounded-[4px] font-sans leading-none shadow-[0_1px_0_#a9a69c] active:brightness-90"
+      className={cn(
+        "flex h-(--key-height) min-w-0 touch-manipulation select-none flex-col items-center justify-center gap-px overflow-hidden rounded-[4px] font-sans leading-none shadow-[0_1px_0_#a9a69c] active:brightness-90",
+        keySurface,
+      )}
       {...createTouchDownHandlers(() => onPress(kana))}
     >
-      {renderKana(kana, "basis-3/5 font-bold text-[1.0625rem]")}
+      {renderKana(kana, "h-[54%] w-[1.625rem] font-bold text-[1.0625rem]")}
       {otherForms.length > 0 ? (
-        <span className="flex min-h-0 flex-1 basis-2/5">
-          {otherForms.map((form) => renderKana(form, "text-[0.6875rem]"))}
+        <span className="flex h-[38%] gap-px">
+          {otherForms.map((form) =>
+            renderKana(form, "w-[0.9375rem] font-semibold text-[0.8125rem]"),
+          )}
         </span>
       ) : null}
     </button>
