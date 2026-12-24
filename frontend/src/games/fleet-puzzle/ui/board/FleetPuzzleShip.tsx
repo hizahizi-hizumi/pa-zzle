@@ -17,7 +17,7 @@ type FleetPuzzleShipProps = {
   decisionHidden?: boolean;
 };
 
-const BLOCK_STEEL_HALF_WIDTH = 0.12;
+const BLOCK_HATCH_HALF_WIDTH = 0.12;
 const blockTickRotations = [0, 90, 180, 270] as const;
 
 /** 最初から見えているマスだけからも分かる物。長さの手がかりにならないよう、どの船の端にも同じ砲塔を置く。 */
@@ -41,12 +41,12 @@ function renderPieceFittings(piece: ShipPiece) {
       return (
         <>
           <rect
-            x={-BLOCK_STEEL_HALF_WIDTH}
-            y={-BLOCK_STEEL_HALF_WIDTH}
-            width={BLOCK_STEEL_HALF_WIDTH * 2}
-            height={BLOCK_STEEL_HALF_WIDTH * 2}
+            x={-BLOCK_HATCH_HALF_WIDTH}
+            y={-BLOCK_HATCH_HALF_WIDTH}
+            width={BLOCK_HATCH_HALF_WIDTH * 2}
+            height={BLOCK_HATCH_HALF_WIDTH * 2}
             rx={0.05}
-            className="fill-(--sea-superstructure)"
+            className="fill-(--sea-plank)"
           />
           {blockTickRotations.map((rotation) => (
             <path

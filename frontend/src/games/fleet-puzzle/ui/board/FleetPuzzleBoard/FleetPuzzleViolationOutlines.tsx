@@ -13,10 +13,10 @@ type FleetPuzzleViolationOutlinesProps = {
   view: Pick<FleetPuzzleBoardView, "size" | "cells">;
 };
 
-/** 直す所がそのマスにある船は太く縁取り、どれが余分か決まらない多すぎる船は、細い破線にとどめる。 */
+/** 直す所がそのマスにある船は切れ目の無い線で縁取り、どれが余分か決まらない多すぎる船は、破線にとどめる。 */
 const violationOutlines = {
   misplaced: { strokeWidth: 0.18 },
-  surplus: { strokeWidth: 0.11, strokeDasharray: "0.13 0.1" },
+  surplus: { strokeWidth: 0.18, strokeDasharray: "0.2 0.12" },
 } as const satisfies Record<
   Exclude<FleetPuzzleShipCellView["violation"], null>,
   SVGProps<SVGGElement>
@@ -38,7 +38,7 @@ export function FleetPuzzleViolationOutlines({
         data-violation-mark={ship.violation}
         transform={`translate(${x} ${y})`}
         className="fill-none stroke-(--sea-alert)"
-        // 尖った舳先の先で、縁がとなりのマスへ伸びないようにする。
+        // 尖った舳先の先でも、縁の外側をマスの中に収める。
         strokeLinejoin="round"
         {...violationOutlines[ship.violation]}
       >

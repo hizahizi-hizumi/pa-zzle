@@ -1,7 +1,10 @@
 import type { FleetPuzzleBoardView } from "@/games/fleet-puzzle/puzzle/board-view";
 import { getCellCenter } from "@/games/fleet-puzzle/ui/board/board-geometry";
 import { FleetPuzzleShipPieceShape } from "@/games/fleet-puzzle/ui/board/FleetPuzzleShipPieceShape";
-import { getHullExtent } from "@/games/fleet-puzzle/ui/board/ship-hull";
+import {
+  getHullHalfWidth,
+  HULL_REACH,
+} from "@/games/fleet-puzzle/ui/board/ship-hull";
 import { getShipPiece } from "@/games/fleet-puzzle/ui/board/ship-piece";
 
 type FleetPuzzleShipWaveProps = {
@@ -11,19 +14,15 @@ type FleetPuzzleShipWaveProps = {
   delayMs: number;
 };
 
-/** 広がり切った波の、船の中心線から外の縁まで。マスの縁の手前で止める。 */
-const WAVE_HALF_WIDTH = 0.47;
+/** 広がり切った波の、船の中心線と端のマスの中心から外の縁まで。マスの縁の手前で止める。 */
+const WAVE_REACH = 0.47;
 
 /** 船の形を縦横に広げる倍率。どの向きにも、船のマスの中に収まる。 */
 function getWaveScale(cellIndices: readonly number[]): string {
   const [first = 0, second] = cellIndices;
-  const { bowReach, sternReach, halfWidth } = getHullExtent(cellIndices.length);
   const halfSpan = (cellIndices.length - 1) / 2;
-  const halfLength = halfSpan + (bowReach + sternReach) / 2;
-  // 広げる中心は船体のまん中で、舳先が長い分だけマスのまん中より舳先へ寄る。
-  const maximumHalfLength = halfSpan + 0.5 - (bowReach - sternReach) / 2;
-  const along = maximumHalfLength / halfLength;
-  const across = WAVE_HALF_WIDTH / halfWidth;
+  const along = (halfSpan + WAVE_REACH) / (halfSpan + HULL_REACH);
+  const across = WAVE_REACH / getHullHalfWidth(cellIndices.length);
   return second === undefined || second === first + 1
     ? `${along}, ${across}`
     : `${across}, ${along}`;

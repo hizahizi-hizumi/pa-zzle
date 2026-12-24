@@ -8,7 +8,7 @@ import type { FleetPuzzleCellView } from "@/games/fleet-puzzle/puzzle/board-view
  * - `stern`: 艫。
  * - `body`: 両隣へ続く胴。
  * - `block`: 途中のマスだと分かっているが、縦か横か分からない胴。
- * - `gunboat`: 1マスの船。向きを持たせず、いつも同じ姿にする。
+ * - `gunboat`: 1マスの船。縦横が無いので、いつも舳先を左にして描く。
  * - `lump`: まだ形の決まらない船。隣の船のマスへは腕を伸ばしてつなぐ。
  */
 export type ShipPiece =

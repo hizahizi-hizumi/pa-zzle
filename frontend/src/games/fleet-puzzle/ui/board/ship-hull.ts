@@ -1,74 +1,139 @@
 /**
  * 真上から見た船体の輪郭。端のマスの中心を原点に、マス幅を 1 とし、舳先を左に、艫を右に向ける。
- * `hull` は白い縁まで含めた外の形、`deck` はその内側の甲板。
+ * 盤面のマスごとの絵・一覧の影絵・波の広がりは、どれもここの寸法から作る。
  */
-export const HULL_HALF_WIDTH = 0.3;
-export const DECK_HALF_WIDTH = 0.23;
+
+/** 端のマスの中心から、舳先と艫の先まで。決まりに反した船の赤い縁が、マスの中に収まる長さにする。 */
+export const HULL_REACH = 0.41;
 
 /** 隣のマスの船体との間に細い筋が見えないよう、続く側をマスの縁からわずかにはみ出させる。 */
 export const SEAM_REACH = 0.51;
 
-type HullExtent = {
-  /** 端のマスの中心から、舳先の先まで。 */
+/** 船体の白い縁の太さ。舳先は尖っているので、先では同じ太さに見えるよう長く取る。 */
+const RIM = { side: 0.07, bow: 0.12 } as const;
+
+type HullShape = {
   bowReach: number;
-  /** 端のマスの中心から、艫の先まで。 */
   sternReach: number;
   halfWidth: number;
+  /** 端のマスの中心から見た、舳先の曲線が終わり、両わきがまっすぐになる所。 */
+  bowShoulder: number;
+  /** 端のマスの中心から見た、艫の丸みが始まる所。 */
+  sternShoulder: number;
 };
 
-const warshipExtent: HullExtent = {
-  bowReach: 0.46,
-  sternReach: 0.44,
-  halfWidth: HULL_HALF_WIDTH,
+const warshipHull: HullShape = {
+  bowReach: HULL_REACH,
+  sternReach: HULL_REACH,
+  halfWidth: 0.3,
+  bowShoulder: 0.3,
+  sternShoulder: 0.12,
 };
 
-/** 1マスの船。続く船の端と見分けられるよう、幅も長さも少し小さくする。 */
-const gunboatExtent: HullExtent = {
-  bowReach: 0.44,
-  sternReach: 0.42,
+/** 1マスの船。続く船の端と見分けられるよう、幅を少し細くする。 */
+const gunboatHull: HullShape = {
+  ...warshipHull,
   halfWidth: 0.27,
+  bowShoulder: 0.06,
+  sternShoulder: 0.14,
 };
 
-export function getHullExtent(length: number): HullExtent {
-  return length === 1 ? gunboatExtent : warshipExtent;
+function getDeck(hull: HullShape): HullShape {
+  return {
+    ...hull,
+    bowReach: hull.bowReach - RIM.bow,
+    sternReach: hull.sternReach - RIM.side,
+    halfWidth: hull.halfWidth - RIM.side,
+  };
 }
 
-/** 舳先から右舷を経て艫へ、左舷を戻って舳先へ閉じる。舳先と艫の間は、呼ぶ側が直線でつなぐ。 */
-const outlineParts = {
-  hull: {
-    bowStart: "M-.46 0C-.32 -.17 -.06 -.3 .3 -.3",
-    stern: "c.21 0 .32 .13 .32 .3s-.11 .3 -.32 .3",
-    bowEnd: "H.3C-.06 .3 -.32 .17 -.46 0Z",
-  },
-  deck: {
-    bowStart: "M-.341 0C-.229 -.139 -.025 -.23 .3 -.23",
-    stern: "c.168 0 .25 .099 .25 .23s-.082 .23 -.25 .23",
-    bowEnd: "H.3C-.025 .23 -.229 .139 -.341 0Z",
-  },
-} as const;
+const warshipDeck = getDeck(warshipHull);
 
-/** 艫の丸みが始まる所。端のマスの中心から測る。 */
-const STERN_CURVE_START = 0.12;
+export const HULL_HALF_WIDTH = warshipHull.halfWidth;
+export const DECK_HALF_WIDTH = warshipDeck.halfWidth;
+
+export function getHullHalfWidth(length: number): number {
+  return (length === 1 ? gunboatHull : warshipHull).halfWidth;
+}
+
+type Point = readonly [x: number, y: number];
+
+function toPathPoints(...points: readonly Point[]): string {
+  return points
+    .flat()
+    .map((value) => Number(value.toFixed(3)))
+    .join(" ");
+}
+
+/** 舳先の先から、まっすぐな両わきが始まる所まで。 */
+function startAtBow({ bowReach, bowShoulder, halfWidth }: HullShape): string {
+  const length = bowReach + bowShoulder;
+  const controls: Point[] = [
+    [length * 0.18 - bowReach, -halfWidth * 0.57],
+    [length * 0.52 - bowReach, -halfWidth],
+  ];
+  return `M${toPathPoints([-bowReach, 0])}C${toPathPoints(...controls, [bowShoulder, -halfWidth])}`;
+}
+
+/** 反対のわきから、舳先の先へ戻って閉じる。 */
+function closeAtBow({ bowReach, bowShoulder, halfWidth }: HullShape): string {
+  const length = bowReach + bowShoulder;
+  const controls: Point[] = [
+    [length * 0.52 - bowReach, halfWidth],
+    [length * 0.18 - bowReach, halfWidth * 0.57],
+  ];
+  return `L${toPathPoints([bowShoulder, halfWidth])}C${toPathPoints(...controls, [-bowReach, 0])}Z`;
+}
+
+/** 片方のわきから、艫を回って反対のわきまで。`lastCenter` は、艫のあるマスの中心。 */
+function roundStern(
+  { sternReach, sternShoulder, halfWidth }: HullShape,
+  lastCenter = 0,
+): string {
+  const shoulder = lastCenter + sternShoulder;
+  const end = lastCenter + sternReach;
+  const curveX = shoulder + (end - shoulder) * 0.66;
+  return [
+    `L${toPathPoints([shoulder, -halfWidth])}`,
+    `C${toPathPoints([curveX, -halfWidth], [end, -halfWidth * 0.57], [end, 0])}`,
+    `S${toPathPoints([curveX, halfWidth], [shoulder, halfWidth])}`,
+  ].join("");
+}
+
+function getBowPath(shape: HullShape): string {
+  const seam = toPathPoints(
+    [SEAM_REACH, -shape.halfWidth],
+    [SEAM_REACH, shape.halfWidth],
+  );
+  return `${startAtBow(shape)}L${seam}${closeAtBow(shape)}`;
+}
+
+function getSternPath(shape: HullShape): string {
+  const start = toPathPoints([-SEAM_REACH, -shape.halfWidth]);
+  const end = toPathPoints([-SEAM_REACH, shape.halfWidth]);
+  return `M${start}${roundStern(shape)}L${end}Z`;
+}
+
+function getWholePath(shape: HullShape, length: number): string {
+  return `${startAtBow(shape)}${roundStern(shape, length - 1)}${closeAtBow(shape)}`;
+}
 
 export const bowPaths = {
-  hull: `${outlineParts.hull.bowStart}H${SEAM_REACH}V${HULL_HALF_WIDTH}${outlineParts.hull.bowEnd}`,
-  deck: `${outlineParts.deck.bowStart}H${SEAM_REACH}V${DECK_HALF_WIDTH}${outlineParts.deck.bowEnd}`,
+  hull: getBowPath(warshipHull),
+  deck: getBowPath(warshipDeck),
 } as const;
 
 export const sternPaths = {
-  hull: `M-${SEAM_REACH} -${HULL_HALF_WIDTH}H${STERN_CURVE_START}${outlineParts.hull.stern}H-${SEAM_REACH}Z`,
-  deck: `M-${SEAM_REACH} -${DECK_HALF_WIDTH}H${STERN_CURVE_START}${outlineParts.deck.stern}H-${SEAM_REACH}Z`,
+  hull: getSternPath(warshipHull),
+  deck: getSternPath(warshipDeck),
 } as const;
 
 export const gunboatPaths = {
-  hull: "M-.44 0C-.32 -.15 -.14 -.27 .06 -.27H.14C.32 -.27 .42 -.15 .42 0S.32 .27 .14 .27H.06C-.14 .27 -.32 .15 -.44 0Z",
-  deck: "M-.321 0C-.236 -.122 -.112 -.2 .06 -.2H.14C.285 -.2 .35 -.115 .35 0S.285 .2 .14 .2H.06C-.112 .2 -.236 .122 -.321 0Z",
+  hull: getWholePath(gunboatHull, 1),
+  deck: getWholePath(getDeck(gunboatHull), 1),
 } as const;
 
 /** 1隻の船体の輪郭を、継ぎ目の無い1本の線にする。左端のマスの中心を原点にする。 */
 export function getHullOutline(length: number): string {
-  const { bowStart, stern, bowEnd } = outlineParts.hull;
-  return length === 1
-    ? gunboatPaths.hull
-    : `${bowStart}H${length - 1 + STERN_CURVE_START}${stern}${bowEnd}`;
+  return length === 1 ? gunboatPaths.hull : getWholePath(warshipHull, length);
 }

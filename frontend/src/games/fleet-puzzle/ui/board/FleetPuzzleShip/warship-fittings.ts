@@ -29,10 +29,10 @@ export const warshipFittings: Readonly<
 > = {
   1: {
     deckSeams: [],
-    turrets: [{ position: -0.07, facing: "bow", scale: 0.62 }],
-    deckhouse: { from: 0.05, to: 0.29, halfWidth: 0.1 },
+    turrets: [{ position: -0.045, facing: "bow", scale: 0.62 }],
+    deckhouse: { from: 0.07, to: 0.29, halfWidth: 0.1 },
     secondaryGuns: [],
-    bridge: { position: 0.13, scale: 0.6 },
+    bridge: { position: 0.145, scale: 0.6 },
     funnels: [],
   },
   2: {
