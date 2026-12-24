@@ -4,6 +4,7 @@ import type { HowToPlayDialogControl } from "@/components/HowToPlayDialog";
 import type { TutorialFinish } from "@/components/TutorialOverlay/TutorialScreen";
 import {
   type TutorialStageBoardIntro,
+  type TutorialStageHintPlacement,
   TutorialStageScreen,
 } from "@/components/TutorialOverlay/TutorialStage/TutorialStageScreen";
 import {
@@ -37,6 +38,7 @@ export type TutorialStageProps = {
   onIntroEnd: () => void;
   onRestart: () => void;
   onRequestHint?: (() => void) | null;
+  hintPlacement?: TutorialStageHintPlacement;
   renderHowToPlayDialog?: (control: HowToPlayDialogControl) => ReactNode;
   renderPhrase?: (phrase: string) => ReactNode;
   onClose: () => void;
@@ -69,6 +71,7 @@ export function TutorialStage({
   onIntroEnd,
   onRestart,
   onRequestHint = null,
+  hintPlacement = "after-message",
   renderHowToPlayDialog,
   renderPhrase,
   onClose,
@@ -114,6 +117,7 @@ export function TutorialStage({
             onIntroEnd={onIntroEnd}
             onRestart={onRestart}
             onRequestHint={onRequestHint}
+            hintPlacement={hintPlacement}
             onOpenHowToPlay={
               renderHowToPlayDialog ? () => setHowToPlayOpen(true) : null
             }

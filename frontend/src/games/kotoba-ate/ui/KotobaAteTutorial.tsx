@@ -739,6 +739,7 @@ export function KotobaAteTutorial({
       renderHowToPlayDialog={(control) => (
         <KotobaAteHowToPlayDialog {...control} />
       )}
+      hintPlacement="screen-bottom"
       onRequestHint={hintRequestable && hint === null ? requestHint : null}
       onClose={handleClose}
     />
