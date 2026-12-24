@@ -1,12 +1,17 @@
-import type { PlayAttempt } from "@/features/records/play-attempt";
+import {
+  type PlayAttempt,
+  toPlayStartKey,
+} from "@/features/records/play-attempt";
 import {
   abandonPlayAttempt,
   readPlayAttempts,
   removeClearedPlayAttempts,
   startPlayAttempt,
 } from "@/features/records/play-attempt-storage";
+import { subscribePlayEnded } from "@/features/records/play-ended";
 import type { PlayRecord } from "@/features/records/play-record";
 import { appendPlayRecord } from "@/features/records/storage";
+import { listUnsentKeys } from "@/features/records/sync/unsent-marks";
 import type { BrowserStorage as PlayRecordStorage } from "@/lib/browser-storage";
 import {
   createMemoryStorage,
@@ -114,6 +119,31 @@ describe("readPlayAttempts", () => {
 });
 
 describe("abandonPlayAttempt", () => {
+  describe("始めた試行がある場合", () => {
+    const onPlayEnded = vi.fn();
+    let unsubscribe: () => void;
+
+    beforeEach(() => {
+      onPlayEnded.mockClear();
+      unsubscribe = subscribePlayEnded(onPlayEnded);
+      startPlayAttempt(attempt, storage);
+    });
+
+    afterEach(() => {
+      unsubscribe();
+    });
+
+    test("未送信の印を付け、プレイの終わりを知らせること", () => {
+      const countAfterStart = onPlayEnded.mock.calls.length;
+      abandonPlayAttempt(attempt, abandonment, storage);
+      const unsentKeys = listUnsentKeys("attempt", storage);
+
+      expect(unsentKeys).toEqual([toPlayStartKey(attempt)]);
+      expect(countAfterStart).toBe(0);
+      expect(onPlayEnded).toHaveBeenCalledOnce();
+    });
+  });
+
   describe("離脱を記録済みの場合", () => {
     beforeEach(() => {
       startPlayAttempt(attempt, storage);

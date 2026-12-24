@@ -61,7 +61,9 @@ export const featurePublicImports: Record<
     records: ["read-play-history"],
     zukan: ["zukan-collection"],
   },
-  settings: { "random-play": ["random-problem-settings"] },
+  settings: {
+    "random-play": ["random-problem-settings"],
+  },
 };
 export const featureAreas = Object.keys(featurePublicImports) as FeatureArea[];
 // app・viewsが使うfeatureの公開契約。内部の保存実装はここへ公開しない。
@@ -77,6 +79,7 @@ export const featurePublicModules: Record<FeatureArea, readonly string[]> = {
     "play-timeline",
     "read-play-history",
     "save-play-record",
+    "sync/record-sync",
     "ui/PlayRecordsPerformance",
     "ui/format-played-at",
     "ui/play-record-display",
