@@ -427,10 +427,11 @@ describe("playRejectionShake", () => {
       stubReducedMotion(true);
     });
 
-    test("揺らさないこと", () => {
-      playRejectionShake(element, keyframes, timing);
+    test("揺らさず、止める動きが無いと返すこと", () => {
+      const animation = playRejectionShake(element, keyframes, timing);
 
       expect(animate).not.toHaveBeenCalled();
+      expect(animation).toBeNull();
     });
   });
 
@@ -446,6 +447,15 @@ describe("playRejectionShake", () => {
         duration: 220,
         easing: "ease-out",
       });
+    });
+
+    test("途中で止められるよう、揺れの動きを返すこと", () => {
+      const played = { cancel: vi.fn() };
+      animate.mockReturnValue(played);
+
+      const animation = playRejectionShake(element, keyframes, timing);
+
+      expect(animation).toBe(played);
     });
 
     test("揺れの開始遅延を指定できること", () => {
