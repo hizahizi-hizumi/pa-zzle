@@ -1,0 +1,375 @@
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
+import type { ComponentProps } from "react";
+
+import {
+  parseTentsSolvedLayout,
+  type TentsPlacement,
+} from "@/games/tents/puzzle/board";
+import type { TentsCycleDirection } from "@/games/tents/puzzle/transitions";
+import { createTentsBoardView } from "@/games/tents/session/session";
+import { TentsBoard } from "@/games/tents/ui/board/TentsBoard";
+
+const { board: puzzleBoard, solution } = parseTentsSolvedLayout([
+  "TA.",
+  "...",
+  "AT.",
+]);
+/** 0行目に2つ張って数を超え、右のテントの隣には木が無い。左下は草。 */
+const placedView = createTentsBoardView(puzzleBoard, [
+  null,
+  "tent",
+  "tent",
+  null,
+  null,
+  null,
+  "grass",
+  null,
+  null,
+]);
+
+afterEach(cleanup);
+
+describe("TentsBoard", () => {
+  const onCycleCell =
+    vi.fn<(cellIndex: number, direction: TentsCycleDirection) => void>();
+  const onPlaceCell =
+    vi.fn<(cellIndex: number, placement: TentsPlacement) => void>();
+
+  const onSweepGrass = vi.fn<(sweptCellIndices: readonly number[]) => void>();
+  const onSweepEnd = vi.fn<() => void>();
+  const onSweepCancel = vi.fn<() => void>();
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  function getBoard(): HTMLElement {
+    return screen.getByRole("group", { name: "テントと木盤面" });
+  }
+
+  function getCell(name: RegExp): HTMLElement {
+    return within(getBoard()).getByRole("button", { name });
+  }
+
+  function renderBoard(props: Partial<ComponentProps<typeof TentsBoard>>) {
+    render(
+      <TentsBoard
+        board={placedView}
+        interactionDisabled={false}
+        onCycleCell={onCycleCell}
+        onPlaceCell={onPlaceCell}
+        onSweepGrass={onSweepGrass}
+        onSweepEnd={onSweepEnd}
+        onSweepCancel={onSweepCancel}
+        {...props}
+      />,
+    );
+  }
+
+  test("外の数字を出さない盤面では、マスだけを描くこと", () => {
+    renderBoard({ lineNumbers: "hidden" });
+
+    const numbers = within(getBoard()).queryAllByRole("img");
+
+    expect(numbers).toEqual([]);
+    expect(within(getBoard()).getAllByRole("button")).toHaveLength(9);
+  });
+
+  test("なぞれる盤面だけが、触れた指で画面を送らせないこと", () => {
+    const locked = [undefined, true, false].map((sweepable) => {
+      renderBoard({ sweepable });
+      const touchLocked = getBoard().classList.contains("touch-none");
+      cleanup();
+      return touchLocked;
+    });
+
+    expect(locked).toEqual([true, true, false]);
+  });
+
+  test("なぞれない盤面では、なぞっても離しても打ち切られても、草も押したことも知らせないこと", () => {
+    renderBoard({ sweepable: false });
+    vi.spyOn(getBoard(), "getBoundingClientRect").mockReturnValue(
+      new DOMRect(0, 0, 375, 375),
+    );
+    const touch = { pointerId: 1, pointerType: "touch", isPrimary: true };
+    const start = { ...touch, clientX: 125, clientY: 225 };
+    const end = { ...touch, clientX: 325, clientY: 225 };
+    fireEvent.pointerDown(getBoard(), start);
+    fireEvent.pointerMove(getBoard(), end);
+    fireEvent.pointerUp(getBoard(), end);
+    fireEvent.pointerDown(getBoard(), start);
+    fireEvent.pointerMove(getBoard(), end);
+
+    fireEvent.pointerCancel(getBoard(), touch);
+
+    for (const callback of [
+      onSweepGrass,
+      onSweepEnd,
+      onSweepCancel,
+      onCycleCell,
+    ]) {
+      expect(callback).not.toHaveBeenCalled();
+    }
+  });
+
+  test("赤と数字の薄さを、操作の無い間は済んだ姿として、操作の後は待って出すこと", () => {
+    const settled = [
+      null,
+      { id: 1, type: "emptied", cellIndices: [] },
+    ] as const;
+
+    const marks = settled.map((operation) => {
+      renderBoard({ operation });
+      const mark = getBoard().hasAttribute("data-marks-settled");
+      cleanup();
+      return mark;
+    });
+
+    expect(marks).toEqual([true, false]);
+  });
+
+  describe("操作できる場合", () => {
+    beforeEach(() => {
+      render(
+        <TentsBoard
+          board={placedView}
+          interactionDisabled={false}
+          cellOverlays={new Map([[4, <span key="hint" data-overlay="" />]])}
+          onCycleCell={onCycleCell}
+          onPlaceCell={onPlaceCell}
+          onSweepGrass={onSweepGrass}
+          onSweepEnd={onSweepEnd}
+          onSweepCancel={onSweepCancel}
+        />,
+      );
+    });
+
+    test("破った決まりのあるマスにだけ、違反の印を付けること", () => {
+      const violated = within(getBoard())
+        .getAllByRole("button")
+        .flatMap((cell, cellIndex) =>
+          cell.hasAttribute("data-violated") ? [cellIndex] : [],
+        );
+
+      expect(violated).toEqual([1, 2, 7]);
+    });
+
+    test("外の数字の多すぎる行・列に違反の印を、1以上のちょうどの行・列に薄くする印を付けること", () => {
+      const lines = within(getBoard())
+        .getAllByRole("img")
+        .map((line) => [
+          line.getAttribute("aria-label"),
+          line.hasAttribute("data-violated"),
+          line.hasAttribute("data-exact"),
+        ]);
+
+      expect(lines).toEqual([
+        ["1列目 テント1 足りない", false, false],
+        ["2列目 テント1 数字どおり", false, true],
+        ["3列目 テント0 数字より多い", true, false],
+        ["1行目 テント1 数字より多い", true, false],
+        ["2行目 テント0 数字どおり", false, false],
+        ["3行目 テント1 足りない", false, false],
+      ]);
+    });
+
+    test("Enter と Space の送る click で順方向の巡回を通知すること", () => {
+      fireEvent.click(getCell(/^2行1列/), { detail: 0 });
+
+      expect(onCycleCell).toHaveBeenCalledWith(3, "forward");
+    });
+
+    test("木の click と右クリックを通知しないこと", () => {
+      const tree = getCell(/^1行1列/);
+
+      fireEvent.click(tree);
+      fireEvent.contextMenu(tree);
+
+      expect(onCycleCell).not.toHaveBeenCalled();
+    });
+
+    test("右クリックで逆方向の巡回を通知すること", () => {
+      fireEvent.contextMenu(getCell(/^2行1列/));
+
+      expect(onCycleCell).toHaveBeenCalledWith(3, "backward");
+    });
+
+    test("矢印キーで動かしたマスを Delete で空き地にすること", () => {
+      const first = getCell(/^1行1列/);
+
+      fireEvent.keyDown(first, { key: "ArrowRight" });
+      fireEvent.keyDown(first, { key: "Delete" });
+
+      expect(onPlaceCell).toHaveBeenCalledWith(1, null);
+    });
+
+    test("渡したマスにだけ、重ねる物を置くこと", () => {
+      const overlaid = within(getBoard())
+        .getAllByRole("button")
+        .flatMap((cell, cellIndex) =>
+          cell.querySelector("[data-overlay]") ? [cellIndex] : [],
+        );
+
+      expect(overlaid).toEqual([4]);
+    });
+
+    test("木とテントの組の線を見せないこと", () => {
+      const pairs = getBoard().querySelectorAll('[data-clear-part="pair"]');
+
+      expect(pairs).toHaveLength(0);
+    });
+  });
+
+  describe("盤面を指で触る場合", () => {
+    /** 外の数字を含めて 3.75 マス分の盤面を、マスの一辺 100px で置く。 */
+    const cellSize = 100;
+    const touch = { pointerId: 1, pointerType: "touch", isPrimary: true };
+
+    function at(row: number, column: number, finger = touch) {
+      return {
+        ...finger,
+        clientX: (column + 0.5 + 0.75) * cellSize,
+        clientY: (row + 0.5 + 0.75) * cellSize,
+      };
+    }
+
+    beforeEach(() => {
+      render(
+        <TentsBoard
+          board={placedView}
+          interactionDisabled={false}
+          onCycleCell={onCycleCell}
+          onPlaceCell={onPlaceCell}
+          onSweepGrass={onSweepGrass}
+          onSweepEnd={onSweepEnd}
+          onSweepCancel={onSweepCancel}
+        />,
+      );
+      vi.spyOn(getBoard(), "getBoundingClientRect").mockReturnValue(
+        new DOMRect(0, 0, cellSize * 3.75, cellSize * 3.75),
+      );
+    });
+
+    test("触れただけでは通知せず、離すと順方向の巡回を通知すること", () => {
+      fireEvent.pointerDown(getBoard(), at(1, 0));
+      const notifiedOnDown = onCycleCell.mock.calls.length;
+      fireEvent.pointerUp(getBoard(), at(1, 0));
+
+      expect(notifiedOnDown).toBe(0);
+      expect(onCycleCell.mock.calls).toEqual([[3, "forward"]]);
+    });
+
+    test("タップに続く click を、もう1回の巡回にしないこと", () => {
+      fireEvent.pointerDown(getBoard(), at(1, 0));
+      fireEvent.pointerUp(getBoard(), at(1, 0));
+      fireEvent.click(getCell(/^2行1列/), { detail: 1 });
+
+      expect(onCycleCell).toHaveBeenCalledOnce();
+    });
+
+    test("木のタップを通知しないこと", () => {
+      fireEvent.pointerDown(getBoard(), at(0, 0));
+      fireEvent.pointerUp(getBoard(), at(0, 0));
+
+      expect(onCycleCell).not.toHaveBeenCalled();
+    });
+
+    test("なぞったマスを指の進むたびに通知し、離すと終わりを通知すること", () => {
+      fireEvent.pointerDown(getBoard(), at(1, 0));
+      fireEvent.pointerMove(getBoard(), at(1, 1));
+      fireEvent.pointerUp(getBoard(), at(1, 2));
+
+      expect(onSweepGrass.mock.calls).toEqual([[[3, 4]], [[3, 4, 5]]]);
+      expect(onSweepEnd).toHaveBeenCalledOnce();
+      expect(onCycleCell).not.toHaveBeenCalled();
+    });
+
+    test("なぞりが OS に取り上げられたら、取り消しを通知すること", () => {
+      fireEvent.pointerDown(getBoard(), at(1, 0));
+      fireEvent.pointerMove(getBoard(), at(1, 1));
+      fireEvent.pointerCancel(getBoard(), at(1, 1));
+
+      expect(onSweepCancel).toHaveBeenCalledOnce();
+      expect(onSweepEnd).not.toHaveBeenCalled();
+    });
+
+    test("2本目の指の動きを通知しないこと", () => {
+      const secondFinger = { ...touch, pointerId: 2, isPrimary: false };
+
+      fireEvent.pointerDown(getBoard(), at(1, 0));
+      fireEvent.pointerDown(getBoard(), at(2, 0, secondFinger));
+      fireEvent.pointerMove(getBoard(), at(2, 2, secondFinger));
+
+      expect(onSweepGrass).not.toHaveBeenCalled();
+    });
+
+    test("長押しで届く contextmenu を、逆方向の巡回にしないこと", () => {
+      fireEvent.pointerDown(getBoard(), at(1, 0));
+      fireEvent.contextMenu(getCell(/^2行1列/));
+
+      expect(onCycleCell).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("操作を受け付けない場合", () => {
+    beforeEach(() => {
+      render(
+        <TentsBoard
+          board={placedView}
+          interactionDisabled
+          onCycleCell={onCycleCell}
+          onPlaceCell={onPlaceCell}
+          onSweepGrass={onSweepGrass}
+          onSweepEnd={onSweepEnd}
+          onSweepCancel={onSweepCancel}
+        />,
+      );
+    });
+
+    test("タップも右クリックも通知しないこと", () => {
+      const cell = getCell(/^2行1列/);
+
+      fireEvent.click(cell);
+      fireEvent.contextMenu(cell);
+
+      expect(onCycleCell).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("完成した盤面の場合", () => {
+    beforeEach(() => {
+      render(
+        <TentsBoard
+          board={createTentsBoardView(puzzleBoard, solution)}
+          completed
+          interactionDisabled
+          onCycleCell={onCycleCell}
+          onPlaceCell={onPlaceCell}
+          onSweepGrass={onSweepGrass}
+          onSweepEnd={onSweepEnd}
+          onSweepCancel={onSweepCancel}
+        />,
+      );
+    });
+
+    test("外の数字を、0 も含めて全部薄くする印を付けること", () => {
+      const exact = within(getBoard())
+        .getAllByRole("img")
+        .map((line) => line.hasAttribute("data-exact"));
+
+      expect(exact).toEqual(Array(6).fill(true));
+    });
+
+    test("木とテントの組ごとに1本の線を見せること", () => {
+      const pairs = getBoard().querySelectorAll('[data-clear-part="pair"]');
+
+      expect(pairs).toHaveLength(2);
+    });
+  });
+});
