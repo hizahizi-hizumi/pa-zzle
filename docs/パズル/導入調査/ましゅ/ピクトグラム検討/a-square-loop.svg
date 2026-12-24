@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="真珠つなぎ">
+  <path fill="none" stroke="var(--game-pictogram-soft)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M42 27L78 27L80.59 27.13L82.58 27.42L84.56 27.94L86.33 28.67L87.9 29.6L88.74 30.32L89.25 30.75L90.4 32.1L91.33 33.67L92.06 35.44L92.58 37.42L92.9 39.6L93 45M93 75L92.9 80.4L92.53 82.78L92.06 84.56L91.33 86.33L90.4 87.9L89.25 89.25L87.9 90.4L86.33 91.33L84.56 92.06L82.78 92.53L80.4 92.9L75 93M45 93L39.6 92.9L37.42 92.58L35.44 92.06L33.67 91.33L32.1 90.4L30.92 89.39L29.6 87.9L28.67 86.33L27.94 84.56L27.42 82.58L27.13 80.59L27 78L27 42"/>
+  <path fill="var(--game-pictogram-strong)" fill-rule="evenodd" d="M10 27a17 17 0 1 0 34 0a17 17 0 1 0 -34 0ZM15.82 27.98A11.22 11.22 0 0 1 27.98 15.82A19.64 19.64 0 0 0 15.82 27.98Z"/>
+  <circle cx="93" cy="60" r="15" fill="none" stroke="var(--game-pictogram-strong)" stroke-width="4"/><path fill="var(--game-pictogram-soft)" d="M104.65 53.8A13.2 13.2 0 0 1 86.8 71.65A20.46 20.46 0 0 0 104.65 53.8Z"/>
+  <circle cx="60" cy="93" r="15" fill="none" stroke="var(--game-pictogram-strong)" stroke-width="4"/><path fill="var(--game-pictogram-soft)" d="M71.65 86.8A13.2 13.2 0 0 1 53.8 104.65A20.46 20.46 0 0 0 71.65 86.8Z"/>
+</svg>
