@@ -104,10 +104,6 @@ function playOperationSound(operation: FleetPuzzleOperation) {
   }
 }
 
-/**
- * 船が決まるのと同じ瞬間の操作の音は、決まった音に替える。
- * 盤面を変えない操作だけは、押しても変わらないと分かるように、自分の音を鳴らして決まった音を鳴らさない。
- */
 function keepsOwnSound({ type }: FleetPuzzleOperation): boolean {
   return type === "line-rejected" || type === "given-pressed";
 }

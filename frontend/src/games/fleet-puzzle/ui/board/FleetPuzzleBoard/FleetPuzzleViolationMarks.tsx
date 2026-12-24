@@ -34,7 +34,7 @@ export function FleetPuzzleViolationMarks({
         const path = `M${from.x} ${from.y}L${to.x} ${to.y}M${from.x} ${from.y}${tick}M${to.x} ${to.y}${tick}`;
         return (
           <g
-            // 長くなっても出直さないよう、端のマスと向きで見分ける。
+            // 右や下へ長くなっても出直さないよう、左端か上端のマスと向きで見分ける。左や上へ長くなると出直す。
             key={`${run[0]}:${vertical}`}
             data-violation-mark="overlong"
             className={violationAppearClassName}

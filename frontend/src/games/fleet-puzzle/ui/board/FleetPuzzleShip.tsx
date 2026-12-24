@@ -20,7 +20,6 @@ type FleetPuzzleShipProps = {
 const BLOCK_HATCH_HALF_WIDTH = 0.12;
 const blockTickRotations = [0, 90, 180, 270] as const;
 
-/** 最初から見えているマスだけからも分かる物。長さの手がかりにならないよう、どの船の端にも同じ砲塔を置く。 */
 function renderPieceFittings(piece: ShipPiece) {
   switch (piece.kind) {
     case "bow":
@@ -68,7 +67,6 @@ function renderPieceFittings(piece: ShipPiece) {
 /**
  * 続いた船のマスを1隻として描く。隣のマスと重なる縁を隠すため、船体・甲板を、全部のマスの分ずつ順に重ねる。
  * 見つけた船と最初から見えていたマスには甲板を付け、まだ形の決まらない船は、霧の中の影として描く。
- * 長さが答えの手がかりになるので、艦の種類が分かる物は、見つけた船にだけ載せる。
  */
 export function FleetPuzzleShip({
   view,

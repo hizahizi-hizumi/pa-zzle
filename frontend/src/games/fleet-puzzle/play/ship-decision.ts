@@ -10,7 +10,7 @@ export type FleetPuzzleShipDecision = {
   id: number;
   /** 同時に決まった船の、それぞれのマス。左から、または上から並べる。 */
   ships: readonly (readonly number[])[];
-  /** 同じ瞬間に知らせる操作の `id`。置いた後の待ち時間が過ぎて決まったときは `null`。 */
+  /** 同じ瞬間に知らせる新しい操作の `id`。置いた後の待ち時間が過ぎたときと、指を離したときは、新しい操作が無いので `null`。 */
   operationId: number | null;
 };
 
