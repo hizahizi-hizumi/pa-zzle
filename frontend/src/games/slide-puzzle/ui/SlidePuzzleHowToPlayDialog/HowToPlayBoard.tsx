@@ -9,6 +9,7 @@ import type {
   SlidePuzzleTile,
 } from "@/games/slide-puzzle/puzzle/state";
 import { SlidePuzzleBoard } from "@/games/slide-puzzle/ui/board/SlidePuzzleBoard";
+import { SlidePuzzleFrameSpace } from "@/games/slide-puzzle/ui/board/SlidePuzzleFrameSpace";
 import { SlidePuzzleGround } from "@/games/slide-puzzle/ui/SlidePuzzleGround";
 
 type HowToPlayBoardSize = "example" | "goal";
@@ -91,18 +92,20 @@ export function HowToPlayBoard({
   onClearAnimationComplete = ignore,
 }: HowToPlayBoardProps) {
   return (
-    // トレイと例の面が同色なので、盤面の縁と空白を見せるために地を敷く。
+    // 盤面の枠と遊び方の白い面はほぼ同色なので、枠の縁を見せるために地を敷く。
     <SlidePuzzleGround shape="board-frame">
       <div className="aspect-square" style={sizeStyles[size]}>
-        <SlidePuzzleBoard
-          board={board}
-          operation={operation}
-          interactionDisabled={onSlideTile === undefined || clearing}
-          clearing={clearing}
-          tileAdornments={listTileAdornments(board, hintTile, tileVerdicts)}
-          onSlideTile={onSlideTile ?? ignore}
-          onClearAnimationComplete={onClearAnimationComplete}
-        />
+        <SlidePuzzleFrameSpace>
+          <SlidePuzzleBoard
+            board={board}
+            operation={operation}
+            interactionDisabled={onSlideTile === undefined || clearing}
+            clearing={clearing}
+            tileAdornments={listTileAdornments(board, hintTile, tileVerdicts)}
+            onSlideTile={onSlideTile ?? ignore}
+            onClearAnimationComplete={onClearAnimationComplete}
+          />
+        </SlidePuzzleFrameSpace>
       </div>
     </SlidePuzzleGround>
   );

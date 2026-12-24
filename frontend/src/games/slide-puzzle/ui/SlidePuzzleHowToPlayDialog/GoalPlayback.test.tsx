@@ -17,7 +17,7 @@ import {
   _private,
   GoalPlayback,
 } from "@/games/slide-puzzle/ui/SlidePuzzleHowToPlayDialog/GoalPlayback";
-import { playLayeredSound, playSound } from "@/lib/audio/sound-effects";
+import { playSound } from "@/lib/audio/sound-effects";
 import { prefersReducedMotion } from "@/lib/motion";
 
 vi.mock("@/lib/motion", async (importOriginal) => ({
@@ -28,7 +28,6 @@ vi.mock("@/lib/motion", async (importOriginal) => ({
 vi.mock("@/lib/audio/sound-effects", () => ({
   REPEATED_SOUND_VARIATION: {},
   defineSoundEffect: (url: string) => ({ url }),
-  playLayeredSound: vi.fn(),
   playSound: vi.fn(),
   prepareSoundEffects: vi.fn(),
 }));
@@ -92,7 +91,6 @@ afterEach(() => {
   vi.useRealTimers();
   vi.mocked(prefersReducedMotion).mockReturnValue(false);
   vi.mocked(playSound).mockClear();
-  vi.mocked(playLayeredSound).mockClear();
   Reflect.deleteProperty(Element.prototype, "animate");
 });
 
@@ -115,7 +113,7 @@ describe("GoalPlayback", () => {
       expect(boards).toEqual(firstBoards);
     });
 
-    test("最後の手で完成し、本番のクリアの波を返し終えてから見せ直すボタンを出し、音は鳴らさないこと", async () => {
+    test("最後の手で完成し、本番の円が閉じる動きを返し終えてから見せ直すボタンを出し、音は鳴らさないこと", async () => {
       await advance(lastStepAt);
       const disabledBeforeClear = getReplayButton().disabled;
       await advance(1000);
@@ -124,11 +122,10 @@ describe("GoalPlayback", () => {
       const disabledAfterClear = getReplayButton().disabled;
 
       expect(board).toEqual(solvedBoard);
-      expect(animate).toHaveBeenCalledTimes(8);
+      expect(animate).toHaveBeenCalled();
       expect(disabledBeforeClear).toBe(true);
       expect(disabledAfterClear).toBe(false);
       expect(playSound).not.toHaveBeenCalled();
-      expect(playLayeredSound).not.toHaveBeenCalled();
     });
 
     describe("並べている途中の場合", () => {

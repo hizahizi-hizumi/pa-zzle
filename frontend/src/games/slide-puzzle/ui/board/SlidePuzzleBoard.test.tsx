@@ -129,6 +129,40 @@ describe("SlidePuzzleBoard", () => {
       ));
     });
 
+    describe("動きを減らす設定の場合", () => {
+      beforeEach(() => {
+        vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+        vi.stubGlobal(
+          "matchMedia",
+          vi.fn(() => ({ matches: true }) as MediaQueryList),
+        );
+      });
+
+      afterEach(() => {
+        vi.unstubAllGlobals();
+        vi.useRealTimers();
+      });
+
+      test("閉じた円をしばらく見せてから完成演出の完了を通知すること", () => {
+        rerender(
+          <SlidePuzzleBoard
+            board={solvedBoard}
+            operation={null}
+            interactionDisabled
+            clearing
+            onSlideTile={onSlideTile}
+            onClearAnimationComplete={onClearAnimationComplete}
+          />,
+        );
+        const callCountWhileHolding =
+          onClearAnimationComplete.mock.calls.length;
+        vi.runAllTimers();
+
+        expect(callCountWhileHolding).toBe(0);
+        expect(onClearAnimationComplete).toHaveBeenCalledOnce();
+      });
+    });
+
     describe("演出を再生できない環境の場合", () => {
       test("完成演出に入るとすぐに完成演出の完了を通知すること", () => {
         rerender(

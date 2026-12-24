@@ -33,6 +33,7 @@ import {
   slidePuzzleTutorial,
 } from "@/games/slide-puzzle/tutorial/tutorial";
 import { SlidePuzzleBoard } from "@/games/slide-puzzle/ui/board/SlidePuzzleBoard";
+import { SlidePuzzleFrameSpace } from "@/games/slide-puzzle/ui/board/SlidePuzzleFrameSpace";
 import type { SlidePuzzleTileCue } from "@/games/slide-puzzle/ui/board/tile-cue";
 import { SlidePuzzleGround } from "@/games/slide-puzzle/ui/SlidePuzzleGround";
 import { SlidePuzzleHowToPlayDialog } from "@/games/slide-puzzle/ui/SlidePuzzleHowToPlayDialog";
@@ -197,11 +198,7 @@ export function SlidePuzzleTutorial({
       ? findSlidePuzzleTutorialHintTile(boardState)
       : null;
 
-  useSlidePuzzleSoundEffects(
-    operation,
-    soundProgressByPhase[progress.phase],
-    goalBoard.length - 1,
-  );
+  useSlidePuzzleSoundEffects(operation, soundProgressByPhase[progress.phase]);
 
   useEffect(() => {
     if (!open || !lingering) {
@@ -370,27 +367,29 @@ export function SlidePuzzleTutorial({
             className="mx-auto aspect-square w-[min(100cqw,100cqh,28rem)]"
             onClick={handleBoardAreaClick}
           >
-            <SlidePuzzleBoard
-              board={showsGoal ? goalBoard : boardState.board}
-              operation={showsGoal ? null : operation}
-              interactionDisabled={showsGoal || !solving}
-              spotlitTiles={showsGoal ? null : spotlitTiles}
-              clearing={!showsGoal && progress.phase === "solved"}
-              cues={
-                // 完成の波を、収まった合図と重ねずに見せる。
-                showsGoal || !solving
-                  ? []
-                  : getTileCues(
-                      boardState,
-                      acknowledgedProgress === progress,
-                      cueTile,
-                      recallId,
-                      !isSlidePuzzleTutorialLureShown(situation, boardState),
-                    )
-              }
-              onSlideTile={handleSlideTile}
-              onClearAnimationComplete={handleClearAnimationComplete}
-            />
+            <SlidePuzzleFrameSpace>
+              <SlidePuzzleBoard
+                board={showsGoal ? goalBoard : boardState.board}
+                operation={showsGoal ? null : operation}
+                interactionDisabled={showsGoal || !solving}
+                spotlitTiles={showsGoal ? null : spotlitTiles}
+                clearing={!showsGoal && progress.phase === "solved"}
+                cues={
+                  // 円が閉じるのを、収まった合図と重ねずに見せる。
+                  showsGoal || !solving
+                    ? []
+                    : getTileCues(
+                        boardState,
+                        acknowledgedProgress === progress,
+                        cueTile,
+                        recallId,
+                        !isSlidePuzzleTutorialLureShown(situation, boardState),
+                      )
+                }
+                onSlideTile={handleSlideTile}
+                onClearAnimationComplete={handleClearAnimationComplete}
+              />
+            </SlidePuzzleFrameSpace>
           </div>
         )}
       </TutorialCrossFadeIntroScene>
