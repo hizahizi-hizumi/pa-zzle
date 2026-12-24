@@ -8,6 +8,8 @@ import {
   type FleetPuzzleOperation,
 } from "@/games/fleet-puzzle/play/operation";
 import { SETTLE_DELAY_MS } from "@/games/fleet-puzzle/play/settle-delay";
+import type { FleetPuzzleShipDecision } from "@/games/fleet-puzzle/play/ship-decision";
+import { useShipDecision } from "@/games/fleet-puzzle/play/use-ship-decision";
 import type {
   FleetPuzzleBoard,
   FleetPuzzleLine,
@@ -35,6 +37,7 @@ export type FleetPuzzleTouchableExample = {
   /** 決まりに反した知らせと判定に使う盤面。 */
   settledMarks: FleetPuzzleMarks;
   operation: FleetPuzzleOperation | null;
+  shipDecision: FleetPuzzleShipDecision | null;
   traceStroke: (stroke: FleetPuzzleStroke) => void;
   endStroke: (stroke: FleetPuzzleStroke) => void;
   cancelStroke: () => void;
@@ -57,8 +60,6 @@ export function useTouchableExample(
   const operationIdRef = useRef(0);
   const reportChange = useReportHowToPlayExampleChange();
 
-  useFleetPuzzleSoundEffects(operation, "playing", 0);
-
   const pressing = stroke !== null;
   useEffect(() => {
     if (unsettledCellIndex === null || pressing) {
@@ -73,6 +74,17 @@ export function useTouchableExample(
 
   const shownMarks =
     stroke === null ? marks : previewFleetPuzzleStroke(board, marks, stroke);
+
+  const settledMarks =
+    unsettledCellIndex === null ? marks : marks.with(unsettledCellIndex, null);
+  const shipDecision = useShipDecision({
+    board,
+    settledMarks,
+    operation,
+    playing: true,
+    round: 0,
+  });
+  useFleetPuzzleSoundEffects(operation, shipDecision, "playing", 0);
 
   function getNextOperationId(): number {
     operationIdRef.current += 1;
@@ -96,11 +108,9 @@ export function useTouchableExample(
     board,
     marks,
     shownMarks,
-    settledMarks:
-      unsettledCellIndex === null
-        ? marks
-        : marks.with(unsettledCellIndex, null),
+    settledMarks,
     operation,
+    shipDecision,
     traceStroke(nextStroke) {
       if (nextStroke.cellIndices[0] !== unsettledCellIndex) {
         setUnsettledCellIndex(null);

@@ -3,6 +3,7 @@ import {
   getLengthSpan,
   getTouchingPoint,
 } from "@/games/fleet-puzzle/ui/board/board-geometry";
+import { violationAppearClassName } from "@/games/fleet-puzzle/ui/board/FleetPuzzleBoard/violation-appear";
 
 type FleetPuzzleViolationMarksProps = {
   view: Pick<FleetPuzzleBoardView, "size" | "touchingPairs" | "overlongRuns">;
@@ -32,7 +33,12 @@ export function FleetPuzzleViolationMarks({
           : `m0 ${-SPAN_TICK}v${SPAN_TICK * 2}`;
         const path = `M${from.x} ${from.y}L${to.x} ${to.y}M${from.x} ${from.y}${tick}M${to.x} ${to.y}${tick}`;
         return (
-          <g key={run.join(",")} data-violation-mark="overlong">
+          <g
+            // 右や下へ長くなっても出直さないよう、左端か上端のマスと向きで見分ける。左や上へ長くなると出直す。
+            key={`${run[0]}:${vertical}`}
+            data-violation-mark="overlong"
+            className={violationAppearClassName}
+          >
             {/* 赤は海と明るさがほとんど変わらないので、白い縁で見分けさせる。 */}
             <path
               d={path}
@@ -68,12 +74,14 @@ export function FleetPuzzleViolationMarks({
           data-violation-mark="touching"
           transform={`translate(${x} ${y})`}
         >
-          <circle r={0.21} className="fill-(--sea-alert-ink)" />
-          <path
-            d="M-.09 -.09L.09 .09M.09 -.09L-.09 .09"
-            className="stroke-(--sea-alert)"
-            strokeWidth={0.09}
-          />
+          <g className={violationAppearClassName}>
+            <circle r={0.21} className="fill-(--sea-alert-ink)" />
+            <path
+              d="M-.09 -.09L.09 .09M.09 -.09L-.09 .09"
+              className="stroke-(--sea-alert)"
+              strokeWidth={0.09}
+            />
+          </g>
         </g>
       ))}
     </g>

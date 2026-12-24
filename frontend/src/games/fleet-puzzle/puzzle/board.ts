@@ -25,6 +25,17 @@ export type FleetPuzzleMark = "ship" | "water" | null;
 /** `FleetPuzzleBoard` の `givens` と同じ並び。最初から見えているマスの船と海も含む。 */
 export type FleetPuzzleMarks = readonly FleetPuzzleMark[];
 
+export function hasSameFleetPuzzleMarks(
+  left: FleetPuzzleMarks,
+  right: FleetPuzzleMarks,
+): boolean {
+  return (
+    left === right ||
+    (left.length === right.length &&
+      left.every((mark, cellIndex) => mark === right[cellIndex]))
+  );
+}
+
 export type FleetPuzzleLine = { axis: "row" | "column"; index: number };
 
 export type FleetPuzzleDirection = "left" | "right" | "up" | "down";

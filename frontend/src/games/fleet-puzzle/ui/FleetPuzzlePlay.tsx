@@ -3,6 +3,7 @@ import { UndoButton } from "@/components/UndoButton";
 import type { FleetPuzzleDifficulty } from "@/games/fleet-puzzle/difficulty";
 import { FLEET_PUZZLE_DISPLAY_NAME } from "@/games/fleet-puzzle/display-name";
 import type { FleetPuzzleOperation } from "@/games/fleet-puzzle/play/operation";
+import type { FleetPuzzleShipDecision } from "@/games/fleet-puzzle/play/ship-decision";
 import type { FleetPuzzleResult } from "@/games/fleet-puzzle/play/use-fleet-puzzle-play";
 import {
   type FleetPuzzleBoard as FleetPuzzleBoardState,
@@ -15,7 +16,7 @@ import type { FleetPuzzleStroke } from "@/games/fleet-puzzle/puzzle/transitions"
 import { getClearStepCount } from "@/games/fleet-puzzle/ui/board/clear/clear-steps";
 import { FleetPuzzleClearAnimation } from "@/games/fleet-puzzle/ui/board/clear/FleetPuzzleClearAnimation";
 import { FleetPuzzleBoard } from "@/games/fleet-puzzle/ui/board/FleetPuzzleBoard";
-import type { FleetPuzzleCompletion } from "@/games/fleet-puzzle/ui/board/fleet-puzzle-completion";
+import { useCompletion } from "@/games/fleet-puzzle/ui/board/use-completion";
 import { FleetPuzzleFleetList } from "@/games/fleet-puzzle/ui/FleetPuzzleFleetList";
 import { FleetPuzzleGround } from "@/games/fleet-puzzle/ui/FleetPuzzleGround";
 import { FleetPuzzleResultScreen } from "@/games/fleet-puzzle/ui/result/FleetPuzzleResultScreen";
@@ -37,26 +38,13 @@ type FleetPuzzlePlayProps = GamePlayScreenProps<
     marks: FleetPuzzleMarks;
     settledMarks: FleetPuzzleMarks;
     operation: FleetPuzzleOperation | null;
+    shipDecision: FleetPuzzleShipDecision | null;
     retractedShipCount: number;
     onTraceStroke: (stroke: FleetPuzzleStroke) => void;
     onEndStroke: () => void;
     onCancelStroke: () => void;
     onPressLine: (line: FleetPuzzleLine) => void;
   };
-
-function getCompletion(
-  marks: FleetPuzzleMarks,
-  operation: FleetPuzzleOperation | null,
-): FleetPuzzleCompletion {
-  const lastCells =
-    operation && "cellIndices" in operation ? operation.cellIndices : [];
-  return {
-    mistCellIndices: marks.flatMap((mark, cellIndex) =>
-      mark === null ? [cellIndex] : [],
-    ),
-    originCellIndex: lastCells.at(-1) ?? 0,
-  };
-}
 
 export function FleetPuzzlePlay({
   difficulty,
@@ -68,6 +56,7 @@ export function FleetPuzzlePlay({
   marks,
   settledMarks,
   operation,
+  shipDecision,
   retractedShipCount,
   canUndo,
   onTraceStroke,
@@ -90,9 +79,14 @@ export function FleetPuzzlePlay({
   const view = completed
     ? createFleetPuzzleBoardView(board, fillFleetPuzzleBlanks(marks))
     : createFleetPuzzleBoardView(board, marks, settledMarks);
-  const completion = completed ? getCompletion(marks, operation) : null;
+  const completion = useCompletion({
+    size: board.size,
+    marks,
+    operation,
+    completed,
+  });
   const clearStepCount = getClearStepCount(board.fleet.length);
-  useFleetPuzzleSoundEffects(operation, progress, clearStepCount);
+  useFleetPuzzleSoundEffects(operation, shipDecision, progress, clearStepCount);
 
   return (
     <GamePlayFrame
@@ -139,6 +133,7 @@ export function FleetPuzzlePlay({
             <FleetPuzzleBoard
               view={view}
               operation={operation}
+              shipDecision={shipDecision}
               completion={completion}
               interactionDisabled={completed}
               onTraceStroke={onTraceStroke}
@@ -150,7 +145,7 @@ export function FleetPuzzlePlay({
         </div>
       </main>
       <footer className="flex h-34 shrink-0 flex-col items-center justify-between px-4 pb-2">
-        <FleetPuzzleFleetList fleet={view.fleet} />
+        <FleetPuzzleFleetList fleet={view.fleet} shipDecision={shipDecision} />
         <div className="flex h-14 items-center">
           <UndoButton disabled={!canUndo} onUndo={onUndo} />
         </div>

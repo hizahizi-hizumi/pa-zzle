@@ -95,7 +95,7 @@ function animateParts(container: HTMLElement, stepCount: number): Animation[] {
   return sunlight ? [...parts, sunlight] : parts;
 }
 
-/** 霧と海図の線が晴れてひと続きの海になり、船が段ごとに波に揺れて、最後に朝日が海を渡る。 */
+/** 最後に手を入れた所から霧がマスごとに晴れてひと続きの海になり、近い船から段ごとに波に揺れて、最後に朝日が海を渡る。 */
 export function FleetPuzzleClearAnimation({
   active,
   stepCount,

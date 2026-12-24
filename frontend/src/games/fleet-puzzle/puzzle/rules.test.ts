@@ -9,6 +9,7 @@ import {
   findFleetPuzzleRuleViolations,
   getFleetPuzzleClueState,
   isFleetPuzzleSolved,
+  listFleetPuzzleDecidedShips,
   readFleetPuzzleImpliedWater,
 } from "@/games/fleet-puzzle/puzzle/rules";
 import {
@@ -237,6 +238,54 @@ describe("countFleetPuzzleFleet", () => {
       ]);
     },
   );
+});
+
+describe("listFleetPuzzleDecidedShips", () => {
+  const board = parseFleetPuzzleBoard(
+    "5x5|33222221111|44444|44444|.........................",
+  );
+  const blankRow = ".....";
+  const cases = [
+    [
+      "端が決まった船を、決まっていない船を除いて返す",
+      ["##~..", blankRow, "##...", blankRow, blankRow],
+      [[0, 1]],
+    ],
+    [
+      "ほかの船とくっついた船は返さない",
+      ["##~..", "..#..", blankRow, blankRow, blankRow],
+      [],
+    ],
+    [
+      "一覧にある長さより長い船は返さない",
+      ["####~", blankRow, blankRow, blankRow, blankRow],
+      [],
+    ],
+  ] as const;
+
+  test.each(cases)("%s こと", (_, rows, expected) => {
+    const ships = listFleetPuzzleDecidedShips(board, parseMarks(rows));
+
+    expect(ships).toEqual(expected);
+  });
+
+  const violatingCases = [
+    [
+      "数字より多い行を通る船",
+      "3x3|21|120|111|.........",
+      ["##.", "...", "..."],
+    ],
+    ["一覧より多い船", "3x3|21|201|210|.........", ["#.#", "...", "..."]],
+  ] as const;
+
+  test.each(violatingCases)("%s は返さないこと", (_, encodedBoard, rows) => {
+    const ships = listFleetPuzzleDecidedShips(
+      parseFleetPuzzleBoard(encodedBoard),
+      parseMarks(rows),
+    );
+
+    expect(ships).toEqual([]);
+  });
 });
 
 describe("isFleetPuzzleSolved", () => {

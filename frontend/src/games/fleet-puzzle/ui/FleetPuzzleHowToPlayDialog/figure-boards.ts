@@ -129,9 +129,15 @@ export const apartExamples = [
 ] as const satisfies readonly FleetPuzzleHowToPlayExample[];
 
 export const givenExamples = {
-  end: {
+  leftEnd: {
     rows: ["...", "L..", "..."],
     clueRows: ["...", "##.", "..."],
+    fleet: ampleFleet,
+    move: { type: "press", cellIndices: [4] },
+  },
+  rightEnd: {
+    rows: ["...", "..R", "..."],
+    clueRows: ["...", ".##", "..."],
     fleet: ampleFleet,
     move: { type: "press", cellIndices: [4] },
   },

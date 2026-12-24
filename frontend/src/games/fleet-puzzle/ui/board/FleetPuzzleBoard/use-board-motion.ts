@@ -2,14 +2,16 @@ import { type RefObject, useLayoutEffect, useRef } from "react";
 
 import type { FleetPuzzleOperation } from "@/games/fleet-puzzle/play/operation";
 import {
+  MIST_CLEARING_DURATION_MS,
+  MIST_CLEARING_INTERVAL_MS,
+} from "@/games/fleet-puzzle/ui/board/FleetPuzzleBoard/mist-clearing";
+import {
   MOTION_EASING,
   playRejectionShake,
   prefersReducedMotion,
 } from "@/lib/motion";
 
 const RIPPLE_DURATION_MS = 360;
-const MIST_CLEARING_DURATION_MS = 260;
-const MIST_CLEARING_INTERVAL_MS = 28;
 const LINE_OUTLINE_DURATION_MS = 420;
 const GIVEN_LOCK_DURATION_MS = 700;
 

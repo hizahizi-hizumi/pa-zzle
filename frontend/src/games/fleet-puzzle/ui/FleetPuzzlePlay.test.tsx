@@ -70,6 +70,7 @@ describe("FleetPuzzlePlay", () => {
         marks={marks}
         settledMarks={marks}
         operation={null}
+        shipDecision={null}
         retractedShipCount={3}
         progress={progress}
         canUndo
