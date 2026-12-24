@@ -4,6 +4,7 @@ import {
   formatFleetPuzzleBoard,
   getFleetPuzzleLineClue,
   getFleetPuzzleNeighborCell,
+  hasSameFleetPuzzleMarks,
   listFleetPuzzleDiagonalCells,
   listFleetPuzzleLineCells,
   parseFleetPuzzleBoard,
@@ -145,4 +146,18 @@ describe("listFleetPuzzleDiagonalCells", () => {
       expect(result).toEqual(expected);
     },
   );
+});
+
+describe("hasSameFleetPuzzleMarks", () => {
+  const cases = [
+    ["同じ並び", ["ship", null], ["ship", null], true],
+    ["1マスだけ違う並び", ["ship", null], ["ship", "water"], false],
+    ["長さの違う並び", ["ship"], ["ship", null], false],
+  ] as const;
+
+  test.each(cases)("%s を見分けること", (_, left, right, expected) => {
+    const result = hasSameFleetPuzzleMarks(left, right);
+
+    expect(result).toBe(expected);
+  });
 });

@@ -12,7 +12,7 @@ export function getClearStepCount(shipCount: number): number {
   return Math.min(MAXIMUM_CLEAR_STEP_COUNT, shipCount);
 }
 
-export function getShipClearStep(order: number, shipCount: number): number {
+function getShipClearStep(order: number, shipCount: number): number {
   return Math.floor((order * getClearStepCount(shipCount)) / shipCount);
 }
 
@@ -45,7 +45,7 @@ export function getMistClearOffsetMs(
   );
 }
 
-/** 船の並びと同じ順の、揺らす段。霧が先に晴れる、最後に手を入れたマスに近い船から揺らす。 */
+/** 船の並びと同じ順の、揺らす段。船の全部のマスの霧が先に晴れる船から揺らす。 */
 export function getShipClearSteps(
   size: number,
   originCellIndex: number,

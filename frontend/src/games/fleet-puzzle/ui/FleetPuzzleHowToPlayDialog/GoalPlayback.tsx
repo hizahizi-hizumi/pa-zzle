@@ -41,8 +41,7 @@ export function GoalPlayback() {
   const [settled, setSettled] = useState(false);
   const [placedCount, setPlacedCount] = useState(0);
   const [celebrating, setCelebrating] = useState(false);
-  /** 見せ直した回数。 */
-  const [round, setRound] = useState(0);
+  const [replayCount, setReplayCount] = useState(0);
 
   useEffect(() => {
     if (settled) {
@@ -93,7 +92,7 @@ export function GoalPlayback() {
     settledMarks: marks,
     operation,
     playing: !completed,
-    round,
+    round: replayCount,
   });
 
   const finishCelebration = useCallback(() => {
@@ -108,7 +107,7 @@ export function GoalPlayback() {
   }
 
   function replay() {
-    setRound((current) => current + 1);
+    setReplayCount((current) => current + 1);
     setPlacedCount(0);
     setCelebrating(false);
     setSettled(false);

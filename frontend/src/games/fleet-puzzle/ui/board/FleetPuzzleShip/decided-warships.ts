@@ -1,6 +1,6 @@
 import type { FleetPuzzleBoardView } from "@/games/fleet-puzzle/puzzle/board-view";
 
-export type DecidedWarship = {
+type DecidedWarship = {
   /** 舳先のある、左端か上端のマス。 */
   bowCellIndex: number;
   length: number;

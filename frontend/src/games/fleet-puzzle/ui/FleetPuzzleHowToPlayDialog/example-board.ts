@@ -1,6 +1,7 @@
 import type { FleetPuzzleOperation } from "@/games/fleet-puzzle/play/operation";
 import {
   type FleetPuzzleMarks,
+  hasSameFleetPuzzleMarks,
   listFleetPuzzleDiagonalCells,
   listFleetPuzzleLines,
 } from "@/games/fleet-puzzle/puzzle/board";
@@ -155,15 +156,11 @@ export function toFleetPuzzleTrace(
   return { cellIndices, firstNeighborIndex: cellIndices[1] ?? null };
 }
 
-function hasSameMarks(left: FleetPuzzleMarks, right: FleetPuzzleMarks) {
-  return left.every((mark, cellIndex) => mark === right[cellIndex]);
-}
-
 export function differsFromInitialFleetPuzzleExample(
   example: FleetPuzzleHowToPlayExample,
   marks: FleetPuzzleMarks,
 ): boolean {
-  return !hasSameMarks(parseFleetPuzzleFigure(example).marks, marks);
+  return !hasSameFleetPuzzleMarks(parseFleetPuzzleFigure(example).marks, marks);
 }
 
 function findNextPress(
@@ -204,13 +201,13 @@ export function findFleetPuzzleExampleHint(
     case "trace": {
       const stroke = toFleetPuzzleTrace(move.cellIndices);
       const goal = paintFleetPuzzleStroke(board, initial, stroke);
-      const reaches = hasSameMarks(
+      const reaches = hasSameFleetPuzzleMarks(
         paintFleetPuzzleStroke(board, marks, stroke),
         goal,
       );
-      return reaches && !hasSameMarks(marks, goal) ? move : null;
+      return reaches && !hasSameFleetPuzzleMarks(marks, goal) ? move : null;
     }
     case "press-line":
-      return hasSameMarks(initial, marks) ? move : null;
+      return hasSameFleetPuzzleMarks(initial, marks) ? move : null;
   }
 }

@@ -2,10 +2,12 @@ import type { FleetPuzzleOperation } from "@/games/fleet-puzzle/play/operation";
 import type { FleetPuzzleShipDecision } from "@/games/fleet-puzzle/play/ship-decision";
 import { getMistClearedMs } from "@/games/fleet-puzzle/ui/board/FleetPuzzleBoard/mist-clearing";
 import {
+  _private,
   getShipRevealClip,
   getShipWaveDelayMs,
-  SHIP_WAVE_DELAY_MS,
 } from "@/games/fleet-puzzle/ui/board/FleetPuzzleBoard/ship-reveal-motion";
+
+const { SHIP_WAVE_DELAY_MS } = _private;
 
 describe("getShipRevealClip", () => {
   const cases = [

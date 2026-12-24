@@ -6,13 +6,15 @@ import { MOTION_EASING } from "@/lib/motion";
 
 /** 霧の影から船の姿へ替わる境い目が、船の端から端まで進む時間。長い船も1マスの船も同じにする。 */
 const SHIP_REVEAL_DURATION_MS = 280;
-export const SHIP_WAVE_DELAY_MS = 110;
+/** 境い目を、船の端から端まで同じ速さで進める。 */
+const SHIP_REVEAL_EASING = "linear";
+const SHIP_WAVE_DELAY_MS = 110;
 const SHIP_WAVE_DURATION_MS = 340;
 
 type ShipCells = readonly number[];
 
 /** 影を切り抜く形の、始めと終わり。盤面の絵と同じ大きさの箱に対する割合で表す。 */
-export type ShipRevealClip = { from: string; to: string };
+type ShipRevealClip = { from: string; to: string };
 
 function formatPercent(cells: number, size: number): string {
   return `${(cells / size) * 100}%`;
@@ -84,7 +86,7 @@ export function animateShipReveal(container: HTMLElement): void {
         { opacity: 1, clipPath: clipFrom },
         { opacity: 1, clipPath: clipTo },
       ],
-      { duration: SHIP_REVEAL_DURATION_MS, easing: "linear" },
+      { duration: SHIP_REVEAL_DURATION_MS, easing: SHIP_REVEAL_EASING },
     );
   }
   for (const wave of container.querySelectorAll<SVGElement>(
@@ -105,3 +107,5 @@ export function animateShipReveal(container: HTMLElement): void {
     );
   }
 }
+
+export const _private = { SHIP_WAVE_DELAY_MS };

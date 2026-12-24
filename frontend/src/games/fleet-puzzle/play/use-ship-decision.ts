@@ -6,15 +6,7 @@ import {
   startShipDecisions,
   updateShipDecisions,
 } from "@/games/fleet-puzzle/play/ship-decision";
-import type { FleetPuzzleMarks } from "@/games/fleet-puzzle/puzzle/board";
-
-function hasSameMarks(left: FleetPuzzleMarks, right: FleetPuzzleMarks) {
-  return (
-    left === right ||
-    (left.length === right.length &&
-      left.every((mark, cellIndex) => mark === right[cellIndex]))
-  );
-}
+import { hasSameFleetPuzzleMarks } from "@/games/fleet-puzzle/puzzle/board";
 
 function hasSameInput(left: ShipDecisionInput, right: ShipDecisionInput) {
   return (
@@ -22,7 +14,7 @@ function hasSameInput(left: ShipDecisionInput, right: ShipDecisionInput) {
     left.round === right.round &&
     left.playing === right.playing &&
     left.operation?.id === right.operation?.id &&
-    hasSameMarks(left.settledMarks, right.settledMarks)
+    hasSameFleetPuzzleMarks(left.settledMarks, right.settledMarks)
   );
 }
 
