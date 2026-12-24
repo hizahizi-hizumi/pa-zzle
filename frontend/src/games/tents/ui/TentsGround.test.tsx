@@ -8,6 +8,7 @@ import {
 import {
   DUSK_DELAY_MS,
   DUSK_DURATION_MS,
+  getSkippedDuskDurationMs,
 } from "@/games/tents/ui/board/clear/clear-timing";
 import { TentsGround } from "@/games/tents/ui/TentsGround";
 
@@ -64,6 +65,21 @@ describe("TentsGround", () => {
       expect(getGroundColor(container)).toBe(TWILIGHT);
     });
 
+    test("途中で飛ばすと、一度に替えず、残りを短く進めて宵の色へ着くこと", () => {
+      const { container, rerender } = renderAtSunset();
+      runFrame(0);
+      runFrame(DUSK_DELAY_MS + DUSK_DURATION_MS / 2);
+      const colorBeforeSkip = getGroundColor(container);
+
+      rerender(<TentsGround dusk duskSkipped />);
+      const colorAtSkip = getGroundColor(container);
+      runFrame(10_000);
+      runFrame(10_000 + getSkippedDuskDurationMs(0.5));
+
+      expect(colorAtSkip).toBe(colorBeforeSkip);
+      expect(getGroundColor(container)).toBe(TWILIGHT);
+    });
+
     test("昼に戻すと、野原の色へ戻ること", () => {
       const { container, rerender } = renderAtSunset();
       runFrame(0);
@@ -73,14 +89,6 @@ describe("TentsGround", () => {
 
       expect(getGroundColor(container)).toBe(MEADOW);
     });
-  });
-
-  test("演出を飛ばすと、すぐ宵の色にすること", () => {
-    const { container, rerender } = renderAtSunset();
-
-    rerender(<TentsGround dusk duskSkipped />);
-
-    expect(getGroundColor(container)).toBe(TWILIGHT);
   });
 
   test("解き終えた盤面を開き直すと、初めから宵の色であること", () => {

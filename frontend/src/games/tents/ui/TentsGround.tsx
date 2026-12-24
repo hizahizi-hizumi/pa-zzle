@@ -39,9 +39,8 @@ export function TentsGround({ dusk, duskSkipped }: TentsGroundProps) {
   if (!dusk && openedAtNight) {
     setOpenedAtNight(false);
   }
-  const settled = dusk && (duskSkipped || openedAtNight);
-  const duskStep = useDuskStep(dusk && !settled);
-  const step = settled ? DUSK_STEP_COUNT : duskStep;
+  const duskStep = useDuskStep(dusk && !openedAtNight, duskSkipped);
+  const step = openedAtNight ? DUSK_STEP_COUNT : duskStep;
 
   return (
     <div

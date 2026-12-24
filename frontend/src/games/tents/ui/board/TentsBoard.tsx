@@ -55,7 +55,11 @@ import {
 } from "@/games/tents/ui/board/TentsBoard/TentsCell";
 import { TentsLineNumber } from "@/games/tents/ui/board/TentsBoard/TentsLineNumber";
 import { TentsNightLights } from "@/games/tents/ui/board/TentsBoard/TentsNightLights";
-import { campColorStyle, campColors } from "@/games/tents/ui/camp-colors";
+import {
+  campColorStyle,
+  campColors,
+  FINAL_NIGHT_OPACITY,
+} from "@/games/tents/ui/camp-colors";
 import { cn } from "@/lib/utils";
 
 type TentsBoardProps = {
@@ -368,8 +372,12 @@ export function TentsBoard({
             <span
               aria-hidden="true"
               data-clear-part="board-dusk"
-              className="pointer-events-none z-1 -m-0.5 bg-(--camp-night) opacity-87"
-              style={{ gridRow: "2 / -1", gridColumn: "2 / -1" }}
+              className="pointer-events-none z-1 -m-0.5 bg-(--camp-night)"
+              style={{
+                gridRow: "2 / -1",
+                gridColumn: "2 / -1",
+                opacity: FINAL_NIGHT_OPACITY,
+              }}
             />
             <TentsNightLights
               size={size}

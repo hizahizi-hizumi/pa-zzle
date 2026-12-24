@@ -15,6 +15,8 @@ import {
   EMBER_DURATION_MS,
   EVENING_OFFSET,
   getClearFinishOffsetMs,
+  getDuskRatio,
+  getSkippedDuskDurationMs,
   LIGHT_DURATION_MS,
   LIGHT_PEAK_OFFSET,
   NIGHT_OFFSET_MS,
@@ -43,25 +45,47 @@ const SKIP_GUARD_MS = 400;
 const skipKeys: ReadonlySet<string> = new Set(["Enter", " "]);
 
 // 動きは終わった後に残さない。最後の姿は、完成した盤面の見た目と同じにする。
-const duskKeyframesByPart = {
-  "board-dusk": [
-    { opacity: 0, backgroundColor: campColors["evening-light"] },
-    {
-      opacity: 0.36,
-      backgroundColor: campColors["evening-light"],
-      offset: EVENING_OFFSET,
-    },
-    // 夜へ一度に向かうと途中だけ急に暗くなるので、間の色を挟んで明るさの落ち方をならす。
-    { opacity: 0.62, backgroundColor: campColors.nightfall, offset: 0.66 },
-    // 最後の濃さと色は、盤面に重ねた夜に任せる。
+const groundDuskKeyframes: Keyframe[] = [
+  { backgroundColor: campColors.meadow },
+  { backgroundColor: campColors.evening, offset: EVENING_OFFSET },
+  {},
+];
+
+const boardDuskKeyframes: Keyframe[] = [
+  { opacity: 0, backgroundColor: campColors["evening-light"], offset: 0 },
+  {
+    opacity: 0.36,
+    backgroundColor: campColors["evening-light"],
+    offset: EVENING_OFFSET,
+  },
+  // 夜へ一度に向かうと途中だけ急に暗くなるので、間の色を挟んで明るさの落ち方をならす。
+  { opacity: 0.6, backgroundColor: campColors.nightfall, offset: 0.66 },
+];
+/** 灯りがともっていく間の夜の濃さ。 */
+const DEEPEST_NIGHT_OPACITY = 0.82;
+
+/**
+ * 暮れきった夜は、灯りがそろって明るくなる仕上げと一緒に、盤面に重ねた夜の濃さまで明るくする。
+ * 暗い盤面から明るい結果の画面へ、急に移らないため。
+ */
+function createBoardNightKeyframes(
+  finishOffsetMs: number,
+  durationMs: number,
+): Keyframe[] {
+  const deepest = {
+    opacity: DEEPEST_NIGHT_OPACITY,
+    backgroundColor: campColors.night,
+  };
+  return [
+    ...boardDuskKeyframes.map((keyframe) => ({
+      ...keyframe,
+      offset: ((keyframe.offset ?? 0) * DUSK_DURATION_MS) / durationMs,
+    })),
+    { ...deepest, offset: DUSK_DURATION_MS / durationMs },
+    { ...deepest, offset: (finishOffsetMs - DUSK_DELAY_MS) / durationMs },
     {},
-  ],
-  "ground-dusk": [
-    { backgroundColor: campColors.meadow },
-    { backgroundColor: campColors.evening, offset: EVENING_OFFSET },
-    {},
-  ],
-} as const satisfies Record<string, Keyframe[]>;
+  ];
+}
 
 /** 動きを減らす設定では、灯りを動かさず、暮れていく間にそろって浮かび上がらせる。 */
 const lightsAppearKeyframes: Keyframe[] = [
@@ -127,14 +151,15 @@ function animate(
   return animation ? [animation] : [];
 }
 
-function animateAlongDusk(
+function animateColors(
   container: HTMLElement,
   part: string,
   keyframes: readonly Keyframe[],
+  durationMs: number = DUSK_DURATION_MS,
 ): Animation[] {
   return listParts(container, part).flatMap((element) =>
     animate(element, keyframes, {
-      duration: DUSK_DURATION_MS,
+      duration: durationMs,
       delay: DUSK_DELAY_MS,
       easing: "linear",
       fill: "backwards",
@@ -143,9 +168,55 @@ function animateAlongDusk(
 }
 
 /** 色だけの移り変わりなので、動きを減らす設定でも流す。切り替えると、急に暗くなるため。 */
-function animateDusk(container: HTMLElement): Animation[] {
-  return Object.entries(duskKeyframesByPart).flatMap(([part, keyframes]) =>
-    animateAlongDusk(container, part, keyframes),
+function animateDuskWithoutMotion(container: HTMLElement): Animation[] {
+  return [
+    ...animateColors(container, "ground-dusk", groundDuskKeyframes),
+    ...animateColors(container, "board-dusk", [...boardDuskKeyframes, {}]),
+    ...animateColors(container, "lights", lightsAppearKeyframes),
+  ];
+}
+
+function getNightFinishOffsetMs(tentCount: number): number {
+  return Math.max(NIGHT_OFFSET_MS, getClearFinishOffsetMs(tentCount));
+}
+
+/** 飛ばさなかったときに、演出が始まってから完了を知らせるまでの時間。 */
+function getClearDurationMs(tentCount: number): number {
+  return prefersReducedMotion()
+    ? CLEAR_REDUCED_MOTION_HOLD_MS
+    : getNightFinishOffsetMs(tentCount) + EMBER_DURATION_MS + CLEAR_HOLD_MS;
+}
+
+function animateDusk(container: HTMLElement, tentCount: number): Animation[] {
+  const finishOffsetMs = getNightFinishOffsetMs(tentCount);
+  const nightDurationMs = finishOffsetMs + EMBER_DURATION_MS - DUSK_DELAY_MS;
+  return [
+    ...animateColors(container, "ground-dusk", groundDuskKeyframes),
+    ...animateColors(
+      container,
+      "board-dusk",
+      createBoardNightKeyframes(finishOffsetMs, nightDurationMs),
+      nightDurationMs,
+    ),
+  ];
+}
+
+/** 演出を飛ばしたとき、今の見た目から最後の姿まで移り変わらせる。 */
+function animateToFinalLook(
+  container: HTMLElement,
+  durationMs: number,
+): Animation[] {
+  const elements = Array.from(container.querySelectorAll("[data-clear-part]"));
+  const currentLooks = elements.map((element) => {
+    const { opacity, backgroundColor, strokeDashoffset, transform } =
+      getComputedStyle(element);
+    return { opacity, backgroundColor, strokeDashoffset, transform };
+  });
+  return elements.flatMap((element, index) =>
+    animate(element, [currentLooks[index] ?? {}, {}], {
+      duration: durationMs,
+      easing: "linear",
+    }),
   );
 }
 
@@ -185,26 +256,30 @@ function ClearRun({
 }: ClearRunProps) {
   const [skipped, setSkipped] = useState(false);
   const pressedOnButtonRef = useRef(false);
+  /** 飛ばした後に描き直しても、演出を始めから流し直さない。 */
+  const skippedRef = useRef(false);
+  const startedAtRef = useRef(0);
   const skipGuardedRef = useRef(true);
+  const stopPlayingRef = useRef<() => void>(() => {});
 
   // 完成した姿を一瞬見せてから始まりの姿へ戻らないよう、描く前に動きを当てる。
   useLayoutEffect(() => {
-    if (skipped) {
-      const timer = window.setTimeout(onComplete, CLEAR_HOLD_MS);
-      return () => window.clearTimeout(timer);
+    if (skippedRef.current) {
+      return;
     }
+    startedAtRef.current = performance.now();
     const container = containerRef.current;
     const colorAnimations =
       container && prefersReducedMotion()
-        ? [
-            ...animateDusk(container),
-            ...animateAlongDusk(container, "lights", lightsAppearKeyframes),
-          ]
+        ? animateDuskWithoutMotion(container)
         : [];
     const cancelMotion = playAnimations({
       animate() {
         return container
-          ? [...animateDusk(container), ...animateLights(container, tentCount)]
+          ? [
+              ...animateDusk(container, tentCount),
+              ...animateLights(container, tentCount),
+            ]
           : [];
       },
       completion: { type: "after-animations", holdMs: CLEAR_HOLD_MS },
@@ -212,9 +287,42 @@ function ClearRun({
       unanimatedHoldMs: 0,
       onFinished: onComplete,
     });
-    return () => {
+    function stopPlaying() {
       cancelMotion();
       for (const animation of colorAnimations) {
+        animation.cancel();
+      }
+    }
+    stopPlayingRef.current = stopPlaying;
+    return stopPlaying;
+  }, [containerRef, tentCount, onComplete]);
+
+  useLayoutEffect(() => {
+    if (!skipped) {
+      return;
+    }
+    const container = containerRef.current;
+    const elapsedMs = performance.now() - startedAtRef.current;
+    const durationMs = getSkippedDuskDurationMs(getDuskRatio(elapsedMs));
+    // 今の見た目を読んでから、流れている動きを止める。
+    const animations = container
+      ? animateToFinalLook(container, durationMs)
+      : [];
+    stopPlayingRef.current();
+    const timer = window.setTimeout(
+      onComplete,
+      // 終わり際に飛ばしても、飛ばさないより長く待たせない。
+      Math.max(
+        0,
+        Math.min(
+          durationMs + CLEAR_HOLD_MS,
+          getClearDurationMs(tentCount) - elapsedMs,
+        ),
+      ),
+    );
+    return () => {
+      window.clearTimeout(timer);
+      for (const animation of animations) {
         animation.cancel();
       }
     };
@@ -229,6 +337,7 @@ function ClearRun({
 
   function skip(): void {
     if (!skipped && !skipGuardedRef.current) {
+      skippedRef.current = true;
       setSkipped(true);
       onSkip?.();
     }

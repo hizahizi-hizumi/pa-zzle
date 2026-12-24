@@ -20,15 +20,18 @@ export const campColors = {
   press: "rgb(67 55 31 / 0.17)",
   evening: "#ecdab8",
   "evening-light": "#e8873a",
-  nightfall: "#4d3b57",
+  nightfall: "#5c4a6a",
   twilight: "#c9d1e8",
-  night: "#141d45",
+  night: "#25398f",
   glow: "#ffb548",
   "lit-tent": "#ffb640",
   "lit-tent-shade": "#f28a26",
   lamp: "#fff0b0",
   rope: "#d9c79a",
 } as const;
+
+/** 灯りがそろった後の、盤面に重ねる夜の濃さ。 */
+export const FINAL_NIGHT_OPACITY = 0.66;
 
 export const campColorStyle = Object.fromEntries(
   Object.entries(campColors).map(([name, color]) => [`--camp-${name}`, color]),

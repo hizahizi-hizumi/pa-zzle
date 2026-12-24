@@ -8,6 +8,27 @@ import {
 export const DUSK_DELAY_MS = 200;
 /** 昼から夕焼けを通って夜になるまで。急に暗くならないよう、灯りがともり始めてもまだ暮れ続ける長さにする。 */
 export const DUSK_DURATION_MS = 1300;
+/** 昼のうちに演出を飛ばしたときに、夜まで暮れさせる時間。 */
+const SKIPPED_FULL_DUSK_DURATION_MS = 700;
+/** 夜になってから飛ばしたときに、残りの灯りをともす時間。 */
+const SKIPPED_MINIMUM_DURATION_MS = 200;
+
+/** 演出を飛ばしたときに、残りを移り変わらせる時間。どこで飛ばしても同じくらいの速さで暗くなるよう、残りの暮れに合わせる。 */
+export function getSkippedDuskDurationMs(duskRatio: number): number {
+  return Math.max(
+    SKIPPED_MINIMUM_DURATION_MS,
+    SKIPPED_FULL_DUSK_DURATION_MS * (1 - duskRatio),
+  );
+}
+
+/** 暮れ具合。昼が 0、夜が 1。 */
+export function getDuskRatio(elapsedMs: number): number {
+  return Math.min(
+    1,
+    Math.max(0, (elapsedMs - DUSK_DELAY_MS) / DUSK_DURATION_MS),
+  );
+}
+
 /** すっかり夜になる時刻。 */
 export const NIGHT_OFFSET_MS = DUSK_DELAY_MS + DUSK_DURATION_MS;
 /** 暮れていく間で、夕焼けになる所。 */

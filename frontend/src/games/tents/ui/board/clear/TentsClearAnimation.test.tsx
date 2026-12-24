@@ -7,6 +7,10 @@ import {
 } from "@testing-library/react";
 
 import {
+  getClearFinishOffsetMs,
+  getSkippedDuskDurationMs,
+} from "@/games/tents/ui/board/clear/clear-timing";
+import {
   _private,
   TentsClearAnimation,
 } from "@/games/tents/ui/board/clear/TentsClearAnimation";
@@ -18,6 +22,7 @@ afterEach(() => {
   Reflect.deleteProperty(Element.prototype, "animate");
   vi.useRealTimers();
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
 describe("TentsClearAnimation", () => {
@@ -130,7 +135,7 @@ describe("TentsClearAnimation", () => {
     ] as const;
 
     test.each(skipCases)(
-      "%s と、動きを止めて飛ばしたことを知らせ、最後の姿を見せてから完了を通知すること",
+      "%s と、動きを止めて飛ばしたことを知らせ、最後の姿まで移り変わらせてから完了を通知すること",
       (_, skip) => {
         passSkipGuard();
 
@@ -138,7 +143,7 @@ describe("TentsClearAnimation", () => {
         const canceledCount = cancel.mock.calls.length;
         const completedAtOnce = onComplete.mock.calls.length;
         act(() => {
-          vi.advanceTimersByTime(CLEAR_HOLD_MS);
+          vi.advanceTimersByTime(getSkippedDuskDurationMs(0) + CLEAR_HOLD_MS);
         });
 
         expect(canceledCount).toBe(1);
@@ -147,6 +152,43 @@ describe("TentsClearAnimation", () => {
         expect(onComplete).toHaveBeenCalledOnce();
       },
     );
+
+    test("今の見た目から移り変わる動きを当ててから、流れている動きを止めること", () => {
+      passSkipGuard();
+      const animate = vi.mocked(Element.prototype.animate);
+      animate.mockClear();
+
+      pressSkipButton();
+
+      const [startedAt = Number.NaN] = animate.mock.invocationCallOrder;
+      const [canceledAt = Number.NaN] = cancel.mock.invocationCallOrder;
+      expect(animate).toHaveBeenCalledOnce();
+      expect(startedAt).toBeLessThan(canceledAt);
+    });
+
+    test("終わり際に飛ばしても、飛ばさないより長く待たせないこと", () => {
+      passSkipGuard();
+      vi.spyOn(performance, "now").mockReturnValue(
+        performance.now() + getClearFinishOffsetMs(1) + 2_000,
+      );
+
+      pressSkipButton();
+      act(() => {
+        vi.advanceTimersByTime(0);
+      });
+
+      expect(onComplete).toHaveBeenCalledOnce();
+    });
+
+    test("飛ばした後に画面を離れたら、完了を通知しないこと", () => {
+      passSkipGuard();
+      pressSkipButton();
+
+      cleanup();
+      vi.advanceTimersByTime(getSkippedDuskDurationMs(0) + CLEAR_HOLD_MS);
+
+      expect(onComplete).not.toHaveBeenCalled();
+    });
 
     test("最後のテントを続けて押した分では、飛ばさないこと", () => {
       pressSkipButton();
@@ -159,7 +201,7 @@ describe("TentsClearAnimation", () => {
       pressSkipButton();
       pressSkipButton();
       act(() => {
-        vi.advanceTimersByTime(CLEAR_HOLD_MS);
+        vi.advanceTimersByTime(getSkippedDuskDurationMs(0) + CLEAR_HOLD_MS);
       });
 
       expect(onSkip).toHaveBeenCalledOnce();

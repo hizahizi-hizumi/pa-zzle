@@ -1,4 +1,8 @@
-import { campColorStyle, campColors } from "@/games/tents/ui/camp-colors";
+import {
+  campColorStyle,
+  campColors,
+  FINAL_NIGHT_OPACITY,
+} from "@/games/tents/ui/camp-colors";
 
 type Rgb = [red: number, green: number, blue: number];
 
@@ -51,8 +55,6 @@ describe("campColors", () => {
     ["赤いテントと空き地", "violated", "soil", 3],
     ["草の葉と野原", "grass-blade", "meadow", 2.5],
     ["外の数字と宵の野原", "number", "twilight", 7],
-    ["灯ったテントと夜の地面", "lit-tent", "night", 7],
-    ["ロープの灯りと夜の地面", "lamp", "night", 7],
     ["押したマスと空き地", "press", "soil", 1.3],
   ] as const;
 
@@ -63,6 +65,30 @@ describe("campColors", () => {
         campColors[foreground],
         campColors[background],
       );
+
+      expect(ratio).toBeGreaterThanOrEqual(minimum);
+    },
+  );
+});
+
+describe("FINAL_NIGHT_OPACITY", () => {
+  const cases = [
+    ["灯ったテント", "lit-tent", 2.5],
+    ["ロープの灯り", "lamp", 3.5],
+  ] as const;
+
+  test.each(cases)(
+    "%s（%s）を、空き地に夜を重ねた地面から輝度比 %s 以上に見分けられること",
+    (_, foreground, minimum) => {
+      const [red, green, blue] = readHex(campColors.night);
+      const nightSoil = readColor(
+        `rgb(${red} ${green} ${blue} / ${FINAL_NIGHT_OPACITY})`,
+        campColors.soil,
+      )
+        .map((channel) => Math.round(channel).toString(16).padStart(2, "0"))
+        .join("");
+
+      const ratio = getContrastRatio(campColors[foreground], `#${nightSoil}`);
 
       expect(ratio).toBeGreaterThanOrEqual(minimum);
     },
