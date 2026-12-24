@@ -7,10 +7,8 @@ import {
   within,
 } from "@testing-library/react";
 import { goalFigure } from "@/games/kotoba-ate/ui/KotobaAteHowToPlayDialog/example-definitions";
-import {
-  _private,
-  GoalPlayback,
-} from "@/games/kotoba-ate/ui/KotobaAteHowToPlayDialog/GoalPlayback";
+import { GoalPlayback } from "@/games/kotoba-ate/ui/KotobaAteHowToPlayDialog/GoalPlayback";
+import { _private } from "@/games/kotoba-ate/ui/KotobaAteHowToPlayDialog/GoalPlayback/GoalScene";
 import { playSound } from "@/lib/audio/sound-effects";
 import { prefersReducedMotion } from "@/lib/motion";
 
@@ -30,9 +28,11 @@ const totalStepMs = goalSteps.reduce(
   0,
 );
 const firstWordMs = goalSteps
-  .slice(0, 5)
+  .slice(0, goalSteps.findIndex(({ key }) => key.type === "submit") + 1)
   .reduce((total, { intervalMs }) => total + intervalMs, 0);
 const replyMs = 3_000;
+/** 1語目の返事が出そろい、2語目はまだ決定していない。 */
+const firstReplyMs = 2_000;
 const clearAnimationMs = 10_000;
 
 function countMarkedWords(): number {
@@ -115,6 +115,7 @@ describe("GoalPlayback", () => {
       Element.prototype.animate = keepAnimating;
       render(<GoalPlayback />);
       advance(firstWordMs);
+      advance(firstReplyMs);
       fireEvent.click(screen.getByLabelText("当てた姿まで飛ばす"));
     });
 
@@ -131,12 +132,18 @@ describe("GoalPlayback", () => {
       expect(getReplayButton().disabled).toBe(false);
     });
 
-    test("見せ直すと、最初の言葉だけの盤面に戻ること", () => {
+    test("見せ直すと、最初の言葉だけの盤面から、返事をまた1文字ずつ見せること", () => {
       fireEvent.click(getReplayButton());
+      const countAtStart = countMarkedWords();
+      advance(firstWordMs);
+      const countJustSubmitted = countMarkedWords();
+      advance(replyMs);
 
-      const count = countMarkedWords();
+      const countAfterReply = countMarkedWords();
 
-      expect(count).toBe(0);
+      expect(countAtStart).toBe(0);
+      expect(countJustSubmitted).toBe(0);
+      expect(countAfterReply).toBe(1);
     });
   });
 
