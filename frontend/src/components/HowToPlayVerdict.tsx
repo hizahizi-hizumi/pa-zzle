@@ -11,6 +11,8 @@ export type HowToPlayVerdictLabels = { allowed: string; disallowed: string };
 
 type HowToPlayVerdictProps = {
   verdict: HowToPlayVerdictState;
+  /** 判定の前提（答えなど）を、判定の上に添える。 */
+  lead?: string;
   labels: HowToPlayVerdictLabels;
   // 例が教えるルールとは別のルールに当たった理由。
   reason?: string;
@@ -24,6 +26,7 @@ const incompleteLabel = "途中";
 
 export function HowToPlayVerdict({
   verdict,
+  lead,
   labels,
   reason,
   ruleReason,
@@ -63,7 +66,7 @@ export function HowToPlayVerdict({
       }))}
     />
   );
-  return (
+  const judgement = (
     <span data-how-to-play-verdict className="flex flex-col items-center">
       {aside === undefined ? (
         line
@@ -87,6 +90,14 @@ export function HowToPlayVerdict({
           {below.text}
         </span>
       )}
+    </span>
+  );
+  return lead === undefined ? (
+    judgement
+  ) : (
+    <span className="flex flex-col items-center gap-2">
+      <span>{lead}</span>
+      {judgement}
     </span>
   );
 }

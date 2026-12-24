@@ -3,7 +3,7 @@ export type GameResultMetric = {
   recordMetricId?: string;
   value: string;
   comparison?: {
-    basis: "referenceTime" | "minimumMoves";
+    basis: "referenceTime" | "minimumMoves" | "targetCount";
     difference: number;
     display: string;
   };
