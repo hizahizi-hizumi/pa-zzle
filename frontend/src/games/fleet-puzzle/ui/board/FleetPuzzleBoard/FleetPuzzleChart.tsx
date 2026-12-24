@@ -10,12 +10,11 @@ import {
 } from "@/games/fleet-puzzle/ui/board/board-geometry";
 import {
   getClearStepOffsetMs,
-  getMistPassingMs,
-  planClear,
+  getMistClearOffsetMs,
+  getShipClearSteps,
 } from "@/games/fleet-puzzle/ui/board/clear/clear-steps";
 import { FleetPuzzleGivenLock } from "@/games/fleet-puzzle/ui/board/FleetPuzzleBoard/FleetPuzzleGivenLock";
 import { FleetPuzzleMist } from "@/games/fleet-puzzle/ui/board/FleetPuzzleBoard/FleetPuzzleMist";
-import { FleetPuzzleMistOpening } from "@/games/fleet-puzzle/ui/board/FleetPuzzleBoard/FleetPuzzleMistOpening";
 import { FleetPuzzleShipReveal } from "@/games/fleet-puzzle/ui/board/FleetPuzzleBoard/FleetPuzzleShipReveal";
 import { FleetPuzzleShipWave } from "@/games/fleet-puzzle/ui/board/FleetPuzzleBoard/FleetPuzzleShipWave";
 import { FleetPuzzleViolationMarks } from "@/games/fleet-puzzle/ui/board/FleetPuzzleBoard/FleetPuzzleViolationMarks";
@@ -108,8 +107,9 @@ export function FleetPuzzleChart({
       ),
   );
   const shipGroups = listShipGroups(view);
-  const clearPlan =
-    completion && planClear(size, completion.originCellIndex, shipGroups);
+  const shipClearSteps =
+    completion &&
+    getShipClearSteps(size, completion.originCellIndex, shipGroups);
   // 次の操作で崩れた船には、前の知らせの動きを重ねない。
   const decidedShips = completed
     ? []
@@ -164,31 +164,13 @@ export function FleetPuzzleChart({
             ) : null,
           )}
         </g>
-        {completion && clearPlan ? (
-          <>
-            <path
-              data-clear-part="mist"
-              d={[...mistCells]
-                .map((cellIndex) => getMistPath(size, mistCells, cellIndex))
-                .join("")}
-              className="fill-(--sea-mist) opacity-0"
-            />
-            <FleetPuzzleMistOpening
-              center={getCellCenter(size, completion.originCellIndex)}
-              frames={clearPlan.openingFrames}
-            />
+        {completed && (
+          <g data-clear-part="open-sea">
             {cells.map(({ ship }, cellIndex) =>
               ship === null && isOpenSeaGlint(size, cellIndex) ? (
                 <path
                   // biome-ignore lint/suspicious/noArrayIndexKey: マスの番号は盤面の中で変わらない。
                   key={cellIndex}
-                  data-clear-part="open-sea"
-                  data-clear-offset={getMistPassingMs(
-                    size,
-                    completion.originCellIndex,
-                    clearPlan.openingFrames,
-                    cellIndex,
-                  )}
                   d={getGlintPath(getCellCenter(size, cellIndex))}
                   className="stroke-(--sea-glint)"
                   strokeWidth={0.06}
@@ -196,7 +178,22 @@ export function FleetPuzzleChart({
                 />
               ) : null,
             )}
-          </>
+          </g>
+        )}
+        {completion ? (
+          [...mistCells].map((cellIndex) => (
+            <path
+              key={cellIndex}
+              data-clear-part="mist"
+              data-clear-offset={getMistClearOffsetMs(
+                size,
+                completion.originCellIndex,
+                cellIndex,
+              )}
+              d={getMistPath(size, mistCells, cellIndex)}
+              className="fill-(--sea-mist) opacity-0"
+            />
+          ))
         ) : (
           <FleetPuzzleMist view={view} />
         )}
@@ -248,7 +245,7 @@ export function FleetPuzzleChart({
         <FleetPuzzleViolationOutlines view={view} />
         {shipGroups.map(function renderShip(cellIndices, order) {
           const clearOffsetMs = getClearStepOffsetMs(
-            clearPlan?.shipSteps[order] ?? 0,
+            shipClearSteps?.[order] ?? 0,
           );
           return (
             <g key={cellIndices[0]}>
