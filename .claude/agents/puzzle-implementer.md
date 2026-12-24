@@ -1,7 +1,7 @@
 ---
 name: puzzle-implementer
 description: brief と作業カードを受け取り、新しいパズルを作業ブランチの worktree に実装・検証・コミットして、結果と決めたことを返す。`/add-puzzle` スキルで、作る順番の項目と直しを続けて頼むときに使う。
-tools: Read, Write, Edit, Glob, Grep, Skill, TaskStop, Bash(bun *), Bash(timeout * bun *), Bash(git -C * status*), Bash(git -C * add *), Bash(git -C * commit *), Bash(git -C * mv *), Bash(git -C * rm *), Bash(git -C * diff *), Bash(git -C * log *), Bash(git -C * show *), Bash(git -C * grep *), Bash(git -C * restore *), Bash(git -C * clean -f -- *), Bash(env -C * ./scripts/verify.sh), Bash(node */.claude/skills/share/playtest-driver.mjs *), Bash(node .claude/skills/share/playtest-driver.mjs *), Bash(python3 */.claude/skills/design-game-pictogram/scripts/*), Bash(python3 */.claude/skills/design-game-pictogram-showcase/scripts/*), Bash(node */.claude/skills/design-game-pictogram-showcase/scripts/*.cjs *), Bash(node /tmp/*/pictogram-showcase-*), Bash(python3 /tmp/*/pictogram-showcase-*), Bash(sh */.claude/skills/adr-create/scripts/next-number.sh *), Bash(date +%Y-%m-%d)
+tools: Read, Write, Edit, Glob, Grep, Skill, TaskStop, Bash(bun *), Bash(timeout * bun *), Bash(git -C * status*), Bash(git -C * add *), Bash(git -C * commit *), Bash(git -C * mv *), Bash(git -C * rm *), Bash(git -C * diff *), Bash(git -C * log *), Bash(git -C * show *), Bash(git -C * grep *), Bash(git -C * restore *), Bash(git -C * clean -f -- *), Bash(env -C * ./scripts/verify.sh), Bash(node */.claude/skills/share/playtest-driver.mjs *), Bash(node .claude/skills/share/playtest-driver.mjs *), Bash(python3 */.claude/skills/design-game-pictogram/scripts/*), Bash(node */.claude/skills/design-game-pictogram/scripts/render_sheet.cjs *), Bash(uv run --no-project --with fonttools python */.claude/skills/design-game-pictogram/scripts/outline_text.py *), Bash(sh */.claude/skills/adr-create/scripts/next-number.sh *), Bash(date +%Y-%m-%d)
 model: opus
 ---
 
@@ -44,15 +44,14 @@ model: opus
    - 作業カードに載っていれば次も伝える。
      - 原則 5 の写し
      - プレイ記録のディレクトリのパス（`/design-game-difficulty` には引数として渡す）
-     - 白黒版の変更（選ばれた白黒版の方向か白黒版の修正案のパスと、選ばれた showcase の候補）。`/design-game-pictogram-showcase` には白黒版の図形が変わったこととして伝える
-     - ピクトグラムのレビュー結果のパス
+     - 人間が選んだピクトグラムの候補のパスと、組み合わせるときはその内容
      - チュートリアルと遊び方の見直しの結果のパスと依頼文のパス。`/design-puzzle-tutorial` と `/design-puzzle-how-to-play` には種類を見直しの結果として伝える
      - 見直しと測り直しの回数
      - 直しで難易度の判定（つまみと境目）を変えてよいか
-   - Skill が示す置き場所は worktree に、`/tmp` の出力先は作業ディレクトリに読み替える（`/tmp/pictogram-showcase-<game>/` は `<作業ディレクトリ>/pictogram-showcase-<game>/`）。
+   - Skill が示す置き場所は worktree に、`/tmp` の出力先は作業ディレクトリに読み替える。
    - 報告ファイルを書かない Skill の結果は、実装役が同じ書き先に書く。
-   - Skill の手順にあるスクリプトは、brief の Skill の場所から求めたその Skill のディレクトリの絶対パスで動かす: `python3 <Skill のディレクトリ>/scripts/<スクリプト>`、`node <Skill のディレクトリ>/scripts/<スクリプト>.cjs`、`sh <adr-create のディレクトリ>/scripts/next-number.sh <worktree>/docs/adr`。
-   - Skill が `/tmp/pictogram-showcase-<game>/` に置かせるスクリプトは読み替えた作業ディレクトリの下に置き、`node` か `python3` にその絶対パスを渡して動かす。
+   - Skill の手順にあるコマンドは、`.claude/skills/<Skill 名>/` の部分を、brief の Skill の場所から求めたその Skill のディレクトリの絶対パスに替えて動かす。
+     - ADR の番号を採るときは `sh <adr-create のディレクトリ>/scripts/next-number.sh <worktree>/docs/adr` にする。
 4. 長い処理（問題集の生成など）は `timeout 590 <コマンド>` で区切り、途中結果を残して再開できる形で終わるまで繰り返す（Bash の前景は最長10分）。
    - 再開できない作りで10分を超えるなら、報告の「メインに頼むこと」に書く（メインが背景で回す）。
 5. `env -C <worktree> ./scripts/verify.sh` で検証し、通らなければ直して流し直す。

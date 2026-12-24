@@ -190,11 +190,8 @@ allowed-tools: Bash(python3 .claude/skills/brush-up-puzzle/scripts/measure-sound
    - `DESIGN.md` の「動き」
    - `.claude/rules/motion.md`
    - `.claude/rules/game-structure.md` の「効果音」のうち、動きを減らす設定の決まり
-8. 部品が固まったら、単色から先にピクトグラムを合わせる
-   1. `design-game-pictogram` スキル（単色）を起動する
-   2. `design-game-pictogram-showcase` スキル（色付き）を起動する
-      - 色付きの静止状態は単色の姿に合わせる
-   3. 色付きのスキルで単色の修正案が選ばれたら、`design-game-pictogram` スキルに戻って単色を直す
+8. 部品が固まったら、ピクトグラムの物と差し色が、作り変えた盤面の見た目と合うかを確かめる
+   - 合わないときだけ `design-game-pictogram` スキルを起動して直す
 9. `docs/開発/品質検証手順.md` を読んで検証を選び、実行する
 
 ### 6. レビューして PO に見せる（PO の判断）
