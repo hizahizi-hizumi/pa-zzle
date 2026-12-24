@@ -201,15 +201,15 @@ describe("TouchableExample", () => {
     ] as const)("%s なぞって戻った後の場合", (_direction, there) => {
       beforeEach(() => trace([0.5, 1.5], there, [0.5, 1.5]));
 
-      test("首飾りにせず、触る前と同じに見せること", () => {
+      test("星座の姿にせず、触る前と同じに見せること", () => {
         const shown = {
-          necklace: hasPart("[data-necklace-thread]"),
+          constellation: hasPart("[data-constellation]"),
           verdict: getVerdict(),
           resetDisabled: getResetButton().disabled,
         };
 
         expect(shown).toEqual({
-          necklace: false,
+          constellation: false,
           verdict: "できる",
           resetDisabled: true,
         });
@@ -230,27 +230,19 @@ describe("TouchableExample", () => {
       expect(hasPart("[data-branching]")).toBe(true);
     });
 
-    test("糸の無い境目を押すと、首飾りにせず×を付けること", () => {
+    test("糸の無い境目を押すと、星座の姿にせず×を付けること", () => {
       press(1, 1.5);
 
       expect(hasPart("[data-cross]")).toBe(true);
-      expect(hasPart("[data-necklace-thread]")).toBe(false);
+      expect(hasPart("[data-constellation]")).toBe(false);
       expect(getResetButton().disabled).toBe(false);
     });
-  });
-
-  test("最初から残っている糸を、揺らさずに見せること", () => {
-    renderExample(leftoverRuleExample, "loop");
-
-    const loose = document.querySelector("[data-loose]")!;
-
-    expect(loose.classList.contains("pearl-loop-loose-thread")).toBe(false);
   });
 
   describe("合っている真珠のある例の場合", () => {
     beforeEach(() => renderExample(blackRuleExamples[0]!, "pearl"));
 
-    test("真珠のとなりから枝を出すと、判定と真珠の印を一緒に替えること", () => {
+    test("真珠のとなりから枝を出すと、判定と真珠の縁取りを一緒に替えること", () => {
       trace([1.5, 0.5], [1.5, 1.5]);
 
       const shown = [
@@ -268,7 +260,7 @@ describe("TouchableExample", () => {
     ["枝分かれを消す", branchRuleExamples[1]!, [1, 1.5], "できる"],
     ["真珠を残した輪を切る", loopRuleExamples[1]!, [1, 2.5], "途中"],
   ] as const)(
-    "%s と、判定と赤い印を一緒に替えること",
+    "%s と、判定と赤い所を一緒に替えること",
     (_, example, [x, y], verdict) => {
       renderExample(example, "loop");
       const violated = "[data-branching], [data-violated]";
@@ -335,12 +327,12 @@ describe("TouchableExample", () => {
       vi.useRealTimers();
     });
 
-    test("できるに替えて首飾りを見せ、クリア音は鳴らさないこと", () => {
+    test("できるに替えて星座の姿を見せ、クリア音は鳴らさないこと", () => {
       act(() => vi.runAllTimers());
 
-      const gathered = hasPart("[data-necklace-thread]");
+      const finished = hasPart("[data-constellation]");
 
-      expect(gathered).toBe(true);
+      expect(finished).toBe(true);
       expect(getVerdict()).toBe("できる");
       expect(listPlayedNames()).toEqual(["emptied"]);
     });

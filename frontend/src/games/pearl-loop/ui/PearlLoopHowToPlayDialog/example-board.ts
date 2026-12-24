@@ -4,7 +4,6 @@ import {
   type PearlLoopPearlBreach,
 } from "@/games/pearl-loop/puzzle/pearls";
 import {
-  findPearlLoopFinishedLoop,
   inspectPearlLoopBoard,
   isPearlLoopSolved,
   type PearlLoopBoardStatus,
@@ -23,8 +22,6 @@ import type {
 export type PearlLoopExampleBoard = {
   definition: PearlLoopHowToPlayExample;
   session: PearlLoopSession;
-  /** 最初から輪の外に残っている糸は、触って残し直すまで揺らさずに見せる。 */
-  looseThreadAtRest: boolean;
 };
 
 export type PearlLoopExampleJudgement = {
@@ -53,11 +50,10 @@ export function createPearlLoopExampleBoard(
       ...createPearlLoopSession({ board: definition.board }, 0),
       puzzleState: definition.edgeStates,
     },
-    looseThreadAtRest: true,
   };
 }
 
-/** 輪ができた姿から始まる例は、輪を戻しても首飾りにせず、続けて触れるままにする。 */
+/** 輪ができた姿から始まる例は、輪を戻しても星座の姿にせず、続けて触れるままにする。 */
 function keepSolvedStartPlaying(
   { board, edgeStates }: PearlLoopHowToPlayExample,
   session: PearlLoopSession,
@@ -75,13 +71,7 @@ export function operatePearlLoopExample(
     example.definition,
     operate(example.session),
   );
-  const next = { ...example, session };
-  return {
-    ...next,
-    looseThreadAtRest:
-      example.looseThreadAtRest &&
-      findPearlLoopFinishedLoop(getPearlLoopExampleStatus(next)) !== null,
-  };
+  return { ...example, session };
 }
 
 /** 輪が戻ってなぞりが終わっても、指を離すまでは、そのマスから引き続ける。 */

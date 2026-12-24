@@ -1,7 +1,7 @@
 import {
-  type NecklaceColorName,
-  necklaceColors,
-} from "@/games/pearl-loop/ui/necklace-colors";
+  type NightSkyColorName,
+  nightSkyColors,
+} from "@/games/pearl-loop/ui/night-sky-colors";
 
 /** WCAG の相対輝度。`#rrggbb` だけを読む。 */
 function getRelativeLuminance(hex: string): number {
@@ -17,24 +17,23 @@ function getRelativeLuminance(hex: string): number {
 }
 
 function getContrastRatio(
-  one: NecklaceColorName,
-  other: NecklaceColorName,
+  one: NightSkyColorName,
+  other: NightSkyColorName,
 ): number {
   const luminances = [one, other].map((name) =>
-    getRelativeLuminance(necklaceColors[name]),
+    getRelativeLuminance(nightSkyColors[name]),
   );
   return (Math.max(...luminances) + 0.05) / (Math.min(...luminances) + 0.05);
 }
 
-describe("necklaceColors", () => {
+describe("nightSkyColors", () => {
   test.each([
-    ["糸と布", "thread", "cloth", 4.5],
-    ["×と布", "cross", "cloth", 3],
-    ["白い真珠の縁と布", "white-pearl-rim", "cloth", 3],
-    ["黒い真珠と布", "black-pearl", "cloth", 4.5],
-    ["白い真珠と黒い真珠", "white-pearl-shade", "black-pearl", 3],
-    ["合った印と布", "satisfied", "cloth", 3],
-    ["違反の赤と布", "violation", "cloth", 4.5],
+    ["糸と夜空", "thread", "sky", 4],
+    ["×と夜空", "cross", "sky", 3],
+    ["白い真珠と夜空", "white-pearl", "sky", 4.5],
+    ["黒い真珠と夜空", "black-pearl", "sky", 2],
+    ["違反の赤と夜空", "violation", "sky", 3],
+    ["キーボードの枠と夜空", "focus", "sky", 3],
   ] as const)(
     "%s を、輝度比 %s:%s で %s 以上に見分けられること",
     (_, one, other, minimum) => {

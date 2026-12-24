@@ -52,10 +52,10 @@ export function ExampleBoard({ touchable }: ExampleBoardProps) {
           <HowToPlayPressHint
             frame="edge"
             pointer="outside-corner"
-            ground="light"
+            ground="dark"
           />
         ) : (
-          <HowToPlayTraceHint ground="light" />
+          <HowToPlayTraceHint ground="dark" />
         )}
       </span>
     );
@@ -74,7 +74,6 @@ export function ExampleBoard({ touchable }: ExampleBoardProps) {
           status={getPearlLoopExampleStatus(example)}
           stage={stage}
           erasingEdges={listPearlLoopErasingEdges(example.session)}
-          animatesLooseThread={!example.looseThreadAtRest}
           interactionDisabled={stage !== "playing"}
           onTapEdge={touchable.tapEdge}
           onCycleEdge={touchable.cycleEdge}

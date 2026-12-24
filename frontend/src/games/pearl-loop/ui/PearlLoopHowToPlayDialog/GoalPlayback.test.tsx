@@ -26,8 +26,8 @@ function getFigure(): HTMLElement {
   return screen.getByRole("img", { name: "ゴールの盤面" });
 }
 
-function hasNecklace(): boolean {
-  return getFigure().querySelector("[data-necklace-thread]") !== null;
+function hasConstellation(): boolean {
+  return getFigure().querySelector("[data-constellation]") !== null;
 }
 
 /** 開いた糸はマスを1つずつ、閉じた輪は始めのマスを数えずに並べるので、本数へ直して返す。 */
@@ -51,7 +51,7 @@ function getReplayButton(): HTMLButtonElement {
 
 /** 読み上げ対象外なので role ではなくラベルで検索する。 */
 function querySkipTarget(): HTMLElement | null {
-  return screen.queryByLabelText("首飾りができた姿まで飛ばす");
+  return screen.queryByLabelText("星座ができた姿まで飛ばす");
 }
 
 function advance(ms: number): void {
@@ -92,23 +92,23 @@ describe("GoalPlayback", () => {
       expect(counts).toEqual([1, 2]);
     });
 
-    test("引き終えると、首飾りの姿にし、見せ直すボタンだけを残すこと", () => {
+    test("引き終えると、星座の姿にし、見せ直すボタンだけを残すこと", () => {
       advance(GOAL_START_HOLD_MS + goalThreadCount * GOAL_THREAD_INTERVAL_MS);
-      const gathering = hasNecklace();
+      const finished = hasConstellation();
       advance(CLEAR_ANIMATION_MS);
 
-      expect(gathering).toBe(true);
-      expect(hasNecklace()).toBe(true);
+      expect(finished).toBe(true);
+      expect(hasConstellation()).toBe(true);
       expect(getReplayButton().disabled).toBe(false);
       expect(querySkipTarget()).toBeNull();
     });
 
-    test("途中で飛ばすと、首飾りができた姿を見せ、続きを引かないこと", () => {
+    test("途中で飛ばすと、星座ができた姿を見せ、続きを引かないこと", () => {
       advance(GOAL_START_HOLD_MS);
       fireEvent.click(querySkipTarget() as HTMLElement);
       advance(GOAL_THREAD_INTERVAL_MS);
 
-      expect(hasNecklace()).toBe(true);
+      expect(hasConstellation()).toBe(true);
       expect(querySkipTarget()).toBeNull();
     });
 
@@ -119,7 +119,7 @@ describe("GoalPlayback", () => {
       advance(GOAL_START_HOLD_MS);
 
       expect(restarted).toBe(0);
-      expect(hasNecklace()).toBe(false);
+      expect(hasConstellation()).toBe(false);
       expect(countDrawnThreads()).toBe(1);
       expect(getReplayButton().disabled).toBe(true);
     });
@@ -131,7 +131,7 @@ describe("GoalPlayback", () => {
 
     const shown = [0, GOAL_START_HOLD_MS, CLEAR_ANIMATION_MS].map((ms) => {
       advance(ms);
-      return hasNecklace() ? "necklace" : countDrawnThreads();
+      return hasConstellation() ? "constellation" : countDrawnThreads();
     });
 
     expect(shown).toEqual([0, goalThreadCount, goalThreadCount]);

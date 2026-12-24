@@ -82,7 +82,7 @@ const stageByPhase = {
   intro: "playing",
   playing: "playing",
   solved: "clearing",
-  completed: "necklace",
+  completed: "constellation",
 } as const satisfies Record<TutorialPhase, PearlLoopBoardStage>;
 
 const gameProgressByPhase = {
@@ -233,6 +233,7 @@ export function PearlLoopTutorial({
   }
 
   function renderCue(cue: PearlLoopTutorialCellCue) {
+    // 暗い地のための印は縁が黒く、黒い真珠と紛れるので、白い縁の印を使う。
     return cue.kind === "mark" ? (
       <TutorialCue kind="mark" recallId={recallId} ground="light" />
     ) : (
@@ -274,7 +275,7 @@ export function PearlLoopTutorial({
         edge,
         <TutorialCue
           key={edge}
-          // 指を添えると、糸の横の枝分かれの赤い丸や真珠の赤い輪を隠す。
+          // 指を添えると、糸の横の枝分かれの赤い点や真珠の赤い縁取りを隠す。
           kind="mark"
           recallId={recallId}
           ground="light"
@@ -348,7 +349,8 @@ export function PearlLoopTutorial({
       open={open}
       title={PEARL_LOOP_DISPLAY_NAME}
       pictogramSvg={pictogramSvg}
-      background={<PearlLoopGround />}
+      background={<PearlLoopGround hasTextBelowBoard />}
+      groundTone="dark"
       intro={pearlLoopTutorial.intro}
       recap={pearlLoopTutorial.rules.map(({ label }) => label)}
       message={getMessage()}
