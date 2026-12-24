@@ -1,11 +1,12 @@
 import type { KotobaAteProblem } from "@/games/kotoba-ate/problem/problem";
+import { createKotobaAteDraft } from "@/games/kotoba-ate/puzzle/draft";
 import { kotobaAteKanaList } from "@/games/kotoba-ate/puzzle/kana";
 import { KOTOBA_ATE_GUESS_LIMIT } from "@/games/kotoba-ate/puzzle/rules";
 import { KOTOBA_ATE_WORD_LENGTH } from "@/games/kotoba-ate/puzzle/word";
 import {
-  appendKotobaAteSessionKana,
   canInputKotobaAteSession,
-  changeLastKotobaAteSessionKanaForm,
+  changeKotobaAteSessionKanaForm,
+  chooseKotobaAteSessionSlot,
   clearKotobaAteSessionDraft,
   createKotobaAteSession,
   eraseKotobaAteSessionKana,
@@ -13,6 +14,7 @@ import {
   getKotobaAteSessionResult,
   isKotobaAteSessionExhausted,
   type KotobaAteSession,
+  placeKotobaAteSessionKana,
   submitKotobaAteSessionDraft,
 } from "@/games/kotoba-ate/session/session";
 
@@ -32,6 +34,13 @@ const startedAt = 1_000;
 const submittedAt = 61_000;
 const startedSession = createKotobaAteSession(problem, startedAt);
 
+function draftWord(session: KotobaAteSession, word: string): KotobaAteSession {
+  return {
+    ...session,
+    puzzleState: { ...session.puzzleState, draft: createKotobaAteDraft(word) },
+  };
+}
+
 function submitWords(
   session: KotobaAteSession,
   words: readonly string[],
@@ -39,7 +48,7 @@ function submitWords(
   return words.reduce(
     (current, word) =>
       submitKotobaAteSessionDraft(
-        appendKotobaAteSessionKana(current, word),
+        draftWord(current, word),
         acceptedWords,
         submittedAt,
       ).session,
@@ -52,7 +61,7 @@ const clearedSession = submitWords(startedSession, [
   problem.answer,
 ]);
 const exhaustedSession = submitWords(startedSession, wrongWords);
-const draftedSession = appendKotobaAteSessionKana(startedSession, "かは");
+const draftedSession = draftWord(startedSession, "かは");
 const endedSessions = [
   ["クリアした", clearedSession],
   ["使い切った", exhaustedSession],
@@ -72,10 +81,7 @@ describe("createKotobaAteSession", () => {
 
 describe("submitKotobaAteSessionDraft", () => {
   describe("答えと違う言葉の場合", () => {
-    const wrongSession = appendKotobaAteSessionKana(
-      startedSession,
-      wrongWords[0]!,
-    );
+    const wrongSession = draftWord(startedSession, wrongWords[0]!);
 
     test("回数を1つ使ってプレイを続けること", () => {
       const submission = submitKotobaAteSessionDraft(
@@ -88,7 +94,10 @@ describe("submitKotobaAteSessionDraft", () => {
         rejection: null,
         session: {
           status: "playing",
-          puzzleState: { guesses: [wrongWords[0]], draft: "" },
+          puzzleState: {
+            guesses: [wrongWords[0]],
+            draft: createKotobaAteDraft(),
+          },
           exhaustedAt: null,
         },
       });
@@ -108,7 +117,7 @@ describe("submitKotobaAteSessionDraft", () => {
 
   test("答えを入れるとクリアし、その時刻を残すこと", () => {
     const { session } = submitKotobaAteSessionDraft(
-      appendKotobaAteSessionKana(startedSession, problem.answer),
+      draftWord(startedSession, problem.answer),
       acceptedWords,
       submittedAt,
     );
@@ -125,7 +134,7 @@ describe("submitKotobaAteSessionDraft", () => {
 
     test("外すと、プレイ中のまま使い切った時刻を残すこと", () => {
       const { session } = submitKotobaAteSessionDraft(
-        appendKotobaAteSessionKana(lastSession, wrongWords.at(-1)!),
+        draftWord(lastSession, wrongWords.at(-1)!),
         acceptedWords,
         submittedAt,
       );
@@ -173,67 +182,49 @@ describe("canInputKotobaAteSession", () => {
   });
 });
 
-describe("appendKotobaAteSessionKana", () => {
-  test("入力中の言葉の後ろに足すこと", () => {
-    const session = appendKotobaAteSessionKana(draftedSession, "ん");
+describe("入力中の言葉を変える操作", () => {
+  const edits = [
+    [
+      "文字を置く",
+      (session: KotobaAteSession) =>
+        placeKotobaAteSessionKana(session, "ん", "key"),
+      "かはん",
+    ],
+    ["文字を消す", eraseKotobaAteSessionKana, "か"],
+    ["言葉を空にする", clearKotobaAteSessionDraft, ""],
+    ["文字の形を変える", changeKotobaAteSessionKanaForm, "かば"],
+  ] as const;
 
-    expect(session.puzzleState.draft).toBe("かはん");
-  });
+  test.each(edits)(
+    "%s操作を、入力中の言葉に当てること",
+    (_, edit, expected) => {
+      const session = edit(draftedSession);
 
-  test.each(endedSessions)("%s後は足さないこと", (_, ended) => {
-    const session = appendKotobaAteSessionKana(ended, "ん");
+      expect(session.puzzleState.draft.placed.join("")).toBe(expected);
+    },
+  );
 
-    expect(session).toBe(ended);
-  });
-});
+  test("選んだ場所を残すこと", () => {
+    const session = chooseKotobaAteSessionSlot(draftedSession, 3);
 
-describe("eraseKotobaAteSessionKana", () => {
-  test("最後の文字を消すこと", () => {
-    const session = eraseKotobaAteSessionKana(draftedSession);
-
-    expect(session.puzzleState.draft).toBe("か");
-  });
-
-  describe("消す文字が無い場合", () => {
-    test("同じ session を返すこと", () => {
-      const session = eraseKotobaAteSessionKana(startedSession);
-
-      expect(session).toBe(startedSession);
+    expect(session.puzzleState.draft.selection).toEqual({
+      index: 3,
+      origin: "chosen",
     });
   });
 
-  test.each(endedSessions)("%s後は消さないこと", (_, ended) => {
-    const session = eraseKotobaAteSessionKana(ended);
+  test("消す文字が無ければ、同じ session を返すこと", () => {
+    const session = eraseKotobaAteSessionKana(startedSession);
 
-    expect(session).toBe(ended);
-  });
-});
-
-describe("clearKotobaAteSessionDraft", () => {
-  test("入力中の言葉だけを空にすること", () => {
-    const session = clearKotobaAteSessionDraft(draftedSession);
-
-    expect(session).toEqual(startedSession);
+    expect(session).toBe(startedSession);
   });
 
-  test.each(endedSessions)("%s後は空にしないこと", (_, ended) => {
-    const session = clearKotobaAteSessionDraft(ended);
+  describe.each(endedSessions)("%s後の場合", (_, ended) => {
+    test.each(edits)("%s操作を受け付けないこと", (_name, edit) => {
+      const session = edit(ended);
 
-    expect(session).toBe(ended);
-  });
-});
-
-describe("changeLastKotobaAteSessionKanaForm", () => {
-  test("最後の文字を次の形に変えること", () => {
-    const session = changeLastKotobaAteSessionKanaForm(draftedSession);
-
-    expect(session.puzzleState.draft).toBe("かば");
-  });
-
-  test.each(endedSessions)("%s後は変えないこと", (_, ended) => {
-    const session = changeLastKotobaAteSessionKanaForm(ended);
-
-    expect(session).toBe(ended);
+      expect(session).toBe(ended);
+    });
   });
 });
 

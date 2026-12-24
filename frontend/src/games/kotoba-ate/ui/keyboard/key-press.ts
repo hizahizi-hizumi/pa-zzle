@@ -12,7 +12,8 @@ import { isInsideElement } from "@/components/touch-tap";
 export type KeyPressHandlers = {
   onPointerDown: (event: ReactPointerEvent<HTMLElement>) => void;
   onPointerUp?: (event: ReactPointerEvent<HTMLElement>) => void;
-  onPointerCancel?: () => void;
+  onPointerCancel?: (event: ReactPointerEvent<HTMLElement>) => void;
+  onLostPointerCapture?: (event: ReactPointerEvent<HTMLElement>) => void;
   onMouseDown: (event: ReactMouseEvent<HTMLElement>) => void;
   onClick: (event: ReactMouseEvent<HTMLElement>) => void;
 };
@@ -90,12 +91,18 @@ export type KeyPressTiming = "touch" | "release";
 const REPEAT_START_MS = 400;
 const REPEAT_INTERVAL_MS = 90;
 
-// 押し続けると、続けて押したことにする。
+// 押し続けると、続けて押したことにする。離した知らせはキーが外れると届かないので、押している間だけ画面にある部品の中で使う。
 export function useRepeatingHandlers(
   onPress: () => void,
   pressTiming: KeyPressTiming,
+  disabled: boolean,
 ): KeyPressHandlers {
-  const [held, setHeld] = useState(false);
+  const [heldPointerId, setHeldPointerId] = useState<number | null>(null);
+  const held = heldPointerId !== null;
+  // 押せるように戻っても、前から触れている指では続きを押さない。
+  if (held && disabled) {
+    setHeldPointerId(null);
+  }
   const pressedRef = useRef(false);
   const repeatPress = useEffectEvent(function press() {
     pressedRef.current = true;
@@ -113,11 +120,17 @@ export function useRepeatingHandlers(
     return () => window.clearTimeout(timer);
   }, [held]);
 
+  function stop(event: ReactPointerEvent<HTMLElement>) {
+    if (event.pointerId === heldPointerId) {
+      setHeldPointerId(null);
+    }
+  }
+
   return {
     onPointerDown(event) {
       if (isPressingButton(event)) {
         event.currentTarget.setPointerCapture?.(event.pointerId);
-        setHeld(true);
+        setHeldPointerId(event.pointerId);
         pressedRef.current = pressTiming === "touch";
         if (pressTiming === "touch") {
           onPress();
@@ -125,14 +138,17 @@ export function useRepeatingHandlers(
       }
     },
     onPointerUp(event) {
-      if (held && !pressedRef.current && isReleasedInside(event)) {
+      if (
+        event.pointerId === heldPointerId &&
+        !pressedRef.current &&
+        isReleasedInside(event)
+      ) {
         onPress();
       }
-      setHeld(false);
+      stop(event);
     },
-    onPointerCancel() {
-      setHeld(false);
-    },
+    onPointerCancel: stop,
+    onLostPointerCapture: stop,
     onMouseDown: keepFocus,
     onClick: createKeyboardClickHandler(onPress),
   };

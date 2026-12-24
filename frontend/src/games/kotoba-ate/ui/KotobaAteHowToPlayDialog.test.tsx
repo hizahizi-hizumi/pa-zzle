@@ -162,13 +162,13 @@ describe("広い画面で開いた場合", () => {
     });
   });
 
-  test("言葉の入れ方と色の付き方を、五十音のキーに合う文で説明すること", () => {
+  test("言葉の入れ方と結果の出方を、五十音のキーに合う文で説明すること", () => {
     const [rowExplained, explained] = listTypingHeadings();
     const text = document.body.textContent;
 
     expect(rowExplained).toBeNull();
     expect(explained).not.toBeNull();
-    expect(text).toContain("「た」や「こ」の下に小さく出て色が付きます。");
+    expect(text).toContain("「た」や「こ」の下に小さく出ます。");
     expect(text).not.toContain("上の段");
   });
 });

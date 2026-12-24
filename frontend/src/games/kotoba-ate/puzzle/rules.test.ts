@@ -1,3 +1,4 @@
+import { createKotobaAteDraft } from "@/games/kotoba-ate/puzzle/draft";
 import { kotobaAteKanaList } from "@/games/kotoba-ate/puzzle/kana";
 import {
   collectKotobaAteKanaMarks,
@@ -7,8 +8,11 @@ import {
   isReplaceableKotobaAteDraftRejection,
   KOTOBA_ATE_GUESS_LIMIT,
   type KotobaAteMark,
+  listKotobaAteKnownKana,
   listKotobaAteMarkedWords,
+  listKotobaAteUnlocatedKana,
   markKotobaAteWord,
+  readKotobaAteDraftWord,
 } from "@/games/kotoba-ate/puzzle/rules";
 import { KOTOBA_ATE_WORD_LENGTH } from "@/games/kotoba-ate/puzzle/word";
 import {
@@ -115,7 +119,7 @@ describe("listKotobaAteMarkedWords", () => {
   test("最初の1語から順に、入れた言葉へ印を付けること", () => {
     const markedWords = listKotobaAteMarkedWords(
       { opener: "かき", answer: "きく" },
-      { guesses: ["きか"], draft: "く" },
+      { guesses: ["きか"] },
     );
 
     expect(markedWords).toEqual([
@@ -140,6 +144,55 @@ describe("collectKotobaAteKanaMarks", () => {
   });
 });
 
+describe("listKotobaAteKnownKana", () => {
+  test("どの言葉で分かった文字も、分かった場所に返すこと", () => {
+    const knownKana = listKotobaAteKnownKana(
+      listKotobaAteMarkedWords(
+        { opener: "にんめい", answer: "きんにく" },
+        { guesses: ["きんかい"] },
+      ),
+    );
+
+    expect(knownKana).toEqual(["き", "ん", null, null]);
+  });
+});
+
+describe("listKotobaAteUnlocatedKana", () => {
+  test.each([
+    ["場所が違う文字", "きんにく", ["にんめい"], ["に"]],
+    [
+      "後の言葉で場所が分かった文字は除く",
+      "きんにく",
+      ["にんめい", "かんにん"],
+      [],
+    ],
+    ["2つ入っていると分かった文字", "かたかな", ["あかいか"], ["か", "か"]],
+    ["2つのうち1つの場所が分かった文字", "かたかな", ["かあいか"], ["か"]],
+  ])("%s を、分かった数だけ返すこと", (_, answer, words, expected) => {
+    const unlocated = listKotobaAteUnlocatedKana(
+      words.map((word) => ({ word, marks: markKotobaAteWord(word, answer) })),
+    );
+
+    expect(unlocated).toEqual(expected);
+  });
+});
+
+describe("readKotobaAteDraftWord", () => {
+  const words = { opener: "ひんめい", answer: "きんにく" };
+
+  test.each([
+    ["分かった文字を補ってそろう", "きんにく", "きんにく"],
+    ["空いた場所のある", "き", null],
+  ])("%s言葉を読むこと", (_, draft, expected) => {
+    const word = readKotobaAteDraftWord(words, {
+      guesses: [],
+      draft: createKotobaAteDraft(draft),
+    });
+
+    expect(word).toBe(expected);
+  });
+});
+
 const words = { opener: repeatKana("あ"), answer: repeatKana("か") };
 const wrongGuesses = kotobaAteKanaList
   .map(repeatKana)
@@ -154,7 +207,7 @@ describe("isKotobaAteSolved", () => {
     ["最後の1回で外した", missedGuesses, false],
     ["最後の1回で当てた", solvedGuesses, true],
   ])("%s盤面を見分けること", (_, guesses, expected) => {
-    const solved = isKotobaAteSolved(words, { guesses, draft: "" });
+    const solved = isKotobaAteSolved(words, { guesses });
 
     expect(solved).toBe(expected);
   });
@@ -166,7 +219,7 @@ describe("isKotobaAteExhausted", () => {
     ["最後の1回で外した", missedGuesses, true],
     ["最後の1回で当てた", solvedGuesses, false],
   ])("%s盤面を見分けること", (_, guesses, expected) => {
-    const exhausted = isKotobaAteExhausted(words, { guesses, draft: "" });
+    const exhausted = isKotobaAteExhausted(words, { guesses });
 
     expect(exhausted).toBe(expected);
   });
@@ -185,7 +238,7 @@ describe("findKotobaAteDraftRejection", () => {
   ])("%s を見分けること", (_, draft, expected) => {
     const rejection = findKotobaAteDraftRejection(
       words,
-      { guesses, draft },
+      { guesses, draft: createKotobaAteDraft(draft) },
       acceptedWords,
     );
 

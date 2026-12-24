@@ -30,7 +30,6 @@ import { completePlayClearAnimation } from "@/games/play";
 export type TouchableExampleControl = {
   state: KotobaAteDraftInputState;
   markedWords: readonly KotobaAteMarkedWord[];
-  shownWords: readonly KotobaAteMarkedWord[];
   input: KotobaAteDraftInput;
   rowSelection: KotobaAteRowSelection;
   completeClearAnimation: () => void;
@@ -95,17 +94,9 @@ export function useTouchableExample(
     [problem, puzzleState],
   );
 
-  // 例に出していない言葉の色を、キーに付けない。
-  const { firstRowIndex } = example.rows;
-  const shownWords = useMemo(
-    () => markedWords.slice(firstRowIndex),
-    [markedWords, firstRowIndex],
-  );
-
   return {
     state,
     markedWords,
-    shownWords,
     input,
     rowSelection: { selectedRowIndex, onSelectRow: selectRow },
     completeClearAnimation,

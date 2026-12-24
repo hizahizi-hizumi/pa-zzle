@@ -1,9 +1,13 @@
+import {
+  type KotobaAteSlots,
+  kotobaAteSlotIndexes,
+  readKotobaAteDraftSlots,
+} from "@/games/kotoba-ate/puzzle/draft";
 import type { KotobaAteKana } from "@/games/kotoba-ate/puzzle/kana";
 import type { KotobaAteState } from "@/games/kotoba-ate/puzzle/state";
-import {
-  KOTOBA_ATE_WORD_LENGTH,
-  type KotobaAteAcceptedWords,
-  type KotobaAteWord,
+import type {
+  KotobaAteAcceptedWords,
+  KotobaAteWord,
 } from "@/games/kotoba-ate/puzzle/word";
 
 export const KOTOBA_ATE_GUESS_LIMIT = 6;
@@ -49,7 +53,7 @@ export function markKotobaAteWord(
 
 export function listKotobaAteMarkedWords(
   { opener, answer }: KotobaAteWordPair,
-  { guesses }: KotobaAteState,
+  { guesses }: Pick<KotobaAteState, "guesses">,
 ): KotobaAteMarkedWord[] {
   return [opener, ...guesses].map((word) => ({
     word,
@@ -77,16 +81,70 @@ export function collectKotobaAteKanaMarks(
   return bestMarks;
 }
 
+/** 場所まで分かった文字。 */
+export function listKotobaAteKnownKana(
+  markedWords: readonly KotobaAteMarkedWord[],
+): KotobaAteSlots {
+  return kotobaAteSlotIndexes.map(
+    (index) =>
+      markedWords.find(({ marks }) => marks[index] === "exact")?.word[index] ??
+      null,
+  );
+}
+
+function countKana(
+  kanaList: readonly KotobaAteKana[],
+): Map<KotobaAteKana, number> {
+  const counts = new Map<KotobaAteKana, number>();
+  for (const kana of kanaList) {
+    counts.set(kana, (counts.get(kana) ?? 0) + 1);
+  }
+  return counts;
+}
+
+/** 答えに入っていて、場所がまだ分からない文字。答えに2つ入っていると分かれば、2つ並べる。 */
+export function listKotobaAteUnlocatedKana(
+  markedWords: readonly KotobaAteMarkedWord[],
+): KotobaAteKana[] {
+  const includedCounts = new Map<KotobaAteKana, number>();
+  for (const { word, marks } of markedWords) {
+    const included = [...word].filter((_, index) => marks[index] !== "absent");
+    for (const [kana, count] of countKana(included)) {
+      includedCounts.set(kana, Math.max(includedCounts.get(kana) ?? 0, count));
+    }
+  }
+  const knownCounts = countKana(
+    listKotobaAteKnownKana(markedWords).filter((kana) => kana !== null),
+  );
+  return [...includedCounts].flatMap(([kana, count]) =>
+    Array<KotobaAteKana>(
+      Math.max(0, count - (knownCounts.get(kana) ?? 0)),
+    ).fill(kana),
+  );
+}
+
+/** 入力中の言葉。空いた場所があれば `null`。 */
+export function readKotobaAteDraftWord(
+  words: KotobaAteWordPair,
+  state: KotobaAteState,
+): KotobaAteWord | null {
+  const slots = readKotobaAteDraftSlots(
+    state.draft,
+    listKotobaAteKnownKana(listKotobaAteMarkedWords(words, state)),
+  );
+  return slots.includes(null) ? null : slots.join("");
+}
+
 export function isKotobaAteSolved(
   { answer }: KotobaAteWordPair,
-  { guesses }: KotobaAteState,
+  { guesses }: Pick<KotobaAteState, "guesses">,
 ): boolean {
   return guesses.at(-1) === answer;
 }
 
 export function isKotobaAteExhausted(
   words: KotobaAteWordPair,
-  state: KotobaAteState,
+  state: Pick<KotobaAteState, "guesses">,
 ): boolean {
   return (
     state.guesses.length >= KOTOBA_ATE_GUESS_LIMIT &&
@@ -114,15 +172,16 @@ export function isReplaceableKotobaAteDraftRejection(
 }
 
 export function findKotobaAteDraftRejection(
-  { opener }: KotobaAteWordPair,
-  { guesses, draft }: KotobaAteState,
+  words: KotobaAteWordPair,
+  state: KotobaAteState,
   acceptedWords: KotobaAteAcceptedWords,
 ): KotobaAteDraftRejection | null {
-  if (draft.length < KOTOBA_ATE_WORD_LENGTH) {
+  const word = readKotobaAteDraftWord(words, state);
+  if (word === null) {
     return "incomplete";
   }
-  if (draft === opener || guesses.includes(draft)) {
+  if (word === words.opener || state.guesses.includes(word)) {
     return "repeated";
   }
-  return acceptedWords.has(draft) ? null : "unknown";
+  return acceptedWords.has(word) ? null : "unknown";
 }

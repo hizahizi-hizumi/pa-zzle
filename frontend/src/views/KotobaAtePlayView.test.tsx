@@ -32,6 +32,13 @@ function readSelectedRow(): string | null {
     .getAttribute("aria-label");
 }
 
+function getKanaKey(kana: string): HTMLElement {
+  return within(screen.getByRole("group", { name: "文字のキー" })).getByRole(
+    "button",
+    { name: new RegExp(`^${kana}($|、|。)`) },
+  );
+}
+
 async function renderAt(path: string): Promise<void> {
   await act(async () => {
     render(
@@ -60,11 +67,11 @@ describe("KotobaAtePlayView", () => {
 
     test("行を選んで画面のキーを押すと、その文字を盤面に入れること", () => {
       fireEvent.click(screen.getByRole("button", { name: "か行" }));
-      fireEvent.click(screen.getByRole("button", { name: /^か($|、|。)/ }));
+      fireEvent.click(getKanaKey("か"));
 
-      const flap = screen.getByRole("img", { name: "1回目 1文字目 か" });
+      const slots = screen.getAllByRole("button", { name: /^[1-4]文字目 か$/ });
 
-      expect(flap.textContent).toBe("か");
+      expect(slots).toHaveLength(1);
     });
   });
 
@@ -88,6 +95,21 @@ describe("KotobaAtePlayView", () => {
 
       expect(restored).toBe("か行");
       expect(reset).toBe("あ行");
+    });
+  });
+
+  describe("文字を入れてから、ほかの画面を開いて戻った場合", () => {
+    beforeEach(async () => {
+      await renderAt(`/puzzles/kotoba-ate/play/${problemId}`);
+      fireEvent.click(getKanaKey("あ"));
+      cleanup();
+    });
+
+    test("打ちかけの文字を残すこと", async () => {
+      await renderAt(`/puzzles/kotoba-ate/play/${problemId}`);
+      const slots = screen.getAllByRole("button", { name: /^[1-4]文字目 あ$/ });
+
+      expect(slots).toHaveLength(1);
     });
   });
 

@@ -10,11 +10,12 @@ import {
   isKotobaAteSolved,
   KOTOBA_ATE_GUESS_LIMIT,
   markKotobaAteWord,
+  readKotobaAteDraftWord,
 } from "@/games/kotoba-ate/puzzle/rules";
 import { isKotobaAteWord } from "@/games/kotoba-ate/puzzle/word";
 import {
   createTouchableExampleState,
-  pressExampleKey,
+  performExampleStep,
 } from "@/games/kotoba-ate/ui/KotobaAteHowToPlayDialog/example-board";
 import {
   acceptedWordRuleExamples,
@@ -22,6 +23,7 @@ import {
   exhaustedFigure,
   goalFigure,
   howToPlayExamples,
+  type KotobaAteExampleStep,
   kanaFormRuleExamples,
   knownWrongWordRuleExample,
   markRuleExample,
@@ -42,25 +44,37 @@ function markDraft({
   return markKotobaAteWord(draft, problem.answer);
 }
 
+/** 手がかりのとおりに押す途中で、4文字そろう言葉と、次に押す手。 */
+function listFilledWords(example: (typeof howToPlayExamples)[number]) {
+  const filled: { word: string; nextStep: KotobaAteExampleStep | null }[] = [];
+  let state = createTouchableExampleState(example);
+  for (const [index, step] of [...example.steps, null].entries()) {
+    const word = readKotobaAteDraftWord(
+      example.problem,
+      state.session.puzzleState,
+    );
+    if (word !== null) {
+      filled.push({ word, nextStep: step });
+    }
+    if (step !== null) {
+      state = performExampleStep(
+        state,
+        step,
+        { has: (word) => example.acceptedWords.includes(word) },
+        index,
+      );
+    }
+  }
+  return filled;
+}
+
 /** 手がかりのとおりに押したときに、4文字そろえて「決定」を押す言葉。 */
 function listSubmittedWords(
   example: (typeof howToPlayExamples)[number],
 ): string[] {
-  const submitted: string[] = [];
-  let state = createTouchableExampleState(example);
-  for (const [index, step] of example.steps.entries()) {
-    const { draft } = state.session.puzzleState;
-    if (step.type === "submit" && isKotobaAteWord(draft)) {
-      submitted.push(draft);
-    }
-    state = pressExampleKey(
-      state,
-      step,
-      { has: (word) => example.acceptedWords.includes(word) },
-      index,
-    );
-  }
-  return submitted;
+  return listFilledWords(example)
+    .filter(({ nextStep }) => nextStep?.type === "submit")
+    .map(({ word }) => word);
 }
 
 describe("遊び方の例の言葉", () => {
@@ -106,7 +120,7 @@ describe("遊び方の例の言葉", () => {
         example.problem.opener,
         example.problem.answer,
         example.draft,
-        ...listSubmittedWords(example),
+        ...listFilledWords(example).map(({ word }) => word),
       ]),
     ].filter(isKotobaAteWord);
 
@@ -159,7 +173,6 @@ describe("goalFigure", () => {
   test("本番の回数の中で答えに着くこと", () => {
     const solved = isKotobaAteSolved(goalFigure.problem, {
       guesses: goalFigure.guesses,
-      draft: "",
     });
 
     expect(solved).toBe(true);
@@ -173,7 +186,6 @@ describe("exhaustedFigure", () => {
   test("本番の判定で回数切れになること", () => {
     const exhausted = isKotobaAteExhausted(exhaustedFigure.problem, {
       guesses: exhaustedFigure.guesses,
-      draft: "",
     });
 
     expect(exhausted).toBe(true);
@@ -181,24 +193,24 @@ describe("exhaustedFigure", () => {
 });
 
 describe("ルールの例", () => {
-  test("色の意味の例に、3つの色がすべて出ること", () => {
+  test("印の意味の例に、3つの印がすべて出ること", () => {
     const marks = new Set(markDraft(markRuleExample));
 
     expect(marks).toEqual(new Set(["exact", "elsewhere", "absent"]));
   });
 
-  test("同じ文字の例で、答えにある数だけ色が付くこと", () => {
-    const coloredCounts = repeatedKanaRuleExamples.map(
+  test("同じ文字の例で、答えにある数だけ、入っている文字の印が付くこと", () => {
+    const includedCounts = repeatedKanaRuleExamples.map(
       (example) =>
         markDraft(example).filter(
           (mark, index) => example.draft[index] === "う" && mark !== "absent",
         ).length,
     );
 
-    expect(coloredCounts).toEqual([1, 2]);
+    expect(includedCounts).toEqual([1, 2]);
   });
 
-  test("別の文字の例で、「こ」には色が付かず「ご」には付くこと", () => {
+  test("別の文字の例で、「こ」は入っておらず「ご」は入っていること", () => {
     const marks = kanaFormRuleExamples.map((example) => markDraft(example)[2]);
 
     expect(marks).toEqual(["absent", "exact"]);
