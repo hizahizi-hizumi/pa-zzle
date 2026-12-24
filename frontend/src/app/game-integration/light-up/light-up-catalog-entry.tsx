@@ -6,7 +6,6 @@ import {
 import { RecordedLightUpResult } from "@/app/game-integration/light-up/RecordedLightUpResult";
 import { parseDifficultyLevel } from "@/games/difficulty";
 import pictogramSvg from "@/games/light-up/assets/pictogram.svg?raw";
-import pictogramShowcaseSvg from "@/games/light-up/assets/pictogram-showcase.svg?raw";
 import { LIGHT_UP_DISPLAY_NAME } from "@/games/light-up/display-name";
 import {
   isLightUpPlayRecord,
@@ -29,7 +28,6 @@ export const lightUpCatalogEntry = {
   id: lightUpPlayRecordDefinition.gameId,
   name: LIGHT_UP_DISPLAY_NAME,
   pictogramSvg,
-  pictogramShowcaseSvg,
   homePath: "/puzzles/light-up",
   playPath: "/puzzles/light-up/play/:problemId",
   playRecordDisplay: lightUpPlayRecordDisplay,

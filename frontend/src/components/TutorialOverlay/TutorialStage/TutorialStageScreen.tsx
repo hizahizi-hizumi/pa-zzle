@@ -10,7 +10,7 @@ import {
 } from "react";
 import { BrandIdentityHeader } from "@/components/BrandIdentityHeader";
 import { BrowserBottomSurface } from "@/components/BrowserBottomSurface";
-import { GamePictogram } from "@/components/GamePictogram";
+import { GamePictogramPlate } from "@/components/GamePictogramPlate";
 import { PhrasedText } from "@/components/PhrasedText";
 import { TutorialFocusScrim } from "@/components/TutorialOverlay/TutorialFocusScrim";
 import type {
@@ -252,7 +252,7 @@ export function TutorialStageScreen({
             ref={pictogramRef}
             className={cn("size-8 shrink-0", showsGoal && "opacity-0")}
           >
-            <GamePictogram svg={pictogramSvg} />
+            <GamePictogramPlate svg={pictogramSvg} />
           </span>
           <DialogTitle
             ref={titleRef}
@@ -332,7 +332,7 @@ export function TutorialStageScreen({
               )}
             >
               <span ref={introPictogramRef} className="size-10 shrink-0">
-                <GamePictogram svg={pictogramSvg} />
+                <GamePictogramPlate svg={pictogramSvg} />
               </span>
               {/* 上部の名前へ移すときに字の太さが変わって見えないよう、上部と同じ太さで大きくする。 */}
               <span

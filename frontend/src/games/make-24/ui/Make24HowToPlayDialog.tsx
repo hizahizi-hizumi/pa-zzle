@@ -10,7 +10,7 @@ import { HowToPlayOverlay } from "@/components/HowToPlayOverlay";
 import { HowToPlayScoreRow } from "@/components/HowToPlayScoreRow";
 import { HowToPlaySection } from "@/components/HowToPlaySection";
 import { playMenuOperationItems } from "@/components/play-menu-operations";
-import pictogramSvg from "@/games/make-24/assets/pictogram-showcase.svg?raw";
+import pictogramSvg from "@/games/make-24/assets/pictogram.svg?raw";
 import { MAKE_24_DISPLAY_NAME } from "@/games/make-24/display-name";
 import { make24Operators } from "@/games/make-24/puzzle/operator";
 import {

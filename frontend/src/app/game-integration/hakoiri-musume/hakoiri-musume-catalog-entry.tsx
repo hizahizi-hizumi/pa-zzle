@@ -6,7 +6,6 @@ import {
 import { RecordedHakoiriMusumeResult } from "@/app/game-integration/hakoiri-musume/RecordedHakoiriMusumeResult";
 import { parseDifficultyLevel } from "@/games/difficulty";
 import pictogramSvg from "@/games/hakoiri-musume/assets/pictogram.svg?raw";
-import pictogramShowcaseSvg from "@/games/hakoiri-musume/assets/pictogram-showcase.svg?raw";
 import { HAKOIRI_MUSUME_DISPLAY_NAME } from "@/games/hakoiri-musume/display-name";
 import {
   hakoiriMusumePlayRecordDefinition,
@@ -29,7 +28,6 @@ export const hakoiriMusumeCatalogEntry = {
   id: hakoiriMusumePlayRecordDefinition.gameId,
   name: HAKOIRI_MUSUME_DISPLAY_NAME,
   pictogramSvg,
-  pictogramShowcaseSvg,
   homePath: "/puzzles/hakoiri-musume",
   playPath: "/puzzles/hakoiri-musume/play/:problemId",
   playRecordDisplay: hakoiriMusumePlayRecordDisplay,

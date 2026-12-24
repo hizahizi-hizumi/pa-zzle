@@ -8,7 +8,6 @@ type GameHomeHeadingProps = {
   gameId: string;
   gameTitle: string;
   pictogramSvg: string;
-  pictogramShowcaseSvg: string | undefined;
   shownSolvedCount: number;
   problemCount: number;
   titleRef: Ref<HTMLHeadingElement>;
@@ -20,7 +19,6 @@ export function GameHomeHeading({
   gameId,
   gameTitle,
   pictogramSvg,
-  pictogramShowcaseSvg,
   shownSolvedCount,
   problemCount,
   titleRef,
@@ -39,7 +37,7 @@ export function GameHomeHeading({
       <div className="min-w-0">
         <GameNameplate
           name={gameTitle}
-          pictogramSvg={pictogramShowcaseSvg ?? pictogramSvg}
+          pictogramSvg={pictogramSvg}
           size="heading"
           inset="none"
           headingRef={titleRef}

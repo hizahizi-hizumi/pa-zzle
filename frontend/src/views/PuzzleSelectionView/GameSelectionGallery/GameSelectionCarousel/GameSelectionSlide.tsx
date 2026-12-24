@@ -16,7 +16,6 @@ import type { GameSelectionSheetPreview } from "@/views/PuzzleSelectionView/Game
 type GameSelectionSlideProps = {
   name: string;
   pictogramSvg: string;
-  pictogramShowcaseSvg?: string;
   to: Path;
   physicalIndex: number;
   position: number;
@@ -64,7 +63,6 @@ function placePictureInSheet({
 function GameSelectionSlideContent({
   name,
   pictogramSvg,
-  pictogramShowcaseSvg,
   to,
   physicalIndex,
   position,
@@ -156,7 +154,7 @@ function GameSelectionSlideContent({
         <span className="game-selection__rail" data-frame-rail="">
           <GameNameplate
             name={name}
-            pictogramSvg={pictogramShowcaseSvg ?? pictogramSvg}
+            pictogramSvg={pictogramSvg}
             size="framed"
             isCarriedBetweenScreens={active}
           />

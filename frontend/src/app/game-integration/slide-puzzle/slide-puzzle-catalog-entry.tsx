@@ -6,7 +6,6 @@ import {
 import { RecordedSlidePuzzleResult } from "@/app/game-integration/slide-puzzle/RecordedSlidePuzzleResult";
 import { parseDifficultyLevel } from "@/games/difficulty";
 import pictogramSvg from "@/games/slide-puzzle/assets/pictogram.svg?raw";
-import pictogramShowcaseSvg from "@/games/slide-puzzle/assets/pictogram-showcase.svg?raw";
 import { SLIDE_PUZZLE_DISPLAY_NAME } from "@/games/slide-puzzle/display-name";
 import {
   isSlidePuzzlePlayRecord,
@@ -29,7 +28,6 @@ export const slidePuzzleCatalogEntry = {
   id: slidePuzzlePlayRecordDefinition.gameId,
   name: SLIDE_PUZZLE_DISPLAY_NAME,
   pictogramSvg,
-  pictogramShowcaseSvg,
   homePath: "/puzzles/slide-puzzle",
   playPath: "/puzzles/slide-puzzle/play/:problemId",
   playRecordDisplay: slidePuzzlePlayRecordDisplay,

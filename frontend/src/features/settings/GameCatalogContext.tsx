@@ -4,7 +4,6 @@ export type GameCatalogOption = {
   id: string;
   name: string;
   pictogramSvg?: string;
-  pictogramShowcaseSvg?: string;
 };
 
 const GameCatalogContext = createContext<readonly GameCatalogOption[]>([]);

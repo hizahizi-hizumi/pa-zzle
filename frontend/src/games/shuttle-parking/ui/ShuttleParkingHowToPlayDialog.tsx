@@ -13,7 +13,7 @@ import {
   PLAY_OPERATION_LABELS,
   SCORE_ITEM_LABELS,
 } from "@/games/play-vocabulary";
-import pictogramSvg from "@/games/shuttle-parking/assets/pictogram-showcase.svg?raw";
+import pictogramSvg from "@/games/shuttle-parking/assets/pictogram.svg?raw";
 import { SHUTTLE_PARKING_DISPLAY_NAME } from "@/games/shuttle-parking/display-name";
 import {
   SHUTTLE_PARKING_SCORE_MAXIMUMS,

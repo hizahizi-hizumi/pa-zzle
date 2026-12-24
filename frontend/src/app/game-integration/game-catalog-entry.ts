@@ -75,7 +75,6 @@ export type GameCatalogEntry = {
   id: string;
   name: string;
   pictogramSvg: string;
-  pictogramShowcaseSvg?: string;
   homePath: GameHomePath;
   playPath: GamePlayPath;
   synchronousProblemNavigation?: boolean;

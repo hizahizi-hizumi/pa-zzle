@@ -118,9 +118,7 @@ export function GameSelectionOrderPanel() {
                 <div className="flex h-12 items-center gap-2 rounded-md bg-popover px-2 shadow-raised">
                   {game.pictogramSvg && (
                     <span className="size-9 shrink-0">
-                      <GamePictogramPlate
-                        svg={game.pictogramShowcaseSvg ?? game.pictogramSvg}
-                      />
+                      <GamePictogramPlate svg={game.pictogramSvg} />
                     </span>
                   )}
                   <span className="min-w-0 flex-1 truncate text-body font-medium">

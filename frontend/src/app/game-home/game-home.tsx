@@ -108,7 +108,6 @@ export function useGameHome(game: GameCatalogEntry): GameHome {
       gameId: game.id,
       gameTitle: game.name,
       pictogramSvg: game.pictogramSvg,
-      pictogramShowcaseSvg: game.pictogramShowcaseSvg,
       zukan,
       changes,
       onLevelChangesShown: handleLevelChangesShown,

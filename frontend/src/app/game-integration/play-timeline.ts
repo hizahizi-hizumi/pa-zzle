@@ -92,7 +92,7 @@ export function describePlayTimelineEntry(
 
   return {
     gameName: game.name,
-    pictogramSvg: game.pictogramShowcaseSvg ?? game.pictogramSvg,
+    pictogramSvg: game.pictogramSvg,
     levelLabel:
       comparisonKey === null ? null : display.getComparisonLabel(comparisonKey),
     zukanNumber:

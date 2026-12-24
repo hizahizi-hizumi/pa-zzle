@@ -11,7 +11,7 @@ import { HowToPlayScoreRow } from "@/components/HowToPlayScoreRow";
 import { HowToPlaySection } from "@/components/HowToPlaySection";
 import { PlayActionButton } from "@/components/PlayActionButton";
 import { playMenuOperationItems } from "@/components/play-menu-operations";
-import pictogramSvg from "@/games/nanpure/assets/pictogram-showcase.svg?raw";
+import pictogramSvg from "@/games/nanpure/assets/pictogram.svg?raw";
 import { NANPURE_DISPLAY_NAME } from "@/games/nanpure/display-name";
 import {
   calculateNanpureSpeedScoreRule,

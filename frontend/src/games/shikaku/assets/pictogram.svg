@@ -1,15 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="四角に切れ">
-  <g fill="var(--game-pictogram-soft)">
-    <rect x="46" y="25" width="20" height="10" rx="2"/>
-    <rect x="46" y="38" width="20" height="29" rx="2"/>
-    <path d="M34 82H56A2 2 0 0 1 58 84V92A2 2 0 0 1 56 94H34A2 2 0 0 1 32 92V84A2 2 0 0 1 34 82Z"/>
-    <circle cx="26" cy="88" r="3"/>
-    <circle cx="64" cy="88" r="3"/>
-  </g>
-  <rect x="81" y="47" width="14" height="19" rx="6" fill="none" stroke="var(--game-pictogram-soft)" stroke-width="2"/>
-  <path d="M74 18V74M18 74H27M37 74H83M93 74H102" fill="none" stroke="var(--game-pictogram-strong)" stroke-width="4"/>
-  <rect x="18" y="18" width="84" height="84" rx="2" fill="none" stroke="var(--game-pictogram-strong)" stroke-width="4"/>
-  <path d="M101 265H814V0H1107V265H1293V511H1107V1490H724L101 506ZM820 511H409V523L808 1154H820Z" transform="matrix(0.01192 0 0 -0.01192 23.69 42.00)" fill="var(--game-pictogram-strong)"/>
-  <path d="M124 0H1178V251H548V262L773 484C1078 765 1158 903 1158 1070C1158 1328 948 1510 633 1510C324 1510 110 1323 110 1033H402C402 1178 492 1266 631 1266C764 1266 862 1184 862 1051C862 931 787 847 652 715L124 220Z" transform="matrix(0.01192 0 0 -0.01192 80.32 42.00)" fill="var(--game-pictogram-strong)"/>
-  <path d="M659 -20C991 -20 1228 163 1228 417C1228 602 1112 735 895 764V775C1060 807 1174 925 1174 1092C1174 1325 970 1510 664 1510C361 1510 132 1332 128 1077H422C425 1193 532 1266 662 1266C791 1266 878 1188 878 1073C878 954 777 873 632 873H494V646H632C805 646 910 560 910 437C910 316 807 233 660 233C519 233 411 306 406 418H99C103 159 335 -20 659 -20Z" transform="matrix(0.01192 0 0 -0.01192 80.09 97.00)" fill="var(--game-pictogram-strong)"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <rect data-tone="blue" x="9" y="9" width="53" height="53" rx="5"/>
+  <rect data-tone="silver" x="66" y="9" width="25" height="53" rx="5"/>
+  <rect data-tone="silver" x="9" y="66" width="82" height="25" rx="5"/>
+  <path data-tone="silver" d="M36.55 50.5V45.36H22.66V39.45L36.55 20.5H43.53V39.45H48.34V45.36H43.53V50.5ZM29.44 39.73H36.84V29.75H36.75L29.44 39.65Z" data-finish="flat"/>
 </svg>

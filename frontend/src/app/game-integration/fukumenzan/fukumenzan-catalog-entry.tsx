@@ -6,7 +6,6 @@ import {
 } from "@/app/game-integration/game-catalog-entry";
 import { parseDifficultyLevel } from "@/games/difficulty";
 import pictogramSvg from "@/games/fukumenzan/assets/pictogram.svg?raw";
-import pictogramShowcaseSvg from "@/games/fukumenzan/assets/pictogram-showcase.svg?raw";
 import { FUKUMENZAN_DISPLAY_NAME } from "@/games/fukumenzan/display-name";
 import {
   fukumenzanPlayRecordDefinition,
@@ -29,7 +28,6 @@ export const fukumenzanCatalogEntry = {
   id: fukumenzanPlayRecordDefinition.gameId,
   name: FUKUMENZAN_DISPLAY_NAME,
   pictogramSvg,
-  pictogramShowcaseSvg,
   homePath: "/puzzles/fukumenzan",
   playPath: "/puzzles/fukumenzan/play/:problemId",
   playRecordDisplay: fukumenzanPlayRecordDisplay,

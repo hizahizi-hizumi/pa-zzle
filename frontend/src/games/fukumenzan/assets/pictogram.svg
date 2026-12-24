@@ -1,10 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="覆面算">
-  <g fill="var(--game-pictogram-soft)">
-    <rect x="45" y="10" width="26" height="28" rx="4"/>
-    <rect x="75" y="40" width="26" height="28" rx="4"/>
-  </g>
-  <g fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M21 54H35M28 47V61M18 76H102" stroke="var(--game-pictogram-soft)"/>
-    <path d="M80 14H96M88 14V34M50 44H66M58 44V64M50 86V106H66M80 86V106H96M53 19L59 14V34M83 49L89 44V64" stroke="var(--game-pictogram-strong)"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <rect data-tone="orange" x="43" y="10" width="47" height="58" rx="6"/>
+  <rect data-tone="plate" x="6.5" y="24.5" width="60" height="69" rx="8"/>
+  <rect data-tone="silver" x="10" y="28" width="53" height="62" rx="6"/>
+  <path data-tone="plate" d="M20.04 76 31.17 42H41.88L52.96 76H44.25L42.25 68.97H30.75L28.75 76ZM40.39 62.31 36.57 48.75H36.48L32.61 62.31Z"/>
+  <path data-tone="silver" d="M79.29 43V25.08H79.23L71.57 29.75L69.99 24.85L79.29 19H85.01V43Z" data-finish="flat"/>
 </svg>

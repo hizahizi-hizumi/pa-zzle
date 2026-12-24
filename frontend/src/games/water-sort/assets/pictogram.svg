@@ -1,14 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="ウォーターソート">
-<path fill="var(--game-pictogram-soft)" d="M32.18 72.48H49.98V89.1C49.98 94.76 46.74 98 41.08 98C35.42 98 32.18 94.76 32.18 89.1Z"/>
-<g fill="none" stroke="var(--game-pictogram-strong)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
-<path d="M28.18 41.8V89.1C28.18 96.84 33.34 102 41.08 102C48.82 102 53.98 96.84 53.98 89.1V41.8"/>
-<path d="M25.16 41.8H57"/>
-</g>
-<path fill="var(--game-pictogram-soft)" d="M70.02 85.24H87.82V89.1C87.82 94.76 84.58 98 78.92 98C73.26 98 70.02 94.76 70.02 89.1Z"/>
-<path fill="var(--game-pictogram-strong)" d="M70.02 72.48H87.82V85.24H70.02Z"/>
-<path fill="var(--game-pictogram-soft)" d="M70.02 46.96H87.82V72.48H70.02Z"/>
-<g fill="none" stroke="var(--game-pictogram-strong)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
-<path d="M66.02 34.92V89.1C66.02 96.84 71.18 102 78.92 102C86.66 102 91.82 96.84 91.82 89.1V34.92"/>
-<path d="M63 34.92H94.84"/>
-</g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <rect data-tone="silver" x="22" y="8" width="56" height="10" rx="5"/>
+  <path data-tone="silver" d="M29 18H71V71A21 21 0 0 1 29 71Z"/>
+  <path data-tone="plate" d="M36 18H64V71A14 14 0 0 1 36 71Z"/>
+  <rect data-tone="gold" x="36" y="31" width="28" height="16" rx="0"/>
+  <rect data-tone="red" x="36" y="47" width="28" height="16" rx="0"/>
+  <path data-tone="blue" d="M36 63H64V71A14 14 0 0 1 36 71Z"/>
 </svg>

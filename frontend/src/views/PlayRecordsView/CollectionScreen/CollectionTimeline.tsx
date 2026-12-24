@@ -144,9 +144,7 @@ export function CollectionTimeline({
                 className={`flex min-w-0 items-center justify-center rounded-sm py-1 outline-offset-2 focus-visible:outline-2 focus-visible:outline-ring sm:justify-start sm:gap-2 sm:px-1 ${selectedId === info.id ? "ring-1 ring-ring" : "hover:bg-background"}`}
               >
                 <span className="block size-8 shrink-0">
-                  <GamePictogramPlate
-                    svg={info.pictogramShowcaseSvg ?? info.pictogramSvg}
-                  />
+                  <GamePictogramPlate svg={info.pictogramSvg} />
                 </span>
                 <span className="hidden truncate text-xs sm:block">
                   {info.name}

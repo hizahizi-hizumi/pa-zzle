@@ -21,8 +21,6 @@
   margin-left: calc(var(--nameplate-unit) * -8);
 }
 .game-nameplate__pictogram {
-  --foreground: #f3f4f2;
-  --muted-foreground: #929ea7;
   display: block;
   width: calc(var(--nameplate-unit) * 47);
   height: calc(var(--nameplate-unit) * 47);

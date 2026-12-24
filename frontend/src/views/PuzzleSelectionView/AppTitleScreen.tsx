@@ -15,7 +15,6 @@ import type { Path } from "@/router";
 type AppTitleScreenGame = {
   name: string;
   pictogramSvg: string;
-  pictogramShowcaseSvg?: string;
   to: Path;
 };
 
@@ -97,9 +96,7 @@ export function AppTitleScreen({ title, games, onEnter }: AppTitleScreenProps) {
                     onClick={enterGame}
                     className="flex size-full items-center justify-center bg-frame-rail p-[9%] transition-opacity hover:opacity-85 outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring"
                   >
-                    <GamePictogramPlate
-                      svg={game.pictogramShowcaseSvg ?? game.pictogramSvg}
-                    />
+                    <GamePictogramPlate svg={game.pictogramSvg} />
                   </Link>
                 </li>
               ))}

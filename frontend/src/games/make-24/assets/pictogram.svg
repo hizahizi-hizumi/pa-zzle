@@ -1,6 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="メイク24">
-  <path fill="none" stroke="var(--game-pictogram-soft)" stroke-width="2" stroke-linejoin="round" d="M25 27H95V69H25ZM18 20L25 27M102 20L95 27M102 76L95 69M18 76L25 69"/>
-  <rect x="18" y="20" width="84" height="56" rx="3" fill="none" stroke="var(--game-pictogram-strong)" stroke-width="4"/>
-  <path fill="var(--game-pictogram-strong)" d="M35.57 63H56.79V57.95H44.1V57.72L48.63 53.26C54.78 47.6 56.39 44.82 56.39 41.46C56.39 36.26 52.16 32.6 45.82 32.6C39.59 32.6 35.29 36.36 35.29 42.2H41.16C41.16 39.28 42.98 37.51 45.78 37.51C48.45 37.51 50.43 39.16 50.43 41.84C50.43 44.26 48.92 45.95 46.2 48.6L35.57 58.57ZM61.08 57.66H75.43V63H81.33V57.66H85.08V52.71H81.33V33H73.62L61.08 52.81ZM75.55 52.71H67.28V52.47L75.31 39.77H75.55Z"/>
-  <path fill="none" stroke="var(--game-pictogram-soft)" stroke-width="4" stroke-linecap="round" d="M19.5 93H34.5M27 85.5V100.5M41.5 93H56.5M65 87L77 99M77 87L65 99M85.5 93H100.5M93 86.5V86.51M93 99.5V99.49"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <path data-tone="silver" d="M12.28 46.8Q17.76 42.73 21.62 39.51Q25.48 36.28 27.85 33.67Q30.22 31.05 31.32 28.86Q32.41 26.68 32.41 24.79Q32.41 19.44 26.27 19.44Q20.92 19.44 13.2 24.18L10.58 15.85Q17.57 10.5 27.79 10.5Q35.27 10.5 39.16 13.81Q43.05 17.13 43.05 23.7Q43.05 26.55 42.05 29.35Q41.05 32.15 39.04 35.01Q37.03 37.86 33.93 40.75Q30.83 43.64 26.64 46.68V46.8H43.42V55.5H12.28Z"/>
+  <path data-tone="silver" d="M73.07 55.5V47.79H52.24V38.92L73.07 10.5H83.55V38.92H90.76V47.79H83.55V55.5ZM62.41 39.35H73.5V24.37H73.38L62.41 39.23Z"/>
+  <path data-tone="blue" d="M10 78H34M22 66V90" fill="none" stroke-width="8" stroke-linecap="butt" stroke-linejoin="round"/>
+  <path data-tone="blue" d="M38 78H62" fill="none" stroke-width="8" stroke-linecap="butt" stroke-linejoin="round"/>
+  <path data-tone="blue" d="M69.12 69.12L86.88 86.88M86.88 69.12L69.12 86.88" fill="none" stroke-width="8" stroke-linecap="butt" stroke-linejoin="round"/>
 </svg>

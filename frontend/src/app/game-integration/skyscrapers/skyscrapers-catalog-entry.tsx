@@ -6,7 +6,6 @@ import {
 import { RecordedSkyscrapersResult } from "@/app/game-integration/skyscrapers/RecordedSkyscrapersResult";
 import { parseDifficultyLevel } from "@/games/difficulty";
 import pictogramSvg from "@/games/skyscrapers/assets/pictogram.svg?raw";
-import pictogramShowcaseSvg from "@/games/skyscrapers/assets/pictogram-showcase.svg?raw";
 import { SKYSCRAPERS_DISPLAY_NAME } from "@/games/skyscrapers/display-name";
 import {
   isSkyscrapersPlayRecord,
@@ -29,7 +28,6 @@ export const skyscrapersCatalogEntry = {
   id: skyscrapersPlayRecordDefinition.gameId,
   name: SKYSCRAPERS_DISPLAY_NAME,
   pictogramSvg,
-  pictogramShowcaseSvg,
   homePath: "/puzzles/skyscrapers",
   playPath: "/puzzles/skyscrapers/play/:problemId",
   playRecordDisplay: skyscrapersPlayRecordDisplay,

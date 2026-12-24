@@ -46,9 +46,7 @@ export function GameSelectionSortItem({
     >
       {game.pictogramSvg && (
         <span className={`size-9 shrink-0 ${isHidden ? "opacity-40" : ""}`}>
-          <GamePictogramPlate
-            svg={game.pictogramShowcaseSvg ?? game.pictogramSvg}
-          />
+          <GamePictogramPlate svg={game.pictogramSvg} />
         </span>
       )}
       <span
