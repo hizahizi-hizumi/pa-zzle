@@ -22,7 +22,7 @@ function interpolate(
   };
 }
 
-/** 新しく引いた辺を、`isHead` に近い端が最後になるように1続きに並べる。 */
+/** 新しく引いた辺を、指に近い端が最後になるように1続きに並べる。 */
 export function orderDrawnCells(
   drawnEdges: readonly (readonly [number, number])[],
   measureFromPointer: (cell: number) => number,
@@ -55,42 +55,10 @@ export function orderDrawnCells(
   }
 }
 
-/** 糸の先の位置と向き。向きは度で表す。 */
-export function getGrowthTip(
-  { cells, tip }: ThreadGrowth,
-  toPoint: (cell: number) => BoardPoint,
-): BoardPoint & { angle: number } {
-  const index = Math.min(cells.length - 2, Math.floor(tip));
-  const from = toPoint(cells[index] ?? 0);
-  const to = toPoint(cells[index + 1] ?? 0);
-  return {
-    ...interpolate(from, to, tip - index),
-    angle: (Math.atan2(to.y - from.y, to.x - from.x) * 180) / Math.PI,
-  };
-}
-
-/** 糸の先から `length` 本だけ後ろまでの道筋。 */
-export function getWakePath(
-  growth: ThreadGrowth,
-  length: number,
-  toPoint: (cell: number) => BoardPoint,
-): string {
-  const from = Math.max(0, growth.tip - length);
-  const points = [
-    getGrowthTip({ ...growth, tip: from }, toPoint),
-    ...growth.cells
-      .slice(Math.floor(from) + 1, Math.ceil(growth.tip))
-      .map(toPoint),
-    getGrowthTip(growth, toPoint),
-  ];
-  return getThreadPath(points, false);
-}
-
-/** `trail` のうち、まだ伸びていない所を除いた道筋。`sway` は、最後の1本の真ん中が横へ振れている長さ。 */
+/** `trail` のうち、まだ伸びていない所を除いた道筋。 */
 export function getGrowingPath(
   { cells, closed }: ThreadTrail,
   growth: ThreadGrowth,
-  sway: number,
   toPoint: (cell: number) => BoardPoint,
 ): string {
   const orderByLink = new Map(
@@ -99,7 +67,6 @@ export function getGrowingPath(
       .map((cell, order) => [getLink(growth.cells[order] ?? 0, cell), order]),
   );
   const route = closed ? [...cells, cells[0] ?? 0] : [...cells];
-  const lastOrder = growth.cells.length - 2;
 
   function findOrder(index: number): number | undefined {
     return orderByLink.get(getLink(route[index] ?? 0, route[index + 1] ?? 0));
@@ -125,7 +92,6 @@ export function getGrowingPath(
         closed: false,
       },
       growth,
-      sway,
       toPoint,
     );
   }
@@ -145,20 +111,13 @@ export function getGrowingPath(
     const near = alongGrowth ? from : to;
     const far = alongGrowth ? to : from;
     const tip = interpolate(toPoint(near), toPoint(far), shown);
-    const bow = interpolate(toPoint(near), tip, 0.5);
-    const horizontal = toPoint(from).y === toPoint(to).y;
-    const bowed = {
-      x: bow.x + (horizontal ? 0 : sway),
-      y: bow.y + (horizontal ? sway : 0),
-    };
-    const bends = order === lastOrder && sway !== 0 ? [bowed] : [];
     if (shown === 1) {
-      run.push(...bends, toPoint(to));
+      run.push(toPoint(to));
     } else if (alongGrowth) {
-      run.push(...(shown > 0 ? [...bends, tip] : []));
+      run.push(...(shown > 0 ? [tip] : []));
       runs.push([toPoint(to)]);
     } else {
-      runs.push([...(shown > 0 ? [tip, ...bends] : []), toPoint(to)]);
+      runs.push([...(shown > 0 ? [tip] : []), toPoint(to)]);
     }
   }
   return runs.map((run) => getThreadPath(run, false)).join("");

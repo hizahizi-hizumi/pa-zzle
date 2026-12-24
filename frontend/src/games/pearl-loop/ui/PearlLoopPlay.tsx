@@ -20,7 +20,6 @@ import {
 import { PearlLoopGround } from "@/games/pearl-loop/ui/PearlLoopGround";
 import { PearlLoopResultScreen } from "@/games/pearl-loop/ui/result/PearlLoopResultScreen";
 import { TrialGround } from "@/games/pearl-loop/ui/trial/TrialGround";
-import { TrialTray } from "@/games/pearl-loop/ui/trial/TrialTray";
 import { TrialWorldSwitch } from "@/games/pearl-loop/ui/trial/TrialWorldSwitch";
 import { useTrialWorldId } from "@/games/pearl-loop/ui/trial/trial-world-choice";
 import { trialWorlds } from "@/games/pearl-loop/ui/trial/trial-worlds";
@@ -94,7 +93,7 @@ export function PearlLoopPlay({
   const trialWorld = trialWorlds[trialWorldId];
   // 結果の画面へ移るまでの間は、`result` が `null` のまま、完成した盤面を見せ続ける。
   const showsResult = progress === "result" && result !== null;
-  const finished = progress !== "playing";
+  const onDarkGround = trialWorld?.tone === "dark" && !showsResult;
 
   const boardStyle = {
     "--board-aspect-ratio": getBoardAspectRatio(board),
@@ -102,10 +101,12 @@ export function PearlLoopPlay({
 
   return (
     <div
-      className={cn(
-        "contents",
-        trialWorld?.tone === "dark" && !showsResult && "dark text-foreground",
-      )}
+      className={cn("contents", onDarkGround && "dark text-foreground")}
+      style={
+        onDarkGround
+          ? ({ "--background": trialWorld.colors.ground } as CSSProperties)
+          : undefined
+      }
     >
       <GamePlayFrame
         progress={progress}
@@ -137,9 +138,6 @@ export function PearlLoopPlay({
         )}
       >
         <div className="relative flex min-h-0 flex-1 flex-col">
-          {trialWorld && (
-            <TrialTray world={trialWorld} board={board} clearing={finished} />
-          )}
           {/* 盤の外まで広げた押せる範囲を、見出しと待ったのボタンに重ねないために切り取る。 */}
           <main className="flex min-h-0 flex-1 items-center justify-center overflow-clip px-4 py-2 [container-type:size]">
             <div
@@ -170,7 +168,6 @@ export function PearlLoopPlay({
             </div>
           </footer>
           <TrialWorldSwitch worldId={trialWorldId} />
-          {finished && trialWorld?.finale.renderScreen?.()}
           {progress === "clearing" && (
             <ClearSkipButton onSkip={onClearAnimationComplete} />
           )}

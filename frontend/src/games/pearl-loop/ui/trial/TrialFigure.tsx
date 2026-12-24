@@ -1,18 +1,12 @@
-import { useLayoutEffect, useMemo, useRef } from "react";
+import { type CSSProperties, useLayoutEffect, useMemo, useRef } from "react";
 
 import type { PearlLoopBoard } from "@/games/pearl-loop/puzzle/board";
 import {
   createEmptyPearlLoopEdgeStates,
   type PearlLoopEdgeStates,
 } from "@/games/pearl-loop/puzzle/edge-state";
-import {
-  getPearlLoopEdgeCells,
-  getPearlLoopNeighborCell,
-} from "@/games/pearl-loop/puzzle/grid";
-import {
-  findPearlLoopOnlyLoop,
-  listPearlLoopThreadDirections,
-} from "@/games/pearl-loop/puzzle/loop";
+import { getPearlLoopEdgeCells } from "@/games/pearl-loop/puzzle/grid";
+import { findPearlLoopOnlyLoop } from "@/games/pearl-loop/puzzle/loop";
 import {
   findPearlLoopFinishedLoop,
   type PearlLoopBoardStatus,
@@ -26,19 +20,18 @@ import {
 import {
   getThreadPath,
   listThreadTrails,
+  THREAD_CORNER_REACH,
   type ThreadTrail,
 } from "@/games/pearl-loop/ui/board/thread-path";
-import { TrialPearlMark } from "@/games/pearl-loop/ui/trial/TrialFigure/TrialPearlMark";
+import { easeInOut, mixPoints } from "@/games/pearl-loop/ui/trial/ring-shape";
 import type {
   TrialLoop,
-  TrialPearl,
   TrialWorld,
 } from "@/games/pearl-loop/ui/trial/trial-world";
 import { useThreadGrowth } from "@/games/pearl-loop/ui/trial/use-thread-growth";
 import { prefersReducedMotion } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
-import "@/games/pearl-loop/ui/board/pearl-loop-board.css";
 import "@/games/pearl-loop/ui/trial/trial-worlds.css";
 
 type TrialFigureProps = {
@@ -55,13 +48,46 @@ type TrialFigureProps = {
   onClearAnimationComplete: () => void;
 };
 
-const REDUCED_MOTION_CLEAR_HOLD_MS = 2_000;
-const ERASE_VEIL_WIDTH = 0.2;
-const ERASE_VEIL_REACH = 0.24;
+/** マスの一辺を 1 とした寸法。 */
+const TRAY_CORNER_RADIUS = 0.16;
+const GRID_WIDTH = 0.025;
+const THREAD_WIDTH = 0.1;
+const PEARL_RADIUS = 0.36;
+/** 糸が真珠の縁から入り、ここまで見えて中へ隠れる。 */
+const PEARL_CORE_RADIUS = 0.25;
+const PEARL_SHINE_PATH = "M-0.2175 -0.1014A0.24 0.24 0 0 1 -0.1014 -0.2175";
+const PEARL_SHINE_WIDTH = 0.065;
+const RIM_WIDTH = 0.06;
+const CROSS_REACH = 0.08;
+const CROSS_WIDTH = 0.045;
+const ERASE_VEIL_WIDTH = 0.16;
+const ERASE_VEIL_REACH = 0.2;
 const FOCUS_INSET = 0.05;
+const RESHAPED_CORNER_REACH = 0.5;
+
+const REDUCED_MOTION_CLEAR_HOLD_MS = 2_000;
+const TIDE_RISE_MS = 1_000;
+/** 最後の1本が伸び終えてから、輪の形を動かす。 */
+const RESHAPE_DELAY_MS = 200;
+
+function getGridPath(
+  { columns, rows }: PearlLoopBoard,
+  outlined: boolean,
+): string {
+  const verticals = Array.from(
+    { length: columns - 1 },
+    (_, index) => `M${index + 1} 0V${rows}`,
+  );
+  const horizontals = Array.from(
+    { length: rows - 1 },
+    (_, index) => `M0 ${index + 1}H${columns}`,
+  );
+  const outline = outlined ? [`M0 0H${columns}V${rows}H0Z`] : [];
+  return [...verticals, ...horizontals, ...outline].join("");
+}
 
 export function TrialFigure({
-  world,
+  world: { colors, finale },
   board,
   edgeStates,
   erasingEdges,
@@ -74,26 +100,21 @@ export function TrialFigure({
 }: TrialFigureProps) {
   const figureRef = useRef<SVGSVGElement>(null);
   const { columns, rows } = board;
-  const { finale } = world;
-  // 模様の粒が多いので、世界が変わるまで同じ要素を渡し、引くたびに比べ直さない。
-  const defs = useMemo(() => <defs>{world.renderDefs()}</defs>, [world]);
   const trails = useMemo(
     () => listThreadTrails(board, edgeStates),
     [board, edgeStates],
   );
   const loop = useMemo((): TrialLoop | null => {
     const cells = clearing ? findPearlLoopOnlyLoop(board, edgeStates) : null;
-    if (cells === null) {
-      return null;
-    }
-    const points = cells.map((cell) => getCellCenter(board, cell));
-    return { board, cells, points, path: getThreadPath(points, true) };
+    return (
+      cells && {
+        board,
+        cells,
+        points: cells.map((cell) => getCellCenter(board, cell)),
+      }
+    );
   }, [board, clearing, edgeStates]);
-  useThreadGrowth(figureRef, board, edgeStates, trails, {
-    sway: world.threadSway,
-    tipReach: world.tipReach,
-    settled,
-  });
+  useThreadGrowth(figureRef, board, edgeStates, trails, settled);
 
   // 結果の画面が今の姿を切り取るより先に、完成の姿を描き終える。
   useLayoutEffect(() => {
@@ -102,46 +123,40 @@ export function TrialFigure({
       return;
     }
     const target = figure;
-    const { cells, points: restingPoints, path: restingPath } = loop;
-    const getMotion = finale.createMotion?.(loop);
+    const { cells, points: restingPoints } = loop;
+    const { reshape, durationMs } = finale;
+    const reshapedPoints = reshape?.getPoints(loop) ?? restingPoints;
 
-    function drawLoop(points: readonly BoardPoint[], path: string) {
+    function drawAt(ratio: number) {
+      if (reshape === undefined) {
+        return;
+      }
+      const points = mixPoints(restingPoints, reshapedPoints, ratio);
+      const cornerReach =
+        THREAD_CORNER_REACH +
+        (RESHAPED_CORNER_REACH - THREAD_CORNER_REACH) * ratio;
       for (const line of target.querySelectorAll("[data-line]")) {
-        line.setAttribute("d", path);
+        line.setAttribute("d", getThreadPath(points, true, cornerReach));
       }
       for (const [order, cell] of cells.entries()) {
         const from = restingPoints[order] ?? { x: 0, y: 0 };
         const to = points[order] ?? from;
-        target
-          .querySelector(`[data-pearl="${cell}"]`)
-          ?.setAttribute(
+        for (const part of target.querySelectorAll(`[data-pearl="${cell}"]`)) {
+          part.setAttribute(
             "transform",
             `translate(${to.x - from.x} ${to.y - from.y})`,
           );
-      }
-    }
-
-    function drawAt(elapsedMs: number) {
-      const motion = getMotion?.(elapsedMs);
-      if (motion !== undefined && motion.points !== restingPoints) {
-        drawLoop(
-          motion.points,
-          getThreadPath(motion.points, true, motion.cornerReach),
-        );
+        }
       }
     }
 
     function restore() {
-      if (getMotion !== undefined) {
-        drawLoop(restingPoints, restingPath);
-      }
+      drawAt(0);
     }
 
     if (settled) {
-      drawAt(finale.durationMs);
-      for (const animation of target
-        .closest("section")
-        ?.getAnimations?.({ subtree: true }) ?? []) {
+      drawAt(1);
+      for (const animation of target.getAnimations?.({ subtree: true }) ?? []) {
         animation.finish();
       }
       return restore;
@@ -150,19 +165,25 @@ export function TrialFigure({
     const reduced = prefersReducedMotion();
     const timer = window.setTimeout(
       onClearAnimationComplete,
-      reduced ? REDUCED_MOTION_CLEAR_HOLD_MS : finale.durationMs,
+      reduced ? REDUCED_MOTION_CLEAR_HOLD_MS : durationMs,
     );
     const startedAt = performance.now();
     let frame = 0;
 
     function advance(now: number) {
-      drawAt(now - startedAt);
-      frame = requestAnimationFrame(advance);
+      const ratio =
+        (now - startedAt - RESHAPE_DELAY_MS) / (reshape?.durationMs ?? 1);
+      if (ratio > 0) {
+        drawAt(easeInOut(ratio));
+      }
+      if (ratio < 1) {
+        frame = requestAnimationFrame(advance);
+      }
     }
 
     if (reduced) {
-      drawAt(finale.durationMs);
-    } else if (getMotion !== undefined) {
+      drawAt(1);
+    } else if (reshape !== undefined) {
       frame = requestAnimationFrame(advance);
     }
     return () => {
@@ -180,6 +201,12 @@ export function TrialFigure({
       reason === "missed-pearl" ? cells : [],
     ),
   );
+  const violatedCells = [
+    ...status.branchingCells,
+    ...status.pearlStates.flatMap((state, cell) =>
+      state === "broken" ? [cell] : [],
+    ),
+  ];
   const highlightedState =
     highlightedEdge === null ? null : (edgeStates[highlightedEdge] ?? null);
   const erasingTrails = listThreadTrails(
@@ -189,28 +216,17 @@ export function TrialFigure({
       createEmptyPearlLoopEdgeStates(board),
     ),
   );
-  const pearls = board.pearls.flatMap(
-    function placePearl(pearl, cell): TrialPearl[] {
-      if (pearl === null) {
-        return [];
-      }
-      const center = getCellCenter(board, cell);
-      const directions = listPearlLoopThreadDirections(
-        board,
-        edgeStates,
-        cell,
-      ).flatMap(function toUnit(direction): BoardPoint[] {
-        const neighbor = getPearlLoopNeighborCell(board, cell, direction);
-        if (neighbor === null) {
-          return [];
-        }
-        const { x, y } = getCellCenter(board, neighbor);
-        return [{ x: x - center.x, y: y - center.y }];
-      });
-      const state = status.pearlStates[cell] ?? "pending";
-      const violated = violatedLoopCells.has(cell);
-      return [{ cell, pearl, center, state, directions, violated }];
-    },
+  const pearls = board.pearls.flatMap((pearl, cell) =>
+    pearl === null
+      ? []
+      : [
+          {
+            cell,
+            center: getCellCenter(board, cell),
+            color: pearl === "white" ? colors.whitePearl : colors.blackPearl,
+            satisfied: status.pearlStates[cell] === "satisfied",
+          },
+        ],
   );
 
   function isLoose({ cells: [start] }: ThreadTrail): boolean {
@@ -221,25 +237,81 @@ export function TrialFigure({
     );
   }
 
-  function getTrailPath({ cells, closed }: ThreadTrail): string {
-    return getThreadPath(
-      cells.map((cell) => getCellCenter(board, cell)),
-      closed,
-    );
+  function getThreadColor(cell: number | undefined): string {
+    return cell !== undefined && violatedLoopCells.has(cell)
+      ? colors.violation
+      : colors.thread;
   }
 
   function renderTrail(trail: ThreadTrail) {
-    const loose = isLoose(trail);
-    const violated =
-      trail.closed && violatedLoopCells.has(trail.cells[0] ?? -1);
+    const { cells, closed } = trail;
     return (
-      <g
-        key={trail.cells.join(" ")}
-        data-thread={trail.cells.join(" ")}
-        className={cn(loose && "pearl-loop-loose-thread")}
-      >
-        {world.renderThread(getTrailPath(trail), violated)}
+      <g key={cells.join(" ")} data-thread={cells.join(" ")}>
+        <path
+          data-line
+          d={getThreadPath(
+            cells.map((cell) => getCellCenter(board, cell)),
+            closed,
+          )}
+          stroke={getThreadColor(closed ? cells[0] : undefined)}
+          strokeWidth={THREAD_WIDTH}
+          strokeLinecap="round"
+          fill="none"
+        />
       </g>
+    );
+  }
+
+  function getTideStyle(cell: number): CSSProperties {
+    const height = 1 - Math.floor(cell / columns) / (rows - 1);
+    return {
+      "--tide-from": colors.thread,
+      "--tide-to": finale.tideColor,
+      "--tide-delay": `${height * TIDE_RISE_MS}ms`,
+    } as CSSProperties;
+  }
+
+  /** 1マスの中を通る糸ごとに分けて、下の行から順に色を変える。 */
+  function renderTide({ cells, points }: TrialLoop) {
+    return cells.map(function renderPassage(cell, order) {
+      const center = points[order] ?? { x: 0, y: 0 };
+      const before = points.at(order - 1) ?? center;
+      const after = points[(order + 1) % points.length] ?? center;
+      const [entrance = center, exit = center] = mixPoints(
+        [center, center],
+        [before, after],
+        0.5,
+      );
+      return (
+        <path
+          key={cell}
+          d={getThreadPath(
+            [entrance, center, exit],
+            false,
+            THREAD_CORNER_REACH * 2,
+          )}
+          strokeWidth={THREAD_WIDTH}
+          strokeLinecap="round"
+          fill="none"
+          className="trial-tide"
+          style={getTideStyle(cell)}
+        />
+      );
+    });
+  }
+
+  function renderCross(edge: number) {
+    const { x, y } = getEdgeCenter(board, edge);
+    const side = CROSS_REACH * 2;
+    return (
+      <path
+        key={getPearlLoopEdgeCells(board, edge).join("-")}
+        d={`M${x - CROSS_REACH} ${y - CROSS_REACH}l${side} ${side}m0 ${-side}l${-side} ${side}`}
+        stroke={colors.thread}
+        strokeWidth={CROSS_WIDTH}
+        strokeLinecap="round"
+        fill="none"
+      />
     );
   }
 
@@ -257,9 +329,9 @@ export function TrialFigure({
         y1={y - alongY}
         x2={x + alongX}
         y2={y + alongY}
-        stroke={world.veilColor}
+        stroke={colors.tray ?? colors.ground}
         strokeWidth={ERASE_VEIL_WIDTH}
-        opacity={0.62}
+        opacity={0.6}
       />
     );
   }
@@ -269,50 +341,88 @@ export function TrialFigure({
       ref={figureRef}
       aria-hidden="true"
       viewBox={`${-BOARD_MARGIN} ${-BOARD_MARGIN} ${columns + BOARD_MARGIN * 2} ${rows + BOARD_MARGIN * 2}`}
-      className="relative block size-full overflow-visible"
-      data-finale={loop === null ? undefined : ""}
+      className="block size-full"
     >
-      {defs}
-      <g className={cn(waitsForLooseThread && "opacity-40")}>
-        {erasingTrails.map((trail) => (
-          <g key={trail.cells.join(" ")}>
-            {world.renderErasing(getTrailPath(trail))}
+      {colors.tray !== null && (
+        <rect
+          x={-BOARD_MARGIN}
+          y={-BOARD_MARGIN}
+          width={columns + BOARD_MARGIN * 2}
+          height={rows + BOARD_MARGIN * 2}
+          rx={TRAY_CORNER_RADIUS}
+          fill={colors.tray}
+        />
+      )}
+      <path
+        d={getGridPath(board, colors.tray === null)}
+        stroke={colors.grid}
+        strokeWidth={GRID_WIDTH}
+        strokeLinejoin="round"
+        fill="none"
+        className={cn(clearing && finale.clearsGrid && "trial-leaving")}
+      />
+      {/* 残った糸へ目が行くよう、でき上がった輪の側を退かせる。 */}
+      <g className={cn(waitsForLooseThread && !clearing && "opacity-40")}>
+        {violatedCells.map((cell) => (
+          <rect
+            key={cell}
+            x={cell % columns}
+            y={Math.floor(cell / columns)}
+            width={1}
+            height={1}
+            fill={colors.violation}
+          />
+        ))}
+        {pearls.map(({ cell, center, color, satisfied }) => (
+          <g key={cell} data-pearl={cell}>
+            {satisfied && (
+              <circle
+                cx={center.x}
+                cy={center.y}
+                r={PEARL_RADIUS + RIM_WIDTH / 2}
+                stroke={getThreadColor(cell)}
+                strokeWidth={RIM_WIDTH}
+                fill="none"
+                className={cn(
+                  clearing && !finale.keepsRims && "trial-leaving",
+                  clearing && finale.tideColor && "trial-tide",
+                )}
+                style={getTideStyle(cell)}
+              />
+            )}
+            <circle cx={center.x} cy={center.y} r={PEARL_RADIUS} fill={color} />
           </g>
         ))}
-        {loop && finale.renderUnder?.(loop)}
+        <g opacity={0.4}>{erasingTrails.map(renderTrail)}</g>
         {trails.filter((trail) => !isLoose(trail)).map(renderTrail)}
-        {loop && finale.renderOnThread?.(loop)}
-        <g data-wake opacity={0}>
-          {world.renderWake()}
-        </g>
+        {loop && finale.tideColor && renderTide(loop)}
         {highlightedEdge !== null &&
           highlightedState === "thread" &&
           renderEraseVeil(highlightedEdge)}
-        {status.branchingCells.map((cell) => (
-          <g key={cell}>{world.renderKnot(getCellCenter(board, cell))}</g>
-        ))}
-        {pearls.map((pearl) => (
-          <TrialPearlMark key={pearl.cell} world={world} pearl={pearl} />
+        {pearls.map(({ cell, center, color }) => (
+          <g key={cell} data-pearl={cell}>
+            <g transform={`translate(${center.x} ${center.y})`}>
+              <circle r={PEARL_CORE_RADIUS} fill={color} />
+              <path
+                d={PEARL_SHINE_PATH}
+                stroke={colors.shine}
+                strokeWidth={PEARL_SHINE_WIDTH}
+                strokeLinecap="round"
+                fill="none"
+              />
+            </g>
+          </g>
         ))}
         {highlightedEdge !== null && highlightedState === null && (
-          <g opacity={0.45}>
-            {world.renderCross(getEdgeCenter(board, highlightedEdge))}
-          </g>
+          <g opacity={0.45}>{renderCross(highlightedEdge)}</g>
         )}
         {!clearing &&
           edgeStates.map((state, edge) =>
-            state === "cross" ? (
-              <g key={getPearlLoopEdgeCells(board, edge).join("-")}>
-                {world.renderCross(getEdgeCenter(board, edge))}
-              </g>
-            ) : null,
+            state === "cross" ? renderCross(edge) : null,
           )}
         {highlightedEdge !== null &&
           highlightedState === "cross" &&
           renderEraseVeil(highlightedEdge)}
-        <g data-tip opacity={0}>
-          {world.renderTip()}
-        </g>
         {loop && finale.renderOver?.(loop)}
       </g>
       {trails.filter(isLoose).map(renderTrail)}

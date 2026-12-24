@@ -10,15 +10,13 @@ type TrialWorldSwitchProps = { worldId: TrialWorldId };
 const labels = {
   now: "今",
   a: "A",
-  b: "B",
   c: "C",
   d: "D",
-  e: "E",
 } as const satisfies Record<TrialWorldId, string>;
 
-const sides = [trialWorldIds.slice(0, 3), trialWorldIds.slice(3)];
+const sides = [trialWorldIds.slice(0, 2), trialWorldIds.slice(2)];
 
-/** 待ったのボタンを挟んで、左右に3つずつ並べる。 */
+/** 待ったのボタンを挟んで、左右に2つずつ並べる。 */
 export function TrialWorldSwitch({ worldId }: TrialWorldSwitchProps) {
   return (
     <div

@@ -14,33 +14,18 @@ import {
 } from "@/games/pearl-loop/ui/board/thread-path";
 import {
   getGrowingPath,
-  getGrowthTip,
-  getWakePath,
   orderDrawnCells,
   type ThreadGrowth,
 } from "@/games/pearl-loop/ui/trial/thread-growth";
 import { prefersReducedMotion } from "@/lib/motion";
 
-/** 糸の先が、指のいるマスとの差をこの時間ごとに約 1/3 へ縮める。1本なら約 200ms で追い付く。 */
-const CHASE_MS = 48;
+/** 糸の先が、指のいるマスとの差をこの時間ごとに約 1/3 へ縮める。1本なら約 150ms で追い付く。 */
+const CHASE_MS = 38;
 const ARRIVED_GAP = 0.02;
-const SETTLE_MS = 190;
-const SWAY_PERIOD_MS = 95;
-const SWAY_DECAY_MS = 62;
-const WAKE_LENGTH = 2.2;
 
 type GrowthMotion = {
   growth: ThreadGrowth;
-  drawnAt: number;
-  arrivedAt: number | null;
   frameAt: number;
-};
-
-type ThreadGrowthLook = {
-  sway: number;
-  tipReach: number;
-  /** 伸びる途中でも、描き終えた姿にする。 */
-  settled: boolean;
 };
 
 /** 引いたばかりの糸を、指を追って伸ばす。React が描いた完成形を、描く前に伸びる途中の姿へ描き替える。 */
@@ -49,7 +34,8 @@ export function useThreadGrowth(
   board: PearlLoopBoard,
   edgeStates: PearlLoopEdgeStates,
   trails: readonly ThreadTrail[],
-  { sway: threadSway, tipReach, settled }: ThreadGrowthLook,
+  /** 伸びる途中でも、描き終えた姿にする。 */
+  settled: boolean,
 ): void {
   const pointerRef = useRef<{ x: number; y: number } | null>(null);
   const edgeStatesRef = useRef(edgeStates);
@@ -85,44 +71,18 @@ export function useThreadGrowth(
       return getCellCenter(board, cell);
     }
 
-    function drawTrails(motion: GrowthMotion | null, sway: number) {
+    function drawTrails(motion: GrowthMotion | null) {
       for (const trail of trailsRef.current) {
         const path =
           motion === null
             ? getThreadPath(trail.cells.map(toPoint), trail.closed)
-            : getGrowingPath(trail, motion.growth, sway, toPoint);
+            : getGrowingPath(trail, motion.growth, toPoint);
         const lines = figureRef.current?.querySelectorAll(
           `[data-thread="${trail.cells.join(" ")}"] [data-line]`,
         );
         for (const line of lines ?? []) {
           line.setAttribute("d", path);
         }
-      }
-    }
-
-    function drawTip(motion: GrowthMotion, now: number) {
-      const strength =
-        motion.arrivedAt === null
-          ? 1
-          : Math.max(0, 1 - (now - motion.arrivedAt) / SETTLE_MS);
-      const { x, y, angle } = getGrowthTip(motion.growth, toPoint);
-      const tip = figureRef.current?.querySelector("[data-tip]");
-      const room = {
-        x: Math.cos((angle * Math.PI) / 180) > 0 ? board.columns - x : x,
-        y: Math.sin((angle * Math.PI) / 180) > 0 ? board.rows - y : y,
-      };
-      const ahead = Math.abs(angle) % 180 < 45 || Math.abs(angle) > 135;
-      const scale = Math.min(1, (ahead ? room.x : room.y) / tipReach);
-      tip?.setAttribute(
-        "transform",
-        `translate(${x} ${y}) rotate(${angle}) scale(${scale})`,
-      );
-      tip?.setAttribute("opacity", `${strength}`);
-      const wake = figureRef.current?.querySelector("[data-wake]");
-      wake?.setAttribute("opacity", `${strength}`);
-      const wakePath = getWakePath(motion.growth, WAKE_LENGTH, toPoint);
-      for (const line of wake?.querySelectorAll("path") ?? []) {
-        line.setAttribute("d", wakePath);
       }
     }
 
@@ -135,34 +95,21 @@ export function useThreadGrowth(
       const end = cells.length - 1;
       const elapsed = Math.max(0, now - motion.frameAt);
       const chased = end - (end - tip) * Math.exp(-elapsed / CHASE_MS);
-      const arrived = end - chased < ARRIVED_GAP;
-      motion.growth = { cells, tip: arrived ? end : chased };
-      motion.frameAt = now;
-      motion.arrivedAt ??= arrived ? now : null;
-      const age = now - motion.drawnAt;
-      const sway =
-        threadSway *
-        Math.exp(-age / SWAY_DECAY_MS) *
-        Math.cos((age / SWAY_PERIOD_MS) * Math.PI * 2);
-      drawTip(motion, now);
-      if (motion.arrivedAt !== null && now - motion.arrivedAt >= SETTLE_MS) {
+      if (end - chased < ARRIVED_GAP) {
         motionRef.current = null;
-        drawTrails(null, 0);
+        drawTrails(null);
         return;
       }
-      drawTrails(motion, sway);
+      motion.growth = { cells, tip: chased };
+      motion.frameAt = now;
+      drawTrails(motion);
       frameRef.current = requestAnimationFrame(advance);
     }
 
     function stop() {
       motionRef.current = null;
       cancelAnimationFrame(frameRef.current);
-      drawTrails(null, 0);
-      for (const part of figureRef.current?.querySelectorAll(
-        "[data-tip], [data-wake]",
-      ) ?? []) {
-        part.setAttribute("opacity", "0");
-      }
+      drawTrails(null);
     }
 
     const previous = edgeStatesRef.current;
@@ -216,11 +163,9 @@ export function useThreadGrowth(
             tip: current.growth.tip,
           }
         : { cells: drawn, tip: 0 },
-      drawnAt: now,
-      arrivedAt: null,
       frameAt: now,
     };
     cancelAnimationFrame(frameRef.current);
     advance(now);
-  }, [board, edgeStates, figureRef, settled, threadSway, tipReach, trails]);
+  }, [board, edgeStates, figureRef, settled, trails]);
 }

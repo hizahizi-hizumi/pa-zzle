@@ -1,14 +1,13 @@
-/* 真珠・糸の状態が変わったときに、姿を入れ替える速さ。 */
-.trial-state {
-  transition: opacity 220ms ease-out;
+.trial-leaving {
+  animation: trial-appear 700ms ease-out reverse both;
 }
 
-.trial-passage {
-  animation: trial-appear 180ms 60ms ease-out backwards;
+.trial-clasp {
+  animation: trial-appear 200ms 1100ms ease-out backwards;
 }
 
-.trial-grid-leaving {
-  animation: trial-appear 700ms 300ms ease-in-out reverse both;
+.trial-tide {
+  animation: trial-tide 300ms var(--tide-delay) ease-out forwards;
 }
 
 @keyframes trial-appear {
@@ -21,329 +20,21 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .trial-state {
-    transition: none;
-  }
-
-  .trial-passage {
-    animation: none;
-  }
-
-  .trial-grid-leaving {
-    animation: none;
-    opacity: 0;
-  }
-}
-
-.atelier-clasp-right {
-  --from: 0.55px;
-  animation: atelier-clasp 260ms 1300ms cubic-bezier(0.5, 0, 0.9, 0.6) backwards;
-}
-
-.atelier-clasp-left {
-  --from: -0.55px;
-  animation: atelier-clasp 260ms 1300ms cubic-bezier(0.5, 0, 0.9, 0.6) backwards;
-}
-
-@keyframes atelier-clasp {
+@keyframes trial-tide {
   from {
-    opacity: 0;
-    transform: translateX(var(--from));
-  }
-
-  30% {
-    opacity: 1;
-  }
-}
-
-.atelier-glint {
-  transform: scale(0);
-  animation: trial-glint 420ms ease-out both;
-}
-
-@keyframes trial-glint {
-  0% {
-    transform: scale(0) rotate(-30deg);
-  }
-
-  40% {
-    transform: scale(1);
-  }
-
-  100% {
-    transform: scale(0) rotate(30deg);
-  }
-}
-
-/* 完成の姿へ変わる動きの間は、糸の通り口を隠して、真珠を回しても向きが食い違わないようにする。 */
-[data-finale] [data-passage] {
-  animation: trial-appear 300ms 380ms reverse both;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .atelier-clasp-right,
-  .atelier-clasp-left,
-  .atelier-glint,
-  [data-finale] [data-passage] {
-    animation: none;
-  }
-
-  [data-finale] [data-passage] {
-    opacity: 0;
-  }
-}
-
-.seabed-whirl,
-.seabed-daylight {
-  animation: trial-appear 1300ms 500ms ease-in-out backwards;
-}
-
-.seabed-swirl {
-  animation: seabed-swirl 2400ms 380ms cubic-bezier(0.2, 0.6, 0.3, 1) both;
-}
-
-@keyframes seabed-swirl {
-  from {
-    opacity: 0;
-    transform: rotate(-170deg) scale(1.15);
-  }
-
-  35% {
-    opacity: 1;
+    stroke: var(--tide-from);
   }
 
   to {
-    opacity: 0.8;
-    transform: none;
+    stroke: var(--tide-to);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .seabed-whirl,
-  .seabed-daylight,
-  .seabed-swirl {
-    animation: none;
-  }
-}
-
-.beach-wave {
-  opacity: 0;
-  animation: beach-wave 1950ms 300ms both;
-}
-
-@keyframes beach-wave {
-  0% {
-    opacity: 1;
-    transform: translateY(88%);
-    animation-timing-function: cubic-bezier(0.2, 0.6, 0.35, 1);
-  }
-
-  46% {
-    transform: translateY(2%);
-    animation-timing-function: cubic-bezier(0.5, 0, 0.6, 1);
-  }
-
-  85% {
-    opacity: 1;
-  }
-
-  100% {
-    opacity: 0;
-    transform: translateY(96%);
-  }
-}
-
-.beach-filling {
-  animation: trial-appear 500ms 700ms ease-out backwards;
-}
-
-.beach-damp {
-  animation: trial-appear 400ms 900ms ease-out backwards;
-}
-
-.beach-gleam {
-  opacity: 0;
-  animation: beach-gleam 1000ms 1750ms ease-in-out;
-}
-
-@keyframes beach-gleam {
-  from {
-    opacity: 1;
-    stroke-dashoffset: 107;
-  }
-
-  85% {
-    opacity: 1;
-  }
-
-  to {
-    opacity: 0;
-    stroke-dashoffset: 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .beach-wave,
-  .beach-filling,
-  .beach-damp {
-    animation: none;
-  }
-
-  .beach-gleam {
-    animation: none;
-    opacity: 0;
-  }
-}
-
-.night-sky-gleam {
-  opacity: 0;
-  animation: night-sky-gleam 1300ms 450ms linear;
-}
-
-@keyframes night-sky-gleam {
-  from {
-    opacity: 1;
-    stroke-dashoffset: 9;
-  }
-
-  90% {
-    opacity: 1;
-  }
-
-  to {
-    opacity: 0;
-    stroke-dashoffset: -91;
-  }
-}
-
-.night-sky-twinkle {
-  opacity: 0;
-  animation: night-sky-twinkle 620ms ease-out backwards;
-}
-
-@keyframes night-sky-twinkle {
-  0% {
-    opacity: 0;
-    transform: scale(0.3);
-  }
-
-  30% {
-    opacity: 1;
-    transform: scale(1);
-  }
-
-  100% {
-    opacity: 0;
-    transform: scale(0.75);
-  }
-}
-
-/* 黒い粒の中へ輪が出ないよう、大きさを変えずに光らせる。 */
-.night-sky-flash {
-  opacity: 0;
-  animation: night-sky-flash 620ms ease-out backwards;
-}
-
-@keyframes night-sky-flash {
-  0%,
-  100% {
-    opacity: 0;
-  }
-
-  30% {
-    opacity: 1;
-  }
-}
-
-.night-sky-meteor {
-  opacity: 0;
-  animation: night-sky-meteor 700ms 1750ms ease-in both;
-}
-
-@keyframes night-sky-meteor {
-  from {
-    opacity: 0;
-    transform: translateX(0) scaleX(0.2);
-  }
-
-  30% {
-    opacity: 1;
-  }
-
-  to {
-    opacity: 0;
-    transform: translateX(320px) scaleX(1);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .night-sky-gleam,
-  .night-sky-twinkle,
-  .night-sky-flash,
-  .night-sky-meteor {
-    animation: none;
-    opacity: 0;
-  }
-}
-
-.lacquer-powder {
-  opacity: 0;
-  animation: lacquer-powder 620ms cubic-bezier(0.3, 0, 0.6, 1) backwards;
-}
-
-@keyframes lacquer-powder {
-  0% {
-    opacity: 0;
-    translate: 0 -0.9px;
-    scale: 1.6;
-  }
-
-  35% {
-    opacity: 1;
-  }
-
-  80% {
-    opacity: 1;
-    translate: 0 0;
-    scale: 0.75;
-  }
-
-  100% {
-    opacity: 0;
-    scale: 0.7;
-  }
-}
-
-.lacquer-shine {
-  animation: trial-appear 900ms 900ms ease-out backwards;
-}
-
-.lacquer-sweep {
-  opacity: 0;
-  animation: lacquer-sweep 950ms 1550ms ease-in-out;
-}
-
-@keyframes lacquer-sweep {
-  from {
-    opacity: 1;
-    transform: skewX(-16deg) translateX(0);
-  }
-
-  to {
-    opacity: 1;
-    transform: skewX(-16deg) translateX(320%);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .lacquer-powder,
-  .lacquer-sweep {
-    animation: none;
-    opacity: 0;
-  }
-
-  .lacquer-shine {
-    animation: none;
+  .trial-leaving,
+  .trial-clasp,
+  .trial-tide {
+    animation-duration: 0s;
+    animation-delay: 0s;
   }
 }

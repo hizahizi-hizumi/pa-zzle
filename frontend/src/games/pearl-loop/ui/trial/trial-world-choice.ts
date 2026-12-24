@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 
-export const trialWorldIds = ["now", "a", "b", "c", "d", "e"] as const;
+export const trialWorldIds = ["now", "a", "c", "d"] as const;
 
 export type TrialWorldId = (typeof trialWorldIds)[number];
 
@@ -16,8 +16,7 @@ function readTrialWorldId(value: string | null): TrialWorldId | null {
 function getTrialWorldId(): TrialWorldId {
   const query = new URLSearchParams(window.location.search).get(QUERY_NAME);
   return (
-    readTrialWorldId(query) ??
-    readTrialWorldId(window.sessionStorage.getItem(STORAGE_KEY)) ??
+    readTrialWorldId(query ?? window.sessionStorage.getItem(STORAGE_KEY)) ??
     "now"
   );
 }
