@@ -10,16 +10,16 @@ import {
 } from "@/games/kotoba-ate/puzzle/word";
 
 export type KotobaAteCandidateFeatures = {
-  /** 最初の1語の色に合う言葉の数。答えも数える。 */
+  /** 最初の1語の印に合う言葉の数。答えも数える。 */
   candidateCount: number;
-  /** 色に合う言葉のうち、答えと同じ1か所だけが違う言葉の数。答えも数え、最も多い場所で数える。 */
+  /** 印に合う言葉のうち、答えと同じ1か所だけが違う言葉の数。答えも数え、最も多い場所で数える。 */
   lookalikeCount: number;
 };
 
 export type KotobaAteNarrowingFeatures = {
-  /** 色に合う言葉のどれが答えでも、よく絞れば当て終わる回数。 */
+  /** 印に合う言葉のどれが答えでも、よく絞れば当て終わる回数。 */
   guaranteedGuessCount: number;
-  /** よく絞る人が、色に合う言葉のそれぞれを当てる回数の平均の切り上げ。 */
+  /** よく絞る人が、印に合う言葉のそれぞれを当てる回数の平均の切り上げ。 */
   targetGuessCount: number;
 };
 
@@ -31,7 +31,7 @@ export type KotobaAteDifficultyAnalysis =
   | { status: "invalid" }
   | ({
       status: "analyzed";
-      /** 色に合う言葉が範囲を超えて多く、絞り切るまでを調べていなければ `null`。 */
+      /** 印に合う言葉が範囲を超えて多く、絞り切るまでを調べていなければ `null`。 */
       narrowing: KotobaAteNarrowingFeatures | null;
     } & KotobaAteCandidateFeatures);
 

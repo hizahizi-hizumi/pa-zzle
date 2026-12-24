@@ -17,9 +17,9 @@ import { createProblemPoolIndex, type ProblemId } from "@/games/problem-id";
 
 export type KotobaAteProblemPoolEntry = KotobaAteProblem & {
   answerSpelling: string;
-  /** 最初の1語の色に合う、答えの一覧の言葉の数。 */
+  /** 最初の1語の印に合う、答えの一覧の言葉の数。 */
   candidateCount: number;
-  /** 色に合う言葉のうち、答えと同じ1か所だけが違う言葉の数。 */
+  /** 印に合う言葉のうち、答えと同じ1か所だけが違う言葉の数。 */
   lookalikeCount: number;
   targetGuessCount: number;
 };
