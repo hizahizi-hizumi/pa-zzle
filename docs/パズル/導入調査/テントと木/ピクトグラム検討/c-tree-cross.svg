@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <rect data-tone="silver-dim" x="37" y="9" width="26" height="24" rx="4"/>
+  <rect data-tone="silver-dim" x="9" y="37" width="24" height="26" rx="4"/>
+  <rect data-tone="silver-dim" x="37" y="67" width="26" height="24" rx="4"/>
+  <path data-tone="silver" d="M50 37A8 8 0 0 1 57.500 47A7.500 7.500 0 0 1 55 57.500H53V62Q53 63 52 63H48Q47 63 47 62V57.500H45A7.500 7.500 0 0 1 42.500 47A8 8 0 0 1 50 37Z"/>
+  <path data-tone="orange" d="M79 34L90.500 60Q91.500 63 88.500 63H83L79 53L75 63H69.500Q66.500 63 67.500 60Z"/>
+</svg>
