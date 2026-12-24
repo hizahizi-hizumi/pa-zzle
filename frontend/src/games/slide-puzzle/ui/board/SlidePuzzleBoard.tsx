@@ -17,6 +17,15 @@ import { SlidePuzzleBlankSpotlight } from "@/games/slide-puzzle/ui/board/SlidePu
 import { SlidePuzzleTile } from "@/games/slide-puzzle/ui/board/SlidePuzzleBoard/SlidePuzzleTile";
 import type { SlidePuzzleTileCue } from "@/games/slide-puzzle/ui/board/tile-cue";
 import {
+  trayStyles,
+  WorldTrayFloor,
+} from "@/games/slide-puzzle/ui/prototype/WorldTray";
+import {
+  slideDurationMsByWorld,
+  useWorld,
+  type World,
+} from "@/games/slide-puzzle/ui/prototype/world";
+import {
   MOTION_EASING,
   playAnimations,
   playRejectionShake,
@@ -50,6 +59,21 @@ const invalidTileShakeKeyframes: Keyframe[] = [
   { transform: "translateX(0)" },
 ];
 
+// 隙間なく詰まったタイルが隣へ食い込まないよう、試作では揺れを小さくし、完成の波は沈ませる。
+const jammedTileShakeKeyframes: Keyframe[] = [
+  { transform: "translateX(0)" },
+  { transform: "translateX(-0.8%)" },
+  { transform: "translateX(0.8%)" },
+  { transform: "translateX(-0.8%)" },
+  { transform: "translateX(0)" },
+];
+
+const pressedClearWaveKeyframes: Keyframe[] = [
+  { transform: "scale(1)" },
+  { transform: "scale(0.94)", offset: 0.4 },
+  { transform: "scale(1)" },
+];
+
 export function SlidePuzzleBoard({
   board,
   operation,
@@ -62,6 +86,7 @@ export function SlidePuzzleBoard({
   onClearAnimationComplete,
 }: SlidePuzzleBoardProps) {
   const tileFaceRefs = useRef(new Map<number, HTMLSpanElement>());
+  const world = useWorld();
   const boardSize = getSlidePuzzleBoardSize(board);
   const tileCount = board.length - 1;
   const tiles = board
@@ -77,10 +102,12 @@ export function SlidePuzzleBoard({
     const tile = board[operation.tileIndex];
     playRejectionShake(
       tile === undefined ? undefined : tileFaceRefs.current.get(tile),
-      invalidTileShakeKeyframes,
+      world === "current"
+        ? invalidTileShakeKeyframes
+        : jammedTileShakeKeyframes,
       invalidTileShakeTiming,
     );
-  }, [board, operation]);
+  }, [board, operation, world]);
 
   useEffect(() => {
     if (!clearing) {
@@ -91,13 +118,13 @@ export function SlidePuzzleBoard({
       tileFaceRefs.current.get(index + 1),
     );
     return playAnimations({
-      animate: () => animateClearWave(facesInTileOrder),
+      animate: () => animateClearWave(facesInTileOrder, world),
       completion: { type: "after-animations", holdMs: CLEAR_HOLD_MS },
       reducedMotionHoldMs: 0,
       unanimatedHoldMs: 0,
       onFinished: onClearAnimationComplete,
     });
-  }, [clearing, onClearAnimationComplete, tileCount]);
+  }, [clearing, onClearAnimationComplete, tileCount, world]);
 
   return (
     <div
@@ -107,8 +134,10 @@ export function SlidePuzzleBoard({
         [TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE]: "",
       })}
       className="@container size-full rounded-[1rem] bg-muted p-[1%]"
+      style={world === "current" ? undefined : trayStyles[world]}
     >
       <div className="relative size-full">
+        <WorldTrayFloor world={world} boardSize={boardSize} />
         {spotlitTiles !== null && (
           <SlidePuzzleBlankSpotlight
             cellIndex={board.indexOf(SLIDE_PUZZLE_BLANK)}
@@ -144,13 +173,20 @@ export function SlidePuzzleBoard({
 
 function animateClearWave(
   elements: readonly (HTMLElement | undefined)[],
+  world: World,
 ): Animation[] {
   return elements.flatMap(
     (element, order) =>
-      element?.animate?.(clearWaveKeyframes, {
-        duration: CLEAR_WAVE_DURATION_MS,
-        delay: getClearWaveTileDelayMs(order),
-        easing: MOTION_EASING.celebrate,
-      }) ?? [],
+      element?.animate?.(
+        world === "current" ? clearWaveKeyframes : pressedClearWaveKeyframes,
+        {
+          duration: CLEAR_WAVE_DURATION_MS,
+          delay:
+            getClearWaveTileDelayMs(order) +
+            slideDurationMsByWorld[world] -
+            slideDurationMsByWorld.current,
+          easing: MOTION_EASING.celebrate,
+        },
+      ) ?? [],
   );
 }

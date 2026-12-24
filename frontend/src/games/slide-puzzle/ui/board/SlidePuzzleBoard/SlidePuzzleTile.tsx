@@ -10,6 +10,11 @@ import {
 } from "@/games/slide-puzzle/puzzle/state";
 import { SlidePuzzleTileFace } from "@/games/slide-puzzle/ui/board/SlidePuzzleTileFace";
 import type { SlidePuzzleTileCue } from "@/games/slide-puzzle/ui/board/tile-cue";
+import {
+  slideTransitionByWorld,
+  useWorld,
+} from "@/games/slide-puzzle/ui/prototype/world";
+import { prefersReducedMotion } from "@/lib/motion";
 
 export const tileSizeClassByBoardSize: Record<SlidePuzzleBoardSize, string> = {
   3: "size-1/3",
@@ -46,6 +51,7 @@ export function SlidePuzzleTile({
   faceRef,
   onPress,
 }: SlidePuzzleTileProps) {
+  const world = useWorld();
   const row = getSlidePuzzleRow(cellIndex, boardSize);
   const column = getSlidePuzzleColumn(cellIndex, boardSize);
 
@@ -59,7 +65,12 @@ export function SlidePuzzleTile({
           ? "transition-transform duration-(--duration-normal) ease-enter motion-reduce:transition-none"
           : ""
       }`}
-      style={{ transform: `translate(${column * 100}%, ${row * 100}%)` }}
+      style={{
+        transform: `translate(${column * 100}%, ${row * 100}%)`,
+        ...(slideAnimated && !prefersReducedMotion()
+          ? slideTransitionByWorld[world]
+          : {}),
+      }}
     >
       <SlidePuzzleTileFace tile={tile} boardSize={boardSize} ref={faceRef}>
         {adornment}

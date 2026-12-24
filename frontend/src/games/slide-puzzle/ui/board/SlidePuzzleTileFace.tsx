@@ -4,6 +4,8 @@ import type {
   SlidePuzzleBoardSize,
   SlidePuzzleTile,
 } from "@/games/slide-puzzle/puzzle/state";
+import { WorldTileFace } from "@/games/slide-puzzle/ui/prototype/WorldTileFace";
+import { useWorld } from "@/games/slide-puzzle/ui/prototype/world";
 
 /** 数字はタイル幅の約 3 分の 1 にする。`cqw` は盤面の container を基準にする。 */
 const tileNumberClassByBoardSize: Record<SlidePuzzleBoardSize, string> = {
@@ -25,6 +27,14 @@ export function SlidePuzzleTileFace({
   ref,
   children,
 }: SlidePuzzleTileFaceProps) {
+  const world = useWorld();
+  if (world !== "current") {
+    return (
+      <WorldTileFace world={world} tile={tile} boardSize={boardSize} ref={ref}>
+        {children}
+      </WorldTileFace>
+    );
+  }
   return (
     <span
       ref={ref}
