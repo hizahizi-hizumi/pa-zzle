@@ -2,6 +2,7 @@ import { type CSSProperties, useRef } from "react";
 
 import type { FleetPuzzleShipDecision } from "@/games/fleet-puzzle/play/ship-decision";
 import type { FleetPuzzleFleetView } from "@/games/fleet-puzzle/puzzle/board-view";
+import { getHullOutline } from "@/games/fleet-puzzle/ui/board/ship-hull";
 import {
   FLEET_LIST_GROUP_GAP,
   FLEET_LIST_GROUP_PADDING,
@@ -40,10 +41,6 @@ function animateFoundShips(container: HTMLElement): void {
 
 const MAXIMUM_CELL_SIZE = "1.25rem";
 
-const DECK_TOP = 0.08;
-/** 舳先と艫が細くなり始めるまでの長さ。 */
-const TAPER_LENGTH = 0.68;
-
 function toLength(cells: number): string {
   return `calc(var(--fleet-list-cell) * ${cells})`;
 }
@@ -59,23 +56,6 @@ function getListWidth({ single, double }: FleetListLayout): string {
   return `calc(${toLength(double.width)} + clamp(0px, ${spare}, ${toLength(single.width - double.width)}))`;
 }
 
-function getSilhouettePath(length: number): string {
-  const middle = FLEET_LIST_SHIP_HEIGHT / 2;
-  const top = DECK_TOP;
-  const bottom = FLEET_LIST_SHIP_HEIGHT - DECK_TOP;
-  const left = 0.04;
-  const right = length - left;
-  return [
-    `M${left} ${middle}`,
-    `C${left + 0.14} 0.3 ${left + 0.36} ${top} ${left + TAPER_LENGTH} ${top}`,
-    `H${right - TAPER_LENGTH}`,
-    `C${right - 0.36} ${top} ${right - 0.14} 0.3 ${right} ${middle}`,
-    `C${right - 0.14} 0.8 ${right - 0.36} ${bottom} ${right - TAPER_LENGTH} ${bottom}`,
-    `H${left + TAPER_LENGTH}`,
-    `C${left + 0.36} ${bottom} ${left + 0.14} 0.8 ${left} ${middle}Z`,
-  ].join("");
-}
-
 function renderShip(length: number, found: boolean) {
   const middle = FLEET_LIST_SHIP_HEIGHT / 2;
   return (
@@ -87,13 +67,11 @@ function renderShip(length: number, found: boolean) {
         height: toLength(FLEET_LIST_SHIP_HEIGHT),
       }}
     >
-      <g className={found ? "fill-(--sea-found-ship)" : "fill-(--sea-ink)"}>
-        {length === 1 ? (
-          <circle cx={0.5} cy={middle} r={0.46} />
-        ) : (
-          <path d={getSilhouettePath(length)} />
-        )}
-      </g>
+      <path
+        d={getHullOutline(length)}
+        transform={`translate(0.5 ${middle})`}
+        className={found ? "fill-(--sea-found-ship)" : "fill-(--sea-ink)"}
+      />
       {found ? (
         <path
           d={`M${length / 2 - 0.21} ${middle + 0.02}l.15 .16 .27-.33`}
@@ -109,7 +87,7 @@ function renderShip(length: number, found: boolean) {
             key={position}
             cx={position + 0.5}
             cy={middle}
-            r={0.14}
+            r={0.12}
             className="fill-(--sea-ground)"
           />
         ))
