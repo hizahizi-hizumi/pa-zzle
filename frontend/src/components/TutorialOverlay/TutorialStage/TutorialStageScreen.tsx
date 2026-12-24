@@ -39,6 +39,9 @@ export type TutorialStageBoardIntro = {
   onSceneEnd: () => void;
 };
 
+/** 一言のすぐ下か、一言の行数が変わっても動かない、画面の下の端。 */
+export type TutorialStageHintPlacement = "after-message" | "screen-bottom";
+
 type TutorialStageScreenProps = {
   title: string;
   pictogramSvg: string;
@@ -56,6 +59,7 @@ type TutorialStageScreenProps = {
   onRestart: () => void;
   onRequestHint: (() => void) | null;
   onAdvance: (() => void) | null;
+  hintPlacement: TutorialStageHintPlacement;
   onOpenHowToPlay: (() => void) | null;
   renderPhrase?: (phrase: string) => ReactNode;
   ref?: Ref<HTMLDivElement>;
@@ -128,6 +132,7 @@ export function TutorialStageScreen({
   onRestart,
   onRequestHint,
   onAdvance,
+  hintPlacement,
   onOpenHowToPlay,
   renderPhrase,
   ref,
@@ -400,7 +405,10 @@ export function TutorialStageScreen({
               type="button"
               variant="ghost"
               size="sm"
-              className={appearClassName}
+              className={cn(
+                appearClassName,
+                hintPlacement === "screen-bottom" && "mt-auto",
+              )}
               onClick={onRequestHint}
             >
               ヒント

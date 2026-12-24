@@ -4,6 +4,7 @@ import type { HowToPlayDialogControl } from "@/components/HowToPlayDialog";
 import type { TutorialFinish } from "@/components/TutorialOverlay/TutorialScreen";
 import {
   type TutorialStageBoardIntro,
+  type TutorialStageHintPlacement,
   TutorialStageScreen,
 } from "@/components/TutorialOverlay/TutorialStage/TutorialStageScreen";
 import {
@@ -39,6 +40,7 @@ export type TutorialStageProps = {
   onRequestHint?: (() => void) | null;
   /** 渡している間だけ「次へ」を出し、読み終えた人が押して一言を先へ進める。 */
   onAdvance?: (() => void) | null;
+  hintPlacement?: TutorialStageHintPlacement;
   renderHowToPlayDialog?: (control: HowToPlayDialogControl) => ReactNode;
   renderPhrase?: (phrase: string) => ReactNode;
   onClose: () => void;
@@ -72,6 +74,7 @@ export function TutorialStage({
   onRestart,
   onRequestHint = null,
   onAdvance = null,
+  hintPlacement = "after-message",
   renderHowToPlayDialog,
   renderPhrase,
   onClose,
@@ -118,6 +121,7 @@ export function TutorialStage({
             onRestart={onRestart}
             onRequestHint={onRequestHint}
             onAdvance={onAdvance}
+            hintPlacement={hintPlacement}
             onOpenHowToPlay={
               renderHowToPlayDialog ? () => setHowToPlayOpen(true) : null
             }
