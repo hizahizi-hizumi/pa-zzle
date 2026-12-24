@@ -25,6 +25,7 @@ export function ExhaustedFigure() {
       figure={
         <div inert>
           <ExampleFigure
+            rows="all"
             board={
               <KotobaAteBoard
                 markedWords={markedWords}
