@@ -1,0 +1,233 @@
+{
+  "source": "docs/パズル/導入調査/ビルディングパズル/調査コード/skyscrapers_zukan.expected.json（board は外の数字の記法）",
+  "cases": [
+    {
+      "board": "40030004224000320000",
+      "size": 5,
+      "clueCount": 8,
+      "oneClueCount": 0
+    },
+    {
+      "board": "01001042000330004010",
+      "size": 5,
+      "clueCount": 8,
+      "oneClueCount": 3
+    },
+    {
+      "board": "1022030013020021",
+      "size": 4,
+      "clueCount": 9,
+      "oneClueCount": 3
+    },
+    {
+      "board": "0230000002003200",
+      "size": 4,
+      "clueCount": 5,
+      "oneClueCount": 0
+    },
+    {
+      "board": "01021440033000302014",
+      "size": 5,
+      "clueCount": 11,
+      "oneClueCount": 3
+    },
+    {
+      "board": "05000040000300010033",
+      "size": 5,
+      "clueCount": 6,
+      "oneClueCount": 1
+    },
+    {
+      "board": "0201300030000002",
+      "size": 4,
+      "clueCount": 5,
+      "oneClueCount": 1
+    },
+    {
+      "board": "00310440030003043000",
+      "size": 5,
+      "clueCount": 8,
+      "oneClueCount": 1
+    },
+    {
+      "board": "2220020100201301",
+      "size": 4,
+      "clueCount": 9,
+      "oneClueCount": 3
+    },
+    {
+      "board": "0010200020010330",
+      "size": 4,
+      "clueCount": 6,
+      "oneClueCount": 2
+    },
+    {
+      "board": "03300300020403000230",
+      "size": 5,
+      "clueCount": 8,
+      "oneClueCount": 0
+    },
+    {
+      "board": "20020200032005310232",
+      "size": 5,
+      "clueCount": 11,
+      "oneClueCount": 1
+    },
+    {
+      "board": "3020000200000422",
+      "size": 4,
+      "clueCount": 6,
+      "oneClueCount": 0
+    },
+    {
+      "board": "14000003400400200023",
+      "size": 5,
+      "clueCount": 8,
+      "oneClueCount": 1
+    },
+    {
+      "board": "22401000230050320203",
+      "size": 5,
+      "clueCount": 11,
+      "oneClueCount": 1
+    },
+    {
+      "board": "00003202032430000300",
+      "size": 5,
+      "clueCount": 8,
+      "oneClueCount": 0
+    },
+    {
+      "board": "20042040320404010302",
+      "size": 5,
+      "clueCount": 11,
+      "oneClueCount": 1
+    },
+    {
+      "board": "00050003020000012003",
+      "size": 5,
+      "clueCount": 6,
+      "oneClueCount": 1
+    },
+    {
+      "board": "30230002002000400104",
+      "size": 5,
+      "clueCount": 8,
+      "oneClueCount": 1
+    },
+    {
+      "board": "300414300300204004012004",
+      "size": 6,
+      "clueCount": 12,
+      "oneClueCount": 2
+    },
+    {
+      "board": "002020044323040031400330",
+      "size": 6,
+      "clueCount": 13,
+      "oneClueCount": 1
+    },
+    {
+      "board": "033030030000430022300441",
+      "size": 6,
+      "clueCount": 12,
+      "oneClueCount": 1
+    },
+    {
+      "board": "330404001620020330050102",
+      "size": 6,
+      "clueCount": 13,
+      "oneClueCount": 2
+    },
+    {
+      "board": "0230005203402203345015300030",
+      "size": 7,
+      "clueCount": 16,
+      "oneClueCount": 1
+    },
+    {
+      "board": "012033152400000230500203",
+      "size": 6,
+      "clueCount": 13,
+      "oneClueCount": 2
+    },
+    {
+      "board": "230003401002002404034033",
+      "size": 6,
+      "clueCount": 13,
+      "oneClueCount": 1
+    },
+    {
+      "board": "3220601005043000330200302035",
+      "size": 7,
+      "clueCount": 15,
+      "oneClueCount": 1
+    },
+    {
+      "board": "002014500232003012500203",
+      "size": 6,
+      "clueCount": 13,
+      "oneClueCount": 2
+    },
+    {
+      "board": "002004024041204010032000",
+      "size": 6,
+      "clueCount": 11,
+      "oneClueCount": 2
+    },
+    {
+      "board": "032400300205411000333200",
+      "size": 6,
+      "clueCount": 13,
+      "oneClueCount": 2
+    },
+    {
+      "board": "0315300435600004004331040020",
+      "size": 7,
+      "clueCount": 15,
+      "oneClueCount": 2
+    },
+    {
+      "board": "0060240342040043420002300604",
+      "size": 7,
+      "clueCount": 15,
+      "oneClueCount": 0
+    },
+    {
+      "board": "5000252600204000040204000400",
+      "size": 7,
+      "clueCount": 11,
+      "oneClueCount": 0
+    },
+    {
+      "board": "3040400100243502405000043500",
+      "size": 7,
+      "clueCount": 14,
+      "oneClueCount": 1
+    },
+    {
+      "board": "4050000322023000000006600433",
+      "size": 7,
+      "clueCount": 12,
+      "oneClueCount": 0
+    },
+    {
+      "board": "3350204005020030400020333504",
+      "size": 7,
+      "clueCount": 15,
+      "oneClueCount": 0
+    },
+    {
+      "board": "0203031520536000052340000430",
+      "size": 7,
+      "clueCount": 15,
+      "oneClueCount": 1
+    },
+    {
+      "board": "0450030050004320060443000000",
+      "size": 7,
+      "clueCount": 11,
+      "oneClueCount": 0
+    }
+  ]
+}

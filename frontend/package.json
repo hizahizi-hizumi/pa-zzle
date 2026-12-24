@@ -46,7 +46,9 @@
     "generate:magic-square-pool": "bun scripts/generate-magic-square-problem-pool.ts",
     "generate:hakoiri-musume-pool": "bun scripts/generate-hakoiri-musume-problem-pool.ts",
     "generate:nurikabe-pool": "bun scripts/generate-nurikabe-problem-pool.ts",
-    "generate:packing-puzzle-pool": "bun scripts/generate-packing-puzzle-problem-pool.ts"
+    "generate:packing-puzzle-pool": "bun scripts/generate-packing-puzzle-problem-pool.ts",
+    "analyze:skyscrapers-difficulty": "bun scripts/analyze-skyscrapers-difficulty.ts",
+    "generate:skyscrapers-pool": "bun scripts/generate-skyscrapers-problem-pool.ts"
   },
   "dependencies": {
     "@dnd-kit/collision": "0.5.3",
