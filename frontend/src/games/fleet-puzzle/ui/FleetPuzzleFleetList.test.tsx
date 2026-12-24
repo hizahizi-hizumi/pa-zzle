@@ -48,15 +48,27 @@ describe("FleetPuzzleFleetList", () => {
     Reflect.deleteProperty(Element.prototype, "animate");
   });
 
-  test("船が決まると、印の付いた船だけを弾ませること", () => {
-    renderDecision(false);
+  describe("動きを減らさない設定で船が決まった場合", () => {
+    beforeEach(() => {
+      renderDecision(false);
+    });
 
-    expect(animatedOrders).toEqual([2]);
+    test("印の付いた船だけを弾ませること", () => {
+      const orders = animatedOrders;
+
+      expect(orders).toEqual([2]);
+    });
   });
 
-  test("動きを減らす設定では、弾ませないこと", () => {
-    renderDecision(true);
+  describe("動きを減らす設定で船が決まった場合", () => {
+    beforeEach(() => {
+      renderDecision(true);
+    });
 
-    expect(animatedOrders).toEqual([]);
+    test("船を弾ませないこと", () => {
+      const orders = animatedOrders;
+
+      expect(orders).toEqual([]);
+    });
   });
 });

@@ -274,31 +274,43 @@ describe("FleetPuzzleBoard", () => {
       return rerender;
     }
 
-    test("置いたマスの霧の影を消し、船のまわりに波を1回広げること", () => {
-      renderDecision(false);
+    describe("動きを減らさない設定の場合", () => {
+      let rerender: ReturnType<typeof renderDecision>;
 
-      expect(animated.toSorted()).toEqual(["ship-reveal", "ship-wave"]);
+      beforeEach(() => {
+        rerender = renderDecision(false);
+      });
+
+      test("置いたマスの霧の影を消し、船のまわりに波を1回広げること", () => {
+        const motions = animated.toSorted();
+
+        expect(motions).toEqual(["ship-reveal", "ship-wave"]);
+      });
+
+      test("同じ知らせのまま描き直しても、もう一度流さないこと", () => {
+        rerender(createBoardElement(decidedMarks, { shipDecision }));
+
+        expect(animated).toHaveLength(2);
+      });
+
+      test("次の操作で崩れた船には、動きの絵を残さないこと", () => {
+        rerender(createBoardElement(initialMarks, { shipDecision }));
+        const remaining = getBoard().querySelectorAll('[data-motion^="ship-"]');
+
+        expect(remaining).toHaveLength(0);
+      });
     });
 
-    test("同じ知らせのまま描き直しても、もう一度流さないこと", () => {
-      const rerender = renderDecision(false);
-      rerender(createBoardElement(decidedMarks, { shipDecision }));
+    describe("動きを減らす設定の場合", () => {
+      beforeEach(() => {
+        renderDecision(true);
+      });
 
-      expect(animated).toHaveLength(2);
-    });
+      test("動かさずに決まった姿だけを見せること", () => {
+        const motions = animated;
 
-    test("次の操作で崩れた船には、動きの絵を残さないこと", () => {
-      const rerender = renderDecision(false);
-      rerender(createBoardElement(initialMarks, { shipDecision }));
-      const remaining = getBoard().querySelectorAll('[data-motion^="ship-"]');
-
-      expect(remaining).toHaveLength(0);
-    });
-
-    test("動きを減らす設定では、動かさずに決まった姿だけを見せること", () => {
-      renderDecision(true);
-
-      expect(animated).toEqual([]);
+        expect(motions).toEqual([]);
+      });
     });
   });
 
