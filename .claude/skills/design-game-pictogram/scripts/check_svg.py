@@ -12,7 +12,7 @@ ACCENTS = {"red", "orange", "gold", "green", "teal", "blue", "violet", "pink"}
 TONES = ACCENTS | {"silver", "silver-dim", "plate"}
 SHAPES = {"path", "rect", "circle"}
 OWN_PAINTS = ("style", "class", "opacity", "filter", "stroke")
-MIN_STROKE_WIDTH = 5
+LINE_WIDTHS = (3.1, 4.6, 6.9)
 MAX_COLOR_PLAY_ACCENTS = 3
 
 
@@ -44,8 +44,12 @@ def check(path: Path, max_accents: int) -> list[str]:
             (stroke_width is None) != (shape.get("fill") is None)
         ):
             problems.append(f'<{name}> の fill="none" は、stroke-width と一緒にだけ書く')
-        if stroke_width is not None and float(stroke_width) < MIN_STROKE_WIDTH:
-            problems.append(f"<{name}> の線の太さを {MIN_STROKE_WIDTH} 以上にする")
+        if stroke_width is not None and float(stroke_width) not in LINE_WIDTHS:
+            choices = "・".join(map(str, LINE_WIDTHS))
+            problems.append(f"<{name}> の線の太さを {choices} のどれかにする")
+        for attribute in ("stroke-linecap", "stroke-linejoin"):
+            if shape.get(attribute) == "round":
+                problems.append(f"<{name}> の {attribute} を外し、端と角を丸めない")
     if not 1 <= len(accents) <= max_accents:
         problems.append(
             f"差し色を 1〜{max_accents} 色にする（今は {sorted(accents) or '無し'}）"
