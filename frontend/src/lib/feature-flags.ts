@@ -21,7 +21,7 @@ const releasedFeatures = {
   "/puzzles/shikaku": true,
   "/puzzles/tents": false,
   "/puzzles/line-connect": false,
-  "/puzzles/number-snake": false,
+  "/puzzles/number-snake": true,
   "/puzzles/packing-puzzle": false,
   "/puzzles/skyscrapers": false,
   "/puzzles/make-24": false,
