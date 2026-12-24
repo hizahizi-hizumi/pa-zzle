@@ -1,6 +1,7 @@
 import { Dialog as DialogPrimitive } from "radix-ui";
 import { type ReactNode, useRef, useState } from "react";
 import type { HowToPlayDialogControl } from "@/components/HowToPlayDialog";
+import type { PlayGroundTone } from "@/components/play-ground-tone";
 import type { TutorialFinish } from "@/components/TutorialOverlay/TutorialScreen";
 import {
   type TutorialStageBoardIntro,
@@ -25,6 +26,8 @@ export type TutorialStageProps = {
   title: string;
   pictogramSvg: string;
   background: ReactNode;
+  /** `background` の明るさ。地の上の文字と操作の色を合わせる。 */
+  groundTone?: PlayGroundTone;
   intro: TutorialIntro;
   recap: readonly string[];
   message: TutorialMessage;
@@ -57,6 +60,7 @@ export function TutorialStage({
   title,
   pictogramSvg,
   background,
+  groundTone = "light",
   intro,
   recap,
   message,
@@ -102,6 +106,7 @@ export function TutorialStage({
             title={title}
             pictogramSvg={pictogramSvg}
             background={background}
+            groundTone={groundTone}
             intro={intro}
             recap={recap}
             message={message}
