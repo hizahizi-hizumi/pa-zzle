@@ -19,6 +19,8 @@ type SolitaireTouchableExample = {
   board: SolitaireExampleBoard;
   operation: SolitaireOperation | null;
   press: (pile: SolitairePile) => void;
+  stockPreviewVisible: boolean;
+  toggleStockPreview: () => void;
 };
 
 export function useTouchableExample(
@@ -28,6 +30,7 @@ export function useTouchableExample(
   const [board, setBoard] = useState(() =>
     createSolitaireExampleBoard(example),
   );
+  const [stockPreviewVisible, setStockPreviewVisible] = useState(false);
   const [operation, setOperation] = useState<SolitaireOperation | null>(null);
   const operationIdRef = useRef(0);
   const reportChange = useReportHowToPlayExampleChange();
@@ -44,8 +47,14 @@ export function useTouchableExample(
     const id = operationIdRef.current;
     setOperation(createSolitaireOperation(id, selection, board.state, false));
     setBoard(next);
-    reportChange(hasExampleBoardChanged(next, example));
+    reportChange(stockPreviewVisible || hasExampleBoardChanged(next, example));
   }
 
-  return { board, operation, press };
+  function toggleStockPreview(): void {
+    const visible = !stockPreviewVisible;
+    setStockPreviewVisible(visible);
+    reportChange(visible || hasExampleBoardChanged(board, example));
+  }
+
+  return { board, operation, press, stockPreviewVisible, toggleStockPreview };
 }

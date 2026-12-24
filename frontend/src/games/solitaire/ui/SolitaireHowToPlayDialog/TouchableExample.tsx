@@ -36,6 +36,7 @@ import {
   type SolitaireExampleBoard,
 } from "@/games/solitaire/ui/SolitaireHowToPlayDialog/TouchableExample/example-board";
 import { useTouchableExample } from "@/games/solitaire/ui/SolitaireHowToPlayDialog/TouchableExample/use-touchable-example";
+import { SolitaireStockPreview } from "@/games/solitaire/ui/SolitaireStockPreview";
 
 export type TouchableExampleCaption =
   | { kind: "columns" }
@@ -51,6 +52,7 @@ export type TouchableExampleCaption =
 type TouchableExampleProps = {
   example: SolitaireHowToPlayExample;
   caption?: TouchableExampleCaption;
+  stockPreview?: boolean;
 };
 
 const columnRejectionNames = {
@@ -284,8 +286,13 @@ function renderTextLayers(texts: readonly string[], shown: string) {
   );
 }
 
-export function TouchableExample({ example, caption }: TouchableExampleProps) {
-  const { board, operation, press } = useTouchableExample(example);
+export function TouchableExample({
+  example,
+  caption,
+  stockPreview = false,
+}: TouchableExampleProps) {
+  const { board, operation, press, stockPreviewVisible, toggleStockPreview } =
+    useTouchableExample(example);
 
   function renderCaption() {
     if (caption === undefined) {
@@ -341,21 +348,37 @@ export function TouchableExample({ example, caption }: TouchableExampleProps) {
         {(cardWidth) => (
           <HowToPlayExample
             figure={
-              <HowToPlayBoard
-                state={board.state}
-                layout={example.layout}
-                cardWidth={cardWidth}
-                columnCardCapacity={example.columnCardCapacity}
-                selectedSource={board.selectedSource}
-                operation={operation}
-                onSelectPile={press}
-                hintedPile={getSolitaireExampleHintPile(board, example)}
-                landingPreview={
-                  caption?.kind === "amount"
-                    ? findMovingRun(board, example)
-                    : null
-                }
-              />
+              <div className="flex flex-col items-center gap-2">
+                <HowToPlayBoard
+                  state={board.state}
+                  layout={example.layout}
+                  cardWidth={cardWidth}
+                  columnCardCapacity={example.columnCardCapacity}
+                  selectedSource={board.selectedSource}
+                  operation={operation}
+                  onSelectPile={press}
+                  stockPreview={
+                    stockPreview
+                      ? {
+                          visible: stockPreviewVisible,
+                          onToggle: toggleStockPreview,
+                        }
+                      : undefined
+                  }
+                  hintedPile={getSolitaireExampleHintPile(board, example)}
+                  landingPreview={
+                    caption?.kind === "amount"
+                      ? findMovingRun(board, example)
+                      : null
+                  }
+                />
+                {stockPreview && stockPreviewVisible && (
+                  <SolitaireStockPreview
+                    stock={board.state.stock}
+                    waste={board.state.waste}
+                  />
+                )}
+              </div>
             }
             caption={renderCaption()}
           />

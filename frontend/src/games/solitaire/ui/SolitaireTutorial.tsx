@@ -40,6 +40,7 @@ import { SolitaireBoard } from "@/games/solitaire/ui/board/SolitaireBoard";
 import { SolitaireCardText } from "@/games/solitaire/ui/SolitaireCardText";
 import { SolitaireGround } from "@/games/solitaire/ui/SolitaireGround";
 import { SolitaireHowToPlayDialog } from "@/games/solitaire/ui/SolitaireHowToPlayDialog";
+import { SolitaireStockPreview } from "@/games/solitaire/ui/SolitaireStockPreview";
 import { useSolitaireSoundEffects } from "@/games/solitaire/ui/use-solitaire-sound-effects";
 import {
   completeTutorial,
@@ -169,6 +170,7 @@ export function SolitaireTutorial({
   );
   const [operation, setOperation] = useState<SolitaireOperation | null>(null);
   const [cardsMoving, setCardsMoving] = useState(false);
+  const [showStock, setShowStock] = useState(false);
   const [progressBeforeMove, setProgressBeforeMove] =
     useState<SolitaireTutorialProgress | null>(null);
   // 手を打ってから、その手の札が動き始めるまでの間か。盤面は、前の操作の動き（移した札や、当てて戻した札）の後始末でも
@@ -272,6 +274,7 @@ export function SolitaireTutorial({
 
   function reset(): void {
     awaitingCardMotionRef.current = false;
+    setShowStock(false);
     setHint(null);
     setOffStep(null);
     setProgressBeforeMove(null);
@@ -358,13 +361,21 @@ export function SolitaireTutorial({
         onSceneEnd={onSceneEnd}
       >
         {(showsGoal) => (
-          <div className="size-full pt-2">
+          <div className="relative size-full pt-2">
             <SolitaireBoard
               state={showsGoal ? goalState : boardState.state}
               selectedSource={showsGoal ? null : boardState.selectedSource}
               operation={showsGoal ? null : operation}
               interactionDisabled={showsGoal || !solving || guidedMoveShowing}
               onSelectPile={handleSelectPile}
+              stockPreview={
+                showsGoal
+                  ? undefined
+                  : {
+                      visible: showStock,
+                      onToggle: () => setShowStock((visible) => !visible),
+                    }
+              }
               onCardMotionActivityChange={
                 showsGoal ? undefined : handleCardMotionActivityChange
               }
@@ -377,6 +388,14 @@ export function SolitaireTutorial({
                   : renderMark(geometry, boardState.state, mark, recallId)
               }
             />
+            {!showsGoal && solving && showStock && (
+              <div className="absolute inset-x-2 bottom-2 z-10">
+                <SolitaireStockPreview
+                  stock={boardState.state.stock}
+                  waste={boardState.state.waste}
+                />
+              </div>
+            )}
           </div>
         )}
       </TutorialCrossFadeIntroScene>
