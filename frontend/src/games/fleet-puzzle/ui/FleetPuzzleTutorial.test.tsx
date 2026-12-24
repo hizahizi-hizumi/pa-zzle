@@ -7,13 +7,16 @@ import {
   within,
 } from "@testing-library/react";
 
-import { SETTLE_DELAY_MS } from "@/games/fleet-puzzle/play/settle-delay";
-import type { FleetPuzzleMarks } from "@/games/fleet-puzzle/puzzle/board";
+import type {
+  FleetPuzzleMarks,
+  FleetPuzzlePlacedMark,
+} from "@/games/fleet-puzzle/puzzle/board";
 import { createFleetPuzzlePress } from "@/games/fleet-puzzle/puzzle/transitions";
 import {
   type FleetPuzzleTutorialRuleId,
   fleetPuzzleTutorial,
 } from "@/games/fleet-puzzle/tutorial/tutorial";
+import { getMistClearOffsetMs } from "@/games/fleet-puzzle/ui/board/clear/clear-steps";
 import {
   _private,
   FleetPuzzleTutorial,
@@ -36,16 +39,18 @@ const firstStepProgress = finishTutorialIntro(
 );
 type Action = Parameters<typeof fleetPuzzleTutorial.perform>[2];
 
-function press(cellIndex: number): Action {
-  return { type: "stroke", stroke: createFleetPuzzlePress(cellIndex) };
+function place(mark: FleetPuzzlePlacedMark, cellIndex: number): Action {
+  return { type: "stroke", stroke: createFleetPuzzlePress(cellIndex, mark) };
 }
 
 const stepActions: readonly (readonly Action[])[] = [
-  [press(2), press(4)],
-  [press(7), press(7)],
-  [press(31)],
+  [place("ship", 2)],
+  [place("water", 9)],
+  [place("ship", 4)],
+  [place("water", 7)],
+  [place("ship", 31)],
   [{ type: "fill-line", line: { axis: "column", index: 1 } }],
-  [press(0)],
+  [place("ship", 0)],
 ];
 
 function finishSteps(count: number): Progress {
@@ -65,6 +70,8 @@ const completedProgress: Progress = {
   boardState: fleetPuzzleTutorial.goal(),
   phase: "completed",
 };
+
+const solvedMarks = fleetPuzzleTutorial.goal();
 
 describe("FleetPuzzleTutorial", () => {
   function renderTutorial(initialProgress?: Progress, fromHome = true) {
@@ -93,6 +100,14 @@ describe("FleetPuzzleTutorial", () => {
     return within(getScreen()).getByRole("button", {
       name: new RegExp(`^${row}行${column}列 `),
     });
+  }
+
+  function getMark(name: "船" | "海"): HTMLElement {
+    return within(getScreen()).getByRole("button", { name });
+  }
+
+  function queryMarkCue(name: "船" | "海"): Element | null {
+    return getMark(name).querySelector("[data-tutorial-cue]");
   }
 
   function queryMatchedClue(): HTMLElement | null {
@@ -150,6 +165,12 @@ describe("FleetPuzzleTutorial", () => {
       expect(message).not.toBeNull();
     });
 
+    test("切り替えを、まだ見せないこと", () => {
+      const hidden = getMark("海").closest(".invisible");
+
+      expect(hidden).not.toBeNull();
+    });
+
     test("手順のマスを押すと船になること", () => {
       fireEvent.click(getCell(1, 3));
 
@@ -167,7 +188,6 @@ describe("FleetPuzzleTutorial", () => {
 
     test("最後のマスを置いた直後は今の一言を保ち、結果を見せてから次の一言に替えること", () => {
       fireEvent.click(getCell(1, 3));
-      fireEvent.click(getCell(1, 5));
       const kept = queryMessage(steps[0]?.message) !== null;
       act(() => vi.advanceTimersByTime(NEXT_STEP_CUE_DELAY_MS));
 
@@ -176,14 +196,53 @@ describe("FleetPuzzleTutorial", () => {
     });
   });
 
-  describe("離れ方を伝える手順の場合", () => {
+  describe("海を付ける手順の場合", () => {
     beforeEach(() => {
       renderTutorial(finishSteps(1));
-      fireEvent.click(getCell(2, 2));
     });
 
-    test("1回押して船のままにすると、くっついたことと海にする押し方を返すこと", () => {
-      act(() => vi.advanceTimersByTime(SETTLE_DELAY_MS));
+    test("「船」のまま押すと、盤面を変えずに「海」を指し続けること", () => {
+      fireEvent.click(getCell(2, 4));
+
+      expect(getCell(2, 4).getAttribute("aria-label")).toContain("空白");
+      expect(queryMarkCue("海")).not.toBeNull();
+    });
+
+    test("切り替えを見せること", () => {
+      const hidden = getMark("海").closest(".invisible");
+
+      expect(hidden).toBeNull();
+    });
+
+    describe("「海」を選んだ場合", () => {
+      beforeEach(() => {
+        fireEvent.click(getMark("海"));
+      });
+
+      test("切り替えではなく、マスを指すこと", () => {
+        const pointer = getCell(2, 4).querySelector(
+          '[data-tutorial-cue="pointer"]',
+        );
+
+        expect(queryMarkCue("海")).toBeNull();
+        expect(pointer).not.toBeNull();
+      });
+    });
+  });
+
+  describe("離れ方を伝える手順の場合", () => {
+    beforeEach(() => {
+      renderTutorial(finishSteps(3));
+    });
+
+    test("船か海かのどちらを選ぶかは、指さないこと", () => {
+      const cues = [queryMarkCue("船"), queryMarkCue("海")];
+
+      expect(cues).toEqual([null, null]);
+    });
+
+    test("船を置くと、くっついたことをすぐに返し、直すマスを指すこと", () => {
+      fireEvent.click(getCell(2, 2));
 
       expect(
         within(getScreen()).queryByText("船がくっついています"),
@@ -191,30 +250,44 @@ describe("FleetPuzzleTutorial", () => {
       expect(getCell(2, 2).querySelector("[data-tutorial-cue]")).not.toBeNull();
     });
 
-    test("続けて押して海にすると、くっついたとは言わずに次の手順へ進むこと", () => {
-      fireEvent.click(getCell(2, 2));
-      const scolded = within(getScreen()).queryByText("船がくっついています");
-      act(() => vi.advanceTimersByTime(NEXT_STEP_CUE_DELAY_MS));
+    describe("「海」を選んだ場合", () => {
+      beforeEach(() => {
+        fireEvent.click(getMark("海"));
+      });
 
-      expect(scolded).toBeNull();
-      expect(queryMessage(steps[2]?.message)).not.toBeNull();
+      test("押すと、次の手順へ進むこと", () => {
+        fireEvent.click(getCell(2, 2));
+        act(() => vi.advanceTimersByTime(NEXT_STEP_CUE_DELAY_MS));
+
+        expect(queryMessage(steps[4]?.message)).not.toBeNull();
+      });
     });
   });
 
-  test("数字を押す手順までは、押せる数字の知らせを見せないこと", () => {
-    renderTutorial(finishSteps(2));
-    const before = queryMatchedClue();
-    cleanup();
-    renderTutorial(finishSteps(3));
-    const after = queryMatchedClue();
+  describe("数字を伝える手順の場合", () => {
+    beforeEach(() => {
+      renderTutorial(finishSteps(4));
+    });
 
-    expect(before).toBeNull();
-    expect(after).not.toBeNull();
+    test("押せる数字の知らせを、まだ見せないこと", () => {
+      const clue = queryMatchedClue();
+
+      expect(clue).toBeNull();
+    });
+
+    test("置き違えた船を、一覧で見つけた船に数えないこと", () => {
+      fireEvent.click(getCell(3, 2));
+      const group = within(getScreen()).queryByRole("listitem", {
+        name: "1マスの船 3隻中0隻",
+      });
+
+      expect(group).not.toBeNull();
+    });
   });
 
   test.each([
-    ["数字を押す手順", 3],
-    ["一覧を伝える手順", 4],
+    ["数字を押す手順", 5],
+    ["一覧を伝える手順", 6],
   ] as const)("%s では、合っている数字を押すと行が海になること", (_, count) => {
     renderTutorial(finishSteps(count));
 
@@ -223,99 +296,70 @@ describe("FleetPuzzleTutorial", () => {
     expect(getCell(3, 5).getAttribute("aria-label")).toContain("海");
   });
 
-  test("一覧を伝える前は、置き違えた船を一覧で見つけた船に数えないこと", () => {
-    renderTutorial(finishSteps(2));
-
-    fireEvent.click(getCell(3, 2));
-    act(() => vi.advanceTimersByTime(SETTLE_DELAY_MS));
-
-    expect(
-      within(getScreen()).queryByRole("listitem", {
-        name: "1マスの船 3隻中0隻",
-      }),
-    ).not.toBeNull();
-  });
-
-  test("最後の船を押してから間を置くと、完成の一言に替わること", () => {
+  test("最後の船を置くと、すぐに完成の一言に替わること", () => {
     const boardState = fleetPuzzleTutorial.goal().with(35, null);
     renderTutorial({ ...freePlayProgress, boardState });
 
     fireEvent.click(getCell(6, 6));
-    const waiting = queryMessage(completion.home);
-    act(() => vi.advanceTimersByTime(SETTLE_DELAY_MS));
 
-    expect(waiting).toBeNull();
     expect(queryMessage(completion.home)).not.toBeNull();
   });
 
-  describe("船を押した直後に、同じマスへ指を置いている場合", () => {
+  describe("最後の船を押す指を離す前に、次の指が触れた場合", () => {
     /** 数字の帯 0.8 マスを含めて、1マスを 100px にする。 */
     const boardWidth = 680;
 
-    function pointAt(row: number, column: number) {
+    function touchAt(row: number, column: number, pointerId: number) {
       return {
         clientX: 80 + (column - 0.5) * 100,
         clientY: 80 + (row - 0.5) * 100,
-        isPrimary: true,
-        pointerId: 1,
+        isPrimary: pointerId === 1,
+        pointerId,
         pointerType: "touch",
       };
+    }
+
+    function getBoard(): HTMLElement {
+      return within(getScreen()).getByRole("group", { name: "戦艦パズル盤面" });
     }
 
     beforeEach(() => {
       vi.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue(
         new DOMRect(0, 0, boardWidth, boardWidth),
       );
+      renderTutorial({
+        ...freePlayProgress,
+        boardState: fleetPuzzleTutorial.goal().with(35, null),
+      });
+      fireEvent.pointerDown(getBoard(), touchAt(6, 6, 1));
+      fireEvent.pointerDown(getBoard(), touchAt(4, 2, 2));
     });
 
     afterEach(() => {
       vi.restoreAllMocks();
     });
 
-    test.each([
-      [
-        "ルールに合わない",
-        freePlayProgress.boardState,
-        [5, 4],
-        "上から5行目の船のマスが 数字より多くなっています",
-      ],
-      [
-        "解けた",
-        fleetPuzzleTutorial.goal().with(35, null),
-        [6, 6],
-        completion.home.headline.replaceAll("\n", " "),
-      ],
-    ] as const)(
-      "%s盤面でも、指を置いている間は待つ時間が過ぎても知らせず、やめて待ち直してから知らせること",
-      (_, boardState, [row, column], message) => {
-        renderTutorial({ ...freePlayProgress, boardState });
-        const boardElement = within(getScreen()).getByRole("group", {
-          name: "戦艦パズル盤面",
-        });
+    test("クリアした後に次の指を離しても、動かせないマスの反応を返さないこと", () => {
+      fireEvent.pointerUp(getBoard(), touchAt(4, 2, 2));
+      const lock = getBoard().querySelector('[data-motion="given-lock"]');
 
-        fireEvent.click(getCell(row, column));
-        fireEvent.pointerDown(boardElement, pointAt(row, column));
-        act(() => vi.advanceTimersByTime(SETTLE_DELAY_MS * 2));
-        const whileHolding = within(getScreen()).queryByText(message);
-        fireEvent.pointerCancel(boardElement, pointAt(row, column));
-        act(() => vi.advanceTimersByTime(SETTLE_DELAY_MS));
-        const afterCancel = within(getScreen()).queryByText(message);
+      expect(queryMessage(completion.home)).not.toBeNull();
+      expect(lock).toBeNull();
+    });
 
-        expect(whileHolding).toBeNull();
-        expect(afterCancel).not.toBeNull();
-      },
-    );
-  });
+    test("次の指を離しても、最後に船を置いたマスから霧を晴らすこと", () => {
+      fireEvent.pointerUp(getBoard(), touchAt(4, 2, 2));
+      const offsets = Array.from(
+        getBoard().querySelectorAll('[data-clear-part="mist"]'),
+        (mist) => Number(mist.getAttribute("data-clear-offset")),
+      );
 
-  test("最後の船を押してからほかのマスを押すと、そのマスを変えずに完成にすること", () => {
-    const boardState = fleetPuzzleTutorial.goal().with(35, null);
-    renderTutorial({ ...freePlayProgress, boardState });
-
-    fireEvent.click(getCell(6, 6));
-    fireEvent.click(getCell(1, 1));
-
-    expect(queryMessage(completion.home)).not.toBeNull();
-    expect(getCell(1, 1).getAttribute("aria-label")).toContain("船");
+      expect(offsets).toEqual(
+        solvedMarks.flatMap((mark, cellIndex) =>
+          mark === null ? [getMistClearOffsetMs(6, 35, cellIndex)] : [],
+        ),
+      );
+    });
   });
 
   describe("手を離した後の場合", () => {
@@ -340,13 +384,27 @@ describe("FleetPuzzleTutorial", () => {
 
     test("ルールに合わない船が残ると、どのルールに当たったかを言うこと", () => {
       fireEvent.click(getCell(5, 4));
-      act(() => vi.advanceTimersByTime(SETTLE_DELAY_MS));
 
       expect(
         within(getScreen()).queryByText(
           "上から5行目の船のマスが 数字より多くなっています",
         ),
       ).not.toBeNull();
+    });
+  });
+
+  describe("手を離した後に「海」を選んだ場合", () => {
+    beforeEach(() => {
+      renderTutorial(freePlayProgress);
+      fireEvent.click(getMark("海"));
+    });
+
+    test("ヒントを押すと、「船」に戻すことも指すこと", () => {
+      fireEvent.click(
+        within(getScreen()).getByRole("button", { name: "ヒント" }),
+      );
+
+      expect(queryMarkCue("船")).not.toBeNull();
     });
   });
 

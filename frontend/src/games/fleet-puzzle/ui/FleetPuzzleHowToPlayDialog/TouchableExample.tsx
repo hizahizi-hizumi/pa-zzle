@@ -20,6 +20,7 @@ import {
   findFleetPuzzleExampleHint,
   findFleetPuzzleExampleOtherViolation,
   hasFleetPuzzleExampleFoundShip,
+  isFleetPuzzleExampleMoveDone,
   judgeFleetPuzzleExample,
   listFleetPuzzleExampleViolations,
 } from "@/games/fleet-puzzle/ui/FleetPuzzleHowToPlayDialog/example-board";
@@ -33,8 +34,8 @@ import { useTouchableExample } from "@/games/fleet-puzzle/ui/FleetPuzzleHowToPla
 
 export type FleetPuzzleExampleCaption =
   | { kind: "rule"; rule: FleetPuzzleExampleRule }
-  /** 例の盤面の見どころ。`emptiedText` は、置いた物が全部空白に戻ったときに替える言葉。 */
-  | { kind: "fact"; text: string; emptiedText?: string }
+  /** 例の盤面の見どころ。`doneText` は、手がかりの手を終えたときに替える言葉。 */
+  | { kind: "fact"; text: string; doneText?: string }
   | { kind: "forming" }
   | { kind: "line"; line: FleetPuzzleLine };
 
@@ -105,7 +106,11 @@ function renderLineCaption(
 function renderCaption(
   caption: FleetPuzzleExampleCaption,
   state: FleetPuzzleFigureState,
-  { clueBandShown, filled }: { clueBandShown: boolean; filled: boolean },
+  {
+    clueBandShown,
+    filled,
+    moveDone,
+  }: { clueBandShown: boolean; filled: boolean; moveDone: boolean },
 ): ReactNode {
   const rule = caption.kind === "rule" ? caption.rule : undefined;
   const violation = findFleetPuzzleExampleOtherViolation(state, {
@@ -129,11 +134,10 @@ function renderCaption(
       );
     }
     case "fact": {
-      const { text, emptiedText = text } = caption;
-      const emptied = state.marks.every((mark) => mark === null);
+      const { text, doneText = text } = caption;
       return renderLayers(
-        [...new Set([text, emptiedText, ...reasons])],
-        reason ?? (emptied ? emptiedText : text),
+        [...new Set([text, doneText, ...reasons])],
+        reason ?? (moveDone ? doneText : text),
       );
     }
     case "forming": {
@@ -160,6 +164,9 @@ function renderCellHint(
       ground={mark === null ? "light" : "dark"}
       outline="square"
       pointer="center"
+      gesture={
+        hint.type === "press" && hint.secondary ? "secondary-press" : "press"
+      }
     />
   );
 }
@@ -176,7 +183,7 @@ const clueHint = (
 export function TouchableExample({ example, caption }: TouchableExampleProps) {
   const { clueBandShown = false, move } = example;
   const touchable = useTouchableExample(example);
-  const { board, marks, settledMarks, operation } = touchable;
+  const { board, marks, operation } = touchable;
   // なぞっている間は、指を離す前の姿に手がかりを重ねない。
   const hint =
     touchable.shownMarks === marks
@@ -195,16 +202,13 @@ export function TouchableExample({ example, caption }: TouchableExampleProps) {
     <HowToPlayExample
       figure={
         <HowToPlayFigure
-          view={createFleetPuzzleBoardView(
-            board,
-            touchable.shownMarks,
-            settledMarks,
-          )}
+          view={createFleetPuzzleBoardView(board, touchable.shownMarks, marks)}
           size="example"
           clueBandShown={clueBandShown}
           fleetListShown={caption.kind === "rule" && caption.rule === "fleet"}
           operation={operation}
           shipDecision={touchable.shipDecision}
+          selectedMark={example.selectedMark}
           cellOverlays={cellOverlays}
           clueOverlay={
             hint?.type === "press-line"
@@ -222,9 +226,10 @@ export function TouchableExample({ example, caption }: TouchableExampleProps) {
       }
       caption={renderCaption(
         caption,
-        { board, marks: settledMarks },
+        { board, marks },
         {
           clueBandShown,
+          moveDone: isFleetPuzzleExampleMoveDone(example, marks),
           filled:
             caption.kind === "line" &&
             createFleetPuzzleBoardView(board, marks).lines.some(

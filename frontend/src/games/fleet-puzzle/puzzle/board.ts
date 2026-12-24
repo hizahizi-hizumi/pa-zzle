@@ -22,6 +22,10 @@ export type FleetPuzzleBoard = {
 
 export type FleetPuzzleMark = "ship" | "water" | null;
 
+export type FleetPuzzlePlacedMark = Exclude<FleetPuzzleMark, null>;
+
+export const INITIAL_FLEET_PUZZLE_SELECTED_MARK: FleetPuzzlePlacedMark = "ship";
+
 /** `FleetPuzzleBoard` の `givens` と同じ並び。最初から見えているマスの船と海も含む。 */
 export type FleetPuzzleMarks = readonly FleetPuzzleMark[];
 

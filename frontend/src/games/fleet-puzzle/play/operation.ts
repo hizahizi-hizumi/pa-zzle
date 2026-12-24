@@ -1,8 +1,8 @@
 import type {
   FleetPuzzleBoard,
   FleetPuzzleLine,
-  FleetPuzzleMark,
   FleetPuzzleMarks,
+  FleetPuzzlePlacedMark,
 } from "@/games/fleet-puzzle/puzzle/board";
 import { getFleetPuzzleClueState } from "@/games/fleet-puzzle/puzzle/rules";
 import type { FleetPuzzleStroke } from "@/games/fleet-puzzle/puzzle/transitions";
@@ -34,7 +34,7 @@ const operationTypeByMark = {
   ship: "ship-placed",
   water: "water-placed",
 } as const satisfies Record<
-  Exclude<FleetPuzzleMark, null>,
+  FleetPuzzlePlacedMark,
   FleetPuzzlePaintOperation["type"]
 >;
 

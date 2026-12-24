@@ -1,13 +1,6 @@
-import {
-  act,
-  cleanup,
-  fireEvent,
-  render,
-  screen,
-} from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 
 import { HowToPlayExamplePanel } from "@/components/HowToPlayExamplePanel";
-import { SETTLE_DELAY_MS } from "@/games/fleet-puzzle/play/settle-delay";
 import {
   clueExamples,
   eraseExamples,
@@ -17,8 +10,9 @@ import {
   formingExample,
   givenExamples,
   lineExamples,
+  pressPlacedShipExamples,
+  secondaryPressExample,
 } from "@/games/fleet-puzzle/ui/FleetPuzzleHowToPlayDialog/figure-boards";
-import { TouchableCycleExample } from "@/games/fleet-puzzle/ui/FleetPuzzleHowToPlayDialog/TouchableCycleExample";
 import {
   type FleetPuzzleExampleCaption,
   TouchableExample,
@@ -32,13 +26,8 @@ vi.mock("@/lib/audio/sound-effects", () => ({
   prepareSoundEffects: vi.fn(),
 }));
 
-beforeEach(() => {
-  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
-});
-
 afterEach(() => {
   cleanup();
-  vi.useRealTimers();
   vi.mocked(playSound).mockClear();
 });
 
@@ -55,12 +44,6 @@ function renderExample(
 
 function press(name: RegExp) {
   fireEvent.click(screen.getByRole("button", { name }));
-}
-
-function settle() {
-  act(() => {
-    vi.advanceTimersByTime(SETTLE_DELAY_MS);
-  });
 }
 
 function hasCaption(name: string): boolean {
@@ -98,12 +81,9 @@ describe("TouchableExample", () => {
       expect(listPlayedSounds()).toEqual([]);
     });
 
-    test("手がかりの所を押すと、本番の音を鳴らし、海へ進める間を待ってから違反を知らせること", () => {
+    test("手がかりの所を押すと、本番の音を鳴らし、違反を知らせること", () => {
       press(/^3行1列/);
-      const pressed = hasCaption("数字どおり");
-      settle();
 
-      expect(pressed).toBe(true);
       expect(hasCaption("数字より多い")).toBe(true);
       expect(
         screen.getByRole("button", { name: "3行目の数字 1 船が多い" }),
@@ -114,7 +94,6 @@ describe("TouchableExample", () => {
 
     test("元に戻すを押すと、触る前の形と手がかりに戻ること", () => {
       press(/^3行1列/);
-      settle();
       press(/^例を元に戻す$/);
 
       expect(hasCaption("数字どおり")).toBe(true);
@@ -127,7 +106,6 @@ describe("TouchableExample", () => {
     renderExample(fleetExamples[0], { kind: "rule", rule: "fleet" });
 
     press(/^1行3列/);
-    settle();
 
     expect(hasCaption("一覧に無い・長すぎる船")).toBe(true);
     expect(
@@ -151,7 +129,6 @@ describe("TouchableExample", () => {
     renderExample(givenExamples.single, { kind: "fact", text: "1マスの船" });
 
     press(/^2行3列/);
-    settle();
 
     expect(hasCaption("くっついた船")).toBe(true);
   });
@@ -161,11 +138,30 @@ describe("TouchableExample", () => {
     const undecided = hasCaption("形はまだ決まらない");
 
     press(/^1行2列/);
-    settle();
 
     expect(undecided).toBe(true);
     expect(hasCaption("船の形になった")).toBe(true);
   });
+
+  test.each([
+    ["「船」で押すと空白に戻る", pressPlacedShipExamples.ship, "空白"],
+    ["「海」で押すと海に替わる", pressPlacedShipExamples.water, "海"],
+  ] as const)(
+    "置いた船を%sこと。言葉も替え、手がかりを消すこと",
+    (_, example, content) => {
+      renderExample(example, { kind: "fact", text: "前", doneText: "後" });
+      const before = hasCaption("前");
+
+      press(/^2行2列/);
+
+      expect(before).toBe(true);
+      expect(
+        screen.getByRole("button", { name: `2行2列 ${content}` }),
+      ).toBeTruthy();
+      expect(hasCaption("後")).toBe(true);
+      expect(countHints()).toBe(0);
+    },
+  );
 
   test("合った数字を押すと残りを海にし、クリア音は鳴らさないこと", () => {
     const [example] = lineExamples;
@@ -184,7 +180,6 @@ describe("TouchableExample", () => {
     renderExample(example, { kind: "line", line: example.move.line });
 
     press(/^2行2列/);
-    settle();
 
     expect(hasCaption("海になる・くっついた船")).toBe(true);
   });
@@ -202,7 +197,7 @@ describe("TouchableExample", () => {
   });
 });
 
-describe("なぞる例の場合", () => {
+describe("盤面を指やマウスで操作する場合", () => {
   const boardWidthPx = 300;
 
   /** 数字の帯の無い3マスの盤面の、上から2行目。 */
@@ -246,11 +241,26 @@ describe("なぞる例の場合", () => {
     vi.restoreAllMocks();
   });
 
+  test("右クリックの例で、右のボタンで押すと海になったと言うこと", () => {
+    renderExample(secondaryPressExample, {
+      kind: "fact",
+      text: "「船」を選んだまま",
+      doneText: "海になった",
+    });
+    const rightButton = { ...pointAt(1), pointerType: "mouse", button: 2 };
+
+    fireEvent.pointerDown(getBoard(), rightButton);
+    fireEvent.pointerUp(getBoard(), rightButton);
+
+    expect(listRow()).toEqual(["空白", "海", "空白"]);
+    expect(hasCaption("海になった")).toBe(true);
+  });
+
   test("置いた船をなぞって離すと、空白に戻ったと言い、手がかりを消すこと", () => {
     renderExample(eraseExamples.ship, {
       kind: "fact",
       text: "並んだ船",
-      emptiedText: "空白に戻った",
+      doneText: "空白に戻った",
     });
     const hintsBefore = countHints();
 
@@ -265,8 +275,11 @@ describe("なぞる例の場合", () => {
     expect(isResetDisabled()).toBe(false);
   });
 
-  test("海からなぞると海が続き、元に戻すと手がかりに戻ること", () => {
-    renderExample(extendExamples.water, { kind: "fact", text: "海からは海" });
+  test("海を選んだ例でなぞると海が続き、元に戻すと手がかりに戻ること", () => {
+    renderExample(extendExamples.water, {
+      kind: "fact",
+      text: "「海」でなぞる",
+    });
 
     traceRow();
     fireEvent.pointerUp(getBoard(), pointAt(2));
@@ -275,40 +288,7 @@ describe("なぞる例の場合", () => {
 
     expect(traced).toEqual(["海", "海", "海"]);
     expect(listPlayedSounds()).toContain("water-placed");
-    expect(listRow()).toEqual(["海", "空白", "空白"]);
+    expect(listRow()).toEqual(["空白", "空白", "空白"]);
     expect(countHints()).toBe(1);
-  });
-});
-
-describe("TouchableCycleExample", () => {
-  test("押しても手がかりを出し続け、元に戻すと空白に戻ること", () => {
-    render(
-      <HowToPlayExamplePanel resettable>
-        <TouchableCycleExample />
-      </HowToPlayExamplePanel>,
-    );
-
-    press(/^1行1列/);
-    const hintsAfterPress = countHints();
-    const resettable = !isResetDisabled();
-    press(/^例を元に戻す$/);
-
-    expect(hintsAfterPress).toBe(1);
-    expect(resettable).toBe(true);
-    expect(screen.getByRole("button", { name: "1行1列 空白" })).toBeTruthy();
-  });
-
-  test("押すたびに今の姿を進め、一巡すると最初の姿に戻ること", () => {
-    render(<TouchableCycleExample />);
-    const names = Array.from({ length: 4 }, () => {
-      const current = screen
-        .getByRole("img", { name: /^押すたびに/ })
-        .getAttribute("aria-label")
-        ?.split("今は")[1];
-      press(/^1行1列/);
-      return current;
-    });
-
-    expect(names).toEqual(["空白", "船", "海", "空白"]);
   });
 });

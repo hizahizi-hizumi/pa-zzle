@@ -10,14 +10,14 @@ export type FleetPuzzleShipDecision = {
   id: number;
   /** 同時に決まった船の、それぞれのマス。左から、または上から並べる。 */
   ships: readonly (readonly number[])[];
-  /** 同じ瞬間に知らせる新しい操作の `id`。置いた後の待ち時間が過ぎたときと、指を離したときは、新しい操作が無いので `null`。 */
+  /** 同じ瞬間に知らせる新しい操作の `id`。指を離して決まったときは、置いた知らせを指を離す前に出しているので `null`。 */
   operationId: number | null;
 };
 
 export type ShipDecisionInput = {
   board: FleetPuzzleBoard;
-  /** 知らせに使う盤面。海へ進める途中かもしれない船を含めない。 */
-  settledMarks: FleetPuzzleMarks;
+  /** 指を離した操作までの盤面。 */
+  committedMarks: FleetPuzzleMarks;
   /** 待った・盤面を戻す・リセットの後は `null`。 */
   operation: Pick<FleetPuzzleOperation, "id"> | null;
   playing: boolean;
@@ -33,8 +33,8 @@ export type ShipDecisionState = {
   nextId: number;
 };
 
-function listDecidedShipKeys({ board, settledMarks }: ShipDecisionInput) {
-  return listFleetPuzzleDecidedShips(board, settledMarks).map(String);
+function listDecidedShipKeys({ board, committedMarks }: ShipDecisionInput) {
+  return listFleetPuzzleDecidedShips(board, committedMarks).map(String);
 }
 
 /** 始めたときに決まっている船は、知らせ終えたものとする。 */
@@ -58,11 +58,11 @@ export function updateShipDecisions(
   input: ShipDecisionInput,
 ): ShipDecisionState {
   const { observed, announcedShips, nextId } = state;
-  const { board, settledMarks, operation, playing, round } = input;
+  const { board, committedMarks, operation, playing, round } = input;
   if (board !== observed.board || round !== observed.round) {
     return { ...startShipDecisions(input), nextId };
   }
-  const ships = listFleetPuzzleDecidedShips(board, settledMarks).filter(
+  const ships = listFleetPuzzleDecidedShips(board, committedMarks).filter(
     (ship) => !announcedShips.has(String(ship)),
   );
   const next = {

@@ -1,4 +1,7 @@
-import type { FleetPuzzleMarks } from "@/games/fleet-puzzle/puzzle/board";
+import type {
+  FleetPuzzleMarks,
+  FleetPuzzlePlacedMark,
+} from "@/games/fleet-puzzle/puzzle/board";
 import {
   createFleetPuzzlePress,
   paintFleetPuzzleStroke,
@@ -7,12 +10,15 @@ import {
   type FleetPuzzleExampleRule,
   findFleetPuzzleExampleHint,
   findFleetPuzzleExampleOtherViolation,
+  findFleetPuzzleSelectMarkHint,
+  isFleetPuzzleExampleMoveDone,
   judgeFleetPuzzleExample,
   listFleetPuzzleExampleViolations,
   toFleetPuzzleTrace,
 } from "@/games/fleet-puzzle/ui/FleetPuzzleHowToPlayDialog/example-board";
 import {
   apartExamples,
+  blankBoard,
   clueExamples,
   eraseExamples,
   extendExamples,
@@ -28,11 +34,16 @@ import {
 function press(
   example: FleetPuzzleHowToPlayExample,
   cellIndices: readonly number[],
+  mark: FleetPuzzlePlacedMark = "ship",
 ): FleetPuzzleMarks {
   const { board, marks } = parseFleetPuzzleFigure(example);
   return cellIndices.reduce<FleetPuzzleMarks>(
     (current, cellIndex) =>
-      paintFleetPuzzleStroke(board, current, createFleetPuzzlePress(cellIndex)),
+      paintFleetPuzzleStroke(
+        board,
+        current,
+        createFleetPuzzlePress(cellIndex, mark),
+      ),
     marks,
   );
 }
@@ -149,7 +160,7 @@ describe("findFleetPuzzleExampleHint", () => {
     );
     const returned = findFleetPuzzleExampleHint(
       example,
-      press(example, [2, 2, 2]),
+      press(example, [2, 2]),
       null,
     );
 
@@ -158,29 +169,31 @@ describe("findFleetPuzzleExampleHint", () => {
   });
 
   const traceExamples = [
-    ["空白から船を続ける例", extendExamples.ship, "ship"],
-    ["海から海を続ける例", extendExamples.water, "water"],
-    ["続いた船を消す例", eraseExamples.ship, null],
-    ["続いた海を消す例", eraseExamples.water, null],
+    ["「船」でなぞる例", extendExamples.ship, "ship", "ship"],
+    ["「海」でなぞる例", extendExamples.water, "water", "water"],
+    ["続いた船を消す例", eraseExamples.ship, "ship", null],
+    ["続いた海を消す例", eraseExamples.water, "water", null],
   ] as const;
 
   test.each(traceExamples)(
-    "%s は、手がかりどおりになぞると3マスがそろい、手がかりが消えること",
-    (_, example, expected) => {
+    "%s は、手がかりどおりになぞると3マスがそろって手を終えた姿になり、手がかりが消えること",
+    (_, example, mark, expected) => {
       const { board, marks } = parseFleetPuzzleFigure(example);
       const { cellIndices } = example.move;
       const traced = paintFleetPuzzleStroke(
         board,
         marks,
-        toFleetPuzzleTrace(cellIndices),
+        toFleetPuzzleTrace(cellIndices, mark),
       );
       const tracedMarks = cellIndices.map((cellIndex) => traced[cellIndex]);
       const hintBefore = findFleetPuzzleExampleHint(example, marks, null);
+      const done = isFleetPuzzleExampleMoveDone(example, traced);
       const hintAfter = findFleetPuzzleExampleHint(example, traced, null);
 
       expect(tracedMarks).toEqual([expected, expected, expected]);
       expect(hintBefore).toEqual(example.move);
       expect(hintAfter).toBeNull();
+      expect(done).toBe(true);
     },
   );
 
@@ -201,6 +214,47 @@ describe("findFleetPuzzleExampleHint", () => {
       type: "line-rejected",
       line: example.move.line,
     });
+
+    expect(hint).toBeNull();
+  });
+});
+
+describe("findFleetPuzzleSelectMarkHint", () => {
+  const { marks } = parseFleetPuzzleFigure(blankBoard);
+  const withShip = marks.with(3, "ship");
+  const cases = [
+    ["置く前は、船を置くマス", marks, "ship", { type: "press", cellIndex: 3 }],
+    [
+      "置く前に海を選んでいれば、「船」",
+      marks,
+      "water",
+      { type: "select", mark: "ship" },
+    ],
+    [
+      "船を置いたら、「海」",
+      withShip,
+      "ship",
+      { type: "select", mark: "water" },
+    ],
+    [
+      "海を選んだら、海を置くマス",
+      withShip,
+      "water",
+      { type: "press", cellIndex: 4 },
+    ],
+  ] as const;
+
+  test.each(cases)("%s を示すこと", (_, current, selectedMark, expected) => {
+    const hint = findFleetPuzzleSelectMarkHint(current, selectedMark);
+
+    expect(hint).toEqual(expected);
+  });
+
+  test("船と海を置き終えたら、何も示さないこと", () => {
+    const hint = findFleetPuzzleSelectMarkHint(
+      withShip.with(4, "water"),
+      "water",
+    );
 
     expect(hint).toBeNull();
   });

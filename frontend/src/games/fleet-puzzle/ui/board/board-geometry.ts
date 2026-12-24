@@ -1,4 +1,7 @@
-import type { FleetPuzzleLine } from "@/games/fleet-puzzle/puzzle/board";
+import type {
+  FleetPuzzleLine,
+  FleetPuzzlePlacedMark,
+} from "@/games/fleet-puzzle/puzzle/board";
 import {
   createFleetPuzzlePress,
   type FleetPuzzleStroke,
@@ -43,8 +46,11 @@ export type StraightStroke = {
   stroke: FleetPuzzleStroke;
 };
 
-export function startStraightStroke(cellIndex: number): StraightStroke {
-  return { axis: null, stroke: createFleetPuzzlePress(cellIndex) };
+export function startStraightStroke(
+  cellIndex: number,
+  mark: FleetPuzzlePlacedMark,
+): StraightStroke {
+  return { axis: null, stroke: createFleetPuzzlePress(cellIndex, mark) };
 }
 
 function getOvershoot(position: number, start: number): number {
@@ -84,6 +90,7 @@ export function extendStraightStroke(
   return {
     axis: strokeAxis,
     stroke: {
+      ...stroke,
       cellIndices: Array.from(
         { length: Math.abs(end - start) + 1 },
         (_, distance) => startIndex + distance * cellStep,

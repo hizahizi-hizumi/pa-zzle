@@ -72,10 +72,10 @@ describe("createFleetPuzzleBoardView", () => {
     ]);
   });
 
-  describe("まだ落ち着いていない船がある場合", () => {
+  describe("なぞっている途中の船がある場合", () => {
     const touchingMarks = initialMarks.with(4, "ship");
 
-    test("置いた船は描き、知らせは落ち着いた盤面から読むこと", () => {
+    test("置いた船は描き、知らせは指を離した操作までの盤面から読むこと", () => {
       const view = createFleetPuzzleBoardView(
         board,
         touchingMarks,
@@ -88,8 +88,8 @@ describe("createFleetPuzzleBoardView", () => {
     });
   });
 
-  describe("見つけた船の隣に、まだ落ち着いていない船を置いた場合", () => {
-    const settledView = createFleetPuzzleBoardView(board, extendedMarks);
+  describe("見つけた船の隣に、なぞって船を置いている場合", () => {
+    const foundView = createFleetPuzzleBoardView(board, extendedMarks);
     const view = createFleetPuzzleBoardView(
       board,
       extendedMarks.with(4, "ship"),
@@ -99,7 +99,7 @@ describe("createFleetPuzzleBoardView", () => {
     test("見つけた船の形とつながる向きを変えないこと", () => {
       const found = view.cells.slice(0, 2);
 
-      expect(found).toEqual(settledView.cells.slice(0, 2));
+      expect(found).toEqual(foundView.cells.slice(0, 2));
     });
 
     test("置いた船は、見つけた船へつなげず、まだ形の決まらない船にすること", () => {
@@ -112,7 +112,7 @@ describe("createFleetPuzzleBoardView", () => {
       });
     });
 
-    test("落ち着くと、ひと続きの船として見せること", () => {
+    test("指を離すと、ひと続きの船として見せること", () => {
       const { cells } = createFleetPuzzleBoardView(
         board,
         extendedMarks.with(4, "ship"),

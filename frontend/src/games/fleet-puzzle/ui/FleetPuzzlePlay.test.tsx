@@ -43,6 +43,7 @@ afterEach(cleanup);
 
 describe("FleetPuzzlePlay", () => {
   const callbacks = {
+    onSelectMark: vi.fn(),
     onTraceStroke: vi.fn(),
     onEndStroke: vi.fn(),
     onCancelStroke: vi.fn(),
@@ -68,7 +69,9 @@ describe("FleetPuzzlePlay", () => {
         difficulty="1"
         board={board}
         marks={marks}
-        settledMarks={marks}
+        committedMarks={marks}
+        selectedMark="ship"
+        boardRevision="0"
         operation={null}
         shipDecision={null}
         retractedShipCount={3}
@@ -117,6 +120,23 @@ describe("FleetPuzzlePlay", () => {
         axis: "row",
         index: 1,
       });
+    });
+
+    test("置く物の選んでいるほうを示し、もう片方を押すと選び直しを通知すること", () => {
+      const toggle = within(screen.getByRole("group", { name: "置く物" }));
+      const pressed = toggle
+        .getAllByRole("button")
+        .map((button) => [
+          button.textContent,
+          button.getAttribute("aria-pressed"),
+        ]);
+      fireEvent.click(toggle.getByRole("button", { name: "海" }));
+
+      expect(pressed).toEqual([
+        ["船", "true"],
+        ["海", "false"],
+      ]);
+      expect(callbacks.onSelectMark).toHaveBeenCalledExactlyOnceWith("water");
     });
 
     test("待ったボタンで待ったを通知すること", () => {
