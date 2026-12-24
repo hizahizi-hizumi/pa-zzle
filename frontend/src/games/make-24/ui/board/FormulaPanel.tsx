@@ -21,11 +21,7 @@ import {
   getFormulaRowCapacityEm,
   listFormulaGlyphs,
 } from "@/games/make-24/ui/board/formula-layout";
-import {
-  DIVISION_BY_ZERO_TEXT,
-  describeFormula,
-  formulaFlawTexts,
-} from "@/games/make-24/ui/board/formula-names";
+import { describeFormula } from "@/games/make-24/ui/board/formula-names";
 import {
   MOTION_EASING,
   playRejectionShake,
@@ -65,6 +61,21 @@ function showRefusal(element: HTMLElement | null): void {
   );
 }
 
+/** 式を直す所として、字に印を付ける所。 */
+function listFlawedTokenIndexes(
+  evaluation: Make24FormulaEvaluation,
+): readonly number[] {
+  switch (evaluation.status) {
+    case "malformed":
+      return evaluation.flaw.tokenIndexes;
+    case "division-by-zero":
+      return evaluation.divisorTokenIndexes;
+    case "incomplete":
+    case "valued":
+      return [];
+  }
+}
+
 export function FormulaPanel({
   formula,
   pendingDigits,
@@ -85,8 +96,7 @@ export function FormulaPanel({
     !cleared &&
     (evaluation.status === "valued" ||
       evaluation.status === "division-by-zero");
-  const flawedIndexes =
-    evaluation.status === "malformed" ? evaluation.flaw.tokenIndexes : [];
+  const flawedIndexes = listFlawedTokenIndexes(evaluation);
 
   // 断られたかは、式の状態を更新した後の描画で初めて分かる。
   useLayoutEffect(() => {
@@ -169,13 +179,16 @@ export function FormulaPanel({
                 // 同じ字が何度も並ぶので、並びの中の場所でしか区別できない。
                 // biome-ignore lint/suspicious/noArrayIndexKey: 並びの中の場所が字の同一性になる。
                 key={index}
+                data-flawed={
+                  tokenIndex !== null && flawedIndexes.includes(tokenIndex)
+                    ? ""
+                    : undefined
+                }
                 data-written-token={tone === "written" ? "" : undefined}
                 className={cn(
                   "relative flex shrink-0 justify-center",
                   tone !== "written" && !cleared && "text-foreground/30",
-                  tokenIndex !== null &&
-                    flawedIndexes.includes(tokenIndex) &&
-                    "text-[#d9480f] after:absolute after:inset-x-[0.04em] after:-bottom-[0.18em] after:h-[0.08em] after:rounded-full after:bg-current",
+                  "data-[flawed]:text-[#d9480f] data-[flawed]:after:absolute data-[flawed]:after:inset-x-[0.04em] data-[flawed]:after:-bottom-[0.18em] data-[flawed]:after:h-[0.08em] data-[flawed]:after:rounded-full data-[flawed]:after:bg-current",
                 )}
                 style={{
                   width: `${widthEm}em`,
@@ -220,21 +233,16 @@ export function FormulaPanel({
       </div>
       <p
         className={cn(
-          "flex items-center justify-center gap-2 text-muted-foreground text-heading",
+          "flex items-center justify-center gap-2 font-semibold text-[1.5rem] text-muted-foreground",
           inPlay
             ? "absolute inset-x-0 top-[min(50%+4.5rem,100%-3rem)] h-12 [@container(max-height:14rem)]:inset-y-0 [@container(max-height:14rem)]:right-2 [@container(max-height:14rem)]:h-auto [@container(max-height:14rem)]:justify-end"
             : "h-11",
         )}
       >
-        {evaluation.status === "malformed" &&
-          formulaFlawTexts[evaluation.flaw.reason]}
-        {evaluation.status === "division-by-zero" && DIVISION_BY_ZERO_TEXT}
         {evaluation.status === "valued" && missesTarget && (
           <>
-            いまの式は
-            <span className="text-[1.5rem] text-foreground">
-              <FormulaValue value={evaluation.value} />
-            </span>
+            <span aria-hidden="true">=</span>
+            <FormulaValue value={evaluation.value} />
           </>
         )}
       </p>

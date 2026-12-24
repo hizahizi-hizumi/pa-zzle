@@ -26,7 +26,12 @@ export type Make24FormulaFlaw = {
 export type Make24FormulaEvaluation =
   | { status: "incomplete" }
   | { status: "malformed"; flaw: Make24FormulaFlaw }
-  | { status: "division-by-zero"; expression: Make24Expression }
+  | {
+      status: "division-by-zero";
+      expression: Make24Expression;
+      /** 0になる、割る数の所。 */
+      divisorTokenIndexes: readonly number[];
+    }
   | {
       status: "valued";
       value: Make24Rational;
@@ -38,11 +43,18 @@ const operatorPrecedences: readonly (readonly Make24Operator[])[] = [
   ["multiply", "divide"],
 ];
 
+type Reading = {
+  expression: Make24Expression;
+  /** 0になる、最初の割る数の所。0で割らなければ空にする。 */
+  zeroDivisorIndexes: readonly number[];
+};
+
 /** 掛け算・割り算を先に、同じ強さの記号は左から読む。式の形が整っていなければ `null` を返す。 */
 function readMake24FormulaTokens(
   tokens: readonly Make24FormulaToken[],
-): Make24Expression | null {
+): Reading | null {
   let position = 0;
+  let zeroDivisorIndexes: readonly number[] = [];
 
   function readOperand(): Make24Expression | null {
     const token = tokens[position++];
@@ -68,7 +80,19 @@ function readMake24FormulaTokens(
         return left;
       }
       position += 1;
+      const rightStart = position;
       const right = readOperations(precedence + 1);
+      if (
+        right &&
+        token.operator === "divide" &&
+        zeroDivisorIndexes.length === 0 &&
+        evaluateMake24Expression(right)?.numerator === 0
+      ) {
+        zeroDivisorIndexes = Array.from(
+          { length: position - rightStart },
+          (_, index) => rightStart + index,
+        );
+      }
       left = right && {
         kind: "operation",
         left,
@@ -80,7 +104,9 @@ function readMake24FormulaTokens(
   }
 
   const expression = readOperations(0);
-  return position === tokens.length ? expression : null;
+  return expression && position === tokens.length
+    ? { expression, zeroDivisorIndexes }
+    : null;
 }
 
 type WrittenFormula = Pick<Make24Formula, "tokens" | "awaitsClose">;
@@ -195,14 +221,19 @@ export function evaluateMake24Formula(
     return { status: "incomplete" };
   }
   const { tokens } = formula;
-  const expression = readMake24FormulaTokens(
+  const reading = readMake24FormulaTokens(
     closeTokens(tokens, countMissingMake24FormulaCloses(formula)),
   );
-  if (expression === null) {
+  if (reading === null) {
     return { status: "malformed", flaw: findFlaw(tokens) };
   }
+  const { expression, zeroDivisorIndexes } = reading;
   const value = evaluateMake24Expression(expression);
   return value === null
-    ? { status: "division-by-zero", expression }
+    ? {
+        status: "division-by-zero",
+        expression,
+        divisorTokenIndexes: zeroDivisorIndexes,
+      }
     : { status: "valued", value, expression };
 }

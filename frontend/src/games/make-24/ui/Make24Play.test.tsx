@@ -69,6 +69,14 @@ function readPanel() {
   return screen.getByRole("region", { name: "式" }).textContent;
 }
 
+/** 直す所の印が付いた字。 */
+function readFlaggedText() {
+  return Array.from(
+    document.querySelectorAll("[data-flawed]"),
+    (element) => element.textContent,
+  ).join("");
+}
+
 function getFormulaName() {
   return screen
     .getByRole("img", { name: /入力位置|書いていない/ })
@@ -103,20 +111,22 @@ describe("Make24Play", () => {
   test("4つの数がそろうと、足りない閉じかっこを補い、24でなければ値を添えること", () => {
     press("6−(1−3÷4");
 
-    expect(readPanel()).toBe("6−(1−3÷4)≠24いまの式は4分の23234");
+    expect(readPanel()).toBe("6−(1−3÷4)≠24=4分の23234");
   });
 
-  test("4つの数がそろっても式として読めなければ、理由を示すこと", () => {
+  test("4つの数がそろっても式として読めなければ、直す所にだけ印を付けること", () => {
     press("(6÷1)−3÷4");
     pressKeys([...Array.from({ length: 7 }, () => "ArrowLeft"), ")"]);
 
-    expect(readPanel()).toContain("かっこが合っていない");
+    expect(readPanel()).toBe("(6)÷1)−3÷4=24");
+    expect(readFlaggedText()).toBe(")");
   });
 
-  test("0で割る式では、割れないことを示すこと", () => {
+  test("0で割る式では、値を出さず、0になる割る数に印を付けること", () => {
     press("6÷(4−3−1");
 
-    expect(readPanel()).toBe("6÷(4−3−1)≠240では割れない");
+    expect(readPanel()).toBe("6÷(4−3−1)≠24");
+    expect(readFlaggedText()).toBe("(4−3−1)");
   });
 
   test("24になる式では、補ったかっこを含めて「= 24」のまま示すこと", () => {

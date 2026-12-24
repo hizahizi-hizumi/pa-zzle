@@ -38,9 +38,14 @@ describe("evaluateMake24Formula", () => {
     ).toBe("(13−11)×(1+11)");
   });
 
-  test.each(["1÷(3−3)+2", "4÷0+1+2"])("%s は、0で割る式とすること", (text) => {
+  test.each([
+    ["1÷(3−3)+2", [2, 3, 4, 5, 6]],
+    ["4÷0+1+2", [2]],
+    ["1÷(2÷(3−3", [5, 6, 7, 8, 9]],
+  ])("%s は、0になる割る数の所を示すこと", (text, divisorTokenIndexes) => {
     expect(evaluateMake24Formula(write(text))).toMatchObject({
       status: "division-by-zero",
+      divisorTokenIndexes,
     });
   });
 

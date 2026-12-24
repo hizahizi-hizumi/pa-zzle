@@ -16,13 +16,13 @@ export const make24OperatorNames = {
   divide: "割る",
 } as const satisfies Record<Make24Operator, string>;
 
-export const formulaFlawTexts = {
+const formulaFlawTexts = {
   "unmatched-parenthesis": "かっこが合っていない",
   "missing-operator": "記号が足りない",
   "extra-operator": "記号が余っている",
 } as const satisfies Record<Make24FormulaFlawReason, string>;
 
-export const DIVISION_BY_ZERO_TEXT = "0では割れない";
+const DIVISION_BY_ZERO_TEXT = "0では割れない";
 
 export function formatMake24RationalName({
   numerator,
