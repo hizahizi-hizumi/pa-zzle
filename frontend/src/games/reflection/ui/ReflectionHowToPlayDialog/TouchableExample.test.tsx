@@ -59,7 +59,7 @@ function renderInPanel(
 }
 
 function getBoard(): HTMLElement {
-  return screen.getByRole("group", { name: "リフレクション盤面" });
+  return screen.getByRole("group", { name: "ミラーパズル盤面" });
 }
 
 function getClue(name: RegExp): HTMLElement {

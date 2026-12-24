@@ -32,7 +32,7 @@ describe("ReflectionDiagnostics", () => {
     render(<ReflectionDiagnostics snapshot={snapshot} onClose={vi.fn()} />);
   });
 
-  test("リフレクション固有の診断値を共通ダイアログへ表示すること", () => {
+  test("ミラーパズル固有の診断値を共通ダイアログへ表示すること", () => {
     expect(getRowValue("難易度")).toBe("レベル 4");
     expect(screen.getByText("rf-7-8-0")).toBeTruthy();
     expect(screen.getByText("7×7 / 8ピース")).toBeTruthy();

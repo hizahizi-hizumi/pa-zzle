@@ -24,7 +24,7 @@ export const HAKOIRI_MUSUME_SPEED_READING_MS = 10_000;
 export const HAKOIRI_MUSUME_SPEED_PER_OPTIMAL_MOVE_MS = 2_500;
 /** 娘を進められないあいだに、よける駒と順を頭の中でつなぐ時間。 */
 export const HAKOIRI_MUSUME_SPEED_PER_PREPARATION_MOVE_MS = 2_500;
-/** 先を読む遊びの詰将棋・一筆書き・リフレクションと同じ倍率。基準時間の2倍で速さは半分残る。 */
+/** 先を読む遊びの詰将棋・一筆書き・ミラーパズルと同じ倍率。基準時間の2倍で速さは半分残る。 */
 export const HAKOIRI_MUSUME_SPEED_ZERO_SCORE_RATIO = 3;
 
 export type HakoiriMusumePlayScore = PlayScore<
