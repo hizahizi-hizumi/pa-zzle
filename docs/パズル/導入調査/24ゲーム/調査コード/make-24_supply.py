@@ -244,7 +244,7 @@ def think_seconds(human):
     """14以上を含む問題は記録が無いので、同じ形の段・同じ入口の問題の平均を当てる。"""
     def band(p):
         info = D.analyse(p)
-        return info["form"], info["misses"] >= D.NARROW
+        return info["form"], D.is_narrow(info["form"], info["misses"])
 
     bands = {}
     for p in every(13):
@@ -261,7 +261,7 @@ def plans():
     top = 10**6
     light = {level: [p for p in g if p[3] <= 13 or not D.heavy(easiest(p))] for level, g in middle.items()}
     return {
-        "A 1〜13・全レベル同じ（73）": cut(narrow, (73,) * 5),
+        "A 1〜13・全レベル同じ（52）": cut(narrow, (52,) * 5),
         "B 1〜13・全部（似た問題だけ除く）": cut(narrow, (top,) * 5),
         "C 1〜13・L1 だけ 300 に絞る": cut(narrow, (L1_COUNT, top, top, top, top)),
         "D 1〜15・全レベル同じ（150）": cut(middle, (150,) * 5),
@@ -289,7 +289,7 @@ def cmd_days(args):
 
 def cmd_draw(_):
     print("件数 | 10 / 20 / 50 / 100回遊んだ後、次の1問が初めての割合 | 9割を切るまでの回数 | 全部に当たるまでの回数の平均（未挑戦に絞れば件数と同じ回数）")
-    for n in (73, 89, 152, 187, 200, 300, 500, 565):
+    for n in (52, 67, 187, 195, 300, 500):
         fresh = [f"{(1 - 1 / n) ** m:.0%}" for m in (10, 20, 50, 100)]
         print(n, "|", " / ".join(fresh), "|", math.ceil(math.log(0.9) / math.log(1 - 1 / n)), "|", round(n * sum(1 / k for k in range(1, n + 1))))
     print("直前の問題を避ける分は入れていない")
@@ -372,7 +372,7 @@ def pool_json(pool, row):
 def cmd_size(_):
     shapes = {
         "数の組だけ": seed,
-        "数の組＋形の段・届く1手目・選べる1手目": lambda p: [seed(p), D.analyse(p)["form"], D.analyse(p)["good"], D.analyse(p)["total"]],
+        "数の組＋形の段・届く最初の計算・選べる最初の計算": lambda p: [seed(p), D.analyse(p)["form"], D.analyse(p)["good"], D.analyse(p)["total"]],
         "さらに作り方の例": lambda p: [seed(p), D.analyse(p)["form"], D.analyse(p)["good"], D.analyse(p)["total"], D.show_way(easiest(p))],
     }
     for name, pool in plans().items():
@@ -389,7 +389,7 @@ def cmd_size(_):
 def cmd_expected(_):
     pool = recommended()
     output = {
-        "version": 2,
+        "version": 3,
         "about": "推奨する問題集（使う数 1〜13）。並びは問題集の並び。分類は make-24_difficulty.expected.json と同じ",
         "randomness": f"createProblemSeededRandom({SHUFFLE_SEED!r}) と shuffleProblemValues",
         "l1Count": L1_COUNT,

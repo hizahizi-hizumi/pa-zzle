@@ -10,14 +10,14 @@ import { MAKE_24_TARGET } from "@/games/make-24/puzzle/rules";
 import { type ProblemRandom, shuffleProblemValues } from "@/games/problem-seed";
 
 /**
- * - `exhaustive`: 出せる手を、でたらめな順に試す。
- * - `target-divisors`: 24の約数が多く残る手から試す（3×8 や 4×6 の形を探す）。
+ * - `exhaustive`: できる計算を、でたらめな順に試す。
+ * - `target-divisors`: 24の約数が多く残る計算から試す（3×8 や 4×6 の形を探す）。
  */
 export type Make24SweepPolicy = "exhaustive" | "target-divisors";
 
 type Make24SweepResult = {
-  combinationCount: number;
-  undoCount: number;
+  calculationCount: number;
+  discardedCount: number;
 };
 
 function countTargetDivisors(board: Make24Board): number {
@@ -28,8 +28,8 @@ function countTargetDivisors(board: Make24Board): number {
 }
 
 /**
- * 途中の正誤が出ず、待ったを何度でも使える条件で、1手ずつ試して戻す解き方。
- * 残り2つからは24にできるかを見抜き、一度見た盤面は二度試さない。
+ * 途中の値も正誤も出ない条件で、2つの数を1つずつ頭の中で計算し、だめなら捨てて別の計算へ移る解き方。
+ * 残り2つからは24にできるかを見抜き、一度見た数の組は二度試さない。
  */
 export function sweepMake24(
   numbers: readonly number[],
@@ -37,13 +37,13 @@ export function sweepMake24(
   random: ProblemRandom,
 ): Make24SweepResult {
   const visitedKeys = new Set<string>();
-  let combinationCount = 0;
-  let undoCount = 0;
+  let calculationCount = 0;
+  let discardedCount = 0;
 
   function visit(board: Make24Board): boolean {
     if (board.length === 2) {
       const isReached = canReachMake24Target(board);
-      combinationCount += isReached ? 1 : 0;
+      calculationCount += isReached ? 1 : 0;
       return isReached;
     }
     const nextBoards = shuffleProblemValues(
@@ -61,20 +61,20 @@ export function sweepMake24(
         continue;
       }
       visitedKeys.add(key);
-      combinationCount += 1;
+      calculationCount += 1;
       if (visit(next)) {
         return true;
       }
-      undoCount += 1;
+      discardedCount += 1;
     }
     return false;
   }
 
   visit(createMake24Board(numbers));
-  return { combinationCount, undoCount };
+  return { calculationCount, discardedCount };
 }
 
-/** 出せる手を、戻さずでたらめに選び続けて24になる確率。 */
+/** でたらめに書いた1本の式が24になる確率。 */
 export function measureMake24RandomPlayChance(
   numbers: readonly number[],
 ): number {

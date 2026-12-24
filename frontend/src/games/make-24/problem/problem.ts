@@ -10,7 +10,7 @@ import {
   isRecordObject,
 } from "@/lib/type-guards";
 
-/** 作り方はどれでも正解なので、答えは持たず、最後の1枚が24かでクリアを決める。 */
+/** 作り方はどれでも正解なので、答えは持たず、書いた式の値が24かでクリアを決める。 */
 export type Make24Problem = {
   numbers: readonly number[];
 };
@@ -31,13 +31,20 @@ const make24FormStages = [1, 2, 3, 4, 5] as const;
 /** いちばん気づきやすい作り方が、見慣れた形からどれだけ意外な数を通るか。大きいほど意外。 */
 export type Make24FormStage = (typeof make24FormStages)[number];
 
+/** 4つの数と、つなぐ3つの記号。かっこは要る組の分だけ増える。 */
+const make24WrittenTokenCounts = [7, 9, 11] as const;
+
+export type Make24WrittenTokenCount = (typeof make24WrittenTokenCounts)[number];
+
 /**
- * 問題を解くのに要る探す量。
- * - `averageFirstMoveMisses`: 1手目をでたらめな順に1つずつ試すとき、24に届く手に当たるまでに外す回数の平均。
+ * 問題を解くのに要る探す量と書く量。
+ * - `averageFirstCalculationMisses`: 最初に計算する2つの数と記号を、でたらめな順に1つずつ思い浮かべるとき、24に届くものに当たるまでに外す回数の平均。
+ * - `writtenTokenCount`: いちばん気づきやすい作り方を式に書くときの、数・記号・かっこの数。
  */
 export type Make24SolveWorkload = {
   formStage: Make24FormStage;
-  averageFirstMoveMisses: number;
+  averageFirstCalculationMisses: number;
+  writtenTokenCount: Make24WrittenTokenCount;
 };
 
 export function isMake24SolveWorkload(
@@ -46,23 +53,25 @@ export function isMake24SolveWorkload(
   return (
     isRecordObject(value) &&
     make24FormStages.some((stage) => stage === value.formStage) &&
-    isNonNegativeFiniteNumber(value.averageFirstMoveMisses)
+    isNonNegativeFiniteNumber(value.averageFirstCalculationMisses) &&
+    make24WrittenTokenCounts.some((count) => count === value.writtenTokenCount)
   );
 }
 
-export type Make24FirstMoveCounts = {
-  /** 1手目のうち、まだ24にできる手の数。 */
-  reachableFirstMoveCount: number;
-  /** 選べる1手目の数。残る数が同じ手は1つに数える。 */
-  firstMoveCount: number;
+export type Make24FirstCalculationCounts = {
+  /** 最初の計算のうち、残る数でまだ24にできるものの数。 */
+  reachableFirstCalculationCount: number;
+  /** 選べる最初の計算の数。残る数が同じ計算は1つに数える。 */
+  firstCalculationCount: number;
 };
 
-export function measureMake24AverageFirstMoveMisses({
-  reachableFirstMoveCount,
-  firstMoveCount,
-}: Make24FirstMoveCounts): number {
+export function measureMake24AverageFirstCalculationMisses({
+  reachableFirstCalculationCount,
+  firstCalculationCount,
+}: Make24FirstCalculationCounts): number {
   return (
-    (firstMoveCount - reachableFirstMoveCount) / (reachableFirstMoveCount + 1)
+    (firstCalculationCount - reachableFirstCalculationCount) /
+    (reachableFirstCalculationCount + 1)
   );
 }
 

@@ -17,14 +17,14 @@ describe("sweepMake24", () => {
     expect(results[0]).toEqual(results[1]);
   });
 
-  test("24にするまでの手は、戻した手と、残した3手になること", () => {
-    const { combinationCount, undoCount } = sweepMake24(
+  test("24にするまでの計算は、捨てた計算と、残した3つの計算になること", () => {
+    const { calculationCount, discardedCount } = sweepMake24(
       [1, 3, 4, 6],
       "target-divisors",
       createProblemSeededRandom("naive"),
     );
 
-    expect(combinationCount).toBe(undoCount + 3);
+    expect(calculationCount).toBe(discardedCount + 3);
   });
 });
 

@@ -9,10 +9,14 @@ import {
   calculateMake24TimeDeltaMs,
 } from "@/games/make-24/score";
 
-const workload = { formStage: 1, averageFirstMoveMisses: 3 } as const;
+const workload = {
+  formStage: 1,
+  averageFirstCalculationMisses: 3,
+  writtenTokenCount: 9,
+} as const;
 
 describe("calculateMake24SpeedScoreRule", () => {
-  test("試す1手目の数と形の段から基準時間を決め、その5倍を0点にすること", () => {
+  test("思い浮かべる最初の計算の数と形の段から基準時間を決め、その5倍を0点にすること", () => {
     const rule = calculateMake24SpeedScoreRule(workload);
 
     expect(rule).toEqual({ fullScoreMs: 24_800, zeroScoreMs: 124_000 });
@@ -34,7 +38,10 @@ describe("calculateMake24SpeedScoreRule", () => {
   });
 
   const harderCases = [
-    ["1手目を外す回数が多い", { ...workload, averageFirstMoveMisses: 7 }],
+    [
+      "最初の計算を外す回数が多い",
+      { ...workload, averageFirstCalculationMisses: 7 },
+    ],
     ["形の段が高い", { ...workload, formStage: 2 }],
   ] as const;
 

@@ -9,10 +9,12 @@ import {
 } from "@/games/make-24/problem/generation/board-search";
 import { findEasiestMake24Way } from "@/games/make-24/problem/generation/easiest-way";
 import { listMake24ChildNodes } from "@/games/make-24/problem/generation/form-stage";
+import { countMake24WrittenTokens } from "@/games/make-24/problem/generation/written-formula";
 import type {
-  Make24FirstMoveCounts,
+  Make24FirstCalculationCounts,
   Make24FormStage,
   Make24Problem,
+  Make24WrittenTokenCount,
 } from "@/games/make-24/problem/problem";
 import { MAKE_24_TARGET } from "@/games/make-24/puzzle/rules";
 
@@ -20,8 +22,9 @@ import { MAKE_24_TARGET } from "@/games/make-24/puzzle/rules";
  * - `addsUpToTarget`: 4つを全部足すと24になる。
  * - `cancelsDownToTwoNumbers`: 2つの数だけで24になり、残りの2つは打ち消し合うだけの作り方がある。
  */
-export type Make24DifficultyFeatures = Make24FirstMoveCounts & {
+export type Make24DifficultyFeatures = Make24FirstCalculationCounts & {
   formStage: Make24FormStage;
+  writtenTokenCount: Make24WrittenTokenCount;
   addsUpToTarget: boolean;
   cancelsDownToTwoNumbers: boolean;
 };
@@ -40,11 +43,11 @@ function usesOnlyTwoNumbers({ node, idleParts }: Make24Way): boolean {
   );
 }
 
-/** 24になる作り方の全部と1手目の数から、難易度の判定に使う特徴をまとめる。 */
+/** 24になる作り方の全部と最初の計算の数から、難易度の判定に使う特徴をまとめる。 */
 export function summarizeMake24Ways(
   numbers: readonly number[],
   ways: readonly Make24Way[],
-  firstMoveCounts: Make24FirstMoveCounts,
+  firstCalculationCounts: Make24FirstCalculationCounts,
 ): Make24DifficultyAnalysis {
   const easiest = findEasiestMake24Way(ways);
   if (!easiest) {
@@ -53,8 +56,9 @@ export function summarizeMake24Ways(
   return {
     status: "analyzed",
     features: {
-      ...firstMoveCounts,
+      ...firstCalculationCounts,
       formStage: easiest.formStage,
+      writtenTokenCount: countMake24WrittenTokens(easiest.way),
       addsUpToTarget:
         numbers.reduce((sum, number) => sum + number, 0) === MAKE_24_TARGET,
       cancelsDownToTwoNumbers: ways.some(usesOnlyTwoNumbers),
@@ -67,7 +71,8 @@ export function analyzeMake24Difficulty({
 }: Make24Problem): Make24DifficultyAnalysis {
   const firstBoards = listMake24NextBoards(createMake24Board(numbers));
   return summarizeMake24Ways(numbers, listMake24Ways(numbers), {
-    reachableFirstMoveCount: firstBoards.filter(canReachMake24Target).length,
-    firstMoveCount: firstBoards.length,
+    reachableFirstCalculationCount:
+      firstBoards.filter(canReachMake24Target).length,
+    firstCalculationCount: firstBoards.length,
   });
 }

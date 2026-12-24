@@ -7,7 +7,8 @@ import {
   type Make24Problem,
   type Make24ProblemIdentity,
   type Make24SolveWorkload,
-  measureMake24AverageFirstMoveMisses,
+  type Make24WrittenTokenCount,
+  measureMake24AverageFirstCalculationMisses,
 } from "@/games/make-24/problem/problem";
 import problemPoolJson from "@/games/make-24/problem/problem-pool.json";
 import { MAKE_24_CARD_COUNT } from "@/games/make-24/puzzle/cards";
@@ -19,7 +20,7 @@ import { createProblemPoolIndex, type ProblemId } from "@/games/problem-id";
 
 /**
  * 問題集の1問。小さい順に並べた4つの数と、生成時の分析結果
- * （`formStage`・`reachableFirstMoveCount`・`firstMoveCount`）。
+ * （`formStage`・`reachableFirstCalculationCount`・`firstCalculationCount`・`writtenTokenCount`）。
  */
 export type Make24ProblemPoolEntry = readonly [
   first: number,
@@ -27,8 +28,9 @@ export type Make24ProblemPoolEntry = readonly [
   third: number,
   fourth: number,
   formStage: Make24FormStage,
-  reachableFirstMoveCount: number,
-  firstMoveCount: number,
+  reachableFirstCalculationCount: number,
+  firstCalculationCount: number,
+  writtenTokenCount: Make24WrittenTokenCount,
 ];
 
 export type Make24PooledProblem = Make24IdentifiedProblem & {
@@ -55,16 +57,28 @@ export function toMake24PoolIdentity(
 export function toMake24PooledProblem(
   entry: Make24ProblemPoolEntry,
 ): Make24PooledProblem {
-  const [, , , , formStage, reachableFirstMoveCount, firstMoveCount] = entry;
+  const [
+    ,
+    ,
+    ,
+    ,
+    formStage,
+    reachableFirstCalculationCount,
+    firstCalculationCount,
+    writtenTokenCount,
+  ] = entry;
   return {
     problem: toMake24PoolProblem(entry),
     identity: toMake24PoolIdentity(entry),
     workload: {
       formStage,
-      averageFirstMoveMisses: measureMake24AverageFirstMoveMisses({
-        reachableFirstMoveCount,
-        firstMoveCount,
-      }),
+      averageFirstCalculationMisses: measureMake24AverageFirstCalculationMisses(
+        {
+          reachableFirstCalculationCount,
+          firstCalculationCount,
+        },
+      ),
+      writtenTokenCount,
     },
   };
 }

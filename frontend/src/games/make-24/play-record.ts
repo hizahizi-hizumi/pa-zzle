@@ -163,7 +163,8 @@ export function createMake24PlayRecord({
       },
       workload: {
         formStage: workload.formStage,
-        averageFirstMoveMisses: workload.averageFirstMoveMisses,
+        averageFirstCalculationMisses: workload.averageFirstCalculationMisses,
+        writtenTokenCount: workload.writtenTokenCount,
       },
       performance: {
         expression: result.expression,

@@ -9,7 +9,11 @@ const problem = { numbers: [1, 11, 11, 13] };
 const pooled = {
   problem,
   identity: createMake24ProblemIdentity(problem),
-  workload: { formStage: 2, averageFirstMoveMisses: 4 },
+  workload: {
+    formStage: 2,
+    averageFirstCalculationMisses: 4,
+    writtenTokenCount: 11,
+  },
 } as const;
 const problemId = createProblemId(pooled.identity);
 

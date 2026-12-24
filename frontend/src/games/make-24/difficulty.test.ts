@@ -23,13 +23,18 @@ function describeAssessment(numbers: readonly number[]): string | null {
   if (analysis.status === "invalid" || assessment.status === "invalid") {
     return null;
   }
-  const { formStage, reachableFirstMoveCount, firstMoveCount } =
-    analysis.features;
+  const {
+    formStage,
+    reachableFirstCalculationCount,
+    firstCalculationCount,
+    writtenTokenCount,
+  } = analysis.features;
   return [
     numbers.join("."),
     formStage,
-    reachableFirstMoveCount,
-    firstMoveCount,
+    reachableFirstCalculationCount,
+    firstCalculationCount,
+    writtenTokenCount,
     assessment.status === "classified"
       ? assessment.difficulty
       : assessment.reason,
@@ -40,7 +45,7 @@ describe("assessMake24Difficulty", () => {
   const assessments =
     listAscendingNumbers(MAKE_24_CARD_COUNT).map(describeAssessment);
 
-  test("1から13までの全部の組で、段・1手目の数・レベルが調査と一致し、残りは24を作れないこと", () => {
+  test("1から13までの全部の組で、段・最初の計算の数・式の長さ・レベルが調査と一致し、残りは24を作れないこと", () => {
     const solvable = assessments.filter((assessment) => assessment !== null);
 
     expect(assessments).toHaveLength(1_820);

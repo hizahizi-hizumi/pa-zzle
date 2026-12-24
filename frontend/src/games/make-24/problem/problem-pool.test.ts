@@ -74,13 +74,17 @@ describe("問題集", () => {
 });
 
 describe("toMake24PooledProblem", () => {
-  test("4つの数と、採点に使う探す量に分けること", () => {
-    const pooledProblem = toMake24PooledProblem([1, 3, 4, 6, 5, 1, 31]);
+  test("4つの数と、採点に使う作業の量に分けること", () => {
+    const pooledProblem = toMake24PooledProblem([1, 3, 4, 6, 5, 1, 31, 9]);
 
     expect(pooledProblem).toEqual({
       problem: { numbers: [1, 3, 4, 6] },
       identity: createMake24ProblemIdentity({ numbers: [1, 3, 4, 6] }),
-      workload: { formStage: 5, averageFirstMoveMisses: 15 },
+      workload: {
+        formStage: 5,
+        averageFirstCalculationMisses: 15,
+        writtenTokenCount: 9,
+      },
     });
   });
 });
@@ -104,7 +108,7 @@ describe("findMake24PoolEntry", () => {
 });
 
 describe("findMake24PoolProblemFeatures", () => {
-  const difficulty = "4";
+  const difficulty = "3";
   const problemId = createProblemId(
     createMake24ProblemIdentity({ numbers: [3, 5, 10, 11] }),
   );

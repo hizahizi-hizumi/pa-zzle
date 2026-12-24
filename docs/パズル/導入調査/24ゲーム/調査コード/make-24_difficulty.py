@@ -10,7 +10,7 @@ naive                素朴な解き方（検査 D1・D3）
 sensitivity          数え方を変えたときにレベルが変わる割合（検査 A3）
 load [CSV]           暗算の重さとの重なり（検査 A5）
 detour               24を越えずに済む問題の割合（レベルごと）
-narrow [CSV]         入口の境の比べと、入口の広い・狭いの差
+narrow [CSV]         入口の境（段2 と、段3・4）の比べと、入口の広い・狭いの差
 element              記号を1つ封じる変種の供給と形
 samples [CSV]        代表・境界・異常な問題
 expected             移植の期待値を make-24_difficulty.expected.json に書く
@@ -453,7 +453,7 @@ def form(way, rule=BASE):
 
 # ---- 入口の広さ ----
 def entrance(puzzle, mode="state"):
-    """1手目のうち、まだ24にできる手の割合。(できる手, 選べる手)"""
+    """最初の計算のうち、まだ24にできる手の割合。(できる手, 選べる手)"""
     state = cards(puzzle)
     if mode == "state":
         moves = next_states(state)
@@ -472,12 +472,30 @@ def entrance(puzzle, mode="state"):
     return sum(solvable(s) for s in moves), len(moves)
 
 
-NARROW = 6  # 1手目を重ならない順に試すとき、当たるまでに平均でこの回数以上外すなら「狭い」
+# 最初の計算を重ならない順に思い浮かべるとき、当たるまでに平均でこの回数以上外すなら「狭い」。
+NARROW = 6  # 形の段1・2
+NARROW_DETOUR = 9  # 形の段3〜5
 
 
 def misses(good, total):
-    """1手目をでたらめな順で1つずつ試すとき、24に届く手に当たるまでに外す回数の平均。"""
+    """最初の計算をでたらめな順で1つずつ思い浮かべるとき、24に届くものに当たるまでに外す回数の平均。"""
     return (total - good) / (good + 1)
+
+
+def is_narrow(stage, missed, narrow=NARROW, detour=NARROW_DETOUR):
+    return missed >= (narrow if stage <= 2 else detour)
+
+
+def parenthesis_pairs(way):
+    """作り方を式に書くときに要るかっこの組の数。掛ける・割る相手が足し引きの式のときに要る。"""
+    inside = sum(
+        child[0] == "+"
+        for root in (way[1], *(node for _, node in way[2]))
+        for part in walk(root)
+        if part[0] == "*"
+        for child in children(part)
+    )
+    return inside + sum(kind == "1" and node[0] == "+" for kind, node in way[2])
 
 
 def cancels_out(puzzle):
@@ -497,11 +515,11 @@ def too_light(puzzle):
     return adds_up(puzzle) or cancels_out(puzzle)
 
 
-def level_of(stage, good, total, light, narrow=NARROW):
+def level_of(stage, good, total, light, narrow=NARROW, detour=NARROW_DETOUR):
     """1〜5。0 は組み合わせ外（形の段1で入口だけ狭い）、-1 は軽すぎる問題。"""
     if light:
         return -1
-    tight = misses(good, total) >= narrow
+    tight = is_narrow(stage, misses(good, total), narrow, detour)
     if stage == 5:
         return 5
     if stage == 1:
@@ -526,6 +544,7 @@ def analyse(puzzle):
         "misses": misses(good, total),
         "light": light,
         "peak": path(way[1])[1],
+        "pairs": parenthesis_pairs(way),
         "level": level_of(stage, good, total, light),
     }
 
@@ -640,8 +659,8 @@ def cmd_levels(args):
     info = {p: analyse(p) for p in every}
     print("組", math.comb(MAX_NUMBER + 3, 4), "作れる", len(every), "軽すぎる", sum(i["level"] == -1 for i in info.values()), "組み合わせ外", sum(i["level"] == 0 for i in info.values()))
     print("形の段 × 入口:", {
-        s: (sum(i["form"] == s and not i["light"] and i["misses"] < NARROW for i in info.values()),
-            sum(i["form"] == s and not i["light"] and i["misses"] >= NARROW for i in info.values()))
+        s: (sum(i["form"] == s and not i["light"] and not is_narrow(s, i["misses"]) for i in info.values()),
+            sum(i["form"] == s and not i["light"] and is_narrow(s, i["misses"]) for i in info.values()))
         for s in range(1, 6)
     }, "（広い, 狭い）")
     print("軽すぎるの内訳: 打ち消すだけ", sum(cancels_out(p) for p in every), "全部足す", sum(adds_up(p) for p in every),
@@ -651,8 +670,8 @@ def cmd_levels(args):
         group = [p for p in every if info[p]["level"] == level]
         waste = [info[p]["misses"] for p in group]
         print(f"\nL{level} {len(group)}問 形の段", {s: sum(info[p]["form"] == s for p in group) for s in range(1, 6)})
-        print("  1手目を外す回数の平均", quantiles(waste, (0.0, 0.1, 0.5, 0.9, 1.0)), "| できる1手目", quantiles([info[p]["good"] for p in group]),
-              "| 選べる1手目", quantiles([info[p]["total"] for p in group]))
+        print("  最初の計算を外す回数の平均", quantiles(waste, (0.0, 0.1, 0.5, 0.9, 1.0)), "| できる最初の計算", quantiles([info[p]["good"] for p in group]),
+              "| 選べる最初の計算", quantiles([info[p]["total"] for p in group]))
         print("  作り方の数", quantiles([info[p]["ways"] for p in group]), "| 途中の最大", quantiles([info[p]["peak"] for p in group]),
               "| 最大の数", quantiles([p[3] for p in group]), "| 1を含む", round(statistics.mean(1 in p for p in group), 2),
               "| 同じ数を含む", round(statistics.mean(len(set(p)) < 4 for p in group), 2))
@@ -720,7 +739,7 @@ def cmd_plans(args):
     plans = {name: cut({p: table[p][name] for p in every}, sizes, order) for name in table[every[0]]}
     plans["形 × 入口（採った案）"] = adopted
     plans["形が主（2番手。形の段2だけ入口で分ける）"] = {
-        p: {1: 1, 2: 2 + (analyse(p)["misses"] >= NARROW), 3: 3, 4: 4, 5: 5}[analyse(p)["form"]] for p in every
+        p: {1: 1, 2: 2 + is_narrow(2, analyse(p)["misses"]), 3: 3, 4: 4, 5: 5}[analyse(p)["form"]] for p in every
     }
     plans["形の段のまま"] = {p: analyse(p)["form"] for p in every}
     sweeps = {p: statistics.median(sweep(p, random.Random(f"{SEED}{p}"))[0] for _ in range(15)) for p in every}
@@ -766,8 +785,8 @@ def cmd_range(args):
         groups = [[p for p in used if info[p]["level"] == level] for level in range(1, 6)]
         name = f"1〜{top}" if low == 1 else f"最大が {low}〜{top}"
         print(f"\n{name}: 作れる {len(inside)}、レベルごと", [len(g) for g in groups], "形の段5", sum(info[p]["form"] == 5 for p in inside))
-        print("  選べる1手目(中央)", [statistics.median(info[p]["total"] for p in g) for g in groups],
-              "1手目を外す回数(中央)", [round(statistics.median(info[p]["misses"] for p in g), 1) for g in groups])
+        print("  選べる最初の計算(中央)", [statistics.median(info[p]["total"] for p in g) for g in groups],
+              "最初の計算を外す回数(中央)", [round(statistics.median(info[p]["misses"] for p in g), 1) for g in groups])
         print("  重い暗算が要る割合", [round(statistics.mean(heavy(info[p]["way"]) for p in g), 2) for g in groups],
               "途中の最大(中央)", [statistics.median(info[p]["peak"] for p in g) for g in groups],
               "レベルと途中の最大の順位相関", round(spearman([info[p]["level"] for p in used], [info[p]["peak"] for p in used]), 2))
@@ -877,17 +896,17 @@ def cmd_sensitivity(_):
     base = {p: analyse(p)["level"] for p in every}
     print("採った案（形 × 入口）")
 
-    def mainly_form(stage, good, total, light, narrow=NARROW):
+    def mainly_form(stage, good, total, light, narrow=NARROW, detour=NARROW_DETOUR):
         """2番手の案（形が主）: 形の段2だけ入口で分け、段3・4・5 はそのまま L3・L4・L5。"""
-        level = level_of(stage, good, total, light, narrow)
+        level = level_of(stage, good, total, light, narrow, detour)
         return level if level < 1 or stage <= 2 else stage
 
-    def relevel(rule=BASE, mode=None, narrow=NARROW, pick=0, assign=level_of):
+    def relevel(rule=BASE, mode=None, narrow=NARROW, detour=NARROW_DETOUR, pick=0, assign=level_of):
         result = {}
         for p in every:
             stages = sorted(form(w, rule) for w in ways(p))
             good, total = entrance(p, mode) if mode else share[p]
-            result[p] = assign(stages[min(pick, len(stages) - 1)], good, total, analyse(p)["light"], narrow)
+            result[p] = assign(stages[min(pick, len(stages) - 1)], good, total, analyse(p)["light"], narrow, detour)
         return result
 
     variants = {
@@ -907,8 +926,10 @@ def cmd_sensitivity(_):
     print("  入口: 札の位置と押す順を全部別に数える", compare(base, relevel(mode="button")))
     print("  入口: 同じ数の札だけ区別しない", compare(base, relevel(mode="card")))
     for narrow in (4, 5, 7, 8):
-        print(f"  入口の境 {narrow}回", compare(base, relevel(narrow=narrow)))
-    tight = {p: level_of(analyse(p)["form"], share[p][0], share[p][1], analyse(p)["light"], 0 if share[p][0] * 8 < share[p][1] else 10**6) for p in every}
+        print(f"  段2 の入口の境 {narrow}回", compare(base, relevel(narrow=narrow)))
+    for detour in (7, 8, 10, 11):
+        print(f"  段3・4 の入口の境 {detour}回", compare(base, relevel(detour=detour)))
+    tight = {p: level_of(analyse(p)["form"], share[p][0], share[p][1], analyse(p)["light"], *([0 if share[p][0] * 8 < share[p][1] else 10**6] * 2)) for p in every}
     print("  入口を、届く手の割合（8つに1つ未満）で測る", compare(base, tight))
     print("  2番目に気づきやすい作り方で測る", compare(base, relevel(pick=1)))
 
@@ -1004,27 +1025,27 @@ def cmd_narrow(args):
     every = puzzles(MAX_NUMBER)
     info = {p: analyse(p) for p in every}
     base = {p: info[p]["level"] for p in every}
-    for narrow in (4, 5, 6, 7, 8):
-        plan = {p: level_of(i["form"], i["good"], i["total"], i["light"], narrow) for p, i in info.items()}
+    for narrow, detour in ((6, 6), (6, 7), (6, 8), (6, 9), (6, 10), (6, 11), (5, 9), (7, 9), (8, 9)):
+        plan = {p: level_of(i["form"], i["good"], i["total"], i["light"], narrow, detour) for p, i in info.items()}
         groups = [[p for p in every if plan[p] == level] for level in range(1, 6)]
-        line = [f"{narrow}回", "件数", [len(g) for g in groups], "組み合わせ外", sum(v == 0 for v in plan.values())]
+        line = [f"段2 {narrow}回・段3と4 {detour}回", "件数", [len(g) for g in groups], "組み合わせ外", sum(v == 0 for v in plan.values())]
         if human:
             times = [[human[p][0] for p in g] for g in groups]
             used = [p for p in every if plan[p] > 0]
             line += ["人の時間(中央)", [round(statistics.median(t), 1) for t in times], "L5の10%点", quantiles(times[4], (0.1,)),
                      "隣の分かれ方", [round(beats(a, b), 2) for a, b in zip(times, times[1:])],
                      "順位相関", round(spearman([plan[p] for p in used], [human[p][0] for p in used]), 3)]
-        print(*line, "| 6回から", compare(base, plan))
-    print("\n選べる1手目の数ごとの、狭いになる届く手の数の上限")
+        print(*line, "| 採った案から", compare(base, plan))
+    print("\n選べる最初の計算の数ごとの、狭いになる届く手の数の上限")
     for total in (22, 31, 36):
-        print(f"  {total}通り", {narrow: max(g for g in range(1, total + 1) if misses(g, total) >= narrow) for narrow in (5, 6, 7)})
+        print(f"  {total}通り", {narrow: max(g for g in range(1, total + 1) if misses(g, total) >= narrow) for narrow in (6, 9)})
     if human:
-        print("\n形の段ごとの人の時間の中央（1手目を外す回数の帯ごと）")
-        bands = ((0, 4), (4, 5), (5, 6), (6, 7), (7, 9), (9, 40))
+        print("\n形の段ごとの人の時間の中央（最初の計算を外す回数の帯ごと）")
+        bands = ((0, 3), (3, 6), (6, 9), (9, 13), (13, 40))
         for stage in range(1, 6):
             rows = [(info[p]["misses"], human[p][0]) for p in every if info[p]["form"] == stage and not info[p]["light"]]
             cells = {f"{low}〜{high}": [t for m, t in rows if low <= m < high] for low, high in bands}
-            halves = [[t for m, t in rows if (m >= NARROW) == tight] for tight in (False, True)]
+            halves = [[t for m, t in rows if is_narrow(stage, m) == tight] for tight in (False, True)]
             print(f"  段{stage}", {k: (round(statistics.median(v), 1), len(v)) for k, v in cells.items() if v},
                   "広い / 狭い", [round(statistics.median(h), 1) if h else None for h in halves])
         times = [human[p][0] for p in every]
@@ -1101,18 +1122,18 @@ def cmd_expected(_):
     rows = []
     for p in every:
         i = analyse(p)
-        rows.append([*p, i["form"], i["good"], i["total"], i["level"]])
+        rows.append([*p, i["form"], i["good"], i["total"], i["level"], i["pairs"]])
     output = {
-        "version": 2,
+        "version": 3,
         "maxNumber": MAX_NUMBER,
         "target": 24,
         "randomness": "なし（全数）",
         "formRule": BASE,
-        "narrowEntranceMisses": NARROW,
+        "narrowEntranceMisses": {"form1-2": NARROW, "form3-5": NARROW_DETOUR},
         "tooLight": "4つを全部足すと24、または、2枚だけで24になり残りの2枚は打ち消すだけの作り方がある",
         "levelCounts": {str(k): sum(r[7] == k for r in rows) for k in range(-1, 6)},
         "formCounts": {str(k): sum(r[4] == k for r in rows) for k in range(1, 6)},
-        "columns": ["a", "b", "c", "d", "form", "goodFirstMoves", "firstMoves", "level(0=組み合わせ外, -1=軽すぎる)"],
+        "columns": ["a", "b", "c", "d", "form", "goodFirstMoves", "firstMoves", "level(0=組み合わせ外, -1=軽すぎる)", "parenthesisPairs"],
         "problems": rows,
     }
     head = json.dumps({k: v for k, v in output.items() if k != "problems"}, ensure_ascii=False, indent=1)

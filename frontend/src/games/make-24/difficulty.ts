@@ -2,9 +2,7 @@ import {
   type DifficultyAssessment,
   type DifficultyLevel,
   difficultyLevels,
-  isInNumericRange,
   type NoAssessmentDetail,
-  type NumericRange,
 } from "@/games/difficulty";
 import type {
   Make24DifficultyAnalysis,
@@ -12,7 +10,7 @@ import type {
 } from "@/games/make-24/problem/difficulty-analysis";
 import {
   type Make24FormStage,
-  measureMake24AverageFirstMoveMisses,
+  measureMake24AverageFirstCalculationMisses,
 } from "@/games/make-24/problem/problem";
 
 export type Make24Difficulty = DifficultyLevel;
@@ -24,11 +22,17 @@ export type Make24LevelCombination = {
   entrance: Make24Entrance;
 };
 
-/** 1手目を外す回数の平均がこの範囲なら、入口が狭い。境は人間の実プレイで確かめる前の暫定値。 */
-const narrowEntranceMisses: NumericRange = {
-  minimum: 6,
-  maximum: Number.POSITIVE_INFINITY,
-};
+/**
+ * 形の段ごとに、最初の計算を外す回数の平均がこの値以上なら、入口が狭い。
+ * 回り道をする段3 以上では、入口がもっと狭くならないと、1つ上の段ほどには思いつきにくくならない。境は人間の実プレイで確かめる前の暫定値。
+ */
+const minimumMissesOfNarrowEntrance = {
+  1: 6,
+  2: 6,
+  3: 9,
+  4: 9,
+  5: 9,
+} as const satisfies Record<Make24FormStage, number>;
 
 /**
  * 形の段が1つ上がるか、同じ段で入口が狭くなると、レベルが1つ上がる。段5 は、入口によらずレベル5 にする。
@@ -68,12 +72,11 @@ function getMake24LevelCombination(
 ): Make24LevelCombination {
   return {
     formStage: features.formStage,
-    entrance: isInNumericRange(
-      measureMake24AverageFirstMoveMisses(features),
-      narrowEntranceMisses,
-    )
-      ? "narrow"
-      : "wide",
+    entrance:
+      measureMake24AverageFirstCalculationMisses(features) >=
+      minimumMissesOfNarrowEntrance[features.formStage]
+        ? "narrow"
+        : "wide",
   };
 }
 

@@ -59,7 +59,7 @@ WIDTHS = {"最大": (2, 3, 4, 5), "合計": (5, 8, 10), "差(最大-最小)": (2
 def load():
     data = json.loads((HERE / "make-24_difficulty.expected.json").read_text(encoding="utf-8"))
     pool = defaultdict(list)
-    for a, b, c, d, form, good, total, level in data["problems"]:
+    for a, b, c, d, form, good, total, level, _ in data["problems"]:
         if level > 0:
             pool[level].append({"p": (a, b, c, d), "form": form, "misses": D.misses(good, total), "good": good, "total": total, "level": level})
     return pool
@@ -152,16 +152,16 @@ def cmd_hint(args):
 
 
 def cmd_why(args):
-    """数の種類が入口の狭さと重なる理由。1手目の数との相関と、形の段・入口をそろえた中での相関。"""
+    """数の種類が入口の狭さと重なる理由。最初の計算の数との相関と、形の段・入口をそろえた中での相関。"""
     pool = load()
     human = D.human_times(args[0]) if args else None
     for name in (*CHOSEN.values(), RUNNER_UP):
         for k in LEVELS:
             rows = pool[k]
-            out = [f"{label} {D.spearman(column(rows, name), [r[key] for r in rows]):+.2f}" for label, key in (("選べる1手目", "total"), ("24に届く1手目", "good"))]
+            out = [f"{label} {D.spearman(column(rows, name), [r[key] for r in rows]):+.2f}" for label, key in (("選べる最初の計算", "total"), ("24に届く最初の計算", "good"))]
             for form in sorted({r["form"] for r in rows}):
                 for tight in (False, True):
-                    cell = [r for r in rows if r["form"] == form and (r["misses"] >= D.NARROW) == tight]
+                    cell = [r for r in rows if r["form"] == form and D.is_narrow(form, r["misses"]) == tight]
                     if len(cell) >= 10:
                         text = f"段{form}{'狭' if tight else '広'}({len(cell)}問) 外す {D.spearman(column(cell, name), [r['misses'] for r in cell]):+.2f}"
                         if human:
@@ -249,7 +249,7 @@ def cmd_expected(_):
     pool = load()
     rows = [[*r["p"], k, *(FEATURES[n](r["p"]) for n in CHOSEN.values())] for k in LEVELS for r in pool[k]]
     output = {
-        "version": 2,
+        "version": 3,
         "source": "make-24_difficulty.expected.json のレベル1〜5 の全問",
         "columns": ["a", "b", "c", "d", "level", *CHOSEN],
         "features": {

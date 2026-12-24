@@ -11,7 +11,11 @@ import { createMake24ProblemIdentity } from "@/games/make-24/problem/problem";
 
 const problemIdentity = createMake24ProblemIdentity({ numbers: [2, 5, 7, 10] });
 
-const workload = { formStage: 1, averageFirstMoveMisses: 3 } as const;
+const workload = {
+  formStage: 1,
+  averageFirstCalculationMisses: 3,
+  writtenTokenCount: 9,
+} as const;
 
 /** (2+10)×(7−5) */
 const expression = {
@@ -103,8 +107,15 @@ describe("isMake24PlayRecord", () => {
       false,
     ],
     [
-      "1手目を外す回数が負の",
-      withPayload({ workload: { ...workload, averageFirstMoveMisses: -1 } }),
+      "最初の計算を外す回数が負の",
+      withPayload({
+        workload: { ...workload, averageFirstCalculationMisses: -1 },
+      }),
+      false,
+    ],
+    [
+      "あり得ない式の長さの",
+      withPayload({ workload: { ...workload, writtenTokenCount: 8 } }),
       false,
     ],
     [

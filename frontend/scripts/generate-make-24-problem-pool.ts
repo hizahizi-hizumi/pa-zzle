@@ -47,7 +47,7 @@ import {
   MAKE_24_GENERATOR_VERSION,
   MAKE_24_MAXIMUM_NUMBER,
   type Make24Problem,
-  measureMake24AverageFirstMoveMisses,
+  measureMake24AverageFirstCalculationMisses,
 } from "@/games/make-24/problem/problem";
 import {
   listMake24PoolEntries,
@@ -79,7 +79,7 @@ const usage = `Usage: bun run generate:make-24-pool -- [options]
 続けて似た問題が出ないように並べる。L1 は、式の形と最後の計算の種類を巡って選ぶ。乱数は並びを決める seed だけに使う。
 
 Options:
-  --verify     生成せず、1〜${MAKE_24_MAXIMUM_NUMBER} の全部の組を、盤面の手を全部たどる別の手順で分析し直し、問題集の全問が24を作れること・レベルと
+  --verify     生成せず、1〜${MAKE_24_MAXIMUM_NUMBER} の全部の組を、2つの数を1つずつまとめる順を全部たどる別の手順で分析し直し、問題集の全問が24を作れること・レベルと
                作業の量が同じこと・同じ問題や似た問題が無いこと・遊び方とチュートリアルの例が無いこと・出せる問題の
                漏れが無いことを確かめ、分布と JSON の大きさと選択時間を出す
   --naive <n>  --verify と一緒に使う。各レベル n 問に素朴な解き方を当てる（検査 D1）`;
@@ -131,13 +131,18 @@ function toPoolEntry(
   if (analysis.status !== "analyzed") {
     throw new Error("Only analyzed problems can be pooled");
   }
-  const { formStage, reachableFirstMoveCount, firstMoveCount } =
-    analysis.features;
+  const {
+    formStage,
+    reachableFirstCalculationCount,
+    firstCalculationCount,
+    writtenTokenCount,
+  } = analysis.features;
   return [
     ...numbers,
     formStage,
-    reachableFirstMoveCount,
-    firstMoveCount,
+    reachableFirstCalculationCount,
+    firstCalculationCount,
+    writtenTokenCount,
   ] as unknown as Make24ProblemPoolEntry;
 }
 
@@ -255,7 +260,7 @@ type PlayedAnalysis = {
   analysis: Make24DifficultyAnalysis;
 };
 
-/** プレイの1手の規則で盤面の手を全部たどり、24になった式と、1手目ごとに24へ届くかを集める。 */
+/** 2つの数を1つの値にまとめる規則で全部の順をたどり、24になった式と、最初の計算ごとに24へ届くかを集める。 */
 function analyzeByPlaying({ numbers }: Make24Problem): PlayedAnalysis {
   const firstMoves = listPlayedMoves(createMake24Cards(numbers)).map(
     (cards) => ({
@@ -282,10 +287,10 @@ function analyzeByPlaying({ numbers }: Make24Problem): PlayedAnalysis {
   return {
     ways,
     analysis: summarizeMake24Ways(numbers, ways, {
-      reachableFirstMoveCount: [...reachesByNumbers.values()].filter(
+      reachableFirstCalculationCount: [...reachesByNumbers.values()].filter(
         (reaches) => reaches,
       ).length,
-      firstMoveCount: reachesByNumbers.size,
+      firstCalculationCount: reachesByNumbers.size,
     }),
   };
 }
@@ -352,12 +357,14 @@ function printStatistics(
   const levels = [...problemsByLevel];
   const header = ["量", ...levels.map(([id]) => `L${id}`)];
   const measures = {
-    "1手目を外す回数の平均": ({ analysis }) =>
-      measureMake24AverageFirstMoveMisses(analysis.features),
-    "24に届く1手目": ({ analysis }) =>
-      analysis.features.reachableFirstMoveCount,
-    選べる1手目: ({ analysis }) => analysis.features.firstMoveCount,
+    最初の計算を外す回数の平均: ({ analysis }) =>
+      measureMake24AverageFirstCalculationMisses(analysis.features),
+    "24に届く最初の計算": ({ analysis }) =>
+      analysis.features.reachableFirstCalculationCount,
+    選べる最初の計算: ({ analysis }) => analysis.features.firstCalculationCount,
     作り方の数: ({ wayCount }) => wayCount,
+    "式の数・記号・かっこの数": ({ analysis }) =>
+      analysis.features.writtenTokenCount,
     途中の最大の数: ({ easiest }) =>
       findLightestMake24Path(easiest.way.node).peak,
     いちばん大きい手元の数: ({ problem }) => Math.max(...problem.numbers),
@@ -403,15 +410,15 @@ function printNaivePlay(
     `\n## 素朴な解き方（各レベル先頭 ${countPerLevel}問まで、試して戻す解き方は1問 ${naiveTrialsPerProblem}回）`,
   );
   const policies = {
-    片っ端から試す: "exhaustive",
-    "24の約数が残る手から試す": "target-divisors",
+    頭の中で片っ端から計算する: "exhaustive",
+    "24の約数が残る計算から試す": "target-divisors",
   } as const satisfies Record<string, Make24SweepPolicy>;
   printTable(
     ["解き方", "量", ...[...problemsByLevel].map(([id]) => `L${id}`)],
     [
       [
-        "でたらめに押す",
-        "10回の挑戦以内に解ける",
+        "でたらめに式を書く",
+        "10本以内に24になる",
         ...[...problemsByLevel.values()].map((problems) => {
           const chances = problems
             .slice(0, countPerLevel)
@@ -439,11 +446,11 @@ function printNaivePlay(
         return [
           ...[30, 90].map((limit) => [
             label,
-            `${limit}手以内に解ける`,
+            `${limit}回の計算以内に解ける`,
             ...resultsByLevel.map((results) =>
               formatShare(
                 results.filter(
-                  ({ combinationCount }) => combinationCount <= limit,
+                  ({ calculationCount }) => calculationCount <= limit,
                 ).length,
                 results.length,
               ),
@@ -451,9 +458,11 @@ function printNaivePlay(
           ]),
           [
             label,
-            "戻した手",
+            "捨てた計算",
             ...resultsByLevel.map((results) =>
-              describeDistribution(results.map(({ undoCount }) => undoCount)),
+              describeDistribution(
+                results.map(({ discardedCount }) => discardedCount),
+              ),
             ),
           ],
         ];

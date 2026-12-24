@@ -4,7 +4,11 @@ import { createMake24ProblemIdentity } from "@/games/make-24/problem/problem";
 
 describe("createPlayRecord", () => {
   const { createPlayRecord } = _private;
-  const workload = { formStage: 3, averageFirstMoveMisses: 7 } as const;
+  const workload = {
+    formStage: 3,
+    averageFirstCalculationMisses: 7,
+    writtenTokenCount: 9,
+  } as const;
   const completed = {
     difficulty: "4",
     problemIdentity: createMake24ProblemIdentity({ numbers: [1, 3, 8, 10] }),

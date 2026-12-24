@@ -9,7 +9,11 @@ const problem = { numbers: [1, 3, 4, 6] };
 const pooled = {
   problem,
   identity: createMake24ProblemIdentity(problem),
-  workload: { formStage: 5, averageFirstMoveMisses: 15 },
+  workload: {
+    formStage: 5,
+    averageFirstCalculationMisses: 15,
+    writtenTokenCount: 9,
+  },
 } as const;
 
 const buttonNames: Record<string, string> = {

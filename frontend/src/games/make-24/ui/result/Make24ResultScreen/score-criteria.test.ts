@@ -24,7 +24,7 @@ describe("getMake24ScoreCriteria", () => {
       missedTargetCount: 2,
       restartCount: 0,
     },
-    { formStage: 1, averageFirstMoveMisses: 3 },
+    { formStage: 1, averageFirstCalculationMisses: 3, writtenTokenCount: 11 },
   );
 
   test("基準時間が何から決まるかを、式ではなく言葉で示すこと", () => {
