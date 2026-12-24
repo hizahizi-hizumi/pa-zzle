@@ -124,7 +124,7 @@ export function WordSlot({
       {content.type === "placed" && content.coveredKana !== null ? (
         <span
           aria-hidden="true"
-          className="absolute -top-[0.62em] font-bold text-(--kotoba-known) text-[0.28em]"
+          className="absolute top-0 font-bold text-(--kotoba-known) text-[0.24em]"
         >
           {content.coveredKana}
         </span>
