@@ -26,8 +26,14 @@ const games = [
     name: "ウォーターソート",
     pictogramSvg: "<svg />",
     to: "/puzzles/water-sort",
+    isUnreleased: false,
   },
-  { name: "ナンプレ", pictogramSvg: "<svg />", to: "/puzzles/nanpure" },
+  {
+    name: "ナンプレ",
+    pictogramSvg: "<svg />",
+    to: "/puzzles/nanpure",
+    isUnreleased: false,
+  },
 ] as const;
 
 let onEnter: ReturnType<typeof vi.fn<() => void>>;

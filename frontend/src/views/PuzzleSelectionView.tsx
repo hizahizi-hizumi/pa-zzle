@@ -8,6 +8,7 @@ import {
   getAppLaunchTitle,
   subscribeAppLaunchTitle,
 } from "@/lib/app-launch";
+import { isFeatureUnreleased } from "@/lib/feature-flags";
 import { AppTitleScreen } from "@/views/PuzzleSelectionView/AppTitleScreen";
 import { useAppHome } from "@/views/PuzzleSelectionView/app-home";
 import { GameSelectionGallery } from "@/views/PuzzleSelectionView/GameSelectionGallery";
@@ -19,6 +20,7 @@ const games = gameCatalog.map(
     name,
     pictogramSvg,
     to: homePath,
+    isUnreleased: isFeatureUnreleased(homePath),
   }),
 );
 

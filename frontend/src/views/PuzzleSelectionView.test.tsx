@@ -44,6 +44,10 @@ vi.mock("@/lib/internal-diagnostics", () => ({
   internalDiagnosticsAvailable: false,
   buildRevision: null,
 }));
+vi.mock("@/lib/feature-flags", () => ({
+  isFeatureEnabled: () => true,
+  isFeatureUnreleased: (flag: string) => flag === "/puzzles/nanpure",
+}));
 
 const { resetAppLaunch } = _private;
 const nanpureHomeText = "ナンプレのホーム";
@@ -215,6 +219,18 @@ describe("PuzzleSelectionView", () => {
       expect(gameLinks.map((link) => link.getAttribute("href"))).toEqual(
         games.map(([, homePath]) => homePath),
       );
+    });
+
+    test("本番に出していないゲームにだけ、未公開と付けること", () => {
+      const title = screen.getByRole("dialog", { name: "pa-zzle" });
+
+      const unreleasedPaths = within(title)
+        .getAllByText("未公開")
+        .map((badge) =>
+          badge.closest("li")?.querySelector("a")?.getAttribute("href"),
+        );
+
+      expect(unreleasedPaths).toEqual(["/puzzles/nanpure"]);
     });
 
     test("ピクトグラムを押すと、そのゲームのホームへ直接入ること", () => {
