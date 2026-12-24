@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="テントと木">
-  <rect x="31" y="52" width="10" height="26" rx="1.5" fill="var(--game-pictogram-strong)"/>
-  <circle cx="36" cy="31" r="17" fill="var(--game-pictogram-soft)"/>
-  <circle cx="22" cy="47" r="15" fill="var(--game-pictogram-soft)"/>
-  <circle cx="50" cy="47" r="15" fill="var(--game-pictogram-soft)"/>
-  <path d="M77.32 37.5L82 46L86.68 37.5" fill="none" stroke="var(--game-pictogram-strong)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M82 45L108 95H56ZM82 64L91.88 92.4H72.12Z" fill="var(--game-pictogram-strong)" fill-rule="evenodd"/>
-  <path d="M12 98H110" fill="none" stroke="var(--game-pictogram-strong)" stroke-width="4" stroke-linecap="round"/>
-</svg>
