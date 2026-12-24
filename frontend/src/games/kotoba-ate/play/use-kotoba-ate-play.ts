@@ -7,10 +7,14 @@ import {
   type KotobaAtePlayState,
   kotobaAtePlayStateCodec,
 } from "@/games/kotoba-ate/play/kotoba-ate-play-state";
-import { useKotobaAteDraftInput } from "@/games/kotoba-ate/play/use-kotoba-ate-draft-input";
+import {
+  type KotobaAteDraftInput,
+  useKotobaAteDraftInput,
+} from "@/games/kotoba-ate/play/use-kotoba-ate-draft-input";
 import type { KotobaAteProblemIdentity } from "@/games/kotoba-ate/problem/problem";
 import type { KotobaAtePooledProblem } from "@/games/kotoba-ate/problem/problem-pool";
 import { selectKotobaAteProblemForDifficulty } from "@/games/kotoba-ate/problem-selection";
+import type { KotobaAteDraft } from "@/games/kotoba-ate/puzzle/draft";
 import type { KotobaAteKana } from "@/games/kotoba-ate/puzzle/kana";
 import {
   type KotobaAteMarkedWord,
@@ -58,7 +62,7 @@ export type KotobaAtePlay = GamePlay<
 > & {
   markedWords: readonly KotobaAteMarkedWord[];
   latestSubmissionId: number | null;
-  draft: string;
+  draft: KotobaAteDraft;
   exhausted: boolean;
   answerSpelling: string;
   operation: KotobaAteOperation | null;
@@ -66,11 +70,7 @@ export type KotobaAtePlay = GamePlay<
   draftReplaceable: boolean;
   selectedRowKana: KotobaAteKana;
   selectRow: (rowKana: KotobaAteKana) => void;
-  prepareForKana: () => void;
-  appendKana: (kana: string) => void;
-  eraseKana: () => void;
-  changeLastKanaForm: () => void;
-  submitDraft: () => void;
+  draftInput: KotobaAteDraftInput;
 };
 
 function createPlayState(
@@ -91,6 +91,7 @@ function createPlayState(
     operation: null,
     latestSubmissionId: null,
     waitingSubmittedAt: null,
+    repliedSubmittedAt: null,
     selectedRowKana: KOTOBA_ATE_FIRST_ROW_KANA,
   };
 }
@@ -144,14 +145,13 @@ export function useKotobaAtePlay(
   );
   const { session, problemIdentity, answerSpelling, targetGuessCount } = play;
   const { problem, puzzleState } = session;
-  const elapsedMs = useSessionElapsedMs(getKotobaAteSessionClock(session));
-  const {
-    prepareForKana,
-    appendKana,
-    eraseKana,
-    changeLastKanaForm,
-    submitDraft,
-  } = useKotobaAteDraftInput(play.operation, setPlay);
+  const clock = getKotobaAteSessionClock(session);
+  const elapsedMs = useSessionElapsedMs({
+    ...clock,
+    // 当たりだけで時計が止まると、返事より先に当たりだと分かるので、外れでも返事の間は決定した時刻で止める。
+    clearedAt: play.repliedSubmittedAt ?? clock.clearedAt,
+  });
+  const draftInput = useKotobaAteDraftInput(play.operation, setPlay);
 
   const replay = useCallback(() => {
     const startedAt = Date.now();
@@ -163,6 +163,7 @@ export function useKotobaAtePlay(
       operation: null,
       latestSubmissionId: null,
       waitingSubmittedAt: null,
+      repliedSubmittedAt: null,
       selectedRowKana: KOTOBA_ATE_FIRST_ROW_KANA,
     }));
   }, []);
@@ -215,11 +216,7 @@ export function useKotobaAtePlay(
     draftReplaceable: canReplaceKotobaAteDraft(play),
     selectedRowKana: play.selectedRowKana,
     selectRow,
-    prepareForKana,
-    appendKana,
-    eraseKana,
-    changeLastKanaForm,
-    submitDraft,
+    draftInput,
     replay,
     startNewProblem,
     completeClearAnimation,

@@ -1,21 +1,16 @@
 import { cleanup, renderHook } from "@testing-library/react";
 import type { KotobaAteOperation } from "@/games/kotoba-ate/play/kotoba-ate-play-state";
+import { CLEAR_SPELLING_START_MS } from "@/games/kotoba-ate/ui/board/clear/clear-timing";
 import {
-  getRevealShownMs,
-  REVEAL_SETTLED_MS,
-} from "@/games/kotoba-ate/ui/board/board-timing";
-import { useKotobaAteSoundEffects } from "@/games/kotoba-ate/ui/use-kotoba-ate-sound-effects";
+  playReplySettledSound,
+  useKotobaAteSoundEffects,
+} from "@/games/kotoba-ate/ui/use-kotoba-ate-sound-effects";
 import type { GameProgress } from "@/games/play";
-import {
-  playLayeredSound,
-  playSound,
-  type SoundEffect,
-} from "@/lib/audio/sound-effects";
+import { playSound, type SoundEffect } from "@/lib/audio/sound-effects";
 
 vi.mock("@/lib/audio/sound-effects", () => ({
   defineSoundEffect: (url: string) => ({ url }),
   playSound: vi.fn(),
-  playLayeredSound: vi.fn(),
   prepareSoundEffects: vi.fn(),
   REPEATED_SOUND_VARIATION: { pitchCents: 30, volumeRatio: 0.12 },
 }));
@@ -51,16 +46,7 @@ function listPlayedSounds() {
   return vi.mocked(playSound).mock.calls.map(([sound, options]) => ({
     name: readSoundName(sound),
     delayMs: options?.delayMs ?? 0,
-    playbackRate: options?.playbackRate ?? 1,
   }));
-}
-
-function listPlayedLayers() {
-  return vi
-    .mocked(playLayeredSound)
-    .mock.calls.flatMap(([layers]) =>
-      layers.map(({ sound, offsetMs }) => [readSoundName(sound), offsetMs]),
-    );
 }
 
 describe("useKotobaAteSoundEffects", () => {
@@ -80,7 +66,6 @@ describe("useKotobaAteSoundEffects", () => {
 
   beforeEach(() => {
     vi.mocked(playSound).mockClear();
-    vi.mocked(playLayeredSound).mockClear();
   });
 
   afterEach(() => {
@@ -94,8 +79,16 @@ describe("useKotobaAteSoundEffects", () => {
     });
 
     test.each<[string, KotobaAteOperation, string]>([
-      ["文字を入れた", { id: 1, type: "typed" }, "kana-typed-2"],
-      ["次の文字を入れた", { id: 2, type: "typed" }, "kana-typed-1"],
+      [
+        "文字を入れた",
+        { id: 1, type: "typed", passedIndexes: [] },
+        "kana-typed-2",
+      ],
+      [
+        "次の文字を入れた",
+        { id: 2, type: "typed", passedIndexes: [] },
+        "kana-typed-1",
+      ],
       ["文字を変えた", { id: 1, type: "changed" }, "kana-changed"],
       ["決定を断った", rejected, "rejected"],
       ["同じ理由でまた断った", rejectedAgain, "rejected"],
@@ -106,39 +99,20 @@ describe("useKotobaAteSoundEffects", () => {
       expect(names).toEqual([expected]);
     });
 
-    test("決定した言葉の音を、文字の結果が見えるのに合わせて鳴らすこと", () => {
+    test("決定しただけでは鳴らさず、返事の音に任せること", () => {
       rerender({ operation: submitted, progress: "playing" });
-      const layers = listPlayedLayers();
+      const sounds = listPlayedSounds();
 
-      expect(layers).toEqual([
-        ["revealed-absent", getRevealShownMs(0)],
-        ["revealed-elsewhere", getRevealShownMs(1)],
-        ["revealed-exact", getRevealShownMs(2)],
-      ]);
+      expect(sounds).toEqual([]);
     });
 
-    test("使い切ると、最後の言葉がめくれた後に使い切りの音を足すこと", () => {
-      rerender({
-        operation: { ...submitted, exhausts: true },
-        progress: "playing",
-      });
-      const lastLayer = listPlayedLayers().at(-1);
-
-      expect(lastLayer).toEqual(["exhausted", REVEAL_SETTLED_MS]);
-    });
-
-    test("クリアすると、最後の言葉がめくれてから段の音を上げ、和音で閉じること", () => {
+    test("クリアすると、ふだん書く形が現れるのに合わせて鳴らすこと", () => {
       rerender({ operation: null, progress: "clearing" });
       const sounds = listPlayedSounds();
-      const steps = sounds.slice(0, -1);
-      const stepNames = new Set(steps.map(({ name }) => name));
-      const rates = steps.map(({ playbackRate }) => playbackRate);
 
-      expect(stepNames).toEqual(new Set(["cleared-step"]));
-      expect(rates).toEqual(rates.toSorted((left, right) => left - right));
-      expect(steps[0]!.delayMs).toBeGreaterThan(REVEAL_SETTLED_MS);
-      expect(sounds.at(-1)!.name).toBe("cleared-chord");
-      expect(sounds.at(-1)!.delayMs).toBeGreaterThan(steps.at(-1)!.delayMs);
+      expect(sounds).toEqual([
+        { name: "cleared-chord", delayMs: CLEAR_SPELLING_START_MS },
+      ]);
     });
   });
 
@@ -148,11 +122,16 @@ describe("useKotobaAteSoundEffects", () => {
     });
 
     test.each<[string, KotobaAteOperation, readonly string[]]>([
-      ["決定した", submitted, ["revealed-absent"]],
-      ["使い切った", { ...submitted, exhausts: true }, ["exhausted"]],
-      ["知らせの出る断り", rejected, ["rejected"]],
-      ["画面の変わらない断り", rejectedAgain, []],
-    ])("%s知らせに合う音だけを鳴らすこと", (_, operation, expected) => {
+      ["場所も合う文字のある決定の", submitted, ["revealed-exact"]],
+      [
+        "どの文字も入っていない決定の",
+        { ...submitted, marks: ["absent", "absent"] },
+        ["revealed-absent"],
+      ],
+      ["使い切った決定の", { ...submitted, exhausts: true }, ["exhausted"]],
+      ["文の出る断りの", rejected, ["rejected"]],
+      ["画面の変わらない断りの", rejectedAgain, []],
+    ])("%s知らせには、合う音だけを鳴らすこと", (_, operation, expected) => {
       rerender({ operation, progress: "playing" });
       const names = listPlayedSounds().map(({ name }) => name);
 
@@ -166,9 +145,32 @@ describe("useKotobaAteSoundEffects", () => {
       });
       const sounds = listPlayedSounds();
 
-      expect(sounds).toEqual([
-        { name: "cleared-chord", delayMs: 0, playbackRate: 1 },
-      ]);
+      expect(sounds).toEqual([{ name: "cleared-chord", delayMs: 0 }]);
     });
+  });
+});
+
+describe("playReplySettledSound", () => {
+  beforeEach(() => {
+    vi.mocked(playSound).mockClear();
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  test.each([
+    ["使い切った返事", false, true, ["exhausted"]],
+    ["まだ続く返事", false, false, []],
+    ["動かさずに見せた、使い切った返事", true, true, []],
+  ])("%sの終わりに合う音だけを鳴らすこと", (_, reduced, exhausts, expected) => {
+    vi.stubGlobal(
+      "matchMedia",
+      vi.fn(() => ({ matches: reduced }) as MediaQueryList),
+    );
+    playReplySettledSound({ ...submitted, exhausts });
+    const names = listPlayedSounds().map(({ name }) => name);
+
+    expect(names).toEqual(expected);
   });
 });

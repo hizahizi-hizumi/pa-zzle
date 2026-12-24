@@ -1,5 +1,4 @@
 import clearedChordSoundUrl from "@/games/kotoba-ate/assets/sounds/cleared-chord.flac";
-import clearedStepSoundUrl from "@/games/kotoba-ate/assets/sounds/cleared-step.flac";
 import exhaustedSoundUrl from "@/games/kotoba-ate/assets/sounds/exhausted.flac";
 import kanaChangedSoundUrl from "@/games/kotoba-ate/assets/sounds/kana-changed.flac";
 import kanaTyped1SoundUrl from "@/games/kotoba-ate/assets/sounds/kana-typed-1.flac";
@@ -10,16 +9,7 @@ import revealedElsewhereSoundUrl from "@/games/kotoba-ate/assets/sounds/revealed
 import revealedExactSoundUrl from "@/games/kotoba-ate/assets/sounds/revealed-exact.flac";
 import type { KotobaAteOperation } from "@/games/kotoba-ate/play/kotoba-ate-play-state";
 import type { KotobaAteMark } from "@/games/kotoba-ate/puzzle/rules";
-import { KOTOBA_ATE_WORD_LENGTH } from "@/games/kotoba-ate/puzzle/word";
-import {
-  CLEAR_HOP_MS,
-  CLEAR_HOP_PEAK_OFFSET,
-  CLEAR_HOP_STEP_MS,
-  CLEAR_SPELLING_START_MS,
-  CLEAR_SPELLING_TURN_MS,
-  getRevealShownMs,
-  REVEAL_SETTLED_MS,
-} from "@/games/kotoba-ate/ui/board/board-timing";
+import { CLEAR_SPELLING_START_MS } from "@/games/kotoba-ate/ui/board/clear/clear-timing";
 import type { GameProgress } from "@/games/play";
 import {
   useClearSound,
@@ -28,7 +18,6 @@ import {
 } from "@/games/play-sound-effects";
 import {
   defineSoundEffect,
-  playLayeredSound,
   playSound,
   REPEATED_SOUND_VARIATION,
   type SoundEffect,
@@ -47,7 +36,6 @@ const revealedSounds = {
   exact: defineSoundEffect(revealedExactSoundUrl),
 } as const satisfies Record<KotobaAteMark, SoundEffect>;
 const exhaustedSound = defineSoundEffect(exhaustedSoundUrl);
-const clearedStepSound = defineSoundEffect(clearedStepSoundUrl);
 const clearedChordSound = defineSoundEffect(clearedChordSoundUrl);
 
 const kotobaAteSounds: readonly SoundEffect[] = [
@@ -56,33 +44,45 @@ const kotobaAteSounds: readonly SoundEffect[] = [
   rejectedSound,
   ...Object.values(revealedSounds),
   exhaustedSound,
-  clearedStepSound,
   clearedChordSound,
 ];
 
-// 和音の根音へ長音階で上がる。
-const clearedStepSemitones = [0, 2, 4, 5, 7, 9, 11] as const;
+type SubmittedOperation = Extract<KotobaAteOperation, { type: "submitted" }>;
 
-function playSubmittedSound({
-  marks,
-  exhausts,
-}: Extract<KotobaAteOperation, { type: "submitted" }>): void {
-  if (prefersReducedMotion()) {
-    if (marks.every((mark) => mark === "exact")) {
-      return;
-    }
-    playSound(exhausts ? exhaustedSound : revealedSounds.absent);
+const marksFromSurest = [
+  "exact",
+  "elsewhere",
+  "absent",
+] as const satisfies readonly KotobaAteMark[];
+
+// 動かさずに見せるときは、文字ごとの返事が一度に出るので、いちばん確かな返事の音だけで返す。当たりはクリアの音に任せる。
+function playStillReplySound({ marks, exhausts }: SubmittedOperation): void {
+  if (!prefersReducedMotion() || marks.every((mark) => mark === "exact")) {
     return;
   }
-  playLayeredSound([
-    ...marks.map((mark, index) => ({
-      sound: revealedSounds[mark],
-      offsetMs: getRevealShownMs(index),
-    })),
-    ...(exhausts
-      ? [{ sound: exhaustedSound, offsetMs: REVEAL_SETTLED_MS }]
-      : []),
-  ]);
+  const surestMark = marksFromSurest.find((mark) => marks.includes(mark));
+  if (exhausts) {
+    playSound(exhaustedSound);
+  } else if (surestMark !== undefined) {
+    playSound(revealedSounds[surestMark]);
+  }
+}
+
+export function playRevealedKanaSound(mark: KotobaAteMark): void {
+  playSound(revealedSounds[mark]);
+}
+
+/** 返事を1文字ずつ見せ終えた時の音。 */
+export function playReplySettledSound(
+  operation: KotobaAteOperation | null,
+): void {
+  if (
+    operation?.type === "submitted" &&
+    operation.exhausts &&
+    !prefersReducedMotion()
+  ) {
+    playSound(exhaustedSound);
+  }
 }
 
 function playOperationSound(operation: KotobaAteOperation): void {
@@ -101,22 +101,12 @@ function playOperationSound(operation: KotobaAteOperation): void {
       }
       return;
     case "submitted":
-      playSubmittedSound(operation);
+      playStillReplySound(operation);
   }
 }
 
 function playClearSound(): void {
-  const hopPeakMs = REVEAL_SETTLED_MS + CLEAR_HOP_MS * CLEAR_HOP_PEAK_OFFSET;
-  for (let index = 0; index < KOTOBA_ATE_WORD_LENGTH; index += 1) {
-    playSound(clearedStepSound, {
-      delayMs: hopPeakMs + index * CLEAR_HOP_STEP_MS,
-      playbackRate: 2 ** ((clearedStepSemitones[index] ?? 12) / 12),
-    });
-  }
-  playSound(clearedChordSound, {
-    delayMs:
-      REVEAL_SETTLED_MS + CLEAR_SPELLING_START_MS + CLEAR_SPELLING_TURN_MS,
-  });
+  playSound(clearedChordSound, { delayMs: CLEAR_SPELLING_START_MS });
 }
 
 export function useKotobaAteSoundEffects(

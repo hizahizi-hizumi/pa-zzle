@@ -1,9 +1,14 @@
 import type { CSSProperties, ReactNode } from "react";
 import type { KotobaAteKana } from "@/games/kotoba-ate/puzzle/kana";
 import type { KotobaAteMark } from "@/games/kotoba-ate/puzzle/rules";
+import {
+  clearedSurroundingsClassName,
+  markClearPart,
+} from "@/games/kotoba-ate/ui/board/clear/clear-parts";
 import { ActionKey } from "@/games/kotoba-ate/ui/keyboard/KotobaAteKeyboard/ActionKey";
 import { ChangeFormKey } from "@/games/kotoba-ate/ui/keyboard/KotobaAteKeyboard/ChangeFormKey";
 import { EndedKeys } from "@/games/kotoba-ate/ui/keyboard/KotobaAteKeyboard/EndedKeys";
+import { EraseKey } from "@/games/kotoba-ate/ui/keyboard/KotobaAteKeyboard/EraseKey";
 import {
   KanaRowPicker,
   type KanaRowPickerHint,
@@ -20,9 +25,9 @@ import {
 import {
   type KeyPressTiming,
   useReleaseHandlers,
-  useRepeatingHandlers,
 } from "@/games/kotoba-ate/ui/keyboard/key-press";
 import { useWideScreen } from "@/games/kotoba-ate/ui/keyboard/use-wide-screen";
+import { kotobaAteSceneColorClassName } from "@/games/kotoba-ate/ui/scene-colors";
 import { cn } from "@/lib/utils";
 
 export type KotobaAteKey =
@@ -51,7 +56,8 @@ export type KotobaAteKeyboardFigure = {
 
 type KotobaAteKeyboardProps = {
   kanaMarks: ReadonlyMap<KotobaAteKana, KotobaAteMark>;
-  draft: string;
+  /** 「゛゜小」が効く文字。 */
+  changeableKana: KotobaAteKana | null;
   rowSelection: KotobaAteRowSelection;
   /** 「消す」で消せる文字があるか。 */
   erasable: boolean;
@@ -59,6 +65,8 @@ type KotobaAteKeyboardProps = {
   complete: boolean;
   interactionDisabled: boolean;
   ended: boolean;
+  /** 当てた言葉だけを残すために、キーを引かせる。 */
+  cleared: boolean;
   onPressKana: (kana: KotobaAteKana) => void;
   onChangeForm: () => void;
   onErase: () => void;
@@ -101,12 +109,13 @@ function toRowPickerHint(
 
 export function KotobaAteKeyboard({
   kanaMarks,
-  draft,
+  changeableKana,
   rowSelection,
   erasable,
   complete,
   interactionDisabled,
   ended,
+  cleared,
   onPressKana,
   onChangeForm,
   onErase,
@@ -116,11 +125,9 @@ export function KotobaAteKeyboard({
   figure,
 }: KotobaAteKeyboardProps) {
   const pressTiming = figure?.pressTiming ?? "touch";
-  const eraseHandlers = useRepeatingHandlers(onErase, pressTiming);
   const submitHandlers = useReleaseHandlers(onSubmit);
   const wide = useWideScreen();
   const hint = figure?.hint ?? null;
-  const ground = wide ? "dark" : "light";
   const columns =
     figure === undefined
       ? kotobaAteKeyColumns
@@ -146,8 +153,7 @@ export function KotobaAteKeyboard({
         return (
           <ChangeFormKey
             key={name}
-            ground={ground}
-            lastKana={draft.at(-1)}
+            changeableKana={changeableKana}
             idle={idle}
             disabled={interactionDisabled}
             onPress={onChangeForm}
@@ -157,22 +163,19 @@ export function KotobaAteKeyboard({
         );
       case "erase":
         return (
-          <ActionKey
+          <EraseKey
             key={name}
-            ground={ground}
-            tone={idle || !erasable ? "edit-idle" : "edit"}
+            idle={idle || !erasable}
             disabled={interactionDisabled}
-            handlers={eraseHandlers}
+            onPress={onErase}
+            pressTiming={pressTiming}
             overlay={overlay}
-          >
-            {KOTOBA_ATE_KEY_LABELS.erase}
-          </ActionKey>
+          />
         );
       case "submit":
         return (
           <ActionKey
             key={name}
-            ground={ground}
             tone={complete ? "submit-ready" : "submit"}
             disabled={interactionDisabled}
             handlers={submitHandlers}
@@ -188,6 +191,7 @@ export function KotobaAteKeyboard({
     <div
       role="group"
       aria-label="文字のキー"
+      {...markClearPart("surroundings")}
       style={
         figure?.size === undefined
           ? undefined
@@ -198,10 +202,11 @@ export function KotobaAteKeyboard({
             } as CSSProperties)
       }
       className={cn(
+        kotobaAteSceneColorClassName,
         "grid w-full gap-2 [--action-height:2.75rem] [--key-height:2.5rem] [--key-text:1rem]",
-        figure === undefined
-          ? "lg:landscape:[--action-height:3.5rem] lg:landscape:[--key-height:3.25rem] lg:landscape:[--key-text:1.5rem] 2xl:landscape:[--action-height:4.5rem] 2xl:landscape:[--key-height:4.5rem] 2xl:landscape:[--key-text:2rem]"
-          : wide && "rounded-md bg-[#17191c] p-1.5",
+        figure === undefined &&
+          "lg:landscape:[--action-height:3.5rem] lg:landscape:[--key-height:3.25rem] lg:landscape:[--key-text:1.5rem] 2xl:landscape:[--action-height:4.5rem] 2xl:landscape:[--key-height:4.5rem] 2xl:landscape:[--key-text:2rem]",
+        cleared && clearedSurroundingsClassName,
       )}
     >
       {columns.length === 0 ? null : !wide ? (
@@ -226,11 +231,7 @@ export function KotobaAteKeyboard({
         />
       )}
       {ended ? (
-        <EndedKeys
-          ground={ground}
-          onReplay={onReplay}
-          onStartNewProblem={onStartNewProblem}
-        />
+        <EndedKeys onReplay={onReplay} onStartNewProblem={onStartNewProblem} />
       ) : actions.length === 0 ? null : (
         <div
           className="grid justify-center gap-2"

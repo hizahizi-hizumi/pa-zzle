@@ -1,15 +1,18 @@
 import {
-  appendKotobaAteDraftInputKana,
-  changeLastKotobaAteDraftInputKanaForm,
+  changeKotobaAteDraftInputKanaForm,
+  chooseKotobaAteDraftInputSlot,
+  completeKotobaAteReply,
   eraseKotobaAteDraftInputKana,
   everyWord,
   type KotobaAteDraftInputState,
   makeRoomForKotobaAteKana,
+  placeKotobaAteDraftInputKana,
   rejectKotobaAteDraftInput,
   submitKotobaAteDraftInput,
   waitForKotobaAteDictionary,
 } from "@/games/kotoba-ate/play/draft-input";
 import type { KotobaAteRejectionReason } from "@/games/kotoba-ate/play/kotoba-ate-play-state";
+import { createKotobaAteDraft } from "@/games/kotoba-ate/puzzle/draft";
 import { createKotobaAteSession } from "@/games/kotoba-ate/session/session";
 
 const problem = { opener: "ああああ", answer: "かかかか" };
@@ -23,11 +26,15 @@ function createState(
 ): KotobaAteDraftInputState {
   const session = createKotobaAteSession(problem, 1_000);
   return {
-    session: { ...session, puzzleState: { guesses: [], draft } },
+    session: {
+      ...session,
+      puzzleState: { guesses: [], draft: createKotobaAteDraft(draft) },
+    },
     progress: "playing",
     operation: null,
     latestSubmissionId: null,
     waitingSubmittedAt: null,
+    repliedSubmittedAt: null,
     ...overrides,
   };
 }
@@ -46,14 +53,28 @@ const waitingState = createState(wrongWord, {
 });
 
 function getDraft({ session }: KotobaAteDraftInputState): string {
-  return session.puzzleState.draft;
+  return session.puzzleState.draft.placed.join("");
 }
 
-describe("appendKotobaAteDraftInputKana", () => {
+describe("placeKotobaAteDraftInputKana", () => {
+  const firstKanaPlaced = createState("か");
+  const beforePassingKnownKana: KotobaAteDraftInputState = {
+    ...firstKanaPlaced,
+    session: {
+      ...firstKanaPlaced.session,
+      problem: { opener: "さんさん", answer: "かんかん" },
+    },
+  };
+  const rejectedWithChosenSlot = chooseKotobaAteDraftInputSlot(
+    createRejectedState("unknown"),
+    1,
+  );
+
   test("4文字入っていれば、言葉を変えずに入りきらないことを知らせること", () => {
-    const state = appendKotobaAteDraftInputKana(
+    const state = placeKotobaAteDraftInputKana(
       createState(wrongWord),
       "か",
+      "key",
       operationId,
     );
 
@@ -64,21 +85,65 @@ describe("appendKotobaAteDraftInputKana", () => {
   test.each(["unknown", "repeated"] as const)(
     "%s で断った言葉の代わりに、新しい言葉を始めること",
     (reason) => {
-      const state = appendKotobaAteDraftInputKana(
+      const state = placeKotobaAteDraftInputKana(
         createRejectedState(reason),
         "か",
+        "key",
         operationId,
       );
 
       expect(getDraft(state)).toBe("か");
-      expect(state.operation).toEqual({ id: operationId, type: "typed" });
+      expect(state.operation).toEqual({
+        id: operationId,
+        type: "typed",
+        passedIndexes: [],
+      });
     },
   );
 
+  test("入る分だけを入れ、入りきらなかったことを知らせること", () => {
+    const state = placeKotobaAteDraftInputKana(
+      createState("さささ"),
+      "しゅ",
+      "key",
+      operationId,
+    );
+
+    expect(getDraft(state)).toBe("さささし");
+    expect(state.operation).toMatchObject({ type: "rejected", reason: "full" });
+  });
+
+  test("置かずに通り過ぎた文字の場所を知らせること", () => {
+    const state = placeKotobaAteDraftInputKana(
+      beforePassingKnownKana,
+      "ん",
+      "key",
+      operationId,
+    );
+
+    expect(state.operation).toEqual({
+      id: operationId,
+      type: "typed",
+      passedIndexes: [1],
+    });
+  });
+
+  test("断った言葉の直す場所を選んでいれば、その文字だけを入れ替えること", () => {
+    const state = placeKotobaAteDraftInputKana(
+      rejectedWithChosenSlot,
+      "か",
+      "key",
+      operationId,
+    );
+
+    expect(getDraft(state)).toBe("さかささ");
+  });
+
   test("辞書を待つ間は、言葉も待っている決定も変えないこと", () => {
-    const state = appendKotobaAteDraftInputKana(
+    const state = placeKotobaAteDraftInputKana(
       waitingState,
       "か",
+      "key",
       operationId,
     );
 
@@ -101,7 +166,12 @@ describe("makeRoomForKotobaAteKana", () => {
 describe("eraseKotobaAteDraftInputKana", () => {
   test("断った言葉の最後の文字だけを消し、続きを足せるようにすること", () => {
     const erased = eraseKotobaAteDraftInputKana(createRejectedState("unknown"));
-    const state = appendKotobaAteDraftInputKana(erased, "か", operationId);
+    const state = placeKotobaAteDraftInputKana(
+      erased,
+      "か",
+      "key",
+      operationId,
+    );
 
     expect(getDraft(state)).toBe("さささか");
   });
@@ -114,9 +184,9 @@ describe("eraseKotobaAteDraftInputKana", () => {
   });
 });
 
-describe("changeLastKotobaAteDraftInputKanaForm", () => {
+describe("changeKotobaAteDraftInputKanaForm", () => {
   test("断った言葉の最後の文字だけを変えること", () => {
-    const state = changeLastKotobaAteDraftInputKanaForm(
+    const state = changeKotobaAteDraftInputKanaForm(
       createRejectedState("unknown"),
       operationId,
     );
@@ -162,11 +232,11 @@ describe("submitKotobaAteDraftInput", () => {
     });
     expect(state.session.puzzleState).toEqual({
       guesses: [],
-      draft: wrongWord,
+      draft: createKotobaAteDraft(wrongWord),
     });
   });
 
-  test("受け付けた言葉に付いた色を知らせること", () => {
+  test("受け付けた言葉に付いた印を知らせること", () => {
     const state = submitKotobaAteDraftInput(
       createState(wrongWord),
       everyWord,
@@ -181,6 +251,39 @@ describe("submitKotobaAteDraftInput", () => {
       exhausts: false,
     });
     expect(state.latestSubmissionId).toBe(operationId);
+  });
+});
+
+describe("completeKotobaAteReply", () => {
+  const answered = submitKotobaAteDraftInput(
+    createState(problem.answer),
+    everyWord,
+    submittedAt,
+    operationId,
+  );
+  const missed = submitKotobaAteDraftInput(
+    createState(wrongWord),
+    everyWord,
+    submittedAt,
+    operationId,
+  );
+
+  test("当てた言葉でも、返事を見せ終えるまでクリアに進めないこと", () => {
+    const { progress: progressWhileReplying } = answered;
+
+    const { progress } = completeKotobaAteReply(answered);
+
+    expect(progressWhileReplying).toBe("playing");
+    expect(progress).toBe("clearing");
+  });
+
+  test("外れた言葉では、返事の後もプレイを続けること", () => {
+    const { progress, repliedSubmittedAt } = completeKotobaAteReply(missed);
+
+    expect({ progress, repliedSubmittedAt }).toEqual({
+      progress: "playing",
+      repliedSubmittedAt: null,
+    });
   });
 });
 
