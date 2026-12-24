@@ -191,6 +191,15 @@ function paintFootprint(
   }
 }
 
+/** ひとでと貝を、台のふちにも波にも掛けずに置くのに要る高さ。 */
+const SHORE_PROPS_HEIGHT = 34;
+
+/** いちばん縦長の 6×8 の盤で見積もった、台の下から待ったのボタンの段までの空き。 */
+function measureRoomBelowTray({ width, height }: PaintSize): number {
+  const mainHeight = height - 224;
+  return (mainHeight - (width - 32) / 0.75) / 2;
+}
+
 export function paintBeachGround(
   context: CanvasRenderingContext2D,
   size: PaintSize,
@@ -292,9 +301,9 @@ export function paintBeachGround(
         side,
       );
     }
-  } else {
-    paintStarfish(context, 34, shoreline - 17, 11);
-    paintScallop(context, width - 40, shoreline - 16, 12, 0.35);
+  } else if (measureRoomBelowTray(size) > SHORE_PROPS_HEIGHT) {
+    paintStarfish(context, 34, shoreline - 22, 11);
+    paintScallop(context, width - 40, shoreline - 22, 12, 0.35);
   }
   fadeIntoEdges(context, size, beachEdgeColors);
 }
@@ -354,4 +363,73 @@ export function paintBeachGrid(
   context.strokeStyle = "rgb(112 76 40 / 0.42)";
   context.lineWidth = 1.2;
   context.stroke();
+}
+
+/** 盤に寄せてくる波。先の形は画面の幅いっぱいで1続きにし、繰り返しの継ぎ目を作らない。 */
+export function paintBeachWave(
+  context: CanvasRenderingContext2D,
+  { width, height }: PaintSize,
+): void {
+  function getCrest(x: number): number {
+    return (
+      26 +
+      Math.sin(x * 0.017 + 1.2) * 8 +
+      Math.sin(x * 0.046) * 3 +
+      (noise(x * 0.05, 5, 131) - 0.5) * 9
+    );
+  }
+
+  function traceCrest(shift: number) {
+    context.beginPath();
+    for (let x = -4; x <= width + 4; x += 3) {
+      context[x === -4 ? "moveTo" : "lineTo"](
+        x,
+        getCrest(x) +
+          shift +
+          (noise(x * 0.018, shift, 133) - 0.5) * Math.min(shift, 40) * 0.5,
+      );
+    }
+  }
+
+  traceCrest(0);
+  context.lineTo(width + 4, height);
+  context.lineTo(-4, height);
+  context.closePath();
+  const water = context.createLinearGradient(0, 18, 0, height);
+  water.addColorStop(0, "rgb(196 238 232 / 0.6)");
+  water.addColorStop(0.18, "rgb(126 212 214 / 0.7)");
+  water.addColorStop(0.6, "rgb(84 186 204 / 0.76)");
+  water.addColorStop(1, "rgb(79 169 184 / 0.88)");
+  context.fillStyle = water;
+  context.fill();
+
+  context.lineCap = "round";
+  context.lineJoin = "round";
+  for (const [shift, thickness, opacity] of [
+    [1, 6, 1],
+    [22, 2.4, 0.6],
+    [62, 2, 0.42],
+    [150, 1.8, 0.3],
+    [270, 1.6, 0.22],
+  ] as const) {
+    traceCrest(shift);
+    context.strokeStyle = `rgb(255 255 255 / ${opacity})`;
+    context.lineWidth = thickness;
+    context.stroke();
+  }
+  const random = createRandom(37);
+  for (let index = 0; index < width * 0.9; index += 1) {
+    const x = random() * width;
+    const away = random() ** 2 * 40;
+    context.beginPath();
+    context.arc(
+      x,
+      getCrest(x) + 2 + away,
+      mix(2.7, 0.7, away / 40),
+      0,
+      Math.PI * 2,
+    );
+    context.fillStyle = `rgb(255 255 255 / ${mix(0.95, 0.3, away / 40)})`;
+    context.fill();
+  }
 }

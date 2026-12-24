@@ -388,6 +388,7 @@ export function PearlLoopBoard({
           status={status}
           erasingEdges={erasingEdges}
           clearing={stage !== "playing"}
+          settled={stage === "necklace"}
           highlightedEdge={interactionDisabled ? null : hoveredEdge}
           focusedCell={keyboardFocused && !clearing ? focusedCell : null}
           onClearAnimationComplete={onClearAnimationComplete}

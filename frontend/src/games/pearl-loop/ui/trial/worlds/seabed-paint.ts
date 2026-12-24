@@ -76,8 +76,20 @@ function paintWeed(
     }
   }
   context.closePath();
-  context.fillStyle = color;
+  context.fillStyle = fadeIntoSand(context, y, color);
   context.fill();
+}
+
+/** 根元ほど砂に埋もれて見えなくなる塗り。 */
+function fadeIntoSand(
+  context: CanvasRenderingContext2D,
+  y: number,
+  color: string,
+): CanvasGradient {
+  const paint = context.createLinearGradient(0, y, 0, y - 30);
+  paint.addColorStop(0, `${color}00`);
+  paint.addColorStop(1, color);
+  return paint;
 }
 
 function paintCoral(
@@ -171,8 +183,11 @@ export function paintSeabedGround(
     );
     const shore =
       floorTop + Math.sin(x * 0.012 + 0.6) * 12 + noise(x * 0.03, 1, 31) * 9;
-    if (y > shore) {
-      const near = (y - shore) / 120;
+    // 1画素で切り替えると稜線がぎざつくので、前後の画素で水と砂を混ぜる。
+    const covered = smoothstep(-1.5, 1.5, y - shore);
+    if (covered > 0) {
+      const [red = 0, green = 0, blue = 0] = out;
+      const near = Math.max(0, y - shore) / 120;
       const ripple =
         Math.sin(
           (y - shore) * (0.42 - near * 0.16) +
@@ -181,6 +196,9 @@ export function paintSeabedGround(
       const light =
         0.36 - near * 0.34 + ripple + (grain(x, y, 35) - 0.5) * 0.08;
       writeMix(out, sandDark, sandLight, Math.max(0, light), 0.72 - near * 0.2);
+      out[0] = mix(red, out[0] ?? 0, covered);
+      out[1] = mix(green, out[1] ?? 0, covered);
+      out[2] = mix(blue, out[2] ?? 0, covered);
     }
   });
   const wide = width > 700;
@@ -218,6 +236,17 @@ export function paintSeabedGround(
     -Math.PI / 2 - 0.08,
     "#7a4a62",
   );
+  // さんごの根元に寄った砂。
+  const mound = context.createRadialGradient(0, 0, 0, 0, 0, 1);
+  mound.addColorStop(0, "rgb(17 50 63)");
+  mound.addColorStop(0.55, "rgb(17 50 63 / 0.9)");
+  mound.addColorStop(1, "rgb(17 50 63 / 0)");
+  context.save();
+  context.translate(wide ? 220 : 58, base + 24);
+  context.scale(wide ? 26 : 13, wide ? 9 : 5);
+  context.fillStyle = mound;
+  context.fillRect(-1, -1, 2, 2);
+  context.restore();
   paintShell(
     context,
     wide ? width - 220 : width - 78,

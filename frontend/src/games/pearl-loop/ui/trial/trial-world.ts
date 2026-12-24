@@ -15,6 +15,8 @@ export type TrialPearl = {
   state: PearlLoopPearlState;
   /** 真珠から糸の出ている向き。長さは 1。 */
   directions: readonly BoardPoint[];
+  /** 早く閉じた輪の上にある。 */
+  violated: boolean;
 };
 
 /** 完成した輪。`cells` と `points` は、輪をたどった順にそろえる。 */
@@ -54,6 +56,8 @@ export type TrialWorld = {
   renderPassage: (pearl: TrialPearl) => ReactNode;
   renderCross: (center: BoardPoint) => ReactNode;
   renderKnot: (center: BoardPoint) => ReactNode;
+  /** `renderTip` の絵が、糸の先から前へ伸びる長さ。盤の端では、はみ出さない大きさに縮める。 */
+  tipReach: number;
   /** 引いた糸が、張るまでに横へ振れる幅。 */
   threadSway: number;
   finale: {

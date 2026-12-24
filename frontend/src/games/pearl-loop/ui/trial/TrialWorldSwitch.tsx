@@ -37,7 +37,7 @@ export function TrialWorldSwitch({ worldId }: TrialWorldSwitchProps) {
                 "pointer-events-auto flex h-11 w-10 touch-manipulation items-center justify-center text-play-meta outline-none focus-visible:outline-2 focus-visible:outline-ring",
                 id === worldId
                   ? "font-bold text-foreground underline underline-offset-4"
-                  : "text-muted-foreground",
+                  : "text-foreground/75",
               )}
               onClick={() => chooseTrialWorld(id)}
             >

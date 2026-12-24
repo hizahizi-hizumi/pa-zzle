@@ -1,4 +1,5 @@
 import type { BoardPoint } from "@/games/pearl-loop/ui/board/board-geometry";
+import { PaintedCanvas } from "@/games/pearl-loop/ui/trial/PaintedCanvas";
 import { createRandom } from "@/games/pearl-loop/ui/trial/paint";
 import type {
   TrialPearl,
@@ -9,6 +10,7 @@ import {
   paintBeachGrid,
   paintBeachGround,
   paintBeachTray,
+  paintBeachWave,
 } from "@/games/pearl-loop/ui/trial/worlds/beach-paint";
 
 const PEARL_RADIUS = 0.36;
@@ -77,16 +79,6 @@ const sandGrains = Array.from({ length: 150 }, () => ({
   radius: 0.007 + random() * 0.012,
   color: random() < 0.5 ? "#fff0cc" : "#7d5529",
 }));
-
-/** 波の先の泡。先に近いほど大きく、多い。 */
-const foamBubbles = Array.from({ length: 120 }, () => {
-  const away = random() ** 2;
-  return {
-    x: random() * 300,
-    y: 20 + away * 25,
-    radius: 2.6 - away * 1.9,
-  };
-});
 
 /** 白い真珠は溝に沿って細長くくぼみ、黒い真珠は溝の角に丸くはまる。 */
 function getHollowTransform({ pearl, directions }: TrialPearl): string {
@@ -294,40 +286,6 @@ export const beach: TrialWorld = {
         <stop offset="0.76" stopColor="#d4122c" stopOpacity="0.65" />
         <stop offset="1" stopColor="#d4122c" stopOpacity="0" />
       </radialGradient>
-      <pattern
-        id="beach-foam"
-        width="300"
-        height="46"
-        patternUnits="userSpaceOnUse"
-      >
-        <path
-          d="M0 20Q18 5 44 13T96 19T152 9T214 17T262 12T300 20V47H0Z"
-          fill="rgb(190 234 230 / 0.62)"
-        />
-        <path
-          d="M0 20Q18 5 44 13T96 19T152 9T214 17T262 12T300 20"
-          fill="none"
-          stroke="#ffffff"
-          strokeWidth="6"
-        />
-        {foamBubbles.map(({ x, y, radius }) => (
-          <circle key={`${x} ${y}`} cx={x} cy={y} r={radius} fill="#ffffff" />
-        ))}
-      </pattern>
-      <pattern
-        id="beach-foam-trail"
-        width="300"
-        height="46"
-        patternUnits="userSpaceOnUse"
-      >
-        <path
-          d="M0 24Q30 8 62 20T130 18T204 26T300 24M40 36Q90 26 150 34T260 32"
-          fill="none"
-          stroke="#ffffff"
-          strokeWidth="2.4"
-          strokeLinecap="round"
-        />
-      </pattern>
     </>
   ),
   renderThread: renderGroove,
@@ -382,6 +340,7 @@ export const beach: TrialWorld = {
       <circle cx={0.02} cy={0.03} r={0.12} fill="#e2354b" />
     </g>
   ),
+  tipReach: 0.45,
   threadSway: 0,
   finale: {
     durationMs: 2_900,
@@ -436,19 +395,11 @@ export const beach: TrialWorld = {
     renderScreen: () => (
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 overflow-clip"
+        // 下端では元の海へ溶かし、画面の下端の一色の帯との境目を見せない。
+        className="pointer-events-none absolute inset-0 overflow-clip mask-b-from-[calc(100%-90px)] mask-b-to-100%"
       >
         <div className="beach-wave absolute inset-x-0 top-0 h-[115%]">
-          <svg className="absolute inset-x-0 top-0 h-12 w-full">
-            <rect width="100%" height="46" fill="url(#beach-foam)" />
-          </svg>
-          <div className="absolute inset-x-0 top-[45px] bottom-0 bg-[linear-gradient(rgb(190_234_230/0.62),rgb(126_212_214/0.7)_16%,rgb(84_186_204/0.76)_55%,rgb(79_169_184/0.88))]" />
-          <svg className="absolute inset-x-0 top-20 h-12 w-full opacity-70">
-            <rect width="100%" height="46" fill="url(#beach-foam-trail)" />
-          </svg>
-          <svg className="absolute inset-x-0 top-[36%] h-12 w-full scale-x-[-1] opacity-40">
-            <rect width="100%" height="46" fill="url(#beach-foam-trail)" />
-          </svg>
+          <PaintedCanvas paint={paintBeachWave} />
         </div>
       </div>
     ),

@@ -1,6 +1,7 @@
 import type { BoardPoint } from "@/games/pearl-loop/ui/board/board-geometry";
 import { getBendPath } from "@/games/pearl-loop/ui/trial/passage-shape";
 import {
+  createCrowdMotion,
   createRingOutline,
   easeInOut,
   fitLoopToRing,
@@ -34,11 +35,17 @@ function createWhirlOutline({ board: { columns, rows } }: TrialLoop) {
   }));
 }
 
-/** 夜光の粒を乗せて流れる潮。ふちほど透ける帯を重ねて、管に見えないようにする。 */
+/** 光る水の帯。中ほどを明るい芯にせず、流れに沿った細い筋を並べて、管に見えないようにする。 */
 const tideBands = [
-  { width: 0.4, opacity: 0.13 },
-  { width: 0.29, opacity: 0.24 },
-  { width: 0.19, opacity: 0.55 },
+  { width: 0.33, opacity: 0.16 },
+  { width: 0.24, opacity: 0.42 },
+  { width: 0.16, opacity: 0.55 },
+] as const;
+
+const tideStreaks = [
+  { shift: -0.056, width: 0.026, opacity: 0.75, dashes: "0.42 0.23 0.18 0.31" },
+  { shift: 0.004, width: 0.042, opacity: 0.95, dashes: "0.7 0.12 0.34 0.16" },
+  { shift: 0.058, width: 0.024, opacity: 0.7, dashes: "0.27 0.35 0.5 0.2" },
 ] as const;
 
 function renderTide(path: string, violated: boolean) {
@@ -48,8 +55,8 @@ function renderTide(path: string, violated: boolean) {
         d={path}
         data-line
         stroke="#02202f"
-        strokeOpacity={0.42}
-        strokeWidth={0.25}
+        strokeOpacity={0.45}
+        strokeWidth={0.29}
         strokeLinecap="round"
         strokeLinejoin="round"
         fill="none"
@@ -59,7 +66,7 @@ function renderTide(path: string, violated: boolean) {
           key={width}
           d={path}
           data-line
-          stroke={violated ? "#ff3d55" : "#4deaf0"}
+          stroke={violated ? "#f0364c" : "#46c6d2"}
           strokeOpacity={opacity}
           strokeWidth={width}
           strokeLinecap="round"
@@ -67,36 +74,20 @@ function renderTide(path: string, violated: boolean) {
           fill="none"
         />
       ))}
-      <path
-        d={path}
-        data-line
-        stroke={violated ? "#ffb3bb" : "#d9fffb"}
-        strokeWidth={0.075}
-        strokeLinecap="round"
-        fill="none"
-      />
-      <path
-        d={path}
-        data-line
-        transform="translate(0.052 0.045)"
-        stroke="#ffffff"
-        strokeOpacity={0.85}
-        strokeWidth={0.034}
-        strokeDasharray="0 0.37 0 0.22 0 0.51"
-        strokeLinecap="round"
-        fill="none"
-      />
-      <path
-        d={path}
-        data-line
-        transform="translate(-0.055 -0.05)"
-        stroke="#ffffff"
-        strokeOpacity={0.7}
-        strokeWidth={0.026}
-        strokeDasharray="0 0.29 0 0.47 0 0.18"
-        strokeLinecap="round"
-        fill="none"
-      />
+      {tideStreaks.map(({ shift, width, opacity, dashes }) => (
+        <path
+          key={shift}
+          d={path}
+          data-line
+          transform={`translate(${shift} ${shift})`}
+          stroke={violated ? "#ffd0d4" : "#e2fffb"}
+          strokeOpacity={opacity}
+          strokeWidth={width}
+          strokeDasharray={dashes}
+          strokeLinecap="round"
+          fill="none"
+        />
+      ))}
     </>
   );
 }
@@ -160,7 +151,14 @@ function renderPearl({ pearl, center: { x, y }, state }: TrialPearl) {
 }
 
 /** 潮は、白い真珠を透かしてまっすぐ抜け、黒い真珠には当たって、ふちを回り込む。 */
-function renderPassage({ pearl, center: { x, y }, directions }: TrialPearl) {
+function renderPassage({
+  pearl,
+  center: { x, y },
+  directions,
+  violated,
+}: TrialPearl) {
+  const water = violated ? "#f0364c" : "#46c6d2";
+  const light = violated ? "#ffc4ca" : "#e2fffb";
   const [first, second] = directions;
   if (first === undefined) {
     return null;
@@ -171,14 +169,14 @@ function renderPassage({ pearl, center: { x, y }, directions }: TrialPearl) {
       <g key={`${direction.x} ${direction.y}`}>
         <path
           d={`M${x + direction.x * 0.35} ${y + direction.y * 0.35}L${x} ${y}`}
-          stroke="#38c9d8"
-          strokeOpacity={0.34}
+          stroke={water}
+          strokeOpacity={0.5}
           strokeWidth={0.17}
           fill="none"
         />
         <path
           d={`M${x + direction.x * 0.35} ${y + direction.y * 0.35}L${x} ${y}`}
-          stroke="#eafffd"
+          stroke={light}
           strokeWidth={0.05}
           fill="none"
         />
@@ -193,16 +191,16 @@ function renderPassage({ pearl, center: { x, y }, directions }: TrialPearl) {
     <>
       <path
         d={bend}
-        stroke="#4fe6ee"
-        strokeOpacity={0.5}
-        strokeWidth={0.18}
+        stroke={water}
+        strokeOpacity={0.8}
+        strokeWidth={0.17}
         strokeLinecap="round"
         fill="none"
       />
       <path
         d={bend}
-        stroke="#d5fffb"
-        strokeWidth={0.075}
+        stroke={light}
+        strokeWidth={0.045}
         strokeLinecap="round"
         fill="none"
       />
@@ -414,27 +412,38 @@ export const seabed: TrialWorld = {
       <circle cx={-0.03} cy={-0.06} r={0.055} fill="#ffb3bb" />
     </g>
   ),
+  tipReach: 0.46,
   threadSway: 0,
   finale: {
     durationMs: 2_800,
     createMotion(loop) {
       const outline = createWhirlOutline(loop);
       const distances = fitLoopToRing(loop, outline, 0);
+
+      function getRatio(elapsedMs: number): number {
+        return easeInOut((elapsedMs - WHIRL_DELAY_MS) / WHIRL_GATHER_MS);
+      }
+
+      const getPoints = createCrowdMotion(
+        loop,
+        function getTargets(elapsedMs) {
+          const since = Math.max(0, elapsedMs - WHIRL_DELAY_MS);
+          const turned =
+            (1 - (1 - Math.min(1, since / WHIRL_MS)) ** 2) *
+            WHIRL_TURN *
+            outline.length;
+          return mixPoints(
+            loop.points,
+            distances.map((distance) => outline.getPoint(distance + turned)),
+            getRatio(elapsedMs),
+          );
+        },
+        WHIRL_DELAY_MS + WHIRL_MS,
+      );
       return function whirl(elapsedMs) {
-        const since = elapsedMs - WHIRL_DELAY_MS;
-        if (since <= 0) {
-          return { points: loop.points, cornerReach: 0.3 };
-        }
-        const ratio = easeInOut(since / WHIRL_GATHER_MS);
-        const turned =
-          (1 - (1 - Math.min(1, since / WHIRL_MS)) ** 2) *
-          WHIRL_TURN *
-          outline.length;
-        const to = distances.map((distance) =>
-          outline.getPoint(distance + turned),
-        );
+        const ratio = getRatio(elapsedMs);
         return {
-          points: mixPoints(loop.points, to, ratio),
+          points: ratio === 0 ? loop.points : getPoints(elapsedMs),
           cornerReach: 0.3 + 0.2 * ratio,
         };
       };

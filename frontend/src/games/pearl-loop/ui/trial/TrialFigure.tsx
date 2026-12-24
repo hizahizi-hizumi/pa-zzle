@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from "react";
+import { useLayoutEffect, useMemo, useRef } from "react";
 
 import type { PearlLoopBoard } from "@/games/pearl-loop/puzzle/board";
 import {
@@ -48,6 +48,8 @@ type TrialFigureProps = {
   erasingEdges: readonly number[];
   status: PearlLoopBoardStatus;
   clearing: boolean;
+  /** 完成の動きが終わったか、飛ばされて、最後の姿を見せる。 */
+  settled: boolean;
   highlightedEdge: number | null;
   focusedCell: number | null;
   onClearAnimationComplete: () => void;
@@ -65,6 +67,7 @@ export function TrialFigure({
   erasingEdges,
   status,
   clearing,
+  settled,
   highlightedEdge,
   focusedCell,
   onClearAnimationComplete,
@@ -86,55 +89,88 @@ export function TrialFigure({
     const points = cells.map((cell) => getCellCenter(board, cell));
     return { board, cells, points, path: getThreadPath(points, true) };
   }, [board, clearing, edgeStates]);
-  useThreadGrowth(figureRef, board, edgeStates, trails, world.threadSway);
+  useThreadGrowth(figureRef, board, edgeStates, trails, {
+    sway: world.threadSway,
+    tipReach: world.tipReach,
+    settled,
+  });
 
-  useEffect(() => {
-    if (loop === null) {
+  // 結果の画面が今の姿を切り取るより先に、完成の姿を描き終える。
+  useLayoutEffect(() => {
+    const figure = figureRef.current;
+    if (loop === null || figure === null) {
       return;
     }
+    const target = figure;
+    const { cells, points: restingPoints, path: restingPath } = loop;
+    const getMotion = finale.createMotion?.(loop);
+
+    function drawLoop(points: readonly BoardPoint[], path: string) {
+      for (const line of target.querySelectorAll("[data-line]")) {
+        line.setAttribute("d", path);
+      }
+      for (const [order, cell] of cells.entries()) {
+        const from = restingPoints[order] ?? { x: 0, y: 0 };
+        const to = points[order] ?? from;
+        target
+          .querySelector(`[data-pearl="${cell}"]`)
+          ?.setAttribute(
+            "transform",
+            `translate(${to.x - from.x} ${to.y - from.y})`,
+          );
+      }
+    }
+
+    function drawAt(elapsedMs: number) {
+      const motion = getMotion?.(elapsedMs);
+      if (motion !== undefined && motion.points !== restingPoints) {
+        drawLoop(
+          motion.points,
+          getThreadPath(motion.points, true, motion.cornerReach),
+        );
+      }
+    }
+
+    function restore() {
+      if (getMotion !== undefined) {
+        drawLoop(restingPoints, restingPath);
+      }
+    }
+
+    if (settled) {
+      drawAt(finale.durationMs);
+      for (const animation of target
+        .closest("section")
+        ?.getAnimations?.({ subtree: true }) ?? []) {
+        animation.finish();
+      }
+      return restore;
+    }
+
     const reduced = prefersReducedMotion();
     const timer = window.setTimeout(
       onClearAnimationComplete,
       reduced ? REDUCED_MOTION_CLEAR_HOLD_MS : finale.durationMs,
     );
-    let frame = 0;
     const startedAt = performance.now();
-    const getMotion = finale.createMotion?.(loop);
+    let frame = 0;
 
-    function movePoints(now: number) {
-      if (loop === null || getMotion === undefined) {
-        return;
-      }
-      const elapsedMs = reduced ? finale.durationMs : now - startedAt;
-      const { points, cornerReach } = getMotion(elapsedMs);
-      const path = getThreadPath(points, true, cornerReach);
-      const figure = figureRef.current;
-      if (reduced || points !== loop.points) {
-        for (const line of figure?.querySelectorAll("[data-line]") ?? []) {
-          line.setAttribute("d", path);
-        }
-        for (const [order, cell] of loop.cells.entries()) {
-          const from = loop.points[order] ?? { x: 0, y: 0 };
-          const to = points[order] ?? from;
-          figure
-            ?.querySelector(`[data-pearl="${cell}"]`)
-            ?.setAttribute(
-              "transform",
-              `translate(${to.x - from.x} ${to.y - from.y})`,
-            );
-        }
-      }
-      if (!reduced) {
-        frame = requestAnimationFrame(movePoints);
-      }
+    function advance(now: number) {
+      drawAt(now - startedAt);
+      frame = requestAnimationFrame(advance);
     }
 
-    movePoints(startedAt);
+    if (reduced) {
+      drawAt(finale.durationMs);
+    } else if (getMotion !== undefined) {
+      frame = requestAnimationFrame(advance);
+    }
     return () => {
       window.clearTimeout(timer);
       cancelAnimationFrame(frame);
+      restore();
     };
-  }, [finale, loop, onClearAnimationComplete]);
+  }, [finale, loop, onClearAnimationComplete, settled]);
 
   const finishedLoopCells = new Set(findPearlLoopFinishedLoop(status));
   const waitsForLooseThread = finishedLoopCells.size > 0;
@@ -172,7 +208,8 @@ export function TrialFigure({
         return [{ x: x - center.x, y: y - center.y }];
       });
       const state = status.pearlStates[cell] ?? "pending";
-      return [{ cell, pearl, center, state, directions }];
+      const violated = violatedLoopCells.has(cell);
+      return [{ cell, pearl, center, state, directions, violated }];
     },
   );
 

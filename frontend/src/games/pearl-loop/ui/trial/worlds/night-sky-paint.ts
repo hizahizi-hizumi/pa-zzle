@@ -139,7 +139,9 @@ export function paintNightSkyGround(
     const y = random() * horizonY;
     const dense = getMilkyWay(x, y);
     const bright = random() ** 7;
-    if (random() < 0.42 + dense * 0.7) {
+    // 題名と時間のすぐそばの星は、文字の一部に見える。
+    const nearTitle = Math.abs(x - width / 2) < 118 && y < 112;
+    if (random() < 0.42 + dense * 0.7 && !nearTitle) {
       paintStar(
         context,
         x,
@@ -171,11 +173,12 @@ export function paintNightSkyGround(
   traceRidge(horizonY + 38, 44, 107);
   context.fillStyle = "#0e0c22";
   context.fill();
-  const gazerX = wide ? width / 2 + 390 : width - 46;
-  const gazerSize = wide ? 1.7 : 0.95;
-  const gazerY = horizonY + 22;
+  const gazerX = wide ? width / 2 + 390 : width - 52;
+  const gazerSize = wide ? 1.7 : 0.82;
+  // 狭い画面では、切り替えの文字に重ならないよう、尾根の上に立たせる。
+  const gazerY = wide ? horizonY + 22 : horizonY - 16;
   context.beginPath();
-  context.ellipse(gazerX, gazerY + 34, 74 * gazerSize, 36, 0, 0, Math.PI * 2);
+  context.ellipse(gazerX, gazerY + 34, wide ? 126 : 104, 36, 0, 0, Math.PI * 2);
   context.fillStyle = "#070714";
   context.fill();
   paintStargazer(context, gazerX, gazerY - 3, gazerSize);

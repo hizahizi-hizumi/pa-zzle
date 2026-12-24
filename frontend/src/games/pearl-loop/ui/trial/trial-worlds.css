@@ -239,6 +239,23 @@
   }
 }
 
+/* 黒い粒の中へ輪が出ないよう、大きさを変えずに光らせる。 */
+.night-sky-flash {
+  opacity: 0;
+  animation: night-sky-flash 620ms ease-out backwards;
+}
+
+@keyframes night-sky-flash {
+  0%,
+  100% {
+    opacity: 0;
+  }
+
+  30% {
+    opacity: 1;
+  }
+}
+
 .night-sky-meteor {
   opacity: 0;
   animation: night-sky-meteor 700ms 1750ms ease-in both;
@@ -263,6 +280,7 @@
 @media (prefers-reduced-motion: reduce) {
   .night-sky-gleam,
   .night-sky-twinkle,
+  .night-sky-flash,
   .night-sky-meteor {
     animation: none;
     opacity: 0;
@@ -309,12 +327,12 @@
 @keyframes lacquer-sweep {
   from {
     opacity: 1;
-    transform: translateX(0);
+    transform: skewX(-16deg) translateX(0);
   }
 
   to {
     opacity: 1;
-    transform: translateX(210%);
+    transform: skewX(-16deg) translateX(320%);
   }
 }
 

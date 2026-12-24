@@ -1,5 +1,6 @@
 import type { BoardPoint } from "@/games/pearl-loop/ui/board/board-geometry";
 import {
+  createCrowdMotion,
   createRingOutline,
   easeInOut,
   fitLoopToRing,
@@ -40,7 +41,22 @@ function getNecklacePoints(loop: TrialLoop): BoardPoint[] {
   return fitLoopToRing(loop, outline, CLASP_GAP).map(outline.getPoint);
 }
 
+const laidSilk = {
+  shade: "#a88d5c",
+  body: "#e9d7ab",
+  face: "#f6e9c6",
+  twist: "#fffaea",
+} as const;
+
+const violatedSilk = {
+  shade: "#8f1226",
+  body: "#f0364f",
+  face: "#ff6275",
+  twist: "#ff9aa6",
+} as const;
+
 function renderSilk(path: string, violated: boolean) {
+  const silk = violated ? violatedSilk : laidSilk;
   return (
     <>
       <path
@@ -56,7 +72,7 @@ function renderSilk(path: string, violated: boolean) {
       <path
         d={path}
         data-line
-        stroke={violated ? "#8f1226" : "#a88d5c"}
+        stroke={silk.shade}
         strokeWidth={0.112}
         strokeLinecap="round"
         fill="none"
@@ -65,7 +81,7 @@ function renderSilk(path: string, violated: boolean) {
         d={path}
         data-line
         transform="translate(-0.01 -0.014)"
-        stroke={violated ? "#f0364f" : "#e9d7ab"}
+        stroke={silk.body}
         strokeWidth={0.076}
         strokeLinecap="round"
         fill="none"
@@ -74,7 +90,7 @@ function renderSilk(path: string, violated: boolean) {
         d={path}
         data-line
         transform="translate(-0.012 -0.016)"
-        stroke={violated ? "#ff9aa6" : "#fffaea"}
+        stroke={silk.twist}
         strokeWidth={0.06}
         strokeDasharray="0.03 0.055"
         fill="none"
@@ -107,6 +123,7 @@ function renderPearl({ pearl, center: { x, y }, state }: TrialPearl) {
         ry={0.4}
         fill="url(#atelier-shadow)"
       />
+      {black && <circle r={0.47} fill="url(#atelier-black-sheen)" />}
       <circle
         r={PEARL_RADIUS}
         fill={black ? "url(#atelier-black)" : "url(#atelier-white)"}
@@ -131,7 +148,7 @@ function renderPearl({ pearl, center: { x, y }, state }: TrialPearl) {
         r={PEARL_RADIUS - 0.012}
         fill="none"
         stroke={black ? "url(#atelier-black-bounce)" : "url(#atelier-bounce)"}
-        strokeWidth={black ? 0.034 : 0.024}
+        strokeWidth={black ? 0.036 : 0.024}
       />
       <ellipse
         cx={-0.12}
@@ -140,7 +157,7 @@ function renderPearl({ pearl, center: { x, y }, state }: TrialPearl) {
         ry={0.085}
         transform="rotate(-40 -0.12 -0.145)"
         fill="url(#atelier-specular)"
-        opacity={polished ? 1 : 0.62}
+        opacity={polished || black ? 1 : 0.62}
         className="trial-state"
       />
       <g opacity={polished} className="trial-state">
@@ -160,7 +177,7 @@ function renderPearl({ pearl, center: { x, y }, state }: TrialPearl) {
 function renderHole(
   { x, y }: BoardPoint,
   direction: BoardPoint,
-  threaded: boolean,
+  silk: { shade: string; face: string } | null,
 ) {
   const angle = (Math.atan2(direction.y, direction.x) * 180) / Math.PI;
   return (
@@ -169,17 +186,17 @@ function renderHole(
       transform={`translate(${x} ${y}) rotate(${angle}) translate(${HOLE_REACH} 0)`}
     >
       <ellipse rx={0.034} ry={0.078} fill="#1b1020" opacity={0.85} />
-      {threaded && (
+      {silk && (
         <>
           <path
             d="M0 0H0.11"
-            stroke="#a88d5c"
+            stroke={silk.shade}
             strokeWidth={0.112}
             fill="none"
           />
           <path
             d="M0 -0.012H0.11"
-            stroke="#f6e9c6"
+            stroke={silk.face}
             strokeWidth={0.066}
             fill="none"
           />
@@ -190,7 +207,8 @@ function renderHole(
 }
 
 /** 白い真珠は、中を抜ける糸が透けて見える。黒い真珠は、糸を表で折り返して留める。 */
-function renderPassage({ pearl, center, directions }: TrialPearl) {
+function renderPassage({ pearl, center, directions, violated }: TrialPearl) {
+  const silk = violated ? violatedSilk : laidSilk;
   const [first, second] = directions;
   if (first === undefined) {
     return null;
@@ -213,18 +231,18 @@ function renderPassage({ pearl, center, directions }: TrialPearl) {
           strokeWidth={0.12}
           fill="none"
         />
-        <path d={fold} stroke="#a88d5c" strokeWidth={0.112} fill="none" />
+        <path d={fold} stroke={silk.shade} strokeWidth={0.112} fill="none" />
         <path
           d={fold}
           transform="translate(-0.01 -0.014)"
-          stroke="#e9d7ab"
+          stroke={silk.body}
           strokeWidth={0.076}
           fill="none"
         />
         <path
           d={fold}
           transform="translate(-0.012 -0.016)"
-          stroke="#fffaea"
+          stroke={silk.twist}
           strokeWidth={0.06}
           strokeDasharray="0.03 0.055"
           fill="none"
@@ -237,16 +255,16 @@ function renderPassage({ pearl, center, directions }: TrialPearl) {
       {pearl === "white" && !turned && (
         <path
           d={`M${x + first.x * HOLE_REACH} ${y + first.y * HOLE_REACH}L${x - first.x * HOLE_REACH} ${y - first.y * HOLE_REACH}`}
-          stroke="#c08a3e"
+          stroke={violated ? "#c3142e" : "#c08a3e"}
           strokeOpacity={0.3}
           strokeWidth={0.07}
           fill="none"
         />
       )}
-      {directions.map((direction) => renderHole(center, direction, true))}
+      {directions.map((direction) => renderHole(center, direction, silk))}
       {pearl === "white" &&
         second === undefined &&
-        renderHole(center, opposite, false)}
+        renderHole(center, opposite, null)}
     </>
   );
 }
@@ -385,10 +403,14 @@ export const atelier: TrialWorld = {
         x2="0.95"
         y2="0.95"
       >
-        <stop offset="0" stopColor="#e8c79a" stopOpacity="0.55" />
-        <stop offset="0.4" stopColor="#8ea2ff" stopOpacity="0.12" />
-        <stop offset="1" stopColor="#b4c1ff" stopOpacity="0.95" />
+        <stop offset="0" stopColor="#ffe9c8" stopOpacity="0.95" />
+        <stop offset="0.5" stopColor="#a9b6f0" stopOpacity="0.6" />
+        <stop offset="1" stopColor="#d6deff" stopOpacity="1" />
       </linearGradient>
+      <radialGradient id="atelier-black-sheen">
+        <stop offset="0.7" stopColor="#93a4ea" stopOpacity="0.75" />
+        <stop offset="1" stopColor="#93a4ea" stopOpacity="0" />
+      </radialGradient>
       <radialGradient id="atelier-shadow">
         <stop offset="0.6" stopColor="#03050f" stopOpacity="0.85" />
         <stop offset="1" stopColor="#03050f" stopOpacity="0" />
@@ -456,15 +478,26 @@ export const atelier: TrialWorld = {
       <circle cx={-0.04} cy={-0.05} r={0.06} fill="#ff8b98" />
     </g>
   ),
+  tipReach: 0.95,
   threadSway: 0.13,
   finale: {
     durationMs: 2_800,
     createMotion(loop) {
       const to = getNecklacePoints(loop);
+
+      function getRatio(elapsedMs: number): number {
+        return easeInOut((elapsedMs - GATHER_DELAY_MS) / GATHER_MS);
+      }
+
+      const getPoints = createCrowdMotion(
+        loop,
+        (elapsedMs) => mixPoints(loop.points, to, getRatio(elapsedMs)),
+        CLASP_MS + 300,
+      );
       return function gather(elapsedMs) {
-        const ratio = easeInOut((elapsedMs - GATHER_DELAY_MS) / GATHER_MS);
+        const ratio = getRatio(elapsedMs);
         return {
-          points: ratio === 0 ? loop.points : mixPoints(loop.points, to, ratio),
+          points: ratio === 0 ? loop.points : getPoints(elapsedMs),
           cornerReach: 0.3 + 0.2 * ratio,
         };
       };

@@ -20,6 +20,7 @@ function haveSameLook(
     one.pearl.cell === other.pearl.cell &&
     one.pearl.pearl === other.pearl.pearl &&
     one.pearl.state === other.pearl.state &&
+    one.pearl.violated === other.pearl.violated &&
     one.pearl.center.x === other.pearl.center.x &&
     one.pearl.center.y === other.pearl.center.y &&
     getPassageKey(one.pearl) === getPassageKey(other.pearl)

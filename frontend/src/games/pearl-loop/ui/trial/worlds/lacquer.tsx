@@ -166,15 +166,25 @@ function renderPearl({ cell, pearl, center: { x, y }, state }: TrialPearl) {
 }
 
 /** 金の線は、白い珠の上をまっすぐ渡り、黒い珠ではふちに沿って折れる。 */
-function renderPassage({ pearl, center, directions }: TrialPearl) {
+function renderPassage({ pearl, center, directions, violated }: TrialPearl) {
   const { x, y } = center;
   if (pearl === "white") {
     return directions.map((direction) => {
       const path = `M${x + direction.x * 0.38} ${y + direction.y * 0.38}L${x} ${y}`;
       return (
         <g key={`${direction.x} ${direction.y}`}>
-          <path d={path} stroke="#6d4510" strokeWidth={0.07} fill="none" />
-          <path d={path} stroke="#efc25c" strokeWidth={0.045} fill="none" />
+          <path
+            d={path}
+            stroke={violated ? "#5a0a0a" : "#6d4510"}
+            strokeWidth={0.07}
+            fill="none"
+          />
+          <path
+            d={path}
+            stroke={violated ? "#f0443a" : "#efc25c"}
+            strokeWidth={0.045}
+            fill="none"
+          />
         </g>
       );
     });
@@ -185,14 +195,14 @@ function renderPassage({ pearl, center, directions }: TrialPearl) {
       <>
         <path
           d={bend}
-          stroke="url(#lacquer-gold)"
+          stroke={violated ? "#e02a24" : "url(#lacquer-gold)"}
           strokeWidth={0.12}
           strokeLinecap="round"
           fill="none"
         />
         <path
           d={bend}
-          stroke="#fff6cf"
+          stroke={violated ? "#ffa08e" : "#fff6cf"}
           strokeWidth={0.03}
           strokeLinecap="round"
           fill="none"
@@ -226,7 +236,7 @@ function renderPowder({ board, cells, points }: TrialLoop) {
       </clipPath>
       <g clipPath="url(#lacquer-lid)">
         <rect
-          x={-board.columns}
+          x={-board.columns * 1.3}
           y={-1}
           width={board.columns * 0.9}
           height={board.rows + 2}
@@ -375,9 +385,11 @@ export const lacquer: TrialWorld = {
         <stop offset="0.74" stopColor="#f2261f" stopOpacity="0.55" />
         <stop offset="1" stopColor="#f2261f" stopOpacity="0" />
       </radialGradient>
-      <linearGradient id="lacquer-sweep" x1="0" y1="0.35" x2="1" y2="0.65">
+      <linearGradient id="lacquer-sweep">
         <stop offset="0" stopColor="#ffe9b8" stopOpacity="0" />
-        <stop offset="0.5" stopColor="#ffe9b8" stopOpacity="0.42" />
+        <stop offset="0.3" stopColor="#ffe9b8" stopOpacity="0.1" />
+        <stop offset="0.5" stopColor="#ffe9b8" stopOpacity="0.4" />
+        <stop offset="0.7" stopColor="#ffe9b8" stopOpacity="0.1" />
         <stop offset="1" stopColor="#ffe9b8" stopOpacity="0" />
       </linearGradient>
     </>
@@ -394,26 +406,38 @@ export const lacquer: TrialWorld = {
       fill="none"
     />
   ),
+  // 立てて持った筆を、真上から見る。軸は丸い小口だけが見え、これから通る珠を隠さない。
   renderTip: () => (
     <>
-      <path
-        d="M0.02 0.05L0.4 0.15L1.3 0.17L1.3 0.3L0.42 0.27Z"
+      <ellipse
+        cx={0.27}
+        cy={0.05}
+        rx={0.17}
+        ry={0.12}
         fill="#000000"
         opacity={0.5}
       />
-      <path d="M0.44 -0.085H1.3V0.085H0.44Z" fill="#b98a48" />
-      <path d="M0.44 -0.055H1.3V-0.02H0.44Z" fill="#f0d499" />
-      <path d="M0.38 -0.095H0.52V0.095H0.38Z" fill="#1c120b" />
       <path
-        d="M-0.05 0Q0.14 -0.13 0.4 -0.085V0.085Q0.14 0.13 -0.05 0Z"
+        d="M-0.04 0Q0.08 -0.09 0.24 -0.1V0.1Q0.08 0.09 -0.04 0Z"
         fill="#4a2f18"
       />
       <path
-        d="M-0.05 0Q0.08 -0.1 0.2 -0.095Q0.14 0 0.2 0.095Q0.08 0.1 -0.05 0Z"
+        d="M-0.04 0Q0.04 -0.065 0.12 -0.078Q0.08 0 0.12 0.078Q0.04 0.065 -0.04 0Z"
         fill="#f6cf6c"
+      />
+      <circle cx={0.25} r={0.125} fill="#1c120b" />
+      <circle cx={0.25} r={0.1} fill="#c79a55" />
+      <circle cx={0.25} r={0.045} fill="#7d5726" />
+      <path
+        d="M0.175 -0.03A0.082 0.082 0 0 1 0.235 -0.082"
+        stroke="#fbe6b6"
+        strokeWidth={0.024}
+        strokeLinecap="round"
+        fill="none"
       />
     </>
   ),
+  tipReach: 0.4,
   renderWake: () => (
     <path
       stroke="#fff8da"

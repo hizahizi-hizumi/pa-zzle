@@ -22,6 +22,13 @@ function getSpikes(reach: number, waist: number): string {
   return `M0 ${-reach}Q${waist} ${-waist} ${reach} 0Q${waist} ${waist} 0 ${reach}Q${-waist} ${waist} ${-reach} 0Q${-waist} ${-waist} 0 ${-reach}Z`;
 }
 
+/**
+ * 光の筋。縦横に出すと、となりの星との間の光の糸に見えるので、斜めに出す。
+ * 斜め隣の星との真ん中（0.707）の手前で消え、星どうしがつながって見えない。
+ */
+const RAYS =
+  "M0 -0.055L0.64 0L0 0.055L-0.64 0ZM-0.055 0L0 0.64L0.055 0L0 -0.64Z";
+
 function renderBeam(path: string, violated: boolean) {
   const strokes = violated
     ? ([
@@ -54,12 +61,7 @@ function renderWhiteStar(lit: number, broken: number) {
     <>
       <g opacity={lit} className="trial-state">
         <circle r={0.72} fill="url(#night-sky-halo)" />
-        {/* 光の筋は斜めに出す。縦横に出すと、となりの星との間の光の糸に見える。 */}
-        <path
-          d="M0 -0.055L0.86 0L0 0.055L-0.86 0ZM-0.055 0L0 0.86L0.055 0L0 -0.86Z"
-          transform="rotate(45)"
-          fill="url(#night-sky-ray)"
-        />
+        <path d={RAYS} transform="rotate(45)" fill="url(#night-sky-ray)" />
       </g>
       <circle r={0.45} fill="url(#night-sky-dim)" opacity={1 - lit} />
       <circle r={PEARL_RADIUS} fill="url(#night-sky-white)" />
@@ -85,10 +87,28 @@ function renderBlackStar(lit: number, broken: number) {
   return (
     <>
       <g opacity={lit} className="trial-state">
-        <circle r={0.7} fill="url(#night-sky-disk)" />
+        <circle r={0.66} fill="url(#night-sky-corona)" />
+        <path d={RAYS} transform="rotate(45)" fill="url(#night-sky-ray)" />
       </g>
       <circle r={PEARL_RADIUS + 0.03} fill="url(#night-sky-lens)" />
-      <circle r={PEARL_RADIUS - 0.035} fill="#010108" />
+      <circle r={PEARL_RADIUS - 0.035} fill="url(#night-sky-black)" />
+      {/* 磨いた粒の照り。無いと、板に開いた穴に見える。 */}
+      <ellipse
+        cx={-0.115}
+        cy={-0.14}
+        rx={0.105}
+        ry={0.055}
+        transform="rotate(-40 -0.115 -0.14)"
+        fill="url(#night-sky-gloss)"
+      />
+      <path
+        d="M0.225 0.075A0.24 0.24 0 0 1 0.06 0.23"
+        stroke="#7d86c4"
+        strokeOpacity={0.6}
+        strokeWidth={0.022}
+        strokeLinecap="round"
+        fill="none"
+      />
       <circle
         r={PEARL_RADIUS - 0.022}
         fill="none"
@@ -99,8 +119,9 @@ function renderBlackStar(lit: number, broken: number) {
       />
       <circle
         r={PEARL_RADIUS - 0.03}
-        fill="#6d0710"
-        stroke="#ff5a55"
+        fill="#8c0a16"
+        fillOpacity={0.72}
+        stroke="#ff4a4a"
         strokeWidth={0.07}
         opacity={broken}
         className="trial-state"
@@ -128,14 +149,21 @@ function renderPearl({ pearl, center: { x, y }, state }: TrialPearl) {
 }
 
 /** 光は、白い星をまっすぐ貫き、黒い星のそばでは重さに引かれて曲がる。 */
-function renderPassage({ pearl, center, directions, state }: TrialPearl) {
+function renderPassage({
+  pearl,
+  center,
+  directions,
+  state,
+  violated,
+}: TrialPearl) {
   const { x, y } = center;
+  const reddened = violated || state === "broken";
   if (pearl === "white") {
     return directions.map((direction) => (
       <path
         key={`${direction.x} ${direction.y}`}
         d={`M${x + direction.x * 0.36} ${y + direction.y * 0.36}L${x} ${y}`}
-        stroke={state === "broken" ? "#ffd0ce" : "#7d98ff"}
+        stroke={reddened ? "#ffd0ce" : "#7d98ff"}
         strokeOpacity={0.5}
         strokeWidth={0.05}
         fill="none"
@@ -148,7 +176,7 @@ function renderPassage({ pearl, center, directions, state }: TrialPearl) {
       <>
         <path
           d={bend}
-          stroke="#7fa2ff"
+          stroke={violated ? "#ff3f4e" : "#7fa2ff"}
           strokeOpacity={0.55}
           strokeWidth={0.17}
           strokeLinecap="round"
@@ -156,7 +184,7 @@ function renderPassage({ pearl, center, directions, state }: TrialPearl) {
         />
         <path
           d={bend}
-          stroke="#ffffff"
+          stroke={violated ? "#ffc4c4" : "#ffffff"}
           strokeWidth={0.07}
           strokeLinecap="round"
           fill="none"
@@ -200,24 +228,25 @@ function renderTwinkles({ board, cells, points }: TrialLoop) {
     return (
       <g key={cell} transform={`translate(${point.x} ${point.y})`}>
         <g
-          className="night-sky-twinkle"
+          className={
+            board.pearls[cell] === "white" ? "night-sky-twinkle" : undefined
+          }
           style={{ animationDelay: `${delay}ms` }}
         >
           {board.pearls[cell] === "white" ? (
             <>
               <circle r={0.8} fill="url(#night-sky-halo)" />
-              <path
-                d={getSpikes(1.2, 0.06)}
-                transform="rotate(45)"
-                fill="#ffffff"
-              />
+              <path d={RAYS} transform="rotate(45)" fill="#ffffff" />
+              <circle r={PEARL_RADIUS + 0.05} fill="#ffffff" />
             </>
           ) : (
             <circle
-              r={0.5}
+              r={0.47}
               fill="none"
-              stroke="url(#night-sky-ring)"
-              strokeWidth={0.16}
+              stroke="#f6f0ff"
+              strokeWidth={0.13}
+              className="night-sky-flash"
+              style={{ animationDelay: `${delay}ms` }}
             />
           )}
         </g>
@@ -256,10 +285,10 @@ export const nightSky: TrialWorld = {
         gradientUnits="userSpaceOnUse"
         cx={0}
         cy={0}
-        r={0.86}
+        r={0.64}
       >
-        <stop offset="0.4" stopColor="#ffffff" />
-        <stop offset="0.65" stopColor="#dbe5ff" stopOpacity="0.8" />
+        <stop offset="0.56" stopColor="#ffffff" />
+        <stop offset="0.76" stopColor="#dbe5ff" stopOpacity="0.8" />
         <stop offset="1" stopColor="#a9beff" stopOpacity="0" />
       </radialGradient>
       <radialGradient id="night-sky-halo">
@@ -272,15 +301,32 @@ export const nightSky: TrialWorld = {
         <stop offset="0.87" stopColor="#c6cdf4" stopOpacity="0.95" />
         <stop offset="1" stopColor="#7f8bd0" stopOpacity="0" />
       </radialGradient>
-      <radialGradient id="night-sky-disk">
-        <stop offset="0.46" stopColor="#ffd98a" stopOpacity="0.95" />
-        <stop offset="0.66" stopColor="#ff9a4a" stopOpacity="0.42" />
-        <stop offset="1" stopColor="#ff7a3a" stopOpacity="0" />
+      <radialGradient id="night-sky-corona">
+        <stop offset="0.5" stopColor="#d9c4ff" stopOpacity="0.95" />
+        <stop offset="0.68" stopColor="#9a78f0" stopOpacity="0.5" />
+        <stop offset="1" stopColor="#8660e6" stopOpacity="0" />
+      </radialGradient>
+      <radialGradient
+        id="night-sky-black"
+        cx="0.5"
+        cy="0.5"
+        r="0.52"
+        fx="0.36"
+        fy="0.3"
+      >
+        <stop offset="0" stopColor="#3a3f66" />
+        <stop offset="0.45" stopColor="#12142c" />
+        <stop offset="1" stopColor="#03030d" />
+      </radialGradient>
+      <radialGradient id="night-sky-gloss">
+        <stop offset="0" stopColor="#eef1ff" />
+        <stop offset="0.45" stopColor="#c3caf2" stopOpacity="0.75" />
+        <stop offset="1" stopColor="#c3caf2" stopOpacity="0" />
       </radialGradient>
       <linearGradient id="night-sky-ring" x1="0.1" y1="0.9" x2="0.8" y2="0.1">
-        <stop offset="0" stopColor="#fffbe8" />
-        <stop offset="0.45" stopColor="#ffd07a" />
-        <stop offset="1" stopColor="#e07a34" />
+        <stop offset="0" stopColor="#ffffff" />
+        <stop offset="0.5" stopColor="#ded0ff" />
+        <stop offset="1" stopColor="#a98cff" />
       </linearGradient>
       <radialGradient id="night-sky-orient" cx="0.5" cy="0.5" r="0.5">
         <stop offset="0.45" stopColor="#ffd6ea" stopOpacity="0" />
@@ -344,6 +390,7 @@ export const nightSky: TrialWorld = {
       <circle r={0.16} fill="url(#night-sky-giant)" />
     </g>
   ),
+  tipReach: 0.62,
   threadSway: 0,
   finale: {
     durationMs: 2_800,

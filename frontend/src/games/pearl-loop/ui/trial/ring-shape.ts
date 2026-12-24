@@ -123,3 +123,102 @@ export function mixPoints(
     };
   });
 }
+
+const STEP_MS = 1_000 / 60;
+const PEARL_GAP = 0.76;
+const SEPARATION_ROUNDS = 10;
+const HOMING = 0.14;
+
+/**
+ * 真珠どうしが重ならないように、互いに押しのけながら `getTargets` を追う動き。
+ * 真珠の無いマスは、輪をたどった前後の真珠の押された分に合わせてずらす。
+ */
+export function createCrowdMotion(
+  { board, cells, points }: TrialLoop,
+  getTargets: (elapsedMs: number) => readonly BoardPoint[],
+  durationMs: number,
+): (elapsedMs: number) => readonly BoardPoint[] {
+  const pearlOrders = cells.flatMap((cell, order) =>
+    board.pearls[cell] === null ? [] : [order],
+  );
+  const pearlCount = pearlOrders.length;
+
+  function shiftBetweenPearls(
+    targets: readonly BoardPoint[],
+    pearls: readonly BoardPoint[],
+  ): BoardPoint[] {
+    const shifted = [...targets];
+    for (const [index, order] of pearlOrders.entries()) {
+      const nextIndex = (index + 1) % pearlCount;
+      const nextOrder = pearlOrders[nextIndex] ?? order;
+      const span = (nextOrder - order + cells.length) % cells.length || 1;
+      const shift = getShift(targets, pearls, index);
+      const nextShift = getShift(targets, pearls, nextIndex);
+      for (let offset = 0; offset < span; offset += 1) {
+        const at = (order + offset) % cells.length;
+        const target = targets[at] ?? { x: 0, y: 0 };
+        const ratio = offset / span;
+        shifted[at] = {
+          x: target.x + shift.x + (nextShift.x - shift.x) * ratio,
+          y: target.y + shift.y + (nextShift.y - shift.y) * ratio,
+        };
+      }
+    }
+    return shifted;
+  }
+
+  function getShift(
+    targets: readonly BoardPoint[],
+    pearls: readonly BoardPoint[],
+    index: number,
+  ): BoardPoint {
+    const target = targets[pearlOrders[index] ?? 0] ?? { x: 0, y: 0 };
+    const pearl = pearls[index] ?? target;
+    return { x: pearl.x - target.x, y: pearl.y - target.y };
+  }
+
+  function separate(pearls: BoardPoint[]) {
+    for (let round = 0; round < SEPARATION_ROUNDS; round += 1) {
+      for (const [index, one] of pearls.entries()) {
+        for (const other of pearls.slice(index + 1)) {
+          const x = other.x - one.x;
+          const y = other.y - one.y;
+          const distance = Math.hypot(x, y) || 0.001;
+          const push = Math.max(0, PEARL_GAP - distance) / 2 / distance;
+          one.x -= x * push;
+          one.y -= y * push;
+          other.x += x * push;
+          other.y += y * push;
+        }
+      }
+    }
+  }
+
+  const frames: BoardPoint[][] = [];
+  const pearls = pearlOrders.map((order) => ({
+    ...(points[order] ?? { x: 0, y: 0 }),
+  }));
+  let previous: readonly BoardPoint[] = points;
+  for (let elapsed = 0; elapsed <= durationMs; elapsed += STEP_MS) {
+    const targets = getTargets(elapsed);
+    for (const [index, pearl] of pearls.entries()) {
+      const order = pearlOrders[index] ?? 0;
+      const to = targets[order] ?? pearl;
+      const from = previous[order] ?? to;
+      pearl.x += to.x - from.x;
+      pearl.y += to.y - from.y;
+      pearl.x += (to.x - pearl.x) * HOMING;
+      pearl.y += (to.y - pearl.y) * HOMING;
+    }
+    separate(pearls);
+    frames.push(shiftBetweenPearls(targets, pearls));
+    previous = targets;
+  }
+
+  return function getPoints(elapsedMs) {
+    const position = Math.min(frames.length - 1, elapsedMs / STEP_MS);
+    const from = frames[Math.floor(position)] ?? points;
+    const to = frames[Math.ceil(position)] ?? from;
+    return mixPoints(from, to, position - Math.floor(position));
+  };
+}

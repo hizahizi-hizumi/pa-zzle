@@ -36,13 +36,20 @@ type GrowthMotion = {
   frameAt: number;
 };
 
+type ThreadGrowthLook = {
+  sway: number;
+  tipReach: number;
+  /** 伸びる途中でも、描き終えた姿にする。 */
+  settled: boolean;
+};
+
 /** 引いたばかりの糸を、指を追って伸ばす。React が描いた完成形を、描く前に伸びる途中の姿へ描き替える。 */
 export function useThreadGrowth(
   figureRef: RefObject<SVGSVGElement | null>,
   board: PearlLoopBoard,
   edgeStates: PearlLoopEdgeStates,
   trails: readonly ThreadTrail[],
-  threadSway: number,
+  { sway: threadSway, tipReach, settled }: ThreadGrowthLook,
 ): void {
   const pointerRef = useRef<{ x: number; y: number } | null>(null);
   const edgeStatesRef = useRef(edgeStates);
@@ -100,7 +107,16 @@ export function useThreadGrowth(
           : Math.max(0, 1 - (now - motion.arrivedAt) / SETTLE_MS);
       const { x, y, angle } = getGrowthTip(motion.growth, toPoint);
       const tip = figureRef.current?.querySelector("[data-tip]");
-      tip?.setAttribute("transform", `translate(${x} ${y}) rotate(${angle})`);
+      const room = {
+        x: Math.cos((angle * Math.PI) / 180) > 0 ? board.columns - x : x,
+        y: Math.sin((angle * Math.PI) / 180) > 0 ? board.rows - y : y,
+      };
+      const ahead = Math.abs(angle) % 180 < 45 || Math.abs(angle) > 135;
+      const scale = Math.min(1, (ahead ? room.x : room.y) / tipReach);
+      tip?.setAttribute(
+        "transform",
+        `translate(${x} ${y}) rotate(${angle}) scale(${scale})`,
+      );
       tip?.setAttribute("opacity", `${strength}`);
       const wake = figureRef.current?.querySelector("[data-wake]");
       wake?.setAttribute("opacity", `${strength}`);
@@ -140,6 +156,8 @@ export function useThreadGrowth(
 
     function stop() {
       motionRef.current = null;
+      cancelAnimationFrame(frameRef.current);
+      drawTrails(null, 0);
       for (const part of figureRef.current?.querySelectorAll(
         "[data-tip], [data-wake]",
       ) ?? []) {
@@ -160,7 +178,10 @@ export function useThreadGrowth(
     const erased = edgeStates.some(
       (state, edge) => state !== "thread" && previous[edge] === "thread",
     );
-    if (previous === edgeStates) {
+    if (settled) {
+      stop();
+    }
+    if (settled || previous === edgeStates) {
       return;
     }
     if (erased) {
@@ -201,5 +222,5 @@ export function useThreadGrowth(
     };
     cancelAnimationFrame(frameRef.current);
     advance(now);
-  }, [board, edgeStates, figureRef, threadSway, trails]);
+  }, [board, edgeStates, figureRef, settled, threadSway, tipReach, trails]);
 }
