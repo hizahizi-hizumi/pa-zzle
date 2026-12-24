@@ -1,0 +1,80 @@
+import { campColorStyle, campColors } from "@/games/tents/ui/camp-colors";
+
+type Rgb = [red: number, green: number, blue: number];
+
+function readHex(hex: string): Rgb {
+  return [1, 3, 5].map((start) =>
+    Number.parseInt(hex.slice(start, start + 2), 16),
+  ) as Rgb;
+}
+
+/** `#rrggbb` か、`#rrggbb` の地に重ねる `rgb(r g b / a)` を読む。 */
+function readColor(color: string, background: string): Rgb {
+  if (color.startsWith("#")) {
+    return readHex(color);
+  }
+  const [red = 0, green = 0, blue = 0, alpha = 0] = (
+    color.match(/[\d.]+/g) ?? []
+  ).map(Number);
+  return readHex(background).map(
+    (base, index) =>
+      alpha * ([red, green, blue][index] ?? 0) + (1 - alpha) * base,
+  ) as Rgb;
+}
+
+/** WCAG の相対輝度。 */
+function getRelativeLuminance(color: Rgb): number {
+  const [red = 0, green = 0, blue = 0] = color.map((value) => {
+    const channel = value / 255;
+    return channel <= 0.03928
+      ? channel / 12.92
+      : ((channel + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+}
+
+function getContrastRatio(foreground: string, background: string): number {
+  const [lighter = 0, darker = 0] = [
+    getRelativeLuminance(readColor(foreground, background)),
+    getRelativeLuminance(readColor(background, background)),
+  ].sort((left, right) => right - left);
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+describe("campColors", () => {
+  const cases = [
+    ["外の数字と野原", "number", "meadow", 7],
+    ["多すぎる外の数字と野原", "violated", "meadow", 3],
+    ["木と木の地", "canopy", "tree-soil", 3],
+    ["テントの陰と空き地", "tent-shade", "soil", 3],
+    ["テントの入口と幕", "tent-door", "tent", 3],
+    ["赤いテントと空き地", "violated", "soil", 3],
+    ["赤い木と木の地", "violated", "tree-soil", 3],
+    ["草の葉と草の地", "grass-blade", "grass-soil", 2.5],
+    ["灯りと夜の地面", "lantern", "dusk", 7],
+    ["組の点線と夜の地面", "pair", "dusk", 7],
+    ["押したマスと空き地", "press", "soil", 1.3],
+  ] as const;
+
+  test.each(cases)(
+    "%s を、輝度比 %s:%s で %s 以上に見分けられること",
+    (_, foreground, background, minimum) => {
+      const ratio = getContrastRatio(
+        campColors[foreground],
+        campColors[background],
+      );
+
+      expect(ratio).toBeGreaterThanOrEqual(minimum);
+    },
+  );
+});
+
+describe("campColorStyle", () => {
+  test("表のすべての色を、--camp- で始まる CSS 変数として持たせること", () => {
+    const names = Object.keys(campColorStyle);
+
+    expect(names).toEqual(
+      Object.keys(campColors).map((name) => `--camp-${name}`),
+    );
+  });
+});

@@ -45,6 +45,8 @@ import { SolitaireHowToPlayDialog } from "@/games/solitaire/ui/SolitaireHowToPla
 import { SolitaireTutorial } from "@/games/solitaire/ui/SolitaireTutorial";
 import { TakuzuHowToPlayDialog } from "@/games/takuzu/ui/TakuzuHowToPlayDialog";
 import { TakuzuTutorial } from "@/games/takuzu/ui/TakuzuTutorial";
+import { TentsHowToPlayDialog } from "@/games/tents/ui/TentsHowToPlayDialog";
+import { TentsTutorial } from "@/games/tents/ui/TentsTutorial";
 import { TsumeShogiHowToPlayDialog } from "@/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog";
 import { TsumeShogiTutorial } from "@/games/tsume-shogi/ui/TsumeShogiTutorial";
 import { WaterSortHowToPlayDialog } from "@/games/water-sort/ui/WaterSortHowToPlayDialog";
@@ -125,6 +127,7 @@ const guides: Record<string, GuideComponents> = {
     Tutorial: SlidePuzzleTutorial,
   },
   takuzu: { HowToPlay: TakuzuHowToPlayDialog, Tutorial: TakuzuTutorial },
+  tents: { HowToPlay: TentsHowToPlayDialog, Tutorial: TentsTutorial },
   "tsume-shogi": {
     HowToPlay: TsumeShogiHowToPlayDialog,
     Tutorial: TsumeShogiTutorial,
