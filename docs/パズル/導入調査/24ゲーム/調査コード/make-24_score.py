@@ -115,7 +115,9 @@ def trial_order(state, rng):
 
 
 def think(puzzle, tokens, rng, look_seconds, notice, slip):
-    """最初の計算を見慣れた形から順に思い浮かべ、残り3つで24にできると気づいたら式を書く。(秒, 24以外の答えの数)
+    """最初の計算を見慣れた形から順に思い浮かべ、残り3つで24にできると気づいたら式を書く。(秒, 出た24以外の値の種類)
+
+    だめな道の式の値はどれも違うとみなし、付け忘れたかっこは1組足すごとに違う値が出るとみなす。
 
     slip は、24にならない道を合っていると思い込んで書く割合と、かっこを付け忘れる割合。
     """
@@ -127,7 +129,7 @@ def think(puzzle, tokens, rng, look_seconds, notice, slip):
                 if rng.random() < notice[visible(following)]:
                     forgets = tokens > 7 and rng.random() < slip["parentheses"]
                     fix = forgets * (tokens - 7) * 2 * PRESS_SECONDS
-                    return elapsed + write_seconds(tokens) + fix, missed + forgets
+                    return elapsed + write_seconds(tokens) + fix, missed + forgets * (tokens - 7) // 2
             elif rng.random() < slip["calculation"]:
                 elapsed += write_seconds(tokens + REWRITE_PRESSES)
                 missed += 1
@@ -177,11 +179,8 @@ def evaluate(values, operators, shape):
 
 
 def swapper(puzzle, tokens, rng):
-    """考えずに式を1つ書き、記号だけを次々に替えて値を見る人。だめなら数の並びとかっこを変えて書き直す。
-
-    24以外のまま記号を替えている間は、24以外の答えは増えない。
-    """
-    elapsed, missed = 0.0, 0
+    """考えずに式を1つ書き、記号だけを次々に替えて値を見る人。だめなら数の並びとかっこを変えて書き直す。"""
+    elapsed, seen = 0.0, set()
     numbers = [float(n) for n in puzzle]
     while elapsed < SWAPPER_LIMIT_SECONDS:
         rng.shuffle(numbers)
@@ -193,21 +192,21 @@ def swapper(puzzle, tokens, rng):
             elapsed += OPERATOR_CHANGE_SECONDS
             value = evaluate(numbers, operators, shape)
             if value is not None and abs(value - 24) < 1e-9:
-                return elapsed, missed + 1
-        missed += 1
-    return elapsed, missed
+                return elapsed, len(seen)
+            if value is not None:
+                seen.add(round(value, 9))
+    return elapsed, len(seen)
 
 
 def climber(puzzle, tokens, rng):
     """式を1つ書き、記号・数の並び・かっこのどれかを1か所ずつ替えて、値が24に近づいたら残す人。10回続けて近づかなければ書き直す。"""
-    elapsed, missed = 0.0, 0
+    elapsed, seen = 0.0, set()
     while elapsed < SWAPPER_LIMIT_SECONDS:
         numbers = [float(n) for n in puzzle]
         rng.shuffle(numbers)
         operators = [rng.choice(OPERATIONS) for _ in range(3)]
         shape = rng.randrange(5)
         elapsed += write_seconds(tokens)
-        missed += 1
         gap, stuck = math.inf, 0
         while stuck < 10:
             following, using, bracing = numbers[:], operators[:], shape
@@ -226,17 +225,19 @@ def climber(puzzle, tokens, rng):
             value = evaluate(following, using, bracing)
             distance = 1e6 if value is None else abs(value - 24)
             if distance < 1e-9:
-                return elapsed, missed
+                return elapsed, len(seen)
+            if value is not None:
+                seen.add(round(value, 9))
             if distance < gap:
                 numbers, operators, shape, gap, stuck = following, using, bracing, distance, 0
             else:
                 stuck += 1
-    return elapsed, missed
+    return elapsed, len(seen)
 
 
 def poker(puzzle, tokens, rng):
     """でたらめに式を書いては全部消す人。"""
-    elapsed, missed = 0.0, 0
+    elapsed, seen = 0.0, set()
     numbers = [float(n) for n in puzzle]
     while elapsed < SWAPPER_LIMIT_SECONDS:
         rng.shuffle(numbers)
@@ -244,8 +245,9 @@ def poker(puzzle, tokens, rng):
         value = evaluate(numbers, [rng.choice(OPERATIONS) for _ in range(3)], rng.randrange(5))
         if value is not None and abs(value - 24) < 1e-9:
             break
-        missed += 1
-    return elapsed, missed
+        if value is not None:
+            seen.add(round(value, 9))
+    return elapsed, len(seen)
 
 
 def recaller(_puzzle, tokens, _rng):
@@ -324,7 +326,7 @@ def main():
             }
             for name in PLAYERS
         },
-        "missed_target_mean_p50_90": {
+        "missed_target_values_mean_p50_90": {
             name: {
                 level: [
                     round(sum(m for *_, m in plays[level, name]) / len(plays[level, name]), 1),

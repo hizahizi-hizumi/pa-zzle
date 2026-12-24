@@ -136,8 +136,8 @@ describe("useMake24Play", () => {
       expect(renderPlay().current.formula).toEqual(formula);
     });
 
-    test("開き直しても、24以外の答えの回数を引き継ぐこと", () => {
-      expect(renderPlay().current.session.missedTargetCount).toBe(1);
+    test("開き直しても、出た24以外の答えを引き継ぐこと", () => {
+      expect(renderPlay().current.session.missedTargetValues).toHaveLength(1);
     });
   });
 
@@ -180,7 +180,7 @@ describe("useMake24Play", () => {
     act(() => result.current.replay());
 
     expect(result.current.formula.tokens).toEqual([]);
-    expect(result.current.session.missedTargetCount).toBe(0);
+    expect(result.current.session.missedTargetValues).toEqual([]);
   });
 
   test("続けて打った数字で2けたの数を入れること", () => {

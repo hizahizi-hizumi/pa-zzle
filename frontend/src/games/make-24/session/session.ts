@@ -11,11 +11,16 @@ import {
   evaluateMake24Formula,
   type Make24FormulaEvaluation,
 } from "@/games/make-24/puzzle/formula-reading";
+import {
+  isSameMake24Rational,
+  type Make24Rational,
+} from "@/games/make-24/puzzle/rational";
 import { isMake24TargetValue } from "@/games/make-24/puzzle/rules";
 import { type GameSession, getClearedSessionElapsedMs } from "@/games/session";
 
 export type Make24Session = GameSession<Make24Problem, Make24Formula> & {
-  missedTargetCount: number;
+  /** 4つの数を使い切った式で出た、24以外の値。同じ値は1つにまとめる。 */
+  missedTargetValues: readonly Make24Rational[];
   restartCount: number;
 };
 
@@ -38,7 +43,7 @@ export function createMake24Session(
     puzzleState: emptyMake24Formula,
     startedAt,
     clearedAt: null,
-    missedTargetCount: 0,
+    missedTargetValues: [],
     restartCount: 0,
   };
 }
@@ -49,14 +54,17 @@ function reachesTarget(evaluation: Make24FormulaEvaluation): boolean {
   );
 }
 
-function missesTarget(evaluation: Make24FormulaEvaluation): boolean {
-  return (
-    evaluation.status === "division-by-zero" ||
-    (evaluation.status === "valued" && !reachesTarget(evaluation))
-  );
+function addMissedTargetValue(
+  values: readonly Make24Rational[],
+  evaluation: Make24FormulaEvaluation,
+): readonly Make24Rational[] {
+  return evaluation.status === "valued" &&
+    !values.some((value) => isSameMake24Rational(value, evaluation.value))
+    ? [...values, evaluation.value]
+    : values;
 }
 
-/** 4つの数を使い切った式が24なら、クリアにする。24以外に変わったときは回数を数え、24以外のまま直している間は数え足さない。 */
+/** 4つの数を使い切った式が24なら、クリアにする。24以外なら、初めて出た値だけを残す。 */
 export function writeMake24SessionFormula(
   session: Make24Session,
   formula: Make24Formula,
@@ -75,13 +83,13 @@ export function writeMake24SessionFormula(
       clearedAt: writtenAt,
     };
   }
-  const startsMissing =
-    missesTarget(evaluation) &&
-    !missesTarget(evaluateMake24Formula(session.puzzleState));
   return {
     ...session,
     puzzleState: formula,
-    missedTargetCount: session.missedTargetCount + (startsMissing ? 1 : 0),
+    missedTargetValues: addMissedTargetValue(
+      session.missedTargetValues,
+      evaluation,
+    ),
   };
 }
 
@@ -111,7 +119,7 @@ export function getMake24SessionResult(
   return {
     expression: evaluation.expression,
     elapsedMs,
-    missedTargetCount: session.missedTargetCount,
+    missedTargetCount: session.missedTargetValues.length,
     restartCount: session.restartCount,
   };
 }

@@ -63,30 +63,25 @@ describe("writeMake24SessionFormula", () => {
     ]);
 
     expect(session.status).toBe("playing");
-    expect(session.missedTargetCount).toBe(0);
+    expect(session.missedTargetValues).toEqual([]);
   });
 
   const missCases = [
     ["24以外の値になる", ["2+10×7−5"], 1],
-    ["0で割る", ["10÷(7−5−2"], 1],
-    ["消して別の計算に書き直した", ["2+10×7−5", "2+10×7−", "2+10×7+5"], 2],
-    ["24以外のまま記号を替えた", ["2+10×7−5", "2+10×7+5"], 1],
-    ["消して同じ計算を書き直した", ["2+10×7−5", "2+10×7−", "2+10×7−5"], 2],
-    [
-      "24以外のまま、かっこを足した",
-      ["2+10×7−5", "(2+10×7−5", "(2+10)×7−5"],
-      1,
-    ],
+    ["消して同じ値の式を書き直した", ["2+10×7−5", "2+10×7−", "10×7+2−5"], 1],
+    ["24以外のまま別の値に直した", ["2+10×7−5", "2+10×7+5"], 2],
+    ["前に出た値へ戻した", ["2+10×7−5", "2+10×7+5", "2+10×7−5"], 2],
+    ["0で割る", ["10÷(7−5−2"], 0],
     ["読めない形になっただけの", ["2+10×7 5"], 0],
     ["数が残っている", ["2+10×7"], 0],
   ] as const;
 
   test.each(missCases)(
-    "%s 式では、24以外の答えを数えること",
+    "%s 式では、出た値の種類だけ24以外の答えを残すこと",
     (_, texts, count) => {
       const session = writeAll(initial, texts);
 
-      expect(session.missedTargetCount).toBe(count);
+      expect(session.missedTargetValues).toHaveLength(count);
     },
   );
 
@@ -97,7 +92,7 @@ describe("writeMake24SessionFormula", () => {
       clearedAt,
     );
 
-    expect(moved.missedTargetCount).toBe(1);
+    expect(moved.missedTargetValues).toHaveLength(1);
     expect(moved.puzzleState.caret).toBe(0);
   });
 
@@ -109,12 +104,12 @@ describe("writeMake24SessionFormula", () => {
 });
 
 describe("restartMake24Session", () => {
-  test("式を全部消し、24以外の答えの回数を引き継いで回数を数えること", () => {
+  test("式を全部消し、出た24以外の答えを引き継いで回数を数えること", () => {
     const restarted = restartMake24Session(missed);
 
     expect(restarted).toEqual({
       ...initial,
-      missedTargetCount: 1,
+      missedTargetValues: missed.missedTargetValues,
       restartCount: 1,
     });
   });
