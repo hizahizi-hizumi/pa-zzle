@@ -88,7 +88,7 @@ describe("NumberSnakeBoard", () => {
       renderBoard({ rows: ["1 . 4", ". 2 .", "9 . 3"] });
     });
 
-    test("隣り合う組だけを線でつなぐこと", () => {
+    test("隣り合う組だけを胴でつなぐこと", () => {
       const links = Array.from(
         getBoard().querySelectorAll("[data-link]"),
         (link) => link.getAttribute("data-link"),
@@ -106,26 +106,31 @@ describe("NumberSnakeBoard", () => {
     });
   });
 
-  const cordCases = [
-    ["途中の盤面", ["1 3 4", ". 2 5", "9 7 6"], "var(--bead-cord)"],
+  const completionCases = [
     [
-      "1本につながった盤面",
+      "途中の盤面では、完成した色の胴も舌も重ねない",
+      ["1 3 4", ". 2 5", "9 7 6"],
+      0,
+      false,
+    ],
+    [
+      "1匹につながった盤面では、完成した色の胴と舌を重ねる",
       ["1 3 4", "8 2 5", "9 7 6"],
-      "var(--bead-cord-bright)",
+      8,
+      true,
     ],
   ] as const;
 
-  test.each(cordCases)(
-    "%sの線を、その姿の色で描くこと",
-    (_, rows, expected) => {
+  test.each(completionCases)(
+    "%sこと",
+    (_, rows, expectedLinkCount, showsTongue) => {
       renderBoard({ rows });
 
-      const strokes = Array.from(
-        getBoard().querySelectorAll("[data-link] line:last-child"),
-        (line) => line.getAttribute("stroke"),
-      );
+      const doneLinks = getBoard().querySelectorAll("[data-done-link]");
+      const tongue = getBoard().querySelector("[data-tongue]");
 
-      expect(new Set(strokes)).toEqual(new Set([expected]));
+      expect(doneLinks).toHaveLength(expectedLinkCount);
+      expect(tongue !== null).toBe(showsTongue);
     },
   );
 
@@ -140,13 +145,13 @@ describe("NumberSnakeBoard", () => {
     expect(ringed).toEqual(["2"]);
   });
 
-  test("なぞりが進めないわけの数字を渡すと、その玉だけを揺らすこと", () => {
+  test("なぞりが進めないわけの数字を渡すと、その数字だけを揺らすこと", () => {
     const animate = vi.fn();
     Object.assign(HTMLElement.prototype, { animate });
 
     renderBoard({ blockingNumber: 2 });
     const shaken = animate.mock.contexts.map(
-      (bead) => (bead as HTMLElement).dataset.bead,
+      (element) => (element as HTMLElement).dataset.number,
     );
     Reflect.deleteProperty(HTMLElement.prototype, "animate");
 

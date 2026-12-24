@@ -365,7 +365,7 @@ export function NumberSnakeTutorial({
           aria-hidden="true"
           className="pointer-events-none absolute inset-0"
         >
-          {/* マスの角を通る、ほかの数字の線を抜かない。 */}
+          {/* マスの角を通る、ほかの数字の胴を抜かない。 */}
           <TutorialSpotlight
             active={spotlitCellIndices.includes(cellIndex)}
             className="inset-0 rounded-[26%]"

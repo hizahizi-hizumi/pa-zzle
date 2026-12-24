@@ -3,11 +3,11 @@ import { getNumberSnakeCellPosition } from "@/games/number-snake/puzzle/board";
 /** 盤面の左上を原点に、マスの一辺を1とした座標。 */
 export type BoardPoint = { x: number; y: number };
 
-/** 玉の下を通す線の太さ。玉からはみ出す部分だけが見える。 */
-export const CORD_WIDTH = 0.16;
+/** 蛇の形を描く座標は、マスの一辺を100とする。 */
+export const SHAPE_CELL_SIZE = 100;
 
-/** 斜めに交わる線の上下を見分けるために、上の線の両脇に空ける幅。 */
-export const CORD_CASING_WIDTH = 0.23;
+/** `SHAPE_CELL_SIZE` の座標での、胴の太さ。 */
+export const BODY_WIDTH = 54;
 
 /**
  * なぞる指が入ったとみなす、マスの中心からの距離。

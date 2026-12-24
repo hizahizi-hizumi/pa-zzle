@@ -56,7 +56,7 @@ import { calculateTimeDeltaMs, type SpeedScoreRule } from "@/games/score";
 export type NumberSnakeOperation = { id: number } & (
   | {
       type: "placed";
-      /** この操作で引かれた線の数。 */
+      /** この操作でつながった組の数。 */
       connectionCount: number;
     }
   | { type: "removed" }

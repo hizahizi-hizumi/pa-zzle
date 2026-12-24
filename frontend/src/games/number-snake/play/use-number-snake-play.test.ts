@@ -79,14 +79,14 @@ describe("useNumberSnakePlay", () => {
       expect(selectedNumber).toBe(3);
     });
 
-    test("置いた操作を、引かれた線の数とともに知らせること", () => {
+    test("置いた操作を、つながった組の数とともに知らせること", () => {
       act(() => result.current.pressCell(4));
       const { operation } = result.current;
 
       expect(operation).toEqual({ id: 0, type: "placed", connectionCount: 1 });
     });
 
-    test("1回の動きでなぞって続けて置いた数字を、引かれた線を合わせて1つの操作として知らせること", () => {
+    test("1回の動きでなぞって続けて置いた数字を、つながった組を合わせて1つの操作として知らせること", () => {
       act(() => result.current.beginTrace([0, 4, 1]));
       const { numbers, operation } = result.current;
 

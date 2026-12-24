@@ -2,14 +2,15 @@ import type { NumberSnakeNumbers } from "@/games/number-snake/puzzle/board";
 import type { NumberSnakeLink } from "@/games/number-snake/puzzle/rules";
 import { getCellCenter } from "@/games/number-snake/ui/board/board-geometry";
 import {
-  NUMBER_SNAKE_CORD_PULL_MS,
-  NUMBER_SNAKE_CORD_TUG_PEAK_OFFSET,
+  NUMBER_SNAKE_BODY_GROW_MS,
+  NUMBER_SNAKE_TUG_PEAK_OFFSET,
 } from "@/games/number-snake/ui/board/board-motion-timing";
+import { getPathGrowthKeyframes } from "@/games/number-snake/ui/board/path-growth";
 import { MOTION_EASING, prefersReducedMotion } from "@/lib/motion";
 
 const SETTLE_MS = 180;
 
-/** つながった相手の玉が、置いた玉へ引かれる距離。玉の大きさを1とする。 */
+/** つながった相手の数字が、置いた数字へ引かれる距離。マスの一辺を1とする。 */
 const TUG_DISTANCE = 0.07;
 
 const settleKeyframes: Keyframe[] = [
@@ -23,14 +24,6 @@ type NumberSnakeBoardFigure = {
   links: readonly NumberSnakeLink[];
 };
 
-/** 置いた玉から相手の玉へ線を伸ばす。 */
-function getCordKeyframes(startsAtPlaced: boolean): Keyframe[] {
-  return [
-    { strokeDasharray: "1 1", strokeDashoffset: startsAtPlaced ? 1 : -1 },
-    { strokeDasharray: "1 1", strokeDashoffset: 0 },
-  ];
-}
-
 function getTugKeyframes(
   size: number,
   neighborCellIndex: number,
@@ -41,16 +34,39 @@ function getTugKeyframes(
   const x = (placed.x - neighbor.x) * TUG_DISTANCE * 100;
   const y = (placed.y - neighbor.y) * TUG_DISTANCE * 100;
   return [
-    { transform: "none" },
+    { transform: "none", easing: MOTION_EASING.standard },
     {
       transform: `translate(${x}%, ${y}%)`,
-      offset: NUMBER_SNAKE_CORD_TUG_PEAK_OFFSET,
+      offset: NUMBER_SNAKE_TUG_PEAK_OFFSET,
+      easing: MOTION_EASING.standard,
     },
     { transform: "none" },
   ];
 }
 
-/** 置いた玉を盤に座らせ、新しくつながった線を伸ばして相手の玉を引く。 */
+/** 置いた数字から相手の数字へ胴を伸ばす。交わりで2本に切れた胴は、置いた側から順に伸ばす。 */
+function animateBodyGrowth(
+  boardElement: HTMLElement,
+  linkNumber: number,
+  startsAtPlaced: boolean,
+): void {
+  const paths = Array.from(
+    boardElement.querySelectorAll(`[data-link="${linkNumber}"] path`),
+  );
+  const direction = startsAtPlaced ? "forward" : "backward";
+  const duration = NUMBER_SNAKE_BODY_GROW_MS / paths.length;
+  for (const [part, path] of paths.entries()) {
+    const order = startsAtPlaced ? part : paths.length - 1 - part;
+    path.animate?.(getPathGrowthKeyframes(direction), {
+      duration,
+      delay: order * duration,
+      easing: MOTION_EASING.enter,
+      fill: "backwards",
+    });
+  }
+}
+
+/** 置いた数字を盤に座らせ、新しくつながった胴を伸ばして相手の数字を引く。 */
 export function animatePlacement(
   boardElement: HTMLElement,
   size: number,
@@ -69,7 +85,7 @@ export function animatePlacement(
   );
   for (const number of placedNumbers) {
     boardElement
-      .querySelector(`[data-bead="${number}"]`)
+      .querySelector(`[data-number="${number}"]`)
       ?.animate?.(settleKeyframes, {
         duration: SETTLE_MS,
         easing: MOTION_EASING.enter,
@@ -84,14 +100,7 @@ export function animatePlacement(
       continue;
     }
     const startsAtPlaced = placedNumbers.has(link.number);
-    for (const line of boardElement.querySelectorAll(
-      `[data-link="${link.number}"] line`,
-    )) {
-      line.animate?.(getCordKeyframes(startsAtPlaced), {
-        duration: NUMBER_SNAKE_CORD_PULL_MS,
-        easing: MOTION_EASING.enter,
-      });
-    }
+    animateBodyGrowth(boardElement, link.number, startsAtPlaced);
 
     const neighbor = startsAtPlaced ? link.number + 1 : link.number;
     const [firstCellIndex, secondCellIndex] = link.cellIndices;
@@ -106,10 +115,9 @@ export function animatePlacement(
       ? [firstCellIndex, secondCellIndex]
       : [secondCellIndex, firstCellIndex];
     boardElement
-      .querySelector(`[data-bead="${neighbor}"]`)
+      .querySelector(`[data-number="${neighbor}"]`)
       ?.animate?.(getTugKeyframes(size, neighborCellIndex, placedCellIndex), {
-        duration: NUMBER_SNAKE_CORD_PULL_MS,
-        easing: MOTION_EASING.standard,
+        duration: NUMBER_SNAKE_BODY_GROW_MS,
       });
   }
 }

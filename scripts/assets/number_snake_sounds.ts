@@ -1,9 +1,9 @@
 /**
  * ナンバースネークの効果音（frontend/src/games/number-snake/assets/sounds/*.flac）を合成して書き出す。
  *
- * 素材は、数字を刻んだ陶の玉を木の盤に並べ、1本につないだもの。置く音は玉が盤の窪みに座る短い音、留める音は玉どうしが
- * 触れる硬い音、外す音は玉を窪みから持ち上げるこもった音にする。クリアは、留める音を道に沿って続けた後の、
- * つながった玉がまとめて鳴る和音。
+ * 素材は、やわらかい蛇の胴。硬い物が当たる音は使わず、高さの滑る丸い音だけで作る。置く音は胴の1切れが座る低く丸い音、
+ * つながる音は胴が伸びて届く一段高い音、外す音は下へ抜ける音にする。クリアは、つながる音をしっぽから頭まで続けた後の和音に、
+ * 舌を出す短い息を添える。
  *
  * 録音は使わず、Chromium の OfflineAudioContext で、種を固定した雑音と減衰する正弦波を重ねて描く。ffmpeg（6.1）と、
  * 環境の全体インストールの playwright（Chromium）が要る。
@@ -37,6 +37,7 @@ type Filter = {
  * 音に重ねる層。
  * - `noise`: 種 `seed` の白色雑音を `atMs` から鳴らし、`decayMs` で 1/e まで減らす。
  * - `tone`: `atMs` から鳴らし、`decayMs` で 1/e まで減る正弦波。`attackMs` で立ち上がりをやわらげる。
+ *   `glide` を渡すと、`ms` をかけて高さを `toFrequencyHz` まで滑らせる。
  */
 type Layer =
   | {
@@ -52,6 +53,7 @@ type Layer =
       frequencyHz: number;
       atMs: number;
       attackMs?: number;
+      glide?: { toFrequencyHz: number; ms: number };
       decayMs: number;
       gain: number;
     };
@@ -66,93 +68,73 @@ type Recipe = {
 
 const chordFrequencies = [523.25, 659.25, 783.99, 1046.5] as const;
 
-/** 陶の玉が触れて鳴る高さ。倍音にならない比で、硬い小さな玉に聞こえるようにする。 */
-const ceramicFrequencies = [3105, 5120, 7340] as const;
+/** 舌を出し始める時刻（NumberSnakeClearAnimation の `TONGUE_DELAY_MS`）と、その後の小さな一息。 */
+const tongueBreathTimesMs = [160, 250] as const;
 
 const recipes: readonly Recipe[] = [
   {
     name: "placed",
-    durationMs: 90,
-    loudnessDbfs: -41,
+    durationMs: 110,
+    loudnessDbfs: -39,
     layers: [
       {
-        kind: "noise",
-        seed: 11,
+        kind: "tone",
+        frequencyHz: 300,
+        glide: { toFrequencyHz: 415, ms: 45 },
         atMs: 0,
-        decayMs: 2.5,
-        gain: 0.5,
-        filters: [{ type: "bandpass", frequencyHz: 1900, q: 0.9 }],
+        attackMs: 4,
+        decayMs: 20,
+        gain: 0.42,
       },
-      { kind: "tone", frequencyHz: 610, atMs: 0, decayMs: 11, gain: 0.42 },
-      { kind: "tone", frequencyHz: 305, atMs: 0, decayMs: 13, gain: 0.22 },
       {
         kind: "tone",
-        frequencyHz: ceramicFrequencies[0],
-        atMs: 1,
-        decayMs: 7,
+        frequencyHz: 600,
+        glide: { toFrequencyHz: 830, ms: 45 },
+        atMs: 0,
+        attackMs: 4,
+        decayMs: 11,
         gain: 0.1,
       },
     ],
   },
   {
     name: "linked",
-    durationMs: 70,
-    loudnessDbfs: -43,
+    durationMs: 90,
+    loudnessDbfs: -42,
     layers: [
       {
-        kind: "noise",
-        seed: 21,
+        kind: "tone",
+        frequencyHz: 587.33,
+        glide: { toFrequencyHz: 783.99, ms: 35 },
         atMs: 0,
-        decayMs: 0.8,
-        gain: 0.3,
-        filters: [{ type: "bandpass", frequencyHz: 6200, q: 1.2 }],
+        attackMs: 3,
+        decayMs: 16,
+        gain: 0.32,
       },
       {
         kind: "tone",
-        frequencyHz: ceramicFrequencies[0],
+        frequencyHz: 1174.66,
+        glide: { toFrequencyHz: 1567.98, ms: 35 },
         atMs: 0,
-        decayMs: 11,
-        gain: 0.3,
-      },
-      {
-        kind: "tone",
-        frequencyHz: ceramicFrequencies[1],
-        atMs: 0,
-        decayMs: 6,
-        gain: 0.14,
-      },
-      {
-        kind: "tone",
-        frequencyHz: ceramicFrequencies[2],
-        atMs: 0,
-        decayMs: 3,
+        attackMs: 3,
+        decayMs: 8,
         gain: 0.06,
       },
     ],
   },
   {
     name: "removed",
-    durationMs: 80,
-    loudnessDbfs: -44,
+    durationMs: 100,
+    loudnessDbfs: -42,
     layers: [
       {
-        kind: "noise",
-        seed: 31,
-        atMs: 0,
-        decayMs: 8,
-        gain: 0.5,
-        filters: [
-          { type: "highpass", frequencyHz: 220 },
-          { type: "lowpass", frequencyHz: 850, q: 0.7 },
-        ],
-      },
-      {
         kind: "tone",
-        frequencyHz: 420,
-        atMs: 2,
+        frequencyHz: 415,
+        glide: { toFrequencyHz: 270, ms: 60 },
+        atMs: 0,
         attackMs: 5,
-        decayMs: 14,
-        gain: 0.2,
+        decayMs: 20,
+        gain: 0.36,
       },
     ],
   },
@@ -179,13 +161,17 @@ const recipes: readonly Recipe[] = [
           gain: 0.18,
         }),
       ),
-      ...ceramicFrequencies.map(
-        (frequencyHz, index): Layer => ({
-          kind: "tone",
-          frequencyHz,
-          atMs: index * 14,
-          decayMs: 60 - index * 15,
-          gain: 0.05,
+      ...tongueBreathTimesMs.map(
+        (atMs, index): Layer => ({
+          kind: "noise",
+          seed: 41 + index,
+          atMs,
+          decayMs: 26,
+          gain: 0.09,
+          filters: [
+            { type: "highpass", frequencyHz: 3800 },
+            { type: "lowpass", frequencyHz: 8200, q: 0.7 },
+          ],
         }),
       ),
     ],
@@ -236,7 +222,13 @@ async function renderRecipes(): Promise<Record<string, Float32Array>> {
             const at = layer.atMs / 1000;
             if (layer.kind === "tone") {
               const oscillator = context.createOscillator();
-              oscillator.frequency.value = layer.frequencyHz;
+              oscillator.frequency.setValueAtTime(layer.frequencyHz, at);
+              if (layer.glide) {
+                oscillator.frequency.exponentialRampToValueAtTime(
+                  layer.glide.toFrequencyHz,
+                  at + layer.glide.ms / 1000,
+                );
+              }
               const attack = (layer.attackMs ?? 1) / 1000;
               envelope.gain.setValueAtTime(0, 0);
               envelope.gain.setValueAtTime(0, at);

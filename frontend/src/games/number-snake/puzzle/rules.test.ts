@@ -134,13 +134,16 @@ describe("countNewNumberSnakeConnections", () => {
     ["数字を外した", ["1 . 4", ". . .", "9 . ."], 0],
   ] as const;
 
-  test.each(cases)("%sなら、増えた線の数を返すこと", (_, rows, expected) => {
-    const count = countNewNumberSnakeConnections(
-      size,
-      before,
-      parseNumberSnakeNumbers(rows),
-    );
+  test.each(cases)(
+    "%sなら、増えたつながりの数を返すこと",
+    (_, rows, expected) => {
+      const count = countNewNumberSnakeConnections(
+        size,
+        before,
+        parseNumberSnakeNumbers(rows),
+      );
 
-    expect(count).toBe(expected);
-  });
+      expect(count).toBe(expected);
+    },
+  );
 });
