@@ -412,6 +412,7 @@
                       "!@/features/records/hooks/use-play-attempt-record",
                       "!@/features/records/hooks/use-play-history-import",
                       "!@/features/records/hooks/use-play-records",
+                      "!@/features/records/hooks/use-record-owner-id",
                       "!@/features/records/hooks/use-save-play-record",
                       "!@/features/records/play-attempt",
                       "!@/features/records/play-record",
@@ -569,6 +570,7 @@
                       "!@/features/records/hooks/use-play-attempt-record",
                       "!@/features/records/hooks/use-play-history-import",
                       "!@/features/records/hooks/use-play-records",
+                      "!@/features/records/hooks/use-record-owner-id",
                       "!@/features/records/hooks/use-save-play-record",
                       "!@/features/records/play-attempt",
                       "!@/features/records/play-record",
@@ -724,6 +726,7 @@
                       "!@/features/records/hooks/use-play-attempt-record",
                       "!@/features/records/hooks/use-play-history-import",
                       "!@/features/records/hooks/use-play-records",
+                      "!@/features/records/hooks/use-record-owner-id",
                       "!@/features/records/hooks/use-save-play-record",
                       "!@/features/records/play-attempt",
                       "!@/features/records/play-record",
@@ -869,6 +872,7 @@
                       "!@/features/records/hooks/use-play-attempt-record",
                       "!@/features/records/hooks/use-play-history-import",
                       "!@/features/records/hooks/use-play-records",
+                      "!@/features/records/hooks/use-record-owner-id",
                       "!@/features/records/hooks/use-save-play-record",
                       "!@/features/records/play-attempt",
                       "!@/features/records/play-record",
@@ -1014,6 +1018,7 @@
                       "!@/features/records/hooks/use-play-attempt-record",
                       "!@/features/records/hooks/use-play-history-import",
                       "!@/features/records/hooks/use-play-records",
+                      "!@/features/records/hooks/use-record-owner-id",
                       "!@/features/records/hooks/use-save-play-record",
                       "!@/features/records/play-attempt",
                       "!@/features/records/play-record",
@@ -1424,7 +1429,11 @@
                     "message": "[dependency/feature-settings] 機能はアプリ・具体ゲーム内部へ逆依存しない。"
                   },
                   {
-                    "group": ["@/features/records/**"],
+                    "group": [
+                      "@/features/records/**",
+                      "!@/features/records/hooks/use-record-owner-id",
+                      "!@/features/records/read-record-sync-status"
+                    ],
                     "message": "[dependency/feature-public-settings] settings は records の公開契約だけを参照する。"
                   },
                   {
@@ -1482,6 +1491,7 @@
                       "!@/features/records/hooks/use-play-attempt-record",
                       "!@/features/records/hooks/use-play-history-import",
                       "!@/features/records/hooks/use-play-records",
+                      "!@/features/records/hooks/use-record-owner-id",
                       "!@/features/records/hooks/use-save-play-record",
                       "!@/features/records/play-attempt",
                       "!@/features/records/play-record",

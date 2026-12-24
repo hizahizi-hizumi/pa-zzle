@@ -63,6 +63,7 @@ export const featurePublicImports: Record<
   },
   settings: {
     "random-play": ["random-problem-settings"],
+    records: ["hooks/use-record-owner-id", "read-record-sync-status"],
   },
 };
 export const featureAreas = Object.keys(featurePublicImports) as FeatureArea[];
@@ -74,6 +75,7 @@ export const featurePublicModules: Record<FeatureArea, readonly string[]> = {
     "hooks/use-play-attempt-record",
     "hooks/use-play-history-import",
     "hooks/use-play-records",
+    "hooks/use-record-owner-id",
     "hooks/use-save-play-record",
     "play-attempt",
     "play-record",
