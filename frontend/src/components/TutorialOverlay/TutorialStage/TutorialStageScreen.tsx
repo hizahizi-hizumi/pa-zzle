@@ -55,6 +55,7 @@ type TutorialStageScreenProps = {
   onIntroEnd: () => void;
   onRestart: () => void;
   onRequestHint: (() => void) | null;
+  onAdvance: (() => void) | null;
   onOpenHowToPlay: (() => void) | null;
   renderPhrase?: (phrase: string) => ReactNode;
   ref?: Ref<HTMLDivElement>;
@@ -126,6 +127,7 @@ export function TutorialStageScreen({
   onIntroEnd,
   onRestart,
   onRequestHint,
+  onAdvance,
   onOpenHowToPlay,
   renderPhrase,
   ref,
@@ -381,6 +383,16 @@ export function TutorialStageScreen({
           {showsGoal && (
             <Button type="button" size="lg" onClick={handleStart}>
               はじめる
+            </Button>
+          )}
+          {onAdvance && introScene === null && phase === "playing" && (
+            <Button
+              type="button"
+              size="sm"
+              className={appearClassName}
+              onClick={onAdvance}
+            >
+              次へ
             </Button>
           )}
           {onRequestHint && introScene === null && phase === "playing" && (

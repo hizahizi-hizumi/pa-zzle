@@ -37,6 +37,8 @@ export type TutorialStageProps = {
   onIntroEnd: () => void;
   onRestart: () => void;
   onRequestHint?: (() => void) | null;
+  /** 渡している間だけ「次へ」を出し、読み終えた人が押して一言を先へ進める。 */
+  onAdvance?: (() => void) | null;
   renderHowToPlayDialog?: (control: HowToPlayDialogControl) => ReactNode;
   renderPhrase?: (phrase: string) => ReactNode;
   onClose: () => void;
@@ -69,6 +71,7 @@ export function TutorialStage({
   onIntroEnd,
   onRestart,
   onRequestHint = null,
+  onAdvance = null,
   renderHowToPlayDialog,
   renderPhrase,
   onClose,
@@ -114,6 +117,7 @@ export function TutorialStage({
             onIntroEnd={onIntroEnd}
             onRestart={onRestart}
             onRequestHint={onRequestHint}
+            onAdvance={onAdvance}
             onOpenHowToPlay={
               renderHowToPlayDialog ? () => setHowToPlayOpen(true) : null
             }
