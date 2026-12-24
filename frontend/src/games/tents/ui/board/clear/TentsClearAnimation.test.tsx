@@ -92,7 +92,9 @@ describe("TentsClearAnimation", () => {
             finished: new Promise(() => {}),
           }) as unknown as Animation,
       );
-      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+      vi.useFakeTimers({
+        toFake: ["setTimeout", "clearTimeout", "performance"],
+      });
       render(
         <TentsClearAnimation
           active
@@ -104,12 +106,6 @@ describe("TentsClearAnimation", () => {
         </TentsClearAnimation>,
       );
     });
-
-    function passSkipGuard(): void {
-      act(() => {
-        vi.advanceTimersByTime(SKIP_GUARD_MS);
-      });
-    }
 
     function getSkipButton(): HTMLElement {
       return screen.getByRole("button", { name: "演出を飛ばす" });
@@ -134,94 +130,92 @@ describe("TentsClearAnimation", () => {
       ["Space を押す", () => fireEvent.keyDown(document.body, { key: " " })],
     ] as const;
 
-    test.each(skipCases)(
-      "%s と、動きを止めて飛ばしたことを知らせ、最後の姿まで移り変わらせてから完了を通知すること",
-      (_, skip) => {
-        passSkipGuard();
-
-        skip();
-        const canceledCount = cancel.mock.calls.length;
-        const completedAtOnce = onComplete.mock.calls.length;
-        act(() => {
-          vi.advanceTimersByTime(getSkippedDuskDurationMs(0) + CLEAR_HOLD_MS);
-        });
-
-        expect(canceledCount).toBe(1);
-        expect(onSkip).toHaveBeenCalledOnce();
-        expect(completedAtOnce).toBe(0);
-        expect(onComplete).toHaveBeenCalledOnce();
-      },
-    );
-
-    test("今の見た目から移り変わる動きを当ててから、流れている動きを止めること", () => {
-      passSkipGuard();
-      const animate = vi.mocked(Element.prototype.animate);
-      animate.mockClear();
-
-      pressSkipButton();
-
-      const [startedAt = Number.NaN] = animate.mock.invocationCallOrder;
-      const [canceledAt = Number.NaN] = cancel.mock.invocationCallOrder;
-      expect(animate).toHaveBeenCalledOnce();
-      expect(startedAt).toBeLessThan(canceledAt);
-    });
-
-    test("終わり際に飛ばしても、飛ばさないより長く待たせないこと", () => {
-      passSkipGuard();
-      vi.spyOn(performance, "now").mockReturnValue(
-        performance.now() + getClearFinishOffsetMs(1) + 2_000,
-      );
-
-      pressSkipButton();
-      act(() => {
-        vi.advanceTimersByTime(0);
-      });
-
-      expect(onComplete).toHaveBeenCalledOnce();
-    });
-
-    test("飛ばした後に画面を離れたら、完了を通知しないこと", () => {
-      passSkipGuard();
-      pressSkipButton();
-
-      cleanup();
-      vi.advanceTimersByTime(getSkippedDuskDurationMs(0) + CLEAR_HOLD_MS);
-
-      expect(onComplete).not.toHaveBeenCalled();
-    });
-
     test("最後のテントを続けて押した分では、飛ばさないこと", () => {
       pressSkipButton();
 
       expect(onSkip).not.toHaveBeenCalled();
     });
 
-    test("続けて押しても、1回だけ飛ばすこと", () => {
-      passSkipGuard();
-      pressSkipButton();
-      pressSkipButton();
-      act(() => {
-        vi.advanceTimersByTime(getSkippedDuskDurationMs(0) + CLEAR_HOLD_MS);
+    describe("最後のテントを続けて押した分を受けない間が過ぎた場合", () => {
+      beforeEach(() => {
+        act(() => {
+          vi.advanceTimersByTime(SKIP_GUARD_MS);
+        });
       });
 
-      expect(onSkip).toHaveBeenCalledOnce();
-      expect(onComplete).toHaveBeenCalledOnce();
-    });
+      test.each(skipCases)(
+        "%s と、動きを止めて飛ばしたことを知らせ、最後の姿まで移り変わらせてから完了を通知すること",
+        (_, skip) => {
+          skip();
+          const canceledCount = cancel.mock.calls.length;
+          const completedAtOnce = onComplete.mock.calls.length;
+          act(() => {
+            vi.advanceTimersByTime(getSkippedDuskDurationMs(0) + CLEAR_HOLD_MS);
+          });
 
-    test("演出が始まる前の押しから続く click では、飛ばさないこと", () => {
-      passSkipGuard();
+          expect(canceledCount).toBe(1);
+          expect(onSkip).toHaveBeenCalledOnce();
+          expect(completedAtOnce).toBe(0);
+          expect(onComplete).toHaveBeenCalledOnce();
+        },
+      );
 
-      fireEvent.click(getSkipButton(), { detail: 1 });
+      test("今の見た目から移り変わる動きを当ててから、流れている動きを止めること", () => {
+        const animate = vi.mocked(Element.prototype.animate);
+        animate.mockClear();
 
-      expect(onSkip).not.toHaveBeenCalled();
-    });
+        pressSkipButton();
 
-    test("最後の1手のキーを押し続けていても、飛ばさないこと", () => {
-      passSkipGuard();
+        const [startedAt = Number.NaN] = animate.mock.invocationCallOrder;
+        const [canceledAt = Number.NaN] = cancel.mock.invocationCallOrder;
+        expect(animate).toHaveBeenCalledOnce();
+        expect(startedAt).toBeLessThan(canceledAt);
+      });
 
-      fireEvent.keyDown(document.body, { key: "Enter", repeat: true });
+      test("終わり際に飛ばしても、飛ばさないより長く待たせないこと", () => {
+        act(() => {
+          vi.advanceTimersByTime(getClearFinishOffsetMs(1) + 2_000);
+        });
 
-      expect(onSkip).not.toHaveBeenCalled();
+        pressSkipButton();
+        act(() => {
+          vi.advanceTimersByTime(0);
+        });
+
+        expect(onComplete).toHaveBeenCalledOnce();
+      });
+
+      test("飛ばした後に画面を離れたら、完了を通知しないこと", () => {
+        pressSkipButton();
+
+        cleanup();
+        vi.advanceTimersByTime(getSkippedDuskDurationMs(0) + CLEAR_HOLD_MS);
+
+        expect(onComplete).not.toHaveBeenCalled();
+      });
+
+      test("続けて押しても、1回だけ飛ばすこと", () => {
+        pressSkipButton();
+        pressSkipButton();
+        act(() => {
+          vi.advanceTimersByTime(getSkippedDuskDurationMs(0) + CLEAR_HOLD_MS);
+        });
+
+        expect(onSkip).toHaveBeenCalledOnce();
+        expect(onComplete).toHaveBeenCalledOnce();
+      });
+
+      test("演出が始まる前の押しから続く click では、飛ばさないこと", () => {
+        fireEvent.click(getSkipButton(), { detail: 1 });
+
+        expect(onSkip).not.toHaveBeenCalled();
+      });
+
+      test("最後の1手のキーを押し続けていても、飛ばさないこと", () => {
+        fireEvent.keyDown(document.body, { key: "Enter", repeat: true });
+
+        expect(onSkip).not.toHaveBeenCalled();
+      });
     });
   });
 

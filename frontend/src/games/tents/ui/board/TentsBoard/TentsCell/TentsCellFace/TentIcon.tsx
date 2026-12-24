@@ -1,7 +1,10 @@
-import { TentShape, type TentTone } from "@/games/tents/ui/board/TentShape";
+import {
+  TentShape,
+  type TentTone,
+} from "@/games/tents/ui/board/TentsBoard/TentShape";
 
 type TentIconProps = {
-  tone: TentTone;
+  tone: Exclude<TentTone, "lit">;
 };
 
 export function TentIcon({ tone }: TentIconProps) {

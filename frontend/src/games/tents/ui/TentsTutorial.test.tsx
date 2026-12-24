@@ -296,6 +296,12 @@ describe("TentsTutorial", () => {
       renderTutorial(progressAtStep(4));
     });
 
+    test("木を押すと、枝葉の音を鳴らすこと", () => {
+      pressCell("5行1列");
+
+      expect(listPlayedSounds()).toEqual(["tree-rustled"]);
+    });
+
     test("木を押すと、印を目立たせ直すこと", () => {
       pressCell("5行1列");
 

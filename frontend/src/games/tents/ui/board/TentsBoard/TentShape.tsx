@@ -26,11 +26,12 @@ type TentShapeProps = {
   tone: TentTone;
 };
 
-/** 一辺 100 の枠に描くテント。日の影は、昼の絵に重ねる赤と、夜の絵には付けない。`data-tent-part` は、張る動きが部分ごとに動かす目印。 */
+/** 一辺 100 の枠に描くテント。`data-tent-part` は、張る動きが部分ごとに動かす目印。 */
 export function TentShape({ tone }: TentShapeProps) {
   const { cloth, shade, door } = toneClassNames[tone];
   return (
     <>
+      {/* 赤は昼の絵に重ねるので、影を二重に落とさない。 */}
       {tone === "normal" && (
         <path
           data-tent-part="shadow"

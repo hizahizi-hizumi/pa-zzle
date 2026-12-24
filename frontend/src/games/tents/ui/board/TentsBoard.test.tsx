@@ -7,6 +7,7 @@ import {
 } from "@testing-library/react";
 import type { ComponentProps } from "react";
 
+import { createTentsOperation } from "@/games/tents/play/use-tents-play";
 import {
   parseTentsSolvedLayout,
   type TentsPlacement,
@@ -57,8 +58,10 @@ describe("TentsBoard", () => {
     return within(getBoard()).getByRole("button", { name });
   }
 
-  function renderBoard(props: Partial<ComponentProps<typeof TentsBoard>>) {
-    render(
+  function createBoardElement(
+    props: Partial<ComponentProps<typeof TentsBoard>>,
+  ) {
+    return (
       <TentsBoard
         board={placedView}
         interactionDisabled={false}
@@ -68,12 +71,17 @@ describe("TentsBoard", () => {
         onSweepEnd={onSweepEnd}
         onSweepCancel={onSweepCancel}
         {...props}
-      />,
+      />
     );
+  }
+
+  function renderBoard(props: Partial<ComponentProps<typeof TentsBoard>>) {
+    return render(createBoardElement(props));
   }
 
   describe("木を押した場合", () => {
     const animate = vi.fn();
+    const onPressTree = vi.fn();
 
     beforeEach(() => {
       Element.prototype.animate = animate as unknown as Element["animate"];
@@ -96,7 +104,6 @@ describe("TentsBoard", () => {
           "matchMedia",
           vi.fn(() => ({ matches: reduced })),
         );
-        const onPressTree = vi.fn();
         renderBoard({ onPressTree });
 
         fireEvent.click(getCell(/^1行1列/), { detail: 0 });
@@ -109,6 +116,50 @@ describe("TentsBoard", () => {
         expect(onPressTree).toHaveBeenCalledOnce();
       },
     );
+  });
+
+  describe("置いた物を片付けた場合", () => {
+    const animate = vi.fn();
+
+    beforeEach(() => {
+      Element.prototype.animate = animate as unknown as Element["animate"];
+    });
+
+    afterEach(() => {
+      Reflect.deleteProperty(Element.prototype, "animate");
+    });
+
+    /** 2行1列だけに置いた盤面。 */
+    function createPlacements(placement: TentsPlacement): TentsPlacement[] {
+      return solution.map((_, index) => (index === 3 ? placement : null));
+    }
+
+    const clearedCases = [
+      ["テントを外したときは、たたんで見せる", "tent", "grass", 1],
+      ["草を消したときは、何もたたまない", "grass", null, 0],
+    ] as const;
+
+    test.each(clearedCases)("%s こと", (_, before, after, foldedCount) => {
+      const { rerender } = renderBoard({
+        board: createTentsBoardView(puzzleBoard, createPlacements(before)),
+      });
+
+      rerender(
+        createBoardElement({
+          board: createTentsBoardView(puzzleBoard, createPlacements(after)),
+          operation: createTentsOperation(
+            1,
+            createPlacements(before),
+            createPlacements(after),
+          ),
+        }),
+      );
+
+      const folded = animate.mock.contexts.filter((element) =>
+        (element as Element).matches("[data-folded]"),
+      );
+      expect(folded).toHaveLength(foldedCount);
+    });
   });
 
   test("外の数字を出さない盤面では、マスだけを描くこと", () => {

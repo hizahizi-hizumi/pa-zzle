@@ -8,8 +8,8 @@ import {
 } from "@/games/tents/ui/board/board-geometry";
 import type { TentsClearLight } from "@/games/tents/ui/board/clear/clear-steps";
 import { getClearLightOffsetMs } from "@/games/tents/ui/board/clear/clear-timing";
-import { TentShape } from "@/games/tents/ui/board/TentShape";
-import { TreeShape } from "@/games/tents/ui/board/TreeShape";
+import { TentShape } from "@/games/tents/ui/board/TentsBoard/TentShape";
+import { TreeShape } from "@/games/tents/ui/board/TentsBoard/TreeShape";
 
 type TentsNightLightsProps = {
   size: number;

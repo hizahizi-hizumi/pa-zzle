@@ -15,6 +15,7 @@ import {
 import { TentsBoard } from "@/games/tents/ui/board/TentsBoard";
 import { campColorStyle } from "@/games/tents/ui/camp-colors";
 import type { TentsFigureState } from "@/games/tents/ui/TentsHowToPlayDialog/figure-boards";
+import { playTreeRustleSound } from "@/games/tents/ui/use-tents-sound-effects";
 import { cn } from "@/lib/utils";
 
 /** `inherited` のマスの大きさは、図を置く所が `--tents-figure-cell` で決める。 */
@@ -118,6 +119,7 @@ export function HowToPlayFigure({
       sweepable={sweepable}
       interactionDisabled={interactionDisabled || label !== undefined}
       onCycleCell={onCycleCell}
+      onPressTree={playTreeRustleSound}
       onPlaceCell={onPlaceCell}
       onSweepGrass={onSweepGrass}
       onSweepEnd={onSweepEnd}

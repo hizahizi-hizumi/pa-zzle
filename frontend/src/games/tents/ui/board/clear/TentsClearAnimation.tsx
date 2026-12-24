@@ -6,7 +6,6 @@ import {
   useEffectEvent,
   useLayoutEffect,
   useRef,
-  useState,
 } from "react";
 
 import {
@@ -41,6 +40,8 @@ const CLEAR_HOLD_MS = 400;
 const CLEAR_REDUCED_MOTION_HOLD_MS = NIGHT_OFFSET_MS + 700;
 /** 最後のテントを続けて押した分を、演出を飛ばす操作として受けない間。 */
 const SKIP_GUARD_MS = 400;
+/** 途中だけ急に明るさが変わらないよう、色は同じ速さで移す。 */
+const COLOR_SHIFT_EASING = "linear";
 
 const skipKeys: ReadonlySet<string> = new Set(["Enter", " "]);
 
@@ -64,10 +65,6 @@ const boardDuskKeyframes: Keyframe[] = [
 /** 灯りがともっていく間の夜の濃さ。 */
 const DEEPEST_NIGHT_OPACITY = 0.82;
 
-/**
- * 暮れきった夜は、灯りがそろって明るくなる仕上げと一緒に、盤面に重ねた夜の濃さまで明るくする。
- * 暗い盤面から明るい結果の画面へ、急に移らないため。
- */
 function createBoardNightKeyframes(
   finishOffsetMs: number,
   durationMs: number,
@@ -161,7 +158,7 @@ function animateColors(
     animate(element, keyframes, {
       duration: durationMs,
       delay: DUSK_DELAY_MS,
-      easing: "linear",
+      easing: COLOR_SHIFT_EASING,
       fill: "backwards",
     }),
   );
@@ -215,7 +212,7 @@ function animateToFinalLook(
   return elements.flatMap((element, index) =>
     animate(element, [currentLooks[index] ?? {}, {}], {
       duration: durationMs,
-      easing: "linear",
+      easing: COLOR_SHIFT_EASING,
     }),
   );
 }
@@ -254,13 +251,12 @@ function ClearRun({
   onSkip,
   onComplete,
 }: ClearRunProps) {
-  const [skipped, setSkipped] = useState(false);
   const pressedOnButtonRef = useRef(false);
   /** 飛ばした後に描き直しても、演出を始めから流し直さない。 */
   const skippedRef = useRef(false);
   const startedAtRef = useRef(0);
-  const skipGuardedRef = useRef(true);
   const stopPlayingRef = useRef<() => void>(() => {});
+  const stopFinishingRef = useRef<() => void>(() => {});
 
   // 完成した姿を一瞬見せてから始まりの姿へ戻らないよう、描く前に動きを当てる。
   useLayoutEffect(() => {
@@ -297,12 +293,15 @@ function ClearRun({
     return stopPlaying;
   }, [containerRef, tentCount, onComplete]);
 
-  useLayoutEffect(() => {
-    if (!skipped) {
+  useEffect(() => () => stopFinishingRef.current(), []);
+
+  function skip(): void {
+    const elapsedMs = performance.now() - startedAtRef.current;
+    if (skippedRef.current || elapsedMs < SKIP_GUARD_MS) {
       return;
     }
+    skippedRef.current = true;
     const container = containerRef.current;
-    const elapsedMs = performance.now() - startedAtRef.current;
     const durationMs = getSkippedDuskDurationMs(getDuskRatio(elapsedMs));
     // 今の見た目を読んでから、流れている動きを止める。
     const animations = container
@@ -320,27 +319,13 @@ function ClearRun({
         ),
       ),
     );
-    return () => {
+    stopFinishingRef.current = () => {
       window.clearTimeout(timer);
       for (const animation of animations) {
         animation.cancel();
       }
     };
-  }, [containerRef, skipped, tentCount, onComplete]);
-
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      skipGuardedRef.current = false;
-    }, SKIP_GUARD_MS);
-    return () => window.clearTimeout(timer);
-  }, []);
-
-  function skip(): void {
-    if (!skipped && !skipGuardedRef.current) {
-      skippedRef.current = true;
-      setSkipped(true);
-      onSkip?.();
-    }
+    onSkip?.();
   }
   const skipByKey = useEffectEvent(skip);
 

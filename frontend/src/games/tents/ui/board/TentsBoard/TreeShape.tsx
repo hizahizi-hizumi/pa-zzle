@@ -24,11 +24,12 @@ type TreeShapeProps = {
   tone: TreeTone;
 };
 
-/** 一辺 100 の枠に描く木。日の影は、昼の絵に重ねる赤と、夜の絵には付けない。`data-tree-standing` は、揺らす幹と枝葉の目印。 */
+/** 一辺 100 の枠に描く木。`data-tree-standing` は、揺らす幹と枝葉の目印。 */
 export function TreeShape({ tone }: TreeShapeProps) {
   const { canopy, light, trunk } = toneClassNames[tone];
   return (
     <>
+      {/* 赤は昼の絵に重ねるので、影を二重に落とさない。 */}
       {tone === "normal" && (
         <ellipse
           cx="62"
