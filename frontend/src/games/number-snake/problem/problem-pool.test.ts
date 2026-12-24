@@ -24,10 +24,10 @@ describe("問題集", () => {
     ),
   );
 
-  test("どのレベルにも300問あること", () => {
+  test("どのレベルにも500問あること", () => {
     const counts = pooledByDifficulty.map((pooled) => pooled.length);
 
-    expect(counts).toEqual([300, 300, 300, 300, 300]);
+    expect(counts).toEqual([500, 500, 500, 500, 500]);
   });
 
   test.each(difficulties)(
