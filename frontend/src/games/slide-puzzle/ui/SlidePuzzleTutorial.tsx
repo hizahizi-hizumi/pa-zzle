@@ -367,7 +367,7 @@ export function SlidePuzzleTutorial({
         {(showsGoal) => (
           // タイルの無い所を押したときに次に押すタイルへ目を向けさせるだけで、キーで押す物は無い。
           <div
-            className="aspect-square w-[min(100cqw,100cqh,28rem)]"
+            className="mx-auto aspect-square w-[min(100cqw,100cqh,28rem)]"
             onClick={handleBoardAreaClick}
           >
             <SlidePuzzleBoard
