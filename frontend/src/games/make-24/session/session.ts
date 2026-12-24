@@ -2,10 +2,7 @@ import {
   assertMake24Problem,
   type Make24Problem,
 } from "@/games/make-24/problem/problem";
-import {
-  formatMake24Expression,
-  type Make24Expression,
-} from "@/games/make-24/puzzle/expression";
+import type { Make24Expression } from "@/games/make-24/puzzle/expression";
 import {
   emptyMake24Formula,
   type Make24Formula,
@@ -52,16 +49,14 @@ function reachesTarget(evaluation: Make24FormulaEvaluation): boolean {
   );
 }
 
-/** 書き上がった式の計算。無駄なかっこの有無と、計算の結果を変えないかっこの位置は区別しない。 */
-function describeCalculation(
-  evaluation: Make24FormulaEvaluation,
-): string | null {
-  return "expression" in evaluation
-    ? formatMake24Expression(evaluation.expression)
-    : null;
+function missesTarget(evaluation: Make24FormulaEvaluation): boolean {
+  return (
+    evaluation.status === "division-by-zero" ||
+    (evaluation.status === "valued" && !reachesTarget(evaluation))
+  );
 }
 
-/** 4つの数を使い切った式が24なら、クリアにする。24以外なら、計算が変わるたびに外した回数を数える。 */
+/** 4つの数を使い切った式が24なら、クリアにする。24以外に変わったときは回数を数え、24以外のまま直している間は数え足さない。 */
 export function writeMake24SessionFormula(
   session: Make24Session,
   formula: Make24Formula,
@@ -80,15 +75,13 @@ export function writeMake24SessionFormula(
       clearedAt: writtenAt,
     };
   }
-  const calculation = describeCalculation(evaluation);
-  const missesTarget =
-    calculation !== null &&
-    calculation !==
-      describeCalculation(evaluateMake24Formula(session.puzzleState.tokens));
+  const startsMissing =
+    missesTarget(evaluation) &&
+    !missesTarget(evaluateMake24Formula(session.puzzleState.tokens));
   return {
     ...session,
     puzzleState: formula,
-    missedTargetCount: session.missedTargetCount + (missesTarget ? 1 : 0),
+    missedTargetCount: session.missedTargetCount + (startsMissing ? 1 : 0),
   };
 }
 
