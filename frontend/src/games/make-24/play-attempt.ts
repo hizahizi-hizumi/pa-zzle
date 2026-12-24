@@ -8,8 +8,7 @@ export function createMake24PlayAttemptProgress(
 ) {
   return {
     elapsedMs: getSessionElapsedMs(session, abandonedAt),
-    combinationCount: session.combinationCount,
-    undoCount: session.undoCount,
+    missedTargetCount: session.missedTargetCount,
     restartCount: session.restartCount,
   } satisfies PlayAttemptProgress;
 }

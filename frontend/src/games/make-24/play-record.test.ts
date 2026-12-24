@@ -34,8 +34,7 @@ const expression = {
 const performance = {
   expression,
   elapsedMs: 74_250,
-  combinationCount: 6,
-  undoCount: 1,
+  missedTargetCount: 2,
   restartCount: 1,
 };
 
@@ -87,20 +86,15 @@ describe("isMake24PlayRecord", () => {
     ["作った記録", record, true],
     ["未定義の難易度", withPayload({ difficulty: "9" }), false],
     [
-      "合わせた手がクリアに足りない",
+      "24以外の答えの回数が無い",
       withPayload({
-        performance: {
-          ...performance,
-          combinationCount: 2,
-          undoCount: 0,
-          restartCount: 0,
-        },
+        performance: { ...performance, missedTargetCount: undefined },
       }),
       false,
     ],
     [
-      "戻した手より多く戻した",
-      withPayload({ performance: { ...performance, undoCount: 3 } }),
+      "盤面を戻した回数が負の",
+      withPayload({ performance: { ...performance, restartCount: -1 } }),
       false,
     ],
     [
@@ -153,7 +147,7 @@ describe("restoreMake24RecordedResult", () => {
     const restored = restoreMake24RecordedResult(record);
 
     expect(restored?.result.score.total).toBe(50);
-    expect(restored?.result.undoCount).toBe(1);
+    expect(restored?.result.missedTargetCount).toBe(2);
     expect(restored?.result.expression).toEqual(expression);
   });
 

@@ -2,22 +2,12 @@ import {
   MAKE_24_CARD_COUNT,
   type Make24Cards,
 } from "@/games/make-24/puzzle/cards";
-import {
-  type Make24Operator,
-  make24Operators,
-} from "@/games/make-24/puzzle/operator";
+import { make24Operators } from "@/games/make-24/puzzle/operator";
 import {
   createMake24Rational,
   isSameMake24Rational,
 } from "@/games/make-24/puzzle/rational";
 import { MAKE_24_CARD_COLUMN_COUNT } from "@/games/make-24/ui/board/board-geometry";
-
-export const make24OperatorKeys = {
-  add: "+",
-  subtract: "-",
-  multiply: "*",
-  divide: "/",
-} as const satisfies Record<Make24Operator, string>;
 
 export const MAKE_24_CLEAR_SELECTION_KEY = "Escape";
 export const MAKE_24_UNDO_KEY = "Backspace";
@@ -38,13 +28,6 @@ export type Make24KeyTarget =
 const columnCount = MAKE_24_CARD_COLUMN_COUNT;
 const rowCount = MAKE_24_CARD_COUNT / columnCount;
 const operatorsPerColumn = make24Operators.length / columnCount;
-
-export function findMake24OperatorByKey(key: string): Make24Operator | null {
-  return (
-    make24Operators.find((operator) => make24OperatorKeys[operator] === key) ??
-    null
-  );
-}
 
 /** 数字のキー1打で値が決まる札の場所。その値の札が1つに決まらなければ `null` を返す。 */
 export function findMake24CardByDigitKey(

@@ -21,8 +21,7 @@ describe("getMake24ScoreCriteria", () => {
         },
       },
       elapsedMs: 90_000,
-      combinationCount: 5,
-      undoCount: 2,
+      missedTargetCount: 2,
       restartCount: 0,
     },
     { formStage: 1, averageFirstMoveMisses: 3 },
@@ -36,11 +35,11 @@ describe("getMake24ScoreCriteria", () => {
     );
   });
 
-  test("戻す操作では減点しないと示すこと", () => {
+  test("24以外の答えと戻す操作では減点しないと示すこと", () => {
     const [speed] = getMake24ScoreCriteria(result);
 
     expect(speed?.description).toContain(
-      "「待った」・「盤面を戻す」では減点しない。",
+      "24以外の答え・「盤面を戻す」では減点しない。",
     );
   });
 });

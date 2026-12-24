@@ -3,11 +3,11 @@ import {
   useLayoutEffect,
   useRef,
 } from "react";
+import type { Make24FormulaOperation } from "@/games/make-24/play/formula-operation";
 import type { Make24Formula } from "@/games/make-24/puzzle/formula";
 import {
   countMissingMake24FormulaCloses,
   type Make24FormulaEvaluation,
-  type Make24FormulaFlawReason,
 } from "@/games/make-24/puzzle/formula-reading";
 import { MAKE_24_TARGET } from "@/games/make-24/puzzle/rules";
 import { FormulaCaret } from "@/games/make-24/ui/formula/FormulaCaret";
@@ -18,7 +18,11 @@ import {
   getFormulaRowCapacityEm,
   listFormulaGlyphs,
 } from "@/games/make-24/ui/formula/formula-layout";
-import type { SoundOperation } from "@/games/play-sound-effects";
+import {
+  DIVISION_BY_ZERO_TEXT,
+  describeFormula,
+  formulaFlawTexts,
+} from "@/games/make-24/ui/formula/formula-names";
 import {
   MOTION_EASING,
   playRejectionShake,
@@ -30,7 +34,7 @@ type FormulaPanelProps = {
   formula: Make24Formula;
   pendingDigits: string | null;
   evaluation: Make24FormulaEvaluation;
-  refusal: SoundOperation | null;
+  operation: Make24FormulaOperation | null;
   cleared: boolean;
   onMoveCaret: (caret: number) => void;
 };
@@ -53,29 +57,19 @@ function showRefusal(element: HTMLElement | null): void {
   );
 }
 
-const flawMessages: Record<Make24FormulaFlawReason, string> = {
-  "unmatched-parenthesis": "かっこが合っていない",
-  "missing-operator": "記号が足りない",
-  "extra-operator": "記号が余っている",
-};
-
 export function FormulaPanel({
   formula,
   pendingDigits,
   evaluation,
-  refusal,
+  operation,
   cleared,
   onMoveCaret,
 }: FormulaPanelProps) {
   const fieldRef = useRef<HTMLDivElement>(null);
-  const shownRefusalIdRef = useRef(refusal?.id ?? null);
-  const refusalId = refusal?.id ?? null;
+  const shownOperationIdRef = useRef(operation?.id ?? null);
   const { tokens, caret } = formula;
-  const glyphs = listFormulaGlyphs(
-    formula,
-    countMissingMake24FormulaCloses(tokens),
-    pendingDigits,
-  );
+  const suppliedCloseCount = countMissingMake24FormulaCloses(tokens);
+  const glyphs = listFormulaGlyphs(formula, suppliedCloseCount, pendingDigits);
   const missesTarget =
     !cleared &&
     (evaluation.status === "valued" ||
@@ -85,11 +79,13 @@ export function FormulaPanel({
 
   // 断られたかは、式の状態を更新した後の描画で初めて分かる。
   useLayoutEffect(() => {
-    if (refusalId !== null && shownRefusalIdRef.current !== refusalId) {
-      showRefusal(fieldRef.current);
+    if (operation && shownOperationIdRef.current !== operation.id) {
+      shownOperationIdRef.current = operation.id;
+      if (operation.type === "refused") {
+        showRefusal(fieldRef.current);
+      }
     }
-    shownRefusalIdRef.current = refusalId;
-  }, [refusalId]);
+  }, [operation]);
 
   function moveCaretToPointer(event: ReactPointerEvent<HTMLElement>) {
     const written = fieldRef.current?.querySelectorAll("[data-written-token]");
@@ -125,6 +121,8 @@ export function FormulaPanel({
     >
       <div
         data-formula-row
+        role="img"
+        aria-label={`${describeFormula({ formula, suppliedCloseCount, pendingDigits })}。${missesTarget ? "24ではない" : `目標は${MAKE_24_TARGET}`}`}
         // 横向きの低い画面では、式の下に空きが無いので、値を右へ添える幅を空ける。
         className="flex w-full max-w-[44rem] items-center font-bold tabular-nums leading-none [@container(max-height:14rem)]:mr-44"
         style={{
@@ -183,13 +181,10 @@ export function FormulaPanel({
           <span>{MAKE_24_TARGET}</span>
         </div>
       </div>
-      <p
-        role="status"
-        className="absolute inset-x-0 top-[min(50%+4.5rem,100%-3rem)] flex h-12 items-center justify-center gap-2 text-muted-foreground text-heading [@container(max-height:14rem)]:inset-y-0 [@container(max-height:14rem)]:right-2 [@container(max-height:14rem)]:h-auto [@container(max-height:14rem)]:justify-end"
-      >
+      <p className="absolute inset-x-0 top-[min(50%+4.5rem,100%-3rem)] flex h-12 items-center justify-center gap-2 text-muted-foreground text-heading [@container(max-height:14rem)]:inset-y-0 [@container(max-height:14rem)]:right-2 [@container(max-height:14rem)]:h-auto [@container(max-height:14rem)]:justify-end">
         {evaluation.status === "malformed" &&
-          flawMessages[evaluation.flaw.reason]}
-        {evaluation.status === "division-by-zero" && "0では割れない"}
+          formulaFlawTexts[evaluation.flaw.reason]}
+        {evaluation.status === "division-by-zero" && DIVISION_BY_ZERO_TEXT}
         {evaluation.status === "valued" && missesTarget && (
           <>
             いまの式は

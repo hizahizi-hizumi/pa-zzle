@@ -1,9 +1,9 @@
 import clearedGoldSoundUrl from "@/games/make-24/assets/sounds/cleared-gold.flac";
 import clearedPourSoundUrl from "@/games/make-24/assets/sounds/cleared-pour.flac";
 import repelledSoundUrl from "@/games/make-24/assets/sounds/repelled.flac";
+import type { Make24FormulaOperation } from "@/games/make-24/play/formula-operation";
 import type { GameProgress } from "@/games/play";
 import {
-  type SoundOperation,
   useClearSound,
   useOperationSound,
   usePrepareSoundEffects,
@@ -33,11 +33,15 @@ function playClearSound() {
 }
 
 export function useFormulaSoundEffects(
-  refusal: SoundOperation | null,
+  operation: Make24FormulaOperation | null,
   progress: GameProgress,
 ) {
   usePrepareSoundEffects(formulaSounds);
-  useOperationSound(refusal, () => playSound(refusedSound));
+  useOperationSound(operation, ({ type }) => {
+    if (type === "refused") {
+      playSound(refusedSound);
+    }
+  });
   useClearSound(progress, playClearSound, {
     playReducedMotionClearSound() {
       playSound(finishedSound);

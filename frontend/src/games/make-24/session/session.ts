@@ -3,41 +3,30 @@ import {
   type Make24Problem,
 } from "@/games/make-24/problem/problem";
 import {
-  createMake24Cards,
-  listRemainingMake24Cards,
-  MAKE_24_CARD_COUNT,
-  type Make24Cards,
-} from "@/games/make-24/puzzle/cards";
-import type { Make24Expression } from "@/games/make-24/puzzle/expression";
-import { isMake24Solved } from "@/games/make-24/puzzle/rules";
+  formatMake24Expression,
+  type Make24Expression,
+} from "@/games/make-24/puzzle/expression";
 import {
-  combineMake24Cards,
-  type Make24Combination,
-  type Make24CombinationResult,
-} from "@/games/make-24/puzzle/transitions";
+  emptyMake24Formula,
+  type Make24Formula,
+} from "@/games/make-24/puzzle/formula";
+import {
+  evaluateMake24Formula,
+  type Make24FormulaEvaluation,
+} from "@/games/make-24/puzzle/formula-reading";
+import { isMake24TargetValue } from "@/games/make-24/puzzle/rules";
 import { type GameSession, getClearedSessionElapsedMs } from "@/games/session";
 
-export type Make24Session = GameSession<Make24Problem, Make24Cards> & {
-  history: readonly Make24Cards[];
-  combinationCount: number;
-  undoCount: number;
+export type Make24Session = GameSession<Make24Problem, Make24Formula> & {
+  missedTargetCount: number;
   restartCount: number;
 };
-
-/** 4枚を1枚にする手の数。戻した手の数は、`combinationCount` からこれを引いて求まる。 */
-export const MAKE_24_COMBINATION_COUNT_TO_CLEAR = MAKE_24_CARD_COUNT - 1;
 
 export type Make24SessionResult = {
   expression: Make24Expression;
   elapsedMs: number;
-  combinationCount: number;
-  undoCount: number;
+  missedTargetCount: number;
   restartCount: number;
-};
-
-export type Make24SessionCombination = {
-  session: Make24Session;
-  outcome: Make24CombinationResult["status"];
 };
 
 export function createMake24Session(
@@ -49,93 +38,87 @@ export function createMake24Session(
   return {
     status: "playing",
     problem,
-    puzzleState: createMake24Cards(problem.numbers),
+    puzzleState: emptyMake24Formula,
     startedAt,
     clearedAt: null,
-    history: [],
-    combinationCount: 0,
-    undoCount: 0,
+    missedTargetCount: 0,
     restartCount: 0,
   };
 }
 
-export function combineMake24SessionCards(
+function reachesTarget(evaluation: Make24FormulaEvaluation): boolean {
+  return (
+    evaluation.status === "valued" && isMake24TargetValue(evaluation.value)
+  );
+}
+
+/** 書き上がった式の計算。無駄なかっこの有無と、計算の結果を変えないかっこの位置は区別しない。 */
+function describeCalculation(
+  evaluation: Make24FormulaEvaluation,
+): string | null {
+  return "expression" in evaluation
+    ? formatMake24Expression(evaluation.expression)
+    : null;
+}
+
+/** 4つの数を使い切った式が24なら、クリアにする。24以外なら、計算が変わるたびに外した回数を数える。 */
+export function writeMake24SessionFormula(
   session: Make24Session,
-  combination: Make24Combination,
-  operatedAt: number,
-): Make24SessionCombination {
-  if (session.status !== "playing") {
-    return { session, outcome: "ignored" };
-  }
-
-  const result = combineMake24Cards(session.puzzleState, combination);
-  if (result.status !== "combined") {
-    return { session, outcome: result.status };
-  }
-
-  const next: Make24Session = {
-    ...session,
-    puzzleState: result.cards,
-    history: [...session.history, session.puzzleState],
-    combinationCount: session.combinationCount + 1,
-  };
-  return {
-    session: isMake24Solved(result.cards)
-      ? { ...next, status: "cleared", clearedAt: operatedAt }
-      : next,
-    outcome: "combined",
-  };
-}
-
-export function canUndoMake24Session(session: Make24Session): boolean {
-  return session.status === "playing" && session.history.length > 0;
-}
-
-export function undoMake24Session(session: Make24Session): Make24Session {
-  const previous = session.history.at(-1);
-  if (!canUndoMake24Session(session) || previous === undefined) {
+  formula: Make24Formula,
+  writtenAt: number,
+): Make24Session {
+  if (session.status !== "playing" || formula === session.puzzleState) {
     return session;
   }
 
+  const evaluation = evaluateMake24Formula(formula.tokens);
+  if (reachesTarget(evaluation)) {
+    return {
+      ...session,
+      puzzleState: formula,
+      status: "cleared",
+      clearedAt: writtenAt,
+    };
+  }
+  const calculation = describeCalculation(evaluation);
+  const missesTarget =
+    calculation !== null &&
+    calculation !==
+      describeCalculation(evaluateMake24Formula(session.puzzleState.tokens));
   return {
     ...session,
-    puzzleState: previous,
-    history: session.history.slice(0, -1),
-    undoCount: session.undoCount + 1,
+    puzzleState: formula,
+    missedTargetCount: session.missedTargetCount + (missesTarget ? 1 : 0),
   };
 }
 
 export function canRestartMake24Session(session: Make24Session): boolean {
-  return session.status === "playing" && session.history.length > 0;
+  return session.status === "playing" && session.puzzleState.tokens.length > 0;
 }
 
 export function restartMake24Session(session: Make24Session): Make24Session {
-  if (!canRestartMake24Session(session)) {
-    return session;
-  }
-
-  return {
-    ...session,
-    puzzleState: createMake24Cards(session.problem.numbers),
-    history: [],
-    restartCount: session.restartCount + 1,
-  };
+  return canRestartMake24Session(session)
+    ? {
+        ...session,
+        puzzleState: emptyMake24Formula,
+        restartCount: session.restartCount + 1,
+      }
+    : session;
 }
 
 export function getMake24SessionResult(
   session: Make24Session,
 ): Make24SessionResult | null {
   const elapsedMs = getClearedSessionElapsedMs(session);
-  const [lastCard] = listRemainingMake24Cards(session.puzzleState);
-  if (elapsedMs === null || lastCard === undefined) {
+  const evaluation = evaluateMake24Formula(session.puzzleState.tokens);
+  if (elapsedMs === null || evaluation.status !== "valued") {
     return null;
   }
 
   return {
-    expression: lastCard.expression,
+    expression: evaluation.expression,
     elapsedMs,
-    combinationCount: session.combinationCount,
-    undoCount: session.undoCount,
+    missedTargetCount: session.missedTargetCount,
     restartCount: session.restartCount,
   };
 }

@@ -1,55 +1,45 @@
-import type { Make24Combination } from "@/games/make-24/puzzle/transitions";
+import type { Make24Formula } from "@/games/make-24/puzzle/formula";
+import { parseMake24FormulaText } from "@/games/make-24/puzzle/formula-text.test-support";
 import {
   canRestartMake24Session,
-  canUndoMake24Session,
-  combineMake24SessionCards,
   createMake24Session,
   getMake24SessionResult,
   type Make24Session,
   restartMake24Session,
-  undoMake24Session,
+  writeMake24SessionFormula,
 } from "@/games/make-24/session/session";
 
 const startedAt = 1_000;
 const clearedAt = 31_000;
+const numbers = [2, 5, 7, 10];
 
-function combineAll(
+function createFormula(text: string): Make24Formula {
+  const tokens = parseMake24FormulaText(text, numbers);
+  return { tokens, caret: tokens.length };
+}
+
+function writeAll(
   session: Make24Session,
-  combinations: readonly Make24Combination[],
+  texts: readonly string[],
 ): Make24Session {
-  return combinations.reduce(
-    (current, combination) =>
-      combineMake24SessionCards(current, combination, clearedAt).session,
+  return texts.reduce(
+    (current, text) =>
+      writeMake24SessionFormula(current, createFormula(text), clearedAt),
     session,
   );
 }
 
-const initial = createMake24Session({ numbers: [2, 5, 7, 10] }, startedAt);
-
-/** 7−5＝2、2＋10＝12、12×2＝24 の順に合わせる。 */
-const solvingCombinations = [
-  { firstIndex: 2, operator: "subtract", secondIndex: 1 },
-  { firstIndex: 0, operator: "add", secondIndex: 3 },
-  { firstIndex: 3, operator: "multiply", secondIndex: 1 },
-] as const satisfies readonly Make24Combination[];
-
-const [firstCombination] = solvingCombinations;
-const afterOne = combineAll(initial, solvingCombinations.slice(0, 1));
-const afterTwo = combineAll(initial, solvingCombinations.slice(0, 2));
-const cleared = combineAll(initial, solvingCombinations);
-const finishedWithoutTarget = combineAll(afterTwo, [
-  { firstIndex: 3, operator: "add", secondIndex: 1 },
-]);
+const initial = createMake24Session({ numbers }, startedAt);
+const writing = writeAll(initial, ["2+10"]);
+const missed = writeAll(initial, ["2+10×7−5"]);
+const cleared = writeAll(initial, ["(2+10)×(7−5"]);
 
 describe("createMake24Session", () => {
-  test("4つの数の札を並べて始めること", () => {
-    const { status, puzzleState, history } = initial;
+  test("空の式で始めること", () => {
+    const { status, puzzleState } = initial;
 
     expect(status).toBe("playing");
-    expect(puzzleState.map((card) => card?.value.numerator)).toEqual([
-      2, 5, 7, 10,
-    ]);
-    expect(history).toEqual([]);
+    expect(puzzleState).toEqual({ tokens: [], caret: 0 });
   });
 
   test("問題として成り立たない数の組を拒否すること", () => {
@@ -59,124 +49,75 @@ describe("createMake24Session", () => {
   });
 });
 
-describe("combineMake24SessionCards", () => {
-  test("2枚を合わせる手を1手として数え、前の盤面を履歴に残すこと", () => {
-    const { session, outcome } = combineMake24SessionCards(
-      initial,
-      firstCombination,
-      2_000,
-    );
+describe("writeMake24SessionFormula", () => {
+  test("4つの数を使い切った式が24になると、その時刻でクリアにすること", () => {
+    const { status, clearedAt: finishedAt } = cleared;
 
-    expect(outcome).toBe("combined");
-    expect(session.combinationCount).toBe(1);
-    expect(session.history).toEqual([initial.puzzleState]);
-    expect(session.status).toBe("playing");
+    expect(status).toBe("cleared");
+    expect(finishedAt).toBe(clearedAt);
   });
 
-  test("最後の1枚が24になると、その時刻でクリアにすること", () => {
-    const { session } = combineMake24SessionCards(
-      afterTwo,
-      solvingCombinations[2],
+  test("途中の値が24でも、数が残っていればプレイを続けること", () => {
+    const session = writeAll(createMake24Session({ numbers }, startedAt), [
+      "2×7+10",
+    ]);
+
+    expect(session.status).toBe("playing");
+    expect(session.missedTargetCount).toBe(0);
+  });
+
+  const missCases = [
+    ["24以外の値になる", ["2+10×7−5"], 1],
+    ["0で割る", ["10÷(7−5−2"], 1],
+    ["消して別の計算に書き直した", ["2+10×7−5", "2+10×7−", "2+10×7+5"], 2],
+    ["記号を替えて別の計算にした", ["2+10×7−5", "2+10×7+5"], 2],
+    ["消して同じ計算を書き直した", ["2+10×7−5", "2+10×7−", "2+10×7−5"], 2],
+    ["計算の変わらないかっこを足した", ["2+10×7−5", "(2+10×7−5"], 1],
+    ["読めない形になっただけの", ["2+10×7 5"], 0],
+    ["数が残っている", ["2+10×7"], 0],
+  ] as const;
+
+  test.each(missCases)(
+    "%s 式では、24以外の答えを数えること",
+    (_, texts, count) => {
+      const session = writeAll(initial, texts);
+
+      expect(session.missedTargetCount).toBe(count);
+    },
+  );
+
+  test("入力位置だけを動かしても、24以外の答えを数え直さないこと", () => {
+    const moved = writeMake24SessionFormula(
+      missed,
+      { ...missed.puzzleState, caret: 0 },
       clearedAt,
     );
 
-    expect(session.status).toBe("cleared");
-    expect(session.clearedAt).toBe(clearedAt);
+    expect(moved.missedTargetCount).toBe(1);
+    expect(moved.puzzleState.caret).toBe(0);
   });
 
-  test("最後の1枚が24でなければ、プレイを続けること", () => {
-    const { status, clearedAt: finishedAt } = finishedWithoutTarget;
+  test("クリア後の式は受け付けないこと", () => {
+    const written = writeAll(cleared, ["2+10"]);
 
-    expect(status).toBe("playing");
-    expect(finishedAt).toBeNull();
-  });
-
-  describe("0の札がある場合", () => {
-    const withZero = combineAll(
-      createMake24Session({ numbers: [3, 5, 5, 8] }, startedAt),
-      [{ firstIndex: 1, operator: "subtract", secondIndex: 2 }],
-    );
-
-    test("0で割る手は、不成立と返して session を変えないこと", () => {
-      const { session, outcome } = combineMake24SessionCards(
-        withZero,
-        { firstIndex: 0, operator: "divide", secondIndex: 2 },
-        2_000,
-      );
-
-      expect(outcome).toBe("division-by-zero");
-      expect(session).toBe(withZero);
-    });
-  });
-
-  const ignoredCases = [
-    ["札の無い場所の札", afterOne, firstCombination],
-    [
-      "クリア後の札",
-      cleared,
-      { firstIndex: 1, operator: "add", secondIndex: 1 },
-    ],
-  ] as const;
-
-  test.each(ignoredCases)(
-    "%s を合わせる手は受け付けないこと",
-    (_, before, combination) => {
-      const { session, outcome } = combineMake24SessionCards(
-        before,
-        combination,
-        2_000,
-      );
-
-      expect(outcome).toBe("ignored");
-      expect(session).toBe(before);
-    },
-  );
-});
-
-describe("undoMake24Session", () => {
-  test("合わせた手を1手ずつ、最初の盤面まで戻すこと", () => {
-    const undoneOnce = undoMake24Session(afterTwo);
-    const undoneTwice = undoMake24Session(undoneOnce);
-
-    expect(undoneOnce.puzzleState).toEqual(afterOne.puzzleState);
-    expect(undoneTwice.puzzleState).toEqual(initial.puzzleState);
-    expect(undoneTwice.undoCount).toBe(2);
-    expect(undoneTwice.combinationCount).toBe(2);
-  });
-
-  test("24以外の1枚が残った盤面からも戻せること", () => {
-    const undone = undoMake24Session(finishedWithoutTarget);
-
-    expect(undone.puzzleState).toEqual(afterTwo.puzzleState);
-  });
-
-  const unchangedCases = [
-    ["最初の盤面", initial],
-    ["クリア後の盤面", cleared],
-  ] as const;
-
-  test.each(unchangedCases)("%s では何もしないこと", (_, session) => {
-    const undone = undoMake24Session(session);
-
-    expect(undone).toBe(session);
+    expect(written).toBe(cleared);
   });
 });
 
 describe("restartMake24Session", () => {
-  test("盤面を最初の4枚に戻し、合わせた手の数を引き継いで回数を数えること", () => {
-    const restarted = restartMake24Session(afterTwo);
+  test("式を全部消し、24以外の答えの回数を引き継いで回数を数えること", () => {
+    const restarted = restartMake24Session(missed);
 
-    expect(restarted.puzzleState).toEqual(initial.puzzleState);
-    expect(restarted.history).toEqual([]);
-    expect(restarted.restartCount).toBe(1);
-    expect(restarted.combinationCount).toBe(2);
-    expect(restarted.startedAt).toBe(startedAt);
+    expect(restarted).toEqual({
+      ...initial,
+      missedTargetCount: 1,
+      restartCount: 1,
+    });
   });
 
   const unchangedCases = [
-    ["最初の盤面", initial],
-    ["戻して最初に戻った盤面", undoMake24Session(afterOne)],
-    ["クリア後の盤面", cleared],
+    ["空の式", initial],
+    ["クリア後の式", cleared],
   ] as const;
 
   test.each(unchangedCases)("%s では何もしないこと", (_, session) => {
@@ -186,29 +127,23 @@ describe("restartMake24Session", () => {
   });
 });
 
-describe("canUndoMake24Session と canRestartMake24Session", () => {
+describe("canRestartMake24Session", () => {
   const cases = [
-    ["最初の盤面", initial, false],
-    ["1手合わせた盤面", afterOne, true],
-    ["24以外の1枚が残った盤面", finishedWithoutTarget, true],
-    ["クリア後の盤面", cleared, false],
+    ["空の式", initial, false],
+    ["書きかけの式", writing, true],
+    ["24以外になった式", missed, true],
+    ["クリア後の式", cleared, false],
   ] as const;
 
   test.each(cases)("%s で戻せるかを返すこと", (_, session, expected) => {
-    const undoable = canUndoMake24Session(session);
-    const restartable = canRestartMake24Session(session);
-
-    expect(undoable).toBe(expected);
-    expect(restartable).toBe(expected);
+    expect(canRestartMake24Session(session)).toBe(expected);
   });
 });
 
 describe("getMake24SessionResult", () => {
-  test("クリア時刻までの時間と、戻した手を含む事実を返すこと", () => {
-    const session = combineAll(
-      restartMake24Session(undoMake24Session(afterTwo)),
-      solvingCombinations,
-    );
+  test("クリア時刻までの時間と、書いた式と回数を返すこと", () => {
+    const session = writeAll(restartMake24Session(missed), ["(2+10)×(7−5)"]);
+
     const result = getMake24SessionResult(session);
 
     expect(result).toEqual({
@@ -229,14 +164,13 @@ describe("getMake24SessionResult", () => {
         },
       },
       elapsedMs: 30_000,
-      combinationCount: 5,
-      undoCount: 1,
+      missedTargetCount: 1,
       restartCount: 1,
     });
   });
 
   test("クリア前には null を返すこと", () => {
-    const result = getMake24SessionResult(finishedWithoutTarget);
+    const result = getMake24SessionResult(missed);
 
     expect(result).toBeNull();
   });

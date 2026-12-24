@@ -6,12 +6,12 @@ import type { Make24Operator } from "@/games/make-24/puzzle/operator";
 import {
   findMake24ArrowTarget,
   findMake24CardByDigitKey,
-  findMake24OperatorByKey,
   isMake24ArrowKey,
   MAKE_24_CLEAR_SELECTION_KEY,
   MAKE_24_UNDO_KEY,
   type Make24KeyTarget,
 } from "@/games/make-24/ui/board/keyboard-input";
+import { findMake24OperatorByKey } from "@/games/make-24/ui/formula/formula-keys";
 
 export type Make24KeyboardShortcuts = {
   /** 盤面の外にフォーカスがあってもキーを受ける範囲。ここの外へ描くメニューやダイアログの操作は受けない。 */

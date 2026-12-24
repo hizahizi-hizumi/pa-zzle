@@ -1,40 +1,10 @@
+import { formatMake24Expression } from "@/games/make-24/puzzle/expression";
 import {
-  createMake24Cards,
-  type Make24Cards,
-} from "@/games/make-24/puzzle/cards";
-import type { Make24FormulaToken } from "@/games/make-24/puzzle/formula";
-import {
-  convertMake24FormulaTreeToExpression,
   countMissingMake24FormulaCloses,
   evaluateMake24Formula,
-  listMake24FormulaCombinations,
 } from "@/games/make-24/puzzle/formula-reading";
-import {
-  make24OperatorSymbols,
-  make24Operators,
-} from "@/games/make-24/puzzle/operator";
+import { parseMake24FormulaText } from "@/games/make-24/puzzle/formula-text.test-support";
 import { createMake24Rational } from "@/games/make-24/puzzle/rational";
-import { isMake24Solved } from "@/games/make-24/puzzle/rules";
-import { combineMake24Cards } from "@/games/make-24/puzzle/transitions";
-
-/** 数は、書かれた順に札の場所を割り当てる。 */
-function parseTokens(text: string): Make24FormulaToken[] {
-  let cardIndex = 0;
-  return (text.match(/\d+|[^\d ]/g) ?? []).map((part) => {
-    if (part === "(") {
-      return { kind: "open" };
-    }
-    if (part === ")") {
-      return { kind: "close" };
-    }
-    const operator = make24Operators.find(
-      (candidate) => make24OperatorSymbols[candidate] === part,
-    );
-    return operator
-      ? { kind: "operator", operator }
-      : { kind: "number", cardIndex: cardIndex++, value: Number(part) };
-  });
-}
 
 describe("evaluateMake24Formula", () => {
   test.each([
@@ -49,14 +19,25 @@ describe("evaluateMake24Formula", () => {
     ["(1+11)×(13−11", createMake24Rational(24)],
     ["13×(11−(10÷12", createMake24Rational(793, 6)],
   ])("%s を、優先順位とかっこのとおりに計算すること", (text, value) => {
-    expect(evaluateMake24Formula(parseTokens(text))).toMatchObject({
+    expect(evaluateMake24Formula(parseMake24FormulaText(text))).toMatchObject({
       status: "valued",
       value,
     });
   });
 
+  test("補ったかっこを含めて、書いた順の式を返すこと", () => {
+    const evaluation = evaluateMake24Formula(
+      parseMake24FormulaText("((13−11)×(1+11"),
+    );
+
+    expect(
+      "expression" in evaluation &&
+        formatMake24Expression(evaluation.expression),
+    ).toBe("(13−11)×(1+11)");
+  });
+
   test.each(["1÷(3−3)+2", "4÷0+1+2"])("%s は、0で割る式とすること", (text) => {
-    expect(evaluateMake24Formula(parseTokens(text))).toEqual({
+    expect(evaluateMake24Formula(parseMake24FormulaText(text))).toMatchObject({
       status: "division-by-zero",
     });
   });
@@ -66,7 +47,7 @@ describe("evaluateMake24Formula", () => {
     ["数が残っている式", "1+11×2"],
     ["数が残っていて形も整わない式", "1+11)×"],
   ])("%s は、途中とすること", (_, text) => {
-    expect(evaluateMake24Formula(parseTokens(text))).toEqual({
+    expect(evaluateMake24Formula(parseMake24FormulaText(text))).toEqual({
       status: "incomplete",
     });
   });
@@ -84,7 +65,7 @@ describe("evaluateMake24Formula", () => {
   ] as const)(
     "4つの数がそろっても読めない %s は、おかしい所と理由を示すこと",
     (text, reason, tokenIndexes) => {
-      const tokens = parseTokens(text);
+      const tokens = parseMake24FormulaText(text);
 
       expect(evaluateMake24Formula(tokens)).toEqual({
         status: "malformed",
@@ -102,35 +83,8 @@ describe("countMissingMake24FormulaCloses", () => {
     ["(1+11×13", 0],
     ["(1+11×13−11−", 0],
   ])("%s の末尾に足りない閉じかっこを %d 個とすること", (text, count) => {
-    expect(countMissingMake24FormulaCloses(parseTokens(text))).toBe(count);
+    expect(countMissingMake24FormulaCloses(parseMake24FormulaText(text))).toBe(
+      count,
+    );
   });
-});
-
-describe("listMake24FormulaCombinations", () => {
-  test.each([
-    ["(1+11)×(13−11)", [1, 11, 13, 11]],
-    ["6÷(1−3÷4)", [6, 1, 3, 4]],
-    ["((13−11)×11)+2", [13, 11, 11, 2]],
-    ["8−(1−9)×2", [8, 1, 9, 2]],
-  ])(
-    "%s の手を順に当てると、式と同じ計算の24の札が残ること",
-    (text, numbers) => {
-      const evaluation = evaluateMake24Formula(parseTokens(text));
-      if (evaluation.status !== "valued") {
-        throw new Error("値の出る式ではありません");
-      }
-
-      const cards = listMake24FormulaCombinations(
-        evaluation.tree,
-      ).reduce<Make24Cards>((current, combination) => {
-        const result = combineMake24Cards(current, combination);
-        return result.status === "combined" ? result.cards : current;
-      }, createMake24Cards(numbers));
-
-      expect(isMake24Solved(cards)).toBe(true);
-      expect(cards.find((card) => card)?.expression).toEqual(
-        convertMake24FormulaTreeToExpression(evaluation.tree),
-      );
-    },
-  );
 });

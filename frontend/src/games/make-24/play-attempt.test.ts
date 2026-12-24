@@ -3,8 +3,7 @@ import { createMake24Session } from "@/games/make-24/session/session";
 
 const session = {
   ...createMake24Session({ numbers: [2, 5, 7, 10] }, 1_000),
-  combinationCount: 5,
-  undoCount: 2,
+  missedTargetCount: 2,
   restartCount: 1,
 };
 
@@ -13,8 +12,7 @@ test("離れた時点までの実測値を進み具合にすること", () => {
 
   expect(progress).toEqual({
     elapsedMs: 40_000,
-    combinationCount: 5,
-    undoCount: 2,
+    missedTargetCount: 2,
     restartCount: 1,
   });
 });

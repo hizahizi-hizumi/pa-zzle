@@ -4,7 +4,7 @@ import type {
   Make24Formula,
   Make24FormulaToken,
 } from "@/games/make-24/puzzle/formula";
-import { findMake24OperatorByKey } from "@/games/make-24/ui/board/keyboard-input";
+import { findFormulaSymbolByKey } from "@/games/make-24/ui/formula/formula-keys";
 
 type FormulaKeyboardInput = {
   /** キーを受ける範囲。ここの外へ描くメニューやダイアログの操作は受けない。 */
@@ -21,17 +21,6 @@ const caretSteps: Partial<Record<string, number>> = {
   ArrowLeft: -1,
   ArrowRight: 1,
 };
-
-function findTokenByKey(key: string): Make24FormulaToken | null {
-  if (key === "(") {
-    return { kind: "open" };
-  }
-  if (key === ")") {
-    return { kind: "close" };
-  }
-  const operator = findMake24OperatorByKey(key);
-  return operator && { kind: "operator", operator };
-}
 
 export function useFormulaKeyboard({
   areaRef,
@@ -71,7 +60,7 @@ export function useFormulaKeyboard({
       if (event.repeat) {
         return;
       }
-      const token = findTokenByKey(key);
+      const token = findFormulaSymbolByKey(key);
       if (token) {
         event.preventDefault();
         onInsertToken(token);

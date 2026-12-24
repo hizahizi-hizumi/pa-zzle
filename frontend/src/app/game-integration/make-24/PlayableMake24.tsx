@@ -6,8 +6,10 @@ import {
 import { useRequestedProblem } from "@/app/game-integration/requested-problem";
 import { createMake24DiagnosticSnapshot } from "@/games/make-24/diagnostics";
 import type { Make24Difficulty } from "@/games/make-24/difficulty";
-import { useMake24FormulaPlay } from "@/games/make-24/play/use-make-24-formula-play";
-import type { Make24Result } from "@/games/make-24/play/use-make-24-play";
+import {
+  type Make24Result,
+  useMake24Play,
+} from "@/games/make-24/play/use-make-24-play";
 import { createMake24PlayAttemptProgress } from "@/games/make-24/play-attempt";
 import {
   createMake24PlayRecord,
@@ -16,7 +18,7 @@ import {
 import type { Make24ProblemIdentity } from "@/games/make-24/problem/problem";
 import { selectMake24ProblemById } from "@/games/make-24/problem-selection";
 import { Make24Diagnostics } from "@/games/make-24/ui/Make24Diagnostics";
-import { Make24FormulaPlay } from "@/games/make-24/ui/Make24FormulaPlay";
+import { Make24Play } from "@/games/make-24/ui/Make24Play";
 import type { ProblemId } from "@/games/problem-id";
 
 type PlayableMake24Props = {
@@ -43,7 +45,12 @@ export function PlayableMake24({ difficulty, problemId }: PlayableMake24Props) {
     difficulty,
     problemId,
   );
-  const play = useMake24FormulaPlay(difficulty, requestedProblem, problemId);
+  const play = useMake24Play(
+    difficulty,
+    requestedProblem,
+    undefined,
+    problemId,
+  );
   const { screenProps, diagnostics } = usePlayableGame({
     game: make24CatalogEntry,
     play,
@@ -61,13 +68,13 @@ export function PlayableMake24({ difficulty, problemId }: PlayableMake24Props) {
 
   return (
     <>
-      <Make24FormulaPlay
+      <Make24Play
         {...screenProps}
         numbers={play.session.problem.numbers}
         formula={play.formula}
         pendingDigits={play.pendingDigits}
         evaluation={play.evaluation}
-        refusal={play.refusal}
+        operation={play.operation}
         onInsertToken={play.insertToken}
         onTypeDigit={play.typeDigit}
         onDeleteToken={play.deleteToken}

@@ -2,6 +2,7 @@ import {
   insertMake24FormulaToken,
   listUsedMake24CardIndexes,
   type Make24Formula,
+  type Make24FormulaToken,
 } from "@/games/make-24/puzzle/formula";
 
 /** 続けて打っている数字と、打ち始める前の式。 */
@@ -11,7 +12,13 @@ export type Make24DigitTyping = {
 };
 
 export type Make24DigitTypingResult =
-  | { status: "typed"; formula: Make24Formula; typing: Make24DigitTyping }
+  | {
+      status: "typed";
+      formula: Make24Formula;
+      typing: Make24DigitTyping;
+      /** 打った数字で決まった数。まだ決まらなければ `null`。 */
+      insertedToken: Make24FormulaToken | null;
+    }
   | { status: "refused" };
 
 function findTypedCardIndex(
@@ -54,17 +61,19 @@ function readTypedDigits(
 
   const cardIndex = findTypedCardIndex(numbers, unusedIndexes, digits);
   const insertedIndex = cardIndex ?? candidateIndex;
-  const insertion = insertMake24FormulaToken(before, {
+  const token: Make24FormulaToken = {
     kind: "number",
     cardIndex: insertedIndex,
     value: numbers[insertedIndex] ?? 0,
-  });
+  };
+  const insertion = insertMake24FormulaToken(before, token);
   return insertion.status === "refused"
     ? insertion
     : {
         status: "typed",
         formula: cardIndex === null ? before : insertion.formula,
         typing: { digits, before },
+        insertedToken: cardIndex === null ? null : token,
       };
 }
 

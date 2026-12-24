@@ -1,296 +1,201 @@
 import { act, cleanup, renderHook } from "@testing-library/react";
-import { make24PlayStateCodec } from "@/games/make-24/play/make-24-play-state";
-import type { Make24Selection } from "@/games/make-24/play/press";
-import { _private, useMake24Play } from "@/games/make-24/play/use-make-24-play";
+
+import { useMake24Play } from "@/games/make-24/play/use-make-24-play";
 import { createMake24ProblemIdentity } from "@/games/make-24/problem/problem";
-import { selectMake24ProblemForDifficulty } from "@/games/make-24/problem-selection";
-import type { Make24Combination } from "@/games/make-24/puzzle/transitions";
-import {
-  combineMake24SessionCards,
-  createMake24Session,
-  type Make24Session,
-} from "@/games/make-24/session/session";
-import { savePlayState } from "@/games/play-state-persistence";
+import { parseMake24FormulaText } from "@/games/make-24/puzzle/formula-text.test-support";
 import { createProblemId } from "@/games/problem-id";
-import { createProblemSeed } from "@/games/problem-seed";
 
-vi.mock("@/games/problem-seed", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/games/problem-seed")>()),
-  createProblemSeed: vi.fn(),
-}));
-
-type HookResult = { current: ReturnType<typeof useMake24Play> };
-
-const { createPlayState } = _private;
-
-const problem = { numbers: [2, 5, 7, 10] };
+const problem = { numbers: [1, 11, 11, 13] };
 const pooled = {
   problem,
   identity: createMake24ProblemIdentity(problem),
-  workload: { formStage: 1, averageFirstMoveMisses: 3 },
+  workload: { formStage: 2, averageFirstMoveMisses: 4 },
 } as const;
 const problemId = createProblemId(pooled.identity);
-const startedAt = 1_000;
-const initialSeed = "use-make-24-play";
 
-function createSessionAfter(
-  combinations: readonly Make24Combination[],
-): Make24Session {
-  return combinations.reduce(
-    (session, combination) =>
-      combineMake24SessionCards(session, combination, 2_000).session,
-    createMake24Session(pooled.problem, startedAt),
-  );
-}
+type HookResult = { current: ReturnType<typeof useMake24Play> };
 
-/** 7−5＝2 と 2＋10＝12 が残り、12×2 で24になる。 */
-const lastPairSession = createSessionAfter([
-  { firstIndex: 2, operator: "subtract", secondIndex: 1 },
-  { firstIndex: 0, operator: "add", secondIndex: 3 },
-]);
-
-/** 2＋5＝7 から 7 を引いた 0 と、10 が残る。 */
-const zeroSession = createSessionAfter([
-  { firstIndex: 0, operator: "add", secondIndex: 1 },
-  { firstIndex: 1, operator: "subtract", secondIndex: 2 },
-]);
-
-function renderRestoredPlay(
-  session: Make24Session,
-  selection: Make24Selection | null,
-): HookResult {
-  savePlayState(
-    "make-24",
-    problemId,
-    { ...createPlayState(pooled, startedAt), session, selection },
-    make24PlayStateCodec,
-  );
-  return renderHook(() => useMake24Play("1", pooled, undefined, problemId))
+function renderPlay(): HookResult {
+  return renderHook(() => useMake24Play("2", pooled, undefined, problemId))
     .result;
 }
 
-function readValues({ cards }: HookResult["current"]) {
-  return cards.map((card) => card?.value.numerator ?? null);
+/** 数は、まだ使っていない左のボタンから選ぶ。 */
+function write(result: HookResult, text: string) {
+  const written = result.current.formula.tokens.flatMap((token) =>
+    token.kind === "number" ? [token.cardIndex] : [],
+  );
+  const unusedNumbers = problem.numbers.map((value, index) =>
+    written.includes(index) ? null : value,
+  );
+  for (const token of parseMake24FormulaText(text, unusedNumbers)) {
+    act(() => result.current.insertToken(token));
+  }
 }
 
 afterEach(() => {
   cleanup();
   window.sessionStorage.clear();
-  vi.mocked(createProblemSeed).mockReset();
 });
 
 describe("useMake24Play", () => {
-  describe("難易度だけを渡した場合", () => {
-    let result: HookResult;
+  let result: HookResult;
 
-    beforeEach(() => {
-      vi.mocked(createProblemSeed).mockReturnValueOnce(initialSeed);
-      ({ result } = renderHook(() => useMake24Play("3")));
-    });
-
-    test("seed で問題集から選んだ問題を、何も選んでいない4枚の札で始めること", () => {
-      const { problemIdentity, cards, selection, progress } = result.current;
-
-      expect(problemIdentity).toEqual(
-        selectMake24ProblemForDifficulty("3", initialSeed).identity,
-      );
-      expect(cards.every((card) => card !== null)).toBe(true);
-      expect(selection).toBeNull();
-      expect(progress).toBe("playing");
-    });
+  beforeEach(() => {
+    result = renderPlay();
   });
 
-  describe("札と記号を選んだ途中のプレイを開き直した場合", () => {
-    let result: HookResult;
+  test("4つ目の数を入れて24になると、書いた式の結果でクリアすること", () => {
+    write(result, "(1+11)×(13−11");
 
-    beforeEach(() => {
-      result = renderRestoredPlay(
-        createMake24Session(pooled.problem, startedAt),
-        { cardIndex: 2, operator: "subtract" },
-      );
-    });
-
-    test("選びを引き継ぐこと", () => {
-      const { selection } = result.current;
-
-      expect(selection).toEqual({ cardIndex: 2, operator: "subtract" });
-    });
-
-    test("別の札を押すと2枚を合わせ、できた札を選んだまま知らせること", () => {
-      act(() => result.current.pressCard(1));
-
-      expect(readValues(result.current)).toEqual([2, 2, null, 10]);
-      expect(result.current.selection).toEqual({
-        cardIndex: 1,
-        operator: null,
-        automatic: true,
-      });
-      expect(result.current.operation).toMatchObject({
-        type: "combined",
-        firstIndex: 2,
-        secondIndex: 1,
-      });
-    });
-
-    test("記号を押すと、選んでいる記号を替えること", () => {
-      act(() => result.current.pressOperator("add"));
-
-      expect(result.current.selection).toEqual({
-        cardIndex: 2,
-        operator: "add",
-      });
-    });
-  });
-
-  describe("待ったの後に、1つ目の札が自動で選ばれている場合", () => {
-    let result: HookResult;
-
-    beforeEach(() => {
-      result = renderRestoredPlay(lastPairSession, {
-        cardIndex: 3,
-        operator: null,
-        automatic: true,
-      });
-    });
-
-    test("その札を押しても、選んだままにすること", () => {
-      act(() => result.current.pressCard(3));
-
-      expect(result.current.selection).toEqual({
-        cardIndex: 3,
-        operator: null,
-      });
-    });
-  });
-
-  describe("何も選んでいない場合", () => {
-    let result: HookResult;
-
-    beforeEach(() => {
-      result = renderRestoredPlay(lastPairSession, null);
-    });
-
-    test("記号を押すと、先に札を選ぶことだけを知らせること", () => {
-      act(() => result.current.pressOperator("add"));
-
-      expect(result.current.operation).toMatchObject({ type: "card-missing" });
-      expect(result.current.selection).toBeNull();
-    });
-  });
-
-  describe("0の札で割ろうとしている場合", () => {
-    let result: HookResult;
-
-    beforeEach(() => {
-      result = renderRestoredPlay(zeroSession, {
-        cardIndex: 3,
-        operator: "divide",
-      });
-    });
-
-    test("0の札を押すと、不成立だけを知らせて盤面と選びを変えないこと", () => {
-      act(() => result.current.pressCard(2));
-
-      expect(result.current.operation).toMatchObject({
-        type: "division-by-zero",
-        firstIndex: 3,
-        secondIndex: 2,
-      });
-      expect(result.current.session).toEqual(zeroSession);
-      expect(result.current.selection).toEqual({
-        cardIndex: 3,
-        operator: "divide",
-      });
-    });
-  });
-
-  describe("最後の2枚を合わせる前の場合", () => {
-    let result: HookResult;
-
-    beforeEach(() => {
-      result = renderRestoredPlay(lastPairSession, {
-        cardIndex: 3,
+    expect(result.current.progress).toBe("clearing");
+    expect(result.current.result).toMatchObject({
+      missedTargetCount: 0,
+      expression: {
         operator: "multiply",
+        left: { operator: "add" },
+        right: { operator: "subtract" },
+      },
+    });
+  });
+
+  test("クリアした後に開き直すと、結果から始めること", () => {
+    write(result, "(1+11)×(13−11");
+    const { result: finished } = result.current;
+
+    const reopened = renderPlay();
+
+    expect(reopened.current.progress).toBe("result");
+    expect(reopened.current.result).toEqual(finished);
+  });
+
+  test("できた式を見せ終えると、結果へ進むこと", () => {
+    write(result, "(1+11)×(13−11");
+
+    act(() => result.current.completeClearAnimation());
+
+    expect(result.current.progress).toBe("result");
+  });
+
+  describe("24以外の値になる式を書いた場合", () => {
+    beforeEach(() => {
+      write(result, "1+11×13−11");
+    });
+
+    test("クリアせずに、式の値を渡すこと", () => {
+      expect(result.current.progress).toBe("playing");
+      expect(result.current.evaluation).toMatchObject({
+        status: "valued",
+        value: { numerator: 133, denominator: 1 },
       });
     });
 
-    test("24になる札を押すと、クリアして完成演出へ進み、結果を作ること", () => {
-      act(() => result.current.pressCard(1));
-      const {
-        status,
-        progress,
-        selection,
-        result: playResult,
-      } = result.current;
+    test("後からかっこを足して24にすると、クリアすること", () => {
+      for (const [caret, symbol] of [
+        [0, "("],
+        [4, ")"],
+        [6, "("],
+      ] as const) {
+        act(() => result.current.moveCaret(caret));
+        write(result, symbol);
+      }
 
-      expect(status).toBe("cleared");
-      expect(progress).toBe("clearing");
-      expect(selection).toBeNull();
-      expect(playResult?.combinationCount).toBe(3);
+      expect(result.current.progress).toBe("clearing");
     });
 
-    test("選びを外すと、盤面を変えずに札と記号の両方を外すこと", () => {
-      act(() => result.current.clearSelection());
+    test("1つ消すと、途中の式に戻ること", () => {
+      act(() => result.current.deleteToken());
 
-      expect(result.current.selection).toBeNull();
-      expect(result.current.session).toEqual(lastPairSession);
+      expect(result.current.evaluation).toEqual({ status: "incomplete" });
     });
 
-    test("待ったで1手前の盤面に戻し、その手の1つ目の札だけを選んでおくこと", () => {
-      act(() => result.current.undo());
-
-      expect(readValues(result.current)).toEqual([2, 2, null, 10]);
-      expect(result.current.selection).toEqual({
-        cardIndex: 0,
-        operator: null,
-        automatic: true,
-      });
-    });
-
-    test("盤面を戻すで最初の4枚に戻し、選びを外すこと", () => {
+    test("盤面を戻すと、式を全部消して回数を数えること", () => {
       act(() => result.current.restart());
 
-      expect(readValues(result.current)).toEqual([2, 5, 7, 10]);
-      expect(result.current.selection).toBeNull();
+      expect(result.current.formula).toEqual({ tokens: [], caret: 0 });
+      expect(result.current.canRestart).toBe(false);
       expect(result.current.session.restartCount).toBe(1);
     });
 
-    test("リセットで同じ問題を新しいプレイとして始めること", () => {
-      act(() => result.current.replay());
+    test("開き直すと、書いた式の続きから始めること", () => {
+      const { formula } = result.current;
 
-      expect(readValues(result.current)).toEqual([2, 5, 7, 10]);
-      expect(result.current.selection).toBeNull();
-      expect(result.current.session.combinationCount).toBe(0);
-      expect(result.current.startedAt).not.toBe(startedAt);
+      expect(renderPlay().current.formula).toEqual(formula);
+    });
+
+    test("開き直しても、24以外の答えの回数を引き継ぐこと", () => {
+      expect(renderPlay().current.session.missedTargetCount).toBe(1);
     });
   });
 
-  describe("完成演出の間の場合", () => {
-    let result: HookResult;
+  test("つながらない字を断るたびに、新しい知らせを出すこと", () => {
+    write(result, "+");
+    const first = result.current.operation;
 
+    write(result, "+");
+
+    expect(first?.type).toBe("refused");
+    expect(result.current.operation?.type).toBe("refused");
+    expect(result.current.operation?.id).not.toBe(first?.id);
+  });
+
+  test("隣の記号を替えたことを、入れたことと分けて知らせること", () => {
+    write(result, "1+");
+
+    write(result, "×");
+
+    expect(result.current.operation).toMatchObject({
+      type: "replaced",
+      token: { operator: "multiply" },
+    });
+  });
+
+  test("消した字を知らせること", () => {
+    write(result, "1+");
+
+    act(() => result.current.deleteToken());
+
+    expect(result.current.operation).toMatchObject({
+      type: "deleted",
+      token: { operator: "add" },
+    });
+  });
+
+  test("もう一度遊ぶと、式も回数も始めの状態に戻すこと", () => {
+    write(result, "1+11×13−11");
+
+    act(() => result.current.replay());
+
+    expect(result.current.formula.tokens).toEqual([]);
+    expect(result.current.session.missedTargetCount).toBe(0);
+  });
+
+  test("続けて打った数字で2けたの数を入れること", () => {
+    for (const digit of "13") {
+      act(() => result.current.typeDigit(digit));
+    }
+
+    expect(result.current.formula.tokens).toEqual([
+      { kind: "number", cardIndex: 3, value: 13 },
+    ]);
+  });
+
+  describe("記号の後で、どの数か決まらない数字を打った場合", () => {
     beforeEach(() => {
-      result = renderRestoredPlay(lastPairSession, {
-        cardIndex: 3,
-        operator: "multiply",
-      });
-      act(() => result.current.pressCard(1));
+      write(result, "1+");
+      act(() => result.current.typeDigit("1"));
     });
 
-    test("待ったと盤面を戻すを受け付けないこと", () => {
-      act(() => {
-        result.current.undo();
-        result.current.restart();
-      });
-
-      expect(result.current.status).toBe("cleared");
-      expect(result.current.canUndo).toBe(false);
-      expect(result.current.canRestart).toBe(false);
+    test("式に入れずに、打ちかけの数字として渡すこと", () => {
+      expect(result.current.formula.tokens).toHaveLength(2);
+      expect(result.current.pendingDigits).toBe("1");
     });
 
-    test("完成演出を終えると結果へ進むこと", () => {
-      act(() => result.current.completeClearAnimation());
+    test("1つ消すと、式を変えずに打ちかけの数字を取り消すこと", () => {
+      act(() => result.current.deleteToken());
 
-      expect(result.current.progress).toBe("result");
+      expect(result.current.formula.tokens).toHaveLength(2);
+      expect(result.current.pendingDigits).toBeNull();
     });
   });
 });

@@ -10,8 +10,8 @@ import {
   make24OperatorSymbols,
   make24Operators,
 } from "@/games/make-24/puzzle/operator";
-import { make24OperatorNames } from "@/games/make-24/ui/board/board-names";
 import { FormulaKey } from "@/games/make-24/ui/formula/FormulaKey";
+import { make24OperatorNames } from "@/games/make-24/ui/formula/formula-names";
 
 type FormulaKeypadProps = {
   numbers: readonly number[];
@@ -19,7 +19,13 @@ type FormulaKeypadProps = {
   pendingDigits: string | null;
   onInsertToken: (token: Make24FormulaToken) => void;
   onDeleteToken: () => void;
+  onMoveCaret: (caret: number) => void;
 };
+
+const caretMoves = [
+  { label: "入力位置を左へ", step: -1 },
+  { label: "入力位置を右へ", step: 1 },
+] as const;
 
 export function FormulaKeypad({
   numbers,
@@ -27,12 +33,26 @@ export function FormulaKeypad({
   pendingDigits,
   onInsertToken,
   onDeleteToken,
+  onMoveCaret,
 }: FormulaKeypadProps) {
   const { getTapHandlers } = useOverlappingTouchTap();
   const usedIndexes = listUsedMake24CardIndexes(formula.tokens);
 
   return (
-    <footer className="mx-auto flex w-full max-w-lg shrink-0 flex-col gap-2 px-3 pt-2 pb-3">
+    <footer className="relative mx-auto flex w-full max-w-lg shrink-0 flex-col gap-2 px-3 pt-2 pb-3">
+      {/* 式の場所を指で押せない読み上げの操作のため。見える止まり先が無いので、Tab では止めない。 */}
+      <fieldset aria-label="入力位置" className="sr-only">
+        {caretMoves.map(({ label, step }) => (
+          <button
+            key={label}
+            type="button"
+            tabIndex={-1}
+            onClick={() => onMoveCaret(formula.caret + step)}
+          >
+            {label}
+          </button>
+        ))}
+      </fieldset>
       <fieldset aria-label="数" className="flex gap-2">
         {numbers.map((value, cardIndex) => (
           <FormulaKey

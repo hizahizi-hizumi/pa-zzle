@@ -25,8 +25,8 @@ import {
   MAKE_24_UNDO_KEY,
   type Make24ArrowKey,
   make24ArrowKeys,
-  make24OperatorKeys,
 } from "@/games/make-24/ui/board/keyboard-input";
+import { make24OperatorKeys } from "@/games/make-24/ui/formula/formula-keys";
 import { Make24Ground } from "@/games/make-24/ui/Make24Ground";
 import {
   chainExample,

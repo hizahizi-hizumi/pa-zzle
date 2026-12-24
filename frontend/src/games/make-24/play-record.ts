@@ -29,10 +29,7 @@ import {
   calculateMake24PlayScore,
   calculateMake24TimeDeltaMs,
 } from "@/games/make-24/score";
-import {
-  MAKE_24_COMBINATION_COUNT_TO_CLEAR,
-  type Make24SessionResult,
-} from "@/games/make-24/session/session";
+import type { Make24SessionResult } from "@/games/make-24/session/session";
 import {
   isNonNegativeFiniteNumber,
   isNonNegativeInteger,
@@ -88,12 +85,8 @@ function isMake24Performance(value: unknown): value is Make24SessionResult {
     isMake24Expression(value.expression) &&
     isSolvingExpression(value.expression) &&
     isNonNegativeFiniteNumber(value.elapsedMs) &&
-    isNonNegativeInteger(value.combinationCount) &&
-    isNonNegativeInteger(value.undoCount) &&
-    isNonNegativeInteger(value.restartCount) &&
-    // 待ったと盤面を戻すは、どちらも1回に1手以上を戻す。
-    value.undoCount + value.restartCount <=
-      value.combinationCount - MAKE_24_COMBINATION_COUNT_TO_CLEAR
+    isNonNegativeInteger(value.missedTargetCount) &&
+    isNonNegativeInteger(value.restartCount)
   );
 }
 
@@ -175,8 +168,7 @@ export function createMake24PlayRecord({
       performance: {
         expression: result.expression,
         elapsedMs: result.elapsedMs,
-        combinationCount: result.combinationCount,
-        undoCount: result.undoCount,
+        missedTargetCount: result.missedTargetCount,
         restartCount: result.restartCount,
       },
     },

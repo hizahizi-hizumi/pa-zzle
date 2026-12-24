@@ -1,38 +1,38 @@
-import { useMemo, useRef } from "react";
+import { useRef } from "react";
 
 import { GamePlayFrame } from "@/components/GamePlayFrame";
 import type { Make24Difficulty } from "@/games/make-24/difficulty";
 import { MAKE_24_DISPLAY_NAME } from "@/games/make-24/display-name";
-import type {
-  Make24Operation,
-  Make24Selection,
-} from "@/games/make-24/play/press";
+import type { Make24FormulaOperation } from "@/games/make-24/play/formula-operation";
 import type { Make24Result } from "@/games/make-24/play/use-make-24-play";
-import type { Make24Cards } from "@/games/make-24/puzzle/cards";
-import type { Make24Operator } from "@/games/make-24/puzzle/operator";
-import { isLastMake24CardLeft } from "@/games/make-24/puzzle/rules";
-import { MAKE_24_BOARD_HEIGHT } from "@/games/make-24/ui/board/board-geometry";
-import { Make24ClearAnimation } from "@/games/make-24/ui/board/clear/Make24ClearAnimation";
-import { Make24Board } from "@/games/make-24/ui/board/Make24Board";
-import { Make24UndoPad } from "@/games/make-24/ui/board/Make24UndoPad";
-import { Make24Ground } from "@/games/make-24/ui/Make24Ground";
+import type {
+  Make24Formula,
+  Make24FormulaToken,
+} from "@/games/make-24/puzzle/formula";
+import type { Make24FormulaEvaluation } from "@/games/make-24/puzzle/formula-reading";
+import { FormulaKeypad } from "@/games/make-24/ui/formula/FormulaKeypad";
+import { FormulaPanel } from "@/games/make-24/ui/formula/FormulaPanel";
+import { FormulaStatusAnnouncement } from "@/games/make-24/ui/formula/FormulaStatusAnnouncement";
+import { useFormulaClearHold } from "@/games/make-24/ui/formula/use-formula-clear-hold";
+import { useFormulaKeyboard } from "@/games/make-24/ui/formula/use-formula-keyboard";
+import { useFormulaSoundEffects } from "@/games/make-24/ui/formula/use-formula-sound-effects";
 import { Make24ResultScreen } from "@/games/make-24/ui/result/Make24ResultScreen";
-import { useMake24SoundEffects } from "@/games/make-24/ui/use-make-24-sound-effects";
 import type {
   GamePlayScreenProps,
   RestartableGamePlayScreenProps,
-  UndoableGamePlayScreenProps,
 } from "@/games/play";
 
 type Make24PlayProps = GamePlayScreenProps<Make24Difficulty, Make24Result> &
-  RestartableGamePlayScreenProps &
-  UndoableGamePlayScreenProps & {
-    cards: Make24Cards;
-    selection: Make24Selection | null;
-    operation: Make24Operation | null;
-    onPressCard: (cardIndex: number) => void;
-    onPressOperator: (operator: Make24Operator) => void;
-    onClearSelection: () => void;
+  RestartableGamePlayScreenProps & {
+    numbers: readonly number[];
+    formula: Make24Formula;
+    pendingDigits: string | null;
+    evaluation: Make24FormulaEvaluation;
+    operation: Make24FormulaOperation | null;
+    onInsertToken: (token: Make24FormulaToken) => void;
+    onTypeDigit: (digit: string) => void;
+    onDeleteToken: () => void;
+    onMoveCaret: (caret: number) => void;
   };
 
 export function Make24Play({
@@ -41,14 +41,15 @@ export function Make24Play({
   elapsedMs,
   result,
   recordFeedback,
-  cards,
-  selection,
+  numbers,
+  formula,
+  pendingDigits,
+  evaluation,
   operation,
-  canUndo,
-  onPressCard,
-  onPressOperator,
-  onClearSelection,
-  onUndo,
+  onInsertToken,
+  onTypeDigit,
+  onDeleteToken,
+  onMoveCaret,
   canRestart,
   onRestart,
   onReplay,
@@ -60,12 +61,18 @@ export function Make24Play({
   onOpenDiagnostics,
   renderSettingsDialog,
 }: Make24PlayProps) {
-  useMake24SoundEffects(operation, progress);
   const playAreaRef = useRef<HTMLElement>(null);
-  const keyboardShortcuts = useMemo(
-    () => ({ areaRef: playAreaRef, onClearSelection, onUndo }),
-    [onClearSelection, onUndo],
-  );
+  useFormulaSoundEffects(operation, progress);
+  useFormulaClearHold(progress === "clearing", onClearAnimationComplete);
+  useFormulaKeyboard({
+    areaRef: playAreaRef,
+    formula,
+    interactionDisabled: progress !== "playing",
+    onInsertToken,
+    onTypeDigit,
+    onDeleteToken,
+    onMoveCaret,
+  });
 
   return (
     <GamePlayFrame
@@ -73,7 +80,6 @@ export function Make24Play({
       progress={progress}
       result={result}
       title={MAKE_24_DISPLAY_NAME}
-      background={<Make24Ground />}
       metrics={[{ type: "elapsed-time", elapsedMs }]}
       canRestart={canRestart}
       onRestart={onRestart}
@@ -96,37 +102,30 @@ export function Make24Play({
         />
       )}
     >
-      <main className="flex min-h-0 flex-1 items-center justify-center px-4 py-2 [container-type:size]">
-        <div
-          style={{
-            width: `min(100cqw, 100cqh * ${100 / MAKE_24_BOARD_HEIGHT}, 40rem)`,
-          }}
-        >
-          <Make24ClearAnimation
-            active={progress === "clearing"}
-            onComplete={onClearAnimationComplete}
-          >
-            <Make24Board
-              cards={cards}
-              selection={selection}
-              operation={operation}
-              completed={progress !== "playing"}
-              interactionDisabled={progress !== "playing"}
-              keyboardShortcuts={keyboardShortcuts}
-              onPressCard={onPressCard}
-              onPressOperator={onPressOperator}
-            />
-          </Make24ClearAnimation>
-        </div>
-      </main>
-      <footer className="flex h-16 shrink-0 items-center justify-center px-4 pb-2">
-        <Make24UndoPad
-          canUndo={canUndo}
-          onlyWayForward={progress === "playing" && isLastMake24CardLeft(cards)}
+      <main className="mx-auto flex min-h-0 w-full max-w-4xl flex-1 px-3 pt-2">
+        <FormulaPanel
+          formula={formula}
+          pendingDigits={pendingDigits}
+          evaluation={evaluation}
           operation={operation}
-          onUndo={onUndo}
+          cleared={progress !== "playing"}
+          onMoveCaret={onMoveCaret}
         />
-      </footer>
+      </main>
+      <FormulaKeypad
+        numbers={numbers}
+        formula={formula}
+        pendingDigits={pendingDigits}
+        onInsertToken={onInsertToken}
+        onDeleteToken={onDeleteToken}
+        onMoveCaret={onMoveCaret}
+      />
+      <FormulaStatusAnnouncement
+        formula={formula}
+        evaluation={evaluation}
+        operation={operation}
+        cleared={progress !== "playing"}
+      />
     </GamePlayFrame>
   );
 }

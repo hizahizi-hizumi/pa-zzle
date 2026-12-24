@@ -10,16 +10,6 @@ import {
 } from "@/games/make-24/puzzle/formula";
 import type { Make24Operator } from "@/games/make-24/puzzle/operator";
 import type { Make24Rational } from "@/games/make-24/puzzle/rational";
-import type { Make24Combination } from "@/games/make-24/puzzle/transitions";
-
-export type Make24FormulaTree =
-  | { kind: "number"; cardIndex: number; value: number }
-  | {
-      kind: "operation";
-      left: Make24FormulaTree;
-      operator: Make24Operator;
-      right: Make24FormulaTree;
-    };
 
 export type Make24FormulaFlawReason =
   | "unmatched-parenthesis"
@@ -35,8 +25,12 @@ export type Make24FormulaFlaw = {
 export type Make24FormulaEvaluation =
   | { status: "incomplete" }
   | { status: "malformed"; flaw: Make24FormulaFlaw }
-  | { status: "division-by-zero" }
-  | { status: "valued"; value: Make24Rational; tree: Make24FormulaTree };
+  | { status: "division-by-zero"; expression: Make24Expression }
+  | {
+      status: "valued";
+      value: Make24Rational;
+      expression: Make24Expression;
+    };
 
 const operatorPrecedences: readonly (readonly Make24Operator[])[] = [
   ["add", "subtract"],
@@ -44,15 +38,15 @@ const operatorPrecedences: readonly (readonly Make24Operator[])[] = [
 ];
 
 /** 掛け算・割り算を先に、同じ強さの記号は左から読む。式の形が整っていなければ `null` を返す。 */
-export function readMake24FormulaTokens(
+function readMake24FormulaTokens(
   tokens: readonly Make24FormulaToken[],
-): Make24FormulaTree | null {
+): Make24Expression | null {
   let position = 0;
 
-  function readOperand(): Make24FormulaTree | null {
+  function readOperand(): Make24Expression | null {
     const token = tokens[position++];
     if (token?.kind === "number") {
-      return token;
+      return { kind: "number", value: token.value };
     }
     if (token?.kind !== "open") {
       return null;
@@ -61,7 +55,7 @@ export function readMake24FormulaTokens(
     return tokens[position++]?.kind === "close" ? inner : null;
   }
 
-  function readOperations(precedence: number): Make24FormulaTree | null {
+  function readOperations(precedence: number): Make24Expression | null {
     const operators = operatorPrecedences[precedence];
     if (operators === undefined) {
       return readOperand();
@@ -84,8 +78,8 @@ export function readMake24FormulaTokens(
     return null;
   }
 
-  const tree = readOperations(0);
-  return position === tokens.length ? tree : null;
+  const expression = readOperations(0);
+  return position === tokens.length ? expression : null;
 }
 
 /** 4つの数がそろった式で、末尾に足せば形が整う閉じかっこの数。足しても整わない式では0。 */
@@ -110,19 +104,6 @@ function closeTokens(
     ...tokens,
     ...Array.from({ length: closeCount }, () => ({ kind: "close" as const })),
   ];
-}
-
-export function convertMake24FormulaTreeToExpression(
-  tree: Make24FormulaTree,
-): Make24Expression {
-  return tree.kind === "number"
-    ? { kind: "number", value: tree.value }
-    : {
-        kind: "operation",
-        left: convertMake24FormulaTreeToExpression(tree.left),
-        operator: tree.operator,
-        right: convertMake24FormulaTreeToExpression(tree.right),
-      };
 }
 
 function isOperandStart(token: Make24FormulaToken | undefined): boolean {
@@ -196,40 +177,14 @@ export function evaluateMake24Formula(
   if (listUsedMake24CardIndexes(tokens).length !== MAKE_24_CARD_COUNT) {
     return { status: "incomplete" };
   }
-  const tree = readMake24FormulaTokens(
+  const expression = readMake24FormulaTokens(
     closeTokens(tokens, countMissingMake24FormulaCloses(tokens)),
   );
-  if (tree === null) {
+  if (expression === null) {
     return { status: "malformed", flaw: findFlaw(tokens) };
   }
-  const value = evaluateMake24Expression(
-    convertMake24FormulaTreeToExpression(tree),
-  );
+  const value = evaluateMake24Expression(expression);
   return value === null
-    ? { status: "division-by-zero" }
-    : { status: "valued", value, tree };
-}
-
-/** 式の計算を、札を2枚ずつまとめる手の並びに直す。まとめた札は、後の札の場所に残る。 */
-export function listMake24FormulaCombinations(
-  tree: Make24FormulaTree,
-): Make24Combination[] {
-  if (tree.kind === "number") {
-    return [];
-  }
-  return [
-    ...listMake24FormulaCombinations(tree.left),
-    ...listMake24FormulaCombinations(tree.right),
-    {
-      firstIndex: getResultCardIndex(tree.left),
-      operator: tree.operator,
-      secondIndex: getResultCardIndex(tree.right),
-    },
-  ];
-}
-
-function getResultCardIndex(tree: Make24FormulaTree): number {
-  return tree.kind === "number"
-    ? tree.cardIndex
-    : getResultCardIndex(tree.right);
+    ? { status: "division-by-zero", expression }
+    : { status: "valued", value, expression };
 }
