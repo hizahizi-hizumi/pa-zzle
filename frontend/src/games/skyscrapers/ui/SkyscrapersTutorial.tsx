@@ -409,6 +409,7 @@ export function SkyscrapersTutorial({
                   operation={showsGoal ? null : operation}
                   interactionDisabled={!playing || scene !== null}
                   completed={showsGoal || completed}
+                  lightsMatchedClues={false}
                   renderLotOverlay={
                     showsGoal || scene !== null ? undefined : renderLotCue
                   }

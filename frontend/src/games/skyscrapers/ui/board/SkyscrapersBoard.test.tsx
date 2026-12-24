@@ -278,4 +278,177 @@ describe("SkyscrapersBoard", () => {
       expect(onSelectCell).not.toHaveBeenCalled();
     });
   });
+
+  describe("動きを当てる場合", () => {
+    const emptyCity = createEmptySkyscrapersCity(3);
+    const before = createSkyscrapersCityView(board, {
+      ...emptyCity,
+      heights: [3, 1, null, null, null, null, 1, 2, 3],
+    });
+    const matched = createSkyscrapersCityView(board, {
+      ...emptyCity,
+      heights: [3, 1, 2, null, null, null, 1, 2, 3],
+    });
+    const viewed = createSkyscrapersCityView(
+      board,
+      { ...emptyCity, heights: [3, 1, null, null, null, null, 1, 2, 3] },
+      { side: "right", index: 2 },
+    );
+    const built: SkyscrapersOperation = {
+      id: 1,
+      type: "built",
+      cellIndex: 2,
+      buildingHeight: 2,
+    };
+    const animated: {
+      element: Element;
+      delay: number | undefined;
+      cancel: ReturnType<typeof vi.fn>;
+    }[] = [];
+    let rerender: ReturnType<typeof render>["rerender"];
+
+    function createBoard(
+      shown: typeof before,
+      operation: SkyscrapersOperation | null,
+    ) {
+      return (
+        <SkyscrapersBoard
+          city={shown}
+          selectedCellIndex={2}
+          operation={operation}
+          interactionDisabled={false}
+          onSelectCell={onSelectCell}
+          onViewFrom={onViewFrom}
+        />
+      );
+    }
+
+    function listGlows() {
+      return animated.filter(({ element }) =>
+        element.matches("[data-building] [data-windows]"),
+      );
+    }
+
+    beforeEach(() => {
+      animated.length = 0;
+      Element.prototype.animate = function animate(
+        this: Element,
+        _keyframes,
+        options,
+      ) {
+        const cancel = vi.fn();
+        animated.push({
+          element: this,
+          delay: typeof options === "object" ? options.delay : undefined,
+          cancel,
+        });
+        return { cancel } as unknown as Animation;
+      };
+      ({ rerender } = render(createBoard(before, null)));
+    });
+
+    afterEach(() => {
+      Reflect.deleteProperty(Element.prototype, "animate");
+      vi.unstubAllGlobals();
+    });
+
+    test("建てて数字と合うと、その数字から見えるビルだけに明かりをともすこと", () => {
+      rerender(createBoard(matched, built));
+      const buildings = listGlows().map(({ element }) =>
+        element.closest("[data-building]")?.getAttribute("data-building"),
+      );
+
+      expect(buildings).toEqual(["0"]);
+    });
+
+    test("操作によらず合った街に変わっても、明かりをともさないこと", () => {
+      rerender(createBoard(matched, null));
+      const glows = listGlows();
+
+      expect(glows).toEqual([]);
+    });
+
+    test("右の数字から見ると、光を右端のビルから順に届かせること", () => {
+      rerender(createBoard(viewed, null));
+      const delays = animated
+        .filter(({ element }) => element.matches("[data-sight-unlit]"))
+        .map(({ delay }) => delay ?? 0);
+
+      expect(delays).toHaveLength(3);
+      expect(delays).toEqual(delays.toSorted((left, right) => right - left));
+    });
+
+    describe("両端の数字が同時に合う場合", () => {
+      const bothEndsBoard = parseSkyscrapersBoard("120000000000");
+      const heights = [3, 1, null, null, null, null, null, null, null];
+
+      beforeEach(() => {
+        cleanup();
+        ({ rerender } = render(
+          createBoard(
+            createSkyscrapersCityView(bothEndsBoard, { ...emptyCity, heights }),
+            null,
+          ),
+        ));
+        animated.length = 0;
+      });
+
+      test("左の数字から見えるビルの後に、右の数字から見えるビルへ明かりをともすこと", () => {
+        rerender(
+          createBoard(
+            createSkyscrapersCityView(bothEndsBoard, {
+              ...emptyCity,
+              heights: heights.with(2, 2),
+            }),
+            built,
+          ),
+        );
+        const glows = listGlows();
+        const buildings = glows.map(({ element }) =>
+          element.closest("[data-building]")?.getAttribute("data-building"),
+        );
+        const [left = 0, ...right] = glows.map(({ delay }) => delay ?? 0);
+
+        expect(buildings).toEqual(["0", "2", "0"]);
+        expect(Math.min(...right)).toBeGreaterThan(left);
+      });
+    });
+
+    describe("合った明かりがともっている場合", () => {
+      beforeEach(() => {
+        rerender(createBoard(matched, built));
+      });
+
+      test("待ったで合わなくなると、明かりを止めること", () => {
+        rerender(createBoard(before, null));
+        const cancels = listGlows().map(({ cancel }) => cancel);
+
+        expect(cancels[0]).toHaveBeenCalledOnce();
+      });
+    });
+
+    describe("動きを減らす設定の場合", () => {
+      beforeEach(() => {
+        vi.stubGlobal(
+          "matchMedia",
+          vi.fn(() => ({ matches: true }) as MediaQueryList),
+        );
+      });
+
+      const changes = [
+        ["見る所を替えた街", viewed, null],
+        ["建てて合った街", matched, built],
+      ] as const;
+
+      test.each(changes)(
+        "%sを、動かさずに見せること",
+        (_, shown, operation) => {
+          rerender(createBoard(shown, operation));
+          const { length } = animated;
+
+          expect(length).toBe(0);
+        },
+      );
+    });
+  });
 });

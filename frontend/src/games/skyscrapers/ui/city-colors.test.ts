@@ -30,7 +30,9 @@ describe("cityColors", () => {
     ["いちばん低い屋上の数字と屋上", "roof-ink", "low-roof", 7],
     ["いちばん高い屋上の数字と屋上", "roof-ink", "tall-roof", 7],
     ["見えるビルの数字と屋上", "roof-ink", "visible-roof", 7],
+    ["完成したビルの数字と屋上", "roof-ink", "completed-roof", 7],
     ["並んだビルの数字と赤い屋上", "duplicated-ink", "duplicated-roof", 4.5],
+    ["見えるビルの壁と屋上", "visible-roof", "visible-wall", 1.5],
     ["外の数字と札", "sign-ink", "sign", 7],
     ["見ている外の数字と札", "sign-ink", "viewed-sign", 7],
     ["見ていて合った外の数字と札", "matched-ink", "viewed-sign", 3],
@@ -50,7 +52,6 @@ describe("cityColors", () => {
     ],
     ["選んだ枠と、見ている行の光", "selection", "lamp", 3],
     ["見えるビルの壁と、赤い屋上", "visible-wall", "duplicated-roof", 2.5],
-    ["夜にともった窓と、いちばん濃い壁", "evening-window", "tall-wall", 4],
   ] as const;
 
   test.each(cases)(

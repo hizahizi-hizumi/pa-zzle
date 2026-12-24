@@ -5,6 +5,8 @@ export const cityColors = {
   mat: "#c5dfd5",
   "mat-line": "rgb(255 255 255 / 0.42)",
   "base-edge": "#a9a08e",
+  /** 札と高さの板の、手前の縁の厚み。板の色に重ねて使う。 */
+  "plate-edge-shade": "rgb(66 50 30 / 0.34)",
   street: "#e9e4d8",
   "street-line": "#ffffff",
   lot: "#fbf8ef",
@@ -18,13 +20,15 @@ export const cityColors = {
   "tall-roof": "#e2bd8d",
   "roof-ink": "#33200f",
   window: "rgb(51 32 15 / 0.5)",
-  lamp: "#ffdb6b",
-  "visible-roof": "#ffe489",
-  "visible-wall": "#ffbf2e",
-  "visible-side-wall": "#c98509",
+  lamp: "#ffd457",
+  "visible-roof": "#fff3c2",
+  "visible-wall": "#f0ab30",
+  "visible-side-wall": "#a9690c",
   "lit-window": "#fff3b8",
+  "completed-roof": "#ffd457",
   "hidden-shade": "rgb(38 48 74 / 0.46)",
   "hidden-ink": "#ffffff",
+  "hidden-lot": "#bfc7d6",
   "duplicated-roof": "#d2302c",
   "duplicated-ink": "#ffffff",
   selection: "#1668d4",
@@ -35,9 +39,6 @@ export const cityColors = {
   "unmatched-sign": "#d2302c",
   "unmatched-ink": "#ffffff",
   memo: "#4c5563",
-  "evening-ground": "#26375a",
-  "evening-shade": "rgb(30 42 74 / 0.34)",
-  "evening-window": "#ffd65c",
 } as const;
 
 export const cityColorStyle = Object.fromEntries(

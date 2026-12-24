@@ -1,5 +1,8 @@
-import { useId } from "react";
-import type { SkyscrapersViewpoint } from "@/games/skyscrapers/puzzle/board";
+import { Fragment, useId } from "react";
+import {
+  getSkyscrapersViewpointKey,
+  type SkyscrapersViewpoint,
+} from "@/games/skyscrapers/puzzle/board";
 import type { SkyscrapersLotView } from "@/games/skyscrapers/session/city-view";
 import {
   BuildingBlock,
@@ -24,6 +27,8 @@ type CitySceneProps = {
   lots: readonly SkyscrapersLotView[];
   selectedCellIndex?: number | null;
   viewpoint?: SkyscrapersViewpoint | null;
+  /** `viewpoint` から奥へ並ぶマス。 */
+  sightline?: readonly number[];
   /** 取り払う動きのためだけに置き、動いていない間は見せない。 */
   demolished?: DemolishedBuilding | null;
   completed?: boolean;
@@ -35,20 +40,13 @@ const BASE_OVERHANG = 3;
 const BASE_THICKNESS = 5;
 const TREE_RADIUS = 5.5;
 
-function isOnSightline(
-  { row, column }: CityScenePosition,
-  { side, index }: SkyscrapersViewpoint,
-): boolean {
-  return side === "left" || side === "right" ? row === index : column === index;
-}
-
 function getLight(
   lot: SkyscrapersLotView,
   onSightline: boolean,
   completed: boolean,
 ): BuildingLight {
   if (completed) {
-    return "evening";
+    return "completed";
   }
   if (!onSightline) {
     return "day";
@@ -71,6 +69,7 @@ export function CityScene({
   lots,
   selectedCellIndex = null,
   viewpoint = null,
+  sightline = [],
   demolished = null,
   completed = false,
 }: CitySceneProps) {
@@ -95,6 +94,15 @@ export function CityScene({
   const buildings = lots.flatMap((lot, cellIndex) =>
     lot.height === null ? [] : [{ lot, cellIndex, height: lot.height }],
   );
+  const sightedBuildings = completed
+    ? []
+    : buildings.flatMap((building) => {
+        const distance = sightline.indexOf(building.cellIndex);
+        return distance < 0 ? [] : [{ ...building, distance }];
+      });
+  /** 見る所を替えたときに、前の動きが残った要素を使い回さない。 */
+  const viewpointKey =
+    viewpoint === null ? "" : getSkyscrapersViewpointKey(viewpoint);
   const columnStreets = Array.from(
     { length: columnCount - 1 },
     (_, index) => (index + 1) * LOT_UNITS,
@@ -104,6 +112,12 @@ export function CityScene({
     (_, index) => (index + 1) * LOT_UNITS,
   );
 
+  /** 陰が続くよう、見る向きには道の上まで塗る。 */
+  const hiddenLotShape =
+    viewpoint?.side === "left" || viewpoint?.side === "right"
+      ? { x: 0, y: LOT_INSET, width: LOT_UNITS, height: LOT_EXTENT }
+      : { x: LOT_INSET, y: 0, width: LOT_EXTENT, height: LOT_UNITS };
+
   function renderLot(cellIndex: number) {
     const { row, column } = getPosition(cellIndex);
     const onSelectedLine =
@@ -111,6 +125,7 @@ export function CityScene({
     return (
       <rect
         key={`${row}:${column}`}
+        data-lot={cellIndex}
         x={column * LOT_UNITS + LOT_INSET}
         y={row * LOT_UNITS + LOT_INSET}
         width={LOT_EXTENT}
@@ -133,6 +148,8 @@ export function CityScene({
           <stop offset="1" stopColor="var(--city-lamp)" stopOpacity={0.3} />
         </linearGradient>
         <rect
+          data-sight-lamp=""
+          className="[transform-box:fill-box]"
           x={alongRow ? 0 : index * LOT_UNITS + LOT_INSET}
           y={alongRow ? index * LOT_UNITS + LOT_INSET : 0}
           width={alongRow ? width : LOT_EXTENT}
@@ -186,7 +203,22 @@ export function CityScene({
           </g>
         )),
       )}
-      {viewpoint !== null && !completed && renderLamp(viewpoint)}
+      {viewpoint !== null && !completed && (
+        <Fragment key={viewpointKey}>{renderLamp(viewpoint)}</Fragment>
+      )}
+      {sightedBuildings.map(
+        ({ lot, cellIndex, distance }) =>
+          !lot.visibleFromViewpoint && (
+            <rect
+              key={`${viewpointKey}:${cellIndex}`}
+              data-sight-shade=""
+              data-sight-distance={distance}
+              transform={getLotTransform(cellIndex)}
+              {...hiddenLotShape}
+              fill="var(--city-hidden-lot)"
+            />
+          ),
+      )}
       {buildings.map(({ cellIndex, height: buildingHeight }) => (
         <polygon
           key={cellIndex}
@@ -198,17 +230,6 @@ export function CityScene({
           fill="var(--city-shadow)"
         />
       ))}
-      {completed && (
-        <rect
-          data-clear-part="evening"
-          x={-BASE_OVERHANG}
-          y={-BASE_OVERHANG}
-          width={width + BASE_OVERHANG * 2}
-          height={height + BASE_OVERHANG * 2 + BASE_THICKNESS}
-          fill="var(--city-evening-ground)"
-          opacity={0.88}
-        />
-      )}
       {lots.map(({ memo }, cellIndex) =>
         memo.length === 0 ? null : (
           <g
@@ -226,14 +247,24 @@ export function CityScene({
             <BuildingBlock
               size={size}
               height={buildingHeight}
-              light={getLight(
-                lot,
-                viewpoint !== null &&
-                  isOnSightline(getPosition(cellIndex), viewpoint),
-                completed,
-              )}
+              light={getLight(lot, sightline.includes(cellIndex), completed)}
               duplicated={lot.duplicated}
             />
+            {/* 光が届くまでの姿。動きのためだけに置き、動いていない間は見せない。 */}
+            {!completed && sightline.includes(cellIndex) && (
+              <g
+                key={viewpointKey}
+                data-sight-unlit=""
+                data-sight-distance={sightline.indexOf(cellIndex)}
+                opacity={0}
+              >
+                <BuildingBlock
+                  size={size}
+                  height={buildingHeight}
+                  duplicated={lot.duplicated}
+                />
+              </g>
+            )}
           </g>
         </g>
       ))}

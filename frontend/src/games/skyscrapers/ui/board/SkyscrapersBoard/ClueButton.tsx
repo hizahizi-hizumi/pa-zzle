@@ -23,6 +23,14 @@ const outerTapAreaClassNames = {
   bottom: "inset-x-0 top-0 -bottom-2 pb-2",
 } as const satisfies Record<SkyscrapersSide, string>;
 
+/** 帯より大きい札は、街を隠さないよう外側へはみ出させる。 */
+const signPlaceClassNames = {
+  left: "items-center justify-end",
+  right: "items-center justify-start",
+  top: "items-end justify-center",
+  bottom: "items-start justify-center",
+} as const satisfies Record<SkyscrapersSide, string>;
+
 export function ClueButton({ clue, tapHandlers, overlay }: ClueButtonProps) {
   return (
     <button
@@ -35,8 +43,13 @@ export function ClueButton({ clue, tapHandlers, overlay }: ClueButtonProps) {
       )}
       {...tapHandlers}
     >
-      <span className="relative flex size-full items-center justify-center">
-        <span className="rounded-sm outline-offset-2 outline-ring group-focus-visible:outline-2 group-focus-visible:outline-solid">
+      <span
+        className={cn(
+          "relative flex size-full",
+          signPlaceClassNames[clue.viewpoint.side],
+        )}
+      >
+        <span className="shrink-0 rounded-sm outline-offset-2 outline-ring group-focus-visible:outline-2 group-focus-visible:outline-solid">
           <ClueSign
             side={clue.viewpoint.side}
             clue={clue.clue}

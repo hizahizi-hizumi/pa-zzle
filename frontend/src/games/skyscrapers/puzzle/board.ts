@@ -133,6 +133,13 @@ export function isSameSkyscrapersViewpoint(
   return left?.side === right?.side && left?.index === right?.index;
 }
 
+export function getSkyscrapersViewpointKey({
+  side,
+  index,
+}: SkyscrapersViewpoint): string {
+  return `${side}:${index}`;
+}
+
 export function getSkyscrapersClue(
   { clues }: SkyscrapersBoard,
   { side, index }: SkyscrapersViewpoint,
