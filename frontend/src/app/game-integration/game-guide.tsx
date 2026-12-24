@@ -3,6 +3,8 @@ import type { HowToPlayDialogControl } from "@/components/HowToPlayDialog";
 import type { TutorialPlayStart } from "@/components/TutorialOverlay";
 import { BridgesHowToPlayDialog } from "@/games/bridges/ui/BridgesHowToPlayDialog";
 import { BridgesTutorial } from "@/games/bridges/ui/BridgesTutorial";
+import { FleetPuzzleHowToPlayDialog } from "@/games/fleet-puzzle/ui/FleetPuzzleHowToPlayDialog";
+import { FleetPuzzleTutorial } from "@/games/fleet-puzzle/ui/FleetPuzzleTutorial";
 import { FukumenzanHowToPlayDialog } from "@/games/fukumenzan/ui/FukumenzanHowToPlayDialog";
 import { FukumenzanTutorial } from "@/games/fukumenzan/ui/FukumenzanTutorial";
 import { HakoiriMusumeHowToPlayDialog } from "@/games/hakoiri-musume/ui/HakoiriMusumeHowToPlayDialog";
@@ -67,6 +69,10 @@ type GuideComponents = {
 
 const guides: Record<string, GuideComponents> = {
   bridges: { HowToPlay: BridgesHowToPlayDialog, Tutorial: BridgesTutorial },
+  "fleet-puzzle": {
+    HowToPlay: FleetPuzzleHowToPlayDialog,
+    Tutorial: FleetPuzzleTutorial,
+  },
   fukumenzan: {
     HowToPlay: FukumenzanHowToPlayDialog,
     Tutorial: FukumenzanTutorial,
