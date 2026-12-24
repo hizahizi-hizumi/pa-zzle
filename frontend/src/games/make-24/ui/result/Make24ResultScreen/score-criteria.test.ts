@@ -1,0 +1,46 @@
+import { createMake24Result } from "@/games/make-24/play/use-make-24-play";
+import { getMake24ScoreCriteria } from "@/games/make-24/ui/result/Make24ResultScreen/score-criteria";
+
+describe("getMake24ScoreCriteria", () => {
+  const result = createMake24Result(
+    {
+      expression: {
+        kind: "operation",
+        left: {
+          kind: "operation",
+          left: { kind: "number", value: 2 },
+          operator: "add",
+          right: { kind: "number", value: 10 },
+        },
+        operator: "multiply",
+        right: {
+          kind: "operation",
+          left: { kind: "number", value: 7 },
+          operator: "subtract",
+          right: { kind: "number", value: 5 },
+        },
+      },
+      elapsedMs: 90_000,
+      combinationCount: 5,
+      undoCount: 2,
+      restartCount: 0,
+    },
+    { formStage: 1, averageFirstMoveMisses: 3 },
+  );
+
+  test("基準時間が何から決まるかを、式ではなく言葉で示すこと", () => {
+    const [speed] = getMake24ScoreCriteria(result);
+
+    expect(speed?.description).toContain(
+      "基準時間は、24の作り方の思いつきにくさと、最初の計算で24を作れなくなりやすい度合いで決まる。",
+    );
+  });
+
+  test("戻す操作では減点しないと示すこと", () => {
+    const [speed] = getMake24ScoreCriteria(result);
+
+    expect(speed?.description).toContain(
+      "「待った」・「盤面を戻す」では減点しない。",
+    );
+  });
+});
