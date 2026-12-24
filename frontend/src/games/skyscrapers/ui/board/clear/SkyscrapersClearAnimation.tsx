@@ -8,10 +8,10 @@ type SkyscrapersClearAnimationProps = {
   children: ReactNode;
 };
 
-const EVENING_DURATION_MS = 700;
 const FIRST_FLOOR_OFFSET_MS = 260;
 const FLOOR_INTERVAL_MS = 180;
 const FLOOR_DURATION_MS = 260;
+const ROOF_DURATION_MS = 320;
 const CLEAR_HOLD_MS = 700;
 const CLEAR_REDUCED_MOTION_HOLD_MS = 900;
 
@@ -26,18 +26,6 @@ export function getClearFinishOffsetMs(floorCount: number): number {
 
 // 動きは終わった後に残さない。最後の姿は、全部建った盤面の見た目と同じにする。
 const appearKeyframes: Keyframe[] = [{ opacity: 0 }, {}];
-
-function animateEvening(container: HTMLElement): Animation[] {
-  return Array.from(
-    container.querySelectorAll('[data-clear-part="evening"]'),
-  ).flatMap(
-    (element) =>
-      element.animate?.(appearKeyframes, {
-        duration: EVENING_DURATION_MS,
-        easing: MOTION_EASING.standard,
-      }) ?? [],
-  );
-}
 
 function animateFloors(container: HTMLElement): Animation[] {
   return Array.from(
@@ -55,7 +43,22 @@ function animateFloors(container: HTMLElement): Animation[] {
   );
 }
 
-/** 模型の街を夜にして、窓の明かりを下の階から順にともす。 */
+function animateRoofs(container: HTMLElement, floorCount: number): Animation[] {
+  return Array.from(
+    container.querySelectorAll('[data-clear-part="roof"]'),
+  ).flatMap(
+    (element) =>
+      element.animate?.(appearKeyframes, {
+        duration: ROOF_DURATION_MS,
+        // 仕上げの和音と同じ瞬間に、街じゅうの屋上をともす。
+        delay: getClearFinishOffsetMs(floorCount),
+        easing: MOTION_EASING.celebrate,
+        fill: "backwards",
+      }) ?? [],
+  );
+}
+
+/** 街じゅうの明かりを下の階から順にともし、最後に屋上をともす。 */
 export function SkyscrapersClearAnimation({
   active,
   floorCount,
@@ -73,7 +76,10 @@ export function SkyscrapersClearAnimation({
     return playAnimations({
       animate() {
         return container
-          ? [...animateEvening(container), ...animateFloors(container)]
+          ? [
+              ...animateFloors(container),
+              ...animateRoofs(container, floorCount),
+            ]
           : [];
       },
       completion: {

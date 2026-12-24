@@ -8,6 +8,10 @@ type ClueSignProps = {
   viewed: boolean;
 };
 
+const SIGN_OUTLINE = "M3.5 3.5H18.5L26.5 14L18.5 24.5H3.5Z";
+/** 手前の縁に見える厚み。どの向きの札でも、画面の下へずらす。 */
+const SIGN_THICKNESS = 2;
+
 type SignColors = { fill: string; ink: string; stroke?: string };
 
 const pointingAngles = {
@@ -52,18 +56,30 @@ function getSignColors(
 export function ClueSign({ side, clue, state, viewed }: ClueSignProps) {
   const { fill, ink, stroke } = getSignColors(state, viewed);
   const label = labelPlaces[side];
+  const rotation = `rotate(${pointingAngles[side]} 14 14)`;
   return (
     <svg
       aria-hidden="true"
       data-clue-sign={state}
       data-viewed={viewed || undefined}
       viewBox="0 0 28 28"
-      className="block size-(--city-clue-band) overflow-visible font-sans"
+      className="block size-(--city-clue-sign) overflow-visible font-sans"
       opacity={state === "matched" && !viewed ? 0.4 : undefined}
     >
+      {[fill, "var(--city-plate-edge-shade)"].map((edgeFill) => (
+        <path
+          key={edgeFill}
+          data-sign-face={edgeFill === fill ? "" : undefined}
+          d={SIGN_OUTLINE}
+          transform={`translate(0 ${SIGN_THICKNESS}) ${rotation}`}
+          fill={edgeFill}
+          strokeWidth={0}
+        />
+      ))}
       <path
-        d="M3.5 3.5H18.5L26.5 14L18.5 24.5H3.5Z"
-        transform={`rotate(${pointingAngles[side]} 14 14)`}
+        data-sign-face=""
+        d={SIGN_OUTLINE}
+        transform={rotation}
         fill={fill}
         stroke={stroke ?? fill}
         strokeWidth={stroke ? 3 : 1.5}

@@ -11,6 +11,8 @@ import { SKYSCRAPERS_DISPLAY_NAME } from "@/games/skyscrapers/display-name";
 import type { SkyscrapersOperation } from "@/games/skyscrapers/play/use-skyscrapers-play";
 import {
   getSkyscrapersCellPosition,
+  getSkyscrapersViewpointKey,
+  listSkyscrapersSightline,
   type SkyscrapersViewpoint,
 } from "@/games/skyscrapers/puzzle/board";
 import type { SkyscrapersCityView } from "@/games/skyscrapers/session/city-view";
@@ -19,6 +21,8 @@ import { animateSkyscrapersOperation } from "@/games/skyscrapers/ui/board/buildi
 import { moveSkyscrapersCellByKey } from "@/games/skyscrapers/ui/board/keyboard-input";
 import { CityScene } from "@/games/skyscrapers/ui/board/SkyscrapersBoard/CityScene";
 import { ClueButton } from "@/games/skyscrapers/ui/board/SkyscrapersBoard/ClueButton";
+import { useMatchedLight } from "@/games/skyscrapers/ui/board/SkyscrapersBoard/use-matched-light";
+import { animateSightline } from "@/games/skyscrapers/ui/board/sightline-animation";
 import { cityColorStyle } from "@/games/skyscrapers/ui/city-colors";
 import { useAreaKeyDown } from "@/games/skyscrapers/ui/use-area-key-down";
 
@@ -31,6 +35,8 @@ type SkyscrapersBoardProps = {
   operation?: SkyscrapersOperation | null;
   interactionDisabled: boolean;
   completed?: boolean;
+  /** 建てて数字と合った所に、明かりを送るか。 */
+  lightsMatchedClues?: boolean;
   /** 盤面の外でも矢印キーを受ける範囲。渡さなければ、盤面の中にフォーカスがある間だけ受ける。 */
   keyboardAreaRef?: RefObject<HTMLElement | null>;
   /** 渡すと、範囲の外のマスと、範囲の中に無い外の数字の帯を描かない。 */
@@ -48,6 +54,10 @@ const WIDEST_CLUE_BAND_PX = 44;
 const CLUE_BAND_INSET_PX = 64;
 const CLUE_BAND = `clamp(${SKYSCRAPERS_CLUE_BAND_PX}px, var(--city-cell) - ${CLUE_BAND_INSET_PX}px, ${WIDEST_CLUE_BAND_PX}px)`;
 const WIDEST_CITY = "42rem";
+/** 押せる範囲（`ClueButton`）の中で、札が帯の外へはみ出す幅の上限。 */
+const CLUE_SIGN_OVERHANG_PX = 8;
+/** 帯を広げるとマスが狭くなるので、マスが大きい画面では、札だけを帯の外まで広げる。 */
+const CLUE_SIGN = `clamp(var(--city-clue-band), var(--city-cell) - 50px, var(--city-clue-band) + ${CLUE_SIGN_OVERHANG_PX}px)`;
 
 /** `extent` の中に、マス `count` 個と、`CLUE_BAND` の幅の帯2本がちょうど収まるマスの大きさ。 */
 function getFittingCell(
@@ -79,6 +89,13 @@ function isAlongRow({ side }: SkyscrapersViewpoint): boolean {
   return side === "left" || side === "right";
 }
 
+function getSightlineLotCount(
+  { rowCount, columnCount }: SkyscrapersShownRange,
+  viewpoint: SkyscrapersViewpoint,
+): number {
+  return isAlongRow(viewpoint) ? columnCount : rowCount;
+}
+
 function getClueArea(
   { rowCount, columnCount }: SkyscrapersShownRange,
   { side, index }: SkyscrapersViewpoint,
@@ -102,6 +119,7 @@ export function SkyscrapersBoard({
   operation = null,
   interactionDisabled,
   completed = false,
+  lightsMatchedClues = true,
   keyboardAreaRef,
   shownRange,
   renderLotOverlay,
@@ -144,12 +162,42 @@ export function SkyscrapersBoard({
     }
     animatedOperationIdRef.current = operation.id;
     if (boardRef.current) {
-      animateSkyscrapersOperation(boardRef.current, {
+      animateSkyscrapersOperation(boardRef.current, size, {
         ...operation,
         cellIndex: toShownIndex(size, columnCount, operation.cellIndex),
       });
     }
   }, [operation, size, columnCount]);
+
+  const viewpoint = clues.find(({ viewed }) => viewed)?.viewpoint ?? null;
+  const viewpointKey =
+    viewpoint === null ? null : getSkyscrapersViewpointKey(viewpoint);
+
+  const litViewpointKeyRef = useRef(viewpointKey);
+
+  useLayoutEffect(() => {
+    if (litViewpointKeyRef.current === viewpointKey) {
+      return;
+    }
+    litViewpointKeyRef.current = viewpointKey;
+    if (boardRef.current && viewpoint !== null) {
+      animateSightline(boardRef.current, {
+        side: viewpoint.side,
+        lotCount: getSightlineLotCount({ rowCount, columnCount }, viewpoint),
+        startMs: 0,
+      });
+    }
+  }, [viewpointKey, viewpoint, rowCount, columnCount]);
+
+  useMatchedLight({
+    boardRef,
+    enabled: lightsMatchedClues && !completed,
+    city,
+    operation,
+    viewpoint,
+    getSightlineLotCount: (from) => getSightlineLotCount(range, from),
+    toShownIndex: (cellIndex) => toShownIndex(size, columnCount, cellIndex),
+  });
 
   useAreaKeyDown({
     areaRef: keyboardAreaRef ?? boardRef,
@@ -196,6 +244,7 @@ export function SkyscrapersBoard({
             ...cityColorStyle,
             "--city-cell": `min(${getFittingCell("100cqw", columnCount, hasSideBand)}, ${getFittingCell("100cqh", rowCount, hasEndBand)})`,
             "--city-clue-band": CLUE_BAND,
+            "--city-clue-sign": CLUE_SIGN,
             gridTemplateColumns: `${sideBand} repeat(${columnCount}, var(--city-cell)) ${sideBand}`,
             gridTemplateRows: `${endBand} repeat(${rowCount}, var(--city-cell)) ${endBand}`,
           } as CSSProperties
@@ -220,7 +269,16 @@ export function SkyscrapersBoard({
                 ? null
                 : toShownIndex(size, columnCount, selectedCellIndex)
             }
-            viewpoint={clues.find(({ viewed }) => viewed)?.viewpoint}
+            viewpoint={viewpoint}
+            sightline={
+              viewpoint === null
+                ? []
+                : listSkyscrapersSightline(size, viewpoint)
+                    .filter((cellIndex) => cellIndices.includes(cellIndex))
+                    .map((cellIndex) =>
+                      toShownIndex(size, columnCount, cellIndex),
+                    )
+            }
             demolished={
               operation?.type === "demolished"
                 ? {
@@ -254,7 +312,8 @@ export function SkyscrapersBoard({
                 aria-label={getSkyscrapersLotAccessibleName(row, column, lot)}
                 aria-pressed={cellIndex === selectedCellIndex}
                 tabIndex={cellIndex === (currentCellIndex ?? 0) ? 0 : -1}
-                className="relative p-[5%] outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-ring aria-pressed:outline-none"
+                className="relative p-[5%] outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-ring aria-pressed:outline-none data-[completed]:outline-none"
+                data-completed={completed || undefined}
                 onFocus={() => setFocusedCellIndex(cellIndex)}
                 {...getHandlers(() => onSelectCell(cellIndex))}
               >
@@ -269,7 +328,8 @@ export function SkyscrapersBoard({
         </div>
         {clues.map((clue) => (
           <div
-            key={`${clue.viewpoint.side}:${clue.viewpoint.index}`}
+            key={getSkyscrapersViewpointKey(clue.viewpoint)}
+            data-clue={getSkyscrapersViewpointKey(clue.viewpoint)}
             className="relative"
             style={getClueArea(range, clue.viewpoint)}
           >

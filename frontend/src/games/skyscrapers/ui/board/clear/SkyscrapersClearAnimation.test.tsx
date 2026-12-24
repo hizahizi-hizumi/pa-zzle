@@ -1,7 +1,10 @@
 import { act, cleanup, render } from "@testing-library/react";
 
+import { BuildingBlock } from "@/games/skyscrapers/ui/board/BuildingBlock";
 import {
   _private,
+  getClearFinishOffsetMs,
+  getClearFloorOffsetMs,
   SkyscrapersClearAnimation,
 } from "@/games/skyscrapers/ui/board/clear/SkyscrapersClearAnimation";
 
@@ -66,6 +69,50 @@ describe("SkyscrapersClearAnimation", () => {
       });
 
       expect(onComplete).toHaveBeenCalledOnce();
+    });
+  });
+
+  describe("いちばん高いビルが3階の街の、2階建てのビルの場合", () => {
+    const started: { part: string | null; delay: number | undefined }[] = [];
+
+    beforeEach(() => {
+      started.length = 0;
+      Element.prototype.animate = function animate(
+        this: Element,
+        _keyframes,
+        options,
+      ) {
+        started.push({
+          part: this.getAttribute("data-clear-part"),
+          delay: typeof options === "object" ? options.delay : undefined,
+        });
+        return { cancel: vi.fn() } as unknown as Animation;
+      };
+    });
+
+    test("下の階から順にともし、屋上を仕上げの和音と同じ瞬間にともすこと", () => {
+      render(
+        <SkyscrapersClearAnimation
+          active
+          floorCount={3}
+          onComplete={onComplete}
+        >
+          <svg aria-hidden="true">
+            <BuildingBlock size={3} height={2} light="completed" />
+          </svg>
+        </SkyscrapersClearAnimation>,
+      );
+      const animations = started;
+
+      expect(animations).toEqual([
+        // 壁
+        { part: "floor", delay: getClearFloorOffsetMs(0) },
+        { part: "floor", delay: getClearFloorOffsetMs(1) },
+        // 窓
+        { part: "floor", delay: getClearFloorOffsetMs(0) },
+        { part: "floor", delay: getClearFloorOffsetMs(1) },
+        { part: "roof", delay: getClearFinishOffsetMs(3) },
+      ]);
     });
   });
 

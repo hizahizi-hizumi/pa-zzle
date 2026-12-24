@@ -64,7 +64,7 @@ export function SkyscrapersHeightPad({
             aria-pressed={entered}
             disabled={disabled}
             className={cn(
-              "relative flex h-14 items-center bg-(--city-lot) active:bg-(--city-lot-on-selected-line) justify-center outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-45",
+              "group relative flex h-14 items-center justify-center bg-(--city-lot) shadow-[inset_0_-3px_0_var(--city-plate-edge-shade)] active:bg-(--city-lot-on-selected-line) outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-45",
               besideBoardOnWideScreen && "lg:landscape:h-20",
             )}
             {...getTapHandlers(() => onInputHeight(height))}
@@ -72,7 +72,7 @@ export function SkyscrapersHeightPad({
             <svg
               aria-hidden="true"
               viewBox={`0 0 ${LOT_UNITS} ${LOT_UNITS}`}
-              className="h-full max-w-full"
+              className="h-full max-w-full transition-transform duration-(--duration-fast) motion-safe:group-active:-translate-y-1"
             >
               {inputMode === "memo" ? (
                 <LotMemo size={size} memo={[height]} />
@@ -83,7 +83,7 @@ export function SkyscrapersHeightPad({
             {entered && (
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 border-[3px] border-(--city-selection)"
+                className="pointer-events-none absolute inset-x-0 top-0 bottom-[3px] border-[3px] border-(--city-selection)"
               />
             )}
             {renderHeightOverlay?.(height)}

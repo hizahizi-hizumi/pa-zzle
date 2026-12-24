@@ -3,13 +3,19 @@ export const LOT_UNITS = 100;
 
 export type Point = readonly [x: number, y: number];
 
-export type FloorGeometry = { y: number; height: number };
+export type WallGeometry = { y: number; height: number };
+
+export type FloorGeometry = WallGeometry & {
+  /** 地面からこの階の上端までの壁。 */
+  risenWall: WallGeometry;
+  risenSideWall: readonly Point[];
+};
 
 export type BuildingGeometry = {
   tallness: number;
   left: number;
   width: number;
-  wall: FloorGeometry;
+  wall: WallGeometry;
   /** 下の階から並べる。 */
   floors: readonly FloorGeometry[];
   roof: readonly Point[];
@@ -62,27 +68,39 @@ export function getBuildingGeometry(
   const roofBack = wallTop - roofDepth;
   const groundBack = GROUND_Y - roofDepth;
   const labelFontSize = interpolate(33, 41, tallness);
+  const wall = { y: wallTop, height: wallHeight };
+
+  function getSideWall({ y, height: sideHeight }: WallGeometry): Point[] {
+    return [
+      [right, y],
+      [backRight, y - roofDepth],
+      [backRight, y + sideHeight - roofDepth],
+      [right, y + sideHeight],
+    ];
+  }
+
   return {
     tallness,
     left,
     width,
-    wall: { y: wallTop, height: wallHeight },
-    floors: Array.from({ length: height }, (_, floor) => ({
-      y: GROUND_Y - floorHeight * (floor + 1),
-      height: floorHeight,
-    })),
+    wall,
+    floors: Array.from({ length: height }, (_, floor) => {
+      const y = GROUND_Y - floorHeight * (floor + 1);
+      const risenWall = { y, height: GROUND_Y - y };
+      return {
+        y,
+        height: floorHeight,
+        risenWall,
+        risenSideWall: getSideWall(risenWall),
+      };
+    }),
     roof: [
       [left, wallTop],
       [left + ROOF_SKEW, roofBack],
       [backRight, roofBack],
       [right, wallTop],
     ],
-    sideWall: [
-      [right, wallTop],
-      [backRight, roofBack],
-      [backRight, groundBack],
-      [right, GROUND_Y],
-    ],
+    sideWall: getSideWall(wall),
     silhouette: [
       [left, GROUND_Y],
       [left, wallTop],
