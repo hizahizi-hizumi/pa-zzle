@@ -17,8 +17,11 @@ type TrialWorldColors = {
   grid: string;
   whitePearl: string;
   blackPearl: string;
-  shine: string;
+  whiteShine: string;
+  blackShine: string;
   thread: string;
+  /** 糸と読み違えないよう、盤と糸の中間の明るさにする。 */
+  cross: string;
   violation: string;
 };
 

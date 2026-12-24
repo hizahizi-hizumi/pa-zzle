@@ -1,7 +1,7 @@
 import type { TrialWorld } from "@/games/pearl-loop/ui/trial/trial-world";
 import { cn } from "@/lib/utils";
 
-const SKY = "#27376b";
+const SKY = "#384a85";
 const STARLIGHT = "#a6baf0";
 
 /** 盤と見出しに重ならない所。左右の星は、盤の横に地が空く広い画面にだけ置く。 */
@@ -25,12 +25,14 @@ export const nightSky: TrialWorld = {
   colors: {
     ground: SKY,
     tray: null,
-    grid: "#3f5089",
+    grid: "#5062a0",
     whitePearl: "#ffffff",
     blackPearl: "#0a0e1f",
-    shine: STARLIGHT,
+    whiteShine: "#e6e9ec",
+    blackShine: "#a5a9b0",
     thread: STARLIGHT,
-    violation: "#ea4256",
+    cross: "#8b9cd3",
+    violation: "#ff6b70",
   },
   groundBottom: SKY,
   renderOrnament: () =>

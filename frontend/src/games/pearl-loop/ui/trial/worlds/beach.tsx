@@ -1,7 +1,8 @@
 import type { TrialWorld } from "@/games/pearl-loop/ui/trial/trial-world";
 
 const TRAY = "#e3c795";
-const WATER = "#3897ad";
+const SEA = "#a5d3d8";
+const WATER = "#186f88";
 const WAVE_ID = "pearl-loop-trial-wave";
 
 export const beach: TrialWorld = {
@@ -12,21 +13,23 @@ export const beach: TrialWorld = {
     grid: "#d3b37c",
     whitePearl: "#ffffff",
     blackPearl: "#2a2f3a",
-    shine: TRAY,
+    whiteShine: "#e6e9ec",
+    blackShine: "#a5a9b0",
     thread: "#96652f",
-    violation: "#dc3a35",
+    cross: "#a47f49",
+    violation: "#d9332e",
   },
-  groundBottom: WATER,
+  groundBottom: SEA,
   renderOrnament: () => (
-    <svg className="absolute inset-x-0 bottom-0 h-20 w-full">
+    <svg className="absolute inset-x-0 bottom-0 h-24 w-full">
       <defs>
         <pattern
           id={WAVE_ID}
           width={120}
-          height={80}
+          height={96}
           patternUnits="userSpaceOnUse"
         >
-          <path d="M0 5Q30 -5 60 5T120 5V80H0Z" fill={WATER} />
+          <path d="M0 5Q30 -5 60 5T120 5V96H0Z" fill={SEA} />
         </pattern>
       </defs>
       <rect width="100%" height="100%" fill={`url(#${WAVE_ID})`} />

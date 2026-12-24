@@ -23,7 +23,11 @@ import {
   THREAD_CORNER_REACH,
   type ThreadTrail,
 } from "@/games/pearl-loop/ui/board/thread-path";
-import { easeInOut, mixPoints } from "@/games/pearl-loop/ui/trial/ring-shape";
+import {
+  createPearlSeparation,
+  easeInOut,
+  mixPoints,
+} from "@/games/pearl-loop/ui/trial/ring-shape";
 import type {
   TrialLoop,
   TrialWorld,
@@ -57,11 +61,18 @@ const PEARL_RADIUS = 0.36;
 const PEARL_CORE_RADIUS = 0.25;
 const PEARL_SHINE_PATH = "M-0.2175 -0.1014A0.24 0.24 0 0 1 -0.1014 -0.2175";
 const PEARL_SHINE_WIDTH = 0.065;
-const RIM_WIDTH = 0.06;
-const CROSS_REACH = 0.08;
+const RIM_WIDTH = 0.045;
+const VIOLATED_RIM_WIDTH = 0.075;
+/** 縁と真珠の境に下の色を覗かせないよう、縁を真珠の下まで広げる。 */
+const RIM_UNDERLAP = 0.03;
+const BRANCHING_DOT_RADIUS = 0.15;
+/** 隣り合う真珠の縁の間に収まる大きさ。 */
+const CROSS_REACH = 0.06;
 const CROSS_WIDTH = 0.045;
 const ERASE_VEIL_WIDTH = 0.16;
 const ERASE_VEIL_REACH = 0.2;
+/** 真珠の縁に掛からない長さ。 */
+const ERASE_VEIL_REACH_TO_PEARL = 0.075;
 const FOCUS_INSET = 0.05;
 const RESHAPED_CORNER_REACH = 0.5;
 
@@ -69,6 +80,8 @@ const REDUCED_MOTION_CLEAR_HOLD_MS = 2_000;
 const TIDE_RISE_MS = 1_000;
 /** 最後の1本が伸び終えてから、輪の形を動かす。 */
 const RESHAPE_DELAY_MS = 200;
+/** 押しのけた真珠が本来の位置へ戻り切るまで、形が変わり終えた後も動かし続ける。 */
+const RESHAPE_SETTLED_RATIO = 1.3;
 
 function getGridPath(
   { columns, rows }: PearlLoopBoard,
@@ -127,11 +140,17 @@ export function TrialFigure({
     const { reshape, durationMs } = finale;
     const reshapedPoints = reshape?.getPoints(loop) ?? restingPoints;
 
-    function drawAt(ratio: number) {
+    function drawAt(
+      ratio: number,
+      points: readonly BoardPoint[] = mixPoints(
+        restingPoints,
+        reshapedPoints,
+        ratio,
+      ),
+    ) {
       if (reshape === undefined) {
         return;
       }
-      const points = mixPoints(restingPoints, reshapedPoints, ratio);
       const cornerReach =
         THREAD_CORNER_REACH +
         (RESHAPED_CORNER_REACH - THREAD_CORNER_REACH) * ratio;
@@ -168,16 +187,29 @@ export function TrialFigure({
       reduced ? REDUCED_MOTION_CLEAR_HOLD_MS : durationMs,
     );
     const startedAt = performance.now();
+    const separate = createPearlSeparation(
+      restingPoints,
+      cells.flatMap((cell, order) =>
+        board.pearls[cell] === null ? [] : [order],
+      ),
+      PEARL_RADIUS * 2,
+    );
     let frame = 0;
 
     function advance(now: number) {
       const ratio =
         (now - startedAt - RESHAPE_DELAY_MS) / (reshape?.durationMs ?? 1);
       if (ratio > 0) {
-        drawAt(easeInOut(ratio));
+        const eased = easeInOut(ratio);
+        drawAt(
+          eased,
+          separate(mixPoints(restingPoints, reshapedPoints, eased)),
+        );
       }
-      if (ratio < 1) {
+      if (ratio < RESHAPE_SETTLED_RATIO) {
         frame = requestAnimationFrame(advance);
+      } else {
+        drawAt(1);
       }
     }
 
@@ -191,7 +223,7 @@ export function TrialFigure({
       cancelAnimationFrame(frame);
       restore();
     };
-  }, [finale, loop, onClearAnimationComplete, settled]);
+  }, [board, finale, loop, onClearAnimationComplete, settled]);
 
   const finishedLoopCells = new Set(findPearlLoopFinishedLoop(status));
   const waitsForLooseThread = finishedLoopCells.size > 0;
@@ -201,12 +233,7 @@ export function TrialFigure({
       reason === "missed-pearl" ? cells : [],
     ),
   );
-  const violatedCells = [
-    ...status.branchingCells,
-    ...status.pearlStates.flatMap((state, cell) =>
-      state === "broken" ? [cell] : [],
-    ),
-  ];
+  const branchingCells = new Set(status.branchingCells);
   const highlightedState =
     highlightedEdge === null ? null : (edgeStates[highlightedEdge] ?? null);
   const erasingTrails = listThreadTrails(
@@ -224,7 +251,10 @@ export function TrialFigure({
             cell,
             center: getCellCenter(board, cell),
             color: pearl === "white" ? colors.whitePearl : colors.blackPearl,
+            shine: pearl === "white" ? colors.whiteShine : colors.blackShine,
             satisfied: status.pearlStates[cell] === "satisfied",
+            violated:
+              status.pearlStates[cell] === "broken" || branchingCells.has(cell),
           },
         ],
   );
@@ -237,14 +267,9 @@ export function TrialFigure({
     );
   }
 
-  function getThreadColor(cell: number | undefined): string {
-    return cell !== undefined && violatedLoopCells.has(cell)
-      ? colors.violation
-      : colors.thread;
-  }
-
   function renderTrail(trail: ThreadTrail) {
     const { cells, closed } = trail;
+    const violated = closed && violatedLoopCells.has(cells[0] ?? -1);
     return (
       <g key={cells.join(" ")} data-thread={cells.join(" ")}>
         <path
@@ -253,7 +278,7 @@ export function TrialFigure({
             cells.map((cell) => getCellCenter(board, cell)),
             closed,
           )}
-          stroke={getThreadColor(closed ? cells[0] : undefined)}
+          stroke={violated ? colors.violation : colors.thread}
           strokeWidth={THREAD_WIDTH}
           strokeLinecap="round"
           fill="none"
@@ -307,7 +332,7 @@ export function TrialFigure({
       <path
         key={getPearlLoopEdgeCells(board, edge).join("-")}
         d={`M${x - CROSS_REACH} ${y - CROSS_REACH}l${side} ${side}m0 ${-side}l${-side} ${side}`}
-        stroke={colors.thread}
+        stroke={colors.cross}
         strokeWidth={CROSS_WIDTH}
         strokeLinecap="round"
         fill="none"
@@ -317,18 +342,27 @@ export function TrialFigure({
 
   /** 押すと消えることを、消える所を薄くして示す。 */
   function renderEraseVeil(edge: number) {
-    const [from, to] = getPearlLoopEdgeCells(board, edge).map((cell) =>
-      getCellCenter(board, cell),
-    ) as [BoardPoint, BoardPoint];
-    const { x, y } = getEdgeCenter(board, edge);
-    const alongX = (to.x - from.x) * ERASE_VEIL_REACH;
-    const alongY = (to.y - from.y) * ERASE_VEIL_REACH;
+    const center = getEdgeCenter(board, edge);
+    // 端のマスに真珠があれば、その縁の手前で止める。
+    const [from = center, to = center] = getPearlLoopEdgeCells(board, edge).map(
+      function getVeilEnd(cell) {
+        const { x, y } = getCellCenter(board, cell);
+        const reach =
+          board.pearls[cell] === null
+            ? ERASE_VEIL_REACH
+            : ERASE_VEIL_REACH_TO_PEARL;
+        return {
+          x: center.x + (x - center.x) * 2 * reach,
+          y: center.y + (y - center.y) * 2 * reach,
+        };
+      },
+    );
     return (
       <line
-        x1={x - alongX}
-        y1={y - alongY}
-        x2={x + alongX}
-        y2={y + alongY}
+        x1={from.x}
+        y1={from.y}
+        x2={to.x}
+        y2={to.y}
         stroke={colors.tray ?? colors.ground}
         strokeWidth={ERASE_VEIL_WIDTH}
         opacity={0.6}
@@ -363,25 +397,23 @@ export function TrialFigure({
       />
       {/* 残った糸へ目が行くよう、でき上がった輪の側を退かせる。 */}
       <g className={cn(waitsForLooseThread && !clearing && "opacity-40")}>
-        {violatedCells.map((cell) => (
-          <rect
-            key={cell}
-            x={cell % columns}
-            y={Math.floor(cell / columns)}
-            width={1}
-            height={1}
-            fill={colors.violation}
-          />
-        ))}
-        {pearls.map(({ cell, center, color, satisfied }) => (
+        {pearls.map(({ cell, center, color, satisfied, violated }) => (
           <g key={cell} data-pearl={cell}>
-            {satisfied && (
+            {violated && (
               <circle
                 cx={center.x}
                 cy={center.y}
-                r={PEARL_RADIUS + RIM_WIDTH / 2}
-                stroke={getThreadColor(cell)}
-                strokeWidth={RIM_WIDTH}
+                r={PEARL_RADIUS + VIOLATED_RIM_WIDTH}
+                fill={colors.violation}
+              />
+            )}
+            {satisfied && !violated && (
+              <circle
+                cx={center.x}
+                cy={center.y}
+                r={PEARL_RADIUS + (RIM_WIDTH - RIM_UNDERLAP) / 2}
+                stroke={colors.thread}
+                strokeWidth={RIM_WIDTH + RIM_UNDERLAP}
                 fill="none"
                 className={cn(
                   clearing && !finale.keepsRims && "trial-leaving",
@@ -399,13 +431,24 @@ export function TrialFigure({
         {highlightedEdge !== null &&
           highlightedState === "thread" &&
           renderEraseVeil(highlightedEdge)}
-        {pearls.map(({ cell, center, color }) => (
+        {status.branchingCells
+          .map((cell) => ({ cell, ...getCellCenter(board, cell) }))
+          .map(({ cell, x, y }) => (
+            <circle
+              key={cell}
+              cx={x}
+              cy={y}
+              r={BRANCHING_DOT_RADIUS}
+              fill={colors.violation}
+            />
+          ))}
+        {pearls.map(({ cell, center, color, shine }) => (
           <g key={cell} data-pearl={cell}>
             <g transform={`translate(${center.x} ${center.y})`}>
               <circle r={PEARL_CORE_RADIUS} fill={color} />
               <path
                 d={PEARL_SHINE_PATH}
-                stroke={colors.shine}
+                stroke={shine}
                 strokeWidth={PEARL_SHINE_WIDTH}
                 strokeLinecap="round"
                 fill="none"

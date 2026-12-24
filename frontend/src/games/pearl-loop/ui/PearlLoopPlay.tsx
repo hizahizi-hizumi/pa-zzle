@@ -163,7 +163,17 @@ export function PearlLoopPlay({
             </div>
           </main>
           <footer className="grid h-28 shrink-0 items-end px-4 pb-2">
-            <div className="flex h-14 items-center justify-center">
+            <div
+              className="flex h-14 items-center justify-center"
+              style={
+                onDarkGround
+                  ? ({
+                      "--background": "#fff",
+                      color: "#000",
+                    } as CSSProperties)
+                  : undefined
+              }
+            >
               <UndoButton disabled={!canUndo} onUndo={onUndo} />
             </div>
           </footer>

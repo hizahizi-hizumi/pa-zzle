@@ -105,6 +105,61 @@ export function fitLoopToRing(
     ).distances;
 }
 
+const SEPARATION_ROUNDS = 8;
+/** 押しのけた真珠を、1コマごとにこの割合だけ本来の位置へ戻す。 */
+const HOMING_RATIO = 0.15;
+
+function pushApart(points: readonly BoardPoint[], gap: number): void {
+  for (const [index, one] of points.entries()) {
+    for (const other of points.slice(index + 1)) {
+      const x = other.x - one.x;
+      const y = other.y - one.y;
+      const distance = Math.hypot(x, y);
+      if (distance === 0 || distance >= gap) {
+        continue;
+      }
+      const push = (gap - distance) / 2 / distance;
+      one.x -= x * push;
+      one.y -= y * push;
+      other.x += x * push;
+      other.y += y * push;
+    }
+  }
+}
+
+/**
+ * `pearlOrders` の点どうしが `gap` より近づかないように、互いに押しのけながら追う動き。
+ * 真珠が突然飛ばないよう、前のコマの位置から動かす。
+ */
+export function createPearlSeparation(
+  restingPoints: readonly BoardPoint[],
+  pearlOrders: readonly number[],
+  gap: number,
+): (targets: readonly BoardPoint[]) => BoardPoint[] {
+  let previousTargets = restingPoints;
+  let shown = restingPoints;
+
+  return function follow(targets) {
+    const moved = targets.map((target) => ({ ...target }));
+    for (const order of pearlOrders) {
+      const point = moved[order];
+      const previous = previousTargets[order];
+      const before = shown[order];
+      if (point && previous && before) {
+        point.x += (before.x - previous.x) * (1 - HOMING_RATIO);
+        point.y += (before.y - previous.y) * (1 - HOMING_RATIO);
+      }
+    }
+    const pearls = pearlOrders.flatMap((order) => moved[order] ?? []);
+    for (let round = 0; round < SEPARATION_ROUNDS; round += 1) {
+      pushApart(pearls, gap);
+    }
+    previousTargets = targets;
+    shown = moved;
+    return moved;
+  };
+}
+
 export function easeInOut(ratio: number): number {
   const clamped = Math.min(1, Math.max(0, ratio));
   return clamped * clamped * (3 - 2 * clamped);
