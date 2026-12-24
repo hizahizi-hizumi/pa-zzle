@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="ナンバースネーク">
+  <style>
+.pz-number-snake-b2{transform-box:view-box;transform-origin:81.5px 81px}.pz-number-snake-b3{transform-box:view-box;transform-origin:33.5px 40px}.pz-number-snake-d2{transform-box:view-box;transform-origin:81.5px 81px}.pz-number-snake-d3{transform-box:view-box;transform-origin:33.5px 40px}.pz-number-snake-tail{transform-box:view-box;transform-origin:44.5px 81px}.pz-number-snake-head{transform-box:view-box;transform-origin:69.5px 40px}.pz-number-snake-tongue{transform-box:view-box;transform-origin:90.92px 40px}.pz-number-snake-p12{transform-box:view-box;transform-origin:44.5px 81px}.pz-number-snake-p23{transform-box:view-box;transform-origin:81.5px 81px}.pz-number-snake-p34{transform-box:view-box;transform-origin:33.5px 40px}
+@media (prefers-reduced-motion: no-preference){
+[data-pictogram-motion="play"] .pz-number-snake-cp12{animation:pz-number-snake-cp12 5000ms linear infinite}
+[data-pictogram-motion="play"] .pz-number-snake-cp23{animation:pz-number-snake-cp23 5000ms linear infinite}
+[data-pictogram-motion="play"] .pz-number-snake-p12{animation:pz-number-snake-p12 5000ms linear infinite}
+[data-pictogram-motion="play"] .pz-number-snake-b2{animation:pz-number-snake-b2 5000ms linear infinite}
+[data-pictogram-motion="play"] .pz-number-snake-d2{animation:pz-number-snake-d2 5000ms linear infinite}
+[data-pictogram-motion="play"] .pz-number-snake-p23{animation:pz-number-snake-p23 5000ms linear infinite}
+[data-pictogram-motion="play"] .pz-number-snake-b3{animation:pz-number-snake-b3 5000ms linear infinite}
+[data-pictogram-motion="play"] .pz-number-snake-d3{animation:pz-number-snake-d3 5000ms linear infinite}
+[data-pictogram-motion="play"] .pz-number-snake-p34{animation:pz-number-snake-p34 5000ms linear infinite}
+[data-pictogram-motion="play"] .pz-number-snake-done{animation:pz-number-snake-done 5000ms linear infinite}
+[data-pictogram-motion="play"] .pz-number-snake-ts{animation:pz-number-snake-ts 5000ms linear infinite}
+[data-pictogram-motion="play"] .pz-number-snake-hs{animation:pz-number-snake-hs 5000ms linear infinite}
+[data-pictogram-motion="play"] .pz-number-snake-tail{animation:pz-number-snake-tail 5000ms linear infinite}
+[data-pictogram-motion="play"] .pz-number-snake-head{animation:pz-number-snake-head 5000ms linear infinite}
+[data-pictogram-motion="play"] .pz-number-snake-tongue{animation:pz-number-snake-tongue 5000ms linear infinite}
+@keyframes pz-number-snake-cp12{0%,6.98%{opacity:0;transform:translate(-37px,0px);animation-timing-function:step-end}7%{opacity:1;transform:translate(-37px,0px);animation-timing-function:cubic-bezier(.35,0,.2,1)}16%,100%{opacity:1;transform:none}}
+@keyframes pz-number-snake-cp23{0%,18.98%{opacity:0;transform:translate(48px,41px);animation-timing-function:step-end}19%{opacity:1;transform:translate(48px,41px);animation-timing-function:cubic-bezier(.35,0,.2,1)}30%,100%{opacity:1;transform:none}}
+@keyframes pz-number-snake-p12{0%,7%{transform:scale(0,1);animation-timing-function:cubic-bezier(.35,0,.2,1)}16%,100%{transform:none}}
+@keyframes pz-number-snake-b2{0%,12.8%{opacity:0;transform:scale(.4);animation-timing-function:cubic-bezier(.3,0,.2,1)}14.6%{opacity:1;transform:scale(.8);animation-timing-function:cubic-bezier(.3,0,.4,1)}17.4%{opacity:1;transform:scale(1.16);animation-timing-function:ease-in-out}20.4%,100%{opacity:1;transform:scale(1)}}
+@keyframes pz-number-snake-d2{0%,12.8%{opacity:0;transform:scale(.4);animation-timing-function:cubic-bezier(.3,0,.2,1)}14.6%{opacity:1;transform:scale(.8);animation-timing-function:cubic-bezier(.3,0,.4,1)}17.4%{opacity:1;transform:scale(1.16);animation-timing-function:ease-in-out}20.4%,53%{opacity:1;transform:scale(1);animation-timing-function:cubic-bezier(.35,0,.2,1)}56%{opacity:1;transform:scale(1.24);animation-timing-function:ease-in-out}61.6%,100%{opacity:1;transform:scale(1)}}
+@keyframes pz-number-snake-p23{0%,19%{transform:scale(0,1);animation-timing-function:cubic-bezier(.35,0,.2,1)}30%,100%{transform:none}}
+@keyframes pz-number-snake-b3{0%,26.8%{opacity:0;transform:scale(.4);animation-timing-function:cubic-bezier(.3,0,.2,1)}28.6%{opacity:1;transform:scale(.8);animation-timing-function:cubic-bezier(.3,0,.4,1)}31.4%{opacity:1;transform:scale(1.16);animation-timing-function:ease-in-out}34.4%,100%{opacity:1;transform:scale(1)}}
+@keyframes pz-number-snake-d3{0%,26.8%{opacity:0;transform:scale(.4);animation-timing-function:cubic-bezier(.3,0,.2,1)}28.6%{opacity:1;transform:scale(.8);animation-timing-function:cubic-bezier(.3,0,.4,1)}31.4%{opacity:1;transform:scale(1.16);animation-timing-function:ease-in-out}34.4%,53%{opacity:1;transform:scale(1);animation-timing-function:cubic-bezier(.35,0,.2,1)}56%{opacity:1;transform:scale(1.24);animation-timing-function:ease-in-out}61.6%,100%{opacity:1;transform:scale(1)}}
+@keyframes pz-number-snake-p34{0%,33%{transform:scale(0,1);animation-timing-function:cubic-bezier(.35,0,.2,1)}40%,100%{transform:none}}
+@keyframes pz-number-snake-done{0%,51.2%{opacity:0;animation-timing-function:ease-out}54%,100%{opacity:1}}
+@keyframes pz-number-snake-ts{0%,51.2%{fill:#2c6b4f;animation-timing-function:ease-out}55.2%,100%{fill:#2f7f45}}
+@keyframes pz-number-snake-hs{0%,51.2%{fill:#2c6b4f;animation-timing-function:ease-out}55.2%,100%{fill:#2f7f45}}
+@keyframes pz-number-snake-tail{0%,51.2%{transform:scale(1);animation-timing-function:cubic-bezier(.35,0,.2,1)}54.4%{transform:scale(1.06);animation-timing-function:ease-in-out}60.8%,100%{transform:scale(1)}}
+@keyframes pz-number-snake-head{0%,39%{transform:scale(1);animation-timing-function:cubic-bezier(.35,0,.2,1)}42.52%{transform:scale(1.13);animation-timing-function:ease-in-out}49.56%,100%{transform:scale(1)}}
+@keyframes pz-number-snake-tongue{0%,51.2%{transform:scale(0,1);animation-timing-function:ease-out}53.8%{transform:none;animation-timing-function:ease-in-out}57.2%{transform:scale(.3,1);animation-timing-function:ease-in-out}60.6%,100%{transform:none}}
+}
+  </style>
+  <rect x="15" y="15" width="90" height="90" rx="10" fill="#f5f8f1"/>
+  <circle fill="#cfdccd" cx="81.5" cy="81" r="3"/>
+  <circle fill="#cfdccd" cx="33.5" cy="40" r="3"/>
+  <g class="pz-number-snake-p12"><path fill="#a9d8a4" d="M44.5 92.34L81.5 92.34L81.5 69.66L44.5 69.66Z"/></g>
+  <g transform="rotate(-139.5 81.5 81)"><g class="pz-number-snake-p23"><g transform="rotate(139.5 81.5 81)"><path fill="#a9d8a4" d="M88.87 72.38L40.87 31.38L26.13 48.62L74.13 89.62Z"/></g></g></g>
+  <g class="pz-number-snake-p34"><path fill="#a9d8a4" d="M33.5 51.34L69.5 51.34L69.5 28.66L33.5 28.66Z"/></g>
+  <g class="pz-number-snake-cp12"><circle fill="#a9d8a4" cx="81.5" cy="81" r="11.34"/></g>
+  <g class="pz-number-snake-cp23"><circle fill="#a9d8a4" cx="33.5" cy="40" r="11.34"/></g>
+  <g class="pz-number-snake-b2"><circle fill="#a9d8a4" cx="81.5" cy="81" r="11.34"/></g>
+  <g class="pz-number-snake-b3"><circle fill="#a9d8a4" cx="33.5" cy="40" r="11.34"/></g>
+  <path class="pz-number-snake-done" fill="#5fbb68" d="M33.16 81C33.16 74.74 38.24 69.66 44.5 69.66H50.76L26.13 48.62L26.13 48.62C23.7 46.54 22.16 43.45 22.16 40C22.16 33.74 27.24 28.66 33.5 28.66H69.5C75.76 28.66 80.84 33.74 80.84 40C80.84 46.26 75.76 51.34 69.5 51.34H64.24L88.87 72.38L88.87 72.38C91.3 74.46 92.84 77.55 92.84 81C92.84 87.26 87.76 92.34 81.5 92.34H44.51L44.5 92.34C38.24 92.34 33.16 87.26 33.16 81Z"/>
+  <path class="pz-number-snake-d2" fill="#1d4635" d="M75.78 89.19H87.37V86.43H80.44V86.31L82.92 83.87C86.27 80.78 87.15 79.26 87.15 77.43C87.15 74.59 84.84 72.59 81.38 72.59C77.98 72.59 75.63 74.65 75.63 77.83H78.84C78.84 76.24 79.83 75.27 81.36 75.27C82.82 75.27 83.9 76.17 83.9 77.64C83.9 78.96 83.07 79.88 81.59 81.33L75.78 86.77Z"/>
+  <path class="pz-number-snake-d3" fill="#1d4635" d="M33.45 48.41C37.1 48.41 39.71 46.4 39.71 43.61C39.71 41.57 38.43 40.11 36.04 39.79V39.67C37.86 39.32 39.11 38.02 39.11 36.19C39.11 33.62 36.87 31.59 33.51 31.59C30.17 31.59 27.66 33.55 27.61 36.35H30.85C30.88 35.08 32.05 34.27 33.48 34.27C34.9 34.27 35.86 35.13 35.86 36.39C35.86 37.7 34.75 38.59 33.15 38.59H31.64V41.09H33.15C35.06 41.09 36.21 42.03 36.21 43.39C36.21 44.72 35.08 45.63 33.46 45.63C31.91 45.63 30.72 44.83 30.67 43.59H27.29C27.34 46.44 29.89 48.41 33.45 48.41Z"/>
+  <g class="pz-number-snake-tail"><path class="pz-number-snake-ts" fill="#2f7f45" d="M47.96 93.11C37.58 93.11 31.52 85.33 19.41 88.79C23.74 77.54 35.85 68.89 47.96 68.89C54.65 68.89 60.07 74.31 60.07 81C60.07 87.69 54.65 93.11 47.96 93.11Z"/><path fill="#ffffff" d="M50.63 72.81H47.03L43.41 75.35V78.42L47.16 75.77H47.27V89.19H50.63Z"/></g>
+  <g class="pz-number-snake-tongue"><path d="M89.24 40L93.94 40M97.64 35.97L93.94 40L97.64 44.03" fill="none" stroke="#d8402c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <g class="pz-number-snake-head"><path class="pz-number-snake-hs" fill="#2f7f45" d="M65.05 23.97L67.72 23.97C76.62 23.97 81.97 26.64 86.42 30.65C93.54 36.88 93.54 43.12 86.42 49.35C81.97 53.36 76.62 56.03 67.72 56.03L65.05 56.03C56.2 56.03 49.02 48.85 49.02 40C49.02 31.15 56.2 23.97 65.05 23.97Z"/><path fill="#ffffff" d="M57.91 45.28H65.75V48.19H68.97V45.28H71.01V42.57H68.97V31.81H64.76L57.91 42.63ZM65.81 42.57H61.29V42.44L65.68 35.5H65.81ZM76.39 48.19a3.61 3.61 0 1 0 7.22 0a3.61 3.61 0 1 0 -7.22 0ZM76.39 31.81a3.61 3.61 0 1 0 7.22 0a3.61 3.61 0 1 0 -7.22 0Z"/><path fill="#1d4635" d="M79.16 48.19a1.85 1.85 0 1 0 3.7 0a1.85 1.85 0 1 0 -3.7 0ZM79.16 31.81a1.85 1.85 0 1 0 3.7 0a1.85 1.85 0 1 0 -3.7 0Z"/></g>
+  <rect x="15" y="15" width="90" height="90" rx="10" fill="none" stroke="var(--game-pictogram-strong)" stroke-width="4"/>
+</svg>
