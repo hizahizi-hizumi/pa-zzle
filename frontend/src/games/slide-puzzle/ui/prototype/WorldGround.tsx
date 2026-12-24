@@ -1,20 +1,13 @@
-import type { World } from "@/games/slide-puzzle/ui/prototype/world";
+import {
+  isLineWorld,
+  type PictureWorld,
+} from "@/games/slide-puzzle/ui/prototype/world";
 
-type GroundWorld = Exclude<World, "current">;
-
-const groundColors: Record<GroundWorld, string> = {
-  toy: "#f4d47a",
-  line: "#e9dfd0",
-  sky: "#f3ebdd",
-  hai: "#c6d4c8",
-  urushi: "#e6ded2",
-};
-
-export function WorldGround({ world }: { world: GroundWorld }) {
+export function WorldGround({ world }: { world: PictureWorld }) {
   return (
     <div
       className="size-full"
-      style={{ backgroundColor: groundColors[world] }}
+      style={{ backgroundColor: isLineWorld(world) ? "#e9dfd0" : "#f3ebdd" }}
     />
   );
 }

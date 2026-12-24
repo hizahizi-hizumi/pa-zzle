@@ -18,7 +18,7 @@ import { SlidePuzzleTile } from "@/games/slide-puzzle/ui/board/SlidePuzzleBoard/
 import type { SlidePuzzleTileCue } from "@/games/slide-puzzle/ui/board/tile-cue";
 import { getTrayStyle } from "@/games/slide-puzzle/ui/prototype/WorldTray";
 import {
-  slideDurationMsByWorld,
+  getSlideDurationMs,
   useWorld,
   type World,
 } from "@/games/slide-puzzle/ui/prototype/world";
@@ -57,16 +57,13 @@ const invalidTileShakeKeyframes: Keyframe[] = [
 ];
 
 // 隙間なく詰まったタイルが隣へ食い込まないよう、試作では揺れを隙間の幅に収めて明るさでも返し、完成の波は沈ませる。
-function createJammedTileShakeKeyframes(world: World): Keyframe[] {
-  const filter = `brightness(${world === "urushi" ? 1.7 : 0.86})`;
-  return [
-    { transform: "translateX(0)" },
-    { transform: "translateX(-1.5%)", filter },
-    { transform: "translateX(1.5%)", filter },
-    { transform: "translateX(-1.5%)", filter },
-    { transform: "translateX(0)" },
-  ];
-}
+const jammedTileShakeKeyframes: Keyframe[] = [
+  { transform: "translateX(0)" },
+  { transform: "translateX(-1.5%)", filter: "brightness(0.86)" },
+  { transform: "translateX(1.5%)", filter: "brightness(0.86)" },
+  { transform: "translateX(-1.5%)", filter: "brightness(0.86)" },
+  { transform: "translateX(0)" },
+];
 
 const pressedClearWaveKeyframes: Keyframe[] = [
   { transform: "scale(1)" },
@@ -104,7 +101,7 @@ export function SlidePuzzleBoard({
       tile === undefined ? undefined : tileFaceRefs.current.get(tile),
       world === "current"
         ? invalidTileShakeKeyframes
-        : createJammedTileShakeKeyframes(world),
+        : jammedTileShakeKeyframes,
       invalidTileShakeTiming,
     );
   }, [board, operation, world]);
@@ -182,8 +179,8 @@ function animateClearWave(
           duration: CLEAR_WAVE_DURATION_MS,
           delay:
             getClearWaveTileDelayMs(order) +
-            slideDurationMsByWorld[world] -
-            slideDurationMsByWorld.current,
+            getSlideDurationMs(world) -
+            getSlideDurationMs("current"),
           easing: MOTION_EASING.celebrate,
         },
       ) ?? [],

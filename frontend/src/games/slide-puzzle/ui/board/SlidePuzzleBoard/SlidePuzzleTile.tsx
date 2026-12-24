@@ -11,7 +11,7 @@ import {
 import { SlidePuzzleTileFace } from "@/games/slide-puzzle/ui/board/SlidePuzzleTileFace";
 import type { SlidePuzzleTileCue } from "@/games/slide-puzzle/ui/board/tile-cue";
 import {
-  slideTransitionByWorld,
+  getSlideTransition,
   useWorld,
 } from "@/games/slide-puzzle/ui/prototype/world";
 import { prefersReducedMotion } from "@/lib/motion";
@@ -68,7 +68,7 @@ export function SlidePuzzleTile({
       style={{
         transform: `translate(${column * 100}%, ${row * 100}%)`,
         ...(slideAnimated && !prefersReducedMotion()
-          ? slideTransitionByWorld[world]
+          ? getSlideTransition(world)
           : {}),
       }}
     >
