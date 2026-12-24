@@ -16,6 +16,7 @@ import {
   gameSelectionOrderSetting,
 } from "@/features/settings/game-selection-order-setting";
 import { BRIDGES_DISPLAY_NAME } from "@/games/bridges/display-name";
+import { FLEET_PUZZLE_DISPLAY_NAME } from "@/games/fleet-puzzle/display-name";
 import { FUKUMENZAN_DISPLAY_NAME } from "@/games/fukumenzan/display-name";
 import { HAKOIRI_MUSUME_DISPLAY_NAME } from "@/games/hakoiri-musume/display-name";
 import { HITOFUDE_PUZZLE_DISPLAY_NAME } from "@/games/hitofude-puzzle/display-name";
@@ -167,6 +168,7 @@ describe("PuzzleSelectionView", () => {
     [NUMBER_SNAKE_DISPLAY_NAME, "/puzzles/number-snake"],
     [PEARL_LOOP_DISPLAY_NAME, "/puzzles/pearl-loop"],
     [KOTOBA_ATE_DISPLAY_NAME, "/puzzles/kotoba-ate"],
+    [FLEET_PUZZLE_DISPLAY_NAME, "/puzzles/fleet-puzzle"],
   ] as const;
 
   describe("タイトルを閉じた後の場合", () => {
@@ -328,7 +330,7 @@ describe("パズルの非表示", () => {
 
         const labels = links.map((link) => link.getAttribute("aria-label"));
 
-        expect(labels).toHaveLength(27);
+        expect(labels).toHaveLength(28);
         expect(labels[0]).toBe("ナンプレを開く");
         expect(labels).not.toContain("ウォーターソートを選択");
       });
@@ -338,7 +340,7 @@ describe("パズルの非表示", () => {
 
         const links = getCenterLapLinks();
 
-        expect(links).toHaveLength(28);
+        expect(links).toHaveLength(29);
         expect(links[0]?.getAttribute("href")).toBe("/puzzles/water-sort");
       });
     });

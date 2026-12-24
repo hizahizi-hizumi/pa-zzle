@@ -10,6 +10,8 @@ export type Path =
   | `/puzzles/:game/tutorial`
   | `/puzzles/bridges`
   | `/puzzles/bridges/play/:problemId`
+  | `/puzzles/fleet-puzzle`
+  | `/puzzles/fleet-puzzle/play/:problemId`
   | `/puzzles/fukumenzan`
   | `/puzzles/fukumenzan/play/:problemId`
   | `/puzzles/hakoiri-musume`
@@ -71,6 +73,7 @@ export type Params = {
   '/puzzles/:game/result/:recordId': { game: string; recordId: string }
   '/puzzles/:game/tutorial': { game: string }
   '/puzzles/bridges/play/:problemId': { problemId: string }
+  '/puzzles/fleet-puzzle/play/:problemId': { problemId: string }
   '/puzzles/fukumenzan/play/:problemId': { problemId: string }
   '/puzzles/hakoiri-musume/play/:problemId': { problemId: string }
   '/puzzles/hitofude-puzzle/play/:problemId': { problemId: string }
