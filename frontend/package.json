@@ -41,6 +41,7 @@
     "generate:light-up-pool": "bun scripts/generate-light-up-problem-pool.ts",
     "generate:loop-puzzle-pool": "bun scripts/generate-loop-puzzle-problem-pool.ts",
     "generate:shikaku-pool": "bun scripts/generate-shikaku-problem-pool.ts",
+    "generate:tents-pool": "bun scripts/generate-tents-problem-pool.ts",
     "analyze:magic-square-difficulty": "bun scripts/analyze-magic-square-difficulty.ts",
     "generate:line-connect-pool": "bun scripts/generate-line-connect-problem-pool.ts",
     "generate:magic-square-pool": "bun scripts/generate-magic-square-problem-pool.ts",
