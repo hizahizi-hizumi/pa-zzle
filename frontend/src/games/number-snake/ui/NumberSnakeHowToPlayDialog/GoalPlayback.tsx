@@ -34,7 +34,7 @@ export function GoalPlayback() {
             window.setTimeout(
               () => {
                 setPlacedCount(index + 1);
-                // 完成した盤面の明るい線を先に見せないよう、本番と同じく、最後の数字を置くのと同時に始める。
+                // 完成した胴の色を先に見せないよう、本番と同じく、最後の数字を置くのと同時に始める。
                 setCelebrating(index + 1 === goalPlacementCount);
               },
               GOAL_START_HOLD_MS + index * GOAL_PLACE_INTERVAL_MS,

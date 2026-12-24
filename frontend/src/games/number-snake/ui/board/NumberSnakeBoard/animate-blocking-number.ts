@@ -13,13 +13,13 @@ const shakeKeyframes: Keyframe[] = [
   { transform: "none" },
 ];
 
-/** なぞって置こうとした数字が既にほかのマスにあることを、その玉を揺らして知らせる。 */
+/** なぞって置こうとした数字が既にほかのマスにあることを、その数字を揺らして知らせる。 */
 export function animateBlockingNumber(
   boardElement: HTMLElement,
   number: number,
 ): void {
   playRejectionShake(
-    boardElement.querySelector(`[data-bead="${number}"]`),
+    boardElement.querySelector(`[data-number="${number}"]`),
     shakeKeyframes,
     shakeTiming,
   );

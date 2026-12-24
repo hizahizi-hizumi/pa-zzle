@@ -27,14 +27,16 @@ function getContrastRatio(
 
 describe("numberSnakeTone", () => {
   const cases = [
-    ["最初から見えている数字と玉", "given-ink", "given", 7],
-    ["置いた数字と玉", "placed-ink", "placed", 7],
-    ["離れた最初の数字と玉", "given-ink", "separated", 4.5],
-    ["離れた置いた数字と玉", "separated", "placed", 4.5],
-    ["線と盤", "cord", "tray", 3],
-    ["選んでいる印と手元の玉", "cord", "placed", 3],
-    ["離れた玉と盤", "separated", "tray", 3],
-    ["フォーカスの枠と盤", "focus", "tray", 3],
+    ["最初から見えている数字とその地", "spot-ink", "spot", 6],
+    ["置いた数字と胴", "body-ink", "body", 6],
+    ["置いた数字と完成した胴", "body-ink", "body-done", 4],
+    ["離れた最初の数字とその地", "spot-ink", "separated", 4.5],
+    ["離れた置いた数字とその地", "separated-ink", "separated-soft", 4.5],
+    ["離れた置いた数字の地と盤", "separated-soft", "board", 1.15],
+    ["完成した盤面の最初の数字とその地", "spot-ink", "spot-done", 4.5],
+    ["完成する前と後の胴", "body", "body-done", 1.3],
+    ["選んでいる印と盤", "ring", "board", 3],
+    ["フォーカスの枠と盤", "focus", "board", 3],
   ] as const;
 
   test.each(cases)(

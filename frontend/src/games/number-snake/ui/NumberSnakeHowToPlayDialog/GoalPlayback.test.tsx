@@ -50,11 +50,12 @@ function advance(ms: number): void {
   });
 }
 
-/** 線は数字を置いた反応でも動くので、クリア演出だけが動かす道の順の玉を数える。 */
-function countClearedBeads(): number {
+/** 胴は数字を置いた反応でも動くので、クリア演出だけが動かす道の順の数字を数える。 */
+function countClearedNumbers(): number {
   return new Set(
     animate.mock.contexts.filter(
-      (element) => element instanceof Element && element.matches("[data-bead]"),
+      (element) =>
+        element instanceof Element && element.matches("[data-number]"),
     ),
   ).size;
 }
@@ -93,7 +94,7 @@ describe("GoalPlayback", () => {
       advance(1);
 
       expect(countEmptyCells()).toBe(0);
-      expect(countClearedBeads()).toBe(16);
+      expect(countClearedNumbers()).toBe(16);
     });
 
     test("途中で盤面を押すと、つなぎ終えた姿まで飛ばし、クリア演出を流さないこと", () => {
@@ -102,7 +103,7 @@ describe("GoalPlayback", () => {
       advance(FILLED_MS);
 
       expect(countEmptyCells()).toBe(0);
-      expect(countClearedBeads()).toBe(0);
+      expect(countClearedNumbers()).toBe(0);
       expect(querySkipTarget()).toBeNull();
     });
 

@@ -36,8 +36,12 @@ import {
 } from "@/games/number-snake/ui/board/keyboard-input";
 import { animateBlockingNumber } from "@/games/number-snake/ui/board/NumberSnakeBoard/animate-blocking-number";
 import { animatePlacement } from "@/games/number-snake/ui/board/NumberSnakeBoard/animate-placement";
-import { NumberSnakeCell } from "@/games/number-snake/ui/board/NumberSnakeBoard/NumberSnakeCell";
-import { NumberSnakeCord } from "@/games/number-snake/ui/board/NumberSnakeBoard/NumberSnakeCord";
+import { getOutwardAngle } from "@/games/number-snake/ui/board/NumberSnakeBoard/body-shape";
+import { NumberSnakeBody } from "@/games/number-snake/ui/board/NumberSnakeBoard/NumberSnakeBody";
+import {
+  NumberSnakeCell,
+  type NumberSnakeCellFigure,
+} from "@/games/number-snake/ui/board/NumberSnakeBoard/NumberSnakeCell";
 import {
   numberSnakeTone,
   numberSnakeToneStyle,
@@ -111,12 +115,13 @@ export function NumberSnakeBoard({
     [size, numbers],
   );
   const separatedCells = listNumberSnakeSeparatedCells(links);
+  const completed = links.every(({ state }) => state === "connected");
   const surrounding =
     selectedNumber === null
       ? null
       : findSurroundingNumberSnakeNumbers(numbers, selectedNumber);
 
-  // 開いたときから並んでいる玉は動かさず、描いた後に変わった分だけを動かす。
+  // 開いたときから並んでいる数字は動かさず、描いた後に変わった分だけを動かす。
   const drawnRef = useRef({ numbers, links });
   useLayoutEffect(() => {
     const before = drawnRef.current;
@@ -251,6 +256,31 @@ export function NumberSnakeBoard({
     }
   }
 
+  function getEndKind(number: number): "tail" | "head" | null {
+    if (number === 1) {
+      return "tail";
+    }
+    return number === numbers.length ? "head" : null;
+  }
+
+  function getFigure(number: number, cellIndex: number): NumberSnakeCellFigure {
+    const [before, after] = [links[number - 2], links[number - 1]].map(
+      (link) => (link?.state === "connected" ? link : null),
+    );
+    const kind = getEndKind(number);
+    const neighbor =
+      (kind === "tail" ? after?.cellIndices[1] : before?.cellIndices[0]) ??
+      null;
+    return {
+      connected: before !== null || after !== null,
+      end: kind && {
+        kind,
+        outwardAngle: getOutwardAngle(size, cellIndex, neighbor),
+      },
+      completed,
+    };
+  }
+
   return (
     <div
       ref={boardRef}
@@ -258,7 +288,7 @@ export function NumberSnakeBoard({
       aria-label={`${NUMBER_SNAKE_DISPLAY_NAME}盤面`}
       {...(spotlightArea && { [TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE]: "" })}
       className={cn(
-        "relative size-full select-none rounded-[5%] bg-(--bead-tray) shadow-[0_2px_5px_rgb(60_45_20/0.35)] [-webkit-touch-callout:none] [container-type:inline-size]",
+        "relative size-full select-none rounded-[4%] bg-(--snake-board) inset-ring inset-ring-(--snake-empty) [-webkit-touch-callout:none]",
         trace && touchScrollLock === "board"
           ? "touch-none"
           : "touch-manipulation",
@@ -266,8 +296,7 @@ export function NumberSnakeBoard({
       style={
         {
           ...numberSnakeToneStyle,
-          ...getTutorialSpotlightAreaColorStyle(numberSnakeTone.tray),
-          "--number-snake-cell-size": `calc(100cqw / ${size})`,
+          ...getTutorialSpotlightAreaColorStyle(numberSnakeTone.board),
         } as CSSProperties
       }
       onKeyDown={handleKeyDown}
@@ -276,11 +305,7 @@ export function NumberSnakeBoard({
       onPointerUp={handlePointerUp}
       onPointerCancel={handlePointerCancel}
     >
-      <NumberSnakeCord
-        size={size}
-        links={links}
-        completed={links.every(({ state }) => state === "connected")}
-      />
+      <NumberSnakeBody size={size} links={links} completed={completed} />
       <div
         className="relative grid size-full"
         style={{
@@ -301,6 +326,7 @@ export function NumberSnakeBoard({
                 given: isNumberSnakeGivenCell(board, cellIndex),
                 separated: separatedCells.has(cellIndex),
               }}
+              figure={number === null ? null : getFigure(number, cellIndex)}
               ringed={
                 number !== null &&
                 (number === surrounding?.before ||

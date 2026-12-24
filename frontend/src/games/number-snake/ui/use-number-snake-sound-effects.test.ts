@@ -1,8 +1,8 @@
 import { renderHook } from "@testing-library/react";
 import type { NumberSnakeOperation } from "@/games/number-snake/play/use-number-snake-play";
 import {
-  NUMBER_SNAKE_CLEAR_BEAD_PEAK_MS,
   NUMBER_SNAKE_CLEAR_FINISH_OFFSET_MS,
+  NUMBER_SNAKE_CLEAR_NUMBER_PEAK_MS,
   NUMBER_SNAKE_CLEAR_TRAVEL_MS,
 } from "@/games/number-snake/ui/board/board-motion-timing";
 import {
@@ -75,7 +75,7 @@ describe("useNumberSnakeSoundEffects", () => {
     ] as const;
 
     test.each(placedCases)(
-      "置いて線が%s本引かれると、置く音にその数だけ留める音を重ねること",
+      "置いて胴が%s か所つながると、置く音にその数だけつながる音を重ねること",
       (connectionCount, expected) => {
         rerender({
           operation: { id: 0, type: "placed", connectionCount },
@@ -96,19 +96,20 @@ describe("useNumberSnakeSoundEffects", () => {
       expect(playLayeredSound).not.toHaveBeenCalled();
     });
 
-    test("クリアで、道をたどる玉に合わせて留める音を高くしながら続け、和音で終えること", () => {
+    test("クリアで、道をたどる色に合わせてつながる音を高くしながら続け、和音で終えること", () => {
       rerender({ operation: null, progress: "clearing" });
       const sounds = listPlayedSounds();
 
       expect(sounds).toHaveLength(CLEAR_LINK_SOUND_LIMIT + 1);
       expect(sounds[0]).toEqual({
         name: "linked",
-        delayMs: NUMBER_SNAKE_CLEAR_BEAD_PEAK_MS,
+        delayMs: NUMBER_SNAKE_CLEAR_NUMBER_PEAK_MS,
         playbackRate: 1,
       });
       expect(sounds.at(-2)).toEqual({
         name: "linked",
-        delayMs: NUMBER_SNAKE_CLEAR_TRAVEL_MS + NUMBER_SNAKE_CLEAR_BEAD_PEAK_MS,
+        delayMs:
+          NUMBER_SNAKE_CLEAR_TRAVEL_MS + NUMBER_SNAKE_CLEAR_NUMBER_PEAK_MS,
         playbackRate: 2 ** (CLEAR_LINK_RISE_SEMITONES / 12),
       });
       expect(sounds.at(-1)).toEqual({
