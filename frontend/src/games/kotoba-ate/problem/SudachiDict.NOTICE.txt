@@ -1,0 +1,8 @@
+このディレクトリの次のデータは、SudachiDict（版 20260428。https://github.com/WorksApplications/SudachiDict）の
+small_lex.csv と core_lex.csv の読みと表記を選び、形式を変えて作った。
+
+- accepted-words.txt（入れられる言葉）
+- generation/answer-words.tsv（答えの一覧の読みと表記）
+- problem-pool.json（問題集の最初の1語、答え、答えの表記）
+
+SudachiDict の許諾文は SudachiDict.LEGAL.txt と SudachiDict.Apache-2.0.txt にある。
