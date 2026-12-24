@@ -47,8 +47,8 @@ const EDGE_SOUND_INTERVAL_MS = 40;
 /** これより遅れる音は、盤面の変化とずれて聞こえるので鳴らさない。 */
 const EDGE_SOUND_DELAY_LIMIT_MS = 120;
 
-/** ド・ソ・ミ・ラ・ソと、輪をめぐるように行き来して、仕上げのドの和音へつなぐ。 */
-const clearStepSemitones = [0, 7, 4, 9, 7] as const;
+/** ソ・ド・レ・ミ・ソと上り、仕上げのドの和音へつなぐ。 */
+const clearStepSemitones = [0, 5, 7, 9, 12] as const;
 
 type ScheduledSound = { delayMs: number; play: () => void };
 
