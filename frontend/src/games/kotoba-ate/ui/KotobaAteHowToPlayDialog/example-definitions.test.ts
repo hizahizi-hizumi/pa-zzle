@@ -23,6 +23,7 @@ import {
   exhaustedFigure,
   goalFigure,
   howToPlayExamples,
+  type KotobaAteExampleStep,
   kanaFormRuleExamples,
   knownWrongWordRuleExample,
   markRuleExample,
@@ -43,28 +44,37 @@ function markDraft({
   return markKotobaAteWord(draft, problem.answer);
 }
 
-/** 手がかりのとおりに押したときに、4文字そろえて「決定」を押す言葉。 */
-function listSubmittedWords(
-  example: (typeof howToPlayExamples)[number],
-): string[] {
-  const submitted: string[] = [];
+/** 手がかりのとおりに押す途中で、4文字そろう言葉と、次に押す手。 */
+function listFilledWords(example: (typeof howToPlayExamples)[number]) {
+  const filled: { word: string; nextStep: KotobaAteExampleStep | null }[] = [];
   let state = createTouchableExampleState(example);
-  for (const [index, step] of example.steps.entries()) {
+  for (const [index, step] of [...example.steps, null].entries()) {
     const word = readKotobaAteDraftWord(
       example.problem,
       state.session.puzzleState,
     );
-    if (step.type === "submit" && word !== null) {
-      submitted.push(word);
+    if (word !== null) {
+      filled.push({ word, nextStep: step });
     }
-    state = performExampleStep(
-      state,
-      step,
-      { has: (word) => example.acceptedWords.includes(word) },
-      index,
-    );
+    if (step !== null) {
+      state = performExampleStep(
+        state,
+        step,
+        { has: (word) => example.acceptedWords.includes(word) },
+        index,
+      );
+    }
   }
-  return submitted;
+  return filled;
+}
+
+/** 手がかりのとおりに押したときに、4文字そろえて「決定」を押す言葉。 */
+function listSubmittedWords(
+  example: (typeof howToPlayExamples)[number],
+): string[] {
+  return listFilledWords(example)
+    .filter(({ nextStep }) => nextStep?.type === "submit")
+    .map(({ word }) => word);
 }
 
 describe("遊び方の例の言葉", () => {
@@ -110,7 +120,7 @@ describe("遊び方の例の言葉", () => {
         example.problem.opener,
         example.problem.answer,
         example.draft,
-        ...listSubmittedWords(example),
+        ...listFilledWords(example).map(({ word }) => word),
       ]),
     ].filter(isKotobaAteWord);
 
