@@ -25,13 +25,15 @@ const board = parseFleetPuzzleBoard(
 );
 const blankInput: ShipDecisionInput = {
   board,
-  settledMarks: parseFirstRow("....."),
+  committedMarks: parseFirstRow("....."),
   operation: null,
   playing: true,
   round: 0,
 };
 
-type Step = { row: string } & Partial<Omit<ShipDecisionInput, "settledMarks">>;
+type Step = { row: string } & Partial<
+  Omit<ShipDecisionInput, "committedMarks">
+>;
 
 function advance(
   start: ShipDecisionState,
@@ -43,7 +45,7 @@ function advance(
         ...state.observed,
         operation: { id: (state.observed.operation?.id ?? index) + 1 },
         ...changes,
-        settledMarks: parseFirstRow(row),
+        committedMarks: parseFirstRow(row),
       }),
     start,
   );
@@ -63,10 +65,10 @@ describe("updateShipDecisions", () => {
     });
   });
 
-  test("操作の後に待ってから決まった船は、操作と結び付けずに知らせること", () => {
+  test("置いた知らせの後で指を離して決まった船は、置いた操作と結び付けずに知らせること", () => {
     const operation = { id: 7 };
     const { decision } = advance(blank, [
-      { row: "#~...", operation },
+      { row: ".....", operation },
       { row: "##~..", operation },
     ]);
 
@@ -75,7 +77,10 @@ describe("updateShipDecisions", () => {
 
   const repeatedCases = [
     ["端の海を空白へ戻し、また海にした", [{ row: "##..." }, { row: "##~.." }]],
-    ["隣に船を経て海を付けた", [{ row: "###.." }, { row: "##~.." }]],
+    [
+      "隣に船を足し、また消して海を付けた",
+      [{ row: "###.." }, { row: "##~.." }],
+    ],
     [
       "待ったで船が消えた後に、同じ船を手で決め直した",
       [{ row: ".....", operation: null }, { row: "##..." }, { row: "##~.." }],
@@ -120,7 +125,7 @@ describe("updateShipDecisions", () => {
   test("開いたときに決まっている船は、知らせ終えたものとすること", () => {
     const reopened = startShipDecisions({
       ...blankInput,
-      settledMarks: parseFirstRow("##~.."),
+      committedMarks: parseFirstRow("##~.."),
       operation: { id: 3 },
     });
     const { decision } = advance(reopened, [{ row: "##~~." }]);

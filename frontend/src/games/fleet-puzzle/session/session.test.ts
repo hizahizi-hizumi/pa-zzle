@@ -1,5 +1,8 @@
 import type { FleetPuzzleProblem } from "@/games/fleet-puzzle/problem/problem";
-import { parseFleetPuzzleBoard } from "@/games/fleet-puzzle/puzzle/board";
+import {
+  type FleetPuzzlePlacedMark,
+  parseFleetPuzzleBoard,
+} from "@/games/fleet-puzzle/puzzle/board";
 import {
   createFleetPuzzlePress,
   type FleetPuzzleStroke,
@@ -7,7 +10,6 @@ import {
 import {
   canRestartFleetPuzzleSession,
   canUndoFleetPuzzleSession,
-  confirmFleetPuzzleSessionClear,
   createFleetPuzzleSession,
   type FleetPuzzleSession,
   fillFleetPuzzleSessionLineWater,
@@ -18,8 +20,11 @@ import {
   undoFleetPuzzleSession,
 } from "@/games/fleet-puzzle/session/session";
 
-function drag(cellIndices: readonly number[]): FleetPuzzleStroke {
-  return { cellIndices, firstNeighborIndex: cellIndices[1] ?? null };
+function drag(
+  cellIndices: readonly number[],
+  mark: FleetPuzzlePlacedMark = "ship",
+): FleetPuzzleStroke {
+  return { mark, cellIndices, firstNeighborIndex: cellIndices[1] ?? null };
 }
 
 /**
@@ -40,20 +45,21 @@ function pressCells(
   current: FleetPuzzleSession,
   cellIndices: readonly number[],
   operatedAt: number,
+  mark: FleetPuzzlePlacedMark = "ship",
 ): FleetPuzzleSession {
   return cellIndices.reduce(
     (pressed, cellIndex) =>
       paintFleetPuzzleSessionStroke(
         pressed,
-        createFleetPuzzlePress(cellIndex),
+        createFleetPuzzlePress(cellIndex, mark),
         operatedAt,
       ),
     current,
   );
 }
 
-const waitingForClear = pressCells(session, [1, 6], 5_100);
-const cleared = confirmFleetPuzzleSessionClear(waitingForClear);
+const beforeLast = pressCells(session, [1], 200);
+const cleared = pressCells(beforeLast, [6], 5_100);
 
 describe("createFleetPuzzleSession", () => {
   test("見えているマスだけが入った盤面からプレイを始めること", () => {
@@ -76,80 +82,34 @@ describe("paintFleetPuzzleSessionStroke", () => {
   test("見えているマスを押しても何も記録しないこと", () => {
     const result = paintFleetPuzzleSessionStroke(
       session,
-      createFleetPuzzlePress(0),
+      createFleetPuzzlePress(0, "ship"),
       200,
     );
 
     expect(result).toBe(session);
   });
 
-  describe("最後の船のマスを押して解けた場合", () => {
-    test("海へ進める途中かもしれないので、まだクリアにしないこと", () => {
-      const result = pressCells(session, [1, 6], 5_100);
-
-      expect(result.status).toBe("playing");
-      expect(result.pendingClear).toEqual({ cellIndex: 6, solvedAt: 5_100 });
-    });
-
-    test("続けて同じマスを海にすると、クリアを取り消すこと", () => {
-      const result = pressCells(waitingForClear, [6], 5_200);
-
-      expect(result.puzzleState[6]).toBe("water");
-      expect(result.pendingClear).toBeNull();
-    });
-
-    test("ほかのマスを押すと、そのマスを変えずに解けた時刻でクリアにすること", () => {
-      const result = pressCells(waitingForClear, [8], 9_000);
-
-      expect(result.status).toBe("cleared");
-      expect(result.clearedAt).toBe(5_100);
-      expect(result.puzzleState).toEqual(waitingForClear.puzzleState);
-    });
-  });
-
-  describe("余分な船を海へ進めて解けた場合", () => {
+  describe("盤面が解けた場合", () => {
     const withSurplusShip = pressCells(session, [8, 1, 6], 200);
+    const operations = [
+      ["最後の船のマスを押した", beforeLast, createFleetPuzzlePress(6, "ship")],
+      [
+        "見えている船から最後のマスへなぞった",
+        pressCells(session, [6], 200),
+        drag([0, 1]),
+      ],
+      ["余分な船を消した", withSurplusShip, createFleetPuzzlePress(8, "ship")],
+      [
+        "余分な船を海に替えた",
+        withSurplusShip,
+        createFleetPuzzlePress(8, "water"),
+      ],
+    ] as const;
 
-    test("通り道の船ではないので、すぐクリアにすること", () => {
-      const result = pressCells(withSurplusShip, [8], 5_100);
-
-      expect(result.status).toBe("cleared");
-      expect(result.clearedAt).toBe(5_100);
-    });
-  });
-
-  describe("なぞって2マス以上を船にして解けた場合", () => {
-    const wideProblem: FleetPuzzleProblem = {
-      board: parseFleetPuzzleBoard("3x3|3|300|111|........."),
-    };
-    const wideSession = createFleetPuzzleSession(wideProblem, 100);
-
-    test("すぐクリアにすること", () => {
-      const result = paintFleetPuzzleSessionStroke(
-        wideSession,
-        drag([0, 1, 2]),
-        5_100,
-      );
-
-      expect(result.status).toBe("cleared");
-      expect(result.clearedAt).toBe(5_100);
-    });
-  });
-
-  describe("なぞって1マスだけを船にして解けた場合", () => {
-    const beforeLast = pressCells(session, [6], 200);
-
-    test.each([
-      ["見えている船から伸ばす", [0, 1]],
-      ["空白から見えている船までなぞる", [1, 0]],
-    ] as const)(
-      "%s と、海へ進める途中ではないので、すぐクリアにすること",
-      (_, cellIndices) => {
-        const result = paintFleetPuzzleSessionStroke(
-          beforeLast,
-          drag(cellIndices),
-          5_100,
-        );
+    test.each(operations)(
+      "%s とき、その時刻ですぐクリアにすること",
+      (_, before, stroke) => {
+        const result = paintFleetPuzzleSessionStroke(before, stroke, 5_100);
 
         expect(result.status).toBe("cleared");
         expect(result.clearedAt).toBe(5_100);
@@ -185,33 +145,10 @@ describe("fillFleetPuzzleSessionLineWater", () => {
     expect(result).toBe(session);
   });
 
-  test("クリアを待っている間に押すと、解けた時刻でクリアにすること", () => {
-    const result = fillFleetPuzzleSessionLineWater(waitingForClear, emptyRow);
-
-    expect(result.status).toBe("cleared");
-    expect(result.clearedAt).toBe(5_100);
-  });
-
   test("クリアした後は受け付けないこと", () => {
     const result = fillFleetPuzzleSessionLineWater(cleared, emptyRow);
 
     expect(result).toBe(cleared);
-  });
-});
-
-describe("confirmFleetPuzzleSessionClear", () => {
-  test("待っているクリアを、解けた時刻で決めること", () => {
-    const result = confirmFleetPuzzleSessionClear(waitingForClear);
-
-    expect(result.status).toBe("cleared");
-    expect(result.clearedAt).toBe(5_100);
-    expect(result.pendingClear).toBeNull();
-  });
-
-  test("待っているクリアが無ければ何も変えないこと", () => {
-    const result = confirmFleetPuzzleSessionClear(session);
-
-    expect(result).toBe(session);
   });
 });
 
@@ -229,33 +166,15 @@ describe("undoFleetPuzzleSession", () => {
   ] as const;
 
   test.each(operations)("%s を1手で戻し、回数を数えること", (_, operated) => {
-    const result = undoFleetPuzzleSession(operated, 300);
+    const result = undoFleetPuzzleSession(operated);
 
     expect(result.puzzleState).toEqual(session.puzzleState);
     expect(result.undoCount).toBe(1);
     expect(result.inputCount).toBe(1);
   });
 
-  test("クリアを待っている間は、解ける前へ戻すこと", () => {
-    const result = undoFleetPuzzleSession(waitingForClear, 5_200);
-
-    expect(result.puzzleState[6]).toBeNull();
-    expect(result.pendingClear).toBeNull();
-  });
-
-  describe("解けた盤面の最後の船を海へ進めた後の場合", () => {
-    const passed = pressCells(waitingForClear, [6], 5_200);
-
-    test("解けた盤面へ戻し、戻した時刻でクリアにすること", () => {
-      const result = undoFleetPuzzleSession(passed, 9_000);
-
-      expect(result.status).toBe("cleared");
-      expect(result.clearedAt).toBe(9_000);
-    });
-  });
-
   test("戻せる操作が無ければ何も変えないこと", () => {
-    const result = undoFleetPuzzleSession(session, 200);
+    const result = undoFleetPuzzleSession(session);
 
     expect(result).toBe(session);
   });
@@ -276,22 +195,15 @@ describe("canUndoFleetPuzzleSession", () => {
 });
 
 describe("restartFleetPuzzleSession", () => {
-  const placed = pressCells(session, [1, 5, 5], 200);
+  const placed = pressCells(pressCells(session, [1], 200), [5], 200, "water");
 
   test("見えているマスだけの盤面へ戻し、回数を数え、待ったの履歴を消すこと", () => {
     const result = restartFleetPuzzleSession(placed);
 
     expect(result.puzzleState).toEqual(session.puzzleState);
     expect(result.restartCount).toBe(1);
-    expect(result.inputCount).toBe(3);
+    expect(result.inputCount).toBe(2);
     expect(result.history).toEqual([]);
-  });
-
-  test("クリアを待っている間は、待つのをやめること", () => {
-    const result = restartFleetPuzzleSession(waitingForClear);
-
-    expect(result.status).toBe("playing");
-    expect(result.pendingClear).toBeNull();
   });
 
   test("何も置いていなければ何も変えないこと", () => {
@@ -304,7 +216,7 @@ describe("restartFleetPuzzleSession", () => {
 describe("canRestartFleetPuzzleSession", () => {
   const cases = [
     ["見えているマスだけ", session, false],
-    ["海だけを付けた", pressCells(session, [5, 5], 200), true],
+    ["海だけを付けた", pressCells(session, [5], 200, "water"), true],
     ["クリアした後", cleared, false],
   ] as const;
 
@@ -322,50 +234,77 @@ describe("getFleetPuzzleSessionRetractedShipCount", () => {
     100,
   );
 
+  function toStroke(
+    mark: FleetPuzzlePlacedMark,
+    cellIndices: readonly number[],
+  ): FleetPuzzleStroke {
+    return cellIndices.length === 1
+      ? createFleetPuzzlePress(cellIndices[0] ?? 0, mark)
+      : drag(cellIndices, mark);
+  }
+
+  function ship(...cellIndices: readonly number[]): FleetPuzzleStroke {
+    return toStroke("ship", cellIndices);
+  }
+
+  function water(...cellIndices: readonly number[]): FleetPuzzleStroke {
+    return toStroke("water", cellIndices);
+  }
+
   function operate(
-    ...strokes: readonly (readonly number[])[]
+    ...strokes: readonly FleetPuzzleStroke[]
   ): FleetPuzzleSession {
     return strokes.reduce(
-      (current, cellIndices) =>
-        paintFleetPuzzleSessionStroke(
-          current,
-          cellIndices.length === 1
-            ? createFleetPuzzlePress(cellIndices[0] ?? 0)
-            : drag(cellIndices),
-          200,
-        ),
+      (current, stroke) => paintFleetPuzzleSessionStroke(current, stroke, 200),
       wideSession,
     );
   }
 
   const cases = [
-    ["続けて押して、船を通って海にした", [[12], [12]], 0],
-    ["続けて押して、船・海・空白と回した", [[12], [12], [12]], 0],
-    ["なぞった船の端を、すぐに押して短くした", [[10, 11, 12], [12]], 0],
-    ["置いて、ほかのマスを押してから戻って海にした", [[12], [24], [12]], 1],
-    ["戻って押している途中で、また船にした", [[12], [24], [12], [12], [12]], 0],
+    ["置いてすぐに消した", [ship(12), ship(12)], 0],
+    ["置いてすぐに海へ替えた", [ship(12), water(12)], 0],
+    ["なぞった船の端を、すぐに消して短くした", [ship(10, 11, 12), ship(12)], 0],
+    [
+      "置いて、ほかのマスを押してから戻って消した",
+      [ship(12), ship(24), ship(12)],
+      1,
+    ],
+    [
+      "置いて、ほかのマスを押してから戻って海へ替えた",
+      [ship(12), ship(24), water(12)],
+      1,
+    ],
+    [
+      "戻って消してから、続けて船に戻した",
+      [ship(12), ship(24), ship(12), ship(12)],
+      0,
+    ],
     [
       "1マスずつ置いた1隻を、1マスずつ消した",
-      [[10], [11], [12], [24], [10], [11], [12]],
+      [ship(10), ship(11), ship(12), ship(24), ship(10), ship(11), ship(12)],
       1,
     ],
     [
       "なぞって置いた1隻を、なぞって消した",
-      [[10, 11, 12], [24], [10, 11, 12]],
+      [ship(10, 11, 12), ship(24), ship(10, 11, 12)],
       1,
     ],
     [
       "海をまたいだ1本のなぞりで置いた2隻を、それぞれ消した",
-      [[11], [11], [10, 11, 12], [24], [10], [12], [20]],
+      [water(11), ship(10, 11, 12), ship(24), ship(10), ship(12), ship(20)],
       2,
     ],
-    ["離れた2隻を、それぞれ消した", [[10], [12], [24], [10], [12]], 2],
+    [
+      "離れた2隻を、それぞれ消した",
+      [ship(10), ship(12), ship(24), ship(10), ship(12)],
+      2,
+    ],
     [
       "見えている船から伸ばした先を消し、伸ばし直してまた消した",
-      [[1], [24], [1], [5], [1], [1], [20], [1]],
+      [ship(1), ship(24), ship(1), ship(5), ship(1), ship(20), ship(1)],
       2,
     ],
-    ["海だけを付けて消した", [[12], [12], [24], [12]], 0],
+    ["海だけを付けて消した", [water(12), ship(24), water(12)], 0],
   ] as const;
 
   test.each(cases)(
@@ -381,7 +320,7 @@ describe("getFleetPuzzleSessionRetractedShipCount", () => {
 
   describe("待ったで船が消えた場合", () => {
     test("置いた直後なら、押し間違いの直しとして数えないこと", () => {
-      const result = undoFleetPuzzleSession(operate([10, 11, 12]), 300);
+      const result = undoFleetPuzzleSession(operate(ship(10, 11, 12)));
       const count = getFleetPuzzleSessionRetractedShipCount(result);
 
       expect(count).toBe(0);
@@ -389,8 +328,7 @@ describe("getFleetPuzzleSessionRetractedShipCount", () => {
 
     test("ほかの所を操作した後なら、押して消したのと同じく数えること", () => {
       const result = undoFleetPuzzleSession(
-        undoFleetPuzzleSession(operate([10, 11, 12], [24]), 300),
-        300,
+        undoFleetPuzzleSession(operate(ship(10, 11, 12), ship(24))),
       );
       const count = getFleetPuzzleSessionRetractedShipCount(result);
 
@@ -400,7 +338,9 @@ describe("getFleetPuzzleSessionRetractedShipCount", () => {
 
   describe("消した船を待ったで戻した場合", () => {
     test("消した直後なら数えないこと", () => {
-      const result = undoFleetPuzzleSession(operate([12], [24], [12]), 300);
+      const result = undoFleetPuzzleSession(
+        operate(ship(12), ship(24), ship(12)),
+      );
       const count = getFleetPuzzleSessionRetractedShipCount(result);
 
       expect(result.puzzleState[12]).toBe("ship");
@@ -408,11 +348,11 @@ describe("getFleetPuzzleSessionRetractedShipCount", () => {
     });
 
     test("2隻とも戻してからまた消すと、1隻ずつ数えること", () => {
-      const undone = Array.from({ length: 4 }).reduce<FleetPuzzleSession>(
-        (current) => undoFleetPuzzleSession(current, 300),
-        operate([10], [12], [24], [10], [10], [12], [12], [20]),
+      const undone = Array.from({ length: 3 }).reduce<FleetPuzzleSession>(
+        (current) => undoFleetPuzzleSession(current),
+        operate(ship(10), ship(12), ship(24), ship(10), ship(12), ship(20)),
       );
-      const again = pressCells(undone, [20, 10, 12, 24], 400);
+      const again = pressCells(undone, [20, 10, 12], 400);
 
       const count = getFleetPuzzleSessionRetractedShipCount(again);
 
@@ -421,8 +361,7 @@ describe("getFleetPuzzleSessionRetractedShipCount", () => {
 
     test("ほかの所を操作した後なら、消した記録を残すこと", () => {
       const result = undoFleetPuzzleSession(
-        undoFleetPuzzleSession(operate([12], [24], [12], [20]), 300),
-        300,
+        undoFleetPuzzleSession(operate(ship(12), ship(24), ship(12), ship(20))),
       );
       const count = getFleetPuzzleSessionRetractedShipCount(result);
 
@@ -433,7 +372,7 @@ describe("getFleetPuzzleSessionRetractedShipCount", () => {
 
   describe("盤面を戻した場合", () => {
     const result = restartFleetPuzzleSession(
-      operate([10, 11, 12], [24], [20], [20]),
+      operate(ship(10, 11, 12), ship(24), water(20)),
     );
 
     test("最後に置いた船も含めて、消えた船を1隻ずつ数えること", () => {
@@ -452,12 +391,10 @@ describe("getFleetPuzzleSessionRetractedShipCount", () => {
 });
 
 describe("getFleetPuzzleSessionResult", () => {
-  const solved = confirmFleetPuzzleSessionClear(
-    pressCells(
-      undoFleetPuzzleSession(pressCells(session, [4], 200), 300),
-      [1, 6],
-      5_100,
-    ),
+  const solved = pressCells(
+    undoFleetPuzzleSession(pressCells(session, [4], 200)),
+    [1, 6],
+    5_100,
   );
 
   test("クリア時刻までの事実を返すこと", () => {

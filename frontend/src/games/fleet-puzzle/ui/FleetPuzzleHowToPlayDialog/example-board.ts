@@ -1,6 +1,7 @@
 import type { FleetPuzzleOperation } from "@/games/fleet-puzzle/play/operation";
 import {
   type FleetPuzzleMarks,
+  type FleetPuzzlePlacedMark,
   hasSameFleetPuzzleMarks,
   listFleetPuzzleDiagonalCells,
   listFleetPuzzleLines,
@@ -13,6 +14,7 @@ import {
 } from "@/games/fleet-puzzle/puzzle/rules";
 import { listFleetPuzzleConnectedShipCells } from "@/games/fleet-puzzle/puzzle/ships";
 import {
+  createFleetPuzzlePress,
   type FleetPuzzleStroke,
   paintFleetPuzzleStroke,
 } from "@/games/fleet-puzzle/puzzle/transitions";
@@ -152,8 +154,9 @@ export function hasFleetPuzzleExampleFoundShip({
 
 export function toFleetPuzzleTrace(
   cellIndices: readonly number[],
+  mark: FleetPuzzlePlacedMark,
 ): FleetPuzzleStroke {
-  return { cellIndices, firstNeighborIndex: cellIndices[1] ?? null };
+  return { mark, cellIndices, firstNeighborIndex: cellIndices[1] ?? null };
 }
 
 export function differsFromInitialFleetPuzzleExample(
@@ -170,11 +173,12 @@ function findNextPress(
 ): number | null {
   const kept = marks.every(
     (mark, cellIndex) =>
-      mark === initial[cellIndex] ||
-      (cellIndices.includes(cellIndex) && mark === "ship"),
+      mark === initial[cellIndex] || cellIndices.includes(cellIndex),
   );
   return kept
-    ? (cellIndices.find((cellIndex) => marks[cellIndex] === null) ?? null)
+    ? (cellIndices.find(
+        (cellIndex) => marks[cellIndex] === initial[cellIndex],
+      ) ?? null)
     : null;
 }
 
@@ -182,13 +186,36 @@ export type FleetPuzzleExampleHint = NonNullable<
   FleetPuzzleHowToPlayExample["move"]
 >;
 
+/** 手がかりの手を終えた姿か。1マスを押す手かなぞる手だけに使う。 */
+export function isFleetPuzzleExampleMoveDone(
+  { move, selectedMark = "ship", ...example }: FleetPuzzleHowToPlayExample,
+  marks: FleetPuzzleMarks,
+): boolean {
+  if (move === undefined || move.type === "press-line") {
+    return false;
+  }
+  const { board, marks: initial } = parseFleetPuzzleFigure(example);
+  const [pressedCell = 0] = move.cellIndices;
+  const stroke =
+    move.type === "trace"
+      ? toFleetPuzzleTrace(move.cellIndices, selectedMark)
+      : createFleetPuzzlePress(
+          pressedCell,
+          move.secondary ? "water" : selectedMark,
+        );
+  return hasSameFleetPuzzleMarks(
+    marks,
+    paintFleetPuzzleStroke(board, initial, stroke),
+  );
+}
+
 /** 次に押す所か、まだなぞっていない間のなぞる所。弾かれた手は、盤面が変わるまで示さない。 */
 export function findFleetPuzzleExampleHint(
   example: FleetPuzzleHowToPlayExample,
   marks: FleetPuzzleMarks,
   operation: FleetPuzzleOperation | null,
 ): FleetPuzzleExampleHint | null {
-  const { move } = example;
+  const { move, selectedMark = "ship" } = example;
   if (move === undefined || operation?.type === "line-rejected") {
     return null;
   }
@@ -196,10 +223,10 @@ export function findFleetPuzzleExampleHint(
   switch (move.type) {
     case "press": {
       const next = findNextPress(initial, marks, move.cellIndices);
-      return next === null ? null : { type: "press", cellIndices: [next] };
+      return next === null ? null : { ...move, cellIndices: [next] };
     }
     case "trace": {
-      const stroke = toFleetPuzzleTrace(move.cellIndices);
+      const stroke = toFleetPuzzleTrace(move.cellIndices, selectedMark);
       const goal = paintFleetPuzzleStroke(board, initial, stroke);
       const reaches = hasSameFleetPuzzleMarks(
         paintFleetPuzzleStroke(board, marks, stroke),

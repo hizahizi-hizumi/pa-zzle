@@ -12,7 +12,10 @@ import { flushSync } from "react-dom";
 import { FLEET_PUZZLE_DISPLAY_NAME } from "@/games/fleet-puzzle/display-name";
 import type { FleetPuzzleOperation } from "@/games/fleet-puzzle/play/operation";
 import type { FleetPuzzleShipDecision } from "@/games/fleet-puzzle/play/ship-decision";
-import type { FleetPuzzleLine } from "@/games/fleet-puzzle/puzzle/board";
+import type {
+  FleetPuzzleLine,
+  FleetPuzzlePlacedMark,
+} from "@/games/fleet-puzzle/puzzle/board";
 import type { FleetPuzzleBoardView } from "@/games/fleet-puzzle/puzzle/board-view";
 import {
   createFleetPuzzlePress,
@@ -44,6 +47,8 @@ type FleetPuzzleBoardProps = {
   view: FleetPuzzleBoardView;
   operation?: FleetPuzzleOperation | null;
   shipDecision?: FleetPuzzleShipDecision | null;
+  /** 押すと置く物。右クリックでは、これによらず海を置く。 */
+  selectedMark: FleetPuzzlePlacedMark;
   interactionDisabled: boolean;
   /** 渡すと、霧も海図の線も無い完成した海として描く。 */
   completion?: FleetPuzzleCompletion | null;
@@ -51,7 +56,7 @@ type FleetPuzzleBoardProps = {
   cellOverlays?: ReadonlyMap<number, ReactNode>;
   clueOverlay?: { line: FleetPuzzleLine; overlay: ReactNode } | null;
   clueBandHidden?: boolean;
-  /** 渡すと、指のスクロールをこのマスの上でだけ止める。ほかのマスは、押して離したときに1つ進める。 */
+  /** 渡すと、指のスクロールをこのマスの上でだけ止める。ほかのマスは、押して離したときに受ける。 */
   touchTraceCells?: readonly number[];
   onTraceStroke: (stroke: FleetPuzzleStroke) => void;
   onEndStroke: (stroke: FleetPuzzleStroke) => void;
@@ -91,6 +96,7 @@ export function FleetPuzzleBoard({
   view,
   operation = null,
   shipDecision = null,
+  selectedMark,
   interactionDisabled,
   completion = null,
   cellOverlays,
@@ -158,11 +164,13 @@ export function FleetPuzzleBoard({
   }
 
   function handlePointerDown(event: ReactPointerEvent<HTMLDivElement>): void {
-    const isMainButton = event.pointerType !== "mouse" || event.button === 0;
+    const isSecondaryPress =
+      event.pointerType === "mouse" && event.button === 2;
+    const isMainPress = event.pointerType !== "mouse" || event.button === 0;
     const point = toBoardPoint(event);
     if (
       interactionDisabled ||
-      !isMainButton ||
+      (!isMainPress && !isSecondaryPress) ||
       point === null ||
       event.pointerId === gestureRef.current?.pointerId
     ) {
@@ -171,6 +179,7 @@ export function FleetPuzzleBoard({
     const target = findBoardTarget(size, point);
     if (
       target === null ||
+      (target.kind === "line" && isSecondaryPress) ||
       (gestureRef.current !== null && !commitHeldPress(gestureRef.current))
     ) {
       return;
@@ -207,7 +216,10 @@ export function FleetPuzzleBoard({
       gestureRef.current = { kind: "clue", pointerId, line: target.line };
       return;
     }
-    const straight = startStraightStroke(target.cellIndex);
+    const straight = startStraightStroke(
+      target.cellIndex,
+      isSecondaryPress ? "water" : selectedMark,
+    );
     gestureRef.current = { kind: "stroke", pointerId, straight };
     onTraceStrokeRef.current(straight.stroke);
   }
@@ -308,7 +320,7 @@ export function FleetPuzzleBoard({
   }
 
   function pressCell(cellIndex: number): void {
-    const press = createFleetPuzzlePress(cellIndex);
+    const press = createFleetPuzzlePress(cellIndex, selectedMark);
     onTraceStroke(press);
     onEndStroke(press);
   }

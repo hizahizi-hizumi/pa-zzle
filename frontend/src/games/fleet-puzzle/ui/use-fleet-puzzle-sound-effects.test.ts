@@ -168,31 +168,7 @@ describe("useFleetPuzzleSoundEffects", () => {
       ]);
     });
 
-    test.each([
-      [
-        "合っていない数字",
-        { id: 5, type: "line-rejected", line: { axis: "row", index: 0 } },
-        "clue-refused",
-      ],
-      [
-        "最初から見えているマス",
-        { id: 5, type: "given-pressed", cellIndex: 0 },
-        "given-pressed",
-      ],
-    ] as const)(
-      "%s を押したのと同じ瞬間なら、その音だけを鳴らし、決まった音は鳴らさないこと",
-      (_, operation, name) => {
-        rerender({
-          operation,
-          shipDecision: { id: 0, ships: [[1, 2, 3]], operationId: 5 },
-          progress: "playing",
-        });
-
-        expect(listPlayedSounds()).toEqual([{ name }]);
-      },
-    );
-
-    test("待ってから決まったときは、置いた音の後に決まった音を鳴らすこと", () => {
+    test("置いた後で指を離して決まったときは、置いた音の後に決まった音を鳴らすこと", () => {
       notify(waterPlaced);
       rerender({
         operation: waterPlaced,

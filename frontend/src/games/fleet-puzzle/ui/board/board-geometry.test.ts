@@ -30,7 +30,7 @@ describe("findBoardTarget", () => {
 });
 
 describe("extendStraightStroke", () => {
-  const fromCell5 = startStraightStroke(5);
+  const fromCell5 = startStraightStroke(5, "water");
   const rightward = extendStraightStroke(4, fromCell5, { x: 2.5, y: 1.5 });
   const returned = extendStraightStroke(4, rightward, { x: 1.5, y: 1.9 });
   const cases = [
@@ -80,7 +80,7 @@ describe("extendStraightStroke", () => {
 
       expect(result).toEqual({
         axis,
-        stroke: { cellIndices, firstNeighborIndex },
+        stroke: { mark: "water", cellIndices, firstNeighborIndex },
       });
     },
   );

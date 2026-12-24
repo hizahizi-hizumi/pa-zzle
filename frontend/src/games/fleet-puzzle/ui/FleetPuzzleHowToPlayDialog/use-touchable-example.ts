@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 
 import { useReportHowToPlayExampleChange } from "@/components/HowToPlayExamplePanel";
 import {
@@ -7,7 +7,6 @@ import {
   createFleetPuzzleStrokeOperation,
   type FleetPuzzleOperation,
 } from "@/games/fleet-puzzle/play/operation";
-import { SETTLE_DELAY_MS } from "@/games/fleet-puzzle/play/settle-delay";
 import type { FleetPuzzleShipDecision } from "@/games/fleet-puzzle/play/ship-decision";
 import { useShipDecision } from "@/games/fleet-puzzle/play/use-ship-decision";
 import type {
@@ -34,8 +33,6 @@ export type FleetPuzzleTouchableExample = {
   marks: FleetPuzzleMarks;
   /** 指を離す前の操作も塗った盤面。 */
   shownMarks: FleetPuzzleMarks;
-  /** 決まりに反した知らせと判定に使う盤面。 */
-  settledMarks: FleetPuzzleMarks;
   operation: FleetPuzzleOperation | null;
   shipDecision: FleetPuzzleShipDecision | null;
   traceStroke: (stroke: FleetPuzzleStroke) => void;
@@ -52,34 +49,16 @@ export function useTouchableExample(
   );
   const [marks, setMarks] = useState(initialMarks);
   const [stroke, setStroke] = useState<FleetPuzzleStroke | null>(null);
-  // 海へ押し進める途中の船に知らせを反応させないよう、押して置いたばかりの船は数えない。
-  const [unsettledCellIndex, setUnsettledCellIndex] = useState<number | null>(
-    null,
-  );
   const [operation, setOperation] = useState<FleetPuzzleOperation | null>(null);
   const operationIdRef = useRef(0);
   const reportChange = useReportHowToPlayExampleChange();
 
-  const pressing = stroke !== null;
-  useEffect(() => {
-    if (unsettledCellIndex === null || pressing) {
-      return;
-    }
-    const timer = window.setTimeout(
-      () => setUnsettledCellIndex(null),
-      SETTLE_DELAY_MS,
-    );
-    return () => window.clearTimeout(timer);
-  }, [unsettledCellIndex, pressing]);
-
   const shownMarks =
     stroke === null ? marks : previewFleetPuzzleStroke(board, marks, stroke);
 
-  const settledMarks =
-    unsettledCellIndex === null ? marks : marks.with(unsettledCellIndex, null);
   const shipDecision = useShipDecision({
     board,
-    settledMarks,
+    committedMarks: marks,
     operation,
     playing: true,
     round: 0,
@@ -108,13 +87,9 @@ export function useTouchableExample(
     board,
     marks,
     shownMarks,
-    settledMarks,
     operation,
     shipDecision,
     traceStroke(nextStroke) {
-      if (nextStroke.cellIndices[0] !== unsettledCellIndex) {
-        setUnsettledCellIndex(null);
-      }
       setStroke(nextStroke);
       notify(
         createFleetPuzzleStrokeOperation(getNextOperationId(), {
@@ -126,14 +101,7 @@ export function useTouchableExample(
     },
     endStroke(endedStroke) {
       const next = paintFleetPuzzleStroke(board, marks, endedStroke);
-      const [startIndex = null] = endedStroke.cellIndices;
-      const pressedShip =
-        next !== marks &&
-        endedStroke.firstNeighborIndex === null &&
-        startIndex !== null &&
-        next[startIndex] === "ship";
       setStroke(null);
-      setUnsettledCellIndex(pressedShip ? startIndex : null);
       notify(
         createFleetPuzzleStrokeEndOperation(
           getNextOperationId(),
@@ -149,7 +117,6 @@ export function useTouchableExample(
     },
     pressLine(line) {
       const next = fillFleetPuzzleLineWater(board, marks, line);
-      setUnsettledCellIndex(null);
       notify(
         createFleetPuzzleLineOperation(getNextOperationId(), board, {
           line,

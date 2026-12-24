@@ -1,5 +1,4 @@
 import { Fragment } from "react";
-
 import type { FleetPuzzleOperation } from "@/games/fleet-puzzle/play/operation";
 import type { FleetPuzzleShipDecision } from "@/games/fleet-puzzle/play/ship-decision";
 import { listFleetPuzzleLineCells } from "@/games/fleet-puzzle/puzzle/board";
@@ -24,6 +23,7 @@ import { FleetPuzzleShip } from "@/games/fleet-puzzle/ui/board/FleetPuzzleShip";
 import { FleetPuzzleShipPieceShape } from "@/games/fleet-puzzle/ui/board/FleetPuzzleShipPieceShape";
 import type { FleetPuzzleCompletion } from "@/games/fleet-puzzle/ui/board/fleet-puzzle-completion";
 import { getMistPath } from "@/games/fleet-puzzle/ui/board/mist-path";
+import { getGlintPath } from "@/games/fleet-puzzle/ui/board/sea-glint";
 import { listShipGroups } from "@/games/fleet-puzzle/ui/board/ship-groups";
 import { getShipPiece } from "@/games/fleet-puzzle/ui/board/ship-piece";
 import { cn } from "@/lib/utils";
@@ -38,10 +38,6 @@ type FleetPuzzleChartProps = {
 const SUNLIGHT_GRADIENT_ID = "fleet-puzzle-sunlight";
 const SUNLIGHT_SLANT_DEGREES = -18;
 const SUNLIGHT_WIDTH_RATIO = 0.6;
-
-function getGlintPath({ x, y }: { x: number; y: number }): string {
-  return `M${x - 0.22} ${y - 0.06}h.26M${x - 0.02} ${y + 0.1}h.24`;
-}
 
 /** 完成した海の照り返しを置くか。縦2・横3マスの区画に1つずつ、区画ごとに違う所へ置き、並んで見えないようにする。 */
 function isOpenSeaGlint(size: number, cellIndex: number): boolean {

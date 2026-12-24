@@ -3,6 +3,7 @@ import {
   type FleetPuzzleLine,
   type FleetPuzzleMark,
   type FleetPuzzleMarks,
+  type FleetPuzzlePlacedMark,
   getFleetPuzzleNeighborCell,
   listFleetPuzzleLineCells,
   parseFleetPuzzleBoard,
@@ -28,9 +29,7 @@ export type FleetPuzzleTutorialRuleId = "straight" | "apart" | "clue" | "fleet";
 
 export type FleetPuzzleTutorialAction =
   | { type: "stroke"; stroke: FleetPuzzleStroke }
-  | { type: "fill-line"; line: FleetPuzzleLine }
-  /** 船を置いて解けた盤面を、海へ押し進める途中ではないと確かめる。 */
-  | { type: "confirm-clear" };
+  | { type: "fill-line"; line: FleetPuzzleLine };
 
 export type FleetPuzzleTutorialStep =
   TutorialStep<FleetPuzzleTutorialRuleId> & {
@@ -40,7 +39,9 @@ export type FleetPuzzleTutorialStep =
           /** `targetCellIndices` より多いときは、どれかを自分で選ばせる手順。 */
           markedCellIndices: readonly number[];
           targetCellIndices: readonly number[];
-          targetMark: Exclude<FleetPuzzleMark, null>;
+          targetMark: FleetPuzzlePlacedMark;
+          /** この手順で置ける物。2つなら、船か海かを自分で選ばせる手順。 */
+          placeableMarks: readonly FleetPuzzlePlacedMark[];
         }
       | {
           type: "fill-line";
@@ -56,6 +57,8 @@ export type FleetPuzzleTutorialSituation = TutorialSituation<
 
 export type FleetPuzzleTutorialHint = {
   cellIndex: number;
+  /** 示すマスを、押して何にするか。`null` なら、船を消す。 */
+  mark: FleetPuzzleMark;
   message: TutorialMessage;
 };
 
@@ -84,8 +87,9 @@ function cellAt(row: number, column: number): number {
 }
 
 /**
- * - 操作: 見えている船の途中の左右に船を置く。いちばん上の行にあるので、縦には続かない。
- * - 離れ方: 左端の斜め下は海。考えずに1回だけ押すと船になり、くっつく。
+ * - 操作: 見えている船の途中の左に船を置く。いちばん上の行にあるので、縦には続かない。
+ * - 海: 船の途中の下は、まっすぐな船のわきなので海。「船」に戻す手順を続けて、次の離れ方の手順を「船」を選んだまま始めさせる。
+ * - 離れ方: 左端の斜め下は海。選び直さずに押すと船になり、くっつく。
  * - 数字: 左から2列目の3つのマスのうち、2つは0の行にある。
  * - 一覧: いちばん上の行の残り1マスは、続けて置くと4マスの船になるので、離れた左端に決まる。
  */
@@ -94,21 +98,50 @@ const steps: readonly FleetPuzzleTutorialStep[] = [
     message: {
       headline: "船のマスは縦か横にまっすぐ並んでいます",
       detail:
-        "四角は船の途中で縦か横の両側へ続きます\n上の端の四角は左右を押して船を置きます",
+        "四角は船の途中で縦か横の両側へ続きます\n上の端では左右に続くので左を押して船を置きます",
     },
     introducedRuleId: "straight",
     goal: {
       type: "decide-cells",
-      markedCellIndices: [cellAt(1, 3), cellAt(1, 5)],
-      targetCellIndices: [cellAt(1, 3), cellAt(1, 5)],
+      markedCellIndices: [cellAt(1, 3)],
+      targetCellIndices: [cellAt(1, 3)],
       targetMark: "ship",
+      placeableMarks: ["ship"],
+    },
+  },
+  {
+    message: {
+      headline: "船が無いと決めたマスには\n海の印を付けられます",
+      detail:
+        "船はまっすぐなので四角の下は海です\n「海」を選んでこのマスを押します",
+    },
+    introducedRuleId: null,
+    goal: {
+      type: "decide-cells",
+      markedCellIndices: [cellAt(2, 4)],
+      targetCellIndices: [cellAt(2, 4)],
+      targetMark: "water",
+      placeableMarks: ["water"],
+    },
+  },
+  {
+    message: {
+      headline: "「船」を選び直して\n四角の右に船を置きます",
+      detail: "四角は両側へ続くので右のマスも船です",
+    },
+    introducedRuleId: null,
+    goal: {
+      type: "decide-cells",
+      markedCellIndices: [cellAt(1, 5)],
+      targetCellIndices: [cellAt(1, 5)],
+      targetMark: "ship",
+      placeableMarks: ["ship"],
     },
   },
   {
     message: {
       headline: "船どうしは縦にも横にも斜めにも離れています",
-      detail:
-        "このマスが船か海かを考えて押します\n押すたびに船・海・空白の順に変わります",
+      detail: "このマスが船か海かを考えて\n「船」か「海」を選んで押します",
     },
     introducedRuleId: "apart",
     goal: {
@@ -116,6 +149,7 @@ const steps: readonly FleetPuzzleTutorialStep[] = [
       markedCellIndices: [cellAt(2, 2)],
       targetCellIndices: [cellAt(2, 2)],
       targetMark: "water",
+      placeableMarks: ["ship", "water"],
     },
   },
   {
@@ -131,6 +165,7 @@ const steps: readonly FleetPuzzleTutorialStep[] = [
       markedCellIndices: [cellAt(3, 2), cellAt(5, 2), cellAt(6, 2)],
       targetCellIndices: [cellAt(6, 2)],
       targetMark: "ship",
+      placeableMarks: ["ship"],
     },
   },
   {
@@ -160,9 +195,15 @@ const steps: readonly FleetPuzzleTutorialStep[] = [
       markedCellIndices: [cellAt(1, 1), cellAt(1, 6)],
       targetCellIndices: [cellAt(1, 1)],
       targetMark: "ship",
+      placeableMarks: ["ship"],
     },
   },
 ];
+
+const markToggleStepIndex = steps.findIndex(
+  ({ goal }) =>
+    goal.type === "decide-cells" && goal.placeableMarks.includes("water"),
+);
 
 const fillLineStepIndex = steps.findIndex(
   ({ goal }) => goal.type === "fill-line",
@@ -187,19 +228,28 @@ function createLastCellHint(columnName: string): TutorialMessage {
 
 /** 上から順に置いていくと、伝えたルールで1つずつ決まる。 */
 const remainingShips: readonly FleetPuzzleTutorialHint[] = [
-  { cellIndex: cellAt(4, 1), message: middleShapeHint },
-  { cellIndex: cellAt(4, 3), message: middleShapeHint },
+  { cellIndex: cellAt(4, 1), mark: "ship", message: middleShapeHint },
+  { cellIndex: cellAt(4, 3), mark: "ship", message: middleShapeHint },
   {
     cellIndex: cellAt(2, 1),
+    mark: "ship",
     message: {
       headline: "上から2行目にある船のマスは1つです",
       detail: "3マスの船のまわりは海なので\n残ったこのマスが船です",
     },
   },
-  { cellIndex: cellAt(4, 5), message: fourthRowHint },
-  { cellIndex: cellAt(4, 6), message: fourthRowHint },
-  { cellIndex: cellAt(6, 4), message: createLastCellHint("左から4列目") },
-  { cellIndex: cellAt(6, 6), message: createLastCellHint("左から6列目") },
+  { cellIndex: cellAt(4, 5), mark: "ship", message: fourthRowHint },
+  { cellIndex: cellAt(4, 6), mark: "ship", message: fourthRowHint },
+  {
+    cellIndex: cellAt(6, 4),
+    mark: "ship",
+    message: createLastCellHint("左から4列目"),
+  },
+  {
+    cellIndex: cellAt(6, 6),
+    mark: "ship",
+    message: createLastCellHint("左から6列目"),
+  },
 ];
 
 function applyAction(
@@ -219,8 +269,6 @@ function applyAction(
         marks,
         action.line,
       );
-    case "confirm-clear":
-      return marks;
   }
 }
 
@@ -308,7 +356,8 @@ function findWrongWater(
   );
 }
 
-const turnToWaterDetail = "このマスを押すと海になります";
+const removeShipDetail = "このマスを押すと船が消えます";
+const turnToShipDetail = "「船」を選んでこのマスを押すと船になります";
 
 /**
  * 決まりに反した所のうち、直し方を示せる1つと、直すマス。
@@ -328,7 +377,8 @@ export function findFleetPuzzleTutorialFix(
     if (cellIndex !== undefined) {
       return {
         cellIndex,
-        message: { headline, detail: turnToWaterDetail },
+        mark: null,
+        message: { headline, detail: removeShipDetail },
       };
     }
   }
@@ -338,7 +388,8 @@ export function findFleetPuzzleTutorialFix(
   if (wrongWater !== null) {
     return {
       cellIndex: wrongWater,
-      message: { headline, detail: "このマスをあと2回押すと船になります" },
+      mark: "ship",
+      message: { headline, detail: turnToShipDetail },
     };
   }
   const wrongShip = findWrongShip(marks);
@@ -346,7 +397,8 @@ export function findFleetPuzzleTutorialFix(
     ? null
     : {
         cellIndex: wrongShip,
-        message: { headline, detail: turnToWaterDetail },
+        mark: null,
+        message: { headline, detail: removeShipDetail },
       };
 }
 
@@ -360,6 +412,11 @@ function isStepDone(
       (cellIndex) => marks[cellIndex] === goal.targetMark,
     )
   );
+}
+
+/** 切り替えは、海を付ける操作を伝える手順から見せる。 */
+export function showsFleetPuzzleTutorialMarkToggle(stepIndex: number): boolean {
+  return stepIndex >= markToggleStepIndex;
 }
 
 /** 数字を押す操作を伝えた手順からは、数字の合ったどの行・列も押せる。違反が残る間は、直すマスを先に押させる。 */
@@ -398,13 +455,15 @@ function acceptsStroke(
   return changedCells.every(
     (cellIndex) =>
       accepted.includes(cellIndex) &&
-      // 船を置く手順では、見えている海からなぞって、置いていない所を海にさせない。
-      !(
-        goal.targetMark === "ship" &&
-        before[cellIndex] === null &&
-        after[cellIndex] === "water"
-      ),
+      (fix !== null || isPlaceable(goal.placeableMarks, after[cellIndex])),
   );
+}
+
+function isPlaceable(
+  placeableMarks: readonly FleetPuzzlePlacedMark[],
+  mark: FleetPuzzleMark = null,
+): boolean {
+  return mark === null || placeableMarks.includes(mark);
 }
 
 function acceptsAction(
@@ -424,31 +483,11 @@ function hasViolation(marks: FleetPuzzleMarks): boolean {
   ).some((found) => found.length > 0);
 }
 
-/** 1マスを押して船にしただけなら、本番と同じく、続けて押して海へ進める途中かもしれない。 */
-function isPressedShip(
-  action: FleetPuzzleTutorialAction,
-  marks: FleetPuzzleMarks,
-): boolean {
-  if (action.type !== "stroke") {
-    return false;
-  }
-  const { cellIndices, firstNeighborIndex } = action.stroke;
-  return firstNeighborIndex === null && marks[cellIndices[0] ?? 0] === "ship";
-}
-
 function performFleetPuzzleTutorialAction(
   { step }: FleetPuzzleTutorialSituation,
   marks: FleetPuzzleMarks,
   action: FleetPuzzleTutorialAction,
 ): { state: FleetPuzzleMarks; outcome: TutorialMoveOutcome } {
-  if (action.type === "confirm-clear") {
-    return {
-      state: marks,
-      outcome: isFleetPuzzleSolved(fleetPuzzleTutorialBoard, marks)
-        ? "solved"
-        : "ignored",
-    };
-  }
   const next = applyAction(marks, action);
   if (
     next === marks ||
@@ -457,10 +496,7 @@ function performFleetPuzzleTutorialAction(
     return { state: marks, outcome: "ignored" };
   }
   if (isFleetPuzzleSolved(fleetPuzzleTutorialBoard, next)) {
-    return {
-      state: next,
-      outcome: isPressedShip(action, next) ? "continued" : "solved",
-    };
+    return { state: next, outcome: "solved" };
   }
   if (hasViolation(next)) {
     return { state: next, outcome: "violated" };
@@ -495,28 +531,6 @@ export function findFleetPuzzleTutorialCuedLine(
     : null;
 }
 
-/** 船を置く手順で、押しすぎて海にしたマス。 */
-export function findFleetPuzzleTutorialCorrection(
-  step: FleetPuzzleTutorialStep | null,
-  marks: FleetPuzzleMarks,
-): FleetPuzzleTutorialHint | null {
-  if (step?.goal.type !== "decide-cells" || step.goal.targetMark !== "ship") {
-    return null;
-  }
-  const cellIndex = step.goal.targetCellIndices.find(
-    (target) => marks[target] === "water",
-  );
-  return cellIndex === undefined
-    ? null
-    : {
-        cellIndex,
-        message: {
-          headline: "船のマスが海に変わりました",
-          detail: "このマスをあと2回押すと船に戻ります",
-        },
-      };
-}
-
 /** 手順で次に押すマス。 */
 export function listFleetPuzzleTutorialStepCells(
   step: FleetPuzzleTutorialStep | null,
@@ -542,9 +556,10 @@ export function findFleetPuzzleTutorialHint(
   if (wrongShip !== null) {
     return {
       cellIndex: wrongShip,
+      mark: null,
       message: {
         headline: "このマスに船は隠れていません",
-        detail: turnToWaterDetail,
+        detail: removeShipDetail,
       },
     };
   }
@@ -555,26 +570,17 @@ export function findFleetPuzzleTutorialHint(
     )
     .map((cellIndex) => ({
       cellIndex,
+      mark: "ship" as const,
       message: {
         headline: "ここに船が隠れています",
-        detail: "このマスを押すと船になります",
+        detail: turnToShipDetail,
       },
     }));
-  const next = [...guidedShips, ...remainingShips].find(
-    ({ cellIndex }) => marks[cellIndex] !== "ship",
+  return (
+    [...guidedShips, ...remainingShips].find(
+      ({ cellIndex }) => marks[cellIndex] !== "ship",
+    ) ?? null
   );
-  if (next === undefined) {
-    return null;
-  }
-  return marks[next.cellIndex] === "water"
-    ? {
-        ...next,
-        message: {
-          ...next.message,
-          detail: "このマスをあと2回押すと船になります",
-        },
-      }
-    : next;
 }
 
 const initialMarks = createInitialFleetPuzzleMarks(fleetPuzzleTutorialBoard);
@@ -614,7 +620,8 @@ export const fleetPuzzleTutorial: Tutorial<
   steps,
   freePlay: {
     headline: "残りの船も見つけてみましょう",
-    detail: "見つけた船には一覧で印が付きます",
+    detail:
+      "海の印は付けなくてもクリアできます\n見つけた船には一覧で印が付きます",
   },
   completion: {
     home: {

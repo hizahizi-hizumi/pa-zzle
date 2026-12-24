@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { flushSync } from "react-dom";
 import type { FleetPuzzleDifficulty } from "@/games/fleet-puzzle/difficulty";
 import {
   createFleetPuzzleLineOperation,
@@ -7,7 +6,6 @@ import {
   createFleetPuzzleStrokeOperation,
   type FleetPuzzleOperation,
 } from "@/games/fleet-puzzle/play/operation";
-import { SETTLE_DELAY_MS } from "@/games/fleet-puzzle/play/settle-delay";
 import type { FleetPuzzleShipDecision } from "@/games/fleet-puzzle/play/ship-decision";
 import { useShipDecision } from "@/games/fleet-puzzle/play/use-ship-decision";
 import type {
@@ -20,6 +18,7 @@ import type {
   FleetPuzzleBoard,
   FleetPuzzleLine,
   FleetPuzzleMarks,
+  FleetPuzzlePlacedMark,
 } from "@/games/fleet-puzzle/puzzle/board";
 import {
   type FleetPuzzleStroke,
@@ -33,7 +32,6 @@ import {
 import {
   canRestartFleetPuzzleSession,
   canUndoFleetPuzzleSession,
-  confirmFleetPuzzleSessionClear,
   createFleetPuzzleSession,
   type FleetPuzzleSession,
   type FleetPuzzleSessionResult,
@@ -96,16 +94,21 @@ export type FleetPuzzlePlay = GamePlay<
     board: FleetPuzzleBoard;
     /** 指を離す前の操作も塗った盤面。 */
     marks: FleetPuzzleMarks;
-    /** 違反・数字の比べ・見つけた船の知らせに使う盤面。 */
-    settledMarks: FleetPuzzleMarks;
+    /** 指を離した操作までの盤面。違反・数字の比べ・見つけた船の知らせに使う。 */
+    committedMarks: FleetPuzzleMarks;
+    /** 押すと置く物。 */
+    selectedMark: FleetPuzzlePlacedMark;
     operation: FleetPuzzleOperation | null;
     shipDecision: FleetPuzzleShipDecision | null;
     retractedShipCount: number;
+    selectMark: (mark: FleetPuzzlePlacedMark) => void;
     traceStroke: (stroke: FleetPuzzleStroke) => void;
     endStroke: () => void;
     cancelStroke: () => void;
     pressLine: (line: FleetPuzzleLine) => void;
   };
+
+const INITIAL_SELECTED_MARK: FleetPuzzlePlacedMark = "ship";
 
 type FleetPuzzlePlayState = {
   problemIdentity: FleetPuzzleProblemIdentity;
@@ -114,8 +117,6 @@ type FleetPuzzlePlayState = {
   progress: GameProgress;
   /** 指を離すまでのなぞり。離したときに session の1手にする。 */
   stroke: FleetPuzzleStroke | null;
-  /** 1マスだけ押して置いたばかりの船。海へ進める途中かもしれないので、まだ知らせとクリアに数えない。 */
-  unsettledCellIndex: number | null;
   operation: FleetPuzzleOperation | null;
 };
 
@@ -129,7 +130,6 @@ function createPlayState(
     session: createFleetPuzzleSession(problem, startedAt),
     progress: "playing",
     stroke: null,
-    unsettledCellIndex: null,
     operation: null,
   };
 }
@@ -157,44 +157,11 @@ function getShownMarks({
       );
 }
 
-function getSettledMarks({
-  session,
-  unsettledCellIndex,
-}: Pick<
-  FleetPuzzlePlayState,
-  "session" | "unsettledCellIndex"
->): FleetPuzzleMarks {
-  return unsettledCellIndex === null
-    ? session.puzzleState
-    : session.puzzleState.with(unsettledCellIndex, null);
-}
-
-/** 置いたばかりの船を、海へ進める途中ではなかったものとして確定する。 */
-function settle(state: FleetPuzzlePlayState): FleetPuzzlePlayState {
-  return state.unsettledCellIndex === null
-    ? state
-    : applyPlaySession(
-        { ...state, unsettledCellIndex: null },
-        confirmFleetPuzzleSessionClear(state.session),
-      );
-}
-
-/** 置いたばかりの船のマスに指を置いている間は、海へ進める途中なので確定しない。 */
-function settleUnlessPressing(
-  state: FleetPuzzlePlayState,
-): FleetPuzzlePlayState {
-  return state.stroke === null ? settle(state) : state;
-}
-
 function traceStroke(
-  current: FleetPuzzlePlayState,
+  state: FleetPuzzlePlayState,
   stroke: FleetPuzzleStroke,
   operationId: number,
 ): FleetPuzzlePlayState {
-  const state =
-    current.unsettledCellIndex === stroke.cellIndices[0]
-      ? current
-      : settle(current);
   if (state.progress !== "playing") {
     return state;
   }
@@ -240,27 +207,14 @@ function endStroke(
         },
       ) ?? state.operation,
   };
-  if (nextSession === session) {
-    return next;
-  }
-
-  const [startIndex = null] = stroke.cellIndices;
-  const pressedShip =
-    stroke.firstNeighborIndex === null &&
-    startIndex !== null &&
-    nextSession.puzzleState[startIndex] === "ship";
-  return applyPlaySession(
-    { ...next, unsettledCellIndex: pressedShip ? startIndex : null },
-    nextSession,
-  );
+  return applyPlaySession(next, nextSession);
 }
 
 function pressLine(
-  current: FleetPuzzlePlayState,
+  state: FleetPuzzlePlayState,
   line: FleetPuzzleLine,
   operationId: number,
 ): FleetPuzzlePlayState {
-  const state = settle(current);
   if (state.progress !== "playing") {
     return state;
   }
@@ -290,7 +244,6 @@ function replaceSession(
     : {
         ...next,
         stroke: null,
-        unsettledCellIndex: null,
         operation: null,
       };
 }
@@ -331,53 +284,13 @@ export function useFleetPuzzlePlay(
     () => savePlayState("fleet-puzzle", playProblemId, play, playStateCodec),
     [playProblemId, play],
   );
-  const {
-    session,
-    progress,
-    problemIdentity,
-    workload,
-    stroke,
-    unsettledCellIndex,
-  } = play;
-  // クリアが決まると解けた時刻に戻るので、決まるのを待つ間も解けた時刻で止めておく。
-  const elapsedMs = useSessionElapsedMs(
-    confirmFleetPuzzleSessionClear(session),
-  );
+  const { session, progress, problemIdentity, workload, stroke } = play;
+  const elapsedMs = useSessionElapsedMs(session);
   const nextOperationId = useRef(getNextOperationId(play.operation));
 
-  const settling = unsettledCellIndex !== null && stroke === null;
-  // 待つ間に別のマスを押して待つ相手が替わったら、待ち直す。
-  // biome-ignore lint/correctness/useExhaustiveDependencies: 上の理由で `unsettledCellIndex` を足す。
-  useEffect(() => {
-    if (!settling) {
-      return;
-    }
-    function settleNow() {
-      setPlay(settleUnlessPressing);
-    }
-    // 画面を離れる前にクリアを記録に残せるよう、描画と記録の保存まで済ませる。
-    function settleBeforeLeaving() {
-      flushSync(settleNow);
-    }
-    let timer = window.setTimeout(settleNow, SETTLE_DELAY_MS);
-    // 待ったと盤面を戻すは指を離したときに効くので、押した時点で待ち直し、クリアが先に決まらないようにする。
-    function waitAgain() {
-      window.clearTimeout(timer);
-      timer = window.setTimeout(settleNow, SETTLE_DELAY_MS);
-    }
-    window.addEventListener("pointerdown", waitAgain);
-    window.addEventListener("pagehide", settleBeforeLeaving);
-    // popstate では、ルーターが先に画面を替えて、確定したクリアを残せないことがある。Navigation API があれば、画面が替わる前に受ける。
-    const leaving = window.navigation ?? window;
-    const leavingEventType = window.navigation ? "navigate" : "popstate";
-    leaving.addEventListener(leavingEventType, settleBeforeLeaving, true);
-    return () => {
-      window.clearTimeout(timer);
-      window.removeEventListener("pointerdown", waitAgain);
-      window.removeEventListener("pagehide", settleBeforeLeaving);
-      leaving.removeEventListener(leavingEventType, settleBeforeLeaving, true);
-    };
-  }, [settling, unsettledCellIndex]);
+  const [selectedMark, setSelectedMark] = useState<FleetPuzzlePlacedMark>(
+    INITIAL_SELECTED_MARK,
+  );
 
   const handleTraceStroke = useCallback((nextStroke: FleetPuzzleStroke) => {
     const operationId = nextOperationId.current++;
@@ -402,16 +315,13 @@ export function useFleetPuzzlePlay(
   }, []);
 
   const undo = useCallback(() => {
-    const operatedAt = Date.now();
     setPlay((current) =>
-      replaceSession(
-        current,
-        undoFleetPuzzleSession(current.session, operatedAt),
-      ),
+      replaceSession(current, undoFleetPuzzleSession(current.session)),
     );
   }, []);
 
   const restart = useCallback(() => {
+    setSelectedMark(INITIAL_SELECTED_MARK);
     setPlay((current) =>
       replaceSession(current, restartFleetPuzzleSession(current.session)),
     );
@@ -419,18 +329,19 @@ export function useFleetPuzzlePlay(
 
   const replay = useCallback(() => {
     const startedAt = Date.now();
+    setSelectedMark(INITIAL_SELECTED_MARK);
     setPlay((current) => ({
       ...startPlaySession(
         current,
         createFleetPuzzleSession(current.session.problem, startedAt),
       ),
       stroke: null,
-      unsettledCellIndex: null,
       operation: null,
     }));
   }, []);
 
   const startNewProblem = useCallback(() => {
+    setSelectedMark(INITIAL_SELECTED_MARK);
     setPlay(
       createPlayState(
         selectProblem(difficulty, createProblemId(problemIdentity)),
@@ -448,14 +359,9 @@ export function useFleetPuzzlePlay(
     [session, stroke],
   );
 
-  const settledMarks = useMemo(
-    () => getSettledMarks({ session, unsettledCellIndex }),
-    [session, unsettledCellIndex],
-  );
-
   const shipDecision = useShipDecision({
     board: session.problem.board,
-    settledMarks,
+    committedMarks: session.puzzleState,
     operation: play.operation,
     playing: progress === "playing",
     round: `${session.startedAt}:${session.restartCount}`,
@@ -480,12 +386,14 @@ export function useFleetPuzzlePlay(
     result,
     board: session.problem.board,
     marks,
-    settledMarks,
+    committedMarks: session.puzzleState,
+    selectedMark,
     operation: play.operation,
     shipDecision,
     retractedShipCount: getFleetPuzzleSessionRetractedShipCount(session),
     canUndo: canUndoFleetPuzzleSession(session),
     canRestart: canRestartFleetPuzzleSession(session),
+    selectMark: setSelectedMark,
     traceStroke: handleTraceStroke,
     endStroke: handleEndStroke,
     cancelStroke,

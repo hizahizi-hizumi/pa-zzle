@@ -14,7 +14,7 @@ function hasSameInput(left: ShipDecisionInput, right: ShipDecisionInput) {
     left.round === right.round &&
     left.playing === right.playing &&
     left.operation?.id === right.operation?.id &&
-    hasSameFleetPuzzleMarks(left.settledMarks, right.settledMarks)
+    hasSameFleetPuzzleMarks(left.committedMarks, right.committedMarks)
   );
 }
 

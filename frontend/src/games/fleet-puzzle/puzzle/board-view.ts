@@ -65,18 +65,18 @@ export type FleetPuzzleBoardView = {
 };
 
 /**
- * 海へ進める途中で通る船に知らせを反応させないため、知らせは `settledMarks` から、置いてある物は `marks` から読む。
+ * なぞっている途中の船に知らせを反応させないため、置いてある物は `marks` から、知らせは指を離した操作までの `committedMarks` から読む。
  * 見つけた船は、隣に船を置いても、それが知らせに数えられるまでは形を変えず、置いた船ともつなげない。
  */
 export function createFleetPuzzleBoardView(
   board: FleetPuzzleBoard,
   marks: FleetPuzzleMarks,
-  settledMarks: FleetPuzzleMarks = marks,
+  committedMarks: FleetPuzzleMarks = marks,
 ): FleetPuzzleBoardView {
   const { size } = board;
-  const impliedWater = readFleetPuzzleImpliedWater(board, settledMarks);
+  const impliedWater = readFleetPuzzleImpliedWater(board, committedMarks);
   const foundCells = new Set(
-    listFleetPuzzleFoundShips(board, settledMarks)
+    listFleetPuzzleFoundShips(board, committedMarks)
       // なぞりで消しかけている船は、残ったマスを見つけた船として見せない。
       .filter((ship) => ship.every((cellIndex) => marks[cellIndex] === "ship"))
       .flat(),
@@ -92,12 +92,12 @@ export function createFleetPuzzleBoardView(
       return mark ?? (impliedWater[cellIndex] === "water" ? "water" : null);
     }),
   );
-  const violations = findFleetPuzzleRuleViolations(board, settledMarks);
+  const violations = findFleetPuzzleRuleViolations(board, committedMarks);
   const misplacedCells = new Set(
     [...violations.touchingPairs, ...violations.overlongRuns]
       .flat()
       .flatMap((cellIndex) =>
-        listFleetPuzzleConnectedShipCells(size, settledMarks, cellIndex),
+        listFleetPuzzleConnectedShipCells(size, committedMarks, cellIndex),
       ),
   );
   const surplusCells = new Set(violations.surplusShips.flat());
@@ -146,7 +146,7 @@ export function createFleetPuzzleBoardView(
       };
     }),
     lines: listFleetPuzzleLines(size).map(function createLineView(line) {
-      const state = getFleetPuzzleClueState(board, settledMarks, line);
+      const state = getFleetPuzzleClueState(board, committedMarks, line);
       return {
         line,
         clue: getFleetPuzzleLineClue(board, line),
@@ -158,7 +158,7 @@ export function createFleetPuzzleBoardView(
           ),
       };
     }),
-    fleet: countFleetPuzzleFleet(board, settledMarks).map((count) => ({
+    fleet: countFleetPuzzleFleet(board, committedMarks).map((count) => ({
       ...count,
       violated:
         surplusLengths.has(count.length) ||

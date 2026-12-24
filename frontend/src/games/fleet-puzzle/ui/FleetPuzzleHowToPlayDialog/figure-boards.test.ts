@@ -6,11 +6,9 @@ import {
   findFleetPuzzleRuleViolations,
   isFleetPuzzleSolved,
 } from "@/games/fleet-puzzle/puzzle/rules";
-import { getNextFleetPuzzleMark } from "@/games/fleet-puzzle/puzzle/transitions";
 import { fleetPuzzleTutorialBoard } from "@/games/fleet-puzzle/tutorial/tutorial";
 import {
   clueExamples,
-  cycleMarks,
   goalBoard,
   lineExamples,
   parseFleetPuzzleFigure,
@@ -76,13 +74,5 @@ describe("例の対", () => {
     });
 
     expect(clues[0]).toEqual(clues[1]);
-  });
-});
-
-describe("cycleMarks", () => {
-  test("本番で押すたびに変わる順と一致すること", () => {
-    const next = cycleMarks.slice(0, -1).map(getNextFleetPuzzleMark);
-
-    expect(next).toEqual(cycleMarks.slice(1));
   });
 });

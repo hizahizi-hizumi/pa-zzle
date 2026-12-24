@@ -38,35 +38,23 @@ export type FleetPuzzleRetractionCountFigure = {
 
 const pressWord = "押す";
 
-function repeat(
-  session: FleetPuzzleSession,
-  count: number,
-  apply: (current: FleetPuzzleSession) => FleetPuzzleSession,
-): FleetPuzzleSession {
-  return Array.from({ length: count }).reduce<FleetPuzzleSession>(
-    (current) => apply(current),
-    session,
-  );
-}
-
 function applyMove(
   session: FleetPuzzleSession,
   move: FleetPuzzleRetractionCountMove,
 ): FleetPuzzleSession {
   switch (move.type) {
     case "press":
-      return repeat(session, move.count ?? 1, (current) =>
-        paintFleetPuzzleSessionStroke(
-          current,
-          createFleetPuzzlePress(move.cellIndex),
-          0,
-        ),
+      return paintFleetPuzzleSessionStroke(
+        session,
+        createFleetPuzzlePress(move.cellIndex, move.mark ?? "ship"),
+        0,
       );
     case "press-line":
       return fillFleetPuzzleSessionLineWater(session, move.line);
     case "undo":
-      return repeat(session, move.count, (current) =>
-        undoFleetPuzzleSession(current, 0),
+      return Array.from({ length: move.count }).reduce<FleetPuzzleSession>(
+        (current) => undoFleetPuzzleSession(current),
+        session,
       );
     case "restart":
       return restartFleetPuzzleSession(session);
@@ -76,9 +64,7 @@ function applyMove(
 function describeMove(move: FleetPuzzleRetractionCountMove): string {
   switch (move.type) {
     case "press":
-      return move.count === undefined || move.count === 1
-        ? pressWord
-        : `${pressWord}/${move.count}回`;
+      return pressWord;
     case "press-line":
       return `数字を/${pressWord}`;
     case "undo":

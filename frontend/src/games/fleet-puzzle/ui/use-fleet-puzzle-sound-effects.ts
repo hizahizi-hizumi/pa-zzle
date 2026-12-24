@@ -104,10 +104,6 @@ function playOperationSound(operation: FleetPuzzleOperation) {
   }
 }
 
-function keepsOwnSound({ type }: FleetPuzzleOperation): boolean {
-  return type === "line-rejected" || type === "given-pressed";
-}
-
 /** 同時に何隻決まっても1回だけ、いちばん長い船の高さで鳴らす。 */
 function playShipDecidedSound({ ships }: FleetPuzzleShipDecision) {
   const longestLength = Math.max(...ships.map(({ length }) => length));
@@ -127,19 +123,11 @@ export function useFleetPuzzleSoundEffects(
 ) {
   usePrepareSoundEffects(fleetPuzzleSounds);
   useOperationSound(operation, function playUnlessShipDecided(current) {
-    if (shipDecision?.operationId !== current.id || keepsOwnSound(current)) {
+    if (shipDecision?.operationId !== current.id) {
       playOperationSound(current);
     }
   });
-  useOperationSound(shipDecision, function playUnlessRefused(current) {
-    const refused =
-      operation !== null &&
-      operation.id === current.operationId &&
-      keepsOwnSound(operation);
-    if (!refused) {
-      playShipDecidedSound(current);
-    }
-  });
+  useOperationSound(shipDecision, playShipDecidedSound);
   useClearSound(
     progress,
     function playClearSound() {

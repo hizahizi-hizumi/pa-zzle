@@ -89,7 +89,7 @@ export function GoalPlayback() {
   );
   const shipDecision = useShipDecision({
     board: goalFigure.board,
-    settledMarks: marks,
+    committedMarks: marks,
     operation,
     playing: !completed,
     round: replayCount,
