@@ -1,5 +1,6 @@
 import { ArrowUpRight, ChevronDown } from "lucide-react";
 import { useState } from "react";
+import { Link } from "react-router";
 import type { GameCatalogEntry } from "@/app/game-integration/game-catalog-entry";
 import { GameNameplate } from "@/components/GameNameplate";
 import { getGameResultStyle } from "@/components/game-result-style";
@@ -7,7 +8,6 @@ import { Button } from "@/components/ui/button";
 import type { CollectionGame } from "@/features/collection/collection";
 import { ZukanPieceSwatch } from "@/features/zukan/ui/ZukanPieceSwatch";
 import { gameResultLevelsAscending } from "@/games/result";
-import { Link } from "@/router";
 import { WallLabel } from "@/views/PlayRecordsView/WallLabel";
 
 const levels = [...gameResultLevelsAscending].reverse();
