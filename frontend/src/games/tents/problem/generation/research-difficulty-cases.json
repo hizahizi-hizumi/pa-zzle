@@ -1,0 +1,3457 @@
+{
+  "about": "導入調査の調査コード tents_difficulty.py の移植の期待値（tents_difficulty.expected.json）の全問。rows は答えのテントまで書いた盤面、solutionCount・nodeCount は読みを使わない数え上げの答えの数（2で打ち切り）と局面の数、level は案I の分類（どのレベルにも当たらない問題は null）、stalls は手詰まりの記録（読み:未定のマス:決まったマス:組を使ったか:合わせるテントの数）。読みで解けない問題には features と stalls が無く、残った未定のマスの数だけを持つ。",
+  "cases": [
+    {
+      "source": "generated 900000",
+      "rows": ["..A...", "A.T.TA", "T.....", ".T....", ".A....", "...AT."],
+      "solutionCount": 1,
+      "nodeCount": 7,
+      "level": null,
+      "features": {
+        "deepestReading": null,
+        "needsPairing": false,
+        "hasUniquePairing": true,
+        "stallCount": 0,
+        "pairingStallCount": 0,
+        "combiningStallCount": 0,
+        "matchedTentCount": 0,
+        "basicRoundCount": 4,
+        "entryRatio": 0.4667,
+        "treesideCellCount": 15
+      },
+      "stalls": []
+    },
+    {
+      "source": "generated 900001",
+      "rows": [
+        "AT.....",
+        "..TA...",
+        ".....TA",
+        "...AT..",
+        "....TA.",
+        ".......",
+        "TATA..."
+      ],
+      "solutionCount": 1,
+      "nodeCount": 9,
+      "level": null,
+      "features": {
+        "deepestReading": null,
+        "needsPairing": false,
+        "hasUniquePairing": true,
+        "stallCount": 0,
+        "pairingStallCount": 0,
+        "combiningStallCount": 0,
+        "matchedTentCount": 0,
+        "basicRoundCount": 3,
+        "entryRatio": 0.6471,
+        "treesideCellCount": 17
+      },
+      "stalls": []
+    },
+    {
+      "source": "generated 900002",
+      "rows": [
+        "..TA....",
+        ".A......",
+        "TT...TA.",
+        "A..A....",
+        "T..T..TA",
+        "A.......",
+        ".TATA...",
+        ".....TA."
+      ],
+      "solutionCount": 2,
+      "nodeCount": 25,
+      "level": null,
+      "undecidedCellCount": 4
+    },
+    {
+      "source": "generated 900003",
+      "rows": [
+        ".TA.A...A",
+        "....T...T",
+        "T.ATATA.T",
+        "A...T...A",
+        ".........",
+        "..T......",
+        "..A......",
+        "T.....T..",
+        "A...ATA.."
+      ],
+      "solutionCount": 1,
+      "nodeCount": 26,
+      "level": null,
+      "features": {
+        "deepestReading": null,
+        "needsPairing": false,
+        "hasUniquePairing": true,
+        "stallCount": 0,
+        "pairingStallCount": 0,
+        "combiningStallCount": 0,
+        "matchedTentCount": 0,
+        "basicRoundCount": 3,
+        "entryRatio": 0.6774,
+        "treesideCellCount": 31
+      },
+      "stalls": []
+    },
+    {
+      "source": "generated 900004",
+      "rows": [
+        "...ATA...A",
+        "A....T...T",
+        "T.........",
+        "...A...ATT",
+        "...T.....A",
+        ".TA.TTA...",
+        "....A.T...",
+        ".TA...A...",
+        "T..T...T..",
+        "A..A...A.."
+      ],
+      "solutionCount": 1,
+      "nodeCount": 32,
+      "level": null,
+      "features": {
+        "deepestReading": null,
+        "needsPairing": false,
+        "hasUniquePairing": true,
+        "stallCount": 0,
+        "pairingStallCount": 0,
+        "combiningStallCount": 0,
+        "matchedTentCount": 0,
+        "basicRoundCount": 4,
+        "entryRatio": 0.5122,
+        "treesideCellCount": 41
+      },
+      "stalls": []
+    },
+    {
+      "source": "generated 900005",
+      "rows": ["TA..TA", "....T.", "....A.", "TA....", ".T..AT", ".A...."],
+      "solutionCount": 1,
+      "nodeCount": 7,
+      "level": null,
+      "features": {
+        "deepestReading": null,
+        "needsPairing": false,
+        "hasUniquePairing": true,
+        "stallCount": 0,
+        "pairingStallCount": 0,
+        "combiningStallCount": 0,
+        "matchedTentCount": 0,
+        "basicRoundCount": 2,
+        "entryRatio": 0.9333,
+        "treesideCellCount": 15
+      },
+      "stalls": []
+    },
+    {
+      "source": "generated 900006",
+      "rows": [
+        ".....A.",
+        ".A.ATT.",
+        ".T...AT",
+        ".......",
+        "......A",
+        "TTA.T.T",
+        "A...ATA"
+      ],
+      "solutionCount": 1,
+      "nodeCount": 10,
+      "level": null,
+      "features": {
+        "deepestReading": "next-step",
+        "needsPairing": false,
+        "hasUniquePairing": true,
+        "stallCount": 1,
+        "pairingStallCount": 0,
+        "combiningStallCount": 0,
+        "matchedTentCount": 2,
+        "basicRoundCount": 3,
+        "entryRatio": 0.0909,
+        "treesideCellCount": 22
+      },
+      "stalls": ["next-step:20:6:-:2"]
+    },
+    {
+      "source": "generated 900007",
+      "rows": [
+        "........",
+        ".AT..TA.",
+        "...A...T",
+        "...T.T.A",
+        "AT...A..",
+        "..TA...T",
+        "T..T.ATA",
+        "A..A...."
+      ],
+      "solutionCount": 1,
+      "nodeCount": 30,
+      "level": null,
+      "features": {
+        "deepestReading": "next-step",
+        "needsPairing": false,
+        "hasUniquePairing": true,
+        "stallCount": 1,
+        "pairingStallCount": 0,
+        "combiningStallCount": 0,
+        "matchedTentCount": 1,
+        "basicRoundCount": 4,
+        "entryRatio": 0.2727,
+        "treesideCellCount": 33
+      },
+      "stalls": ["next-step:24:8:-:1"]
+    },
+    {
+      "source": "generated 900008",
+      "rows": [
+        ".AT.....A",
+        "........T",
+        ".A.T.T.TA",
+        ".T.A.A...",
+        ".......T.",
+        "TTA....A.",
+        "A...TA...",
+        "T..AT.T..",
+        "A.....ATA"
+      ],
+      "solutionCount": 1,
+      "nodeCount": 50,
+      "level": null,
+      "features": {
+        "deepestReading": null,
+        "needsPairing": false,
+        "hasUniquePairing": true,
+        "stallCount": 0,
+        "pairingStallCount": 0,
+        "combiningStallCount": 0,
+        "matchedTentCount": 0,
+        "basicRoundCount": 4,
+        "entryRatio": 0.2973,
+        "treesideCellCount": 37
+      },
+      "stalls": []
+    },
+    {
+      "source": "generated 900009",
+      "rows": [
+        "AT.A...T.A",
+        "..TT.T.A.T",
+        "..A..A.T..",
+        ".......ATA",
+        ".ATTA.....",
+        "..........",
+        "......TA..",
+        "TA...A.T..",
+        "..T..T.ATA",
+        "ATA..AT..."
+      ],
+      "solutionCount": 2,
+      "nodeCount": 34,
+      "level": null,
+      "undecidedCellCount": 4
+    },
+    {
+      "source": "generated 900010",
+      "rows": [".AT..A", "...A.T", "..TT..", "..ATA.", ".....T", "..TA.A"],
+      "solutionCount": 1,
+      "nodeCount": 11,
+      "level": null,
+      "features": {
+        "deepestReading": null,
+        "needsPairing": false,
+        "hasUniquePairing": true,
+        "stallCount": 0,
+        "pairingStallCount": 0,
+        "combiningStallCount": 0,
+        "matchedTentCount": 0,
+        "basicRoundCount": 4,
+        "entryRatio": 0.3333,
+        "treesideCellCount": 18
+      },
+      "stalls": []
+    },
+    {
+      "source": "generated 900011",
+      "rows": [
+        "...A...",
+        ".ATT.TA",
+        "...A..T",
+        ".ATTT.A",
+        "T...A..",
+        "ATA....",
+        "....AT."
+      ],
+      "solutionCount": 1,
+      "nodeCount": 15,
+      "level": null,
+      "features": {
+        "deepestReading": null,
+        "needsPairing": false,
+        "hasUniquePairing": true,
+        "stallCount": 0,
+        "pairingStallCount": 0,
+        "combiningStallCount": 0,
+        "matchedTentCount": 0,
+        "basicRoundCount": 5,
+        "entryRatio": 0.1667,
+        "treesideCellCount": 24
+      },
+      "stalls": []
+    },
+    {
+      "source": "generated 900012",
+      "rows": [
+        "ATAT..AT",
+        "T..TA...",
+        "A.A..TA.",
+        "..TT....",
+        ".ATA....",
+        ".....TA.",
+        "........",
+        ".ATATTA."
+      ],
+      "solutionCount": 1,
+      "nodeCount": 13,
+      "level": null,
+      "features": {
+        "deepestReading": null,
+        "needsPairing": false,
+        "hasUniquePairing": true,
+        "stallCount": 0,
+        "pairingStallCount": 0,
+        "combiningStallCount": 0,
+        "matchedTentCount": 0,
+        "basicRoundCount": 3,
+        "entryRatio": 0.6207,
+        "treesideCellCount": 29
+      },
+      "stalls": []
+    },
+    {
+      "source": "generated 900013",
+      "rows": [
+        "..A...A..",
+        "ATTTA.T..",
+        "..A...ATA",
+        "T.T.....T",
+        "A.....A..",
+        ".T.TA.T.A",
+        ".A......T",
+        "...ATT.T.",
+        "TA...A.A."
+      ],
+      "solutionCount": 1,
+      "nodeCount": 22,
+      "level": null,
+      "features": {
+        "deepestReading": "next-step",
+        "needsPairing": false,
+        "hasUniquePairing": true,
+        "stallCount": 1,
+        "pairingStallCount": 0,
+        "combiningStallCount": 0,
+        "matchedTentCount": 3,
+        "basicRoundCount": 5,
+        "entryRatio": 0.0698,
+        "treesideCellCount": 43
+      },
+      "stalls": ["next-step:40:7:-:3"]
+    },
+    {
+      "source": "generated 900014",
+      "rows": [
+        "...TA.A.TA",
+        ".TA...T...",
+        "A.....AT..",
+        "TT.AT...A.",
+        ".A......T.",
+        "...A...A.A",
+        "...T..TT.T",
+        ".A....A.TA",
+        "TTT..T...T",
+        "A.A..ATA.A"
+      ],
+      "solutionCount": 2,
+      "nodeCount": 80,
+      "level": null,
+      "undecidedCellCount": 4
+    },
+    {
+      "source": "generated 900015",
+      "rows": ["..TA..", "A..T..", "T..A..", ".A..TA", ".TTA..", ".AT.TA"],
+      "solutionCount": 1,
+      "nodeCount": 8,
+      "level": null,
+      "features": {
+        "deepestReading": null,
+        "needsPairing": false,
+        "hasUniquePairing": true,
+        "stallCount": 0,
+        "pairingStallCount": 0,
+        "combiningStallCount": 0,
+        "matchedTentCount": 0,
+        "basicRoundCount": 3,
+        "entryRatio": 0.3684,
+        "treesideCellCount": 19
+      },
+      "stalls": []
+    },
+    {
+      "source": "generated 900016",
+      "rows": [
+        ".A.AT.A",
+        ".T..T.T",
+        "..ATA.T",
+        "AT..T.A",
+        "T.ATA..",
+        "A......",
+        "....TA."
+      ],
+      "solutionCount": 1,
+      "nodeCount": 10,
+      "level": null,
+      "features": {
+        "deepestReading": null,
+        "needsPairing": false,
+        "hasUniquePairing": true,
+        "stallCount": 0,
+        "pairingStallCount": 0,
+        "combiningStallCount": 0,
+        "matchedTentCount": 0,
+        "basicRoundCount": 3,
+        "entryRatio": 0.36,
+        "treesideCellCount": 25
+      },
+      "stalls": []
+    },
+    {
+      "source": "generated 900017",
+      "rows": [
+        "A.AT.ATA",
+        "T....T.T",
+        "ATAT...A",
+        "....AT..",
+        "TA....A.",
+        "......T.",
+        ".TTA.AT.",
+        ".A....TA"
+      ],
+      "solutionCount": 2,
+      "nodeCount": 26,
+      "level": null,
+      "undecidedCellCount": 4
+    },
+    {
+      "source": "generated 900018",
+      "rows": [
+        "......A.A",
+        "TA.TA.T.T",
+        ".T...TTA.",
+        ".A.A.A...",
+        "...T..TA.",
+        "A....AT..",
+        "T.TA...TA",
+        "A.T.T.T..",
+        "T.A.A.ATA"
+      ],
+      "solutionCount": 1,
+      "nodeCount": 49,
+      "level": null,
+      "features": {
+        "deepestReading": "next-step",
+        "needsPairing": false,
+        "hasUniquePairing": true,
+        "stallCount": 1,
+        "pairingStallCount": 0,
+        "combiningStallCount": 0,
+        "matchedTentCount": 1,
+        "basicRoundCount": 5,
+        "entryRatio": 0.0,
+        "treesideCellCount": 43
+      },
+      "stalls": ["next-step:43:17:-:1"]
+    },
+    {
+      "source": "generated 900019",
+      "rows": [
+        ".ATA.T...A",
+        ".T.T.A.ATT",
+        ".A...T..TA",
+        "...ATA.AT.",
+        ".A........",
+        ".T.AT.AT.A",
+        ".AT......T",
+        "....A..ATA",
+        "T...T.TT..",
+        "A.TA..ATA."
+      ],
+      "solutionCount": 1,
+      "nodeCount": 32,
+      "level": null,
+      "features": {
+        "deepestReading": "pairing",
+        "needsPairing": false,
+        "hasUniquePairing": true,
+        "stallCount": 1,
+        "pairingStallCount": 1,
+        "combiningStallCount": 0,
+        "matchedTentCount": 1,
+        "basicRoundCount": 11,
+        "entryRatio": 0.1481,
+        "treesideCellCount": 54
+      },
+      "stalls": ["pairing:41:2:pairing:1"]
+    },
+    {
+      "source": "generated 900020",
+      "rows": ["TA..TA", "......", "....T.", "..T.A.", "..A.T.", "....A."],
+      "solutionCount": 1,
+      "nodeCount": 7,
+      "level": null,
+      "features": {
+        "deepestReading": null,
+        "needsPairing": false,
+        "hasUniquePairing": true,
+        "stallCount": 0,
+        "pairingStallCount": 0,
+        "combiningStallCount": 0,
+        "matchedTentCount": 0,
+        "basicRoundCount": 2,
+        "entryRatio": 0.6667,
+        "treesideCellCount": 15
+      },
+      "stalls": []
+    },
+    {
+      "source": "generated 900021",
+      "rows": [
+        "...AT.A",
+        ".AT...T",
+        ".....A.",
+        "....TT.",
+        "A...A..",
+        "T......",
+        ".TA...."
+      ],
+      "solutionCount": 2,
+      "nodeCount": 20,
+      "level": null,
+      "undecidedCellCount": 4
+    },
+    {
+      "source": "generated 900022",
+      "rows": [
+        "........",
+        ".TA..T..",
+        "A....A..",
+        "T...T..A",
+        "A...A..T",
+        "T.....AT",
+        "ATA.....",
+        "T...AT.."
+      ],
+      "solutionCount": 1,
+      "nodeCount": 12,
+      "level": null,
+      "features": {
+        "deepestReading": null,
+        "needsPairing": false,
+        "hasUniquePairing": true,
+        "stallCount": 0,
+        "pairingStallCount": 0,
+        "combiningStallCount": 0,
+        "matchedTentCount": 0,
+        "basicRoundCount": 4,
+        "entryRatio": 0.3462,
+        "treesideCellCount": 26
+      },
+      "stalls": []
+    },
+    {
+      "source": "generated 900023",
+      "rows": [
+        "TA.......",
+        "......ATT",
+        "AT......A",
+        "..A.TA...",
+        "..T...T..",
+        "TA....A..",
+        "......T..",
+        "ATATA.A..",
+        "T........"
+      ],
+      "solutionCount": 1,
+      "nodeCount": 19,
+      "level": null,
+      "features": {
+        "deepestReading": null,
+        "needsPairing": false,
+        "hasUniquePairing": true,
+        "stallCount": 0,
+        "pairingStallCount": 0,
+        "combiningStallCount": 0,
+        "matchedTentCount": 0,
+        "basicRoundCount": 5,
+        "entryRatio": 0.5556,
+        "treesideCellCount": 36
+      },
+      "stalls": []
+    },
+    {
+      "source": "generated 900024",
+      "rows": [
+        "..A.......",
+        "T.T..AT...",
+        "A.T.....A.",
+        "..ATA.T.T.",
+        "..T...ATA.",
+        "..A.......",
+        "A........A",
+        "T.TA..TA.T",
+        "A.........",
+        "T..TA....."
+      ],
+      "solutionCount": 1,
+      "nodeCount": 30,
+      "level": null,
+      "features": {
+        "deepestReading": null,
+        "needsPairing": false,
+        "hasUniquePairing": true,
+        "stallCount": 0,
+        "pairingStallCount": 0,
+        "combiningStallCount": 0,
+        "matchedTentCount": 0,
+        "basicRoundCount": 6,
+        "entryRatio": 0.275,
+        "treesideCellCount": 40
+      },
+      "stalls": []
+    },
+    {
+      "source": "generated 900025",
+      "rows": ["TA....", ".T..AT", ".A....", "..TATA", "....T.", "....A."],
+      "solutionCount": 1,
+      "nodeCount": 8,
+      "level": null,
+      "features": {
+        "deepestReading": null,
+        "needsPairing": false,
+        "hasUniquePairing": true,
+        "stallCount": 0,
+        "pairingStallCount": 0,
+        "combiningStallCount": 0,
+        "matchedTentCount": 0,
+        "basicRoundCount": 3,
+        "entryRatio": 0.4375,
+        "treesideCellCount": 16
+      },
+      "stalls": []
+    },
+    {
+      "source": "generated 900026",
+      "rows": [
+        "..TATA.",
+        "TA.T...",
+        "...A...",
+        ".....A.",
+        "..A..T.",
+        "T.T..AT",
+        "ATA...."
+      ],
+      "solutionCount": 1,
+      "nodeCount": 13,
+      "level": null,
+      "features": {
+        "deepestReading": null,
+        "needsPairing": false,
+        "hasUniquePairing": true,
+        "stallCount": 0,
+        "pairingStallCount": 0,
+        "combiningStallCount": 0,
+        "matchedTentCount": 0,
+        "basicRoundCount": 4,
+        "entryRatio": 0.35,
+        "treesideCellCount": 20
+      },
+      "stalls": []
+    },
+    {
+      "source": "generated 900027",
+      "rows": [
+        "A...AT..",
+        "T......T",
+        ".......A",
+        ".ATA....",
+        "...T....",
+        "..A...A.",
+        "T.T.ATT.",
+        "ATA...AT"
+      ],
+      "solutionCount": 1,
+      "nodeCount": 20,
+      "level": null,
+      "features": {
+        "deepestReading": null,
+        "needsPairing": false,
+        "hasUniquePairing": true,
+        "stallCount": 0,
+        "pairingStallCount": 0,
+        "combiningStallCount": 0,
+        "matchedTentCount": 0,
+        "basicRoundCount": 4,
+        "entryRatio": 0.4074,
+        "treesideCellCount": 27
+      },
+      "stalls": []
+    },
+    {
+      "source": "generated 900028",
+      "rows": [
+        "TATA.....",
+        ".....ATAT",
+        ".....T...",
+        "A....A...",
+        "T.TA..TTA",
+        "A.....A..",
+        "T........",
+        "AT.A...TA",
+        "...T.AT.."
+      ],
+      "solutionCount": 1,
+      "nodeCount": 29,
+      "level": null,
+      "features": {
+        "deepestReading": "next-step",
+        "needsPairing": false,
+        "hasUniquePairing": true,
+        "stallCount": 1,
+        "pairingStallCount": 0,
+        "combiningStallCount": 0,
+        "matchedTentCount": 2,
+        "basicRoundCount": 4,
+        "entryRatio": 0.3889,
+        "treesideCellCount": 36
+      },
+      "stalls": ["next-step:22:8:-:2"]
+    },
+    {
+      "source": "generated 900029",
+      "rows": [
+        "..ATATATA.",
+        "..T..T....",
+        "ATAT.A....",
+        ".......A..",
+        ".......TTA",
+        "ATTA..AT..",
+        "T.........",
+        "A.T..ATA..",
+        "..A..T.TT.",
+        ".....A..A."
+      ],
+      "solutionCount": 2,
+      "nodeCount": 20,
+      "level": null,
+      "undecidedCellCount": 11
+    },
+    {
+      "source": "generated 900030",
+      "rows": ["..ATA.", "T...T.", "A.....", "..A...", "T.T.AT", "ATA..."],
+      "solutionCount": 2,
+      "nodeCount": 14,
+      "level": null,
+      "undecidedCellCount": 4
+    },
+    {
+      "source": "generated 900031",
+      "rows": [
+        "..TA...",
+        "TA.T..A",
+        "...A..T",
+        ".......",
+        "..ATATA",
+        "..T.T.T",
+        "ATA...A"
+      ],
+      "solutionCount": 1,
+      "nodeCount": 15,
+      "level": null,
+      "features": {
+        "deepestReading": null,
+        "needsPairing": false,
+        "hasUniquePairing": true,
+        "stallCount": 0,
+        "pairingStallCount": 0,
+        "combiningStallCount": 0,
+        "matchedTentCount": 0,
+        "basicRoundCount": 3,
+        "entryRatio": 0.4348,
+        "treesideCellCount": 23
+      },
+      "stalls": []
+    },
+    {
+      "source": "generated 900032",
+      "rows": [
+        "..ATA...",
+        "..T.TTA.",
+        "ATATA...",
+        "T.......",
+        "ATA..T.A",
+        ".....A.T",
+        ".ATAT..A",
+        ".......T"
+      ],
+      "solutionCount": 1,
+      "nodeCount": 10,
+      "level": null,
+      "features": {
+        "deepestReading": null,
+        "needsPairing": false,
+        "hasUniquePairing": false,
+        "stallCount": 0,
+        "pairingStallCount": 0,
+        "combiningStallCount": 0,
+        "matchedTentCount": 0,
+        "basicRoundCount": 5,
+        "entryRatio": 0.4667,
+        "treesideCellCount": 30
+      },
+      "stalls": []
+    },
+    {
+      "source": "generated 900033",
+      "rows": [
+        "AT...ATA.",
+        "T.A..T.T.",
+        "A.T..ATA.",
+        "........T",
+        ".TATA.ATA",
+        "......T..",
+        ".A....A..",
+        "TT.T..T..",
+        "A..A..A.."
+      ],
+      "solutionCount": 2,
+      "nodeCount": 33,
+      "level": null,
+      "undecidedCellCount": 4
+    },
+    {
+      "source": "generated 900034",
+      "rows": [
+        "A.......A.",
+        "T..ATA..T.",
+        "T..T.T..A.",
+        "A..ATA..T.",
+        "T....T.TA.",
+        "A.A..A....",
+        "T.T....ATA",
+        "ATA...T..T",
+        "T...ATA.TA",
+        "A........."
+      ],
+      "solutionCount": 1,
+      "nodeCount": 16,
+      "level": null,
+      "features": {
+        "deepestReading": "pairing",
+        "needsPairing": false,
+        "hasUniquePairing": false,
+        "stallCount": 1,
+        "pairingStallCount": 1,
+        "combiningStallCount": 0,
+        "matchedTentCount": 1,
+        "basicRoundCount": 6,
+        "entryRatio": 0.2222,
+        "treesideCellCount": 45
+      },
+      "stalls": ["pairing:33:1:pairing:1"]
+    },
+    {
+      "source": "generated 900035",
+      "rows": [".A....", ".T..A.", "AT..T.", "..ATAT", "T..T..", "A..ATA"],
+      "solutionCount": 1,
+      "nodeCount": 11,
+      "level": null,
+      "features": {
+        "deepestReading": "pairing",
+        "needsPairing": true,
+        "hasUniquePairing": true,
+        "stallCount": 1,
+        "pairingStallCount": 1,
+        "combiningStallCount": 0,
+        "matchedTentCount": 1,
+        "basicRoundCount": 3,
+        "entryRatio": 0.5263,
+        "treesideCellCount": 19
+      },
+      "stalls": ["pairing:4:2:pairing:1"]
+    },
+    {
+      "source": "generated 900036",
+      "rows": [
+        "A..A.A.",
+        "T..T.T.",
+        "..TATA.",
+        ".ATT..T",
+        "...A..A",
+        "A....T.",
+        "T.AT.A."
+      ],
+      "solutionCount": 1,
+      "nodeCount": 21,
+      "level": "1",
+      "features": {
+        "deepestReading": "pairing",
+        "needsPairing": true,
+        "hasUniquePairing": true,
+        "stallCount": 2,
+        "pairingStallCount": 2,
+        "combiningStallCount": 0,
+        "matchedTentCount": 1,
+        "basicRoundCount": 7,
+        "entryRatio": 0.3704,
+        "treesideCellCount": 27
+      },
+      "stalls": ["pairing:17:1:pairing:1", "pairing:4:2:pairing:1"]
+    },
+    {
+      "source": "generated 900037",
+      "rows": [
+        "ATATAT..",
+        ".T..T.A.",
+        ".A..A.T.",
+        "........",
+        "..A...TA",
+        "A.T..A.T",
+        "TT.ATT.A",
+        ".A...AT."
+      ],
+      "solutionCount": 1,
+      "nodeCount": 42,
+      "level": null,
+      "features": {
+        "deepestReading": "next-step",
+        "needsPairing": false,
+        "hasUniquePairing": true,
+        "stallCount": 1,
+        "pairingStallCount": 0,
+        "combiningStallCount": 0,
+        "matchedTentCount": 2,
+        "basicRoundCount": 4,
+        "entryRatio": 0.0312,
+        "treesideCellCount": 32
+      },
+      "stalls": ["next-step:31:7:-:2"]
+    },
+    {
+      "source": "generated 900038",
+      "rows": [
+        "...A.T..A",
+        ".ATT.A..T",
+        ".......TA",
+        "..ATATA.T",
+        "A.T...T.A",
+        "T.A.TTA..",
+        "AT..A.T..",
+        "......A.T",
+        "TATA....A"
+      ],
+      "solutionCount": 1,
+      "nodeCount": 33,
+      "level": null,
+      "features": {
+        "deepestReading": null,
+        "needsPairing": false,
+        "hasUniquePairing": true,
+        "stallCount": 0,
+        "pairingStallCount": 0,
+        "combiningStallCount": 0,
+        "matchedTentCount": 0,
+        "basicRoundCount": 5,
+        "entryRatio": 0.2558,
+        "treesideCellCount": 43
+      },
+      "stalls": []
+    },
+    {
+      "source": "generated 900039",
+      "rows": [
+        ".ATATATA.A",
+        ".T.......T",
+        ".A..ATA..A",
+        ".T..T....T",
+        ".AT.A..A.A",
+        ".T..T..T.T",
+        ".A...ATATA",
+        ".T.AT....T",
+        ".A....T..T",
+        "....ATA..A"
+      ],
+      "solutionCount": 1,
+      "nodeCount": 15,
+      "level": null,
+      "features": {
+        "deepestReading": "pairing",
+        "needsPairing": false,
+        "hasUniquePairing": true,
+        "stallCount": 1,
+        "pairingStallCount": 1,
+        "combiningStallCount": 0,
+        "matchedTentCount": 1,
+        "basicRoundCount": 3,
+        "entryRatio": 0.82,
+        "treesideCellCount": 50
+      },
+      "stalls": ["pairing:6:2:pairing:1"]
+    },
+    {
+      "source": "generated 900040",
+      "rows": ["..TA..", "......", "..A.A.", "ATT.T.", "....T.", "....A."],
+      "solutionCount": 1,
+      "nodeCount": 7,
+      "level": null,
+      "features": {
+        "deepestReading": null,
+        "needsPairing": false,
+        "hasUniquePairing": true,
+        "stallCount": 0,
+        "pairingStallCount": 0,
+        "combiningStallCount": 0,
+        "matchedTentCount": 0,
+        "basicRoundCount": 2,
+        "entryRatio": 0.8571,
+        "treesideCellCount": 14
+      },
+      "stalls": []
+    },
+    {
+      "source": "generated 900041",
+      "rows": [
+        "A......",
+        "TT...AT",
+        ".A.A...",
+        "...T...",
+        "..AT...",
+        "......A",
+        "..TA..T"
+      ],
+      "solutionCount": 2,
+      "nodeCount": 16,
+      "level": null,
+      "undecidedCellCount": 4
+    },
+    {
+      "source": "generated 900042",
+      "rows": [
+        "......T.",
+        "TA....A.",
+        "...A....",
+        ".A.T.T.A",
+        ".T...A.T",
+        "AT.....T",
+        "....TA.A",
+        "...AT..."
+      ],
+      "solutionCount": 2,
+      "nodeCount": 11,
+      "level": null,
+      "undecidedCellCount": 4
+    },
+    {
+      "source": "generated 900043",
+      "rows": [
+        "...TA...A",
+        ".A......T",
+        "TTT.A....",
+        "A.A.T..AT",
+        "....T....",
+        "....A..TA",
+        ".T.......",
+        ".A..A...A",
+        "....T...T"
+      ],
+      "solutionCount": 1,
+      "nodeCount": 26,
+      "level": null,
+      "features": {
+        "deepestReading": "next-step",
+        "needsPairing": false,
+        "hasUniquePairing": true,
+        "stallCount": 1,
+        "pairingStallCount": 0,
+        "combiningStallCount": 0,
+        "matchedTentCount": 2,
+        "basicRoundCount": 5,
+        "entryRatio": 0.6176,
+        "treesideCellCount": 34
+      },
+      "stalls": ["next-step:6:3:-:2"]
+    },
+    {
+      "source": "generated 900044",
+      "rows": [
+        "...T.TA...",
+        "AT.A.....A",
+        ".....AT..T",
+        "AT....TTA.",
+        "......A...",
+        "AT.......T",
+        "...A.A...A",
+        "A..T.T....",
+        "T.....A..A",
+        "......T..T"
+      ],
+      "solutionCount": 1,
+      "nodeCount": 12,
+      "level": null,
+      "features": {
+        "deepestReading": null,
+        "needsPairing": false,
+        "hasUniquePairing": true,
+        "stallCount": 0,
+        "pairingStallCount": 0,
+        "combiningStallCount": 0,
+        "matchedTentCount": 0,
+        "basicRoundCount": 3,
+        "entryRatio": 0.4186,
+        "treesideCellCount": 43
+      },
+      "stalls": []
+    },
+    {
+      "source": "generated 900045",
+      "rows": ["......", ".A..AT", ".T....", "T.A..A", "A.T..T", "....AT"],
+      "solutionCount": 1,
+      "nodeCount": 7,
+      "level": null,
+      "features": {
+        "deepestReading": null,
+        "needsPairing": false,
+        "hasUniquePairing": true,
+        "stallCount": 0,
+        "pairingStallCount": 0,
+        "combiningStallCount": 0,
+        "matchedTentCount": 0,
+        "basicRoundCount": 3,
+        "entryRatio": 0.6,
+        "treesideCellCount": 15
+      },
+      "stalls": []
+    },
+    {
+      "source": "generated 900046",
+      "rows": [
+        ".A.T.T.",
+        ".T.A.A.",
+        "......T",
+        "A..TA.A",
+        "TT.....",
+        ".A.A.A.",
+        "...T.T."
+      ],
+      "solutionCount": 2,
+      "nodeCount": 12,
+      "level": null,
+      "undecidedCellCount": 4
+    },
+    {
+      "source": "generated 900047",
+      "rows": [
+        "......TA",
+        "TA...T..",
+        ".....ATA",
+        ".TA.....",
+        "T.....TA",
+        "A.AT.A..",
+        ".....T.A",
+        "..AT...T"
+      ],
+      "solutionCount": 1,
+      "nodeCount": 12,
+      "level": null,
+      "features": {
+        "deepestReading": null,
+        "needsPairing": false,
+        "hasUniquePairing": true,
+        "stallCount": 0,
+        "pairingStallCount": 0,
+        "combiningStallCount": 0,
+        "matchedTentCount": 0,
+        "basicRoundCount": 3,
+        "entryRatio": 0.6667,
+        "treesideCellCount": 30
+      },
+      "stalls": []
+    },
+    {
+      "source": "generated 900048",
+      "rows": [
+        "T........",
+        "A.A..TA..",
+        "..T......",
+        "ATTA.AT.T",
+        "........A",
+        "A.AT.....",
+        "T..TA.AT.",
+        "TA.......",
+        "....AT.AT"
+      ],
+      "solutionCount": 1,
+      "nodeCount": 41,
+      "level": null,
+      "features": {
+        "deepestReading": "adjacent-line-count",
+        "needsPairing": false,
+        "hasUniquePairing": true,
+        "stallCount": 3,
+        "pairingStallCount": 1,
+        "combiningStallCount": 1,
+        "matchedTentCount": 2,
+        "basicRoundCount": 9,
+        "entryRatio": 0.1842,
+        "treesideCellCount": 38
+      },
+      "stalls": [
+        "next-step:29:4:-:1",
+        "next-step:24:2:-:1",
+        "adjacent-line-count:21:3:pairing:2"
+      ]
+    },
+    {
+      "source": "generated 900049",
+      "rows": [
+        "....A.AT..",
+        ".TA.T.....",
+        "AT..TA.A.T",
+        "..T....T.A",
+        "..A.......",
+        "A..TTA....",
+        "T..A....A.",
+        ".A......TT",
+        ".T...AT..A",
+        "AT.AT..AT."
+      ],
+      "solutionCount": 2,
+      "nodeCount": 137,
+      "level": null,
+      "undecidedCellCount": 4
+    },
+    {
+      "source": "generated 900050",
+      "rows": ["A.TA.A", "T....T", "..TA..", "TA....", "T.....", "A.AT.."],
+      "solutionCount": 1,
+      "nodeCount": 16,
+      "level": null,
+      "features": {
+        "deepestReading": null,
+        "needsPairing": false,
+        "hasUniquePairing": true,
+        "stallCount": 0,
+        "pairingStallCount": 0,
+        "combiningStallCount": 0,
+        "matchedTentCount": 0,
+        "basicRoundCount": 4,
+        "entryRatio": 0.3333,
+        "treesideCellCount": 18
+      },
+      "stalls": []
+    },
+    {
+      "source": "generated 900051",
+      "rows": [
+        "TA.TA..",
+        ".......",
+        ".A...AT",
+        "TTTA...",
+        "A....TA",
+        "...AT..",
+        "AT...TA"
+      ],
+      "solutionCount": 2,
+      "nodeCount": 13,
+      "level": null,
+      "undecidedCellCount": 4
+    },
+    {
+      "source": "generated 900052",
+      "rows": [
+        "A.TA.ATA",
+        "T....T..",
+        "TTA..T.A",
+        "A....A.T",
+        "........",
+        "..AT....",
+        "AT...A.A",
+        "..AT.T.T"
+      ],
+      "solutionCount": 1,
+      "nodeCount": 9,
+      "level": null,
+      "features": {
+        "deepestReading": null,
+        "needsPairing": false,
+        "hasUniquePairing": true,
+        "stallCount": 0,
+        "pairingStallCount": 0,
+        "combiningStallCount": 0,
+        "matchedTentCount": 0,
+        "basicRoundCount": 2,
+        "entryRatio": 0.7097,
+        "treesideCellCount": 31
+      },
+      "stalls": []
+    },
+    {
+      "source": "generated 900053",
+      "rows": [
+        "A.AT..A..",
+        "T.....T..",
+        ".TTA.ATTA",
+        ".A.......",
+        "..TA..T.A",
+        "A...T.A.T",
+        "T...A....",
+        "T.A..T..T",
+        "A.T..A..A"
+      ],
+      "solutionCount": 2,
+      "nodeCount": 49,
+      "level": null,
+      "undecidedCellCount": 8
+    },
+    {
+      "source": "generated 900054",
+      "rows": [
+        "T..TA.AT..",
+        "A.A....TA.",
+        "..T.A.T...",
+        "AT..T.A...",
+        "...AT..TA.",
+        "AT........",
+        "..TA.A.T.T",
+        ".AT..T.A.A",
+        "...A..T...",
+        ".ATT..A.AT"
+      ],
+      "solutionCount": 2,
+      "nodeCount": 39,
+      "level": null,
+      "undecidedCellCount": 4
+    },
+    {
+      "source": "generated 900055",
+      "rows": ["A.....", "T.A..A", "..T..T", ".ATTA.", "...T.T", "TA.A.A"],
+      "solutionCount": 1,
+      "nodeCount": 8,
+      "level": null,
+      "features": {
+        "deepestReading": null,
+        "needsPairing": false,
+        "hasUniquePairing": true,
+        "stallCount": 0,
+        "pairingStallCount": 0,
+        "combiningStallCount": 0,
+        "matchedTentCount": 0,
+        "basicRoundCount": 2,
+        "entryRatio": 0.7059,
+        "treesideCellCount": 17
+      },
+      "stalls": []
+    },
+    {
+      "source": "generated 900056",
+      "rows": [
+        ".A.A.TA",
+        ".T.T...",
+        "A.A.AT.",
+        "T.TT...",
+        "...A..A",
+        ".A...TT",
+        ".TTA.A."
+      ],
+      "solutionCount": 2,
+      "nodeCount": 11,
+      "level": null,
+      "undecidedCellCount": 4
+    },
+    {
+      "source": "generated 900057",
+      "rows": [
+        "....ATTA",
+        "A.AT....",
+        "T...TA.A",
+        ".A.AT..T",
+        ".T...AT.",
+        "..T...TA",
+        "A.A.A...",
+        "T...T.TA"
+      ],
+      "solutionCount": 1,
+      "nodeCount": 17,
+      "level": null,
+      "features": {
+        "deepestReading": null,
+        "needsPairing": false,
+        "hasUniquePairing": true,
+        "stallCount": 0,
+        "pairingStallCount": 0,
+        "combiningStallCount": 0,
+        "matchedTentCount": 0,
+        "basicRoundCount": 7,
+        "entryRatio": 0.0882,
+        "treesideCellCount": 34
+      },
+      "stalls": []
+    },
+    {
+      "source": "generated 900058",
+      "rows": [
+        ".TA...TA.",
+        "AT..AT...",
+        ".TA.....A",
+        "AT.TA.A.T",
+        "..AT..T..",
+        "T..TA...A",
+        "A.AT.TA.T",
+        "....AT...",
+        ".AT....AT"
+      ],
+      "solutionCount": 1,
+      "nodeCount": 21,
+      "level": null,
+      "features": {
+        "deepestReading": null,
+        "needsPairing": false,
+        "hasUniquePairing": true,
+        "stallCount": 0,
+        "pairingStallCount": 0,
+        "combiningStallCount": 0,
+        "matchedTentCount": 0,
+        "basicRoundCount": 9,
+        "entryRatio": 0.1778,
+        "treesideCellCount": 45
+      },
+      "stalls": []
+    },
+    {
+      "source": "generated 900059",
+      "rows": [
+        "..TA.TA..T",
+        ".AT......A",
+        "..TA.ATT..",
+        ".AT....A.A",
+        "...A.AT..T",
+        "ATTT...ATT",
+        "..A.AT...A",
+        "AT.....AT.",
+        "..T.T.....",
+        "ATA.A.TA.."
+      ],
+      "solutionCount": 1,
+      "nodeCount": 21,
+      "level": null,
+      "features": {
+        "deepestReading": null,
+        "needsPairing": false,
+        "hasUniquePairing": true,
+        "stallCount": 0,
+        "pairingStallCount": 0,
+        "combiningStallCount": 0,
+        "matchedTentCount": 0,
+        "basicRoundCount": 8,
+        "entryRatio": 0.2963,
+        "treesideCellCount": 54
+      },
+      "stalls": []
+    },
+    {
+      "source": "classified 50221744072",
+      "rows": [
+        "AT....A",
+        "..TA..T",
+        "AT..TA.",
+        "..AT...",
+        "AT..T.T",
+        "..T.A.A",
+        "ATA...."
+      ],
+      "solutionCount": 1,
+      "nodeCount": 26,
+      "level": "1",
+      "features": {
+        "deepestReading": "pairing",
+        "needsPairing": true,
+        "hasUniquePairing": true,
+        "stallCount": 1,
+        "pairingStallCount": 1,
+        "combiningStallCount": 0,
+        "matchedTentCount": 1,
+        "basicRoundCount": 6,
+        "entryRatio": 0.3462,
+        "treesideCellCount": 26
+      },
+      "stalls": ["pairing:10:1:pairing:1"]
+    },
+    {
+      "source": "classified 50150056070",
+      "rows": [
+        ".......",
+        ".A.AT.A",
+        ".T....T",
+        ".TTATA.",
+        ".A.....",
+        ".......",
+        "....TA."
+      ],
+      "solutionCount": 1,
+      "nodeCount": 14,
+      "level": "1",
+      "features": {
+        "deepestReading": "pairing",
+        "needsPairing": true,
+        "hasUniquePairing": true,
+        "stallCount": 1,
+        "pairingStallCount": 1,
+        "combiningStallCount": 0,
+        "matchedTentCount": 1,
+        "basicRoundCount": 5,
+        "entryRatio": 0.5789,
+        "treesideCellCount": 19
+      },
+      "stalls": ["pairing:7:1:pairing:1"]
+    },
+    {
+      "source": "classified 50202391071",
+      "rows": [
+        "ATATA..",
+        "....TTA",
+        ".......",
+        "TA..TA.",
+        "...A...",
+        "T..T..T",
+        "A.TA..A"
+      ],
+      "solutionCount": 1,
+      "nodeCount": 16,
+      "level": "1",
+      "features": {
+        "deepestReading": "pairing",
+        "needsPairing": true,
+        "hasUniquePairing": true,
+        "stallCount": 1,
+        "pairingStallCount": 1,
+        "combiningStallCount": 0,
+        "matchedTentCount": 1,
+        "basicRoundCount": 7,
+        "entryRatio": 0.28,
+        "treesideCellCount": 25
+      },
+      "stalls": ["pairing:7:1:pairing:1"]
+    },
+    {
+      "source": "classified 50176075061",
+      "rows": [".....A", ".AT..T", ".T.A..", ".A.T..", "....TA", "..TA.."],
+      "solutionCount": 1,
+      "nodeCount": 14,
+      "level": "1",
+      "features": {
+        "deepestReading": "pairing",
+        "needsPairing": true,
+        "hasUniquePairing": true,
+        "stallCount": 1,
+        "pairingStallCount": 1,
+        "combiningStallCount": 0,
+        "matchedTentCount": 1,
+        "basicRoundCount": 5,
+        "entryRatio": 0.4444,
+        "treesideCellCount": 18
+      },
+      "stalls": ["pairing:8:1:pairing:1"]
+    },
+    {
+      "source": "classified 50221586061",
+      "rows": ["AT.T..", "...A..", "T...TA", "ATA...", ".....T", ".ATATA"],
+      "solutionCount": 1,
+      "nodeCount": 15,
+      "level": "1",
+      "features": {
+        "deepestReading": "pairing",
+        "needsPairing": true,
+        "hasUniquePairing": true,
+        "stallCount": 1,
+        "pairingStallCount": 1,
+        "combiningStallCount": 0,
+        "matchedTentCount": 1,
+        "basicRoundCount": 5,
+        "entryRatio": 0.45,
+        "treesideCellCount": 20
+      },
+      "stalls": ["pairing:9:1:pairing:1"]
+    },
+    {
+      "source": "classified 50223598070",
+      "rows": [
+        "A.ATT.A",
+        "T.T.A.T",
+        "..A..T.",
+        "AT...A.",
+        "T.T....",
+        "A.A.ATA",
+        "......T"
+      ],
+      "solutionCount": 1,
+      "nodeCount": 17,
+      "level": "1",
+      "features": {
+        "deepestReading": "pairing",
+        "needsPairing": true,
+        "hasUniquePairing": true,
+        "stallCount": 1,
+        "pairingStallCount": 1,
+        "combiningStallCount": 0,
+        "matchedTentCount": 1,
+        "basicRoundCount": 4,
+        "entryRatio": 0.4583,
+        "treesideCellCount": 24
+      },
+      "stalls": ["pairing:12:1:pairing:1"]
+    },
+    {
+      "source": "classified 50151724080",
+      "rows": [
+        "TA....AT",
+        "..TA....",
+        "........",
+        "..TA....",
+        ".A......",
+        ".T.TA.TA",
+        "T.......",
+        "ATA..TA."
+      ],
+      "solutionCount": 1,
+      "nodeCount": 39,
+      "level": "2",
+      "features": {
+        "deepestReading": "next-step",
+        "needsPairing": true,
+        "hasUniquePairing": true,
+        "stallCount": 2,
+        "pairingStallCount": 1,
+        "combiningStallCount": 0,
+        "matchedTentCount": 1,
+        "basicRoundCount": 5,
+        "entryRatio": 0.2222,
+        "treesideCellCount": 27
+      },
+      "stalls": ["next-step:21:7:-:1", "pairing:10:1:pairing:1"]
+    },
+    {
+      "source": "classified 80151097081",
+      "rows": [
+        "A....ATA",
+        "T......T",
+        "..TA....",
+        ".T.....A",
+        ".A.....T",
+        "..T..ATA",
+        "..A....T",
+        ".....TA."
+      ],
+      "solutionCount": 1,
+      "nodeCount": 19,
+      "level": "2",
+      "features": {
+        "deepestReading": "next-step",
+        "needsPairing": true,
+        "hasUniquePairing": true,
+        "stallCount": 2,
+        "pairingStallCount": 1,
+        "combiningStallCount": 0,
+        "matchedTentCount": 1,
+        "basicRoundCount": 6,
+        "entryRatio": 0.2692,
+        "treesideCellCount": 26
+      },
+      "stalls": ["pairing:17:1:pairing:1", "next-step:16:3:-:1"]
+    },
+    {
+      "source": "classified 50150023082",
+      "rows": [
+        "TA..AT.T",
+        "..T..T.A",
+        "..A..A..",
+        "........",
+        "TA...T..",
+        ".....A..",
+        "AT......",
+        "..AT..AT"
+      ],
+      "solutionCount": 1,
+      "nodeCount": 33,
+      "level": "2",
+      "features": {
+        "deepestReading": "next-step",
+        "needsPairing": true,
+        "hasUniquePairing": true,
+        "stallCount": 2,
+        "pairingStallCount": 1,
+        "combiningStallCount": 0,
+        "matchedTentCount": 1,
+        "basicRoundCount": 7,
+        "entryRatio": 0.3214,
+        "treesideCellCount": 28
+      },
+      "stalls": ["pairing:13:1:pairing:1", "next-step:12:1:-:1"]
+    },
+    {
+      "source": "classified 80227356080",
+      "rows": [
+        "...ATA.A",
+        "...T...T",
+        ".ATAT...",
+        "..T...AT",
+        "..A.....",
+        "AT.TA.TA",
+        "..T.....",
+        "ATA.ATTA"
+      ],
+      "solutionCount": 1,
+      "nodeCount": 22,
+      "level": "2",
+      "features": {
+        "deepestReading": "next-step",
+        "needsPairing": true,
+        "hasUniquePairing": true,
+        "stallCount": 2,
+        "pairingStallCount": 1,
+        "combiningStallCount": 0,
+        "matchedTentCount": 1,
+        "basicRoundCount": 4,
+        "entryRatio": 0.5,
+        "treesideCellCount": 32
+      },
+      "stalls": ["next-step:14:4:-:1", "pairing:8:2:pairing:1"]
+    },
+    {
+      "source": "classified 70177187080",
+      "rows": [
+        "..T.TATA",
+        "..A.....",
+        ".....TA.",
+        "A.TA....",
+        "T.....T.",
+        "......A.",
+        "TTA...T.",
+        "A...ATA."
+      ],
+      "solutionCount": 1,
+      "nodeCount": 20,
+      "level": "2",
+      "features": {
+        "deepestReading": "next-step",
+        "needsPairing": true,
+        "hasUniquePairing": true,
+        "stallCount": 2,
+        "pairingStallCount": 1,
+        "combiningStallCount": 0,
+        "matchedTentCount": 2,
+        "basicRoundCount": 7,
+        "entryRatio": 0.2667,
+        "treesideCellCount": 30
+      },
+      "stalls": ["next-step:12:2:-:2", "pairing:8:1:pairing:1"]
+    },
+    {
+      "source": "classified 50177978072",
+      "rows": [
+        "AT.A..A",
+        "...T..T",
+        "..A..T.",
+        "A.T..A.",
+        "TT.T...",
+        ".A.A.T.",
+        ".....A."
+      ],
+      "solutionCount": 1,
+      "nodeCount": 20,
+      "level": "2",
+      "features": {
+        "deepestReading": "next-step",
+        "needsPairing": true,
+        "hasUniquePairing": true,
+        "stallCount": 2,
+        "pairingStallCount": 1,
+        "combiningStallCount": 0,
+        "matchedTentCount": 1,
+        "basicRoundCount": 5,
+        "entryRatio": 0.44,
+        "treesideCellCount": 25
+      },
+      "stalls": ["next-step:11:3:-:1", "pairing:8:1:pairing:1"]
+    },
+    {
+      "source": "classified 50151632092",
+      "rows": [
+        "..A......",
+        "..T..A.TA",
+        ".TTA.T...",
+        ".A.......",
+        "T.T......",
+        "A.A.....T",
+        "........A",
+        "A..T.T...",
+        "T..A.A.AT"
+      ],
+      "solutionCount": 1,
+      "nodeCount": 38,
+      "level": "3",
+      "features": {
+        "deepestReading": "line-count",
+        "needsPairing": true,
+        "hasUniquePairing": true,
+        "stallCount": 4,
+        "pairingStallCount": 2,
+        "combiningStallCount": 1,
+        "matchedTentCount": 2,
+        "basicRoundCount": 8,
+        "entryRatio": 0.2353,
+        "treesideCellCount": 34
+      },
+      "stalls": [
+        "next-step:26:4:-:2",
+        "pairing:18:1:pairing:1",
+        "next-step:17:1:-:1",
+        "line-count:15:2:pairing:2"
+      ]
+    },
+    {
+      "source": "classified 70157947090",
+      "rows": [
+        "T..ATAT..",
+        "A......AT",
+        "..A...T..",
+        "..T...A..",
+        "A..AT..TA",
+        "T....T...",
+        ".....A...",
+        ".T....T..",
+        ".A....A.."
+      ],
+      "solutionCount": 1,
+      "nodeCount": 37,
+      "level": "3",
+      "features": {
+        "deepestReading": "line-count",
+        "needsPairing": true,
+        "hasUniquePairing": true,
+        "stallCount": 4,
+        "pairingStallCount": 2,
+        "combiningStallCount": 1,
+        "matchedTentCount": 2,
+        "basicRoundCount": 8,
+        "entryRatio": 0.3158,
+        "treesideCellCount": 38
+      },
+      "stalls": [
+        "pairing:22:1:pairing:1",
+        "next-step:21:5:-:1",
+        "next-step:12:1:-:1",
+        "line-count:11:2:pairing:2"
+      ]
+    },
+    {
+      "source": "classified 70182519090",
+      "rows": [
+        "....T.T..",
+        "AT..A.A..",
+        "....T..TA",
+        "A...A....",
+        "T.A......",
+        "..T.TA.AT",
+        "..AT.....",
+        "T..T.A..A",
+        "A..A.T..T"
+      ],
+      "solutionCount": 1,
+      "nodeCount": 36,
+      "level": "3",
+      "features": {
+        "deepestReading": "line-count",
+        "needsPairing": true,
+        "hasUniquePairing": true,
+        "stallCount": 3,
+        "pairingStallCount": 2,
+        "combiningStallCount": 1,
+        "matchedTentCount": 2,
+        "basicRoundCount": 7,
+        "entryRatio": 0.2,
+        "treesideCellCount": 40
+      },
+      "stalls": [
+        "pairing:15:1:pairing:1",
+        "line-count:14:2:pairing:2",
+        "next-step:12:2:-:2"
+      ]
+    },
+    {
+      "source": "classified 50200771090",
+      "rows": [
+        "A........",
+        "T.AT...TA",
+        ".....TA.T",
+        "A.......A",
+        "TTA.A.A.T",
+        "....T.T.A",
+        ".ATA.T...",
+        "T..T.A..T",
+        "A..AT...A"
+      ],
+      "solutionCount": 1,
+      "nodeCount": 76,
+      "level": "3",
+      "features": {
+        "deepestReading": "line-count",
+        "needsPairing": true,
+        "hasUniquePairing": true,
+        "stallCount": 4,
+        "pairingStallCount": 3,
+        "combiningStallCount": 1,
+        "matchedTentCount": 2,
+        "basicRoundCount": 7,
+        "entryRatio": 0.1136,
+        "treesideCellCount": 44
+      },
+      "stalls": [
+        "pairing:23:1:pairing:1",
+        "pairing:18:1:pairing:1",
+        "next-step:17:1:-:2",
+        "line-count:16:3:pairing:2"
+      ]
+    },
+    {
+      "source": "classified 80156932082",
+      "rows": [
+        ".A.AT...",
+        ".T......",
+        ".TA..A..",
+        ".....TTA",
+        "T.......",
+        "A....TA.",
+        ".T..A..T",
+        ".A..T..A"
+      ],
+      "solutionCount": 1,
+      "nodeCount": 44,
+      "level": "3",
+      "features": {
+        "deepestReading": "line-count",
+        "needsPairing": true,
+        "hasUniquePairing": true,
+        "stallCount": 5,
+        "pairingStallCount": 2,
+        "combiningStallCount": 1,
+        "matchedTentCount": 2,
+        "basicRoundCount": 6,
+        "entryRatio": 0.1935,
+        "treesideCellCount": 31
+      },
+      "stalls": [
+        "next-step:24:2:-:2",
+        "next-step:22:2:-:1",
+        "pairing:19:1:pairing:1",
+        "next-step:18:2:-:1",
+        "line-count:16:2:pairing:2"
+      ]
+    },
+    {
+      "source": "classified 50151684092",
+      "rows": [
+        "..T..ATTA",
+        "..A......",
+        ".........",
+        "A.AT.TA..",
+        "T........",
+        "...A..TA.",
+        "A..T.....",
+        "T...AT.T.",
+        ".TA....A."
+      ],
+      "solutionCount": 1,
+      "nodeCount": 66,
+      "level": "3",
+      "features": {
+        "deepestReading": "line-count",
+        "needsPairing": true,
+        "hasUniquePairing": true,
+        "stallCount": 4,
+        "pairingStallCount": 2,
+        "combiningStallCount": 2,
+        "matchedTentCount": 3,
+        "basicRoundCount": 8,
+        "entryRatio": 0.2222,
+        "treesideCellCount": 36
+      },
+      "stalls": [
+        "next-step:28:1:-:3",
+        "line-count:27:2:pairing:3",
+        "next-step:25:2:-:2",
+        "line-count:23:2:pairing:2"
+      ]
+    },
+    {
+      "source": "classified 140201875102",
+      "rows": [
+        "A..T.TA...",
+        "T..A....TA",
+        ".A..TA.T..",
+        ".TT....A.A",
+        "..A.AT...T",
+        "AT........",
+        ".TA.TA.ATT",
+        ".........A",
+        "T.T..A....",
+        "A.A..TTATA"
+      ],
+      "solutionCount": 1,
+      "nodeCount": 134,
+      "level": "4",
+      "features": {
+        "deepestReading": "adjacent-line-count",
+        "needsPairing": true,
+        "hasUniquePairing": true,
+        "stallCount": 8,
+        "pairingStallCount": 3,
+        "combiningStallCount": 2,
+        "matchedTentCount": 3,
+        "basicRoundCount": 11,
+        "entryRatio": 0.1071,
+        "treesideCellCount": 56
+      },
+      "stalls": [
+        "next-step:49:5:-:2",
+        "next-step:44:7:-:3",
+        "pairing:33:3:pairing:1",
+        "next-step:30:2:-:1",
+        "next-step:27:1:-:2",
+        "line-count:26:4:pairing:2",
+        "adjacent-line-count:22:2:pairing:3",
+        "next-step:13:1:-:2"
+      ]
+    },
+    {
+      "source": "classified 130153524102",
+      "rows": [
+        ".....AT..T",
+        "TA.A.....A",
+        "...T..AT..",
+        "A.......TA",
+        "T...AT.AT.",
+        "..........",
+        ".......AT.",
+        ".AT.AT....",
+        "........T.",
+        ".AT..TA.A."
+      ],
+      "solutionCount": 1,
+      "nodeCount": 42,
+      "level": "4",
+      "features": {
+        "deepestReading": "wide-band-count",
+        "needsPairing": true,
+        "hasUniquePairing": true,
+        "stallCount": 6,
+        "pairingStallCount": 4,
+        "combiningStallCount": 4,
+        "matchedTentCount": 4,
+        "basicRoundCount": 9,
+        "entryRatio": 0.2,
+        "treesideCellCount": 45
+      },
+      "stalls": [
+        "line-count:36:3:pairing:1",
+        "line-count:31:1:pairing:1",
+        "adjacent-line-count:30:3:pairing:4",
+        "wide-band-count:23:2:pairing:3",
+        "next-step:21:3:-:2",
+        "next-step:16:1:-:2"
+      ]
+    },
+    {
+      "source": "classified 50178735100",
+      "rows": [
+        "A..A....TA",
+        "T..T.TA...",
+        "........AT",
+        "TA.TA....T",
+        "......TA.A",
+        ".......T..",
+        ".ATA.ATA..",
+        ".T......TA",
+        "ATA....A..",
+        "..T.TA.T.."
+      ],
+      "solutionCount": 1,
+      "nodeCount": 168,
+      "level": "4",
+      "features": {
+        "deepestReading": "adjacent-line-count",
+        "needsPairing": true,
+        "hasUniquePairing": true,
+        "stallCount": 6,
+        "pairingStallCount": 4,
+        "combiningStallCount": 3,
+        "matchedTentCount": 3,
+        "basicRoundCount": 8,
+        "entryRatio": 0.0625,
+        "treesideCellCount": 48
+      },
+      "stalls": [
+        "next-step:45:15:-:1",
+        "pairing:26:1:pairing:1",
+        "next-step:25:3:-:1",
+        "line-count:22:1:pairing:3",
+        "line-count:21:1:pairing:1",
+        "adjacent-line-count:20:3:pairing:2"
+      ]
+    },
+    {
+      "source": "classified 140153024101",
+      "rows": [
+        ".A..AT.AT.",
+        ".T..T.....",
+        "AT..A.....",
+        "........TA",
+        ".......A..",
+        "TA.....T..",
+        "..T..TTATA",
+        "..A..A....",
+        "A.....T..T",
+        "T.....A..A"
+      ],
+      "solutionCount": 1,
+      "nodeCount": 195,
+      "level": "4",
+      "features": {
+        "deepestReading": "adjacent-line-count",
+        "needsPairing": true,
+        "hasUniquePairing": true,
+        "stallCount": 6,
+        "pairingStallCount": 3,
+        "combiningStallCount": 3,
+        "matchedTentCount": 3,
+        "basicRoundCount": 10,
+        "entryRatio": 0.2558,
+        "treesideCellCount": 43
+      },
+      "stalls": [
+        "next-step:31:2:-:2",
+        "line-count:29:1:pairing:2",
+        "adjacent-line-count:28:1:pairing:3",
+        "pairing:16:1:pairing:1",
+        "adjacent-line-count:15:2:-:3",
+        "next-step:10:1:-:2"
+      ]
+    },
+    {
+      "source": "classified 110201880101",
+      "rows": [
+        "..ATTATATA",
+        "ATT.......",
+        "..A......T",
+        "....TA.T.A",
+        ".ATA...A.T",
+        "...TT..T.A",
+        "AT..A..A.T",
+        ".........A",
+        ".A......T.",
+        ".TTATA..A."
+      ],
+      "solutionCount": 1,
+      "nodeCount": 59,
+      "level": "4",
+      "features": {
+        "deepestReading": "adjacent-line-count",
+        "needsPairing": true,
+        "hasUniquePairing": true,
+        "stallCount": 4,
+        "pairingStallCount": 2,
+        "combiningStallCount": 2,
+        "matchedTentCount": 3,
+        "basicRoundCount": 7,
+        "entryRatio": 0.0588,
+        "treesideCellCount": 51
+      },
+      "stalls": [
+        "next-step:48:22:-:3",
+        "line-count:14:1:pairing:2",
+        "adjacent-line-count:12:1:pairing:3",
+        "next-step:10:1:-:2"
+      ]
+    },
+    {
+      "source": "classified 110160567102",
+      "rows": [
+        ".T.AT...TA",
+        ".A........",
+        "T..TA.....",
+        "A.AT......",
+        "......TA.A",
+        "..TA.A...T",
+        ".....T.TA.",
+        "TA........",
+        "....T...A.",
+        "....A.ATT."
+      ],
+      "solutionCount": 1,
+      "nodeCount": 110,
+      "level": "4",
+      "features": {
+        "deepestReading": "adjacent-line-count",
+        "needsPairing": true,
+        "hasUniquePairing": true,
+        "stallCount": 6,
+        "pairingStallCount": 3,
+        "combiningStallCount": 2,
+        "matchedTentCount": 3,
+        "basicRoundCount": 12,
+        "entryRatio": 0.0,
+        "treesideCellCount": 47
+      },
+      "stalls": [
+        "next-step:47:3:-:2",
+        "adjacent-line-count:44:7:pairing:3",
+        "pairing:37:1:pairing:1",
+        "next-step:36:1:-:2",
+        "line-count:35:4:pairing:1",
+        "next-step:21:2:-:2"
+      ]
+    },
+    {
+      "source": "classified 130158549101",
+      "rows": [
+        "TA........",
+        "...AT..A..",
+        ".T...A.TTA",
+        ".A...T....",
+        "......TA.T",
+        "..A.T....A",
+        "..T.A.....",
+        "A.....A.T.",
+        "T.A...T.A.",
+        "..T...AT.."
+      ],
+      "solutionCount": 1,
+      "nodeCount": 182,
+      "level": "5",
+      "features": {
+        "deepestReading": "adjacent-line-arrangement",
+        "needsPairing": true,
+        "hasUniquePairing": true,
+        "stallCount": 9,
+        "pairingStallCount": 4,
+        "combiningStallCount": 4,
+        "matchedTentCount": 5,
+        "basicRoundCount": 7,
+        "entryRatio": 0.0,
+        "treesideCellCount": 48
+      },
+      "stalls": [
+        "next-step:48:2:-:1",
+        "wide-band-count:46:3:pairing:5",
+        "next-step:43:1:-:1",
+        "line-count:42:2:pairing:1",
+        "next-step:38:1:-:2",
+        "adjacent-line-count:37:8:-:3",
+        "pairing:29:1:pairing:1",
+        "adjacent-line-arrangement:28:2:pairing:3",
+        "next-step:11:3:-:1"
+      ]
+    },
+    {
+      "source": "classified 130179646101",
+      "rows": [
+        "......AT..",
+        "TA.TA.T.TA",
+        "......A...",
+        ".TA.......",
+        "A..T.AT.AT",
+        "T..A......",
+        ".......ATA",
+        "A.T.AT.T..",
+        "T.A...T.A.",
+        "AT....A.T."
+      ],
+      "solutionCount": 1,
+      "nodeCount": 234,
+      "level": "5",
+      "features": {
+        "deepestReading": "adjacent-line-arrangement",
+        "needsPairing": true,
+        "hasUniquePairing": true,
+        "stallCount": 8,
+        "pairingStallCount": 4,
+        "combiningStallCount": 3,
+        "matchedTentCount": 5,
+        "basicRoundCount": 6,
+        "entryRatio": 0.0,
+        "treesideCellCount": 53
+      },
+      "stalls": [
+        "next-step:53:3:-:3",
+        "next-step:50:3:-:2",
+        "wide-band-count:47:2:pairing:5",
+        "adjacent-line-arrangement:45:8:pairing:4",
+        "next-step:37:1:-:1",
+        "wide-band-count:36:1:pairing:4",
+        "pairing:18:1:pairing:1",
+        "next-step:17:3:-:1"
+      ]
+    },
+    {
+      "source": "classified 50153173100",
+      "rows": [
+        ".A...A...T",
+        ".T...T.A.A",
+        "..AT.T.T..",
+        "A....A....",
+        "T....T....",
+        "A.T..A..A.",
+        "T.A.....T.",
+        ".......TA.",
+        "..TA......",
+        "AT.....AT."
+      ],
+      "solutionCount": 1,
+      "nodeCount": 35,
+      "level": "5",
+      "features": {
+        "deepestReading": "adjacent-line-arrangement",
+        "needsPairing": true,
+        "hasUniquePairing": true,
+        "stallCount": 7,
+        "pairingStallCount": 5,
+        "combiningStallCount": 5,
+        "matchedTentCount": 4,
+        "basicRoundCount": 7,
+        "entryRatio": 0.2727,
+        "treesideCellCount": 44
+      },
+      "stalls": [
+        "line-count:32:1:pairing:2",
+        "wide-band-count:31:2:pairing:4",
+        "next-step:27:1:-:1",
+        "adjacent-line-arrangement:26:2:pairing:3",
+        "adjacent-line-arrangement:24:1:pairing:3",
+        "line-count:23:1:pairing:1",
+        "next-step:22:3:-:2"
+      ]
+    },
+    {
+      "source": "classified 130154088101",
+      "rows": [
+        "A.......A.",
+        "T..A.TA.T.",
+        "...T....TA",
+        "....TA.T..",
+        "TA.....A..",
+        "....AT....",
+        "...T.....T",
+        ".ATATA...A",
+        "..........",
+        ".....ATAT."
+      ],
+      "solutionCount": 1,
+      "nodeCount": 131,
+      "level": "5",
+      "features": {
+        "deepestReading": "adjacent-line-arrangement",
+        "needsPairing": true,
+        "hasUniquePairing": true,
+        "stallCount": 7,
+        "pairingStallCount": 3,
+        "combiningStallCount": 3,
+        "matchedTentCount": 4,
+        "basicRoundCount": 6,
+        "entryRatio": 0.2955,
+        "treesideCellCount": 44
+      },
+      "stalls": [
+        "pairing:31:2:pairing:1",
+        "next-step:29:1:-:1",
+        "adjacent-line-count:28:2:pairing:4",
+        "next-step:26:1:-:1",
+        "next-step:22:1:-:2",
+        "adjacent-line-count:21:1:-:3",
+        "adjacent-line-arrangement:20:3:pairing:3"
+      ]
+    },
+    {
+      "source": "classified 120175948102",
+      "rows": [
+        "......TA.T",
+        "AT..AT...A",
+        "..........",
+        ".AT...TA.A",
+        "....TA..TT",
+        "..A.....A.",
+        "ATT..A.T..",
+        "..TA.T.A..",
+        "TA.......T",
+        "..TA..AT.A"
+      ],
+      "solutionCount": 1,
+      "nodeCount": 320,
+      "level": "5",
+      "features": {
+        "deepestReading": "adjacent-line-arrangement",
+        "needsPairing": true,
+        "hasUniquePairing": true,
+        "stallCount": 11,
+        "pairingStallCount": 7,
+        "combiningStallCount": 7,
+        "matchedTentCount": 7,
+        "basicRoundCount": 10,
+        "entryRatio": 0.0741,
+        "treesideCellCount": 54
+      },
+      "stalls": [
+        "next-step:50:1:-:3",
+        "line-count:49:4:pairing:3",
+        "next-step:45:2:-:2",
+        "line-count:43:1:pairing:2",
+        "line-count:42:1:pairing:3",
+        "wide-band-count:41:1:pairing:7",
+        "adjacent-line-arrangement:40:6:pairing:3",
+        "adjacent-line-arrangement:23:3:pairing:4",
+        "next-step:13:1:-:1",
+        "adjacent-line-count:12:2:pairing:3",
+        "next-step:10:2:-:2"
+      ]
+    },
+    {
+      "source": "classified 50177975100",
+      "rows": [
+        ".ATAT...TA",
+        ".....TA...",
+        "A...A...AT",
+        "T...T..T..",
+        "TA.....A.T",
+        "....AT...A",
+        ".TA..T.A..",
+        "A....A.T..",
+        "T.TA.T..A.",
+        ".....A..T."
+      ],
+      "solutionCount": 1,
+      "nodeCount": 117,
+      "level": "5",
+      "features": {
+        "deepestReading": "adjacent-line-arrangement",
+        "needsPairing": true,
+        "hasUniquePairing": true,
+        "stallCount": 6,
+        "pairingStallCount": 4,
+        "combiningStallCount": 3,
+        "matchedTentCount": 5,
+        "basicRoundCount": 8,
+        "entryRatio": 0.1132,
+        "treesideCellCount": 53
+      },
+      "stalls": [
+        "pairing:36:1:pairing:1",
+        "next-step:35:1:-:1",
+        "wide-band-count:34:1:pairing:5",
+        "adjacent-line-arrangement:33:4:pairing:3",
+        "next-step:26:2:-:1",
+        "line-count:24:4:pairing:1"
+      ]
+    },
+    {
+      "source": "tier 50150171062",
+      "rows": ["..TA.A", ".....T", ".T..A.", ".A..T.", "......", "..AT.."],
+      "solutionCount": 1,
+      "nodeCount": 15,
+      "level": null,
+      "features": {
+        "deepestReading": "line-count",
+        "needsPairing": false,
+        "hasUniquePairing": true,
+        "stallCount": 2,
+        "pairingStallCount": 1,
+        "combiningStallCount": 1,
+        "matchedTentCount": 1,
+        "basicRoundCount": 3,
+        "entryRatio": 0.3529,
+        "treesideCellCount": 17
+      },
+      "stalls": ["line-count:11:3:pairing:1", "next-step:8:2:-:1"]
+    },
+    {
+      "source": "tier 50200413062",
+      "rows": ["TA.T..", "...A..", ".AT...", "....A.", "AT..T.", "..ATTA"],
+      "solutionCount": 1,
+      "nodeCount": 18,
+      "level": null,
+      "features": {
+        "deepestReading": "line-count",
+        "needsPairing": false,
+        "hasUniquePairing": true,
+        "stallCount": 2,
+        "pairingStallCount": 1,
+        "combiningStallCount": 1,
+        "matchedTentCount": 2,
+        "basicRoundCount": 3,
+        "entryRatio": 0.1111,
+        "treesideCellCount": 18
+      },
+      "stalls": ["next-step:16:3:-:1", "line-count:13:1:pairing:2"]
+    },
+    {
+      "source": "tier 50175452060",
+      "rows": ["......", ".TA.AT", "A.T...", "T.A...", ".....A", "AT...T"],
+      "solutionCount": 1,
+      "nodeCount": 14,
+      "level": null,
+      "features": {
+        "deepestReading": "line-count",
+        "needsPairing": false,
+        "hasUniquePairing": true,
+        "stallCount": 1,
+        "pairingStallCount": 1,
+        "combiningStallCount": 1,
+        "matchedTentCount": 1,
+        "basicRoundCount": 5,
+        "entryRatio": 0.3529,
+        "treesideCellCount": 17
+      },
+      "stalls": ["line-count:10:3:pairing:1"]
+    },
+    {
+      "source": "tier 50220503061",
+      "rows": ["ATA.T.", "..T.A.", ".A.T..", ".T.ATA", "...T..", ".ATA.."],
+      "solutionCount": 1,
+      "nodeCount": 18,
+      "level": null,
+      "features": {
+        "deepestReading": "line-count",
+        "needsPairing": true,
+        "hasUniquePairing": true,
+        "stallCount": 2,
+        "pairingStallCount": 1,
+        "combiningStallCount": 1,
+        "matchedTentCount": 2,
+        "basicRoundCount": 3,
+        "entryRatio": 0.2632,
+        "treesideCellCount": 19
+      },
+      "stalls": ["next-step:14:2:-:1", "line-count:12:2:pairing:2"]
+    },
+    {
+      "source": "tier 50150136061",
+      "rows": ["..TA..", "AT...T", ".....A", "......", "TA..T.", "....A."],
+      "solutionCount": 1,
+      "nodeCount": 10,
+      "level": null,
+      "features": {
+        "deepestReading": "adjacent-line-count",
+        "needsPairing": false,
+        "hasUniquePairing": true,
+        "stallCount": 2,
+        "pairingStallCount": 2,
+        "combiningStallCount": 2,
+        "matchedTentCount": 2,
+        "basicRoundCount": 4,
+        "entryRatio": 0.2,
+        "treesideCellCount": 15
+      },
+      "stalls": [
+        "line-count:12:1:pairing:1",
+        "adjacent-line-count:11:1:pairing:2"
+      ]
+    },
+    {
+      "source": "tier 50200219060",
+      "rows": [".A.TA.", ".T...T", "..AT.A", "AT....", "...AT.", "TA...."],
+      "solutionCount": 1,
+      "nodeCount": 20,
+      "level": null,
+      "features": {
+        "deepestReading": "adjacent-line-count",
+        "needsPairing": false,
+        "hasUniquePairing": true,
+        "stallCount": 3,
+        "pairingStallCount": 1,
+        "combiningStallCount": 2,
+        "matchedTentCount": 3,
+        "basicRoundCount": 3,
+        "entryRatio": 0.1818,
+        "treesideCellCount": 22
+      },
+      "stalls": [
+        "next-step:18:3:-:1",
+        "line-count:15:1:pairing:1",
+        "adjacent-line-count:14:4:-:3"
+      ]
+    },
+    {
+      "source": "tier 50200595061",
+      "rows": ["....AT", "TA....", "...T.A", "...A.T", "ATT..T", "..A..A"],
+      "solutionCount": 1,
+      "nodeCount": 11,
+      "level": null,
+      "features": {
+        "deepestReading": "adjacent-line-count",
+        "needsPairing": false,
+        "hasUniquePairing": true,
+        "stallCount": 3,
+        "pairingStallCount": 1,
+        "combiningStallCount": 1,
+        "matchedTentCount": 2,
+        "basicRoundCount": 4,
+        "entryRatio": 0.0,
+        "treesideCellCount": 19
+      },
+      "stalls": [
+        "next-step:19:3:-:1",
+        "adjacent-line-count:16:2:pairing:2",
+        "next-step:14:1:-:1"
+      ]
+    },
+    {
+      "source": "tier 50201336062",
+      "rows": ["AT...A", "..T..T", "..A...", "A..TA.", "T....T", "..AT.A"],
+      "solutionCount": 1,
+      "nodeCount": 23,
+      "level": null,
+      "features": {
+        "deepestReading": "adjacent-line-count",
+        "needsPairing": false,
+        "hasUniquePairing": true,
+        "stallCount": 2,
+        "pairingStallCount": 1,
+        "combiningStallCount": 2,
+        "matchedTentCount": 3,
+        "basicRoundCount": 5,
+        "entryRatio": 0.35,
+        "treesideCellCount": 20
+      },
+      "stalls": ["line-count:13:1:pairing:2", "adjacent-line-count:12:2:-:3"]
+    },
+    {
+      "source": "tier 50175376080",
+      "rows": [
+        "......A.",
+        "A.TA..T.",
+        "T.T..ATA",
+        "..A..TT.",
+        "......A.",
+        "TA.A....",
+        "...T...T",
+        "....AT.A"
+      ],
+      "solutionCount": 1,
+      "nodeCount": 19,
+      "level": null,
+      "features": {
+        "deepestReading": "wide-band-count",
+        "needsPairing": false,
+        "hasUniquePairing": true,
+        "stallCount": 3,
+        "pairingStallCount": 2,
+        "combiningStallCount": 2,
+        "matchedTentCount": 4,
+        "basicRoundCount": 8,
+        "entryRatio": 0.1667,
+        "treesideCellCount": 30
+      },
+      "stalls": [
+        "adjacent-line-count:25:2:pairing:2",
+        "wide-band-count:23:1:pairing:4",
+        "next-step:19:1:-:2"
+      ]
+    },
+    {
+      "source": "tier 50200720081",
+      "rows": [
+        "AT..T.AT",
+        "....A...",
+        "T.A.T.TA",
+        "A.T.A...",
+        ".......T",
+        "..AT...A",
+        "...T.A.T",
+        "AT.A.T.A"
+      ],
+      "solutionCount": 1,
+      "nodeCount": 31,
+      "level": null,
+      "features": {
+        "deepestReading": "wide-band-count",
+        "needsPairing": true,
+        "hasUniquePairing": true,
+        "stallCount": 6,
+        "pairingStallCount": 4,
+        "combiningStallCount": 2,
+        "matchedTentCount": 4,
+        "basicRoundCount": 7,
+        "entryRatio": 0.1842,
+        "treesideCellCount": 38
+      },
+      "stalls": [
+        "next-step:31:6:-:1",
+        "pairing:25:2:pairing:1",
+        "pairing:22:1:pairing:1",
+        "next-step:21:3:-:2",
+        "line-count:18:1:pairing:2",
+        "wide-band-count:17:1:pairing:4"
+      ]
+    },
+    {
+      "source": "tier 50201215080",
+      "rows": [
+        ".TA.T..A",
+        "A...A..T",
+        "T.AT.TA.",
+        "....AT..",
+        ".AT...AT",
+        "T..A....",
+        "A..T.AT.",
+        "...AT..."
+      ],
+      "solutionCount": 1,
+      "nodeCount": 23,
+      "level": null,
+      "features": {
+        "deepestReading": "wide-band-count",
+        "needsPairing": false,
+        "hasUniquePairing": true,
+        "stallCount": 7,
+        "pairingStallCount": 1,
+        "combiningStallCount": 3,
+        "matchedTentCount": 6,
+        "basicRoundCount": 6,
+        "entryRatio": 0.0,
+        "treesideCellCount": 40
+      },
+      "stalls": [
+        "adjacent-line-count:40:1:-:4",
+        "wide-band-count:39:2:pairing:6",
+        "next-step:37:2:-:1",
+        "next-step:35:1:-:1",
+        "next-step:34:1:-:2",
+        "next-step:33:1:-:2",
+        "adjacent-line-count:32:5:-:4"
+      ]
+    },
+    {
+      "source": "tier 50153512080",
+      "rows": [
+        "...T....",
+        "...A..A.",
+        ".....TTT",
+        ".....A.A",
+        ".T..T...",
+        ".A..A..A",
+        "...T.T.T",
+        ".ATA.A.."
+      ],
+      "solutionCount": 1,
+      "nodeCount": 13,
+      "level": null,
+      "features": {
+        "deepestReading": "wide-band-count",
+        "needsPairing": false,
+        "hasUniquePairing": true,
+        "stallCount": 3,
+        "pairingStallCount": 2,
+        "combiningStallCount": 2,
+        "matchedTentCount": 3,
+        "basicRoundCount": 6,
+        "entryRatio": 0.3571,
+        "treesideCellCount": 28
+      },
+      "stalls": [
+        "line-count:17:1:pairing:2",
+        "wide-band-count:16:2:pairing:3",
+        "next-step:6:3:-:2"
+      ]
+    },
+    {
+      "source": "tier 50151343071",
+      "rows": [
+        "....A..",
+        "AT..T..",
+        ".....A.",
+        "TATA.T.",
+        ".......",
+        "......A",
+        "..AT..T"
+      ],
+      "solutionCount": 1,
+      "nodeCount": 29,
+      "level": null,
+      "features": {
+        "deepestReading": "adjacent-line-arrangement",
+        "needsPairing": false,
+        "hasUniquePairing": true,
+        "stallCount": 4,
+        "pairingStallCount": 3,
+        "combiningStallCount": 3,
+        "matchedTentCount": 3,
+        "basicRoundCount": 8,
+        "entryRatio": 0.1304,
+        "treesideCellCount": 23
+      },
+      "stalls": [
+        "next-step:20:1:-:1",
+        "line-count:19:1:pairing:2",
+        "adjacent-line-count:18:1:pairing:2",
+        "adjacent-line-arrangement:17:2:pairing:3"
+      ]
+    },
+    {
+      "source": "tier 50202249072",
+      "rows": [
+        "TA..A..",
+        "...TT.A",
+        ".A.A..T",
+        ".T..TA.",
+        ".T.A..T",
+        ".A.T..A",
+        "....AT."
+      ],
+      "solutionCount": 1,
+      "nodeCount": 22,
+      "level": null,
+      "features": {
+        "deepestReading": "adjacent-line-arrangement",
+        "needsPairing": false,
+        "hasUniquePairing": true,
+        "stallCount": 3,
+        "pairingStallCount": 1,
+        "combiningStallCount": 1,
+        "matchedTentCount": 4,
+        "basicRoundCount": 3,
+        "entryRatio": 0.3448,
+        "treesideCellCount": 29
+      },
+      "stalls": [
+        "next-step:19:3:-:1",
+        "next-step:16:2:-:1",
+        "adjacent-line-arrangement:14:2:pairing:4"
+      ]
+    },
+    {
+      "source": "tier 50178774072",
+      "rows": [
+        "TA.TA..",
+        ".....TA",
+        ".TA.T..",
+        "....A.A",
+        "AT....T",
+        ".T.AT..",
+        ".A....."
+      ],
+      "solutionCount": 1,
+      "nodeCount": 18,
+      "level": null,
+      "features": {
+        "deepestReading": "adjacent-line-arrangement",
+        "needsPairing": false,
+        "hasUniquePairing": true,
+        "stallCount": 4,
+        "pairingStallCount": 2,
+        "combiningStallCount": 2,
+        "matchedTentCount": 3,
+        "basicRoundCount": 9,
+        "entryRatio": 0.1481,
+        "treesideCellCount": 27
+      },
+      "stalls": [
+        "next-step:23:4:-:1",
+        "adjacent-line-arrangement:15:1:pairing:3",
+        "adjacent-line-count:13:1:pairing:2",
+        "next-step:12:1:-:1"
+      ]
+    },
+    {
+      "source": "tier 50150270082",
+      "rows": [
+        "T....TA.",
+        "A.......",
+        ".......A",
+        "A.T.AT.T",
+        "T.A.....",
+        "......AT",
+        "ATTA....",
+        ".....AT."
+      ],
+      "solutionCount": 1,
+      "nodeCount": 37,
+      "level": null,
+      "features": {
+        "deepestReading": "adjacent-line-arrangement",
+        "needsPairing": false,
+        "hasUniquePairing": true,
+        "stallCount": 2,
+        "pairingStallCount": 1,
+        "combiningStallCount": 1,
+        "matchedTentCount": 3,
+        "basicRoundCount": 7,
+        "entryRatio": 0.1724,
+        "treesideCellCount": 29
+      },
+      "stalls": [
+        "adjacent-line-arrangement:19:3:pairing:3",
+        "next-step:8:2:-:1"
+      ]
+    },
+    {
+      "source": "tier 50152639070",
+      "rows": [
+        "..A....",
+        "..T..TA",
+        "A..TA..",
+        "T......",
+        "AT.T.A.",
+        "...A.T.",
+        "......."
+      ],
+      "solutionCount": 1,
+      "nodeCount": 11,
+      "level": null,
+      "features": {
+        "deepestReading": "two-step",
+        "needsPairing": false,
+        "hasUniquePairing": true,
+        "stallCount": 2,
+        "pairingStallCount": 1,
+        "combiningStallCount": 2,
+        "matchedTentCount": 2,
+        "basicRoundCount": 2,
+        "entryRatio": 0.3333,
+        "treesideCellCount": 21
+      },
+      "stalls": ["adjacent-line-count:14:2:pairing:2", "two-step:12:8:-:1"]
+    },
+    {
+      "source": "tier 50153338070",
+      "rows": [
+        ".T..AT.",
+        ".A.....",
+        "..TA...",
+        "AT.....",
+        "..AT...",
+        ".......",
+        ".TA.TA."
+      ],
+      "solutionCount": 1,
+      "nodeCount": 23,
+      "level": null,
+      "features": {
+        "deepestReading": "two-step",
+        "needsPairing": false,
+        "hasUniquePairing": true,
+        "stallCount": 2,
+        "pairingStallCount": 0,
+        "combiningStallCount": 1,
+        "matchedTentCount": 1,
+        "basicRoundCount": 4,
+        "entryRatio": 0.1818,
+        "treesideCellCount": 22
+      },
+      "stalls": ["next-step:18:2:-:1", "two-step:16:3:-:1"]
+    },
+    {
+      "source": "tier 50153510070",
+      "rows": [
+        "A......",
+        "T.....A",
+        "...AT.T",
+        "AT...T.",
+        ".....A.",
+        ".A..T..",
+        ".T..A.."
+      ],
+      "solutionCount": 1,
+      "nodeCount": 23,
+      "level": null,
+      "features": {
+        "deepestReading": "two-step",
+        "needsPairing": false,
+        "hasUniquePairing": true,
+        "stallCount": 4,
+        "pairingStallCount": 1,
+        "combiningStallCount": 1,
+        "matchedTentCount": 1,
+        "basicRoundCount": 4,
+        "entryRatio": 0.1905,
+        "treesideCellCount": 21
+      },
+      "stalls": [
+        "pairing:17:1:pairing:1",
+        "next-step:16:1:-:1",
+        "next-step:15:1:-:1",
+        "two-step:14:2:-:1"
+      ]
+    },
+    {
+      "source": "tier 50153914070",
+      "rows": [
+        ".TA....",
+        "...TA.T",
+        "AT....A",
+        "..AT..T",
+        "......A",
+        "....T..",
+        "....A.."
+      ],
+      "solutionCount": 1,
+      "nodeCount": 25,
+      "level": null,
+      "features": {
+        "deepestReading": "two-step",
+        "needsPairing": false,
+        "hasUniquePairing": true,
+        "stallCount": 3,
+        "pairingStallCount": 2,
+        "combiningStallCount": 2,
+        "matchedTentCount": 1,
+        "basicRoundCount": 4,
+        "entryRatio": 0.4545,
+        "treesideCellCount": 22
+      },
+      "stalls": [
+        "pairing:12:1:pairing:1",
+        "line-count:10:2:pairing:1",
+        "two-step:8:2:-:1"
+      ]
+    },
+    {
+      "source": "tier 50151605091",
+      "rows": [
+        ".ATA.....",
+        "...T...TA",
+        "ATA......",
+        "T....AT..",
+        "..T....A.",
+        "..A....T.",
+        ".....TA..",
+        "TA.T.....",
+        "...A...AT"
+      ],
+      "solutionCount": 1,
+      "nodeCount": 115,
+      "level": null,
+      "features": {
+        "deepestReading": "three-step",
+        "needsPairing": true,
+        "hasUniquePairing": true,
+        "stallCount": 9,
+        "pairingStallCount": 4,
+        "combiningStallCount": 6,
+        "matchedTentCount": 6,
+        "basicRoundCount": 4,
+        "entryRatio": 0.0769,
+        "treesideCellCount": 39
+      },
+      "stalls": [
+        "next-step:36:1:-:2",
+        "next-step:35:1:-:2",
+        "adjacent-line-count:34:1:-:4",
+        "adjacent-line-arrangement:33:1:pairing:3",
+        "wide-band-count:32:2:pairing:6",
+        "two-step:30:3:-:1",
+        "pairing:21:1:pairing:1",
+        "adjacent-line-count:20:1:pairing:2",
+        "three-step:19:15:-:1"
+      ]
+    },
+    {
+      "source": "tier 50177376091",
+      "rows": [
+        "AT.T...AT",
+        "...A.....",
+        ".A.......",
+        ".T..ATA..",
+        "..ATT....",
+        "AT.TA..TA",
+        "........T",
+        "..T..A..A",
+        "ATA..T..."
+      ],
+      "solutionCount": 1,
+      "nodeCount": 63,
+      "level": null,
+      "features": {
+        "deepestReading": "three-step",
+        "needsPairing": true,
+        "hasUniquePairing": true,
+        "stallCount": 7,
+        "pairingStallCount": 2,
+        "combiningStallCount": 4,
+        "matchedTentCount": 3,
+        "basicRoundCount": 3,
+        "entryRatio": 0.1143,
+        "treesideCellCount": 35
+      },
+      "stalls": [
+        "next-step:31:2:-:1",
+        "line-count:29:1:pairing:2",
+        "next-step:28:1:-:2",
+        "next-step:27:1:-:2",
+        "adjacent-line-count:26:4:pairing:3",
+        "adjacent-line-count:22:1:-:3",
+        "three-step:21:10:-:1"
+      ]
+    },
+    {
+      "source": "tier 50178668091",
+      "rows": [
+        "..A...TA.",
+        "ATTTA....",
+        "......AT.",
+        "..A..T...",
+        "A.T..A...",
+        "T.....TA.",
+        "T.TA.....",
+        "A..T.A.TA",
+        "...A.T..."
+      ],
+      "solutionCount": 1,
+      "nodeCount": 62,
+      "level": null,
+      "features": {
+        "deepestReading": "three-step",
+        "needsPairing": true,
+        "hasUniquePairing": true,
+        "stallCount": 6,
+        "pairingStallCount": 2,
+        "combiningStallCount": 3,
+        "matchedTentCount": 5,
+        "basicRoundCount": 4,
+        "entryRatio": 0.1905,
+        "treesideCellCount": 42
+      },
+      "stalls": [
+        "next-step:34:1:-:2",
+        "wide-band-count:33:2:pairing:5",
+        "next-step:31:1:-:1",
+        "adjacent-line-arrangement:30:2:pairing:3",
+        "next-step:28:1:-:1",
+        "three-step:27:12:-:1"
+      ]
+    },
+    {
+      "source": "tier 50150559101",
+      "rows": [
+        ".....A..TA",
+        "AT.A.T....",
+        ".T.T.TA...",
+        ".A......A.",
+        "T..TA..TT.",
+        "ATA....A..",
+        "......T...",
+        "......A...",
+        ".ATAT...T.",
+        "........A."
+      ],
+      "solutionCount": 1,
+      "nodeCount": 138,
+      "level": null,
+      "features": {
+        "deepestReading": "three-step",
+        "needsPairing": true,
+        "hasUniquePairing": true,
+        "stallCount": 12,
+        "pairingStallCount": 4,
+        "combiningStallCount": 6,
+        "matchedTentCount": 4,
+        "basicRoundCount": 6,
+        "entryRatio": 0.0652,
+        "treesideCellCount": 46
+      },
+      "stalls": [
+        "next-step:43:1:-:2",
+        "adjacent-line-count:42:8:pairing:3",
+        "pairing:32:1:pairing:1",
+        "next-step:31:2:-:1",
+        "adjacent-line-count:29:1:pairing:2",
+        "adjacent-line-count:28:1:-:4",
+        "next-step:27:1:-:1",
+        "pairing:26:1:pairing:1",
+        "next-step:23:1:-:2",
+        "adjacent-line-count:22:1:-:3",
+        "two-step:21:1:-:1",
+        "three-step:18:14:-:1"
+      ]
+    },
+    {
+      "source": "tier 110152861100",
+      "rows": [
+        "..T...A...",
+        "..A...T...",
+        "AT...A....",
+        "...A.TTA.T",
+        "TA.T.....A",
+        "....A.T...",
+        "....T.A...",
+        "...T.T..TA",
+        "AT.A.A....",
+        "........TA"
+      ],
+      "solutionCount": 1,
+      "nodeCount": 192,
+      "level": null,
+      "features": {
+        "deepestReading": "four-step",
+        "needsPairing": true,
+        "hasUniquePairing": true,
+        "stallCount": 8,
+        "pairingStallCount": 4,
+        "combiningStallCount": 4,
+        "matchedTentCount": 3,
+        "basicRoundCount": 6,
+        "entryRatio": 0.0638,
+        "treesideCellCount": 47
+      },
+      "stalls": [
+        "next-step:44:7:-:3",
+        "pairing:37:1:pairing:1",
+        "next-step:35:1:-:1",
+        "line-count:34:4:pairing:3",
+        "adjacent-line-count:30:2:pairing:3",
+        "four-step:28:5:-:1",
+        "adjacent-line-count:23:5:pairing:2",
+        "next-step:14:3:-:1"
+      ]
+    },
+    {
+      "source": "tier 110154615100",
+      "rows": [
+        "A......T..",
+        "T..TA..A.T",
+        "AT.......A",
+        ".....TA...",
+        ".A.......T",
+        ".T.A.....A",
+        ".A.T....T.",
+        ".T...AT.A.",
+        "..AT..T...",
+        "...TA.A..."
+      ],
+      "solutionCount": 1,
+      "nodeCount": 254,
+      "level": null,
+      "features": {
+        "deepestReading": "four-step",
+        "needsPairing": true,
+        "hasUniquePairing": true,
+        "stallCount": 13,
+        "pairingStallCount": 9,
+        "combiningStallCount": 12,
+        "matchedTentCount": 4,
+        "basicRoundCount": 8,
+        "entryRatio": 0.0,
+        "treesideCellCount": 47
+      },
+      "stalls": [
+        "next-step:47:1:-:2",
+        "line-count:46:2:pairing:2",
+        "adjacent-line-count:44:3:pairing:4",
+        "wide-band-count:41:1:pairing:4",
+        "adjacent-line-arrangement:40:1:pairing:4",
+        "adjacent-line-count:39:1:pairing:3",
+        "two-step:38:1:-:1",
+        "line-count:37:1:pairing:1",
+        "three-step:36:2:-:1",
+        "four-step:34:3:-:1",
+        "line-count:31:1:pairing:1",
+        "adjacent-line-arrangement:30:2:pairing:4",
+        "adjacent-line-arrangement:27:2:pairing:3"
+      ]
+    },
+    {
+      "source": "tier 110180265102",
+      "rows": [
+        ".T....TA.A",
+        ".A..TA...T",
+        "......TA.T",
+        "TA...T...A",
+        "..T..A....",
+        "..A...T..A",
+        "AT....A..T",
+        "..A.AT....",
+        "A.T...AT..",
+        "T..AT...AT"
+      ],
+      "solutionCount": 1,
+      "nodeCount": 558,
+      "level": null,
+      "features": {
+        "deepestReading": "four-step",
+        "needsPairing": true,
+        "hasUniquePairing": true,
+        "stallCount": 13,
+        "pairingStallCount": 6,
+        "combiningStallCount": 11,
+        "matchedTentCount": 6,
+        "basicRoundCount": 10,
+        "entryRatio": 0.0,
+        "treesideCellCount": 56
+      },
+      "stalls": [
+        "next-step:56:2:-:1",
+        "wide-band-count:54:5:pairing:6",
+        "line-count:46:1:pairing:1",
+        "adjacent-line-count:45:1:-:3",
+        "adjacent-line-arrangement:44:2:pairing:3",
+        "four-step:42:2:-:1",
+        "adjacent-line-count:40:3:pairing:4",
+        "adjacent-line-arrangement:36:1:pairing:4",
+        "two-step:35:1:-:1",
+        "line-count:33:2:pairing:1",
+        "three-step:31:2:-:1",
+        "next-step:25:1:-:1",
+        "adjacent-line-count:24:5:-:3"
+      ]
+    },
+    {
+      "source": "tier 140180257102",
+      "rows": [
+        ".T.TA.AT..",
+        ".A...T..TA",
+        "..TA.A....",
+        "T.......AT",
+        "A..ATT....",
+        "..T..A.AT.",
+        "A.A.......",
+        "T....TA.AT",
+        "TA.TA.....",
+        ".......TA."
+      ],
+      "solutionCount": 1,
+      "nodeCount": 246,
+      "level": null,
+      "features": {
+        "deepestReading": "four-step",
+        "needsPairing": true,
+        "hasUniquePairing": true,
+        "stallCount": 12,
+        "pairingStallCount": 5,
+        "combiningStallCount": 7,
+        "matchedTentCount": 9,
+        "basicRoundCount": 11,
+        "entryRatio": 0.0,
+        "treesideCellCount": 56
+      },
+      "stalls": [
+        "wide-band-count:56:2:pairing:9",
+        "adjacent-line-arrangement:54:1:pairing:4",
+        "three-step:53:1:-:1",
+        "four-step:52:3:-:1",
+        "wide-band-count:49:2:pairing:6",
+        "next-step:47:1:-:1",
+        "adjacent-line-count:46:1:-:4",
+        "adjacent-line-arrangement:45:3:pairing:4",
+        "next-step:42:3:-:1",
+        "next-step:37:2:-:1",
+        "next-step:24:3:-:2",
+        "pairing:16:2:pairing:1"
+      ]
+    },
+    {
+      "source": "two_pairings 50221085061",
+      "rows": ["......", ".ATATA", "T..T.T", "A..ATA", ".T..T.", ".A..A."],
+      "solutionCount": 1,
+      "nodeCount": 12,
+      "level": null,
+      "features": {
+        "deepestReading": "pairing",
+        "needsPairing": true,
+        "hasUniquePairing": false,
+        "stallCount": 1,
+        "pairingStallCount": 1,
+        "combiningStallCount": 0,
+        "matchedTentCount": 1,
+        "basicRoundCount": 3,
+        "entryRatio": 0.5789,
+        "treesideCellCount": 19
+      },
+      "stalls": ["pairing:4:1:pairing:1"]
+    },
+    {
+      "source": "two_pairings 50221172061",
+      "rows": [".ATATA", "T..T.T", "A..ATA", ".T..T.", ".A..A.", "......"],
+      "solutionCount": 1,
+      "nodeCount": 13,
+      "level": null,
+      "features": {
+        "deepestReading": "pairing",
+        "needsPairing": true,
+        "hasUniquePairing": false,
+        "stallCount": 1,
+        "pairingStallCount": 1,
+        "combiningStallCount": 0,
+        "matchedTentCount": 1,
+        "basicRoundCount": 3,
+        "entryRatio": 0.5294,
+        "treesideCellCount": 17
+      },
+      "stalls": ["pairing:4:1:pairing:1"]
+    },
+    {
+      "source": "two_pairings 50223978061",
+      "rows": ["...ATA", "...T.T", "AT.ATA", "......", "T.....", "ATA.TA"],
+      "solutionCount": 1,
+      "nodeCount": 11,
+      "level": null,
+      "features": {
+        "deepestReading": "pairing",
+        "needsPairing": true,
+        "hasUniquePairing": false,
+        "stallCount": 1,
+        "pairingStallCount": 1,
+        "combiningStallCount": 0,
+        "matchedTentCount": 1,
+        "basicRoundCount": 3,
+        "entryRatio": 0.6667,
+        "treesideCellCount": 18
+      },
+      "stalls": ["pairing:4:3:pairing:1"]
+    },
+    {
+      "source": "two_pairings 50220010071",
+      "rows": [
+        "..ATATT",
+        "A.....A",
+        "T......",
+        "ATATA..",
+        "T.T....",
+        "ATA..TA",
+        "...TA.."
+      ],
+      "solutionCount": 1,
+      "nodeCount": 12,
+      "level": null,
+      "features": {
+        "deepestReading": "pairing",
+        "needsPairing": true,
+        "hasUniquePairing": false,
+        "stallCount": 1,
+        "pairingStallCount": 1,
+        "combiningStallCount": 0,
+        "matchedTentCount": 1,
+        "basicRoundCount": 2,
+        "entryRatio": 0.8261,
+        "treesideCellCount": 23
+      },
+      "stalls": ["pairing:4:1:pairing:1"]
+    }
+  ]
+}
