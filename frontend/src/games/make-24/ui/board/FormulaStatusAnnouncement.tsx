@@ -5,7 +5,7 @@ import {
   describeFormulaCaret,
   describeFormulaEvaluation,
   getFormulaTokenName,
-} from "@/games/make-24/ui/formula/formula-names";
+} from "@/games/make-24/ui/board/formula-names";
 
 type FormulaStatusAnnouncementProps = {
   formula: Make24Formula;

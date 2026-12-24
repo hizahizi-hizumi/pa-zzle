@@ -1,5 +1,5 @@
 import type { Make24Rational } from "@/games/make-24/puzzle/rational";
-import { formatMake24RationalName } from "@/games/make-24/ui/formula/formula-names";
+import { formatMake24RationalName } from "@/games/make-24/ui/board/formula-names";
 
 type FormulaValueProps = {
   value: Make24Rational;

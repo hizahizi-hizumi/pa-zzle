@@ -1,20 +1,15 @@
 import { type RefObject, useEffect } from "react";
 
-import type {
-  Make24Formula,
-  Make24FormulaToken,
-} from "@/games/make-24/puzzle/formula";
-import { findFormulaSymbolByKey } from "@/games/make-24/ui/formula/formula-keys";
+import type { Make24FormulaInput } from "@/games/make-24/play/formula-writing";
+import type { Make24Formula } from "@/games/make-24/puzzle/formula";
+import { findFormulaSymbolByKey } from "@/games/make-24/ui/board/formula-keys";
 
 type FormulaKeyboardInput = {
   /** キーを受ける範囲。ここの外へ描くメニューやダイアログの操作は受けない。 */
   areaRef: RefObject<HTMLElement | null>;
   formula: Make24Formula;
   interactionDisabled: boolean;
-  onInsertToken: (token: Make24FormulaToken) => void;
-  onTypeDigit: (digit: string) => void;
-  onDeleteToken: () => void;
-  onMoveCaret: (caret: number) => void;
+  onInput: (input: Make24FormulaInput) => void;
 };
 
 const caretSteps: Partial<Record<string, number>> = {
@@ -26,10 +21,7 @@ export function useFormulaKeyboard({
   areaRef,
   formula: { caret },
   interactionDisabled,
-  onInsertToken,
-  onTypeDigit,
-  onDeleteToken,
-  onMoveCaret,
+  onInput,
 }: FormulaKeyboardInput): void {
   useEffect(() => {
     if (interactionDisabled) {
@@ -49,12 +41,12 @@ export function useFormulaKeyboard({
       const step = caretSteps[key];
       if (step !== undefined) {
         event.preventDefault();
-        onMoveCaret(caret + step);
+        onInput({ type: "move-caret", caret: caret + step });
         return;
       }
       if (key === "Backspace") {
         event.preventDefault();
-        onDeleteToken();
+        onInput({ type: "delete" });
         return;
       }
       if (event.repeat) {
@@ -63,22 +55,14 @@ export function useFormulaKeyboard({
       const token = findFormulaSymbolByKey(key);
       if (token) {
         event.preventDefault();
-        onInsertToken(token);
+        onInput({ type: "insert", token });
       } else if (/^[0-9]$/.test(key)) {
-        onTypeDigit(key);
+        onInput({ type: "type-digit", digit: key });
       }
     }
 
     window.addEventListener("keydown", handleKeyDown, { capture: true });
     return () =>
       window.removeEventListener("keydown", handleKeyDown, { capture: true });
-  }, [
-    areaRef,
-    caret,
-    interactionDisabled,
-    onInsertToken,
-    onTypeDigit,
-    onDeleteToken,
-    onMoveCaret,
-  ]);
+  }, [areaRef, caret, interactionDisabled, onInput]);
 }

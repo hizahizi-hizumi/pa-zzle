@@ -33,7 +33,7 @@ function write(result: HookResult, text: string) {
     written.includes(index) ? null : value,
   );
   for (const token of parseMake24FormulaText(text, unusedNumbers)) {
-    act(() => result.current.insertToken(token));
+    act(() => result.current.write({ type: "insert", token }));
   }
 }
 
@@ -100,7 +100,7 @@ describe("useMake24Play", () => {
         [4, ")"],
         [6, "("],
       ] as const) {
-        act(() => result.current.moveCaret(caret));
+        act(() => result.current.write({ type: "move-caret", caret }));
         write(result, symbol);
       }
 
@@ -108,7 +108,7 @@ describe("useMake24Play", () => {
     });
 
     test("1つ消すと、途中の式に戻ること", () => {
-      act(() => result.current.deleteToken());
+      act(() => result.current.write({ type: "delete" }));
 
       expect(result.current.evaluation).toEqual({ status: "incomplete" });
     });
@@ -157,7 +157,7 @@ describe("useMake24Play", () => {
   test("消した字を知らせること", () => {
     write(result, "1+");
 
-    act(() => result.current.deleteToken());
+    act(() => result.current.write({ type: "delete" }));
 
     expect(result.current.operation).toMatchObject({
       type: "deleted",
@@ -176,7 +176,7 @@ describe("useMake24Play", () => {
 
   test("続けて打った数字で2けたの数を入れること", () => {
     for (const digit of "13") {
-      act(() => result.current.typeDigit(digit));
+      act(() => result.current.write({ type: "type-digit", digit }));
     }
 
     expect(result.current.formula.tokens).toEqual([
@@ -187,7 +187,7 @@ describe("useMake24Play", () => {
   describe("記号の後で、どの数か決まらない数字を打った場合", () => {
     beforeEach(() => {
       write(result, "1+");
-      act(() => result.current.typeDigit("1"));
+      act(() => result.current.write({ type: "type-digit", digit: "1" }));
     });
 
     test("式に入れずに、打ちかけの数字として渡すこと", () => {
@@ -196,7 +196,7 @@ describe("useMake24Play", () => {
     });
 
     test("1つ消すと、式を変えずに打ちかけの数字を取り消すこと", () => {
-      act(() => result.current.deleteToken());
+      act(() => result.current.write({ type: "delete" }));
 
       expect(result.current.formula.tokens).toHaveLength(2);
       expect(result.current.pendingDigits).toBeNull();

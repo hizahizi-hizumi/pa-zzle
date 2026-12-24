@@ -20,13 +20,13 @@ import {
   MAKE_24_SCORE_MAXIMUMS,
   MAKE_24_SPEED_ZERO_SCORE_RATIO,
 } from "@/games/make-24/score";
+import { make24OperatorKeys } from "@/games/make-24/ui/board/formula-keys";
 import {
   MAKE_24_CLEAR_SELECTION_KEY,
   MAKE_24_UNDO_KEY,
   type Make24ArrowKey,
   make24ArrowKeys,
 } from "@/games/make-24/ui/board/keyboard-input";
-import { make24OperatorKeys } from "@/games/make-24/ui/formula/formula-keys";
 import { Make24Ground } from "@/games/make-24/ui/Make24Ground";
 import {
   chainExample,

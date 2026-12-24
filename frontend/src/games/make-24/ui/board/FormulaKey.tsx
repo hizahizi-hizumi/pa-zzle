@@ -7,6 +7,10 @@ type FormulaKeyProps = {
   label: string;
   kind: "number" | "operator" | "delete";
   unavailable?: boolean;
+  /** 遊び方の例で、指のスクロールをボタンの上からも始められるようにする。 */
+  allowsScroll?: boolean;
+  /** ボタンに重ねる、チュートリアルと遊び方の印。 */
+  cue?: ReactNode;
   tapHandlers: OverlappingTapHandlers;
   children: ReactNode;
 };
@@ -15,6 +19,8 @@ export function FormulaKey({
   label,
   kind,
   unavailable = false,
+  allowsScroll = false,
+  cue,
   tapHandlers,
   children,
 }: FormulaKeyProps) {
@@ -25,7 +31,8 @@ export function FormulaKey({
       aria-disabled={unavailable}
       // 2本の指で続けて打つと、ブラウザが拡大の操作として打ち切ることがあるので、既定の操作を受けない。
       className={cn(
-        "flex min-w-0 flex-1 touch-none select-none items-center justify-center rounded-lg font-sans font-semibold text-[1.5rem] tabular-nums leading-none outline-none transition-[background-color,transform] duration-(--duration-fast) focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-solid focus-visible:outline-offset-2 motion-reduce:transition-none",
+        "relative flex min-w-0 flex-1 select-none items-center justify-center rounded-lg font-sans font-semibold text-[1.5rem] tabular-nums leading-none outline-none transition-[background-color,transform] duration-(--duration-fast) focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-solid focus-visible:outline-offset-2 motion-reduce:transition-none",
+        allowsScroll ? "touch-pan-y" : "touch-none",
         kind === "number" ? "h-14 border border-border bg-card" : "h-12",
         kind === "operator" && "bg-secondary",
         kind === "delete" && "text-muted-foreground",
@@ -38,6 +45,7 @@ export function FormulaKey({
       {...tapHandlers}
     >
       {children}
+      {cue}
     </button>
   );
 }

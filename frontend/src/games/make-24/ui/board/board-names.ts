@@ -1,6 +1,6 @@
 import type { Make24Card } from "@/games/make-24/puzzle/cards";
 import { formatMake24Expression } from "@/games/make-24/puzzle/expression";
-import { formatMake24RationalName } from "@/games/make-24/ui/formula/formula-names";
+import { formatMake24RationalName } from "@/games/make-24/ui/board/formula-names";
 
 export function formatMake24CardName({
   value,

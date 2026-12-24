@@ -37,10 +37,7 @@ function PlayingMake24() {
       pendingDigits={play.pendingDigits}
       evaluation={play.evaluation}
       operation={play.operation}
-      onInsertToken={play.insertToken}
-      onTypeDigit={play.typeDigit}
-      onDeleteToken={play.deleteToken}
-      onMoveCaret={play.moveCaret}
+      onInput={play.write}
       canRestart={play.canRestart}
       onRestart={play.restart}
       onReplay={play.replay}

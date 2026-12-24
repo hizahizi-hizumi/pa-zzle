@@ -4,18 +4,16 @@ import { GamePlayFrame } from "@/components/GamePlayFrame";
 import type { Make24Difficulty } from "@/games/make-24/difficulty";
 import { MAKE_24_DISPLAY_NAME } from "@/games/make-24/display-name";
 import type { Make24FormulaOperation } from "@/games/make-24/play/formula-operation";
+import type { Make24FormulaInput } from "@/games/make-24/play/formula-writing";
 import type { Make24Result } from "@/games/make-24/play/use-make-24-play";
-import type {
-  Make24Formula,
-  Make24FormulaToken,
-} from "@/games/make-24/puzzle/formula";
+import type { Make24Formula } from "@/games/make-24/puzzle/formula";
 import type { Make24FormulaEvaluation } from "@/games/make-24/puzzle/formula-reading";
-import { FormulaKeypad } from "@/games/make-24/ui/formula/FormulaKeypad";
-import { FormulaPanel } from "@/games/make-24/ui/formula/FormulaPanel";
-import { FormulaStatusAnnouncement } from "@/games/make-24/ui/formula/FormulaStatusAnnouncement";
-import { useFormulaClearHold } from "@/games/make-24/ui/formula/use-formula-clear-hold";
-import { useFormulaKeyboard } from "@/games/make-24/ui/formula/use-formula-keyboard";
-import { useFormulaSoundEffects } from "@/games/make-24/ui/formula/use-formula-sound-effects";
+import { FormulaKeypad } from "@/games/make-24/ui/board/FormulaKeypad";
+import { FormulaPanel } from "@/games/make-24/ui/board/FormulaPanel";
+import { FormulaStatusAnnouncement } from "@/games/make-24/ui/board/FormulaStatusAnnouncement";
+import { useFormulaClearHold } from "@/games/make-24/ui/board/use-formula-clear-hold";
+import { useFormulaKeyboard } from "@/games/make-24/ui/board/use-formula-keyboard";
+import { useFormulaSoundEffects } from "@/games/make-24/ui/board/use-formula-sound-effects";
 import { Make24ResultScreen } from "@/games/make-24/ui/result/Make24ResultScreen";
 import type {
   GamePlayScreenProps,
@@ -29,10 +27,7 @@ type Make24PlayProps = GamePlayScreenProps<Make24Difficulty, Make24Result> &
     pendingDigits: string | null;
     evaluation: Make24FormulaEvaluation;
     operation: Make24FormulaOperation | null;
-    onInsertToken: (token: Make24FormulaToken) => void;
-    onTypeDigit: (digit: string) => void;
-    onDeleteToken: () => void;
-    onMoveCaret: (caret: number) => void;
+    onInput: (input: Make24FormulaInput) => void;
   };
 
 export function Make24Play({
@@ -46,10 +41,7 @@ export function Make24Play({
   pendingDigits,
   evaluation,
   operation,
-  onInsertToken,
-  onTypeDigit,
-  onDeleteToken,
-  onMoveCaret,
+  onInput,
   canRestart,
   onRestart,
   onReplay,
@@ -68,10 +60,7 @@ export function Make24Play({
     areaRef: playAreaRef,
     formula,
     interactionDisabled: progress !== "playing",
-    onInsertToken,
-    onTypeDigit,
-    onDeleteToken,
-    onMoveCaret,
+    onInput,
   });
 
   return (
@@ -109,17 +98,17 @@ export function Make24Play({
           evaluation={evaluation}
           operation={operation}
           cleared={progress !== "playing"}
-          onMoveCaret={onMoveCaret}
+          onInput={onInput}
         />
       </main>
-      <FormulaKeypad
-        numbers={numbers}
-        formula={formula}
-        pendingDigits={pendingDigits}
-        onInsertToken={onInsertToken}
-        onDeleteToken={onDeleteToken}
-        onMoveCaret={onMoveCaret}
-      />
+      <footer className="mx-auto w-full max-w-lg shrink-0 px-3 pt-2 pb-3">
+        <FormulaKeypad
+          numbers={numbers}
+          formula={formula}
+          pendingDigits={pendingDigits}
+          onInput={onInput}
+        />
+      </footer>
       <FormulaStatusAnnouncement
         formula={formula}
         evaluation={evaluation}

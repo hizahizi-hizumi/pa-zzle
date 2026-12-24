@@ -4,25 +4,28 @@ import {
   useRef,
 } from "react";
 import type { Make24FormulaOperation } from "@/games/make-24/play/formula-operation";
+import type { Make24FormulaInput } from "@/games/make-24/play/formula-writing";
 import type { Make24Formula } from "@/games/make-24/puzzle/formula";
 import {
   countMissingMake24FormulaCloses,
   type Make24FormulaEvaluation,
 } from "@/games/make-24/puzzle/formula-reading";
 import { MAKE_24_TARGET } from "@/games/make-24/puzzle/rules";
-import { FormulaCaret } from "@/games/make-24/ui/formula/FormulaCaret";
-import { FormulaValue } from "@/games/make-24/ui/formula/FormulaValue";
+import { FormulaCaret } from "@/games/make-24/ui/board/FormulaCaret";
+import { FormulaCaretCue } from "@/games/make-24/ui/board/FormulaCaretCue";
+import { FormulaValue } from "@/games/make-24/ui/board/FormulaValue";
+import type { FormulaCue } from "@/games/make-24/ui/board/formula-cue";
 import {
   FORMULA_TARGET_WIDTH_EM,
   findNearestFormulaCaret,
   getFormulaRowCapacityEm,
   listFormulaGlyphs,
-} from "@/games/make-24/ui/formula/formula-layout";
+} from "@/games/make-24/ui/board/formula-layout";
 import {
   DIVISION_BY_ZERO_TEXT,
   describeFormula,
   formulaFlawTexts,
-} from "@/games/make-24/ui/formula/formula-names";
+} from "@/games/make-24/ui/board/formula-names";
 import {
   MOTION_EASING,
   playRejectionShake,
@@ -36,7 +39,12 @@ type FormulaPanelProps = {
   evaluation: Make24FormulaEvaluation;
   operation: Make24FormulaOperation | null;
   cleared: boolean;
-  onMoveCaret: (caret: number) => void;
+  /** `figure` は、チュートリアルと遊び方の例で、値までを決まった高さに収める。 */
+  layout?: "play" | "figure";
+  /** 遊び方の例で、指の縦のスクロールを式の上からも始められるようにする。 */
+  allowsScroll?: boolean;
+  cue?: FormulaCue | null;
+  onInput: (input: Make24FormulaInput) => void;
 };
 
 const REFUSAL_SHAKE_MS = 260;
@@ -63,7 +71,10 @@ export function FormulaPanel({
   evaluation,
   operation,
   cleared,
-  onMoveCaret,
+  layout = "play",
+  allowsScroll = false,
+  cue = null,
+  onInput,
 }: FormulaPanelProps) {
   const fieldRef = useRef<HTMLDivElement>(null);
   const shownOperationIdRef = useRef(operation?.id ?? null);
@@ -87,21 +98,30 @@ export function FormulaPanel({
     }
   }, [operation]);
 
+  const inPlay = layout === "play";
+  const caretCue = cue?.edit.type === "move-caret" ? cue.edit.caret : null;
+  const rowCapacityEm = getFormulaRowCapacityEm(glyphs);
+
   function moveCaretToPointer(event: ReactPointerEvent<HTMLElement>) {
     const written = fieldRef.current?.querySelectorAll("[data-written-token]");
-    onMoveCaret(
-      findNearestFormulaCaret(
+    onInput({
+      type: "move-caret",
+      caret: findNearestFormulaCaret(
         Array.from(written ?? [], (element) => element.getBoundingClientRect()),
         event.clientX,
       ),
-    );
+    });
   }
 
   return (
     <section
       aria-label="式"
       className={cn(
-        "relative flex min-h-0 flex-1 touch-none select-none items-center justify-center rounded-lg font-sans transition-colors duration-(--duration-slow) [container-type:size]",
+        "relative flex select-none items-center justify-center rounded-lg font-sans transition-colors duration-(--duration-slow)",
+        inPlay
+          ? "min-h-0 flex-1 [container-type:size]"
+          : "w-full flex-col [container-type:inline-size]",
+        allowsScroll ? "touch-pan-y" : "touch-none",
         cleared
           ? "bg-[#fdf0c8] text-[#241d0c] shadow-[0_0_0_6px_#fdf0c8]"
           : "text-foreground",
@@ -123,10 +143,17 @@ export function FormulaPanel({
         data-formula-row
         role="img"
         aria-label={`${describeFormula({ formula, suppliedCloseCount, pendingDigits })}。${missesTarget ? "24ではない" : `目標は${MAKE_24_TARGET}`}`}
-        // 横向きの低い画面では、式の下に空きが無いので、値を右へ添える幅を空ける。
-        className="flex w-full max-w-[44rem] items-center font-bold tabular-nums leading-none [@container(max-height:14rem)]:mr-44"
+        className={cn(
+          "flex w-full items-center font-bold tabular-nums leading-none",
+          // 横向きの低い画面では、式の下に空きが無いので、値を右へ添える幅を空ける。
+          inPlay
+            ? "max-w-[44rem] [@container(max-height:14rem)]:mr-44"
+            : "h-[4.75rem]",
+        )}
         style={{
-          fontSize: `min(6rem, 36cqh, min(100cqw, 44rem) / ${getFormulaRowCapacityEm(glyphs)})`,
+          fontSize: inPlay
+            ? `min(6rem, 36cqh, min(100cqw, 44rem) / ${rowCapacityEm})`
+            : `min(2.875rem, 100cqw / ${rowCapacityEm})`,
         }}
       >
         <div
@@ -158,7 +185,17 @@ export function FormulaPanel({
                 {tokenIndex === caret && pendingDigits === null && !cleared && (
                   <FormulaCaret side="left" />
                 )}
+                {tokenIndex === caretCue && (
+                  <FormulaCaretCue side="left">{cue?.content}</FormulaCaretCue>
+                )}
                 {text}
+                {index === tokens.length - 1 &&
+                  index === glyphs.length - 1 &&
+                  caretCue === tokens.length && (
+                    <FormulaCaretCue side="right">
+                      {cue?.content}
+                    </FormulaCaretCue>
+                  )}
                 {(tone === "pending" ||
                   (index === glyphs.length - 1 &&
                     caret === tokens.length &&
@@ -181,7 +218,14 @@ export function FormulaPanel({
           <span>{MAKE_24_TARGET}</span>
         </div>
       </div>
-      <p className="absolute inset-x-0 top-[min(50%+4.5rem,100%-3rem)] flex h-12 items-center justify-center gap-2 text-muted-foreground text-heading [@container(max-height:14rem)]:inset-y-0 [@container(max-height:14rem)]:right-2 [@container(max-height:14rem)]:h-auto [@container(max-height:14rem)]:justify-end">
+      <p
+        className={cn(
+          "flex items-center justify-center gap-2 text-muted-foreground text-heading",
+          inPlay
+            ? "absolute inset-x-0 top-[min(50%+4.5rem,100%-3rem)] h-12 [@container(max-height:14rem)]:inset-y-0 [@container(max-height:14rem)]:right-2 [@container(max-height:14rem)]:h-auto [@container(max-height:14rem)]:justify-end"
+            : "h-11",
+        )}
+      >
         {evaluation.status === "malformed" &&
           formulaFlawTexts[evaluation.flaw.reason]}
         {evaluation.status === "division-by-zero" && DIVISION_BY_ZERO_TEXT}

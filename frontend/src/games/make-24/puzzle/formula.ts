@@ -13,6 +13,11 @@ export type Make24Formula = {
   caret: number;
 };
 
+export type Make24FormulaEdit =
+  | { type: "insert"; token: Make24FormulaToken }
+  | { type: "delete" }
+  | { type: "move-caret"; caret: number };
+
 export type Make24FormulaInsertion =
   | { status: "inserted"; formula: Make24Formula }
   | { status: "refused" };
@@ -22,6 +27,32 @@ export const MAX_MAKE_24_FORMULA_OPEN_COUNT = 4;
 const MAX_OPERATOR_COUNT = MAKE_24_CARD_COUNT - 1;
 
 export const emptyMake24Formula: Make24Formula = { tokens: [], caret: 0 };
+
+export function isSameMake24FormulaToken(
+  left: Make24FormulaToken,
+  right: Make24FormulaToken,
+): boolean {
+  if (left.kind === "number") {
+    return right.kind === "number" && left.cardIndex === right.cardIndex;
+  }
+  if (left.kind === "operator") {
+    return right.kind === "operator" && left.operator === right.operator;
+  }
+  return left.kind === right.kind;
+}
+
+export function isSameMake24FormulaTokens(
+  left: readonly Make24FormulaToken[],
+  right: readonly Make24FormulaToken[],
+): boolean {
+  return (
+    left.length === right.length &&
+    left.every((token, index) => {
+      const other = right[index];
+      return other !== undefined && isSameMake24FormulaToken(token, other);
+    })
+  );
+}
 
 export function listUsedMake24CardIndexes(
   tokens: readonly Make24FormulaToken[],
@@ -127,4 +158,20 @@ export function moveMake24FormulaCaret(
 ): Make24Formula {
   const next = Math.min(Math.max(caret, 0), formula.tokens.length);
   return next === formula.caret ? formula : { ...formula, caret: next };
+}
+
+export function editMake24Formula(
+  formula: Make24Formula,
+  edit: Make24FormulaEdit,
+): Make24Formula {
+  switch (edit.type) {
+    case "insert": {
+      const insertion = insertMake24FormulaToken(formula, edit.token);
+      return insertion.status === "inserted" ? insertion.formula : formula;
+    }
+    case "delete":
+      return deleteMake24FormulaToken(formula);
+    case "move-caret":
+      return moveMake24FormulaCaret(formula, edit.caret);
+  }
 }

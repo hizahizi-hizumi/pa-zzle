@@ -8,8 +8,8 @@ import {
   getMake24OperatorRect,
   getMake24RectStyle,
 } from "@/games/make-24/ui/board/board-geometry";
+import { make24OperatorNames } from "@/games/make-24/ui/board/formula-names";
 import { getMake24KeyTargetProps } from "@/games/make-24/ui/board/use-make-24-keyboard";
-import { make24OperatorNames } from "@/games/make-24/ui/formula/formula-names";
 import { cn } from "@/lib/utils";
 
 type Make24OperatorButtonProps = {

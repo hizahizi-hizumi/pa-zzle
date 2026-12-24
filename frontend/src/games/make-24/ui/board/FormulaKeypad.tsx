@@ -1,7 +1,9 @@
 import { Delete } from "lucide-react";
 
 import { useOverlappingTouchTap } from "@/components/touch-tap";
+import type { Make24FormulaInput } from "@/games/make-24/play/formula-writing";
 import {
+  isSameMake24FormulaToken,
   listUsedMake24CardIndexes,
   type Make24Formula,
   type Make24FormulaToken,
@@ -10,16 +12,17 @@ import {
   make24OperatorSymbols,
   make24Operators,
 } from "@/games/make-24/puzzle/operator";
-import { FormulaKey } from "@/games/make-24/ui/formula/FormulaKey";
-import { make24OperatorNames } from "@/games/make-24/ui/formula/formula-names";
+import { FormulaKey } from "@/games/make-24/ui/board/FormulaKey";
+import type { FormulaCue } from "@/games/make-24/ui/board/formula-cue";
+import { make24OperatorNames } from "@/games/make-24/ui/board/formula-names";
 
 type FormulaKeypadProps = {
   numbers: readonly number[];
   formula: Make24Formula;
   pendingDigits: string | null;
-  onInsertToken: (token: Make24FormulaToken) => void;
-  onDeleteToken: () => void;
-  onMoveCaret: (caret: number) => void;
+  allowsScroll?: boolean;
+  cue?: FormulaCue | null;
+  onInput: (input: Make24FormulaInput) => void;
 };
 
 const caretMoves = [
@@ -31,15 +34,27 @@ export function FormulaKeypad({
   numbers,
   formula,
   pendingDigits,
-  onInsertToken,
-  onDeleteToken,
-  onMoveCaret,
+  allowsScroll,
+  cue = null,
+  onInput,
 }: FormulaKeypadProps) {
   const { getTapHandlers } = useOverlappingTouchTap();
   const usedIndexes = listUsedMake24CardIndexes(formula.tokens);
 
+  /** 字を入れるボタンに共通の、押したときの働きと印。 */
+  function getInsertKeyProps(token: Make24FormulaToken) {
+    const cued =
+      cue?.edit.type === "insert" &&
+      isSameMake24FormulaToken(cue.edit.token, token);
+    return {
+      allowsScroll,
+      cue: cued ? cue.content : null,
+      tapHandlers: getTapHandlers(() => onInput({ type: "insert", token })),
+    };
+  }
+
   return (
-    <footer className="relative mx-auto flex w-full max-w-lg shrink-0 flex-col gap-2 px-3 pt-2 pb-3">
+    <div className="relative flex w-full flex-col gap-2">
       {/* 式の場所を指で押せない読み上げの操作のため。見える止まり先が無いので、Tab では止めない。 */}
       <fieldset aria-label="入力位置" className="sr-only">
         {caretMoves.map(({ label, step }) => (
@@ -47,7 +62,9 @@ export function FormulaKeypad({
             key={label}
             type="button"
             tabIndex={-1}
-            onClick={() => onMoveCaret(formula.caret + step)}
+            onClick={() =>
+              onInput({ type: "move-caret", caret: formula.caret + step })
+            }
           >
             {label}
           </button>
@@ -62,9 +79,7 @@ export function FormulaKeypad({
             label={String(value)}
             kind="number"
             unavailable={usedIndexes.includes(cardIndex)}
-            tapHandlers={getTapHandlers(() =>
-              onInsertToken({ kind: "number", cardIndex, value }),
-            )}
+            {...getInsertKeyProps({ kind: "number", cardIndex, value })}
           >
             {value}
           </FormulaKey>
@@ -76,9 +91,7 @@ export function FormulaKeypad({
             key={operator}
             label={make24OperatorNames[operator]}
             kind="operator"
-            tapHandlers={getTapHandlers(() =>
-              onInsertToken({ kind: "operator", operator }),
-            )}
+            {...getInsertKeyProps({ kind: "operator", operator })}
           >
             {make24OperatorSymbols[operator]}
           </FormulaKey>
@@ -86,14 +99,14 @@ export function FormulaKeypad({
         <FormulaKey
           label="かっこを開く"
           kind="operator"
-          tapHandlers={getTapHandlers(() => onInsertToken({ kind: "open" }))}
+          {...getInsertKeyProps({ kind: "open" })}
         >
           (
         </FormulaKey>
         <FormulaKey
           label="かっこを閉じる"
           kind="operator"
-          tapHandlers={getTapHandlers(() => onInsertToken({ kind: "close" }))}
+          {...getInsertKeyProps({ kind: "close" })}
         >
           )
         </FormulaKey>
@@ -101,11 +114,13 @@ export function FormulaKeypad({
           label="1つ消す"
           kind="delete"
           unavailable={formula.caret === 0 && pendingDigits === null}
-          tapHandlers={getTapHandlers(onDeleteToken)}
+          allowsScroll={allowsScroll}
+          cue={cue?.edit.type === "delete" ? cue.content : null}
+          tapHandlers={getTapHandlers(() => onInput({ type: "delete" }))}
         >
           <Delete aria-hidden="true" className="size-6" />
         </FormulaKey>
       </fieldset>
-    </footer>
+    </div>
   );
 }

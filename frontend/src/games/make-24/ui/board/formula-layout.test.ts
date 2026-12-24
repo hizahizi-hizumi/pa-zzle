@@ -11,7 +11,7 @@ import {
   findNearestFormulaCaret,
   getFormulaRowCapacityEm,
   listFormulaGlyphs,
-} from "@/games/make-24/ui/formula/formula-layout";
+} from "@/games/make-24/ui/board/formula-layout";
 
 const SMALLEST_PANEL_WIDTH_PX = 351;
 const SMALLEST_FONT_SIZE_PX = 26;
