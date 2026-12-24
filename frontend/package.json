@@ -40,6 +40,7 @@
     "generate:kotoba-ate-accepted-words": "bun scripts/generate-kotoba-ate-accepted-words.ts",
     "generate:kotoba-ate-pool": "bun scripts/generate-kotoba-ate-problem-pool.ts",
     "generate:fukumenzan-pool": "bun scripts/generate-fukumenzan-problem-pool.ts",
+    "generate:fleet-puzzle-pool": "bun scripts/generate-fleet-puzzle-problem-pool.ts",
     "generate:light-up-pool": "bun scripts/generate-light-up-problem-pool.ts",
     "generate:number-snake-pool": "bun scripts/generate-number-snake-problem-pool.ts",
     "generate:loop-puzzle-pool": "bun scripts/generate-loop-puzzle-problem-pool.ts",
