@@ -7,55 +7,60 @@ import {
 } from "@testing-library/react";
 
 import {
-  type Make24TutorialAction,
+  editMake24Formula,
+  type Make24Formula,
+} from "@/games/make-24/puzzle/formula";
+import { parseMake24FormulaText } from "@/games/make-24/puzzle/formula-text";
+import {
+  findMake24TutorialEdit,
   make24Tutorial,
+  make24TutorialNumbers,
 } from "@/games/make-24/tutorial/tutorial";
-import { CLEAR_GOLD_START_MS } from "@/games/make-24/ui/board/clear/clear-timing";
 import { Make24Tutorial } from "@/games/make-24/ui/Make24Tutorial";
 import {
   completeTutorial,
   finishTutorialIntro,
+  getTutorialSituation,
   performTutorialAction,
   startTutorial,
 } from "@/games/tutorial";
 
-type Progress = ReturnType<typeof perform>;
+const started = finishTutorialIntro(startTutorial(make24Tutorial));
+type Progress = typeof started;
 
-function perform(...actions: readonly Make24TutorialAction[]) {
-  return actions.reduce(
-    (progress, action) =>
-      performTutorialAction(make24Tutorial, progress, action),
-    finishTutorialIntro(startTutorial(make24Tutorial)),
-  );
+function writeFormula(progress: Progress, formula: Make24Formula): Progress {
+  return performTutorialAction(make24Tutorial, progress, {
+    type: "write",
+    formula,
+  });
 }
 
-const demonstrate = {
-  type: "combine",
-  combination: { firstIndex: 2, operator: "add", secondIndex: 1 },
-} as const satisfies Make24TutorialAction;
-const undoDemonstration = {
-  type: "undo",
-} as const satisfies Make24TutorialAction;
-const makeFour = {
-  type: "combine",
-  combination: { firstIndex: 3, operator: "subtract", secondIndex: 2 },
-} as const satisfies Make24TutorialAction;
-const makeSix = {
-  type: "combine",
-  combination: { firstIndex: 1, operator: "subtract", secondIndex: 0 },
-} as const satisfies Make24TutorialAction;
-const makeTen = {
-  type: "combine",
-  combination: { firstIndex: 0, operator: "add", secondIndex: 2 },
-} as const satisfies Make24TutorialAction;
+function write(progress: Progress, text: string): Progress {
+  const tokens = parseMake24FormulaText(text, make24TutorialNumbers);
+  return writeFormula(progress, { tokens, caret: tokens.length });
+}
 
-const makeTwentyFour = {
-  type: "combine",
-  combination: { firstIndex: 0, operator: "multiply", secondIndex: 2 },
-} as const satisfies Make24TutorialAction;
-const completed = completeTutorial(
-  perform(demonstrate, undoDemonstration, makeFour, makeSix, makeTwentyFour),
-);
+/** 押す所を示す手順を、示したとおりに終えた所。 */
+function finishGuidedStep(start: Progress): Progress {
+  let progress = start;
+  while (progress.stepIndex === start.stepIndex) {
+    const edit = findMake24TutorialEdit(
+      getTutorialSituation(make24Tutorial, progress),
+      progress.boardState,
+    )!;
+    progress = writeFormula(
+      progress,
+      editMake24Formula(progress.boardState.formula, edit),
+    );
+  }
+  return progress;
+}
+
+const written = finishGuidedStep(started);
+const opened = finishGuidedStep(written);
+const enclosed = write(opened, "(10+2)×4+1");
+const freed = write(enclosed, "(10−2)×4+1");
+const completed = completeTutorial(write(freed, "(10−2)×(4−1)"));
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
@@ -67,19 +72,15 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-function getTarget(name: string): HTMLElement {
-  return document.querySelector<HTMLElement>(`[data-key-target="${name}"]`)!;
-}
-
 function press(...names: readonly string[]): void {
   for (const name of names) {
-    fireEvent.click(getTarget(name));
+    fireEvent.click(screen.getByRole("button", { name }));
   }
 }
 
 function pressKeys(...keys: readonly string[]): void {
   for (const key of keys) {
-    fireEvent.keyDown(document.activeElement ?? document.body, { key });
+    fireEvent.keyDown(document.body, { key });
   }
 }
 
@@ -89,29 +90,25 @@ function wait(ms: number): void {
   });
 }
 
-function getUndoButton(): HTMLButtonElement {
-  return screen.getByRole<HTMLButtonElement>("button", { name: "待った" });
-}
-
-/** 指の付いた所。待ったは `undo` とする。 */
+/** 指の付いた所。入力位置の印は、右隣の字で表す。 */
 function readPointed(): string | null {
   const pointer = document.querySelector('[data-tutorial-cue="pointer"]');
-  const target = pointer?.closest("[data-overlaid-target]");
-  return pointer && !target
-    ? "undo"
-    : (target?.getAttribute("data-overlaid-target") ?? null);
-}
-
-function listCardNames(): (string | null)[] {
-  return Array.from(document.querySelectorAll("[data-key-target^=card]")).map(
-    (card) => card.getAttribute("aria-label"),
+  return (
+    pointer?.closest("button")?.getAttribute("aria-label") ??
+    pointer?.closest("[data-written-token]")?.textContent ??
+    null
   );
 }
 
-function listPressedNames(): (string | null)[] {
-  return screen
-    .queryAllByRole("button", { pressed: true })
-    .map((button) => button.getAttribute("aria-label"));
+function readFormula(): string {
+  return Array.from(
+    document.querySelectorAll("[data-written-token]"),
+    (token) => token.textContent,
+  ).join("");
+}
+
+function queryCue(kind: string): Element | null {
+  return document.querySelector(`[data-tutorial-cue="${kind}"]`);
 }
 
 describe("Make24Tutorial", () => {
@@ -133,207 +130,7 @@ describe("Make24Tutorial", () => {
     vi.clearAllMocks();
   });
 
-  describe("計算の仕方を教える手順の場合", () => {
-    beforeEach(() => {
-      renderTutorial(perform());
-    });
-
-    test("数・記号・数の順に、押す所へ印を移すこと", () => {
-      const first = readPointed();
-      press("card-2");
-      const second = readPointed();
-      press("operator-0");
-      const third = readPointed();
-
-      expect([first, second, third]).toEqual([
-        "card-2",
-        "operator-0",
-        "card-1",
-      ]);
-    });
-
-    test("印のほかを押すと、選ばず、印を濃くし直すこと", () => {
-      press("card-0");
-
-      const pressed = listPressedNames();
-      const recall = document.querySelector('[data-tutorial-cue="recall"]');
-
-      expect(pressed).toEqual([]);
-      expect(recall).not.toBeNull();
-    });
-
-    test("戻す手が無い間は、待ったを押せないこと", () => {
-      const undoDisabled = getUndoButton().disabled;
-
-      expect(undoDisabled).toBe(true);
-    });
-
-    test("押し終えると、できた数を見せてから、待ったを押す一言と印へ替えること", () => {
-      press("card-2", "operator-0", "card-1");
-      const heldMessage = screen.queryByText(/8に7を足します/);
-      const heldPointed = readPointed();
-      const acknowledged = document.querySelector(
-        '[data-tutorial-cue="acknowledgement"]',
-      );
-      wait(1000);
-
-      const message = screen.queryByText(/15を8と7に戻します/);
-      const pointed = readPointed();
-
-      expect(heldMessage).not.toBeNull();
-      expect(heldPointed).toBeNull();
-      expect(acknowledged).not.toBeNull();
-      expect(message).not.toBeNull();
-      expect(pointed).toBe("undo");
-    });
-  });
-
-  describe("使う数と記号を選ばせる手順の場合", () => {
-    beforeEach(() => {
-      renderTutorial(perform(demonstrate, undoDemonstration));
-    });
-
-    test("押す所を示さず、手が止まったときだけ、次に押す所を示すこと", () => {
-      const before = readPointed();
-      wait(7000);
-      press("card-0");
-      wait(7000);
-      const whileTrying = readPointed();
-      wait(2000);
-
-      const idle = readPointed();
-
-      expect(before).toBeNull();
-      expect(whileTrying).toBeNull();
-      expect(idle).toBe("card-3");
-    });
-
-    test("7と−を選んで手が止まったら、続けて押す1を示すこと", () => {
-      press("card-1", "operator-1");
-      wait(8000);
-
-      const pointed = readPointed();
-
-      expect(pointed).toBe("card-0");
-    });
-
-    test("数を選んでいる間に Esc を押すと、選びだけを外し、チュートリアルを閉じないこと", () => {
-      press("card-1");
-      pressKeys("Escape");
-
-      const pressed = listPressedNames();
-
-      expect(pressed).toEqual([]);
-      expect(onClose).not.toHaveBeenCalled();
-    });
-
-    test("何も選んでいなければ、Esc でチュートリアルを閉じること", () => {
-      pressKeys("Escape");
-
-      expect(onClose).toHaveBeenCalledOnce();
-    });
-
-    test("外れた手の後は、待ったへ印を付け、数を押しても選ばないこと", () => {
-      press("card-1", "operator-0", "card-2");
-      wait(1000);
-      press("card-0");
-
-      const message = screen.queryByText(/7\+8は15になるので/);
-      const pointed = readPointed();
-      const pressed = listPressedNames();
-
-      expect(message).not.toBeNull();
-      expect(pointed).toBe("undo");
-      expect(pressed).toEqual(["15、7+8"]);
-    });
-
-    test("待ったを押すと、計算の前へ戻り、1つ目の数を選んでおくこと", () => {
-      press("card-1", "operator-0", "card-2");
-      wait(1000);
-      fireEvent.click(getUndoButton());
-
-      const message = screen.queryByText(/4に6を掛けると/);
-      const pressed = listPressedNames();
-
-      expect(message).not.toBeNull();
-      expect(pressed).toEqual(["7"]);
-    });
-  });
-
-  describe("手を離した場合", () => {
-    beforeEach(() => {
-      renderTutorial(perform(demonstrate, undoDemonstration, makeFour));
-    });
-
-    test("ヒントを押すまでは、手が止まっても印を付けないこと", () => {
-      wait(20_000);
-      const before = readPointed();
-      fireEvent.click(screen.getByRole("button", { name: "ヒント" }));
-
-      const after = readPointed();
-      const message = screen.queryByText(/6を作ります/);
-
-      expect(before).toBeNull();
-      expect(after).toBe("card-1");
-      expect(message).not.toBeNull();
-    });
-
-    test("別の数と記号を選んでいるときのヒントは、選びを外し、示す手の1つ目から示すこと", () => {
-      press("card-0", "operator-0");
-      fireEvent.click(screen.getByRole("button", { name: "ヒント" }));
-
-      const pointed = readPointed();
-      const pressed = listPressedNames();
-
-      expect(pointed).toBe("card-1");
-      expect(pressed).toEqual([]);
-    });
-
-    test("ヒントと違う数を押すと、ヒントを消し、もう一度求められるようにすること", () => {
-      fireEvent.click(screen.getByRole("button", { name: "ヒント" }));
-      press("card-0");
-
-      const pointed = readPointed();
-      const hintButton = screen.queryByRole("button", { name: "ヒント" });
-
-      expect(pointed).toBeNull();
-      expect(hintButton).not.toBeNull();
-    });
-
-    test("24へ届かなくなった後のヒントは、待ったを示すこと", () => {
-      press("card-1", "operator-0", "card-0");
-      wait(1000);
-      fireEvent.click(screen.getByRole("button", { name: "ヒント" }));
-
-      const pointed = readPointed();
-
-      expect(pointed).toBe("undo");
-    });
-  });
-
-  describe("最後の1つが24でない場合", () => {
-    beforeEach(() => {
-      renderTutorial(
-        perform(demonstrate, undoDemonstration, makeFour, makeSix, makeTen),
-      );
-    });
-
-    test("数を押すと、本番と同じく待ったを跳ねさせること", () => {
-      const animate = vi.fn(() => ({ cancel() {} }) as unknown as Animation);
-      Element.prototype.animate = animate;
-      press("card-2");
-
-      const nudged = animate.mock.contexts.some(
-        (element) =>
-          element instanceof HTMLElement &&
-          element.dataset.onlyWayForward === "true",
-      );
-
-      expect(nudged).toBe(true);
-    });
-  });
-
-  describe("6と4から24を作った場合", () => {
+  describe("解き終えた盤面から始めの盤面へ替えている間の場合", () => {
     beforeEach(() => {
       Element.prototype.animate = vi.fn(
         () =>
@@ -342,26 +139,250 @@ describe("Make24Tutorial", () => {
             cancel() {},
           }) as unknown as Animation,
       );
-      renderTutorial(
-        perform(demonstrate, undoDemonstration, makeFour, makeSix),
+      renderTutorial(startTutorial(make24Tutorial));
+      press("はじめる");
+    });
+
+    test("キーを押しても、式に入れないこと", () => {
+      pressKeys("1", "0", "+");
+
+      const written = Array.from(
+        document.querySelectorAll('[data-formula-row][aria-label^="まだ"]'),
       );
-      press("card-0", "operator-2", "card-2");
+
+      expect(written).toHaveLength(1);
+    });
+  });
+
+  describe("式を書く手順の場合", () => {
+    beforeEach(() => {
+      renderTutorial(started);
     });
 
-    test("金になり始めるまでは、完成の一言を出さないこと", () => {
-      wait(CLEAR_GOLD_START_MS - 1);
+    test("式の順に、押す所へ印を移すこと", () => {
+      const pointed = ["10", "足す", "2", "掛ける", "4", "足す", "1"].map(
+        (name) => {
+          const shown = readPointed();
+          press(name);
+          return shown;
+        },
+      );
 
-      const message = screen.queryByText("24ができました");
-
-      expect(message).toBeNull();
+      expect(pointed).toEqual(["10", "足す", "2", "掛ける", "4", "足す", "1"]);
+      expect(readFormula()).toBe("10+2×4+1");
     });
 
-    test("金になり始めたら、完成の一言を出すこと", () => {
-      wait(CLEAR_GOLD_START_MS);
+    test("印のほかを押すと、式を変えず、印を濃くし直すこと", () => {
+      press("4");
 
-      const message = screen.queryByText("24ができました");
+      const recall = document.querySelector('[data-tutorial-cue="recall"]');
+
+      expect(readFormula()).toBe("");
+      expect(recall).not.toBeNull();
+    });
+
+    test("示した数を、数字のキーで続けて打てること", () => {
+      pressKeys("1", "0", "+");
+
+      const formula = readFormula();
+
+      expect(formula).toBe("10+");
+    });
+
+    test("示したとおりに入れた字に、正しい手の合図を重ねること", () => {
+      press("10");
+
+      const acknowledged = queryCue("acknowledgement");
+
+      expect(acknowledged).not.toBeNull();
+    });
+
+    test("書き終えると、答えを読む間を置いてから、次の一言と印へ替えること", () => {
+      press("10", "足す", "2", "掛ける", "4", "足す", "1");
+      const heldMessage = screen.queryByText(/順に押して/);
+      const heldPointed = readPointed();
+      wait(1200);
+
+      const message = screen.queryByText(/19になりました/);
+      const pointed = readPointed();
+
+      expect(heldMessage).not.toBeNull();
+      expect(heldPointed).toBeNull();
+      expect(message).not.toBeNull();
+      expect(pointed).toBe("10");
+    });
+  });
+
+  describe("先頭に「(」を入れる手順の場合", () => {
+    beforeEach(() => {
+      renderTutorial(written);
+    });
+
+    test("矢印キーで先頭まで動かすと、「(」のボタンへ印を移すこと", () => {
+      const before = readPointed();
+      pressKeys(...Array(7).fill("ArrowLeft"));
+
+      const recall = queryCue("recall");
+      const pointed = readPointed();
+
+      expect(before).toBe("10");
+      expect(recall).toBeNull();
+      expect(pointed).toBe("かっこを開く");
+    });
+
+    test("読み上げで1つずつ動かしても、「(」のボタンへ印を移すこと", () => {
+      for (let count = 0; count < 7; count += 1) {
+        press("入力位置を左へ");
+      }
+
+      const pointed = readPointed();
+
+      expect(pointed).toBe("かっこを開く");
+    });
+
+    test("縦の線を示した所から離すと、印を濃くし直すこと", () => {
+      pressKeys("ArrowLeft", "ArrowRight");
+
+      const recall = queryCue("recall");
+
+      expect(recall).not.toBeNull();
+    });
+  });
+
+  describe("閉じかっこを入れる所を選ばせる手順の場合", () => {
+    beforeEach(() => {
+      renderTutorial(opened);
+    });
+
+    test("手が止まったときだけ押す所を示し、縦の線を動かした後は続けて押す字を示すこと", () => {
+      const before = readPointed();
+      wait(8000);
+      const idle = readPointed();
+      pressKeys("ArrowRight", "ArrowRight", "ArrowRight");
+
+      const afterMove = readPointed();
+
+      expect(before).toBeNull();
+      expect(idle).toBe("×");
+      expect(afterMove).toBe("かっこを閉じる");
+    });
+
+    test("10+2を囲むと、囲んだ所に合図を重ね、間を置いて次の一言へ替えること", () => {
+      pressKeys("ArrowRight", "ArrowRight", "ArrowRight", ")");
+      const achieved = queryCue("achievement");
+      wait(1200);
+
+      const message = screen.queryByText(/49になりました/);
+
+      expect(achieved).not.toBeNull();
+      expect(message).not.toBeNull();
+      expect(queryCue("achievement")).toBeNull();
+    });
+  });
+
+  describe("記号を選ばせる手順の場合", () => {
+    beforeEach(() => {
+      renderTutorial(enclosed);
+    });
+
+    test("縦の線を動かす所を示し、動かした後は手が止まるまで記号を示さないこと", () => {
+      const caretPointed = readPointed();
+      pressKeys(...Array(6).fill("ArrowLeft"));
+      const whileChoosing = readPointed();
+      wait(8000);
+
+      const idle = readPointed();
+
+      expect(caretPointed).toBe("2");
+      expect(whileChoosing).toBeNull();
+      expect(idle).toBe("引く");
+    });
+
+    test("8にならない式には、できた数を言い、続けて直せるようにすること", () => {
+      pressKeys(...Array(6).fill("ArrowLeft"), "*");
+      const message = screen.queryByText(/10×2は20になりました/);
+      pressKeys("-");
+
+      const formula = readFormula();
+      const achieved = queryCue("achievement");
 
       expect(message).not.toBeNull();
+      expect(formula).toBe("(10−2)×4+1");
+      expect(achieved).not.toBeNull();
+    });
+  });
+
+  describe("手を離した場合", () => {
+    beforeEach(() => {
+      renderTutorial(freed);
+    });
+
+    test("手が止まっても印を付けず、ヒントを求めたときだけ付けること", () => {
+      wait(20_000);
+      const before = readPointed();
+      press("ヒント");
+
+      const after = readPointed();
+      const message = screen.queryByText(/4と1をかっこで囲んで/);
+
+      expect(before).toBeNull();
+      expect(after).toBe("4");
+      expect(message).not.toBeNull();
+    });
+
+    test("ヒントは、縦の線を動かす間は残し、式が変わったら消して、もう一度求められるようにすること", () => {
+      press("ヒント");
+      pressKeys("ArrowLeft", "ArrowLeft", "ArrowLeft");
+      const afterMove = readPointed();
+      const heldMessage = screen.queryByText(/かっこで囲んで/);
+      pressKeys("(");
+
+      const afterWrite = readPointed();
+      const message = screen.queryByText(/かっこで囲んで/);
+      const hintButton = screen.queryByRole("button", { name: "ヒント" });
+
+      expect(afterMove).toBe("かっこを開く");
+      expect(heldMessage).not.toBeNull();
+      expect(afterWrite).toBeNull();
+      expect(message).toBeNull();
+      expect(hintButton).not.toBeNull();
+    });
+
+    test("式を全部消すと、式を作ることから言い直すこと", () => {
+      pressKeys(...Array(9).fill("Backspace"));
+
+      const message = screen.queryByText(/24になる式を作りましょう/);
+
+      expect(message).not.toBeNull();
+    });
+
+    test("ヒントの後に違う手を打つと、出た答えを言うこと", () => {
+      pressKeys("ArrowLeft");
+      press("ヒント");
+      pressKeys("-");
+
+      const message = screen.queryByText(/答えが31になりました/);
+
+      expect(message).not.toBeNull();
+    });
+  });
+
+  describe("24になる式を書いた場合", () => {
+    beforeEach(() => {
+      renderTutorial(write(freed, "(10−2)×(4−"));
+      press("1");
+    });
+
+    test("完成の一言を出し、式を読む間を置いてから、覚えたルールを見せること", () => {
+      const message = screen.queryByText("24ができました");
+      const heldRecap = screen.queryByRole("list", { name: "覚えたルール" });
+      wait(1200);
+
+      const recap = screen.queryByRole("list", { name: "覚えたルール" });
+
+      expect(message).not.toBeNull();
+      expect(heldRecap).toBeNull();
+      expect(recap).not.toBeNull();
     });
   });
 
@@ -370,29 +391,18 @@ describe("Make24Tutorial", () => {
       renderTutorial(completed);
     });
 
-    test("完成の一言と、覚えたルールを見せること", () => {
-      const message = screen.queryByText("24ができました");
-      const recap = screen.getByRole("list", { name: "覚えたルール" });
-
-      expect(message).not.toBeNull();
-      expect(recap.children).toHaveLength(3);
-    });
-
     test("本番へ進む操作で、本番を始めること", () => {
-      fireEvent.click(screen.getByRole("button", { name: "レベル 2を遊ぶ" }));
+      press("レベル 2を遊ぶ");
 
       expect(onStart).toHaveBeenCalledOnce();
       expect(onClose).not.toHaveBeenCalled();
     });
 
     test("もう一度を押すと、導入を見せずに最初の手順から始めること", () => {
-      fireEvent.click(screen.getByRole("button", { name: "もう一度" }));
+      press("もう一度");
 
-      const pointed = readPointed();
-      const names = listCardNames();
-
-      expect(pointed).toBe("card-2");
-      expect(names).toEqual(["1", "7", "8", "12"]);
+      expect(readPointed()).toBe("10");
+      expect(readFormula()).toBe("");
     });
   });
 
@@ -405,27 +415,10 @@ describe("Make24Tutorial", () => {
 
     test("プレイ中の問題へのつながりを言い、プレイへ戻れること", () => {
       const message = screen.queryByText("プレイ中の問題と同じルールです");
-      fireEvent.click(screen.getByRole("button", { name: "プレイに戻る" }));
+      press("プレイに戻る");
 
       expect(message).not.toBeNull();
       expect(onClose).toHaveBeenCalledOnce();
-    });
-  });
-
-  describe("計算で札が無くなり、フォーカスが盤面を離れている場合", () => {
-    beforeEach(() => {
-      renderTutorial(perform(demonstrate));
-    });
-
-    test("Backspace で待ったを受けること", () => {
-      const focusedTarget =
-        document.activeElement?.closest("[data-key-target]");
-      pressKeys("Backspace");
-
-      const names = listCardNames();
-
-      expect(focusedTarget).toBeNull();
-      expect(names).toEqual(["1", "7", "8", "12"]);
     });
   });
 });

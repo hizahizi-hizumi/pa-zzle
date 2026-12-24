@@ -4,32 +4,25 @@ import {
   fireEvent,
   render,
   screen,
-  within,
 } from "@testing-library/react";
 
 import {
   _private,
   GoalPlayback,
 } from "@/games/make-24/ui/Make24HowToPlayDialog/GoalPlayback";
-import { playSound } from "@/lib/audio/sound-effects";
+import { goalFrames } from "@/games/make-24/ui/Make24HowToPlayDialog/goal-frames";
 import { prefersReducedMotion } from "@/lib/motion";
-
-vi.mock("@/lib/audio/sound-effects", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/lib/audio/sound-effects")>()),
-  playSound: vi.fn(),
-}));
 
 vi.mock("@/lib/motion", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/motion")>()),
   prefersReducedMotion: vi.fn(() => false),
 }));
 
-const { GOAL_START_HOLD_MS, goalFrameStartTimes } = _private;
-const solvedAt = goalFrameStartTimes.at(-1)!;
+const { GOAL_START_HOLD_MS, GOAL_PRESS_INTERVAL_MS } = _private;
+const pressCount = goalFrames.length - 1;
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
-  vi.mocked(playSound).mockClear();
 });
 
 afterEach(() => {
@@ -38,20 +31,27 @@ afterEach(() => {
   vi.mocked(prefersReducedMotion).mockReturnValue(false);
 });
 
-function advance(ms: number): void {
-  act(() => {
-    vi.advanceTimersByTime(ms);
-  });
+function advancePresses(count: number): void {
+  for (let press = 0; press < count; press += 1) {
+    act(() => {
+      vi.advanceTimersByTime(
+        press === 0 ? GOAL_START_HOLD_MS : GOAL_PRESS_INTERVAL_MS,
+      );
+    });
+  }
 }
 
-function listCardNames(): (string | null)[] {
-  return Array.from(document.querySelectorAll("[data-key-target^=card]")).map(
-    (card) => card.getAttribute("aria-label"),
+function readFormula(): string {
+  return Array.from(
+    document.querySelectorAll("[data-written-token]"),
+    (token) => token.textContent,
+  ).join("");
+}
+
+function readPanel(): string | null {
+  return (
+    document.querySelector('section[aria-label="式"]')?.textContent ?? null
   );
-}
-
-function isGold(): boolean {
-  return document.querySelector("[data-gold-bar]") !== null;
 }
 
 function getReplayButton(): HTMLButtonElement {
@@ -70,73 +70,56 @@ describe("GoalPlayback", () => {
       render(<GoalPlayback />);
     });
 
-    test("開いた直後は、始まりの4つの数を見せ、見せ直すボタンを出さないこと", () => {
-      const names = listCardNames();
+    test("開いた直後は、何も書いていない式を見せ、見せ直すボタンを出さないこと", () => {
+      const formula = readFormula();
       const replayDisabled = getReplayButton().disabled;
 
-      expect(names).toEqual(["1", "2", "4", "10"]);
+      expect(formula).toBe("");
       expect(replayDisabled).toBe(true);
     });
 
-    test("始まりを見せた後、1回ずつ押して1手目の数を作ること", () => {
-      advance(goalFrameStartTimes[3]!);
+    test("始まりを見せた後、1つずつ書くこと", () => {
+      advancePresses(3);
 
-      const names = listCardNames();
+      const formula = readFormula();
 
-      expect(names).toEqual(["1", "8、10−2", "4"]);
+      expect(formula).toBe("(7−");
     });
 
-    test("最後の手まで、金の延べ棒を見せないこと", () => {
-      advance(solvedAt - 1);
+    test("書き終えたら、閉じかっこの入った24の姿を見せ、見せ直すボタンを出して飛ばす面を外すこと", () => {
+      advancePresses(pressCount);
 
-      const gold = isGold();
-
-      expect(gold).toBe(false);
-    });
-
-    test("最後の手で金の延べ棒を見せ、終わったら見せ直すボタンを出して飛ばす面を外すこと", () => {
-      advance(solvedAt);
-      advance(0);
-
-      const gold = isGold();
+      const formula = readFormula();
       const replayDisabled = getReplayButton().disabled;
       const skipTarget = querySkipTarget();
 
-      expect(gold).toBe(true);
+      expect(formula).toBe("(7−1)×(12−8");
+      expect(readPanel()).toBe("(7−1)×(12−8)=24");
+      expect(screen.queryByText("24になった")).not.toBeNull();
       expect(replayDisabled).toBe(false);
       expect(skipTarget).toBeNull();
     });
 
-    test("最後まで、音を鳴らさないこと", () => {
-      advance(solvedAt);
-
-      expect(playSound).not.toHaveBeenCalled();
-    });
-
     test("途中で盤面を押すと、残りを飛ばして24ができた姿を見せること", () => {
-      advance(GOAL_START_HOLD_MS);
+      advancePresses(1);
       fireEvent.click(querySkipTarget()!);
 
-      const gold = isGold();
-      const replayDisabled = getReplayButton().disabled;
+      const formula = readFormula();
 
-      expect(gold).toBe(true);
-      expect(replayDisabled).toBe(false);
+      expect(formula).toBe("(7−1)×(12−8");
     });
 
-    test("見せ直すと、始まりの4つの数から見せること", () => {
+    test("見せ直すと、何も書いていない式から見せること", () => {
       fireEvent.click(querySkipTarget()!);
       fireEvent.click(getReplayButton());
 
-      const names = listCardNames();
+      const formula = readFormula();
 
-      expect(names).toEqual(["1", "2", "4", "10"]);
+      expect(formula).toBe("");
     });
 
     test("盤面のボタンを、画面の操作として受けないこと", () => {
-      const board = within(
-        screen.getByRole("img", { name: "ゴールの盤面" }),
-      ).getByRole("group");
+      const board = screen.getByRole("img", { name: "ゴールの盤面" });
 
       expect(board.closest("[inert]")).not.toBeNull();
     });
@@ -148,22 +131,12 @@ describe("GoalPlayback", () => {
       render(<GoalPlayback />);
     });
 
-    test("始まりを見せている間は、始まりの4つの数のままにすること", () => {
-      advance(GOAL_START_HOLD_MS - 1);
-
-      const names = listCardNames();
-
-      expect(names).toEqual(["1", "2", "4", "10"]);
-    });
-
     test("始まりを見せた後、途中を見せずに24ができた姿にすること", () => {
-      advance(GOAL_START_HOLD_MS);
+      advancePresses(1);
 
-      const gold = isGold();
-      const replayDisabled = getReplayButton().disabled;
+      const formula = readFormula();
 
-      expect(gold).toBe(true);
-      expect(replayDisabled).toBe(false);
+      expect(formula).toBe("(7−1)×(12−8");
     });
   });
 });

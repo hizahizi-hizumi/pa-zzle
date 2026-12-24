@@ -12,7 +12,7 @@ import {
   make24OperatorSymbols,
   make24Operators,
 } from "@/games/make-24/puzzle/operator";
-import { FormulaKey } from "@/games/make-24/ui/board/FormulaKey";
+import { FormulaKey } from "@/games/make-24/ui/board/FormulaKeypad/FormulaKey";
 import type { FormulaCue } from "@/games/make-24/ui/board/formula-cue";
 import { make24OperatorNames } from "@/games/make-24/ui/board/formula-names";
 
@@ -20,6 +20,7 @@ type FormulaKeypadProps = {
   numbers: readonly number[];
   formula: Make24Formula;
   pendingDigits: string | null;
+  interactionDisabled: boolean;
   allowsScroll?: boolean;
   cue?: FormulaCue | null;
   onInput: (input: Make24FormulaInput) => void;
@@ -34,6 +35,7 @@ export function FormulaKeypad({
   numbers,
   formula,
   pendingDigits,
+  interactionDisabled,
   allowsScroll,
   cue = null,
   onInput,
@@ -41,15 +43,22 @@ export function FormulaKeypad({
   const { getTapHandlers } = useOverlappingTouchTap();
   const usedIndexes = listUsedMake24CardIndexes(formula.tokens);
 
+  function sendInput(input: Make24FormulaInput): void {
+    if (!interactionDisabled) {
+      onInput(input);
+    }
+  }
+
   /** 字を入れるボタンに共通の、押したときの働きと印。 */
   function getInsertKeyProps(token: Make24FormulaToken) {
     const cued =
       cue?.edit.type === "insert" &&
       isSameMake24FormulaToken(cue.edit.token, token);
     return {
+      interactionDisabled,
       allowsScroll,
       cue: cued ? cue.content : null,
-      tapHandlers: getTapHandlers(() => onInput({ type: "insert", token })),
+      tapHandlers: getTapHandlers(() => sendInput({ type: "insert", token })),
     };
   }
 
@@ -62,8 +71,9 @@ export function FormulaKeypad({
             key={label}
             type="button"
             tabIndex={-1}
+            aria-disabled={interactionDisabled}
             onClick={() =>
-              onInput({ type: "move-caret", caret: formula.caret + step })
+              sendInput({ type: "move-caret", caret: formula.caret + step })
             }
           >
             {label}
@@ -114,9 +124,10 @@ export function FormulaKeypad({
           label="1つ消す"
           kind="delete"
           unavailable={formula.caret === 0 && pendingDigits === null}
+          interactionDisabled={interactionDisabled}
           allowsScroll={allowsScroll}
           cue={cue?.edit.type === "delete" ? cue.content : null}
-          tapHandlers={getTapHandlers(() => onInput({ type: "delete" }))}
+          tapHandlers={getTapHandlers(() => sendInput({ type: "delete" }))}
         >
           <Delete aria-hidden="true" className="size-6" />
         </FormulaKey>

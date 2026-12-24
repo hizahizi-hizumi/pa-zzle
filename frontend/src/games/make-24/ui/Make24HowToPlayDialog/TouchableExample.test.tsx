@@ -1,5 +1,4 @@
 import {
-  act,
   cleanup,
   fireEvent,
   render,
@@ -8,24 +7,22 @@ import {
 } from "@testing-library/react";
 
 import { HowToPlayExamplePanel } from "@/components/HowToPlayExamplePanel";
+import { parseMake24FormulaText } from "@/games/make-24/puzzle/formula-text";
+import { FormulaKeypad } from "@/games/make-24/ui/board/FormulaKeypad";
 import {
-  createHowToPlayExampleSelections,
-  HowToPlayExampleSelectionsContext,
-} from "@/components/how-to-play-example-selection";
-import { Make24Board } from "@/games/make-24/ui/board/Make24Board";
-import {
-  chainExample,
+  awaitingCloseExample,
+  closeExample,
+  flawedExample,
   type Make24HowToPlayExample,
-  orderExamples,
-  pressExample,
-  reselectExample,
-  stuckExample,
+  orderExample,
+  parenthesesExample,
+  replaceExample,
   targetExample,
-  valueExamples,
+  writeExample,
   zeroExample,
 } from "@/games/make-24/ui/Make24HowToPlayDialog/example-definitions";
 import { TouchableExample } from "@/games/make-24/ui/Make24HowToPlayDialog/TouchableExample";
-import { playSound, type SoundEffect } from "@/lib/audio/sound-effects";
+import { playSound } from "@/lib/audio/sound-effects";
 
 vi.mock("@/lib/audio/sound-effects", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/audio/sound-effects")>()),
@@ -46,62 +43,65 @@ function renderExample(example: Make24HowToPlayExample): void {
   );
 }
 
-function getTarget(name: string): HTMLElement {
-  return document.querySelector<HTMLElement>(`[data-key-target="${name}"]`)!;
+/** 例の式を、`text` まで書いた状態にする。`|` は入力位置で、無ければ末尾にする。 */
+function startFrom(
+  example: Make24HowToPlayExample,
+  text: string,
+  awaitsClose = false,
+): Make24HowToPlayExample {
+  const [beforeCaret = ""] = text.split("|");
+  return {
+    ...example,
+    formula: {
+      tokens: parseMake24FormulaText(text.replace("|", " "), example.numbers),
+      caret: parseMake24FormulaText(beforeCaret).length,
+      awaitsClose,
+    },
+  };
 }
 
-function press(...names: readonly string[]): void {
-  for (const name of names) {
-    fireEvent.click(getTarget(name));
-  }
+function press(name: string): void {
+  fireEvent.click(screen.getByRole("button", { name }));
 }
 
-function readHint(): string | null {
+function pressExampleKey(key: string): void {
+  fireEvent.keyDown(screen.getByRole("button", { name: "足す" }), { key });
+}
+
+function readFormula(): string {
+  return Array.from(
+    document.querySelectorAll("[data-written-token]"),
+    (token) => token.textContent,
+  ).join("");
+}
+
+function readHinted(): string | null {
   return (
     document
-      .querySelector("[data-overlaid-target]")
-      ?.getAttribute("data-overlaid-target") ?? null
+      .querySelector("[data-how-to-play-press-hint]")
+      ?.closest("button")
+      ?.getAttribute("aria-label") ?? null
   );
 }
 
-function getUndoButton(): HTMLButtonElement {
-  return screen.getByRole<HTMLButtonElement>("button", { name: "待った" });
-}
-
-function listCardNames(): (string | null)[] {
-  return Array.from(
-    document.querySelectorAll("[data-key-target^=card]"),
-    (card) => card.getAttribute("aria-label"),
-  );
-}
-
-function isUndoHinted(): boolean {
+/** 縦の線を動かす手がかりが付いた所の、右隣の字。 */
+function readHintedCaret(): string | null {
   return (
-    document.querySelector(
-      "[data-only-way-forward] ~ [data-how-to-play-press-hint]",
-    ) !== null
+    document
+      .querySelector("[data-formula-caret-cue] [data-how-to-play-press-hint]")
+      ?.closest("[data-written-token]")?.textContent ?? null
   );
 }
 
-function hasColdIngot(): boolean {
-  return document.body.innerHTML.includes("(--workshop-cold-top)");
+function readFlaggedText(): string {
+  return Array.from(
+    document.querySelectorAll("[data-flawed]"),
+    (element) => element.textContent,
+  ).join("");
 }
 
-/** 手がかりが消えるまで、示された所を順に押す。 */
-function followHints(): string[] {
-  const pressed: string[] = [];
-  if (isUndoHinted()) {
-    pressed.push("undo");
-    fireEvent.click(getUndoButton());
-  }
-  for (let hint = readHint(); hint !== null; hint = readHint()) {
-    pressed.push(hint);
-    press(hint);
-    if (pressed.length > 20) {
-      break;
-    }
-  }
-  return pressed;
+function isCaretBlinking(): boolean {
+  return document.querySelector("[data-formula-caret].animate-pulse") !== null;
 }
 
 function readCaption(): string {
@@ -119,395 +119,294 @@ function getResetButton(): HTMLButtonElement {
   });
 }
 
-function listPlayedSounds(): string[] {
-  return vi
-    .mocked(playSound)
-    .mock.calls.map(
-      ([sound]) =>
-        (sound as SoundEffect & { url: string }).url.split("/").at(-1) ?? "",
-    );
-}
-
 describe("TouchableExample", () => {
-  describe("本番の盤面と見比べる場合", () => {
-    let boardNames: (string | null)[];
+  describe("本番のボタンと見比べる場合", () => {
+    let expected: (string | null)[];
 
-    function listButtonNames() {
-      return within(screen.getByRole("group"))
+    function listNames(element: HTMLElement): (string | null)[] {
+      return within(element)
         .getAllByRole("button")
         .map((button) => button.getAttribute("aria-label"));
     }
 
     beforeEach(() => {
-      render(
-        <Make24Board
-          cards={targetExample.cards}
-          selection={null}
-          operation={null}
-          completed={false}
+      const { container } = render(
+        <FormulaKeypad
+          numbers={targetExample.numbers}
+          formula={targetExample.formula}
+          pendingDigits={null}
           interactionDisabled={false}
-          onPressCard={vi.fn()}
-          onPressOperator={vi.fn()}
+          onInput={vi.fn()}
         />,
       );
-      boardNames = listButtonNames();
+      expected = listNames(container);
       cleanup();
       renderExample(targetExample);
     });
 
-    test("本番の盤面と同じ読み上げ名のボタンにすること", () => {
-      const names = listButtonNames();
+    test("同じ読み上げ名のボタンを同じ順に並べること", () => {
+      const names = listNames(
+        screen.getByRole("group", { name: targetExample.label }),
+      );
 
-      expect(names).toEqual(boardNames);
+      expect(names).toEqual(expected);
     });
   });
 
-  describe("全部の数を使う例の場合", () => {
+  describe("4つの数を全部使う例の場合", () => {
     beforeEach(() => {
       renderExample(targetExample);
     });
 
-    test("最初は、残った数の数を添え、1つ目に押す数へ手がかりを付け、元に戻すを出さないこと", () => {
+    test("最初は、残った数の数を添え、次に押す記号へ手がかりを付け、元に戻すを出さないこと", () => {
       const caption = readCaption();
-      const hint = readHint();
+      const hinted = readHinted();
       const resetDisabled = getResetButton().disabled;
 
-      expect(caption).toBe("途中・まだ数が3つ残っている");
-      expect(hint).toBe("card-0");
+      expect(caption).toBe("途中・まだ数が2つ残っている");
+      expect(hinted).toBe("足す");
       expect(resetDisabled).toBe(true);
     });
+  });
 
-    test("手がかりどおりに押し終えると、24ができ、手がかりを消すこと", () => {
-      const pressed = followHints();
+  describe("最後の数を残した例の場合", () => {
+    beforeEach(() => {
+      renderExample(startFrom(targetExample, "3×8+1−"));
+    });
 
+    test("24を作ると、手がかりを消し、クリア音を鳴らさないこと", () => {
+      fireEvent.click(screen.getAllByRole("button", { name: "1" })[1]!);
+
+      const formula = readFormula();
       const caption = readCaption();
-      const goldBar = document.querySelector("[data-gold-bar]");
+      const hinted = readHinted();
 
-      expect(pressed).toEqual([
-        "card-0",
-        "operator-1",
-        "card-1",
-        "operator-0",
-        "card-3",
-      ]);
+      expect(formula).toBe("3×8+1−1");
       expect(caption).toBe("24ができた");
-      expect(goldBar).not.toBeNull();
+      expect(hinted).toBeNull();
+      expect(playSound).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("例を触った後の場合", () => {
+    beforeEach(() => {
+      renderExample(targetExample);
+      press("掛ける");
     });
 
-    test("24ができても、合わせた音だけを鳴らし、クリア音は鳴らさないこと", () => {
-      followHints();
-
-      const sounds = listPlayedSounds();
-
-      expect(sounds).toEqual(["combined.flac", "combined.flac"]);
-    });
-
-    test("数と記号を選んだだけでは、元に戻すを出さないこと", () => {
-      press("card-0", "operator-1");
-
-      const resetDisabled = getResetButton().disabled;
-
-      expect(resetDisabled).toBe(true);
-    });
-
-    test("元に戻すと、最初の盤面・言葉・手がかりに戻ること", () => {
-      followHints();
+    test("元に戻すと、最初の式・言葉・手がかりに戻ること", () => {
       fireEvent.click(getResetButton());
 
-      const caption = readCaption();
-      const hint = readHint();
+      const formula = readFormula();
+      const hinted = readHinted();
       const resetDisabled = getResetButton().disabled;
 
-      expect(caption).toBe("途中・まだ数が3つ残っている");
-      expect(hint).toBe("card-0");
+      expect(formula).toBe("3×8");
+      expect(hinted).toBe("足す");
       expect(resetDisabled).toBe(true);
     });
-
-    test("途中でできた0で割ると、そのわけを添えること", () => {
-      press("card-0", "operator-1", "card-1", "card-3", "operator-3", "card-1");
-
-      const caption = readCaption();
-
-      expect(caption).toBe("途中・0では割れず元のまま");
-    });
   });
 
-  describe("Escape を受ける遊び方の層の中の例の場合", () => {
-    let selections: ReturnType<typeof createHowToPlayExampleSelections>;
-
-    beforeEach(() => {
-      selections = createHowToPlayExampleSelections();
-      render(
-        <HowToPlayExampleSelectionsContext value={selections}>
-          <TouchableExample example={reselectExample} />
-        </HowToPlayExampleSelectionsContext>,
-      );
-    });
-
-    test("例が最初から選んでおいた数は、解く選びとして知らせないこと", () => {
-      const cancelled = selections.cancelAll();
-
-      expect(cancelled).toBe(false);
-    });
-
-    test("選んだ数を、遊び方の層から解けるようにすること", () => {
-      press("card-0");
-      let cancelled = false;
-      act(() => {
-        cancelled = selections.cancelAll();
-      });
-
-      const pressed = screen.queryAllByRole("button", { pressed: true });
-
-      expect(cancelled).toBe(true);
-      expect(pressed).toEqual([]);
-    });
-  });
-
-  describe("押した順を逆にした例の場合", () => {
-    beforeEach(() => {
-      renderExample(orderExamples[1]!);
-    });
-
-    test("最初は、沈んだ色の札を見せないこと", () => {
-      const cold = hasColdIngot();
-
-      expect(cold).toBe(false);
-    });
-
-    test("手がかりどおりに押すと、本番と同じ沈んだ色の1つが残り、押した手の式を添えること", () => {
-      followHints();
-
-      const caption = readCaption();
-      const cold = hasColdIngot();
-      const cardNames = within(screen.getByRole("group"))
-        .getAllByRole("button")
-        .map((button) => button.getAttribute("aria-label"));
-
-      expect(caption).toBe("6−30 = −24");
-      expect(cardNames).toContain("マイナス24、2×3−5×6");
-      expect(cold).toBe(true);
-    });
-  });
-
-  describe.each([
-    {
-      name: "マイナスの例",
-      example: valueExamples[0]!,
-      caption: "−1+25 = 24",
-    },
-    {
-      name: "分数の例",
-      example: valueExamples[1]!,
-      caption: "1/2×48 = 24",
-    },
-    { name: "1手の例", example: pressExample, caption: "" },
-    { name: "計算を続ける例", example: chainExample, caption: "" },
-    { name: "選び直す例", example: reselectExample, caption: "" },
-    { name: "24でない1つが残った例", example: stuckExample, caption: "" },
-  ])("$name の場合", ({ example, caption }) => {
-    beforeEach(() => {
+  test.each([
+    ["記号が足りない所", flawedExample, "13", ""],
+    ["24でない式", parenthesesExample, "", "24ではない・5+4 = 9"],
+    ["0になる割る数", zeroExample, "(5−5)", "答えが出ない・0で割っている"],
+    ["閉じるのを待つ「(」", awaitingCloseExample, "(", ""],
+  ])(
+    "%s のある例は、最初に直す所の印と判定を出すこと",
+    (_, example, expectedFlagged, expectedCaption) => {
       renderExample(example);
-    });
 
-    test("手がかりどおりに押し終えると24ができ、元に戻すを出すこと", () => {
-      followHints();
-
-      const shownCaption = readCaption();
-      const goldBar = document.querySelector("[data-gold-bar]");
-      const resetDisabled = getResetButton().disabled;
-
-      expect(shownCaption).toBe(caption);
-      expect(goldBar).not.toBeNull();
-      expect(resetDisabled).toBe(false);
-    });
-  });
-
-  describe("24でない1つが残った例の場合", () => {
-    beforeEach(() => {
-      renderExample(stuckExample);
-    });
-
-    test("最初は、沈んだ色の1つと光った待ったを見せ、待ったへ手がかりを付けること", () => {
-      const cold = hasColdIngot();
-      const hinted = isUndoHinted();
-      const cardHint = readHint();
-
-      expect(cold).toBe(true);
-      expect(hinted).toBe(true);
-      expect(cardHint).toBeNull();
-    });
-
-    test("待ったを押すと、1つ目の数が選ばれた1手前に戻り、続ける記号へ手がかりを移すこと", () => {
-      fireEvent.click(getUndoButton());
-
-      const pressed = screen
-        .getAllByRole("button", { pressed: true })
-        .map((button) => button.getAttribute("aria-label"));
-      const hint = readHint();
-      const hinted = isUndoHinted();
-      const undoDisabled = getUndoButton().disabled;
-
-      expect(pressed).toEqual(["30、5×6"]);
-      expect(hint).toBe("operator-1");
-      expect(hinted).toBe(false);
-      expect(undoDisabled).toBe(false);
-    });
-
-    test("待ったを続けて押すと、最初の4つの数まで戻り、そこで待ったが押せなくなること", () => {
-      const undoneNames = [1, 2, 3].map(() => {
-        fireEvent.click(getUndoButton());
-        return listCardNames();
-      });
-
-      const undoDisabled = getUndoButton().disabled;
-
-      expect(undoneNames).toEqual([
-        ["6、2×3", "30、5×6"],
-        ["2", "3", "30、5×6"],
-        ["2", "3", "5", "6"],
-      ]);
-      expect(undoDisabled).toBe(true);
-    });
-
-    test("最初の4つの数まで戻しても、手がかりどおりに押すと24ができること", () => {
-      for (let count = 0; count < 3; count += 1) {
-        fireEvent.click(getUndoButton());
-      }
-      followHints();
-
-      const goldBar = document.querySelector("[data-gold-bar]");
-
-      expect(goldBar).not.toBeNull();
-    });
-
-    test("盤面にフォーカスがあるとき、Backspace で待ったを押すこと", () => {
-      fireEvent.keyDown(getTarget("card-1"), { key: "Backspace" });
-
-      const names = listCardNames();
-
-      expect(names).toEqual(["6、2×3", "30、5×6"]);
-    });
-
-    test("戻した後にまた24でない1つを残すと、待ったへ手がかりを付け直すこと", () => {
-      fireEvent.click(getUndoButton());
-      press("operator-0", "card-1");
-
-      const hinted = isUndoHinted();
-
-      expect(hinted).toBe(true);
-    });
-  });
-
-  describe("0で割る例の場合", () => {
-    beforeEach(() => {
-      renderExample(zeroExample);
-    });
-
-    test("最初は、手がかりの手の式と、できないわけを添えること", () => {
+      const flagged = readFlaggedText();
       const caption = readCaption();
 
-      expect(caption).toBe("8÷0・0では割れない");
-    });
+      expect(flagged).toBe(expectedFlagged);
+      expect(caption).toBe(expectedCaption);
+    },
+  );
 
-    test("手がかりと違う数を0で割っても、試した手の式とわけを添えること", () => {
-      press("card-0", "operator-3", "card-2");
+  test.each([
+    ["足りない記号を入れる", flawedExample, "+", "", ""],
+    [
+      "かっこを開く",
+      startFrom(parenthesesExample, "|5+5÷5×4"),
+      "(",
+      "(",
+      "途中・かっこを閉じる所がまだ",
+    ],
+    [
+      "開いたかっこを閉じる",
+      startFrom(parenthesesExample, "(5+5÷5|×4", true),
+      ")",
+      "",
+      "24ができた・6×4 = 24",
+    ],
+    [
+      "0で割る記号を替える",
+      startFrom(zeroExample, "3×8÷|(5−5)"),
+      "+",
+      "",
+      "24ができた・24+0 = 24",
+    ],
+  ])(
+    "%s と、印と判定を今の式から出し直すこと",
+    (_, example, key, expectedFlagged, expectedCaption) => {
+      renderExample(example);
+      pressExampleKey(key);
 
+      const flagged = readFlaggedText();
       const caption = readCaption();
 
-      expect(caption).toBe("3÷0・0では割れず元のまま");
+      expect(flagged).toBe(expectedFlagged);
+      expect(caption).toBe(expectedCaption);
+    },
+  );
+
+  describe("最後の閉じかっこが入る例の場合", () => {
+    beforeEach(() => {
+      renderExample(closeExample);
     });
 
-    describe("手がかりどおりに押した場合", () => {
-      beforeEach(() => {
-        press("card-3", "operator-3", "card-2");
-      });
+    test("4つ目の数を入れると、閉じかっこの入った式の答えを見せること", () => {
+      fireEvent.click(screen.getAllByRole("button", { name: "5" }).at(-1)!);
 
-      test("弾かれた音を鳴らし、選びを残したまま、手がかりを消すこと", () => {
-        const sounds = listPlayedSounds();
-        const pressed = screen
-          .getAllByRole("button", { pressed: true })
-          .map((button) => button.getAttribute("aria-label"));
-        const hint = readHint();
+      const panel = screen.getByRole("region", { name: "式" }).textContent;
 
-        expect(sounds).toEqual(["repelled.flac"]);
-        expect(pressed).toEqual(["8", "割る"]);
-        expect(hint).toBeNull();
-      });
-
-      test("弾かれたことが分かるよう、盤面が元のままだと添えること", () => {
-        const caption = readCaption();
-
-        expect(caption).toBe("8÷0・0では割れず元のまま");
-      });
-
-      test("選び直すと、手がかりをまた出すこと", () => {
-        press("operator-3");
-
-        const hint = readHint();
-
-        expect(hint).toBe("operator-3");
-      });
-    });
-
-    describe("0を掛ける計算をした後の場合", () => {
-      beforeEach(() => {
-        press("card-3", "operator-2", "card-2");
-      });
-
-      test("できた式を添えること", () => {
-        const caption = readCaption();
-
-        expect(caption).toBe("8×0 = 0");
-      });
-
-      test("0で割ると、できた式を残さず弾かれた手の式に替えること", () => {
-        press("card-0", "operator-3", "card-2");
-
-        const caption = readCaption();
-
-        expect(caption).toBe("3÷0・0では割れず元のまま");
-      });
+      expect(panel).toBe("4×(5+5−5)≠24=2020");
     });
   });
 
-  describe("計算を続ける例の場合", () => {
+  describe("縦の線を動かす例の場合", () => {
     beforeEach(() => {
-      renderExample(chainExample);
+      renderExample(replaceExample);
     });
 
-    test("できた数が選ばれた姿から始め、次の記号へ手がかりを付けること", () => {
-      const pressed = screen
-        .getAllByRole("button", { pressed: true })
-        .map((button) => button.getAttribute("aria-label"));
-      const hint = readHint();
+    test("動かす所に手がかりを付け、触るまでは縦の線を点滅させないこと", () => {
+      const hintedCaret = readHintedCaret();
+      const blinking = isCaretBlinking();
+
+      expect(hintedCaret).toBe("2");
+      expect(blinking).toBe(false);
+    });
+  });
+
+  describe("替える記号の1つ手前まで縦の線を動かした場合", () => {
+    beforeEach(() => {
+      renderExample(startFrom(replaceExample, "5×6+2|×3"));
+    });
+
+    test("記号の隣へ動かすと、手がかりを押す記号へ移し、縦の線を点滅させること", () => {
+      pressExampleKey("ArrowLeft");
+
+      const hinted = readHinted();
+      const blinking = isCaretBlinking();
+
+      expect(hinted).toBe("引く");
+      expect(blinking).toBe(true);
+    });
+  });
+
+  describe("入れられない所で押した場合", () => {
+    beforeEach(() => {
+      renderExample(orderExample);
+      press("かっこを開く");
+    });
+
+    test("式を変えず、本番と同じ音を鳴らし、手がかりを消すこと", () => {
+      const formula = readFormula();
+      const hinted = readHinted();
+      const sounds = vi
+        .mocked(playSound)
+        .mock.calls.map(([sound]) => JSON.stringify(sound));
+
+      expect(formula).toBe("3×8+1");
+      expect(hinted).toBeNull();
+      expect(sounds).toEqual([expect.stringContaining("repelled.flac")]);
+    });
+  });
+
+  describe("弾かれた後の場合", () => {
+    beforeEach(() => {
+      renderExample(startFrom(orderExample, "3×8+|1"));
+      press("かっこを閉じる");
+    });
+
+    test("縦の線を動かすと、手がかりをまた出すこと", () => {
+      pressExampleKey("ArrowRight");
+
+      const hinted = readHinted();
+
+      expect(hinted).toBe("引く");
+    });
+  });
+
+  describe("24ができた後の場合", () => {
+    beforeEach(() => {
+      renderExample(startFrom(flawedExample, "8×12÷(1+3)"));
+    });
+
+    test("続けて押しても、式を変えないこと", () => {
+      press("1つ消す");
+
+      const formula = readFormula();
+
+      expect(formula).toBe("8×12÷(1+3)");
+    });
+  });
+
+  describe("例にフォーカスがある場合", () => {
+    beforeEach(() => {
+      renderExample(writeExample);
+    });
+
+    test("本番と同じキーで書けること", () => {
+      pressExampleKey("/");
+
+      const formula = readFormula();
+
+      expect(formula).toBe("12+8÷");
+    });
+  });
+
+  describe("式の欄を押した後の場合", () => {
+    beforeEach(() => {
+      renderExample(writeExample);
+    });
+
+    test("フォーカスの移る例の面でも、キーで書けること", () => {
+      const field = screen.getByRole("region", { name: "式" });
+      const focusTarget = field.closest<HTMLElement>("[tabindex]")!;
+      fireEvent.keyDown(focusTarget, { key: "/" });
+
+      const formula = readFormula();
+
+      expect(formula).toBe("12+8÷");
+    });
+  });
+
+  describe("式に指を触れた場合", () => {
+    const touch = { pointerType: "touch", isPrimary: true, button: 0 };
+
+    beforeEach(() => {
+      renderExample(writeExample);
+    });
+
+    test("スクロールの始まりかもしれないので、触れただけでは入力位置を動かさないこと", () => {
+      fireEvent.pointerDown(screen.getByRole("region", { name: "式" }), touch);
+
       const resetDisabled = getResetButton().disabled;
 
-      expect(pressed).toEqual(["10、6+4"]);
-      expect(hint).toBe("operator-1");
       expect(resetDisabled).toBe(true);
     });
-  });
 
-  describe("選び直す例の場合", () => {
-    beforeEach(() => {
-      renderExample(reselectExample);
-    });
+    test("離すと、押した所へ入力位置を動かすこと", () => {
+      const field = screen.getByRole("region", { name: "式" });
+      fireEvent.pointerDown(field, touch);
+      fireEvent.pointerUp(field, touch);
 
-    test("最初は、選ばれている数と別の数へ手がかりを付けること", () => {
-      const hint = readHint();
+      const resetDisabled = getResetButton().disabled;
 
-      expect(hint).toBe("card-0");
-    });
-
-    test("別の数を押すと、選んだ数が替わること", () => {
-      press("card-0");
-
-      const pressed = screen
-        .getAllByRole("button", { pressed: true })
-        .map((button) => button.getAttribute("aria-label"));
-
-      expect(pressed).toEqual(["30、5×6"]);
+      expect(resetDisabled).toBe(false);
     });
   });
 });

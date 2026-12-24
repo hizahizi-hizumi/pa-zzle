@@ -9,7 +9,7 @@ import {
 } from "@/games/make-24/puzzle/rational";
 import { MAKE_24_TARGET } from "@/games/make-24/puzzle/rules";
 
-/** 残っている数。小さい順に並べ、札の置き場所は区別しない。 */
+/** 残っている数。小さい順に並べ、元の並びは区別しない。 */
 export type Make24Board = readonly Make24Rational[];
 
 const target = createMake24Rational(MAKE_24_TARGET);
@@ -28,7 +28,7 @@ export function createMake24Board(numbers: readonly number[]): Make24Board {
   return numbers.map((number) => createMake24Rational(number));
 }
 
-/** 選べる手（先に押す札・記号・後に押す札）ごとの、1手進めた盤面。 */
+/** 選べる計算（左の数・記号・右の数）ごとの、2つの数を1つにまとめた後の残りの数。 */
 export function listMake24Moves(board: Make24Board): Make24Board[] {
   return board.flatMap((first, firstIndex) =>
     board.flatMap((second, secondIndex) => {

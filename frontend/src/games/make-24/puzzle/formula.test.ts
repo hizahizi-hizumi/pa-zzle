@@ -52,6 +52,56 @@ function insertAndFormat(
     : insertion.status;
 }
 
+function countKind(
+  tokens: readonly Make24FormulaToken[],
+  kind: Make24FormulaToken["kind"],
+): number {
+  return tokens.filter((token) => token.kind === kind).length;
+}
+
+function pickNumber({ tokens }: Make24Formula): Make24FormulaToken[] {
+  const cardIndex = countKind(tokens, "number");
+  return cardIndex < 4
+    ? [{ kind: "number", cardIndex, value: cardIndex + 1 }]
+    : [];
+}
+
+/** 何も無い式から、末尾に `length` 回まで入れて書ける式と、その途中のどこかに入力位置を置いた式の全部。 */
+function listFormulas(length: number): Make24Formula[] {
+  let written: Make24Formula[] = [emptyMake24Formula];
+  const all = [...written];
+  for (let count = 0; count < length; count += 1) {
+    written = written.flatMap((formula) =>
+      [...pickNumber(formula), plus, open, close].flatMap((token) => {
+        const insertion = insertMake24FormulaToken(formula, token);
+        return insertion.status === "inserted" &&
+          insertion.formula.tokens.length > formula.tokens.length
+          ? [insertion.formula]
+          : [];
+      }),
+    );
+    all.push(...written);
+  }
+  return all.flatMap(({ tokens }) =>
+    Array.from({ length: tokens.length + 1 }, (_, caret) => ({
+      tokens,
+      caret,
+    })),
+  );
+}
+
+/** 4つの数と3つの記号を書き切れる長さまでの式。 */
+const formulas = listFormulas(7);
+
+function accepts(formula: Make24Formula, token: Make24FormulaToken): boolean {
+  return insertMake24FormulaToken(formula, token).status === "inserted";
+}
+
+function followsOperand({ tokens, caret }: Make24Formula): boolean {
+  const left = tokens[caret - 1]?.kind;
+  return left === "number" || left === "close";
+}
+
 describe("insertMake24FormulaToken", () => {
   test.each([
     ["空の式に数", [], 0, one, "1|"],
@@ -76,23 +126,54 @@ describe("insertMake24FormulaToken", () => {
   ] as const)(
     "%s は、入力位置に入れて入力位置を進めること",
     (_, tokens, caret, token, expected) => {
-      expect(insertAndFormat(tokens, caret, token)).toBe(expected);
+      const inserted = insertAndFormat(tokens, caret, token);
+
+      expect(inserted).toBe(expected);
     },
   );
 
-  test.each([
-    ["数の後の数", [one], 1, eleven],
-    ["閉じかっこの後の数", [open, one, close], 3, eleven],
-    ["使った数", [one, plus], 2, one],
-    ["始めの記号", [], 0, plus],
-    ["開きかっこの後の記号", [open], 1, plus],
-    ["数の後の開きかっこ", [one], 1, open],
-    ["開いていない閉じかっこ", [one], 1, close],
-    ["入力位置より右で開くかっこの閉じかっこ", [one, plus, open], 1, close],
-    ["開きかっこのすぐ後の閉じかっこ", [open], 1, close],
-    ["記号の後の閉じかっこ", [open, one, plus], 3, close],
-  ] as const)("%s は断ること", (_, tokens, caret, token) => {
-    expect(insertAndFormat(tokens, caret, token)).toBe("refused");
+  test("数か「)」の右でない所にだけ、数と「(」を入れられること", () => {
+    const mismatched = formulas.filter(
+      (formula) =>
+        countKind(formula.tokens, "open") < MAX_MAKE_24_FORMULA_OPEN_COUNT &&
+        [...pickNumber(formula), open].some(
+          (token) => accepts(formula, token) === followsOperand(formula),
+        ),
+    );
+
+    expect(mismatched).toEqual([]);
+  });
+
+  test("隣に記号が無ければ、数か「)」の右にだけ、3つまで記号を入れられること", () => {
+    const apart = formulas.filter(
+      ({ tokens, caret }) =>
+        tokens[caret - 1]?.kind !== "operator" &&
+        tokens[caret]?.kind !== "operator",
+    );
+
+    const mismatched = apart.filter(
+      (formula) =>
+        accepts(formula, plus) !==
+        (followsOperand(formula) && countKind(formula.tokens, "operator") < 3),
+    );
+
+    expect(mismatched).toEqual([]);
+  });
+
+  test("閉じていない「(」が左にあるときだけ、数か「)」の右に「)」を入れられること", () => {
+    const mismatched = formulas.filter((formula) => {
+      const left = formula.tokens.slice(0, formula.caret);
+      const unclosed = countKind(left, "open") > countKind(left, "close");
+      return accepts(formula, close) !== (followsOperand(formula) && unclosed);
+    });
+
+    expect(mismatched).toEqual([]);
+  });
+
+  test("使った数は断ること", () => {
+    const inserted = insertAndFormat([one, plus], 2, one);
+
+    expect(inserted).toBe("refused");
   });
 
   test("決めた数より多い開きかっこは断ること", () => {
@@ -101,25 +182,25 @@ describe("insertMake24FormulaToken", () => {
       () => open,
     );
 
-    expect(insertAndFormat(tokens, tokens.length, open)).toBe("refused");
-  });
+    const inserted = insertAndFormat(tokens, tokens.length, open);
 
-  test("4つの数をつなぐのに足りる数の記号があれば、記号を断ること", () => {
-    const tokens = [one, plus, one, plus, one, plus, one];
-
-    expect(insertAndFormat(tokens, tokens.length, plus)).toBe("refused");
+    expect(inserted).toBe("refused");
   });
 
   test("右に余る閉じかっこが1つになる閉じかっこは入れること", () => {
     const tokens = [open, one, plus, eleven, close];
 
-    expect(insertAndFormat(tokens, 2, close)).toBe("(1)|+11)");
+    const inserted = insertAndFormat(tokens, 2, close);
+
+    expect(inserted).toBe("(1)|+11)");
   });
 
   test("余る閉じかっこが2つになる閉じかっこは断ること", () => {
     const tokens = [open, one, close, plus, eleven, close];
 
-    expect(insertAndFormat(tokens, 2, close)).toBe("refused");
+    const inserted = insertAndFormat(tokens, 2, close);
+
+    expect(inserted).toBe("refused");
   });
 });
 
@@ -127,17 +208,30 @@ describe("deleteMake24FormulaToken", () => {
   test("入力位置の左の1つを消すこと", () => {
     const formula = { tokens: [one, plus, eleven], caret: 2 };
 
-    expect(formatFormula(deleteMake24FormulaToken(formula))).toBe("1|11");
+    const deleted = deleteMake24FormulaToken(formula);
+
+    expect(formatFormula(deleted)).toBe("1|11");
   });
 
   test("入力位置が始めにあるときは、式を変えないこと", () => {
     const formula = { tokens: [one], caret: 0 };
 
-    expect(deleteMake24FormulaToken(formula)).toBe(formula);
+    const deleted = deleteMake24FormulaToken(formula);
+
+    expect(deleted).toBe(formula);
+  });
+
+  test("「)」を消すと、閉じる所を選んでいる途中の印を付けること", () => {
+    const edited = deleteMake24FormulaToken({
+      tokens: [open, one, close],
+      caret: 3,
+    });
+
+    expect(edited.awaitsClose).toBe(true);
   });
 });
 
-describe("閉じる所を選んでいる途中の印", () => {
+describe("editMake24Formula", () => {
   const unclosed = { tokens: [open, one, plus, eleven], caret: 4 };
 
   test.each([
@@ -151,23 +245,17 @@ describe("閉じる所を選んでいる途中の印", () => {
     Make24FormulaEdit,
     number,
     boolean,
-  ])[])("%s と、付いている印を直すこと", (_, edit, caret, expected) => {
-    const edited = editMake24Formula(
-      { ...unclosed, caret, awaitsClose: true },
-      edit,
-    );
+  ])[])(
+    "%s と、閉じる所を選んでいる途中の印を直すこと",
+    (_, edit, caret, expected) => {
+      const edited = editMake24Formula(
+        { ...unclosed, caret, awaitsClose: true },
+        edit,
+      );
 
-    expect(edited.awaitsClose ?? false).toBe(expected);
-  });
-
-  test("「)」を消すと付けること", () => {
-    const edited = deleteMake24FormulaToken({
-      tokens: [open, one, close],
-      caret: 3,
-    });
-
-    expect(edited.awaitsClose).toBe(true);
-  });
+      expect(edited.awaitsClose ?? false).toBe(expected);
+    },
+  );
 });
 
 describe("moveMake24FormulaCaret", () => {
@@ -178,14 +266,14 @@ describe("moveMake24FormulaCaret", () => {
   ])("%d へ動かすと、式の中に収まる位置へ動くこと", (caret, expected) => {
     const formula = { tokens: [one, plus], caret: 2 };
 
-    expect(formatFormula(moveMake24FormulaCaret(formula, caret))).toBe(
-      expected,
-    );
+    const moved = moveMake24FormulaCaret(formula, caret);
+
+    expect(formatFormula(moved)).toBe(expected);
   });
 
   test("空の式では動かないこと", () => {
-    expect(moveMake24FormulaCaret(emptyMake24Formula, 1)).toBe(
-      emptyMake24Formula,
-    );
+    const moved = moveMake24FormulaCaret(emptyMake24Formula, 1);
+
+    expect(moved).toBe(emptyMake24Formula);
   });
 });

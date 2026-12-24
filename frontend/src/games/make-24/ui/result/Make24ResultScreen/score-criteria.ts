@@ -18,7 +18,7 @@ export function getMake24ScoreCriteria({
         maximum: MAKE_24_SCORE_MAXIMUMS.speed,
         rule: speedRule,
         notes: [
-          "基準時間は、24の作り方の思いつきにくさ、始めに計算する2つの数の見つけにくさ、式の長さで決まる。",
+          "基準時間は、24の作り方の思いつきにくさ、どの2つの数から計算するかの迷いやすさ、式の長さで決まる。",
           `${MAKE_24_MISSED_TARGET_LABEL}・${formatOperationName("restart")}では減点しない。`,
         ],
       }),

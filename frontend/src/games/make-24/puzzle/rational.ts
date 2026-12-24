@@ -39,3 +39,15 @@ export function isSameMake24Rational(
     left.numerator === right.numerator && left.denominator === right.denominator
   );
 }
+
+/** 1行に書いた数。割り切れない数は「1/2」のように書く。 */
+export function formatMake24Rational({
+  numerator,
+  denominator,
+}: Make24Rational): string {
+  const sign = numerator < 0 ? "−" : "";
+  const magnitude = Math.abs(numerator);
+  return denominator === 1
+    ? `${sign}${magnitude}`
+    : `${sign}${magnitude}/${denominator}`;
+}

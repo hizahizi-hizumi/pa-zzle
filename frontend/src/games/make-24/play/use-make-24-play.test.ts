@@ -1,9 +1,19 @@
 import { act, cleanup, renderHook } from "@testing-library/react";
 
-import { useMake24Play } from "@/games/make-24/play/use-make-24-play";
+import { _private, useMake24Play } from "@/games/make-24/play/use-make-24-play";
 import { createMake24ProblemIdentity } from "@/games/make-24/problem/problem";
-import { parseMake24FormulaText } from "@/games/make-24/puzzle/formula-text.test-support";
+import type { Make24Formula } from "@/games/make-24/puzzle/formula";
+import { parseMake24FormulaText } from "@/games/make-24/puzzle/formula-text";
+import {
+  createMake24Session,
+  type Make24Session,
+  writeMake24SessionFormula,
+} from "@/games/make-24/session/session";
+import { savePlayState } from "@/games/play-state-persistence";
 import { createProblemId } from "@/games/problem-id";
+
+const { createPlayState } = _private;
+type PlayState = ReturnType<typeof createPlayState>;
 
 const problem = { numbers: [1, 11, 11, 13] };
 const pooled = {
@@ -16,6 +26,31 @@ const pooled = {
   },
 } as const;
 const problemId = createProblemId(pooled.identity);
+const startedAt = 1_000;
+
+/** `|` は入力位置で、無ければ末尾にする。 */
+function createFormula(
+  text: string,
+  awaitsClose?: Make24Formula["awaitsClose"],
+): Make24Formula {
+  const [beforeCaret = ""] = text.split("|");
+  return {
+    tokens: parseMake24FormulaText(text.replace("|", " "), problem.numbers),
+    caret: parseMake24FormulaText(beforeCaret).length,
+    ...(awaitsClose && { awaitsClose }),
+  };
+}
+
+function createWrittenSession(
+  text: string,
+  awaitsClose?: Make24Formula["awaitsClose"],
+): Make24Session {
+  return writeMake24SessionFormula(
+    createMake24Session(problem, startedAt),
+    createFormula(text, awaitsClose),
+    startedAt + 30_000,
+  );
+}
 
 type HookResult = { current: ReturnType<typeof useMake24Play> };
 
@@ -24,17 +59,17 @@ function renderPlay(): HookResult {
     .result;
 }
 
-/** 数は、まだ使っていない左のボタンから選ぶ。 */
-function write(result: HookResult, text: string) {
-  const written = result.current.formula.tokens.flatMap((token) =>
-    token.kind === "number" ? [token.cardIndex] : [],
-  );
-  const unusedNumbers = problem.numbers.map((value, index) =>
-    written.includes(index) ? null : value,
-  );
-  for (const token of parseMake24FormulaText(text, unusedNumbers)) {
-    act(() => result.current.write({ type: "insert", token }));
-  }
+function renderRestoredPlay(state: Partial<PlayState>): HookResult {
+  savePlayState("make-24", problemId, {
+    ...createPlayState(pooled, startedAt),
+    ...state,
+  } satisfies PlayState);
+  return renderPlay();
+}
+
+function insert(result: HookResult, text: string) {
+  const [token] = parseMake24FormulaText(text, problem.numbers);
+  act(() => result.current.write({ type: "insert", token: token! }));
 }
 
 afterEach(() => {
@@ -45,170 +80,219 @@ afterEach(() => {
 describe("useMake24Play", () => {
   let result: HookResult;
 
-  beforeEach(() => {
-    result = renderPlay();
-  });
+  describe("何も書いていない場合", () => {
+    beforeEach(() => {
+      result = renderPlay();
+    });
 
-  test("4つ目の数を入れて24になると、書いた式の結果でクリアすること", () => {
-    write(result, "(1+11)×(13−11");
+    test("入れた字を式に加え、開き直しても残すこと", () => {
+      insert(result, "11");
 
-    expect(result.current.progress).toBe("clearing");
-    expect(result.current.result).toMatchObject({
-      missedTargetCount: 0,
-      expression: {
-        operator: "multiply",
-        left: { operator: "add" },
-        right: { operator: "subtract" },
-      },
+      const reopened = renderPlay();
+
+      expect(reopened.current.formula).toMatchObject(createFormula("11"));
     });
   });
 
-  test("クリアした後に開き直すと、結果から始めること", () => {
-    write(result, "(1+11)×(13−11");
-    const { result: finished } = result.current;
+  describe("最後の1つを入れると24になる式を書いた場合", () => {
+    beforeEach(() => {
+      result = renderRestoredPlay({
+        session: createWrittenSession("(1+11)×(13−"),
+      });
+    });
 
-    const reopened = renderPlay();
+    test("書いた式の結果でクリアすること", () => {
+      act(() =>
+        result.current.write({
+          type: "insert",
+          token: { kind: "number", cardIndex: 2, value: 11 },
+        }),
+      );
 
-    expect(reopened.current.progress).toBe("result");
-    expect(reopened.current.result).toEqual(finished);
+      expect(result.current.progress).toBe("clearing");
+      expect(result.current.result).toMatchObject({
+        missedTargetCount: 0,
+        expression: {
+          operator: "multiply",
+          left: { operator: "add" },
+          right: { operator: "subtract" },
+        },
+      });
+    });
   });
 
-  test("できた式を見せ終えると、結果へ進むこと", () => {
-    write(result, "(1+11)×(13−11");
+  describe("24の式を書き上げた場合", () => {
+    beforeEach(() => {
+      result = renderRestoredPlay({
+        session: createWrittenSession("(1+11)×(13−11", true),
+      });
+      insert(result, ")");
+    });
 
-    act(() => result.current.completeClearAnimation());
+    test("できた式を見せ終えると、結果へ進むこと", () => {
+      act(() => result.current.completeClearAnimation());
 
-    expect(result.current.progress).toBe("result");
+      expect(result.current.progress).toBe("result");
+    });
+
+    test("開き直すと、同じ結果から始めること", () => {
+      const reopened = renderPlay();
+
+      expect(reopened.current.progress).toBe("result");
+      expect(reopened.current.result).toEqual(result.current.result);
+    });
   });
 
   describe("24以外の値になる式を書いた場合", () => {
     beforeEach(() => {
-      write(result, "1+11×13−11");
+      result = renderRestoredPlay({
+        session: createWrittenSession("|1+11×13−11"),
+      });
     });
 
     test("クリアせずに、式の値を渡すこと", () => {
-      expect(result.current.progress).toBe("playing");
-      expect(result.current.evaluation).toMatchObject({
+      const { progress, evaluation } = result.current;
+
+      expect(progress).toBe("playing");
+      expect(evaluation).toMatchObject({
         status: "valued",
         value: { numerator: 133, denominator: 1 },
       });
     });
 
-    test("後からかっこを足して24にすると、クリアすること", () => {
-      for (const [caret, symbol] of [
-        [0, "("],
-        [4, ")"],
-        [6, "("],
-        [10, ")"],
-      ] as const) {
-        act(() => result.current.write({ type: "move-caret", caret }));
-        write(result, symbol);
-      }
-
-      expect(result.current.progress).toBe("clearing");
-    });
-
     test("「(」を足しただけでは、閉じる所を選ぶまで答え合わせをしないこと", () => {
-      act(() => result.current.write({ type: "move-caret", caret: 0 }));
-      write(result, "(");
+      insert(result, "(");
 
-      expect(result.current.evaluation).toEqual({ status: "incomplete" });
-      expect(renderPlay().current.evaluation).toEqual({ status: "incomplete" });
-    });
-
-    test("1つ消すと、途中の式に戻ること", () => {
-      act(() => result.current.write({ type: "delete" }));
-
-      expect(result.current.evaluation).toEqual({ status: "incomplete" });
+      expect(result.current.evaluation.status).toBe("awaiting-close");
     });
 
     test("盤面を戻すと、式を全部消して回数を数えること", () => {
       act(() => result.current.restart());
+      const { formula, canRestart, session: restarted } = result.current;
 
-      expect(result.current.formula).toEqual({ tokens: [], caret: 0 });
-      expect(result.current.canRestart).toBe(false);
-      expect(result.current.session.restartCount).toBe(1);
+      expect(formula).toEqual({ tokens: [], caret: 0 });
+      expect(canRestart).toBe(false);
+      expect(restarted.restartCount).toBe(1);
     });
 
-    test("開き直すと、書いた式の続きから始めること", () => {
+    test("もう一度遊ぶと、式も回数も始めの状態に戻すこと", () => {
+      act(() => result.current.replay());
+      const { formula, session: replayed } = result.current;
+
+      expect(formula.tokens).toEqual([]);
+      expect(replayed.missedTargetValues).toEqual([]);
+    });
+  });
+
+  describe("閉じる所を選んでいる途中の式を残していた場合", () => {
+    beforeEach(() => {
+      result = renderRestoredPlay({
+        session: createWrittenSession("(|1+11×13−11", true),
+      });
+    });
+
+    test("開き直しても、閉じる所を選ぶまで答え合わせをしないこと", () => {
+      const { evaluation } = result.current;
+
+      expect(evaluation.status).toBe("awaiting-close");
+    });
+  });
+
+  describe("つながらない字を断った知らせがある場合", () => {
+    beforeEach(() => {
+      result = renderRestoredPlay({ operation: { id: 0, type: "refused" } });
+    });
+
+    test("また断ると、新しい知らせを出すこと", () => {
+      insert(result, "+");
+      const { operation } = result.current;
+
+      expect(operation?.type).toBe("refused");
+      expect(operation?.id).not.toBe(0);
+    });
+  });
+
+  describe("4つの数を使い切った式の右端に入力位置がある場合", () => {
+    beforeEach(() => {
+      result = renderRestoredPlay({
+        session: createWrittenSession("1+11×13−11"),
+      });
+    });
+
+    test("1つ消すと、途中の式に戻ること", () => {
+      act(() => result.current.write({ type: "delete" }));
+      const { evaluation } = result.current;
+
+      expect(evaluation).toEqual({ status: "incomplete" });
+    });
+  });
+
+  describe("記号で終わる式を書いた場合", () => {
+    beforeEach(() => {
+      result = renderRestoredPlay({ session: createWrittenSession("1+") });
+    });
+
+    test("隣の記号を替えたことを、入れたことと分けて知らせること", () => {
+      insert(result, "×");
+      const { operation } = result.current;
+
+      expect(operation).toMatchObject({
+        type: "replaced",
+        token: { operator: "multiply" },
+      });
+    });
+
+    test("消した字を知らせること", () => {
+      act(() => result.current.write({ type: "delete" }));
+      const { operation } = result.current;
+
+      expect(operation).toMatchObject({
+        type: "deleted",
+        token: { operator: "add" },
+      });
+    });
+
+    test("どの数か決まらない数字は、式に入れずに打ちかけとして渡すこと", () => {
+      act(() => result.current.write({ type: "type-digit", digit: "1" }));
+      const { formula, pendingDigits } = result.current;
+
+      expect(formula.tokens).toHaveLength(2);
+      expect(pendingDigits).toBe("1");
+    });
+  });
+
+  describe("1けたの数に決まる数字を打った場合", () => {
+    beforeEach(() => {
+      result = renderRestoredPlay({
+        session: createWrittenSession("1"),
+        digitTyping: { digits: "1", before: createFormula("") },
+      });
+    });
+
+    test("続けて打った数字で、2けたの数に入れ替えること", () => {
+      act(() => result.current.write({ type: "type-digit", digit: "3" }));
       const { formula } = result.current;
 
-      expect(renderPlay().current.formula).toEqual(formula);
-    });
-
-    test("開き直しても、出た24以外の答えを引き継ぐこと", () => {
-      expect(renderPlay().current.session.missedTargetValues).toHaveLength(1);
+      expect(formula.tokens).toEqual([
+        { kind: "number", cardIndex: 3, value: 13 },
+      ]);
     });
   });
 
-  test("つながらない字を断るたびに、新しい知らせを出すこと", () => {
-    write(result, "+");
-    const first = result.current.operation;
-
-    write(result, "+");
-
-    expect(first?.type).toBe("refused");
-    expect(result.current.operation?.type).toBe("refused");
-    expect(result.current.operation?.id).not.toBe(first?.id);
-  });
-
-  test("隣の記号を替えたことを、入れたことと分けて知らせること", () => {
-    write(result, "1+");
-
-    write(result, "×");
-
-    expect(result.current.operation).toMatchObject({
-      type: "replaced",
-      token: { operator: "multiply" },
-    });
-  });
-
-  test("消した字を知らせること", () => {
-    write(result, "1+");
-
-    act(() => result.current.write({ type: "delete" }));
-
-    expect(result.current.operation).toMatchObject({
-      type: "deleted",
-      token: { operator: "add" },
-    });
-  });
-
-  test("もう一度遊ぶと、式も回数も始めの状態に戻すこと", () => {
-    write(result, "1+11×13−11");
-
-    act(() => result.current.replay());
-
-    expect(result.current.formula.tokens).toEqual([]);
-    expect(result.current.session.missedTargetValues).toEqual([]);
-  });
-
-  test("続けて打った数字で2けたの数を入れること", () => {
-    for (const digit of "13") {
-      act(() => result.current.write({ type: "type-digit", digit }));
-    }
-
-    expect(result.current.formula.tokens).toEqual([
-      { kind: "number", cardIndex: 3, value: 13 },
-    ]);
-  });
-
-  describe("記号の後で、どの数か決まらない数字を打った場合", () => {
+  describe("打ちかけの数字がある場合", () => {
     beforeEach(() => {
-      write(result, "1+");
-      act(() => result.current.write({ type: "type-digit", digit: "1" }));
-    });
-
-    test("式に入れずに、打ちかけの数字として渡すこと", () => {
-      expect(result.current.formula.tokens).toHaveLength(2);
-      expect(result.current.pendingDigits).toBe("1");
+      result = renderRestoredPlay({
+        session: createWrittenSession("1+"),
+        digitTyping: { digits: "1", before: createFormula("1+") },
+      });
     });
 
     test("1つ消すと、式を変えずに打ちかけの数字を取り消すこと", () => {
       act(() => result.current.write({ type: "delete" }));
+      const { formula, pendingDigits } = result.current;
 
-      expect(result.current.formula.tokens).toHaveLength(2);
-      expect(result.current.pendingDigits).toBeNull();
+      expect(formula.tokens).toHaveLength(2);
+      expect(pendingDigits).toBeNull();
     });
   });
 });

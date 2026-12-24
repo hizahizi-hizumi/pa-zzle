@@ -1,5 +1,5 @@
 import type { Make24Formula } from "@/games/make-24/puzzle/formula";
-import { parseMake24FormulaText } from "@/games/make-24/puzzle/formula-text.test-support";
+import { parseMake24FormulaText } from "@/games/make-24/puzzle/formula-text";
 import {
   canRestartMake24Session,
   createMake24Session,
@@ -135,7 +135,9 @@ describe("canRestartMake24Session", () => {
   ] as const;
 
   test.each(cases)("%s で戻せるかを返すこと", (_, session, expected) => {
-    expect(canRestartMake24Session(session)).toBe(expected);
+    const canRestart = canRestartMake24Session(session);
+
+    expect(canRestart).toBe(expected);
   });
 });
 

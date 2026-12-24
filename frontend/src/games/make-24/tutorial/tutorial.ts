@@ -1,21 +1,37 @@
-import { describeMake24Calculation } from "@/games/make-24/puzzle/calculation-text";
 import {
-  createMake24Cards,
-  type Make24Cards,
-} from "@/games/make-24/puzzle/cards";
+  evaluateMake24Expression,
+  formatMake24Expression,
+  listMake24ExpressionNumbers,
+  type Make24Expression,
+} from "@/games/make-24/puzzle/expression";
+import {
+  editMake24Formula,
+  emptyMake24Formula,
+  type Make24Formula,
+  type Make24FormulaEdit,
+  type Make24FormulaToken,
+  readsSameMake24FormulaTokens,
+} from "@/games/make-24/puzzle/formula";
+import {
+  evaluateMake24Formula,
+  type Make24FormulaEvaluation,
+  type Make24FormulaFlawReason,
+  reachesMake24Target,
+} from "@/games/make-24/puzzle/formula-reading";
+import { parseMake24FormulaText } from "@/games/make-24/puzzle/formula-text";
 import { make24OperatorSymbols } from "@/games/make-24/puzzle/operator";
 import {
-  isLastMake24CardLeft,
-  isMake24Solved,
-} from "@/games/make-24/puzzle/rules";
+  createMake24Rational,
+  formatMake24Rational,
+  isSameMake24Rational,
+  type Make24Rational,
+} from "@/games/make-24/puzzle/rational";
 import {
-  combineMake24Cards,
-  isSameMake24Combination,
-  listMake24Combinations,
-  type Make24Combination,
-} from "@/games/make-24/puzzle/transitions";
+  countMake24FormulaEdits,
+  findMake24FormulaGap,
+  findNextMake24FormulaEdit,
+} from "@/games/make-24/tutorial/formula-guide";
 import { make24GuideExampleProblems } from "@/games/make-24/tutorial/guide-examples";
-import { PLAY_OPERATION_LABELS } from "@/games/play-vocabulary";
 import type {
   Tutorial,
   TutorialMessage,
@@ -24,290 +40,459 @@ import type {
   TutorialStep,
 } from "@/games/tutorial";
 
-export type Make24TutorialRuleId = "order";
+export type Make24TutorialRuleId = "precedence";
 
 /**
- * - `combine`: 押す所を順に示して、計算の仕方を教える。
- * - `undo`: 「待った」を示して、計算の前へ戻させる。
- * - `search`: 押す所を示さず、24から考えて使う数と記号を選ばせる。
+ * - `guided`: 押す所を順に示して、`goal` の式にする。
+ * - `enclose`: 閉じかっこを入れる所を選ばせて、`goal` の式にする。
+ * - `make-factor`: 縦の線を動かす所だけを示し、24から考えて記号を選ばせる。
  */
-export type Make24TutorialStep = TutorialStep<Make24TutorialRuleId> &
-  (
-    | { kind: "combine"; combination: Make24Combination }
-    | { kind: "undo" | "search" }
-  );
-
-export type Make24TutorialMove = {
-  cardsBefore: Make24Cards;
-  combination: Make24Combination;
+export type Make24TutorialStep = TutorialStep<Make24TutorialRuleId> & {
+  kind: "guided" | "enclose" | "make-factor";
+  goal: readonly Make24FormulaToken[];
 };
 
 export type Make24TutorialBoardState = {
-  cards: Make24Cards;
-  moves: readonly Make24TutorialMove[];
+  formula: Make24Formula;
+  /** 今の手順に入ったときの式。まだ直していない間は、24以外でも直し方を言わない。 */
+  stepStartTokens: readonly Make24FormulaToken[];
 };
 
-export type Make24TutorialAction =
-  | { type: "combine"; combination: Make24Combination }
-  | { type: "undo" };
+export type Make24TutorialAction = { type: "write"; formula: Make24Formula };
 
 export type Make24TutorialSituation = TutorialSituation<
   Make24TutorialRuleId,
   Make24TutorialStep
 >;
 
-const { undo: UNDO_LABEL } = PLAY_OPERATION_LABELS;
-const ORDER_RULE_TEXT = "引き算と割り算は押す順で答えが変わります";
-const MAKE_FOUR_TEXT = "まず12と8で4を作ります";
+export const make24TutorialNumbers =
+  make24GuideExampleProblems.tutorial.numbers;
 
-const makeFour = {
-  firstIndex: 3,
-  operator: "subtract",
-  secondIndex: 2,
-} as const satisfies Make24Combination;
+function parse(text: string): Make24FormulaToken[] {
+  return parseMake24FormulaText(text, make24TutorialNumbers);
+}
+
+const REPLACE_OPERATOR_TEXT = "縦の線の隣の記号は別の記号を押すと替わります";
+const DELETE_TEXT = "右端の消すボタンで\n縦の線のすぐ左の1つが消えます";
 
 const steps: readonly Make24TutorialStep[] = [
   {
-    kind: "combine",
+    kind: "guided",
     message: {
-      headline: "8・+・7の順に押して\n8に7を足します",
+      headline: "数と記号を順に押して\n試しに10+2×4+1の式を書きます",
       detail: null,
     },
     introducedRuleId: null,
-    combination: { firstIndex: 2, operator: "add", secondIndex: 1 },
+    goal: parse("10+2×4+1"),
   },
   {
-    kind: "undo",
+    kind: "guided",
     message: {
-      headline: `矢印の「${UNDO_LABEL}」を押して\n15を8と7に戻します`,
-      detail: "計算を間違えても戻せます",
+      headline:
+        "掛け算を先に計算して19になりました\n先頭に「(」を入れて順番を変えます",
+      detail: "式を押すと押した所へ縦の線が動きます",
     },
     introducedRuleId: null,
+    goal: parse("(10+2×4+1"),
   },
   {
-    kind: "search",
+    kind: "enclose",
     message: {
-      headline: `4に6を掛けると24になります\n${MAKE_FOUR_TEXT}`,
-      detail: ORDER_RULE_TEXT,
+      headline: "下線の「(」を閉じる「)」を入れて\n10+2を先に計算します",
+      detail: "縦の線を動かしてから「)」を押します",
     },
-    introducedRuleId: "order",
+    introducedRuleId: "precedence",
+    goal: parse("(10+2)×4+1"),
+  },
+  {
+    kind: "make-factor",
+    message: {
+      headline:
+        "10+2を先に計算して49になりました\n24は8×3で作れるので\n10と2で8を作ります",
+      detail: REPLACE_OPERATOR_TEXT,
+    },
+    introducedRuleId: null,
+    goal: parse("(10−2)×4+1"),
   },
 ];
 
-/** 手を離したときまでに打ち終えている手の数。「待った」で戻せるのはここまで。 */
-const FREED_MOVE_COUNT = 1;
+/** 掛けて24になる2つの数と、それを作る手元の数。 */
+const eight = {
+  numbers: [2, 10],
+  value: createMake24Rational(8),
+  hint: "10と2で8を作ります",
+  enclosingHint: "10と2をかっこで囲んで\n先に計算します",
+} as const;
+const three = {
+  numbers: [1, 4],
+  value: createMake24Rational(3),
+  hint: "8に掛ける3を\n4と1で作ります",
+  enclosingHint: "4と1をかっこで囲んで\n先に計算します",
+} as const;
 
-const makeSix = {
-  firstIndex: 1,
-  operator: "subtract",
-  secondIndex: 0,
-} as const satisfies Make24Combination;
+type Factor = typeof eight | typeof three;
 
-/** 掛けて24になる4と6を作る手。どちらを先に作っても、残りの数でもう片方を作れる。 */
-const factorCombinations: readonly Make24Combination[] = [makeFour, makeSix];
-
-const goalCombinations: readonly Make24Combination[] = [
-  ...factorCombinations,
-  { firstIndex: 0, operator: "multiply", secondIndex: 2 },
+/** 手がかりで目指す式。先に作った数を活かせるよう、掛ける順の両方を持つ。 */
+const goals: readonly {
+  tokens: readonly Make24FormulaToken[];
+  factors: readonly [Factor, Factor];
+}[] = [
+  { tokens: parse("(10−2)×(4−1)"), factors: [eight, three] },
+  { tokens: parse("(4−1)×(10−2)"), factors: [three, eight] },
 ];
 
 export const MAKE_24_TUTORIAL_PROGRESS_STEP_COUNT = steps.length + 1;
 
-/** 手を離した後は、24ができたときにだけ進める。 */
 export function getMake24TutorialProgressRatio(
   stepIndex: number,
-  { cards }: Make24TutorialBoardState,
+  solved: boolean,
 ): number {
-  const finishedCount = stepIndex + (isMake24Solved(cards) ? 1 : 0);
-  return finishedCount / MAKE_24_TUTORIAL_PROGRESS_STEP_COUNT;
+  return solved ? 1 : stepIndex / MAKE_24_TUTORIAL_PROGRESS_STEP_COUNT;
 }
 
-function start(): Make24TutorialBoardState {
-  return {
-    cards: createMake24Cards(make24GuideExampleProblems.tutorial.numbers),
-    moves: [],
-  };
+function getExpression(
+  evaluation: Make24FormulaEvaluation,
+): Make24Expression | null {
+  return "expression" in evaluation ? evaluation.expression : null;
 }
 
-function combine(
-  state: Make24TutorialBoardState,
-  combination: Make24Combination,
-): Make24TutorialBoardState {
-  const result = combineMake24Cards(state.cards, combination);
-  return result.status === "combined"
-    ? {
-        cards: result.cards,
-        moves: [...state.moves, { cardsBefore: state.cards, combination }],
-      }
-    : state;
-}
-
-function goal(): Make24TutorialBoardState {
-  return goalCombinations.reduce(combine, start());
-}
-
-/** 24へ届く手。チュートリアルの盤面は小さいので、全部の手を試して求める。 */
-export function listMake24TutorialReachingCombinations(
-  cards: Make24Cards,
-): Make24Combination[] {
-  return listMake24Combinations(cards).filter((combination) => {
-    const result = combineMake24Cards(cards, combination);
-    return (
-      result.status === "combined" &&
-      (isMake24Solved(result.cards) ||
-        listMake24TutorialReachingCombinations(result.cards).length > 0)
-    );
-  });
-}
-
-function makesFactor(combination: Make24Combination): boolean {
-  return factorCombinations.some((factor) =>
-    isSameMake24Combination(factor, combination),
+/** 式の中で、ちょうど `numbers` だけを使って先に計算する所。 */
+function findPart(
+  expression: Make24Expression | null,
+  numbers: readonly number[],
+): Make24Expression | null {
+  if (expression === null || expression.kind === "number") {
+    return null;
+  }
+  const used = listMake24ExpressionNumbers(expression).toSorted(
+    (left, right) => left - right,
   );
+  return used.join() === numbers.join()
+    ? expression
+    : (findPart(expression.left, numbers) ??
+        findPart(expression.right, numbers));
 }
 
-function getUndoableMoveCount(
+function makesFactor(
+  evaluation: Make24FormulaEvaluation,
+  { numbers, value }: { numbers: readonly number[]; value: Make24Rational },
+): boolean {
+  const part = findPart(getExpression(evaluation), numbers);
+  const made = part && evaluateMake24Expression(part);
+  return made !== null && isSameMake24Rational(made, value);
+}
+
+function findNearestGoal(formula: Make24Formula): (typeof goals)[number] {
+  const [nearest = goals[0]] = goals.toSorted(
+    (left, right) =>
+      countMake24FormulaEdits(formula, left.tokens) -
+      countMake24FormulaEdits(formula, right.tokens),
+  );
+  if (!nearest) {
+    throw new RangeError("Make 24 tutorial has no goal");
+  }
+  return nearest;
+}
+
+/** 閉じるのを待つ「(」を、直す手が減る所で閉じる次の1回。閉じても手が減らなければ `null` を返す。 */
+function findClosingEdit(
+  formula: Make24Formula,
+  goal: readonly Make24FormulaToken[],
+): Make24FormulaEdit | null {
+  const insertion: Make24FormulaEdit = {
+    type: "insert",
+    token: { kind: "close" },
+  };
+  const [nearest] = formula.tokens
+    .flatMap((_, index) => {
+      const caret = index + 1;
+      const closed = editMake24Formula({ ...formula, caret }, insertion);
+      return closed.tokens.length > formula.tokens.length
+        ? [{ caret, editCount: countMake24FormulaEdits(closed, goal) }]
+        : [];
+    })
+    .sort((left, right) => left.editCount - right.editCount);
+  if (!nearest || nearest.editCount >= countMake24FormulaEdits(formula, goal)) {
+    return null;
+  }
+  return formula.caret === nearest.caret
+    ? insertion
+    : { type: "move-caret", caret: nearest.caret };
+}
+
+function awaitsClosing(formula: Make24Formula): boolean {
+  return evaluateMake24Formula(formula).status === "awaiting-close";
+}
+
+/** 今の手順の式へ近づける次の1回。手を離した後は、24へ近づける1回。 */
+export function findMake24TutorialEdit(
   { step }: Make24TutorialSituation,
-  { cards, moves }: Make24TutorialBoardState,
-): number {
-  if (isMake24Solved(cards) || step?.kind === "combine") {
-    return 0;
-  }
-  return step === null ? moves.length - FREED_MOVE_COUNT : moves.length;
-}
-
-export function canUndoMake24Tutorial(
-  situation: Make24TutorialSituation,
-  state: Make24TutorialBoardState,
-): boolean {
-  return getUndoableMoveCount(situation, state) > 0;
-}
-
-/** 「待った」のほかに、押して進める所が無いか。 */
-export function mustUndoMake24Tutorial(
-  situation: Make24TutorialSituation,
-  state: Make24TutorialBoardState,
-): boolean {
+  { formula }: Make24TutorialBoardState,
+): Make24FormulaEdit | null {
+  const goal = step ? step.goal : findNearestGoal(formula).tokens;
   return (
-    canUndoMake24Tutorial(situation, state) &&
-    (situation.step !== null || isLastMake24CardLeft(state.cards))
+    (awaitsClosing(formula) ? findClosingEdit(formula, goal) : null) ??
+    findNextMake24FormulaEdit(formula, goal)
   );
 }
 
-function performCombine(
+/** 手が止まらなくても、求められなくても、印を付ける次の1回。 */
+export function findMake24TutorialGuidedEdit(
   situation: Make24TutorialSituation,
   state: Make24TutorialBoardState,
-  combination: Make24Combination,
-): { state: Make24TutorialBoardState; outcome: TutorialMoveOutcome } {
+): Make24FormulaEdit | null {
   const { step } = situation;
-  const accepted =
-    !mustUndoMake24Tutorial(situation, state) &&
-    (step?.kind !== "combine" ||
-      isSameMake24Combination(step.combination, combination));
-  const next = accepted ? combine(state, combination) : state;
-  if (next === state) {
-    return { state, outcome: "ignored" };
-  }
-  if (step?.kind === "combine") {
-    return { state: next, outcome: "stepped" };
-  }
-  if (step?.kind === "search") {
-    return {
-      state: next,
-      outcome: makesFactor(combination) ? "stepped" : "violated",
-    };
-  }
-  if (isMake24Solved(next.cards)) {
-    return { state: next, outcome: "solved" };
-  }
-  return {
-    state: next,
-    outcome: isLastMake24CardLeft(next.cards) ? "violated" : "continued",
-  };
+  const edit = step && findMake24TutorialEdit(situation, state);
+  return step?.kind === "guided" ||
+    (step?.kind === "make-factor" && edit?.type === "move-caret")
+    ? edit
+    : null;
 }
 
-function performUndo(
+function followsGuidedEdit(
+  state: Make24TutorialBoardState,
+  edit: Make24FormulaEdit,
+  formula: Make24Formula,
+): boolean {
+  if (edit.type === "move-caret") {
+    // 1つずつ動かしても届くよう、途中で止まる動きも受ける。
+    return readsSameMake24FormulaTokens(state.formula.tokens, formula.tokens);
+  }
+  const followed = editMake24Formula(state.formula, edit);
+  return (
+    followed.caret === formula.caret &&
+    readsSameMake24FormulaTokens(followed.tokens, formula.tokens)
+  );
+}
+
+function finishesStep(
+  step: Make24TutorialStep,
+  { tokens }: Make24Formula,
+  evaluation: Make24FormulaEvaluation,
+): boolean {
+  return step.kind === "make-factor"
+    ? makesFactor(evaluation, eight) || makesFactor(evaluation, three)
+    : readsSameMake24FormulaTokens(tokens, step.goal);
+}
+
+/** 24以外の答えが出たか、式の形を直す所があって、次にすることを言う式か。 */
+function needsAdvice(
+  step: Make24TutorialStep | null,
+  state: Make24TutorialBoardState,
+  { tokens }: Make24Formula,
+  evaluation: Make24FormulaEvaluation,
+): boolean {
+  switch (evaluation.status) {
+    case "incomplete":
+      return false;
+    case "awaiting-close":
+      return step?.kind !== "enclose";
+    case "malformed":
+      return true;
+    case "division-by-zero":
+    case "valued":
+      return !readsSameMake24FormulaTokens(tokens, state.stepStartTokens);
+  }
+}
+
+function judgeWriting(
   situation: Make24TutorialSituation,
   state: Make24TutorialBoardState,
-): { state: Make24TutorialBoardState; outcome: TutorialMoveOutcome } {
-  const lastMove = state.moves.at(-1);
-  if (!lastMove || !canUndoMake24Tutorial(situation, state)) {
-    return { state, outcome: "ignored" };
+  formula: Make24Formula,
+): TutorialMoveOutcome {
+  const { step } = situation;
+  if (step?.kind === "guided") {
+    const edit = findMake24TutorialEdit(situation, state);
+    if (!edit || !followsGuidedEdit(state, edit, formula)) {
+      return "ignored";
+    }
   }
-  return {
-    state: { cards: lastMove.cardsBefore, moves: state.moves.slice(0, -1) },
-    outcome: situation.step?.kind === "undo" ? "stepped" : "continued",
-  };
+  const evaluation = evaluateMake24Formula(formula);
+  if (reachesMake24Target(evaluation)) {
+    return "solved";
+  }
+  if (step && finishesStep(step, formula, evaluation)) {
+    return "stepped";
+  }
+  return step?.kind !== "guided" &&
+    needsAdvice(step, state, formula, evaluation)
+    ? "violated"
+    : "continued";
 }
 
-function formatNumber(cards: Make24Cards, index: number): string {
-  const card = cards[index];
-  return card?.expression.kind === "number" ? `${card.expression.value}` : "";
+/** 手順を終えて、先に計算するようになった所。印を重ねる字の範囲で返す。 */
+export function findMake24TutorialMadeRange({
+  formula,
+}: Make24TutorialBoardState): { start: number; end: number } | null {
+  const evaluation = evaluateMake24Formula(formula);
+  const expression = getExpression(evaluation);
+  const made =
+    [eight, three].find((factor) => makesFactor(evaluation, factor)) ??
+    [eight, three].find(({ numbers }) => findPart(expression, numbers));
+  if (!made) {
+    return null;
+  }
+  const { tokens } = formula;
+  const indexes = tokens.flatMap((token, index) =>
+    token.kind === "number" &&
+    made.numbers.some((number) => number === token.value)
+      ? [index]
+      : [],
+  );
+  const start = Math.min(...indexes);
+  const end = Math.max(...indexes) + 1;
+  return tokens[start - 1]?.kind === "open" && tokens[end]?.kind === "close"
+    ? { start: start - 1, end: end + 1 }
+    : { start, end };
+}
+
+const flawMessages = {
+  "missing-operator": {
+    headline: "下線の所に記号が足りません\n縦の線を動かして記号を入れます",
+    detail: null,
+  },
+  "extra-operator": {
+    headline: "下線の記号が余っているので消します",
+    detail: DELETE_TEXT,
+  },
+  "unmatched-parenthesis": {
+    headline: "下線のかっこが合っていないので\n消すか入れ直します",
+    detail: DELETE_TEXT,
+  },
+} as const satisfies Record<Make24FormulaFlawReason, TutorialMessage>;
+
+const closingMessage: TutorialMessage = {
+  headline: "下線の「(」を閉じる所に\n「)」を入れます",
+  detail: null,
+};
+
+function removeParentheses(
+  tokens: readonly Make24FormulaToken[],
+): Make24FormulaToken[] {
+  return tokens.filter(({ kind }) => kind === "number" || kind === "operator");
+}
+
+/** 10+2 を囲む手順で、囲む所を外したか、式そのものを変えたときに、今の式から直す所を言う。 */
+function describeEnclosing(
+  step: Make24TutorialStep,
+  { tokens }: Make24Formula,
+  value: string,
+): TutorialMessage {
+  const written = removeParentheses(tokens);
+  const wanted = removeParentheses(step.goal);
+  const gap = findMake24FormulaGap(written, wanted);
+  if (gap === null) {
+    return written.length === tokens.length
+      ? {
+          headline: "10+2を「(」と「)」で囲んで\n先に計算します",
+          detail: null,
+        }
+      : {
+          headline: `答えが${value}になりました\n「)」を消して10+2だけを囲みます`,
+          detail: DELETE_TEXT,
+        };
+  }
+  const writtenToken = written[gap];
+  const wantedToken = wanted[gap];
+  return writtenToken?.kind === "operator" && wantedToken?.kind === "operator"
+    ? {
+        headline: `「${make24OperatorSymbols[writtenToken.operator]}」を「${make24OperatorSymbols[wantedToken.operator]}」に戻して\n10+2を先に計算します`,
+        detail: REPLACE_OPERATOR_TEXT,
+      }
+    : {
+        headline: "式を10+2×4+1に戻して\n10+2だけを囲みます",
+        detail: DELETE_TEXT,
+      };
+}
+
+function describeFactorMaking(
+  expression: Make24Expression | null,
+): TutorialMessage {
+  const part = findPart(expression, eight.numbers);
+  const partValue = part && evaluateMake24Expression(part);
+  return {
+    headline:
+      part && partValue
+        ? `${formatMake24Expression(part)}は${formatMake24Rational(partValue)}になりました\n8を作ると3を掛けて24になります`
+        : "10と2を先に計算して8を作ると\n3を掛けて24になります",
+    detail: null,
+  };
 }
 
 function describeViolation(
   { step }: Make24TutorialSituation,
-  { moves }: Make24TutorialBoardState,
+  { formula }: Make24TutorialBoardState,
 ): TutorialMessage {
-  const lastMove = moves.at(-1);
-  const text =
-    lastMove &&
-    describeMake24Calculation(lastMove.cardsBefore, lastMove.combination);
-  if (!lastMove || !text || step === null) {
-    return {
-      headline: `24ではなく${text?.result ?? "別の数"}になったので\n「${UNDO_LABEL}」を押して戻します`,
-      detail: "戻したら別の計算を試します",
-    };
+  const evaluation = evaluateMake24Formula(formula);
+  if (evaluation.status === "malformed") {
+    return flawMessages[evaluation.flaw.reason];
   }
-  const { cardsBefore, combination } = lastMove;
-  const { firstIndex, operator, secondIndex } = combination;
-  const reversed = makesFactor({
-    firstIndex: secondIndex,
-    operator,
-    secondIndex: firstIndex,
-  });
-  return {
-    headline: `${text.operation}は${text.result}になるので\n「${UNDO_LABEL}」を押して戻します`,
-    detail: reversed
-      ? `次は${formatNumber(cardsBefore, secondIndex)}・${make24OperatorSymbols[operator]}・${formatNumber(cardsBefore, firstIndex)}の順に押します`
-      : MAKE_FOUR_TEXT,
-  };
+  if (evaluation.status === "awaiting-close") {
+    return closingMessage;
+  }
+  // この4つの数では、3つまでを使って0を作れず、割る数が0になることは無い。
+  const value =
+    evaluation.status === "valued"
+      ? formatMake24Rational(evaluation.value)
+      : "";
+  switch (step?.kind) {
+    case "enclose":
+      return describeEnclosing(step, formula, value);
+    case "make-factor":
+      return describeFactorMaking(getExpression(evaluation));
+    default:
+      return {
+        headline: `答えが${value}になりました\n24になるように式を直します`,
+        detail: "記号を替えたりかっこで囲んだりします",
+      };
+  }
 }
 
-/**
- * 手がかりとして示す手。24へ届く手が無ければ `null` を返す。
- * 24から考えさせた4×6から外れないよう、4か6を作る手を先に選ぶ。
- */
-export function findMake24TutorialHint(
-  { step }: Make24TutorialSituation,
-  { cards }: Make24TutorialBoardState,
-  selectedCardIndex: number | null,
-): Make24Combination | null {
-  const reaching = listMake24TutorialReachingCombinations(cards);
-  const factors = factorCombinations.filter((factor) =>
-    reaching.some((combination) =>
-      isSameMake24Combination(factor, combination),
-    ),
-  );
-  const candidates = step === null && factors.length === 0 ? reaching : factors;
-  return (
-    candidates.find(({ firstIndex }) => firstIndex === selectedCardIndex) ??
-    candidates[0] ??
-    null
-  );
+/** 手を離した後の一言。まだ使っていない数があれば、直すより先に、式を作ることを言う。 */
+export function describeMake24TutorialFreePlay({
+  formula,
+}: Make24TutorialBoardState): TutorialMessage {
+  return evaluateMake24Formula(formula).status === "incomplete"
+    ? {
+        headline: "4つの数を全部使って\n24になる式を作りましょう",
+        detail: null,
+      }
+    : make24Tutorial.freePlay;
 }
 
-export function describeMake24TutorialHint(
-  cards: Make24Cards,
-  hint: Make24Combination | null,
-): TutorialMessage {
-  const text = hint && describeMake24Calculation(cards, hint);
-  return {
-    headline: text
-      ? `${text.operation}を計算して\n${text.result}を作ります`
-      : `残った数では24にならないので\n「${UNDO_LABEL}」を押して戻します`,
-    detail: null,
-  };
+/** 手を離した後の手がかり。`findMake24TutorialEdit` が示す1回で、何をするのかを言う。 */
+export function describeMake24TutorialHint({
+  formula,
+}: Make24TutorialBoardState): TutorialMessage {
+  if (
+    awaitsClosing(formula) &&
+    findClosingEdit(formula, findNearestGoal(formula).tokens)
+  ) {
+    return closingMessage;
+  }
+  const {
+    tokens,
+    factors: [first, second],
+  } = findNearestGoal(formula);
+  const gap = findMake24FormulaGap(formula.tokens, tokens) ?? tokens.length;
+  const timesIndex = tokens.findIndex(
+    (token) => token.kind === "operator" && token.operator === "multiply",
+  );
+
+  function getHeadline(): string {
+    if (gap === tokens.length) {
+      return "式の終わりに余った字を\n消すボタンで消します";
+    }
+    if (gap === timesIndex) {
+      return "8と3を掛けるので\n×を入れます";
+    }
+    const factor = gap < timesIndex ? first : second;
+    return tokens[gap]?.kind === "number" || tokens[gap]?.kind === "operator"
+      ? factor.hint
+      : factor.enclosingHint;
+  }
+
+  return { headline: getHeadline(), detail: null };
 }
 
 export const make24Tutorial: Tutorial<
@@ -317,39 +502,56 @@ export const make24Tutorial: Tutorial<
   Make24TutorialAction
 > = {
   intro: {
-    purpose: "4つの数を全部使って24を作るパズルです",
+    purpose: "4つの数を全部使って\n24になる式を作るパズルです",
     goalCaption:
-      "4つの数を1回ずつ使って\n足し算・引き算・掛け算・割り算をします",
+      "数は1回ずつ使って\n足し算・引き算・掛け算・割り算で計算します",
   },
-  rules: [{ id: "order", label: ORDER_RULE_TEXT }],
+  rules: [
+    {
+      id: "precedence",
+      label: "かっこの中、掛け算・割り算、足し算・引き算の順に計算します",
+    },
+  ],
   steps,
   freePlay: {
-    headline: "残った数を全部使って\n24を作りましょう",
+    headline: "式のほかの所も直して\n答えを24にしましょう",
     detail: null,
   },
   completion: {
     home: {
       headline: "24ができました",
-      detail: "4×6のほかに3×8や足し引きで作る問題もあります",
+      detail: "ほかの問題も24から考えて式を作ります",
     },
     play: {
       headline: "24ができました",
       detail: "プレイ中の問題と同じルールです",
     },
   },
-  start,
-  goal,
-  perform(situation, state, action) {
-    return action.type === "combine"
-      ? performCombine(situation, state, action.combination)
-      : performUndo(situation, state);
+  start: () => ({ formula: emptyMake24Formula, stepStartTokens: [] }),
+  goal() {
+    const tokens = parse("(10−2)×(4−1)");
+    return {
+      formula: { tokens, caret: tokens.length },
+      stepStartTokens: tokens,
+    };
+  },
+  perform(situation, state, { formula }) {
+    const outcome = judgeWriting(situation, state, formula);
+    return {
+      state: {
+        formula,
+        stepStartTokens:
+          outcome === "stepped" ? formula.tokens : state.stepStartTokens,
+      },
+      outcome,
+    };
   },
   describeViolation,
 };
 
 /** 解き終えたときに振り返る、ルールと考え方。 */
 export const make24TutorialRecap: readonly string[] = [
-  ...make24Tutorial.rules.map(({ label }) => label),
   "4つの数を全部1回ずつ使って24を作ります",
-  "4×6のように24になる2つの数を作ります",
+  ...make24Tutorial.rules.map(({ label }) => label),
+  "8×3だけでなく足し算や引き算でも24を作れます",
 ];

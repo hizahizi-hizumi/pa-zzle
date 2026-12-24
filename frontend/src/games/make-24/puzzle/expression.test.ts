@@ -1,10 +1,4 @@
 import {
-  createMake24Cards,
-  listRemainingMake24Cards,
-  type Make24Card,
-  type Make24Cards,
-} from "@/games/make-24/puzzle/cards";
-import {
   evaluateMake24Expression,
   formatMake24Expression,
   isMake24Expression,
@@ -15,7 +9,6 @@ import {
   type Make24Operator,
   make24Operators,
 } from "@/games/make-24/puzzle/operator";
-import { combineMake24Cards } from "@/games/make-24/puzzle/transitions";
 
 type Fraction = readonly [numerator: bigint, denominator: bigint];
 
@@ -60,31 +53,47 @@ function evaluateWrittenExpression(text: string): Fraction | null {
   return denominator === 0n ? null : [numerator, denominator];
 }
 
-function writesValueOf(text: string, { value }: Make24Card): boolean {
+function writesValueOf(text: string, expression: Make24Expression): boolean {
   const written = evaluateWrittenExpression(text);
+  const value = evaluateMake24Expression(expression);
   return (
     written !== null &&
+    value !== null &&
     written[0] * BigInt(value.denominator) ===
       BigInt(value.numerator) * written[1]
   );
 }
 
-function listFinalCards(cards: Make24Cards): Make24Card[] {
-  const [card, ...others] = listRemainingMake24Cards(cards);
-  if (card !== undefined && others.length === 0) {
-    return [card];
+/** 式を2つずつ計算して1つにする式の全部。途中で0で割る式は除く。 */
+function listCombinedExpressions(
+  expressions: readonly Make24Expression[],
+): Make24Expression[] {
+  const [expression, ...others] = expressions;
+  if (expression !== undefined && others.length === 0) {
+    return [expression];
   }
-  return cards.flatMap((_, firstIndex) =>
-    cards.flatMap((_, secondIndex) =>
-      make24Operators.flatMap((operator) => {
-        const result = combineMake24Cards(cards, {
-          firstIndex,
-          operator,
-          secondIndex,
-        });
-        return result.status === "combined" ? listFinalCards(result.cards) : [];
-      }),
+  return expressions.flatMap((left, leftIndex) =>
+    expressions.flatMap((right, rightIndex) =>
+      leftIndex === rightIndex
+        ? []
+        : make24Operators.flatMap((operator) => {
+            const combined = toOperation(left, operator, right);
+            return evaluateMake24Expression(combined) === null
+              ? []
+              : listCombinedExpressions([
+                  ...expressions.filter(
+                    (_, index) => index !== leftIndex && index !== rightIndex,
+                  ),
+                  combined,
+                ]);
+          }),
     ),
+  );
+}
+
+function listExpressionsOf(numbers: readonly number[]): Make24Expression[] {
+  return listCombinedExpressions(
+    numbers.map((value) => ({ kind: "number", value })),
   );
 }
 
@@ -154,25 +163,27 @@ describe("formatMake24Expression", () => {
 
   describe("4つの数を合わせるすべての作り方の場合", () => {
     // 0・マイナス・分数・0での割り算が途中に出る組。
-    const cardsThroughZero = listFinalCards(createMake24Cards([1, 5, 5, 13]));
+    const expressionsThroughZero = listExpressionsOf([1, 5, 5, 13]);
     // 括弧を外した式の値が偶然に一致しないよう、大きな素数にする。
-    const cardsOfPrimes = listFinalCards(
-      createMake24Cards([101, 211, 307, 401]),
-    );
+    const expressionsOfPrimes = listExpressionsOf([101, 211, 307, 401]);
 
-    test("書いた式を読んで計算した値が、できた札の数と一致すること", () => {
-      const mismatched = [...cardsThroughZero, ...cardsOfPrimes].filter(
-        (card) => !writesValueOf(formatMake24Expression(card.expression), card),
+    test("書いた式を読んで計算した値が、式の値と一致すること", () => {
+      const mismatched = [
+        ...expressionsThroughZero,
+        ...expressionsOfPrimes,
+      ].filter(
+        (expression) =>
+          !writesValueOf(formatMake24Expression(expression), expression),
       );
 
       expect(mismatched).toEqual([]);
     });
 
     test("どの括弧も、外すと値が変わること", () => {
-      const redundant = cardsOfPrimes.filter((card) =>
+      const redundant = expressionsOfPrimes.filter((expression) =>
         listTextsWithoutOneParenthesisPair(
-          formatMake24Expression(card.expression),
-        ).some((text) => writesValueOf(text, card)),
+          formatMake24Expression(expression),
+        ).some((text) => writesValueOf(text, expression)),
       );
 
       expect(redundant).toEqual([]);

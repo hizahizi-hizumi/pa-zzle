@@ -14,28 +14,29 @@ describe("Make24HowToPlayDialog", () => {
     render(<Make24HowToPlayDialog open onClose={vi.fn()} />);
   });
 
-  test("ルールのタブで、数の使い方・計算の順・途中の数・0で割る計算の順に言うこと", () => {
+  test("ルールのタブで、数の使い方・計算の順・かっこ・途中の数・0で割る計算の順に言うこと", () => {
     const rules = getPanel("ルール")
       .getAllByRole("heading", { level: 3, hidden: true })
       .map((heading) => heading.textContent);
 
     expect(rules).toEqual([
       "4つの数を全部1回ずつ使って24を作ります。",
-      "引き算と割り算は押す順で答えが変わります。",
-      "計算の途中で数がマイナスや分数になってもかまいません。",
-      "0で割る計算はできません。",
+      "掛け算・割り算を足し算・引き算より先に計算します。",
+      "かっこで囲んだ所を先に計算します。",
+      "途中の計算の答えはマイナスや分数でもかまいません。",
+      "0で割ると答えが出ません。",
     ]);
   });
 
-  test("操作のタブで、計算・やり直し・24にならなかったとき・キーボードの順に言うこと", () => {
+  test("操作のタブで、式の書き方・24にならなかったとき・やり直し・キーボードの順に言うこと", () => {
     const sections = getPanel("操作")
       .getAllByRole("heading", { level: 3, hidden: true })
       .map((heading) => heading.textContent);
 
     expect(sections).toEqual([
-      "計算の仕方",
-      "やり直し",
+      "式の書き方",
       "24にならなかったとき",
+      "やり直し",
       "キーボード",
     ]);
   });

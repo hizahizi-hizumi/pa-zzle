@@ -1,10 +1,4 @@
-import { workshopColorStyle } from "@/games/make-24/ui/workshop-colors";
-
+/** プレイ画面・チュートリアル・遊び方の例に共通の地。 */
 export function Make24Ground() {
-  return (
-    <div
-      className="size-full bg-(--workshop-bench)"
-      style={workshopColorStyle}
-    />
-  );
+  return <div className="size-full bg-background" />;
 }

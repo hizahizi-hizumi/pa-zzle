@@ -1,20 +1,23 @@
-import { isMake24Solved } from "@/games/make-24/puzzle/rules";
 import {
-  listMake24Combinations,
-  type Make24Combination,
-} from "@/games/make-24/puzzle/transitions";
+  editMake24Formula,
+  insertMake24FormulaToken,
+  type Make24Formula,
+} from "@/games/make-24/puzzle/formula";
+import { evaluateMake24Formula } from "@/games/make-24/puzzle/formula-reading";
+import { parseMake24FormulaText } from "@/games/make-24/puzzle/formula-text";
+import { make24Operators } from "@/games/make-24/puzzle/operator";
 import {
-  canUndoMake24Tutorial,
+  describeMake24TutorialFreePlay,
   describeMake24TutorialHint,
-  findMake24TutorialHint,
+  findMake24TutorialEdit,
+  findMake24TutorialGuidedEdit,
+  findMake24TutorialMadeRange,
   getMake24TutorialProgressRatio,
-  listMake24TutorialReachingCombinations,
   make24Tutorial,
-  mustUndoMake24Tutorial,
+  make24TutorialNumbers,
 } from "@/games/make-24/tutorial/tutorial";
 import {
   finishTutorialIntro,
-  getCurrentTutorialStep,
   getTutorialMessage,
   getTutorialSituation,
   performTutorialAction,
@@ -24,28 +27,60 @@ import {
 const started = finishTutorialIntro(startTutorial(make24Tutorial));
 type Progress = typeof started;
 
-function combine(
-  progress: Progress,
-  firstIndex: number,
-  operator: Make24Combination["operator"],
-  secondIndex: number,
-): Progress {
+function parse(text: string): Make24Formula {
+  const tokens = parseMake24FormulaText(text, make24TutorialNumbers);
+  return { tokens, caret: tokens.length };
+}
+
+function writeFormula(progress: Progress, formula: Make24Formula): Progress {
   return performTutorialAction(make24Tutorial, progress, {
-    type: "combine",
-    combination: { firstIndex, operator, secondIndex },
+    type: "write",
+    formula,
   });
 }
 
-function undo(progress: Progress): Progress {
-  return performTutorialAction(make24Tutorial, progress, { type: "undo" });
+function write(progress: Progress, text: string): Progress {
+  return writeFormula(progress, parse(text));
 }
 
-function isUndoable(progress: Progress): { can: boolean; must: boolean } {
-  const situation = getTutorialSituation(make24Tutorial, progress);
-  return {
-    can: canUndoMake24Tutorial(situation, progress.boardState),
-    must: mustUndoMake24Tutorial(situation, progress.boardState),
-  };
+function moveCaret(progress: Progress, caret: number): Progress {
+  return writeFormula(progress, { ...progress.boardState.formula, caret });
+}
+
+function findEdit(progress: Progress) {
+  return findMake24TutorialEdit(
+    getTutorialSituation(make24Tutorial, progress),
+    progress.boardState,
+  );
+}
+
+function findGuidedEdit(progress: Progress) {
+  return findMake24TutorialGuidedEdit(
+    getTutorialSituation(make24Tutorial, progress),
+    progress.boardState,
+  );
+}
+
+/** 示した所を押し続け、次の手順に進むか24ができるまでの、1回ごとの姿。 */
+function followEdits(start: Progress): Progress[] {
+  const followed: Progress[] = [];
+  let progress = start;
+  for (let count = 0; count < 40; count += 1) {
+    const edit = findEdit(progress);
+    if (
+      !edit ||
+      progress.stepIndex !== start.stepIndex ||
+      progress.phase !== start.phase
+    ) {
+      break;
+    }
+    progress = writeFormula(
+      progress,
+      editMake24Formula(progress.boardState.formula, edit),
+    );
+    followed.push(progress);
+  }
+  return followed;
 }
 
 function getMessage(progress: Progress) {
@@ -55,265 +90,381 @@ function getMessage(progress: Progress) {
   });
 }
 
-function performAll(progress: Progress): Progress[] {
-  return listMake24Combinations(progress.boardState.cards).map(
-    ({ firstIndex, operator, secondIndex }) =>
-      combine(progress, firstIndex, operator, secondIndex),
+/** 記号を1つだけ替えた式の全部。 */
+function replaceEachOperator({ tokens }: Make24Formula): Make24Formula[] {
+  return tokens.flatMap((token, index) =>
+    token.kind === "operator"
+      ? make24Operators
+          .filter((operator) => operator !== token.operator)
+          .map((operator) => ({
+            tokens: tokens.with(index, { kind: "operator" as const, operator }),
+            caret: index + 1,
+          }))
+      : [],
   );
 }
 
-/** 示した計算を終え、15ができた所。 */
-const combined = combine(started, 2, "add", 1);
-/** 待ったで、最初の4つの数へ戻った所。 */
-const searching = undo(combined);
-/** 4ができ、手を離した所。残りは1・7・4。 */
-const freed = combine(searching, 3, "subtract", 2);
-/** 6を先に作って手を離した所。残りは6・8・12。 */
-const sixFirst = combine(searching, 1, "subtract", 0);
-const sixMade = combine(freed, 1, "subtract", 0);
-const solved = combine(sixMade, 0, "multiply", 2);
+/** 10+2×4+1 を書いた所。 */
+const written = followEdits(started).at(-1)!;
+/** 先頭に「(」を入れた所。 */
+const opened = followEdits(written).at(-1)!;
+/** 10+2 を囲んだ所。 */
+const enclosed = write(opened, "(10+2)×4+1");
+/** 10−2 で8ができ、手を離した所。 */
+const freed = write(enclosed, "(10−2)×4+1");
+const solved = write(freed, "(10−2)×(4−1)");
 
 describe("make24Tutorial", () => {
-  test("手順のとおりに進めて残りを解くと、ゴールの盤面と同じ24になること", () => {
-    const { cards } = solved.boardState;
-
-    expect(solved.phase).toBe("solved");
-    expect(isMake24Solved(cards)).toBe(true);
-    expect(cards).toEqual(make24Tutorial.goal().cards);
-  });
-
-  test("計算の仕方を教える手順では、示した手だけを受け付けること", () => {
-    const accepted = performAll(started).filter(
-      (progress) => progress !== started,
-    );
-    const undone = undo(started);
-
-    expect(accepted).toEqual([combined]);
-    expect(undone).toBe(started);
-  });
-
-  test("待ったを教える手順では、待っただけを受け付け、計算の前の盤面へ戻すこと", () => {
-    const accepted = performAll(combined).filter(
-      (progress) => progress !== combined,
+  test("手順ごとの式を作り、残りを自分で直すと、ゴールの盤面と同じ式で24になること", () => {
+    const formulas = [written, opened, enclosed, freed, solved].map(
+      ({ stepIndex, phase, boardState }) => [
+        stepIndex,
+        phase,
+        boardState.formula.tokens,
+      ],
     );
 
-    expect(accepted).toEqual([]);
-    expect(isUndoable(combined)).toEqual({ can: true, must: true });
-    expect(searching.boardState).toEqual(started.boardState);
+    expect(formulas).toEqual([
+      [1, "playing", parse("10+2×4+1").tokens],
+      [2, "playing", parse("(10+2×4+1").tokens],
+      [3, "playing", parse("(10+2)×4+1").tokens],
+      [4, "playing", parse("(10−2)×4+1").tokens],
+      [4, "solved", make24Tutorial.goal().formula.tokens],
+    ]);
   });
 
-  describe("24から考えて、使う数と記号を選ばせる手順の場合", () => {
-    test("掛けて24になる4か6を作る手だけを、正しい手として先へ進めること", () => {
-      const accepted = performAll(searching).filter(
-        ({ violated }) => !violated,
-      );
+  test("ルールは、印を押すだけでは通れない手順で伝えること", () => {
+    const teachingKinds = make24Tutorial.steps
+      .filter(({ introducedRuleId }) => introducedRuleId !== null)
+      .map(({ kind }) => kind);
 
-      const made = accepted.map(
-        ({ boardState }) =>
-          boardState.cards[boardState.moves[0]!.combination.secondIndex]?.value,
-      );
+    expect(teachingKinds).toEqual(["enclose"]);
+  });
 
-      expect(accepted.every(({ stepIndex }) => stepIndex === 3)).toBe(true);
-      expect(made).toEqual([
-        { numerator: 6, denominator: 1 },
-        { numerator: 4, denominator: 1 },
-      ]);
+  describe("押す所を示す手順の場合", () => {
+    test("示した1回だけを受け付けること", () => {
+      const refused = [
+        write(started, "1"),
+        write(written, "10+2×4−1"),
+        moveCaret(moveCaret(written, 0), 3),
+      ];
+
+      expect(refused[0]).toBe(started);
+      expect(refused[1]).toBe(written);
+      expect(refused[2]?.boardState.formula.caret).toBe(0);
     });
 
-    test("選べる手が2通り以上あること", () => {
-      const choices = listMake24Combinations(searching.boardState.cards);
+    test("縦の線は、示した所まで1つずつ動かしても届くこと", () => {
+      let progress = written;
+      for (let caret = 6; caret >= 0; caret -= 1) {
+        progress = moveCaret(progress, caret);
+      }
 
-      expect(choices.length).toBeGreaterThan(1);
+      expect(findGuidedEdit(progress)).toEqual({
+        type: "insert",
+        token: { kind: "open" },
+      });
     });
 
-    test("外れる手のどれでも、できた数を言い、待ったで手順の盤面へ戻せること", () => {
-      const wrong = performAll(searching).filter(({ violated }) => violated);
-
-      const undone = wrong.map((progress) => undo(progress).boardState);
-
-      expect(wrong).toHaveLength(48 - 2);
-      expect(wrong.every((progress) => isUndoable(progress).must)).toBe(true);
-      expect(new Set(undone.map((state) => state.cards))).toEqual(
-        new Set([searching.boardState.cards]),
+    test("示したとおりに押す途中で、直す所の印が付く式にならないこと", () => {
+      const statuses = followEdits(started).map(
+        ({ boardState }) => evaluateMake24Formula(boardState.formula).status,
       );
+
+      expect(statuses.slice(0, -1)).toEqual(Array(6).fill("incomplete"));
+      expect(statuses.at(-1)).toBe("valued");
+    });
+
+    test("先頭に入れた「(」の印の意味を、次の手順の一言で言うこと", () => {
+      const statuses = followEdits(written).map(
+        ({ boardState }) => evaluateMake24Formula(boardState.formula).status,
+      );
+
+      expect(statuses).toEqual(["valued", "awaiting-close"]);
+      expect(getMessage(opened).headline).toContain("下線の「(」");
+    });
+
+    test("かっこを足すように言うのは、かっこの無い式の答えを見せた後にすること", () => {
+      const before = getMessage(started);
+      const after = getMessage(written);
+
+      expect(before.headline).not.toContain("(");
+      expect(after.headline).toBe(
+        "掛け算を先に計算して19になりました\n先頭に「(」を入れて順番を変えます",
+      );
+    });
+  });
+
+  describe("閉じかっこを入れる所を選ばせる手順の場合", () => {
+    /** 閉じかっこを入れられる所の全部で、入れてみた結果。 */
+    const results = opened.boardState.formula.tokens.flatMap((_, index) => {
+      const insertion = insertMake24FormulaToken(
+        { ...opened.boardState.formula, caret: index + 1 },
+        { kind: "close" },
+      );
+      return insertion.status === "inserted"
+        ? [writeFormula(opened, insertion.formula)]
+        : [];
+    });
+
+    test("入れられる所が2つ以上ある中で、10+2だけを囲む所を正しい手とすること", () => {
+      const accepted = results.filter(({ violated }) => !violated);
+
+      expect(results).toHaveLength(4);
+      expect(accepted).toHaveLength(1);
+      expect(accepted[0]?.stepIndex).toBe(3);
+      expect(accepted[0]?.boardState.formula.tokens).toEqual(
+        enclosed.boardState.formula.tokens,
+      );
+    });
+
+    test("押す所を示さないこと", () => {
+      expect(findGuidedEdit(opened)).toBeNull();
+    });
+
+    test.each([
+      [
+        "広く囲んだ",
+        "(10+2×4)+1",
+        "答えが19になりました\n「)」を消して10+2だけを囲みます",
+      ],
+      [
+        "「(」を消した",
+        "10+2×4+1",
+        "10+2を「(」と「)」で囲んで\n先に計算します",
+      ],
+      [
+        "囲む前に記号を替えた",
+        "(10−2×4)+1",
+        "「−」を「+」に戻して\n10+2を先に計算します",
+      ],
+      [
+        "囲んでから記号を替えた",
+        "(10−2)×4+1",
+        "「−」を「+」に戻して\n10+2を先に計算します",
+      ],
+      [
+        "数の順を変えた",
+        "(2+10×4)+1",
+        "式を10+2×4+1に戻して\n10+2だけを囲みます",
+      ],
+    ])("%s 式には、今の式から直す所を言うこと", (_, text, headline) => {
+      const message = getMessage(write(opened, text));
+
+      expect(message.headline).toBe(headline);
+    });
+  });
+
+  describe("24から考えて、記号を選ばせる手順の場合", () => {
+    test("縦の線を動かす所だけを示し、押す記号は示さないこと", () => {
+      const caretEdit = findGuidedEdit(enclosed);
+      const symbolEdit = findGuidedEdit(moveCaret(enclosed, 3));
+
+      expect(caretEdit).toEqual({ type: "move-caret", caret: 3 });
+      expect(symbolEdit).toBeNull();
+    });
+
+    test("記号を1つ替える手が何通りもある中で、8ができる手だけを正しい手とすること", () => {
+      const results = replaceEachOperator(enclosed.boardState.formula).map(
+        (formula) => writeFormula(enclosed, formula),
+      );
+
+      const accepted = results
+        .filter(({ violated }) => !violated)
+        .map(({ stepIndex, boardState }) => [
+          stepIndex,
+          boardState.formula.tokens,
+        ]);
+
+      expect(results).toHaveLength(9);
+      expect(accepted).toEqual([[4, parse("(10−2)×4+1").tokens]]);
+    });
+
+    test("4と1から3を先に作っても、先へ進めること", () => {
+      const { stepIndex } = write(enclosed, "10+2×(4−1)");
+
+      expect(stepIndex).toBe(4);
+    });
+
+    test("8を作らない式でも、24になれば完成とすること", () => {
+      const midway = write(enclosed, "(10×2)+4+1");
+      const { phase } = write(midway, "(10×2)+4×1");
+
+      expect(phase).toBe("solved");
     });
 
     test.each([
       {
-        name: "使う数の違う手",
-        progress: combine(searching, 1, "add", 2),
-        expected: {
-          headline: "7+8は15になるので\n「待った」を押して戻します",
-          detail: "まず12と8で4を作ります",
-        },
+        name: "10と2から別の数を作った",
+        text: "(10×2)×4+1",
+        headline: "10×2は20になりました\n8を作ると3を掛けて24になります",
       },
       {
-        name: "4を作る手と順が逆の手",
-        progress: combine(searching, 2, "subtract", 3),
-        expected: {
-          headline: "8−12は−4になるので\n「待った」を押して戻します",
-          detail: "次は12・−・8の順に押します",
-        },
+        name: "10と2を先に計算しない",
+        text: "10−2×4+1",
+        headline: "10と2を先に計算して8を作ると\n3を掛けて24になります",
       },
-    ])("$name の後に、次にすることを言うこと", ({ progress, expected }) => {
-      const message = getMessage(progress);
+    ])("$name 式には、8がどう24になるかを言うこと", ({ text, headline }) => {
+      const message = getMessage(write(enclosed, text));
 
-      expect(message).toEqual(expected);
+      expect(message.headline).toBe(headline);
+    });
+
+    test("まだ数が残っている式には、何も言わないこと", () => {
+      const { violated } = write(enclosed, "(10−2)×4");
+
+      expect(violated).toBe(false);
     });
   });
 
   describe("手を離した場合", () => {
-    test("手順を示さないこと", () => {
-      const step = getCurrentTutorialStep(make24Tutorial, freed);
+    test("記号を2つまで替えただけでは、24に届かないこと", () => {
+      const once = replaceEachOperator(freed.boardState.formula);
+      const twice = once.flatMap(replaceEachOperator);
 
-      expect(step).toBeNull();
-      expect(freed.phase).toBe("playing");
+      const phases = [...once, ...twice].map(
+        (formula) => writeFormula(freed, formula).phase,
+      );
+
+      expect(phases).toHaveLength(9 + 81);
+      expect(phases).not.toContain("solved");
     });
 
     test.each([
-      {
-        name: "4を先に作ると、残りの1と7から6",
-        progress: freed,
-        expected: [{ firstIndex: 1, operator: "subtract", secondIndex: 0 }],
-      },
-      {
-        name: "6を先に作ると、残りの8と12から4か、6と8から2",
-        progress: sixFirst,
-        expected: [
-          { firstIndex: 2, operator: "subtract", secondIndex: 0 },
-          { firstIndex: 3, operator: "subtract", secondIndex: 2 },
-        ],
-      },
-    ])("$name を自分で作らないと24へ届かないこと", ({ progress, expected }) => {
-      const reaching = listMake24TutorialReachingCombinations(
-        progress.boardState.cards,
-      );
+      [
+        "24以外の答えが出た",
+        parse("(10−2)×4−1"),
+        "答えが31になりました\n24になるように式を直します",
+      ],
+      [
+        "記号が足りない",
+        parse("(10 2)×4+1"),
+        "下線の所に記号が足りません\n縦の線を動かして記号を入れます",
+      ],
+      [
+        "「(」を閉じていない",
+        { ...parse("(10−2)×(4+1"), awaitsClose: true },
+        "下線の「(」を閉じる所に\n「)」を入れます",
+      ],
+    ])("%s 式には、直し方を言うこと", (_, formula, headline) => {
+      const message = getMessage(writeFormula(freed, formula));
 
-      expect(reaching).toEqual(expected);
+      expect(message.headline).toBe(headline);
     });
 
-    test("外れた手でも、最後の1つになるまでは何も言わないこと", () => {
-      const violated = performAll(freed).filter(
-        (progress) => progress.violated,
-      );
+    test("手順に無い作り方でも、24になれば完成とすること", () => {
+      const { phase } = write(freed, "(4−1)×(10−2)");
 
-      expect(violated).toEqual([]);
+      expect(phase).toBe("solved");
     });
 
-    test.each([
-      { name: "4を先に作った", progress: freed },
-      { name: "6を先に作った", progress: sixFirst },
-    ])(
-      "$name ときも、どの手を重ねても、待ったで手を離した所まで戻れること",
-      ({ progress }) => {
-        const afterTwo = performAll(progress)
-          .flatMap(performAll)
-          .filter(({ phase }) => phase === "playing");
+    test("閉じていない「(」があれば、手がかりで「)」を入れる所を示すこと", () => {
+      const unclosed = writeFormula(freed, {
+        ...parse("(10−2)×(4+1"),
+        caret: 7,
+        awaitsClose: true,
+      });
 
-        const undone = afterTwo.map((moved) => undo(undo(moved)));
+      const edits = followEdits(unclosed)
+        .slice(0, 2)
+        .map(({ boardState }) => boardState.formula.tokens);
 
-        expect(afterTwo.length).toBeGreaterThan(0);
-        expect(
-          new Set(undone.map(({ boardState }) => boardState.cards)),
-        ).toEqual(new Set([progress.boardState.cards]));
-        expect(isUndoable(progress).can).toBe(false);
+      expect(edits.at(-1)).toEqual(parse("(10−2)×(4+1)").tokens);
+    });
+
+    test.each(["(10−2)×4+1", "(4−1)×10+2", "", "2×1+(4", "10÷(2−1×2)+4"])(
+      "「%s」からでも、手がかりどおりに押すと24になること",
+      (text) => {
+        const followed = followEdits({
+          ...freed,
+          boardState: { ...freed.boardState, formula: parse(text) },
+        });
+
+        expect(followed.at(-1)?.phase).toBe("solved");
       },
     );
-
-    test("最後の数が24でなければ、できた数と戻し方を言うこと", () => {
-      const wrong = combine(sixMade, 0, "add", 2);
-
-      const message = getMessage(wrong);
-
-      expect(isUndoable(wrong).must).toBe(true);
-      expect(message).toEqual({
-        headline: "24ではなく10になったので\n「待った」を押して戻します",
-        detail: "戻したら別の計算を試します",
-      });
-    });
   });
 });
 
-describe("findMake24TutorialHint", () => {
-  function findHint(progress: Progress, selectedCardIndex: number | null) {
-    return findMake24TutorialHint(
-      getTutorialSituation(make24Tutorial, progress),
-      progress.boardState,
-      selectedCardIndex,
-    );
-  }
-
+describe("describeMake24TutorialHint", () => {
   test.each([
-    {
-      name: "4を作る手順で7を選んだ盤面",
-      progress: searching,
-      selected: 1,
-      expected: { firstIndex: 1, operator: "subtract", secondIndex: 0 },
-    },
-    {
-      name: "4を作る手順で8を選んだ盤面",
-      progress: searching,
-      selected: 2,
-      expected: { firstIndex: 3, operator: "subtract", secondIndex: 2 },
-    },
-    {
-      name: "6を先に作った後に8を選んだ盤面",
-      progress: sixFirst,
-      selected: 2,
-      expected: { firstIndex: 3, operator: "subtract", secondIndex: 2 },
-    },
-    {
-      name: "4と6を作り終えて4を選んだ盤面",
-      progress: sixMade,
-      selected: 2,
-      expected: { firstIndex: 2, operator: "multiply", secondIndex: 0 },
-    },
-    {
-      name: "24へ届かない盤面",
-      progress: combine(freed, 1, "add", 0),
-      selected: null,
-      expected: null,
-    },
+    [
+      "「(」を閉じていない",
+      "(10−2)×(4+1",
+      "下線の「(」を閉じる所に\n「)」を入れます",
+      true,
+    ],
+    ["空の", "", "10と2をかっこで囲んで\n先に計算します"],
+    ["10の後に2が無い", "(10−)×4+1", "10と2で8を作ります"],
+    ["10と2から別の数を作った", "(10+2)×4−1", "10と2で8を作ります"],
+    ["8を足している", "(10−2)+4−1", "8と3を掛けるので\n×を入れます"],
+    [
+      "4と1を囲んでいない",
+      "(10−2)×4−1",
+      "4と1をかっこで囲んで\n先に計算します",
+    ],
+    ["4と1を足している", "(10−2)×(4+1)", "8に掛ける3を\n4と1で作ります"],
   ])(
-    "$name では、4×6から外れない手だけを示すこと",
-    ({ progress, selected, expected }) => {
-      const hint = findHint(progress, selected);
+    "%s 式で、示す1回が何のためかを言うこと",
+    (_, text, expected, awaitsClose = false) => {
+      const { headline } = describeMake24TutorialHint({
+        formula: { ...parse(text), awaitsClose },
+        stepStartTokens: [],
+      });
 
-      expect(hint).toEqual(expected);
+      expect(headline).toBe(expected);
     },
   );
+});
 
-  test("次に作る数を言うこと", () => {
-    const message = describeMake24TutorialHint(
-      freed.boardState.cards,
-      findHint(freed, null),
-    );
+describe("describeMake24TutorialFreePlay", () => {
+  test.each([
+    ["空の", "", "4つの数を全部使って\n24になる式を作りましょう"],
+    [
+      "数の残っている",
+      "(10−2)×",
+      "4つの数を全部使って\n24になる式を作りましょう",
+    ],
+    [
+      "4つの数がそろった",
+      "(10−2)×4+1",
+      "式のほかの所も直して\n答えを24にしましょう",
+    ],
+  ])("%s 式に合う一言を返すこと", (_, text, expected) => {
+    const { headline } = describeMake24TutorialFreePlay({
+      formula: parse(text),
+      stepStartTokens: [],
+    });
 
-    expect(message.headline).toBe("7−1を計算して\n6を作ります");
+    expect(headline).toBe(expected);
   });
+});
 
-  test("示す手が無ければ、待ったで戻すと言うこと", () => {
-    const message = describeMake24TutorialHint(freed.boardState.cards, null);
+describe("findMake24TutorialMadeRange", () => {
+  test.each([
+    ["囲んだ10+2", "(10+2)×4+1", { start: 0, end: 5 }],
+    ["8になった10−2", "(10−2)×4+1", { start: 0, end: 5 }],
+    ["先に3になった4−1", "10+2×(4−1)", { start: 4, end: 9 }],
+  ])("%s の所を返すこと", (_, text, expected) => {
+    const range = findMake24TutorialMadeRange({
+      formula: parse(text),
+      stepStartTokens: [],
+    });
 
-    expect(message.headline).toBe(
-      "残った数では24にならないので\n「待った」を押して戻します",
-    );
+    expect(range).toEqual(expected);
   });
 });
 
 describe("getMake24TutorialProgressRatio", () => {
-  const cases = [
+  test.each([
     ["始めの盤面", started, 0],
-    ["計算を終えた盤面", combined, 1 / 4],
-    ["待ったで戻した盤面", searching, 2 / 4],
-    ["手を離した盤面", freed, 3 / 4],
+    ["式を書いた盤面", written, 1 / 5],
+    ["手を離した盤面", freed, 4 / 5],
     ["24ができた盤面", solved, 1],
-  ] as const;
-
-  test.each(cases)("%s の進み具合を返すこと", (_, progress, expected) => {
+  ] as const)("%s の進み具合を返すこと", (_, progress, expected) => {
     const ratio = getMake24TutorialProgressRatio(
       progress.stepIndex,
-      progress.boardState,
+      progress.phase === "solved",
     );
 
     expect(ratio).toBe(expected);

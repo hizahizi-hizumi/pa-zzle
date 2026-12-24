@@ -86,13 +86,20 @@ export function listFormulaGlyphs(
   return [...written, ...supplied].toSpliced(caret, 0, ...pending);
 }
 
+export function measureFormulaGlyphsEm(
+  glyphs: readonly FormulaGlyph[],
+): number {
+  return glyphs.reduce(
+    (width, { widthEm, gapBeforeEm }) => width + widthEm + gapBeforeEm,
+    0,
+  );
+}
+
 export function getFormulaRowCapacityEm(
   glyphs: readonly FormulaGlyph[],
 ): number {
-  const rowWidth = glyphs.reduce(
-    (width, { widthEm, gapBeforeEm }) => width + widthEm + gapBeforeEm,
-    FIELD_PADDING_EM + FORMULA_TARGET_WIDTH_EM,
-  );
+  const rowWidth =
+    FIELD_PADDING_EM + measureFormulaGlyphsEm(glyphs) + FORMULA_TARGET_WIDTH_EM;
   return (
     formulaRowCapacitiesEm.find((capacity) => rowWidth <= capacity) ?? rowWidth
   );

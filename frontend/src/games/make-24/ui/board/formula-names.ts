@@ -22,7 +22,8 @@ const formulaFlawTexts = {
   "extra-operator": "記号が余っている",
 } as const satisfies Record<Make24FormulaFlawReason, string>;
 
-const DIVISION_BY_ZERO_TEXT = "0では割れない";
+const DIVISION_BY_ZERO_TEXT = "0で割っているので、答えが出ない";
+const AWAITING_CLOSE_TEXT = "閉じかっこを入れると、答え合わせをする";
 
 export function formatMake24RationalName({
   numerator,
@@ -74,7 +75,7 @@ export function describeFormula({
   }
   return [
     tokens.map(getFormulaTokenName).join(" "),
-    suppliedCloseCount > 0 && `末尾に閉じかっこを${suppliedCloseCount}つ補う`,
+    suppliedCloseCount > 0 && `末尾に閉じかっこが${suppliedCloseCount}つ入る`,
     pendingDigits !== null && `打ちかけの数字${pendingDigits}`,
     describeFormulaCaret(formula),
   ]
@@ -89,11 +90,13 @@ export function describeFormulaEvaluation(
   switch (evaluation.status) {
     case "incomplete":
       return null;
+    case "awaiting-close":
+      return AWAITING_CLOSE_TEXT;
     case "malformed":
       return formulaFlawTexts[evaluation.flaw.reason];
     case "division-by-zero":
       return DIVISION_BY_ZERO_TEXT;
     case "valued":
-      return `24ではない。いまの式は${formatMake24RationalName(evaluation.value)}`;
+      return `24ではない。答えは${formatMake24RationalName(evaluation.value)}`;
   }
 }

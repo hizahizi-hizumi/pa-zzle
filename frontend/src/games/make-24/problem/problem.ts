@@ -1,4 +1,4 @@
-import { MAKE_24_CARD_COUNT } from "@/games/make-24/puzzle/cards";
+import { MAKE_24_CARD_COUNT } from "@/games/make-24/puzzle/rules";
 import {
   isRecordedProblemIdentity,
   type RecordedProblemIdentity,

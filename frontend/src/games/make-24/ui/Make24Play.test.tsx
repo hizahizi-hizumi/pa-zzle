@@ -1,68 +1,76 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
+import type { ComponentProps } from "react";
 import { MemoryRouter } from "react-router";
 
-import { useMake24Play } from "@/games/make-24/play/use-make-24-play";
-import { createMake24ProblemIdentity } from "@/games/make-24/problem/problem";
+import type { Make24FormulaOperation } from "@/games/make-24/play/formula-operation";
+import type { Make24FormulaInput } from "@/games/make-24/play/formula-writing";
+import { evaluateMake24Formula } from "@/games/make-24/puzzle/formula-reading";
+import { parseMake24FormulaText } from "@/games/make-24/puzzle/formula-text";
 import { Make24Play } from "@/games/make-24/ui/Make24Play";
 
-const problem = { numbers: [1, 3, 4, 6] };
-const pooled = {
-  problem,
-  identity: createMake24ProblemIdentity(problem),
-  workload: {
-    formStage: 5,
-    averageFirstCalculationMisses: 15,
-    writtenTokenCount: 9,
-  },
+const numbers = [1, 3, 4, 6];
+const insertedOpen = {
+  id: 1,
+  type: "inserted",
+  token: { kind: "open" },
 } as const;
 
-const buttonNames: Record<string, string> = {
-  "−": "引く",
-  "÷": "割る",
-  "(": "かっこを開く",
-  ")": "かっこを閉じる",
+type PlayingState = {
+  /** `|` は入力位置で、無ければ末尾にする。 */
+  text: string;
+  awaitsClose?: boolean;
+  operation?: Make24FormulaOperation | null;
+  progress?: ComponentProps<typeof Make24Play>["progress"];
 };
 
-function PlayingMake24() {
-  const play = useMake24Play("5", pooled);
-  return (
-    <Make24Play
-      difficulty="5"
-      progress={play.progress}
-      elapsedMs={play.elapsedMs}
-      result={null}
-      recordFeedback={{ kind: "none" }}
-      numbers={problem.numbers}
-      formula={play.formula}
-      pendingDigits={play.pendingDigits}
-      evaluation={play.evaluation}
-      operation={play.operation}
-      onInput={play.write}
-      canRestart={play.canRestart}
-      onRestart={play.restart}
-      onReplay={play.replay}
-      onClearAnimationComplete={play.completeClearAnimation}
-      onStartNewProblem={play.startNewProblem}
-      onOpenGameHome={vi.fn()}
-      onBackToAppHome={vi.fn()}
-      onOpenHowToPlay={vi.fn()}
-      renderSettingsDialog={() => null}
-    />
+const onInput = vi.fn<(input: Make24FormulaInput) => void>();
+const onClearAnimationComplete = vi.fn();
+
+function renderPlay({
+  text,
+  awaitsClose = false,
+  operation = null,
+  progress = "playing",
+}: PlayingState): void {
+  const [beforeCaret = ""] = text.split("|");
+  const formula = {
+    tokens: parseMake24FormulaText(text.replace("|", " "), numbers),
+    caret: parseMake24FormulaText(beforeCaret).length,
+    awaitsClose,
+  };
+  render(
+    <MemoryRouter>
+      <Make24Play
+        difficulty="5"
+        progress={progress}
+        elapsedMs={0}
+        result={null}
+        recordFeedback={{ kind: "none" }}
+        numbers={numbers}
+        formula={formula}
+        pendingDigits={null}
+        evaluation={evaluateMake24Formula(formula)}
+        operation={operation}
+        onInput={onInput}
+        canRestart
+        onRestart={vi.fn()}
+        onReplay={vi.fn()}
+        onClearAnimationComplete={onClearAnimationComplete}
+        onStartNewProblem={vi.fn()}
+        onOpenGameHome={vi.fn()}
+        onBackToAppHome={vi.fn()}
+        onOpenHowToPlay={vi.fn()}
+        renderSettingsDialog={() => null}
+      />
+    </MemoryRouter>,
   );
-}
-
-function press(text: string) {
-  for (const part of text) {
-    fireEvent.click(
-      screen.getByRole("button", { name: buttonNames[part] ?? part }),
-    );
-  }
-}
-
-function pressKeys(keys: readonly string[]) {
-  for (const key of keys) {
-    fireEvent.keyDown(document.body, { key });
-  }
 }
 
 function readPanel() {
@@ -77,114 +85,224 @@ function readFlaggedText() {
   ).join("");
 }
 
-function getFormulaName() {
-  return screen
-    .getByRole("img", { name: /入力位置|書いていない/ })
-    .getAttribute("aria-label");
+function listFormulaButtons(): HTMLElement[] {
+  return ["入力位置", "数", "記号"].flatMap((name) =>
+    within(screen.getByRole("group", { name })).getAllByRole("button"),
+  );
 }
+
+beforeEach(() => {
+  onInput.mockClear();
+  onClearAnimationComplete.mockClear();
+});
 
 afterEach(cleanup);
 
 describe("Make24Play", () => {
-  beforeEach(() => {
-    render(
-      <MemoryRouter>
-        <PlayingMake24 />
-      </MemoryRouter>,
-    );
+  test.each([
+    [
+      "数が残っている間は、値を出さずに「= 24」を示すこと",
+      { text: "6÷(1−3" },
+      "6÷(1−3=24",
+      "",
+    ],
+    [
+      "4つの数がそろうと、足りない閉じかっこを補い、24でなければ値を添えること",
+      { text: "6−(1−3÷4" },
+      "6−(1−3÷4)≠24=4分の23234",
+      "",
+    ],
+    [
+      "4つの数がそろっても式として読めなければ、直す所にだけ印を付けること",
+      { text: "(6)|÷1)−3÷4" },
+      "(6)÷1)−3÷4=24",
+      ")",
+    ],
+    [
+      "0で割る式では、値を出さず、0になる割る数に印を付けること",
+      { text: "6÷(4−3−1" },
+      "6÷(4−3−1)≠24",
+      "(4−3−1)",
+    ],
+    [
+      "閉じかっこを入れるのを待つ間は、その「(」に印を付けること",
+      { text: "6−1÷(|4−3", awaitsClose: true },
+      "6−1÷(4−3=24",
+      "(",
+    ],
+    [
+      "24になった式では、補ったかっこを含めて「= 24」のまま示すこと",
+      { text: "6÷(1−3÷4", progress: "clearing" },
+      "6÷(1−3÷4)=24",
+      "",
+    ],
+  ] as const satisfies readonly (readonly [
+    string,
+    PlayingState,
+    string,
+    string,
+  ])[])("%s", (_, state, panel, flagged) => {
+    renderPlay(state);
+
+    const shown = [readPanel(), readFlaggedText()];
+
+    expect(shown).toEqual([panel, flagged]);
   });
 
-  test("数が残っている間は、値を出さずに「= 24」を示すこと", () => {
-    press("6÷(1−3");
+  describe("書きかけの式がある場合", () => {
+    beforeEach(() => {
+      renderPlay({ text: "6÷|(" });
+    });
 
-    expect(readPanel()).toBe("6÷(1−3=24");
-  });
+    test("式に入れた数のボタンだけを使えなくすること", () => {
+      const unavailable = within(screen.getByRole("group", { name: "数" }))
+        .getAllByRole("button")
+        .filter((button) => button.getAttribute("aria-disabled") === "true")
+        .map((button) => button.textContent);
 
-  test("式に入れた数のボタンを使えなくすること", () => {
-    press("6");
+      expect(unavailable).toEqual(["6"]);
+    });
 
-    expect(
-      screen.getByRole("button", { name: "6" }).getAttribute("aria-disabled"),
-    ).toBe("true");
-  });
+    test("式の欄の名前で、式と入力位置が分かること", () => {
+      const name = screen
+        .getByRole("img", { name: /入力位置/ })
+        .getAttribute("aria-label");
 
-  test("4つの数がそろうと、足りない閉じかっこを補い、24でなければ値を添えること", () => {
-    press("6−(1−3÷4");
+      expect(name).toBe(
+        "6 割る 開きかっこ、入力位置は割ると開きかっこの間。目標は24",
+      );
+    });
 
-    expect(readPanel()).toBe("6−(1−3÷4)≠24=4分の23234");
-  });
+    test.each([
+      [
+        "数のボタン",
+        "3",
+        {
+          type: "insert",
+          token: { kind: "number", cardIndex: 1, value: 3 },
+        },
+      ],
+      [
+        "記号のボタン",
+        "引く",
+        { type: "insert", token: { kind: "operator", operator: "subtract" } },
+      ],
+      ["消すボタン", "1つ消す", { type: "delete" }],
+      [
+        "読み上げの、入力位置を動かすボタン",
+        "入力位置を左へ",
+        { type: "move-caret", caret: 1 },
+      ],
+    ])("%s を押すと、その入力を渡すこと", (_, name, input) => {
+      fireEvent.click(screen.getByRole("button", { name }));
 
-  test("4つの数がそろっても式として読めなければ、直す所にだけ印を付けること", () => {
-    press("(6÷1)−3÷4");
-    pressKeys([...Array.from({ length: 7 }, () => "ArrowLeft"), ")"]);
+      expect(onInput.mock.calls).toEqual([[input]]);
+    });
 
-    expect(readPanel()).toBe("(6)÷1)−3÷4=24");
-    expect(readFlaggedText()).toBe(")");
-  });
+    test("キーを打つと、その入力を渡すこと", () => {
+      fireEvent.keyDown(document.body, { key: "ArrowRight" });
 
-  test("0で割る式では、値を出さず、0になる割る数に印を付けること", () => {
-    press("6÷(4−3−1");
-
-    expect(readPanel()).toBe("6÷(4−3−1)≠24");
-    expect(readFlaggedText()).toBe("(4−3−1)");
-  });
-
-  test("24になる式では、補ったかっこを含めて「= 24」のまま示すこと", () => {
-    press("6÷(1−3÷4");
-
-    expect(readPanel()).toBe("6÷(1−3÷4)=24");
-  });
-
-  test("キーで、式を書いて入力位置を動かして直せること", () => {
-    pressKeys(["6", "/", "1", "-", "3", "ArrowLeft", "Backspace", "*"]);
-
-    expect(readPanel()).toBe("6÷1×3=24");
-  });
-
-  test("式の欄の名前で、式と入力位置が分かること", () => {
-    press("6÷(");
-    pressKeys(["ArrowLeft"]);
-
-    expect(getFormulaName()).toBe(
-      "6 割る 開きかっこ、入力位置は割ると開きかっこの間。目標は24",
-    );
-  });
-
-  test("読み上げの操作だけで、入力位置を動かして途中を直せること", () => {
-    press("6÷");
-    fireEvent.click(screen.getByRole("button", { name: "入力位置を左へ" }));
-    fireEvent.click(screen.getByRole("button", { name: "入力位置を左へ" }));
-    press("(");
-
-    expect(readPanel()).toBe("(6÷=24");
+      expect(onInput.mock.calls).toEqual([[{ type: "move-caret", caret: 3 }]]);
+    });
   });
 
   const announcementCases = [
-    ["数を入れる", "6", "6を入れた"],
-    ["記号を替える", "6÷−", "引くに替えた"],
-    ["つながらない字を押す", "÷", "ここには入れられない"],
     [
-      "24以外の式を書き上げる",
-      "6−(1−3÷4",
-      "4を入れた。24ではない。いまの式は4分の23",
+      "数を入れた",
+      { text: "6" },
+      { type: "inserted", token: { kind: "number", cardIndex: 3, value: 6 } },
+      "6を入れた",
     ],
-    ["0で割る式を書き上げる", "6÷(4−3−1", "1を入れた。0では割れない"],
-    ["24の式を書き上げる", "6÷(1−3÷4", "24になった"],
+    [
+      "記号を替えた",
+      { text: "6−" },
+      {
+        type: "replaced",
+        token: { kind: "operator", operator: "subtract" },
+      },
+      "引くに替えた",
+    ],
+    [
+      "字を消した",
+      { text: "6" },
+      { type: "deleted", token: { kind: "operator", operator: "divide" } },
+      "割るを消した",
+    ],
+    [
+      "つながらない字を断った",
+      { text: "" },
+      { type: "refused" },
+      "ここには入れられない",
+    ],
+    [
+      "24以外の式を書き上げた",
+      { text: "6−(1−3÷4" },
+      { type: "inserted", token: { kind: "number", cardIndex: 2, value: 4 } },
+      "4を入れた。24ではない。答えは4分の23",
+    ],
+    [
+      "0で割る式を書き上げた",
+      { text: "6÷(4−3−1" },
+      { type: "inserted", token: { kind: "number", cardIndex: 0, value: 1 } },
+      "1を入れた。0で割っているので、答えが出ない",
+    ],
+    [
+      "使い切った式に「(」を足した",
+      { text: "6−1÷(|4−3", awaitsClose: true },
+      insertedOpen,
+      "開きかっこを入れた。閉じかっこを入れると、答え合わせをする",
+    ],
+    [
+      "24の式を書き上げた",
+      { text: "6÷(1−3÷4", progress: "clearing" },
+      { type: "inserted", token: { kind: "number", cardIndex: 2, value: 4 } },
+      "24になった",
+    ],
   ] as const;
 
   test.each(announcementCases)(
     "%s と、読み上げで知らせること",
-    (_, text, expected) => {
-      press(text);
+    (_, state, operation, expected) => {
+      renderPlay({ ...state, operation: { id: 1, ...operation } });
 
-      expect(screen.getByRole("status").textContent).toBe(expected);
+      const announced = screen.getByRole("status").textContent;
+
+      expect(announced).toBe(expected);
     },
   );
 
-  test("消したことを、読み上げで知らせること", () => {
-    press("6÷");
-    fireEvent.click(screen.getByRole("button", { name: "1つ消す" }));
+  describe("クリアの間の場合", () => {
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+      renderPlay({ text: "6÷(1−3÷4", progress: "clearing" });
+    });
 
-    expect(screen.getByRole("status").textContent).toBe("割るを消した");
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    test("どのボタンと式の欄を押しても、入力を渡さないこと", () => {
+      const buttons = listFormulaButtons();
+      for (const button of buttons) {
+        fireEvent.click(button);
+      }
+      fireEvent.pointerDown(screen.getByRole("region", { name: "式" }), {
+        isPrimary: true,
+        button: 0,
+      });
+
+      const enabled = buttons.filter(
+        (button) => button.getAttribute("aria-disabled") !== "true",
+      );
+
+      expect(enabled).toEqual([]);
+      expect(onInput).not.toHaveBeenCalled();
+    });
+
+    test("できた式を見せる間を置いて、結果へ進むこと", () => {
+      act(() => vi.runAllTimers());
+
+      expect(onClearAnimationComplete).toHaveBeenCalledOnce();
+    });
   });
 });

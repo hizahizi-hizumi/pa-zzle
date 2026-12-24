@@ -2,7 +2,7 @@ import { assessMake24Difficulty } from "@/games/make-24/difficulty";
 import { analyzeMake24Difficulty } from "@/games/make-24/problem/difficulty-analysis";
 import researchReference from "@/games/make-24/problem/generation/research-reference.json";
 import { MAKE_24_MAXIMUM_NUMBER } from "@/games/make-24/problem/problem";
-import { MAKE_24_CARD_COUNT } from "@/games/make-24/puzzle/cards";
+import { MAKE_24_CARD_COUNT } from "@/games/make-24/puzzle/rules";
 
 function listAscendingNumbers(count: number, minimum = 1): number[][] {
   if (count === 0) {

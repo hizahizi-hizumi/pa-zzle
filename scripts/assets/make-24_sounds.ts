@@ -1,9 +1,8 @@
 /**
  * メイク24の効果音（frontend/src/games/make-24/assets/sounds/*.flac）を合成して書き出す。
  *
- * 素材は、24金の工房。合わせる音は、熱い地金どうしが触れる短い「じゅっ」に、小槌で刻む「ちん」を重ねる。
- * 0で割れない音は、冷えた地金が弾かれて炉の煉瓦に当たるこもった音にする。
- * クリアは、溶けた金が鋳型に満ちていく澄んだ音（1本を高さを変えて鳴らす）と、仕上がった延べ棒が鳴る、倍音のずれた和音。
+ * 式に入れられない音は、固い物が弾かれて当たるこもった音にする。
+ * クリアは、澄んだ音（1本を高さを変えて鳴らす）と、金属の棒が鳴る、倍音のずれた和音。
  *
  * 録音は使わず、Chromium の OfflineAudioContext で、種を固定した雑音と減衰する正弦波を重ねて描く。ffmpeg（6.1）と、
  * 環境の全体インストールの playwright（Chromium）が要る。
@@ -74,41 +73,6 @@ const barPartials = [
 const chordFrequencies = [523.25, 783.99, 1046.5] as const;
 
 const recipes: readonly Recipe[] = [
-  {
-    name: "combined",
-    durationMs: 120,
-    loudnessDbfs: -37,
-    layers: [
-      {
-        kind: "noise",
-        seed: 11,
-        atMs: 0,
-        decayMs: 16,
-        gain: 0.5,
-        filters: [
-          { type: "highpass", frequencyHz: 1800 },
-          { type: "lowpass", frequencyHz: 6500 },
-        ],
-      },
-      { kind: "tone", frequencyHz: 220, atMs: 0, decayMs: 12, gain: 0.35 },
-      {
-        kind: "tone",
-        frequencyHz: 2637,
-        atMs: 14,
-        attackMs: 2,
-        decayMs: 26,
-        gain: 0.16,
-      },
-      {
-        kind: "tone",
-        frequencyHz: 1318.5,
-        atMs: 14,
-        attackMs: 2,
-        decayMs: 20,
-        gain: 0.12,
-      },
-    ],
-  },
   {
     name: "repelled",
     durationMs: 100,

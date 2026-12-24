@@ -1,54 +1,43 @@
-import {
-  useCallback,
-  useEffect,
-  useEffectEvent,
-  useRef,
-  useState,
-} from "react";
+import { useCallback, useEffect, useState } from "react";
 
-import { TutorialCrossFadeIntroScene } from "@/components/TutorialCrossFadeIntroScene";
 import { TutorialCue } from "@/components/TutorialCue";
 import {
   type TutorialFinish,
   TutorialOverlay,
   type TutorialPlayStart,
-  type TutorialStageBoardIntro,
 } from "@/components/TutorialOverlay";
 import pictogramSvg from "@/games/make-24/assets/pictogram.svg?raw";
 import { MAKE_24_DISPLAY_NAME } from "@/games/make-24/display-name";
-import { selectUndoneMake24Card } from "@/games/make-24/play/press";
-import { make24Operators } from "@/games/make-24/puzzle/operator";
-import { isLastMake24CardLeft } from "@/games/make-24/puzzle/rules";
-import type {
-  Make24Combination,
-  Make24CombinationResult,
-} from "@/games/make-24/puzzle/transitions";
+import type { Make24FormulaInput } from "@/games/make-24/play/formula-writing";
+import { useFormulaWriting } from "@/games/make-24/play/use-formula-writing";
 import {
-  canUndoMake24Tutorial,
+  type Make24Formula,
+  type Make24FormulaEdit,
+  readsSameMake24FormulaToken,
+} from "@/games/make-24/puzzle/formula";
+import {
+  describeMake24TutorialFreePlay,
   describeMake24TutorialHint,
-  findMake24TutorialHint,
+  findMake24TutorialEdit,
+  findMake24TutorialGuidedEdit,
+  findMake24TutorialMadeRange,
   getMake24TutorialProgressRatio,
   MAKE_24_TUTORIAL_PROGRESS_STEP_COUNT,
   type Make24TutorialBoardState,
   type Make24TutorialRuleId,
   make24Tutorial,
+  make24TutorialNumbers,
   make24TutorialRecap,
-  mustUndoMake24Tutorial,
 } from "@/games/make-24/tutorial/tutorial";
-import { MAKE_24_BOARD_HEIGHT } from "@/games/make-24/ui/board/board-geometry";
-import { CLEAR_GOLD_START_MS } from "@/games/make-24/ui/board/clear/clear-timing";
-import { Make24ClearAnimation } from "@/games/make-24/ui/board/clear/Make24ClearAnimation";
-import { KeyTargetOverlay } from "@/games/make-24/ui/board/KeyTargetOverlay";
-import type { Make24KeyTarget } from "@/games/make-24/ui/board/keyboard-input";
-import { LIFTED_CARD_CLASS_NAME } from "@/games/make-24/ui/board/lifted-card";
-import { Make24Board } from "@/games/make-24/ui/board/Make24Board";
-import { Make24UndoPad } from "@/games/make-24/ui/board/Make24UndoPad";
-import { findMake24NextTarget } from "@/games/make-24/ui/board/next-target";
-import { useMake24BoardInput } from "@/games/make-24/ui/board/use-make-24-board-input";
-import type { Make24KeyboardShortcuts } from "@/games/make-24/ui/board/use-make-24-keyboard";
+import type {
+  FormulaCue,
+  FormulaHighlight,
+} from "@/games/make-24/ui/board/formula-cue";
+import { useFormulaClearHold } from "@/games/make-24/ui/board/use-formula-clear-hold";
+import { useFormulaSoundEffects } from "@/games/make-24/ui/board/use-formula-sound-effects";
 import { Make24Ground } from "@/games/make-24/ui/Make24Ground";
 import { Make24HowToPlayDialog } from "@/games/make-24/ui/Make24HowToPlayDialog";
-import { useMake24SoundEffects } from "@/games/make-24/ui/use-make-24-sound-effects";
+import { TutorialBoard } from "@/games/make-24/ui/Make24Tutorial/TutorialBoard";
 import type { GameProgress } from "@/games/play";
 import {
   completeTutorial,
@@ -57,20 +46,13 @@ import {
   getTutorialSituation,
   performTutorialAction,
   startTutorial,
+  type TutorialMessage,
   type TutorialPhase,
   type TutorialProgress,
 } from "@/games/tutorial";
-import { prefersReducedMotion } from "@/lib/motion";
-import { cn } from "@/lib/utils";
 
-/** 盤面の右に置く「待った」と、盤面との間（px）。下に置くと、記号が指で押しにくい大きさまで縮む。 */
-const UNDO_COLUMN_WIDTH_PX = 56;
-/** 記号を指す指が、下の一言に重ならないための余白（px）。 */
-const POINTER_ROOM_PX = 8;
-
-/** できた数を読んでから、次の一言と印へ替える。 */
-const RESULT_HOLD_MS = 900;
-const UNDONE_HOLD_MS = 500;
+/** 出た答えを読んでから、次の一言と印へ替える。 */
+const RESULT_HOLD_MS = 1200;
 /** 押す所を探させる手順で、手が止まったとみなして次に押す所を示すまでの時間。 */
 const SEARCH_IDLE_CUE_DELAY_MS = 8000;
 
@@ -78,12 +60,6 @@ type Make24TutorialProgress = TutorialProgress<
   Make24TutorialRuleId,
   Make24TutorialBoardState
 >;
-
-/** 示し始めた盤面と、示す手。24へ届く手が無ければ `null` にして「待った」を示す。 */
-type Make24TutorialHint = {
-  progress: Make24TutorialProgress;
-  combination: Make24Combination | null;
-};
 
 type Make24TutorialProps = {
   open: boolean;
@@ -99,10 +75,49 @@ const soundProgressByPhase = {
   completed: "result",
 } as const satisfies Record<TutorialPhase, GameProgress>;
 
-const goalCards = make24Tutorial.goal().cards;
+const madeCue = <TutorialCue kind="achievement" />;
 
-function isSameTarget(left: Make24KeyTarget, right: Make24KeyTarget): boolean {
-  return left.kind === right.kind && left.index === right.index;
+function pointsAtNumber(edit: Make24FormulaEdit): boolean {
+  return edit.type === "insert" && edit.token.kind === "number";
+}
+
+/** 示した1回に当たる押し方か。続けて打つ数字は、示した数の途中までを受ける。 */
+function followsEdit(
+  input: Make24FormulaInput,
+  edit: Make24FormulaEdit,
+  pendingDigits: string | null,
+): boolean {
+  switch (input.type) {
+    case "insert":
+      return (
+        edit.type === "insert" &&
+        readsSameMake24FormulaToken(input.token, edit.token)
+      );
+    case "type-digit":
+      return (
+        edit.type === "insert" &&
+        edit.token.kind === "number" &&
+        String(edit.token.value).startsWith(
+          `${pendingDigits ?? ""}${input.digit}`,
+        )
+      );
+    case "delete":
+    case "move-caret":
+      return edit.type === input.type;
+  }
+}
+
+/** 縦の線を、示した所から離すか、近づけない動かし方か。 */
+function missesCaretTarget(
+  input: Make24FormulaInput,
+  edit: Make24FormulaEdit,
+  { caret }: Make24Formula,
+): boolean {
+  return (
+    input.type === "move-caret" &&
+    edit.type === "move-caret" &&
+    Math.abs(input.caret - edit.caret) >= Math.abs(caret - edit.caret)
+  );
 }
 
 export function Make24Tutorial({
@@ -114,162 +129,106 @@ export function Make24Tutorial({
   const [progress, setProgress] = useState<Make24TutorialProgress>(
     () => initialProgress ?? startTutorial(make24Tutorial),
   );
-  const [resultHold, setResultHold] = useState<{
-    before: Make24TutorialProgress;
-    durationMs: number;
-    acknowledgedCardIndex: number | null;
-  } | null>(null);
-  const [requestedHint, setRequestedHint] = useState<Make24TutorialHint | null>(
-    null,
-  );
-  const keyboardAreaRef = useRef<HTMLElement>(null);
+  /** 手順を終えた手の答えを読ませている間の、前の手順。 */
+  const [heldProgress, setHeldProgress] =
+    useState<Make24TutorialProgress | null>(null);
+  /** 「ヒント」を求めたか、手が止まったときの式の字。縦の線を動かす間は残し、式が変わったら消す。 */
+  const [hintedTokens, setHintedTokens] = useState<
+    Make24Formula["tokens"] | null
+  >(null);
   const [recallId, setRecallId] = useState<number | null>(null);
-  const { boardState, phase } = progress;
+
+  const { boardState, phase, stepIndex } = progress;
+  const { formula } = boardState;
   const playing = phase === "playing";
   const solved = phase === "solved" || phase === "completed";
   const situation = getTutorialSituation(make24Tutorial, progress);
   const { step } = situation;
-  const canUndo = playing && canUndoMake24Tutorial(situation, boardState);
-  const mustUndo = playing && mustUndoMake24Tutorial(situation, boardState);
-  const holding = resultHold !== null;
-  const shownProgress = resultHold?.before ?? progress;
+  const holding = heldProgress !== null;
+  const shownProgress = heldProgress ?? progress;
+  const guided = step?.kind === "guided";
+  const hinted = hintedTokens === formula.tokens;
+
+  const { pendingDigits, operation, write, reset } = useFormulaWriting(
+    make24TutorialNumbers,
+    formula,
+    acceptFormula,
+  );
 
   useEffect(() => {
-    if (!open || resultHold === null) {
+    if (!open || heldProgress === null) {
       return;
     }
     const timer = window.setTimeout(
-      () => setResultHold(null),
-      resultHold.durationMs,
+      () => setHeldProgress(null),
+      RESULT_HOLD_MS,
     );
     return () => window.clearTimeout(timer);
-  }, [open, resultHold]);
+  }, [open, heldProgress]);
 
-  const handleClearAnimationComplete = useCallback(() => {
-    setResultHold(null);
-    setProgress(completeTutorial);
-  }, []);
-
-  function combine(combination: Make24Combination): Make24CombinationResult {
-    const next = performTutorialAction(make24Tutorial, progress, {
-      type: "combine",
-      combination,
-    });
-    if (next === progress) {
-      return { status: "ignored" };
-    }
-    setProgress(next);
-    setResultHold({
-      before: { ...progress, violated: false },
-      durationMs:
-        next.phase !== "solved"
-          ? RESULT_HOLD_MS
-          : prefersReducedMotion()
-            ? 0
-            : CLEAR_GOLD_START_MS,
-      acknowledgedCardIndex:
-        next.stepIndex === progress.stepIndex ? null : combination.secondIndex,
-    });
-    return { status: "combined", cards: next.boardState.cards };
-  }
-
-  const input = useMake24BoardInput(boardState.cards, combine);
-  const { selection } = input;
-  const guidedTarget =
-    playing && step?.kind === "combine"
-      ? findMake24NextTarget(step.combination, selection)
-      : null;
-  const hint =
-    playing && !mustUndo && requestedHint?.progress === progress
-      ? requestedHint
-      : null;
-  const pointedTarget =
-    guidedTarget ??
-    (hint?.combination
-      ? findMake24NextTarget(hint.combination, selection)
-      : null);
-  const undoPointed =
-    !holding && (mustUndo || (hint !== null && hint.combination === null));
-  const searching = playing && step?.kind === "search" && !mustUndo;
-
-  function showHint(): void {
-    const combination = findMake24TutorialHint(
-      situation,
-      boardState,
-      selection?.cardIndex ?? null,
-    );
-    // 示す手と違う数と記号を選んだままだと続きを押せないので、選び直す所から示す。
-    if (combination && findMake24NextTarget(combination, selection) === null) {
-      input.clearSelection();
-    }
-    setRequestedHint({ progress, combination });
-  }
-
-  const showIdleHint = useEffectEvent(showHint);
-
-  // 選びが変わったら、手が止まっていないとみなして待ち直す。
-  // biome-ignore lint/correctness/useExhaustiveDependencies: progress と selection は待ち直すきっかけにだけ使う
+  const searching = playing && step !== null && !guided && !holding && !hinted;
   useEffect(() => {
-    if (!open || !searching || holding || hint) {
+    if (!open || !searching) {
       return;
     }
-    const timer = window.setTimeout(showIdleHint, SEARCH_IDLE_CUE_DELAY_MS);
+    const timer = window.setTimeout(
+      () => setHintedTokens(progress.boardState.formula.tokens),
+      SEARCH_IDLE_CUE_DELAY_MS,
+    );
     return () => window.clearTimeout(timer);
-  }, [open, searching, holding, hint, progress, selection]);
+  }, [open, searching, progress]);
 
-  useMake24SoundEffects(input.operation, soundProgressByPhase[phase]);
+  useFormulaSoundEffects(operation, soundProgressByPhase[phase]);
+  const handleClearHoldEnd = useCallback(
+    () => setProgress(completeTutorial),
+    [],
+  );
+  useFormulaClearHold(open && phase === "solved", handleClearHoldEnd);
 
-  /** 押す所が決まっている間は、ほかの所を押しても選びを変えず、印を濃くし直す。 */
-  function press(target: Make24KeyTarget, apply: () => void): void {
-    if (mustUndo || (guidedTarget && !isSameTarget(guidedTarget, target))) {
-      setRecallId((current) => (current ?? -1) + 1);
-      if (isLastMake24CardLeft(boardState.cards)) {
-        apply();
-      }
-      return;
-    }
-    setRecallId(null);
-    if (pointedTarget && !isSameTarget(pointedTarget, target)) {
-      setRequestedHint(null);
-    }
-    apply();
-  }
-
-  function undo(): void {
-    const next = performTutorialAction(make24Tutorial, progress, {
-      type: "undo",
+  function acceptFormula(next: Make24Formula): boolean {
+    const moved = performTutorialAction(make24Tutorial, progress, {
+      type: "write",
+      formula: next,
     });
-    if (next === progress) {
-      return;
+    if (moved === progress) {
+      return false;
     }
-    input.reset(
-      selectUndoneMake24Card(boardState.cards, next.boardState.cards),
-    );
-    setRecallId(null);
-    setResultHold(
-      next.stepIndex === progress.stepIndex
-        ? null
-        : {
-            before: progress,
-            durationMs: UNDONE_HOLD_MS,
-            acknowledgedCardIndex: null,
-          },
-    );
-    setProgress(next);
+    setProgress(moved);
+    if (moved.stepIndex !== stepIndex) {
+      setHeldProgress({ ...progress, violated: false });
+    }
+    return true;
   }
 
-  // 計算で札が無くなると、フォーカスは盤面の外の、チュートリアルの画面そのものへ移る。そこでもキーを受ける。
-  const keyboardShortcuts: Make24KeyboardShortcuts = {
-    areaRef: keyboardAreaRef,
-    onClearSelection: input.clearSelection,
-    onUndo: undo,
-  };
+  function recallCue(): void {
+    setRecallId((current) => (current ?? -1) + 1);
+  }
+
+  function handleInput(input: Make24FormulaInput): void {
+    if (!playing) {
+      return;
+    }
+    // 押す所が決まっている間は、ほかの所を押しても式を変えず、印を濃くし直す。
+    const guidedEdit = guided
+      ? findMake24TutorialEdit(situation, boardState)
+      : null;
+    if (guidedEdit && !followsEdit(input, guidedEdit, pendingDigits)) {
+      recallCue();
+      return;
+    }
+    if (guidedEdit && missesCaretTarget(input, guidedEdit, formula)) {
+      recallCue();
+    } else {
+      setRecallId(null);
+    }
+    write(input);
+  }
 
   function restart(): void {
-    input.reset();
-    setRequestedHint(null);
+    reset();
+    setHintedTokens(null);
     setRecallId(null);
-    setResultHold(null);
+    setHeldProgress(null);
     setProgress(startTutorial(make24Tutorial));
   }
 
@@ -288,129 +247,62 @@ export function Make24Tutorial({
     playStart?.onStart();
   }
 
-  function renderCues() {
-    if (!playing) {
+  function getCue(): FormulaCue | null {
+    if (!playing || holding) {
       return null;
     }
-    const cardPlaceCount = boardState.cards.length;
-    if (holding) {
-      const { acknowledgedCardIndex } = resultHold;
-      return (
-        acknowledgedCardIndex !== null && (
-          <KeyTargetOverlay
-            target={{ kind: "card", index: acknowledgedCardIndex }}
-            cardPlaceCount={cardPlaceCount}
-          >
-            <div
-              className={cn(
-                "absolute inset-0 rounded-[inherit]",
-                LIFTED_CARD_CLASS_NAME,
-              )}
-            >
-              <TutorialCue
-                kind="acknowledgement"
-                id={input.operation?.id ?? 0}
-                ground="dark"
-              />
-            </div>
-          </KeyTargetOverlay>
-        )
-      );
-    }
+    const edit = hinted
+      ? findMake24TutorialEdit(situation, boardState)
+      : findMake24TutorialGuidedEdit(situation, boardState);
     return (
-      pointedTarget && (
-        <KeyTargetOverlay
-          target={pointedTarget}
-          cardPlaceCount={cardPlaceCount}
-        >
+      edit && {
+        edit,
+        content: (
           <TutorialCue
             kind="pointer"
-            placement="center"
+            // 数のボタンの下には記号のボタンが並ぶので、指を中に置く。ほかは、字を隠さないよう下に出す。
+            placement={pointsAtNumber(edit) ? "center" : "below"}
             recallId={recallId}
-            ground="light"
           />
-        </KeyTargetOverlay>
-      )
+        ),
+      }
     );
   }
 
-  function renderBoard({
-    scene,
-    playing: scenePlaying,
-    onSceneEnd,
-  }: TutorialStageBoardIntro) {
-    return (
-      <div
-        ref={(element) => {
-          keyboardAreaRef.current =
-            element?.closest<HTMLElement>("[role=dialog]") ?? null;
-        }}
-        className="flex items-end justify-between"
-        style={{
-          width: `min(100cqw, (100cqh - ${POINTER_ROOM_PX}px) * ${100 / MAKE_24_BOARD_HEIGHT} + ${UNDO_COLUMN_WIDTH_PX}px, 32rem)`,
-          paddingBottom: POINTER_ROOM_PX,
-        }}
-      >
-        <div style={{ width: `calc(100% - ${UNDO_COLUMN_WIDTH_PX}px)` }}>
-          <Make24ClearAnimation
-            active={phase === "solved"}
-            onComplete={handleClearAnimationComplete}
-          >
-            <TutorialCrossFadeIntroScene
-              scene={scene}
-              playing={scenePlaying}
-              onSceneEnd={onSceneEnd}
-            >
-              {(showsGoal) => (
-                <div className="relative">
-                  <Make24Board
-                    cards={showsGoal ? goalCards : boardState.cards}
-                    selection={showsGoal ? null : selection}
-                    operation={showsGoal ? null : input.operation}
-                    completed={showsGoal || solved}
-                    interactionDisabled={!playing}
-                    keyboardShortcuts={
-                      showsGoal ? undefined : keyboardShortcuts
-                    }
-                    onPressCard={(index) =>
-                      press({ kind: "card", index }, () =>
-                        input.pressCard(index),
-                      )
-                    }
-                    onPressOperator={(operator) =>
-                      press(
-                        {
-                          kind: "operator",
-                          index: make24Operators.indexOf(operator),
-                        },
-                        () => input.pressOperator(operator),
-                      )
-                    }
-                  />
-                  {!showsGoal && renderCues()}
-                </div>
-              )}
-            </TutorialCrossFadeIntroScene>
-          </Make24ClearAnimation>
-        </div>
-        <div className="relative rounded-full">
-          <Make24UndoPad
-            canUndo={canUndo}
-            onlyWayForward={playing && isLastMake24CardLeft(boardState.cards)}
-            operation={input.operation}
-            onUndo={undo}
-          />
-          {undoPointed && (
-            <TutorialCue
-              kind="pointer"
-              placement="center"
-              recallId={recallId}
-              ground="light"
-            />
-          )}
-        </div>
-      </div>
-    );
+  /** 示したとおりに入れた字と、選んで作れた所に、正しい手の合図を重ねる。 */
+  function getHighlight(): FormulaHighlight | null {
+    if (heldProgress && playing) {
+      const heldStep = getTutorialSituation(make24Tutorial, heldProgress).step;
+      const madeRange =
+        heldStep?.kind === "guided"
+          ? null
+          : findMake24TutorialMadeRange(boardState);
+      if (madeRange) {
+        return { ...madeRange, content: madeCue };
+      }
+    }
+    return playing && (guided || holding) && operation?.type === "inserted"
+      ? {
+          start: formula.caret - 1,
+          end: formula.caret,
+          content: <TutorialCue kind="acknowledgement" id={operation.id} />,
+        }
+      : null;
+  }
+
+  function getMessage(entry: TutorialFinish["entry"]): TutorialMessage {
+    if (playing && step === null && !holding) {
+      if (hinted) {
+        return describeMake24TutorialHint(boardState);
+      }
+      if (!progress.violated) {
+        return describeMake24TutorialFreePlay(boardState);
+      }
+    }
+    return getTutorialMessage(make24Tutorial, shownProgress, {
+      entry,
+      violationSettled: true,
+    });
   }
 
   const finish: TutorialFinish = playStart
@@ -430,27 +322,29 @@ export function Make24Tutorial({
       background={<Make24Ground />}
       intro={make24Tutorial.intro}
       recap={make24TutorialRecap}
-      message={
-        hint && step === null
-          ? describeMake24TutorialHint(boardState.cards, hint.combination)
-          : getTutorialMessage(make24Tutorial, shownProgress, {
-              entry: finish.entry,
-              violationSettled: true,
-            })
-      }
+      message={getMessage(finish.entry)}
       phase={shownProgress.phase}
-      progress={getMake24TutorialProgressRatio(
-        shownProgress.stepIndex,
-        shownProgress.boardState,
-      )}
+      progress={getMake24TutorialProgressRatio(stepIndex, solved)}
       progressStepCount={MAKE_24_TUTORIAL_PROGRESS_STEP_COUNT}
       finish={finish}
-      renderBoard={renderBoard}
+      renderBoard={(intro) => (
+        <TutorialBoard
+          intro={intro}
+          formula={formula}
+          pendingDigits={pendingDigits}
+          operation={operation}
+          cleared={solved}
+          interactionDisabled={!open || !playing}
+          cue={getCue()}
+          highlight={getHighlight()}
+          onInput={handleInput}
+        />
+      )}
       onIntroEnd={() => setProgress(finishTutorialIntro)}
       onRestart={handleRestart}
       onRequestHint={
-        playing && step === null && !holding && !mustUndo && !hint
-          ? showHint
+        playing && step === null && !holding && !hinted
+          ? () => setHintedTokens(formula.tokens)
           : null
       }
       renderHowToPlayDialog={(control) => (

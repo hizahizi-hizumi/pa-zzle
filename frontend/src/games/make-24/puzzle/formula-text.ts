@@ -4,7 +4,7 @@ import {
   make24Operators,
 } from "@/games/make-24/puzzle/operator";
 
-/** 式の文字を字の列にする。数の札の場所は `numbers` の並びから左から順に割り当て、`numbers` が無ければ書かれた順にする。 */
+/** 式の文字を字の列にする。数の場所は `numbers` の並びの左から順に割り当て、`numbers` が無ければ書かれた順にする。 */
 export function parseMake24FormulaText(
   text: string,
   numbers?: readonly (number | null)[],

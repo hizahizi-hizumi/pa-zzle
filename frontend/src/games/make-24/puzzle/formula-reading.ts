@@ -1,16 +1,21 @@
-import { MAKE_24_CARD_COUNT } from "@/games/make-24/puzzle/cards";
 import {
   evaluateMake24Expression,
   type Make24Expression,
 } from "@/games/make-24/puzzle/expression";
 import {
   countMake24FormulaTokens,
+  endsOperand,
   listUsedMake24CardIndexes,
+  MAX_MAKE_24_FORMULA_OPERATOR_COUNT,
   type Make24Formula,
   type Make24FormulaToken,
 } from "@/games/make-24/puzzle/formula";
 import type { Make24Operator } from "@/games/make-24/puzzle/operator";
 import type { Make24Rational } from "@/games/make-24/puzzle/rational";
+import {
+  isMake24TargetValue,
+  MAKE_24_CARD_COUNT,
+} from "@/games/make-24/puzzle/rules";
 
 export type Make24FormulaFlawReason =
   | "unmatched-parenthesis"
@@ -25,6 +30,11 @@ export type Make24FormulaFlaw = {
 
 export type Make24FormulaEvaluation =
   | { status: "incomplete" }
+  | {
+      /** 4つの数はそろったが、入れた「(」を閉じる所をまだ選んでいる。 */
+      status: "awaiting-close";
+      openTokenIndexes: readonly number[];
+    }
   | { status: "malformed"; flaw: Make24FormulaFlaw }
   | {
       status: "division-by-zero";
@@ -111,29 +121,33 @@ function readMake24FormulaTokens(
 
 type WrittenFormula = Pick<Make24Formula, "tokens" | "awaitsClose">;
 
-function countUnclosedOpens(tokens: readonly Make24FormulaToken[]): number {
-  return (
-    countMake24FormulaTokens(tokens, "open") -
-    countMake24FormulaTokens(tokens, "close")
-  );
+function listUnclosedOpenIndexes(
+  tokens: readonly Make24FormulaToken[],
+): number[] {
+  const unclosed: number[] = [];
+  for (const [index, token] of tokens.entries()) {
+    if (token.kind === "open") {
+      unclosed.push(index);
+    } else if (token.kind === "close") {
+      unclosed.pop();
+    }
+  }
+  return unclosed;
 }
 
-/** 4つの数がそろい、閉じる所を選んでいる途中でもないか。 */
-function isReadyToRead({ tokens, awaitsClose }: WrittenFormula): boolean {
-  return (
-    listUsedMake24CardIndexes(tokens).length === MAKE_24_CARD_COUNT &&
-    !(awaitsClose && countUnclosedOpens(tokens) > 0)
-  );
+function hasAllNumbers(tokens: readonly Make24FormulaToken[]): boolean {
+  return listUsedMake24CardIndexes(tokens).length === MAKE_24_CARD_COUNT;
 }
 
 /** 読める式で、末尾に足せば形が整う閉じかっこの数。足しても整わない式では0。 */
 export function countMissingMake24FormulaCloses(
   formula: WrittenFormula,
 ): number {
-  const { tokens } = formula;
-  const missing = countUnclosedOpens(tokens);
+  const { tokens, awaitsClose } = formula;
+  const missing = listUnclosedOpenIndexes(tokens).length;
   return missing > 0 &&
-    isReadyToRead(formula) &&
+    !awaitsClose &&
+    hasAllNumbers(tokens) &&
     readMake24FormulaTokens(closeTokens(tokens, missing)) !== null
     ? missing
     : 0;
@@ -153,17 +167,13 @@ function isOperandStart(token: Make24FormulaToken | undefined): boolean {
   return token?.kind === "number" || token?.kind === "open";
 }
 
-function isOperandEnd(token: Make24FormulaToken | undefined): boolean {
-  return token?.kind === "number" || token?.kind === "close";
-}
-
 function listFlaws(tokens: readonly Make24FormulaToken[]): Make24FormulaFlaw[] {
   const flaws: Make24FormulaFlaw[] = [];
   let openCount = 0;
   for (const [index, token] of tokens.entries()) {
     const previous = tokens[index - 1];
     const next = tokens[index + 1];
-    if (isOperandEnd(previous) && isOperandStart(token)) {
+    if (endsOperand(previous) && isOperandStart(token)) {
       flaws.push({
         reason: "missing-operator",
         tokenIndexes: [index - 1, index],
@@ -171,7 +181,7 @@ function listFlaws(tokens: readonly Make24FormulaToken[]): Make24FormulaFlaw[] {
     }
     if (
       token.kind === "operator" &&
-      !(isOperandEnd(previous) && isOperandStart(next))
+      !(endsOperand(previous) && isOperandStart(next))
     ) {
       flaws.push({ reason: "extra-operator", tokenIndexes: [index] });
     }
@@ -198,10 +208,20 @@ function listFlaws(tokens: readonly Make24FormulaToken[]): Make24FormulaFlaw[] {
   return flaws;
 }
 
-/** 数がそろっているのに式として読めない理由を、左から見て最初に当たるものに絞り、同じ理由の所をまとめて返す。 */
+/**
+ * 数がそろっているのに式として読めない理由を、左から見て最初に当たるものに絞り、同じ理由の所をまとめて返す。
+ * 記号をもう入れられない式では、足りない所より先に、余っている物を返す。
+ */
 function findFlaw(tokens: readonly Make24FormulaToken[]): Make24FormulaFlaw {
   const flaws = listFlaws(tokens);
-  const reason = flaws[0]?.reason ?? "unmatched-parenthesis";
+  const canAddOperator =
+    countMake24FormulaTokens(tokens, "operator") <
+    MAX_MAKE_24_FORMULA_OPERATOR_COUNT;
+  const firstFlaw =
+    flaws.find(
+      ({ reason }) => canAddOperator || reason !== "missing-operator",
+    ) ?? flaws[0];
+  const reason = firstFlaw?.reason ?? "unmatched-parenthesis";
   return {
     reason,
     tokenIndexes: [
@@ -217,10 +237,14 @@ function findFlaw(tokens: readonly Make24FormulaToken[]): Make24FormulaFlaw {
 export function evaluateMake24Formula(
   formula: WrittenFormula,
 ): Make24FormulaEvaluation {
-  if (!isReadyToRead(formula)) {
+  const { tokens, awaitsClose } = formula;
+  if (!hasAllNumbers(tokens)) {
     return { status: "incomplete" };
   }
-  const { tokens } = formula;
+  const openTokenIndexes = listUnclosedOpenIndexes(tokens);
+  if (awaitsClose && openTokenIndexes.length > 0) {
+    return { status: "awaiting-close", openTokenIndexes };
+  }
   const reading = readMake24FormulaTokens(
     closeTokens(tokens, countMissingMake24FormulaCloses(formula)),
   );
@@ -236,4 +260,13 @@ export function evaluateMake24Formula(
         divisorTokenIndexes: zeroDivisorIndexes,
       }
     : { status: "valued", value, expression };
+}
+
+/** 式を計算した答えが24か。 */
+export function reachesMake24Target(
+  evaluation: Make24FormulaEvaluation,
+): boolean {
+  return (
+    evaluation.status === "valued" && isMake24TargetValue(evaluation.value)
+  );
 }

@@ -1,5 +1,5 @@
-import { MAKE_24_CARD_COUNT } from "@/games/make-24/puzzle/cards";
 import type { Make24Operator } from "@/games/make-24/puzzle/operator";
+import { MAKE_24_CARD_COUNT } from "@/games/make-24/puzzle/rules";
 
 export type Make24FormulaToken =
   | { kind: "number"; cardIndex: number; value: number }
@@ -29,10 +29,12 @@ export type Make24FormulaInsertion =
 
 /** 意味の無いかっこを重ねても、式が画面の1行に読める大きさで収まる数。 */
 export const MAX_MAKE_24_FORMULA_OPEN_COUNT = 4;
-const MAX_OPERATOR_COUNT = MAKE_24_CARD_COUNT - 1;
+/** 4つの数をつなぐのに要る記号の数。これより多くは入れられない。 */
+export const MAX_MAKE_24_FORMULA_OPERATOR_COUNT = MAKE_24_CARD_COUNT - 1;
 
 export const emptyMake24Formula: Make24Formula = { tokens: [], caret: 0 };
 
+/** 同じボタンで入れる字か。 */
 export function isSameMake24FormulaToken(
   left: Make24FormulaToken,
   right: Make24FormulaToken,
@@ -46,7 +48,17 @@ export function isSameMake24FormulaToken(
   return left.kind === right.kind;
 }
 
-export function isSameMake24FormulaTokens(
+/** 式に書いた字として同じか。同じ値の数は、別のボタンで入れても同じとみなす。 */
+export function readsSameMake24FormulaToken(
+  left: Make24FormulaToken,
+  right: Make24FormulaToken,
+): boolean {
+  return left.kind === "number" && right.kind === "number"
+    ? left.value === right.value
+    : isSameMake24FormulaToken(left, right);
+}
+
+export function readsSameMake24FormulaTokens(
   left: readonly Make24FormulaToken[],
   right: readonly Make24FormulaToken[],
 ): boolean {
@@ -54,7 +66,7 @@ export function isSameMake24FormulaTokens(
     left.length === right.length &&
     left.every((token, index) => {
       const other = right[index];
-      return other !== undefined && isSameMake24FormulaToken(token, other);
+      return other !== undefined && readsSameMake24FormulaToken(token, other);
     })
   );
 }
@@ -74,7 +86,8 @@ export function countMake24FormulaTokens(
   return tokens.filter((token) => token.kind === kind).length;
 }
 
-function endsOperand(token: Make24FormulaToken | undefined): boolean {
+/** 数か閉じかっこで、数のまとまりがそこで終わるか。 */
+export function endsOperand(token: Make24FormulaToken | undefined): boolean {
   return token?.kind === "number" || token?.kind === "close";
 }
 
@@ -93,7 +106,8 @@ function canInsertAtCaret(
     case "operator":
       return (
         followsOperand &&
-        countMake24FormulaTokens(tokens, "operator") < MAX_OPERATOR_COUNT
+        countMake24FormulaTokens(tokens, "operator") <
+          MAX_MAKE_24_FORMULA_OPERATOR_COUNT
       );
     case "open":
       return (

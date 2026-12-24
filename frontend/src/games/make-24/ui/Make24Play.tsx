@@ -14,6 +14,7 @@ import { FormulaStatusAnnouncement } from "@/games/make-24/ui/board/FormulaStatu
 import { useFormulaClearHold } from "@/games/make-24/ui/board/use-formula-clear-hold";
 import { useFormulaKeyboard } from "@/games/make-24/ui/board/use-formula-keyboard";
 import { useFormulaSoundEffects } from "@/games/make-24/ui/board/use-formula-sound-effects";
+import { Make24Ground } from "@/games/make-24/ui/Make24Ground";
 import { Make24ResultScreen } from "@/games/make-24/ui/result/Make24ResultScreen";
 import type {
   GamePlayScreenProps,
@@ -54,12 +55,13 @@ export function Make24Play({
   renderSettingsDialog,
 }: Make24PlayProps) {
   const playAreaRef = useRef<HTMLElement>(null);
+  const interactionDisabled = progress !== "playing";
   useFormulaSoundEffects(operation, progress);
   useFormulaClearHold(progress === "clearing", onClearAnimationComplete);
   useFormulaKeyboard({
     areaRef: playAreaRef,
     formula,
-    interactionDisabled: progress !== "playing",
+    interactionDisabled,
     onInput,
   });
 
@@ -69,6 +71,7 @@ export function Make24Play({
       progress={progress}
       result={result}
       title={MAKE_24_DISPLAY_NAME}
+      background={<Make24Ground />}
       metrics={[{ type: "elapsed-time", elapsedMs }]}
       canRestart={canRestart}
       onRestart={onRestart}
@@ -98,6 +101,7 @@ export function Make24Play({
           evaluation={evaluation}
           operation={operation}
           cleared={progress !== "playing"}
+          interactionDisabled={interactionDisabled}
           onInput={onInput}
         />
       </main>
@@ -106,6 +110,7 @@ export function Make24Play({
           numbers={numbers}
           formula={formula}
           pendingDigits={pendingDigits}
+          interactionDisabled={interactionDisabled}
           onInput={onInput}
         />
       </footer>

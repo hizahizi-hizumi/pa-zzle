@@ -10,12 +10,12 @@ import {
 import {
   evaluateMake24Formula,
   type Make24FormulaEvaluation,
+  reachesMake24Target,
 } from "@/games/make-24/puzzle/formula-reading";
 import {
   isSameMake24Rational,
   type Make24Rational,
 } from "@/games/make-24/puzzle/rational";
-import { isMake24TargetValue } from "@/games/make-24/puzzle/rules";
 import { type GameSession, getClearedSessionElapsedMs } from "@/games/session";
 
 export type Make24Session = GameSession<Make24Problem, Make24Formula> & {
@@ -48,12 +48,6 @@ export function createMake24Session(
   };
 }
 
-function reachesTarget(evaluation: Make24FormulaEvaluation): boolean {
-  return (
-    evaluation.status === "valued" && isMake24TargetValue(evaluation.value)
-  );
-}
-
 function addMissedTargetValue(
   values: readonly Make24Rational[],
   evaluation: Make24FormulaEvaluation,
@@ -75,7 +69,7 @@ export function writeMake24SessionFormula(
   }
 
   const evaluation = evaluateMake24Formula(formula);
-  if (reachesTarget(evaluation)) {
+  if (reachesMake24Target(evaluation)) {
     return {
       ...session,
       puzzleState: formula,

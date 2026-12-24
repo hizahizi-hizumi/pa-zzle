@@ -7,7 +7,7 @@ import {
   listMake24NodesWithin,
 } from "@/games/make-24/problem/generation/form-stage";
 import type { Make24WrittenTokenCount } from "@/games/make-24/problem/problem";
-import { MAKE_24_CARD_COUNT } from "@/games/make-24/puzzle/cards";
+import { MAKE_24_CARD_COUNT } from "@/games/make-24/puzzle/rules";
 
 const operatorCount = MAKE_24_CARD_COUNT - 1;
 

@@ -7,3 +7,10 @@ export type FormulaCue = {
   edit: Make24FormulaEdit;
   content: ReactNode;
 };
+
+/** 式の `start` から `end` の手前までの字と、そこに重ねるチュートリアルの合図。 */
+export type FormulaHighlight = {
+  start: number;
+  end: number;
+  content: ReactNode;
+};

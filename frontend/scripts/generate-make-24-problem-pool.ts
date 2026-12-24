@@ -36,6 +36,12 @@ import {
   sweepMake24,
 } from "@/games/make-24/problem/generation/naive-play";
 import {
+  createMake24Parts,
+  listMake24CombinedParts,
+  listMake24TargetExpressions,
+  type Make24Part,
+} from "@/games/make-24/problem/generation/pair-combination";
+import {
   arrangeMake24PoolLevel,
   countMake24OrderClashes,
   getMake24WayLook,
@@ -56,18 +62,7 @@ import {
   toMake24PooledProblem,
 } from "@/games/make-24/problem/problem-pool";
 import { selectMake24ProblemForDifficulty } from "@/games/make-24/problem-selection";
-import {
-  createMake24Cards,
-  listRemainingMake24Cards,
-  type Make24Cards,
-} from "@/games/make-24/puzzle/cards";
 import type { Make24Expression } from "@/games/make-24/puzzle/expression";
-import { make24Operators } from "@/games/make-24/puzzle/operator";
-import {
-  isLastMake24CardLeft,
-  isMake24Solved,
-} from "@/games/make-24/puzzle/rules";
-import { combineMake24Cards } from "@/games/make-24/puzzle/transitions";
 import { make24GuideExampleProblems } from "@/games/make-24/tutorial/guide-examples";
 import { createProblemSeededRandom } from "@/games/problem-seed";
 
@@ -211,75 +206,52 @@ function getEasiestWay(ways: readonly Make24Way[]): Make24EasiestWay {
   return easiest;
 }
 
-function listPlayedMoves(cards: Make24Cards): Make24Cards[] {
-  return cards.flatMap((_, firstIndex) =>
-    cards.flatMap((_, secondIndex) =>
-      make24Operators.flatMap((operator) => {
-        const result = combineMake24Cards(cards, {
-          firstIndex,
-          operator,
-          secondIndex,
-        });
-        return result.status === "combined" ? [result.cards] : [];
-      }),
-    ),
-  );
-}
-
-function listSolvedCards(cards: Make24Cards): Make24Cards[] {
-  if (isLastMake24CardLeft(cards)) {
-    return isMake24Solved(cards) ? [cards] : [];
-  }
-  return listPlayedMoves(cards).flatMap(listSolvedCards);
-}
-
-function readPlayedWay(expression: Make24Expression): Make24Way {
+function readCombinedWay(expression: Make24Expression): Make24Way {
   if (expression.kind === "number") {
     return createMake24NumberWay(expression.value);
   }
   const way = combineMake24Ways(
-    readPlayedWay(expression.left),
+    readCombinedWay(expression.left),
     expression.operator,
-    readPlayedWay(expression.right),
+    readCombinedWay(expression.right),
   );
   if (!way) {
-    throw new Error("Played expression must not divide by zero");
+    throw new Error("Combined expression must not divide by zero");
   }
   return way;
 }
 
-function formatRemainingNumbers(cards: Make24Cards): string {
-  return listRemainingMake24Cards(cards)
+function formatRemainingNumbers(parts: readonly Make24Part[]): string {
+  return parts
     .map(({ value }) => `${value.numerator}/${value.denominator}`)
     .sort()
     .join();
 }
 
-type PlayedAnalysis = {
+type CombinedAnalysis = {
   ways: Make24Way[];
   analysis: Make24DifficultyAnalysis;
 };
 
 /** 2つの数を1つの値にまとめる規則で全部の順をたどり、24になった式と、最初の計算ごとに24へ届くかを集める。 */
-function analyzeByPlaying({ numbers }: Make24Problem): PlayedAnalysis {
-  const firstMoves = listPlayedMoves(createMake24Cards(numbers)).map(
-    (cards) => ({
-      remainingNumbers: formatRemainingNumbers(cards),
-      solvedCards: listSolvedCards(cards),
-    }),
-  );
+function analyzeByCombining({ numbers }: Make24Problem): CombinedAnalysis {
+  const firstCalculations = listMake24CombinedParts(
+    createMake24Parts(numbers),
+  ).map((parts) => ({
+    remainingNumbers: formatRemainingNumbers(parts),
+    targetExpressions: listMake24TargetExpressions(parts),
+  }));
   const reachesByNumbers = new Map(
-    firstMoves.map(({ remainingNumbers, solvedCards }) => [
+    firstCalculations.map(({ remainingNumbers, targetExpressions }) => [
       remainingNumbers,
-      solvedCards.length > 0,
+      targetExpressions.length > 0,
     ]),
   );
   const waysByKey = new Map(
-    firstMoves
-      .flatMap(({ solvedCards }) => solvedCards)
-      .flatMap(listRemainingMake24Cards)
-      .map(({ expression }) => {
-        const way = readPlayedWay(expression);
+    firstCalculations
+      .flatMap(({ targetExpressions }) => targetExpressions)
+      .map((expression) => {
+        const way = readCombinedWay(expression);
         return [getMake24WayKey(way), way];
       }),
   );
@@ -488,10 +460,10 @@ function printPoolSize(): void {
 function verifyPool(naiveCountPerLevel: number): void {
   const startedAt = performance.now();
   const failures: string[] = [];
-  const playedBySeed = new Map(
+  const combinedBySeed = new Map(
     listEveryProblem().map((problem) => [
       formatNumbers(problem),
-      { problem, ...analyzeByPlaying(problem) },
+      { problem, ...analyzeByCombining(problem) },
     ]),
   );
   const guideSeeds = new Set(
@@ -508,12 +480,12 @@ function verifyPool(naiveCountPerLevel: number): void {
       const { problem } = toMake24PooledProblem(entry);
       const seed = formatNumbers(problem);
       assertMake24Problem(problem);
-      const played = playedBySeed.get(seed);
-      if (played?.analysis.status !== "analyzed") {
+      const combined = combinedBySeed.get(seed);
+      if (combined?.analysis.status !== "analyzed") {
         failures.push(`L${id} ${seed}: 24を作れない`);
         continue;
       }
-      const { analysis, ways } = played;
+      const { analysis, ways } = combined;
       if (describeOutcome(analysis) !== id) {
         failures.push(`L${id} ${seed}: 分類 ${describeOutcome(analysis)}`);
       }
@@ -552,7 +524,7 @@ function verifyPool(naiveCountPerLevel: number): void {
     ).length;
     clashCounts.push(`L${id} ${clashCount}`);
 
-    const omitted = [...playedBySeed].filter(
+    const omitted = [...combinedBySeed].filter(
       ([seed, { analysis, ways }]) =>
         !pooledSeeds.has(seed) &&
         describeOutcome(analysis) === id &&
@@ -573,7 +545,7 @@ function verifyPool(naiveCountPerLevel: number): void {
   }
 
   console.log(
-    `組 ${playedBySeed.size}: ${countBy([...playedBySeed.values()].map(({ analysis }) => describeOutcome(analysis)))}`,
+    `組 ${combinedBySeed.size}: ${countBy([...combinedBySeed.values()].map(({ analysis }) => describeOutcome(analysis)))}`,
   );
   printStatistics(problemsByLevel);
   console.log(`\n直前の問題と似ている問題 ${clashCounts.join("、")}`);

@@ -1,4 +1,9 @@
 import { difficultyLevels } from "@/games/difficulty";
+import {
+  createMake24Parts,
+  listMake24CombinedParts,
+  type Make24Part,
+} from "@/games/make-24/problem/generation/pair-combination";
 import researchPoolReference from "@/games/make-24/problem/generation/research-pool-reference.json";
 import {
   assertMake24Problem,
@@ -12,33 +17,16 @@ import {
   toMake24PooledProblem,
   toMake24PoolIdentity,
 } from "@/games/make-24/problem/problem-pool";
-import {
-  createMake24Cards,
-  type Make24Cards,
-} from "@/games/make-24/puzzle/cards";
-import { make24Operators } from "@/games/make-24/puzzle/operator";
-import { isMake24Solved } from "@/games/make-24/puzzle/rules";
-import { combineMake24Cards } from "@/games/make-24/puzzle/transitions";
+import { isMake24TargetValue } from "@/games/make-24/puzzle/rules";
 import { createProblemId } from "@/games/problem-id";
 
 const difficulties = difficultyLevels.map(({ id }) => id);
 
-function canMake24(cards: Make24Cards): boolean {
-  return (
-    isMake24Solved(cards) ||
-    cards.some((_, firstIndex) =>
-      cards.some((_, secondIndex) =>
-        make24Operators.some((operator) => {
-          const result = combineMake24Cards(cards, {
-            firstIndex,
-            operator,
-            secondIndex,
-          });
-          return result.status === "combined" && canMake24(result.cards);
-        }),
-      ),
-    )
-  );
+function canMake24(parts: readonly Make24Part[]): boolean {
+  const [part, ...others] = parts;
+  return part !== undefined && others.length === 0
+    ? isMake24TargetValue(part.value)
+    : listMake24CombinedParts(parts).some(canMake24);
 }
 
 describe("問題集", () => {
@@ -49,7 +37,7 @@ describe("問題集", () => {
   test("全問題が、問題として成り立ち、24を作れること", () => {
     const unsolvable = pooled.filter(({ problem }) => {
       assertMake24Problem(problem);
-      return !canMake24(createMake24Cards(problem.numbers));
+      return !canMake24(createMake24Parts(problem.numbers));
     });
 
     expect(unsolvable).toEqual([]);

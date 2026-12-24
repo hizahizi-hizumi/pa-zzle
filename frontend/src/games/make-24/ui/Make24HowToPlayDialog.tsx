@@ -6,13 +6,10 @@ import {
   type HowToPlayMenuOperation,
   HowToPlayMenuOperations,
 } from "@/components/HowToPlayMenuOperations";
-import { HowToPlayOperationRow } from "@/components/HowToPlayOperationRow";
 import { HowToPlayOverlay } from "@/components/HowToPlayOverlay";
-import { HowToPlayRule } from "@/components/HowToPlayRule";
 import { HowToPlayScoreRow } from "@/components/HowToPlayScoreRow";
 import { HowToPlaySection } from "@/components/HowToPlaySection";
 import { playMenuOperationItems } from "@/components/play-menu-operations";
-import { UndoButton } from "@/components/UndoButton";
 import pictogramSvg from "@/games/make-24/assets/pictogram-showcase.svg?raw";
 import { MAKE_24_DISPLAY_NAME } from "@/games/make-24/display-name";
 import { make24Operators } from "@/games/make-24/puzzle/operator";
@@ -22,25 +19,24 @@ import {
 } from "@/games/make-24/score";
 import { make24OperatorKeys } from "@/games/make-24/ui/board/formula-keys";
 import {
-  MAKE_24_CLEAR_SELECTION_KEY,
-  MAKE_24_UNDO_KEY,
-  type Make24ArrowKey,
-  make24ArrowKeys,
-} from "@/games/make-24/ui/board/keyboard-input";
-import { Make24Ground } from "@/games/make-24/ui/Make24Ground";
-import {
-  chainExample,
-  type Make24HowToPlayExample,
-  orderExamples,
-  pressExample,
-  reselectExample,
-  stuckExample,
+  awaitingCloseExample,
+  closeExample,
+  deleteExample,
+  flawedExample,
+  fractionExample,
+  insertExample,
+  negativeExample,
+  orderExample,
+  parenthesesExample,
+  precedenceExample,
+  replaceExample,
   targetExample,
-  valueExamples,
+  writeExample,
   zeroExample,
 } from "@/games/make-24/ui/Make24HowToPlayDialog/example-definitions";
 import { GoalPlayback } from "@/games/make-24/ui/Make24HowToPlayDialog/GoalPlayback";
-import { TouchableExample } from "@/games/make-24/ui/Make24HowToPlayDialog/TouchableExample";
+import { RuleWithExamples } from "@/games/make-24/ui/Make24HowToPlayDialog/RuleWithExamples";
+import { MAKE_24_MISSED_TARGET_LABEL } from "@/games/make-24/ui/score-vocabulary";
 import {
   PLAY_OPERATION_LABELS,
   SCORE_ITEM_LABELS,
@@ -54,26 +50,14 @@ type Make24HowToPlayDialogProps = {
 
 const game = { name: MAKE_24_DISPLAY_NAME, pictogramSvg };
 
-const { undo, restart } = PLAY_OPERATION_LABELS;
-
-const panelGround = <Make24Ground />;
-
-function ignoreFigurePress() {}
-
-function renderExamples(examples: readonly Make24HowToPlayExample[]) {
-  return examples.map((example) => (
-    <TouchableExample key={example.label} example={example} />
-  ));
-}
-
 const menuOperations: readonly HowToPlayMenuOperation[] = [
   {
     item: playMenuOperationItems.restart,
-    text: `時間は/そのままで/最初の/4つの数に/戻します。/戻す前の/計算は/「${undo}」でも/取り戻せません。`,
+    text: `式を/全部/消します。/時間と/「${MAKE_24_MISSED_TARGET_LABEL}」の回数は/そのままで/「${PLAY_OPERATION_LABELS.restart}」の回数が/1つ/増えます。`,
   },
   {
     item: playMenuOperationItems.replay,
-    text: `時間も/回数も/0に/戻して/同じ問題を/最初から/やり直します。`,
+    text: `時間と/「${MAKE_24_MISSED_TARGET_LABEL}」と/「${PLAY_OPERATION_LABELS.restart}」の回数を/0に/戻して/同じ問題を/最初から/やり直します。`,
   },
   {
     item: playMenuOperationItems.startNewProblem,
@@ -81,34 +65,21 @@ const menuOperations: readonly HowToPlayMenuOperation[] = [
   },
 ];
 
-const arrowKeyLabels = {
-  ArrowUp: "↑",
-  ArrowDown: "↓",
-  ArrowLeft: "←",
-  ArrowRight: "→",
-} as const satisfies Record<Make24ArrowKey, string>;
-
-// Enter と Space は、数と記号がボタンなのでブラウザが受け、盤面の入力の定義には無い。
 const keyboardKeys: readonly HowToPlayKey[] = [
+  { keys: ["0〜9"], description: "数を/入れます。" },
   {
-    keys: make24ArrowKeys.map((key) => arrowKeyLabels[key]),
-    description: "枠を/隣の数や記号へ/動かします。",
+    keys: [
+      ...make24Operators.map((operator) => make24OperatorKeys[operator]),
+      "(",
+      ")",
+    ],
+    description: "記号と/かっこを/入れます。",
   },
-  { keys: ["Enter", "Space"], description: "枠の付いた/数か記号を/押します。" },
+  { keys: ["←", "→"], description: "縦の線を/左右に/動かします。" },
   {
-    keys: ["0〜9"],
-    description:
-      "キーの数字と/同じ数を/押します。/10以上の数・/マイナスの数・/分数と、/同じ数が/2つ以上/あるときは/矢印キーと/Enterで/押します。",
+    keys: ["Backspace"],
+    description: "縦の線のすぐ左の数・記号・かっこを/1つ/消します。",
   },
-  {
-    keys: make24Operators.map((operator) => make24OperatorKeys[operator]),
-    description: "記号を/押します。",
-  },
-  {
-    keys: [MAKE_24_CLEAR_SELECTION_KEY],
-    description: "数や記号を/選ぶのを/やめます。",
-  },
-  { keys: [MAKE_24_UNDO_KEY], description: `「${undo}」を/押します。` },
 ];
 
 export function Make24HowToPlayDialog({
@@ -120,89 +91,112 @@ export function Make24HowToPlayDialog({
     <HowToPlayOverlay
       open={open}
       game={game}
-      description="4つの数を/全部/使って/24を/作る/パズルです。"
+      description="4つの数を/全部/使って/24になる/式を/作る/パズルです。"
       goal={<GoalPlayback />}
       onClose={onClose}
       onOpenTutorial={onOpenTutorial}
       rules={
         <>
-          <HowToPlayRule
+          <RuleWithExamples
             text="4つの数を/全部/1回ずつ/使って/24を/作ります。"
-            note="作り方が/何通りか/あるときは/どれで/作っても/正解です。"
-            ground={panelGround}
-            examples={<TouchableExample example={targetExample} />}
+            note="24に/なれば/どの作り方でも/正解です。"
+            examples={[targetExample]}
           />
-          <HowToPlayRule
-            text="引き算と/割り算は/押す順で/答えが/変わります。"
-            arrangement="stacked"
-            ground={panelGround}
-            examples={renderExamples(orderExamples)}
+          <RuleWithExamples
+            text="掛け算・割り算を/足し算・引き算より/先に/計算します。"
+            examples={[precedenceExample]}
           />
-          <HowToPlayRule
-            text="計算の途中で/数が/マイナスや/分数に/なっても/かまいません。"
-            arrangement="stacked"
-            ground={panelGround}
-            examples={renderExamples(valueExamples)}
+          <RuleWithExamples
+            text="かっこで/囲んだ所を/先に/計算します。"
+            note="かっこの中に/かっこを/入れることも/できます。"
+            examples={[parenthesesExample]}
           />
-          <HowToPlayRule
-            text="0で/割る計算は/できません。"
+          <RuleWithExamples
+            text="途中の計算の答えは/マイナスや/分数でも/かまいません。"
+            examples={[negativeExample, fractionExample]}
+          />
+          <RuleWithExamples
+            text="0で/割ると/答えが/出ません。"
             note="0を/足す・引く・掛ける計算は/できます。/0を/ほかの数で/割る計算も/できます。"
-            ground={panelGround}
-            examples={<TouchableExample example={zeroExample} />}
+            examples={[zeroExample]}
           />
         </>
       }
       operations={
         <>
-          <HowToPlaySection title="計算の仕方">
+          <HowToPlaySection
+            title="式の書き方"
+            lead="4つの数を/使い切ると/24に/なったかが/わかります。"
+          >
             <li>
-              <HowToPlayRule
+              <RuleWithExamples
                 headingLevel={4}
-                text="数・記号・数の順に/押すと/2つの数を/計算して/1つに/します。"
-                ground={panelGround}
-                examples={<TouchableExample example={pressExample} />}
+                text="数・記号・かっこは/ボタンを/押すと/式の縦の線の所に/入ります。"
+                examples={[writeExample]}
               />
             </li>
             <li>
-              <HowToPlayRule
+              <RuleWithExamples
                 headingLevel={4}
-                text="計算して/できた数は/選んだままに/なります。/続けて/記号を/押せます。"
-                ground={panelGround}
-                examples={<TouchableExample example={chainExample} />}
+                text="数か「)」の右には/記号を/入れます。/ほかの所には/数か「(」を/入れます。"
+                note="「)」は/閉じていない「(」が/左にあるときに/数か「)」の右に/入れます。/記号は/3つまで/入ります。"
+                examples={[orderExample]}
               />
             </li>
             <li>
-              <HowToPlayRule
+              <RuleWithExamples
                 headingLevel={4}
-                text="記号を/選ぶ前なら/別の数を/押して/選び直せます。/記号は/別の記号を/押すと/選び直せます。"
-                note="自分で/選んだ数や記号を/もう一度/押すと/選ぶのを/やめます。"
-                ground={panelGround}
-                examples={<TouchableExample example={reselectExample} />}
+                text="4つ目の数を/入れると/式の終わりの「)」は/押さなくても/薄い字で/入ります。"
+                examples={[closeExample]}
+              />
+            </li>
+            <li>
+              <RuleWithExamples
+                headingLevel={4}
+                text="式を/押すと/押した所へ/縦の線が/動きます。"
+                note="式を/なぞっても/縦の線が/動きます。"
+                examples={[insertExample]}
+              />
+            </li>
+            <li>
+              <RuleWithExamples
+                headingLevel={4}
+                text="縦の線が/記号の隣に/あるときに/別の記号を/押すと/その記号が/替わります。"
+                examples={[replaceExample]}
+              />
+            </li>
+            <li>
+              <RuleWithExamples
+                headingLevel={4}
+                text="「)」のボタンの右にある/消すボタンを/押すと/縦の線のすぐ左が/1つ/消えます。"
+                note="数・記号・かっこを/1つずつ/消せます。/消した数は/また/使えます。"
+                examples={[deleteExample]}
+              />
+            </li>
+          </HowToPlaySection>
+          <HowToPlaySection
+            title="24に/ならなかったとき"
+            lead="4つの数を/使い切った/式の答えが/24で/なければ/「= 24」が/「≠ 24」に/変わり/式の下に/答えが/出ます。/そのまま/式を/直せます。"
+          >
+            <li>
+              <RuleWithExamples
+                headingLevel={4}
+                text="記号やかっこが/足りない所・余った所と/0で/割った所に/下線が/付きます。"
+                note="4つの数を/使い切ったときに/付いて/直すと/消えます。"
+                examples={[flawedExample]}
+              />
+            </li>
+            <li>
+              <RuleWithExamples
+                headingLevel={4}
+                text="閉じていない「(」にも/下線が/付きます。/「)」を/入れると/24に/なったかが/わかります。"
+                note="4つの数を/使い切ってから/「(」を/入れたり/「)」を/消したりしたときに/付きます。"
+                examples={[awaitingCloseExample]}
               />
             </li>
           </HowToPlaySection>
           <HowToPlaySection title="やり直し">
-            <HowToPlayOperationRow
-              visual={
-                <span aria-hidden="true" inert className="flex">
-                  <UndoButton disabled={false} onUndo={ignoreFigurePress} />
-                </span>
-              }
-              text={`「${undo}」で/最後の計算を/取り消します。/続けて/押せば/最初の/4つの数まで/戻せます。`}
-              note={`取り消した計算の/1つ目の数は/選んだままに/なります。/続けて/記号を/押せます。`}
-            />
             <HowToPlayMenuOperations operations={menuOperations} />
-          </HowToPlaySection>
-          <HowToPlaySection title="24に/ならなかったとき">
-            <li>
-              <HowToPlayRule
-                headingLevel={4}
-                text={`最後に/残った数が/24で/なければ/「${undo}」が/光ります。/「${undo}」で/戻すと/別の計算を/試せます。`}
-                note={`途中で/作り方を/思いつかないときも/「${undo}」で/戻せます。/24を/作れなくなっていても/途中では/「${undo}」は/光りません。`}
-                ground={panelGround}
-                examples={<TouchableExample example={stuckExample} />}
-              />
-            </li>
           </HowToPlaySection>
           <HowToPlaySection title="キーボード" availability="fine-pointer">
             <li>
@@ -219,11 +213,15 @@ export function Make24HowToPlayDialog({
         >
           <HowToPlayScoreRow
             measure="基準時間"
-            text="24の作り方を/思いつきにくい/問題ほど/長く/なります。/最初の計算で/24を/作れなくなりやすい/問題も/長く/なります。"
+            text="24の作り方を/思いつきにくい/問題や/どの2つの数から/計算するか/迷う問題や/長い式を/書く問題ほど/長く/なります。"
           />
           <HowToPlayScoreRow
-            measure={`「${undo}」・/「${restart}」`}
-            text="何回/使っても/点は/下がりません。/使った回数は/結果の/「採点内訳」に/出ます。"
+            measure={MAKE_24_MISSED_TARGET_LABEL}
+            text="何回/出ても/点は/下がりません。/結果に/出る回数は/同じ答えを/まとめて/1回と/数えます。"
+          />
+          <HowToPlayScoreRow
+            measure={`「${PLAY_OPERATION_LABELS.restart}」`}
+            text="何回/使っても/点は/下がりません。/使った回数は/結果の「採点内訳」に/出ます。"
           />
         </HowToPlaySection>
       }

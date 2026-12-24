@@ -11,7 +11,7 @@ import {
   measureMake24AverageFirstCalculationMisses,
 } from "@/games/make-24/problem/problem";
 import problemPoolJson from "@/games/make-24/problem/problem-pool.json";
-import { MAKE_24_CARD_COUNT } from "@/games/make-24/puzzle/cards";
+import { MAKE_24_CARD_COUNT } from "@/games/make-24/puzzle/rules";
 import {
   createCountFeatureValue,
   type ProblemFeatureAxis,
