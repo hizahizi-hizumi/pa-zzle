@@ -4,6 +4,7 @@ import {
   createKotobaAteDraft,
   eraseKanaInKotobaAteDraft,
   type KotobaAteDraft,
+  type KotobaAteKanaSource,
   placeKanaInKotobaAteDraft,
 } from "@/games/kotoba-ate/puzzle/draft";
 import type { KotobaAteKana } from "@/games/kotoba-ate/puzzle/kana";
@@ -26,13 +27,14 @@ export function placeKotobaAteKana(
   words: KotobaAteWordPair,
   state: KotobaAteState,
   kana: KotobaAteKana,
+  source: KotobaAteKanaSource,
 ): KotobaAteState {
   const knownKana = listKotobaAteKnownKana(
     listKotobaAteMarkedWords(words, state),
   );
   return replaceDraft(
     state,
-    placeKanaInKotobaAteDraft(state.draft, kana, knownKana),
+    placeKanaInKotobaAteDraft(state.draft, kana, knownKana, source),
   );
 }
 

@@ -13,6 +13,9 @@ const APPEAR_MARGIN_MS = 40;
 export const VACATED_SETTLE_MS =
   VACATED_APPEAR_DELAY_MS + KANA_CHANGE_MS + APPEAR_MARGIN_MS;
 
+/** 分かった文字を打って通り過ぎたときに、その文字の色を変えて戻すまでの時間。 */
+export const PASSED_KANA_MS = 420;
+
 export const kanaChangeStyle = {
   "--kana-change": `${KANA_CHANGE_MS}ms`,
   "--vacated-appear-delay": `${VACATED_APPEAR_DELAY_MS}ms`,

@@ -2,6 +2,7 @@ import {
   assertKotobaAteProblem,
   type KotobaAteProblem,
 } from "@/games/kotoba-ate/problem/problem";
+import type { KotobaAteKanaSource } from "@/games/kotoba-ate/puzzle/draft";
 import type { KotobaAteKana } from "@/games/kotoba-ate/puzzle/kana";
 import {
   findKotobaAteDraftRejection,
@@ -85,9 +86,10 @@ function editDraft(
 export function placeKotobaAteSessionKana(
   session: KotobaAteSession,
   kana: KotobaAteKana,
+  source: KotobaAteKanaSource,
 ): KotobaAteSession {
   return editDraft(session, (state) =>
-    placeKotobaAteKana(session.problem, state, kana),
+    placeKotobaAteKana(session.problem, state, kana, source),
   );
 }
 

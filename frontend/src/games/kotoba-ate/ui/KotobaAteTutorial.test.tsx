@@ -62,7 +62,11 @@ function performAll(
 }
 
 function typeWord(word: string): KotobaAteTutorialAction[] {
-  return Array.from(word, (kana) => ({ type: "kana", kana }));
+  return Array.from(word, (kana) => ({
+    type: "kana",
+    kana,
+    source: "key",
+  }));
 }
 
 const submitAction: KotobaAteTutorialAction = { type: "submit", acceptedWords };
@@ -77,11 +81,11 @@ const eraseAll = Array.from(
 );
 const beforeExhaustedProgress = performAll(freePlayProgress, [
   ...eraseAll,
-  ...["さ", "た", "ま", "や"].flatMap((last) => [
-    ...typeWord(`かみな${last}`),
-    submitAction,
-  ]),
-  ...typeWord("かみなら"),
+  ...typeWord("かみなさ"),
+  submitAction,
+  // 場所まで分かった「かみな」は、次の言葉に残る。
+  ...["た", "ま", "や"].flatMap((last) => [...typeWord(last), submitAction]),
+  ...typeWord("ら"),
 ]);
 const completedProgress = completeTutorial(
   performAll(filledProgress, [submitAction]),
@@ -549,6 +553,19 @@ describe("KotobaAteTutorial", () => {
       expect(told).toBe(true);
       expect(returned).toEqual(["か", "空き", "な、場所も合っている", "空き"]);
       expect(hasMessage("「回数切れ」で終わります")).toBe(true);
+    });
+  });
+
+  describe("手を離した後に、1打で2文字になるローマ字を打った場合", () => {
+    beforeEach(async () => {
+      await renderTutorial(freePlayProgress);
+      await typeKeys(..."sya");
+    });
+
+    test("1文字ずつ別の場所に入れること", () => {
+      const word = readCurrentWord();
+
+      expect(word).toEqual(["か", "し", "な、場所も合っている", "ゃ"]);
     });
   });
 

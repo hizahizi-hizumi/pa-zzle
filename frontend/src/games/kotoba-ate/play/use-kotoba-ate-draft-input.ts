@@ -21,12 +21,13 @@ import {
 } from "@/games/kotoba-ate/play/draft-input";
 import type { KotobaAteOperation } from "@/games/kotoba-ate/play/kotoba-ate-play-state";
 import { useKotobaAteDictionary } from "@/games/kotoba-ate/play/use-kotoba-ate-dictionary";
+import type { KotobaAteKanaSource } from "@/games/kotoba-ate/puzzle/draft";
 import type { KotobaAteAcceptedWords } from "@/games/kotoba-ate/puzzle/word";
 import { getNextOperationId } from "@/games/play-sound-effects";
 
 export type KotobaAteDraftInput = {
   prepareForKana: () => void;
-  placeKana: (kana: string) => void;
+  placeKana: (kana: string, source: KotobaAteKanaSource) => void;
   eraseKana: () => void;
   changeKanaForm: () => void;
   chooseSlot: (index: number) => void;
@@ -79,9 +80,11 @@ export function useKotobaAteDraftInput<State extends KotobaAteDraftInputState>(
   }, [needsDictionary]);
 
   const placeKana = useCallback(
-    (kana: string) => {
+    (kana: string, source: KotobaAteKanaSource) => {
       const id = nextOperationId.current++;
-      setPlay((current) => placeKotobaAteDraftInputKana(current, kana, id));
+      setPlay((current) =>
+        placeKotobaAteDraftInputKana(current, kana, source, id),
+      );
     },
     [setPlay],
   );

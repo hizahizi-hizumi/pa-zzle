@@ -29,7 +29,13 @@ export type KotobaAteRejectionReason =
   | "dictionary-unavailable";
 
 export type KotobaAteOperation =
-  | { id: number; type: "typed" | "changed" }
+  | {
+      id: number;
+      type: "typed";
+      /** 置かずに通り過ぎた、場所まで分かった文字の場所。 */
+      passedIndexes: readonly number[];
+    }
+  | { id: number; type: "changed" }
   | {
       id: number;
       type: "rejected";

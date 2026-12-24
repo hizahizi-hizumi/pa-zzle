@@ -79,8 +79,16 @@ describe("useKotobaAteSoundEffects", () => {
     });
 
     test.each<[string, KotobaAteOperation, string]>([
-      ["文字を入れた", { id: 1, type: "typed" }, "kana-typed-2"],
-      ["次の文字を入れた", { id: 2, type: "typed" }, "kana-typed-1"],
+      [
+        "文字を入れた",
+        { id: 1, type: "typed", passedIndexes: [] },
+        "kana-typed-2",
+      ],
+      [
+        "次の文字を入れた",
+        { id: 2, type: "typed", passedIndexes: [] },
+        "kana-typed-1",
+      ],
       ["文字を変えた", { id: 1, type: "changed" }, "kana-changed"],
       ["決定を断った", rejected, "rejected"],
       ["同じ理由でまた断った", rejectedAgain, "rejected"],

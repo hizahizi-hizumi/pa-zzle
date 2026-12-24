@@ -95,7 +95,7 @@ function readDraft({ boardState }: Progress): string {
 function toAction(key: KotobaAteTutorialKey): KotobaAteTutorialAction {
   switch (key.type) {
     case "kana":
-      return key;
+      return { ...key, source: "key" };
     case "erase":
     case "submit":
       return { type: key.type, acceptedWords };
@@ -162,7 +162,7 @@ function readSlotsAfterTyping(
     listKotobaAteMarkedWords(problem, puzzleState),
   );
   return readKotobaAteDraftSlots(
-    placeKanaInKotobaAteDraft(puzzleState.draft, character, knownKana),
+    placeKanaInKotobaAteDraft(puzzleState.draft, character, knownKana, "key"),
     knownKana,
   );
 }

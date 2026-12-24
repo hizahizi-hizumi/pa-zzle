@@ -140,7 +140,7 @@ describe("KotobaAtePlay", () => {
         screen.getByRole("button", { name: "か、答えのどこかに入る" }),
       );
 
-      expect(onPlaceKana.mock.calls).toEqual([["か"]]);
+      expect(onPlaceKana.mock.calls).toEqual([["か", "unlocatedKana"]]);
     });
   });
 

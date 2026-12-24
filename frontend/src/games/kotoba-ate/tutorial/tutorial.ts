@@ -4,7 +4,9 @@ import {
   countKotobaAteDraftRoom,
   createKotobaAteDraft,
   findKotobaAteDraftCursor,
+  findNewlyPassedKotobaAteIndex,
   type KotobaAteDraft,
+  type KotobaAteKanaSource,
   type KotobaAteSlots,
   kotobaAteSlotIndexes,
   readKotobaAteDraftSlots,
@@ -51,7 +53,7 @@ import type {
 export type KotobaAteTutorialRuleId = KotobaAteMark;
 
 export type KotobaAteTutorialAction =
-  | { type: "kana"; kana: KotobaAteKana }
+  | { type: "kana"; kana: KotobaAteKana; source: KotobaAteKanaSource }
   | { type: "changeForm" }
   | { type: "erase" }
   | { type: "chooseSlot"; index: number }
@@ -80,7 +82,7 @@ export type KotobaAteTutorialStep = TutorialStep<KotobaAteTutorialRuleId> & {
 };
 
 export type KotobaAteTutorialMove =
-  | { type: "typed"; kanaIndex: number }
+  | { type: "typed"; kanaIndex: number; passed: boolean }
   | { type: "changed" | "erased" }
   | { type: "submitted" }
   /** 手順の手ではないので、盤面へ入れなかった。 */
@@ -395,14 +397,16 @@ export function isKotobaAteTutorialDraftReplaceable({
   );
 }
 
-/** 置いた場所か、場所まで分かった文字を打って通り過ぎた場所。 */
-function findTypedIndex(before: KotobaAteDraft, after: KotobaAteDraft): number {
-  return (
-    (after.passedIndexes.length > before.passedIndexes.length
-      ? after.passedIndexes
-      : after.placedOrder
-    ).at(-1) ?? 0
-  );
+function describeTypedMove(
+  before: KotobaAteDraft,
+  after: KotobaAteDraft,
+): KotobaAteTutorialMove {
+  const passedIndex = findNewlyPassedKotobaAteIndex(before, after);
+  return {
+    type: "typed",
+    kanaIndex: passedIndex ?? after.placedOrder.at(-1) ?? 0,
+    passed: passedIndex !== null,
+  };
 }
 
 function clearReplaceableDraft(
@@ -416,18 +420,16 @@ function clearReplaceableDraft(
 function typeKana(
   state: KotobaAteTutorialBoardState,
   kana: KotobaAteKana,
+  source: KotobaAteKanaSource,
 ): MoveResult {
   const before = clearReplaceableDraft(state);
-  const after = placeKotobaAteKana(state.problem, before, kana);
+  const after = placeKotobaAteKana(state.problem, before, kana, source);
   return after === before
     ? reject(state, "full")
     : move(
         state,
         after,
-        {
-          type: "typed",
-          kanaIndex: findTypedIndex(before.draft, after.draft),
-        },
+        describeTypedMove(before.draft, after.draft),
         "continued",
       );
 }
@@ -492,7 +494,7 @@ function performFreely(
     case "makeRoom":
       return makeRoom(state);
     case "kana":
-      return typeKana(state, action.kana);
+      return typeKana(state, action.kana, action.source);
     case "submit":
       return submit(state, action.acceptedWords);
     case "submitUnfinished":

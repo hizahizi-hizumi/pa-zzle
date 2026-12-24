@@ -4,7 +4,11 @@ import {
   type KotobaAtePlayState,
   type KotobaAteRejectionReason,
 } from "@/games/kotoba-ate/play/kotoba-ate-play-state";
-import { countKotobaAteDraftRoom } from "@/games/kotoba-ate/puzzle/draft";
+import {
+  countKotobaAteDraftRoom,
+  findNewlyPassedKotobaAteIndex,
+  type KotobaAteKanaSource,
+} from "@/games/kotoba-ate/puzzle/draft";
 import {
   listKotobaAteKnownKana,
   listKotobaAteMarkedWords,
@@ -175,21 +179,35 @@ export function waitForKotobaAteDictionary<
 
 export function placeKotobaAteDraftInputKana<
   State extends KotobaAteDraftInputState,
->(current: State, kana: string, operationId: number): State {
+>(
+  current: State,
+  kana: string,
+  source: KotobaAteKanaSource,
+  operationId: number,
+): State {
   if (!canInputKotobaAteSession(current.session)) {
     return current;
   }
   const prepared = clearReplaceableDraft(current);
   let { session } = prepared;
   let overflows = false;
+  const passedIndexes: number[] = [];
   for (const character of kana) {
-    const next = placeKotobaAteSessionKana(session, character);
+    const next = placeKotobaAteSessionKana(session, character, source);
     overflows ||= next === session;
+    const passedIndex = findNewlyPassedKotobaAteIndex(
+      session.puzzleState.draft,
+      next.puzzleState.draft,
+    );
+    if (passedIndex !== null) {
+      passedIndexes.push(passedIndex);
+    }
     session = next;
   }
   const placed = editDraft(prepared, session, {
     id: operationId,
     type: "typed",
+    passedIndexes,
   });
   return overflows && placed.waitingSubmittedAt === null
     ? rejectKotobaAteDraftInput(placed, "full", operationId)

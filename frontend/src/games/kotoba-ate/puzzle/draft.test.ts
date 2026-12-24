@@ -8,6 +8,7 @@ import {
   findKotobaAteDraftCursor,
   getChangeableKotobaAteKana,
   type KotobaAteDraft,
+  type KotobaAteKanaSource,
   type KotobaAteSlots,
   placeKanaInKotobaAteDraft,
   readKotobaAteDraftSlots,
@@ -23,9 +24,11 @@ function type(
   draft: KotobaAteDraft,
   text: string,
   knownKana: KotobaAteSlots,
+  source: KotobaAteKanaSource = "key",
 ): KotobaAteDraft {
   return [...text].reduce(
-    (current, kana) => placeKanaInKotobaAteDraft(current, kana, knownKana),
+    (current, kana) =>
+      placeKanaInKotobaAteDraft(current, kana, knownKana, source),
     draft,
   );
 }
@@ -42,9 +45,9 @@ const empty = createKotobaAteDraft();
 describe("placeKanaInKotobaAteDraft", () => {
   test.each([
     ["何も分かっていないとき、左から順に", "＿＿＿＿", "かみな", "かみな＿"],
-    ["場所まで分かった文字を飛ばして", "＿ん＿く", "きに", "きんにく"],
+    ["残った文字を飛ばして", "＿ん＿く", "きに", "きんにく"],
     [
-      "場所まで分かった文字も続けて打っても、置かずに通して",
+      "文字を置いた直後に飛び越えた文字も続けて打つと、置かずに通り過ぎて",
       "＿ん＿く",
       "きんにく",
       "きんにく",
@@ -56,7 +59,19 @@ describe("placeKanaInKotobaAteDraft", () => {
       "はんいん",
     ],
     ["分かった文字と同じ文字が先に来ても", "＿＿＿ん", "んあ", "んあ＿ん"],
-  ])("%s入れること", (_, known, typed, expected) => {
+    [
+      "まだ何も置いていなければ、残った文字と同じ文字も",
+      "かん＿＿",
+      "か",
+      "かんか＿",
+    ],
+    [
+      "残った文字と同じ文字で始まる続きも、1度で",
+      "かん＿＿",
+      "かく",
+      "かんかく",
+    ],
+  ])("キーで押すと、%s入れること", (_, known, typed, expected) => {
     const draft = type(empty, typed, toSlots(known));
 
     const word = read(draft, toSlots(known));
@@ -64,10 +79,62 @@ describe("placeKanaInKotobaAteDraft", () => {
     expect(word).toBe(expected);
   });
 
+  test.each([
+    ["言葉を頭から全部打っても", "かん＿＿", "かんかく", "かんかく"],
+    ["残った文字を飛ばして打っても", "かん＿＿", "たん", "かんたん"],
+    [
+      "残った文字と同じ文字から始まる続きだけを打っても",
+      "かん＿＿",
+      "かく",
+      "かんかく",
+    ],
+    [
+      "続きだけを打って、終わりに残った文字まで続けて打っても",
+      "かん＿く",
+      "かく",
+      "かんかく",
+    ],
+    [
+      "途中の残った文字を飛ばすと入りきらなければ、続きだけを置いて",
+      "かん＿た",
+      "かく",
+      "かんくた",
+    ],
+    ["1文字だけ残った言葉を頭から打っても", "し＿＿＿", "しんご", "しんご＿"],
+  ])(
+    "ローマ字で打つと、%s、同じ言葉になること",
+    (_, known, typed, expected) => {
+      const draft = type(empty, typed, toSlots(known), "romaji");
+
+      const word = read(draft, toSlots(known));
+
+      expect(word).toBe(expected);
+    },
+  );
+
+  test("丸で囲まれた文字を押すと、飛び越えた文字と同じでも空いた場所に入れること", () => {
+    const knownKana = toSlots("＿ん＿＿");
+    const placed = type(empty, "し", knownKana);
+
+    const draft = type(placed, "ん", knownKana, "unlocatedKana");
+
+    expect(read(draft, knownKana)).toBe("しんん＿");
+  });
+
+  test("残った文字の上に別の文字を置いた場所は、通り過ぎずに次の空いた場所へ入れること", () => {
+    const knownKana = toSlots("＿ん＿＿");
+    const covered = type(chooseKotobaAteDraftSlot(empty, 1), "か", knownKana);
+    const placed = type(chooseKotobaAteDraftSlot(covered, 0), "し", knownKana);
+
+    const draft = type(placed, "ん", knownKana);
+
+    expect(read(draft, knownKana)).toBe("しかん＿");
+  });
+
   test("空いた場所が無ければ、同じ言葉を返すこと", () => {
     const full = createKotobaAteDraft("かみなり");
 
-    const draft = placeKanaInKotobaAteDraft(full, "さ", nothingKnown);
+    const draft = placeKanaInKotobaAteDraft(full, "さ", nothingKnown, "key");
 
     expect(draft).toBe(full);
   });
@@ -101,6 +168,31 @@ describe("eraseKanaInKotobaAteDraft", () => {
 
     expect(read(once, knownKana)).toBe("＿ん＿く");
     expect(read(twice, knownKana)).toBe("＿ん＿＿");
+  });
+
+  test("空いた場所を選んでいても、最後に置いた文字を消すこと", () => {
+    const chosen = chooseKotobaAteDraftSlot(createKotobaAteDraft("かみ"), 3);
+
+    const draft = eraseKanaInKotobaAteDraft(chosen);
+
+    expect(read(draft, nothingKnown)).toBe("か＿＿＿");
+  });
+
+  test("置いた文字を全部消すと、初めの言葉に戻ること", () => {
+    const knownKana = toSlots("し＿＿＿");
+    const typed = type(empty, "しか", knownKana, "romaji");
+
+    const draft = eraseKanaInKotobaAteDraft(typed);
+
+    expect(draft).toEqual(empty);
+  });
+
+  test("何も置かずに通り過ぎた後は、通り過ぎたことを取り消すこと", () => {
+    const passed = type(empty, "か", toSlots("かん＿＿"), "romaji");
+
+    const draft = eraseKanaInKotobaAteDraft(passed);
+
+    expect(draft).toEqual(empty);
   });
 
   test("消した場所に、次の文字を入れること", () => {
@@ -139,7 +231,7 @@ describe("canEraseKotobaAteDraft", () => {
     [
       "文字を置いて、空いた場所を選んだ",
       chooseKotobaAteDraftSlot(createKotobaAteDraft("か"), 2),
-      false,
+      true,
     ],
   ])("%s言葉で、消せる文字があるかを返すこと", (_, draft, expected) => {
     const erasable = canEraseKotobaAteDraft(draft);

@@ -158,6 +158,7 @@ export function KotobaAteBoard({
             acceptsInput: !interactionDisabled,
           })}
           disabled={interactionDisabled}
+          operation={operation}
           onPressSlot={onPressSlot}
           renderSlotOverlay={(index) =>
             figure?.renderKanaOverlay?.(markedWords.length, index)

@@ -61,6 +61,7 @@ describe("placeKotobaAteDraftInputKana", () => {
     const state = placeKotobaAteDraftInputKana(
       createState(wrongWord),
       "か",
+      "key",
       operationId,
     );
 
@@ -74,11 +75,16 @@ describe("placeKotobaAteDraftInputKana", () => {
       const state = placeKotobaAteDraftInputKana(
         createRejectedState(reason),
         "か",
+        "key",
         operationId,
       );
 
       expect(getDraft(state)).toBe("か");
-      expect(state.operation).toEqual({ id: operationId, type: "typed" });
+      expect(state.operation).toEqual({
+        id: operationId,
+        type: "typed",
+        passedIndexes: [],
+      });
     },
   );
 
@@ -86,11 +92,35 @@ describe("placeKotobaAteDraftInputKana", () => {
     const state = placeKotobaAteDraftInputKana(
       createState("さささ"),
       "しゅ",
+      "key",
       operationId,
     );
 
     expect(getDraft(state)).toBe("さささし");
     expect(state.operation).toMatchObject({ type: "rejected", reason: "full" });
+  });
+
+  test("置かずに通り過ぎた文字の場所を知らせること", () => {
+    const { session } = createState("か");
+    const passing = createState("か", {
+      session: {
+        ...session,
+        problem: { opener: "さんさん", answer: "かんかん" },
+      },
+    });
+
+    const state = placeKotobaAteDraftInputKana(
+      passing,
+      "ん",
+      "key",
+      operationId,
+    );
+
+    expect(state.operation).toEqual({
+      id: operationId,
+      type: "typed",
+      passedIndexes: [1],
+    });
   });
 
   test("断った言葉の直す場所を選んでいれば、その文字だけを入れ替えること", () => {
@@ -99,13 +129,23 @@ describe("placeKotobaAteDraftInputKana", () => {
       1,
     );
 
-    const state = placeKotobaAteDraftInputKana(chosen, "か", operationId);
+    const state = placeKotobaAteDraftInputKana(
+      chosen,
+      "か",
+      "key",
+      operationId,
+    );
 
     expect(getDraft(state)).toBe("さかささ");
   });
 
   test("辞書を待つ間は、言葉も待っている決定も変えないこと", () => {
-    const state = placeKotobaAteDraftInputKana(waitingState, "か", operationId);
+    const state = placeKotobaAteDraftInputKana(
+      waitingState,
+      "か",
+      "key",
+      operationId,
+    );
 
     expect(state).toBe(waitingState);
   });
@@ -126,7 +166,12 @@ describe("makeRoomForKotobaAteKana", () => {
 describe("eraseKotobaAteDraftInputKana", () => {
   test("断った言葉の最後の文字だけを消し、続きを足せるようにすること", () => {
     const erased = eraseKotobaAteDraftInputKana(createRejectedState("unknown"));
-    const state = placeKotobaAteDraftInputKana(erased, "か", operationId);
+    const state = placeKotobaAteDraftInputKana(
+      erased,
+      "か",
+      "key",
+      operationId,
+    );
 
     expect(getDraft(state)).toBe("さささか");
   });

@@ -354,7 +354,7 @@ export function KotobaAteHowToPlayDialog({
               [typeOperationExample],
             )}
             {renderOperation(
-              `入れたい場所や/直したい文字を/押してから/文字のキーを/押すと/そこに/入ります。/「${erase}」と/「${changeForm}」も/押した文字に/使えます。`,
+              `入れたい場所や/直したい文字を/押してから/文字のキーを/押すと/そこに/入ります。/入れた文字を/押してから/「${erase}」や/「${changeForm}」を/押すと/その文字が/消えたり/変わったり/します。`,
               [chooseSlotOperationExample],
             )}
             {renderOperation(

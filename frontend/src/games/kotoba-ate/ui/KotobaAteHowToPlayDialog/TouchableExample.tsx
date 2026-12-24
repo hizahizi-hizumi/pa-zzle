@@ -5,6 +5,7 @@ import type { KotobaAteDraftInputState } from "@/games/kotoba-ate/play/draft-inp
 import {
   canEraseKotobaAteDraft,
   getChangeableKotobaAteKana,
+  type KotobaAteKanaSource,
 } from "@/games/kotoba-ate/puzzle/draft";
 import { readKotobaAteDraftWord } from "@/games/kotoba-ate/puzzle/rules";
 import { getKotobaAteBoardNotice } from "@/games/kotoba-ate/ui/board/board-notice";
@@ -104,9 +105,9 @@ export function TouchableExample({
     input.chooseSlot(index);
   }
 
-  function placeKana(kana: string) {
+  function placeKana(kana: string, source: KotobaAteKanaSource) {
     finishReveal();
-    input.placeKana(kana);
+    input.placeKana(kana, source);
   }
 
   return (
@@ -134,7 +135,9 @@ export function TouchableExample({
                   cleared ? goalFigure.answerSpelling : null
                 }
                 onPressSlot={chooseSlot}
-                onPressUnlocatedKana={placeKana}
+                onPressUnlocatedKana={(kana) =>
+                  placeKana(kana, "unlocatedKana")
+                }
                 figure={{
                   rowCapacity: EXAMPLE_ROW_CAPACITY,
                   renderKanaOverlay: (rowIndex, kanaIndex) =>
@@ -160,7 +163,7 @@ export function TouchableExample({
                 interactionDisabled={interactionDisabled}
                 ended={false}
                 cleared={cleared}
-                onPressKana={placeKana}
+                onPressKana={(kana) => placeKana(kana, "key")}
                 onChangeForm={input.changeKanaForm}
                 onErase={input.eraseKana}
                 onSubmit={input.submitDraft}

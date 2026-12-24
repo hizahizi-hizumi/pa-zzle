@@ -1,6 +1,7 @@
 import {
   chooseKotobaAteDraftSlot,
   createKotobaAteDraft,
+  placeKanaInKotobaAteDraft,
 } from "@/games/kotoba-ate/puzzle/draft";
 import { markKotobaAteWord } from "@/games/kotoba-ate/puzzle/rules";
 import { revealedKotobaAteWord } from "@/games/kotoba-ate/ui/board/use-word-reveal";
@@ -67,6 +68,28 @@ describe("listKotobaAteWordSlotViews", () => {
     });
 
     expect(views.some(({ next }) => next)).toBe(false);
+  });
+
+  test("空いた場所が無いときの打ちかけのローマ字を、続けて打てる残った文字の場所に見せること", () => {
+    const views = listKotobaAteWordSlotViews({
+      ...settled,
+      markedWords: ["にんめい", "ごんぞく"].map((word) => ({
+        word,
+        marks: markKotobaAteWord(word, answer),
+      })),
+      draft: placeKanaInKotobaAteDraft(
+        createKotobaAteDraft("き"),
+        "に",
+        [null, "ん", null, "く"],
+        "key",
+      ),
+      pendingRomaji: "k",
+    });
+
+    expect(views[3]).toEqual({
+      content: { type: "pending", romaji: "k" },
+      next: false,
+    });
   });
 
   test("別の文字を置いた場所の返事では、消えた跡に戻る分かった文字を持つこと", () => {

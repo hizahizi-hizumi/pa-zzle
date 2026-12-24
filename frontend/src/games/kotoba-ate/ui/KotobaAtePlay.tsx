@@ -7,6 +7,7 @@ import type { KotobaAteResult } from "@/games/kotoba-ate/play/use-kotoba-ate-pla
 import {
   getChangeableKotobaAteKana,
   type KotobaAteDraft,
+  type KotobaAteKanaSource,
 } from "@/games/kotoba-ate/puzzle/draft";
 import type { KotobaAteKana } from "@/games/kotoba-ate/puzzle/kana";
 import {
@@ -43,7 +44,7 @@ export type KotobaAtePlayProps = GamePlayScreenProps<
   selectedRowKana: KotobaAteKana;
   onSelectRow: (rowKana: KotobaAteKana) => void;
   onPrepareForKana: () => void;
-  onPlaceKana: (kana: string) => void;
+  onPlaceKana: (kana: string, source: KotobaAteKanaSource) => void;
   onEraseKana: () => void;
   onChangeKanaForm: () => void;
   onChooseSlot: (index: number) => void;
@@ -178,7 +179,7 @@ export function KotobaAtePlay({
               })}
               clearedAnswerSpelling={cleared ? answerSpelling : null}
               onPressSlot={pressSlot}
-              onPressUnlocatedKana={input.pressKana}
+              onPressUnlocatedKana={input.pressUnlocatedKana}
             />
           </main>
           <footer className="mx-auto w-full max-w-md shrink-0 px-3 pt-1.5 pb-1 lg:landscape:mx-0 lg:landscape:w-[40vw] lg:landscape:p-0 2xl:landscape:max-w-2xl">

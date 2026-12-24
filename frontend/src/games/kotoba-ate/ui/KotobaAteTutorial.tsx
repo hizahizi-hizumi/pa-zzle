@@ -20,7 +20,10 @@ import { KOTOBA_ATE_DISPLAY_NAME } from "@/games/kotoba-ate/display-name";
 import { everyWord } from "@/games/kotoba-ate/play/draft-input";
 import type { KotobaAteOperation } from "@/games/kotoba-ate/play/kotoba-ate-play-state";
 import { useKotobaAteDictionary } from "@/games/kotoba-ate/play/use-kotoba-ate-dictionary";
-import { getChangeableKotobaAteKana } from "@/games/kotoba-ate/puzzle/draft";
+import {
+  getChangeableKotobaAteKana,
+  type KotobaAteKanaSource,
+} from "@/games/kotoba-ate/puzzle/draft";
 import {
   findKotobaAteDraftRejection,
   listKotobaAteKnownKana,
@@ -129,8 +132,13 @@ function createOperation(
   const { lastMove } = boardState;
   switch (lastMove?.type) {
     case "typed":
+      return {
+        id,
+        type: "typed",
+        passedIndexes: lastMove.passed ? [lastMove.kanaIndex] : [],
+      };
     case "changed":
-      return { id, type: lastMove.type };
+      return { id, type: "changed" };
     case "rejected":
       return {
         id,
@@ -428,8 +436,10 @@ export function KotobaAteTutorial({
     }
   }
 
-  function placeKana(kana: string): void {
-    perform({ type: "kana", kana });
+  function placeKana(kana: string, source: KotobaAteKanaSource): void {
+    for (const character of kana) {
+      perform({ type: "kana", kana: character, source });
+    }
   }
 
   function submit(): void {
@@ -630,7 +640,7 @@ export function KotobaAteTutorial({
                         : null
                     }
                     onPressSlot={pressSlot}
-                    onPressUnlocatedKana={input.pressKana}
+                    onPressUnlocatedKana={input.pressUnlocatedKana}
                     figure={{
                       rowCapacity: TUTORIAL_ROW_CAPACITY,
                       spotlighting: !showsGoal && reasonPlaces.length > 0,

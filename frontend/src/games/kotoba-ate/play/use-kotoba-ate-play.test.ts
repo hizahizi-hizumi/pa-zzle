@@ -158,7 +158,7 @@ describe("useKotobaAtePlay", () => {
         "足す",
         "typed",
         "はか",
-        () => result.current.draftInput.placeKana("か"),
+        () => result.current.draftInput.placeKana("か", "key"),
       ],
       [
         "変える",
@@ -191,7 +191,7 @@ describe("useKotobaAtePlay", () => {
 
     test("断ったわけを残し、文字を足すと新しい言葉を始めること", () => {
       const restoredOperation = result.current.operation;
-      act(() => result.current.draftInput.placeKana("か"));
+      act(() => result.current.draftInput.placeKana("か", "key"));
       const { draft } = result.current;
 
       expect(restoredOperation).toMatchObject({

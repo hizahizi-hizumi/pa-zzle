@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { KotobaAteKana } from "@/games/kotoba-ate/puzzle/kana";
+import { usePassedKanaTint } from "@/games/kotoba-ate/ui/board/KotobaAteBoard/CurrentWord/WordSlot/use-passed-kana-tint";
 import { KotobaAteKanaText } from "@/games/kotoba-ate/ui/board/KotobaAteKanaText";
 import type {
   KotobaAteWordSlotContent,
@@ -14,6 +15,8 @@ type WordSlotProps = {
   view: KotobaAteWordSlotView;
   position: number;
   disabled: boolean;
+  /** この場所の文字を打って通り過ぎた操作。通り過ぎていなければ `null`。 */
+  passedOperationId: number | null;
   onPress: () => void;
   overlay?: ReactNode;
 };
@@ -94,11 +97,13 @@ function getReturningKana(
 export function WordSlot({
   view: { content, next },
   position,
+  passedOperationId,
   disabled,
   onPress,
   overlay,
 }: WordSlotProps) {
   const pressHandlers = useReleaseHandlers(onPress);
+  const kanaRef = usePassedKanaTint(passedOperationId);
   const vacatedClassName = getVacatedClassName(content);
   const returningKana = getReturningKana(content);
   return (
@@ -137,6 +142,7 @@ export function WordSlot({
         </span>
       ) : (
         <span
+          ref={kanaRef}
           className={cn("col-start-1 row-start-1", getKanaClassName(content))}
         >
           <KotobaAteKanaText kana={content.kana} />

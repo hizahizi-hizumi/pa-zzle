@@ -186,7 +186,8 @@ describe("入力中の言葉を変える操作", () => {
   const edits = [
     [
       "文字を置く",
-      (session: KotobaAteSession) => placeKotobaAteSessionKana(session, "ん"),
+      (session: KotobaAteSession) =>
+        placeKotobaAteSessionKana(session, "ん", "key"),
       "かはん",
     ],
     ["文字を消す", eraseKotobaAteSessionKana, "か"],

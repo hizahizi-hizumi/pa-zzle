@@ -12,7 +12,7 @@ describe("placeKotobaAteKana", () => {
   test("入れた言葉で場所まで分かった文字を飛ばして入れること", () => {
     const before = { guesses: [], draft: createKotobaAteDraft("き") };
 
-    const state = placeKotobaAteKana(words, before, "に");
+    const state = placeKotobaAteKana(words, before, "に", "key");
 
     expect(state.draft.placed).toEqual(["き", null, "に", null]);
     expect(state.draft.placedOrder).not.toContain(openerKnownIndex);
@@ -21,7 +21,7 @@ describe("placeKotobaAteKana", () => {
   test("入る場所が無ければ、状態を変えないこと", () => {
     const full = { guesses: [], draft: createKotobaAteDraft("かみなり") };
 
-    const state = placeKotobaAteKana(words, full, "さ");
+    const state = placeKotobaAteKana(words, full, "さ", "key");
 
     expect(state).toBe(full);
   });
@@ -35,8 +35,10 @@ describe("submitKotobaAteDraft", () => {
         words,
         { guesses: [], draft: createKotobaAteDraft("き") },
         "か",
+        "key",
       ),
       "い",
+      "key",
     );
 
     const state = submitKotobaAteDraft(words, { guesses: [], draft });

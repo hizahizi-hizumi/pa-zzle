@@ -58,8 +58,14 @@ export function performExampleStep(
 ): KotobaAteDraftInputState {
   switch (step.type) {
     case "kana":
+      return placeKotobaAteDraftInputKana(state, step.kana, "key", operationId);
     case "unlocatedKana":
-      return placeKotobaAteDraftInputKana(state, step.kana, operationId);
+      return placeKotobaAteDraftInputKana(
+        state,
+        step.kana,
+        step.type,
+        operationId,
+      );
     case "slot":
       return chooseKotobaAteDraftInputSlot(state, step.index);
     case "changeForm":

@@ -1,10 +1,12 @@
 import type { ReactNode, Ref } from "react";
+import type { KotobaAteOperation } from "@/games/kotoba-ate/play/kotoba-ate-play-state";
 import { WordSlot } from "@/games/kotoba-ate/ui/board/KotobaAteBoard/CurrentWord/WordSlot";
 import type { KotobaAteWordSlotView } from "@/games/kotoba-ate/ui/board/word-slot-view";
 
 type CurrentWordProps = {
   slotViews: readonly KotobaAteWordSlotView[];
   disabled: boolean;
+  operation: KotobaAteOperation | null;
   onPressSlot: (index: number) => void;
   renderSlotOverlay?: (index: number) => ReactNode;
   ref?: Ref<HTMLDivElement>;
@@ -13,6 +15,7 @@ type CurrentWordProps = {
 export function CurrentWord({
   slotViews,
   disabled,
+  operation,
   onPressSlot,
   renderSlotOverlay,
   ref,
@@ -31,6 +34,12 @@ export function CurrentWord({
           view={view}
           position={index + 1}
           disabled={disabled}
+          passedOperationId={
+            operation?.type === "typed" &&
+            operation.passedIndexes.includes(index)
+              ? operation.id
+              : null
+          }
           onPress={() => onPressSlot(index)}
           overlay={renderSlotOverlay?.(index)}
         />

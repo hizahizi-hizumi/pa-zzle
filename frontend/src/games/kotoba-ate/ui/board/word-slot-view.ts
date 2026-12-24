@@ -1,5 +1,6 @@
 import {
   findKotobaAteDraftCursor,
+  findKotobaAtePendingRomajiIndex,
   type KotobaAteDraft,
   type KotobaAteSlots,
   kotobaAteSlotIndexes,
@@ -97,14 +98,15 @@ export function listKotobaAteWordSlotViews({
   const nextIndex = acceptsInput
     ? findKotobaAteDraftCursor(draft, knownKana)
     : null;
-  return kotobaAteSlotIndexes.map((index) => {
-    const next = index === nextIndex;
-    return {
-      content:
-        next && pendingRomaji !== ""
-          ? { type: "pending", romaji: pendingRomaji }
-          : getDraftSlotContent(draft, knownKana, index),
-      next,
-    };
-  });
+  const pendingIndex =
+    acceptsInput && pendingRomaji !== ""
+      ? findKotobaAtePendingRomajiIndex(draft, knownKana)
+      : null;
+  return kotobaAteSlotIndexes.map((index) => ({
+    content:
+      index === pendingIndex
+        ? { type: "pending", romaji: pendingRomaji }
+        : getDraftSlotContent(draft, knownKana, index),
+    next: index === nextIndex,
+  }));
 }
