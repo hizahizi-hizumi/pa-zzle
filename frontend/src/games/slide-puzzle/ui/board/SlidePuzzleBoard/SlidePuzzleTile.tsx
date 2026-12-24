@@ -9,12 +9,11 @@ import {
   type SlidePuzzleTile as SlidePuzzleTileNumber,
 } from "@/games/slide-puzzle/puzzle/state";
 import { SlidePuzzleTileFace } from "@/games/slide-puzzle/ui/board/SlidePuzzleTileFace";
-import type { SlidePuzzleTileCue } from "@/games/slide-puzzle/ui/board/tile-cue";
 import {
-  getSlideTransition,
-  useWorld,
-} from "@/games/slide-puzzle/ui/prototype/world";
-import { prefersReducedMotion } from "@/lib/motion";
+  TILE_SLIDE_DURATION_MS,
+  TILE_SLIDE_EASING,
+} from "@/games/slide-puzzle/ui/board/slide-motion";
+import type { SlidePuzzleTileCue } from "@/games/slide-puzzle/ui/board/tile-cue";
 
 export const tileSizeClassByBoardSize: Record<SlidePuzzleBoardSize, string> = {
   3: "size-1/3",
@@ -22,7 +21,7 @@ export const tileSizeClassByBoardSize: Record<SlidePuzzleBoardSize, string> = {
   5: "size-1/5",
 };
 
-export const tileFaceShapeClassName = "inset-[1cqw] rounded-[1.6cqw]";
+export const tileFaceShapeClassName = "inset-[0.2cqw] rounded-[0.4cqw]";
 
 const cuePlacementClassName = `pointer-events-none absolute ${tileFaceShapeClassName}`;
 
@@ -51,7 +50,6 @@ export function SlidePuzzleTile({
   faceRef,
   onPress,
 }: SlidePuzzleTileProps) {
-  const world = useWorld();
   const row = getSlidePuzzleRow(cellIndex, boardSize);
   const column = getSlidePuzzleColumn(cellIndex, boardSize);
 
@@ -60,16 +58,20 @@ export function SlidePuzzleTile({
       type="button"
       disabled={disabled}
       onClick={() => onPress(cellIndex)}
-      className={`group absolute top-0 left-0 ${tileSizeClassByBoardSize[boardSize]} cursor-pointer touch-manipulation select-none p-[1cqw] outline-none [-webkit-tap-highlight-color:transparent] ${
+      className={`group absolute top-0 left-0 ${tileSizeClassByBoardSize[boardSize]} cursor-pointer touch-manipulation select-none p-[0.2cqw] outline-none [-webkit-tap-highlight-color:transparent] ${
         slideAnimated
-          ? "transition-transform duration-(--duration-normal) ease-enter motion-reduce:transition-none"
+          ? "transition-transform motion-reduce:transition-none"
           : ""
+      } ${
+        // 縮んでくる印と指がタイルの外へ出る間、隣のタイルに隠れないようにする。
+        cue ? "z-1" : ""
       }`}
       style={{
         transform: `translate(${column * 100}%, ${row * 100}%)`,
-        ...(slideAnimated && !prefersReducedMotion()
-          ? getSlideTransition(world)
-          : {}),
+        ...(slideAnimated && {
+          transitionDuration: `${TILE_SLIDE_DURATION_MS}ms`,
+          transitionTimingFunction: TILE_SLIDE_EASING,
+        }),
       }}
     >
       <SlidePuzzleTileFace tile={tile} boardSize={boardSize} ref={faceRef}>

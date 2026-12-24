@@ -4,25 +4,20 @@ import {
   useOperationSound,
   usePrepareSoundEffects,
 } from "@/games/play-sound-effects";
-import clearNoteA5SoundUrl from "@/games/slide-puzzle/assets/sounds/clear-note-a5.flac";
-import clearNoteB5SoundUrl from "@/games/slide-puzzle/assets/sounds/clear-note-b5.flac";
-import clearNoteC5SoundUrl from "@/games/slide-puzzle/assets/sounds/clear-note-c5.flac";
-import clearNoteC6SoundUrl from "@/games/slide-puzzle/assets/sounds/clear-note-c6.flac";
-import clearNoteD5SoundUrl from "@/games/slide-puzzle/assets/sounds/clear-note-d5.flac";
-import clearNoteE5SoundUrl from "@/games/slide-puzzle/assets/sounds/clear-note-e5.flac";
-import clearNoteF5SoundUrl from "@/games/slide-puzzle/assets/sounds/clear-note-f5.flac";
-import clearNoteG5SoundUrl from "@/games/slide-puzzle/assets/sounds/clear-note-g5.flac";
 import invalidSoundUrl from "@/games/slide-puzzle/assets/sounds/invalid.flac";
+import ringClosedSoundUrl from "@/games/slide-puzzle/assets/sounds/ring-closed.flac";
+import ringTracedSoundUrl from "@/games/slide-puzzle/assets/sounds/ring-traced.flac";
 import slidSoundUrl from "@/games/slide-puzzle/assets/sounds/slid.flac";
 import type { SlidePuzzleOperation } from "@/games/slide-puzzle/play/use-slide-puzzle-play";
-import { getClearWaveTileDelayMs } from "@/games/slide-puzzle/ui/board/clear-wave";
+import {
+  RING_CLOSED_DELAY_MS,
+  RING_TRACE_START_DELAY_MS,
+} from "@/games/slide-puzzle/ui/board/clear-ring";
 import {
   defineSoundEffect,
-  playLayeredSound,
   playSound,
   REPEATED_SOUND_VARIATION,
   type SoundEffect,
-  type SoundLayer,
 } from "@/lib/audio/sound-effects";
 import { prefersReducedMotion } from "@/lib/motion";
 
@@ -30,39 +25,16 @@ const slidSound = defineSoundEffect(slidSoundUrl);
 
 const invalidSound = defineSoundEffect(invalidSoundUrl);
 
-const clearScaleSounds = [
-  clearNoteC5SoundUrl,
-  clearNoteD5SoundUrl,
-  clearNoteE5SoundUrl,
-  clearNoteF5SoundUrl,
-  clearNoteG5SoundUrl,
-  clearNoteA5SoundUrl,
-  clearNoteB5SoundUrl,
-  clearNoteC6SoundUrl,
-].map(defineSoundEffect);
+const ringTracedSound = defineSoundEffect(ringTracedSoundUrl);
+
+const ringClosedSound = defineSoundEffect(ringClosedSoundUrl);
 
 const slidePuzzleSounds: readonly SoundEffect[] = [
   slidSound,
   invalidSound,
-  ...clearScaleSounds,
+  ringTracedSound,
+  ringClosedSound,
 ];
-
-function createClearedSoundLayers(tileCount: number): SoundLayer[] {
-  const lastScaleIndex = clearScaleSounds.length - 1;
-  const firstTileDelayMs = getClearWaveTileDelayMs(0);
-  return Array.from({ length: tileCount }, function createTileNote(_, order) {
-    const scaleIndex = Math.round(
-      (order * lastScaleIndex) / Math.max(tileCount - 1, 1),
-    );
-    const sound = clearScaleSounds[scaleIndex];
-    return (
-      sound && {
-        sound,
-        offsetMs: getClearWaveTileDelayMs(order) - firstTileDelayMs,
-      }
-    );
-  }).filter((layer) => layer !== undefined);
-}
 
 function playOperationSound(operation: SlidePuzzleOperation) {
   switch (operation.type) {
@@ -80,13 +52,19 @@ function playOperationSound(operation: SlidePuzzleOperation) {
 export function useSlidePuzzleSoundEffects(
   operation: SlidePuzzleOperation | null,
   progress: GameProgress,
-  tileCount: number,
 ) {
   usePrepareSoundEffects(slidePuzzleSounds);
   useOperationSound(operation, playOperationSound);
-  useClearSound(progress, function playClearSound() {
-    playLayeredSound(createClearedSoundLayers(tileCount), {
-      delayMs: getClearWaveTileDelayMs(0),
-    });
-  });
+  useClearSound(
+    progress,
+    function playClearSound() {
+      playSound(ringTracedSound, { delayMs: RING_TRACE_START_DELAY_MS });
+      playSound(ringClosedSound, { delayMs: RING_CLOSED_DELAY_MS });
+    },
+    {
+      playReducedMotionClearSound() {
+        playSound(ringClosedSound);
+      },
+    },
+  );
 }

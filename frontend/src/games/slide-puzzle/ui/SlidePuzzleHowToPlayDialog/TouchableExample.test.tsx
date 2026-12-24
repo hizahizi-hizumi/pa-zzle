@@ -23,12 +23,11 @@ import {
   tapOperationExample,
 } from "@/games/slide-puzzle/ui/SlidePuzzleHowToPlayDialog/figure-boards";
 import { TouchableExample } from "@/games/slide-puzzle/ui/SlidePuzzleHowToPlayDialog/TouchableExample";
-import { playLayeredSound, playSound } from "@/lib/audio/sound-effects";
+import { playSound } from "@/lib/audio/sound-effects";
 
 vi.mock("@/lib/audio/sound-effects", () => ({
   REPEATED_SOUND_VARIATION: {},
   defineSoundEffect: (url: string) => ({ url }),
-  playLayeredSound: vi.fn(),
   playSound: vi.fn(),
   prepareSoundEffects: vi.fn(),
 }));
@@ -54,7 +53,6 @@ afterEach(() => {
   cleanup();
   vi.useRealTimers();
   vi.mocked(playSound).mockClear();
-  vi.mocked(playLayeredSound).mockClear();
   Reflect.deleteProperty(Element.prototype, "animate");
 });
 
@@ -338,17 +336,18 @@ describe("TouchableExample", () => {
       );
     });
 
-    test("最後のタイルを押して完成させると、✓ 完成とし、本番のクリアの波と音を返すこと", () => {
+    test("最後のタイルを押して完成させると、✓ 完成とし、本番の円が閉じる動きと音を返すこと", () => {
       pressTile(lastTile);
 
       const figure = screen.queryByRole("figure", { name: "完成" });
+      const lastSoundUrl = playedSoundUrls().at(-1);
 
       expect(figure).not.toBeNull();
-      expect(animate).toHaveBeenCalledTimes(8);
-      expect(playLayeredSound).toHaveBeenCalledOnce();
+      expect(animate).toHaveBeenCalled();
+      expect(lastSoundUrl).toMatch(/ring-closed\.flac$/);
     });
 
-    test("クリアの波を返し終えると、手がかりを消し、また押せるようにすること", async () => {
+    test("円が閉じる動きを返し終えると、手がかりを消し、また押せるようにすること", async () => {
       pressTile(lastTile);
       await act(async () => {
         await vi.runAllTimersAsync();

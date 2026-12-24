@@ -22,12 +22,11 @@ import {
   startTutorial,
   type TutorialProgress,
 } from "@/games/tutorial";
-import { playLayeredSound, playSound } from "@/lib/audio/sound-effects";
+import { playSound } from "@/lib/audio/sound-effects";
 
 vi.mock("@/lib/audio/sound-effects", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/audio/sound-effects")>()),
   playSound: vi.fn(),
-  playLayeredSound: vi.fn(),
 }));
 
 type Progress = TutorialProgress<
@@ -88,7 +87,6 @@ const completedProgress = completeTutorial(
 afterEach(() => {
   cleanup();
   vi.mocked(playSound).mockClear();
-  vi.mocked(playLayeredSound).mockClear();
   vi.unstubAllGlobals();
   vi.useRealTimers();
 });
@@ -524,8 +522,9 @@ describe("SlidePuzzleTutorial", () => {
       const headline = queryShownText(completion.home.detail ?? "");
       const recap = rules.map((rule) => queryShownText(rule.label));
       const progress = getProgressValue();
+      const lastSoundName = getPlayedSoundNames().at(-1);
 
-      expect(playLayeredSound).toHaveBeenCalledOnce();
+      expect(lastSoundName).toBe("ring-closed.flac");
       expect(headline).not.toBeNull();
       expect(recap.every((item) => item !== null)).toBe(true);
       expect(progress).toBe("100");

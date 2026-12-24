@@ -14,12 +14,6 @@ import type {
 import type { SlidePuzzleTileDirection } from "@/games/slide-puzzle/puzzle/rules";
 import type { SlidePuzzleBoard as SlidePuzzleBoardState } from "@/games/slide-puzzle/puzzle/state";
 import { SlidePuzzleBoard } from "@/games/slide-puzzle/ui/board/SlidePuzzleBoard";
-import { WorldGround } from "@/games/slide-puzzle/ui/prototype/WorldGround";
-import { WorldSwitcher } from "@/games/slide-puzzle/ui/prototype/WorldSwitcher";
-import {
-  useSelectedWorld,
-  WorldContext,
-} from "@/games/slide-puzzle/ui/prototype/world";
 import { SlidePuzzleResultScreen } from "@/games/slide-puzzle/ui/result/SlidePuzzleResultScreen";
 import { SlidePuzzleGround } from "@/games/slide-puzzle/ui/SlidePuzzleGround";
 import { useSlidePuzzleSoundEffects } from "@/games/slide-puzzle/ui/use-slide-puzzle-sound-effects";
@@ -66,9 +60,8 @@ export function SlidePuzzlePlay({
   onOpenDiagnostics,
   renderSettingsDialog,
 }: SlidePuzzlePlayProps) {
-  const world = useSelectedWorld();
   const playAreaRef = useRef<HTMLElement>(null);
-  useSlidePuzzleSoundEffects(operation, progress, board.length - 1);
+  useSlidePuzzleSoundEffects(operation, progress);
 
   useEffect(() => {
     if (progress !== "playing") {
@@ -108,13 +101,7 @@ export function SlidePuzzlePlay({
       progress={progress}
       result={result}
       title={SLIDE_PUZZLE_DISPLAY_NAME}
-      background={
-        world === "current" ? (
-          <SlidePuzzleGround />
-        ) : (
-          <WorldGround key={world} world={world} />
-        )
-      }
+      background={<SlidePuzzleGround />}
       metrics={[
         { type: "count", label: "手数", count: moveCount },
         { type: "elapsed-time", elapsedMs },
@@ -140,20 +127,17 @@ export function SlidePuzzlePlay({
         />
       )}
     >
-      <main className="relative flex min-h-0 flex-1 items-center justify-center px-3 pt-2 pb-6 [container-type:size] sm:px-6 sm:pb-8">
+      <main className="flex min-h-0 flex-1 items-center justify-center px-3 pt-2 pb-6 [container-type:size] sm:px-6 sm:pb-8">
         <div className="relative aspect-square w-[min(100cqw,100cqh,40rem)]">
-          <WorldContext value={world}>
-            <SlidePuzzleBoard
-              board={board}
-              operation={operation}
-              interactionDisabled={progress !== "playing"}
-              clearing={progress === "clearing"}
-              onSlideTile={onSlideTile}
-              onClearAnimationComplete={onClearAnimationComplete}
-            />
-          </WorldContext>
+          <SlidePuzzleBoard
+            board={board}
+            operation={operation}
+            interactionDisabled={progress !== "playing"}
+            clearing={progress === "clearing"}
+            onSlideTile={onSlideTile}
+            onClearAnimationComplete={onClearAnimationComplete}
+          />
         </div>
-        <WorldSwitcher />
       </main>
     </GamePlayFrame>
   );

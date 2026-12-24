@@ -6,6 +6,7 @@ import {
   type SlidePuzzleTile,
 } from "@/games/slide-puzzle/puzzle/state";
 import { SlidePuzzleTileFace } from "@/games/slide-puzzle/ui/board/SlidePuzzleTileFace";
+import { SlidePuzzleTray } from "@/games/slide-puzzle/ui/board/SlidePuzzleTray";
 import { SlidePuzzleGround } from "@/games/slide-puzzle/ui/SlidePuzzleGround";
 import { cn } from "@/lib/utils";
 
@@ -24,28 +25,31 @@ export function HowToPlayFigure({ board, pressedTile }: HowToPlayFigureProps) {
   const boardSize = getSlidePuzzleBoardSize(board);
   return (
     <SlidePuzzleGround shape="figure-frame">
-      {/* 本番の盤面部品の角丸（1rem）は固定の長さで、小さく描くと角のタイルがトレイの角からはみ出すので、触れる例の盤面（最大 14rem で角丸 1rem）と同じ比にする。 */}
-      <span
-        className="@container block aspect-square rounded-[calc(100%/14)] bg-muted p-[1%]"
+      <div
+        className="aspect-square"
         style={{ width: "calc(min((100cqw - 5rem) / 2, 15rem) - 0.75rem)" }}
       >
-        <span className={cn("grid size-full", gridClassByBoardSize[boardSize])}>
-          {board.map((tile) => (
-            <span key={tile} className="p-[1cqw]">
-              {tile === SLIDE_PUZZLE_BLANK ? null : (
-                <SlidePuzzleTileFace tile={tile} boardSize={boardSize}>
-                  {tile === pressedTile ? (
-                    <span
-                      data-pressed-tile
-                      className="pointer-events-none absolute inset-0 rounded-[inherit] ring-2 ring-foreground ring-inset"
-                    />
-                  ) : null}
-                </SlidePuzzleTileFace>
-              )}
-            </span>
-          ))}
-        </span>
-      </span>
+        <SlidePuzzleTray>
+          <span
+            className={cn("grid size-full", gridClassByBoardSize[boardSize])}
+          >
+            {board.map((tile) => (
+              <span key={tile} className="p-[0.2cqw]">
+                {tile === SLIDE_PUZZLE_BLANK ? null : (
+                  <SlidePuzzleTileFace tile={tile} boardSize={boardSize}>
+                    {tile === pressedTile ? (
+                      <span
+                        data-pressed-tile
+                        className="pointer-events-none absolute inset-0 rounded-[inherit] ring-2 ring-foreground ring-inset"
+                      />
+                    ) : null}
+                  </SlidePuzzleTileFace>
+                )}
+              </span>
+            ))}
+          </span>
+        </SlidePuzzleTray>
+      </div>
     </SlidePuzzleGround>
   );
 }
