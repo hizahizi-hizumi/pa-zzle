@@ -11,6 +11,7 @@ import { lightUpCatalogEntry } from "@/app/game-integration/light-up/light-up-ca
 import { lineConnectCatalogEntry } from "@/app/game-integration/line-connect/line-connect-catalog-entry";
 import { loopPuzzleCatalogEntry } from "@/app/game-integration/loop-puzzle/loop-puzzle-catalog-entry";
 import { magicSquareCatalogEntry } from "@/app/game-integration/magic-square/magic-square-catalog-entry";
+import { make24CatalogEntry } from "@/app/game-integration/make-24/make-24-catalog-entry";
 import { minesweeperCatalogEntry } from "@/app/game-integration/minesweeper/minesweeper-catalog-entry";
 import { nanpureCatalogEntry } from "@/app/game-integration/nanpure/nanpure-catalog-entry";
 import { nurikabeCatalogEntry } from "@/app/game-integration/nurikabe/nurikabe-catalog-entry";
@@ -51,6 +52,7 @@ const allGames: readonly GameCatalogEntry[] = [
   loopPuzzleCatalogEntry,
   shikakuCatalogEntry,
   packingPuzzleCatalogEntry,
+  make24CatalogEntry,
 ];
 
 export const gameCatalog = allGames.filter(({ homePath }) =>
