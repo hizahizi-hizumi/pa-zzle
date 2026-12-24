@@ -1,0 +1,95 @@
+/* 真珠・糸の状態が変わったときに、姿を入れ替える速さ。 */
+.trial-state {
+  transition: opacity 220ms ease-out;
+}
+
+.trial-passage {
+  animation: trial-appear 180ms 60ms ease-out backwards;
+}
+
+.trial-grid-leaving {
+  animation: trial-appear 700ms 300ms ease-in-out reverse both;
+}
+
+@keyframes trial-appear {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trial-state {
+    transition: none;
+  }
+
+  .trial-passage {
+    animation: none;
+  }
+
+  .trial-grid-leaving {
+    animation: none;
+    opacity: 0;
+  }
+}
+
+.atelier-clasp-right {
+  --from: 0.55px;
+  animation: atelier-clasp 260ms 1300ms cubic-bezier(0.5, 0, 0.9, 0.6) backwards;
+}
+
+.atelier-clasp-left {
+  --from: -0.55px;
+  animation: atelier-clasp 260ms 1300ms cubic-bezier(0.5, 0, 0.9, 0.6) backwards;
+}
+
+@keyframes atelier-clasp {
+  from {
+    opacity: 0;
+    transform: translateX(var(--from));
+  }
+
+  30% {
+    opacity: 1;
+  }
+}
+
+.atelier-glint {
+  transform: scale(0);
+  animation: trial-glint 420ms ease-out both;
+}
+
+@keyframes trial-glint {
+  0% {
+    transform: scale(0) rotate(-30deg);
+  }
+
+  40% {
+    transform: scale(1);
+  }
+
+  100% {
+    transform: scale(0) rotate(30deg);
+  }
+}
+
+/* 完成の姿へ変わる動きの間は、糸の通り口を隠して、真珠を回しても向きが食い違わないようにする。 */
+[data-finale] [data-passage] {
+  animation: trial-appear 300ms 380ms reverse both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .atelier-clasp-right,
+  .atelier-clasp-left,
+  .atelier-glint,
+  [data-finale] [data-passage] {
+    animation: none;
+  }
+
+  [data-finale] [data-passage] {
+    opacity: 0;
+  }
+}

@@ -50,11 +50,15 @@ import {
   necklaceColorStyle,
   necklaceColors,
 } from "@/games/pearl-loop/ui/necklace-colors";
+import { TrialFigure } from "@/games/pearl-loop/ui/trial/TrialFigure";
+import type { TrialWorld } from "@/games/pearl-loop/ui/trial/trial-world";
 
 /** `clearing` は、盤面の輪を首飾りの形へ動かすクリア演出の途中。 */
 export type PearlLoopBoardStage = PearlLoopFigureStage | "clearing";
 
 type PearlLoopBoardProps = {
+  /** 試作の世界。渡さなければ、今の盤面を描く。 */
+  trialWorld?: TrialWorld | null;
   board: PearlLoopBoardState;
   edgeStates: PearlLoopEdgeStates;
   status: PearlLoopBoardStatus;
@@ -103,6 +107,7 @@ function toPercent(value: number, whole: number): string {
 }
 
 export function PearlLoopBoard({
+  trialWorld = null,
   board,
   edgeStates,
   status,
@@ -363,17 +368,31 @@ export function PearlLoopBoard({
       }}
       onKeyDown={handleKeyDown}
     >
-      <PearlLoopFigure
-        ref={figureRef}
-        board={board}
-        edgeStates={edgeStates}
-        status={status}
-        erasingEdges={erasingEdges}
-        stage={clearing ? "necklace" : stage}
-        animatesLooseThread={animatesLooseThread}
-        highlightedEdge={interactionDisabled ? null : hoveredEdge}
-        focusedCell={keyboardFocused && !clearing ? focusedCell : null}
-      />
+      {trialWorld === null ? (
+        <PearlLoopFigure
+          ref={figureRef}
+          board={board}
+          edgeStates={edgeStates}
+          status={status}
+          erasingEdges={erasingEdges}
+          stage={clearing ? "necklace" : stage}
+          animatesLooseThread={animatesLooseThread}
+          highlightedEdge={interactionDisabled ? null : hoveredEdge}
+          focusedCell={keyboardFocused && !clearing ? focusedCell : null}
+        />
+      ) : (
+        <TrialFigure
+          world={trialWorld}
+          board={board}
+          edgeStates={edgeStates}
+          status={status}
+          erasingEdges={erasingEdges}
+          clearing={stage !== "playing"}
+          highlightedEdge={interactionDisabled ? null : hoveredEdge}
+          focusedCell={keyboardFocused && !clearing ? focusedCell : null}
+          onClearAnimationComplete={onClearAnimationComplete}
+        />
+      )}
       <PearlLoopCellReadout
         board={board}
         edgeStates={edgeStates}
