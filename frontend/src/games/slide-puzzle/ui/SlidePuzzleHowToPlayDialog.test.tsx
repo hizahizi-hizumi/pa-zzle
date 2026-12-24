@@ -21,7 +21,6 @@ import { moveCountFlows } from "@/games/slide-puzzle/ui/SlidePuzzleHowToPlayDial
 vi.mock("@/lib/audio/sound-effects", () => ({
   REPEATED_SOUND_VARIATION: {},
   defineSoundEffect: (url: string) => ({ url }),
-  playLayeredSound: vi.fn(),
   playSound: vi.fn(),
   prepareSoundEffects: vi.fn(),
 }));

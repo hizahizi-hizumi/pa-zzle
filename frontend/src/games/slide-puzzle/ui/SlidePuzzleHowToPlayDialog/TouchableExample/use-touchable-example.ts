@@ -31,11 +31,7 @@ export function useTouchableExample(
   const operationIdRef = useRef(0);
   const reportChange = useReportHowToPlayExampleChange();
 
-  useSlidePuzzleSoundEffects(
-    operation,
-    clearing ? "clearing" : "playing",
-    state.board.length - 1,
-  );
+  useSlidePuzzleSoundEffects(operation, clearing ? "clearing" : "playing");
 
   function tap(cellIndex: number): void {
     const next = tapSlidePuzzleExampleTile(state, cellIndex);

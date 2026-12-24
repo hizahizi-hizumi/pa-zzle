@@ -61,7 +61,7 @@ export function SlidePuzzlePlay({
   renderSettingsDialog,
 }: SlidePuzzlePlayProps) {
   const playAreaRef = useRef<HTMLElement>(null);
-  useSlidePuzzleSoundEffects(operation, progress, board.length - 1);
+  useSlidePuzzleSoundEffects(operation, progress);
 
   useEffect(() => {
     if (progress !== "playing") {
