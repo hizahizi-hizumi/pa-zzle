@@ -1,26 +1,20 @@
 import type { FleetPuzzleDirection } from "@/games/fleet-puzzle/puzzle/board";
 import type { FleetPuzzleCellView } from "@/games/fleet-puzzle/puzzle/board-view";
-import type { FleetPuzzleReadShape } from "@/games/fleet-puzzle/puzzle/ships";
 
 /**
  * 1マス分の船の形。マスの中心を原点に、マス幅を 1 とする。
- * - `tip`: 舳先。左を向いた形を `rotation` だけ右回りに回す。
- * - `body`: 両隣へ続く胴。横に続く形を `rotation` だけ右回りに回す。
+ * `rotation` は、横の船の形を右回りに回す角度。縦の船は 90 度回すので、舳先はいつも左か上、艫は右か下になる。
+ * - `bow`: 舳先。
+ * - `stern`: 艫。
+ * - `body`: 両隣へ続く胴。
  * - `block`: 途中のマスだと分かっているが、縦か横か分からない胴。
- * - `round`: 1マスの船。
+ * - `gunboat`: 1マスの船。向きを持たせず、いつも同じ姿にする。
  * - `lump`: まだ形の決まらない船。隣の船のマスへは腕を伸ばしてつなぐ。
  */
 export type ShipPiece =
-  | { kind: "tip" | "body"; rotation: number }
-  | { kind: "block" | "round" }
+  | { kind: "bow" | "stern" | "body"; rotation: 0 | 90 }
+  | { kind: "block" | "gunboat" }
   | { kind: "lump"; armRotations: readonly number[] };
-
-const rotationByShape = {
-  left: 0,
-  top: 90,
-  right: 180,
-  bottom: 270,
-} as const satisfies Partial<Record<FleetPuzzleReadShape, number>>;
 
 const rotationByDirection = {
   left: 0,
@@ -41,8 +35,16 @@ export function getShipPiece({
   "shape" | "connectedSides"
 >): ShipPiece {
   switch (shape) {
+    case "left":
+      return { kind: "bow", rotation: 0 };
+    case "top":
+      return { kind: "bow", rotation: 90 };
+    case "right":
+      return { kind: "stern", rotation: 0 };
+    case "bottom":
+      return { kind: "stern", rotation: 90 };
     case "single":
-      return { kind: "round" };
+      return { kind: "gunboat" };
     case "middle": {
       const [side] = connectedSides;
       return side === undefined
@@ -54,21 +56,5 @@ export function getShipPiece({
         kind: "lump",
         armRotations: connectedSides.map((side) => rotationByDirection[side]),
       };
-    default:
-      return { kind: "tip", rotation: rotationByShape[shape] };
   }
 }
-
-export const HULL_HALF_WIDTH = 0.3;
-export const DECK_HALF_WIDTH = 0.17;
-/** 船体の舳先と艫が、端のマスの中心から届く所。 */
-export const HULL_END_REACH = 0.42;
-export const ROUND_HULL_RADIUS = 0.36;
-
-/** 隣のマスの船体との間に細い筋が見えないよう、続く側をマスの縁からわずかにはみ出させる。 */
-export const SEAM_REACH = 0.51;
-
-export const tipPaths = {
-  hull: `M${SEAM_REACH} -.3H.1C-.18 -.3 -.38 -.14 -${HULL_END_REACH} 0C-.38 .14 -.18 .3 .1 .3H${SEAM_REACH}Z`,
-  deck: `M${SEAM_REACH} -.17H.1C-.08 -.17 -.2 -.08 -.24 0C-.2 .08 -.08 .17 .1 .17H${SEAM_REACH}Z`,
-} as const;

@@ -38,6 +38,8 @@ export function FleetPuzzleViolationOutlines({
         data-violation-mark={ship.violation}
         transform={`translate(${x} ${y})`}
         className="fill-none stroke-(--sea-alert)"
+        // 尖った舳先の先で、縁がとなりのマスへ伸びないようにする。
+        strokeLinejoin="round"
         {...violationOutlines[ship.violation]}
       >
         <g className={violationAppearClassName}>

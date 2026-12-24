@@ -1,11 +1,12 @@
 import {
+  bowPaths,
   DECK_HALF_WIDTH,
+  gunboatPaths,
   HULL_HALF_WIDTH,
-  ROUND_HULL_RADIUS,
   SEAM_REACH,
-  type ShipPiece,
-  tipPaths,
-} from "@/games/fleet-puzzle/ui/board/ship-piece";
+  sternPaths,
+} from "@/games/fleet-puzzle/ui/board/ship-hull";
+import type { ShipPiece } from "@/games/fleet-puzzle/ui/board/ship-piece";
 
 type FleetPuzzleShipPieceShapeProps = {
   piece: ShipPiece;
@@ -22,8 +23,8 @@ export function FleetPuzzleShipPieceShape({
 }: FleetPuzzleShipPieceShapeProps) {
   const halfWidth = layer === "hull" ? HULL_HALF_WIDTH : DECK_HALF_WIDTH;
   switch (piece.kind) {
-    case "round":
-      return <circle r={layer === "hull" ? ROUND_HULL_RADIUS : 0.21} />;
+    case "gunboat":
+      return <path d={gunboatPaths[layer]} />;
     case "block":
       return (
         <rect
@@ -33,9 +34,13 @@ export function FleetPuzzleShipPieceShape({
           height={halfWidth * 2}
         />
       );
-    case "tip":
+    case "bow":
       return (
-        <path d={tipPaths[layer]} transform={`rotate(${piece.rotation})`} />
+        <path d={bowPaths[layer]} transform={`rotate(${piece.rotation})`} />
+      );
+    case "stern":
+      return (
+        <path d={sternPaths[layer]} transform={`rotate(${piece.rotation})`} />
       );
     case "body":
       return (

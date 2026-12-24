@@ -16,10 +16,8 @@ import {
 import { FleetPuzzleGivenLock } from "@/games/fleet-puzzle/ui/board/FleetPuzzleBoard/FleetPuzzleGivenLock";
 import { FleetPuzzleMist } from "@/games/fleet-puzzle/ui/board/FleetPuzzleBoard/FleetPuzzleMist";
 import { FleetPuzzleMistOpening } from "@/games/fleet-puzzle/ui/board/FleetPuzzleBoard/FleetPuzzleMistOpening";
-import {
-  FleetPuzzleShipReveal,
-  FleetPuzzleShipWave,
-} from "@/games/fleet-puzzle/ui/board/FleetPuzzleBoard/FleetPuzzleShipReveal";
+import { FleetPuzzleShipReveal } from "@/games/fleet-puzzle/ui/board/FleetPuzzleBoard/FleetPuzzleShipReveal";
+import { FleetPuzzleShipWave } from "@/games/fleet-puzzle/ui/board/FleetPuzzleBoard/FleetPuzzleShipWave";
 import { FleetPuzzleViolationMarks } from "@/games/fleet-puzzle/ui/board/FleetPuzzleBoard/FleetPuzzleViolationMarks";
 import { FleetPuzzleViolationOutlines } from "@/games/fleet-puzzle/ui/board/FleetPuzzleBoard/FleetPuzzleViolationOutlines";
 import { getShipWaveDelayMs } from "@/games/fleet-puzzle/ui/board/FleetPuzzleBoard/ship-reveal-motion";
