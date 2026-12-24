@@ -64,18 +64,13 @@ export function findKotobaAteDraftCursor(
 
 /**
  * 最後に置いた場所から次の場所までに飛び越えた、まだ通り過ぎていない、場所まで分かった文字の場所。
- * 何も置いていない間は、言葉を頭から打つローマ字だけが、始めに並ぶ文字を通り過ぎる。
  */
 function listPassableIndexes(
   draft: KotobaAteDraft,
   knownKana: KotobaAteSlots,
   source: KotobaAteKanaSource,
 ): number[] {
-  if (
-    source === "unlocatedKana" ||
-    draft.selection !== null ||
-    (source === "key" && draft.placedOrder.length === 0)
-  ) {
+  if (source === "unlocatedKana" || draft.selection !== null) {
     return [];
   }
   const start = getIndexAfterLastPlaced(draft);

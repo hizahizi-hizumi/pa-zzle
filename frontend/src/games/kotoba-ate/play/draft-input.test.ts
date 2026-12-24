@@ -87,12 +87,12 @@ describe("placeKotobaAteDraftInputKana", () => {
     (reason) => {
       const state = placeKotobaAteDraftInputKana(
         createRejectedState(reason),
-        "か",
+        "し",
         "key",
         operationId,
       );
 
-      expect(getDraft(state)).toBe("か");
+      expect(getDraft(state)).toBe("し");
       expect(state.operation).toEqual({
         id: operationId,
         type: "typed",

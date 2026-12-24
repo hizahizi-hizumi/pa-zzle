@@ -14,7 +14,7 @@ export type KotobaAteProblem = {
   openedIndex: number;
 };
 
-export const KOTOBA_ATE_GENERATOR_VERSION = "2";
+export const KOTOBA_ATE_GENERATOR_VERSION = "3";
 
 const SEED_SEPARATOR = "/";
 

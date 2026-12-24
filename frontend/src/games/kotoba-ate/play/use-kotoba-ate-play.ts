@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { KotobaAteDifficulty } from "@/games/kotoba-ate/difficulty";
-import { canReplaceKotobaAteDraft } from "@/games/kotoba-ate/play/draft-input";
+import {
+  canReplaceKotobaAteDraft,
+  everyWord,
+} from "@/games/kotoba-ate/play/draft-input";
 import {
   KOTOBA_ATE_FIRST_ROW_KANA,
   type KotobaAteOperation,
@@ -162,6 +165,7 @@ export function useKotobaAtePlay(
     play.operation,
     setPlay,
     readKotobaAteWordLength(problem.answer),
+    everyWord,
   );
 
   const replay = useCallback(() => {
