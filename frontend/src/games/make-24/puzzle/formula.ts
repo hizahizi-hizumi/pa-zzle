@@ -7,10 +7,15 @@ export type Make24FormulaToken =
   | { kind: "open" }
   | { kind: "close" };
 
-/** 書きかけの式。`caret` は、入力位置の左にある字の数。 */
+/**
+ * 書きかけの式。
+ * - `caret`: 入力位置の左にある字の数。
+ * - `awaitsClose`: 最後に「(」を入れたか「)」を消したので、閉じる所をまだ選んでいるか。
+ */
 export type Make24Formula = {
   tokens: readonly Make24FormulaToken[];
   caret: number;
+  awaitsClose?: boolean;
 };
 
 export type Make24FormulaEdit =
@@ -139,7 +144,11 @@ export function insertMake24FormulaToken(
   const { tokens, caret } = formula;
   return {
     status: "inserted",
-    formula: { tokens: tokens.toSpliced(caret, 0, token), caret: caret + 1 },
+    formula: {
+      tokens: tokens.toSpliced(caret, 0, token),
+      caret: caret + 1,
+      awaitsClose: token.kind === "open",
+    },
   };
 }
 
@@ -149,7 +158,11 @@ export function deleteMake24FormulaToken(
   const { tokens, caret } = formula;
   return caret === 0
     ? formula
-    : { tokens: tokens.toSpliced(caret - 1, 1), caret: caret - 1 };
+    : {
+        tokens: tokens.toSpliced(caret - 1, 1),
+        caret: caret - 1,
+        awaitsClose: tokens[caret - 1]?.kind === "close",
+      };
 }
 
 export function moveMake24FormulaCaret(

@@ -1,9 +1,11 @@
 import {
   deleteMake24FormulaToken,
+  editMake24Formula,
   emptyMake24Formula,
   insertMake24FormulaToken,
   MAX_MAKE_24_FORMULA_OPEN_COUNT,
   type Make24Formula,
+  type Make24FormulaEdit,
   type Make24FormulaToken,
   moveMake24FormulaCaret,
 } from "@/games/make-24/puzzle/formula";
@@ -132,6 +134,39 @@ describe("deleteMake24FormulaToken", () => {
     const formula = { tokens: [one], caret: 0 };
 
     expect(deleteMake24FormulaToken(formula)).toBe(formula);
+  });
+});
+
+describe("閉じる所を選んでいる途中の印", () => {
+  const unclosed = { tokens: [open, one, plus, eleven], caret: 4 };
+
+  test.each([
+    ["「(」を入れる", { type: "insert", token: open }, 0, true],
+    ["「)」を入れる", { type: "insert", token: close }, 2, false],
+    ["記号を替える", { type: "insert", token: times }, 3, false],
+    ["数を消す", { type: "delete" }, 4, false],
+    ["入力位置を動かす", { type: "move-caret", caret: 1 }, 4, true],
+  ] as const satisfies readonly (readonly [
+    string,
+    Make24FormulaEdit,
+    number,
+    boolean,
+  ])[])("%s と、付いている印を直すこと", (_, edit, caret, expected) => {
+    const edited = editMake24Formula(
+      { ...unclosed, caret, awaitsClose: true },
+      edit,
+    );
+
+    expect(edited.awaitsClose ?? false).toBe(expected);
+  });
+
+  test("「)」を消すと付けること", () => {
+    const edited = deleteMake24FormulaToken({
+      tokens: [open, one, close],
+      caret: 3,
+    });
+
+    expect(edited.awaitsClose).toBe(true);
   });
 });
 

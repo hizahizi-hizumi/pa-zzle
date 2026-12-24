@@ -79,7 +79,7 @@ export function FormulaPanel({
   const fieldRef = useRef<HTMLDivElement>(null);
   const shownOperationIdRef = useRef(operation?.id ?? null);
   const { tokens, caret } = formula;
-  const suppliedCloseCount = countMissingMake24FormulaCloses(tokens);
+  const suppliedCloseCount = countMissingMake24FormulaCloses(formula);
   const glyphs = listFormulaGlyphs(formula, suppliedCloseCount, pendingDigits);
   const missesTarget =
     !cleared &&

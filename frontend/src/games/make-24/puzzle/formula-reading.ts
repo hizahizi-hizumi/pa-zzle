@@ -6,6 +6,7 @@ import {
 import {
   countMake24FormulaTokens,
   listUsedMake24CardIndexes,
+  type Make24Formula,
   type Make24FormulaToken,
 } from "@/games/make-24/puzzle/formula";
 import type { Make24Operator } from "@/games/make-24/puzzle/operator";
@@ -82,15 +83,31 @@ function readMake24FormulaTokens(
   return position === tokens.length ? expression : null;
 }
 
-/** 4つの数がそろった式で、末尾に足せば形が整う閉じかっこの数。足しても整わない式では0。 */
-export function countMissingMake24FormulaCloses(
-  tokens: readonly Make24FormulaToken[],
-): number {
-  const missing =
+type WrittenFormula = Pick<Make24Formula, "tokens" | "awaitsClose">;
+
+function countUnclosedOpens(tokens: readonly Make24FormulaToken[]): number {
+  return (
     countMake24FormulaTokens(tokens, "open") -
-    countMake24FormulaTokens(tokens, "close");
-  return missing > 0 &&
+    countMake24FormulaTokens(tokens, "close")
+  );
+}
+
+/** 4つの数がそろい、閉じる所を選んでいる途中でもないか。 */
+function isReadyToRead({ tokens, awaitsClose }: WrittenFormula): boolean {
+  return (
     listUsedMake24CardIndexes(tokens).length === MAKE_24_CARD_COUNT &&
+    !(awaitsClose && countUnclosedOpens(tokens) > 0)
+  );
+}
+
+/** 読める式で、末尾に足せば形が整う閉じかっこの数。足しても整わない式では0。 */
+export function countMissingMake24FormulaCloses(
+  formula: WrittenFormula,
+): number {
+  const { tokens } = formula;
+  const missing = countUnclosedOpens(tokens);
+  return missing > 0 &&
+    isReadyToRead(formula) &&
     readMake24FormulaTokens(closeTokens(tokens, missing)) !== null
     ? missing
     : 0;
@@ -172,13 +189,14 @@ function findFlaw(tokens: readonly Make24FormulaToken[]): Make24FormulaFlaw {
 }
 
 export function evaluateMake24Formula(
-  tokens: readonly Make24FormulaToken[],
+  formula: WrittenFormula,
 ): Make24FormulaEvaluation {
-  if (listUsedMake24CardIndexes(tokens).length !== MAKE_24_CARD_COUNT) {
+  if (!isReadyToRead(formula)) {
     return { status: "incomplete" };
   }
+  const { tokens } = formula;
   const expression = readMake24FormulaTokens(
-    closeTokens(tokens, countMissingMake24FormulaCloses(tokens)),
+    closeTokens(tokens, countMissingMake24FormulaCloses(formula)),
   );
   if (expression === null) {
     return { status: "malformed", flaw: findFlaw(tokens) };

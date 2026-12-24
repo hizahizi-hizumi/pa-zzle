@@ -99,12 +99,21 @@ describe("useMake24Play", () => {
         [0, "("],
         [4, ")"],
         [6, "("],
+        [10, ")"],
       ] as const) {
         act(() => result.current.write({ type: "move-caret", caret }));
         write(result, symbol);
       }
 
       expect(result.current.progress).toBe("clearing");
+    });
+
+    test("「(」を足しただけでは、閉じる所を選ぶまで答え合わせをしないこと", () => {
+      act(() => result.current.write({ type: "move-caret", caret: 0 }));
+      write(result, "(");
+
+      expect(result.current.evaluation).toEqual({ status: "incomplete" });
+      expect(renderPlay().current.evaluation).toEqual({ status: "incomplete" });
     });
 
     test("1つ消すと、途中の式に戻ること", () => {

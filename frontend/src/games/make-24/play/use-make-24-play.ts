@@ -244,7 +244,7 @@ export function useMake24Play(
     result,
     formula: session.puzzleState,
     pendingDigits: getPendingMake24Digits(session.puzzleState, digitTyping),
-    evaluation: evaluateMake24Formula(session.puzzleState.tokens),
+    evaluation: evaluateMake24Formula(session.puzzleState),
     operation,
     canRestart: canRestartMake24Session(session),
     write,

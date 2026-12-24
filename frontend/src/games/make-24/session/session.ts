@@ -66,7 +66,7 @@ export function writeMake24SessionFormula(
     return session;
   }
 
-  const evaluation = evaluateMake24Formula(formula.tokens);
+  const evaluation = evaluateMake24Formula(formula);
   if (reachesTarget(evaluation)) {
     return {
       ...session,
@@ -77,7 +77,7 @@ export function writeMake24SessionFormula(
   }
   const startsMissing =
     missesTarget(evaluation) &&
-    !missesTarget(evaluateMake24Formula(session.puzzleState.tokens));
+    !missesTarget(evaluateMake24Formula(session.puzzleState));
   return {
     ...session,
     puzzleState: formula,
@@ -103,7 +103,7 @@ export function getMake24SessionResult(
   session: Make24Session,
 ): Make24SessionResult | null {
   const elapsedMs = getClearedSessionElapsedMs(session);
-  const evaluation = evaluateMake24Formula(session.puzzleState.tokens);
+  const evaluation = evaluateMake24Formula(session.puzzleState);
   if (elapsedMs === null || evaluation.status !== "valued") {
     return null;
   }

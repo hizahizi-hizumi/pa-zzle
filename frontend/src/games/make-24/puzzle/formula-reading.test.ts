@@ -6,6 +6,10 @@ import {
 import { parseMake24FormulaText } from "@/games/make-24/puzzle/formula-text.test-support";
 import { createMake24Rational } from "@/games/make-24/puzzle/rational";
 
+function write(text: string, awaitsClose = false) {
+  return { tokens: parseMake24FormulaText(text), awaitsClose };
+}
+
 describe("evaluateMake24Formula", () => {
   test.each([
     ["1+11×13−11", createMake24Rational(133)],
@@ -19,16 +23,14 @@ describe("evaluateMake24Formula", () => {
     ["(1+11)×(13−11", createMake24Rational(24)],
     ["13×(11−(10÷12", createMake24Rational(793, 6)],
   ])("%s を、優先順位とかっこのとおりに計算すること", (text, value) => {
-    expect(evaluateMake24Formula(parseMake24FormulaText(text))).toMatchObject({
+    expect(evaluateMake24Formula(write(text))).toMatchObject({
       status: "valued",
       value,
     });
   });
 
   test("補ったかっこを含めて、書いた順の式を返すこと", () => {
-    const evaluation = evaluateMake24Formula(
-      parseMake24FormulaText("((13−11)×(1+11"),
-    );
+    const evaluation = evaluateMake24Formula(write("((13−11)×(1+11"));
 
     expect(
       "expression" in evaluation &&
@@ -37,7 +39,7 @@ describe("evaluateMake24Formula", () => {
   });
 
   test.each(["1÷(3−3)+2", "4÷0+1+2"])("%s は、0で割る式とすること", (text) => {
-    expect(evaluateMake24Formula(parseMake24FormulaText(text))).toMatchObject({
+    expect(evaluateMake24Formula(write(text))).toMatchObject({
       status: "division-by-zero",
     });
   });
@@ -47,7 +49,7 @@ describe("evaluateMake24Formula", () => {
     ["数が残っている式", "1+11×2"],
     ["数が残っていて形も整わない式", "1+11)×"],
   ])("%s は、途中とすること", (_, text) => {
-    expect(evaluateMake24Formula(parseMake24FormulaText(text))).toEqual({
+    expect(evaluateMake24Formula(write(text))).toEqual({
       status: "incomplete",
     });
   });
@@ -67,12 +69,27 @@ describe("evaluateMake24Formula", () => {
     (text, reason, tokenIndexes) => {
       const tokens = parseMake24FormulaText(text);
 
-      expect(evaluateMake24Formula(tokens)).toEqual({
+      expect(evaluateMake24Formula({ tokens })).toEqual({
         status: "malformed",
         flaw: { reason, tokenIndexes },
       });
     },
   );
+});
+
+describe("閉じる所を選んでいる途中の場合", () => {
+  test("4つの数がそろっていても、答え合わせをせず、閉じかっこも補わないこと", () => {
+    const formula = write("1×(2+11×2", true);
+
+    expect(evaluateMake24Formula(formula)).toEqual({ status: "incomplete" });
+    expect(countMissingMake24FormulaCloses(formula)).toBe(0);
+  });
+
+  test("開いたかっこが全部閉じている式は、計算すること", () => {
+    const formula = write("(1+11)×(13−11)", true);
+
+    expect(evaluateMake24Formula(formula).status).toBe("valued");
+  });
 });
 
 describe("countMissingMake24FormulaCloses", () => {
@@ -83,8 +100,6 @@ describe("countMissingMake24FormulaCloses", () => {
     ["(1+11×13", 0],
     ["(1+11×13−11−", 0],
   ])("%s の末尾に足りない閉じかっこを %d 個とすること", (text, count) => {
-    expect(countMissingMake24FormulaCloses(parseMake24FormulaText(text))).toBe(
-      count,
-    );
+    expect(countMissingMake24FormulaCloses(write(text))).toBe(count);
   });
 });

@@ -33,11 +33,7 @@ const insertableTokens: readonly Make24FormulaToken[] = [
 
 function getCapacity(formula: Make24Formula): number {
   return getFormulaRowCapacityEm(
-    listFormulaGlyphs(
-      formula,
-      countMissingMake24FormulaCloses(formula.tokens),
-      null,
-    ),
+    listFormulaGlyphs(formula, countMissingMake24FormulaCloses(formula), null),
   );
 }
 
