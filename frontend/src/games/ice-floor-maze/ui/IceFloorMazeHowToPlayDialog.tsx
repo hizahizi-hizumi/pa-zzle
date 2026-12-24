@@ -13,7 +13,7 @@ import { HowToPlayScoreRow } from "@/components/HowToPlayScoreRow";
 import { HowToPlaySection } from "@/components/HowToPlaySection";
 import { playMenuOperationItems } from "@/components/play-menu-operations";
 import { UndoButton } from "@/components/UndoButton";
-import pictogramSvg from "@/games/ice-floor-maze/assets/pictogram-showcase.svg?raw";
+import pictogramSvg from "@/games/ice-floor-maze/assets/pictogram.svg?raw";
 import { ICE_FLOOR_MAZE_DISPLAY_NAME } from "@/games/ice-floor-maze/display-name";
 import {
   ICE_FLOOR_MAZE_EFFICIENCY_SLACK_MOVES,

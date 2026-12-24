@@ -254,6 +254,18 @@
     inset 0 0 0 1px rgb(20 28 35 / 0.5),
     inset 2px 3px 5px rgb(25 34 42 / 0.2),
     1px 2px 2px rgb(25 34 42 / 0.3), 5px 9px 18px rgb(25 34 42 / 0.24);
+  /* ゲームピクトグラム。濃い板の上で見せる色なので、画面の配色では変えない。 */
+  --pictogram-silver: #dfe4e8;
+  --pictogram-silver-dim: #8d99a4;
+  --pictogram-plate: var(--frame-rail-face);
+  --pictogram-red: oklch(0.6 0.215 25);
+  --pictogram-orange: oklch(0.7 0.19 47);
+  --pictogram-gold: oklch(0.79 0.165 80);
+  --pictogram-green: oklch(0.65 0.175 149);
+  --pictogram-teal: oklch(0.7 0.125 187);
+  --pictogram-blue: oklch(0.62 0.18 251);
+  --pictogram-violet: oklch(0.59 0.2 298);
+  --pictogram-pink: oklch(0.63 0.215 356);
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);

@@ -24,8 +24,6 @@ const games = [
   {
     name: "ウォーターソート",
     pictogramSvg: '<svg viewBox="0 0 120 120" data-game="water-sort" />',
-    pictogramShowcaseSvg:
-      '<svg viewBox="0 0 120 120" data-game="water-showcase" />',
     to: "/puzzles/water-sort",
   },
   {

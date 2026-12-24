@@ -30,8 +30,7 @@ export function GameNameplate({
       data-inset={inset}
       data-screen-shared={isCarriedBetweenScreens ? "nameplate" : undefined}
     >
-      {/* ピクトグラムは濃い地に載るので、画面の配色によらず濃い地用の色で描かせる。 */}
-      <span className="game-nameplate__pictogram dark">
+      <span className="game-nameplate__pictogram">
         <GamePictogram svg={pictogramSvg} />
       </span>
       {size === "heading" ? (

@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="ループパズル">
-  <rect x="18" y="18" width="84" height="84" rx="4" fill="none" stroke="var(--game-pictogram-strong)" stroke-width="4"/>
-  <path d="M31 31L89 31L89 60L60 60L60 89L31 89Z" fill="var(--game-pictogram-soft)"/>
-  <g fill="var(--game-pictogram-soft)"><circle cx="89" cy="89" r="3.5"/></g>
-  <path d="M31 31L89 31L89 60L60 60L60 89L31 89Z" fill="none" stroke="var(--game-pictogram-strong)" stroke-width="4" stroke-linejoin="round"/>
-  <g fill="var(--game-pictogram-strong)"><circle cx="31" cy="31" r="4.5"/><circle cx="31" cy="60" r="4.5"/><circle cx="31" cy="89" r="4.5"/><circle cx="60" cy="31" r="4.5"/><circle cx="60" cy="60" r="4.5"/><circle cx="60" cy="89" r="4.5"/><circle cx="89" cy="31" r="4.5"/><circle cx="89" cy="60" r="4.5"/></g>
-  <path d="M71.25 70Q72.25 67 75.5 67Q80.75 67.6 79.15 74.5L71.05 84H80.35" fill="none" stroke="var(--game-pictogram-strong)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <path data-tone="green" d="M19 81V19H81V81" fill="none" stroke-width="10" stroke-linecap="butt" stroke-linejoin="round"/>
+  <circle data-tone="silver" cx="19" cy="19" r="10"/>
+  <circle data-tone="silver" cx="81" cy="19" r="10"/>
+  <circle data-tone="silver" cx="19" cy="81" r="10"/>
+  <circle data-tone="silver" cx="81" cy="81" r="10"/>
+  <path data-tone="silver" d="M49.16 75Q45.82 75 42.63 74.27Q39.44 73.53 36.04 71.91L38.32 65.12Q41.01 66.44 43.69 67.1Q46.38 67.75 48.71 67.75Q51.85 67.75 53.5 66.64Q55.14 65.53 55.14 63.4Q55.14 61.07 52.81 60.13Q50.48 59.19 44.71 59.19H42.58V52.2H44.71Q49.67 52.2 52.23 51.01Q54.79 49.82 54.79 47.59Q54.79 45.87 53.32 45.06Q51.85 44.25 48.86 44.25Q47.34 44.25 45.92 44.47Q44.5 44.7 42.81 45.26Q41.11 45.82 38.73 46.83L36.8 40.04Q39.33 38.93 41.39 38.24Q43.44 37.56 45.47 37.28Q47.49 37 49.77 37Q56.56 37 59.98 39.28Q63.4 41.56 63.4 45.97Q63.4 49.36 61.45 51.67Q59.5 53.97 55.75 55.14V55.24Q59.75 55.7 61.86 57.93Q63.96 60.15 63.96 63.9Q63.96 69.12 60.03 72.06Q56.11 75 49.16 75Z" data-finish="flat"/>
 </svg>

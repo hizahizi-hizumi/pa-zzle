@@ -103,8 +103,6 @@ export type GameHomeScreenProps = {
   gameId: string;
   gameTitle: string;
   pictogramSvg: string;
-
-  pictogramShowcaseSvg?: string;
   zukan: GameZukan;
   changes: ZukanChanges;
 
@@ -318,7 +316,6 @@ export function GameHomeScreen({
   gameId,
   gameTitle,
   pictogramSvg,
-  pictogramShowcaseSvg,
   zukan,
   changes,
   initialSelectedProblemId,
@@ -817,7 +814,6 @@ export function GameHomeScreen({
             gameId={gameId}
             gameTitle={gameTitle}
             pictogramSvg={pictogramSvg}
-            pictogramShowcaseSvg={pictogramShowcaseSvg}
             shownSolvedCount={shownSolvedCount}
             problemCount={zukan.problemCount}
             titleRef={titleRef}

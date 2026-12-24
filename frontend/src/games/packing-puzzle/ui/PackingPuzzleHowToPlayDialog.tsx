@@ -11,7 +11,7 @@ import { HowToPlayRule } from "@/components/HowToPlayRule";
 import { HowToPlayScoreRow } from "@/components/HowToPlayScoreRow";
 import { HowToPlaySection } from "@/components/HowToPlaySection";
 import { playMenuOperationItems } from "@/components/play-menu-operations";
-import pictogramSvg from "@/games/packing-puzzle/assets/pictogram-showcase.svg?raw";
+import pictogramSvg from "@/games/packing-puzzle/assets/pictogram.svg?raw";
 import { PACKING_PUZZLE_DISPLAY_NAME } from "@/games/packing-puzzle/display-name";
 import {
   PACKING_PUZZLE_SCORE_MAXIMUMS,

@@ -10,7 +10,7 @@ import { HowToPlayScoreRow } from "@/components/HowToPlayScoreRow";
 import { HowToPlaySection } from "@/components/HowToPlaySection";
 import { playMenuOperationItems } from "@/components/play-menu-operations";
 import { UndoButton } from "@/components/UndoButton";
-import pictogramSvg from "@/games/magic-square/assets/pictogram-showcase.svg?raw";
+import pictogramSvg from "@/games/magic-square/assets/pictogram.svg?raw";
 import { MAGIC_SQUARE_DISPLAY_NAME } from "@/games/magic-square/display-name";
 import { magicSquareBoardSizes } from "@/games/magic-square/problem/problem";
 import {

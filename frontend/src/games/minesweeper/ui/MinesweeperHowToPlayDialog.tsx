@@ -9,7 +9,7 @@ import { HowToPlayScoreRow } from "@/components/HowToPlayScoreRow";
 import { HowToPlaySection } from "@/components/HowToPlaySection";
 import { howToPlayAvailabilityClassNames } from "@/components/how-to-play-availability";
 import { playMenuOperationItems } from "@/components/play-menu-operations";
-import pictogramSvg from "@/games/minesweeper/assets/pictogram-showcase.svg?raw";
+import pictogramSvg from "@/games/minesweeper/assets/pictogram.svg?raw";
 import { MINESWEEPER_DISPLAY_NAME } from "@/games/minesweeper/display-name";
 import {
   MINESWEEPER_MISTAKE_PENALTY,

@@ -1,10 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="箱入り娘">
-  <path fill="none" stroke="var(--game-pictogram-strong)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M41 107H22V13H98V107H79"/>
-  <rect x="25.5" y="16.5" width="15" height="33" rx="2.5" fill="var(--game-pictogram-soft)"/>
-  <rect x="43.5" y="16.5" width="33" height="15" rx="2.5" fill="var(--game-pictogram-soft)"/>
-  <rect x="79.5" y="16.5" width="15" height="33" rx="2.5" fill="var(--game-pictogram-soft)"/>
-  <rect x="25.5" y="52.5" width="15" height="15" rx="2.5" fill="var(--game-pictogram-soft)"/>
-  <rect x="43.5" y="34.5" width="15" height="15" rx="2.5" fill="var(--game-pictogram-soft)"/>
-  <rect x="79.5" y="52.5" width="15" height="15" rx="2.5" fill="var(--game-pictogram-soft)"/>
-  <rect x="43.5" y="78.5" width="33" height="33" rx="3.5" fill="var(--game-pictogram-strong)"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <rect data-tone="silver" x="9" y="9" width="82" height="82" rx="7"/>
+  <rect data-tone="red" x="16.5" y="16.5" width="67" height="67" rx="3" data-finish="flat"/>
+  <path data-tone="silver" d="M38.51 70.98Q37.48 68.52 36.44 66.4Q35.62 67.6 34.75 68.69Q31.64 72.62 27.44 76L23.51 69.29Q26.73 66.61 29.13 63.67Q30.82 61.54 32.18 59.14Q31.42 57.99 30.55 56.96Q29.84 58.98 29.07 60.78L23.67 54.56Q24.93 50.68 25.91 46.43Q26.56 43.53 27.11 40.15H23.73V33.06H28.04Q28.42 29.35 28.75 25.04L36.17 25.31Q35.9 29.35 35.51 33.06H43.97V36.6Q43.97 43.7 42.99 49.48Q42.12 54.5 40.48 58.7Q42.39 61.87 44.24 65.8L42.55 67.32Q43.48 67.22 44.46 67.11V28.15H54.61V24H63.07V28.15H73.54V54.5L75.67 56.63Q73.22 59.85 70.54 62.74Q70 63.29 69.51 63.89Q72.4 66.4 76.49 68.47L72.94 75.07Q68.31 73.22 64.38 69.56Q61.87 67.32 59.9 64.6L60.45 71.36Q55.59 72.56 50.55 73.38Q45.5 74.2 40.92 74.64L40.48 69.18ZM52.92 65.85Q56.41 65.25 59.85 64.49Q58.7 62.85 57.67 60.99Q56.03 57.99 54.99 54.72H52.92ZM64.81 48.06V44.41H52.92V48.06ZM64.81 38.57V35.02H52.92V38.57ZM35.24 51.45Q35.51 50.52 35.73 49.54Q36.6 45.33 36.93 40.15H34.59Q34.15 42.99 33.6 45.61Q33.28 47.35 32.89 48.94Q34.09 50.14 35.24 51.45ZM62.96 54.72Q63.5 56.08 64.16 57.28Q64.6 58.16 65.14 58.92Q65.58 58.48 65.96 58.05Q67.43 56.41 68.85 54.72Z" data-finish="flat"/>
 </svg>

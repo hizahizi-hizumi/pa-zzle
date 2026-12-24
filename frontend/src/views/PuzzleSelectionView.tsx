@@ -14,17 +14,10 @@ import { GameSelectionGallery } from "@/views/PuzzleSelectionView/GameSelectionG
 import { useGameSheetPreviews } from "@/views/PuzzleSelectionView/game-sheet-previews";
 
 const games = gameCatalog.map(
-  ({
+  ({ id, name, pictogramSvg, homePath }: GameCatalogEntry) => ({
     id,
     name,
     pictogramSvg,
-    pictogramShowcaseSvg,
-    homePath,
-  }: GameCatalogEntry) => ({
-    id,
-    name,
-    pictogramSvg,
-    pictogramShowcaseSvg,
     to: homePath,
   }),
 );

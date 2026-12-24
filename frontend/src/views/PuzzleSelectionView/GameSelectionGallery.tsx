@@ -16,7 +16,6 @@ type GameSelectionGalleryProps = {
   games: readonly {
     name: string;
     pictogramSvg: string;
-    pictogramShowcaseSvg?: string;
     sheetPreview?: GameSelectionSheetPreview;
     to: Path;
   }[];

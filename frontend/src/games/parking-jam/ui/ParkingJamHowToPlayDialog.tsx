@@ -13,7 +13,7 @@ import { HowToPlayScoreRow } from "@/components/HowToPlayScoreRow";
 import { HowToPlaySection } from "@/components/HowToPlaySection";
 import { playMenuOperationItems } from "@/components/play-menu-operations";
 import { UndoButton } from "@/components/UndoButton";
-import pictogramSvg from "@/games/parking-jam/assets/pictogram-showcase.svg?raw";
+import pictogramSvg from "@/games/parking-jam/assets/pictogram.svg?raw";
 import { PARKING_JAM_DISPLAY_NAME } from "@/games/parking-jam/display-name";
 import {
   PARKING_JAM_ACCURACY_ZERO_FAILED_MOVE_COUNT,

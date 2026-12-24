@@ -14,7 +14,7 @@ import { HowToPlaySection } from "@/components/HowToPlaySection";
 import { howToPlayAvailabilityClassNames } from "@/components/how-to-play-availability";
 import { playMenuOperationItems } from "@/components/play-menu-operations";
 import { UndoButton } from "@/components/UndoButton";
-import pictogramSvg from "@/games/nurikabe/assets/pictogram-showcase.svg?raw";
+import pictogramSvg from "@/games/nurikabe/assets/pictogram.svg?raw";
 import { NURIKABE_DISPLAY_NAME } from "@/games/nurikabe/display-name";
 import {
   NURIKABE_SCORE_MAXIMUMS,

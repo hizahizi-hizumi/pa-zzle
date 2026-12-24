@@ -6,7 +6,6 @@ import {
 import { RecordedLoopPuzzleResult } from "@/app/game-integration/loop-puzzle/RecordedLoopPuzzleResult";
 import { parseDifficultyLevel } from "@/games/difficulty";
 import pictogramSvg from "@/games/loop-puzzle/assets/pictogram.svg?raw";
-import pictogramShowcaseSvg from "@/games/loop-puzzle/assets/pictogram-showcase.svg?raw";
 import { LOOP_PUZZLE_DISPLAY_NAME } from "@/games/loop-puzzle/display-name";
 import {
   isLoopPuzzlePlayRecord,
@@ -29,7 +28,6 @@ export const loopPuzzleCatalogEntry = {
   id: loopPuzzlePlayRecordDefinition.gameId,
   name: LOOP_PUZZLE_DISPLAY_NAME,
   pictogramSvg,
-  pictogramShowcaseSvg,
   homePath: "/puzzles/loop-puzzle",
   playPath: "/puzzles/loop-puzzle/play/:problemId",
   playRecordDisplay: loopPuzzlePlayRecordDisplay,

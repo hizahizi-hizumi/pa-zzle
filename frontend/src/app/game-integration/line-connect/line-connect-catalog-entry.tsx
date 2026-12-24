@@ -6,7 +6,6 @@ import {
 import { RecordedLineConnectResult } from "@/app/game-integration/line-connect/RecordedLineConnectResult";
 import { parseDifficultyLevel } from "@/games/difficulty";
 import pictogramSvg from "@/games/line-connect/assets/pictogram.svg?raw";
-import pictogramShowcaseSvg from "@/games/line-connect/assets/pictogram-showcase.svg?raw";
 import { LINE_CONNECT_DISPLAY_NAME } from "@/games/line-connect/display-name";
 import {
   isLineConnectPlayRecord,
@@ -29,7 +28,6 @@ export const lineConnectCatalogEntry = {
   id: lineConnectPlayRecordDefinition.gameId,
   name: LINE_CONNECT_DISPLAY_NAME,
   pictogramSvg,
-  pictogramShowcaseSvg,
   homePath: "/puzzles/line-connect",
   playPath: "/puzzles/line-connect/play/:problemId",
   playRecordDisplay: lineConnectPlayRecordDisplay,

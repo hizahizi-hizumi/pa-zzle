@@ -1,20 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="パーキングジャム">
-  <path d="M16 70.5V16H104V40M104 80V104H49.5"
-        fill="none" stroke="var(--game-pictogram-strong)" stroke-width="4"
-        stroke-linecap="round" stroke-linejoin="round"/>
-
-  <g fill="none" stroke="var(--game-pictogram-strong)" stroke-width="4" stroke-linejoin="round">
-    <rect x="24" y="24" width="20" height="44" rx="4"/>
-    <path d="M28 56H40" stroke-linecap="round"/>
-  </g>
-
-  <g fill="var(--game-pictogram-soft)" stroke="var(--game-pictogram-strong)" stroke-width="4" stroke-linejoin="round">
-    <rect x="56" y="48" width="36" height="20" rx="4"/>
-    <path d="M80 52V64" fill="none" stroke-linecap="round"/>
-  </g>
-
-  <g fill="none" stroke="var(--game-pictogram-strong)" stroke-width="4" stroke-linejoin="round">
-    <rect x="24" y="76" width="72" height="20" rx="4"/>
-    <path d="M36 80V92" stroke-linecap="round"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <path data-tone="silver" d="M10 40Q10 24 28 24Q46 24 46 40V76Q46 90 28 90Q10 90 10 76Z"/>
+  <path data-tone="plate" d="M16 48Q28 40 40 48L37.5 57Q28 53 18.5 57Z"/>
+  <path data-tone="plate" d="M18 73Q28 76 38 73L40 80Q28 85 16 80Z"/>
+  <path data-tone="orange" d="M54 26Q54 10 72 10Q90 10 90 26V62Q90 76 72 76Q54 76 54 62Z"/>
+  <path data-tone="plate" d="M60 34Q72 26 84 34L81.5 43Q72 39 62.5 43Z"/>
+  <path data-tone="plate" d="M62 59Q72 62 82 59L84 66Q72 71 60 66Z"/>
 </svg>

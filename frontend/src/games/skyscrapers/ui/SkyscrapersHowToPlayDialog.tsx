@@ -17,7 +17,7 @@ import {
   PLAY_OPERATION_LABELS,
   SCORE_ITEM_LABELS,
 } from "@/games/play-vocabulary";
-import pictogramSvg from "@/games/skyscrapers/assets/pictogram-showcase.svg?raw";
+import pictogramSvg from "@/games/skyscrapers/assets/pictogram.svg?raw";
 import { SKYSCRAPERS_DISPLAY_NAME } from "@/games/skyscrapers/display-name";
 import { skyscrapersBoardSizes } from "@/games/skyscrapers/problem/problem";
 import {

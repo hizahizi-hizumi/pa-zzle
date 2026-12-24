@@ -20,7 +20,6 @@ type GameSelectionCarouselProps = {
   games: readonly {
     name: string;
     pictogramSvg: string;
-    pictogramShowcaseSvg?: string;
     sheetPreview?: GameSelectionSheetPreview;
     to: Path;
   }[];
@@ -479,7 +478,6 @@ export function GameSelectionCarousel({
                 key={`${lap}-${game.to}`}
                 name={game.name}
                 pictogramSvg={game.pictogramSvg}
-                pictogramShowcaseSvg={game.pictogramShowcaseSvg}
                 to={game.to}
                 physicalIndex={physicalIndex}
                 position={index + 1}

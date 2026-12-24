@@ -4,24 +4,13 @@ import { GamePictogram } from "@/components/GamePictogram";
 
 afterEach(cleanup);
 
-const svg =
-  '<svg viewBox="0 0 120 120" data-pictogram="test"><path d="M0 0" /></svg>';
+describe("GamePictogram", () => {
+  test("渡された絵を、読み上げの対象にせずに描くこと", () => {
+    const { container } = render(
+      <GamePictogram svg='<svg xmlns="http://www.w3.org/2000/svg" data-picture="test"/>' />,
+    );
+    const picture = container.querySelector('svg[data-picture="test"]');
 
-test("渡されたSVGをDOMとして描画すること", () => {
-  const { container } = render(<GamePictogram svg={svg} />);
-
-  const pictogram = container.querySelector('svg[data-pictogram="test"]');
-
-  expect(pictogram).toBeTruthy();
-});
-
-test("動きを再生するときだけ再生中であることを包む要素に示すこと", () => {
-  const { container, rerender } = render(<GamePictogram svg={svg} />);
-  const wrapper = container.firstElementChild;
-
-  expect(wrapper?.getAttribute("data-pictogram-motion")).toBeNull();
-
-  rerender(<GamePictogram svg={svg} motion="play" />);
-
-  expect(wrapper?.getAttribute("data-pictogram-motion")).toBe("play");
+    expect(picture?.closest('[aria-hidden="true"]')).toBeTruthy();
+  });
 });

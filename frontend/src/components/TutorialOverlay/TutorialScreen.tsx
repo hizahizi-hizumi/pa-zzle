@@ -12,7 +12,7 @@ import {
   useState,
 } from "react";
 
-import { GamePictogram } from "@/components/GamePictogram";
+import { GamePictogramPlate } from "@/components/GamePictogramPlate";
 import { TutorialFocusScrim } from "@/components/TutorialOverlay/TutorialFocusScrim";
 import { TUTORIAL_SPOTLIGHT_ATTRIBUTE } from "@/components/TutorialSpotlight";
 import { Button } from "@/components/ui/button";
@@ -521,7 +521,7 @@ export function TutorialScreen({
             ref={pictogramRef}
             className={cn("size-8 shrink-0", headerNameHidden && "opacity-0")}
           >
-            <GamePictogram svg={pictogramSvg} />
+            <GamePictogramPlate svg={pictogramSvg} />
           </span>
           <DialogTitle
             ref={titleRef}
@@ -641,7 +641,7 @@ export function TutorialScreen({
               )}
             >
               <span ref={introPictogramRef} className="size-8 shrink-0">
-                <GamePictogram svg={pictogramSvg} />
+                <GamePictogramPlate svg={pictogramSvg} />
               </span>
               <span ref={introTitleRef} className="text-play-context">
                 {title}
