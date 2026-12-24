@@ -11,7 +11,6 @@ import {
   getNextTentsPlacement,
   type TentsCycleDirection,
 } from "@/games/tents/puzzle/transitions";
-import { getTentsClearStepCount } from "@/games/tents/ui/board/clear/clear-steps";
 import {
   isSameTentsExampleState,
   placeTentsExampleCell,
@@ -24,7 +23,7 @@ export type TentsTouchableExample = {
   state: TentsFigureState;
   operation: TentsOperation | null;
   progress: GameProgress;
-  clearStepCount: number;
+  clearTentCount: number;
   completeClearAnimation: () => void;
   cycle: (cellIndex: number, direction: TentsCycleDirection) => void;
   place: (cellIndex: number, placement: TentsPlacement) => void;
@@ -49,9 +48,9 @@ export function useTouchableExample(
   const reportChange = useReportHowToPlayExampleChange();
 
   const [progress, setProgress] = useState<GameProgress>("playing");
-  const clearStepCount = getTentsClearStepCount(
-    state.board.squares.filter((square) => square === "tree").length,
-  );
+  const clearTentCount = state.board.squares.filter(
+    (square) => square === "tree",
+  ).length;
 
   // 例の目的の手を終えても、クリアの音は鳴らさない（GAME-007）。
   useTentsSoundEffects(operation, "playing", 0);
@@ -85,7 +84,7 @@ export function useTouchableExample(
     state,
     operation,
     progress,
-    clearStepCount,
+    clearTentCount,
     completeClearAnimation,
     cycle(cellIndex, direction) {
       place(

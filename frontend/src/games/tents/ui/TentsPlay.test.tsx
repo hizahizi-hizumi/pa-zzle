@@ -1,4 +1,5 @@
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -14,7 +15,18 @@ import {
 } from "@/games/tents/play/use-tents-play";
 import { parseTentsSolvedLayout } from "@/games/tents/puzzle/board";
 import { createTentsBoardView } from "@/games/tents/session/session";
+import { getSkippedDuskDurationMs } from "@/games/tents/ui/board/clear/clear-timing";
+import { _private } from "@/games/tents/ui/board/clear/TentsClearAnimation";
 import { TentsPlay } from "@/games/tents/ui/TentsPlay";
+import { playSound, type SoundEffect } from "@/lib/audio/sound-effects";
+
+vi.mock("@/lib/audio/sound-effects", () => ({
+  REPEATED_SOUND_VARIATION: {},
+  defineSoundEffect: (url: string) => ({ url }),
+  playLayeredSound: vi.fn(),
+  playSound: vi.fn(),
+  prepareSoundEffects: vi.fn(),
+}));
 
 const { board, solution } = parseTentsSolvedLayout(["TA.", "...", "AT."]);
 const boardView = createTentsBoardView(board, solution);
@@ -37,6 +49,11 @@ const result = createTentsResult(
 );
 
 afterEach(cleanup);
+
+function getLastPlayedSound(): string | undefined {
+  return (vi.mocked(playSound).mock.lastCall?.[0] as SoundEffect | undefined)
+    ?.url;
+}
 
 function isBoardCompleted(): boolean {
   return screen
@@ -62,12 +79,11 @@ describe("TentsPlay", () => {
     onOpenHowToPlay: vi.fn(),
   };
 
-  function renderPlay(
+  function createPlayElement(
     progress: GameProgress,
     playResult: TentsResult | null = null,
   ) {
-    // 結果画面はブランドの帯からホームへ戻るリンクを持つので、ルーターの中で描く。
-    render(
+    return (
       <TentsPlay
         difficulty="1"
         board={boardView}
@@ -80,9 +96,18 @@ describe("TentsPlay", () => {
         result={playResult}
         recordFeedback={{ kind: "none" }}
         {...callbacks}
-      />,
-      { wrapper: MemoryRouter },
+      />
     );
+  }
+
+  function renderPlay(
+    progress: GameProgress,
+    playResult: TentsResult | null = null,
+  ) {
+    // 結果画面はブランドの帯からホームへ戻るリンクを持つので、ルーターの中で描く。
+    return render(createPlayElement(progress, playResult), {
+      wrapper: MemoryRouter,
+    });
   }
 
   beforeEach(() => {
@@ -113,6 +138,12 @@ describe("TentsPlay", () => {
       fireEvent.click(screen.getByRole("button", { name: /^2行1列/ }));
 
       expect(callbacks.onCycleCell).toHaveBeenCalledWith(3, "forward");
+    });
+
+    test("木を押すと、枝葉の音を鳴らすこと", () => {
+      fireEvent.click(screen.getByRole("button", { name: /^1行1列/ }));
+
+      expect(getLastPlayedSound()).toContain("tree-rustled");
     });
 
     test("待ったボタンで待ったを通知すること", () => {
@@ -164,6 +195,58 @@ describe("TentsPlay", () => {
       fireEvent.click(screen.getByRole("button", { name: /^2行1列/ }));
 
       expect(callbacks.onCycleCell).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("完成演出の途中で飛ばした場合", () => {
+    const TWILIGHT = "rgb(201, 209, 232)";
+    let frameCallbacks: FrameRequestCallback[];
+
+    function runFrame(now: number): void {
+      const callbacks = frameCallbacks;
+      frameCallbacks = [];
+      act(() => {
+        for (const callback of callbacks) {
+          callback(now);
+        }
+      });
+    }
+
+    beforeEach(() => {
+      frameCallbacks = [];
+      vi.stubGlobal("requestAnimationFrame", (next: FrameRequestCallback) =>
+        frameCallbacks.push(next),
+      );
+      vi.stubGlobal("cancelAnimationFrame", () => {
+        frameCallbacks = [];
+      });
+      vi.useFakeTimers({
+        toFake: ["setTimeout", "clearTimeout", "performance"],
+      });
+      const { rerender } = renderPlay("playing");
+      rerender(createPlayElement("clearing", result));
+      act(() => {
+        vi.advanceTimersByTime(_private.SKIP_GUARD_MS);
+      });
+      fireEvent.click(screen.getByRole("button", { name: "演出を飛ばす" }), {
+        detail: 0,
+      });
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+      vi.unstubAllGlobals();
+    });
+
+    test("盤面の外の野原も、一緒に短く暮れさせること", () => {
+      runFrame(0);
+      runFrame(getSkippedDuskDurationMs(0));
+
+      const groundColors = Array.from(
+        document.querySelectorAll<HTMLElement>("[style]"),
+        (element) => element.style.backgroundColor,
+      );
+      expect(groundColors).toContain(TWILIGHT);
     });
   });
 

@@ -3,6 +3,7 @@ import { type ReactNode, useCallback } from "react";
 import { TutorialSpotlight } from "@/components/TutorialSpotlight";
 import type { TentsCellView } from "@/games/tents/session/session";
 import { getTentsCellAccessibleName } from "@/games/tents/ui/board/accessible-name";
+import type { TentsLand } from "@/games/tents/ui/board/land";
 import { TentsCellFace } from "@/games/tents/ui/board/TentsBoard/TentsCell/TentsCellFace";
 
 export const TENTS_CELL_INDEX_ATTRIBUTE = "data-cell-index";
@@ -12,7 +13,7 @@ type TentsCellProps = {
   column: number;
   cellIndex: number;
   view: TentsCellView;
-  lanternDelayMs: number | null;
+  land: TentsLand;
   disabled: boolean;
   focusable: boolean;
   spotlit: boolean;
@@ -31,7 +32,7 @@ export function TentsCell({
   column,
   cellIndex,
   view,
-  lanternDelayMs,
+  land,
   disabled,
   focusable,
   spotlit,
@@ -67,9 +68,10 @@ export function TentsCell({
       // 盤面の外の数字の列と行の分だけ、1つずらして置く。
       style={{ gridRow: row + 2, gridColumn: column + 2 }}
     >
-      <TentsCellFace view={view} lanternDelayMs={lanternDelayMs} />
+      <TentsCellFace view={view} land={land} />
       <span
         aria-hidden="true"
+        data-press-mark=""
         className="pointer-events-none absolute inset-0 bg-(--camp-press) opacity-0 inset-ring-(--camp-number) group-focus-visible:inset-ring-4 group-focus-visible:opacity-100 group-enabled:group-not-aria-disabled:group-hover:opacity-60 group-enabled:group-not-aria-disabled:group-active:opacity-100"
       />
       <TutorialSpotlight active={spotlit} className="inset-0" />

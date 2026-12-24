@@ -24,7 +24,10 @@ import {
 } from "@/games/tents/puzzle/board";
 import type { TentsCycleDirection } from "@/games/tents/puzzle/transitions";
 import type { TentsBoardView } from "@/games/tents/session/session";
-import { animateOperation } from "@/games/tents/ui/board/animate-operation";
+import {
+  animateOperation,
+  animateTreePress,
+} from "@/games/tents/ui/board/animate-operation";
 import {
   getTentsBoardSpan,
   getTentsGridTemplate,
@@ -33,7 +36,6 @@ import {
   toTentsGridPoint,
 } from "@/games/tents/ui/board/board-geometry";
 import { listTentsClearLights } from "@/games/tents/ui/board/clear/clear-steps";
-import { getClearLightOffsetMs } from "@/games/tents/ui/board/clear/clear-timing";
 import {
   type FingerPress,
   findTappedCell,
@@ -46,13 +48,18 @@ import {
   tentsArrowKeys,
   tentsPlacementKeys,
 } from "@/games/tents/ui/board/keyboard-input";
+import { listTentsLands } from "@/games/tents/ui/board/land";
 import {
   TENTS_CELL_INDEX_ATTRIBUTE,
   TentsCell,
 } from "@/games/tents/ui/board/TentsBoard/TentsCell";
 import { TentsLineNumber } from "@/games/tents/ui/board/TentsBoard/TentsLineNumber";
 import { TentsNightLights } from "@/games/tents/ui/board/TentsBoard/TentsNightLights";
-import { campColorStyle, campColors } from "@/games/tents/ui/camp-colors";
+import {
+  campColorStyle,
+  campColors,
+  FINAL_NIGHT_OPACITY,
+} from "@/games/tents/ui/camp-colors";
 import { cn } from "@/lib/utils";
 
 type TentsBoardProps = {
@@ -73,7 +80,7 @@ type TentsBoardProps = {
   cellOverlays?: ReadonlyMap<number, ReactNode>;
   onCycleCell: (cellIndex: number, direction: TentsCycleDirection) => void;
   onPlaceCell: (cellIndex: number, placement: TentsPlacement) => void;
-  /** 何も置けない木を押したとき。チュートリアルが、押す所を示し直すのに使う。 */
+  /** 何も置けない木を押したとき。 */
   onPressTree?: () => void;
   /** なぞりの間、始めのマスから今の指の位置までのマスを渡し直す。 */
   onSweepGrass: (sweptCellIndices: readonly number[]) => void;
@@ -128,9 +135,7 @@ export function TentsBoard({
     () => (completed ? listTentsClearLights(board) : []),
     [completed, board],
   );
-  const lanternDelayByTent = new Map(
-    clearLights.map((light) => [light.tentIndex, getClearLightOffsetMs(light)]),
-  );
+  const lands = useMemo(() => listTentsLands({ size, cells }), [size, cells]);
 
   // 動きを流し終えた操作。読み込み直した直後に復元した操作と、操作の無い描き直しでは流さない。
   const animatedOperationIdRef = useRef(operation?.id ?? null);
@@ -159,6 +164,7 @@ export function TentsBoard({
     if (cells[cellIndex]?.square === "ground") {
       onCycleCell(cellIndex, direction);
     } else {
+      animateTreePress(cellElementRefs.current.get(cellIndex));
       onPressTree?.();
     }
   }
@@ -336,14 +342,15 @@ export function TentsBoard({
         ))}
         {cells.map(function renderCell(view, cellIndex) {
           const { row, column } = getTentsCellPosition(size, cellIndex);
-          return (
+          const land = lands[cellIndex];
+          return land === undefined ? null : (
             <TentsCell
               key={`${row}:${column}`}
               row={row}
               column={column}
               cellIndex={cellIndex}
               view={view}
-              lanternDelayMs={lanternDelayByTent.get(cellIndex) ?? null}
+              land={land}
               disabled={interactionDisabled}
               focusable={cellIndex === focusableCellIndex}
               spotlit={spotlight?.cellIndices.includes(cellIndex) ?? false}
@@ -356,16 +363,28 @@ export function TentsBoard({
         })}
         <span
           aria-hidden="true"
-          // テントのペグと灯りに重ならないよう、マスの外側に引く。
+          // テントのペグに重ならないよう、マスの外側に引く。
           className="pointer-events-none -m-0.5 border-2 border-(--camp-frame)"
           style={{ gridRow: "2 / -1", gridColumn: "2 / -1" }}
         />
         {completed && (
-          <TentsNightLights
-            size={size}
-            lineNumbers={lineNumbers}
-            lights={clearLights}
-          />
+          <>
+            <span
+              aria-hidden="true"
+              data-clear-part="board-dusk"
+              className="pointer-events-none z-1 -m-0.5 bg-(--camp-night)"
+              style={{
+                gridRow: "2 / -1",
+                gridColumn: "2 / -1",
+                opacity: FINAL_NIGHT_OPACITY,
+              }}
+            />
+            <TentsNightLights
+              size={size}
+              lineNumbers={lineNumbers}
+              lights={clearLights}
+            />
+          </>
         )}
       </div>
     </div>

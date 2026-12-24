@@ -21,6 +21,14 @@ export function getTentsClearStepCount(tentCount: number): number {
   );
 }
 
+/** 段の最初に灯りをともすテントが、全体の何番目か。 */
+export function getFirstOrderInClearStep(
+  step: number,
+  tentCount: number,
+): number {
+  return Math.ceil((step * tentCount) / getTentsClearStepCount(tentCount));
+}
+
 /** テントに灯りをともす順。上の行から並べ、段に分ける。 */
 export function listTentsClearLights({
   size,
@@ -34,7 +42,10 @@ export function listTentsClearLights({
 
   return pairs.map(function assignStep(pair, order) {
     const step = Math.floor((order * stepCount) / pairs.length);
-    const firstOrder = Math.ceil((step * pairs.length) / stepCount);
-    return { ...pair, step, orderInStep: order - firstOrder };
+    return {
+      ...pair,
+      step,
+      orderInStep: order - getFirstOrderInClearStep(step, pairs.length),
+    };
   });
 }

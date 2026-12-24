@@ -7,6 +7,7 @@ import {
 } from "@testing-library/react";
 import type { ComponentProps } from "react";
 
+import { createTentsOperation } from "@/games/tents/play/use-tents-play";
 import {
   parseTentsSolvedLayout,
   type TentsPlacement,
@@ -57,8 +58,10 @@ describe("TentsBoard", () => {
     return within(getBoard()).getByRole("button", { name });
   }
 
-  function renderBoard(props: Partial<ComponentProps<typeof TentsBoard>>) {
-    render(
+  function createBoardElement(
+    props: Partial<ComponentProps<typeof TentsBoard>>,
+  ) {
+    return (
       <TentsBoard
         board={placedView}
         interactionDisabled={false}
@@ -68,9 +71,96 @@ describe("TentsBoard", () => {
         onSweepEnd={onSweepEnd}
         onSweepCancel={onSweepCancel}
         {...props}
-      />,
+      />
     );
   }
+
+  function renderBoard(props: Partial<ComponentProps<typeof TentsBoard>>) {
+    return render(createBoardElement(props));
+  }
+
+  describe("木を押した場合", () => {
+    const animate = vi.fn();
+    const onPressTree = vi.fn();
+
+    beforeEach(() => {
+      Element.prototype.animate = animate as unknown as Element["animate"];
+    });
+
+    afterEach(() => {
+      vi.unstubAllGlobals();
+      Reflect.deleteProperty(Element.prototype, "animate");
+    });
+
+    const answerCases = [
+      ["動きを減らさない設定では、枝を揺らす", false, "[data-tree-standing]"],
+      ["動きを減らす設定では、マスの色を変える", true, "[data-press-mark]"],
+    ] as const;
+
+    test.each(answerCases)(
+      "%s ことで返し、押したことを通知すること",
+      (_, reduced, selector) => {
+        vi.stubGlobal(
+          "matchMedia",
+          vi.fn(() => ({ matches: reduced })),
+        );
+        renderBoard({ onPressTree });
+
+        fireEvent.click(getCell(/^1行1列/), { detail: 0 });
+
+        const answered = animate.mock.contexts.map((element) =>
+          (element as Element).matches(selector),
+        );
+        expect(answered).not.toEqual([]);
+        expect(answered).not.toContain(false);
+        expect(onPressTree).toHaveBeenCalledOnce();
+      },
+    );
+  });
+
+  describe("置いた物を片付けた場合", () => {
+    const animate = vi.fn();
+
+    beforeEach(() => {
+      Element.prototype.animate = animate as unknown as Element["animate"];
+    });
+
+    afterEach(() => {
+      Reflect.deleteProperty(Element.prototype, "animate");
+    });
+
+    /** 2行1列だけに置いた盤面。 */
+    function createPlacements(placement: TentsPlacement): TentsPlacement[] {
+      return solution.map((_, index) => (index === 3 ? placement : null));
+    }
+
+    const clearedCases = [
+      ["テントを外したときは、たたんで見せる", "tent", "grass", 1],
+      ["草を消したときは、何もたたまない", "grass", null, 0],
+    ] as const;
+
+    test.each(clearedCases)("%s こと", (_, before, after, foldedCount) => {
+      const { rerender } = renderBoard({
+        board: createTentsBoardView(puzzleBoard, createPlacements(before)),
+      });
+
+      rerender(
+        createBoardElement({
+          board: createTentsBoardView(puzzleBoard, createPlacements(after)),
+          operation: createTentsOperation(
+            1,
+            createPlacements(before),
+            createPlacements(after),
+          ),
+        }),
+      );
+
+      const folded = animate.mock.contexts.filter((element) =>
+        (element as Element).matches("[data-folded]"),
+      );
+      expect(folded).toHaveLength(foldedCount);
+    });
+  });
 
   test("外の数字を出さない盤面では、マスだけを描くこと", () => {
     renderBoard({ lineNumbers: "hidden" });
@@ -219,10 +309,10 @@ describe("TentsBoard", () => {
       expect(overlaid).toEqual([4]);
     });
 
-    test("木とテントの組の線を見せないこと", () => {
-      const pairs = getBoard().querySelectorAll('[data-clear-part="pair"]');
+    test("木とテントの組のロープを見せないこと", () => {
+      const ropes = getBoard().querySelectorAll('[data-clear-part="rope"]');
 
-      expect(pairs).toHaveLength(0);
+      expect(ropes).toHaveLength(0);
     });
   });
 
@@ -366,10 +456,10 @@ describe("TentsBoard", () => {
       expect(exact).toEqual(Array(6).fill(true));
     });
 
-    test("木とテントの組ごとに1本の線を見せること", () => {
-      const pairs = getBoard().querySelectorAll('[data-clear-part="pair"]');
+    test("木とテントの組ごとに1本のロープを見せること", () => {
+      const ropes = getBoard().querySelectorAll('[data-clear-part="rope"]');
 
-      expect(pairs).toHaveLength(2);
+      expect(ropes).toHaveLength(2);
     });
   });
 });

@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { HowToPlayGoalFrame } from "@/components/HowToPlayGoalFrame";
 import { createTentsOperation } from "@/games/tents/play/use-tents-play";
-import { getTentsClearStepCount } from "@/games/tents/ui/board/clear/clear-steps";
 import { TentsClearAnimation } from "@/games/tents/ui/board/clear/TentsClearAnimation";
 import {
   createGoalFigure,
@@ -86,7 +85,7 @@ export function GoalPlayback() {
       board={
         <TentsClearAnimation
           active={celebrating}
-          stepCount={getTentsClearStepCount(goalTentCount)}
+          tentCount={goalTentCount}
           onComplete={finishCelebration}
         >
           <HowToPlayFigure

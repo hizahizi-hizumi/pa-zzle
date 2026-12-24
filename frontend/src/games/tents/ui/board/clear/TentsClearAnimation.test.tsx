@@ -7,17 +7,22 @@ import {
 } from "@testing-library/react";
 
 import {
+  getClearFinishOffsetMs,
+  getSkippedDuskDurationMs,
+} from "@/games/tents/ui/board/clear/clear-timing";
+import {
   _private,
   TentsClearAnimation,
 } from "@/games/tents/ui/board/clear/TentsClearAnimation";
 
-const { CLEAR_HOLD_MS, CLEAR_REDUCED_MOTION_HOLD_MS } = _private;
+const { CLEAR_HOLD_MS, CLEAR_REDUCED_MOTION_HOLD_MS, SKIP_GUARD_MS } = _private;
 
 afterEach(() => {
   cleanup();
   Reflect.deleteProperty(Element.prototype, "animate");
   vi.useRealTimers();
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
 describe("TentsClearAnimation", () => {
@@ -41,16 +46,19 @@ describe("TentsClearAnimation", () => {
         vi.fn(() => ({ matches: true }) as MediaQueryList),
       );
       render(
-        <TentsClearAnimation active stepCount={1} onComplete={onComplete}>
+        <TentsClearAnimation active tentCount={1} onComplete={onComplete}>
+          <span data-clear-part="board-dusk" />
           <span data-clear-part="lantern" data-clear-delay={0} />
         </TentsClearAnimation>,
       );
     });
 
-    test("動きを当てないこと", () => {
-      const called = animate.mock.calls.length;
+    test("灯りは動かさず、暮れていく色だけを移り変わらせること", () => {
+      const animatedParts = animate.mock.contexts.map((element) =>
+        (element as Element).getAttribute("data-clear-part"),
+      );
 
-      expect(called).toBe(0);
+      expect(animatedParts).toEqual(["board-dusk"]);
     });
 
     test("完成した盤面を見せている間は、完了を通知しないこと", () => {
@@ -84,11 +92,13 @@ describe("TentsClearAnimation", () => {
             finished: new Promise(() => {}),
           }) as unknown as Animation,
       );
-      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+      vi.useFakeTimers({
+        toFake: ["setTimeout", "clearTimeout", "performance"],
+      });
       render(
         <TentsClearAnimation
           active
-          stepCount={1}
+          tentCount={1}
           onSkip={onSkip}
           onComplete={onComplete}
         >
@@ -120,44 +130,92 @@ describe("TentsClearAnimation", () => {
       ["Space を押す", () => fireEvent.keyDown(document.body, { key: " " })],
     ] as const;
 
-    test.each(skipCases)(
-      "%s と、動きを止めて飛ばしたことを知らせ、最後の姿を見せてから完了を通知すること",
-      (_, skip) => {
-        skip();
-        const canceledCount = cancel.mock.calls.length;
-        const completedAtOnce = onComplete.mock.calls.length;
+    test("最後のテントを続けて押した分では、飛ばさないこと", () => {
+      pressSkipButton();
+
+      expect(onSkip).not.toHaveBeenCalled();
+    });
+
+    describe("最後のテントを続けて押した分を受けない間が過ぎた場合", () => {
+      beforeEach(() => {
         act(() => {
-          vi.advanceTimersByTime(CLEAR_HOLD_MS);
+          vi.advanceTimersByTime(SKIP_GUARD_MS);
         });
-
-        expect(canceledCount).toBe(1);
-        expect(onSkip).toHaveBeenCalledOnce();
-        expect(completedAtOnce).toBe(0);
-        expect(onComplete).toHaveBeenCalledOnce();
-      },
-    );
-
-    test("続けて押しても、1回だけ飛ばすこと", () => {
-      pressSkipButton();
-      pressSkipButton();
-      act(() => {
-        vi.advanceTimersByTime(CLEAR_HOLD_MS);
       });
 
-      expect(onSkip).toHaveBeenCalledOnce();
-      expect(onComplete).toHaveBeenCalledOnce();
-    });
+      test.each(skipCases)(
+        "%s と、動きを止めて飛ばしたことを知らせ、最後の姿まで移り変わらせてから完了を通知すること",
+        (_, skip) => {
+          skip();
+          const canceledCount = cancel.mock.calls.length;
+          const completedAtOnce = onComplete.mock.calls.length;
+          act(() => {
+            vi.advanceTimersByTime(getSkippedDuskDurationMs(0) + CLEAR_HOLD_MS);
+          });
 
-    test("演出が始まる前の押しから続く click では、飛ばさないこと", () => {
-      fireEvent.click(getSkipButton(), { detail: 1 });
+          expect(canceledCount).toBe(1);
+          expect(onSkip).toHaveBeenCalledOnce();
+          expect(completedAtOnce).toBe(0);
+          expect(onComplete).toHaveBeenCalledOnce();
+        },
+      );
 
-      expect(onSkip).not.toHaveBeenCalled();
-    });
+      test("今の見た目から移り変わる動きを当ててから、流れている動きを止めること", () => {
+        const animate = vi.mocked(Element.prototype.animate);
+        animate.mockClear();
 
-    test("最後の1手のキーを押し続けていても、飛ばさないこと", () => {
-      fireEvent.keyDown(document.body, { key: "Enter", repeat: true });
+        pressSkipButton();
 
-      expect(onSkip).not.toHaveBeenCalled();
+        const [startedAt = Number.NaN] = animate.mock.invocationCallOrder;
+        const [canceledAt = Number.NaN] = cancel.mock.invocationCallOrder;
+        expect(animate).toHaveBeenCalledOnce();
+        expect(startedAt).toBeLessThan(canceledAt);
+      });
+
+      test("終わり際に飛ばしても、飛ばさないより長く待たせないこと", () => {
+        act(() => {
+          vi.advanceTimersByTime(getClearFinishOffsetMs(1) + 2_000);
+        });
+
+        pressSkipButton();
+        act(() => {
+          vi.advanceTimersByTime(0);
+        });
+
+        expect(onComplete).toHaveBeenCalledOnce();
+      });
+
+      test("飛ばした後に画面を離れたら、完了を通知しないこと", () => {
+        pressSkipButton();
+
+        cleanup();
+        vi.advanceTimersByTime(getSkippedDuskDurationMs(0) + CLEAR_HOLD_MS);
+
+        expect(onComplete).not.toHaveBeenCalled();
+      });
+
+      test("続けて押しても、1回だけ飛ばすこと", () => {
+        pressSkipButton();
+        pressSkipButton();
+        act(() => {
+          vi.advanceTimersByTime(getSkippedDuskDurationMs(0) + CLEAR_HOLD_MS);
+        });
+
+        expect(onSkip).toHaveBeenCalledOnce();
+        expect(onComplete).toHaveBeenCalledOnce();
+      });
+
+      test("演出が始まる前の押しから続く click では、飛ばさないこと", () => {
+        fireEvent.click(getSkipButton(), { detail: 1 });
+
+        expect(onSkip).not.toHaveBeenCalled();
+      });
+
+      test("最後の1手のキーを押し続けていても、飛ばさないこと", () => {
+        fireEvent.keyDown(document.body, { key: "Enter", repeat: true });
+
+        expect(onSkip).not.toHaveBeenCalled();
+      });
     });
   });
 
@@ -166,7 +224,7 @@ describe("TentsClearAnimation", () => {
       render(
         <TentsClearAnimation
           active={false}
-          stepCount={1}
+          tentCount={1}
           onComplete={onComplete}
         >
           <span data-clear-part="lantern" data-clear-delay={0} />
