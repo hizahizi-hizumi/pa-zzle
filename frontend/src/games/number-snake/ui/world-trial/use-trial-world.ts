@@ -7,6 +7,20 @@ const loaders: Record<
   string,
   { label: string; load: () => Promise<{ world: TrialWorld }> }
 > = {
+  "wood-snake": {
+    label: "木の蛇",
+    load: () => import("@/games/number-snake/ui/world-trial/worlds/wood-snake"),
+  },
+  "grass-snake": {
+    label: "草むら蛇",
+    load: () =>
+      import("@/games/number-snake/ui/world-trial/worlds/grass-snake"),
+  },
+  "mosaic-snake": {
+    label: "モザイク蛇",
+    load: () =>
+      import("@/games/number-snake/ui/world-trial/worlds/mosaic-snake"),
+  },
   necklace: {
     label: "首飾り",
     load: () => import("@/games/number-snake/ui/world-trial/worlds/necklace"),

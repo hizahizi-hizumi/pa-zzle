@@ -17,7 +17,7 @@ export function TrialWorldSwitcher({
       value={worldId}
       onChange={(event) => onSelect(event.target.value)}
       className={cn(
-        "absolute left-0 lg:top-full h-10 rounded-full border border-black/20 bg-white/80 px-3 text-base text-black",
+        "absolute left-0 lg:top-full h-10 max-w-32 rounded-full border border-black/20 bg-white/80 px-2 text-base text-black",
       )}
     >
       {trialWorldChoices.map(({ id, label }) => (
