@@ -11,9 +11,9 @@ import {
   type KotobaAteCandidateFeatures,
   type KotobaAteDifficultyAnalysis,
   type KotobaAteNarrowingFeatures,
+  type KotobaAteOpenerProblem,
 } from "@/games/kotoba-ate/problem/difficulty-analysis";
 import type { KotobaAteMarkTable } from "@/games/kotoba-ate/problem/generation/mark-table";
-import type { KotobaAteProblem } from "@/games/kotoba-ate/problem/problem";
 import { KOTOBA_ATE_GUESS_LIMIT } from "@/games/kotoba-ate/puzzle/rules";
 
 export type KotobaAteDifficulty = DifficultyLevel;
@@ -107,7 +107,7 @@ export function assessKotobaAteDifficulty(
 }
 
 export function classifyKotobaAteProblem(
-  problem: KotobaAteProblem,
+  problem: KotobaAteOpenerProblem,
   table: KotobaAteMarkTable,
 ): KotobaAteDifficultyAssessment {
   return assessKotobaAteDifficulty(

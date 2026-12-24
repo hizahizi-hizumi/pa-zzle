@@ -185,7 +185,9 @@ export function useKotobaAteInput({
       return;
     }
     onStartInput();
-    const before = draftReplaceable ? createKotobaAteDraft() : draft;
+    const before = draftReplaceable
+      ? createKotobaAteDraft(knownKana.length)
+      : draft;
     const full = countKotobaAteDraftRoom(before, knownKana) === 0;
     if (draftReplaceable || full) {
       onPrepareForKana();

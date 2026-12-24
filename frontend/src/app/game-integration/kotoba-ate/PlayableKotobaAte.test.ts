@@ -7,8 +7,8 @@ describe("createPlayRecord", () => {
   const completed = {
     difficulty: "4",
     problemIdentity: createKotobaAteProblemIdentity({
-      opener: "げんかん",
       answer: "かいがん",
+      openedIndex: 3,
     }),
     startedAt: 1_000,
     completedAt: 241_000,

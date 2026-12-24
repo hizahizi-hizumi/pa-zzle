@@ -13,8 +13,8 @@ import { createProblemId } from "@/games/problem-id";
 
 const answer = "か".repeat(KOTOBA_ATE_WORD_LENGTH);
 const problemIdentity = createKotobaAteProblemIdentity({
-  opener: "あ".repeat(KOTOBA_ATE_WORD_LENGTH),
   answer,
+  openedIndex: 0,
 });
 const targetGuessCount = 4;
 const performance = { elapsedMs: 210_000, guessCount: 5 };

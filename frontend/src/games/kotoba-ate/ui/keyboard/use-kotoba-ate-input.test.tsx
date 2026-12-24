@@ -31,7 +31,7 @@ function renderInput({
 } = {}) {
   return renderHook(() =>
     useKotobaAteInput({
-      draft: typeof draft === "string" ? createKotobaAteDraft(draft) : draft,
+      draft: typeof draft === "string" ? createKotobaAteDraft(4, draft) : draft,
       knownKana,
       draftReplaceable,
       replying,
@@ -162,7 +162,7 @@ describe("useKotobaAteInput", () => {
     beforeEach(() => {
       input = renderInput({
         draft: {
-          ...createKotobaAteDraft(),
+          ...createKotobaAteDraft(4),
           passedIndexes: [0],
         },
         knownKana: ["か", "ん", null, null],

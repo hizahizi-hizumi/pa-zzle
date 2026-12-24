@@ -13,9 +13,10 @@ const markedWords = ["にんめい", "はんいん"].map((word) => ({
   marks: markKotobaAteWord(word, answer),
 }));
 const settled = {
+  openedKana: [null, null, null, null],
   markedWords,
   reveal: revealedKotobaAteWord,
-  draft: createKotobaAteDraft("き"),
+  draft: createKotobaAteDraft(4, "き"),
   pendingRomaji: "",
   acceptsInput: true,
 };
@@ -35,10 +36,22 @@ describe("listKotobaAteWordSlotViews", () => {
     ]);
   });
 
+  test("言葉を入れる前から、開いている文字を場所まで分かった文字として見せること", () => {
+    const views = listKotobaAteWordSlotViews({
+      ...settled,
+      openedKana: [null, null, "に", null, null, null, null],
+      markedWords: [],
+      draft: createKotobaAteDraft(7),
+    });
+
+    expect(views).toHaveLength(7);
+    expect(views[2]?.content).toEqual({ type: "known", kana: "に" });
+  });
+
   test("分かった文字の上に別の文字を置くと、隠れた文字も残すこと", () => {
     const [, covered] = listKotobaAteWordSlotViews({
       ...settled,
-      draft: createKotobaAteDraft("きか"),
+      draft: createKotobaAteDraft(4, "きか"),
     });
 
     expect(covered?.content).toEqual({
@@ -51,7 +64,7 @@ describe("listKotobaAteWordSlotViews", () => {
   test("打ちかけのローマ字を、選んだ場所に見せること", () => {
     const views = listKotobaAteWordSlotViews({
       ...settled,
-      draft: chooseKotobaAteDraftSlot(createKotobaAteDraft("き"), 0),
+      draft: chooseKotobaAteDraftSlot(createKotobaAteDraft(4, "き"), 0),
       pendingRomaji: "k",
     });
 
@@ -78,7 +91,7 @@ describe("listKotobaAteWordSlotViews", () => {
         marks: markKotobaAteWord(word, answer),
       })),
       draft: placeKanaInKotobaAteDraft(
-        createKotobaAteDraft("き"),
+        createKotobaAteDraft(4, "き"),
         "に",
         [null, "ん", null, "く"],
         "key",

@@ -58,8 +58,8 @@ describe("restoreKotobaAteProblem", () => {
     [
       "問題集に無い問題",
       createKotobaAteProblemIdentity({
-        opener: "あ".repeat(KOTOBA_ATE_WORD_LENGTH),
         answer: "か".repeat(KOTOBA_ATE_WORD_LENGTH),
+        openedIndex: 0,
       }),
     ],
     ["版が違う", { generatorVersion: "0", seed: "old", conditions: {} }],

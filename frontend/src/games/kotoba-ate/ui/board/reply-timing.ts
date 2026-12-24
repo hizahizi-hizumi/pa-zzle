@@ -1,4 +1,7 @@
-import { kotobaAteSlotIndexes } from "@/games/kotoba-ate/puzzle/draft";
+import {
+  type KotobaAteSlots,
+  listKotobaAteSlotIndexes,
+} from "@/games/kotoba-ate/puzzle/draft";
 import {
   type KotobaAteMarkedWord,
   listKotobaAteKnownKana,
@@ -6,7 +9,11 @@ import {
 import { VACATED_SETTLE_MS } from "@/games/kotoba-ate/ui/board/kana-change-motion";
 
 const REPLY_START_MS = 260;
-const REPLY_STEP_MS = 270;
+/** 4文字の言葉で、最初の返事から最後の返事までの時間。 */
+const REPLY_SPAN_MS = 810;
+const REPLY_SPAN_WORD_LENGTH = 4;
+/** 長い言葉で延ばす時間。1文字分の間より短くして、長い言葉でも待たせない。 */
+const REPLY_SPAN_PER_EXTRA_KANA_MS = 90;
 /** 前から分かっていた文字の返事は、待たせない。 */
 const KNOWN_REPLY_STEP_MS = 90;
 /** 残りがすべて合っていて、最後の1文字で当たりかが決まるときの溜め。 */
@@ -19,26 +26,39 @@ export type KotobaAteReplyPlan = {
   settledMs: number;
 };
 
+function getReplyStepMs(wordLength: number): number {
+  const spanMs =
+    REPLY_SPAN_MS +
+    (wordLength - REPLY_SPAN_WORD_LENGTH) * REPLY_SPAN_PER_EXTRA_KANA_MS;
+  return spanMs / (wordLength - 1);
+}
+
 export function planKotobaAteReply(
   markedWords: readonly KotobaAteMarkedWord[],
+  openedKana: KotobaAteSlots,
 ): KotobaAteReplyPlan {
   const latest = markedWords.at(-1);
-  const knownKana = listKotobaAteKnownKana(markedWords.slice(0, -1));
-  const askedIndexes = kotobaAteSlotIndexes.filter(
+  const knownKana = listKotobaAteKnownKana(
+    markedWords.slice(0, -1),
+    openedKana,
+  );
+  const slotIndexes = listKotobaAteSlotIndexes(openedKana.length);
+  const replyStepMs = getReplyStepMs(openedKana.length);
+  const askedIndexes = slotIndexes.filter(
     (index) => knownKana[index] !== latest?.word[index],
   );
   const lastAskedIndex = askedIndexes.at(-1);
-  const othersMatch = kotobaAteSlotIndexes.every(
+  const othersMatch = slotIndexes.every(
     (index) => index === lastAskedIndex || latest?.marks[index] === "exact",
   );
   let elapsedMs = REPLY_START_MS;
-  const revealAtMs = kotobaAteSlotIndexes.map((index) => {
+  const revealAtMs = slotIndexes.map((index) => {
     if (index === lastAskedIndex && othersMatch) {
       elapsedMs += DECIDING_HOLD_MS;
     }
     const revealedAt = elapsedMs;
     elapsedMs += askedIndexes.includes(index)
-      ? REPLY_STEP_MS
+      ? replyStepMs
       : KNOWN_REPLY_STEP_MS;
     return revealedAt;
   });

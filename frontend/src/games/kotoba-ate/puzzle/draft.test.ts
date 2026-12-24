@@ -40,7 +40,7 @@ function read(draft: KotobaAteDraft, knownKana: KotobaAteSlots): string {
 }
 
 const nothingKnown = toSlots("＿＿＿＿");
-const empty = createKotobaAteDraft();
+const empty = createKotobaAteDraft(4);
 
 describe("placeKanaInKotobaAteDraft", () => {
   test.each([
@@ -169,7 +169,7 @@ describe("placeKanaInKotobaAteDraft", () => {
   });
 
   describe("空いた場所が無い場合", () => {
-    const full = createKotobaAteDraft("かみなり");
+    const full = createKotobaAteDraft(4, "かみなり");
 
     test("同じ言葉を返すこと", () => {
       const draft = placeKanaInKotobaAteDraft(full, "さ", nothingKnown, "key");
@@ -196,12 +196,12 @@ describe("eraseKanaInKotobaAteDraft", () => {
   test.each([
     [
       "空いた場所を選んでいても、最後に置いた文字を",
-      chooseKotobaAteDraftSlot(createKotobaAteDraft("かみ"), 3),
+      chooseKotobaAteDraftSlot(createKotobaAteDraft(4, "かみ"), 3),
       "か＿＿＿",
     ],
     [
       "置いた文字を選んでいれば、その文字を",
-      chooseKotobaAteDraftSlot(createKotobaAteDraft("かみなり"), 1),
+      chooseKotobaAteDraftSlot(createKotobaAteDraft(4, "かみなり"), 1),
       "か＿なり",
     ],
   ])("%s消すこと", (_, before, expected) => {
@@ -228,7 +228,7 @@ describe("eraseKanaInKotobaAteDraft", () => {
 
 describe("消した所から打ち直す場合", () => {
   const knownKana = toSlots("＿ん＿く");
-  const erased = eraseKanaInKotobaAteDraft(createKotobaAteDraft("かみなり"));
+  const erased = eraseKanaInKotobaAteDraft(createKotobaAteDraft(4, "かみなり"));
   const erasedBeforeKnownKana = eraseKanaInKotobaAteDraft(
     type(empty, "きんに", knownKana),
   );
@@ -249,10 +249,10 @@ describe("消した所から打ち直す場合", () => {
 describe("canEraseKotobaAteDraft", () => {
   test.each([
     ["何も置いていない", empty, false],
-    ["文字を置いた", createKotobaAteDraft("か"), true],
+    ["文字を置いた", createKotobaAteDraft(4, "か"), true],
     [
       "文字を置いて、空いた場所を選んだ",
-      chooseKotobaAteDraftSlot(createKotobaAteDraft("か"), 2),
+      chooseKotobaAteDraftSlot(createKotobaAteDraft(4, "か"), 2),
       true,
     ],
   ])("%s言葉で、消せる文字があるかを返すこと", (_, draft, expected) => {
@@ -264,15 +264,15 @@ describe("canEraseKotobaAteDraft", () => {
 
 describe("changeKanaFormInKotobaAteDraft", () => {
   test.each([
-    ["最後に置いた文字", createKotobaAteDraft("はは"), "はば＿＿"],
+    ["最後に置いた文字", createKotobaAteDraft(4, "はは"), "はば＿＿"],
     [
       "選んだ文字",
-      chooseKotobaAteDraftSlot(createKotobaAteDraft("はは"), 0),
+      chooseKotobaAteDraftSlot(createKotobaAteDraft(4, "はは"), 0),
       "ばは＿＿",
     ],
     [
       "空いた場所を選んでいれば、最後に置いた文字",
-      chooseKotobaAteDraftSlot(createKotobaAteDraft("はは"), 3),
+      chooseKotobaAteDraftSlot(createKotobaAteDraft(4, "はは"), 3),
       "はば＿＿",
     ],
   ])("%sの形を変えること", (_, before, expected) => {
@@ -282,7 +282,7 @@ describe("changeKanaFormInKotobaAteDraft", () => {
   });
 
   test.each([
-    ["ほかの形が無い文字", createKotobaAteDraft("かん")],
+    ["ほかの形が無い文字", createKotobaAteDraft(4, "かん")],
     ["何も置いていない言葉", empty],
   ])("%sでは、同じ言葉を返すこと", (_, before) => {
     const draft = changeKanaFormInKotobaAteDraft(before);
@@ -292,7 +292,7 @@ describe("changeKanaFormInKotobaAteDraft", () => {
 });
 
 describe("getChangeableKotobaAteKana", () => {
-  const draft = chooseKotobaAteDraftSlot(createKotobaAteDraft("か"), 1);
+  const draft = chooseKotobaAteDraftSlot(createKotobaAteDraft(4, "か"), 1);
 
   test("場所まで分かった文字を選んでいても、最後に置いた文字を返すこと", () => {
     const kana = getChangeableKotobaAteKana(draft);
@@ -311,13 +311,31 @@ describe("chooseKotobaAteDraftSlot", () => {
   });
 });
 
+describe("長い言葉の場合", () => {
+  const knownKana = toSlots("＿＿＿う＿＿＿");
+  const longEmpty = createKotobaAteDraft(knownKana.length);
+
+  test("開いている文字を通り過ぎて、終わりまで入れること", () => {
+    const draft = type(longEmpty, "せんこうはなび", knownKana, "romaji");
+
+    expect(read(draft, knownKana)).toBe("せんこうはなび");
+    expect(draft.passedIndexes).toEqual([]);
+    expect(countKotobaAteDraftRoom(draft, knownKana)).toBe(0);
+  });
+});
+
 describe("findKotobaAteDraftCursor", () => {
   test.each([
     ["始め", empty, toSlots("＿ん＿＿"), 0],
-    ["1文字目を置いた後", createKotobaAteDraft("き"), toSlots("＿ん＿＿"), 2],
+    [
+      "1文字目を置いた後",
+      createKotobaAteDraft(4, "き"),
+      toSlots("＿ん＿＿"),
+      2,
+    ],
     [
       "全部埋まった後",
-      createKotobaAteDraft("かみなり"),
+      createKotobaAteDraft(4, "かみなり"),
       toSlots("＿＿＿＿"),
       null,
     ],
@@ -339,19 +357,19 @@ describe("countKotobaAteDraftRoom", () => {
     ["何も置いていない言葉", empty, toSlots("＿＿＿＿"), 4],
     [
       "全部埋まった言葉",
-      createKotobaAteDraft("かみなり"),
+      createKotobaAteDraft(4, "かみなり"),
       toSlots("＿＿＿＿"),
       0,
     ],
     [
       "埋まった言葉の1文字を選んだとき",
-      chooseKotobaAteDraftSlot(createKotobaAteDraft("かみなり"), 0),
+      chooseKotobaAteDraftSlot(createKotobaAteDraft(4, "かみなり"), 0),
       toSlots("＿＿＿＿"),
       1,
     ],
     [
       "終わりの分かった文字をまだ打っていないとき",
-      createKotobaAteDraft("かみな"),
+      createKotobaAteDraft(4, "かみな"),
       toSlots("＿＿＿り"),
       1,
     ],

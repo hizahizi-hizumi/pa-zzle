@@ -28,7 +28,10 @@ describe("encodeKotobaAteAcceptedWords", () => {
 
 describe("decodeKotobaAteAcceptedWords", () => {
   test("書き出したデータから同じ言葉を読み戻すこと", () => {
-    const decoded = decodeKotobaAteAcceptedWords(encoded);
+    const decoded = decodeKotobaAteAcceptedWords(
+      encoded,
+      KOTOBA_ATE_WORD_LENGTH,
+    );
 
     expect(decoded).toEqual(new Set(words));
   });
@@ -38,7 +41,8 @@ describe("decodeKotobaAteAcceptedWords", () => {
     ["空のデータ", ""],
     ["ページの HTML", "<!doctype html>\n".repeat(KOTOBA_ATE_WORD_LENGTH)],
   ])("%s を拒むこと", (_, text) => {
-    const act = () => decodeKotobaAteAcceptedWords(text);
+    const act = () =>
+      decodeKotobaAteAcceptedWords(text, KOTOBA_ATE_WORD_LENGTH);
 
     expect(act).toThrow(RangeError);
   });

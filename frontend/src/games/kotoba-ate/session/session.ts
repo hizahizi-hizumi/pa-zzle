@@ -51,7 +51,7 @@ export function createKotobaAteSession(
   return {
     status: "playing",
     problem,
-    puzzleState: createInitialKotobaAteState(),
+    puzzleState: createInitialKotobaAteState(problem.answer.length),
     startedAt,
     clearedAt: null,
     exhaustedAt: null,

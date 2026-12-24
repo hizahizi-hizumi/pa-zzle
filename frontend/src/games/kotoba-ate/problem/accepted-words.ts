@@ -2,9 +2,9 @@ import {
   type KotobaAteKana,
   kotobaAteKanaList,
 } from "@/games/kotoba-ate/puzzle/kana";
-import {
-  KOTOBA_ATE_WORD_LENGTH,
-  type KotobaAteWord,
+import type {
+  KotobaAteWord,
+  KotobaAteWordLength,
 } from "@/games/kotoba-ate/puzzle/word";
 
 // 配信で圧縮される文字のファイルのまま1字1バイトにするため、かなを ASCII の印字文字へ並び順に割り当てる。
@@ -36,14 +36,15 @@ export function encodeKotobaAteAcceptedWords(
 
 export function decodeKotobaAteAcceptedWords(
   text: string,
+  wordLength: KotobaAteWordLength,
 ): ReadonlySet<KotobaAteWord> {
-  if (text === "" || text.length % KOTOBA_ATE_WORD_LENGTH !== 0) {
+  if (text === "" || text.length % wordLength !== 0) {
     throw new RangeError("Kotoba-ate accepted words have a broken length");
   }
   const words = new Set<KotobaAteWord>();
-  for (let start = 0; start < text.length; start += KOTOBA_ATE_WORD_LENGTH) {
+  for (let start = 0; start < text.length; start += wordLength) {
     let word = "";
-    for (let offset = 0; offset < KOTOBA_ATE_WORD_LENGTH; offset += 1) {
+    for (let offset = 0; offset < wordLength; offset += 1) {
       const kana =
         kotobaAteKanaList[text.charCodeAt(start + offset) - FIRST_CODE];
       if (kana === undefined) {

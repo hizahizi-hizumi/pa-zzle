@@ -37,7 +37,7 @@ const unknownWord = repeatKana("ん");
 const acceptedWords: KotobaAteAcceptedWords = new Set(
   kotobaAteKanaList.map(repeatKana).filter((word) => word !== unknownWord),
 );
-const problem = { opener: repeatKana("あ"), answer: repeatKana("か") };
+const problem = { answer: repeatKana("か"), openedIndex: 3 };
 const pooled: KotobaAtePooledProblem = {
   problem,
   identity: createKotobaAteProblemIdentity(problem),
@@ -66,7 +66,7 @@ async function renderPlay({
   const initial = _private.createPlayState(pooled, startedAt);
   const session = {
     ...initial.session,
-    puzzleState: { guesses, draft: createKotobaAteDraft(draft) },
+    puzzleState: { guesses, draft: createKotobaAteDraft(4, draft) },
   };
   const operation: KotobaAteOperation | null =
     rejects === undefined
@@ -105,13 +105,14 @@ describe("useKotobaAtePlay", () => {
       await act(async () => {});
     });
 
-    test("その難易度の問題集の問題を、最初の1語だけの盤面で始めること", () => {
-      const { problemIdentity, markedWords } = result.current;
+    test("その難易度の問題集の問題を、1文字だけ開いた盤面で始めること", () => {
+      const { problemIdentity, markedWords, openedKana } = result.current;
 
       expect(listKotobaAtePoolProblemIds("3")).toContain(
         createProblemId(problemIdentity),
       );
-      expect(markedWords).toHaveLength(1);
+      expect(markedWords).toEqual([]);
+      expect(openedKana.filter((kana) => kana !== null)).toHaveLength(1);
     });
 
     test("別の問題を始めると、同じ難易度の違う問題を始めること", () => {
@@ -134,15 +135,12 @@ describe("useKotobaAtePlay", () => {
       const { markedWords, draft, operation, latestSubmissionId } =
         result.current;
 
-      expect(markedWords.map(({ word }) => word)).toEqual([
-        problem.opener,
-        wrongWord,
-      ]);
-      expect(draft).toEqual(createKotobaAteDraft());
+      expect(markedWords.map(({ word }) => word)).toEqual([wrongWord]);
+      expect(draft).toEqual(createKotobaAteDraft(4));
       expect(operation).toEqual({
         id: latestSubmissionId,
         type: "submitted",
-        marks: markedWords[1]?.marks,
+        marks: markedWords[0]?.marks,
         exhausts: false,
       });
     });
@@ -198,7 +196,7 @@ describe("useKotobaAtePlay", () => {
         type: "rejected",
         reason: "unknown",
       });
-      expect(draft).toEqual(createKotobaAteDraft("か"));
+      expect(draft).toEqual(createKotobaAteDraft(4, "か"));
     });
   });
 
@@ -286,7 +284,7 @@ describe("useKotobaAtePlay", () => {
       const { draft, operation, startedAt: restartedAt } = result.current;
 
       expect({ draft, operation, restartedAt }).toEqual({
-        draft: createKotobaAteDraft(),
+        draft: createKotobaAteDraft(4),
         operation: null,
         restartedAt: submittedAt,
       });
@@ -308,7 +306,7 @@ describe("useKotobaAtePlay", () => {
       const { waitingForDictionary, markedWords } = result.current;
 
       expect(waitingForDictionary).toBe(true);
-      expect(markedWords).toHaveLength(1);
+      expect(markedWords).toEqual([]);
     });
 
     test("読み込みが終わると、決定した時刻でその言葉を受けること", async () => {
@@ -351,8 +349,8 @@ describe("useKotobaAtePlay", () => {
       const { operation, draft, markedWords } = result.current;
 
       expect(operation).toMatchObject({ reason: "dictionary-unavailable" });
-      expect(draft).toEqual(createKotobaAteDraft(problem.answer));
-      expect(markedWords).toHaveLength(1);
+      expect(draft).toEqual(createKotobaAteDraft(4, problem.answer));
+      expect(markedWords).toEqual([]);
     });
 
     describe("また読み込めるようになった場合", () => {

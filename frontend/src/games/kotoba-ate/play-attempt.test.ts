@@ -7,8 +7,8 @@ import { createKotobaAteSession } from "@/games/kotoba-ate/session/session";
 const wrongWord = "さ".repeat(KOTOBA_ATE_WORD_LENGTH);
 const startedSession = createKotobaAteSession(
   {
-    opener: "あ".repeat(KOTOBA_ATE_WORD_LENGTH),
     answer: "か".repeat(KOTOBA_ATE_WORD_LENGTH),
+    openedIndex: 0,
   },
   1_000,
 );
@@ -16,14 +16,14 @@ const playingSession = {
   ...startedSession,
   puzzleState: {
     guesses: [wrongWord, wrongWord],
-    draft: createKotobaAteDraft("か"),
+    draft: createKotobaAteDraft(4, "か"),
   },
 };
 const exhaustedSession = {
   ...startedSession,
   puzzleState: {
     guesses: Array.from({ length: KOTOBA_ATE_GUESS_LIMIT }, () => wrongWord),
-    draft: createKotobaAteDraft(),
+    draft: createKotobaAteDraft(4),
   },
   exhaustedAt: 21_000,
 };

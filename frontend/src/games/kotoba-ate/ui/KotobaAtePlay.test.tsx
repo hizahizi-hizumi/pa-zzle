@@ -8,13 +8,16 @@ import {
 } from "@testing-library/react";
 import type { ComponentProps } from "react";
 import { createKotobaAteDraft } from "@/games/kotoba-ate/puzzle/draft";
-import { listKotobaAteMarkedWords } from "@/games/kotoba-ate/puzzle/rules";
+import {
+  listKotobaAteMarkedWords,
+  listKotobaAteOpenedKana,
+} from "@/games/kotoba-ate/puzzle/rules";
 import { planKotobaAteReply } from "@/games/kotoba-ate/ui/board/reply-timing";
 import { KotobaAtePlay } from "@/games/kotoba-ate/ui/KotobaAtePlay";
 
 type PlayProps = ComponentProps<typeof KotobaAtePlay>;
 
-const problem = { opener: "げんかん", answer: "かいがん" };
+const problem = { answer: "かいがん", openedIndex: 3 };
 const answerSpelling = "海岸";
 const onReplay = vi.fn();
 const onStartNewProblem = vi.fn();
@@ -35,8 +38,9 @@ function renderPlay(
       elapsedMs={0}
       result={null}
       recordFeedback={{ kind: "none" }}
+      openedKana={listKotobaAteOpenedKana(problem)}
       markedWords={listKotobaAteMarkedWords(problem, { guesses })}
-      draft={createKotobaAteDraft()}
+      draft={createKotobaAteDraft(4)}
       exhausted={false}
       answerSpelling={answerSpelling}
       operation={null}
@@ -99,23 +103,43 @@ describe("KotobaAtePlay", () => {
       renderPlay([]);
     });
 
-    test("最初の言葉の文字ごとに、調べた結果を伝えること", () => {
+    test("前の言葉を並べず、1文字だけ開いた言葉と6回の残りを見せること", () => {
+      const previousKana = getBoard().queryAllByRole("img");
+      const notice = getBoard().getByRole("status", { name: "お知らせ" });
+
+      expect(previousKana).toEqual([]);
+      expect(notice.textContent).toBe("あと6回");
+      expect(readCurrentWord()).toEqual([
+        "1文字目 空き",
+        "2文字目 空き",
+        "3文字目 空き",
+        "4文字目 ん、場所も合っている",
+      ]);
+    });
+  });
+
+  describe("言葉を1つ入れた場合", () => {
+    beforeEach(() => {
+      renderPlay(["げんかん"]);
+    });
+
+    test("入れた言葉の文字ごとに、調べた結果を伝えること", () => {
       const names = getBoard()
-        .getAllByRole("img", { name: /^最初の言葉/ })
+        .getAllByRole("img", { name: /^1回目/ })
         .map((kana) => kana.getAttribute("aria-label"));
 
       expect(names).toEqual([
-        "最初の言葉 1文字目 げ、入っていない",
-        "最初の言葉 2文字目 ん、入っていない",
-        "最初の言葉 3文字目 か、場所が違う",
-        "最初の言葉 4文字目 ん、場所も合っている",
+        "1回目 1文字目 げ、入っていない",
+        "1回目 2文字目 ん、入っていない",
+        "1回目 3文字目 か、場所が違う",
+        "1回目 4文字目 ん、場所も合っている",
       ]);
     });
   });
 
   describe("2文字入れた場合", () => {
     beforeEach(() => {
-      renderPlay([], { draft: createKotobaAteDraft("かい") });
+      renderPlay(["げんかん"], { draft: createKotobaAteDraft(4, "かい") });
     });
 
     test("入れた文字に、場所まで分かった文字を並べて見せること", () => {
@@ -148,6 +172,7 @@ describe("KotobaAtePlay", () => {
     const guesses = ["かいだん"];
     const { settledMs } = planKotobaAteReply(
       listKotobaAteMarkedWords(problem, { guesses }),
+      listKotobaAteOpenedKana(problem),
     );
 
     beforeEach(() => {

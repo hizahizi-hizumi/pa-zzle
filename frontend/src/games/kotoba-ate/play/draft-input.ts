@@ -10,7 +10,7 @@ import {
   type KotobaAteKanaSource,
 } from "@/games/kotoba-ate/puzzle/draft";
 import {
-  listKotobaAteKnownKana,
+  listKotobaAteCarriedKana,
   listKotobaAteMarkedWords,
 } from "@/games/kotoba-ate/puzzle/rules";
 import type { KotobaAteAcceptedWords } from "@/games/kotoba-ate/puzzle/word";
@@ -88,9 +88,7 @@ function clearReplaceableDraft<State extends KotobaAteDraftInputState>(
 }
 
 function hasRoom({ problem, puzzleState }: KotobaAteSession): boolean {
-  const knownKana = listKotobaAteKnownKana(
-    listKotobaAteMarkedWords(problem, puzzleState),
-  );
+  const knownKana = listKotobaAteCarriedKana(problem, puzzleState);
   return countKotobaAteDraftRoom(puzzleState.draft, knownKana) > 0;
 }
 

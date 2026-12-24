@@ -14,12 +14,17 @@ import {
 import type { KotobaAteProblemIdentity } from "@/games/kotoba-ate/problem/problem";
 import type { KotobaAtePooledProblem } from "@/games/kotoba-ate/problem/problem-pool";
 import { selectKotobaAteProblemForDifficulty } from "@/games/kotoba-ate/problem-selection";
-import type { KotobaAteDraft } from "@/games/kotoba-ate/puzzle/draft";
+import type {
+  KotobaAteDraft,
+  KotobaAteSlots,
+} from "@/games/kotoba-ate/puzzle/draft";
 import type { KotobaAteKana } from "@/games/kotoba-ate/puzzle/kana";
 import {
   type KotobaAteMarkedWord,
   listKotobaAteMarkedWords,
+  listKotobaAteOpenedKana,
 } from "@/games/kotoba-ate/puzzle/rules";
+import { readKotobaAteWordLength } from "@/games/kotoba-ate/puzzle/word";
 import {
   calculateKotobaAtePlayScore,
   calculateKotobaAteSpeedScoreRule,
@@ -60,6 +65,8 @@ export type KotobaAtePlay = GamePlay<
   KotobaAteSession,
   KotobaAteResult
 > & {
+  /** 始めから開いている文字。 */
+  openedKana: KotobaAteSlots;
   markedWords: readonly KotobaAteMarkedWord[];
   latestSubmissionId: number | null;
   draft: KotobaAteDraft;
@@ -151,7 +158,11 @@ export function useKotobaAtePlay(
     // 当たりだけで時計が止まると、返事より先に当たりだと分かるので、外れでも返事の間は決定した時刻で止める。
     clearedAt: play.repliedSubmittedAt ?? clock.clearedAt,
   });
-  const draftInput = useKotobaAteDraftInput(play.operation, setPlay);
+  const draftInput = useKotobaAteDraftInput(
+    play.operation,
+    setPlay,
+    readKotobaAteWordLength(problem.answer),
+  );
 
   const replay = useCallback(() => {
     const startedAt = Date.now();
@@ -185,6 +196,7 @@ export function useKotobaAtePlay(
     setPlay(completePlayClearAnimation);
   }, []);
 
+  const openedKana = useMemo(() => listKotobaAteOpenedKana(problem), [problem]);
   const markedWords = useMemo(
     () => listKotobaAteMarkedWords(problem, puzzleState),
     [problem, puzzleState],
@@ -206,6 +218,7 @@ export function useKotobaAtePlay(
     completedAt: session.clearedAt,
     elapsedMs,
     result,
+    openedKana,
     markedWords,
     latestSubmissionId: play.latestSubmissionId,
     draft: puzzleState.draft,

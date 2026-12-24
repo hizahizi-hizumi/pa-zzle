@@ -22,7 +22,10 @@ import {
 import type { KotobaAteOperation } from "@/games/kotoba-ate/play/kotoba-ate-play-state";
 import { useKotobaAteDictionary } from "@/games/kotoba-ate/play/use-kotoba-ate-dictionary";
 import type { KotobaAteKanaSource } from "@/games/kotoba-ate/puzzle/draft";
-import type { KotobaAteAcceptedWords } from "@/games/kotoba-ate/puzzle/word";
+import type {
+  KotobaAteAcceptedWords,
+  KotobaAteWordLength,
+} from "@/games/kotoba-ate/puzzle/word";
 import { getNextOperationId } from "@/games/play-sound-effects";
 
 export type KotobaAteDraftInput = {
@@ -39,11 +42,12 @@ export type KotobaAteDraftInput = {
 export function useKotobaAteDraftInput<State extends KotobaAteDraftInputState>(
   restoredOperation: KotobaAteOperation | null,
   setPlay: Dispatch<SetStateAction<State>>,
+  wordLength: KotobaAteWordLength,
   /** 入れる言葉が決まっている場面では、辞書を読まずに、これで受け付けるかを決める。 */
   knownAcceptedWords: KotobaAteAcceptedWords | null = null,
 ): KotobaAteDraftInput {
   const nextOperationId = useRef(getNextOperationId(restoredOperation));
-  const dictionary = useKotobaAteDictionary(knownAcceptedWords);
+  const dictionary = useKotobaAteDictionary(wordLength, knownAcceptedWords);
 
   const loadDictionary = useCallback(() => {
     dictionary.load().then(
@@ -73,11 +77,12 @@ export function useKotobaAteDraftInput<State extends KotobaAteDraftInputState>(
 
   const loadDictionaryAhead = useEffectEvent(loadDictionary);
   const needsDictionary = knownAcceptedWords === null;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: 言葉の長さが変わったら、その長さの辞書を読む。
   useEffect(() => {
     if (needsDictionary) {
       loadDictionaryAhead();
     }
-  }, [needsDictionary]);
+  }, [needsDictionary, wordLength]);
 
   const placeKana = useCallback(
     (kana: string, source: KotobaAteKanaSource) => {

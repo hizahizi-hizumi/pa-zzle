@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { kotobaAteSlotIndexes } from "@/games/kotoba-ate/puzzle/draft";
 import type { KotobaAteMark } from "@/games/kotoba-ate/puzzle/rules";
 import type { KotobaAteWord } from "@/games/kotoba-ate/puzzle/word";
 import { KotobaAteKanaText } from "@/games/kotoba-ate/ui/board/KotobaAteBoard/KotobaAteKanaText";
@@ -27,17 +26,17 @@ export function PreviousWord({
   return (
     <div
       className={cn(
-        "grid h-(--note-height) grid-cols-[repeat(4,var(--cell))] text-[length:calc(var(--note-height)*0.72)] leading-none transition-[height,font-size] duration-(--kana-change) ease-standard motion-reduce:transition-none",
+        "grid h-(--note-height) grid-cols-[repeat(var(--word-length),var(--cell))] text-[length:calc(var(--note-height)*0.72)] leading-none transition-[height,font-size] duration-(--kana-change) ease-standard motion-reduce:transition-none",
         entering && "starting:h-0",
       )}
     >
-      {kotobaAteSlotIndexes.map((index) => {
-        const kana = word[index] ?? "";
+      {Array.from(word, (kana, index) => {
         const mark = marks[index];
         const appearance =
           mark === undefined ? null : kotobaAteWordMarkAppearances[mark];
         return (
           <span
+            // biome-ignore lint/suspicious/noArrayIndexKey: 場所そのものを指す。
             key={index}
             role="img"
             aria-label={`${name} ${index + 1}文字目 ${describeKotobaAteKana(kana, mark)}`}

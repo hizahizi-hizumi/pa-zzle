@@ -8,6 +8,7 @@ import {
   getChangeableKotobaAteKana,
   type KotobaAteDraft,
   type KotobaAteKanaSource,
+  type KotobaAteSlots,
 } from "@/games/kotoba-ate/puzzle/draft";
 import type { KotobaAteKana } from "@/games/kotoba-ate/puzzle/kana";
 import {
@@ -33,6 +34,7 @@ type KotobaAtePlayProps = GamePlayScreenProps<
   KotobaAteDifficulty,
   KotobaAteResult
 > & {
+  openedKana: KotobaAteSlots;
   markedWords: readonly KotobaAteMarkedWord[];
   draft: KotobaAteDraft;
   exhausted: boolean;
@@ -59,6 +61,7 @@ export function KotobaAtePlay({
   elapsedMs,
   result,
   recordFeedback,
+  openedKana,
   markedWords,
   draft,
   exhausted,
@@ -88,6 +91,7 @@ export function KotobaAtePlay({
 }: KotobaAtePlayProps) {
   const playAreaRef = useRef<HTMLElement>(null);
   const { reveal, finishReveal, kanaMarks } = useKotobaAteReply({
+    openedKana,
     markedWords,
     submissionId: latestSubmissionId,
     operation,
@@ -100,7 +104,7 @@ export function KotobaAtePlay({
   useKotobaAteSoundEffects(operation, progress);
   const input = useKotobaAteInput({
     draft,
-    knownKana: listKotobaAteKnownKana(markedWords),
+    knownKana: listKotobaAteKnownKana(markedWords, openedKana),
     draftReplaceable,
     replying: !reveal.settled,
     disabled: interactionDisabled,
@@ -167,6 +171,7 @@ export function KotobaAtePlay({
         <div className="flex min-h-0 flex-1 flex-col lg:landscape:flex-row lg:landscape:items-center lg:landscape:justify-center lg:landscape:gap-10 lg:landscape:px-8 lg:landscape:pb-6">
           <main className="mx-3 min-h-0 flex-1 [container-type:size] lg:landscape:mx-0 lg:landscape:h-full lg:landscape:max-w-160">
             <KotobaAteBoard
+              openedKana={openedKana}
               markedWords={markedWords}
               reveal={reveal}
               draft={draft}
@@ -177,6 +182,7 @@ export function KotobaAtePlay({
                 operation,
                 waitingForDictionary,
                 ended,
+                wordLength: openedKana.length,
               })}
               clearedAnswerSpelling={cleared ? answerSpelling : null}
               onPressSlot={pressSlot}

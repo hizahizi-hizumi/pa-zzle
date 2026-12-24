@@ -2,7 +2,7 @@ import type { KotobaAteProblemIdentity } from "@/games/kotoba-ate/problem/proble
 import {
   type KotobaAteDraft,
   type KotobaAteSlotSelection,
-  kotobaAteSlotIndexes,
+  listKotobaAteSlotIndexes,
 } from "@/games/kotoba-ate/puzzle/draft";
 import {
   isKotobaAteKana,
@@ -67,52 +67,57 @@ export type KotobaAtePlayState = {
 
 export const KOTOBA_ATE_FIRST_ROW_KANA: KotobaAteKana = "あ";
 
-function isSlotIndex(value: unknown): value is number {
-  return kotobaAteSlotIndexes.some((index) => index === value);
-}
-
-function isSlotSelection(value: unknown): value is KotobaAteSlotSelection {
+function isSlotSelection(
+  value: unknown,
+  slotIndexes: readonly unknown[],
+): value is KotobaAteSlotSelection {
   return (
     isRecordObject(value) &&
-    isSlotIndex(value.index) &&
+    slotIndexes.includes(value.index) &&
     (value.origin === "chosen" || value.origin === "erased")
   );
 }
 
-function readDraft(value: unknown): KotobaAteDraft | null {
+function readDraft(value: unknown, wordLength: number): KotobaAteDraft | null {
   if (!isRecordObject(value)) {
     return null;
   }
+  const slotIndexes = listKotobaAteSlotIndexes(wordLength);
   const { placed, placedOrder, selection, passedIndexes } = value;
   if (
     !Array.isArray(placed) ||
-    placed.length !== kotobaAteSlotIndexes.length ||
+    placed.length !== wordLength ||
     !placed.every(
       (kana) =>
         kana === null || (typeof kana === "string" && isKotobaAteKana(kana)),
     ) ||
     !Array.isArray(placedOrder) ||
     placedOrder.toSorted().join() !==
-      kotobaAteSlotIndexes.filter((index) => placed[index] !== null).join() ||
-    !(selection === null || isSlotSelection(selection)) ||
+      slotIndexes.filter((index) => placed[index] !== null).join() ||
+    !(selection === null || isSlotSelection(selection, slotIndexes)) ||
     !Array.isArray(passedIndexes) ||
-    !passedIndexes.every(isSlotIndex)
+    !passedIndexes.every((index) => slotIndexes.includes(index))
   ) {
     return null;
   }
   return { placed, placedOrder, selection, passedIndexes };
 }
 
-function readPuzzleState(value: unknown): KotobaAteState | null {
+function readPuzzleState(
+  value: unknown,
+  wordLength: number,
+): KotobaAteState | null {
   if (
     !isRecordObject(value) ||
     !Array.isArray(value.guesses) ||
     value.guesses.length > KOTOBA_ATE_GUESS_LIMIT ||
-    !value.guesses.every(isKotobaAteWord)
+    !value.guesses.every(
+      (word) => isKotobaAteWord(word) && word.length === wordLength,
+    )
   ) {
     return null;
   }
-  const draft = readDraft(value.draft);
+  const draft = readDraft(value.draft, wordLength);
   return draft === null ? null : { guesses: value.guesses, draft };
 }
 
@@ -127,7 +132,10 @@ function readSession(
   if (!isRecordObject(value)) {
     return null;
   }
-  const puzzleState = readPuzzleState(value.puzzleState);
+  const puzzleState = readPuzzleState(
+    value.puzzleState,
+    initial.problem.answer.length,
+  );
   const { status, startedAt, clearedAt, exhaustedAt } = value;
   if (
     puzzleState === null ||

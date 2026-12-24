@@ -73,6 +73,7 @@ export function PlayableKotobaAte({
     <>
       <KotobaAtePlay
         {...screenProps}
+        openedKana={play.openedKana}
         markedWords={play.markedWords}
         draft={play.draft}
         exhausted={play.exhausted}

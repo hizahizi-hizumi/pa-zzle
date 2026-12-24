@@ -1,13 +1,17 @@
 import type { KotobaAteRejectionReason } from "@/games/kotoba-ate/play/kotoba-ate-play-state";
-import { KOTOBA_ATE_WORD_LENGTH } from "@/games/kotoba-ate/puzzle/word";
 import { getKotobaAteBoardNotice } from "@/games/kotoba-ate/ui/board/board-notice";
 
-const quiet = { operation: null, waitingForDictionary: false, ended: false };
+const quiet = {
+  operation: null,
+  waitingForDictionary: false,
+  ended: false,
+  wordLength: 7,
+};
 
 describe("getKotobaAteBoardNotice", () => {
   test.each<[KotobaAteRejectionReason, string]>([
-    ["incomplete", `${KOTOBA_ATE_WORD_LENGTH}文字に足りない`],
-    ["full", `もう${KOTOBA_ATE_WORD_LENGTH}文字入っている`],
+    ["incomplete", "7文字に足りない"],
+    ["full", "もう7文字入っている"],
     ["repeated", "もう入れた言葉"],
     ["unknown", "辞書に無い言葉"],
     ["dictionary-unavailable", "辞書を読めない。もう一度「決定」"],

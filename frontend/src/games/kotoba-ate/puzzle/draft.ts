@@ -2,7 +2,6 @@ import {
   getNextKotobaAteKanaForm,
   type KotobaAteKana,
 } from "@/games/kotoba-ate/puzzle/kana";
-import { KOTOBA_ATE_WORD_LENGTH } from "@/games/kotoba-ate/puzzle/word";
 
 /** 言葉の中の場所ごとの文字。文字の無い場所は `null`。 */
 export type KotobaAteSlots = readonly (KotobaAteKana | null)[];
@@ -25,15 +24,18 @@ export type KotobaAteDraft = {
   passedIndexes: readonly number[];
 };
 
-export const kotobaAteSlotIndexes: readonly number[] = Array.from(
-  { length: KOTOBA_ATE_WORD_LENGTH },
-  (_, index) => index,
-);
+export function listKotobaAteSlotIndexes(wordLength: number): number[] {
+  return Array.from({ length: wordLength }, (_, index) => index);
+}
 
-export function createKotobaAteDraft(word = ""): KotobaAteDraft {
+export function createKotobaAteDraft(
+  wordLength: number,
+  word = "",
+): KotobaAteDraft {
+  const slotIndexes = listKotobaAteSlotIndexes(wordLength);
   return {
-    placed: kotobaAteSlotIndexes.map((index) => word[index] ?? null),
-    placedOrder: kotobaAteSlotIndexes.slice(0, word.length),
+    placed: slotIndexes.map((index) => word[index] ?? null),
+    placedOrder: slotIndexes.slice(0, word.length),
     selection: null,
     passedIndexes: [],
   };
@@ -52,11 +54,9 @@ export function findKotobaAteDraftCursor(
     return draft.selection.index;
   }
   const start = getIndexAfterLastPlaced(draft);
+  const slotIndexes = listKotobaAteSlotIndexes(draft.placed.length);
   return (
-    [
-      ...kotobaAteSlotIndexes.slice(start),
-      ...kotobaAteSlotIndexes.slice(0, start),
-    ].find(
+    [...slotIndexes.slice(start), ...slotIndexes.slice(0, start)].find(
       (index) => knownKana[index] === null && draft.placed[index] === null,
     ) ?? null
   );
@@ -81,9 +81,8 @@ function listPassableIndexes(
   const start = getIndexAfterLastPlaced(draft);
   const cursor = findKotobaAteDraftCursor(draft, knownKana);
   // 次の場所が前へ回り込むときも、言葉の終わりまでの文字は続けて打てる。
-  const end =
-    cursor === null || cursor < start ? KOTOBA_ATE_WORD_LENGTH : cursor;
-  return kotobaAteSlotIndexes
+  const end = cursor === null || cursor < start ? draft.placed.length : cursor;
+  return listKotobaAteSlotIndexes(draft.placed.length)
     .slice(start, end)
     .filter(
       (index) =>
@@ -119,9 +118,7 @@ export function readKotobaAteDraftSlots(
   { placed }: KotobaAteDraft,
   knownKana: KotobaAteSlots,
 ): KotobaAteSlots {
-  return kotobaAteSlotIndexes.map(
-    (index) => placed[index] ?? knownKana[index] ?? null,
-  );
+  return placed.map((kana, index) => kana ?? knownKana[index] ?? null);
 }
 
 function replacePlaced(
@@ -238,7 +235,7 @@ export function eraseKanaInKotobaAteDraft(
     (index) => index !== erasedIndex,
   );
   return placedOrder.length === 0
-    ? createKotobaAteDraft()
+    ? createKotobaAteDraft(draft.placed.length)
     : {
         placed: replacePlaced(draft, erasedIndex, null),
         placedOrder,

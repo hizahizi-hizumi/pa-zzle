@@ -15,7 +15,7 @@ import type { KotobaAteRejectionReason } from "@/games/kotoba-ate/play/kotoba-at
 import { createKotobaAteDraft } from "@/games/kotoba-ate/puzzle/draft";
 import { createKotobaAteSession } from "@/games/kotoba-ate/session/session";
 
-const problem = { opener: "ああああ", answer: "かかかか" };
+const problem = { answer: "かかかか", openedIndex: 0 };
 const wrongWord = "ささささ";
 const submittedAt = 11_000;
 const operationId = 7;
@@ -28,7 +28,7 @@ function createState(
   return {
     session: {
       ...session,
-      puzzleState: { guesses: [], draft: createKotobaAteDraft(draft) },
+      puzzleState: { guesses: [], draft: createKotobaAteDraft(4, draft) },
     },
     progress: "playing",
     operation: null,
@@ -62,7 +62,7 @@ describe("placeKotobaAteDraftInputKana", () => {
     ...firstKanaPlaced,
     session: {
       ...firstKanaPlaced.session,
-      problem: { opener: "さんさん", answer: "かんかん" },
+      problem: { answer: "かんかん", openedIndex: 1 },
     },
   };
   const rejectedWithChosenSlot = chooseKotobaAteDraftInputSlot(
@@ -232,7 +232,7 @@ describe("submitKotobaAteDraftInput", () => {
     });
     expect(state.session.puzzleState).toEqual({
       guesses: [],
-      draft: createKotobaAteDraft(wrongWord),
+      draft: createKotobaAteDraft(4, wrongWord),
     });
   });
 
@@ -299,17 +299,17 @@ describe("waitForKotobaAteDictionary", () => {
     expect(state.session.puzzleState.guesses).toEqual([]);
   });
 
-  test.each([
-    ["文字の足りない言葉", "か", "incomplete"],
-    ["最初の1語と同じ言葉", problem.opener, "repeated"],
-  ])("%sは、待たずに断ること", (_, draft, reason) => {
+  test("文字の足りない言葉は、待たずに断ること", () => {
     const state = waitForKotobaAteDictionary(
-      createState(draft),
+      createState("か"),
       submittedAt,
       operationId,
     );
 
     expect(state.waitingSubmittedAt).toBeNull();
-    expect(state.operation).toMatchObject({ type: "rejected", reason });
+    expect(state.operation).toMatchObject({
+      type: "rejected",
+      reason: "incomplete",
+    });
   });
 });

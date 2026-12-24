@@ -3,11 +3,16 @@ import {
   type KotobaAteMarkTable,
   listKotobaAteMatchingWords,
 } from "@/games/kotoba-ate/problem/generation/mark-table";
-import type { KotobaAteProblem } from "@/games/kotoba-ate/problem/problem";
 import {
   KOTOBA_ATE_WORD_LENGTH,
   type KotobaAteWord,
 } from "@/games/kotoba-ate/puzzle/word";
+
+/** 最初の1語を見せて始める問題。 */
+export type KotobaAteOpenerProblem = {
+  opener: KotobaAteWord;
+  answer: KotobaAteWord;
+};
 
 export type KotobaAteCandidateFeatures = {
   /** 最初の1語の印に合う言葉の数。答えも数える。 */
@@ -57,7 +62,7 @@ export function countKotobaAteLookalikes(
 }
 
 export function analyzeKotobaAteCandidates(
-  { opener, answer }: KotobaAteProblem,
+  { opener, answer }: KotobaAteOpenerProblem,
   table: KotobaAteMarkTable,
 ): KotobaAteCandidateAnalysis | null {
   const openerIndex = table.indexByWord.get(opener);
@@ -100,7 +105,7 @@ export function analyzeKotobaAteNarrowing(
 }
 
 export function analyzeKotobaAteDifficulty(
-  problem: KotobaAteProblem,
+  problem: KotobaAteOpenerProblem,
   table: KotobaAteMarkTable,
   { maximumCandidateCount }: KotobaAteAnalysisScope,
 ): KotobaAteDifficultyAnalysis {

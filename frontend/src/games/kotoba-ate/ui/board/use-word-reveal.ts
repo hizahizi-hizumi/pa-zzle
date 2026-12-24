@@ -1,9 +1,9 @@
 import { useEffect, useEffectEvent, useLayoutEffect, useState } from "react";
+import type { KotobaAteSlots } from "@/games/kotoba-ate/puzzle/draft";
 import type {
   KotobaAteMark,
   KotobaAteMarkedWord,
 } from "@/games/kotoba-ate/puzzle/rules";
-import { KOTOBA_ATE_WORD_LENGTH } from "@/games/kotoba-ate/puzzle/word";
 import { planKotobaAteReply } from "@/games/kotoba-ate/ui/board/reply-timing";
 import { prefersReducedMotion } from "@/lib/motion";
 
@@ -13,6 +13,7 @@ export type KotobaAteWordReveal = {
 };
 
 type WordRevealOptions = {
+  openedKana: KotobaAteSlots;
   markedWords: readonly KotobaAteMarkedWord[];
   /** いちばん新しい言葉を決定した操作。開き直したプレイのように、返事を見せ直さない間は `null`。 */
   submissionId: number | null;
@@ -21,7 +22,7 @@ type WordRevealOptions = {
 };
 
 export const revealedKotobaAteWord: KotobaAteWordReveal = {
-  revealedKanaCount: KOTOBA_ATE_WORD_LENGTH,
+  revealedKanaCount: Number.POSITIVE_INFINITY,
   settled: true,
 };
 
@@ -37,6 +38,7 @@ export type KotobaAteWordRevealControl = {
 };
 
 export function useWordReveal({
+  openedKana,
   markedWords,
   submissionId,
   onRevealKana,
@@ -73,7 +75,9 @@ export function useWordReveal({
     });
   });
   const settleOnTime = useEffectEvent(settle);
-  const planReply = useEffectEvent(() => planKotobaAteReply(markedWords));
+  const planReply = useEffectEvent(() =>
+    planKotobaAteReply(markedWords, openedKana),
+  );
 
   useEffect(() => {
     if (submissionId === null || !animated || settled) {

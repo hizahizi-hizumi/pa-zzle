@@ -14,7 +14,7 @@ function repeatKana(kana: string): string {
   return kana.repeat(KOTOBA_ATE_WORD_LENGTH);
 }
 
-const problem = { opener: repeatKana("あ"), answer: repeatKana("か") };
+const problem = { answer: repeatKana("か"), openedIndex: 0 };
 const initial: KotobaAtePlayState = {
   problemIdentity: createKotobaAteProblemIdentity(problem),
   answerSpelling: "表記",
@@ -27,7 +27,7 @@ const initial: KotobaAtePlayState = {
   repliedSubmittedAt: null,
   selectedRowKana: "あ",
 };
-const draft = chooseKotobaAteDraftSlot(createKotobaAteDraft("か"), 3);
+const draft = chooseKotobaAteDraftSlot(createKotobaAteDraft(4, "か"), 3);
 const played: KotobaAtePlayState = {
   ...initial,
   session: {
@@ -52,7 +52,7 @@ const rejectedPlays = (["unknown", "repeated"] as const).map((reason) => ({
     ...played.session,
     puzzleState: {
       guesses: [],
-      draft: createKotobaAteDraft(repeatKana("さ")),
+      draft: createKotobaAteDraft(4, repeatKana("さ")),
     },
   },
   operation: { id: 3, type: "rejected", reason, changesNotice: true } as const,
@@ -122,7 +122,10 @@ describe("kotobaAtePlayStateCodec", () => {
   test.each([
     ["オブジェクトでない値", null],
     ["盤面の無い保存", storeWithPuzzleState(undefined)],
-    ["文字数の違う言葉", storeWithPuzzleState({ guesses: ["さ"], draft })],
+    [
+      "文字数の違う言葉",
+      storeWithPuzzleState({ guesses: ["さ".repeat(5)], draft }),
+    ],
     [
       "文字列で持った入力中の言葉",
       storeWithPuzzleState({ guesses: [], draft: "か" }),

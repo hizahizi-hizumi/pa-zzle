@@ -24,8 +24,8 @@ function repeatKana(kana: string): string {
 
 const acceptedWords = new Set(kotobaAteKanaList.map(repeatKana));
 const problem: KotobaAteProblem = {
-  opener: repeatKana("あ"),
   answer: repeatKana("か"),
+  openedIndex: 3,
 };
 const wrongWords = ["さ", "た", "な", "は", "ま", "や", "ら", "わ", "ん"]
   .map(repeatKana)
@@ -37,7 +37,10 @@ const startedSession = createKotobaAteSession(problem, startedAt);
 function draftWord(session: KotobaAteSession, word: string): KotobaAteSession {
   return {
     ...session,
-    puzzleState: { ...session.puzzleState, draft: createKotobaAteDraft(word) },
+    puzzleState: {
+      ...session.puzzleState,
+      draft: createKotobaAteDraft(4, word),
+    },
   };
 }
 
@@ -68,10 +71,10 @@ const endedSessions = [
 ] as const;
 
 describe("createKotobaAteSession", () => {
-  test("答えと同じ言葉から始まる問題を拒むこと", () => {
+  test("答えの外の文字を開ける問題を拒むこと", () => {
     const act = () =>
       createKotobaAteSession(
-        { opener: problem.answer, answer: problem.answer },
+        { answer: problem.answer, openedIndex: problem.answer.length },
         startedAt,
       );
 
@@ -96,7 +99,7 @@ describe("submitKotobaAteSessionDraft", () => {
           status: "playing",
           puzzleState: {
             guesses: [wrongWords[0]],
-            draft: createKotobaAteDraft(),
+            draft: createKotobaAteDraft(4),
           },
           exhaustedAt: null,
         },
