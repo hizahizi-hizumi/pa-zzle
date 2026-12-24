@@ -105,7 +105,9 @@ describe("PearlLoopTutorial", () => {
   test("始める前に、何をするパズルかを言うこと", () => {
     render(<PearlLoopTutorial open onClose={vi.fn()} />);
 
-    const purpose = screen.getByText(pearlLoopTutorial.intro.purpose);
+    const purpose = screen.getByText(
+      pearlLoopTutorial.intro.purpose.replace("\n", " "),
+    );
 
     expect(purpose).toBeTruthy();
   });

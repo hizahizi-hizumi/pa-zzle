@@ -125,7 +125,7 @@ export function PearlLoopHowToPlayDialog({
     <HowToPlayOverlay
       open={open}
       game={game}
-      description="真珠に/糸を通して/1つの首飾りを/作る/パズルです。"
+      description="真珠を/糸でつないで/1つの星座を/作る/パズルです。"
       goal={<GoalPlayback />}
       onClose={onClose}
       onOpenTutorial={onOpenTutorial}
@@ -139,7 +139,7 @@ export function PearlLoopHowToPlayDialog({
           )}
           {renderRule(
             "白い真珠では/糸を/まっすぐ/通します。/真珠のすぐ前か次のマスで/曲げます。",
-            "前と次の両方で/曲げることも/できます。/黒い真珠も/白い真珠も/決まりに合うと/金の縁取りが/付きます。/縁取りが/付いても/答えと/同じ通し方とは/限りません。",
+            "前と次の両方で/曲げることも/できます。/黒い真珠も/白い真珠も/決まりに合うと/縁取りが/付きます。/縁取りが/付いても/答えと/同じ通し方とは/限りません。",
             whiteRuleExamples,
             "pearl",
           )}
