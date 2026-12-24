@@ -42,6 +42,7 @@ describe("TutorialStage", () => {
   let onRestart: ReturnType<typeof vi.fn<() => void>>;
   let onClose: ReturnType<typeof vi.fn<() => void>>;
   let onRequestHint: ReturnType<typeof vi.fn<() => void>>;
+  let onAdvance: ReturnType<typeof vi.fn<() => void>>;
   let boardIntro: TutorialStageBoardIntro | undefined;
 
   beforeEach(() => {
@@ -50,6 +51,7 @@ describe("TutorialStage", () => {
     onRestart = vi.fn<() => void>();
     onClose = vi.fn<() => void>();
     onRequestHint = vi.fn<() => void>();
+    onAdvance = vi.fn<() => void>();
     boardIntro = undefined;
   });
 
@@ -60,6 +62,7 @@ describe("TutorialStage", () => {
     spotlighting = false,
     finish = { entry: "play", onReturnToPlay: vi.fn() },
     hintRequestable = false,
+    advanceable = false,
     howToPlay = false,
     renderPhrase,
   }: {
@@ -69,6 +72,7 @@ describe("TutorialStage", () => {
     spotlighting?: boolean;
     finish?: TutorialFinish;
     hintRequestable?: boolean;
+    advanceable?: boolean;
     howToPlay?: boolean;
     renderPhrase?: (phrase: string) => ReactNode;
   } = {}): (nextPhase: TutorialPhase) => void {
@@ -94,6 +98,7 @@ describe("TutorialStage", () => {
           onIntroEnd={onIntroEnd}
           onRestart={onRestart}
           onRequestHint={hintRequestable ? onRequestHint : null}
+          onAdvance={advanceable ? onAdvance : null}
           renderHowToPlayDialog={
             howToPlay
               ? ({ open: shown, onClose: onCloseHowToPlay }) =>
@@ -273,6 +278,34 @@ describe("TutorialStage", () => {
         expect(scrimDuringScene).toBeNull();
         expect(scrim).not.toBeNull();
       });
+    });
+  });
+
+  describe("一言を先へ進める操作を渡した場合", () => {
+    function queryAdvanceButton(): HTMLElement | null {
+      return within(getScreen()).queryByRole("button", { name: "次へ" });
+    }
+
+    describe("盤面を解いている間", () => {
+      beforeEach(() => {
+        renderStage({ phase: "playing", advanceable: true });
+      });
+
+      test("次へを押すと、先へ進める操作を知らせること", () => {
+        fireEvent.click(
+          within(getScreen()).getByRole("button", { name: "次へ" }),
+        );
+
+        expect(onAdvance).toHaveBeenCalledOnce();
+      });
+    });
+
+    test("解き終えた後は、次へを出さないこと", () => {
+      renderStage({ phase: "solved", advanceable: true });
+
+      const advanceButton = queryAdvanceButton();
+
+      expect(advanceButton).toBeNull();
     });
   });
 

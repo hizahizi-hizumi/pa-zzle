@@ -17,7 +17,8 @@ type ScoreCriterionUnit =
   | "人"
   | "マス"
   | "色"
-  | "か所";
+  | "か所"
+  | "棟";
 
 export type ScorePenalty = {
   subject: string;

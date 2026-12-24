@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="ビルディングパズル">
+  <path fill="var(--game-pictogram-soft)" fill-rule="evenodd" d="M84 75H100V98H84ZM89 85H95V91H89Z"/>
+  <path fill="none" stroke="var(--game-pictogram-soft)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" d="M85 75L91.4 65H106V86.7L100 97M100 75L106 65"/>
+  <path fill="var(--game-pictogram-strong)" fill-rule="evenodd" d="M42 36H72V98H42ZM48.5 85H55V92H48.5ZM59 85H65.5V92H59ZM48.5 70.8H55V77.8H48.5ZM59 70.8H65.5V77.8H59ZM48.5 56.6H55V63.6H48.5ZM59 56.6H65.5V63.6H59ZM48.5 42.4H55V49.4H48.5ZM59 42.4H65.5V49.4H59Z"/>
+  <path fill="none" stroke="var(--game-pictogram-strong)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" d="M43 36L51.4 23H80V83.7L72 97M72 36L80 23"/>
+  <path fill="var(--game-pictogram-strong)" fill-rule="evenodd" d="M11 61H30L36 75L30 89H11ZM15.92 83.5L27.08 83.5L27.08 81.02L23.45 81.02L23.45 66.5L20.07 66.5L16.35 69.17L16.35 72.07L20.31 69.22L20.43 69.22L20.43 81.02L15.92 81.02L15.92 83.5Z"/>
+</svg>
