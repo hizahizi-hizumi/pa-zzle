@@ -126,6 +126,13 @@ export function getReflectionEntryIndex(
   return reflectionSides.indexOf(side) * size + index;
 }
 
+export function isReflectionStepTurnedBack({
+  entering,
+  leaving,
+}: ReflectionLaserStep): boolean {
+  return leaving !== null && Math.abs(leaving - entering) === 2;
+}
+
 export function traceReflectionLaser(
   board: ReflectionBoard,
   entry: ReflectionEntry,

@@ -95,7 +95,12 @@ export function ReflectionClueButton({
       onClick={selectHandlers.onClick}
       onFocus={() => onFocus(focusKey)}
       style={{ gridRow: row, gridColumn: column }}
-      className="group relative flex min-h-0 min-w-0 touch-manipulation select-none flex-col items-center justify-center gap-[calc(var(--reflection-unit)*0.05)] leading-none text-foreground outline-none focus-visible:z-10 focus-visible:bg-accent/70 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-foreground/70 disabled:cursor-default enabled:hover:bg-accent/50 enabled:active:bg-accent"
+      className={cn(
+        "group relative flex min-h-0 min-w-0 touch-manipulation select-none flex-col items-center justify-center gap-[calc(var(--reflection-unit)*0.05)] leading-none text-foreground outline-none focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-foreground/70 disabled:cursor-default",
+        // 合った数字は一致の地の色で応える。ボタンの地も変えると、一致の地の外へはみ出して見える。
+        !matched &&
+          "focus-visible:bg-accent/70 enabled:hover:bg-accent/50 enabled:active:bg-accent",
+      )}
     >
       {/* 一致や光路の変化で記号の位置が動かないよう、行の要素を出し入れしない。 */}
       <span
@@ -135,7 +140,9 @@ export function ReflectionClueButton({
         <span
           className={cn(
             "flex",
-            reflectionOutcomeToneClassNames[clue.outcome],
+            matched
+              ? reflectionToneClassNames.clueMatchLabel
+              : reflectionOutcomeToneClassNames[clue.outcome],
             insideLaserCount !== null && "invisible",
           )}
         >

@@ -3,11 +3,14 @@ import {
   type ReflectionBoard,
 } from "@/games/reflection/puzzle/board";
 import {
+  isReflectionStepTurnedBack,
   isSameReflectionEntry,
   listReflectionEntries,
   type ReflectionEntry,
+  type ReflectionLaserStep,
   type ReflectionLaserTrace,
   type ReflectionSide,
+  stepReflectionPosition,
   traceReflectionLaser,
 } from "@/games/reflection/puzzle/laser";
 
@@ -105,7 +108,6 @@ export function getReflectionBoardOrigin(): ReflectionPoint {
   return { x: BOARD_OFFSET, y: BOARD_OFFSET };
 }
 
-/** 盤面の外枠は外側に描くため、盤面の縁が枠の内側の縁になる。 */
 export function getReflectionLaserEnd(
   size: number,
   entry: ReflectionEntry,
@@ -115,6 +117,137 @@ export function getReflectionLaserEnd(
   const { dx, dy } = getReflectionOutwardVector(entry.side);
   const distance = GAP_TRACK + inset;
   return { x: anchor.x - dx * distance, y: anchor.y - dy * distance };
+}
+
+/** `ReflectionPieceIcon` の鏡の面は、どの鏡もマスの中心からほぼこの長さだけ手前にある。 */
+const MIRROR_FACE_DISTANCE = 0.2;
+
+function getTurnPoint(
+  size: number,
+  step: ReflectionLaserStep,
+): ReflectionPoint {
+  const center = getCellCenter(size, step.cellIndex);
+  if (!isReflectionStepTurnedBack(step)) return center;
+
+  const { row, column } = stepReflectionPosition(0, 0, step.entering);
+  return {
+    x: center.x - column * MIRROR_FACE_DISTANCE,
+    y: center.y - row * MIRROR_FACE_DISTANCE,
+  };
+}
+
+const LIT_CELL_INSET = 0.02;
+
+export function getReflectionLitCellRect(
+  size: number,
+  cellIndex: number,
+): ReflectionRect {
+  const center = getCellCenter(size, cellIndex);
+  const side = 1 - LIT_CELL_INSET * 2;
+  return {
+    x: center.x - side / 2,
+    y: center.y - side / 2,
+    width: side,
+    height: side,
+  };
+}
+
+type ReflectionLightHit = ReflectionPoint & {
+  /** 光を入れてから当たるまでに進んだ割合。 */
+  progress: number;
+};
+
+export function getReflectionStepProgress(
+  { path, exit }: ReflectionLaserTrace,
+  stepIndex: number,
+): number {
+  // 吸い込まれた光は、最後のマスの中心で止まる。
+  const travelledCells = exit === null ? path.length - 0.5 : path.length;
+  return (stepIndex + 0.5) / travelledCells;
+}
+
+type ReflectionLitStep = {
+  cellIndex: number;
+  progress: number;
+  passedAgain: boolean;
+};
+
+export function listReflectionLitSteps(
+  trace: ReflectionLaserTrace,
+): ReflectionLitStep[] {
+  return trace.path.map(({ cellIndex }, stepIndex) => ({
+    cellIndex,
+    progress: getReflectionStepProgress(trace, stepIndex),
+    passedAgain: trace.path
+      .slice(0, stepIndex)
+      .some((earlier) => earlier.cellIndex === cellIndex),
+  }));
+}
+
+export function listReflectionLightHits(
+  size: number,
+  trace: ReflectionLaserTrace,
+): ReflectionLightHit[] {
+  return trace.path.flatMap((step, stepIndex) =>
+    step.leaving === step.entering
+      ? []
+      : [
+          {
+            ...getCellCenter(size, step.cellIndex),
+            progress: getReflectionStepProgress(trace, stepIndex),
+          },
+        ],
+  );
+}
+
+export const FRAME_WIDTH = 0.11;
+const FRAME_SIDE_DEPTH = 0.05;
+export const PORT_WIDTH = 0.4;
+
+export const LASER_TIP_OUTSET = FRAME_WIDTH + 0.04;
+
+type ReflectionRect = {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+};
+
+type ReflectionFrameBar = { face: ReflectionRect; side: ReflectionRect };
+
+function shiftToSide(face: ReflectionRect): ReflectionFrameBar {
+  return { face, side: { ...face, y: face.y + FRAME_SIDE_DEPTH } };
+}
+
+/** 縦の枠の側面は、すぐ下の口にある光の端へかぶらないよう、枠の長さの中に収める。 */
+function fitSideWithin(bar: ReflectionRect): ReflectionFrameBar {
+  return shiftToSide({ ...bar, height: bar.height - FRAME_SIDE_DEPTH });
+}
+
+/** 枠は盤面の外側に描く。内側に描くと、マスの中心が外周の数字と光路からずれる。 */
+export function listReflectionFrameBars(size: number): ReflectionFrameBar[] {
+  const start = BOARD_OFFSET;
+  const end = BOARD_OFFSET + size;
+  const ports = Array.from({ length: size }, (_, index) => ({
+    from: start + index + 0.5 - PORT_WIDTH / 2,
+    to: start + index + 0.5 + PORT_WIDTH / 2,
+  }));
+  return Array.from({ length: size + 1 }, (_, index) => ({
+    from: ports[index - 1]?.to ?? start - FRAME_WIDTH,
+    to: ports[index]?.from ?? end + FRAME_WIDTH,
+    abovePort: index < size,
+  })).flatMap(({ from, to, abovePort }) => {
+    const length = to - from;
+    const horizontal = { x: from, width: length, height: FRAME_WIDTH };
+    const vertical = { y: from, width: FRAME_WIDTH, height: length };
+    const buildVertical = abovePort ? fitSideWithin : shiftToSide;
+    return [
+      shiftToSide({ ...horizontal, y: start - FRAME_WIDTH }),
+      shiftToSide({ ...horizontal, y: end }),
+      buildVertical({ ...vertical, x: start - FRAME_WIDTH }),
+      buildVertical({ ...vertical, x: end }),
+    ];
+  });
 }
 
 export type ReflectionLaserEndInsets = {
@@ -130,7 +263,7 @@ export function getReflectionLaserPoints(
 ): ReflectionPoint[] {
   const turns = trace.path
     .filter((step) => step.leaving !== step.entering)
-    .map((step) => getCellCenter(size, step.cellIndex));
+    .map((step) => getTurnPoint(size, step));
   const start = getReflectionLaserEnd(
     size,
     entry,

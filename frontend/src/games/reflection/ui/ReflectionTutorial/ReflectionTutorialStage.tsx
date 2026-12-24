@@ -72,7 +72,7 @@ export function ReflectionTutorialStage({
   return (
     // 上下に余白を取る。上は、上の辺の外周ヒントの外に出す今の光のマスの数を、上の進み具合に重ねないため。
     // 下は、ストックを指す指を、盤面の下の一言に重ねないため。
-    <div className="flex w-[min(100cqw,calc(100cqh-6.75rem),28rem)] flex-col gap-2 pt-4 pb-8">
+    <div className="flex w-[min(100cqw,calc(100cqh-7rem),28rem)] flex-col gap-3.5 pt-4 pb-8">
       <div className="relative aspect-square w-full">
         <ReflectionTutorialRewind
           active={scene === "start" && playing}

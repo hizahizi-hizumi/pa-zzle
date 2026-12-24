@@ -1,3 +1,5 @@
+import type { CSSProperties } from "react";
+
 import {
   HowToPlayPressHint,
   type HowToPlayPressHintCorner,
@@ -7,6 +9,8 @@ import {
 import { TutorialCue } from "@/components/TutorialCue";
 import { TutorialSpotlight } from "@/components/TutorialSpotlight";
 import type { ReflectionCell } from "@/games/reflection/puzzle/board";
+import type { ReflectionSide } from "@/games/reflection/puzzle/laser";
+import { LASER_TIP_OUTSET } from "@/games/reflection/ui/board/board-geometry";
 import type { ReflectionCue } from "@/games/reflection/ui/board/cue";
 import { cn } from "@/lib/utils";
 
@@ -26,6 +30,15 @@ const spotlightClassNames = {
   stock: "inset-0",
 } as const satisfies Record<ReflectionCuePlace, string>;
 
+/** 盤面の端のマスでは、枠の口にある光路の端まで浮かび上がらせる。 */
+function getCellSpotlightStyle(
+  boardEdges: readonly ReflectionSide[],
+): CSSProperties {
+  return Object.fromEntries(
+    boardEdges.map((side) => [side, `${-LASER_TIP_OUTSET * 100}%`]),
+  );
+}
+
 const pointerPlacements = {
   cell: "center",
   "row-clue": "center",
@@ -37,6 +50,7 @@ type ReflectionCueLayerProps = {
   cues: readonly ReflectionCue[];
   place: ReflectionCuePlace;
   cell?: ReflectionCell;
+  boardEdges?: readonly ReflectionSide[];
 };
 
 type HintPlacement = {
@@ -71,6 +85,7 @@ export function ReflectionCueLayer({
   cues,
   place,
   cell,
+  boardEdges = [],
 }: ReflectionCueLayerProps) {
   return cues.map(function renderCue(cue) {
     if (cue.kind === "hint") {
@@ -84,11 +99,13 @@ export function ReflectionCueLayer({
     }
     if (cue.kind === "spotlight") {
       return (
-        <TutorialSpotlight
+        <span
           key={cue.kind}
-          active
-          className={spotlightClassNames[place]}
-        />
+          className="pointer-events-none absolute inset-0"
+          style={getCellSpotlightStyle(boardEdges)}
+        >
+          <TutorialSpotlight active className={spotlightClassNames[place]} />
+        </span>
       );
     }
     return (

@@ -12,7 +12,7 @@ import {
   _private,
   GoalPlayback,
 } from "@/games/reflection/ui/ReflectionHowToPlayDialog/GoalPlayback";
-import { playLayeredSound, playSound } from "@/lib/audio/sound-effects";
+import { playSound } from "@/lib/audio/sound-effects";
 import { prefersReducedMotion } from "@/lib/motion";
 
 vi.mock("@/lib/motion", async (importOriginal) => ({
@@ -23,7 +23,6 @@ vi.mock("@/lib/motion", async (importOriginal) => ({
 vi.mock("@/lib/audio/sound-effects", () => ({
   REPEATED_SOUND_VARIATION: {},
   defineSoundEffect: (url: string) => ({ url }),
-  playLayeredSound: vi.fn(),
   playSound: vi.fn(),
   prepareSoundEffects: vi.fn(),
 }));
@@ -121,7 +120,6 @@ describe("GoalPlayback", () => {
       expect(countPlacedPieces()).toBe(pieceCount);
       expect(button.disabled).toBe(false);
       expect(playSound).not.toHaveBeenCalled();
-      expect(playLayeredSound).not.toHaveBeenCalled();
     });
   });
 

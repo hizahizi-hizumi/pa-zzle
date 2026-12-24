@@ -7,6 +7,7 @@ import {
 } from "@testing-library/react";
 
 import { HowToPlayExamplePanel } from "@/components/HowToPlayExamplePanel";
+import clearedChordSoundUrl from "@/games/reflection/assets/sounds/cleared-chord.flac";
 import type { ReflectionCueTarget } from "@/games/reflection/ui/board/cue";
 import {
   createReflectionExampleBoard,
@@ -28,12 +29,11 @@ import {
   TouchableExample,
   type TouchableExampleCaption,
 } from "@/games/reflection/ui/ReflectionHowToPlayDialog/TouchableExample";
-import { playLayeredSound, playSound } from "@/lib/audio/sound-effects";
+import { playSound } from "@/lib/audio/sound-effects";
 
 vi.mock("@/lib/audio/sound-effects", () => ({
   REPEATED_SOUND_VARIATION: {},
   defineSoundEffect: (url: string) => ({ url }),
-  playLayeredSound: vi.fn(),
   playSound: vi.fn(),
   prepareSoundEffects: vi.fn(),
 }));
@@ -45,7 +45,6 @@ const leftEntry = { side: "left", index: 0 } as const;
 afterEach(() => {
   cleanup();
   vi.mocked(playSound).mockClear();
-  vi.mocked(playLayeredSound).mockClear();
 });
 
 function renderInPanel(
@@ -196,7 +195,10 @@ describe("TouchableExample", () => {
       });
 
       expect(cell.disabled).toBe(false);
-      expect(playLayeredSound).not.toHaveBeenCalled();
+      expect(playSound).not.toHaveBeenCalledWith(
+        { url: clearedChordSoundUrl },
+        expect.anything(),
+      );
     });
 
     test("選んでいる鏡をもう一度押して選ぶのをやめても、渡した姿と同じ盤面なので元に戻すボタンを出さないこと", () => {
@@ -270,7 +272,10 @@ describe("TouchableExample", () => {
       });
 
       test("本番と同じく完成の音を鳴らすこと", () => {
-        expect(playLayeredSound).toHaveBeenCalledTimes(1);
+        expect(playSound).toHaveBeenCalledWith(
+          { url: clearedChordSoundUrl },
+          expect.anything(),
+        );
       });
 
       test("本番と同じく、完成した盤面を押せなくすること", () => {

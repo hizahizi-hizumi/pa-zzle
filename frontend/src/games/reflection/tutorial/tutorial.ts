@@ -535,7 +535,7 @@ const freePlay: TutorialMessage = {
 };
 
 const unsolvedMessage: TutorialMessage = {
-  headline: "緑でない数字があります",
+  headline: "紫色でない数字があります",
   detail: null,
 };
 
@@ -672,7 +672,7 @@ export function getReflectionTutorialHintSpotlight(
 }
 
 const mistakenHintMessage: TutorialMessage = {
-  headline: "緑でない数字があります",
+  headline: "紫色でない数字があります",
   detail: "印のピースをタップして\n別のマスへ動かします",
 };
 
@@ -769,7 +769,7 @@ export const reflectionTutorial: Tutorial<
 > = {
   intro: {
     purpose: "数字と記号に合わせ光が進むようにピースを置くパズルです",
-    goalCaption: "数字をすべて緑にすると完成です",
+    goalCaption: "数字をすべて紫色にすると完成です",
   },
   rules: [
     { id: "black-hole", label: "ブラックホールは光を止めます" },

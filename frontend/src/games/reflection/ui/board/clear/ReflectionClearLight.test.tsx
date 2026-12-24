@@ -46,6 +46,12 @@ describe("ReflectionClearLight", () => {
       expect(animated).toBe(0);
     });
 
+    test("光が通らないマスも含めて、盤面のすべてのマスを灯すこと", () => {
+      const litCells = document.querySelectorAll("[data-lit-cell]");
+
+      expect(litCells).toHaveLength(board.cells.length);
+    });
+
     test("全光路を見せる間を置いてから完了を通知すること", () => {
       const calledAtOnce = onComplete.mock.calls.length;
       vi.runAllTimers();
