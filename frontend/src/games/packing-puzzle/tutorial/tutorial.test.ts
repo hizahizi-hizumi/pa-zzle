@@ -186,10 +186,10 @@ describe("packingPuzzleTutorial", () => {
 
   const violationCases = [
     [
-      "回す手順で、チョコに重なる所",
+      "回す手順で、丸いクッキーに重なる所",
       rotateStep,
       drop(squarePieceIndex, { row: 0, column: 0 }),
-      "チョコに重なりました",
+      "丸いクッキーに重なりました",
       "先にこのピースを押して回します",
     ],
     [
@@ -217,14 +217,14 @@ describe("packingPuzzleTutorial", () => {
       "ピースを選ぶ手順で、合う向きのピースがずれた所",
       performAll(chooseStep, listTurns(longPieceIndex)),
       drop(longPieceIndex, { row: 0, column: 0 }),
-      "チョコに重なりました",
+      "丸いクッキーに重なりました",
       "濃い影が印に重なったら離します",
     ],
     [
-      "置く所を選ぶ手順で違う所に置いた後に、ほかのピースがチョコに重なる所",
+      "置く所を選ぶ手順で違う所に置いた後に、ほかのピースが丸いクッキーに重なる所",
       performAll(avoidStep, [drop(squarePieceIndex, { row: 0, column: 3 })]),
       drop(lastPieceIndexes[1], { row: 1, column: 2 }),
-      "チョコに重なりました",
+      "丸いクッキーに重なりました",
       "先にこのピースを押して手元に戻します",
     ],
     [

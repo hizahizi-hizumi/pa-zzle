@@ -352,6 +352,12 @@ describe("PackingPuzzleBoard", () => {
       ]);
     });
 
+    test("手元を離れたピースの所にだけ、焼き跡を残すこと", () => {
+      const traces = document.querySelectorAll("[data-trace]");
+
+      expect(traces).toHaveLength(1);
+    });
+
     test("指が少し滑っても、置いた所のままにすること", () => {
       fireEvent.pointerDown(getSquare(), { ...pointer, clientX, clientY });
       fireEvent.pointerMove(getSquare(), {
@@ -508,6 +514,75 @@ describe("PackingPuzzleBoard", () => {
 
       expect(blocked).toHaveLength(0);
     });
+  });
+
+  describe("ピースを置いた知らせの場合", () => {
+    test.each([
+      { name: "新しい知らせでは、かけらを散らすこと", ids: [1, 2], count: 1 },
+      {
+        name: "開き直したプレイの知らせでは、かけらを散らさないこと",
+        ids: [1, 1],
+        count: 0,
+      },
+    ])("$name", ({ ids, count }) => {
+      const [first, second] = ids.map((id) => (
+        <PackingPuzzleBoard
+          key="board"
+          board={board}
+          puzzleState={placed}
+          operation={{ id, type: "placed", pieceIndex: squareIndex }}
+          interactionDisabled={false}
+          onTapPiece={onTapPiece}
+          onDropPiece={onDropPiece}
+        />
+      ));
+      const { rerender } = render(first);
+      rerender(second);
+
+      const crumbs = document.querySelectorAll("[data-crumbs]");
+
+      expect(crumbs).toHaveLength(count);
+    });
+  });
+
+  test("置いたピースを手元へ戻すと、置いた所の影とかけらを残さないこと", () => {
+    const steps = [
+      { puzzleState: placed, type: "placed" },
+      { puzzleState: initial, type: "returned" },
+      { puzzleState: placed, type: "placed" },
+      { puzzleState: initial, type: "returned" },
+    ] as const;
+    const [first, ...rest] = [
+      <PackingPuzzleBoard
+        key="board"
+        board={board}
+        puzzleState={initial}
+        interactionDisabled={false}
+        onTapPiece={onTapPiece}
+        onDropPiece={onDropPiece}
+      />,
+      ...steps.map(({ puzzleState, type }, id) => (
+        <PackingPuzzleBoard
+          key="board"
+          board={board}
+          puzzleState={puzzleState}
+          operation={{ id, type, pieceIndex: squareIndex }}
+          interactionDisabled={false}
+          onTapPiece={onTapPiece}
+          onDropPiece={onDropPiece}
+        />
+      )),
+    ];
+    const { rerender } = render(first);
+    const emptyNest = document.querySelector("[data-nest]")!.innerHTML;
+    for (const step of rest) {
+      rerender(step);
+    }
+
+    const nests = [...document.querySelectorAll("[data-nest]")];
+
+    expect(nests.map((nest) => nest.innerHTML)).toEqual([emptyNest]);
+    expect(document.querySelectorAll("[data-crumbs]")).toHaveLength(0);
   });
 
   describe("ピースを運んでいる場合", () => {

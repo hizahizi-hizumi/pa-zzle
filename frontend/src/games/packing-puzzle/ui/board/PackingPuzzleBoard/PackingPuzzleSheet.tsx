@@ -1,3 +1,5 @@
+import { memo } from "react";
+
 import type { BoardRect } from "@/games/packing-puzzle/ui/board/board-geometry";
 
 type PackingPuzzleSheetProps = {
@@ -5,11 +7,11 @@ type PackingPuzzleSheetProps = {
 };
 
 const SHADOW_OFFSET_PX = { x: 3, y: 4 } as const;
-const LIP_PX = 3;
+const LIP_PX = 4;
 const CORNER_RADIUS_PX = 12;
 
-/** 焼き上がったクッキーを載せた天板。手元のピースを置く所。 */
-export function PackingPuzzleSheet({
+/** 紙を敷いた天板。手元のピースを置く所。 */
+function PackingPuzzleSheetArt({
   tray: { x, y, width, height },
 }: PackingPuzzleSheetProps) {
   return (
@@ -30,7 +32,7 @@ export function PackingPuzzleSheet({
         width={width}
         height={height}
         rx={CORNER_RADIUS_PX}
-        fill="var(--packing-sheet-lip)"
+        fill="var(--packing-sheet)"
       />
       <rect
         x={LIP_PX}
@@ -38,8 +40,10 @@ export function PackingPuzzleSheet({
         width={width - LIP_PX * 2}
         height={height - LIP_PX * 2}
         rx={CORNER_RADIUS_PX - LIP_PX}
-        fill="var(--packing-sheet)"
+        fill="var(--packing-sheet-paper)"
       />
     </svg>
   );
 }
+
+export const PackingPuzzleSheet = memo(PackingPuzzleSheetArt);

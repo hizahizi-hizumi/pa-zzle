@@ -3,15 +3,17 @@ import { type RefObject, useLayoutEffect, useRef } from "react";
 import type { PackingPuzzleOperation } from "@/games/packing-puzzle/play/operation";
 import type { PiecePlacement } from "@/games/packing-puzzle/ui/board/board-geometry";
 import {
+  PRESS_IN_MS,
+  REJECTION_SHAKE_MS,
+  RETURN_MS,
+} from "@/games/packing-puzzle/ui/board/PackingPuzzleBoard/place-timing";
+import {
   MOTION_EASING,
   playRejectionShake,
   prefersReducedMotion,
 } from "@/lib/motion";
 
 const LIFT_MS = 110;
-const SETTLE_MS = 130;
-const RETURN_MS = 260;
-const REJECTION_SHAKE_MS = 220;
 const TURN_MS = 170;
 /** 動いている間、ほかのクッキーと缶の上に描く。 */
 const MOVING_Z_INDEX = 20;
@@ -25,6 +27,14 @@ const rejectionShakeKeyframes: Keyframe[] = [
   { translate: "0px" },
 ];
 
+/** 回る動きの `transform` と重ねられるよう、`scale` でふくらませる。 */
+const pressInKeyframes: Keyframe[] = [
+  { scale: "1" },
+  { scale: "1.06", offset: 0.25 },
+  { scale: "0.985", offset: 0.6 },
+  { scale: "1" },
+];
+
 type CookieMotionOptions = {
   buttonRef: RefObject<HTMLElement | null>;
   faceRef: RefObject<HTMLElement | null>;
@@ -35,7 +45,7 @@ type CookieMotionOptions = {
   carried: boolean;
   /** このピースへの操作だけを渡す。 */
   operation: PackingPuzzleOperation | null;
-  placeDurationMs?: number;
+  placeDurationMs: number;
 };
 
 type Shown = Pick<
@@ -61,7 +71,7 @@ export function useCookieMotion({
   positionKey,
   carried,
   operation,
-  placeDurationMs = SETTLE_MS,
+  placeDurationMs,
 }: CookieMotionOptions): void {
   const operationId = operation?.id ?? null;
   const shownRef = useRef<Shown>({
@@ -72,6 +82,7 @@ export function useCookieMotion({
   });
   const moveRef = useRef<Animation | null>(null);
   const turnAnimationRef = useRef<Animation | null>(null);
+  const pressInRef = useRef<Animation | null>(null);
 
   useLayoutEffect(() => {
     const shown = shownRef.current;
@@ -114,6 +125,7 @@ export function useCookieMotion({
     const moving = moveRef.current?.playState === "running";
     const matrix = moving ? readTransform(face) : null;
     moveRef.current?.cancel();
+    pressInRef.current?.cancel();
     const from = {
       x: shown.placement.x + (matrix?.e ?? 0) - placement.x,
       y: shown.placement.y + (matrix?.f ?? 0) - placement.y,
@@ -143,6 +155,13 @@ export function useCookieMotion({
     if (rejected) {
       playRejectionShake(turn, rejectionShakeKeyframes, {
         durationMs: REJECTION_SHAKE_MS,
+        easing: MOTION_EASING.standard,
+      });
+    }
+    if (!carried && !rejected && positionKey !== "") {
+      pressInRef.current = turn.animate(pressInKeyframes, {
+        duration: PRESS_IN_MS,
+        delay: travelMs,
         easing: MOTION_EASING.standard,
       });
     }
