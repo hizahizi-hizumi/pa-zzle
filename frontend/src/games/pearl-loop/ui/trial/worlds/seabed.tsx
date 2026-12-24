@@ -1,4 +1,5 @@
 import type { BoardPoint } from "@/games/pearl-loop/ui/board/board-geometry";
+import { getBendPath } from "@/games/pearl-loop/ui/trial/passage-shape";
 import {
   createRingOutline,
   easeInOut,
@@ -184,14 +185,10 @@ function renderPassage({ pearl, center: { x, y }, directions }: TrialPearl) {
       </g>
     ));
   }
-  const turned =
-    second !== undefined && first.x * second.x + first.y * second.y === 0;
-  if (!turned) {
+  const bend = getBendPath({ x, y }, directions, PEARL_RADIUS + 0.015);
+  if (bend === null) {
     return null;
   }
-  const reach = PEARL_RADIUS + 0.015;
-  const clockwise = first.x * second.y - first.y * second.x > 0 ? 1 : 0;
-  const bend = `M${x + first.x * reach} ${y + first.y * reach}A${reach} ${reach} 0 0 ${clockwise} ${x + second.x * reach} ${y + second.y * reach}`;
   return (
     <>
       <path

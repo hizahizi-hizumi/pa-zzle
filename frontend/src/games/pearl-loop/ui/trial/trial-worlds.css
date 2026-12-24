@@ -163,7 +163,8 @@
 }
 
 .beach-gleam {
-  animation: beach-gleam 1000ms 1750ms ease-in-out both;
+  opacity: 0;
+  animation: beach-gleam 1000ms 1750ms ease-in-out;
 }
 
 @keyframes beach-gleam {
@@ -190,6 +191,79 @@
   }
 
   .beach-gleam {
+    animation: none;
+    opacity: 0;
+  }
+}
+
+.night-sky-gleam {
+  opacity: 0;
+  animation: night-sky-gleam 1300ms 450ms linear;
+}
+
+@keyframes night-sky-gleam {
+  from {
+    opacity: 1;
+    stroke-dashoffset: 9;
+  }
+
+  90% {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+    stroke-dashoffset: -91;
+  }
+}
+
+.night-sky-twinkle {
+  opacity: 0;
+  animation: night-sky-twinkle 620ms ease-out backwards;
+}
+
+@keyframes night-sky-twinkle {
+  0% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+
+  30% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(0.75);
+  }
+}
+
+.night-sky-meteor {
+  opacity: 0;
+  animation: night-sky-meteor 700ms 1750ms ease-in both;
+}
+
+@keyframes night-sky-meteor {
+  from {
+    opacity: 0;
+    transform: translateX(0) scaleX(0.2);
+  }
+
+  30% {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+    transform: translateX(320px) scaleX(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .night-sky-gleam,
+  .night-sky-twinkle,
+  .night-sky-meteor {
     animation: none;
     opacity: 0;
   }
