@@ -1,4 +1,5 @@
 import type { BoardPoint } from "@/games/pearl-loop/ui/board/board-geometry";
+import { createRandom } from "@/games/pearl-loop/ui/trial/paint";
 import type {
   TrialPearl,
   TrialWorld,
@@ -11,71 +12,81 @@ import {
 } from "@/games/pearl-loop/ui/trial/worlds/beach-paint";
 
 const PEARL_RADIUS = 0.36;
+const POOL_SHORE =
+  "M-0.1 -0.43C0.06 -0.5 0.2 -0.42 0.33 -0.35C0.47 -0.26 0.43 -0.1 0.47 0.04C0.5 0.22 0.38 0.32 0.27 0.42C0.13 0.52 -0.02 0.44 -0.16 0.46C-0.34 0.46 -0.41 0.31 -0.46 0.17C-0.52 0.01 -0.43 -0.12 -0.42 -0.24C-0.36 -0.4 -0.23 -0.39 -0.1 -0.43Z";
 
 type Stroke = {
   color: string;
   width: number;
   shift?: number;
   opacity?: number;
-  dashes?: string;
 };
 
-/** 左上から日が差す溝。盛り上がった縁、影になる左上の壁、日の当たる右下の壁の順に重ねる。 */
+/** 左上から日が差す溝。盛り上がった縁、影になる左上の壁、日の当たる右下の壁の順に重ね、最後に砂の粒を散らす。 */
 const grooveStrokes: readonly Stroke[] = [
-  { color: "#7a5228", width: 0.33, shift: 0.035, opacity: 0.4 },
-  { color: "#f3d8a6", width: 0.31, shift: -0.006 },
-  {
-    color: "#fff1cf",
-    width: 0.33,
-    shift: -0.02,
-    opacity: 0.85,
-    dashes: "0.05 0.09 0.02 0.13",
-  },
-  { color: "#5e3c1b", width: 0.2 },
-  { color: "#a57643", width: 0.125, shift: 0.03 },
-  { color: "#c4935b", width: 0.05, shift: 0.056 },
-  {
-    color: "#6e4824",
-    width: 0.12,
-    shift: 0.01,
-    opacity: 0.6,
-    dashes: "0.02 0.11 0.03 0.17",
-  },
+  { color: "#7a5228", width: 0.36, shift: 0.04, opacity: 0.34 },
+  { color: "#e9c994", width: 0.33, shift: 0.004 },
+  { color: "#fbe6bd", width: 0.27, shift: -0.022 },
+  { color: "#6a4520", width: 0.205 },
+  { color: "#94683a", width: 0.15, shift: 0.026 },
+  { color: "#b98a55", width: 0.075, shift: 0.05 },
 ];
 
-const violatedGrooveStrokes: readonly Stroke[] = grooveStrokes.map(
-  (stroke) =>
-    ({
-      ...stroke,
-      color:
-        {
-          "#5e3c1b": "#8a0f22",
-          "#a57643": "#dc2a40",
-          "#c4935b": "#ff7a86",
-          "#6e4824": "#8a0f22",
-        }[stroke.color] ?? stroke.color,
-    }) satisfies Stroke,
-);
+const violatedColors: Record<string, string> = {
+  "#6a4520": "#8a0f22",
+  "#94683a": "#cf2239",
+  "#b98a55": "#f05a6a",
+};
 
 function renderGroove(path: string, violated: boolean) {
-  return (violated ? violatedGrooveStrokes : grooveStrokes).map(
-    ({ color, width, shift = 0, opacity = 1, dashes }) => (
+  return (
+    <>
+      {grooveStrokes.map(({ color, width, shift = 0, opacity = 1 }) => (
+        <path
+          key={color}
+          d={path}
+          data-line
+          transform={`translate(${shift} ${shift})`}
+          stroke={violated ? (violatedColors[color] ?? color) : color}
+          strokeOpacity={opacity}
+          strokeWidth={width}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          fill="none"
+        />
+      ))}
       <path
-        key={`${color} ${width}`}
         d={path}
         data-line
-        transform={`translate(${shift} ${shift})`}
-        stroke={color}
-        strokeOpacity={opacity}
-        strokeWidth={width}
-        strokeDasharray={dashes}
-        strokeLinecap={dashes ? "butt" : "round"}
+        stroke="url(#beach-grain)"
+        strokeWidth={0.38}
+        strokeLinecap="round"
         strokeLinejoin="round"
         fill="none"
       />
-    ),
+    </>
   );
 }
+
+const random = createRandom(12);
+
+/** 溝の縁からこぼれた砂の粒。1マスごとに同じ散り方を繰り返す。 */
+const sandGrains = Array.from({ length: 150 }, () => ({
+  x: random(),
+  y: random(),
+  radius: 0.007 + random() * 0.012,
+  color: random() < 0.5 ? "#fff0cc" : "#7d5529",
+}));
+
+/** 波の先の泡。先に近いほど大きく、多い。 */
+const foamBubbles = Array.from({ length: 120 }, () => {
+  const away = random() ** 2;
+  return {
+    x: random() * 300,
+    y: 20 + away * 25,
+    radius: 2.6 - away * 1.9,
+  };
+});
 
 /** 白い真珠は溝に沿って細長くくぼみ、黒い真珠は溝の角に丸くはまる。 */
 function getHollowTransform({ pearl, directions }: TrialPearl): string {
@@ -109,25 +120,21 @@ function renderPearl(view: TrialPearl) {
           fill="url(#beach-hollow)"
           opacity={directions.length > 0 ? 1 : 0.6}
         />
-        <g opacity={washed} className="trial-state">
-          <circle r={0.485} fill="#fff4da" opacity={0.75} />
-          <circle r={0.465} fill="url(#beach-pool)" />
-          <path
-            d="M-0.33 -0.31A0.452 0.452 0 0 1 0.2 -0.405"
-            stroke="#2d6f8c"
-            strokeOpacity={0.5}
-            strokeWidth={0.03}
-            strokeLinecap="round"
-            fill="none"
-          />
-          <path
-            d="M0.12 0.435A0.45 0.45 0 0 0 0.42 0.17"
-            stroke="#ffffff"
-            strokeWidth={0.035}
-            strokeLinecap="round"
-            fill="none"
-          />
-        </g>
+      </g>
+      {/* 真珠の裾に寄った潮だまり。まん丸にすると目玉に見えるので、岸を不ぞろいにする。 */}
+      <g opacity={washed} className="trial-state">
+        <path d={POOL_SHORE} transform="scale(1.13)" fill="url(#beach-wet)" />
+        <path d={POOL_SHORE} fill="url(#beach-pool)" />
+        <path
+          d="M0.2 0.4Q0.36 0.34 0.42 0.17"
+          stroke="#ffffff"
+          strokeOpacity={0.95}
+          strokeWidth={0.032}
+          strokeLinecap="round"
+          fill="none"
+        />
+        <circle cx={-0.4} cy={0.17} r={0.022} fill="#ffffff" />
+        <circle cx={-0.35} cy={0.25} r={0.014} fill="#ffffff" />
       </g>
       <ellipse
         cx={0.13}
@@ -155,7 +162,7 @@ function renderPearl(view: TrialPearl) {
       />
       {/* 手前の砂が、真珠の裾にかぶる。 */}
       <path
-        d="M-0.27 0.25A0.37 0.37 0 0 0 0.27 0.25Q0.15 0.315 0 0.31Q-0.15 0.315 -0.27 0.25Z"
+        d="M-0.31 0.21Q-0.2 0.4 0 0.41Q0.2 0.4 0.31 0.21Q0.24 0.3 0.14 0.31Q0.06 0.35 -0.03 0.325Q-0.13 0.34 -0.19 0.285Q-0.27 0.28 -0.31 0.21Z"
         fill="#d9b27c"
         opacity={1 - washed}
         className="trial-state"
@@ -264,14 +271,24 @@ export const beach: TrialWorld = {
         <stop offset="1" stopColor="#6b4520" stopOpacity="0" />
       </radialGradient>
       <linearGradient id="beach-pool" x1="0.15" y1="0.1" x2="0.85" y2="0.9">
-        <stop offset="0" stopColor="#3f9cc0" />
-        <stop offset="0.5" stopColor="#6fcbe2" />
-        <stop offset="1" stopColor="#d6f7fb" />
+        <stop offset="0" stopColor="#4c8f9c" />
+        <stop offset="0.5" stopColor="#7cc6cd" />
+        <stop offset="1" stopColor="#d8f3ee" />
       </linearGradient>
-      <linearGradient id="beach-water" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stopColor="#2f97c4" />
-        <stop offset="1" stopColor="#86dcee" />
-      </linearGradient>
+      <radialGradient id="beach-wet">
+        <stop offset="0.7" stopColor="#6f4a24" stopOpacity="0.7" />
+        <stop offset="1" stopColor="#6f4a24" stopOpacity="0" />
+      </radialGradient>
+      <pattern
+        id="beach-grain"
+        width={1}
+        height={1}
+        patternUnits="userSpaceOnUse"
+      >
+        {sandGrains.map(({ x, y, radius, color }) => (
+          <circle key={`${x} ${y}`} cx={x} cy={y} r={radius} fill={color} />
+        ))}
+      </pattern>
       <radialGradient id="beach-warning">
         <stop offset="0.6" stopColor="#d4122c" />
         <stop offset="0.76" stopColor="#d4122c" stopOpacity="0.65" />
@@ -279,27 +296,36 @@ export const beach: TrialWorld = {
       </radialGradient>
       <pattern
         id="beach-foam"
-        width="150"
+        width="300"
         height="46"
         patternUnits="userSpaceOnUse"
       >
         <path
-          d="M0 20Q18 6 38 14T76 16T112 11T150 20V46H0Z"
-          fill="#ffffff"
-          fillOpacity="0.35"
+          d="M0 20Q18 5 44 13T96 19T152 9T214 17T262 12T300 20V47H0Z"
+          fill="rgb(190 234 230 / 0.62)"
         />
         <path
-          d="M0 20Q18 6 38 14T76 16T112 11T150 20"
+          d="M0 20Q18 5 44 13T96 19T152 9T214 17T262 12T300 20"
           fill="none"
           stroke="#ffffff"
-          strokeWidth="7"
+          strokeWidth="6"
         />
+        {foamBubbles.map(({ x, y, radius }) => (
+          <circle key={`${x} ${y}`} cx={x} cy={y} r={radius} fill="#ffffff" />
+        ))}
+      </pattern>
+      <pattern
+        id="beach-foam-trail"
+        width="300"
+        height="46"
+        patternUnits="userSpaceOnUse"
+      >
         <path
-          d="M0 34Q22 24 44 31T92 30T150 34"
+          d="M0 24Q30 8 62 20T130 18T204 26T300 24M40 36Q90 26 150 34T260 32"
           fill="none"
           stroke="#ffffff"
-          strokeOpacity="0.7"
-          strokeWidth="3"
+          strokeWidth="2.4"
+          strokeLinecap="round"
         />
       </pattern>
     </>
@@ -359,6 +385,18 @@ export const beach: TrialWorld = {
   threadSway: 0,
   finale: {
     durationMs: 2_900,
+    renderUnder: ({ board: { columns, rows } }) => (
+      <rect
+        x={-0.1}
+        y={-0.1}
+        width={columns + 0.2}
+        height={rows + 0.2}
+        rx={0.2}
+        fill="#6f4a24"
+        fillOpacity={0.3}
+        className="beach-damp"
+      />
+    ),
     renderOnThread: ({ path }) => (
       <g className="beach-filling">
         <path
@@ -400,17 +438,16 @@ export const beach: TrialWorld = {
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 overflow-clip"
       >
-        <div className="beach-damp absolute inset-0 bg-[linear-gradient(transparent,rgb(110_74_38/0.26)_12%,rgb(110_74_38/0.2)_84%,transparent)]" />
         <div className="beach-wave absolute inset-x-0 top-0 h-[115%]">
           <svg className="absolute inset-x-0 top-0 h-12 w-full">
             <rect width="100%" height="46" fill="url(#beach-foam)" />
           </svg>
-          <div className="absolute inset-x-0 top-[45px] bottom-0 bg-[linear-gradient(rgb(255_255_255/0.55),rgb(150_224_226/0.62)_9%,rgb(84_186_204/0.72)_50%,rgb(79_169_184/0.85))]" />
-          <svg className="absolute inset-x-0 top-16 h-12 w-full scale-x-[-1] opacity-45">
-            <rect width="100%" height="46" fill="url(#beach-foam)" />
+          <div className="absolute inset-x-0 top-[45px] bottom-0 bg-[linear-gradient(rgb(190_234_230/0.62),rgb(126_212_214/0.7)_16%,rgb(84_186_204/0.76)_55%,rgb(79_169_184/0.88))]" />
+          <svg className="absolute inset-x-0 top-20 h-12 w-full opacity-70">
+            <rect width="100%" height="46" fill="url(#beach-foam-trail)" />
           </svg>
-          <svg className="absolute inset-x-0 top-[34%] h-12 w-full opacity-30">
-            <rect width="100%" height="46" fill="url(#beach-foam)" />
+          <svg className="absolute inset-x-0 top-[36%] h-12 w-full scale-x-[-1] opacity-40">
+            <rect width="100%" height="46" fill="url(#beach-foam-trail)" />
           </svg>
         </div>
       </div>
