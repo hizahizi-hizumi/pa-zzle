@@ -34,7 +34,7 @@ export function HowToPlayFigure({ board, pressedTile }: HowToPlayFigureProps) {
             className={cn("grid size-full", gridClassByBoardSize[boardSize])}
           >
             {board.map((tile) => (
-              <span key={tile} className="p-[0.2cqw]">
+              <span key={tile} className="p-(--tile-gap)">
                 {tile === SLIDE_PUZZLE_BLANK ? null : (
                   <SlidePuzzleTileFace tile={tile} boardSize={boardSize}>
                     {tile === pressedTile ? (

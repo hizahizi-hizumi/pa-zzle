@@ -15,9 +15,6 @@ import {
 import { slidePuzzleToneClassNames } from "@/games/slide-puzzle/ui/slide-puzzle-tone";
 import { cn } from "@/lib/utils";
 
-/** マスの縁から面までの間。面を置く側の余白 `0.2cqw` と同じ大きさにする。 */
-const TILE_GAP = 0.2;
-
 /** 数字はタイル幅の約 3 分の 1 にする。`cqw` は盤面の container を基準にする。 */
 const tileNumberClassByBoardSize: Record<SlidePuzzleBoardSize, string> = {
   3: "text-[11.5cqw]",
@@ -42,31 +39,33 @@ export function SlidePuzzleTileFace({
   const cellSide = RING_CANVAS_SIZE / boardSize;
   const left = getSlidePuzzleColumn(goalIndex, boardSize) * cellSide;
   const top = getSlidePuzzleRow(goalIndex, boardSize) * cellSide;
-  const faceSide = cellSide - 2 * TILE_GAP;
 
   return (
     <span
       ref={ref}
       className={cn(
-        "relative flex size-full items-center justify-center rounded-[0.4cqw] font-sans leading-none font-medium transition-[filter] duration-(--duration-fast) group-focus-visible:outline-2 group-focus-visible:-outline-offset-4 group-focus-visible:outline-ring group-active:brightness-92",
+        "relative flex size-full items-center justify-center rounded-[0.4cqw] font-sans font-medium transition-[filter] duration-(--duration-fast) group-focus-visible:outline-2 group-focus-visible:-outline-offset-4 group-focus-visible:outline-ring group-active:brightness-92",
         slidePuzzleToneClassNames.tile,
         tileNumberClassByBoardSize[boardSize],
+        "leading-none",
       )}
     >
-      <svg
-        aria-hidden="true"
-        className="absolute inset-0 size-full"
-        // 隣のタイルと線がつながるよう、縮めずに、面に隠れる縁の分だけ切り取る。
-        viewBox={`${left + TILE_GAP} ${top + TILE_GAP} ${faceSide} ${faceSide}`}
-      >
-        <circle
-          className={cn("fill-none", slidePuzzleToneClassNames.ringStroke)}
-          cx={RING_CENTER}
-          cy={RING_CENTER}
-          r={ringRadiusByBoardSize[boardSize]}
-          strokeWidth={RING_STROKE_WIDTH}
-        />
-      </svg>
+      {/* 隣のタイルと線がつながるよう、マスの大きさのまま描き、面からはみ出す縁を切り落とす。 */}
+      <span className="absolute inset-0 overflow-hidden rounded-[inherit]">
+        <svg
+          aria-hidden="true"
+          className="absolute -top-(--tile-gap) -left-(--tile-gap) size-[calc(100%+2*var(--tile-gap))]"
+          viewBox={`${left} ${top} ${cellSide} ${cellSide}`}
+        >
+          <circle
+            className={cn("fill-none", slidePuzzleToneClassNames.ringStroke)}
+            cx={RING_CENTER}
+            cy={RING_CENTER}
+            r={ringRadiusByBoardSize[boardSize]}
+            strokeWidth={RING_STROKE_WIDTH}
+          />
+        </svg>
+      </span>
       <span className="relative">{tile}</span>
       {children}
     </span>

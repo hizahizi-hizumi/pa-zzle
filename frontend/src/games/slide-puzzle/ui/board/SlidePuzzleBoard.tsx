@@ -83,6 +83,7 @@ export function SlidePuzzleBoard({
       aria-label="盤面"
       {...(spotlitTiles !== null && {
         [TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE]: "",
+        // 覆ったタイルを下地の色に沈めず、空白と見分けられるようにする。
         style: getTutorialSpotlightAreaColorStyle(SLIDE_PUZZLE_TILE_COLOR),
       })}
       className="size-full"

@@ -1,4 +1,3 @@
-/** チュートリアルの覆いの元の色。覆ったタイルを下地の色に沈めず、空白と見分けられるようにする。 */
 export const SLIDE_PUZZLE_TILE_COLOR = "#fffdf8";
 
 export const slidePuzzleToneClassNames = {

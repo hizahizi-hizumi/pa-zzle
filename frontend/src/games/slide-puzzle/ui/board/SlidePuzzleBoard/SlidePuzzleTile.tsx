@@ -21,7 +21,7 @@ export const tileSizeClassByBoardSize: Record<SlidePuzzleBoardSize, string> = {
   5: "size-1/5",
 };
 
-export const tileFaceShapeClassName = "inset-[0.2cqw] rounded-[0.4cqw]";
+export const tileFaceShapeClassName = "inset-(--tile-gap) rounded-[0.4cqw]";
 
 const cuePlacementClassName = `pointer-events-none absolute ${tileFaceShapeClassName}`;
 
@@ -58,7 +58,7 @@ export function SlidePuzzleTile({
       type="button"
       disabled={disabled}
       onClick={() => onPress(cellIndex)}
-      className={`group absolute top-0 left-0 ${tileSizeClassByBoardSize[boardSize]} cursor-pointer touch-manipulation select-none p-[0.2cqw] outline-none [-webkit-tap-highlight-color:transparent] ${
+      className={`group absolute top-0 left-0 ${tileSizeClassByBoardSize[boardSize]} cursor-pointer touch-manipulation select-none p-(--tile-gap) outline-none [-webkit-tap-highlight-color:transparent] ${
         slideAnimated
           ? "transition-transform motion-reduce:transition-none"
           : ""
