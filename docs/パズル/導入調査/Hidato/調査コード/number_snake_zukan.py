@@ -265,7 +265,7 @@ def cmd_measure(path):
         print(f"{name} 幅{width}: " + " | ".join(line))
     print("\n# 8 幅と件数: 候補番号の順に先頭の N 問")
     for name, width in (("shown", 2), ("shown", 3), ("longest", None), ("longest", 2), ("links", 2)):
-        for count in (100, 200, 300):
+        for count in (100, 200, 300, 500):
             line = [f"{label} " + " ".join(f"{lo}" * (lo == hi) or f"{lo}〜{hi}" for lo, hi, _ in o)
                     + f" ({max(c for *_, c in o) / min(count, len(g)):.0%})"
                     for label, g in levels for o in [options([x["z"][name] for x in g[:count]], width)]]

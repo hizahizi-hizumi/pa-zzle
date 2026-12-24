@@ -1,3 +1,4 @@
+import { difficultyLevels } from "@/games/difficulty";
 import {
   getNumberSnakeCandidateConditions,
   type NumberSnakeDifficulty,
@@ -39,15 +40,17 @@ describe("createNumberSnakeSymmetryKey", () => {
 });
 
 describe("isCloseNumberSnakeProblem", () => {
-  const adopted = listNumberSnakePoolEntries("1").map(
-    ([candidateNumber, , encodedPath]) => ({
-      candidateNumber,
-      likeness: createNumberSnakeLikeness(
-        decodeNumberSnakeProblem(encodedPath).board,
-        decodeNumberSnakeAnswerPath(encodedPath),
-      ),
-    }),
-  );
+  function listAdopted(difficulty: NumberSnakeDifficulty) {
+    return listNumberSnakePoolEntries(difficulty).map(
+      ([candidateNumber, , encodedPath]) => ({
+        candidateNumber,
+        likeness: createNumberSnakeLikeness(
+          decodeNumberSnakeProblem(encodedPath).board,
+          decodeNumberSnakeAnswerPath(encodedPath),
+        ),
+      }),
+    );
+  }
 
   function likenessOf(
     difficulty: NumberSnakeDifficulty,
@@ -118,17 +121,18 @@ describe("isCloseNumberSnakeProblem", () => {
     },
   );
 
-  const removedCandidates = researchCases.pool["1"].closeCandidateNumbers.map(
-    (candidateNumber) => ({
-      candidateNumber,
-      likeness: likenessOf("1", candidateNumber),
-    }),
+  const removedCandidates = difficultyLevels.flatMap(({ id: difficulty }) =>
+    researchCases.pool[difficulty].closeCandidateNumbers.map(
+      (candidateNumber) => ({ difficulty, candidateNumber }),
+    ),
   );
 
   test.each(removedCandidates)(
-    "調査が近い問題として除いた候補 $candidateNumber を、先に採った問題と近いとすること",
-    ({ candidateNumber, likeness }) => {
-      const close = adopted.some(
+    "レベル $difficulty で調査が近い問題として除いた候補 $candidateNumber を、先に採った問題と近いとすること",
+    ({ difficulty, candidateNumber }) => {
+      const likeness = likenessOf(difficulty, candidateNumber);
+
+      const close = listAdopted(difficulty).some(
         (other) =>
           other.candidateNumber < candidateNumber &&
           isCloseNumberSnakeProblem(likeness, other.likeness),

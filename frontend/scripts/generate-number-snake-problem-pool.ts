@@ -53,7 +53,7 @@ import { numberSnakeHowToPlayBoards } from "@/games/number-snake/ui/NumberSnakeH
 import { createProblemId } from "@/games/problem-id";
 import { createProblemSeededRandom } from "@/games/problem-seed";
 
-const defaultPerLevel = 300;
+const defaultPerLevel = 500;
 
 const usage = `Usage: bun run generate:number-snake-pool -- [options]
 

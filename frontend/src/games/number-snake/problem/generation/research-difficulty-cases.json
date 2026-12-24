@@ -1345,29 +1345,29 @@
   ],
   "pool": {
     "1": {
-      "candidateCount": 2292,
-      "closeCandidateNumbers": [710, 1494, 2079],
-      "sha256": "fc0a1342be68753db2dd15fd35b708952b19792f7e9fdb7d71b638f0e52e08dc"
+      "candidateCount": 3901,
+      "closeCandidateNumbers": [710, 1494, 2079, 2344, 2461],
+      "sha256": "144d68775d3729065a8819815d01bf84021a7b2dd3a38691da3903c27fa9b336"
     },
     "2": {
-      "candidateCount": 1176,
-      "closeCandidateNumbers": [],
-      "sha256": "80376e6adef64b880375f5b47856e91b5a500e8d06a4fce7159f60b1cd76bb1a"
+      "candidateCount": 1965,
+      "closeCandidateNumbers": [1598, 1956],
+      "sha256": "46b3b076b52ed7732dbf2eda82de8104a1d5c3009f4583f136f99909a23d883a"
     },
     "3": {
-      "candidateCount": 3281,
+      "candidateCount": 5582,
       "closeCandidateNumbers": [],
-      "sha256": "a89de4a40899c0e0dddf39af34dc2e487b2a0053305908a5909b7b2ed793734b"
+      "sha256": "d6544251b09439c6053e69b63ee8623e80953f0ce73de28447d0d77374d5f749"
     },
     "4": {
-      "candidateCount": 3872,
+      "candidateCount": 6635,
       "closeCandidateNumbers": [],
-      "sha256": "ca1f2a3463d97e8524837f77cbf9baeeac984ca31c93e14c329efca0950d80e9"
+      "sha256": "48fc510919bd0e11add2e13d55710fb2ec133b9352421099faecdb0cde070407"
     },
     "5": {
-      "candidateCount": 14075,
+      "candidateCount": 23345,
       "closeCandidateNumbers": [],
-      "sha256": "b4aaf58ecbc3bb8c17ffc4274a70105634f7cbcdc32f851ea7a000cf23ac3ff4"
+      "sha256": "2dc9ba8181f1cfd8a943aad96ed67a75b82947c6306a05ad76ba9e9f94ec562a"
     }
   }
 }
