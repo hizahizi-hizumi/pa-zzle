@@ -17,6 +17,7 @@ type GameSelectionSlideProps = {
   name: string;
   pictogramSvg: string;
   to: Path;
+  isUnreleased: boolean;
   physicalIndex: number;
   position: number;
   count: number;
@@ -64,6 +65,7 @@ function GameSelectionSlideContent({
   name,
   pictogramSvg,
   to,
+  isUnreleased,
   physicalIndex,
   position,
   count,
@@ -171,6 +173,7 @@ function GameSelectionSlideContent({
           <span>{String(count).padStart(2, "0")}</span>
         </span>
         <span className="game-selection__meta" data-screen-content="">
+          {isUnreleased && <Badge variant="outline">未公開</Badge>}
           {continuation && (
             <Badge id={active ? continuationId : undefined} variant="outline">
               {getDifficultyLabel(continuation.difficulty)}

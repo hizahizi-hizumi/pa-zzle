@@ -18,6 +18,7 @@ type GameSelectionGalleryProps = {
     pictogramSvg: string;
     sheetPreview?: GameSelectionSheetPreview;
     to: Path;
+    isUnreleased: boolean;
   }[];
   recordsTo: Path;
   selectedIndex: number;

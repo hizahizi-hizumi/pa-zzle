@@ -22,6 +22,7 @@ type GameSelectionCarouselProps = {
     pictogramSvg: string;
     sheetPreview?: GameSelectionSheetPreview;
     to: Path;
+    isUnreleased: boolean;
   }[];
   selectedIndex: number;
   continuation: { difficulty: DifficultyLevel; attemptedCount: number } | null;
@@ -479,6 +480,7 @@ export function GameSelectionCarousel({
                 name={game.name}
                 pictogramSvg={game.pictogramSvg}
                 to={game.to}
+                isUnreleased={game.isUnreleased}
                 physicalIndex={physicalIndex}
                 position={index + 1}
                 count={count}

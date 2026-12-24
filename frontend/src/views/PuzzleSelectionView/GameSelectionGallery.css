@@ -248,6 +248,7 @@
 }
 .game-selection__meta {
   display: flex;
+  gap: calc(var(--spacing) * 2);
   height: 30px;
   flex: none;
   align-items: center;

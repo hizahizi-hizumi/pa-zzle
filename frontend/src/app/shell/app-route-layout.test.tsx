@@ -11,6 +11,7 @@ vi.mock("@/lib/internal-diagnostics", () => ({
 }));
 vi.mock("@/lib/feature-flags", () => ({
   isFeatureEnabled: (flag: string) => flag !== "/puzzles/takuzu",
+  isFeatureUnreleased: () => false,
 }));
 
 vi.mock("@/views/GameHowToView", () => ({

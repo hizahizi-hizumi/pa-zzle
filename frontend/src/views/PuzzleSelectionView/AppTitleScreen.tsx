@@ -5,6 +5,7 @@ import { Link } from "react-router";
 import { playGameSelectSound } from "@/components/app-decision-sound";
 import { BrandMark } from "@/components/BrandMark";
 import { GamePictogramPlate } from "@/components/GamePictogramPlate";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogPortal, DialogTitle } from "@/components/ui/dialog";
 import { Progress } from "@/components/ui/progress";
@@ -16,6 +17,7 @@ type AppTitleScreenGame = {
   name: string;
   pictogramSvg: string;
   to: Path;
+  isUnreleased: boolean;
 };
 
 type AppTitleScreenProps = {
@@ -86,7 +88,7 @@ export function AppTitleScreen({ title, games, onEnter }: AppTitleScreenProps) {
               {games.map((game) => (
                 <li
                   key={game.to}
-                  className="size-14 sm:size-20 landscape-phone:size-14"
+                  className="relative size-14 sm:size-20 landscape-phone:size-14"
                 >
                   {/* 読み込み中も同じ要素のまま押せなくし、入れるようになったときにピクトグラムを描き直さない。 */}
                   <Link
@@ -98,6 +100,14 @@ export function AppTitleScreen({ title, games, onEnter }: AppTitleScreenProps) {
                   >
                     <GamePictogramPlate svg={game.pictogramSvg} />
                   </Link>
+                  {game.isUnreleased && (
+                    <Badge
+                      variant="outline"
+                      className="pointer-events-none absolute bg-background -bottom-3 left-1/2 -translate-x-1/2"
+                    >
+                      未公開
+                    </Badge>
+                  )}
                 </li>
               ))}
             </ul>

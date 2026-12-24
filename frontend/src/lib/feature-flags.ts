@@ -44,4 +44,8 @@ export function isFeatureEnabled(flag: FeatureFlag): boolean {
   );
 }
 
+export function isFeatureUnreleased(flag: FeatureFlag): boolean {
+  return !releasedFeatures[flag];
+}
+
 export const _private = { isFeatureShown };

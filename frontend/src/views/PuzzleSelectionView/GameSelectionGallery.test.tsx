@@ -25,16 +25,19 @@ const games = [
     name: "ウォーターソート",
     pictogramSvg: '<svg viewBox="0 0 120 120" data-game="water-sort" />',
     to: "/puzzles/water-sort",
+    isUnreleased: false,
   },
   {
     name: "ナンプレ",
     pictogramSvg: '<svg viewBox="0 0 120 120" data-game="nanpure" />',
     to: "/puzzles/nanpure",
+    isUnreleased: true,
   },
   {
     name: "マインスイーパー",
     pictogramSvg: '<svg viewBox="0 0 120 120" data-game="minesweeper" />',
     to: "/puzzles/minesweeper",
+    isUnreleased: false,
   },
 ] as const;
 const onSelect = vi.fn();
@@ -113,6 +116,16 @@ describe("パズルの選択", () => {
     ).toBeNull();
     expect(screen.queryByRole("navigation", { name: "パズル一覧" })).toBeNull();
     expect(screen.queryByText("遊ぶ")).toBeNull();
+  });
+
+  test("本番に出していないゲームの額にだけ、未公開と付けること", () => {
+    const unreleasedPaths = new Set(
+      within(getCarousel())
+        .getAllByText("未公開")
+        .map((badge) => badge.closest("a")?.getAttribute("href")),
+    );
+
+    expect([...unreleasedPaths]).toEqual(["/puzzles/nanpure"]);
   });
 
   test("中央の候補は選択確定の待機なしで開けること", () => {
