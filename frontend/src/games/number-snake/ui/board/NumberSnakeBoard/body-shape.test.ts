@@ -1,11 +1,13 @@
 import { parseNumberSnakeNumbers } from "@/games/number-snake/puzzle/board";
 import { listNumberSnakeLinks } from "@/games/number-snake/puzzle/rules";
 import {
+  _private,
   getOutwardAngle,
   listBodyJoints,
   listBodyLinks,
-  listUnderpassNumbers,
 } from "@/games/number-snake/ui/board/NumberSnakeBoard/body-shape";
+
+const { listUnderpassNumbers } = _private;
 
 function createLinks(rows: readonly string[]) {
   return listNumberSnakeLinks(rows.length, parseNumberSnakeNumbers(rows));

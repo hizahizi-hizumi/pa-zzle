@@ -7,10 +7,10 @@ import {
 /** 蛇の形を描く座標は、マスの一辺を100とする。 */
 export const SHAPE_CELL_SIZE = 100;
 
-export const BODY_WIDTH = 48;
+export const BODY_WIDTH = 54;
 
 /** 斜めの交わりで、下を通る胴の切り口と、上を通る胴との間。 */
-const UNDERPASS_GAP = 6;
+const UNDERPASS_GAP = 4;
 
 type ConnectedLink = NumberSnakeLink & { state: "connected" };
 
@@ -37,7 +37,7 @@ function format({ x, y }: BoardPoint): string {
 }
 
 /** 斜めに交わる2組のうち、下を通る組の小さい方の数字。大きい数字の組が上を通る。 */
-export function listUnderpassNumbers(
+function listUnderpassNumbers(
   size: number,
   links: readonly NumberSnakeLink[],
 ): ReadonlySet<number> {
@@ -127,3 +127,5 @@ export function getOutwardAngle(
     ? -90
     : Math.round((Math.atan2(y, x) * 180) / Math.PI / 45) * 45;
 }
+
+export const _private = { listUnderpassNumbers };
