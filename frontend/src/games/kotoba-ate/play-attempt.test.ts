@@ -1,4 +1,5 @@
 import { createKotobaAtePlayAttemptProgress } from "@/games/kotoba-ate/play-attempt";
+import { createKotobaAteDraft } from "@/games/kotoba-ate/puzzle/draft";
 import { KOTOBA_ATE_GUESS_LIMIT } from "@/games/kotoba-ate/puzzle/rules";
 import { KOTOBA_ATE_WORD_LENGTH } from "@/games/kotoba-ate/puzzle/word";
 import { createKotobaAteSession } from "@/games/kotoba-ate/session/session";
@@ -13,13 +14,16 @@ const startedSession = createKotobaAteSession(
 );
 const playingSession = {
   ...startedSession,
-  puzzleState: { guesses: [wrongWord, wrongWord], draft: "か" },
+  puzzleState: {
+    guesses: [wrongWord, wrongWord],
+    draft: createKotobaAteDraft("か"),
+  },
 };
 const exhaustedSession = {
   ...startedSession,
   puzzleState: {
     guesses: Array.from({ length: KOTOBA_ATE_GUESS_LIMIT }, () => wrongWord),
-    draft: "",
+    draft: createKotobaAteDraft(),
   },
   exhaustedAt: 21_000,
 };

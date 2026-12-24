@@ -7,8 +7,9 @@ import {
   within,
 } from "@testing-library/react";
 import type { ComponentProps } from "react";
+import { createKotobaAteDraft } from "@/games/kotoba-ate/puzzle/draft";
 import { listKotobaAteMarkedWords } from "@/games/kotoba-ate/puzzle/rules";
-import { REVEAL_SETTLED_MS } from "@/games/kotoba-ate/ui/board/board-timing";
+import { planKotobaAteReply } from "@/games/kotoba-ate/ui/board/reply-timing";
 import { KotobaAtePlay } from "@/games/kotoba-ate/ui/KotobaAtePlay";
 
 type PlayProps = ComponentProps<typeof KotobaAtePlay>;
@@ -18,20 +19,24 @@ const answerSpelling = "海岸";
 const onReplay = vi.fn();
 const onStartNewProblem = vi.fn();
 const onSelectRow = vi.fn();
+const onPlaceKana = vi.fn();
+const onChooseSlot = vi.fn();
+const onSubmitDraft = vi.fn();
+const onReplyShown = vi.fn();
 
 function renderPlay(
   guesses: readonly string[],
   overrides: Partial<PlayProps> = {},
-): void {
-  render(
+): HTMLElement {
+  return render(
     <KotobaAtePlay
       difficulty="4"
       progress="playing"
       elapsedMs={0}
       result={null}
       recordFeedback={{ kind: "none" }}
-      markedWords={listKotobaAteMarkedWords(problem, { guesses, draft: "" })}
-      draft=""
+      markedWords={listKotobaAteMarkedWords(problem, { guesses })}
+      draft={createKotobaAteDraft()}
       exhausted={false}
       answerSpelling={answerSpelling}
       operation={null}
@@ -41,10 +46,13 @@ function renderPlay(
       selectedRowKana="あ"
       onSelectRow={onSelectRow}
       onPrepareForKana={vi.fn()}
-      onAppendKana={vi.fn()}
+      onPlaceKana={onPlaceKana}
       onEraseKana={vi.fn()}
-      onChangeLastKanaForm={vi.fn()}
-      onSubmitDraft={vi.fn()}
+      onChangeKanaForm={vi.fn()}
+      onChooseSlot={onChooseSlot}
+      onSubmitDraft={onSubmitDraft}
+      onSubmitUnfinishedDraft={vi.fn()}
+      onReplyShown={onReplyShown}
       onReplay={onReplay}
       onClearAnimationComplete={vi.fn()}
       onStartNewProblem={onStartNewProblem}
@@ -54,15 +62,21 @@ function renderPlay(
       renderSettingsDialog={() => null}
       {...overrides}
     />,
-  );
+  ).container;
 }
 
 function getBoard() {
   return within(screen.getByRole("group", { name: "盤面" }));
 }
 
+function readCurrentWord(): (string | null)[] {
+  return within(screen.getByRole("group", { name: "今の言葉" }))
+    .getAllByRole("button")
+    .map((slot) => slot.getAttribute("aria-label"));
+}
+
 function readKeyName(kana: string): string | null {
-  return screen
+  return within(screen.getByRole("group", { name: "文字のキー" }))
     .getByRole("button", { name: new RegExp(`^${kana}`) })
     .getAttribute("aria-label");
 }
@@ -71,6 +85,10 @@ beforeEach(() => {
   onReplay.mockClear();
   onStartNewProblem.mockClear();
   onSelectRow.mockClear();
+  onPlaceKana.mockClear();
+  onChooseSlot.mockClear();
+  onSubmitDraft.mockClear();
+  onReplyShown.mockClear();
 });
 
 afterEach(cleanup);
@@ -84,7 +102,7 @@ describe("KotobaAtePlay", () => {
     test("最初の言葉の文字ごとに、調べた結果を伝えること", () => {
       const names = getBoard()
         .getAllByRole("img", { name: /^最初の言葉/ })
-        .map((flap) => flap.getAttribute("aria-label"));
+        .map((kana) => kana.getAttribute("aria-label"));
 
       expect(names).toEqual([
         "最初の言葉 1文字目 げ、入っていない",
@@ -97,34 +115,113 @@ describe("KotobaAtePlay", () => {
 
   describe("2文字入れた場合", () => {
     beforeEach(() => {
-      renderPlay([], { draft: "かい" });
+      renderPlay([], { draft: createKotobaAteDraft("かい") });
     });
 
-    test("入力中の言葉を次の行に出すこと", () => {
-      const kana = getBoard().getByRole("img", {
-        name: "1回目 2文字目 い",
-      }).textContent;
+    test("入れた文字に、場所まで分かった文字を並べて見せること", () => {
+      const word = readCurrentWord();
 
-      expect(kana).toBe("い");
+      expect(word).toEqual([
+        "1文字目 か",
+        "2文字目 い",
+        "3文字目 空き",
+        "4文字目 ん、場所も合っている",
+      ]);
+    });
+
+    test("場所を押すと、その場所を選ぶこと", () => {
+      fireEvent.click(screen.getByRole("button", { name: /^1文字目/ }));
+
+      expect(onChooseSlot.mock.calls).toEqual([[0]]);
+    });
+
+    test("場所の決まらない文字を押すと、今の言葉に入れること", () => {
+      fireEvent.click(
+        screen.getByRole("button", { name: "か、答えのどこかに入る" }),
+      );
+
+      expect(onPlaceKana.mock.calls).toEqual([["か", "unlocatedKana"]]);
     });
   });
 
-  describe("言葉を決定した直後の場合", () => {
+  describe("外れた言葉を決定した直後の場合", () => {
+    const guesses = ["かいだん"];
+    const { settledMs } = planKotobaAteReply(
+      listKotobaAteMarkedWords(problem, { guesses }),
+    );
+
     beforeEach(() => {
       vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
-      renderPlay(["かいだん"], { latestSubmissionId: 1 });
+      renderPlay(guesses, { latestSubmissionId: 1 });
     });
 
     afterEach(() => {
       vi.useRealTimers();
     });
 
-    test("板がめくれるまで、その言葉の結果をキーに出さないこと", () => {
+    test("文字の返事が出るまで、その結果をキーに出さないこと", () => {
       const nameBefore = readKeyName("い");
-      act(() => vi.advanceTimersByTime(REVEAL_SETTLED_MS));
+      act(() => vi.advanceTimersByTime(settledMs));
       const nameAfter = readKeyName("い");
 
       expect([nameBefore, nameAfter]).toEqual(["い", "い、場所も合っている"]);
+    });
+
+    test.each([
+      [
+        "文字を打つ",
+        () => fireEvent.click(screen.getByRole("button", { name: /^う/ })),
+      ],
+      [
+        "ローマ字を打ち始める",
+        () => fireEvent.keyDown(document.body, { key: "k" }),
+      ],
+      ["決定する", () => fireEvent.keyDown(document.body, { key: "Enter" })],
+      [
+        "言葉を押す",
+        () => fireEvent.click(screen.getByRole("button", { name: /^1文字目/ })),
+      ],
+    ])("%sと、残りの返事をすぐに見せること", (_, interrupt) => {
+      interrupt();
+      const name = readKeyName("い");
+
+      expect(name).toBe("い、場所も合っている");
+      expect(onReplyShown).toHaveBeenCalledOnce();
+      expect(onSubmitDraft).not.toHaveBeenCalled();
+      expect(onChooseSlot).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("最後の1回を決定した直後の場合", () => {
+    const missed = ["しんぶん", "てんねん", "おんせん", "けんきゅ", "せんせん"];
+
+    let answeredArea: HTMLElement;
+    let missedArea: HTMLElement;
+
+    beforeEach(() => {
+      answeredArea = renderPlay([...missed, problem.answer], {
+        latestSubmissionId: 1,
+      });
+      missedArea = renderPlay([...missed, "ふんすん"], {
+        latestSubmissionId: 1,
+        exhausted: true,
+      });
+    });
+
+    function readClues(area: HTMLElement): (string | null | boolean)[] {
+      return [
+        within(area).getByRole("status", { name: "お知らせ" }).textContent,
+        ...within(area)
+          .getAllByRole<HTMLButtonElement>("button")
+          .flatMap((button) => [button.disabled, button.className]),
+      ];
+    }
+
+    test("当たりでも外れでも、返事の前の見え方が同じであること", () => {
+      const cluesOfAnswer = readClues(answeredArea);
+      const cluesOfMiss = readClues(missedArea);
+
+      expect(cluesOfAnswer).toEqual(cluesOfMiss);
     });
   });
 
@@ -134,7 +231,9 @@ describe("KotobaAtePlay", () => {
     });
 
     test("終わったことを知らせ、答えの言葉も表記も出さないこと", () => {
-      const notice = getBoard().getByRole("status").textContent;
+      const notice = getBoard().getByRole("status", {
+        name: "お知らせ",
+      }).textContent;
       const text = document.body.textContent;
 
       expect(notice).toBe("回数切れ");
@@ -171,10 +270,11 @@ describe("KotobaAtePlay", () => {
       renderPlay([problem.answer], { progress: "clearing" });
     });
 
-    test("答えの表記を盤面に出すこと", () => {
+    test("答えの表記を、読みを付けて盤面に出すこと", () => {
       const spelling = getBoard().queryByText(answerSpelling);
 
       expect(spelling).not.toBeNull();
+      expect(getBoard().queryAllByText(problem.answer)).toHaveLength(1);
     });
   });
 });

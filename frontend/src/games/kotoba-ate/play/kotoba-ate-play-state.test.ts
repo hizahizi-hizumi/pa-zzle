@@ -3,6 +3,10 @@ import {
   kotobaAtePlayStateCodec,
 } from "@/games/kotoba-ate/play/kotoba-ate-play-state";
 import { createKotobaAteProblemIdentity } from "@/games/kotoba-ate/problem/problem";
+import {
+  chooseKotobaAteDraftSlot,
+  createKotobaAteDraft,
+} from "@/games/kotoba-ate/puzzle/draft";
 import { KOTOBA_ATE_WORD_LENGTH } from "@/games/kotoba-ate/puzzle/word";
 import { createKotobaAteSession } from "@/games/kotoba-ate/session/session";
 
@@ -20,13 +24,15 @@ const initial: KotobaAtePlayState = {
   operation: null,
   latestSubmissionId: null,
   waitingSubmittedAt: null,
+  repliedSubmittedAt: null,
   selectedRowKana: "あ",
 };
+const draft = chooseKotobaAteDraftSlot(createKotobaAteDraft("か"), 3);
 const played: KotobaAtePlayState = {
   ...initial,
   session: {
     ...initial.session,
-    puzzleState: { guesses: [repeatKana("さ")], draft: "か" },
+    puzzleState: { guesses: [repeatKana("さ")], draft },
   },
   operation: {
     id: 3,
@@ -36,6 +42,7 @@ const played: KotobaAtePlayState = {
   },
   latestSubmissionId: 2,
   waitingSubmittedAt: 5_000,
+  repliedSubmittedAt: 4_000,
   selectedRowKana: "か",
 };
 
@@ -43,7 +50,10 @@ const rejectedPlays = (["unknown", "repeated"] as const).map((reason) => ({
   ...played,
   session: {
     ...played.session,
-    puzzleState: { guesses: [], draft: repeatKana("さ") },
+    puzzleState: {
+      guesses: [],
+      draft: createKotobaAteDraft(repeatKana("さ")),
+    },
   },
   operation: { id: 3, type: "rejected", reason, changesNotice: true } as const,
 }));
@@ -61,7 +71,7 @@ function storeWithPuzzleState(puzzleState: unknown): unknown {
 }
 
 describe("kotobaAtePlayStateCodec", () => {
-  test("入れた言葉と入力中の言葉と選んだ行を戻し、操作の知らせと辞書を待つ決定は戻さないこと", () => {
+  test("入れた言葉と打ちかけの文字と選んだ場所と行を戻し、操作の知らせと辞書や返事を待つ決定は戻さないこと", () => {
     const stored = store(kotobaAtePlayStateCodec.serialize(played));
     const restored = kotobaAtePlayStateCodec.deserialize(stored, initial);
 
@@ -70,6 +80,7 @@ describe("kotobaAtePlayStateCodec", () => {
       operation: null,
       latestSubmissionId: null,
       waitingSubmittedAt: null,
+      repliedSubmittedAt: null,
     });
   });
 
@@ -111,10 +122,24 @@ describe("kotobaAtePlayStateCodec", () => {
   test.each([
     ["オブジェクトでない値", null],
     ["盤面の無い保存", storeWithPuzzleState(undefined)],
-    ["文字数の違う言葉", storeWithPuzzleState({ guesses: ["さ"], draft: "" })],
+    ["文字数の違う言葉", storeWithPuzzleState({ guesses: ["さ"], draft })],
     [
-      "長すぎる入力中の言葉",
-      storeWithPuzzleState({ guesses: [], draft: `${repeatKana("さ")}さ` }),
+      "文字列で持った入力中の言葉",
+      storeWithPuzzleState({ guesses: [], draft: "か" }),
+    ],
+    [
+      "置いた場所と順の合わない入力中の言葉",
+      storeWithPuzzleState({
+        guesses: [],
+        draft: { ...draft, placedOrder: [0, 1] },
+      }),
+    ],
+    [
+      "場所の外を選んだ入力中の言葉",
+      storeWithPuzzleState({
+        guesses: [],
+        draft: { ...draft, selection: { index: 4, origin: "chosen" } },
+      }),
     ],
     [
       "別の問題の盤面",

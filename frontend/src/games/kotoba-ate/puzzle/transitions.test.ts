@@ -1,91 +1,68 @@
+import { createKotobaAteDraft } from "@/games/kotoba-ate/puzzle/draft";
 import {
-  appendKotobaAteKana,
-  changeLastKotobaAteKanaForm,
   clearKotobaAteDraft,
-  eraseKotobaAteKana,
+  placeKotobaAteKana,
   submitKotobaAteDraft,
 } from "@/games/kotoba-ate/puzzle/transitions";
-import { KOTOBA_ATE_WORD_LENGTH } from "@/games/kotoba-ate/puzzle/word";
 
-const emptyState = { guesses: [], draft: "" };
-const fullState = { guesses: [], draft: "か".repeat(KOTOBA_ATE_WORD_LENGTH) };
-const almostFullDraft = "か".repeat(KOTOBA_ATE_WORD_LENGTH - 1);
+const words = { opener: "にんめい", answer: "きんにく" };
+const openerKnownIndex = 1;
 
-describe("appendKotobaAteKana", () => {
-  test("入力中の言葉の後ろに足すこと", () => {
-    const state = appendKotobaAteKana({ guesses: [], draft: "か" }, "き");
+const firstKanaPlaced = { guesses: [], draft: createKotobaAteDraft("き") };
 
-    expect(state.draft).toBe("かき");
+describe("placeKotobaAteKana", () => {
+  const full = { guesses: [], draft: createKotobaAteDraft("かみなり") };
+
+  test("入れた言葉で場所まで分かった文字を飛ばして入れること", () => {
+    const state = placeKotobaAteKana(words, firstKanaPlaced, "に", "key");
+
+    expect(state.draft.placed).toEqual(["き", null, "に", null]);
+    expect(state.draft.placedOrder).not.toContain(openerKnownIndex);
   });
 
-  describe("空きが1つの場合", () => {
-    test("2文字のうち入る1文字だけを足すこと", () => {
-      const state = appendKotobaAteKana(
-        { guesses: [], draft: almostFullDraft },
-        "しゃ",
-      );
+  test("入る場所が無ければ、状態を変えないこと", () => {
+    const state = placeKotobaAteKana(words, full, "さ", "key");
 
-      expect(state.draft).toBe(`${almostFullDraft}し`);
-    });
-  });
-
-  describe("空きが無い場合", () => {
-    test("状態を変えないこと", () => {
-      const state = appendKotobaAteKana(fullState, "き");
-
-      expect(state).toBe(fullState);
-    });
-  });
-});
-
-describe("eraseKotobaAteKana", () => {
-  test("最後の1文字を消すこと", () => {
-    const state = eraseKotobaAteKana({ guesses: [], draft: "かき" });
-
-    expect(state.draft).toBe("か");
-  });
-
-  describe("消す文字が無い場合", () => {
-    test("状態を変えないこと", () => {
-      const state = eraseKotobaAteKana(emptyState);
-
-      expect(state).toBe(emptyState);
-    });
-  });
-});
-
-describe("changeLastKotobaAteKanaForm", () => {
-  test("最後の1文字だけを次の形に変えること", () => {
-    const state = changeLastKotobaAteKanaForm({ guesses: [], draft: "はは" });
-
-    expect(state.draft).toBe("はば");
-  });
-
-  test.each([
-    ["ほかの形が無い文字", { guesses: [], draft: "かん" }],
-    ["空の言葉", emptyState],
-  ])("%s では状態を変えないこと", (_, before) => {
-    const state = changeLastKotobaAteKanaForm(before);
-
-    expect(state).toBe(before);
+    expect(state).toBe(full);
   });
 });
 
 describe("submitKotobaAteDraft", () => {
-  test("入力中の言葉を入れた言葉に加え、入力を空にすること", () => {
-    const state = submitKotobaAteDraft({ guesses: ["さ"], draft: "か" });
+  const wordCompleted = placeKotobaAteKana(
+    words,
+    placeKotobaAteKana(words, firstKanaPlaced, "か", "key"),
+    "い",
+    "key",
+  );
 
-    expect(state).toEqual({ guesses: ["さ", "か"], draft: "" });
+  test("分かった文字を補った言葉を加え、入力を空にすること", () => {
+    const state = submitKotobaAteDraft(words, wordCompleted);
+
+    expect(state).toEqual({
+      guesses: ["きんかい"],
+      draft: createKotobaAteDraft(),
+    });
+  });
+
+  test("空いた場所があれば、状態を変えないこと", () => {
+    const state = submitKotobaAteDraft(words, firstKanaPlaced);
+
+    expect(state).toBe(firstKanaPlaced);
   });
 });
 
 describe("clearKotobaAteDraft", () => {
-  test("入れた言葉を残し、入力中の文字をすべて消すこと", () => {
-    const state = clearKotobaAteDraft({
-      guesses: ["かきくけ"],
-      draft: "さし",
-    });
+  const before = {
+    guesses: ["きんかい"],
+    draft: createKotobaAteDraft("さし"),
+  };
 
-    expect(state).toEqual({ guesses: ["かきくけ"], draft: "" });
+  test("入れた言葉を残し、入力中の文字をすべて消すこと", () => {
+    const state = clearKotobaAteDraft(before);
+
+    expect(state).toEqual({
+      guesses: ["きんかい"],
+      draft: createKotobaAteDraft(),
+    });
   });
 });

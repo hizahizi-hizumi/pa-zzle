@@ -5,11 +5,7 @@ const onComplete = vi.fn();
 
 function renderAnimation(active: boolean): void {
   render(
-    <KotobaAteClearAnimation
-      active={active}
-      startDelayMs={0}
-      onComplete={onComplete}
-    >
+    <KotobaAteClearAnimation active={active} onComplete={onComplete}>
       <p>盤面</p>
     </KotobaAteClearAnimation>,
   );

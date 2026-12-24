@@ -7,11 +7,9 @@ import {
   within,
 } from "@testing-library/react";
 import { goalFigure } from "@/games/kotoba-ate/ui/KotobaAteHowToPlayDialog/example-definitions";
-import {
-  _private,
-  GoalPlayback,
-} from "@/games/kotoba-ate/ui/KotobaAteHowToPlayDialog/GoalPlayback";
-import { playLayeredSound, playSound } from "@/lib/audio/sound-effects";
+import { GoalPlayback } from "@/games/kotoba-ate/ui/KotobaAteHowToPlayDialog/GoalPlayback";
+import { _private } from "@/games/kotoba-ate/ui/KotobaAteHowToPlayDialog/GoalPlayback/GoalScene";
+import { playSound } from "@/lib/audio/sound-effects";
 import { prefersReducedMotion } from "@/lib/motion";
 
 vi.mock("@/lib/motion", async (importOriginal) => ({
@@ -21,7 +19,6 @@ vi.mock("@/lib/motion", async (importOriginal) => ({
 
 vi.mock("@/lib/audio/sound-effects", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/audio/sound-effects")>()),
-  playLayeredSound: vi.fn(),
   playSound: vi.fn(),
 }));
 
@@ -31,8 +28,11 @@ const totalStepMs = goalSteps.reduce(
   0,
 );
 const firstWordMs = goalSteps
-  .slice(0, 5)
+  .slice(0, goalSteps.findIndex(({ key }) => key.type === "submit") + 1)
   .reduce((total, { intervalMs }) => total + intervalMs, 0);
+const replyMs = 3_000;
+/** 1語目の返事が出そろい、2語目はまだ決定していない。 */
+const firstReplyMs = 2_000;
 const clearAnimationMs = 10_000;
 
 function countMarkedWords(): number {
@@ -87,8 +87,9 @@ describe("GoalPlayback", () => {
       expect(getReplayButton().disabled).toBe(true);
     });
 
-    test("1語ずつ入れて色を付けていくこと", () => {
+    test("1語ずつ入れて返事を見せていくこと", () => {
       advance(firstWordMs);
+      advance(replyMs);
 
       const count = countMarkedWords();
 
@@ -97,6 +98,7 @@ describe("GoalPlayback", () => {
 
     test("答えに着くと表記を見せて終わり、音は鳴らさないこと", () => {
       advance(totalStepMs);
+      advance(replyMs);
       advance(clearAnimationMs);
 
       const spelling = screen.queryByText(goalFigure.answerSpelling);
@@ -105,7 +107,6 @@ describe("GoalPlayback", () => {
       expect(countMarkedWords()).toBe(goalFigure.guesses.length);
       expect(getReplayButton().disabled).toBe(false);
       expect(playSound).not.toHaveBeenCalled();
-      expect(playLayeredSound).not.toHaveBeenCalled();
     });
   });
 
@@ -114,6 +115,7 @@ describe("GoalPlayback", () => {
       Element.prototype.animate = keepAnimating;
       render(<GoalPlayback />);
       advance(firstWordMs);
+      advance(firstReplyMs);
       fireEvent.click(screen.getByLabelText("当てた姿まで飛ばす"));
     });
 
@@ -122,20 +124,26 @@ describe("GoalPlayback", () => {
     });
 
     test("残りの動きも飛ばして、当てた姿を見せること", () => {
-      const turningFlaps = document.querySelectorAll(".contents");
+      const spelling = screen.queryByText(goalFigure.answerSpelling);
       const count = countMarkedWords();
 
       expect(count).toBe(goalFigure.guesses.length);
-      expect(turningFlaps).toHaveLength(0);
+      expect(spelling).not.toBeNull();
       expect(getReplayButton().disabled).toBe(false);
     });
 
-    test("見せ直すと、最初の言葉だけの盤面に戻ること", () => {
+    test("見せ直すと、最初の言葉だけの盤面から、返事をまた1文字ずつ見せること", () => {
       fireEvent.click(getReplayButton());
+      const countAtStart = countMarkedWords();
+      advance(firstWordMs);
+      const countJustSubmitted = countMarkedWords();
+      advance(replyMs);
 
-      const count = countMarkedWords();
+      const countAfterReply = countMarkedWords();
 
-      expect(count).toBe(0);
+      expect(countAtStart).toBe(0);
+      expect(countJustSubmitted).toBe(0);
+      expect(countAfterReply).toBe(1);
     });
   });
 

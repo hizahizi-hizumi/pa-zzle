@@ -1,5 +1,10 @@
 import type { KotobaAteProblemIdentity } from "@/games/kotoba-ate/problem/problem";
 import {
+  type KotobaAteDraft,
+  type KotobaAteSlotSelection,
+  kotobaAteSlotIndexes,
+} from "@/games/kotoba-ate/puzzle/draft";
+import {
   isKotobaAteKana,
   type KotobaAteKana,
 } from "@/games/kotoba-ate/puzzle/kana";
@@ -9,12 +14,10 @@ import {
   type KotobaAteDraftRejection,
   type KotobaAteMark,
   type KotobaAteReplaceableDraftRejection,
+  readKotobaAteDraftWord,
 } from "@/games/kotoba-ate/puzzle/rules";
 import type { KotobaAteState } from "@/games/kotoba-ate/puzzle/state";
-import {
-  isKotobaAteWord,
-  KOTOBA_ATE_WORD_LENGTH,
-} from "@/games/kotoba-ate/puzzle/word";
+import { isKotobaAteWord } from "@/games/kotoba-ate/puzzle/word";
 import type { KotobaAteSession } from "@/games/kotoba-ate/session/session";
 import type { GameProgress } from "@/games/play";
 import type { PlayStateCodec } from "@/games/play-state-persistence";
@@ -26,7 +29,13 @@ export type KotobaAteRejectionReason =
   | "dictionary-unavailable";
 
 export type KotobaAteOperation =
-  | { id: number; type: "typed" | "changed" }
+  | {
+      id: number;
+      type: "typed";
+      /** 置かずに通り過ぎた、場所まで分かった文字の場所。 */
+      passedIndexes: readonly number[];
+    }
+  | { id: number; type: "changed" }
   | {
       id: number;
       type: "rejected";
@@ -48,25 +57,63 @@ export type KotobaAtePlayState = {
   progress: GameProgress;
   operation: KotobaAteOperation | null;
   latestSubmissionId: number | null;
+  /** 辞書を読み終えるのを待っている決定の時刻。 */
   waitingSubmittedAt: number | null;
+  /** 返事を見せている決定の時刻。 */
+  repliedSubmittedAt: number | null;
   /** 文字のキーで選んでいる行の、いちばん上の文字。 */
   selectedRowKana: KotobaAteKana;
 };
 
 export const KOTOBA_ATE_FIRST_ROW_KANA: KotobaAteKana = "あ";
 
+function isSlotIndex(value: unknown): value is number {
+  return kotobaAteSlotIndexes.some((index) => index === value);
+}
+
+function isSlotSelection(value: unknown): value is KotobaAteSlotSelection {
+  return (
+    isRecordObject(value) &&
+    isSlotIndex(value.index) &&
+    (value.origin === "chosen" || value.origin === "erased")
+  );
+}
+
+function readDraft(value: unknown): KotobaAteDraft | null {
+  if (!isRecordObject(value)) {
+    return null;
+  }
+  const { placed, placedOrder, selection, passedIndexes } = value;
+  if (
+    !Array.isArray(placed) ||
+    placed.length !== kotobaAteSlotIndexes.length ||
+    !placed.every(
+      (kana) =>
+        kana === null || (typeof kana === "string" && isKotobaAteKana(kana)),
+    ) ||
+    !Array.isArray(placedOrder) ||
+    placedOrder.toSorted().join() !==
+      kotobaAteSlotIndexes.filter((index) => placed[index] !== null).join() ||
+    !(selection === null || isSlotSelection(selection)) ||
+    !Array.isArray(passedIndexes) ||
+    !passedIndexes.every(isSlotIndex)
+  ) {
+    return null;
+  }
+  return { placed, placedOrder, selection, passedIndexes };
+}
+
 function readPuzzleState(value: unknown): KotobaAteState | null {
   if (
     !isRecordObject(value) ||
     !Array.isArray(value.guesses) ||
     value.guesses.length > KOTOBA_ATE_GUESS_LIMIT ||
-    !value.guesses.every(isKotobaAteWord) ||
-    typeof value.draft !== "string" ||
-    value.draft.length > KOTOBA_ATE_WORD_LENGTH
+    !value.guesses.every(isKotobaAteWord)
   ) {
     return null;
   }
-  return { guesses: value.guesses, draft: value.draft };
+  const draft = readDraft(value.draft);
+  return draft === null ? null : { guesses: value.guesses, draft };
 }
 
 function isTimeOrNull(value: unknown): value is number | null {
@@ -119,10 +166,10 @@ const RESTORED_OPERATION_ID = 0;
 
 function restoreRejection(
   reason: unknown,
-  { puzzleState }: KotobaAteSession,
+  { problem, puzzleState }: KotobaAteSession,
 ): KotobaAteOperation | null {
   return isReplaceableKotobaAteDraftRejection(reason) &&
-    puzzleState.draft.length === KOTOBA_ATE_WORD_LENGTH
+    readKotobaAteDraftWord(problem, puzzleState) !== null
     ? {
         id: RESTORED_OPERATION_ID,
         type: "rejected",

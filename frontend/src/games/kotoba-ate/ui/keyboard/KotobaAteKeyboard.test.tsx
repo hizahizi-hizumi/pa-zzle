@@ -29,10 +29,10 @@ function RowSelectingKeyboard(
   );
 }
 
-function renderKeyboard(
+function createKeyboard(
   overrides: Partial<ComponentProps<typeof RowSelectingKeyboard>> = {},
-): void {
-  render(
+) {
+  return (
     <RowSelectingKeyboard
       kanaMarks={
         new Map([
@@ -40,11 +40,12 @@ function renderKeyboard(
           ["ば", "elsewhere"],
         ])
       }
-      draft=""
+      changeableKana={null}
       erasable
       complete={false}
       interactionDisabled={false}
       ended={false}
+      cleared={false}
       onPressKana={onPressKana}
       onChangeForm={onChangeForm}
       onErase={onErase}
@@ -52,8 +53,14 @@ function renderKeyboard(
       onReplay={vi.fn()}
       onStartNewProblem={onStartNewProblem}
       {...overrides}
-    />,
+    />
   );
+}
+
+function renderKeyboard(
+  overrides?: Partial<ComponentProps<typeof RowSelectingKeyboard>>,
+) {
+  return render(createKeyboard(overrides));
 }
 
 function getKey(name: RegExp): HTMLElement {
@@ -277,14 +284,14 @@ describe("KotobaAteKeyboard", () => {
   });
 
   describe.each([
-    ["は", null, 1],
-    ["な", "true", 0],
-    ["", "true", 0],
+    ["「は」の", "は", null, 1],
+    ["「な」の", "な", "true", 0],
+    ["無い", null, "true", 0],
   ])(
-    "入力中の最後の文字が「%s」の場合",
-    (draft, expectedDisabled, expectedCalls) => {
+    "形を変える文字が%s場合",
+    (_, changeableKana, expectedDisabled, expectedCalls) => {
       beforeEach(() => {
-        renderKeyboard({ draft });
+        renderKeyboard({ changeableKana });
       });
 
       test("形を変えられるかを伝え、変えられるだけ受けること", () => {
@@ -315,7 +322,7 @@ describe("KotobaAteKeyboard", () => {
 
   describe("入力を止めている場合", () => {
     beforeEach(() => {
-      renderKeyboard({ draft: "かきくけ", interactionDisabled: true });
+      renderKeyboard({ interactionDisabled: true });
     });
 
     test.each([/^あ$/, /^か行$/, /^消す$/, /^決定$/])(
@@ -336,9 +343,11 @@ describe("KotobaAteKeyboard", () => {
   });
 
   describe("「消す」を押し続けた場合", () => {
+    let rerender: ReturnType<typeof renderKeyboard>["rerender"];
+
     beforeEach(() => {
       vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
-      renderKeyboard({ draft: "かきく" });
+      ({ rerender } = renderKeyboard());
       fireEvent.pointerDown(getKey(/^消す$/), {
         pointerId: 1,
         pointerType: "touch",
@@ -357,6 +366,25 @@ describe("KotobaAteKeyboard", () => {
 
       expect(callsWhileHeld).toBeGreaterThan(2);
       expect(onErase).toHaveBeenCalledTimes(callsWhileHeld);
+    });
+
+    test.each([
+      ["回数を使い切ってキーが外れる", { ended: true }],
+      ["入力を受けなくなる", { interactionDisabled: true }],
+    ])("%sと消すのをやめ、キーが戻っても続きを消さないこと", (_, change) => {
+      rerender(createKeyboard(change));
+      act(() => vi.advanceTimersByTime(1_000));
+      rerender(createKeyboard());
+      act(() => vi.advanceTimersByTime(1_000));
+
+      expect(onErase).toHaveBeenCalledOnce();
+    });
+
+    test("押した指が失われると、消すのをやめること", () => {
+      fireEvent.lostPointerCapture(getKey(/^消す$/), { pointerId: 1 });
+      act(() => vi.advanceTimersByTime(1_000));
+
+      expect(onErase).toHaveBeenCalledOnce();
     });
 
     test("すぐ離すと1回だけ消すこと", () => {

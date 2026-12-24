@@ -7,26 +7,33 @@ import {
   useRef,
 } from "react";
 import {
-  appendKotobaAteDraftInputKana,
-  changeLastKotobaAteDraftInputKanaForm,
+  changeKotobaAteDraftInputKanaForm,
+  chooseKotobaAteDraftInputSlot,
+  completeKotobaAteReply,
   eraseKotobaAteDraftInputKana,
   type KotobaAteDraftInputState,
   makeRoomForKotobaAteKana,
+  placeKotobaAteDraftInputKana,
   rejectKotobaAteDraftInput,
+  rejectUnfinishedKotobaAteDraftInput,
   submitKotobaAteDraftInput,
   waitForKotobaAteDictionary,
 } from "@/games/kotoba-ate/play/draft-input";
 import type { KotobaAteOperation } from "@/games/kotoba-ate/play/kotoba-ate-play-state";
 import { useKotobaAteDictionary } from "@/games/kotoba-ate/play/use-kotoba-ate-dictionary";
+import type { KotobaAteKanaSource } from "@/games/kotoba-ate/puzzle/draft";
 import type { KotobaAteAcceptedWords } from "@/games/kotoba-ate/puzzle/word";
 import { getNextOperationId } from "@/games/play-sound-effects";
 
 export type KotobaAteDraftInput = {
   prepareForKana: () => void;
-  appendKana: (kana: string) => void;
+  placeKana: (kana: string, source: KotobaAteKanaSource) => void;
   eraseKana: () => void;
-  changeLastKanaForm: () => void;
+  changeKanaForm: () => void;
+  chooseSlot: (index: number) => void;
   submitDraft: () => void;
+  rejectUnfinishedDraft: () => void;
+  completeReply: () => void;
 };
 
 export function useKotobaAteDraftInput<State extends KotobaAteDraftInputState>(
@@ -72,10 +79,12 @@ export function useKotobaAteDraftInput<State extends KotobaAteDraftInputState>(
     }
   }, [needsDictionary]);
 
-  const appendKana = useCallback(
-    (kana: string) => {
+  const placeKana = useCallback(
+    (kana: string, source: KotobaAteKanaSource) => {
       const id = nextOperationId.current++;
-      setPlay((current) => appendKotobaAteDraftInputKana(current, kana, id));
+      setPlay((current) =>
+        placeKotobaAteDraftInputKana(current, kana, source, id),
+      );
     },
     [setPlay],
   );
@@ -89,9 +98,25 @@ export function useKotobaAteDraftInput<State extends KotobaAteDraftInputState>(
     setPlay(eraseKotobaAteDraftInputKana);
   }, [setPlay]);
 
-  const changeLastKanaForm = useCallback(() => {
+  const changeKanaForm = useCallback(() => {
     const id = nextOperationId.current++;
-    setPlay((current) => changeLastKotobaAteDraftInputKanaForm(current, id));
+    setPlay((current) => changeKotobaAteDraftInputKanaForm(current, id));
+  }, [setPlay]);
+
+  const chooseSlot = useCallback(
+    (index: number) => {
+      setPlay((current) => chooseKotobaAteDraftInputSlot(current, index));
+    },
+    [setPlay],
+  );
+
+  const rejectUnfinishedDraft = useCallback(() => {
+    const id = nextOperationId.current++;
+    setPlay((current) => rejectUnfinishedKotobaAteDraftInput(current, id));
+  }, [setPlay]);
+
+  const completeReply = useCallback(() => {
+    setPlay(completeKotobaAteReply);
   }, [setPlay]);
 
   const submitDraft = useCallback(() => {
@@ -110,9 +135,12 @@ export function useKotobaAteDraftInput<State extends KotobaAteDraftInputState>(
 
   return {
     prepareForKana,
-    appendKana,
+    placeKana,
     eraseKana,
-    changeLastKanaForm,
+    changeKanaForm,
+    chooseSlot,
     submitDraft,
+    rejectUnfinishedDraft,
+    completeReply,
   };
 }

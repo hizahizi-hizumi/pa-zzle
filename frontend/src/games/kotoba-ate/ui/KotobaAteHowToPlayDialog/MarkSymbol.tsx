@@ -1,21 +1,24 @@
 import type { KotobaAteMark } from "@/games/kotoba-ate/puzzle/rules";
-import { kotobaAteFlapMarkAppearances } from "@/games/kotoba-ate/ui/mark-appearance";
+import { kotobaAteWordMarkAppearances } from "@/games/kotoba-ate/ui/mark-appearance";
+import { kotobaAteSceneColorClassName } from "@/games/kotoba-ate/ui/scene-colors";
 import { cn } from "@/lib/utils";
 
 type MarkSymbolProps = { mark: KotobaAteMark };
 
+const exampleKana = "あ";
+
 export function MarkSymbol({ mark }: MarkSymbolProps) {
-  const { surface, disc } = kotobaAteFlapMarkAppearances[mark];
+  const { kana, ring } = kotobaAteWordMarkAppearances[mark];
   return (
     <span
       className={cn(
-        "flex size-full items-center justify-center rounded-[3px]",
-        surface,
+        kotobaAteSceneColorClassName,
+        "flex size-full items-center justify-center rounded-[3px] bg-(--kotoba-ground) font-sans text-[0.875rem] leading-none",
       )}
     >
-      {disc === null ? null : (
-        <span className={cn("size-[75%] rounded-full", disc)} />
-      )}
+      <span className={cn("grid place-items-center", kana, ring)}>
+        {exampleKana}
+      </span>
     </span>
   );
 }

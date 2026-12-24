@@ -4,15 +4,16 @@ import {
   fireEvent,
   render,
   screen,
+  within,
 } from "@testing-library/react";
 import { HowToPlayExamplePanel } from "@/components/HowToPlayExamplePanel";
-import { REVEAL_SETTLED_MS } from "@/games/kotoba-ate/ui/board/board-timing";
 import {
+  carriedKanaOperationExample,
   changeFormOperationExample,
+  chooseSlotOperationExample,
   eraseOperationExample,
   fixOperationExample,
   goalFigure,
-  incompleteOperationExample,
   type KotobaAteHowToPlayExample,
   markRuleExample,
   repeatedWordRuleExample,
@@ -21,11 +22,13 @@ import {
   typeOperationExample,
 } from "@/games/kotoba-ate/ui/KotobaAteHowToPlayDialog/example-definitions";
 import { TouchableExample } from "@/games/kotoba-ate/ui/KotobaAteHowToPlayDialog/TouchableExample";
-import {
-  playLayeredSound,
-  playSound,
-  type SoundEffect,
-} from "@/lib/audio/sound-effects";
+import { playSound, type SoundEffect } from "@/lib/audio/sound-effects";
+
+const REPLY_MS = 3_000;
+const answerExample: KotobaAteHowToPlayExample = {
+  ...submitOperationExample,
+  draft: submitOperationExample.problem.answer,
+};
 
 const loadKotobaAteAcceptedWords = vi.hoisted(() => vi.fn());
 
@@ -35,7 +38,6 @@ vi.mock("@/games/kotoba-ate/problem/accepted-words-loader", () => ({
 
 vi.mock("@/lib/audio/sound-effects", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/audio/sound-effects")>()),
-  playLayeredSound: vi.fn(),
   playSound: vi.fn(),
 }));
 
@@ -45,29 +47,46 @@ function readSoundName(sound: SoundEffect): string | undefined {
 
 async function renderExample(
   example: KotobaAteHowToPlayExample,
-): Promise<void> {
+): Promise<HTMLElement> {
   // 辞書を読み終えるまで待つ。
-  await act(async () => {
+  const { container } = await act(async () =>
     render(
       <HowToPlayExamplePanel resettable>
         <TouchableExample example={example} />
       </HowToPlayExamplePanel>,
-    );
-  });
+    ),
+  );
+  return container;
 }
 
 function pressKey(name: string | RegExp): void {
   fireEvent.click(screen.getByRole("button", { name }));
 }
 
-function readWord(rowName = "1回目"): (string | undefined)[] {
+/** 決定して、返事が出そろうまで待つ。 */
+function submitAndWait(): void {
+  pressKey("決定");
+  act(() => vi.advanceTimersByTime(REPLY_MS));
+}
+
+function readSubmittedWord(): (string | undefined)[] {
   return screen
-    .getAllByRole("img", { name: new RegExp(`^${rowName} `) })
-    .map((flap) => flap.getAttribute("aria-label")?.split(" ")[2]);
+    .getAllByRole("img", { name: /^1回目 / })
+    .map((kana) => kana.getAttribute("aria-label")?.split(" ")[2]);
+}
+
+function readWord(): (string | undefined)[] {
+  return screen
+    .getAllByRole("button", { name: /^[1-4]文字目 / })
+    .map((slot) => slot.getAttribute("aria-label")?.split(" ")[1]);
 }
 
 function readHintTarget(): string | null {
   const hint = document.querySelector("[data-how-to-play-press-hint]");
+  const slot = hint?.closest('button[aria-label*="文字目 "]');
+  if (slot) {
+    return slot.getAttribute("aria-label");
+  }
   const key =
     hint?.closest("button") ??
     hint?.closest(".relative.grid")?.querySelector("button");
@@ -97,16 +116,22 @@ beforeEach(() => {
       [goalFigure.problem.answer, "はなれる", "だんごう"].includes(word),
   });
   vi.mocked(playSound).mockClear();
-  vi.mocked(playLayeredSound).mockClear();
 });
 
 afterEach(cleanup);
 
 describe("TouchableExample", () => {
   describe("言葉を決定する例の場合", () => {
-    beforeEach(() => renderExample(markRuleExample));
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+      return renderExample(markRuleExample);
+    });
 
-    test("最初は色を付けず、「決定」を手がかりで示すこと", () => {
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    test("最初は印を付けず、「決定」を手がかりで示すこと", () => {
       const word = readWord();
 
       expect(word).toEqual(["こ", "し", "ょ", "う"]);
@@ -114,10 +139,10 @@ describe("TouchableExample", () => {
       expect(getResetButton().disabled).toBe(true);
     });
 
-    test("「決定」を押すと、本番の判定で色を付けて音を鳴らし、手がかりを消すこと", () => {
-      pressKey("決定");
+    test("「決定」を押すと、本番の判定で文字ごとに印と音を返し、手がかりを消すこと", () => {
+      submitAndWait();
 
-      const word = readWord();
+      const word = readSubmittedWord();
 
       expect(word).toEqual([
         "こ、入っていない",
@@ -125,7 +150,14 @@ describe("TouchableExample", () => {
         "ょ、入っていない",
         "う、場所も合っている",
       ]);
-      expect(playLayeredSound).toHaveBeenCalledOnce();
+      expect(
+        vi.mocked(playSound).mock.calls.map(([sound]) => readSoundName(sound)),
+      ).toEqual([
+        "revealed-absent",
+        "revealed-elsewhere",
+        "revealed-absent",
+        "revealed-exact",
+      ]);
       expect(readHintTarget()).toBeNull();
       expect(getResetButton().disabled).toBe(false);
     });
@@ -152,26 +184,25 @@ describe("TouchableExample", () => {
       pressKey("決定");
     });
 
-    test("本番の知らせと音を返し、「消す」を手がかりで示すこと", () => {
+    test("本番の知らせと音を返し、直す文字を手がかりで示すこと", () => {
       const notice = screen.getByRole("status", { name: "お知らせ" });
 
       expect(notice.textContent).toBe("辞書に無い言葉");
       expect(readSoundName(vi.mocked(playSound).mock.calls[0]![0])).toBe(
         "rejected",
       );
-      expect(readHintTarget()).toBe("消す");
+      expect(readHintTarget()).toBe("4文字目 た");
     });
 
-    test("「消す」を押すと、最後の文字だけが消えること", () => {
+    test("「消す」を押すと、最後に入れた文字だけが消えること", () => {
       pressKey("消す");
 
       const word = readWord();
 
       expect(word).toEqual(["は", "な", "れ", "空き"]);
-      expect(readHintTarget()).toBe("ら行");
     });
 
-    test("「゛゜小」を押すと、最後の文字の形だけが変わること", () => {
+    test("「゛゜小」を押すと、最後に入れた文字の形だけが変わること", () => {
       pressKey("゛゜小");
 
       const word = readWord();
@@ -182,9 +213,9 @@ describe("TouchableExample", () => {
     test("手がかりの順に押すと、直した言葉を決定できること", () => {
       const keys = followHints(4);
 
-      const word = readWord().map((kana) => kana?.[0]);
+      const word = readSubmittedWord().map((kana) => kana?.[0]);
 
-      expect(keys).toEqual(["消す", "ら行", "る", "決定"]);
+      expect(keys).toEqual(["4文字目 た", "ら行", "る", "決定"]);
       expect(word).toEqual(["は", "な", "れ", "る"]);
       expect(screen.queryByText("辞書に無い言葉")).toBeNull();
       expect(readHintTarget()).toBeNull();
@@ -211,7 +242,7 @@ describe("TouchableExample", () => {
     });
   });
 
-  describe("言葉とキーに色が付く例の場合", () => {
+  describe("言葉とキーに結果が出る例の場合", () => {
     beforeEach(() => {
       vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
       return renderExample(submitOperationExample);
@@ -221,16 +252,59 @@ describe("TouchableExample", () => {
       vi.useRealTimers();
     });
 
-    test("「決定」を押すと、初めから見えているキーの中の文字に色が付くこと", () => {
+    test("「決定」を押すと、初めから見えているキーの中の文字に結果が出ること", () => {
       const key = screen.getByRole("button", { name: /^こ/ });
       const nameBefore = key.getAttribute("aria-label");
-      pressKey("決定");
-      act(() => vi.advanceTimersByTime(REVEAL_SETTLED_MS));
+      submitAndWait();
 
       const nameAfter = key.getAttribute("aria-label");
 
       expect(nameBefore).toBe("こ");
       expect(nameAfter).toBe("こ。ご、場所も合っている");
+    });
+
+    describe("決定した言葉への返事の途中の場合", () => {
+      beforeEach(() => pressKey("決定"));
+
+      test("もう一度「決定」を押すと、断らずに残りの返事をすぐに見せること", () => {
+        pressKey("決定");
+
+        const word = readSubmittedWord();
+        const notice = screen.getByRole("status", { name: "お知らせ" });
+
+        expect(word[2]).toBe("ご、場所も合っている");
+        expect(notice.textContent).not.toContain("足りない");
+      });
+    });
+  });
+
+  describe("当たりの言葉と外れの言葉を、それぞれ決定した直後の場合", () => {
+    let submitKeys: HTMLElement[];
+
+    beforeEach(async () => {
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+      const areas = [
+        await renderExample(answerExample),
+        await renderExample(submitOperationExample),
+      ];
+      submitKeys = areas.map((area) =>
+        within(area).getByRole("button", { name: "決定" }),
+      );
+      for (const key of submitKeys) {
+        fireEvent.click(key);
+      }
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    test("返事の途中の「決定」の見え方が同じであること", () => {
+      const [appearanceOfAnswer, appearanceOfMiss] = submitKeys.map(
+        ({ className }) => className,
+      );
+
+      expect(appearanceOfAnswer).toBe(appearanceOfMiss);
     });
   });
 
@@ -303,14 +377,6 @@ describe("TouchableExample", () => {
       expect(word).toEqual(["空き", "空き", "空き", "空き"]);
       expect(playSound).not.toHaveBeenCalled();
     });
-
-    test("例に出していない言葉の色を、キーに付けないこと", () => {
-      const names = screen
-        .queryAllByRole("button", { name: /、/ })
-        .map((key) => key.getAttribute("aria-label"));
-
-      expect(names).toEqual([]);
-    });
   });
 
   describe("広い画面で、文字を入れる例の場合", () => {
@@ -353,25 +419,48 @@ describe("TouchableExample", () => {
   describe("文字を消す例の場合", () => {
     beforeEach(() => renderExample(eraseOperationExample));
 
-    test("最後の文字が消えること", () => {
+    test("最後に入れた文字が消えること", () => {
       pressKey("消す");
 
       const word = readWord();
 
-      expect(word).toEqual(["か", "た", "こ", "空き"]);
+      expect(word).toEqual(["し", "ん", "ゆ", "空き"]);
     });
   });
 
-  describe("4文字に足りない例の場合", () => {
-    beforeEach(() => renderExample(incompleteOperationExample));
+  describe("場所を選ぶ例の場合", () => {
+    beforeEach(() => renderExample(chooseSlotOperationExample));
 
-    test("「決定」を押すと、本番の知らせで弾くこと", () => {
-      pressKey("決定");
+    test("手がかりの順に押すと、選んだ文字だけが入れ替わること", () => {
+      const pressed = followHints(2);
 
-      const notice = screen.getByRole("status", { name: "お知らせ" });
+      expect(pressed).toEqual(["3文字目 ゆ", "こ"]);
+      expect(readWord()).toEqual(["し", "ん", "こ", "う、場所も合っている"]);
+      expect(readHintTarget()).toBeNull();
+    });
 
-      expect(notice.textContent).toBe("4文字に足りない");
-      expect(readWord()).toEqual(["か", "た", "こ", "空き"]);
+    test("場所を選んだだけでも、元に戻せること", () => {
+      followHints(1);
+
+      const { disabled } = getResetButton();
+
+      expect(disabled).toBe(false);
+    });
+  });
+
+  describe("場所も合っている文字の残る例の場合", () => {
+    beforeEach(() => renderExample(carriedKanaOperationExample));
+
+    test("手がかりの、場所の決まらない文字を押すと、空いた場所に入ること", () => {
+      const before = readWord();
+      const pressed = followHints(1);
+
+      const word = readWord();
+
+      expect(before).toEqual(["空き", "空き", "空き", "う、場所も合っている"]);
+      expect(pressed).toEqual(["し、答えのどこかに入る"]);
+      expect(word).toEqual(["し", "空き", "空き", "う、場所も合っている"]);
+      expect(readHintTarget()).toBeNull();
     });
   });
 
@@ -405,15 +494,17 @@ describe("TouchableExample", () => {
   });
 
   describe("答えの言葉を決定する例の場合", () => {
-    beforeEach(() =>
-      renderExample({
-        ...submitOperationExample,
-        draft: submitOperationExample.problem.answer,
-      }),
-    );
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+      return renderExample(answerExample);
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
 
     test("決定すると、本番と同じに表記を見せ、クリアの音は鳴らさないこと", () => {
-      pressKey("決定");
+      submitAndWait();
 
       const spelling = screen.queryByText(goalFigure.answerSpelling);
       const playedSounds = vi

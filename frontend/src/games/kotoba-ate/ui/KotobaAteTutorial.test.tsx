@@ -4,6 +4,7 @@ import {
   fireEvent,
   render,
   screen,
+  within,
 } from "@testing-library/react";
 import type { ComponentProps } from "react";
 import type { TutorialPlayStart } from "@/components/TutorialOverlay";
@@ -31,13 +32,14 @@ vi.mock("@/games/kotoba-ate/problem/accepted-words-loader", () => ({
 vi.mock("@/lib/audio/sound-effects", () => ({
   defineSoundEffect: (url: string) => ({ url }),
   playSound: vi.fn(),
-  playLayeredSound: vi.fn(),
   prepareSoundEffects: vi.fn(),
   REPEATED_SOUND_VARIATION: {},
 }));
 
 const { steps, freePlay, completion, intro } = kotobaAteTutorial;
-const HOLD_MS = 3_000;
+const REPLY_MS = 3_000;
+const REPLY_READ_MS = 900;
+const HOLD_MS = 4_000;
 const SEARCH_IDLE_MS = 12_000;
 const CLEAR_MS = 5_000;
 const unknownWord = "かみなな";
@@ -61,29 +63,31 @@ function performAll(
 }
 
 function typeWord(word: string): KotobaAteTutorialAction[] {
-  return Array.from(word, (kana) => ({ type: "kana", kana }));
+  return Array.from(word, (kana) => ({
+    type: "kana",
+    kana,
+    source: "key",
+  }));
 }
 
 const submitAction: KotobaAteTutorialAction = { type: "submit", acceptedWords };
 const firstStepProgress = finishTutorialIntro(startTutorial(kotobaAteTutorial));
-const beforeSubmitProgress = performAll(
-  firstStepProgress,
-  typeWord("たかなみ"),
-);
+const beforeSubmitProgress = performAll(firstStepProgress, typeWord("たかみ"));
 const searchingProgress = performAll(beforeSubmitProgress, [submitAction]);
 const freePlayProgress = performAll(searchingProgress, typeWord("か"));
 const filledProgress = performAll(freePlayProgress, typeWord("みなり"));
+const missProgress = performAll(freePlayProgress, typeWord("みなさ"));
 const eraseAll = Array.from(
   { length: 4 },
   (): KotobaAteTutorialAction => ({ type: "erase" }),
 );
 const beforeExhaustedProgress = performAll(freePlayProgress, [
   ...eraseAll,
-  ...["さ", "た", "ま", "や"].flatMap((last) => [
-    ...typeWord(`かみな${last}`),
-    submitAction,
-  ]),
-  ...typeWord("かみなら"),
+  ...typeWord("かみなさ"),
+  submitAction,
+  // 場所まで分かった「かみな」は、次の言葉に残る。
+  ...["た", "ま", "や"].flatMap((last) => [...typeWord(last), submitAction]),
+  ...typeWord("ら"),
 ]);
 const completedProgress = completeTutorial(
   performAll(filledProgress, [submitAction]),
@@ -93,6 +97,12 @@ async function advance(ms: number): Promise<void> {
   await act(async () => {
     await vi.advanceTimersByTimeAsync(ms);
   });
+}
+
+/** 次の一言までの待ちは、返事が出そろった描画の後に始まるので、分けて進める。 */
+async function advanceThroughReply(): Promise<void> {
+  await advance(REPLY_MS);
+  await advance(REPLY_READ_MS);
 }
 
 async function renderTutorial(
@@ -111,9 +121,12 @@ async function renderTutorial(
 }
 
 function getKey(name: string): HTMLElement {
-  return screen.getByRole("button", {
-    name: new RegExp(`^${name}($|、|。)`),
-  });
+  return within(screen.getByRole("group", { name: "文字のキー" })).getByRole(
+    "button",
+    {
+      name: new RegExp(`^${name}($|、|。)`),
+    },
+  );
 }
 
 async function press(name: string): Promise<void> {
@@ -148,7 +161,13 @@ async function typeKeys(...keys: readonly string[]): Promise<void> {
 function readRow(name: string): string[] {
   return screen
     .getAllByRole("img", { name: new RegExp(`^${name} `), hidden: true })
-    .map((flap) => flap.getAttribute("aria-label")!.split(" ")[2]!);
+    .map((place) => place.getAttribute("aria-label")!.split(" ")[2]!);
+}
+
+function readCurrentWord(): string[] {
+  return screen
+    .getAllByRole("button", { name: /^[1-4]文字目 /, hidden: true })
+    .map((slot) => slot.getAttribute("aria-label")!.split(" ")[1]!);
 }
 
 function readWord(name: string): string {
@@ -275,8 +294,7 @@ describe("KotobaAteTutorial", () => {
   describe.each([
     ["", "た行", "た"],
     ["た", "行", "か"],
-    ["たか", "行", "な"],
-    ["たかな", "ま行", "ま"],
+    ["たか", "ま行", "ま"],
   ])("「%s」まで入れた手順の場合", (typed, rowCue, kanaCue) => {
     beforeEach(() =>
       renderTutorial(performAll(firstStepProgress, typeWord(typed))),
@@ -300,7 +318,7 @@ describe("KotobaAteTutorial", () => {
     });
 
     test("わけと、先に押す行を伝えること", () => {
-      const told = hasMessage("「ま」は橙の丸の文字ではありません");
+      const told = hasMessage("「ま」は丸で囲まれた文字ではありません");
 
       expect(told).toBe(true);
       expect(hasMessage(steps[1]!.rowDetail!)).toBe(true);
@@ -316,13 +334,13 @@ describe("KotobaAteTutorial", () => {
 
     test("盤面を変えずに印を濃くし直し、行を選び直すと濃くし直しを消すこと", async () => {
       const recalled = countRecalls();
-      const typed = readRow("1回目");
+      const typed = readCurrentWord();
       await press("さ行");
 
       const remaining = countRecalls();
 
       expect(recalled).toBe(1);
-      expect(typed).toEqual(["空き", "空き", "空き", "空き"]);
+      expect(typed).toEqual(["空き", "空き", "な、場所も合っている", "空き"]);
       expect(remaining).toBe(0);
       expect(listCuedKeys()).toEqual(["た行"]);
     });
@@ -383,9 +401,9 @@ describe("KotobaAteTutorial", () => {
       const toldFailure = hasMessage("辞書を読めませんでした");
       loadKotobaAteAcceptedWords.mockResolvedValue(acceptedWords);
       await press("決定");
-      await advance(HOLD_MS);
+      await advanceThroughReply();
 
-      const toldNext = hasMessage(steps[5]!.message.headline);
+      const toldNext = hasMessage(steps.at(-1)!.message.headline);
 
       expect(toldFailure).toBe(true);
       expect(toldNext).toBe(true);
@@ -406,10 +424,10 @@ describe("KotobaAteTutorial", () => {
       await press("決定");
       const toldWaiting = hasMessage("辞書を読み込んでいます");
       finishLoading();
-      await advance(HOLD_MS);
-      await advance(HOLD_MS);
+      await advance(0);
+      await advanceThroughReply();
 
-      const toldNext = hasMessage(steps[5]!.message.headline);
+      const toldNext = hasMessage(steps.at(-1)!.message.headline);
 
       expect(toldWaiting).toBe(true);
       expect(toldNext).toBe(true);
@@ -459,12 +477,12 @@ describe("KotobaAteTutorial", () => {
 
     test("ヒントは次の手で消えること", async () => {
       fireEvent.click(screen.getByRole("button", { name: "ヒント" }));
-      const hinted = hasMessage("橙の丸の「み」は");
+      const hinted = hasMessage("丸で囲まれた「み」は");
       await press("ま行");
-      const hintedAfterRow = hasMessage("橙の丸の「み」は");
+      const hintedAfterRow = hasMessage("丸で囲まれた「み」は");
       await press("み");
 
-      const stillHinted = hasMessage("橙の丸の「み」は");
+      const stillHinted = hasMessage("丸で囲まれた「み」は");
 
       expect(hinted).toBe(true);
       expect(hintedAfterRow).toBe(true);
@@ -472,11 +490,19 @@ describe("KotobaAteTutorial", () => {
     });
 
     test("PC のキーボードで、最後の「ん」を n の1打のまま「決定」できること", async () => {
-      await typeKeys(..."misan", "Enter");
+      await typeKeys(..."min", "Enter");
 
       const submitted = readWord("2回目");
 
-      expect(submitted).toBe("かみさん");
+      expect(submitted).toBe("かみなん");
+    });
+
+    test("1打で2文字になるローマ字を打つと、1文字ずつ別の場所に入れること", async () => {
+      await typeKeys(..."sya");
+
+      const word = readCurrentWord();
+
+      expect(word).toEqual(["か", "し", "な、場所も合っている", "ゃ"]);
     });
   });
 
@@ -491,16 +517,73 @@ describe("KotobaAteTutorial", () => {
       expect(told).toBe(true);
     });
 
-    test("当てると、色が付き終わってから当たりを伝え、遊び始める操作を出すこと", async () => {
+    test("当てると、返事が出そろってから表記と当たりを伝え、遊び始める操作を出すこと", async () => {
       fireEvent.click(getKey("決定"));
-      const spelling = screen.queryByText(KOTOBA_ATE_TUTORIAL_ANSWER_SPELLING);
+      const spellingJustAfter = screen.queryByText(
+        KOTOBA_ATE_TUTORIAL_ANSWER_SPELLING,
+      );
       const toldJustAfter = hasMessage(completion.home.headline);
+      await advance(REPLY_MS);
+      const spelling = screen.queryByText(KOTOBA_ATE_TUTORIAL_ANSWER_SPELLING);
       await advance(CLEAR_MS);
       fireEvent.click(screen.getByRole("button", { name: "レベル 2を遊ぶ" }));
 
+      expect(spellingJustAfter).toBeNull();
       expect(spelling).not.toBeNull();
       expect(toldJustAfter).toBe(false);
       expect(onStart).toHaveBeenCalledOnce();
+    });
+  });
+
+  describe("手を離した後に、合わない言葉を決定した直後の場合", () => {
+    beforeEach(async () => {
+      await renderTutorial(missProgress);
+      fireEvent.click(getKey("決定"));
+    });
+
+    test("もう一度「決定」を押すと、断らずに残りの返事をすぐに見せること", () => {
+      fireEvent.click(getKey("決定"));
+
+      const [, , , last] = readRow("2回目");
+
+      expect(last).toBe("さ、入っていない");
+      expect(hasMessage("4文字に足りません")).toBe(false);
+    });
+  });
+
+  describe("「決定」を押す手順で、決定した直後の場合", () => {
+    beforeEach(async () => {
+      await renderTutorial(beforeSubmitProgress);
+      fireEvent.click(getKey("決定"));
+    });
+
+    test("返事をキーで飛ばすと、返事を読むための短い間だけ待って、次の一言に替えること", async () => {
+      fireEvent.keyDown(document.body, { key: "Enter" });
+      const toldJustAfter = hasMessage(steps.at(-1)!.message.headline);
+      await advance(REPLY_READ_MS);
+
+      const told = hasMessage(steps.at(-1)!.message.headline);
+
+      expect(toldJustAfter).toBe(false);
+      expect(told).toBe(true);
+    });
+  });
+
+  describe("動きを減らす設定で、「決定」を押す手順の場合", () => {
+    beforeEach(() => {
+      stubMediaQuery((query) => query.includes("prefers-reduced-motion"));
+      return renderTutorial(beforeSubmitProgress);
+    });
+
+    test("決定すると、返事を読むための短い間だけ待って、次の一言に替えること", async () => {
+      fireEvent.click(getKey("決定"));
+      const toldJustAfter = hasMessage(steps.at(-1)!.message.headline);
+      await advance(REPLY_READ_MS);
+
+      const told = hasMessage(steps.at(-1)!.message.headline);
+
+      expect(toldJustAfter).toBe(false);
+      expect(told).toBe(true);
     });
   });
 
@@ -525,24 +608,54 @@ describe("KotobaAteTutorial", () => {
   describe("最後の1回に答えと違う言葉がそろっている場合", () => {
     beforeEach(() => renderTutorial(beforeExhaustedProgress));
 
-    test("決定すると、6回目の色を見せてから手を離した所へ戻ること", async () => {
+    test("決定すると、6回目の返事を見せてから手を離した所へ戻ること", async () => {
       fireEvent.click(getKey("決定"));
-      await advance(1_000);
+      await advanceThroughReply();
       const sixth = readRow("6回目");
       const told = hasMessage("「回数切れ」で終わります");
       await advance(HOLD_MS);
 
-      const returned = readRow("2回目");
+      const returned = readCurrentWord();
 
       expect(sixth[3]).toBe("ら、入っていない");
       expect(told).toBe(true);
-      expect(returned).toEqual(["か", "空き", "空き", "空き"]);
+      expect(returned).toEqual(["か", "空き", "な、場所も合っている", "空き"]);
       expect(hasMessage("「回数切れ」で終わります")).toBe(true);
+    });
+  });
+
+  describe("合わない文字の後に、合う文字を入れている場合", () => {
+    beforeEach(async () => {
+      await renderTutorial(performAll(freePlayProgress, typeWord("さなり")));
+      fireEvent.click(screen.getByRole("button", { name: "ヒント" }));
+      await advance(0);
+    });
+
+    test("ヒントが示した場所を押すと、続けて「消す」を示すこと", async () => {
+      const cuedSlots = listCuedKeys();
+      fireEvent.click(
+        screen.getByRole("button", { name: "2文字目 さ", hidden: true }),
+      );
+      await advance(0);
+
+      const cued = listCuedKeys();
+
+      expect(cuedSlots).toEqual(["2文字目 さ"]);
+      expect(cued).toEqual(["消す"]);
     });
   });
 
   describe("プレイ中から開いて解き終えた場合", () => {
     beforeEach(() => renderTutorial(completedProgress));
+
+    test("当てた言葉を、読みを添えたふだん書く形のまま見せること", () => {
+      const spelling = screen.queryByText(KOTOBA_ATE_TUTORIAL_ANSWER_SPELLING);
+
+      expect(spelling).not.toBeNull();
+      expect(
+        screen.queryAllByRole("button", { name: /^[1-4]文字目 / }),
+      ).toEqual([]);
+    });
 
     test("プレイに戻る操作で閉じること", () => {
       const told = hasMessage(completion.play.detail!);
@@ -558,7 +671,12 @@ describe("KotobaAteTutorial", () => {
       const cued = listCuedKeys();
 
       expect(cued).toEqual(["た行"]);
-      expect(readRow("1回目")).toEqual(["空き", "空き", "空き", "空き"]);
+      expect(readCurrentWord()).toEqual([
+        "空き",
+        "空き",
+        "な、場所も合っている",
+        "空き",
+      ]);
       expect(screen.queryByText("はじめる")).toBeNull();
     });
   });

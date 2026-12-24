@@ -9,11 +9,9 @@ import {
   type KeyPressTiming,
   useTimedPressHandlers,
 } from "@/games/kotoba-ate/ui/keyboard/key-press";
-import type { KotobaAteKeyGround } from "@/games/kotoba-ate/ui/mark-appearance";
 
 type ChangeFormKeyProps = {
-  ground: KotobaAteKeyGround;
-  lastKana: KotobaAteKana | undefined;
+  changeableKana: KotobaAteKana | null;
   idle: boolean;
   disabled: boolean;
   onPress: () => void;
@@ -24,8 +22,7 @@ type ChangeFormKeyProps = {
 const exampleKana = "は";
 
 export function ChangeFormKey({
-  ground,
-  lastKana,
+  changeableKana,
   idle,
   disabled,
   onPress,
@@ -33,17 +30,17 @@ export function ChangeFormKey({
   overlay,
 }: ChangeFormKeyProps) {
   const changeable =
-    lastKana !== undefined && getNextKotobaAteKanaForm(lastKana) !== lastKana;
+    changeableKana !== null &&
+    getNextKotobaAteKanaForm(changeableKana) !== changeableKana;
   function changeForm() {
     if (changeable) {
       onPress();
     }
   }
   const handlers = useTimedPressHandlers(changeForm, pressTiming);
-  const shownKana = changeable ? lastKana : exampleKana;
+  const shownKana = changeable ? changeableKana : exampleKana;
   return (
     <ActionKey
-      ground={ground}
       tone={changeable && !idle ? "edit" : "edit-idle"}
       disabled={disabled}
       handlers={handlers}
