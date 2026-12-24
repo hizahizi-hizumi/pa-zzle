@@ -244,6 +244,7 @@ export function TrialFigure({
         ))}
         {loop && finale.renderUnder?.(loop)}
         {trails.filter((trail) => !isLoose(trail)).map(renderTrail)}
+        {loop && finale.renderOnThread?.(loop)}
         <g data-wake opacity={0}>
           {world.renderWake()}
         </g>

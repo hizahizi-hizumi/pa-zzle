@@ -64,6 +64,7 @@ export type TrialWorld = {
       cornerReach: number;
     };
     renderUnder?: (loop: TrialLoop) => ReactNode;
+    renderOnThread?: (loop: TrialLoop) => ReactNode;
     renderOver?: (loop: TrialLoop) => ReactNode;
     /** 盤の外まで広がる動き。見出しの下の画面全体に重ねる。 */
     renderScreen?: () => ReactNode;
