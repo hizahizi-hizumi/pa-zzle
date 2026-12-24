@@ -191,6 +191,86 @@ describe("TutorialCue", () => {
     });
   });
 
+  describe("なぞる道を渡した指さしの場合", () => {
+    const route = [
+      { x: 0, y: 0 },
+      { x: -1, y: 1 },
+      { x: -1, y: 0 },
+    ];
+    const animate = vi.fn(() => ({ cancel: vi.fn() }));
+
+    beforeEach(() => {
+      animate.mockClear();
+      Object.assign(HTMLElement.prototype, { animate });
+    });
+
+    afterEach(() => {
+      Reflect.deleteProperty(HTMLElement.prototype, "animate");
+      vi.restoreAllMocks();
+    });
+
+    function renderRoute() {
+      return render(
+        <TutorialCue
+          kind="pointer"
+          recallId={null}
+          placement="center"
+          outlined={false}
+          route={route}
+        />,
+      );
+    }
+
+    function listMovedPlaces(): string[] {
+      const [keyframes] = animate.mock.calls[0] as unknown as [Keyframe[]];
+      const transforms = keyframes.map(({ transform }) => String(transform));
+      return transforms.filter(
+        (transform, index) => transform !== transforms[index - 1],
+      );
+    }
+
+    test("押すしぐさをさせずに、道の順に指を動かすこと", () => {
+      renderRoute();
+
+      const pointer = queryCues("pointer")[0];
+      const tapping = pointer?.querySelector(".animate-tutorial-tap");
+
+      expect(tapping).toBeNull();
+      expect(listMovedPlaces()).toEqual([
+        "translate(0cqw, 0cqh)",
+        "translate(-100cqw, 100cqh)",
+        "translate(-100cqw, 0cqh)",
+      ]);
+    });
+
+    test("動きを減らす設定では、滑らせずに道の所へ1つずつ置き直すこと", () => {
+      vi.stubGlobal("matchMedia", () => ({ matches: true }));
+
+      renderRoute();
+      const [keyframes] = animate.mock.calls[0] as unknown as [Keyframe[]];
+      vi.unstubAllGlobals();
+
+      expect(listMovedPlaces()).toHaveLength(route.length);
+      expect(keyframes.every(({ easing }) => easing === "step-end")).toBe(true);
+    });
+
+    test("同じ道のまま描き直しても、動きを始めからやり直させないこと", () => {
+      const { rerender } = renderRoute();
+
+      rerender(
+        <TutorialCue
+          kind="pointer"
+          recallId={null}
+          placement="center"
+          outlined={false}
+          route={route}
+        />,
+      );
+
+      expect(animate).toHaveBeenCalledOnce();
+    });
+  });
+
   describe("輪郭を描かない指さしの場合", () => {
     beforeEach(() => {
       render(
