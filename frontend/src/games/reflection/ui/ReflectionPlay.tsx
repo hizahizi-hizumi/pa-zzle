@@ -162,7 +162,7 @@ export function ReflectionPlay({
         />
       )}
     >
-      <main className="flex min-h-0 flex-1 items-center justify-center px-1 py-2 [container-type:size] sm:px-3">
+      <main className="flex min-h-0 flex-1 items-center justify-center px-1 pb-4 [container-type:size] sm:px-3">
         <div className="relative aspect-square w-[min(100cqw,100cqh,44rem)]">
           <ReflectionBoard
             board={board}
@@ -179,7 +179,7 @@ export function ReflectionPlay({
           />
         </div>
       </main>
-      <footer className="grid shrink-0 px-3 pb-2">
+      <footer className="grid shrink-0 px-1 pt-1.5 pb-1 sm:px-3">
         <ReflectionStock
           inventory={inventory}
           stock={stock}

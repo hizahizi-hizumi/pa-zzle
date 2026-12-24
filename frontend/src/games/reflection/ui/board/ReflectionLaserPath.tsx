@@ -3,41 +3,41 @@ import type {
   ReflectionLaserTrace,
 } from "@/games/reflection/puzzle/laser";
 import {
+  FRAME_WIDTH,
   getReflectionLaserEnd,
-  getReflectionLaserPoints,
   getReflectionOutwardVector,
-  type ReflectionLaserEndInsets,
+  PORT_WIDTH,
   type ReflectionPoint,
 } from "@/games/reflection/ui/board/board-geometry";
+import {
+  formatLaserPoints,
+  getLaserArrowTipInset,
+  getLaserLinePoints,
+  LASER_ARROW_LENGTH,
+  LASER_ENTRY_INSET,
+  LASER_WIDTH,
+} from "@/games/reflection/ui/board/laser-line";
 
 type ReflectionLaserPathProps = {
   size: number;
   entry: ReflectionEntry;
   trace: ReflectionLaserTrace;
-  clearStep?: number;
+  endMarksShown: boolean;
 };
 
-const LASER_WIDTH = 0.075;
-const ENTRY_MARK_HALF_LENGTH = 0.2;
-const ENTRY_MARK_WIDTH = 0.1;
-const ARROW_LENGTH = 0.17;
-const ARROW_HALF_WIDTH = 0.11;
-/** 丸い線端が印からはみ出さないように、印の中まで光路の端を入れる。 */
-const LASER_END_INSETS: ReflectionLaserEndInsets = {
-  entry: ENTRY_MARK_WIDTH / 2,
-  exit: ARROW_LENGTH / 2,
-};
-
-function formatPoints(points: readonly ReflectionPoint[]): string {
-  return points.map(({ x, y }) => `${x},${y}`).join(" ");
-}
+const ENTRY_MARK_HALF_LENGTH = PORT_WIDTH / 2;
+const ENTRY_MARK_WIDTH = FRAME_WIDTH;
+const ARROW_HALF_WIDTH = 0.14;
 
 function getArrowPoints(
   tip: ReflectionPoint,
   { dx, dy }: { dx: number; dy: number },
 ): string {
-  const base = { x: tip.x - dx * ARROW_LENGTH, y: tip.y - dy * ARROW_LENGTH };
-  return formatPoints([
+  const base = {
+    x: tip.x - dx * LASER_ARROW_LENGTH,
+    y: tip.y - dy * LASER_ARROW_LENGTH,
+  };
+  return formatLaserPoints([
     tip,
     { x: base.x - dy * ARROW_HALF_WIDTH, y: base.y + dx * ARROW_HALF_WIDTH },
     { x: base.x + dy * ARROW_HALF_WIDTH, y: base.y - dx * ARROW_HALF_WIDTH },
@@ -48,7 +48,7 @@ function getEntryMarkPoints(
   center: ReflectionPoint,
   { dx, dy }: { dx: number; dy: number },
 ): string {
-  return formatPoints([
+  return formatLaserPoints([
     {
       x: center.x - dy * ENTRY_MARK_HALF_LENGTH,
       y: center.y + dx * ENTRY_MARK_HALF_LENGTH,
@@ -64,16 +64,20 @@ export function ReflectionLaserPath({
   size,
   entry,
   trace,
-  clearStep,
+  endMarksShown,
 }: ReflectionLaserPathProps) {
-  const points = getReflectionLaserPoints(size, entry, trace, LASER_END_INSETS);
   const { exit } = trace;
 
   return (
-    <g data-clear-light-step={clearStep}>
+    <g>
       <polyline
         data-laser-line=""
-        points={formatPoints(points)}
+        points={getLaserLinePoints(
+          size,
+          entry,
+          trace,
+          endMarksShown ? LASER_ARROW_LENGTH / 2 : null,
+        )}
         pathLength={1}
         fill="none"
         stroke="currentColor"
@@ -81,24 +85,23 @@ export function ReflectionLaserPath({
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      {trace.outcome === "reflect" ? null : (
+      {endMarksShown ? (
         <polyline
           data-laser-entry=""
           points={getEntryMarkPoints(
-            getReflectionLaserEnd(size, entry, LASER_END_INSETS.entry),
+            getReflectionLaserEnd(size, entry, LASER_ENTRY_INSET),
             getReflectionOutwardVector(entry.side),
           )}
           fill="none"
           stroke="currentColor"
           strokeWidth={ENTRY_MARK_WIDTH}
-          strokeLinecap="round"
         />
-      )}
-      {exit ? (
+      ) : null}
+      {endMarksShown && exit ? (
         <polygon
           data-laser-arrow=""
           points={getArrowPoints(
-            getReflectionLaserEnd(size, exit, 0),
+            getReflectionLaserEnd(size, exit, getLaserArrowTipInset(trace)),
             getReflectionOutwardVector(exit.side),
           )}
           fill="currentColor"

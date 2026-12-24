@@ -277,7 +277,7 @@ describe("盤面", () => {
 });
 
 describe("手を引く間の盤面", () => {
-  test("操作を教える手順がゴールの盤面と同じ所に置き置いた結果の外周ヒントを緑にすること", () => {
+  test("操作を教える手順がゴールの盤面と同じ所に置き置いた結果の外周ヒントを紫色にすること", () => {
     const before = getStepStartBoard(operationStep);
     const after = withPiece(before, operationStep);
 
@@ -329,7 +329,7 @@ describe("手を引く間の盤面", () => {
   );
 
   test.each(steps.map((step, index) => [index, step] as const))(
-    "手順どおりに置く手でそれまで緑だった外周ヒントが緑でなくならないこと: 手順 %i",
+    "手順どおりに置く手でそれまで紫色だった外周ヒントが紫色でなくならないこと: 手順 %i",
     (_, step) => {
       const before = getStepStartBoard(step);
 
@@ -694,10 +694,10 @@ describe("describeReflectionTutorialMessage", () => {
       otherFreePlacement,
     ].reduce(place, finishSteps(steps.length));
 
-    test("緑でない数字があることを言うこと", () => {
+    test("紫色でない数字があることを言うこと", () => {
       const result = messageOf(wrong);
 
-      expect(result.headline).toBe("緑でない数字があります");
+      expect(result.headline).toBe("紫色でない数字があります");
     });
   });
 });

@@ -5,6 +5,10 @@ import {
   getReflectionCellPosition,
   type ReflectionCell as ReflectionCellState,
 } from "@/games/reflection/puzzle/board";
+import {
+  type ReflectionSide,
+  reflectionSides,
+} from "@/games/reflection/puzzle/laser";
 import type { ReflectionCue } from "@/games/reflection/ui/board/cue";
 import { ReflectionCueLayer } from "@/games/reflection/ui/board/ReflectionCueLayer";
 import { ReflectionPieceIcon } from "@/games/reflection/ui/board/ReflectionPieceIcon";
@@ -30,6 +34,20 @@ type ReflectionCellProps = {
   cues?: readonly ReflectionCue[];
   initialPieceStill?: boolean;
 };
+
+function listBoardEdges(
+  size: number,
+  row: number,
+  column: number,
+): ReflectionSide[] {
+  const touching = {
+    top: row === 0,
+    right: column === size - 1,
+    bottom: row === size - 1,
+    left: column === 0,
+  } as const satisfies Record<ReflectionSide, boolean>;
+  return reflectionSides.filter((side) => touching[side]);
+}
 
 export function ReflectionCell({
   size,
@@ -71,7 +89,12 @@ export function ReflectionCell({
       onFocus={() => onFocus(focusKey)}
       className="relative flex min-h-0 min-w-0 touch-manipulation select-none items-center justify-center text-foreground outline-none transition-colors duration-(--duration-fast) focus-visible:z-10 focus-visible:bg-accent/70 focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-foreground/70 disabled:cursor-default enabled:hover:bg-accent/50 enabled:active:bg-accent"
     >
-      <ReflectionCueLayer cues={cues} place="cell" cell={cell} />
+      <ReflectionCueLayer
+        cues={cues}
+        place="cell"
+        cell={cell}
+        boardEdges={listBoardEdges(size, row, column)}
+      />
       {selected && cell !== null ? (
         <span
           aria-hidden="true"

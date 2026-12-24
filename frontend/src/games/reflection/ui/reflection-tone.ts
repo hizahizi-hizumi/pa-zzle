@@ -4,10 +4,10 @@ import type { ReflectionOutcome } from "@/games/reflection/puzzle/laser";
 export const reflectionToneClassNames = {
   laserText: "text-orange-600 dark:text-amber-400",
   laserLabel: "text-orange-700 dark:text-amber-400",
-  clueMatchSurface: "bg-emerald-100 dark:bg-emerald-950",
+  clueMatchSurface: "bg-[#cdc6de] dark:bg-[#4a4363]",
   clueMatchSurfaceInteractive:
-    "group-focus-visible:bg-emerald-200 group-enabled:group-hover:bg-emerald-200 group-enabled:group-active:bg-emerald-200 dark:group-focus-visible:bg-emerald-900 dark:group-enabled:group-hover:bg-emerald-900 dark:group-enabled:group-active:bg-emerald-900",
-  clueMatchLabel: "text-emerald-900 dark:text-emerald-200",
+    "group-focus-visible:bg-[#bdb4d3] group-enabled:group-hover:bg-[#bdb4d3] group-enabled:group-active:bg-[#bdb4d3] dark:group-focus-visible:bg-[#5a5277] dark:group-enabled:group-hover:bg-[#5a5277] dark:group-enabled:group-active:bg-[#5a5277]",
+  clueMatchLabel: "text-[#544b7a] dark:text-[#cdc6de]",
 } as const;
 
 export const reflectionOutcomeToneClassNames = {
@@ -39,3 +39,48 @@ export const reflectionPieceBarClassNames = {
   reflector: outcomeBarClassNames.reflect,
   "black-hole": outcomeBarClassNames.absorb,
 } as const satisfies Record<ReflectionPiece, string>;
+
+const mirrorGlassClassNames = {
+  turning: "fill-blue-200",
+  returning: "fill-pink-200",
+} as const;
+
+const mirrorSideClassNames = {
+  turning: "fill-blue-900 dark:fill-blue-700",
+  returning: "fill-pink-900 dark:fill-pink-700",
+} as const;
+
+export const reflectionMirrorSideClassNames = {
+  slash: mirrorSideClassNames.turning,
+  backslash: mirrorSideClassNames.turning,
+  "vertical-double": mirrorSideClassNames.returning,
+  "horizontal-double": mirrorSideClassNames.returning,
+  reflector: mirrorSideClassNames.returning,
+} as const satisfies Record<Exclude<ReflectionPiece, "black-hole">, string>;
+
+export const reflectionMirrorGlassClassNames = {
+  slash: mirrorGlassClassNames.turning,
+  backslash: mirrorGlassClassNames.turning,
+  "vertical-double": mirrorGlassClassNames.returning,
+  "horizontal-double": mirrorGlassClassNames.returning,
+  reflector: mirrorGlassClassNames.returning,
+} as const satisfies Record<Exclude<ReflectionPiece, "black-hole">, string>;
+
+export const reflectionBlackHoleClassNames = {
+  slope: "fill-violet-800",
+  bottom: "fill-violet-950",
+} as const;
+
+export const reflectionLightClassNames = {
+  cell: "fill-amber-100 dark:fill-amber-950",
+  cellPassedAgain: "fill-orange-200 dark:fill-orange-900",
+  glow: "stroke-amber-300 dark:stroke-amber-700",
+  spark: "stroke-amber-500 dark:stroke-amber-300",
+} as const;
+
+export const reflectionFrameClassNames = {
+  bar: "fill-[#7d74a3] dark:fill-[#8d86a8]",
+  side: "fill-[#4f4774] dark:fill-[#575073]",
+  grid: "stroke-[#e3dfee] dark:stroke-[#3a3548]",
+  tray: "border-[#7d74a3] bg-background shadow-[0_3px_0_#4f4774] dark:border-[#8d86a8] dark:shadow-[0_3px_0_#575073]",
+} as const;

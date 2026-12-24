@@ -19,9 +19,12 @@ import {
 } from "@/games/reflection/puzzle/laser";
 import type { ReflectionSelection } from "@/games/reflection/session/session";
 import {
+  FRAME_WIDTH,
   getReflectionBoardGridArea,
+  getReflectionBoardOrigin,
   getReflectionFigureExtent,
   getReflectionFigureTracks,
+  listReflectionFrameBars,
   listReflectionGridLines,
 } from "@/games/reflection/ui/board/board-geometry";
 import { ReflectionClearLight } from "@/games/reflection/ui/board/clear/ReflectionClearLight";
@@ -31,8 +34,11 @@ import {
 } from "@/games/reflection/ui/board/cue";
 import { ReflectionCell } from "@/games/reflection/ui/board/ReflectionBoard/ReflectionCell";
 import { ReflectionClueButton } from "@/games/reflection/ui/board/ReflectionBoard/ReflectionClueButton";
-import { ReflectionLaserPath } from "@/games/reflection/ui/board/ReflectionLaserPath";
-import { reflectionToneClassNames } from "@/games/reflection/ui/reflection-tone";
+import { ReflectionLaserBeam } from "@/games/reflection/ui/board/ReflectionBoard/ReflectionLaserBeam";
+import {
+  reflectionFrameClassNames,
+  reflectionToneClassNames,
+} from "@/games/reflection/ui/reflection-tone";
 import { cn } from "@/lib/utils";
 
 type ReflectionBoardProps = {
@@ -114,6 +120,12 @@ function getFocusPosition(size: number, key: string): FocusPosition {
   }
 }
 
+function getLaserKey({ entry, trace }: ReflectionLaserView): string {
+  const cells = trace.path.map(({ cellIndex }) => cellIndex).join(",");
+  const exit = trace.exit ? getClueFocusKey(trace.exit) : trace.outcome;
+  return `${getClueFocusKey(entry)}:${cells}:${exit}`;
+}
+
 function hasModifierKey(event: ReactKeyboardEvent): boolean {
   return event.altKey || event.ctrlKey || event.metaKey || event.shiftKey;
 }
@@ -143,6 +155,8 @@ export function ReflectionBoard({
   const extent = getReflectionFigureExtent(size);
   const tracks = getReflectionFigureTracks(size);
   const gridLines = listReflectionGridLines(size);
+  const boardOrigin = getReflectionBoardOrigin();
+  const frameBars = listReflectionFrameBars(size);
   const selectedCellIndex =
     selection?.type === "cell" ? selection.cellIndex : null;
 
@@ -200,12 +214,6 @@ export function ReflectionBoard({
       }
       onKeyDown={handleKeyDown}
     >
-      {/* borderで枠を描くとマスの中心が外周ヒントと光路の等分座標からずれるため、outlineで外側に描く。 */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none relative z-0 bg-background outline-2 outline-foreground/55 outline-solid"
-        style={getReflectionBoardGridArea(size)}
-      />
       {/* 光路がピースの形を隠さないよう、ピースを描く層を分ける。 */}
       <svg
         aria-hidden="true"
@@ -215,8 +223,15 @@ export function ReflectionBoard({
           reflectionToneClassNames.laserText,
         )}
       >
+        <rect
+          x={boardOrigin.x - FRAME_WIDTH}
+          y={boardOrigin.y - FRAME_WIDTH}
+          width={size + FRAME_WIDTH * 2}
+          height={size + FRAME_WIDTH * 2}
+          className="fill-background"
+        />
         <g
-          className="stroke-border"
+          className={reflectionFrameClassNames.grid}
           strokeWidth={1}
           shapeRendering="crispEdges"
         >
@@ -231,7 +246,9 @@ export function ReflectionBoard({
           })}
         </g>
         {laser ? (
-          <ReflectionLaserPath
+          <ReflectionLaserBeam
+            // 光路が変わるたびに、光を入れた所から描き直す。
+            key={getLaserKey(laser)}
             size={size}
             entry={laser.entry}
             trace={laser.trace}
@@ -244,6 +261,17 @@ export function ReflectionBoard({
             onComplete={onClearAnimationComplete}
           />
         )}
+        {/* 灯ったマスが枠の側面を隠さないよう、枠は光より手前に描く。光の端は枠の口を通るので隠れない。 */}
+        <g className={reflectionFrameClassNames.side}>
+          {frameBars.map(function renderSide({ side }) {
+            return <rect key={`${side.x},${side.y},${side.width}`} {...side} />;
+          })}
+        </g>
+        <g className={reflectionFrameClassNames.bar}>
+          {frameBars.map(function renderFace({ face }) {
+            return <rect key={`${face.x},${face.y},${face.width}`} {...face} />;
+          })}
+        </g>
       </svg>
       <div
         role="group"

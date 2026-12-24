@@ -12,7 +12,10 @@ import {
 import { ReflectionCueLayer } from "@/games/reflection/ui/board/ReflectionCueLayer";
 import { ReflectionPieceIcon } from "@/games/reflection/ui/board/ReflectionPieceIcon";
 import { reflectionPieceLabels } from "@/games/reflection/ui/piece-label";
-import { reflectionPieceBarClassNames } from "@/games/reflection/ui/reflection-tone";
+import {
+  reflectionFrameClassNames,
+  reflectionPieceBarClassNames,
+} from "@/games/reflection/ui/reflection-tone";
 import { cn } from "@/lib/utils";
 
 type ReflectionStockProps = {
@@ -53,7 +56,10 @@ export function ReflectionStock({
           ? "ストック（同じ種類を押すと戻す・別の種類を押すと置き換える）"
           : "ストック"
       }
-      className="relative mx-auto flex w-full max-w-md justify-center gap-1 p-1 sm:gap-1.5"
+      className={cn(
+        "relative mx-auto flex w-full max-w-md justify-center gap-1 border-3 px-1 sm:gap-1.5",
+        reflectionFrameClassNames.tray,
+      )}
     >
       {pieces.map(function renderPiece(piece) {
         const remaining = stock[piece];
@@ -90,7 +96,7 @@ export function ReflectionStock({
               />
             ) : null}
             <ReflectionPieceIcon piece={piece} size="stock" />
-            <span className="absolute right-1 bottom-0.5 font-mono text-[0.6875rem] leading-none font-semibold tabular-nums text-muted-foreground">
+            <span className="absolute right-1 bottom-1 text-[0.75rem] leading-none font-semibold tabular-nums text-muted-foreground">
               {remaining}
             </span>
           </button>
