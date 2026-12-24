@@ -22,6 +22,7 @@ const releasedFeatures = {
   "/puzzles/line-connect": false,
   "/puzzles/packing-puzzle": false,
   "/puzzles/skyscrapers": false,
+  "/puzzles/make-24": false,
 } satisfies Record<string, boolean>;
 
 type FeatureFlag = keyof typeof releasedFeatures;
