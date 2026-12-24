@@ -7,43 +7,20 @@ const loaders: Record<
   string,
   { label: string; load: () => Promise<{ world: TrialWorld }> }
 > = {
-  "wood-snake": {
-    label: "木の蛇",
-    load: () => import("@/games/number-snake/ui/world-trial/worlds/wood-snake"),
-  },
-  "grass-snake": {
-    label: "草むら蛇",
+  "simple-thick": {
+    label: "太い蛇",
     load: () =>
-      import("@/games/number-snake/ui/world-trial/worlds/grass-snake"),
+      import("@/games/number-snake/ui/world-trial/worlds/simple-thick"),
   },
-  "mosaic-snake": {
-    label: "モザイク蛇",
+  "simple-thin": {
+    label: "細い蛇",
     load: () =>
-      import("@/games/number-snake/ui/world-trial/worlds/mosaic-snake"),
+      import("@/games/number-snake/ui/world-trial/worlds/simple-thin"),
   },
-  necklace: {
-    label: "首飾り",
-    load: () => import("@/games/number-snake/ui/world-trial/worlds/necklace"),
-  },
-  map: {
-    label: "旅の地図",
-    load: () => import("@/games/number-snake/ui/world-trial/worlds/map"),
-  },
-  lantern: {
-    label: "提灯",
-    load: () => import("@/games/number-snake/ui/world-trial/worlds/lantern"),
-  },
-  terrace: {
-    label: "棚田",
-    load: () => import("@/games/number-snake/ui/world-trial/worlds/terrace"),
-  },
-  domino: {
-    label: "ドミノ",
-    load: () => import("@/games/number-snake/ui/world-trial/worlds/domino"),
-  },
-  garden: {
-    label: "石庭",
-    load: () => import("@/games/number-snake/ui/world-trial/worlds/garden"),
+  "simple-paper": {
+    label: "白い盤の蛇",
+    load: () =>
+      import("@/games/number-snake/ui/world-trial/worlds/simple-paper"),
   },
 };
 
