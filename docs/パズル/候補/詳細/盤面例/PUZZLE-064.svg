@@ -1,6 +1,46 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="700" height="465" viewBox="0 0 700 465" role="img" aria-label="Wordle型の盤面模式図">
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="465" viewBox="0 0 700 465" role="img" aria-label="ことば当ての盤面模式図">
 <rect x="0" y="0" width="700" height="465" fill="#f8fafc"/>
-<text x="40" y="54" font-family="sans-serif" font-size="28" font-weight="700" fill="#172333">Wordle型</text>
+<text x="40" y="54" font-family="sans-serif" font-size="28" font-weight="700" fill="#172333">ことば当て</text>
 <text x="660" y="51" text-anchor="end" font-family="sans-serif" font-size="18" fill="#64748b">盤面イメージ</text>
-<rect x="194" y="84" width="56" height="56" rx="5" fill="#64748b" stroke="#94a3b8" stroke-width="2"/><text x="222" y="122.4" text-anchor="middle" font-family="sans-serif" font-size="29" font-weight="600" fill="#fff">S</text><rect x="258" y="84" width="56" height="56" rx="5" fill="#ca8a04" stroke="#94a3b8" stroke-width="2"/><text x="286" y="122.4" text-anchor="middle" font-family="sans-serif" font-size="29" font-weight="600" fill="#fff">T</text><rect x="322" y="84" width="56" height="56" rx="5" fill="#64748b" stroke="#94a3b8" stroke-width="2"/><text x="350" y="122.4" text-anchor="middle" font-family="sans-serif" font-size="29" font-weight="600" fill="#fff">O</text><rect x="386" y="84" width="56" height="56" rx="5" fill="#64748b" stroke="#94a3b8" stroke-width="2"/><text x="414" y="122.4" text-anchor="middle" font-family="sans-serif" font-size="29" font-weight="600" fill="#fff">R</text><rect x="450" y="84" width="56" height="56" rx="5" fill="#64748b" stroke="#94a3b8" stroke-width="2"/><text x="478" y="122.4" text-anchor="middle" font-family="sans-serif" font-size="29" font-weight="600" fill="#fff">M</text><rect x="194" y="148" width="56" height="56" rx="5" fill="#ca8a04" stroke="#94a3b8" stroke-width="2"/><text x="222" y="186.4" text-anchor="middle" font-family="sans-serif" font-size="29" font-weight="600" fill="#fff">L</text><rect x="258" y="148" width="56" height="56" rx="5" fill="#ca8a04" stroke="#94a3b8" stroke-width="2"/><text x="286" y="186.4" text-anchor="middle" font-family="sans-serif" font-size="29" font-weight="600" fill="#fff">A</text><rect x="322" y="148" width="56" height="56" rx="5" fill="#ca8a04" stroke="#94a3b8" stroke-width="2"/><text x="350" y="186.4" text-anchor="middle" font-family="sans-serif" font-size="29" font-weight="600" fill="#fff">T</text><rect x="386" y="148" width="56" height="56" rx="5" fill="#64748b" stroke="#94a3b8" stroke-width="2"/><text x="414" y="186.4" text-anchor="middle" font-family="sans-serif" font-size="29" font-weight="600" fill="#fff">E</text><rect x="450" y="148" width="56" height="56" rx="5" fill="#64748b" stroke="#94a3b8" stroke-width="2"/><text x="478" y="186.4" text-anchor="middle" font-family="sans-serif" font-size="29" font-weight="600" fill="#fff">R</text><rect x="194" y="212" width="56" height="56" rx="5" fill="#16a34a" stroke="#94a3b8" stroke-width="2"/><text x="222" y="250.4" text-anchor="middle" font-family="sans-serif" font-size="29" font-weight="600" fill="#fff">P</text><rect x="258" y="212" width="56" height="56" rx="5" fill="#16a34a" stroke="#94a3b8" stroke-width="2"/><text x="286" y="250.4" text-anchor="middle" font-family="sans-serif" font-size="29" font-weight="600" fill="#fff">L</text><rect x="322" y="212" width="56" height="56" rx="5" fill="#16a34a" stroke="#94a3b8" stroke-width="2"/><text x="350" y="250.4" text-anchor="middle" font-family="sans-serif" font-size="29" font-weight="600" fill="#fff">A</text><rect x="386" y="212" width="56" height="56" rx="5" fill="#16a34a" stroke="#94a3b8" stroke-width="2"/><text x="414" y="250.4" text-anchor="middle" font-family="sans-serif" font-size="29" font-weight="600" fill="#fff">N</text><rect x="450" y="212" width="56" height="56" rx="5" fill="#64748b" stroke="#94a3b8" stroke-width="2"/><text x="478" y="250.4" text-anchor="middle" font-family="sans-serif" font-size="29" font-weight="600" fill="#fff">E</text><rect x="194" y="276" width="56" height="56" rx="5" fill="#fff" stroke="#94a3b8" stroke-width="2"/><rect x="258" y="276" width="56" height="56" rx="5" fill="#fff" stroke="#94a3b8" stroke-width="2"/><rect x="322" y="276" width="56" height="56" rx="5" fill="#fff" stroke="#94a3b8" stroke-width="2"/><rect x="386" y="276" width="56" height="56" rx="5" fill="#fff" stroke="#94a3b8" stroke-width="2"/><rect x="450" y="276" width="56" height="56" rx="5" fill="#fff" stroke="#94a3b8" stroke-width="2"/><rect x="194" y="340" width="56" height="56" rx="5" fill="#fff" stroke="#94a3b8" stroke-width="2"/><rect x="258" y="340" width="56" height="56" rx="5" fill="#fff" stroke="#94a3b8" stroke-width="2"/><rect x="322" y="340" width="56" height="56" rx="5" fill="#fff" stroke="#94a3b8" stroke-width="2"/><rect x="386" y="340" width="56" height="56" rx="5" fill="#fff" stroke="#94a3b8" stroke-width="2"/><rect x="450" y="340" width="56" height="56" rx="5" fill="#fff" stroke="#94a3b8" stroke-width="2"/>
-<text x="40" y="439" font-family="sans-serif" font-size="18" fill="#64748b">緑＝文字も位置も合う　黄＝文字はあるが位置が違う　灰＝ない文字</text></svg>
+<rect x="160" y="76" width="380" height="326" rx="8" fill="#18191d"/>
+<text x="216" y="122" text-anchor="end" font-family="sans-serif" font-size="16" fill="#94a3b8">最初</text>
+<rect x="232" y="88" width="66" height="54" rx="4" fill="#2b2e33"/>
+<text x="265" y="125" text-anchor="middle" font-family="sans-serif" font-size="29" font-weight="600" fill="#8b9098">ま</text>
+<rect x="304" y="88" width="66" height="54" rx="4" fill="#2b2e33"/>
+<text x="337" y="125" text-anchor="middle" font-family="sans-serif" font-size="29" font-weight="600" fill="#8b9098">ち</text>
+<rect x="376" y="88" width="66" height="54" rx="4" fill="#2f7fdc"/>
+<text x="409" y="125" text-anchor="middle" font-family="sans-serif" font-size="29" font-weight="600" fill="#fff">な</text>
+<rect x="448" y="88" width="66" height="54" rx="4" fill="#2b2e33"/>
+<circle cx="481" cy="115" r="25" fill="#f4a23c"/>
+<text x="481" y="125" text-anchor="middle" font-family="sans-serif" font-size="26" font-weight="600" fill="#18191d">か</text>
+<text x="216" y="183" text-anchor="end" font-family="sans-serif" font-size="16" fill="#94a3b8">1回</text>
+<rect x="232" y="149" width="66" height="54" rx="4" fill="#2b2e33"/>
+<text x="265" y="186" text-anchor="middle" font-family="sans-serif" font-size="29" font-weight="600" fill="#8b9098">た</text>
+<rect x="304" y="149" width="66" height="54" rx="4" fill="#2b2e33"/>
+<circle cx="337" cy="176" r="25" fill="#f4a23c"/>
+<text x="337" y="186" text-anchor="middle" font-family="sans-serif" font-size="26" font-weight="600" fill="#18191d">か</text>
+<rect x="376" y="149" width="66" height="54" rx="4" fill="#2f7fdc"/>
+<text x="409" y="186" text-anchor="middle" font-family="sans-serif" font-size="29" font-weight="600" fill="#fff">な</text>
+<rect x="448" y="149" width="66" height="54" rx="4" fill="#2b2e33"/>
+<circle cx="481" cy="176" r="25" fill="#f4a23c"/>
+<text x="481" y="186" text-anchor="middle" font-family="sans-serif" font-size="26" font-weight="600" fill="#18191d">み</text>
+<text x="216" y="244" text-anchor="end" font-family="sans-serif" font-size="16" fill="#94a3b8">2回</text>
+<rect x="232" y="210" width="66" height="54" rx="4" fill="#2f7fdc"/>
+<text x="265" y="247" text-anchor="middle" font-family="sans-serif" font-size="29" font-weight="600" fill="#fff">か</text>
+<rect x="304" y="210" width="66" height="54" rx="4" fill="#2f7fdc"/>
+<text x="337" y="247" text-anchor="middle" font-family="sans-serif" font-size="29" font-weight="600" fill="#fff">み</text>
+<rect x="376" y="210" width="66" height="54" rx="4" fill="#2f7fdc"/>
+<text x="409" y="247" text-anchor="middle" font-family="sans-serif" font-size="29" font-weight="600" fill="#fff">な</text>
+<rect x="448" y="210" width="66" height="54" rx="4" fill="#2f7fdc"/>
+<text x="481" y="247" text-anchor="middle" font-family="sans-serif" font-size="29" font-weight="600" fill="#fff">り</text>
+<text x="216" y="305" text-anchor="end" font-family="sans-serif" font-size="16" fill="#94a3b8">3回</text>
+<rect x="232" y="271" width="66" height="54" rx="4" fill="#2b2e33"/>
+<rect x="304" y="271" width="66" height="54" rx="4" fill="#2b2e33"/>
+<rect x="376" y="271" width="66" height="54" rx="4" fill="#2b2e33"/>
+<rect x="448" y="271" width="66" height="54" rx="4" fill="#2b2e33"/>
+<text x="216" y="366" text-anchor="end" font-family="sans-serif" font-size="16" fill="#94a3b8">4回</text>
+<rect x="232" y="332" width="66" height="54" rx="4" fill="#2b2e33"/>
+<rect x="304" y="332" width="66" height="54" rx="4" fill="#2b2e33"/>
+<rect x="376" y="332" width="66" height="54" rx="4" fill="#2b2e33"/>
+<rect x="448" y="332" width="66" height="54" rx="4" fill="#2b2e33"/>
+<text x="40" y="439" font-family="sans-serif" font-size="18" fill="#64748b">青い板＝場所も合う　橙の丸＝場所が違う　暗い板＝入っていない</text></svg>
