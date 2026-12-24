@@ -13,7 +13,6 @@ type FleetPuzzleShipPieceShapeProps = {
   layer: "hull" | "deck";
 };
 
-const LUMP_HALF_LENGTH = 0.32;
 const LUMP_CORNER_RADIUS = 0.12;
 
 /** 船体か甲板の1マス分。色は包む要素が決める。 */
@@ -56,10 +55,10 @@ export function FleetPuzzleShipPieceShape({
       return (
         <>
           <rect
-            x={-LUMP_HALF_LENGTH}
-            y={-LUMP_HALF_LENGTH}
-            width={LUMP_HALF_LENGTH * 2}
-            height={LUMP_HALF_LENGTH * 2}
+            x={-HULL_HALF_WIDTH}
+            y={-HULL_HALF_WIDTH}
+            width={HULL_HALF_WIDTH * 2}
+            height={HULL_HALF_WIDTH * 2}
             rx={LUMP_CORNER_RADIUS}
           />
           {piece.armRotations.map((rotation) => (

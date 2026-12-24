@@ -191,6 +191,8 @@ export function FleetPuzzleChart({
                 cellIndex,
               )}
               d={getMistPath(size, mistCells, cellIndex)}
+              // マスの継ぎ目に下の海を透けさせない。重ねて描くと、薄れる途中で重なった所だけ濃く残って線に見える。
+              shapeRendering="crispEdges"
               className="fill-(--sea-mist) opacity-0"
             />
           ))
