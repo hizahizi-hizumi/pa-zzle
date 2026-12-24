@@ -1,5 +1,4 @@
 import {
-  act,
   cleanup,
   fireEvent,
   render,
@@ -8,14 +7,6 @@ import {
 } from "@testing-library/react";
 import { KOTOBA_ATE_SCORE_MAXIMUMS } from "@/games/kotoba-ate/score";
 import { KotobaAteHowToPlayDialog } from "@/games/kotoba-ate/ui/KotobaAteHowToPlayDialog";
-import { acceptedWordRuleExamples } from "@/games/kotoba-ate/ui/KotobaAteHowToPlayDialog/example-definitions";
-
-const unacceptedWord = acceptedWordRuleExamples[1].draft;
-
-vi.mock("@/games/kotoba-ate/problem/accepted-words-loader", () => ({
-  loadKotobaAteAcceptedWords: () =>
-    Promise.resolve({ has: (word: string) => word !== unacceptedWord }),
-}));
 
 function getFigure(caption: RegExp): HTMLElement {
   return screen.getByRole("figure", { name: caption, hidden: true });
@@ -46,77 +37,33 @@ afterEach(() => {
 });
 
 describe("KotobaAteHowToPlayDialog", () => {
-  beforeEach(async () => {
-    await act(async () => {
-      render(<KotobaAteHowToPlayDialog open onClose={vi.fn()} />);
-    });
+  beforeEach(() => {
+    render(<KotobaAteHowToPlayDialog open onClose={vi.fn()} />);
   });
 
-  test("最初の言葉の例で、入れた回数を自分で入れた言葉だけで数えること", () => {
-    const figure = screen.getAllByRole("figure", {
-      name: /6回のうち/,
-      hidden: true,
-    })[0]!;
-    const before = readShownLayer(figure);
-    submitIn(figure);
+  test.each([
+    ["文字が足りない並び", /4文字目が空いている/, "4文字に足りない"],
+    ["前に決定した並び", /1回目と同じ並び/, "もう入れた並び"],
+  ])(
+    "%sを決定しても、決定できないことを言い続けること",
+    (_, caption, notice) => {
+      const figure = getFigure(caption);
+      submitIn(figure);
 
-    const after = readShownLayer(figure);
+      const verdict = readShownLayer(figure);
 
-    expect(before).toBe("6回のうち0回");
-    expect(after).toBe("6回のうち1回");
-  });
+      expect(verdict).toBe("決定できない");
+      expect(within(figure).queryByText(notice)).not.toBeNull();
+    },
+  );
 
-  test("辞書に無い言葉を決定しても、入れた回数を数えないこと", () => {
-    const figure = screen.getAllByRole("figure", {
-      name: /6回のうち/,
-      hidden: true,
-    })[1]!;
-    submitIn(figure);
-
-    const count = readShownLayer(figure);
-
-    expect(count).toBe("6回のうち0回");
-    expect(within(figure).queryByText("辞書に無い言葉")).not.toBeNull();
-  });
-
-  test("辞書に載っている言葉を決定すると、決定できたことに言い替えること", () => {
-    const figure = getFigure(/辞書に載っている形/);
-    const before = readShownLayer(figure);
-    submitIn(figure);
-
-    const after = readShownLayer(figure);
-
-    expect(before).toBe("決定できる");
-    expect(after).toBe("決定できた");
-  });
-
-  test("辞書に無い言葉を決定しても、決定できないことを言い続けること", () => {
-    const figure = getFigure(/の形なら決定できる/);
-    submitIn(figure);
-
-    const verdict = readShownLayer(figure);
-
-    expect(verdict).toBe("決定できない");
-    expect(within(figure).queryByText("辞書に無い言葉")).not.toBeNull();
-  });
-
-  test("最初の言葉をもう一度決定しても、決定できないことを言い続けること", () => {
-    const figure = getFigure(/最初の言葉と同じ/);
-    submitIn(figure);
-
-    const verdict = readShownLayer(figure);
-
-    expect(verdict).toBe("決定できない");
-    expect(within(figure).queryByText("もう入れた言葉")).not.toBeNull();
-  });
-
-  test("答えではないと分かっている言葉を決定すると、分かったことに言い替えること", () => {
-    const figure = getFigure(/答えではない/);
+  test("意味の無い並びを決定すると、分かったことに言い替えること", () => {
+    const figure = getFigure(/意味の無い並び/);
     submitIn(figure);
 
     const finding = readShownLayer(figure);
 
-    expect(finding).toBe("「し」と「ん」が入っていると分かった");
+    expect(finding).toBe("「う」と「し」が入っていると分かった");
   });
 
   test("回数切れの図を、本番の知らせと操作で押せない図にすること", () => {
@@ -148,7 +95,7 @@ describe("KotobaAteHowToPlayDialog", () => {
 });
 
 describe("広い画面で開いた場合", () => {
-  beforeEach(async () => {
+  beforeEach(() => {
     vi.stubGlobal(
       "matchMedia",
       vi.fn((query: string) => ({
@@ -157,9 +104,7 @@ describe("広い画面で開いた場合", () => {
         removeEventListener: vi.fn(),
       })),
     );
-    await act(async () => {
-      render(<KotobaAteHowToPlayDialog open onClose={vi.fn()} />);
-    });
+    render(<KotobaAteHowToPlayDialog open onClose={vi.fn()} />);
   });
 
   test("言葉の入れ方と結果の出方を、五十音のキーに合う文で説明すること", () => {

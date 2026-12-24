@@ -80,7 +80,7 @@ describe("GoalPlayback", () => {
       render(<GoalPlayback />);
     });
 
-    test("最初の言葉だけの盤面を見せ、見せ直すボタンは出さないこと", () => {
+    test("1文字だけ開いた盤面を見せ、見せ直すボタンは出さないこと", () => {
       const count = countMarkedWords();
 
       expect(count).toBe(0);
@@ -132,7 +132,7 @@ describe("GoalPlayback", () => {
       expect(getReplayButton().disabled).toBe(false);
     });
 
-    test("見せ直すと、最初の言葉だけの盤面から、返事をまた1文字ずつ見せること", () => {
+    test("見せ直すと、1文字だけ開いた盤面から、返事をまた1文字ずつ見せること", () => {
       fireEvent.click(getReplayButton());
       const countAtStart = countMarkedWords();
       advance(firstWordMs);

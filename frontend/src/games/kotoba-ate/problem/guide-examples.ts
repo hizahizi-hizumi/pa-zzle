@@ -2,52 +2,56 @@ import type { KotobaAteProblem } from "@/games/kotoba-ate/problem/problem";
 import type { KotobaAteWord } from "@/games/kotoba-ate/puzzle/word";
 
 export const kotobaAteTutorialExamples = {
-  /** 手順で解かせる問題。`guess` は手順で入れる言葉。 */
+  /** 手順で解かせる問題。`guesses` は手順で決定する並び。 */
   lesson: {
-    problem: { opener: "まちなか", answer: "かみなり" },
-    guess: "たかなみ",
+    problem: { answer: "かみなり", openedIndex: 2 },
+    guesses: ["くきなか", "けかなみ"],
   },
-  /** 入口で見せる、当て終えた盤面。`guess` は答えの前に入れた言葉。 */
+  /** 入口で見せる、当て終えた盤面。 */
   goal: {
-    problem: { opener: "わりあて", answer: "ひまわり" },
-    guess: "ひがわり",
+    problem: { answer: "ひまわり", openedIndex: 2 },
+    guesses: ["まいわり", "ひまわり"],
   },
 } as const satisfies Record<
   string,
-  { problem: KotobaAteProblem; guess: KotobaAteWord }
+  { problem: KotobaAteProblem; guesses: readonly KotobaAteWord[] }
 >;
 
-export const kotobaAteTutorialWords: readonly KotobaAteWord[] = Object.values(
+const tutorialWords: readonly KotobaAteWord[] = Object.values(
   kotobaAteTutorialExamples,
-).flatMap(({ problem, guess }) => [problem.opener, problem.answer, guess]);
+).flatMap(({ problem, guesses }) => [problem.answer, ...guesses]);
 
-const howToPlayProblemWords = ["うちゅう", "しんごう", "こしょう"] as const;
+const howToPlayAnswers = [
+  "しんごう",
+  "いっぱい",
+  "うけつけ",
+  "うんそう",
+  "せーたー",
+  "はんせい",
+  "ぎんゆうしじん",
+] as const;
 
-/** 遊び方の図に出る言葉と、手がかりのとおりに入れると4文字そろう言葉のすべて。 */
+/** 遊び方の図に出る答えと、手がかりのとおりに押すとそろう並びのすべて。 */
 export const kotobaAteHowToPlayWords: readonly KotobaAteWord[] = [
-  ...howToPlayProblemWords,
-  "かたこと",
-  "こうどう",
-  "しょてん",
+  ...howToPlayAnswers,
+  "うちゅう",
+  "かんごし",
+  "かんしう",
+  "かんしゃ",
   "しんこう",
   "しんどう",
   "しんぼう",
   "しんゆう",
-  "せーたー",
+  "しんよう",
   "だんこう",
   "だんごう",
-  "のみもの",
-  "はなれた",
+  "ぬんうし",
   "はなれる",
+  "まんなか",
 ];
 
-/** 問題集を作るときに避ける言葉。ほかの例の言葉は、できた問題集に無いものを選ぶ。 */
-export const kotobaAteReservedGuideWords: ReadonlySet<KotobaAteWord> = new Set(
-  howToPlayProblemWords,
-);
-
-/** 答えや使い方を見せるので、問題集の答えにも最初の1語にも出さない言葉。 */
+/** 答えや使い方を見せるので、問題集の答えにしない言葉。 */
 export const kotobaAteGuideWords: ReadonlySet<KotobaAteWord> = new Set([
-  ...kotobaAteTutorialWords,
+  ...tutorialWords,
   ...kotobaAteHowToPlayWords,
 ]);

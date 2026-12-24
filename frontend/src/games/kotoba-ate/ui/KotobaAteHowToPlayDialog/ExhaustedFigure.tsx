@@ -1,6 +1,9 @@
 import { HowToPlayExample } from "@/components/HowToPlayExample";
 import { createKotobaAteDraft } from "@/games/kotoba-ate/puzzle/draft";
-import { listKotobaAteMarkedWords } from "@/games/kotoba-ate/puzzle/rules";
+import {
+  listKotobaAteMarkedWords,
+  listKotobaAteOpenedKana,
+} from "@/games/kotoba-ate/puzzle/rules";
 import { EXHAUSTED_NOTICE_LABEL } from "@/games/kotoba-ate/ui/board/board-notice";
 import { KotobaAteBoard } from "@/games/kotoba-ate/ui/board/KotobaAteBoard";
 import { revealedKotobaAteWord } from "@/games/kotoba-ate/ui/board/use-word-reveal";
@@ -12,7 +15,8 @@ const markedWords = listKotobaAteMarkedWords(
   exhaustedFigure.problem,
   exhaustedFigure,
 );
-const emptyDraft = createKotobaAteDraft();
+const openedKana = listKotobaAteOpenedKana(exhaustedFigure.problem);
+const emptyDraft = createKotobaAteDraft(openedKana.length);
 const noKanaMarks = new Map();
 
 function ignorePress() {}
@@ -28,6 +32,7 @@ export function ExhaustedFigure() {
             rows="all"
             board={
               <KotobaAteBoard
+                openedKana={openedKana}
                 markedWords={markedWords}
                 reveal={revealedKotobaAteWord}
                 draft={emptyDraft}

@@ -13,38 +13,34 @@ export type KotobaAteExampleStep =
 
 export type KotobaAteHowToPlayExample = {
   problem: KotobaAteProblem;
-  /** 初めから入れておく言葉。左から順に入れる。 */
+  /** 初めに決定しておく並び。 */
+  guesses: readonly KotobaAteWord[];
+  /** 初めから入れておく文字。左から順に押したことにする。 */
   draft: string;
-  /** 手がかりのとおりに決定する言葉のうち、本番の辞書が受け付けるもの。 */
-  acceptedWords: readonly KotobaAteWord[];
-  /** この回数だけ決定したら、続けて入れられないようにする。 */
+  /** 初めの分も合わせて、この回数だけ決定したら、続けて入れられないようにする。 */
   guessLimit: number;
   /** 広い画面で出す列の、いちばん上の文字。空なら、どの画面でも文字のキーを出さない。 */
   columns: readonly KotobaAteKana[];
   actions: readonly KotobaAteActionKeyName[];
-  /** 初めに選んでおく行にある文字。省くと、入っている言葉の最後の文字の行にする。 */
+  /** 初めに選んでおく行にある文字。省くと、入っている最後の文字の行にする。 */
   initialRowKana?: KotobaAteKana;
   /** 手がかりで示す、押す順の手。 */
   steps: readonly KotobaAteExampleStep[];
+  /** 答えを決定できる例で、当てた後に見せる表記。 */
+  answerSpelling?: string;
 };
 
 const problem = {
-  opener: "うちゅう",
   answer: "しんごう",
+  openedIndex: 1,
 } as const satisfies KotobaAteProblem;
 
 export const howToPlayAnswer = problem.answer;
 
-/** 最初の言葉がどの文字も答えに入っていない問題。入れた言葉だけを見せたい例に使う。 */
-const blankProblem = {
-  opener: "かたこと",
-  answer: problem.answer,
-} as const satisfies KotobaAteProblem;
-
 export const goalFigure = {
   problem,
   answerSpelling: "信号",
-  guesses: ["こしょう", "しんゆう", "しんごう"],
+  guesses: ["かんしゃ", "しんゆう", "しんごう"],
 } as const satisfies {
   problem: KotobaAteProblem;
   answerSpelling: string;
@@ -54,12 +50,12 @@ export const goalFigure = {
 export const exhaustedFigure = {
   problem,
   guesses: [
-    "こしょう",
-    "しょてん",
+    "かんしゃ",
     "しんゆう",
     "しんこう",
     "しんぼう",
     "しんどう",
+    "しんよう",
   ],
 } as const satisfies {
   problem: KotobaAteProblem;
@@ -69,42 +65,62 @@ export const exhaustedFigure = {
 const submitKey = { type: "submit" } as const satisfies KotobaAteKey;
 
 function createSubmitExample(
-  draft: KotobaAteWord,
-  {
-    problem: exampleProblem = blankProblem,
-    guessLimit = 1,
-    acceptedWords = [draft],
-  }: Partial<
-    Pick<KotobaAteHowToPlayExample, "problem" | "guessLimit" | "acceptedWords">
+  draft: string,
+  overrides: Partial<
+    Pick<
+      KotobaAteHowToPlayExample,
+      "problem" | "guesses" | "guessLimit" | "answerSpelling"
+    >
   > = {},
 ): KotobaAteHowToPlayExample {
   return {
-    problem: exampleProblem,
+    problem,
+    guesses: [],
     draft,
-    acceptedWords,
-    guessLimit,
+    guessLimit: 1,
     columns: [],
     actions: ["submit"],
     steps: [submitKey],
+    ...overrides,
   };
 }
 
-export const markRuleExample = createSubmitExample("こしょう");
+export const markRuleExample = createSubmitExample("かんしゃ");
 
-export const openerRuleExample = createSubmitExample("こしょう", {
-  problem,
-  guessLimit: 2,
-});
+/** いちばん短い言葉と、いちばん長い言葉の始まり。 */
+export const startRuleExamples = [
+  {
+    problem,
+    guesses: [],
+    draft: "",
+    guessLimit: 1,
+    columns: ["さ"],
+    actions: [],
+    initialRowKana: "さ",
+    steps: [{ type: "kana", kana: "し" }],
+  },
+  {
+    problem: { answer: "ぎんゆうしじん", openedIndex: 3 },
+    guesses: [],
+    draft: "",
+    guessLimit: 1,
+    columns: ["か"],
+    actions: [],
+    initialRowKana: "か",
+    steps: [{ type: "kana", kana: "き" }],
+  },
+] as const satisfies readonly KotobaAteHowToPlayExample[];
+
+export const anySequenceRuleExample = createSubmitExample("ぬんうし");
 
 const repeatedKanaWord = "うちゅう";
-const repeatedKanaOpener = "こしょう";
 
 export const repeatedKanaRuleExamples = [
   createSubmitExample(repeatedKanaWord, {
-    problem: { opener: repeatedKanaOpener, answer: problem.answer },
+    problem: { answer: "うけつけ", openedIndex: 0 },
   }),
   createSubmitExample(repeatedKanaWord, {
-    problem: { opener: repeatedKanaOpener, answer: "こうどう" },
+    problem: { answer: "うんそう", openedIndex: 0 },
   }),
 ] as const;
 
@@ -113,31 +129,23 @@ export const kanaFormRuleExamples = [
   createSubmitExample("だんごう"),
 ] as const;
 
-const conjugatedWordExample = createSubmitExample("はなれた", {
-  acceptedWords: [],
-});
-
-export const acceptedWordRuleExamples = [
-  createSubmitExample("はなれる"),
-  conjugatedWordExample,
+/** 文字が足りない並びと、前に決定したのと同じ並び。 */
+export const rejectedRuleExamples = [
+  createSubmitExample("しんこ"),
+  createSubmitExample("かんしゃ", { guesses: ["かんしゃ"], guessLimit: 2 }),
 ] as const;
-
-export const repeatedWordRuleExample = createSubmitExample(problem.opener, {
-  problem,
-});
-
-export const uncountedWordRuleExample = conjugatedWordExample;
 
 /** 答えになりうる言葉と、ならない言葉。 */
 export const answerWordRuleExamples = [
-  createSubmitExample("こしょう"),
-  createSubmitExample("はなれる"),
+  createSubmitExample("かんごし"),
+  createSubmitExample("はなれる", {
+    problem: { answer: "はんせい", openedIndex: 0 },
+  }),
 ] as const;
 
-export const katakanaRuleExample = createSubmitExample("せーたー");
-
-export const knownWrongWordRuleExample = createSubmitExample("しょてん", {
-  problem,
+export const katakanaRuleExample = createSubmitExample("せーたー", {
+  problem: { answer: "せーたー", openedIndex: 0 },
+  answerSpelling: "セーター",
 });
 
 function listKanaSteps(word: string): readonly KotobaAteKey[] {
@@ -145,19 +153,20 @@ function listKanaSteps(word: string): readonly KotobaAteKey[] {
 }
 
 export const typeOperationExample: KotobaAteHowToPlayExample = {
-  problem: blankProblem,
+  problem,
+  guesses: [],
   draft: "",
-  acceptedWords: [],
   guessLimit: 1,
-  columns: ["な", "ま"],
+  columns: ["か", "な", "ま"],
   actions: [],
-  steps: listKanaSteps("のみものの"),
+  // 開いている「ん」を飛ばして3文字を入れ、空いた場所の無い所へもう1文字を押す。
+  steps: listKanaSteps("まなかか"),
 };
 
 export const chooseSlotOperationExample: KotobaAteHowToPlayExample = {
   problem,
+  guesses: [],
   draft: "しんゆう",
-  acceptedWords: [],
   guessLimit: 1,
   columns: ["か"],
   actions: ["changeForm", "erase"],
@@ -169,9 +178,9 @@ export const chooseSlotOperationExample: KotobaAteHowToPlayExample = {
 };
 
 export const changeFormOperationExample: KotobaAteHowToPlayExample = {
-  problem: blankProblem,
-  draft: "かっは",
-  acceptedWords: [],
+  problem: { answer: "いっぱい", openedIndex: 0 },
+  guesses: [],
+  draft: "いっは",
   guessLimit: 1,
   columns: [],
   actions: ["changeForm"],
@@ -179,9 +188,9 @@ export const changeFormOperationExample: KotobaAteHowToPlayExample = {
 };
 
 export const eraseOperationExample: KotobaAteHowToPlayExample = {
-  problem: blankProblem,
+  problem,
+  guesses: [],
   draft: "しんゆう",
-  acceptedWords: [],
   guessLimit: 1,
   columns: [],
   actions: ["erase"],
@@ -190,8 +199,8 @@ export const eraseOperationExample: KotobaAteHowToPlayExample = {
 
 export const submitOperationExample: KotobaAteHowToPlayExample = {
   problem,
+  guesses: [],
   draft: "だんごう",
-  acceptedWords: ["だんごう"],
   guessLimit: 2,
   columns: kotobaAteKeyColumns.flatMap(([top]) => top ?? []),
   actions: ["changeForm", "erase", "submit"],
@@ -200,53 +209,51 @@ export const submitOperationExample: KotobaAteHowToPlayExample = {
   steps: [submitKey],
 };
 
-/** 「う」は場所も合っていて、「し」は場所が違う。 */
+/** 「ん」は場所も合っていて、「し」は場所が違う。 */
 export const carriedKanaOperationExample: KotobaAteHowToPlayExample = {
-  problem: { opener: "こしょう", answer: problem.answer },
+  problem,
+  guesses: ["かんしゃ"],
   draft: "",
-  acceptedWords: [],
-  guessLimit: 1,
+  guessLimit: 2,
   columns: [],
   actions: [],
   steps: [{ type: "unlocatedKana", kana: "し" }],
 };
 
-export const fixOperationExample: KotobaAteHowToPlayExample = {
-  problem: blankProblem,
-  draft: "はなれた",
-  acceptedWords: ["はなれる"],
-  guessLimit: 1,
-  columns: ["た", "ら"],
+const repeatedSequence = {
+  problem,
+  guesses: ["かんしゃ"],
+  draft: "かんしゃ",
+  guessLimit: 2,
   actions: ["changeForm", "erase", "submit"],
+} as const satisfies Partial<KotobaAteHowToPlayExample>;
+
+export const replaceOperationExample: KotobaAteHowToPlayExample = {
+  ...repeatedSequence,
+  columns: ["な", "や"],
+  steps: [submitKey, { type: "kana", kana: "な" }],
+};
+
+export const fixOperationExample: KotobaAteHowToPlayExample = {
+  ...repeatedSequence,
+  columns: ["あ", "や"],
   steps: [
     submitKey,
     { type: "slot", index: 3 },
-    { type: "kana", kana: "る" },
+    { type: "kana", kana: "う" },
     submitKey,
   ],
 };
 
-export const replaceOperationExample: KotobaAteHowToPlayExample = {
-  problem: blankProblem,
-  draft: "はなれた",
-  acceptedWords: [],
-  guessLimit: 1,
-  columns: ["た", "な"],
-  actions: ["changeForm", "erase", "submit"],
-  steps: [submitKey, { type: "kana", kana: "な" }],
-};
-
 export const howToPlayExamples: readonly KotobaAteHowToPlayExample[] = [
   markRuleExample,
-  openerRuleExample,
+  ...startRuleExamples,
+  anySequenceRuleExample,
   ...repeatedKanaRuleExamples,
   ...kanaFormRuleExamples,
-  ...acceptedWordRuleExamples,
-  repeatedWordRuleExample,
-  uncountedWordRuleExample,
+  ...rejectedRuleExamples,
   ...answerWordRuleExamples,
   katakanaRuleExample,
-  knownWrongWordRuleExample,
   typeOperationExample,
   chooseSlotOperationExample,
   changeFormOperationExample,

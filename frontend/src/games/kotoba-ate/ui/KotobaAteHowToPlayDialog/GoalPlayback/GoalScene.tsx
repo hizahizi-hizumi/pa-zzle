@@ -3,8 +3,9 @@ import type { KotobaAteDraftInputState } from "@/games/kotoba-ate/play/draft-inp
 import { createKotobaAteDraft } from "@/games/kotoba-ate/puzzle/draft";
 import type { KotobaAteKana } from "@/games/kotoba-ate/puzzle/kana";
 import {
-  listKotobaAteKnownKana,
+  listKotobaAteCarriedKana,
   listKotobaAteMarkedWords,
+  listKotobaAteOpenedKana,
 } from "@/games/kotoba-ate/puzzle/rules";
 import { KotobaAteClearAnimation } from "@/games/kotoba-ate/ui/board/clear/KotobaAteClearAnimation";
 import { KotobaAteBoard } from "@/games/kotoba-ate/ui/board/KotobaAteBoard";
@@ -36,7 +37,7 @@ const GOAL_READ_REPLY_MS = 700;
 type GoalStep = { key: KotobaAteKey; intervalMs: number };
 
 const { problem, guesses, answerSpelling } = goalFigure;
-const goalWords = new Set<string>(guesses);
+const openedKana = listKotobaAteOpenedKana(problem);
 
 /** 初めから数えて `guessCount` 語目までを決定した盤面で、最後の言葉への返事に掛かる時間。 */
 function getReplyMs(guessCount: number): number {
@@ -44,14 +45,15 @@ function getReplyMs(guessCount: number): number {
     listKotobaAteMarkedWords(problem, {
       guesses: guesses.slice(0, guessCount),
     }),
+    openedKana,
   ).settledMs;
 }
 
-/** それまでの返事で場所まで分かった文字を除いた、入れる文字。 */
+/** 場所まで分かっている文字を除いた、入れる文字。 */
 function listTypedKana(wordIndex: number): KotobaAteKana[] {
-  const knownKana = listKotobaAteKnownKana(
-    listKotobaAteMarkedWords(problem, { guesses: guesses.slice(0, wordIndex) }),
-  );
+  const knownKana = listKotobaAteCarriedKana(problem, {
+    guesses: guesses.slice(0, wordIndex),
+  });
   return Array.from(guesses[wordIndex]!).filter(
     (_, index) => knownKana[index] === null,
   );
@@ -72,15 +74,14 @@ const goalSteps: readonly GoalStep[] = guesses.flatMap((_, wordIndex) => [
 
 const initialGoalState = createExampleState(problem, {
   guesses: [],
-  draft: createKotobaAteDraft(),
+  draft: createKotobaAteDraft(problem.answer.length),
 });
 
 function getGoalState(stepCount: number): KotobaAteDraftInputState {
   return goalSteps
     .slice(0, stepCount)
     .reduce(
-      (state, { key }, index) =>
-        performExampleStep(state, key, goalWords, index),
+      (state, { key }, index) => performExampleStep(state, key, index),
       initialGoalState,
     );
 }
@@ -103,6 +104,7 @@ export function GoalScene({
   const { puzzleState } = session;
   const markedWords = listKotobaAteMarkedWords(problem, puzzleState);
   const { reveal } = useWordReveal({
+    openedKana,
     markedWords,
     submissionId: startsAtGoal ? null : latestSubmissionId,
     onSettled() {
@@ -147,6 +149,7 @@ export function GoalScene({
       onComplete={finishClearing}
     >
       <KotobaAteBoard
+        openedKana={openedKana}
         markedWords={markedWords}
         reveal={reveal}
         draft={puzzleState.draft}

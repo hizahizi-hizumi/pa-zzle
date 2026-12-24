@@ -1,10 +1,7 @@
-import {
-  type KotobaAteDraftInputState,
-  rejectKotobaAteDraftInput,
-} from "@/games/kotoba-ate/play/draft-input";
-import { kotobaAteSlotIndexes } from "@/games/kotoba-ate/puzzle/draft";
+import type { KotobaAteDraftInputState } from "@/games/kotoba-ate/play/draft-input";
 import {
   listKotobaAteMarkedWords,
+  listKotobaAteOpenedKana,
   listKotobaAteUnlocatedKana,
 } from "@/games/kotoba-ate/puzzle/rules";
 import {
@@ -15,14 +12,13 @@ import {
   performExampleStep,
 } from "@/games/kotoba-ate/ui/KotobaAteHowToPlayDialog/example-board";
 import {
-  acceptedWordRuleExamples,
   eraseOperationExample,
-  fixOperationExample,
   howToPlayExamples,
   type KotobaAteExampleStep,
   type KotobaAteHowToPlayExample,
   markRuleExample,
-  openerRuleExample,
+  rejectedRuleExamples,
+  submitOperationExample,
   typeOperationExample,
 } from "@/games/kotoba-ate/ui/KotobaAteHowToPlayDialog/example-definitions";
 import { kotobaAteKeyColumns } from "@/games/kotoba-ate/ui/keyboard/key-layout";
@@ -34,13 +30,7 @@ function pressSteps(
   return example.steps
     .slice(0, stepCount)
     .reduce(
-      (state, step, index) =>
-        performExampleStep(
-          state,
-          step,
-          { has: (word) => example.acceptedWords.includes(word) },
-          index,
-        ),
+      (state, step, index) => performExampleStep(state, step, index),
       createTouchableExampleState(example),
     );
 }
@@ -52,15 +42,16 @@ function listColumnKana(columns: readonly string[]): (string | null)[] {
 }
 
 function canPress(
-  { problem, actions, columns }: KotobaAteHowToPlayExample,
+  { problem, guesses, actions, columns }: KotobaAteHowToPlayExample,
   step: KotobaAteExampleStep,
 ): boolean {
   switch (step.type) {
     case "slot":
-      return kotobaAteSlotIndexes.includes(step.index);
+      return step.index < problem.answer.length;
     case "unlocatedKana":
       return listKotobaAteUnlocatedKana(
-        listKotobaAteMarkedWords(problem, { guesses: [] }),
+        listKotobaAteMarkedWords(problem, { guesses }),
+        listKotobaAteOpenedKana(problem),
       ).includes(step.kana);
     case "kana":
       return listColumnKana(columns).includes(step.kana);
@@ -75,7 +66,6 @@ describe("findExampleHint", () => {
   const erasedKanaRestored = performExampleStep(
     pressSteps(eraseOperationExample, 1),
     { type: "kana", kana: "う" },
-    { has: () => true },
     1,
   );
 
@@ -110,7 +100,6 @@ describe("示した場所でない場所を選んでいる場合", () => {
   const chosen = performExampleStep(
     createTouchableExampleState(typeOperationExample),
     { type: "slot", index: 2 },
-    { has: () => true },
     1,
   );
 
@@ -123,28 +112,12 @@ describe("示した場所でない場所を選んでいる場合", () => {
   });
 });
 
-describe("辞書を読めずに決定できなかった場合", () => {
-  const unavailable = rejectKotobaAteDraftInput(
-    createTouchableExampleState(fixOperationExample),
-    "dictionary-unavailable",
-    1,
-  );
-
-  test("手がかりを次へ進めず、もう一度「決定」を示し、元に戻せること", () => {
-    const hint = findExampleHint(fixOperationExample, unavailable);
-    const changed = isExampleChanged(fixOperationExample, unavailable);
-
-    expect(hint).toEqual({ type: "submit" });
-    expect(changed).toBe(true);
-  });
-});
-
 describe("isExampleChanged", () => {
   const initialExamples = howToPlayExamples.map((example) => ({
     example,
     state: createTouchableExampleState(example),
   }));
-  const [, rejectedExample] = acceptedWordRuleExamples;
+  const [, rejectedExample] = rejectedRuleExamples;
   const rejected = pressSteps(rejectedExample, 1);
 
   test("最初の形では変わっていないこと", () => {
@@ -164,7 +137,7 @@ describe("isExampleChanged", () => {
 
 describe("canInputExample", () => {
   const limitReached = pressSteps(markRuleExample, 1);
-  const nextWordLeft = pressSteps(openerRuleExample, 1);
+  const nextWordLeft = pressSteps(submitOperationExample, 1);
 
   test("例に出している行が埋まると、続けて入れられないこと", () => {
     const canInput = canInputExample(markRuleExample, limitReached);
@@ -173,7 +146,7 @@ describe("canInputExample", () => {
   });
 
   test("次の行が残っていると、続けて入れられること", () => {
-    const canInput = canInputExample(openerRuleExample, nextWordLeft);
+    const canInput = canInputExample(submitOperationExample, nextWordLeft);
 
     expect(canInput).toBe(true);
   });
