@@ -6,15 +6,15 @@ import {
 
 const MARK_KIND_COUNT = 3;
 
-/** 色の付き方の総数。色の付き方は、左の文字から 入っていない0・場所が違う1・場所も合う2 と読む3進数で表す。 */
+/** 印の付き方の総数。印の付き方は、左の文字から 入っていない0・場所が違う1・場所も合う2 と読む3進数で表す。 */
 export const KOTOBA_ATE_MARK_PATTERN_COUNT =
   MARK_KIND_COUNT ** KOTOBA_ATE_WORD_LENGTH;
 
-/** 言葉の一覧の、どの2語についても色の付き方を引ける表。言葉は一覧の中の番号で表す。 */
+/** 言葉の一覧の、どの2語についても印の付き方を引ける表。言葉は一覧の中の番号で表す。 */
 export type KotobaAteMarkTable = {
   words: readonly KotobaAteWord[];
   indexByWord: ReadonlyMap<KotobaAteWord, number>;
-  /** `guess * words.length + answer` の位置に、`guess` を入れて `answer` が答えのときの色の付き方を持つ。 */
+  /** `guess * words.length + answer` の位置に、`guess` を入れて `answer` が答えのときの印の付き方を持つ。 */
   patterns: Uint8Array;
 };
 
@@ -85,7 +85,7 @@ export function createKotobaAteMarkTable(
   };
 }
 
-/** 言葉を入れて付いた色に、`answer` と同じく合う言葉。 */
+/** 言葉を入れて付いた印に、`answer` と同じく合う言葉。 */
 export function listKotobaAteMatchingWords(
   { words, patterns }: KotobaAteMarkTable,
   candidates: readonly number[],

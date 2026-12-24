@@ -4,7 +4,7 @@ import {
 } from "@/games/kotoba-ate/problem/generation/mark-table";
 import { type ProblemRandom, pickProblemValue } from "@/games/problem-seed";
 
-/** 色に合う言葉のどれかを、見比べずに入れ続ける人が、何回目で当てるか。 */
+/** 印に合う言葉のどれかを、見比べずに入れ続ける人が、何回目で当てるか。 */
 export function countKotobaAteNaiveGuesses(
   table: KotobaAteMarkTable,
   candidates: readonly number[],

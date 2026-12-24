@@ -30,7 +30,7 @@ describe("createKotobaAteMarkTable", () => {
     ),
   );
 
-  test("同じ文字が何度も出る言葉でも、プレイ中の色の判定と同じ色にすること", () => {
+  test("同じ文字が何度も出る言葉でも、プレイ中の判定と同じ印にすること", () => {
     const { patterns } = createKotobaAteMarkTable(words);
 
     expect([...patterns]).toEqual(expected);
@@ -46,7 +46,7 @@ describe("listKotobaAteMatchingWords", () => {
     words.indexOf("かんたん"),
   ];
 
-  test("入れた言葉に、答えと同じ色が付く言葉だけを残すこと", () => {
+  test("入れた言葉に、答えと同じ印が付く言葉だけを残すこと", () => {
     const left = listKotobaAteMatchingWords(
       table,
       [...words.keys()],

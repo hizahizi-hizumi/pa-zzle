@@ -23,7 +23,7 @@ export const kotobaAteTutorialWords: readonly KotobaAteWord[] = Object.values(
 
 const howToPlayProblemWords = ["うちゅう", "しんごう", "こしょう"] as const;
 
-/** 遊び方の図に出る4文字の言葉のすべて。 */
+/** 遊び方の図に出る言葉と、手がかりのとおりに入れると4文字そろう言葉のすべて。 */
 export const kotobaAteHowToPlayWords: readonly KotobaAteWord[] = [
   ...howToPlayProblemWords,
   "かたこと",
@@ -36,6 +36,7 @@ export const kotobaAteHowToPlayWords: readonly KotobaAteWord[] = [
   "せーたー",
   "だんこう",
   "だんごう",
+  "のみもの",
   "はなれた",
   "はなれる",
 ];
