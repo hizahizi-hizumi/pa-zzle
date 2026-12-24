@@ -16,7 +16,6 @@ import { ReflectionHowToPlayDialog } from "@/games/reflection/ui/ReflectionHowTo
 vi.mock("@/lib/audio/sound-effects", () => ({
   REPEATED_SOUND_VARIATION: {},
   defineSoundEffect: (url: string) => ({ url }),
-  playLayeredSound: vi.fn(),
   playSound: vi.fn(),
   prepareSoundEffects: vi.fn(),
 }));

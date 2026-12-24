@@ -8,6 +8,7 @@ import {
 } from "@testing-library/react";
 
 import type { TutorialPlayStart } from "@/components/TutorialOverlay";
+import clearedChordSoundUrl from "@/games/reflection/assets/sounds/cleared-chord.flac";
 import { REFLECTION_DISPLAY_NAME } from "@/games/reflection/display-name";
 import type { ReflectionPiece } from "@/games/reflection/puzzle/board";
 import {
@@ -25,12 +26,11 @@ import {
   startTutorial,
   type TutorialProgress,
 } from "@/games/tutorial";
-import { playLayeredSound, playSound } from "@/lib/audio/sound-effects";
+import { playSound } from "@/lib/audio/sound-effects";
 
 vi.mock("@/lib/audio/sound-effects", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/audio/sound-effects")>()),
   playSound: vi.fn(),
-  playLayeredSound: vi.fn(),
 }));
 
 type Progress = TutorialProgress<
@@ -91,7 +91,6 @@ const nextStepDelayMs = 1400;
 afterEach(() => {
   cleanup();
   vi.mocked(playSound).mockClear();
-  vi.mocked(playLayeredSound).mockClear();
   vi.unstubAllGlobals();
   vi.useRealTimers();
 });
@@ -544,7 +543,10 @@ describe("ReflectionTutorial", () => {
       const recap = listRecap();
       const progress = getProgressValue();
 
-      expect(playLayeredSound).toHaveBeenCalledOnce();
+      expect(playSound).toHaveBeenCalledWith(
+        { url: clearedChordSoundUrl },
+        expect.anything(),
+      );
       expect(message).toContain("完成です");
       expect(recap).toEqual(reflectionTutorial.rules.map(({ label }) => label));
       expect(progress).toBe("100");
