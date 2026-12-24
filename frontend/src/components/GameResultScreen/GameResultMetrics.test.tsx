@@ -4,6 +4,7 @@ import type { GameResultMetric } from "@/components/game-result-contract";
 import {
   createElapsedTimeMetric,
   createMoveCountMetric,
+  createTargetCountMetric,
 } from "@/components/game-result-metrics";
 
 afterEach(cleanup);
@@ -80,6 +81,16 @@ const comparisonCases: {
     },
     description: "最短手数と同じ ±0",
     display: "最短差 ±0",
+  },
+  {
+    metric: createTargetCountMetric({
+      label: "入れた回数",
+      count: 5,
+      targetCount: 3,
+      unit: "回",
+    }),
+    description: "目安の回数より多い +2",
+    display: "目安差 +2",
   },
 ];
 
