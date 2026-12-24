@@ -652,7 +652,7 @@ export function KotobaAteTutorial({
                     operation={showsGoal ? null : operation}
                     notice={null}
                     clearedAnswerSpelling={
-                      !showsGoal && clearing
+                      !showsGoal && (clearing || progress.phase === "completed")
                         ? KOTOBA_ATE_TUTORIAL_ANSWER_SPELLING
                         : null
                     }

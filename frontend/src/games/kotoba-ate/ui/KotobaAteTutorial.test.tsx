@@ -593,6 +593,15 @@ describe("KotobaAteTutorial", () => {
   describe("プレイ中から開いて解き終えた場合", () => {
     beforeEach(() => renderTutorial(completedProgress));
 
+    test("当てた言葉を、読みを添えたふだん書く形のまま見せること", () => {
+      const spelling = screen.queryByText(KOTOBA_ATE_TUTORIAL_ANSWER_SPELLING);
+
+      expect(spelling).not.toBeNull();
+      expect(
+        screen.queryAllByRole("button", { name: /^[1-4]文字目 / }),
+      ).toEqual([]);
+    });
+
     test("プレイに戻る操作で閉じること", () => {
       const told = hasMessage(completion.play.detail!);
       fireEvent.click(screen.getByRole("button", { name: "プレイに戻る" }));
