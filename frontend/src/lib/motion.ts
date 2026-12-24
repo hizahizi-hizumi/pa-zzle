@@ -121,12 +121,12 @@ export function playRejectionShake(
   element: Element | null | undefined,
   keyframes: Keyframe[],
   { durationMs, easing, delayMs }: RejectionShakeTiming,
-): void {
+): Animation | null {
   if (typeof element?.animate !== "function" || prefersReducedMotion()) {
-    return;
+    return null;
   }
 
-  element.animate(keyframes, {
+  return element.animate(keyframes, {
     duration: durationMs,
     easing,
     ...(delayMs === undefined ? {} : { delay: delayMs }),
