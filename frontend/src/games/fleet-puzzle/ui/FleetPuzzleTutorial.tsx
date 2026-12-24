@@ -68,6 +68,7 @@ import {
   type TutorialPhase,
   type TutorialProgress,
 } from "@/games/tutorial";
+import { cn } from "@/lib/utils";
 
 type FleetPuzzleTutorialProgress = TutorialProgress<
   FleetPuzzleTutorialRuleId,
@@ -83,6 +84,12 @@ type FleetPuzzleTutorialProps = {
 
 /** 終えた手の結果を見せてから、次の一言と印へ替えるまでの時間。 */
 const NEXT_STEP_CUE_DELAY_MS = 900;
+
+/**
+ * 完成で振り返りが出ると、見出しは先に上がり、盤面と船の一覧は後から縮む。
+ * 一覧が見出しに重ならないよう、見出しより上へ収まるまで一覧を隠しておく時間。
+ */
+const FLEET_LIST_RETURN_DELAY_MS = 250;
 
 const clearStepCount = getClearStepCount(fleetPuzzleTutorialBoard.fleet.length);
 
@@ -141,8 +148,7 @@ export function FleetPuzzleTutorial({
   const [stroke, setStroke] = useState<FleetPuzzleStroke | null>(null);
   const [operation, setOperation] = useState<FleetPuzzleOperation | null>(null);
   const nextOperationId = useRef(0);
-  /** 始めからやり直した回数。 */
-  const [round, setRound] = useState(0);
+  const [restartCount, setRestartCount] = useState(0);
   const [lastPressedCellIndex, setLastPressedCellIndex] = useState<
     number | null
   >(null);
@@ -201,7 +207,7 @@ export function FleetPuzzleTutorial({
     settledMarks,
     operation,
     playing,
-    round,
+    round: restartCount,
   });
   useFleetPuzzleSoundEffects(
     operation,
@@ -344,7 +350,7 @@ export function FleetPuzzleTutorial({
   }
 
   function restart(): void {
-    setRound((current) => current + 1);
+    setRestartCount((current) => current + 1);
     setStroke(null);
     setOperation(null);
     setSettledProgress(null);
@@ -510,10 +516,19 @@ export function FleetPuzzleTutorial({
                     onPressClue={handlePressLine}
                   />
                 </div>
-                <FleetPuzzleFleetList
-                  fleet={(showsGoal ? goalView : shownView).fleet}
-                  shipDecision={showsGoal ? null : shipDecision}
-                />
+                <div
+                  className={cn(
+                    "w-full",
+                    phase === "completed" &&
+                      "animate-in fade-in-0 fill-mode-backwards duration-(--duration-slow) motion-reduce:animate-none",
+                  )}
+                  style={{ animationDelay: `${FLEET_LIST_RETURN_DELAY_MS}ms` }}
+                >
+                  <FleetPuzzleFleetList
+                    fleet={(showsGoal ? goalView : shownView).fleet}
+                    shipDecision={showsGoal ? null : shipDecision}
+                  />
+                </div>
               </div>
             )}
           </TutorialCrossFadeIntroScene>
