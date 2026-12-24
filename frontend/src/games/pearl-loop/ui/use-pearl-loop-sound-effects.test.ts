@@ -7,7 +7,7 @@ import {
   type PearlLoopEdgeState,
   type PearlLoopEdgeStates,
 } from "@/games/pearl-loop/puzzle/edge-state";
-import { getPearlShineStartMs } from "@/games/pearl-loop/ui/board/necklace-clear";
+import { getPearlTwinkleStartMs } from "@/games/pearl-loop/ui/board/constellation-clear";
 import { usePearlLoopSoundEffects } from "@/games/pearl-loop/ui/use-pearl-loop-sound-effects";
 import type { GameProgress } from "@/games/play";
 import { playSound, type SoundEffect } from "@/lib/audio/sound-effects";
@@ -186,7 +186,7 @@ describe("usePearlLoopSoundEffects", () => {
       });
     }
 
-    test("照る真珠に合わせて段の音を鳴らし、最後の真珠に和音を合わせること", () => {
+    test("またたく真珠に合わせて旋律の音を鳴らし、最後の真珠に和音を合わせること", () => {
       renderSoundEffects();
       clear();
       const timeline = Array.from({ length: pearlCount }, (_, order) => {
@@ -204,17 +204,17 @@ describe("usePearlLoopSoundEffects", () => {
         Array.from({ length: pearlCount }, (_, order) => ({
           name: order === pearlCount - 1 ? "clear-chord" : "clear-step",
           sinceFirstMs:
-            getPearlShineStartMs(order, pearlCount) -
-            getPearlShineStartMs(0, pearlCount),
+            getPearlTwinkleStartMs(order, pearlCount) -
+            getPearlTwinkleStartMs(0, pearlCount),
         })),
       );
       expect(vi.getTimerCount()).toBe(0);
     });
 
-    test("真珠が集まり終えるまでは鳴らさないこと", () => {
+    test("真珠がまたたき始めるまでは鳴らさないこと", () => {
       renderSoundEffects();
       clear();
-      vi.advanceTimersByTime(getPearlShineStartMs(0, pearlCount) - 1);
+      vi.advanceTimersByTime(getPearlTwinkleStartMs(0, pearlCount) - 1);
 
       expect(listPlayedNames()).toEqual([]);
     });
@@ -222,7 +222,7 @@ describe("usePearlLoopSoundEffects", () => {
     test("演出を飛ばすと、残りの音を鳴らさないこと", () => {
       renderSoundEffects();
       clear();
-      vi.advanceTimersByTime(getPearlShineStartMs(1, pearlCount));
+      vi.advanceTimersByTime(getPearlTwinkleStartMs(1, pearlCount));
       rerender({
         edgeStates: empty,
         boardOrigin: "operated",
@@ -244,7 +244,7 @@ describe("usePearlLoopSoundEffects", () => {
       expect(listPlayedNames()).toEqual([]);
     });
 
-    test("動きを減らす設定では、完成した首飾りに和音だけをすぐ鳴らすこと", () => {
+    test("動きを減らす設定では、完成した星座に和音だけをすぐ鳴らすこと", () => {
       renderSoundEffects({ reduced: true });
       clear();
 

@@ -60,6 +60,19 @@ describe("getThreadPath", () => {
     expect(path).toBe("M0.5 0.5L1.2 0.5Q1.5 0.5 1.5 0.8L1.5 1.5");
   });
 
+  test("両端を、となりの点までの長さの割合だけ手前で止めること", () => {
+    const path = getThreadPath(
+      [
+        { x: 0, y: 0 },
+        { x: 2, y: 0 },
+      ],
+      false,
+      0.25,
+    );
+
+    expect(path).toBe("M0.5 0L1.5 0");
+  });
+
   test("輪は、始まりの継ぎ目を角に置かずに閉じること", () => {
     const path = getThreadPath(
       [
@@ -69,11 +82,10 @@ describe("getThreadPath", () => {
         { x: 0, y: 1 },
       ],
       true,
-      0.5,
     );
 
     expect(path).toBe(
-      "M0.5 0L0.5 0Q1 0 1 0.5L1 0.5Q1 1 0.5 1L0.5 1Q0 1 0 0.5L0 0.5Q0 0 0.5 0Z",
+      "M0.5 0L0.7 0Q1 0 1 0.3L1 0.7Q1 1 0.7 1L0.3 1Q0 1 0 0.7L0 0.3Q0 0 0.3 0Z",
     );
   });
 });

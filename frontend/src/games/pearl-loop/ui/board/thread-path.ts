@@ -10,6 +10,11 @@ import type { BoardPoint } from "@/games/pearl-loop/ui/board/board-geometry";
 /** 枝分かれと端で区切った、1本で描ける糸。`closed` は、最後のマスから最初のマスへ戻り、どのマスでも枝分かれしていないこと。 */
 export type ThreadTrail = { cells: readonly number[]; closed: boolean };
 
+/** となり合う2マスの組を、向きによらず同じ文字列にする。 */
+export function getLink(one: number, other: number): string {
+  return `${Math.min(one, other)}-${Math.max(one, other)}`;
+}
+
 export function listThreadTrails(
   grid: PearlLoopGrid,
   edgeStates: PearlLoopEdgeStates,
@@ -22,10 +27,6 @@ export function listThreadTrails(
       ),
   );
   const drawnLinks = new Set<string>();
-
-  function getLink(one: number, other: number): string {
-    return `${Math.min(one, other)}-${Math.max(one, other)}`;
-  }
 
   function followFrom(start: number, next: number): ThreadTrail {
     const cells = [start];
@@ -71,7 +72,7 @@ export function listThreadTrails(
   ];
 }
 
-function interpolate(
+export function interpolate(
   from: BoardPoint,
   to: BoardPoint,
   ratio: number,
@@ -82,18 +83,18 @@ function interpolate(
   };
 }
 
-function toPathPoint({ x, y }: BoardPoint): string {
+export function toPathPoint({ x, y }: BoardPoint): string {
   return `${Number(x.toFixed(4))} ${Number(y.toFixed(4))}`;
 }
 
-/** 盤面の糸が、曲がるマスの中央の手前から丸く曲がり始める長さ。となりの点までの長さを 1 とする。 */
+/** 糸が、曲がるマスの中央の手前から丸く曲がり始める長さ。となりの点までの長さを 1 とする。 */
 export const THREAD_CORNER_REACH = 0.3;
 
-/** `points` を順に結ぶ糸。角は、となりの点までの長さの `cornerReach` 倍だけ手前から丸める。 */
+/** `points` を順に結ぶ糸。閉じない糸の両端は、となりの点までの長さの `endGap` 倍だけ手前で止める。 */
 export function getThreadPath(
   points: readonly BoardPoint[],
   closed: boolean,
-  cornerReach: number = THREAD_CORNER_REACH,
+  endGap = 0,
 ): string {
   const [first, second] = points;
   const last = points.at(-1);
@@ -106,8 +107,8 @@ export function getThreadPath(
     corner: BoardPoint,
     next: BoardPoint,
   ): string {
-    const enter = interpolate(corner, previous, cornerReach);
-    const leave = interpolate(corner, next, cornerReach);
+    const enter = interpolate(corner, previous, THREAD_CORNER_REACH);
+    const leave = interpolate(corner, next, THREAD_CORNER_REACH);
     return `L${toPathPoint(enter)}Q${toPathPoint(corner)} ${toPathPoint(leave)}`;
   }
 
@@ -116,10 +117,12 @@ export function getThreadPath(
     .map((point, index) =>
       bendAt(points[index] ?? point, point, points[index + 2] ?? point),
     );
-  if (!closed) {
-    return `M${toPathPoint(first)}${bends.join("")}L${toPathPoint(last)}`;
-  }
   const beforeLast = points.at(-2) ?? last;
+  if (!closed) {
+    const start = interpolate(first, second, endGap);
+    const end = interpolate(last, beforeLast, endGap);
+    return `M${toPathPoint(start)}${bends.join("")}L${toPathPoint(end)}`;
+  }
   return [
     `M${toPathPoint(interpolate(first, second, 0.5))}`,
     ...bends,

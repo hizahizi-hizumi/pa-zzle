@@ -49,7 +49,7 @@ type PearlLoopPlayProps = GamePlayScreenProps<
 const stageByProgress = {
   playing: "playing",
   clearing: "clearing",
-  result: "necklace",
+  result: "constellation",
 } as const satisfies Record<GameProgress, PearlLoopBoardStage>;
 
 export function PearlLoopPlay({
@@ -94,6 +94,7 @@ export function PearlLoopPlay({
       result={result}
       title={PEARL_LOOP_DISPLAY_NAME}
       background={<PearlLoopGround />}
+      groundTone="dark"
       metrics={[{ type: "elapsed-time", elapsedMs }]}
       canRestart={canRestart}
       onRestart={onRestart}

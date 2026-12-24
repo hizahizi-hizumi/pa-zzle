@@ -7,6 +7,7 @@ import {
   useState,
 } from "react";
 
+import type { PlayGroundTone } from "@/components/play-ground-tone";
 import { TUTORIAL_CUE_HAND_ATTRIBUTE } from "@/components/TutorialCue";
 import {
   readTutorialSpotlightAreaColor,
@@ -20,6 +21,7 @@ type TutorialFocusScrimProps = {
   active: boolean;
   containerRef: RefObject<HTMLElement | null>;
   scope?: "screen" | "area";
+  groundTone?: PlayGroundTone;
 };
 
 type Hole = {
@@ -48,7 +50,11 @@ const screenScrimFillClassName = "fill-foreground/55 dark:fill-background/75";
 const AREA_WASH_OPACITY = 0.6;
 
 // 地色そのままでは空白のマスなどを抜いても覆った所と差ができないため、盤面色を中ほどの明るさへ寄せる。
-const WASH_SHADE_RATIO = 0.3;
+// 盤面から続く暗い地では、大きく寄せると覆った所が抜いた所より明るい面に見えるので、わずかにする。
+const washShadeRatios = {
+  light: 0.3,
+  dark: 0.1,
+} as const satisfies Record<PlayGroundTone, number>;
 
 const MIDDLE_RELATIVE_LUMINANCE = 0.18;
 
@@ -109,31 +115,38 @@ function getRelativeLuminance([red, green, blue]: Rgb): number {
   );
 }
 
-function shadeChannel(channel: number, pole: number): number {
-  return Math.round(channel + (pole - channel) * WASH_SHADE_RATIO);
+function shadeChannel(channel: number, pole: number, ratio: number): number {
+  return Math.round(channel + (pole - channel) * ratio);
 }
 
-function shadeWashRgb(rgb: Rgb): Rgb {
+function shadeWashRgb(rgb: Rgb, groundTone: PlayGroundTone): Rgb {
   const pole = getRelativeLuminance(rgb) > MIDDLE_RELATIVE_LUMINANCE ? 0 : 255;
   const [red, green, blue] = rgb;
+  const ratio = washShadeRatios[groundTone];
   return [
-    shadeChannel(red, pole),
-    shadeChannel(green, pole),
-    shadeChannel(blue, pole),
+    shadeChannel(red, pole, ratio),
+    shadeChannel(green, pole, ratio),
+    shadeChannel(blue, pole, ratio),
   ];
 }
 
-function getWashColor(areaColor: string): string {
+function getWashColor(areaColor: string, groundTone: PlayGroundTone): string {
   const rgba = readColorRgba(areaColor);
   if (rgba === null) {
     return areaColor;
   }
-  const [red, green, blue] = shadeWashRgb([rgba[0], rgba[1], rgba[2]]);
+  const [red, green, blue] = shadeWashRgb(
+    [rgba[0], rgba[1], rgba[2]],
+    groundTone,
+  );
   return `rgb(${red}, ${green}, ${blue})`;
 }
 
-function readWashColor(element: HTMLElement): string {
-  return getWashColor(readAreaColor(element));
+function readWashColor(
+  element: HTMLElement,
+  groundTone: PlayGroundTone,
+): string {
+  return getWashColor(readAreaColor(element), groundTone);
 }
 
 /** 指のまわりを抜く丸を、指の置き場所の四角からどれだけ広げるか。縁をぼかして抜くので、指の絵の端までぼかしの内側に入る広さにする。 */
@@ -237,9 +250,13 @@ function measureElements(
 function measureWashedAreas(
   svg: SVGSVGElement,
   container: HTMLElement,
+  groundTone: PlayGroundTone,
 ): WashedArea[] {
   return measureElements(svg, container, TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE).map(
-    ({ hole, element }) => ({ ...hole, washColor: readWashColor(element) }),
+    ({ hole, element }) => ({
+      ...hole,
+      washColor: readWashColor(element, groundTone),
+    }),
   );
 }
 
@@ -307,6 +324,7 @@ export function TutorialFocusScrim({
   active,
   containerRef,
   scope = "screen",
+  groundTone = "light",
 }: TutorialFocusScrimProps) {
   const svgRef = useRef<SVGSVGElement>(null);
   const [holes, setHoles] = useState<readonly Hole[]>([]);
@@ -333,14 +351,14 @@ export function TutorialFocusScrim({
     }
     const next = measureHoles(svg, container, TUTORIAL_SPOTLIGHT_ATTRIBUTE);
     const nextAreas =
-      scope === "area" ? measureWashedAreas(svg, container) : [];
+      scope === "area" ? measureWashedAreas(svg, container, groundTone) : [];
     const key = `${getHolesKey(next)}|${getAreasKey(nextAreas)}`;
     if (key !== holesKeyRef.current) {
       holesKeyRef.current = key;
       setHoles(next);
       setAreas(nextAreas);
     }
-  }, [containerRef, scope, softHoleId]);
+  }, [containerRef, groundTone, scope, softHoleId]);
 
   // 描く前に読み、抜く所が替わった瞬間に一言や印が覆いに隠れないようにする。覆いを消す間は、最後に抜いた所のまま消す。
   useLayoutEffect(() => {

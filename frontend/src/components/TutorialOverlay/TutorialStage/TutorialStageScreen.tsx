@@ -12,6 +12,10 @@ import { BrandIdentityHeader } from "@/components/BrandIdentityHeader";
 import { BrowserBottomSurface } from "@/components/BrowserBottomSurface";
 import { GamePictogramPlate } from "@/components/GamePictogramPlate";
 import { PhrasedText } from "@/components/PhrasedText";
+import {
+  type PlayGroundTone,
+  playGroundToneClassNames,
+} from "@/components/play-ground-tone";
 import { TutorialFocusScrim } from "@/components/TutorialOverlay/TutorialFocusScrim";
 import type {
   TutorialFinish,
@@ -43,6 +47,7 @@ type TutorialStageScreenProps = {
   title: string;
   pictogramSvg: string;
   background: ReactNode;
+  groundTone: PlayGroundTone;
   intro: TutorialIntro;
   recap: readonly string[];
   message: TutorialMessage;
@@ -115,6 +120,7 @@ export function TutorialStageScreen({
   title,
   pictogramSvg,
   background,
+  groundTone,
   intro,
   recap,
   message,
@@ -233,7 +239,10 @@ export function TutorialStageScreen({
     <div
       ref={mergeRefs(rootRef, ref)}
       tabIndex={-1}
-      className="relative isolate flex min-h-0 flex-1 flex-col outline-none"
+      className={cn(
+        "relative isolate flex min-h-0 flex-1 flex-col outline-none",
+        playGroundToneClassNames[groundTone],
+      )}
     >
       {}
       <div
@@ -454,6 +463,7 @@ export function TutorialStageScreen({
       <BrowserBottomSurface />
       <TutorialFocusScrim
         scope="area"
+        groundTone={groundTone}
         active={spotlighting && introScene === null && phase === "playing"}
         containerRef={rootRef}
       />

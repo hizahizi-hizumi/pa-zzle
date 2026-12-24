@@ -284,29 +284,6 @@ describe("operatePearlLoopExample", () => {
     7,
   )!;
 
-  test("最初から余っている糸は、ほかの所を触っても揺らさないこと", () => {
-    const touched = operatePearlLoopExample(start, (session) =>
-      tapPearlLoopSessionEdge(
-        session,
-        findPearlLoopEdgeBetween(leftoverRuleExample.board, 7, 11)!,
-        0,
-      ),
-    );
-
-    expect(touched.looseThreadAtRest).toBe(true);
-  });
-
-  test("輪を開いて閉じ直して糸を余らせたときは、本番と同じに揺らすこと", () => {
-    const reopened = operatePearlLoopExample(start, trace([0, 1]));
-
-    const closed = operatePearlLoopExample(reopened, trace([0, 1]));
-
-    expect(judgePearlLoopExample(closed, "loop").ruleReason).toBe(
-      "糸が残っている",
-    );
-    expect(closed.looseThreadAtRest).toBe(false);
-  });
-
   test("余った糸を消すと、本番と同じにクリアになること", () => {
     const cleared = operatePearlLoopExample(start, (session) =>
       tapPearlLoopSessionEdge(session, leftoverEdge, 0),

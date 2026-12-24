@@ -819,7 +819,7 @@ export const pearlLoopTutorial: Tutorial<
   PearlLoopTutorialAction
 > = {
   intro: {
-    purpose: "真珠に糸を通して1つの首飾りを作るパズルです",
+    purpose: "真珠を糸でつないで\n1つの星座を作るパズルです",
     goalCaption: "全部の真珠を通る1つの輪を作ります",
   },
   rules: [
@@ -844,11 +844,11 @@ export const pearlLoopTutorial: Tutorial<
   },
   completion: {
     home: {
-      headline: "首飾りができました",
+      headline: "星座ができました",
       detail: "全てのレベルが同じルールです",
     },
     play: {
-      headline: "首飾りができました",
+      headline: "星座ができました",
       detail: "プレイ中の盤面と同じルールです",
     },
   },

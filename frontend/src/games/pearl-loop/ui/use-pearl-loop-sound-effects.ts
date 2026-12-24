@@ -13,7 +13,7 @@ import {
 import type { PearlLoopBoardOrigin } from "@/games/pearl-loop/play/use-pearl-loop-play";
 import type { PearlLoopBoard } from "@/games/pearl-loop/puzzle/board";
 import type { PearlLoopEdgeStates } from "@/games/pearl-loop/puzzle/edge-state";
-import { getPearlShineStartMs } from "@/games/pearl-loop/ui/board/necklace-clear";
+import { getPearlTwinkleStartMs } from "@/games/pearl-loop/ui/board/constellation-clear";
 import type { GameProgress } from "@/games/play";
 import {
   useClearSound,
@@ -47,12 +47,12 @@ const EDGE_SOUND_INTERVAL_MS = 40;
 /** これより遅れる音は、盤面の変化とずれて聞こえるので鳴らさない。 */
 const EDGE_SOUND_DELAY_LIMIT_MS = 120;
 
-/** ド・ソ・ミ・ラ・ソと、輪をめぐるように行き来して、仕上げのドの和音へつなぐ。 */
-const clearStepSemitones = [0, 7, 4, 9, 7] as const;
+/** ソ・ド・レ・ミ・ソと上り、仕上げのドの和音へつなぐ。 */
+const clearStepSemitones = [0, 5, 7, 9, 12] as const;
 
 type ScheduledSound = { delayMs: number; play: () => void };
 
-/** 真珠の数によらず音の数を抑え、照る真珠のうち間を均した何粒かに段の音を、最後の1粒に和音を合わせる。 */
+/** 真珠の数によらず音の数を抑え、またたく真珠のうち間を均した何個かに旋律の音を、最後の1個に和音を合わせる。 */
 function createClearSounds(pearlCount: number): ScheduledSound[] {
   const lastPearl = Math.max(0, pearlCount - 1);
   const stepCount = Math.min(clearStepSemitones.length, lastPearl);
@@ -62,13 +62,13 @@ function createClearSounds(pearlCount: number): ScheduledSound[] {
       .map(function createStep(semitones, step): ScheduledSound {
         const pearl = Math.round((step * lastPearl) / stepCount);
         return {
-          delayMs: getPearlShineStartMs(pearl, pearlCount),
+          delayMs: getPearlTwinkleStartMs(pearl, pearlCount),
           play: () =>
             playSound(clearStepSound, { playbackRate: 2 ** (semitones / 12) }),
         };
       }),
     {
-      delayMs: getPearlShineStartMs(lastPearl, pearlCount),
+      delayMs: getPearlTwinkleStartMs(lastPearl, pearlCount),
       play: () => playSound(clearChordSound),
     },
   ];
@@ -108,7 +108,10 @@ function useEdgeChangeSounds(
   }, [board, edgeStates, boardOrigin]);
 }
 
-function useNecklaceClearSounds(progress: GameProgress, pearlCount: number) {
+function useConstellationClearSounds(
+  progress: GameProgress,
+  pearlCount: number,
+) {
   const timersRef = useRef<number[]>([]);
 
   useClearSound(
@@ -119,7 +122,7 @@ function useNecklaceClearSounds(progress: GameProgress, pearlCount: number) {
       );
     },
     {
-      // 動きを減らす設定では、完成した首飾りをそのまま見せるので、その姿に和音だけを添える。
+      // 動きを減らす設定では、完成した星座をそのまま見せるので、その姿に和音だけを添える。
       playReducedMotionClearSound() {
         playSound(clearChordSound);
       },
@@ -147,7 +150,7 @@ export function usePearlLoopSoundEffects(
 ) {
   usePrepareSoundEffects(pearlLoopSounds);
   useEdgeChangeSounds(board, edgeStates, boardOrigin);
-  useNecklaceClearSounds(
+  useConstellationClearSounds(
     progress,
     board.pearls.filter((pearl) => pearl !== null).length,
   );
