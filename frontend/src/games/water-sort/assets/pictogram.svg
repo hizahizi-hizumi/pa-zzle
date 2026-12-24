@@ -1,8 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-  <rect data-tone="silver" x="22" y="8" width="56" height="10" rx="5"/>
-  <path data-tone="silver" d="M29 18H71V71A21 21 0 0 1 29 71Z"/>
-  <path data-tone="plate" d="M36 18H64V71A14 14 0 0 1 36 71Z"/>
-  <rect data-tone="gold" x="36" y="31" width="28" height="16" rx="0"/>
-  <rect data-tone="red" x="36" y="47" width="28" height="16" rx="0"/>
-  <path data-tone="blue" d="M36 63H64V71A14 14 0 0 1 36 71Z"/>
+  <path data-tone="silver" d="M22 11.3H78M31.8 11.3V69.5A18.2 18.2 0 0 0 68.2 69.5V11.3" fill="none" stroke-width="4.6"/>
+  <rect data-tone="gold" x="38.1" y="29" width="23.8" height="13"/>
+  <rect data-tone="red" x="38.1" y="46" width="23.8" height="13"/>
+  <path data-tone="blue" d="M38.1 63H61.9V69.5A11.9 11.9 0 0 1 38.1 69.5Z"/>
 </svg>

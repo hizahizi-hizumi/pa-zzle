@@ -15,11 +15,11 @@ type RaisedTone = (typeof RAISED_TONES)[number];
 
 /** 絵は 100 四方の座標で描く。光は、台紙のピースと同じく左上から当てる。 */
 const MATERIAL = {
-  litEdge: { x: -0.4, y: -0.75, mix: "#fff 62%" },
-  shadedEdge: { x: 0.4, y: 0.75, mix: "#0d161d 42%" },
+  litEdge: { x: -0.25, y: -0.42, mix: "#fff 70%" },
+  shadedEdge: { x: 0.2, y: 0.42, mix: "#0d161d 42%" },
   shadows: [
-    { x: 0.7, y: 2.6, opacity: 0.22 },
-    { x: 0.5, y: 1.7, opacity: 0.3 },
+    { x: 0.4, y: 1.7, opacity: 0.18 },
+    { x: 0.3, y: 1, opacity: 0.28 },
   ],
   sheen: { lit: "#fff 14%", shaded: "#0d161d 13%" },
 } as const;

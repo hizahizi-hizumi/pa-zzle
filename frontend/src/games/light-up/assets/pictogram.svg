@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-  <path data-tone="blue" d="M37 60L11 92H89L63 60Z"/>
-  <path data-tone="silver" d="M20 31H80A30 30 0 0 1 20 31Z"/>
-  <circle data-tone="plate" cx="50" cy="42.5" r="9.5"/>
-  <rect data-tone="silver" x="12" y="9" width="76" height="17" rx="5"/>
+  <path data-tone="silver" d="M9 18.3H91" fill="none" stroke-width="4.6"/>
+  <path data-tone="silver" d="M13 24.6H87V44A37 40 0 0 1 13 44Z"/>
+  <circle data-tone="plate" cx="50" cy="52" r="17"/>
+  <circle data-tone="blue" cx="50" cy="52" r="13"/>
 </svg>

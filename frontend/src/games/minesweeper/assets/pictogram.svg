@@ -1,5 +1,4 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-  <path data-tone="red" d="M36 13L85 34L36 55Z"/>
-  <rect data-tone="silver" x="28" y="9" width="9" height="76" rx="4.5"/>
-  <rect data-tone="silver" x="14" y="80" width="46" height="11" rx="5.5"/>
+  <path data-tone="silver" d="M30 9V88.7M14 88.7H46" fill="none" stroke-width="4.6"/>
+  <path data-tone="red" d="M36.3 9.5L88 31L36.3 52.5Z"/>
 </svg>
