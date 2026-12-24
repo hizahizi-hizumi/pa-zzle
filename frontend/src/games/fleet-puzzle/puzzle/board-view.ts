@@ -66,6 +66,7 @@ export type FleetPuzzleBoardView = {
 
 /**
  * 海へ進める途中で通る船に知らせを反応させないため、知らせは `settledMarks` から、置いてある物は `marks` から読む。
+ * 見つけた船は、隣に船を置いても、それが知らせに数えられるまでは形を変えず、置いた船ともつなげない。
  */
 export function createFleetPuzzleBoardView(
   board: FleetPuzzleBoard,
@@ -74,12 +75,22 @@ export function createFleetPuzzleBoardView(
 ): FleetPuzzleBoardView {
   const { size } = board;
   const impliedWater = readFleetPuzzleImpliedWater(board, settledMarks);
-  const shapes = readFleetPuzzleShipShapes(
+  const foundCells = new Set(
+    listFleetPuzzleFoundShips(board, settledMarks)
+      // なぞりで消しかけている船は、残ったマスを見つけた船として見せない。
+      .filter((ship) => ship.every((cellIndex) => marks[cellIndex] === "ship"))
+      .flat(),
+  );
+  const foundShapes = readFleetPuzzleShipShapes(board, impliedWater);
+  // 見つけた船との境いは、まだ船か海か決まらない所として読む。
+  const otherShapes = readFleetPuzzleShipShapes(
     board,
-    marks.map(
-      (mark, cellIndex) =>
-        mark ?? (impliedWater[cellIndex] === "water" ? "water" : null),
-    ),
+    marks.map((mark, cellIndex) => {
+      if (foundCells.has(cellIndex)) {
+        return null;
+      }
+      return mark ?? (impliedWater[cellIndex] === "water" ? "water" : null);
+    }),
   );
   const violations = findFleetPuzzleRuleViolations(board, settledMarks);
   const misplacedCells = new Set(
@@ -90,9 +101,6 @@ export function createFleetPuzzleBoardView(
       ),
   );
   const surplusCells = new Set(violations.surplusShips.flat());
-  const foundCells = new Set(
-    listFleetPuzzleFoundShips(board, settledMarks).flat(),
-  );
   const surplusLengths = new Set(
     violations.surplusShips.map(({ length }) => length),
   );
@@ -110,13 +118,18 @@ export function createFleetPuzzleBoardView(
   function listConnectedSides(cellIndex: number): FleetPuzzleDirection[] {
     return fleetPuzzleDirections.filter(function isConnected(direction) {
       const neighbor = getFleetPuzzleNeighborCell(size, cellIndex, direction);
-      return neighbor !== null && marks[neighbor] === "ship";
+      return (
+        neighbor !== null &&
+        marks[neighbor] === "ship" &&
+        foundCells.has(neighbor) === foundCells.has(cellIndex)
+      );
     });
   }
 
   return {
     size,
     cells: marks.map(function createCellView(mark, cellIndex) {
+      const shapes = foundCells.has(cellIndex) ? foundShapes : otherShapes;
       const shape = shapes[cellIndex] ?? null;
       return {
         given: board.givens[cellIndex] ?? null,

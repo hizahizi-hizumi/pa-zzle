@@ -88,6 +88,51 @@ describe("createFleetPuzzleBoardView", () => {
     });
   });
 
+  describe("見つけた船の隣に、まだ落ち着いていない船を置いた場合", () => {
+    const settledView = createFleetPuzzleBoardView(board, extendedMarks);
+    const view = createFleetPuzzleBoardView(
+      board,
+      extendedMarks.with(4, "ship"),
+      extendedMarks,
+    );
+
+    test("見つけた船の形とつながる向きを変えないこと", () => {
+      const found = view.cells.slice(0, 2);
+
+      expect(found).toEqual(settledView.cells.slice(0, 2));
+    });
+
+    test("置いた船は、見つけた船へつなげず、まだ形の決まらない船にすること", () => {
+      const { ship } = view.cells[4] ?? {};
+
+      expect(ship).toMatchObject({
+        shape: "undecided",
+        connectedSides: [],
+        found: false,
+      });
+    });
+
+    test("落ち着くと、ひと続きの船として見せること", () => {
+      const { cells } = createFleetPuzzleBoardView(
+        board,
+        extendedMarks.with(4, "ship"),
+      );
+
+      expect(cells[1]?.ship?.found).toBe(false);
+      expect(cells[1]?.ship?.connectedSides).toEqual(["left", "down"]);
+    });
+  });
+
+  test("見つけた船のマスをなぞって消しかけている間は、残りを見つけた船にしないこと", () => {
+    const { cells } = createFleetPuzzleBoardView(
+      board,
+      extendedMarks.with(1, null),
+      extendedMarks,
+    );
+
+    expect(cells[0]?.ship?.found).toBe(false);
+  });
+
   test("くっついた船には、両端が決まっていても見つけた印を付けないこと", () => {
     const { cells, fleet } = createFleetPuzzleBoardView(
       board,

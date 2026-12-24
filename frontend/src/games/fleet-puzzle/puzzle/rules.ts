@@ -185,6 +185,26 @@ export function findFleetPuzzleRuleViolations(
   };
 }
 
+/** 1隻だと決まり、決まりに反していない船。一覧より多い船と、船のマスが数字より多い行・列を通る船は含めない。 */
+export function listFleetPuzzleDecidedShips(
+  board: FleetPuzzleBoard,
+  marks: FleetPuzzleMarks,
+): (readonly number[])[] {
+  const { surplusShips, overfilledLines } = findFleetPuzzleRuleViolations(
+    board,
+    marks,
+  );
+  const excludedCells = new Set([
+    ...surplusShips.flat(),
+    ...overfilledLines.flatMap((line) =>
+      listFleetPuzzleLineCells(board.size, line),
+    ),
+  ]);
+  return listFleetPuzzleFoundShips(board, marks).filter(
+    (ship) => !ship.some((cellIndex) => excludedCells.has(cellIndex)),
+  );
+}
+
 export function isFleetPuzzleSolved(
   board: FleetPuzzleBoard,
   marks: FleetPuzzleMarks,

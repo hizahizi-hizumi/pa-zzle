@@ -1,6 +1,8 @@
-import type { CSSProperties } from "react";
+import { type CSSProperties, useRef } from "react";
 
+import type { FleetPuzzleShipDecision } from "@/games/fleet-puzzle/play/ship-decision";
 import type { FleetPuzzleFleetView } from "@/games/fleet-puzzle/puzzle/board-view";
+import { getHullOutline } from "@/games/fleet-puzzle/ui/board/ship-hull";
 import {
   FLEET_LIST_GROUP_GAP,
   FLEET_LIST_GROUP_PADDING,
@@ -11,17 +13,36 @@ import {
   layoutFleetList,
 } from "@/games/fleet-puzzle/ui/FleetPuzzleFleetList/fleet-list-layout";
 import { seaColorStyle } from "@/games/fleet-puzzle/ui/sea-colors";
+import { useShipDecisionMotion } from "@/games/fleet-puzzle/ui/use-ship-decision-motion";
+import { MOTION_EASING } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 type FleetPuzzleFleetListProps = {
   fleet: readonly FleetPuzzleFleetView[];
+  shipDecision?: FleetPuzzleShipDecision | null;
 };
+
+const FOUND_SHIP_POP_DURATION_MS = 320;
+
+const foundShipPopKeyframes: Keyframe[] = [
+  { transform: "scale(1)" },
+  { transform: "scale(1.22)", offset: 0.35 },
+  { transform: "scale(1)" },
+];
+
+function animateFoundShips(container: HTMLElement): void {
+  for (const ship of container.querySelectorAll('[data-motion="found-ship"]')) {
+    ship.animate?.(foundShipPopKeyframes, {
+      duration: FOUND_SHIP_POP_DURATION_MS,
+      easing: MOTION_EASING.celebrate,
+    });
+  }
+}
 
 const MAXIMUM_CELL_SIZE = "1.25rem";
 
-const DECK_TOP = 0.08;
-/** 舳先と艫が細くなり始めるまでの長さ。 */
-const TAPER_LENGTH = 0.68;
+/** 1マスの船の影絵が、印の後ろに隠れない大きさ。 */
+const GUNBOAT_CHECK_SCALE = 0.66;
 
 function toLength(cells: number): string {
   return `calc(var(--fleet-list-cell) * ${cells})`;
@@ -38,23 +59,6 @@ function getListWidth({ single, double }: FleetListLayout): string {
   return `calc(${toLength(double.width)} + clamp(0px, ${spare}, ${toLength(single.width - double.width)}))`;
 }
 
-function getSilhouettePath(length: number): string {
-  const middle = FLEET_LIST_SHIP_HEIGHT / 2;
-  const top = DECK_TOP;
-  const bottom = FLEET_LIST_SHIP_HEIGHT - DECK_TOP;
-  const left = 0.04;
-  const right = length - left;
-  return [
-    `M${left} ${middle}`,
-    `C${left + 0.14} 0.3 ${left + 0.36} ${top} ${left + TAPER_LENGTH} ${top}`,
-    `H${right - TAPER_LENGTH}`,
-    `C${right - 0.36} ${top} ${right - 0.14} 0.3 ${right} ${middle}`,
-    `C${right - 0.14} 0.8 ${right - 0.36} ${bottom} ${right - TAPER_LENGTH} ${bottom}`,
-    `H${left + TAPER_LENGTH}`,
-    `C${left + 0.36} ${bottom} ${left + 0.14} 0.8 ${left} ${middle}Z`,
-  ].join("");
-}
-
 function renderShip(length: number, found: boolean) {
   const middle = FLEET_LIST_SHIP_HEIGHT / 2;
   return (
@@ -66,16 +70,15 @@ function renderShip(length: number, found: boolean) {
         height: toLength(FLEET_LIST_SHIP_HEIGHT),
       }}
     >
-      <g className={found ? "fill-(--sea-found-ship)" : "fill-(--sea-ink)"}>
-        {length === 1 ? (
-          <circle cx={0.5} cy={middle} r={0.46} />
-        ) : (
-          <path d={getSilhouettePath(length)} />
-        )}
-      </g>
+      <path
+        d={getHullOutline(length)}
+        transform={`translate(0.5 ${middle})`}
+        className={found ? "fill-(--sea-found-ship)" : "fill-(--sea-ink)"}
+      />
       {found ? (
         <path
-          d={`M${length / 2 - 0.21} ${middle + 0.02}l.15 .16 .27-.33`}
+          d="M-.21 .02l.15 .16 .27-.33"
+          transform={`translate(${length / 2} ${middle}) scale(${length === 1 ? GUNBOAT_CHECK_SCALE : 1})`}
           className="fill-none stroke-(--sea-water)"
           strokeWidth={0.14}
           strokeLinecap="round"
@@ -88,7 +91,7 @@ function renderShip(length: number, found: boolean) {
             key={position}
             cx={position + 0.5}
             cy={middle}
-            r={0.14}
+            r={0.12}
             className="fill-(--sea-ground)"
           />
         ))
@@ -116,11 +119,17 @@ function describeGroup({
  * まだ見つけていない船はマスの数だけ点を並べて濃く、見つけた船は薄くして印を付ける。
  * 一覧より多く見つけた長さには、多い数を添える。
  */
-export function FleetPuzzleFleetList({ fleet }: FleetPuzzleFleetListProps) {
+export function FleetPuzzleFleetList({
+  fleet,
+  shipDecision = null,
+}: FleetPuzzleFleetListProps) {
+  const listRef = useRef<HTMLUListElement>(null);
+  useShipDecisionMotion(listRef, shipDecision, animateFoundShips);
   const layout = layoutFleetList(fleet);
   return (
     <div className="flex h-12 w-full items-center justify-center [container-type:size]">
       <ul
+        ref={listRef}
         aria-label="船の一覧"
         className="flex shrink-0 flex-wrap items-center justify-center"
         style={
@@ -135,12 +144,15 @@ export function FleetPuzzleFleetList({ fleet }: FleetPuzzleFleetListProps) {
       >
         {fleet.map(function renderGroup(group) {
           const { length, requiredCount, foundCount, violated } = group;
+          const decidedCount =
+            shipDecision?.ships.filter((ship) => ship.length === length)
+              .length ?? 0;
           return (
             <li
               key={length}
               aria-label={describeGroup(group)}
               className={cn(
-                "relative flex rounded-full",
+                "relative flex rounded-full transition-shadow duration-(--duration-normal) motion-reduce:transition-none",
                 violated && "shadow-[0_0_0_1.5px_var(--sea-alert)]",
               )}
               style={{
@@ -152,13 +164,18 @@ export function FleetPuzzleFleetList({ fleet }: FleetPuzzleFleetListProps) {
                 <span
                   // biome-ignore lint/suspicious/noArrayIndexKey: 同じ長さの船は入れ替わらない。
                   key={order}
+                  data-motion={
+                    order < foundCount && order >= foundCount - decidedCount
+                      ? "found-ship"
+                      : undefined
+                  }
                   className="flex"
                 >
                   {renderShip(length, order < foundCount)}
                 </span>
               ))}
               {foundCount > requiredCount && (
-                <span className="absolute -top-1.5 -right-2 rounded-full bg-(--sea-alert) px-1 font-bold text-(--sea-alert-ink) text-[0.625rem] leading-4 tabular-nums">
+                <span className="absolute -top-1.5 -right-2 animate-in fade-in-0 rounded-full duration-(--duration-normal) motion-reduce:animate-none bg-(--sea-alert) px-1 font-bold text-(--sea-alert-ink) text-[0.625rem] leading-4 tabular-nums">
                   +{foundCount - requiredCount}
                 </span>
               )}

@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 
 import { HOW_TO_PLAY_GOAL_REPLAY_ROW_HEIGHT_PX } from "@/components/HowToPlayGoalFrame";
 import type { FleetPuzzleOperation } from "@/games/fleet-puzzle/play/operation";
+import type { FleetPuzzleShipDecision } from "@/games/fleet-puzzle/play/ship-decision";
 import type { FleetPuzzleLine } from "@/games/fleet-puzzle/puzzle/board";
 import type { FleetPuzzleBoardView } from "@/games/fleet-puzzle/puzzle/board-view";
 import type { FleetPuzzleStroke } from "@/games/fleet-puzzle/puzzle/transitions";
@@ -27,6 +28,7 @@ type HowToPlayFigureProps = {
   clueBandShown: boolean;
   fleetListShown?: boolean;
   operation?: FleetPuzzleOperation | null;
+  shipDecision?: FleetPuzzleShipDecision | null;
   completion?: FleetPuzzleCompletion | null;
   cellOverlays?: ReadonlyMap<number, ReactNode>;
   clueOverlay?: { line: FleetPuzzleLine; overlay: ReactNode } | null;
@@ -75,6 +77,7 @@ export function HowToPlayFigure({
   clueBandShown,
   fleetListShown = false,
   operation = null,
+  shipDecision = null,
   completion = null,
   cellOverlays,
   clueOverlay = null,
@@ -89,6 +92,7 @@ export function HowToPlayFigure({
         <FleetPuzzleBoard
           view={view}
           operation={operation}
+          shipDecision={shipDecision}
           completion={completion}
           interactionDisabled={label !== undefined}
           cellOverlays={cellOverlays}
@@ -98,7 +102,9 @@ export function HowToPlayFigure({
           {...input}
         />
       </div>
-      {fleetListShown ? <FleetPuzzleFleetList fleet={view.fleet} /> : null}
+      {fleetListShown ? (
+        <FleetPuzzleFleetList fleet={view.fleet} shipDecision={shipDecision} />
+      ) : null}
     </>
   );
   const boxClassName = cn(

@@ -22,4 +22,20 @@ describe("getMistPath", () => {
     expect(rounded).toHaveLength(roundedCount);
     expect([startX, startY]).toEqual(corners.at(-1)?.slice(2));
   });
+
+  const overlapCases = [
+    ["右と下と斜め右下が霧なら、角まではみ出させる", [0, 1, 3, 4], true, true],
+    ["斜め右下だけ晴れていれば、角へははみ出させない", [0, 1, 3], true, false],
+    ["右も下も晴れていれば、はみ出させない", [0], false, false],
+  ] as const;
+
+  test.each(overlapCases)(
+    "%s こと",
+    (_, mistCells, extendsToSides, extendsToCorner) => {
+      const path = getMistPath(3, new Set(mistCells), 0, 0.03);
+
+      expect(path.includes("1.03")).toBe(extendsToSides);
+      expect(path.includes("1.03 1.03")).toBe(extendsToCorner);
+    },
+  );
 });

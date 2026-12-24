@@ -1,17 +1,18 @@
 import {
+  bowPaths,
   DECK_HALF_WIDTH,
+  gunboatPaths,
   HULL_HALF_WIDTH,
   SEAM_REACH,
-  type ShipPiece,
-  tipPaths,
-} from "@/games/fleet-puzzle/ui/board/ship-piece";
+  sternPaths,
+} from "@/games/fleet-puzzle/ui/board/ship-hull";
+import type { ShipPiece } from "@/games/fleet-puzzle/ui/board/ship-piece";
 
 type FleetPuzzleShipPieceShapeProps = {
   piece: ShipPiece;
   layer: "hull" | "deck";
 };
 
-const LUMP_HALF_LENGTH = 0.32;
 const LUMP_CORNER_RADIUS = 0.12;
 
 /** 船体か甲板の1マス分。色は包む要素が決める。 */
@@ -21,8 +22,8 @@ export function FleetPuzzleShipPieceShape({
 }: FleetPuzzleShipPieceShapeProps) {
   const halfWidth = layer === "hull" ? HULL_HALF_WIDTH : DECK_HALF_WIDTH;
   switch (piece.kind) {
-    case "round":
-      return <circle r={layer === "hull" ? 0.36 : 0.21} />;
+    case "gunboat":
+      return <path d={gunboatPaths[layer]} />;
     case "block":
       return (
         <rect
@@ -32,9 +33,13 @@ export function FleetPuzzleShipPieceShape({
           height={halfWidth * 2}
         />
       );
-    case "tip":
+    case "bow":
       return (
-        <path d={tipPaths[layer]} transform={`rotate(${piece.rotation})`} />
+        <path d={bowPaths[layer]} transform={`rotate(${piece.rotation})`} />
+      );
+    case "stern":
+      return (
+        <path d={sternPaths[layer]} transform={`rotate(${piece.rotation})`} />
       );
     case "body":
       return (
@@ -50,10 +55,10 @@ export function FleetPuzzleShipPieceShape({
       return (
         <>
           <rect
-            x={-LUMP_HALF_LENGTH}
-            y={-LUMP_HALF_LENGTH}
-            width={LUMP_HALF_LENGTH * 2}
-            height={LUMP_HALF_LENGTH * 2}
+            x={-HULL_HALF_WIDTH}
+            y={-HULL_HALF_WIDTH}
+            width={HULL_HALF_WIDTH * 2}
+            height={HULL_HALF_WIDTH * 2}
             rx={LUMP_CORNER_RADIUS}
           />
           {piece.armRotations.map((rotation) => (

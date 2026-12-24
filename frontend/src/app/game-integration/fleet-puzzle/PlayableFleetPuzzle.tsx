@@ -77,6 +77,7 @@ export function PlayableFleetPuzzle({
         marks={play.marks}
         settledMarks={play.settledMarks}
         operation={play.operation}
+        shipDecision={play.shipDecision}
         retractedShipCount={play.retractedShipCount}
         canUndo={play.canUndo}
         onTraceStroke={play.traceStroke}

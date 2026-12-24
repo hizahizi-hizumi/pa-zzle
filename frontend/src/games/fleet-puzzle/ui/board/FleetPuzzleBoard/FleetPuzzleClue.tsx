@@ -68,7 +68,7 @@ export function FleetPuzzleClue({
     >
       <span
         data-clue={`${line.axis}:${line.index}`}
-        className={`flex size-[calc(var(--fleet-puzzle-cell-size)*0.68)] items-center justify-center rounded-full font-bold font-sans text-[length:calc(var(--fleet-puzzle-cell-size)*0.46)] leading-none tabular-nums ${appearanceClassNames[appearance]}`}
+        className={`flex size-[calc(var(--fleet-puzzle-cell-size)*0.68)] items-center justify-center rounded-full font-bold font-sans text-[length:calc(var(--fleet-puzzle-cell-size)*0.46)] leading-none tabular-nums transition-colors duration-(--duration-normal) motion-reduce:transition-none ${appearanceClassNames[appearance]}`}
       >
         {clue}
       </span>

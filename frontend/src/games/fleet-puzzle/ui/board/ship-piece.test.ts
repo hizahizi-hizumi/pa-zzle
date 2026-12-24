@@ -2,11 +2,11 @@ import { getShipPiece } from "@/games/fleet-puzzle/ui/board/ship-piece";
 
 describe("getShipPiece", () => {
   const cases = [
-    ["1マスの船", "single", [], { kind: "round" }],
-    ["左端", "left", ["right"], { kind: "tip", rotation: 0 }],
-    ["上端", "top", [], { kind: "tip", rotation: 90 }],
-    ["右端", "right", ["left"], { kind: "tip", rotation: 180 }],
-    ["下端", "bottom", ["up"], { kind: "tip", rotation: 270 }],
+    ["1マスの船", "single", [], { kind: "gunboat" }],
+    ["左端", "left", ["right"], { kind: "bow", rotation: 0 }],
+    ["上端", "top", [], { kind: "bow", rotation: 90 }],
+    ["右端", "right", ["left"], { kind: "stern", rotation: 0 }],
+    ["下端", "bottom", ["up"], { kind: "stern", rotation: 90 }],
     ["向きの分からない途中", "middle", [], { kind: "block" }],
     ["横に続く途中", "middle", ["right"], { kind: "body", rotation: 0 }],
     ["縦に続く途中", "middle", ["up"], { kind: "body", rotation: 90 }],

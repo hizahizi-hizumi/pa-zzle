@@ -1,3 +1,5 @@
+import { getCellCenter } from "@/games/fleet-puzzle/ui/board/board-geometry";
+
 const MAXIMUM_CLEAR_STEP_COUNT = 4;
 
 const MIST_SPREAD_MS_PER_CELL = 55;
@@ -10,7 +12,7 @@ export function getClearStepCount(shipCount: number): number {
   return Math.min(MAXIMUM_CLEAR_STEP_COUNT, shipCount);
 }
 
-export function getShipClearStep(order: number, shipCount: number): number {
+function getShipClearStep(order: number, shipCount: number): number {
   return Math.floor((order * getClearStepCount(shipCount)) / shipCount);
 }
 
@@ -26,16 +28,43 @@ export function getClearFinishOffsetMs(stepCount: number): number {
   );
 }
 
+function getCellDistance(size: number, left: number, right: number): number {
+  const leftCenter = getCellCenter(size, left);
+  const rightCenter = getCellCenter(size, right);
+  return Math.hypot(leftCenter.x - rightCenter.x, leftCenter.y - rightCenter.y);
+}
+
 /** 最後に手を入れたマスから、霧が輪になって晴れていく。 */
 export function getMistClearOffsetMs(
   size: number,
   originCellIndex: number,
   cellIndex: number,
 ): number {
-  const rowDistance =
-    Math.floor(cellIndex / size) - Math.floor(originCellIndex / size);
-  const columnDistance = (cellIndex % size) - (originCellIndex % size);
   return Math.round(
-    Math.hypot(rowDistance, columnDistance) * MIST_SPREAD_MS_PER_CELL,
+    getCellDistance(size, originCellIndex, cellIndex) * MIST_SPREAD_MS_PER_CELL,
+  );
+}
+
+/** 船の並びと同じ順の、揺らす段。船の全部のマスの霧が先に晴れる船から揺らす。 */
+export function getShipClearSteps(
+  size: number,
+  originCellIndex: number,
+  ships: readonly (readonly number[])[],
+): number[] {
+  const nearestFirst = ships
+    .map((cellIndices, shipIndex) => ({
+      shipIndex,
+      distance: Math.max(
+        ...cellIndices.map((cellIndex) =>
+          getCellDistance(size, originCellIndex, cellIndex),
+        ),
+      ),
+    }))
+    .sort((left, right) => left.distance - right.distance);
+  return ships.map((_, shipIndex) =>
+    getShipClearStep(
+      nearestFirst.findIndex((ship) => ship.shipIndex === shipIndex),
+      ships.length,
+    ),
   );
 }
