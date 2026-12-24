@@ -3,6 +3,10 @@ import { type ReactNode, type Ref, useState } from "react";
 import { BrandIdentityHeader } from "@/components/BrandIdentityHeader";
 import { BrowserBottomSurface } from "@/components/BrowserBottomSurface";
 import { PlayHeader } from "@/components/PlayHeader";
+import {
+  type PlayGroundTone,
+  playGroundToneClassNames,
+} from "@/components/play-ground-tone";
 import type { PlayHeaderMetric } from "@/components/play-header-metric";
 import type {
   GamePlayScreenProps,
@@ -26,6 +30,8 @@ type GamePlayFrameProps<Result> = Pick<
     title: string;
     entryAnimation?: boolean;
     background?: ReactNode;
+    /** `background` の明るさ。見出しの色を合わせる。 */
+    groundTone?: PlayGroundTone;
     metrics: readonly PlayHeaderMetric[];
     trailingAction?: ReactNode;
     renderResultScreen: (result: Result) => ReactNode;
@@ -40,6 +46,7 @@ export function GamePlayFrame<Result>({
   title,
   entryAnimation = true,
   background,
+  groundTone = "light",
   metrics,
   trailingAction,
   canRestart,
@@ -73,7 +80,9 @@ export function GamePlayFrame<Result>({
       >
         {background ?? <div className="size-full bg-background" />}
       </div>
-      <BrandIdentityHeader pinned />
+      <div className={cn("contents", playGroundToneClassNames[groundTone])}>
+        <BrandIdentityHeader pinned />
+      </div>
       <div
         className={cn(
           "flex min-h-0 flex-1 flex-col pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]",
@@ -81,20 +90,22 @@ export function GamePlayFrame<Result>({
             "animate-in duration-(--duration-slow) ease-enter fade-in motion-reduce:animate-none",
         )}
       >
-        <PlayHeader
-          title={title}
-          metrics={metrics}
-          trailingAction={trailingAction}
-          canRestart={canRestart}
-          onRestart={onRestart}
-          onReplay={onReplay}
-          onStartNewProblem={onStartNewProblem}
-          onOpenGameHome={onOpenGameHome}
-          onBackToAppHome={onBackToAppHome}
-          onOpenHowToPlay={onOpenHowToPlay}
-          onOpenSettings={() => setSettingsOpen(true)}
-          onOpenDiagnostics={onOpenDiagnostics}
-        />
+        <div className={cn("contents", playGroundToneClassNames[groundTone])}>
+          <PlayHeader
+            title={title}
+            metrics={metrics}
+            trailingAction={trailingAction}
+            canRestart={canRestart}
+            onRestart={onRestart}
+            onReplay={onReplay}
+            onStartNewProblem={onStartNewProblem}
+            onOpenGameHome={onOpenGameHome}
+            onBackToAppHome={onBackToAppHome}
+            onOpenHowToPlay={onOpenHowToPlay}
+            onOpenSettings={() => setSettingsOpen(true)}
+            onOpenDiagnostics={onOpenDiagnostics}
+          />
+        </div>
         {renderSettingsDialog({
           open: settingsOpen,
           onClose: () => setSettingsOpen(false),

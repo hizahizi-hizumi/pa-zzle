@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import type { ComponentProps } from "react";
 
 import { GamePlayFrame } from "@/components/GamePlayFrame";
+import type { PlayGroundTone } from "@/components/play-ground-tone";
 import type { GameProgress } from "@/games/play";
 
 afterEach(cleanup);
@@ -18,14 +19,20 @@ function renderFrame(
   result: string | null,
   {
     entryAnimation,
+    groundTone,
     onOpenHowToPlay = vi.fn(),
-  }: { entryAnimation?: boolean; onOpenHowToPlay?: () => void } = {},
+  }: {
+    entryAnimation?: boolean;
+    groundTone?: PlayGroundTone;
+    onOpenHowToPlay?: () => void;
+  } = {},
 ): void {
   const props: ComponentProps<typeof GamePlayFrame<string>> = {
     progress,
     result,
     title: "テストパズル",
     entryAnimation,
+    groundTone,
     metrics: [{ type: "elapsed-time", elapsedMs: 0 }],
     onReplay: vi.fn(),
     onStartNewProblem: vi.fn(),
@@ -78,6 +85,21 @@ describe("GamePlayFrame", () => {
       expect(board).not.toBeNull();
       expect(resultScreen).toBeNull();
     });
+  });
+
+  test.each([
+    ["渡さなければ、見出しも盤面も", undefined, false],
+    ["明るい地では、見出しも盤面も", "light", false],
+    ["暗い地では、見出しだけを暗い配色にし、盤面は", "dark", true],
+  ] as const)("%s明るい配色のままにすること", (_, groundTone, expected) => {
+    renderFrame("playing", null, { groundTone });
+
+    const shownInDark = {
+      heading: screen.getByRole("heading").closest(".dark") !== null,
+      board: screen.getByText("盤面").closest(".dark") !== null,
+    };
+
+    expect(shownInDark).toEqual({ heading: expected, board: false });
   });
 
   describe("既定の入場演出", () => {
