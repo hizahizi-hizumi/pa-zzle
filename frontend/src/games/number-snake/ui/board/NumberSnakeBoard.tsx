@@ -289,7 +289,7 @@ export function NumberSnakeBoard({
       aria-label={`${NUMBER_SNAKE_DISPLAY_NAME}盤面`}
       {...(spotlightArea && { [TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE]: "" })}
       className={cn(
-        "relative size-full select-none rounded-[4%] bg-(--snake-board) [-webkit-touch-callout:none] [container-type:inline-size]",
+        "relative size-full select-none rounded-[4%] bg-(--snake-board) inset-ring inset-ring-(--snake-empty) [-webkit-touch-callout:none] [container-type:inline-size]",
         trace && touchScrollLock === "board"
           ? "touch-none"
           : "touch-manipulation",

@@ -35,12 +35,12 @@ const numberSnakeSounds: readonly SoundEffect[] = [
   clearedChordSound,
 ];
 
-/** 前後の両方とつながったとき、2つの留める音を聞き分けられる間隔。 */
+/** 前後の両方とつながったとき、2つのつながる音を聞き分けられる間隔。 */
 const LINK_INTERVAL_MS = 45;
 
 /** 広い盤面でも、道をたどる音をこれより細かく刻まない。 */
 const CLEAR_LINK_SOUND_LIMIT = 16;
-/** 続けて重なる留める音が、仕上げの和音より前へ出ないようにする。 */
+/** 続けて重なるつながる音が、仕上げの和音より前へ出ないようにする。 */
 const CLEAR_LINK_VOLUME = 0.6;
 /** 道の終わりへ向けて、和音の3度上まで高くしていく。 */
 const CLEAR_LINK_RISE_SEMITONES = 4;

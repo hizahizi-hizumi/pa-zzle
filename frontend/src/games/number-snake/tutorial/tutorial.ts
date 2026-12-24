@@ -774,7 +774,7 @@ export const numberSnakeTutorial: Tutorial<
   NumberSnakeTutorialAction
 > = {
   intro: {
-    purpose: "数字を順につないで\n1本の道にするパズルです",
+    purpose: "数字を順につないで\n1匹の蛇にするパズルです",
     goalCaption: "1から25までを順に隣り合わせて\n全部のマスを埋めると完成です",
   },
   rules: [

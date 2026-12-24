@@ -75,7 +75,7 @@ describe("useNumberSnakeSoundEffects", () => {
     ] as const;
 
     test.each(placedCases)(
-      "置いて胴が%s か所つながると、置く音にその数だけ留める音を重ねること",
+      "置いて胴が%s か所つながると、置く音にその数だけつながる音を重ねること",
       (connectionCount, expected) => {
         rerender({
           operation: { id: 0, type: "placed", connectionCount },
@@ -96,7 +96,7 @@ describe("useNumberSnakeSoundEffects", () => {
       expect(playLayeredSound).not.toHaveBeenCalled();
     });
 
-    test("クリアで、道をたどる色に合わせて留める音を高くしながら続け、和音で終えること", () => {
+    test("クリアで、道をたどる色に合わせてつながる音を高くしながら続け、和音で終えること", () => {
       rerender({ operation: null, progress: "clearing" });
       const sounds = listPlayedSounds();
 
