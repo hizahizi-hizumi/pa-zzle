@@ -252,7 +252,7 @@ export function NumberSnakeHowToPlayDialog({
     <HowToPlayOverlay
       open={open}
       game={game}
-      description="数字を/順に/つないで/1本の道に/する/パズルです。"
+      description="数字を/順に/つないで/1匹の蛇に/する/パズルです。"
       goal={<GoalPlayback />}
       onClose={onClose}
       onOpenTutorial={onOpenTutorial}
