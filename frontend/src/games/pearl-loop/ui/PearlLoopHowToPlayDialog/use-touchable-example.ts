@@ -83,7 +83,7 @@ export function useTouchableExample(
       example.session.status === "playing"
         ? "playing"
         : clearAnimationDone
-          ? "necklace"
+          ? "constellation"
           : "clearing",
     tapEdge(edge) {
       operate((session) => tapPearlLoopSessionEdge(session, edge, 0));

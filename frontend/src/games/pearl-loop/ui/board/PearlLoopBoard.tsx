@@ -3,7 +3,6 @@ import {
   type ReactNode,
   type PointerEvent as ReactPointerEvent,
   useEffect,
-  useLayoutEffect,
   useRef,
   useState,
 } from "react";
@@ -37,36 +36,22 @@ import {
   listTracedCells,
   TRACE_START_DISTANCE_PX,
 } from "@/games/pearl-loop/ui/board/finger-trace";
-import {
-  createNecklaceGathering,
-  playNecklaceClear,
-} from "@/games/pearl-loop/ui/board/necklace-clear";
 import { PearlLoopCellReadout } from "@/games/pearl-loop/ui/board/PearlLoopBoard/PearlLoopCellReadout";
 import {
   PearlLoopFigure,
   type PearlLoopFigureStage,
 } from "@/games/pearl-loop/ui/board/PearlLoopBoard/PearlLoopFigure";
-import {
-  necklaceColorStyle,
-  necklaceColors,
-} from "@/games/pearl-loop/ui/necklace-colors";
-import { TrialFigure } from "@/games/pearl-loop/ui/trial/TrialFigure";
-import type { TrialWorld } from "@/games/pearl-loop/ui/trial/trial-world";
+import { nightSkyColors } from "@/games/pearl-loop/ui/night-sky-colors";
 
-/** `clearing` は、盤面の輪を首飾りの形へ動かすクリア演出の途中。 */
-export type PearlLoopBoardStage = PearlLoopFigureStage | "clearing";
+export type PearlLoopBoardStage = PearlLoopFigureStage;
 
 type PearlLoopBoardProps = {
-  /** 試作の世界。渡さなければ、今の盤面を描く。 */
-  trialWorld?: TrialWorld | null;
   board: PearlLoopBoardState;
   edgeStates: PearlLoopEdgeStates;
   status: PearlLoopBoardStatus;
   stage: PearlLoopBoardStage;
   /** なぞっている途中で、離すと消える糸。 */
   erasingEdges?: readonly number[];
-  /** 偽なら、輪の外に残った糸を揺らさずに見せる。 */
-  animatesLooseThread?: boolean;
   interactionDisabled: boolean;
   /** キーは辺の番号。マスの半分の大きさの正方形を、境目の真ん中に合わせて置く。 */
   edgeOverlays?: ReadonlyMap<number, ReactNode>;
@@ -107,13 +92,11 @@ function toPercent(value: number, whole: number): string {
 }
 
 export function PearlLoopBoard({
-  trialWorld = null,
   board,
   edgeStates,
   status,
   stage,
   erasingEdges = [],
-  animatesLooseThread = true,
   interactionDisabled,
   edgeOverlays,
   cellOverlays,
@@ -127,7 +110,6 @@ export function PearlLoopBoard({
   onCancelStroke,
   onClearAnimationComplete,
 }: PearlLoopBoardProps) {
-  const figureRef = useRef<SVGSVGElement>(null);
   const inputRef = useRef<HTMLDivElement>(null);
   const pressRef = useRef<Press | null>(null);
   /** 最後に押した境目。マウスが一度離れるまでは、押した結果と紛れる予告を出さない。 */
@@ -135,22 +117,9 @@ export function PearlLoopBoard({
   const [hoveredEdge, setHoveredEdge] = useState<number | null>(null);
   const [focusedCell, setFocusedCell] = useState(0);
   const [keyboardFocused, setKeyboardFocused] = useState(false);
-  const clearing = stage === "clearing";
   const width = board.columns + BOARD_MARGIN * 2;
   const height = board.rows + BOARD_MARGIN * 2;
   const outsideReach = INPUT_REACH - BOARD_MARGIN;
-
-  // 首飾りの形に整え終えた姿を1コマも見せないよう、描く前に演出を始める。
-  useLayoutEffect(() => {
-    if (!clearing || figureRef.current === null) {
-      return;
-    }
-    return playNecklaceClear(
-      figureRef.current,
-      createNecklaceGathering(board, edgeStates),
-      onClearAnimationComplete,
-    );
-  }, [board, clearing, edgeStates, onClearAnimationComplete]);
 
   // 指をはじくように離すと、Chromium は触れた範囲の慣性スクロールとみなし、直後のタップを捨てる。
   // 待ったと演出を飛ばす操作が効かなくなるので、ブラウザに指の動きを渡さない。React の touchstart は取り消せない。
@@ -362,38 +331,21 @@ export function PearlLoopBoard({
       aria-label={`${PEARL_LOOP_DISPLAY_NAME}盤面 ${board.rows}行${board.columns}列`}
       {...(spotlightArea && { [TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE]: "" })}
       className="relative size-full rounded-md"
-      style={{
-        ...necklaceColorStyle,
-        ...getTutorialSpotlightAreaColorStyle(necklaceColors.cloth),
-      }}
+      style={getTutorialSpotlightAreaColorStyle(nightSkyColors.sky)}
       onKeyDown={handleKeyDown}
     >
-      {trialWorld === null ? (
-        <PearlLoopFigure
-          ref={figureRef}
-          board={board}
-          edgeStates={edgeStates}
-          status={status}
-          erasingEdges={erasingEdges}
-          stage={clearing ? "necklace" : stage}
-          animatesLooseThread={animatesLooseThread}
-          highlightedEdge={interactionDisabled ? null : hoveredEdge}
-          focusedCell={keyboardFocused && !clearing ? focusedCell : null}
-        />
-      ) : (
-        <TrialFigure
-          world={trialWorld}
-          board={board}
-          edgeStates={edgeStates}
-          status={status}
-          erasingEdges={erasingEdges}
-          clearing={stage !== "playing"}
-          settled={stage === "necklace"}
-          highlightedEdge={interactionDisabled ? null : hoveredEdge}
-          focusedCell={keyboardFocused && !clearing ? focusedCell : null}
-          onClearAnimationComplete={onClearAnimationComplete}
-        />
-      )}
+      <PearlLoopFigure
+        board={board}
+        edgeStates={edgeStates}
+        status={status}
+        erasingEdges={erasingEdges}
+        stage={stage}
+        highlightedEdge={interactionDisabled ? null : hoveredEdge}
+        focusedCell={
+          keyboardFocused && stage !== "clearing" ? focusedCell : null
+        }
+        onClearAnimationComplete={onClearAnimationComplete}
+      />
       <PearlLoopCellReadout
         board={board}
         edgeStates={edgeStates}

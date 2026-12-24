@@ -25,7 +25,7 @@ describe("createGoalFigure", () => {
     expect(threadCount).toBe(5);
   });
 
-  test("引いていく途中のどの盤面にも、決まりを破った印が出ないこと", () => {
+  test("引いていく途中のどの盤面にも、赤い所が出ないこと", () => {
     const statuses = Array.from({ length: goalThreadCount + 1 }, (_, count) => {
       const { board, edgeStates } = createGoalFigure(count);
       return inspectPearlLoopBoard(board, edgeStates);

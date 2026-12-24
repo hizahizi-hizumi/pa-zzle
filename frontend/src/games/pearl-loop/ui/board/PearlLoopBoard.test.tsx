@@ -48,11 +48,9 @@ function renderBoard(
   {
     stage = "playing",
     erasingEdges,
-    animatesLooseThread,
   }: {
     stage?: PearlLoopBoardStage;
     erasingEdges?: readonly number[];
-    animatesLooseThread?: boolean;
   } = {},
 ) {
   render(
@@ -62,7 +60,6 @@ function renderBoard(
       status={inspectPearlLoopBoard(board, edgeStates)}
       stage={stage}
       erasingEdges={erasingEdges}
-      animatesLooseThread={animatesLooseThread}
       interactionDisabled={stage !== "playing"}
       {...callbacks}
     />,
@@ -380,24 +377,6 @@ describe("PearlLoopBoard", () => {
     expect(marks).toEqual({ threads: ["0 1"], erasing: ["1 2 3"] });
   });
 
-  test.each([
-    ["既定では揺らして", undefined, true],
-    ["止めるよう渡すと揺らさず", false, false],
-  ])(
-    "輪の外に残った糸を、%s 見せること",
-    (_, animatesLooseThread, expected) => {
-      renderBoard(parsePearlLoopThreads(["┌──┐", "│╶╴│", "└──┘"]), {
-        animatesLooseThread,
-      });
-
-      const loose = getBoard().querySelector("[data-loose]");
-
-      expect(loose?.classList.contains("pearl-loop-loose-thread")).toBe(
-        expected,
-      );
-    },
-  );
-
   describe("解き終えた盤面の場合", () => {
     beforeEach(() => {
       renderBoard(
@@ -406,8 +385,7 @@ describe("PearlLoopBoard", () => {
       );
     });
 
-    test("×を片付け、演出を終えたことを伝えること", () => {
-      expect(listMarked("data-cross")).toEqual([]);
+    test("演出を終えたことを伝えること", () => {
       expect(callbacks.onClearAnimationComplete).toHaveBeenCalledOnce();
     });
 
@@ -418,4 +396,25 @@ describe("PearlLoopBoard", () => {
       expect(callbacks.onTapEdge).not.toHaveBeenCalled();
     });
   });
+
+  test.each([
+    ["finished-loop", { crosses: [], fading: true, constellation: false }],
+    ["constellation", { crosses: [], fading: false, constellation: true }],
+  ] as const)(
+    "%s では、×を片付け、星座の姿にするときだけマス目と縁取りも消すこと",
+    (stage, expected) => {
+      renderBoard(
+        parsePearlLoopThreads(["┌──┐", "│・・│", "└──┘"]).with(4, "cross"),
+        { stage },
+      );
+
+      const shown = {
+        crosses: listMarked("data-cross"),
+        fading: listMarkedTexts("data-clear-fade").length > 0,
+        constellation: listMarkedTexts("data-constellation").length > 0,
+      };
+
+      expect(shown).toEqual(expected);
+    },
+  );
 });
