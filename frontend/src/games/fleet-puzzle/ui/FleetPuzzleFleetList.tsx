@@ -41,6 +41,9 @@ function animateFoundShips(container: HTMLElement): void {
 
 const MAXIMUM_CELL_SIZE = "1.25rem";
 
+/** 1マスの船の影絵が、印の後ろに隠れない大きさ。 */
+const GUNBOAT_CHECK_SCALE = 0.66;
+
 function toLength(cells: number): string {
   return `calc(var(--fleet-list-cell) * ${cells})`;
 }
@@ -74,7 +77,8 @@ function renderShip(length: number, found: boolean) {
       />
       {found ? (
         <path
-          d={`M${length / 2 - 0.21} ${middle + 0.02}l.15 .16 .27-.33`}
+          d="M-.21 .02l.15 .16 .27-.33"
+          transform={`translate(${length / 2} ${middle}) scale(${length === 1 ? GUNBOAT_CHECK_SCALE : 1})`}
           className="fill-none stroke-(--sea-water)"
           strokeWidth={0.14}
           strokeLinecap="round"
