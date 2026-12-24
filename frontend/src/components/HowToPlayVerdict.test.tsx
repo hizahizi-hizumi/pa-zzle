@@ -110,4 +110,26 @@ describe("HowToPlayVerdict", () => {
       expect(placed).toEqual([true, false]);
     });
   });
+
+  describe("前提を渡す場合", () => {
+    let container: HTMLElement;
+
+    beforeEach(() => {
+      ({ container } = render(
+        <HowToPlayVerdict
+          verdict="allowed"
+          lead="答えが「しんごう」のとき"
+          labels={labels}
+        />,
+      ));
+    });
+
+    test("判定の上に添えること", () => {
+      const lead = container.querySelector(
+        "[data-how-to-play-verdict]",
+      )?.previousElementSibling;
+
+      expect(lead?.textContent).toBe("答えが「しんごう」のとき");
+    });
+  });
 });
