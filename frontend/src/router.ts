@@ -52,6 +52,8 @@ export type Path =
   | `/puzzles/solitaire/play/:problemId`
   | `/puzzles/takuzu`
   | `/puzzles/takuzu/play/:problemId`
+  | `/puzzles/tents`
+  | `/puzzles/tents/play/:problemId`
   | `/puzzles/tsume-shogi`
   | `/puzzles/tsume-shogi/play/:problemId`
   | `/puzzles/water-sort`
@@ -84,6 +86,7 @@ export type Params = {
   '/puzzles/slide-puzzle/play/:problemId': { problemId: string }
   '/puzzles/solitaire/play/:problemId': { problemId: string }
   '/puzzles/takuzu/play/:problemId': { problemId: string }
+  '/puzzles/tents/play/:problemId': { problemId: string }
   '/puzzles/tsume-shogi/play/:problemId': { problemId: string }
   '/puzzles/water-sort/play/:problemId': { problemId: string }
 }
