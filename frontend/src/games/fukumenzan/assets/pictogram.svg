@@ -1,7 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-  <rect data-tone="orange" x="43" y="10" width="47" height="58" rx="6"/>
-  <rect data-tone="plate" x="6.5" y="24.5" width="60" height="69" rx="8"/>
-  <rect data-tone="silver" x="10" y="28" width="53" height="62" rx="6"/>
-  <path data-tone="plate" d="M20.04 76 31.17 42H41.88L52.96 76H44.25L42.25 68.97H30.75L28.75 76ZM40.39 62.31 36.57 48.75H36.48L32.61 62.31Z"/>
-  <path data-tone="silver" d="M79.29 43V25.08H79.23L71.57 29.75L69.99 24.85L79.29 19H85.01V43Z" data-finish="flat"/>
+  <path data-tone="orange" d="M41 9H91V69H66V24.5H41Z"/>
+  <rect data-tone="silver" x="11.3" y="30.8" width="48.4" height="57.9" fill="none" stroke-width="4.6"/>
+  <path data-tone="silver" d="M21.49 74.73 32.45 44.66H38.59L49.51 74.73H44.52L41.93 67.2H29.07L26.48 74.73ZM40.53 63.08 35.54 48.54H35.46L30.47 63.08Z"/>
+  <path data-tone="silver" d="M80.36 41.73V23.28H80.3L72.33 28.01L71.04 24.08L80.36 18.27H84.96V41.73Z" data-finish="flat"/>
 </svg>
