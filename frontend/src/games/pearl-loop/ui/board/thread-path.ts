@@ -10,6 +10,11 @@ import type { BoardPoint } from "@/games/pearl-loop/ui/board/board-geometry";
 /** 枝分かれと端で区切った、1本で描ける糸。`closed` は、最後のマスから最初のマスへ戻り、どのマスでも枝分かれしていないこと。 */
 export type ThreadTrail = { cells: readonly number[]; closed: boolean };
 
+/** となり合う2マスの組を、向きによらず同じ文字列にする。 */
+export function getLink(one: number, other: number): string {
+  return `${Math.min(one, other)}-${Math.max(one, other)}`;
+}
+
 export function listThreadTrails(
   grid: PearlLoopGrid,
   edgeStates: PearlLoopEdgeStates,
@@ -22,10 +27,6 @@ export function listThreadTrails(
       ),
   );
   const drawnLinks = new Set<string>();
-
-  function getLink(one: number, other: number): string {
-    return `${Math.min(one, other)}-${Math.max(one, other)}`;
-  }
 
   function followFrom(start: number, next: number): ThreadTrail {
     const cells = [start];

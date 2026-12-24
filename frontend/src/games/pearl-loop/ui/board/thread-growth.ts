@@ -1,5 +1,6 @@
 import type { BoardPoint } from "@/games/pearl-loop/ui/board/board-geometry";
 import {
+  getLink,
   getThreadPath,
   interpolate,
   THREAD_CORNER_REACH,
@@ -10,9 +11,8 @@ import {
 /** 引いたばかりの糸。`cells` を順にたどり、`tip` 本目まで見えている。 */
 export type ThreadGrowth = { cells: readonly number[]; tip: number };
 
-function getLink(one: number, other: number): string {
-  return `${Math.min(one, other)}-${Math.max(one, other)}`;
-}
+/** 最後に引いた1本。`to` が、指の着いたマス。 */
+export type LastDrawnLink = { from: number; to: number };
 
 /** 新しく引いた辺を、指に近い端が最後になるように1続きに並べる。 */
 export function orderDrawnCells(

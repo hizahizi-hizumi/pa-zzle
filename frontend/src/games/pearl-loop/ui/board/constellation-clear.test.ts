@@ -1,10 +1,12 @@
 import { parsePearlLoopBoard } from "@/games/pearl-loop/puzzle/board";
 import {
+  _private,
   getPearlTwinkleStartMs,
-  listTwinklingPearls,
   playConstellationClear,
 } from "@/games/pearl-loop/ui/board/constellation-clear";
 import { getConstellationPath } from "@/games/pearl-loop/ui/board/constellation-lines";
+
+const { listTwinklingPearls } = _private;
 
 const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
 
@@ -42,7 +44,7 @@ describe("playConstellationClear", () => {
   let frames: FrameRequestCallback[];
   let line: Element;
   let cancelAnimation: ReturnType<typeof vi.fn>;
-  let cancel: () => void;
+  let figure: SVGSVGElement;
 
   function createPart(name: string, attribute: string, value: string) {
     const element = document.createElementNS(SVG_NAMESPACE, "path");
@@ -63,25 +65,8 @@ describe("playConstellationClear", () => {
     return [line.getAttribute("d"), line.getAttribute("stroke-width")];
   }
 
-  beforeEach(() => {
-    started = [];
-    progress = 0;
-    frames = [];
-    cancelAnimation = vi.fn();
-    vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) =>
-      frames.push(callback),
-    );
-    vi.stubGlobal("cancelAnimationFrame", vi.fn());
-    const figure = document.createElementNS(SVG_NAMESPACE, "svg");
-    line = createPart("線", "data-line", "");
-    figure.append(
-      line,
-      createPart("マス目", "data-clear-fade", ""),
-      ...[0, 1, 3, 5].map((cell) =>
-        createPart(`真珠 ${cell}`, "data-pearl", String(cell)),
-      ),
-    );
-    cancel = playConstellationClear(figure, {
+  function playClear(): () => void {
+    return playConstellationClear(figure, {
       board,
       loopCells,
       lastDrawn: { from: 1, to: 2 },
@@ -91,6 +76,26 @@ describe("playConstellationClear", () => {
       },
       onFinished: vi.fn(),
     });
+  }
+
+  beforeEach(() => {
+    started = [];
+    progress = 0;
+    frames = [];
+    cancelAnimation = vi.fn();
+    vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) =>
+      frames.push(callback),
+    );
+    vi.stubGlobal("cancelAnimationFrame", vi.fn());
+    figure = document.createElementNS(SVG_NAMESPACE, "svg");
+    line = createPart("線", "data-line", "");
+    figure.append(
+      line,
+      createPart("マス目", "data-clear-fade", ""),
+      ...[0, 1, 3, 5].map((cell) =>
+        createPart(`真珠 ${cell}`, "data-pearl", String(cell)),
+      ),
+    );
   });
 
   afterEach(() => {
@@ -98,6 +103,7 @@ describe("playConstellationClear", () => {
   });
 
   test("マス目を消し、線を途切れさせてから、最後に引いた所から順に真珠をまたたかせること", () => {
+    playClear();
     const parts = started
       .toSorted((earlier, later) => earlier.delay - later.delay)
       .map(({ part }) => part);
@@ -113,6 +119,7 @@ describe("playConstellationClear", () => {
   });
 
   test("最後の1本が伸びている間は描き替えず、その後に線を細くしながら途切れさせること", () => {
+    playClear();
     const shown = [0, 1].map(function drawAt(ratio) {
       progress = ratio;
       frames.pop()?.(0);
@@ -127,6 +134,7 @@ describe("playConstellationClear", () => {
   });
 
   test("途中で打ち切ると、始めた動きと、線を描き続ける次のコマを止めること", () => {
+    const cancel = playClear();
     cancel();
 
     expect(cancelAnimation).toHaveBeenCalledTimes(started.length);

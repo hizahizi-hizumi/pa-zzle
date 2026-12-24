@@ -3,7 +3,7 @@ import { getCellCenter } from "@/games/pearl-loop/ui/board/board-geometry";
 import { getThreadPath } from "@/games/pearl-loop/ui/board/thread-path";
 
 /** 輪を、真珠から次の真珠までの線に分ける。`loopCells` は、輪をたどった順のマス。 */
-export function listLinesBetweenPearls(
+function listLinesBetweenPearls(
   { pearls }: PearlLoopBoard,
   loopCells: readonly number[],
 ): number[][] {
@@ -40,3 +40,5 @@ export function getConstellationPath(
     )
     .join("");
 }
+
+export const _private = { listLinesBetweenPearls };

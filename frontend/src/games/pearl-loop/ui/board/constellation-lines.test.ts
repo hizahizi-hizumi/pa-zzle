@@ -1,8 +1,10 @@
 import { parsePearlLoopBoard } from "@/games/pearl-loop/puzzle/board";
 import {
+  _private,
   getConstellationPath,
-  listLinesBetweenPearls,
 } from "@/games/pearl-loop/ui/board/constellation-lines";
+
+const { listLinesBetweenPearls } = _private;
 
 /** 3列2行の輪。マスの番号は左上から 0〜5。 */
 const loopCells = [0, 1, 2, 5, 4, 3];

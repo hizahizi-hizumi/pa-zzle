@@ -5,13 +5,13 @@ import type { PearlLoopEdgeStates } from "@/games/pearl-loop/puzzle/edge-state";
 import { getPearlLoopEdgeCells } from "@/games/pearl-loop/puzzle/grid";
 import { listPearlLoopThreadDirections } from "@/games/pearl-loop/puzzle/loop";
 import {
-  BOARD_MARGIN,
   type BoardPoint,
   getCellCenter,
+  toBoardPoint,
 } from "@/games/pearl-loop/ui/board/board-geometry";
-import type { LastDrawnLink } from "@/games/pearl-loop/ui/board/constellation-clear";
 import {
   getGrowingPath,
+  type LastDrawnLink,
   orderDrawnCells,
   type ThreadGrowth,
 } from "@/games/pearl-loop/ui/board/thread-growth";
@@ -24,6 +24,9 @@ import { prefersReducedMotion } from "@/lib/motion";
 /** 糸の先が、着くマスとの差をこの時間ごとに約 1/3 へ縮める。1本なら約 150ms で着く。 */
 const CHASE_MS = 38;
 const ARRIVED_GAP = 0.02;
+
+/** 盤面の押せる範囲の要素と、その上の指の、画面での位置。 */
+type Pointer = { input: Element; clientX: number; clientY: number };
 
 type GrowthMotion = { growth: ThreadGrowth; frameAt: number };
 
@@ -38,7 +41,7 @@ export function useThreadGrowth(
   trails: readonly ThreadTrail[],
   settled: boolean,
 ): RefObject<LastDrawnLink | null> {
-  const pointerRef = useRef<{ x: number; y: number } | null>(null);
+  const pointerRef = useRef<Pointer | null>(null);
   const shownRef = useRef({ board, edgeStates });
   const trailsRef = useRef(trails);
   const motionRef = useRef<GrowthMotion | null>(null);
@@ -57,7 +60,7 @@ export function useThreadGrowth(
         figureRef.current?.parentElement === input.parentElement;
       if (event.type === "pointerdown" || onBoard) {
         pointerRef.current = onBoard
-          ? { x: event.clientX, y: event.clientY }
+          ? { input, clientX: event.clientX, clientY: event.clientY }
           : null;
       }
     }
@@ -127,17 +130,17 @@ export function useThreadGrowth(
 
     /** 指で引いたときは指までの遠さ、ほかのときは、前からある糸につながる端を遠いとみなす。 */
     function createTipMeasure(before: PearlLoopEdgeStates) {
-      const frame = figureRef.current?.getBoundingClientRect();
       const pointer = pointerRef.current;
-      if (pointer === null || !frame?.width) {
+      if (pointer === null) {
         return (cell: number) =>
           listPearlLoopThreadDirections(board, before, cell).length;
       }
-      const unit = frame.width / (board.columns + BOARD_MARGIN * 2);
-      const finger = {
-        x: (pointer.x - frame.left) / unit - BOARD_MARGIN,
-        y: (pointer.y - frame.top) / unit - BOARD_MARGIN,
-      };
+      const finger = toBoardPoint(
+        board,
+        pointer.input.getBoundingClientRect(),
+        pointer.clientX,
+        pointer.clientY,
+      );
       return function measureFromFinger(cell: number) {
         const { x, y } = toPoint(cell);
         return Math.hypot(x - finger.x, y - finger.y);

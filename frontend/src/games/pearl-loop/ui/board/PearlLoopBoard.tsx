@@ -38,12 +38,12 @@ import {
 } from "@/games/pearl-loop/ui/board/finger-trace";
 import { PearlLoopCellReadout } from "@/games/pearl-loop/ui/board/PearlLoopBoard/PearlLoopCellReadout";
 import {
+  type PearlLoopBoardStage,
   PearlLoopFigure,
-  type PearlLoopFigureStage,
 } from "@/games/pearl-loop/ui/board/PearlLoopBoard/PearlLoopFigure";
 import { nightSkyColors } from "@/games/pearl-loop/ui/night-sky-colors";
 
-export type PearlLoopBoardStage = PearlLoopFigureStage;
+export type { PearlLoopBoardStage };
 
 type PearlLoopBoardProps = {
   board: PearlLoopBoardState;

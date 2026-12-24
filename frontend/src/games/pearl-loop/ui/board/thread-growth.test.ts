@@ -38,7 +38,7 @@ describe("orderDrawnCells", () => {
       11,
       [10, 0, 1, 11],
     ],
-    ["辺が無いとき", [], 0, []],
+    ["1本も無い辺", [], 0, []],
   ] as const)(
     "%s を、指に近い端が最後になるように並べること",
     (_, edges, nearest, expected) => {

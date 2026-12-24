@@ -1,5 +1,6 @@
 import type { PearlLoopBoard } from "@/games/pearl-loop/puzzle/board";
 import { getConstellationPath } from "@/games/pearl-loop/ui/board/constellation-lines";
+import type { LastDrawnLink } from "@/games/pearl-loop/ui/board/thread-growth";
 import { MOTION_EASING, playAnimations } from "@/lib/motion";
 
 const FADE_MS = 400;
@@ -22,9 +23,6 @@ const twinkleKeyframes: Keyframe[] = [
   { transform: "scale(1)" },
 ];
 
-/** 最後に引いた1本。`to` が、指の着いたマス。 */
-export type LastDrawnLink = { from: number; to: number };
-
 /** `order` は、またたく順の真珠の番号。 */
 export function getPearlTwinkleStartMs(
   order: number,
@@ -36,7 +34,7 @@ export function getPearlTwinkleStartMs(
 }
 
 /** 最後に引いた所から、引いた向きのまま輪をたどった順の真珠。 */
-export function listTwinklingPearls(
+function listTwinklingPearls(
   { pearls }: PearlLoopBoard,
   loopCells: readonly number[],
   lastDrawn: LastDrawnLink | null,
@@ -143,3 +141,5 @@ export function playConstellationClear(
     cancelAnimationFrame(frame);
   };
 }
+
+export const _private = { listTwinklingPearls };

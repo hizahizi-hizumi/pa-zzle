@@ -39,7 +39,7 @@ import { prefersReducedMotion } from "@/lib/motion";
  * - `finished-loop`: 答えの輪を、マス目を残したまま見せる姿
  * - `constellation`: 演出を終えた姿
  */
-export type PearlLoopFigureStage =
+export type PearlLoopBoardStage =
   | "playing"
   | "clearing"
   | "finished-loop"
@@ -51,7 +51,7 @@ type PearlLoopFigureProps = {
   /** なぞっている途中で、離すと消える糸。 */
   erasingEdges: readonly number[];
   status: PearlLoopBoardStatus;
-  stage: PearlLoopFigureStage;
+  stage: PearlLoopBoardStage;
   /** 押すと変わる境目。 */
   highlightedEdge: number | null;
   focusedCell: number | null;

@@ -4,6 +4,7 @@ import { parsePearlLoopBoard } from "@/games/pearl-loop/puzzle/board";
 import type { PearlLoopEdgeStates } from "@/games/pearl-loop/puzzle/edge-state";
 import { parsePearlLoopThreads } from "@/games/pearl-loop/puzzle/thread-notation";
 import { useThreadGrowth } from "@/games/pearl-loop/ui/board/PearlLoopBoard/use-thread-growth";
+import type { LastDrawnLink } from "@/games/pearl-loop/ui/board/thread-growth";
 import { listThreadTrails } from "@/games/pearl-loop/ui/board/thread-path";
 
 const board = parsePearlLoopBoard(["....", ".W..", "...."]);
@@ -17,15 +18,37 @@ type Shown = { edgeStates: PearlLoopEdgeStates; settled: boolean };
 describe("useThreadGrowth", () => {
   let frames: FrameRequestCallback[];
   let line: Element;
+  let ownInput: HTMLElement;
+  let otherInput: HTMLElement;
+  let drawNextEdge: (shown?: Partial<Shown>) => LastDrawnLink | null;
 
-  function drawNextEdge(settled: boolean, pressBefore?: () => void) {
+  /** 盤面の絵と押せる範囲を、本番と同じく1つの親に並べる。 */
+  function createBoardElement(figure?: Element): HTMLElement {
+    const input = document.createElement("div");
+    input.setAttribute("data-board-input", "");
+    const boardElement = document.createElement("div");
+    boardElement.append(...(figure ? [figure] : []), input);
+    document.body.append(boardElement);
+    return input;
+  }
+
+  beforeEach(() => {
+    frames = [];
+    vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) =>
+      frames.push(callback),
+    );
+    vi.stubGlobal("cancelAnimationFrame", vi.fn());
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue(
+      new DOMRect(0, 0, 412, 312),
+    );
     const figure = document.createElementNS(
       "http://www.w3.org/2000/svg",
       "svg",
     );
     figure.innerHTML = `<g data-thread="4 5 6"><path data-line="" d="${FULL_PATH}" /></g>`;
-    document.createElement("div").append(figure);
     line = figure.querySelector("[data-line]") as Element;
+    ownInput = createBoardElement(figure);
+    otherInput = createBoardElement();
     const { result, rerender } = renderHook(
       ({ edgeStates, settled }: Shown) =>
         useThreadGrowth(
@@ -37,26 +60,21 @@ describe("useThreadGrowth", () => {
         ),
       { initialProps: { edgeStates: before, settled: false } },
     );
-    pressBefore?.();
-    rerender({ edgeStates: after, settled });
-    return result.current.current;
-  }
-
-  beforeEach(() => {
-    frames = [];
-    vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) =>
-      frames.push(callback),
-    );
-    vi.stubGlobal("cancelAnimationFrame", vi.fn());
+    drawNextEdge = function draw(shown) {
+      rerender({ edgeStates: after, settled: false, ...shown });
+      return result.current.current;
+    };
   });
 
   afterEach(() => {
     cleanup();
+    document.body.replaceChildren();
+    vi.restoreAllMocks();
     vi.unstubAllGlobals();
   });
 
   test("引いた1本を、前からある糸の先から伸ばし、描き終えた姿で終えること", () => {
-    const lastDrawn = drawNextEdge(false);
+    const lastDrawn = drawNextEdge();
     const started = line.getAttribute("d");
     frames.pop()?.(performance.now() + 1_000);
 
@@ -66,32 +84,26 @@ describe("useThreadGrowth", () => {
   });
 
   test("演出を終えた姿では、伸ばさないこと", () => {
-    drawNextEdge(true);
+    drawNextEdge({ settled: true });
 
     expect(line.getAttribute("d")).toBe(FULL_PATH);
   });
 
-  describe("ほかの盤面を押した後の場合", () => {
-    let otherInput: HTMLElement;
+  describe("前からある糸の先の近くを押した場合", () => {
+    const nearThreadEnd = { clientX: 156, clientY: 156 };
 
-    beforeEach(() => {
-      vi.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue(
-        new DOMRect(0, 0, 412, 312),
-      );
-      otherInput = document.createElement("div");
-      otherInput.setAttribute("data-board-input", "");
-      document.body.append(otherInput);
+    test("自分の盤面を押した指に近い端を、最後に着いたマスとすること", () => {
+      fireEvent.pointerDown(ownInput, nearThreadEnd);
+
+      const lastDrawn = drawNextEdge();
+
+      expect(lastDrawn).toEqual({ from: 6, to: 5 });
     });
 
-    afterEach(() => {
-      otherInput.remove();
-      vi.restoreAllMocks();
-    });
+    test("ほかの盤面を押した指の位置は使わず、前からある糸の先から伸ばすこと", () => {
+      fireEvent.pointerDown(otherInput, nearThreadEnd);
 
-    test("その指の位置を使わず、前からある糸の先から伸ばすこと", () => {
-      const lastDrawn = drawNextEdge(false, () =>
-        fireEvent.pointerDown(otherInput, { clientX: 0, clientY: 150 }),
-      );
+      const lastDrawn = drawNextEdge();
 
       expect(lastDrawn).toEqual({ from: 5, to: 6 });
     });
