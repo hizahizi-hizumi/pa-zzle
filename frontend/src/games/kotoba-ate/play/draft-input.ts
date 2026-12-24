@@ -1,5 +1,5 @@
 import {
-  getReplaceableRejectionReason,
+  isRepeatedDraftRejection,
   type KotobaAteOperation,
   type KotobaAtePlayState,
   type KotobaAteRejectionReason,
@@ -10,10 +10,9 @@ import {
   type KotobaAteKanaSource,
 } from "@/games/kotoba-ate/puzzle/draft";
 import {
-  listKotobaAteKnownKana,
+  listKotobaAteCarriedKana,
   listKotobaAteMarkedWords,
 } from "@/games/kotoba-ate/puzzle/rules";
-import type { KotobaAteAcceptedWords } from "@/games/kotoba-ate/puzzle/word";
 import {
   canInputKotobaAteSession,
   changeKotobaAteSessionKanaForm,
@@ -33,12 +32,8 @@ export type KotobaAteDraftInputState = Pick<
   | "progress"
   | "operation"
   | "latestSubmissionId"
-  | "waitingSubmittedAt"
   | "repliedSubmittedAt"
 >;
-
-/** 辞書が無くても分かる断りだけを確かめるときの、どの言葉も受け付ける辞書。 */
-export const everyWord: KotobaAteAcceptedWords = { has: () => true };
 
 function editDraft<State extends KotobaAteDraftInputState>(
   current: State,
@@ -47,7 +42,7 @@ function editDraft<State extends KotobaAteDraftInputState>(
 ): State {
   return session === current.session
     ? current
-    : { ...current, session, operation, waitingSubmittedAt: null };
+    : { ...current, session, operation };
 }
 
 export function rejectKotobaAteDraftInput<
@@ -56,25 +51,22 @@ export function rejectKotobaAteDraftInput<
   const { operation } = current;
   return {
     ...current,
-    waitingSubmittedAt: null,
     operation: {
       id,
       type: "rejected",
       reason,
       changesNotice:
-        current.waitingSubmittedAt !== null ||
-        operation?.type !== "rejected" ||
-        operation.reason !== reason,
+        operation?.type !== "rejected" || operation.reason !== reason,
     },
   };
 }
 
-// 使えないと分かった言葉は、消さなくても次の言葉を打ち始められるようにする。直す場所を選んだ後は、その場所だけを直せるようにする。
+// もう入れた並びは、消さなくても次の言葉を打ち始められるようにする。直す場所を選んだ後は、その場所だけを直せるようにする。
 export function canReplaceKotobaAteDraft(
   state: Pick<KotobaAteDraftInputState, "operation" | "session">,
 ): boolean {
   return (
-    getReplaceableRejectionReason(state) !== null &&
+    isRepeatedDraftRejection(state.operation) &&
     state.session.puzzleState.draft.selection === null
   );
 }
@@ -88,19 +80,14 @@ function clearReplaceableDraft<State extends KotobaAteDraftInputState>(
 }
 
 function hasRoom({ problem, puzzleState }: KotobaAteSession): boolean {
-  const knownKana = listKotobaAteKnownKana(
-    listKotobaAteMarkedWords(problem, puzzleState),
-  );
+  const knownKana = listKotobaAteCarriedKana(problem, puzzleState);
   return countKotobaAteDraftRoom(puzzleState.draft, knownKana) > 0;
 }
 
 export function makeRoomForKotobaAteKana<
   State extends KotobaAteDraftInputState,
 >(current: State, operationId: number): State {
-  if (
-    current.waitingSubmittedAt !== null ||
-    !canInputKotobaAteSession(current.session)
-  ) {
+  if (!canInputKotobaAteSession(current.session)) {
     return current;
   }
   const prepared = clearReplaceableDraft(current);
@@ -111,15 +98,9 @@ export function makeRoomForKotobaAteKana<
 
 export function submitKotobaAteDraftInput<
   State extends KotobaAteDraftInputState,
->(
-  current: State,
-  acceptedWords: KotobaAteAcceptedWords,
-  submittedAt: number,
-  operationId: number,
-): State {
+>(current: State, submittedAt: number, operationId: number): State {
   const { session, rejection } = submitKotobaAteSessionDraft(
     current.session,
-    acceptedWords,
     submittedAt,
   );
   if (rejection !== null) {
@@ -132,7 +113,6 @@ export function submitKotobaAteDraftInput<
   return {
     ...current,
     session,
-    waitingSubmittedAt: null,
     repliedSubmittedAt: submittedAt,
     latestSubmissionId: operationId,
     operation: {
@@ -158,23 +138,6 @@ export function completeKotobaAteReply<State extends KotobaAteDraftInputState>(
           current.session.status,
         ),
       };
-}
-
-// 文字が足りない言葉や入れ直しは辞書が無くても分かるので、辞書を待たずに返す。
-export function waitForKotobaAteDictionary<
-  State extends KotobaAteDraftInputState,
->(current: State, submittedAt: number, operationId: number): State {
-  if (!canInputKotobaAteSession(current.session)) {
-    return current;
-  }
-  const { rejection } = submitKotobaAteSessionDraft(
-    current.session,
-    everyWord,
-    submittedAt,
-  );
-  return rejection === null
-    ? { ...current, operation: null, waitingSubmittedAt: submittedAt }
-    : submitKotobaAteDraftInput(current, everyWord, submittedAt, operationId);
 }
 
 export function placeKotobaAteDraftInputKana<
@@ -209,7 +172,7 @@ export function placeKotobaAteDraftInputKana<
     type: "typed",
     passedIndexes,
   });
-  return overflows && placed.waitingSubmittedAt === null
+  return overflows
     ? rejectKotobaAteDraftInput(placed, "full", operationId)
     : placed;
 }
@@ -223,9 +186,15 @@ export function eraseKotobaAteDraftInputKana<
 export function changeKotobaAteDraftInputKanaForm<
   State extends KotobaAteDraftInputState,
 >(current: State, operationId: number): State {
-  return editDraft(current, changeKotobaAteSessionKanaForm(current.session), {
+  const session = changeKotobaAteSessionKanaForm(current.session);
+  const passedIndex = findNewlyPassedKotobaAteIndex(
+    current.session.puzzleState.draft,
+    session.puzzleState.draft,
+  );
+  return editDraft(current, session, {
     id: operationId,
     type: "changed",
+    passedIndexes: passedIndex === null ? [] : [passedIndex],
   });
 }
 

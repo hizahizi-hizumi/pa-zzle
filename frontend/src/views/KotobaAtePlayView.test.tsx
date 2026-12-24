@@ -20,10 +20,6 @@ vi.mock("@/lib/internal-diagnostics", () => ({
   buildRevision: null,
 }));
 
-vi.mock("@/games/kotoba-ate/problem/accepted-words-loader", () => ({
-  loadKotobaAteAcceptedWords: async () => ({ has: () => true }),
-}));
-
 const [problemId] = kotobaAteCatalogEntry.listPoolProblemIds("1");
 
 function readSelectedRow(): string | null {

@@ -5,19 +5,18 @@ import {
   submitKotobaAteDraft,
 } from "@/games/kotoba-ate/puzzle/transitions";
 
-const words = { opener: "にんめい", answer: "きんにく" };
-const openerKnownIndex = 1;
+const words = { answer: "きんにく", openedIndex: 1 };
 
-const firstKanaPlaced = { guesses: [], draft: createKotobaAteDraft("き") };
+const firstKanaPlaced = { guesses: [], draft: createKotobaAteDraft(4, "き") };
 
 describe("placeKotobaAteKana", () => {
-  const full = { guesses: [], draft: createKotobaAteDraft("かみなり") };
+  const full = { guesses: [], draft: createKotobaAteDraft(4, "かみなり") };
 
-  test("入れた言葉で場所まで分かった文字を飛ばして入れること", () => {
+  test("始めから開いている文字を飛ばして入れること", () => {
     const state = placeKotobaAteKana(words, firstKanaPlaced, "に", "key");
 
     expect(state.draft.placed).toEqual(["き", null, "に", null]);
-    expect(state.draft.placedOrder).not.toContain(openerKnownIndex);
+    expect(state.draft.placedOrder).not.toContain(words.openedIndex);
   });
 
   test("入る場所が無ければ、状態を変えないこと", () => {
@@ -40,7 +39,7 @@ describe("submitKotobaAteDraft", () => {
 
     expect(state).toEqual({
       guesses: ["きんかい"],
-      draft: createKotobaAteDraft(),
+      draft: createKotobaAteDraft(4),
     });
   });
 
@@ -54,7 +53,7 @@ describe("submitKotobaAteDraft", () => {
 describe("clearKotobaAteDraft", () => {
   const before = {
     guesses: ["きんかい"],
-    draft: createKotobaAteDraft("さし"),
+    draft: createKotobaAteDraft(4, "さし"),
   };
 
   test("入れた言葉を残し、入力中の文字をすべて消すこと", () => {
@@ -62,7 +61,7 @@ describe("clearKotobaAteDraft", () => {
 
     expect(state).toEqual({
       guesses: ["きんかい"],
-      draft: createKotobaAteDraft(),
+      draft: createKotobaAteDraft(4),
     });
   });
 });

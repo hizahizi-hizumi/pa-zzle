@@ -3,7 +3,6 @@ import {
   createKotobaAteDraft,
   type KotobaAteDraft,
 } from "@/games/kotoba-ate/puzzle/draft";
-import { KOTOBA_ATE_WORD_LENGTH } from "@/games/kotoba-ate/puzzle/word";
 import { useKotobaAteInput } from "@/games/kotoba-ate/ui/keyboard/use-kotoba-ate-input";
 
 const onPlaceKana = vi.fn();
@@ -31,7 +30,7 @@ function renderInput({
 } = {}) {
   return renderHook(() =>
     useKotobaAteInput({
-      draft: typeof draft === "string" ? createKotobaAteDraft(draft) : draft,
+      draft: typeof draft === "string" ? createKotobaAteDraft(4, draft) : draft,
       knownKana,
       draftReplaceable,
       replying,
@@ -110,7 +109,7 @@ describe("useKotobaAteInput", () => {
 
   describe("文字がそろっている場合", () => {
     beforeEach(() => {
-      input = renderInput({ draft: "か".repeat(KOTOBA_ATE_WORD_LENGTH) });
+      input = renderInput({ draft: "か".repeat(4) });
     });
 
     test("打った英字を残さず、入りきらないことを知らせること", () => {
@@ -162,7 +161,7 @@ describe("useKotobaAteInput", () => {
     beforeEach(() => {
       input = renderInput({
         draft: {
-          ...createKotobaAteDraft(),
+          ...createKotobaAteDraft(4),
           passedIndexes: [0],
         },
         knownKana: ["か", "ん", null, null],
@@ -180,7 +179,7 @@ describe("useKotobaAteInput", () => {
   describe("使えない言葉が残っている場合", () => {
     beforeEach(() => {
       input = renderInput({
-        draft: "か".repeat(KOTOBA_ATE_WORD_LENGTH),
+        draft: "か".repeat(4),
         draftReplaceable: true,
       });
     });
@@ -196,7 +195,7 @@ describe("useKotobaAteInput", () => {
   describe("使えない言葉が残っていて、ローマ字にならない字を打った場合", () => {
     beforeEach(() => {
       input = renderInput({
-        draft: "か".repeat(KOTOBA_ATE_WORD_LENGTH),
+        draft: "か".repeat(4),
         draftReplaceable: true,
       });
     });
@@ -242,7 +241,7 @@ describe("useKotobaAteInput", () => {
     ["4文字目が k のまま", ["k"], false],
   ])("%sの言葉を、決定できるかで見分けること", (_, keys, expected) => {
     const result = renderInput({
-      draft: "か".repeat(KOTOBA_ATE_WORD_LENGTH - 1),
+      draft: "か".repeat(4 - 1),
     });
     pressKeys(keys);
 

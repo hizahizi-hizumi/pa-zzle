@@ -1,8 +1,8 @@
 import {
+  getKotobaAteKanaForms,
   getNextKotobaAteKanaForm,
   type KotobaAteKana,
 } from "@/games/kotoba-ate/puzzle/kana";
-import { KOTOBA_ATE_WORD_LENGTH } from "@/games/kotoba-ate/puzzle/word";
 
 /** 言葉の中の場所ごとの文字。文字の無い場所は `null`。 */
 export type KotobaAteSlots = readonly (KotobaAteKana | null)[];
@@ -23,19 +23,31 @@ export type KotobaAteDraft = {
   selection: KotobaAteSlotSelection | null;
   /** 最後に文字を置いてから、場所まで分かった文字を同じ文字で打って、置かずに通り過ぎた場所。 */
   passedIndexes: readonly number[];
+  /** 最後の操作で入れた文字と、入れる前の言葉。形を変えると、この言葉へ次の形を入れ直す。 */
+  lastInput: KotobaAteLastInput | null;
 };
 
-export const kotobaAteSlotIndexes: readonly number[] = Array.from(
-  { length: KOTOBA_ATE_WORD_LENGTH },
-  (_, index) => index,
-);
+type KotobaAteLastInput = {
+  kana: KotobaAteKana;
+  source: KotobaAteKanaSource;
+  before: KotobaAteDraft;
+};
 
-export function createKotobaAteDraft(word = ""): KotobaAteDraft {
+export function listKotobaAteSlotIndexes(wordLength: number): number[] {
+  return Array.from({ length: wordLength }, (_, index) => index);
+}
+
+export function createKotobaAteDraft(
+  wordLength: number,
+  word = "",
+): KotobaAteDraft {
+  const slotIndexes = listKotobaAteSlotIndexes(wordLength);
   return {
-    placed: kotobaAteSlotIndexes.map((index) => word[index] ?? null),
-    placedOrder: kotobaAteSlotIndexes.slice(0, word.length),
+    placed: slotIndexes.map((index) => word[index] ?? null),
+    placedOrder: slotIndexes.slice(0, word.length),
     selection: null,
     passedIndexes: [],
+    lastInput: null,
   };
 }
 
@@ -52,11 +64,9 @@ export function findKotobaAteDraftCursor(
     return draft.selection.index;
   }
   const start = getIndexAfterLastPlaced(draft);
+  const slotIndexes = listKotobaAteSlotIndexes(draft.placed.length);
   return (
-    [
-      ...kotobaAteSlotIndexes.slice(start),
-      ...kotobaAteSlotIndexes.slice(0, start),
-    ].find(
+    [...slotIndexes.slice(start), ...slotIndexes.slice(0, start)].find(
       (index) => knownKana[index] === null && draft.placed[index] === null,
     ) ?? null
   );
@@ -64,26 +74,20 @@ export function findKotobaAteDraftCursor(
 
 /**
  * 最後に置いた場所から次の場所までに飛び越えた、まだ通り過ぎていない、場所まで分かった文字の場所。
- * 何も置いていない間は、言葉を頭から打つローマ字だけが、始めに並ぶ文字を通り過ぎる。
  */
 function listPassableIndexes(
   draft: KotobaAteDraft,
   knownKana: KotobaAteSlots,
   source: KotobaAteKanaSource,
 ): number[] {
-  if (
-    source === "unlocatedKana" ||
-    draft.selection !== null ||
-    (source === "key" && draft.placedOrder.length === 0)
-  ) {
+  if (source === "unlocatedKana" || draft.selection !== null) {
     return [];
   }
   const start = getIndexAfterLastPlaced(draft);
   const cursor = findKotobaAteDraftCursor(draft, knownKana);
   // 次の場所が前へ回り込むときも、言葉の終わりまでの文字は続けて打てる。
-  const end =
-    cursor === null || cursor < start ? KOTOBA_ATE_WORD_LENGTH : cursor;
-  return kotobaAteSlotIndexes
+  const end = cursor === null || cursor < start ? draft.placed.length : cursor;
+  return listKotobaAteSlotIndexes(draft.placed.length)
     .slice(start, end)
     .filter(
       (index) =>
@@ -119,9 +123,7 @@ export function readKotobaAteDraftSlots(
   { placed }: KotobaAteDraft,
   knownKana: KotobaAteSlots,
 ): KotobaAteSlots {
-  return kotobaAteSlotIndexes.map(
-    (index) => placed[index] ?? knownKana[index] ?? null,
-  );
+  return placed.map((kana, index) => kana ?? knownKana[index] ?? null);
 }
 
 function replacePlaced(
@@ -150,6 +152,7 @@ function placeAtCursor(
         ],
         selection: null,
         passedIndexes: [],
+        lastInput: null,
       };
 }
 
@@ -167,12 +170,11 @@ function placeWithPassedKana(
     }
     current = next;
   }
-  const placed = placeKanaInKotobaAteDraft(current, kana, knownKana, "romaji");
+  const placed = passOrPlaceKana(current, kana, knownKana, "romaji");
   return placed === current ? null : placed;
 }
 
-/** 入る場所が無ければ、同じ `draft` を返す。 */
-export function placeKanaInKotobaAteDraft(
+function passOrPlaceKana(
   draft: KotobaAteDraft,
   kana: KotobaAteKana,
   knownKana: KotobaAteSlots,
@@ -197,7 +199,41 @@ export function placeKanaInKotobaAteDraft(
   );
 }
 
-/** `before` に文字を1つ入れて、置かずに通り過ぎた場所。通り過ぎていなければ `null`。 */
+/** キーで打つ文字が、形を変えれば、次に通り過ぎる文字と同じになるか。 */
+function becomesPassableByForm(
+  draft: KotobaAteDraft,
+  kana: KotobaAteKana,
+  knownKana: KotobaAteSlots,
+  source: KotobaAteKanaSource,
+): boolean {
+  const [passableIndex] = listPassableIndexes(draft, knownKana, source);
+  const passableKana =
+    passableIndex === undefined ? null : knownKana[passableIndex];
+  return (
+    source === "key" &&
+    passableKana != null &&
+    getKotobaAteKanaForms(kana).includes(passableKana)
+  );
+}
+
+/** 入る場所が無ければ、同じ `draft` を返す。形を変えて通り過ぎられる文字なら、置かずに続きを待つ。 */
+export function placeKanaInKotobaAteDraft(
+  draft: KotobaAteDraft,
+  kana: KotobaAteKana,
+  knownKana: KotobaAteSlots,
+  source: KotobaAteKanaSource,
+): KotobaAteDraft {
+  const placed = passOrPlaceKana(draft, kana, knownKana, source);
+  return placed === draft &&
+    !becomesPassableByForm(draft, kana, knownKana, source)
+    ? draft
+    : {
+        ...placed,
+        lastInput: { kana, source, before: { ...draft, lastInput: null } },
+      };
+}
+
+/** `before` から文字を1つ入れるか形を変えて、置かずに通り過ぎた場所。通り過ぎていなければ `null`。 */
 export function findNewlyPassedKotobaAteIndex(
   before: KotobaAteDraft,
   after: KotobaAteDraft,
@@ -232,18 +268,19 @@ export function eraseKanaInKotobaAteDraft(
   if (erasedIndex === null) {
     return draft.passedIndexes.length === 0
       ? draft
-      : { ...draft, passedIndexes: [] };
+      : { ...draft, passedIndexes: [], lastInput: null };
   }
   const placedOrder = draft.placedOrder.filter(
     (index) => index !== erasedIndex,
   );
   return placedOrder.length === 0
-    ? createKotobaAteDraft()
+    ? createKotobaAteDraft(draft.placed.length)
     : {
         placed: replacePlaced(draft, erasedIndex, null),
         placedOrder,
         selection: { index: erasedIndex, origin: "erased" },
         passedIndexes: [],
+        lastInput: null,
       };
 }
 
@@ -251,20 +288,34 @@ export function eraseKanaInKotobaAteDraft(
 export function getChangeableKotobaAteKana(
   draft: KotobaAteDraft,
 ): KotobaAteKana | null {
+  if (draft.lastInput !== null) {
+    return draft.lastInput.kana;
+  }
   const index = findKotobaAteEditableIndex(draft);
   return index === null ? null : (draft.placed[index] ?? null);
 }
 
+/** 入れた直後の文字は、初めからその形で入れたのと同じ言葉にする。 */
 export function changeKanaFormInKotobaAteDraft(
   draft: KotobaAteDraft,
+  knownKana: KotobaAteSlots,
 ): KotobaAteDraft {
-  const index = findKotobaAteEditableIndex(draft);
   const kana = getChangeableKotobaAteKana(draft);
-  if (index === null || kana === null) {
+  if (kana === null) {
     return draft;
   }
   const next = getNextKotobaAteKanaForm(kana);
-  return next === kana
+  if (next === kana) {
+    return draft;
+  }
+  const { lastInput } = draft;
+  if (lastInput !== null) {
+    const { before, source } = lastInput;
+    const changed = placeKanaInKotobaAteDraft(before, next, knownKana, source);
+    return changed === before ? draft : changed;
+  }
+  const index = findKotobaAteEditableIndex(draft);
+  return index === null
     ? draft
     : { ...draft, placed: replacePlaced(draft, index, next) };
 }
@@ -282,5 +333,6 @@ export function chooseKotobaAteDraftSlot(
         ? null
         : { index, origin: "chosen" },
     passedIndexes: [],
+    lastInput: null,
   };
 }

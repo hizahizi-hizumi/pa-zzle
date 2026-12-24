@@ -7,35 +7,22 @@ import {
   type KotobaAteProblemIdentity,
 } from "@/games/kotoba-ate/problem/problem";
 import problemPoolJson from "@/games/kotoba-ate/problem/problem-pool.json";
-import { markKotobaAteWord } from "@/games/kotoba-ate/puzzle/rules";
-import type { KotobaAteWord } from "@/games/kotoba-ate/puzzle/word";
-import {
-  createCountFeatureValue,
-  type ProblemFeatureAxis,
-} from "@/games/problem-feature";
+import type { KotobaAteKana } from "@/games/kotoba-ate/puzzle/kana";
 import { createProblemPoolIndex, type ProblemId } from "@/games/problem-id";
 
 export type KotobaAteProblemPoolEntry = KotobaAteProblem & {
   answerSpelling: string;
-  /** 最初の1語の印に合う、答えの一覧の言葉の数。 */
-  candidateCount: number;
-  /** 印に合う言葉のうち、答えと同じ1か所だけが違う言葉の数。 */
-  lookalikeCount: number;
-  targetGuessCount: number;
 };
 
 export type KotobaAtePooledProblem = KotobaAteIdentifiedProblem & {
   answerSpelling: string;
-  targetGuessCount: number;
 };
 
 type EncodedPoolEntry = readonly [
-  opener: string,
   answer: string,
   answerSpelling: string,
-  candidateCount: number,
-  lookalikeCount: number,
-  targetGuessCount: number,
+  /** 開けて見せる文字の場所。左から1で始まる。 */
+  openedPosition: number,
 ];
 
 export type KotobaAteProblemPool = {
@@ -44,42 +31,21 @@ export type KotobaAteProblemPool = {
 };
 
 export function encodeKotobaAtePoolEntry({
-  opener,
   answer,
   answerSpelling,
-  candidateCount,
-  lookalikeCount,
-  targetGuessCount,
+  openedIndex,
 }: KotobaAteProblemPoolEntry): EncodedPoolEntry {
-  return [
-    opener,
-    answer,
-    answerSpelling,
-    candidateCount,
-    lookalikeCount,
-    targetGuessCount,
-  ];
+  return [answer, answerSpelling, openedIndex + 1];
 }
 
 function decodePoolEntry([
-  opener,
   answer,
   answerSpelling,
-  candidateCount,
-  lookalikeCount,
-  targetGuessCount,
+  openedPosition,
 ]: EncodedPoolEntry): KotobaAteProblemPoolEntry {
-  return {
-    opener,
-    answer,
-    answerSpelling,
-    candidateCount,
-    lookalikeCount,
-    targetGuessCount,
-  };
+  return { answer, answerSpelling, openedIndex: openedPosition - 1 };
 }
 
-/** 生成時にレベルと、回数以内に当て切れることを確かめた問題集（`generate:kotoba-ate-pool`）。 */
 const { levels } = problemPoolJson as unknown as KotobaAteProblemPool;
 
 const problemPool: Readonly<
@@ -93,17 +59,15 @@ const problemPool: Readonly<
 };
 
 export function toKotobaAtePooledProblem({
-  opener,
   answer,
+  openedIndex,
   answerSpelling,
-  targetGuessCount,
 }: KotobaAteProblemPoolEntry): KotobaAtePooledProblem {
-  const problem = { opener, answer };
+  const problem = { answer, openedIndex };
   return {
     problem,
     identity: createKotobaAteProblemIdentity(problem),
     answerSpelling,
-    targetGuessCount,
   };
 }
 
@@ -143,45 +107,19 @@ export function listKotobaAtePoolProblemIds(
 }
 
 export type KotobaAteProblemFeatures = {
-  opener: KotobaAteWord;
-  includedKanaCount: number;
-  exactKanaCount: number;
+  openedIndex: number;
+  openedKana: KotobaAteKana;
 };
-
-export function measureKotobaAteProblemFeatures({
-  opener,
-  answer,
-}: KotobaAteProblem): KotobaAteProblemFeatures {
-  const marks = markKotobaAteWord(opener, answer);
-  return {
-    opener,
-    includedKanaCount: marks.filter((mark) => mark !== "absent").length,
-    exactKanaCount: marks.filter((mark) => mark === "exact").length,
-  };
-}
 
 export function findKotobaAtePoolProblemFeatures(
   difficulty: KotobaAteDifficulty,
   problemId: string,
 ): KotobaAteProblemFeatures | null {
   const entry = findKotobaAtePoolEntryByProblemId(difficulty, problemId);
-  return entry ? measureKotobaAteProblemFeatures(entry) : null;
+  return entry
+    ? {
+        openedIndex: entry.openedIndex,
+        openedKana: entry.answer[entry.openedIndex]!,
+      }
+    : null;
 }
-
-export const kotobaAteProblemFeatureAxes = [
-  {
-    id: "included-kana-count",
-    getValue({ includedKanaCount }) {
-      return createCountFeatureValue(includedKanaCount);
-    },
-  },
-  {
-    id: "exact-kana-count",
-    getValue({ exactKanaCount }) {
-      return createCountFeatureValue(exactKanaCount);
-    },
-  },
-] as const satisfies readonly ProblemFeatureAxis<KotobaAteProblemFeatures>[];
-
-export type KotobaAteProblemFeatureAxisId =
-  (typeof kotobaAteProblemFeatureAxes)[number]["id"];

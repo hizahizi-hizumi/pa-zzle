@@ -3,7 +3,6 @@ import {
   findKotobaAtePendingRomajiIndex,
   type KotobaAteDraft,
   type KotobaAteSlots,
-  kotobaAteSlotIndexes,
 } from "@/games/kotoba-ate/puzzle/draft";
 import type { KotobaAteKana } from "@/games/kotoba-ate/puzzle/kana";
 import {
@@ -44,10 +43,14 @@ export type KotobaAteWordSlotView = {
 
 function listReplyViews(
   markedWords: readonly KotobaAteMarkedWord[],
+  openedKana: KotobaAteSlots,
   { revealedKanaCount }: KotobaAteWordReveal,
 ): KotobaAteWordSlotView[] {
   const latest = markedWords.at(-1);
-  const knownKana = listKotobaAteKnownKana(markedWords.slice(0, -1));
+  const knownKana = listKotobaAteKnownKana(
+    markedWords.slice(0, -1),
+    openedKana,
+  );
   return Array.from(latest?.word ?? "", (kana, index) => {
     const mark = latest?.marks[index];
     const known = knownKana[index] === kana;
@@ -78,12 +81,14 @@ function getDraftSlotContent(
 }
 
 export function listKotobaAteWordSlotViews({
+  openedKana,
   markedWords,
   reveal,
   draft,
   pendingRomaji,
   acceptsInput,
 }: {
+  openedKana: KotobaAteSlots;
   markedWords: readonly KotobaAteMarkedWord[];
   reveal: KotobaAteWordReveal;
   draft: KotobaAteDraft;
@@ -91,9 +96,9 @@ export function listKotobaAteWordSlotViews({
   acceptsInput: boolean;
 }): KotobaAteWordSlotView[] {
   if (!reveal.settled) {
-    return listReplyViews(markedWords, reveal);
+    return listReplyViews(markedWords, openedKana, reveal);
   }
-  const knownKana = listKotobaAteKnownKana(markedWords);
+  const knownKana = listKotobaAteKnownKana(markedWords, openedKana);
   const nextIndex = acceptsInput
     ? findKotobaAteDraftCursor(draft, knownKana)
     : null;
@@ -101,7 +106,7 @@ export function listKotobaAteWordSlotViews({
     acceptsInput && pendingRomaji !== ""
       ? findKotobaAtePendingRomajiIndex(draft, knownKana)
       : null;
-  return kotobaAteSlotIndexes.map((index) => ({
+  return knownKana.map((_, index) => ({
     content:
       index === pendingIndex
         ? { type: "pending", romaji: pendingRomaji }

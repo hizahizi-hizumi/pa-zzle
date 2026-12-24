@@ -1,15 +1,19 @@
 import { isKotobaAteKana } from "@/games/kotoba-ate/puzzle/kana";
 
-export const KOTOBA_ATE_WORD_LENGTH = 4;
+const kotobaAteWordLengths = [4, 5, 6, 7] as const;
+
+export type KotobaAteWordLength = (typeof kotobaAteWordLengths)[number];
 
 export type KotobaAteWord = string;
 
-export type KotobaAteAcceptedWords = Pick<ReadonlySet<KotobaAteWord>, "has">;
+function isKotobaAteWordLength(value: number): value is KotobaAteWordLength {
+  return kotobaAteWordLengths.some((length) => length === value);
+}
 
 export function isKotobaAteWord(value: unknown): value is KotobaAteWord {
   return (
     typeof value === "string" &&
-    value.length === KOTOBA_ATE_WORD_LENGTH &&
+    isKotobaAteWordLength(value.length) &&
     [...value].every(isKotobaAteKana)
   );
 }

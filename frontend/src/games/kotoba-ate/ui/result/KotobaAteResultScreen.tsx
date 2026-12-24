@@ -10,7 +10,10 @@ import { getDifficultyLabel } from "@/games/difficulty";
 import type { KotobaAteDifficulty } from "@/games/kotoba-ate/difficulty";
 import { KOTOBA_ATE_DISPLAY_NAME } from "@/games/kotoba-ate/display-name";
 import type { KotobaAteResult } from "@/games/kotoba-ate/play/use-kotoba-ate-play";
-import { KOTOBA_ATE_SCORE_MAXIMUMS } from "@/games/kotoba-ate/score";
+import {
+  KOTOBA_ATE_SCORE_MAXIMUMS,
+  KOTOBA_ATE_TARGET_GUESS_COUNT,
+} from "@/games/kotoba-ate/score";
 import { getKotobaAteScoreCriteria } from "@/games/kotoba-ate/ui/result/KotobaAteResultScreen/score-criteria";
 import type { GamePlayResultScreenProps } from "@/games/play";
 
@@ -36,7 +39,7 @@ export function KotobaAteResultScreen({
         createTargetCountMetric({
           label: "入れた回数",
           count: result.guessCount,
-          targetCount: result.targetGuessCount,
+          targetCount: KOTOBA_ATE_TARGET_GUESS_COUNT,
           unit: "回",
         }),
         createElapsedTimeMetric(result),
@@ -44,7 +47,7 @@ export function KotobaAteResultScreen({
       score={result.score.total}
       scoreBreakdown={[
         ...listScoreBreakdownMetrics(result.score, KOTOBA_ATE_SCORE_MAXIMUMS),
-        createCountMetric("目安の回数", result.targetGuessCount, "回"),
+        createCountMetric("目安の回数", KOTOBA_ATE_TARGET_GUESS_COUNT, "回"),
         createSpeedFullScoreMetric(result.speedRule),
       ]}
       scoreCriteria={getKotobaAteScoreCriteria(result)}

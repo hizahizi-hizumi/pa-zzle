@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import type { KotobaAteOperation } from "@/games/kotoba-ate/play/kotoba-ate-play-state";
+import type { KotobaAteSlots } from "@/games/kotoba-ate/puzzle/draft";
 import type { KotobaAteKana } from "@/games/kotoba-ate/puzzle/kana";
 import {
   collectKotobaAteKanaMarks,
@@ -17,6 +18,7 @@ import {
 } from "@/games/kotoba-ate/ui/use-kotoba-ate-sound-effects";
 
 type KotobaAteReplyOptions = {
+  openedKana: KotobaAteSlots;
   markedWords: readonly KotobaAteMarkedWord[];
   submissionId: number | null;
   operation: KotobaAteOperation | null;
@@ -30,12 +32,14 @@ export type KotobaAteReply = KotobaAteWordRevealControl & {
 
 /** 決定した言葉への返事を、1文字ずつ、音と一緒に見せる。 */
 export function useKotobaAteReply({
+  openedKana,
   markedWords,
   submissionId,
   operation,
   onShown,
 }: KotobaAteReplyOptions): KotobaAteReply {
   const { reveal, finishReveal } = useWordReveal({
+    openedKana,
     markedWords,
     submissionId,
     onRevealKana: playRevealedKanaSound,
@@ -48,8 +52,9 @@ export function useKotobaAteReply({
     () =>
       collectKotobaAteKanaMarks(
         listRevealedKotobaAteWords(markedWords, reveal),
+        openedKana,
       ),
-    [markedWords, reveal],
+    [markedWords, reveal, openedKana],
   );
   return { reveal, finishReveal, kanaMarks };
 }

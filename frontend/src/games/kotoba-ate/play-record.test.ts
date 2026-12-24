@@ -8,25 +8,39 @@ import {
   restoreKotobaAteRecordedResult,
 } from "@/games/kotoba-ate/play-record";
 import { createKotobaAteProblemIdentity } from "@/games/kotoba-ate/problem/problem";
-import { KOTOBA_ATE_WORD_LENGTH } from "@/games/kotoba-ate/puzzle/word";
 import { createProblemId } from "@/games/problem-id";
 
-const answer = "か".repeat(KOTOBA_ATE_WORD_LENGTH);
+const answer = "か".repeat(4);
 const problemIdentity = createKotobaAteProblemIdentity({
-  opener: "あ".repeat(KOTOBA_ATE_WORD_LENGTH),
   answer,
+  openedIndex: 0,
 });
-const targetGuessCount = 4;
+const wordLength = answer.length;
 const performance = { elapsedMs: 210_000, guessCount: 5 };
-const result = createKotobaAteResult(performance, targetGuessCount);
+const result = createKotobaAteResult(performance, wordLength);
 const record = createKotobaAtePlayRecord({
   difficulty: "3",
   problemIdentity,
-  targetGuessCount,
+  wordLength,
   startedAt: 1_000,
   completedAt: 211_000,
   result,
 });
+
+const v1Record = {
+  ...record,
+  payloadVersion: 1,
+  payload: {
+    difficulty: "5",
+    problemIdentity: {
+      generatorVersion: "1",
+      seed: "まちなか/かいがん",
+      conditions: {},
+    },
+    targetGuessCount: 5,
+    performance: { elapsedMs: 265_000, guessCount: 6 },
+  },
+};
 
 function withPayload(overrides: Record<string, unknown>) {
   return { ...record, payload: { ...record.payload, ...overrides } };
@@ -39,7 +53,7 @@ describe("createKotobaAtePlayRecord", () => {
     expect(payload).toEqual({
       difficulty: "3",
       problemIdentity,
-      targetGuessCount,
+      wordLength,
       performance,
     });
   });
@@ -60,7 +74,13 @@ describe("isKotobaAtePlayRecord", () => {
     ["ほかのゲームの記録", { ...record, gameId: "nanpure" }, false],
     ["知らない版の記録", { ...record, payloadVersion: 99 }, false],
     ["難易度の無い記録", withPayload({ difficulty: undefined }), false],
-    ["目安の回数の無い記録", withPayload({ targetGuessCount: 0 }), false],
+    ["文字数の無い記録", withPayload({ wordLength: undefined }), false],
+    ["目安の回数を持つ payloadVersion 1 の記録", v1Record, true],
+    [
+      "目安の回数の無い payloadVersion 1 の記録",
+      { ...record, payloadVersion: 1 },
+      false,
+    ],
     [
       "入れた回数が0の記録",
       withPayload({ performance: { ...performance, guessCount: 0 } }),
@@ -86,6 +106,21 @@ describe("getKotobaAtePlayRecordScore", () => {
     const score = getKotobaAtePlayRecordScore(otherGameRecord);
 
     expect(score).toBeNull();
+  });
+});
+
+describe("payloadVersion 1 の記録の場合", () => {
+  test("その問題の目安の回数と4文字の基準時間で評価し、結果は作り直さないこと", () => {
+    const score = getKotobaAtePlayRecordScore(v1Record);
+    const timeDeltaMs = getKotobaAtePlayRecordTimeDelta(v1Record);
+    const restored = restoreKotobaAteRecordedResult(v1Record);
+
+    // 目安の5回を1回、基準時間の255秒を10秒超えている。
+    expect({ score, timeDeltaMs, restored }).toEqual({
+      score: 90,
+      timeDeltaMs: 10_000,
+      restored: null,
+    });
   });
 });
 

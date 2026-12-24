@@ -22,7 +22,6 @@ import {
   placeKotobaAteKana,
   submitKotobaAteDraft,
 } from "@/games/kotoba-ate/puzzle/transitions";
-import type { KotobaAteAcceptedWords } from "@/games/kotoba-ate/puzzle/word";
 import {
   type GameSession,
   getClearedSessionElapsedMs,
@@ -51,7 +50,7 @@ export function createKotobaAteSession(
   return {
     status: "playing",
     problem,
-    puzzleState: createInitialKotobaAteState(),
+    puzzleState: createInitialKotobaAteState(problem.answer.length),
     startedAt,
     clearedAt: null,
     exhaustedAt: null,
@@ -108,7 +107,9 @@ export function clearKotobaAteSessionDraft(
 export function changeKotobaAteSessionKanaForm(
   session: KotobaAteSession,
 ): KotobaAteSession {
-  return editDraft(session, changeKotobaAteKanaForm);
+  return editDraft(session, (state) =>
+    changeKotobaAteKanaForm(session.problem, state),
+  );
 }
 
 export function chooseKotobaAteSessionSlot(
@@ -120,18 +121,13 @@ export function chooseKotobaAteSessionSlot(
 
 export function submitKotobaAteSessionDraft(
   session: KotobaAteSession,
-  acceptedWords: KotobaAteAcceptedWords,
   submittedAt: number,
 ): KotobaAteSubmission {
   if (!canInputKotobaAteSession(session)) {
     return { session, rejection: null };
   }
   const { problem } = session;
-  const rejection = findKotobaAteDraftRejection(
-    problem,
-    session.puzzleState,
-    acceptedWords,
-  );
+  const rejection = findKotobaAteDraftRejection(problem, session.puzzleState);
   if (rejection !== null) {
     return { session, rejection };
   }

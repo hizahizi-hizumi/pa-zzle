@@ -35,7 +35,7 @@ function createPlayRecord(
 ) {
   return createKotobaAtePlayRecord({
     ...completed,
-    targetGuessCount: completed.result.targetGuessCount,
+    wordLength: completed.result.wordLength,
   });
 }
 
@@ -73,13 +73,13 @@ export function PlayableKotobaAte({
     <>
       <KotobaAtePlay
         {...screenProps}
+        openedKana={play.openedKana}
         markedWords={play.markedWords}
         draft={play.draft}
         exhausted={play.exhausted}
         answerSpelling={play.answerSpelling}
         operation={play.operation}
         latestSubmissionId={play.latestSubmissionId}
-        waitingForDictionary={play.waitingForDictionary}
         draftReplaceable={play.draftReplaceable}
         selectedRowKana={play.selectedRowKana}
         onSelectRow={play.selectRow}

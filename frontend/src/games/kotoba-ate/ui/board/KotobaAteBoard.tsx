@@ -9,7 +9,10 @@ import {
   TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE,
 } from "@/components/TutorialSpotlight";
 import type { KotobaAteOperation } from "@/games/kotoba-ate/play/kotoba-ate-play-state";
-import type { KotobaAteDraft } from "@/games/kotoba-ate/puzzle/draft";
+import type {
+  KotobaAteDraft,
+  KotobaAteSlots,
+} from "@/games/kotoba-ate/puzzle/draft";
 import type { KotobaAteKana } from "@/games/kotoba-ate/puzzle/kana";
 import {
   KOTOBA_ATE_GUESS_LIMIT,
@@ -43,6 +46,8 @@ export type KotobaAteBoardFigure = {
 };
 
 type KotobaAteBoardProps = {
+  /** 始めから開いている文字。言葉の長さの分だけ場所を持つ。 */
+  openedKana: KotobaAteSlots;
   markedWords: readonly KotobaAteMarkedWord[];
   reveal: KotobaAteWordReveal;
   draft: KotobaAteDraft;
@@ -66,20 +71,27 @@ const rejectionShakeKeyframes: Keyframe[] = [
   { transform: "translateX(0)" },
 ];
 
-function getBoardStyle(rowCount: number, rowCapacity: number): CSSProperties {
+function getBoardStyle(
+  wordLength: number,
+  rowCount: number,
+  rowCapacity: number,
+): CSSProperties {
   return {
     ...kanaChangeStyle,
     ...getTutorialSpotlightAreaColorStyle("var(--kotoba-ground)"),
-    "--cell": "min(23cqw, 26cqh)",
+    "--word-length": wordLength,
+    "--cleared-size": "min(23cqw, 26cqh)",
+    "--cell": `min(var(--cleared-size), 100cqw / ${wordLength})`,
     "--word-height": "calc(var(--cell) * 1.12)",
     "--status-height": "clamp(1.75rem, 8cqh, 2.125rem)",
     "--unlocated-height": "min(13cqh, 3.75rem)",
-    "--note-height": `min((100cqh - var(--word-height) - var(--status-height) - var(--unlocated-height)) / ${Math.max(rowCount, rowCapacity)}, 2.875rem)`,
+    "--note-height": `min((100cqh - var(--word-height) - var(--status-height) - var(--unlocated-height)) / ${Math.max(rowCount, rowCapacity)}, 2.875rem, var(--cell) * 0.7)`,
   } as CSSProperties;
 }
 
 /** 置いた枠（`container-type: size`）の大きさに合わせて、前の言葉と今の言葉を下から積む。 */
 export function KotobaAteBoard({
+  openedKana,
   markedWords,
   reveal,
   draft,
@@ -113,6 +125,7 @@ export function KotobaAteBoard({
       role="group"
       aria-label="盤面"
       style={getBoardStyle(
+        openedKana.length,
         markedWords.length,
         figure?.rowCapacity ?? PLAY_ROW_CAPACITY,
       )}
@@ -134,6 +147,7 @@ export function KotobaAteBoard({
         kanaViews={listUnlocatedKanaViews(
           listKotobaAteUnlocatedKana(
             listRevealedKotobaAteWords(markedWords, reveal),
+            openedKana,
           ),
           draft.placed,
         )}
@@ -151,6 +165,7 @@ export function KotobaAteBoard({
         <CurrentWord
           ref={wordRef}
           slotViews={listKotobaAteWordSlotViews({
+            openedKana,
             markedWords,
             reveal,
             draft,
@@ -166,7 +181,7 @@ export function KotobaAteBoard({
         />
       )}
       <BoardStatus
-        guessesLeft={KOTOBA_ATE_GUESS_LIMIT - (markedWords.length - 1)}
+        guessesLeft={KOTOBA_ATE_GUESS_LIMIT - markedWords.length}
         notice={notice}
         noticeId={operation?.id ?? null}
         cleared={cleared}

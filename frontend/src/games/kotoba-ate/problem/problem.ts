@@ -9,11 +9,12 @@ import {
 import { isRecordObject } from "@/lib/type-guards";
 
 export type KotobaAteProblem = {
-  opener: KotobaAteWord;
   answer: KotobaAteWord;
+  /** 始めから開けて見せる文字の場所。 */
+  openedIndex: number;
 };
 
-export const KOTOBA_ATE_GENERATOR_VERSION = "1";
+export const KOTOBA_ATE_GENERATOR_VERSION = "2";
 
 const SEED_SEPARATOR = "/";
 
@@ -31,30 +32,33 @@ export type KotobaAteIdentifiedProblem = {
 };
 
 function isKotobaAteProblem({
-  opener,
   answer,
+  openedIndex,
 }: {
-  opener: unknown;
   answer: unknown;
+  openedIndex: number;
 }): boolean {
   return (
-    isKotobaAteWord(opener) && isKotobaAteWord(answer) && opener !== answer
+    isKotobaAteWord(answer) &&
+    Number.isInteger(openedIndex) &&
+    openedIndex >= 0 &&
+    openedIndex < answer.length
   );
 }
 
 export function assertKotobaAteProblem(problem: KotobaAteProblem): void {
   if (!isKotobaAteProblem(problem)) {
-    throw new RangeError("Kotoba-ate problem must have two different words");
+    throw new RangeError("Kotoba-ate problem must open a kana of its answer");
   }
 }
 
 export function createKotobaAteProblemIdentity({
-  opener,
   answer,
+  openedIndex,
 }: KotobaAteProblem): KotobaAteProblemIdentity {
   return {
     generatorVersion: KOTOBA_ATE_GENERATOR_VERSION,
-    seed: `${opener}${SEED_SEPARATOR}${answer}`,
+    seed: `${openedIndex}${SEED_SEPARATOR}${answer}`,
     conditions: {},
   };
 }
@@ -71,8 +75,12 @@ export function isCurrentKotobaAteProblemIdentity(
   ) {
     return false;
   }
-  const [opener, answer, ...rest] = value.seed.split(SEED_SEPARATOR);
-  return rest.length === 0 && isKotobaAteProblem({ opener, answer });
+  const [openedIndex, answer, ...rest] = value.seed.split(SEED_SEPARATOR);
+  return (
+    rest.length === 0 &&
+    openedIndex !== "" &&
+    isKotobaAteProblem({ answer, openedIndex: Number(openedIndex) })
+  );
 }
 
 export function isKotobaAteRecordedProblemIdentity(

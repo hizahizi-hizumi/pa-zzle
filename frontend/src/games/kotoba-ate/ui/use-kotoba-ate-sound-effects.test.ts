@@ -29,7 +29,7 @@ const submitted: KotobaAteOperation = {
 const rejected: KotobaAteOperation = {
   id: 1,
   type: "rejected",
-  reason: "unknown",
+  reason: "repeated",
   changesNotice: true,
 };
 const rejectedAgain: KotobaAteOperation = {
@@ -89,7 +89,11 @@ describe("useKotobaAteSoundEffects", () => {
         { id: 2, type: "typed", passedIndexes: [] },
         "kana-typed-1",
       ],
-      ["文字を変えた", { id: 1, type: "changed" }, "kana-changed"],
+      [
+        "文字を変えた",
+        { id: 1, type: "changed", passedIndexes: [] },
+        "kana-changed",
+      ],
       ["決定を断った", rejected, "rejected"],
       ["同じ理由でまた断った", rejectedAgain, "rejected"],
     ])("%s知らせを受けると、その音を鳴らすこと", (_, operation, expected) => {

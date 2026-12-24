@@ -9,6 +9,8 @@ export type KotobaAteState = {
   draft: KotobaAteDraft;
 };
 
-export function createInitialKotobaAteState(): KotobaAteState {
-  return { guesses: [], draft: createKotobaAteDraft() };
+export function createInitialKotobaAteState(
+  wordLength: number,
+): KotobaAteState {
+  return { guesses: [], draft: createKotobaAteDraft(wordLength) };
 }

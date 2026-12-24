@@ -18,6 +18,8 @@ import {
 import {
   calculateKotobaAtePlayScore,
   calculateKotobaAteTimeDeltaMs,
+  KOTOBA_ATE_TARGET_GUESS_COUNT,
+  type KotobaAtePlayScoreInput,
 } from "@/games/kotoba-ate/score";
 import type { KotobaAteSessionResult } from "@/games/kotoba-ate/session/session";
 import { createProblemId } from "@/games/problem-id";
@@ -28,23 +30,43 @@ import {
 } from "@/lib/type-guards";
 
 const KOTOBA_ATE_GAME_ID = "kotoba-ate";
-const KOTOBA_ATE_PLAY_RECORD_PAYLOAD_VERSION = 1;
+const KOTOBA_ATE_PLAY_RECORD_PAYLOAD_VERSION = 2;
+
+type KotobaAtePlayRecordPayload = {
+  difficulty: KotobaAteDifficulty;
+  problemIdentity: KotobaAteRecordedProblemIdentity;
+  wordLength: number;
+  performance: KotobaAteSessionResult;
+};
+
+/** 答えが4文字だけで、目安の回数が問題ごとに違う版の記録。 */
+type KotobaAtePlayRecordPayloadV1 = Omit<
+  KotobaAtePlayRecordPayload,
+  "wordLength"
+> & { targetGuessCount: number };
+
+const PAYLOAD_V1_WORD_LENGTH = 4;
+
+type KotobaAtePlayRecordV1 = PlayRecord & {
+  gameId: typeof KOTOBA_ATE_GAME_ID;
+  payloadVersion: 1;
+  payload: KotobaAtePlayRecordPayloadV1;
+};
 
 export type KotobaAtePlayRecord = PlayRecord & {
   gameId: typeof KOTOBA_ATE_GAME_ID;
   payloadVersion: typeof KOTOBA_ATE_PLAY_RECORD_PAYLOAD_VERSION;
-  payload: {
-    difficulty: KotobaAteDifficulty;
-    problemIdentity: KotobaAteRecordedProblemIdentity;
-    targetGuessCount: number;
-    performance: KotobaAteSessionResult;
-  };
+  payload: KotobaAtePlayRecordPayload;
 };
+
+type RecognizedKotobaAtePlayRecord =
+  | KotobaAtePlayRecordV1
+  | KotobaAtePlayRecord;
 
 type CreateKotobaAtePlayRecordInput = {
   difficulty: KotobaAteDifficulty;
   problemIdentity: KotobaAteProblemIdentity;
-  targetGuessCount: number;
+  wordLength: number;
   startedAt: number;
   completedAt: number;
   result: KotobaAteSessionResult;
@@ -62,23 +84,48 @@ function isRecordedPerformance(
 
 export function isKotobaAtePlayRecord(
   record: PlayRecord,
-): record is KotobaAtePlayRecord {
-  if (
-    record.gameId !== KOTOBA_ATE_GAME_ID ||
-    record.payloadVersion !== KOTOBA_ATE_PLAY_RECORD_PAYLOAD_VERSION ||
-    !isRecordObject(record.payload)
-  ) {
+): record is RecognizedKotobaAtePlayRecord {
+  if (record.gameId !== KOTOBA_ATE_GAME_ID || !isRecordObject(record.payload)) {
     return false;
   }
-  const { difficulty, problemIdentity, targetGuessCount, performance } =
-    record.payload;
+  const {
+    difficulty,
+    problemIdentity,
+    wordLength,
+    targetGuessCount,
+    performance,
+  } = record.payload;
+  const hasScoreReference =
+    record.payloadVersion === 1
+      ? isPositiveInteger(targetGuessCount)
+      : record.payloadVersion === KOTOBA_ATE_PLAY_RECORD_PAYLOAD_VERSION &&
+        isPositiveInteger(wordLength);
   return (
+    hasScoreReference &&
     typeof difficulty === "string" &&
     parseDifficultyLevel(difficulty) !== undefined &&
     isKotobaAteRecordedProblemIdentity(problemIdentity) &&
-    isPositiveInteger(targetGuessCount) &&
     isRecordedPerformance(performance)
   );
+}
+
+function readScoreInput(
+  record: RecognizedKotobaAtePlayRecord,
+): KotobaAtePlayScoreInput {
+  const { elapsedMs, guessCount } = record.payload.performance;
+  return record.payloadVersion === 1
+    ? {
+        elapsedMs,
+        guessCount,
+        targetGuessCount: record.payload.targetGuessCount,
+        wordLength: PAYLOAD_V1_WORD_LENGTH,
+      }
+    : {
+        elapsedMs,
+        guessCount,
+        targetGuessCount: KOTOBA_ATE_TARGET_GUESS_COUNT,
+        wordLength: record.payload.wordLength,
+      };
 }
 
 export type KotobaAteRecordedResult = {
@@ -92,6 +139,7 @@ export function restoreKotobaAteRecordedResult(
 ): KotobaAteRecordedResult | null {
   if (
     !isKotobaAtePlayRecord(record) ||
+    record.payloadVersion !== KOTOBA_ATE_PLAY_RECORD_PAYLOAD_VERSION ||
     !isCurrentKotobaAteProblemIdentity(record.payload.problemIdentity)
   ) {
     return null;
@@ -99,20 +147,20 @@ export function restoreKotobaAteRecordedResult(
   const {
     difficulty,
     problemIdentity,
-    targetGuessCount,
+    wordLength,
     performance: { elapsedMs, guessCount },
   } = record.payload;
   return {
     difficulty,
     problemIdentity,
-    result: createKotobaAteResult({ elapsedMs, guessCount }, targetGuessCount),
+    result: createKotobaAteResult({ elapsedMs, guessCount }, wordLength),
   };
 }
 
 export function createKotobaAtePlayRecord({
   difficulty,
   problemIdentity,
-  targetGuessCount,
+  wordLength,
   startedAt,
   completedAt,
   result: { elapsedMs, guessCount },
@@ -132,35 +180,24 @@ export function createKotobaAtePlayRecord({
     payload: {
       difficulty,
       problemIdentity: { ...problemIdentity, conditions: {} },
-      targetGuessCount,
+      wordLength,
       performance: { elapsedMs, guessCount },
     },
   };
 }
 
 export function getKotobaAtePlayRecordScore(record: PlayRecord): number | null {
-  if (!isKotobaAtePlayRecord(record)) {
-    return null;
-  }
-  const { performance, targetGuessCount } = record.payload;
-  return calculateKotobaAtePlayScore({
-    elapsedMs: performance.elapsedMs,
-    guessCount: performance.guessCount,
-    targetGuessCount,
-  }).total;
+  return isKotobaAtePlayRecord(record)
+    ? calculateKotobaAtePlayScore(readScoreInput(record)).total
+    : null;
 }
 
 export function getKotobaAtePlayRecordTimeDelta(
   record: PlayRecord,
 ): number | null {
-  if (!isKotobaAtePlayRecord(record)) {
-    return null;
-  }
-  const { performance, targetGuessCount } = record.payload;
-  return calculateKotobaAteTimeDeltaMs({
-    elapsedMs: performance.elapsedMs,
-    targetGuessCount,
-  });
+  return isKotobaAtePlayRecord(record)
+    ? calculateKotobaAteTimeDeltaMs(readScoreInput(record))
+    : null;
 }
 
 export type KotobaAtePlayRecordMetricId = "play-score" | "time-delta-ms";

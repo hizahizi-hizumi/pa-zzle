@@ -1,6 +1,7 @@
 import {
   isKotobaAteWord,
   type KotobaAteWord,
+  type KotobaAteWordLength,
 } from "@/games/kotoba-ate/puzzle/word";
 
 export type KotobaAteAnswerWord = {
@@ -8,25 +9,22 @@ export type KotobaAteAnswerWord = {
   spelling: string;
 };
 
-const COLUMN_SEPARATOR = "\t";
-
-/** 1行に1語、読みと表記を並べる。並びは読みの文字コード順で、解き方のモデルが同点の言葉から選ぶ順になる。 */
-export function formatKotobaAteAnswerWords(
-  answerWords: readonly KotobaAteAnswerWord[],
-): string {
-  return answerWords
-    .map(({ word, spelling }) => `${word}${COLUMN_SEPARATOR}${spelling}\n`)
-    .toSorted()
-    .join("");
-}
-
-export function parseKotobaAteAnswerWords(text: string): KotobaAteAnswerWord[] {
+/** 1行に1語、読みと表記をタブで区切り、読みの文字コード順に並べた一覧を読む。 */
+export function parseKotobaAteAnswerWords(
+  text: string,
+  wordLength: KotobaAteWordLength,
+): KotobaAteAnswerWord[] {
   const answerWords = text
     .trimEnd()
     .split("\n")
     .map((line) => {
-      const [word, spelling, ...rest] = line.split(COLUMN_SEPARATOR);
-      if (!isKotobaAteWord(word) || !spelling || rest.length > 0) {
+      const [word, spelling, ...rest] = line.split("\t");
+      if (
+        !isKotobaAteWord(word) ||
+        word.length !== wordLength ||
+        !spelling ||
+        rest.length > 0
+      ) {
         throw new RangeError(`Invalid Kotoba-ate answer word: ${line}`);
       }
       return { word, spelling };

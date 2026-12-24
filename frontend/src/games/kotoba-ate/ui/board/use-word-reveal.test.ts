@@ -1,23 +1,21 @@
 import { act, cleanup, renderHook } from "@testing-library/react";
 import { markKotobaAteWord } from "@/games/kotoba-ate/puzzle/rules";
-import { KOTOBA_ATE_WORD_LENGTH } from "@/games/kotoba-ate/puzzle/word";
 import { planKotobaAteReply } from "@/games/kotoba-ate/ui/board/reply-timing";
 import {
   type KotobaAteWordRevealControl,
   listRevealedKotobaAteWords,
+  revealedKotobaAteWord,
   useWordReveal,
 } from "@/games/kotoba-ate/ui/board/use-word-reveal";
 
 const answer = "きんにく";
+const openedKana = [null, null, null, null];
 const markedWords = ["にんめい", "はんいん"].map((word) => ({
   word,
   marks: markKotobaAteWord(word, answer),
 }));
-const { revealAtMs, settledMs } = planKotobaAteReply(markedWords);
-const allRevealed = {
-  revealedKanaCount: KOTOBA_ATE_WORD_LENGTH,
-  settled: true,
-};
+const { revealAtMs, settledMs } = planKotobaAteReply(markedWords, openedKana);
+const allRevealed = revealedKotobaAteWord;
 const onRevealKana = vi.fn();
 const onSettled = vi.fn();
 
@@ -30,7 +28,13 @@ function stubReducedMotion(reduced: boolean): void {
 
 function renderReveal(submissionId: number | null) {
   return renderHook(() =>
-    useWordReveal({ markedWords, submissionId, onRevealKana, onSettled }),
+    useWordReveal({
+      openedKana,
+      markedWords,
+      submissionId,
+      onRevealKana,
+      onSettled,
+    }),
   ).result;
 }
 

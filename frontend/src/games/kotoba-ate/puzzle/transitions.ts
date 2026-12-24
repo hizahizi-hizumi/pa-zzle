@@ -9,9 +9,8 @@ import {
 } from "@/games/kotoba-ate/puzzle/draft";
 import type { KotobaAteKana } from "@/games/kotoba-ate/puzzle/kana";
 import {
-  type KotobaAteWordPair,
-  listKotobaAteKnownKana,
-  listKotobaAteMarkedWords,
+  type KotobaAteOpenedAnswer,
+  listKotobaAteCarriedKana,
   readKotobaAteDraftWord,
 } from "@/games/kotoba-ate/puzzle/rules";
 import type { KotobaAteState } from "@/games/kotoba-ate/puzzle/state";
@@ -24,14 +23,12 @@ function replaceDraft(
 }
 
 export function placeKotobaAteKana(
-  words: KotobaAteWordPair,
+  openedAnswer: KotobaAteOpenedAnswer,
   state: KotobaAteState,
   kana: KotobaAteKana,
   source: KotobaAteKanaSource,
 ): KotobaAteState {
-  const knownKana = listKotobaAteKnownKana(
-    listKotobaAteMarkedWords(words, state),
-  );
+  const knownKana = listKotobaAteCarriedKana(openedAnswer, state);
   return replaceDraft(
     state,
     placeKanaInKotobaAteDraft(state.draft, kana, knownKana, source),
@@ -43,11 +40,21 @@ export function eraseKotobaAteKana(state: KotobaAteState): KotobaAteState {
 }
 
 export function clearKotobaAteDraft(state: KotobaAteState): KotobaAteState {
-  return { ...state, draft: createKotobaAteDraft() };
+  return {
+    ...state,
+    draft: createKotobaAteDraft(state.draft.placed.length),
+  };
 }
 
-export function changeKotobaAteKanaForm(state: KotobaAteState): KotobaAteState {
-  return replaceDraft(state, changeKanaFormInKotobaAteDraft(state.draft));
+export function changeKotobaAteKanaForm(
+  openedAnswer: KotobaAteOpenedAnswer,
+  state: KotobaAteState,
+): KotobaAteState {
+  const knownKana = listKotobaAteCarriedKana(openedAnswer, state);
+  return replaceDraft(
+    state,
+    changeKanaFormInKotobaAteDraft(state.draft, knownKana),
+  );
 }
 
 export function chooseKotobaAteSlot(
@@ -59,11 +66,14 @@ export function chooseKotobaAteSlot(
 
 /** 空いた場所のある言葉は加えない。 */
 export function submitKotobaAteDraft(
-  words: KotobaAteWordPair,
+  openedAnswer: KotobaAteOpenedAnswer,
   state: KotobaAteState,
 ): KotobaAteState {
-  const word = readKotobaAteDraftWord(words, state);
+  const word = readKotobaAteDraftWord(openedAnswer, state);
   return word === null
     ? state
-    : { guesses: [...state.guesses, word], draft: createKotobaAteDraft() };
+    : {
+        guesses: [...state.guesses, word],
+        draft: createKotobaAteDraft(word.length),
+      };
 }

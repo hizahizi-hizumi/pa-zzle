@@ -7,17 +7,17 @@ describe("createPlayRecord", () => {
   const completed = {
     difficulty: "4",
     problemIdentity: createKotobaAteProblemIdentity({
-      opener: "げんかん",
       answer: "かいがん",
+      openedIndex: 3,
     }),
     startedAt: 1_000,
     completedAt: 241_000,
     result: createKotobaAteResult({ elapsedMs: 240_000, guessCount: 3 }, 4),
   } as const;
 
-  test("結果の目安の回数を記録に残すこと", () => {
+  test("言葉の文字数を記録に残すこと", () => {
     const record = createPlayRecord(completed);
 
-    expect(record.payload.targetGuessCount).toBe(4);
+    expect(record.payload.wordLength).toBe(4);
   });
 });
