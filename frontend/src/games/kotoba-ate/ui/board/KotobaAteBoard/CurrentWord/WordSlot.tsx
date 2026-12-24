@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import type { KotobaAteKana } from "@/games/kotoba-ate/puzzle/kana";
 import { KotobaAteKanaText } from "@/games/kotoba-ate/ui/board/KotobaAteKanaText";
 import type {
   KotobaAteWordSlotContent,
@@ -61,8 +62,8 @@ function getKanaClassName(
   }
 }
 
-/** 空いた場所の印を描かないなら `null`。 */
-function getHollowClassName(content: KotobaAteWordSlotContent): string | null {
+/** 文字の無い場所に見せるもの（空いた場所の印か、隠れていた文字）を描かないなら `null`。 */
+function getVacatedClassName(content: KotobaAteWordSlotContent): string | null {
   switch (content.type) {
     case "empty":
       return "";
@@ -71,7 +72,7 @@ function getHollowClassName(content: KotobaAteWordSlotContent): string | null {
     case "replied":
       return cn(
         replyTransitionClassName,
-        "delay-(--hollow-appear-delay)",
+        "delay-(--vacated-appear-delay)",
         content.mark === "exact" && "opacity-0",
       );
     case "known":
@@ -79,6 +80,15 @@ function getHollowClassName(content: KotobaAteWordSlotContent): string | null {
     case "pending":
       return null;
   }
+}
+
+/** 返事で文字が消えた跡に戻る、別の文字を置いて隠れていた文字。 */
+function getReturningKana(
+  content: KotobaAteWordSlotContent,
+): KotobaAteKana | null {
+  return content.type === "waiting" || content.type === "replied"
+    ? content.coveredKana
+    : null;
 }
 
 export function WordSlot({
@@ -89,7 +99,8 @@ export function WordSlot({
   overlay,
 }: WordSlotProps) {
   const pressHandlers = useReleaseHandlers(onPress);
-  const hollowClassName = getHollowClassName(content);
+  const vacatedClassName = getVacatedClassName(content);
+  const returningKana = getReturningKana(content);
   return (
     <button
       type="button"
@@ -102,13 +113,23 @@ export function WordSlot({
       )}
       {...pressHandlers}
     >
-      {hollowClassName === null ? null : (
+      {vacatedClassName === null ? null : returningKana === null ? (
         <span
           className={cn(
             "col-start-1 row-start-1 size-[0.62em] rounded-full bg-(--kotoba-hollow)",
-            hollowClassName,
+            vacatedClassName,
           )}
         />
+      ) : (
+        <span
+          className={cn(
+            "col-start-1 row-start-1",
+            knownClassName,
+            vacatedClassName,
+          )}
+        >
+          <KotobaAteKanaText kana={returningKana} />
+        </span>
       )}
       {content.type === "empty" ? null : content.type === "pending" ? (
         <span className="col-start-1 row-start-1 font-medium text-(--kotoba-placed) text-[0.5em]">

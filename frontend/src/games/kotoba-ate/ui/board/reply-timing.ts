@@ -3,6 +3,7 @@ import {
   type KotobaAteMarkedWord,
   listKotobaAteKnownKana,
 } from "@/games/kotoba-ate/puzzle/rules";
+import { VACATED_SETTLE_MS } from "@/games/kotoba-ate/ui/board/kana-change-motion";
 
 const REPLY_START_MS = 260;
 const REPLY_STEP_MS = 270;
@@ -41,5 +42,14 @@ export function planKotobaAteReply(
       : KNOWN_REPLY_STEP_MS;
     return revealedAt;
   });
-  return { revealAtMs, settledMs: revealAtMs.at(-1)! + REPLY_SETTLE_MS };
+  const settledMs = Math.max(
+    ...revealAtMs.map(
+      (revealedAt, index) =>
+        revealedAt +
+        (latest?.marks[index] === "exact"
+          ? REPLY_SETTLE_MS
+          : VACATED_SETTLE_MS),
+    ),
+  );
+  return { revealAtMs, settledMs };
 }

@@ -69,6 +69,24 @@ describe("listKotobaAteWordSlotViews", () => {
     expect(views.some(({ next }) => next)).toBe(false);
   });
 
+  test("別の文字を置いた場所の返事では、消えた跡に戻る分かった文字を持つこと", () => {
+    const [, covered] = listKotobaAteWordSlotViews({
+      ...settled,
+      markedWords: ["にんめい", "はかいん"].map((word) => ({
+        word,
+        marks: markKotobaAteWord(word, answer),
+      })),
+      reveal: { revealedKanaCount: 2, settled: false },
+    });
+
+    expect(covered?.content).toEqual({
+      type: "replied",
+      kana: "か",
+      mark: "absent",
+      coveredKana: "ん",
+    });
+  });
+
   test("返事の途中は決定した言葉を見せ、前から分かっていた文字を分かったままにすること", () => {
     const views = listKotobaAteWordSlotViews({
       ...settled,
@@ -76,10 +94,10 @@ describe("listKotobaAteWordSlotViews", () => {
     });
 
     expect(views.map(({ content }) => content)).toEqual([
-      { type: "replied", kana: "は", mark: "absent" },
-      { type: "waiting", kana: "ん", known: true },
-      { type: "waiting", kana: "い", known: false },
-      { type: "waiting", kana: "ん", known: false },
+      { type: "replied", kana: "は", mark: "absent", coveredKana: null },
+      { type: "waiting", kana: "ん", known: true, coveredKana: null },
+      { type: "waiting", kana: "い", known: false, coveredKana: null },
+      { type: "waiting", kana: "ん", known: false, coveredKana: null },
     ]);
   });
 });

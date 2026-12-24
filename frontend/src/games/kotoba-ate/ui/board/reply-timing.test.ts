@@ -1,4 +1,5 @@
 import { markKotobaAteWord } from "@/games/kotoba-ate/puzzle/rules";
+import { VACATED_SETTLE_MS } from "@/games/kotoba-ate/ui/board/kana-change-motion";
 import { planKotobaAteReply } from "@/games/kotoba-ate/ui/board/reply-timing";
 
 const answer = "きんにく";
@@ -37,6 +38,16 @@ describe("planKotobaAteReply", () => {
     const [, second, last] = listIntervals("こうさつ", "きんぞく");
 
     expect(last).toBe(second);
+  });
+
+  test("外れた文字の跡に印が現れ終わってから、返事を見せ終えること", () => {
+    const { revealAtMs, settledMs } = planKotobaAteReply([
+      { word: "こうさつ", marks: markKotobaAteWord("こうさつ", answer) },
+    ]);
+
+    expect(settledMs).toBeGreaterThanOrEqual(
+      revealAtMs.at(-1)! + VACATED_SETTLE_MS,
+    );
   });
 
   test("最後の文字の返事の後に、返事を見せ終えること", () => {

@@ -22,8 +22,18 @@ export type KotobaAteWordSlotContent =
       coveredKana: KotobaAteKana | null;
     }
   | { type: "pending"; romaji: string }
-  | { type: "waiting"; kana: KotobaAteKana; known: boolean }
-  | { type: "replied"; kana: KotobaAteKana; mark: KotobaAteMark };
+  | {
+      type: "waiting";
+      kana: KotobaAteKana;
+      known: boolean;
+      coveredKana: KotobaAteKana | null;
+    }
+  | {
+      type: "replied";
+      kana: KotobaAteKana;
+      mark: KotobaAteMark;
+      coveredKana: KotobaAteKana | null;
+    };
 
 /** 今の言葉の1つの場所に見せるもの。 */
 export type KotobaAteWordSlotView = {
@@ -40,11 +50,13 @@ function listReplyViews(
   const knownKana = listKotobaAteKnownKana(markedWords.slice(0, -1));
   return Array.from(latest?.word ?? "", (kana, index) => {
     const mark = latest?.marks[index];
+    const known = knownKana[index] === kana;
+    const coveredKana = known ? null : (knownKana[index] ?? null);
     return {
       content:
         mark !== undefined && index < revealedKanaCount
-          ? { type: "replied", kana, mark }
-          : { type: "waiting", kana, known: knownKana[index] === kana },
+          ? { type: "replied", kana, mark, coveredKana }
+          : { type: "waiting", kana, known, coveredKana },
       next: false,
     };
   });
