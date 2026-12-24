@@ -29,10 +29,10 @@ function RowSelectingKeyboard(
   );
 }
 
-function renderKeyboard(
+function createKeyboard(
   overrides: Partial<ComponentProps<typeof RowSelectingKeyboard>> = {},
-): void {
-  render(
+) {
+  return (
     <RowSelectingKeyboard
       kanaMarks={
         new Map([
@@ -53,8 +53,14 @@ function renderKeyboard(
       onReplay={vi.fn()}
       onStartNewProblem={onStartNewProblem}
       {...overrides}
-    />,
+    />
   );
+}
+
+function renderKeyboard(
+  overrides?: Partial<ComponentProps<typeof RowSelectingKeyboard>>,
+) {
+  return render(createKeyboard(overrides));
 }
 
 function getKey(name: RegExp): HTMLElement {
@@ -337,9 +343,11 @@ describe("KotobaAteKeyboard", () => {
   });
 
   describe("「消す」を押し続けた場合", () => {
+    let rerender: ReturnType<typeof renderKeyboard>["rerender"];
+
     beforeEach(() => {
       vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
-      renderKeyboard();
+      ({ rerender } = renderKeyboard());
       fireEvent.pointerDown(getKey(/^消す$/), {
         pointerId: 1,
         pointerType: "touch",
@@ -358,6 +366,25 @@ describe("KotobaAteKeyboard", () => {
 
       expect(callsWhileHeld).toBeGreaterThan(2);
       expect(onErase).toHaveBeenCalledTimes(callsWhileHeld);
+    });
+
+    test.each([
+      ["回数を使い切ってキーが外れる", { ended: true }],
+      ["入力を受けなくなる", { interactionDisabled: true }],
+    ])("%sと消すのをやめ、キーが戻っても続きを消さないこと", (_, change) => {
+      rerender(createKeyboard(change));
+      act(() => vi.advanceTimersByTime(1_000));
+      rerender(createKeyboard());
+      act(() => vi.advanceTimersByTime(1_000));
+
+      expect(onErase).toHaveBeenCalledOnce();
+    });
+
+    test("押した指が失われると、消すのをやめること", () => {
+      fireEvent.lostPointerCapture(getKey(/^消す$/), { pointerId: 1 });
+      act(() => vi.advanceTimersByTime(1_000));
+
+      expect(onErase).toHaveBeenCalledOnce();
     });
 
     test("すぐ離すと1回だけ消すこと", () => {

@@ -8,6 +8,7 @@ import {
 import { ActionKey } from "@/games/kotoba-ate/ui/keyboard/KotobaAteKeyboard/ActionKey";
 import { ChangeFormKey } from "@/games/kotoba-ate/ui/keyboard/KotobaAteKeyboard/ChangeFormKey";
 import { EndedKeys } from "@/games/kotoba-ate/ui/keyboard/KotobaAteKeyboard/EndedKeys";
+import { EraseKey } from "@/games/kotoba-ate/ui/keyboard/KotobaAteKeyboard/EraseKey";
 import {
   KanaRowPicker,
   type KanaRowPickerHint,
@@ -24,7 +25,6 @@ import {
 import {
   type KeyPressTiming,
   useReleaseHandlers,
-  useRepeatingHandlers,
 } from "@/games/kotoba-ate/ui/keyboard/key-press";
 import { useWideScreen } from "@/games/kotoba-ate/ui/keyboard/use-wide-screen";
 import { kotobaAteSceneColorClassName } from "@/games/kotoba-ate/ui/scene-colors";
@@ -125,7 +125,6 @@ export function KotobaAteKeyboard({
   figure,
 }: KotobaAteKeyboardProps) {
   const pressTiming = figure?.pressTiming ?? "touch";
-  const eraseHandlers = useRepeatingHandlers(onErase, pressTiming);
   const submitHandlers = useReleaseHandlers(onSubmit);
   const wide = useWideScreen();
   const hint = figure?.hint ?? null;
@@ -164,15 +163,14 @@ export function KotobaAteKeyboard({
         );
       case "erase":
         return (
-          <ActionKey
+          <EraseKey
             key={name}
-            tone={idle || !erasable ? "edit-idle" : "edit"}
+            idle={idle || !erasable}
             disabled={interactionDisabled}
-            handlers={eraseHandlers}
+            onPress={onErase}
+            pressTiming={pressTiming}
             overlay={overlay}
-          >
-            {KOTOBA_ATE_KEY_LABELS.erase}
-          </ActionKey>
+          />
         );
       case "submit":
         return (
