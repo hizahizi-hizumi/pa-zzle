@@ -42,30 +42,35 @@ function parseCards(value: unknown): Make24Cards {
 }
 
 /** 始めの4枚には、空いた場所も合わせた札も無く、読み戻すときの見本にならないので、札の並びは文字列で保存して自分で確かめる。 */
+export function serializeMake24Session(session: Make24Session) {
+  return {
+    ...session,
+    puzzleState: JSON.stringify(session.puzzleState),
+    history: session.history.map((cards) => JSON.stringify(cards)),
+  };
+}
+
+export function deserializeMake24Session(value: unknown): Make24Session | null {
+  if (!isRecordObject(value) || !Array.isArray(value.history)) {
+    return null;
+  }
+  return {
+    ...value,
+    puzzleState: parseCards(value.puzzleState),
+    history: value.history.map(parseCards),
+  } as unknown as Make24Session;
+}
+
 export const make24PlayStateCodec: PlayStateCodec<Make24PlayState> = {
   serialize: (state) => ({
     ...state,
-    session: {
-      ...state.session,
-      puzzleState: JSON.stringify(state.session.puzzleState),
-      history: state.session.history.map((cards) => JSON.stringify(cards)),
-    },
+    session: serializeMake24Session(state.session),
   }),
   deserialize(value) {
-    if (
-      !isRecordObject(value) ||
-      !isRecordObject(value.session) ||
-      !Array.isArray(value.session.history)
-    ) {
+    if (!isRecordObject(value)) {
       return null;
     }
-    return {
-      ...value,
-      session: {
-        ...value.session,
-        puzzleState: parseCards(value.session.puzzleState),
-        history: value.session.history.map(parseCards),
-      },
-    } as unknown as Make24PlayState;
+    const session = deserializeMake24Session(value.session);
+    return session && ({ ...value, session } as Make24PlayState);
   },
 };

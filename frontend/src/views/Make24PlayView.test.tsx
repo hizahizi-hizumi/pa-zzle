@@ -46,12 +46,14 @@ describe("Make24PlayView", () => {
       renderAt("/puzzles/make-24/play/5");
     });
 
-    test("4枚の札と4つの記号を持つプレイ画面を表示すること", () => {
-      const buttons = within(
-        screen.getByRole("group", { name: "メイク24盤面" }),
+    test("式と4つの数を持つプレイ画面を表示すること", () => {
+      const formula = screen.getByRole("region", { name: "式" });
+      const numbers = within(
+        screen.getByRole("group", { name: "数" }),
       ).getAllByRole("button");
 
-      expect(buttons).toHaveLength(8);
+      expect(formula.textContent).toContain("24");
+      expect(numbers).toHaveLength(4);
     });
   });
 
