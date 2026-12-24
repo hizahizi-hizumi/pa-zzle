@@ -182,12 +182,12 @@ describe("TouchableRuleExample", () => {
       expect(getResetButton().disabled).toBe(true);
     });
 
-    test("木を押しても、変えず音も鳴らさないこと", () => {
+    test("木を押すと、盤面を変えずに枝葉の音で返すこと", () => {
       press(/^2行2列/);
 
       const sounds = listPlayedSounds();
 
-      expect(sounds).toEqual([]);
+      expect(sounds).toEqual(["tree-rustled"]);
       expect(getResetButton().disabled).toBe(true);
     });
   });

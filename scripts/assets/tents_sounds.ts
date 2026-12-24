@@ -2,7 +2,7 @@
  * テントと木の効果音（frontend/src/games/tents/assets/sounds/*.flac）を合成して書き出す。
  *
  * 素材は夕方のキャンプ場。テントは、布がぱっと張る音に、ペグが土へ入る低い音を続ける。草は葉が擦れる音、
- * 空き地に戻す音は布をたたむこもった擦れにする。クリアは、ランタンに火が入って灯る音（1本を高さを変えて鳴らす）と、
+ * 空き地に戻す音は布をたたむこもった擦れ、押しても何も置けない木は枝葉が揺れる音にする。クリアは、ランタンに火が入って灯る音（1本を高さを変えて鳴らす）と、
  * 弦をつま弾くド・ミ・ソの和音。
  *
  * 録音は使わず、Chromium の OfflineAudioContext で、種を固定した雑音と減衰する正弦波を重ねて描く。ffmpeg（6.1）と、
@@ -86,7 +86,7 @@ function pluckString(frequencyHz: number, atMs: number): Layer[] {
 const recipes: readonly Recipe[] = [
   {
     name: "tent-pitched",
-    durationMs: 115,
+    durationMs: 250,
     // ペグの低い音はスマートフォンのスピーカーではほとんど鳴らない。200Hz より上だけでも、空き地に戻す音より大きくする。
     loudnessDbfs: -34.2,
     layers: [
@@ -94,8 +94,8 @@ const recipes: readonly Recipe[] = [
         kind: "noise",
         seed: 11,
         atMs: 0,
-        decayMs: 9,
-        gain: 0.5,
+        decayMs: 34,
+        gain: 0.34,
         filters: [
           { type: "highpass", frequencyHz: 500 },
           { type: "lowpass", frequencyHz: 2400, q: 0.7 },
@@ -104,7 +104,8 @@ const recipes: readonly Recipe[] = [
       {
         kind: "tone",
         frequencyHz: 164.81,
-        atMs: 34,
+        // 画面でペグが地面に入る時刻（`ui/board/animate-operation.ts` の `PEG_IN_MS`）に合わせる。
+        atMs: 165,
         attackMs: 2,
         decayMs: 18,
         gain: 0.5,
@@ -112,7 +113,7 @@ const recipes: readonly Recipe[] = [
       {
         kind: "noise",
         seed: 12,
-        atMs: 34,
+        atMs: 165,
         decayMs: 3,
         gain: 0.3,
         filters: [{ type: "lowpass", frequencyHz: 900, q: 0.7 }],
@@ -159,6 +160,19 @@ const recipes: readonly Recipe[] = [
         ],
       },
     ],
+  },
+  {
+    name: "tree-rustled",
+    durationMs: 170,
+    loudnessDbfs: -47.5,
+    layers: [0, 55, 105].map((atMs, order) => ({
+      kind: "noise",
+      seed: 51 + order,
+      atMs,
+      decayMs: 20,
+      gain: 0.5 - order * 0.12,
+      filters: [{ type: "bandpass", frequencyHz: 2300 + order * 300, q: 0.7 }],
+    })),
   },
   {
     name: "clear-step",

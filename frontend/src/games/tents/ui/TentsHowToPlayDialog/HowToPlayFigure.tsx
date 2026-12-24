@@ -15,6 +15,7 @@ import {
 import { TentsBoard } from "@/games/tents/ui/board/TentsBoard";
 import { campColorStyle } from "@/games/tents/ui/camp-colors";
 import type { TentsFigureState } from "@/games/tents/ui/TentsHowToPlayDialog/figure-boards";
+import { playTreeRustleSound } from "@/games/tents/ui/use-tents-sound-effects";
 import { cn } from "@/lib/utils";
 
 /** `inherited` のマスの大きさは、図を置く所が `--tents-figure-cell` で決める。 */
@@ -102,6 +103,13 @@ export function HowToPlayFigure({
     numbered && "rounded-sm bg-(--camp-meadow)",
     size === "example" && exampleCells[lineNumbers],
   );
+  const twilight = numbered && completed && (
+    <span
+      aria-hidden="true"
+      data-clear-part="ground-dusk"
+      className="absolute inset-0 rounded-sm bg-(--camp-twilight)"
+    />
+  );
   const board = (
     <TentsBoard
       board={view}
@@ -111,6 +119,7 @@ export function HowToPlayFigure({
       sweepable={sweepable}
       interactionDisabled={interactionDisabled || label !== undefined}
       onCycleCell={onCycleCell}
+      onPressTree={playTreeRustleSound}
       onPlaceCell={onPlaceCell}
       onSweepGrass={onSweepGrass}
       onSweepEnd={onSweepEnd}
@@ -121,6 +130,7 @@ export function HowToPlayFigure({
   if (label === undefined) {
     return (
       <div className={className} style={style}>
+        {twilight}
         <div className="relative size-full">
           {board}
           {overlay}
@@ -130,6 +140,7 @@ export function HowToPlayFigure({
   }
   return (
     <div role="img" aria-label={label} className={className} style={style}>
+      {twilight}
       <div aria-hidden="true" inert className="relative size-full">
         {board}
         {overlay}

@@ -3,10 +3,13 @@ import { useId } from "react";
 import {
   getTentsBoardSpan,
   getTentsCellCenter,
+  type TentsBoardPoint,
   type TentsLineNumbers,
 } from "@/games/tents/ui/board/board-geometry";
 import type { TentsClearLight } from "@/games/tents/ui/board/clear/clear-steps";
 import { getClearLightOffsetMs } from "@/games/tents/ui/board/clear/clear-timing";
+import { TentShape } from "@/games/tents/ui/board/TentsBoard/TentShape";
+import { TreeShape } from "@/games/tents/ui/board/TentsBoard/TreeShape";
 
 type TentsNightLightsProps = {
   size: number;
@@ -14,33 +17,76 @@ type TentsNightLightsProps = {
   lights: readonly TentsClearLight[];
 };
 
-const GLOW_RADIUS = 0.95;
-/** 木とテントの中心から、点線の両端の点までの長さ。 */
-const PAIR_LINE_INSET = 0.36;
-/** 両端を含めて3つの点を並べる。長さの誤差で終わりの点が欠けないよう、間隔をわずかに詰める。 */
-const PAIR_DOT_INTERVAL = (1 - PAIR_LINE_INSET * 2) / 2 - 0.001;
+/** 灯りの広がり。ぼかさず、段のある円を重ねる。 */
+const glowRings = [
+  { radius: 0.98, opacity: 0.12 },
+  { radius: 0.76, opacity: 0.15 },
+  { radius: 0.55, opacity: 0.2 },
+] as const;
+/** 木とテントの中心から、ロープの端までの長さ。横のロープは、幕の細い高さに結ぶので、テント側を短くする。 */
+const ROPE_INSET = 0.28;
+const ROPE_TENT_SIDE_INSET = 0.19;
+/** 横に張ったロープが、真ん中で下がる幅。 */
+const ROPE_SAG = 0.07;
+/** ロープに下げる灯りの位置。テントの端を0、木の端を1とする。 */
+const bulbPositions = [0.14, 0.5, 0.86] as const;
+/** マスの中の、木とテントの絵の余白。`TentsCellFace` の絵と重ねる。 */
+const ICON_INSET = 0.04;
 
-/** 日が暮れた盤面の、テントの明かりの広がりと、木とテントの組の点線。 */
+type Rope = { path: string; bulbs: readonly TentsBoardPoint[] };
+
+/** テントから木へ渡すロープ。両端を結ぶ2次曲線にする。 */
+function hangRope(tent: TentsBoardPoint, tree: TentsBoardPoint): Rope {
+  const from = {
+    x: tent.x + (tree.x - tent.x) * ROPE_TENT_SIDE_INSET,
+    y: tent.y + (tree.y - tent.y) * ROPE_INSET,
+  };
+  const to = {
+    x: tree.x - (tree.x - tent.x) * ROPE_INSET,
+    y: tree.y - (tree.y - tent.y) * ROPE_INSET,
+  };
+  const sag = tent.y === tree.y ? ROPE_SAG : 0;
+  const middle = { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 + sag * 2 };
+  return {
+    path: `M${from.x} ${from.y}Q${middle.x} ${middle.y} ${to.x} ${to.y}`,
+    bulbs: bulbPositions.map((position) => ({
+      x: from.x + (to.x - from.x) * position,
+      y:
+        from.y +
+        (to.y - from.y) * position +
+        sag * 4 * position * (1 - position),
+    })),
+  };
+}
+
+function getIconTransform({ x, y }: TentsBoardPoint): string {
+  const offset = 0.5 - ICON_INSET;
+  return `translate(${x - offset} ${y - offset}) scale(${(1 - ICON_INSET * 2) / 100})`;
+}
+
+/** 日が暮れた盤面で光る物。テントの灯りと、組の木までロープで渡した灯り。 */
 export function TentsNightLights({
   size,
   lineNumbers,
   lights,
 }: TentsNightLightsProps) {
-  const glowId = useId();
   const cellAreaId = useId();
   const span = getTentsBoardSpan(size, lineNumbers);
   const cellAreaStart = span - size;
+  const placedLights = lights.map((light) => ({
+    ...light,
+    delayMs: getClearLightOffsetMs(light),
+    tree: getTentsCellCenter(size, light.treeIndex, lineNumbers),
+    tent: getTentsCellCenter(size, light.tentIndex, lineNumbers),
+  }));
   return (
     <svg
       viewBox={`0 0 ${span} ${span}`}
       aria-hidden="true"
+      data-clear-part="lights"
       className="pointer-events-none absolute inset-0 z-2 size-full"
     >
       <defs>
-        <radialGradient id={glowId}>
-          <stop offset="0" stopColor="var(--camp-lantern)" stopOpacity="0.5" />
-          <stop offset="1" stopColor="var(--camp-lantern)" stopOpacity="0" />
-        </radialGradient>
         <clipPath id={cellAreaId}>
           <rect
             x={cellAreaStart}
@@ -50,37 +96,67 @@ export function TentsNightLights({
           />
         </clipPath>
       </defs>
-      {lights.map(function renderLight(light) {
-        const tree = getTentsCellCenter(size, light.treeIndex, lineNumbers);
-        const tent = getTentsCellCenter(size, light.tentIndex, lineNumbers);
-        const insetX = (tent.x - tree.x) * PAIR_LINE_INSET;
-        const insetY = (tent.y - tree.y) * PAIR_LINE_INSET;
-        const delayMs = getClearLightOffsetMs(light);
-        return (
-          <g key={light.tentIndex}>
-            <g clipPath={`url(#${cellAreaId})`}>
+      <g clipPath={`url(#${cellAreaId})`}>
+        {placedLights.map(({ tentIndex, tent, delayMs }) => (
+          <g
+            key={tentIndex}
+            data-clear-part="glow"
+            data-clear-delay={delayMs}
+            className="fill-(--camp-glow)"
+            style={{ transformBox: "fill-box", transformOrigin: "center" }}
+          >
+            {glowRings.map(({ radius, opacity }) => (
               <circle
-                data-clear-part="glow"
-                data-clear-delay={delayMs}
+                key={radius}
                 cx={tent.x}
                 cy={tent.y}
-                r={GLOW_RADIUS}
-                fill={`url(#${glowId})`}
-                style={{ transformBox: "fill-box", transformOrigin: "center" }}
+                r={radius}
+                opacity={opacity}
               />
+            ))}
+          </g>
+        ))}
+      </g>
+      {placedLights.map(function renderPair({
+        tentIndex,
+        tent,
+        tree,
+        delayMs,
+      }) {
+        const rope = hangRope(tent, tree);
+        return (
+          <g key={tentIndex}>
+            <g data-clear-part="tree" data-clear-delay={delayMs} opacity="0.9">
+              <g transform={getIconTransform(tree)}>
+                <TreeShape tone="lit" />
+              </g>
             </g>
-            <line
-              data-clear-part="pair"
+            <g data-clear-part="lantern" data-clear-delay={delayMs}>
+              <g transform={getIconTransform(tent)}>
+                <TentShape tone="lit" />
+              </g>
+            </g>
+            <path
+              data-clear-part="rope"
               data-clear-delay={delayMs}
-              x1={tree.x + insetX}
-              y1={tree.y + insetY}
-              x2={tent.x - insetX}
-              y2={tent.y - insetY}
-              className="stroke-(--camp-pair)"
-              strokeWidth="0.11"
-              strokeLinecap="round"
-              strokeDasharray={`0 ${PAIR_DOT_INTERVAL}`}
+              d={rope.path}
+              pathLength="1"
+              className="fill-none stroke-(--camp-rope)"
+              strokeWidth="0.03"
+              // 伸びる前の先端が点として残らないよう、間を線より長くする。
+              strokeDasharray="1 2"
             />
+            {rope.bulbs.map(({ x, y }, order) => (
+              <circle
+                key={bulbPositions[order]}
+                data-clear-part={`bulb-${order}`}
+                data-clear-delay={delayMs}
+                cx={x}
+                cy={y}
+                r="0.052"
+                className="fill-(--camp-lamp)"
+              />
+            ))}
           </g>
         );
       })}

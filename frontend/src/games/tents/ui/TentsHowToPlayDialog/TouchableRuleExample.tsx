@@ -62,7 +62,7 @@ export function TouchableRuleExample({ example }: TouchableRuleExampleProps) {
     state,
     operation,
     progress,
-    clearStepCount,
+    clearTentCount,
     completeClearAnimation,
     cycle,
     place,
@@ -102,7 +102,7 @@ export function TouchableRuleExample({ example }: TouchableRuleExampleProps) {
       figure={
         <TentsClearAnimation
           active={progress === "clearing"}
-          stepCount={clearStepCount}
+          tentCount={clearTentCount}
           onComplete={completeClearAnimation}
         >
           <HowToPlayFigure
