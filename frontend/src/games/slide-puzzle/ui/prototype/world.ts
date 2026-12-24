@@ -8,15 +8,15 @@ import {
 export const worlds = [
   { id: "current", label: "今の画面" },
   { id: "toy", label: "玩具" },
-  { id: "lock", label: "からくり錠" },
-  { id: "picture", label: "絵タイル" },
-  { id: "glass", label: "ステンドグラス" },
-  { id: "hai", label: "牌" },
+  { id: "line", label: "一筆タイル" },
+  { id: "sky", label: "夜明けの空" },
+  { id: "hai", label: "白い牌" },
+  { id: "urushi", label: "漆の箱" },
 ] as const;
 
 export type World = (typeof worlds)[number]["id"];
 
-const storageKey = "slide-puzzle-prototype-world";
+const storageKey = "slide-puzzle-prototype-world-2";
 const listeners = new Set<() => void>();
 
 function isWorld(value: string | null): value is World {
@@ -64,17 +64,17 @@ export function useWorld(): World {
 export const slideDurationMsByWorld: Record<World, number> = {
   current: 150,
   toy: 150,
-  lock: 260,
-  picture: 210,
-  glass: 280,
+  line: 180,
+  sky: 230,
   hai: 130,
+  urushi: 220,
 };
 
 export const slideTransitionByWorld: Record<World, CSSProperties> = {
   current: {},
   toy: { transition: "transform 150ms cubic-bezier(.3,0,.5,1)" },
-  lock: { transition: "transform 260ms cubic-bezier(.6,0,.25,1)" },
-  picture: { transition: "transform 210ms cubic-bezier(.3,.1,.3,1)" },
-  glass: { transition: "transform 280ms cubic-bezier(.2,.6,.2,1)" },
+  line: { transition: "transform 180ms cubic-bezier(.3,.1,.3,1)" },
+  sky: { transition: "transform 230ms cubic-bezier(.2,.6,.2,1)" },
   hai: { transition: "transform 130ms cubic-bezier(.35,0,.7,1)" },
+  urushi: { transition: "transform 220ms cubic-bezier(.3,.3,.2,1)" },
 };

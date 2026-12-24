@@ -112,7 +112,7 @@ export function SlidePuzzlePlay({
         world === "current" ? (
           <SlidePuzzleGround />
         ) : (
-          <WorldGround world={world} />
+          <WorldGround key={world} world={world} />
         )
       }
       metrics={[

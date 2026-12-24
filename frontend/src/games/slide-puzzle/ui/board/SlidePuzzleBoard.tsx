@@ -16,10 +16,7 @@ import {
 import { SlidePuzzleBlankSpotlight } from "@/games/slide-puzzle/ui/board/SlidePuzzleBoard/SlidePuzzleBlankSpotlight";
 import { SlidePuzzleTile } from "@/games/slide-puzzle/ui/board/SlidePuzzleBoard/SlidePuzzleTile";
 import type { SlidePuzzleTileCue } from "@/games/slide-puzzle/ui/board/tile-cue";
-import {
-  trayStyles,
-  WorldTrayFloor,
-} from "@/games/slide-puzzle/ui/prototype/WorldTray";
+import { getTrayStyle } from "@/games/slide-puzzle/ui/prototype/WorldTray";
 import {
   slideDurationMsByWorld,
   useWorld,
@@ -59,14 +56,17 @@ const invalidTileShakeKeyframes: Keyframe[] = [
   { transform: "translateX(0)" },
 ];
 
-// 隙間なく詰まったタイルが隣へ食い込まないよう、試作では揺れを小さくし、完成の波は沈ませる。
-const jammedTileShakeKeyframes: Keyframe[] = [
-  { transform: "translateX(0)" },
-  { transform: "translateX(-0.8%)" },
-  { transform: "translateX(0.8%)" },
-  { transform: "translateX(-0.8%)" },
-  { transform: "translateX(0)" },
-];
+// 隙間なく詰まったタイルが隣へ食い込まないよう、試作では揺れを隙間の幅に収めて明るさでも返し、完成の波は沈ませる。
+function createJammedTileShakeKeyframes(world: World): Keyframe[] {
+  const filter = `brightness(${world === "urushi" ? 1.7 : 0.86})`;
+  return [
+    { transform: "translateX(0)" },
+    { transform: "translateX(-1.5%)", filter },
+    { transform: "translateX(1.5%)", filter },
+    { transform: "translateX(-1.5%)", filter },
+    { transform: "translateX(0)" },
+  ];
+}
 
 const pressedClearWaveKeyframes: Keyframe[] = [
   { transform: "scale(1)" },
@@ -104,7 +104,7 @@ export function SlidePuzzleBoard({
       tile === undefined ? undefined : tileFaceRefs.current.get(tile),
       world === "current"
         ? invalidTileShakeKeyframes
-        : jammedTileShakeKeyframes,
+        : createJammedTileShakeKeyframes(world),
       invalidTileShakeTiming,
     );
   }, [board, operation, world]);
@@ -134,10 +134,9 @@ export function SlidePuzzleBoard({
         [TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE]: "",
       })}
       className="@container size-full rounded-[1rem] bg-muted p-[1%]"
-      style={world === "current" ? undefined : trayStyles[world]}
+      style={world === "current" ? undefined : getTrayStyle(world)}
     >
       <div className="relative size-full">
-        <WorldTrayFloor world={world} boardSize={boardSize} />
         {spotlitTiles !== null && (
           <SlidePuzzleBlankSpotlight
             cellIndex={board.indexOf(SLIDE_PUZZLE_BLANK)}
