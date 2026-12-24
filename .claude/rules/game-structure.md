@@ -158,7 +158,7 @@ paths:
 1. `@/app/game-integration/<game>/` を手本の `@/app/game-integration/takuzu/` と同じ形で置く。
 2. `@/pages/puzzles/<game>/` と、そのルートの View（`@/views/<Game>HomeView.tsx`・`@/views/<Game>PlayView.tsx`）を置く。
    - ゲームのホームは `@/pages/puzzles/<game>/index.tsx` に置く。
-3. `@/lib/feature-flags.ts` に、ゲームの行を `false` で足す。
+3. `@/lib/feature-flags.ts` に、`frontend/README.md` の「フィーチャーフラグ」の「ゲームを足す」に従ってゲームの行を足す。
 4. 問題集を持つゲームは、生成スクリプトと実行の口を置く。
    - 生成スクリプトは `frontend/scripts/generate-<game>-problem-pool.ts` に置く。
    - 生成スクリプトは `--verify` で全問を再検証できるようにする。
