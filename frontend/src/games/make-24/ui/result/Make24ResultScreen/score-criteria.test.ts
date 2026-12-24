@@ -31,7 +31,7 @@ describe("getMake24ScoreCriteria", () => {
     const [speed] = getMake24ScoreCriteria(result);
 
     expect(speed?.description).toContain(
-      "基準時間は、24の作り方の思いつきにくさと、最初の計算で24を作れなくなりやすい度合いで決まる。",
+      "基準時間は、24の作り方の思いつきにくさ、始めに計算する2つの数の見つけにくさ、式の長さで決まる。",
     );
   });
 

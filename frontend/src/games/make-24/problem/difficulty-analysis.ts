@@ -9,7 +9,6 @@ import {
 } from "@/games/make-24/problem/generation/board-search";
 import { findEasiestMake24Way } from "@/games/make-24/problem/generation/easiest-way";
 import { listMake24ChildNodes } from "@/games/make-24/problem/generation/form-stage";
-import { countMake24WrittenTokens } from "@/games/make-24/problem/generation/written-formula";
 import type {
   Make24FirstCalculationCounts,
   Make24FormStage,
@@ -58,7 +57,7 @@ export function summarizeMake24Ways(
     features: {
       ...firstCalculationCounts,
       formStage: easiest.formStage,
-      writtenTokenCount: countMake24WrittenTokens(easiest.way),
+      writtenTokenCount: easiest.writtenTokenCount,
       addsUpToTarget:
         numbers.reduce((sum, number) => sum + number, 0) === MAKE_24_TARGET,
       cancelsDownToTwoNumbers: ways.some(usesOnlyTwoNumbers),

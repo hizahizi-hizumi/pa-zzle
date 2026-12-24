@@ -26,6 +26,14 @@ describe("findEasiestMake24Way", () => {
     expect(easiestInReverse).toEqual(easiest);
   });
 
+  test("同じくらい気づきやすい作り方が並ぶときは、短い式の長さを返すこと", () => {
+    const easiest = findEasiestMake24Way(listMake24Ways([1, 3, 11, 12]));
+
+    expect(easiest?.writtenTokenCount).toBe(
+      "3×12−11−1".match(/\d+|\D/g)?.length,
+    );
+  });
+
   test("作り方が無ければ null を返すこと", () => {
     const easiest = findEasiestMake24Way([]);
 

@@ -73,7 +73,7 @@ describe("getMake24PlayRecordScore", () => {
   test("保存した事実から今のプレイ評価を導くこと", () => {
     const score = getMake24PlayRecordScore(record);
 
-    expect(score).toBe(50);
+    expect(score).toBe(64);
   });
 });
 
@@ -81,7 +81,7 @@ describe("getMake24PlayRecordTimeDelta", () => {
   test("基準時間との差を返すこと", () => {
     const delta = getMake24PlayRecordTimeDelta(record);
 
-    expect(delta).toBe(49_450);
+    expect(delta).toBe(43_750);
   });
 });
 
@@ -157,7 +157,7 @@ describe("restoreMake24RecordedResult", () => {
   test("今の版の記録から結果画面の値を作り直すこと", () => {
     const restored = restoreMake24RecordedResult(record);
 
-    expect(restored?.result.score.total).toBe(50);
+    expect(restored?.result.score.total).toBe(64);
     expect(restored?.result.missedTargetCount).toBe(2);
     expect(restored?.result.expression).toEqual(expression);
   });
@@ -178,8 +178,8 @@ describe("restoreMake24RecordedResult", () => {
 
 describe("make24PlayRecordDefinition", () => {
   const cases = [
-    ["play-score", 50],
-    ["time-delta-ms", 49_450],
+    ["play-score", 64],
+    ["time-delta-ms", 43_750],
   ] as const;
 
   test.each(cases)(

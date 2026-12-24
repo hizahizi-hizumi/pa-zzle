@@ -16,10 +16,10 @@ const workload = {
 } as const;
 
 describe("calculateMake24SpeedScoreRule", () => {
-  test("思い浮かべる最初の計算の数と形の段から基準時間を決め、その5倍を0点にすること", () => {
+  test("考える量と式の長さから基準時間を決め、その5倍を0点にすること", () => {
     const rule = calculateMake24SpeedScoreRule(workload);
 
-    expect(rule).toEqual({ fullScoreMs: 24_800, zeroScoreMs: 124_000 });
+    expect(rule).toEqual({ fullScoreMs: 30_500, zeroScoreMs: 152_500 });
   });
 
   test("問題集のどの問題でも、基準時間を0.1秒の単位にすること", () => {
@@ -40,23 +40,29 @@ describe("calculateMake24SpeedScoreRule", () => {
   const harderCases = [
     [
       "最初の計算を外す回数が多い",
-      { ...workload, averageFirstCalculationMisses: 7 },
+      { averageFirstCalculationMisses: 7 },
+      42_500,
     ],
-    ["形の段が高い", { ...workload, formStage: 2 }],
+    ["形の段が高い", { formStage: 2 }, 42_500],
+    ["いちばん意外な形の", { formStage: 5 }, 102_500],
+    ["式が長い", { writtenTokenCount: 11 }, 32_000],
   ] as const;
 
-  test.each(harderCases)("%s問題ほど、基準時間を長くすること", (_, harder) => {
-    const rule = calculateMake24SpeedScoreRule(harder);
+  test.each(harderCases)(
+    "%s 問題ほど、基準時間を長くすること",
+    (_, harder, expected) => {
+      const rule = calculateMake24SpeedScoreRule({ ...workload, ...harder });
 
-    expect(rule.fullScoreMs).toBe(34_800);
-  });
+      expect(rule.fullScoreMs).toBe(expected);
+    },
+  );
 });
 
 describe("calculateMake24PlayScore", () => {
   test.each([
-    [24_800, 100],
-    [74_400, 50],
-    [124_000, 0],
+    [30_500, 100],
+    [91_500, 50],
+    [152_500, 0],
   ])("%d ミリ秒で解くと %d 点にすること", (elapsedMs, expected) => {
     const score = calculateMake24PlayScore({ elapsedMs, workload });
 
@@ -68,6 +74,6 @@ describe("calculateMake24TimeDeltaMs", () => {
   test("基準時間との差を返すこと", () => {
     const delta = calculateMake24TimeDeltaMs({ elapsedMs: 20_000, workload });
 
-    expect(delta).toBe(-4_800);
+    expect(delta).toBe(-10_500);
   });
 });

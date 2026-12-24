@@ -13,11 +13,21 @@ export const MAKE_24_SCORE_MAXIMUMS = {
   speed: 100,
 } as const satisfies ScoreMaximums<"speed">;
 
-export const MAKE_24_SPEED_INITIAL_RECOGNITION_MS = 8_000;
-// 数・記号・数を3回押す時間（1押し0.75秒。24ゲーム成績評価§5）。
-export const MAKE_24_SPEED_OPERATION_MS = 6_750;
-// 最初の計算を1つ思い浮かべて、残り3つで24にできるかを見る時間。意外な数を通る問題ほど、見ても気づきにくい。
-export const MAKE_24_SPEED_PER_FIRST_CALCULATION_AND_STAGE_MS = 2_500;
+const INITIAL_RECOGNITION_MS = 8_000;
+// 1押し0.75秒（24ゲーム成績評価§5）。
+const PRESS_MS = 750;
+/** 途中の答えが出ないので、24以外だった式の後ろの半分を1回書き直す分を見込む。 */
+const REWRITTEN_TOKEN_COUNT = 5;
+// 最初の計算を1つ思い浮かべ、その答えを覚えたまま、残り3つで24にできるかを見る時間。意外な数を通る問題ほど、見ても気づきにくい。
+const THINKING_MS_PER_FIRST_CALCULATION = 3_000;
+/** 段5 は、段4 からの思いつきにくさの開きが、ほかの段どうしより大きい。 */
+const thinkingWeights = {
+  1: 1,
+  2: 2,
+  3: 3,
+  4: 4,
+  5: 7,
+} as const satisfies Record<Make24SolveWorkload["formStage"], number>;
 export const MAKE_24_SPEED_ZERO_SCORE_RATIO = 5;
 /** 採点内訳は時間を0.1秒まで見せる。見えている基準時間と、その倍の0点の時間を食い違わせない。 */
 const FULL_SCORE_TIME_STEP_MS = 100;
@@ -29,19 +39,17 @@ type Make24PlayScoreInput = {
   workload: Make24SolveWorkload;
 };
 
-export function calculateMake24SpeedFullScoreMs({
+function calculateSpeedFullScoreMs({
   formStage,
   averageFirstCalculationMisses,
+  writtenTokenCount,
 }: Make24SolveWorkload): number {
-  const triedFirstCalculationCount = averageFirstCalculationMisses + 1;
+  const writingMs = (writtenTokenCount + REWRITTEN_TOKEN_COUNT) * PRESS_MS;
   const thinkingMs =
-    triedFirstCalculationCount *
-    formStage *
-    MAKE_24_SPEED_PER_FIRST_CALCULATION_AND_STAGE_MS;
-  const fullScoreMs =
-    MAKE_24_SPEED_INITIAL_RECOGNITION_MS +
-    MAKE_24_SPEED_OPERATION_MS +
-    thinkingMs;
+    (averageFirstCalculationMisses + 1) *
+    thinkingWeights[formStage] *
+    THINKING_MS_PER_FIRST_CALCULATION;
+  const fullScoreMs = INITIAL_RECOGNITION_MS + writingMs + thinkingMs;
   return (
     Math.round(fullScoreMs / FULL_SCORE_TIME_STEP_MS) * FULL_SCORE_TIME_STEP_MS
   );
@@ -51,7 +59,7 @@ export function calculateMake24SpeedScoreRule(
   workload: Make24SolveWorkload,
 ): SpeedScoreRule {
   return createSpeedScoreRule(
-    calculateMake24SpeedFullScoreMs(workload),
+    calculateSpeedFullScoreMs(workload),
     MAKE_24_SPEED_ZERO_SCORE_RATIO,
   );
 }

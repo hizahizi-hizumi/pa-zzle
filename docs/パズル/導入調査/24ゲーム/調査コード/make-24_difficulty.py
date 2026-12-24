@@ -532,7 +532,10 @@ def analyse(puzzle):
     found = ways(puzzle)
     if not found:
         return None
-    stage, way = min((form(w), path(w[1]), w) for w in found)[::2]
+    ranked = sorted((form(w), path(w[1]), w) for w in found)
+    stage, lightest, way = ranked[0]
+    # 同じ段・同じ途中の数で並ぶ作り方は、どれも同じくらい気づきやすいので、書く長さは短いほうで見る。
+    pairs = min(parenthesis_pairs(w) for s, p, w in ranked if (s, p) == (stage, lightest))
     good, total = entrance(puzzle)
     light = too_light(puzzle)
     return {
@@ -544,7 +547,7 @@ def analyse(puzzle):
         "misses": misses(good, total),
         "light": light,
         "peak": path(way[1])[1],
-        "pairs": parenthesis_pairs(way),
+        "pairs": pairs,
         "level": level_of(stage, good, total, light),
     }
 
