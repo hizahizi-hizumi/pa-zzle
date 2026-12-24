@@ -4,6 +4,7 @@ import { decodeKotobaAteAcceptedWords } from "@/games/kotoba-ate/problem/accepte
 import { kotobaAteTutorialWords } from "@/games/kotoba-ate/problem/guide-examples";
 import { assertKotobaAteProblem } from "@/games/kotoba-ate/problem/problem";
 import {
+  chooseKotobaAteDraftSlot,
   createKotobaAteDraft,
   type KotobaAteSlots,
   placeKanaInKotobaAteDraft,
@@ -32,6 +33,7 @@ import {
   getTutorialMessage,
   performTutorialAction,
   startTutorial,
+  type TutorialMessage,
   type TutorialProgress,
 } from "@/games/tutorial";
 
@@ -130,11 +132,15 @@ function kana(text: string): KotobaAteTutorialKey[] {
 const submit: KotobaAteTutorialKey = { type: "submit" };
 const erase: KotobaAteTutorialKey = { type: "erase" };
 
-function readHeadline(progress: Progress): string {
+function readMessage(progress: Progress): TutorialMessage {
   return getTutorialMessage(kotobaAteTutorial, progress, {
     entry: "home",
     violationSettled: true,
-  }).headline;
+  });
+}
+
+function readHeadline(progress: Progress): string {
+  return readMessage(progress).headline;
 }
 
 function listWordsFittingMarks(words: readonly string[]): string[] {
@@ -420,6 +426,58 @@ describe("手を離した後", () => {
     expect(after.boardState.puzzleState.guesses).toEqual([guidedWord]);
   });
 
+  test.each([
+    [
+      "辞書に無い言葉の2文字目を選ぶと、その文字だけが替わること",
+      [...kana("みなな"), submit],
+      1,
+      [],
+      "次の文字を入れると\n押した2文字目だけが替わります",
+    ],
+    [
+      "入れた文字を選んだまま足りない言葉を決定すると、先に空いた場所を押すこと",
+      kana("み"),
+      0,
+      [submit],
+      "空いた場所を押してから\n残りの文字を入れます",
+    ],
+    [
+      "空いた場所を選んでいれば、そのまま残りを入れること",
+      kana("み"),
+      3,
+      [submit],
+      "残りの文字を入れて「決定」を押します",
+    ],
+  ] as const)("%sを言うこと", (_, before, index, after, detail) => {
+    const chosen = performTutorialAction(
+      kotobaAteTutorial,
+      perform(freeProgress, ...before),
+      { type: "chooseSlot", index },
+    );
+
+    const message = readMessage(perform(chosen, ...after));
+
+    expect(message.detail).toBe(detail);
+  });
+
+  test("打ちかけの英字で選んだ文字をふさいだまま決定すると、その文字を打ち終えることを言うこと", () => {
+    const chosen = performTutorialAction(
+      kotobaAteTutorial,
+      perform(freeProgress, ...kana("みなり")),
+      { type: "chooseSlot", index: 1 },
+    );
+
+    const message = readMessage(
+      performTutorialAction(kotobaAteTutorial, chosen, {
+        type: "submitUnfinished",
+      }),
+    );
+
+    expect(message.detail).toBe(
+      "2文字目のローマ字を最後まで打って\n「決定」を押します",
+    );
+  });
+
   test("辞書に無い言葉の後に文字を押すと、新しい言葉の1文字目になること", () => {
     const after = perform(
       freeProgress,
@@ -471,15 +529,50 @@ describe("手を離した後", () => {
 });
 
 describe("findKotobaAteTutorialHint", () => {
-  function hintAfter(draft: string) {
+  function createFreeState(
+    draft: string,
+    chosenIndex: number | null = null,
+  ): KotobaAteTutorialBoardState {
     const { boardState } = reachStep(steps.length);
-    return findKotobaAteTutorialHint({
+    const typed = createKotobaAteDraft(draft);
+    return {
       ...boardState,
       puzzleState: {
         ...boardState.puzzleState,
-        draft: createKotobaAteDraft(draft),
+        draft:
+          chosenIndex === null
+            ? typed
+            : chooseKotobaAteDraftSlot(typed, chosenIndex),
       },
-    });
+    };
+  }
+
+  function hintAfter(draft: string) {
+    return findKotobaAteTutorialHint(createFreeState(draft));
+  }
+
+  /** ヒントが示す場所かキーを、「決定」か、示す所が無くなるまで押した後の言葉。 */
+  function followHints(state: KotobaAteTutorialBoardState): string {
+    let progress: Progress = {
+      ...reachStep(steps.length),
+      boardState: state,
+    };
+    for (let count = 0; count < 12; count += 1) {
+      const { key, slotIndex } = findKotobaAteTutorialHint(progress.boardState);
+      if (slotIndex !== null) {
+        progress = performTutorialAction(kotobaAteTutorial, progress, {
+          type: "chooseSlot",
+          index: slotIndex,
+        });
+      } else if (key === null || key.type === "submit") {
+        break;
+      } else {
+        progress = perform(progress, key);
+      }
+    }
+    return progress.boardState.puzzleState.draft.placed
+      .map((placed) => placed ?? "＿")
+      .join("");
   }
 
   test.each([
@@ -490,7 +583,7 @@ describe("findKotobaAteTutorialHint", () => {
     [
       "かさなり",
       "入れた言葉に「み」がありません\n丸で囲まれた文字は答えに入っています",
-      { type: "erase" },
+      null,
     ],
   ])(
     "「%s」まで入れたときは、次に見る文字を示すこと",
@@ -501,6 +594,39 @@ describe("findKotobaAteTutorialHint", () => {
       expect(hint.key).toEqual(key);
     },
   );
+
+  test.each([
+    ["合わない文字を最後に入れた", "かま", "か＿＿＿"],
+    ["合わない文字より後に、合う文字を入れた", "まみ", "＿み＿＿"],
+    ["濃い文字の上に別の文字を置いた", "かみさ", "かみ＿＿"],
+    ["足りない文字の入る所に別の文字がある", "かさなり", "か＿なり"],
+    ["足りない文字の入る所に、丸で囲まれた文字がある", "みみなり", "＿みなり"],
+  ])(
+    "%sとき、どの場所を選んでいても、示した所を押せば合わない文字だけが消えること",
+    (_, draft, expected) => {
+      const words = [null, 0, 1, 2, 3].map((chosenIndex) =>
+        followHints(createFreeState(draft, chosenIndex)),
+      );
+
+      expect(new Set(words)).toEqual(new Set([expected]));
+    },
+  );
+
+  test("辞書に無いと断られた言葉は、場所を選び直しても、丸で囲まれた文字を残して消させること", () => {
+    const rejected = perform(
+      reachStep(steps.length),
+      ...kana("みなな"),
+      submit,
+    );
+    const chosen = performTutorialAction(kotobaAteTutorial, rejected, {
+      type: "chooseSlot",
+      index: 0,
+    });
+
+    const word = followHints(chosen.boardState);
+
+    expect(word).toBe("かみ＿＿");
+  });
 
   test("丸で囲まれた文字を示すヒントは、その文字を決め手にすること", () => {
     const { reasonPlaces } = hintAfter("か");

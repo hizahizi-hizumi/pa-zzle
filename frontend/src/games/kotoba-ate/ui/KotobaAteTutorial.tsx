@@ -425,6 +425,9 @@ export function KotobaAteTutorial({
       next,
       moved || submitted ? { progress: next, shown: latest, message } : null,
     );
+    if (action.type === "chooseSlot") {
+      return;
+    }
     const nextOperation = createOperation(
       next,
       latest.boardState.lastMove,
@@ -488,10 +491,20 @@ export function KotobaAteTutorial({
     onSubmitUnfinished: () => perform({ type: "submitUnfinished" }),
   });
 
+  function requestHint(): void {
+    // 打ちかけの英字が残っていると、ヒントが示す「消す」と「決定」が、入れた文字に効かない。
+    input.discardPending();
+    setHintRequestedProgress(progress);
+  }
+
   function pressSlot(index: number): void {
+    const hinted = hint?.slotIndex === index;
     input.discardPending();
     finishReveal();
     perform({ type: "chooseSlot", index });
+    if (hinted) {
+      setHintRequestedProgress(latestRef.current.progress);
+    }
   }
 
   const handleClearAnimationComplete = useCallback(() => {
@@ -554,6 +567,11 @@ export function KotobaAteTutorial({
         />
         {acknowledged ? (
           <TutorialCue kind="acknowledgement" id={moveCount} ground="light" />
+        ) : null}
+        {rowIndex === inputRowIndex && kanaIndex === hint?.slotIndex ? (
+          <span className="pointer-events-none absolute inset-0 rounded-[6px]">
+            <TutorialCue kind="mark" recallId={null} ground="light" />
+          </span>
         ) : null}
       </>
     );
@@ -634,7 +652,6 @@ export function KotobaAteTutorial({
                     operation={showsGoal ? null : operation}
                     notice={null}
                     clearedAnswerSpelling={
-                      // 振り返るときは、答えまでの印が見えるよう、入れた言葉を残す。
                       !showsGoal && clearing
                         ? KOTOBA_ATE_TUTORIAL_ANSWER_SPELLING
                         : null
@@ -722,11 +739,7 @@ export function KotobaAteTutorial({
       renderHowToPlayDialog={(control) => (
         <KotobaAteHowToPlayDialog {...control} />
       )}
-      onRequestHint={
-        hintRequestable && hint === null
-          ? () => setHintRequestedProgress(progress)
-          : null
-      }
+      onRequestHint={hintRequestable && hint === null ? requestHint : null}
       onClose={handleClose}
     />
   );

@@ -556,6 +556,27 @@ describe("KotobaAteTutorial", () => {
     });
   });
 
+  describe("合わない文字の後に、合う文字を入れている場合", () => {
+    beforeEach(async () => {
+      await renderTutorial(performAll(freePlayProgress, typeWord("さなり")));
+      fireEvent.click(screen.getByRole("button", { name: "ヒント" }));
+      await advance(0);
+    });
+
+    test("ヒントが示した場所を押すと、続けて「消す」を示すこと", async () => {
+      const cuedSlots = listCuedKeys();
+      fireEvent.click(
+        screen.getByRole("button", { name: "2文字目 さ", hidden: true }),
+      );
+      await advance(0);
+
+      const cued = listCuedKeys();
+
+      expect(cuedSlots).toEqual(["2文字目 さ"]);
+      expect(cued).toEqual(["消す"]);
+    });
+  });
+
   describe("手を離した後に、1打で2文字になるローマ字を打った場合", () => {
     beforeEach(async () => {
       await renderTutorial(freePlayProgress);
