@@ -51,7 +51,7 @@ describe("createFleetPuzzleStrokeEndOperation", () => {
     const operation = createFleetPuzzleStrokeEndOperation(
       3,
       board,
-      createFleetPuzzlePress(0),
+      createFleetPuzzlePress(0, "ship"),
       strokeMarks,
     );
 
@@ -62,18 +62,18 @@ describe("createFleetPuzzleStrokeEndOperation", () => {
     const operation = createFleetPuzzleStrokeEndOperation(
       3,
       board,
-      { cellIndices: [0], firstNeighborIndex: 1 },
+      { mark: "ship", cellIndices: [0], firstNeighborIndex: 1 },
       strokeMarks,
     );
 
     expect(operation).toBeNull();
   });
 
-  test("離したときに進んだマスを知らせること", () => {
+  test("離したときに変わったマスを知らせること", () => {
     const operation = createFleetPuzzleStrokeEndOperation(
       3,
       board,
-      createFleetPuzzlePress(4),
+      createFleetPuzzlePress(4, "water"),
       {
         start: shipMarks,
         before: shipMarks,

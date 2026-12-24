@@ -11,6 +11,7 @@ import { HowToPlayOverlay } from "@/components/HowToPlayOverlay";
 import { HowToPlayRule } from "@/components/HowToPlayRule";
 import { HowToPlayScoreRow } from "@/components/HowToPlayScoreRow";
 import { HowToPlaySection } from "@/components/HowToPlaySection";
+import { howToPlayAvailabilityClassNames } from "@/components/how-to-play-availability";
 import { playMenuOperationItems } from "@/components/play-menu-operations";
 import { UndoButton } from "@/components/UndoButton";
 import pictogramSvg from "@/games/fleet-puzzle/assets/pictogram.svg?raw";
@@ -35,15 +36,17 @@ import {
   formingExample,
   givenExamples,
   lineExamples,
+  pressPlacedShipExamples,
+  secondaryPressExample,
   straightExamples,
 } from "@/games/fleet-puzzle/ui/FleetPuzzleHowToPlayDialog/figure-boards";
 import { GoalPlayback } from "@/games/fleet-puzzle/ui/FleetPuzzleHowToPlayDialog/GoalPlayback";
 import { RetractionCountFlows } from "@/games/fleet-puzzle/ui/FleetPuzzleHowToPlayDialog/RetractionCountFlows";
-import { TouchableCycleExample } from "@/games/fleet-puzzle/ui/FleetPuzzleHowToPlayDialog/TouchableCycleExample";
 import {
   type FleetPuzzleExampleCaption,
   TouchableExample,
 } from "@/games/fleet-puzzle/ui/FleetPuzzleHowToPlayDialog/TouchableExample";
+import { TouchableSelectMarkExample } from "@/games/fleet-puzzle/ui/FleetPuzzleHowToPlayDialog/TouchableSelectMarkExample";
 import { FLEET_PUZZLE_RETRACTED_SHIP_LABEL } from "@/games/fleet-puzzle/ui/score-vocabulary";
 import {
   PLAY_OPERATION_LABELS,
@@ -87,14 +90,14 @@ const arrowKeyLabels = {
 
 // Tab と Enter・Space は、盤面のマスと数字がボタンなのでブラウザが受け、本番の盤面の入力の定義には無い。
 const keyboardKeys: readonly HowToPlayKey[] = [
-  { keys: ["Tab"], description: "盤面まで/進みます。" },
+  { keys: ["Tab"], description: "盤面と/「船」「海」の間を/移ります。" },
   {
     keys: fleetPuzzleArrowKeys.map(({ key }) => arrowKeyLabels[key]),
     description: "マスか/数字を/選びます。",
   },
   {
     keys: ["Enter", "Space"],
-    description: "選んだマスや/数字を/押します。",
+    description: "選んだ/マス・数字・/「船」「海」を/押します。",
   },
 ];
 
@@ -125,7 +128,7 @@ function renderScoreRows(item: keyof typeof FLEET_PUZZLE_SCORE_MAXIMUMS) {
         measure={FLEET_PUZZLE_RETRACTED_SHIP_LABEL}
         deduction={`1回 −${FLEET_PUZZLE_RETRACTED_SHIP_PENALTY}点`}
         // 数え方は、本番の session に合わせる。
-        text={`船を/置いて/ほかのマスを/変えた後に/その船が/1マスでも/消えると/1隻につき/1回と/数えます。/「${restart}」では/置いてすぐの船も/数えます。`}
+        text={`船を/置いて/ほかのマスを/変えた後に/その船が/1マスでも/消えるか/海に/替わると/1隻につき/1回と/数えます。/「${restart}」では/置いてすぐの船も/数えます。`}
         figure={<RetractionCountFlows />}
       />
       <HowToPlayScoreRow
@@ -144,7 +147,7 @@ type ExampleWithCaption = readonly [
 function renderExamples(examples: readonly ExampleWithCaption[]) {
   return examples.map(([example, caption]) => (
     <TouchableExample
-      key={example.rows.join("/")}
+      key={[...example.rows, example.selectedMark].join("/")}
       example={example}
       caption={caption}
     />
@@ -229,21 +232,35 @@ export function FleetPuzzleHowToPlayDialog({
             <li>
               <HowToPlayRule
                 headingLevel={4}
-                text="マスは/押すたびに/船・海・空白の順に/変わります。"
-                note="船の無い/マスには/海を/付けておけます。/付けなくても/クリアできます。"
+                text="盤面の下で/「船」か/「海」を/選んで/マスを/押すと/選んだ物を/置けます。"
+                note="海は/船が無いと/決めた/マスに/付ける/印です。/付けなくても/クリアできます。"
                 arrangement="stacked"
-                examples={<TouchableCycleExample />}
+                examples={<TouchableSelectMarkExample />}
                 ground={ground}
               />
             </li>
             <li>
               <HowToPlayRule
                 headingLevel={4}
-                text="空白か/船から/となりの空白へ/なぞると/通った空白が/船に/なります。/となりも/置いた船なら/消えます。"
-                note="先に/1マスを/海に/して/なぞると/海が/並びます。/途中に/ある/船や海は/変わりません。"
+                text="置いた船は/「船」を/選んで/押すと/空白に/戻り/「海」を/選んで/押すと/海に/替わります。"
+                note="付けた海も/同じように/空白に/戻したり/船に/替えたり/できます。"
                 examples={renderExamples([
-                  [extendExamples.ship, { kind: "fact", text: "空白からは船" }],
-                  [extendExamples.water, { kind: "fact", text: "海からは海" }],
+                  [
+                    pressPlacedShipExamples.ship,
+                    {
+                      kind: "fact",
+                      text: "「船」で押す",
+                      doneText: "空白に戻った",
+                    },
+                  ],
+                  [
+                    pressPlacedShipExamples.water,
+                    {
+                      kind: "fact",
+                      text: "「海」で押す",
+                      doneText: "海に替わった",
+                    },
+                  ],
                 ])}
                 ground={ground}
               />
@@ -251,26 +268,62 @@ export function FleetPuzzleHowToPlayDialog({
             <li>
               <HowToPlayRule
                 headingLevel={4}
-                text="置いた船や/付けた海が/並んだ所を/なぞると/空白に/戻ります。"
+                text="マスを/なぞると/通った空白に/選んだ物を/並べて/置けます。"
+                note="なぞり始めの/マスは/選んだ物に/替わります。/途中に/ある/船や海は/変わりません。"
+                examples={renderExamples([
+                  [
+                    extendExamples.ship,
+                    { kind: "fact", text: "「船」でなぞる" },
+                  ],
+                  [
+                    extendExamples.water,
+                    { kind: "fact", text: "「海」でなぞる" },
+                  ],
+                ])}
+                ground={ground}
+              />
+            </li>
+            <li>
+              <HowToPlayRule
+                headingLevel={4}
+                text="置いた船が/並んだ所を/「船」を/選んで/なぞると/空白に/戻ります。/付けた海は/「海」を/選んで/なぞります。"
                 note="なぞり始めのとなりが/空白か/最初から/見えているマスなら/消えずに/続きます。"
                 examples={renderExamples([
                   [
                     eraseExamples.ship,
                     {
                       kind: "fact",
-                      text: "並んだ船",
-                      emptiedText: "空白に戻った",
+                      text: "「船」でなぞる",
+                      doneText: "空白に戻った",
                     },
                   ],
                   [
                     eraseExamples.water,
                     {
                       kind: "fact",
-                      text: "並んだ海",
-                      emptiedText: "空白に戻った",
+                      text: "「海」でなぞる",
+                      doneText: "空白に戻った",
                     },
                   ],
                 ])}
+                ground={ground}
+              />
+            </li>
+            <li className={howToPlayAvailabilityClassNames["fine-pointer"]}>
+              <HowToPlayRule
+                headingLevel={4}
+                text="右クリックすると/「船」を/選んでいても/海を/置けます。"
+                arrangement="stacked"
+                examples={
+                  <TouchableExample
+                    example={secondaryPressExample}
+                    caption={{
+                      kind: "fact",
+                      text: "「船」を選んだまま",
+                      doneText: "海になった",
+                    }}
+                  />
+                }
                 ground={ground}
               />
             </li>

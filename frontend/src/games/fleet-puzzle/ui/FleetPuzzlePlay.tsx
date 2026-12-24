@@ -9,6 +9,7 @@ import {
   type FleetPuzzleBoard as FleetPuzzleBoardState,
   type FleetPuzzleLine,
   type FleetPuzzleMarks,
+  type FleetPuzzlePlacedMark,
   fillFleetPuzzleBlanks,
 } from "@/games/fleet-puzzle/puzzle/board";
 import { createFleetPuzzleBoardView } from "@/games/fleet-puzzle/puzzle/board-view";
@@ -16,9 +17,10 @@ import type { FleetPuzzleStroke } from "@/games/fleet-puzzle/puzzle/transitions"
 import { getClearStepCount } from "@/games/fleet-puzzle/ui/board/clear/clear-steps";
 import { FleetPuzzleClearAnimation } from "@/games/fleet-puzzle/ui/board/clear/FleetPuzzleClearAnimation";
 import { FleetPuzzleBoard } from "@/games/fleet-puzzle/ui/board/FleetPuzzleBoard";
-import { useCompletion } from "@/games/fleet-puzzle/ui/board/use-completion";
+import { createFleetPuzzleCompletion } from "@/games/fleet-puzzle/ui/board/fleet-puzzle-completion";
 import { FleetPuzzleFleetList } from "@/games/fleet-puzzle/ui/FleetPuzzleFleetList";
 import { FleetPuzzleGround } from "@/games/fleet-puzzle/ui/FleetPuzzleGround";
+import { FleetPuzzleMarkToggle } from "@/games/fleet-puzzle/ui/FleetPuzzleMarkToggle";
 import { FleetPuzzleResultScreen } from "@/games/fleet-puzzle/ui/result/FleetPuzzleResultScreen";
 import { FLEET_PUZZLE_RETRACTED_SHIP_LABEL } from "@/games/fleet-puzzle/ui/score-vocabulary";
 import { useFleetPuzzleSoundEffects } from "@/games/fleet-puzzle/ui/use-fleet-puzzle-sound-effects";
@@ -36,10 +38,13 @@ type FleetPuzzlePlayProps = GamePlayScreenProps<
   UndoableGamePlayScreenProps & {
     board: FleetPuzzleBoardState;
     marks: FleetPuzzleMarks;
-    settledMarks: FleetPuzzleMarks;
+    committedMarks: FleetPuzzleMarks;
+    selectedMark: FleetPuzzlePlacedMark;
     operation: FleetPuzzleOperation | null;
     shipDecision: FleetPuzzleShipDecision | null;
     retractedShipCount: number;
+    boardRevision: string;
+    onSelectMark: (mark: FleetPuzzlePlacedMark) => void;
     onTraceStroke: (stroke: FleetPuzzleStroke) => void;
     onEndStroke: () => void;
     onCancelStroke: () => void;
@@ -54,11 +59,14 @@ export function FleetPuzzlePlay({
   recordFeedback,
   board,
   marks,
-  settledMarks,
+  committedMarks,
+  selectedMark,
   operation,
   shipDecision,
   retractedShipCount,
   canUndo,
+  boardRevision,
+  onSelectMark,
   onTraceStroke,
   onEndStroke,
   onCancelStroke,
@@ -78,13 +86,10 @@ export function FleetPuzzlePlay({
   const completed = progress !== "playing";
   const view = completed
     ? createFleetPuzzleBoardView(board, fillFleetPuzzleBlanks(marks))
-    : createFleetPuzzleBoardView(board, marks, settledMarks);
-  const completion = useCompletion({
-    size: board.size,
-    marks,
-    operation,
-    completed,
-  });
+    : createFleetPuzzleBoardView(board, marks, committedMarks);
+  const completion = completed
+    ? createFleetPuzzleCompletion({ size: board.size, marks, operation })
+    : null;
   const clearStepCount = getClearStepCount(board.fleet.length);
   useFleetPuzzleSoundEffects(operation, shipDecision, progress, clearStepCount);
 
@@ -135,6 +140,8 @@ export function FleetPuzzlePlay({
               operation={operation}
               shipDecision={shipDecision}
               completion={completion}
+              selectedMark={selectedMark}
+              boardRevision={boardRevision}
               interactionDisabled={completed}
               onTraceStroke={onTraceStroke}
               onEndStroke={onEndStroke}
@@ -146,7 +153,14 @@ export function FleetPuzzlePlay({
       </main>
       <footer className="flex h-34 shrink-0 flex-col items-center justify-between px-4 pb-2">
         <FleetPuzzleFleetList fleet={view.fleet} shipDecision={shipDecision} />
-        <div className="flex h-14 items-center">
+        <div className="grid h-14 w-full grid-cols-[1fr_auto_1fr] items-center gap-4">
+          <div className="flex justify-end">
+            <FleetPuzzleMarkToggle
+              selectedMark={selectedMark}
+              disabled={completed}
+              onSelect={onSelectMark}
+            />
+          </div>
           <UndoButton disabled={!canUndo} onUndo={onUndo} />
         </div>
       </footer>

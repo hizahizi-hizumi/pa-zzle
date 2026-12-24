@@ -16,9 +16,6 @@ import {
 } from "@/games/fleet-puzzle/puzzle/transitions";
 import { type GameSession, getClearedSessionElapsedMs } from "@/games/session";
 
-/** 解けた盤面にした最後の船のマスと、その時刻。 */
-type FleetPuzzlePendingClear = { cellIndex: number; solvedAt: number };
-
 /**
  * 置くと決めた船を後で消したことを数えるための番号。続けてつながった船は、何回に分けて置いても同じ番号にする。
  * 一度消した船の残りに足した船は、決め直したものなので別の番号にする。待ったと盤面を戻すでは元に戻さない。
@@ -41,12 +38,6 @@ export type FleetPuzzleSession = GameSession<
     restartCount: number;
     undoCount: number;
     history: readonly FleetPuzzleMarks[];
-    /**
-     * 1マスを船にして盤面が解けても、海へ進める途中で船を通っただけかもしれないので、ここに残してクリアを待つ。
-     * 続けて同じマスを海にするか、待った・盤面を戻すで船を戻せば取り消す。
-     * ほかのマスか数字を押すか、`confirmFleetPuzzleSessionClear` を呼べばクリアにする。
-     */
-    pendingClear: FleetPuzzlePendingClear | null;
   };
 
 export type FleetPuzzleSessionResult = {
@@ -73,7 +64,6 @@ export function createFleetPuzzleSession(
     restartCount: 0,
     undoCount: 0,
     history: [],
-    pendingClear: null,
     decidedShipIds: puzzleState.map(() => null),
     nextShipId: 0,
     retractedShipIds: [],
@@ -92,8 +82,14 @@ function listRetractedShipIds({
   return [...new Set([...retractedShipIds, ...missingShipIds])];
 }
 
-/** 今の盤面の船を、置くと決めたものとして番号を付ける。前に決めた船が消えていれば、消した船に入れる。 */
-function decideShips(session: FleetPuzzleSession): FleetPuzzleSession {
+/**
+ * 今の盤面の船を、置くと決めたものとして番号を付ける。前に決めた船が消えていれば、消した船に入れる。
+ * `undecidedCellIndices` の船には、番号を付けない。
+ */
+function decideShips(
+  session: FleetPuzzleSession,
+  undecidedCellIndices: readonly number[] = [],
+): FleetPuzzleSession {
   const { problem, puzzleState } = session;
   let { nextShipId } = session;
   const { size, givens } = problem.board;
@@ -105,7 +101,8 @@ function decideShips(session: FleetPuzzleSession): FleetPuzzleSession {
     if (
       mark !== "ship" ||
       givens[cellIndex] !== null ||
-      decidedShipIds[cellIndex] !== null
+      decidedShipIds[cellIndex] !== null ||
+      undecidedCellIndices.includes(cellIndex)
     ) {
       continue;
     }
@@ -143,16 +140,7 @@ function clearSession(
     ...decideShips(session),
     status: "cleared",
     clearedAt,
-    pendingClear: null,
   };
-}
-
-export function confirmFleetPuzzleSessionClear(
-  session: FleetPuzzleSession,
-): FleetPuzzleSession {
-  return session.pendingClear === null
-    ? session
-    : clearSession(session, session.pendingClear.solvedAt);
 }
 
 function recordInput(
@@ -162,17 +150,20 @@ function recordInput(
   const changedCells = marks.flatMap((mark, cellIndex) =>
     mark === session.puzzleState[cellIndex] ? [] : [cellIndex],
   );
-  const continuesEditing = changedCells.every((cellIndex) =>
+  const stillEditingCells = changedCells.filter((cellIndex) =>
     session.editingCellIndices.includes(cellIndex),
   );
+  const continuesEditing = stillEditingCells.length === changedCells.length;
   return {
     ...(continuesEditing
       ? session
-      : { ...decideShips(session), editingCellIndices: changedCells }),
+      : {
+          ...decideShips(session, stillEditingCells),
+          editingCellIndices: changedCells,
+        }),
     puzzleState: marks,
     inputCount: session.inputCount + 1,
     history: [...session.history, session.puzzleState],
-    pendingClear: null,
   };
 }
 
@@ -184,13 +175,6 @@ export function paintFleetPuzzleSessionStroke(
   if (session.status !== "playing") {
     return session;
   }
-  const [startIndex] = stroke.cellIndices;
-  if (
-    session.pendingClear !== null &&
-    session.pendingClear.cellIndex !== startIndex
-  ) {
-    return confirmFleetPuzzleSessionClear(session);
-  }
 
   const { board } = session.problem;
   const marks = paintFleetPuzzleStroke(board, session.puzzleState, stroke);
@@ -199,16 +183,9 @@ export function paintFleetPuzzleSessionStroke(
   }
 
   const next = recordInput(session, marks);
-  if (startIndex === undefined || !isFleetPuzzleSolved(board, marks)) {
-    return next;
-  }
-  // 1マスを押して船にしただけなら、続けて押して海へ進める途中かもしれない。
-  return stroke.firstNeighborIndex === null && marks[startIndex] === "ship"
-    ? {
-        ...next,
-        pendingClear: { cellIndex: startIndex, solvedAt: operatedAt },
-      }
-    : clearSession(next, operatedAt);
+  return isFleetPuzzleSolved(board, marks)
+    ? clearSession(next, operatedAt)
+    : next;
 }
 
 export function fillFleetPuzzleSessionLineWater(
@@ -217,9 +194,6 @@ export function fillFleetPuzzleSessionLineWater(
 ): FleetPuzzleSession {
   if (session.status !== "playing") {
     return session;
-  }
-  if (session.pendingClear !== null) {
-    return confirmFleetPuzzleSessionClear(session);
   }
 
   const marks = fillFleetPuzzleLineWater(
@@ -238,24 +212,18 @@ export function canUndoFleetPuzzleSession(
 
 export function undoFleetPuzzleSession(
   session: FleetPuzzleSession,
-  operatedAt: number,
 ): FleetPuzzleSession {
   const previous = session.history.at(-1);
   if (previous === undefined || !canUndoFleetPuzzleSession(session)) {
     return session;
   }
 
-  const next: FleetPuzzleSession = {
+  return {
     ...session,
     puzzleState: previous,
     history: session.history.slice(0, -1),
     undoCount: session.undoCount + 1,
-    pendingClear: null,
   };
-  // 解けた盤面の船を海へ進めた後の待ったでは、押し進める途中ではなく、解けた盤面を選んで戻している。
-  return isFleetPuzzleSolved(session.problem.board, previous)
-    ? clearSession(next, operatedAt)
-    : next;
 }
 
 export function canRestartFleetPuzzleSession(
@@ -279,7 +247,6 @@ export function restartFleetPuzzleSession(
         puzzleState: createInitialFleetPuzzleMarks(session.problem.board),
         history: [],
         restartCount: session.restartCount + 1,
-        pendingClear: null,
         editingCellIndices: [],
       })
     : session;

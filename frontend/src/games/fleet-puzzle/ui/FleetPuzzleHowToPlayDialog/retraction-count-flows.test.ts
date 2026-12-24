@@ -12,11 +12,11 @@ describe("createFleetPuzzleRetractionCountFigure", () => {
     expect(counts).toEqual([0, 1, 0, 1, 0, 1]);
   });
 
-  test("どの流れも、右上に船があり左下に海がある同じ姿から始まること", () => {
+  test("どの流れも、右上だけに船がある同じ姿から始まること", () => {
     const openings = figures.map(({ frames }) => frames[0]?.figure.marks);
 
     expect(new Set(openings.map((marks) => JSON.stringify(marks)))).toEqual(
-      new Set([JSON.stringify([null, "ship", "water", null])]),
+      new Set([JSON.stringify([null, "ship", null, null])]),
     );
   });
 
@@ -29,7 +29,7 @@ describe("createFleetPuzzleRetractionCountFigure", () => {
     expect(steps).toEqual([
       ["押す"],
       ["押す", "押す"],
-      ["押す", "押す", "戻る:押す/2回"],
+      ["押す", "押す", "戻る:押す"],
       ["数字を/押す", "待った/2回"],
       ["待った"],
       ["盤面を/戻す"],
@@ -59,9 +59,9 @@ describe("createFleetPuzzleRetractionCountFigure", () => {
       .map(({ frames }) => frames[1]?.figure.marks);
 
     expect(middles).toEqual([
-      [null, "ship", null, null],
-      [null, "ship", null, null],
-      ["water", "ship", "water", null],
+      [null, "ship", "water", null],
+      [null, "ship", "water", null],
+      ["water", "ship", null, null],
     ]);
   });
 

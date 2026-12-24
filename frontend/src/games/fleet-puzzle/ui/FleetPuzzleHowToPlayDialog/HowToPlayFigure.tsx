@@ -3,7 +3,10 @@ import type { ReactNode } from "react";
 import { HOW_TO_PLAY_GOAL_REPLAY_ROW_HEIGHT_PX } from "@/components/HowToPlayGoalFrame";
 import type { FleetPuzzleOperation } from "@/games/fleet-puzzle/play/operation";
 import type { FleetPuzzleShipDecision } from "@/games/fleet-puzzle/play/ship-decision";
-import type { FleetPuzzleLine } from "@/games/fleet-puzzle/puzzle/board";
+import type {
+  FleetPuzzleLine,
+  FleetPuzzlePlacedMark,
+} from "@/games/fleet-puzzle/puzzle/board";
 import type { FleetPuzzleBoardView } from "@/games/fleet-puzzle/puzzle/board-view";
 import type { FleetPuzzleStroke } from "@/games/fleet-puzzle/puzzle/transitions";
 import { CLUE_BAND_WIDTH } from "@/games/fleet-puzzle/ui/board/board-geometry";
@@ -30,6 +33,7 @@ type HowToPlayFigureProps = {
   operation?: FleetPuzzleOperation | null;
   shipDecision?: FleetPuzzleShipDecision | null;
   completion?: FleetPuzzleCompletion | null;
+  selectedMark?: FleetPuzzlePlacedMark;
   cellOverlays?: ReadonlyMap<number, ReactNode>;
   clueOverlay?: { line: FleetPuzzleLine; overlay: ReactNode } | null;
   touchTraceCells?: readonly number[];
@@ -79,6 +83,7 @@ export function HowToPlayFigure({
   operation = null,
   shipDecision = null,
   completion = null,
+  selectedMark = "ship",
   cellOverlays,
   clueOverlay = null,
   touchTraceCells = [],
@@ -94,6 +99,7 @@ export function HowToPlayFigure({
           operation={operation}
           shipDecision={shipDecision}
           completion={completion}
+          selectedMark={selectedMark}
           interactionDisabled={label !== undefined}
           cellOverlays={cellOverlays}
           clueOverlay={clueOverlay}

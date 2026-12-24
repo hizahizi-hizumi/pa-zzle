@@ -5,6 +5,7 @@ import type { FleetPuzzleShipDecision } from "@/games/fleet-puzzle/play/ship-dec
 import {
   createInitialFleetPuzzleMarks,
   type FleetPuzzleMarks,
+  type FleetPuzzlePlacedMark,
   parseFleetPuzzleBoard,
 } from "@/games/fleet-puzzle/puzzle/board";
 import { createFleetPuzzleBoardView } from "@/games/fleet-puzzle/puzzle/board-view";
@@ -44,10 +45,14 @@ describe("FleetPuzzleBoard", () => {
       interactionDisabled = false,
       operation = null,
       shipDecision = null,
+      selectedMark = "ship",
+      boardRevision,
     }: {
       interactionDisabled?: boolean;
       operation?: FleetPuzzleOperation | null;
       shipDecision?: FleetPuzzleShipDecision | null;
+      selectedMark?: FleetPuzzlePlacedMark;
+      boardRevision?: string;
     } = {},
   ) {
     return (
@@ -55,6 +60,8 @@ describe("FleetPuzzleBoard", () => {
         view={createFleetPuzzleBoardView(board, marks)}
         operation={operation}
         shipDecision={shipDecision}
+        selectedMark={selectedMark}
+        boardRevision={boardRevision}
         interactionDisabled={interactionDisabled}
         {...callbacks}
       />
@@ -95,7 +102,7 @@ describe("FleetPuzzleBoard", () => {
       fireEvent.pointerDown(getBoard(), pointAt(1, 1));
 
       expect(callbacks.onTraceStroke).toHaveBeenCalledExactlyOnceWith(
-        createFleetPuzzlePress(4),
+        createFleetPuzzlePress(4, "ship"),
       );
     });
 
@@ -121,10 +128,10 @@ describe("FleetPuzzleBoard", () => {
       fireEvent.click(screen.getByRole("button", { name: /^2行2列/ }));
 
       expect(callbacks.onTraceStroke).toHaveBeenCalledExactlyOnceWith(
-        createFleetPuzzlePress(4),
+        createFleetPuzzlePress(4, "ship"),
       );
       expect(callbacks.onEndStroke).toHaveBeenCalledExactlyOnceWith(
-        createFleetPuzzlePress(4),
+        createFleetPuzzlePress(4, "ship"),
       );
     });
 
@@ -167,6 +174,54 @@ describe("FleetPuzzleBoard", () => {
     });
   });
 
+  describe("海を選んでいる場合", () => {
+    beforeEach(() => {
+      renderBoard(initialMarks, { selectedMark: "water" });
+    });
+
+    test("指でマスを押すと、海を置くなぞりを始めること", () => {
+      fireEvent.pointerDown(getBoard(), pointAt(1, 1));
+
+      expect(callbacks.onTraceStroke).toHaveBeenCalledExactlyOnceWith(
+        createFleetPuzzlePress(4, "water"),
+      );
+    });
+
+    test("キーボードでマスを押すと、海を置くこと", () => {
+      fireEvent.click(screen.getByRole("button", { name: /^2行2列/ }));
+
+      expect(callbacks.onEndStroke).toHaveBeenCalledExactlyOnceWith(
+        createFleetPuzzlePress(4, "water"),
+      );
+    });
+  });
+
+  describe("マウスの右のボタンで押す場合", () => {
+    const rightButton = { pointerType: "mouse", button: 2 };
+
+    test.each([
+      ["船", "ship"],
+      ["海", "water"],
+    ] as const)("%sを選んでいても、マスに海を置くこと", (_, selectedMark) => {
+      renderBoard(initialMarks, { selectedMark });
+
+      fireEvent.pointerDown(getBoard(), { ...pointAt(1, 1), ...rightButton });
+
+      expect(callbacks.onTraceStroke).toHaveBeenCalledExactlyOnceWith(
+        createFleetPuzzlePress(4, "water"),
+      );
+    });
+
+    test("数字は受け付けないこと", () => {
+      renderBoard(initialMarks);
+
+      fireEvent.pointerDown(getBoard(), { ...rowCluePoint, ...rightButton });
+      fireEvent.pointerUp(getBoard(), { ...rowCluePoint, ...rightButton });
+
+      expect(callbacks.onPressClue).not.toHaveBeenCalled();
+    });
+  });
+
   describe("マスに指を置いている場合", () => {
     beforeEach(() => {
       renderBoard(initialMarks);
@@ -179,6 +234,7 @@ describe("FleetPuzzleBoard", () => {
 
       expect(callbacks.onTraceStroke).toHaveBeenCalledExactlyOnceWith({
         cellIndices: [3, 4, 5],
+        mark: "ship",
         firstNeighborIndex: 4,
       });
     });
@@ -187,7 +243,7 @@ describe("FleetPuzzleBoard", () => {
       fireEvent.pointerUp(getBoard(), pointAt(1, 0));
 
       expect(callbacks.onEndStroke).toHaveBeenCalledExactlyOnceWith(
-        createFleetPuzzlePress(3),
+        createFleetPuzzlePress(3, "ship"),
       );
       expect(callbacks.onCancelStroke).not.toHaveBeenCalled();
     });
@@ -196,6 +252,24 @@ describe("FleetPuzzleBoard", () => {
       fireEvent.pointerCancel(getBoard(), pointAt(1, 0));
 
       expect(callbacks.onCancelStroke).toHaveBeenCalledOnce();
+      expect(callbacks.onEndStroke).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("なぞっている途中で、待ったなどで盤面が替わった場合", () => {
+    beforeEach(() => {
+      const { rerender } = renderBoard(initialMarks, { boardRevision: "0" });
+      fireEvent.pointerDown(getBoard(), pointAt(1, 0));
+      fireEvent.pointerMove(getBoard(), pointAt(1, 1));
+      rerender(createBoardElement(initialMarks, { boardRevision: "1" }));
+      vi.clearAllMocks();
+    });
+
+    test("指を動かしても離しても、前のなぞりを知らせないこと", () => {
+      fireEvent.pointerMove(getBoard(), pointAt(1, 2));
+      fireEvent.pointerUp(getBoard(), pointAt(1, 2));
+
+      expect(callbacks.onTraceStroke).not.toHaveBeenCalled();
       expect(callbacks.onEndStroke).not.toHaveBeenCalled();
     });
   });
@@ -214,8 +288,8 @@ describe("FleetPuzzleBoard", () => {
       fireEvent.pointerUp(getBoard(), secondFinger);
 
       expect(callbacks.onEndStroke.mock.calls).toEqual([
-        [createFleetPuzzlePress(3)],
-        [createFleetPuzzlePress(8)],
+        [createFleetPuzzlePress(3, "ship")],
+        [createFleetPuzzlePress(8, "ship")],
       ]);
       expect(callbacks.onCancelStroke).not.toHaveBeenCalled();
     });
@@ -230,7 +304,7 @@ describe("FleetPuzzleBoard", () => {
         index: 1,
       });
       expect(callbacks.onEndStroke).toHaveBeenCalledExactlyOnceWith(
-        createFleetPuzzlePress(8),
+        createFleetPuzzlePress(8, "ship"),
       );
     });
 
@@ -244,6 +318,7 @@ describe("FleetPuzzleBoard", () => {
 
       expect(callbacks.onEndStroke).toHaveBeenCalledExactlyOnceWith({
         cellIndices: [3, 4, 5],
+        mark: "ship",
         firstNeighborIndex: 4,
       });
     });
@@ -434,6 +509,7 @@ describe("FleetPuzzleBoard", () => {
       render(
         <FleetPuzzleBoard
           view={createFleetPuzzleBoardView(board, initialMarks)}
+          selectedMark="ship"
           interactionDisabled={false}
           clueBandHidden
           touchTraceCells={[4]}
@@ -459,7 +535,7 @@ describe("FleetPuzzleBoard", () => {
 
       expect(tracedWhilePressing).toBe(0);
       expect(callbacks.onEndStroke).toHaveBeenCalledWith(
-        createFleetPuzzlePress(8),
+        createFleetPuzzlePress(8, "ship"),
       );
     });
 
@@ -475,7 +551,7 @@ describe("FleetPuzzleBoard", () => {
       fireEvent.pointerDown(getBoard(), pointInCropped(1, 1));
 
       expect(callbacks.onTraceStroke).toHaveBeenCalledWith(
-        createFleetPuzzlePress(4),
+        createFleetPuzzlePress(4, "ship"),
       );
     });
 

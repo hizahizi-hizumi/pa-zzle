@@ -4,6 +4,7 @@ import type {
   FleetPuzzleLine,
   FleetPuzzleMark,
   FleetPuzzleMarks,
+  FleetPuzzlePlacedMark,
 } from "@/games/fleet-puzzle/puzzle/board";
 
 export type FleetPuzzleHowToPlayBoard = {
@@ -19,13 +20,16 @@ export type FleetPuzzleHowToPlayBoard = {
 };
 
 export type FleetPuzzleExampleMove =
-  | { type: "press"; cellIndices: readonly number[] }
+  /** `secondary` は、右クリックで押す手。 */
+  | { type: "press"; cellIndices: readonly number[]; secondary?: boolean }
   | { type: "trace"; cellIndices: readonly number[] }
   | { type: "press-line"; line: FleetPuzzleLine };
 
 export type FleetPuzzleHowToPlayExample = FleetPuzzleHowToPlayBoard & {
   /** 手がかりで示す手。 */
   move?: FleetPuzzleExampleMove;
+  /** 押すと置く物。渡さなければ船。 */
+  selectedMark?: FleetPuzzlePlacedMark;
 };
 
 export type FleetPuzzleFigureState = {
@@ -161,18 +165,56 @@ export const formingExample: FleetPuzzleHowToPlayExample = {
 /** 数字に届いて船の形が決まらないよう、数字を大きくしておく。 */
 const openClueRows = ["###", "###", "###"] as const;
 
+/** 船と海を選んで置く例にも使う。 */
+export const blankBoard = {
+  rows: ["...", "...", "..."],
+  clueRows: openClueRows,
+  fleet: ampleFleet,
+} as const satisfies FleetPuzzleHowToPlayBoard;
+
+const placedShipBoard = {
+  ...blankBoard,
+  rows: ["...", ".#.", "..."],
+} as const satisfies FleetPuzzleHowToPlayBoard;
+
+const centerCell = 4;
+
+/** 自分で置いた船を押すと、選んでいる物で変わり方が違う。 */
+export const pressPlacedShipExamples = {
+  ship: {
+    ...placedShipBoard,
+    move: { type: "press", cellIndices: [centerCell] },
+  },
+  water: {
+    ...placedShipBoard,
+    move: { type: "press", cellIndices: [centerCell] },
+    selectedMark: "water",
+  },
+} as const satisfies Record<string, FleetPuzzleHowToPlayExample>;
+
+export const secondaryPressExample: FleetPuzzleHowToPlayExample = {
+  ...blankBoard,
+  move: { type: "press", cellIndices: [centerCell], secondary: true },
+};
+
+/** 船と海を選んで置く例で、手がかりで順に示す、置く所と置く物。 */
+export const selectMarkPlacements = [
+  { cellIndex: 3, mark: "ship" },
+  { cellIndex: centerCell, mark: "water" },
+] as const satisfies readonly {
+  cellIndex: number;
+  mark: FleetPuzzlePlacedMark;
+}[];
+
 export const extendExamples = {
   ship: {
-    rows: ["...", "...", "..."],
-    clueRows: openClueRows,
-    fleet: ampleFleet,
+    ...blankBoard,
     move: { type: "trace", cellIndices: [3, 4, 5] },
   },
   water: {
-    rows: ["...", "~..", "..."],
-    clueRows: openClueRows,
-    fleet: ampleFleet,
+    ...blankBoard,
     move: { type: "trace", cellIndices: [3, 4, 5] },
+    selectedMark: "water",
   },
 } as const satisfies Record<string, FleetPuzzleHowToPlayExample>;
 
@@ -188,6 +230,7 @@ export const eraseExamples = {
     clueRows: openClueRows,
     fleet: ampleFleet,
     move: { type: "trace", cellIndices: [3, 4, 5] },
+    selectedMark: "water",
   },
 } as const satisfies Record<string, FleetPuzzleHowToPlayExample>;
 
@@ -211,23 +254,6 @@ export const lineExamples = [
   },
 ] as const satisfies readonly FleetPuzzleHowToPlayExample[];
 
-/** 1マスだけを見せる図と例の盤面。まん中のマスだけを切り出して見せる。 */
-export const singleCellBoard: FleetPuzzleHowToPlayBoard = {
-  rows: ["...", "...", "..."],
-  clueRows: openClueRows,
-  fleet: ampleFleet,
-};
-
-export const singleCellIndex = 4;
-
-/** 押すたびに変わる順。最後は最初の姿に戻る。 */
-export const cycleMarks = [
-  null,
-  "ship",
-  "water",
-  null,
-] as const satisfies readonly FleetPuzzleMark[];
-
 export const retractionCountBoard: FleetPuzzleHowToPlayBoard = {
   rows: ["..", ".."],
   clueRows: ["##", "##"],
@@ -238,7 +264,8 @@ const upperRightCell = 1;
 const lowerLeftCell = 2;
 
 export type FleetPuzzleRetractionCountMove =
-  | { type: "press"; cellIndex: number; count?: number }
+  /** `mark` は押すときに選んでいる物。渡さなければ船。 */
+  | { type: "press"; cellIndex: number; mark?: FleetPuzzlePlacedMark }
   | { type: "press-line"; line: FleetPuzzleLine }
   | { type: "undo"; count: number }
   | { type: "restart" };
@@ -252,12 +279,15 @@ export type FleetPuzzleRetractionCountFlow = {
   caption: string;
 };
 
-/** 斜めの2マスに船を置くとくっついて決まりに反するので、左下のマスは海にしておく。 */
 export const retractionCountOpening: readonly FleetPuzzleRetractionCountMove[] =
-  [
-    { type: "press", cellIndex: lowerLeftCell, count: 2 },
-    { type: "press", cellIndex: upperRightCell },
-  ];
+  [{ type: "press", cellIndex: upperRightCell }];
+
+/** 斜めの2マスに船を置くとくっついて決まりに反するので、ほかのマスには海を付ける。 */
+const pressOtherCell = {
+  type: "press",
+  cellIndex: lowerLeftCell,
+  mark: "water",
+} as const satisfies FleetPuzzleRetractionCountMove;
 
 export const retractionCountFlows = [
   {
@@ -265,18 +295,12 @@ export const retractionCountFlows = [
     caption: "同じマスを/続けて押す",
   },
   {
-    moves: [
-      { type: "press", cellIndex: lowerLeftCell },
-      { type: "press", cellIndex: upperRightCell },
-    ],
+    moves: [pressOtherCell, { type: "press", cellIndex: upperRightCell }],
     caption: "ほかのマスを/押してから/戻って押す",
   },
   {
-    moves: [
-      { type: "press", cellIndex: lowerLeftCell },
-      { type: "press", cellIndex: upperRightCell },
-    ],
-    returnMove: { type: "press", cellIndex: upperRightCell, count: 2 },
+    moves: [pressOtherCell, { type: "press", cellIndex: upperRightCell }],
+    returnMove: { type: "press", cellIndex: upperRightCell },
     caption: "ほかのマスを/押した後でも/続けて押して/船に戻す",
   },
   {
