@@ -4,7 +4,6 @@ import {
   type ReactNode,
   type PointerEvent as ReactPointerEvent,
   useCallback,
-  useContext,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -37,14 +36,16 @@ import {
 } from "@/games/number-snake/ui/board/keyboard-input";
 import { animateBlockingNumber } from "@/games/number-snake/ui/board/NumberSnakeBoard/animate-blocking-number";
 import { animatePlacement } from "@/games/number-snake/ui/board/NumberSnakeBoard/animate-placement";
-import { NumberSnakeCell } from "@/games/number-snake/ui/board/NumberSnakeBoard/NumberSnakeCell";
-import { NumberSnakeCord } from "@/games/number-snake/ui/board/NumberSnakeBoard/NumberSnakeCord";
+import { getOutwardAngle } from "@/games/number-snake/ui/board/NumberSnakeBoard/body-shape";
+import { NumberSnakeBody } from "@/games/number-snake/ui/board/NumberSnakeBoard/NumberSnakeBody";
+import {
+  NumberSnakeCell,
+  type NumberSnakeCellFigure,
+} from "@/games/number-snake/ui/board/NumberSnakeBoard/NumberSnakeCell";
 import {
   numberSnakeTone,
   numberSnakeToneStyle,
 } from "@/games/number-snake/ui/number-snake-tone";
-import { TrialFigure } from "@/games/number-snake/ui/world-trial/TrialFigure";
-import { TrialWorldContext } from "@/games/number-snake/ui/world-trial/trial-world";
 import { cn } from "@/lib/utils";
 
 export type NumberSnakeBoardTrace = {
@@ -105,7 +106,6 @@ export function NumberSnakeBoard({
   touchScrollLock = "board",
 }: NumberSnakeBoardProps) {
   const { size } = board;
-  const { world } = useContext(TrialWorldContext);
   const [focusableCellIndex, setFocusableCellIndex] = useState(0);
   const cellElementRefs = useRef(new Map<number, HTMLButtonElement>());
   const boardRef = useRef<HTMLDivElement>(null);
@@ -115,12 +115,13 @@ export function NumberSnakeBoard({
     [size, numbers],
   );
   const separatedCells = listNumberSnakeSeparatedCells(links);
+  const completed = links.every(({ state }) => state === "connected");
   const surrounding =
     selectedNumber === null
       ? null
       : findSurroundingNumberSnakeNumbers(numbers, selectedNumber);
 
-  // 開いたときから並んでいる玉は動かさず、描いた後に変わった分だけを動かす。
+  // 開いたときから並んでいる数字は動かさず、描いた後に変わった分だけを動かす。
   const drawnRef = useRef({ numbers, links });
   useLayoutEffect(() => {
     const before = drawnRef.current;
@@ -255,6 +256,32 @@ export function NumberSnakeBoard({
     }
   }
 
+  function getFigure(number: number, cellIndex: number): NumberSnakeCellFigure {
+    const [before, after] = [links[number - 2], links[number - 1]].map(
+      (link) => (link?.state === "connected" ? link : null),
+    );
+    const connected = before !== null || after !== null;
+    if (number === 1) {
+      const neighbor = after?.cellIndices[1] ?? null;
+      const outwardAngle = getOutwardAngle(size, cellIndex, neighbor);
+      return {
+        connected,
+        end: { kind: "tail", outwardAngle },
+        completed,
+      };
+    }
+    if (number === numbers.length) {
+      const neighbor = before?.cellIndices[0] ?? null;
+      const outwardAngle = getOutwardAngle(size, cellIndex, neighbor);
+      return {
+        connected,
+        end: { kind: "head", outwardAngle },
+        completed,
+      };
+    }
+    return { connected, end: null, completed };
+  }
+
   return (
     <div
       ref={boardRef}
@@ -262,7 +289,7 @@ export function NumberSnakeBoard({
       aria-label={`${NUMBER_SNAKE_DISPLAY_NAME}盤面`}
       {...(spotlightArea && { [TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE]: "" })}
       className={cn(
-        "relative size-full select-none rounded-[5%] bg-(--bead-tray) shadow-[0_2px_5px_rgb(60_45_20/0.35)] [-webkit-touch-callout:none] [container-type:inline-size]",
+        "relative size-full select-none rounded-[4%] bg-(--snake-board) [-webkit-touch-callout:none] [container-type:inline-size]",
         trace && touchScrollLock === "board"
           ? "touch-none"
           : "touch-manipulation",
@@ -270,9 +297,7 @@ export function NumberSnakeBoard({
       style={
         {
           ...numberSnakeToneStyle,
-          ...getTutorialSpotlightAreaColorStyle(numberSnakeTone.tray),
-          "--number-snake-cell-size": `calc(100cqw / ${size})`,
-          ...world?.boardStyle,
+          ...getTutorialSpotlightAreaColorStyle(numberSnakeTone.board),
         } as CSSProperties
       }
       onKeyDown={handleKeyDown}
@@ -281,34 +306,7 @@ export function NumberSnakeBoard({
       onPointerUp={handlePointerUp}
       onPointerCancel={handlePointerCancel}
     >
-      {world ? (
-        <TrialFigure
-          key={world.id}
-          world={world}
-          board={board}
-          numbers={numbers}
-          links={links}
-          separatedCells={separatedCells}
-          blockingNumber={blockingNumber}
-          ringedCellIndices={
-            new Set(
-              numbers.flatMap((number, cellIndex) =>
-                number !== null &&
-                (number === surrounding?.before ||
-                  number === surrounding?.after)
-                  ? [cellIndex]
-                  : [],
-              ),
-            )
-          }
-        />
-      ) : (
-        <NumberSnakeCord
-          size={size}
-          links={links}
-          completed={links.every(({ state }) => state === "connected")}
-        />
-      )}
+      <NumberSnakeBody size={size} links={links} completed={completed} />
       <div
         className="relative grid size-full"
         style={{
@@ -329,13 +327,13 @@ export function NumberSnakeBoard({
                 given: isNumberSnakeGivenCell(board, cellIndex),
                 separated: separatedCells.has(cellIndex),
               }}
+              figure={number === null ? null : getFigure(number, cellIndex)}
               ringed={
                 number !== null &&
                 (number === surrounding?.before ||
                   number === surrounding?.after) &&
                 !unringedCellIndices.includes(cellIndex)
               }
-              drawn={world === null}
               disabled={interactionDisabled}
               locksTouchScroll={
                 trace !== undefined &&

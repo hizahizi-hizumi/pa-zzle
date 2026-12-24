@@ -35,9 +35,9 @@ describe("NumberSnakeClearAnimation", () => {
   function renderAnimation(active: boolean) {
     render(
       <NumberSnakeClearAnimation active={active} onComplete={onComplete}>
-        <span data-bead="3" />
-        <span data-bead="1" />
-        <span data-bead="2" />
+        <span data-number="3" />
+        <span data-number="1" />
+        <span data-number="2" />
       </NumberSnakeClearAnimation>,
     );
   }
@@ -52,10 +52,10 @@ describe("NumberSnakeClearAnimation", () => {
       renderAnimation(true);
     });
 
-    test("盤面の並びではなく、数字の小さい順に玉を動かし始めること", () => {
+    test("盤面の並びではなく、数字の小さい順に動かし始めること", () => {
       const order = animate.mock.contexts
-        .map((bead, call) => ({
-          bead: (bead as HTMLElement).dataset.bead,
+        .map((element, call) => ({
+          number: (element as HTMLElement).dataset.number,
           delay: Number(
             (
               animate.mock.calls[call]?.[1] as
@@ -65,7 +65,7 @@ describe("NumberSnakeClearAnimation", () => {
           ),
         }))
         .sort((left, right) => left.delay - right.delay)
-        .map(({ bead }) => bead);
+        .map(({ number }) => number);
 
       expect(order.slice(0, 3)).toEqual(["1", "2", "3"]);
     });

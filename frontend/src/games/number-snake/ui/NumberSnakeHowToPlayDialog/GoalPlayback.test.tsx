@@ -50,11 +50,12 @@ function advance(ms: number): void {
   });
 }
 
-/** 線は数字を置いた反応でも動くので、クリア演出だけが動かす道の順の玉を数える。 */
+/** 胴は数字を置いた反応でも動くので、クリア演出だけが動かす道の順の数字を数える。 */
 function countClearedBeads(): number {
   return new Set(
     animate.mock.contexts.filter(
-      (element) => element instanceof Element && element.matches("[data-bead]"),
+      (element) =>
+        element instanceof Element && element.matches("[data-number]"),
     ),
   ).size;
 }

@@ -5,9 +5,9 @@ import removedSoundUrl from "@/games/number-snake/assets/sounds/removed.flac";
 import type { NumberSnakeOperation } from "@/games/number-snake/play/use-number-snake-play";
 import {
   getNumberSnakeClearArrivalMs,
-  NUMBER_SNAKE_CLEAR_BEAD_PEAK_MS,
   NUMBER_SNAKE_CLEAR_FINISH_OFFSET_MS,
-  NUMBER_SNAKE_CORD_TUG_PEAK_MS,
+  NUMBER_SNAKE_CLEAR_NUMBER_PEAK_MS,
+  NUMBER_SNAKE_TUG_PEAK_MS,
 } from "@/games/number-snake/ui/board/board-motion-timing";
 import type { GameProgress } from "@/games/play";
 import {
@@ -55,7 +55,7 @@ function playOperationSound(operation: NumberSnakeOperation): void {
       { sound: placedSound, offsetMs: 0 },
       ...Array.from({ length: operation.connectionCount }, (_, index) => ({
         sound: linkedSound,
-        offsetMs: NUMBER_SNAKE_CORD_TUG_PEAK_MS + index * LINK_INTERVAL_MS,
+        offsetMs: NUMBER_SNAKE_TUG_PEAK_MS + index * LINK_INTERVAL_MS,
       })),
     ],
     { variation: REPEATED_SOUND_VARIATION },
@@ -79,7 +79,7 @@ export function useNumberSnakeSoundEffects(
         playSound(linkedSound, {
           delayMs:
             getNumberSnakeClearArrivalMs(ratio) +
-            NUMBER_SNAKE_CLEAR_BEAD_PEAK_MS,
+            NUMBER_SNAKE_CLEAR_NUMBER_PEAK_MS,
           playbackRate: 2 ** ((ratio * CLEAR_LINK_RISE_SEMITONES) / 12),
           volume: CLEAR_LINK_VOLUME,
         });

@@ -2,7 +2,6 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
   type WheelEvent as ReactWheelEvent,
-  useContext,
   useLayoutEffect,
   useRef,
 } from "react";
@@ -14,14 +13,13 @@ import {
   type NumberSnakeNumbers,
 } from "@/games/number-snake/puzzle/board";
 import { hasModifierKey } from "@/games/number-snake/ui/board/keyboard-input";
-import { NumberSnakeBead } from "@/games/number-snake/ui/NumberSnakeBead";
 import { findNumberInAdjacentRow } from "@/games/number-snake/ui/NumberSnakeNumberPad/adjacent-row-number";
+import { NumberSnakePadNumber } from "@/games/number-snake/ui/NumberSnakeNumberPad/NumberSnakePadNumber";
 import {
   getNumberPadGap,
   getNumberPadScrollLeft,
 } from "@/games/number-snake/ui/NumberSnakeNumberPad/number-pad-scroll";
 import { numberSnakeToneStyle } from "@/games/number-snake/ui/number-snake-tone";
-import { TrialWorldContext } from "@/games/number-snake/ui/world-trial/trial-world";
 import { cn } from "@/lib/utils";
 
 type NumberSnakeNumberPadProps = {
@@ -63,7 +61,6 @@ export function NumberSnakeNumberPad({
   onSelectNumber,
 }: NumberSnakeNumberPadProps) {
   const { getTapHandlers } = useTouchTap();
-  const { world } = useContext(TrialWorldContext);
   const scrollerRef = useRef<HTMLDivElement>(null);
   const buttonRefs = useRef(new Map<number, HTMLButtonElement>());
   const shownNumbersRef = useRef<NumberSnakeNumbers | null>(null);
@@ -145,10 +142,10 @@ export function NumberSnakeNumberPad({
   return (
     <div
       className={cn(
-        "h-14 w-full rounded-full bg-(--bead-tray) shadow-[inset_0_2px_4px_rgb(70_45_10/0.35)]",
+        "h-14 w-full rounded-full bg-(--snake-board)",
         beside && "lg:h-auto lg:rounded-[1.75rem]",
       )}
-      style={{ ...numberSnakeToneStyle, ...world?.padStyle }}
+      style={numberSnakeToneStyle}
     >
       <div
         ref={scrollerRef}
@@ -175,7 +172,7 @@ export function NumberSnakeNumberPad({
                   aria-hidden="true"
                   className="hidden size-11 shrink-0 items-center justify-center lg:flex"
                 >
-                  <span className="size-5 rounded-full bg-(--bead-hollow) shadow-[inset_0_1px_2px_rgb(70_45_10/0.4)]" />
+                  <span className="size-2 rounded-full bg-(--snake-empty)" />
                 </span>
               )
             );
@@ -196,28 +193,13 @@ export function NumberSnakeNumberPad({
               aria-pressed={selected}
               tabIndex={selected ? 0 : -1}
               disabled={interactionDisabled}
-              className="group relative size-11 shrink-0 rounded-full text-lg outline-none"
+              className="group relative size-11 shrink-0 rounded-full outline-none"
               {...getTapHandlers(() => onSelectNumber(number))}
             >
-              {world ? (
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 100 100"
-                  className="size-full overflow-visible"
-                >
-                  <world.Piece number={number} selected={selected} />
-                </svg>
-              ) : (
-                <NumberSnakeBead
-                  number={number}
-                  given={false}
-                  separated={false}
-                  ringed={selected}
-                />
-              )}
+              <NumberSnakePadNumber number={number} selected={selected} />
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute -inset-[3px] rounded-[24%] inset-ring-(--bead-focus) group-focus-visible:inset-ring-3"
+                className="pointer-events-none absolute -inset-[3px] rounded-[24%] inset-ring-(--snake-focus) group-focus-visible:inset-ring-3"
               />
               {numberOverlays?.get(number)}
             </button>

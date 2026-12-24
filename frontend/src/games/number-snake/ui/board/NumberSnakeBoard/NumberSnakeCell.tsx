@@ -4,18 +4,27 @@ import {
   getNumberSnakeCellAccessibleName,
   type NumberSnakeCellView,
 } from "@/games/number-snake/ui/board/cell-accessible-name";
-import { NumberSnakeBead } from "@/games/number-snake/ui/NumberSnakeBead";
+import {
+  NumberSnakeNumber,
+  type NumberSnakeNumberView,
+} from "@/games/number-snake/ui/board/NumberSnakeBoard/NumberSnakeCell/NumberSnakeNumber";
 import { cn } from "@/lib/utils";
+
+/** つながりから決まる、数字の姿。 */
+export type NumberSnakeCellFigure = Pick<
+  NumberSnakeNumberView,
+  "connected" | "end" | "completed"
+>;
 
 type NumberSnakeCellProps = {
   row: number;
   column: number;
   cellIndex: number;
   view: NumberSnakeCellView;
+  /** 数字の無いマスでは `null`。 */
+  figure: NumberSnakeCellFigure | null;
   /** 選んでいる数字の、前か後ろでいちばん近い数字か。 */
   ringed: boolean;
-  /** 玉とくぼみを描くか。試作の世界では、盤面の下の絵が描く。 */
-  drawn: boolean;
   disabled: boolean;
   focusable: boolean;
   locksTouchScroll: boolean;
@@ -34,8 +43,8 @@ export function NumberSnakeCell({
   column,
   cellIndex,
   view,
+  figure,
   ringed,
-  drawn,
   disabled,
   focusable,
   locksTouchScroll,
@@ -65,36 +74,27 @@ export function NumberSnakeCell({
       onFocus={() => onFocus(cellIndex)}
       data-separated={view.separated || undefined}
       className={cn(
-        "group relative flex min-h-0 min-w-0 items-center justify-center text-[calc(var(--number-snake-cell-size)*0.42)] outline-none disabled:cursor-default",
+        "group relative flex min-h-0 min-w-0 items-center justify-center outline-none disabled:cursor-default",
         locksTouchScroll && "touch-none",
       )}
     >
-      {!drawn ? (
+      {view.number === null || figure === null ? (
         <span
           aria-hidden="true"
-          className={cn(
-            "size-[56%] rounded-full",
-            view.number === null && "group-enabled:group-active:bg-white/40",
-          )}
-        />
-      ) : view.number === null ? (
-        <span
-          aria-hidden="true"
-          className="size-[46%] rounded-full bg-(--bead-hollow) shadow-[inset_0_0.1em_0.16em_rgb(70_45_10/0.4)] group-enabled:group-active:size-[64%] group-enabled:group-hover:bg-[color-mix(in_oklab,var(--bead-hollow),var(--bead-cord)_35%)]"
+          className="size-[18%] rounded-full bg-(--snake-empty) group-enabled:group-active:size-[60%] group-enabled:group-hover:bg-(--snake-body) group-enabled:group-active:bg-(--snake-body)"
         />
       ) : (
-        <span className="size-[90%]">
-          <NumberSnakeBead
-            number={view.number}
-            given={view.given}
-            separated={view.separated}
-            ringed={ringed}
-          />
-        </span>
+        <NumberSnakeNumber
+          number={view.number}
+          given={view.given}
+          separated={view.separated}
+          ringed={ringed}
+          {...figure}
+        />
       )}
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute inset-[3%] rounded-[24%] inset-ring-(--bead-focus) group-focus-visible:inset-ring-3"
+        className="pointer-events-none absolute inset-[3%] rounded-[24%] inset-ring-(--snake-focus) group-focus-visible:inset-ring-3"
       />
       {overlay}
     </button>
