@@ -1,6 +1,8 @@
+import { Link } from "react-router";
+
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Link, type Path } from "@/router";
+import type { Path } from "@/router";
 
 type GameHomePath = Exclude<
   Extract<Path, `/puzzles/${string}`>,

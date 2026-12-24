@@ -14,6 +14,7 @@ import { magicSquareCatalogEntry } from "@/app/game-integration/magic-square/mag
 import { make24CatalogEntry } from "@/app/game-integration/make-24/make-24-catalog-entry";
 import { minesweeperCatalogEntry } from "@/app/game-integration/minesweeper/minesweeper-catalog-entry";
 import { nanpureCatalogEntry } from "@/app/game-integration/nanpure/nanpure-catalog-entry";
+import { numberSnakeCatalogEntry } from "@/app/game-integration/number-snake/number-snake-catalog-entry";
 import { nurikabeCatalogEntry } from "@/app/game-integration/nurikabe/nurikabe-catalog-entry";
 import { packingPuzzleCatalogEntry } from "@/app/game-integration/packing-puzzle/packing-puzzle-catalog-entry";
 import { parkingJamCatalogEntry } from "@/app/game-integration/parking-jam/parking-jam-catalog-entry";
@@ -57,6 +58,7 @@ const allGames: readonly GameCatalogEntry[] = [
   skyscrapersCatalogEntry,
   make24CatalogEntry,
   tentsCatalogEntry,
+  numberSnakeCatalogEntry,
 ];
 
 export const gameCatalog = allGames.filter(({ homePath }) =>
