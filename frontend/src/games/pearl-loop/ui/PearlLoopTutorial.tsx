@@ -78,6 +78,9 @@ const VIOLATION_MESSAGE_DELAY_MS = 500;
 
 const NEXT_STEP_CUE_DELAY_MS = 900;
 
+/** 糸を残さなかったことの知らせを読み終えられる長さ。 */
+const TRIMMED_MESSAGE_DURATION_MS = 2500;
+
 const stageByPhase = {
   intro: "playing",
   playing: "playing",
@@ -112,7 +115,8 @@ export function PearlLoopTutorial({
   const [shownStepIndex, setShownStepIndex] = useState(progress.stepIndex);
 
   const { boardState, phase, stepIndex, violated } = progress;
-  const { violationCount } = boardState;
+  const { violationCount, trimmed } = boardState;
+  const overdrawing = trimmed && boardState.stoppedCell !== null;
   const { puzzleState } = boardState.session;
   const situation = getTutorialSituation(pearlLoopTutorial, progress);
   const playing = phase === "playing";
@@ -164,18 +168,22 @@ export function PearlLoopTutorial({
   }, [open, violated, violationCount]);
 
   useEffect(() => {
-    if (!open || shownStepIndex === stepIndex) {
+    // 指を離さずに続けている間は次の一言に替えない。引けるように見えて、引けないため。
+    if (!open || shownStepIndex === stepIndex || overdrawing) {
       return;
     }
-    const timer = window.setTimeout(() => {
-      setShownStepIndex(stepIndex);
-      setProgress((current) => ({
-        ...current,
-        boardState: forgetPearlLoopTutorialOffStep(current.boardState),
-      }));
-    }, NEXT_STEP_CUE_DELAY_MS);
+    const timer = window.setTimeout(
+      () => {
+        setShownStepIndex(stepIndex);
+        setProgress((current) => ({
+          ...current,
+          boardState: forgetPearlLoopTutorialOffStep(current.boardState),
+        }));
+      },
+      trimmed ? TRIMMED_MESSAGE_DURATION_MS : NEXT_STEP_CUE_DELAY_MS,
+    );
     return () => window.clearTimeout(timer);
-  }, [open, shownStepIndex, stepIndex]);
+  }, [open, shownStepIndex, stepIndex, trimmed, overdrawing]);
 
   const handleClearAnimationComplete = useCallback(() => {
     setProgress(completeTutorial);
@@ -219,7 +227,7 @@ export function PearlLoopTutorial({
     : { entry: "play", onReturnToPlay: handleClose };
 
   function getMessage(): TutorialMessage {
-    if (lingering && boardState.finishedMessage !== null) {
+    if ((lingering || overdrawing) && boardState.finishedMessage !== null) {
       return boardState.finishedMessage;
     }
     return (

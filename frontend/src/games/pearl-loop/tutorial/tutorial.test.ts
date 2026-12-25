@@ -419,6 +419,72 @@ describe("手を引いている間", () => {
     },
   );
 
+  test.each([
+    ["手順の終わりから先へ続ける", trace(18, 19, 25), started, blackStep],
+    ["手順の前から引き始める", trace(12, 18, 19), started, blackStep],
+    [
+      "次の手順の糸から逆向きに引く",
+      trace(34, 33, 32, 31, 25, 19),
+      blackStep,
+      whiteStep,
+    ],
+    [
+      "決まりを全部伝えた後に、手順の終わりから先へ続ける",
+      trace(1, 7, 13, 14, 15, 16),
+      loopStep,
+      readingStep,
+    ],
+    [
+      "最後の手順の終わりから先へ続ける",
+      trace(18, 12, 6, 0, 1, 2),
+      readingStep,
+      handedOver,
+    ],
+  ])(
+    "%s と、手順の糸だけを残して次の手順へ進み、残さなかったことを知らせること",
+    (_, actions, before, after) => {
+      const progress = performAll(actions, before);
+
+      const { trimmed, finishedMessage } = progress.boardState;
+
+      expect(progress.stepIndex).toBe(after.stepIndex);
+      expect(getEdgeStates(progress)).toEqual(getEdgeStates(after));
+      expect(trimmed).toBe(true);
+      expect(finishedMessage?.headline).toBe("ここで引く糸だけを残しました");
+    },
+  );
+
+  test("手順の糸だけを引いて終えると、残さなかった分があるとは言わないこと", () => {
+    const trimmed = stepStarts.map(({ boardState }) => boardState.trimmed);
+
+    expect(trimmed).toEqual(stepStarts.map(() => false));
+  });
+
+  test.each([
+    ["引いた糸の上を戻る", trace(18, 19, 18), started],
+    ["前の手順の糸の上へ進む", trace(33, 32, 31, 25, 19, 18), blackStep],
+  ])(
+    "手順の終わりから %s だけなら、残さなかった分があるとは言わないこと",
+    (_, actions, before) => {
+      const { trimmed } = performAll(actions, before).boardState;
+
+      expect(trimmed).toBe(false);
+    },
+  );
+
+  describe("残さなかったことを知らせた後の場合", () => {
+    const trimmedProgress = performAll(trace(18, 19, 25));
+
+    test("次に引き始めたら、残さなかった分があるとは言わなくなること", () => {
+      const progress = performAll(
+        [{ type: "begin-stroke", cell: 19 }],
+        trimmedProgress,
+      );
+
+      expect(progress.boardState.trimmed).toBe(false);
+    });
+  });
+
   test("決まりを全部伝えた後は、先まで続けて引いた正しい糸を残すこと", () => {
     const progress = performAll(trace(13, 14, 15, 16, 10), loopStep);
 
