@@ -31,7 +31,6 @@ export function TouchableSelectMarkExample() {
             size="example"
             clueBandShown={false}
             operation={touchable.operation}
-            shipDecision={touchable.shipDecision}
             selectedMark={selectedMark}
             cellOverlays={
               hint?.type === "press"

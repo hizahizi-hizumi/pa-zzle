@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { HowToPlayGoalFrame } from "@/components/HowToPlayGoalFrame";
 import type { FleetPuzzleOperation } from "@/games/fleet-puzzle/play/operation";
-import { useShipDecision } from "@/games/fleet-puzzle/play/use-ship-decision";
 import { fillFleetPuzzleBlanks } from "@/games/fleet-puzzle/puzzle/board";
 import { createFleetPuzzleBoardView } from "@/games/fleet-puzzle/puzzle/board-view";
 import { getClearStepCount } from "@/games/fleet-puzzle/ui/board/clear/clear-steps";
@@ -41,7 +40,6 @@ export function GoalPlayback() {
   const [settled, setSettled] = useState(false);
   const [placedCount, setPlacedCount] = useState(0);
   const [celebrating, setCelebrating] = useState(false);
-  const [replayCount, setReplayCount] = useState(0);
 
   useEffect(() => {
     if (settled) {
@@ -87,14 +85,6 @@ export function GoalPlayback() {
     () => (settled ? null : createPlacedOperation(placedCount)),
     [settled, placedCount],
   );
-  const shipDecision = useShipDecision({
-    board: goalFigure.board,
-    committedMarks: marks,
-    operation,
-    playing: !completed,
-    round: replayCount,
-  });
-
   const finishCelebration = useCallback(() => {
     setCelebrating(false);
     setSettled(true);
@@ -107,7 +97,6 @@ export function GoalPlayback() {
   }
 
   function replay() {
-    setReplayCount((current) => current + 1);
     setPlacedCount(0);
     setCelebrating(false);
     setSettled(false);
@@ -129,7 +118,6 @@ export function GoalPlayback() {
               fleetListShown
               label="ゴールの盤面"
               operation={operation}
-              shipDecision={shipDecision}
               completion={completed ? completion : null}
             />
           </FleetPuzzleClearAnimation>

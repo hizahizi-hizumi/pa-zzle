@@ -28,7 +28,9 @@ describe("TouchableSelectMarkExample", () => {
   test("船を置くと、手がかりを「海」へ移すこと", () => {
     press(/^2行1列/);
 
-    expect(screen.getByRole("button", { name: "2行1列 船" })).toBeTruthy();
+    expect(
+      screen.getByRole("button", { name: "2行1列 1マスの船" }),
+    ).toBeTruthy();
     expect(findHintedButton()).toBe("海");
   });
 

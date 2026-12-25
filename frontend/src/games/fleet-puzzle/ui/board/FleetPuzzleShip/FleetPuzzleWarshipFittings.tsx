@@ -1,5 +1,5 @@
 import { FleetPuzzleGunTurret } from "@/games/fleet-puzzle/ui/board/FleetPuzzleShip/FleetPuzzleGunTurret";
-import { warshipFittings } from "@/games/fleet-puzzle/ui/board/FleetPuzzleShip/warship-fittings";
+import { getWarshipFittings } from "@/games/fleet-puzzle/ui/board/FleetPuzzleShip/warship-fittings";
 import { DECK_HALF_WIDTH } from "@/games/fleet-puzzle/ui/board/ship-hull";
 
 type FleetPuzzleWarshipFittingsProps = {
@@ -10,10 +10,6 @@ type FleetPuzzleWarshipFittingsProps = {
 export function FleetPuzzleWarshipFittings({
   length,
 }: FleetPuzzleWarshipFittingsProps) {
-  const fittings = warshipFittings[length];
-  if (fittings === undefined) {
-    return null;
-  }
   const {
     deckSeams,
     turrets,
@@ -22,7 +18,7 @@ export function FleetPuzzleWarshipFittings({
     bridge,
     funnels,
     aftTower,
-  } = fittings;
+  } = getWarshipFittings(length);
   return (
     <g data-ship-part="fittings">
       {deckSeams.length > 0 && (

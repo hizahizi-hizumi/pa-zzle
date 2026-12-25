@@ -33,7 +33,6 @@ import {
   extendExamples,
   type FleetPuzzleHowToPlayExample,
   fleetExamples,
-  formingExample,
   givenExamples,
   lineExamples,
   pressPlacedShipExamples,
@@ -187,7 +186,7 @@ export function FleetPuzzleHowToPlayDialog({
           />
           <HowToPlayRule
             text="盤面の下の一覧に/ある船を/全部/見つけます。"
-            note="見つけた船には/一覧で/印が/付きます。"
+            note="置いた船には/一覧で/印が/付きます。"
             examples={renderRuleExamples("fleet", fleetExamples)}
             ground={ground}
           />
@@ -210,18 +209,6 @@ export function FleetPuzzleHowToPlayDialog({
               [givenExamples.middle, { kind: "fact", text: "両側へ続く" }],
               [givenExamples.single, { kind: "fact", text: "1マスの船" }],
             ])}
-            ground={ground}
-          />
-          <HowToPlayRule
-            text="置いた船は/両端の先に/もう船が/続かなくなると/船の形に/変わります。"
-            note="両端の先が/海に/なるか/行や列の数字が/合ったときです。/それまでは/色が淡く/点が/付いています。"
-            arrangement="stacked"
-            examples={
-              <TouchableExample
-                example={formingExample}
-                caption={{ kind: "forming" }}
-              />
-            }
             ground={ground}
           />
         </>

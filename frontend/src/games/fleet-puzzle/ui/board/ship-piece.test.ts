@@ -11,10 +11,16 @@ describe("getShipPiece", () => {
     ["横に続く途中", "middle", ["right"], { kind: "body", rotation: 0 }],
     ["縦に続く途中", "middle", ["up"], { kind: "body", rotation: 90 }],
     [
-      "形の決まらない船",
-      "undecided",
+      "曲がった船",
+      "bent",
       ["left", "down"],
-      { kind: "lump", armRotations: [0, 270] },
+      { kind: "bent", armRotations: [0, 270] },
+    ],
+    [
+      "縦と横の両方へ続く途中",
+      "middle",
+      ["right", "up"],
+      { kind: "bent", armRotations: [180, 90] },
     ],
   ] as const;
 

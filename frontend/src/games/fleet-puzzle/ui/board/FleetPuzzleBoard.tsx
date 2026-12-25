@@ -11,7 +11,6 @@ import { flushSync } from "react-dom";
 
 import { FLEET_PUZZLE_DISPLAY_NAME } from "@/games/fleet-puzzle/display-name";
 import type { FleetPuzzleOperation } from "@/games/fleet-puzzle/play/operation";
-import type { FleetPuzzleShipDecision } from "@/games/fleet-puzzle/play/ship-decision";
 import type {
   FleetPuzzleLine,
   FleetPuzzlePlacedMark,
@@ -32,7 +31,6 @@ import {
 import { FleetPuzzleCell } from "@/games/fleet-puzzle/ui/board/FleetPuzzleBoard/FleetPuzzleCell";
 import { FleetPuzzleChart } from "@/games/fleet-puzzle/ui/board/FleetPuzzleBoard/FleetPuzzleChart";
 import { FleetPuzzleClue } from "@/games/fleet-puzzle/ui/board/FleetPuzzleBoard/FleetPuzzleClue";
-import { animateShipReveal } from "@/games/fleet-puzzle/ui/board/FleetPuzzleBoard/ship-reveal-motion";
 import { useBoardMotion } from "@/games/fleet-puzzle/ui/board/FleetPuzzleBoard/use-board-motion";
 import type { FleetPuzzleCompletion } from "@/games/fleet-puzzle/ui/board/fleet-puzzle-completion";
 import {
@@ -40,13 +38,11 @@ import {
   fleetPuzzleArrowKeys,
 } from "@/games/fleet-puzzle/ui/board/keyboard-input";
 import { seaColorStyle } from "@/games/fleet-puzzle/ui/sea-colors";
-import { useShipDecisionMotion } from "@/games/fleet-puzzle/ui/use-ship-decision-motion";
 import { cn } from "@/lib/utils";
 
 type FleetPuzzleBoardProps = {
   view: FleetPuzzleBoardView;
   operation?: FleetPuzzleOperation | null;
-  shipDecision?: FleetPuzzleShipDecision | null;
   /** 右クリックでは、これによらず海を置く。 */
   selectedMark: FleetPuzzlePlacedMark;
   interactionDisabled: boolean;
@@ -97,7 +93,6 @@ function isSameLine(left: FleetPuzzleLine, right: FleetPuzzleLine): boolean {
 export function FleetPuzzleBoard({
   view,
   operation = null,
-  shipDecision = null,
   selectedMark,
   interactionDisabled,
   completion = null,
@@ -115,7 +110,6 @@ export function FleetPuzzleBoard({
   const clueBandWidth = clueBandHidden ? 0 : CLUE_BAND_WIDTH;
   const gridRef = useRef<HTMLDivElement>(null);
   useBoardMotion(gridRef, operation);
-  useShipDecisionMotion(gridRef, shipDecision, animateShipReveal);
   const gestureRef = useRef<BoardGesture | null>(null);
   // biome-ignore lint/correctness/useExhaustiveDependencies: 盤面が替わったことだけを受けるので、値は使わない。
   useEffect(() => {
@@ -399,7 +393,6 @@ export function FleetPuzzleBoard({
             <FleetPuzzleChart
               view={view}
               operation={operation}
-              shipDecision={shipDecision}
               completion={completion}
             />
           </div>

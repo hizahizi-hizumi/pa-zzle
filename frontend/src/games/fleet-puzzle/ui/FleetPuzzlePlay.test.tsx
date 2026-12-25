@@ -73,7 +73,6 @@ describe("FleetPuzzlePlay", () => {
         selectedMark="ship"
         boardRevision="0"
         operation={null}
-        shipDecision={null}
         retractedShipCount={3}
         progress={progress}
         canUndo
@@ -105,7 +104,7 @@ describe("FleetPuzzlePlay", () => {
       expect(within(header).getByText("01:05")).toBeTruthy();
     });
 
-    test("船の一覧に、見つけた船を分けて示すこと", () => {
+    test("船の一覧に、盤面に見えている船の数だけ印を付けること", () => {
       const ships = within(screen.getByRole("list", { name: "船の一覧" }))
         .getAllByRole("listitem")
         .map((ship) => ship.getAttribute("aria-label"));

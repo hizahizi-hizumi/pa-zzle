@@ -2,7 +2,6 @@ import type { ReactNode } from "react";
 
 import { HOW_TO_PLAY_GOAL_REPLAY_ROW_HEIGHT_PX } from "@/components/HowToPlayGoalFrame";
 import type { FleetPuzzleOperation } from "@/games/fleet-puzzle/play/operation";
-import type { FleetPuzzleShipDecision } from "@/games/fleet-puzzle/play/ship-decision";
 import type {
   FleetPuzzleLine,
   FleetPuzzlePlacedMark,
@@ -31,7 +30,6 @@ type HowToPlayFigureProps = {
   clueBandShown: boolean;
   fleetListShown?: boolean;
   operation?: FleetPuzzleOperation | null;
-  shipDecision?: FleetPuzzleShipDecision | null;
   completion?: FleetPuzzleCompletion | null;
   selectedMark?: FleetPuzzlePlacedMark;
   cellOverlays?: ReadonlyMap<number, ReactNode>;
@@ -81,7 +79,6 @@ export function HowToPlayFigure({
   clueBandShown,
   fleetListShown = false,
   operation = null,
-  shipDecision = null,
   completion = null,
   selectedMark = "ship",
   cellOverlays,
@@ -97,7 +94,6 @@ export function HowToPlayFigure({
         <FleetPuzzleBoard
           view={view}
           operation={operation}
-          shipDecision={shipDecision}
           completion={completion}
           selectedMark={selectedMark}
           interactionDisabled={label !== undefined}
@@ -108,9 +104,7 @@ export function HowToPlayFigure({
           {...input}
         />
       </div>
-      {fleetListShown ? (
-        <FleetPuzzleFleetList fleet={view.fleet} shipDecision={shipDecision} />
-      ) : null}
+      {fleetListShown ? <FleetPuzzleFleetList fleet={view.fleet} /> : null}
     </>
   );
   const boxClassName = cn(

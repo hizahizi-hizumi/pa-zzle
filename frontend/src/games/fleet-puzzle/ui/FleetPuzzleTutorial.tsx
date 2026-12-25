@@ -22,7 +22,6 @@ import {
   createFleetPuzzleStrokeOperation,
   type FleetPuzzleOperation,
 } from "@/games/fleet-puzzle/play/operation";
-import { useShipDecision } from "@/games/fleet-puzzle/play/use-ship-decision";
 import {
   type FleetPuzzleLine,
   type FleetPuzzleMark,
@@ -153,7 +152,6 @@ export function FleetPuzzleTutorial({
   const [stroke, setStroke] = useState<FleetPuzzleStroke | null>(null);
   const [operation, setOperation] = useState<FleetPuzzleOperation | null>(null);
   const nextOperationId = useRef(0);
-  const [restartCount, setRestartCount] = useState(0);
   const [hintedProgress, setHintedProgress] =
     useState<FleetPuzzleTutorialProgress | null>(null);
   // 終えた手の結果を見せる間は、一言と印も終えた手順のままにする。
@@ -189,16 +187,8 @@ export function FleetPuzzleTutorial({
   const pointed = fix ?? hint;
   const recallId = recall?.progress === progress ? recall.id : null;
 
-  const shipDecision = useShipDecision({
-    board: fleetPuzzleTutorialBoard,
-    committedMarks: marks,
-    operation,
-    playing,
-    round: restartCount,
-  });
   useFleetPuzzleSoundEffects(
     operation,
-    shipDecision,
     soundProgressByPhase[phase],
     clearStepCount,
   );
@@ -295,7 +285,6 @@ export function FleetPuzzleTutorial({
   }
 
   function restart(): void {
-    setRestartCount((current) => current + 1);
     setStroke(null);
     setOperation(null);
     setSelectedMark(INITIAL_FLEET_PUZZLE_SELECTED_MARK);
@@ -419,7 +408,7 @@ export function FleetPuzzleTutorial({
     fleet: view.fleet.map((count) =>
       earnedRuleIds.includes("fleet")
         ? count
-        : { ...count, foundCount: 0, violated: false },
+        : { ...count, markedCount: 0, surplusCount: 0, violated: false },
     ),
   };
   const shownView = completed ? view : taughtView;
@@ -458,7 +447,6 @@ export function FleetPuzzleTutorial({
                   <FleetPuzzleBoard
                     view={showsGoal ? goalView : shownView}
                     operation={showsGoal ? null : operation}
-                    shipDecision={showsGoal ? null : shipDecision}
                     completion={showsGoal ? goalCompletion : completion}
                     selectedMark={selectedMark}
                     interactionDisabled={!playing}
@@ -488,7 +476,6 @@ export function FleetPuzzleTutorial({
                 >
                   <FleetPuzzleFleetList
                     fleet={(showsGoal ? goalView : shownView).fleet}
-                    shipDecision={showsGoal ? null : shipDecision}
                   />
                 </div>
                 {phase !== "completed" && (

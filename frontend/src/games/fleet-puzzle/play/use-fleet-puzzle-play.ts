@@ -6,8 +6,6 @@ import {
   createFleetPuzzleStrokeOperation,
   type FleetPuzzleOperation,
 } from "@/games/fleet-puzzle/play/operation";
-import type { FleetPuzzleShipDecision } from "@/games/fleet-puzzle/play/ship-decision";
-import { useShipDecision } from "@/games/fleet-puzzle/play/use-ship-decision";
 import type {
   FleetPuzzleProblemIdentity,
   FleetPuzzleSolveWorkload,
@@ -95,11 +93,10 @@ export type FleetPuzzlePlay = GamePlay<
     board: FleetPuzzleBoard;
     /** 指を離す前の操作も塗った盤面。 */
     marks: FleetPuzzleMarks;
-    /** 指を離した操作までの盤面。違反・数字の比べ・見つけた船の知らせに使う。 */
+    /** 指を離した操作までの盤面。違反・数字の比べ・一覧の印に使う。 */
     committedMarks: FleetPuzzleMarks;
     selectedMark: FleetPuzzlePlacedMark;
     operation: FleetPuzzleOperation | null;
-    shipDecision: FleetPuzzleShipDecision | null;
     retractedShipCount: number;
     /** 待った・盤面を戻す・リセットなど、なぞる元の盤面が替わるたびに変わる値。 */
     boardRevision: string;
@@ -361,15 +358,6 @@ export function useFleetPuzzlePlay(
     [session, stroke],
   );
 
-  const round = `${session.startedAt}:${session.restartCount}`;
-  const shipDecision = useShipDecision({
-    board: session.problem.board,
-    committedMarks: session.puzzleState,
-    operation: play.operation,
-    playing: progress === "playing",
-    round,
-  });
-
   const result = useMemo(() => {
     const sessionResult = getFleetPuzzleSessionResult(session);
     return sessionResult
@@ -392,11 +380,10 @@ export function useFleetPuzzlePlay(
     committedMarks: session.puzzleState,
     selectedMark,
     operation: play.operation,
-    shipDecision,
     retractedShipCount: getFleetPuzzleSessionRetractedShipCount(session),
     canUndo: canUndoFleetPuzzleSession(session),
     canRestart: canRestartFleetPuzzleSession(session),
-    boardRevision: `${round}:${session.undoCount}`,
+    boardRevision: `${session.startedAt}:${session.restartCount}:${session.undoCount}`,
     selectMark,
     traceStroke: handleTraceStroke,
     endStroke: handleEndStroke,

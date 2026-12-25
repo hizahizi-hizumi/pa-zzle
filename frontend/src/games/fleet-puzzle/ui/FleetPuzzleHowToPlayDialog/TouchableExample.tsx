@@ -19,7 +19,6 @@ import {
   type FleetPuzzleExampleViolation,
   findFleetPuzzleExampleHint,
   findFleetPuzzleExampleOtherViolation,
-  hasFleetPuzzleExampleFoundShip,
   isFleetPuzzleExampleMoveDone,
   judgeFleetPuzzleExample,
   listFleetPuzzleExampleViolations,
@@ -36,7 +35,6 @@ export type FleetPuzzleExampleCaption =
   | { kind: "rule"; rule: FleetPuzzleExampleRule }
   /** 例の盤面の見どころ。`doneText` は、手がかりの手を終えたときに替える言葉。 */
   | { kind: "fact"; text: string; doneText?: string }
-  | { kind: "forming" }
   | { kind: "line"; line: FleetPuzzleLine };
 
 type TouchableExampleProps = {
@@ -140,14 +138,6 @@ function renderCaption(
         reason ?? (moveDone ? doneText : text),
       );
     }
-    case "forming": {
-      const texts = ["形はまだ決まらない", "船の形になった"] as const;
-      const [undecided, formed] = texts;
-      return renderLayers(
-        [...texts, ...reasons],
-        reason ?? (hasFleetPuzzleExampleFoundShip(state) ? formed : undecided),
-      );
-    }
     case "line":
       return renderLineCaption(state, caption.line, { filled, violation });
   }
@@ -207,7 +197,6 @@ export function TouchableExample({ example, caption }: TouchableExampleProps) {
           clueBandShown={clueBandShown}
           fleetListShown={caption.kind === "rule" && caption.rule === "fleet"}
           operation={operation}
-          shipDecision={touchable.shipDecision}
           selectedMark={example.selectedMark}
           cellOverlays={cellOverlays}
           clueOverlay={

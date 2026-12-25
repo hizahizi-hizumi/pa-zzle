@@ -22,7 +22,7 @@ const shapeNames = {
   bottom: "船の下端",
   middle: "船の途中",
   single: "1マスの船",
-  undecided: "船",
+  bent: "曲がった船",
 } as const satisfies Record<FleetPuzzleReadShape, string>;
 
 function describeCell({ given, mark, ship }: FleetPuzzleCellView): string {

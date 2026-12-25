@@ -113,7 +113,7 @@ const steps: readonly FleetPuzzleTutorialStep[] = [
     message: {
       headline: "船が無いと決めたマスには\n海の印を付けられます",
       detail:
-        "船はまっすぐなので四角の下は海です\n「海」を選んでこのマスを押します",
+        "上の端の船は横にまっすぐ続くので下は海です\n「海」を選んでこのマスを押します",
     },
     introducedRuleId: null,
     goal: {
@@ -126,8 +126,8 @@ const steps: readonly FleetPuzzleTutorialStep[] = [
   },
   {
     message: {
-      headline: "「船」を選び直して\n四角の右に船を置きます",
-      detail: "四角は両側へ続くので右のマスも船です",
+      headline: "「船」を選び直して\n上の端の船の続きを右に置きます",
+      detail: "右の端が切れているので船は右へ続きます",
     },
     introducedRuleId: null,
     goal: {
@@ -210,8 +210,8 @@ const fillLineStepIndex = steps.findIndex(
 );
 
 const middleShapeHint: TutorialMessage = {
-  headline: "四角は縦か横の両側へ続きます",
-  detail: "四角の上と下は0の行なので左右へ続きます\nこのマスが船です",
+  headline: "見えている船の途中は\n縦か横の両側へ続きます",
+  detail: "右どなりの船は上と下が0の行です\n左右へ続くのでこのマスが船です",
 };
 
 const fourthRowHint: TutorialMessage = {
@@ -620,13 +620,13 @@ export const fleetPuzzleTutorial: Tutorial<
   freePlay: {
     headline: "残りの船も見つけてみましょう",
     detail:
-      "海の印は付けなくてもクリアできます\n見つけた船には一覧で印が付きます",
+      "海の印は付けなくてもクリアできます\n置いた船には一覧で印が付きます",
   },
   completion: {
     home: {
       headline: "船が全部見つかりました",
       detail:
-        "本番では船の端や1マスの船も出てきます\nその形は「遊び方」で見られます",
+        "本番では最初から船の端や1マスの船も見えます\nその形は「遊び方」で見られます",
     },
     play: {
       headline: "船が全部見つかりました",

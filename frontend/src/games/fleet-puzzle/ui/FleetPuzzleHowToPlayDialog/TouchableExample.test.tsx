@@ -7,7 +7,6 @@ import {
   extendExamples,
   type FleetPuzzleHowToPlayExample,
   fleetExamples,
-  formingExample,
   givenExamples,
   lineExamples,
   pressPlacedShipExamples,
@@ -131,16 +130,6 @@ describe("TouchableExample", () => {
     press(/^2行3列/);
 
     expect(hasCaption("くっついた船")).toBe(true);
-  });
-
-  test("両端が決まると、船の形になったと言うこと", () => {
-    renderExample(formingExample, { kind: "forming" });
-    const undecided = hasCaption("形はまだ決まらない");
-
-    press(/^1行2列/);
-
-    expect(undecided).toBe(true);
-    expect(hasCaption("船の形になった")).toBe(true);
   });
 
   test.each([

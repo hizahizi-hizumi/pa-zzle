@@ -1,8 +1,8 @@
 import type { FleetPuzzleBoardView } from "@/games/fleet-puzzle/puzzle/board-view";
 import { getCellCenter } from "@/games/fleet-puzzle/ui/board/board-geometry";
-import { listDecidedWarships } from "@/games/fleet-puzzle/ui/board/FleetPuzzleShip/decided-warships";
 import { FleetPuzzleGunTurret } from "@/games/fleet-puzzle/ui/board/FleetPuzzleShip/FleetPuzzleGunTurret";
 import { FleetPuzzleWarshipFittings } from "@/games/fleet-puzzle/ui/board/FleetPuzzleShip/FleetPuzzleWarshipFittings";
+import { readWarship } from "@/games/fleet-puzzle/ui/board/FleetPuzzleShip/warship";
 import { FleetPuzzleShipPieceShape } from "@/games/fleet-puzzle/ui/board/FleetPuzzleShipPieceShape";
 import { HULL_HALF_WIDTH } from "@/games/fleet-puzzle/ui/board/ship-hull";
 import {
@@ -12,9 +12,8 @@ import {
 
 type FleetPuzzleShipProps = {
   view: Pick<FleetPuzzleBoardView, "size" | "cells">;
+  /** 1隻のマス。左上から並べる。 */
   cellIndices: readonly number[];
-  /** 見つけた船も、1隻に決まる前の姿で描く。 */
-  decisionHidden?: boolean;
 };
 
 const BLOCK_HATCH_HALF_WIDTH = 0.12;
@@ -66,72 +65,49 @@ function renderPieceFittings(piece: ShipPiece) {
 
 /**
  * 続いた船のマスを1隻として描く。隣のマスと重なる縁を隠すため、船体・甲板を、全部のマスの分ずつ順に重ねる。
- * 見つけた船と最初から見えていたマスには甲板を付け、まだ形の決まらない船は、霧の中の影として描く。
+ * 艦の種類が分かる物は、両端のそろった船にだけ載せる。
  */
-export function FleetPuzzleShip({
-  view,
-  cellIndices,
-  decisionHidden = false,
-}: FleetPuzzleShipProps) {
+export function FleetPuzzleShip({ view, cellIndices }: FleetPuzzleShipProps) {
   const pieces = cellIndices.flatMap(function createPiece(cellIndex) {
-    const cell = view.cells[cellIndex];
-    return cell?.ship
+    const ship = view.cells[cellIndex]?.ship;
+    const { x, y } = getCellCenter(view.size, cellIndex);
+    return ship
       ? [
           {
             cellIndex,
-            piece: getShipPiece(cell.ship),
-            clear: cell.given !== null || (cell.ship.found && !decisionHidden),
-            center: getCellCenter(view.size, cellIndex),
+            piece: getShipPiece(ship),
+            transform: `translate(${x} ${y})`,
           },
         ]
       : [];
   });
-  const warships = decisionHidden ? [] : listDecidedWarships(view, cellIndices);
+  const warship = readWarship(view, cellIndices);
+  const bowCenter = warship && getCellCenter(view.size, warship.bowCellIndex);
 
   return (
     <g data-ship="">
-      {pieces.map(({ cellIndex, piece, clear, center }) => (
-        <g
-          key={cellIndex}
-          transform={`translate(${center.x} ${center.y})`}
-          className={clear ? "fill-(--sea-hull)" : "fill-(--sea-misty-hull)"}
-        >
-          <FleetPuzzleShipPieceShape piece={piece} layer="hull" />
-        </g>
-      ))}
-      {pieces.map(({ cellIndex, piece, clear, center }) => (
-        <g
-          key={cellIndex}
-          data-ship-cell={cellIndex}
-          transform={`translate(${center.x} ${center.y})`}
-        >
-          {clear ? (
-            <>
-              <g className="fill-(--sea-deck)">
-                <FleetPuzzleShipPieceShape piece={piece} layer="deck" />
-              </g>
-              {renderPieceFittings(piece)}
-            </>
-          ) : (
-            <circle r={0.07} className="fill-(--sea-water)" />
-          )}
-        </g>
-      ))}
-      {warships.map(function renderFittings({
-        bowCellIndex,
-        length,
-        vertical,
-      }) {
-        const { x, y } = getCellCenter(view.size, bowCellIndex);
-        return (
-          <g
-            key={bowCellIndex}
-            transform={`translate(${x} ${y}) rotate(${vertical ? 90 : 0})`}
-          >
-            <FleetPuzzleWarshipFittings length={length} />
+      <g className="fill-(--sea-hull)">
+        {pieces.map(({ cellIndex, piece, transform }) => (
+          <g key={cellIndex} transform={transform}>
+            <FleetPuzzleShipPieceShape piece={piece} layer="hull" />
           </g>
-        );
-      })}
+        ))}
+      </g>
+      {pieces.map(({ cellIndex, piece, transform }) => (
+        <g key={cellIndex} transform={transform}>
+          <g className="fill-(--sea-deck)">
+            <FleetPuzzleShipPieceShape piece={piece} layer="deck" />
+          </g>
+          {renderPieceFittings(piece)}
+        </g>
+      ))}
+      {warship && bowCenter && (
+        <g
+          transform={`translate(${bowCenter.x} ${bowCenter.y}) rotate(${warship.vertical ? 90 : 0})`}
+        >
+          <FleetPuzzleWarshipFittings length={warship.length} />
+        </g>
+      )}
     </g>
   );
 }

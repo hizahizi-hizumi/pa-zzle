@@ -6,8 +6,9 @@ import {
 } from "@/games/fleet-puzzle/puzzle/board";
 import {
   listFleetPuzzleBlockedShipNeighbors,
+  listFleetPuzzleShipGroups,
   listFleetPuzzleShips,
-  readFleetPuzzleShipShapes,
+  readFleetPuzzleShipCells,
 } from "@/games/fleet-puzzle/puzzle/ships";
 
 const markByNotation = { "#": "ship", "~": "water", ".": null } as const;
@@ -33,37 +34,32 @@ function createSample(
   };
 }
 
-describe("readFleetPuzzleShipShapes", () => {
+describe("readFleetPuzzleShipCells", () => {
   const cases = [
     [
-      "両端が海と縁で決まった横の船",
-      createSample(["###~", "....", "....", "...."]),
-      ["left", "middle", "right"],
-    ],
-    [
-      "両端が海と縁で決まった縦の船",
-      createSample(["#...", "#...", "#...", "~..."]),
-      ["top", "middle", "bottom"],
-    ],
-    [
-      "右の端の先が空白の船",
-      createSample(["##..", "....", "....", "...."]),
-      ["left", "undecided"],
-    ],
-    [
-      "四方が海と縁の1マス",
-      createSample(["#~..", "~...", "....", "...."]),
+      "まわりが空白の1マス",
+      createSample(["....", ".#..", "....", "...."]),
       ["single"],
     ],
     [
-      "下だけが空白の1マス",
-      createSample(["#~..", "....", "....", "...."]),
-      ["undecided"],
+      "まわりが空白の横の3マス",
+      createSample(["....", "###.", "....", "...."]),
+      ["left", "middle", "right"],
     ],
     [
-      "直角に曲がった形の角",
-      createSample(["##~.", "#...", "~...", "...."]),
-      ["undecided", "right", "bottom"],
+      "片側だけが海の縦の3マス",
+      createSample(["~...", "#...", "#...", "#..."]),
+      ["top", "middle", "bottom"],
+    ],
+    [
+      "斜めに接する1マスと2マス",
+      createSample(["#...", ".##.", "....", "...."]),
+      ["single", "left", "right"],
+    ],
+    [
+      "直角に曲がった船",
+      createSample(["##..", "#...", "....", "...."]),
+      ["bent", "bent", "bent"],
     ],
     [
       "まわりが空白の、見えている左端と途中と1マスの船",
@@ -74,12 +70,53 @@ describe("readFleetPuzzleShipShapes", () => {
       }),
       ["left", "middle", "single"],
     ],
+    [
+      "見えている途中を端に持つ船",
+      createSample(["##..", "....", "....", "...."], { 1: "middle" }),
+      ["left", "middle"],
+    ],
+    [
+      "見えている左端の、左に置いた船",
+      createSample([".##.", "....", "....", "...."], { 2: "left" }),
+      ["single", "left"],
+    ],
   ] as const;
 
   test.each(cases)("%s の形を読むこと", (_, { board, marks }, expected) => {
-    const result = readFleetPuzzleShipShapes(board, marks);
+    const result = readFleetPuzzleShipCells(board, marks);
 
-    expect(result.filter((shape) => shape !== null)).toEqual(expected);
+    expect(
+      result.flatMap((shipCell) => (shipCell ? [shipCell.shape] : [])),
+    ).toEqual(expected);
+  });
+
+  describe("両端の先が海で、数字も合っている船の場合", () => {
+    const { board, marks } = createSample(["....", ".##.", "....", "...."]);
+    const closedBoard = { ...board, rowClues: [0, 2, 0, 0] };
+    const closedMarks = marks.map((mark) => mark ?? "water");
+
+    test("まわりが空白のときと同じ形を返すこと", () => {
+      const result = readFleetPuzzleShipCells(closedBoard, closedMarks);
+
+      expect(
+        result.flatMap((shipCell) => (shipCell ? [shipCell.shape] : [])),
+      ).toEqual(["left", "right"]);
+    });
+  });
+});
+
+describe("listFleetPuzzleShipGroups", () => {
+  const { board, marks } = createSample(["##..", "..#.", "#.#.", "..#."], {
+    6: "top",
+    10: "bottom",
+    0: "left",
+  });
+  const shipCells = readFleetPuzzleShipCells(board, marks);
+
+  test("続いた船のマスを1隻にまとめ、斜めに接する船と、見えている端の先に置いた船は分けること", () => {
+    const result = listFleetPuzzleShipGroups(board.size, shipCells);
+
+    expect(result).toEqual([[0, 1], [6, 10], [8], [14]]);
   });
 });
 

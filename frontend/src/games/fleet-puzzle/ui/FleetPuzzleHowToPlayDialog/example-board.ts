@@ -10,7 +10,6 @@ import {
   countFleetPuzzleFleet,
   findFleetPuzzleRuleViolations,
   getFleetPuzzleClueState,
-  listFleetPuzzleFoundShips,
 } from "@/games/fleet-puzzle/puzzle/rules";
 import { listFleetPuzzleConnectedShipCells } from "@/games/fleet-puzzle/puzzle/ships";
 import {
@@ -107,7 +106,7 @@ function isRuleShown(
       );
     case "fleet":
       return countFleetPuzzleFleet(board, marks).every(
-        ({ requiredCount, foundCount }) => requiredCount === foundCount,
+        ({ requiredCount, shownCount }) => requiredCount === shownCount,
       );
     case "straight":
       return listShipSizes(state).some((size) => size >= 2);
@@ -144,13 +143,6 @@ export function findFleetPuzzleExampleOtherViolation(
         (clueBandShown || violation !== "over-clue"),
     ) ?? null
   );
-}
-
-export function hasFleetPuzzleExampleFoundShip({
-  board,
-  marks,
-}: FleetPuzzleFigureState): boolean {
-  return listFleetPuzzleFoundShips(board, marks).length > 0;
 }
 
 export function toFleetPuzzleTrace(

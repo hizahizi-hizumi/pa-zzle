@@ -24,7 +24,6 @@ import {
   extendExamples,
   type FleetPuzzleHowToPlayExample,
   fleetExamples,
-  formingExample,
   givenExamples,
   lineExamples,
   parseFleetPuzzleFigure,
@@ -121,7 +120,6 @@ describe("listFleetPuzzleExampleViolations", () => {
     ["船の左端から続ける例", givenExamples.leftEnd, [4]],
     ["船の右端から続ける例", givenExamples.rightEnd, [4]],
     ["船の途中から続ける例", givenExamples.middle, [3, 5]],
-    ["船の形が決まる例", formingExample, [1]],
   ] as const;
 
   test.each(quietExamples)(
