@@ -1,8 +1,9 @@
 /**
  * メイク24の効果音（frontend/src/games/make-24/assets/sounds/*.flac）を合成して書き出す。
  *
- * 式に入れられない音は、固い物が弾かれて当たるこもった音にする。
- * クリアは、澄んだ音（1本を高さを変えて鳴らす）と、金属の棒が鳴る、倍音のずれた和音。
+ * 素材は、白い地に置いた字。金属や木を思わせる響きは使わず、輪郭の丸い澄んだ音を主にして作る。
+ * 式に入れられない音は、字が左右に振れるのに合わせた、低くやわらかい2音にする。
+ * クリアは、「= 24」が大きくなるのに合わせて高さが上がる音と、大きくなり切った所で開く和音。
  *
  * 録音は使わず、Chromium の OfflineAudioContext で、種を固定した雑音と減衰する正弦波を重ねて描く。ffmpeg（6.1）と、
  * 環境の全体インストールの playwright（Chromium）が要る。
@@ -36,6 +37,7 @@ type Filter = {
  * 音に重ねる層。
  * - `noise`: 種 `seed` の白色雑音を `atMs` から鳴らし、`decayMs` で 1/e まで減らす。
  * - `tone`: `atMs` から鳴らし、`decayMs` で 1/e まで減る正弦波。`attackMs` で立ち上がりをやわらげる。
+ *   `glide` を渡すと、高さが `toFrequencyHz` へ、残りの差を `timeConstantMs` ごとに 1/e にしながら近づく。
  */
 type Layer =
   | {
@@ -49,6 +51,7 @@ type Layer =
   | {
       kind: "tone";
       frequencyHz: number;
+      glide?: { toFrequencyHz: number; timeConstantMs: number };
       atMs: number;
       attackMs?: number;
       decayMs: number;
@@ -63,97 +66,103 @@ type Recipe = {
   layers: readonly Layer[];
 };
 
-/** 打った金属の棒の部分音の比。両端が自由な棒の曲げ振動で、整数倍からずれる。 */
-const barPartials = [
-  { ratio: 1, gain: 0.3, decayMs: 260 },
-  { ratio: 2.76, gain: 0.1, decayMs: 130 },
-  { ratio: 5.4, gain: 0.035, decayMs: 60 },
+/** 丸い音の倍音。整数倍だけを薄く重ね、上の倍音ほど先に消して濁らせない。 */
+const roundPartials = [
+  { ratio: 1, gain: 1, decayRatio: 1 },
+  { ratio: 2, gain: 0.18, decayRatio: 0.5 },
+  { ratio: 3, gain: 0.05, decayRatio: 0.25 },
 ] as const;
 
-const chordFrequencies = [523.25, 783.99, 1046.5] as const;
+type RoundTone = Omit<Extract<Layer, { kind: "tone" }>, "kind">;
+
+function createRoundTone({
+  frequencyHz,
+  glide,
+  decayMs,
+  gain,
+  ...timing
+}: RoundTone): Layer[] {
+  return roundPartials.map((partial) => ({
+    ...timing,
+    kind: "tone",
+    frequencyHz: frequencyHz * partial.ratio,
+    glide: glide && {
+      ...glide,
+      toFrequencyHz: glide.toFrequencyHz * partial.ratio,
+    },
+    decayMs: decayMs * partial.decayRatio,
+    gain: gain * partial.gain,
+  }));
+}
+
+/** 結果の報酬の音と同じハ長調。 */
+const pitches = {
+  a4: 440,
+  c5: 523.25,
+  g5: 783.99,
+  c6: 1046.5,
+  e6: 1318.51,
+} as const;
 
 const recipes: readonly Recipe[] = [
   {
     name: "repelled",
-    durationMs: 100,
+    durationMs: 180,
     loudnessDbfs: -39,
     layers: [
       {
         kind: "noise",
         seed: 21,
         atMs: 0,
-        decayMs: 5,
-        gain: 0.7,
-        filters: [{ type: "bandpass", frequencyHz: 1300, q: 0.8 }],
-      },
-      { kind: "tone", frequencyHz: 622.25, atMs: 0, decayMs: 14, gain: 0.45 },
-      {
-        kind: "tone",
-        frequencyHz: 466.16,
-        atMs: 36,
-        attackMs: 2,
-        decayMs: 12,
-        gain: 0.25,
-      },
-    ],
-  },
-  {
-    name: "cleared-pour",
-    durationMs: 240,
-    loudnessDbfs: -35,
-    layers: [
-      {
-        kind: "noise",
-        seed: 31,
-        atMs: 0,
-        decayMs: 14,
-        gain: 0.1,
-        filters: [{ type: "bandpass", frequencyHz: 3000, q: 1 }],
-      },
-      {
-        kind: "tone",
-        frequencyHz: 783.99,
-        atMs: 0,
-        attackMs: 6,
-        decayMs: 60,
-        gain: 0.4,
-      },
-      {
-        kind: "tone",
-        frequencyHz: 1567.98,
-        atMs: 0,
-        attackMs: 6,
-        decayMs: 34,
-        gain: 0.14,
-      },
-    ],
-  },
-  {
-    name: "cleared-gold",
-    durationMs: 700,
-    loudnessDbfs: -29,
-    layers: [
-      {
-        kind: "tone",
-        frequencyHz: 261.63,
-        atMs: 0,
-        attackMs: 12,
-        decayMs: 200,
+        decayMs: 4,
         gain: 0.2,
+        filters: [{ type: "lowpass", frequencyHz: 1200 }],
       },
-      ...chordFrequencies.flatMap((frequencyHz, index) =>
-        barPartials.map(
-          ({ ratio, gain, decayMs }): Layer => ({
-            kind: "tone",
-            frequencyHz: frequencyHz * ratio,
-            atMs: index * 16,
-            attackMs: 3,
-            decayMs: decayMs * (1 - index * 0.12),
-            gain,
-          }),
-        ),
-      ),
+      ...createRoundTone({
+        frequencyHz: pitches.c5,
+        atMs: 0,
+        attackMs: 3,
+        decayMs: 16,
+        gain: 0.45,
+      }),
+      // 式が反対側へ振れ切る時に鳴らす。
+      ...createRoundTone({
+        frequencyHz: pitches.a4,
+        atMs: 100,
+        attackMs: 3,
+        decayMs: 16,
+        gain: 0.3,
+      }),
     ],
+  },
+  {
+    name: "cleared-rise",
+    durationMs: 300,
+    loudnessDbfs: -35,
+    layers: createRoundTone({
+      frequencyHz: pitches.c5,
+      // 「= 24」の拡大（450ms の ease-celebrate）と同じ速さで上がり切る。
+      glide: { toFrequencyHz: pitches.g5, timeConstantMs: 76 },
+      atMs: 0,
+      attackMs: 40,
+      decayMs: 80,
+      gain: 0.4,
+    }),
+  },
+  {
+    name: "cleared-chord",
+    durationMs: 800,
+    loudnessDbfs: -29,
+    layers: [pitches.c5, pitches.g5, pitches.c6, pitches.e6].flatMap(
+      (frequencyHz, index) =>
+        createRoundTone({
+          frequencyHz,
+          atMs: index * 14,
+          attackMs: 8,
+          decayMs: 230 - index * 25,
+          gain: 0.25 - index * 0.035,
+        }),
+    ),
   },
 ];
 
@@ -202,6 +211,13 @@ async function renderRecipes(): Promise<Record<string, Float32Array>> {
             if (layer.kind === "tone") {
               const oscillator = context.createOscillator();
               oscillator.frequency.value = layer.frequencyHz;
+              if (layer.glide) {
+                oscillator.frequency.setTargetAtTime(
+                  layer.glide.toFrequencyHz,
+                  at,
+                  layer.glide.timeConstantMs / 1000,
+                );
+              }
               const attack = (layer.attackMs ?? 1) / 1000;
               envelope.gain.setValueAtTime(0, 0);
               envelope.gain.setValueAtTime(0, at);
