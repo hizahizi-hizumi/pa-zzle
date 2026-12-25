@@ -94,8 +94,12 @@ export type PearlLoopTutorialBoardState = {
   returned: boolean;
   /** 違反の無い盤面が違反のある盤面に変わるたびに増える。 */
   violationCount: number;
-  /** 最後に終えた手順で、終える前に見せていた一言。 */
+  /** 終えた手順の結果を見せている間の一言。終える前に見せていた一言か、残さなかった分があることの知らせ。 */
   finishedMessage: TutorialMessage | null;
+  /** 手順を終えたなぞりに、残さなかった分があるか。次の操作を始めるまで真。 */
+  trimmed: boolean;
+  /** 手順を終えて止まったなぞりの、指が今あるマス。指を離したら `null`。 */
+  stoppedCell: number | null;
 };
 
 export type PearlLoopTutorialSituation = TutorialSituation<
@@ -417,6 +421,13 @@ function hasVisibleViolation(
   );
 }
 
+function getUnsolvedOutcome(
+  situation: PearlLoopTutorialSituation,
+  edgeStates: PearlLoopEdgeStates,
+): TutorialMoveOutcome {
+  return hasVisibleViolation(situation, edgeStates) ? "violated" : "continued";
+}
+
 export function getPearlLoopTutorialProgressRatio({
   session,
 }: PearlLoopTutorialBoardState): number {
@@ -492,6 +503,11 @@ export function findPearlLoopTutorialHint({
       }
     : { message, cues, reasonCells, fixEdge: null };
 }
+
+const TRIMMED_MESSAGE: TutorialMessage = {
+  headline: "ここで引く糸だけを残しました",
+  detail: "続きは次の案内に合わせて引きます",
+};
 
 function operateSession(
   session: PearlLoopSession,
@@ -578,6 +594,10 @@ function performStepAction(
       { ...operated, activeStroke: null },
       keepAcceptedThreads(situation, step, stepStart, operated.puzzleState),
     );
+    const trimmed = operated.puzzleState.some(
+      (edgeState, edge) =>
+        edgeState === "thread" && session.puzzleState[edge] !== "thread",
+    );
     return {
       state: {
         ...state,
@@ -585,7 +605,11 @@ function performStepAction(
         stepStart: session.puzzleState,
         offStep: false,
         returned: false,
-        finishedMessage: getPearlLoopTutorialStepGuide(step, state).message,
+        finishedMessage: trimmed
+          ? TRIMMED_MESSAGE
+          : getPearlLoopTutorialStepGuide(step, state).message,
+        trimmed,
+        stoppedCell: operated.activeStroke?.cells.at(-1) ?? null,
       },
       outcome: isPearlLoopSolved(pearlLoopTutorialBoard, session.puzzleState)
         ? "solved"
@@ -601,9 +625,7 @@ function performStepAction(
         offStep: state.offStep && !changed,
         returned: state.returned && !changed,
       },
-      outcome: hasVisibleViolation(situation, operated.puzzleState)
-        ? "violated"
-        : "continued",
+      outcome: getUnsolvedOutcome(situation, operated.puzzleState),
     };
   }
 
@@ -670,9 +692,7 @@ function applyOperation(
   }
   return {
     state: next,
-    outcome: hasVisibleViolation(situation, operated.puzzleState)
-      ? "violated"
-      : "continued",
+    outcome: getUnsolvedOutcome(situation, operated.puzzleState),
   };
 }
 
@@ -690,9 +710,41 @@ function performCellPress(
       offStep: true,
       offStepCount: state.offStepCount + 1,
     },
-    outcome: hasVisibleViolation(situation, state.session.puzzleState)
-      ? "violated"
-      : "continued",
+    outcome: getUnsolvedOutcome(situation, state.session.puzzleState),
+  };
+}
+
+/** 手順の糸を引き終えて止まったなぞりを、指を離さずに続けた。糸は延びないので、糸の無い所へ出たら、残さなかったことを知らせる。 */
+function continueStoppedStroke(
+  situation: PearlLoopTutorialSituation,
+  state: PearlLoopTutorialBoardState,
+  stoppedCell: number,
+  cell: number,
+): PerformedAction {
+  const { puzzleState } = state.session;
+  const edge = findPearlLoopEdgeBetween(
+    pearlLoopTutorialBoard,
+    stoppedCell,
+    cell,
+  );
+  const drawn = edge !== null && puzzleState[edge] === "thread";
+  return {
+    state: {
+      ...state,
+      stoppedCell: cell,
+      ...(!drawn && { finishedMessage: TRIMMED_MESSAGE, trimmed: true }),
+    },
+    outcome: getUnsolvedOutcome(situation, puzzleState),
+  };
+}
+
+function releaseStoppedStroke(
+  situation: PearlLoopTutorialSituation,
+  state: PearlLoopTutorialBoardState,
+): PerformedAction {
+  return {
+    state: { ...state, stoppedCell: null },
+    outcome: getUnsolvedOutcome(situation, state.session.puzzleState),
   };
 }
 
@@ -708,14 +760,28 @@ function performPearlLoopTutorialAction(
   state: PearlLoopTutorialBoardState,
   action: PearlLoopTutorialAction,
 ): PerformedAction {
+  const settled = { ...state, trimmed: false, stoppedCell: null };
   if (action.type === "press-cell") {
-    return performCellPress(situation, state);
+    return performCellPress(situation, settled);
+  }
+  if (state.stoppedCell !== null) {
+    if (action.type === "move-stroke") {
+      return continueStoppedStroke(
+        situation,
+        state,
+        state.stoppedCell,
+        action.cell,
+      );
+    }
+    if (action.type === "end-stroke" || action.type === "cancel-stroke") {
+      return releaseStoppedStroke(situation, state);
+    }
   }
   const operated = operateSession(state.session, action);
   if (operated === state.session) {
     return { state, outcome: "ignored" };
   }
-  const { state: next, outcome } = applyOperation(situation, state, operated);
+  const { state: next, outcome } = applyOperation(situation, settled, operated);
   const violatedAnew =
     outcome === "violated" &&
     !hasVisibleViolation(situation, state.session.puzzleState);
@@ -809,6 +875,8 @@ function createBoardState(
     returned: true,
     violationCount: 0,
     finishedMessage: null,
+    trimmed: false,
+    stoppedCell: null,
   };
 }
 

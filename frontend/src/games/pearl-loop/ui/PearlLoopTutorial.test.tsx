@@ -205,6 +205,105 @@ describe("PearlLoopTutorial", () => {
     });
   });
 
+  describe("手順の目標より長く糸を引いた直後の場合", () => {
+    const trimmedMessage = { headline: "ここで引く糸だけを残しました" };
+    const next = pearlLoopTutorial.steps[1]!.message;
+    const touch = { pointerId: 1, isPrimary: true, pointerType: "touch" };
+
+    function release() {
+      fireEvent.pointerUp(document.querySelector("[data-board-input]")!, {
+        ...touch,
+        clientX: 160,
+        clientY: 160,
+      });
+    }
+
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+      render(
+        <PearlLoopTutorial open initialProgress={started} onClose={vi.fn()} />,
+      );
+      const input = document.querySelector("[data-board-input]")!;
+      vi.spyOn(input, "getBoundingClientRect").mockReturnValue(
+        new DOMRect(0, 0, 280, 280),
+      );
+      fireEvent.pointerDown(input, { ...touch, clientX: 40, clientY: 160 });
+      fireEvent.pointerMove(input, { ...touch, clientX: 160, clientY: 160 });
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    test("指を離すまで、残さなかったことの知らせを見せ続けること", () => {
+      act(() => {
+        vi.advanceTimersByTime(2500);
+      });
+
+      expect(queryHeadline(trimmedMessage)).toBeTruthy();
+    });
+
+    test("指を離すと、残さなかったことの知らせを読めるだけ見せてから、次の一言に替えること", () => {
+      release();
+      act(() => {
+        vi.advanceTimersByTime(2400);
+      });
+      const whileReading = queryHeadline(trimmedMessage);
+      act(() => {
+        vi.advanceTimersByTime(100);
+      });
+
+      expect(whileReading).toBeTruthy();
+      expect(queryHeadline(next)).toBeTruthy();
+    });
+  });
+
+  describe("最後の手順の目標で指を止め、次の一言が出た後の場合", () => {
+    const touch = { pointerId: 1, isPrimary: true, pointerType: "touch" };
+
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+      render(
+        <PearlLoopTutorial
+          open
+          initialProgress={performAll(
+            trace(18, 12, 6, 0),
+            createStepStart(pearlLoopTutorial.steps.length - 1),
+          )}
+          onClose={vi.fn()}
+        />,
+      );
+      const input = document.querySelector("[data-board-input]")!;
+      vi.spyOn(input, "getBoundingClientRect").mockReturnValue(
+        new DOMRect(0, 0, 280, 280),
+      );
+      fireEvent.pointerDown(input, { ...touch, clientX: 40, clientY: 40 });
+      fireEvent.pointerMove(input, { ...touch, clientX: 80, clientY: 40 });
+      act(() => {
+        vi.advanceTimersByTime(900);
+      });
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    test("指を離さずに先へ続けると、残さなかったことを知らせること", () => {
+      const before = queryHeadline(pearlLoopTutorial.freePlay);
+
+      fireEvent.pointerMove(document.querySelector("[data-board-input]")!, {
+        ...touch,
+        clientX: 120,
+        clientY: 40,
+      });
+
+      expect(before).toBeTruthy();
+      expect(
+        queryHeadline({ headline: "ここで引く糸だけを残しました" }),
+      ).toBeTruthy();
+    });
+  });
+
   test("塞がった隣を見る手順で、真珠と塞がったマスを浮かび上がらせること", () => {
     const stepIndex = 4;
     render(
