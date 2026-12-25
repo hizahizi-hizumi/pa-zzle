@@ -133,13 +133,6 @@
   box-shadow:
     0 -1px rgb(17 24 29 / 0.9),
     inset 0 1px var(--frame-rail-light);
-  /* 並べた額は周の数だけ複製されるので、見えていない額の銘板は、見えるまで組まない。 */
-  content-visibility: auto;
-  contain-intrinsic-block-size: calc(var(--selection-rail-width) * 0.18);
-}
-/* 組まれていない銘板は画面の行き来で写し取られず、戻るときに運ぶ先が無くなるので、中央の額の銘板は先に組んでおく。 */
-.game-selection__rail:has([data-screen-shared="nameplate"]) {
-  content-visibility: visible;
 }
 /* 窓の大きさが台紙で変わっても、額の大きさを変えないための場所。 */
 .game-selection__mount {

@@ -43,6 +43,8 @@ type MouseGesture = {
 // iOS は指が触れている間に書き換えたスクロール位置を、指を離すと元へ戻す。周を移すのは指を離して止まってからにするので、ひと続きの操作で端に着かないだけの周を並べ、中央の周から始める。
 const LAP_COUNT = 15;
 const MIDDLE_LAP = Math.floor(LAP_COUNT / 2);
+// 周の数だけ並ぶ額の中身をすべて作ると、画面を開くたびに描画が長く塞がる。額は窓が低いほど小さくなって多く見えるので、高さ 700px の窓（間隔 412px）なら幅 5000px でも端まで中身が見える枚数にする。
+const FURNISHED_SLIDE_DISTANCE = 6;
 const SCROLL_SETTLE_MS = 140;
 const TOUCH_INTERRUPT_MS = 300;
 
@@ -170,6 +172,7 @@ export function GameSelectionCarousel({
   const [activeSlide, setActiveSlide] = useState(
     middleLapSlide(selectedIndex, games.length),
   );
+  const [previousActiveSlide, setPreviousActiveSlide] = useState(activeSlide);
   // 送り中の台紙の再描画を避けるため、停止した額だけを詳細に描く。
   const [restingSlide, setRestingSlide] = useState(activeSlide);
   const [mouseDragging, setMouseDragging] = useState(false);
@@ -214,6 +217,7 @@ export function GameSelectionCarousel({
       const previous = focusedSlide.current;
       if (previous === index) return;
       focusedSlide.current = index;
+      setPreviousActiveSlide(previous);
       setActiveSlide(index);
       const scroller = scrollerRef.current;
       // 中央の額が替わってもフォーカスが元の額に残ると、続けて押した Enter で元の額へ戻ってしまう。
@@ -387,6 +391,7 @@ export function GameSelectionCarousel({
 
   if (!count) return null;
   const lapCount = count > 1 ? LAP_COUNT : 1;
+  const middleLapActiveSlide = activeSlide + middleLapShift(activeSlide, count);
 
   return (
     <div className="game-selection__carousel-region">
@@ -469,10 +474,16 @@ export function GameSelectionCarousel({
             const physicalIndex = lap * count + index;
             const active = activeSlide === physicalIndex;
             // 周を移す前後で描き替えが要らないよう、移す先になる中央の周の複製も選んでいる姿で描く。
-            const selected =
-              active ||
-              physicalIndex ===
-                activeSlide + middleLapShift(activeSlide, count);
+            const selected = active || physicalIndex === middleLapActiveSlide;
+            // Home・End キーでは送り始める前に中央の額が行き先へ替わるので、まだ見えている、直前に中央だった額の周りの中身も残す。
+            const furnished = [
+              activeSlide,
+              middleLapActiveSlide,
+              previousActiveSlide,
+            ].some(
+              (center) =>
+                Math.abs(physicalIndex - center) <= FURNISHED_SLIDE_DISTANCE,
+            );
             const showsContinuation = selected && selectedIndex === index;
             return (
               <GameSelectionSlide
@@ -487,6 +498,7 @@ export function GameSelectionCarousel({
                 active={active}
                 selected={selected}
                 resting={restingSlide === physicalIndex}
+                furnished={furnished}
                 continuation={showsContinuation ? continuation : null}
                 continuationId={continuationId}
                 sheetPreview={game.sheetPreview}

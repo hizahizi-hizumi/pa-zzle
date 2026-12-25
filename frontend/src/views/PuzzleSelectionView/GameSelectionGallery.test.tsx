@@ -553,6 +553,100 @@ describe("選んだゲームの情報", () => {
   });
 });
 
+describe("額の中身", () => {
+  const furnishedDistance = 6;
+
+  function furnishedSlides() {
+    return Array.from(getCarousel().children).flatMap((slide, index) =>
+      within(slide as HTMLElement).queryByText(
+        games[index % games.length]!.name,
+      )
+        ? [index - middleLapStart]
+        : [],
+    );
+  }
+
+  function slidesAround(center: number) {
+    return Array.from(
+      { length: 2 * furnishedDistance + 1 },
+      (_, index) => center - furnishedDistance + index,
+    );
+  }
+
+  beforeEach(() => {
+    renderGallery();
+  });
+
+  test("開いたときは、中央の額とその近くの額だけ中身を作ること", () => {
+    const furnished = furnishedSlides();
+
+    expect(furnished).toEqual(slidesAround(0));
+  });
+
+  test("離れた周まで送ると、送った先の近くと、移す先になる中央の周の近くの中身を作ること", () => {
+    scrollToSlide(5 * games.length, false);
+
+    const furnished = furnishedSlides();
+
+    expect(furnished).toEqual([
+      ...slidesAround(0),
+      ...slidesAround(5 * games.length),
+    ]);
+  });
+});
+
+describe("今の額から遠い候補へ Home キーで飛ぶ場合", () => {
+  const manyGames = Array.from({ length: 20 }, (_, index) => ({
+    ...games[0],
+    to: `/puzzles/water-sort?copy=${index}` as "/puzzles/water-sort",
+  }));
+  const startIndex = 10;
+  const startSlide = manyGames.length * Math.floor(lapCount / 2) + startIndex;
+  let carousel: HTMLElement;
+
+  beforeEach(() => {
+    render(
+      <MemoryRouter>
+        <GameSelectionGallery
+          games={manyGames}
+          recordsTo="/records"
+          selectedIndex={startIndex}
+          continuation={null}
+          onSelect={onSelect}
+        />
+      </MemoryRouter>,
+    );
+    carousel = getCarousel();
+  });
+
+  test("送り始めるときにまだ見えている、止まっていた額の中身を残すこと", () => {
+    fireEvent.keyDown(carousel, { key: "Home" });
+    const nameplate = within(
+      carousel.children[startSlide] as HTMLElement,
+    ).queryByText(games[0].name);
+
+    expect(nameplate).not.toBeNull();
+  });
+
+  describe("止まらずに送っている途中の場合", () => {
+    const passingSlide = startSlide + manyGames.length;
+
+    beforeEach(() => {
+      carousel.scrollLeft = passingSlide * 240;
+      fireEvent.scroll(carousel);
+    });
+
+    test("送り始めるときにまだ見えている、通り過ぎる額の中身を残すこと", () => {
+      fireEvent.keyDown(carousel, { key: "Home" });
+      const nameplate = within(
+        carousel.children[passingSlide] as HTMLElement,
+      ).queryByText(games[0].name);
+
+      expect(nameplate).not.toBeNull();
+    });
+  });
+});
+
 describe("設定", () => {
   beforeEach(() => {
     renderGallery();
