@@ -120,6 +120,7 @@ export function HitofudePuzzlePlay({
       result={result}
       title={HITOFUDE_PUZZLE_DISPLAY_NAME}
       background={<HitofudePuzzleGround />}
+      groundTone="dark"
       metrics={[
         { type: "count", label: "引き直し", count: backtrackCount },
         { type: "elapsed-time", elapsedMs },

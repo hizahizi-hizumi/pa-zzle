@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import type { OverlappingTapHandlers } from "@/components/touch-tap";
+import { make24ToneClassNames } from "@/games/make-24/ui/make-24-tone";
 import { cn } from "@/lib/utils";
 
 type FormulaKeyProps = {
@@ -41,12 +42,18 @@ export function FormulaKey({
         "relative flex min-w-0 flex-1 select-none items-center justify-center tabular-nums leading-none outline-none transition-[background-color,transform] duration-(--duration-fast) focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-solid focus-visible:-outline-offset-2 motion-reduce:transition-none",
         allowsScroll ? "touch-pan-y" : "touch-none",
         kind === "number"
-          ? "h-17 rounded-[14px] bg-secondary font-bold text-[1.875rem]"
-          : "h-14 rounded-[14px] font-semibold text-[1.75rem] text-foreground/80",
-        kind === "delete" && "text-muted-foreground",
+          ? cn(
+              "h-17 rounded-[14px] font-bold text-[1.875rem]",
+              make24ToneClassNames.numberKey,
+            )
+          : cn(
+              "h-14 rounded-[14px] font-semibold text-[1.75rem]",
+              make24ToneClassNames.operatorKey,
+            ),
+        kind === "delete" && make24ToneClassNames.deleteKey,
         unavailable &&
           (kind === "number"
-            ? "bg-secondary/40 text-transparent"
+            ? make24ToneClassNames.usedNumberKey
             : "opacity-40"),
         !unavailable &&
           !interactionDisabled &&

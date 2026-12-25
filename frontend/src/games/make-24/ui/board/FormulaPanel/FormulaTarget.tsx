@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import { MAKE_24_TARGET } from "@/games/make-24/puzzle/rules";
+import { make24ToneClassNames } from "@/games/make-24/ui/make-24-tone";
 import { cn } from "@/lib/utils";
 
 type FormulaTargetProps = {
@@ -29,7 +30,7 @@ export function FormulaTarget({
           status === "reached"
             ? // ボタンが消えてから大きくし、数のボタンの面と重ねない。
               "scale-133 text-[#2f6fed] delay-(--duration-fast) motion-reduce:delay-0"
-            : "text-[color-mix(in_oklab,var(--foreground)_28%,var(--background))]",
+            : make24ToneClassNames.aimedTarget,
         )}
         style={status === "reached" ? { translate: reachedOffset } : undefined}
       >

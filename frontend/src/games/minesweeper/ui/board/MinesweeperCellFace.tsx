@@ -15,7 +15,7 @@ const NUMBER_CLASS_NAMES = [
 ] as const;
 
 const BOARD_TILE_SURFACE_CLASS_NAME =
-  "bg-[linear-gradient(155deg,#dfe5ee_0%,#d5dde8_100%)] shadow-[inset_0_1px_0_#ffffffef,0_2px_0_#92a0b1,0_3px_4px_#4b5c7529] dark:bg-[linear-gradient(155deg,#56677b_0%,#4d5d72_100%)] dark:shadow-[inset_0_1px_0_#97a7b86c,0_2px_0_#202d3d,0_3px_4px_#050a1388]";
+  "bg-[#a5b06d] shadow-[0_2px_0_#6d7741] dark:bg-[linear-gradient(155deg,#56677b_0%,#4d5d72_100%)] dark:shadow-[inset_0_1px_0_#97a7b86c,0_2px_0_#202d3d,0_3px_4px_#050a1388]";
 
 function isRaisedBoardTile(view: MinesweeperVisibleCell): boolean {
   return view.state === "hidden" || view.state === "flagged";
@@ -35,13 +35,13 @@ function getBoardStateClassName(view: MinesweeperVisibleCell): string {
     return "bg-rose-200 text-rose-800 shadow-[inset_0_2px_4px_#a65d5d55] dark:bg-rose-900 dark:text-rose-200";
   }
   if (view.state === "revealed") {
-    return `bg-[#cbd5df] shadow-[inset_0_1px_2px_#53657b42,inset_0_-1px_0_#ffffff8a] dark:bg-[#2d3947] dark:shadow-[inset_0_2px_4px_#070d1688,inset_0_-1px_0_#74869b2e] ${NUMBER_CLASS_NAMES[view.adjacentMineCount] ?? ""}`;
+    return `bg-[#f0eed2] dark:bg-[#2d3947] dark:shadow-[inset_0_2px_4px_#070d1688,inset_0_-1px_0_#74869b2e] ${NUMBER_CLASS_NAMES[view.adjacentMineCount] ?? ""}`;
   }
   if (view.state === "flagged") {
-    return `${BOARD_TILE_SURFACE_CLASS_NAME} text-red-600 dark:text-red-400`;
+    return `${BOARD_TILE_SURFACE_CLASS_NAME} text-red-800 dark:text-red-400`;
   }
   if (view.state === "mine") {
-    return "bg-[#e5e9ef] text-slate-700 shadow-[inset_0_2px_3px_#64748b30] dark:bg-[#303c4b] dark:text-slate-200";
+    return "bg-[#f0eed2] text-slate-800 dark:bg-[#303c4b] dark:text-slate-200";
   }
   return `${BOARD_TILE_SURFACE_CLASS_NAME} text-slate-800 dark:text-slate-100`;
 }

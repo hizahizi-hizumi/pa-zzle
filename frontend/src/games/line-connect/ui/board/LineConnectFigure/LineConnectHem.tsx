@@ -6,8 +6,8 @@ type LineConnectHemProps = Pick<LineConnectBoard, "width" | "height"> & {
   finished: boolean;
 };
 
-const HEM_COLOR = "#c3b592";
-const FINISHED_HEM_COLOR = "#8f7a4c";
+const HEM_COLOR = "#cf948c";
+const FINISHED_HEM_COLOR = "#9c4f47";
 const STITCH_WIDTH = 0.045;
 
 /** 1マスの幅に並ぶ、かがり目の数。 */

@@ -510,6 +510,7 @@ export function HitofudePuzzleTutorial({
       title={HITOFUDE_PUZZLE_DISPLAY_NAME}
       pictogramSvg={pictogramSvg}
       background={<HitofudePuzzleGround />}
+      groundTone="dark"
       intro={hitofudePuzzleTutorial.intro}
       recap={HITOFUDE_PUZZLE_TUTORIAL_RECAP}
       message={getMessage()}

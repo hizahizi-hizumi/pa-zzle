@@ -21,7 +21,7 @@ export const shuttleParkingColorPaints = {
 
 /** 駐車場と待機枠の地面。 */
 export const SHUTTLE_PARKING_FLOOR_CLASS_NAME =
-  "bg-[#e6e4de] dark:bg-[#37342d]";
+  "bg-[#f9ead3] dark:bg-[#37342d]";
 
 export const shuttleParkingColorNames = {
   a: "赤",

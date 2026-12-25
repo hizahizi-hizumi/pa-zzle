@@ -165,6 +165,7 @@ export function HowToPlayBoard({
             style={getHitofudePuzzleFigureCellBoxStyle(board.size, hintedCell)}
           >
             <HowToPlayPressHint
+              ground="dark"
               frame="inside"
               outline="rounded"
               pointer="inside-corner"
