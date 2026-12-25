@@ -4,7 +4,10 @@ import {
 } from "@/games/skyscrapers/problem/generation/line-arrangements";
 import {
   type CellCandidates,
+  findLowestHeight,
+  findTallestHeight,
   isDecided,
+  listCluedViews,
   type ReadingBoard,
 } from "@/games/skyscrapers/problem/generation/reading-board";
 
@@ -38,52 +41,33 @@ type VisibleSegment = {
   visibleCount: number;
 };
 
-function findTallestHeight(mask: HeightMask): number {
-  return 32 - Math.clz32(mask);
-}
-
-function findLowestHeight(mask: HeightMask): number {
-  return findTallestHeight(mask & -mask);
-}
-
 /** いちばん高いビルが決まっている限り、その手前へ区間を縮める。 */
 function listVisibleSegments(
-  { lines, clues }: ReadingBoard,
+  board: ReadingBoard,
   candidates: readonly HeightMask[],
 ): VisibleSegment[] {
-  return lines.flatMap(({ cells }, index) =>
-    (
-      [
-        [clues[index * 2]!, cells],
-        [clues[index * 2 + 1]!, cells.toReversed()],
-      ] as const
-    ).flatMap(([clue, inwardCells]) => {
-      if (clue === 0) {
-        return [];
+  return listCluedViews(board).flatMap(({ clue, inwardCells }) => {
+    const segments: VisibleSegment[] = [];
+    let segment: VisibleSegment = { cells: inwardCells, visibleCount: clue };
+    while (segment.cells.length > 0) {
+      const tallest = segment.cells.findIndex(
+        (cell) =>
+          isDecided(candidates[cell]!) &&
+          segment.cells.every(
+            (other) => other === cell || candidates[other]! < candidates[cell]!,
+          ),
+      );
+      if (tallest < 0) {
+        break;
       }
-      const segments: VisibleSegment[] = [];
-      let segment: VisibleSegment = { cells: inwardCells, visibleCount: clue };
-      while (segment.cells.length > 0) {
-        const tallest = segment.cells.findIndex(
-          (cell) =>
-            isDecided(candidates[cell]!) &&
-            segment.cells.every(
-              (other) =>
-                other === cell || candidates[other]! < candidates[cell]!,
-            ),
-        );
-        if (tallest < 0) {
-          break;
-        }
-        segment = {
-          cells: segment.cells.slice(0, tallest),
-          visibleCount: segment.visibleCount - 1,
-        };
-        segments.push(segment);
-      }
-      return segments;
-    }),
-  );
+      segment = {
+        cells: segment.cells.slice(0, tallest),
+        visibleCount: segment.visibleCount - 1,
+      };
+      segments.push(segment);
+    }
+    return segments;
+  });
 }
 
 function readSegment(

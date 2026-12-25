@@ -23,7 +23,7 @@ const HEAVY_WEIGHT = 7;
 
 export type SkyscrapersReadingFeatures = {
   size: number;
-  /** いちばん軽くなる解き方での、いちばん重い読みの重さ。 */
+  /** 止まるたびにいちばん軽い読みから当てて解くときの、いちばん重い読みの重さ。 */
   weight: number;
   /** 消した高さを覚えずに解くときの、いちばん重い読みの重さ。解けなければ `null`。 */
   memolessWeight: number | null;
@@ -33,7 +33,7 @@ export type SkyscrapersReadingFeatures = {
   needsCrossCheck: boolean;
   stallCount: number;
   heavyStallCount: number;
-  /** 1本の読みを使わず、形の読みだけで進む手詰まりの数。 */
+  /** 1本の読みも突き合わせも使わず、並びを数え上げない読みだけで進む手詰まりの数。 */
   patternStallCount: number;
   crossCheckCount: number;
   /** 基本の読みだけで決まるマスの割合。 */
@@ -53,7 +53,7 @@ export type SkyscrapersReadingAnalysis =
   | { status: "analyzed"; features: SkyscrapersReadingFeatures }
   | { status: "unsupported"; reason: "requires-trial" };
 
-/** レベルを決める読みで解く。重さの上限を外しても1本の読みと形の読みで解けないときだけ、突き合わせを使う。 */
+/** レベルを決める読みで解く。重さの上限を外しても、突き合わせのほかの読みで解けないときだけ、突き合わせを使う。 */
 export function solveSkyscrapersByReading(
   clues: ClueNumbers,
   style: ReadingStyle,

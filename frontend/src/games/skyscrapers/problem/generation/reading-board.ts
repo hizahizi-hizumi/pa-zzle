@@ -31,6 +31,14 @@ export function isDecided(mask: HeightMask): boolean {
   return (mask & (mask - 1)) === 0;
 }
 
+export function findTallestHeight(mask: HeightMask): number {
+  return 32 - Math.clz32(mask);
+}
+
+export function findLowestHeight(mask: HeightMask): number {
+  return findTallestHeight(mask & -mask);
+}
+
 export function createReadingBoard(clues: ClueNumbers): ReadingBoard {
   const size = clues.length / 4;
   const table = getArrangementTable(size);
@@ -55,31 +63,32 @@ export function createReadingBoard(clues: ClueNumbers): ReadingBoard {
   };
 }
 
-export function createClueCandidates({
-  size,
-  table,
-  clues,
+/** 外の数字のある側ごとに、その数字と、そこから順に並べたマス。 */
+export function listCluedViews({
   lines,
-}: ReadingBoard): Candidates {
+  clues,
+}: ReadingBoard): { clue: number; inwardCells: readonly number[] }[] {
+  return lines
+    .flatMap(({ cells }, index) => [
+      { clue: clues[index * 2]!, inwardCells: cells },
+      { clue: clues[index * 2 + 1]!, inwardCells: cells.toReversed() },
+    ])
+    .filter(({ clue }) => clue > 0);
+}
+
+export function createClueCandidates(board: ReadingBoard): Candidates {
+  const { size, table } = board;
   const candidates: Candidates = Array.from(
     { length: size * size },
     () => table.fullMask,
   );
-  for (const [index, { cells }] of lines.entries()) {
-    for (const [clue, inwardCells] of [
-      [clues[index * 2]!, cells],
-      [clues[index * 2 + 1]!, cells.toReversed()],
-    ] as const) {
-      if (clue === 0) {
-        continue;
-      }
-      for (const [distance, cell] of inwardCells.entries()) {
-        const tallest = Math.min(size, size - clue + 1 + distance);
-        candidates[cell]! &= (1 << tallest) - 1;
-      }
-      if (clue === 1) {
-        candidates[inwardCells[0]!]! &= 1 << (size - 1);
-      }
+  for (const { clue, inwardCells } of listCluedViews(board)) {
+    for (const [distance, cell] of inwardCells.entries()) {
+      const tallest = Math.min(size, size - clue + 1 + distance);
+      candidates[cell]! &= (1 << tallest) - 1;
+    }
+    if (clue === 1) {
+      candidates[inwardCells[0]!]! &= 1 << (size - 1);
     }
   }
   return candidates;

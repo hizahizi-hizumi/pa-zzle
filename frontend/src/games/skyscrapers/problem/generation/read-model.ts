@@ -1,7 +1,6 @@
 import type { HeightMask } from "@/games/skyscrapers/problem/generation/line-arrangements";
 import {
   listPatternReadings,
-  type PatternKind,
   type PatternReading,
 } from "@/games/skyscrapers/problem/generation/pattern-readings";
 import {
@@ -21,6 +20,10 @@ import {
   settleDuplicates,
   summarizeLine,
 } from "@/games/skyscrapers/problem/generation/reading-board";
+import {
+  listVisibleRangeReadings,
+  type VisibleRangeReading,
+} from "@/games/skyscrapers/problem/generation/visible-range-readings";
 
 /**
  * 人が使う読みだけで解くモデル。
@@ -30,32 +33,38 @@ import {
  * - 1本の読み: 行か列1本に、外の数字と今の候補に合う並びを全部思い浮かべ、どれにも出ない高さを消す。
  *   重さは思い浮かべる並びの数。
  * - 形の読み: 並びを数え上げずに、見える区間・高さの組・置き場所から高さを消す（`pattern-readings.ts`）。
+ * - 見える数の範囲の読み: 並びを数え上げずに、見える数の最も多い場合と最も少ない場合から高さを消す
+ *   （`visible-range-readings.ts`）。
  * - 突き合わせ: 1つのマスの高さを仮に決め、基本の読みを盤面全体に当てると、並びの入らない行か列ができる高さを消す。
  */
 
 /**
  * 読み方。
  * - `patterns`: 形の読みを使い、両側の外の数字を一緒に読む。
+ * - `patterns-and-range`: `patterns` に、見える数の範囲の読みを足す。
  * - `both-sides`: 形の読みを使わず、両側の外の数字を一緒に読む。
  * - `one-side`: 形の読みを使わず、両側に数字があっても片側ずつ読む。
  * - `clued-only`: 形の読みを使わず、外の数字の無い行・列は読まない。
  */
 export type ReadingStyle =
   | "patterns"
+  | "patterns-and-range"
   | "both-sides"
   | "one-side"
   | "clued-only";
 
-/** 基本の読みでは次が決まらず、1本の読み・形の読み・突き合わせを使った所。 */
+type UncountedReading = PatternReading | VisibleRangeReading;
+
+/** 基本の読みでは次が決まらず、ほかの読みを使った所。 */
 export type ReadingStall = {
-  /** 同じ重さの読みを一緒に当てたときは、1本の読みを先に、続けて形の読みを並べた順の最初の種類。 */
-  kind: "line" | PatternKind | "cross-check";
+  /** 同じ重さの読みを一緒に当てたときは、1本の読みを先に、続けて形の読み、見える数の範囲の読みを並べた順の最初の種類。 */
+  kind: "line" | UncountedReading["kind"] | "cross-check";
   /** 当てた読みの重さ。突き合わせでは 0。 */
   weight: number;
   /** 突き合わせで基本の読みを当てた回数。ほかの読みでは 0。 */
   rounds: number;
   openCellCount: number;
-  /** 候補を消せる行・列（形の読みだけなら読み、突き合わせではマス）の数。 */
+  /** 候補を消せる行・列（並びを数え上げない読みだけなら読み、突き合わせではマス）の数。 */
   effectiveCount: number;
   /** 未定のマスがある、外の数字の付いた行・列の数。 */
   openCluedLineCount: number;
@@ -79,6 +88,7 @@ function listCountedLines(
 ): readonly ReadingLine[] {
   switch (style) {
     case "patterns":
+    case "patterns-and-range":
     case "both-sides":
       return lines;
     case "clued-only":
@@ -207,12 +217,22 @@ function createLineReader(board: ReadingBoard, lines: readonly ReadingLine[]) {
   };
 }
 
-function listStylePatterns(
+function listUncountedReadings(
   board: ReadingBoard,
   candidates: readonly HeightMask[],
   style: ReadingStyle,
-): readonly PatternReading[] {
-  return style === "patterns" ? listPatternReadings(board, candidates) : [];
+): readonly UncountedReading[] {
+  switch (style) {
+    case "patterns":
+      return listPatternReadings(board, candidates);
+    case "patterns-and-range":
+      return [
+        ...listPatternReadings(board, candidates),
+        ...listVisibleRangeReadings(board, candidates),
+      ];
+    default:
+      return [];
+  }
 }
 
 function applyEffects(
@@ -267,36 +287,38 @@ export function readSkyscrapers(
       ({ reading }) =>
         reading.effects.length > 0 && reading.weight <= weightLimit,
     );
-    const patterns = listStylePatterns(board, candidates, style).filter(
+    const uncounted = listUncountedReadings(board, candidates, style).filter(
       ({ weight }) => weight <= weightLimit,
     );
-    if (effective.length > 0 || patterns.length > 0) {
+    if (effective.length > 0 || uncounted.length > 0) {
       const weight = Math.min(
         ...effective.map(({ reading }) => reading.weight),
-        ...patterns.map((reading) => reading.weight),
+        ...uncounted.map((reading) => reading.weight),
       );
       const lightestLines = effective.filter(
         ({ reading }) => reading.weight === weight,
       );
-      const lightestPatterns = patterns.filter(
+      const lightestUncounted = uncounted.filter(
         (reading) => reading.weight === weight,
       );
       for (const { effects } of [
         ...lightestLines.map(({ reading }) => reading),
-        ...lightestPatterns,
+        ...lightestUncounted,
       ]) {
         applyEffects(candidates, effects);
       }
       stalls.push({
-        kind: lightestLines.length > 0 ? "line" : lightestPatterns[0]!.kind,
+        kind: lightestLines.length > 0 ? "line" : lightestUncounted[0]!.kind,
         weight,
         rounds: 0,
         openCellCount,
-        effectiveCount: effective.length || patterns.length,
+        effectiveCount: effective.length || uncounted.length,
         openCluedLineCount,
         usesClue:
           lightestLines.some(({ line }) => line.hasClue) ||
-          lightestPatterns.some(({ kind }) => kind === "segment"),
+          lightestUncounted.some(
+            ({ kind }) => kind === "segment" || kind === "range",
+          ),
       });
       continue;
     }
@@ -384,7 +406,7 @@ export function measureMemolessWeight(
     });
     const readings = [
       ...lineReadings,
-      ...listStylePatterns(board, candidates, style),
+      ...listUncountedReadings(board, candidates, style),
     ].flatMap(({ weight, effects }) => {
       const decided = effects.filter(([, mask]) => isDecided(mask));
       return decided.length > 0 ? [{ weight, decided }] : [];
@@ -414,7 +436,7 @@ export function measureMemolessWeight(
 }
 
 /**
- * 重さ `weightLimit` までの1本の読みと形の読みを、盤面全体に同時に当て、次の1棟が決まるまでに重ねる回数の最大。
+ * 重さ `weightLimit` までの、突き合わせのほかの読みを、盤面全体に同時に当て、次の1棟が決まるまでに重ねる回数の最大。
  * 解けなければ `null`。
  */
 export function measureEliminationDepth(
@@ -440,7 +462,7 @@ export function measureEliminationDepth(
     });
     const effects = [
       ...lineEffects,
-      ...listStylePatterns(board, candidates, style)
+      ...listUncountedReadings(board, candidates, style)
         .filter(({ weight }) => weight <= weightLimit)
         .flatMap((reading) => reading.effects),
     ];
