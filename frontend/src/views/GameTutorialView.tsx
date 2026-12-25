@@ -2,8 +2,10 @@ import { useLocation } from "react-router";
 import { findGameCatalogEntry } from "@/app/game-integration/game-catalog";
 import { toZukanGameSource } from "@/app/game-integration/game-catalog-entry";
 import { findGameGuide } from "@/app/game-integration/game-guide";
+import { usePlayClockPause } from "@/app/game-integration/use-play-clock-pause";
 import {
   readGameGuideDifficulty,
+  readGameGuidePlayProblemId,
   readGameGuideReturnTo,
 } from "@/app/navigation/game-guide-navigation";
 import {
@@ -21,7 +23,8 @@ export function GameTutorialView() {
   const navigate = useNavigate();
   const location = useLocation();
   const returnTo = readGameGuideReturnTo(location.state, gameId);
-  const fromPlay = returnTo?.startsWith(`/puzzles/${gameId}/play/`) === true;
+  const playProblemId = readGameGuidePlayProblemId(location.state, gameId);
+  usePlayClockPause(gameId, playProblemId);
   const difficulty =
     parseDifficultyLevel(
       readGameGuideDifficulty(location.state) ?? undefined,
@@ -52,7 +55,11 @@ export function GameTutorialView() {
       <guide.Tutorial
         open={true}
         onClose={close}
-        playStart={fromPlay ? undefined : { difficulty, onStart: startPlay }}
+        playStart={
+          playProblemId !== null
+            ? undefined
+            : { difficulty, onStart: startPlay }
+        }
       />
     </section>
   );

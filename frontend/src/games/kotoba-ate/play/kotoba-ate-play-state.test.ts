@@ -30,6 +30,7 @@ const played: KotobaAtePlayState = {
   session: {
     ...initial.session,
     puzzleState: { guesses: [repeatKana("さ")], draft },
+    pausedMs: 500,
   },
   operation: {
     id: 3,

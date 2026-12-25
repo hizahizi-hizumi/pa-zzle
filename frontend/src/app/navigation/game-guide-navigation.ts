@@ -1,4 +1,4 @@
-import type { NavigateFunction } from "react-router";
+import { matchPath, type NavigateFunction, parsePath } from "react-router";
 import { isRecordObject } from "@/lib/type-guards";
 
 export type GameGuide = "tutorial" | "how-to";
@@ -27,6 +27,21 @@ export function readGameGuideReturnTo(
     returnTo.startsWith(`${prefix}/play/`)
     ? returnTo
     : null;
+}
+
+export function readGameGuidePlayProblemId(
+  state: unknown,
+  gameId: string,
+): string | null {
+  const returnTo = readGameGuideReturnTo(state, gameId);
+  const match =
+    returnTo === null
+      ? null
+      : matchPath(
+          "/puzzles/:game/play/:problemId",
+          parsePath(returnTo).pathname ?? "",
+        );
+  return match?.params.problemId ?? null;
 }
 
 export function readGameGuideDifficulty(state: unknown): string | null {

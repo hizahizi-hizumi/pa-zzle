@@ -138,7 +138,12 @@ export function useKotobaAtePlay(
           initialProblem ?? selectProblem(difficulty, avoidedProblemId),
           Date.now(),
         ),
-      { codec: kotobaAtePlayStateCodec, createHistoryEntry: null },
+      {
+        codec: kotobaAtePlayStateCodec,
+        createHistoryEntry: null,
+        getClockEndedAt: (session) =>
+          getKotobaAteSessionClock(session).clearedAt,
+      },
     ),
   );
   useEffect(

@@ -109,3 +109,44 @@ describe("GameTutorialView", () => {
     expect(router.state.location.pathname).toBe(playPath);
   });
 });
+
+describe.each([
+  ["遊び方", "/puzzles/nanpure/how-to"],
+  ["チュートリアル", "/puzzles/nanpure/tutorial"],
+])("途中のプレイがあるときに%sを開いた場合", (_, path) => {
+  const storageKey = "pa-zzle.active-play.v1.nanpure";
+
+  function readSavedPlay(): unknown {
+    return JSON.parse(window.sessionStorage.getItem(storageKey) ?? "null");
+  }
+
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"], now: 1_000 });
+    window.sessionStorage.setItem(
+      storageKey,
+      JSON.stringify({ problemId: "np-example", state: {} }),
+    );
+  });
+
+  afterEach(() => {
+    cleanup();
+    window.sessionStorage.clear();
+    vi.useRealTimers();
+  });
+
+  test("プレイから開くと、閉じるまで時計を止めること", () => {
+    renderGuide(path, { returnTo: playPath }, playPath);
+    vi.setSystemTime(4_000);
+    fireEvent.click(screen.getByRole("button", { name: "閉じる" }));
+    const saved = readSavedPlay();
+
+    expect(saved).toMatchObject({ pausedMs: 3_000 });
+  });
+
+  test("ゲームホームから開くと、時計を止めないこと", () => {
+    renderGuide(path, { returnTo: homePath });
+    const saved = readSavedPlay();
+
+    expect(saved).toEqual({ problemId: "np-example", state: {} });
+  });
+});

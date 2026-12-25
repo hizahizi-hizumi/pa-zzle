@@ -16,7 +16,7 @@ import {
 } from "@/games/kotoba-ate/problem/problem-pool";
 import { createKotobaAteDraft } from "@/games/kotoba-ate/puzzle/draft";
 import { KOTOBA_ATE_GUESS_LIMIT } from "@/games/kotoba-ate/puzzle/rules";
-import { savePlayState } from "@/games/play-state-persistence";
+import { pauseSavedPlay, savePlayState } from "@/games/play-state-persistence";
 import { createProblemId } from "@/games/problem-id";
 
 function repeatKana(kana: string): string {
@@ -161,6 +161,33 @@ describe("useKotobaAtePlay", () => {
         });
       },
     );
+  });
+
+  describe.each([
+    ["途中の", null],
+    ["使い切った", submittedAt],
+  ])("%sプレイの時計を止めた場合", (_, exhaustedAt) => {
+    beforeEach(() => {
+      const initial = _private.createPlayState(pooled, startedAt);
+      savePlayState(
+        "kotoba-ate",
+        problemId,
+        { ...initial, session: { ...initial.session, exhaustedAt } },
+        kotobaAtePlayStateCodec,
+      );
+      const resume = pauseSavedPlay("kotoba-ate", problemId);
+      vi.setSystemTime(submittedAt + 5_000);
+      resume();
+    });
+
+    test("戻ると、止める前の経過時間を示すこと", () => {
+      const { result: reopened } = renderHook(() =>
+        useKotobaAtePlay("1", pooled, undefined, problemId),
+      );
+      const { elapsedMs } = reopened.current;
+
+      expect(elapsedMs).toBe(submittedAt - startedAt);
+    });
   });
 
   describe("断った言葉を残して開き直した場合", () => {
