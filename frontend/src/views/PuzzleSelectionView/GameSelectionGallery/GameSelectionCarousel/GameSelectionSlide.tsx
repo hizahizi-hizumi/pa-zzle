@@ -24,6 +24,7 @@ type GameSelectionSlideProps = {
   active: boolean;
   selected: boolean;
   resting: boolean;
+  furnished: boolean;
   continuation: { difficulty: DifficultyLevel; attemptedCount: number } | null;
   continuationId: string;
   sheetPreview?: GameSelectionSheetPreview;
@@ -72,6 +73,7 @@ function GameSelectionSlideContent({
   active,
   selected,
   resting,
+  furnished,
   continuation,
   continuationId,
   sheetPreview,
@@ -102,87 +104,96 @@ function GameSelectionSlideContent({
         onChoose(physicalIndex);
       }}
     >
-      <span
-        className="game-selection__figure"
-        data-screen-frame={active ? "" : undefined}
-        data-screen-shared={active ? "frame" : undefined}
-      >
-        <span
-          className="game-selection__mount"
-          style={
-            sheetPreview &&
-            ({
-              "--sheet-columns": sheetPreview.columnCount,
-              "--sheet-rows": sheetPreview.rowCount,
-            } as CSSProperties)
-          }
-        >
-          <span className="game-selection__window">
+      {furnished && (
+        <>
+          <span
+            className="game-selection__figure"
+            data-screen-frame={active ? "" : undefined}
+            data-screen-shared={active ? "frame" : undefined}
+          >
             <span
-              className="game-selection__paper"
-              data-resting={wholeSheet !== undefined}
-              ref={(paper) => scrollPaperToFirstRow(paper, wholeSheet)}
+              className="game-selection__mount"
+              style={
+                sheetPreview &&
+                ({
+                  "--sheet-columns": sheetPreview.columnCount,
+                  "--sheet-rows": sheetPreview.rowCount,
+                } as CSSProperties)
+              }
             >
-              <span
-                className="game-selection__sheet"
-                data-pending={
-                  sheetPreview !== undefined && !wholeSheet && !sheetPictureUrl
-                }
-                data-screen-shared={
-                  active && wholeSheet ? "surface" : undefined
-                }
-                data-sheet-columns={wholeSheet?.columnCount}
-                data-sheet-last-openable-row={wholeSheet?.lastOpenableRow}
-                data-sheet-game-id={wholeSheet?.gameId}
-                data-sheet-difficulty={wholeSheet?.difficulty}
-                data-sheet-problem-count={wholeSheet?.problemCount}
-              >
-                {/* 全体の絵は止まってから裏で描くので、できるまでは、通り過ぎる間に見せていた絵を同じ所に敷いておく。 */}
-                {sheetPictureUrl && (
-                  <img
-                    className="game-selection__view"
-                    src={sheetPictureUrl}
-                    alt=""
-                    decoding="sync"
-                    draggable={false}
-                    style={wholeSheet && placePictureInSheet(wholeSheet)}
-                  />
-                )}
-                {wholeSheet && <FramedSheetCanvas preview={wholeSheet} />}
+              <span className="game-selection__window">
+                <span
+                  className="game-selection__paper"
+                  data-resting={wholeSheet !== undefined}
+                  ref={(paper) => scrollPaperToFirstRow(paper, wholeSheet)}
+                >
+                  <span
+                    className="game-selection__sheet"
+                    data-pending={
+                      sheetPreview !== undefined &&
+                      !wholeSheet &&
+                      !sheetPictureUrl
+                    }
+                    data-screen-shared={
+                      active && wholeSheet ? "surface" : undefined
+                    }
+                    data-sheet-columns={wholeSheet?.columnCount}
+                    data-sheet-last-openable-row={wholeSheet?.lastOpenableRow}
+                    data-sheet-game-id={wholeSheet?.gameId}
+                    data-sheet-difficulty={wholeSheet?.difficulty}
+                    data-sheet-problem-count={wholeSheet?.problemCount}
+                  >
+                    {/* 全体の絵は止まってから裏で描くので、できるまでは、通り過ぎる間に見せていた絵を同じ所に敷いておく。 */}
+                    {sheetPictureUrl && (
+                      <img
+                        className="game-selection__view"
+                        src={sheetPictureUrl}
+                        alt=""
+                        decoding="sync"
+                        draggable={false}
+                        style={wholeSheet && placePictureInSheet(wholeSheet)}
+                      />
+                    )}
+                    {wholeSheet && <FramedSheetCanvas preview={wholeSheet} />}
+                  </span>
+                </span>
               </span>
             </span>
+            <span className="game-selection__rail" data-frame-rail="">
+              <GameNameplate
+                name={name}
+                pictogramSvg={pictogramSvg}
+                size="framed"
+                isCarriedBetweenScreens={active}
+              />
+            </span>
           </span>
-        </span>
-        <span className="game-selection__rail" data-frame-rail="">
-          <GameNameplate
-            name={name}
-            pictogramSvg={pictogramSvg}
-            size="framed"
-            isCarriedBetweenScreens={active}
-          />
-        </span>
-      </span>
-      <span className="game-selection__details">
-        <span
-          className="game-selection__position"
-          aria-hidden="true"
-          data-screen-content=""
-        >
-          <span>{String(position).padStart(2, "0")}</span>
-          <span>/</span>
-          <span>{String(count).padStart(2, "0")}</span>
-        </span>
-        <span className="game-selection__meta" data-screen-content="">
-          {isUnreleased && <Badge variant="outline">未公開</Badge>}
-          {continuation && (
-            <Badge id={active ? continuationId : undefined} variant="outline">
-              {getDifficultyLabel(continuation.difficulty)}
-              {continuation.attemptedCount > 0 &&
-                ` ・ 挑戦中 ${continuation.attemptedCount}問`}
-            </Badge>
-          )}
-        </span>
-      </span>
+          <span className="game-selection__details">
+            <span
+              className="game-selection__position"
+              aria-hidden="true"
+              data-screen-content=""
+            >
+              <span>{String(position).padStart(2, "0")}</span>
+              <span>/</span>
+              <span>{String(count).padStart(2, "0")}</span>
+            </span>
+            <span className="game-selection__meta" data-screen-content="">
+              {isUnreleased && <Badge variant="outline">未公開</Badge>}
+              {continuation && (
+                <Badge
+                  id={active ? continuationId : undefined}
+                  variant="outline"
+                >
+                  {getDifficultyLabel(continuation.difficulty)}
+                  {continuation.attemptedCount > 0 &&
+                    ` ・ 挑戦中 ${continuation.attemptedCount}問`}
+                </Badge>
+              )}
+            </span>
+          </span>
+        </>
+      )}
     </Link>
   );
 }
