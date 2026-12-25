@@ -25,7 +25,7 @@ export function CurrentWord({
       ref={ref}
       role="group"
       aria-label="今の言葉"
-      className="grid h-(--word-height) shrink-0 grid-cols-[repeat(4,var(--cell))] text-[length:calc(var(--cell)*0.86)] leading-none"
+      className="grid h-(--word-height) shrink-0 grid-cols-[repeat(var(--word-length),var(--cell))] text-[length:calc(var(--cell)*0.86)] leading-none"
     >
       {slotViews.map((view, index) => (
         <WordSlot
@@ -35,7 +35,7 @@ export function CurrentWord({
           position={index + 1}
           disabled={disabled}
           passedOperationId={
-            operation?.type === "typed" &&
+            (operation?.type === "typed" || operation?.type === "changed") &&
             operation.passedIndexes.includes(index)
               ? operation.id
               : null

@@ -6,7 +6,6 @@ import {
   selectKotobaAteProblemById,
   selectKotobaAteProblemForDifficulty,
 } from "@/games/kotoba-ate/problem-selection";
-import { KOTOBA_ATE_WORD_LENGTH } from "@/games/kotoba-ate/puzzle/word";
 import { createProblemId } from "@/games/problem-id";
 
 describe("selectKotobaAteProblemForDifficulty", () => {
@@ -58,8 +57,8 @@ describe("restoreKotobaAteProblem", () => {
     [
       "問題集に無い問題",
       createKotobaAteProblemIdentity({
-        opener: "あ".repeat(KOTOBA_ATE_WORD_LENGTH),
-        answer: "か".repeat(KOTOBA_ATE_WORD_LENGTH),
+        answer: "か".repeat(4),
+        openedIndex: 0,
       }),
     ],
     ["版が違う", { generatorVersion: "0", seed: "old", conditions: {} }],

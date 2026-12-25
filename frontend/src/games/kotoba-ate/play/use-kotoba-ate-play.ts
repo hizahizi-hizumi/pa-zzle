@@ -14,15 +14,20 @@ import {
 import type { KotobaAteProblemIdentity } from "@/games/kotoba-ate/problem/problem";
 import type { KotobaAtePooledProblem } from "@/games/kotoba-ate/problem/problem-pool";
 import { selectKotobaAteProblemForDifficulty } from "@/games/kotoba-ate/problem-selection";
-import type { KotobaAteDraft } from "@/games/kotoba-ate/puzzle/draft";
+import type {
+  KotobaAteDraft,
+  KotobaAteSlots,
+} from "@/games/kotoba-ate/puzzle/draft";
 import type { KotobaAteKana } from "@/games/kotoba-ate/puzzle/kana";
 import {
   type KotobaAteMarkedWord,
   listKotobaAteMarkedWords,
+  listKotobaAteOpenedKana,
 } from "@/games/kotoba-ate/puzzle/rules";
 import {
   calculateKotobaAtePlayScore,
   calculateKotobaAteSpeedScoreRule,
+  KOTOBA_ATE_TARGET_GUESS_COUNT,
   type KotobaAtePlayScore,
 } from "@/games/kotoba-ate/score";
 import {
@@ -48,7 +53,7 @@ import { selectProblemAvoiding } from "@/games/problem-selection";
 import { calculateTimeDeltaMs, type SpeedScoreRule } from "@/games/score";
 
 export type KotobaAteResult = KotobaAteSessionResult & {
-  targetGuessCount: number;
+  wordLength: number;
   speedRule: SpeedScoreRule;
   timeDeltaMs: number;
   score: KotobaAtePlayScore;
@@ -60,13 +65,14 @@ export type KotobaAtePlay = GamePlay<
   KotobaAteSession,
   KotobaAteResult
 > & {
+  /** 始めから開いている文字。 */
+  openedKana: KotobaAteSlots;
   markedWords: readonly KotobaAteMarkedWord[];
   latestSubmissionId: number | null;
   draft: KotobaAteDraft;
   exhausted: boolean;
   answerSpelling: string;
   operation: KotobaAteOperation | null;
-  waitingForDictionary: boolean;
   draftReplaceable: boolean;
   selectedRowKana: KotobaAteKana;
   selectRow: (rowKana: KotobaAteKana) => void;
@@ -74,23 +80,16 @@ export type KotobaAtePlay = GamePlay<
 };
 
 function createPlayState(
-  {
-    problem,
-    identity,
-    answerSpelling,
-    targetGuessCount,
-  }: KotobaAtePooledProblem,
+  { problem, identity, answerSpelling }: KotobaAtePooledProblem,
   startedAt: number,
 ): KotobaAtePlayState {
   return {
     problemIdentity: identity,
     answerSpelling,
-    targetGuessCount,
     session: createKotobaAteSession(problem, startedAt),
     progress: "playing",
     operation: null,
     latestSubmissionId: null,
-    waitingSubmittedAt: null,
     repliedSubmittedAt: null,
     selectedRowKana: KOTOBA_ATE_FIRST_ROW_KANA,
   };
@@ -98,15 +97,19 @@ function createPlayState(
 
 export function createKotobaAteResult(
   sessionResult: KotobaAteSessionResult,
-  targetGuessCount: number,
+  wordLength: number,
 ): KotobaAteResult {
-  const speedRule = calculateKotobaAteSpeedScoreRule(targetGuessCount);
+  const reference = {
+    targetGuessCount: KOTOBA_ATE_TARGET_GUESS_COUNT,
+    wordLength,
+  };
+  const speedRule = calculateKotobaAteSpeedScoreRule(reference);
   return {
     ...sessionResult,
-    targetGuessCount,
+    wordLength,
     speedRule,
     timeDeltaMs: calculateTimeDeltaMs(sessionResult.elapsedMs, speedRule),
-    score: calculateKotobaAtePlayScore({ ...sessionResult, targetGuessCount }),
+    score: calculateKotobaAtePlayScore({ ...sessionResult, ...reference }),
   };
 }
 
@@ -143,7 +146,7 @@ export function useKotobaAtePlay(
       savePlayState("kotoba-ate", playProblemId, play, kotobaAtePlayStateCodec),
     [playProblemId, play],
   );
-  const { session, problemIdentity, answerSpelling, targetGuessCount } = play;
+  const { session, problemIdentity, answerSpelling } = play;
   const { problem, puzzleState } = session;
   const clock = getKotobaAteSessionClock(session);
   const elapsedMs = useSessionElapsedMs({
@@ -162,7 +165,6 @@ export function useKotobaAtePlay(
       ),
       operation: null,
       latestSubmissionId: null,
-      waitingSubmittedAt: null,
       repliedSubmittedAt: null,
       selectedRowKana: KOTOBA_ATE_FIRST_ROW_KANA,
     }));
@@ -185,6 +187,7 @@ export function useKotobaAtePlay(
     setPlay(completePlayClearAnimation);
   }, []);
 
+  const openedKana = useMemo(() => listKotobaAteOpenedKana(problem), [problem]);
   const markedWords = useMemo(
     () => listKotobaAteMarkedWords(problem, puzzleState),
     [problem, puzzleState],
@@ -192,9 +195,9 @@ export function useKotobaAtePlay(
   const result = useMemo(() => {
     const sessionResult = getKotobaAteSessionResult(session);
     return sessionResult
-      ? createKotobaAteResult(sessionResult, targetGuessCount)
+      ? createKotobaAteResult(sessionResult, session.problem.answer.length)
       : null;
-  }, [session, targetGuessCount]);
+  }, [session]);
 
   return {
     difficulty,
@@ -206,13 +209,13 @@ export function useKotobaAtePlay(
     completedAt: session.clearedAt,
     elapsedMs,
     result,
+    openedKana,
     markedWords,
     latestSubmissionId: play.latestSubmissionId,
     draft: puzzleState.draft,
     exhausted: isKotobaAteSessionExhausted(session),
     answerSpelling,
     operation: play.operation,
-    waitingForDictionary: play.waitingSubmittedAt !== null,
     draftReplaceable: canReplaceKotobaAteDraft(play),
     selectedRowKana: play.selectedRowKana,
     selectRow,

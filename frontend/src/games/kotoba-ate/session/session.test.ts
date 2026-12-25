@@ -1,8 +1,6 @@
 import type { KotobaAteProblem } from "@/games/kotoba-ate/problem/problem";
 import { createKotobaAteDraft } from "@/games/kotoba-ate/puzzle/draft";
-import { kotobaAteKanaList } from "@/games/kotoba-ate/puzzle/kana";
 import { KOTOBA_ATE_GUESS_LIMIT } from "@/games/kotoba-ate/puzzle/rules";
-import { KOTOBA_ATE_WORD_LENGTH } from "@/games/kotoba-ate/puzzle/word";
 import {
   canInputKotobaAteSession,
   changeKotobaAteSessionKanaForm,
@@ -19,13 +17,12 @@ import {
 } from "@/games/kotoba-ate/session/session";
 
 function repeatKana(kana: string): string {
-  return kana.repeat(KOTOBA_ATE_WORD_LENGTH);
+  return kana.repeat(4);
 }
 
-const acceptedWords = new Set(kotobaAteKanaList.map(repeatKana));
 const problem: KotobaAteProblem = {
-  opener: repeatKana("あ"),
   answer: repeatKana("か"),
+  openedIndex: 3,
 };
 const wrongWords = ["さ", "た", "な", "は", "ま", "や", "ら", "わ", "ん"]
   .map(repeatKana)
@@ -37,7 +34,10 @@ const startedSession = createKotobaAteSession(problem, startedAt);
 function draftWord(session: KotobaAteSession, word: string): KotobaAteSession {
   return {
     ...session,
-    puzzleState: { ...session.puzzleState, draft: createKotobaAteDraft(word) },
+    puzzleState: {
+      ...session.puzzleState,
+      draft: createKotobaAteDraft(4, word),
+    },
   };
 }
 
@@ -47,11 +47,8 @@ function submitWords(
 ): KotobaAteSession {
   return words.reduce(
     (current, word) =>
-      submitKotobaAteSessionDraft(
-        draftWord(current, word),
-        acceptedWords,
-        submittedAt,
-      ).session,
+      submitKotobaAteSessionDraft(draftWord(current, word), submittedAt)
+        .session,
     session,
   );
 }
@@ -68,10 +65,10 @@ const endedSessions = [
 ] as const;
 
 describe("createKotobaAteSession", () => {
-  test("答えと同じ言葉から始まる問題を拒むこと", () => {
+  test("答えの外の文字を開ける問題を拒むこと", () => {
     const act = () =>
       createKotobaAteSession(
-        { opener: problem.answer, answer: problem.answer },
+        { answer: problem.answer, openedIndex: problem.answer.length },
         startedAt,
       );
 
@@ -82,13 +79,13 @@ describe("createKotobaAteSession", () => {
 describe("submitKotobaAteSessionDraft", () => {
   describe("答えと違う言葉の場合", () => {
     const wrongSession = draftWord(startedSession, wrongWords[0]!);
+    const repeatedSession = draftWord(
+      submitWords(startedSession, [wrongWords[0]!]),
+      wrongWords[0]!,
+    );
 
     test("回数を1つ使ってプレイを続けること", () => {
-      const submission = submitKotobaAteSessionDraft(
-        wrongSession,
-        acceptedWords,
-        submittedAt,
-      );
+      const submission = submitKotobaAteSessionDraft(wrongSession, submittedAt);
 
       expect(submission).toMatchObject({
         rejection: null,
@@ -96,29 +93,27 @@ describe("submitKotobaAteSessionDraft", () => {
           status: "playing",
           puzzleState: {
             guesses: [wrongWords[0]],
-            draft: createKotobaAteDraft(),
+            draft: createKotobaAteDraft(4),
           },
           exhaustedAt: null,
         },
       });
     });
 
-    test("辞書に無ければ、理由を返して session を変えないこと", () => {
+    test("もう入れた並びなら、理由を返して session を変えないこと", () => {
       const { session, rejection } = submitKotobaAteSessionDraft(
-        wrongSession,
-        new Set(),
+        repeatedSession,
         submittedAt,
       );
 
-      expect(rejection).toBe("unknown");
-      expect(session).toBe(wrongSession);
+      expect(rejection).toBe("repeated");
+      expect(session).toBe(repeatedSession);
     });
   });
 
   test("答えを入れるとクリアし、その時刻を残すこと", () => {
     const { session } = submitKotobaAteSessionDraft(
       draftWord(startedSession, problem.answer),
-      acceptedWords,
       submittedAt,
     );
 
@@ -135,7 +130,6 @@ describe("submitKotobaAteSessionDraft", () => {
     test("外すと、プレイ中のまま使い切った時刻を残すこと", () => {
       const { session } = submitKotobaAteSessionDraft(
         draftWord(lastSession, wrongWords.at(-1)!),
-        acceptedWords,
         submittedAt,
       );
 
@@ -148,11 +142,7 @@ describe("submitKotobaAteSessionDraft", () => {
   });
 
   test.each(endedSessions)("%s後の決定を受け付けないこと", (_, ended) => {
-    const { session } = submitKotobaAteSessionDraft(
-      ended,
-      acceptedWords,
-      submittedAt,
-    );
+    const { session } = submitKotobaAteSessionDraft(ended, submittedAt);
 
     expect(session).toBe(ended);
   });

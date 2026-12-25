@@ -23,12 +23,6 @@ import {
 } from "@/games/tutorial";
 import { playSound } from "@/lib/audio/sound-effects";
 
-const loadKotobaAteAcceptedWords = vi.hoisted(() => vi.fn());
-
-vi.mock("@/games/kotoba-ate/problem/accepted-words-loader", () => ({
-  loadKotobaAteAcceptedWords,
-}));
-
 vi.mock("@/lib/audio/sound-effects", () => ({
   defineSoundEffect: (url: string) => ({ url }),
   playSound: vi.fn(),
@@ -42,8 +36,6 @@ const REPLY_READ_MS = 900;
 const HOLD_MS = 4_000;
 const SEARCH_IDLE_MS = 12_000;
 const CLEAR_MS = 5_000;
-const unknownWord = "かみなな";
-const acceptedWords = { has: (word: string) => word !== unknownWord };
 const onClose = vi.fn();
 const onStart = vi.fn();
 const playStart: TutorialPlayStart = { difficulty: "2", onStart };
@@ -70,10 +62,14 @@ function typeWord(word: string): KotobaAteTutorialAction[] {
   }));
 }
 
-const submitAction: KotobaAteTutorialAction = { type: "submit", acceptedWords };
+const submitAction: KotobaAteTutorialAction = { type: "submit" };
 const firstStepProgress = finishTutorialIntro(startTutorial(kotobaAteTutorial));
-const beforeSubmitProgress = performAll(firstStepProgress, typeWord("たかみ"));
-const searchingProgress = performAll(beforeSubmitProgress, [submitAction]);
+const beforeSubmitProgress = performAll(firstStepProgress, typeWord("くきか"));
+const firstReplyProgress = performAll(beforeSubmitProgress, [submitAction]);
+const searchingProgress = performAll(firstReplyProgress, [
+  ...typeWord("けかみ"),
+  submitAction,
+]);
 const freePlayProgress = performAll(searchingProgress, typeWord("か"));
 const filledProgress = performAll(freePlayProgress, typeWord("みなり"));
 const missProgress = performAll(freePlayProgress, typeWord("みなさ"));
@@ -83,10 +79,10 @@ const eraseAll = Array.from(
 );
 const beforeExhaustedProgress = performAll(freePlayProgress, [
   ...eraseAll,
-  ...typeWord("かみなさ"),
+  ...typeWord("かみさ"),
   submitAction,
   // 場所まで分かった「かみな」は、次の言葉に残る。
-  ...["た", "ま", "や"].flatMap((last) => [...typeWord(last), submitAction]),
+  ...["し", "す"].flatMap((last) => [...typeWord(last), submitAction]),
   ...typeWord("ら"),
 ]);
 const completedProgress = completeTutorial(
@@ -212,7 +208,6 @@ beforeEach(() => {
   onClose.mockClear();
   onStart.mockClear();
   vi.mocked(playSound).mockClear();
-  loadKotobaAteAcceptedWords.mockResolvedValue(acceptedWords);
 });
 
 afterEach(() => {
@@ -239,9 +234,9 @@ describe("KotobaAteTutorial", () => {
 
       const cued = listCuedKeys();
 
-      expect(cued).toEqual(["た行"]);
+      expect(cued).toEqual(["か行"]);
       expect(hasMessage(steps[0]!.message.headline)).toBe(true);
-      expect(hasMessage(steps[0]!.rowDetail!)).toBe(true);
+      expect(hasMessage(steps[0]!.presses[0]!.rowDetail!)).toBe(true);
     });
   });
 
@@ -249,13 +244,13 @@ describe("KotobaAteTutorial", () => {
     beforeEach(() => renderTutorial(firstStepProgress));
 
     test("行を選ぶと、手順を進めずに、印と補足を文字へ移すこと", async () => {
-      await press("た行");
+      await press("か行");
 
       const cued = listCuedKeys();
 
-      expect(cued).toEqual(["た"]);
+      expect(cued).toEqual(["く"]);
       expect(hasMessage(steps[0]!.message.headline)).toBe(true);
-      expect(hasMessage(steps[0]!.message.detail!)).toBe(true);
+      expect(hasMessage(steps[0]!.presses[0]!.detail)).toBe(true);
     });
 
     test("違う行を選んでも、押す行に印を付けたままにすること", async () => {
@@ -263,13 +258,13 @@ describe("KotobaAteTutorial", () => {
 
       const cued = listCuedKeys();
 
-      expect(cued).toEqual(["た行"]);
-      expect(hasMessage(steps[0]!.rowDetail!)).toBe(true);
+      expect(cued).toEqual(["か行"]);
+      expect(hasMessage(steps[0]!.presses[0]!.rowDetail!)).toBe(true);
     });
 
-    test("手の結果を見せてから、次の一言と、行を選ばせる印に替えること", async () => {
-      await press("た行");
-      fireEvent.click(getKey("た"));
+    test("手の結果を見せてから、次の一言と印に替えること", async () => {
+      await press("か行");
+      fireEvent.click(getKey("く"));
       const cuedJustAfter = listCuedKeys();
       const changedJustAfter = hasMessage(steps[1]!.message.headline);
       await advance(HOLD_MS);
@@ -279,11 +274,11 @@ describe("KotobaAteTutorial", () => {
       expect(cuedJustAfter).toEqual([]);
       expect(changedJustAfter).toBe(false);
       expect(hasMessage(steps[1]!.message.headline)).toBe(true);
-      expect(cued).toEqual(["行"]);
+      expect(cued).toEqual(["き"]);
     });
 
     test("PC のキーボードのローマ字でも進められること", async () => {
-      await typeKeys("t", "a");
+      await typeKeys("k", "u");
 
       const told = hasMessage(steps[1]!.message.headline);
 
@@ -291,38 +286,55 @@ describe("KotobaAteTutorial", () => {
     });
   });
 
-  describe.each([
-    ["", "た行", "た"],
-    ["た", "行", "か"],
-    ["たか", "ま行", "ま"],
-  ])("「%s」まで入れた手順の場合", (typed, rowCue, kanaCue) => {
-    beforeEach(() =>
-      renderTutorial(performAll(firstStepProgress, typeWord(typed))),
-    );
+  describe("空いた場所を埋めて決定する手順の場合", () => {
+    beforeEach(async () => {
+      await renderTutorial(performAll(firstStepProgress, typeWord("く")));
+      await press("か行");
+    });
 
-    test("行を選ぶ所を1つだけ示し、選ぶと文字を押す所へ移すこと", async () => {
-      const before = listCuedKeys();
-      await press(`${kanaCue}行`);
+    test("途中のキーを押すと、一言の見出しを替えずに、待たせず次のキーを示すこと", () => {
+      fireEvent.click(getKey("き"));
 
-      const after = listCuedKeys();
+      const cued = listCuedKeys();
 
-      expect(before).toEqual([rowCue]);
-      expect(after).toEqual([kanaCue]);
+      expect(cued).toEqual(["か"]);
+      expect(hasMessage(steps[1]!.message.headline)).toBe(true);
+      expect(hasMessage(steps[1]!.presses[1]!.detail)).toBe(true);
     });
   });
 
-  describe("2番目の手順で、答えでない文字を押した場合", () => {
-    beforeEach(async () => {
-      await renderTutorial(performAll(firstStepProgress, typeWord("た")));
-      await pressKana("ま");
+  describe("使う文字を選ばせる手順の場合", () => {
+    beforeEach(() => renderTutorial(firstReplyProgress));
+
+    test("行を選ぶ所を1つだけ示し、選ぶと、選ばせる文字を1つに囲むこと", async () => {
+      const before = listCuedKeys();
+      await press("か行");
+
+      const after = listCuedKeys();
+
+      expect(before).toEqual(["か行"]);
+      expect(after).toHaveLength(1);
     });
 
-    test("わけと、先に押す行を伝えること", () => {
-      const told = hasMessage("「ま」は丸で囲まれた文字ではありません");
+    test("答えでない文字を押すと、わけを伝えて、印を付けたままにすること", async () => {
+      await press("か行");
+      await press("く");
+
+      const told = hasMessage("「く」は薄い文字なので答えに入っていません");
 
       expect(told).toBe(true);
-      expect(hasMessage(steps[1]!.rowDetail!)).toBe(true);
-      expect(listCuedKeys()).toEqual(["行"]);
+      expect(listCuedKeys()).toHaveLength(1);
+    });
+
+    test("次の手順の一言を見せる前の手は、その手順の手として受けないこと", async () => {
+      await press("か行");
+      fireEvent.click(getKey("け"));
+      await press("か");
+
+      const word = readCurrentWord();
+
+      expect(word).toEqual(["け", "空き", "な、場所も合っている", "空き"]);
+      expect(hasMessage(steps[3]!.message.headline)).toBe(true);
     });
   });
 
@@ -342,95 +354,21 @@ describe("KotobaAteTutorial", () => {
       expect(recalled).toBe(1);
       expect(typed).toEqual(["空き", "空き", "な、場所も合っている", "空き"]);
       expect(remaining).toBe(0);
-      expect(listCuedKeys()).toEqual(["た行"]);
+      expect(listCuedKeys()).toEqual(["か行"]);
     });
   });
 
   describe("広い画面の場合", () => {
     beforeEach(() => {
       stubMediaQuery((query) => query.includes("orientation"));
-      return renderTutorial(firstStepProgress);
+      return renderTutorial(firstReplyProgress);
     });
 
-    test("行を挟まず、選ばせる3つの文字に印を付けて進めること", async () => {
-      const first = listCuedKeys();
-      await press("た");
-
+    test("行を挟まず、選ばせる3つの文字に印を付けること", () => {
       const cued = listCuedKeys();
 
-      expect(first).toEqual(["た"]);
-      expect(new Set(cued)).toEqual(new Set(["ま", "か", "な"]));
-      expect(hasMessage(steps[1]!.message.detail!)).toBe(true);
-    });
-  });
-
-  describe("2番目の手順で続けて押した場合", () => {
-    beforeEach(() =>
-      renderTutorial(performAll(firstStepProgress, typeWord("た"))),
-    );
-
-    test("次の手順の一言を見せる前の手は、その手順の手として受けないこと", async () => {
-      await press("か行");
-      fireEvent.click(getKey("か"));
-      await press("か");
-
-      const told = hasMessage(steps[2]!.message.headline);
-
-      expect(told).toBe(true);
-    });
-  });
-
-  describe("辞書を読めない場合", () => {
-    beforeEach(() => {
-      loadKotobaAteAcceptedWords.mockRejectedValue(new Error());
-    });
-
-    test("「決定」を押す手順でなければ、一言を替えないこと", async () => {
-      await renderTutorial(firstStepProgress);
-      await press("決定");
-
-      const told = hasMessage(steps[0]!.message.headline);
-
-      expect(told).toBe(true);
-      expect(listCuedKeys()).toEqual(["た行"]);
-    });
-
-    test("わけを伝え、読めたらもう一度の「決定」で進めること", async () => {
-      await renderTutorial(beforeSubmitProgress);
-      await press("決定");
-      const toldFailure = hasMessage("辞書を読めませんでした");
-      loadKotobaAteAcceptedWords.mockResolvedValue(acceptedWords);
-      await press("決定");
-      await advanceThroughReply();
-
-      const toldNext = hasMessage(steps.at(-1)!.message.headline);
-
-      expect(toldFailure).toBe(true);
-      expect(toldNext).toBe(true);
-    });
-  });
-
-  describe("辞書を読み終えていない場合", () => {
-    let finishLoading: () => void;
-
-    beforeEach(async () => {
-      const loading = Promise.withResolvers<typeof acceptedWords>();
-      finishLoading = () => loading.resolve(acceptedWords);
-      loadKotobaAteAcceptedWords.mockReturnValue(loading.promise);
-      await renderTutorial(beforeSubmitProgress);
-    });
-
-    test("待っていることを伝え、読み終えたら「決定」の結果を見せて進むこと", async () => {
-      await press("決定");
-      const toldWaiting = hasMessage("辞書を読み込んでいます");
-      finishLoading();
-      await advance(0);
-      await advanceThroughReply();
-
-      const toldNext = hasMessage(steps.at(-1)!.message.headline);
-
-      expect(toldWaiting).toBe(true);
-      expect(toldNext).toBe(true);
+      expect(new Set(cued)).toEqual(new Set(["き", "く", "け"]));
+      expect(hasMessage(steps[2]!.presses[0]!.detail)).toBe(true);
     });
   });
 
@@ -492,7 +430,7 @@ describe("KotobaAteTutorial", () => {
     test("PC のキーボードで、最後の「ん」を n の1打のまま「決定」できること", async () => {
       await typeKeys(..."min", "Enter");
 
-      const submitted = readWord("2回目");
+      const submitted = readWord("3回目");
 
       expect(submitted).toBe("かみなん");
     });
@@ -544,7 +482,7 @@ describe("KotobaAteTutorial", () => {
     test("もう一度「決定」を押すと、断らずに残りの返事をすぐに見せること", () => {
       fireEvent.click(getKey("決定"));
 
-      const [, , , last] = readRow("2回目");
+      const [, , , last] = readRow("3回目");
 
       expect(last).toBe("さ、入っていない");
       expect(hasMessage("4文字に足りません")).toBe(false);
@@ -559,10 +497,10 @@ describe("KotobaAteTutorial", () => {
 
     test("返事をキーで飛ばすと、返事を読むための短い間だけ待って、次の一言に替えること", async () => {
       fireEvent.keyDown(document.body, { key: "Enter" });
-      const toldJustAfter = hasMessage(steps.at(-1)!.message.headline);
+      const toldJustAfter = hasMessage(steps[2]!.message.headline);
       await advance(REPLY_READ_MS);
 
-      const told = hasMessage(steps.at(-1)!.message.headline);
+      const told = hasMessage(steps[2]!.message.headline);
 
       expect(toldJustAfter).toBe(false);
       expect(told).toBe(true);
@@ -577,10 +515,10 @@ describe("KotobaAteTutorial", () => {
 
     test("決定すると、返事を読むための短い間だけ待って、次の一言に替えること", async () => {
       fireEvent.click(getKey("決定"));
-      const toldJustAfter = hasMessage(steps.at(-1)!.message.headline);
+      const toldJustAfter = hasMessage(steps[2]!.message.headline);
       await advance(REPLY_READ_MS);
 
-      const told = hasMessage(steps.at(-1)!.message.headline);
+      const told = hasMessage(steps[2]!.message.headline);
 
       expect(toldJustAfter).toBe(false);
       expect(told).toBe(true);
@@ -670,7 +608,7 @@ describe("KotobaAteTutorial", () => {
 
       const cued = listCuedKeys();
 
-      expect(cued).toEqual(["た行"]);
+      expect(cued).toEqual(["か行"]);
       expect(readCurrentWord()).toEqual([
         "空き",
         "空き",

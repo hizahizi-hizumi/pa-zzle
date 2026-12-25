@@ -34,7 +34,7 @@ export function PreviousWords({
         return (
           <PreviousWord
             key={word}
-            name={rowIndex === 0 ? "最初の言葉" : `${rowIndex}回目`}
+            name={`${rowIndex + 1}回目`}
             word={word}
             marks={latest ? marks.slice(0, reveal.revealedKanaCount) : marks}
             entering={latest && !reveal.settled}

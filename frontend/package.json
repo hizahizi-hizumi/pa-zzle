@@ -37,7 +37,6 @@
     "generate:bridges-pool": "bun scripts/generate-bridges-problem-pool.ts",
     "generate:solitaire-pool": "bun scripts/generate-solitaire-problem-pool.ts",
     "generate:shuttle-parking-pool": "bun scripts/generate-shuttle-parking-problem-pool.ts",
-    "generate:kotoba-ate-accepted-words": "bun scripts/generate-kotoba-ate-accepted-words.ts",
     "generate:kotoba-ate-pool": "bun scripts/generate-kotoba-ate-problem-pool.ts",
     "generate:fukumenzan-pool": "bun scripts/generate-fukumenzan-problem-pool.ts",
     "generate:fleet-puzzle-pool": "bun scripts/generate-fleet-puzzle-problem-pool.ts",

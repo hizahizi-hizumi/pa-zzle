@@ -14,15 +14,11 @@ import {
 } from "@/games/kotoba-ate/play-record";
 import {
   findKotobaAtePoolProblemFeatures,
-  kotobaAteProblemFeatureAxes,
   listKotobaAtePoolProblemIds,
 } from "@/games/kotoba-ate/problem/problem-pool";
 import { canSelectKotobaAteProblemById } from "@/games/kotoba-ate/problem-selection";
 import { kotobaAtePlayRecordDisplay } from "@/games/kotoba-ate/ui/play-record-display";
-import {
-  formatKotobaAteProblemFeatures,
-  kotobaAteProblemFeatureAxisDisplays,
-} from "@/games/kotoba-ate/ui/problem-features";
+import { formatKotobaAteProblemFeatures } from "@/games/kotoba-ate/ui/problem-features";
 
 export const kotobaAteCatalogEntry = {
   id: kotobaAtePlayRecordDefinition.gameId,
@@ -63,7 +59,7 @@ export const kotobaAteCatalogEntry = {
   },
   problemFeatureFilter: createProblemFeatureFilter(
     findKotobaAtePoolProblemFeatures,
-    kotobaAteProblemFeatureAxes,
-    kotobaAteProblemFeatureAxisDisplays,
+    [],
+    {},
   ),
 } satisfies GameCatalogEntry;

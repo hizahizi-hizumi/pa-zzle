@@ -3,10 +3,12 @@ import { VACATED_SETTLE_MS } from "@/games/kotoba-ate/ui/board/kana-change-motio
 import { planKotobaAteReply } from "@/games/kotoba-ate/ui/board/reply-timing";
 
 const answer = "きんにく";
+const nothingOpened = [null, null, null, null];
 
 function listIntervals(...words: readonly string[]): number[] {
   const { revealAtMs } = planKotobaAteReply(
     words.map((word) => ({ word, marks: markKotobaAteWord(word, answer) })),
+    nothingOpened,
   );
   return revealAtMs.slice(1).map((ms, index) => ms - revealAtMs[index]!);
 }
@@ -41,9 +43,10 @@ describe("planKotobaAteReply", () => {
   });
 
   test("外れた文字の跡に印が現れ終わってから、返事を見せ終えること", () => {
-    const { revealAtMs, settledMs } = planKotobaAteReply([
-      { word: "こうさつ", marks: markKotobaAteWord("こうさつ", answer) },
-    ]);
+    const { revealAtMs, settledMs } = planKotobaAteReply(
+      [{ word: "こうさつ", marks: markKotobaAteWord("こうさつ", answer) }],
+      nothingOpened,
+    );
 
     expect(settledMs).toBeGreaterThanOrEqual(
       revealAtMs.at(-1)! + VACATED_SETTLE_MS,
@@ -51,10 +54,22 @@ describe("planKotobaAteReply", () => {
   });
 
   test("最後の文字の返事の後に、返事を見せ終えること", () => {
-    const { revealAtMs, settledMs } = planKotobaAteReply([
-      { word: answer, marks: markKotobaAteWord(answer, answer) },
-    ]);
+    const { revealAtMs, settledMs } = planKotobaAteReply(
+      [{ word: answer, marks: markKotobaAteWord(answer, answer) }],
+      nothingOpened,
+    );
 
     expect(settledMs).toBeGreaterThan(revealAtMs.at(-1)!);
+  });
+
+  test("7文字の当たりでも、4文字のときから1割ほどしか長く待たせないこと", () => {
+    const [short, long] = ["きんにく", "せんこうはなび"].map((word) =>
+      planKotobaAteReply(
+        [{ word, marks: markKotobaAteWord(word, word) }],
+        Array.from(word, () => null),
+      ),
+    );
+
+    expect(long!.settledMs).toBeLessThan(short!.settledMs * 1.15);
   });
 });

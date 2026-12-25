@@ -9,7 +9,7 @@ import {
   type KotobaAteDraft,
   type KotobaAteKanaSource,
   type KotobaAteSlots,
-  kotobaAteSlotIndexes,
+  listKotobaAteSlotIndexes,
   readKotobaAteDraftSlots,
 } from "@/games/kotoba-ate/puzzle/draft";
 import type { KotobaAteKana } from "@/games/kotoba-ate/puzzle/kana";
@@ -18,14 +18,13 @@ import {
   findKotobaAteDraftRejection,
   isKotobaAteExhausted,
   isKotobaAteSolved,
-  isReplaceableKotobaAteDraftRejection,
   KOTOBA_ATE_GUESS_LIMIT,
   type KotobaAteDraftRejection,
   type KotobaAteMark,
   type KotobaAteMarkedWord,
-  type KotobaAteReplaceableDraftRejection,
-  listKotobaAteKnownKana,
+  listKotobaAteCarriedKana,
   listKotobaAteMarkedWords,
+  listKotobaAteOpenedKana,
 } from "@/games/kotoba-ate/puzzle/rules";
 import {
   createInitialKotobaAteState,
@@ -39,10 +38,6 @@ import {
   placeKotobaAteKana,
   submitKotobaAteDraft,
 } from "@/games/kotoba-ate/puzzle/transitions";
-import {
-  KOTOBA_ATE_WORD_LENGTH,
-  type KotobaAteAcceptedWords,
-} from "@/games/kotoba-ate/puzzle/word";
 import type {
   Tutorial,
   TutorialMessage,
@@ -59,10 +54,10 @@ export type KotobaAteTutorialAction =
   | { type: "changeForm" }
   | { type: "erase" }
   | { type: "chooseSlot"; index: number }
-  | { type: "submit"; acceptedWords: KotobaAteAcceptedWords }
+  | { type: "submit" }
   /** 文字にならないローマ字が残ったまま決定した。 */
   | { type: "submitUnfinished" }
-  /** 4文字入った所へ次の文字を打ち始めた。 */
+  /** 空いた場所の無い所へ次の文字を打ち始めた。 */
   | { type: "makeRoom" }
   /** 使い切った盤面を見せ終えた。 */
   | { type: "returnToHandOff" };
@@ -73,23 +68,32 @@ export type KotobaAteTutorialKey =
   | { type: "kana"; kana: KotobaAteKana }
   | { type: "erase" | "submit" };
 
-export type KotobaAteTutorialStep = TutorialStep<KotobaAteTutorialRuleId> & {
-  /** 印を付けるキー。押すキーを自分で探させる手順では空。 */
+/** 手順の中で、キーを1つ押す所。 */
+export type KotobaAteTutorialPress = {
+  /** 印を付けるキー。押すキーを自分で探させる所では空。 */
   cuedKeys: readonly KotobaAteTutorialKey[];
   answer: KotobaAteTutorialKey;
+  detail: string;
   /** 答えの文字のキーが、まだ選んでいない行にある間の補足。 */
   rowDetail?: string;
   /** その手を決める、印の付いた文字。 */
   reasonPlaces: readonly KotobaAteTutorialPlace[];
 };
 
+export type KotobaAteTutorialStep = TutorialStep<KotobaAteTutorialRuleId> & {
+  presses: readonly KotobaAteTutorialPress[];
+};
+
+/** 手を離した後に、言葉を受け付けないわけ。 */
+type KotobaAteTutorialRejection = KotobaAteDraftRejection | "full";
+
 export type KotobaAteTutorialMove =
-  | { type: "typed"; kanaIndex: number; passed: boolean }
-  | { type: "changed" | "erased" }
+  | { type: "typed" | "changed"; kanaIndex: number; passed: boolean }
+  | { type: "erased" }
   | { type: "submitted" }
   /** 手順の手ではないので、盤面へ入れなかった。 */
   | { type: "outside-step"; kana: KotobaAteKana | null }
-  | { type: "rejected"; reason: KotobaAteDraftRejection | "full" }
+  | { type: "rejected"; reason: KotobaAteTutorialRejection }
   | { type: "exhausted" }
   | { type: "returned" };
 
@@ -97,6 +101,8 @@ export type KotobaAteTutorialMove =
 export type KotobaAteTutorialBoardState = {
   problem: KotobaAteProblem;
   puzzleState: KotobaAteState;
+  /** 今の手順の中で、次に押す所。 */
+  pressIndex: number;
   moveCount: number;
   lastMove: KotobaAteTutorialMove | null;
 };
@@ -106,13 +112,13 @@ export type KotobaAteTutorialSituation = TutorialSituation<
   KotobaAteTutorialStep
 >;
 
-const { problem, guess: guidedWord } = kotobaAteTutorialExamples.lesson;
+const { problem, guesses: guidedGuesses } = kotobaAteTutorialExamples.lesson;
+const goalExample = kotobaAteTutorialExamples.goal;
 
 export const KOTOBA_ATE_TUTORIAL_ANSWER_SPELLING = "雷";
 
-const { problem: goalProblem, guess: goalGuess } =
-  kotobaAteTutorialExamples.goal;
-const goalGuesses = [goalGuess, goalProblem.answer] as const;
+const wordLength = problem.answer.length;
+const slotIndexes = listKotobaAteSlotIndexes(wordLength);
 
 function kanaKey(kana: KotobaAteKana): KotobaAteTutorialKey {
   return { type: "kana", kana };
@@ -120,82 +126,118 @@ function kanaKey(kana: KotobaAteKana): KotobaAteTutorialKey {
 
 const submitKey = { type: "submit" } as const satisfies KotobaAteTutorialKey;
 
-const ruleMessages = {
-  exact: {
-    headline: "最初の言葉の濃い文字は\n場所も合っているので残ります",
-    detail: "印の「た」を押すと1文字目に入ります",
-  },
-  elsewhere: {
-    headline: "丸で囲まれた文字は\n答えに入っていますが場所が違います",
-    detail: "丸で囲まれた文字を押して\n2文字目に入れます",
-  },
-  absent: {
-    headline: "薄い文字は答えに入っていません",
-    detail: "印の付いた文字のうち\nまだ出ていない文字を押して4文字目に入れます",
-  },
-} as const satisfies Record<KotobaAteTutorialRuleId, TutorialMessage>;
+function describeRowPress(rowKana: KotobaAteKana): string {
+  return `上の段の「${rowKana}」を押すと\n下の段に${rowKana}行の文字が並びます`;
+}
 
-const readingMessage = {
-  headline: "上の2つの言葉を見比べて\n1文字目に入る文字を探します",
-  detail: "丸で囲まれた文字のうち\n1文字目にしか入らない文字を押します",
-} as const satisfies TutorialMessage;
+const submitPress: KotobaAteTutorialPress = {
+  cuedKeys: [submitKey],
+  answer: submitKey,
+  detail: "「決定」を押すと\n答えに入っている文字が分かります",
+  reasonPlaces: [],
+};
+
+function createStep(
+  headline: string,
+  introducedRuleId: KotobaAteTutorialRuleId | null,
+  presses: readonly [KotobaAteTutorialPress, ...KotobaAteTutorialPress[]],
+): KotobaAteTutorialStep {
+  return {
+    message: { headline, detail: presses[0].detail },
+    introducedRuleId,
+    presses,
+  };
+}
 
 const steps: readonly KotobaAteTutorialStep[] = [
-  {
-    message: ruleMessages.exact,
-    introducedRuleId: "exact",
-    cuedKeys: [kanaKey("た")],
-    answer: kanaKey("た"),
-    rowDetail: "上の段の「た」を押すと\n下の段にた行の文字が並びます",
-    reasonPlaces: [{ rowIndex: 0, kanaIndex: 2 }],
-  },
-  {
-    message: ruleMessages.elsewhere,
-    introducedRuleId: "elsewhere",
-    cuedKeys: [kanaKey("ま"), kanaKey("か"), kanaKey("な")],
-    answer: kanaKey("か"),
-    rowDetail: "丸で囲まれた文字を見て\n上の段でその文字の行を押します",
-    reasonPlaces: [{ rowIndex: 0, kanaIndex: 3 }],
-  },
-  {
-    message: ruleMessages.absent,
-    introducedRuleId: "absent",
-    cuedKeys: [kanaKey("ま"), kanaKey("か"), kanaKey("み")],
-    answer: kanaKey("み"),
-    rowDetail: "上の段の「ま」を押すと\n4文字目に入れる文字が下の段に並びます",
-    reasonPlaces: [
-      { rowIndex: 0, kanaIndex: 0 },
-      { rowIndex: 0, kanaIndex: 1 },
-    ],
-  },
-  {
-    message: {
-      headline: "「決定」を押すと\n答えに入っている文字が分かります",
-      detail: `${KOTOBA_ATE_GUESS_LIMIT}回まで決定できます`,
+  createStep("1文字だけ開いている濃い文字は\n場所も合っています", "exact", [
+    {
+      cuedKeys: [kanaKey("く")],
+      answer: kanaKey("く"),
+      detail: "印の「く」を押すと1文字目に入ります",
+      rowDetail: describeRowPress("か"),
+      reasonPlaces: [],
     },
-    introducedRuleId: null,
-    cuedKeys: [submitKey],
-    answer: submitKey,
-    reasonPlaces: [],
-  },
-  {
-    message: readingMessage,
-    introducedRuleId: null,
-    cuedKeys: [],
-    answer: kanaKey("か"),
-    reasonPlaces: [
-      { rowIndex: 0, kanaIndex: 3 },
-      { rowIndex: 1, kanaIndex: 1 },
-      { rowIndex: 1, kanaIndex: 2 },
-      { rowIndex: 1, kanaIndex: 3 },
+  ]),
+  createStep("意味の無い並びでも決定できます", null, [
+    {
+      cuedKeys: [kanaKey("き")],
+      answer: kanaKey("き"),
+      detail: "印の「き」を押すと2文字目に入ります",
+      rowDetail: describeRowPress("か"),
+      reasonPlaces: [],
+    },
+    {
+      cuedKeys: [kanaKey("か")],
+      answer: kanaKey("か"),
+      detail: "印の「か」を押すと\n濃い「な」を残して4文字目に入ります",
+      rowDetail: describeRowPress("か"),
+      reasonPlaces: [],
+    },
+    submitPress,
+  ]),
+  createStep("薄い文字は答えに入っていません", "absent", [
+    {
+      cuedKeys: [kanaKey("く"), kanaKey("き"), kanaKey("け")],
+      answer: kanaKey("け"),
+      detail:
+        "印の付いた文字のうち\nまだ出ていない文字を押して1文字目に入れます",
+      rowDetail: describeRowPress("か"),
+      reasonPlaces: [
+        { rowIndex: 0, kanaIndex: 0 },
+        { rowIndex: 0, kanaIndex: 1 },
+      ],
+    },
+  ]),
+  createStep(
+    "丸で囲まれた文字は\n答えに入っていますが場所が違います",
+    "elsewhere",
+    [
+      {
+        cuedKeys: [kanaKey("く"), kanaKey("き"), kanaKey("か")],
+        answer: kanaKey("か"),
+        detail: "丸で囲まれた文字を押して\n2文字目に入れます",
+        rowDetail: "丸で囲まれた文字を見て\n上の段でその文字の行を押します",
+        reasonPlaces: [{ rowIndex: 0, kanaIndex: 3 }],
+      },
+      {
+        cuedKeys: [kanaKey("み")],
+        answer: kanaKey("み"),
+        detail: "印の「み」を押すと4文字目に入ります",
+        rowDetail: describeRowPress("ま"),
+        reasonPlaces: [],
+      },
+      submitPress,
     ],
-  },
+  ),
+  createStep("上の2つの結果を見比べて\n1文字目に入る文字を探します", null, [
+    {
+      cuedKeys: [],
+      answer: kanaKey("か"),
+      detail: "丸で囲まれた文字のうち\n1文字目にしか入らない文字を押します",
+      reasonPlaces: [
+        { rowIndex: 0, kanaIndex: 3 },
+        { rowIndex: 1, kanaIndex: 1 },
+        { rowIndex: 1, kanaIndex: 2 },
+        { rowIndex: 1, kanaIndex: 3 },
+      ],
+    },
+  ]),
 ];
 
-const handOffState: KotobaAteState = {
-  guesses: [guidedWord],
-  draft: createKotobaAteDraft("か"),
-};
+export function findKotobaAteTutorialPress(
+  { step }: Pick<KotobaAteTutorialSituation, "step">,
+  { pressIndex }: Pick<KotobaAteTutorialBoardState, "pressIndex">,
+): KotobaAteTutorialPress | null {
+  return step?.presses[pressIndex] ?? null;
+}
+
+const handOffState: KotobaAteState = placeKotobaAteKana(
+  problem,
+  { guesses: guidedGuesses, draft: createKotobaAteDraft(wordLength) },
+  "か",
+  "key",
+);
 
 export function listKotobaAteTutorialMarkedWords({
   problem: words,
@@ -204,18 +246,19 @@ export function listKotobaAteTutorialMarkedWords({
   return listKotobaAteMarkedWords(words, puzzleState);
 }
 
-type KotobaAteTutorialInput = {
+type DraftReading = {
   /** 場所まで分かった文字を補った、今の言葉。 */
   slots: KotobaAteSlots;
   cursor: number | null;
   room: number;
 };
 
-function readInput(state: KotobaAteTutorialBoardState): KotobaAteTutorialInput {
-  const { draft } = state.puzzleState;
-  const knownKana = listKotobaAteKnownKana(
-    listKotobaAteTutorialMarkedWords(state),
-  );
+function readDraft({
+  problem: openedAnswer,
+  puzzleState,
+}: KotobaAteTutorialBoardState): DraftReading {
+  const { draft } = puzzleState;
+  const knownKana = listKotobaAteCarriedKana(openedAnswer, puzzleState);
   return {
     slots: readKotobaAteDraftSlots(draft, knownKana),
     cursor: findKotobaAteDraftCursor(draft, knownKana),
@@ -230,7 +273,10 @@ type KotobaAteClue = {
 };
 
 function listClues(markedWords: readonly KotobaAteMarkedWord[]) {
-  const bestMarks = collectKotobaAteKanaMarks(markedWords);
+  const bestMarks = collectKotobaAteKanaMarks(
+    markedWords,
+    listKotobaAteOpenedKana(problem),
+  );
   return markedWords.flatMap(({ word, marks }, rowIndex) =>
     Array.from(word, (kana, kanaIndex): KotobaAteClue | null => {
       const mark = marks[kanaIndex]!;
@@ -281,7 +327,7 @@ function listOpenPositions(
   kana: KotobaAteKana,
   slots: KotobaAteSlots,
 ): number[] {
-  return kotobaAteSlotIndexes.filter(
+  return slotIndexes.filter(
     (position) =>
       slots[position] === null &&
       !clues.some(
@@ -323,7 +369,7 @@ function describeContradiction({
 }
 
 function describeMissing({ kana }: KotobaAteClue): string {
-  return `入れた言葉に「${kana}」がありません\n丸で囲まれた文字は答えに入っています`;
+  return `入れた文字に「${kana}」がありません\n丸で囲まれた文字は答えに入っています`;
 }
 
 /** 決定した言葉が、その前までに付いていた印に合わないわけ。 */
@@ -378,7 +424,7 @@ function move(
 
 function reject(
   state: KotobaAteTutorialBoardState,
-  reason: KotobaAteDraftRejection | "full",
+  reason: KotobaAteTutorialRejection,
 ): MoveResult {
   return move(
     state,
@@ -388,32 +434,25 @@ function reject(
   );
 }
 
-/** 使えないと分かった言葉が入ったまま残っているなら、そのわけ。 */
-function getKeptWordRejection({
-  lastMove,
-}: KotobaAteTutorialBoardState): KotobaAteReplaceableDraftRejection | null {
-  return lastMove?.type === "rejected" &&
-    isReplaceableKotobaAteDraftRejection(lastMove.reason)
-    ? lastMove.reason
-    : null;
+/** もう入れたと断られた並びが、入ったまま残っているか。 */
+function keepsRepeatedWord({ lastMove }: KotobaAteTutorialBoardState): boolean {
+  return lastMove?.type === "rejected" && lastMove.reason === "repeated";
 }
 
 export function isKotobaAteTutorialDraftReplaceable(
   state: KotobaAteTutorialBoardState,
 ): boolean {
-  return (
-    state.puzzleState.draft.selection === null &&
-    getKeptWordRejection(state) !== null
-  );
+  return state.puzzleState.draft.selection === null && keepsRepeatedWord(state);
 }
 
-function describeTypedMove(
+function describeKanaMove(
+  type: "typed" | "changed",
   before: KotobaAteDraft,
   after: KotobaAteDraft,
 ): KotobaAteTutorialMove {
   const passedIndex = findNewlyPassedKotobaAteIndex(before, after);
   return {
-    type: "typed",
+    type,
     kanaIndex: passedIndex ?? after.placedOrder.at(-1) ?? 0,
     passed: passedIndex !== null,
   };
@@ -439,19 +478,15 @@ function typeKana(
     : move(
         state,
         after,
-        describeTypedMove(before.draft, after.draft),
+        describeKanaMove("typed", before.draft, after.draft),
         "continued",
       );
 }
 
-function submit(
-  state: KotobaAteTutorialBoardState,
-  acceptedWords: KotobaAteAcceptedWords,
-): MoveResult {
+function submit(state: KotobaAteTutorialBoardState): MoveResult {
   const rejection = findKotobaAteDraftRejection(
     state.problem,
     state.puzzleState,
-    acceptedWords,
   );
   if (rejection !== null) {
     return reject(state, rejection);
@@ -483,7 +518,7 @@ function makeRoom(state: KotobaAteTutorialBoardState): MoveResult {
       "continued",
     );
   }
-  return readInput(state).room > 0
+  return readDraft(state).room > 0
     ? { state, outcome: "ignored" }
     : reject(state, "full");
 }
@@ -506,11 +541,11 @@ function performFreely(
     case "kana":
       return typeKana(state, action.kana, action.source);
     case "submit":
-      return submit(state, action.acceptedWords);
+      return submit(state);
     case "submitUnfinished":
       return reject(state, "incomplete");
     case "chooseSlot": {
-      const rejected = getKeptWordRejection(state) !== null;
+      const rejected = keepsRepeatedWord(state);
       return {
         state: {
           ...state,
@@ -521,10 +556,15 @@ function performFreely(
       };
     }
     case "changeForm": {
-      const next = changeKotobaAteKanaForm(puzzleState);
+      const next = changeKotobaAteKanaForm(state.problem, puzzleState);
       return next === puzzleState
         ? { state, outcome: "ignored" }
-        : move(state, next, { type: "changed" }, "continued");
+        : move(
+            state,
+            next,
+            describeKanaMove("changed", puzzleState.draft, next.draft),
+            "continued",
+          );
     }
     case "erase": {
       const next = eraseKotobaAteKana(puzzleState);
@@ -540,11 +580,16 @@ function performKotobaAteTutorialAction(
   state: KotobaAteTutorialBoardState,
   action: KotobaAteTutorialAction,
 ): MoveResult {
-  if (step === null) {
+  const press = findKotobaAteTutorialPress({ step }, state);
+  if (step === null || press === null) {
     return performFreely(state, action);
   }
-  if (isSameKey(step.answer, action)) {
-    return { ...performFreely(state, action), outcome: "stepped" };
+  if (isSameKey(press.answer, action)) {
+    const performed = performFreely(state, action);
+    const pressIndex = state.pressIndex + 1;
+    return pressIndex < step.presses.length
+      ? { state: { ...performed.state, pressIndex }, outcome: "continued" }
+      : { state: { ...performed.state, pressIndex: 0 }, outcome: "stepped" };
   }
   if (
     action.type === "makeRoom" ||
@@ -553,8 +598,8 @@ function performKotobaAteTutorialAction(
   ) {
     return { state, outcome: "ignored" };
   }
-  const isCued = step.cuedKeys.some((key) => isSameKey(key, action));
-  return step.cuedKeys.length > 0 && !isCued
+  const isCued = press.cuedKeys.some((key) => isSameKey(key, action));
+  return press.cuedKeys.length > 0 && !isCued
     ? { state, outcome: "ignored" }
     : move(
         state,
@@ -575,12 +620,12 @@ const markLabels = {
 
 function describeOutsideStep(
   step: KotobaAteTutorialStep,
+  { detail }: KotobaAteTutorialPress,
   earnedRuleIds: readonly KotobaAteTutorialRuleId[],
   state: KotobaAteTutorialBoardState,
   outsideKana: KotobaAteKana | null,
 ): TutorialMessage {
-  const { slots, cursor } = readInput(state);
-  const { detail } = step.message;
+  const { slots, cursor } = readDraft(state);
   // まだ伝えていないルールを、わけに使わない。
   const clues = listClues(listKotobaAteTutorialMarkedWords(state)).filter(
     ({ mark }) => earnedRuleIds.includes(mark),
@@ -629,40 +674,36 @@ function describeOutsideStep(
 
 const rejectionMessages = {
   incomplete: {
-    headline: `まだ${KOTOBA_ATE_WORD_LENGTH}文字に足りません`,
+    headline: `まだ${wordLength}文字に足りません`,
     detail: "残りの文字を入れて「決定」を押します",
   },
   full: {
-    headline: `もう${KOTOBA_ATE_WORD_LENGTH}文字入っています`,
+    headline: `もう${wordLength}文字入っています`,
     detail: "「消す」を押すと最後に入れた文字が消えて\n入れ直せます",
   },
   repeated: {
-    headline: "もう入れた言葉です",
+    headline: "前に決定した並びと同じです",
     detail: "次の文字を入れると\n濃い文字を残して入れ直せます",
   },
-  unknown: {
-    headline: "辞書に無い言葉です",
-    detail: "次の文字を入れると\n濃い文字を残して入れ直せます",
-  },
-} as const satisfies Record<KotobaAteDraftRejection | "full", TutorialMessage>;
+} as const satisfies Record<KotobaAteTutorialRejection, TutorialMessage>;
 
 /** 断られた後に、次の文字が入る場所に合わせて、入れ直し方を言う。 */
 function describeRejection(
   state: KotobaAteTutorialBoardState,
-  reason: KotobaAteDraftRejection | "full",
+  reason: KotobaAteTutorialRejection,
 ): TutorialMessage {
   const message = rejectionMessages[reason];
   const { selection } = state.puzzleState.draft;
   if (selection === null) {
     return message;
   }
-  if (getKeptWordRejection(state) !== null) {
+  if (keepsRepeatedWord(state)) {
     return {
       ...message,
       detail: `次の文字を入れると\n押した${selection.index + 1}文字目だけが替わります`,
     };
   }
-  const { slots } = readInput(state);
+  const { slots } = readDraft(state);
   if (!slots.includes(null)) {
     return {
       ...message,
@@ -679,8 +720,15 @@ function describeKotobaAteTutorialViolation(
   state: KotobaAteTutorialBoardState,
 ): TutorialMessage {
   const { lastMove } = state;
-  if (step !== null && lastMove?.type === "outside-step") {
-    return describeOutsideStep(step, earnedRuleIds, state, lastMove.kana);
+  const press = findKotobaAteTutorialPress({ step }, state);
+  if (step !== null && press !== null && lastMove?.type === "outside-step") {
+    return describeOutsideStep(
+      step,
+      press,
+      earnedRuleIds,
+      state,
+      lastMove.kana,
+    );
   }
   if (lastMove?.type === "rejected") {
     return describeRejection(state, lastMove.reason);
@@ -693,16 +741,20 @@ function describeKotobaAteTutorialViolation(
   }
   return {
     headline: describeSubmittedContradiction(state) ?? freePlay.headline,
-    detail: "上の言葉を手がかりに\nもう一度考えます",
+    detail: "上の結果を手がかりに\nもう一度考えます",
   };
 }
 
 /** 行を選んでから文字を押す画面で、答えの文字がまだ出ていなければ、先に押す行を言う。 */
-export function describeKotobaAteTutorialRow(
-  { rowDetail }: KotobaAteTutorialStep,
-  message: TutorialMessage,
+export function describeKotobaAteTutorialPress(
+  { detail, rowDetail }: KotobaAteTutorialPress,
+  { headline }: TutorialMessage,
+  answerRowSelected: boolean,
 ): TutorialMessage {
-  return rowDetail === undefined ? message : { ...message, detail: rowDetail };
+  return {
+    headline,
+    detail: answerRowSelected ? detail : (rowDetail ?? detail),
+  };
 }
 
 export type KotobaAteTutorialHint = {
@@ -713,7 +765,7 @@ export type KotobaAteTutorialHint = {
   reasonPlaces: readonly KotobaAteTutorialPlace[];
 };
 
-const nothingPlaced: KotobaAteSlots = createKotobaAteDraft().placed;
+const nothingPlaced: KotobaAteSlots = createKotobaAteDraft(wordLength).placed;
 
 /** 印に合わない文字を置いた場所。 */
 function listContradictedIndexes(
@@ -721,7 +773,7 @@ function listContradictedIndexes(
   slots: KotobaAteSlots,
 ): number[] {
   return mark === "absent"
-    ? kotobaAteSlotIndexes.filter((index) => slots[index] === kana)
+    ? slotIndexes.filter((index) => slots[index] === kana)
     : [kanaIndex];
 }
 
@@ -733,7 +785,7 @@ function listVacatableIndexes(
 ): number[] {
   const openIndexes =
     missingKana === null
-      ? kotobaAteSlotIndexes
+      ? slotIndexes
       : listOpenPositions(clues, missingKana, nothingPlaced);
   const vacatable = openIndexes.filter((index) => placed[index] !== null);
   const unsupported = vacatable.filter(
@@ -771,7 +823,7 @@ function guideErasing(
 export function findKotobaAteTutorialHint(
   state: KotobaAteTutorialBoardState,
 ): KotobaAteTutorialHint {
-  const { slots } = readInput(state);
+  const { slots } = readDraft(state);
   const { draft } = state.puzzleState;
   const clues = listClues(listKotobaAteTutorialMarkedWords(state));
 
@@ -801,18 +853,17 @@ export function findKotobaAteTutorialHint(
         listSameCluePlaces(clues, unused),
       );
     }
-    // 断られた言葉をもう一度決定させない。
-    const rejection = getKeptWordRejection(state);
-    if (rejection !== null) {
+    // 断られた並びをもう一度決定させない。
+    if (keepsRepeatedWord(state)) {
       return hintErasing(
-        rejectionMessages[rejection].headline,
+        rejectionMessages.repeated.headline,
         listVacatableIndexes(clues, draft, null),
         [],
       );
     }
     return {
       message: {
-        headline: `${KOTOBA_ATE_WORD_LENGTH}文字そろいました`,
+        headline: `${wordLength}文字そろいました`,
         detail: "「決定」を押すと\n答えに入っている文字が分かります",
       },
       key: submitKey,
@@ -842,7 +893,7 @@ export function findKotobaAteTutorialHint(
   }
   return {
     message: {
-      headline: "上の言葉を手がかりに\nまだ出ていない文字を足します",
+      headline: "上の結果を手がかりに\nまだ出ていない文字を足します",
       detail: "薄い文字は答えに入っていません",
     },
     key: null,
@@ -857,7 +908,7 @@ export const KOTOBA_ATE_TUTORIAL_PROGRESS_STEP_COUNT = steps.length + 1;
 
 const freePlay: TutorialMessage = {
   headline: "残りの文字を入れて\n答えを当ててみましょう",
-  detail: "上の言葉を手がかりに考えます",
+  detail: "上の結果を手がかりに考えます",
 };
 
 /** 手を離した所では、最後の手順の文字が決まったわけを添える。 */
@@ -878,6 +929,19 @@ export function describeKotobaAteTutorialFreePlay({
 const completionDetail =
   "「が」や「っ」は「か」や「つ」と別の文字です\n入れ方や細かいルールは\n上の「遊び方」で見られます";
 
+function createBoardState(
+  shownProblem: KotobaAteProblem,
+  puzzleState: KotobaAteState,
+): KotobaAteTutorialBoardState {
+  return {
+    problem: shownProblem,
+    puzzleState,
+    pressIndex: 0,
+    moveCount: 0,
+    lastMove: null,
+  };
+}
+
 export const kotobaAteTutorial: Tutorial<
   KotobaAteTutorialRuleId,
   KotobaAteTutorialStep,
@@ -885,16 +949,16 @@ export const kotobaAteTutorial: Tutorial<
   KotobaAteTutorialAction
 > = {
   intro: {
-    purpose: `隠れている${KOTOBA_ATE_WORD_LENGTH}文字の言葉を\n${KOTOBA_ATE_GUESS_LIMIT}回以内に当てるパズルです`,
+    purpose: `隠れている言葉を\n${KOTOBA_ATE_GUESS_LIMIT}回以内に当てるパズルです`,
     goalCaption: "全ての文字が濃くなると当たりです",
   },
   rules: [
     { id: "exact", label: "濃い文字は場所も合っています" },
+    { id: "absent", label: "薄い文字は答えに入っていません" },
     {
       id: "elsewhere",
       label: "丸で囲まれた文字は入っていますが場所が違います",
     },
-    { id: "absent", label: "薄い文字は答えに入っていません" },
   ],
   steps,
   freePlay,
@@ -908,25 +972,20 @@ export const kotobaAteTutorial: Tutorial<
       detail: completionDetail,
     },
   },
-  start: () => ({
-    problem,
-    puzzleState: createInitialKotobaAteState(),
-    moveCount: 0,
-    lastMove: null,
-  }),
-  goal: () => ({
-    problem: goalProblem,
-    puzzleState: { guesses: goalGuesses, draft: createKotobaAteDraft() },
-    moveCount: 0,
-    lastMove: null,
-  }),
+  start: () =>
+    createBoardState(problem, createInitialKotobaAteState(wordLength)),
+  goal: () =>
+    createBoardState(goalExample.problem, {
+      guesses: goalExample.guesses,
+      draft: createKotobaAteDraft(goalExample.problem.answer.length),
+    }),
   perform: performKotobaAteTutorialAction,
   describeViolation: describeKotobaAteTutorialViolation,
 };
 
 export const _private = {
   problem,
-  guidedWord,
+  guidedGuesses,
   handOffState,
   listClues,
   listOpenPositions,

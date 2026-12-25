@@ -11,24 +11,22 @@ import { HowToPlaySection } from "@/components/HowToPlaySection";
 import { HowToPlaySymbolLegend } from "@/components/HowToPlaySymbolLegend";
 import { HowToPlayVerdict } from "@/components/HowToPlayVerdict";
 import { playMenuOperationItems } from "@/components/play-menu-operations";
-import { difficultyLevels } from "@/games/difficulty";
 import pictogramSvg from "@/games/kotoba-ate/assets/pictogram.svg?raw";
 import { KOTOBA_ATE_DISPLAY_NAME } from "@/games/kotoba-ate/display-name";
 import type { KotobaAteDraftInputState } from "@/games/kotoba-ate/play/draft-input";
-import { listKotobaAtePoolEntries } from "@/games/kotoba-ate/problem/problem-pool";
 import { KOTOBA_ATE_GUESS_LIMIT } from "@/games/kotoba-ate/puzzle/rules";
-import { KOTOBA_ATE_WORD_LENGTH } from "@/games/kotoba-ate/puzzle/word";
 import {
   calculateKotobaAteSpeedScoreRule,
   KOTOBA_ATE_EXTRA_GUESS_PENALTY,
   KOTOBA_ATE_SCORE_MAXIMUMS,
   KOTOBA_ATE_SPEED_ZERO_SCORE_RATIO,
+  KOTOBA_ATE_TARGET_GUESS_COUNT,
 } from "@/games/kotoba-ate/score";
 import { EXHAUSTED_NOTICE_LABEL } from "@/games/kotoba-ate/ui/board/board-notice";
 import { ExhaustedFigure } from "@/games/kotoba-ate/ui/KotobaAteHowToPlayDialog/ExhaustedFigure";
 import {
-  acceptedWordRuleExamples,
   answerWordRuleExamples,
+  anySequenceRuleExample,
   carriedKanaOperationExample,
   changeFormOperationExample,
   chooseSlotOperationExample,
@@ -38,15 +36,13 @@ import {
   type KotobaAteHowToPlayExample,
   kanaFormRuleExamples,
   katakanaRuleExample,
-  knownWrongWordRuleExample,
   markRuleExample,
-  openerRuleExample,
+  rejectedRuleExamples,
   repeatedKanaRuleExamples,
-  repeatedWordRuleExample,
   replaceOperationExample,
+  startRuleExamples,
   submitOperationExample,
   typeOperationExample,
-  uncountedWordRuleExample,
 } from "@/games/kotoba-ate/ui/KotobaAteHowToPlayDialog/example-definitions";
 import { GoalPlayback } from "@/games/kotoba-ate/ui/KotobaAteHowToPlayDialog/GoalPlayback";
 import { MarkSymbol } from "@/games/kotoba-ate/ui/KotobaAteHowToPlayDialog/MarkSymbol";
@@ -82,21 +78,14 @@ const answerLead = `答えが「${howToPlayAnswer}」のとき`;
 
 const repeatedKana = "う";
 
-const targetGuessCounts = difficultyLevels.flatMap(({ id }) =>
-  listKotobaAtePoolEntries(id).map(({ targetGuessCount }) => targetGuessCount),
-);
-const targetGuessCountMin = Math.min(...targetGuessCounts);
-const targetGuessCountMax = Math.max(...targetGuessCounts);
-
-const exampleSpeedTargetGuessCount = 3;
+const exampleSpeedWordLength = 4;
 
 const exampleReferenceTime = formatDurationInWords(
-  calculateKotobaAteSpeedScoreRule(exampleSpeedTargetGuessCount).fullScoreMs,
+  calculateKotobaAteSpeedScoreRule({
+    targetGuessCount: KOTOBA_ATE_TARGET_GUESS_COUNT,
+    wordLength: exampleSpeedWordLength,
+  }).fullScoreMs,
 );
-
-function isSubmitted({ session }: KotobaAteDraftInputState): boolean {
-  return session.puzzleState.guesses.length > 0;
-}
 
 /** 決定する前と後で入れ替わる言葉。 */
 function renderChange(
@@ -104,7 +93,7 @@ function renderChange(
   before: string,
   after: string,
 ) {
-  const submitted = isSubmitted(state);
+  const submitted = state.session.puzzleState.guesses.length > 0;
   return (
     <HowToPlayCaptionLayers
       layers={[
@@ -115,33 +104,17 @@ function renderChange(
   );
 }
 
-function renderGuessCountCaption(state: KotobaAteDraftInputState) {
-  return renderChange(
-    state,
-    `${KOTOBA_ATE_GUESS_LIMIT}回のうち0回`,
-    `${KOTOBA_ATE_GUESS_LIMIT}回のうち1回`,
-  );
-}
+const startCaptions = [
+  "レベル1・2の4文字の言葉",
+  "レベル5の7文字の言葉",
+] as const;
 
-function renderAcceptedWordCaption(
-  { draft, acceptedWords }: KotobaAteHowToPlayExample,
-  state: KotobaAteDraftInputState,
-) {
-  const accepted = acceptedWords.includes(draft);
-  return (
-    <HowToPlayVerdict
-      verdict={accepted ? "allowed" : "disallowed"}
-      lead={accepted ? answerLead : undefined}
-      labels={{
-        allowed: isSubmitted(state) ? "決定できた" : "決定できる",
-        disallowed: "決定できない",
-      }}
-      ruleReason={
-        accepted ? "辞書に載っている形" : "「はなれる」の形なら決定できる"
-      }
-    />
-  );
-}
+const rejectedReasons = ["4文字目が空いている", "1回目と同じ並び"] as const;
+
+const submittableLabels = {
+  allowed: "決定できる",
+  disallowed: "決定できない",
+};
 
 const answerWordLabels = {
   allowed: "答えになることがある",
@@ -172,7 +145,7 @@ function renderOperation(
 const menuOperations: readonly HowToPlayMenuOperation[] = [
   {
     item: playMenuOperationItems.replay,
-    text: "決定した言葉を/すべて消して/同じ問題を/最初から/やり直します。/時間も/0に/戻ります。",
+    text: "決定した並びを/すべて消して/同じ問題を/最初から/やり直します。/時間も/0に/戻ります。",
   },
   {
     item: playMenuOperationItems.startNewProblem,
@@ -190,14 +163,14 @@ export function KotobaAteHowToPlayDialog({
     <HowToPlayOverlay
       open={open}
       game={game}
-      description={`隠れている/${KOTOBA_ATE_WORD_LENGTH}文字の/言葉を/${KOTOBA_ATE_GUESS_LIMIT}回以内に/当てる/パズルです。`}
+      description={`隠れている/言葉を/${KOTOBA_ATE_GUESS_LIMIT}回以内に/当てる/パズルです。`}
       goal={<GoalPlayback />}
       onClose={onClose}
       onOpenTutorial={onOpenTutorial}
       rules={
         <>
           <HowToPlayRule
-            text="言葉を/入れて/「決定」を/押すと/答えに/入っている文字と/場所も/合っている文字が/濃さと丸で/分かります。"
+            text="文字を/入れて/「決定」を/押すと/答えに/入っている文字と/場所も/合っている文字が/濃さと丸で/分かります。"
             arrangement="stacked"
             examples={
               <TouchableExample
@@ -212,12 +185,29 @@ export function KotobaAteHowToPlayDialog({
             }
           />
           <HowToPlayRule
-            text={`いちばん上には/問題ごとに違う/最初の言葉が/決定した後の形で/入っています。/${KOTOBA_ATE_GUESS_LIMIT}回には/数えません。`}
+            text="始めは/1文字だけ/開いています。/言葉は/レベル3から/1文字ずつ/長くなります。"
+            arrangement="stacked"
+            examples={startRuleExamples.map((example, index) => (
+              <TouchableExample
+                key={example.problem.answer}
+                example={example}
+                renderCaption={() => startCaptions[index]}
+              />
+            ))}
+          />
+          <HowToPlayRule
+            text="意味の無い並びも/決定できます。/まだ出ていない文字を/まとめて/調べられます。"
             arrangement="stacked"
             examples={
               <TouchableExample
-                example={openerRuleExample}
-                renderCaption={renderGuessCountCaption}
+                example={anySequenceRuleExample}
+                renderCaption={(state) =>
+                  renderChange(
+                    state,
+                    "意味の無い並び",
+                    "「う」と「し」が入っていると分かった",
+                  )
+                }
               />
             }
           />
@@ -252,49 +242,24 @@ export function KotobaAteHowToPlayDialog({
             ))}
           />
           <HowToPlayRule
-            text="辞書に/載っている形の/言葉を/決定できます。"
+            text={`文字が/足りないときと/前に決定した並びと/同じときは/決定できません。/${KOTOBA_ATE_GUESS_LIMIT}回にも/数えません。`}
             arrangement="stacked"
-            examples={acceptedWordRuleExamples.map((example) => (
+            examples={rejectedRuleExamples.map((example, index) => (
               <TouchableExample
                 key={example.draft}
                 example={example}
-                renderCaption={(state) =>
-                  renderAcceptedWordCaption(example, state)
-                }
+                renderCaption={() => (
+                  <HowToPlayVerdict
+                    verdict="disallowed"
+                    labels={submittableLabels}
+                    ruleReason={rejectedReasons[index]}
+                  />
+                )}
               />
             ))}
           />
           <HowToPlayRule
-            text="最初の言葉と/前に決定した言葉は/もう一度は/決定できません。"
-            arrangement="stacked"
-            examples={
-              <TouchableExample
-                example={repeatedWordRuleExample}
-                renderCaption={() => (
-                  <HowToPlayVerdict
-                    verdict="disallowed"
-                    labels={{
-                      allowed: "決定できる",
-                      disallowed: "決定できない",
-                    }}
-                    ruleReason="最初の言葉と同じ"
-                  />
-                )}
-              />
-            }
-          />
-          <HowToPlayRule
-            text={`「辞書に無い言葉」や/「もう入れた言葉」と/出て/決定できなかったときは/${KOTOBA_ATE_GUESS_LIMIT}回に/数えません。`}
-            arrangement="stacked"
-            examples={
-              <TouchableExample
-                example={uncountedWordRuleExample}
-                renderCaption={renderGuessCountCaption}
-              />
-            }
-          />
-          <HowToPlayRule
-            text="だれでも/知っている言葉のうち/形の変わらない言葉が/答えに/なります。/「はなれる」や/「たのしい」のように/形の変わる言葉は/決定できますが/答えには/なりません。"
+            text="小学生でも/知っているような/形の変わらない言葉が/答えに/なります。/「はなれる」や/「たのしい」のように/形の変わる言葉は/答えに/なりません。"
             arrangement="stacked"
             examples={answerWordRuleExamples.map((example, index) => (
               <TouchableExample
@@ -315,7 +280,7 @@ export function KotobaAteHowToPlayDialog({
             ))}
           />
           <HowToPlayRule
-            text="「セーター」のように/カタカナで/書く言葉は/ひらがなで/入れます。/答えに/なることも/あります。"
+            text="カタカナで/書く言葉も/答えに/なります。/ひらがなで/入れます。"
             arrangement="stacked"
             examples={
               <TouchableExample
@@ -324,33 +289,17 @@ export function KotobaAteHowToPlayDialog({
               />
             }
           />
-          <HowToPlayRule
-            text="まだ出ていない文字を/まとめて/調べたいときは/答えではないと/分かっている言葉も/決定できます。"
-            arrangement="stacked"
-            examples={
-              <TouchableExample
-                example={knownWrongWordRuleExample}
-                renderCaption={(state) =>
-                  renderChange(
-                    state,
-                    "「う」で終わらないので答えではない",
-                    "「し」と「ん」が入っていると分かった",
-                  )
-                }
-              />
-            }
-          />
         </>
       }
       operations={
         <>
-          <HowToPlaySection title="言葉の入れ方">
+          <HowToPlaySection title="文字の入れ方">
             {renderOperation(
               `${
                 wide
                   ? "文字のキーを/押すと/空いた場所に/左から順に/入ります。"
                   : "上の段で/「か」などの/行を/押してから/下の段の/文字を/押すと/空いた場所に/左から順に/入ります。"
-              }/${KOTOBA_ATE_WORD_LENGTH}文字より/多くは/入りません。`,
+              }/空いた場所が/無くなると/それより多くは/入りません。`,
               [typeOperationExample],
             )}
             {renderOperation(
@@ -366,18 +315,19 @@ export function KotobaAteHowToPlayDialog({
               [eraseOperationExample],
             )}
             {renderOperation(
-              `${KOTOBA_ATE_WORD_LENGTH}文字/そろえて/「${submit}」を/押すと/調べた結果が/言葉と/文字のキーに/出ます。/決定した言葉は/取り消せません。`,
+              `空いた場所を/すべて埋めて/「${submit}」を/押すと/調べた結果が/入れた文字と/文字のキーに/出ます。/決定した並びは/取り消せません。`,
               [submitOperationExample],
               wide
                 ? "「だ」や「ご」の/結果は/「た」や「こ」の/下に/小さく/出ます。"
                 : "「だ」や「ご」の/結果は/「た」や「こ」の/キーの中の/小さい文字に/出ます。/ほかの行の/結果は/上の段で/その行を/押すと/見えます。",
             )}
             {renderOperation(
-              "場所も/合っている文字は/次の言葉に/残ります。/すぐ上に出る/丸で囲まれた文字を/押すと/空いた場所に/入ります。",
+              "場所も/合っている文字は/次に入れるときも/残ります。/すぐ上に出る/丸で囲まれた文字を/押すと/空いた場所に/入ります。",
               [carriedKanaOperationExample],
+              "残っている文字は/同じ文字を/押しても/飛ばしても/同じです。",
             )}
             {renderOperation(
-              "「辞書に無い言葉」や/「もう入れた言葉」と/出た後に/次の文字を/入れると/前の言葉が/消えます。/1文字だけ/直すときは/先に/その文字を/押します。",
+              "前に決定した並びと/同じで/決定できなかった後は/次の文字を/入れると/入れてあった文字が/消えます。/1文字だけ/直すときは/先に/その文字を/押します。",
               [replaceOperationExample, fixOperationExample],
             )}
           </HowToPlaySection>
@@ -387,8 +337,7 @@ export function KotobaAteHowToPlayDialog({
                 keys={[
                   {
                     keys: ["A", "〜", "Z"],
-                    description:
-                      "文字を/ローマ字で/入れます。/残っている文字は/打っても/飛ばしても/同じです。",
+                    description: "文字を/ローマ字で/入れます。",
                   },
                   { keys: ["-"], description: "「ー」を/入れます。" },
                   {
@@ -429,7 +378,7 @@ export function KotobaAteHowToPlayDialog({
             <HowToPlayScoreRow
               measure="目安を超えた回数"
               deduction={`1回 −${KOTOBA_ATE_EXTRA_GUESS_PENALTY}点`}
-              text="答えではないと/分かっている言葉を/決定したときも/1回に/数えます。"
+              text="意味の無い並びを/決定したときも/1回に/数えます。"
             />
             <HowToPlayScoreRow
               measure={EXHAUSTED_NOTICE_LABEL}
@@ -437,7 +386,7 @@ export function KotobaAteHowToPlayDialog({
             />
             <HowToPlayScoreRow
               measure="目安の回数"
-              text={`答えと/似た言葉が/多い問題ほど/${targetGuessCountMin}回から/${targetGuessCountMax}回まで/増えます。/問題ごとの回数は/結果画面に/出ます。`}
+              text={`どの問題も/${KOTOBA_ATE_TARGET_GUESS_COUNT}回です。`}
             />
           </HowToPlaySection>
           <HowToPlaySection
@@ -447,7 +396,7 @@ export function KotobaAteHowToPlayDialog({
           >
             <HowToPlayScoreRow
               measure="基準時間"
-              text={`目安の回数が/多い問題ほど/長く/なります。/目安が/${exampleSpeedTargetGuessCount}回なら/${exampleReferenceTime}です。`}
+              text={`言葉が/長い問題ほど/長く/なります。/${exampleSpeedWordLength}文字なら/${exampleReferenceTime}です。`}
             />
           </HowToPlaySection>
         </>

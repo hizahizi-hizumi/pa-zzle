@@ -3,19 +3,17 @@ import {
   chooseKotobaAteDraftInputSlot,
   completeKotobaAteReply,
   eraseKotobaAteDraftInputKana,
-  everyWord,
   type KotobaAteDraftInputState,
   makeRoomForKotobaAteKana,
   placeKotobaAteDraftInputKana,
   rejectKotobaAteDraftInput,
   submitKotobaAteDraftInput,
-  waitForKotobaAteDictionary,
 } from "@/games/kotoba-ate/play/draft-input";
 import type { KotobaAteRejectionReason } from "@/games/kotoba-ate/play/kotoba-ate-play-state";
 import { createKotobaAteDraft } from "@/games/kotoba-ate/puzzle/draft";
 import { createKotobaAteSession } from "@/games/kotoba-ate/session/session";
 
-const problem = { opener: "ああああ", answer: "かかかか" };
+const problem = { answer: "かかかか", openedIndex: 0 };
 const wrongWord = "ささささ";
 const submittedAt = 11_000;
 const operationId = 7;
@@ -28,12 +26,11 @@ function createState(
   return {
     session: {
       ...session,
-      puzzleState: { guesses: [], draft: createKotobaAteDraft(draft) },
+      puzzleState: { guesses: [], draft: createKotobaAteDraft(4, draft) },
     },
     progress: "playing",
     operation: null,
     latestSubmissionId: null,
-    waitingSubmittedAt: null,
     repliedSubmittedAt: null,
     ...overrides,
   };
@@ -48,10 +45,6 @@ function createRejectedState(
   });
 }
 
-const waitingState = createState(wrongWord, {
-  waitingSubmittedAt: submittedAt,
-});
-
 function getDraft({ session }: KotobaAteDraftInputState): string {
   return session.puzzleState.draft.placed.join("");
 }
@@ -62,11 +55,11 @@ describe("placeKotobaAteDraftInputKana", () => {
     ...firstKanaPlaced,
     session: {
       ...firstKanaPlaced.session,
-      problem: { opener: "さんさん", answer: "かんかん" },
+      problem: { answer: "かんかん", openedIndex: 1 },
     },
   };
   const rejectedWithChosenSlot = chooseKotobaAteDraftInputSlot(
-    createRejectedState("unknown"),
+    createRejectedState("repeated"),
     1,
   );
 
@@ -82,24 +75,21 @@ describe("placeKotobaAteDraftInputKana", () => {
     expect(state.operation).toMatchObject({ type: "rejected", reason: "full" });
   });
 
-  test.each(["unknown", "repeated"] as const)(
-    "%s で断った言葉の代わりに、新しい言葉を始めること",
-    (reason) => {
-      const state = placeKotobaAteDraftInputKana(
-        createRejectedState(reason),
-        "か",
-        "key",
-        operationId,
-      );
+  test("もう入れた並びの代わりに、新しい言葉を始めること", () => {
+    const state = placeKotobaAteDraftInputKana(
+      createRejectedState("repeated"),
+      "し",
+      "key",
+      operationId,
+    );
 
-      expect(getDraft(state)).toBe("か");
-      expect(state.operation).toEqual({
-        id: operationId,
-        type: "typed",
-        passedIndexes: [],
-      });
-    },
-  );
+    expect(getDraft(state)).toBe("し");
+    expect(state.operation).toEqual({
+      id: operationId,
+      type: "typed",
+      passedIndexes: [],
+    });
+  });
 
   test("入る分だけを入れ、入りきらなかったことを知らせること", () => {
     const state = placeKotobaAteDraftInputKana(
@@ -138,23 +128,12 @@ describe("placeKotobaAteDraftInputKana", () => {
 
     expect(getDraft(state)).toBe("さかささ");
   });
-
-  test("辞書を待つ間は、言葉も待っている決定も変えないこと", () => {
-    const state = placeKotobaAteDraftInputKana(
-      waitingState,
-      "か",
-      "key",
-      operationId,
-    );
-
-    expect(state).toBe(waitingState);
-  });
 });
 
 describe("makeRoomForKotobaAteKana", () => {
-  test("使えないと分かった言葉を空けること", () => {
+  test("もう入れた並びを空けること", () => {
     const state = makeRoomForKotobaAteKana(
-      createRejectedState("unknown"),
+      createRejectedState("repeated"),
       operationId,
     );
 
@@ -165,7 +144,9 @@ describe("makeRoomForKotobaAteKana", () => {
 
 describe("eraseKotobaAteDraftInputKana", () => {
   test("断った言葉の最後の文字だけを消し、続きを足せるようにすること", () => {
-    const erased = eraseKotobaAteDraftInputKana(createRejectedState("unknown"));
+    const erased = eraseKotobaAteDraftInputKana(
+      createRejectedState("repeated"),
+    );
     const state = placeKotobaAteDraftInputKana(
       erased,
       "か",
@@ -175,24 +156,48 @@ describe("eraseKotobaAteDraftInputKana", () => {
 
     expect(getDraft(state)).toBe("さささか");
   });
-
-  test("辞書を待つ決定を取りやめること", () => {
-    const state = eraseKotobaAteDraftInputKana(waitingState);
-
-    expect(state.waitingSubmittedAt).toBeNull();
-    expect(getDraft(state)).toBe("さささ");
-  });
 });
 
 describe("changeKotobaAteDraftInputKanaForm", () => {
+  const firstKanaPlaced = createState("は");
+  const beforeMatchingKnownKana = placeKotobaAteDraftInputKana(
+    {
+      ...firstKanaPlaced,
+      session: {
+        ...firstKanaPlaced.session,
+        problem: { answer: "はだかの", openedIndex: 1 },
+      },
+    },
+    "た",
+    "key",
+    operationId - 1,
+  );
+
   test("断った言葉の最後の文字だけを変えること", () => {
     const state = changeKotobaAteDraftInputKanaForm(
-      createRejectedState("unknown"),
+      createRejectedState("repeated"),
       operationId,
     );
 
     expect(getDraft(state)).toBe("さささざ");
-    expect(state.operation).toEqual({ id: operationId, type: "changed" });
+    expect(state.operation).toEqual({
+      id: operationId,
+      type: "changed",
+      passedIndexes: [],
+    });
+  });
+
+  test("形を変えて残った文字と同じになれば、通り過ぎた場所を知らせること", () => {
+    const state = changeKotobaAteDraftInputKanaForm(
+      beforeMatchingKnownKana,
+      operationId,
+    );
+
+    expect(state.operation).toEqual({
+      id: operationId,
+      type: "changed",
+      passedIndexes: [1],
+    });
   });
 });
 
@@ -200,12 +205,7 @@ describe("rejectKotobaAteDraftInput", () => {
   test.each([
     ["初めての断り", createState("か"), true],
     ["同じわけの続けての断り", createRejectedState("incomplete", "か"), false],
-    ["別のわけの断り", createRejectedState("unknown"), true],
-    [
-      "待っていた決定の断り",
-      { ...createRejectedState("incomplete"), waitingSubmittedAt: submittedAt },
-      true,
-    ],
+    ["別のわけの断り", createRejectedState("repeated"), true],
   ])("%sで、知らせが変わるかを伝えること", (_, current, changesNotice) => {
     const { operation } = rejectKotobaAteDraftInput(
       current,
@@ -218,28 +218,32 @@ describe("rejectKotobaAteDraftInput", () => {
 });
 
 describe("submitKotobaAteDraftInput", () => {
-  test("辞書に無い言葉は、理由を知らせて残すこと", () => {
+  const drafted = createState(wrongWord);
+  const wrongWordAgain: KotobaAteDraftInputState = {
+    ...drafted,
+    session: {
+      ...drafted.session,
+      puzzleState: { ...drafted.session.puzzleState, guesses: [wrongWord] },
+    },
+  };
+
+  test("もう入れた並びは、理由を知らせて残すこと", () => {
     const state = submitKotobaAteDraftInput(
-      createState(wrongWord),
-      { has: () => false },
+      wrongWordAgain,
       submittedAt,
       operationId,
     );
 
     expect(state.operation).toMatchObject({
       type: "rejected",
-      reason: "unknown",
+      reason: "repeated",
     });
-    expect(state.session.puzzleState).toEqual({
-      guesses: [],
-      draft: createKotobaAteDraft(wrongWord),
-    });
+    expect(state.session).toBe(wrongWordAgain.session);
   });
 
   test("受け付けた言葉に付いた印を知らせること", () => {
     const state = submitKotobaAteDraftInput(
       createState(wrongWord),
-      everyWord,
       submittedAt,
       operationId,
     );
@@ -257,13 +261,11 @@ describe("submitKotobaAteDraftInput", () => {
 describe("completeKotobaAteReply", () => {
   const answered = submitKotobaAteDraftInput(
     createState(problem.answer),
-    everyWord,
     submittedAt,
     operationId,
   );
   const missed = submitKotobaAteDraftInput(
     createState(wrongWord),
-    everyWord,
     submittedAt,
     operationId,
   );
@@ -284,32 +286,5 @@ describe("completeKotobaAteReply", () => {
       progress: "playing",
       repliedSubmittedAt: null,
     });
-  });
-});
-
-describe("waitForKotobaAteDictionary", () => {
-  test("4文字の新しい言葉なら、決定した時刻を残して待つこと", () => {
-    const state = waitForKotobaAteDictionary(
-      createState(wrongWord),
-      submittedAt,
-      operationId,
-    );
-
-    expect(state.waitingSubmittedAt).toBe(submittedAt);
-    expect(state.session.puzzleState.guesses).toEqual([]);
-  });
-
-  test.each([
-    ["文字の足りない言葉", "か", "incomplete"],
-    ["最初の1語と同じ言葉", problem.opener, "repeated"],
-  ])("%sは、待たずに断ること", (_, draft, reason) => {
-    const state = waitForKotobaAteDictionary(
-      createState(draft),
-      submittedAt,
-      operationId,
-    );
-
-    expect(state.waitingSubmittedAt).toBeNull();
-    expect(state.operation).toMatchObject({ type: "rejected", reason });
   });
 });

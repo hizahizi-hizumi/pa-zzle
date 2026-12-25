@@ -18,7 +18,6 @@ import {
 import {
   createTouchableExampleState,
   isExampleChanged,
-  listFixedAcceptedWords,
 } from "@/games/kotoba-ate/ui/KotobaAteHowToPlayDialog/example-board";
 import type { KotobaAteHowToPlayExample } from "@/games/kotoba-ate/ui/KotobaAteHowToPlayDialog/example-definitions";
 import {
@@ -54,7 +53,6 @@ export function useTouchableExample(
   const stateRef = useRef(state);
   const initialRowIndex = getInitialRowIndex(example);
   const [selectedRowIndex, setSelectedRowIndex] = useState(initialRowIndex);
-  // 開いた時に始めた辞書の読み込みが後から知らせても、今の行で比べる。
   const selectedRowIndexRef = useRef(selectedRowIndex);
   const report = useReportHowToPlayExampleChange();
 
@@ -79,11 +77,7 @@ export function useTouchableExample(
     reportChange();
   }
 
-  const input = useKotobaAteDraftInput(
-    state.operation,
-    updateState,
-    listFixedAcceptedWords(example),
-  );
+  const input = useKotobaAteDraftInput(state.operation, updateState);
   const completeClearAnimation = useCallback(() => {
     stateRef.current = completePlayClearAnimation(stateRef.current);
     setState(stateRef.current);

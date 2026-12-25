@@ -2,18 +2,16 @@ import type { KotobaAteProblemIdentity } from "@/games/kotoba-ate/problem/proble
 import {
   type KotobaAteDraft,
   type KotobaAteSlotSelection,
-  kotobaAteSlotIndexes,
+  listKotobaAteSlotIndexes,
 } from "@/games/kotoba-ate/puzzle/draft";
 import {
   isKotobaAteKana,
   type KotobaAteKana,
 } from "@/games/kotoba-ate/puzzle/kana";
 import {
-  isReplaceableKotobaAteDraftRejection,
   KOTOBA_ATE_GUESS_LIMIT,
   type KotobaAteDraftRejection,
   type KotobaAteMark,
-  type KotobaAteReplaceableDraftRejection,
   readKotobaAteDraftWord,
 } from "@/games/kotoba-ate/puzzle/rules";
 import type { KotobaAteState } from "@/games/kotoba-ate/puzzle/state";
@@ -23,19 +21,15 @@ import type { GameProgress } from "@/games/play";
 import type { PlayStateCodec } from "@/games/play-state-persistence";
 import { isFiniteNumber, isRecordObject } from "@/lib/type-guards";
 
-export type KotobaAteRejectionReason =
-  | KotobaAteDraftRejection
-  | "full"
-  | "dictionary-unavailable";
+export type KotobaAteRejectionReason = KotobaAteDraftRejection | "full";
 
 export type KotobaAteOperation =
   | {
       id: number;
-      type: "typed";
+      type: "typed" | "changed";
       /** 置かずに通り過ぎた、場所まで分かった文字の場所。 */
       passedIndexes: readonly number[];
     }
-  | { id: number; type: "changed" }
   | {
       id: number;
       type: "rejected";
@@ -52,13 +46,10 @@ export type KotobaAteOperation =
 export type KotobaAtePlayState = {
   problemIdentity: KotobaAteProblemIdentity;
   answerSpelling: string;
-  targetGuessCount: number;
   session: KotobaAteSession;
   progress: GameProgress;
   operation: KotobaAteOperation | null;
   latestSubmissionId: number | null;
-  /** 辞書を読み終えるのを待っている決定の時刻。 */
-  waitingSubmittedAt: number | null;
   /** 返事を見せている決定の時刻。 */
   repliedSubmittedAt: number | null;
   /** 文字のキーで選んでいる行の、いちばん上の文字。 */
@@ -67,52 +58,57 @@ export type KotobaAtePlayState = {
 
 export const KOTOBA_ATE_FIRST_ROW_KANA: KotobaAteKana = "あ";
 
-function isSlotIndex(value: unknown): value is number {
-  return kotobaAteSlotIndexes.some((index) => index === value);
-}
-
-function isSlotSelection(value: unknown): value is KotobaAteSlotSelection {
+function isSlotSelection(
+  value: unknown,
+  slotIndexes: readonly unknown[],
+): value is KotobaAteSlotSelection {
   return (
     isRecordObject(value) &&
-    isSlotIndex(value.index) &&
+    slotIndexes.includes(value.index) &&
     (value.origin === "chosen" || value.origin === "erased")
   );
 }
 
-function readDraft(value: unknown): KotobaAteDraft | null {
+function readDraft(value: unknown, wordLength: number): KotobaAteDraft | null {
   if (!isRecordObject(value)) {
     return null;
   }
+  const slotIndexes = listKotobaAteSlotIndexes(wordLength);
   const { placed, placedOrder, selection, passedIndexes } = value;
   if (
     !Array.isArray(placed) ||
-    placed.length !== kotobaAteSlotIndexes.length ||
+    placed.length !== wordLength ||
     !placed.every(
       (kana) =>
         kana === null || (typeof kana === "string" && isKotobaAteKana(kana)),
     ) ||
     !Array.isArray(placedOrder) ||
     placedOrder.toSorted().join() !==
-      kotobaAteSlotIndexes.filter((index) => placed[index] !== null).join() ||
-    !(selection === null || isSlotSelection(selection)) ||
+      slotIndexes.filter((index) => placed[index] !== null).join() ||
+    !(selection === null || isSlotSelection(selection, slotIndexes)) ||
     !Array.isArray(passedIndexes) ||
-    !passedIndexes.every(isSlotIndex)
+    !passedIndexes.every((index) => slotIndexes.includes(index))
   ) {
     return null;
   }
-  return { placed, placedOrder, selection, passedIndexes };
+  return { placed, placedOrder, selection, passedIndexes, lastInput: null };
 }
 
-function readPuzzleState(value: unknown): KotobaAteState | null {
+function readPuzzleState(
+  value: unknown,
+  wordLength: number,
+): KotobaAteState | null {
   if (
     !isRecordObject(value) ||
     !Array.isArray(value.guesses) ||
     value.guesses.length > KOTOBA_ATE_GUESS_LIMIT ||
-    !value.guesses.every(isKotobaAteWord)
+    !value.guesses.every(
+      (word) => isKotobaAteWord(word) && word.length === wordLength,
+    )
   ) {
     return null;
   }
-  const draft = readDraft(value.draft);
+  const draft = readDraft(value.draft, wordLength);
   return draft === null ? null : { guesses: value.guesses, draft };
 }
 
@@ -127,7 +123,10 @@ function readSession(
   if (!isRecordObject(value)) {
     return null;
   }
-  const puzzleState = readPuzzleState(value.puzzleState);
+  const puzzleState = readPuzzleState(
+    value.puzzleState,
+    initial.problem.answer.length,
+  );
   const { status, startedAt, clearedAt, exhaustedAt } = value;
   if (
     puzzleState === null ||
@@ -149,31 +148,24 @@ function readSession(
   };
 }
 
-/** 使えないと分かった言葉が入ったままなら、そのわけ。 */
-export function getReplaceableRejectionReason({
-  operation,
-}: Pick<
-  KotobaAtePlayState,
-  "operation"
->): KotobaAteReplaceableDraftRejection | null {
-  return operation?.type === "rejected" &&
-    isReplaceableKotobaAteDraftRejection(operation.reason)
-    ? operation.reason
-    : null;
+export function isRepeatedDraftRejection(
+  operation: KotobaAteOperation | null,
+): boolean {
+  return operation?.type === "rejected" && operation.reason === "repeated";
 }
 
 const RESTORED_OPERATION_ID = 0;
 
 function restoreRejection(
-  reason: unknown,
+  draftRejection: unknown,
   { problem, puzzleState }: KotobaAteSession,
 ): KotobaAteOperation | null {
-  return isReplaceableKotobaAteDraftRejection(reason) &&
+  return draftRejection === "repeated" &&
     readKotobaAteDraftWord(problem, puzzleState) !== null
     ? {
         id: RESTORED_OPERATION_ID,
         type: "rejected",
-        reason,
+        reason: draftRejection,
         changesNotice: false,
       }
     : null;
@@ -185,8 +177,8 @@ function restoreRowKana(value: unknown): KotobaAteKana {
     : KOTOBA_ATE_FIRST_ROW_KANA;
 }
 
-// 操作の知らせと辞書を待つ決定は、その場の操作への反応なので、戻したプレイには持ち込まない。
-// 使えないと分かった言葉だけは、次の文字で入れ替わることが変わらないよう、そのわけの知らせと一緒に戻す。
+// 操作の知らせは、その場の操作への反応なので、戻したプレイには持ち込まない。
+// もう入れた並びだけは、次の文字で入れ替わることが変わらないよう、そのわけの知らせと一緒に戻す。
 export const kotobaAtePlayStateCodec: PlayStateCodec<KotobaAtePlayState> = {
   serialize({
     problemIdentity,
@@ -197,9 +189,15 @@ export const kotobaAtePlayStateCodec: PlayStateCodec<KotobaAtePlayState> = {
   }) {
     return {
       problemIdentity,
-      session,
+      session: {
+        ...session,
+        puzzleState: {
+          ...session.puzzleState,
+          draft: { ...session.puzzleState.draft, lastInput: null },
+        },
+      },
       progress,
-      draftRejection: getReplaceableRejectionReason({ operation }),
+      draftRejection: isRepeatedDraftRejection(operation) ? "repeated" : null,
       selectedRowKana,
     };
   },

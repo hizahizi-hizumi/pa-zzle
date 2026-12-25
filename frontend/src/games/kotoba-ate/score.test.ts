@@ -4,15 +4,27 @@ import {
   calculateKotobaAteTimeDeltaMs,
 } from "@/games/kotoba-ate/score";
 
-const targetGuessCount = 4;
+const reference = { targetGuessCount: 4, wordLength: 4 };
 const fullScoreMs = 210_000;
 
 describe("calculateKotobaAteSpeedScoreRule", () => {
-  test("目安の回数から基準時間を決め、その3倍を0点にすること", () => {
-    const rule = calculateKotobaAteSpeedScoreRule(targetGuessCount);
+  test.each([
+    [4, 210_000],
+    [7, 270_000],
+  ])(
+    "%i文字の言葉の基準時間を、打つ文字の多さに合わせて決めること",
+    (wordLength, expected) => {
+      const rule = calculateKotobaAteSpeedScoreRule({
+        ...reference,
+        wordLength,
+      });
 
-    expect(rule).toEqual({ fullScoreMs, zeroScoreMs: 630_000 });
-  });
+      expect(rule).toEqual({
+        fullScoreMs: expected,
+        zeroScoreMs: expected * 3,
+      });
+    },
+  );
 });
 
 describe("calculateKotobaAtePlayScore", () => {
@@ -25,7 +37,7 @@ describe("calculateKotobaAtePlayScore", () => {
     const { breakdown } = calculateKotobaAtePlayScore({
       elapsedMs: fullScoreMs,
       guessCount,
-      targetGuessCount,
+      ...reference,
     });
 
     expect(breakdown.efficiency).toBe(expected);
@@ -38,8 +50,8 @@ describe("calculateKotobaAtePlayScore", () => {
   ])("%s で当てると、速さをその点にすること", (_, elapsedMs, expected) => {
     const { breakdown } = calculateKotobaAtePlayScore({
       elapsedMs,
-      guessCount: targetGuessCount,
-      targetGuessCount,
+      guessCount: reference.targetGuessCount,
+      ...reference,
     });
 
     expect(breakdown.speed).toBe(expected);
@@ -61,7 +73,7 @@ describe("代表的なプレイ例", () => {
       const { total } = calculateKotobaAtePlayScore({
         elapsedMs: fullScoreMs * timeRatio,
         guessCount,
-        targetGuessCount,
+        ...reference,
       });
 
       expect(total).toBe(expected);
@@ -73,7 +85,7 @@ describe("calculateKotobaAteTimeDeltaMs", () => {
   test("基準時間との差を返すこと", () => {
     const timeDeltaMs = calculateKotobaAteTimeDeltaMs({
       elapsedMs: 200_000,
-      targetGuessCount,
+      ...reference,
     });
 
     expect(timeDeltaMs).toBe(-10_000);

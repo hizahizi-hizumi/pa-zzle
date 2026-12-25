@@ -4,21 +4,16 @@ import {
   isCurrentKotobaAteProblemIdentity,
   isKotobaAteRecordedProblemIdentity,
 } from "@/games/kotoba-ate/problem/problem";
-import { KOTOBA_ATE_WORD_LENGTH } from "@/games/kotoba-ate/puzzle/word";
 import { createProblemId } from "@/games/problem-id";
 
-const opener = "か".repeat(KOTOBA_ATE_WORD_LENGTH);
-const answer = "き".repeat(KOTOBA_ATE_WORD_LENGTH);
-const identity = createKotobaAteProblemIdentity({ opener, answer });
+const answer = "き".repeat(4);
+const identity = createKotobaAteProblemIdentity({ answer, openedIndex: 0 });
 
 describe("assertKotobaAteProblem", () => {
   test.each([
-    ["最初の1語と答えが同じ", { opener, answer: opener }],
-    ["文字数が違う", { opener, answer: `${answer}き` }],
-    [
-      "入れられない文字がある",
-      { opener: "カ".repeat(KOTOBA_ATE_WORD_LENGTH), answer },
-    ],
+    ["答えの外の文字を開ける", { answer, openedIndex: answer.length }],
+    ["答えが短すぎる", { answer: "き", openedIndex: 0 }],
+    ["入れられない文字がある", { answer: "カ".repeat(4), openedIndex: 0 }],
   ])("%s 問題を拒むこと", (_, problem) => {
     const act = () => assertKotobaAteProblem(problem);
 
@@ -27,10 +22,10 @@ describe("assertKotobaAteProblem", () => {
 });
 
 describe("createKotobaAteProblemIdentity", () => {
-  test("最初の1語だけが違う問題に、別の問題 ID を付けること", () => {
+  test("開ける場所だけが違う問題に、別の問題 ID を付けること", () => {
     const other = createKotobaAteProblemIdentity({
-      opener: "く".repeat(KOTOBA_ATE_WORD_LENGTH),
       answer,
+      openedIndex: 1,
     });
 
     expect(createProblemId(other)).not.toBe(createProblemId(identity));
@@ -41,7 +36,7 @@ describe("isCurrentKotobaAteProblemIdentity", () => {
   test.each([
     ["作った識別情報", identity, true],
     ["別の版", { ...identity, generatorVersion: "0" }, false],
-    ["答えの無い識別情報", { ...identity, seed: opener }, false],
+    ["答えの無い識別情報", { ...identity, seed: answer }, false],
     [
       "条件を持つ識別情報",
       { ...identity, conditions: { wordLength: 5 } },

@@ -7,7 +7,10 @@ import {
   getChangeableKotobaAteKana,
   type KotobaAteKanaSource,
 } from "@/games/kotoba-ate/puzzle/draft";
-import { readKotobaAteDraftWord } from "@/games/kotoba-ate/puzzle/rules";
+import {
+  listKotobaAteOpenedKana,
+  readKotobaAteDraftWord,
+} from "@/games/kotoba-ate/puzzle/rules";
 import { getKotobaAteBoardNotice } from "@/games/kotoba-ate/ui/board/board-notice";
 import { KotobaAteClearAnimation } from "@/games/kotoba-ate/ui/board/clear/KotobaAteClearAnimation";
 import { KotobaAteBoard } from "@/games/kotoba-ate/ui/board/KotobaAteBoard";
@@ -74,7 +77,7 @@ function renderHint({ type }: KotobaAteExampleStep): ReactNode {
   );
 }
 
-/** 決定した言葉が、最初の言葉と並んで大きく見える高さにする。 */
+/** 決定した並びが大きく見える高さにする。 */
 const EXAMPLE_ROW_CAPACITY = 3;
 
 function ignoreEndedKey() {}
@@ -86,7 +89,10 @@ export function TouchableExample({
   const { state, markedWords, input, rowSelection, completeClearAnimation } =
     useTouchableExample(example);
   const { session, progress, operation, latestSubmissionId } = state;
+  const { problem, puzzleState } = session;
+  const openedKana = listKotobaAteOpenedKana(problem);
   const { reveal, finishReveal, kanaMarks } = useKotobaAteReply({
+    openedKana,
     markedWords,
     submissionId: latestSubmissionId,
     operation,
@@ -96,7 +102,6 @@ export function TouchableExample({
   useKotobaAteSoundEffects(operation, "playing");
   const interactionDisabled = !canInputExample(example, state);
   const hintStep = interactionDisabled ? null : findExampleHint(example, state);
-  const { problem, puzzleState } = session;
   const { draft } = puzzleState;
   const cleared = progress !== "playing";
 
@@ -120,6 +125,7 @@ export function TouchableExample({
           <ExampleFigure
             board={
               <KotobaAteBoard
+                openedKana={openedKana}
                 markedWords={markedWords}
                 reveal={reveal}
                 draft={draft}
@@ -128,11 +134,13 @@ export function TouchableExample({
                 operation={operation}
                 notice={getKotobaAteBoardNotice({
                   operation,
-                  waitingForDictionary: state.waitingSubmittedAt !== null,
                   ended: false,
+                  wordLength: openedKana.length,
                 })}
                 clearedAnswerSpelling={
-                  cleared ? goalFigure.answerSpelling : null
+                  cleared
+                    ? (example.answerSpelling ?? goalFigure.answerSpelling)
+                    : null
                 }
                 onPressSlot={chooseSlot}
                 onPressUnlocatedKana={(kana) =>

@@ -7,27 +7,24 @@ import {
   chooseKotobaAteDraftSlot,
   createKotobaAteDraft,
 } from "@/games/kotoba-ate/puzzle/draft";
-import { KOTOBA_ATE_WORD_LENGTH } from "@/games/kotoba-ate/puzzle/word";
 import { createKotobaAteSession } from "@/games/kotoba-ate/session/session";
 
 function repeatKana(kana: string): string {
-  return kana.repeat(KOTOBA_ATE_WORD_LENGTH);
+  return kana.repeat(4);
 }
 
-const problem = { opener: repeatKana("あ"), answer: repeatKana("か") };
+const problem = { answer: repeatKana("か"), openedIndex: 0 };
 const initial: KotobaAtePlayState = {
   problemIdentity: createKotobaAteProblemIdentity(problem),
   answerSpelling: "表記",
-  targetGuessCount: 3,
   session: createKotobaAteSession(problem, 1_000),
   progress: "playing",
   operation: null,
   latestSubmissionId: null,
-  waitingSubmittedAt: null,
   repliedSubmittedAt: null,
   selectedRowKana: "あ",
 };
-const draft = chooseKotobaAteDraftSlot(createKotobaAteDraft("か"), 3);
+const draft = chooseKotobaAteDraftSlot(createKotobaAteDraft(4, "か"), 3);
 const played: KotobaAtePlayState = {
   ...initial,
   session: {
@@ -41,22 +38,26 @@ const played: KotobaAtePlayState = {
     changesNotice: true,
   },
   latestSubmissionId: 2,
-  waitingSubmittedAt: 5_000,
   repliedSubmittedAt: 4_000,
   selectedRowKana: "か",
 };
 
-const rejectedPlays = (["unknown", "repeated"] as const).map((reason) => ({
+const repeatedPlay: KotobaAtePlayState = {
   ...played,
   session: {
     ...played.session,
     puzzleState: {
-      guesses: [],
-      draft: createKotobaAteDraft(repeatKana("さ")),
+      guesses: [repeatKana("さ")],
+      draft: createKotobaAteDraft(4, repeatKana("さ")),
     },
   },
-  operation: { id: 3, type: "rejected", reason, changesNotice: true } as const,
-}));
+  operation: {
+    id: 3,
+    type: "rejected",
+    reason: "repeated",
+    changesNotice: true,
+  },
+};
 
 function store(state: unknown): unknown {
   return JSON.parse(JSON.stringify(state));
@@ -71,7 +72,7 @@ function storeWithPuzzleState(puzzleState: unknown): unknown {
 }
 
 describe("kotobaAtePlayStateCodec", () => {
-  test("入れた言葉と打ちかけの文字と選んだ場所と行を戻し、操作の知らせと辞書や返事を待つ決定は戻さないこと", () => {
+  test("入れた言葉と打ちかけの文字と選んだ場所と行を戻し、操作の知らせと返事を見せている決定は戻さないこと", () => {
     const stored = store(kotobaAtePlayStateCodec.serialize(played));
     const restored = kotobaAtePlayStateCodec.deserialize(stored, initial);
 
@@ -79,23 +80,19 @@ describe("kotobaAtePlayStateCodec", () => {
       ...played,
       operation: null,
       latestSubmissionId: null,
-      waitingSubmittedAt: null,
       repliedSubmittedAt: null,
     });
   });
 
-  test.each(rejectedPlays)(
-    "使えないと分かった言葉（$operation.reason）が入ったままなら、そのわけも戻すこと",
-    (rejected) => {
-      const stored = store(kotobaAtePlayStateCodec.serialize(rejected));
-      const restored = kotobaAtePlayStateCodec.deserialize(stored, initial);
+  test("もう入れた並びが入ったままなら、そのわけも戻すこと", () => {
+    const stored = store(kotobaAtePlayStateCodec.serialize(repeatedPlay));
+    const restored = kotobaAtePlayStateCodec.deserialize(stored, initial);
 
-      expect(restored?.operation).toMatchObject({
-        type: "rejected",
-        reason: rejected.operation.reason,
-      });
-    },
-  );
+    expect(restored?.operation).toMatchObject({
+      type: "rejected",
+      reason: "repeated",
+    });
+  });
 
   test.each([undefined, 3, "x"])(
     "選んだ行として読めない値（%s）は、最初の行にして戻すこと",
@@ -122,7 +119,10 @@ describe("kotobaAtePlayStateCodec", () => {
   test.each([
     ["オブジェクトでない値", null],
     ["盤面の無い保存", storeWithPuzzleState(undefined)],
-    ["文字数の違う言葉", storeWithPuzzleState({ guesses: ["さ"], draft })],
+    [
+      "文字数の違う言葉",
+      storeWithPuzzleState({ guesses: ["さ".repeat(5)], draft }),
+    ],
     [
       "文字列で持った入力中の言葉",
       storeWithPuzzleState({ guesses: [], draft: "か" }),
@@ -139,6 +139,23 @@ describe("kotobaAtePlayStateCodec", () => {
       storeWithPuzzleState({
         guesses: [],
         draft: { ...draft, selection: { index: 4, origin: "chosen" } },
+      }),
+    ],
+    [
+      "最初の言葉を見せて始めた版の盤面",
+      store({
+        problemIdentity: {
+          generatorVersion: "1",
+          seed: `${repeatKana("あ")}/${problem.answer}`,
+          conditions: {},
+        },
+        session: {
+          ...played.session,
+          problem: { opener: repeatKana("あ"), answer: problem.answer },
+        },
+        progress: "playing",
+        draftRejection: "unknown",
+        selectedRowKana: "あ",
       }),
     ],
     [
