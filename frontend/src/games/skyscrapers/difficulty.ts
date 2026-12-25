@@ -17,7 +17,7 @@ import type { SkyscrapersBoardSize } from "@/games/skyscrapers/problem/problem";
 export type SkyscrapersDifficulty = DifficultyLevel;
 
 /** 特徴か分類の規則を変えたら上げ、問題集を作り直す。 */
-export const SKYSCRAPERS_DIFFICULTY_MODEL_VERSION = "reading-v2";
+export const SKYSCRAPERS_DIFFICULTY_MODEL_VERSION = "reading-v3";
 
 type LevelStandard = {
   size: NumericRange<SkyscrapersBoardSize>;
@@ -107,7 +107,7 @@ export type SkyscrapersOutOfRangeReason =
   | "too-hard"
   /** 外の数字を使わずに、行・列の重複だけで埋まる終盤が長い。 */
   | "long-tail"
-  /** 形の読みを使うか、1本の並びをどう数えるかでレベルが変わる。 */
+  /** 形の読みや見える数の範囲の読みを使うか、1本の並びをどう数えるかでレベルが変わる。 */
   | "reading-dependent"
   | "unlisted-combination";
 
@@ -211,8 +211,23 @@ const countingStyles: readonly ReadingStyle[] = [
 ];
 
 /**
- * レベルと特徴は、いちばん軽くなる `patterns` の読み方で決める。
- * 並びを数え上げるだけの人にも同じレベルになる問題だけを、分類済みにする。
+ * 見える数の範囲まで読むと、レベルが変わるか。
+ * 手詰まりや難所の回数が減るだけでは、レベルが変わったとみなさない。
+ */
+function changesLevelWithVisibleRange(
+  clues: ClueNumbers,
+  difficulty: SkyscrapersDifficulty,
+): boolean {
+  const analysis = analyzeSkyscrapersReading(clues, "patterns-and-range");
+  return (
+    analysis.status !== "analyzed" ||
+    findReadingLevel(analysis.features) !== difficulty
+  );
+}
+
+/**
+ * レベルと特徴は、`patterns` の読み方で決める。
+ * 並びを数え上げるだけの人にも、見える数の範囲まで読む人にも同じレベルになる問題だけを、分類済みにする。
  */
 export function assessSkyscrapersDifficulty(
   clues: ClueNumbers,
@@ -229,7 +244,7 @@ export function assessSkyscrapersDifficulty(
       alternative.difficulty !== difficulty
     );
   });
-  return dependsOnStyle
+  return dependsOnStyle || changesLevelWithVisibleRange(clues, difficulty)
     ? { status: "out-of-range", reason: "reading-dependent", features }
     : assessment;
 }

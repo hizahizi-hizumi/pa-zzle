@@ -42,23 +42,26 @@ describe("readSkyscrapers", () => {
     });
   });
 
-  test("形の読みを使っても、並びの数え上げで解ける候補の全部で同じ答えに着くこと", () => {
-    const solvable = reference.cases.filter(
-      ({ withCrossCheck }) => withCrossCheck.solved,
-    );
+  const solvable = reference.cases.filter(
+    ({ withCrossCheck }) => withCrossCheck.solved,
+  );
 
-    const answers = solvable.map(({ clues }) =>
-      readSkyscrapers(
-        Array.from(clues, Number),
-        { weightLimit: 24, crossCheckRounds: 1 },
-        "patterns",
-      )
-        .candidates.map((mask) => Math.log2(mask) + 1)
-        .join(""),
-    );
+  test.each(["patterns", "patterns-and-range"] as const)(
+    "読み方 %s でも、並びの数え上げで解ける候補の全部で同じ答えに着くこと",
+    (style) => {
+      const answers = solvable.map(({ clues }) =>
+        readSkyscrapers(
+          Array.from(clues, Number),
+          { weightLimit: 24, crossCheckRounds: 1 },
+          style,
+        )
+          .candidates.map((mask) => Math.log2(mask) + 1)
+          .join(""),
+      );
 
-    expect(answers).toEqual(solvable.map(({ answer }) => answer));
-  });
+      expect(answers).toEqual(solvable.map(({ answer }) => answer));
+    },
+  );
 
   test("外の数字を満たす街が無ければ例外にすること", () => {
     const act = () =>
