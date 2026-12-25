@@ -25,7 +25,7 @@ afterEach(() => {
 });
 
 function getDialog(): HTMLElement {
-  return screen.getByRole("dialog", { name: "リフレクションの遊び方" });
+  return screen.getByRole("dialog", { name: "ミラーパズルの遊び方" });
 }
 
 function openTab(name: string): HTMLElement {
@@ -68,7 +68,7 @@ describe("ReflectionHowToPlayDialog", () => {
     beforeEach(() => {
       const panel = openTab("操作");
       const [, moveExampleBoard] = within(panel).getAllByRole("group", {
-        name: "リフレクション盤面",
+        name: "ミラーパズル盤面",
       });
       piece = within(moveExampleBoard as HTMLElement).getByRole("button", {
         name: "1行1列 右上がりの鏡",

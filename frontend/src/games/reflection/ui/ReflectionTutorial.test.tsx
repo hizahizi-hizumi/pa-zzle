@@ -113,7 +113,7 @@ function getScreen(): HTMLElement {
 }
 
 function getBoard(): HTMLElement {
-  return screen.getByRole("group", { name: "リフレクション盤面" });
+  return screen.getByRole("group", { name: "ミラーパズル盤面" });
 }
 
 function getClue(name: string): HTMLElement {

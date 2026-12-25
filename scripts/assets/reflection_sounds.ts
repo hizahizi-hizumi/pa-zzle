@@ -1,5 +1,5 @@
 /**
- * リフレクションの効果音（frontend/src/games/reflection/assets/sounds/*.flac）を合成して書き出す。
+ * ミラーパズルの効果音（frontend/src/games/reflection/assets/sounds/*.flac）を合成して書き出す。
  *
  * 素材は、盤に置くガラスの鏡。ピースを置く音は、盤に当たる小さな打音にガラスの短い響きを添える。
  * クリアは、盤に光が通る澄んだ合図（1本を高さを変えて鳴らす）と、すべての光が通ったことを返す和音。
