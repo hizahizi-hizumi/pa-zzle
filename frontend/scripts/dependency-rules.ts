@@ -423,14 +423,15 @@ function createApplicationLayerOverrides(): BiomeOverride[] {
 }
 
 function crossGamePattern(
-  games: readonly string[],
   game: string,
   layers: readonly string[],
 ): RestrictedImportPattern {
   return {
-    group: games
-      .filter((other) => other !== game)
-      .flatMap((other) => layers.map((layer) => `@/${layer}/${other}/**`)),
+    // ほかのゲームを並べると規則の量がゲーム数の2乗で増え、Biome の起動が遅くなるので、全ゲームから自分を除く形で書く。
+    group: layers.flatMap((layer) => [
+      `@/${layer}/*/**`,
+      `!@/${layer}/${game}/**`,
+    ]),
     message:
       "[dependency/cross-game-boundary] concrete game 同士を直接依存させない。",
   };
@@ -453,17 +454,14 @@ function concreteGameBoundary(
   };
 }
 
-function createConcreteGameOverrides(
-  games: readonly string[],
-  game: string,
-): BiomeOverride[] {
+function createConcreteGameOverrides(game: string): BiomeOverride[] {
   function gameImport(path: string) {
     return `@/games/${game}/${path}`;
   }
   function gameFiles(path: string) {
     return [`src/games/${game}/${path}`];
   }
-  const crossGame = crossGamePattern(games, game, ["games"]);
+  const crossGame = crossGamePattern(game, ["games"]);
   const boundary = [concreteGameBoundary(), crossGame];
 
   return [
@@ -572,7 +570,7 @@ function createGameIntegrationOverrides(
   return games.map((game) =>
     restrictImports(
       [`src/app/game-integration/${game}/**/*.{ts,tsx}`],
-      [crossGamePattern(games, game, ["games", "app/game-integration"])],
+      [crossGamePattern(game, ["games", "app/game-integration"])],
     ),
   );
 }
@@ -602,7 +600,7 @@ export function createDependencyRuleOverrides(
 ): BiomeOverride[] {
   return [
     ...createApplicationLayerOverrides(),
-    ...games.flatMap((game) => createConcreteGameOverrides(games, game)),
+    ...games.flatMap(createConcreteGameOverrides),
     ...createGameIntegrationOverrides(games),
     restrictImports(["src/**/*.test.mjs"], []),
     createTestOverride(),

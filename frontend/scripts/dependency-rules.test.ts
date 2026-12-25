@@ -176,6 +176,34 @@ describe("Biomeの依存制約", () => {
     ["src/features/zukan/example.ts", "@/games/nanpure/puzzle/board", false],
     ["src/features/zukan/example.ts", "@/games/play", true],
     ["src/components/example.tsx", "@/games/play", true],
+    ["src/games/bridges/example.ts", "@/games/nanpure/puzzle/board", false],
+    ["src/games/bridges/example.ts", "@/games/bridges/puzzle/board", true],
+    ["src/games/bridges/example.ts", "@/games/play", true],
+    [
+      "src/app/game-integration/bridges/example.ts",
+      "@/games/nanpure/puzzle/board",
+      false,
+    ],
+    [
+      "src/app/game-integration/bridges/example.ts",
+      "@/games/bridges/puzzle/board",
+      true,
+    ],
+    [
+      "src/app/game-integration/bridges/example.ts",
+      "@/app/game-integration/nanpure/nanpure-catalog-entry",
+      false,
+    ],
+    [
+      "src/app/game-integration/bridges/example.ts",
+      "@/app/game-integration/bridges/bridges-catalog-entry",
+      true,
+    ],
+    [
+      "src/app/game-integration/bridges/example.ts",
+      "@/app/game-integration/playable-game",
+      true,
+    ],
     ["src/views/example.test.tsx", "@/features/records/storage", true],
     ["src/features/records/ui/example.ts", "@/lib/audio/sound-effects", true],
     [

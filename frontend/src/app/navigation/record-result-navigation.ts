@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { createRecordResultLocationState } from "@/app/navigation/record-result-location-state";
 import type { PlayRecord } from "@/features/records/play-record";
 import type { PlayRecordSaveOutcome } from "@/features/records/save-play-record";
+import { afterScreenTransition } from "@/lib/screen-transition";
 import { useNavigate } from "@/router";
 
 export function useRecordResultNavigation(
@@ -17,10 +18,13 @@ export function useRecordResultNavigation(
     if (!resultReached || !record || !recordOutcome) {
       return;
     }
-    navigate("/puzzles/:game/result/:recordId", {
-      params: { game: record.gameId, recordId: record.id },
-      replace: true,
-      state: createRecordResultLocationState(recordOutcome, record),
+    // クリア済みのプレイを開き直すと、プレイ画面へ入る動きの途中で結果が決まる。動きの途中の行き来は捨てられるので、終わるまで待つ。
+    return afterScreenTransition(() => {
+      navigate("/puzzles/:game/result/:recordId", {
+        params: { game: record.gameId, recordId: record.id },
+        replace: true,
+        state: createRecordResultLocationState(recordOutcome, record),
+      });
     });
   }, [navigate, record, recordOutcome, resultReached]);
 
