@@ -3,6 +3,7 @@ import {
   type GameSession,
   type GameSessionStatus,
   getSessionElapsedMs,
+  type SessionTiming,
 } from "@/games/session";
 
 export type GameProgress = "playing" | "clearing" | "result";
@@ -56,10 +57,7 @@ export function completePlayClearAnimation<
 const elapsedTimeTickMs = 1_000;
 
 export function useSessionElapsedMs(
-  session: Pick<
-    GameSession<unknown, unknown>,
-    "status" | "startedAt" | "clearedAt"
-  >,
+  session: SessionTiming & Pick<GameSession<unknown, unknown>, "status">,
 ): number {
   const [now, setNow] = useState(() => Date.now());
   const playing = session.status === "playing";

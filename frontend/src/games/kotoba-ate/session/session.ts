@@ -26,6 +26,7 @@ import {
   type GameSession,
   getClearedSessionElapsedMs,
   getSessionElapsedMs,
+  type SessionTiming,
 } from "@/games/session";
 
 export type KotobaAteSession = GameSession<KotobaAteProblem, KotobaAteState> & {
@@ -153,11 +154,14 @@ export function getKotobaAteSessionClock({
   startedAt,
   clearedAt,
   exhaustedAt,
-}: KotobaAteSession): Pick<
-  KotobaAteSession,
-  "status" | "startedAt" | "clearedAt"
-> {
-  return { status, startedAt, clearedAt: clearedAt ?? exhaustedAt };
+  pausedMs,
+}: KotobaAteSession): SessionTiming & Pick<KotobaAteSession, "status"> {
+  return {
+    status,
+    startedAt,
+    clearedAt: clearedAt ?? exhaustedAt,
+    pausedMs,
+  };
 }
 
 export function getKotobaAteSessionElapsedMs(

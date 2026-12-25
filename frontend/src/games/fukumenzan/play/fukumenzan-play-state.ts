@@ -9,6 +9,7 @@ import {
 import type { FukumenzanSession } from "@/games/fukumenzan/session/session";
 import type { GameProgress } from "@/games/play";
 import type { PlayStateCodec } from "@/games/play-state-persistence";
+import { isPausedMs } from "@/games/session";
 import { isNonNegativeInteger, isRecordObject } from "@/lib/type-guards";
 
 // 遊び方から戻っても選んだまま続けられるよう、選択を挑戦と一緒に保存する。
@@ -131,6 +132,7 @@ function readSession(
     status,
     startedAt,
     clearedAt,
+    pausedMs,
     undoCount,
     restartCount,
     placeCount,
@@ -143,6 +145,7 @@ function readSession(
     (status !== "playing" && status !== "cleared") ||
     typeof startedAt !== "number" ||
     (clearedAt !== null && typeof clearedAt !== "number") ||
+    !isPausedMs(pausedMs) ||
     !isNonNegativeInteger(undoCount) ||
     !isNonNegativeInteger(restartCount) ||
     !isNonNegativeInteger(placeCount) ||
@@ -157,6 +160,7 @@ function readSession(
     puzzleState,
     startedAt,
     clearedAt,
+    pausedMs,
     undoCount,
     restartCount,
     placeCount,

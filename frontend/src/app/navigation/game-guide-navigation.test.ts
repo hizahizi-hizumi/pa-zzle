@@ -2,6 +2,7 @@ import type { NavigateFunction } from "react-router";
 import {
   openGameGuide,
   readGameGuideDifficulty,
+  readGameGuidePlayProblemId,
   readGameGuideReturnTo,
 } from "@/app/navigation/game-guide-navigation";
 
@@ -32,6 +33,26 @@ describe("readGameGuideReturnTo", () => {
       const result = readGameGuideReturnTo({ returnTo }, gameId);
 
       expect(result).toBeNull();
+    },
+  );
+});
+
+describe("readGameGuidePlayProblemId", () => {
+  test.each([
+    ["プレイ", "/puzzles/nanpure/play/np-123456", "np-123456"],
+    [
+      "クエリの付いたプレイ",
+      "/puzzles/nanpure/play/np-123456?a=1",
+      "np-123456",
+    ],
+    ["ゲームホーム", "/puzzles/nanpure?level=3", null],
+    ["ほかのゲームのプレイ", "/puzzles/water-sort/play/ws-1", null],
+  ])(
+    "%sから開いたとき、途中のプレイの問題を見分けること",
+    (_, returnTo, expected) => {
+      const problemId = readGameGuidePlayProblemId({ returnTo }, "nanpure");
+
+      expect(problemId).toBe(expected);
     },
   );
 });

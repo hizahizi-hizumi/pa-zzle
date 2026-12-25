@@ -52,7 +52,10 @@ function createStoredValue(): StoredValue & {
 } {
   const state: FukumenzanPlayState = {
     ...initial,
-    session: placeFukumenzanSessionDigit(initial.session, 0, 9, 2000),
+    session: {
+      ...placeFukumenzanSessionDigit(initial.session, 0, 9, 2000),
+      pausedMs: 500,
+    },
     notesMode: true,
     selection: { kind: "letter", letter: 1 },
     operation: { id: 3, type: "placed" },
@@ -70,6 +73,7 @@ describe("fukumenzanPlayStateCodec", () => {
     expect(restored).toMatchObject({
       session: {
         placeCount: 1,
+        pausedMs: 500,
         puzzleState: { placedDigits: [9, null, null, null, null] },
       },
       notesMode: true,

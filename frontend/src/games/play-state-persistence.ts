@@ -5,8 +5,12 @@ import {
   type ProblemId,
   type ProblemIdentity,
 } from "@/games/problem-id";
-import type { GameSession } from "@/games/session";
-import { isRecordObject } from "@/lib/type-guards";
+import { type GameSession, isPausedMs } from "@/games/session";
+import {
+  isDocumentVisible,
+  subscribeDocumentVisibility,
+} from "@/lib/document-visibility";
+import { isFiniteNumber, isRecordObject } from "@/lib/type-guards";
 
 type PersistablePlayState = {
   session: GameSession<unknown, unknown>;
@@ -31,6 +35,8 @@ type PlayStateReading<State extends PersistablePlayState> = {
   createHistoryEntry: [HistoryEntry<State>] extends [never]
     ? null
     : (session: State["session"]) => HistoryEntry<State>;
+  /** 渡さなければクリアした時刻とする。 */
+  getClockEndedAt?: (session: State["session"]) => number | null;
 };
 
 const storagePrefix = "pa-zzle.active-play.v1.";
@@ -57,7 +63,29 @@ export function restorePlayState<State extends PersistablePlayState>(
     sessionsReplacingUnreadablePlay.add(initial.session);
     return initial;
   }
-  return restored;
+  const pausedMs = measureSavedPause(saved, Date.now());
+  const { getClockEndedAt = ({ clearedAt }) => clearedAt } = reading;
+  // 時計が止まった後に遊び方を開いても、決まった経過時間は変えない。
+  return pausedMs === 0 || getClockEndedAt(restored.session) !== null
+    ? restored
+    : {
+        ...restored,
+        session: {
+          ...restored.session,
+          pausedMs: (restored.session.pausedMs ?? 0) + pausedMs,
+        },
+      };
+}
+
+function measureSavedPause(
+  { pausedMs, pausedAt }: Record<string, unknown>,
+  now: number,
+): number {
+  return (
+    (isPausedMs(pausedMs) ? (pausedMs ?? 0) : 0) +
+    // 端末の時計が戻ると、止めていた時間が負になる。
+    (isFiniteNumber(pausedAt) ? Math.max(0, now - pausedAt) : 0)
+  );
 }
 
 function findSavedPlay(
@@ -91,6 +119,7 @@ function readPlayState<State extends PersistablePlayState>(
       typeof candidate.session.startedAt !== "number" ||
       !Number.isFinite(candidate.session.startedAt) ||
       candidate.session.startedAt <= 0 ||
+      !isPausedMs(candidate.session.pausedMs) ||
       !["playing", "cleared"].includes(String(candidate.session.status)) ||
       !["playing", "clearing", "result"].includes(String(candidate.progress)) ||
       // 問題集更新で異なる盤面になった場合は古い入力を復元しない。
@@ -151,6 +180,53 @@ export function savePlayState<State extends PersistablePlayState>(
       );
     }
   } catch {}
+}
+
+/** 戻り値を呼ぶまで、画面が見えている間だけ、保存した途中のプレイの時計を止める。 */
+export function pauseSavedPlay(
+  gameId: string,
+  problemId: ProblemId,
+): () => void {
+  function update(
+    change: (saved: Record<string, unknown>) => Record<string, unknown>,
+  ) {
+    const saved = findSavedPlay(gameId, problemId);
+    if (saved === null) return;
+    try {
+      window.sessionStorage.setItem(
+        `${storagePrefix}${gameId}`,
+        JSON.stringify(change(saved)),
+      );
+    } catch {}
+  }
+  function pause() {
+    // プレイ画面は前の画面の後始末より先に盤面を読むので、止めている間に読まれても止めた時間が分かる形で残す。
+    update((saved) => ({ pausedAt: Date.now(), ...saved }));
+  }
+  function resume() {
+    update(({ pausedAt, ...saved }) => ({
+      ...saved,
+      pausedMs: measureSavedPause({ ...saved, pausedAt }, Date.now()),
+    }));
+  }
+
+  function follow() {
+    if (isDocumentVisible()) pause();
+    else resume();
+  }
+
+  // 画面を離れるときは必ず消える。残っていれば、アプリが落ちていて、いつまで開いていたかが分からない。
+  update(({ pausedAt: _pausedAt, ...saved }) => saved);
+  follow();
+  const unsubscribeVisibility = subscribeDocumentVisibility(follow);
+  window.addEventListener("pagehide", resume);
+  window.addEventListener("pageshow", follow);
+  return () => {
+    unsubscribeVisibility();
+    window.removeEventListener("pagehide", resume);
+    window.removeEventListener("pageshow", follow);
+    resume();
+  };
 }
 
 export function hasSavedPlay(gameId: string, problemId: ProblemId): boolean {

@@ -1,7 +1,11 @@
 import { useLocation } from "react-router";
 import { findGameCatalogEntry } from "@/app/game-integration/game-catalog";
 import { findGameGuide } from "@/app/game-integration/game-guide";
-import { readGameGuideReturnTo } from "@/app/navigation/game-guide-navigation";
+import { usePlayClockPause } from "@/app/game-integration/use-play-clock-pause";
+import {
+  readGameGuidePlayProblemId,
+  readGameGuideReturnTo,
+} from "@/app/navigation/game-guide-navigation";
 import { useHowToPlayPresence } from "@/features/records/hooks/use-how-to-play-presence";
 import { useNavigate, useParams } from "@/router";
 import { NotFoundView } from "@/views/NotFoundView";
@@ -14,6 +18,7 @@ export function GameHowToView() {
   const location = useLocation();
   const returnTo = readGameGuideReturnTo(location.state, gameId);
   useHowToPlayPresence(gameId);
+  usePlayClockPause(gameId, readGameGuidePlayProblemId(location.state, gameId));
 
   if (!game || !guide) return <NotFoundView />;
   const homePath = game.homePath;

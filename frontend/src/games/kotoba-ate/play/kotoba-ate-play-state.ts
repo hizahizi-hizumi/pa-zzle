@@ -19,6 +19,7 @@ import { isKotobaAteWord } from "@/games/kotoba-ate/puzzle/word";
 import type { KotobaAteSession } from "@/games/kotoba-ate/session/session";
 import type { GameProgress } from "@/games/play";
 import type { PlayStateCodec } from "@/games/play-state-persistence";
+import { isPausedMs } from "@/games/session";
 import { isFiniteNumber, isRecordObject } from "@/lib/type-guards";
 
 export type KotobaAteRejectionReason = KotobaAteDraftRejection | "full";
@@ -127,14 +128,15 @@ function readSession(
     value.puzzleState,
     initial.problem.answer.length,
   );
-  const { status, startedAt, clearedAt, exhaustedAt } = value;
+  const { status, startedAt, clearedAt, exhaustedAt, pausedMs } = value;
   if (
     puzzleState === null ||
     JSON.stringify(value.problem) !== JSON.stringify(initial.problem) ||
     (status !== "playing" && status !== "cleared") ||
     !isFiniteNumber(startedAt) ||
     !isTimeOrNull(clearedAt) ||
-    !isTimeOrNull(exhaustedAt)
+    !isTimeOrNull(exhaustedAt) ||
+    !isPausedMs(pausedMs)
   ) {
     return null;
   }
@@ -145,6 +147,7 @@ function readSession(
     startedAt,
     clearedAt,
     exhaustedAt,
+    pausedMs,
   };
 }
 

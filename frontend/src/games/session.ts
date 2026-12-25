@@ -1,3 +1,5 @@
+import { isNonNegativeFiniteNumber } from "@/lib/type-guards";
+
 export type GameSessionStatus = "playing" | "cleared";
 
 export type GameSession<Problem, PuzzleState> = {
@@ -6,18 +8,27 @@ export type GameSession<Problem, PuzzleState> = {
   puzzleState: PuzzleState;
   startedAt: number;
   clearedAt: number | null;
+  /** 時計を止めていた時間の合計。一度も止めていなければ持たない。 */
+  pausedMs?: number;
 };
 
-type SessionTiming = Pick<
+export type SessionTiming = Pick<
   GameSession<unknown, unknown>,
-  "startedAt" | "clearedAt"
+  "startedAt" | "clearedAt" | "pausedMs"
 >;
+
+export function isPausedMs(value: unknown): value is number | undefined {
+  return value === undefined || isNonNegativeFiniteNumber(value);
+}
 
 export function getSessionElapsedMs(
   session: SessionTiming,
   now: number,
 ): number {
-  return Math.max(0, (session.clearedAt ?? now) - session.startedAt);
+  return Math.max(
+    0,
+    (session.clearedAt ?? now) - session.startedAt - (session.pausedMs ?? 0),
+  );
 }
 
 export function getClearedSessionElapsedMs(
