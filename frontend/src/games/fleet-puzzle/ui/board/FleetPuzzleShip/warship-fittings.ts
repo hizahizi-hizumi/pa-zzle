@@ -1,4 +1,4 @@
-type WarshipFittings = {
+export type WarshipFittings = {
   /** 甲板の板の継ぎ目。 */
   deckSeams: readonly number[];
   /** 端の砲塔のほかの主砲。 */
@@ -24,10 +24,8 @@ const INNER_TURRET_SCALE = 0.92;
  * 船の長さごとの、甲板の上の物。位置は左端のマスの中心から、マス幅を 1 として測る。
  * 長い船ほど主砲・煙突・副砲を増やし、長さを数えなくても別の艦に見えるようにする。
  */
-export const warshipFittings: Readonly<
-  Partial<Record<number, WarshipFittings>>
-> = {
-  1: {
+const fittingsByLength = [
+  {
     deckSeams: [],
     turrets: [{ position: -0.045, facing: "bow", scale: 0.62 }],
     deckhouse: { from: 0.07, to: 0.29, halfWidth: 0.1 },
@@ -35,7 +33,7 @@ export const warshipFittings: Readonly<
     bridge: { position: 0.145, scale: 0.6 },
     funnels: [],
   },
-  2: {
+  {
     deckSeams: [],
     turrets: [],
     deckhouse: { from: 0.4, to: 0.62, halfWidth: DECKHOUSE_HALF_WIDTH },
@@ -43,7 +41,7 @@ export const warshipFittings: Readonly<
     bridge: { position: 0.5, scale: 0.72 },
     funnels: [],
   },
-  3: {
+  {
     deckSeams: [0.5, 1.5],
     turrets: [],
     deckhouse: { from: 0.55, to: 1.45, halfWidth: DECKHOUSE_HALF_WIDTH },
@@ -51,7 +49,7 @@ export const warshipFittings: Readonly<
     bridge: { position: 0.72, scale: 1 },
     funnels: [1.18],
   },
-  4: {
+  {
     deckSeams: [0.5, 2.5],
     turrets: [{ position: 0.72, facing: "bow", scale: INNER_TURRET_SCALE }],
     deckhouse: { from: 1, to: 2.36, halfWidth: DECKHOUSE_HALF_WIDTH },
@@ -59,7 +57,7 @@ export const warshipFittings: Readonly<
     bridge: { position: 1.18, scale: 1 },
     funnels: [1.66, 2.03],
   },
-  5: {
+  {
     deckSeams: [0.5, 3.5],
     turrets: [
       { position: 0.72, facing: "bow", scale: INNER_TURRET_SCALE },
@@ -71,4 +69,9 @@ export const warshipFittings: Readonly<
     funnels: [1.72, 2.17],
     aftTower: 2.62,
   },
-};
+] as const satisfies readonly WarshipFittings[];
+
+/** 決まりより長く置いた船には、いちばん長い艦の物を載せる。 */
+export function getWarshipFittings(length: number): WarshipFittings {
+  return fittingsByLength[length - 1] ?? fittingsByLength[4];
+}

@@ -5,18 +5,19 @@ import {
   parseFleetPuzzleBoard,
 } from "@/games/fleet-puzzle/puzzle/board";
 import {
+  _private,
   countFleetPuzzleFleet,
   findFleetPuzzleRuleViolations,
   getFleetPuzzleClueState,
   isFleetPuzzleSolved,
-  listFleetPuzzleDecidedShips,
-  readFleetPuzzleImpliedWater,
 } from "@/games/fleet-puzzle/puzzle/rules";
 import {
   createProblemSeededRandom,
   type ProblemRandom,
   pickProblemValue,
 } from "@/games/problem-seed";
+
+const { readFleetPuzzleImpliedWater } = _private;
 
 const markByNotation = { "#": "ship", "~": "water", ".": null } as const;
 
@@ -212,80 +213,44 @@ describe("readFleetPuzzleImpliedWater", () => {
 
 describe("countFleetPuzzleFleet", () => {
   const cases = [
-    ["海で両端が決まった船", ["##~.", "~~~.", "#~..", "~..."], [1, 1]],
+    ["海で両端が決まった船", ["##~.", "~~~.", "#~..", "~..."], [1, 1], [1, 1]],
     [
       "海を塗らなくても、数字の合った行と列で端が決まった船",
       ["....", "....", "....", "#..."],
       [0, 1],
+      [0, 1],
     ],
-    ["端が決まらない船", ["....", "....", "....", ".#.."], [0, 0]],
+    ["端が決まらない船", ["....", "....", "....", ".#.."], [0, 0], [0, 1]],
     [
       "両端が決まっていても、くっついている船",
       ["##~.", "~~#~", "..~.", "...."],
+      [0, 0],
       [0, 0],
     ],
   ] as const;
   const matchedBoard = { ...board, columnClues: [1, 2, 0, 1] };
 
   test.each(cases)(
-    "%s を、長い順の長さごとに数えること",
-    (_, rows, expected) => {
+    "%s を、両端の決まった船と見えている船に分けて、長い順の長さごとに数えること",
+    (_, rows, completeCounts, shownCounts) => {
       const result = countFleetPuzzleFleet(matchedBoard, parseMarks(rows));
 
       expect(result).toEqual([
-        { length: 2, requiredCount: 1, foundCount: expected[0] },
-        { length: 1, requiredCount: 2, foundCount: expected[1] },
+        {
+          length: 2,
+          requiredCount: 1,
+          completeCount: completeCounts[0],
+          shownCount: shownCounts[0],
+        },
+        {
+          length: 1,
+          requiredCount: 2,
+          completeCount: completeCounts[1],
+          shownCount: shownCounts[1],
+        },
       ]);
     },
   );
-});
-
-describe("listFleetPuzzleDecidedShips", () => {
-  const board = parseFleetPuzzleBoard(
-    "5x5|33222221111|44444|44444|.........................",
-  );
-  const blankRow = ".....";
-  const cases = [
-    [
-      "端が決まった船を、決まっていない船を除いて返す",
-      ["##~..", blankRow, "##...", blankRow, blankRow],
-      [[0, 1]],
-    ],
-    [
-      "ほかの船とくっついた船は返さない",
-      ["##~..", "..#..", blankRow, blankRow, blankRow],
-      [],
-    ],
-    [
-      "一覧にある長さより長い船は返さない",
-      ["####~", blankRow, blankRow, blankRow, blankRow],
-      [],
-    ],
-  ] as const;
-
-  test.each(cases)("%s こと", (_, rows, expected) => {
-    const ships = listFleetPuzzleDecidedShips(board, parseMarks(rows));
-
-    expect(ships).toEqual(expected);
-  });
-
-  const violatingCases = [
-    [
-      "数字より多い行を通る船",
-      "3x3|21|120|111|.........",
-      ["##.", "...", "..."],
-    ],
-    ["一覧より多い船", "3x3|21|201|210|.........", ["#.#", "...", "..."]],
-  ] as const;
-
-  test.each(violatingCases)("%s は返さないこと", (_, encodedBoard, rows) => {
-    const ships = listFleetPuzzleDecidedShips(
-      parseFleetPuzzleBoard(encodedBoard),
-      parseMarks(rows),
-    );
-
-    expect(ships).toEqual([]);
-  });
 });
 
 describe("isFleetPuzzleSolved", () => {
@@ -499,7 +464,7 @@ describe("性質", () => {
         ({ length }) =>
           countLength(found, length) > countLength(fleetShips, length),
       ),
-      foundCounts: [...new Set(fleet)].map((length) =>
+      completeCounts: [...new Set(fleet)].map((length) =>
         countLength(found, length),
       ),
     };
@@ -535,7 +500,7 @@ describe("性質", () => {
     })),
   );
 
-  test("途中の盤面の違反と見つけた船が、置き方を総当たりする素朴な判定と一致すること", () => {
+  test("途中の盤面の違反と両端の決まった船の数が、置き方を総当たりする素朴な判定と一致すること", () => {
     const result = partialSamples.map(({ target, marks }) => {
       const violations = findFleetPuzzleRuleViolations(target, marks);
       return {
@@ -547,8 +512,8 @@ describe("性質", () => {
           (a, b) => a - b,
         ),
         surplusShips: violations.surplusShips,
-        foundCounts: countFleetPuzzleFleet(target, marks).map(
-          ({ foundCount }) => foundCount,
+        completeCounts: countFleetPuzzleFleet(target, marks).map(
+          ({ completeCount }) => completeCount,
         ),
       };
     });

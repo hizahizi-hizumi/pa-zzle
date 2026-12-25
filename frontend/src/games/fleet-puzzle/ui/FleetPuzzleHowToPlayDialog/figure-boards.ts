@@ -105,13 +105,14 @@ export const clueExamples = [
   },
 ] as const satisfies readonly FleetPuzzleHowToPlayExample[];
 
+/** 数字を見せない例なので、多すぎる船の両端が決まっていることが分かるよう、船のまわりを海にしておく。 */
 export const fleetExamples = [
   {
-    rows: ["##.", "...", "..#"],
+    rows: ["##~", "~~~", "~~#"],
     fleet: [2, 1],
     move: { type: "press", cellIndices: [2] },
   },
-  { rows: ["##.", "...", "#.#"], fleet: [2, 1] },
+  { rows: ["##~", "~~~", "#~#"], fleet: [2, 1] },
 ] as const satisfies readonly FleetPuzzleHowToPlayExample[];
 
 export const straightExamples = [
@@ -154,21 +155,9 @@ export const givenExamples = {
   single: { rows: ["...", ".O.", "..."], fleet: ampleFleet },
 } as const satisfies Record<string, FleetPuzzleHowToPlayExample>;
 
-export const formingExample: FleetPuzzleHowToPlayExample = {
-  rows: ["#..", "...", "..."],
-  clueRows: ["##.", "...", "..."],
-  fleet: ampleFleet,
-  clueBandShown: true,
-  move: { type: "press", cellIndices: [1] },
-};
-
-/** 数字に届いて船の形が決まらないよう、数字を大きくしておく。 */
-const openClueRows = ["###", "###", "###"] as const;
-
 /** 船と海を選んで置く例にも使う。 */
 export const blankBoard = {
   rows: ["...", "...", "..."],
-  clueRows: openClueRows,
   fleet: ampleFleet,
 } as const satisfies FleetPuzzleHowToPlayBoard;
 
@@ -221,13 +210,11 @@ export const extendExamples = {
 export const eraseExamples = {
   ship: {
     rows: ["...", "###", "..."],
-    clueRows: openClueRows,
     fleet: ampleFleet,
     move: { type: "trace", cellIndices: [3, 4, 5] },
   },
   water: {
     rows: ["...", "~~~", "..."],
-    clueRows: openClueRows,
     fleet: ampleFleet,
     move: { type: "trace", cellIndices: [3, 4, 5] },
     selectedMark: "water",

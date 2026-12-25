@@ -45,7 +45,7 @@ describe("FleetPuzzleHowToPlayDialog", () => {
     expect(goals).toHaveLength(1);
   });
 
-  test("ルールのタブで、数字・一覧・まっすぐ・離れ方・見えている形・形の決まり方の順に言うこと", () => {
+  test("ルールのタブで、数字・一覧・まっすぐ・離れ方・見えている形の順に言うこと", () => {
     const panel = within(getDialog()).getByRole("tabpanel", { name: "ルール" });
 
     const rules = listHeadings(panel, 3);
@@ -56,7 +56,6 @@ describe("FleetPuzzleHowToPlayDialog", () => {
       "船のマスは縦か横にまっすぐ並んでいます。",
       "船どうしは縦にも横にも斜めにも離れています。",
       "最初から見えている船の形でどちらへ続くかが分かります。四角は船の途中で縦か横の両側へ続きます。",
-      "置いた船は両端の先にもう船が続かなくなると船の形に変わります。",
     ]);
   });
 

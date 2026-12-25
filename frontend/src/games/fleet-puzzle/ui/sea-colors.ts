@@ -14,12 +14,11 @@ const seaColors = {
   funnel: "#26353c",
   gun: "#3d505a",
   "gun-hatch": "#647983",
-  "misty-hull": "#b9d3da",
   ink: "#17323d",
   "settled-ink": "#7f939b",
   "fillable-ink": "#1f667c",
   "fillable-ground": "#cfe2e7",
-  "found-ship": "#c3d2d7",
+  "marked-ship": "#c3d2d7",
   alert: "#cf3d25",
   "alert-ink": "#ffffff",
 } as const;

@@ -4,7 +4,6 @@
  * 素材は、朝霧の静かな水面と、そこに浮かぶ、木の甲板を張った軍艦。撃つ音や爆発の音は使わない。船を置く音は、船体が水に落ち着く低く丸い音にする。
  * 海を付ける音は水面に触れる軽い滴、空白に戻す音は霧の中へ引いていくこもった水にする。
  * 数字の合っていない行・列を押した音は、船べりを軽く叩いた木の音にする。最初から見えているマスを押した音は、動かない物に触れた短く詰まった音にする。
- * 船が1隻だと決まった音は、艦が水に浮いて落ち着く音（木の甲板を軽く打つ響きと、船べりを離れる泡、低い揺り戻し）。1本を高さを変えて鳴らす。
  * クリアは、船が波に持ち上がる木琴のような音（1本を高さを変えて鳴らす）と、朝日が海を渡るやわらかい和音。
  *
  * 録音は使わず、Chromium の OfflineAudioContext で、種を固定した雑音と減衰する正弦波を重ねて描く。ffmpeg（6.1）と、
@@ -215,62 +214,6 @@ const recipes: readonly Recipe[] = [
         attackMs: 2,
         decayMs: 9,
         gain: 0.4,
-      },
-    ],
-  },
-  {
-    name: "ship-decided",
-    durationMs: 260,
-    loudnessDbfs: -37.4,
-    layers: [
-      {
-        kind: "noise",
-        seed: 71,
-        atMs: 0,
-        decayMs: 4,
-        gain: 0.34,
-        filters: [{ type: "lowpass", frequencyHz: 900, q: 0.7 }],
-      },
-      {
-        kind: "tone",
-        frequencyHz: 392,
-        atMs: 0,
-        attackMs: 4,
-        decayMs: 52,
-        gain: 0.4,
-      },
-      {
-        kind: "tone",
-        frequencyHz: 196,
-        atMs: 0,
-        attackMs: 5,
-        decayMs: 42,
-        gain: 0.24,
-      },
-      {
-        kind: "tone",
-        frequencyHz: 1568,
-        atMs: 0,
-        attackMs: 2,
-        decayMs: 11,
-        gain: 0.06,
-      },
-      {
-        kind: "tone",
-        frequencyHz: 523.25,
-        glide: { toFrequencyHz: 783.99, durationMs: 34 },
-        atMs: 64,
-        attackMs: 5,
-        decayMs: 14,
-        gain: 0.1,
-      },
-      {
-        kind: "tone",
-        frequencyHz: 196,
-        atMs: 96,
-        attackMs: 22,
-        decayMs: 34,
-        gain: 0.14,
       },
     ],
   },

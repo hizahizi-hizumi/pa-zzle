@@ -6,10 +6,14 @@ import {
   getFleetPuzzleNeighborCell,
 } from "@/games/fleet-puzzle/puzzle/board";
 
-/**
- * 船のマスの形。`undecided` は、隣の空白が船か海かで形が変わるか、船どうしがくっついていて1隻の形にならないもの。
- */
-export type FleetPuzzleReadShape = FleetPuzzleShipShape | "undecided";
+/** 船のマスの形。`bent` は、途中で曲がった船のマス。 */
+export type FleetPuzzleReadShape = FleetPuzzleShipShape | "bent";
+
+export type FleetPuzzleShipCell = {
+  shape: FleetPuzzleReadShape;
+  /** 同じ船のマスが隣り合う向き。 */
+  connectedSides: readonly FleetPuzzleDirection[];
+};
 
 /**
  * `complete` は、両端（1マスの船は四方）が海か盤の外と決まり、もう伸びない船。見えている形で船が続かないと分かる向きも、決まったとみなす。
@@ -20,7 +24,7 @@ export type FleetPuzzleShip = {
   complete: boolean;
 };
 
-export const fleetPuzzleDirections = [
+const fleetPuzzleDirections = [
   "left",
   "right",
   "up",
@@ -36,6 +40,28 @@ const shapeByShipSides = {
   "left right": "middle",
   "up down": "middle",
 } as const satisfies Record<string, FleetPuzzleShipShape>;
+
+const oppositeDirections = {
+  left: "right",
+  right: "left",
+  up: "down",
+  down: "up",
+} as const satisfies Record<FleetPuzzleDirection, FleetPuzzleDirection>;
+
+export function isHorizontalFleetPuzzleDirection(
+  direction: FleetPuzzleDirection,
+): boolean {
+  return direction === "left" || direction === "right";
+}
+
+/** 船のマスが隣り合う向きから決まる形。縦と横の両方へ続くときは `null`。 */
+function getStraightShape(
+  shipSides: readonly FleetPuzzleDirection[],
+): FleetPuzzleShipShape | null {
+  const shapes: Readonly<Record<string, FleetPuzzleShipShape>> =
+    shapeByShipSides;
+  return shapes[shipSides.join(" ")] ?? null;
+}
 
 /** 見えている形から、船が続かないと分かる向き。途中のマスは、縦か横か分からないので含めない。 */
 const closedSidesByShape = {
@@ -84,11 +110,12 @@ function readSide(
   return closed ? "closed" : "open";
 }
 
-function readShapeFromSides(
+/** まわりのマスだけから決まる形。まだ伸びるかもしれないマスと、船が曲がるマスは `null`。 */
+function readDecidedShape(
   board: FleetPuzzleBoard,
   marks: FleetPuzzleMarks,
   cellIndex: number,
-): FleetPuzzleReadShape {
+): FleetPuzzleShipShape | null {
   const sides = fleetPuzzleDirections.map((direction) => ({
     direction,
     state: readSide(board, marks, cellIndex, direction),
@@ -96,39 +123,118 @@ function readShapeFromSides(
   const shipSides = sides
     .filter(({ state }) => state === "ship")
     .map(({ direction }) => direction);
-  const shape = (
-    shapeByShipSides as Readonly<Record<string, FleetPuzzleShipShape>>
-  )[shipSides.join(" ")];
-  if (shape === undefined) {
-    return "undecided";
+  const shape = getStraightShape(shipSides);
+  if (shape === null) {
+    return null;
   }
 
-  const horizontal = shipSides.some(
-    (direction) => direction === "left" || direction === "right",
-  );
+  const horizontal = shipSides.some(isHorizontalFleetPuzzleDirection);
   const canExtend = sides.some(function canExtendTo({ direction, state }) {
     const alongShip =
       shipSides.length === 0 ||
-      horizontal === (direction === "left" || direction === "right");
+      horizontal === isHorizontalFleetPuzzleDirection(direction);
     return alongShip && state === "open";
   });
-  return canExtend ? "undecided" : shape;
+  return canExtend ? null : shape;
 }
 
-/** 見えているマスはその形を、置いた船のマスはまわりから読んだ形を返す。船でないマスは `null`。 */
-export function readFleetPuzzleShipShapes(
+/** 見えている形で船が続かないと分かる向きの隣は、別の船なので含めない。 */
+function listConnectedSides(
   board: FleetPuzzleBoard,
   marks: FleetPuzzleMarks,
-): (FleetPuzzleReadShape | null)[] {
-  return marks.map(function readShape(mark, cellIndex) {
-    if (mark !== "ship") {
-      return null;
-    }
+  cellIndex: number,
+): FleetPuzzleDirection[] {
+  const closedSides = listClosedSides(board, cellIndex);
+  return fleetPuzzleDirections.filter(function isConnected(direction) {
+    const neighbor = getFleetPuzzleNeighborCell(
+      board.size,
+      cellIndex,
+      direction,
+    );
     return (
-      getGivenShape(board, cellIndex) ??
-      readShapeFromSides(board, marks, cellIndex)
+      neighbor !== null &&
+      marks[neighbor] === "ship" &&
+      !closedSides.includes(direction) &&
+      !listClosedSides(board, neighbor).includes(oppositeDirections[direction])
     );
   });
+}
+
+/**
+ * 船のマスごとの形を、続いて置いてある船のマスだけから読む。船でないマスは `null`。
+ * 見えているマスは、いつも見えている形のままにする。
+ */
+export function readFleetPuzzleShipCells(
+  board: FleetPuzzleBoard,
+  marks: FleetPuzzleMarks,
+): (FleetPuzzleShipCell | null)[] {
+  const connections = marks.map((mark, cellIndex) =>
+    mark === "ship"
+      ? { connectedSides: listConnectedSides(board, marks, cellIndex) }
+      : null,
+  );
+  const bentCells = new Set(
+    listFleetPuzzleShipGroups(board.size, connections)
+      .filter((group) => !isStraight(board.size, group))
+      .flat(),
+  );
+  return connections.map(function readShipCell(connection, cellIndex) {
+    if (connection === null) {
+      return null;
+    }
+    const { connectedSides } = connection;
+    const placedShape = bentCells.has(cellIndex)
+      ? null
+      : getStraightShape(connectedSides);
+    return {
+      shape: getGivenShape(board, cellIndex) ?? placedShape ?? "bent",
+      connectedSides,
+    };
+  });
+}
+
+/** 同じ船のマスを、左上から見つかる順に、1隻ずつのまとまりにする。船でないマスは `null` とする。 */
+export function listFleetPuzzleShipGroups(
+  size: number,
+  shipCells: readonly (Pick<FleetPuzzleShipCell, "connectedSides"> | null)[],
+): number[][] {
+  const grouped = new Set<number>();
+  return shipCells.flatMap(function collectGroup(shipCell, startIndex) {
+    if (shipCell === null || grouped.has(startIndex)) {
+      return [];
+    }
+    const group = new Set([startIndex]);
+    // 走査の途中で足したマスも、続けて走査される。
+    for (const cellIndex of group) {
+      for (const direction of shipCells[cellIndex]?.connectedSides ?? []) {
+        const neighbor = getFleetPuzzleNeighborCell(size, cellIndex, direction);
+        if (neighbor !== null) {
+          group.add(neighbor);
+        }
+      }
+      grouped.add(cellIndex);
+    }
+    return [[...group].sort((left, right) => left - right)];
+  });
+}
+
+const wholeShipEnds: readonly string[] = [
+  "single single",
+  "left right",
+  "top bottom",
+];
+
+/**
+ * 両端のそろった、まっすぐな1隻か。曲がった船と、見えているマスで切れていて先へ続く船は含めない。
+ * `shapes` は、左上から並べた1隻のマスの形。
+ */
+export function isWholeFleetPuzzleShip(
+  shapes: readonly (FleetPuzzleReadShape | undefined)[],
+): boolean {
+  return (
+    wholeShipEnds.includes(`${shapes[0]} ${shapes.at(-1)}`) &&
+    !shapes.includes("bent")
+  );
 }
 
 /** 見えている形では船が続かない向きにある、隣の船のマス。別の船が触れていることになる。 */
@@ -194,11 +300,9 @@ export function listFleetPuzzleShips(
     }
 
     const complete = cellIndices.every(function isDecidedCell(cellIndex) {
-      const shape = readShapeFromSides(board, marks, cellIndex);
+      const shape = readDecidedShape(board, marks, cellIndex);
       const givenShape = getGivenShape(board, cellIndex);
-      return (
-        shape !== "undecided" && (givenShape === null || givenShape === shape)
-      );
+      return shape !== null && (givenShape === null || givenShape === shape);
     });
     ships.push({ cellIndices, complete });
   });

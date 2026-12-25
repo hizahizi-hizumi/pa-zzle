@@ -13,7 +13,7 @@ type FleetPuzzleShipPieceShapeProps = {
   layer: "hull" | "deck";
 };
 
-const LUMP_CORNER_RADIUS = 0.12;
+const BENT_CORNER_RADIUS = { hull: 0.12, deck: 0.06 } as const;
 
 /** 船体か甲板の1マス分。色は包む要素が決める。 */
 export function FleetPuzzleShipPieceShape({
@@ -51,15 +51,15 @@ export function FleetPuzzleShipPieceShape({
           transform={`rotate(${piece.rotation})`}
         />
       );
-    case "lump":
+    case "bent":
       return (
         <>
           <rect
-            x={-HULL_HALF_WIDTH}
-            y={-HULL_HALF_WIDTH}
-            width={HULL_HALF_WIDTH * 2}
-            height={HULL_HALF_WIDTH * 2}
-            rx={LUMP_CORNER_RADIUS}
+            x={-halfWidth}
+            y={-halfWidth}
+            width={halfWidth * 2}
+            height={halfWidth * 2}
+            rx={BENT_CORNER_RADIUS[layer]}
           />
           {piece.armRotations.map((rotation) => (
             <rect

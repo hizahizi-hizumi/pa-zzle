@@ -7,8 +7,6 @@ import {
   createFleetPuzzleStrokeOperation,
   type FleetPuzzleOperation,
 } from "@/games/fleet-puzzle/play/operation";
-import type { FleetPuzzleShipDecision } from "@/games/fleet-puzzle/play/ship-decision";
-import { useShipDecision } from "@/games/fleet-puzzle/play/use-ship-decision";
 import type {
   FleetPuzzleBoard,
   FleetPuzzleLine,
@@ -34,7 +32,6 @@ export type FleetPuzzleTouchableExample = {
   /** 指を離す前の操作も塗った盤面。 */
   shownMarks: FleetPuzzleMarks;
   operation: FleetPuzzleOperation | null;
-  shipDecision: FleetPuzzleShipDecision | null;
   traceStroke: (stroke: FleetPuzzleStroke) => void;
   endStroke: (stroke: FleetPuzzleStroke) => void;
   cancelStroke: () => void;
@@ -56,14 +53,7 @@ export function useTouchableExample(
   const shownMarks =
     stroke === null ? marks : previewFleetPuzzleStroke(board, marks, stroke);
 
-  const shipDecision = useShipDecision({
-    board,
-    committedMarks: marks,
-    operation,
-    playing: true,
-    round: 0,
-  });
-  useFleetPuzzleSoundEffects(operation, shipDecision, "playing", 0);
+  useFleetPuzzleSoundEffects(operation, "playing", 0);
 
   function getNextOperationId(): number {
     operationIdRef.current += 1;
@@ -88,7 +78,6 @@ export function useTouchableExample(
     marks,
     shownMarks,
     operation,
-    shipDecision,
     traceStroke(nextStroke) {
       setStroke(nextStroke);
       notify(

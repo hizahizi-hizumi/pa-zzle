@@ -425,13 +425,6 @@ describe("useFleetPuzzlePlay", () => {
       press(result, lastSolvingCell);
     });
 
-    test("クリアした手で決まった船を知らせないこと", () => {
-      const { progress, shipDecision } = result.current;
-
-      expect(progress).toBe("clearing");
-      expect(shipDecision).toBeNull();
-    });
-
     test("盤面の操作を受け付けないこと", () => {
       press(result, 6);
       const { marks } = result.current;
@@ -453,96 +446,6 @@ describe("useFleetPuzzlePlay", () => {
       expect(progress).toBe("playing");
       expect(marks).toEqual(freshSession.puzzleState);
       expect(problemIdentity).toEqual(initial.identity);
-    });
-  });
-
-  describe("置くと船が決まるマスを押す場合", () => {
-    let result: HookResult;
-
-    beforeEach(() => {
-      result = renderPlay(freshSession);
-    });
-
-    test("指を離したときに、置いた知らせとは別に、決まった船を知らせること", () => {
-      act(() => result.current.traceStroke(createFleetPuzzlePress(21, "ship")));
-      const pressing = result.current.shipDecision;
-      act(() => result.current.endStroke());
-      const { shipDecision } = result.current;
-
-      expect(pressing).toBeNull();
-      expect(shipDecision).toMatchObject({
-        ships: [[20, 21]],
-        operationId: null,
-      });
-    });
-  });
-
-  describe("左どなりを海にすると決まる船がある場合", () => {
-    const leftCell = 0;
-    let result: HookResult;
-
-    beforeEach(() => {
-      result = renderPlay(
-        paintFleetPuzzleSessionStroke(freshSession, drag([1, 2, 3]), 2_000),
-      );
-    });
-
-    test("離れた所の船を、指を離したときに知らせること", () => {
-      act(() =>
-        result.current.traceStroke(createFleetPuzzlePress(leftCell, "water")),
-      );
-      const pressing = result.current.shipDecision;
-      act(() => result.current.endStroke());
-      const { shipDecision } = result.current;
-
-      expect(pressing).toBeNull();
-      expect(shipDecision?.ships).toEqual([[1, 2, 3]]);
-    });
-
-    test("キーボードのように、置くのと決めるのが同時なら、海を付けた操作と結び付けて知らせること", () => {
-      press(result, leftCell, "water");
-      const { shipDecision, operation } = result.current;
-
-      expect(operation?.type).toBe("water-placed");
-      expect(shipDecision?.operationId).toBe(operation?.id);
-    });
-
-    test.each([
-      ["待った", "undo"],
-      ["盤面を戻す", "restart"],
-      ["リセット", "replay"],
-    ] as const)("「%s」で、船が決まった知らせを消すこと", (_, action) => {
-      press(result, leftCell, "water");
-      const announced = result.current.shipDecision;
-      act(() => result.current[action]());
-      const { shipDecision } = result.current;
-
-      expect(announced).not.toBeNull();
-      expect(shipDecision).toBeNull();
-    });
-  });
-
-  describe("両端が決まっている所へなぞる場合", () => {
-    let result: HookResult;
-
-    beforeEach(() => {
-      result = renderPlay(
-        paintFleetPuzzleSessionStroke(
-          freshSession,
-          createFleetPuzzlePress(0, "water"),
-          2_000,
-        ),
-      );
-    });
-
-    test("指を離すまで、決まった船を知らせないこと", () => {
-      act(() => result.current.traceStroke(drag([3, 2, 1])));
-      const tracing = result.current.shipDecision;
-      act(() => result.current.endStroke());
-      const { shipDecision } = result.current;
-
-      expect(tracing).toBeNull();
-      expect(shipDecision?.ships).toEqual([[1, 2, 3]]);
     });
   });
 

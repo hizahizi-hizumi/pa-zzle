@@ -3,7 +3,6 @@ import { UndoButton } from "@/components/UndoButton";
 import type { FleetPuzzleDifficulty } from "@/games/fleet-puzzle/difficulty";
 import { FLEET_PUZZLE_DISPLAY_NAME } from "@/games/fleet-puzzle/display-name";
 import type { FleetPuzzleOperation } from "@/games/fleet-puzzle/play/operation";
-import type { FleetPuzzleShipDecision } from "@/games/fleet-puzzle/play/ship-decision";
 import type { FleetPuzzleResult } from "@/games/fleet-puzzle/play/use-fleet-puzzle-play";
 import {
   type FleetPuzzleBoard as FleetPuzzleBoardState,
@@ -41,7 +40,6 @@ type FleetPuzzlePlayProps = GamePlayScreenProps<
     committedMarks: FleetPuzzleMarks;
     selectedMark: FleetPuzzlePlacedMark;
     operation: FleetPuzzleOperation | null;
-    shipDecision: FleetPuzzleShipDecision | null;
     retractedShipCount: number;
     boardRevision: string;
     onSelectMark: (mark: FleetPuzzlePlacedMark) => void;
@@ -62,7 +60,6 @@ export function FleetPuzzlePlay({
   committedMarks,
   selectedMark,
   operation,
-  shipDecision,
   retractedShipCount,
   canUndo,
   boardRevision,
@@ -91,7 +88,7 @@ export function FleetPuzzlePlay({
     ? createFleetPuzzleCompletion({ size: board.size, marks, operation })
     : null;
   const clearStepCount = getClearStepCount(board.fleet.length);
-  useFleetPuzzleSoundEffects(operation, shipDecision, progress, clearStepCount);
+  useFleetPuzzleSoundEffects(operation, progress, clearStepCount);
 
   return (
     <GamePlayFrame
@@ -138,7 +135,6 @@ export function FleetPuzzlePlay({
             <FleetPuzzleBoard
               view={view}
               operation={operation}
-              shipDecision={shipDecision}
               completion={completion}
               selectedMark={selectedMark}
               boardRevision={boardRevision}
@@ -152,7 +148,7 @@ export function FleetPuzzlePlay({
         </div>
       </main>
       <footer className="flex h-34 shrink-0 flex-col items-center justify-between px-4 pb-2">
-        <FleetPuzzleFleetList fleet={view.fleet} shipDecision={shipDecision} />
+        <FleetPuzzleFleetList fleet={view.fleet} />
         <div className="grid h-14 w-full grid-cols-[1fr_auto_1fr] items-center gap-4">
           <div className="flex justify-end">
             <FleetPuzzleMarkToggle

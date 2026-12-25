@@ -12,12 +12,7 @@ const singleShipView: Pick<FleetPuzzleBoardView, "size" | "cells"> = {
     {
       given: null,
       mark: "ship",
-      ship: {
-        shape: "single",
-        connectedSides: [],
-        found: true,
-        violation: null,
-      },
+      ship: { shape: "single", connectedSides: [], violation: null },
     },
   ],
 };

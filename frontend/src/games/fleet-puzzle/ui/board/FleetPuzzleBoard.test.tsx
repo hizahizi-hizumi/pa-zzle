@@ -1,7 +1,6 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 
 import type { FleetPuzzleOperation } from "@/games/fleet-puzzle/play/operation";
-import type { FleetPuzzleShipDecision } from "@/games/fleet-puzzle/play/ship-decision";
 import {
   createInitialFleetPuzzleMarks,
   type FleetPuzzleMarks,
@@ -44,13 +43,11 @@ describe("FleetPuzzleBoard", () => {
     {
       interactionDisabled = false,
       operation = null,
-      shipDecision = null,
       selectedMark = "ship",
       boardRevision,
     }: {
       interactionDisabled?: boolean;
       operation?: FleetPuzzleOperation | null;
-      shipDecision?: FleetPuzzleShipDecision | null;
       selectedMark?: FleetPuzzlePlacedMark;
       boardRevision?: string;
     } = {},
@@ -59,7 +56,6 @@ describe("FleetPuzzleBoard", () => {
       <FleetPuzzleBoard
         view={createFleetPuzzleBoardView(board, marks)}
         operation={operation}
-        shipDecision={shipDecision}
         selectedMark={selectedMark}
         boardRevision={boardRevision}
         interactionDisabled={interactionDisabled}
@@ -320,71 +316,6 @@ describe("FleetPuzzleBoard", () => {
         cellIndices: [3, 4, 5],
         mark: "ship",
         firstNeighborIndex: 4,
-      });
-    });
-  });
-
-  describe("船が決まった場合", () => {
-    // 1行目の左端は最初から見えている。2マス目に船を置いて決まった船。
-    const decidedMarks = initialMarks.with(1, "ship").with(2, "water");
-    const shipDecision: FleetPuzzleShipDecision = {
-      id: 0,
-      ships: [[0, 1]],
-      operationId: null,
-    };
-    let animated: (string | null)[];
-
-    function renderDecision(reduced: boolean) {
-      animated = [];
-      vi.stubGlobal(
-        "matchMedia",
-        vi.fn(() => ({ matches: reduced })),
-      );
-      Element.prototype.animate = function animate() {
-        animated.push(this.getAttribute("data-motion"));
-        return {} as Animation;
-      };
-      const { rerender } = renderBoard(decidedMarks);
-      rerender(createBoardElement(decidedMarks, { shipDecision }));
-      return rerender;
-    }
-
-    describe("動きを減らさない設定の場合", () => {
-      let rerender: ReturnType<typeof renderDecision>;
-
-      beforeEach(() => {
-        rerender = renderDecision(false);
-      });
-
-      test("置いたマスの霧の影を消し、船のまわりに波を1回広げること", () => {
-        const motions = animated.toSorted();
-
-        expect(motions).toEqual(["ship-reveal", "ship-wave"]);
-      });
-
-      test("同じ知らせのまま描き直しても、もう一度流さないこと", () => {
-        rerender(createBoardElement(decidedMarks, { shipDecision }));
-
-        expect(animated).toHaveLength(2);
-      });
-
-      test("次の操作で崩れた船には、動きの絵を残さないこと", () => {
-        rerender(createBoardElement(initialMarks, { shipDecision }));
-        const remaining = getBoard().querySelectorAll('[data-motion^="ship-"]');
-
-        expect(remaining).toHaveLength(0);
-      });
-    });
-
-    describe("動きを減らす設定の場合", () => {
-      beforeEach(() => {
-        renderDecision(true);
-      });
-
-      test("動かさずに決まった姿だけを見せること", () => {
-        const motions = animated;
-
-        expect(motions).toEqual([]);
       });
     });
   });

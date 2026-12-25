@@ -9,8 +9,11 @@ import {
   listFleetPuzzleLines,
 } from "@/games/fleet-puzzle/puzzle/board";
 import {
+  isWholeFleetPuzzleShip,
   listFleetPuzzleBlockedShipNeighbors,
+  listFleetPuzzleShipGroups,
   listFleetPuzzleShips,
+  readFleetPuzzleShipCells,
 } from "@/games/fleet-puzzle/puzzle/ships";
 
 export type FleetPuzzleClueState = "short" | "exact" | "over";
@@ -21,14 +24,17 @@ export type FleetPuzzleRuleViolations = {
   overfilledLines: readonly FleetPuzzleLine[];
   /** 最長の船より長く続いた船のマスの並び。 */
   overlongRuns: readonly (readonly number[])[];
-  /** 一覧の数より多く見つけた長さの、見つけた船すべて。 */
+  /** 両端の決まった船が一覧の数より多い長さの、その船すべて。 */
   surplusShips: readonly (readonly number[])[];
 };
 
-export type FleetPuzzleFleetCount = {
+type FleetPuzzleFleetCount = {
   length: number;
   requiredCount: number;
-  foundCount: number;
+  /** 両端の決まった船の数。 */
+  completeCount: number;
+  /** 両端が決まったかによらず、盤面に軍艦の姿で見えている船の数。 */
+  shownCount: number;
 };
 
 export function countFleetPuzzleLineShipCells(
@@ -82,7 +88,7 @@ function listTouchingPairs(
  * 船だけを置いて解く人にも、船の端が決まったことを読めるようにするため。
  * 数字より多い行・列も含め、船を足したときに、決まっていた端が決まらない形へ戻らないようにする。
  */
-export function readFleetPuzzleImpliedWater(
+function readFleetPuzzleImpliedWater(
   board: FleetPuzzleBoard,
   marks: FleetPuzzleMarks,
 ): FleetPuzzleMarks {
@@ -120,8 +126,8 @@ function getMaximumShipLength({ fleet }: FleetPuzzleBoard): number {
   return Math.max(...fleet);
 }
 
-/** 両端が決まり、一覧の船として見つけた船。ほかの船とくっついた船と、長すぎる船は含めない。 */
-export function listFleetPuzzleFoundShips(
+/** 両端の決まった船。ほかの船とくっついた船と、長すぎる船は含めない。 */
+function listFleetPuzzleCompleteShips(
   board: FleetPuzzleBoard,
   marks: FleetPuzzleMarks,
 ): (readonly number[])[] {
@@ -135,6 +141,24 @@ export function listFleetPuzzleFoundShips(
         !cellIndices.some((cellIndex) => touchingCells.has(cellIndex)),
     )
     .map(({ cellIndices }) => cellIndices);
+}
+
+/** 盤面に軍艦の姿で見えている船。ほかの船とくっついた船と、長すぎる船は含めない。 */
+function listFleetPuzzleShownShips(
+  board: FleetPuzzleBoard,
+  marks: FleetPuzzleMarks,
+): number[][] {
+  const maximumLength = getMaximumShipLength(board);
+  const touchingCells = new Set(listTouchingPairs(board, marks).flat());
+  const shipCells = readFleetPuzzleShipCells(board, marks);
+  return listFleetPuzzleShipGroups(board.size, shipCells).filter(
+    (ship) =>
+      ship.length <= maximumLength &&
+      isWholeFleetPuzzleShip(
+        ship.map((cellIndex) => shipCells[cellIndex]?.shape),
+      ) &&
+      !ship.some((cellIndex) => touchingCells.has(cellIndex)),
+  );
 }
 
 function countShipsOfLength(
@@ -153,11 +177,13 @@ export function countFleetPuzzleFleet(
   board: FleetPuzzleBoard,
   marks: FleetPuzzleMarks,
 ): FleetPuzzleFleetCount[] {
-  const foundShips = listFleetPuzzleFoundShips(board, marks);
+  const completeShips = listFleetPuzzleCompleteShips(board, marks);
+  const shownShips = listFleetPuzzleShownShips(board, marks);
   return [...new Set(board.fleet)].map((length) => ({
     length,
     requiredCount: countRequiredShips(board, length),
-    foundCount: countShipsOfLength(foundShips, length),
+    completeCount: countShipsOfLength(completeShips, length),
+    shownCount: countShipsOfLength(shownShips, length),
   }));
 }
 
@@ -167,7 +193,7 @@ export function findFleetPuzzleRuleViolations(
 ): FleetPuzzleRuleViolations {
   const lines = listFleetPuzzleLines(board.size);
   const maximumLength = getMaximumShipLength(board);
-  const foundShips = listFleetPuzzleFoundShips(board, marks);
+  const completeShips = listFleetPuzzleCompleteShips(board, marks);
 
   return {
     touchingPairs: listTouchingPairs(board, marks),
@@ -177,32 +203,12 @@ export function findFleetPuzzleRuleViolations(
     overlongRuns: lines
       .flatMap((line) => listLineRuns(board, marks, line))
       .filter((run) => run.length > maximumLength),
-    surplusShips: foundShips.filter(
+    surplusShips: completeShips.filter(
       ({ length }) =>
-        countShipsOfLength(foundShips, length) >
+        countShipsOfLength(completeShips, length) >
         countRequiredShips(board, length),
     ),
   };
-}
-
-/** 1隻だと決まり、決まりに反していない船。一覧より多い船と、船のマスが数字より多い行・列を通る船は含めない。 */
-export function listFleetPuzzleDecidedShips(
-  board: FleetPuzzleBoard,
-  marks: FleetPuzzleMarks,
-): (readonly number[])[] {
-  const { surplusShips, overfilledLines } = findFleetPuzzleRuleViolations(
-    board,
-    marks,
-  );
-  const excludedCells = new Set([
-    ...surplusShips.flat(),
-    ...overfilledLines.flatMap((line) =>
-      listFleetPuzzleLineCells(board.size, line),
-    ),
-  ]);
-  return listFleetPuzzleFoundShips(board, marks).filter(
-    (ship) => !ship.some((cellIndex) => excludedCells.has(cellIndex)),
-  );
 }
 
 export function isFleetPuzzleSolved(
@@ -219,6 +225,8 @@ export function isFleetPuzzleSolved(
 
   // 数字が全部合えば船のマスの数は一覧の合計と同じなので、どの長さも足りていれば余る船は無い。
   return countFleetPuzzleFleet(board, settled).every(
-    ({ requiredCount, foundCount }) => foundCount === requiredCount,
+    ({ requiredCount, completeCount }) => completeCount === requiredCount,
   );
 }
+
+export const _private = { readFleetPuzzleImpliedWater };

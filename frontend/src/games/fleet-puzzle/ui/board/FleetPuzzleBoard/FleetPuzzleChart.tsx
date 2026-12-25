@@ -1,9 +1,9 @@
 import { Fragment } from "react";
 
 import type { FleetPuzzleOperation } from "@/games/fleet-puzzle/play/operation";
-import type { FleetPuzzleShipDecision } from "@/games/fleet-puzzle/play/ship-decision";
 import { listFleetPuzzleLineCells } from "@/games/fleet-puzzle/puzzle/board";
 import type { FleetPuzzleBoardView } from "@/games/fleet-puzzle/puzzle/board-view";
+import { listFleetPuzzleShipGroups } from "@/games/fleet-puzzle/puzzle/ships";
 import {
   getCellCenter,
   getChartViewBox,
@@ -15,24 +15,19 @@ import {
 } from "@/games/fleet-puzzle/ui/board/clear/clear-steps";
 import { FleetPuzzleGivenLock } from "@/games/fleet-puzzle/ui/board/FleetPuzzleBoard/FleetPuzzleGivenLock";
 import { FleetPuzzleMist } from "@/games/fleet-puzzle/ui/board/FleetPuzzleBoard/FleetPuzzleMist";
-import { FleetPuzzleShipReveal } from "@/games/fleet-puzzle/ui/board/FleetPuzzleBoard/FleetPuzzleShipReveal";
-import { FleetPuzzleShipWave } from "@/games/fleet-puzzle/ui/board/FleetPuzzleBoard/FleetPuzzleShipWave";
 import { FleetPuzzleViolationMarks } from "@/games/fleet-puzzle/ui/board/FleetPuzzleBoard/FleetPuzzleViolationMarks";
 import { FleetPuzzleViolationOutlines } from "@/games/fleet-puzzle/ui/board/FleetPuzzleBoard/FleetPuzzleViolationOutlines";
-import { getShipWaveDelayMs } from "@/games/fleet-puzzle/ui/board/FleetPuzzleBoard/ship-reveal-motion";
 import { FleetPuzzleShip } from "@/games/fleet-puzzle/ui/board/FleetPuzzleShip";
 import { FleetPuzzleShipPieceShape } from "@/games/fleet-puzzle/ui/board/FleetPuzzleShipPieceShape";
 import type { FleetPuzzleCompletion } from "@/games/fleet-puzzle/ui/board/fleet-puzzle-completion";
 import { getMistPath } from "@/games/fleet-puzzle/ui/board/mist-path";
 import { getGlintPath } from "@/games/fleet-puzzle/ui/board/sea-glint";
-import { listShipGroups } from "@/games/fleet-puzzle/ui/board/ship-groups";
 import { getShipPiece } from "@/games/fleet-puzzle/ui/board/ship-piece";
 import { cn } from "@/lib/utils";
 
 type FleetPuzzleChartProps = {
   view: FleetPuzzleBoardView;
   operation: FleetPuzzleOperation | null;
-  shipDecision: FleetPuzzleShipDecision | null;
   completion: FleetPuzzleCompletion | null;
 };
 
@@ -92,7 +87,6 @@ function FleetPuzzleGridLines({ size, hidden }: FleetPuzzleGridLinesProps) {
 export function FleetPuzzleChart({
   view,
   operation,
-  shipDecision,
   completion,
 }: FleetPuzzleChartProps) {
   const { size, cells } = view;
@@ -103,16 +97,14 @@ export function FleetPuzzleChart({
         mark === null ? [cellIndex] : [],
       ),
   );
-  const shipGroups = listShipGroups(view);
+  const shipGroups = listFleetPuzzleShipGroups(
+    size,
+    cells.map(({ ship }) => ship),
+  );
   const shipClearSteps =
     completion &&
     getShipClearSteps(size, completion.originCellIndex, shipGroups);
-  // 次の操作で崩れた船には、前の知らせの動きを重ねない。
-  const decidedShips = completed
-    ? []
-    : (shipDecision?.ships ?? []).filter((ship) =>
-        ship.every((cellIndex) => cells[cellIndex]?.ship?.found),
-      );
+
   const filled = operation?.type === "line-filled" ? operation : null;
   const mistBeforeFill = new Set([
     ...mistCells,
@@ -227,20 +219,6 @@ export function FleetPuzzleChart({
             strokeWidth={0.05}
           />
         )}
-        {shipDecision &&
-          decidedShips.map((cellIndices) => (
-            <FleetPuzzleShipWave
-              key={`${shipDecision.id}:${cellIndices[0]}`}
-              view={view}
-              cellIndices={cellIndices}
-              delayMs={getShipWaveDelayMs(
-                size,
-                cellIndices,
-                shipDecision,
-                operation,
-              )}
-            />
-          ))}
         <FleetPuzzleViolationOutlines view={view} />
         {shipGroups.map(function renderShip(cellIndices, order) {
           const clearOffsetMs = getClearStepOffsetMs(
@@ -323,13 +301,6 @@ export function FleetPuzzleChart({
           </>
         )}
       </svg>
-      {decidedShips.map((cellIndices) => (
-        <FleetPuzzleShipReveal
-          key={`${shipDecision?.id}:${cellIndices[0]}`}
-          view={view}
-          cellIndices={cellIndices}
-        />
-      ))}
     </>
   );
 }

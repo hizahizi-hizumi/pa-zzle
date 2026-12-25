@@ -1,5 +1,6 @@
 import type { FleetPuzzleDirection } from "@/games/fleet-puzzle/puzzle/board";
 import type { FleetPuzzleCellView } from "@/games/fleet-puzzle/puzzle/board-view";
+import { isHorizontalFleetPuzzleDirection } from "@/games/fleet-puzzle/puzzle/ships";
 
 /**
  * 1マス分の船の形。マスの中心を原点に、マス幅を 1 とする。
@@ -9,12 +10,12 @@ import type { FleetPuzzleCellView } from "@/games/fleet-puzzle/puzzle/board-view
  * - `body`: 両隣へ続く胴。
  * - `block`: 途中のマスだと分かっているが、縦か横か分からない胴。
  * - `gunboat`: 1マスの船。縦横が無いので、いつも舳先を左にして描く。
- * - `lump`: まだ形の決まらない船。隣の船のマスへは腕を伸ばしてつなぐ。
+ * - `bent`: 途中で曲がった船のマス。舳先も艫も付けず、同じ船の隣のマスへ船体を伸ばしてつなぐ。
  */
 export type ShipPiece =
   | { kind: "bow" | "stern" | "body"; rotation: 0 | 90 }
   | { kind: "block" | "gunboat" }
-  | { kind: "lump"; armRotations: readonly number[] };
+  | { kind: "bent"; armRotations: readonly number[] };
 
 const rotationByDirection = {
   left: 0,
@@ -23,8 +24,13 @@ const rotationByDirection = {
   down: 270,
 } as const satisfies Record<FleetPuzzleDirection, number>;
 
-function isHorizontal(direction: FleetPuzzleDirection): boolean {
-  return direction === "left" || direction === "right";
+function createBentPiece(
+  connectedSides: readonly FleetPuzzleDirection[],
+): ShipPiece {
+  return {
+    kind: "bent",
+    armRotations: connectedSides.map((side) => rotationByDirection[side]),
+  };
 }
 
 export function getShipPiece({
@@ -47,14 +53,17 @@ export function getShipPiece({
       return { kind: "gunboat" };
     case "middle": {
       const [side] = connectedSides;
-      return side === undefined
-        ? { kind: "block" }
-        : { kind: "body", rotation: isHorizontal(side) ? 0 : 90 };
+      if (side === undefined) {
+        return { kind: "block" };
+      }
+      const horizontal = isHorizontalFleetPuzzleDirection(side);
+      return connectedSides.every(
+        (other) => isHorizontalFleetPuzzleDirection(other) === horizontal,
+      )
+        ? { kind: "body", rotation: horizontal ? 0 : 90 }
+        : createBentPiece(connectedSides);
     }
-    case "undecided":
-      return {
-        kind: "lump",
-        armRotations: connectedSides.map((side) => rotationByDirection[side]),
-      };
+    case "bent":
+      return createBentPiece(connectedSides);
   }
 }

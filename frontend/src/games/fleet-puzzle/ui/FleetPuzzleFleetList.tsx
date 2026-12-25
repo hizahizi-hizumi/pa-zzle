@@ -1,6 +1,5 @@
-import { type CSSProperties, useRef } from "react";
+import type { CSSProperties } from "react";
 
-import type { FleetPuzzleShipDecision } from "@/games/fleet-puzzle/play/ship-decision";
 import type { FleetPuzzleFleetView } from "@/games/fleet-puzzle/puzzle/board-view";
 import { getHullOutline } from "@/games/fleet-puzzle/ui/board/ship-hull";
 import {
@@ -13,31 +12,11 @@ import {
   layoutFleetList,
 } from "@/games/fleet-puzzle/ui/FleetPuzzleFleetList/fleet-list-layout";
 import { seaColorStyle } from "@/games/fleet-puzzle/ui/sea-colors";
-import { useShipDecisionMotion } from "@/games/fleet-puzzle/ui/use-ship-decision-motion";
-import { MOTION_EASING } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 type FleetPuzzleFleetListProps = {
   fleet: readonly FleetPuzzleFleetView[];
-  shipDecision?: FleetPuzzleShipDecision | null;
 };
-
-const FOUND_SHIP_POP_DURATION_MS = 320;
-
-const foundShipPopKeyframes: Keyframe[] = [
-  { transform: "scale(1)" },
-  { transform: "scale(1.22)", offset: 0.35 },
-  { transform: "scale(1)" },
-];
-
-function animateFoundShips(container: HTMLElement): void {
-  for (const ship of container.querySelectorAll('[data-motion="found-ship"]')) {
-    ship.animate?.(foundShipPopKeyframes, {
-      duration: FOUND_SHIP_POP_DURATION_MS,
-      easing: MOTION_EASING.celebrate,
-    });
-  }
-}
 
 const MAXIMUM_CELL_SIZE = "1.25rem";
 
@@ -59,7 +38,7 @@ function getListWidth({ single, double }: FleetListLayout): string {
   return `calc(${toLength(double.width)} + clamp(0px, ${spare}, ${toLength(single.width - double.width)}))`;
 }
 
-function renderShip(length: number, found: boolean) {
+function renderShip(length: number, marked: boolean) {
   const middle = FLEET_LIST_SHIP_HEIGHT / 2;
   return (
     <svg
@@ -73,9 +52,9 @@ function renderShip(length: number, found: boolean) {
       <path
         d={getHullOutline(length)}
         transform={`translate(0.5 ${middle})`}
-        className={found ? "fill-(--sea-found-ship)" : "fill-(--sea-ink)"}
+        className={marked ? "fill-(--sea-marked-ship)" : "fill-(--sea-ink)"}
       />
-      {found ? (
+      {marked ? (
         <path
           d="M-.21 .02l.15 .16 .27-.33"
           transform={`translate(${length / 2} ${middle}) scale(${length === 1 ? GUNBOAT_CHECK_SCALE : 1})`}
@@ -103,12 +82,12 @@ function renderShip(length: number, found: boolean) {
 function describeGroup({
   length,
   requiredCount,
-  foundCount,
+  markedCount,
+  surplusCount,
   violated,
 }: FleetPuzzleFleetView): string {
-  const surplusCount = foundCount - requiredCount;
   return [
-    `${length}マスの船 ${requiredCount}隻中${Math.min(foundCount, requiredCount)}隻`,
+    `${length}マスの船 ${requiredCount}隻中${markedCount}隻`,
     surplusCount > 0 ? ` ${surplusCount}隻多い` : "",
     violated ? " 決まりに反している" : "",
   ].join("");
@@ -116,20 +95,14 @@ function describeGroup({
 
 /**
  * 1段と2段のうち、船が大きく描けるほうで並べる。
- * まだ見つけていない船はマスの数だけ点を並べて濃く、見つけた船は薄くして印を付ける。
- * 一覧より多く見つけた長さには、多い数を添える。
+ * 盤面に見えている船の数だけ、薄くして印を付ける。残りの船は、マスの数だけ点を並べて濃くする。
+ * 両端の決まった船が一覧より多い長さには、多い数を添える。
  */
-export function FleetPuzzleFleetList({
-  fleet,
-  shipDecision = null,
-}: FleetPuzzleFleetListProps) {
-  const listRef = useRef<HTMLUListElement>(null);
-  useShipDecisionMotion(listRef, shipDecision, animateFoundShips);
+export function FleetPuzzleFleetList({ fleet }: FleetPuzzleFleetListProps) {
   const layout = layoutFleetList(fleet);
   return (
     <div className="flex h-12 w-full items-center justify-center [container-type:size]">
       <ul
-        ref={listRef}
         aria-label="船の一覧"
         className="flex shrink-0 flex-wrap items-center justify-center"
         style={
@@ -143,10 +116,8 @@ export function FleetPuzzleFleetList({
         }
       >
         {fleet.map(function renderGroup(group) {
-          const { length, requiredCount, foundCount, violated } = group;
-          const decidedCount =
-            shipDecision?.ships.filter((ship) => ship.length === length)
-              .length ?? 0;
+          const { length, requiredCount, markedCount, surplusCount, violated } =
+            group;
           return (
             <li
               key={length}
@@ -164,19 +135,14 @@ export function FleetPuzzleFleetList({
                 <span
                   // biome-ignore lint/suspicious/noArrayIndexKey: 同じ長さの船は入れ替わらない。
                   key={order}
-                  data-motion={
-                    order < foundCount && order >= foundCount - decidedCount
-                      ? "found-ship"
-                      : undefined
-                  }
                   className="flex"
                 >
-                  {renderShip(length, order < foundCount)}
+                  {renderShip(length, order < markedCount)}
                 </span>
               ))}
-              {foundCount > requiredCount && (
+              {surplusCount > 0 && (
                 <span className="absolute -top-1.5 -right-2 animate-in fade-in-0 rounded-full duration-(--duration-normal) motion-reduce:animate-none bg-(--sea-alert) px-1 font-bold text-(--sea-alert-ink) text-[0.625rem] leading-4 tabular-nums">
-                  +{foundCount - requiredCount}
+                  +{surplusCount}
                 </span>
               )}
             </li>
