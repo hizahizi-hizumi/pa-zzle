@@ -2,7 +2,7 @@ import type { CSSProperties } from "react";
 
 /** 作業台のカッターマットの上に、発泡ボードの台と木のブロックで組んだ街の模型。 */
 export const cityColors = {
-  mat: "#c5dfd5",
+  mat: "#afd7c5",
   "mat-line": "rgb(255 255 255 / 0.42)",
   "base-edge": "#a9a08e",
   /** 札と高さの板の、手前の縁の厚み。板の色に重ねて使う。 */

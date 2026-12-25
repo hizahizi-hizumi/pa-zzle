@@ -491,6 +491,7 @@ export function TakuzuTutorial({
       title={TAKUZU_DISPLAY_NAME}
       pictogramSvg={pictogramSvg}
       background={<TakuzuGround />}
+      groundTone="dark"
       intro={takuzuTutorial.intro}
       recap={takuzuTutorial.rules.map((rule) => rule.label)}
       message={message}

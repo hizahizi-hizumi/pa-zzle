@@ -1,8 +1,8 @@
 export const magicSquareTone = {
-  ground: "#dcd7ce",
-  groundGrain: "#8a8070",
-  slab: "#c9c2b5",
-  recess: "#b2a999",
+  ground: "#efd2c2",
+  groundGrain: "#b57a5f",
+  slab: "#e0b49d",
+  recess: "#c8937a",
   tablet: "#f4f0e8",
   givenInk: "#2b2722",
   placedInk: "#2c4d73",

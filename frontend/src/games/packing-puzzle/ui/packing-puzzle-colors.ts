@@ -1,8 +1,8 @@
 import type { CSSProperties } from "react";
 
 export const packingPuzzleColors = {
-  cloth: "#f2e0d9",
-  "cloth-stripe": "#ecd3ca",
+  cloth: "#b5dcd6",
+  "cloth-stripe": "#a9d3cc",
   tin: "#1c6166",
   "tin-lip": "#3b9092",
   "tin-print": "#ecc987",

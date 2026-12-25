@@ -1,10 +1,10 @@
 export const fukumenzanToneClassNames = {
-  paper: "bg-[#f3efe4] dark:bg-[#202328]",
-  paperRule: "stroke-[#ddd5c1] dark:stroke-[#2e3238]",
+  paper: "bg-[#f8e7a6] dark:bg-[#202328]",
+  paperRule: "stroke-[#ead387] dark:stroke-[#2e3238]",
   ink: "text-[#3b3933] dark:text-[#d9d4c7]",
   inkLine: "bg-[#3b3933] dark:bg-[#d9d4c7]",
   cardFace:
-    "bg-[#fffdf7] border-[#b4aa8f] text-[#24221d] dark:bg-[#3a3e46] dark:border-[#646a75] dark:text-[#f3efe5]",
+    "bg-[#fffdf7] border-[#b79a45] text-[#24221d] dark:bg-[#3a3e46] dark:border-[#646a75] dark:text-[#f3efe5]",
   cardSlot: "border-[#c9c0a8] dark:border-[#3f444c]",
   selection: "outline-[#2f6fb3] dark:outline-[#86b8ee]",
   selectionFrame: "border-[#2f6fb3] dark:border-[#86b8ee]",

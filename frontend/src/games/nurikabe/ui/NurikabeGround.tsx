@@ -3,7 +3,7 @@ import { nurikabeSceneColorClassName } from "@/games/nurikabe/ui/nurikabe-scene-
 import { cn } from "@/lib/utils";
 
 const mossGrainUrl = createGrainTextureUrl({
-  color: [0.35, 0.45, 0.2],
+  color: [0.5, 0.34, 0.16],
   frequency: 0.4,
 });
 

@@ -72,6 +72,7 @@ export function TakuzuPlay({
       result={result}
       title={TAKUZU_DISPLAY_NAME}
       background={<TakuzuGround />}
+      groundTone="dark"
       metrics={[
         { type: "count", label: "置き直し", count: correctionCount },
         { type: "elapsed-time", elapsedMs },
