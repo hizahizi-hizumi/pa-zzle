@@ -54,16 +54,14 @@ describe("useFormulaSoundEffects", () => {
       renderSoundEffects(false);
     });
 
-    test("クリアすると、高さを上げながら3回鳴らし、仕上げの音へつなぐこと", () => {
+    test("クリアすると、「= 24」の拡大に合わせて上がる音を鳴らし、和音へつなぐこと", () => {
       rerender({ operation: insertedNumber, progress: "clearing" });
 
       const sounds = listPlayedSounds();
 
       expect(sounds).toEqual([
-        { name: "cleared-pour", delayMs: 0 },
-        { name: "cleared-pour", delayMs: 110 },
-        { name: "cleared-pour", delayMs: 220 },
-        { name: "cleared-gold", delayMs: 330 },
+        { name: "cleared-rise", delayMs: 100 },
+        { name: "cleared-chord", delayMs: 300 },
       ]);
     });
 
@@ -89,12 +87,12 @@ describe("useFormulaSoundEffects", () => {
       renderSoundEffects(true);
     });
 
-    test("クリアすると、仕上げの音だけを鳴らすこと", () => {
+    test("クリアすると、和音だけを鳴らすこと", () => {
       rerender({ operation: insertedNumber, progress: "clearing" });
 
       const sounds = listPlayedSounds();
 
-      expect(sounds).toEqual([{ name: "cleared-gold", delayMs: 0 }]);
+      expect(sounds).toEqual([{ name: "cleared-chord", delayMs: 0 }]);
     });
   });
 });

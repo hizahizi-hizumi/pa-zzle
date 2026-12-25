@@ -1,5 +1,5 @@
-import clearedGoldSoundUrl from "@/games/make-24/assets/sounds/cleared-gold.flac";
-import clearedPourSoundUrl from "@/games/make-24/assets/sounds/cleared-pour.flac";
+import clearedChordSoundUrl from "@/games/make-24/assets/sounds/cleared-chord.flac";
+import clearedRiseSoundUrl from "@/games/make-24/assets/sounds/cleared-rise.flac";
 import repelledSoundUrl from "@/games/make-24/assets/sounds/repelled.flac";
 import type { Make24FormulaOperation } from "@/games/make-24/play/formula-operation";
 import type { GameProgress } from "@/games/play";
@@ -9,26 +9,23 @@ import {
   usePrepareSoundEffects,
 } from "@/games/play-sound-effects";
 import { defineSoundEffect, playSound } from "@/lib/audio/sound-effects";
+import { MOTION_DURATION_MS } from "@/lib/motion";
 
 const refusedSound = defineSoundEffect(repelledSoundUrl);
-const risingSound = defineSoundEffect(clearedPourSoundUrl);
-const finishedSound = defineSoundEffect(clearedGoldSoundUrl);
+const clearedRiseSound = defineSoundEffect(clearedRiseSoundUrl);
+const clearedChordSound = defineSoundEffect(clearedChordSoundUrl);
 
-const formulaSounds = [refusedSound, risingSound, finishedSound];
+const formulaSounds = [refusedSound, clearedRiseSound, clearedChordSound];
 
-const RISING_NOTE_INTERVAL_MS = 110;
-/** ソ・ド・ミと上がり、仕上げの和音へつなぐ。 */
-const risingSemitones = [0, 5, 9] as const;
+/** ボタンが消えて、「= 24」が大きくなり始めるまで。 */
+const TARGET_GROWTH_DELAY_MS = MOTION_DURATION_MS.fast;
+/** 「= 24」が、ほぼ大きくなり切るまで。 */
+const TARGET_GROWTH_MS = 200;
 
 function playClearSound() {
-  for (const [note, semitones] of risingSemitones.entries()) {
-    playSound(risingSound, {
-      delayMs: note * RISING_NOTE_INTERVAL_MS,
-      playbackRate: 2 ** (semitones / 12),
-    });
-  }
-  playSound(finishedSound, {
-    delayMs: risingSemitones.length * RISING_NOTE_INTERVAL_MS,
+  playSound(clearedRiseSound, { delayMs: TARGET_GROWTH_DELAY_MS });
+  playSound(clearedChordSound, {
+    delayMs: TARGET_GROWTH_DELAY_MS + TARGET_GROWTH_MS,
   });
 }
 
@@ -44,7 +41,7 @@ export function useFormulaSoundEffects(
   });
   useClearSound(progress, playClearSound, {
     playReducedMotionClearSound() {
-      playSound(finishedSound);
+      playSound(clearedChordSound);
     },
   });
 }
