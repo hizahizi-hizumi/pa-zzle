@@ -108,23 +108,25 @@ describe("MinesweeperSession operations", () => {
     expect(result.clearedAt).toBe(300);
   });
 
-  test("クリア後は未旗の地雷を結果として表示できること", () => {
-    const cleared = chordMinesweeperSessionCell(
-      toggleMinesweeperSessionFlag(initialSession, 0),
-      1,
-      300,
-    );
-    const unflaggedCleared = {
-      ...cleared,
-      puzzleState: {
-        ...cleared.puzzleState,
-        flaggedCellIndices: [],
-      },
-    };
-    const result = getMinesweeperSessionVisibleCells(unflaggedCleared);
+  test.each([
+    ["旗を置いた", [0]],
+    ["旗を置いていない", []],
+  ])(
+    "クリア後は、%s地雷を結果として表示できること",
+    (_, flaggedCellIndices) => {
+      const cleared = chordMinesweeperSessionCell(
+        toggleMinesweeperSessionFlag(initialSession, 0),
+        1,
+        300,
+      );
+      const result = getMinesweeperSessionVisibleCells({
+        ...cleared,
+        puzzleState: { ...cleared.puzzleState, flaggedCellIndices },
+      });
 
-    expect(result[0]).toEqual({ state: "mine" });
-  });
+      expect(result[0]).toEqual({ state: "mine" });
+    },
+  );
 });
 
 describe("getMinesweeperVisibleCells", () => {

@@ -4,13 +4,13 @@ function isSamePoint(left: Point, right: Point): boolean {
   return left[0] === right[0] && left[1] === right[1];
 }
 
-function listTurfEdges(
+function listCoveredEdges(
   rows: number,
   columns: number,
   covered: (row: number, column: number) => boolean,
 ): Map<string, Point[]> {
   // 盤の端に縁を引かないよう、端のマスの伏せ方を盤の外の1マスまで延ばし、縁を盤の外へ出す。
-  function isTurf(row: number, column: number): boolean {
+  function isCoveredAround(row: number, column: number): boolean {
     return (
       row >= -1 &&
       column >= -1 &&
@@ -31,19 +31,19 @@ function listTurfEdges(
 
   for (let row = -1; row <= rows; row += 1) {
     for (let column = -1; column <= columns; column += 1) {
-      if (!isTurf(row, column)) {
+      if (!isCoveredAround(row, column)) {
         continue;
       }
-      if (!isTurf(row - 1, column)) {
+      if (!isCoveredAround(row - 1, column)) {
         addEdge([column, row], [column + 1, row]);
       }
-      if (!isTurf(row, column + 1)) {
+      if (!isCoveredAround(row, column + 1)) {
         addEdge([column + 1, row], [column + 1, row + 1]);
       }
-      if (!isTurf(row + 1, column)) {
+      if (!isCoveredAround(row + 1, column)) {
         addEdge([column + 1, row + 1], [column, row + 1]);
       }
-      if (!isTurf(row, column - 1)) {
+      if (!isCoveredAround(row, column - 1)) {
         addEdge([column, row + 1], [column, row]);
       }
     }
@@ -83,12 +83,12 @@ function describeLoop(corners: readonly Point[]): string {
 }
 
 /** 伏せたマスのまとまりごとに、外側をひと続きの縁で囲むパス。1マスの幅を1とする。 */
-export function buildTurfPath(
+export function buildCoveredPath(
   rows: number,
   columns: number,
   covered: (row: number, column: number) => boolean,
 ): string {
-  const nextPoints = listTurfEdges(rows, columns, covered);
+  const nextPoints = listCoveredEdges(rows, columns, covered);
   let path = "";
   for (const [key, points] of nextPoints) {
     while (points.length > 0) {

@@ -1,8 +1,8 @@
-import { buildTurfPath } from "@/games/minesweeper/ui/board/MinesweeperBoard/MinesweeperBoardSurface/turf-path";
+import { buildCoveredPath } from "@/games/minesweeper/ui/board/MinesweeperBoard/MinesweeperBoardSurface/covered-path";
 
 /** `#` は伏せたマス、`.` は開いたマス。 */
 function countLoops(rows: readonly string[]): number {
-  const path = buildTurfPath(
+  const path = buildCoveredPath(
     rows.length,
     rows[0]!.length,
     (row, column) => rows[row]![column] === "#",
@@ -10,7 +10,7 @@ function countLoops(rows: readonly string[]): number {
   return path.split("z").length - 1;
 }
 
-describe("buildTurfPath", () => {
+describe("buildCoveredPath", () => {
   test.each([
     ["すべて開いた盤", ["..", ".."], 0],
     ["すべて伏せた盤", ["##", "##"], 1],
@@ -24,7 +24,7 @@ describe("buildTurfPath", () => {
   });
 
   test("盤の端に、縁を引かないこと", () => {
-    const path = buildTurfPath(1, 2, (_, column) => column === 0);
+    const path = buildCoveredPath(1, 2, (_, column) => column === 0);
     const [xs, ys] = [0, 1].map((axis) =>
       [...path.matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map((match) =>
         Number(match[axis + 1]),

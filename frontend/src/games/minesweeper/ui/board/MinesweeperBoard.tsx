@@ -1,11 +1,11 @@
 import type { ReactNode } from "react";
 
 import { playPartStyles } from "@/components/play-part-styles";
+import { TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE } from "@/components/TutorialSpotlight";
 import { MINESWEEPER_DISPLAY_NAME } from "@/games/minesweeper/display-name";
 import type { MinesweeperInputMode } from "@/games/minesweeper/input-mode";
 import type { MinesweeperVisibleCell } from "@/games/minesweeper/session/session";
 import type { MinesweeperCellCue } from "@/games/minesweeper/ui/board/cell-cue";
-import { BoardSpotlightAreas } from "@/games/minesweeper/ui/board/MinesweeperBoard/BoardSpotlightAreas";
 import { MinesweeperBoardSurface } from "@/games/minesweeper/ui/board/MinesweeperBoard/MinesweeperBoardSurface";
 import { MinesweeperCell } from "@/games/minesweeper/ui/board/MinesweeperBoard/MinesweeperCell";
 import { MinesweeperBoardGrid } from "@/games/minesweeper/ui/board/MinesweeperBoardGrid";
@@ -105,7 +105,11 @@ export function MinesweeperBoard({
         )}
       />
       {spotlitCellIndices !== null && (
-        <BoardSpotlightAreas rows={rows} columns={columns} cells={cells} />
+        <span
+          aria-hidden="true"
+          {...{ [TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE]: "" }}
+          className="pointer-events-none absolute inset-0"
+        />
       )}
       {cells.map(function renderCell(cell, cellIndex) {
         return (
