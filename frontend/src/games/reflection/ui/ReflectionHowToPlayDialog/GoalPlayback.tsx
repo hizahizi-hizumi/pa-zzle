@@ -4,6 +4,7 @@ import {
   HOW_TO_PLAY_GOAL_REPLAY_ROW_HEIGHT_PX,
   HowToPlayGoalFrame,
 } from "@/components/HowToPlayGoalFrame";
+import { getPlaySceneAttributes } from "@/components/play-scene";
 import type { GameProgress } from "@/games/play";
 import type { ReflectionBoard as ReflectionBoardState } from "@/games/reflection/puzzle/board";
 import { computeReflectionClues } from "@/games/reflection/puzzle/laser";
@@ -15,6 +16,7 @@ import {
   getReflectionFigureSide,
   reflectionGoalUnitMaxClassName,
 } from "@/games/reflection/ui/ReflectionHowToPlayDialog/figure-size";
+import { reflectionGroundDesign } from "@/games/reflection/ui/reflection-ground-design";
 import { prefersReducedMotion } from "@/lib/motion";
 
 const GOAL_START_HOLD_MS = 900;
@@ -38,6 +40,8 @@ function placeGoalPieces(count: number): ReflectionBoardState {
 const goalSizeStyle = {
   "--reflection-figure-unit": `min(calc(min(100cqw, var(--how-to-play-goal-board-max, 100cqw), 100cqh - ${HOW_TO_PLAY_GOAL_REPLAY_ROW_HEIGHT_PX}px - var(--how-to-play-goal-below, 0px)) / ${getReflectionFigureExtent(solution.size)}), var(--reflection-goal-unit-max))`,
 } as CSSProperties;
+
+const playScene = getPlaySceneAttributes(reflectionGroundDesign);
 
 function ignoreBoardPress() {}
 
@@ -102,10 +106,12 @@ export function GoalPlayback() {
       <HowToPlayGoalFrame
         board={
           <div
+            {...playScene}
             role="img"
             aria-label="ゴールの盤面"
-            className="relative"
-            style={{ width: side, height: side }}
+            // 白いページの上でも盤面の端が見えるよう、背景の色を敷く。
+            className="relative rounded-md bg-play-ground"
+            style={{ ...playScene.style, width: side, height: side }}
           >
             <ReflectionBoard
               board={board}

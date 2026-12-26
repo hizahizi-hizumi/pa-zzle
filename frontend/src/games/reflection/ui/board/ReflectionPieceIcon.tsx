@@ -1,222 +1,134 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useId } from "react";
 
+import { PlayRecessFilter } from "@/components/PlayRecessFilter";
 import type { ReflectionPiece } from "@/games/reflection/puzzle/board";
 import {
-  reflectionBlackHoleClassNames,
-  reflectionMirrorGlassClassNames,
-  reflectionMirrorSideClassNames,
-  reflectionPieceToneClassNames,
-} from "@/games/reflection/ui/reflection-tone";
+  getReflectionCellPx,
+  stockPieceSidePx,
+} from "@/games/reflection/ui/board/board-geometry";
+import { reflectionPieceClassNames } from "@/games/reflection/ui/reflection-tone";
 import { cn } from "@/lib/utils";
 
-type ReflectionPieceIconSize = "cell" | "stock";
+export type ReflectionPiecePlace =
+  | { type: "cell"; boardSize: number }
+  | { type: "stock"; density: keyof typeof stockPieceSidePx };
 
 type ReflectionPieceIconProps = {
   piece: ReflectionPiece;
-  size: ReflectionPieceIconSize;
+  place: ReflectionPiecePlace;
+  spent?: boolean;
   appearing?: boolean;
 };
-
-const sizeClassNames = {
-  cell: "size-[80%]",
-  stock: "size-6",
-} as const satisfies Record<ReflectionPieceIconSize, string>;
 
 const appearingClassName =
   "animate-in fade-in-0 zoom-in-125 duration-(--duration-normal) motion-reduce:animate-none";
 
-const MIRROR_THICKNESS = 16;
-const REFLECTOR_SIDE = 58;
-const MIRROR_FRAME_WIDTH = 5;
-const REFLECTOR_FRAME_WIDTH = 9;
-const MIRROR_SIDE_DEPTH = 6;
-const GLINT_WIDTH = 9;
-const GLINT_MAX_SLANT = 8;
-const BLACK_HOLE_RADIUS = 33;
-const BLACK_HOLE_SLOPE_RADIUS = 26;
-const BLACK_HOLE_BOTTOM_RADIUS = 19;
-/** 手前の壁だけが見えるよう、底を奥へずらして穴に見せる。 */
-const BLACK_HOLE_BOTTOM_Y = 46;
-/** 光路とピースの形を切り離して見せるため、背景色の縁を取る。 */
-const HALO_WIDTH = 4;
+const MIRROR_THICKNESS = 0.17;
+const MIRROR_MINIMUM_THICKNESS_PX = 5.4;
+const REFLECTOR_SIDE = 0.6;
+const BLACK_HOLE_RADIUS = 0.32;
+const SMALL_PIECE_SIDE_PX = 34;
 
 type MirrorPlate = {
   x: number;
   y: number;
   length: number;
-  thickness: number;
   angle: number;
-  frameWidth: number;
 };
 
-const diagonalPlate = {
-  x: 50,
-  y: 50,
-  length: 84,
-  thickness: MIRROR_THICKNESS,
-  frameWidth: MIRROR_FRAME_WIDTH,
-} as const;
-const doublePlate = {
-  length: 68,
-  thickness: MIRROR_THICKNESS,
-  frameWidth: MIRROR_FRAME_WIDTH,
-} as const;
-
 const mirrorPlates = {
-  slash: [{ ...diagonalPlate, angle: -45 }],
-  backslash: [{ ...diagonalPlate, angle: 45 }],
+  slash: [{ x: 0.5, y: 0.5, length: 0.86, angle: -45 }],
+  backslash: [{ x: 0.5, y: 0.5, length: 0.86, angle: 45 }],
   "vertical-double": [
-    { ...doublePlate, x: 30, y: 48, angle: 90 },
-    { ...doublePlate, x: 70, y: 48, angle: 90 },
+    { x: 0.29, y: 0.5, length: 0.68, angle: 90 },
+    { x: 0.71, y: 0.5, length: 0.68, angle: 90 },
   ],
   "horizontal-double": [
-    { ...doublePlate, x: 50, y: 26, angle: 0 },
-    { ...doublePlate, x: 50, y: 68, angle: 0 },
-  ],
-  reflector: [
-    {
-      x: 50,
-      y: 50,
-      length: REFLECTOR_SIDE,
-      thickness: REFLECTOR_SIDE,
-      angle: 0,
-      frameWidth: REFLECTOR_FRAME_WIDTH,
-    },
+    { x: 0.5, y: 0.29, length: 0.68, angle: 0 },
+    { x: 0.5, y: 0.71, length: 0.68, angle: 0 },
   ],
 } as const satisfies Record<
-  Exclude<ReflectionPiece, "black-hole">,
+  Exclude<ReflectionPiece, "reflector" | "black-hole">,
   readonly MirrorPlate[]
 >;
 
-function renderPlate(
-  { x, y, length, thickness, angle }: MirrorPlate,
-  outset: number,
-  className: string,
-  depth = 0,
-): ReactNode {
-  const width = length + outset * 2;
-  const height = thickness + outset * 2;
-  return (
-    <rect
-      key={`${x},${y},${depth}`}
-      x={x - width / 2}
-      y={y - height / 2}
-      width={width}
-      height={height}
-      transform={`translate(0 ${depth}) rotate(${angle} ${x} ${y})`}
-      className={className}
-    />
-  );
+function getSidePx(place: ReflectionPiecePlace): number {
+  return place.type === "cell"
+    ? getReflectionCellPx(place.boardSize)
+    : stockPieceSidePx[place.density];
 }
 
-function renderGlint({
-  x,
-  y,
-  length,
-  thickness,
-  angle,
-  frameWidth,
-}: MirrorPlate): ReactNode {
-  const half = thickness / 2 - frameWidth;
-  const slant = Math.min(half, GLINT_MAX_SLANT);
-  const start = x - length / 8;
-  return (
-    <polygon
-      key={`${x},${y}`}
-      points={[
-        `${start + slant},${y - half}`,
-        `${start + slant + GLINT_WIDTH},${y - half}`,
-        `${start - slant + GLINT_WIDTH},${y + half}`,
-        `${start - slant},${y + half}`,
-      ].join(" ")}
-      transform={`rotate(${angle} ${x} ${y})`}
-      className="fill-white"
-    />
-  );
-}
-
-function renderPiece(piece: ReflectionPiece, haloShown: boolean): ReactNode {
+function renderShape(piece: ReflectionPiece, sidePx: number): ReactNode {
   if (piece === "black-hole") {
     return (
-      <>
-        {haloShown ? (
-          <circle
-            cx="50"
-            cy="50"
-            r={BLACK_HOLE_RADIUS + HALO_WIDTH}
-            className="fill-background"
-          />
-        ) : null}
-        <circle
-          cx="50"
-          cy="50"
-          r={BLACK_HOLE_RADIUS}
-          className="fill-current"
-        />
-        <circle
-          cx="50"
-          cy="50"
-          r={BLACK_HOLE_SLOPE_RADIUS}
-          className={reflectionBlackHoleClassNames.slope}
-        />
-        <circle
-          cx="50"
-          cy={BLACK_HOLE_BOTTOM_Y}
-          r={BLACK_HOLE_BOTTOM_RADIUS}
-          className={reflectionBlackHoleClassNames.bottom}
-        />
-      </>
+      <circle
+        cx={sidePx / 2}
+        cy={sidePx / 2}
+        r={BLACK_HOLE_RADIUS * sidePx}
+        stroke="none"
+      />
     );
   }
-  const plates: readonly MirrorPlate[] = mirrorPlates[piece];
-  return (
-    <>
-      {haloShown
-        ? [0, MIRROR_SIDE_DEPTH].flatMap((depth) =>
-            plates.map((plate) =>
-              renderPlate(plate, HALO_WIDTH, "fill-background", depth),
-            ),
-          )
-        : null}
-      {plates.map((plate) =>
-        renderPlate(
-          plate,
-          0,
-          reflectionMirrorSideClassNames[piece],
-          MIRROR_SIDE_DEPTH,
-        ),
-      )}
-      {plates.map((plate) => renderPlate(plate, 0, "fill-current"))}
-      {plates.map((plate) =>
-        renderPlate(
-          plate,
-          -plate.frameWidth,
-          reflectionMirrorGlassClassNames[piece],
-        ),
-      )}
-      {plates.map(renderGlint)}
-    </>
+  if (piece === "reflector") {
+    const side = REFLECTOR_SIDE * sidePx;
+    const start = (sidePx - side) / 2;
+    return <rect x={start} y={start} width={side} height={side} />;
+  }
+  const thickness = Math.max(
+    MIRROR_THICKNESS * sidePx,
+    MIRROR_MINIMUM_THICKNESS_PX,
   );
+  return mirrorPlates[piece].map(({ x, y, length, angle }) => {
+    const center = { x: x * sidePx, y: y * sidePx };
+    return (
+      <rect
+        key={`${x},${y}`}
+        x={center.x - (length * sidePx) / 2}
+        y={center.y - thickness / 2}
+        width={length * sidePx}
+        height={thickness}
+        transform={`rotate(${angle} ${center.x} ${center.y})`}
+      />
+    );
+  });
 }
 
 export function ReflectionPieceIcon({
   piece,
-  size,
+  place,
+  spent = false,
   appearing = false,
 }: ReflectionPieceIconProps) {
+  const filterId = `reflection-recess-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
+  const sidePx = getSidePx(place);
+  const recessed = spent || piece === "black-hole";
+
   return (
     <svg
       aria-hidden="true"
-      viewBox="0 0 100 100"
+      viewBox={`0 0 ${sidePx} ${sidePx}`}
       className={cn(
-        "pointer-events-none shrink-0 overflow-visible",
-        sizeClassNames[size],
-        reflectionPieceToneClassNames[piece],
+        "pointer-events-none relative size-full shrink-0 overflow-visible",
         appearing && appearingClassName,
       )}
       data-appearing={appearing ? "" : undefined}
     >
-      {renderPiece(piece, size === "cell")}
+      {recessed ? (
+        <PlayRecessFilter
+          id={filterId}
+          depth={spent ? "shallow" : "ink"}
+          // 図の座標は、盤面の幅が FIGURE_WIDTH_PX のときの px。ほかの大きさでは、影も絵と同じ比で伸び縮みさせる。
+          unitsPerPixel={1}
+        />
+      ) : null}
+      <g
+        filter={recessed ? `url(#${filterId})` : undefined}
+        className={spent ? "fill-play-spent" : reflectionPieceClassNames[piece]}
+        strokeWidth={sidePx < SMALL_PIECE_SIDE_PX ? 1.3 : 1.6}
+        strokeLinejoin="round"
+      >
+        {renderShape(piece, sidePx)}
+      </g>
     </svg>
   );
 }

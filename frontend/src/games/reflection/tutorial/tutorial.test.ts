@@ -277,7 +277,7 @@ describe("盤面", () => {
 });
 
 describe("手を引く間の盤面", () => {
-  test("操作を教える手順がゴールの盤面と同じ所に置き置いた結果の外周ヒントを紫色にすること", () => {
+  test("操作を教える手順がゴールの盤面と同じ所に置き置いた結果の外周ヒントを合わせること", () => {
     const before = getStepStartBoard(operationStep);
     const after = withPiece(before, operationStep);
 
@@ -329,7 +329,7 @@ describe("手を引く間の盤面", () => {
   );
 
   test.each(steps.map((step, index) => [index, step] as const))(
-    "手順どおりに置く手でそれまで紫色だった外周ヒントが紫色でなくならないこと: 手順 %i",
+    "手順どおりに置く手でそれまで合っていた外周ヒントが合わなくならないこと: 手順 %i",
     (_, step) => {
       const before = getStepStartBoard(step);
 
@@ -518,6 +518,64 @@ describe("performTutorialAction", () => {
 
       expect(wrong.violated).toBe(true);
       expect(result.stepIndex).toBe(choosingPieceStepIndex + 1);
+    });
+  });
+
+  describe("マスを選ばせる手順で手を離した後に置くピースを先に正しいマスへ置く手", () => {
+    const mirrorStepIndex = steps.findIndex((step) => step.choice === "both");
+    const settled = place(finishSteps(mirrorStepIndex), freePlacement);
+
+    test("ルールに合わない手とせず手順のピースを続けて置けること", () => {
+      const result = place(settled, getStep(mirrorStepIndex));
+
+      expect(settled.violated).toBe(false);
+      expect(result.stepIndex).toBe(mirrorStepIndex + 1);
+      expect(
+        result.boardState.session.puzzleState.cells[freePlacement.cellIndex],
+      ).toBe(freePlacement.piece);
+    });
+
+    test("置いた結果の光と、置き直し方を言うこと", () => {
+      expect(messageOf(settled)).toEqual({
+        headline: "光が4マス目で止まります",
+        detail: "置いたピースをタップしてから\n別のマスかピースをタップします",
+      });
+    });
+
+    test("続けてストックのピースを選ぶと、手順の一言に戻ること", () => {
+      const step = getStep(mirrorStepIndex);
+      const result = performTutorialAction(reflectionTutorial, settled, {
+        type: "stock",
+        piece: step.piece,
+      });
+
+      expect(messageOf(result)).toEqual(step.message);
+    });
+
+    test("残りの手順を終えると手を離し、もう一方のピースを置いて解けること", () => {
+      const result = [
+        ...steps.slice(mirrorStepIndex),
+        otherFreePlacement,
+      ].reduce(place, settled);
+
+      expect(result.phase).toBe("solved");
+    });
+  });
+
+  describe("ピースだけを選ばせる手順で手を離した後に置くピースを先に正しいマスへ置く手", () => {
+    const selected = performTutorialAction(
+      reflectionTutorial,
+      finishSteps(choosingPieceStepIndex),
+      { type: "stock", piece: freePlacement.piece },
+    );
+
+    test("受け付けないこと", () => {
+      const result = performTutorialAction(reflectionTutorial, selected, {
+        type: "cell",
+        cellIndex: freePlacement.cellIndex,
+      });
+
+      expect(result).toBe(selected);
     });
   });
 
@@ -797,6 +855,15 @@ describe("getReflectionTutorialStepSpotlight", () => {
     counting.boardState.session.puzzleState,
     lightEntryOf(countingStep),
   ).path.map(({ cellIndex }) => cellIndex);
+  const offPathCellIndex = cellAt(5, 4);
+  const offPathSelected = performTutorialAction(
+    reflectionTutorial,
+    place(counting, {
+      piece: countingStep.piece,
+      cellIndex: offPathCellIndex,
+    }),
+    { type: "cell", cellIndex: offPathCellIndex },
+  );
 
   test("操作を教える手順では覆わないこと", () => {
     const result = getReflectionTutorialStepSpotlight(
@@ -816,6 +883,16 @@ describe("getReflectionTutorialStepSpotlight", () => {
     expect(result.entries).toEqual(countingStep.reasonEntries);
     expect(result.cellIndices).toEqual(expect.arrayContaining(countingPath));
     expect(result.cellIndices).toContain(countingStep.cellIndex);
+  });
+
+  test("光の通り道の外に置いたピースを選んでも、そのマスを抜くこと", () => {
+    const result = getReflectionTutorialStepSpotlight(
+      situationOf(offPathSelected),
+      offPathSelected.boardState,
+    );
+
+    expect(countingPath).not.toContain(offPathCellIndex);
+    expect(result.cellIndices).toContain(offPathCellIndex);
   });
 });
 

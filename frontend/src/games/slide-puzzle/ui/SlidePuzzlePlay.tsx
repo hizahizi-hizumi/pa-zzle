@@ -129,16 +129,18 @@ export function SlidePuzzlePlay({
         />
       )}
     >
-      <main className="flex min-h-0 flex-1 items-center justify-center px-3 pt-2 pb-6 [container-type:size] sm:px-6 sm:pb-8">
-        <div className="relative aspect-square w-[min(100cqw,100cqh,40rem)]">
-          <SlidePuzzleBoard
-            board={board}
-            operation={operation}
-            interactionDisabled={progress !== "playing"}
-            clearing={progress === "clearing"}
-            onSlideTile={onSlideTile}
-            onClearAnimationComplete={onClearAnimationComplete}
-          />
+      <main className="min-h-0 flex-1 px-3.5 pb-5.25 sm:px-6">
+        <div className="flex size-full items-center justify-center [container-type:size]">
+          <div className="relative aspect-square w-[min(100cqw,100cqh,40rem)]">
+            <SlidePuzzleBoard
+              board={board}
+              operation={operation}
+              interactionDisabled={progress !== "playing"}
+              clearing={progress === "clearing"}
+              onSlideTile={onSlideTile}
+              onClearAnimationComplete={onClearAnimationComplete}
+            />
+          </div>
         </div>
       </main>
     </GamePlayFrame>

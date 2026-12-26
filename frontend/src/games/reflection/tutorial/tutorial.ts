@@ -61,6 +61,8 @@ export type ReflectionTutorialMove = {
   fittedCellIndex: number | null;
   litEntry: ReflectionEntry | null;
   piecePlaced: boolean;
+  /** 手を離した後に置くピースを、この手で先に正しいマスへ置いた所。 */
+  settledCellIndex: number | null;
 };
 
 export type ReflectionTutorialBoardState = {
@@ -291,13 +293,21 @@ function getStepStartBoard(step: ReflectionTutorialStep): ReflectionBoard {
   return { size: SIZE, cells };
 }
 
+/** 手を離した後に置くピースが、手順の間に先に正しいマスへ置かれている所。 */
+function listSettledCellIndices(board: ReflectionBoard): number[] {
+  return freePlacements.flatMap(({ piece, cellIndex }) =>
+    board.cells[cellIndex] === piece ? [cellIndex] : [],
+  );
+}
+
 function listChangedCellIndices(
   step: ReflectionTutorialStep,
   board: ReflectionBoard,
 ): number[] {
   const start = getStepStartBoard(step);
+  const settled = listSettledCellIndices(board);
   return board.cells.flatMap((cell, index) =>
-    cell === start.cells[index] ? [] : [index],
+    cell === start.cells[index] || settled.includes(index) ? [] : [index],
   );
 }
 
@@ -309,6 +319,25 @@ function findStepPlacedCellIndex(
   return listChangedCellIndices(step, board)[0] ?? null;
 }
 
+/** 手順のマスでない所に置いていて、結果の光を言葉で返す所。置いた直後か、選び直している間だけ返す。 */
+function findStrayCellIndex(
+  step: ReflectionTutorialStep,
+  { session, lastMove }: ReflectionTutorialBoardState,
+): number | null {
+  const placed = findStepPlacedCellIndex(step, session.puzzleState);
+  if (placed !== null) {
+    return placed;
+  }
+  const { selection } = session;
+  return (
+    listSettledCellIndices(session.puzzleState).find(
+      (index) =>
+        index === lastMove?.settledCellIndex ||
+        (selection?.type === "cell" && selection.cellIndex === index),
+    ) ?? null
+  );
+}
+
 function choosesCell(step: ReflectionTutorialStep): boolean {
   return step.choice === "cell" || step.choice === "both";
 }
@@ -317,11 +346,31 @@ function choosesPiece(step: ReflectionTutorialStep): boolean {
   return step.choice === "piece" || step.choice === "both";
 }
 
+function findNewlySettledCellIndex(
+  before: ReflectionSession,
+  after: ReflectionSession,
+): number | null {
+  const { cells } = after.puzzleState;
+  return (
+    listSettledCellIndices(after.puzzleState).find(
+      (index) => before.puzzleState.cells[index] !== cells[index],
+    ) ?? null
+  );
+}
+
 function isWithinStep(
   step: ReflectionTutorialStep,
+  before: ReflectionSession,
   session: ReflectionSession,
 ): boolean {
   const { cells } = session.puzzleState;
+  const settled = listSettledCellIndices(session.puzzleState);
+  if (
+    findNewlySettledCellIndex(before, session) !== null &&
+    !choosesCell(step)
+  ) {
+    return false;
+  }
   const changed = listChangedCellIndices(step, session.puzzleState);
   if (changed.length > 1) {
     return false;
@@ -344,7 +393,10 @@ function isWithinStep(
     case "stock":
       return choosesPiece(step) || selection.piece === step.piece;
     case "cell":
-      return selection.cellIndex === placedCellIndex;
+      return (
+        selection.cellIndex === placedCellIndex ||
+        settled.includes(selection.cellIndex)
+      );
   }
 }
 
@@ -416,7 +468,7 @@ function performReflectionTutorialAction(
   const session = applyAction(state.session, action);
   if (
     session === state.session ||
-    (step !== null && !isWithinStep(step, session))
+    (step !== null && !isWithinStep(step, state.session, session))
   ) {
     return { state, outcome: "ignored" };
   }
@@ -431,6 +483,9 @@ function performReflectionTutorialAction(
       fittedCellIndex: stepped ? step.cellIndex : null,
       litEntry,
       piecePlaced: isPiecePlaced(state.session, session),
+      settledCellIndex: stepped
+        ? null
+        : findNewlySettledCellIndex(state.session, session),
     },
   };
   if (session.status === "cleared") {
@@ -508,9 +563,10 @@ function getStepLightEntry(
 
 function describeStep(
   step: ReflectionTutorialStep,
-  session: ReflectionSession,
+  state: ReflectionTutorialBoardState,
 ): TutorialMessage {
-  const placedCellIndex = findStepPlacedCellIndex(step, session.puzzleState);
+  const { session } = state;
+  const placedCellIndex = findStrayCellIndex(step, state);
   const lightEntry = getStepLightEntry(step, session.puzzleState);
   if (placedCellIndex !== null && step.choice !== "none" && lightEntry) {
     const selected =
@@ -541,12 +597,12 @@ const unsolvedMessage: TutorialMessage = {
 
 export function describeReflectionTutorialMessage(
   { step }: ReflectionTutorialSituation,
-  { session }: ReflectionTutorialBoardState,
+  state: ReflectionTutorialBoardState,
 ): TutorialMessage {
   if (step !== null) {
-    return describeStep(step, session);
+    return describeStep(step, state);
   }
-  return isStockEmpty(session) ? unsolvedMessage : freePlay;
+  return isStockEmpty(state.session) ? unsolvedMessage : freePlay;
 }
 
 export const REFLECTION_TUTORIAL_PROGRESS_STEP_COUNT = placements.length;
@@ -583,13 +639,13 @@ function markNamedPieces(
 
 export function listReflectionTutorialStepMarks(
   { step }: ReflectionTutorialSituation,
-  { session }: ReflectionTutorialBoardState,
+  state: ReflectionTutorialBoardState,
 ): ReflectionTutorialMark[] {
   if (step === null) {
     return [];
   }
-  const { selection } = session;
-  const placedCellIndex = findStepPlacedCellIndex(step, session.puzzleState);
+  const { selection } = state.session;
+  const placedCellIndex = findStrayCellIndex(step, state);
   if (placedCellIndex !== null) {
     const placedSelected =
       selection?.type === "cell" && selection.cellIndex === placedCellIndex;
@@ -625,6 +681,10 @@ export function listReflectionTutorialStepMarks(
   return marks;
 }
 
+function listSelectedCellIndices({ selection }: ReflectionSession): number[] {
+  return selection?.type === "cell" ? [selection.cellIndex] : [];
+}
+
 function spotlightReasons(
   board: ReflectionBoard,
   reasonEntries: readonly ReflectionEntry[],
@@ -653,9 +713,12 @@ export function getReflectionTutorialStepSpotlight(
     board,
     step?.reasonEntries ?? [],
     step ? getStepLightEntry(step, board) : null,
-    listReflectionTutorialStepMarks(situation, state).flatMap(({ target }) =>
-      target.type === "cell" ? [target.cellIndex] : [],
-    ),
+    [
+      ...listReflectionTutorialStepMarks(situation, state).flatMap(
+        ({ target }) => (target.type === "cell" ? [target.cellIndex] : []),
+      ),
+      ...listSelectedCellIndices(state.session),
+    ],
   );
 }
 
@@ -667,7 +730,10 @@ export function getReflectionTutorialHintSpotlight(
     session.puzzleState,
     hint.reasonEntries,
     hint.reasonEntries[0] ?? null,
-    hint.target.type === "cell" ? [hint.target.cellIndex] : [],
+    [
+      ...(hint.target.type === "cell" ? [hint.target.cellIndex] : []),
+      ...listSelectedCellIndices(session),
+    ],
   );
 }
 

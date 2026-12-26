@@ -9,40 +9,22 @@ import {
 import { TutorialCue } from "@/components/TutorialCue";
 import { TutorialSpotlight } from "@/components/TutorialSpotlight";
 import type { ReflectionCell } from "@/games/reflection/puzzle/board";
-import type { ReflectionSide } from "@/games/reflection/puzzle/laser";
-import { LASER_TIP_OUTSET } from "@/games/reflection/ui/board/board-geometry";
 import type { ReflectionCue } from "@/games/reflection/ui/board/cue";
 import { cn } from "@/lib/utils";
 
-type ReflectionCuePlace = "cell" | "row-clue" | "column-clue" | "stock";
+type ReflectionCuePlace = "cell" | "clue" | "stock";
 
 const cueOutlineClassNames = {
-  cell: "inset-1",
-  "row-clue": "inset-0.5",
-  "column-clue": "inset-0.5",
-  stock: "inset-0.5",
+  // 斜め鏡の両端に枠が重ならないよう、マスの縁に寄せる。
+  cell: "inset-px",
+  clue: "inset-0.5",
+  // 選んでいる面の縁に重ねる。
+  stock: "inset-[calc(var(--reflection-stock-px)*3)] rounded-md",
 } as const satisfies Record<ReflectionCuePlace, string>;
-
-const spotlightClassNames = {
-  cell: "inset-0",
-  "row-clue": "inset-y-0 -inset-x-[5%]",
-  "column-clue": "inset-x-0 -inset-y-[5%]",
-  stock: "inset-0",
-} as const satisfies Record<ReflectionCuePlace, string>;
-
-/** 盤面の端のマスでは、枠の口にある光路の端まで浮かび上がらせる。 */
-function getCellSpotlightStyle(
-  boardEdges: readonly ReflectionSide[],
-): CSSProperties {
-  return Object.fromEntries(
-    boardEdges.map((side) => [side, `${-LASER_TIP_OUTSET * 100}%`]),
-  );
-}
 
 const pointerPlacements = {
   cell: "center",
-  "row-clue": "center",
-  "column-clue": "center",
+  clue: "center",
   stock: "below",
 } as const satisfies Record<ReflectionCuePlace, "below" | "center">;
 
@@ -50,7 +32,8 @@ type ReflectionCueLayerProps = {
   cues: readonly ReflectionCue[];
   place: ReflectionCuePlace;
   cell?: ReflectionCell;
-  boardEdges?: readonly ReflectionSide[];
+  /** 浮かび上がらせる範囲を、置き場所の縁より外へ広げる。 */
+  spotlightInsets?: CSSProperties;
 };
 
 type HintPlacement = {
@@ -73,8 +56,7 @@ function getHintPlacement(
         pointer: "inside-corner",
         corner: cell === "backslash" ? "bottom-left" : "bottom-right",
       };
-    case "row-clue":
-    case "column-clue":
+    case "clue":
       return { frame: "edge", pointer: "outside-corner" };
     case "stock":
       return { frame: "edge", pointer: "inside-corner", corner: "bottom-left" };
@@ -85,7 +67,7 @@ export function ReflectionCueLayer({
   cues,
   place,
   cell,
-  boardEdges = [],
+  spotlightInsets,
 }: ReflectionCueLayerProps) {
   return cues.map(function renderCue(cue) {
     if (cue.kind === "hint") {
@@ -102,9 +84,9 @@ export function ReflectionCueLayer({
         <span
           key={cue.kind}
           className="pointer-events-none absolute inset-0"
-          style={getCellSpotlightStyle(boardEdges)}
+          style={spotlightInsets}
         >
-          <TutorialSpotlight active className={spotlightClassNames[place]} />
+          <TutorialSpotlight active className="inset-0" />
         </span>
       );
     }

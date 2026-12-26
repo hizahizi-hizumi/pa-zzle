@@ -96,7 +96,10 @@ export function ReflectionTutorialRewind({
                   gridColumn: (cellIndex % goal.size) + 1,
                 }}
               >
-                <ReflectionPieceIcon piece={cell} size="cell" />
+                <ReflectionPieceIcon
+                  piece={cell}
+                  place={{ type: "cell", boardSize: goal.size }}
+                />
               </div>
             ))}
           </div>

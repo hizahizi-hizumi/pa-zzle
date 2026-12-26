@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { type CSSProperties, useCallback, useState } from "react";
 
 import type { TapHandlers } from "@/components/touch-tap";
 import {
@@ -9,16 +9,11 @@ import {
   type ReflectionSide,
   reflectionSides,
 } from "@/games/reflection/puzzle/laser";
+import { getReflectionFrameWidth } from "@/games/reflection/ui/board/board-geometry";
 import type { ReflectionCue } from "@/games/reflection/ui/board/cue";
 import { ReflectionCueLayer } from "@/games/reflection/ui/board/ReflectionCueLayer";
 import { ReflectionPieceIcon } from "@/games/reflection/ui/board/ReflectionPieceIcon";
 import { reflectionPieceLabels } from "@/games/reflection/ui/piece-label";
-import { reflectionPieceToneClassNames } from "@/games/reflection/ui/reflection-tone";
-
-const SELECTION_CORNERS =
-  "linear-gradient(currentColor,currentColor) top left/28% 2px no-repeat,linear-gradient(currentColor,currentColor) top left/2px 28% no-repeat,linear-gradient(currentColor,currentColor) top right/28% 2px no-repeat,linear-gradient(currentColor,currentColor) top right/2px 28% no-repeat,linear-gradient(currentColor,currentColor) bottom left/28% 2px no-repeat,linear-gradient(currentColor,currentColor) bottom left/2px 28% no-repeat,linear-gradient(currentColor,currentColor) bottom right/28% 2px no-repeat,linear-gradient(currentColor,currentColor) bottom right/2px 28% no-repeat";
-
-import { cn } from "@/lib/utils";
 
 type ReflectionCellProps = {
   size: number;
@@ -35,18 +30,24 @@ type ReflectionCellProps = {
   initialPieceStill?: boolean;
 };
 
-function listBoardEdges(
+/** 盤面の端のマスでは、枠の口にある光路の端まで浮かび上がらせる。 */
+function getSpotlightInsets(
   size: number,
   row: number,
   column: number,
-): ReflectionSide[] {
+): CSSProperties {
   const touching = {
     top: row === 0,
     right: column === size - 1,
     bottom: row === size - 1,
     left: column === 0,
   } as const satisfies Record<ReflectionSide, boolean>;
-  return reflectionSides.filter((side) => touching[side]);
+  const inset = `${-getReflectionFrameWidth(size) * 100}%`;
+  return Object.fromEntries(
+    reflectionSides
+      .filter((side) => touching[side])
+      .map((side) => [side, inset]),
+  );
 }
 
 export function ReflectionCell({
@@ -87,30 +88,19 @@ export function ReflectionCell({
       onPointerUp={selectHandlers.onPointerUp}
       onClick={selectHandlers.onClick}
       onFocus={() => onFocus(focusKey)}
-      className="relative flex min-h-0 min-w-0 touch-manipulation select-none items-center justify-center text-foreground outline-none transition-colors duration-(--duration-fast) focus-visible:z-10 focus-visible:bg-accent/70 focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-foreground/70 disabled:cursor-default enabled:hover:bg-accent/50 enabled:active:bg-accent"
+      className="relative flex min-h-0 min-w-0 touch-manipulation select-none items-center justify-center outline-none transition-colors duration-(--duration-fast) focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-play-given disabled:cursor-default enabled:hover:bg-play-own/10 enabled:active:bg-play-own/20"
     >
       <ReflectionCueLayer
         cues={cues}
         place="cell"
         cell={cell}
-        boardEdges={listBoardEdges(size, row, column)}
+        spotlightInsets={getSpotlightInsets(size, row, column)}
       />
-      {selected && cell !== null ? (
-        <span
-          aria-hidden="true"
-          className={cn(
-            "pointer-events-none absolute inset-[10%]",
-            reflectionPieceToneClassNames[cell],
-          )}
-          data-selection-mark=""
-          style={{ background: SELECTION_CORNERS }}
-        />
-      ) : null}
       {cell !== null ? (
         <ReflectionPieceIcon
           key={cell}
           piece={cell}
-          size="cell"
+          place={{ type: "cell", boardSize: size }}
           appearing={!initialPieceStill || cellChanged}
         />
       ) : null}

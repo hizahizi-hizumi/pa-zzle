@@ -16,14 +16,17 @@ import {
 import type { SlidePuzzleTileCue } from "@/games/slide-puzzle/ui/board/tile-cue";
 
 export const tileSizeClassByBoardSize: Record<SlidePuzzleBoardSize, string> = {
-  3: "size-1/3",
+  // 1/3 は割り切れず、整数の px のはずの一辺が切り捨てで縮むので、わずかに足す。
+  3: "size-[calc(100%/3+0.01px)]",
   4: "size-1/4",
   5: "size-1/5",
 };
 
-export const tileFaceShapeClassName = "inset-(--tile-gap) rounded-[0.4cqw]";
+export const tileFaceShapeClassName = "inset-(--tile-gap) rounded-md";
 
-const cuePlacementClassName = `pointer-events-none absolute ${tileFaceShapeClassName}`;
+// 印の外側の白い縁がタイルからはみ出すと、覆いの内と外で色が分かれるので、縁の分だけ内側に置く。
+const cuePlacementClassName =
+  "pointer-events-none absolute inset-[calc(var(--tile-gap)+2px)] rounded-md";
 
 type SlidePuzzleTileProps = {
   tile: SlidePuzzleTileNumber;
@@ -94,7 +97,7 @@ export function SlidePuzzleTile({
           className={cuePlacementClassName}
         >
           {cue.pointed ? (
-            // タイルは隙間なく詰まっているので、指は下のタイルではなく、押すタイルの中を指す。
+            // 隣のタイルとの隙間は細いので、指は下のタイルではなく、押すタイルの中を指す。
             <TutorialCue
               kind="pointer"
               placement="center"

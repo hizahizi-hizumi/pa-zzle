@@ -35,6 +35,7 @@ export function SlidePuzzleClosedRing({
 }: SlidePuzzleClosedRingProps) {
   const traceRef = useRef<SVGCircleElement>(null);
   const fillRef = useRef<SVGCircleElement>(null);
+  const underlayRef = useRef<SVGCircleElement>(null);
   const circle = {
     cx: RING_CENTER,
     cy: RING_CENTER,
@@ -52,6 +53,7 @@ export function SlidePuzzleClosedRing({
         [
           traceRef.current?.animate?.(ringTraceKeyframes, ringTraceTiming),
           fillRef.current?.animate?.(ringFillKeyframes, ringFillTiming),
+          underlayRef.current?.animate?.(ringFillKeyframes, ringFillTiming),
         ].filter((animation) => animation !== undefined),
       completion: { type: "after-animations", holdMs: RING_CLOSED_HOLD_MS },
       reducedMotionHoldMs: REDUCED_MOTION_RING_CLOSED_HOLD_MS,
@@ -62,6 +64,14 @@ export function SlidePuzzleClosedRing({
 
   return (
     <>
+      {/* 背景は盤面の外にあって乗算の相手にならないので、円の中でもタイルの境目が残るよう、隙間の下に色を敷く。 */}
+      <svg
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -z-1 size-full"
+        viewBox={viewBox}
+      >
+        <circle ref={underlayRef} className="fill-play-recess" {...circle} />
+      </svg>
       {/* 数字の上から染めても数字が沈まないよう、塗りだけを乗算で重ねる。 */}
       <svg
         aria-hidden="true"
