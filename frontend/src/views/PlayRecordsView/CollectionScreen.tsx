@@ -30,7 +30,6 @@ export function CollectionScreen({ records, now }: CollectionScreenProps) {
     gameCatalog.map(({ id }) => id),
     preferredOrder,
   );
-  const activeId = selectedId ?? orderedIds[0] ?? "";
   const journey = useMemo(
     () =>
       createCollectionJourney(
@@ -40,6 +39,10 @@ export function CollectionScreen({ records, now }: CollectionScreenProps) {
       ),
     [records, now],
   );
+  if (selectedId === null && journey.latestClearedGameId !== null) {
+    setSelectedId(journey.latestClearedGameId);
+  }
+  const activeId = selectedId ?? orderedIds[0] ?? "";
   const activePeriod = period < 0 ? journey.periods.length - 1 : period;
   const activeMonth = journey.periods[activePeriod];
   const currentGames = journey.snapshots[activePeriod] ?? [];

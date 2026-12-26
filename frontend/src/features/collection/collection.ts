@@ -41,6 +41,7 @@ export type CollectionJourney = {
   periods: readonly CollectionMonth[];
   snapshots: readonly (readonly CollectionGame[])[];
   activity: Readonly<Record<string, readonly CollectionActivity[]>>;
+  latestClearedGameId: string | null;
 };
 
 export type CollectionSource = ClearedProblemSource;
@@ -117,6 +118,7 @@ export function createCollectionJourney(
 ): CollectionJourney {
   const finalMonth = monthNumber(now.getTime());
   const sources = new Map(games.map((game) => [game.id, game]));
+  let latestCleared: PlayRecord | null = null;
   const validRecords: (Omit<SolvedRecord, "monthIndex"> & { month: number })[] =
     [];
 
@@ -129,6 +131,9 @@ export function createCollectionJourney(
     if (!game) continue;
     const problem = toClearedProblem(record, game);
     if (problem === null) continue;
+    if (!latestCleared || record.completedAt >= latestCleared.completedAt) {
+      latestCleared = record;
+    }
     validRecords.push({
       gameId: game.id,
       problemKey: `${problem.difficulty}:${problem.problemId}`,
@@ -192,7 +197,12 @@ export function createCollectionJourney(
     );
   }
 
-  return { periods, snapshots, activity };
+  return {
+    periods,
+    snapshots,
+    activity,
+    latestClearedGameId: latestCleared?.gameId ?? null,
+  };
 }
 
 export function totalCollectionCounts(

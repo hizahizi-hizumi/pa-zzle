@@ -30,8 +30,10 @@ export function CollectionTowers({
     const selected =
       container?.querySelectorAll<HTMLElement>("[data-game-id]")[selectedIndex];
     if (!container || !selected) return;
-    const left = selected.offsetLeft;
-    const right = left + selected.offsetWidth;
+    // 選んだゲームが端に来ても、その先に続きがあると分かるよう、隣を半分見せる。
+    const neighborPeek = selected.offsetWidth / 2;
+    const left = selected.offsetLeft - neighborPeek;
+    const right = selected.offsetLeft + selected.offsetWidth + neighborPeek;
     if (left < container.scrollLeft) container.scrollLeft = left;
     else if (right > container.scrollLeft + container.clientWidth) {
       container.scrollLeft = right - container.clientWidth;

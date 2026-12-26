@@ -180,7 +180,7 @@ describe("PlayRecordsView", () => {
         name: "選択中の期間とゲームの記録",
       });
       const monthCell = within(timeline).getByRole("button", {
-        name: `ウォーターソート ${now.getFullYear()}年${now.getMonth() + 1}月: 初クリア0問、評価アップ0問`,
+        name: `マインスイーパー ${now.getFullYear()}年${now.getMonth() + 1}月: 初クリア0問、評価アップ0問`,
       });
 
       expect(within(selectedPeriod).getByText("評価アップ")).toBeTruthy();
@@ -234,7 +234,7 @@ describe("PlayRecordsView", () => {
 
     test("レベル別の集計は必要なときだけ開けること", () => {
       const breakdown = screen.getByRole("region", {
-        name: "ウォーターソートの内訳",
+        name: "マインスイーパーの内訳",
       });
       const toggle = within(breakdown).getByRole("button", {
         name: "レベル別",
