@@ -149,7 +149,7 @@ export function BuildingBlock({
         x={label.x}
         y={label.baseline}
         fontSize={label.fontSize}
-        fontWeight={800}
+        fontWeight={700}
         textAnchor="middle"
         fill={getLabelFill(light, duplicated)}
       >

@@ -23,14 +23,12 @@ describe("ClueSign", () => {
 
     test("まだ決まらない・合った・合わないを、どれも違う見た目にすること", () => {
       const looks = states.map((_, index) => {
-        const label = screen.getByText(String(index + 1));
-        const sign = label.closest("svg");
-        const plate = sign?.querySelector("path");
+        const [label] = screen.getAllByText(String(index + 1));
+        const plate = label?.closest("svg")?.querySelector(":scope > path");
         return [
-          sign?.getAttribute("opacity"),
-          plate?.getAttribute("fill"),
-          label.getAttribute("fill"),
-        ].join(" ");
+          plate?.getAttribute("class"),
+          label?.getAttribute("class"),
+        ].join(" / ");
       });
 
       expect(new Set(looks).size).toBe(states.length);

@@ -1,4 +1,4 @@
-import { Fragment, useId } from "react";
+import { playPartStyles } from "@/components/play-part-styles";
 import {
   getSkyscrapersViewpointKey,
   type SkyscrapersViewpoint,
@@ -12,6 +12,7 @@ import {
   formatPoints,
   getBuildingGeometry,
   LOT_UNITS,
+  toLotUnits,
 } from "@/games/skyscrapers/ui/board/building-geometry";
 import { LotMemo } from "@/games/skyscrapers/ui/board/LotMemo";
 
@@ -36,9 +37,11 @@ type CitySceneProps = {
 
 const LOT_INSET = 5;
 const LOT_EXTENT = LOT_UNITS - LOT_INSET * 2;
-const BASE_OVERHANG = 3;
-const BASE_THICKNESS = 5;
+const BASE_OVERHANG_PX = 1.5;
+const BASE_RADIUS_PX = 3;
+const STREET_LINE_INSET_PX = 2;
 const TREE_RADIUS = 5.5;
+const TREE_TOP_RATIO = 0.82;
 
 function getLight(
   lot: SkyscrapersLotView,
@@ -54,13 +57,6 @@ function getLight(
   return lot.visibleFromViewpoint ? "visible" : "hidden";
 }
 
-const lampDirections = {
-  left: { x1: 0, y1: 0, x2: 1, y2: 0 },
-  right: { x1: 1, y1: 0, x2: 0, y2: 0 },
-  top: { x1: 0, y1: 0, x2: 0, y2: 1 },
-  bottom: { x1: 0, y1: 1, x2: 0, y2: 0 },
-} as const satisfies Record<SkyscrapersViewpoint["side"], object>;
-
 /** 街の絵はすべてこの1枚の SVG に描き、マスと絵の座標を1つにそろえる。 */
 export function CityScene({
   size,
@@ -73,9 +69,10 @@ export function CityScene({
   demolished = null,
   completed = false,
 }: CitySceneProps) {
-  const lampId = useId();
   const width = columnCount * LOT_UNITS;
   const height = rowCount * LOT_UNITS;
+  const baseOverhang = toLotUnits(size, BASE_OVERHANG_PX);
+  const streetLineInset = toLotUnits(size, STREET_LINE_INSET_PX);
 
   function getPosition(cellIndex: number): CityScenePosition {
     return {
@@ -90,7 +87,9 @@ export function CityScene({
   }
 
   const selected =
-    selectedCellIndex === null ? null : getPosition(selectedCellIndex);
+    selectedCellIndex === null || completed
+      ? null
+      : getPosition(selectedCellIndex);
   const buildings = lots.flatMap((lot, cellIndex) =>
     lot.height === null ? [] : [{ lot, cellIndex, height: lot.height }],
   );
@@ -112,29 +111,50 @@ export function CityScene({
     (_, index) => (index + 1) * LOT_UNITS,
   );
 
-  /** 陰が続くよう、見る向きには道の上まで塗る。 */
-  const hiddenLotShape =
+  const selectedDistance =
+    selected === null || selectedCellIndex === null
+      ? -1
+      : sightline.indexOf(selectedCellIndex);
+
+  /** 光と陰が続くよう、見る向きには道の上まで塗る。 */
+  const sightedLotShape =
     viewpoint?.side === "left" || viewpoint?.side === "right"
       ? { x: 0, y: LOT_INSET, width: LOT_UNITS, height: LOT_EXTENT }
       : { x: LOT_INSET, y: 0, width: LOT_EXTENT, height: LOT_UNITS };
 
-  function renderLot(cellIndex: number) {
+  function isHiddenLot(cellIndex: number): boolean {
+    const lot = lots[cellIndex];
+    return (
+      lot !== undefined && lot.height !== null && !lot.visibleFromViewpoint
+    );
+  }
+
+  function getLotRect({ row, column }: CityScenePosition) {
+    return {
+      x: column * LOT_UNITS + LOT_INSET,
+      y: row * LOT_UNITS + LOT_INSET,
+      width: LOT_EXTENT,
+      height: LOT_EXTENT,
+    };
+  }
+
+  function getLotFace(cellIndex: number): string {
     const { row, column } = getPosition(cellIndex);
-    const onSelectedLine =
-      !completed && (selected?.row === row || selected?.column === column);
+    if (selected?.row === row && selected.column === column) {
+      return playPartStyles.selectedFace;
+    }
+    return selected?.row === row || selected?.column === column
+      ? "fill-(--city-related-lot)"
+      : "fill-(--city-lot)";
+  }
+
+  function renderLot(cellIndex: number) {
+    const position = getPosition(cellIndex);
     return (
       <rect
-        key={`${row}:${column}`}
-        data-lot={cellIndex}
-        x={column * LOT_UNITS + LOT_INSET}
-        y={row * LOT_UNITS + LOT_INSET}
-        width={LOT_EXTENT}
-        height={LOT_EXTENT}
-        fill={
-          onSelectedLine
-            ? "var(--city-lot-on-selected-line)"
-            : "var(--city-lot)"
-        }
+        key={`${position.row}:${position.column}`}
+        {...getLotRect(position)}
+        className={getLotFace(cellIndex)}
       />
     );
   }
@@ -142,21 +162,16 @@ export function CityScene({
   function renderLamp({ side, index }: SkyscrapersViewpoint) {
     const alongRow = side === "left" || side === "right";
     return (
-      <>
-        <linearGradient id={lampId} {...lampDirections[side]}>
-          <stop offset="0" stopColor="var(--city-lamp)" stopOpacity={0.95} />
-          <stop offset="1" stopColor="var(--city-lamp)" stopOpacity={0.3} />
-        </linearGradient>
-        <rect
-          data-sight-lamp=""
-          className="[transform-box:fill-box]"
-          x={alongRow ? 0 : index * LOT_UNITS + LOT_INSET}
-          y={alongRow ? index * LOT_UNITS + LOT_INSET : 0}
-          width={alongRow ? width : LOT_EXTENT}
-          height={alongRow ? LOT_EXTENT : height}
-          fill={`url(#${lampId})`}
-        />
-      </>
+      <rect
+        key={viewpointKey}
+        data-sight-lamp=""
+        className="[transform-box:fill-box]"
+        x={alongRow ? 0 : index * LOT_UNITS + LOT_INSET}
+        y={alongRow ? index * LOT_UNITS + LOT_INSET : 0}
+        width={alongRow ? width : LOT_EXTENT}
+        height={alongRow ? LOT_EXTENT : height}
+        fill="var(--city-lamp)"
+      />
     );
   }
 
@@ -167,29 +182,66 @@ export function CityScene({
       className="absolute inset-0 size-full overflow-visible"
     >
       <rect
-        x={-BASE_OVERHANG}
-        y={-BASE_OVERHANG}
-        width={width + BASE_OVERHANG * 2}
-        height={height + BASE_OVERHANG * 2 + BASE_THICKNESS}
-        fill="var(--city-base-edge)"
-      />
-      <rect
-        x={-BASE_OVERHANG}
-        y={-BASE_OVERHANG}
-        width={width + BASE_OVERHANG * 2}
-        height={height + BASE_OVERHANG * 2}
+        x={-baseOverhang}
+        y={-baseOverhang}
+        width={width + baseOverhang * 2}
+        height={height + baseOverhang * 2}
+        rx={toLotUnits(size, BASE_RADIUS_PX)}
         fill="var(--city-street)"
       />
       <path
         stroke="var(--city-street-line)"
-        strokeWidth={2.4}
+        strokeWidth={2.6}
         strokeDasharray="8 8"
         d={[
-          ...columnStreets.map((x) => `M${x} 0V${height}`),
-          ...rowStreets.map((y) => `M0 ${y}H${width}`),
+          ...columnStreets.map(
+            (x) => `M${x} ${streetLineInset}V${height - streetLineInset}`,
+          ),
+          ...rowStreets.map(
+            (y) => `M${streetLineInset} ${y}H${width - streetLineInset}`,
+          ),
         ].join("")}
       />
       {lots.map((_, cellIndex) => renderLot(cellIndex))}
+      {/* 合った明かり。動きのためだけに置き、動いていない間は見せない。空き地の色を直に変えると、`color-mix` の色からの途中で Chromium が違う色を出す。 */}
+      {buildings.map(({ cellIndex }) => (
+        <rect
+          key={cellIndex}
+          data-lot-glow={cellIndex}
+          {...getLotRect(getPosition(cellIndex))}
+          fill="var(--city-lamp)"
+          opacity={0}
+        />
+      ))}
+      {viewpoint !== null && !completed && renderLamp(viewpoint)}
+      {sightedBuildings.map(
+        ({ lot, cellIndex, distance }) =>
+          !lot.visibleFromViewpoint && (
+            <rect
+              key={`${viewpointKey}:${cellIndex}`}
+              data-sight-shade=""
+              data-sight-distance={distance}
+              transform={getLotTransform(cellIndex)}
+              {...sightedLotShape}
+              fill="var(--city-hidden-lot)"
+            />
+          ),
+      )}
+      {/* 選んだマスは、光や陰を途切れさせないよう、その色のまま濃くする。 */}
+      {selectedCellIndex !== null && selectedDistance >= 0 && (
+        <rect
+          key={`${viewpointKey}:selected:${selectedCellIndex}`}
+          data-sight-shade=""
+          data-sight-distance={selectedDistance}
+          transform={getLotTransform(selectedCellIndex)}
+          {...sightedLotShape}
+          fill={
+            isHiddenLot(selectedCellIndex)
+              ? "var(--city-selected-hidden-lot)"
+              : "var(--city-selected-lamp)"
+          }
+        />
+      )}
       {rowStreets.flatMap((y) =>
         columnStreets.map((x) => (
           <g key={`${x}:${y}`}>
@@ -199,25 +251,14 @@ export function CityScene({
               r={TREE_RADIUS}
               fill="var(--city-tree-shade)"
             />
-            <circle cx={x} cy={y} r={TREE_RADIUS - 1} fill="var(--city-tree)" />
+            <circle
+              cx={x}
+              cy={y}
+              r={TREE_RADIUS * TREE_TOP_RATIO}
+              fill="var(--city-tree)"
+            />
           </g>
         )),
-      )}
-      {viewpoint !== null && !completed && (
-        <Fragment key={viewpointKey}>{renderLamp(viewpoint)}</Fragment>
-      )}
-      {sightedBuildings.map(
-        ({ lot, cellIndex, distance }) =>
-          !lot.visibleFromViewpoint && (
-            <rect
-              key={`${viewpointKey}:${cellIndex}`}
-              data-sight-shade=""
-              data-sight-distance={distance}
-              transform={getLotTransform(cellIndex)}
-              {...hiddenLotShape}
-              fill="var(--city-hidden-lot)"
-            />
-          ),
       )}
       {buildings.map(({ cellIndex, height: buildingHeight }) => (
         <polygon
@@ -268,24 +309,21 @@ export function CityScene({
           </g>
         </g>
       ))}
+      {/* 高いビルは選んだマスの色をほとんど隠すので、ビルの上から線でも囲む。 */}
+      {selected !== null && (
+        <rect
+          {...getLotRect(selected)}
+          data-selected-lot-outline=""
+          vectorEffect="non-scaling-stroke"
+          className="fill-none stroke-(--city-selected-outline) stroke-[2.5px]"
+        />
+      )}
       {demolished !== null && (
         <g transform={getLotTransform(demolished.cellIndex)}>
           <g data-demolished-building opacity={0}>
             <BuildingBlock size={size} height={demolished.height} />
           </g>
         </g>
-      )}
-      {selected !== null && (
-        <rect
-          x={selected.column * LOT_UNITS + LOT_INSET}
-          y={selected.row * LOT_UNITS + LOT_INSET}
-          width={LOT_EXTENT}
-          height={LOT_EXTENT}
-          fill="none"
-          stroke="var(--city-selection)"
-          strokeWidth={3}
-          vectorEffect="non-scaling-stroke"
-        />
       )}
     </svg>
   );

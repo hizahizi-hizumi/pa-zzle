@@ -6,9 +6,9 @@ import {
 
 const sizes = [4, 5, 6, 7];
 
-/** 選択の枠の内側。枠の太さは px で決まり、マスのいちばん小さい画面で、マスの端からここまでに収まる。 */
-const FRAME_INNER_START = 9;
-const FRAME_INNER_END = LOT_UNITS - FRAME_INNER_START;
+/** 空き地の縁から少し離した内側。 */
+const INNER_START = 9;
+const INNER_END = LOT_UNITS - INNER_START;
 
 /** 数字の高さは、文字の大きさの約0.72倍。 */
 const DIGIT_HEIGHT_RATIO = 0.72;
@@ -19,17 +19,15 @@ function listHeights(size: number): number[] {
 
 describe("getBuildingGeometry", () => {
   test.each(sizes)(
-    "一辺 %s の街で、どの高さのビルと影も、選択の枠の内側に収めること",
+    "一辺 %s の街で、どの高さのビルと影も、空き地の内側に収めること",
     (size) => {
       const coordinates = listHeights(size).flatMap((height) => {
         const { silhouette, shadow } = getBuildingGeometry(size, height);
         return [...silhouette, ...shadow].flat();
       });
 
-      expect(Math.min(...coordinates)).toBeGreaterThanOrEqual(
-        FRAME_INNER_START,
-      );
-      expect(Math.max(...coordinates)).toBeLessThanOrEqual(FRAME_INNER_END);
+      expect(Math.min(...coordinates)).toBeGreaterThanOrEqual(INNER_START);
+      expect(Math.max(...coordinates)).toBeLessThanOrEqual(INNER_END);
     },
   );
 
@@ -60,7 +58,7 @@ describe("getBuildingGeometry", () => {
 
 describe("getMemoPlace", () => {
   test.each(sizes)(
-    "一辺 %s の街で、高さごとに違う所を選択の枠の内側に取ること",
+    "一辺 %s の街で、高さごとに違う所を空き地の内側に取ること",
     (size) => {
       const places = listHeights(size).map((height) =>
         getMemoPlace(size, height),
@@ -72,9 +70,9 @@ describe("getMemoPlace", () => {
       expect(
         new Set(places.map(({ x, baseline }) => `${x},${baseline}`)).size,
       ).toBe(size);
-      expect(Math.min(...digitTops)).toBeGreaterThan(FRAME_INNER_START);
+      expect(Math.min(...digitTops)).toBeGreaterThan(INNER_START);
       expect(Math.max(...places.map(({ baseline }) => baseline))).toBeLessThan(
-        FRAME_INNER_END,
+        INNER_END,
       );
     },
   );

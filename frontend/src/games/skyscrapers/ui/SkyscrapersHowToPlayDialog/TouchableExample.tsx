@@ -8,6 +8,9 @@ import {
 } from "@/components/HowToPlayVerdict";
 import { HowToPlayVerdictLine } from "@/components/HowToPlayVerdictLine";
 import { HowToPlayVerdictMark } from "@/components/HowToPlayVerdictMark";
+import { PlayToolButton } from "@/components/PlayToolButton";
+import { getPlaySceneAttributes } from "@/components/play-scene";
+import { MEMO_INPUT_LABEL } from "@/games/play-vocabulary";
 import { createSkyscrapersCityView } from "@/games/skyscrapers/session/city-view";
 import {
   canInputSkyscrapersSessionHeight,
@@ -18,12 +21,11 @@ import {
   type SkyscrapersKeyCommand,
 } from "@/games/skyscrapers/ui/board/keyboard-input";
 import { SKYSCRAPERS_CLUE_BAND_PX } from "@/games/skyscrapers/ui/board/SkyscrapersBoard";
-import { cityColorStyle } from "@/games/skyscrapers/ui/city-colors";
 import { SkyscrapersHeightPad } from "@/games/skyscrapers/ui/SkyscrapersHeightPad";
 import {
   ExampleCity,
   SKYSCRAPERS_EXAMPLE_CELL,
-  SKYSCRAPERS_EXAMPLE_MAT_PADDING,
+  SKYSCRAPERS_EXAMPLE_GROUND_PADDING,
 } from "@/games/skyscrapers/ui/SkyscrapersHowToPlayDialog/ExampleCity";
 import {
   isExampleViewBlockedBySameHeight,
@@ -35,7 +37,7 @@ import { findSelectedExampleCity } from "@/games/skyscrapers/ui/SkyscrapersHowTo
 import type { SkyscrapersHowToPlayExample } from "@/games/skyscrapers/ui/SkyscrapersHowToPlayDialog/figure-boards";
 import { ExampleKeyArea } from "@/games/skyscrapers/ui/SkyscrapersHowToPlayDialog/TouchableExample/ExampleKeyArea";
 import { useTouchableExample } from "@/games/skyscrapers/ui/SkyscrapersHowToPlayDialog/use-touchable-example";
-import { SkyscrapersMemoToggle } from "@/games/skyscrapers/ui/SkyscrapersMemoToggle";
+import { skyscrapersGroundDesign } from "@/games/skyscrapers/ui/skyscrapers-ground-design";
 
 type ExampleRule = "view" | "heights";
 
@@ -44,6 +46,8 @@ type TouchableExampleProps = {
   /** 街の下に判定を出すルール。操作の例では渡さない。 */
   rule?: ExampleRule;
 };
+
+const scene = getPlaySceneAttributes(skyscrapersGroundDesign);
 
 const heightLabels: HowToPlayVerdictLabels = {
   allowed: "全部違う高さ",
@@ -95,7 +99,7 @@ function renderVerdict(rule: ExampleRule, session: SkyscrapersSession) {
 }
 
 /** 左右に札のある街と、プレイ画面と同じ大きさの高さのボタンが、どちらも収まる幅。 */
-const exampleMatWidth = `max(18rem, ${SKYSCRAPERS_EXAMPLE_SIZE} * ${SKYSCRAPERS_EXAMPLE_CELL} + ${SKYSCRAPERS_CLUE_BAND_PX * 2}px + ${SKYSCRAPERS_EXAMPLE_MAT_PADDING})`;
+const exampleGroundWidth = `max(18rem, ${SKYSCRAPERS_EXAMPLE_SIZE} * ${SKYSCRAPERS_EXAMPLE_CELL} + ${SKYSCRAPERS_CLUE_BAND_PX * 2}px + ${SKYSCRAPERS_EXAMPLE_GROUND_PADDING})`;
 
 /** 屋根の数字とメモに指を重ねず、枠はマスの縁に置く。街はテーマで色が変わらない。 */
 const lotHint = (
@@ -119,7 +123,7 @@ const clueHint = (
 const memoHint = (
   <HowToPlayPressHint
     frame="outside"
-    outline="round"
+    outline="square"
     pointer="outside-corner"
   />
 );
@@ -183,7 +187,7 @@ export function TouchableExample({ example, rule }: TouchableExampleProps) {
             rowCount: getRowCount(city),
             columnCount: SKYSCRAPERS_EXAMPLE_SIZE,
           }}
-          matWidth={exampleMatWidth}
+          groundWidth={exampleGroundWidth}
           operation={operation?.city === city ? operation.operation : null}
           renderLotOverlay={(cellIndex) =>
             hint?.kind === "lot" &&
@@ -205,20 +209,13 @@ export function TouchableExample({ example, rule }: TouchableExampleProps) {
   const controls: ReactNode = hasControls ? (
     <ExampleKeyArea onCommand={handleKeyCommand} onArrowKey={handleArrowKey}>
       <div
-        className="flex max-w-full flex-col items-center gap-2 bg-(--city-mat) p-2"
+        {...scene}
+        className="flex max-w-full flex-col items-end gap-4 bg-play-ground p-2"
         style={{
-          ...cityColorStyle,
-          width: exampleMatWidth,
+          ...scene.style,
+          width: exampleGroundWidth,
         }}
       >
-        {hasMemo && (
-          <SkyscrapersMemoToggle
-            active={inputMode === "memo"}
-            disabled={false}
-            overlay={hint?.kind === "memo" ? memoHint : null}
-            onToggle={() => press({ kind: "memo" })}
-          />
-        )}
         <div className="w-full">
           <SkyscrapersHeightPad
             size={SKYSCRAPERS_EXAMPLE_SIZE}
@@ -242,6 +239,17 @@ export function TouchableExample({ example, rule }: TouchableExampleProps) {
             onInputHeight={(height) => press({ kind: "height", height })}
           />
         </div>
+        {hasMemo && (
+          <div className="w-1/4">
+            <PlayToolButton
+              active={inputMode === "memo"}
+              overlay={hint?.kind === "memo" ? memoHint : null}
+              onClick={() => press({ kind: "memo" })}
+            >
+              {MEMO_INPUT_LABEL}
+            </PlayToolButton>
+          </div>
+        )}
       </div>
     </ExampleKeyArea>
   ) : null;

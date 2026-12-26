@@ -31,6 +31,22 @@ const signPlaceClassNames = {
   bottom: "items-start justify-center",
 } as const satisfies Record<SkyscrapersSide, string>;
 
+/** `ClueSign` の札の絵は箱の外側へ寄るので、フォーカスの枠も絵のある所に合わせる。 */
+const focusPlaceClassNames = {
+  left: "inset-y-[7%] right-[15%] left-0",
+  right: "inset-y-[7%] right-0 left-[15%]",
+  top: "inset-x-[7%] top-0 bottom-[15%]",
+  bottom: "inset-x-[7%] top-[15%] bottom-0",
+} as const satisfies Record<SkyscrapersSide, string>;
+
+/** 札の外側の縁に、重ねる印の枠が重ならないようにする。 */
+const overlayPlaceClassNames = {
+  left: "inset-y-0 right-0 -left-1",
+  right: "inset-y-0 -right-1 left-0",
+  top: "inset-x-0 -top-1 bottom-0",
+  bottom: "inset-x-0 top-0 -bottom-1",
+} as const satisfies Record<SkyscrapersSide, string>;
+
 export function ClueButton({ clue, tapHandlers, overlay }: ClueButtonProps) {
   return (
     <button
@@ -49,15 +65,30 @@ export function ClueButton({ clue, tapHandlers, overlay }: ClueButtonProps) {
           signPlaceClassNames[clue.viewpoint.side],
         )}
       >
-        <span className="shrink-0 rounded-sm outline-offset-2 outline-ring group-focus-visible:outline-2 group-focus-visible:outline-solid">
+        <span className="relative shrink-0">
           <ClueSign
             side={clue.viewpoint.side}
             clue={clue.clue}
             state={clue.state}
             viewed={clue.viewed}
           />
+          <span
+            className={cn(
+              "absolute rounded-sm outline-offset-2 outline-ring group-focus-visible:outline-2 group-focus-visible:outline-solid",
+              focusPlaceClassNames[clue.viewpoint.side],
+            )}
+          />
         </span>
-        {overlay}
+        {overlay && (
+          <span
+            className={cn(
+              "pointer-events-none absolute",
+              overlayPlaceClassNames[clue.viewpoint.side],
+            )}
+          >
+            {overlay}
+          </span>
+        )}
       </span>
     </button>
   );

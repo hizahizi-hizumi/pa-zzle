@@ -98,7 +98,7 @@ const buildingGlowFills = {
 
 function animateGlow(
   element: Element | null | undefined,
-  color: Keyframe,
+  lit: Keyframe,
   startMs: number,
   endMs: number,
 ): Animation | undefined {
@@ -107,8 +107,8 @@ function animateGlow(
   return element?.animate?.(
     [
       {},
-      { ...color, offset: switchOffset },
-      { ...color, offset: 1 - switchOffset },
+      { ...lit, offset: switchOffset },
+      { ...lit, offset: 1 - switchOffset },
       {},
     ],
     { duration, delay: startMs },
@@ -139,7 +139,7 @@ export function animateMatchedSightline(
   );
   const endMs = getArrivalMs(lastDistance) + GLOW_HOLD_MS;
 
-  const sign = board.querySelector(`[data-clue="${clueKey}"] [data-clue-sign]`);
+  const sign = board.querySelector(`[data-clue="${clueKey}"] [data-sign-lit]`);
   const signFade = sign?.animate?.(
     [
       { opacity: 1 },
@@ -150,24 +150,15 @@ export function animateMatchedSightline(
   );
   const signFaces = Array.from(
     sign?.querySelectorAll("[data-sign-face]") ?? [],
-    (face) =>
-      animateGlow(
-        face,
-        {
-          fill: "var(--city-viewed-sign)",
-          stroke: "var(--city-viewed-sign)",
-        },
-        startMs,
-        endMs,
-      ),
+    (face) => animateGlow(face, { fill: "var(--city-lamp)" }, startMs, endMs),
   );
   const buildingGlows = visibleBuildings.flatMap(({ cellIndex, distance }) => {
     const arrivalMs = getArrivalMs(distance);
     const building = board.querySelector(`[data-building="${cellIndex}"]`);
     return [
       animateGlow(
-        board.querySelector(`[data-lot="${cellIndex}"]`),
-        { fill: "var(--city-lamp)" },
+        board.querySelector(`[data-lot-glow="${cellIndex}"]`),
+        { opacity: 1 },
         arrivalMs,
         endMs,
       ),
