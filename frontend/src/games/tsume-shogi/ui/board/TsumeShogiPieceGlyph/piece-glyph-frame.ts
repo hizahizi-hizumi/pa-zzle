@@ -27,8 +27,8 @@ export const glyphSizeClassNames = {
   // 駒の絵の上下には余白があるので、絵の本体が字と縁を除いた高さに収まる大きさまで広げる。
   choice:
     "aspect-[352/386] h-[min(78cqh,calc((100cqh-var(--promotion-label-size)-4px)/0.87))]",
-  hand: "aspect-[352/386] h-[2.43rem]",
-  "hand-compact": "aspect-[352/386] h-[2.04rem]",
+  hand: "aspect-[352/386] h-(--hand-piece-size)",
+  "hand-compact": "aspect-[352/386] h-[calc(var(--hand-piece-size)*0.84)]",
   movement: "aspect-[352/386] h-6",
 } as const;
 

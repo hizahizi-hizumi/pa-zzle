@@ -161,7 +161,7 @@ describe("TsumeShogiBoard", () => {
       render(renderBoard({ shownMoves: [lastMove] }));
     });
 
-    test("選んでいる駒の升では選んだ地を優先し、移動元にも最後の手の地を付けないこと", () => {
+    test("選んでいる駒の升では持ち上げた姿を優先し、移動元にも最後の手の地を付けないこと", () => {
       const marked = [
         getSquareButton("4三 攻方の金"),
         getSquareButton("4四"),
@@ -199,6 +199,51 @@ describe("TsumeShogiBoard", () => {
       );
 
       expect(marked).toEqual([true, false]);
+    });
+  });
+
+  describe("誤王手から玉方に逃れられた場合", () => {
+    const wrongCheck: TsumeShogiPlayedMove = {
+      ...lastMove,
+      move: { kind: "drop", pieceType: "gold", to: { file: 6, rank: 2 } },
+      line: "wrong",
+    };
+    const kingEscape: TsumeShogiPlayedMove = {
+      ...lastMove,
+      side: "defender",
+      move: {
+        kind: "board",
+        from: { file: 5, rank: 2 },
+        to: { file: 5, rank: 1 },
+        promote: false,
+      },
+      pieceType: "king",
+      line: "wrong",
+    };
+
+    function getFace(name: string): string {
+      const { className } = getSquareButton(name);
+      if (className.includes(tsumeShogiToneClassNames.squareWrongCheck)) {
+        return "誤り";
+      }
+      return className.includes(tsumeShogiToneClassNames.squareLastMove)
+        ? "最後の手"
+        : "無し";
+    }
+
+    test("玉方が応じる前は、誤王手の升にも最後の手の地を付けること", () => {
+      render(renderBoard({ shownMoves: [wrongCheck] }));
+
+      expect(getFace("6二")).toBe("最後の手");
+    });
+
+    test("玉方が応じた後は、誤王手の升を誤りの地にし、逃れた玉の升には最後の手の地を付けること", () => {
+      render(renderBoard({ shownMoves: [wrongCheck, kingEscape] }));
+
+      expect([getFace("6二"), getFace("5一 玉方の玉")]).toEqual([
+        "誤り",
+        "最後の手",
+      ]);
     });
   });
 
