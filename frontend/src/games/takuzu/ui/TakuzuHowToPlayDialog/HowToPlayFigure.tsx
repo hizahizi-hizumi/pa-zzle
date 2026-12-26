@@ -2,6 +2,8 @@ import { type CSSProperties, useState } from "react";
 import { useCellSecondaryClick } from "@/components/cell-secondary-click";
 
 import { HowToPlayPressHint } from "@/components/HowToPlayPressHint";
+import { playPartStyles } from "@/components/play-part-styles";
+import { getPlaySceneAttributes } from "@/components/play-scene";
 import type { TakuzuCell, TakuzuLine } from "@/games/takuzu/puzzle/board";
 import {
   getNextTakuzuCell,
@@ -10,7 +12,8 @@ import {
 import type { TakuzuLineViolationView } from "@/games/takuzu/session/session";
 import {
   takuzuCellSurfaceClassName,
-  takuzuFigureFrameClassName,
+  takuzuCurrentFigureClassName,
+  takuzuScreenClassName,
 } from "@/games/takuzu/ui/board/board-surface-style";
 import {
   getTakuzuCellAccessibleName,
@@ -19,16 +22,29 @@ import {
 import {
   takuzuCellButtonClassName,
   takuzuCurrentCellClassName,
+  takuzuFocusFrameClassName,
 } from "@/games/takuzu/ui/board/cell-button-style";
 import { TakuzuCellFace } from "@/games/takuzu/ui/board/TakuzuCellFace";
+import {
+  getTerminalScreenHeight,
+  getTerminalScreenWidth,
+  TERMINAL_CELL_HEIGHT,
+  TERMINAL_CELL_WIDTH,
+  TERMINAL_SCREEN_PADDING,
+  toTerminalCellWidths,
+} from "@/games/takuzu/ui/board/terminal-geometry";
 import { takuzuTileNames } from "@/games/takuzu/ui/board/tile-names";
 import {
   lineViolationBarClassName,
   lineViolationBarPlacementClassNames,
   overfilledDigitMarkClassName,
   runViolationCellClassName,
+  runViolationDigitClassName,
+  violatedCellPressClassName,
 } from "@/games/takuzu/ui/board/violation-mark-style";
 import {
+  violationDigitImmediateTimingClassName,
+  violationDigitTimingClassName,
   violationMarkImmediateTimingClassName,
   violationMarkTimingClassName,
 } from "@/games/takuzu/ui/board/violation-mark-timing";
@@ -41,7 +57,7 @@ import {
   type TakuzuExampleMarks,
 } from "@/games/takuzu/ui/TakuzuHowToPlayDialog/example-board";
 import { RowDifferenceBar } from "@/games/takuzu/ui/TakuzuHowToPlayDialog/RowDifferenceBar";
-import { terminalSceneColorClassName } from "@/games/takuzu/ui/terminal-scene-colors";
+import { takuzuGroundDesign } from "@/games/takuzu/ui/takuzu-ground-design";
 import { cn } from "@/lib/utils";
 
 export type HowToPlayFigureSize = "goal" | "example" | "inherited";
@@ -67,32 +83,50 @@ type HowToPlayFigureProps = {
 
 type LineEdge = "start" | "end";
 
-const frameLineWidthPx = 2;
-
-const outerBorderWidthPx = frameLineWidthPx * 2;
-
-function getBoardHeight(rowCount: number): string {
-  return `calc(${rowCount} * var(--takuzu-figure-cell) + ${outerBorderWidthPx}px)`;
+function getFigureLength(length: number): string {
+  return `calc(${toTerminalCellWidths(length)} * var(--takuzu-figure-cell))`;
 }
+
+/** いちばん横に長い例の、横のマスの数。 */
+const WIDEST_EXAMPLE_COLUMN_COUNT = 8;
+
+const exampleCellSizeStyle = {
+  "--takuzu-widest-example": toTerminalCellWidths(
+    getTerminalScreenWidth(WIDEST_EXAMPLE_COLUMN_COUNT),
+  ),
+} as CSSProperties;
+
+/** ゴールの盤面のまわりに見せる地の幅。白いページの上で盤面の端が見えるようにする。 */
+const GOAL_GROUND_PADDING_PX = 8;
+
+const figurePaddingStyle = {
+  "--takuzu-screen-padding-inline": `${(100 * TERMINAL_SCREEN_PADDING) / TERMINAL_CELL_WIDTH}%`,
+  "--takuzu-screen-padding-block": `${(100 * TERMINAL_SCREEN_PADDING) / TERMINAL_CELL_HEIGHT}%`,
+} as CSSProperties;
 
 function getCellSizeStyle(
   size: HowToPlayFigureSize,
-  columnCount: number,
+  { rowCount, columnCount }: TakuzuExampleBoard,
 ): CSSProperties {
   if (size === "goal") {
     // 高さ方向のコンテナがない場合、cqh は小さいビューポートの高さを基準にする。
-    const gapsPx = outerBorderWidthPx;
+    const groundSpace = 2 * GOAL_GROUND_PADDING_PX;
+    const widthInCells = toTerminalCellWidths(
+      getTerminalScreenWidth(columnCount),
+    );
+    const heightInCells =
+      rowCount + 2 * toTerminalCellWidths(TERMINAL_SCREEN_PADDING);
     return {
-      "--takuzu-figure-cell": `calc((min(100cqw, var(--how-to-play-goal-board-max, 100cqw), 100cqh - var(--takuzu-goal-reserved-block, 0px) - var(--how-to-play-goal-below, 0px)) - ${gapsPx}px) / ${columnCount})`,
+      "--takuzu-figure-cell": `min((min(100cqw, var(--how-to-play-goal-board-max, 100cqw)) - ${groundSpace}px) / ${widthInCells}, (100cqh - var(--takuzu-goal-reserved-block, 0px) - var(--how-to-play-goal-below, 0px) - ${groundSpace}px) / ${heightInCells})`,
     } as CSSProperties;
   }
-  return {} as CSSProperties;
+  return size === "example" ? exampleCellSizeStyle : {};
 }
 
 const cellSizeClassNames = {
   goal: "",
   example:
-    "[--takuzu-figure-cell:min(40px,calc((100cqw-4px)/8))] lg:[--takuzu-figure-cell:56px]",
+    "[--takuzu-figure-cell:min(40px,calc(100cqw/var(--takuzu-widest-example)))] lg:[--takuzu-figure-cell:56px]",
   inherited: "",
 } as const satisfies Record<HowToPlayFigureSize, string>;
 
@@ -183,6 +217,10 @@ export function HowToPlayFigure({
     markedExample === undefined
       ? violationMarkTimingClassName
       : violationMarkImmediateTimingClassName;
+  const digitTimingClassName =
+    markedExample === undefined
+      ? violationDigitTimingClassName
+      : violationDigitImmediateTimingClassName;
   const cells = listTakuzuExampleCells(example);
   const interactive = onTapCell !== undefined;
   // 最初からある数字を動かさず、変わったことのあるマスだけを点灯させる。
@@ -213,12 +251,16 @@ export function HowToPlayFigure({
       className={cn(
         // フォーカスの重なり順を図の中に閉じ、送られて上に留まるタブの列より前に出さない。
         "relative isolate inline-grid shrink-0",
-        takuzuFigureFrameClassName,
-        outlined &&
-          "border-(--terminal-bezel-strong) shadow-[0_0_0_2px_var(--terminal-bezel-strong)]",
+        takuzuScreenClassName,
+        outlined && takuzuCurrentFigureClassName,
       )}
       style={{
         gridTemplateColumns: `repeat(${columnCount}, var(--takuzu-figure-cell))`,
+        // 遊び方の最初の画面で続きのルールまで見えるよう、ゴールの盤面はマスを正方形にして低くする。
+        gridAutoRows: getFigureLength(
+          size === "goal" ? TERMINAL_CELL_WIDTH : TERMINAL_CELL_HEIGHT,
+        ),
+        padding: getFigureLength(TERMINAL_SCREEN_PADDING),
       }}
     >
       {cells.map(function renderCell({ cell, given }, figureIndex) {
@@ -246,8 +288,38 @@ export function HowToPlayFigure({
                   markTimingClassName,
                   runViolationCellClassName,
                 )}
-              />
+              >
+                <span className={violatedCellPressClassName} />
+              </span>
+              <span
+                data-takuzu-tile={given ? "given" : "placed"}
+                data-clear-wave-step={row}
+                className={cn(
+                  "absolute inset-0 will-change-transform",
+                  given
+                    ? playPartStyles.given
+                    : [
+                        playPartStyles.own,
+                        runViolationDigitClassName,
+                        digitTimingClassName,
+                      ],
+                )}
+              >
+                <TakuzuCellFace
+                  key={cell}
+                  cell={cell}
+                  given={given}
+                  size={interactive || size === "goal" ? "board" : "figure"}
+                  settledOnMount={
+                    !changedCells.has(figureIndex) &&
+                    !newlyChangedCells.includes(figureIndex)
+                  }
+                />
+              </span>
             </span>
+            {interactive ? (
+              <span className={takuzuFocusFrameClassName} />
+            ) : null}
             {rowEdge !== null ? (
               <span
                 data-violated={marks.violatedRows.includes(row) || undefined}
@@ -296,22 +368,6 @@ export function HowToPlayFigure({
                 />
               </span>
             ) : null}
-            <span
-              data-takuzu-tile={given ? "given" : "placed"}
-              data-clear-wave-step={row}
-              className="relative size-[80%] will-change-transform"
-            >
-              <TakuzuCellFace
-                key={cell}
-                cell={cell}
-                given={given}
-                size={interactive || size === "goal" ? "board" : "figure"}
-                settledOnMount={
-                  !changedCells.has(figureIndex) &&
-                  !newlyChangedCells.includes(figureIndex)
-                }
-              />
-            </span>
             {hinted ? (
               // 数字のあるマスでは、数字を隠さないよう指を右下の角に寄せる。
               <HowToPlayPressHint
@@ -322,11 +378,19 @@ export function HowToPlayFigure({
                 gesture={pressGestures[pressDirection]}
                 hoverPreview={
                   previewsHintTile && hintTile !== null ? (
-                    <TakuzuCellFace
-                      cell={hintTile}
-                      given={false}
-                      size="figure"
-                    />
+                    // 手がかりの余白（10%）を打ち消し、入れた数字と同じ所に見せる。
+                    <span
+                      className={cn(
+                        "absolute -inset-[12.5%]",
+                        playPartStyles.own,
+                      )}
+                    >
+                      <TakuzuCellFace
+                        cell={hintTile}
+                        given={false}
+                        size="figure"
+                      />
+                    </span>
                   ) : undefined
                 }
               />
@@ -334,7 +398,7 @@ export function HowToPlayFigure({
           </>
         );
         const cellClassName = cn(
-          "relative flex aspect-square items-center justify-center",
+          "relative flex items-center justify-center",
           takuzuCellSurfaceClassName,
           currentCells.includes(figureIndex) && takuzuCurrentCellClassName,
         );
@@ -370,7 +434,7 @@ export function HowToPlayFigure({
               );
             }}
             onPointerDown={handlePointerDown}
-            className={cn(cellClassName, takuzuCellButtonClassName)}
+            className={cn("group", cellClassName, takuzuCellButtonClassName)}
           >
             {content}
           </button>
@@ -379,18 +443,29 @@ export function HowToPlayFigure({
     </span>
   );
 
+  const { style: sceneStyle, ...sceneAttributes } =
+    getPlaySceneAttributes(takuzuGroundDesign);
+
   return (
     <span
+      {...sceneAttributes}
       className={cn(
         "inline-flex shrink-0 items-center",
-        terminalSceneColorClassName,
+        size === "goal" && "rounded-lg bg-play-ground",
         cellSizeClassNames[size],
       )}
       style={{
-        ...getCellSizeStyle(size, columnCount),
+        ...sceneStyle,
+        ...figurePaddingStyle,
+        padding: size === "goal" ? GOAL_GROUND_PADDING_PX : undefined,
+        ...getCellSizeStyle(size, example),
         ...(centeredInRowCount === undefined
           ? {}
-          : { height: getBoardHeight(centeredInRowCount) }),
+          : {
+              height: getFigureLength(
+                getTerminalScreenHeight(centeredInRowCount),
+              ),
+            }),
       }}
     >
       {grid}

@@ -19,10 +19,7 @@ export function RowDifferenceBar({ placement }: RowDifferenceBarProps) {
   return (
     <span
       aria-hidden="true"
-      className={cn(
-        "rounded-full bg-foreground",
-        placementClassNames[placement],
-      )}
+      className={cn("bg-foreground", placementClassNames[placement])}
     />
   );
 }

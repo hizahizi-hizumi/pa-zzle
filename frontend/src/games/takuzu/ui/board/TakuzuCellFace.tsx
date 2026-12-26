@@ -1,16 +1,29 @@
 import { useLayoutEffect, useRef } from "react";
 
 import type { TakuzuCell } from "@/games/takuzu/puzzle/board";
+import {
+  TERMINAL_CELL_HEIGHT,
+  TERMINAL_CELL_WIDTH,
+  TERMINAL_DIGIT_WIDTH,
+  TERMINAL_DIGIT_X,
+} from "@/games/takuzu/ui/board/terminal-geometry";
 import { terminalGlyphPaths } from "@/games/takuzu/ui/board/terminal-glyph";
+import { takuzuTone } from "@/games/takuzu/ui/takuzu-tone";
 import { prefersReducedMotion } from "@/lib/motion";
-import { cn } from "@/lib/utils";
 
-export type TakuzuCellFaceSize = "board" | "figure";
+export type TakuzuCellFaceSize = "board" | "figure" | "symbol";
 
-const toneClassNames = {
-  given: "text-(--terminal-given)",
-  typed: "text-(--terminal-typed)",
-} as const;
+const cellViewBox = `0 0 ${TERMINAL_CELL_WIDTH} ${TERMINAL_CELL_HEIGHT}`;
+
+const viewBoxes = {
+  board: cellViewBox,
+  figure: cellViewBox,
+  // 文に添える正方形の記号では、下線を省き、数字を真ん中に大きく見せる。
+  symbol: "1 2 16 16",
+} as const satisfies Record<TakuzuCellFaceSize, string>;
+
+const UNDERLINE_Y = 19;
+const UNDERLINE_THICKNESS = 8 / 9;
 
 const TYPED_DIGIT_FLICKER_MS = 180;
 
@@ -36,7 +49,7 @@ export function TakuzuCellFace({
   size,
   settledOnMount = false,
 }: TakuzuCellFaceProps) {
-  const digitRef = useRef<SVGGElement>(null);
+  const digitRef = useRef<SVGPathElement>(null);
   const flickers =
     cell !== null && !given && size === "board" && !settledOnMount;
 
@@ -53,25 +66,25 @@ export function TakuzuCellFace({
   return (
     <svg
       aria-hidden="true"
-      viewBox="0 0 100 100"
-      className={cn(
-        "size-full",
-        given ? toneClassNames.given : toneClassNames.typed,
-      )}
+      viewBox={viewBoxes[size]}
+      className="block size-full"
     >
-      {cell === null ? (
+      {given || size === "symbol" ? null : (
         <rect
-          x="15"
-          y="92"
-          width="70"
-          height="6"
-          fill="var(--terminal-cursor)"
+          x={TERMINAL_DIGIT_X}
+          y={UNDERLINE_Y}
+          width={TERMINAL_DIGIT_WIDTH}
+          height={UNDERLINE_THICKNESS}
+          className={takuzuTone.underline}
         />
-      ) : (
-        <g ref={digitRef} fill="currentColor">
-          <path d={terminalGlyphPaths[cell].glow} fillOpacity="0.28" />
-          <path d={terminalGlyphPaths[cell].core} />
-        </g>
+      )}
+      {cell === null ? null : (
+        <path
+          ref={digitRef}
+          data-takuzu-digit=""
+          d={terminalGlyphPaths[cell]}
+          fill="currentColor"
+        />
       )}
     </svg>
   );

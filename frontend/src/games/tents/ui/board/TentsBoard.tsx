@@ -12,10 +12,6 @@ import {
 } from "react";
 
 import { useCellSecondaryClick } from "@/components/cell-secondary-click";
-import {
-  getTutorialSpotlightAreaColorStyle,
-  TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE,
-} from "@/components/TutorialSpotlight";
 import { TENTS_DISPLAY_NAME } from "@/games/tents/display-name";
 import type { TentsOperation } from "@/games/tents/play/use-tents-play";
 import {
@@ -29,8 +25,9 @@ import {
   animateTreePress,
 } from "@/games/tents/ui/board/animate-operation";
 import {
-  getTentsBoardSpan,
+  getTentsBoardLayout,
   getTentsGridTemplate,
+  getTentsReferencePixel,
   type TentsBoardPoint,
   type TentsLineNumbers,
   toTentsGridPoint,
@@ -49,15 +46,19 @@ import {
   tentsPlacementKeys,
 } from "@/games/tents/ui/board/keyboard-input";
 import { listTentsLands } from "@/games/tents/ui/board/land";
+import { CAMP_ICON_CELL_SPAN } from "@/games/tents/ui/board/TentsBoard/camp-icon-geometry";
 import {
   TENTS_CELL_INDEX_ATTRIBUTE,
   TentsCell,
 } from "@/games/tents/ui/board/TentsBoard/TentsCell";
-import { TentsLineNumber } from "@/games/tents/ui/board/TentsBoard/TentsLineNumber";
+import {
+  type TentsLineAttention,
+  TentsLineNumber,
+} from "@/games/tents/ui/board/TentsBoard/TentsLineNumber";
 import { TentsNightLights } from "@/games/tents/ui/board/TentsBoard/TentsNightLights";
+import { TentsSoil } from "@/games/tents/ui/board/TentsBoard/TentsSoil";
 import {
   campColorStyle,
-  campColors,
   FINAL_NIGHT_OPACITY,
 } from "@/games/tents/ui/camp-colors";
 import { cn } from "@/lib/utils";
@@ -70,7 +71,7 @@ type TentsBoardProps = {
   lineNumbers?: TentsLineNumbers;
   /** `false` なら、なぞっても草を生やさず、盤面に触れた指で画面を送れる。押すだけの盤面で使う。 */
   sweepable?: boolean;
-  /** チュートリアルの覆いから抜いて見せる所。`rows` と `columns` は外の数字を抜く行と列。`null` なら覆わない。 */
+  /** チュートリアルで注目させる所。`rows` と `columns` は外の数字の行と列。ほかのマスは覆い、ほかの数字は薄くする。その間は、数がそろった数字の薄さを外す。 */
   spotlight?: {
     cellIndices: readonly number[];
     rows: readonly number[];
@@ -104,6 +105,11 @@ function findCellIndex(target: EventTarget): number | null {
       ? target.closest(`[${TENTS_CELL_INDEX_ATTRIBUTE}]`)
       : null;
   return cell ? Number(cell.getAttribute(TENTS_CELL_INDEX_ATTRIBUTE)) : null;
+}
+
+/** 小さいマスでも葉が細くなりすぎないよう、太さはマスの一辺の平方根に合わせて縮める。 */
+function getGrassBladeWidth(size: number): number {
+  return 2.4 * Math.sqrt(CAMP_ICON_CELL_SPAN * getTentsReferencePixel(size));
 }
 
 function hasModifierKey(event: ReactKeyboardEvent): boolean {
@@ -284,6 +290,17 @@ export function TentsBoard({
     }
   }
 
+  function getLineAttention(
+    axis: "row" | "column",
+    line: number,
+  ): TentsLineAttention {
+    if (spotlight === null) {
+      return "none";
+    }
+    const lines = axis === "row" ? spotlight.rows : spotlight.columns;
+    return lines.includes(line) ? "focused" : "dimmed";
+  }
+
   const numberedLines =
     lineNumbers === "hidden"
       ? []
@@ -300,9 +317,6 @@ export function TentsBoard({
         role="group"
         aria-label={`${TENTS_DISPLAY_NAME}盤面`}
         data-completed={completed || undefined}
-        {...(spotlight !== null && {
-          [TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE]: "",
-        })}
         data-marks-settled={operation === null || undefined}
         // 盤面をなぞる間に、ページを送ったり、文字を選んだり、長押しのメニューを出したりさせない。
         className={cn(
@@ -312,10 +326,10 @@ export function TentsBoard({
         style={
           {
             ...campColorStyle,
-            ...getTutorialSpotlightAreaColorStyle(campColors.soil),
-            gridTemplateColumns: gridTemplate,
-            gridTemplateRows: gridTemplate,
-            "--tents-cell-size": `calc(100cqw / ${getTentsBoardSpan(size, lineNumbers)})`,
+            gridTemplateColumns: gridTemplate.columns,
+            gridTemplateRows: gridTemplate.rows,
+            "--tents-cell-size": `calc(100cqw / ${getTentsBoardLayout(size, lineNumbers).width})`,
+            "--tents-grass-blade-width": getGrassBladeWidth(size),
           } as CSSProperties
         }
         onPointerDown={handlePointerDown}
@@ -326,31 +340,31 @@ export function TentsBoard({
         onContextMenu={handleContextMenu}
         onKeyDown={handleKeyDown}
       >
+        <TentsSoil
+          size={size}
+          lands={lands}
+          spotlightArea={spotlight !== null}
+        />
         {numberedLines.map(({ axis, line, view }) => (
           <TentsLineNumber
             key={`${axis}:${line}`}
+            size={size}
             axis={axis}
             line={line}
             view={view}
             completed={completed}
-            spotlit={
-              (axis === "row" ? spotlight?.rows : spotlight?.columns)?.includes(
-                line,
-              ) ?? false
-            }
+            attention={getLineAttention(axis, line)}
           />
         ))}
         {cells.map(function renderCell(view, cellIndex) {
           const { row, column } = getTentsCellPosition(size, cellIndex);
-          const land = lands[cellIndex];
-          return land === undefined ? null : (
+          return (
             <TentsCell
               key={`${row}:${column}`}
               row={row}
               column={column}
               cellIndex={cellIndex}
               view={view}
-              land={land}
               disabled={interactionDisabled}
               focusable={cellIndex === focusableCellIndex}
               spotlit={spotlight?.cellIndices.includes(cellIndex) ?? false}
@@ -361,21 +375,15 @@ export function TentsBoard({
             />
           );
         })}
-        <span
-          aria-hidden="true"
-          // テントのペグに重ならないよう、マスの外側に引く。
-          className="pointer-events-none -m-0.5 border-2 border-(--camp-frame)"
-          style={{ gridRow: "2 / -1", gridColumn: "2 / -1" }}
-        />
         {completed && (
           <>
             <span
               aria-hidden="true"
               data-clear-part="board-dusk"
-              className="pointer-events-none z-1 -m-0.5 bg-(--camp-night)"
+              className="pointer-events-none z-1 rounded-lg bg-(--camp-night)"
               style={{
                 gridRow: "2 / -1",
-                gridColumn: "2 / -1",
+                gridColumn: "2 / -2",
                 opacity: FINAL_NIGHT_OPACITY,
               }}
             />

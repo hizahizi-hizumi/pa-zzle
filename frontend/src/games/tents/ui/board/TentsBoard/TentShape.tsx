@@ -2,62 +2,41 @@
 export type TentTone = "normal" | "violated" | "lit";
 
 const toneClassNames = {
-  normal: {
-    cloth: "fill-(--camp-tent)",
-    shade: "fill-(--camp-tent-shade)",
-    door: "fill-(--camp-tent-door)",
-  },
+  normal: { cloth: "fill-(--camp-tent)", door: "fill-(--camp-tent-door)" },
   violated: {
-    cloth: "fill-(--camp-violated)",
-    shade: "fill-(--camp-violated-shade)",
-    door: "fill-(--camp-tent-door)",
+    cloth: "fill-play-wrong",
+    door: "fill-(--camp-violated-shade)",
   },
-  lit: {
-    cloth: "fill-(--camp-lit-tent)",
-    shade: "fill-(--camp-lit-tent-shade)",
-    door: "fill-(--camp-lamp)",
-  },
-} as const satisfies Record<
-  TentTone,
-  { cloth: string; shade: string; door: string }
->;
+  lit: { cloth: "fill-(--camp-lit-tent)", door: "fill-(--camp-lamp)" },
+} as const satisfies Record<TentTone, { cloth: string; door: string }>;
 
 type TentShapeProps = {
   tone: TentTone;
 };
 
-/** 一辺 100 の枠に描くテント。`data-tent-part` は、張る動きが部分ごとに動かす目印。 */
+const originStyle = { transformOrigin: "0px 16.5px" };
+
+/** マスの中心を原点に、一辺 `CAMP_ICON_CELL_SPAN` のマスに描くテント。`data-tent-part` は、張る動きが部分ごとに動かす目印。 */
 export function TentShape({ tone }: TentShapeProps) {
-  const { cloth, shade, door } = toneClassNames[tone];
+  const { cloth, door } = toneClassNames[tone];
   return (
     <>
-      {/* 赤は昼の絵に重ねるので、影を二重に落とさない。 */}
-      {tone === "normal" && (
-        <path
-          data-tent-part="shadow"
-          d="M10 82H92L104 91H24Z"
-          className="fill-(--camp-sun-shadow)"
-        />
-      )}
-      <path
-        data-tent-part="pegs"
-        d="M10 82 4 88M90 82 96 88"
-        className="fill-none stroke-(--camp-trunk)"
-        strokeWidth="5"
-        strokeLinecap="round"
-      />
       <path
         data-tent-part="poles"
-        style={{ transformOrigin: "50px 82px" }}
-        d="M44 12 50 20 56 12M50 20V78"
-        className="fill-none stroke-(--camp-trunk)"
-        strokeWidth="5"
+        style={originStyle}
+        d="M-3.2-18.5L0-13L3.2-18.5"
+        className="fill-none stroke-play-line"
+        strokeWidth="2"
         strokeLinecap="round"
+        strokeLinejoin="round"
       />
-      <g data-tent-part="cloth" style={{ transformOrigin: "50px 82px" }}>
-        <path d="M50 18 92 82H8Z" className={cloth} />
-        <path d="M50 18 92 82H66L50 36Z" className={shade} />
-        <path d="M50 36 66 82H34Z" className={door} />
+      <g data-tent-part="cloth" style={originStyle}>
+        <path
+          d="M0-14Q6 2.5 16.5 16.5H-16.5Q-6 2.5 0-14z"
+          className={`stroke-play-line stroke-(length:--border-width-play-line) [vector-effect:non-scaling-stroke] ${cloth}`}
+          strokeLinejoin="round"
+        />
+        <path d="M0-4Q2 8 7 16H-7Q-2 8 0-4z" className={door} />
       </g>
     </>
   );

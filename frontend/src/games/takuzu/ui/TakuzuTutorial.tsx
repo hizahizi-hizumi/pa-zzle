@@ -37,6 +37,7 @@ import {
 import type { TakuzuCellCue } from "@/games/takuzu/ui/board/cell-cue";
 import { TakuzuClearAnimation } from "@/games/takuzu/ui/board/clear/TakuzuClearAnimation";
 import { TakuzuBoard } from "@/games/takuzu/ui/board/TakuzuBoard";
+import { getFittedTerminalBoardStyle } from "@/games/takuzu/ui/board/terminal-geometry";
 import { TakuzuGround } from "@/games/takuzu/ui/TakuzuGround";
 import { TakuzuHowToPlayDialog } from "@/games/takuzu/ui/TakuzuHowToPlayDialog";
 import { TakuzuTutorialRewind } from "@/games/takuzu/ui/TakuzuTutorial/TakuzuTutorialRewind";
@@ -64,6 +65,9 @@ type TakuzuTutorialProgress = TutorialProgress<
   TakuzuTutorialRuleId,
   TakuzuTutorialBoardState
 >;
+
+/** 盤面の外に出る列の違反の印が、上の進み具合や下の題名に付かないよう、盤面の上と下に空ける長さ。 */
+const BOARD_BLOCK_MARGIN = "0.175rem";
 
 const VIOLATION_REACTION_DELAY_MS = 500;
 
@@ -418,7 +422,15 @@ export function TakuzuTutorial({
     const goalShown = scene === "goal" || (scene === "start" && playing);
     const shownBoardState = goalShown ? goalBoardState : boardState;
     return (
-      <div className="aspect-square w-[min(100cqw,100cqh,28rem)]">
+      <div
+        style={{
+          ...getFittedTerminalBoardStyle(shownBoardState.board.size, {
+            maxWidth: "28.5rem",
+            blockSpace: `2 * ${BOARD_BLOCK_MARGIN}`,
+          }),
+          marginBlock: BOARD_BLOCK_MARGIN,
+        }}
+      >
         <TakuzuClearAnimation
           active={progress.phase === "solved" || (scene === "goal" && playing)}
           onComplete={

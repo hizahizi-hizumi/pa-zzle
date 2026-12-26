@@ -8,10 +8,10 @@ type CellMotion = {
   easing?: string;
 };
 
-/** ペグが地面に入る時刻。張る音の、ペグの低い音をここに合わせる（`scripts/assets/tents_sounds.ts`）。 */
-const PEG_IN_MS = 165;
+/** 幕を広げ終える時刻。張る音の低い音をここに合わせる（`scripts/assets/tents_sounds.ts`）。 */
+const CLOTH_SPREAD_MS = 165;
 
-/** 柱を立て、幕を左右へ引き広げ、最後にペグを打つ。 */
+/** 柱を立て、幕を左右へ引き広げる。 */
 const pitchMotions: readonly CellMotion[] = [
   {
     selector: '[data-pitched] [data-tent-part="poles"]',
@@ -26,22 +26,7 @@ const pitchMotions: readonly CellMotion[] = [
       { transform: "scaleX(1.08)", offset: 0.75 },
       { transform: "scaleX(1)" },
     ],
-    durationMs: 190,
-    easing: "linear",
-  },
-  {
-    selector: '[data-pitched] [data-tent-part="shadow"]',
-    keyframes: [{ opacity: 0 }, { opacity: 0, offset: 0.5 }, { opacity: 1 }],
-    durationMs: 190,
-  },
-  {
-    selector: '[data-pitched] [data-tent-part="pegs"]',
-    keyframes: [
-      { opacity: 0, transform: "translateY(-14px)" },
-      { opacity: 1, transform: "translateY(-14px)", offset: 0.7 },
-      { opacity: 1, transform: "translateY(0)" },
-    ],
-    durationMs: PEG_IN_MS,
+    durationMs: CLOTH_SPREAD_MS,
     easing: "linear",
   },
 ];
@@ -57,13 +42,20 @@ const foldMotion: CellMotion = {
   durationMs: 150,
 };
 
+/** マスを抜いて見せている野原のまわりを、広がる間だけ空き地で囲む。 */
+const surroundingSoil = "0 0 0 var(--tents-cell-size) var(--play-board)";
+
 /** 野原がマスの中ほどから広がり、草が伸びる。 */
 const growMotions: readonly CellMotion[] = [
   {
-    selector: '[data-land="meadow"]',
+    selector: "[data-meadow]",
     keyframes: [
-      { transform: "scale(0.35)", borderRadius: "50%" },
-      { transform: "scale(1)" },
+      {
+        transform: "scale(0.35)",
+        borderRadius: "50%",
+        boxShadow: surroundingSoil,
+      },
+      { transform: "scale(1)", boxShadow: surroundingSoil },
     ],
     durationMs: 150,
   },

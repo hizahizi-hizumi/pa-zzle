@@ -16,8 +16,17 @@ export type FingerPress = {
   end: number;
 };
 
-function findLine(size: number, value: number): number {
-  return Math.min(size - 1, Math.max(NUMBER_LINE, Math.floor(value)));
+function findRow(size: number, y: number): number {
+  return Math.min(size - 1, Math.max(NUMBER_LINE, Math.floor(y)));
+}
+
+/** 数字の無い右の余白は、いちばん右の列の次の番号にする。 */
+function findColumn(size: number, x: number): number {
+  return Math.min(size, Math.max(NUMBER_LINE, Math.floor(x)));
+}
+
+function isCellLine(size: number, line: number): boolean {
+  return line !== NUMBER_LINE && line < size;
 }
 
 export function startFingerPress(
@@ -25,8 +34,8 @@ export function startFingerPress(
   { x, y }: TentsBoardPoint,
 ): FingerPress {
   return {
-    row: findLine(size, y),
-    column: findLine(size, x),
+    row: findRow(size, y),
+    column: findColumn(size, x),
     axis: null,
     end: 0,
   };
@@ -35,12 +44,6 @@ export function startFingerPress(
 /** 指が `line` のマスの外へ出た長さ。 */
 function measureOvershoot(line: number, value: number): number {
   return Math.max(line - value, value - (line + 1), 0);
-}
-
-function followLine(size: number, line: number, value: number): number {
-  return measureOvershoot(line, value) >= CELL_SWITCH_INSET
-    ? findLine(size, value)
-    : line;
 }
 
 /** 最初に隣のマスへ入った向きの行か列に固定し、その向きの指の位置だけを追う。 */
@@ -61,7 +64,12 @@ export function moveFingerPress(
   const axis = press.axis ?? (overshootX >= overshootY ? "row" : "column");
   const start = axis === "row" ? press.column : press.row;
   const line = press.axis === null ? start : press.end;
-  const end = followLine(size, line, axis === "row" ? x : y);
+  const value = axis === "row" ? x : y;
+  const findLine = axis === "row" ? findColumn : findRow;
+  const end =
+    measureOvershoot(line, value) >= CELL_SWITCH_INSET
+      ? findLine(size, value)
+      : line;
   return press.axis === axis && press.end === end
     ? press
     : { ...press, axis, end };
@@ -77,7 +85,7 @@ export function listSweptCells(
   }
   const fixedLine = axis === "row" ? row : column;
   const start = axis === "row" ? column : row;
-  if (fixedLine === NUMBER_LINE) {
+  if (!isCellLine(size, fixedLine)) {
     return [];
   }
   const step = end >= start ? 1 : -1;
@@ -85,7 +93,7 @@ export function listSweptCells(
     { length: Math.abs(end - start) + 1 },
     (_, order) => start + order * step,
   )
-    .filter((line) => line !== NUMBER_LINE)
+    .filter((line) => isCellLine(size, line))
     .map((line) =>
       axis === "row" ? fixedLine * size + line : line * size + fixedLine,
     );
@@ -95,7 +103,7 @@ export function findTappedCell(
   size: number,
   { row, column, axis }: FingerPress,
 ): number | null {
-  return axis !== null || row === NUMBER_LINE || column === NUMBER_LINE
+  return axis !== null || !isCellLine(size, row) || !isCellLine(size, column)
     ? null
     : row * size + column;
 }

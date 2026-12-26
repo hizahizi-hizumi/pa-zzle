@@ -1,5 +1,6 @@
 import { GamePlayFrame } from "@/components/GamePlayFrame";
 import { UndoButton } from "@/components/UndoButton";
+import { getFittedBoardStyle } from "@/games/fitted-board-style";
 import type {
   GamePlayScreenProps,
   RestartableGamePlayScreenProps,
@@ -14,6 +15,7 @@ import type {
 import type { TentsPlacement } from "@/games/tents/puzzle/board";
 import type { TentsCycleDirection } from "@/games/tents/puzzle/transitions";
 import type { TentsBoardView } from "@/games/tents/session/session";
+import { getTentsBoardLayout } from "@/games/tents/ui/board/board-geometry";
 import { TentsClearAnimation } from "@/games/tents/ui/board/clear/TentsClearAnimation";
 import { TentsBoard } from "@/games/tents/ui/board/TentsBoard";
 import { TentsResultScreen } from "@/games/tents/ui/result/TentsResultScreen";
@@ -114,8 +116,13 @@ export function TentsPlay({
         />
       )}
     >
-      <main className="flex min-h-0 flex-1 items-center justify-center px-3 py-2 [container-type:size]">
-        <div className="aspect-square w-[min(100cqw,100cqh,42rem)]">
+      <main className="flex min-h-0 flex-1 items-center justify-center px-3 [container-type:size]">
+        <div
+          style={getFittedBoardStyle(getTentsBoardLayout(board.size), {
+            maxWidth: "42rem",
+            blockSpace: "1.5rem",
+          })}
+        >
           <TentsClearAnimation
             active={progress === "clearing"}
             tentCount={tentCount}
@@ -137,10 +144,8 @@ export function TentsPlay({
           </TentsClearAnimation>
         </div>
       </main>
-      <footer className="grid h-28 shrink-0 items-end px-4 pb-2">
-        <div className="flex h-14 items-center justify-center">
-          <UndoButton disabled={!canUndo} onUndo={onUndo} />
-        </div>
+      <footer className="flex h-24.25 shrink-0 justify-center pt-5.5">
+        <UndoButton disabled={!canUndo} onUndo={onUndo} />
       </footer>
     </GamePlayFrame>
   );

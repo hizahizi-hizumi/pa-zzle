@@ -1,13 +1,14 @@
 import { useId } from "react";
 
 import {
-  getTentsBoardSpan,
+  getTentsBoardLayout,
   getTentsCellCenter,
   type TentsBoardPoint,
   type TentsLineNumbers,
 } from "@/games/tents/ui/board/board-geometry";
 import type { TentsClearLight } from "@/games/tents/ui/board/clear/clear-steps";
 import { getClearLightOffsetMs } from "@/games/tents/ui/board/clear/clear-timing";
+import { CAMP_ICON_CELL_SPAN } from "@/games/tents/ui/board/TentsBoard/camp-icon-geometry";
 import { TentShape } from "@/games/tents/ui/board/TentsBoard/TentShape";
 import { TreeShape } from "@/games/tents/ui/board/TentsBoard/TreeShape";
 
@@ -23,15 +24,16 @@ const glowRings = [
   { radius: 0.76, opacity: 0.15 },
   { radius: 0.55, opacity: 0.2 },
 ] as const;
-/** 木とテントの中心から、ロープの端までの長さ。横のロープは、幕の細い高さに結ぶので、テント側を短くする。 */
-const ROPE_INSET = 0.28;
-const ROPE_TENT_SIDE_INSET = 0.19;
+/** 木の中心から、ロープの端までの長さ。 */
+const ROPE_TREE_INSET = 0.28;
+/** テントの中心から、横のロープの端までの長さ。幕の細い高さに結ぶので短くする。 */
+const ROPE_TENT_SIDE_INSET = 0.14;
+/** テントの中心から、縦のロープの端までの長さ。木が下なら幕の下の端から、上なら幕の先のすぐ上から出す。 */
+const ROPE_TENT_VERTICAL_INSET = 0.36;
 /** 横に張ったロープが、真ん中で下がる幅。 */
 const ROPE_SAG = 0.07;
 /** ロープに下げる灯りの位置。テントの端を0、木の端を1とする。 */
 const bulbPositions = [0.14, 0.5, 0.86] as const;
-/** マスの中の、木とテントの絵の余白。`TentsCellFace` の絵と重ねる。 */
-const ICON_INSET = 0.04;
 
 type Rope = { path: string; bulbs: readonly TentsBoardPoint[] };
 
@@ -39,11 +41,11 @@ type Rope = { path: string; bulbs: readonly TentsBoardPoint[] };
 function hangRope(tent: TentsBoardPoint, tree: TentsBoardPoint): Rope {
   const from = {
     x: tent.x + (tree.x - tent.x) * ROPE_TENT_SIDE_INSET,
-    y: tent.y + (tree.y - tent.y) * ROPE_INSET,
+    y: tent.y + (tree.y - tent.y) * ROPE_TENT_VERTICAL_INSET,
   };
   const to = {
-    x: tree.x - (tree.x - tent.x) * ROPE_INSET,
-    y: tree.y - (tree.y - tent.y) * ROPE_INSET,
+    x: tree.x - (tree.x - tent.x) * ROPE_TREE_INSET,
+    y: tree.y - (tree.y - tent.y) * ROPE_TREE_INSET,
   };
   const sag = tent.y === tree.y ? ROPE_SAG : 0;
   const middle = { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 + sag * 2 };
@@ -60,8 +62,7 @@ function hangRope(tent: TentsBoardPoint, tree: TentsBoardPoint): Rope {
 }
 
 function getIconTransform({ x, y }: TentsBoardPoint): string {
-  const offset = 0.5 - ICON_INSET;
-  return `translate(${x - offset} ${y - offset}) scale(${(1 - ICON_INSET * 2) / 100})`;
+  return `translate(${x} ${y}) scale(${1 / CAMP_ICON_CELL_SPAN})`;
 }
 
 /** 日が暮れた盤面で光る物。テントの灯りと、組の木までロープで渡した灯り。 */
@@ -71,8 +72,10 @@ export function TentsNightLights({
   lights,
 }: TentsNightLightsProps) {
   const cellAreaId = useId();
-  const span = getTentsBoardSpan(size, lineNumbers);
-  const cellAreaStart = span - size;
+  const { width, height, cellsLeft, cellsTop } = getTentsBoardLayout(
+    size,
+    lineNumbers,
+  );
   const placedLights = lights.map((light) => ({
     ...light,
     delayMs: getClearLightOffsetMs(light),
@@ -81,19 +84,14 @@ export function TentsNightLights({
   }));
   return (
     <svg
-      viewBox={`0 0 ${span} ${span}`}
+      viewBox={`0 0 ${width} ${height}`}
       aria-hidden="true"
       data-clear-part="lights"
       className="pointer-events-none absolute inset-0 z-2 size-full"
     >
       <defs>
         <clipPath id={cellAreaId}>
-          <rect
-            x={cellAreaStart}
-            y={cellAreaStart}
-            width={size}
-            height={size}
-          />
+          <rect x={cellsLeft} y={cellsTop} width={size} height={size} />
         </clipPath>
       </defs>
       <g clipPath={`url(#${cellAreaId})`}>

@@ -91,6 +91,25 @@ describe("TentsGround", () => {
     });
   });
 
+  const daybreaks = [
+    ["入口のゴールから始めると、だんだん明るくすること", true, 1],
+    ["解き終えた盤面を戻すと、すぐ昼にすること", false, 0],
+  ] as const;
+
+  test.each(daybreaks)("%s", (_, goalShown, expectedLayers) => {
+    const { container, rerender } = render(
+      <TentsGround
+        dusk={!goalShown}
+        goalShown={goalShown}
+        duskSkipped={false}
+      />,
+    );
+
+    rerender(<TentsGround dusk={false} duskSkipped={false} />);
+
+    expect(container.firstElementChild?.childElementCount).toBe(expectedLayers);
+  });
+
   test("解き終えた盤面を開き直すと、初めから宵の色であること", () => {
     const { container } = render(<TentsGround dusk duskSkipped={false} />);
 

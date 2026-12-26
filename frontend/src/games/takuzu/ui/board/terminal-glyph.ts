@@ -1,50 +1,58 @@
 import type { TakuzuTile } from "@/games/takuzu/puzzle/board";
+import {
+  TERMINAL_DIGIT_X,
+  TERMINAL_DIGIT_Y,
+} from "@/games/takuzu/ui/board/terminal-geometry";
 
 const glyphRows = {
-  a: [".###.", "#...#", "#...#", "#...#", "#...#", "#...#", ".###."],
-  b: ["..#..", ".##..", "..#..", "..#..", "..#..", "..#..", ".###."],
+  a: [
+    ".########.",
+    "##########",
+    "##......##",
+    "##......##",
+    "##......##",
+    "##......##",
+    "##......##",
+    "##......##",
+    "##......##",
+    "##......##",
+    "##......##",
+    "##......##",
+    "##########",
+    ".########.",
+  ],
+  b: [
+    "....##....",
+    "....##....",
+    "..####....",
+    "..####....",
+    "....##....",
+    "....##....",
+    "....##....",
+    "....##....",
+    "....##....",
+    "....##....",
+    "....##....",
+    "....##....",
+    "..######..",
+    "..######..",
+  ],
 } as const satisfies Record<TakuzuTile, readonly string[]>;
 
-const TERMINAL_PIXEL_PITCH = 14;
-
-const originX = 50 - 2.5 * TERMINAL_PIXEL_PITCH;
-const originY = 50 - 3.5 * TERMINAL_PIXEL_PITCH;
-
-type TerminalPixelCenter = { x: number; y: number };
-
-function listLitPixelCenters(tile: TakuzuTile): TerminalPixelCenter[] {
-  return glyphRows[tile].flatMap((rowPixels, row) =>
-    [...rowPixels].flatMap((pixel, column) =>
-      pixel === "#"
-        ? [
-            {
-              x: originX + TERMINAL_PIXEL_PITCH * (column + 0.5),
-              y: originY + TERMINAL_PIXEL_PITCH * (row + 0.5),
-            },
-          ]
-        : [],
-    ),
-  );
-}
-
-function roundedSquarePath(
-  { x, y }: TerminalPixelCenter,
-  size: number,
-  radius: number,
-): string {
-  const half = size / 2;
-  const edge = size - 2 * radius;
-  return `M${x - half + radius} ${y - half}h${edge}a${radius} ${radius} 0 0 1 ${radius} ${radius}v${edge}a${radius} ${radius} 0 0 1 ${-radius} ${radius}h${-edge}a${radius} ${radius} 0 0 1 ${-radius} ${-radius}v${-edge}a${radius} ${radius} 0 0 1 ${radius} ${-radius}z`;
-}
-
-function glyphPath(tile: TakuzuTile, size: number, radius: number): string {
-  return listLitPixelCenters(tile)
-    .map((center) => roundedSquarePath(center, size, radius))
+function glyphPath(tile: TakuzuTile): string {
+  return glyphRows[tile]
+    .flatMap((rowDots, row) =>
+      [...rowDots.matchAll(/#+/g)].map(({ 0: { length }, index }) => {
+        const x = TERMINAL_DIGIT_X + index;
+        const y = TERMINAL_DIGIT_Y + row;
+        return `M${x} ${y}h${length}v1h${-length}z`;
+      }),
+    )
     .join("");
 }
 
-// 画素ごとに要素を作らず、盤面の描画要素数を抑えるため、層ごとに1本のパスにまとめる。
+// 点ごとに要素を作らず、盤面の描画要素数を抑えるため、1文字を1本のパスにまとめる。
 export const terminalGlyphPaths = {
-  a: { glow: glyphPath("a", 16, 4), core: glyphPath("a", 11, 1) },
-  b: { glow: glyphPath("b", 16, 4), core: glyphPath("b", 11, 1) },
-} as const satisfies Record<TakuzuTile, { glow: string; core: string }>;
+  a: glyphPath("a"),
+  b: glyphPath("b"),
+} as const satisfies Record<TakuzuTile, string>;

@@ -3,6 +3,7 @@ import {
   campColors,
   FINAL_NIGHT_OPACITY,
 } from "@/games/tents/ui/camp-colors";
+import { tentsGroundDesign } from "@/games/tents/ui/tents-ground-design";
 
 type Rgb = [red: number, green: number, blue: number];
 
@@ -45,26 +46,33 @@ function getContrastRatio(foreground: string, background: string): number {
   return (lighter + 0.05) / (darker + 0.05);
 }
 
+const colors = {
+  ...campColors,
+  soil: tentsGroundDesign.partColors.board,
+  line: tentsGroundDesign.lineColor,
+  // テスト環境は `color-mix()` を計算しないので、このゲームの `play-given` をブラウザが描く値で書く。
+  given: "#2c3c2b",
+  // `play-wrong` は、全ゲーム共通の値。
+  wrong: "#b3261b",
+} as const;
+
 describe("campColors", () => {
   const cases = [
-    ["外の数字と野原", "number", "meadow", 7],
-    ["多すぎる外の数字・赤い木と野原", "violated", "meadow", 3],
+    ["外の数字と野原", "given", "meadow", 7],
+    ["多すぎる外の数字・赤い木と野原", "wrong", "meadow", 3],
     ["木と野原", "canopy", "meadow", 3],
-    ["テントの陰と空き地", "tent-shade", "soil", 3],
+    ["テントの縁と空き地", "line", "soil", 3],
     ["テントの入口と幕", "tent-door", "tent", 3],
-    ["赤いテントと空き地", "violated", "soil", 3],
+    ["赤いテントと空き地", "wrong", "soil", 3],
     ["草の葉と野原", "grass-blade", "meadow", 2.5],
-    ["外の数字と宵の野原", "number", "twilight", 7],
+    ["外の数字と宵の野原", "given", "twilight", 7],
     ["押したマスと空き地", "press", "soil", 1.3],
   ] as const;
 
   test.each(cases)(
     "%s を、輝度比 %s:%s で %s 以上に見分けられること",
     (_, foreground, background, minimum) => {
-      const ratio = getContrastRatio(
-        campColors[foreground],
-        campColors[background],
-      );
+      const ratio = getContrastRatio(colors[foreground], colors[background]);
 
       expect(ratio).toBeGreaterThanOrEqual(minimum);
     },
@@ -83,7 +91,7 @@ describe("FINAL_NIGHT_OPACITY", () => {
       const [red, green, blue] = readHex(campColors.night);
       const nightSoil = readColor(
         `rgb(${red} ${green} ${blue} / ${FINAL_NIGHT_OPACITY})`,
-        campColors.soil,
+        colors.soil,
       )
         .map((channel) => Math.round(channel).toString(16).padStart(2, "0"))
         .join("");

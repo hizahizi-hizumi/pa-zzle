@@ -2,6 +2,7 @@ import {
   HowToPlayVerdict,
   type HowToPlayVerdictLabels,
 } from "@/components/HowToPlayVerdict";
+import { getPlaySceneAttributes } from "@/components/play-scene";
 import { lineViolationTextClassName } from "@/games/takuzu/ui/board/violation-mark-style";
 import type {
   TakuzuExampleLineTileCounts,
@@ -9,6 +10,7 @@ import type {
 } from "@/games/takuzu/ui/TakuzuHowToPlayDialog/example-board";
 import { RowDifferenceBar } from "@/games/takuzu/ui/TakuzuHowToPlayDialog/RowDifferenceBar";
 import { ScreenDigit } from "@/games/takuzu/ui/TakuzuHowToPlayDialog/ScreenDigit";
+import { takuzuGroundDesign } from "@/games/takuzu/ui/takuzu-ground-design";
 import { cn } from "@/lib/utils";
 
 type VerdictCaptionProps = {
@@ -47,6 +49,7 @@ function renderDifferenceLegend(differenceLegend: "shown" | "reserved") {
 function renderTileCounts(tileCounts: TakuzuExampleLineTileCounts) {
   return (
     <span
+      {...getPlaySceneAttributes(takuzuGroundDesign)}
       aria-hidden="true"
       className="flex items-center gap-2 whitespace-nowrap tabular-nums"
     >

@@ -249,16 +249,24 @@ describe("TentsTutorial", () => {
       renderTutorial(progressAtStep(3));
     });
 
-    test("外れのマスを選ぶと、多すぎる列の数字を覆いから抜いて見せること", () => {
+    test("テントの数がそろった列でも、注目させる数字は薄くしないこと", () => {
+      const line = document.querySelector('[aria-label^="2列目"]');
+
+      expect(line?.hasAttribute("data-exact")).toBe(false);
+      expect(line?.hasAttribute("data-dimmed")).toBe(false);
+    });
+
+    test("外れのマスを選ぶと、多すぎる列の数字を薄くせずに、注目しない数字を薄くすること", () => {
       pressCell("1行2列");
       wait(STATE_MARK_DELAY_MS);
 
-      const spotlitNames = Array.from(
-        document.querySelectorAll("[data-tutorial-spotlight]"),
-        (element) => element.parentElement?.getAttribute("aria-label"),
+      const dimmedNames = Array.from(
+        document.querySelectorAll("[data-dimmed]"),
+        (element) => element.getAttribute("aria-label"),
       );
 
-      expect(spotlitNames).toContainEqual(expect.stringMatching(/^2列目/));
+      expect(dimmedNames).toContainEqual(expect.stringMatching(/^5列目/));
+      expect(dimmedNames).not.toContainEqual(expect.stringMatching(/^2列目/));
     });
   });
 
