@@ -59,7 +59,7 @@ describe("playDaughterExit", () => {
       exitLight: null,
       side: "bottom",
       travelPercent: 115,
-      heldLook: null,
+      heldLean: null,
       ...overrides,
     };
   }
@@ -166,31 +166,18 @@ describe("playDaughterExit", () => {
       });
     });
 
-    test("つかんでいた娘は、寄せと持ち上げを収める動きから始めること", async () => {
-      playDaughterExit(
-        box,
-        [
-          exitOf({
-            heldLook: {
-              lean: "0cqw -5cqw",
-              scale: "1.04",
-              boxShadow: "0 9px 16px red",
-            },
-          }),
-        ],
-        onFinished,
-      );
+    test("つかんでいた娘は、寄せを収める動きから始めること", async () => {
+      playDaughterExit(box, [exitOf({ heldLean: "0cqw -5cqw" })], onFinished);
       await vi.advanceTimersByTimeAsync(longEnoughMs);
 
       const settle = animate.mock.calls.find(
         ([keyframes]) => keyframes[0].translate !== undefined,
       );
 
-      expect(settle?.[0][0]).toMatchObject({
-        translate: "0cqw -5cqw",
-        scale: "1.04",
-      });
-      expect(settle?.[0].at(-1)).toMatchObject({ scale: "1" });
+      expect(settle?.[0]).toEqual([
+        { translate: "0cqw -5cqw" },
+        { translate: "0px 0px" },
+      ]);
       expect(settle?.[1].delay ?? 0).toBe(0);
     });
   });

@@ -10,7 +10,7 @@ import type {
   HakoiriMusumeDirectionMark,
   HakoiriMusumeExampleHint,
 } from "@/games/hakoiri-musume/ui/HakoiriMusumeHowToPlayDialog/example-board";
-import { getHakoiriMusumeFigureBoxStyle } from "@/games/hakoiri-musume/ui/HakoiriMusumeHowToPlayDialog/figure-size";
+import { getHakoiriMusumeFigureBoxAttributes } from "@/games/hakoiri-musume/ui/HakoiriMusumeHowToPlayDialog/figure-size";
 import { DirectionMark } from "@/games/hakoiri-musume/ui/HakoiriMusumeHowToPlayDialog/HowToPlayBoard/DirectionMark";
 import { MoveHint } from "@/games/hakoiri-musume/ui/HakoiriMusumeHowToPlayDialog/HowToPlayBoard/MoveHint";
 
@@ -51,7 +51,7 @@ export function HowToPlayBoard({
   return (
     <div
       className="relative isolate shrink-0"
-      style={getHakoiriMusumeFigureBoxStyle(layout)}
+      {...getHakoiriMusumeFigureBoxAttributes(layout)}
     >
       <HakoiriMusumeBoard
         layout={layout}

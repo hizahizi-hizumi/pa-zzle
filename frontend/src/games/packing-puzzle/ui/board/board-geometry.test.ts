@@ -7,17 +7,18 @@ import {
   listPackingPuzzlePoolEntries,
   toPackingPuzzlePooledProblem,
 } from "@/games/packing-puzzle/problem/problem-pool";
+import type { PackingPuzzleFrame } from "@/games/packing-puzzle/puzzle/board";
 import { parseFilledBoard } from "@/games/packing-puzzle/puzzle/board.test-support";
 import { getPackingPuzzleShapeLength } from "@/games/packing-puzzle/puzzle/shape";
 import {
   type BoardLayout,
   createBoardLayout,
-  FRAME_RIM_CELLS,
   findLandingCell,
   getCarriedPiecePoint,
   getNearestCell,
   getPieceGrip,
   getPiecePlacement,
+  getTinGeometry,
 } from "@/games/packing-puzzle/ui/board/board-geometry";
 
 const board = createPackingPuzzleProblem({
@@ -30,25 +31,22 @@ const layout = createBoardLayout(board, area);
 
 type Box = { left: number; top: number; right: number; bottom: number };
 
-function listBoxes(
-  { frame, traySlots }: BoardLayout,
-  { rowCount, columnCount }: { rowCount: number; columnCount: number },
-): Box[] {
-  const rim = FRAME_RIM_CELLS * frame.cellPx;
+function listBoxes(boardLayout: BoardLayout, frame: PackingPuzzleFrame): Box[] {
+  const tin = getTinGeometry(boardLayout, frame).rect;
   return [
-    {
-      left: frame.x - rim,
-      top: frame.y - rim,
-      right: frame.x + columnCount * frame.cellPx + rim,
-      bottom: frame.y + rowCount * frame.cellPx + rim,
-    },
-    ...traySlots.map(({ x, y, size }) => ({
-      left: x,
-      top: y,
-      right: x + size,
-      bottom: y + size,
+    tin,
+    ...boardLayout.traySlots.map(({ x, y, size }) => ({
+      x,
+      y,
+      width: size,
+      height: size,
     })),
-  ];
+  ].map(({ x, y, width, height }) => ({
+    left: x,
+    top: y,
+    right: x + width,
+    bottom: y + height,
+  }));
 }
 
 function overlaps(first: Box, second: Box): boolean {

@@ -1,12 +1,11 @@
 import { useLayoutEffect, useRef } from "react";
 
+import { PLAY_LIFTED_SHADOW } from "@/components/play-part-styles";
 import type { PackingPuzzleFrame } from "@/games/packing-puzzle/puzzle/board";
 import { createPackingPuzzleShape } from "@/games/packing-puzzle/puzzle/shape";
 import {
   type BoardLayout,
-  FRAME_RIM_CELLS,
-  getTinRect,
-  TIN_CORNER_RADIUS_CELLS,
+  getTinGeometry,
 } from "@/games/packing-puzzle/ui/board/board-geometry";
 import {
   LID_CLOSE_MS,
@@ -54,13 +53,17 @@ const printedCookies = [
 ];
 const PRINTED_SPAN_CELLS = 3;
 
-const LID_LIP_CELLS = 0.1;
 const SPARKLE_MS = 520;
 const SPARKLE_STAGGER_MS = 70;
 
 /** 降り始めの姿。枠のすぐ上にある題名や文、画面の端に掛からない範囲で、浮いて傾ける。 */
 const RAISED_LID_TRANSFORM =
   "translate(min(2.5%, 8px), max(-2%, -8px)) rotate(-1.2deg) scale(1.012)";
+/** 蓋と缶は同じ色なので、降りる間だけ影を落として、浮いていると分かるようにする。 */
+const descendingShadowKeyframes: Keyframe[] = [
+  { filter: PLAY_LIFTED_SHADOW },
+  { filter: "drop-shadow(0 0 0 transparent)" },
+];
 const seatKeyframes: Keyframe[] = [
   { transform: "none" },
   { transform: "scale(0.982)", offset: 0.4 },
@@ -81,19 +84,26 @@ export function PackingPuzzleLid({
   layout,
   closing,
 }: PackingPuzzleLidProps) {
+  const artRef = useRef<SVGSVGElement>(null);
   const lidRef = useRef<SVGGElement>(null);
   const sparklesRef = useRef<SVGGElement>(null);
-  const tin = getTinRect(layout, frame);
-  const { rowCount, columnCount } = frame;
-  const width = columnCount + FRAME_RIM_CELLS * 2;
-  const height = rowCount + FRAME_RIM_CELLS * 2;
+  const { rect, cornerRadius, lipInset, lipCornerRadius } = getTinGeometry(
+    layout,
+    frame,
+  );
+  // 蓋は、枠の1マスを 1 とした長さで描く。
+  const { cellPx } = layout.frame;
+  const width = rect.width / cellPx;
+  const height = rect.height / cellPx;
   const medallionRadius = Math.min(width, height) * 0.27;
   const cookieCellSize = medallionRadius * 0.42;
 
   useLayoutEffect(() => {
+    const art = artRef.current;
     const lid = lidRef.current;
     if (
       !closing ||
+      art === null ||
       typeof lid?.animate !== "function" ||
       prefersReducedMotion()
     ) {
@@ -112,6 +122,10 @@ export function PackingPuzzleLid({
         ],
         LID_CLOSE_MS,
       ),
+      art.animate(descendingShadowKeyframes, {
+        duration: LID_CLOSE_MS,
+        easing: MOTION_EASING.exit,
+      }),
       lid.animate(seatKeyframes, {
         duration: LID_SEAT_MS,
         delay: LID_CLOSE_MS,
@@ -142,39 +156,34 @@ export function PackingPuzzleLid({
 
   return (
     <svg
+      ref={artRef}
       aria-hidden="true"
       data-tin-lid=""
       className="pointer-events-none absolute z-30 overflow-visible"
       style={{
-        left: tin.x,
-        top: tin.y,
-        width: tin.width,
-        height: tin.height,
+        left: rect.x,
+        top: rect.y,
+        width: rect.width,
+        height: rect.height,
       }}
       viewBox={`0 0 ${width} ${height}`}
     >
       <g ref={lidRef} className="[transform-box:fill-box] origin-center">
         <rect
-          x={0.08}
-          y={0.11}
           width={width}
           height={height}
-          rx={TIN_CORNER_RADIUS_CELLS}
-          fill="var(--packing-shadow)"
-        />
-        <rect
-          width={width}
-          height={height}
-          rx={TIN_CORNER_RADIUS_CELLS}
-          fill="var(--packing-tin-lip)"
-        />
-        <rect
-          x={LID_LIP_CELLS}
-          y={LID_LIP_CELLS}
-          width={width - LID_LIP_CELLS * 2}
-          height={height - LID_LIP_CELLS * 2}
-          rx={TIN_CORNER_RADIUS_CELLS - LID_LIP_CELLS}
+          rx={cornerRadius / cellPx}
           fill="var(--packing-tin)"
+        />
+        <rect
+          x={lipInset / cellPx}
+          y={lipInset / cellPx}
+          width={width - (lipInset / cellPx) * 2}
+          height={height - (lipInset / cellPx) * 2}
+          rx={lipCornerRadius / cellPx}
+          fill="none"
+          stroke="var(--packing-tin-lip)"
+          vectorEffect="non-scaling-stroke"
         />
         <rect
           x={0.42}
@@ -188,7 +197,7 @@ export function PackingPuzzleLid({
         />
         <g transform={`translate(${width / 2} ${height / 2})`}>
           <circle r={medallionRadius} fill="var(--packing-tin-print)" />
-          <circle r={medallionRadius - 0.09} fill="var(--packing-tin-paper)" />
+          <circle r={medallionRadius - 0.09} fill="var(--play-board)" />
           {printedCookies.map(({ row, column, dough, shape }) => (
             <g
               key={`${row},${column}`}
@@ -198,7 +207,6 @@ export function PackingPuzzleLid({
                 shape={shape}
                 cellPx={cookieCellSize}
                 dough={dough}
-                state="packed"
               />
             </g>
           ))}
@@ -213,7 +221,7 @@ export function PackingPuzzleLid({
                   d={sparklePath}
                   transform={`scale(${size})`}
                   fill="var(--packing-tin-print)"
-                  stroke="var(--packing-tin-paper)"
+                  stroke="var(--play-board)"
                   strokeWidth={0.05}
                 />
               </g>

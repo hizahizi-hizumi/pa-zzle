@@ -167,7 +167,7 @@ export function PackingPuzzleHowToPlayDialog({
             )}
             {renderOperation(
               "手元のピースを/枠まで/運んで/離すと/置けます。",
-              "指で/運ぶと/ピースは/指の少し上に/見えます。/ピースが/入るマスに/濃い影が/出たら/離します。",
+              "指で/運ぶと/ピースは/指の少し上に/見えます。/ピースが/入るマスに/灰色の影が/出たら/離します。",
               placeOperationExample,
             )}
             {renderOperation(

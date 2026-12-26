@@ -1,5 +1,5 @@
 import {
-  createCrinkledOutlinePath,
+  createCookieOutlinePath,
   createStraightOutlinePath,
 } from "@/games/packing-puzzle/ui/board/cell-outline";
 
@@ -38,11 +38,36 @@ describe("createStraightOutlinePath", () => {
   });
 });
 
-describe("createCrinkledOutlinePath", () => {
-  test("どの辺も弧で割り切り、始めの角へ戻ること", () => {
-    const path = createCrinkledOutlinePath(toCells(["o"]), 0, 0.5);
+/** マスの境 x = 1 の近くを通る点を、なぞる向きの違う縁どうしを比べられるよう、上から並べる。 */
+function listSharedEdgePoints(path: string): (readonly [number, number])[] {
+  return (
+    [...path.matchAll(/L(\S+?) (\S+?)(?=[LQZ])/g)]
+      .map(([, x, y]) => [Number(x), Number(y)] as const)
+      // 上下の端では、それぞれの形が別の向きへ曲がる。
+      .filter(([x, y]) => Math.abs(x - 1) < 0.1 && y > 0.2 && y < 2.8)
+      .toSorted(([, firstY], [, secondY]) => firstY - secondY)
+  );
+}
 
-    expect(path.match(/A/g)).toHaveLength(8);
-    expect(path).toMatch(/^M0 0A.* 0 0Z$/);
+describe("createCookieOutlinePath", () => {
+  test("隣り合う2つの形の縁を、同じ波でかみ合わせること", () => {
+    const leftPath = createCookieOutlinePath(toCells(["o.", "o.", "o."]));
+    const rightPath = createCookieOutlinePath(toCells([".o", ".o", ".o"]));
+
+    const leftEdge = listSharedEdgePoints(leftPath);
+    const gaps = listSharedEdgePoints(rightPath).map(([x, y], index) =>
+      Math.hypot(x - leftEdge[index]![0], y - leftEdge[index]![1]),
+    );
+
+    expect(leftEdge.length).toBeGreaterThan(0);
+    expect(gaps).toHaveLength(leftEdge.length);
+    expect(Math.max(...gaps)).toBeLessThan(0.002);
+  });
+
+  test("曲がり角を丸みでつないで閉じること", () => {
+    const path = createCookieOutlinePath(toCells(["o"]));
+
+    expect(path.match(/Q/g)).toHaveLength(4);
+    expect(path).toMatch(/Q0 0 [\d.]+ -?[\d.]+Z$/);
   });
 });

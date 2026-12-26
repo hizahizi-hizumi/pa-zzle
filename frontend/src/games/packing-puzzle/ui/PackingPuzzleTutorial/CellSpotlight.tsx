@@ -8,42 +8,70 @@ import { packingPuzzleTutorialBoard } from "@/games/packing-puzzle/tutorial/tuto
 import {
   type BoardLayout,
   getCellPoint,
+  getTinGeometry,
 } from "@/games/packing-puzzle/ui/board/board-geometry";
-import { packingPuzzleColors } from "@/games/packing-puzzle/ui/packing-puzzle-colors";
 
 type CellSpotlightProps = {
   layout: BoardLayout;
   cells: readonly PackingPuzzleCell[];
 };
 
-/** 枠の中のほかのマスを薄めて、`cells` を浮かび上がらせる範囲。塗るのは共通の覆い。 */
+/** 隣り合うマスを抜く穴の継ぎ目に、覆いが細く残らないよう重ねる長さ（px）。 */
+const HOLE_OVERLAP_PX = 1;
+
+/** 缶の底のほかの所を薄めて、`cells` を浮かび上がらせる範囲。塗るのは共通の覆い。壁に接するマスは、壁まで抜く。 */
 export function CellSpotlight({ layout, cells }: CellSpotlightProps) {
-  const { x, y, cellPx } = layout.frame;
-  const { rowCount, columnCount } = packingPuzzleTutorialBoard.frame;
+  const { frame } = packingPuzzleTutorialBoard;
+  const { cellPx } = layout.frame;
+  const { rect, wall, floorMargin, floorCornerRadius } = getTinGeometry(
+    layout,
+    frame,
+  );
+  const floor = { x: rect.x + wall, y: rect.y + wall };
+
+  function getOverlap(neighbor: PackingPuzzleCell): number {
+    return cells.some(
+      ({ row, column }) => row === neighbor.row && column === neighbor.column,
+    )
+      ? HOLE_OVERLAP_PX
+      : 0;
+  }
+
   return (
     <span
       aria-hidden="true"
       {...{ [TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE]: "" }}
       className="pointer-events-none absolute"
       style={{
-        ...getTutorialSpotlightAreaColorStyle(packingPuzzleColors["tin-paper"]),
-        left: x,
-        top: y,
-        width: cellPx * columnCount,
-        height: cellPx * rowCount,
+        ...getTutorialSpotlightAreaColorStyle("var(--play-board)"),
+        left: floor.x,
+        top: floor.y,
+        width: rect.width - wall * 2,
+        height: rect.height - wall * 2,
+        borderRadius: floorCornerRadius,
       }}
     >
-      {cells.map((cell) => {
-        const point = getCellPoint(layout, cell);
+      {cells.map(({ row, column }) => {
+        const point = getCellPoint(layout, { row, column });
+        const top = row === 0 ? floorMargin : 0;
+        const left = column === 0 ? floorMargin : 0;
+        const bottom =
+          row === frame.rowCount - 1
+            ? floorMargin
+            : getOverlap({ row: row + 1, column });
+        const right =
+          column === frame.columnCount - 1
+            ? floorMargin
+            : getOverlap({ row, column: column + 1 });
         return (
           <span
-            key={`${cell.row},${cell.column}`}
+            key={`${row},${column}`}
             className="absolute"
             style={{
-              left: point.x - x,
-              top: point.y - y,
-              width: cellPx,
-              height: cellPx,
+              left: point.x - left - floor.x,
+              top: point.y - top - floor.y,
+              width: cellPx + left + right,
+              height: cellPx + top + bottom,
             }}
           >
             <TutorialSpotlight active className="inset-0" />

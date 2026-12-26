@@ -352,7 +352,7 @@ describe("PackingPuzzleBoard", () => {
       ]);
     });
 
-    test("手元を離れたピースの所にだけ、焼き跡を残すこと", () => {
+    test("手元を離れたピースの所にだけ、取った跡を残すこと", () => {
       const traces = document.querySelectorAll("[data-trace]");
 
       expect(traces).toHaveLength(1);

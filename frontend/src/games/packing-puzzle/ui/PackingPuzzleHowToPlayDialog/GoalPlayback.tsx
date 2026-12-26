@@ -22,8 +22,9 @@ import { useLidClosing } from "@/games/packing-puzzle/ui/board/clear/use-lid-clo
 import { PackingPuzzleBoard } from "@/games/packing-puzzle/ui/board/PackingPuzzleBoard";
 import { goalFigure } from "@/games/packing-puzzle/ui/PackingPuzzleHowToPlayDialog/figure-boards";
 import {
-  getPackingPuzzleFigureBoxStyle,
+  getPackingPuzzleFigureBoxAttributes,
   getPackingPuzzleGoalCellStyle,
+  packingPuzzleGoalGroundAttributes,
 } from "@/games/packing-puzzle/ui/PackingPuzzleHowToPlayDialog/figure-size";
 import type { GameProgress } from "@/games/play";
 import { prefersReducedMotion } from "@/lib/motion";
@@ -103,7 +104,7 @@ function getSceneDurationMs(sceneIndex: number): number {
     : GOAL_PLACE_INTERVAL_MS;
 }
 
-const goalBoxStyle = getPackingPuzzleFigureBoxStyle(board);
+const goalBoxAttributes = getPackingPuzzleFigureBoxAttributes(board);
 const goalCellStyle = getPackingPuzzleGoalCellStyle(
   board,
   HOW_TO_PLAY_GOAL_REPLAY_ROW_HEIGHT_PX,
@@ -157,26 +158,28 @@ export function GoalPlayback() {
     <div style={goalCellStyle}>
       <HowToPlayGoalFrame
         board={
-          <div
-            role="img"
-            aria-label="ゴールの盤面"
-            inert
-            className="isolate"
-            style={goalBoxStyle}
-          >
-            <PackingPuzzleBoard
-              key={boardKey}
-              board={board}
-              puzzleState={puzzleState}
-              operation={operation}
-              interactionDisabled
-              // 蓋を閉めたままにすると詰め終わった姿が見えないので、閉まるのを見せ終えたら中身を見せる。
-              lid={lidClosing ? "closing" : "open"}
-              embedded
-              placeDurationMs={GOAL_PLACE_DURATION_MS}
-              onTapPiece={ignoreBoardOperation}
-              onDropPiece={ignoreBoardOperation}
-            />
+          <div {...packingPuzzleGoalGroundAttributes}>
+            <div
+              role="img"
+              aria-label="ゴールの盤面"
+              inert
+              className="isolate"
+              {...goalBoxAttributes}
+            >
+              <PackingPuzzleBoard
+                key={boardKey}
+                board={board}
+                puzzleState={puzzleState}
+                operation={operation}
+                interactionDisabled
+                // 蓋を閉めたままにすると詰め終わった姿が見えないので、閉まるのを見せ終えたら中身を見せる。
+                lid={lidClosing ? "closing" : "open"}
+                embedded
+                placeDurationMs={GOAL_PLACE_DURATION_MS}
+                onTapPiece={ignoreBoardOperation}
+                onDropPiece={ignoreBoardOperation}
+              />
+            </div>
           </div>
         }
         skippable={!settled}

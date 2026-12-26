@@ -1,145 +1,156 @@
-import type { ReactNode } from "react";
+import { type CSSProperties, type ReactNode, useId } from "react";
 
+import { PlayRecessFilter } from "@/components/PlayRecessFilter";
+import {
+  PLAY_RECESS_RIM_RATIO,
+  playRecessDepths,
+} from "@/components/play-recess-depths";
 import {
   getHakoiriMusumeCellPosition,
-  type HakoiriMusumeBoardSize,
-  type HakoiriMusumeGoal,
   type HakoiriMusumeLayout,
 } from "@/games/hakoiri-musume/puzzle/board";
 import {
-  BOX_RIM_CELLS,
-  type BoxRect,
+  type CellRect,
+  getBoxCellOrigin,
+  getBoxDimensions,
   getBoxExtent,
-  getBoxRect,
+  getExitBand,
+  toBoxRect,
   toBoxStyle,
 } from "@/games/hakoiri-musume/ui/board/board-geometry";
-import { hakoiriMusumeToneClassNames } from "@/games/hakoiri-musume/ui/hakoiri-musume-tone";
+import {
+  BOX_WOOD_COLOR,
+  hakoiriMusumeToneClassNames,
+  TARGET_PIECE_COLORS,
+} from "@/games/hakoiri-musume/ui/hakoiri-musume-tone";
 
-/** 目標の駒が抜け切ったときに出口の縁に差す光の届く所。切り欠きから、箱の底へ少し入った所まで。 */
+/** 目標の駒が抜け切ったときに出口に差す光が、箱の中へ届く長さ（マス幅に対する割合）。 */
 const EXIT_LIGHT_REACH_CELLS = 0.6;
 
-/** 目標が2つのときに出口へ入れる筋の太さ（マス幅に対する割合）。切り欠きの外の端に沿わせる。 */
-const EXIT_MARK_CELLS = 0.07;
+/** 出口の床を、箱の床とつなげるために箱の中へ重ねる長さ（px）。 */
+const EXIT_FLOOR_OVERLAP_PX = 1;
 
-/** 出口の、辺に沿った始めのマスの位置と、出口の幅（マスの数）。 */
-function getExitSpan(size: HakoiriMusumeBoardSize, goal: HakoiriMusumeGoal) {
-  const positions = goal.exitCells.map((cell) =>
-    getHakoiriMusumeCellPosition(size, cell),
-  );
-  return {
-    row: Math.min(...positions.map((position) => position.row)),
-    column: Math.min(...positions.map((position) => position.column)),
-    length: positions.length,
-  };
-}
+/** 出口の床を、両側の縁より外へ出す長さ（px）。 */
+export const EXIT_FLOOR_OVERHANG_PX = 0.5;
 
-/**
- * 出口の幅で、出口の辺から箱の内側へ `inward` マス・外側へ `outward` マスまでの帯。負の `inward` は辺より外から始める。
- */
-function getExitBand(
-  size: HakoiriMusumeBoardSize,
-  goal: HakoiriMusumeGoal,
-  inward: number,
-  outward: number,
-): BoxRect {
-  const { row, column, length } = getExitSpan(size, goal);
-  const depth = inward + outward;
-  switch (goal.exitSide) {
-    case "bottom":
-      return getBoxRect(
-        size,
-        { row: size.rows - inward, column },
-        { columns: length, rows: depth },
-      );
-    case "top":
-      return getBoxRect(
-        size,
-        { row: -outward, column },
-        { columns: length, rows: depth },
-      );
-    case "right":
-      return getBoxRect(
-        size,
-        { row, column: size.columns - inward },
-        { columns: depth, rows: length },
-      );
-    case "left":
-      return getBoxRect(
-        size,
-        { row, column: -outward },
-        { columns: depth, rows: length },
-      );
-  }
+/** 壁のマスを、隣の壁との継ぎ目に床の色が残らないよう、周りへ広げる長さ（px）。 */
+const WALL_SPREAD_PX = 0.3;
+
+/** 縁に接する壁を、床の色や床のへこみの外側に出る明るい線が縁との間に残らないよう、縁の上へ広げる長さ（px）。線の端のにじみまで覆う。 */
+const WALL_RIM_SPREAD_PX =
+  playRecessDepths.deep.offset * PLAY_RECESS_RIM_RATIO + 1;
+
+function toRectPath({ x, y, width, height }: CellRect): string {
+  return `M${x} ${y}h${width}v${height}h${-width}z`;
 }
 
 type HakoiriMusumeBoxProps = {
   layout: HakoiriMusumeLayout;
   /** 箱の中に置く駒。箱の外形に対する位置（`board-geometry` の割合）で置き、箱の外形からはみ出した所は見せない。 */
   children: ReactNode;
+  /** 目標の駒が出口を抜けていく間か。 */
+  clearing?: boolean;
 };
 
-/**
- * 桐の箱。縁と底と壁と、縁を切り欠いた出口を描き、その上に駒を置く。出口は箱の外の明るさが差し込む色にし、切り欠いた縁の木口を
- * 明るく見せて、縁の切れ目と分かるようにする。目標が2つなら、出口ごとにその目標の駒の漆の色の筋を入れる。出口の前のマスは塗らない。
- * 外形の縦横比は箱の形のまま保ち、駒の字の大きさは箱の幅（`cqw`）から決める。
- */
-export function HakoiriMusumeBox({ layout, children }: HakoiriMusumeBoxProps) {
+/** 出口を抜けた駒が、何も無い所でまっすぐ切れて見えないよう、延ばした床の上で外へ向けて薄れさせるマスク。 */
+function getExitFadeStyle(layout: HakoiriMusumeLayout): CSSProperties {
+  const { width, height } = getBoxExtent(layout);
+  const { passage } = getBoxDimensions(layout);
+  const sides = [...new Set(layout.goals.map((goal) => goal.exitSide))];
+  const maskImage = sides
+    .map((side) => {
+      const length = side === "top" || side === "bottom" ? height : width;
+      return `linear-gradient(to ${side}, black ${(1 - passage / length) * 100}%, transparent)`;
+    })
+    .join(", ");
+  return { maskImage, maskComposite: "intersect" };
+}
+
+export function HakoiriMusumeBox({
+  layout,
+  children,
+  clearing = false,
+}: HakoiriMusumeBoxProps) {
+  const floorFilterId = `hakoiri-musume-floor-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
+  const { columns, rows, goals, walls } = layout;
   const extent = getBoxExtent(layout);
-  const floorRect = getBoxRect(layout, { row: 0, column: 0 }, layout);
-  const marked = layout.goals.length > 1;
+  const origin = getBoxCellOrigin(layout);
+  const { rim, passage, pixel } = getBoxDimensions(layout);
+  const exitDepth = rim + passage;
+  const floorPath = [
+    { x: 0, y: 0, width: columns, height: rows },
+    ...goals.map((goal) =>
+      getExitBand(layout, goal, {
+        inward: EXIT_FLOOR_OVERLAP_PX * pixel,
+        outward: exitDepth + EXIT_FLOOR_OVERHANG_PX * pixel,
+      }),
+    ),
+  ]
+    .map(toRectPath)
+    .join("");
   return (
     <div
       data-box=""
       className="relative size-full [container-type:inline-size]"
       style={{ aspectRatio: `${extent.width} / ${extent.height}` }}
     >
-      <div
-        className={`absolute inset-0 rounded-[2cqw] ${hakoiriMusumeToneClassNames.boxRim} ${hakoiriMusumeToneClassNames.boxShadow}`}
-      />
-      <div
-        className={`absolute rounded-[1cqw] ${hakoiriMusumeToneClassNames.boxFloor}`}
-        style={toBoxStyle(floorRect)}
-      />
-      {layout.walls.map((wall) => (
-        <div
-          key={`wall-${wall}`}
-          data-box-wall=""
-          className={`absolute ${hakoiriMusumeToneClassNames.wall}`}
-          style={toBoxStyle(
-            getBoxRect(layout, getHakoiriMusumeCellPosition(layout, wall), {
-              columns: 1,
-              rows: 1,
-            }),
-          )}
+      <svg
+        aria-hidden="true"
+        focusable="false"
+        viewBox={`${-origin.x} ${-origin.y} ${extent.width} ${extent.height}`}
+        className="absolute inset-0 size-full overflow-visible"
+      >
+        <PlayRecessFilter
+          id={floorFilterId}
+          depth="deep"
+          unitsPerPixel={pixel}
         />
-      ))}
-      {layout.goals.map((goal, target) => (
-        <div
-          // biome-ignore lint/suspicious/noArrayIndexKey: 行き先の番号は目標の駒の番号で、問題の間は変わらない
-          key={`exit-${target}`}
-          data-box-exit={goal.exitSide}
-          className={`absolute ${hakoiriMusumeToneClassNames.exitOpening[goal.exitSide]}`}
-          style={toBoxStyle(getExitBand(layout, goal, 0, BOX_RIM_CELLS))}
+        <rect
+          x={-rim}
+          y={-rim}
+          width={columns + rim * 2}
+          height={rows + rim * 2}
+          rx={3 * pixel}
+          fill={BOX_WOOD_COLOR}
         />
-      ))}
-      {marked &&
-        layout.goals.map((goal, target) => (
-          <div
+        {goals.map((goal, target) => (
+          <rect
             // biome-ignore lint/suspicious/noArrayIndexKey: 行き先の番号は目標の駒の番号で、問題の間は変わらない
-            key={`exit-mark-${target}`}
-            aria-hidden="true"
-            className={`absolute opacity-80 ${hakoiriMusumeToneClassNames.exitMarks[target]}`}
-            style={toBoxStyle(
-              getExitBand(
-                layout,
-                goal,
-                EXIT_MARK_CELLS - BOX_RIM_CELLS,
-                BOX_RIM_CELLS,
-              ),
-            )}
+            key={`exit-jambs-${target}`}
+            {...getExitBand(layout, goal, {
+              outward: exitDepth,
+              sideways: rim,
+            })}
+            fill={TARGET_PIECE_COLORS[target]}
           />
         ))}
-      {layout.goals.map((goal, target) => (
+        <path
+          d={floorPath}
+          filter={`url(#${floorFilterId})`}
+          className="fill-play-board"
+        />
+        {walls.map((wall) => {
+          const { row, column } = getHakoiriMusumeCellPosition(layout, wall);
+          const spread = WALL_SPREAD_PX * pixel;
+          const rimSpread = WALL_RIM_SPREAD_PX * pixel;
+          const left = column === 0 ? rimSpread : spread;
+          const right = column === columns - 1 ? rimSpread : spread;
+          const top = row === 0 ? rimSpread : spread;
+          const bottom = row === rows - 1 ? rimSpread : spread;
+          return (
+            <rect
+              key={`wall-${wall}`}
+              data-box-wall=""
+              x={column - left}
+              y={row - top}
+              width={1 + left + right}
+              height={1 + top + bottom}
+              fill={BOX_WOOD_COLOR}
+            />
+          );
+        })}
+      </svg>
+      {goals.map((goal, target) => (
         <div
           // biome-ignore lint/suspicious/noArrayIndexKey: 行き先の番号は目標の駒の番号で、問題の間は変わらない
           key={`exit-light-${target}`}
@@ -147,12 +158,21 @@ export function HakoiriMusumeBox({ layout, children }: HakoiriMusumeBoxProps) {
           aria-hidden="true"
           className={`pointer-events-none absolute opacity-0 ${hakoiriMusumeToneClassNames.exitLight[goal.exitSide]}`}
           style={toBoxStyle(
-            getExitBand(layout, goal, EXIT_LIGHT_REACH_CELLS, BOX_RIM_CELLS),
+            toBoxRect(
+              layout,
+              getExitBand(layout, goal, {
+                inward: EXIT_LIGHT_REACH_CELLS,
+                outward: exitDepth,
+              }),
+            ),
           )}
         />
       ))}
       {/* 出口を抜けた目標の駒が箱の外へはみ出さないよう、駒は箱の外形で切り取る。 */}
-      <div className="absolute inset-0 overflow-hidden rounded-[2cqw]">
+      <div
+        className="absolute inset-0 overflow-hidden"
+        style={clearing ? getExitFadeStyle(layout) : undefined}
+      >
         {children}
       </div>
     </div>

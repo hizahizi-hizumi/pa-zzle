@@ -9,7 +9,7 @@ import {
 } from "@/games/packing-puzzle/ui/PackingPuzzleHowToPlayDialog/example-board";
 import type { PackingPuzzleHowToPlayExample } from "@/games/packing-puzzle/ui/PackingPuzzleHowToPlayDialog/figure-boards";
 import {
-  getPackingPuzzleFigureBoxStyle,
+  getPackingPuzzleFigureBoxAttributes,
   packingPuzzleFigureCellClassName,
 } from "@/games/packing-puzzle/ui/PackingPuzzleHowToPlayDialog/figure-size";
 import { ExampleCaption } from "@/games/packing-puzzle/ui/PackingPuzzleHowToPlayDialog/TouchableExample/ExampleCaption";
@@ -95,7 +95,7 @@ export function TouchableExample({
     <HowToPlayExample
       figure={
         <div className={packingPuzzleFigureCellClassName}>
-          <div style={getPackingPuzzleFigureBoxStyle(board)}>
+          <div {...getPackingPuzzleFigureBoxAttributes(board)}>
             <PackingPuzzleBoard
               board={board}
               puzzleState={puzzleState}

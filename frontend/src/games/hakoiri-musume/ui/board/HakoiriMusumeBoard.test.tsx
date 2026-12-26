@@ -10,13 +10,20 @@ import {
 import type { Mock } from "vitest";
 
 import { HAKOIRI_MUSUME_DISPLAY_NAME } from "@/games/hakoiri-musume/display-name";
-import type { HakoiriMusumePiece } from "@/games/hakoiri-musume/puzzle/board";
+import type {
+  HakoiriMusumeLayout,
+  HakoiriMusumePiece,
+} from "@/games/hakoiri-musume/puzzle/board";
 import {
   hakoiriMusumeClassicLayout,
   parseHakoiriMusumeClassicBoard,
 } from "@/games/hakoiri-musume/puzzle/classic-board";
 import { parseHakoiriMusumeArrangement } from "@/games/hakoiri-musume/puzzle/notation";
 import type { HakoiriMusumeDirection } from "@/games/hakoiri-musume/puzzle/rules";
+import {
+  getBoxCellOrigin,
+  getBoxExtent,
+} from "@/games/hakoiri-musume/ui/board/board-geometry";
 import { HakoiriMusumeBoard } from "@/games/hakoiri-musume/ui/board/HakoiriMusumeBoard";
 
 afterEach(cleanup);
@@ -29,18 +36,24 @@ afterEach(cleanup);
 // s..s
 const pieces = parseHakoiriMusumeClassicBoard("vAAvwAAwv..vwhiws..s")!;
 
-/**
- * 箱の外形を 440 × 540 px に置く。縁の太さは 0.2 マスなので、1マスは 100 px、箱の中の左上は (20, 20)。
- */
-const boxRect = new DOMRect(0, 0, 440, 540);
 const cellPixels = 100;
-const rimPixels = 20;
+
+/** 箱の外形の左上を画面の左上に置いた大きさ。 */
+function getBoxPixelRect(layout: HakoiriMusumeLayout): DOMRect {
+  const { width, height } = getBoxExtent(layout);
+  return new DOMRect(0, 0, width * cellPixels, height * cellPixels);
+}
+
+const boxRect = getBoxPixelRect(hakoiriMusumeClassicLayout);
+/** 下に出口のある盤では、箱の外形の端からマスまでが左と上で同じになる。 */
+const cellOriginPixels =
+  getBoxCellOrigin(hakoiriMusumeClassicLayout).x * cellPixels;
 
 /** 行 `row`・列 `column` のマスの中心。 */
 function pointAt(row: number, column: number) {
   return {
-    clientX: rimPixels + (column + 0.5) * cellPixels,
-    clientY: rimPixels + (row + 0.5) * cellPixels,
+    clientX: cellOriginPixels + (column + 0.5) * cellPixels,
+    clientY: cellOriginPixels + (row + 0.5) * cellPixels,
   };
 }
 
@@ -325,7 +338,7 @@ describe("HakoiriMusumeBoard", () => {
         ...pointAt(4, 0),
       });
       vi.spyOn(getBoard(), "getBoundingClientRect").mockReturnValue(
-        new DOMRect(0, 0, 220, 270),
+        new DOMRect(0, 0, boxRect.width / 2, boxRect.height / 2),
       );
       fireEvent.pointerMove(getBoard(), {
         ...touch,
@@ -638,7 +651,7 @@ describe("HakoiriMusumeBoard", () => {
       vi.unstubAllGlobals();
     });
 
-    test("指へ寄せていた姿と持ち上げから収め始め、なぞりを終えること", () => {
+    test("指へ寄せていた位置から収め始め、なぞりを終えること", () => {
       onMovePiece = vi.fn();
       function element(
         nextPieces: readonly HakoiriMusumePiece[],
@@ -676,13 +689,12 @@ describe("HakoiriMusumeBoard", () => {
       });
 
       const settle = animate.mock.calls.find(
-        ([keyframes]) => keyframes[0].scale !== undefined,
+        ([keyframes]) => keyframes.at(-1).translate === "0px 0px",
       );
 
       expect(listMoves()).toEqual([[4, "down"]]);
       expect(settle?.[0][0]).toMatchObject({
         translate: expect.stringMatching(/^0cqw -[\d.]+cqw$/),
-        scale: "1.04",
       });
     });
 
@@ -711,13 +723,12 @@ describe("HakoiriMusumeBoard", () => {
       rerender(element(cleared, true));
 
       const settle = animate.mock.calls.find(
-        ([keyframes]) => keyframes[0].scale !== undefined,
+        ([keyframes]) => keyframes.at(-1).translate === "0px 0px",
       );
 
       expect(listMoves()).toEqual([[4, "down"]]);
       expect(settle?.[0][0]).toMatchObject({
         translate: expect.stringMatching(/^0cqw -[\d.]+cqw$/),
-        scale: "1",
       });
     });
   });
@@ -733,8 +744,7 @@ describe("HakoiriMusumeBoard", () => {
     const variant = parseHakoiriMusumeArrangement(
       "6x6;.a..../aa..../....../....#./....AA/....AA;bottom4-5@4.4",
     )!;
-    /** 箱の外形を 640 × 640 px に置く。1マスは 100 px、箱の中の左上は (20, 20)。 */
-    const variantRect = new DOMRect(0, 0, 640, 640);
+    const variantRect = getBoxPixelRect(variant.layout);
 
     beforeEach(() => {
       onMovePiece = vi.fn();

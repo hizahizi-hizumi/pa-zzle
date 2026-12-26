@@ -91,7 +91,8 @@ export function PackingPuzzlePieceButton({
       className={cn(
         "group/cookie absolute touch-none outline-none",
         slot === null && "pointer-events-none",
-        carried ? "z-20 cursor-grabbing" : "cursor-grab",
+        // 詰まった隣のクッキーに、フォーカスの輪郭を隠させない。
+        carried ? "z-20 cursor-grabbing" : "cursor-grab focus-visible:z-10",
       )}
       style={{
         left: box.x,
@@ -144,9 +145,7 @@ export function PackingPuzzlePieceButton({
             shape={shape}
             cellPx={shown.cellPx}
             dough={dough}
-            state={
-              carried ? "lifted" : position === null ? "resting" : "packed"
-            }
+            lifted={carried}
             pressableByShape={slot === null}
           />
         </span>

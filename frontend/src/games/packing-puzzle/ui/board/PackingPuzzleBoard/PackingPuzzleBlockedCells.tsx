@@ -27,7 +27,7 @@ export function PackingPuzzleBlockedCells({
         key={`${cell.row},${cell.column}`}
         aria-hidden="true"
         data-blocked-cell=""
-        className="pointer-events-none absolute z-10 animate-out border-(--packing-blocked-edge) fade-out-0 fill-mode-forwards delay-700 duration-300"
+        className="pointer-events-none absolute z-10 animate-out border-play-board fade-out-0 fill-mode-forwards delay-700 duration-300"
         style={{
           left: x + inset,
           top: y + inset,
@@ -36,8 +36,8 @@ export function PackingPuzzleBlockedCells({
           borderRadius: cellPx * 0.2,
           borderWidth: cellPx * EDGE_WIDTH_RATIO,
           backgroundColor:
-            "color-mix(in srgb, var(--packing-blocked) 86%, transparent)",
-          boxShadow: `0 0 0 ${cellPx * EDGE_WIDTH_RATIO * 0.5}px var(--packing-blocked)`,
+            "color-mix(in srgb, var(--play-wrong) 86%, transparent)",
+          boxShadow: `0 0 0 ${cellPx * EDGE_WIDTH_RATIO * 0.5}px var(--play-wrong)`,
         }}
       />
     );

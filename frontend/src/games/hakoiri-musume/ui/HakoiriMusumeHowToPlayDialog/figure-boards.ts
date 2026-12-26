@@ -147,7 +147,7 @@ const [goalDaughter, ...goalOtherPieces] = parseHakoiriMusumeClassicBoard(
 )!;
 
 /**
- * 再生するゴールの盤面。娘を最後に置き、抜けた後の箱から娘だけを除いても、ほかの駒の番号と木目を変えない。
+ * 再生するゴールの盤面。娘を最後に置き、抜けた後の箱から娘だけを除いても、ほかの駒の番号を変えない。
  *
  * ```text
  * 始まり     ゴール

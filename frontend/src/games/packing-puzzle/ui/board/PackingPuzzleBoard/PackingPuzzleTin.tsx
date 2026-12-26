@@ -1,89 +1,72 @@
 import { memo } from "react";
 
-import {
-  isPackingPuzzleOpenCell,
-  listPackingPuzzleOpenCells,
-  type PackingPuzzleFrame,
-} from "@/games/packing-puzzle/puzzle/board";
+import { playPartStyles } from "@/components/play-part-styles";
+import type { PackingPuzzleFrame } from "@/games/packing-puzzle/puzzle/board";
 import {
   type BoardLayout,
-  FRAME_RIM_CELLS,
-  getTinRect,
-  TIN_CORNER_RADIUS_CELLS,
+  getTinGeometry,
 } from "@/games/packing-puzzle/ui/board/board-geometry";
+import { cn } from "@/lib/utils";
 
 type PackingPuzzleTinProps = {
   frame: PackingPuzzleFrame;
   layout: BoardLayout;
 };
 
-const TIN_SHADOW_OFFSET_CELLS = { x: 0.08, y: 0.11 } as const;
-/** 巻き締めた縁の幅。残りの幅は、紙までの缶の内側の壁になる。 */
-const TIN_LIP_CELLS = 0.1;
-
-/** 紙を敷いた缶。 */
 function PackingPuzzleTinArt({ frame, layout }: PackingPuzzleTinProps) {
   const { rowCount, columnCount } = frame;
-  const tin = getTinRect(layout, frame);
-  const width = columnCount + FRAME_RIM_CELLS * 2;
-  const height = rowCount + FRAME_RIM_CELLS * 2;
-  const creases = listPackingPuzzleOpenCells(frame)
-    .flatMap(({ row, column }) => [
-      isPackingPuzzleOpenCell(frame, { row, column: column + 1 })
-        ? `M${column + 1} ${row}v1`
-        : "",
-      isPackingPuzzleOpenCell(frame, { row: row + 1, column })
-        ? `M${column} ${row + 1}h1`
-        : "",
-    ])
-    .join("");
+  const { x, y, cellPx } = layout.frame;
+  const tin = getTinGeometry(layout, frame);
+  // マスの区切りの線は、缶の壁まで届かせる。
+  const left = -tin.floorMargin;
+  const right = columnCount * cellPx + tin.floorMargin;
+  const bottom = rowCount * cellPx + tin.floorMargin;
+  const rulePath = [
+    ...Array.from(
+      { length: columnCount - 1 },
+      (_, index) => `M${(index + 1) * cellPx} ${left}V${bottom}`,
+    ),
+    ...Array.from(
+      { length: rowCount - 1 },
+      (_, index) => `M${left} ${(index + 1) * cellPx}H${right}`,
+    ),
+  ].join("");
   return (
-    <svg
-      aria-hidden="true"
-      className="absolute overflow-visible"
-      style={{
-        left: tin.x,
-        top: tin.y,
-        width: tin.width,
-        height: tin.height,
-      }}
-      viewBox={`${-FRAME_RIM_CELLS} ${-FRAME_RIM_CELLS} ${width} ${height}`}
-    >
-      <rect
-        x={-FRAME_RIM_CELLS + TIN_SHADOW_OFFSET_CELLS.x}
-        y={-FRAME_RIM_CELLS + TIN_SHADOW_OFFSET_CELLS.y}
-        width={width}
-        height={height}
-        rx={TIN_CORNER_RADIUS_CELLS}
-        fill="var(--packing-shadow)"
-      />
-      <rect
-        x={-FRAME_RIM_CELLS}
-        y={-FRAME_RIM_CELLS}
-        width={width}
-        height={height}
-        rx={TIN_CORNER_RADIUS_CELLS}
-        fill="var(--packing-tin-lip)"
-      />
-      <rect
-        x={-FRAME_RIM_CELLS + TIN_LIP_CELLS}
-        y={-FRAME_RIM_CELLS + TIN_LIP_CELLS}
-        width={width - TIN_LIP_CELLS * 2}
-        height={height - TIN_LIP_CELLS * 2}
-        rx={TIN_CORNER_RADIUS_CELLS - TIN_LIP_CELLS}
-        fill="var(--packing-tin)"
-      />
-      <rect
-        width={columnCount}
-        height={rowCount}
-        fill="var(--packing-tin-paper)"
-      />
-      <path
-        d={creases}
-        stroke="var(--packing-tin-paper-crease)"
-        strokeWidth={0.035}
-      />
-    </svg>
+    <>
+      <span
+        aria-hidden="true"
+        className="absolute bg-(--packing-tin)"
+        style={{
+          left: tin.rect.x,
+          top: tin.rect.y,
+          width: tin.rect.width,
+          height: tin.rect.height,
+          borderRadius: tin.cornerRadius,
+        }}
+      >
+        <span
+          className="absolute border border-(--packing-tin-lip)"
+          style={{
+            // 線の太さの真ん中を、線を引く所に合わせる。
+            inset: tin.lipInset - 0.5,
+            borderRadius: tin.lipCornerRadius + 0.5,
+          }}
+        />
+        <span
+          className={cn("absolute", playPartStyles.board, "shadow-recess-deep")}
+          style={{ inset: tin.wall, borderRadius: tin.floorCornerRadius }}
+        />
+      </span>
+      <svg
+        aria-hidden="true"
+        className="pointer-events-none absolute overflow-visible"
+        style={{ left: x, top: y }}
+        width={columnCount * cellPx}
+        height={rowCount * cellPx}
+      >
+        <path d={rulePath} className={playPartStyles.rule} />
+      </svg>
+    </>
   );
 }
 

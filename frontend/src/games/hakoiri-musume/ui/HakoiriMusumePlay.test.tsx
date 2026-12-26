@@ -230,12 +230,22 @@ describe("HakoiriMusumePlay", () => {
       });
     });
 
-    test("閉じると案内を消すこと", () => {
-      fireEvent.click(screen.getByRole("button", { name: "案内を閉じる" }));
+    describe("案内を閉じた場合", () => {
+      beforeEach(() => {
+        fireEvent.click(screen.getByRole("button", { name: "案内を閉じる" }));
+      });
 
-      const note = screen.queryByRole("note");
+      test("案内を消すこと", () => {
+        const note = screen.queryByRole("note");
 
-      expect(note).toBeNull();
+        expect(note).toBeNull();
+      });
+
+      test("盤面が動かないよう、案内の場所を空けておくこと", () => {
+        const hiddenNote = screen.queryByRole("note", { hidden: true });
+
+        expect(hiddenNote).not.toBeNull();
+      });
     });
   });
 });

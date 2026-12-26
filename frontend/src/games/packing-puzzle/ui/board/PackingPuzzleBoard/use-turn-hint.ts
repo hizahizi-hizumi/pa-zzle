@@ -8,7 +8,7 @@ import {
 import { countPackingPuzzleOrientations } from "@/games/packing-puzzle/puzzle/shape";
 import { listTrayOrder } from "@/games/packing-puzzle/ui/board/board-geometry";
 
-/** `arrival` は天板へ回りながら収まる動きで、`order` はその順番。`nudge` は1つだけが回りかけて戻る動き。 */
+/** `arrival` は手元へ回りながら収まる動きで、`order` はその順番。`nudge` は1つだけが回りかけて戻る動き。 */
 export type PieceTurnHint =
   | { type: "arrival"; order: number }
   | { type: "nudge" };

@@ -1,46 +1,49 @@
 import { memo } from "react";
 
-import type { PackingPuzzleShape } from "@/games/packing-puzzle/puzzle/shape";
 import {
-  COOKIE_CRINKLE_WIDTH_CELLS,
-  COOKIE_EDGE_INSET_CELLS,
-  createCrinkledOutlinePath,
-  createStraightOutlinePath,
-} from "@/games/packing-puzzle/ui/board/cell-outline";
-import { CookieMixInPattern } from "@/games/packing-puzzle/ui/board/PackingPuzzleCookie/CookieMixInPattern";
+  PLAY_LIFTED_SHADOW,
+  playPartStyles,
+} from "@/components/play-part-styles";
+import type { PackingPuzzleShape } from "@/games/packing-puzzle/puzzle/shape";
+import { createCookieOutlinePath } from "@/games/packing-puzzle/ui/board/cell-outline";
 import type { CookieDough } from "@/games/packing-puzzle/ui/packing-puzzle-colors";
+import { cn } from "@/lib/utils";
 
 type PackingPuzzleCookieProps = {
   shape: PackingPuzzleShape;
   cellPx: number;
   dough: CookieDough;
-  /** `lifted`: 持ち上げている。`packed`: 缶に詰めてあり、自分の影は落とさない。 */
-  state?: "resting" | "lifted" | "packed";
+  lifted?: boolean;
   /** 外接する四角の空いた所ではなく、菓子の上だけで押させる。 */
   pressableByShape?: boolean;
 };
 
-const TOASTED_INSET_CELLS = 0.135;
-const FACE_INSET_CELLS = 0.2;
-const FACE_CORNER_RADIUS_CELLS = 0.1;
-const HOLE_RADIUS_CELLS = 0.06;
 const FOCUS_RING_WIDTH_CELLS = 0.22;
-const SHADOW_OFFSETS = { resting: "0.045 0.065", lifted: "0.12 0.18" };
 
-/** 型で抜いて焼いたクッキー。1マスに1つの焼き穴で、マスの数を数えられる。 */
+function createDotPath(x: number, y: number, radius: number): string {
+  return `M${x - radius} ${y}a${radius} ${radius} 0 1 0 ${radius * 2} 0a${radius} ${radius} 0 1 0 ${-radius * 2} 0Z`;
+}
+
+/** 1マスの中央から見た印の形。 */
+const markPaths = {
+  hole: createDotPath(0, 0, 0.075),
+  core: createDotPath(0, 0, 0.15),
+  chips: "M-0.15 -0.04l0.19 -0.1 0.11 0.17 -0.19 0.1Z",
+  sesame: [
+    createDotPath(-0.13, -0.1, 0.062),
+    createDotPath(0.14, -0.03, 0.062),
+    createDotPath(-0.03, 0.15, 0.062),
+  ].join(""),
+} as const;
+
 function PackingPuzzleCookieArt({
-  shape,
+  shape: { rowCount, columnCount, cells },
   cellPx,
   dough,
-  state = "resting",
+  lifted = false,
   pressableByShape = false,
 }: PackingPuzzleCookieProps) {
-  const { rowCount, columnCount, cells } = shape;
-  const edgePath = createCrinkledOutlinePath(
-    cells,
-    COOKIE_EDGE_INSET_CELLS,
-    COOKIE_CRINKLE_WIDTH_CELLS,
-  );
+  const outlinePath = createCookieOutlinePath(cells);
   return (
     <svg
       aria-hidden="true"
@@ -48,61 +51,41 @@ function PackingPuzzleCookieArt({
       width={columnCount * cellPx}
       height={rowCount * cellPx}
       viewBox={`0 0 ${columnCount} ${rowCount}`}
+      style={
+        lifted
+          ? {
+              filter: PLAY_LIFTED_SHADOW,
+            }
+          : undefined
+      }
     >
-      <g className="pointer-events-none">
-        {state !== "packed" && (
-          <path
-            d={edgePath}
-            transform={`translate(${SHADOW_OFFSETS[state]})`}
-            fill="var(--packing-shadow)"
-          />
-        )}
-        <path
-          d={edgePath}
-          className="hidden group-focus-visible/cookie:inline"
-          fill="none"
-          stroke="var(--packing-focus)"
-          strokeWidth={FOCUS_RING_WIDTH_CELLS}
-          strokeLinejoin="round"
-        />
-      </g>
       <path
-        d={edgePath}
-        fill={dough.edge}
-        className={pressableByShape ? "pointer-events-auto" : undefined}
+        d={outlinePath}
+        className="pointer-events-none hidden group-focus-visible/cookie:inline"
+        fill="none"
+        stroke="var(--packing-focus)"
+        strokeWidth={FOCUS_RING_WIDTH_CELLS}
+        strokeLinejoin="round"
       />
-      <g className="pointer-events-none">
-        <path
-          d={createCrinkledOutlinePath(
-            cells,
-            TOASTED_INSET_CELLS,
-            COOKIE_CRINKLE_WIDTH_CELLS,
-          )}
-          fill={dough.toasted}
-        />
-        <path
-          d={createStraightOutlinePath(
-            cells,
-            FACE_INSET_CELLS + FACE_CORNER_RADIUS_CELLS,
-          )}
-          fill={dough.face}
-          stroke={dough.face}
-          strokeWidth={FACE_CORNER_RADIUS_CELLS * 2}
-          strokeLinejoin="round"
-        />
-        {dough.mixIn !== null && (
-          <CookieMixInPattern cells={cells} mixIn={dough.mixIn} />
+      <path
+        data-cookie-outline=""
+        d={outlinePath}
+        strokeLinejoin="round"
+        className={cn(
+          playPartStyles.touch,
+          pressableByShape && "pointer-events-auto",
         )}
-        {cells.map(({ row, column }) => (
-          <circle
-            key={`${row},${column}`}
-            cx={column + 0.5}
-            cy={row + 0.5}
-            r={HOLE_RADIUS_CELLS}
-            fill={dough.hole}
-          />
-        ))}
-      </g>
+        style={{ fill: dough.face }}
+      />
+      {cells.map(({ row, column }) => (
+        <path
+          key={`${row},${column}`}
+          d={markPaths[dough.mixIn ?? "hole"]}
+          transform={`translate(${column + 0.5} ${row + 0.5})`}
+          fill={dough.mark}
+          className="pointer-events-none"
+        />
+      ))}
     </svg>
   );
 }
