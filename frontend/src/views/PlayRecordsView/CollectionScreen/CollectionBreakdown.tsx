@@ -1,4 +1,4 @@
-import { ArrowUpRight, ChevronDown } from "lucide-react";
+import { ArrowRight, ChevronDown } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router";
 import type { GameCatalogEntry } from "@/app/game-integration/game-catalog-entry";
@@ -47,7 +47,7 @@ export function CollectionBreakdown({
           {info.homePath && (
             <Button asChild size="sm" variant="ghost">
               <Link to={info.homePath}>
-                ゲームへ <ArrowUpRight aria-hidden="true" />
+                問題選択へ <ArrowRight aria-hidden="true" />
               </Link>
             </Button>
           )}

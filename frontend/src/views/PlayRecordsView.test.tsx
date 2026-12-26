@@ -152,7 +152,7 @@ describe("PlayRecordsView", () => {
       const breakdown = screen.getByRole("region", { name: "ナンプレの内訳" });
       expect(within(breakdown).getByText("ナンプレ")).toBeTruthy();
       expect(
-        within(breakdown).getByRole("link", { name: /ゲームへ/ }),
+        within(breakdown).getByRole("link", { name: /問題選択へ/ }),
       ).toBeTruthy();
     });
   });

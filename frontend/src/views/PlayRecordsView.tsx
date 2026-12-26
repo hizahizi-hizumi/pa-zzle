@@ -160,7 +160,7 @@ export function PlayRecordsView() {
                 onOpenEntry={openEntry}
                 shownEntryCount={shownEntryCount}
                 onShownEntryCountChange={changeShownEntryCount}
-                emptyAction={<Link to="/">パズルを選ぶ</Link>}
+                emptyAction={<Link to="/">パズル選択へ</Link>}
                 showHeading={false}
               />
             )}
