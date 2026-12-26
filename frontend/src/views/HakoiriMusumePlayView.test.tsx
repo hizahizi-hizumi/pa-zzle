@@ -241,7 +241,7 @@ describe("HakoiriMusumePlayView", () => {
         /^\/puzzles\/hakoiri-musume\/result\//,
       );
       expect(resultScreen.getByText("レベル 1")).toBeTruthy();
-      expect(resultScreen.getByLabelText("最短手数と同じ ±0")).toBeTruthy();
+      expect(resultScreen.getByLabelText("最短手数と同じ ±0手")).toBeTruthy();
     });
 
     test("遊んだ問題とプレイの事実と最短手数を記録へ保存すること", async () => {

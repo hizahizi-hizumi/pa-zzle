@@ -7,6 +7,7 @@ import { getGameResultStyle } from "@/components/game-result-style";
 import { Button } from "@/components/ui/button";
 import type { CollectionGame } from "@/features/collection/collection";
 import { ZukanPieceSwatch } from "@/features/zukan/ui/ZukanPieceSwatch";
+import { getDifficultyLabel } from "@/games/difficulty";
 import { gameResultLevelsAscending } from "@/games/result";
 import { WallLabel } from "@/views/PlayRecordsView/WallLabel";
 
@@ -99,17 +100,17 @@ export function CollectionBreakdown({
               {game.difficulties.map((difficulty) => (
                 <div
                   key={difficulty.level}
-                  className="grid grid-cols-[2rem_minmax(0,1fr)_2.5rem] items-center gap-3 sm:grid-cols-[3rem_minmax(0,1fr)_3rem]"
+                  className="grid grid-cols-[3rem_minmax(0,1fr)_2.5rem] items-center gap-3 sm:grid-cols-[3rem_minmax(0,1fr)_3rem]"
                 >
                   <span className="text-xs font-medium text-muted-foreground">
-                    Lv{difficulty.level}
+                    {getDifficultyLabel(difficulty.level)}
                   </span>
                   <div className="flex h-2.5 items-center">
                     <div
                       className="flex h-full min-w-0 overflow-hidden rounded-[2px] bg-muted"
                       style={{ width: `${(difficulty.total / max) * 100}%` }}
                       role="img"
-                      aria-label={`レベル${difficulty.level}: ${difficulty.total}問、perfect ${difficulty.counts.perfect}問`}
+                      aria-label={`${getDifficultyLabel(difficulty.level)}: ${difficulty.total}問、perfect ${difficulty.counts.perfect}問`}
                     >
                       {levels.map((level) => (
                         <span
@@ -123,7 +124,7 @@ export function CollectionBreakdown({
                     </div>
                   </div>
                   <span className="text-right text-xs font-semibold tabular-nums">
-                    {difficulty.total}
+                    {difficulty.total}問
                   </span>
                 </div>
               ))}

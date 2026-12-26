@@ -78,7 +78,7 @@ describe("PlayRecordsPerformance", () => {
       expect([...bests].map((best) => best.textContent)).toEqual([
         "93点",
         "-00:04",
-        "±0",
+        "±0手",
       ]);
     });
 

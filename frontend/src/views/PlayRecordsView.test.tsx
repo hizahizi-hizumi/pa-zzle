@@ -286,14 +286,14 @@ describe("PlayRecordsView", () => {
       });
       expect(toggle.getAttribute("aria-expanded")).toBe("false");
       expect(
-        within(breakdown).queryByRole("img", { name: /レベル1:/ }),
+        within(breakdown).queryByRole("img", { name: /レベル 1:/ }),
       ).toBeNull();
 
       fireEvent.click(toggle);
 
       expect(toggle.getAttribute("aria-expanded")).toBe("true");
       expect(
-        within(breakdown).getByRole("img", { name: /レベル1:/ }),
+        within(breakdown).getByRole("img", { name: /レベル 1:/ }),
       ).toBeTruthy();
     });
 

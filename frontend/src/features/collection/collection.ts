@@ -6,7 +6,7 @@ import {
   CLOCK_SKEW_ALLOWANCE_MS,
   type PlayRecord,
 } from "@/features/records/play-record";
-import { difficultyLevels } from "@/games/difficulty";
+import { type DifficultyLevel, difficultyLevels } from "@/games/difficulty";
 import {
   type GameResultLevel,
   gameResultLevelsAscending,
@@ -22,7 +22,7 @@ export type CollectionMonth = {
 export type CollectionCounts = Readonly<Record<GameResultLevel, number>>;
 
 export type CollectionDifficulty = {
-  level: number;
+  level: DifficultyLevel;
   total: number;
   counts: CollectionCounts;
 };
@@ -98,14 +98,17 @@ function createTally(): GameTally {
 }
 
 function snapshotGame(id: string, tally: GameTally): CollectionGame {
-  const difficulties = tally.difficulties.map((counts, index) => ({
-    level: Number(difficultyLevels[index]?.id ?? index + 1),
-    total: gameResultLevelsAscending.reduce(
-      (sum, level) => sum + counts[level],
-      0,
-    ),
-    counts: { ...counts },
-  }));
+  const difficulties = difficultyLevels.map(({ id: level }, index) => {
+    const counts = { ...emptyCounts(), ...tally.difficulties[index] };
+    return {
+      level,
+      total: gameResultLevelsAscending.reduce(
+        (sum, resultLevel) => sum + counts[resultLevel],
+        0,
+      ),
+      counts,
+    };
+  });
   return {
     id,
     total: tally.scores.size,

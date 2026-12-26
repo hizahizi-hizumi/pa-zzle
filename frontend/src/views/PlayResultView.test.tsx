@@ -239,8 +239,8 @@ describe("保存済みの過去の自己ベストがある場合", () => {
     const score = screen.getByLabelText(/スコアの自己ベストとの差/);
     const mistakes = screen.getByLabelText(/ミスの自己ベストとの差/);
 
-    expect(time.textContent).toContain("+1分");
-    expect(score.textContent).toMatch(/^−\d+点$/);
+    expect(time.textContent).toContain("+01:00");
+    expect(score.textContent).toMatch(/^-\d+点$/);
     expect(mistakes.textContent).toBe("+1回");
     expect(screen.queryByLabelText(/自己ベスト更新/)).toBeNull();
   });

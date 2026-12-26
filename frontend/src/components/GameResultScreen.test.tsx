@@ -364,14 +364,14 @@ describe("GameResultScreen の指標と自己ベスト", () => {
       label: "スコア",
       previous: "90点",
       current: "82点",
-      delta: "−8点",
+      delta: "-8点",
     },
     {
       id: "time-delta-ms",
       label: "基準時間との差",
       previous: "+00:05",
       current: "+00:10",
-      delta: "+5秒",
+      delta: "+00:05",
     },
     {
       id: "mistake-count",
@@ -396,8 +396,8 @@ describe("GameResultScreen の指標と自己ベスト", () => {
     const time = screen.getByLabelText(/基準時間との差の自己ベストとの差/);
     const mistakes = screen.getByLabelText(/ミスの自己ベストとの差/);
 
-    expect(score.textContent).toBe("−8点");
-    expect(time.textContent).toContain("+5秒");
+    expect(score.textContent).toBe("-8点");
+    expect(time.textContent).toContain("+00:05");
     expect(mistakes.textContent).toBe("±0回");
     expect(screen.queryByLabelText(/自己ベスト更新/)).toBeNull();
     expect(screen.getByRole("button", { name: "次の問題" })).toBeTruthy();
