@@ -7,10 +7,7 @@ import {
   useRef,
   useState,
 } from "react";
-import {
-  getTutorialSpotlightAreaColorStyle,
-  TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE,
-} from "@/components/TutorialSpotlight";
+import { TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE } from "@/components/TutorialSpotlight";
 import { useTouchTap } from "@/components/touch-tap";
 import { LIGHT_UP_DISPLAY_NAME } from "@/games/light-up/display-name";
 import type { LightUpOperation } from "@/games/light-up/play/use-light-up-play";
@@ -37,7 +34,6 @@ import {
 } from "@/games/light-up/ui/board/keyboard-input";
 import { LightUpCell } from "@/games/light-up/ui/board/LightUpBoard/LightUpCell";
 import { LightUpFloorPlan } from "@/games/light-up/ui/board/LightUpBoard/LightUpFloorPlan";
-import { lightUpGroundDesign } from "@/games/light-up/ui/light-up-ground-design";
 import { prefersReducedMotion } from "@/lib/motion";
 
 type LightUpBoardProps = {
@@ -196,9 +192,7 @@ export function LightUpBoard({
       style={
         {
           ...blueprintColorStyle,
-          ...getTutorialSpotlightAreaColorStyle(
-            lightUpGroundDesign.groundColor,
-          ),
+
           gridTemplateColumns: `repeat(${size}, minmax(0, 1fr))`,
           gridTemplateRows: `repeat(${size}, minmax(0, 1fr))`,
           "--light-up-clue-size": `calc(100cqw / ${size} * ${proportions.clueRatio})`,

@@ -337,12 +337,12 @@ describe("TsumeShogiPlayView", () => {
       renderAt("/puzzles/tsume-shogi/play/1");
     });
 
-    test("待ったを押すと、指した手を取り消して見出しから手数を消すこと", () => {
+    test("待ったを押すと、指した手を取り消して見出しの手数を0に戻すこと", () => {
       fireEvent.click(screen.getByRole("button", { name: "待った" }));
 
-      const playedPlies = screen.queryByText("手数");
+      const playedPlies = screen.getByText("手数").parentElement;
 
-      expect(playedPlies).toBeNull();
+      expect(playedPlies?.textContent).toMatch(/^手数\s*0$/);
     });
   });
 

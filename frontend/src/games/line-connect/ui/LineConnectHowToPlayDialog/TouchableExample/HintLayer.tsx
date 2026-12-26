@@ -44,11 +44,10 @@ export function HintLayer({ board, hint, framesMark }: HintLayerProps) {
           frame={framesMark ? "outside" : "edge"}
           outline="slightly-rounded"
           pointer="outside-corner"
-          ground="light"
         />
       ) : (
         // なぞる範囲は、布より暗い線の上にもかかる。
-        <HowToPlayTraceHint direction={direction} ground="mixed" />
+        <HowToPlayTraceHint direction={direction} />
       )}
     </span>
   );

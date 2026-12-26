@@ -41,7 +41,6 @@ function renderCellHints(
               frame="inside"
               outline="round"
               pointer="none"
-              ground="light"
             />,
           ] as const,
         ]),
@@ -55,7 +54,6 @@ function renderCellHints(
               frame="edge"
               outline="round"
               pointer="outside-corner"
-              ground="light"
             />,
           ] as const,
         ]),
@@ -75,7 +73,6 @@ function renderNumberHints(
             frame="edge"
             outline="round"
             pointer="outside-corner"
-            ground="light"
           />,
         ],
       ]);

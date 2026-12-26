@@ -169,7 +169,6 @@ export function HowToPlayBoard({
               <span className="absolute inset-[calc(10%-1px)] rounded-[22%] border-3 border-white" />
             )}
             <HowToPlayPressHint
-              ground="light"
               frame="inside"
               outline="rounded"
               pointer="inside-corner"

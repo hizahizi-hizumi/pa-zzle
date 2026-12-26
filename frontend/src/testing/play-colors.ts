@@ -246,6 +246,11 @@ function getLuminance(rgb: Rgb): number {
   return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
 }
 
+function compareLuminance(one: Rgb, other: Rgb): number {
+  const luminances = [getLuminance(one), getLuminance(other)];
+  return (Math.max(...luminances) + 0.05) / (Math.min(...luminances) + 0.05);
+}
+
 /** 渡した地の設定の画面に出る色どうしの、見分けやすさを測る。`var(--play-*)` は puzzle.css から読む。 */
 export function createPlayColorMeter(design: PlayGroundDesign) {
   const variables = new Map([
@@ -273,12 +278,18 @@ export function createPlayColorMeter(design: PlayGroundDesign) {
   return {
     /** WCAG の輝度比。透けた `foreground` は `ground` に重ねて測る。 */
     getContrastRatio(foreground: string, ground: string): number {
-      const luminances = [getRgbOver(foreground, ground), getRgb(ground)].map(
-        getLuminance,
-      );
-      return (
-        (Math.max(...luminances) + 0.05) / (Math.min(...luminances) + 0.05)
-      );
+      return compareLuminance(getRgbOver(foreground, ground), getRgb(ground));
+    },
+    /** 斜めの境目の明るい側にある `one` と、濃い側にある `other` の輝度比。透けた色は背景に重ねて測る。 */
+    getContrastRatioAcrossSplit(one: string, other: string): number {
+      const ground = "var(--play-ground-color)";
+      const shade = getRgb("var(--play-ground-shade)");
+      const [red, green, blue] = getRgbOver(other, ground);
+      return compareLuminance(getRgbOver(one, ground), [
+        red * shade[0],
+        green * shade[1],
+        blue * shade[2],
+      ]);
     },
     /** Oklab の距離。明るさが同じ色の、色みの違いも測れる。 */
     getColorDistance(one: string, other: string): number {

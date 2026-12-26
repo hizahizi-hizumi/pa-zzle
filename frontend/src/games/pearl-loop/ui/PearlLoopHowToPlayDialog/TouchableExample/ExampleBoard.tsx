@@ -53,13 +53,9 @@ export function ExampleBoard({ touchable }: ExampleBoardProps) {
         }
       >
         {hint.kind === "press" ? (
-          <HowToPlayPressHint
-            frame="edge"
-            pointer="outside-corner"
-            ground="light"
-          />
+          <HowToPlayPressHint frame="edge" pointer="outside-corner" />
         ) : (
-          <HowToPlayTraceHint ground="light" />
+          <HowToPlayTraceHint />
         )}
       </span>
     );

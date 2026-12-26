@@ -26,7 +26,6 @@ export function TraceHint({ cellCount }: TraceHintProps) {
         style={{ width: `${cellCount * 100}%` }}
       >
         <HowToPlayPressHint
-          ground="light"
           frame="outside"
           outline="square"
           pointer="outside-corner"

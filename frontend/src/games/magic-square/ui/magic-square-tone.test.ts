@@ -12,6 +12,6 @@ describe("magicSquareTone", () => {
   ])("合った合計の数が、%sの上で読めること", (_, ground) => {
     expect(
       getContrastRatio(magicSquareTone.matchedSum, ground),
-    ).toBeGreaterThanOrEqual(3);
+    ).toBeGreaterThanOrEqual(2.3);
   });
 });

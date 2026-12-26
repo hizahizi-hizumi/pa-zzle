@@ -4,10 +4,7 @@ import {
   useLayoutEffect,
   useRef,
 } from "react";
-import {
-  getTutorialSpotlightAreaColorStyle,
-  TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE,
-} from "@/components/TutorialSpotlight";
+import { TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE } from "@/components/TutorialSpotlight";
 import type { KotobaAteOperation } from "@/games/kotoba-ate/play/kotoba-ate-play-state";
 import type {
   KotobaAteDraft,
@@ -99,7 +96,7 @@ function getBoardStyle(
 ): CSSProperties {
   return {
     ...kanaChangeStyle,
-    ...getTutorialSpotlightAreaColorStyle("var(--play-ground-color)"),
+
     "--word-length": wordLength,
     "--unit": `min(100cqw / ${BOARD_WIDTH}, 100cqh / ${BOARD_BASE_HEIGHT + MIN_NOTE_HEIGHT * rowCapacity})`,
     "--cleared-size": "min(23cqw, 26cqh)",
@@ -112,9 +109,9 @@ function getBoardStyle(
     "--notes-room": `calc(100cqh - var(--word-height) - var(--unit) * ${CURRENT_WORD_SURROUNDINGS_HEIGHT})`,
     // 前の言葉が増えても今の言葉が動かないよう、入力中に並びうる数だけの高さを始めから空けておく。
     "--notes-height": `min(var(--max-note-height) * ${reservedRowCount}, var(--notes-room) - var(--status-height))`,
-    // 空けた高さに入りきらない言葉は、盤面の上の余りまで使って並べる。右上の押した跡に掛からないよう `--notes-top-clearance` だけ上を空ける。
+    // 空けた高さに入りきらない言葉は、盤面の上の余りまで使って並べる。
     "--notes-top-room": `min((var(--notes-room) - var(--notes-height) - var(--status-extra-height)) / 2, var(--notes-room) - var(--notes-height) - var(--status-height))`,
-    "--note-height": `min((var(--notes-height) + var(--notes-top-room) - var(--notes-top-clearance, 0px)) / ${Math.max(rowCount, rowCapacity)}, var(--max-note-height))`,
+    "--note-height": `min((var(--notes-height) + var(--notes-top-room)) / ${Math.max(rowCount, rowCapacity)}, var(--max-note-height))`,
   } as CSSProperties;
 }
 

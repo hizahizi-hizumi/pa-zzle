@@ -10,10 +10,7 @@ import {
   useState,
 } from "react";
 import { playPartStyles } from "@/components/play-part-styles";
-import {
-  getTutorialSpotlightAreaColorStyle,
-  TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE,
-} from "@/components/TutorialSpotlight";
+import { TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE } from "@/components/TutorialSpotlight";
 import { NUMBER_SNAKE_DISPLAY_NAME } from "@/games/number-snake/display-name";
 import {
   findSurroundingNumberSnakeNumbers,
@@ -287,7 +284,6 @@ export function NumberSnakeBoard({
       style={
         {
           ...numberSnakeToneStyle,
-          ...getTutorialSpotlightAreaColorStyle("var(--play-ground-color)"),
         } as CSSProperties
       }
       onKeyDown={handleKeyDown}

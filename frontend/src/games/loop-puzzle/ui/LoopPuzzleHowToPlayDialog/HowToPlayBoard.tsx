@@ -51,7 +51,6 @@ export function HowToPlayBoard({
       hintEdge,
       // 柵と×を隠さないよう、押す所に物があるときは指を枠の外の角へ出す。
       <HowToPlayPressHint
-        ground="light"
         frame="edge"
         outline="round"
         pointer={puzzleState[hintEdge] === null ? "center" : "outside-corner"}

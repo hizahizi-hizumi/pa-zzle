@@ -81,7 +81,6 @@ export function MoveHint({
           frame="edge"
           outline="slightly-rounded"
           pointer="fingertip-on-center"
-          ground="light"
         />
       </span>
     </span>

@@ -68,9 +68,7 @@ const pressHintPlacements = {
 >;
 
 function renderHint({ type }: KotobaAteExampleStep): ReactNode {
-  const hint = (
-    <HowToPlayPressHint {...pressHintPlacements[type]} ground="light" />
-  );
+  const hint = <HowToPlayPressHint {...pressHintPlacements[type]} />;
   return type === "unlocatedKana" ? (
     // 文字を囲む丸に、枠と指を重ねない。
     <span className="pointer-events-none absolute -inset-2">{hint}</span>

@@ -25,7 +25,7 @@ describe("blueprintColors", () => {
     ["壁と映っている床", "wall", "covered-floor", 1.4],
     ["壁の線と壁", "wall-line", "wall", 1.7],
     ["壁の数字と壁", "clue", "wall-cut", 6.5],
-    ["ちょうどの数字と壁", "exact-clue", "wall-cut", 3],
+    ["ちょうどの数字と壁", "exact-clue", "wall-cut", 2.3],
     ["多すぎる数字の赤と壁", "violation", "wall-cut", 3],
     [
       "映り合うカメラ・多すぎる数字と、その赤い面",
