@@ -15,6 +15,7 @@ import {
   type TsumeShogiSquare,
 } from "@/games/tsume-shogi/puzzle/position";
 import {
+  cancelTsumeShogiSessionPromotion,
   canUndoTsumeShogiSession,
   chooseTsumeShogiSessionPromotion,
   createTsumeShogiSession,
@@ -41,8 +42,15 @@ export type TsumeShogiTutorialAction =
   | { type: "square"; square: TsumeShogiSquare }
   | { type: "hand"; pieceType: TsumeShogiHandPieceType }
   | { type: "promotion"; promote: boolean }
+  | { type: "cancel-promotion" }
   | { type: "undo" }
   | { type: "defender-reply" };
+
+/** 成るかを選ぶのをやめる操作は手順を進めも外しもしないので、手順に照らす操作から除く。 */
+type TsumeShogiTutorialBoardAction = Exclude<
+  TsumeShogiTutorialAction,
+  { type: "cancel-promotion" }
+>;
 
 export type TsumeShogiTutorialTarget =
   | { type: "move"; move: TsumeShogiMove }
@@ -303,7 +311,7 @@ export function getTsumeShogiTutorialMark(
 function isTowardMarkedMove(
   state: TsumeShogiTutorialBoardState,
   target: Extract<TsumeShogiTutorialTarget, { type: "move" }>,
-  action: TsumeShogiTutorialAction,
+  action: TsumeShogiTutorialBoardAction,
 ): boolean {
   const mark = getTsumeShogiTutorialMark(target, state);
   switch (action.type) {
@@ -324,7 +332,7 @@ function isTowardMarkedMove(
 function isTowardChosenMove(
   state: TsumeShogiTutorialBoardState,
   move: TsumeShogiMove,
-  action: TsumeShogiTutorialAction,
+  action: TsumeShogiTutorialBoardAction,
 ): boolean {
   if (isTsumeShogiSessionOnWrongLine(state)) {
     return false;
@@ -370,7 +378,7 @@ function performGuided(
   step: TsumeShogiTutorialStep,
   earnedRuleIds: readonly TsumeShogiTutorialRuleId[],
   state: TsumeShogiTutorialBoardState,
-  action: TsumeShogiTutorialAction,
+  action: TsumeShogiTutorialBoardAction,
 ): { state: TsumeShogiTutorialBoardState; outcome: TutorialMoveOutcome } {
   const { target } = step;
   if (action.type === "defender-reply") {
@@ -411,7 +419,7 @@ function performGuided(
 
 function performFree(
   state: TsumeShogiTutorialBoardState,
-  action: TsumeShogiTutorialAction,
+  action: TsumeShogiTutorialBoardAction,
 ): { state: TsumeShogiTutorialBoardState; outcome: TutorialMoveOutcome } {
   switch (action.type) {
     case "defender-reply": {
@@ -447,11 +455,22 @@ function performFree(
   }
 }
 
+function cancelPromotion(state: TsumeShogiTutorialBoardState): {
+  state: TsumeShogiTutorialBoardState;
+  outcome: TutorialMoveOutcome;
+} {
+  const next = cancelTsumeShogiSessionPromotion(state);
+  return { state: next, outcome: next === state ? "ignored" : "continued" };
+}
+
 function performTsumeShogiTutorialAction(
   { step, earnedRuleIds }: TsumeShogiTutorialSituation,
   state: TsumeShogiTutorialBoardState,
   action: TsumeShogiTutorialAction,
 ): { state: TsumeShogiTutorialBoardState; outcome: TutorialMoveOutcome } {
+  if (action.type === "cancel-promotion") {
+    return cancelPromotion(state);
+  }
   return step
     ? performGuided(step, earnedRuleIds, state, action)
     : performFree(state, action);

@@ -1,4 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+} from "react";
 import { TutorialCrossFadeIntroScene } from "@/components/TutorialCrossFadeIntroScene";
 import {
   type TutorialFinish,
@@ -38,7 +44,6 @@ import {
   type TsumeShogiTutorialTarget,
   tsumeShogiTutorial,
 } from "@/games/tsume-shogi/tutorial/tutorial";
-import { TsumeShogiPieceDefs } from "@/games/tsume-shogi/ui/board/TsumeShogiPieceDefs";
 import { TsumeShogiGround } from "@/games/tsume-shogi/ui/TsumeShogiGround";
 import { TsumeShogiHowToPlayDialog } from "@/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog";
 import { TsumeShogiTutorialBoard } from "@/games/tsume-shogi/ui/TsumeShogiTutorial/TsumeShogiTutorialBoard";
@@ -117,6 +122,7 @@ export function TsumeShogiTutorial({
   );
   const [operation, setOperation] = useState<TsumeShogiOperation | null>(null);
   const operationIdRef = useRef(0);
+  const boardAreaRef = useRef<HTMLDivElement>(null);
   const [restoredTurn, setRestoredTurn] =
     useState<TsumeShogiSessionTurn | null>(null);
   const [steppedProgress, setSteppedProgress] =
@@ -245,6 +251,36 @@ export function TsumeShogiTutorial({
     return () => window.clearTimeout(timer);
   }, [open, session.defenderReplyPending, dispatch]);
 
+  const choosingPromotion = playing && session.promotionChoice !== null;
+  const cancelPromotionOnEscape = useEffectEvent((event: KeyboardEvent) => {
+    // 遊び方はチュートリアルのダイアログの外へ描かれる。そこでの Esc は遊び方を閉じる操作なので、成るかの選びには効かせない。
+    const { target } = event;
+    const targetsTutorial =
+      target === document.body ||
+      (target instanceof Node &&
+        boardAreaRef.current?.closest('[role="dialog"]')?.contains(target));
+    if (!targetsTutorial || event.key !== "Escape" || event.defaultPrevented) {
+      return;
+    }
+    event.preventDefault();
+    event.stopPropagation();
+    dispatch({ type: "cancel-promotion" });
+  });
+
+  useEffect(() => {
+    if (!open || !choosingPromotion) {
+      return;
+    }
+    // Esc でチュートリアルを閉じる操作は document で受けられるので、それより先に window で受ける。
+    window.addEventListener("keydown", cancelPromotionOnEscape, {
+      capture: true,
+    });
+    return () =>
+      window.removeEventListener("keydown", cancelPromotionOnEscape, {
+        capture: true,
+      });
+  }, [open, choosingPromotion]);
+
   const handleClearAnimationComplete = useCallback(() => {
     setProgress(completeTutorial);
   }, []);
@@ -314,44 +350,45 @@ export function TsumeShogiTutorial({
     onSceneEnd,
   }: TutorialStageBoardIntro) {
     return (
-      <TsumeShogiPieceDefs>
-        <div className="flex size-full items-start justify-center">
-          <TutorialCrossFadeIntroScene
-            scene={scene}
-            playing={scenePlaying}
-            onSceneEnd={onSceneEnd}
-          >
-            {(showsGoal) => (
-              <div className="flex size-full items-start justify-center">
-                <TsumeShogiTutorialBoard
-                  state={showsGoal ? goalState : session}
-                  goalShown={showsGoal}
-                  clearing={!showsGoal && progress.phase === "solved"}
-                  mated={
-                    showsGoal ||
-                    progress.phase === "solved" ||
-                    progress.phase === "completed"
-                  }
-                  acceptsInput={
-                    !showsGoal && playing && sessionPhase === "attacker"
-                  }
-                  solving={!showsGoal && playing}
-                  waitingForReply={playing && sessionPhase === "defender"}
-                  mark={showsGoal || scene !== null ? null : mark}
-                  recallId={recallId}
-                  restoredTurn={restoredTurn}
-                  spotlitSquares={
-                    showsGoal || scene !== null ? null : spotlitSquares
-                  }
-                  canUndo={canUndoTsumeShogiSession(session)}
-                  onAction={dispatch}
-                  onClearAnimationComplete={handleClearAnimationComplete}
-                />
-              </div>
-            )}
-          </TutorialCrossFadeIntroScene>
-        </div>
-      </TsumeShogiPieceDefs>
+      <div
+        ref={boardAreaRef}
+        className="flex size-full items-start justify-center"
+      >
+        <TutorialCrossFadeIntroScene
+          scene={scene}
+          playing={scenePlaying}
+          onSceneEnd={onSceneEnd}
+        >
+          {(showsGoal) => (
+            <div className="flex size-full items-start justify-center">
+              <TsumeShogiTutorialBoard
+                state={showsGoal ? goalState : session}
+                goalShown={showsGoal}
+                clearing={!showsGoal && progress.phase === "solved"}
+                mated={
+                  showsGoal ||
+                  progress.phase === "solved" ||
+                  progress.phase === "completed"
+                }
+                acceptsInput={
+                  !showsGoal && playing && sessionPhase === "attacker"
+                }
+                solving={!showsGoal && playing}
+                waitingForReply={playing && sessionPhase === "defender"}
+                mark={showsGoal || scene !== null ? null : mark}
+                recallId={recallId}
+                restoredTurn={restoredTurn}
+                spotlitSquares={
+                  showsGoal || scene !== null ? null : spotlitSquares
+                }
+                canUndo={canUndoTsumeShogiSession(session)}
+                onAction={dispatch}
+                onClearAnimationComplete={handleClearAnimationComplete}
+              />
+            </div>
+          )}
+        </TutorialCrossFadeIntroScene>
+      </div>
     );
   }
 

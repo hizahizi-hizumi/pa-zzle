@@ -111,37 +111,6 @@ export function formatTsumeShogiSquareKey(square: TsumeShogiSquare): string {
   return `${square.file}-${square.rank}`;
 }
 
-export function listTsumeShogiBoardPieceIds(
-  initialPosition: TsumeShogiPosition,
-  turns: readonly TsumeShogiSessionTurn[],
-  defenderReplyPending: boolean,
-): ReadonlyMap<string, string> {
-  const ids = new Map(
-    listTsumeShogiBoardPieces(initialPosition).map(({ square }, index) => [
-      formatTsumeShogiSquareKey(square),
-      `piece-${index}`,
-    ]),
-  );
-  let dropCount = 0;
-  function apply(move: TsumeShogiMove): void {
-    const to = formatTsumeShogiSquareKey(move.to);
-    if (move.kind === "drop") {
-      ids.set(to, `drop-${dropCount++}`);
-      return;
-    }
-    const from = formatTsumeShogiSquareKey(move.from);
-    const id = ids.get(from);
-    ids.delete(from);
-    if (id) ids.set(to, id);
-  }
-  turns.forEach((turn, index) => {
-    apply(turn.attackerMove);
-    const replyShown = !(index === turns.length - 1 && defenderReplyPending);
-    if (turn.defenderMove && replyShown) apply(turn.defenderMove);
-  });
-  return ids;
-}
-
 function toPlayedMove(
   side: TsumeShogiSide,
   move: TsumeShogiMove,
@@ -213,7 +182,6 @@ export type TsumeShogiPlay = GamePlay<
     boardPieces: readonly TsumeShogiBoardPiece[];
     attackerHand: TsumeShogiHand;
     shownMoves: readonly TsumeShogiPlayedMove[];
-    boardPieceIds: ReadonlyMap<string, string>;
     precedingMoveTo: TsumeShogiSquare | null;
     shownMovesRestored: boolean;
     selection: TsumeShogiSelection | null;
@@ -442,19 +410,6 @@ export function useTsumeShogiPlay(
     [position],
   );
   const lastTurn = session.turns.at(-1);
-  const boardPieceIds = useMemo(
-    () =>
-      listTsumeShogiBoardPieceIds(
-        session.problem.initialPosition,
-        session.turns,
-        session.defenderReplyPending,
-      ),
-    [
-      session.problem.initialPosition,
-      session.turns,
-      session.defenderReplyPending,
-    ],
-  );
   const positionBeforeLastTurn =
     session.turns.at(-2)?.positionAfterDefense ??
     session.problem.initialPosition;
@@ -492,7 +447,6 @@ export function useTsumeShogiPlay(
     boardPieces,
     attackerHand,
     shownMoves,
-    boardPieceIds,
     precedingMoveTo: session.turns.at(-2)?.defenderMove?.to ?? null,
     shownMovesRestored:
       lastTurn !== undefined && lastTurn === play.restoredTurn,

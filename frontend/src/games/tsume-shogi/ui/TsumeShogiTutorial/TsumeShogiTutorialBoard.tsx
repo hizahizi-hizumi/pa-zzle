@@ -1,9 +1,6 @@
 import { TutorialCue } from "@/components/TutorialCue";
 import { UndoButton } from "@/components/UndoButton";
-import {
-  listTsumeShogiBoardPieceIds,
-  listTsumeShogiShownMoves,
-} from "@/games/tsume-shogi/play/use-tsume-shogi-play";
+import { listTsumeShogiShownMoves } from "@/games/tsume-shogi/play/use-tsume-shogi-play";
 import {
   getTsumeShogiHand,
   listTsumeShogiBoardPieces,
@@ -87,11 +84,6 @@ export function TsumeShogiTutorialBoard({
         >
           <TsumeShogiBoard
             boardPieces={listTsumeShogiBoardPieces(state.puzzleState)}
-            boardPieceIds={listTsumeShogiBoardPieceIds(
-              state.problem.initialPosition,
-              state.turns,
-              state.defenderReplyPending,
-            )}
             selection={state.selection}
             shownMoves={shownMoves}
             shownMovesRestored={
@@ -141,8 +133,9 @@ export function TsumeShogiTutorialBoard({
           }
         />
       }
-      status={
+      statusBelowKomadai={
         <TsumeShogiPlayStatus
+          layout="row"
           phase={goalShown ? "cleared" : sessionPhase}
           shownMoves={goalShown ? [] : shownMoves}
           precedingMoveTo={state.turns.at(-2)?.defenderMove?.to ?? null}

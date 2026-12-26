@@ -9,7 +9,6 @@ import {
 
 import { applyTsumeShogiMove } from "@/games/tsume-shogi/puzzle/moves";
 import { listTsumeShogiBoardPieces } from "@/games/tsume-shogi/puzzle/position";
-import { TsumeShogiPieceDefs } from "@/games/tsume-shogi/ui/board/TsumeShogiPieceDefs";
 import { goalFigure } from "@/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/figure-boards";
 import {
   _private,
@@ -45,11 +44,7 @@ function getReplayButton(): HTMLButtonElement {
 }
 
 function renderGoal(): void {
-  render(
-    <TsumeShogiPieceDefs>
-      <GoalPlayback />
-    </TsumeShogiPieceDefs>,
-  );
+  render(<GoalPlayback />);
 }
 
 afterEach(() => {

@@ -1,8 +1,8 @@
 import { HowToPlayFlowFigures } from "@/components/HowToPlayFlowFigures";
 import type { TsumeShogiSession } from "@/games/tsume-shogi/session/session";
-import { tsumeShogiBoardFrameStyle } from "@/games/tsume-shogi/ui/TsumeShogiBoardGroup";
 import { getTsumeShogiExampleView } from "@/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/example-board";
 import { wrongCheckFlowFigure } from "@/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/figure-boards";
+import { tsumeShogiFigureSceneAttributes } from "@/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/figure-scene";
 import { HowToPlayBoard } from "@/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/HowToPlayBoard";
 import { listTsumeShogiWrongCheckFlows } from "@/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/wrong-check-flows";
 
@@ -21,12 +21,11 @@ function renderFrame(
 ) {
   const view = getTsumeShogiExampleView(session);
   return (
-    <span className={frameSquareClassName} style={tsumeShogiBoardFrameStyle}>
+    <span className={frameSquareClassName} {...tsumeShogiFigureSceneAttributes}>
       <HowToPlayBoard
         crop={wrongCheckFlowFigure.crop}
         coordinates={false}
         boardPieces={view.boardPieces}
-        boardPieceIds={view.boardPieceIds}
         selection={null}
         shownMoves={view.shownMoves}
         shownMovesRestored

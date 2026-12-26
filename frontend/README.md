@@ -110,7 +110,7 @@ Cloudflare 側では GitHub リポジトリを接続し、次のビルド設定�
 | `licenses/victory-vendor.txt` | victory-vendor | `FormidableLabs/victory` のタグ `v37.3.6` の `LICENSE.txt` |
 | `src/assets/brand/Inter.OFL.txt` | ロゴタイプの「PA-ZZLE」の輪郭（Inter 600） | `@fontsource/inter` 5.3.0 の `LICENSE` |
 | `src/components/ui/shadcn-ui.MIT.txt` | shadcn/ui から写した部品 | `shadcn-ui/ui` のタグ `shadcn@4.23.1` の `LICENSE.md` |
-| `src/games/tsume-shogi/ui/board/*.OFL.txt` | 詰将棋の駒と盤の字の輪郭（Zen Old Mincho） | `@fontsource/zen-old-mincho` 5.3.0 の `LICENSE` |
+| `src/games/tsume-shogi/ui/board/*.OFL.txt` | 詰将棋の駒の字の輪郭（Zen Old Mincho） | `@fontsource/zen-old-mincho` 5.3.0 の `LICENSE` |
 
 ## 検証
 

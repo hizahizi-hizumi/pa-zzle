@@ -1,5 +1,6 @@
 import type { TsumeShogiPieceType } from "@/games/tsume-shogi/puzzle/position";
 import { TsumeShogiPieceGlyph } from "@/games/tsume-shogi/ui/board/TsumeShogiPieceGlyph";
+import { tsumeShogiFigureSceneAttributes } from "@/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/figure-scene";
 import { tsumeShogiToneClassNames } from "@/games/tsume-shogi/ui/tsume-shogi-tone";
 import { cn } from "@/lib/utils";
 
@@ -72,33 +73,22 @@ type PieceMovementFigureProps = {
 export function PieceMovementFigure({ type }: PieceMovementFigureProps) {
   const extent = gridSize * cellSize;
   return (
-    <span className="relative inline-flex">
+    <span {...tsumeShogiFigureSceneAttributes} className="relative inline-flex">
       <svg
         viewBox={`0 0 ${extent} ${extent}`}
         aria-hidden="true"
-        className={cn(
-          "size-28 rounded-sm",
-          tsumeShogiToneClassNames.boardSurface,
-        )}
+        className={cn("size-28", tsumeShogiToneClassNames.boardSurface)}
       >
         {Array.from({ length: gridSize - 1 }, (_, index) => {
           const offset = (index + 1) * cellSize;
           return (
-            <g key={offset} className={tsumeShogiToneClassNames.figureLine}>
-              <line
-                x1={offset}
-                y1={0}
-                x2={offset}
-                y2={extent}
-                strokeWidth={0.5}
-              />
-              <line
-                x1={0}
-                y1={offset}
-                x2={extent}
-                y2={offset}
-                strokeWidth={0.5}
-              />
+            <g
+              key={offset}
+              strokeWidth={0.3}
+              className={tsumeShogiToneClassNames.boardLine}
+            >
+              <line x1={offset} y1={0} x2={offset} y2={extent} />
+              <line x1={0} y1={offset} x2={extent} y2={offset} />
             </g>
           );
         })}

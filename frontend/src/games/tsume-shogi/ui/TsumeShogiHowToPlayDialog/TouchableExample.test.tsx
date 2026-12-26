@@ -9,7 +9,6 @@ import {
 
 import { HowToPlayExamplePanel } from "@/components/HowToPlayExamplePanel";
 import { TSUME_SHOGI_DEFENDER_REPLY_DELAY_MS } from "@/games/tsume-shogi/play/use-tsume-shogi-play";
-import { TsumeShogiPieceDefs } from "@/games/tsume-shogi/ui/board/TsumeShogiPieceDefs";
 import {
   checkRuleExample,
   mateCountExample,
@@ -37,11 +36,9 @@ afterEach(() => {
 
 function renderExampleElement(example: TsumeShogiHowToPlayExample) {
   return (
-    <TsumeShogiPieceDefs>
-      <HowToPlayExamplePanel resettable>
-        <TouchableExample example={example} />
-      </HowToPlayExamplePanel>
-    </TsumeShogiPieceDefs>
+    <HowToPlayExamplePanel resettable>
+      <TouchableExample example={example} />
+    </HowToPlayExamplePanel>
   );
 }
 

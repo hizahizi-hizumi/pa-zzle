@@ -1,4 +1,7 @@
-import { placeTsumeShogiPromotionPicker } from "@/games/tsume-shogi/ui/board/TsumeShogiPromotionPicker/promotion-picker-placement";
+import {
+  isCoveredByTsumeShogiPromotionPicker,
+  placeTsumeShogiPromotionPicker,
+} from "@/games/tsume-shogi/ui/board/promotion-picker-placement";
 
 describe("placeTsumeShogiPromotionPicker", () => {
   const cases = [
@@ -25,5 +28,22 @@ describe("placeTsumeShogiPromotionPicker", () => {
     const placement = placeTsumeShogiPromotionPicker(to);
 
     expect(placement).toEqual(expected);
+  });
+});
+
+describe("isCoveredByTsumeShogiPromotionPicker", () => {
+  const to = { file: 5, rank: 3 };
+  const cases = [
+    ["「成」が重なる升", { file: 5, rank: 2 }, true],
+    ["「不成」が重なる升", { file: 4, rank: 2 }, true],
+    ["選択肢の板の隣の筋の升", { file: 6, rank: 2 }, false],
+    ["選択肢の板の上の段の升", { file: 5, rank: 1 }, false],
+    ["移動先の升", to, false],
+  ] as const;
+
+  test.each(cases)("%s を見分けること", (_, square, expected) => {
+    const covered = isCoveredByTsumeShogiPromotionPicker(square, to);
+
+    expect(covered).toBe(expected);
   });
 });

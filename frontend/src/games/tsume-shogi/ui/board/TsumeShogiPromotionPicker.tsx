@@ -1,12 +1,17 @@
 import { type ReactNode, useEffect, useRef } from "react";
 
+import { TutorialSpotlight } from "@/components/TutorialSpotlight";
 import type { TapHandlers } from "@/components/touch-tap";
 import type {
   TsumeShogiPieceType,
   TsumeShogiSquare,
 } from "@/games/tsume-shogi/puzzle/position";
+import {
+  PICKER_COLUMNS,
+  PICKER_ROWS,
+  placeTsumeShogiPromotionPicker,
+} from "@/games/tsume-shogi/ui/board/promotion-picker-placement";
 import { TsumeShogiPieceGlyph } from "@/games/tsume-shogi/ui/board/TsumeShogiPieceGlyph";
-import { placeTsumeShogiPromotionPicker } from "@/games/tsume-shogi/ui/board/TsumeShogiPromotionPicker/promotion-picker-placement";
 import { tsumeShogiToneClassNames } from "@/games/tsume-shogi/ui/tsume-shogi-tone";
 import { cn } from "@/lib/utils";
 
@@ -26,15 +31,20 @@ type TsumeShogiPromotionPickerProps = {
   pieceType: TsumeShogiPieceType;
   optionTapHandlers: { promote: TapHandlers; keep: TapHandlers };
   optionMarks?: { promote?: ReactNode; keep?: ReactNode };
+  spotlit?: boolean;
 };
 
 const squarePercentOfBoard = 100 / 9;
+const optionLineWidth = "var(--border-width-play-line)";
+/** 隣り合う選択肢の線が二重にならないよう、線の太さだけ重ねる。 */
+const optionOverlapClassName = "-ml-(--border-width-play-line)";
 
 export function TsumeShogiPromotionPicker({
   to,
   pieceType,
   optionTapHandlers,
   optionMarks = {},
+  spotlit = false,
 }: TsumeShogiPromotionPickerProps) {
   const groupRef = useRef<HTMLDivElement>(null);
   const firstOptionRef = useRef<HTMLButtonElement>(null);
@@ -81,11 +91,14 @@ export function TsumeShogiPromotionPicker({
       ref={groupRef}
       role="group"
       aria-label="成・不成"
-      className={cn(
-        "absolute z-20 flex h-[calc(100%/9)] w-[calc(200%/9)]",
-        tsumeShogiToneClassNames.promotionPicker,
-      )}
-      style={{ left: `${left}%`, top: `${top}%` }}
+      className="absolute z-20 flex [container-type:size]"
+      style={{
+        // 縁の中心が升の線に重なるよう、縁の太さの半分だけ外へ広げる。
+        left: `calc(${left}% - ${optionLineWidth} / 2)`,
+        top: `calc(${top}% - ${optionLineWidth} / 2)`,
+        width: `calc(${PICKER_COLUMNS * squarePercentOfBoard}% + ${optionLineWidth})`,
+        height: `calc(${PICKER_ROWS * squarePercentOfBoard}% + ${optionLineWidth})`,
+      }}
     >
       {options.map(({ type, label, tapHandlers, mark }, index) => (
         <button
@@ -94,22 +107,21 @@ export function TsumeShogiPromotionPicker({
           type="button"
           aria-label={label}
           className={cn(
-            "relative flex min-w-0 flex-1 touch-manipulation flex-col items-center justify-center outline-none focus-visible:outline-2 focus-visible:outline-solid",
+            "relative flex min-w-0 flex-1 touch-manipulation flex-col items-center pb-px outline-none [--promotion-label-size:max(0.5rem,23cqh)] focus-visible:z-1 focus-visible:outline-2 focus-visible:outline-solid",
+            index > 0 && optionOverlapClassName,
+            tsumeShogiToneClassNames.promotionOption,
             tsumeShogiToneClassNames.focusRing,
           )}
           onPointerUp={tapHandlers.onPointerUp}
           onClick={tapHandlers.onClick}
         >
-          <TsumeShogiPieceGlyph
-            type={type}
-            side="attacker"
-            size="choice"
-            lifted
-          />
+          <span className="flex min-h-0 flex-1 items-center">
+            <TsumeShogiPieceGlyph type={type} side="attacker" size="choice" />
+          </span>
           <span
             className={cn(
-              "absolute bottom-0 whitespace-nowrap px-0.5 text-[0.625rem] leading-none",
-              tsumeShogiToneClassNames.promotionLabel,
+              "whitespace-nowrap font-bold text-(length:--promotion-label-size) leading-none",
+              tsumeShogiToneClassNames.boardLettering,
             )}
           >
             {label}
@@ -117,6 +129,7 @@ export function TsumeShogiPromotionPicker({
           {mark}
         </button>
       ))}
+      <TutorialSpotlight active={spotlit} className="inset-0" />
     </div>
   );
 }

@@ -25,7 +25,6 @@ import {
   TSUME_SHOGI_SPEED_ZERO_SCORE_RATIO,
   TSUME_SHOGI_WRONG_CHECK_PENALTY,
 } from "@/games/tsume-shogi/score";
-import { TsumeShogiPieceDefs } from "@/games/tsume-shogi/ui/board/TsumeShogiPieceDefs";
 import {
   checkRuleExample,
   doublePawnRuleExamples,
@@ -156,112 +155,110 @@ export function TsumeShogiHowToPlayDialog({
   onOpenTutorial,
 }: TsumeShogiHowToPlayDialogProps) {
   return (
-    <TsumeShogiPieceDefs>
-      <HowToPlayOverlay
-        open={open}
-        game={game}
-        groundDesign={tsumeShogiGroundDesign}
-        description="手前向きの/攻方の駒で/逆向きの/玉方の玉に/王手を/かけ続けて/詰ませる/パズルです。"
-        goal={<GoalPlayback />}
-        onClose={onClose}
-        onOpenTutorial={onOpenTutorial}
-        rules={
-          <>
-            {renderSingleExample(
-              "次に/玉を取れる手（王手）/だけを/指せます。",
-              checkRuleExample,
-            )}
-            {renderSingleExample(
-              "「3手詰」なら/玉方の手も/入れて/3手で/詰ませます。",
-              mateCountExample,
-            )}
-            {renderSingleExample(
-              "玉の/逃げ道を/ふさぐ/王手で/詰ませます。",
-              mateRuleExample,
-            )}
-            {renderSingleExample(
-              "玉方は/盤の上にも/攻方の持駒にも/無い駒を/全部/持っています。",
-              interpositionExample,
-            )}
-            <HowToPlayRule
-              text="駒は/図の/向きへ/動けます。/成った銀・桂馬・香車・歩は/金と/同じように/動きます。"
-              arrangement="stacked"
-              examples={<PieceMovementChart />}
-            />
-            <HowToPlayRule
-              text="上の3段から/動くか/上の3段へ/動くと/成れます。"
-              arrangement="stacked"
-              examples={<PromotionFigure />}
-            />
-            {renderPairRule(
-              "歩は/攻方の歩が/無い/縦の列にだけ/打てます。",
-              doublePawnRuleExamples,
-            )}
-            {renderPairRule(
-              "歩を打って/王手を/かけられるのは/その手で/詰まない/ときだけです。",
-              pawnDropMateRuleExamples,
-            )}
-            {renderPairRule(
-              "上の2段へ/動く桂馬と/いちばん上の段へ/動く香車・歩は/必ず成ります。/打つときは/それより下の段に/打ちます。",
-              forcedPromotionRuleExamples,
-            )}
-          </>
-        }
-        operations={
-          <>
-            <HowToPlaySection title="指し方">
-              <li>
-                {renderSingleExample(
-                  "動かす駒を/押して選んでから/行き先の升を/押します。/選んだ駒を/もう一度押すと/選ぶのをやめます。",
-                  moveOperationExample,
-                  4,
-                )}
-              </li>
-              <li>
-                {renderSingleExample(
-                  "持駒を/押して選んでから/打つ升を/押します。/取った駒も/持駒に/なります。",
-                  dropOperationExample,
-                  4,
-                )}
-              </li>
-              <li>
-                {renderSingleExample(
-                  "成っても/成らなくても/王手になるときは/「成」か/「不成」を/選びます。",
-                  promotionOperationExample,
-                  4,
-                )}
-              </li>
-            </HowToPlaySection>
-            <HowToPlaySection title="やり直し">
-              <HowToPlayOperationRow
-                visual={
-                  <span aria-hidden="true" inert className="flex">
-                    <UndoButton disabled={false} onUndo={ignoreFigurePress} />
-                  </span>
-                }
-                text={`「${undo}」で/最後の/王手と/玉方の手を/取り消します。/詰まない王手の/後では/その王手の/前まで/一度に戻ります。`}
-                note="時間は/戻りません。"
-              />
-              <HowToPlayMenuOperations operations={menuOperations} />
-            </HowToPlaySection>
-            <HowToPlaySection title="キーボード" availability="fine-pointer">
-              <li>
-                <HowToPlayKeyTable keys={keyboardKeys} />
-              </li>
-            </HowToPlaySection>
-          </>
-        }
-        scoring={scoreItems.map(([item, maximum]) => (
-          <HowToPlaySection
-            key={item}
-            title={SCORE_ITEM_LABELS[item]}
-            value={`${maximum}点`}
-            lead={scoreLeads[item]}
-          >
-            {renderScoreRows(item)}
+    <HowToPlayOverlay
+      open={open}
+      game={game}
+      groundDesign={tsumeShogiGroundDesign}
+      description="手前向きの/攻方の駒で/逆向きの/玉方の玉に/王手を/かけ続けて/詰ませる/パズルです。"
+      goal={<GoalPlayback />}
+      onClose={onClose}
+      onOpenTutorial={onOpenTutorial}
+      rules={
+        <>
+          {renderSingleExample(
+            "次に/玉を取れる手（王手）/だけを/指せます。",
+            checkRuleExample,
+          )}
+          {renderSingleExample(
+            "「3手詰」なら/玉方の手も/入れて/3手で/詰ませます。",
+            mateCountExample,
+          )}
+          {renderSingleExample(
+            "玉の/逃げ道を/ふさぐ/王手で/詰ませます。",
+            mateRuleExample,
+          )}
+          {renderSingleExample(
+            "玉方は/盤の上にも/攻方の持駒にも/無い駒を/全部/持っています。",
+            interpositionExample,
+          )}
+          <HowToPlayRule
+            text="駒は/図の/向きへ/動けます。/成った銀・桂馬・香車・歩は/金と/同じように/動きます。"
+            arrangement="stacked"
+            examples={<PieceMovementChart />}
+          />
+          <HowToPlayRule
+            text="上の3段から/動くか/上の3段へ/動くと/成れます。"
+            arrangement="stacked"
+            examples={<PromotionFigure />}
+          />
+          {renderPairRule(
+            "歩は/攻方の歩が/無い/縦の列にだけ/打てます。",
+            doublePawnRuleExamples,
+          )}
+          {renderPairRule(
+            "歩を打って/王手を/かけられるのは/その手で/詰まない/ときだけです。",
+            pawnDropMateRuleExamples,
+          )}
+          {renderPairRule(
+            "上の2段へ/動く桂馬と/いちばん上の段へ/動く香車・歩は/必ず成ります。/打つときは/それより下の段に/打ちます。",
+            forcedPromotionRuleExamples,
+          )}
+        </>
+      }
+      operations={
+        <>
+          <HowToPlaySection title="指し方">
+            <li>
+              {renderSingleExample(
+                "動かす駒を/押して選んでから/行き先の升を/押します。/選んだ駒を/もう一度押すと/選ぶのをやめます。",
+                moveOperationExample,
+                4,
+              )}
+            </li>
+            <li>
+              {renderSingleExample(
+                "持駒を/押して選んでから/打つ升を/押します。/取った駒も/持駒に/なります。",
+                dropOperationExample,
+                4,
+              )}
+            </li>
+            <li>
+              {renderSingleExample(
+                "成っても/成らなくても/王手になるときは/「成」か/「不成」を/選びます。",
+                promotionOperationExample,
+                4,
+              )}
+            </li>
           </HowToPlaySection>
-        ))}
-      />
-    </TsumeShogiPieceDefs>
+          <HowToPlaySection title="やり直し">
+            <HowToPlayOperationRow
+              visual={
+                <span aria-hidden="true" inert className="flex">
+                  <UndoButton disabled={false} onUndo={ignoreFigurePress} />
+                </span>
+              }
+              text={`「${undo}」で/最後の/王手と/玉方の手を/取り消します。/詰まない王手の/後では/その王手の/前まで/一度に戻ります。`}
+              note="時間は/戻りません。"
+            />
+            <HowToPlayMenuOperations operations={menuOperations} />
+          </HowToPlaySection>
+          <HowToPlaySection title="キーボード" availability="fine-pointer">
+            <li>
+              <HowToPlayKeyTable keys={keyboardKeys} />
+            </li>
+          </HowToPlaySection>
+        </>
+      }
+      scoring={scoreItems.map(([item, maximum]) => (
+        <HowToPlaySection
+          key={item}
+          title={SCORE_ITEM_LABELS[item]}
+          value={`${maximum}点`}
+          lead={scoreLeads[item]}
+        >
+          {renderScoreRows(item)}
+        </HowToPlaySection>
+      ))}
+    />
   );
 }

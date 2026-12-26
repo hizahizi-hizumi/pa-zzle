@@ -71,6 +71,26 @@ afterEach(() => {
 });
 
 describe("TsumeShogiHand", () => {
+  describe("持駒を選んでいる場合", () => {
+    beforeEach(() => {
+      render(renderHand("available", null));
+    });
+
+    test.each([
+      { name: "金 1枚", selected: true },
+      { name: "銀 2枚", selected: false },
+    ])(
+      "$name に選択中の地の色が付くかどうかが $selected であること",
+      ({ name, selected }) => {
+        const highlighted = getHandPiece(name).className.includes(
+          tsumeShogiToneClassNames.handSelected,
+        );
+
+        expect(highlighted).toBe(selected);
+      },
+    );
+  });
+
   describe("押せる場合", () => {
     beforeEach(() => {
       render(renderHand("available", null));

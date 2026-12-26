@@ -26,7 +26,7 @@ type TsumeShogiHandProps = {
   availability: TsumeShogiHandAvailability;
   rejection: TsumeShogiRejection | null;
   leadingAction?: ReactNode;
-  layout?: "standard" | "wide";
+  status?: ReactNode;
   tutorialMark?: {
     pieceType: TsumeShogiHandPieceType;
     recallId: number | null;
@@ -34,6 +34,8 @@ type TsumeShogiHandProps = {
   hint?: { pieceType: TsumeShogiHandPieceType; mark: ReactNode } | null;
   onSelectHandPiece: (pieceType: TsumeShogiHandPieceType) => void;
 };
+
+const MAX_FULL_SIZE_PIECE_TYPES = 4;
 
 const selectedHandPieceGlyphSelector = `[aria-pressed="true"] ${pieceMotionSelector}`;
 
@@ -43,7 +45,7 @@ export function TsumeShogiHand({
   availability,
   rejection,
   leadingAction,
-  layout = "standard",
+  status,
   tutorialMark = null,
   hint = null,
   onSelectHandPiece,
@@ -58,15 +60,16 @@ export function TsumeShogiHand({
   );
 
   const pieceTypes = tsumeShogiHandPieceTypes.filter((type) => hand[type] > 0);
+  const compact = pieceTypes.length > MAX_FULL_SIZE_PIECE_TYPES;
 
   return (
-    <TsumeShogiKomadai leadingAction={leadingAction} layout={layout}>
+    <TsumeShogiKomadai leadingAction={leadingAction} status={status}>
       <div
         ref={piecesRef}
         role="group"
         aria-label="攻方の持駒"
         className={cn(
-          "flex min-w-0 flex-1 flex-wrap gap-1 transition-opacity duration-(--duration-fast)",
+          "flex min-w-0 flex-1 transition-opacity duration-(--duration-fast)",
           availability === "unavailable" && "opacity-40",
         )}
       >
@@ -85,7 +88,8 @@ export function TsumeShogiHand({
               onPointerUp={tapHandlers.onPointerUp}
               onClick={tapHandlers.onClick}
               className={cn(
-                "relative flex h-10 min-w-10 touch-manipulation select-none items-center justify-center gap-0.5 rounded-[2px] px-1 outline-none transition-colors duration-(--duration-fast) focus-visible:outline-2 focus-visible:outline-solid aria-disabled:cursor-default",
+                // 枚数が変わっても駒の位置がずれないよう、1枚でも枚数の字の幅を右に空ける。
+                "relative flex h-full min-w-0 flex-[0_1_3.375rem] touch-manipulation select-none items-center justify-center rounded-lg pr-2 outline-none transition-colors duration-(--duration-fast) focus-visible:outline-2 focus-visible:outline-solid aria-disabled:cursor-default",
                 tsumeShogiToneClassNames.focusRing,
                 tsumeShogiToneClassNames.handHover,
                 selected &&
@@ -97,18 +101,21 @@ export function TsumeShogiHand({
               <TsumeShogiPieceGlyph
                 type={type}
                 side="attacker"
-                size="hand"
+                size={compact ? "hand-compact" : "hand"}
                 lifted={selected}
               />
-              {/* 枚数が変わっても駒の並びがずれないよう、1枚でも欄を確保する。 */}
-              <span
-                className={cn(
-                  "w-[1ch] self-end text-play-meta tabular-nums",
-                  tsumeShogiToneClassNames.handCount,
-                )}
-              >
-                {hand[type] > 1 ? hand[type] : null}
-              </span>
+              {hand[type] > 1 && (
+                <span
+                  className={cn(
+                    // 桁が増えても駒台の外へ出ないよう、右端をそろえる。
+                    "absolute top-[calc(50%+0.6875rem)] -translate-y-1/2 text-[0.8125rem] leading-none",
+                    compact ? "right-0" : "right-1",
+                    tsumeShogiToneClassNames.handCount,
+                  )}
+                >
+                  {hand[type]}
+                </span>
+              )}
               {tutorialMark?.pieceType === type && (
                 <TutorialCue kind="pointer" recallId={tutorialMark.recallId} />
               )}

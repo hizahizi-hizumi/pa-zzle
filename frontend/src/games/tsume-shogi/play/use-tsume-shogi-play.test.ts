@@ -10,8 +10,6 @@ import {
 } from "@/games/tsume-shogi/play/tsume-shogi-play-state";
 import {
   _private,
-  formatTsumeShogiSquareKey,
-  listTsumeShogiBoardPieceIds,
   TSUME_SHOGI_DEFENDER_REPLY_DELAY_MS,
   type TsumeShogiPlay,
   useTsumeShogiPlay,
@@ -24,10 +22,7 @@ import {
   parseTsumeShogiMoveUsi,
   type TsumeShogiMove,
 } from "@/games/tsume-shogi/puzzle/moves";
-import {
-  createTsumeShogiPosition,
-  listTsumeShogiBoardPieces,
-} from "@/games/tsume-shogi/puzzle/position";
+import { createTsumeShogiPosition } from "@/games/tsume-shogi/puzzle/position";
 import {
   chooseTsumeShogiSessionPromotion,
   createTsumeShogiSession,
@@ -425,55 +420,5 @@ describe("isDropAmbiguous", () => {
     const ambiguous = isDropAmbiguous(position, parseTsumeShogiMoveUsi(usi));
 
     expect(ambiguous).toBe(expected);
-  });
-});
-
-describe("listTsumeShogiBoardPieceIds", () => {
-  const position = createTsumeShogiPosition("8k/9/9/9/9/9/9/9/7S1", {
-    gold: 1,
-  });
-  const initialIds = new Map(
-    listTsumeShogiBoardPieces(position).map(({ square }, index) => [
-      formatTsumeShogiSquareKey(square),
-      `piece-${index}`,
-    ]),
-  );
-  function createTurn(
-    attackerUsi: string,
-    defenderUsi: string,
-  ): TsumeShogiSessionTurn {
-    return {
-      line: "main",
-      attackerMove: parseTsumeShogiMoveUsi(attackerUsi),
-      positionAfterAttack: position,
-      defenderMove: parseTsumeShogiMoveUsi(defenderUsi),
-      positionAfterDefense: position,
-      canContinue: true,
-    };
-  }
-  const turns = [createTurn("2i2h", "1a2a"), createTurn("G*2b", "2a1a")];
-
-  describe("どの応手も盤面に指した場合", () => {
-    test("動いた駒は移動先でも同じ識別を持ち、打った駒には新しい識別を付けること", () => {
-      const ids = listTsumeShogiBoardPieceIds(position, turns, false);
-
-      expect(Object.fromEntries(ids)).toEqual({
-        "2-8": initialIds.get("2-9"),
-        "1-1": initialIds.get("1-1"),
-        "2-2": "drop-0",
-      });
-    });
-  });
-
-  describe("最後の応手を待っている場合", () => {
-    test("まだ指していない応手で駒を動かさないこと", () => {
-      const ids = listTsumeShogiBoardPieceIds(position, turns, true);
-
-      expect(Object.fromEntries(ids)).toEqual({
-        "2-8": initialIds.get("2-9"),
-        "2-1": initialIds.get("1-1"),
-        "2-2": "drop-0",
-      });
-    });
   });
 });

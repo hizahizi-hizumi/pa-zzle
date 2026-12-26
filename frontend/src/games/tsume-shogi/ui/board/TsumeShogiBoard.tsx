@@ -5,10 +5,7 @@ import {
   TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE,
 } from "@/components/TutorialSpotlight";
 import { useTouchTap } from "@/components/touch-tap";
-import {
-  formatTsumeShogiSquareKey,
-  type TsumeShogiPlayedMove,
-} from "@/games/tsume-shogi/play/use-tsume-shogi-play";
+import type { TsumeShogiPlayedMove } from "@/games/tsume-shogi/play/use-tsume-shogi-play";
 import {
   isSameTsumeShogiSquare,
   type TsumeShogiBoardPiece,
@@ -19,8 +16,9 @@ import type {
   TsumeShogiRejection,
   TsumeShogiSelection,
 } from "@/games/tsume-shogi/session/session";
+import { isCoveredByTsumeShogiPromotionPicker } from "@/games/tsume-shogi/ui/board/promotion-picker-placement";
+import { TsumeShogiBoardLines } from "@/games/tsume-shogi/ui/board/TsumeShogiBoardLines";
 import { TsumeShogiBoardWood } from "@/games/tsume-shogi/ui/board/TsumeShogiBoardWood";
-import { TsumeShogiCoordinateLabel } from "@/games/tsume-shogi/ui/board/TsumeShogiCoordinateLabel";
 import { pieceMotionSelector } from "@/games/tsume-shogi/ui/board/TsumeShogiPieceGlyph/piece-glyph-frame";
 import { TsumeShogiPromotionPicker } from "@/games/tsume-shogi/ui/board/TsumeShogiPromotionPicker";
 import {
@@ -37,7 +35,6 @@ import { cn } from "@/lib/utils";
 
 type TsumeShogiBoardProps = {
   boardPieces: readonly TsumeShogiBoardPiece[];
-  boardPieceIds: ReadonlyMap<string, string>;
   selection: TsumeShogiSelection | null;
   shownMoves: readonly TsumeShogiPlayedMove[];
   shownMovesRestored: boolean;
@@ -56,13 +53,6 @@ const ranks = [1, 2, 3, 4, 5, 6, 7, 8, 9] as const;
 
 export const TSUME_SHOGI_SELECTED_PIECE_GLYPH_SELECTOR = `[data-selected-piece] ${pieceMotionSelector}`;
 
-const starPoints = [
-  { left: "33.333%", top: "33.333%" },
-  { left: "66.667%", top: "33.333%" },
-  { left: "33.333%", top: "66.667%" },
-  { left: "66.667%", top: "66.667%" },
-] as const;
-
 export function findTsumeShogiBoardPiece(
   boardPieces: readonly TsumeShogiBoardPiece[],
   square: TsumeShogiSquare,
@@ -77,6 +67,7 @@ export function findTsumeShogiBoardPiece(
 type TsumeShogiSquareHighlightSource = {
   boardPieces: readonly TsumeShogiBoardPiece[];
   selection: TsumeShogiSelection | null;
+  promotionChoice: TsumeShogiPromotionChoice | null;
   lastMove: TsumeShogiPlayedMove | null;
   mated: boolean;
   rejectedPieceFlashing: boolean;
@@ -86,6 +77,7 @@ export function getTsumeShogiSquareHighlight(
   {
     boardPieces,
     selection,
+    promotionChoice,
     lastMove,
     mated,
     rejectedPieceFlashing,
@@ -100,6 +92,9 @@ export function getTsumeShogiSquareHighlight(
   ) {
     return rejectedPieceFlashing ? "rejected" : "selected";
   }
+  if (promotionChoice && isSameTsumeShogiSquare(promotionChoice.to, square)) {
+    return "promotion-target";
+  }
   if (lastMove && isSameTsumeShogiSquare(lastMove.move.to, square)) {
     return lastMove.side === "defender" && lastMove.line === "wrong"
       ? "refutation"
@@ -110,7 +105,6 @@ export function getTsumeShogiSquareHighlight(
 
 export function TsumeShogiBoard({
   boardPieces,
-  boardPieceIds,
   selection,
   shownMoves,
   shownMovesRestored,
@@ -138,23 +132,24 @@ export function TsumeShogiBoard({
   const highlightSource = {
     boardPieces,
     selection,
+    promotionChoice,
     lastMove,
     mated,
     rejectedPieceFlashing,
   };
 
   return (
-    <div className="grid size-full grid-cols-[var(--board-frame)_minmax(0,1fr)_var(--board-frame)] grid-rows-[var(--board-frame)_minmax(0,1fr)_var(--board-frame)_var(--board-thickness)]">
+    <div className="grid size-full grid-cols-[var(--board-frame)_minmax(0,1fr)_var(--board-frame)] grid-rows-[var(--board-frame)_minmax(0,1fr)_var(--board-frame)]">
       <TsumeShogiBoardWood />
       <div
         aria-hidden="true"
         className={cn(
-          "relative col-start-2 row-start-1 grid grid-cols-9 items-center text-[0.625rem] leading-none",
-          tsumeShogiToneClassNames.coordinate,
+          "relative col-start-2 row-start-1 grid grid-cols-9 items-center text-center font-semibold text-[max(0.5625rem,calc(var(--board-width)*0.0261))] leading-none",
+          tsumeShogiToneClassNames.boardLettering,
         )}
       >
         {files.map((file) => (
-          <TsumeShogiCoordinateLabel key={file} text={String(file)} />
+          <span key={file}>{file}</span>
         ))}
       </div>
       <div
@@ -164,14 +159,12 @@ export function TsumeShogiBoard({
         aria-label="盤"
         {...(spotlitSquares !== null && {
           [TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE]: "",
-          // 盤の木はこの要素の外に敷いていて、地からは読めないので、木の色で薄めるよう渡す。
+          // 盤の面はこの要素の外に敷いていて、地からは読めないので、木の色で薄めるよう渡す。
           style: getTutorialSpotlightAreaColorStyle(
             tsumeShogiBoardSurfaceColor,
           ),
         })}
-        className={cn(
-          "relative col-start-2 row-start-2 grid grid-cols-9 grid-rows-9",
-        )}
+        className="relative isolate col-start-2 row-start-2 grid grid-cols-9 grid-rows-9"
       >
         {ranks.map((rank) =>
           files.map((file) => {
@@ -187,9 +180,6 @@ export function TsumeShogiBoard({
                 key={`${file}-${rank}`}
                 square={square}
                 piece={findTsumeShogiBoardPiece(boardPieces, square)}
-                pieceId={
-                  boardPieceIds.get(formatTsumeShogiSquareKey(square)) ?? null
-                }
                 clearGlow={mated}
                 arrivedMove={arrivedMove}
                 highlight={getTsumeShogiSquareHighlight(
@@ -209,27 +199,23 @@ export function TsumeShogiBoard({
                 }
                 disabled={interactionDisabled}
                 tapHandlers={getTapHandlers(() => onSelectSquare(square))}
-                onLeftEdge={file === files[0]}
-                onTopEdge={rank === ranks[0]}
+                pieceCovered={
+                  promotionChoice !== null &&
+                  isCoveredByTsumeShogiPromotionPicker(
+                    square,
+                    promotionChoice.to,
+                  )
+                }
               />
             );
           }),
         )}
-        {starPoints.map(({ left, top }) => (
-          <span
-            key={`${left}-${top}`}
-            aria-hidden="true"
-            className={cn(
-              "pointer-events-none absolute size-[clamp(3px,calc(var(--board-width)*0.008),4px)] -translate-1/2 rounded-full",
-              tsumeShogiToneClassNames.boardStar,
-            )}
-            style={{ left, top }}
-          />
-        ))}
+        <TsumeShogiBoardLines files={files.length} ranks={ranks.length} />
         {promotionChoice && promotingPiece && (
           <TsumeShogiPromotionPicker
             to={promotionChoice.to}
             pieceType={promotingPiece.type}
+            spotlit={spotlitSquares !== null}
             optionTapHandlers={{
               promote: getTapHandlers(() => onChoosePromotion(true)),
               keep: getTapHandlers(() => onChoosePromotion(false)),
@@ -240,13 +226,13 @@ export function TsumeShogiBoard({
       <div
         aria-hidden="true"
         className={cn(
-          "relative col-start-3 row-start-2 grid grid-rows-9 text-[0.625rem] leading-none",
-          tsumeShogiToneClassNames.coordinate,
+          "relative col-start-3 row-start-2 grid grid-rows-9 font-semibold text-[max(0.53125rem,calc(var(--board-width)*0.0246))] leading-none",
+          tsumeShogiToneClassNames.boardLettering,
         )}
       >
         {ranks.map((rank) => (
           <span key={rank} className="flex items-center justify-center">
-            <TsumeShogiCoordinateLabel text={formatTsumeShogiRank(rank)} />
+            {formatTsumeShogiRank(rank)}
           </span>
         ))}
       </div>
