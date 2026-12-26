@@ -9,8 +9,10 @@ import type {
   SlidePuzzleTile,
 } from "@/games/slide-puzzle/puzzle/state";
 import { SlidePuzzleBoard } from "@/games/slide-puzzle/ui/board/SlidePuzzleBoard";
-import { SlidePuzzleFrameSpace } from "@/games/slide-puzzle/ui/board/SlidePuzzleFrameSpace";
-import { SlidePuzzleGround } from "@/games/slide-puzzle/ui/SlidePuzzleGround";
+import {
+  HOW_TO_PLAY_GROUND_INLINE_PADDING,
+  HowToPlayGround,
+} from "@/games/slide-puzzle/ui/SlidePuzzleHowToPlayDialog/HowToPlayGround";
 
 type HowToPlayBoardSize = "example" | "goal";
 
@@ -25,15 +27,12 @@ type HowToPlayBoardProps = {
   onClearAnimationComplete?: () => void;
 };
 
-// SlidePuzzleGround の board-frame の左右の余白に合わせる。
-const groundFrameInlinePadding = "1rem";
-
 const sizeStyles = {
   example: {
-    width: `calc(min(100cqw, 15rem) - ${groundFrameInlinePadding})`,
+    width: `calc(min(100cqw, 15rem) - ${HOW_TO_PLAY_GROUND_INLINE_PADDING})`,
   },
   goal: {
-    width: `calc(min(100cqw, var(--how-to-play-goal-board-max, 100cqw), 100cqh - ${HOW_TO_PLAY_GOAL_REPLAY_ROW_HEIGHT_PX}px - var(--how-to-play-goal-below, 0px)) - ${groundFrameInlinePadding})`,
+    width: `calc(min(100cqw, var(--how-to-play-goal-board-max, 100cqw), 100cqh - ${HOW_TO_PLAY_GOAL_REPLAY_ROW_HEIGHT_PX}px - var(--how-to-play-goal-below, 0px)) - ${HOW_TO_PLAY_GROUND_INLINE_PADDING})`,
   },
 } as const satisfies Record<HowToPlayBoardSize, CSSProperties>;
 
@@ -92,21 +91,18 @@ export function HowToPlayBoard({
   onClearAnimationComplete = ignore,
 }: HowToPlayBoardProps) {
   return (
-    // 盤面の枠と遊び方の白い面はほぼ同色なので、枠の縁を見せるために地を敷く。
-    <SlidePuzzleGround shape="board-frame">
+    <HowToPlayGround>
       <div className="aspect-square" style={sizeStyles[size]}>
-        <SlidePuzzleFrameSpace>
-          <SlidePuzzleBoard
-            board={board}
-            operation={operation}
-            interactionDisabled={onSlideTile === undefined || clearing}
-            clearing={clearing}
-            tileAdornments={listTileAdornments(board, hintTile, tileVerdicts)}
-            onSlideTile={onSlideTile ?? ignore}
-            onClearAnimationComplete={onClearAnimationComplete}
-          />
-        </SlidePuzzleFrameSpace>
+        <SlidePuzzleBoard
+          board={board}
+          operation={operation}
+          interactionDisabled={onSlideTile === undefined || clearing}
+          clearing={clearing}
+          tileAdornments={listTileAdornments(board, hintTile, tileVerdicts)}
+          onSlideTile={onSlideTile ?? ignore}
+          onClearAnimationComplete={onClearAnimationComplete}
+        />
       </div>
-    </SlidePuzzleGround>
+    </HowToPlayGround>
   );
 }

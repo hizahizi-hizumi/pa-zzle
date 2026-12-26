@@ -33,7 +33,6 @@ import {
   slidePuzzleTutorial,
 } from "@/games/slide-puzzle/tutorial/tutorial";
 import { SlidePuzzleBoard } from "@/games/slide-puzzle/ui/board/SlidePuzzleBoard";
-import { SlidePuzzleFrameSpace } from "@/games/slide-puzzle/ui/board/SlidePuzzleFrameSpace";
 import type { SlidePuzzleTileCue } from "@/games/slide-puzzle/ui/board/tile-cue";
 import { SlidePuzzleGround } from "@/games/slide-puzzle/ui/SlidePuzzleGround";
 import { SlidePuzzleHowToPlayDialog } from "@/games/slide-puzzle/ui/SlidePuzzleHowToPlayDialog";
@@ -363,12 +362,12 @@ export function SlidePuzzleTutorial({
         onSceneEnd={onSceneEnd}
       >
         {(showsGoal) => (
-          // タイルの無い所を押したときに次に押すタイルへ目を向けさせるだけで、キーで押す物は無い。
-          <div
-            className="mx-auto aspect-square w-[min(100cqw,100cqh,28rem)]"
-            onClick={handleBoardAreaClick}
-          >
-            <SlidePuzzleFrameSpace>
+          <div className="pt-3">
+            {/* タイルの無い所を押したときに次に押すタイルへ目を向けさせるだけで、キーで押す物は無い。 */}
+            <div
+              className="mx-auto aspect-square w-[min(100cqw,100cqh-0.75rem,28rem)]"
+              onClick={handleBoardAreaClick}
+            >
               <SlidePuzzleBoard
                 board={showsGoal ? goalBoard : boardState.board}
                 operation={showsGoal ? null : operation}
@@ -390,7 +389,7 @@ export function SlidePuzzleTutorial({
                 onSlideTile={handleSlideTile}
                 onClearAnimationComplete={handleClearAnimationComplete}
               />
-            </SlidePuzzleFrameSpace>
+            </div>
           </div>
         )}
       </TutorialCrossFadeIntroScene>

@@ -1,5 +1,6 @@
 import type { ReactNode, Ref } from "react";
 
+import { playPartStyles } from "@/components/play-part-styles";
 import {
   getSlidePuzzleColumn,
   getSlidePuzzleRow,
@@ -15,11 +16,11 @@ import {
 import { slidePuzzleToneClassNames } from "@/games/slide-puzzle/ui/slide-puzzle-tone";
 import { cn } from "@/lib/utils";
 
-/** 数字はタイル幅の約 3 分の 1 にする。`cqw` は盤面の container を基準にする。 */
+/** 数字はタイル幅の4 割弱にする。`cqw` は盤面の container を基準にする。 */
 const tileNumberClassByBoardSize: Record<SlidePuzzleBoardSize, string> = {
-  3: "text-[11.5cqw]",
-  4: "text-[8.4cqw]",
-  5: "text-[6.4cqw]",
+  3: "text-[12.44cqw]",
+  4: "text-[9.33cqw]",
+  5: "text-[7.26cqw]",
 };
 
 type SlidePuzzleTileFaceProps = {
@@ -44,8 +45,8 @@ export function SlidePuzzleTileFace({
     <span
       ref={ref}
       className={cn(
-        "relative flex size-full items-center justify-center rounded-[0.4cqw] font-sans font-medium transition-[filter] duration-(--duration-fast) group-focus-visible:outline-2 group-focus-visible:-outline-offset-4 group-focus-visible:outline-ring group-active:brightness-92",
-        slidePuzzleToneClassNames.tile,
+        "relative flex size-full items-center justify-center rounded-md bg-play-touch transition-[filter] duration-(--duration-fast) group-focus-visible:outline-2 group-focus-visible:-outline-offset-4 group-focus-visible:outline-play-given group-active:brightness-92",
+        playPartStyles.given,
         tileNumberClassByBoardSize[boardSize],
         "leading-none",
       )}
