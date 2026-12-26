@@ -186,26 +186,6 @@ export function getTakuzuExampleLineTileCounts(
   };
 }
 
-export function listTakuzuExampleOverfilledTileCells(
-  example: TakuzuExampleBoard,
-): number[] {
-  const cells = listTakuzuExampleCells(example);
-  const overfilledCells = new Set<number>();
-  for (const line of getTakuzuExampleMarks(example).overfilledLines) {
-    const { overfilledTile } = getTakuzuExampleLineTileCounts(example, line);
-    cells.forEach(({ cell }, figureIndex) => {
-      const position =
-        line.axis === "row"
-          ? Math.floor(figureIndex / example.columnCount)
-          : figureIndex % example.columnCount;
-      if (position === line.index && cell === overfilledTile) {
-        overfilledCells.add(figureIndex);
-      }
-    });
-  }
-  return [...overfilledCells].sort((left, right) => left - right);
-}
-
 export type TakuzuExampleViolation =
   | { kind: "run" }
   | { kind: "overfilled"; tile: TakuzuTile; count: number }

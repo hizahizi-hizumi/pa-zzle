@@ -35,9 +35,9 @@ describe("TakuzuCellFace", () => {
   });
 
   describe.each([
-    { name: "入れた数字", given: false, underlineCount: 1 },
-    { name: "最初からある数字", given: true, underlineCount: 0 },
-  ])("$name のマスの場合", ({ given, underlineCount }) => {
+    { name: "入れた数字", given: false },
+    { name: "最初からある数字", given: true },
+  ])("$name のマスの場合", ({ given }) => {
     let container: HTMLElement;
 
     beforeEach(() => {
@@ -46,10 +46,12 @@ describe("TakuzuCellFace", () => {
       ));
     });
 
-    test(`下線を${underlineCount}本描くこと`, () => {
+    test("下線を描かず、数字だけを描くこと", () => {
       const underlines = container.querySelectorAll("svg > rect");
+      const digit = container.querySelector("[data-takuzu-digit]");
 
-      expect(underlines).toHaveLength(underlineCount);
+      expect(underlines).toHaveLength(0);
+      expect(digit).not.toBeNull();
     });
   });
 

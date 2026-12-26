@@ -77,7 +77,6 @@ export function TouchableRuleExample({
           size="example"
           pressedCells={hintCell === null ? undefined : [hintCell]}
           marksRowDifferences={marksRowDifferences}
-          marksOverfilledTiles={showsTileCounts}
           centeredInRowCount={centeredInRowCount}
           onTapCell={tap}
         />

@@ -1,0 +1,4 @@
+export const CLEAR_WAVE_STAGGER_MS = 70;
+export const CLEAR_WAVE_DURATION_MS = 380;
+export const CLEAR_WAVE_PEAK_MS = CLEAR_WAVE_DURATION_MS * 0.4;
+export const CLEAR_HOLD_MS = 240;
