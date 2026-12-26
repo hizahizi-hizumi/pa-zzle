@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import { HowToPlayPressHint } from "@/components/HowToPlayPressHint";
+import { getPlaySceneAttributes } from "@/components/play-scene";
 import { inspectLoopPuzzleBoard } from "@/games/loop-puzzle/puzzle/rules";
 import type { LoopPuzzleCycleDirection } from "@/games/loop-puzzle/puzzle/transitions";
 import { getBoardAspectRatio } from "@/games/loop-puzzle/ui/board/board-geometry";
@@ -10,7 +11,10 @@ import {
   spacingClassNames,
 } from "@/games/loop-puzzle/ui/LoopPuzzleHowToPlayDialog/figure-size";
 import type { LoopPuzzleTouchableExample } from "@/games/loop-puzzle/ui/LoopPuzzleHowToPlayDialog/use-touchable-example";
+import { loopPuzzleGroundDesign } from "@/games/loop-puzzle/ui/loop-puzzle-ground-design";
 import { cn } from "@/lib/utils";
+
+const playScene = getPlaySceneAttributes(loopPuzzleGroundDesign);
 
 const pressGestures = {
   forward: "press",
@@ -57,8 +61,10 @@ export function HowToPlayBoard({
   }
   return (
     <div
+      {...playScene}
       className={cn("shrink-0", spacingClassNames.example)}
       style={{
+        ...playScene.style,
         width: getBoardWidth(board.columns),
         aspectRatio: getBoardAspectRatio(board),
       }}

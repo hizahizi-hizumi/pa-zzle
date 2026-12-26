@@ -399,7 +399,7 @@ describe("LoopPuzzleBoard", () => {
     test("多すぎる数字の印の下に、印が消えた瞬間から読める数字を置くこと", () => {
       const overClues = Array.from(
         getBoard().querySelectorAll('[data-clue-state="over"]'),
-        (clue) => clue.classList.contains("fill-(--pasture-clue-settled)"),
+        (clue) => clue.classList.contains("fill-play-done"),
       );
 
       expect(overClues).toEqual([true, true]);

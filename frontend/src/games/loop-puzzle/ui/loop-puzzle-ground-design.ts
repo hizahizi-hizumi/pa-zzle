@@ -7,6 +7,7 @@ export const loopPuzzleGroundDesign = {
   lineColor: "#38662a",
   ownColor: "oklch(0.48 0.13 149)",
   partColors: {
-    mark: "color-mix(in oklab, var(--play-line-color) 78%, var(--play-ground-color))",
+    mark: "#578740",
+    done: "#38662acf",
   },
 } as const satisfies PlayGroundDesign;

@@ -105,7 +105,7 @@ export function LoopPuzzlePlay({
       )}
     >
       {/* 画面端から始まるタッチはブラウザの戻る操作に取られるので、盤面の左右に余白を残す。 */}
-      <main className="flex min-h-0 flex-1 items-center justify-center px-4 py-2 [container-type:size]">
+      <main className="flex min-h-0 flex-1 items-center justify-center px-4 [container-type:size]">
         <div
           className="aspect-(--board-aspect-ratio) w-[min(100cqw,100cqh*var(--board-aspect-ratio),40rem)]"
           style={
@@ -130,7 +130,7 @@ export function LoopPuzzlePlay({
           />
         </div>
       </main>
-      <footer className="grid h-28 shrink-0 content-end px-4 pb-2">
+      <footer className="shrink-0 px-4 pb-6.75">
         <div className="flex h-12 items-center justify-center">
           <LoopPuzzleLoopNotice
             splitIntoLoops={
@@ -138,7 +138,7 @@ export function LoopPuzzlePlay({
             }
           />
         </div>
-        <div className="flex h-14 items-center justify-center">
+        <div className="flex h-12 items-center justify-center">
           <UndoButton disabled={!canUndo} onUndo={onUndo} />
         </div>
       </footer>

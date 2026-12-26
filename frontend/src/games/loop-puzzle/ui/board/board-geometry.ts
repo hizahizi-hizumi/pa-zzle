@@ -11,7 +11,20 @@ export type BoardPoint = { x: number; y: number };
 
 /** 盤面の絵で、点のまわりに空ける余白。 */
 export const BOARD_MARGIN = 0.3;
-export const BOARD_CORNER_RADIUS = 0.2;
+
+const FULL_WIDTH_PX = 361;
+const FULL_WIDTH_MIN_COLUMNS = 5;
+
+/**
+ * 盤の幅が 361px（幅 393px の画面での大きさ）のときの 1px。点の間隔を 1 とした長さ。
+ * 横5マスより狭い盤は遊び方とチュートリアルにだけ出て、点の間隔が横5マスの盤より大きく変わらないので、横5マスとして求める。
+ */
+export function getBoardPixelLength({ columns }: LoopPuzzleGrid): number {
+  return (
+    (Math.max(columns, FULL_WIDTH_MIN_COLUMNS) + BOARD_MARGIN * 2) /
+    FULL_WIDTH_PX
+  );
+}
 
 /** 余白まで含めた、盤面の絵の外枠。 */
 export function getBoardFrame({ columns, rows }: LoopPuzzleGrid) {

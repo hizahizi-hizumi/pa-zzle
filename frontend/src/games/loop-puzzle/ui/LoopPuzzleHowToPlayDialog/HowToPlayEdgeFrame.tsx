@@ -1,9 +1,6 @@
 import type { CSSProperties } from "react";
 
-import {
-  BOARD_CORNER_RADIUS,
-  BOARD_MARGIN,
-} from "@/games/loop-puzzle/ui/board/board-geometry";
+import { BOARD_MARGIN } from "@/games/loop-puzzle/ui/board/board-geometry";
 import type { LoopPuzzleFigureState } from "@/games/loop-puzzle/ui/LoopPuzzleHowToPlayDialog/figure-boards";
 import { spacingClassNames } from "@/games/loop-puzzle/ui/LoopPuzzleHowToPlayDialog/figure-size";
 import { HowToPlayFigure } from "@/games/loop-puzzle/ui/LoopPuzzleHowToPlayDialog/HowToPlayFigure";
@@ -27,14 +24,13 @@ export function HowToPlayEdgeFrame({
   return (
     <span
       className={cn(
-        "flex aspect-(--loop-puzzle-frame-ratio) items-start overflow-hidden rounded-[calc(var(--loop-puzzle-frame-radius)*var(--loop-puzzle-figure-spacing))] outline-2 outline-offset-2",
+        "flex aspect-(--loop-puzzle-frame-ratio) items-start overflow-hidden rounded-lg outline-2 outline-offset-2",
         spacingClassNames.frame,
         current ? "outline-foreground" : "outline-transparent",
       )}
       style={
         {
           "--loop-puzzle-frame-ratio": edgeFrameAspectRatio,
-          "--loop-puzzle-frame-radius": BOARD_CORNER_RADIUS,
         } as CSSProperties
       }
     >
