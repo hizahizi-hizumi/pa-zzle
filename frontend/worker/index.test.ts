@@ -17,6 +17,12 @@ const emptySync = JSON.stringify({
   cursor: { records: 0, attempts: 0 },
 });
 
+const errorReport = {
+  id: "11111111-2222-4333-8444-555555555555",
+  occurredAt: Date.UTC(2026, 11, 1),
+  kind: "error",
+};
+
 describe("fetch", async () => {
   const issuer = await createAccessTokenIssuer();
   const testEnv: WorkerEnv = {
@@ -79,6 +85,19 @@ describe("fetch", async () => {
     expect(saved).not.toContain("player@example.com");
   });
 
+  test("不具合の報告を預かり、中身の無い 204 を返すこと", async () => {
+    const response = await call("/api/v1/errors", {
+      method: "POST",
+      headers: signedIn,
+      body: JSON.stringify({ client: {}, reports: [errorReport] }),
+    });
+    const saved = await env.DB.prepare("SELECT id FROM error_reports").all();
+
+    expect(response.status).toBe(204);
+    expect(response.headers.get("Cache-Control")).toBe("no-store");
+    expect(saved.results).toEqual([{ id: errorReport.id }]);
+  });
+
   test.each([
     ["知らないパス", 404, "not-found", "/api/v1/unknown", { method: "POST" }],
     ["GET", 405, "method-not-allowed", "/api/v1/sync", { method: "GET" }],
@@ -88,6 +107,13 @@ describe("fetch", async () => {
       "unauthenticated",
       "/api/v1/sync",
       { method: "POST", body: emptySync },
+    ],
+    [
+      "トークンの無い不具合の報告",
+      401,
+      "unauthenticated",
+      "/api/v1/errors",
+      { method: "POST", body: "{}" },
     ],
   ])(
     "%sには JSON で %i を返すこと",

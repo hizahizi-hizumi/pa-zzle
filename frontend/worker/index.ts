@@ -1,10 +1,13 @@
+import { ERROR_REPORTS_PATH } from "@/features/error-reports/error-report-contract";
 import { SYNC_PATH } from "@/features/records/sync/sync-contract";
 import {
   ApiError,
+  createEmptyResponse,
   createErrorResponse,
   createJsonResponse,
 } from "./api-response";
 import { authenticateAccessSubject } from "./auth/access-subject";
+import { saveErrorReports } from "./errors/save-error-reports";
 import {
   assertApiHost,
   assertJsonContent,
@@ -13,8 +16,32 @@ import {
 import { syncPlayData } from "./sync/sync-play-data";
 import type { WorkerEnv } from "./worker-env";
 
+type ApiHandler = (
+  request: Request,
+  env: WorkerEnv,
+  accessSubject: string,
+) => Promise<Response>;
+
+const apiHandlers = new Map<string, ApiHandler>([
+  [
+    SYNC_PATH,
+    async (request, env, accessSubject) =>
+      createJsonResponse(
+        await syncPlayData(request, env, accessSubject, Date.now()),
+      ),
+  ],
+  [
+    ERROR_REPORTS_PATH,
+    async (request, env, accessSubject) => {
+      await saveErrorReports(request, env, accessSubject, Date.now());
+      return createEmptyResponse();
+    },
+  ],
+]);
+
 async function respond(request: Request, env: WorkerEnv): Promise<Response> {
-  if (new URL(request.url).pathname !== SYNC_PATH) {
+  const handle = apiHandlers.get(new URL(request.url).pathname);
+  if (!handle) {
     throw new ApiError(404, "not-found");
   }
   if (request.method !== "POST") {
@@ -25,9 +52,7 @@ async function respond(request: Request, env: WorkerEnv): Promise<Response> {
   assertApiHost(request, env);
   assertSameOrigin(request);
   assertJsonContent(request);
-  return createJsonResponse(
-    await syncPlayData(request, env, accessSubject, Date.now()),
-  );
+  return handle(request, env, accessSubject);
 }
 
 export default {

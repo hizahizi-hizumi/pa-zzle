@@ -408,6 +408,7 @@
                     "group": [
                       "@/features/records/**",
                       "!@/features/records/cleared-problem",
+                      "!@/features/records/client-id",
                       "!@/features/records/hooks/use-how-to-play-presence",
                       "!@/features/records/hooks/use-play-attempt-record",
                       "!@/features/records/hooks/use-play-history-import",
@@ -422,6 +423,7 @@
                       "!@/features/records/read-record-sync-status",
                       "!@/features/records/save-play-record",
                       "!@/features/records/sync/record-sync",
+                      "!@/features/records/sync/sync-contract",
                       "!@/features/records/ui/PlayRecordsPerformance",
                       "!@/features/records/ui/format-played-at",
                       "!@/features/records/ui/play-record-display",
@@ -482,6 +484,10 @@
                       "!@/features/settings/game-selection-order-setting"
                     ],
                     "message": "[dependency/public-feature-settings] settings は公開契約から利用する。"
+                  },
+                  {
+                    "group": ["@/features/error-reports/**"],
+                    "message": "[dependency/public-feature-error-reports] error-reports は公開契約から利用する。"
                   }
                 ]
               }
@@ -566,6 +572,7 @@
                     "group": [
                       "@/features/records/**",
                       "!@/features/records/cleared-problem",
+                      "!@/features/records/client-id",
                       "!@/features/records/hooks/use-how-to-play-presence",
                       "!@/features/records/hooks/use-play-attempt-record",
                       "!@/features/records/hooks/use-play-history-import",
@@ -580,6 +587,7 @@
                       "!@/features/records/read-record-sync-status",
                       "!@/features/records/save-play-record",
                       "!@/features/records/sync/record-sync",
+                      "!@/features/records/sync/sync-contract",
                       "!@/features/records/ui/PlayRecordsPerformance",
                       "!@/features/records/ui/format-played-at",
                       "!@/features/records/ui/play-record-display",
@@ -640,6 +648,10 @@
                       "!@/features/settings/game-selection-order-setting"
                     ],
                     "message": "[dependency/public-feature-settings] settings は公開契約から利用する。"
+                  },
+                  {
+                    "group": ["@/features/error-reports/**"],
+                    "message": "[dependency/public-feature-error-reports] error-reports は公開契約から利用する。"
                   }
                 ]
               }
@@ -722,6 +734,7 @@
                     "group": [
                       "@/features/records/**",
                       "!@/features/records/cleared-problem",
+                      "!@/features/records/client-id",
                       "!@/features/records/hooks/use-how-to-play-presence",
                       "!@/features/records/hooks/use-play-attempt-record",
                       "!@/features/records/hooks/use-play-history-import",
@@ -736,6 +749,7 @@
                       "!@/features/records/read-record-sync-status",
                       "!@/features/records/save-play-record",
                       "!@/features/records/sync/record-sync",
+                      "!@/features/records/sync/sync-contract",
                       "!@/features/records/ui/PlayRecordsPerformance",
                       "!@/features/records/ui/format-played-at",
                       "!@/features/records/ui/play-record-display",
@@ -796,6 +810,10 @@
                       "!@/features/settings/game-selection-order-setting"
                     ],
                     "message": "[dependency/public-feature-settings] settings は公開契約から利用する。"
+                  },
+                  {
+                    "group": ["@/features/error-reports/**"],
+                    "message": "[dependency/public-feature-error-reports] error-reports は公開契約から利用する。"
                   }
                 ]
               }
@@ -868,6 +886,7 @@
                     "group": [
                       "@/features/records/**",
                       "!@/features/records/cleared-problem",
+                      "!@/features/records/client-id",
                       "!@/features/records/hooks/use-how-to-play-presence",
                       "!@/features/records/hooks/use-play-attempt-record",
                       "!@/features/records/hooks/use-play-history-import",
@@ -882,6 +901,7 @@
                       "!@/features/records/read-record-sync-status",
                       "!@/features/records/save-play-record",
                       "!@/features/records/sync/record-sync",
+                      "!@/features/records/sync/sync-contract",
                       "!@/features/records/ui/PlayRecordsPerformance",
                       "!@/features/records/ui/format-played-at",
                       "!@/features/records/ui/play-record-display",
@@ -942,6 +962,10 @@
                       "!@/features/settings/game-selection-order-setting"
                     ],
                     "message": "[dependency/public-feature-settings] settings は公開契約から利用する。"
+                  },
+                  {
+                    "group": ["@/features/error-reports/**"],
+                    "message": "[dependency/public-feature-error-reports] error-reports は公開契約から利用する。"
                   }
                 ]
               }
@@ -1014,6 +1038,7 @@
                     "group": [
                       "@/features/records/**",
                       "!@/features/records/cleared-problem",
+                      "!@/features/records/client-id",
                       "!@/features/records/hooks/use-how-to-play-presence",
                       "!@/features/records/hooks/use-play-attempt-record",
                       "!@/features/records/hooks/use-play-history-import",
@@ -1028,6 +1053,7 @@
                       "!@/features/records/read-record-sync-status",
                       "!@/features/records/save-play-record",
                       "!@/features/records/sync/record-sync",
+                      "!@/features/records/sync/sync-contract",
                       "!@/features/records/ui/PlayRecordsPerformance",
                       "!@/features/records/ui/format-played-at",
                       "!@/features/records/ui/play-record-display",
@@ -1088,6 +1114,10 @@
                       "!@/features/settings/game-selection-order-setting"
                     ],
                     "message": "[dependency/public-feature-settings] settings は公開契約から利用する。"
+                  },
+                  {
+                    "group": ["@/features/error-reports/**"],
+                    "message": "[dependency/public-feature-error-reports] error-reports は公開契約から利用する。"
                   }
                 ]
               }
@@ -1142,6 +1172,10 @@
                   {
                     "group": ["@/features/settings/**"],
                     "message": "[dependency/feature-public-records] records は settings の公開契約だけを参照する。"
+                  },
+                  {
+                    "group": ["@/features/error-reports/**"],
+                    "message": "[dependency/feature-public-records] records は error-reports の公開契約だけを参照する。"
                   }
                 ]
               }
@@ -1200,6 +1234,10 @@
                   {
                     "group": ["@/features/settings/**"],
                     "message": "[dependency/feature-public-records] records は settings の公開契約だけを参照する。"
+                  },
+                  {
+                    "group": ["@/features/error-reports/**"],
+                    "message": "[dependency/feature-public-records] records は error-reports の公開契約だけを参照する。"
                   },
                   {
                     "group": [
@@ -1271,6 +1309,10 @@
                   {
                     "group": ["@/features/settings/**"],
                     "message": "[dependency/feature-public-zukan] zukan は settings の公開契約だけを参照する。"
+                  },
+                  {
+                    "group": ["@/features/error-reports/**"],
+                    "message": "[dependency/feature-public-zukan] zukan は error-reports の公開契約だけを参照する。"
                   }
                 ]
               }
@@ -1329,6 +1371,10 @@
                   {
                     "group": ["@/features/settings/**"],
                     "message": "[dependency/feature-public-collection] collection は settings の公開契約だけを参照する。"
+                  },
+                  {
+                    "group": ["@/features/error-reports/**"],
+                    "message": "[dependency/feature-public-collection] collection は error-reports の公開契約だけを参照する。"
                   }
                 ]
               }
@@ -1389,6 +1435,10 @@
                   {
                     "group": ["@/features/settings/**"],
                     "message": "[dependency/feature-public-random-play] random-play は settings の公開契約だけを参照する。"
+                  },
+                  {
+                    "group": ["@/features/error-reports/**"],
+                    "message": "[dependency/feature-public-random-play] random-play は error-reports の公開契約だけを参照する。"
                   }
                 ]
               }
@@ -1450,6 +1500,72 @@
                       "!@/features/random-play/random-problem-settings"
                     ],
                     "message": "[dependency/feature-public-settings] settings は random-play の公開契約だけを参照する。"
+                  },
+                  {
+                    "group": ["@/features/error-reports/**"],
+                    "message": "[dependency/feature-public-settings] settings は error-reports の公開契約だけを参照する。"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/features/error-reports/**/*.{ts,tsx}"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["./**", "../**"],
+                    "message": "[dependency/absolute-import] frontend/src 内の内部参照は @/... の絶対 import を使う。"
+                  },
+                  {
+                    "group": ["@/../**", "@/**/../**", "@/**/./**", "@/**//**"],
+                    "message": "[dependency/canonical-import] @/ の内部参照には . や .. を含めず、正規パスを使う。"
+                  },
+                  {
+                    "group": ["bun", "bun:*"],
+                    "message": "[test-runtime/bun-import] frontend/src は Bun 固有モジュールへ依存しない。"
+                  },
+                  {
+                    "group": [
+                      "@/pages/**",
+                      "@/views/**",
+                      "@/router",
+                      "@/app/**",
+                      "@/games/*/**"
+                    ],
+                    "message": "[dependency/feature-error-reports] 機能はアプリ・具体ゲーム内部へ逆依存しない。"
+                  },
+                  {
+                    "group": [
+                      "@/features/records/**",
+                      "!@/features/records/client-id",
+                      "!@/features/records/sync/sync-contract"
+                    ],
+                    "message": "[dependency/feature-public-error-reports] error-reports は records の公開契約だけを参照する。"
+                  },
+                  {
+                    "group": ["@/features/zukan/**"],
+                    "message": "[dependency/feature-public-error-reports] error-reports は zukan の公開契約だけを参照する。"
+                  },
+                  {
+                    "group": ["@/features/collection/**"],
+                    "message": "[dependency/feature-public-error-reports] error-reports は collection の公開契約だけを参照する。"
+                  },
+                  {
+                    "group": ["@/features/random-play/**"],
+                    "message": "[dependency/feature-public-error-reports] error-reports は random-play の公開契約だけを参照する。"
+                  },
+                  {
+                    "group": ["@/features/settings/**"],
+                    "message": "[dependency/feature-public-error-reports] error-reports は settings の公開契約だけを参照する。"
                   }
                 ]
               }
@@ -1487,6 +1603,7 @@
                     "group": [
                       "@/features/records/**",
                       "!@/features/records/cleared-problem",
+                      "!@/features/records/client-id",
                       "!@/features/records/hooks/use-how-to-play-presence",
                       "!@/features/records/hooks/use-play-attempt-record",
                       "!@/features/records/hooks/use-play-history-import",
@@ -1501,6 +1618,7 @@
                       "!@/features/records/read-record-sync-status",
                       "!@/features/records/save-play-record",
                       "!@/features/records/sync/record-sync",
+                      "!@/features/records/sync/sync-contract",
                       "!@/features/records/ui/PlayRecordsPerformance",
                       "!@/features/records/ui/format-played-at",
                       "!@/features/records/ui/play-record-display",
@@ -1561,6 +1679,10 @@
                       "!@/features/settings/game-selection-order-setting"
                     ],
                     "message": "[dependency/public-feature-settings] settings は公開契約から利用する。"
+                  },
+                  {
+                    "group": ["@/features/error-reports/**"],
+                    "message": "[dependency/public-feature-error-reports] error-reports は公開契約から利用する。"
                   }
                 ]
               }
@@ -13136,6 +13258,7 @@
                   {
                     "group": [
                       "@/**",
+                      "!@/features/error-reports/error-report-contract",
                       "!@/features/records/play-attempt",
                       "!@/features/records/play-record",
                       "!@/features/records/sync/sync-contract",
