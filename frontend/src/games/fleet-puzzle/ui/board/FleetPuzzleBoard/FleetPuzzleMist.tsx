@@ -19,7 +19,7 @@ export function FleetPuzzleMist({
     cells.flatMap(({ mark }, cellIndex) => (mark === null ? [cellIndex] : [])),
   );
   return (
-    <g className="fill-(--sea-mist)">
+    <g className="fill-play-board">
       {cells.map(({ mark, given }, cellIndex) =>
         given === null ? (
           <path

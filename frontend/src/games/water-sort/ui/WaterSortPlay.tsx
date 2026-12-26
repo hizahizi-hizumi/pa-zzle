@@ -20,6 +20,7 @@ import { WaterSortResultScreen } from "@/games/water-sort/ui/result/WaterSortRes
 import { useWaterSortSoundEffects } from "@/games/water-sort/ui/use-water-sort-sound-effects";
 import { WaterSortGround } from "@/games/water-sort/ui/WaterSortGround";
 import { waterSortGroundDesign } from "@/games/water-sort/ui/water-sort-ground-design";
+import { cn } from "@/lib/utils";
 
 type WaterSortPlayProps = GamePlayScreenProps<
   WaterSortDifficulty,
@@ -71,7 +72,7 @@ export function WaterSortPlay({
       progress={progress}
       result={result}
       title={WATER_SORT_DISPLAY_NAME}
-      background={<WaterSortGround bottom="cabinet" />}
+      background={<WaterSortGround />}
       groundDesign={waterSortGroundDesign}
       metrics={[
         { type: "count", label: "手数", count: moveCount },
@@ -99,7 +100,7 @@ export function WaterSortPlay({
         />
       )}
     >
-      <main className="flex min-h-0 flex-1 items-center justify-center px-2 py-2 sm:px-6">
+      <main className="flex min-h-0 flex-1 items-center justify-center px-6">
         <WaterSortBoard
           state={state}
           sourceBottleIndex={sourceBottleIndex}
@@ -110,7 +111,15 @@ export function WaterSortPlay({
           onClearAnimationComplete={onClearAnimationComplete}
         />
       </main>
-      <footer className="grid h-28 shrink-0 items-end px-4 pb-2">
+      <footer
+        className={cn(
+          "grid h-[calc(4.5625rem+clamp(0.5rem,100svh-39.5rem,1.6875rem))] shrink-0 px-4",
+          showDeadlockNotice
+            ? // 知らせの文字が試験管の底に詰まらないよう、試験管の側から空ける。
+              "content-start pt-[clamp(0.75rem,100svh-39.5rem,1.0625rem)]"
+            : "content-end pb-[clamp(0.5rem,100svh-39.5rem,1.6875rem)]",
+        )}
+      >
         {showDeadlockNotice ? (
           <DeadlockNotice
             canUndo={canUndo}
@@ -118,7 +127,7 @@ export function WaterSortPlay({
             onRestart={onRestart}
           />
         ) : (
-          <div className="flex h-14 items-center justify-center">
+          <div className="flex justify-center">
             <UndoButton disabled={!canUndo} onUndo={onUndo} />
           </div>
         )}

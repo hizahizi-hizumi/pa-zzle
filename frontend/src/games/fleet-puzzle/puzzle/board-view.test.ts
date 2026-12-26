@@ -98,7 +98,7 @@ describe("createFleetPuzzleBoardView", () => {
     });
   });
 
-  describe("一覧の印", () => {
+  describe("一覧でへこませる船", () => {
     /** 船が数字に届かず、海を付けるまで両端の決まらない盤面。 */
     const openBoard = {
       ...parseFleetPuzzleBoard(

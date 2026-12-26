@@ -1,9 +1,7 @@
 import { DeadlockNotice } from "@/games/water-sort/ui/DeadlockNotice";
-import { labSceneColorClassName } from "@/games/water-sort/ui/lab-scene-colors";
 import { BottleSizeScope } from "@/games/water-sort/ui/WaterSortHowToPlayDialog/BottleSizeScope";
 import { deadlockFigure } from "@/games/water-sort/ui/WaterSortHowToPlayDialog/figure-boards";
 import { HowToPlayFigure } from "@/games/water-sort/ui/WaterSortHowToPlayDialog/HowToPlayFigure";
-import { cn } from "@/lib/utils";
 
 function ignoreNoticePress() {}
 
@@ -17,16 +15,7 @@ export function DeadlockFigure() {
       <BottleSizeScope size="example">
         <HowToPlayFigure frame={deadlockFigure} />
       </BottleSizeScope>
-      {/* 知らせのボタンの面を例の面と区別するため、プレイ画面の壁の色を使う。 */}
-      {}
-      <span
-        aria-hidden="true"
-        inert
-        className={cn(
-          "flex rounded-md bg-(--lab-wall)",
-          labSceneColorClassName,
-        )}
-      >
+      <span aria-hidden="true" inert className="flex w-72 max-w-full py-2">
         <DeadlockNotice
           canUndo
           onUndo={ignoreNoticePress}

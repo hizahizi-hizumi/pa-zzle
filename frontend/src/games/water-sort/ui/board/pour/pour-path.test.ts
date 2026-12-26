@@ -1,21 +1,20 @@
 import {
-  HELD_TUBE_TILT_DEG,
-  HELD_TUBE_TILT_ORIGIN,
-} from "@/games/water-sort/ui/board/held-tube";
-import {
   _private,
-  getClampSwingScale,
   getSourcePose,
+  POUR_HEADROOM,
   type PourPathInput,
   planPourPath,
 } from "@/games/water-sort/ui/board/pour/pour-path";
 import { getPourTiming } from "@/games/water-sort/ui/board/pour/pour-timing";
 import { getLipReachingTiltDeg } from "@/games/water-sort/ui/board/pour/tilted-liquid";
-import { TUBE_VIEW_WIDTH } from "@/games/water-sort/ui/board/test-tube/test-tube-geometry";
+import {
+  getTubeGeometryOf,
+  STANDARD_TUBE_ASPECT_RATIO,
+} from "@/games/water-sort/ui/board/test-tube/test-tube-geometry";
 
 const { getOverflow, getRimLip } = _private;
 
-const tubeSize = { width: 46, height: 128 };
+const tubeSize = { width: 128 * STANDARD_TUBE_ASPECT_RATIO, height: 128 };
 const bounds = { top: 80, left: 4, right: 386 };
 
 function rectAt(left: number, top: number) {
@@ -26,7 +25,6 @@ function input(overrides: Partial<PourPathInput>): PourPathInput {
   return {
     source: rectAt(30, 200),
     liftY: -20,
-    heldTiltDeg: -HELD_TUBE_TILT_DEG,
     destination: rectAt(140, 200),
     bounds,
     sourceSlotsBefore: 4,
@@ -40,8 +38,8 @@ function input(overrides: Partial<PourPathInput>): PourPathInput {
 function getRimLipPosition(pathInput: PourPathInput, elapsedMs: number) {
   const path = planPourPath(pathInput);
   const pose = getSourcePose(path, elapsedMs);
-  const unit = path.source.width / TUBE_VIEW_WIDTH;
-  const rimLip = getRimLip(path.direction);
+  const unit = path.source.width / getTubeGeometryOf(path.source).width;
+  const rimLip = getRimLip(path.source, path.direction);
   const offsetX = rimLip.x * unit - path.source.width / 2;
   const offsetY = rimLip.y * unit;
   const radian = (pose.tiltDeg * Math.PI) / 180;
@@ -116,7 +114,7 @@ describe("getSourcePose", () => {
 
       for (const pose of poses) {
         expect(Math.abs(pose.tiltDeg)).toBeCloseTo(
-          getLipReachingTiltDeg(pose.amount),
+          getLipReachingTiltDeg(getTubeGeometryOf(tubeSize), pose.amount),
           6,
         );
       }
@@ -125,21 +123,14 @@ describe("getSourcePose", () => {
 
   describe("注ぎ始めの姿", () => {
     const path = planPourPath(pathInput);
-    const centerX = (HELD_TUBE_TILT_ORIGIN.x - 0.5) * tubeSize.width;
-    const centerY = HELD_TUBE_TILT_ORIGIN.y * tubeSize.height;
 
-    test("盤面で持った姿と同じく、持ち上げて試験管ばさみの所を中心に傾けた姿から運び始めること", () => {
+    test("盤面で持った姿と同じく、持ち上げて立てた姿から運び始めること", () => {
       const start = getSourcePose(path, 0);
-      const radian = (start.tiltDeg * Math.PI) / 180;
-      const centerOnScreen = {
-        x: start.x + centerX * Math.cos(radian) - centerY * Math.sin(radian),
-        y: start.y + centerX * Math.sin(radian) + centerY * Math.cos(radian),
-      };
 
-      expect(start.tiltDeg).toBeCloseTo(-HELD_TUBE_TILT_DEG, 6);
+      expect(start.tiltDeg).toBeCloseTo(0, 6);
       expect(start.amount).toBe(4);
-      expect(centerOnScreen.x).toBeCloseTo(centerX, 6);
-      expect(centerOnScreen.y).toBeCloseTo(pathInput.liftY + centerY, 6);
+      expect(start.x).toBeCloseTo(0, 6);
+      expect(start.y).toBeCloseTo(pathInput.liftY, 6);
     });
 
     test("注ぎ終えたら、立てて置かれていた所へ戻すこと", () => {
@@ -149,36 +140,6 @@ describe("getSourcePose", () => {
       expect(end.y).toBeCloseTo(0, 6);
       expect(end.tiltDeg).toBeCloseTo(0, 6);
       expect(end.amount).toBe(1);
-    });
-  });
-});
-
-describe("getClampSwingScale", () => {
-  const timing = getPourTiming(2);
-
-  describe("盤面で持っていた柄の側が、注ぐ向きと逆の側の場合", () => {
-    const path = { direction: -1 as const, timing };
-
-    test("初めから終わりまで、柄を振らずにそのまま見せること", () => {
-      const scales = [0, timing.touchMs / 4, timing.durationMs].map((ms) =>
-        getClampSwingScale(path, "right", ms),
-      );
-
-      expect(scales).toEqual([1, 1, 1]);
-    });
-  });
-
-  describe("盤面で持っていた柄の側が、注ぐ向きの側の場合", () => {
-    const path = { direction: 1 as const, timing };
-
-    test("持っていた側から振り始め、口に触れる前に注ぐ向きと逆の側へ振り終えること", () => {
-      const start = getClampSwingScale(path, "right", 0);
-      const middle = getClampSwingScale(path, "right", timing.touchMs / 4);
-      const touching = getClampSwingScale(path, "right", timing.touchMs);
-
-      expect(start).toBe(-1);
-      expect(middle).toBeCloseTo(0);
-      expect(touching).toBe(1);
     });
   });
 });
@@ -236,22 +197,22 @@ describe("planPourPath", () => {
   });
 
   describe("iPhone の幅に6本を2段に並べた盤面の、上の段どうしで注ぐ場合", () => {
-    const headerBounds = { top: 104, left: 4, right: 386 };
-    const topRowTube = { width: 59, height: 165 };
+    const headerBounds = { top: 80, left: 4, right: 389 };
+    const topRowTube = { width: 57, height: 203 };
     const cases = [
-      ["隣へ1段", 242, 165, 4, 3],
-      ["隣へ3段", 88, 165, 4, 1],
-      ["2本先へ空になるまで2段", 88, 242, 2, 0],
-      ["2本先へ空になるまで4段", 242, 88, 4, 0],
+      ["隣へ1段", 237, 168, 4, 3],
+      ["隣へ3段", 99, 168, 4, 1],
+      ["2本先へ空になるまで2段", 99, 237, 2, 0],
+      ["2本先へ空になるまで4段", 237, 99, 4, 0],
     ] as const;
 
     test.each(cases)(
-      "持ってから戻すまで、試験管ばさみの柄も見出しにかからないこと: %s",
+      "持ってから戻すまで、見出しにかからないこと: %s",
       (_label, sourceLeft, destinationLeft, before, after) => {
         const path = planPourPath(
           input({
-            source: { left: sourceLeft, top: 158, ...topRowTube },
-            destination: { left: destinationLeft, top: 158, ...topRowTube },
+            source: { left: sourceLeft, top: 105, ...topRowTube },
+            destination: { left: destinationLeft, top: 105, ...topRowTube },
             bounds: headerBounds,
             sourceSlotsBefore: before,
             sourceSlotsAfter: after,
@@ -264,5 +225,85 @@ describe("planPourPath", () => {
         expect(overflow.top).toBeLessThanOrEqual(0.5);
       },
     );
+  });
+
+  describe("上の段の左端から真ん中へ注ぐと、底が画面の端をわずかに出る盤面の場合", () => {
+    const phoneBounds = { top: 80, left: 4, right: 389 };
+    const tube = { top: 105, width: 57, height: 203 };
+
+    test.each([1, 2, 4])(
+      "注ぎ先を通り越して栓の閉まる所を隠さないよう、注ぎ元の側から注ぐこと: 空になるまで%d段",
+      (slots) => {
+        const path = planPourPath(
+          input({
+            source: { left: 99, ...tube },
+            destination: { left: 168, ...tube },
+            bounds: phoneBounds,
+            sourceSlotsBefore: slots,
+            sourceSlotsAfter: 0,
+            timing: getPourTiming(slots),
+          }),
+        );
+
+        expect(path.direction).toBe(1);
+      },
+    );
+  });
+
+  describe("iPad の縦の高さまで大きくした盤面の、上の段どうしで注ぐ場合", () => {
+    const scale = 1.81;
+    const headerBounds = { top: 80, left: 4, right: 764 };
+    const topRowTube = {
+      top: 100 + POUR_HEADROOM * (scale - 1),
+      width: 57 * scale,
+      height: 203 * scale,
+    };
+
+    test.each([
+      ["隣へ3段", 207, 332, 4, 1],
+      ["隣へ空になるまで4段", 332, 207, 4, 0],
+      ["2本先へ空になるまで1段", 457, 207, 1, 0],
+    ] as const)(
+      "持ってから戻すまで、見出しにも画面の端にもかからないこと: %s",
+      (_label, sourceLeft, destinationLeft, before, after) => {
+        const path = planPourPath(
+          input({
+            source: { left: sourceLeft, ...topRowTube },
+            destination: { left: destinationLeft, ...topRowTube },
+            bounds: headerBounds,
+            sourceSlotsBefore: before,
+            sourceSlotsAfter: after,
+            timing: getPourTiming(before - after),
+          }),
+        );
+
+        const overflow = getOverflow(path, headerBounds);
+
+        expect(overflow.top).toBeLessThanOrEqual(0.5);
+        expect(overflow.side).toBeLessThanOrEqual(0.5);
+      },
+    );
+  });
+
+  describe("iPhone の幅の盤面で、真ん中の試験管へ空になるまで注ぐ場合", () => {
+    const phoneBounds = { top: 80, left: 4, right: 389 };
+    const tube = { top: 105, width: 57, height: 203 };
+
+    test("底が画面の端からはみ出さず、流れが口の中に落ちるよう、口の縁を奥へずらすこと", () => {
+      const path = planPourPath(
+        input({
+          source: { left: 99, ...tube },
+          destination: { left: 168, ...tube },
+          bounds: phoneBounds,
+          sourceSlotsAfter: 0,
+          timing: getPourTiming(4),
+        }),
+      );
+      const overflow = getOverflow(path, phoneBounds);
+
+      expect(overflow.side).toBeLessThanOrEqual(0.5);
+      expect(path.lip.x).toBeGreaterThan(168 + 57 / 2);
+      expect(path.lip.x).toBeLessThan(168 + (57 * 3) / 4);
+    });
   });
 });

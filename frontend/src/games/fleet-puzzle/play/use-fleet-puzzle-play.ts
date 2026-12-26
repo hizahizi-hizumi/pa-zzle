@@ -93,7 +93,7 @@ export type FleetPuzzlePlay = GamePlay<
     board: FleetPuzzleBoard;
     /** 指を離す前の操作も塗った盤面。 */
     marks: FleetPuzzleMarks;
-    /** 指を離した操作までの盤面。違反・数字の比べ・一覧の印に使う。 */
+    /** 指を離した操作までの盤面。違反・数字の比べ・一覧のへこみに使う。 */
     committedMarks: FleetPuzzleMarks;
     selectedMark: FleetPuzzlePlacedMark;
     operation: FleetPuzzleOperation | null;

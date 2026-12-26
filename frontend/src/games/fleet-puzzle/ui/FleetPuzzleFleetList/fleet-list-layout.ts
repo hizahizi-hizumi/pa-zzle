@@ -1,10 +1,10 @@
 import type { FleetPuzzleFleetView } from "@/games/fleet-puzzle/puzzle/board-view";
 
 /** 船の一覧の寸法。船の1マスの幅を 1 とする。 */
-export const FLEET_LIST_SHIP_HEIGHT = 1.1;
-export const FLEET_LIST_SHIP_GAP = 0.25;
+export const FLEET_LIST_SHIP_HEIGHT = 0.9;
+export const FLEET_LIST_SHIP_GAP = 0.55;
 export const FLEET_LIST_GROUP_PADDING = { x: 0.3, y: 0.16 } as const;
-export const FLEET_LIST_GROUP_GAP = { x: 0.3, y: 0.12 } as const;
+export const FLEET_LIST_GROUP_GAP = { x: 0.7, y: 0.13 } as const;
 
 /** 折り返しが端数で早まらない余り。 */
 const WRAP_SLACK = 0.05;

@@ -2,6 +2,7 @@ import { useState } from "react";
 
 import { HowToPlayExample } from "@/components/HowToPlayExample";
 import { HowToPlayPressHint } from "@/components/HowToPlayPressHint";
+import { getPlaySceneAttributes } from "@/components/play-scene";
 import {
   type FleetPuzzlePlacedMark,
   INITIAL_FLEET_PUZZLE_SELECTED_MARK,
@@ -12,6 +13,7 @@ import { blankBoard } from "@/games/fleet-puzzle/ui/FleetPuzzleHowToPlayDialog/f
 import { HowToPlayFigure } from "@/games/fleet-puzzle/ui/FleetPuzzleHowToPlayDialog/HowToPlayFigure";
 import { useTouchableExample } from "@/games/fleet-puzzle/ui/FleetPuzzleHowToPlayDialog/use-touchable-example";
 import { FleetPuzzleMarkToggle } from "@/games/fleet-puzzle/ui/FleetPuzzleMarkToggle";
+import { fleetPuzzleGroundDesign } from "@/games/fleet-puzzle/ui/fleet-puzzle-ground-design";
 
 /** 本番と同じ切り替えで、置く物を選んでからマスを押す例。 */
 export function TouchableSelectMarkExample() {
@@ -25,7 +27,10 @@ export function TouchableSelectMarkExample() {
   return (
     <HowToPlayExample
       figure={
-        <div className="flex flex-col items-center gap-6">
+        <div
+          {...getPlaySceneAttributes(fleetPuzzleGroundDesign)}
+          className="flex flex-col items-center gap-6"
+        >
           <HowToPlayFigure
             view={createFleetPuzzleBoardView(board, shownMarks, marks)}
             size="example"
@@ -58,26 +63,28 @@ export function TouchableSelectMarkExample() {
               onPressClue: touchable.pressLine,
             }}
           />
-          <FleetPuzzleMarkToggle
-            selectedMark={selectedMark}
-            disabled={false}
-            onSelect={setSelectedMark}
-            cue={
-              hint?.type === "select"
-                ? {
-                    mark: hint.mark,
-                    overlay: (
-                      <HowToPlayPressHint
-                        ground="light"
-                        frame="edge"
-                        outline="slightly-rounded"
-                        pointer="outside-corner"
-                      />
-                    ),
-                  }
-                : null
-            }
-          />
+          <div className="w-72 max-w-full">
+            <FleetPuzzleMarkToggle
+              selectedMark={selectedMark}
+              disabled={false}
+              onSelect={setSelectedMark}
+              cue={
+                hint?.type === "select"
+                  ? {
+                      mark: hint.mark,
+                      overlay: (
+                        <HowToPlayPressHint
+                          ground="light"
+                          frame="edge"
+                          outline="square"
+                          pointer="outside-corner"
+                        />
+                      ),
+                    }
+                  : null
+              }
+            />
+          </div>
         </div>
       }
     />

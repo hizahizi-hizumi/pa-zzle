@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { HowToPlayGoalFrame } from "@/components/HowToPlayGoalFrame";
+import { getPlaySceneAttributes } from "@/components/play-scene";
 import type { FleetPuzzleOperation } from "@/games/fleet-puzzle/play/operation";
 import { fillFleetPuzzleBlanks } from "@/games/fleet-puzzle/puzzle/board";
 import { createFleetPuzzleBoardView } from "@/games/fleet-puzzle/puzzle/board-view";
@@ -13,7 +14,7 @@ import {
   goalShipCells,
 } from "@/games/fleet-puzzle/ui/FleetPuzzleHowToPlayDialog/goal-playback";
 import { HowToPlayFigure } from "@/games/fleet-puzzle/ui/FleetPuzzleHowToPlayDialog/HowToPlayFigure";
-import { seaColorStyle } from "@/games/fleet-puzzle/ui/sea-colors";
+import { fleetPuzzleGroundDesign } from "@/games/fleet-puzzle/ui/fleet-puzzle-ground-design";
 import { prefersReducedMotion } from "@/lib/motion";
 
 const GOAL_START_HOLD_MS = 800;
@@ -105,7 +106,10 @@ export function GoalPlayback() {
   return (
     <HowToPlayGoalFrame
       board={
-        <div className="rounded-lg bg-(--sea-ground) p-2" style={seaColorStyle}>
+        <div
+          {...getPlaySceneAttributes(fleetPuzzleGroundDesign)}
+          className="rounded-lg bg-play-ground p-2"
+        >
           <FleetPuzzleClearAnimation
             active={celebrating}
             stepCount={goalClearStepCount}

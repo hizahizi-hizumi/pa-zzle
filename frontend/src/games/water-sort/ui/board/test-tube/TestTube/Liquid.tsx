@@ -1,43 +1,35 @@
 import type { WaterSortBottle } from "@/games/water-sort/puzzle/state";
-import { LiquidSurface } from "@/games/water-sort/ui/board/test-tube/LiquidSurface";
 import { getLiquidRuns } from "@/games/water-sort/ui/board/test-tube/liquid-runs";
-import { LIQUID_BOUNDARY } from "@/games/water-sort/ui/board/test-tube/liquid-surface";
 import { getReagentColor } from "@/games/water-sort/ui/board/test-tube/reagent";
+import {
+  getFillPercent,
+  type TubeGeometry,
+} from "@/games/water-sort/ui/board/test-tube/test-tube-geometry";
 
 type LiquidProps = {
   contents: WaterSortBottle;
-  receivingSameReagent?: boolean;
+  geometry: TubeGeometry;
 };
 
-export function Liquid({
-  contents,
-  receivingSameReagent = false,
-}: LiquidProps) {
-  const runs = getLiquidRuns(contents);
-  return runs.map((run, runIndex) => {
-    const isTop = runIndex === runs.length - 1;
+export function Liquid({ contents, geometry }: LiquidProps) {
+  return getLiquidRuns(contents).map(function renderRun({
+    colorIndex,
+    startSlot,
+    slotCount,
+  }) {
+    const bottom = getFillPercent(geometry, startSlot);
+    const top = getFillPercent(geometry, startSlot + slotCount);
     return (
       <span
-        key={`${run.startSlot}-${run.colorIndex}-${run.slotCount}`}
+        key={`${startSlot}-${colorIndex}-${slotCount}`}
         className="absolute inset-x-0"
         style={{
-          bottom: `${run.startSlot * 25}%`,
-          // 段の境目に地が透けないよう、上の段へわずかに重ねる。
-          height: `calc(${run.slotCount * 25}% + 0.5px)`,
-          backgroundColor: getReagentColor(run.colorIndex),
+          // 段の境目に地が透けないよう、下の段へわずかに重ねる。
+          bottom: `calc(${bottom}% - 0.5px)`,
+          height: `calc(${top - bottom}% + 0.5px)`,
+          backgroundColor: getReagentColor(colorIndex),
         }}
-      >
-        {isTop && !receivingSameReagent && <LiquidSurface />}
-        {!isTop && (
-          <span
-            className="absolute inset-x-0 top-0"
-            style={{
-              height: LIQUID_BOUNDARY.px,
-              backgroundColor: LIQUID_BOUNDARY.color,
-            }}
-          />
-        )}
-      </span>
+      />
     );
   });
 }

@@ -1,11 +1,8 @@
-/** 朝霧の海。霧がまだ晴れていないマス・晴れた海・最初から見えていた深い海の順に濃くする。 */
+/** 朝霧の海。晴れた海・最初から見えていた深い海の順に濃くする。 */
 const seaColors = {
-  ground: "#a9c4d0",
-  mist: "#cdd9dd",
-  "mist-line": "#ffffff",
-  water: "#2b7086",
-  "given-water": "#174c60",
-  glint: "#8cc3d1",
+  water: "#5a97ad",
+  "given-water": "#2f6d84",
+  wave: "#dcedf2",
   hull: "#f7f8f6",
   deck: "#c9925a",
   plank: "#ab7743",
@@ -14,12 +11,7 @@ const seaColors = {
   funnel: "#26353c",
   gun: "#3d505a",
   "gun-hatch": "#647983",
-  ink: "#17323d",
-  "settled-ink": "#57707b",
-  "fillable-ink": "#1f667c",
-  "fillable-ground": "#cfe2e7",
-  "marked-ship": "#8ba6b1",
-  alert: "#cf3d25",
+  "fillable-ground": "rgb(255 255 255 / 0.62)",
   "alert-ink": "#ffffff",
 } as const;
 

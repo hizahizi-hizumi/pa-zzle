@@ -1,7 +1,5 @@
 import { HELD_TUBE_LIFT_PX } from "@/games/water-sort/ui/board/held-tube";
-import { WATER_SORT_BOTTLE_ASPECT_RATIO } from "@/games/water-sort/ui/board/WaterSortBoard";
-import { labSceneColorClassName } from "@/games/water-sort/ui/lab-scene-colors";
-import { cn } from "@/lib/utils";
+import { STANDARD_TUBE_ASPECT_RATIO } from "@/games/water-sort/ui/board/test-tube/test-tube-geometry";
 
 export const FIGURE_GROUND_SIDE_OVERHANG_RATIO = 0.3;
 const GROUND_BELOW_RATIO = 0.12;
@@ -19,15 +17,10 @@ export function FigureGround() {
         left: groundSideInset,
         right: groundSideInset,
         bottom: `calc(${bottle} * ${-GROUND_BELOW_RATIO})`,
-        // 持ち上げた試験管と試験管ばさみも地に収めるため、持ち上げ量を高さに含める。
-        height: `calc(${bottle} * ${1 / WATER_SORT_BOTTLE_ASPECT_RATIO + GROUND_BELOW_RATIO + GROUND_ABOVE_HELD_RATIO} + ${HELD_TUBE_LIFT_PX}px)`,
+        // 持ち上げた試験管も地に収めるため、持ち上げ量を高さに含める。
+        height: `calc(${bottle} * ${1 / STANDARD_TUBE_ASPECT_RATIO + GROUND_BELOW_RATIO + GROUND_ABOVE_HELD_RATIO} + ${HELD_TUBE_LIFT_PX}px)`,
       }}
-      className={cn(
-        "pointer-events-none absolute overflow-hidden rounded-md bg-(--lab-wall)",
-        labSceneColorClassName,
-      )}
-    >
-      <span className="absolute inset-x-0 bottom-0 h-[calc(var(--water-sort-figure-bottle)*0.14)] bg-(--lab-bench)" />
-    </span>
+      className="pointer-events-none absolute rounded-md bg-play-ground"
+    />
   );
 }

@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
 
+import { PlayToolButton } from "@/components/PlayToolButton";
 import type { FleetPuzzlePlacedMark } from "@/games/fleet-puzzle/puzzle/board";
 import { FleetPuzzleMarkIcon } from "@/games/fleet-puzzle/ui/FleetPuzzleMarkToggle/FleetPuzzleMarkIcon";
 import { useHeldTouchTap } from "@/games/fleet-puzzle/ui/FleetPuzzleMarkToggle/use-held-touch-tap";
-import { cn } from "@/lib/utils";
 
 type FleetPuzzleMarkToggleProps = {
   selectedMark: FleetPuzzlePlacedMark;
@@ -17,6 +17,8 @@ const options = [
   { mark: "water", label: "海" },
 ] as const satisfies readonly { mark: FleetPuzzlePlacedMark; label: string }[];
 
+function leaveToWrapper() {}
+
 export function FleetPuzzleMarkToggle({
   selectedMark,
   disabled,
@@ -26,33 +28,27 @@ export function FleetPuzzleMarkToggle({
   const { getTapHandlers } = useHeldTouchTap();
 
   return (
-    <div
-      role="group"
-      aria-label="置く物"
-      className="flex shrink-0 rounded-md bg-foreground/8 p-1"
-    >
-      {options.map(({ mark, label }) => {
-        const selected = mark === selectedMark;
-        return (
-          <button
-            key={mark}
-            type="button"
-            aria-pressed={selected}
+    <div role="group" aria-label="置く物" className="flex w-full">
+      {options.map(({ mark, label }) => (
+        // 見える面より上下に広げた範囲で離した指と、離す前に次の指がほかへ触れた押し方の両方を受けるため、押せる範囲と同じ大きさの囲みで受ける。
+        <div
+          key={mark}
+          className="-my-2.5 min-w-0 flex-1 py-2.5 focus-within:z-10"
+          {...(disabled ? {} : getTapHandlers(() => onSelect(mark)))}
+        >
+          <PlayToolButton
+            active={mark === selectedMark}
             disabled={disabled}
-            className={cn(
-              "relative inline-flex h-11 min-w-15 items-center justify-center gap-1.5 rounded-sm px-2 font-medium text-supporting outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50",
-              selected
-                ? "bg-background shadow-raised"
-                : "text-foreground/70 hover:text-foreground",
-            )}
-            {...getTapHandlers(() => onSelect(mark))}
+            overlay={cue?.mark === mark && cue.overlay}
+            onClick={leaveToWrapper}
           >
-            <FleetPuzzleMarkIcon mark={mark} />
-            {label}
-            {cue?.mark === mark && cue.overlay}
-          </button>
-        );
-      })}
+            <span className="grid grid-cols-[2.125rem_2.125rem] place-items-center">
+              <FleetPuzzleMarkIcon mark={mark} />
+              {label}
+            </span>
+          </PlayToolButton>
+        </div>
+      ))}
     </div>
   );
 }

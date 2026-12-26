@@ -619,8 +619,7 @@ export const fleetPuzzleTutorial: Tutorial<
   steps,
   freePlay: {
     headline: "残りの船も見つけてみましょう",
-    detail:
-      "海の印は付けなくてもクリアできます\n置いた船には一覧で印が付きます",
+    detail: "海の印は付けなくてもクリアできます\n置いた船は一覧でへこみます",
   },
   completion: {
     home: {

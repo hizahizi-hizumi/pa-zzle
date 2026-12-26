@@ -33,7 +33,7 @@ import {
   waterSortTutorial,
 } from "@/games/water-sort/tutorial/tutorial";
 import type { WaterSortBottleCue } from "@/games/water-sort/ui/board/bottle-cue";
-import { WATER_SORT_RACK_OVERHANG_RATIO } from "@/games/water-sort/ui/board/rack-extent";
+import { STANDARD_TUBE_ASPECT_RATIO } from "@/games/water-sort/ui/board/test-tube/test-tube-geometry";
 import {
   WATER_SORT_SINGLE_ROW_GAP_PX,
   WaterSortBoard,
@@ -60,17 +60,19 @@ const goalBottles = waterSortTutorial.goal().bottles;
 
 const BOTTLE_COUNT = waterSortTutorial.start().bottles.length;
 const BOTTLE_GAPS = `${WATER_SORT_SINGLE_ROW_GAP_PX * (BOTTLE_COUNT - 1)}px`;
+/** 試験管立ての横木は、両端の試験管より隙間の半分ずつ外へ出る。 */
+const RACK_OVERHANG = `${WATER_SORT_SINGLE_ROW_GAP_PX}px`;
 
 const POINTER_ROOM = "3rem";
 
-const RACK_WIDTH_RATIO = WATER_SORT_RACK_OVERHANG_RATIO * 2 + 0.1;
+const POUR_ROOM_RATIO = 1.5;
 
 /** 注ぐ動きと選んだ試験管の持ち上げが上の見出しにかからないよう、上に余白を取る。 */
 const boardFrameStyle = {
-  "--bottle": `min(calc((100cqw - ${BOTTLE_GAPS}) / ${BOTTLE_COUNT + RACK_WIDTH_RATIO}), calc((100cqh - ${POINTER_ROOM}) / 4.9), 6rem)`,
+  "--bottle": `min(calc((100cqw - ${BOTTLE_GAPS} - ${RACK_OVERHANG}) / ${BOTTLE_COUNT}), calc((100cqh - ${POINTER_ROOM}) / ${POUR_ROOM_RATIO + 1 / STANDARD_TUBE_ASPECT_RATIO}), 4.75rem)`,
   width: `calc(var(--bottle) * ${BOTTLE_COUNT} + ${BOTTLE_GAPS})`,
   boxSizing: "content-box",
-  paddingTop: "calc(var(--bottle) * 2.1)",
+  paddingTop: `calc(var(--bottle) * ${POUR_ROOM_RATIO})`,
   paddingBottom: POINTER_ROOM,
 } as CSSProperties;
 
@@ -350,7 +352,7 @@ export function WaterSortTutorial({
       open={open}
       title={WATER_SORT_DISPLAY_NAME}
       pictogramSvg={pictogramSvg}
-      background={<WaterSortGround bottom="cabinet" />}
+      background={<WaterSortGround />}
       groundDesign={waterSortGroundDesign}
       intro={waterSortTutorial.intro}
       recap={waterSortTutorial.rules.map((rule) => rule.label)}

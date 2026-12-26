@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 
 import {
   getOverlayStyle,
@@ -8,14 +8,17 @@ import {
 import { TiltedLiquid } from "@/games/water-sort/ui/board/pour/PourAnimationLayer/PourSource/TiltedLiquid";
 import type { PourAnimation } from "@/games/water-sort/ui/board/pour/pour-animation";
 import {
-  getClampSwingScale,
-  getPouringClampSide,
   getSourcePose,
   type PourPath,
 } from "@/games/water-sort/ui/board/pour/pour-path";
 import { useAnimationFrame } from "@/games/water-sort/ui/board/pour/use-animation-frame";
+import {
+  HELD_SHADOW_BLUR_PX,
+  HELD_SHADOW_OFFSET_PX,
+  HELD_SHADOW_PROPERTIES,
+} from "@/games/water-sort/ui/board/test-tube/held-shadow";
 import { TestTube } from "@/games/water-sort/ui/board/test-tube/TestTube";
-import { TUBE_VIEW_WIDTH } from "@/games/water-sort/ui/board/test-tube/test-tube-geometry";
+import { getTubeGeometryOf } from "@/games/water-sort/ui/board/test-tube/test-tube-geometry";
 import { playAnimations } from "@/lib/motion";
 
 type PourSourceProps = {
@@ -32,31 +35,37 @@ function toTransform(path: PourPath, elapsedMs: number): string {
   return `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px) rotate(${tiltDeg.toFixed(2)}deg)`;
 }
 
-function toClampSwingTransform(scale: number): string {
-  const center = TUBE_VIEW_WIDTH / 2;
-  return `translate(${center} 0) scale(${scale.toFixed(3)} 1) translate(${-center} 0)`;
+/** 傾けても影を画面の下へ落とし、置かれていた所へ戻るのに合わせて縮める。 */
+function getHeldShadow(path: PourPath, elapsedMs: number) {
+  const { flowEndMs, durationMs } = path.timing;
+  const height = Math.min(
+    1,
+    Math.max(0, (durationMs - elapsedMs) / (durationMs - flowEndMs)),
+  );
+  const radian = (getSourcePose(path, elapsedMs).tiltDeg * Math.PI) / 180;
+  return {
+    x: HELD_SHADOW_OFFSET_PX * height * Math.sin(radian),
+    y: HELD_SHADOW_OFFSET_PX * height * Math.cos(radian),
+    blur: HELD_SHADOW_BLUR_PX * height,
+  };
 }
 
 export function PourSource({ animation, clocks, onFinish }: PourSourceProps) {
   const sourceRef = useRef<HTMLDivElement>(null);
-  const clampSwingRef = useRef<SVGGElement>(null);
-  const [clampReleased, setClampReleased] = useState(false);
   const { path } = animation;
 
   useAnimationFrame(function drawSource() {
     const elapsedMs = clocks.getElapsedMs(animation.id);
-    if (sourceRef.current) {
-      sourceRef.current.style.transform = toTransform(path, elapsedMs);
-    }
-    clampSwingRef.current?.setAttribute(
-      "transform",
-      toClampSwingTransform(
-        getClampSwingScale(path, animation.heldClampSide, elapsedMs),
-      ),
-    );
-    const released = elapsedMs >= animation.timing.clampReleaseMs;
-    if (released !== clampReleased) {
-      setClampReleased(released);
+    const { style } = sourceRef.current ?? {};
+    if (style) {
+      style.transform = toTransform(path, elapsedMs);
+      const shadow = getHeldShadow(path, elapsedMs);
+      style.setProperty(HELD_SHADOW_PROPERTIES.x, `${shadow.x.toFixed(2)}px`);
+      style.setProperty(HELD_SHADOW_PROPERTIES.y, `${shadow.y.toFixed(2)}px`);
+      style.setProperty(
+        HELD_SHADOW_PROPERTIES.blur,
+        `${shadow.blur.toFixed(2)}px`,
+      );
     }
   });
 
@@ -101,8 +110,8 @@ export function PourSource({ animation, clocks, onFinish }: PourSourceProps) {
     >
       <TestTube
         contents={[]}
-        heldBy={clampReleased ? undefined : getPouringClampSide(path.direction)}
-        continuedClamp={{ swingRef: clampSwingRef }}
+        held
+        geometry={getTubeGeometryOf(animation.source.rect)}
         liquidOverlay={
           <TiltedLiquid
             animation={animation}

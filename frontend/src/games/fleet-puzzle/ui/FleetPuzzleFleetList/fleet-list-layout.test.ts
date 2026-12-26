@@ -13,8 +13,8 @@ describe("layoutFleetList", () => {
   test("1段の幅は、すべての船を並べた幅にすること", () => {
     const { single } = layoutFleetList(createFleet({ 1: 3, 2: 2, 3: 1 }));
 
-    expect(single.height).toBeCloseTo(1.42);
-    expect(single.width).toBeCloseTo(13.2);
+    expect(single.height).toBeCloseTo(1.22);
+    expect(single.width).toBeCloseTo(14.9);
   });
 
   test("2段の幅は、長いほうの段がいちばん短くなる分け方の幅にすること", () => {
@@ -22,8 +22,8 @@ describe("layoutFleetList", () => {
       createFleet({ 1: 3, 2: 3, 3: 2, 4: 1, 5: 1 }),
     );
 
-    expect(double.height).toBeCloseTo(2.96);
-    expect(double.width).toBeCloseTo(17.7);
+    expect(double.height).toBeCloseTo(2.57);
+    expect(double.width).toBeCloseTo(18.8);
   });
 
   test("船の長さが1種類なら、2段でも分けずに1段と同じ幅にすること", () => {

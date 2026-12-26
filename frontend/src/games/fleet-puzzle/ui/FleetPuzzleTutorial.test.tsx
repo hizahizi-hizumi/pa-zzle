@@ -139,7 +139,7 @@ describe("FleetPuzzleTutorial", () => {
       expect(cell.disabled).toBe(true);
     });
 
-    test("解き終えた盤面と一緒に、船の一覧も全部に印の付いた姿で見せること", () => {
+    test("解き終えた盤面と一緒に、船の一覧も全部へこんだ姿で見せること", () => {
       const ships = within(
         within(getScreen()).getByRole("list", { name: "船の一覧" }),
       )
@@ -275,7 +275,7 @@ describe("FleetPuzzleTutorial", () => {
       expect(clue).toBeNull();
     });
 
-    test("置き違えた船に、一覧の印を付けないこと", () => {
+    test("置き違えた船の分は、一覧の船をへこませないこと", () => {
       fireEvent.click(getCell(3, 2));
       const group = within(getScreen()).queryByRole("listitem", {
         name: "1マスの船 3隻中0隻",

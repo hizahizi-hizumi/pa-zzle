@@ -1,6 +1,7 @@
 import { Undo2 } from "lucide-react";
+
+import { PlayToolButton } from "@/components/PlayToolButton";
 import { playMenuOperationItems } from "@/components/play-menu-operations";
-import { Button } from "@/components/ui/button";
 import { PLAY_OPERATION_LABELS } from "@/games/play-vocabulary";
 
 type DeadlockNoticeProps = {
@@ -19,24 +20,20 @@ export function DeadlockNotice({
   onRestart,
 }: DeadlockNoticeProps) {
   return (
-    <div role="status" className="mx-auto max-w-md px-3 py-2">
-      <div className="text-center">
-        <p className="text-play-context">{DEADLOCK_NOTICE_LABEL}</p>
-      </div>
-      <div className="mt-1 flex justify-center gap-1">
-        <Button
-          type="button"
-          variant="secondary"
-          onClick={onUndo}
-          disabled={!canUndo}
-        >
-          <Undo2 />
+    <div role="status" className="mx-auto w-full max-w-xs px-1 text-center">
+      <p className="text-play-context text-play-given">
+        {DEADLOCK_NOTICE_LABEL}
+      </p>
+      {/* 押すと指を離した時点で知らせが消えるので、続けて届く click が当たらないよう、代わりに中央へ現れる待ったのボタンの幅を空ける。 */}
+      <div className="mt-1 grid grid-cols-2 gap-13">
+        <PlayToolButton onClick={onUndo} disabled={!canUndo}>
+          <Undo2 className="size-5" strokeWidth={1.5} />
           {PLAY_OPERATION_LABELS.undo}
-        </Button>
-        <Button type="button" variant="secondary" onClick={onRestart}>
-          <RestartIcon />
+        </PlayToolButton>
+        <PlayToolButton onClick={onRestart}>
+          <RestartIcon className="size-5" strokeWidth={1.5} />
           {PLAY_OPERATION_LABELS.restart}
-        </Button>
+        </PlayToolButton>
       </div>
     </div>
   );

@@ -1,4 +1,4 @@
-import { useId, useRef } from "react";
+import { useRef } from "react";
 
 import { getStreamWidthPx } from "@/games/water-sort/ui/board/pour/PourAnimationLayer/animation-view";
 import type { PourAnimation } from "@/games/water-sort/ui/board/pour/pour-animation";
@@ -6,112 +6,65 @@ import { getSourcePose } from "@/games/water-sort/ui/board/pour/pour-path";
 import {
   getTiltedLiquid,
   getTiltedLiquidRuns,
-  TUBE_INTERIOR_POINTS,
-  type TubePoint,
-  type TubeSegment,
 } from "@/games/water-sort/ui/board/pour/tilted-liquid";
 import { useAnimationFrame } from "@/games/water-sort/ui/board/pour/use-animation-frame";
-import {
-  LIQUID_BOUNDARY,
-  LIQUID_SURFACE,
-} from "@/games/water-sort/ui/board/test-tube/liquid-surface";
 import { getReagentColor } from "@/games/water-sort/ui/board/test-tube/reagent";
 import {
-  TUBE_INNER,
-  TUBE_VIEW_BOX,
-  TUBE_VIEW_WIDTH,
+  getTubeGeometryOf,
+  type TubeGeometry,
+  type TubePoint,
 } from "@/games/water-sort/ui/board/test-tube/test-tube-geometry";
+
+/** 色の境目で、縁のぼけどうしの間から後ろのガラスが透けないよう、下の層を上の層の裏へ重ねる深さ。 */
+const LAYER_OVERLAP = 1;
 
 type TiltedLiquidProps = {
   animation: PourAnimation;
   getElapsedMs: () => number;
 };
 
-const INNER_WIDTH = TUBE_INNER.right - TUBE_INNER.left;
-/** 立てた試験管と同じく、暗い線のすぐ下に明るい帯を置く。 */
-const SURFACE_HIGHLIGHT_DEPTH_PX =
-  LIQUID_SURFACE.shadePx / 2 + LIQUID_SURFACE.highlightPx / 2;
-
-const SURFACE_LINES_DEPTH_PX =
-  LIQUID_SURFACE.shadePx + LIQUID_SURFACE.highlightPx;
-
-const interiorPoints = TUBE_INTERIOR_POINTS.map(([x, y]) => `${x},${y}`).join(
-  " ",
-);
-
-/** 層を描く要素は試験管全体ではなく内側の幅に配置する。 */
-function toClipPath(points: readonly TubePoint[]): string {
+function toClipPath(
+  { width, height }: TubeGeometry,
+  points: readonly TubePoint[],
+): string {
   if (points.length < 3) {
     return "polygon(0 0, 0 0, 0 0)";
   }
   const values = points.map(
     ([x, y]) =>
-      `${(((x - TUBE_INNER.left) / INNER_WIDTH) * 100).toFixed(3)}% ${y.toFixed(3)}%`,
+      `${((x / width) * 100).toFixed(3)}% ${((y / height) * 100).toFixed(3)}%`,
   );
   return `polygon(${values.join(", ")})`;
 }
 
-function setLine(
-  element: SVGLineElement | null,
-  segment: TubeSegment | null,
-  shift: TubePoint = [0, 0],
-) {
-  if (!element) {
-    return;
-  }
-  if (!segment) {
-    element.setAttribute("visibility", "hidden");
-    return;
-  }
-  const [[x1, y1], [x2, y2]] = segment;
-  element.setAttribute("visibility", "visible");
-  element.setAttribute("x1", String(x1 + shift[0]));
-  element.setAttribute("y1", String(y1 + shift[1]));
-  element.setAttribute("x2", String(x2 + shift[0]));
-  element.setAttribute("y2", String(y2 + shift[1]));
-}
-
 export function TiltedLiquid({ animation, getElapsedMs }: TiltedLiquidProps) {
   const { path, timing } = animation;
-  const clipId = useId();
+  const geometry = getTubeGeometryOf(path.source);
   const runs = getTiltedLiquidRuns(animation.source.before);
   const layerRefs = useRef<Array<HTMLSpanElement | null>>([]);
-  const boundaryRefs = useRef<Array<SVGLineElement | null>>([]);
-  const surfaceShadeRef = useRef<SVGLineElement>(null);
-  const surfaceHighlightRef = useRef<SVGLineElement>(null);
 
   useAnimationFrame(function drawTiltedLiquid() {
     const elapsedMs = getElapsedMs();
     const pose = getSourcePose(path, elapsedMs);
-    const unitPerPx = TUBE_VIEW_WIDTH / path.source.width;
-    // 薄い液面の層が線に隠れず、口を離れる流れとつながるようにする。
+    // 薄い液面の層でも、口を離れる流れとつながるようにする。
     const outflowDepth =
       elapsedMs >= timing.touchMs && elapsedMs < timing.flowEndMs
-        ? (SURFACE_LINES_DEPTH_PX + getStreamWidthPx(animation, elapsedMs)) *
-          unitPerPx
+        ? (getStreamWidthPx(animation, elapsedMs) * geometry.width) /
+          path.source.width
         : 0;
-    const liquid = getTiltedLiquid(
+    getTiltedLiquid(
+      geometry,
       runs,
       pose.amount,
       pose.tiltDeg,
       outflowDepth,
-    );
-    liquid.layers.forEach((layer, index) => {
+      LAYER_OVERLAP,
+    ).forEach((layer, index) => {
       const element = layerRefs.current[index];
       if (element) {
-        element.style.clipPath = toClipPath(layer.points);
+        element.style.clipPath = toClipPath(geometry, layer.points);
       }
     });
-    boundaryRefs.current.forEach((element, index) => {
-      setLine(element, liquid.boundaries[index] ?? null);
-    });
-    setLine(surfaceShadeRef.current, liquid.surface);
-    const radian = (pose.tiltDeg * Math.PI) / 180;
-    const depth = SURFACE_HIGHLIGHT_DEPTH_PX * unitPerPx;
-    setLine(surfaceHighlightRef.current, liquid.surface, [
-      Math.sin(radian) * depth,
-      Math.cos(radian) * depth,
-    ]);
   });
 
   return (
@@ -124,55 +77,13 @@ export function TiltedLiquid({ animation, getElapsedMs }: TiltedLiquidProps) {
           ref={(element) => {
             layerRefs.current[index] = element;
           }}
-          className="absolute inset-y-0"
+          className="absolute inset-0"
           style={{
-            left: `${(TUBE_INNER.left / TUBE_VIEW_WIDTH) * 100}%`,
-            right: `${((TUBE_VIEW_WIDTH - TUBE_INNER.right) / TUBE_VIEW_WIDTH) * 100}%`,
-            clipPath: toClipPath([]),
+            clipPath: toClipPath(geometry, []),
             backgroundColor: getReagentColor(run.colorIndex),
           }}
         />
       ))}
-      <svg
-        viewBox={TUBE_VIEW_BOX}
-        preserveAspectRatio="none"
-        className="absolute inset-0 size-full"
-        aria-hidden="true"
-      >
-        <defs>
-          <clipPath id={clipId}>
-            <polygon points={interiorPoints} />
-          </clipPath>
-        </defs>
-        <g clipPath={`url(#${clipId})`}>
-          {runs.slice(1).map((run, index) => (
-            <line
-              key={`${run.fromSlot}-${run.colorIndex}`}
-              ref={(element) => {
-                boundaryRefs.current[index] = element;
-              }}
-              visibility="hidden"
-              stroke={LIQUID_BOUNDARY.color}
-              strokeWidth={LIQUID_BOUNDARY.px}
-              vectorEffect="non-scaling-stroke"
-            />
-          ))}
-          <line
-            ref={surfaceHighlightRef}
-            visibility="hidden"
-            stroke={LIQUID_SURFACE.highlightColor}
-            strokeWidth={LIQUID_SURFACE.highlightPx}
-            vectorEffect="non-scaling-stroke"
-          />
-          <line
-            ref={surfaceShadeRef}
-            visibility="hidden"
-            stroke={LIQUID_SURFACE.shadeColor}
-            strokeWidth={LIQUID_SURFACE.shadePx}
-            vectorEffect="non-scaling-stroke"
-          />
-        </g>
-      </svg>
     </span>
   );
 }

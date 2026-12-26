@@ -104,7 +104,7 @@ describe("FleetPuzzlePlay", () => {
       expect(within(header).getByText("01:05")).toBeTruthy();
     });
 
-    test("船の一覧に、盤面に見えている船の数だけ印を付けること", () => {
+    test("船の一覧の船を、盤面に見えている船の数だけへこませること", () => {
       const ships = within(screen.getByRole("list", { name: "船の一覧" }))
         .getAllByRole("listitem")
         .map((ship) => ship.getAttribute("aria-label"));

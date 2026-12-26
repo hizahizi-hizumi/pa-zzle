@@ -19,11 +19,15 @@ import {
   getClearFinaleGleamStaggerMs,
   getClearFinaleGleamStartMs,
 } from "@/games/water-sort/ui/board/clear-finale-timing";
-import { LIQUID_BOX_STYLE } from "@/games/water-sort/ui/board/test-tube/test-tube-geometry";
+import {
+  getLiquidBoxStyle,
+  type TubeGeometry,
+} from "@/games/water-sort/ui/board/test-tube/test-tube-geometry";
 import { playAnimations, prefersReducedMotion } from "@/lib/motion";
 
 type ClearFinaleProps = {
   state: WaterSortState;
+  geometry: TubeGeometry;
   /** state の試験管の添字と同じ順。 */
   bottleRefs: RefObject<Array<HTMLElement | null>>;
   boardAreaRef: RefObject<HTMLElement | null>;
@@ -41,6 +45,7 @@ type SealedTubeRect = {
 
 export function ClearFinale({
   state,
+  geometry,
   bottleRefs,
   boardAreaRef,
   skippableByTouch,
@@ -107,8 +112,9 @@ export function ClearFinale({
           const animation = element.animate?.(
             [
               { transform: "translateY(0)", opacity: 1 },
-              { transform: "translateY(-6%)", opacity: 1, offset: 0.35 },
-              { transform: "translateY(-22%)", opacity: 0 },
+              { transform: "translateY(-2.5%)", opacity: 1, offset: 0.35 },
+              // 上の段でも見出しの文字にかからない高さまで上げる。
+              { transform: "translateY(-9%)", opacity: 0 },
             ],
             {
               duration: CLEAR_FINALE_PUT_AWAY_DURATION_MS,
@@ -165,7 +171,10 @@ export function ClearFinale({
             height: tube.height,
           }}
         >
-          <span className="absolute overflow-hidden" style={LIQUID_BOX_STYLE}>
+          <span
+            className="absolute overflow-hidden"
+            style={getLiquidBoxStyle(geometry)}
+          >
             <span
               ref={(element) => {
                 gleamRefs.current[index] = element;

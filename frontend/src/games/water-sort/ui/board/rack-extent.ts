@@ -1,1 +1,0 @@
-export const WATER_SORT_RACK_OVERHANG_RATIO = 0.12;
