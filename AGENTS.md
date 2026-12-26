@@ -25,14 +25,17 @@ bun run --cwd frontend build # プロダクションビルド
 ### Semantic lint
 
 - `tools/semantic-lint` と `.semantic-lint/` は運用を停止している。実行・保守・rule 追加をしない。
-- Repository Snapshot と Offline Dependencies を使う ChatGPT 実行環境では、対象 Snapshot と同じ workflow run の `repository-environment-<target>-<sha>.json` から依存アーティファクトを取得し、全品質検証ではそのアーカイブを `scripts/chatgpt-verify.sh` に渡す。
+
+### ChatGPT 実行環境
+
+- Repository Snapshot と Offline Dependencies を使うときは、対象 Snapshot と同じ workflow run の `repository-environment-<target>-<sha>.json` から依存アーティファクトを取得し、全品質検証ではそのアーカイブを `scripts/chatgpt-verify.sh` に渡す。
 - Vite を直接使う画面確認では、依存アーティファクトの `frontend/node_modules` を配置し、次を実行する。
 
 ```sh
 frontend/node_modules/.bin/vite --config frontend/vite.chatgpt.config.ts --host 127.0.0.1 --port 3000
 ```
 
-- ChatGPT環境で画面確認する場合は、`docs/メモ/ChatGPT画面確認.md` の手順に従い、`scripts/chatgpt_playwright.py` を使って描画・操作・スクリーンショット・ブラウザエラーまで確認する。
+- 画面確認は、`docs/メモ/ChatGPT画面確認.md` の手順に従い、`scripts/chatgpt_playwright.py` を使って描画・操作・スクリーンショット・ブラウザエラーまで確認する。
 
 ## 検証
 
@@ -122,7 +125,7 @@ frontend/node_modules/.bin/vite --config frontend/vite.chatgpt.config.ts --host 
   - 画面・機能・演出を足す・変える、アプリとゲームの分担を判断する: `APP.md`
   - ゲームを作る・変える: `GAME.md`
   - 画面を足す・変える・レビューする: `docs/プロダクト/画面/` の該当する画面の文書
-  - プレイ画面・チュートリアルの背景・盤・盤の下の操作を作る・変える・レビューする: `PUZZLE-DESIGN.md`。正確な値は `frontend/styles/puzzle.css`
+  - プレイ画面とチュートリアルの背景・盤・盤の下の操作、プレイ画面の見出しの操作、遊び方の図を作る・変える・レビューする: `PUZZLE-DESIGN.md`。正確な値は `frontend/styles/puzzle.css`
   - UI を作る・変える・レビューする: `DESIGN.md`。正確な値は `frontend/styles/globals.css` の `@theme`
   - 難易度を作る・変える: `docs/パズル/README.md` から難易度文書
   - 決まりを変える・新しく決める前に、関係する過去の意思決定を確かめる: `docs/adr/`（`index.csv` から探す）
