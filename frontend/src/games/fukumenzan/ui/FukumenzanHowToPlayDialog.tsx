@@ -183,7 +183,7 @@ export function FukumenzanHowToPlayDialog({
             carryTwoRuleExample,
           )}
           {renderSingleRule(
-            "足し算が/合わない桁は/答えの下に/赤い線が/出ます。/知らせは/一の位から/すき間なく/埋まっている桁にだけ/出ます。",
+            "足し算が/合わない桁は/数字が/赤くなり/答えの下に/赤い線が/出ます。/知らせは/一の位から/すき間なく/埋まっている桁にだけ/出ます。",
             miscalculationLineRuleExample,
           )}
         </>
