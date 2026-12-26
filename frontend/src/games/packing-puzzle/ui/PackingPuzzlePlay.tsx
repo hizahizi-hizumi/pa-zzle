@@ -6,7 +6,7 @@ import type { PackingPuzzleResult } from "@/games/packing-puzzle/play/use-packin
 import type { PackingPuzzleProblem } from "@/games/packing-puzzle/problem/problem";
 import type { PackingPuzzleState } from "@/games/packing-puzzle/puzzle/board";
 import type { PackingPuzzleCell } from "@/games/packing-puzzle/puzzle/shape";
-import { useLidClosing } from "@/games/packing-puzzle/ui/board/clear/use-lid-closing";
+import { useClearHold } from "@/games/packing-puzzle/ui/board/clear/use-clear-hold";
 import { PackingPuzzleBoard } from "@/games/packing-puzzle/ui/board/PackingPuzzleBoard";
 import { PackingPuzzleGround } from "@/games/packing-puzzle/ui/PackingPuzzleGround";
 import { packingPuzzleGroundDesign } from "@/games/packing-puzzle/ui/packing-puzzle-ground-design";
@@ -56,10 +56,7 @@ export function PackingPuzzlePlay({
   renderSettingsDialog,
 }: PackingPuzzlePlayProps) {
   usePackingPuzzleSoundEffects(operation, progress);
-  const lidClosing = useLidClosing(
-    progress === "clearing",
-    onClearAnimationComplete,
-  );
+  useClearHold(progress === "clearing", onClearAnimationComplete);
 
   return (
     <GamePlayFrame
@@ -97,9 +94,6 @@ export function PackingPuzzlePlay({
           puzzleState={puzzleState}
           operation={operation}
           interactionDisabled={progress !== "playing"}
-          lid={
-            progress === "result" ? "closed" : lidClosing ? "closing" : "open"
-          }
           hintsTurning
           onTapPiece={onTapPiece}
           onDropPiece={onDropPiece}

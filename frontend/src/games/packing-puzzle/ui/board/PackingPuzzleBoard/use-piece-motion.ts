@@ -15,7 +15,7 @@ import {
 
 const LIFT_MS = 110;
 const TURN_MS = 170;
-/** 動いている間、ほかのクッキーと缶の上に描く。 */
+/** 動いている間、ほかのピースと枠の上に描く。 */
 const MOVING_Z_INDEX = 20;
 
 /** 回る動きの `transform` と重ねられるよう、`translate` で揺らす。 */
@@ -35,7 +35,7 @@ const pressInKeyframes: Keyframe[] = [
   { scale: "1" },
 ];
 
-type CookieMotionOptions = {
+type PieceMotionOptions = {
   buttonRef: RefObject<HTMLElement | null>;
   faceRef: RefObject<HTMLElement | null>;
   turnRef: RefObject<HTMLElement | null>;
@@ -49,7 +49,7 @@ type CookieMotionOptions = {
 };
 
 type Shown = Pick<
-  CookieMotionOptions,
+  PieceMotionOptions,
   "placement" | "positionKey" | "carried"
 > & { operationId: number | null };
 
@@ -60,39 +60,10 @@ function readTransform(element: Element): DOMMatrixReadOnly | null {
     : new DOMMatrixReadOnly(transform);
 }
 
-/** ピースごと拡大・縮小しても縁の線の太さが変わって見えないよう、`scale` を打ち消す太さから元の太さへ戻す。 */
-function keepOutlineWidth(
-  face: Element,
-  scale: number,
-  timing: { holdMs: number; duration: number },
-) {
-  const outline = face.querySelector("[data-cookie-outline]");
-  if (typeof outline?.animate !== "function" || scale === 1) {
-    return;
-  }
-  for (const animation of outline.getAnimations()) {
-    animation.cancel();
-  }
-  const width = Number.parseFloat(window.getComputedStyle(outline).strokeWidth);
-  const start = `${width / scale}px`;
-  outline.animate(
-    [
-      { strokeWidth: start },
-      {
-        strokeWidth: start,
-        offset: timing.holdMs / timing.duration,
-        easing: MOTION_EASING.standard,
-      },
-      { strokeWidth: `${width}px` },
-    ],
-    { duration: timing.duration },
-  );
-}
-
 /**
  * 替わる前に見えていた所から、新しい所へ動かす。ボタンそのものは初めから新しい所に置くので、動いている間も次の操作を受ける。
  */
-export function useCookieMotion({
+export function usePieceMotion({
   buttonRef,
   faceRef,
   turnRef,
@@ -101,7 +72,7 @@ export function useCookieMotion({
   carried,
   operation,
   placeDurationMs,
-}: CookieMotionOptions): void {
+}: PieceMotionOptions): void {
   const operationId = operation?.id ?? null;
   const shownRef = useRef<Shown>({
     placement,
@@ -181,7 +152,6 @@ export function useCookieMotion({
       ],
       { duration },
     );
-    keepOutlineWidth(face, from.scale, { holdMs, duration });
     if (rejected) {
       playRejectionShake(turn, rejectionShakeKeyframes, {
         durationMs: REJECTION_SHAKE_MS,

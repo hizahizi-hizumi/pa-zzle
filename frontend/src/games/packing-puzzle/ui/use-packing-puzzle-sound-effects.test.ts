@@ -1,10 +1,7 @@
 import { renderHook } from "@testing-library/react";
 
 import type { PackingPuzzleOperation } from "@/games/packing-puzzle/play/operation";
-import {
-  FILLED_TIN_HOLD_MS,
-  LID_SEATED_OFFSET_MS,
-} from "@/games/packing-puzzle/ui/board/clear/clear-timing";
+import { CLEAR_CHIME_OFFSET_MS } from "@/games/packing-puzzle/ui/board/clear/clear-timing";
 import { usePackingPuzzleSoundEffects } from "@/games/packing-puzzle/ui/use-packing-puzzle-sound-effects";
 import type { GameProgress } from "@/games/play";
 import { playSound, type SoundEffect } from "@/lib/audio/sound-effects";
@@ -102,16 +99,13 @@ describe("usePackingPuzzleSoundEffects", () => {
       expect(listPlayedSounds()).toHaveLength(1);
     });
 
-    test("クリアで、蓋が閉まりきるのに合わせて蓋の音と余韻を鳴らすこと", () => {
+    test("クリアで、ピースのふくらむ動きが収まってから余韻を鳴らすこと", () => {
       rerender({ operation: null, progress: "clearing" });
 
       expect(listPlayedSounds()).toEqual([
-        { name: "cleared-lid", delayMs: LID_SEATED_OFFSET_MS, varied: false },
         {
           name: "cleared-chime",
-          delayMs: expect.toSatisfy(
-            (delayMs: number) => delayMs > LID_SEATED_OFFSET_MS,
-          ),
+          delayMs: CLEAR_CHIME_OFFSET_MS,
           varied: false,
         },
       ]);
@@ -129,11 +123,15 @@ describe("usePackingPuzzleSoundEffects", () => {
       expect(listPlayedSounds()).toEqual([]);
     });
 
-    test("クリアで、閉まった蓋に替わるのに合わせて余韻だけを鳴らすこと", () => {
+    test("クリアで、同じ間を置いて余韻を鳴らすこと", () => {
       rerender({ operation: null, progress: "clearing" });
 
       expect(listPlayedSounds()).toEqual([
-        { name: "cleared-chime", delayMs: FILLED_TIN_HOLD_MS, varied: false },
+        {
+          name: "cleared-chime",
+          delayMs: CLEAR_CHIME_OFFSET_MS,
+          varied: false,
+        },
       ]);
     });
   });
