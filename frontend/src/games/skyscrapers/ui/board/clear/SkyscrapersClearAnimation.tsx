@@ -19,7 +19,7 @@ export function getClearFloorOffsetMs(floor: number): number {
   return FIRST_FLOOR_OFFSET_MS + floor * FLOOR_INTERVAL_MS;
 }
 
-/** 演出の始まりから、街の全部がともるまで。 */
+/** 演出の始まりから、街の全部が明るくなるまで。 */
 export function getClearFinishOffsetMs(floorCount: number): number {
   return getClearFloorOffsetMs(floorCount - 1) + FLOOR_DURATION_MS;
 }
@@ -50,7 +50,7 @@ function animateRoofs(container: HTMLElement, floorCount: number): Animation[] {
     (element) =>
       element.animate?.(appearKeyframes, {
         duration: ROOF_DURATION_MS,
-        // 仕上げの和音と同じ瞬間に、街じゅうの屋上をともす。
+        // 仕上げの和音と同じ瞬間に、街じゅうの屋上を明るくする。
         delay: getClearFinishOffsetMs(floorCount),
         easing: MOTION_EASING.celebrate,
         fill: "backwards",
@@ -58,7 +58,7 @@ function animateRoofs(container: HTMLElement, floorCount: number): Animation[] {
   );
 }
 
-/** 街じゅうの明かりを下の階から順にともし、最後に屋上をともす。 */
+/** 街じゅうのビルの窓に下の階から順に明かりをともし、最後に屋上を明るくする。 */
 export function SkyscrapersClearAnimation({
   active,
   floorCount,
@@ -67,7 +67,7 @@ export function SkyscrapersClearAnimation({
 }: SkyscrapersClearAnimationProps) {
   const containerRef = useRef<HTMLDivElement>(null);
 
-  // 明かりのともった姿を一瞬見せてから始まりの姿へ戻らないよう、描く前に動きを当てる。
+  // 明るくなった姿を一瞬見せてから始まりの姿へ戻らないよう、描く前に動きを当てる。
   useLayoutEffect(() => {
     if (!active) {
       return;

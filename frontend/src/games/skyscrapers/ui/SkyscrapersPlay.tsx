@@ -164,7 +164,7 @@ export function SkyscrapersPlay({
         </main>
         {/* 下の外の数字を押そうとして、高さを押してしまわないよう離す。 */}
         <div className="min-h-3.5 shrink-9999 basis-8 max-sm:basis-3.5 lg:landscape:hidden" />
-        <footer className="mx-auto flex w-full max-w-164 shrink-0 flex-col gap-play-groups px-3 lg:landscape:mx-0 lg:landscape:w-44 lg:landscape:px-0">
+        <footer className="mx-auto flex w-full max-w-164 shrink-0 flex-col gap-play-groups px-7 lg:landscape:mx-0 lg:landscape:w-44 lg:landscape:px-0">
           <SkyscrapersHeightPad
             size={city.size}
             selectedLot={

@@ -17,7 +17,7 @@ export function LotMemo({ size, memo }: LotMemoProps) {
         y={baseline}
         fontSize={fontSize}
         textAnchor="middle"
-        className="fill-(--city-memo) font-sans font-bold"
+        className="fill-(--city-memo) font-sans font-medium"
       >
         {height}
       </text>
