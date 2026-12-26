@@ -11,7 +11,9 @@ import type {
   ParkingJamBoard,
   ParkingJamDirection,
 } from "@/games/parking-jam/puzzle/board";
+import { PARKING_JAM_DIRECTION_MARK_RADIUS } from "@/games/parking-jam/ui/board/ParkingJamDirectionMark";
 import {
+  PARKING_JAM_FIGURE_PIXEL_LENGTH,
   type ParkingJamViewBox,
   parkingJamBoardGeometry,
 } from "@/games/parking-jam/ui/board/parking-jam-board-geometry";
@@ -37,10 +39,7 @@ const swipeArrows = {
   left: ArrowLeft,
 } as const satisfies Record<ParkingJamDirection, LucideIcon>;
 
-/** 本番の矢印の丸の半径。手がかりは、この丸を押す物として囲む。 */
-const DIRECTION_CONTROL_RADIUS = 21;
-
-/** 盤面は暗い舗装なので、テーマによらず暗い地の色の手がかりを使う。矢印の向きを指で隠さない。 */
+/** 図の地はテーマによらず明るいので、いつも明るい地の色の手がかりを使う。矢印の向きを指で隠さない。 */
 export function BoardHint({ board, viewBox, hint, gesture }: BoardHintProps) {
   const vehicle = board.vehicles.find(({ id }) => id === hint.vehicleId);
   const control = vehicle && getDirectionControl(vehicle, hint.direction);
@@ -57,14 +56,14 @@ export function BoardHint({ board, viewBox, hint, gesture }: BoardHintProps) {
         style={placeRect(
           viewBox,
           { x: control.cx, y: control.cy, width: 0, height: 0 },
-          DIRECTION_CONTROL_RADIUS,
+          PARKING_JAM_DIRECTION_MARK_RADIUS,
         )}
       >
         <HowToPlayPressHint
           frame="outside"
           outline="round"
           pointer="outside-corner"
-          ground="dark"
+          ground="light"
         />
       </span>
     );
@@ -80,7 +79,10 @@ export function BoardHint({ board, viewBox, hint, gesture }: BoardHintProps) {
         className="absolute"
         style={placeRect(
           viewBox,
-          parkingJamBoardGeometry.getVehicleBody(vehicle),
+          parkingJamBoardGeometry.getVehicleBody(
+            vehicle,
+            PARKING_JAM_FIGURE_PIXEL_LENGTH,
+          ),
           0,
         )}
       >
@@ -88,16 +90,20 @@ export function BoardHint({ board, viewBox, hint, gesture }: BoardHintProps) {
           frame="outside"
           outline="rounded"
           pointer="fingertip-on-center"
-          ground="dark"
+          ground="light"
         />
       </span>
       {gesture === "swipe" ? (
         <span
           aria-hidden="true"
-          className="absolute flex size-[max(16px,calc(var(--parking-jam-figure-cell)*0.32))] -translate-1/2 text-white drop-shadow-[0_1px_1px_rgb(0_0_0/0.6)]"
+          className="absolute flex size-[max(16px,calc(var(--parking-jam-figure-cell)*0.32))] -translate-1/2 text-black/80"
           style={placeAt(viewBox, control.cx, control.cy)}
         >
-          <SwipeArrow className="size-full" strokeWidth={3} />
+          <SwipeArrow
+            className="absolute inset-0 size-full text-white"
+            strokeWidth={7}
+          />
+          <SwipeArrow className="relative size-full" strokeWidth={3} />
         </span>
       ) : null}
     </>

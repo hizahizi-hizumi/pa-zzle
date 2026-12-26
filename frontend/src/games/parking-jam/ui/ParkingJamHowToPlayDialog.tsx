@@ -166,17 +166,17 @@ export function ParkingJamHowToPlayDialog({
       open={open}
       game={game}
       groundDesign={parkingJamGroundDesign}
-      description="駐車場の車を/すべて/道路へ出す/パズルです。"
+      description="駐車場の車を/すべて/外へ出す/パズルです。"
       goal={<GoalPlayback />}
       onClose={onClose}
       onOpenTutorial={onOpenTutorial}
       rules={
         <>
           {renderRule(
-            "車を/前か後ろへ/まっすぐ進めて/道路へ出します。",
+            "車を/前か後ろへ/まっすぐ進めて/出口から/出します。",
             straightRuleExample,
           )}
-          {renderRule("進む先に/道路がないと/出られません。", roadRuleExample)}
+          {renderRule("進む先に/出口がないと/出られません。", roadRuleExample)}
           {renderRule("植え込みがあると/通れません。", planterRuleExample)}
           {renderRule(
             "ほかの車があると/通れません。/じゃまな車から/出します。",

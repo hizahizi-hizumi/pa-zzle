@@ -191,15 +191,15 @@ describe("TouchableExample", () => {
     test("右へスワイプすると、本番と同じく車を当てて揺らし当たる音を鳴らし、試した向きと出られないわけを添えて手がかりを消し、元に戻すを出さないこと", () => {
       swipe(getCar(roadCar), 60, 0);
 
-      const shaken = getCar(roadCar).classList.contains(
-        "parking-jam-car--blocked-right",
+      const shaken = getCar(roadCar).querySelector(
+        ".parking-jam-car--blocked-right",
       );
       const sounds = listSoundNames();
-      const figure = queryFigure("右へ出られない・進む先に道路がない");
+      const figure = queryFigure("右へ出られない・進む先に出口がない");
       const hint = readHint();
       const resetVisible = isResetVisible();
 
-      expect(shaken).toBe(true);
+      expect(shaken).not.toBeNull();
       expect(sounds).toEqual(["blocked"]);
       expect(figure).not.toBeNull();
       expect(hint).toBeNull();
@@ -276,7 +276,7 @@ describe("TouchableExample", () => {
     test("2マスの車を左へ出すと、例が教えるルールと別の、道路が無いことを添えること", () => {
       swipe(getCar(smallCar), -60, 0);
 
-      const figure = queryFigure("左へ出られない・進む先に道路がない");
+      const figure = queryFigure("左へ出られない・進む先に出口がない");
 
       expect(figure).not.toBeNull();
     });
@@ -423,7 +423,7 @@ describe("TouchableExample", () => {
       swipe(getCar(roadCar), 60, 0);
 
       const sounds = readSounds();
-      const figure = queryFigure("右へ出られない・進む先に道路がない");
+      const figure = queryFigure("右へ出られない・進む先に出口がない");
 
       expect(sounds).toEqual([{ sound: "blocked", delayMs: 0 }]);
       expect(figure).not.toBeNull();

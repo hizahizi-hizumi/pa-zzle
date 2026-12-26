@@ -96,22 +96,22 @@ const longIdleMs = 10000;
 const introEnoughMs = 8000;
 
 const firstHeadline = "車を出したい向きへ スワイプします";
-const roadHeadline = "道路につながる向きへ出します";
+const roadHeadline = "出口のある向きへ出します";
 const planterHeadline = "植え込みにはぶつかります 植え込みのない向きへ出します";
 const carHeadline =
   "植え込みだけでなくほかの車にもぶつかります ぶつかる車を先に出します";
 const freePlayHeadline = "残りの車も出してみましょう";
-const noRoadHeadline = "この先は道路につながっていません";
+const noRoadHeadline = "この先に出口はありません";
 const oppositeDetail = "反対の向きへ出します";
 const clearTheWayText = "左の車を先に出します";
 const hintHeadline = "この車を先に出します";
 const missNotice = "これからは出られない向きへ 動かすとミスになります";
 const freePlayDetail = "本番は出られない向きへ 動かすとミスになります";
 const goalCaption = "駐車場を空にすると完成です";
-const purposeText = "駐車場の車を すべて道路へ出すパズルです";
+const purposeText = "駐車場の車を すべて外へ出すパズルです";
 const recapLabels = [
   "車は前か後ろへ出します",
-  "道路につながる向きへ出します",
+  "出口のある向きへ出します",
   "植え込みのない向きへ出します",
   "ぶつかる車を先に出します",
 ];
@@ -144,9 +144,9 @@ function queryStartButton(): HTMLElement | null {
 }
 
 function queryVehicle(vehicleId: VehicleId): HTMLElement | null {
-  return within(screen.getByRole("main")).queryByRole("button", {
-    name: vehicleLabels[vehicleId],
-  });
+  return within(screen.getByRole("main")).queryByLabelText(
+    vehicleLabels[vehicleId],
+  );
 }
 
 function moveVehicle([vehicleId, key]: VehicleMove): void {
@@ -446,9 +446,9 @@ describe("ParkingJamTutorial", () => {
       const detail = screen.queryByText(oppositeDetail);
       const cued = getCuedVehicles();
 
-      expect(vehicle?.getAttribute("class")).toContain(
-        "parking-jam-car--blocked-left",
-      );
+      expect(
+        vehicle?.querySelector(".parking-jam-car--blocked-left"),
+      ).not.toBeNull();
       expect(headline).not.toBeNull();
       expect(detail).not.toBeNull();
       expect(cued).toEqual(["b"]);
@@ -531,18 +531,20 @@ describe("ParkingJamTutorial", () => {
         moveVehicle(stepMoves[3]);
       });
 
-      test("出ていく間は、塞がれていた車を動かしても受け付けず、手順の一言と覆いのままにすること", () => {
+      test("出ていく間は、塞がれていた車を動かしても受け付けず、手順の一言のまま覆いを外すこと", () => {
         moveVehicle(["e", "ArrowLeft"]);
 
         const vehicle = queryVehicle("e");
         const headline = screen.queryByText(carHeadline);
         const scrim = getScrim();
+        const spotlit = getSpotlitTargets();
 
         expect(vehicle?.getAttribute("class")).not.toContain(
           "parking-jam-car--exit",
         );
         expect(headline).not.toBeNull();
-        expect(scrim).not.toBeNull();
+        expect(scrim).toBeNull();
+        expect(spotlit).toEqual([]);
       });
     });
   });
@@ -592,9 +594,9 @@ describe("ParkingJamTutorial", () => {
       const detail = screen.queryByText(clearTheWayText);
       const spotlit = getSpotlitTargets();
 
-      expect(vehicle?.getAttribute("class")).toContain(
-        "parking-jam-car--blocked-left",
-      );
+      expect(
+        vehicle?.querySelector(".parking-jam-car--blocked-left"),
+      ).not.toBeNull();
       expect(headline).not.toBeNull();
       expect(detail).not.toBeNull();
       expect(spotlit).toEqual(["vehicle-h", "vehicle-g"]);

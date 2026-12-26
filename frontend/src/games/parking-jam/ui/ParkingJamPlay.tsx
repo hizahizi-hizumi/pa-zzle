@@ -105,7 +105,7 @@ export function ParkingJamPlay({
         />
       )}
     >
-      <main className="flex min-h-0 flex-1 items-center justify-center overflow-hidden px-3 py-2 sm:px-6">
+      <main className="flex min-h-0 flex-1 items-center justify-center overflow-hidden px-3.75 py-2 sm:px-6">
         <ParkingJamBoard
           board={board}
           state={state}
@@ -118,8 +118,8 @@ export function ParkingJamPlay({
           onClearAnimationComplete={onClearAnimationComplete}
         />
       </main>
-      <footer className="grid h-28 shrink-0 items-end px-4 pb-2">
-        <div className="flex h-14 items-center justify-center">
+      <footer className="h-[97px] shrink-0 px-4">
+        <div className="flex h-23 items-center justify-center">
           <UndoButton disabled={!canUndo} onUndo={onUndo} />
         </div>
       </footer>

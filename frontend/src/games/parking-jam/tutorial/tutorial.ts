@@ -110,7 +110,7 @@ const steps: readonly ParkingJamTutorialStep[] = [
     ruledOutMove: null,
   },
   {
-    message: { headline: "道路につながる向きへ出します", detail: null },
+    message: { headline: "出口のある向きへ出します", detail: null },
     introducedRuleId: "road",
     vehicleId: "b",
     exitDirection: "right",
@@ -293,7 +293,7 @@ function describeFix(fix: ParkingJamTutorialFix | null): string | null {
 }
 
 const violationHeadlines = {
-  road: "この先は道路につながっていません",
+  road: "この先に出口はありません",
   planter: "植え込みにぶつかりました",
   car: "ほかの車にぶつかりました",
 } as const satisfies Record<ParkingJamTutorialBlocker, string>;
@@ -427,12 +427,12 @@ export const parkingJamTutorial: Tutorial<
   ParkingJamTutorialAction
 > = {
   intro: {
-    purpose: "駐車場の車を\nすべて道路へ出すパズルです",
+    purpose: "駐車場の車を\nすべて外へ出すパズルです",
     goalCaption: "駐車場を空にすると完成です",
   },
   rules: [
     { id: "straight", label: "車は前か後ろへ出します" },
-    { id: "road", label: "道路につながる向きへ出します" },
+    { id: "road", label: "出口のある向きへ出します" },
     { id: "planter", label: "植え込みのない向きへ出します" },
     { id: "car", label: "ぶつかる車を先に出します" },
   ],

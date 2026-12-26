@@ -3,6 +3,7 @@ import {
   type KeyboardEvent,
   type PointerEvent,
   useEffect,
+  useId,
   useRef,
 } from "react";
 import { PARKING_JAM_DISPLAY_NAME } from "@/games/parking-jam/display-name";
@@ -16,7 +17,8 @@ import type {
   ParkingJamVehicle,
   ParkingJamVehicleId,
 } from "@/games/parking-jam/puzzle/board";
-import { ParkingJamBoardDefs } from "@/games/parking-jam/ui/board/ParkingJamBoardDefs";
+import { ParkingJamBlockerMark } from "@/games/parking-jam/ui/board/ParkingJamBoard/ParkingJamBlockerMark";
+import { ParkingJamExitMask } from "@/games/parking-jam/ui/board/ParkingJamBoard/ParkingJamExitMask";
 import { ParkingJamCar } from "@/games/parking-jam/ui/board/ParkingJamCar";
 import {
   getParkingJamDirectionControls,
@@ -27,7 +29,7 @@ import {
   type ParkingJamBoardFrame,
   parkingJamBoardGeometry,
 } from "@/games/parking-jam/ui/board/parking-jam-board-geometry";
-import { useParkingJamBoardPaint } from "@/games/parking-jam/ui/board/parking-jam-board-paint";
+import { useEarlierExits } from "@/games/parking-jam/ui/board/use-earlier-exits";
 import { useVehicleTouchLock } from "@/games/parking-jam/ui/board/use-vehicle-touch-lock";
 import { playAnimations } from "@/lib/motion";
 
@@ -126,10 +128,29 @@ export function ParkingJamBoard({
   } | null>(null);
   const remaining = new Set(state.remainingVehicleIds);
   const viewBox = parkingJamBoardGeometry.getViewBox(board, frame);
-  const paint = useParkingJamBoardPaint();
+  const pixelLength = parkingJamBoardGeometry.getPixelLength(board, frame);
   const selectedVehicle = board.vehicles.find(
     (vehicle) => vehicle.id === selectedVehicleId && remaining.has(vehicle.id),
   );
+  const exitMaskId = `parking-jam-exit-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
+  const exitMask = `url(#${exitMaskId})`;
+  const { earlierExits, forgetExit } = useEarlierExits(operation);
+  const exits = [
+    ...[...earlierExits, operation].flatMap((exit) =>
+      exit?.type === "exited"
+        ? [{ ...exit, operationId: exit.id, delayMs: 0 }]
+        : [],
+    ),
+    ...departures.map((departure) => ({
+      ...departure,
+      operationId: undefined,
+    })),
+  ].flatMap(({ vehicleId, ...exit }) => {
+    const vehicle = board.vehicles.find(({ id }) => id === vehicleId);
+    return vehicle && !remaining.has(vehicleId)
+      ? [{ ...exit, vehicle, key: `${vehicleId}-${exit.operationId}` }]
+      : [];
+  });
   const exitingCarRef = useRef<SVGGElement>(null);
   const boardRef = useRef<SVGSVGElement>(null);
   useVehicleTouchLock(boardRef, touchLock === "vehicles");
@@ -204,93 +225,117 @@ export function ParkingJamBoard({
       viewBox={`${viewBox.x} ${viewBox.y} ${viewBox.width} ${viewBox.height}`}
       className={`parking-jam-board${frame === "figure" ? " parking-jam-board--figure" : ""}${touchLock === "vehicles" ? " parking-jam-board--vehicle-touch-lock" : ""}`}
     >
-      <ParkingJamBoardDefs board={board} paint={paint} />
-      <ParkingJamLot board={board} paint={paint} />
-      <g clipPath={paint.vehicleSpaceClipPath}>
-        {board.vehicles.map((vehicle) => {
-          const isRemaining = remaining.has(vehicle.id);
-          const targeted = operation?.vehicleId === vehicle.id;
-          const exiting = targeted && operation?.type === "exited";
-          const departure = isRemaining
-            ? undefined
-            : departures.find(({ vehicleId }) => vehicleId === vehicle.id);
-          if (!isRemaining && !exiting && !departure) return null;
-          const selected = selectedVehicleId === vehicle.id;
-          const exitDirection = exiting
-            ? operation?.direction
-            : departure?.direction;
-          const feedbackClass = exitDirection
-            ? ` parking-jam-car--exit-${exitDirection}`
-            : targeted && operation
-              ? ` parking-jam-car--blocked-${operation.direction}`
-              : "";
-          const exitTranslation = exitDirection
-            ? parkingJamBoardGeometry.getVehicleExitTranslation(
-                board,
-                vehicle,
-                exitDirection,
-              )
+      <ParkingJamExitMask id={exitMaskId} board={board} frame={frame} />
+      <ParkingJamLot board={board} frame={frame} />
+      {board.vehicles.map((vehicle) => {
+        if (!remaining.has(vehicle.id)) return null;
+        const selected = selectedVehicleId === vehicle.id;
+        const blocked =
+          operation?.type === "blocked" && operation.vehicleId === vehicle.id
+            ? operation
             : null;
-          const exitStyle = exitTranslation
-            ? ({
-                "--parking-jam-exit-x": `${exitTranslation.x}px`,
-                "--parking-jam-exit-y": `${exitTranslation.y}px`,
-                ...(departure && {
-                  animationDelay: `${departure.delayMs}ms`,
-                  animationFillMode: "both",
-                }),
-              } as CSSProperties)
-            : undefined;
-          return (
+        return (
+          <g
+            key={vehicle.id}
+            role="button"
+            tabIndex={interactionDisabled ? -1 : 0}
+            aria-label={getVehicleLabel(vehicle)}
+            aria-pressed={selected}
+            className={`parking-jam-car${selected ? " parking-jam-car--selected" : ""}`}
+            onPointerDown={(event) => handlePointerDown(event, vehicle)}
+            onPointerUp={(event) => handlePointerUp(event, vehicle)}
+            onKeyDown={(event) => handleKeyDown(event, vehicle)}
+          >
             <g
-              key={targeted ? `${vehicle.id}-${operation?.id}` : vehicle.id}
-              ref={exiting ? exitingCarRef : undefined}
-              role="button"
-              tabIndex={interactionDisabled || !isRemaining ? -1 : 0}
-              aria-label={getVehicleLabel(vehicle)}
-              aria-pressed={selected}
-              className={`parking-jam-car${selected ? " parking-jam-car--selected" : ""}${feedbackClass}`}
-              style={exitStyle}
-              onPointerDown={(event) => handlePointerDown(event, vehicle)}
-              onPointerUp={(event) => handlePointerUp(event, vehicle)}
-              onKeyDown={(event) => handleKeyDown(event, vehicle)}
+              // 続けて当たるたびに揺らし直す。車のボタンを作り直すとキーボードの選択が外れるので、中身だけを作り直す。
+              key={blocked?.id}
+              className={
+                blocked
+                  ? `parking-jam-car--blocked-${blocked.direction}`
+                  : undefined
+              }
             >
               {touchLock === "vehicles" ? (
                 <rect
-                  {...parkingJamBoardGeometry.getVehicleBody(vehicle)}
+                  {...parkingJamBoardGeometry.getVehicleBody(
+                    vehicle,
+                    pixelLength,
+                  )}
                   className="parking-jam-car__touch-area"
                 />
               ) : null}
-              <ParkingJamCar vehicle={vehicle} glassFill={paint.glassFill} />
+              <ParkingJamCar vehicle={vehicle} pixelLength={pixelLength} />
+            </g>
+          </g>
+        );
+      })}
+      <g mask={exitMask}>
+        {exits.map(({ key, vehicle, direction, delayMs, operationId }) => {
+          const translation = parkingJamBoardGeometry.getVehicleExitTranslation(
+            board,
+            vehicle,
+            direction,
+            pixelLength,
+          );
+          return (
+            <g
+              key={key}
+              ref={operationId === operation?.id ? exitingCarRef : undefined}
+              role="img"
+              aria-label={getVehicleLabel(vehicle)}
+              className={`parking-jam-car parking-jam-car--exit-${direction}`}
+              style={
+                {
+                  "--parking-jam-exit-x": `${translation.x}px`,
+                  "--parking-jam-exit-y": `${translation.y}px`,
+                  animationDelay: `${delayMs}ms`,
+                } as CSSProperties
+              }
+              onAnimationEnd={() => {
+                if (operationId !== undefined) forgetExit(operationId);
+              }}
+            >
+              <ParkingJamCar vehicle={vehicle} pixelLength={pixelLength} />
             </g>
           );
         })}
       </g>
+      {operation?.type === "blocked" ? (
+        <ParkingJamBlockerMark
+          key={operation.id}
+          board={board}
+          state={state}
+          frame={frame}
+          move={operation}
+        />
+      ) : null}
       {selectedVehicle && !interactionDisabled
-        ? getParkingJamDirectionControls(selectedVehicle).map((control) => (
-            <g
-              key={`direction-${selectedVehicle.id}-${control.direction}`}
-              role="button"
-              tabIndex={0}
-              aria-label={`${getDirectionLabel(control.direction)}へ出庫`}
-              className="parking-jam-direction-control"
-              onClick={() => onMove(selectedVehicle.id, control.direction)}
-              onKeyDown={(event) => {
-                if (event.key === "Enter" || event.key === " ") {
-                  event.preventDefault();
-                  onMove(selectedVehicle.id, control.direction);
-                }
-              }}
-            >
-              <circle
-                cx={control.cx}
-                cy={control.cy}
-                r="30"
-                className="parking-jam-direction-control__hit"
-              />
-              <ParkingJamDirectionMark control={control} />
-            </g>
-          ))
+        ? getParkingJamDirectionControls(selectedVehicle, pixelLength).map(
+            (control) => (
+              <g
+                key={`direction-${selectedVehicle.id}-${control.direction}`}
+                role="button"
+                tabIndex={0}
+                aria-label={`${getDirectionLabel(control.direction)}へ出庫`}
+                className="parking-jam-direction-control"
+                onClick={() => onMove(selectedVehicle.id, control.direction)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    onMove(selectedVehicle.id, control.direction);
+                  }
+                }}
+              >
+                <circle
+                  cx={control.cx}
+                  cy={control.cy}
+                  r="30"
+                  className="parking-jam-direction-control__hit"
+                />
+                <ParkingJamDirectionMark control={control} />
+              </g>
+            ),
+          )
         : null}
     </svg>
   );

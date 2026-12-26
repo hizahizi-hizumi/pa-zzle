@@ -35,7 +35,7 @@ function getAttemptLabels(
 
 /** チュートリアルと同じ言い方で、盤面下に収まる短さにする。 */
 const blockerNames = {
-  wall: "進む先に道路がない",
+  wall: "進む先に出口がない",
   "fixed-area": "植え込みがある",
   vehicle: "ほかの車がある",
 } as const satisfies Record<ParkingJamHowToPlayBlocker, string>;

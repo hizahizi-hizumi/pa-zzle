@@ -26,10 +26,6 @@ function renderAt(path: string): void {
   );
 }
 
-function countRenderedCars(): number {
-  return document.querySelectorAll(".parking-jam-car__body").length;
-}
-
 describe("ParkingJamPlayView", () => {
   describe("定義済みのレベルの場合", () => {
     beforeEach(() => {
@@ -38,9 +34,10 @@ describe("ParkingJamPlayView", () => {
 
     test("プレイ画面を表示すること", () => {
       const message = screen.queryByText("この問題は現在遊べません");
+      const cars = screen.queryAllByRole("button", { name: /向きの車/ });
 
       expect(message).toBeNull();
-      expect(countRenderedCars()).toBeGreaterThan(0);
+      expect(cars.length).toBeGreaterThan(0);
     });
   });
 

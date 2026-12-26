@@ -1,3 +1,4 @@
+import { getPlaySceneAttributes } from "@/components/play-scene";
 import type { ParkingJamOperation } from "@/games/parking-jam/play/use-parking-jam-play";
 import type {
   ParkingJamBoard as ParkingJamBoardDefinition,
@@ -15,6 +16,7 @@ import type { ParkingJamHowToPlayGesture } from "@/games/parking-jam/ui/ParkingJ
 import { getParkingJamFigureBoxStyle } from "@/games/parking-jam/ui/ParkingJamHowToPlayDialog/figure-size";
 import { BoardHint } from "@/games/parking-jam/ui/ParkingJamHowToPlayDialog/HowToPlayBoard/BoardHint";
 import { MoveMark } from "@/games/parking-jam/ui/ParkingJamHowToPlayDialog/HowToPlayBoard/MoveMark";
+import { parkingJamGroundDesign } from "@/games/parking-jam/ui/parking-jam-ground-design";
 
 type HowToPlayBoardProps = {
   board: ParkingJamBoardDefinition;
@@ -49,11 +51,13 @@ export function HowToPlayBoard({
   onClearAnimationComplete = ignoreBoardOperation,
 }: HowToPlayBoardProps) {
   const viewBox = parkingJamBoardGeometry.getViewBox(board, "figure");
+  const playScene = getPlaySceneAttributes(parkingJamGroundDesign);
   const interactive = onSelectVehicle !== undefined && onMove !== undefined;
   return (
     <div
+      {...playScene}
       className="relative shrink-0"
-      style={getParkingJamFigureBoxStyle(board)}
+      style={{ ...playScene.style, ...getParkingJamFigureBoxStyle(board) }}
     >
       <ParkingJamBoard
         board={board}

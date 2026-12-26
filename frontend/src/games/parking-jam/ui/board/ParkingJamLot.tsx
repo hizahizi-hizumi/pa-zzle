@@ -1,110 +1,62 @@
 import type { ParkingJamBoard } from "@/games/parking-jam/puzzle/board";
 import {
-  PARKING_JAM_CELL,
+  type ParkingJamBoardFrame,
   parkingJamBoardGeometry,
 } from "@/games/parking-jam/ui/board/parking-jam-board-geometry";
-import type { ParkingJamBoardPaint } from "@/games/parking-jam/ui/board/parking-jam-board-paint";
+import { parkingJamToneClassNames } from "@/games/parking-jam/ui/board/parking-jam-tone";
 
 type ParkingJamLotProps = {
   board: ParkingJamBoard;
-  paint: ParkingJamBoardPaint;
+  frame: ParkingJamBoardFrame;
 };
 
-export function ParkingJamLot({ board, paint }: ParkingJamLotProps) {
-  const width = board.width * PARKING_JAM_CELL;
-  const height = board.height * PARKING_JAM_CELL;
-  const boundaryCurbs = parkingJamBoardGeometry.getBoundaryCurbLines(board);
-  const parkingBayLines = parkingJamBoardGeometry.getParkingBayLines(board);
+const ISLAND_CURB_WIDTH_PX = 6;
+const ISLAND_GREEN_CORNER_RADIUS_PX = 1.5;
+
+export function ParkingJamLot({ board, frame }: ParkingJamLotProps) {
+  const pixelLength = parkingJamBoardGeometry.getPixelLength(board, frame);
+  const curbs = [
+    ...parkingJamBoardGeometry.getBoundaryCurbs(board, frame),
+    ...board.roadOpenings.flatMap((opening) =>
+      parkingJamBoardGeometry.getOpeningCurbs(opening, board, frame),
+    ),
+  ];
 
   return (
-    <>
-      <rect
-        width={width}
-        height={height}
-        fill={paint.lotFill}
-        className="parking-jam-board__lot"
+    <g className="pointer-events-none">
+      <path
+        d={parkingJamBoardGeometry.getLotMarksPath(board, frame)}
+        strokeWidth={pixelLength}
+        className={parkingJamToneClassNames.lotMark}
       />
-      <rect width={width} height={height} fill={paint.asphaltFill} />
-      {board.roadOpenings.map((opening) => {
-        const geometry = parkingJamBoardGeometry.getAccessRoadGeometry(
-          opening,
-          board,
-        );
+      {curbs.map((curb) => (
+        <rect
+          key={[curb.x, curb.y, curb.width, curb.height].join()}
+          {...curb}
+          className={parkingJamToneClassNames.curb}
+        />
+      ))}
+      {board.fixedAreas.map((area) => {
+        const island = parkingJamBoardGeometry.getIslandRect(area, pixelLength);
+        const curbWidth = ISLAND_CURB_WIDTH_PX * pixelLength;
         return (
-          <g key={`${opening.side}-${opening.startOffset}-${opening.length}`}>
+          <g key={`${area.row}-${area.column}-${area.width}-${area.height}`}>
             <rect
-              {...geometry}
-              fill={paint.lotFill}
-              className="parking-jam-board__access-road"
+              {...island}
+              rx={parkingJamBoardGeometry.getIslandCornerRadius(pixelLength)}
+              className={parkingJamToneClassNames.curb}
             />
-            <rect {...geometry} fill={paint.asphaltFill} />
-            <line
-              {...parkingJamBoardGeometry.getAccessRoadCenterLine(
-                opening,
-                board,
-              )}
-              className="parking-jam-board__road-marking"
+            <rect
+              x={island.x + curbWidth}
+              y={island.y + curbWidth}
+              width={island.width - curbWidth * 2}
+              height={island.height - curbWidth * 2}
+              rx={ISLAND_GREEN_CORNER_RADIUS_PX * pixelLength}
+              className={parkingJamToneClassNames.islandGreen}
             />
-            {parkingJamBoardGeometry
-              .getAccessRoadCurbLines(opening, board)
-              .map((line) => (
-                <line
-                  key={`${opening.side}-${opening.startOffset}-curb-${line.x1}-${line.y1}-${line.x2}-${line.y2}`}
-                  {...line}
-                  className="parking-jam-board__curb"
-                />
-              ))}
           </g>
         );
       })}
-      {parkingBayLines.map((line) => (
-        <line
-          key={`parking-bay-${line.x1}-${line.y1}-${line.x2}-${line.y2}`}
-          {...line}
-          className="parking-jam-board__parking-bay"
-        />
-      ))}
-      {boundaryCurbs.map((line) => (
-        <line
-          key={`boundary-curb-${line.x1}-${line.y1}-${line.x2}-${line.y2}`}
-          {...line}
-          className="parking-jam-board__curb"
-        />
-      ))}
-      {board.fixedAreas.map((area) => (
-        <rect
-          key={`${area.row}-${area.column}-${area.width}-${area.height}`}
-          x={area.column * PARKING_JAM_CELL + 10}
-          y={area.row * PARKING_JAM_CELL + 10}
-          width={area.width * PARKING_JAM_CELL - 20}
-          height={area.height * PARKING_JAM_CELL - 20}
-          rx="8"
-          className="parking-jam-board__island"
-        />
-      ))}
-
-      {board.fixedAreas.map((area) => (
-        <g
-          key={`island-${area.row}-${area.column}-${area.width}-${area.height}`}
-        >
-          <rect
-            x={area.column * PARKING_JAM_CELL + 25}
-            y={area.row * PARKING_JAM_CELL + 25}
-            width={area.width * PARKING_JAM_CELL - 50}
-            height={area.height * PARKING_JAM_CELL - 50}
-            rx="4"
-            className="parking-jam-board__island-soil"
-          />
-          <rect
-            x={area.column * PARKING_JAM_CELL + 34}
-            y={area.row * PARKING_JAM_CELL + 34}
-            width={area.width * PARKING_JAM_CELL - 68}
-            height={area.height * PARKING_JAM_CELL - 68}
-            rx="3"
-            className="parking-jam-board__island-green"
-          />
-        </g>
-      ))}
-    </>
+    </g>
   );
 }

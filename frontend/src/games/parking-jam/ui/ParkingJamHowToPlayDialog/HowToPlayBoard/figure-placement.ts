@@ -9,6 +9,7 @@ import {
   type ParkingJamDirectionControl,
 } from "@/games/parking-jam/ui/board/ParkingJamDirectionMark";
 import {
+  PARKING_JAM_FIGURE_PIXEL_LENGTH,
   type ParkingJamRectGeometry,
   type ParkingJamViewBox,
   parkingJamBoardGeometry,
@@ -41,7 +42,10 @@ export function getVehicleEndPoint(
   vehicle: ParkingJamVehicle,
   direction: ParkingJamDirection,
 ): { x: number; y: number } {
-  const body = parkingJamBoardGeometry.getVehicleBody(vehicle);
+  const body = parkingJamBoardGeometry.getVehicleBody(
+    vehicle,
+    PARKING_JAM_FIGURE_PIXEL_LENGTH,
+  );
   const centerX = body.x + body.width / 2;
   const centerY = body.y + body.height / 2;
   switch (direction) {
@@ -60,7 +64,8 @@ export function getDirectionControl(
   vehicle: ParkingJamVehicle,
   direction: ParkingJamDirection,
 ): ParkingJamDirectionControl | undefined {
-  return getParkingJamDirectionControls(vehicle).find(
-    (control) => control.direction === direction,
-  );
+  return getParkingJamDirectionControls(
+    vehicle,
+    PARKING_JAM_FIGURE_PIXEL_LENGTH,
+  ).find((control) => control.direction === direction);
 }
