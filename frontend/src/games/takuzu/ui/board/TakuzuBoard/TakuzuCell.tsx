@@ -13,10 +13,20 @@ import {
   takuzuFocusFrameClassName,
 } from "@/games/takuzu/ui/board/cell-button-style";
 import type { TakuzuCellCue } from "@/games/takuzu/ui/board/cell-cue";
+import {
+  clearedGivenDigitClassName,
+  getClearedDigitDelayStyle,
+} from "@/games/takuzu/ui/board/clear/cleared-digit-style";
 import { TakuzuCellFace } from "@/games/takuzu/ui/board/TakuzuCellFace";
 import { getTerminalBoardPaddingInCell } from "@/games/takuzu/ui/board/terminal-geometry";
-import { runViolationDigitClassName } from "@/games/takuzu/ui/board/violation-mark-style";
-import { violationDigitTimingClassName } from "@/games/takuzu/ui/board/violation-mark-timing";
+import {
+  runViolationDigitClassNames,
+  runViolationFaceClassName,
+} from "@/games/takuzu/ui/board/violation-mark-style";
+import {
+  violationDigitTimingClassName,
+  violationMarkTimingClassName,
+} from "@/games/takuzu/ui/board/violation-mark-timing";
 import { cn } from "@/lib/utils";
 
 type TakuzuCellProps = {
@@ -90,7 +100,7 @@ export function TakuzuCell({
       )}
       style={{ gridRow: row + 2, gridColumn: column + 2 }}
     >
-      {/* 画面の縁の余白を押しても、いちばん近いマスに届くよう、端のマスの押せる範囲を余白まで広げる。 */}
+      {/* 盤の外枠の内側の余白を押しても、いちばん近いマスに届くよう、端のマスの押せる範囲を余白まで広げる。 */}
       <span
         aria-hidden="true"
         className="absolute"
@@ -101,6 +111,16 @@ export function TakuzuCell({
           right: column === size - 1 ? `-${padding.inline}` : 0,
         }}
       />
+      {!view.given && (
+        <span
+          aria-hidden="true"
+          className={cn(
+            "absolute inset-0",
+            runViolationFaceClassName,
+            violationMarkTimingClassName,
+          )}
+        />
+      )}
       <span
         aria-hidden="true"
         data-focus-frame=""
@@ -149,9 +169,11 @@ export function TakuzuCell({
         className={cn(
           "relative size-full will-change-transform",
           view.given ? playPartStyles.given : playPartStyles.own,
-          runViolationDigitClassName,
+          runViolationDigitClassNames[view.given ? "given" : "placed"],
           violationDigitTimingClassName,
+          view.given && clearedGivenDigitClassName,
         )}
+        style={getClearedDigitDelayStyle(column)}
       >
         <TakuzuCellFace
           key={view.cell}

@@ -433,6 +433,10 @@ export function TakuzuTutorial({
       >
         <TakuzuClearAnimation
           active={progress.phase === "solved" || (scene === "goal" && playing)}
+          cleared={
+            progress.phase === "solved" || progress.phase === "completed"
+          }
+          size={shownBoardState.board.size}
           onComplete={
             scene === "goal" ? onSceneEnd : handleClearAnimationComplete
           }

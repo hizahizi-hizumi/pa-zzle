@@ -20,6 +20,10 @@ import {
   takuzuCurrentCellClassName,
   takuzuFocusFrameClassName,
 } from "@/games/takuzu/ui/board/cell-button-style";
+import {
+  clearedGivenDigitClassName,
+  getClearedDigitDelayStyle,
+} from "@/games/takuzu/ui/board/clear/cleared-digit-style";
 import { TakuzuCellFace } from "@/games/takuzu/ui/board/TakuzuCellFace";
 import {
   getTerminalScreenHeight,
@@ -33,8 +37,8 @@ import { takuzuTileNames } from "@/games/takuzu/ui/board/tile-names";
 import {
   lineViolationBarClassName,
   lineViolationBarPlacementClassNames,
-  overfilledDigitMarkClassName,
-  runViolationDigitClassName,
+  runViolationDigitClassNames,
+  runViolationFaceClassName,
 } from "@/games/takuzu/ui/board/violation-mark-style";
 import {
   violationDigitImmediateTimingClassName,
@@ -46,7 +50,6 @@ import {
   getTakuzuExampleMarks,
   listTakuzuExampleCells,
   listTakuzuExampleDifferingColumns,
-  listTakuzuExampleOverfilledTileCells,
   type TakuzuExampleBoard,
   type TakuzuExampleMarks,
 } from "@/games/takuzu/ui/TakuzuHowToPlayDialog/example-board";
@@ -64,7 +67,6 @@ type HowToPlayFigureProps = {
   currentCells?: readonly number[];
   pressDirection?: TakuzuCycleDirection;
   marksRowDifferences?: boolean;
-  marksOverfilledTiles?: boolean;
   centeredInRowCount?: number;
   outlined?: boolean;
   label?: string;
@@ -198,7 +200,6 @@ export function HowToPlayFigure({
   pressDirection = "forward",
   currentCells = [],
   marksRowDifferences = false,
-  marksOverfilledTiles = false,
   centeredInRowCount,
   outlined = false,
   label,
@@ -233,9 +234,6 @@ export function HowToPlayFigure({
   const differingColumns = marksRowDifferences
     ? listTakuzuExampleDifferingColumns(example)
     : [];
-  const overfilledTileCells = marksOverfilledTiles
-    ? listTakuzuExampleOverfilledTileCells(markedExample ?? example)
-    : [];
 
   const grid = (
     <span
@@ -245,7 +243,7 @@ export function HowToPlayFigure({
       className={cn(
         // フォーカスの重なり順を図の中に閉じ、送られて上に留まるタブの列より前に出さない。
         "relative isolate inline-grid shrink-0",
-        outlined && takuzuCurrentFigureClassName,
+        outlined ? takuzuCurrentFigureClassName : playPartStyles.boardEdge,
       )}
       style={{
         gridTemplateColumns: `repeat(${columnCount}, var(--takuzu-figure-cell))`,
@@ -275,15 +273,26 @@ export function HowToPlayFigure({
               data-violated={marks.runCells.includes(figureIndex) || undefined}
               className="group pointer-events-none absolute inset-0"
             >
+              {given ? null : (
+                <span
+                  className={cn(
+                    "absolute inset-0",
+                    runViolationFaceClassName,
+                    markTimingClassName,
+                  )}
+                />
+              )}
               <span
                 data-takuzu-tile={given ? "given" : "placed"}
                 data-clear-wave-step={row}
                 className={cn(
                   "absolute inset-0 will-change-transform",
                   given ? playPartStyles.given : playPartStyles.own,
-                  runViolationDigitClassName,
+                  runViolationDigitClassNames[given ? "given" : "placed"],
                   digitTimingClassName,
+                  given && clearedGivenDigitClassName,
                 )}
+                style={getClearedDigitDelayStyle(column)}
               >
                 <TakuzuCellFace
                   key={cell}
@@ -333,22 +342,6 @@ export function HowToPlayFigure({
                     "absolute",
                     lineViolationBarClassName,
                     lineViolationBarPlacementClassNames.column[columnEdge],
-                    markTimingClassName,
-                  )}
-                />
-              </span>
-            ) : null}
-            {marksOverfilledTiles ? (
-              <span
-                data-violated={
-                  overfilledTileCells.includes(figureIndex) || undefined
-                }
-                className="group pointer-events-none absolute inset-0"
-              >
-                <span
-                  className={cn(
-                    "absolute",
-                    overfilledDigitMarkClassName,
                     markTimingClassName,
                   )}
                 />
@@ -435,7 +428,6 @@ export function HowToPlayFigure({
       {...sceneAttributes}
       className={cn(
         "inline-flex shrink-0 items-center",
-        size === "goal" && "bg-play-ground",
         cellSizeClassNames[size],
       )}
       style={{

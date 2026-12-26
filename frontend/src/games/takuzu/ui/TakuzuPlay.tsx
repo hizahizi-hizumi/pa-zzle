@@ -108,6 +108,8 @@ export function TakuzuPlay({
         >
           <TakuzuClearAnimation
             active={progress === "clearing"}
+            cleared={progress !== "playing"}
+            size={size}
             onComplete={onClearAnimationComplete}
           >
             <TakuzuBoard
