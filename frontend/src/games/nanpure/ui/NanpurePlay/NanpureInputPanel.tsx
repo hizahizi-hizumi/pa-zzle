@@ -3,12 +3,14 @@ import { UndoButton } from "@/components/UndoButton";
 import type { NanpureDigit } from "@/games/nanpure/puzzle/board";
 import { NANPURE_INPUT_LABELS } from "@/games/nanpure/ui/play/input-labels";
 import { NanpureDigitPad } from "@/games/nanpure/ui/play/NanpureDigitPad";
+import { listNanpurePickedDigits } from "@/games/nanpure/ui/play/picked-digits";
 
 type NanpureInputPanelProps = {
   notesMode: boolean;
   interactionEnabled: boolean;
   selectedIsEditable: boolean;
-  selectedHasAnswer: boolean;
+  /** 選んだマスに遊ぶ人が入れた数字。 */
+  selectedAnswer: NanpureDigit | null;
   selectedNotes: readonly NanpureDigit[];
   completedDigits: readonly NanpureDigit[];
   canUndo: boolean;
@@ -22,7 +24,7 @@ export function NanpureInputPanel({
   notesMode,
   interactionEnabled,
   selectedIsEditable,
-  selectedHasAnswer,
+  selectedAnswer,
   selectedNotes,
   completedDigits,
   canUndo,
@@ -31,6 +33,7 @@ export function NanpureInputPanel({
   onToggleNotesMode,
   onInputDigit,
 }: NanpureInputPanelProps) {
+  const selectedHasAnswer = selectedAnswer !== null;
   const canEnterDigit =
     interactionEnabled &&
     selectedIsEditable &&
@@ -42,7 +45,11 @@ export function NanpureInputPanel({
         notesMode={notesMode}
         canEnterDigit={canEnterDigit}
         completedDigits={completedDigits}
-        notedDigits={notesMode ? selectedNotes : undefined}
+        pickedDigits={listNanpurePickedDigits({
+          notesMode,
+          answer: selectedAnswer,
+          notes: selectedNotes,
+        })}
         onInputDigit={onInputDigit}
       />
       <div className="flex h-12 items-center gap-play-groups">

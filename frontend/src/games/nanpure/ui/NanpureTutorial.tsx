@@ -44,6 +44,7 @@ import { NanpureHowToPlayDialog } from "@/games/nanpure/ui/NanpureHowToPlayDialo
 import { NanpureTutorialRewind } from "@/games/nanpure/ui/NanpureTutorial/NanpureTutorialRewind";
 import { nanpureGroundDesign } from "@/games/nanpure/ui/nanpure-ground-design";
 import { NanpureDigitPad } from "@/games/nanpure/ui/play/NanpureDigitPad";
+import { listNanpurePickedDigits } from "@/games/nanpure/ui/play/picked-digits";
 import { useNanpureSoundEffects } from "@/games/nanpure/ui/use-nanpure-sound-effects";
 import type { GameProgress } from "@/games/play";
 import {
@@ -383,7 +384,11 @@ export function NanpureTutorial({
               board={shownBoardState.board}
               clues={NANPURE_TUTORIAL_GIVENS}
               notes={noNotes}
-              selectedCellIndex={goalShown ? null : selectedCellIndex}
+              selectedCellIndex={
+                goalShown || progress.phase === "solved"
+                  ? null
+                  : selectedCellIndex
+              }
               conflictCellIndices={getNanpureTutorialConflictCellIndices(
                 situation,
                 shownBoardState,
@@ -401,6 +406,14 @@ export function NanpureTutorial({
         <NanpureDigitPad
           canEnterDigit={playing && selectedIsEditable}
           completedDigits={completedDigits}
+          pickedDigits={listNanpurePickedDigits({
+            notesMode: false,
+            answer:
+              selectedCellIndex === null
+                ? null
+                : (boardState.board[selectedCellIndex] ?? null),
+            notes: [],
+          })}
           cuedDigit={cuedDigit}
           cuedDigitRecallId={recallId}
           size="compact"
