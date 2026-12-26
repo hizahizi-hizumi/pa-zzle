@@ -159,3 +159,4 @@ frontend/node_modules/.bin/vite --config frontend/vite.chatgpt.config.ts --host 
 - PRの中でレビューや作業の指摘を直すときは、修正のコミットを重ねず、元のコミットに含める。push済みなら `--force-with-lease` でpushする。
 - 作業中に`main`を取り込まない。
 - 作業完了時、PRが`main`とコンフリクトしている場合のみ、最新`main`へrebaseする。コンフリクトしていなければrebaseしない。
+- `release` への PR と、`release` を `main` へ戻す PR は、`frontend/README.md` の「本番に出す」に従う。どちらも `main` へ rebase しない。
