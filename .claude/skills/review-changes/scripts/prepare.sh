@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # review-changes で、比較の基準を求め、未追跡のファイルを差分に載せ、実行ごとの作業ディレクトリに diff.patch と files.txt を書き、
-# 画面に関わるファイル、.md 以外のファイルがあるか、開発情報のレビュアーに渡すファイルを出す。
+# 画面に関わるファイル、プレイ画面の見た目に関わるファイル、.md 以外のファイルがあるか、開発情報のレビュアーに渡すファイルを出す。
 # 使い方: bash .claude/skills/review-changes/scripts/prepare.sh
 set -euo pipefail
 
@@ -27,9 +27,17 @@ echo "work: $work"
 echo "files: $(wc -l <"$work/files.txt")"
 
 # テスト・型宣言・問題集・問題生成を除いた frontend/src・public・styles のファイル。
-echo "== screen"
-grep -E '^"?frontend/(src|public|styles)/' "$work/files.txt" \
+screen=$(grep -E '^"?frontend/(src|public|styles)/' "$work/files.txt" \
   | grep -Ev '\.test\.|^"?frontend/src/testing/|\.d\.ts"?$|(^|/)problem-pool[^/]*\.json"?$|(^|/)problem/generation/' \
+  || true)
+echo "== screen"
+[ -n "$screen" ] && printf '%s\n' "$screen" || true
+
+# そのうち、プレイ画面・チュートリアル・遊び方の盤と操作の見た目を決めるファイル。
+echo "== play-design"
+printf '%s\n' "$screen" \
+  | grep -E '^"?frontend/(styles/puzzle\.css|src/games/([^/]+/ui/|board-line-unit\.ts|fitted-board-style\.ts)|src/components/(Play|play-|GamePlayFrame|Tutorial|HowToPlay|how-to-play-|UndoButton))' \
+  | grep -Ev '/ui/result/|Diagnostics' \
   || true
 
 if grep -qEv '\.md"?$' "$work/files.txt"; then

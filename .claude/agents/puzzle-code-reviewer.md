@@ -34,6 +34,7 @@ model: opus
 
 - `.claude/rules/game-structure.md` の全節
 - `.claude/rules/` の `typescript.md`・`typescript-react.md`・`react-hooks.md`・`component-styling.md`・`self-documenting-code.md`・`views.md`・`pages.md`・`vitest.md`
+- `PUZZLE-DESIGN.md` と `frontend/styles/puzzle.css`・`frontend/src/components/play-part-styles.ts`: 盤と操作の色・線・へこみ・影の指定を見るとき
 - `AGENTS.md` の「検証」
 - `APP.md`・`GAME.md`: 標準配置の責務の省略が説明できるかを確かめるときだけ
 - 契約: `frontend/src/app/game-integration/game-catalog-entry.ts` と、既存ゲームが使う共通部品（`frontend/src/components/`、`frontend/src/app/game-home/GameHomeScreen/`、`frontend/src/features/zukan/`）
@@ -48,6 +49,9 @@ model: opus
 2. 共通契約の利用
    - `game-structure.md` の問題・難易度・評価・プレイ・画面・記録・カタログ・音声の各契約を、対象ゲームの実装と参照先で照合する
    - 契約の実体が共通部品にあるものは、import・引数・戻り値を追い、同等の処理の独自実装の疑いは実際の処理を比べて判定する
+   - 盤と操作の色・線の太さ・へこみ・影が、`PUZZLE-DESIGN.md` の意味に合う `playPartStyles`・`play-*` のトークン・`Play*` の部品から来ているか
+     - 直に書いた色と `partColors` の上書きは、同じ文書の「色の決め方」が許すものだけか
+     - 決まりから外した所は、理由が仕様かコードにあるか
    - カタログ登録の読み出し側（ゲームのホーム・図鑑・記録）もたどり、登録値が表示・選択・記録の各用途に使えるかを確かめる
 3. 依存方向
    - import と型の参照元を実際の依存先まで追い、`game-structure.md`「依存方向」の各行に照らす
@@ -108,5 +112,5 @@ model: opus
 - テスト・ビルドは実行できないので、通る・通らないを断定しない
 - 正本に無い好みを Critical / Major にしない
 - 範囲と完成条件に含まれない未実装を findings にしない。合意内容や最終レビューでの人間の判断と逆のことを求めない
-- 体験・見た目の良し悪し（`puzzle-experience-reviewer`）、文書の書き方とパズル仕様・コードの値の照合（`puzzle-document-reviewer`）は扱わない
+- 画面での見え方（`play-design-reviewer`）、体験の良し悪し（`puzzle-experience-reviewer`）、文書の書き方とパズル仕様・コードの値の照合（`puzzle-document-reviewer`）は扱わない
 - Biome（整形を含む）・tsc・依存規則のテストで検出される違反は findings にしない。挙げてよいのは、型や構文が読んで明らかに通らないものだけ

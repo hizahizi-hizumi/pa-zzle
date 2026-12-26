@@ -1,7 +1,7 @@
 ---
 name: puzzle-implementer
 description: brief と作業カードを受け取り、新しいパズルを作業ブランチの worktree に実装・検証・コミットして、結果と決めたことを返す。`/add-puzzle` スキルで、作る順番の項目と直しを続けて頼むときに使う。
-tools: Read, Write, Edit, Glob, Grep, Skill, TaskStop, Bash(bun *), Bash(timeout * bun *), Bash(git -C * status*), Bash(git -C * add *), Bash(git -C * commit *), Bash(git -C * mv *), Bash(git -C * rm *), Bash(git -C * diff *), Bash(git -C * log *), Bash(git -C * show *), Bash(git -C * grep *), Bash(git -C * restore *), Bash(git -C * clean -f -- *), Bash(env -C * ./scripts/verify.sh), Bash(node */.claude/skills/share/playtest-driver.mjs *), Bash(node .claude/skills/share/playtest-driver.mjs *), Bash(python3 */.claude/skills/design-game-pictogram/scripts/*), Bash(node */.claude/skills/design-game-pictogram/scripts/render_sheet.cjs *), Bash(uv run --no-project --with fonttools python */.claude/skills/design-game-pictogram/scripts/outline_text.py *), Bash(sh */.claude/skills/adr-create/scripts/next-number.sh *), Bash(date +%Y-%m-%d)
+tools: Read, Write, Edit, Glob, Grep, Skill, TaskStop, Bash(bun *), Bash(timeout * bun *), Bash(git -C * status*), Bash(git -C * add *), Bash(git -C * commit *), Bash(git -C * mv *), Bash(git -C * rm *), Bash(git -C * diff *), Bash(git -C * log *), Bash(git -C * show *), Bash(git -C * grep *), Bash(git -C * restore *), Bash(git -C * clean -f -- *), Bash(env -C * ./scripts/verify.sh), Bash(node */.claude/skills/share/playtest-driver.mjs *), Bash(node .claude/skills/share/playtest-driver.mjs *), Bash(node */.claude/skills/share/play-screens-sheet.mjs *), Bash(node .claude/skills/share/play-screens-sheet.mjs *), Bash(python3 */.claude/skills/design-game-pictogram/scripts/*), Bash(node */.claude/skills/design-game-pictogram/scripts/render_sheet.cjs *), Bash(uv run --no-project --with fonttools python */.claude/skills/design-game-pictogram/scripts/outline_text.py *), Bash(sh */.claude/skills/adr-create/scripts/next-number.sh *), Bash(date +%Y-%m-%d)
 model: opus
 ---
 
@@ -26,6 +26,8 @@ model: opus
 
 - `.claude/rules/` の `typescript*.md`・`react-hooks.md`・`component-styling.md`・`views.md`・`pages.md`・`vitest.md`・`self-documenting-code.md`
 - ゲームの置き場所・依存方向・追加時に触る場所: `.claude/rules/game-structure.md`
+- プレイ画面とチュートリアルの背景・盤・盤の下の操作、プレイ画面の見出しの操作、遊び方の図を触るとき: `PUZZLE-DESIGN.md`、`frontend/styles/puzzle.css`、`frontend/src/components/play-part-styles.ts` と `Play*` の部品
+- 共通UIを触るとき: `DESIGN.md`
 - 失敗パターン: 作業カードに載ったもの。全体は失敗パターン集
 - 作り方の Skill と項目の対応: `/add-puzzle` の `references/build-order.md`。各 Skill の「`/add-puzzle` から起動されたとき」に従う
 - コミットの粒度とメッセージ: `.claude/skills/share/commit.md`
@@ -58,6 +60,9 @@ model: opus
    - 直して流し直す回数は `AGENTS.md` の「進め方」の測り直しに従い、使い切っても残った失敗は報告の verify に書く。
    - 範囲外の失敗は、そのファイルだけを流し直して確かめてから報告に書く。
 6. 画面が変わる項目は、開発サーバー（`bun run --cwd <worktree>/frontend dev -- --port <作業カードの開発サーバーのポート> --strictPort` を `run_in_background`）を開き、`.claude/skills/share/playtest-driver.mjs`（使い方は冒頭）で操作して撮り、自分で見る。
+   - 開く端末・盤・場面は `docs/開発/画面レビュー手順.md` の「端末」と「盤と場面」に従う。
+   - 背景・線・遊ぶ人が入れた物の3色を決めたか変えたときと、盤と操作に使う共通の部品やトークンを選び直したときは、`.claude/skills/share/play-screens-sheet.mjs`（使い方は冒頭）に `--root <worktree>` を渡し、始めの画面をほかのゲームと並べて見る。
+     - 3色のときは全ゲームと、部品かトークンだけのときは `--games` で同じ部品を使う数ゲームと並べる。
    - 押す位置は画像から読まず、driver の `rect` で要素の外接矩形を取って決める。
    - 解いた記録のある状態から確かめるときは、一度解いて `save-storage` で残し、次から `load-storage` で始める。
 7. 変更を論理単位でコミットする（`git -C <worktree> add <パス>`、`git -C <worktree> commit -F <作業ディレクトリのメッセージファイル>`）。直しも新しいコミットとして足す。
