@@ -1,4 +1,7 @@
-import { playPartStyles } from "@/components/play-part-styles";
+import {
+  playLiftedOutlineClassNames,
+  playPartStyles,
+} from "@/components/play-part-styles";
 import {
   type HakoiriMusumeLayout,
   type HakoiriMusumePieceKind,
@@ -9,12 +12,16 @@ import {
   getPieceOutline,
   getPieceViewBox,
 } from "@/games/hakoiri-musume/ui/board/board-geometry";
-import { hakoiriMusumeTargetMarkPaths } from "@/games/hakoiri-musume/ui/board/target-mark-paths";
+import {
+  getHakoiriMusumeTargetMark,
+  HAKOIRI_MUSUME_TARGET_MARK_EM,
+  hakoiriMusumeTargetMarkPaths,
+} from "@/games/hakoiri-musume/ui/board/target-mark-paths";
 import {
   hakoiriMusumeToneClassNames,
-  TARGET_PIECE_COLORS,
-  woodPieceColors,
+  targetPieceColors,
 } from "@/games/hakoiri-musume/ui/hakoiri-musume-tone";
+import { cn } from "@/lib/utils";
 
 type HakoiriMusumePieceFaceProps = {
   kind: HakoiriMusumePieceKind;
@@ -22,23 +29,11 @@ type HakoiriMusumePieceFaceProps = {
   target: number | null;
   /** 駒を置く盤。 */
   layout: HakoiriMusumeLayout;
+  lifted?: boolean;
 };
-
-/** `hakoiriMusumeTargetMarkPaths` の座標での 1em。 */
-const TARGET_MARK_EM = 100;
 
 /** 目標の駒の字の大きさ（マス幅に対する割合）。2マス幅以上の駒は大きく、1マス幅の腕しかない駒は腕に収める。 */
 const TARGET_MARK_CELLS = { wide: 1.05, narrow: 0.66 } as const;
-
-export function getHakoiriMusumeTargetMark(
-  target: number,
-  targetCount: number,
-): keyof typeof hakoiriMusumeTargetMarkPaths {
-  if (targetCount === 1) {
-    return "娘";
-  }
-  return target === 0 ? "姉" : "妹";
-}
 
 /** 駒の占めるマスの中心の平均。字を、L字でも駒の上に置く。 */
 function getCellsCenter({ cells }: HakoiriMusumePieceShape) {
@@ -55,6 +50,7 @@ export function HakoiriMusumePieceFace({
   kind,
   target,
   layout,
+  lifted = false,
 }: HakoiriMusumePieceFaceProps) {
   const shape = hakoiriMusumePieceShapes[kind];
   const center = getCellsCenter(shape);
@@ -69,13 +65,17 @@ export function HakoiriMusumePieceFace({
     >
       <path
         d={getPieceOutline(layout, shape)}
-        className={playPartStyles.touch}
-        style={{
-          fill:
-            target === null
-              ? woodPieceColors[kind]
-              : TARGET_PIECE_COLORS[target],
-        }}
+        className={cn(
+          playPartStyles.touch,
+          "pointer-fine:group-enabled:group-hover:fill-[color-mix(in_oklab,var(--play-touch)_85%,var(--play-ground-color))]",
+          lifted &&
+            playLiftedOutlineClassNames[
+              target === null ? "onLightFace" : "onDarkFace"
+            ],
+        )}
+        style={
+          target === null ? undefined : { fill: targetPieceColors[target] }
+        }
       />
       {target !== null && (
         <path
@@ -84,7 +84,7 @@ export function HakoiriMusumePieceFace({
               getHakoiriMusumeTargetMark(target, layout.goals.length)
             ]
           }
-          transform={`translate(${center.x} ${center.y}) scale(${markSize / TARGET_MARK_EM})`}
+          transform={`translate(${center.x} ${center.y}) scale(${markSize / HAKOIRI_MUSUME_TARGET_MARK_EM})`}
           className={hakoiriMusumeToneClassNames.targetMark}
         />
       )}
