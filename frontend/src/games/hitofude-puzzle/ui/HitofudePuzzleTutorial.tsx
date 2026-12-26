@@ -460,7 +460,7 @@ export function HitofudePuzzleTutorial({
     return (
       <div
         ref={boardAreaRef}
-        className="relative aspect-square w-[min(100cqw,100cqh,28rem)]"
+        className="relative aspect-square w-[min(100cqw,100cqh-0.75rem,28rem)]"
       >
         <HitofudePuzzleTutorialRewind
           path={goalPath}

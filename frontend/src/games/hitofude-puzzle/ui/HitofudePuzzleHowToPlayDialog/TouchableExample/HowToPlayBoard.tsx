@@ -165,7 +165,7 @@ export function HowToPlayBoard({
             style={getHitofudePuzzleFigureCellBoxStyle(board.size, hintedCell)}
           >
             {path.includes(hintedCell) && (
-              // 手がかりの黒い破線が濃い墨に沈まないよう、破線の下に白い線を敷く。
+              // 手がかりの黒い破線が濃い道に沈まないよう、破線の下に白い線を敷く。
               <span className="absolute inset-[calc(10%-1px)] rounded-[22%] border-3 border-white" />
             )}
             <HowToPlayPressHint
