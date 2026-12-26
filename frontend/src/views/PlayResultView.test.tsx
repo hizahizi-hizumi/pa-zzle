@@ -143,24 +143,47 @@ describe("今の版の記録の場合", () => {
   });
 });
 
-describe("自己ベスト更新の保存結果を state に持つ場合", () => {
+describe("自己ベストを更新したプレイの結果の場合", () => {
+  const resultState = createRecordResultLocationState({
+    status: "updated",
+    updates: [{ metricId: "play-score", previousValue: 80, currentValue: 90 }],
+  });
+
   beforeEach(() => {
     appendPlayRecord(nanpureRecord);
-    renderAt({
-      pathname: createResultPath(nanpureRecord),
-      state: createRecordResultLocationState({
-        status: "updated",
-        updates: [
-          { metricId: "play-score", previousValue: 80, currentValue: 90 },
-        ],
-      }),
+  });
+
+  describe("クリアから進んだ場合", () => {
+    beforeEach(async () => {
+      const router = renderAt(`/puzzles/nanpure/play/${nanpureProblemId}`);
+      await act(() =>
+        router.navigate(createResultPath(nanpureRecord), {
+          replace: true,
+          state: resultState,
+        }),
+      );
+    });
+
+    test("自己ベスト更新を告知すること", () => {
+      const bestUpdate = screen.getByLabelText(/スコアの自己ベスト更新/);
+
+      expect(bestUpdate.getAttribute("aria-label")).toContain("+10点");
     });
   });
 
-  test("自己ベスト更新を告知すること", () => {
-    const bestUpdate = screen.getByLabelText(/スコアの自己ベスト更新/);
+  describe("再読み込みか、ブラウザの戻る・進むで開いた場合", () => {
+    beforeEach(() => {
+      renderAt({
+        pathname: createResultPath(nanpureRecord),
+        state: resultState,
+      });
+    });
 
-    expect(bestUpdate.getAttribute("aria-label")).toContain("+10点");
+    test("自己ベスト更新を告知し直さないこと", () => {
+      const bestUpdate = screen.queryByLabelText(/自己ベスト更新/);
+
+      expect(bestUpdate).toBeNull();
+    });
   });
 });
 

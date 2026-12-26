@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { useLocation } from "react-router";
+import { useLocation, useNavigationType } from "react-router";
 import {
   findGameCatalogEntry,
   findRecordProblemPlayDestination,
@@ -42,6 +42,7 @@ export function PlayResultView() {
   );
   const locationState = useLocation().state;
   const recordSaveOutcome = readRecordSaveOutcome(locationState);
+  const hasJustCleared = useNavigationType() !== "POP";
   const navigate = useNavigate();
   const { records, isArriving } = useArrivingPlayRecords();
   // 見ている間にほかの端末の履歴が届いても、過去の成績との比べ方を変えない。
@@ -57,7 +58,10 @@ export function PlayResultView() {
     storedResult?.record ?? readUnsavedRecord(locationState, gameId, recordId);
   const game = findGameCatalogEntry(gameId);
   const replayDestination = record && findRecordProblemPlayDestination(record);
-  const noticeOutcome = recordSaveOutcome ?? null;
+  const noticeOutcome =
+    recordSaveOutcome?.status === "failed" || hasJustCleared
+      ? recordSaveOutcome
+      : null;
   const sheetPlace = useMemo(
     () =>
       game && record
