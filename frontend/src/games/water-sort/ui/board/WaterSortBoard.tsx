@@ -1,5 +1,6 @@
 import {
   type CSSProperties,
+  type Ref,
   useCallback,
   useLayoutEffect,
   useRef,
@@ -16,7 +17,6 @@ import { HELD_TUBE_LIFT_PX } from "@/games/water-sort/ui/board/held-tube";
 import { PourAnimationLayer } from "@/games/water-sort/ui/board/pour/PourAnimationLayer";
 import { POUR_HEADROOM } from "@/games/water-sort/ui/board/pour/pour-path";
 import { usePourAnimations } from "@/games/water-sort/ui/board/pour/use-pour-animations";
-import { RackRail } from "@/games/water-sort/ui/board/RackRail";
 import { WATER_SORT_REJECTION_DURATION_MS } from "@/games/water-sort/ui/board/rejection-timing";
 import {
   getRowsLayout,
@@ -26,7 +26,7 @@ import {
 import { getReagentName } from "@/games/water-sort/ui/board/test-tube/reagent";
 import { TestTube } from "@/games/water-sort/ui/board/test-tube/TestTube";
 import {
-  getRimBottomRadius,
+  getTubeBoxBottomRadius,
   getTubeGeometry,
   STANDARD_TUBE_ASPECT_RATIO,
   TUBE_HEIGHT,
@@ -54,9 +54,11 @@ type WaterSortBoardProps = {
   /** howToPlay の間隔は置き場所が WATER_SORT_HOW_TO_PLAY_GAP_PROPERTY で渡す。 */
   spacing?: "play" | "howToPlay";
   clearFinaleSkippableByTouch?: boolean;
+  /** 並んだ試験管の、左右の端までの要素。 */
+  bottlesRef?: Ref<HTMLFieldSetElement>;
 };
 
-/** 横木に掛かる口の縁を支点に、底の側を揺らす。 */
+/** 口を支点に、底の側を揺らす。 */
 const RATTLE_ORIGIN = "50% 3%";
 const rattleKeyframes: Keyframe[] = [
   { transform: "rotate(0deg)", transformOrigin: RATTLE_ORIGIN },
@@ -127,6 +129,7 @@ export function WaterSortBoard({
   layout: layoutKind = "rows",
   spacing = "play",
   clearFinaleSkippableByTouch = true,
+  bottlesRef,
 }: WaterSortBoardProps) {
   const bottleRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const tubeRefs = useRef<Array<HTMLSpanElement | null>>([]);
@@ -199,17 +202,16 @@ export function WaterSortBoard({
     ]),
   );
   const rowsLayout = getRowsLayout(state.length, useElementSize(rowsAreaRef));
-  const { columnCount, rowCount, aspectRatio, columnGap } =
+  const { columnCount, aspectRatio, columnGap } =
     layoutKind === "single-row"
       ? getSingleRowLayout(state.length, spacing)
       : {
           columnCount: rowsLayout.columnCount,
-          rowCount: rowsLayout.rowCount,
           aspectRatio: rowsLayout.tubeWidth / TUBE_HEIGHT,
           columnGap: `calc(var(--tube-unit) * ${rowsLayout.columnGap})`,
         };
   const geometry = getTubeGeometry(aspectRatio);
-  const bottomRadius = getRimBottomRadius(geometry);
+  const bottomRadius = getTubeBoxBottomRadius(geometry);
 
   const { rowsHeight, pourHeadroom } = rowsLayout;
   const bottlesStyle: CSSProperties & Record<`--${string}`, string | number> =
@@ -231,20 +233,10 @@ export function WaterSortBoard({
 
   const bottles = (
     <fieldset
-      ref={layoutKind === "single-row" ? setBoardArea : undefined}
+      ref={layoutKind === "single-row" ? setBoardArea : bottlesRef}
       className="isolate grid items-end justify-center gap-x-(--tube-gap) border-0 px-0 pb-0"
       style={bottlesStyle}
     >
-      {Array.from({ length: rowCount }, (_, row) => (
-        <span
-          // biome-ignore lint/suspicious/noArrayIndexKey: 段の順で決まる。
-          key={row}
-          className="pointer-events-none relative mx-[calc(var(--tube-gap)/-2)] self-stretch"
-          style={{ gridColumn: "1 / -1", gridRow: row + 1 }}
-        >
-          <RackRail layer="back" />
-        </span>
-      ))}
       {state.map((bottle, bottleIndex) => {
         const bottleLabel = `試験管 ${bottleIndex + 1}`;
         const contents =
@@ -287,23 +279,13 @@ export function WaterSortBoard({
                 contents={bottle}
                 geometry={geometry}
                 held={isSource}
-                stopper={isCompleteWaterSortBottle(bottle) ? "seated" : "none"}
+                stoppered={isCompleteWaterSortBottle(bottle)}
               />
             </span>
             {cue && <BottleCue cue={cue} geometry={geometry} />}
           </button>
         );
       })}
-      {state.map((_, bottleIndex) => (
-        <span
-          // biome-ignore lint/suspicious/noArrayIndexKey: 試験管の並び順で決まる。
-          key={bottleIndex}
-          className="pointer-events-none relative self-stretch"
-          style={getCellPosition(bottleIndex, columnCount)}
-        >
-          <RackRail layer="front" />
-        </span>
-      ))}
     </fieldset>
   );
 
@@ -326,7 +308,6 @@ export function WaterSortBoard({
       {showsClearFinale && (
         <ClearFinale
           state={state}
-          geometry={geometry}
           bottleRefs={bottleRefs}
           boardAreaRef={boardAreaRef}
           skippableByTouch={clearFinaleSkippableByTouch}
@@ -349,7 +330,6 @@ export const WATER_SORT_SINGLE_ROW_GAP_PX = 8;
 
 type BoardLayout = {
   columnCount: number;
-  rowCount: number;
   aspectRatio: number;
   columnGap: string;
 };
@@ -360,7 +340,6 @@ function getSingleRowLayout(
 ): BoardLayout {
   return {
     columnCount: bottleCount,
-    rowCount: 1,
     aspectRatio: STANDARD_TUBE_ASPECT_RATIO,
     columnGap:
       spacing === "howToPlay"

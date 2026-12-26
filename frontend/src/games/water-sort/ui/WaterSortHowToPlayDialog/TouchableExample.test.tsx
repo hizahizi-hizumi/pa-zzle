@@ -120,11 +120,11 @@ function countSounds(): { invalid: number; poured: number } {
 describe("TouchableExample", () => {
   describe("どこに注げるかの例の場合", () => {
     const initialBottles = [
-      "試験管 1: 青、赤",
-      "試験管 2: 緑、赤",
-      "試験管 3: 緑、青",
+      "試験管 1: 三角、丸",
+      "試験管 2: 四角、丸",
+      "試験管 3: 四角、三角",
       "試験管 4: 空",
-      "試験管 5: 青、緑、赤、赤",
+      "試験管 5: 三角、四角、丸、丸",
     ];
     const answers = [
       "試験管 2: 注げる",
@@ -133,7 +133,7 @@ describe("TouchableExample", () => {
       "試験管 5: 注げない",
     ];
     const initialName =
-      "試験管 2: 注げる。試験管 3: 注げない・色違い。試験管 4: 注げる。試験管 5: 注げない・満杯。";
+      "試験管 2: 注げる。試験管 3: 注げない・印違い。試験管 4: 注げる。試験管 5: 注げない・満杯。";
 
     beforeEach(() => {
       renderInPanel(
@@ -176,21 +176,21 @@ describe("TouchableExample", () => {
       {
         destination: 2,
         bottlesAfterPour: [
-          "試験管 1: 青",
-          "試験管 2: 緑、赤、赤",
-          "試験管 3: 緑、青",
+          "試験管 1: 三角",
+          "試験管 2: 四角、丸、丸",
+          "試験管 3: 四角、三角",
           "試験管 4: 空",
-          "試験管 5: 青、緑、赤、赤",
+          "試験管 5: 三角、四角、丸、丸",
         ],
       },
       {
         destination: 4,
         bottlesAfterPour: [
-          "試験管 1: 青",
-          "試験管 2: 緑、赤",
-          "試験管 3: 緑、青",
-          "試験管 4: 赤",
-          "試験管 5: 青、緑、赤、赤",
+          "試験管 1: 三角",
+          "試験管 2: 四角、丸",
+          "試験管 3: 四角、三角",
+          "試験管 4: 丸",
+          "試験管 5: 三角、四角、丸、丸",
         ],
       },
     ])(
@@ -268,7 +268,7 @@ describe("TouchableExample", () => {
 
     test("その試験管から各試験管へ注げるかと注げないわけを添え、隣り合う ✕ のわけも1行に並べること", () => {
       const figure = queryFigure(
-        "試験管 1: 注げない・色違い。試験管 2: 注げない・色違い。試験管 4: 注げる。試験管 5: 注げない・満杯。",
+        "試験管 1: 注げない・印違い。試験管 2: 注げない・印違い。試験管 4: 注げる。試験管 5: 注げない・満杯。",
       );
 
       expect(figure).not.toBeNull();
@@ -305,7 +305,7 @@ describe("TouchableExample", () => {
     });
   });
 
-  describe("いっぱいで、いちばん上の色も違う試験管が候補にある場合", () => {
+  describe("いっぱいで、いちばん上の印も違う試験管が候補にある場合", () => {
     beforeEach(() => {
       renderInPanel(
         <TouchableExample
@@ -329,7 +329,7 @@ describe("TouchableExample", () => {
 
   describe.each([
     {
-      title: "1色でいっぱいの、選べない例",
+      title: "1種類でいっぱいの、選べない例",
       example: completeRuleExamples[1],
       rule: "complete",
     },
@@ -365,7 +365,7 @@ describe("TouchableExample", () => {
     });
   });
 
-  describe("1色でいっぱいの、選べる例の場合", () => {
+  describe("1種類でいっぱいの、選べる例の場合", () => {
     beforeEach(() => {
       renderInPanel(
         <TouchableExample
@@ -392,12 +392,12 @@ describe("TouchableExample", () => {
       const bottles = readBottleNames();
       const figure = queryFigure("選べた");
 
-      expect(bottles).toEqual(["試験管 1: 青", "試験管 2: 赤、赤、赤"]);
+      expect(bottles).toEqual(["試験管 1: 三角", "試験管 2: 丸、丸、丸"]);
       expect(figure).not.toBeNull();
     });
   });
 
-  describe("1色でいっぱいの、選べる例で注いだ後の形を渡した場合", () => {
+  describe("1種類でいっぱいの、選べる例で注いだ後の形を渡した場合", () => {
     const poured =
       applyWaterSortMove(completeRuleExamples[0].bottles, exampleMove) ?? [];
 
@@ -467,7 +467,7 @@ describe("TouchableExample", () => {
     });
   });
 
-  describe("動きを減らす設定で、1色でいっぱいの例を押した場合", () => {
+  describe("動きを減らす設定で、1種類でいっぱいの例を押した場合", () => {
     beforeEach(() => {
       vi.stubGlobal(
         "matchMedia",
@@ -506,7 +506,7 @@ describe("TouchableExample", () => {
     });
   });
 
-  describe("1色でいっぱいの、選べない例の場合", () => {
+  describe("1種類でいっぱいの、選べない例の場合", () => {
     beforeEach(() => {
       renderInPanel(
         <TouchableExample
@@ -531,12 +531,12 @@ describe("TouchableExample", () => {
     {
       example: amountRuleExamples[0],
       amount: "2つとも入る",
-      bottlesAfterPour: ["試験管 1: 青", "試験管 2: 赤、赤"],
+      bottlesAfterPour: ["試験管 1: 三角", "試験管 2: 丸、丸"],
     },
     {
       example: amountRuleExamples[1],
       amount: "1つだけ入る",
-      bottlesAfterPour: ["試験管 1: 青、赤", "試験管 2: 緑、緑、赤、赤"],
+      bottlesAfterPour: ["試験管 1: 三角、丸", "試験管 2: 四角、四角、丸、丸"],
     },
   ])(
     "入るだけまとめて注ぐ例（$amount）の場合",
@@ -547,7 +547,7 @@ describe("TouchableExample", () => {
         );
       });
 
-      test("注ぐ前に、本番で入る量と、上に続く同じ色が全部入るかを添えること", () => {
+      test("注ぐ前に、本番で入る量と、上に続く同じ印が全部入るかを添えること", () => {
         const figure = queryFigure(amount);
 
         expect(figure).not.toBeNull();

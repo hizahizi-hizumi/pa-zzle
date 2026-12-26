@@ -81,7 +81,7 @@ const goalState: WaterSortState = [
   [BLUE, BLUE, BLUE, BLUE],
 ];
 
-/** まとめて移すルールを示す前に、空の試験管、同じ色の上の順に1段ずつ注がせる。 */
+/** まとめて移すルールを示す前に、空の試験管、同じ印の上の順に1段ずつ注がせる。 */
 const steps: readonly WaterSortTutorialStep[] = [
   {
     message: { headline: "注ぐ試験管をタップして選択します", detail: null },
@@ -94,7 +94,7 @@ const steps: readonly WaterSortTutorialStep[] = [
   },
   {
     message: {
-      headline: "空の試験管だけでなく同じ色の上にも注げます",
+      headline: "空の試験管だけでなく同じ印の上にも注げます",
       detail: null,
     },
     destinationMessage: null,
@@ -103,7 +103,7 @@ const steps: readonly WaterSortTutorialStep[] = [
   },
   {
     message: {
-      headline: "同じ色が続いていたら\nまとめて注げます",
+      headline: "同じ印が続いていたら\nまとめて注げます",
       detail: null,
     },
     destinationMessage: null,
@@ -366,9 +366,9 @@ const rejectionMessages = {
   empty: "空の試験管からは注げません",
   complete: "栓をした試験管からは注げません",
   "no-destination": "この試験管は\nいまどこにも注げません",
-  "no-room": "同じ色が上にある試験管がいっぱいでいまは注げません",
+  "no-room": "同じ印が上にある試験管がいっぱいでいまは注げません",
   full: "いっぱいの試験管には注げません",
-  "different-color": "違う色の上には注げません",
+  "different-color": "違う印の上には注げません",
 } as const satisfies Record<WaterSortTutorialRejection, string>;
 
 function describeRejection(
@@ -426,7 +426,7 @@ export function describeWaterSortTutorialFreePlay({
   return completedCount === 0
     ? waterSortTutorial.freePlay
     : {
-        headline: `${completedCount}色そろいました\nあと${COLOR_COUNT - completedCount}色です`,
+        headline: `${completedCount}種類そろいました\nあと${COLOR_COUNT - completedCount}種類です`,
         detail: null,
       };
 }
@@ -471,14 +471,14 @@ export const waterSortTutorial: Tutorial<
   WaterSortTutorialAction
 > = {
   intro: {
-    purpose: "試験管から試験管へ液を注いで同じ色を1本にまとめるパズルです",
+    purpose: "試験管から試験管へ液を注いで同じ印を1本にまとめるパズルです",
     goalCaption: "全部そろえると完成です",
   },
   rules: [
-    { id: "where", label: "空の試験管か同じ色の上に注げます" },
+    { id: "where", label: "空の試験管か同じ印の上に注げます" },
     {
       id: "together",
-      label: "同じ色は入るぶんだけまとめて注げます",
+      label: "同じ印は入るぶんだけまとめて注げます",
     },
   ],
   steps,

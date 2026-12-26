@@ -102,7 +102,7 @@ describe("WaterSortPlay", () => {
   test("プレイ中はゲーム名と主要な計測値をミニマルに表示すること", () => {
     const selectBottle = vi.fn();
     render(<WaterSortPlay {...baseProps} onSelectBottle={selectBottle} />);
-    const bottle = screen.getByRole("button", { name: "試験管 1: 赤、青" });
+    const bottle = screen.getByRole("button", { name: "試験管 1: 丸、三角" });
     fireEvent.click(bottle);
     expect(screen.getByRole("img", { name: "pa-zzle" })).toBeTruthy();
     expect(
@@ -121,7 +121,7 @@ describe("WaterSortPlay", () => {
   test("選択中の注ぎ元だけを選択状態として表すこと", () => {
     render(<WaterSortPlay {...baseProps} sourceBottleIndex={0} />);
     const sourceBottle = screen.getByRole("button", {
-      name: "試験管 1: 赤、青",
+      name: "試験管 1: 丸、三角",
     });
     expect(sourceBottle.getAttribute("aria-pressed")).toBe("true");
     expect(screen.queryByText("注ぎ元")).toBeNull();
@@ -403,7 +403,7 @@ describe("WaterSortPlay", () => {
     expect(screen.getAllByText("速さ")).toHaveLength(2);
     expect(screen.getAllByText("正確さ")).toHaveLength(2);
     expect(screen.getByText("01:04")).toBeTruthy();
-    expect(screen.getByText(/6色 × 1.5秒/)).toBeTruthy();
+    expect(screen.getByText(/6種類 × 1.5秒/)).toBeTruthy();
     expect(screen.queryByText(/seed:/)).toBeNull();
   });
 

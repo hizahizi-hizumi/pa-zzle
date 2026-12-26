@@ -128,7 +128,7 @@ describe("pourDestinationExample", () => {
     expect(rejections).toEqual([[], ["different-color"], [], ["full"]]);
   });
 
-  test("注げる候補は、いちばん上が左の試験管と同じ色の試験管と、空の試験管であること", () => {
+  test("注げる候補は、いちばん上が左の試験管と同じ印の試験管と、空の試験管であること", () => {
     const tops = [1, 3].map(
       (destination) => bottles[destination]?.at(-1) ?? null,
     );
@@ -143,7 +143,7 @@ describe("completeRuleExamples・destinationRuleExamples", () => {
     WaterSortRejection,
     readonly { bottles: WaterSortState }[],
   ][] = [
-    ["1色でいっぱい", "complete", completeRuleExamples],
+    ["1種類でいっぱい", "complete", completeRuleExamples],
     ["どこにも注げない", "no-destination", destinationRuleExamples],
   ];
 
@@ -160,7 +160,7 @@ describe("completeRuleExamples・destinationRuleExamples", () => {
 });
 
 describe("amountRuleExamples", () => {
-  test("入るぶんだけ移るルールで、上に続く同じ色の数は同じで、本番で移る量が2つと1つになること", () => {
+  test("入るぶんだけ移るルールで、上に続く同じ印の数は同じで、本番で移る量が2つと1つになること", () => {
     const amounts = amountRuleExamples.map((example) =>
       getWaterSortPourAmount(example.bottles, {
         sourceBottleIndex: 0,

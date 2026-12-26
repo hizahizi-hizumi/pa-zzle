@@ -10,6 +10,7 @@ import {
   HOW_TO_PLAY_GOAL_REPLAY_ROW_HEIGHT_PX,
   HowToPlayGoalFrame,
 } from "@/components/HowToPlayGoalFrame";
+import { getPlaySceneAttributes } from "@/components/play-scene";
 import type { WaterSortOperation } from "@/games/water-sort/play/use-water-sort-play";
 import { applyWaterSortMove } from "@/games/water-sort/puzzle/rules";
 import type { WaterSortState } from "@/games/water-sort/puzzle/state";
@@ -17,13 +18,13 @@ import { getPourTiming } from "@/games/water-sort/ui/board/pour/pour-timing";
 import { STANDARD_TUBE_ASPECT_RATIO } from "@/games/water-sort/ui/board/test-tube/test-tube-geometry";
 import { BottleSizeScope } from "@/games/water-sort/ui/WaterSortHowToPlayDialog/BottleSizeScope";
 import { getBottleRowWidthRatio } from "@/games/water-sort/ui/WaterSortHowToPlayDialog/bottle-size";
-import { FIGURE_GROUND_SIDE_OVERHANG_RATIO } from "@/games/water-sort/ui/WaterSortHowToPlayDialog/FigureGround";
 import { goalFigure } from "@/games/water-sort/ui/WaterSortHowToPlayDialog/figure-boards";
 import {
   HOW_TO_PLAY_POUR_ROOM_RATIO,
   HowToPlayBoard,
 } from "@/games/water-sort/ui/WaterSortHowToPlayDialog/HowToPlayBoard";
 import { onHowToPlayScroll } from "@/games/water-sort/ui/WaterSortHowToPlayDialog/how-to-play-scroll";
+import { waterSortGroundDesign } from "@/games/water-sort/ui/water-sort-ground-design";
 import { prefersReducedMotion } from "@/lib/motion";
 
 const GOAL_START_HOLD_MS = 700;
@@ -80,11 +81,20 @@ function getPourOperation(
   };
 }
 
-/** 地の張り出しと再生・下部ボタンの段まで置き場所に収める。 */
-const goalGroundOverhang = `calc(var(--water-sort-figure-bottle) * ${FIGURE_GROUND_SIDE_OVERHANG_RATIO})`;
+const playScene = getPlaySceneAttributes(waterSortGroundDesign);
 
+/** 試験管の幅を 1 とした、左右と下の地の余白。 */
+const GOAL_GROUND_MARGIN_RATIO = 0.3;
+const goalGroundMargin = `calc(var(--water-sort-figure-bottle) * ${GOAL_GROUND_MARGIN_RATIO})`;
+const goalGroundStyle: CSSProperties = {
+  ...playScene.style,
+  paddingInline: goalGroundMargin,
+  paddingBottom: goalGroundMargin,
+};
+
+/** 地の余白と再生・下部ボタンの段まで置き場所に収める。 */
 const goalSizeStyle = {
-  "--water-sort-figure-bottle": `min(calc(100cqw / (${getBottleRowWidthRatio(goalFigure.start.length)} + ${FIGURE_GROUND_SIDE_OVERHANG_RATIO * 2})), calc((100cqh - ${HOW_TO_PLAY_GOAL_REPLAY_ROW_HEIGHT_PX}px - var(--how-to-play-goal-below, 0px)) / ${HOW_TO_PLAY_POUR_ROOM_RATIO + 1 / STANDARD_TUBE_ASPECT_RATIO}), var(--water-sort-example-bottle))`,
+  "--water-sort-figure-bottle": `min(calc(100cqw / (${getBottleRowWidthRatio(goalFigure.start.length)} + ${GOAL_GROUND_MARGIN_RATIO * 2})), calc((100cqh - ${HOW_TO_PLAY_GOAL_REPLAY_ROW_HEIGHT_PX}px - var(--how-to-play-goal-below, 0px)) / ${HOW_TO_PLAY_POUR_ROOM_RATIO + 1 / STANDARD_TUBE_ASPECT_RATIO + GOAL_GROUND_MARGIN_RATIO}), var(--water-sort-example-bottle))`,
 } as CSSProperties;
 
 export function GoalPlayback() {
@@ -148,11 +158,13 @@ export function GoalPlayback() {
       <div style={goalSizeStyle}>
         <HowToPlayGoalFrame
           board={
-            // HowToPlayGoalFrame が盤面の箱の右端に再生ボタンを揃えるので、地の張り出しも箱に含める。
+            // HowToPlayGoalFrame が盤面の箱に斜めの境目を重ね、右端に再生ボタンを揃えるので、地も余白も箱に含める。
             <div
+              {...playScene}
               role="img"
               aria-label="ゴールの盤面"
-              style={{ paddingInline: goalGroundOverhang }}
+              className="bg-play-ground"
+              style={goalGroundStyle}
             >
               <HowToPlayBoard
                 ref={boardRef}
