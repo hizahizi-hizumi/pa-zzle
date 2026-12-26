@@ -1,5 +1,5 @@
 import type { NurikabeCellView } from "@/games/nurikabe/session/session";
-import { listClosedIslands } from "@/games/nurikabe/ui/board/NurikabeBoard/closed-islands";
+import { findClosedIslandCells } from "@/games/nurikabe/ui/board/NurikabeBoard/closed-islands";
 
 const blank: NurikabeCellView = {
   cell: "blank",
@@ -13,25 +13,16 @@ function createClue(clue: number, closesIsland: boolean): NurikabeCellView {
   return { ...blank, cell: "island", clue, closesIsland };
 }
 
-describe("listClosedIslands", () => {
+describe("findClosedIslandCells", () => {
   const cells = [
     ...[createClue(3, true), blank, sea],
     ...[sea, { ...blank, cell: "island" } as const, sea],
     ...[createClue(2, false), sea, blank],
   ];
 
-  test("囲んだ庭だけを、数字のマスから庭の中を進む順に並べること", () => {
-    const islands = listClosedIslands(3, 3, cells);
+  test("囲んだ庭だけの、数字と庭のマスを返すこと", () => {
+    const closedCells = findClosedIslandCells(3, 3, cells);
 
-    expect(islands).toEqual([
-      {
-        clueCell: 0,
-        cells: [
-          { cellIndex: 0, step: 0 },
-          { cellIndex: 1, step: 1 },
-          { cellIndex: 4, step: 2 },
-        ],
-      },
-    ]);
+    expect(closedCells).toEqual(new Set([0, 1, 4]));
   });
 });

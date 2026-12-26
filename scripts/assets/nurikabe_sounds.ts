@@ -1,4 +1,4 @@
-/** ぬりかべの土塀と庭の効果音を合成する。 再生成手順: docs/開発/素材再生成.md */
+/** ぬりかべの効果音を合成する。 再生成手順: docs/開発/素材再生成.md */
 
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -102,7 +102,7 @@ const recipes: readonly Recipe[] = [
     layers: createSeaPaintedLayers(23, 1800),
   },
   {
-    // 庭の砂から芽が顔を出す、小さく丸い「ぽ」。
+    // 庭の印を付ける、小さく丸い「ぽ」。
     name: "island-marked",
     durationMs: 60,
     loudnessDbfs: -43,
@@ -129,7 +129,7 @@ const recipes: readonly Recipe[] = [
     ],
   },
   {
-    // 壁土を落として砂をならす、こもった短いこすれ。
+    // 空白に戻す、こもった短いこすれ。
     name: "emptied",
     durationMs: 80,
     loudnessDbfs: -43,
@@ -149,7 +149,7 @@ const recipes: readonly Recipe[] = [
     ],
   },
   {
-    // 据えた石にこての柄が当たる、鈍く短い「こつ」。責めないよう、低く丸くする。
+    // 石にこての柄が当たるような、鈍く短い「こつ」。責めないよう、低く丸くする。
     name: "clue-rejected",
     durationMs: 120,
     loudnessDbfs: -41,
@@ -185,7 +185,7 @@ const recipes: readonly Recipe[] = [
     ],
   },
   {
-    // 庭の石を軽く打つ、澄んだ「きん」。段ごとに高さを上げて鳴らすので、基の高さは低めに置く。
+    // 石を軽く打つ、澄んだ「きん」。段ごとに高さを上げて鳴らすので、基の高さは低めに置く。
     name: "cleared-step",
     durationMs: 300,
     loudnessDbfs: -36,
@@ -218,7 +218,7 @@ const recipes: readonly Recipe[] = [
     ],
   },
   {
-    // 竹を打つ「こん」に、花の咲いた庭の静かな響き（ハ長調の三和音）を重ねる。
+    // 竹を打つ「こん」に、静かな響き（ハ長調の三和音）を重ねる。
     name: "cleared-finish",
     durationMs: 1000,
     loudnessDbfs: -28,
