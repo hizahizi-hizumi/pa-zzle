@@ -153,7 +153,7 @@ describe("FukumenzanPlayView", () => {
 
         const fTiles = readTiles("F");
 
-        expect(fTiles).toEqual(["8"]);
+        expect(fTiles).toEqual(["8F"]);
       });
     });
   });
@@ -195,7 +195,7 @@ describe("FukumenzanPlayView", () => {
       const card = getCardRow().queryByRole("button", { name: "1 の札" });
 
       expect(mTiles).toEqual(["M", "M", "M", "M", "M"]);
-      expect(dTiles).toEqual(["9"]);
+      expect(dTiles).toEqual(["9D"]);
       expect(card).not.toBeNull();
     });
   });

@@ -1,6 +1,11 @@
-import { fukumenzanToneClassNames } from "@/games/fukumenzan/ui/fukumenzan-tone";
-import { cn } from "@/lib/utils";
+import { getPlaySceneAttributes } from "@/components/play-scene";
+import { fukumenzanGroundDesign } from "@/games/fukumenzan/ui/fukumenzan-ground-design";
 
 export function FukumenzanGround() {
-  return <div className={cn("size-full", fukumenzanToneClassNames.paper)} />;
+  return (
+    <div
+      {...getPlaySceneAttributes(fukumenzanGroundDesign)}
+      className="size-full bg-play-ground"
+    />
+  );
 }

@@ -10,8 +10,8 @@ import {
   howToPlayProblem,
 } from "@/games/fukumenzan/ui/FukumenzanHowToPlayDialog/example-definitions";
 import {
-  candidateFigureStyle,
   exampleFigureClassName,
+  getCandidateFigureAttributes,
   getExampleEquationStyle,
 } from "@/games/fukumenzan/ui/FukumenzanHowToPlayDialog/figure-size";
 import {
@@ -35,12 +35,9 @@ export function EquationFigure({ figure, label }: EquationFigureProps) {
       aria-label={label}
       inert
       className={exampleFigureClassName}
-      style={candidateFigureStyle}
+      {...getCandidateFigureAttributes(howToPlayProblem)}
     >
-      <div
-        className="[container-type:size]"
-        style={getExampleEquationStyle(howToPlayProblem)}
-      >
+      <div style={getExampleEquationStyle(howToPlayProblem)}>
         <FukumenzanEquationBoard
           problem={howToPlayProblem}
           letters={letters}

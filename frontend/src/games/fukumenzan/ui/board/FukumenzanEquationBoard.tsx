@@ -6,18 +6,25 @@ import {
   useRef,
 } from "react";
 
-import { TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE } from "@/components/TutorialSpotlight";
+import { playPartStyles } from "@/components/play-part-styles";
 import type { FukumenzanSelection } from "@/games/fukumenzan/play/fukumenzan-play-state";
 import type { FukumenzanProblem } from "@/games/fukumenzan/problem/problem";
 import type { FukumenzanPuzzleState } from "@/games/fukumenzan/puzzle/state";
+import {
+  type FukumenzanEquationCell,
+  getFukumenzanColumnCount,
+  getFukumenzanRowCount,
+  getFukumenzanTileMetrics,
+  listFukumenzanLetterCells,
+} from "@/games/fukumenzan/ui/board/equation-grid";
 import { FukumenzanCandidateMarks } from "@/games/fukumenzan/ui/board/FukumenzanCandidateMarks";
-import { FukumenzanCardFace } from "@/games/fukumenzan/ui/board/FukumenzanCardFace";
+import { EquationPaper } from "@/games/fukumenzan/ui/board/FukumenzanEquationBoard/EquationPaper";
+import { MiscalculationLines } from "@/games/fukumenzan/ui/board/FukumenzanEquationBoard/MiscalculationLines";
 import {
   type FukumenzanCardDrag,
   type FukumenzanInputHandlers,
   fukumenzanDropTargetAttributes,
 } from "@/games/fukumenzan/ui/board/use-fukumenzan-input";
-import { fukumenzanToneClassNames } from "@/games/fukumenzan/ui/fukumenzan-tone";
 import { MOTION_EASING, playAnimations } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
@@ -39,9 +46,7 @@ type FukumenzanEquationBoardProps = {
     letter: number;
     place: number;
     last: boolean;
-    result: boolean;
   }) => ReactNode;
-  framedLetters?: readonly number[];
   spotlighting?: boolean;
 };
 
@@ -49,6 +54,8 @@ export const CLEAR_STEP_MS = 110;
 export const CLEAR_HOP_MS = 360;
 const CLEAR_HOLD_MS = 450;
 const CLEAR_REDUCED_MOTION_HOLD_MS = 700;
+
+const CENTER_CLASS_NAME = "top-[calc(50%+2*var(--fukumenzan-px))]";
 
 export function FukumenzanEquationBoard({
   problem,
@@ -65,13 +72,14 @@ export function FukumenzanEquationBoard({
   hint = null,
   scrollLock = "all-letters",
   renderTileCue,
-  framedLetters = [],
   spotlighting = false,
 }: FukumenzanEquationBoardProps) {
   const { addends, result } = problem;
-  const columnCount = result.length + 1;
-  const rowCount = addends.length + 1;
-  const resultTileRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const columnCount = getFukumenzanColumnCount(problem);
+  const rowCount = getFukumenzanRowCount(problem);
+  const { height: tileHeight, digitSize } = getFukumenzanTileMetrics(problem);
+  const letterCells = listFukumenzanLetterCells(problem);
+  const resultDigitRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const completeClearAnimation = useEffectEvent(onClearAnimationComplete);
 
   useEffect(() => {
@@ -80,16 +88,16 @@ export function FukumenzanEquationBoard({
     }
     return playAnimations({
       animate() {
-        return resultTileRefs.current
+        return resultDigitRefs.current
           .slice(0, result.length)
           .toReversed()
-          .flatMap((tile, place) =>
-            typeof tile?.animate === "function"
+          .flatMap((digit, place) =>
+            typeof digit?.animate === "function"
               ? [
-                  tile.animate(
+                  digit.animate(
                     [
                       { transform: "translateY(0)" },
-                      { transform: "translateY(-14%)" },
+                      { transform: "translateY(-14cqh)" },
                       { transform: "translateY(0)" },
                     ],
                     {
@@ -111,36 +119,32 @@ export function FukumenzanEquationBoard({
 
   let hintShown = false;
   const lastCellOfLetter = new Map(
-    listLetterCells(addends, result, columnCount).map(
-      ({ letterText, row, column }) => [letterText, cellKey(row, column)],
-    ),
+    letterCells.map((cell) => [cell.letterText, cellKey(cell)]),
   );
   const highlightedLetter =
     drag?.overLetter ??
     (selection?.kind === "letter" ? selection.letter : null);
 
-  const highlightedCells = new Set(
-    highlightedLetter === null
-      ? []
-      : listLetterCells(addends, result, columnCount)
-          .filter(
-            ({ letterText }) =>
-              letters.indexOf(letterText) === highlightedLetter,
-          )
-          .map(({ row, column }) => cellKey(row, column)),
+  const highlightedCells = letterCells.filter(
+    ({ letterText }) => letters.indexOf(letterText) === highlightedLetter,
   );
-  const connectedFrameCells =
-    highlightedLetter !== null && framedLetters.includes(highlightedLetter)
-      ? new Set<string>()
-      : highlightedCells;
+  const leadingZeroCells = [...addends, result].flatMap((word, row) => {
+    const letter = letters.indexOf(word.slice(0, 1));
+    return word.length > 1 && leadingZeroLetters.includes(letter)
+      ? [{ row, column: columnCount - word.length }]
+      : [];
+  });
+  const miscalculatedBoardColumns = miscalculatedColumns.map(
+    (place) => columnCount - 1 - place,
+  );
+  const leadingZeroCellKeys = new Set(leadingZeroCells.map(cellKey));
 
   function renderTile(
     letterText: string,
     key: string,
-    cell: { row: number; column: number },
+    cell: FukumenzanEquationCell,
     place: number,
     resultPlace: number | null,
-    leading: boolean,
   ) {
     const style: CSSProperties = {
       gridRow: cell.row + 1,
@@ -149,8 +153,6 @@ export function FukumenzanEquationBoard({
     const letter = letters.indexOf(letterText);
     const placed = puzzleState.placedDigits[letter] ?? null;
     const handlers = getLetterHandlers(letter);
-    const underlined =
-      resultPlace !== null && miscalculatedColumns.includes(resultPlace);
     const candidates =
       placed === null ? (puzzleState.candidateDigits[letter] ?? []) : [];
     const hinted = !hintShown && hint?.letter === letter;
@@ -159,14 +161,6 @@ export function FukumenzanEquationBoard({
       <button
         key={key}
         type="button"
-        ref={
-          resultPlace === null
-            ? undefined
-            : (element) => {
-                resultTileRefs.current[result.length - 1 - resultPlace] =
-                  element;
-              }
-        }
         {...fukumenzanDropTargetAttributes.letter(letter)}
         aria-label={
           placed !== null
@@ -178,11 +172,11 @@ export function FukumenzanEquationBoard({
         aria-pressed={highlightedLetter === letter}
         aria-disabled={interactionDisabled}
         className={cn(
-          "relative flex select-none items-center justify-center p-[6%] [-webkit-touch-callout:none] [container-type:size]",
+          "relative select-none rounded-md [-webkit-touch-callout:none] [container-type:size]",
           scrollLock === "placed-letters" && placed === null
             ? "touch-manipulation"
             : "touch-none",
-          "rounded-[18%] outline-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-solid",
+          "outline-none focus-visible:-outline-offset-2 focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-solid",
         )}
         style={style}
         {...handlers}
@@ -190,24 +184,51 @@ export function FukumenzanEquationBoard({
         {placed === null ? (
           <span
             className={cn(
-              "font-sans font-semibold leading-none",
+              "absolute inset-x-0 flex h-0 items-center justify-center",
               candidates.length > 0
-                ? "absolute inset-x-0 top-[4%] z-[1] flex h-[50%] items-center justify-center [font-size:42cqh]"
-                : "[font-size:58cqh]",
-              fukumenzanToneClassNames.ink,
+                ? "top-[34%] text-[length:calc(0.76*var(--fukumenzan-digit-size))]"
+                : [
+                    CENTER_CLASS_NAME,
+                    "text-[length:calc(0.95*var(--fukumenzan-digit-size))]",
+                  ],
+              playPartStyles.given,
             )}
           >
             {letterText}
           </span>
         ) : (
-          <FukumenzanCardFace
-            digit={placed}
-            noticed={leading && leadingZeroLetters.includes(letter)}
-            lifted={drag !== null && drag.fromLetter === letter}
-          />
-        )}
-        {highlightedLetter === letter && (
-          <SelectionFrame cell={cell} highlightedCells={connectedFrameCells} />
+          <>
+            <span
+              ref={
+                resultPlace === null
+                  ? undefined
+                  : (element) => {
+                      resultDigitRefs.current[result.length - 1 - resultPlace] =
+                        element;
+                    }
+              }
+              className={cn(
+                "absolute inset-x-0 flex h-0 items-center justify-center text-[length:var(--fukumenzan-digit-size)]",
+                CENTER_CLASS_NAME,
+                leadingZeroCellKeys.has(cellKey(cell))
+                  ? playPartStyles.wrong
+                  : playPartStyles.own,
+                drag !== null && drag.fromLetter === letter && "opacity-35",
+              )}
+            >
+              {placed}
+            </span>
+            <span
+              aria-hidden="true"
+              className={cn(
+                // マスが低い画面でも、残した文字を読める大きさに保つ。
+                "absolute top-[1em] left-[0.846em] flex size-0 items-center justify-center text-[length:max(13*var(--fukumenzan-px),min(0.8125rem,27cqh))]",
+                playPartStyles.given,
+              )}
+            >
+              {letterText}
+            </span>
+          </>
         )}
         {candidates.length > 0 && (
           <FukumenzanCandidateMarks
@@ -219,20 +240,8 @@ export function FukumenzanEquationBoard({
         {renderTileCue?.({
           letter,
           place,
-          last:
-            lastCellOfLetter.get(letterText) === cellKey(cell.row, cell.column),
-          result: resultPlace !== null,
+          last: lastCellOfLetter.get(letterText) === cellKey(cell),
         })}
-        {underlined && (
-          <span
-            aria-hidden="true"
-            className={cn(
-              "absolute inset-x-[10%] h-[8%] rounded-full",
-              fukumenzanToneClassNames.noticeLine,
-            )}
-            style={{ bottom: `-${NOTICE_LINE_OVERHANG_PERCENT}%` }}
-          />
-        )}
       </button>
     );
   }
@@ -245,7 +254,6 @@ export function FukumenzanEquationBoard({
         { row, column: columnCount - word.length + index },
         word.length - 1 - index,
         resultRow ? word.length - 1 - index : null,
-        index === 0 && word.length > 1,
       ),
     );
   }
@@ -254,123 +262,50 @@ export function FukumenzanEquationBoard({
     <div
       role="group"
       aria-label="式"
-      className="relative grid"
-      style={{
-        ["--fukumenzan-tile" as string]: `min(calc(100cqw / ${columnCount}), calc((100cqh - 1rem) / ${rowCount}), 6rem)`,
-        gridTemplateColumns: `repeat(${columnCount}, var(--fukumenzan-tile))`,
-        gridTemplateRows: `repeat(${addends.length}, var(--fukumenzan-tile)) 1rem var(--fukumenzan-tile)`,
-      }}
+      className="relative grid size-full"
+      style={
+        {
+          "--fukumenzan-px": `calc(100cqh / ${tileHeight})`,
+          "--fukumenzan-digit-size": `calc(${digitSize} * var(--fukumenzan-px))`,
+          gridTemplateColumns: `repeat(${columnCount}, minmax(0, 1fr))`,
+          gridTemplateRows: `repeat(${rowCount}, minmax(0, 1fr))`,
+        } as CSSProperties
+      }
     >
+      <EquationPaper
+        rowCount={rowCount}
+        columnCount={columnCount}
+        tileHeight={tileHeight}
+        selectedCells={highlightedCells}
+        leadingZeroCells={leadingZeroCells}
+        miscalculatedColumns={miscalculatedBoardColumns}
+        spotlighting={spotlighting}
+      />
       {addends.flatMap((addend, row) => renderWord(addend, row, false))}
       <span
         aria-hidden="true"
-        className={cn(
-          "flex items-center justify-center font-sans font-semibold leading-none text-[calc(var(--fukumenzan-tile)*0.6)]",
-          fukumenzanToneClassNames.ink,
-        )}
+        className="relative [container-type:size]"
         style={{ gridRow: addends.length, gridColumn: 1 }}
       >
-        +
-      </span>
-      <span
-        aria-hidden="true"
-        className={cn("h-0.5 self-center", fukumenzanToneClassNames.inkLine)}
-        style={{ gridRow: addends.length + 1, gridColumn: "1 / -1" }}
-      />
-      {renderWord(result, addends.length + 1, true)}
-      {spotlighting && (
-        // 計算違いの赤い線は答えのマスの下へはみ出すので、覆いから抜く範囲もその分だけ下へ広げる。
         <span
-          aria-hidden="true"
-          {...{ [TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE]: "" }}
-          className="pointer-events-none absolute inset-x-0 top-0"
-          style={{
-            bottom: `calc(var(--fukumenzan-tile) * -${NOTICE_LINE_OVERHANG_PERCENT} / 100)`,
-          }}
-        />
-      )}
+          className={cn(
+            "absolute inset-x-0 top-[calc(50%-2*var(--fukumenzan-px))] flex h-0 items-center justify-center text-[length:calc(0.9*var(--fukumenzan-digit-size))]",
+            playPartStyles.given,
+          )}
+        >
+          +
+        </span>
+      </span>
+      {renderWord(result, addends.length, true)}
+      <MiscalculationLines
+        columnCount={columnCount}
+        boardHeight={tileHeight * rowCount}
+        miscalculatedColumns={miscalculatedBoardColumns}
+      />
     </div>
   );
 }
 
-function cellKey(row: number, column: number): string {
+function cellKey({ row, column }: FukumenzanEquationCell): string {
   return `${row}:${column}`;
-}
-
-function listLetterCells(
-  addends: readonly string[],
-  result: string,
-  columnCount: number,
-): { letterText: string; row: number; column: number }[] {
-  return [...addends, result].flatMap((word, wordIndex) => {
-    const row = wordIndex === addends.length ? wordIndex + 1 : wordIndex;
-    return [...word].map((letterText, index) => ({
-      letterText,
-      row,
-      column: columnCount - word.length + index,
-    }));
-  });
-}
-
-const NOTICE_LINE_OVERHANG_PERCENT = 4;
-
-const FRAME_WIDTH = "3px";
-const FRAME_RADIUS = "18%";
-
-function SelectionFrame({
-  cell: { row, column },
-  highlightedCells,
-}: {
-  cell: { row: number; column: number };
-  highlightedCells: ReadonlySet<string>;
-}) {
-  function continues(rowOffset: number, columnOffset: number): boolean {
-    return highlightedCells.has(
-      cellKey(row + rowOffset, column + columnOffset),
-    );
-  }
-  const top = !continues(-1, 0);
-  const bottom = !continues(1, 0);
-  const left = !continues(0, -1);
-  const right = !continues(0, 1);
-  const innerCorners = [
-    { at: "top-0 left-0", shown: !top && !left && !continues(-1, -1) },
-    { at: "top-0 right-0", shown: !top && !right && !continues(-1, 1) },
-    { at: "bottom-0 left-0", shown: !bottom && !left && !continues(1, -1) },
-    { at: "bottom-0 right-0", shown: !bottom && !right && !continues(1, 1) },
-  ];
-  return (
-    <>
-      <span
-        aria-hidden="true"
-        className={cn(
-          "pointer-events-none absolute inset-0 border-solid",
-          fukumenzanToneClassNames.selectionFrame,
-        )}
-        style={{
-          borderTopWidth: top ? FRAME_WIDTH : 0,
-          borderBottomWidth: bottom ? FRAME_WIDTH : 0,
-          borderLeftWidth: left ? FRAME_WIDTH : 0,
-          borderRightWidth: right ? FRAME_WIDTH : 0,
-          borderTopLeftRadius: top && left ? FRAME_RADIUS : 0,
-          borderTopRightRadius: top && right ? FRAME_RADIUS : 0,
-          borderBottomLeftRadius: bottom && left ? FRAME_RADIUS : 0,
-          borderBottomRightRadius: bottom && right ? FRAME_RADIUS : 0,
-        }}
-      />
-      {innerCorners
-        .filter(({ shown }) => shown)
-        .map(({ at }) => (
-          <span
-            key={at}
-            aria-hidden="true"
-            className={cn(
-              "pointer-events-none absolute size-[3px]",
-              at,
-              fukumenzanToneClassNames.selectionFill,
-            )}
-          />
-        ))}
-    </>
-  );
 }

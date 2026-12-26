@@ -1,7 +1,7 @@
-import { Pencil, Undo2 } from "lucide-react";
 import { useRef } from "react";
 import { GamePlayFrame } from "@/components/GamePlayFrame";
-import { PlayActionButton } from "@/components/PlayActionButton";
+import { PlayToolButton } from "@/components/PlayToolButton";
+import { UndoButton } from "@/components/UndoButton";
 import type { FukumenzanDifficulty } from "@/games/fukumenzan/difficulty";
 import { FUKUMENZAN_DISPLAY_NAME } from "@/games/fukumenzan/display-name";
 import type {
@@ -14,6 +14,7 @@ import type {
   FukumenzanDigit,
   FukumenzanPuzzleState,
 } from "@/games/fukumenzan/puzzle/state";
+import { getFukumenzanBoardSize } from "@/games/fukumenzan/ui/board/equation-grid";
 import { FukumenzanCardRow } from "@/games/fukumenzan/ui/board/FukumenzanCardRow";
 import { FukumenzanDraggedCard } from "@/games/fukumenzan/ui/board/FukumenzanDraggedCard";
 import { FukumenzanEquationBoard } from "@/games/fukumenzan/ui/board/FukumenzanEquationBoard";
@@ -23,7 +24,6 @@ import {
 } from "@/games/fukumenzan/ui/board/use-fukumenzan-input";
 import { FukumenzanGround } from "@/games/fukumenzan/ui/FukumenzanGround";
 import { fukumenzanGroundDesign } from "@/games/fukumenzan/ui/fukumenzan-ground-design";
-import { fukumenzanToneClassNames } from "@/games/fukumenzan/ui/fukumenzan-tone";
 import { FUKUMENZAN_INPUT_LABELS } from "@/games/fukumenzan/ui/input-labels";
 import { FukumenzanResultScreen } from "@/games/fukumenzan/ui/result/FukumenzanResultScreen";
 import { useFukumenzanSoundEffects } from "@/games/fukumenzan/ui/use-fukumenzan-sound-effects";
@@ -91,6 +91,7 @@ export function FukumenzanPlay({
 }: FukumenzanPlayProps) {
   const interactionDisabled = progress !== "playing";
   useFukumenzanSoundEffects(operation, progress, problem.result.length);
+  const boardSize = getFukumenzanBoardSize(problem, INPUT_HEIGHT);
   const playAreaRef = useRef<HTMLElement>(null);
   const playBodyRef = useRef<HTMLDivElement>(null);
   const input = useFukumenzanInput({
@@ -139,69 +140,62 @@ export function FukumenzanPlay({
         />
       )}
     >
-      {}
       <div
         ref={playBodyRef}
-        className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain"
+        className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pb-5 [container-type:size]"
       >
-        {}
-        <main
-          className="flex flex-1 items-center justify-center px-4 py-4 [container-type:size]"
-          style={{ minHeight: getEquationAreaMinHeight(problem) }}
+        <div
+          className="mx-auto flex min-h-full flex-col justify-center"
+          style={{ width: boardSize.width }}
         >
-          <FukumenzanEquationBoard
-            problem={problem}
-            letters={letters}
-            puzzleState={puzzleState}
-            leadingZeroLetters={leadingZeroLetters}
-            miscalculatedColumns={miscalculatedColumns}
-            selection={input.selection}
-            drag={input.drag}
-            clearing={progress === "clearing"}
-            interactionDisabled={interactionDisabled}
-            getLetterHandlers={input.getLetterHandlers}
-            onClearAnimationComplete={onClearAnimationComplete}
-          />
-        </main>
-        <footer className="mx-auto grid w-full max-w-sm shrink-0 gap-2 px-3 pb-2 sm:max-w-3xl">
-          {}
-          <div className="mx-auto grid w-full max-w-sm grid-cols-2">
-            <PlayActionButton
-              onGround
-              icon={<Undo2 />}
-              label={PLAY_OPERATION_LABELS.undo}
-              onClick={onUndo}
-              disabled={interactionDisabled || !canUndo}
+          <main style={{ height: boardSize.height }}>
+            <FukumenzanEquationBoard
+              problem={problem}
+              letters={letters}
+              puzzleState={puzzleState}
+              leadingZeroLetters={leadingZeroLetters}
+              miscalculatedColumns={miscalculatedColumns}
+              selection={input.selection}
+              drag={input.drag}
+              clearing={progress === "clearing"}
+              interactionDisabled={interactionDisabled}
+              getLetterHandlers={input.getLetterHandlers}
+              onClearAnimationComplete={onClearAnimationComplete}
             />
-            <div className="grid" {...fukumenzanSelectionKeeperAttributes}>
-              <PlayActionButton
-                icon={<Pencil />}
-                tone={fukumenzanToneClassNames.notesToggle}
-                label={FUKUMENZAN_INPUT_LABELS.notes}
-                active={notesMode}
-                onClick={onToggleNotesMode}
-                disabled={interactionDisabled}
+          </main>
+          <footer className="grid gap-3.5 pt-4.5">
+            <FukumenzanCardRow
+              letters={letters}
+              puzzleState={puzzleState}
+              selection={input.selection}
+              drag={input.drag}
+              interactionDisabled={interactionDisabled}
+              notesMode={notesMode}
+              getCardHandlers={input.getCardHandlers}
+              getEmptySlotHandlers={input.getEmptySlotHandlers}
+            />
+            <div className="flex items-center justify-between">
+              <UndoButton
+                disabled={interactionDisabled || !canUndo}
+                onUndo={onUndo}
               />
+              <div className="w-2/5" {...fukumenzanSelectionKeeperAttributes}>
+                <PlayToolButton
+                  active={notesMode}
+                  disabled={interactionDisabled}
+                  onClick={onToggleNotesMode}
+                >
+                  {FUKUMENZAN_INPUT_LABELS.notes}
+                </PlayToolButton>
+              </div>
             </div>
-          </div>
-          <FukumenzanCardRow
-            puzzleState={puzzleState}
-            selection={input.selection}
-            drag={input.drag}
-            interactionDisabled={interactionDisabled}
-            notesMode={notesMode}
-            getCardHandlers={input.getCardHandlers}
-            getEmptySlotHandlers={input.getEmptySlotHandlers}
-          />
-        </footer>
+          </footer>
+        </div>
       </div>
       {input.drag && <FukumenzanDraggedCard drag={input.drag} />}
     </GamePlayFrame>
   );
 }
 
-const MIN_TILE_SIZE = "1.5rem";
-
-function getEquationAreaMinHeight({ addends }: FukumenzanProblem): string {
-  return `calc(${addends.length + 1} * ${MIN_TILE_SIZE} + 3rem)`;
-}
+/** 札の並びと、待った・メモの段と、その上のすき間を合わせた高さ。 */
+const INPUT_HEIGHT = "11.5rem";

@@ -249,7 +249,7 @@ describe("FukumenzanTutorial", () => {
 
       const pressed = getNotesButton().getAttribute("aria-pressed");
 
-      expect(pressed).toBeNull();
+      expect(pressed).toBe("false");
     });
   });
 
