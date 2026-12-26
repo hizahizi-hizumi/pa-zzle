@@ -16,7 +16,7 @@ import {
 } from "@/games/loop-puzzle/ui/LoopPuzzleHowToPlayDialog/figure-boards";
 
 describe("createGoalFigure", () => {
-  test("柵を全部立てると、本番の判定でクリアになること", () => {
+  test("線を全部引くと、本番の判定でクリアになること", () => {
     const { board, edgeStates } = createGoalFigure(goalLineCount);
 
     const solved = isLoopPuzzleSolved(board, edgeStates);
@@ -24,7 +24,7 @@ describe("createGoalFigure", () => {
     expect(solved).toBe(true);
   });
 
-  test("途中の盤面には、渡した数だけ柵を立てること", () => {
+  test("途中の盤面には、渡した数だけ線を引くこと", () => {
     const { edgeStates } = createGoalFigure(5);
 
     const lineCount = edgeStates.filter((state) => state === "line").length;

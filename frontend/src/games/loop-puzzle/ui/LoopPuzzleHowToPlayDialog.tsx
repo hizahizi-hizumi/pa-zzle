@@ -81,8 +81,8 @@ function renderRule(
 const menuOperations: readonly HowToPlayMenuOperation[] = [
   {
     item: playMenuOperationItems.restart,
-    text: `柵と×を/全部消して/最初の盤面に/戻します。/時間と/「${undo}」の回数は/そのままです。`,
-    note: `「${undo}」を/押しても/消した柵と×は/戻りません。`,
+    text: `線と×を/全部消して/最初の盤面に/戻します。/時間と/「${undo}」の回数は/そのままです。`,
+    note: `「${undo}」を/押しても/消した線と×は/戻りません。`,
   },
   {
     item: playMenuOperationItems.replay,
@@ -95,12 +95,12 @@ const menuOperations: readonly HowToPlayMenuOperation[] = [
 ];
 
 const keyboardKeys: readonly HowToPlayKey[] = [
-  { keys: ["Tab"], description: "盤面の杭に/丸い枠を/出します。" },
-  { keys: ["↑", "↓", "←", "→"], description: "枠を/隣の杭へ/動かします。" },
+  { keys: ["Tab"], description: "盤面の点に/丸い枠を/出します。" },
+  { keys: ["↑", "↓", "←", "→"], description: "枠を/隣の点へ/動かします。" },
   {
     keys: ["Shift", "↑", "↓", "←", "→"],
     description:
-      "枠の付いた杭から/矢印の向きに/柵を/立てられます。/押すたびに/柵・×・空白の順に/変わります。",
+      "枠の付いた点から/矢印の向きに/線を/引けます。/押すたびに/線・×・空白の順に/変わります。",
   },
 ];
 
@@ -114,39 +114,39 @@ export function LoopPuzzleHowToPlayDialog({
       open={open}
       game={game}
       groundDesign={loopPuzzleGroundDesign}
-      description="杭を/柵で/つないで/1つの輪を/作る/パズルです。"
+      description="点を/線で/つないで/1つの輪を/作る/パズルです。"
       goal={<GoalPlayback />}
       onClose={onClose}
       onOpenTutorial={onOpenTutorial}
       rules={
         <>
           {renderRule(
-            "数字のまわりに/数字と/同じ数の柵を/立てます。",
+            "数字のまわりに/数字と/同じ数の線を/引きます。",
             "clue",
             clueExamples,
-            "柵の数が/合うと/数字が/薄くなります。/数字の無いマスのまわりには/いくつでも/立てられます。",
+            "線の数が/合うと/数字が/薄くなります。/数字の無いマスのまわりには/何本でも/引けます。",
           )}
           {renderRule(
-            "枝分かれや/行き止まりが/無いように/柵を/つなげます。",
+            "枝分かれや/行き止まりが/無いように/線を/つなげます。",
             "path",
             pathExamples,
-            "柵の/付かない杭が/あっても/かまいません。",
+            "線の/付かない点が/あっても/かまいません。",
           )}
           {renderRule(
-            "全部の柵で/1つの輪を/作ります。",
+            "全部の線で/1つの輪を/作ります。",
             "loop",
             loopExamples,
-            "全部の数字が/まわりの柵の数と/合って/輪が/1つ/できたら/完成です。",
+            "全部の数字が/まわりの線の数と/合って/輪が/1つ/できたら/完成です。",
           )}
         </>
       }
       operations={
         <>
-          <HowToPlaySection title="立て方">
+          <HowToPlaySection title="引き方">
             <li>
               <HowToPlayRule
                 headingLevel={4}
-                text="杭と杭の間を/押すと/柵を/立てられます。/押すたびに/柵・×・空白の順に/変わります。"
+                text="点と点の間を/押すと/線を/引けます。/押すたびに/線・×・空白の順に/変わります。"
                 arrangement="stacked"
                 examples={<TouchableCycleExample cycle={cycleFigure} />}
               />
@@ -154,7 +154,7 @@ export function LoopPuzzleHowToPlayDialog({
             <li>
               <HowToPlayRule
                 headingLevel={4}
-                text="柵を/立てない所には/×を/付けておけます。"
+                text="線を/引かない所には/×を/付けておけます。"
                 note="0のまわり全部に/×を/付けると/0が/薄くなります。/×を/付けなくても/完成できます。"
                 arrangement="stacked"
                 examples={<TouchableCrossExample />}
@@ -163,8 +163,8 @@ export function LoopPuzzleHowToPlayDialog({
             <li>
               <HowToPlayRule
                 headingLevel={4}
-                text="杭から/杭へ/なぞると/続けて/柵を/立てられます。/離さずに/来た道を/戻ると/今立てた柵が/消えます。"
-                note="×の所も/なぞると/柵に/変わります。"
+                text="点から/点へ/なぞると/続けて/線を/引けます。/離さずに/来た道を/戻ると/今引いた線が/消えます。"
+                note="×の所も/なぞると/線に/変わります。"
                 arrangement="stacked"
                 examples={<TouchableTraceExample />}
               />
@@ -172,7 +172,7 @@ export function LoopPuzzleHowToPlayDialog({
             <li className={howToPlayAvailabilityClassNames["fine-pointer"]}>
               <HowToPlayRule
                 headingLevel={4}
-                text="杭と杭の間を/右クリックするたびに/×・柵・空白の順に/変わります。"
+                text="点と点の間を/右クリックするたびに/×・線・空白の順に/変わります。"
                 arrangement="stacked"
                 examples={<TouchableCycleExample cycle={backwardCycleFigure} />}
               />
@@ -186,7 +186,7 @@ export function LoopPuzzleHowToPlayDialog({
                 </span>
               }
               text={`「${undo}」で/1つ前の盤面に/戻します。/時間は/そのままで/「${undo}」の/回数が/増えます。`}
-              note="なぞって/立てた柵は/1回で/全部/取り消せます。/押して/変えた所は/1回ずつ/取り消せます。"
+              note="なぞって/引いた線は/1回で/全部/取り消せます。/押して/変えた所は/1回ずつ/取り消せます。"
             />
             <HowToPlayMenuOperations operations={menuOperations} />
           </HowToPlaySection>
@@ -194,7 +194,7 @@ export function LoopPuzzleHowToPlayDialog({
             <li>
               <HowToPlayRule
                 headingLevel={4}
-                text="数字が/全部/合っていても/輪が/2つ以上/あると/盤面の下に/「柵が/1つの輪に/なっていません」と/出ます。"
+                text="数字が/全部/合っていても/輪が/2つ以上/あると/盤面の下に/「線が/1つの輪に/なっていません」と/出ます。"
                 note="枝分かれや/行き止まりが/ある間は/出ません。"
                 arrangement="stacked"
                 resettable={false}
@@ -241,7 +241,7 @@ export function LoopPuzzleHowToPlayDialog({
           />
           <HowToPlayScoreRow
             measure={`「${undo}」・/「${restart}」`}
-            text="何回/使っても/点は/下がりません。/柵の立て直しや/×の付け外しでも/同じです。"
+            text="何回/使っても/点は/下がりません。/線の引き直しや/×の付け外しでも/同じです。"
           />
         </HowToPlaySection>
       }

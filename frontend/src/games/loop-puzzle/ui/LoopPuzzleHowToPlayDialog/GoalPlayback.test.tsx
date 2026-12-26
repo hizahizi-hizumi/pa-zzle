@@ -21,7 +21,6 @@ function createFinishedAnimation() {
 
 const animate = vi.fn(createFinishedAnimation);
 
-/** 柵が立つ動きは数えず、クリア演出で動いた部品だけを数える。 */
 function countClearAnimations(): number {
   const clearPartSelector = Object.values(loopClearParts)
     .map((part) => `[${part}]`)
@@ -31,10 +30,10 @@ function countClearAnimations(): number {
   ).length;
 }
 
-/** 立てた柵の数。柵の端の杭を2度数える。 */
+/** 引いた線の数。線の端の点を2度数える。 */
 function countLines(): number {
   const marks = Array.from(document.querySelectorAll("[data-dot]"), (dot) =>
-    Array.from(dot.textContent?.matchAll(/に柵/g) ?? []),
+    Array.from(dot.textContent?.matchAll(/に線/g) ?? []),
   ).flat();
   return marks.length / 2;
 }
@@ -67,7 +66,7 @@ describe("GoalPlayback", () => {
     render(<GoalPlayback />);
   });
 
-  test("何も立てていない盤面から始め、間を置いて柵を1つずつ立てていくこと", async () => {
+  test("何も引いていない盤面から始め、間を置いて線を1本ずつ引いていくこと", async () => {
     const before = countLines();
     await passTime(GOAL_START_HOLD_MS + GOAL_LINE_INTERVAL_MS);
 
@@ -102,7 +101,7 @@ describe("GoalPlayback", () => {
     expect(animate).toHaveBeenCalledTimes(animationCount);
   });
 
-  test("柵を立てている途中で飛ばすと、残りの柵の動きもクリア演出も見せず、完成した姿にすること", async () => {
+  test("線を引いている途中で飛ばすと、クリア演出を見せず、完成した姿にすること", async () => {
     await passTime(GOAL_START_HOLD_MS);
     animate.mockClear();
     fireEvent.click(screen.getByLabelText("輪ができた姿まで飛ばす"));
@@ -114,7 +113,7 @@ describe("GoalPlayback", () => {
     expect(animate).not.toHaveBeenCalled();
   });
 
-  test("飛ばすと輪ができた姿にし、見せ直すと何も立てていない盤面へ戻すこと", () => {
+  test("飛ばすと輪ができた姿にし、見せ直すと何も引いていない盤面へ戻すこと", () => {
     // 飛ばす面は指とマウスだけで受け、読み上げには出さないので、名前で探す。
     fireEvent.click(screen.getByLabelText("輪ができた姿まで飛ばす"));
     const skipped = countLines();

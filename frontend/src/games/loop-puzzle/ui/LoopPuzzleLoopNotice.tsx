@@ -29,7 +29,7 @@ export function LoopPuzzleLoopNotice({
 
   return (
     <p role="status" className="text-center text-play-context">
-      {splitIntoLoops && settled ? "柵が1つの輪になっていません" : null}
+      {splitIntoLoops && settled ? "線が1つの輪になっていません" : null}
     </p>
   );
 }

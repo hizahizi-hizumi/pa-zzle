@@ -45,7 +45,7 @@ export function TouchableTraceExample() {
         traceReturnDot,
       );
     }
-    // なぞる手の手がかりなので、押して立てた柵では先へ進めない。
+    // なぞる手の手がかりなので、押して引いた線では先へ進めない。
     return pressedEdge !== null && changed
       ? null
       : findLoopPuzzleTraceHintDot(session, traceDots);

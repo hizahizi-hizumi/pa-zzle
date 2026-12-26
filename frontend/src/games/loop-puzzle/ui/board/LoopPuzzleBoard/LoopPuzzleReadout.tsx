@@ -29,7 +29,7 @@ const directionLabels = {
 const directions = Object.keys(directionLabels) as LoopPuzzleDirection[];
 
 const edgeStateLabels = {
-  line: "柵",
+  line: "線",
   cross: "×",
 } as const satisfies Record<Exclude<LoopPuzzleEdgeState, null>, string>;
 
@@ -50,7 +50,7 @@ function describeDot(
       ? []
       : [`${directionLabels[direction]}に${edgeStateLabels[state]}`];
   });
-  return [`${row + 1}行${column + 1}列の杭`, ...marks].join(" ");
+  return [`${row + 1}行${column + 1}列の点`, ...marks].join(" ");
 }
 
 /** 読み上げと、キーボードで点を移るための、見えない盤面。 */
@@ -73,7 +73,7 @@ export function LoopPuzzleReadout({
           ),
         )}
       </ul>
-      <ul aria-label="杭">
+      <ul aria-label="点">
         {Array.from({ length: countLoopPuzzleDots(board) }, (_, dot) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: 点の番号がボタンの識別になる。
           <li key={dot}>

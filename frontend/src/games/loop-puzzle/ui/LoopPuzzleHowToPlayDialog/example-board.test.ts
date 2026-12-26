@@ -87,7 +87,7 @@ describe("ルールの例", () => {
     },
   );
 
-  test("柵が足りない数字は、途中と判定すること", () => {
+  test("線が足りない数字は、途中と判定すること", () => {
     const { board, edgeStates } = clueExamples[0];
 
     const judgement = judgeLoopPuzzleExample(
@@ -98,13 +98,13 @@ describe("ルールの例", () => {
     expect(judgement).toEqual({ verdict: "incomplete" });
   });
 
-  test("枝分かれの無い、先の切れた柵は、行き止まりを添えて途中と判定すること", () => {
+  test("枝分かれの無い、先の切れた線は、行き止まりを添えて途中と判定すること", () => {
     const judgement = judgeLoopPuzzleExample(pathExamples[1], "path");
 
     expect(judgement).toEqual({ verdict: "incomplete", deadEnd: true });
   });
 
-  test("×の例は、手がかりの柵を×に変えると、赤い0が合った数字になること", () => {
+  test("×の例は、手がかりの線を×に変えると、赤い0が合った数字になること", () => {
     const clueStates = followHints(crossExample).map(
       (edgeStates) =>
         inspectLoopPuzzleBoard(crossExample.board, edgeStates).clueStates[0],
@@ -159,10 +159,10 @@ describe("なぞる例", () => {
   }
 
   test.each([
-    ["触る前は始めの杭", initial, 0],
-    ["1つなぞったら次の杭", trace([0, 1]), 2],
-    ["戻ったら、戻った所の次の杭", trace([0, 1, 2, 1]), 2],
-    ["途中で離したら、離した杭", endLoopPuzzleSessionStroke(trace([0, 1])), 1],
+    ["触る前は始めの点", initial, 0],
+    ["1つなぞったら次の点", trace([0, 1]), 2],
+    ["戻ったら、戻った所の次の点", trace([0, 1, 2, 1]), 2],
+    ["途中で離したら、離した点", endLoopPuzzleSessionStroke(trace([0, 1])), 1],
     ["見せる道から外れたら無し", trace([0, 1, 4]), null],
     ["最後までなぞったら無し", trace(traceDots), null],
   ])("手がかりを出す点が、%s であること", (_, session, expected) => {
@@ -172,8 +172,8 @@ describe("なぞる例", () => {
   });
 
   test.each([
-    ["終わりに着いたら、来た道の1つ手前の杭", trace(traceDots), 5],
-    ["戻る途中なら、さらに1つ手前の杭", trace([0, 1, 2, 5, 8, 5]), 2],
+    ["終わりに着いたら、来た道の1つ手前の点", trace(traceDots), 5],
+    ["戻る途中なら、さらに1つ手前の点", trace([0, 1, 2, 5, 8, 5]), 2],
     ["戻り終えたら無し", trace([0, 1, 2, 5, 8, 5, 2]), null],
     ["離したら無し", endLoopPuzzleSessionStroke(trace(traceDots)), null],
     ["見せる道から外れたら無し", trace([0, 1, 4, 5]), null],
@@ -190,7 +190,7 @@ describe("なぞる例", () => {
     },
   );
 
-  test("なぞり始められる杭が、始めの杭と柵の付いた杭であること", () => {
+  test("なぞり始められる点が、始めの点と線の付いた点であること", () => {
     const { puzzleState } = trace([0, 1, 4]);
 
     const dots = listLoopPuzzleTraceStartDots(

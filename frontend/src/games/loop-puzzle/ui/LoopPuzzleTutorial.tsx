@@ -103,7 +103,7 @@ export function LoopPuzzleTutorial({
   );
   // 1回の指の動きで続けて届く操作を、描き直しを待たずに順に当てるため、今の進み具合を同時に持つ。
   const progressRef = useRef(progress);
-  // × へ進む途中で通る柵が、数字より多くなったり枝分かれしたりしても、一言を替えない。
+  // × へ進む途中で通る線が、数字より多くなったり枝分かれしたりしても、一言を替えない。
   const [settledEdgeStates, setSettledEdgeStates] =
     useState<LoopPuzzleEdgeStates | null>(null);
   const [hintedEdgeStates, setHintedEdgeStates] =
@@ -261,6 +261,13 @@ export function LoopPuzzleTutorial({
     );
   }
 
+  /** 引く所を決めるために読む数字に触れないよう、押せる範囲より小さくする。 */
+  function renderEdgeCue(
+    cue: DistributiveOmit<ComponentProps<typeof TutorialCue>, "ground">,
+  ): ReactNode {
+    return <span className="absolute inset-[14%]">{renderCue(cue)}</span>;
+  }
+
   function renderEdgeCues(): Map<number, ReactNode> {
     const cues = new Map<number, ReactNode>();
     const acknowledgedStep = lingeringStep ?? step;
@@ -268,15 +275,18 @@ export function LoopPuzzleTutorial({
       ({ targets }) => targets,
     ) ?? []) {
       if (puzzleState[edge] === "line") {
-        cues.set(edge, renderCue({ kind: "acknowledgement", id: edge }));
+        cues.set(edge, renderEdgeCue({ kind: "acknowledgement", id: edge }));
       }
     }
     if (fixEdge !== null) {
-      // 指を添えると、柵の横の赤い数字を隠す。
-      return cues.set(fixEdge, renderCue({ kind: "mark", recallId }));
+      // 指を添えると、線の横の赤い数字を隠す。
+      return cues.set(fixEdge, renderEdgeCue({ kind: "mark", recallId }));
     }
-    // 指を添えると、立てる所を決める数字を隠すので、輪郭だけで示す。
-    const nextLineCue = renderCue({ kind: "mark", recallId: recallId ?? 0 });
+    // 指を添えると、引く所を決める数字を隠すので、輪郭だけで示す。
+    const nextLineCue = renderEdgeCue({
+      kind: "mark",
+      recallId: recallId ?? 0,
+    });
     if (hint !== null) {
       return cues.set(hint.edge, nextLineCue);
     }
@@ -290,12 +300,12 @@ export function LoopPuzzleTutorial({
       step,
       boardState,
     )) {
-      cues.set(edge, renderCue({ kind: "mark", recallId }));
+      cues.set(edge, renderEdgeCue({ kind: "mark", recallId }));
     }
     return cues;
   }
 
-  /** なぞる手順の、指を置く杭と、着く杭。 */
+  /** なぞる手順の、指を置く点と、着く点。 */
   function renderDotCues(): Map<number, ReactNode> {
     const cues = new Map<number, ReactNode>();
     if (step?.kind !== "trace") {
