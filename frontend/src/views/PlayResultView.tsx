@@ -112,7 +112,10 @@ export function PlayResultView() {
 
   return (
     <ResultEmblemContext
-      value={game && <ZukanResultPiece sheetPlace={sheetPlace} />}
+      // ピースは作ったときの評価の色で描き続けるので、結果から別の結果へ戻ったときに作り直す。
+      value={
+        game && <ZukanResultPiece key={recordId} sheetPlace={sheetPlace} />
+      }
     >
       {resultScreen}
     </ResultEmblemContext>
