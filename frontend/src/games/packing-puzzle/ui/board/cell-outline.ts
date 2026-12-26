@@ -1,5 +1,8 @@
 import type { PackingPuzzleCell } from "@/games/packing-puzzle/puzzle/shape";
 
+/** 隣のピースとの境目が分かるように、ピースの面をマスの境から縮める長さ（1マスを 1 とした長さ）。 */
+export const PIECE_FACE_INSET_CELLS = 0.035;
+
 /** 座標はどれも1マスを 1 とする。 */
 type OutlinePoint = readonly [x: number, y: number];
 
@@ -98,81 +101,5 @@ export function createStraightOutlinePath(
 ): string {
   return listOutlineLoops(cells, inset)
     .map((loop) => `M${loop.map(formatPoint).join("L")}Z`)
-    .join("");
-}
-
-/** クッキーの縁の波が、マスの境から張り出す深さ（1マスを 1 とした長さ）。 */
-export const COOKIE_WAVE_DEPTH_CELLS = 0.045;
-/** 1マスの辺に並べる波の数。整数にすると、どちらの向きになぞっても同じ波になる。 */
-const WAVES_PER_CELL = 3;
-const SAMPLES_PER_CELL = 36;
-/** 曲がり角の丸みに使う、辺の両端の長さ。 */
-const CORNER_CELLS = 0.14;
-/** 曲がり角へ向けて波を静める長さ。 */
-const WAVE_FADE_CELLS = 0.12;
-
-function smoothStep(value: number): number {
-  const ratio = Math.min(1, Math.max(0, value));
-  return ratio * ratio * (3 - 2 * ratio);
-}
-
-/**
- * 型抜きの菓子の縁。どのマスの辺にも同じ波を付け、どの形をどう回しても隣の縁とすき間なくかみ合わせる。曲がる所は、波を静めてから
- * 丸みでつなぐ。
- */
-export function createCookieOutlinePath(
-  cells: readonly PackingPuzzleCell[],
-): string {
-  return listCellCornerLoops(cells)
-    .map((loop) => {
-      const sides = loop.map((from, index) => {
-        const to = loop[(index + 1) % loop.length]!;
-        return { from, along: [to[0] - from[0], to[1] - from[1]] as const };
-      });
-      function turnsAt(index: number) {
-        const { along } = sides[index % sides.length]!;
-        const previous = sides.at((index % sides.length) - 1)!.along;
-        return along[0] !== previous[0] || along[1] !== previous[1];
-      }
-      /** 辺を `ratio` だけ進んだ所の、波に乗った点。 */
-      function pointAt(index: number, ratio: number) {
-        const sideIndex = index % sides.length;
-        const {
-          from: [x, y],
-          along: [alongX, alongY],
-        } = sides[sideIndex]!;
-        const fadeIn = turnsAt(sideIndex)
-          ? smoothStep((ratio - WAVE_FADE_CELLS) / WAVE_FADE_CELLS)
-          : 1;
-        const fadeOut = turnsAt(sideIndex + 1)
-          ? smoothStep((1 - WAVE_FADE_CELLS - ratio) / WAVE_FADE_CELLS)
-          : 1;
-        const outward =
-          COOKIE_WAVE_DEPTH_CELLS *
-          Math.sin(2 * Math.PI * WAVES_PER_CELL * ratio) *
-          fadeIn *
-          fadeOut;
-        return formatPoint([
-          x + alongX * ratio + alongY * outward,
-          y + alongY * ratio - alongX * outward,
-        ]);
-      }
-      const lines = sides.map((_, index) => {
-        const start = turnsAt(index) ? CORNER_CELLS : 0;
-        const end = turnsAt(index + 1) ? 1 - CORNER_CELLS : 1;
-        const samples = Array.from(
-          { length: SAMPLES_PER_CELL - 1 },
-          (_, sample) => (sample + 1) / SAMPLES_PER_CELL,
-        ).filter((ratio) => ratio > start && ratio < end);
-        const line = [...samples, end]
-          .map((ratio) => `L${pointAt(index, ratio)}`)
-          .join("");
-        const corner = sides[(index + 1) % sides.length]!.from;
-        return turnsAt(index + 1)
-          ? `${line}Q${formatPoint(corner)} ${pointAt(index + 1, CORNER_CELLS)}`
-          : line;
-      });
-      return `M${pointAt(0, turnsAt(0) ? CORNER_CELLS : 0)}${lines.join("")}Z`;
-    })
     .join("");
 }

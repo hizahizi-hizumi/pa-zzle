@@ -20,18 +20,13 @@ import type {
 import {
   type BoardLayout,
   createBoardLayout,
-  getCellPoint,
   getPiecePlacement,
   listTrayOrder,
 } from "@/games/packing-puzzle/ui/board/board-geometry";
 import { PackingPuzzleBlockedCells } from "@/games/packing-puzzle/ui/board/PackingPuzzleBoard/PackingPuzzleBlockedCells";
-import { PackingPuzzleCrumbs } from "@/games/packing-puzzle/ui/board/PackingPuzzleBoard/PackingPuzzleCrumbs";
+import { PackingPuzzleFrameFloor } from "@/games/packing-puzzle/ui/board/PackingPuzzleBoard/PackingPuzzleFrameFloor";
 import { PackingPuzzleLandingShadow } from "@/games/packing-puzzle/ui/board/PackingPuzzleBoard/PackingPuzzleLandingShadow";
-import { PackingPuzzleLid } from "@/games/packing-puzzle/ui/board/PackingPuzzleBoard/PackingPuzzleLid";
-import { PackingPuzzleNest } from "@/games/packing-puzzle/ui/board/PackingPuzzleBoard/PackingPuzzleNest";
 import { PackingPuzzlePieceButton } from "@/games/packing-puzzle/ui/board/PackingPuzzleBoard/PackingPuzzlePieceButton";
-import { PackingPuzzleRoundCookies } from "@/games/packing-puzzle/ui/board/PackingPuzzleBoard/PackingPuzzleRoundCookies";
-import { PackingPuzzleTin } from "@/games/packing-puzzle/ui/board/PackingPuzzleBoard/PackingPuzzleTin";
 import { PackingPuzzleTrace } from "@/games/packing-puzzle/ui/board/PackingPuzzleBoard/PackingPuzzleTrace";
 import {
   PLACE_MS,
@@ -41,15 +36,8 @@ import { useTurnHint } from "@/games/packing-puzzle/ui/board/PackingPuzzleBoard/
 import { useBoardArea } from "@/games/packing-puzzle/ui/board/use-board-area";
 import { usePackingPuzzleInput } from "@/games/packing-puzzle/ui/board/use-packing-puzzle-input";
 import { usePackingPuzzleKeyboard } from "@/games/packing-puzzle/ui/board/use-packing-puzzle-keyboard";
-import {
-  type CookieDough,
-  cookieDoughs,
-  packingPuzzleColorStyle,
-} from "@/games/packing-puzzle/ui/packing-puzzle-colors";
 import { cn } from "@/lib/utils";
 import "@/games/packing-puzzle/ui/board/packing-puzzle-board.css";
-
-export type PackingPuzzleLidState = "open" | "closing" | "closed";
 
 type PackingPuzzleBoardProps = {
   board: Board;
@@ -57,12 +45,8 @@ type PackingPuzzleBoardProps = {
   /** 直前の操作。盤面はこれに合わせて、回る・揺れるなどの反応を返す。 */
   operation?: PackingPuzzleOperation | null;
   interactionDisabled: boolean;
-  lid?: PackingPuzzleLidState;
   /** ピースが回ることを、問題を開いたときの動きで伝える。 */
   hintsTurning?: boolean;
-  /** 枠の中で見せる所（チュートリアルの置き先など）。 */
-  markedCells?: readonly PackingPuzzleCell[];
-  renderCellMark?: () => ReactNode;
   /** ピースの上に重ねて描く物。 */
   renderOverlay?: (layout: BoardLayout) => ReactNode;
   /** 送る画面の中に並べて使う。指の送りはピースの上でだけ止め、キーは盤面にフォーカスがあるときだけ受ける。 */
@@ -76,27 +60,8 @@ type PackingPuzzleBoardProps = {
   onDropPiece: (pieceIndex: number, position: PackingPuzzleCell | null) => void;
 };
 
-/** 置く動きのうち、このところまで進んだら、着く先の影を見せる。 */
-const NEST_APPEAR_RATIO = 0.8;
-/** 押し合ってふくらむ波が、1マス進むのに掛かる時間。 */
-const PACKED_WAVE_MS_PER_CELL = 22;
-
-function getDough(trayIndex: number): CookieDough {
-  return cookieDoughs[trayIndex % cookieDoughs.length]!;
-}
-
-/** 置いてあるピースのマス。`exceptIndices` のピースは除く。 */
-function listPackedCells(
-  puzzleState: PackingPuzzleState,
-  shapes: readonly PackingPuzzleShape[],
-  exceptIndices: readonly (number | null)[],
-): PackingPuzzleCell[] {
-  return puzzleState.flatMap(({ position }, pieceIndex) =>
-    position === null || exceptIndices.includes(pieceIndex)
-      ? []
-      : listPackingPuzzleCoveredCells(shapes[pieceIndex]!, position),
-  );
-}
+/** 詰まったピースを照らす光が、1マス進むのに掛かる時間。 */
+const PACKED_WAVE_MS_PER_CELL = 40;
 
 type PlacedShape = { shape: PackingPuzzleShape; position: PackingPuzzleCell };
 
@@ -112,17 +77,12 @@ function getCenterDistance(first: PlacedShape, second: PlacedShape): number {
   );
 }
 
-const noCells: readonly PackingPuzzleCell[] = [];
-
 export function PackingPuzzleBoard({
   board,
   puzzleState,
   operation = null,
   interactionDisabled,
-  lid = "open",
   hintsTurning = false,
-  markedCells = noCells,
-  renderCellMark,
   renderOverlay,
   embedded = false,
   onHoldingChange,
@@ -141,6 +101,15 @@ export function PackingPuzzleBoard({
         getPackingPuzzlePieceShape(board, puzzleState, pieceIndex),
       ),
     [board, puzzleState],
+  );
+  const coveredCells = useMemo(
+    () =>
+      puzzleState.flatMap(({ position }, pieceIndex) =>
+        position === null
+          ? []
+          : listPackingPuzzleCoveredCells(shapes[pieceIndex]!, position),
+      ),
+    [puzzleState, shapes],
   );
   const trayOrder = useMemo(() => listTrayOrder(board.pieces), [board]);
 
@@ -215,36 +184,11 @@ export function PackingPuzzleBoard({
   const lastPlacedPosition =
     lastPlacedIndex === null ? null : puzzleState[lastPlacedIndex]!.position;
   const placedPiece =
-    lastPlacedIndex === null ||
-    lastPlacedPosition === null ||
-    operation === null
+    lastPlacedIndex === null || lastPlacedPosition === null
       ? null
-      : {
-          operationId: operation.id,
-          shape: shapes[lastPlacedIndex]!,
-          position: lastPlacedPosition,
-          placement: getPiecePlacement(
-            layout,
-            shapes[lastPlacedIndex]!,
-            lastPlacedIndex,
-            lastPlacedPosition,
-          )!,
-          dough: getDough(trayOrder.indexOf(lastPlacedIndex)),
-        };
-  // 全部詰まったら、最後のクッキーから外へ、押し合うように順にふくらむ。
-  const packed =
-    placedPiece !== null &&
-    puzzleState.every(({ position }) => position !== null);
-
-  const carriedIndex = carried?.pieceIndex ?? null;
-  const packedCells = useMemo(
-    () => listPackedCells(puzzleState, shapes, [carriedIndex]),
-    [puzzleState, shapes, carriedIndex],
-  );
-  const packedCellsBeforePlacing = useMemo(
-    () => listPackedCells(puzzleState, shapes, [carriedIndex, lastPlacedIndex]),
-    [puzzleState, shapes, carriedIndex, lastPlacedIndex],
-  );
+      : { shape: shapes[lastPlacedIndex]!, position: lastPlacedPosition };
+  // 全部詰まったら、最後のピースから外へ順に白く照らし、ピースの分かれ方を見せる。
+  const packed = puzzleState.every(({ position }) => position !== null);
 
   return (
     <div
@@ -255,45 +199,12 @@ export function PackingPuzzleBoard({
         "relative size-full select-none [-webkit-touch-callout:none]",
         !embedded && "touch-none",
       )}
-      style={packingPuzzleColorStyle}
     >
-      {trayOrder.map((pieceIndex) => {
-        const shape = shapes[pieceIndex]!;
-        const placement = getPiecePlacement(layout, shape, pieceIndex, null);
-        return (
-          placement !== null && (
-            <PackingPuzzleTrace
-              key={pieceIndex}
-              shape={shape}
-              x={placement.x}
-              y={placement.y}
-              cellPx={placement.cellPx}
-              shown={
-                puzzleState[pieceIndex]!.position !== null ||
-                carried?.pieceIndex === pieceIndex
-              }
-            />
-          )
-        );
-      })}
-      <PackingPuzzleTin frame={board.frame} layout={layout} />
-      <PackingPuzzleNest
+      <PackingPuzzleFrameFloor
         frame={board.frame}
         layout={layout}
-        packedCells={packedCellsBeforePlacing}
+        coveredCells={coveredCells}
       />
-      {placedPiece !== null && (
-        // 並ぶ部品と `key` が重なると、替わった後も前の影が画面に残る。
-        // 置いた所の影は、クッキーがほとんど覆ってから見せる。着いた後では、1コマだけ缶の底が覗く。
-        <PackingPuzzleNest
-          key={`nest-${placedPiece.operationId}`}
-          frame={board.frame}
-          layout={layout}
-          packedCells={packedCells}
-          delayMs={placeDurationMs * NEST_APPEAR_RATIO}
-        />
-      )}
-      <PackingPuzzleRoundCookies frame={board.frame} layout={layout} />
       {carried !== null && carried.landing !== null && (
         <PackingPuzzleLandingShadow
           layout={layout}
@@ -314,6 +225,24 @@ export function PackingPuzzleBoard({
             )}
           />
         )}
+      {layout.tray !== null &&
+        trayOrder.map((pieceIndex) => {
+          const shape = shapes[pieceIndex]!;
+          const placement = getPiecePlacement(layout, shape, pieceIndex, null);
+          return (
+            placement !== null && (
+              <PackingPuzzleTrace
+                key={pieceIndex}
+                shape={shape}
+                placement={placement}
+                shown={
+                  puzzleState[pieceIndex]!.position !== null ||
+                  carried?.pieceIndex === pieceIndex
+                }
+              />
+            )
+          );
+        })}
       {/* 問題のピースの並びは答えを左上から読んだ順なので、Tab の順と読み上げの番号には手元の並びを使う。 */}
       {trayOrder.map((pieceIndex, trayIndex) => {
         const { position } = puzzleState[pieceIndex]!;
@@ -335,10 +264,9 @@ export function PackingPuzzleBoard({
             pieceIndex={pieceIndex}
             trayIndex={trayIndex}
             shape={shape}
-            dough={getDough(trayIndex)}
+            packed={packed}
             packedDelayMs={
-              // 最後のクッキーは、押し込まれる動きだけにする。
-              packed && position !== null && pieceIndex !== lastPlacedIndex
+              packed && placedPiece !== null && position !== null
                 ? placeDurationMs +
                   PRESS_IN_MS / 2 +
                   getCenterDistance(placedPiece, { shape, position }) *
@@ -363,44 +291,7 @@ export function PackingPuzzleBoard({
           />
         );
       })}
-      {placedPiece !== null && (
-        <PackingPuzzleCrumbs
-          key={`crumbs-${placedPiece.operationId}`}
-          shape={placedPiece.shape}
-          placement={placedPiece.placement}
-          dough={placedPiece.dough}
-          delayMs={placeDurationMs}
-        />
-      )}
-      {renderCellMark !== undefined &&
-        markedCells.map((cell) => {
-          const { x, y } = getCellPoint(layout, cell);
-          return (
-            <span
-              key={`${cell.row},${cell.column}`}
-              aria-hidden="true"
-              className="pointer-events-none absolute p-0.5"
-              style={{
-                left: x,
-                top: y,
-                width: layout.frame.cellPx,
-                height: layout.frame.cellPx,
-              }}
-            >
-              <span className="relative block size-full">
-                {renderCellMark()}
-              </span>
-            </span>
-          );
-        })}
       {renderOverlay?.(layout)}
-      {lid !== "open" && (
-        <PackingPuzzleLid
-          frame={board.frame}
-          layout={layout}
-          closing={lid === "closing"}
-        />
-      )}
     </div>
   );
 }

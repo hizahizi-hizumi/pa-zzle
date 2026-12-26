@@ -158,14 +158,14 @@ describe("PackingPuzzleTutorial", () => {
     test("置けない所で離した後にほかのピースを押すと、済んだ重なりの一言をくり返さないこと", () => {
       placeByKeys(getPieceButton(squarePieceIndex), ["ArrowUp", "ArrowLeft"]);
       const violated = within(getScreen()).queryByText(
-        "丸いクッキーに重なりました",
+        "マスの無い所に重なりました",
       );
 
       fireEvent.click(getPieceButton(squarePieceIndex));
 
       expect(violated).not.toBeNull();
       expect(
-        within(getScreen()).queryByText("丸いクッキーに重なりました"),
+        within(getScreen()).queryByText("マスの無い所に重なりました"),
       ).toBeNull();
     });
   });

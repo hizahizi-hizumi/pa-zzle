@@ -12,7 +12,7 @@ describe("formatPackingPuzzleProblemFeatures", () => {
 
     expect(features).toEqual([
       { label: "枠", value: "8行×7列" },
-      { label: "内側の丸いクッキー", value: "2か所" },
+      { label: "内側のマスの無い所", value: "2か所" },
       { label: "最長のピース", value: "4マス" },
       { label: "ピース", value: "9個" },
     ]);

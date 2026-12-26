@@ -134,18 +134,6 @@ describe("PackingPuzzlePlay", () => {
     });
   });
 
-  describe("結果を受け取るまでの間の場合", () => {
-    beforeEach(() => {
-      renderPlay("result");
-    });
-
-    test("缶の蓋を閉めたままにすること", () => {
-      const lid = document.querySelector("[data-tin-lid]");
-
-      expect(lid).toBeTruthy();
-    });
-  });
-
   describe("結果の場合", () => {
     beforeEach(() => {
       renderPlay("result", result);
