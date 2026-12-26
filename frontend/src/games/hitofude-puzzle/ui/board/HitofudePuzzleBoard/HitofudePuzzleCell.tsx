@@ -95,10 +95,10 @@ export function HitofudePuzzleCell({
           onPress(cell);
         }
       }}
-      // フォーカスの枠は先端の筆先と重ならないよう、マスの外側に沿わせる。
+      // フォーカスの枠は先端の丸と重ならないよう、マスの外側に沿わせる。
       className={cn(
         "relative min-h-0 min-w-0 rounded-[22%] outline-none focus-visible:z-10 focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-offset-1 focus-visible:outline-ring disabled:cursor-default",
-        // 白い筆先を、フォーカスの膜で灰色にしない。
+        // 先端の白い丸を、フォーカスの膜で灰色にしない。
         !isHead && "focus-visible:bg-ring/25",
       )}
     >
@@ -119,7 +119,7 @@ export function HitofudePuzzleCell({
           className={cuePlacementClassName}
         >
           {state === "visited" && (
-            // 印の黒い線が濃い墨に沈まないよう、線の下に白い線を敷く。
+            // 印の黒い線が濃い道に沈まないよう、線の下に白い線を敷く。
             <span className="absolute inset-0 border-4 border-white" />
           )}
           {/* 下の縁から指すと、下の段の印では盤面の下の一言に指が重なるので、まだ何も無いマスの中を指す。 */}

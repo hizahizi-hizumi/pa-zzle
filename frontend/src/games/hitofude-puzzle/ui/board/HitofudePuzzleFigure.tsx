@@ -11,14 +11,12 @@ import {
   getGridPath,
   getHolePath,
   getOutlinePath,
-  getPaperPath,
-} from "@/games/hitofude-puzzle/ui/board/board-paper";
+} from "@/games/hitofude-puzzle/ui/board/board-shapes";
 import {
-  type BrushPoint,
-  getBrushStrokePath,
-  getNibPath,
-} from "@/games/hitofude-puzzle/ui/board/brush-stroke";
-import { cn } from "@/lib/utils";
+  getRouteLinePath,
+  ROUTE_PATH_UNIT,
+  type RoutePoint,
+} from "@/games/hitofude-puzzle/ui/board/route-line";
 
 type HitofudePuzzleFigureProps = {
   board: HitofudePuzzleBoard;
@@ -38,23 +36,19 @@ type HitofudePuzzleFigureProps = {
 
 /** 影の長さを決めたときの、盤面の一辺の px。盤面の大きさが変わっても、マスに対する影の比を保つ。 */
 const REFERENCE_BOARD_SIDE_PX = 345;
-const START_MARK_SCALE = 0.6;
-/** 完成した道を走る光と印がつながって見えないよう、印の周りに墨を残す幅。 */
-const START_MARK_GAP = 0.06;
-/** 始点の印が墨の中に収まるだけ、始点の手前から筆を入れる。 */
-const START_LEAD_IN = 0.13;
-const HEAD_SCALE = 1.2;
-/** まだ引いていないときに、先端の周りに見える墨の幅。 */
-const START_INK_WIDTH = 0.1;
+const LINE_WIDTH = 0.42;
+const START_MARK_RADIUS = 0.075;
+const HEAD_RADIUS = 0.29;
+const HEAD_OUTLINE_WIDTH = 0.07;
 const HELD_HEAD_PX = { lift: 2, shadowOffset: 6, shadowBlur: 5 } as const;
 // 指を置いたままでも、行き止まりになったことに気づけるようにする。
-const DEAD_END_HEAD_SCALE = 1.5;
+const DEAD_END_HEAD_RADIUS = 0.4;
 const DEAD_END_HEAD_OUTLINE_WIDTH = 0.05;
-const DEAD_END_BAR_HALF_LENGTH = 0.13;
-const DEAD_END_BAR_WIDTH = 0.12;
+const DEAD_END_BAR_HALF_LENGTH = 0.18;
+const DEAD_END_BAR_WIDTH = 0.14;
 // 下の道の色を残して光として読めるようにする。
-const CLEAR_TRACE_WIDTH = 0.12;
-const END_MARK_SCALE = 1.2;
+const CLEAR_TRACE_WIDTH = 0.1;
+const END_MARK_RADIUS = 0.19;
 const END_MARK_OUTLINE_WIDTH = 0.08;
 // 短い表示でも見落とさず、道と重なっても識別できるようにする。
 const BLOCKED_MARK_REACH = 0.26;
@@ -62,31 +56,12 @@ const BLOCKED_MARK_WIDTH = 0.13;
 const BLOCKED_MARK_OUTLINE_WIDTH = 0.25;
 const BLOCKED_MARK_PATH = `M${-BLOCKED_MARK_REACH} ${-BLOCKED_MARK_REACH}L${BLOCKED_MARK_REACH} ${BLOCKED_MARK_REACH}M${-BLOCKED_MARK_REACH} ${BLOCKED_MARK_REACH}L${BLOCKED_MARK_REACH} ${-BLOCKED_MARK_REACH}`;
 
-const ORIGIN: BrushPoint = { x: 0, y: 0 };
+/** 残りのマスをひと目で見つけられるよう、通ったマスの面を背景より濃くする。 */
+export const hitofudePuzzleVisitedClassName = "fill-play-own/22";
 
-function getCellCenter(size: number, cell: number): BrushPoint {
+function getCellCenter(size: number, cell: number): RoutePoint {
   const { row, column } = getHitofudePuzzleCellPosition(size, cell);
   return { x: column + 0.5, y: row + 0.5 };
-}
-
-function getStrokeStart(start: BrushPoint, next: BrushPoint): BrushPoint {
-  return {
-    x: start.x - (next.x - start.x) * START_LEAD_IN,
-    y: start.y - (next.y - start.y) * START_LEAD_IN,
-  };
-}
-
-/** 継ぎ目で縁が濃くならないよう、道の全体を1つの図形にする。 */
-function getInkPath(centers: readonly BrushPoint[]): string {
-  const [start = ORIGIN, next] = centers;
-  if (next === undefined) {
-    return getNibPath(start, HEAD_SCALE);
-  }
-  const points = [getStrokeStart(start, next), ...centers.slice(1)];
-  return points
-    .slice(1)
-    .map((to, index) => getBrushStrokePath(points[index]!, to))
-    .join("");
 }
 
 export const hitofudePuzzleFigureParts = {
@@ -113,12 +88,13 @@ export function HitofudePuzzleFigure({
   const id = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const holeFilterId = `hitofude-hole-${id}`;
   const boardClipId = `hitofude-board-${id}`;
-  const paperClipId = `hitofude-paper-${id}`;
   const heldHeadFilterId = `hitofude-held-head-${id}`;
   const unitsPerPixel = size / REFERENCE_BOARD_SIDE_PX;
   const start = getCellCenter(size, board.start);
   const head = getCellCenter(size, path.at(-1) ?? board.start);
-  const centers = path.map((cell) => getCellCenter(size, cell));
+  const routeLinePath = getRouteLinePath(
+    path.map((cell) => getCellCenter(size, cell)),
+  );
   const blockedMarkCenter =
     blockedCell === null ? null : getCellCenter(size, blockedCell);
 
@@ -131,7 +107,7 @@ export function HitofudePuzzleFigure({
     >
       <PlayRecessFilter
         id={holeFilterId}
-        depth="shallow"
+        depth="deep"
         unitsPerPixel={unitsPerPixel}
       />
       <clipPath id={boardClipId}>
@@ -145,17 +121,17 @@ export function HitofudePuzzleFigure({
           className="fill-play-recess"
         />
       </g>
-      <clipPath id={paperClipId}>
-        <path d={getPaperPath(board)} clipRule="evenodd" />
-      </clipPath>
       <path
         {...{ [hitofudePuzzleFigureParts.visitedCells]: "" }}
         d={getCellSquaresPath(size, path)}
-        clipPath={`url(#${paperClipId})`}
-        className="fill-play-own/14"
+        className={hitofudePuzzleVisitedClassName}
       />
       <path d={getGridPath(board)} className={playPartStyles.rule} />
-      <rect width={size} height={size} className={playPartStyles.rule} />
+      <rect
+        width={visibleColumns}
+        height={size}
+        className={playPartStyles.rule}
+      />
       {outlined && (
         <path
           d={getOutlinePath(board)}
@@ -163,32 +139,35 @@ export function HitofudePuzzleFigure({
           className={playPartStyles.barrier}
         />
       )}
-      <path
-        {...{ [hitofudePuzzleFigureParts.stroke]: path.length }}
-        d={getInkPath(centers)}
-        strokeWidth={path.length > 1 ? undefined : START_INK_WIDTH * 2}
-        className={cn("fill-play-own", path.length <= 1 && "stroke-play-own")}
-      />
-      {solved ? (
-        <polyline
-          {...{ [hitofudePuzzleFigureParts.clearTrace]: "" }}
-          points={centers.map(({ x, y }) => `${x},${y}`).join(" ")}
-          pathLength={1}
-          strokeDasharray="1 1"
-          strokeWidth={CLEAR_TRACE_WIDTH}
-          className="fill-none stroke-play-touch/80"
+      <g transform={`scale(${1 / ROUTE_PATH_UNIT})`}>
+        <path
+          {...{ [hitofudePuzzleFigureParts.stroke]: path.length }}
+          d={routeLinePath}
+          strokeWidth={LINE_WIDTH * ROUTE_PATH_UNIT}
+          strokeLinecap="round"
+          className="fill-none stroke-play-own"
         />
-      ) : null}
-      <path
-        d={getNibPath(start, START_MARK_SCALE)}
-        strokeWidth={START_MARK_GAP * 2}
-        className="fill-play-ground stroke-play-own [paint-order:stroke]"
+        {solved ? (
+          <path
+            {...{ [hitofudePuzzleFigureParts.clearTrace]: "" }}
+            d={routeLinePath}
+            pathLength={1}
+            strokeWidth={CLEAR_TRACE_WIDTH * ROUTE_PATH_UNIT}
+            className="fill-none stroke-play-touch/80"
+          />
+        ) : null}
+      </g>
+      <circle
+        cx={start.x}
+        cy={start.y}
+        r={START_MARK_RADIUS}
+        className="fill-play-touch"
       />
       <g transform={`translate(${head.x} ${head.y})`}>
         {solved ? (
-          <path
+          <circle
             {...{ [hitofudePuzzleFigureParts.endMark]: "" }}
-            d={getNibPath(ORIGIN, END_MARK_SCALE)}
+            r={END_MARK_RADIUS}
             strokeWidth={END_MARK_OUTLINE_WIDTH}
             className="fill-play-own stroke-play-touch"
           />
@@ -223,18 +202,16 @@ export function HitofudePuzzleFigure({
                   : undefined
               }
             >
-              <path
-                d={getNibPath(
-                  ORIGIN,
-                  isDeadEnd ? DEAD_END_HEAD_SCALE : HEAD_SCALE,
-                )}
-                strokeLinejoin="round"
-                strokeWidth={DEAD_END_HEAD_OUTLINE_WIDTH}
+              <circle
+                r={isDeadEnd ? DEAD_END_HEAD_RADIUS : HEAD_RADIUS}
+                strokeWidth={
+                  isDeadEnd ? DEAD_END_HEAD_OUTLINE_WIDTH : HEAD_OUTLINE_WIDTH
+                }
                 filter={headHeld ? `url(#${heldHeadFilterId})` : undefined}
                 className={
                   isDeadEnd
                     ? "fill-play-given stroke-play-touch"
-                    : playPartStyles.touch
+                    : "fill-play-touch stroke-play-own"
                 }
               />
               {isDeadEnd && (

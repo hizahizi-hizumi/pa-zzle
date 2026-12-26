@@ -7,9 +7,6 @@ import {
   listHitofudePuzzleOpenCells,
 } from "@/games/hitofude-puzzle/puzzle/board";
 
-/** 盤面の一辺に対する、紙の角の丸み。 */
-const PAPER_CORNER_RADIUS_RATIO = 3 / 345;
-
 export function getCellSquaresPath(
   size: number,
   cells: readonly number[],
@@ -20,26 +17,6 @@ export function getCellSquaresPath(
       return `M${column} ${row}h1v1h-1Z`;
     })
     .join("");
-}
-
-/** `fill-rule: evenodd` で塗る。 */
-export function getPaperPath({ size, holes }: HitofudePuzzleBoard): string {
-  const cutCells = new Set(holes);
-  function getCornerRadius(cell: number): number {
-    return cutCells.has(cell) ? 0 : size * PAPER_CORNER_RADIUS_RATIO;
-  }
-  const topLeft = getCornerRadius(0);
-  const topRight = getCornerRadius(size - 1);
-  const bottomRight = getCornerRadius(size * size - 1);
-  const bottomLeft = getCornerRadius(size * (size - 1));
-  const sheet = [
-    `M${topLeft} 0H${size - topRight}`,
-    `Q${size} 0 ${size} ${topRight}V${size - bottomRight}`,
-    `Q${size} ${size} ${size - bottomRight} ${size}H${bottomLeft}`,
-    `Q0 ${size} 0 ${size - bottomLeft}V${topLeft}`,
-    `Q0 0 ${topLeft} 0Z`,
-  ].join("");
-  return sheet + getCellSquaresPath(size, holes);
 }
 
 export function getHolePath(
