@@ -5,6 +5,7 @@ import {
   type ZukanFilterFeatureAxis,
   zukanPerformanceAxisLabels,
   zukanPerformanceConditionLabels,
+  zukanPerformanceConditionShortLabels,
 } from "@/app/game-home/GameHomeScreen/zukan-filter-appearance";
 import { ToggleGroup } from "@/components/ui/toggle-group";
 import { ZukanPieceSwatch } from "@/features/zukan/ui/ZukanPieceSwatch";
@@ -204,7 +205,10 @@ export function ZukanFilterPanel({
                     <ZukanFilterOption
                       key={condition}
                       value={condition}
-                      label={zukanPerformanceConditionLabels[condition]}
+                      label={zukanPerformanceConditionShortLabels[condition]}
+                      accessibleName={
+                        zukanPerformanceConditionLabels[condition]
+                      }
                       isSelected={conditions.performances.includes(condition)}
                       count={optionCounts.performances[condition]}
                       unfilteredCount={
