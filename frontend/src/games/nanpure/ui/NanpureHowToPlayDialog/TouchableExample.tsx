@@ -6,6 +6,7 @@ import {
   listNanpureExampleConflictKinds,
   listNanpureExampleOtherConflictKinds,
 } from "@/games/nanpure/ui/NanpureHowToPlayDialog/example-board";
+import type { NanpureExampleGroupState } from "@/games/nanpure/ui/NanpureHowToPlayDialog/example-group";
 import type { NanpureHowToPlayExample } from "@/games/nanpure/ui/NanpureHowToPlayDialog/figure-boards";
 import { HowToPlayBoard } from "@/games/nanpure/ui/NanpureHowToPlayDialog/HowToPlayBoard";
 import { GivenVerdictCaption } from "@/games/nanpure/ui/NanpureHowToPlayDialog/TouchableExample/GivenVerdictCaption";
@@ -13,6 +14,7 @@ import { InputControls } from "@/games/nanpure/ui/NanpureHowToPlayDialog/Touchab
 import { UnitVerdictCaption } from "@/games/nanpure/ui/NanpureHowToPlayDialog/TouchableExample/UnitVerdictCaption";
 import { useTouchableExample } from "@/games/nanpure/ui/NanpureHowToPlayDialog/use-touchable-example";
 import { nanpureGroundDesign } from "@/games/nanpure/ui/nanpure-ground-design";
+import { listNanpurePickedDigits } from "@/games/nanpure/ui/play/picked-digits";
 import { cn } from "@/lib/utils";
 
 type TouchableExampleCaption = "unit" | "given";
@@ -26,6 +28,26 @@ type TouchableExampleProps = {
 const figureCellSizeClassName =
   "[--nanpure-figure-cell:min(40px,calc(100cqw/9))] lg:[--nanpure-figure-cell:52px] [--how-to-play-unit:var(--nanpure-figure-cell)]";
 
+function listExamplePickedDigits({
+  sessions,
+  selection,
+  notesMode,
+}: NanpureExampleGroupState) {
+  const session = selection === null ? undefined : sessions[selection.board];
+  if (selection === null || session === undefined) {
+    return [];
+  }
+  const { cellIndex } = selection;
+  return listNanpurePickedDigits({
+    notesMode,
+    answer:
+      session.problem.clues[cellIndex] === null
+        ? (session.puzzleState[cellIndex] ?? null)
+        : null,
+    notes: session.notes[cellIndex] ?? [],
+  });
+}
+
 export function TouchableExample({ example, caption }: TouchableExampleProps) {
   const {
     state,
@@ -36,12 +58,7 @@ export function TouchableExample({ example, caption }: TouchableExampleProps) {
     erase,
     toggleNotesMode,
   } = useTouchableExample(example.boards, example.hints);
-  const notedDigits =
-    state.notesMode && state.selection !== null
-      ? (state.sessions[state.selection.board]?.notes[
-          state.selection.cellIndex
-        ] ?? [])
-      : [];
+  const pickedDigits = listExamplePickedDigits(state);
 
   return (
     <>
@@ -124,7 +141,7 @@ export function TouchableExample({ example, caption }: TouchableExampleProps) {
           controls={example.controls}
           availability={availability}
           notesMode={state.notesMode}
-          notedDigits={notedDigits}
+          pickedDigits={pickedDigits}
           hint={hint}
           onInputDigit={inputDigit}
           onErase={erase}

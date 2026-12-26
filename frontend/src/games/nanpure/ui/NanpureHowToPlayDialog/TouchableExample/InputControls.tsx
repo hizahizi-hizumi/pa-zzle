@@ -12,7 +12,7 @@ type InputControlsProps = {
   controls: readonly NanpureExampleControl[];
   availability: NanpureExampleInputAvailability;
   notesMode: boolean;
-  notedDigits: readonly NanpureDigit[];
+  pickedDigits: readonly NanpureDigit[];
   hint: NanpureExamplePress | null;
   onInputDigit: (digit: NanpureDigit) => void;
   onErase: () => void;
@@ -26,7 +26,7 @@ export function InputControls({
   controls,
   availability,
   notesMode,
-  notedDigits,
+  pickedDigits,
   hint,
   onInputDigit,
   onErase,
@@ -39,7 +39,7 @@ export function InputControls({
           notesMode={notesMode}
           canEnterDigit={availability.canEnterDigit}
           completedDigits={availability.completedDigits}
-          notedDigits={notedDigits}
+          pickedDigits={pickedDigits}
           size="compact"
           renderDigitOverlay={(digit) =>
             hint?.kind === "digit" && hint.digit === digit ? (

@@ -8,12 +8,20 @@ import { cn } from "@/lib/utils";
 
 export const nanpureCellToneClassNames = {
   sameUnitAsSelected: playPartStyles.relatedFace,
-  sameDigitAsSelected: "bg-play-own/18",
+  /** 選んだマスはへこみで、同じ数字のマスはへこみの無い同じ色で見せる。 */
+  sameDigitAsSelected:
+    "bg-play-selected [--play-own-color:var(--play-own-on-selected)]",
   selected: playPartStyles.selectedFace,
   clue: playPartStyles.given,
   entered: playPartStyles.own,
-  wrong: `${playPartStyles.wrongFace} ${playPartStyles.onFilledFace}`,
+  conflict: `${playPartStyles.wrongFace} ${playPartStyles.onFilledFace}`,
+  conflictingClue: playPartStyles.wrong,
+  // どこにも重ならない誤りは、決まりに反してはいないので、重なりより薄くする。
+  mistake: `${playPartStyles.wrong} font-medium bg-[color-mix(in_oklab,var(--play-wrong)_18%,var(--play-touch))]`,
   selectedWrong: "inset-ring-3 inset-ring-play-selected",
+  /** 選択の面の上では、間違いの色のままだと字が沈む。 */
+  selectedConflictingClue:
+    "text-[color-mix(in_oklab,var(--play-wrong)_75%,black)]",
 } as const;
 
 export type NanpureCellTone = keyof typeof nanpureCellToneClassNames;
@@ -62,7 +70,7 @@ type NanpureCellToneInput = NanpureCellSelectionRelation & {
   conflict: boolean;
 };
 
-/** cn は後のクラスを優先するため、重なりと誤答を選択色より後に置く。 */
+/** cn は後のクラスを優先するため、重なりと誤答を選択色より後に置く。重なった最初からある数字は、変えられないので面を塗らない。 */
 export function getNanpureCellToneClassName({
   selected,
   sameUnitAsSelected,
@@ -72,15 +80,24 @@ export function getNanpureCellToneClassName({
   mistake,
   conflict,
 }: NanpureCellToneInput): string {
+  const conflictingClue = clue && conflict;
+  const wrongEntry = !clue && (mistake || conflict);
   return cn(
     sameUnitAsSelected && nanpureCellToneClassNames.sameUnitAsSelected,
-    sameDigitAsSelected && nanpureCellToneClassNames.sameDigitAsSelected,
+    sameDigitAsSelected &&
+      !conflictingClue &&
+      nanpureCellToneClassNames.sameDigitAsSelected,
     selected && nanpureCellToneClassNames.selected,
     clue && nanpureCellToneClassNames.clue,
     !clue && value !== null && nanpureCellToneClassNames.entered,
-    (mistake || conflict) && nanpureCellToneClassNames.wrong,
-    selected &&
-      (mistake || conflict) &&
-      nanpureCellToneClassNames.selectedWrong,
+    conflictingClue && nanpureCellToneClassNames.conflictingClue,
+    conflictingClue &&
+      selected &&
+      nanpureCellToneClassNames.selectedConflictingClue,
+    wrongEntry &&
+      (conflict
+        ? nanpureCellToneClassNames.conflict
+        : nanpureCellToneClassNames.mistake),
+    wrongEntry && selected && nanpureCellToneClassNames.selectedWrong,
   );
 }
