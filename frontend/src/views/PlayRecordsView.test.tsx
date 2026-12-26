@@ -152,7 +152,7 @@ describe("PlayRecordsView", () => {
       const breakdown = screen.getByRole("region", { name: "ナンプレの内訳" });
       expect(within(breakdown).getByText("ナンプレ")).toBeTruthy();
       expect(
-        within(breakdown).getByRole("link", { name: /ゲームへ/ }),
+        within(breakdown).getByRole("link", { name: /問題選択へ/ }),
       ).toBeTruthy();
     });
   });
@@ -222,7 +222,7 @@ describe("PlayRecordsView", () => {
         name: "時間ごとの積み重ね",
       });
       const selectedPeriod = within(timeline).getByRole("region", {
-        name: "選択中の期間とゲームの記録",
+        name: "選択中の期間とパズルの記録",
       });
       const monthCell = within(timeline).getByRole("button", {
         name: `マインスイーパー ${now.getFullYear()}年${now.getMonth() + 1}月: 初クリア0問、評価アップ0問`,
@@ -253,7 +253,7 @@ describe("PlayRecordsView", () => {
         name: /内訳を見る/,
       });
       fireEvent.click(
-        within(timeline).getByRole("button", { name: "全ゲームを見る" }),
+        within(timeline).getByRole("button", { name: "全パズルを見る" }),
       );
       const orderedTimeline = within(timeline).getAllByRole("button", {
         name: /を選択/,
@@ -302,13 +302,13 @@ describe("PlayRecordsView", () => {
         name: "時間ごとの積み重ね",
       });
       const selectedPeriod = within(timeline).getByRole("region", {
-        name: "選択中の期間とゲームの記録",
+        name: "選択中の期間とパズルの記録",
       });
       fireEvent.click(
         within(timeline).getByRole("button", { name: "前の6か月" }),
       );
       fireEvent.click(
-        within(timeline).getByRole("button", { name: "全ゲームを見る" }),
+        within(timeline).getByRole("button", { name: "全パズルを見る" }),
       );
       const earlier = within(timeline).getAllByRole("button", {
         name: /マインスイーパー \d{4}年\d{1,2}月: 初クリア/,

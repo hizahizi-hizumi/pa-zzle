@@ -179,8 +179,8 @@ describe("GameResultScreen", () => {
     expect(props.onOpenGameHome).toHaveBeenCalledOnce();
   });
 
-  test("ブランドの帯からホームへ戻れること", () => {
-    const homeLink = screen.getByRole("link", { name: "pa-zzle ホーム" });
+  test("ブランドの帯からパズル選択へ戻れること", () => {
+    const homeLink = screen.getByRole("link", { name: "pa-zzle パズル選択" });
 
     const href = homeLink.getAttribute("href");
 

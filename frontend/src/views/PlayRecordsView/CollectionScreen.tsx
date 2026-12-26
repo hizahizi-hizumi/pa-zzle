@@ -79,7 +79,7 @@ export function CollectionScreen({ records, now }: CollectionScreenProps) {
           </div>
         </div>
       </div>
-      <section aria-label="ゲームごとの積み重ね" className="mt-6">
+      <section aria-label="パズルごとの積み重ね" className="mt-6">
         <CollectionTowers
           items={items}
           selectedId={activeId}

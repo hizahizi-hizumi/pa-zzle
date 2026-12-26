@@ -54,8 +54,8 @@ describe("AppErrorView", () => {
       expect(discard).toBeNull();
     });
 
-    test("ホームへ戻るを押すと、ホームを出すこと", async () => {
-      fireEvent.click(screen.getByRole("link", { name: "ホームへ戻る" }));
+    test("パズル選択へ戻るを押すと、ホームを出すこと", async () => {
+      fireEvent.click(screen.getByRole("link", { name: "パズル選択へ戻る" }));
       const home = await screen.findByText("ホーム画面");
 
       expect(home).toBeTruthy();

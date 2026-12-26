@@ -85,7 +85,7 @@ export function CollectionTimeline({
             aria-expanded={showAll}
             onClick={() => setShowAll((current) => !current)}
           >
-            {showAll ? "閉じる" : "全ゲームを見る"}
+            {showAll ? "閉じる" : "全パズルを見る"}
           </Button>
         </div>
       </div>
@@ -123,7 +123,7 @@ export function CollectionTimeline({
             <div
               className="mb-2 flex flex-col gap-x-5 text-supporting sm:flex-row sm:items-baseline"
               role="region"
-              aria-label="選択中の期間とゲームの記録"
+              aria-label="選択中の期間とパズルの記録"
               aria-live="polite"
             >
               <span className="font-semibold">
