@@ -15,7 +15,6 @@ import {
   type TutorialPlayStart,
   type TutorialStageBoardIntro,
 } from "@/components/TutorialOverlay";
-import { TutorialSpotlight } from "@/components/TutorialSpotlight";
 import pictogramSvg from "@/games/number-snake/assets/pictogram.svg?raw";
 import { NUMBER_SNAKE_DISPLAY_NAME } from "@/games/number-snake/display-name";
 import {
@@ -62,6 +61,8 @@ import {
   type TutorialMessage,
   type TutorialProgress,
 } from "@/games/tutorial";
+
+import { cn } from "@/lib/utils";
 
 type NumberSnakeTutorialProgress = TutorialProgress<
   NumberSnakeTutorialRuleId,
@@ -210,12 +211,6 @@ export function NumberSnakeTutorial({
     (cellIndex) => cellIndex !== pointedCellIndex,
   );
 
-  // 印の輪郭と、選んでいる数字の前後の輪を、同じマスに重ねない。
-  const markedCellIndices = [
-    ...outlinedCellIndices,
-    ...(pointedCellIndex === null ? [] : [pointedCellIndex]),
-  ];
-
   function listSpotlitCellIndices(): readonly number[] {
     if (mistake) {
       return mistake.reasonCellIndices;
@@ -351,7 +346,6 @@ export function NumberSnakeTutorial({
   function renderCellOverlays(): Map<number, ReactNode> {
     const placedCellIndex = lingering ? boardState.placedCellIndex : null;
     const cellIndices = new Set([
-      ...spotlitCellIndices,
       ...outlinedCellIndices,
       ...traceCellIndices.slice(0, 1),
       ...[pointedCellIndex, placedCellIndex].filter(
@@ -366,11 +360,6 @@ export function NumberSnakeTutorial({
           aria-hidden="true"
           className="pointer-events-none absolute inset-0"
         >
-          {/* マスの角を通る、ほかの数字の胴を抜かない。 */}
-          <TutorialSpotlight
-            active={spotlitCellIndices.includes(cellIndex)}
-            className="inset-0 rounded-[26%]"
-          />
           {cellIndex === placedCellIndex && (
             <span
               data-cell-cue="fitted"
@@ -408,12 +397,22 @@ export function NumberSnakeTutorial({
               data-cell-cue="hint"
               className="absolute inset-[4%] rounded-[24%]"
             >
-              <TutorialCue
-                kind="pointer"
-                placement="center"
-                recallId={recallId}
-                ground="light"
-              />
+              <TutorialCue kind="mark" recallId={recallId} ground="light" />
+              {/* 曲がり角では数字が右下へも寄るので、数字のあるマスでは、読める所まで指を離す。 */}
+              <span
+                className={cn(
+                  "absolute inset-0",
+                  session.puzzleState[cellIndex] !== null && "translate-[14%]",
+                )}
+              >
+                <TutorialCue
+                  kind="pointer"
+                  placement="center"
+                  outlined={false}
+                  recallId={recallId}
+                  ground="light"
+                />
+              </span>
             </span>
           )}
         </span>,
@@ -487,13 +486,12 @@ export function NumberSnakeTutorial({
                     (showsGoal ? goalBoardState.session : session).puzzleState
                   }
                   selectedNumber={solving ? session.selectedNumber : null}
-                  unringedCellIndices={markedCellIndices}
                   blockingNumber={session.trace?.blockedByNumber}
                   interactionDisabled={!solving}
                   cellOverlays={
                     showsGoal || !solving ? undefined : renderCellOverlays()
                   }
-                  spotlightArea={solving && spotlitCellIndices.length > 0}
+                  spotlitCellIndices={solving ? spotlitCellIndices : undefined}
                   onPressCell={(cellIndex, source) =>
                     perform({ type: "press", cellIndex, source })
                   }

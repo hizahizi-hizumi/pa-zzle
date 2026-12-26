@@ -1,20 +1,16 @@
 import { type ReactNode, useCallback } from "react";
 
+import { TutorialSpotlight } from "@/components/TutorialSpotlight";
+import {
+  type BoardPoint,
+  SPOTLIGHT_CORNER_CLASS_NAME,
+} from "@/games/number-snake/ui/board/board-geometry";
 import {
   getNumberSnakeCellAccessibleName,
   type NumberSnakeCellView,
 } from "@/games/number-snake/ui/board/cell-accessible-name";
-import {
-  NumberSnakeNumber,
-  type NumberSnakeNumberProps,
-} from "@/games/number-snake/ui/board/NumberSnakeBoard/NumberSnakeCell/NumberSnakeNumber";
+import { NumberSnakeNumber } from "@/games/number-snake/ui/board/NumberSnakeBoard/NumberSnakeCell/NumberSnakeNumber";
 import { cn } from "@/lib/utils";
-
-/** つながりから決まる、数字の姿。 */
-export type NumberSnakeCellFigure = Pick<
-  NumberSnakeNumberProps,
-  "connected" | "end" | "completed"
->;
 
 type NumberSnakeCellProps = {
   row: number;
@@ -22,12 +18,11 @@ type NumberSnakeCellProps = {
   cellIndex: number;
   view: NumberSnakeCellView;
   /** 数字の無いマスでは `null`。 */
-  figure: NumberSnakeCellFigure | null;
-  /** 選んでいる数字の、前か後ろでいちばん近い数字か。 */
-  ringed: boolean;
+  numberOffset: BoardPoint | null;
   disabled: boolean;
   focusable: boolean;
   locksTouchScroll: boolean;
+  spotlit: boolean;
   /** 押しをマスへ通す物にする。 */
   overlay?: ReactNode;
   onPress: (cellIndex: number) => void;
@@ -43,11 +38,11 @@ export function NumberSnakeCell({
   column,
   cellIndex,
   view,
-  figure,
-  ringed,
+  numberOffset,
   disabled,
   focusable,
   locksTouchScroll,
+  spotlit,
   overlay,
   onPress,
   onElementChange,
@@ -78,23 +73,26 @@ export function NumberSnakeCell({
         locksTouchScroll && "touch-none",
       )}
     >
-      {view.number === null || figure === null ? (
+      {view.number === null || numberOffset === null ? (
         <span
           aria-hidden="true"
-          className="size-[18%] rounded-full bg-(--snake-empty) group-enabled:group-active:size-[60%] group-enabled:group-hover:bg-(--snake-body) group-enabled:group-active:bg-(--snake-body)"
+          className="size-[18%] rounded-full group-enabled:group-active:size-[60%] group-enabled:group-hover:bg-(--snake-body) group-enabled:group-active:bg-(--snake-body)"
         />
       ) : (
         <NumberSnakeNumber
           number={view.number}
           given={view.given}
           separated={view.separated}
-          ringed={ringed}
-          {...figure}
+          offset={numberOffset}
         />
       )}
       <span
         aria-hidden="true"
         className="pointer-events-none absolute inset-[3%] rounded-[24%] inset-ring-(--snake-focus) group-focus-visible:inset-ring-3"
+      />
+      <TutorialSpotlight
+        active={spotlit}
+        className={cn("inset-0", SPOTLIGHT_CORNER_CLASS_NAME)}
       />
       {overlay}
     </button>

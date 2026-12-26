@@ -1,17 +1,10 @@
 import { type ReactNode, useLayoutEffect, useRef } from "react";
 import {
-  BODY_WIDTH,
-  SHAPE_CELL_SIZE,
-} from "@/games/number-snake/ui/board/board-geometry";
-import {
   getNumberSnakeClearArrivalMs,
   NUMBER_SNAKE_CLEAR_FINISH_OFFSET_MS,
   NUMBER_SNAKE_CLEAR_NUMBER_MS,
   NUMBER_SNAKE_CLEAR_NUMBER_PEAK_OFFSET,
 } from "@/games/number-snake/ui/board/board-motion-timing";
-
-import { getPathGrowthKeyframes } from "@/games/number-snake/ui/board/path-growth";
-import { numberSnakeTone } from "@/games/number-snake/ui/number-snake-tone";
 import { MOTION_EASING, playAnimations } from "@/lib/motion";
 
 type NumberSnakeClearAnimationProps = {
@@ -30,9 +23,7 @@ const CLEAR_REDUCED_MOTION_HOLD_MS = 900;
  */
 const TONGUE_DELAY_MS = 160;
 const TONGUE_MS = 200;
-/** 色の先端が関節の丸みに入ってから中心に着くまでの、1組を通る時間に対する割合。 */
-const JOINT_FILL_RATIO = BODY_WIDTH / 2 / SHAPE_CELL_SIZE;
-const SPOT_BLEND_MS = 160;
+const FACE_BLEND_MS = 160;
 
 function getSwellKeyframes(scale: number, peakOffset: number): Keyframe[] {
   // 音と合わせられるよう、いちばん大きくなる時刻をイージングで動かさない。
@@ -58,7 +49,7 @@ const tongueKeyframes: Keyframe[] = [
   { transform: "none" },
 ];
 
-function findNumberElements(container: HTMLElement): HTMLElement[] {
+function listOrderedNumberElements(container: HTMLElement): HTMLElement[] {
   return Array.from(
     container.querySelectorAll<HTMLElement>("[data-number]"),
   ).sort(
@@ -66,77 +57,53 @@ function findNumberElements(container: HTMLElement): HTMLElement[] {
   );
 }
 
-/** 色が通る順に、数字を少しふくらませ、地を体の色になじませる。頭は、色が通りきってから動かす。 */
+/** 色が通る順に、数字を少しふくらませる。頭は、色が通りきってから動かす。 */
 function animateNumbers(numbers: readonly HTMLElement[]) {
   const lastOrder = Math.max(1, numbers.length - 1);
-  return numbers.flatMap((number, order) => {
-    const delay = getNumberSnakeClearArrivalMs(order / lastOrder);
-    return [
-      order === lastOrder
-        ? undefined
-        : number.animate?.(numberKeyframes, {
-            duration: NUMBER_SNAKE_CLEAR_NUMBER_MS,
-            delay,
-          }),
-      number
-        .querySelector("[data-spot]")
-        ?.animate?.(
-          [
-            { fill: numberSnakeTone.spot },
-            { fill: numberSnakeTone["spot-done"] },
-          ],
-          { duration: SPOT_BLEND_MS, delay, fill: "backwards" },
-        ),
-    ];
-  });
-}
-
-/** 完成した色を、しっぽから頭まで胴の中に通す。 */
-function animateBody(container: HTMLElement) {
-  const links = Array.from(container.querySelectorAll("[data-done-link]"));
-  return links.flatMap((link, order) => {
-    const paths = Array.from(link.querySelectorAll("path"));
-    return paths.map((path, part) => {
-      function getArrivalMs(offset: number): number {
-        return getNumberSnakeClearArrivalMs(
-          (order + (part + offset) / paths.length) / links.length,
-        );
-      }
-      return path.animate?.(getPathGrowthKeyframes("forward"), {
-        duration: getArrivalMs(1) - getArrivalMs(0),
-        delay: getArrivalMs(0),
-        // 着くまでは、下に敷いた完成する前の色を見せて待たせる。
-        fill: "backwards",
-      });
-    });
-  });
-}
-
-/** 色の先端が関節に着くときに、胴の丸みを満たし終える。 */
-function animateJoints(container: HTMLElement) {
-  const joints = Array.from(
-    container.querySelectorAll<SVGElement>("[data-done-joint]"),
-  );
-  const linkMs = getNumberSnakeClearArrivalMs(
-    1 / Math.max(1, joints.length - 1),
-  );
-  const duration = linkMs * JOINT_FILL_RATIO;
-  return joints.map((joint, order) =>
-    joint.animate?.([{ transform: "scale(0)" }, { transform: "none" }], {
-      duration,
-      delay: Math.max(0, order * linkMs - duration),
-      easing: MOTION_EASING.enter,
-      fill: "backwards",
+  return numbers.slice(0, -1).map((number, order) =>
+    number.animate?.(numberKeyframes, {
+      duration: NUMBER_SNAKE_CLEAR_NUMBER_MS,
+      delay: getNumberSnakeClearArrivalMs(order / lastOrder),
     }),
+  );
+}
+
+/** 完成した色を、しっぽから頭まで節の順に通す。 */
+function animateFaces(container: HTMLElement) {
+  const faces = Array.from(
+    container.querySelectorAll<SVGElement>("[data-face]"),
+  );
+  const lastOrder = Math.max(
+    1,
+    ...faces.map(({ dataset }) => Number(dataset.face) - 1),
+  );
+  return faces.map((face) =>
+    face.animate?.(
+      [
+        { color: face.dataset.unfinishedColor ?? "" },
+        { color: face.style.color },
+      ],
+      {
+        duration: FACE_BLEND_MS,
+        delay: getNumberSnakeClearArrivalMs(
+          (Number(face.dataset.face) - 1) / lastOrder,
+        ),
+        // 着くまでは、完成する前の色を見せて待たせる。
+        fill: "backwards",
+      },
+    ),
   );
 }
 
 function animateHead(container: HTMLElement, numbers: readonly HTMLElement[]) {
   return [
-    numbers.at(-1)?.animate?.(headKeyframes, {
-      duration: CLEAR_FINISH_MS,
-      delay: NUMBER_SNAKE_CLEAR_FINISH_OFFSET_MS,
-    }),
+    ...[numbers.at(-1), ...container.querySelectorAll("[data-head]")].map(
+      (element) =>
+        element?.animate?.(headKeyframes, {
+          duration: CLEAR_FINISH_MS,
+          delay: NUMBER_SNAKE_CLEAR_FINISH_OFFSET_MS,
+        }),
+    ),
     container.querySelector("[data-tongue]")?.animate?.(tongueKeyframes, {
       duration: TONGUE_MS,
       delay: NUMBER_SNAKE_CLEAR_FINISH_OFFSET_MS + TONGUE_DELAY_MS,
@@ -147,11 +114,10 @@ function animateHead(container: HTMLElement, numbers: readonly HTMLElement[]) {
 }
 
 function animateSnake(container: HTMLElement): Animation[] {
-  const numbers = findNumberElements(container);
+  const numbers = listOrderedNumberElements(container);
   return [
     ...animateNumbers(numbers),
-    ...animateBody(container),
-    ...animateJoints(container),
+    ...animateFaces(container),
     ...animateHead(container, numbers),
   ].filter((animation) => animation !== undefined);
 }

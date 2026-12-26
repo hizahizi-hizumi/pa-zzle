@@ -6,6 +6,7 @@ import {
   useRef,
 } from "react";
 
+import { playPartStyles } from "@/components/play-part-styles";
 import { useTouchTap } from "@/components/touch-tap";
 import {
   listUnplacedNumberSnakeNumbers,
@@ -142,8 +143,12 @@ export function NumberSnakeNumberPad({
   return (
     <div
       className={cn(
-        "h-14 w-full rounded-full bg-(--snake-board)",
-        beside && "lg:h-auto lg:rounded-[1.75rem]",
+        "h-14 w-full",
+        // 空になった欄は、画面を動かさないよう場所だけを残す。横に並べる欄では、置いた数字の場所を見せ続ける。
+        unplacedNumbers.length > 0
+          ? playPartStyles.board
+          : beside && "lg:bg-play-board",
+        beside && "lg:h-auto lg:rounded-lg",
       )}
       style={numberSnakeToneStyle}
     >
@@ -152,13 +157,11 @@ export function NumberSnakeNumberPad({
         role="group"
         aria-label="並んだ数字"
         className={cn(
-          "relative flex touch-manipulation select-none items-center gap-(--number-pad-gap) overflow-x-auto overscroll-x-contain px-2 [-webkit-touch-callout:none] [scrollbar-width:none]",
+          "relative flex touch-manipulation select-none items-center gap-(--number-pad-gap) overflow-x-auto overscroll-x-contain px-6 [-webkit-touch-callout:none] [scrollbar-width:none]",
           // 横へ送るために切り落とす範囲を、数字の下へはみ出す物の分だけ下へ広げる。
-          numberOverlays
-            ? "h-[calc(100%+1.25rem)] rounded-t-[1.75rem] pb-5"
-            : "h-full rounded-full",
+          numberOverlays ? "h-[calc(100%+1.25rem)] pb-5" : "h-full",
           beside &&
-            "lg:h-auto lg:flex-wrap lg:content-start lg:gap-1 lg:overflow-visible lg:rounded-none lg:p-3",
+            "lg:h-auto lg:flex-wrap lg:content-start lg:gap-1 lg:overflow-visible lg:p-3",
         )}
         onKeyDown={handleKeyDown}
         onWheel={scrollByWheel}
@@ -172,7 +175,7 @@ export function NumberSnakeNumberPad({
                   aria-hidden="true"
                   className="hidden size-11 shrink-0 items-center justify-center lg:flex"
                 >
-                  <span className="size-2 rounded-full bg-(--snake-empty)" />
+                  <span className="size-2 rounded-full bg-play-rule" />
                 </span>
               )
             );
@@ -193,13 +196,16 @@ export function NumberSnakeNumberPad({
               aria-pressed={selected}
               tabIndex={selected ? 0 : -1}
               disabled={interactionDisabled}
-              className="group relative size-11 shrink-0 rounded-full outline-none"
+              className={cn(
+                "group relative h-14 w-12 shrink-0 outline-none",
+                beside && "lg:size-11",
+              )}
               {...getTapHandlers(() => onSelectNumber(number))}
             >
               <NumberSnakePadNumber number={number} selected={selected} />
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute -inset-[3px] rounded-[24%] inset-ring-(--snake-focus) group-focus-visible:inset-ring-3"
+                className="pointer-events-none absolute inset-0 rounded-lg inset-ring-(--snake-focus) group-focus-visible:inset-ring-3"
               />
               {numberOverlays?.get(number)}
             </button>

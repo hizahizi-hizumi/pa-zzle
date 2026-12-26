@@ -233,8 +233,8 @@ const placing = (
     <li>
       <HowToPlayRule
         headingLevel={4}
-        text="最初から見えている/紺の数字を/押すと/その次に/置く数字を/選べます。"
-        note="選んだ数字と/盤面でいちばん近い/前後の数字に/輪が/付きます。"
+        text="最初から見えている/白い数字を/押すと/その次に/置く数字を/選べます。"
+        note="選んだ数字と/盤面でいちばん近い/前後の数字のマスが/黄色に/なります。"
         arrangement="stacked"
         examples={
           <TouchableExample example={operationExamples.selectNext} padShown />

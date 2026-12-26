@@ -2,56 +2,73 @@ import { parseNumberSnakeNumbers } from "@/games/number-snake/puzzle/board";
 import { listNumberSnakeLinks } from "@/games/number-snake/puzzle/rules";
 import {
   getOutwardAngle,
-  listBodyJoints,
-  listBodyLinks,
+  listBodySegments,
 } from "@/games/number-snake/ui/board/NumberSnakeBoard/body-shape";
 
-function createLinks(rows: readonly string[]) {
-  return listNumberSnakeLinks(rows.length, parseNumberSnakeNumbers(rows));
+function createFigure(rows: readonly string[]) {
+  const numbers = parseNumberSnakeNumbers(rows);
+  const size = rows.length;
+  return { size, numbers, links: listNumberSnakeLinks(size, numbers) };
 }
 
-describe("listBodyLinks", () => {
-  describe("隣り合う組が1つの場合", () => {
-    const links = createLinks(["1 2 .", ". . .", ". . 9"]);
+describe("listBodySegments", () => {
+  describe("曲がり角と、離れた最後の数字のある盤面の場合", () => {
+    const { size, numbers, links } = createFigure(["1 2 .", ". 3 .", ". . 9"]);
 
-    test("マスの中心どうしを結ぶこと", () => {
-      const bodyLinks = listBodyLinks(3, links);
+    test("隣の節との境までを、つながった側にだけ伸ばすこと", () => {
+      const segments = listBodySegments(size, numbers, links);
 
-      expect(bodyLinks).toEqual([{ number: 1, paths: ["M50 50L150 50"] }]);
+      expect(segments.map(({ number, body }) => [number, body?.path])).toEqual([
+        [1, "M50 50L100 50"],
+        [2, "M98 50L125 50Q150 50 150 75L150 100"],
+        [3, "M150 98L150 150"],
+        [9, undefined],
+      ]);
     });
   });
 
-  const crossingCases = [
-    [
-      "斜めに交わる2組のうち、小さい数字の組だけを途切れさせる",
-      createLinks(["1 4 .", "3 2 .", ". . 9"]),
-      [2, 1, 1],
-    ],
-    [
-      "斜めの組が並ぶだけで交わらないときは、どの組も途切れさせない",
-      createLinks(["1 . .", "3 2 .", ". 4 9"]),
-      [1, 1, 1],
-    ],
-  ] as const;
+  describe("曲がり角の前後で、隣までの長さが違う盤面の場合", () => {
+    const { size, numbers, links } = createFigure(["1 . .", ". 2 3", ". . 9"]);
 
-  test.each(crossingCases)("%sこと", (_, links, expected) => {
-    const pathCounts = listBodyLinks(3, links).map(({ paths }) => paths.length);
+    test("半分ずつの胴を、同じまん中から始め、伸ばす丸い先を境で止めること", () => {
+      const bend = listBodySegments(size, numbers, links)[1]?.body;
 
-    expect(pathCounts).toEqual(expected);
+      expect(bend?.beforeHalf).toEqual({
+        path: "M150 143.75Q137.5 137.5 125 125L98 98",
+        roundTipReach: expect.closeTo(0.556, 2),
+      });
+      expect(bend?.afterHalf).toEqual({
+        path: "M150 143.75Q162.5 150 175 150L200 150",
+        roundTipReach: expect.closeTo(0.448, 2),
+      });
+    });
   });
-});
 
-describe("listBodyJoints", () => {
-  const links = createLinks(["1 2 .", ". 3 .", ". . 9"]);
+  describe("数字の順とマスの並びが違う盤面の場合", () => {
+    const { size, numbers, links } = createFigure(["1 4 .", "3 2 .", ". . 9"]);
 
-  test("つながった数字だけを、1つずつ返すこと", () => {
-    const joints = listBodyJoints(3, links);
+    test("数字の小さい順に重ねること", () => {
+      const segments = listBodySegments(size, numbers, links);
 
-    expect(joints).toEqual([
-      { number: 1, x: 50, y: 50 },
-      { number: 2, x: 150, y: 50 },
-      { number: 3, x: 150, y: 150 },
-    ]);
+      expect(segments.map(({ number }) => number)).toEqual([1, 2, 3, 4, 9]);
+    });
+  });
+
+  describe("頭としっぽと曲がり角がつながっている盤面の場合", () => {
+    const { size, numbers, links } = createFigure(["1 2 .", ". 3 .", "9 8 ."]);
+
+    test("数字を、曲がり角では内側へ、頭としっぽではつながる側へ寄せること", () => {
+      const segments = listBodySegments(size, numbers, links);
+      const offsets = new Map(
+        segments.map(({ number, numberOffset }) => [number, numberOffset]),
+      );
+
+      expect([1, 2, 9].map((number) => offsets.get(number))).toEqual([
+        { x: 4, y: expect.closeTo(0) },
+        { x: -6.25, y: 6.25 },
+        { x: 13, y: expect.closeTo(0) },
+      ]);
+    });
   });
 });
 
