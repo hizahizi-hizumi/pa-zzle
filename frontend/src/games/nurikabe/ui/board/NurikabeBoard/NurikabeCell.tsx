@@ -44,21 +44,6 @@ function describeCell(
   ].join(" ");
 }
 
-/** 塗る動きと完成の光の四角が、盤の丸い角からはみ出さないようにする。 */
-function getBoardCornerClassName(
-  row: number,
-  column: number,
-  width: number,
-  height: number,
-): string {
-  return cn(
-    row === 0 && column === 0 && "rounded-tl-lg",
-    row === 0 && column === width - 1 && "rounded-tr-lg",
-    row === height - 1 && column === 0 && "rounded-bl-lg",
-    row === height - 1 && column === width - 1 && "rounded-br-lg",
-  );
-}
-
 export function NurikabeCell({
   width,
   height,
@@ -99,7 +84,6 @@ export function NurikabeCell({
           data-clear-wave-step={clearWaveStep ?? undefined}
           className={cn(
             "absolute inset-0 overflow-hidden",
-            getBoardCornerClassName(row, column, width, height),
             solved && "bg-(--nurikabe-wall-lit)",
           )}
         >
@@ -109,7 +93,7 @@ export function NurikabeCell({
           />
           <span
             {...{ [SAND_COVER_ATTRIBUTE]: "" }}
-            className="absolute inset-0 bg-play-board opacity-0"
+            className="absolute inset-0 bg-play-ground opacity-0"
           />
         </span>
       ) : null}

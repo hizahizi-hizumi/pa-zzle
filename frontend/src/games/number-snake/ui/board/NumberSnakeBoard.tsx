@@ -278,8 +278,8 @@ export function NumberSnakeBoard({
         [TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE]: "",
       })}
       className={cn(
-        "relative size-full select-none rounded-lg [-webkit-touch-callout:none]",
-        playPartStyles.board,
+        "relative size-full select-none [-webkit-touch-callout:none]",
+        playPartStyles.boardEdge,
         trace && touchScrollLock === "board"
           ? "touch-none"
           : "touch-manipulation",
@@ -287,7 +287,7 @@ export function NumberSnakeBoard({
       style={
         {
           ...numberSnakeToneStyle,
-          ...getTutorialSpotlightAreaColorStyle("var(--play-board)"),
+          ...getTutorialSpotlightAreaColorStyle("var(--play-ground-color)"),
         } as CSSProperties
       }
       onKeyDown={handleKeyDown}

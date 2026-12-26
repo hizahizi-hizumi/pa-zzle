@@ -6,8 +6,4 @@ export const numberSnakeGroundDesign = {
   groundColor: "#b4cfb4",
   lineColor: "#2b6448",
   ownColor: "oklch(0.42 0.115 150)",
-  partColors: {
-    "wrong-face": "#f5d5cd",
-    selected: "#f4d868",
-  },
 } as const satisfies PlayGroundDesign;

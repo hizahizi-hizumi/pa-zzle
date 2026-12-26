@@ -27,13 +27,12 @@ export function PackingPuzzleBlockedCells({
         key={`${cell.row},${cell.column}`}
         aria-hidden="true"
         data-blocked-cell=""
-        className="pointer-events-none absolute z-10 animate-out border-play-board fade-out-0 fill-mode-forwards delay-700 duration-300"
+        className="pointer-events-none absolute z-10 animate-out border-play-touch fade-out-0 fill-mode-forwards delay-700 duration-300"
         style={{
           left: x + inset,
           top: y + inset,
           width: cellPx - inset * 2,
           height: cellPx - inset * 2,
-          borderRadius: cellPx * 0.2,
           borderWidth: cellPx * EDGE_WIDTH_RATIO,
           backgroundColor:
             "color-mix(in srgb, var(--play-wrong) 86%, transparent)",

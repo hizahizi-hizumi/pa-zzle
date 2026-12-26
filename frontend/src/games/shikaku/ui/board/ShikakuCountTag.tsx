@@ -13,7 +13,7 @@ export function ShikakuCountTag({ count, role }: ShikakuCountTagProps) {
     <span
       role={role}
       className={cn(
-        "flex items-center justify-center whitespace-nowrap rounded-md bg-play-own font-sans font-semibold text-play-touch leading-none",
+        "flex items-center justify-center whitespace-nowrap bg-play-own font-sans font-semibold text-play-touch leading-none",
         count >= LARGE_COUNT ? "text-xs" : "text-base",
       )}
       style={{ width: COUNT_TAG_SIDE_PX, height: COUNT_TAG_SIDE_PX }}

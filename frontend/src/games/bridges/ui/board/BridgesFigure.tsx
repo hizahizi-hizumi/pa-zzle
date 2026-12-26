@@ -17,11 +17,10 @@ import {
   FOCUS_RING_RADIUS,
   GUIDE_LINE_PX,
   HOVER_GHOST_OPACITY,
-  ISLAND_OUTLINE_INSET_PX,
+  ISLAND_INSET_PX,
   OVER_RIM_DASH,
   OVER_RIM_RADIUS,
   OVER_RIM_WIDTH,
-  SELECTED_RING_OFFSET_PX,
   TARGET_RING_RADIUS,
   UNFOCUSED_ROPE_OPACITY,
 } from "@/games/bridges/ui/board/BridgesFigure/figure-appearance";
@@ -186,8 +185,8 @@ export function BridgesFigure({
   const phoneCell = getPhoneCellSize(board);
   const pixel = 1 / phoneCell;
   const seamPitch = getSeamPitch(layout, phoneCell);
-  const islandRadius = ISLAND_RADIUS - ISLAND_OUTLINE_INSET_PX / phoneCell;
-  const selectedRingRadius = ISLAND_RADIUS + SELECTED_RING_OFFSET_PX * pixel;
+  const islandRadius = ISLAND_RADIUS - ISLAND_INSET_PX * pixel;
+  const selectedRingRadius = islandRadius + (GUIDE_LINE_PX.strong / 2) * pixel;
   const seaOrigin = view.margin + SHORE_INSET;
 
   /** 橋が架かった後の姿まで避け、押している間に波が半透明の橋から透けないようにする。 */
@@ -227,24 +226,14 @@ export function BridgesFigure({
       return null;
     }
     const { x, y } = islandCenters[island]!;
-    const width = GUIDE_LINE_PX.strong * pixel;
     return (
-      <>
-        <circle
-          cx={x}
-          cy={y}
-          r={radius}
-          strokeWidth={width + 2 * GUIDE_LINE_PX.casingSide * pixel}
-          className={bridgesToneClassNames.guideCasing}
-        />
-        <circle
-          cx={x}
-          cy={y}
-          r={radius}
-          strokeWidth={width}
-          className={bridgesToneClassNames.guide}
-        />
-      </>
+      <circle
+        cx={x}
+        cy={y}
+        r={radius}
+        strokeWidth={GUIDE_LINE_PX.strong * pixel}
+        className={bridgesToneClassNames.guide}
+      />
     );
   }
 

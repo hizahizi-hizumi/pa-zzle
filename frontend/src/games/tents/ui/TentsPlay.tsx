@@ -144,7 +144,7 @@ export function TentsPlay({
           </TentsClearAnimation>
         </div>
       </main>
-      <footer className="flex h-24.25 shrink-0 justify-center pt-5.5">
+      <footer className="flex shrink-0 justify-center pt-5.5 pb-play-controls">
         <UndoButton disabled={!canUndo} onUndo={onUndo} />
       </footer>
     </GamePlayFrame>

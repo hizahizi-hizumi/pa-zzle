@@ -94,13 +94,7 @@ export function ReflectionStock({
       }
       className="relative size-full [container-type:size]"
     >
-      <div
-        style={trayStyle}
-        className={cn(
-          "flex size-full justify-center rounded-lg",
-          playPartStyles.board,
-        )}
-      >
+      <div style={trayStyle} className="flex size-full justify-center">
         {pieces.map(function renderPiece(piece) {
           const remaining = stock[piece];
           const selected =
@@ -116,7 +110,7 @@ export function ReflectionStock({
               disabled={disabled || spent}
               {...getTapHandlers(() => onSelectStockPiece(piece))}
               className={cn(
-                "relative flex min-w-0 max-w-[calc(var(--reflection-stock-px)*82)] flex-1 touch-manipulation pr-[calc(var(--reflection-stock-px)*4)] select-none items-center justify-center outline-none first:rounded-l-lg last:rounded-r-lg focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-play-given enabled:hover:bg-play-related",
+                "relative flex min-w-0 max-w-[calc(var(--reflection-stock-px)*82)] flex-1 touch-manipulation pr-[calc(var(--reflection-stock-px)*4)] select-none items-center justify-center outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-play-given enabled:hover:bg-play-related",
                 layoutClassNames[density].gap,
               )}
             >
@@ -126,9 +120,9 @@ export function ReflectionStock({
                   data-selection-mark={selected ? "" : undefined}
                   data-return-target={selected ? undefined : ""}
                   className={cn(
-                    "pointer-events-none absolute inset-[calc(var(--reflection-stock-px)*3)] rounded-md",
+                    "pointer-events-none absolute inset-[calc(var(--reflection-stock-px)*3)]",
                     selected
-                      ? cn(playPartStyles.selectedFace, "shadow-recess")
+                      ? playPartStyles.selectedFace
                       : playPartStyles.touch,
                   )}
                 />
@@ -147,9 +141,8 @@ export function ReflectionStock({
               <span
                 className={cn(
                   "relative w-[1.25em] text-center leading-none whitespace-nowrap",
-                  playPartStyles.given,
+                  spent ? playPartStyles.done : playPartStyles.given,
                   layoutClassNames[density].count,
-                  spent && "opacity-40",
                 )}
               >
                 ×{remaining}

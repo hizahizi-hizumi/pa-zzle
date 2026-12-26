@@ -14,7 +14,7 @@ export function UndoButton({ disabled, onUndo }: UndoButtonProps) {
   return (
     <button
       type="button"
-      className="inline-flex size-12 items-center justify-center rounded-full border-(length:--border-width-play-line) border-(--play-line-color,var(--border)) bg-(--play-touch,var(--background)) text-(--play-given,var(--foreground)) transition-colors hover:bg-(--play-related,var(--accent)) outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50"
+      className="inline-flex size-12 items-center justify-center rounded-full bg-(--play-touch,var(--background)) text-(--play-given,var(--foreground)) transition-colors hover:bg-[color-mix(in_oklab,var(--play-touch,var(--background))_85%,var(--play-ground-color,var(--accent)))] outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50"
       aria-label={PLAY_OPERATION_LABELS.undo}
       {...getTapHandlers(onUndo)}
       disabled={disabled}

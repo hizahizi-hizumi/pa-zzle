@@ -43,7 +43,7 @@ export function CellSpotlight({ layout, cells }: CellSpotlightProps) {
       {...{ [TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE]: "" }}
       className="pointer-events-none absolute"
       style={{
-        ...getTutorialSpotlightAreaColorStyle("var(--play-board)"),
+        ...getTutorialSpotlightAreaColorStyle("var(--packing-tin-floor)"),
         left: floor.x,
         top: floor.y,
         width: rect.width - wall * 2,

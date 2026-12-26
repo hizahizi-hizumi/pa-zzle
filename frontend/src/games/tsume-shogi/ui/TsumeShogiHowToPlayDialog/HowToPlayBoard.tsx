@@ -24,7 +24,6 @@ import {
   TSUME_SHOGI_SELECTED_PIECE_GLYPH_SELECTOR,
 } from "@/games/tsume-shogi/ui/board/TsumeShogiBoard";
 import { TsumeShogiBoardLines } from "@/games/tsume-shogi/ui/board/TsumeShogiBoardLines";
-import { TsumeShogiBoardWood } from "@/games/tsume-shogi/ui/board/TsumeShogiBoardWood";
 import { TsumeShogiPromotionPicker } from "@/games/tsume-shogi/ui/board/TsumeShogiPromotionPicker";
 import { TsumeShogiSquareButton } from "@/games/tsume-shogi/ui/board/TsumeShogiSquareButton";
 import { formatTsumeShogiRank } from "@/games/tsume-shogi/ui/piece-label";
@@ -148,14 +147,6 @@ export function HowToPlayBoard({
   return (
     // 成るかの選択肢や持ち上げた駒の重なり順を盤面の中に閉じ、遊び方の層が上に留めるタブの列の上に描かないようにする。
     <div className="relative isolate grid w-fit" style={gridStyle}>
-      {}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none col-start-1 col-end-4 row-start-1 row-end-4 grid grid-cols-subgrid grid-rows-subgrid"
-        style={fadeMaskStyle}
-      >
-        <TsumeShogiBoardWood />
-      </div>
       {coordinates ? (
         <>
           <div

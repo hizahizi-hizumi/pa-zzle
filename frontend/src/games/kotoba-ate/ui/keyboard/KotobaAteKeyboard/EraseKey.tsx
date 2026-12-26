@@ -29,7 +29,7 @@ export function EraseKey({
       handlers={handlers}
       overlay={overlay}
     >
-      <span className="font-semibold">{KOTOBA_ATE_KEY_LABELS.erase}</span>
+      <span className="font-medium">{KOTOBA_ATE_KEY_LABELS.erase}</span>
     </ActionKey>
   );
 }

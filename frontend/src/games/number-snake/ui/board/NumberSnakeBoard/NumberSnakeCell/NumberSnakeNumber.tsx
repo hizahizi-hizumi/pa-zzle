@@ -16,10 +16,10 @@ const DOUBLE_DIGIT_FONT_SIZE = 40;
 const BASELINE_SHIFT_RATIO = 0.355;
 
 function getInkClassName(given: boolean, separated: boolean): string {
-  if (given) {
-    return "font-sans fill-play-touch";
+  if (separated) {
+    return playPartStyles.onFilledFace;
   }
-  return separated ? playPartStyles.wrong : playPartStyles.own;
+  return given ? "font-sans fill-play-touch" : playPartStyles.own;
 }
 
 /** 蛇の体に載る数字。親の大きさを1マスとして描く。 */
@@ -44,7 +44,10 @@ export function NumberSnakeNumber({
             y={offset.y + fontSize * BASELINE_SHIFT_RATIO}
             textAnchor="middle"
             fontSize={fontSize}
-            className={cn(getInkClassName(given, separated), "font-semibold")}
+            className={cn(
+              getInkClassName(given, separated),
+              given || separated ? "font-semibold" : "font-medium",
+            )}
           >
             {number}
           </text>

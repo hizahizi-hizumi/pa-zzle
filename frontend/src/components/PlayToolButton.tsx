@@ -41,24 +41,24 @@ export function PlayToolButton({
       aria-pressed={active}
       aria-disabled={unavailable || undefined}
       className={cn(
-        "relative flex h-11 w-full items-center justify-center gap-2 font-ui text-[0.9375rem] transition-colors outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50",
+        "relative flex h-12 w-full items-center justify-center gap-2 font-ui font-medium text-[0.9375rem] transition-colors outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50",
         // 見える面より広く押せるようにする。
         "after:absolute after:-inset-y-2.5 after:inset-x-0",
         playPartStyles.touch,
-        // 中に置く絵の線に、ボタンの縁の線を継がせない。
-        "stroke-none",
-        active === undefined && !primary ? "font-medium" : "font-semibold",
         active
           ? playPartStyles.pressedFace
           : recessed
             ? [
-                // へこみと薄い字だけで見せ、縁の線も、押せない間の薄さも重ねない。
+                // へこみと薄い字だけで見せ、押せない間の薄さを重ねない。
                 playPartStyles.slot,
-                "border-0 text-play-done disabled:opacity-100",
+                "text-play-done disabled:opacity-100",
               ]
             : primary
               ? "bg-play-line text-play-touch"
-              : "text-play-given not-aria-disabled:hover:bg-play-related",
+              : [
+                  playPartStyles.touchHover,
+                  "text-play-given aria-disabled:pointer-events-none aria-disabled:opacity-50",
+                ],
       )}
       disabled={disabled}
       {...getTapHandlers(onClick)}

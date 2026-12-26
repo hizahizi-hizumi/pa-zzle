@@ -38,7 +38,7 @@ export function PackingPuzzleLandingShadow({
     >
       <path
         d={createCookieOutlinePath(cells)}
-        fill="color-mix(in oklab, var(--play-board) 55%, var(--play-line-color))"
+        fill="color-mix(in oklab, var(--packing-tin-floor) 55%, var(--play-line-color))"
       />
     </svg>
   );

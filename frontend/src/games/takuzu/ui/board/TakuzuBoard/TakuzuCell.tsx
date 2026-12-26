@@ -7,7 +7,6 @@ import { TutorialSpotlight } from "@/components/TutorialSpotlight";
 import { getTakuzuCellPosition } from "@/games/takuzu/puzzle/board";
 import type { TakuzuCycleDirection } from "@/games/takuzu/puzzle/transitions";
 import type { TakuzuCellView } from "@/games/takuzu/session/session";
-import { takuzuCellSurfaceClassName } from "@/games/takuzu/ui/board/board-surface-style";
 import { getTakuzuCellAccessibleName } from "@/games/takuzu/ui/board/cell-accessible-name";
 import {
   takuzuCellButtonClassName,
@@ -16,15 +15,8 @@ import {
 import type { TakuzuCellCue } from "@/games/takuzu/ui/board/cell-cue";
 import { TakuzuCellFace } from "@/games/takuzu/ui/board/TakuzuCellFace";
 import { getTerminalBoardPaddingInCell } from "@/games/takuzu/ui/board/terminal-geometry";
-import {
-  runViolationCellClassName,
-  runViolationDigitClassName,
-  violatedCellPressClassName,
-} from "@/games/takuzu/ui/board/violation-mark-style";
-import {
-  violationDigitTimingClassName,
-  violationMarkTimingClassName,
-} from "@/games/takuzu/ui/board/violation-mark-timing";
+import { runViolationDigitClassName } from "@/games/takuzu/ui/board/violation-mark-style";
+import { violationDigitTimingClassName } from "@/games/takuzu/ui/board/violation-mark-timing";
 import { cn } from "@/lib/utils";
 
 type TakuzuCellProps = {
@@ -95,7 +87,6 @@ export function TakuzuCell({
       className={cn(
         "group relative flex min-h-0 min-w-0 items-center justify-center",
         takuzuCellButtonClassName,
-        takuzuCellSurfaceClassName,
       )}
       style={{ gridRow: row + 2, gridColumn: column + 2 }}
     >
@@ -110,17 +101,6 @@ export function TakuzuCell({
           right: column === size - 1 ? `-${padding.inline}` : 0,
         }}
       />
-      <span
-        aria-hidden="true"
-        className={cn(
-          "pointer-events-none absolute inset-0",
-          violationMarkTimingClassName,
-          runViolationCellClassName,
-        )}
-        data-violation-face=""
-      >
-        <span className={violatedCellPressClassName} />
-      </span>
       <span
         aria-hidden="true"
         data-focus-frame=""
@@ -168,13 +148,9 @@ export function TakuzuCell({
         data-clear-wave-step={row}
         className={cn(
           "relative size-full will-change-transform",
-          view.given
-            ? playPartStyles.given
-            : [
-                playPartStyles.own,
-                runViolationDigitClassName,
-                violationDigitTimingClassName,
-              ],
+          view.given ? playPartStyles.given : playPartStyles.own,
+          runViolationDigitClassName,
+          violationDigitTimingClassName,
         )}
       >
         <TakuzuCellFace

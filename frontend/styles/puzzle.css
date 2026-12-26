@@ -4,22 +4,22 @@
   --color-play-line: var(--play-line-color);
   --color-play-own: var(--play-own-color);
   --color-play-given: var(--play-given);
-  --color-play-board: var(--play-board);
   --color-play-rule: var(--play-rule);
   --color-play-rule-strong: var(--play-rule-strong);
   --color-play-fixed: var(--play-fixed);
   --color-play-recess: var(--play-recess);
   --color-play-touch: var(--play-touch);
-  --color-play-spent: var(--play-spent);
   --color-play-memo: var(--play-memo);
   --color-play-mark: var(--play-mark);
   --color-play-selected: var(--play-selected);
   --color-play-related: var(--play-related);
   --color-play-done: var(--play-done);
   --color-play-wrong: var(--play-wrong);
-  --color-play-wrong-face: var(--play-wrong-face);
-  --border-width-play-rule: 0.5px;
-  --border-width-play-rule-strong: 1px;
+  --spacing-play-controls: 1.6875rem;
+  --spacing-play-groups: 0.75rem;
+  --spacing-play-pieces: 3px;
+  --border-width-play-rule: 0.67px;
+  --border-width-play-rule-strong: 1.34px;
   --border-width-play-mark: 1px;
   --border-width-play-line: 1.3px;
   --border-width-play-barrier: 2px;
@@ -30,7 +30,7 @@
       color-mix(in oklab, var(--play-line-color, black) 45%, black) 30%,
       transparent
     ),
-    1.35px 1.35px 0 rgb(255 255 255 / 0.6);
+    1.35px 1.35px 0 var(--play-recess-rim, rgb(255 255 255 / 0.6));
   --shadow-recess:
     inset 1.8px 1.8px 3.2px
     color-mix(
@@ -51,15 +51,10 @@
 
 [data-play-scene] {
   --play-given: color-mix(in oklab, var(--play-line-color) 40%, #1b2026);
-  --play-board: color-mix(in oklab, var(--play-ground-color) 8%, white);
-  --play-rule: color-mix(
-    in oklab,
-    var(--play-board) 80%,
-    var(--play-line-color)
-  );
+  --play-rule: color-mix(in oklab, transparent 56%, var(--play-line-color));
   --play-rule-strong: color-mix(
     in oklab,
-    var(--play-board) 30%,
+    transparent 30%,
     var(--play-line-color)
   );
   --play-fixed: color-mix(in oklab, var(--play-line-color) 80%, black);
@@ -69,39 +64,35 @@
     var(--play-line-color)
   );
   --play-touch: #fffefb;
+  /* 背景に重ねる `PlayGroundOverlay` の濃い側と、同じ色になる。 */
   --play-ground-cut: color-mix(
-    in oklab,
+    in srgb,
     var(--play-ground-color) 90%,
     var(--play-line-color)
-  );
-  --play-spent: color-mix(
-    in oklab,
-    var(--play-ground-color) 42%,
-    var(--play-touch)
   );
   --play-mark: color-mix(
     in oklab,
     var(--play-own-color) 88%,
-    var(--play-board)
+    var(--play-ground-color)
   );
   --play-memo: color-mix(
     in oklab,
     var(--play-own-color) 88%,
-    var(--play-board)
+    var(--play-ground-color)
   );
-  --play-selected: color-mix(
+  /* 選んでいる所は、どのゲームでも背景との差が同じになるよう、背景の色から計算する。 */
+  --play-selected: oklch(
+    from var(--play-ground-color) calc(l - 0.12) min(c + 0.06, 0.115) h
+  );
+  --play-related: oklch(
+    from var(--play-ground-color) calc(l - 0.05) min(c + 0.025, 0.115) h
+  );
+  --play-done: color-mix(
     in oklab,
-    var(--play-board) 72%,
-    var(--play-own-color)
+    var(--play-line-color) 82%,
+    var(--play-ground-color)
   );
-  --play-related: color-mix(
-    in oklab,
-    var(--play-board) 91%,
-    var(--play-own-color)
-  );
-  --play-done: color-mix(in oklab, transparent 50%, var(--play-line-color));
   --play-wrong: #b3261b;
-  --play-wrong-face: color-mix(in oklab, var(--play-board) 86%, #c92f1e);
 }
 
 /* 線の太さは画面の画素の数に切り捨てられ、1倍の画面では play-rule と play-rule-strong が同じ1画素になる。 */

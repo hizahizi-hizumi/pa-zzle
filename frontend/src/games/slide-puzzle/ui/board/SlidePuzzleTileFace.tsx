@@ -18,8 +18,8 @@ import { cn } from "@/lib/utils";
 
 /** 数字はタイル幅の4 割弱にする。`cqw` は盤面の container を基準にする。 */
 const tileNumberClassByBoardSize: Record<SlidePuzzleBoardSize, string> = {
-  3: "text-[12.44cqw]",
-  4: "text-[9.33cqw]",
+  3: "font-normal text-[12.44cqw]",
+  4: "font-medium text-[9.33cqw]",
   5: "text-[7.26cqw]",
 };
 

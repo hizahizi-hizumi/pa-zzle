@@ -113,11 +113,11 @@ export function NumberSnakePlay({
         />
       )}
     >
-      <div className="min-h-0 flex-1 [--number-snake-undo-height:clamp(3.5rem,100svh-35.125rem,6.0625rem)] [container-type:size]">
-        {/* 盤面と数字の欄をひとまとまりにして、見出しと待ったの間のまん中に置く。 */}
-        <div className="grid h-full grid-cols-1 grid-rows-[minmax(0,1fr)_auto_auto_minmax(0,1fr)_var(--number-snake-undo-height)] justify-items-center lg:grid-cols-[auto_auto] lg:grid-rows-[minmax(0,1fr)_auto_auto_minmax(0,1fr)] lg:justify-center lg:gap-x-6">
+      <div className="min-h-0 flex-1 max-sm:-mt-5 [container-type:size]">
+        {/* 盤面を、見出しと数字の欄の間のまん中に置く。 */}
+        <div className="grid h-full grid-cols-1 grid-rows-[minmax(0,1fr)_auto_minmax(0,1fr)_auto_auto] justify-items-center lg:grid-cols-[auto_auto] lg:grid-rows-[minmax(0,1fr)_auto_auto_minmax(0,1fr)] lg:justify-center lg:gap-x-6">
           {/* 端のマスから始めるなぞりを、画面端から始まるブラウザの戻る操作に取られないよう、盤面の左右を空ける。 */}
-          <main className="row-start-2 aspect-square w-[min(100cqw-2rem,100cqh-4.75rem-var(--number-snake-undo-height),56rem)] lg:row-span-full lg:w-[min(100cqw-21.75rem,100cqh-1.5rem,56rem)] lg:self-center">
+          <main className="row-start-2 aspect-square w-[min(100cqw-2rem,100cqh-10rem,56rem)] lg:row-span-full lg:w-[min(100cqw-21.75rem,100cqh-1.5rem,56rem)] lg:self-center">
             <NumberSnakeClearAnimation
               active={progress === "clearing"}
               onComplete={onClearAnimationComplete}
@@ -137,7 +137,7 @@ export function NumberSnakePlay({
               />
             </NumberSnakeClearAnimation>
           </main>
-          <div className="row-start-3 mt-5 w-full lg:col-start-2 lg:row-start-2 lg:mt-0 lg:w-65">
+          <div className="row-start-4 w-full lg:col-start-2 lg:row-start-2 lg:w-65">
             <NumberSnakeNumberPad
               board={board}
               placement="beside-on-wide"
@@ -147,7 +147,7 @@ export function NumberSnakePlay({
               onSelectNumber={onSelectNumber}
             />
           </div>
-          <footer className="row-start-5 flex items-center pb-1.25 lg:col-start-2 lg:row-start-3 lg:h-14 lg:pb-0">
+          <footer className="row-start-5 flex items-center pt-play-groups pb-play-controls lg:col-start-2 lg:row-start-3 lg:h-14 lg:py-0">
             <UndoButton disabled={!canUndo} onUndo={onUndo} />
           </footer>
         </div>

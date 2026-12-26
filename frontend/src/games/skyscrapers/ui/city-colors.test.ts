@@ -60,11 +60,11 @@ describe("cityColors", () => {
       3,
     ],
     ["合わない外の数字と赤い札", "var(--play-touch)", "var(--play-wrong)", 4.5],
-    ["メモと空き地", cityColors.memo, cityColors.lot, 7],
+    ["メモと空き地", cityColors.memo, "var(--play-ground-color)", 4.5],
     [
       "メモと、選んだ行と列の空き地",
       cityColors.memo,
-      cityColors["related-lot"],
+      "var(--play-related)",
       4.5,
     ],
     ["メモと、選んだマス", cityColors.memo, "var(--play-selected)", 4.5],
@@ -77,9 +77,9 @@ describe("cityColors", () => {
     ],
     [
       "選んだ行と列の空き地と、ほかの空き地",
-      cityColors["related-lot"],
-      cityColors.lot,
-      1.2,
+      "var(--play-related)",
+      "var(--play-ground-color)",
+      1.15,
     ],
     [
       "合った外の数字と、地の濃い側",
@@ -90,7 +90,7 @@ describe("cityColors", () => {
     [
       "選んだマスと、選んだ行と列の空き地",
       "var(--play-selected)",
-      cityColors["related-lot"],
+      "var(--play-related)",
       1.2,
     ],
     [

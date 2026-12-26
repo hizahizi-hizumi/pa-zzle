@@ -10,7 +10,7 @@ export function MineMark({ stepped }: MineMarkProps) {
       aria-hidden="true"
       className={cn(
         "size-full",
-        stepped ? "text-play-wrong" : "text-play-given",
+        stepped ? "text-play-touch" : "text-play-given",
       )}
     >
       <circle cx={-1.5} cy={2.5} r={8.6} className="fill-current" />
@@ -34,9 +34,7 @@ export function MineMark({ stepped }: MineMarkProps) {
         strokeLinecap="round"
         className={cn(
           "fill-none",
-          stepped
-            ? minesweeperToneClassNames.steppedShine
-            : "stroke-play-board",
+          stepped ? "stroke-play-wrong" : minesweeperToneClassNames.openedShine,
         )}
       />
     </svg>

@@ -110,7 +110,6 @@ export function HakoiriMusumeBox({
           y={-rim}
           width={columns + rim * 2}
           height={rows + rim * 2}
-          rx={3 * pixel}
           fill={BOX_WOOD_COLOR}
         />
         {goals.map((goal, target) => (
@@ -127,7 +126,8 @@ export function HakoiriMusumeBox({
         <path
           d={floorPath}
           filter={`url(#${floorFilterId})`}
-          className="fill-play-board"
+          className="fill-play-recess stroke-play-recess"
+          strokeWidth={3 * pixel}
         />
         {walls.map((wall) => {
           const { row, column } = getHakoiriMusumeCellPosition(layout, wall);

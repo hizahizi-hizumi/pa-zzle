@@ -10,6 +10,5 @@ export const solitaireGroundDesign = {
     // 背景の濃い側と同じ明るさになり、空いた枠が見分けられなくなるのを防ぐ。
     recess:
       "color-mix(in oklab, var(--play-ground-color) 76%, var(--play-line-color))",
-    selected: "#ffeeb5",
   },
 } as const satisfies PlayGroundDesign;

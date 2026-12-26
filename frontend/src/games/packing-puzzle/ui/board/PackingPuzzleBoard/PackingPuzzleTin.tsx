@@ -6,7 +6,6 @@ import {
   type BoardLayout,
   getTinGeometry,
 } from "@/games/packing-puzzle/ui/board/board-geometry";
-import { cn } from "@/lib/utils";
 
 type PackingPuzzleTinProps = {
   frame: PackingPuzzleFrame;
@@ -45,15 +44,7 @@ function PackingPuzzleTinArt({ frame, layout }: PackingPuzzleTinProps) {
         }}
       >
         <span
-          className="absolute border border-(--packing-tin-lip)"
-          style={{
-            // 線の太さの真ん中を、線を引く所に合わせる。
-            inset: tin.lipInset - 0.5,
-            borderRadius: tin.lipCornerRadius + 0.5,
-          }}
-        />
-        <span
-          className={cn("absolute", playPartStyles.board, "shadow-recess-deep")}
+          className="absolute bg-(--packing-tin-floor) shadow-recess-deep"
           style={{ inset: tin.wall, borderRadius: tin.floorCornerRadius }}
         />
       </span>

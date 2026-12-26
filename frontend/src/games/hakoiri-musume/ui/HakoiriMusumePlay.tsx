@@ -145,7 +145,7 @@ export function HakoiriMusumePlay({
         </main>
         <footer
           className={cn(
-            "flex shrink-0 flex-col items-center justify-end gap-1 px-4 pb-6.75 [@media(max-height:30rem)]:h-auto [@media(max-height:30rem)]:justify-center [@media(max-height:30rem)]:pb-0",
+            "flex shrink-0 flex-col items-center justify-end gap-1 px-4 pb-play-controls [@media(max-height:30rem)]:h-auto [@media(max-height:30rem)]:justify-center [@media(max-height:30rem)]:pb-0",
             hinted ? "pt-1" : "h-24.25",
           )}
         >

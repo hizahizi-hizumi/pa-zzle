@@ -3,7 +3,7 @@ import { useId, useMemo } from "react";
 import { PlayRecessFilter } from "@/components/PlayRecessFilter";
 import { playPartStyles } from "@/components/play-part-styles";
 import type { MinesweeperVisibleCell } from "@/games/minesweeper/session/session";
-import { getMinesweeperBoardGeometry } from "@/games/minesweeper/ui/board/board-geometry";
+import { getMinesweeperPixelLength } from "@/games/minesweeper/ui/board/board-geometry";
 import { buildTurfPath } from "@/games/minesweeper/ui/board/MinesweeperBoard/MinesweeperBoardSurface/turf-path";
 import { minesweeperToneClassNames } from "@/games/minesweeper/ui/board/minesweeper-tone";
 
@@ -27,7 +27,7 @@ export function MinesweeperBoardSurface({
   cells,
 }: MinesweeperBoardSurfaceProps) {
   const id = `minesweeper-surface-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
-  const { unitsPerPixel, radius, rim } = getMinesweeperBoardGeometry(columns);
+  const unitsPerPixel = getMinesweeperPixelLength(columns);
   const turfPath = useMemo(
     () =>
       buildTurfPath(rows, columns, (row, column) => {
@@ -51,28 +51,19 @@ export function MinesweeperBoardSurface({
           unitsPerPixel={unitsPerPixel}
         />
         <clipPath id={`${id}-board`}>
-          <rect width={columns} height={rows} rx={radius} />
+          <rect width={columns} height={rows} />
         </clipPath>
         <clipPath id={`${id}-turf`}>
           <path d={turfPath} />
         </clipPath>
       </defs>
-      {/* 開いたマスの縁の光は盤の形で切るので、マスを開いても動かない盤の縁の光を別に敷く。 */}
-      <rect
-        x={rim}
-        y={rim}
-        width={columns}
-        height={rows}
-        rx={radius}
-        className="fill-white/60"
-      />
       <g clipPath={`url(#${id}-board)`}>
         <g filter={`url(#${id}-recess)`}>
           <g clipPath={`url(#${id}-board)`}>
             <path
               d={`M0 0h${columns}v${rows}h${-columns}z${turfPath}`}
               fillRule="evenodd"
-              className={playPartStyles.board}
+              className={minesweeperToneClassNames.opened}
             />
             {cells.map(({ state }, cellIndex) =>
               state === "steppedMine" ? (
@@ -83,7 +74,7 @@ export function MinesweeperBoardSurface({
                   y={Math.floor(cellIndex / columns)}
                   width={1}
                   height={1}
-                  className={minesweeperToneClassNames.steppedFace}
+                  className={playPartStyles.wrongFace}
                 />
               ) : null,
             )}
@@ -94,11 +85,6 @@ export function MinesweeperBoardSurface({
         <g clipPath={`url(#${id}-turf)`}>
           <path d={rulePath} className={minesweeperToneClassNames.turfRule} />
         </g>
-        <path
-          d={turfPath}
-          strokeLinejoin="round"
-          className="stroke-(length:--border-width-play-line) fill-none stroke-play-line [vector-effect:non-scaling-stroke]"
-        />
       </g>
     </svg>
   );

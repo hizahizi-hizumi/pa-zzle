@@ -1,6 +1,7 @@
 import { useId } from "react";
 
 import { PlayRecessFilter } from "@/components/PlayRecessFilter";
+import { playPartStyles } from "@/components/play-part-styles";
 import type { ClosedIsland } from "@/games/nurikabe/ui/board/NurikabeBoard/closed-islands";
 import {
   CLOSED_ISLAND_ATTRIBUTE,
@@ -60,7 +61,7 @@ export function MossGarden({
           <clipPath id={bedClipId}>
             <path d={bedPath} />
           </clipPath>
-          <path d={bedPath} className="fill-play-board" />
+          <path d={bedPath} className="fill-play-ground" />
           <g clipPath={`url(#${bedClipId})`}>
             {cellsInDrawing.map(({ cellIndex, step, left, top }) => (
               <rect
@@ -74,12 +75,7 @@ export function MossGarden({
               />
             ))}
           </g>
-          <path
-            d={rulePath}
-            strokeWidth="var(--border-width-play-rule)"
-            vectorEffect="non-scaling-stroke"
-            className="stroke-(--nurikabe-moss-rule)"
-          />
+          <path d={rulePath} className={playPartStyles.rule} />
         </svg>
       </g>
     </g>

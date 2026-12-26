@@ -192,6 +192,7 @@ export function FukumenzanEquationBoard({
                     "text-[length:calc(0.95*var(--fukumenzan-digit-size))]",
                   ],
               playPartStyles.given,
+              "font-medium",
             )}
           >
             {letterText}
@@ -211,8 +212,9 @@ export function FukumenzanEquationBoard({
                 "absolute inset-x-0 flex h-0 items-center justify-center text-[length:var(--fukumenzan-digit-size)]",
                 CENTER_CLASS_NAME,
                 leadingZeroCellKeys.has(cellKey(cell))
-                  ? playPartStyles.wrong
+                  ? playPartStyles.onFilledFace
                   : playPartStyles.own,
+                "font-medium",
                 drag !== null && drag.fromLetter === letter && "opacity-35",
               )}
             >
@@ -223,7 +225,9 @@ export function FukumenzanEquationBoard({
               className={cn(
                 // マスが低い画面でも、残した文字を読める大きさに保つ。
                 "absolute top-[1em] left-[0.846em] flex size-0 items-center justify-center text-[length:max(13*var(--fukumenzan-px),min(0.8125rem,27cqh))]",
-                playPartStyles.given,
+                leadingZeroCellKeys.has(cellKey(cell))
+                  ? playPartStyles.onFilledFace
+                  : playPartStyles.given,
               )}
             >
               {letterText}
@@ -278,7 +282,6 @@ export function FukumenzanEquationBoard({
         tileHeight={tileHeight}
         selectedCells={highlightedCells}
         leadingZeroCells={leadingZeroCells}
-        miscalculatedColumns={miscalculatedBoardColumns}
         spotlighting={spotlighting}
       />
       {addends.flatMap((addend, row) => renderWord(addend, row, false))}
@@ -291,6 +294,7 @@ export function FukumenzanEquationBoard({
           className={cn(
             "absolute inset-x-0 top-[calc(50%-2*var(--fukumenzan-px))] flex h-0 items-center justify-center text-[length:calc(0.9*var(--fukumenzan-digit-size))]",
             playPartStyles.given,
+            "font-medium",
           )}
         >
           +

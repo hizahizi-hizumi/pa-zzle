@@ -134,11 +134,6 @@ export function HitofudePuzzleFigure({
         depth="shallow"
         unitsPerPixel={unitsPerPixel}
       />
-      <path
-        d={getPaperPath(board)}
-        fillRule="evenodd"
-        className={playPartStyles.board}
-      />
       <clipPath id={boardClipId}>
         <rect width={size} height={size} />
       </clipPath>
@@ -160,6 +155,7 @@ export function HitofudePuzzleFigure({
         className="fill-play-own/14"
       />
       <path d={getGridPath(board)} className={playPartStyles.rule} />
+      <rect width={size} height={size} className={playPartStyles.rule} />
       {outlined && (
         <path
           d={getOutlinePath(board)}
@@ -186,10 +182,7 @@ export function HitofudePuzzleFigure({
       <path
         d={getNibPath(start, START_MARK_SCALE)}
         strokeWidth={START_MARK_GAP * 2}
-        className={cn(
-          playPartStyles.board,
-          "stroke-play-own [paint-order:stroke]",
-        )}
+        className="fill-play-ground stroke-play-own [paint-order:stroke]"
       />
       <g transform={`translate(${head.x} ${head.y})`}>
         {solved ? (
@@ -241,7 +234,7 @@ export function HitofudePuzzleFigure({
                 className={
                   isDeadEnd
                     ? "fill-play-given stroke-play-touch"
-                    : cn(playPartStyles.touch, headHeld && "stroke-1")
+                    : playPartStyles.touch
                 }
               />
               {isDeadEnd && (
@@ -266,7 +259,7 @@ export function HitofudePuzzleFigure({
           <path
             d={BLOCKED_MARK_PATH}
             strokeWidth={BLOCKED_MARK_OUTLINE_WIDTH}
-            className="stroke-play-board"
+            className="stroke-play-touch"
           />
           <path
             d={BLOCKED_MARK_PATH}

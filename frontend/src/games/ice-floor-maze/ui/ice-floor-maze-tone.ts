@@ -1,11 +1,12 @@
 export const iceFloorMazeTone = {
   ice: "#b9e0f4",
+  iceTint: "#2f93cf",
+  iceEdgeShade: "#24507c",
   iceDeep: "#3f8fc8",
   iceShallow: "#ffffff",
   iceSheen: "#ffffff",
   iceJoint: "rgba(52,120,172,0.22)",
   shadow: "rgba(28,72,124,0.19)",
-  wall: "#f7fafd",
   rock: "#97a6b8",
   rockLit: "#c2ccd8",
   rockShade: "#5f7088",

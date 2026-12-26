@@ -36,10 +36,8 @@ export function InputModeToggle({
       >
         <span className="flex items-center whitespace-nowrap">
           <FlagMark place="modeToggle" tone={isFlagMode ? "inherit" : "own"} />
-          <span className="font-bold text-[1rem]">{`旗 ${flagCount}`}</span>
-          <span className="ml-3.5 font-medium text-[0.8125rem]">
-            {`地雷 ${mineCount}`}
-          </span>
+          <span className="text-[1rem]">{`旗 ${flagCount}`}</span>
+          <span className="ml-3.5 text-[0.8125rem]">{`地雷 ${mineCount}`}</span>
         </span>
       </PlayToolButton>
     </div>

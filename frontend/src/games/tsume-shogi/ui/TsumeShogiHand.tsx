@@ -89,7 +89,7 @@ export function TsumeShogiHand({
               onClick={tapHandlers.onClick}
               className={cn(
                 // 枚数が変わっても駒の位置がずれないよう、1枚でも枚数の字の幅を右に空ける。
-                "relative flex h-full min-w-0 flex-[0_1_3.375rem] touch-manipulation select-none items-center justify-center rounded-lg pr-2 outline-none transition-colors duration-(--duration-fast) focus-visible:outline-2 focus-visible:outline-solid aria-disabled:cursor-default",
+                "relative flex h-full min-w-0 flex-[0_1_3.375rem] touch-manipulation select-none items-center justify-center pr-2 outline-none transition-colors duration-(--duration-fast) focus-visible:outline-2 focus-visible:outline-solid aria-disabled:cursor-default",
                 tsumeShogiToneClassNames.focusRing,
                 tsumeShogiToneClassNames.handHover,
                 selected &&

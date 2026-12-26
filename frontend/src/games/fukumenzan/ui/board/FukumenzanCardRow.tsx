@@ -103,6 +103,7 @@ export function FukumenzanCardRow({
                 "absolute flex size-0 items-center justify-center text-[0.8125rem]",
                 size === "play" ? "top-3 left-2.5" : "top-2.5 left-1.5",
                 playPartStyles.given,
+                "font-medium",
                 blocked && "opacity-35",
               )}
             >
@@ -111,7 +112,7 @@ export function FukumenzanCardRow({
           )}
           <span
             className={cn(
-              used && playPartStyles.done,
+              used && [playPartStyles.done, "font-semibold"],
               (lifted || blocked) && "opacity-35",
             )}
           >

@@ -3,7 +3,7 @@ import { PlayToolButton } from "@/components/PlayToolButton";
 import type { KeyPressHandlers } from "@/games/kotoba-ate/ui/keyboard/key-press";
 import { cn } from "@/lib/utils";
 
-/** `waiting` は押せば理由を知らせ、`unavailable` は押しても何も起きない。どちらもへこませる。 */
+/** `waiting` は押せば理由を知らせ、`unavailable` は押しても何も起きない。 */
 type ActionKeyState = "available" | "ready" | "waiting" | "unavailable";
 
 type ActionKeyProps = {
@@ -40,7 +40,7 @@ export function ActionKey({
       <PlayToolButton
         accessibleName={accessibleName}
         primary={state === "ready"}
-        recessed={state === "waiting" || state === "unavailable"}
+        recessed={state === "waiting"}
         disabled={disabled}
         unavailable={state === "unavailable"}
         overlay={overlay}

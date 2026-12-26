@@ -8,7 +8,7 @@ export const violationMarkTimingClassName =
   "opacity-0 transition-opacity duration-0 group-data-violated:opacity-100 group-data-violated:delay-[240ms] starting:group-data-violated:opacity-0 in-data-marks-settled:delay-0!";
 
 export const lineStateTimingClassName =
-  "transition-colors duration-0 data-violated:text-play-wrong data-violated:delay-[240ms] data-exact:text-play-done data-exact:delay-[240ms] in-data-marks-settled:delay-0!";
+  "transition-colors duration-0 data-violated:text-play-touch data-violated:delay-[240ms] data-exact:text-play-done data-exact:delay-[240ms] in-data-marks-settled:delay-0!";
 
 /** 完成したら、盤面の姿と同時に切り替える。待っている途中の薄さも打ち切るよう、切り替わりごと無くす。 */
 export const completedLineStateClassName = "text-play-done transition-none";

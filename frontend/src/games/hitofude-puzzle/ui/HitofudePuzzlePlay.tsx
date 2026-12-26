@@ -181,7 +181,7 @@ export function HitofudePuzzlePlay({
           boardFocused={boardFocused}
         />
       </main>
-      <footer className="flex shrink-0 justify-center px-4 pt-5.5 pb-6.75">
+      <footer className="flex shrink-0 justify-center px-4 pt-5.5 pb-play-controls">
         <UndoButton disabled={!canUndo} onUndo={onUndo} />
       </footer>
     </GamePlayFrame>

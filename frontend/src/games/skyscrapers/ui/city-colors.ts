@@ -4,9 +4,8 @@ const LAMP = "#ffe79a";
 const HIDDEN_LOT = "#bfc7d6";
 
 export const cityColors = {
-  street: "#e2dccd",
   "street-line": "#ffffff",
-  lot: "#fdfbf4",
+  lot: "rgb(255 255 255 / 0.2)",
   tree: "#7fae6d",
   "tree-shade": "#5f8f55",
   shadow: "rgb(66 50 30 / 0.24)",
@@ -18,15 +17,10 @@ export const cityColors = {
   window: "rgb(51 32 15 / 0.5)",
   lamp: LAMP,
   /** メモの字は小さいので、`play-memo` より濃くして、選んだマスや光の上でも読めるようにする。 */
-  memo: "color-mix(in oklab, var(--play-own-color) 80%, black)",
-  "selected-outline": "color-mix(in oklab, var(--play-own-color) 80%, black)",
-  /** `play-related` は、このゲームの空き地や道の色と見分けにくいので、濃くする。 */
-  "related-lot":
-    "color-mix(in oklab, var(--play-board) 86%, var(--play-own-color))",
+  memo: "color-mix(in oklab, var(--play-own-color) 66%, black)",
   "selected-lamp": `color-mix(in oklab, ${LAMP} 72%, var(--play-own-color))`,
   "selected-hidden-lot": `color-mix(in oklab, ${HIDDEN_LOT} 88%, var(--play-own-color))`,
-  /** 合った数字は地に直に置くので、`play-done` では薄すぎて読めない。 */
-  "matched-ink": "color-mix(in oklab, transparent 15%, var(--play-line-color))",
+  "matched-ink": "var(--play-done)",
   "matched-sign-ink":
     "color-mix(in oklab, var(--play-touch) 72%, var(--play-own-color))",
   "visible-roof": "#fff3c2",
@@ -37,8 +31,8 @@ export const cityColors = {
   "hidden-shade": "rgb(38 48 74 / 0.46)",
   "hidden-ink": "#ffffff",
   "hidden-lot": HIDDEN_LOT,
-  "duplicated-roof": "#d2302c",
-  "duplicated-ink": "#ffffff",
+  "duplicated-roof": "var(--play-wrong)",
+  "duplicated-ink": "var(--play-touch)",
 } as const;
 
 export const cityColorStyle = Object.fromEntries(

@@ -15,7 +15,7 @@ export function MiscalculationLines({
   return (
     <span
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 overflow-hidden rounded-lg"
+      className="pointer-events-none absolute inset-0 overflow-hidden"
     >
       {miscalculatedColumns.map((column) => (
         <span

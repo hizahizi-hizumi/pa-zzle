@@ -37,7 +37,7 @@ export function NanpureInputPanel({
     (!notesMode || !selectedHasAnswer);
 
   return (
-    <footer className="grid gap-4 pt-4.5">
+    <footer className="grid gap-play-groups sm:pt-4.5">
       <NanpureDigitPad
         notesMode={notesMode}
         canEnterDigit={canEnterDigit}
@@ -45,7 +45,7 @@ export function NanpureInputPanel({
         notedDigits={notesMode ? selectedNotes : undefined}
         onInputDigit={onInputDigit}
       />
-      <div className="flex h-12 items-center gap-4">
+      <div className="flex h-12 items-center gap-play-groups">
         <div className="mr-auto flex">
           <UndoButton
             disabled={!interactionEnabled || !canUndo}

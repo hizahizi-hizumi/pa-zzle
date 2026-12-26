@@ -183,7 +183,7 @@ export function FukumenzanHowToPlayDialog({
             carryTwoRuleExample,
           )}
           {renderSingleRule(
-            "足し算が/合わない桁は/薄い赤に/なり/答えの下に/赤い線が/出ます。/知らせは/一の位から/すき間なく/埋まっている桁にだけ/出ます。",
+            "足し算が/合わない桁は/答えの下に/赤い線が/出ます。/知らせは/一の位から/すき間なく/埋まっている桁にだけ/出ます。",
             miscalculationLineRuleExample,
           )}
         </>
@@ -210,7 +210,7 @@ export function FukumenzanHowToPlayDialog({
           </HowToPlaySection>
           <HowToPlaySection title="メモの書き方">
             {renderOperation(
-              `「${notes}」を/オンにして/文字と/札を/押すと/その文字に/入るかもしれない/数字を/候補として/書けます。/同じ札を/もう一度/押すと/消えます。/「${notes}」が/オンの間は/札の数字が/小さく/なり、/書いた数字は/青い地に/なります。`,
+              `「${notes}」を/オンにして/文字と/札を/押すと/その文字に/入るかもしれない/数字を/候補として/書けます。/同じ札を/もう一度/押すと/消えます。/「${notes}」が/オンの間は/札の数字が/小さく/なり、/書いた数字の/札は/へこみます。`,
               candidateOperationExample,
             )}
             <li>

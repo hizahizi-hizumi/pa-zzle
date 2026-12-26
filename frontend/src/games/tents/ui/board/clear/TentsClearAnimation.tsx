@@ -47,7 +47,7 @@ const skipKeys: ReadonlySet<string> = new Set(["Enter", " "]);
 
 // 動きは終わった後に残さない。最後の姿は、完成した盤面の見た目と同じにする。
 const groundDuskKeyframes: Keyframe[] = [
-  { backgroundColor: campColors.meadow },
+  { backgroundColor: campColors.ground },
   { backgroundColor: campColors.evening, offset: EVENING_OFFSET },
   {},
 ];

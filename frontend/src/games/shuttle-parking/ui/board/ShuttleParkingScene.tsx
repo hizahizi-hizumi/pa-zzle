@@ -1,4 +1,4 @@
-import { type ReactNode, useRef } from "react";
+import { type CSSProperties, type ReactNode, useRef } from "react";
 import { getPlaySceneAttributes } from "@/components/play-scene";
 import type { ShuttleParkingOperation } from "@/games/shuttle-parking/play/use-shuttle-parking-play";
 import type { ShuttleParkingProblem } from "@/games/shuttle-parking/problem/problem";
@@ -38,22 +38,31 @@ type ShuttleParkingSceneProps = {
 function ignoreClearAnimationComplete() {}
 
 /** `ShuttleParkingStuckNotice` の1行と、駐車場との間。 */
-const LOT_NOTICE_SPACE = "2.375rem";
+const LOT_NOTICE_SPACE = "2.5rem";
+/** 待機枠の段。 */
+const BAYS_HEIGHT = "3rem";
 /** 待機枠の段と、その上下の間。 */
-const BAYS_SPACE = "4.1875rem";
+const BAYS_SPACE = "4.25rem";
 
 /**
  * 盤面を包む側の下の余白。知らせが盤面の入れ物に収まらない画面では、この余白まで重ねて置く。
- * `play` は `ShuttleParkingPlay` の `main` の `pb-4` に合わせる。
+ * `play` は `ShuttleParkingPlay` の `main` の `pb-5.75` に合わせる。
  */
 const lotNoticeOverhangs = {
-  play: "1rem",
+  play: "1.4375rem",
   none: "0rem",
 } as const;
 
 /** 列・待機枠・駐車場を同じ幅にそろえて、知らせまでが高さに収まるいちばん大きい幅。 */
-function getFilledSceneWidth(overhang: string): string {
-  return `min(100cqw, (100cqh + ${overhang} - ${LOT_NOTICE_SPACE} - ${BAYS_SPACE}) / ${(1 + QUEUE_HEIGHT_RATIO).toFixed(4)})`;
+function getFilledSceneStyle(overhang: string): CSSProperties {
+  const widthPerHeight = (1 + QUEUE_HEIGHT_RATIO).toFixed(4);
+  const width = `min(100cqw, (100cqh + ${overhang} - ${LOT_NOTICE_SPACE} - ${BAYS_SPACE}) / ${widthPerHeight})`;
+  const reservedBelow = `(${LOT_NOTICE_SPACE} - ${overhang})`;
+  return {
+    width,
+    paddingBottom: `calc(${reservedBelow})`,
+    "--scene-content-height": `(${width} * ${widthPerHeight} + ${BAYS_HEIGHT} + ${reservedBelow})`,
+  } as CSSProperties;
 }
 
 export function ShuttleParkingScene({
@@ -109,13 +118,17 @@ export function ShuttleParkingScene({
       data-scene=""
       {...(layout === "figure" && playScene)}
       className={cn(
-        "relative isolate flex flex-col gap-2.5",
-        layout === "figure" && "rounded-lg bg-play-ground p-4.5",
+        "relative isolate flex flex-col",
+        layout === "fill"
+          ? // 乗客の列・待機枠・駐車場の間を、高さが余るほど同じだけ広げる。
+            "h-full justify-center gap-[clamp(0.625rem,(100cqh-var(--scene-content-height))/3,1.5rem)]"
+          : "gap-2.5",
+        layout === "figure" && "bg-play-ground p-4.5",
         layout === "tutorial" && "min-h-0 flex-1 pt-2",
       )}
       style={
         layout === "fill"
-          ? { width: getFilledSceneWidth(lotNoticeOverhangs[lotNoticeSpace]) }
+          ? getFilledSceneStyle(lotNoticeOverhangs[lotNoticeSpace])
           : layout === "figure"
             ? playScene.style
             : undefined
@@ -149,13 +162,15 @@ export function ShuttleParkingScene({
           <div className="w-[min(100cqw,100cqh)]">{lot}</div>
         </div>
       ) : (
-        lot
-      )}
-      {notice ? (
-        <div className="pointer-events-none absolute inset-x-0 top-full mt-1.5">
-          {notice}
+        <div className="relative">
+          {lot}
+          {notice ? (
+            <div className="pointer-events-none absolute inset-x-0 top-full mt-2">
+              {notice}
+            </div>
+          ) : null}
         </div>
-      ) : null}
+      )}
       {motions.map(({ key, ...playing }) => (
         <ShuttleParkingTraffic
           key={key}
@@ -168,7 +183,7 @@ export function ShuttleParkingScene({
   );
 
   return layout === "fill" ? (
-    <div className="flex min-h-0 flex-1 items-start justify-center [container-type:size]">
+    <div className="flex min-h-0 flex-1 justify-center [container-type:size]">
       {scene}
     </div>
   ) : (

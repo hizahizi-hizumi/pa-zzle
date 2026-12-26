@@ -38,7 +38,7 @@ const caretMoves = [
 ] as const;
 
 const keyGridClassName =
-  "grid grid-cols-4 pt-(--border-width-play-line) pl-(--border-width-play-line)";
+  "grid grid-cols-4 pt-(--border-width-play-rule) pl-(--border-width-play-rule)";
 
 export function FormulaKeypad({
   numbers,
@@ -126,7 +126,7 @@ export function FormulaKeypad({
       </fieldset>
       <fieldset
         aria-label="数"
-        className={cn(keyGridClassName, playPartStyles.spentFace)}
+        className={cn(keyGridClassName, playPartStyles.slot)}
       >
         {numbers.map((value, cardIndex) => (
           <FormulaKey

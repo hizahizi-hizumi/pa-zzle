@@ -17,8 +17,7 @@ export const bridgesFigureParts = {
   pressedEdge: "data-bridges-pressed-edge",
 } as const;
 
-/** 線の太さは画面の px でそろえるので、円の半径は線の太さの半分だけ内へ寄せる。 */
-export const ISLAND_OUTLINE_INSET_PX = 0.65;
+export const ISLAND_INSET_PX = 0.65;
 
 /**
  * 選んだ島と架けられる先を示す線の寸法。スマートフォンの画面の1pxを1とし、広い画面ではマスと一緒に太くする。
@@ -29,8 +28,6 @@ export const GUIDE_LINE_PX = {
   strong: 3.3,
   casingSide: 2,
 } as const;
-/** 選んだ島の輪を、押している指と緑の島の地の外へ出す。 */
-export const SELECTED_RING_OFFSET_PX = 0.9;
 
 export const GRID_DOT_RADIUS = 0.045;
 export const OVER_RIM_RADIUS = ISLAND_RADIUS - 0.07;

@@ -123,24 +123,29 @@ export function ShuttleParkingBays({
     gridTemplateColumns: `repeat(${bayCount}, minmax(0, 1fr))`,
   };
   return (
-    <div className="mt-px flex items-center gap-2">
+    // 左右の端を、駐車場を囲む線の外側にそろえる。
+    <div className="-mx-[5px] mt-px flex items-center gap-play-groups">
       {leadingAction ? (
         <div className="relative z-2 -my-px flex">{leadingAction}</div>
       ) : null}
       <div className="relative z-3 min-w-0 flex-1 font-sans">
-        <div aria-hidden="true" className="grid gap-1.25" style={columns}>
+        <div
+          aria-hidden="true"
+          className="grid gap-play-pieces"
+          style={columns}
+        >
           {Array.from({ length: bayCount }, (_, index) => (
             <span
               // biome-ignore lint/suspicious/noArrayIndexKey: 位置そのものが枠を表す
               key={index}
               data-bay={index}
-              className={`relative h-11.5 rounded-lg ${playPartStyles.slot}`}
+              className={`relative h-11.5 ${playPartStyles.slot}`}
             >
               {deadEndNotice?.bayIndex === index ? (
                 <span
                   key={deadEndNotice.key}
                   data-dead-end-notice
-                  className="shuttle-parking-dead-end-notice absolute inset-0 rounded-[inherit] flex items-center justify-center whitespace-pre-line bg-play-touch text-center font-bold text-[11px] text-play-given leading-tight"
+                  className="shuttle-parking-dead-end-notice absolute inset-0 flex items-center justify-center whitespace-pre-line bg-play-touch text-center font-bold text-[11px] text-play-given leading-tight"
                 >
                   {DEAD_END_NOTICE_LABEL}
                 </span>
@@ -151,7 +156,7 @@ export function ShuttleParkingBays({
         <ul
           ref={listRef}
           aria-label={`待機枠 ${bayCount}か所中${waitingCars.length}台`}
-          className="absolute inset-0 grid grid-rows-1 gap-1.25"
+          className="absolute inset-0 grid grid-rows-1 gap-play-pieces"
           style={columns}
         >
           {waitingCars.map(({ carId, seatedCount }) => (

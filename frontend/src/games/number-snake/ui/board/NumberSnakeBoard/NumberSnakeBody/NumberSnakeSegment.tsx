@@ -27,7 +27,7 @@ const GIVEN_OUTLINE_WIDTH_UNITS = 1.8;
 const segmentColors = {
   own: "var(--snake-body)",
   given: "var(--play-fixed)",
-  "separated-own": "var(--play-wrong-face)",
+  "separated-own": "var(--play-wrong)",
   "separated-given": "var(--play-wrong)",
 } as const satisfies Record<SegmentKind, string>;
 

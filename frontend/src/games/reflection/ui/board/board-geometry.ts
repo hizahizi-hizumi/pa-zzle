@@ -25,6 +25,10 @@ const SMALLEST_PROBLEM_SIZE = 5;
 export const STOCK_HEIGHT_PX = 54;
 export const stockPieceSidePx = { roomy: 38, crowded: 31 } as const;
 
+/** 数字の高さと幅が、文字の大きさに占める割合。 */
+export const DIGIT_HEIGHT_RATIO = 0.72;
+const DIGIT_WIDTH_RATIO = 0.62;
+
 /** 盤面の外に、外周の数字と枠を置く帯の幅。押せる範囲をマスと同じ大きさにするため、1マス分を取る。 */
 const BOARD_OFFSET = 1;
 
@@ -141,6 +145,8 @@ type ReflectionClueLayout = {
   markPx: number;
   gapPx: number;
   tilePx: { width: number; height: number };
+  /** 縦に積んだ数字と記号は、帯の真ん中に置くと左右だけ盤面から離れて見えるので、上下と同じ近さまで寄せる長さ。右が正。 */
+  shiftPx: number;
 };
 
 const CLUE_TILE_MAXIMUM_PX = 38;
@@ -160,14 +166,18 @@ export function getReflectionClueLayout(
     cellPx * BOARD_OFFSET - frameWidth - clueTileInset.across * 2,
     CLUE_TILE_MAXIMUM_PX,
   );
+  const vertical = side === "top" || side === "bottom";
+  const contentHeight = clueNumber * DIGIT_HEIGHT_RATIO + clueGap + clueMark;
+  const contentWidth = Math.max(clueNumber * DIGIT_WIDTH_RATIO, clueMark);
+  const towardBoard = vertical ? 0 : (contentHeight - contentWidth) / 2;
   return {
+    shiftPx: side === "left" ? towardBoard : -towardBoard,
     numberPx: clueNumber,
     markPx: clueMark,
     gapPx: clueGap,
-    tilePx:
-      side === "top" || side === "bottom"
-        ? { width: along, height: across }
-        : { width: across, height: along },
+    tilePx: vertical
+      ? { width: along, height: across }
+      : { width: across - towardBoard * 2, height: along },
   };
 }
 

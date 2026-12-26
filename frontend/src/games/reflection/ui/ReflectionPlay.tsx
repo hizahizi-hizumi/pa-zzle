@@ -172,9 +172,12 @@ export function ReflectionPlay({
         />
       )}
     >
-      <main className="min-h-0 flex-1 px-1 pb-1 sm:px-3">
-        <div className="flex size-full flex-col items-center justify-center gap-7 [container-type:size]">
-          <div className="relative aspect-square" style={stageStyles.board}>
+      <main className="min-h-0 flex-1 px-1 pb-1 max-sm:-mt-5 max-sm:pb-4.75 sm:px-3">
+        <div className="flex size-full flex-col items-center justify-center gap-7 max-sm:gap-0 [container-type:size]">
+          <div
+            className="relative aspect-square max-sm:my-auto"
+            style={stageStyles.board}
+          >
             <ReflectionBoard
               board={board}
               clues={clues}

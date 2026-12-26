@@ -21,7 +21,6 @@ import type {
   TakuzuLineViolationView,
 } from "@/games/takuzu/session/session";
 import { animateGivenCellRejection } from "@/games/takuzu/ui/board/animate-given-cell-rejection";
-import { takuzuScreenClassName } from "@/games/takuzu/ui/board/board-surface-style";
 import { listTakuzuLineViolationNames } from "@/games/takuzu/ui/board/cell-accessible-name";
 import type { TakuzuCellCue } from "@/games/takuzu/ui/board/cell-cue";
 import {
@@ -32,7 +31,6 @@ import {
 import { TakuzuCell } from "@/games/takuzu/ui/board/TakuzuBoard/TakuzuCell";
 import { TakuzuLineViolationMark } from "@/games/takuzu/ui/board/TakuzuBoard/TakuzuLineViolationMark";
 import { getTerminalBoardTracks } from "@/games/takuzu/ui/board/terminal-geometry";
-import { cn } from "@/lib/utils";
 
 type TakuzuBoardProps = {
   size: number;
@@ -144,7 +142,7 @@ export function TakuzuBoard({
       {...(spotlitCellIndices !== null && {
         [TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE]: "",
       })}
-      className={cn("relative grid size-full", takuzuScreenClassName)}
+      className="relative grid size-full"
       style={{
         gridTemplateColumns: tracks.columns,
         gridTemplateRows: tracks.rows,

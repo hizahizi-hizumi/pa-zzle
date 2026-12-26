@@ -8,25 +8,18 @@ import {
 /** 図の座標。盤面の左上を原点に、マス幅を 1 とする。 */
 export type LineConnectFigurePoint = { x: number; y: number };
 
-/** 布の縁が盤面の外へ出る幅。`getLineConnectClothUnit` の倍数。 */
-const CLOTH_MARGIN_UNITS = 7;
+/** 縫い目の太さを決めるときに、盤の幅から除く長さ。`getLineConnectClothUnit` の倍数。 */
+const STITCH_RESERVED_UNITS = 7;
 
-/** 線の太さと余白の単位。 */
+/** 縫い目の太さと長さの単位。 */
 export function getLineConnectClothUnit({
   width,
 }: Pick<LineConnectBoard, "width">): number {
   return getBoardLineUnit({
     columnCount: width,
     minimumColumnCount: lineConnectWidthRange.minimum,
-    marginUnits: CLOTH_MARGIN_UNITS,
+    marginUnits: STITCH_RESERVED_UNITS,
   });
-}
-
-/** 布の縁が盤面の外へ出る幅。 */
-export function getLineConnectClothMargin(
-  board: Pick<LineConnectBoard, "width">,
-): number {
-  return getLineConnectClothUnit(board) * CLOTH_MARGIN_UNITS;
 }
 
 export const LINE_CONNECT_LOOSE_THREAD_WIDTH = 0.17;

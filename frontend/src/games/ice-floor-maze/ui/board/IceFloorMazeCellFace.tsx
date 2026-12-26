@@ -46,7 +46,6 @@ const floorGrit = [
   [0.44, 0.82, 0.1],
   [0.7, 0.78, 0.12],
 ] as const;
-const FLOOR_INSET = 0.05;
 
 /** 押せる雪と固定の雪山が見分けられるよう、雪山は丸みを大きくする。 */
 const MOUND_ROUNDING = 0.3;
@@ -142,14 +141,7 @@ export function IceFloorMazeCellFace({
     case "floor":
       return (
         <>
-          <rect
-            x={FLOOR_INSET}
-            y={FLOOR_INSET}
-            width={1 - FLOOR_INSET * 2}
-            height={1 - FLOOR_INSET * 2}
-            rx={0.08}
-            fill={palette.floor}
-          />
+          <rect width={1} height={1} fill={palette.floor} />
           {floorGrit.map(([x, y, length]) => (
             <line
               key={`${x}-${y}`}

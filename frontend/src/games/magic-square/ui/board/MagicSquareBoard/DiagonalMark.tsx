@@ -12,12 +12,10 @@ type DiagonalMarkProps = {
 /** 盤の角から、斜めの列をまっすぐ延ばした先へ引く短い線。 */
 export function DiagonalMark({
   from,
-  ratios: { sumGap, diagonalMarkEnd },
+  ratios: { diagonalMarkEnd },
 }: DiagonalMarkProps) {
   const [startX, endX] =
-    from === "top-left"
-      ? [sumGap, diagonalMarkEnd]
-      : [diagonalMarkEnd - sumGap, 0];
+    from === "top-left" ? [0, diagonalMarkEnd] : [diagonalMarkEnd, 0];
   return (
     <svg
       aria-hidden="true"
@@ -34,7 +32,7 @@ export function DiagonalMark({
     >
       <line
         x1={startX}
-        y1={sumGap}
+        y1={0}
         x2={endX}
         y2={diagonalMarkEnd}
         className="stroke-(length:--border-width-play-line) stroke-play-given"

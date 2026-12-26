@@ -1,4 +1,3 @@
-import { playPartStyles } from "@/components/play-part-styles";
 import {
   getSolitaireCardSuit,
   type SolitaireCard,
@@ -23,14 +22,12 @@ type SolitaireCardFaceProps = {
   width: number;
   /** 手前の札に覆われずに見える、上の帯の高さ。札の全部が見えるときは `null`。 */
   stripHeight?: number | null;
-  held?: boolean;
 };
 
 export function SolitaireCardFace({
   card,
   width,
   stripHeight = null,
-  held = false,
 }: SolitaireCardFaceProps) {
   const suit = getSolitaireCardSuit(card);
   const rank = formatSolitaireRank(card);
@@ -38,10 +35,7 @@ export function SolitaireCardFace({
   return (
     <span
       aria-hidden="true"
-      className={cn(
-        "relative block overflow-hidden font-sans font-semibold leading-none",
-        held ? playPartStyles.selectedFace : "bg-play-touch",
-      )}
+      className="relative block overflow-hidden bg-play-touch font-sans font-semibold leading-none"
       style={{
         width,
         height: width * SOLITAIRE_CARD_ASPECT_RATIO,

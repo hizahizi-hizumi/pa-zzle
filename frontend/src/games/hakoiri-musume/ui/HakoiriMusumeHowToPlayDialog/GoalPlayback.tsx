@@ -135,7 +135,7 @@ export function GoalPlayback() {
           <div
             role="img"
             aria-label="ゴールの盤面"
-            className="relative isolate overflow-hidden rounded-lg"
+            className="relative isolate overflow-hidden"
             style={goalGroundStyle}
           >
             <div className="absolute inset-0 -z-10">

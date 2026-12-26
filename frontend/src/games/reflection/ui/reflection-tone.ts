@@ -34,5 +34,4 @@ export const reflectionLightClassNames = {
   spark: "stroke-amber-500",
 } as const;
 
-export const reflectionFrameClassName =
-  "fill-[color-mix(in_oklab,var(--play-line-color)_40%,var(--play-board))]";
+export const reflectionFrameClassName = "fill-play-line/40";
