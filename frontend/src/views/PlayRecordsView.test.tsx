@@ -121,6 +121,25 @@ describe("PlayRecordsView", () => {
       });
       expect(screen.getByText("まだ記録がありません")).toBeTruthy();
     });
+    test("実際のパズルを選ぶと近くの内訳とゲームへの導線が変わること", () => {
+      const towers = screen.getByRole("group", { name: "パズルの積み上げ" });
+      fireEvent.click(
+        within(towers).getByRole("button", { name: /ナンプレ .*内訳を見る/ }),
+      );
+
+      const breakdown = screen.getByRole("region", { name: "ナンプレの内訳" });
+      expect(within(breakdown).getByText("ナンプレ")).toBeTruthy();
+      expect(
+        within(breakdown).getByRole("link", { name: /ゲームへ/ }),
+      ).toBeTruthy();
+    });
+  });
+
+  describe("過去のクリア記録がある場合", () => {
+    beforeEach(() => {
+      renderRecords([historical]);
+    });
+
     test("月ごとの評価段階上昇を自己ベスト更新と区別して示すこと", () => {
       const timeline = screen.getByRole("region", {
         name: "時間ごとの積み重ね",
@@ -129,12 +148,13 @@ describe("PlayRecordsView", () => {
         name: "選択中の期間とゲームの記録",
       });
       const monthCell = within(timeline).getByRole("button", {
-        name: /初クリア0問、評価アップ0問/,
+        name: `ウォーターソート ${now.getFullYear()}年${now.getMonth() + 1}月: 初クリア0問、評価アップ0問`,
       });
 
       expect(within(selectedPeriod).getByText("評価アップ")).toBeTruthy();
       expect(monthCell).toBeTruthy();
     });
+
     test("設定の並び替えを積み上げと時間表に即時反映すること", () => {
       const timeline = screen.getByRole("region", {
         name: "時間ごとの積み重ね",
@@ -179,18 +199,7 @@ describe("PlayRecordsView", () => {
       );
       expect(orderedTowers).toHaveLength(gameCatalog.length);
     });
-    test("実際のパズルを選ぶと近くの内訳とゲームへの導線が変わること", () => {
-      const towers = screen.getByRole("group", { name: "パズルの積み上げ" });
-      fireEvent.click(
-        within(towers).getByRole("button", { name: /ナンプレ .*内訳を見る/ }),
-      );
 
-      const breakdown = screen.getByRole("region", { name: "ナンプレの内訳" });
-      expect(within(breakdown).getByText("ナンプレ")).toBeTruthy();
-      expect(
-        within(breakdown).getByRole("link", { name: /ゲームへ/ }),
-      ).toBeTruthy();
-    });
     test("レベル別の集計は必要なときだけ開けること", () => {
       const breakdown = screen.getByRole("region", {
         name: "ウォーターソートの内訳",
@@ -209,12 +218,6 @@ describe("PlayRecordsView", () => {
       expect(
         within(breakdown).getByRole("img", { name: /レベル1:/ }),
       ).toBeTruthy();
-    });
-  });
-
-  describe("過去のクリア記録がある場合", () => {
-    beforeEach(() => {
-      renderRecords([historical]);
     });
 
     test("履歴のある月へ戻ると積み上げと内訳がその時点の数値に変わること", () => {

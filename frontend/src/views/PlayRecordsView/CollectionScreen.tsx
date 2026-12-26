@@ -50,9 +50,10 @@ export function CollectionScreen({ records, now }: CollectionScreenProps) {
   });
   const games = items.map(({ game }) => game);
   const maxGameCount = Math.max(
-    1,
+    0,
     ...(journey.snapshots.at(-1) ?? []).map(({ total }) => total),
   );
+  const hasClearedProblem = maxGameCount > 0;
   const counts = totalCollectionCounts(games);
   const total = games.reduce((sum, game) => sum + game.total, 0);
   const selectedItem =
@@ -62,10 +63,12 @@ export function CollectionScreen({ records, now }: CollectionScreenProps) {
     <div className="pb-10">
       <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-3">
         <div>
-          <p className="text-meta text-muted-foreground">
-            {activeMonth ? formatCollectionMonth(activeMonth) : null}
-          </p>
-          <div className="mt-2 flex items-baseline gap-2">
+          {hasClearedProblem && activeMonth && (
+            <p className="mb-2 text-meta text-muted-foreground">
+              {formatCollectionMonth(activeMonth)}
+            </p>
+          )}
+          <div className="flex items-baseline gap-2">
             <span className="text-[clamp(3.25rem,13vw,5rem)] leading-none font-semibold tracking-[-0.06em] tabular-nums">
               {total.toLocaleString("ja-JP")}
             </span>
@@ -73,34 +76,32 @@ export function CollectionScreen({ records, now }: CollectionScreenProps) {
           </div>
         </div>
       </div>
-      {total === 0 && (
-        <p className="mt-4 text-supporting text-muted-foreground">
-          まだクリアした問題がありません
-        </p>
-      )}
       <section aria-label="ゲームごとの積み重ね" className="mt-6">
         <CollectionTowers
           items={items}
           selectedId={activeId}
-          maxCount={maxGameCount}
+          maxCount={Math.max(1, maxGameCount)}
           onSelect={setSelectedId}
         />
-        <CollectionLegend counts={counts} />
+        {hasClearedProblem && <CollectionLegend counts={counts} />}
       </section>
       {selectedItem && (
         <CollectionBreakdown
           game={selectedItem.game}
           info={selectedItem.info}
+          showsCounts={hasClearedProblem}
         />
       )}
-      <CollectionTimeline
-        journey={journey}
-        catalog={items.map(({ info }) => info)}
-        period={activePeriod}
-        selectedId={activeId}
-        onPeriodChange={setPeriod}
-        onGameSelect={setSelectedId}
-      />
+      {hasClearedProblem && (
+        <CollectionTimeline
+          journey={journey}
+          catalog={items.map(({ info }) => info)}
+          period={activePeriod}
+          selectedId={activeId}
+          onPeriodChange={setPeriod}
+          onGameSelect={setSelectedId}
+        />
+      )}
     </div>
   );
 }

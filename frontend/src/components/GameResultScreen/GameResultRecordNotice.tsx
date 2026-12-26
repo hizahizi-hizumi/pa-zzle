@@ -22,11 +22,6 @@ export function GameResultRecordNotice({ feedback }: Props) {
           {failed ? "記録を保存できませんでした" : "初記録"}
         </strong>
       </div>
-      {failed && (
-        <small className="result-record-detail">
-          今回の結果は保存されていません
-        </small>
-      )}
     </section>
   );
 }

@@ -15,9 +15,14 @@ const levels = [...gameResultLevelsAscending].reverse();
 type CollectionBreakdownProps = {
   game: CollectionGame;
   info: GameCatalogEntry;
+  showsCounts: boolean;
 };
 
-export function CollectionBreakdown({ game, info }: CollectionBreakdownProps) {
+export function CollectionBreakdown({
+  game,
+  info,
+  showsCounts,
+}: CollectionBreakdownProps) {
   const [showLevels, setShowLevels] = useState(false);
   const max = Math.max(1, ...game.difficulties.map(({ total }) => total));
 
@@ -32,9 +37,11 @@ export function CollectionBreakdown({ game, info }: CollectionBreakdownProps) {
               size="heading"
               headingLevel="h3"
             />
-            <p className="shrink-0 font-semibold tabular-nums">
-              {game.total}問
-            </p>
+            {showsCounts && (
+              <p className="shrink-0 font-semibold tabular-nums">
+                {game.total}問
+              </p>
+            )}
           </div>
           {info.homePath && (
             <Button asChild size="sm" variant="ghost">
@@ -44,43 +51,49 @@ export function CollectionBreakdown({ game, info }: CollectionBreakdownProps) {
             </Button>
           )}
         </div>
-        <div
-          className="mt-4 grid grid-cols-4 gap-2"
-          aria-label={`${info.name}の最高評価別の問題数`}
-        >
-          {levels.map((level) => (
-            <div key={level} className="min-w-0">
-              <div className="flex items-center gap-1.5">
-                <span
-                  className={`size-4 shrink-0 ${getGameResultStyle(level).fillColorClassName}`}
-                >
-                  <ZukanPieceSwatch status={level} />
-                </span>
-                <span className="font-semibold tabular-nums">
-                  {game.counts[level].toLocaleString("ja-JP")}
-                </span>
-              </div>
-              <span className="text-meta text-muted-foreground">{level}</span>
+        {showsCounts && (
+          <>
+            <div
+              className="mt-4 grid grid-cols-4 gap-2"
+              aria-label={`${info.name}の最高評価別の問題数`}
+            >
+              {levels.map((level) => (
+                <div key={level} className="min-w-0">
+                  <div className="flex items-center gap-1.5">
+                    <span
+                      className={`size-4 shrink-0 ${getGameResultStyle(level).fillColorClassName}`}
+                    >
+                      <ZukanPieceSwatch status={level} />
+                    </span>
+                    <span className="font-semibold tabular-nums">
+                      {game.counts[level].toLocaleString("ja-JP")}
+                    </span>
+                  </div>
+                  <span className="text-meta text-muted-foreground">
+                    {level}
+                  </span>
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
-        <div className="mt-1 flex justify-end">
-          <Button
-            type="button"
-            size="sm"
-            variant="ghost"
-            aria-expanded={showLevels}
-            aria-controls="collection-levels"
-            onClick={() => setShowLevels((current) => !current)}
-          >
-            レベル別
-            <ChevronDown
-              aria-hidden="true"
-              className={`transition-transform duration-(--duration-normal) ease-standard motion-reduce:transition-none ${showLevels ? "rotate-180" : ""}`}
-            />
-          </Button>
-        </div>
-        {showLevels && (
+            <div className="mt-1 flex justify-end">
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                aria-expanded={showLevels}
+                aria-controls="collection-levels"
+                onClick={() => setShowLevels((current) => !current)}
+              >
+                レベル別
+                <ChevronDown
+                  aria-hidden="true"
+                  className={`transition-transform duration-(--duration-normal) ease-standard motion-reduce:transition-none ${showLevels ? "rotate-180" : ""}`}
+                />
+              </Button>
+            </div>
+          </>
+        )}
+        {showsCounts && showLevels && (
           <div id="collection-levels" className="mt-4">
             <div className="grid gap-4">
               {game.difficulties.map((difficulty) => (

@@ -9,16 +9,16 @@ type RandomProblemStatusChecklistProps = {
   onChange: (statuses: readonly RandomProblemStatus[]) => void;
 };
 
-const statusDescriptions: Record<
+const statusLabels: Record<
   RandomProblemStatus,
-  { name: string; description: string }
+  { name: string; scoreRange?: string }
 > = {
-  untouched: { name: "未挑戦", description: "プレイ記録なし" },
-  attempted: { name: "挑戦中", description: "未クリア" },
-  clear: { name: "clear", description: "80点未満" },
-  good: { name: "good", description: "80〜89点" },
-  great: { name: "great", description: "90〜99点" },
-  perfect: { name: "perfect", description: "100点" },
+  untouched: { name: "未挑戦" },
+  attempted: { name: "挑戦中" },
+  clear: { name: "clear", scoreRange: "80点未満" },
+  good: { name: "good", scoreRange: "80〜89点" },
+  great: { name: "great", scoreRange: "90〜99点" },
+  perfect: { name: "perfect", scoreRange: "100点" },
 };
 
 const statusGroups = [
@@ -48,7 +48,7 @@ export function RandomProblemStatusChecklist({
           <div className="divide-y divide-border overflow-hidden rounded-md border border-border">
             {statuses.map((status) => {
               const checked = selected.includes(status);
-              const label = statusDescriptions[status];
+              const label = statusLabels[status];
               const resultStyle =
                 status === "untouched" || status === "attempted"
                   ? null
@@ -72,9 +72,11 @@ export function RandomProblemStatusChecklist({
                   >
                     {label.name}
                   </span>
-                  <span className="text-xs text-muted-foreground">
-                    {label.description}
-                  </span>
+                  {label.scoreRange && (
+                    <span className="text-xs text-muted-foreground">
+                      {label.scoreRange}
+                    </span>
+                  )}
                 </label>
               );
             })}
