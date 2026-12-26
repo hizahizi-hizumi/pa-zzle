@@ -6,9 +6,8 @@ import {
   type SyncRequest,
   type SyncResponse,
 } from "@/features/records/sync/sync-contract";
+import { postToApi } from "@/lib/api-request";
 import { isNonEmptyString, isRecordObject } from "@/lib/type-guards";
-
-const REQUEST_TIMEOUT_MS = 60_000;
 
 export type SyncFailure =
   | "login-required"
@@ -78,18 +77,7 @@ export async function postSync(
   { keepalive = false }: { keepalive?: boolean } = {},
 ): Promise<SyncReply> {
   try {
-    const response = await fetch(SYNC_PATH, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        // Cloudflare Access は、これがあるとログイン切れを転送ではなく 401 で返す。
-        "X-Requested-With": "XMLHttpRequest",
-      },
-      body: JSON.stringify(request),
-      redirect: "manual",
-      keepalive,
-      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-    });
+    const response = await postToApi(SYNC_PATH, request, { keepalive });
     const failure = findFailure(response);
     if (failure) {
       return { kind: failure };
