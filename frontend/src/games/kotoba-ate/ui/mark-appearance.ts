@@ -29,7 +29,7 @@ export const kotobaAteKeyMarkAppearances = {
     disc: "bg-play-given",
   },
   elsewhere: { kana: "font-semibold text-play-given", disc: ringLine },
-  absent: { kana: "font-normal text-play-done/55", disc: null },
+  absent: { kana: "font-normal text-play-done", disc: null },
   unused: { kana: "font-semibold text-play-own", disc: null },
 } as const satisfies Record<
   KotobaAteMark | "unused",

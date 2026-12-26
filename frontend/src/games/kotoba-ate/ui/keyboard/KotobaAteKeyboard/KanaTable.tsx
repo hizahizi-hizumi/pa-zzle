@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { playPartStyles } from "@/components/play-part-styles";
 import {
   getKotobaAteKanaForms,
   type KotobaAteKana,
@@ -22,7 +21,7 @@ type KanaTableProps = {
 };
 
 // 一部の列だけを出すときも、1つずつの幅を全部並べたときと同じにする。
-const columnWidth = `calc((100% - ${kotobaAteKeyColumns.length - 1} * var(--spacing-play-pieces)) / ${kotobaAteKeyColumns.length})`;
+const columnWidth = `calc((100% - ${kotobaAteKeyColumns.length - 1} * 2px) / ${kotobaAteKeyColumns.length})`;
 
 /** 五十音を箱に入れずに並べたキー。使った文字の一覧を兼ねる。 */
 export function KanaTable({
@@ -36,10 +35,7 @@ export function KanaTable({
 }: KanaTableProps) {
   return (
     <div
-      className={cn(
-        "grid justify-center gap-play-pieces",
-        faded && "opacity-75",
-      )}
+      className={cn("grid justify-center gap-0.5", faded && "opacity-75")}
       style={{
         gridTemplateColumns: `repeat(${columns.length}, ${columnWidth})`,
       }}
@@ -47,7 +43,7 @@ export function KanaTable({
       {columns.map((column) => (
         <div
           key={column[0]}
-          className="grid grid-rows-[repeat(5,var(--key-height))] gap-y-play-pieces"
+          className="grid grid-rows-[repeat(5,var(--key-height))] gap-y-1.5"
         >
           {column.map((kana, row) =>
             kana === null ? null : (
@@ -62,11 +58,7 @@ export function KanaTable({
                   disabled={disabled}
                   onPress={onPressKana}
                   pressTiming={pressTiming}
-                  className={cn(
-                    "grid place-items-center text-(length:--key-text)",
-                    playPartStyles.touch,
-                    playPartStyles.touchHover,
-                  )}
+                  className="grid place-items-center text-(length:--key-text) enabled:hover:bg-play-touch/50 enabled:active:bg-play-touch"
                 >
                   <KanaGlyph
                     kana={kana}

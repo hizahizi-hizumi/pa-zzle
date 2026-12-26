@@ -41,9 +41,10 @@ export function UnlocatedKanaButton({
           "relative grid size-[calc(var(--unit)*40)] place-items-center rounded-full",
           placedInCurrentWord
             ? [playPartStyles.slot, "font-medium text-play-done"]
-            : disabled
-              ? "border-(length:--border-width-play-line) border-play-given font-semibold text-play-given"
-              : [playPartStyles.touch, "font-semibold text-play-given"],
+            : [
+                "border-(length:--border-width-play-line) border-play-given font-semibold text-play-given",
+                !disabled && playPartStyles.touch,
+              ],
         )}
       >
         <KotobaAteKanaText kana={kana} />

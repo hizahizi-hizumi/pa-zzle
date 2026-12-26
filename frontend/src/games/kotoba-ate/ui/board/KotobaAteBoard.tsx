@@ -68,9 +68,9 @@ const CURRENT_WORD_HEIGHT = 71;
 const CURRENT_WORD_GAP_ABOVE = 6;
 const CURRENT_WORD_GAP_BELOW = 8;
 const UNLOCATED_KANA_HEIGHT = 40;
-const STATUS_HEIGHT = 30;
+const STATUS_HEIGHT = 36;
 /** お知らせの欄が、上の余りより広く取る高さ。 */
-const STATUS_EXTRA_HEIGHT = 18;
+const STATUS_EXTRA_HEIGHT = 24;
 const CURRENT_WORD_SURROUNDINGS_HEIGHT =
   CURRENT_WORD_GAP_ABOVE + CURRENT_WORD_GAP_BELOW + UNLOCATED_KANA_HEIGHT;
 /** 前の言葉のほかに要る高さ。 */
@@ -160,7 +160,7 @@ export function KotobaAteBoard({
       {...(figure?.spotlighting && {
         [TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE]: "",
       })}
-      className="flex size-full flex-col items-center rounded-md font-ui"
+      className="flex size-full flex-col items-center font-ui"
     >
       {/* 下の余りと分け合い、言葉のまとまりを上下のまん中に置く。 */}
       <div className="flex-1" />

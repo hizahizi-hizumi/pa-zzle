@@ -37,7 +37,7 @@ type TouchableExampleProps = {
 
 const actionKeyHintPlacement = {
   frame: "outside",
-  outline: "slightly-rounded",
+  outline: "square",
   pointer: "inside-corner",
 } as const;
 
@@ -45,7 +45,7 @@ const actionKeyHintPlacement = {
 const pressHintPlacements = {
   kana: {
     frame: "edge",
-    outline: "slightly-rounded",
+    outline: "square",
     pointer: "outside-corner",
   },
   slot: {
