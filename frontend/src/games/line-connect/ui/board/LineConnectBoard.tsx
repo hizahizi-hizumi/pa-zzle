@@ -28,7 +28,10 @@ import {
   getLineConnectShownLines,
   type LineConnectDrawing,
 } from "@/games/line-connect/puzzle/drawing";
-import { listLineConnectLeftoverCells } from "@/games/line-connect/puzzle/rules";
+import {
+  isLineConnectSolved,
+  listLineConnectLeftoverCells,
+} from "@/games/line-connect/puzzle/rules";
 import type { LineConnectCellCue } from "@/games/line-connect/ui/board/cell-cue";
 import { getLineConnectCellName } from "@/games/line-connect/ui/board/cell-name";
 import {
@@ -50,7 +53,6 @@ type LineConnectBoardProps = {
   board: LineConnectBoardState;
   drawing: LineConnectDrawing;
   notice: LineConnectPlayNotice | null;
-  solved: boolean;
   clearing: boolean;
   interactionDisabled: boolean;
   cues?: readonly LineConnectCellCue[];
@@ -70,7 +72,7 @@ type LineConnectBoardProps = {
 };
 
 /**
- * 指で画面を送らせない所。`"threads"` は、丸と引いた糸の上だけで止め、ほかのマスは押す操作だけを受ける。
+ * 指で画面を送らせない所。`"threads"` は、丸と引いた線の上だけで止め、ほかのマスは押す操作だけを受ける。
  * 盤面を並べて縦に送る画面で使う。
  */
 export type LineConnectTouchScrollLock = "board" | "threads";
@@ -110,7 +112,6 @@ export function LineConnectBoard({
   board,
   drawing,
   notice,
-  solved,
   clearing,
   interactionDisabled,
   cues = [],
@@ -283,7 +284,7 @@ export function LineConnectBoard({
   }
 
   function pressCell(cell: number) {
-    // 選んだしつけ糸は、指とマウスで押したときと同じく、もう一度押すと消す。
+    // 選んだ下書きの線は、指とマウスで押したときと同じく、もう一度押すと消す。
     if (
       cell === drawing.selectedCell &&
       findLineConnectBastingAt(drawing.bastings, cell) === null
@@ -348,7 +349,8 @@ export function LineConnectBoard({
             : listLineConnectLeftoverCells(board, lines))
         }
         blockedStep={notice?.change === "blocked" ? notice : null}
-        solved={solved}
+        // 指を離す前の仮の姿では、まだ完成していない。
+        solved={!drawing.stroke?.moved && isLineConnectSolved(board, lines)}
       />
       <div
         className="pointer-events-none relative grid size-full"

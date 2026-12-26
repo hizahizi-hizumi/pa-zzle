@@ -364,7 +364,7 @@ const reportedRejections: ReadonlySet<LineConnectStepRejection> = new Set([
   "stitched-line",
 ]);
 
-/** 指の動き1つ分、先端を進める。斜めに移ったときは、角のマスを通る。沿っている糸の角なら、糸に沿って曲がる。 */
+/** 指の動き1つ分、先端を進める。斜めに移ったときは、角のマスを通る。沿っている線の角なら、線に沿って曲がる。 */
 function traceFingerStep<
   Grip extends { path: readonly number[] },
   EndedStep extends { kind: "connected" | "joined" } | RejectedStep,

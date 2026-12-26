@@ -473,7 +473,7 @@ describe("手を離した後", () => {
     expect(headline).toBe(`${expected}\nすべてのマスを埋めてみましょう`);
   });
 
-  test("空いたマスからは、しつけ糸を引き始めないこと", () => {
+  test("空いたマスからは、下書きの線を引き始めないこと", () => {
     const after = drag(free, [0, 1]);
 
     expect(after).toBe(free);

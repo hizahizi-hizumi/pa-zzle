@@ -84,9 +84,9 @@ describe("findLineConnectDrawingNotice", () => {
     selectedCell: 9,
   };
   const bastingCases = [
-    ["延びたしつけ糸", [[8, 9, 13]], 13, { change: "basted", head: 13 }],
-    ["外れたしつけ糸", [], null, { change: "unbasted", head: null }],
-    ["選んだだけのしつけ糸", basted.bastings, 8, null],
+    ["延びた下書きの線", [[8, 9, 13]], 13, { change: "basted", head: 13 }],
+    ["外れた下書きの線", [], null, { change: "unbasted", head: null }],
+    ["選んだだけの下書きの線", basted.bastings, 8, null],
   ] as const;
 
   test.each(bastingCases)(
@@ -196,7 +196,7 @@ describe("findLineConnectDrawingNotice", () => {
         { change: "extended", line: 0, head: 5 },
       ],
       [
-        "しつけ糸の端に触れたら、つながった糸の反対の端",
+        "下書きの線の端に触れたら、つながった線の反対の端",
         besideBasting,
         onBasting,
         { change: "extended", line: 0, head: 9 },

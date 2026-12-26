@@ -35,8 +35,8 @@ function describeNotice(
     case "basted":
     case "unbasted":
       return notice.head === null
-        ? "しつけ糸を消した"
-        : `しつけ糸の端は${describeLineConnectCellPosition(board, notice.head)}`;
+        ? "下書きの線を消した"
+        : `下書きの線の端は${describeLineConnectCellPosition(board, notice.head)}`;
     case "extended":
     case "shortened":
       return `線${notice.line + 1}の先端は${describeLineConnectCellPosition(board, notice.head)}`;

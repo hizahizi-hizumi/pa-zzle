@@ -8,26 +8,48 @@ import {
 /** 図の座標。盤面の左上を原点に、マス幅を 1 とする。 */
 export type LineConnectFigurePoint = { x: number; y: number };
 
-/** 縫い目の太さを決めるときに、盤の幅から除く長さ。`getLineConnectClothUnit` の倍数。 */
-const STITCH_RESERVED_UNITS = 7;
+/** 線の太さを決めるときに、盤の幅から除く長さ。`getLineConnectLineUnit` の倍数。 */
+const RESERVED_UNITS = 7;
 
-/** 縫い目の太さと長さの単位。 */
-export function getLineConnectClothUnit({
+/** 輪や縁の太さの単位。 */
+export function getLineConnectLineUnit({
   width,
 }: Pick<LineConnectBoard, "width">): number {
   return getBoardLineUnit({
     columnCount: width,
     minimumColumnCount: lineConnectWidthRange.minimum,
-    marginUnits: STITCH_RESERVED_UNITS,
+    marginUnits: RESERVED_UNITS,
   });
 }
 
-export const LINE_CONNECT_LOOSE_THREAD_WIDTH = 0.17;
+export const LINE_CONNECT_LOOSE_THREAD_WIDTH = 0.12;
 
-export const LINE_CONNECT_TIGHT_THREAD_WIDTH = 0.27;
+export const LINE_CONNECT_TIGHT_THREAD_WIDTH = 0.22;
 
-/** 糸が曲がるマスで、中心の手前と先のこの長さを曲線で丸める。 */
-const CORNER_REACH = 0.3;
+/** 完成した線の太さ。 */
+export const LINE_CONNECT_SOLVED_THREAD_WIDTH = 0.3;
+
+/** 重ねた線の太さの差が段に見えない枚数。 */
+const TIGHT_THREAD_LAYER_COUNT = 5;
+
+/** つながった線を、細い方から順に重ねて描く太さ。先端を先細りにして、太さの変わり目を段に見せずに伸び縮みさせる。 */
+export const lineConnectTightThreadLayerWidths: readonly number[] = Array.from(
+  { length: TIGHT_THREAD_LAYER_COUNT },
+  (_, layer) =>
+    LINE_CONNECT_LOOSE_THREAD_WIDTH +
+    ((LINE_CONNECT_TIGHT_THREAD_WIDTH - LINE_CONNECT_LOOSE_THREAD_WIDTH) *
+      (layer + 1)) /
+      TIGHT_THREAD_LAYER_COUNT,
+);
+
+/**
+ * 線の道筋の `d` で、マス幅を何とするか。
+ * 1 のように小さくすると、ブラウザが曲がり角の長さを粗く測り、線に沿った動きが線の端に届かずに終わる。
+ */
+export const LINE_CONNECT_THREAD_UNIT = 100;
+
+/** 線が曲がるマスで、角の丸みの半径。 */
+const CORNER_RADIUS = 0.32;
 
 export function getLineConnectCellCenter(
   { width }: Pick<LineConnectBoard, "width">,
@@ -60,6 +82,12 @@ function advance(
   };
 }
 
+function formatThreadPoint({ x, y }: LineConnectFigurePoint): string {
+  return [x, y]
+    .map((length) => Math.round(length * LINE_CONNECT_THREAD_UNIT * 100) / 100)
+    .join(" ");
+}
+
 function describeCorner(
   previous: LineConnectFigurePoint,
   corner: LineConnectFigurePoint,
@@ -68,20 +96,19 @@ function describeCorner(
   if (isStraight(previous, next)) {
     return "";
   }
-  const start = formatPoint(advance(corner, previous, CORNER_REACH));
-  const end = formatPoint(advance(corner, next, CORNER_REACH));
-  return `L${start}Q${formatPoint(corner)} ${end}`;
+  const turn =
+    (corner.x - previous.x) * (next.y - corner.y) -
+    (corner.y - previous.y) * (next.x - corner.x);
+  const radius = CORNER_RADIUS * LINE_CONNECT_THREAD_UNIT;
+  const start = formatThreadPoint(advance(corner, previous, CORNER_RADIUS));
+  const end = formatThreadPoint(advance(corner, next, CORNER_RADIUS));
+  return `L${start}A${radius} ${radius} 0 0 ${turn > 0 ? 1 : 0} ${end}`;
 }
 
-/**
- * マスの中心を結び、曲がるマスの角を丸めた糸の道筋。
- * `endInset` は最後のマスの中心の手前で終える長さ、`startInset` は最初のマスの中心より先から始める長さで、別々に決める。
- */
+/** マスの中心を結び、曲がるマスの角を丸めた、途切れない1本の線の道筋。座標は `LINE_CONNECT_THREAD_UNIT` 倍にする。 */
 export function describeLineConnectThread(
   board: Pick<LineConnectBoard, "width">,
   path: readonly number[],
-  endInset = 0,
-  startInset = 0,
 ): string {
   const points = path.map((cell) => getLineConnectCellCenter(board, cell));
   return points
@@ -89,58 +116,25 @@ export function describeLineConnectThread(
       const previous = points[index - 1];
       const next = points[index + 1];
       if (previous === undefined) {
-        const toward = next ?? point;
-        return `M${point.x + (toward.x - point.x) * startInset} ${point.y + (toward.y - point.y) * startInset}`;
+        return `M${formatThreadPoint(point)}`;
       }
       return next === undefined
-        ? `L${point.x + (previous.x - point.x) * endInset} ${point.y + (previous.y - point.y) * endInset}`
+        ? `L${formatThreadPoint(point)}`
         : describeCorner(previous, point, next);
     })
     .join("");
 }
 
-/** 隣のマスの糸との間に筋が出ないよう、マスの境を越えて重ねる長さ。 */
-const THREAD_PIECE_OVERLAP = 0.02;
-
-/** 糸の道筋のうち、`path` の `index` 番目のマスを通る所。 */
-export function describeLineConnectThreadPiece(
-  board: Pick<LineConnectBoard, "width">,
-  path: readonly number[],
-  index: number,
-): string {
-  const inset = 0.5 - THREAD_PIECE_OVERLAP;
-  return describeLineConnectThread(
-    board,
-    path.slice(Math.max(0, index - 1), index + 2),
-    index === path.length - 1 ? 0 : inset,
-    index === 0 ? 0 : inset,
-  );
-}
-
-/** 先端が向いている角度（度）。右が 0 で、時計回りに増える。 */
-export function getLineConnectHeadAngle(
-  board: Pick<LineConnectBoard, "width">,
-  path: readonly number[],
-): number {
-  const [previous, head] = path
-    .slice(-2)
-    .map((cell) => getLineConnectCellCenter(board, cell)) as [
-    LineConnectFigurePoint,
-    LineConnectFigurePoint,
-  ];
-  return (Math.atan2(head.y - previous.y, head.x - previous.x) * 180) / Math.PI;
-}
-
-/** 並縫いの1目の、中央から端までの長さ。丸い端は含めない。 */
-const RUNNING_STITCH_REACH = 0.09;
-/** 曲がるマスの目の、マスの中心から端までの長さ。角を丸めて縮む分だけ伸ばし、まっすぐな目と長さをそろえる。 */
-const CORNER_STITCH_REACH = 0.12;
+/** 点線の1つの、中央から端までの長さ。丸い端は含めない。 */
+const DASH_REACH = 0.09;
+/** 曲がるマスの点線の1つの、マスの中心から端までの長さ。角を丸めて縮む分だけ伸ばし、まっすぐな所と長さをそろえる。 */
+const CORNER_DASH_REACH = 0.12;
 
 /**
- * マスのまん中とマスの境に1目ずつ置く、間の空いた並縫い。
- * `held` なら、最後のマスを針に譲り、その手前の境で終える。
+ * マスのまん中とマスの境に1つずつ置く点線。
+ * `held` なら、最後のマスを先端の印に譲り、その手前の境で終える。
  */
-export function describeLineConnectRunningStitches(
+export function describeLineConnectDashes(
   board: Pick<LineConnectBoard, "width">,
   path: readonly number[],
   { held = false }: { held?: boolean } = {},
@@ -153,7 +147,7 @@ export function describeLineConnectRunningStitches(
       const isLast = next === undefined;
       const isCorner =
         previous !== undefined && !isLast && !isStraight(previous, next);
-      const reach = isCorner ? CORNER_STITCH_REACH : RUNNING_STITCH_REACH;
+      const reach = isCorner ? CORNER_DASH_REACH : DASH_REACH;
       const start = advance(
         point,
         previous ?? next ?? point,
@@ -164,85 +158,16 @@ export function describeLineConnectRunningStitches(
         next ?? previous ?? point,
         isLast ? -reach : reach,
       );
-      const centerStitch =
+      const centerDash =
         held && isLast
           ? ""
           : `M${formatPoint(start)}${isCorner ? `Q${formatPoint(point)} ` : "L"}${formatPoint(end)}`;
       if (isLast) {
-        return centerStitch;
+        return centerDash;
       }
       const isHeldBorder = held && index === points.length - 2;
-      const borderEnd = 0.5 + (isHeldBorder ? 0 : RUNNING_STITCH_REACH);
-      return `${centerStitch}M${formatPoint(advance(point, next, 0.5 - RUNNING_STITCH_REACH))}L${formatPoint(advance(point, next, borderEnd))}`;
+      const borderEnd = 0.5 + (isHeldBorder ? 0 : DASH_REACH);
+      return `${centerDash}M${formatPoint(advance(point, next, 0.5 - DASH_REACH))}L${formatPoint(advance(point, next, borderEnd))}`;
     })
     .join("");
-}
-
-/** 締まった線の、隣り合う目の境の傾き。線に沿ってずれる長さを、中心から端までで表す。 */
-const SEAM_LEAN = LINE_CONNECT_TIGHT_THREAD_WIDTH * 0.3;
-const SEAM_REACH = LINE_CONNECT_TIGHT_THREAD_WIDTH / 2;
-/** 曲がるマスで、角を丸めた線の中心が、マスの中心から内側へ寄る横と縦の長さ。 */
-const CORNER_SEAM_SHIFT = CORNER_REACH / 4;
-
-/**
- * 締まった線に並ぶ、斜めの目の境。まっすぐな所には等しい間隔で、曲がり角には斜めに1本だけ置く。
- * 道筋の順に1マスずつ現せるよう、`path` のマスごとに分けて返す。
- */
-export function describeLineConnectSeams(
-  board: Pick<LineConnectBoard, "width">,
-  path: readonly number[],
-): string[] {
-  const points = path.map((cell) => getLineConnectCellCenter(board, cell));
-
-  function describeSeam(
-    { x, y }: LineConnectFigurePoint,
-    reachX: number,
-    reachY: number,
-  ): string {
-    return `M${formatPoint({ x: x - reachX, y: y - reachY })}L${formatPoint({ x: x + reachX, y: y + reachY })}`;
-  }
-
-  return points.map(function describeCell(point, index) {
-    const previous = points[index - 1];
-    const next = points[index + 1];
-
-    function describeSeamToward(
-      neighbor: LineConnectFigurePoint,
-      distance: number,
-    ): string {
-      const along = Math.abs(neighbor.x - point.x);
-      const across = Math.abs(neighbor.y - point.y);
-      return describeSeam(
-        advance(point, neighbor, distance),
-        across * SEAM_REACH + along * SEAM_LEAN,
-        along * SEAM_REACH + across * SEAM_LEAN,
-      );
-    }
-
-    const borderSeam = next === undefined ? "" : describeSeamToward(next, 0.5);
-    if (previous === undefined || next === undefined) {
-      return borderSeam;
-    }
-    if (isStraight(previous, next)) {
-      return [
-        describeSeamToward(previous, 0.25),
-        describeSeamToward(next, 0),
-        describeSeamToward(next, 0.25),
-        borderSeam,
-      ].join("");
-    }
-    const inwardX = previous.x + next.x - point.x * 2;
-    const inwardY = previous.y + next.y - point.y * 2;
-    const reach = SEAM_REACH * Math.SQRT1_2;
-    return (
-      describeSeam(
-        {
-          x: point.x + inwardX * CORNER_SEAM_SHIFT,
-          y: point.y + inwardY * CORNER_SEAM_SHIFT,
-        },
-        inwardX * reach,
-        inwardY * reach,
-      ) + borderSeam
-    );
-  });
 }

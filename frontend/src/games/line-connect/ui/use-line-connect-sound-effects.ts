@@ -41,7 +41,7 @@ const lineConnectSounds: readonly SoundEffect[] = [
   clearFinishSound,
 ];
 
-/** 糸をはじく音の、始めの音からの高さ（半音）。仕上げの和音へ上っていく。 */
+/** 弦をはじくような音の、始めの音からの高さ（半音）。仕上げの和音へ上っていく。 */
 const clearPluckSemitones = [0, 2, 4, 7, 9] as const;
 
 /** 動きを減らす設定では、先端が揺れるだけの知らせは画面に出ない。 */
@@ -124,7 +124,7 @@ export function useLineConnectSoundEffects(
       ];
     },
     {
-      // 動きを減らす設定では、刺し上がった布をそのまま見せるので、仕上げの和音だけを添える。
+      // 動きを減らす設定では、完成した盤面をそのまま見せるので、仕上げの和音だけを添える。
       playReducedMotionClearSound() {
         playSound(clearFinishSound);
       },

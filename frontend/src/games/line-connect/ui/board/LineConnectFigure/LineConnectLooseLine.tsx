@@ -1,10 +1,6 @@
 import type { LineConnectBoard } from "@/games/line-connect/puzzle/board";
 import { getLineConnectCellCenter } from "@/games/line-connect/ui/board/figure-geometry";
-import { LineConnectRunningStitch } from "@/games/line-connect/ui/board/LineConnectFigure/LineConnectRunningStitch";
-import {
-  getLineConnectLineColor,
-  LINE_CONNECT_CLOTH_COLOR,
-} from "@/games/line-connect/ui/board/line-colors";
+import { LineConnectThinLine } from "@/games/line-connect/ui/board/LineConnectFigure/LineConnectThinLine";
 
 type LineConnectLooseLineProps = {
   board: LineConnectBoard;
@@ -16,31 +12,24 @@ type LineConnectLooseLineProps = {
 const TIP_RING_RADIUS = 0.15;
 const TIP_RING_WIDTH = 0.07;
 
-/** まだつながっていない線。進んだ向きに1目ずつ並ぶ縫い目で、両側から引いた線が隣どうしになってもつながって見えないよう、先端に糸の輪を残す。 */
+/** まだつながっていない線。両側から引いた線が隣どうしになってもつながって見えないよう、先端に輪を残す。 */
 export function LineConnectLooseLine({
   board,
   line,
   path,
   held,
 }: LineConnectLooseLineProps) {
-  const color = getLineConnectLineColor(line);
   const tip = getLineConnectCellCenter(board, path.at(-1)!);
   return (
     <g data-line={line} data-cells={path.join("-")}>
-      <LineConnectRunningStitch
-        board={board}
-        path={path}
-        color={color}
-        held={held}
-      />
+      <LineConnectThinLine board={board} path={path} />
       {held ? null : (
         <circle
           cx={tip.x}
           cy={tip.y}
           r={TIP_RING_RADIUS}
-          stroke={color}
+          className="fill-play-ground stroke-play-own"
           strokeWidth={TIP_RING_WIDTH}
-          fill={LINE_CONNECT_CLOTH_COLOR}
         />
       )}
     </g>

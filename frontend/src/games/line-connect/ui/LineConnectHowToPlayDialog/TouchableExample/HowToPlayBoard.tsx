@@ -45,7 +45,7 @@ export function HowToPlayBoard({
   const { problem, puzzleState } = example.session;
   const { board } = problem;
   const hint = findLineConnectExampleHint(example);
-  // 弾いた丸に輪が広がる間は、印を重ねない。
+  // 弾いた丸を赤く見せている間は、印を重ねない。
   const shownCandidates = candidates.filter(
     ({ cell }) => cell !== touchable.blockedMarkCell,
   );
@@ -63,7 +63,6 @@ export function HowToPlayBoard({
         board={board}
         drawing={puzzleState}
         notice={touchable.notice}
-        solved={solved}
         clearing={touchable.clearing}
         interactionDisabled={solved}
         touchScrollLock={touchScrollLock}

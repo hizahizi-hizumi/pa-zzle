@@ -6,7 +6,6 @@ import {
   screen,
 } from "@testing-library/react";
 
-import { lineConnectFigureParts } from "@/games/line-connect/ui/board/figure-parts";
 import { goalFigure } from "@/games/line-connect/ui/LineConnectHowToPlayDialog/figure-boards";
 import {
   _private,
@@ -35,11 +34,6 @@ function advanceTime(ms: number): void {
 
 function getReplayButton(): HTMLButtonElement {
   return screen.getByRole("button", { name: "始まりの盤面から見せ直す" });
-}
-
-function getClearedCellCount(): number {
-  return document.querySelectorAll(`[${lineConnectFigureParts.clearCell}]`)
-    .length;
 }
 
 describe("GoalPlayback", () => {
@@ -78,7 +72,6 @@ describe("GoalPlayback", () => {
       expect(disabledStates[0]).toBe(true);
       expect(disabledStates.at(-1)).toBe(false);
       expect(countLines()).toBe(goalFigure.routes.length);
-      expect(getClearedCellCount()).toBe(36);
       expect(playSound).not.toHaveBeenCalled();
     });
 

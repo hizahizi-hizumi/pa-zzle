@@ -1,24 +1,34 @@
 import {
-  CLEAR_HEM_MS,
   CLEAR_LINE_MS,
   getClearFinishMs,
-  getClearHemStartMs,
   getClearLineStartMs,
 } from "@/games/line-connect/ui/board/clear/clear-timeline";
+import {
+  LINE_CONNECT_THREAD_UNIT,
+  LINE_CONNECT_TIGHT_THREAD_WIDTH,
+} from "@/games/line-connect/ui/board/figure-geometry";
 import { lineConnectFigureParts } from "@/games/line-connect/ui/board/figure-parts";
 import { MOTION_EASING, playAnimations } from "@/lib/motion";
 
-const CELL_FILL_MS = 200;
-const HEM_STITCH_MS = 120;
 const TERMINAL_SETTLE_MS = 300;
 const CLEAR_HOLD_MS = 800;
-// 動きを減らす設定でも、仕上がった布を見渡す時間を確保する。
+// 動きを減らす設定でも、完成した盤面を見渡す時間を確保する。
 const REDUCED_MOTION_CLEAR_HOLD_MS = 1_600;
 /** 解いた所を続けて押した2回目で、始まったばかりの演出を飛ばさない。 */
 const SKIP_GUARD_MS = 400;
 
-const appearKeyframes: Keyframe[] = [{ opacity: 0 }, { opacity: 1 }];
-
+/** つながった太さから、完成した太さへ。 */
+const solvedThreadKeyframes: Keyframe[] = [
+  {
+    strokeWidth: `${LINE_CONNECT_TIGHT_THREAD_WIDTH * LINE_CONNECT_THREAD_UNIT}px`,
+  },
+  {},
+];
+// `pathLength` を 1 にした線で使う。
+const clearTraceKeyframes: Keyframe[] = [
+  { strokeDasharray: "1 1", strokeDashoffset: "1" },
+  { strokeDasharray: "1 1", strokeDashoffset: "0" },
+];
 const terminalSettleKeyframes: Keyframe[] = [
   { transform: "scale(1)" },
   { transform: "scale(1.1)", offset: 0.4 },
@@ -31,7 +41,7 @@ export type LineConnectClearPlayback = {
   skip: () => boolean;
 };
 
-/** 線ごとに布が濃く仕上がり、縁の目の間を、左上から両回りに右下まで縫い閉じる。閉じたら、ボタンがそろって締まる。 */
+/** 線を番号の順に1本ずつ太くしながら白い線で丸から丸までたどり、最後に丸をそろって弾ませる。 */
 export function playLineConnectClear(
   figure: SVGSVGElement | null,
   onFinished: () => void,
@@ -45,39 +55,24 @@ export function playLineConnectClear(
           figure?.querySelectorAll(`[${lineConnectFigureParts[part]}]`) ?? [],
         );
       }
-      function getOrder(element: Element): number {
-        return Number(element.getAttribute("data-order"));
+      const threads = listParts("solvedThread");
+      function animateLines(parts: readonly Element[], keyframes: Keyframe[]) {
+        return parts.map((part, line) =>
+          part.animate?.(keyframes, {
+            duration: CLEAR_LINE_MS,
+            delay: getClearLineStartMs(line),
+            easing: MOTION_EASING.standard,
+            fill: "backwards",
+          }),
+        );
       }
-      function getLine(cell: Element): number {
-        return Number(cell.getAttribute(lineConnectFigureParts.clearCell));
-      }
-      const cells = listParts("clearCell");
-      const lineCount = Math.max(0, ...cells.map(getLine)) + 1;
       animations = [
-        ...cells.map((cell) =>
-          cell.animate?.(appearKeyframes, {
-            duration: CELL_FILL_MS,
-            delay:
-              getClearLineStartMs(getLine(cell)) +
-              getOrder(cell) * (CLEAR_LINE_MS - CELL_FILL_MS),
-            easing: MOTION_EASING.enter,
-            fill: "backwards",
-          }),
-        ),
-        ...listParts("clearHem").map((piece) =>
-          piece.animate?.(appearKeyframes, {
-            duration: HEM_STITCH_MS,
-            delay:
-              getClearHemStartMs(lineCount) +
-              getOrder(piece) * (CLEAR_HEM_MS - HEM_STITCH_MS),
-            easing: MOTION_EASING.enter,
-            fill: "backwards",
-          }),
-        ),
+        ...animateLines(threads, solvedThreadKeyframes),
+        ...animateLines(listParts("clearTrace"), clearTraceKeyframes),
         ...listParts("terminal").map((terminal) =>
           terminal.animate?.(terminalSettleKeyframes, {
             duration: TERMINAL_SETTLE_MS,
-            delay: getClearFinishMs(lineCount),
+            delay: getClearFinishMs(threads.length),
             easing: MOTION_EASING.celebrate,
           }),
         ),
@@ -93,7 +88,7 @@ export function playLineConnectClear(
   return {
     cancel,
     skip() {
-      // 先に終わった部品の時刻は止まっているので、最後まで動く、並びの最後のボタンで測る。
+      // 先に終わった部品の時刻は止まっているので、最後まで動く、並びの最後の丸で測る。
       const playedMs = Number(animations.at(-1)?.currentTime ?? 0);
       if (playedMs < SKIP_GUARD_MS) {
         return false;

@@ -35,7 +35,7 @@ export function listLineConnectGoalFrames(
               ? createConnectedLineConnectLine(routes[other]!)
               : empty;
           }),
-          heldHead: connected ? null : { line, cell, path },
+          heldHead: connected ? null : { line, cell },
           notice: connected ? { change: "connected", line } : null,
         };
       }),
