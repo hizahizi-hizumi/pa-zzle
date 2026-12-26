@@ -17,7 +17,7 @@ export function PairOutlines({ size, pairs }: PairOutlinesProps) {
     >
       <span
         data-pair={`${treeIndex}-${tentIndex}`}
-        className="absolute inset-[3px] rounded-lg border-2 border-(--camp-number)"
+        className="absolute inset-[3px] rounded-lg border-2 border-play-given"
       />
     </CellAreaBox>
   ));

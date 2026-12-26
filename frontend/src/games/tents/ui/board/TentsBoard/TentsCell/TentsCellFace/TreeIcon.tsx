@@ -1,3 +1,4 @@
+import { campIconViewBox } from "@/games/tents/ui/board/TentsBoard/camp-icon-geometry";
 import {
   TreeShape,
   type TreeTone,
@@ -10,7 +11,7 @@ type TreeIconProps = {
 export function TreeIcon({ tone }: TreeIconProps) {
   return (
     <svg
-      viewBox="0 0 100 100"
+      viewBox={campIconViewBox}
       aria-hidden="true"
       className="size-full overflow-visible"
     >

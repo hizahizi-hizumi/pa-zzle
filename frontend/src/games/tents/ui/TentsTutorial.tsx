@@ -6,7 +6,6 @@ import {
   useRef,
   useState,
 } from "react";
-
 import { TutorialCrossFadeIntroScene } from "@/components/TutorialCrossFadeIntroScene";
 import { TutorialCue } from "@/components/TutorialCue";
 import {
@@ -15,6 +14,7 @@ import {
   type TutorialPlayStart,
   type TutorialStageBoardIntro,
 } from "@/components/TutorialOverlay";
+import { getFittedBoardStyle } from "@/games/fitted-board-style";
 import type { GameProgress } from "@/games/play";
 import pictogramSvg from "@/games/tents/assets/pictogram.svg?raw";
 import { TENTS_DISPLAY_NAME } from "@/games/tents/display-name";
@@ -38,10 +38,10 @@ import {
   tentsTutorial,
   tentsTutorialBoard,
 } from "@/games/tents/tutorial/tutorial";
+import { getTentsBoardLayout } from "@/games/tents/ui/board/board-geometry";
 import { TentsClearAnimation } from "@/games/tents/ui/board/clear/TentsClearAnimation";
 import { STATE_MARK_DELAY_MS } from "@/games/tents/ui/board/state-mark-timing";
 import { TentsBoard } from "@/games/tents/ui/board/TentsBoard";
-import { campColorStyle } from "@/games/tents/ui/camp-colors";
 import { TentsGround } from "@/games/tents/ui/TentsGround";
 import { TentsHowToPlayDialog } from "@/games/tents/ui/TentsHowToPlayDialog";
 import { tentsGroundDesign } from "@/games/tents/ui/tents-ground-design";
@@ -406,7 +406,12 @@ export function TentsTutorial({
     onSceneEnd,
   }: TutorialStageBoardIntro) {
     return (
-      <div className="aspect-square w-[min(100cqw,100cqh,28rem)]">
+      <div
+        style={getFittedBoardStyle(getTentsBoardLayout(boardView.size), {
+          maxWidth: "28rem",
+          blockSpace: "0.5rem",
+        })}
+      >
         <TentsClearAnimation
           active={phase === "solved"}
           tentCount={TENTS_TUTORIAL_TENT_COUNT}
@@ -422,39 +427,27 @@ export function TentsTutorial({
             onSceneEnd={onSceneEnd}
           >
             {(showsGoal) => (
-              <div className="relative size-full">
-                {showsGoal && (
-                  <span
-                    aria-hidden="true"
-                    // 入口のゴールは、昼の野原に置いた、暮れたキャンプ場の1枚の絵として見せる。
-                    className="absolute -inset-x-1 top-0 -bottom-1 rounded-sm bg-(--camp-twilight)"
-                    style={campColorStyle}
-                  />
-                )}
-                <div className="relative size-full">
-                  <TentsBoard
-                    board={showsGoal ? goalBoardView : boardView}
-                    operation={showsGoal ? null : operation}
-                    completed={showsGoal || finished}
-                    interactionDisabled={!playing}
-                    spotlight={showsGoal ? null : spotlight}
-                    cellOverlays={scene === null ? cellOverlays : undefined}
-                    onCycleCell={(cellIndex, direction) =>
-                      perform({ type: "cycle", cellIndex, direction })
-                    }
-                    onPlaceCell={(cellIndex, placement) =>
-                      perform({ type: "place", cellIndex, placement })
-                    }
-                    onPressTree={() => {
-                      playTreeRustleSound();
-                      recallStep();
-                    }}
-                    onSweepGrass={sweepGrass}
-                    onSweepEnd={endSweep}
-                    onSweepCancel={cancelSweep}
-                  />
-                </div>
-              </div>
+              <TentsBoard
+                board={showsGoal ? goalBoardView : boardView}
+                operation={showsGoal ? null : operation}
+                completed={showsGoal || finished}
+                interactionDisabled={!playing}
+                spotlight={showsGoal ? null : spotlight}
+                cellOverlays={scene === null ? cellOverlays : undefined}
+                onCycleCell={(cellIndex, direction) =>
+                  perform({ type: "cycle", cellIndex, direction })
+                }
+                onPlaceCell={(cellIndex, placement) =>
+                  perform({ type: "place", cellIndex, placement })
+                }
+                onPressTree={() => {
+                  playTreeRustleSound();
+                  recallStep();
+                }}
+                onSweepGrass={sweepGrass}
+                onSweepEnd={endSweep}
+                onSweepCancel={cancelSweep}
+              />
             )}
           </TutorialCrossFadeIntroScene>
         </TentsClearAnimation>
@@ -468,7 +461,14 @@ export function TentsTutorial({
       open={open}
       title={TENTS_DISPLAY_NAME}
       pictogramSvg={pictogramSvg}
-      background={<TentsGround dusk={finished} duskSkipped={duskSkipped} />}
+      background={
+        <TentsGround
+          dusk={finished}
+          // 入口では、日の暮れたゴールの盤面と背景の時刻をそろえる。
+          goalShown={phase === "intro"}
+          duskSkipped={duskSkipped}
+        />
+      }
       groundDesign={tentsGroundDesign}
       intro={tentsTutorial.intro}
       recap={recap}

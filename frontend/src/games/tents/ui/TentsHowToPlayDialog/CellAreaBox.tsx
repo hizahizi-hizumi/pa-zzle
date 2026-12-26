@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 import { getTentsCellPosition } from "@/games/tents/puzzle/board";
 import {
-  getTentsBoardSpan,
+  getTentsBoardLayout,
   type TentsLineNumbers,
 } from "@/games/tents/ui/board/board-geometry";
 
@@ -21,8 +21,10 @@ export function CellAreaBox({
   lineNumbers,
   children,
 }: CellAreaBoxProps) {
-  const span = getTentsBoardSpan(size, lineNumbers);
-  const numberLineWidth = span - size;
+  const { width, height, cellsLeft, cellsTop } = getTentsBoardLayout(
+    size,
+    lineNumbers,
+  );
   const positions = cellIndices.map((cellIndex) =>
     getTentsCellPosition(size, cellIndex),
   );
@@ -31,7 +33,7 @@ export function CellAreaBox({
   const top = Math.min(...rows);
   const left = Math.min(...columns);
 
-  function toPercent(cells: number): string {
+  function toPercent(cells: number, span: number): string {
     return `${(cells / span) * 100}%`;
   }
 
@@ -40,10 +42,10 @@ export function CellAreaBox({
       aria-hidden="true"
       className="pointer-events-none absolute z-10"
       style={{
-        top: toPercent(numberLineWidth + top),
-        left: toPercent(numberLineWidth + left),
-        width: toPercent(Math.max(...columns) - left + 1),
-        height: toPercent(Math.max(...rows) - top + 1),
+        top: toPercent(cellsTop + top, height),
+        left: toPercent(cellsLeft + left, width),
+        width: toPercent(Math.max(...columns) - left + 1, width),
+        height: toPercent(Math.max(...rows) - top + 1, height),
       }}
     >
       {children}

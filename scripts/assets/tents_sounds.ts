@@ -1,7 +1,7 @@
 /**
  * テントと木の効果音（frontend/src/games/tents/assets/sounds/*.flac）を合成して書き出す。
  *
- * 素材は夕方のキャンプ場。テントは、布がぱっと張る音に、ペグが土へ入る低い音を続ける。草は葉が擦れる音、
+ * 素材は夕方のキャンプ場。テントは、布がぱっと張る音に、幕を広げ終える所の低い音を続ける。草は葉が擦れる音、
  * 空き地に戻す音は布をたたむこもった擦れ、押しても何も置けない木は枝葉が揺れる音にする。クリアは、ランタンに火が入って灯る音（1本を高さを変えて鳴らす）と、
  * 弦をつま弾くド・ミ・ソの和音。
  *
@@ -87,7 +87,7 @@ const recipes: readonly Recipe[] = [
   {
     name: "tent-pitched",
     durationMs: 250,
-    // ペグの低い音はスマートフォンのスピーカーではほとんど鳴らない。200Hz より上だけでも、空き地に戻す音より大きくする。
+    // 幕を広げ終える所の低い音はスマートフォンのスピーカーではほとんど鳴らない。200Hz より上だけでも、空き地に戻す音より大きくする。
     loudnessDbfs: -34.2,
     layers: [
       {
@@ -104,7 +104,7 @@ const recipes: readonly Recipe[] = [
       {
         kind: "tone",
         frequencyHz: 164.81,
-        // 画面でペグが地面に入る時刻（`ui/board/animate-operation.ts` の `PEG_IN_MS`）に合わせる。
+        // 画面で幕を広げ終える時刻（`ui/board/animate-operation.ts` の `CLOTH_SPREAD_MS`）に合わせる。
         atMs: 165,
         attackMs: 2,
         decayMs: 18,

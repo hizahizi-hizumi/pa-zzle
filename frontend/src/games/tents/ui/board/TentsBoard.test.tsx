@@ -14,6 +14,7 @@ import {
 } from "@/games/tents/puzzle/board";
 import type { TentsCycleDirection } from "@/games/tents/puzzle/transitions";
 import { createTentsBoardView } from "@/games/tents/session/session";
+import { getTentsBoardLayout } from "@/games/tents/ui/board/board-geometry";
 import { TentsBoard } from "@/games/tents/ui/board/TentsBoard";
 
 const { board: puzzleBoard, solution } = parseTentsSolvedLayout([
@@ -317,17 +318,23 @@ describe("TentsBoard", () => {
   });
 
   describe("盤面を指で触る場合", () => {
-    /** 外の数字を含めて 3.75 マス分の盤面を、マスの一辺 100px で置く。 */
+    /** 外の数字を含めた盤面を、マスの一辺 100px で置く。 */
     const cellSize = 100;
+    const { width, height, cellsLeft, cellsTop } = getTentsBoardLayout(3);
     const touch = { pointerId: 1, pointerType: "touch", isPrimary: true };
 
     function at(row: number, column: number, finger = touch) {
       return {
         ...finger,
-        clientX: (column + 0.5 + 0.75) * cellSize,
-        clientY: (row + 0.5 + 0.75) * cellSize,
+        clientX: (column + 0.5 + cellsLeft) * cellSize,
+        clientY: (row + 0.5 + cellsTop) * cellSize,
       };
     }
+
+    const rightMargin = {
+      ...at(1, 0),
+      clientX: (cellsLeft + 3 + cellsLeft / 2) * cellSize,
+    };
 
     beforeEach(() => {
       render(
@@ -342,8 +349,22 @@ describe("TentsBoard", () => {
         />,
       );
       vi.spyOn(getBoard(), "getBoundingClientRect").mockReturnValue(
-        new DOMRect(0, 0, cellSize * 3.75, cellSize * 3.75),
+        new DOMRect(0, 0, cellSize * width, cellSize * height),
       );
+    });
+
+    test("数字の無い右の余白を押しても、何も通知しないこと", () => {
+      fireEvent.pointerDown(getBoard(), rightMargin);
+      fireEvent.pointerUp(getBoard(), rightMargin);
+
+      expect(onCycleCell).not.toHaveBeenCalled();
+    });
+
+    test("数字の無い右の余白からなぞり始めても、通ったマスを通知すること", () => {
+      fireEvent.pointerDown(getBoard(), rightMargin);
+      fireEvent.pointerMove(getBoard(), at(1, 1));
+
+      expect(onSweepGrass.mock.calls).toEqual([[[5, 4]]]);
     });
 
     test("触れただけでは通知せず、離すと順方向の巡回を通知すること", () => {

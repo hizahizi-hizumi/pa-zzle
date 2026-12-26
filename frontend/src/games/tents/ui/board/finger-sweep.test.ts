@@ -38,6 +38,7 @@ describe("findTappedCell", () => {
       null,
     ],
     ["外の数字を押した", [[-0.4, 2.5]], null],
+    ["数字の無い右の余白を押した", [[5.2, 2.5]], null],
   ];
 
   test.each(cases)("%s 指のタップしたマスを返すこと", (_, points, expected) => {
@@ -49,6 +50,14 @@ describe("findTappedCell", () => {
 
 describe("listSweptCells", () => {
   const cases: [string, [number, number][], number[]][] = [
+    [
+      "数字の無い右の余白から左へなぞった",
+      [
+        [5.2, 2.5],
+        [3.5, 2.5],
+      ],
+      [14, 13],
+    ],
     [
       "まだ隣のマスへ入っていない",
       [

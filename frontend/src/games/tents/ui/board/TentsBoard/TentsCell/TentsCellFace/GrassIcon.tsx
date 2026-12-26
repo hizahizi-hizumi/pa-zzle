@@ -1,11 +1,13 @@
+import { campIconViewBox } from "@/games/tents/ui/board/TentsBoard/camp-icon-geometry";
+
 export function GrassIcon() {
   return (
-    <svg viewBox="0 0 100 100" aria-hidden="true" className="size-full">
+    <svg viewBox={campIconViewBox} aria-hidden="true" className="size-full">
       <path
-        d="M50 68Q50 52 50 42M43 68Q41 55 32 49M57 68Q59 55 68 49"
-        className="fill-none stroke-(--camp-grass-blade)"
-        strokeWidth="6.5"
+        d="M0 6.5q.3-6 0-10.5M-3.2 6.5q-.8-5-4.3-7.5M3.2 6.5q.8-5 4.3-7.5"
+        className="fill-none stroke-(--camp-grass-blade) stroke-(length:--tents-grass-blade-width)"
         strokeLinecap="round"
+        strokeLinejoin="round"
       />
     </svg>
   );

@@ -1,20 +1,24 @@
 import {
-  getTentsBoardSpan,
+  getTentsBoardLayout,
   getTentsCellCenter,
   toTentsGridPoint,
 } from "@/games/tents/ui/board/board-geometry";
 
-describe("getTentsBoardSpan", () => {
-  test("マスの数に、外の数字の列の太さを足すこと", () => {
-    const result = getTentsBoardSpan(10);
+describe("getTentsBoardLayout", () => {
+  test.each([6, 7, 8, 9, 10])(
+    "%i マスの盤面で、マスの並びを、左右に同じ幅を空けて真ん中に置くこと",
+    (size) => {
+      const { width, height, cellsLeft, cellsTop } = getTentsBoardLayout(size);
 
-    expect(result).toBe(10.75);
-  });
+      expect(width - cellsLeft - size).toBeCloseTo(cellsLeft);
+      expect(height - cellsTop).toBeCloseTo(size);
+    },
+  );
 });
 
 describe("外の数字を出さない盤面", () => {
   test("数字の列と行の太さを除いて、大きさ・マスの中心・指の位置を求めること", () => {
-    const span = getTentsBoardSpan(3, "hidden");
+    const layout = getTentsBoardLayout(3, "hidden");
     const center = getTentsCellCenter(3, 5, "hidden");
     const point = toTentsGridPoint(
       3,
@@ -23,8 +27,8 @@ describe("外の数字を出さない盤面", () => {
       "hidden",
     );
 
-    expect([span, center, point]).toEqual([
-      3,
+    expect([layout, center, point]).toEqual([
+      { width: 3, height: 3, cellsLeft: 0, cellsTop: 0 },
       { x: 2.5, y: 1.5 },
       { x: 2.5, y: 1.5 },
     ]);
@@ -32,17 +36,21 @@ describe("外の数字を出さない盤面", () => {
 });
 
 describe("getTentsCellCenter", () => {
+  const { cellsLeft, cellsTop } = getTentsBoardLayout(3);
   const cases = [
-    ["左上のマス", 0, { x: 1.25, y: 1.25 }],
-    ["2行3列のマス", 5, { x: 3.25, y: 2.25 }],
+    ["左上のマス", 0, { x: 0.5, y: 0.5 }],
+    ["2行3列のマス", 5, { x: 2.5, y: 1.5 }],
   ] as const;
 
   test.each(cases)(
     "%s の中心を、外の数字の列と行の分ずらして返すこと",
-    (_, cellIndex, expected) => {
+    (_, cellIndex, offsetFromCells) => {
       const result = getTentsCellCenter(3, cellIndex);
 
-      expect(result).toEqual(expected);
+      expect(result).toEqual({
+        x: cellsLeft + offsetFromCells.x,
+        y: cellsTop + offsetFromCells.y,
+      });
     },
   );
 });
