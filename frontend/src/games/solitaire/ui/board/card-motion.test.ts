@@ -7,6 +7,7 @@ import { getSolitaireBoardGeometry } from "@/games/solitaire/ui/board/board-geom
 import {
   getSolitaireBump,
   getSolitaireCardMotionKey,
+  listSolitaireColumnShifts,
   listSolitaireMoveTravels,
 } from "@/games/solitaire/ui/board/card-motion";
 
@@ -18,11 +19,13 @@ function parseCards(text: string) {
     : text.split(" ").map((card) => parseSolitaireCard(card)!);
 }
 
+const slotPitch = 47 + 3;
+
 function snapshot(state: SolitaireState) {
   return {
     state,
     geometry: getSolitaireBoardGeometry({
-      width: 320,
+      width: 372,
       height: 900,
       columnLengths: state.columns.map((column) => column.length),
     }),
@@ -79,23 +82,23 @@ describe("listSolitaireMoveTravels", () => {
         [
           getSolitaireCardMotionKey(parseSolitaireCard("9C")!),
           0,
-          80.8,
-          44,
-          80.8,
+          116,
+          slotPitch,
+          116,
         ],
         [
           getSolitaireCardMotionKey(parseSolitaireCard("8H")!),
           0,
-          97.6,
-          44,
-          97.6,
+          150,
+          slotPitch,
+          150,
         ],
         [
           getSolitaireCardMotionKey(parseSolitaireCard("7S")!),
           0,
-          114.4,
-          44,
-          114.4,
+          184,
+          slotPitch,
+          184,
         ],
       ]);
     });
@@ -123,8 +126,8 @@ describe("listSolitaireMoveTravels", () => {
       expect(travels).toEqual([
         {
           key: getSolitaireCardMotionKey(parseSolitaireCard("AH")!),
-          from: { left: 44, top: 0 },
-          to: { left: 176, top: 0 },
+          from: { left: slotPitch, top: 0 },
+          to: { left: slotPitch * 4, top: 0 },
         },
       ]);
     });
@@ -148,7 +151,7 @@ describe("listSolitaireMoveTravels", () => {
         {
           key: getSolitaireCardMotionKey(parseSolitaireCard("QS")!),
           from: { left: 0, top: 0 },
-          to: { left: 44, top: 0 },
+          to: { left: slotPitch, top: 0 },
         },
       ]);
     });
@@ -169,9 +172,53 @@ describe("listSolitaireMoveTravels", () => {
       );
 
       expect(travels).toEqual([
-        { key: "stock", from: { left: 44, top: 0 }, to: { left: 0, top: 0 } },
+        {
+          key: "stock",
+          from: { left: slotPitch, top: 0 },
+          to: { left: 0, top: 0 },
+        },
       ]);
     });
+  });
+});
+
+describe("listSolitaireColumnShifts", () => {
+  function longColumnSnapshot(columnText: string) {
+    const state: SolitaireState = {
+      ...before,
+      columns: [parseCards(columnText), ...before.columns.slice(1)],
+    };
+    return {
+      state,
+      geometry: getSolitaireBoardGeometry({
+        width: 372,
+        height: 400,
+        columnLengths: state.columns.map((column) => column.length),
+      }),
+    };
+  }
+
+  const longColumn = "2D 4C 6C 8D 10C QD 2C 4H 6D 8C";
+
+  test("札が1枚増えて詰まった列では、残っていた札を元の高さから動かすこと", () => {
+    const shifts = listSolitaireColumnShifts(
+      longColumnSnapshot(longColumn),
+      longColumnSnapshot(`${longColumn} 7D`),
+    );
+
+    expect(shifts.map(({ key }) => key)).toEqual(
+      parseCards(longColumn).slice(1).map(getSolitaireCardMotionKey),
+    );
+    expect(shifts.every(({ from, to }) => from.top > to.top)).toBe(true);
+  });
+
+  test("ずらす幅が変わらなければ、どの札も動かさないこと", () => {
+    const shifts = listSolitaireColumnShifts(
+      longColumnSnapshot("2D"),
+      longColumnSnapshot("2D 4C"),
+    );
+
+    expect(shifts).toEqual([]);
   });
 });
 
@@ -180,13 +227,13 @@ describe("getSolitaireBump", () => {
     [
       "隣の列へは、離れた距離の0.35倍だけ進める",
       { pile: "column", columnIndex: 4 },
-      44 * 0.35,
+      slotPitch * 0.35,
       0,
     ],
     [
       "離れた列へは、札の高さの半分までしか進めない",
       { pile: "column", columnIndex: 6 },
-      28,
+      33,
       0,
     ],
   ] as const;

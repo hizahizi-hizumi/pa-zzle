@@ -1,4 +1,8 @@
 import { SOLITAIRE_CARD_ASPECT_RATIO } from "@/games/solitaire/ui/board/board-geometry";
+import {
+  getSolitaireCardRadius,
+  SOLITAIRE_CARD_LINE_SHADOW,
+} from "@/games/solitaire/ui/board/card-layout";
 import { solitaireTone } from "@/games/solitaire/ui/solitaire-tone";
 
 type SolitaireCardBackProps = {
@@ -9,15 +13,19 @@ export function SolitaireCardBack({ width }: SolitaireCardBackProps) {
   return (
     <span
       aria-hidden="true"
-      className="block"
+      className="block bg-play-touch"
       style={{
         width,
         height: width * SOLITAIRE_CARD_ASPECT_RATIO,
-        borderRadius: width * 0.1,
-        backgroundColor: solitaireTone.cardBack,
-        backgroundImage: `repeating-linear-gradient(45deg, ${solitaireTone.cardBackStripe} 0 2px, transparent 2px 6px)`,
-        boxShadow: `inset 0 0 0 ${Math.max(2, width * 0.08)}px ${solitaireTone.cardFace}`,
+        padding: (width * 4) / 47,
+        borderRadius: getSolitaireCardRadius(width),
+        boxShadow: SOLITAIRE_CARD_LINE_SHADOW,
       }}
-    />
+    >
+      <span
+        className="block size-full rounded-[1px]"
+        style={{ backgroundColor: solitaireTone.cardBack }}
+      />
+    </span>
   );
 }

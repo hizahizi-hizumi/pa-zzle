@@ -1,8 +1,8 @@
+import { getPlaySceneAttributes } from "@/components/play-scene";
 import { UndoButton } from "@/components/UndoButton";
 import { SolitaireStuckNotice } from "@/games/solitaire/ui/SolitaireStuckNotice";
 import { SolitaireUndoBar } from "@/games/solitaire/ui/SolitaireUndoBar";
-import { solitaireToneClassNames } from "@/games/solitaire/ui/solitaire-tone";
-import { cn } from "@/lib/utils";
+import { solitaireGroundDesign } from "@/games/solitaire/ui/solitaire-ground-design";
 
 function ignoreFigurePress() {}
 
@@ -12,7 +12,8 @@ export function StuckNoticeFigure() {
       <div
         aria-hidden="true"
         inert
-        className={cn("rounded-md px-2 py-1", solitaireToneClassNames.ground)}
+        {...getPlaySceneAttributes(solitaireGroundDesign)}
+        className="rounded-md bg-play-ground px-2 py-1"
       >
         <SolitaireUndoBar notice={<SolitaireStuckNotice />}>
           <UndoButton disabled={false} onUndo={ignoreFigurePress} />

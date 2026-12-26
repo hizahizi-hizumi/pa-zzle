@@ -3,6 +3,9 @@ export const SOLITAIRE_CARD_MOVE_DURATION_MS = 200;
 export const SOLITAIRE_BUMP_DURATION_MS = 320;
 export const SOLITAIRE_BUMP_CONTACT_OFFSET = 0.4;
 
+/** 動きを減らす設定で、置けない山の縁を太くして見せる長さ。 */
+export const SOLITAIRE_REFUSAL_OUTLINE_MS = 400;
+
 export const SOLITAIRE_CLEAR_GLOW_DURATION_MS = 360;
 export const SOLITAIRE_CLEAR_GLOW_STAGGER_MS = 140;
 export const SOLITAIRE_CLEAR_HOLD_MS = 400;

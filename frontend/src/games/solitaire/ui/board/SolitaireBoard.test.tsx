@@ -8,6 +8,7 @@ import {
 import type { ComponentProps } from "react";
 
 import { _private as cardPrivate } from "@/games/solitaire/puzzle/card";
+import type { SolitaireSource } from "@/games/solitaire/puzzle/rules";
 import {
   emptySolitaireFoundations,
   type SolitaireState,
@@ -30,7 +31,7 @@ function installBoardSize() {
     return {
       observe() {
         callback(
-          [{ contentRect: { width: 320, height: 900 } } as ResizeObserverEntry],
+          [{ contentRect: { width: 372, height: 900 } } as ResizeObserverEntry],
           this as unknown as ResizeObserver,
         );
       },
@@ -69,6 +70,32 @@ function parseCards(text: string) {
   return text === ""
     ? []
     : text.split(" ").map((card) => parseSolitaireCard(card)!);
+}
+
+type Animated = ReturnType<typeof installAnimations>;
+
+function listStartTransforms(animated: Animated) {
+  return animated
+    .map(({ keyframes }) => keyframes[0]?.transform)
+    .filter((transform) => transform !== undefined);
+}
+
+function listElementsTurned(
+  animated: Animated,
+  visibility: "visible" | "hidden",
+): Element[] {
+  return animated
+    .filter(({ keyframes }) => keyframes[0]?.visibility === visibility)
+    .map(({ element }) => element);
+}
+
+function listMarks(elements: readonly Element[]): (string | null)[] {
+  return elements.map(
+    (element) =>
+      element
+        .querySelector("[data-suit-mark]")
+        ?.getAttribute("data-suit-mark") ?? null,
+  );
 }
 
 const state: SolitaireState = {
@@ -178,8 +205,10 @@ describe("SolitaireBoard", () => {
       isClearingMove: false,
     } as const;
 
-    function renderMove() {
-      const { rerender } = render(<SolitaireBoard {...createProps()} />);
+    function renderMove(selectedSource: SolitaireSource | null = null) {
+      const { rerender } = render(
+        <SolitaireBoard {...createProps()} selectedSource={selectedSource} />,
+      );
       rerender(
         <SolitaireBoard
           {...createProps()}
@@ -197,16 +226,40 @@ describe("SolitaireBoard", () => {
       });
 
       test("動かした2枚を、置き元の列の位置から置き先の列へ移すこと", () => {
-        const starts = animated.map(({ keyframes }) => keyframes[0]?.transform);
+        const starts = listStartTransforms(animated);
 
         expect(starts).toEqual([
-          "translate(-44px, 0px)",
-          "translate(-44px, 0px)",
+          `translate(-${47 + 3}px, 0px)`,
+          `translate(-${47 + 3}px, 0px)`,
         ]);
+      });
+
+      test("覆われる♥10の小さな印を隠し、大きな印だけを見せること", () => {
+        const hidden = listElementsTurned(animated, "hidden");
+        const shown = listElementsTurned(animated, "visible");
+
+        expect(listMarks(hidden)).toEqual(["hearts"]);
+        expect(listMarks(shown)).toContain("hearts");
       });
 
       test("札が動いている間は、動いていることを知らせ続けること", () => {
         expect(onCardMotionActivityChange).toHaveBeenLastCalledWith(true);
+      });
+    });
+
+    describe("選んで持ち上げた並びを動かした場合", () => {
+      beforeEach(() => {
+        stubReducedMotion(false);
+        renderMove({ pile: "column", columnIndex: 0 });
+      });
+
+      test("持ち上げて見せていた位置から動かし始めること", () => {
+        const starts = listStartTransforms(animated);
+
+        expect(starts).toEqual([
+          `translate(-${47 + 3}px, -5px)`,
+          `translate(-${47 + 3}px, -5px)`,
+        ]);
       });
     });
 
@@ -234,6 +287,109 @@ describe("SolitaireBoard", () => {
         expect(onCardMotionActivityChange).not.toHaveBeenCalled();
       });
     });
+  });
+
+  describe("札が山の一番上へ動く場合", () => {
+    const arrivalCases = [
+      [
+        "札のある組札へ運ぶと、下になる札",
+        {
+          kind: "transfer",
+          source: { pile: "waste" },
+          destination: { pile: "foundation" },
+          cardCount: 1,
+        },
+        { waste: [], foundations: { ...state.foundations, hearts: 2 } },
+        "♥の組札、♥2",
+        "A",
+      ],
+      [
+        "山札をめくると、下になる捨て札",
+        { kind: "draw" },
+        { stock: parseCards("KS"), waste: parseCards("2H QS") },
+        "捨て札、♠Q",
+        "2",
+      ],
+      [
+        "捨て札を山札に戻すと、空の山札の枠",
+        { kind: "recycle" },
+        { stock: parseCards("2H"), waste: [] },
+        "山札、残り1枚",
+        "",
+      ],
+    ] as const;
+
+    test.each(arrivalCases)(
+      "%sを、着くまで見せること",
+      (_, move, after, name, rank) => {
+        installBoardSize();
+        stubReducedMotion(false);
+        const animated = installAnimations();
+        const stateBefore =
+          move.kind === "recycle" ? { ...state, stock: [] } : state;
+
+        const { rerender } = render(
+          <SolitaireBoard {...createProps()} state={stateBefore} />,
+        );
+        rerender(
+          <SolitaireBoard
+            {...createProps()}
+            state={{ ...stateBefore, ...after }}
+            operation={{
+              id: 1,
+              type: "moved",
+              move,
+              stateBefore,
+              isClearingMove: false,
+            }}
+          />,
+        );
+
+        const shown = listElementsTurned(animated, "visible");
+        expect(
+          shown.map((element) => [
+            element.closest("button")?.getAttribute("aria-label"),
+            element.textContent,
+          ]),
+        ).toEqual([[name, rank]]);
+      },
+    );
+  });
+
+  describe("動きを減らす設定で、置けない山を押した場合", () => {
+    const refusalCases = [
+      ["札のある列では、一番手前の札", 0, "列1、♦5 ♣9 ♥8", "8"],
+      ["空の列では、枠", 2, "列3、空", ""],
+    ] as const;
+
+    test.each(refusalCases)(
+      "%sの縁だけを太くすること",
+      (_, columnIndex, name, rank) => {
+        installBoardSize();
+        stubReducedMotion(true);
+        const animated = installAnimations();
+
+        render(
+          <SolitaireBoard
+            {...createProps()}
+            selectedSource={{ pile: "column", columnIndex: 1 }}
+            operation={{
+              id: 1,
+              type: "invalid",
+              pile: { pile: "column", columnIndex },
+            }}
+          />,
+        );
+
+        expect(
+          animated.map(({ element, keyframes }) => [
+            element.closest("button")?.getAttribute("aria-label"),
+            element.textContent,
+            "outline" in keyframes[0]!,
+          ]),
+        ).toEqual([[name, rank, true]]);
+      },
+    );
   });
 
   describe("置けない山を選んだ場合", () => {
@@ -266,10 +422,12 @@ describe("SolitaireBoard", () => {
         );
       });
 
-      test("選んだ並びの札と囲む枠を置けない列へ向けて戻し、置けない列を当たった向きへ押すこと", () => {
-        const targets = animated.map(({ element }) =>
-          element.closest("button")?.getAttribute("aria-label"),
-        );
+      test("選んだ並びの札とその影を置けない列へ向けて戻し、置けない列を当たった向きへ押すこと", () => {
+        const targets = animated
+          .filter(({ keyframes }) => keyframes[0]?.transform !== undefined)
+          .map(({ element }) =>
+            element.closest("button")?.getAttribute("aria-label"),
+          );
 
         expect(targets).toEqual([
           "列1、♦5 ♣9 ♥8",

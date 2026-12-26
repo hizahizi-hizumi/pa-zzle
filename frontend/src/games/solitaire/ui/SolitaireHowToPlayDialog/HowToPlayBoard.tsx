@@ -1,6 +1,10 @@
 import { HowToPlayPressHint } from "@/components/HowToPlayPressHint";
+import { getPlaySceneAttributes } from "@/components/play-scene";
 import type { SolitaireOperation } from "@/games/solitaire/play/use-solitaire-play";
-import type { SolitairePile } from "@/games/solitaire/puzzle/pile-selection";
+import {
+  isSameSolitairePile,
+  type SolitairePile,
+} from "@/games/solitaire/puzzle/pile-selection";
 import type { SolitaireSource } from "@/games/solitaire/puzzle/rules";
 import type { SolitaireState } from "@/games/solitaire/puzzle/state";
 import {
@@ -9,9 +13,12 @@ import {
   type SolitaireBoardGeometry,
   type SolitaireBoardLayout,
 } from "@/games/solitaire/ui/board/board-geometry";
+import { getSolitaireCardRadius } from "@/games/solitaire/ui/board/card-layout";
+import { getSolitaireHeldCardLift } from "@/games/solitaire/ui/board/held-cards";
 import { SolitaireBoard } from "@/games/solitaire/ui/board/SolitaireBoard";
 import { SolitaireCardFace } from "@/games/solitaire/ui/board/SolitaireCardFace";
-import { solitaireToneClassNames } from "@/games/solitaire/ui/solitaire-tone";
+import { SOLITAIRE_GROUND_EDGE_GAP_PX } from "@/games/solitaire/ui/SolitaireHowToPlayDialog/ground-edge-gap";
+import { solitaireGroundDesign } from "@/games/solitaire/ui/solitaire-ground-design";
 import { cn } from "@/lib/utils";
 
 type HowToPlayBoardProps = {
@@ -19,6 +26,7 @@ type HowToPlayBoardProps = {
   layout: SolitaireBoardLayout;
   cardWidth: number;
   columnCardCapacity: number;
+  cardOffsetRatio?: number;
   selectedSource: SolitaireSource | null;
   operation: SolitaireOperation | null;
   onSelectPile?: (pile: SolitairePile) => void;
@@ -36,10 +44,15 @@ export type SolitaireLandingPreview = {
   cardCount: number;
 };
 
-const HOW_TO_PLAY_GROUND_PADDING_PX = {
+const GROUND_SIDE_PADDING_PX = {
   regular: 8,
-  compact: 4,
+  compact: 5,
 } as const;
+
+/** 押す山を囲む線が札の縁の線に紛れないよう、札の内側へ離す長さ。 */
+const PILE_MARK_INSET_PX = 2;
+
+const playSceneAttributes = getPlaySceneAttributes(solitaireGroundDesign);
 
 function ignorePileSelection() {}
 
@@ -53,12 +66,32 @@ function renderLandingPreview(
   }: SolitaireLandingPreview,
 ) {
   const source = state.columns[sourceColumnIndex] ?? [];
-  const destinationLength = state.columns[destinationColumnIndex]?.length ?? 0;
+  const destination = state.columns[destinationColumnIndex] ?? [];
+  const destinationLength = destination.length;
+  const coveredCard = destination.at(-1);
+  const stripHeight = geometry.columnOffsets[destinationColumnIndex] ?? null;
   if (cardCount === 0 || cardCount > source.length) {
     return null;
   }
   return (
     <span data-landing-preview={cardCount} aria-hidden="true">
+      {coveredCard === undefined ? null : (
+        // 置いた後と同じく帯だけが見えるので、札の全部が見えるときの大きな印が、薄い札の上にはみ出さないようにする。
+        <span
+          className="pointer-events-none absolute"
+          style={getSolitaireColumnCardPosition(
+            geometry,
+            destinationColumnIndex,
+            destinationLength - 1,
+          )}
+        >
+          <SolitaireCardFace
+            card={coveredCard}
+            width={geometry.cardWidth}
+            stripHeight={stripHeight}
+          />
+        </span>
+      )}
       {source.slice(source.length - cardCount).map((card, index) => {
         const { left, top } = getSolitaireColumnCardPosition(
           geometry,
@@ -68,15 +101,20 @@ function renderLandingPreview(
         return (
           <span
             key={card}
-            className={cn(
-              "pointer-events-none absolute",
-              // 薄い札の下に卓の地を敷き、置き先の札が透けて二重に見えないようにする。
-              solitaireToneClassNames.ground,
-            )}
-            style={{ left, top, borderRadius: geometry.cardWidth * 0.1 }}
+            // 薄い札の下に卓の地を敷き、置き先の札が透けて二重に見えないようにする。
+            className="pointer-events-none absolute bg-play-ground"
+            style={{
+              left,
+              top,
+              borderRadius: getSolitaireCardRadius(geometry.cardWidth),
+            }}
           >
             <span className="block opacity-50">
-              <SolitaireCardFace card={card} width={geometry.cardWidth} />
+              <SolitaireCardFace
+                card={card}
+                width={geometry.cardWidth}
+                stripHeight={index < cardCount - 1 ? stripHeight : null}
+              />
             </span>
           </span>
         );
@@ -85,11 +123,37 @@ function renderLandingPreview(
   );
 }
 
+/** 置き先の一番手前の札より下へ、薄い札が伸びる高さ。 */
+function getLandingPreviewExtent(
+  geometry: SolitaireBoardGeometry,
+  state: SolitaireState,
+  landingPreview: SolitaireLandingPreview | null,
+): number {
+  if (landingPreview === null) {
+    return 0;
+  }
+  const { destinationColumnIndex, cardCount } = landingPreview;
+  const length = state.columns[destinationColumnIndex]?.length ?? 0;
+  const front = getSolitaireColumnCardPosition(
+    geometry,
+    destinationColumnIndex,
+    length + cardCount - 1,
+  );
+  const covered = getSolitaireColumnCardPosition(
+    geometry,
+    destinationColumnIndex,
+    Math.max(0, length - 1),
+  );
+  return front.top - covered.top;
+}
+
 function renderPileMark(
   geometry: SolitaireBoardGeometry,
   state: SolitaireState,
   hintedPile: SolitairePile | null,
   pressedPile: SolitairePile | undefined,
+  selectedSource: SolitaireSource | null,
+  landingPreview: SolitaireLandingPreview | null,
 ) {
   const markedPile = hintedPile ?? pressedPile;
   if (markedPile === undefined) {
@@ -100,18 +164,30 @@ function renderPileMark(
     state,
     markedPile,
   );
+  const lift =
+    selectedSource !== null && isSameSolitairePile(selectedSource, markedPile)
+      ? getSolitaireHeldCardLift(
+          geometry.cardWidth,
+          markedPile.pile === "column"
+            ? (geometry.columnOffsets[markedPile.columnIndex] ?? null)
+            : null,
+        )
+      : 0;
   const box = {
-    left,
-    top,
-    width: geometry.cardWidth,
-    height: geometry.cardHeight,
+    left: left + PILE_MARK_INSET_PX,
+    top: top - lift + PILE_MARK_INSET_PX,
+    width: geometry.cardWidth - PILE_MARK_INSET_PX * 2,
+    height: geometry.cardHeight - PILE_MARK_INSET_PX * 2,
   };
   if (hintedPile === null) {
     return (
       <span
         data-pressed-pile={markedPile.pile}
         className="pointer-events-none absolute border-2 border-muted-foreground"
-        style={{ ...box, borderRadius: geometry.cardWidth * 0.1 }}
+        style={{
+          ...box,
+          borderRadius: getSolitaireCardRadius(geometry.cardWidth),
+        }}
       />
     );
   }
@@ -122,13 +198,18 @@ function renderPileMark(
         hintedPile.pile === "column" ? hintedPile.columnIndex + 1 : undefined
       }
       className="pointer-events-none absolute"
-      style={box}
+      // 薄い札の数に指が重ならないよう、薄い札の一番手前までを囲む。
+      style={{
+        ...box,
+        height:
+          box.height + getLandingPreviewExtent(geometry, state, landingPreview),
+      }}
     >
       <HowToPlayPressHint
         frame="edge"
-        outline="slightly-rounded"
+        outline="square"
         pointer="inside-corner"
-        // 札の数とマークを覆わない位置は左下になる。
+        // 札の数と印を覆わない位置は左下になる。
         corner="bottom-left"
       />
     </span>
@@ -140,6 +221,7 @@ export function HowToPlayBoard({
   layout,
   cardWidth,
   columnCardCapacity,
+  cardOffsetRatio,
   selectedSource,
   operation,
   onSelectPile,
@@ -157,11 +239,17 @@ export function HowToPlayBoard({
         "isolate flex min-w-fit justify-center rounded-md",
         groundWidth === null && "w-fit",
         // 札の無い山の跡は卓の地を透かすため、本番と同じ地を使う。
-        solitaireToneClassNames.ground,
+        "bg-play-ground",
       )}
+      {...playSceneAttributes}
       style={{
+        ...playSceneAttributes.style,
         width: groundWidth ?? undefined,
-        padding: HOW_TO_PLAY_GROUND_PADDING_PX[groundPadding],
+        paddingInline: GROUND_SIDE_PADDING_PX[groundPadding],
+        // 持ち上げた札が地からはみ出ないようにする。
+        paddingBlock:
+          getSolitaireHeldCardLift(cardWidth, null) +
+          SOLITAIRE_GROUND_EDGE_GAP_PX,
       }}
     >
       <SolitaireBoard
@@ -171,7 +259,12 @@ export function HowToPlayBoard({
         interactionDisabled={onSelectPile === undefined}
         onSelectPile={onSelectPile ?? ignorePileSelection}
         onClearAnimationComplete={onClearAnimationComplete}
-        fixedSize={{ layout, cardWidth, columnCardCapacity }}
+        fixedSize={{
+          layout,
+          cardWidth,
+          columnCardCapacity,
+          cardOffsetRatio,
+        }}
         // 空の山の跡と手がかりの破線が二重にならないようにする。
         edgelessPile={hintedPile}
         renderOverlay={(geometry) => (
@@ -179,7 +272,14 @@ export function HowToPlayBoard({
             {landingPreview === null
               ? null
               : renderLandingPreview(geometry, state, landingPreview)}
-            {renderPileMark(geometry, state, hintedPile, pressedPile)}
+            {renderPileMark(
+              geometry,
+              state,
+              hintedPile,
+              pressedPile,
+              selectedSource,
+              landingPreview,
+            )}
           </>
         )}
       />

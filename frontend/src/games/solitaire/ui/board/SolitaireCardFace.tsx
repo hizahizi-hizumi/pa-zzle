@@ -1,56 +1,80 @@
+import { playPartStyles } from "@/components/play-part-styles";
 import {
   getSolitaireCardSuit,
   type SolitaireCard,
 } from "@/games/solitaire/puzzle/card";
 import { formatSolitaireRank } from "@/games/solitaire/puzzle/card-text";
-import { SOLITAIRE_CARD_ASPECT_RATIO } from "@/games/solitaire/ui/board/board-geometry";
-import { SolitaireSuitMark } from "@/games/solitaire/ui/board/SolitaireSuitMark";
 import {
-  getSolitaireSuitColor,
-  solitaireTone,
-} from "@/games/solitaire/ui/solitaire-tone";
+  SOLITAIRE_BAND_MARK_ATTRIBUTE,
+  SOLITAIRE_CORNER_MARK_ATTRIBUTE,
+} from "@/games/solitaire/ui/board/board-attributes";
+import { SOLITAIRE_CARD_ASPECT_RATIO } from "@/games/solitaire/ui/board/board-geometry";
+import {
+  getSolitaireCardLayout,
+  getSolitaireCardRadius,
+  SOLITAIRE_CARD_LINE_SHADOW,
+} from "@/games/solitaire/ui/board/card-layout";
+import { SolitaireSuitMark } from "@/games/solitaire/ui/board/SolitaireSuitMark";
+import { getSolitaireSuitColor } from "@/games/solitaire/ui/solitaire-tone";
+import { cn } from "@/lib/utils";
 
 type SolitaireCardFaceProps = {
   card: SolitaireCard;
   width: number;
+  /** 手前の札に覆われずに見える、上の帯の高さ。札の全部が見えるときは `null`。 */
+  stripHeight?: number | null;
+  held?: boolean;
 };
 
-// 手前の札が奥の札の下を覆っても数とマークを読めるよう、上の帯に置く。
-export function SolitaireCardFace({ card, width }: SolitaireCardFaceProps) {
+export function SolitaireCardFace({
+  card,
+  width,
+  stripHeight = null,
+  held = false,
+}: SolitaireCardFaceProps) {
   const suit = getSolitaireCardSuit(card);
+  const rank = formatSolitaireRank(card);
+  const layout = getSolitaireCardLayout(width, stripHeight);
   return (
     <span
       aria-hidden="true"
-      className="relative block overflow-hidden font-sans font-bold leading-none"
+      className={cn(
+        "relative block overflow-hidden font-sans font-semibold leading-none",
+        held ? playPartStyles.selectedFace : "bg-play-touch",
+      )}
       style={{
         width,
         height: width * SOLITAIRE_CARD_ASPECT_RATIO,
-        borderRadius: width * 0.1,
-        backgroundColor: solitaireTone.cardFace,
-        boxShadow: `inset 0 0 0 1px ${solitaireTone.cardEdge}`,
+        borderRadius: getSolitaireCardRadius(width),
+        boxShadow: SOLITAIRE_CARD_LINE_SHADOW,
         color: getSolitaireSuitColor(suit),
       }}
     >
       <span
-        className="absolute flex items-center whitespace-nowrap tracking-tight"
+        className="absolute inset-x-0 top-0 flex items-center justify-between whitespace-nowrap"
         style={{
-          left: width * 0.08,
-          top: width * 0.06,
-          gap: width * 0.02,
-          fontSize: width * 0.3,
+          height: layout.bandHeight,
+          paddingInline: layout.contentInset,
+          fontSize: layout.rankSize,
         }}
       >
-        {formatSolitaireRank(card)}
-        <SolitaireSuitMark suit={suit} size={width * 0.22} />
+        <span
+          className={cn(rank.length > 1 && "-ml-[0.05em] tracking-[-0.07em]")}
+        >
+          {rank}
+        </span>
+        {layout.bandMarkSize === null ? null : (
+          <span className="flex" {...{ [SOLITAIRE_BAND_MARK_ATTRIBUTE]: "" }}>
+            <SolitaireSuitMark suit={suit} size={layout.bandMarkSize} />
+          </span>
+        )}
       </span>
       <span
-        className="absolute flex"
-        style={{
-          right: width * 0.1,
-          bottom: width * 0.1,
-        }}
+        {...{ [SOLITAIRE_CORNER_MARK_ATTRIBUTE]: "" }}
+        className={cn("absolute flex", stripHeight !== null && "invisible")}
+        style={{ right: layout.contentInset, bottom: layout.cornerMarkBottom }}
       >
-        <SolitaireSuitMark suit={suit} size={width * 0.42} />
+        <SolitaireSuitMark suit={suit} size={layout.cornerMarkSize} />
       </span>
     </span>
   );

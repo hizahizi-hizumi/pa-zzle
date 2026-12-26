@@ -8,12 +8,16 @@ import {
   type SolitaireState,
 } from "@/games/solitaire/puzzle/state";
 
-const SOLITAIRE_BOARD_SIDE_PADDING_PX = 8;
-export const SOLITAIRE_SLOT_GAP_PX = 4;
-const SOLITAIRE_ROW_GAP_PX = 8;
-export const SOLITAIRE_CARD_ASPECT_RATIO = 1.4;
-export const SOLITAIRE_CARD_OFFSET_RATIO = 0.3;
-const unshrunkColumnCardCount = 13;
+const SOLITAIRE_BOARD_SIDE_PADDING_PX = 11;
+/** 端数にすると、1倍の画面で札の縁の線が隣とくっつく所と離れる所ができる。 */
+export const SOLITAIRE_SLOT_GAP_PX = 3;
+const SOLITAIRE_ROW_GAP_PX = 16;
+/** 札の大きさが高さで決まる画面では、札を大きく保つため、段の間をここまで詰める。 */
+const SOLITAIRE_TIGHT_ROW_GAP_PX = 6;
+export const SOLITAIRE_CARD_ASPECT_RATIO = 66 / 47;
+export const SOLITAIRE_CARD_OFFSET_RATIO = 34 / 66;
+export const SOLITAIRE_TIGHT_CARD_OFFSET_RATIO = 0.3;
+const cardCountFittingWithTightOffset = 13;
 
 export type SolitaireTopRowPile = Exclude<SolitairePile, { pile: "column" }>;
 
@@ -67,9 +71,11 @@ export function getSolitaireBoardGeometry({
       SOLITAIRE_BOARD_SIDE_PADDING_PX * 2 -
       SOLITAIRE_SLOT_GAP_PX * (slotCount - 1)) /
     slotCount;
+  const contentHeightInCards =
+    2 +
+    (cardCountFittingWithTightOffset - 1) * SOLITAIRE_TIGHT_CARD_OFFSET_RATIO;
   const heightLimitedCardHeight =
-    (height - SOLITAIRE_ROW_GAP_PX) /
-    (2 + (unshrunkColumnCardCount - 1) * SOLITAIRE_CARD_OFFSET_RATIO);
+    (height - SOLITAIRE_TIGHT_ROW_GAP_PX) / contentHeightInCards;
   const cardWidth = Math.max(
     0,
     Math.floor(
@@ -80,7 +86,11 @@ export function getSolitaireBoardGeometry({
     ),
   );
   const cardHeight = cardWidth * SOLITAIRE_CARD_ASPECT_RATIO;
-  const columnTop = cardHeight + SOLITAIRE_ROW_GAP_PX;
+  const rowGap = Math.max(
+    SOLITAIRE_TIGHT_ROW_GAP_PX,
+    Math.min(SOLITAIRE_ROW_GAP_PX, height - cardHeight * contentHeightInCards),
+  );
+  const columnTop = cardHeight + rowGap;
   const columnHeight = Math.max(0, height - columnTop);
   const naturalOffset = cardHeight * SOLITAIRE_CARD_OFFSET_RATIO;
   return {
@@ -105,13 +115,15 @@ export function getSolitaireFixedBoardGeometry({
   layout,
   cardWidth,
   columnCardCapacity,
+  cardOffsetRatio = SOLITAIRE_CARD_OFFSET_RATIO,
 }: {
   layout: SolitaireBoardLayout;
   cardWidth: number;
   columnCardCapacity: number;
+  cardOffsetRatio?: number;
 }): SolitaireBoardGeometry {
   const cardHeight = cardWidth * SOLITAIRE_CARD_ASPECT_RATIO;
-  const offset = cardHeight * SOLITAIRE_CARD_OFFSET_RATIO;
+  const offset = cardHeight * cardOffsetRatio;
   return {
     layout,
     cardWidth,

@@ -108,7 +108,8 @@ export function SolitairePlay({
       )}
     >
       {/* 盤面は寸法を自分で測って札の大きさを決めるので、余白は盤面の側で取る。 */}
-      <main className="flex min-h-0 flex-1 flex-col overflow-hidden pt-2">
+      {/* 低い画面では、札の大きさと、長い列で札をずらす幅が高さで決まるので、上下の余白を詰める。持ち上げた札の影が切れないよう、下の余白は操作の段に重ねる。 */}
+      <main className="flex min-h-0 flex-1 flex-col -mb-4 overflow-hidden pt-2 pb-4 [@media(max-aspect-ratio:1/2)]:mb-0 [@media(max-aspect-ratio:1/2)]:pt-3.5">
         <SolitaireBoard
           state={state}
           selectedSource={selectedSource}
@@ -119,7 +120,7 @@ export function SolitairePlay({
           onClearAnimationComplete={onClearAnimationComplete}
         />
       </main>
-      <footer className="shrink-0 px-2 pb-2">
+      <footer className="shrink-0 px-2 pb-2 [@media(max-aspect-ratio:1/2)]:pb-[1.4375rem]">
         <SolitaireUndoBar notice={showStuckNotice && <SolitaireStuckNotice />}>
           <UndoButton disabled={!canUndo} onUndo={onUndo} />
         </SolitaireUndoBar>

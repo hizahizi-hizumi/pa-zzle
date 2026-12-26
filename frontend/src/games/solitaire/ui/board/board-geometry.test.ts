@@ -10,44 +10,46 @@ import {
   getSolitaireSlotLeft,
 } from "@/games/solitaire/ui/board/board-geometry";
 
+const slotPitch = 50 + 3;
+const cardHeight = (50 * 66) / 47;
+const columnOffset = (50 * 34) / 47;
 const shortColumns = [1, 2, 3, 4, 5, 6, 7];
 
 describe("getSolitaireBoardGeometry", () => {
-  describe("320px 幅で縦に余裕のある盤面の場合", () => {
+  describe("393px 幅で縦に余裕のある盤面の場合", () => {
     const input = {
-      width: 320,
+      width: 393,
       height: 900,
       columnLengths: shortColumns,
     };
 
-    test("左右 8px・列の間 4px を除いた幅を7列で分けた札の幅にすること", () => {
-      const { cardWidth, cardHeight, contentWidth } =
-        getSolitaireBoardGeometry(input);
+    test("左右 11px・列の間 3px を除いた幅を7列で分けた札の幅にすること", () => {
+      const geometry = getSolitaireBoardGeometry(input);
 
-      expect({ cardWidth, cardHeight, contentWidth }).toEqual({
-        cardWidth: 40,
-        cardHeight: 56,
-        contentWidth: 304,
+      expect(geometry).toMatchObject({
+        cardWidth: 50,
+        cardHeight,
+        contentWidth: 368,
       });
     });
 
-    test("どの列も札の高さの0.3倍ずつずらすこと", () => {
+    test("どの列も札の高さの34/66ずつずらすこと", () => {
       const { columnOffsets } = getSolitaireBoardGeometry(input);
 
-      expect(new Set(columnOffsets)).toEqual(new Set([56 * 0.3]));
+      expect(new Set(columnOffsets)).toEqual(new Set([columnOffset]));
     });
 
-    test("上の段の札の下に 8px 空けて列を置くこと", () => {
+    test("上の段の札の下に 16px 空けて列を置くこと", () => {
       const { columnTop } = getSolitaireBoardGeometry(input);
 
-      expect(columnTop).toBe(64);
+      expect(columnTop).toBeCloseTo(cardHeight + 16);
     });
   });
 
   describe("縦に余裕の無い盤面に長い列がある場合", () => {
     const input = {
-      width: 320,
-      height: 300,
+      width: 393,
+      height: 400,
       columnLengths: [19, 2, 3, 4, 5, 6, 7],
     };
 
@@ -57,7 +59,7 @@ describe("getSolitaireBoardGeometry", () => {
       const [longOffset, ...shortOffsets] = columnOffsets;
 
       expect(longOffset! * 18 + cardHeight).toBeCloseTo(columnHeight);
-      expect(new Set(shortOffsets)).toEqual(new Set([cardHeight * 0.3]));
+      expect(new Set(shortOffsets)).toEqual(new Set([columnOffset]));
     });
   });
 
@@ -65,24 +67,29 @@ describe("getSolitaireBoardGeometry", () => {
     const input = {
       width: 1200,
       height: 700,
-      columnLengths: shortColumns,
+      columnLengths: [13, 2, 3, 4, 5, 6, 7],
     };
 
-    test("13枚の列がずらし幅を詰めずに入る大きさまでに札を抑えること", () => {
-      const { cardWidth, cardHeight, columnHeight, columnOffsets } =
+    test("13枚の列のずらし幅が札の高さの0.3倍を下回らない大きさまでに、札を抑えること", () => {
+      const { cardWidth, cardHeight, columnOffsets } =
         getSolitaireBoardGeometry(input);
 
-      expect(cardHeight + 12 * columnOffsets[0]!).toBeLessThanOrEqual(
-        columnHeight,
-      );
-      expect(cardWidth).toBeLessThan((1200 - 16 - 24) / 7);
+      expect(columnOffsets[0]).toBeGreaterThanOrEqual(cardHeight * 0.3);
+      expect(cardWidth).toBeLessThan((1200 - 22 - 18) / 7);
+    });
+
+    test("札を大きく保つため、上の段の札と列の間を 16px より詰めること", () => {
+      const { columnTop, cardHeight } = getSolitaireBoardGeometry(input);
+
+      expect(columnTop - cardHeight).toBeGreaterThanOrEqual(6);
+      expect(columnTop - cardHeight).toBeLessThan(16);
     });
   });
 });
 
 describe("getSolitaireSlotLeft", () => {
   const input = {
-    width: 320,
+    width: 393,
     height: 900,
     columnLengths: shortColumns,
   };
@@ -91,14 +98,14 @@ describe("getSolitaireSlotLeft", () => {
     const geometry = getSolitaireBoardGeometry(input);
     const lefts = [0, 3, 6].map((slot) => getSolitaireSlotLeft(geometry, slot));
 
-    expect(lefts).toEqual([0, 132, 264]);
+    expect(lefts).toEqual([0, slotPitch * 3, slotPitch * 6]);
   });
 });
 
 describe("getSolitairePileSlotIndex", () => {
   describe("プレイ画面の盤面の場合", () => {
     const geometry = getSolitaireBoardGeometry({
-      width: 320,
+      width: 393,
       height: 900,
       columnLengths: shortColumns,
     });
@@ -123,7 +130,7 @@ describe("getSolitairePileSlotIndex", () => {
         topRow: [{ pile: "foundation", suit: "hearts" }],
         columns: [3, 5],
       },
-      cardWidth: 40,
+      cardWidth: 47,
       columnCardCapacity: 3,
     });
     const cases = [
@@ -153,22 +160,22 @@ describe("getSolitaireFixedBoardGeometry", () => {
           topRow: [{ pile: "foundation", suit: "hearts" }],
           columns: [3, 5],
         },
-        cardWidth: 40,
+        cardWidth: 47,
         columnCardCapacity: 3,
       });
 
     expect({ contentWidth, columnTop }).toEqual({
-      contentWidth: 84,
-      columnTop: 64,
+      contentWidth: 47 * 2 + 3,
+      columnTop: 82,
     });
-    expect(columnHeight).toBeCloseTo(56 + 2 * 16.8);
-    expect(new Set(columnOffsets)).toEqual(new Set([56 * 0.3]));
+    expect(columnHeight).toBeCloseTo(66 + 2 * 34);
+    expect(new Set(columnOffsets)).toEqual(new Set([34]));
   });
 });
 
 describe("getSolitairePileTopPosition", () => {
   const geometryInput = {
-    width: 320,
+    width: 393,
     height: 900,
     columnLengths: [3, 0, 1, 1, 1, 1, 1],
   };
@@ -183,11 +190,21 @@ describe("getSolitairePileTopPosition", () => {
       "3枚の列は一番手前の札",
       { pile: "column", columnIndex: 0 },
       0,
-      64 + 2 * 16.8,
+      cardHeight + 16 + 2 * columnOffset,
     ],
-    ["空いた列は札を置く跡", { pile: "column", columnIndex: 1 }, 44, 64],
-    ["捨て札は上の段の2番目", { pile: "waste" }, 44, 0],
-    ["♥ の組札は上の段の5番目", { pile: "foundation", suit: "hearts" }, 176, 0],
+    [
+      "空いた列は札を置く跡",
+      { pile: "column", columnIndex: 1 },
+      slotPitch,
+      cardHeight + 16,
+    ],
+    ["捨て札は上の段の2番目", { pile: "waste" }, slotPitch, 0],
+    [
+      "♥ の組札は上の段の5番目",
+      { pile: "foundation", suit: "hearts" },
+      slotPitch * 4,
+      0,
+    ],
   ] as const;
 
   test.each(cases)("%sの位置を返すこと", (_, pile, left, top) => {

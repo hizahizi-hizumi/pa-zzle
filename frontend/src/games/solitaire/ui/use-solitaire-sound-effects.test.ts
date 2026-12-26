@@ -206,14 +206,16 @@ describe("useSolitaireSoundEffects", () => {
       ]);
     });
 
-    test("置けない山を押しても、動きが無いので鳴らさないこと", () => {
+    test("置けない山を押すと、すぐに山の縁を太くするので、音も待たずに鳴らすこと", () => {
       rerender({
         operation: { id: 1, type: "invalid", pile: column(1) },
         progress: "playing",
         selectedSource: column(0),
       });
 
-      expect(listPlayedSounds()).toEqual([]);
+      expect(listPlayedSounds()).toEqual([
+        { name: "placement-rejected", delayMs: 0, playbackRate: undefined },
+      ]);
     });
 
     test("クリアすると、仕上げの音だけを鳴らすこと", () => {
