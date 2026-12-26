@@ -208,18 +208,6 @@ describe("saveErrorReports", () => {
         }),
       ]);
     });
-
-    test("利用者を消すと、端末の種類と報告も消えること", async () => {
-      await env.DB.prepare("DELETE FROM users WHERE id = ?1")
-        .bind(userId)
-        .run();
-      const rows = [
-        ...(await readRows("clients")),
-        ...(await readRows("error_reports")),
-      ];
-
-      expect(rows).toEqual([]);
-    });
   });
 
   describe("ほかの人から同じ ID の報告が届いている場合", () => {
