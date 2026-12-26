@@ -329,20 +329,12 @@ describe("TouchableExample", () => {
       expect(getHint()).toBeNull();
     });
 
-    test("途中までなぞると、残りの範囲の手がかりを、壁と空白のどちらの上でも読める色に替えること", () => {
-      function getHintGround(): string | undefined {
-        return document.querySelector<HTMLElement>(
-          "[data-how-to-play-trace-hint]",
-        )?.dataset.howToPlayTraceHint;
-      }
-      const groundBefore = getHintGround();
+    test("途中までなぞると、残りの範囲を手がかりに示すこと", () => {
       fireEvent.pointerDown(getBoard(), { ...touch, ...getCellCenter(0, 4) });
       fireEvent.pointerMove(getBoard(), { ...touch, ...getCellCenter(1, 4) });
       fireEvent.pointerUp(getBoard(), { ...touch, ...getCellCenter(1, 4) });
 
-      expect(groundBefore).toBe("light");
       expect(getHint()).toBe("1,2,3");
-      expect(getHintGround()).toBe("mixed");
     });
   });
 });

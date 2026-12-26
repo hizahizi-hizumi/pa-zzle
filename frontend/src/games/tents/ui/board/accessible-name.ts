@@ -7,7 +7,7 @@ import type {
 
 export const tentsPlacementNames = {
   tent: "テント",
-  grass: "草",
+  grass: "張らない印",
 } as const satisfies Record<Exclude<TentsPlacement, null>, string>;
 
 export const TENTS_EMPTY_CELL_NAME = "空き地";

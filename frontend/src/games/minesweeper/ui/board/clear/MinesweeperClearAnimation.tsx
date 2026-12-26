@@ -1,6 +1,6 @@
 import { type ReactNode, useEffect, useRef } from "react";
 
-import { MINESWEEPER_CLEAR_SHINE_COLOR } from "@/games/minesweeper/ui/board/minesweeper-tone";
+import { minesweeperGroundDesign } from "@/games/minesweeper/ui/minesweeper-ground-design";
 import { MOTION_EASING, playAnimations } from "@/lib/motion";
 
 type MinesweeperClearAnimationProps = {
@@ -10,39 +10,57 @@ type MinesweeperClearAnimationProps = {
 };
 
 /** クリア音（`assets/sounds/cleared.flac`）に合わせた盤面完成の長さ。 */
-const CELL_HIGHLIGHT_MS = 240;
-const CELL_STAGGER_MS = 440;
+const CELL_HIGHLIGHT_MS = 300;
+const SWEEP_MS = 380;
 const CLEAR_HOLD_MS = 200;
-const CLEAR_UNANIMATED_HOLD_MS =
-  CELL_HIGHLIGHT_MS + CELL_STAGGER_MS + CLEAR_HOLD_MS;
+const CLEAR_UNANIMATED_HOLD_MS = CELL_HIGHLIGHT_MS + SWEEP_MS + CLEAR_HOLD_MS;
 
-function animateCompletedCells(container: HTMLElement): Animation[] {
+const openedCellKeyframes: Keyframe[] = [
+  // マスの面は縁の線より上にあるので、線を塗りつぶさないよう乗算で重ねる。
+  { mixBlendMode: "multiply" },
+  {
+    backgroundColor: minesweeperGroundDesign.groundColor,
+    mixBlendMode: "multiply",
+    offset: 0.45,
+  },
+  { mixBlendMode: "multiply" },
+];
+
+const mineKeyframes: Keyframe[] = [
+  { transform: "scale(0)" },
+  { transform: "scale(1.2)", offset: 0.6 },
+  { transform: "scale(1)" },
+];
+
+/** 横1に対して縦3の傾きで下りる斜めの境目と同じ向きの帯が、左下から右上へ渡るときの、マスの順番。 */
+function getSweepPosition({ offsetLeft, offsetTop }: HTMLElement): number {
+  return offsetLeft - offsetTop / 3;
+}
+
+function animateClearedCells(container: HTMLElement): Animation[] {
   const cells = Array.from(
-    container.querySelectorAll<HTMLElement>('[data-cell-state="revealed"]'),
+    container.querySelectorAll<HTMLElement>(
+      '[data-cell-state="revealed"], [data-cell-state="mine"]',
+    ),
   );
-  const lastIndex = Math.max(1, cells.length - 1);
+  const positions = cells.map(getSweepPosition);
+  const start = Math.min(...positions);
+  const length = Math.max(1, Math.max(...positions) - start);
   return cells.flatMap((cell, index) => {
-    if (typeof cell.animate !== "function") {
+    const isMine = cell.dataset.cellState === "mine";
+    const target = isMine ? cell.querySelector("svg") : cell;
+    if (typeof target?.animate !== "function") {
       return [];
     }
     return [
-      cell.animate(
-        // マスの面は縁の線より上にあるので、線を塗りつぶさないよう乗算で重ねる。
-        [
-          { mixBlendMode: "multiply" },
-          {
-            backgroundColor: MINESWEEPER_CLEAR_SHINE_COLOR,
-            mixBlendMode: "multiply",
-            offset: 0.45,
-          },
-          { mixBlendMode: "multiply" },
-        ],
-        {
-          duration: CELL_HIGHLIGHT_MS,
-          delay: Math.round((index / lastIndex) * CELL_STAGGER_MS),
-          easing: MOTION_EASING.celebrate,
-        },
-      ),
+      target.animate(isMine ? mineKeyframes : openedCellKeyframes, {
+        duration: CELL_HIGHLIGHT_MS,
+        delay: Math.round(
+          (((positions[index] ?? start) - start) / length) * SWEEP_MS,
+        ),
+        easing: MOTION_EASING.celebrate,
+        fill: "backwards",
+      }),
     ];
   });
 }
@@ -62,7 +80,7 @@ export function MinesweeperClearAnimation({
     return playAnimations({
       animate() {
         const container = containerRef.current;
-        return container ? animateCompletedCells(container) : [];
+        return container ? animateClearedCells(container) : [];
       },
       completion: { type: "after-animations", holdMs: CLEAR_HOLD_MS },
       reducedMotionHoldMs: 0,

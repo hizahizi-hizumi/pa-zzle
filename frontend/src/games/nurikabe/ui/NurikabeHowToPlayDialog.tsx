@@ -185,7 +185,7 @@ export function NurikabeHowToPlayDialog({
           {renderRule(
             {
               text: "数字のマスも/入れて/数字と/同じ数のマスを/縦か横に/つなげて/庭として/残します。",
-              note: "庭として/残すマスには/庭の印を/付けられます。/数字と/同じ数のマスを/壁で囲むと/庭に/苔が/生えます。",
+              note: "庭として/残すマスには/庭の印を/付けられます。/数字と/同じ数のマスを/壁で囲むと/数字が/薄く/なります。",
             },
             "islandSize",
             islandSizeRuleExamples,

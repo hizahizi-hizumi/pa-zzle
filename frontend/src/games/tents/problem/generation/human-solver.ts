@@ -75,7 +75,7 @@ export type TentsHumanSolveTrace = {
 type ReadingResult = TentsReadingState &
   Pick<TentsStall, "usesPairing" | "matchedTentCount">;
 
-/** テントのまわりを草にする。くっついたテントがあれば `null`。 */
+/** テントのまわりを張らない印にする。くっついたテントがあれば `null`。 */
 export function surroundTentsWithGrass(
   board: TentsReadingBoard,
   { tents, grass }: TentsReadingState,

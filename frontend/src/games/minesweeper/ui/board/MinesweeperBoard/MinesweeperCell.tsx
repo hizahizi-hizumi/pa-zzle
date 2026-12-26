@@ -1,13 +1,12 @@
 import type { ReactNode, PointerEvent as ReactPointerEvent } from "react";
 import { useRef } from "react";
 
-import { playPartStyles } from "@/components/play-part-styles";
 import { TutorialCue } from "@/components/TutorialCue";
 import { TutorialSpotlight } from "@/components/TutorialSpotlight";
 import type { MinesweeperVisibleCell } from "@/games/minesweeper/session/session";
 import type { MinesweeperCellCue } from "@/games/minesweeper/ui/board/cell-cue";
 import { MinesweeperCellFace } from "@/games/minesweeper/ui/board/MinesweeperCellFace";
-import { minesweeperNumberClassNames } from "@/games/minesweeper/ui/board/minesweeper-tone";
+import { getMinesweeperNumberClassName } from "@/games/minesweeper/ui/board/minesweeper-tone";
 import { cn } from "@/lib/utils";
 
 const LONG_PRESS_DELAY_MS = 450;
@@ -57,10 +56,7 @@ function getCellClassName(view: MinesweeperVisibleCell): string {
       HIDDEN_CELL_PRESS_FEEDBACK_MOTION_CLASS_NAME,
       "active:bg-play-line/25",
     ],
-    view.state === "revealed" &&
-      (view.settled
-        ? playPartStyles.done
-        : ["font-bold", minesweeperNumberClassNames[view.adjacentMineCount]]),
+    view.state === "revealed" && getMinesweeperNumberClassName(view),
   );
 }
 
@@ -141,7 +137,6 @@ export function MinesweeperCell({
       className={getCellClassName(view)}
     >
       <MinesweeperCellFace view={view} />
-      {}
       <TutorialSpotlight active={spotlit} className="inset-0" />
       {cue?.kind === "fitted" && (
         <span

@@ -3,6 +3,7 @@ import { type ReactNode, useEffect, useRef } from "react";
 import { MinesweeperBoardGrid } from "@/games/minesweeper/ui/board/MinesweeperBoardGrid";
 import { minesweeperToneClassNames } from "@/games/minesweeper/ui/board/minesweeper-tone";
 import { MOTION_EASING, playAnimations } from "@/lib/motion";
+import { cn } from "@/lib/utils";
 
 type MinesweeperTutorialCoverProps = {
   active: boolean;
@@ -84,7 +85,11 @@ export function MinesweeperTutorialCover({
                 <div
                   key={getCellKey(row, column)}
                   data-cover-step={row + column}
-                  className={`aspect-square ${minesweeperToneClassNames.turf}`}
+                  className={cn(
+                    "aspect-square outline-(length:--border-width-play-rule) outline-solid outline-offset-[calc(var(--border-width-play-rule)/-2)]",
+                    minesweeperToneClassNames.covered,
+                    minesweeperToneClassNames.coveredRule,
+                  )}
                 />
               ) : (
                 <div key={getCellKey(row, column)} className="aspect-square" />

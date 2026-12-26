@@ -7,16 +7,16 @@ describe("getShikakuCellAccessibleName", () => {
     left: 0,
     height: 2,
     width: 3,
-    roomKind: "dining",
+    isFitting: true,
   } as const;
 
   const cases = [
     ["空いているマス", null, null, "3行2列"],
-    ["部屋の中の数字", 6, rectangle, "3行2列 数字6 2行3列の四角"],
+    ["合う四角の中の数字", 6, rectangle, "3行2列 数字6 2行3列の四角"],
     [
       "反した四角の中のマス",
       null,
-      { ...rectangle, roomKind: null },
+      { ...rectangle, isFitting: false },
       "3行2列 2行3列の四角 決まりに反している",
     ],
   ] as const;

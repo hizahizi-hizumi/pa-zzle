@@ -2,12 +2,12 @@ import { getCellCenter } from "@/games/fleet-puzzle/ui/board/board-geometry";
 
 const MAXIMUM_CLEAR_STEP_COUNT = 4;
 
-const MIST_SPREAD_MS_PER_CELL = 55;
+const BLANK_SPREAD_MS_PER_CELL = 55;
 const FIRST_SHIP_STEP_MS = 420;
 const SHIP_STEP_INTERVAL_MS = 200;
-const SUNLIGHT_DELAY_AFTER_LAST_STEP_MS = 260;
+const SHINE_DELAY_AFTER_LAST_STEP_MS = 260;
 
-/** 船は最大11隻になるので、1隻ずつではなく数段にまとめて揺らす。 */
+/** 船は最大11隻になるので、1隻ずつではなく数段にまとめて動かす。 */
 export function getClearStepCount(shipCount: number): number {
   return Math.min(MAXIMUM_CLEAR_STEP_COUNT, shipCount);
 }
@@ -20,11 +20,11 @@ export function getClearStepOffsetMs(step: number): number {
   return FIRST_SHIP_STEP_MS + step * SHIP_STEP_INTERVAL_MS;
 }
 
-/** 最後の船が波に持ち上がり切った後、朝日が海を渡る仕上げを始める時刻。 */
+/** 最後の船がふくらみ切った後、白い光が海を渡る仕上げを始める時刻。 */
 export function getClearFinishOffsetMs(stepCount: number): number {
   return (
     getClearStepOffsetMs(Math.max(0, stepCount - 1)) +
-    SUNLIGHT_DELAY_AFTER_LAST_STEP_MS
+    SHINE_DELAY_AFTER_LAST_STEP_MS
   );
 }
 
@@ -34,18 +34,19 @@ function getCellDistance(size: number, left: number, right: number): number {
   return Math.hypot(leftCenter.x - rightCenter.x, leftCenter.y - rightCenter.y);
 }
 
-/** 最後に手を入れたマスから、霧が輪になって晴れていく。 */
-export function getMistClearOffsetMs(
+/** 最後に手を入れたマスに近い空白から、海に変わっていく。 */
+export function getBlankClearOffsetMs(
   size: number,
   originCellIndex: number,
   cellIndex: number,
 ): number {
   return Math.round(
-    getCellDistance(size, originCellIndex, cellIndex) * MIST_SPREAD_MS_PER_CELL,
+    getCellDistance(size, originCellIndex, cellIndex) *
+      BLANK_SPREAD_MS_PER_CELL,
   );
 }
 
-/** 船の並びと同じ順の、揺らす段。船の全部のマスの霧が先に晴れる船から揺らす。 */
+/** 船の並びと同じ順の、動かす段。船のまわりの空白が先に海に変わる船から動かす。 */
 export function getShipClearSteps(
   size: number,
   originCellIndex: number,

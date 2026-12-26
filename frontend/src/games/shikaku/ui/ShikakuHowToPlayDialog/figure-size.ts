@@ -12,7 +12,7 @@ type BoardShape = Pick<ShikakuBoard, "rows" | "columns">;
 export const shikakuExampleCellClassName =
   "[--shikaku-figure-cell:min(48px,calc((100cqw-73px)/6))] lg:[--shikaku-figure-cell:56px]";
 
-/** 流れのコマの、盤の外に見せる紙の幅。3つ並べてもマスを大きく保てるよう、本番の縁より狭く切る。 */
+/** 流れのコマの、盤の外に見せる背景の幅。3つ並べてもマスを大きく保てるよう、本番の縁より狭く切る。 */
 const FLOW_RIM_PX = 3;
 
 /** 2列の盤面のコマ3つと矢印2つを1行に収める。136px は、コマの左右の縁と、矢印の列とその両側の間。 */
@@ -30,7 +30,7 @@ function getBoxStyle(
   };
 }
 
-/** 盤の外に出る紙と外の壁も、図の大きさに入れる。マスの大きさは、図に付けたクラスで決める。 */
+/** 盤の外の、縁に置いた指を受ける所も、図の大きさに入れる。マスの大きさは、図に付けたクラスで決める。 */
 export function getShikakuFigureBoxStyle(board: BoardShape): CSSProperties {
   return getBoxStyle(board, BOARD_RIM_PX);
 }

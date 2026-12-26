@@ -1,4 +1,4 @@
-@keyframes packing-cookie-arrival {
+@keyframes packing-piece-arrival {
   from {
     rotate: -90deg;
     scale: 0.86;
@@ -6,7 +6,7 @@
 }
 
 /* 傾いて戻るだけにして、向きが変わったと取り違えさせない。 */
-@keyframes packing-cookie-nudge {
+@keyframes packing-piece-nudge {
   0%,
   76%,
   100% {
@@ -23,38 +23,27 @@
   }
 }
 
-/* 隣と押し合って、ふくらんで戻る。縮めると、詰まっていないように見える。 */
-@keyframes packing-cookie-packed {
-  0%,
-  100% {
-    scale: 1;
-  }
-  45% {
-    scale: 1.05;
-  }
+.packing-piece-packed [data-piece-face] {
+  fill: var(--play-touch);
 }
 
-@keyframes packing-nest-appear {
+@keyframes packing-piece-lighting {
   from {
-    visibility: hidden;
+    fill: var(--play-own-color);
   }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .packing-nest {
-    animation: packing-nest-appear 1ms backwards;
+  .packing-piece-arrival {
+    animation: packing-piece-arrival 420ms var(--ease-celebrate) backwards;
   }
 
-  .packing-cookie-arrival {
-    animation: packing-cookie-arrival 420ms var(--ease-celebrate) backwards;
+  .packing-piece-nudge {
+    animation: packing-piece-nudge 3.2s var(--ease-standard) 3;
   }
 
-  .packing-cookie-nudge {
-    animation: packing-cookie-nudge 3.2s var(--ease-standard) 3;
-  }
-
-  .packing-cookie-packed > * {
-    animation: packing-cookie-packed 260ms var(--ease-standard)
+  .packing-piece-lighting [data-piece-face] {
+    animation: packing-piece-lighting 260ms var(--ease-standard)
       var(--packing-packed-delay) backwards;
   }
 }

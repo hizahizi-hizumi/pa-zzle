@@ -464,7 +464,7 @@ export function NurikabeTutorial({
   }: TutorialStageBoardIntro) {
     const onBoard = scene === null && playing;
     return (
-      <div className="aspect-square w-[min(100cqw,100cqh,28rem)]">
+      <div className="aspect-square w-[min(100cqw,100cqh-1.5rem,28rem)]">
         <TutorialCrossFadeIntroScene
           scene={scene}
           playing={scenePlaying}
@@ -480,7 +480,9 @@ export function NurikabeTutorial({
                 height={clueGrid.height}
                 cells={showsGoal ? goalCells : cells}
                 operation={showsGoal ? null : operation}
-                solved={phase === "solved" || phase === "completed"}
+                solved={
+                  showsGoal || phase === "solved" || phase === "completed"
+                }
                 interactionDisabled={!onBoard}
                 cues={onBoard ? getCues() : []}
                 spotlitCells={onBoard ? spotlitCells : null}

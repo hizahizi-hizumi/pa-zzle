@@ -189,7 +189,7 @@ describe("TouchableExample", () => {
       placementRuleExamples[1],
       "placement",
       [],
-      /^置けない.*丸いクッキーに重なる/,
+      /^置けない.*マスの無い所に重なる/,
     ],
     [
       "裏返さないと合わない例の始め",

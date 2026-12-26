@@ -1,15 +1,18 @@
 import { useState } from "react";
 
+import { playPartStyles } from "@/components/play-part-styles";
 import type { TentsPlacement } from "@/games/tents/puzzle/board";
 import type { TentsCellView } from "@/games/tents/session/session";
 import { violationMarkTimingClassName } from "@/games/tents/ui/board/state-mark-timing";
-import { GrassIcon } from "@/games/tents/ui/board/TentsBoard/TentsCell/TentsCellFace/GrassIcon";
+import { NoTentMark } from "@/games/tents/ui/board/TentsBoard/TentsCell/TentsCellFace/NoTentMark";
 import { TentIcon } from "@/games/tents/ui/board/TentsBoard/TentsCell/TentsCellFace/TentIcon";
 import { TreeIcon } from "@/games/tents/ui/board/TentsBoard/TentsCell/TentsCellFace/TreeIcon";
 import { cn } from "@/lib/utils";
 
 type TentsCellFaceProps = {
   view: TentsCellView;
+  clearDelayMs?: number;
+  completed: boolean;
 };
 
 /** 直前にテントだったマスかどうかを覚える。外したテントを、たたむ動きの間だけ見せるのに使う。 */
@@ -24,17 +27,15 @@ function useTentRemoved(placement: TentsPlacement): boolean {
 }
 
 /** 赤は、囲む要素の `group` と `data-violated` で出す。 */
-export function TentsCellFace({ view }: TentsCellFaceProps) {
+export function TentsCellFace({
+  view,
+  clearDelayMs,
+  completed,
+}: TentsCellFaceProps) {
   const { square, placement } = view;
   const tentRemoved = useTentRemoved(placement);
   return (
     <>
-      {placement === "grass" && (
-        // 野原が広がる間も、マスの区切りの線を隠さない。
-        <span className="pointer-events-none absolute inset-[0.5px] overflow-hidden">
-          <span data-meadow="" className="absolute inset-0" />
-        </span>
-      )}
       {tentRemoved && (
         <span
           data-folded=""
@@ -43,31 +44,53 @@ export function TentsCellFace({ view }: TentsCellFaceProps) {
           <TentIcon tone="normal" />
         </span>
       )}
-      {placement === "grass" && (
-        <span
-          data-grown=""
-          className="pointer-events-none absolute inset-0 origin-[50%_65%]"
-        >
-          <GrassIcon />
+      {placement === "grass" && !completed && (
+        <span data-marked="" className="pointer-events-none absolute inset-0">
+          <NoTentMark />
         </span>
       )}
       {square === "tree" && (
-        <span className="pointer-events-none absolute inset-0">
+        <span
+          data-clear-delay={clearDelayMs}
+          className="pointer-events-none absolute inset-0"
+        >
           <TreeIcon tone="normal" />
           <span
             className={cn("absolute inset-0", violationMarkTimingClassName)}
           >
-            <TreeIcon tone="violated" />
+            {/* 並んで赤くなったマスの間に、区切りの線を残す。 */}
+            <span
+              className={cn(
+                "absolute inset-[calc(var(--border-width-play-rule)/2)]",
+                playPartStyles.wrongFace,
+              )}
+            />
+            <span className="absolute inset-0">
+              <TreeIcon tone="violated" />
+            </span>
           </span>
         </span>
       )}
       {placement === "tent" && (
-        <span data-pitched="" className="pointer-events-none absolute inset-0">
+        <span
+          data-pitched=""
+          data-clear-delay={clearDelayMs}
+          className="pointer-events-none absolute inset-0"
+        >
           <TentIcon tone="normal" />
           <span
             className={cn("absolute inset-0", violationMarkTimingClassName)}
           >
-            <TentIcon tone="violated" />
+            {/* 並んで赤くなったマスの間に、区切りの線を残す。 */}
+            <span
+              className={cn(
+                "absolute inset-[calc(var(--border-width-play-rule)/2)]",
+                playPartStyles.wrongFace,
+              )}
+            />
+            <span className="absolute inset-0">
+              <TentIcon tone="violated" />
+            </span>
           </span>
         </span>
       )}

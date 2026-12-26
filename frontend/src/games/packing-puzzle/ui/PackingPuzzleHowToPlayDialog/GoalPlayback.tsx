@@ -18,7 +18,7 @@ import {
   tapPackingPuzzlePiece,
 } from "@/games/packing-puzzle/puzzle/transitions";
 import { listTrayOrder } from "@/games/packing-puzzle/ui/board/board-geometry";
-import { useLidClosing } from "@/games/packing-puzzle/ui/board/clear/use-lid-closing";
+import { useClearHold } from "@/games/packing-puzzle/ui/board/clear/use-clear-hold";
 import { PackingPuzzleBoard } from "@/games/packing-puzzle/ui/board/PackingPuzzleBoard";
 import { goalFigure } from "@/games/packing-puzzle/ui/PackingPuzzleHowToPlayDialog/figure-boards";
 import {
@@ -139,7 +139,7 @@ export function GoalPlayback() {
   }, [sceneIndex, progress]);
 
   const settle = useCallback(() => setProgress("result"), []);
-  const lidClosing = useLidClosing(progress === "clearing", settle);
+  useClearHold(progress === "clearing", settle);
 
   function skipToGoal() {
     setSceneIndex(lastSceneIndex);
@@ -172,8 +172,6 @@ export function GoalPlayback() {
                 puzzleState={puzzleState}
                 operation={operation}
                 interactionDisabled
-                // 蓋を閉めたままにすると詰め終わった姿が見えないので、閉まるのを見せ終えたら中身を見せる。
-                lid={lidClosing ? "closing" : "open"}
                 embedded
                 placeDurationMs={GOAL_PLACE_DURATION_MS}
                 onTapPiece={ignoreBoardOperation}

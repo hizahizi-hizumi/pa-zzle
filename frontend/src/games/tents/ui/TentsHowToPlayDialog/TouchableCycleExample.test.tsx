@@ -55,7 +55,7 @@ describe("TouchableCycleExample", () => {
 
     expect(names).toEqual([
       ["1行1列 テント", 1],
-      ["1行1列 草", 1],
+      ["1行1列 張らない印", 1],
       ["1行1列 空き地", 1],
     ]);
   });
@@ -67,7 +67,7 @@ describe("TouchableCycleExample", () => {
     const order = readOrder();
 
     expect(order).toBe(
-      "押すたびに空き地、テント、草、空き地の順に変わる。今はテント",
+      "押すたびに空き地、テント、張らない印、空き地の順に変わる。今はテント",
     );
   });
 
@@ -79,13 +79,17 @@ describe("TouchableCycleExample", () => {
       return getCell().getAttribute("aria-label");
     });
 
-    expect(names).toEqual(["1行1列 草", "1行1列 テント", "1行1列 空き地"]);
+    expect(names).toEqual([
+      "1行1列 張らない印",
+      "1行1列 テント",
+      "1行1列 空き地",
+    ]);
     expect(readOrder()).toBe(
-      "右クリックでは空き地、草、テント、空き地の順に変わる。今は空き地",
+      "右クリックでは空き地、張らない印、テント、空き地の順に変わる。今は空き地",
     );
   });
 
-  test("押すたびに、本番と同じテント・草・空き地の音を鳴らすこと", () => {
+  test("押すたびに、本番と同じテント・張らない印・空き地の音を鳴らすこと", () => {
     renderExample(forwardCycleFigure);
     for (let count = 0; count < 3; count += 1) {
       fireEvent.click(getCell());

@@ -11,12 +11,12 @@ type FleetPuzzleClearAnimationProps = {
 };
 
 const CHART_FADE_DURATION_MS = 700;
-const MIST_CLEAR_DURATION_MS = 420;
+const BLANK_CLEAR_DURATION_MS = 420;
 const SHIP_STEP_DURATION_MS = 620;
 const SHIP_STEP_PEAK_OFFSET = 0.3;
-/** 段の中で、船が波に持ち上がり切るまでの時間。段の音はここに合わせる。 */
+/** 段の中で、船がふくらみ切るまでの時間。段の音はここに合わせる。 */
 export const CLEAR_STEP_PEAK_MS = SHIP_STEP_DURATION_MS * SHIP_STEP_PEAK_OFFSET;
-const SUNLIGHT_DURATION_MS = 700;
+const SHINE_DURATION_MS = 700;
 const CLEAR_HOLD_MS = 260;
 const CLEAR_REDUCED_MOTION_HOLD_MS = 900;
 
@@ -26,21 +26,16 @@ type ClearPart = {
   easing: string;
 };
 
-// 動きは終わった後に残さない。最後の姿は、霧も海図の線も無い完成した盤面と同じにする。
+// 動きは終わった後に残さない。最後の姿は、空白もマスの線も無い完成した盤面と同じにする。
 const partMotions = {
   chart: {
     keyframes: [{ opacity: 1 }, { opacity: 0 }],
     durationMs: CHART_FADE_DURATION_MS,
     easing: MOTION_EASING.standard,
   },
-  mist: {
+  blank: {
     keyframes: [{ opacity: 1 }, { opacity: 0 }],
-    durationMs: MIST_CLEAR_DURATION_MS,
-    easing: MOTION_EASING.standard,
-  },
-  "open-sea": {
-    keyframes: [{ opacity: 0 }, { opacity: 1 }],
-    durationMs: CHART_FADE_DURATION_MS,
+    durationMs: BLANK_CLEAR_DURATION_MS,
     easing: MOTION_EASING.standard,
   },
   ship: {
@@ -52,7 +47,7 @@ const partMotions = {
     durationMs: SHIP_STEP_DURATION_MS,
     easing: MOTION_EASING.celebrate,
   },
-  wake: {
+  ring: {
     keyframes: [
       { opacity: 0, strokeWidth: "0.1" },
       { opacity: 0.9, strokeWidth: "0.2", offset: 0.2 },
@@ -63,9 +58,10 @@ const partMotions = {
   },
 } as const satisfies Record<string, ClearPart>;
 
-const sunlightKeyframes: Keyframe[] = [
-  { opacity: 0.55, transform: "translateX(-100%)" },
-  { opacity: 0.55, transform: "translateX(230%)" },
+const shineKeyframes: Keyframe[] = [
+  // 帯は下ほど右へ傾くので、下の端まで盤の外へ出る所から始める。
+  { opacity: 0.55, transform: "translateX(-160%)" },
+  { opacity: 0.55, transform: "translateX(170%)" },
 ];
 
 function animateParts(container: HTMLElement, stepCount: number): Animation[] {
@@ -85,17 +81,17 @@ function animateParts(container: HTMLElement, stepCount: number): Animation[] {
         }) ?? [],
     );
   });
-  const sunlight = container
-    .querySelector('[data-clear-part="sunlight"]')
-    ?.animate?.(sunlightKeyframes, {
-      duration: SUNLIGHT_DURATION_MS,
+  const shine = container
+    .querySelector('[data-clear-part="shine"]')
+    ?.animate?.(shineKeyframes, {
+      duration: SHINE_DURATION_MS,
       delay: getClearFinishOffsetMs(stepCount),
       easing: MOTION_EASING.standard,
     });
-  return sunlight ? [...parts, sunlight] : parts;
+  return shine ? [...parts, shine] : parts;
 }
 
-/** 最後に手を入れた所から霧がマスごとに晴れてひと続きの海になり、近い船から段ごとに波に揺れて、最後に朝日が海を渡る。 */
+/** 最後に手を入れた所から空白がマスごとに海に変わってひと続きになり、近い船から段ごとにふくらんで、最後に白い光が海を渡る。 */
 export function FleetPuzzleClearAnimation({
   active,
   stepCount,

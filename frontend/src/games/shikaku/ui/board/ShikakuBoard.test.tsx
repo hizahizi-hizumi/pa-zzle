@@ -317,7 +317,7 @@ describe("ShikakuBoard", () => {
       Reflect.deleteProperty(Element.prototype, "animate");
     });
 
-    test("消えた直後は、部屋も赤い四角も端から消していくこと", () => {
+    test("消えた直後は、合う四角も赤い四角も端から消していくこと", () => {
       const erasing = getBoardGroup().querySelectorAll("[data-erasing]");
       const keyframes = animate.mock.lastCall?.[0];
 
@@ -335,51 +335,6 @@ describe("ShikakuBoard", () => {
 
       expect(getBoardGroup().querySelector("[data-piece]")).toBeNull();
     });
-  });
-
-  test("部屋を消した後に盤面を開き直しても、残った部屋の壁の口を同じ所に開けること", () => {
-    const houseBoard = parseShikakuBoard(["2.", "2.", ".."]);
-    const states = [
-      [],
-      [{ top: 0, left: 0, height: 1, width: 2 }],
-      [
-        { top: 0, left: 0, height: 1, width: 2 },
-        { top: 1, left: 0, height: 1, width: 2 },
-      ],
-      [{ top: 1, left: 0, height: 1, width: 2 }],
-    ].map((rooms) =>
-      rooms.map((room) => ({ ...room, roomKind: "bath" as const })),
-    );
-    function renderState(step: number, shownStates: typeof states) {
-      return (
-        <ShikakuBoard
-          board={houseBoard}
-          rectangles={shownStates[step] ?? []}
-          history={shownStates.slice(0, step)}
-          interactionDisabled={false}
-          onDrawRectangle={onDrawRectangle}
-          onRemoveRectangle={onRemoveRectangle}
-        />
-      );
-    }
-    function readWalls(): string[] {
-      return Array.from(
-        document.querySelectorAll('[data-piece="room"] line'),
-        (wall) => wall.outerHTML,
-      );
-    }
-    const { rerender, unmount } = render(renderState(0, states));
-    for (const step of [1, 2, 3]) {
-      rerender(renderState(step, states));
-    }
-    const before = readWalls();
-    unmount();
-
-    render(renderState(3, structuredClone(states)));
-
-    // 上の壁の口は、消した部屋が開けたもの。
-    expect(before).toHaveLength(5);
-    expect(readWalls()).toEqual(before);
   });
 
   describe("引くのをやめる手を受け取る場合", () => {

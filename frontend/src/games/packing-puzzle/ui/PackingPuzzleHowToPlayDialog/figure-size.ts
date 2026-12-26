@@ -4,11 +4,11 @@ import { getPlaySceneAttributes } from "@/components/play-scene";
 import type { PackingPuzzleBoard } from "@/games/packing-puzzle/puzzle/board";
 import { getPackingPuzzleShapeLength } from "@/games/packing-puzzle/puzzle/shape";
 import {
+  CELL_MARGIN_CELLS,
   FIGURE_FRAME_INSET_CELLS,
   FIGURE_FRAME_TO_TRAY_GAP_CELLS,
   TRAY_SLOT_PADDING_PX,
 } from "@/games/packing-puzzle/ui/board/board-geometry";
-import { COOKIE_WAVE_DEPTH_CELLS } from "@/games/packing-puzzle/ui/board/cell-outline";
 import { packingPuzzleGroundDesign } from "@/games/packing-puzzle/ui/packing-puzzle-ground-design";
 
 const RIMS_CELLS = FIGURE_FRAME_INSET_CELLS * 2;
@@ -36,7 +36,7 @@ function measureFigure({ frame, pieces }: PackingPuzzleBoard) {
       frame.rowCount +
       RIMS_CELLS +
       FIGURE_FRAME_TO_TRAY_GAP_CELLS +
-      (longest + COOKIE_WAVE_DEPTH_CELLS * 2) * TRAY_CELL_RATIO,
+      (longest + CELL_MARGIN_CELLS * 2) * TRAY_CELL_RATIO,
   };
 }
 
@@ -54,7 +54,7 @@ export function getPackingPuzzleFigureBoxAttributes(board: PackingPuzzleBoard) {
   };
 }
 
-/** ゴールの盤面を載せる面に渡す。缶と手元のへこみの端が、遊び方の白いページの上でも見えるようにする。 */
+/** ゴールの盤面を載せる面に渡す。枠の端と手元のピースが、遊び方の白いページの上でも見えるようにする。 */
 export const packingPuzzleGoalGroundAttributes = {
   className: "bg-play-ground",
   style: { padding: GOAL_GROUND_PADDING_PX },

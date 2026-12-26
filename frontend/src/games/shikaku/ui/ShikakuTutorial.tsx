@@ -411,7 +411,6 @@ export function ShikakuTutorial({
       >
         <ShikakuClearAnimation
           active={phase === "solved"}
-          stepCount={stepCount}
           onComplete={handleClearAnimationComplete}
         >
           <TutorialCrossFadeIntroScene
@@ -420,7 +419,7 @@ export function ShikakuTutorial({
             onSceneEnd={onSceneEnd}
           >
             {(showsGoal) => (
-              // 盤面を作り直し、始まりの盤面へ替わる間に、ゴールの部屋を消す動きを見せない。
+              // 盤面を作り直し、始まりの盤面へ替わる間に、ゴールの四角を消す動きを見せない。
               <ShikakuBoard
                 key={showsGoal ? "goal" : "current"}
                 board={shikakuTutorialBoard}

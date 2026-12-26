@@ -43,7 +43,7 @@ export function placeTentsPlacement(
   return next;
 }
 
-/** なぞったマスのうち、空き地だけを草にする。木・テント・草のマスは変えない。 */
+/** なぞったマスのうち、空き地だけを張らない印にする。木・テント・張らない印のマスは変えない。 */
 export function growTentsGrass(
   board: TentsBoard,
   placements: TentsPlacements,

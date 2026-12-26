@@ -73,7 +73,7 @@ export function TouchableExample({
           <ExampleCaption
             answer={answer}
             labels={placementLabels}
-            ruleReason={rejection ?? "丸いクッキーに重なる"}
+            ruleReason={rejection ?? "マスの無い所に重なる"}
           />
         );
       case "turn":

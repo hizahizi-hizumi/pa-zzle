@@ -39,7 +39,10 @@ import {
   skyscrapersTutorial,
 } from "@/games/skyscrapers/tutorial/tutorial";
 import { SkyscrapersClearAnimation } from "@/games/skyscrapers/ui/board/clear/SkyscrapersClearAnimation";
-import { SkyscrapersBoard } from "@/games/skyscrapers/ui/board/SkyscrapersBoard";
+import {
+  SKYSCRAPERS_CLUE_BAND_PX,
+  SkyscrapersBoard,
+} from "@/games/skyscrapers/ui/board/SkyscrapersBoard";
 import { SkyscrapersGround } from "@/games/skyscrapers/ui/SkyscrapersGround";
 import { SkyscrapersHeightPad } from "@/games/skyscrapers/ui/SkyscrapersHeightPad";
 import { SkyscrapersHowToPlayDialog } from "@/games/skyscrapers/ui/SkyscrapersHowToPlayDialog";
@@ -61,6 +64,9 @@ type SkyscrapersTutorialProgress = TutorialProgress<
   SkyscrapersTutorialRuleId,
   SkyscrapersTutorialBoardState
 >;
+
+/** 左右の端を、外の数字の帯を除いた盤面にそろえる。5.125rem は、高さのキーと盤面の上下に空ける余白。 */
+const HEIGHT_PAD_WIDTH = `calc(min(100cqw, 28rem, 100cqh - 5.125rem) - ${SKYSCRAPERS_CLUE_BAND_PX * 2}px)`;
 
 type SkyscrapersTutorialProps = {
   open: boolean;
@@ -428,7 +434,10 @@ export function SkyscrapersTutorial({
             </TutorialCrossFadeIntroScene>
           </SkyscrapersClearAnimation>
         </div>
-        <div className="relative">
+        <div
+          className="relative self-center"
+          style={{ width: HEIGHT_PAD_WIDTH }}
+        >
           <SkyscrapersHeightPad
             size={SKYSCRAPERS_TUTORIAL_BOARD_SIZE}
             selectedLot={

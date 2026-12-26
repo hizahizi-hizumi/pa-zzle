@@ -6,15 +6,12 @@ import type { NurikabeCellCue } from "@/games/nurikabe/ui/board/cell-cue";
 import { nurikabeCellNames } from "@/games/nurikabe/ui/board/cell-names";
 import {
   CELL_ATTRIBUTE,
-  CLAY_COVER_ATTRIBUTE,
   CLUE_ATTRIBUTE,
   ISLAND_MARK_ATTRIBUTE,
-  SAND_COVER_ATTRIBUTE,
+  UNPAINTED_COVER_ATTRIBUTE,
 } from "@/games/nurikabe/ui/board/NurikabeBoard/garden-attributes";
-import { ClueStone } from "@/games/nurikabe/ui/board/NurikabeBoard/NurikabeCell/ClueStone";
-import { MossBlooms } from "@/games/nurikabe/ui/board/NurikabeBoard/NurikabeCell/MossBlooms";
-import { Sprout } from "@/games/nurikabe/ui/board/NurikabeBoard/NurikabeCell/Sprout";
-import { cn } from "@/lib/utils";
+import { ClueDigits } from "@/games/nurikabe/ui/board/NurikabeBoard/NurikabeCell/ClueDigits";
+import { IslandMark } from "@/games/nurikabe/ui/board/NurikabeBoard/NurikabeCell/IslandMark";
 
 type NurikabeCellProps = {
   width: number;
@@ -24,7 +21,6 @@ type NurikabeCellProps = {
   inClosedIsland: boolean;
   solved: boolean;
   clearWaveStep: number | null;
-  bloomStep: number | null;
   disabled: boolean;
   cue: NurikabeCellCue | undefined;
   spotlit: boolean;
@@ -52,7 +48,6 @@ export function NurikabeCell({
   inClosedIsland,
   solved,
   clearWaveStep,
-  bloomStep,
   disabled,
   cue,
   spotlit,
@@ -76,38 +71,31 @@ export function NurikabeCell({
           onPress(cellIndex);
         }
       }}
-      className="relative flex min-h-0 min-w-0 items-center justify-center outline-none focus-visible:z-10 focus-visible:outline-3 focus-visible:outline-ring focus-visible:outline-solid disabled:cursor-default"
+      className="relative flex min-h-0 min-w-0 items-center justify-center outline-none focus-visible:z-10 focus-visible:inset-ring-3 focus-visible:inset-ring-play-touch focus-visible:outline-3 focus-visible:outline-play-line focus-visible:outline-solid disabled:cursor-default"
     >
       {cell === "sea" && clue === null ? (
         <span
           aria-hidden="true"
           data-clear-wave-step={clearWaveStep ?? undefined}
-          className={cn(
-            "absolute inset-0 overflow-hidden",
-            solved && "bg-(--nurikabe-wall-lit)",
-          )}
+          className="absolute inset-0 overflow-hidden"
         >
           <span
-            {...{ [CLAY_COVER_ATTRIBUTE]: "" }}
-            className="absolute inset-0 bg-(--nurikabe-clay) opacity-0"
-          />
-          <span
-            {...{ [SAND_COVER_ATTRIBUTE]: "" }}
-            className="absolute inset-0 bg-play-ground opacity-0"
+            {...{ [UNPAINTED_COVER_ATTRIBUTE]: "" }}
+            // 塗る途中も、マスの線と盤の外枠を覆わない。
+            className="absolute inset-(--border-width-play-rule) bg-play-ground opacity-0"
           />
         </span>
       ) : null}
-      {bloomStep === null ? null : <MossBlooms step={bloomStep} />}
       {clue === null ? null : (
         <span
           aria-hidden="true"
           {...{ [CLUE_ATTRIBUTE]: "" }}
           className="relative flex size-full items-center justify-center"
         >
-          <ClueStone
+          <ClueDigits
             clue={clue}
             violating={violating}
-            onMoss={inClosedIsland}
+            done={inClosedIsland && !solved}
           />
         </span>
       )}
@@ -117,7 +105,7 @@ export function NurikabeCell({
           {...{ [ISLAND_MARK_ATTRIBUTE]: "" }}
           className="relative size-full"
         >
-          <Sprout violating={violating} onMoss={inClosedIsland} />
+          <IslandMark violating={violating} />
         </span>
       ) : null}
       <TutorialSpotlight active={spotlit} className="inset-0" />

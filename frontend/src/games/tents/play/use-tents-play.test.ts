@@ -140,7 +140,7 @@ describe("useTentsPlay", () => {
       expect(board.cells[groundCell]?.placement).toBe("tent");
     });
 
-    test("空き地へ直接草を生やせること", () => {
+    test("空き地へ直接張らない印を付けられること", () => {
       act(() => result.current.placeCell(groundCell, "grass"));
       const { operation } = result.current;
 
@@ -179,7 +179,7 @@ describe("useTentsPlay", () => {
       act(() => result.current.sweepGrass([0, 1, 2]));
     });
 
-    test("さらに先へなぞると、木を通り抜けて空き地だけを草にし、新しく生えたマスを知らせること", () => {
+    test("さらに先へなぞると、木を通り抜けて空き地だけを張らない印にし、新しく付いたマスを知らせること", () => {
       act(() => result.current.sweepGrass([0, 1, 2, 3, 4]));
       const { operation } = result.current;
 
@@ -190,7 +190,7 @@ describe("useTentsPlay", () => {
       });
     });
 
-    test("指を戻すと、戻った分の草を消して知らせること", () => {
+    test("指を戻すと、戻った分の張らない印を消して知らせること", () => {
       act(() => result.current.sweepGrass([0, 1]));
       const { operation } = result.current;
 
@@ -210,7 +210,7 @@ describe("useTentsPlay", () => {
       expect(canUndo).toBe(false);
     });
 
-    test("離した後の次のなぞりで、前の草を残すこと", () => {
+    test("離した後の次のなぞりで、前の張らない印を残すこと", () => {
       act(() => result.current.endSweep());
       act(() => result.current.sweepGrass([6]));
 
@@ -251,7 +251,7 @@ describe("useTentsPlay", () => {
       ).result;
     });
 
-    test("次のなぞりで、開き直す前に生えた草を残すこと", () => {
+    test("次のなぞりで、開き直す前に付いた張らない印を残すこと", () => {
       act(() => result.current.sweepGrass([6]));
       const { cells } = result.current.board;
 
@@ -280,7 +280,7 @@ describe("useTentsPlay", () => {
       result = renderRestoredPlay(initial, pitchedSession, pitched);
     });
 
-    test("同じマスを押すと、草が生えたことを、開き直す前の知らせと別の id で知らせること", () => {
+    test("同じマスを押すと、張らない印が付いたことを、開き直す前の知らせと別の id で知らせること", () => {
       act(() => result.current.cycleCell(groundCell, "forward"));
       const { operation } = result.current;
 

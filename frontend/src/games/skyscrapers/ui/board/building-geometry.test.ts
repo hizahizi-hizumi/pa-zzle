@@ -19,11 +19,11 @@ function listHeights(size: number): number[] {
 
 describe("getBuildingGeometry", () => {
   test.each(sizes)(
-    "一辺 %s の街で、どの高さのビルと影も、空き地の内側に収めること",
+    "一辺 %s の街で、どの高さのビルも、空き地の内側に収めること",
     (size) => {
       const coordinates = listHeights(size).flatMap((height) => {
-        const { silhouette, shadow } = getBuildingGeometry(size, height);
-        return [...silhouette, ...shadow].flat();
+        const { silhouette } = getBuildingGeometry(size, height);
+        return silhouette.flat();
       });
 
       expect(Math.min(...coordinates)).toBeGreaterThanOrEqual(INNER_START);

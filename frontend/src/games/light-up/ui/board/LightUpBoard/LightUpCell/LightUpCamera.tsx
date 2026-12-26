@@ -4,9 +4,7 @@ import {
 } from "@/games/light-up/ui/board/violation-mark-timing";
 import { cn } from "@/lib/utils";
 
-type LightUpCameraProps = { lampClearStep: number | null };
-
-export function LightUpCamera({ lampClearStep }: LightUpCameraProps) {
+export function LightUpCamera() {
   return (
     <svg
       viewBox="-20 -20 40 40"
@@ -24,13 +22,6 @@ export function LightUpCamera({ lampClearStep }: LightUpCameraProps) {
           "fill-(--blueprint-covered-floor)",
           cameraLensStateTimingClassName,
         )}
-      />
-      <circle
-        cy={2.5}
-        r={5.4}
-        data-clear-part="lamp"
-        data-clear-step={lampClearStep ?? undefined}
-        className="fill-(--blueprint-online-lamp) opacity-0 in-data-completed:opacity-100"
       />
     </svg>
   );

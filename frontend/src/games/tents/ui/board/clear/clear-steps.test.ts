@@ -2,7 +2,7 @@ import { parseTentsSolvedLayout } from "@/games/tents/puzzle/board";
 import { createTentsBoardView } from "@/games/tents/session/session";
 import {
   getTentsClearStepCount,
-  listTentsClearLights,
+  listTentsClearPairs,
 } from "@/games/tents/ui/board/clear/clear-steps";
 
 describe("getTentsClearStepCount", () => {
@@ -21,7 +21,7 @@ describe("getTentsClearStepCount", () => {
   });
 });
 
-describe("listTentsClearLights", () => {
+describe("listTentsClearPairs", () => {
   const { board, solution } = parseTentsSolvedLayout([
     "TA.AT",
     ".....",
@@ -31,9 +31,11 @@ describe("listTentsClearLights", () => {
   ]);
 
   test("組になる木を添えて、テントを上の行から並べ、段と段の中の順を付けること", () => {
-    const lights = listTentsClearLights(createTentsBoardView(board, solution));
+    const clearPairs = listTentsClearPairs(
+      createTentsBoardView(board, solution),
+    );
 
-    expect(lights).toEqual([
+    expect(clearPairs).toEqual([
       { treeIndex: 0, tentIndex: 1, step: 0, orderInStep: 0 },
       { treeIndex: 4, tentIndex: 3, step: 0, orderInStep: 1 },
       { treeIndex: 11, tentIndex: 10, step: 1, orderInStep: 0 },

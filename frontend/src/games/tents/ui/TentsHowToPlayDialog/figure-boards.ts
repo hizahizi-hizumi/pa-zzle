@@ -21,7 +21,7 @@ export type TentsExampleHint =
   | { type: "sweep"; cellIndices: readonly number[] };
 
 export type TentsHowToPlayExample = {
-  /** 見せる置き方。`parseTentsSolvedLayout` の記法に、草 `x` を足して書く。 */
+  /** 見せる置き方。`parseTentsSolvedLayout` の記法に、張らない印 `x` を足して書く。 */
   rows: readonly string[];
   /** 外の数字のもとになる答え。渡さない例は、外の数字を出さない。 */
   answerRows?: readonly string[];
@@ -177,7 +177,7 @@ const flowTentCell = 1;
 const flowNextCell = 2;
 const flowOtherCell = 3;
 
-/** ほかのマスを押してもテントが増えないよう、右下には草を生やしておく。 */
+/** ほかのマスを押してもテントが増えないよう、右下には張らない印を付けておく。 */
 export const removalCountOpening: readonly TentsRemovalCountMove[] = [
   { type: "press", cellIndices: [flowOtherCell, flowOtherCell, flowTentCell] },
 ];

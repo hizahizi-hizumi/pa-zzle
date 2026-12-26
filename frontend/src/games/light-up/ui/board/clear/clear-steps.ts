@@ -12,7 +12,7 @@ const MAXIMUM_CLEAR_STEP_COUNT = 5;
 /** 7〜26台のカメラを3〜5段にする。 */
 const BULBS_PER_CLEAR_STEP = 5;
 
-/** カメラごとに1段にすると 10×10 では20段を超え、ランプの点く動きと音が機械的に続くので、3〜5段にまとめる。 */
+/** カメラごとに1段にすると 10×10 では20段を超え、床が白くなる動きと音が機械的に続くので、3〜5段にまとめる。 */
 export function listLightUpClearSteps(
   size: number,
   cells: readonly LightUpCellView[],

@@ -124,7 +124,7 @@ describe("TouchableExample", () => {
       expect(countPointers()).toBe(0);
     });
 
-    test("手がかりどおりに引くと、本番と同じ赤い四角と壁を引く音を返し、判定を替えて手がかりを消すこと", () => {
+    test("手がかりどおりに引くと、本番と同じ赤い四角と四角を引く音を返し、判定を替えて手がかりを消すこと", () => {
       startTrace(0, 4);
       release();
 
@@ -147,7 +147,7 @@ describe("TouchableExample", () => {
       release();
     });
 
-    test("元の四角を引き直すと、家具を置く音を添え、手がかりを出し直して、元に戻すボタンを消すこと", () => {
+    test("元の四角を引き直すと、合う四角の音を添え、手がかりを出し直して、元に戻すボタンを消すこと", () => {
       startTrace(0, 5);
       release();
 
@@ -180,9 +180,7 @@ describe("TouchableExample", () => {
           .mock.calls.map(([sound]) => getSoundName(sound))
           .filter((name) => name !== "traced"),
       ).toEqual([]);
-      expect(
-        document.querySelector('[data-clear-part="outer-wall"]'),
-      ).toBeNull();
+      expect(document.querySelector('[data-clear-part="glow"]')).toBeNull();
     });
   });
 

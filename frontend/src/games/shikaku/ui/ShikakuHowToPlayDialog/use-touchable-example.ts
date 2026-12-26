@@ -4,7 +4,7 @@ import { useReportHowToPlayExampleChange } from "@/components/HowToPlayExamplePa
 import { useHowToPlayExampleSelection } from "@/components/how-to-play-example-selection";
 import type { ShikakuOperation } from "@/games/shikaku/play/shikaku-play-state";
 import type { ShikakuRectangle } from "@/games/shikaku/puzzle/board";
-import type { ShikakuDrawnRectangle } from "@/games/shikaku/puzzle/rooms";
+import type { ShikakuDrawnRectangle } from "@/games/shikaku/puzzle/transitions";
 import {
   drawShikakuRectangle,
   findRemovedShikakuRectangle,

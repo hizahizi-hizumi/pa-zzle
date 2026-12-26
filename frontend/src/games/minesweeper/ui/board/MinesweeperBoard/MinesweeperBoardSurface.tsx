@@ -4,7 +4,7 @@ import { PlayRecessFilter } from "@/components/PlayRecessFilter";
 import { playPartStyles } from "@/components/play-part-styles";
 import type { MinesweeperVisibleCell } from "@/games/minesweeper/session/session";
 import { getMinesweeperPixelLength } from "@/games/minesweeper/ui/board/board-geometry";
-import { buildTurfPath } from "@/games/minesweeper/ui/board/MinesweeperBoard/MinesweeperBoardSurface/turf-path";
+import { buildCoveredPath } from "@/games/minesweeper/ui/board/MinesweeperBoard/MinesweeperBoardSurface/covered-path";
 import { minesweeperToneClassNames } from "@/games/minesweeper/ui/board/minesweeper-tone";
 
 type MinesweeperBoardSurfaceProps = {
@@ -20,7 +20,7 @@ function buildRulePath(rows: number, columns: number): string {
   ].join("");
 }
 
-/** 伏せたマスは1枚の芝として敷き、開いたマスは芝の下のへこんだ面として見せる。 */
+/** 伏せたマスは1枚の面として敷き、開いたマスはその下のへこんだ面として見せる。 */
 export function MinesweeperBoardSurface({
   rows,
   columns,
@@ -28,9 +28,9 @@ export function MinesweeperBoardSurface({
 }: MinesweeperBoardSurfaceProps) {
   const id = `minesweeper-surface-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   const unitsPerPixel = getMinesweeperPixelLength(columns);
-  const turfPath = useMemo(
+  const coveredPath = useMemo(
     () =>
-      buildTurfPath(rows, columns, (row, column) => {
+      buildCoveredPath(rows, columns, (row, column) => {
         const state = cells[row * columns + column]!.state;
         return state === "hidden" || state === "flagged";
       }),
@@ -53,20 +53,20 @@ export function MinesweeperBoardSurface({
         <clipPath id={`${id}-board`}>
           <rect width={columns} height={rows} />
         </clipPath>
-        <clipPath id={`${id}-turf`}>
-          <path d={turfPath} />
+        <clipPath id={`${id}-covered`}>
+          <path d={coveredPath} />
         </clipPath>
       </defs>
       <g clipPath={`url(#${id}-board)`}>
         <g filter={`url(#${id}-recess)`}>
           <g clipPath={`url(#${id}-board)`}>
             <path
-              d={`M0 0h${columns}v${rows}h${-columns}z${turfPath}`}
+              d={`M0 0h${columns}v${rows}h${-columns}z${coveredPath}`}
               fillRule="evenodd"
-              className={minesweeperToneClassNames.opened}
+              className={playPartStyles.touch}
             />
             {cells.map(({ state }, cellIndex) =>
-              state === "steppedMine" ? (
+              state === "mine" || state === "steppedMine" ? (
                 <rect
                   // biome-ignore lint/suspicious/noArrayIndexKey: マスの場所そのものを指す。
                   key={cellIndex}
@@ -74,17 +74,28 @@ export function MinesweeperBoardSurface({
                   y={Math.floor(cellIndex / columns)}
                   width={1}
                   height={1}
-                  className={playPartStyles.wrongFace}
+                  className={
+                    state === "mine"
+                      ? minesweeperToneClassNames.clearedMineFace
+                      : playPartStyles.wrongFace
+                  }
                 />
               ) : null,
             )}
           </g>
         </g>
         <path d={rulePath} className={playPartStyles.rule} />
-        <path d={turfPath} className={minesweeperToneClassNames.turf} />
-        <g clipPath={`url(#${id}-turf)`}>
-          <path d={rulePath} className={minesweeperToneClassNames.turfRule} />
+        <path d={coveredPath} className={minesweeperToneClassNames.covered} />
+        <g clipPath={`url(#${id}-covered)`}>
+          <path
+            d={rulePath}
+            className={minesweeperToneClassNames.coveredRule}
+          />
         </g>
+        <path
+          d={coveredPath}
+          className={minesweeperToneClassNames.coveredEdge}
+        />
       </g>
     </svg>
   );

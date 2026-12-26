@@ -235,7 +235,7 @@ describe("TentsTutorial", () => {
       renderTutorial(pitch(progressAtStep(2), [18, 30]));
     });
 
-    test("外れのテントを草にすると、合図を正しいテントに付けること", () => {
+    test("外れのテントを張らない印にすると、合図を正しいテントに付けること", () => {
       pressCell("4行1列");
 
       const cues = listCues();

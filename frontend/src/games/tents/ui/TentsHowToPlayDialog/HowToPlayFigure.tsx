@@ -4,6 +4,7 @@ import { HOW_TO_PLAY_GOAL_REPLAY_ROW_HEIGHT_PX } from "@/components/HowToPlayGoa
 import { getPlaySceneAttributes } from "@/components/play-scene";
 import type { TentsOperation } from "@/games/tents/play/use-tents-play";
 import type { TentsPlacement } from "@/games/tents/puzzle/board";
+import type { TentsPair } from "@/games/tents/puzzle/rules";
 import type { TentsCycleDirection } from "@/games/tents/puzzle/transitions";
 import {
   createTentsBoardView,
@@ -14,7 +15,6 @@ import {
   type TentsLineNumbers,
 } from "@/games/tents/ui/board/board-geometry";
 import { TentsBoard } from "@/games/tents/ui/board/TentsBoard";
-import { campColorStyle } from "@/games/tents/ui/camp-colors";
 import type { TentsFigureState } from "@/games/tents/ui/TentsHowToPlayDialog/figure-boards";
 import { tentsGroundDesign } from "@/games/tents/ui/tents-ground-design";
 import { playTreeRustleSound } from "@/games/tents/ui/use-tents-sound-effects";
@@ -30,6 +30,7 @@ type HowToPlayFigureProps = {
   /** 渡すと、押せない図として描き、読み上げではこの名前の1枚の絵として伝える。 */
   label?: string;
   completed?: boolean;
+  shownPairs?: readonly TentsPair[];
   /** 1マスだけの図では、木が無いために赤くなる印を出さない。 */
   violationsShown?: boolean;
   operation?: TentsOperation | null;
@@ -52,14 +53,14 @@ const exampleCells = {
 
 const GOAL_CELL_MAXIMUM_PX = 64;
 
-/** 外の数字の下に敷いた野原が、盤面のまわりに出る幅。 */
-const GOAL_MEADOW_PADDING_PX = 10;
-const EXAMPLE_MEADOW_PADDING_PX = 4;
+/** 外の数字の下に敷いた背景が、盤面のまわりに出る幅。 */
+const GOAL_GROUND_PADDING_PX = 10;
+const EXAMPLE_GROUND_PADDING_PX = 4;
 
 /** 見せ直すボタンの段と、遊び方の層が盤面の下に置くボタンの段を、置き場所の高さから除く。 */
 function getGoalBoardWidth(size: number): string {
   const { width, height } = getTentsBoardLayout(size);
-  const padding = `${GOAL_MEADOW_PADDING_PX * 2}px`;
+  const padding = `${GOAL_GROUND_PADDING_PX * 2}px`;
   const maxHeight = `min(var(--how-to-play-goal-board-max, 100cqh), 100cqh - ${HOW_TO_PLAY_GOAL_REPLAY_ROW_HEIGHT_PX}px - var(--how-to-play-goal-below, 0px))`;
   return `min(100cqw, (${maxHeight} - ${padding}) * ${width / height} + ${padding}, ${width * GOAL_CELL_MAXIMUM_PX}px + ${padding})`;
 }
@@ -79,6 +80,7 @@ export function HowToPlayFigure({
   lineNumbers = "hidden",
   label,
   completed = false,
+  shownPairs,
   violationsShown = true,
   operation = null,
   sweepable = false,
@@ -97,18 +99,17 @@ export function HowToPlayFigure({
   const boardSize = figure.board.size;
   const numbered = lineNumbers === "shown";
   const layout = getTentsBoardLayout(boardSize, lineNumbers);
-  const meadowPaddingPx =
-    size === "goal" ? GOAL_MEADOW_PADDING_PX : EXAMPLE_MEADOW_PADDING_PX;
+  const groundPaddingPx =
+    size === "goal" ? GOAL_GROUND_PADDING_PX : EXAMPLE_GROUND_PADDING_PX;
   const { style: sceneStyle, ...sceneAttributes } =
     getPlaySceneAttributes(tentsGroundDesign);
   const style: CSSProperties = {
     ...sceneStyle,
-    ...campColorStyle,
     width:
       size === "goal"
         ? getGoalBoardWidth(boardSize)
-        : `calc(${layout.width} * var(--tents-figure-cell)${numbered ? ` + ${meadowPaddingPx * 2}px` : ""})`,
-    padding: numbered ? meadowPaddingPx : undefined,
+        : `calc(${layout.width} * var(--tents-figure-cell)${numbered ? ` + ${groundPaddingPx * 2}px` : ""})`,
+    padding: numbered ? groundPaddingPx : undefined,
   };
   const boardStyle: CSSProperties = {
     aspectRatio: `${layout.width} / ${layout.height}`,
@@ -117,18 +118,12 @@ export function HowToPlayFigure({
     "relative shrink-0 bg-play-ground",
     size === "example" && exampleCells[lineNumbers],
   );
-  const twilight = numbered && completed && (
-    <span
-      aria-hidden="true"
-      data-clear-part="ground-dusk"
-      className="absolute inset-0 bg-(--camp-twilight)"
-    />
-  );
   const board = (
     <TentsBoard
       board={view}
       operation={operation}
       completed={completed}
+      shownPairs={shownPairs}
       lineNumbers={lineNumbers}
       sweepable={sweepable}
       interactionDisabled={interactionDisabled || label !== undefined}
@@ -144,7 +139,6 @@ export function HowToPlayFigure({
   if (label === undefined) {
     return (
       <div {...sceneAttributes} className={className} style={style}>
-        {twilight}
         <div className="relative" style={boardStyle}>
           {board}
           {overlay}
@@ -160,7 +154,6 @@ export function HowToPlayFigure({
       className={className}
       style={style}
     >
-      {twilight}
       <div aria-hidden="true" inert className="relative" style={boardStyle}>
         {board}
         {overlay}

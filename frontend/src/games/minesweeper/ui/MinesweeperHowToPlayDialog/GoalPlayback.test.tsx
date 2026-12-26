@@ -105,7 +105,7 @@ describe("GoalPlayback", () => {
 
       expect(countCells("revealed")).toBe(safeCellCount);
       expect(countCells("mine")).toBe(mineCount);
-      expect(animate).toHaveBeenCalledTimes(safeCellCount);
+      expect(animate).toHaveBeenCalledTimes(safeCellCount + mineCount);
       expect(getReplayButton().disabled).toBe(false);
     });
 

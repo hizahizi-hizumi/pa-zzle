@@ -197,7 +197,7 @@ describe("useFleetPuzzleSoundEffects", () => {
       },
     );
 
-    test("クリアで、霧の晴れた盤面に和音だけを鳴らすこと", () => {
+    test("クリアで、空白の無くなった盤面に和音だけを鳴らすこと", () => {
       rerender({ operation: null, progress: "clearing" });
 
       expect(listPlayedSounds()).toEqual([{ name: "clear-chord", delayMs: 0 }]);

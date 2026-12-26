@@ -365,7 +365,7 @@ describe("NurikabeBoard", () => {
         .animate;
     });
 
-    test("数字のマスを押して通らないと、そのマスの数字の石だけを揺らすこと", () => {
+    test("数字のマスを押して通らないと、そのマスの数字だけを揺らすこと", () => {
       rerender(renderBoard({ id: 1, type: "rejected", cellIndex: 6 }));
       const clueCell = within(getBoardGroup()).getByRole("button", {
         name: "3行1列 数字3 ルールに合わない",
@@ -411,6 +411,12 @@ describe("NurikabeBoard", () => {
         "1行2列 庭の印 囲んだ庭",
         "1行3列 壁",
       ]);
+    });
+
+    test("数字の無いマスも含めた庭の全体に、読み終えた面を敷くこと", () => {
+      const closedGarden = document.querySelector("[data-closed-garden]");
+
+      expect(closedGarden?.getAttribute("d")).toBe("M0 0h1v1h-1zM1 0h1v1h-1z");
     });
 
     test("庭の印を見せること", () => {
@@ -468,18 +474,14 @@ describe("NurikabeBoard", () => {
       vi.unstubAllGlobals();
     });
 
-    test("塗ったマスだけに、壁土を塗って瓦を載せる動きを見せること", () => {
+    test("塗ったマスだけに、壁を塗る動きを見せること", () => {
       rerender(renderCells(seaPainted));
 
       expect(
-        animatedElements.map((element) => [
+        animatedElements.map((element) =>
           element.closest("[data-cell]")?.getAttribute("data-cell"),
-          element.matches("[data-sand-cover]") ? "壁土" : "瓦",
-        ]),
-      ).toEqual([
-        ["4", "壁土"],
-        ["4", "瓦"],
-      ]);
+        ),
+      ).toEqual(["4"]);
     });
 
     describe("塗ってある壁から左へなぞり始めた場合", () => {
@@ -497,7 +499,7 @@ describe("NurikabeBoard", () => {
         });
       });
 
-      test("一度に何マスも塗れても、なぞった順に塗ること", () => {
+      test("一度に何マスも塗れたら、なぞって最後に入ったマスにだけ塗る動きを見せること", () => {
         rerender(
           renderCells(
             seaAtRight.map((view, index) =>
@@ -508,29 +510,12 @@ describe("NurikabeBoard", () => {
 
         expect(
           animatedElements
-            .filter((element) => element.matches("[data-sand-cover]"))
+            .filter((element) => element.matches("[data-unpainted-cover]"))
             .map((element) =>
               element.closest("[data-cell]")?.getAttribute("data-cell"),
             ),
-        ).toEqual(["4", "3"]);
+        ).toEqual(["3"]);
       });
-    });
-
-    test("庭が閉じると、庭のマスの数だけ苔を生やすこと", () => {
-      rerender(
-        renderCells(
-          openCells.map((view, index) => {
-            if (index === 0) return { ...view, closesIsland: true };
-            return [2, 3, 4].includes(index) ? { ...view, cell: "sea" } : view;
-          }),
-        ),
-      );
-
-      expect(
-        animatedElements.filter((element) =>
-          element.matches("[data-moss-step]"),
-        ),
-      ).toHaveLength(2);
     });
 
     describe("塗った動きの途中の場合", () => {
@@ -590,26 +575,6 @@ describe("NurikabeBoard", () => {
       );
 
       expect(steps).toEqual(["0"]);
-    });
-
-    test("壁でないマスのすべてに花を咲かせること", () => {
-      const bloomingCells = new Set(
-        Array.from(
-          getBoardGroup().querySelectorAll("[data-bloom-step]"),
-          (bloom) => bloom.closest("[data-cell]")?.getAttribute("data-cell"),
-        ),
-      );
-
-      expect([...bloomingCells]).toEqual([
-        "0",
-        "1",
-        "3",
-        "4",
-        "5",
-        "6",
-        "7",
-        "8",
-      ]);
     });
   });
 

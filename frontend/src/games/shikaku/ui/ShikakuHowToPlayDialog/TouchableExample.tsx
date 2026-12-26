@@ -108,8 +108,6 @@ export function TouchableExample({ example, rule }: TouchableExampleProps) {
             board={board}
             rectangles={rectangles}
             interactionDisabled={false}
-            // 小さな部屋では、なぞる手がかりの指と枠が家具に重なる。
-            furnished={false}
             cellOverlays={
               changed
                 ? undefined

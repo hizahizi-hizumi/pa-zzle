@@ -78,18 +78,18 @@ describe("useShikakuSoundEffects", () => {
     });
 
     const drawnCases = [
-      ["決まりに合う", "dining", ["walled", "furnished"]],
-      ["決まりに反した", null, ["walled"]],
+      ["決まりに合う", true, ["walled", "furnished"]],
+      ["決まりに反した", false, ["walled"]],
     ] as const;
 
     test.each(drawnCases)(
-      "%s 四角を引くと、壁を引く音と、部屋になったときだけ家具を置く音を鳴らすこと",
-      (_, roomKind, expected) => {
+      "%s 四角を引くと、引く音と、決まりに合うときだけ合う四角の音を鳴らすこと",
+      (_, isFitting, expected) => {
         rerender({
           operation: {
             id: 1,
             type: "drawn",
-            rectangle: { ...rectangle, roomKind },
+            rectangle: { ...rectangle, isFitting },
           },
           progress: "playing",
         });
@@ -99,18 +99,18 @@ describe("useShikakuSoundEffects", () => {
     );
 
     const removedCases = [
-      ["部屋", "dining"],
-      ["赤い四角", null],
+      ["決まりに合う四角", true],
+      ["赤い四角", false],
     ] as const;
 
     test.each(removedCases)(
       "%s を消すと、消しゴムの音を鳴らすこと",
-      (_, roomKind) => {
+      (_, isFitting) => {
         rerender({
           operation: {
             id: 1,
             type: "removed",
-            rectangle: { ...rectangle, roomKind },
+            rectangle: { ...rectangle, isFitting },
           },
           progress: "playing",
         });
@@ -145,7 +145,7 @@ describe("useShikakuSoundEffects", () => {
       ]);
     });
 
-    test("クリアで、段ごとに高くなる音と、玄関の戸が閉まる音を演出に合わせて鳴らすこと", () => {
+    test("クリアで、段ごとに高くなる音と、仕上げの和音を演出に合わせて鳴らすこと", () => {
       rerender({ operation: null, progress: "clearing" });
 
       expect(listPlayedSounds()).toEqual([
@@ -173,7 +173,7 @@ describe("useShikakuSoundEffects", () => {
       renderSoundEffects(true);
     });
 
-    test("クリアで、玄関の戸が閉まる音だけを鳴らすこと", () => {
+    test("クリアで、仕上げの和音だけを鳴らすこと", () => {
       rerender({ operation: null, progress: "clearing" });
 
       expect(listPlayedSounds()).toEqual([

@@ -9,7 +9,6 @@ import {
   BOARD_RIM_PX,
   getBoardWidthWithin,
 } from "@/games/shikaku/ui/board/board-geometry";
-import { listShikakuClearSteps } from "@/games/shikaku/ui/board/clear/clear-steps";
 import { ShikakuClearAnimation } from "@/games/shikaku/ui/board/clear/ShikakuClearAnimation";
 import { ShikakuBoard } from "@/games/shikaku/ui/board/ShikakuBoard";
 import {
@@ -26,7 +25,6 @@ const GOAL_START_HOLD_MS = 700;
 const GOAL_DRAW_INTERVAL_MS = 450;
 
 const goalCount = goalRectangles.length;
-const { stepCount } = listShikakuClearSteps(goalRectangles);
 
 /** 見せ直すボタンの段と、遊び方の層が盤面の下に置くボタンの段を、置き場所の高さから除く。 */
 const goalBoardWidth = `min(${getBoardWidthWithin(goalBoard, {
@@ -40,7 +38,7 @@ export function GoalPlayback() {
   const [drawnCount, setDrawnCount] = useState(0);
   const [celebrating, setCelebrating] = useState(false);
   const [settled, setSettled] = useState(false);
-  // 飛ばしたときと見せ直すときは、部屋ができる動きも消える動きも流さないよう、盤面を作り直す。
+  // 飛ばしたときと見せ直すときは、四角を引く動きも消す動きも流さないよう、盤面を作り直す。
   const [boardId, setBoardId] = useState(0);
 
   useEffect(() => {
@@ -106,7 +104,6 @@ export function GoalPlayback() {
           >
             <ShikakuClearAnimation
               active={celebrating}
-              stepCount={stepCount}
               onComplete={finishCelebration}
             >
               <ShikakuBoard

@@ -4,7 +4,7 @@
  * 素材は、薄い紙を敷いた金属の缶と、堅く焼いたクッキー。はまる音は、菓子の堅い当たりに缶の底の薄い響きを添える。
  * 響きは木の箱に駒を滑らせる箱入り娘の音より高く長くして、木に聞こえないようにする。
  * 手元で回る音は擦れだけ、缶から外す音は軽い浮き、はまらない音は響きの無いこもった当たりにする。
- * クリアは、蓋の閉まる「ぱこん」と、缶の澄んだ余韻。
+ * クリアは、缶の澄んだ余韻。
  *
  * 録音は使わず、Chromium の OfflineAudioContext で、種を固定した雑音と減衰する正弦波を重ねて描く。ffmpeg（6.1）と、
  * 環境の全体インストールの playwright（Chromium）が要る。
@@ -163,34 +163,6 @@ const recipes: readonly Recipe[] = [
         decayMs: 15,
         gain: 0.35,
       },
-    ],
-  },
-  {
-    name: "cleared-lid",
-    durationMs: 340,
-    loudnessDbfs: -29,
-    layers: [
-      {
-        kind: "noise",
-        seed: 51,
-        atMs: 0,
-        decayMs: 6,
-        gain: 0.8,
-        filters: [{ type: "bandpass", frequencyHz: 1300, q: 0.7 }],
-      },
-      { kind: "tone", frequencyHz: 392, atMs: 0, decayMs: 34, gain: 0.4 },
-      { kind: "tone", frequencyHz: 622, atMs: 0, decayMs: 42, gain: 0.28 },
-      { kind: "tone", frequencyHz: 1175, atMs: 2, decayMs: 60, gain: 0.16 },
-      { kind: "tone", frequencyHz: 1860, atMs: 2, decayMs: 48, gain: 0.09 },
-      {
-        kind: "noise",
-        seed: 52,
-        atMs: 46,
-        decayMs: 3,
-        gain: 0.35,
-        filters: [{ type: "bandpass", frequencyHz: 2600, q: 1.1 }],
-      },
-      { kind: "tone", frequencyHz: 1568, atMs: 47, decayMs: 45, gain: 0.1 },
     ],
   },
   {

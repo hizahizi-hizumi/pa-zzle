@@ -7,7 +7,7 @@ import {
 } from "@/games/packing-puzzle/ui/board/board-geometry";
 import { createStraightOutlinePath } from "@/games/packing-puzzle/ui/board/cell-outline";
 
-/** 缶の底・丸いクッキー・手元のどの上でも読めるよう、濃い線の下に明るい線を敷く。 */
+/** 枠の底・ピース・手元のどの上でも読めるよう、濃い線の下に明るい線を敷く。 */
 const LINE_COLOR = "rgb(0 0 0 / 0.72)";
 const LINE_BACKING_COLOR = "rgb(255 255 255 / 0.9)";
 const LINE_PX = 2;

@@ -9,10 +9,9 @@ import type {
   ShikakuRectangle,
 } from "@/games/shikaku/puzzle/board";
 import {
+  drawShikakuRectangles,
   type ShikakuDrawnRectangle,
-  shikakuRoomKinds,
-} from "@/games/shikaku/puzzle/rooms";
-import { drawShikakuRectangles } from "@/games/shikaku/puzzle/transitions";
+} from "@/games/shikaku/puzzle/transitions";
 import type { ShikakuSession } from "@/games/shikaku/session/session";
 import { isNonNegativeInteger, isRecordObject } from "@/lib/type-guards";
 
@@ -43,16 +42,7 @@ function isRectangle(value: unknown): value is ShikakuRectangle {
   );
 }
 
-function isDrawnRectangle(
-  rectangle: ShikakuRectangle,
-): rectangle is ShikakuDrawnRectangle {
-  return (
-    "roomKind" in rectangle &&
-    [null, ...shikakuRoomKinds].some((kind) => kind === rectangle.roomKind)
-  );
-}
-
-/** 部屋の種類を持たない版や、別の種類を持つ版で保存した盤面は、四角の場所だけを読み、部屋の種類を決め直す。 */
+/** 版によって四角に添えて保存した項目が違うので、四角の場所だけを読み、決まりに合うかは決め直す。 */
 function readRectangles(
   board: ShikakuBoard,
   value: unknown,
@@ -60,9 +50,7 @@ function readRectangles(
   if (!Array.isArray(value) || !value.every(isRectangle)) {
     return null;
   }
-  return value.every(isDrawnRectangle)
-    ? value
-    : drawShikakuRectangles(board, value);
+  return drawShikakuRectangles(board, value);
 }
 
 /** 操作の知らせはその操作のときだけ音が受けるので、戻した挑戦には持ち込まない。 */

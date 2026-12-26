@@ -64,7 +64,7 @@ describe("assertTentsBoard", () => {
 describe("countTentsByLine", () => {
   const placements = ["tent", "grass", "tent", null] as const;
 
-  test("草を除いて、行と列ごとにテントを数えること", () => {
+  test("張らない印を除いて、行と列ごとにテントを数えること", () => {
     const result = countTentsByLine(2, placements);
 
     expect(result).toEqual({

@@ -6,7 +6,13 @@ import {
   type BoardLayout,
   getCellPoint,
 } from "@/games/packing-puzzle/ui/board/board-geometry";
-import { createCookieOutlinePath } from "@/games/packing-puzzle/ui/board/cell-outline";
+import {
+  createStraightOutlinePath,
+  PIECE_FACE_INSET_CELLS,
+} from "@/games/packing-puzzle/ui/board/cell-outline";
+
+export const landingShadowColor =
+  "color-mix(in oklab, var(--play-recess) 55%, var(--play-line-color))";
 
 type PackingPuzzleLandingShadowProps = {
   layout: BoardLayout;
@@ -14,7 +20,7 @@ type PackingPuzzleLandingShadowProps = {
   landing: PackingPuzzleCell;
 };
 
-/** 今離したら入る所に落ちる、運んでいるクッキーの影。入る所が無ければ出さない。 */
+/** 今離したら入る所に落ちる、運んでいるピースの影。入る所が無ければ出さない。 */
 export function PackingPuzzleLandingShadow({
   layout,
   shape,
@@ -37,8 +43,8 @@ export function PackingPuzzleLandingShadow({
       viewBox={`0 0 ${columnCount} ${rowCount}`}
     >
       <path
-        d={createCookieOutlinePath(cells)}
-        fill="color-mix(in oklab, var(--packing-tin-floor) 55%, var(--play-line-color))"
+        d={createStraightOutlinePath(cells, PIECE_FACE_INSET_CELLS)}
+        style={{ fill: landingShadowColor }}
       />
     </svg>
   );

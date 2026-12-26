@@ -42,8 +42,8 @@ describe("placeTentsPlacement", () => {
 
   const placementCases = [
     ["空き地へテント", 2, "tent"],
-    ["空き地へ草", 2, "grass"],
-    ["テントのマスへ草", 1, "grass"],
+    ["空き地へ張らない印", 2, "grass"],
+    ["テントのマスへ張らない印", 1, "grass"],
     ["テントのマスを空き地", 1, null],
   ] as const;
 
@@ -95,7 +95,7 @@ describe("growTentsGrass", () => {
     null,
   ] as const;
 
-  test("木・テント・草を通り抜けて、空き地だけを草にすること", () => {
+  test("木・テント・張らない印を通り抜けて、空き地だけを張らない印にすること", () => {
     const result = growTentsGrass(board, placements, [0, 1, 2, 3, 4]);
 
     expect(result).toEqual([

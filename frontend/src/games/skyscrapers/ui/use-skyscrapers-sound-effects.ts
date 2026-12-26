@@ -58,7 +58,7 @@ function getSemitonesRate(semitones: number): number {
   return 2 ** (semitones / 12);
 }
 
-/** 高いビルほど大きな木のブロックなので、低く鳴る。 */
+/** 高いビルほど大きいので、低く鳴る。 */
 function getBuildingPlaybackRate(size: number, height: number): number {
   return getSemitonesRate(
     (0.5 - getBuildingTallness(size, height)) * BUILDING_PITCH_RANGE_SEMITONES,
@@ -112,7 +112,7 @@ export function useSkyscrapersSoundEffects(
       playSound(clearedFinishSound, { delayMs: getClearFinishOffsetMs(size) });
     },
     {
-      // 動きを減らす設定では、明かりのともった街をそのまま見せるので、その姿に和音だけを添える。
+      // 動きを減らす設定では、明るくなった街をそのまま見せるので、その姿に和音だけを添える。
       playReducedMotionClearSound() {
         playSound(clearedFinishSound);
       },

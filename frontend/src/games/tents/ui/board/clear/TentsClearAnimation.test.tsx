@@ -6,10 +6,7 @@ import {
   screen,
 } from "@testing-library/react";
 
-import {
-  getClearFinishOffsetMs,
-  getSkippedDuskDurationMs,
-} from "@/games/tents/ui/board/clear/clear-timing";
+import { getClearFinishOffsetMs } from "@/games/tents/ui/board/clear/clear-timing";
 import {
   _private,
   TentsClearAnimation,
@@ -47,18 +44,15 @@ describe("TentsClearAnimation", () => {
       );
       render(
         <TentsClearAnimation active tentCount={1} onComplete={onComplete}>
-          <span data-clear-part="board-dusk" />
-          <span data-clear-part="lantern" data-clear-delay={0} />
+          <span data-clear-delay={0} />
         </TentsClearAnimation>,
       );
     });
 
-    test("灯りは動かさず、暮れていく色だけを移り変わらせること", () => {
-      const animatedParts = animate.mock.contexts.map((element) =>
-        (element as Element).getAttribute("data-clear-part"),
-      );
+    test("テントと木を動かさないこと", () => {
+      const animatedCount = animate.mock.calls.length;
 
-      expect(animatedParts).toEqual(["board-dusk"]);
+      expect(animatedCount).toBe(0);
     });
 
     test("完成した盤面を見せている間は、完了を通知しないこと", () => {
@@ -102,7 +96,7 @@ describe("TentsClearAnimation", () => {
           onSkip={onSkip}
           onComplete={onComplete}
         >
-          <span data-clear-part="lantern" data-clear-delay={0} />
+          <span data-clear-delay={0} />
         </TentsClearAnimation>,
       );
     });
@@ -144,33 +138,21 @@ describe("TentsClearAnimation", () => {
       });
 
       test.each(skipCases)(
-        "%s と、動きを止めて飛ばしたことを知らせ、最後の姿まで移り変わらせてから完了を通知すること",
+        "%s と、動きを止めて飛ばしたことを知らせ、完成した盤面を見せてから完了を通知すること",
         (_, skip) => {
           skip();
           const canceledCount = cancel.mock.calls.length;
           const completedAtOnce = onComplete.mock.calls.length;
           act(() => {
-            vi.advanceTimersByTime(getSkippedDuskDurationMs(0) + CLEAR_HOLD_MS);
+            vi.advanceTimersByTime(CLEAR_HOLD_MS);
           });
 
-          expect(canceledCount).toBe(1);
+          expect(canceledCount).toBe(2);
           expect(onSkip).toHaveBeenCalledOnce();
           expect(completedAtOnce).toBe(0);
           expect(onComplete).toHaveBeenCalledOnce();
         },
       );
-
-      test("今の見た目から移り変わる動きを当ててから、流れている動きを止めること", () => {
-        const animate = vi.mocked(Element.prototype.animate);
-        animate.mockClear();
-
-        pressSkipButton();
-
-        const [startedAt = Number.NaN] = animate.mock.invocationCallOrder;
-        const [canceledAt = Number.NaN] = cancel.mock.invocationCallOrder;
-        expect(animate).toHaveBeenCalledOnce();
-        expect(startedAt).toBeLessThan(canceledAt);
-      });
 
       test("終わり際に飛ばしても、飛ばさないより長く待たせないこと", () => {
         act(() => {
@@ -189,7 +171,7 @@ describe("TentsClearAnimation", () => {
         pressSkipButton();
 
         cleanup();
-        vi.advanceTimersByTime(getSkippedDuskDurationMs(0) + CLEAR_HOLD_MS);
+        vi.advanceTimersByTime(CLEAR_HOLD_MS);
 
         expect(onComplete).not.toHaveBeenCalled();
       });
@@ -198,7 +180,7 @@ describe("TentsClearAnimation", () => {
         pressSkipButton();
         pressSkipButton();
         act(() => {
-          vi.advanceTimersByTime(getSkippedDuskDurationMs(0) + CLEAR_HOLD_MS);
+          vi.advanceTimersByTime(CLEAR_HOLD_MS);
         });
 
         expect(onSkip).toHaveBeenCalledOnce();
@@ -227,7 +209,7 @@ describe("TentsClearAnimation", () => {
           tentCount={1}
           onComplete={onComplete}
         >
-          <span data-clear-part="lantern" data-clear-delay={0} />
+          <span data-clear-delay={0} />
         </TentsClearAnimation>,
       );
     });

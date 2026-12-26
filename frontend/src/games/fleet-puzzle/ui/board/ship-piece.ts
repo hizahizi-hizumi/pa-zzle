@@ -9,12 +9,12 @@ import { isHorizontalFleetPuzzleDirection } from "@/games/fleet-puzzle/puzzle/sh
  * - `stern`: 艫。
  * - `body`: 両隣へ続く胴。
  * - `block`: 途中のマスだと分かっているが、縦か横か分からない胴。
- * - `gunboat`: 1マスの船。縦横が無いので、いつも舳先を左にして描く。
+ * - `single`: 1マスの船。縦横が無いので、いつも舳先を左にして描く。
  * - `bent`: 途中で曲がった船のマス。舳先も艫も付けず、同じ船の隣のマスへ船体を伸ばしてつなぐ。
  */
 export type ShipPiece =
   | { kind: "bow" | "stern" | "body"; rotation: 0 | 90 }
-  | { kind: "block" | "gunboat" }
+  | { kind: "block" | "single" }
   | { kind: "bent"; armRotations: readonly number[] };
 
 const rotationByDirection = {
@@ -50,7 +50,7 @@ export function getShipPiece({
     case "bottom":
       return { kind: "stern", rotation: 90 };
     case "single":
-      return { kind: "gunboat" };
+      return { kind: "single" };
     case "middle": {
       const [side] = connectedSides;
       if (side === undefined) {
