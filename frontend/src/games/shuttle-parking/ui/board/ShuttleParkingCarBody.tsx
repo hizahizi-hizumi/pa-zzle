@@ -1,16 +1,10 @@
+import { playGlyphPaths } from "@/components/play-glyphs";
 import type {
   ShuttleParkingCar,
   ShuttleParkingSide,
 } from "@/games/shuttle-parking/puzzle/lot";
-import {
-  PERSON_SIZE,
-  SEATED_PERSON,
-} from "@/games/shuttle-parking/ui/board/person-dimensions";
-import { ShuttleParkingPersonShape } from "@/games/shuttle-parking/ui/board/ShuttleParkingPersonShape";
-import {
-  SEATED_PERSON_COLOR,
-  shuttleParkingColorPaints,
-} from "@/games/shuttle-parking/ui/board/shuttle-parking-colors";
+import { SEAT_GLYPH_SCALE } from "@/games/shuttle-parking/ui/board/person-dimensions";
+import { shuttleParkingColorPaints } from "@/games/shuttle-parking/ui/board/shuttle-parking-colors";
 
 type ShuttleParkingCarBodyProps = {
   car: Pick<ShuttleParkingCar, "capacity" | "color">;
@@ -36,9 +30,9 @@ const CABIN_TOP = 43;
 const CABIN_BOTTOM_INSET = 16.5;
 const maxSeatRadii = { lot: 22, driving: 22, bay: 21.1 } as const;
 /** 席の数を数えられるよう、隣の席との間を空ける。 */
-const MAX_SEAT_RADIUS_PITCH_RATIO = 0.4;
-
-const GLASS = "#e6f2f5";
+const MAX_SEAT_RADIUS_PITCH_RATIO = 0.36;
+/** 人が座った席を塗る面の、車の幅の方向の長さと、隣の席の面との間。 */
+const TAKEN_SEAT_FACE = { width: 72, gap: 4 } as const;
 
 const frontAngles = {
   top: 0,
@@ -152,10 +146,10 @@ export function ShuttleParkingCarBody({
       className="block size-full overflow-visible"
     >
       <g transform={getFrontTransform(front, length)}>
-        <path d={getBodyPath(length)} fill={paint.body} />
+        <path d={getBodyPath(length)} className="fill-play-touch" />
         <path
           d="M20 43L24.5 24.5Q50 17 75.5 24.5L80 43Q50 35.6 20 43Z"
-          fill={GLASS}
+          fill={paint.color}
         />
         {Array.from({ length: car.capacity }, (_, seat) => {
           const taken = seat < seatedCount;
@@ -166,15 +160,25 @@ export function ShuttleParkingCarBody({
               data-seat={taken ? "taken" : "empty"}
               transform={`translate(${CELL / 2} ${CABIN_TOP + seatPitch * (seat + 0.5)})`}
             >
-              <circle r={seatRadius} fill={paint.shade} />
               {taken ? (
-                // 車の向きによらず、人は正立させる。
-                <g
-                  transform={`rotate(${-frontAngles[front]}) translate(0 ${seatRadius * SEATED_PERSON.feetY}) scale(${(seatRadius * SEATED_PERSON.width) / PERSON_SIZE.width})`}
-                >
-                  <ShuttleParkingPersonShape fill={SEATED_PERSON_COLOR} />
-                </g>
+                <rect
+                  x={-TAKEN_SEAT_FACE.width / 2}
+                  y={-(seatPitch - TAKEN_SEAT_FACE.gap) / 2}
+                  width={TAKEN_SEAT_FACE.width}
+                  height={seatPitch - TAKEN_SEAT_FACE.gap}
+                  fill={paint.color}
+                />
               ) : null}
+              {/* 乗る人が着く所を測れるよう、形によらず同じ大きさの場所を取る。 */}
+              <circle r={seatRadius} fill="none" />
+              <path
+                data-seat-glyph=""
+                d={playGlyphPaths[paint.glyph]}
+                transform={`rotate(${-frontAngles[front]}) scale(${seatRadius * SEAT_GLYPH_SCALE})`}
+                {...(taken
+                  ? { className: "fill-play-touch" }
+                  : { fill: paint.color })}
+              />
             </g>
           );
         })}

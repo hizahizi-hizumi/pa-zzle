@@ -123,8 +123,7 @@ export function ShuttleParkingBays({
     gridTemplateColumns: `repeat(${bayCount}, minmax(0, 1fr))`,
   };
   return (
-    // 左右の端を、駐車場を囲む線の外側にそろえる。
-    <div className="-mx-[5px] mt-px flex items-center gap-play-groups">
+    <div className="mt-px flex items-center gap-play-groups">
       {leadingAction ? (
         <div className="relative z-2 -my-px flex">{leadingAction}</div>
       ) : null}

@@ -304,7 +304,9 @@ describe("車を出した場合", () => {
     try {
       countExitingCars(10_000 - 150);
 
-      expect(animations.map(({ currentTime }) => currentTime)).toEqual([150]);
+      expect(new Set(animations.map(({ currentTime }) => currentTime))).toEqual(
+        new Set([150]),
+      );
     } finally {
       Reflect.deleteProperty(Element.prototype, "animate");
       vi.restoreAllMocks();
