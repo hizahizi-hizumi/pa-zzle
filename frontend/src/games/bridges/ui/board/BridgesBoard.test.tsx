@@ -448,6 +448,21 @@ describe("BridgesBoard", () => {
 
       expect(listRopeEdges()).toEqual([0, 1]);
     });
+
+    describe("マウスを島に乗せてロープを張っている場合", () => {
+      beforeEach(() => {
+        fireEvent.pointerMove(readBoardSurface(), {
+          ...toPointer([0.5, 0.5]),
+          pointerType: "mouse",
+        });
+      });
+
+      test("相手の島へドラッグして離すと、ポインタを動かさなくてもロープを消すこと", () => {
+        drag([0.5, 0.5], [2.5, 0.5]);
+
+        expect(listRopeEdges()).toEqual([]);
+      });
+    });
   });
 
   describe("交わる2本の線の交点を押した場合", () => {
@@ -630,7 +645,7 @@ describe("BridgesBoard", () => {
     }
 
     function readRingCount(): number {
-      return document.querySelectorAll("svg > circle[fill=none]").length;
+      return document.querySelectorAll("svg > circle").length;
     }
 
     beforeEach(() => {

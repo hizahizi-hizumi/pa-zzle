@@ -11,6 +11,7 @@ import {
   HOW_TO_PLAY_GOAL_REPLAY_ROW_HEIGHT_PX,
   HowToPlayGoalFrame,
 } from "@/components/HowToPlayGoalFrame";
+import { getPlaySceneAttributes } from "@/components/play-scene";
 import { getBridgesNetwork } from "@/games/bridges/puzzle/board";
 import { listBridgesIslandStatuses } from "@/games/bridges/puzzle/rules";
 import type { BridgeCount } from "@/games/bridges/puzzle/state";
@@ -29,6 +30,7 @@ import {
 import { getBridgeExtendMs } from "@/games/bridges/ui/board/bridge-extend";
 import { playBridgeMotion } from "@/games/bridges/ui/board/play-bridge-motion";
 import { playClearWave } from "@/games/bridges/ui/board/play-clear-wave";
+import { bridgesGroundDesign } from "@/games/bridges/ui/bridges-ground-design";
 import { prefersReducedMotion } from "@/lib/motion";
 
 /** 島の数字と並びを読む間を取る。 */
@@ -37,6 +39,7 @@ const GOAL_START_HOLD_MS = 800;
 /** 板を1枚ずつ架ける間。板が渡り切ってから次の板を架ける長さにし、架けていく速さに見せる。 */
 const GOAL_PLANK_INTERVAL_MS = 230;
 
+const playScene = getPlaySceneAttributes(bridgesGroundDesign);
 const { board, steps } = goalFigure;
 const view = createBoardView(board);
 const { edges } = getBridgesNetwork(board);
@@ -174,11 +177,13 @@ export function GoalPlayback() {
       <HowToPlayGoalFrame
         board={
           <div
+            {...playScene}
             ref={boxRef}
             role="img"
             aria-label="ゴールの盤面"
             className="relative overflow-hidden rounded-md"
             style={{
+              ...playScene.style,
               width: "var(--bridges-goal-side)",
               height: "var(--bridges-goal-side)",
             }}
@@ -189,7 +194,7 @@ export function GoalPlayback() {
               view={view}
               bridges={bridges}
               islandStatuses={listBridgesIslandStatuses(board, { bridges })}
-              showsSea
+              sea="surface"
               lit={filled && (celebrating || settled)}
               clearOriginEdge={lastEdge}
               compact={side !== null && side / view.width < COMPACT_CELL_PX}

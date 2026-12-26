@@ -215,6 +215,12 @@ function getSpotlitIslands(): number[] {
     .sort((left, right) => left - right);
 }
 
+function getSpotlitEdges(): number[] {
+  return [...getBoard().querySelectorAll("[data-spotlit-edge]")].map(
+    (element) => Number(element.getAttribute("data-spotlit-edge")),
+  );
+}
+
 function getScrim(): Element | null {
   return document.querySelector("[data-tutorial-focus-scrim]");
 }
@@ -254,6 +260,14 @@ describe("BridgesTutorial", () => {
       expect(caption).not.toBeNull();
       expect(label).toContain("橋4本");
       expect(getCuedEdges("pointer")).toEqual([]);
+    });
+
+    test("解き終えた盤面の橋を、クリアの演出を終えた後と同じ明るい木の色にすること", () => {
+      const litDecks = getBoard().querySelectorAll("[data-bridges-lit-deck]");
+      const planks = getBoard().querySelectorAll("[data-bridges-plank]");
+
+      expect(planks.length).toBeGreaterThan(0);
+      expect(litDecks).toHaveLength(planks.length);
     });
 
     test("はじめるを押すと、橋の無い始めの盤面で、最初の手順の一言と、押す辺を指で指す印を見せ、決め手が無いので覆わないこと", () => {
@@ -317,6 +331,15 @@ describe("BridgesTutorial", () => {
   describe("数字の手順の場合", () => {
     beforeEach(() => {
       renderTutorial(countStepProgress);
+    });
+
+    test("まだ橋の無い、架ける島と島の間だけを明るい帯で見せること", () => {
+      const lanes = getBoard().querySelectorAll(
+        "[data-bridges-open-lanes] rect",
+      );
+
+      expect(getSpotlitEdges()).toHaveLength(2);
+      expect(lanes).toHaveLength(1);
     });
 
     test("手順に無い辺を押すと、盤面を変えず、今の手順で何をするかを言うこと", () => {

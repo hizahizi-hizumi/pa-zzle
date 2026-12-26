@@ -78,8 +78,8 @@ export function PlayableBridges({
         bridges={play.bridges}
         islandStatuses={play.islandStatuses}
         separatedGroupCount={play.separatedGroupCount}
-        undoCount={play.undoCount}
         edgeNotice={play.edgeNotice}
+        undoCount={play.undoCount}
         canUndo={play.canUndo}
         canRestart={play.canRestart}
         onCycleEdge={play.cycleEdge}

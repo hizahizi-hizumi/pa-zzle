@@ -8,7 +8,6 @@ import {
   useRef,
   useState,
 } from "react";
-import { TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE } from "@/components/TutorialSpotlight";
 
 import { BRIDGES_DISPLAY_NAME } from "@/games/bridges/display-name";
 import type { BridgesEdgeNotice } from "@/games/bridges/play/use-bridges-play";
@@ -29,6 +28,7 @@ import {
   type BridgesBlockedAttempt,
   BridgesFigure,
   type BridgesFigureGuide,
+  type BridgesFigureSea,
 } from "@/games/bridges/ui/board/BridgesFigure";
 import type {
   BridgesBoardCue,
@@ -66,7 +66,7 @@ type BridgesBoardProps = {
   solved?: boolean;
   interactionDisabled: boolean;
 
-  showsSea?: boolean;
+  sea?: BridgesFigureSea;
 
   cues?: readonly BridgesBoardCue[];
 
@@ -167,7 +167,7 @@ export function BridgesBoard({
   clearing,
   solved = clearing,
   interactionDisabled,
-  showsSea = false,
+  sea,
   cues = [],
   guidedEdges = [],
   touchScrollLock = "board",
@@ -532,6 +532,7 @@ export function BridgesBoard({
       const target = findPressTarget(point);
       const armed = target?.kind === "edge" && target.edge === press.edge;
       if (armed !== press.armed) {
+        setHover(null);
         setPress({ ...press, armed });
       }
       return;
@@ -539,6 +540,7 @@ export function BridgesBoard({
     const left = press.left || !isPointOnIsland(board, press.island, point);
     if (left && !press.left) {
       changeSelection(null);
+      setHover(null);
     }
     const next = left ? findDragAim(board, press.island, point) : null;
     if (
@@ -665,7 +667,6 @@ export function BridgesBoard({
         "relative size-full select-none [-webkit-touch-callout:none]",
         touchScrollLock === "board" && "touch-none",
       )}
-      {...(spotlight !== null && { [TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE]: "" })}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
@@ -681,10 +682,11 @@ export function BridgesBoard({
         view={view}
         bridges={bridges}
         islandStatuses={islandStatuses}
-        showsSea={showsSea}
+        sea={sea}
         guide={guide}
         hoverEdge={hoverEdge}
         candidateEdges={candidateEdges}
+        openLaneEdges={spotlight?.edges.filter((edge) => bridges[edge] === 0)}
         pressedEdge={pressedEdge}
         pressedIsland={pressedIsland}
         selectedIsland={selectedIsland}

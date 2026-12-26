@@ -3,15 +3,15 @@ import {
   GHOST_EXTRA_WIDTH,
   REMOVAL_EXTRA_WIDTH,
 } from "@/games/bridges/ui/board/BridgesFigure/figure-appearance";
-import type { PlankLayout } from "@/games/bridges/ui/board/BridgesFigure/figure-contract";
+import { offsetSegment } from "@/games/bridges/ui/board/BridgesFigure/figure-layout";
+import { SegmentLine } from "@/games/bridges/ui/board/BridgesFigure/SegmentLine";
+import type { BoardSegment } from "@/games/bridges/ui/board/board-geometry";
 import {
   getFootprintHalfWidth,
   getPlankOffsets,
   getPlankWidth,
-  offsetSegment,
-} from "@/games/bridges/ui/board/BridgesFigure/figure-layout";
-import { SegmentLine } from "@/games/bridges/ui/board/BridgesFigure/SegmentLine";
-import type { BoardSegment } from "@/games/bridges/ui/board/board-geometry";
+  type PlankLayout,
+} from "@/games/bridges/ui/board/plank-layout";
 import { bridgesToneClassNames } from "@/games/bridges/ui/bridges-tone";
 
 type GhostBridgeProps = {

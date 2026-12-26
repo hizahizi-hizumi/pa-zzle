@@ -38,6 +38,20 @@ export function createBoardView(board: BridgesBoard): BoardView {
   };
 }
 
+const PHONE_BOARD_SIDE = 345;
+const SMALLEST_FULL_WIDTH_BOARD_SIDE = 7;
+
+/** 島から島までの外側の縁の幅。マス幅を1とする。 */
+export function getIslandSpan({ width, height }: BridgesBoard): number {
+  return Math.max(width, height) - 1 + 2 * ISLAND_RADIUS;
+}
+
+/** スマートフォンの画面でのマス幅。小さい図では、7マスの盤面のマス幅にそろえる。 */
+export function getPhoneCellSize(board: BridgesBoard): number {
+  const smallestSpan = SMALLEST_FULL_WIDTH_BOARD_SIDE - 1 + 2 * ISLAND_RADIUS;
+  return PHONE_BOARD_SIDE / Math.max(getIslandSpan(board), smallestSpan);
+}
+
 export type BoardFrame = {
   left: number;
   top: number;

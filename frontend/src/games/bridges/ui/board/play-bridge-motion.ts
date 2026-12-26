@@ -5,7 +5,7 @@ import { BRIDGE_LANDING_MS } from "@/games/bridges/ui/board/bridge-extend";
 import { MOTION_EASING, prefersReducedMotion } from "@/lib/motion";
 
 const RETRACT_MS = 100;
-const LIFTED_SHADOW_SHIFT = { x: 0.03, y: 0.07 } as const;
+const LIFTED_SHADOW_SHIFT = { x: 0.05, y: 0.115 } as const;
 
 function collapsedTransform(horizontal: boolean): string {
   return horizontal ? "scale(0, 1)" : "scale(1, 0)";
