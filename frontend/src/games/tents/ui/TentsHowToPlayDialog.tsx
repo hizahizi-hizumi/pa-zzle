@@ -75,7 +75,7 @@ function renderExamples(examples: readonly TentsRuleExample[]) {
 const menuOperations: readonly HowToPlayMenuOperation[] = [
   {
     item: playMenuOperationItems.restart,
-    text: `テントも草も/無い/最初の盤面に/戻します。/「${undo}」を/押しても/元には/戻りません。/時間と/「${undo}」の回数は/そのままで/消えたテントは/${TENTS_REMOVED_TENT_LABEL}に/数えます。`,
+    text: `テントも/張らない印も/無い/最初の盤面に/戻します。/「${undo}」を/押しても/元には/戻りません。/時間と/「${undo}」の回数は/そのままで/消えたテントは/${TENTS_REMOVED_TENT_LABEL}に/数えます。`,
   },
   {
     item: playMenuOperationItems.replay,
@@ -104,7 +104,7 @@ const keyboardKeys: readonly HowToPlayKey[] = [
   {
     keys: ["Enter", "Space"],
     description:
-      "押すたびに/選んだマスが/テント・草・空き地の順に/変わります。",
+      "押すたびに/選んだマスが/テント・張らない印・空き地の順に/変わります。",
   },
   {
     keys: tentsPlacementKeys
@@ -192,8 +192,8 @@ export function TentsHowToPlayDialog({
             examples={<TouchableRuleExample example={unpairedTreeExample} />}
           />
           <HowToPlayRule
-            text="上下左右が/草・木・盤面の端で/ふさがった木は/赤く/なります。"
-            note="草は/テントを/張らないマスに/生やす/目印です。"
+            text="上下左右が/張らない印・木・盤面の端で/ふさがった木は/赤く/なります。"
+            note="張らない印は/テントを/張らないマスに/付ける/目印です。"
             examples={<TouchableRuleExample example={blockedTreeExample} />}
           />
         </>
@@ -204,15 +204,15 @@ export function TentsHowToPlayDialog({
             <li>
               <HowToPlayRule
                 headingLevel={4}
-                text="空き地を/押すと/テントを/張れます。/同じマスを/続けて/押すと/草・空き地の順に/変わります。"
-                note="テントを/張らないマスには/目印に/草を/生やします。"
+                text="空き地を/押すと/テントを/張れます。/同じマスを/続けて/押すと/張らない印・空き地の順に/変わります。"
+                note="テントを/張らないマスには/張らない印を/付けます。"
                 examples={<TouchableCycleExample figure={forwardCycleFigure} />}
               />
             </li>
             <li className={howToPlayAvailabilityClassNames["fine-pointer"]}>
               <HowToPlayRule
                 headingLevel={4}
-                text="空き地を/右クリックするたびに/草・テント・空き地の順に/変わります。"
+                text="空き地を/右クリックするたびに/張らない印・テント・空き地の順に/変わります。"
                 examples={
                   <TouchableCycleExample figure={backwardCycleFigure} />
                 }
@@ -221,8 +221,8 @@ export function TentsHowToPlayDialog({
             <li>
               <HowToPlayRule
                 headingLevel={4}
-                text="マスを/なぞると/通った空き地が/草に/なります。"
-                note="途中で/曲がっても/草は/最初の向きに/まっすぐ/生えます。/なぞったまま/来た方へ/戻ると/戻った分の草は/消えます。"
+                text="マスを/なぞると/通った空き地に/張らない印が/付きます。"
+                note="途中で/曲がっても/印は/最初の向きに/まっすぐ/付きます。/なぞったまま/来た方へ/戻ると/戻った分の印は/消えます。"
                 examples={<TouchableSweepExample />}
               />
             </li>

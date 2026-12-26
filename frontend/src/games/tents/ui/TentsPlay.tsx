@@ -22,7 +22,6 @@ import { TentsResultScreen } from "@/games/tents/ui/result/TentsResultScreen";
 import { TENTS_REMOVED_TENT_LABEL } from "@/games/tents/ui/score-vocabulary";
 import { TentsGround } from "@/games/tents/ui/TentsGround";
 import { tentsGroundDesign } from "@/games/tents/ui/tents-ground-design";
-import { useDuskSkip } from "@/games/tents/ui/use-dusk-skip";
 import {
   playTreeRustleSound,
   useTentsSoundEffects,
@@ -72,20 +71,14 @@ export function TentsPlay({
     ({ square }) => square === "tree",
   ).length;
   const cleared = progress !== "playing";
-  const { duskSkipped, skipDusk } = useDuskSkip(cleared);
   const stopClearSound = useTentsSoundEffects(operation, progress, tentCount);
-
-  function handleClearSkip() {
-    stopClearSound();
-    skipDusk();
-  }
 
   return (
     <GamePlayFrame
       progress={progress}
       result={result}
       title={TENTS_DISPLAY_NAME}
-      background={<TentsGround dusk={cleared} duskSkipped={duskSkipped} />}
+      background={<TentsGround />}
       groundDesign={tentsGroundDesign}
       metrics={[
         {
@@ -126,7 +119,7 @@ export function TentsPlay({
           <TentsClearAnimation
             active={progress === "clearing"}
             tentCount={tentCount}
-            onSkip={handleClearSkip}
+            onSkip={stopClearSound}
             onComplete={onClearAnimationComplete}
           >
             <TentsBoard

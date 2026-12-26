@@ -86,7 +86,7 @@ export function TentsLineNumber({
         <span
           className={cn(
             // 盤の線と1行目のテントにかからない大きさにする。
-            "absolute top-1/2 left-1/2 -z-1 size-[1.15em] -translate-1/2 rounded-full bg-play-wrong",
+            "absolute top-[47%] left-1/2 -z-1 size-[1.05em] -translate-1/2 rounded-full bg-play-wrong",
             violationMarkTimingClassName,
           )}
         />

@@ -106,7 +106,7 @@ type TentsPlayState = {
   session: TentsSession;
   progress: GameProgress;
   operation: TentsOperation | null;
-  /** なぞっている間の、なぞり始める前の状態。指を戻すと草も戻るよう、いつもここから生やし直す。 */
+  /** なぞっている間の、なぞり始める前の状態。指を戻すと印も戻るよう、いつもここから付け直す。 */
   sweepBase: TentsSession | null;
 };
 
@@ -242,7 +242,7 @@ export function useTentsPlay(
   );
   useEffect(
     () =>
-      // なぞりの途中で開き直したら、その後のなぞりが前の草を消さないよう、生えた所までで終わったことにする。
+      // なぞりの途中で開き直したら、その後のなぞりが前の張らない印を消さないよう、付いた所までで終わったことにする。
       savePlayState("tents", playProblemId, { ...play, sweepBase: null }),
     [playProblemId, play],
   );

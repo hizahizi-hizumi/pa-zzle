@@ -1,7 +1,7 @@
 import { listTentsPairs, type TentsPair } from "@/games/tents/puzzle/rules";
 import type { TentsBoardView } from "@/games/tents/session/session";
 
-export type TentsClearLight = TentsPair & { step: number; orderInStep: number };
+export type TentsClearPair = TentsPair & { step: number; orderInStep: number };
 
 const MINIMUM_CLEAR_STEP_COUNT = 3;
 const MAXIMUM_CLEAR_STEP_COUNT = 5;
@@ -21,7 +21,7 @@ export function getTentsClearStepCount(tentCount: number): number {
   );
 }
 
-/** 段の最初に灯りをともすテントが、全体の何番目か。 */
+/** 段の最初に動かす組が、全体の何番目か。 */
 export function getFirstOrderInClearStep(
   step: number,
   tentCount: number,
@@ -29,11 +29,11 @@ export function getFirstOrderInClearStep(
   return Math.ceil((step * tentCount) / getTentsClearStepCount(tentCount));
 }
 
-/** テントに灯りをともす順。上の行から並べ、段に分ける。 */
-export function listTentsClearLights({
+/** 組の木とテントを動かす順。テントの上の行から並べ、段に分ける。 */
+export function listTentsClearPairs({
   size,
   cells,
-}: TentsBoardView): TentsClearLight[] {
+}: TentsBoardView): TentsClearPair[] {
   const pairs = listTentsPairs(
     { size, squares: cells.map(({ square }) => square) },
     cells.map(({ placement }) => placement),

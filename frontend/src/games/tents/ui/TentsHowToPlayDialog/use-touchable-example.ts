@@ -93,7 +93,7 @@ export function useTouchableExample(
       );
     },
     place,
-    // 指を戻すと草も戻るよう、なぞっている間はいつもなぞり始める前の盤面から生やし直す。
+    // 指を戻すと印も戻るよう、なぞっている間はいつもなぞり始める前の盤面から付け直す。
     sweep(sweptCellIndices) {
       sweepBaseRef.current ??= state;
       apply(sweepTentsExampleGrass(sweepBaseRef.current, sweptCellIndices));

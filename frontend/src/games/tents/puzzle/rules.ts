@@ -21,7 +21,7 @@ export type TentsPair = { treeIndex: number; tentIndex: number };
 
 /**
  * - `sameTreeTentIndices`: 1本の木にしか接しないテントのうち、同じ木に2つ以上あるもの。ほかの木にも接するテントは含めない。
- * - `blockedTreeIndices`: 上下左右がすべて草・木・盤の端で、テントを張る所の残っていない木。
+ * - `blockedTreeIndices`: 上下左右がすべて張らない印・木・盤の端で、テントを張る所の残っていない木。
  * - `unpairableTreeIndices`: テントの数が木の数に達しても、テントが足りない木。1つのテントを取り合う木は、どれも含む。
  */
 export type TentsRuleViolations = {

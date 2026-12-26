@@ -12,6 +12,9 @@ type TentsCellProps = {
   column: number;
   cellIndex: number;
   view: TentsCellView;
+  /** 完成したときに、組の木とテントを一緒に動かすまでの時間。 */
+  clearDelayMs?: number;
+  completed: boolean;
   disabled: boolean;
   focusable: boolean;
   spotlit: boolean;
@@ -30,6 +33,8 @@ export function TentsCell({
   column,
   cellIndex,
   view,
+  clearDelayMs,
+  completed,
   disabled,
   focusable,
   spotlit,
@@ -65,11 +70,15 @@ export function TentsCell({
       // 盤面の外の数字の列と行の分だけ、1つずらして置く。
       style={{ gridRow: row + 2, gridColumn: column + 2 }}
     >
-      <TentsCellFace view={view} />
+      <TentsCellFace
+        view={view}
+        clearDelayMs={clearDelayMs}
+        completed={completed}
+      />
       <span
         aria-hidden="true"
         data-press-mark=""
-        className="pointer-events-none absolute inset-0 bg-(--camp-press) opacity-0 inset-ring-play-given group-focus-visible:inset-ring-4 group-focus-visible:opacity-100 group-enabled:group-not-aria-disabled:group-hover:opacity-60 group-enabled:group-not-aria-disabled:group-active:opacity-100"
+        className="pointer-events-none absolute inset-0 bg-play-line/25 opacity-0 inset-ring-play-given group-focus-visible:inset-ring-4 group-focus-visible:opacity-100 group-enabled:group-not-aria-disabled:group-hover:opacity-60 group-enabled:group-not-aria-disabled:group-active:opacity-100"
       />
       <TutorialSpotlight active={spotlit} className="inset-0" />
       {overlay}

@@ -29,7 +29,7 @@ const placementByNotation: Readonly<Record<string, TentsPlacement>> = {
   g: "grass",
 };
 
-/** `T` は木、`A` はテント、`g` は草、`.` は空き地。 */
+/** `T` は木、`A` はテント、`g` は張らない印、`.` は空き地。 */
 function readPosition(
   rows: readonly string[],
   lineCounts?: Pick<TentsBoard, "rowTentCounts" | "columnTentCounts">,
@@ -77,11 +77,15 @@ describe("findTentsRuleViolations", () => {
       { treelessTentIndices: [5] },
     ],
     [
-      "草と木と盤の端でふさがった木",
+      "張らない印と木と盤の端でふさがった木",
       ["TTg", "g..", "..."],
       { blockedTreeIndices: [0] },
     ],
-    ["草とほかのテントのまわりだけが隣に残る木", ["T.A", "g.T", "..."], {}],
+    [
+      "張らない印とほかのテントのまわりだけが隣に残る木",
+      ["T.A", "g.T", "..."],
+      {},
+    ],
     [
       "テントの数が木の数に達しても、1つのテントを取り合う木",
       rivalTreeRows,
@@ -154,7 +158,7 @@ describe("listTentsPairs", () => {
 describe("isTentsSolved", () => {
   const cases = [
     ["どの木にもテントが付いた", ["TA.", "...", "AT."], true],
-    ["草が残った", ["TAg", "g..", "AT."], true],
+    ["張らない印が残った", ["TAg", "g..", "AT."], true],
     ["1つのテントを2本の木が取り合う", rivalTreeRows, false],
     ["テントがくっついた", ["TA.", "..A", "..T"], false],
   ] as const;

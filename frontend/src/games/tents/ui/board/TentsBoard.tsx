@@ -18,6 +18,7 @@ import {
   getTentsCellPosition,
   type TentsPlacement,
 } from "@/games/tents/puzzle/board";
+import type { TentsPair } from "@/games/tents/puzzle/rules";
 import type { TentsCycleDirection } from "@/games/tents/puzzle/transitions";
 import type { TentsBoardView } from "@/games/tents/session/session";
 import {
@@ -27,12 +28,12 @@ import {
 import {
   getTentsBoardLayout,
   getTentsGridTemplate,
-  getTentsReferencePixel,
   type TentsBoardPoint,
   type TentsLineNumbers,
   toTentsGridPoint,
 } from "@/games/tents/ui/board/board-geometry";
-import { listTentsClearLights } from "@/games/tents/ui/board/clear/clear-steps";
+import { listTentsClearPairs } from "@/games/tents/ui/board/clear/clear-steps";
+import { getClearPairOffsetMs } from "@/games/tents/ui/board/clear/clear-timing";
 import {
   type FingerPress,
   findTappedCell,
@@ -45,22 +46,19 @@ import {
   tentsArrowKeys,
   tentsPlacementKeys,
 } from "@/games/tents/ui/board/keyboard-input";
-import { listTentsLands } from "@/games/tents/ui/board/land";
-import { CAMP_ICON_CELL_SPAN } from "@/games/tents/ui/board/TentsBoard/camp-icon-geometry";
 import {
   TENTS_CELL_INDEX_ATTRIBUTE,
   TentsCell,
 } from "@/games/tents/ui/board/TentsBoard/TentsCell";
-import { TentsLandLayer } from "@/games/tents/ui/board/TentsBoard/TentsLandLayer";
+import { TentsGridLines } from "@/games/tents/ui/board/TentsBoard/TentsGridLines";
 import {
   type TentsLineAttention,
   TentsLineNumber,
 } from "@/games/tents/ui/board/TentsBoard/TentsLineNumber";
-import { TentsNightLights } from "@/games/tents/ui/board/TentsBoard/TentsNightLights";
 import {
-  campColorStyle,
-  FINAL_NIGHT_OPACITY,
-} from "@/games/tents/ui/camp-colors";
+  type TentsPairPanel,
+  TentsPairPanels,
+} from "@/games/tents/ui/board/TentsBoard/TentsPairPanels";
 import { cn } from "@/lib/utils";
 
 type TentsBoardProps = {
@@ -69,7 +67,9 @@ type TentsBoardProps = {
   interactionDisabled: boolean;
   completed?: boolean;
   lineNumbers?: TentsLineNumbers;
-  /** `false` なら、なぞっても草を生やさず、盤面に触れた指で画面を送れる。押すだけの盤面で使う。 */
+  /** 解いている途中でも見せる組。遊び方の図で使う。 */
+  shownPairs?: readonly TentsPair[];
+  /** `false` なら、なぞっても張らない印を付けず、盤面に触れた指で画面を送れる。押すだけの盤面で使う。 */
   sweepable?: boolean;
   /** チュートリアルで注目させる所。`rows` と `columns` は外の数字の行と列。ほかのマスは覆い、ほかの数字は薄くする。その間は、数がそろった数字の薄さを外す。 */
   spotlight?: {
@@ -107,11 +107,6 @@ function findCellIndex(target: EventTarget): number | null {
   return cell ? Number(cell.getAttribute(TENTS_CELL_INDEX_ATTRIBUTE)) : null;
 }
 
-/** 小さいマスでも葉が細くなりすぎないよう、太さはマスの一辺の平方根に合わせて縮める。 */
-function getGrassBladeWidth(size: number): number {
-  return 2.4 * Math.sqrt(CAMP_ICON_CELL_SPAN * getTentsReferencePixel(size));
-}
-
 function hasModifierKey(event: ReactKeyboardEvent): boolean {
   return event.altKey || event.ctrlKey || event.metaKey || event.shiftKey;
 }
@@ -122,6 +117,7 @@ export function TentsBoard({
   interactionDisabled,
   completed = false,
   lineNumbers = "shown",
+  shownPairs = [],
   sweepable = true,
   spotlight = null,
   cellOverlays,
@@ -137,11 +133,22 @@ export function TentsBoard({
   const cellElementRefs = useRef(new Map<number, HTMLButtonElement>());
   const activePressRef = useRef<ActivePress | null>(null);
   const secondaryClick = useCellSecondaryClick();
-  const clearLights = useMemo(
-    () => (completed ? listTentsClearLights(board) : []),
+  const clearedPairs = useMemo(
+    (): TentsPairPanel[] =>
+      completed
+        ? listTentsClearPairs(board).map((pair) => ({
+            ...pair,
+            clearDelayMs: getClearPairOffsetMs(pair),
+          }))
+        : [],
     [completed, board],
   );
-  const lands = useMemo(() => listTentsLands({ size, cells }), [size, cells]);
+  const clearDelayByCell = new Map(
+    clearedPairs.flatMap(({ tentIndex, treeIndex, clearDelayMs }) => [
+      [tentIndex, clearDelayMs] as const,
+      [treeIndex, clearDelayMs] as const,
+    ]),
+  );
 
   // 動きを流し終えた操作。読み込み直した直後に復元した操作と、操作の無い描き直しでは流さない。
   const animatedOperationIdRef = useRef(operation?.id ?? null);
@@ -325,11 +332,9 @@ export function TentsBoard({
         )}
         style={
           {
-            ...campColorStyle,
             gridTemplateColumns: gridTemplate.columns,
             gridTemplateRows: gridTemplate.rows,
             "--tents-cell-size": `calc(100cqw / ${getTentsBoardLayout(size, lineNumbers).width})`,
-            "--tents-grass-blade-width": getGrassBladeWidth(size),
           } as CSSProperties
         }
         onPointerDown={handlePointerDown}
@@ -340,10 +345,15 @@ export function TentsBoard({
         onContextMenu={handleContextMenu}
         onKeyDown={handleKeyDown}
       >
-        <TentsLandLayer
+        <TentsGridLines
           size={size}
-          lands={lands}
+          cells={cells}
+          completed={completed}
           spotlightArea={spotlight !== null}
+        />
+        <TentsPairPanels
+          size={size}
+          pairs={completed ? clearedPairs : shownPairs}
         />
         {numberedLines.map(({ axis, line, view }) => (
           <TentsLineNumber
@@ -365,6 +375,8 @@ export function TentsBoard({
               column={column}
               cellIndex={cellIndex}
               view={view}
+              clearDelayMs={clearDelayByCell.get(cellIndex)}
+              completed={completed}
               disabled={interactionDisabled}
               focusable={cellIndex === focusableCellIndex}
               spotlit={spotlight?.cellIndices.includes(cellIndex) ?? false}
@@ -375,25 +387,6 @@ export function TentsBoard({
             />
           );
         })}
-        {completed && (
-          <>
-            <span
-              aria-hidden="true"
-              data-clear-part="board-dusk"
-              className="pointer-events-none z-1 bg-(--camp-night)"
-              style={{
-                gridRow: "2 / -1",
-                gridColumn: "2 / -2",
-                opacity: FINAL_NIGHT_OPACITY,
-              }}
-            />
-            <TentsNightLights
-              size={size}
-              lineNumbers={lineNumbers}
-              lights={clearLights}
-            />
-          </>
-        )}
       </div>
     </div>
   );
