@@ -252,6 +252,14 @@ describe("ReflectionPlay", () => {
       expect(screen.queryByText("ここへ戻す")).toBeNull();
     });
 
+    test("残りが無い種類にも残り数を出すこと", () => {
+      const blackHole = screen.getByRole("button", {
+        name: "ブラックホール 残り0",
+      });
+
+      expect(blackHole.textContent).toBe("×0");
+    });
+
     test("Delete でフォーカス中のマスのピースを戻すこと", () => {
       const cell = within(getBoardGroup()).getByRole("button", {
         name: "2行2列 ブラックホール",
@@ -329,13 +337,12 @@ describe("ReflectionPlay", () => {
   });
 
   describe("光路を表示している場合", () => {
+    const trace = traceReflectionLaser(placedBoard, leftMiddle);
+
     beforeEach(() => {
       renderPlay({
         board: placedBoard,
-        laser: {
-          entry: leftMiddle,
-          trace: traceReflectionLaser(placedBoard, leftMiddle),
-        },
+        laser: { entry: leftMiddle, trace },
       });
     });
 
@@ -351,7 +358,6 @@ describe("ReflectionPlay", () => {
     });
 
     test("表示中の外周ヒントに、今の光の行き先とマスの数を説明し、マスの数を表示すること", () => {
-      const trace = traceReflectionLaser(placedBoard, leftMiddle);
       const clue = screen.getByRole("button", { name: "左2行 退出 3マス" });
 
       expect(clue.getAttribute("aria-description")).toBe(

@@ -5,6 +5,7 @@ import {
   type HowToPlayVerdictLabels,
 } from "@/components/HowToPlayVerdict";
 import { HowToPlayVerdictLine } from "@/components/HowToPlayVerdictLine";
+import { getPlaySceneAttributes } from "@/components/play-scene";
 import type { ReflectionBoard as ReflectionBoardState } from "@/games/reflection/puzzle/board";
 import {
   type ReflectionEntry,
@@ -32,6 +33,7 @@ import {
 } from "@/games/reflection/ui/ReflectionHowToPlayDialog/figure-size";
 import { useTouchableExample } from "@/games/reflection/ui/ReflectionHowToPlayDialog/TouchableExample/use-touchable-example";
 import { ReflectionStock } from "@/games/reflection/ui/ReflectionStock";
+import { reflectionGroundDesign } from "@/games/reflection/ui/reflection-ground-design";
 import { reflectionOutcomeToneClassNames } from "@/games/reflection/ui/reflection-tone";
 import { cn } from "@/lib/utils";
 
@@ -152,11 +154,11 @@ export function TouchableExample({
                   mark={
                     <span
                       className={cn(
-                        "flex",
+                        "flex size-3",
                         reflectionOutcomeToneClassNames[outcome],
                       )}
                     >
-                      <ReflectionOutcomeMark outcome={outcome} size="legend" />
+                      <ReflectionOutcomeMark outcome={outcome} />
                     </span>
                   }
                 >
@@ -190,7 +192,10 @@ export function TouchableExample({
   const cues = listCues(board, example);
   return (
     // マスの大きさは CSS 変数で渡すので、箱を作らずに中の例へ渡し、例を並べる面の並びを変えない。
-    <div className={cn("contents", reflectionFigureUnitClassName)}>
+    <div
+      {...getPlaySceneAttributes(reflectionGroundDesign)}
+      className={cn("contents", reflectionFigureUnitClassName)}
+    >
       <HowToPlayExample
         figure={
           <div className="flex flex-col items-center gap-3.5">
@@ -215,19 +220,21 @@ export function TouchableExample({
               </div>
             </div>
             {example.showsStock ? (
-              <ReflectionStock
-                inventory={problem.inventory}
-                stock={getReflectionSessionStock(session)}
-                selection={selection}
-                selectedBoardPiece={
-                  selection?.type === "cell"
-                    ? (puzzleState.cells[selection.cellIndex] ?? null)
-                    : null
-                }
-                disabled={interactionDisabled}
-                onSelectStockPiece={(piece) => tap({ type: "stock", piece })}
-                cues={cues}
-              />
+              <div className="h-11 w-full">
+                <ReflectionStock
+                  inventory={problem.inventory}
+                  stock={getReflectionSessionStock(session)}
+                  selection={selection}
+                  selectedBoardPiece={
+                    selection?.type === "cell"
+                      ? (puzzleState.cells[selection.cellIndex] ?? null)
+                      : null
+                  }
+                  disabled={interactionDisabled}
+                  onSelectStockPiece={(piece) => tap({ type: "stock", piece })}
+                  cues={cues}
+                />
+              </div>
             ) : null}
           </div>
         }

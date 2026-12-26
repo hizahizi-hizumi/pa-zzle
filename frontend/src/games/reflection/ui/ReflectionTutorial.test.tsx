@@ -398,7 +398,7 @@ describe("ReflectionTutorial", () => {
       renderTutorial(operationSelectedProgress);
     });
 
-    test("印のマスに置くと、本番と同じ置いた音を鳴らし、そのマスに応えて置いた結果の光と紫色の地を見せ、進み具合を進めること", () => {
+    test("印のマスに置くと、本番と同じ置いた音を鳴らし、そのマスに応えて置いた結果の光と一致を見せ、進み具合を進めること", () => {
       fireEvent.click(getCell(4, 5));
 
       const cues = getCueKinds(getCell(4, 5));

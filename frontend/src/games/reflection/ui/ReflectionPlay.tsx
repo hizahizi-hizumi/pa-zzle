@@ -23,6 +23,7 @@ import type {
 } from "@/games/reflection/puzzle/laser";
 import { listReflectionClueMatches } from "@/games/reflection/puzzle/rules";
 import type { ReflectionSelection } from "@/games/reflection/session/session";
+import { getReflectionStageStyles } from "@/games/reflection/ui/board/board-geometry";
 import { ReflectionBoard } from "@/games/reflection/ui/board/ReflectionBoard";
 import { ReflectionGround } from "@/games/reflection/ui/ReflectionGround";
 import {
@@ -51,6 +52,13 @@ type ReflectionPlayProps = GamePlayScreenProps<
     onRemovePiece: (cellIndex: number) => void;
     onClearSelection: () => void;
   };
+
+// 縦に使うのは、盤面とストックの間（gap-7）。
+const stageStyles = getReflectionStageStyles({
+  reservedHeight: "1.75rem",
+  maximumWidth: "44rem",
+  stockSideMargin: "0.75rem",
+});
 
 function getStockKeyIndex(key: string): number | null {
   return /^[1-9]$/.test(key) ? Number(key) - 1 : null;
@@ -164,37 +172,39 @@ export function ReflectionPlay({
         />
       )}
     >
-      <main className="flex min-h-0 flex-1 items-center justify-center px-1 pb-4 [container-type:size] sm:px-3">
-        <div className="relative aspect-square w-[min(100cqw,100cqh,44rem)]">
-          <ReflectionBoard
-            board={board}
-            clues={clues}
-            clueMatches={clueMatches}
-            selection={selection}
-            laser={laser}
-            interactionDisabled={!playing}
-            progress={progress}
-            onSelectCell={onSelectCell}
-            onSelectClue={onSelectClue}
-            onRemovePiece={onRemovePiece}
-            onClearAnimationComplete={onClearAnimationComplete}
-          />
+      <main className="min-h-0 flex-1 px-1 pb-1 sm:px-3">
+        <div className="flex size-full flex-col items-center justify-center gap-7 [container-type:size]">
+          <div className="relative aspect-square" style={stageStyles.board}>
+            <ReflectionBoard
+              board={board}
+              clues={clues}
+              clueMatches={clueMatches}
+              selection={selection}
+              laser={laser}
+              interactionDisabled={!playing}
+              progress={progress}
+              onSelectCell={onSelectCell}
+              onSelectClue={onSelectClue}
+              onRemovePiece={onRemovePiece}
+              onClearAnimationComplete={onClearAnimationComplete}
+            />
+          </div>
+          <div style={stageStyles.stock}>
+            <ReflectionStock
+              inventory={inventory}
+              stock={stock}
+              selection={selection}
+              selectedBoardPiece={
+                selection?.type === "cell"
+                  ? (board.cells[selection.cellIndex] ?? null)
+                  : null
+              }
+              disabled={!playing}
+              onSelectStockPiece={onSelectStockPiece}
+            />
+          </div>
         </div>
       </main>
-      <footer className="grid shrink-0 px-1 pt-1.5 pb-1 sm:px-3">
-        <ReflectionStock
-          inventory={inventory}
-          stock={stock}
-          selection={selection}
-          selectedBoardPiece={
-            selection?.type === "cell"
-              ? (board.cells[selection.cellIndex] ?? null)
-              : null
-          }
-          disabled={!playing}
-          onSelectStockPiece={onSelectStockPiece}
-        />
-      </footer>
     </GamePlayFrame>
   );
 }

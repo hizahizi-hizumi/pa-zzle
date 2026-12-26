@@ -1,30 +1,18 @@
 import type { ReflectionOutcome } from "@/games/reflection/puzzle/laser";
-import { cn } from "@/lib/utils";
-
-type ReflectionOutcomeMarkSize = "clue" | "legend";
 
 type ReflectionOutcomeMarkProps = {
   outcome: ReflectionOutcome;
-  size: ReflectionOutcomeMarkSize;
 };
 
-const sizeClassNames = {
-  clue: "size-[min(max(calc(var(--reflection-unit)*0.26),0.4375rem),calc(var(--reflection-unit)*0.3),1rem)]",
-  legend: "size-3.5",
-} as const satisfies Record<ReflectionOutcomeMarkSize, string>;
-
-export function ReflectionOutcomeMark({
-  outcome,
-  size,
-}: ReflectionOutcomeMarkProps) {
+export function ReflectionOutcomeMark({ outcome }: ReflectionOutcomeMarkProps) {
   return (
     <svg
       aria-hidden="true"
-      viewBox="0 0 12 12"
-      className={cn("shrink-0", sizeClassNames[size])}
+      viewBox="-50 -50 100 100"
+      className="size-full shrink-0 overflow-visible"
       fill="none"
       stroke="currentColor"
-      strokeWidth="1.6"
+      strokeWidth="17"
       strokeLinecap="round"
       strokeLinejoin="round"
     >
@@ -36,20 +24,12 @@ export function ReflectionOutcomeMark({
 function renderReflectionOutcomeShape(outcome: ReflectionOutcome) {
   switch (outcome) {
     case "exit":
-      return (
-        <>
-          <line x1="2.5" y1="9.5" x2="9.5" y2="2.5" />
-          <polyline points="4.5,2.5 9.5,2.5 9.5,7.5" />
-        </>
-      );
+      return <path d="M-40 40L40-40M-12.5-40H40V12.5" />;
     case "reflect":
       return (
-        <>
-          <path d="M9 10.5V5.5a3 3 0 0 0-6 0v4.5" />
-          <polyline points="1,8 3,10.5 5,8" />
-        </>
+        <path d="M32.5 45V-10a31 31 0 0 0-62 0V42.5M-57.5 17.5l28 27.5 28-27.5" />
       );
     case "absorb":
-      return <circle cx="6" cy="6" r="3.6" fill="currentColor" stroke="none" />;
+      return <circle r="36" fill="currentColor" stroke="none" />;
   }
 }

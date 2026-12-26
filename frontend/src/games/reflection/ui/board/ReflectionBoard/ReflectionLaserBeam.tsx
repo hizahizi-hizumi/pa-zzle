@@ -1,15 +1,14 @@
-import { useLayoutEffect, useRef } from "react";
+import { type ReactNode, useLayoutEffect, useRef } from "react";
 
 import type {
   ReflectionEntry,
   ReflectionLaserTrace,
 } from "@/games/reflection/puzzle/laser";
 import {
-  getReflectionLitCellRect,
+  getReflectionCellRect,
   listReflectionLightHits,
   listReflectionLitSteps,
 } from "@/games/reflection/ui/board/board-geometry";
-import { ReflectionLaserGlow } from "@/games/reflection/ui/board/ReflectionLaserGlow";
 import { ReflectionLaserPath } from "@/games/reflection/ui/board/ReflectionLaserPath";
 import { reflectionLightClassNames } from "@/games/reflection/ui/reflection-tone";
 import { MOTION_EASING, prefersReducedMotion } from "@/lib/motion";
@@ -18,6 +17,8 @@ type ReflectionLaserBeamProps = {
   size: number;
   entry: ReflectionEntry;
   trace: ReflectionLaserTrace;
+  /** 灯ったマスより上、光の線より下に描く物。 */
+  children?: ReactNode;
 };
 
 const TRAVEL_BASE_MS = 120;
@@ -53,6 +54,7 @@ export function ReflectionLaserBeam({
   size,
   entry,
   trace,
+  children,
 }: ReflectionLaserBeamProps) {
   const groupRef = useRef<SVGGElement>(null);
   const travelMs = Math.min(
@@ -123,7 +125,7 @@ export function ReflectionLaserBeam({
         return (
           <rect
             key={progress}
-            {...getReflectionLitCellRect(size, cellIndex)}
+            {...getReflectionCellRect(size, cellIndex)}
             data-lit-cell=""
             data-light-progress={progress}
             className={
@@ -134,13 +136,8 @@ export function ReflectionLaserBeam({
           />
         );
       })}
+      {children}
       <g strokeDasharray="1 1">
-        <ReflectionLaserGlow
-          size={size}
-          entry={entry}
-          trace={trace}
-          endMarksShown
-        />
         <ReflectionLaserPath
           size={size}
           entry={entry}

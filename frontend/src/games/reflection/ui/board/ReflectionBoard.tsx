@@ -5,6 +5,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { playPartStyles } from "@/components/play-part-styles";
 import { TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE } from "@/components/TutorialSpotlight";
 import { useTouchTap } from "@/components/touch-tap";
 import type { GameProgress } from "@/games/play";
@@ -19,11 +20,13 @@ import {
 } from "@/games/reflection/puzzle/laser";
 import type { ReflectionSelection } from "@/games/reflection/session/session";
 import {
-  FRAME_WIDTH,
   getReflectionBoardGridArea,
   getReflectionBoardOrigin,
+  getReflectionCellFramePath,
+  getReflectionCellRect,
   getReflectionFigureExtent,
   getReflectionFigureTracks,
+  getReflectionFrameWidth,
   listReflectionFrameBars,
   listReflectionGridLines,
 } from "@/games/reflection/ui/board/board-geometry";
@@ -35,11 +38,7 @@ import {
 import { ReflectionCell } from "@/games/reflection/ui/board/ReflectionBoard/ReflectionCell";
 import { ReflectionClueButton } from "@/games/reflection/ui/board/ReflectionBoard/ReflectionClueButton";
 import { ReflectionLaserBeam } from "@/games/reflection/ui/board/ReflectionBoard/ReflectionLaserBeam";
-import {
-  reflectionFrameClassNames,
-  reflectionToneClassNames,
-} from "@/games/reflection/ui/reflection-tone";
-import { cn } from "@/lib/utils";
+import { reflectionFrameClassName } from "@/games/reflection/ui/reflection-tone";
 
 type ReflectionBoardProps = {
   board: ReflectionBoardState;
@@ -156,9 +155,51 @@ export function ReflectionBoard({
   const tracks = getReflectionFigureTracks(size);
   const gridLines = listReflectionGridLines(size);
   const boardOrigin = getReflectionBoardOrigin();
+  const frameWidth = getReflectionFrameWidth(size);
   const frameBars = listReflectionFrameBars(size);
   const selectedCellIndex =
     selection?.type === "cell" ? selection.cellIndex : null;
+
+  // 灯ったマスに選んだマスと区切りが隠れず、光の線は隠さないよう、灯ったマスと光の線の間に描く。
+  function isLit(cellIndex: number): boolean {
+    return (
+      laser?.trace.path.some((step) => step.cellIndex === cellIndex) ?? false
+    );
+  }
+
+  const cellMarks = (
+    <>
+      {selectedCellIndex === null ||
+      board.cells[selectedCellIndex] === null ? null : isLit(
+          selectedCellIndex,
+        ) ? (
+        // 光が通ったマスを灯りで数えられるよう、縁だけを塗る。
+        <path
+          d={getReflectionCellFramePath(size, selectedCellIndex)}
+          fillRule="evenodd"
+          data-selection-mark=""
+          className="fill-play-own"
+        />
+      ) : (
+        <rect
+          {...getReflectionCellRect(size, selectedCellIndex)}
+          data-selection-mark=""
+          className={playPartStyles.selectedFace}
+        />
+      )}
+      <g>
+        {gridLines.map(function renderGridLine(line) {
+          return (
+            <line
+              key={`${line.x1},${line.y1}`}
+              {...line}
+              className={playPartStyles.rule}
+            />
+          );
+        })}
+      </g>
+    </>
+  );
 
   const handleElementChange = useCallback(
     (key: string, element: HTMLButtonElement | null) => {
@@ -218,31 +259,18 @@ export function ReflectionBoard({
       <svg
         aria-hidden="true"
         viewBox={`0 0 ${extent} ${extent}`}
-        className={cn(
-          "pointer-events-none absolute inset-0 z-1 size-full",
-          reflectionToneClassNames.laserText,
-        )}
+        className="pointer-events-none absolute inset-0 z-1 size-full"
       >
         <rect
-          x={boardOrigin.x - FRAME_WIDTH}
-          y={boardOrigin.y - FRAME_WIDTH}
-          width={size + FRAME_WIDTH * 2}
-          height={size + FRAME_WIDTH * 2}
-          className="fill-background"
+          x={boardOrigin.x - frameWidth}
+          y={boardOrigin.y - frameWidth}
+          width={size + frameWidth * 2}
+          height={size + frameWidth * 2}
+          className={playPartStyles.board}
         />
-        <g
-          className={reflectionFrameClassNames.grid}
-          strokeWidth={1}
-          shapeRendering="crispEdges"
-        >
-          {gridLines.map(function renderGridLine(line) {
-            return (
-              <line
-                key={`${line.x1},${line.y1}`}
-                {...line}
-                vectorEffect="non-scaling-stroke"
-              />
-            );
+        <g className={reflectionFrameClassName}>
+          {frameBars.map(function renderFrameBar(bar) {
+            return <rect key={`${bar.x},${bar.y},${bar.width}`} {...bar} />;
           })}
         </g>
         {laser ? (
@@ -252,26 +280,23 @@ export function ReflectionBoard({
             size={size}
             entry={laser.entry}
             trace={laser.trace}
-          />
+          >
+            {progress === "playing" ? cellMarks : null}
+          </ReflectionLaserBeam>
         ) : null}
-        {progress === "playing" ? null : (
+        {progress === "playing" ? (
+          laser ? null : (
+            cellMarks
+          )
+        ) : (
           <ReflectionClearLight
             board={board}
             active={progress === "clearing"}
             onComplete={onClearAnimationComplete}
-          />
+          >
+            {cellMarks}
+          </ReflectionClearLight>
         )}
-        {/* 灯ったマスが枠の側面を隠さないよう、枠は光より手前に描く。光の端は枠の口を通るので隠れない。 */}
-        <g className={reflectionFrameClassNames.side}>
-          {frameBars.map(function renderSide({ side }) {
-            return <rect key={`${side.x},${side.y},${side.width}`} {...side} />;
-          })}
-        </g>
-        <g className={reflectionFrameClassNames.bar}>
-          {frameBars.map(function renderFace({ face }) {
-            return <rect key={`${face.x},${face.y},${face.width}`} {...face} />;
-          })}
-        </g>
       </svg>
       <div
         role="group"

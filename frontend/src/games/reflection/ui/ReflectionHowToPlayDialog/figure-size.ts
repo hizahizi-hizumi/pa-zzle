@@ -9,6 +9,8 @@ import {
   getReflectionFigureExtent,
 } from "@/games/reflection/ui/board/board-geometry";
 
+const CLUE_BAND_UNITS = getReflectionBoardOrigin().x;
+
 /** Tailwindが動的なクラス名を検出できないため、値はリテラルで書く。 */
 export const reflectionFigureUnitClassName =
   "[--reflection-figure-unit:min(calc((100vw-32px)/7),calc(max(100svh-24rem,70vw)/7),56px)] lg:[--reflection-figure-unit:48px] [--how-to-play-unit:var(--reflection-figure-unit)]";
@@ -19,8 +21,6 @@ export const reflectionGoalUnitMaxClassName =
 export function getReflectionFigureSide(size: number): string {
   return `calc(var(--reflection-figure-unit) * ${getReflectionFigureExtent(size)})`;
 }
-
-const CLUE_BAND_UNITS = getReflectionBoardOrigin().x;
 
 /** 上下の余分な帯を詰め、左右は格子の中心を言葉や対の例とそろえるため対称に残す。 */
 export function getReflectionFigureFrame(

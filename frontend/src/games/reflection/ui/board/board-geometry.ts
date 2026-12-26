@@ -1,3 +1,5 @@
+import type { CSSProperties } from "react";
+
 import {
   getReflectionCellPosition,
   type ReflectionBoard,
@@ -14,9 +16,106 @@ import {
   traceReflectionLaser,
 } from "@/games/reflection/puzzle/laser";
 
-const CLUE_TRACK = 0.8;
-const GAP_TRACK = 0.2;
-const BOARD_OFFSET = CLUE_TRACK + GAP_TRACK;
+/** 盤面の図の寸法は、図の幅がこの px のときの値で決め、盤面ではマスの一辺を1とした値に直して使う。 */
+export const FIGURE_WIDTH_PX = 345;
+/** 遊び方の小さい盤面は、出題する一番小さい盤面と同じマスの大きさで寸法を決める。 */
+const SMALLEST_PROBLEM_SIZE = 5;
+
+/** ストックの受け皿の高さと、中のピースの一辺。どちらも、幅が `FIGURE_WIDTH_PX` のときの px。 */
+export const STOCK_HEIGHT_PX = 54;
+export const stockPieceSidePx = { roomy: 38, crowded: 31 } as const;
+
+/** 盤面の外に、外周の数字と枠を置く帯の幅。押せる範囲をマスと同じ大きさにするため、1マス分を取る。 */
+const BOARD_OFFSET = 1;
+
+const STOCK_MINIMUM_HEIGHT = "2.75rem";
+const STOCK_MAXIMUM_WIDTH = "28rem";
+
+/** 盤面とストックを縦に並べる大きさ。高さが足りない画面では、マスを小さくしないよう、先にストックを低くする。 */
+export function getReflectionStageStyles({
+  reservedHeight,
+  maximumWidth,
+  stockSideMargin = "0px",
+}: {
+  /** 盤面とストックのほかに、縦に使う長さ。 */
+  reservedHeight: string;
+  maximumWidth: string;
+  stockSideMargin?: string;
+}): { board: CSSProperties; stock: CSSProperties } {
+  const boardWidth = `min(100cqw, 100cqh - ${reservedHeight} - ${STOCK_MINIMUM_HEIGHT}, ${maximumWidth})`;
+  const stockWidth = `min(${boardWidth} - ${stockSideMargin} * 2, ${STOCK_MAXIMUM_WIDTH})`;
+  return {
+    board: { width: boardWidth },
+    stock: {
+      width: stockWidth,
+      height: `max(${STOCK_MINIMUM_HEIGHT}, min(${stockWidth} * ${STOCK_HEIGHT_PX} / ${FIGURE_WIDTH_PX}, 100cqh - ${boardWidth} - ${reservedHeight}))`,
+    },
+  };
+}
+
+type ReflectionFigureScale = {
+  frameWidth: number;
+  clueNumber: number;
+  clueMark: number;
+  clueGap: number;
+  /** 押せる範囲の端から、光を入れた数字の面までの間。`along` は盤面の辺に沿う向き、`across` は盤面から離れる向き。 */
+  clueTileInset: { along: number; across: number };
+};
+
+const figureScales = [
+  {
+    maximumSize: 6,
+    frameWidth: 6,
+    clueNumber: 20,
+    clueMark: 11,
+    clueGap: 4,
+    clueTileInset: { along: 3.5, across: 1.5 },
+  },
+  {
+    maximumSize: 7,
+    frameWidth: 6,
+    clueNumber: 17,
+    clueMark: 9.5,
+    clueGap: 3.5,
+    clueTileInset: { along: 3.5, across: 1.5 },
+  },
+  {
+    maximumSize: 8,
+    frameWidth: 6,
+    clueNumber: 16,
+    clueMark: 9,
+    clueGap: 3,
+    clueTileInset: { along: 2.5, across: 0.5 },
+  },
+] as const satisfies readonly (ReflectionFigureScale & {
+  maximumSize: number;
+})[];
+
+const smallestFigureScale = {
+  frameWidth: 5,
+  clueNumber: 13,
+  clueMark: 8,
+  clueGap: 2.5,
+  clueTileInset: { along: 1.75, across: 0.25 },
+} as const satisfies ReflectionFigureScale;
+
+function getFigureScale(size: number): ReflectionFigureScale {
+  return (
+    figureScales.find(({ maximumSize }) => size <= maximumSize) ??
+    smallestFigureScale
+  );
+}
+
+export function getReflectionCellPx(size: number): number {
+  return (
+    FIGURE_WIDTH_PX /
+    getReflectionFigureExtent(Math.max(size, SMALLEST_PROBLEM_SIZE))
+  );
+}
+
+export function getReflectionFrameWidth(size: number): number {
+  return getFigureScale(size).frameWidth / getReflectionCellPx(size);
+}
 
 export type ReflectionPoint = { x: number; y: number };
 
@@ -25,7 +124,9 @@ export function getReflectionFigureExtent(size: number): number {
 }
 
 export function getReflectionFigureTracks(size: number): string {
-  return `${CLUE_TRACK}fr ${GAP_TRACK}fr repeat(${size}, minmax(0, 1fr)) ${GAP_TRACK}fr ${CLUE_TRACK}fr`;
+  const frame = getReflectionFrameWidth(size);
+  const clue = BOARD_OFFSET - frame;
+  return `${clue}fr ${frame}fr repeat(${size}, minmax(0, 1fr)) ${frame}fr ${clue}fr`;
 }
 
 export function getReflectionBoardGridArea(size: number): {
@@ -35,11 +136,46 @@ export function getReflectionBoardGridArea(size: number): {
   return { gridRow: `3 / span ${size}`, gridColumn: `3 / span ${size}` };
 }
 
+type ReflectionClueLayout = {
+  numberPx: number;
+  markPx: number;
+  gapPx: number;
+  tilePx: { width: number; height: number };
+};
+
+const CLUE_TILE_MAXIMUM_PX = 38;
+
+export function getReflectionClueLayout(
+  size: number,
+  side: ReflectionSide,
+): ReflectionClueLayout {
+  const { frameWidth, clueNumber, clueMark, clueGap, clueTileInset } =
+    getFigureScale(size);
+  const cellPx = getReflectionCellPx(size);
+  const along = Math.min(
+    cellPx - clueTileInset.along * 2,
+    CLUE_TILE_MAXIMUM_PX,
+  );
+  const across = Math.min(
+    cellPx * BOARD_OFFSET - frameWidth - clueTileInset.across * 2,
+    CLUE_TILE_MAXIMUM_PX,
+  );
+  return {
+    numberPx: clueNumber,
+    markPx: clueMark,
+    gapPx: clueGap,
+    tilePx:
+      side === "top" || side === "bottom"
+        ? { width: along, height: across }
+        : { width: across, height: along },
+  };
+}
+
 export type ReflectionLine = { x1: number; y1: number; x2: number; y2: number };
 
 export function listReflectionGridLines(size: number): ReflectionLine[] {
   const start = BOARD_OFFSET;
-  const end = BOARD_OFFSET + size;
+  const end = start + size;
   return Array.from(
     { length: size - 1 },
     (_, index) => start + index + 1,
@@ -87,40 +223,33 @@ function getCellCenter(size: number, cellIndex: number): ReflectionPoint {
   return { x: BOARD_OFFSET + column + 0.5, y: BOARD_OFFSET + row + 0.5 };
 }
 
-export function getReflectionClueInnerEdgeMidpoint(
-  size: number,
-  { side, index }: ReflectionEntry,
-): ReflectionPoint {
-  const along = BOARD_OFFSET + index + 0.5;
-  switch (side) {
-    case "top":
-      return { x: along, y: CLUE_TRACK };
-    case "right":
-      return { x: BOARD_OFFSET * 2 + size - CLUE_TRACK, y: along };
-    case "bottom":
-      return { x: along, y: BOARD_OFFSET * 2 + size - CLUE_TRACK };
-    case "left":
-      return { x: CLUE_TRACK, y: along };
-  }
-}
-
 export function getReflectionBoardOrigin(): ReflectionPoint {
   return { x: BOARD_OFFSET, y: BOARD_OFFSET };
 }
 
+/** 盤面の縁から `inset` だけ内側の点。負の値で外側になる。 */
 export function getReflectionLaserEnd(
   size: number,
-  entry: ReflectionEntry,
+  { side, index }: ReflectionEntry,
   inset: number,
 ): ReflectionPoint {
-  const anchor = getReflectionClueInnerEdgeMidpoint(size, entry);
-  const { dx, dy } = getReflectionOutwardVector(entry.side);
-  const distance = GAP_TRACK + inset;
-  return { x: anchor.x - dx * distance, y: anchor.y - dy * distance };
+  const start = BOARD_OFFSET;
+  const end = start + size;
+  const along = start + index + 0.5;
+  switch (side) {
+    case "top":
+      return { x: along, y: start + inset };
+    case "right":
+      return { x: end - inset, y: along };
+    case "bottom":
+      return { x: along, y: end - inset };
+    case "left":
+      return { x: start + inset, y: along };
+  }
 }
 
 /** `ReflectionPieceIcon` の鏡の面は、どの鏡もマスの中心からほぼこの長さだけ手前にある。 */
-const MIRROR_FACE_DISTANCE = 0.2;
+const MIRROR_FACE_DISTANCE = 0.3;
 
 function getTurnPoint(
   size: number,
@@ -136,20 +265,24 @@ function getTurnPoint(
   };
 }
 
-const LIT_CELL_INSET = 0.02;
-
-export function getReflectionLitCellRect(
+export function getReflectionCellRect(
   size: number,
   cellIndex: number,
 ): ReflectionRect {
   const center = getCellCenter(size, cellIndex);
-  const side = 1 - LIT_CELL_INSET * 2;
-  return {
-    x: center.x - side / 2,
-    y: center.y - side / 2,
-    width: side,
-    height: side,
-  };
+  return { x: center.x - 0.5, y: center.y - 0.5, width: 1, height: 1 };
+}
+
+const SELECTION_FRAME_WIDTH = 0.12;
+
+/** マスの縁だけを囲む形。`fill-rule` を `evenodd` にして塗る。 */
+export function getReflectionCellFramePath(
+  size: number,
+  cellIndex: number,
+): string {
+  const { x, y } = getReflectionCellRect(size, cellIndex);
+  const inner = 1 - SELECTION_FRAME_WIDTH * 2;
+  return `M${x},${y}h1v1h-1z M${x + SELECTION_FRAME_WIDTH},${y + SELECTION_FRAME_WIDTH}h${inner}v${inner}h${-inner}z`;
 }
 
 type ReflectionLightHit = ReflectionPoint & {
@@ -200,11 +333,7 @@ export function listReflectionLightHits(
   );
 }
 
-export const FRAME_WIDTH = 0.11;
-const FRAME_SIDE_DEPTH = 0.05;
-export const PORT_WIDTH = 0.4;
-
-export const LASER_TIP_OUTSET = FRAME_WIDTH + 0.04;
+export const PORT_WIDTH = 0.38;
 
 type ReflectionRect = {
   x: number;
@@ -213,39 +342,27 @@ type ReflectionRect = {
   height: number;
 };
 
-type ReflectionFrameBar = { face: ReflectionRect; side: ReflectionRect };
-
-function shiftToSide(face: ReflectionRect): ReflectionFrameBar {
-  return { face, side: { ...face, y: face.y + FRAME_SIDE_DEPTH } };
-}
-
-/** 縦の枠の側面は、すぐ下の口にある光の端へかぶらないよう、枠の長さの中に収める。 */
-function fitSideWithin(bar: ReflectionRect): ReflectionFrameBar {
-  return shiftToSide({ ...bar, height: bar.height - FRAME_SIDE_DEPTH });
-}
-
 /** 枠は盤面の外側に描く。内側に描くと、マスの中心が外周の数字と光路からずれる。 */
-export function listReflectionFrameBars(size: number): ReflectionFrameBar[] {
+export function listReflectionFrameBars(size: number): ReflectionRect[] {
   const start = BOARD_OFFSET;
-  const end = BOARD_OFFSET + size;
+  const end = start + size;
+  const frameWidth = getReflectionFrameWidth(size);
   const ports = Array.from({ length: size }, (_, index) => ({
     from: start + index + 0.5 - PORT_WIDTH / 2,
     to: start + index + 0.5 + PORT_WIDTH / 2,
   }));
   return Array.from({ length: size + 1 }, (_, index) => ({
-    from: ports[index - 1]?.to ?? start - FRAME_WIDTH,
-    to: ports[index]?.from ?? end + FRAME_WIDTH,
-    abovePort: index < size,
-  })).flatMap(({ from, to, abovePort }) => {
+    from: ports[index - 1]?.to ?? start - frameWidth,
+    to: ports[index]?.from ?? end + frameWidth,
+  })).flatMap(({ from, to }) => {
     const length = to - from;
-    const horizontal = { x: from, width: length, height: FRAME_WIDTH };
-    const vertical = { y: from, width: FRAME_WIDTH, height: length };
-    const buildVertical = abovePort ? fitSideWithin : shiftToSide;
+    const horizontal = { x: from, width: length, height: frameWidth };
+    const vertical = { y: from, width: frameWidth, height: length };
     return [
-      shiftToSide({ ...horizontal, y: start - FRAME_WIDTH }),
-      shiftToSide({ ...horizontal, y: end }),
-      buildVertical({ ...vertical, x: start - FRAME_WIDTH }),
-      buildVertical({ ...vertical, x: end }),
+      { ...horizontal, y: start - frameWidth },
+      { ...horizontal, y: end },
+      { ...vertical, x: start - frameWidth },
+      { ...vertical, x: end },
     ];
   });
 }
@@ -264,11 +381,7 @@ export function getReflectionLaserPoints(
   const turns = trace.path
     .filter((step) => step.leaving !== step.entering)
     .map((step) => getTurnPoint(size, step));
-  const start = getReflectionLaserEnd(
-    size,
-    entry,
-    trace.outcome === "reflect" ? insets.exit : insets.entry,
-  );
+  const start = getReflectionLaserEnd(size, entry, insets.entry);
   const end = trace.exit
     ? [getReflectionLaserEnd(size, trace.exit, insets.exit)]
     : [];

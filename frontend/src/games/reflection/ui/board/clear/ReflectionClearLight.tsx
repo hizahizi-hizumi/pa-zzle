@@ -1,13 +1,13 @@
-import { useLayoutEffect, useMemo, useRef } from "react";
+import { type ReactNode, useLayoutEffect, useMemo, useRef } from "react";
 
 import type { ReflectionBoard } from "@/games/reflection/puzzle/board";
 import {
-  getReflectionLitCellRect,
+  getReflectionCellRect,
   getReflectionStepProgress,
   listDistinctReflectionLaserTraces,
   type ReflectionTracedEntry,
 } from "@/games/reflection/ui/board/board-geometry";
-import { ReflectionLaserGlow } from "@/games/reflection/ui/board/ReflectionLaserGlow";
+import { ReflectionLaserGlow } from "@/games/reflection/ui/board/clear/ReflectionLaserGlow";
 import { ReflectionLaserPath } from "@/games/reflection/ui/board/ReflectionLaserPath";
 import { reflectionLightClassNames } from "@/games/reflection/ui/reflection-tone";
 import { playAnimations } from "@/lib/motion";
@@ -16,6 +16,8 @@ type ReflectionClearLightProps = {
   board: ReflectionBoard;
   active: boolean;
   onComplete: () => void;
+  /** 灯ったマスより上、光の線より下に描く物。 */
+  children?: ReactNode;
 };
 
 const delaySelector = "[data-clear-light-delay]";
@@ -33,11 +35,6 @@ const lineKeyframes: Keyframe[] = [
 ];
 
 const CELL_LIGHT_MS = 120;
-
-const laserLayers = [
-  { key: "glow", Layer: ReflectionLaserGlow },
-  { key: "path", Layer: ReflectionLaserPath },
-] as const;
 
 type LitCell = { cellIndex: number; delayMs: number };
 
@@ -76,6 +73,7 @@ export function ReflectionClearLight({
   board,
   active,
   onComplete,
+  children,
 }: ReflectionClearLightProps) {
   const groupRef = useRef<SVGGElement>(null);
   const traces = useMemo(
@@ -119,34 +117,47 @@ export function ReflectionClearLight({
     });
   }, [active, onComplete]);
 
+  function renderTraces(
+    renderLight: (traced: ReflectionTracedEntry) => ReactNode,
+  ) {
+    return (
+      <g>
+        {traces.map((traced, step) => (
+          <g
+            key={`${traced.entry.side}:${traced.entry.index}`}
+            data-clear-light-delay={step * getStaggerMs(traces.length)}
+          >
+            {renderLight(traced)}
+          </g>
+        ))}
+      </g>
+    );
+  }
+
   return (
-    <g ref={groupRef} strokeDasharray="1 1">
+    <g ref={groupRef}>
       {listLitCells(board, traces).map(({ cellIndex, delayMs }) => (
         <rect
           key={cellIndex}
-          {...getReflectionLitCellRect(board.size, cellIndex)}
+          {...getReflectionCellRect(board.size, cellIndex)}
           data-lit-cell=""
           data-clear-light-delay={delayMs}
           className={reflectionLightClassNames.cell}
         />
       ))}
-      {laserLayers.map(({ key, Layer }) => (
-        <g key={key}>
-          {traces.map(({ entry, trace }, step) => (
-            <g
-              key={`${entry.side}:${entry.index}`}
-              data-clear-light-delay={step * getStaggerMs(traces.length)}
-            >
-              <Layer
-                size={board.size}
-                entry={entry}
-                trace={trace}
-                endMarksShown={false}
-              />
-            </g>
-          ))}
-        </g>
-      ))}
+      {children}
+      <g strokeDasharray="1 1">
+        {renderTraces((traced) => (
+          <ReflectionLaserGlow size={board.size} {...traced} />
+        ))}
+        {renderTraces((traced) => (
+          <ReflectionLaserPath
+            size={board.size}
+            {...traced}
+            endMarksShown={false}
+          />
+        ))}
+      </g>
     </g>
   );
 }
