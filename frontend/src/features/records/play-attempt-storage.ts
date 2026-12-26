@@ -8,7 +8,9 @@ import {
   type PlayStartKey,
   toPlayStartKey,
 } from "@/features/records/play-attempt";
+import { announcePlayEnded } from "@/features/records/play-ended";
 import { readPlayRecords } from "@/features/records/storage";
+import { markUnsent } from "@/features/records/sync/unsent-marks";
 import {
   getDefaultStorage,
   listStoredItems,
@@ -108,7 +110,7 @@ export function subscribePlayAttempts(listener: () => void): () => void {
   };
 }
 
-function notifyPlayAttemptsChanged(): void {
+export function notifyPlayAttemptsChanged(): void {
   for (const listener of listeners) {
     listener();
   }
@@ -143,9 +145,9 @@ function updatePlayAttempt(
     current: PlayAttempt | null,
     storage: PlayRecordStorage,
   ) => PlayAttempt | null,
-): void {
+): "saved" | "unchanged" {
   if (!storage) {
-    return;
+    return "unchanged";
   }
 
   const key = toPlayAttemptKey(play);
@@ -153,21 +155,23 @@ function updatePlayAttempt(
     const stored = storage.getItem(key);
     const parsed = stored === null ? null : parseStoredJson(stored);
     if (stored !== null && !isPlayAttempt(parsed)) {
-      return;
+      return "unchanged";
     }
     const current = isPlayAttempt(parsed)
       ? parsed
       : findListedPlayAttempt(storage, play);
     const updated = update(current, storage);
     if (!updated) {
-      return;
+      return "unchanged";
     }
     storage.setItem(key, JSON.stringify(updated));
   } catch {
     // 保存できなくてもプレイを妨げないよう、失敗は無視する。
-    return;
+    return "unchanged";
   }
+  markUnsent("attempt", toPlayStartKey(play), storage);
   notifyPlayAttemptsChanged();
+  return "saved";
 }
 
 export function startPlayAttempt(
@@ -193,7 +197,7 @@ export function abandonPlayAttempt(
   abandonment: PlayAttemptAbandonment,
   storage: PlayRecordStorage | null = getDefaultStorage(),
 ): void {
-  updatePlayAttempt(play, storage, (current, available) => {
+  const outcome = updatePlayAttempt(play, storage, (current, available) => {
     if (
       !current ||
       current.abandonment ||
@@ -209,6 +213,13 @@ export function abandonPlayAttempt(
       context: play.context,
     };
   });
+  if (outcome === "saved") {
+    announcePlayEnded();
+  }
+}
+
+function listClearedStarts(storage: PlayRecordStorage): ReadonlySet<string> {
+  return new Set(readPlayRecords(storage).map(toPlayStartKey));
 }
 
 /** クリアした試行は完了記録から導出できるので除く。全試行を並べた値の分は、書き換えずに残る。 */
@@ -220,11 +231,17 @@ export function removeClearedPlayAttempts(
   }
 
   try {
-    const records = readPlayRecords(storage);
-    const clearedKeys = listStoredItems(storage, PLAY_ATTEMPT_KEY_PREFIX)
+    const stored = listStoredItems(storage, PLAY_ATTEMPT_KEY_PREFIX);
+    if (stored.length === 0) {
+      return;
+    }
+    const clearedStarts = listClearedStarts(storage);
+    const clearedKeys = stored
       .filter(({ value }) => {
         const attempt = parseStoredJson(value);
-        return isPlayAttempt(attempt) && isPlayAttemptCleared(attempt, records);
+        return (
+          isPlayAttempt(attempt) && clearedStarts.has(toPlayStartKey(attempt))
+        );
       })
       .map(({ key }) => key);
     if (clearedKeys.length === 0) {
@@ -238,4 +255,65 @@ export function removeClearedPlayAttempts(
     return;
   }
   notifyPlayAttemptsChanged();
+}
+
+export function selectNewerPlayAttempts(
+  candidates: readonly PlayAttempt[],
+  storage: PlayRecordStorage,
+): PlayAttempt[] {
+  const saved = readPlayAttemptsByStartKey(
+    candidates.map(toPlayStartKey),
+    storage,
+  );
+  const newer = candidates.filter((candidate) => {
+    const key = toPlayStartKey(candidate);
+    const current = saved.get(key);
+    return current
+      ? getPlayAttemptUpdatedAt(current) < getPlayAttemptUpdatedAt(candidate)
+      : storage.getItem(`${PLAY_ATTEMPT_KEY_PREFIX}${key}`) === null;
+  });
+  if (newer.length === 0) {
+    return [];
+  }
+  const clearedStarts = listClearedStarts(storage);
+  return newer.filter(
+    (candidate) => !clearedStarts.has(toPlayStartKey(candidate)),
+  );
+}
+
+/** 保存できなければ例外を投げる。`selectNewerPlayAttempts` で選んだ試行を渡す。 */
+export function importPlayAttempt(
+  attempt: PlayAttempt,
+  storage: PlayRecordStorage,
+): void {
+  storage.setItem(toPlayAttemptKey(attempt), JSON.stringify(attempt));
+}
+
+export function listPlayAttemptStartKeys(storage: PlayRecordStorage): string[] {
+  return readPlayAttempts(storage).map(toPlayStartKey);
+}
+
+export function readPlayAttemptsByStartKey(
+  keys: readonly string[],
+  storage: PlayRecordStorage,
+): ReadonlyMap<string, PlayAttempt> {
+  const found = new Map<string, PlayAttempt>();
+  for (const key of keys) {
+    const stored = storage.getItem(`${PLAY_ATTEMPT_KEY_PREFIX}${key}`);
+    const attempt = stored === null ? null : parseStoredJson(stored);
+    if (isPlayAttempt(attempt)) {
+      found.set(key, attempt);
+    }
+  }
+  if (found.size < keys.length) {
+    const missing = new Set(keys.filter((key) => !found.has(key)));
+    const listed = storage.getItem(LISTED_PLAY_ATTEMPTS_KEY);
+    for (const attempt of parseListedPlayAttempts(listed)) {
+      const key = toPlayStartKey(attempt);
+      if (missing.has(key)) {
+        found.set(key, attempt);
+      }
+    }
+  }
+  return found;
 }

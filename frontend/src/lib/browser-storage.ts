@@ -17,22 +17,28 @@ export function getDefaultStorage(): BrowserStorage | null {
   }
 }
 
+export function listStoredKeys(
+  storage: BrowserStorage,
+  keyPrefix: string,
+): string[] {
+  const keys: string[] = [];
+  for (let index = 0; index < storage.length; index += 1) {
+    const key = storage.key(index);
+    if (key?.startsWith(keyPrefix)) {
+      keys.push(key);
+    }
+  }
+  return keys;
+}
+
 export function listStoredItems(
   storage: BrowserStorage,
   keyPrefix: string,
 ): StoredItem[] {
-  const items: StoredItem[] = [];
-  for (let index = 0; index < storage.length; index += 1) {
-    const key = storage.key(index);
-    if (!key?.startsWith(keyPrefix)) {
-      continue;
-    }
+  return listStoredKeys(storage, keyPrefix).flatMap((key) => {
     const value = storage.getItem(key);
-    if (value !== null) {
-      items.push({ key, value });
-    }
-  }
-  return items;
+    return value === null ? [] : [{ key, value }];
+  });
 }
 
 export function parseStoredJson(value: string): unknown {

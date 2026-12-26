@@ -76,7 +76,7 @@ export type SyncItemCheck<Item> =
   | { item: Item }
   | { rejection: SyncRejection["reason"] };
 
-function isSyncCursor(value: unknown): value is SyncCursor {
+export function isSyncCursor(value: unknown): value is SyncCursor {
   return (
     isRecordObject(value) &&
     isNonNegativeSafeInteger(value.records) &&

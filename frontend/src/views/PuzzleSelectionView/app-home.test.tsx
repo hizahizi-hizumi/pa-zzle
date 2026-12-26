@@ -21,6 +21,11 @@ import {
   startPlayAttempt,
 } from "@/features/records/play-attempt-storage";
 import { appendPlayRecord } from "@/features/records/storage";
+import {
+  announcePlayHistoryImport,
+  importPlayHistory,
+  publishImportedPlayHistory,
+} from "@/features/records/sync/play-history-import";
 import type { ZukanContinuation } from "@/features/zukan/zukan-collection";
 import { createNanpurePlayRecord } from "@/games/nanpure/play-record";
 import { listNanpurePoolProblemIds } from "@/games/nanpure/problem/problem-pool";
@@ -116,21 +121,23 @@ function getHeroLink(): HTMLElement {
   return screen.getByRole("link", { name: /を開く$/ });
 }
 
+function createNanpureRecord(startedAt: number) {
+  return createNanpurePlayRecord({
+    difficulty: "2",
+    problemIdentity: selectNanpureIdentity("2"),
+    startedAt,
+    completedAt: startedAt + 120_000,
+    result: {
+      elapsedMs: 120_000,
+      mistakeCount: 0,
+      undoCount: 0,
+      restartCount: 0,
+    },
+  });
+}
+
 function saveSlidePuzzleThenNanpurePlays() {
-  appendPlayRecord(
-    createNanpurePlayRecord({
-      difficulty: "2",
-      problemIdentity: selectNanpureIdentity("2"),
-      startedAt: 1_000,
-      completedAt: 121_000,
-      result: {
-        elapsedMs: 120_000,
-        mistakeCount: 0,
-        undoCount: 0,
-        restartCount: 0,
-      },
-    }),
-  );
+  appendPlayRecord(createNanpureRecord(1_000));
   saveAbandonedPlay("slide-puzzle", 200_000, "1", selectSlidePuzzleIdentity());
   saveAbandonedPlay("nanpure", 300_000, "4", selectNanpureIdentity("4"));
 }
@@ -240,6 +247,8 @@ describe("findSelectedGameIndex", () => {
   });
 });
 
+type AppHomeOptions = Parameters<typeof useAppHome>[1];
+
 type AppHomeHook = RenderHookResult<AppHome, unknown>;
 
 describe("useAppHome", () => {
@@ -321,6 +330,110 @@ describe("useAppHome", () => {
       const { selectedGameIndex } = hook.result.current;
 
       expect(selectedGameIndex).toBe(2);
+    });
+  });
+
+  describe.each([
+    ["タイトルで覆われていない", false, 1],
+    ["タイトルで覆われている", true, 2],
+  ])("%s間に、より新しい離脱を取り込んだ場合", (_, opensCovered, index) => {
+    let hook: AppHomeHook;
+
+    beforeEach(() => {
+      saveSlidePuzzleThenNanpurePlays();
+      hook = renderHook(() => useAppHome(games, { opensCovered }));
+    });
+
+    test("覆われている間だけ、そのゲームを選び直すこと", async () => {
+      await act(async () => {
+        importPlayHistory(
+          {
+            records: [],
+            attempts: [
+              {
+                gameId: "slide-puzzle",
+                startedAt: 400_000,
+                start: {
+                  difficulty: "1",
+                  problemIdentity: selectSlidePuzzleIdentity(),
+                },
+                abandonment: { abandonedAt: 400_001, progress: {} },
+              },
+            ],
+          },
+          window.localStorage,
+        );
+        announcePlayHistoryImport();
+        await publishImportedPlayHistory(window.localStorage);
+      });
+      const { selectedGameIndex } = hook.result.current;
+
+      expect(selectedGameIndex).toBe(index);
+    });
+  });
+
+  describe("取り込みを知らせてから描くまでの間に、タイトルの覆いが外れる場合", () => {
+    let hook: {
+      result: { current: AppHome };
+      rerender: (covered: boolean) => void;
+    };
+
+    beforeEach(() => {
+      saveAbandonedPlay(
+        "slide-puzzle",
+        200_000,
+        "1",
+        selectSlidePuzzleIdentity(),
+      );
+      hook = renderHook(
+        (opensCovered: boolean) => useAppHome(games, { opensCovered }),
+        { initialProps: true },
+      );
+    });
+
+    test("覆いが外れて最初に見せたゲームを選んだままにすること", async () => {
+      act(() => {
+        importPlayHistory(
+          { records: [createNanpureRecord(400_000)], attempts: [] },
+          window.localStorage,
+        );
+        announcePlayHistoryImport();
+      });
+      hook.rerender(false);
+      const shownIndex = hook.result.current.selectedGameIndex;
+      await act(() => publishImportedPlayHistory(window.localStorage));
+      const { selectedGameIndex } = hook.result.current;
+
+      expect(shownIndex).toBe(2);
+      expect(selectedGameIndex).toBe(2);
+    });
+  });
+
+  describe("何も遊んでいない人の、タイトルの覆いが外れた後の場合", () => {
+    let hook: {
+      result: { current: AppHome };
+      rerender: (options: AppHomeOptions) => void;
+    };
+
+    beforeEach(() => {
+      const covered: AppHomeOptions = {
+        opensCovered: true,
+        fallbackGameId: "water-sort",
+      };
+      hook = renderHook(
+        (options: AppHomeOptions) => useAppHome(games, options),
+        { initialProps: covered },
+      );
+      hook.rerender({ ...covered, opensCovered: false });
+    });
+
+    test("並び順を変えると、新しい先頭のゲームを選び直すこと", () => {
+      const before = hook.result.current.selectedGameIndex;
+      hook.rerender({ opensCovered: false, fallbackGameId: "slide-puzzle" });
+      const after = hook.result.current.selectedGameIndex;
+
+      expect(before).toBe(0);
+      expect(after).toBe(2);
     });
   });
 

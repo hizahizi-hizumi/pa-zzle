@@ -284,16 +284,28 @@ describe("設定一覧", () => {
 
   describe("このアプリについてを選んだ場合", () => {
     beforeEach(() => {
+      window.localStorage.setItem(
+        "pa-zzle.record-sync.v1",
+        JSON.stringify({
+          ownerUserId: "user-1",
+          epoch: "1",
+          cursor: { records: 0, attempts: 0 },
+          isCaughtUp: true,
+          fullySentAt: 0,
+          fullSendProgress: null,
+        }),
+      );
       renderDialog();
       fireEvent.click(
         screen.getByRole("button", { name: "このアプリについて" }),
       );
     });
 
-    test("設定のダイアログの中に、このアプリの情報を出すこと", () => {
+    test("設定のダイアログの中に、このアプリの情報と記録ID を出すこと", () => {
       const dialog = screen.getByRole("dialog", { name: "このアプリについて" });
 
       expect(within(dialog).getByText("プライバシーポリシー")).toBeTruthy();
+      expect(within(dialog).getByText("user-1")).toBeTruthy();
     });
 
     describe("第三者の著作権表示を開いた場合", () => {

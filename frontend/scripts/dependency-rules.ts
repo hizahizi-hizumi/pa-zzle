@@ -61,7 +61,10 @@ export const featurePublicImports: Record<
     records: ["read-play-history"],
     zukan: ["zukan-collection"],
   },
-  settings: { "random-play": ["random-problem-settings"] },
+  settings: {
+    "random-play": ["random-problem-settings"],
+    records: ["hooks/use-record-owner-id", "read-record-sync-status"],
+  },
 };
 export const featureAreas = Object.keys(featurePublicImports) as FeatureArea[];
 // app・viewsが使うfeatureの公開契約。内部の保存実装はここへ公開しない。
@@ -70,13 +73,18 @@ export const featurePublicModules: Record<FeatureArea, readonly string[]> = {
     "cleared-problem",
     "hooks/use-how-to-play-presence",
     "hooks/use-play-attempt-record",
+    "hooks/use-play-history-import",
+    "hooks/use-play-records",
+    "hooks/use-record-owner-id",
     "hooks/use-save-play-record",
     "play-attempt",
     "play-record",
     "play-record-definition",
     "play-timeline",
     "read-play-history",
+    "read-record-sync-status",
     "save-play-record",
+    "sync/record-sync",
     "ui/PlayRecordsPerformance",
     "ui/format-played-at",
     "ui/play-record-display",

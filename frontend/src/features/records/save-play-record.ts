@@ -3,9 +3,11 @@ import {
   type PersonalBestUpdate,
 } from "@/features/records/personal-best";
 import { removeClearedPlayAttempts } from "@/features/records/play-attempt-storage";
+import { announcePlayEnded } from "@/features/records/play-ended";
 import type { PlayRecord } from "@/features/records/play-record";
 import type { PlayRecordDefinition } from "@/features/records/play-record-definition";
 import { appendPlayRecord, readPlayRecords } from "@/features/records/storage";
+import { isWaitingForPlayHistory } from "@/features/records/sync/record-sync-status";
 import type { BrowserStorage as PlayRecordStorage } from "@/lib/browser-storage";
 import { isRecordObject } from "@/lib/type-guards";
 
@@ -94,13 +96,16 @@ export function savePlayRecord(
     return { status: "recorded" };
   }
 
-  const outcome = getPlayRecordSaveOutcome(previousRecords, record, definition);
+  const outcome: PlayRecordSaveOutcome = isWaitingForPlayHistory()
+    ? { status: "recorded" }
+    : getPlayRecordSaveOutcome(previousRecords, record, definition);
   const saveStatus = appendPlayRecord(record, storage);
   if (saveStatus === "failed") {
     return { status: "failed" };
   }
 
   removeClearedPlayAttempts(storage);
+  announcePlayEnded();
   return outcome;
 }
 

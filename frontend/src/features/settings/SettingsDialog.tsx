@@ -26,10 +26,12 @@ import {
   randomProblemSettings,
   randomProblemStatuses,
 } from "@/features/random-play/random-problem-settings";
+import { useRecordOwnerId } from "@/features/records/hooks/use-record-owner-id";
 import { useGameCatalog } from "@/features/settings/GameCatalogContext";
 import { gameSelectionOrderSetting } from "@/features/settings/game-selection-order-setting";
 import { GameSelectionOrderPanel } from "@/features/settings/SettingsDialog/GameSelectionOrderPanel";
 import { RandomProblemSettingsPanel } from "@/features/settings/SettingsDialog/RandomProblemSettingsPanel";
+import { RecordSyncProblemNotice } from "@/features/settings/SettingsDialog/RecordSyncProblemNotice";
 import { VolumeSettingRow } from "@/features/settings/SettingsDialog/VolumeSettingRow";
 import { backgroundMusicVolumeSetting } from "@/lib/audio/background-music-setting";
 import { soundEffectsVolumeSetting } from "@/lib/audio/sound-effects-setting";
@@ -74,6 +76,7 @@ export function SettingsDialog({
 }: SettingsDialogProps) {
   const [panel, setPanel] = useState<SettingsPanel>("settings");
   const parentPanel = panel === "licenses" ? "about" : "settings";
+  const recordOwnerId = useRecordOwnerId();
   const gameCatalog = useGameCatalog();
   const soundEffectsVolume = useSyncExternalStore(
     soundEffectsVolumeSetting.subscribe,
@@ -204,6 +207,7 @@ export function SettingsDialog({
               ))}
             </nav>
           )}
+          {panel === "settings" && <RecordSyncProblemNotice />}
           {panel === "order" && <GameSelectionOrderPanel />}
           {panel === "random" && (
             <RandomProblemSettingsPanel initialGameId={initialGameId} />
@@ -231,7 +235,10 @@ export function SettingsDialog({
             </div>
           )}
           {panel === "about" && (
-            <AboutApp onOpenLicenses={() => setPanel("licenses")} />
+            <AboutApp
+              recordOwnerId={recordOwnerId}
+              onOpenLicenses={() => setPanel("licenses")}
+            />
           )}
           {panel === "licenses" && <ThirdPartyLicenses />}
         </div>

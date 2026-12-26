@@ -10,6 +10,10 @@ import {
   isPlayRecordSaveOutcome,
   savePlayRecord,
 } from "@/features/records/save-play-record";
+import {
+  _private as syncStatus,
+  waitForPlayHistory,
+} from "@/features/records/sync/record-sync-status";
 
 function createRecord(id: string, value: number): PlayRecord {
   return {
@@ -155,5 +159,21 @@ describe("savePlayRecord", () => {
     const remaining = readPlayAttempts();
 
     expect(remaining).toEqual([{ ...abandonedAttempt, updatedAt: 1_000 }]);
+  });
+
+  describe("ほかの端末の履歴を待っている場合", () => {
+    beforeEach(() => {
+      waitForPlayHistory();
+    });
+
+    afterEach(() => {
+      syncStatus.reset();
+    });
+
+    test("初記録とせずに保存すること", () => {
+      const outcome = savePlayRecord(record, definition);
+
+      expect(outcome).toEqual({ status: "recorded" });
+    });
   });
 });

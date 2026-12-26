@@ -21,6 +21,7 @@ import {
   zukanPieceStowCarrier,
 } from "@/app/shell/zukan-piece-transit";
 import { UnreadablePlayDialog } from "@/app/UnreadablePlayDialog";
+import { startRecordSync } from "@/features/records/sync/record-sync";
 import { GameCatalogProvider } from "@/features/settings/GameCatalogContext";
 import { startAppLaunch } from "@/lib/app-launch";
 import { defineSoundEffect } from "@/lib/audio/sound-effects";
@@ -79,3 +80,5 @@ createRoot(root).render(
     </GameCatalogProvider>
   </StrictMode>,
 );
+
+startRecordSync();

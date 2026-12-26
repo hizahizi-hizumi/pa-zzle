@@ -23,7 +23,17 @@ import {
   abandonPlayAttempt,
   startPlayAttempt,
 } from "@/features/records/play-attempt-storage";
-import { appendPlayRecord } from "@/features/records/storage";
+import { appendPlayRecord, importPlayRecord } from "@/features/records/storage";
+import {
+  announcePlayHistoryImport,
+  publishImportedPlayHistory,
+} from "@/features/records/sync/play-history-import";
+import { saveRecordSyncState } from "@/features/records/sync/record-sync-state";
+import {
+  notifyRecordSyncStatusChanged,
+  _private as syncStatus,
+  waitForPlayHistory,
+} from "@/features/records/sync/record-sync-status";
 import { GameCatalogProvider } from "@/features/settings/GameCatalogContext";
 import type { ZukanViewedStatuses } from "@/features/zukan/zukan-last-viewed";
 import {
@@ -39,7 +49,7 @@ import { listNanpurePoolProblemIds } from "@/games/nanpure/problem/problem-pool"
 import { selectNanpureProblemById } from "@/games/nanpure/problem-selection";
 import { createProblemId } from "@/games/problem-id";
 
-function selectFirstPoolProblem(difficulty: "2" | "4") {
+function selectFirstPoolProblem(difficulty: "1" | "2" | "4") {
   const problem = selectNanpureProblemById(
     difficulty,
     listNanpurePoolProblemIds(difficulty)[0] ?? "",
@@ -61,6 +71,40 @@ function withLeadingPoolProblems(game: GameCatalogEntry): GameCatalogEntry {
       return game.listPoolProblemIds(difficulty).slice(0, 3);
     },
   };
+}
+
+function saveImportedRecord(
+  problemIdentity: ReturnType<typeof selectFirstPoolProblem>["identity"],
+) {
+  importPlayRecord(
+    createNanpurePlayRecord({
+      difficulty: "1",
+      problemIdentity,
+      startedAt: 500_000,
+      completedAt: 620_000,
+      result: {
+        elapsedMs: 120_000,
+        mistakeCount: 0,
+        undoCount: 0,
+        restartCount: 0,
+      },
+    }),
+    window.localStorage,
+  );
+}
+
+function saveCompleteSyncState() {
+  saveRecordSyncState(
+    {
+      ownerUserId: "user-1",
+      epoch: "1",
+      cursor: { records: 0, attempts: 0 },
+      isCaughtUp: true,
+      fullySentAt: 0,
+      fullSendProgress: null,
+    },
+    window.localStorage,
+  );
 }
 
 const nanpureGame = withLeadingPoolProblems(nanpureCatalogEntry);
@@ -298,6 +342,57 @@ describe("useGameHome", () => {
     });
   });
 
+  describe("前回の状態の無い図鑑を見ている間に、ほかの端末の記録を取り込む場合", () => {
+    const importedProblem = selectFirstPoolProblem("1");
+    const importedProblemId = createProblemId(importedProblem.identity);
+
+    afterEach(() => {
+      syncStatus.reset();
+    });
+
+    describe("ほかの端末の履歴が揃っていない間に開いた場合", () => {
+      beforeEach(() => {
+        waitForPlayHistory();
+        renderAt("/puzzles/nanpure");
+      });
+
+      test("後で届いた履歴を変化にしないよう、取り込んだ分を描くまで見た状態を残さないこと", async () => {
+        await act(async () => {
+          saveImportedRecord(importedProblem.identity);
+          saveCompleteSyncState();
+          announcePlayHistoryImport();
+          notifyRecordSyncStatusChanged();
+        });
+        const beforePublish = readZukanLastViewed("nanpure");
+        await act(() => publishImportedPlayHistory(window.localStorage));
+        const afterPublish = readZukanLastViewed("nanpure");
+
+        expect(beforePublish).toBeNull();
+        expect(Object.keys(afterPublish?.["1"] ?? {})).toEqual([
+          importedProblemId,
+        ]);
+      });
+    });
+
+    describe("ほかの端末の履歴が揃ってから開いた場合", () => {
+      beforeEach(() => {
+        saveCompleteSyncState();
+        renderAt("/puzzles/nanpure");
+      });
+
+      test("取り込んだ分を次に開いたときの変化として示せるよう、開いたときの状態を残すこと", async () => {
+        await act(async () => {
+          saveImportedRecord(importedProblem.identity);
+          announcePlayHistoryImport();
+          await publishImportedPlayHistory(window.localStorage);
+        });
+        const stored = readZukanLastViewed("nanpure");
+
+        expect(stored?.["1"]).toEqual({});
+      });
+    });
+  });
+
   describe("前回図鑑を見たときの状態を保存している場合", () => {
     const solvedProblem = selectFirstPoolProblem("2");
     const solvedProblemId = createProblemId(solvedProblem.identity);
@@ -367,6 +462,45 @@ describe("useGameHome", () => {
 
         expect(stored?.["4"]).toEqual({ [abandonedProblemId]: "attempted" });
         expect(stored?.["2"]).toEqual({});
+      });
+    });
+
+    describe("見ている間に、ほかの端末のより新しい記録を取り込む場合", () => {
+      const importedProblem = selectFirstPoolProblem("1");
+
+      beforeEach(async () => {
+        renderAt("/puzzles/nanpure");
+        await finishReveal();
+      });
+
+      async function importRecord() {
+        await act(async () => {
+          saveImportedRecord(importedProblem.identity);
+          announcePlayHistoryImport();
+          await publishImportedPlayHistory(window.localStorage);
+        });
+        await finishReveal();
+      }
+
+      test("開いているレベルを変えずに、取り込んだ問題を解いたものとして数えること", async () => {
+        const openedLevel = screen.getByRole("tab", {
+          selected: true,
+        }).textContent;
+        await importRecord();
+        const selected = screen.getByRole("tab", { selected: true });
+        const level1 = screen.getByRole("tab", { name: /^レベル 1、/ });
+
+        expect(selected.textContent).toBe(openedLevel);
+        expect(level1.textContent).toMatch(/1\/3/);
+      });
+
+      test("変化としては示さず、次に開いたときに示せるよう前回の状態を残すこと", async () => {
+        await importRecord();
+        const levels = listLevelsWithUnseenChanges();
+        const stored = readZukanLastViewed("nanpure");
+
+        expect(levels).toEqual(["レベル 2"]);
+        expect(stored?.["1"]).toEqual({});
       });
     });
 

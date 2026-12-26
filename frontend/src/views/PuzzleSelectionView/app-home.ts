@@ -10,11 +10,12 @@ import {
   type GameCatalogEntry,
   toZukanGameSource,
 } from "@/app/game-integration/game-catalog-entry";
+import { usePlayHistoryImport } from "@/features/records/hooks/use-play-history-import";
+import { usePlayRecords } from "@/features/records/hooks/use-play-records";
 import type { PlayAttempt } from "@/features/records/play-attempt";
 import type { PlayRecord } from "@/features/records/play-record";
 import {
   readPlayAttemptsSnapshot,
-  readPlayRecords,
   subscribePlayAttempts,
 } from "@/features/records/read-play-history";
 import type { ZukanContinuation } from "@/features/zukan/zukan-collection";
@@ -92,7 +93,7 @@ export function useAppHome(
   games: readonly GameCatalogEntry[],
   { opensCovered, originGameId, fallbackGameId }: AppHomeOptions,
 ): AppHome {
-  const [records] = useState(() => readPlayRecords());
+  const { records } = usePlayRecords();
   const attempts = useSyncExternalStore(
     subscribePlayAttempts,
     readPlayAttemptsSnapshot,
@@ -132,6 +133,20 @@ export function useAppHome(
     fallbackGameId,
   });
   const selectedGame = games[selectedGameIndex];
+
+  // 覆われている間に取り込まれた履歴が、覆いが外れた後に描かれることもある。
+  const [wasImportedCovered, setWasImportedCovered] = useState(false);
+  if (wasImportedCovered && !opensCovered && selectedGame && continuations) {
+    setWasImportedCovered(false);
+    setChosenGameId(selectedGame.id);
+  }
+  usePlayHistoryImport(() => {
+    if (opensCovered) {
+      setWasImportedCovered(true);
+    } else if (selectedGame) {
+      setChosenGameId(selectedGame.id);
+    }
+  });
 
   return {
     selectedGameIndex,

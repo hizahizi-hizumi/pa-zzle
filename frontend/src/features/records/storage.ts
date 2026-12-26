@@ -1,7 +1,9 @@
 import { isPlayRecord, type PlayRecord } from "@/features/records/play-record";
+import { markUnsent } from "@/features/records/sync/unsent-marks";
 import {
   getDefaultStorage,
   listStoredItems,
+  listStoredKeys,
   type BrowserStorage as PlayRecordStorage,
   parseStoredJson,
 } from "@/lib/browser-storage";
@@ -56,6 +58,7 @@ export function appendPlayRecord(
       return "duplicate";
     }
     storage.setItem(key, JSON.stringify(record));
+    markUnsent("record", record.id, storage);
     return "saved";
   } catch {
     return "failed";
@@ -68,5 +71,64 @@ export function findPlayRecord(
 ): PlayRecord | null {
   return (
     readPlayRecords(storage).find((record) => record.id === recordId) ?? null
+  );
+}
+
+export function listPlayRecordIds(storage: PlayRecordStorage): string[] {
+  return [
+    ...new Set([
+      ...readListedPlayRecords(storage).map(({ id }) => id),
+      ...listStoredKeys(storage, PLAY_RECORD_KEY_PREFIX).map((key) =>
+        key.slice(PLAY_RECORD_KEY_PREFIX.length),
+      ),
+    ]),
+  ];
+}
+
+export function readPlayRecordsById(
+  ids: readonly string[],
+  storage: PlayRecordStorage,
+): ReadonlyMap<string, PlayRecord> {
+  const found = new Map<string, PlayRecord>();
+  for (const id of ids) {
+    const stored = storage.getItem(`${PLAY_RECORD_KEY_PREFIX}${id}`);
+    const record = stored === null ? null : parseStoredJson(stored);
+    if (isPlayRecord(record)) {
+      found.set(id, record);
+    }
+  }
+  if (found.size < ids.length) {
+    const missing = new Set(ids.filter((id) => !found.has(id)));
+    for (const record of readListedPlayRecords(storage)) {
+      if (missing.has(record.id)) {
+        found.set(record.id, record);
+      }
+    }
+  }
+  return found;
+}
+
+export function selectMissingPlayRecords(
+  candidates: readonly PlayRecord[],
+  storage: PlayRecordStorage,
+): PlayRecord[] {
+  const separate = candidates.filter(
+    ({ id }) => storage.getItem(`${PLAY_RECORD_KEY_PREFIX}${id}`) === null,
+  );
+  if (separate.length === 0) {
+    return [];
+  }
+  const listedIds = new Set(readListedPlayRecords(storage).map(({ id }) => id));
+  return separate.filter(({ id }) => !listedIds.has(id));
+}
+
+/** 保存できなければ例外を投げる。`selectMissingPlayRecords` で選んだ記録を渡す。 */
+export function importPlayRecord(
+  record: PlayRecord,
+  storage: PlayRecordStorage,
+): void {
+  storage.setItem(
+    `${PLAY_RECORD_KEY_PREFIX}${record.id}`,
+    JSON.stringify(record),
   );
 }

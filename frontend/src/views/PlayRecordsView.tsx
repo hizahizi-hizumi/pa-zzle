@@ -19,10 +19,10 @@ import {
 } from "@/app/game-integration/play-timeline";
 import { HomeBackLink } from "@/components/HomeBackLink";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { usePlayRecords } from "@/features/records/hooks/use-play-records";
 import type { PlayTimelineEntry } from "@/features/records/play-timeline";
 import {
   readPlayAttemptsSnapshot,
-  readPlayRecords,
   subscribePlayAttempts,
 } from "@/features/records/read-play-history";
 import { Link, useNavigate } from "@/router";
@@ -37,7 +37,7 @@ import {
 } from "@/views/play-records-location-state";
 
 export function PlayRecordsView() {
-  const [records] = useState(() => readPlayRecords());
+  const { records } = usePlayRecords();
   const [now] = useState(() => Date.now());
   // 直前のプレイ画面の離脱は、この画面を描画したあとに保存されるので、保存へ追従する。
   const attempts = useSyncExternalStore(
