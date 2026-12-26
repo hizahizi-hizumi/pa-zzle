@@ -14,12 +14,15 @@ import type { WaterSortOperation } from "@/games/water-sort/play/use-water-sort-
 import { applyWaterSortMove } from "@/games/water-sort/puzzle/rules";
 import type { WaterSortState } from "@/games/water-sort/puzzle/state";
 import { getPourTiming } from "@/games/water-sort/ui/board/pour/pour-timing";
-import { WATER_SORT_BOTTLE_ASPECT_RATIO } from "@/games/water-sort/ui/board/WaterSortBoard";
+import { STANDARD_TUBE_ASPECT_RATIO } from "@/games/water-sort/ui/board/test-tube/test-tube-geometry";
 import { BottleSizeScope } from "@/games/water-sort/ui/WaterSortHowToPlayDialog/BottleSizeScope";
 import { getBottleRowWidthRatio } from "@/games/water-sort/ui/WaterSortHowToPlayDialog/bottle-size";
 import { FIGURE_GROUND_SIDE_OVERHANG_RATIO } from "@/games/water-sort/ui/WaterSortHowToPlayDialog/FigureGround";
 import { goalFigure } from "@/games/water-sort/ui/WaterSortHowToPlayDialog/figure-boards";
-import { HowToPlayBoard } from "@/games/water-sort/ui/WaterSortHowToPlayDialog/HowToPlayBoard";
+import {
+  HOW_TO_PLAY_POUR_ROOM_RATIO,
+  HowToPlayBoard,
+} from "@/games/water-sort/ui/WaterSortHowToPlayDialog/HowToPlayBoard";
 import { onHowToPlayScroll } from "@/games/water-sort/ui/WaterSortHowToPlayDialog/how-to-play-scroll";
 import { prefersReducedMotion } from "@/lib/motion";
 
@@ -81,7 +84,7 @@ function getPourOperation(
 const goalGroundOverhang = `calc(var(--water-sort-figure-bottle) * ${FIGURE_GROUND_SIDE_OVERHANG_RATIO})`;
 
 const goalSizeStyle = {
-  "--water-sort-figure-bottle": `min(calc(100cqw / (${getBottleRowWidthRatio(goalFigure.start.length)} + ${FIGURE_GROUND_SIDE_OVERHANG_RATIO * 2})), calc((100cqh - ${HOW_TO_PLAY_GOAL_REPLAY_ROW_HEIGHT_PX}px - var(--how-to-play-goal-below, 0px)) / ${2 + 1 / WATER_SORT_BOTTLE_ASPECT_RATIO}), var(--water-sort-example-bottle))`,
+  "--water-sort-figure-bottle": `min(calc(100cqw / (${getBottleRowWidthRatio(goalFigure.start.length)} + ${FIGURE_GROUND_SIDE_OVERHANG_RATIO * 2})), calc((100cqh - ${HOW_TO_PLAY_GOAL_REPLAY_ROW_HEIGHT_PX}px - var(--how-to-play-goal-below, 0px)) / ${HOW_TO_PLAY_POUR_ROOM_RATIO + 1 / STANDARD_TUBE_ASPECT_RATIO}), var(--water-sort-example-bottle))`,
 } as CSSProperties;
 
 export function GoalPlayback() {

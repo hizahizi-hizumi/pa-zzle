@@ -5,7 +5,6 @@ export type PourTiming = {
   landEndMs: number;
   stopperStartMs: number;
   stopperSeatedMs: number;
-  clampReleaseMs: number;
   durationMs: number;
 };
 
@@ -17,7 +16,6 @@ export const POUR_FALL_MS = 70;
 const RETURN_MS = 320;
 const STOPPER_LEAD_MS = 30;
 const STOPPER_INSERT_MS = 140;
-const CLAMP_RELEASE_LEAD_MS = 60;
 
 export function getPourTiming(slotCount: number): PourTiming {
   const touchMs = TRAVEL_MS;
@@ -31,7 +29,6 @@ export function getPourTiming(slotCount: number): PourTiming {
     landEndMs,
     stopperStartMs,
     stopperSeatedMs: stopperStartMs + STOPPER_INSERT_MS,
-    clampReleaseMs: flowEndMs + RETURN_MS - CLAMP_RELEASE_LEAD_MS,
     durationMs: flowEndMs + RETURN_MS,
   };
 }

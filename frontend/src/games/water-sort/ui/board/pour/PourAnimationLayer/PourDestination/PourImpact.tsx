@@ -4,6 +4,7 @@ import type { PourClocks } from "@/games/water-sort/ui/board/pour/PourAnimationL
 import {
   getLiquidBox,
   getStreamX,
+  getSurfaceHeight,
 } from "@/games/water-sort/ui/board/pour/PourAnimationLayer/PourDestination/stream-geometry";
 import type { PourAnimation } from "@/games/water-sort/ui/board/pour/pour-animation";
 import {
@@ -58,7 +59,7 @@ export function PourImpact({ animation, animations, clocks }: PourImpactProps) {
     }
     const elapsedMs = clocks.getElapsedMs(animation.id);
     const sinceLanding = elapsedMs - timing.landStartMs;
-    const surfaceBottom = fill.surfaceSlots * box.slotHeight;
+    const surfaceBottom = getSurfaceHeight(box, fill.surfaceSlots);
     const landingProgress =
       (elapsedMs - POUR_FALL_MS - timing.touchMs) /
       (timing.flowEndMs - timing.touchMs);
@@ -141,7 +142,7 @@ export function PourImpact({ animation, animations, clocks }: PourImpactProps) {
           ref={mergeGlowRef}
           className="absolute inset-x-0 translate-y-1/2 bg-white/35 opacity-0"
           style={{
-            bottom: `${destination.before.length * 25}%`,
+            bottom: `${getSurfaceHeight(box, destination.before.length)}px`,
             height: `${box.slotHeight * 0.6}px`,
           }}
         />

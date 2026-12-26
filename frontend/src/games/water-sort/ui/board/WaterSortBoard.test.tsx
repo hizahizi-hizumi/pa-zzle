@@ -447,14 +447,14 @@ describe("WaterSortBoard", () => {
       );
     });
 
-    test("押した試験管だけを、試験管立ての中で底を支点に揺らすこと", () => {
+    test("押した試験管だけを、横木に掛かる口を支点に揺らすこと", () => {
       const rejected = getBottle("試験管 2: 空");
       const other = getBottle("試験管 1: 赤、青");
 
       expect(calls).toHaveLength(1);
       expect(isInside(calls[0]?.target as Element, rejected)).toBe(true);
       expect(isInside(calls[0]?.target as Element, other)).toBe(false);
-      expect(calls[0]?.keyframes[0]?.transformOrigin).toBe("50% 100%");
+      expect(calls[0]?.keyframes[0]?.transformOrigin).toBe("50% 3%");
       expect(calls[0]?.options?.duration).toBe(
         WATER_SORT_REJECTION_DURATION_MS,
       );
@@ -484,7 +484,7 @@ describe("WaterSortBoard", () => {
       const withdraw = calls.find((call) => isInside(call.target, held));
 
       expect(calls).toHaveLength(2);
-      expect(rattle?.keyframes[0]?.transformOrigin).toBe("50% 100%");
+      expect(rattle?.keyframes[0]?.transformOrigin).toBe("50% 3%");
       expect(withdraw?.keyframes.map((keyframe) => keyframe.transform)).toEqual(
         [
           "translateX(0) rotate(0deg)",
@@ -541,44 +541,13 @@ describe("WaterSortBoard", () => {
       );
     });
 
-    test("持っている試験管にだけ試験管ばさみを描くこと", () => {
-      const clampedBottles = screen
+    test("押した試験管だけを、持っている姿で描くこと", () => {
+      const heldBottles = screen
         .getAllByRole("button", { name: /^試験管/ })
-        .filter((bottle) => bottle.querySelector("[data-test-tube-clamp]"))
+        .filter((bottle) => bottle.querySelector("[data-held]"))
         .map((bottle) => bottle.getAttribute("aria-label"));
 
-      expect(clampedBottles).toEqual(["試験管 1: 赤、青"]);
-    });
-  });
-
-  describe("持っている試験管にチュートリアルの合図を重ねる場合", () => {
-    beforeEach(() => {
-      render(
-        <WaterSortBoard
-          interactionDisabled={false}
-          state={[[0, 1], [1], []]}
-          sourceBottleIndex={0}
-          operation={null}
-          onSelectBottle={vi.fn()}
-          cues={[
-            { bottleIndex: 0, kind: "hint", id: 0 },
-            { bottleIndex: 1, kind: "hint", id: 0 },
-          ]}
-        />,
-      );
-    });
-
-    test("持っている試験管の合図だけを、試験管と一緒に傾けること", () => {
-      const tiltedCues = screen
-        .getAllByRole("button", { name: /^試験管/ })
-        .filter(
-          (bottle) =>
-            bottle.querySelector("[data-bottle-cue]")?.closest("[data-held]") !=
-            null,
-        )
-        .map((bottle) => bottle.getAttribute("aria-label"));
-
-      expect(tiltedCues).toEqual(["試験管 1: 赤、青"]);
+      expect(heldBottles).toEqual(["試験管 1: 赤、青"]);
     });
   });
 

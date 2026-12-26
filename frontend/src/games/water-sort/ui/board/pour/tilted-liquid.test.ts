@@ -3,31 +3,21 @@ import {
   getLipReachingTiltDeg,
   getTiltedLiquid,
   getTiltedLiquidRuns,
-  type TubePoint,
-  type TubeSegment,
 } from "@/games/water-sort/ui/board/pour/tilted-liquid";
 import {
-  _private as geometryPrivate,
-  TUBE_INNER,
-  TUBE_MOUTH_RATIO,
-  TUBE_SLOT_HEIGHT,
+  getSurfaceY,
+  getTubeGeometry,
+  TUBE_MOUTH_Y,
+  type TubePoint,
 } from "@/games/water-sort/ui/board/test-tube/test-tube-geometry";
 
 const { getVolume, areaOf } = _private;
-const { getSurfaceRatio } = geometryPrivate;
+const geometry = getTubeGeometry();
 
-function getDown(tiltDeg: number): TubePoint {
+/** 傾けた試験管を画面で見たときの、下向きの深さ。 */
+function listDepths(points: readonly TubePoint[], tiltDeg: number): number[] {
   const radian = (tiltDeg * Math.PI) / 180;
-  return [Math.sin(radian), Math.cos(radian)];
-}
-
-function getVerticalComponent(
-  [[x1, y1], [x2, y2]]: TubeSegment,
-  tiltDeg: number,
-) {
-  const [downX, downY] = getDown(tiltDeg);
-  const length = Math.hypot(x2 - x1, y2 - y1);
-  return ((x2 - x1) * downX + (y2 - y1) * downY) / length;
+  return points.map(([x, y]) => x * Math.sin(radian) + y * Math.cos(radian));
 }
 
 describe("getTiltedLiquidRuns", () => {
@@ -49,60 +39,70 @@ describe("getTiltedLiquid", () => {
 
   describe("立てた試験管の場合", () => {
     test("液面を、立てた試験管の液面と同じ高さにすること", () => {
-      const liquid = getTiltedLiquid(runs, 4, 0);
+      const liquid = getTiltedLiquid(geometry, runs, 4, 0);
 
-      expect(liquid.surface?.[0][1]).toBeCloseTo(getSurfaceRatio(4) * 100);
+      expect(Math.min(...listDepths(liquid[2]?.points ?? [], 0))).toBeCloseTo(
+        getSurfaceY(geometry, 4),
+      );
     });
   });
 
   const tilts = [30, 60, 85, -60] as const;
 
   describe.each(tilts)("%i度傾けた場合", (tiltDeg) => {
-    test("液面と層の境目を水平に保つこと", () => {
-      const liquid = getTiltedLiquid(runs, 4, tiltDeg);
-      const lines = [liquid.surface, ...liquid.boundaries].filter(
-        (line): line is TubeSegment => line !== null,
+    test("層の境目を水平に保ち、上の層の底と下の層の液面を同じ深さにすること", () => {
+      const depths = getTiltedLiquid(geometry, runs, 4, tiltDeg).map((layer) =>
+        listDepths(layer.points, tiltDeg),
       );
 
-      expect(lines).toHaveLength(3);
-      for (const line of lines) {
-        expect(getVerticalComponent(line, tiltDeg)).toBeCloseTo(0, 6);
-      }
+      expect(depths).toHaveLength(3);
+      depths.slice(1).forEach((upper, index) => {
+        expect(Math.max(...upper)).toBeCloseTo(
+          Math.min(...(depths[index] ?? [])),
+          6,
+        );
+      });
     });
 
     test("傾けても、層ごとの液の量を変えないこと", () => {
-      const liquid = getTiltedLiquid(runs, 3.5, tiltDeg);
-      const areas = liquid.layers.map((layer) => areaOf(layer.points));
+      const liquid = getTiltedLiquid(geometry, runs, 3.5, tiltDeg);
+      const areas = liquid.map((layer) => areaOf(layer.points));
 
-      expect(areas[0]).toBeCloseTo(getVolume(1), 1);
-      expect(areas[1]).toBeCloseTo(getVolume(3) - getVolume(1), 1);
-      expect(areas[2]).toBeCloseTo(getVolume(3.5) - getVolume(3), 1);
+      expect(areas[0]).toBeCloseTo(getVolume(geometry, 1), 1);
+      expect(areas[1]).toBeCloseTo(
+        getVolume(geometry, 3) - getVolume(geometry, 1),
+        1,
+      );
+      expect(areas[2]).toBeCloseTo(
+        getVolume(geometry, 3.5) - getVolume(geometry, 3),
+        1,
+      );
     });
   });
 
   describe.each([1, 2, 3])("%i段を残して注いでいる場合", (slots) => {
     const pouringRuns = getTiltedLiquidRuns([1, 2, 3, 4].slice(0, slots));
-    const tiltDeg = getLipReachingTiltDeg(slots) + 4;
+    const tiltDeg = getLipReachingTiltDeg(geometry, slots) + 4;
 
     test("傾けた液の量の合計を、残っている段の数の液の量にすること", () => {
-      const liquid = getTiltedLiquid(pouringRuns, slots, tiltDeg);
-      const total = liquid.layers.reduce(
+      const liquid = getTiltedLiquid(geometry, pouringRuns, slots, tiltDeg);
+      const total = liquid.reduce(
         (sum, layer) => sum + areaOf(layer.points),
         0,
       );
 
-      expect(total).toBeCloseTo(getVolume(slots), 1);
+      expect(total).toBeCloseTo(getVolume(geometry, slots), 1);
     });
 
     test("段ごとの色を、下から順に1段ずつの量で残すこと", () => {
-      const liquid = getTiltedLiquid(pouringRuns, slots, tiltDeg);
+      const liquid = getTiltedLiquid(geometry, pouringRuns, slots, tiltDeg);
 
-      expect(liquid.layers.map((layer) => layer.colorIndex)).toEqual(
+      expect(liquid.map((layer) => layer.colorIndex)).toEqual(
         [1, 2, 3].slice(0, slots),
       );
-      liquid.layers.forEach((layer, index) => {
+      liquid.forEach((layer, index) => {
         expect(areaOf(layer.points)).toBeCloseTo(
-          getVolume(index + 1) - getVolume(index),
+          getVolume(geometry, index + 1) - getVolume(geometry, index),
           1,
         );
       });
@@ -110,20 +110,24 @@ describe("getTiltedLiquid", () => {
   });
 
   describe("液面の層の残りが、口から流れ出ている液の厚みより薄い場合", () => {
-    const tiltDeg = getLipReachingTiltDeg(3.02);
+    const tiltDeg = getLipReachingTiltDeg(geometry, 3.02);
     const outflowDepth = 1.5;
-    const [downX, downY] = getDown(tiltDeg);
 
     test("液面から流れ出ている液の厚みまでを液面の層で描き、その下の層をそこから始めること", () => {
-      const liquid = getTiltedLiquid(runs, 3.02, tiltDeg, outflowDepth);
-      const surfacePoint = liquid.surface?.[0] ?? [0, 0];
-      const surfaceDepth = surfacePoint[0] * downX + surfacePoint[1] * downY;
-      const belowDepths = (liquid.layers[1]?.points ?? []).map(
-        ([x, y]) => x * downX + y * downY,
+      const liquid = getTiltedLiquid(
+        geometry,
+        runs,
+        3.02,
+        tiltDeg,
+        outflowDepth,
       );
+      const surfaceDepth = Math.min(
+        ...listDepths(liquid[2]?.points ?? [], tiltDeg),
+      );
+      const belowDepths = listDepths(liquid[1]?.points ?? [], tiltDeg);
 
-      expect(liquid.layers[2]?.colorIndex).toBe(5);
-      expect(liquid.layers[2]?.points.length).toBeGreaterThan(0);
+      expect(liquid[2]?.colorIndex).toBe(5);
+      expect(liquid[2]?.points.length).toBeGreaterThan(0);
       expect(Math.min(...belowDepths)).toBeCloseTo(
         surfaceDepth + outflowDepth,
         6,
@@ -131,45 +135,68 @@ describe("getTiltedLiquid", () => {
     });
   });
 
+  describe("下の層を上の層の裏へ重ねる場合", () => {
+    const tiltDeg = 60;
+    const layerOverlap = 1;
+
+    test.each([
+      ["重ねる深さより厚い上の層には、その深さまで重ねること", 3.5, 1],
+      ["重ねる深さより薄い上の層には、液面まで重ねること", 3.01, null],
+    ] as const)("%s", (_, amount, expectedOverlap) => {
+      const depths = getTiltedLiquid(
+        geometry,
+        runs,
+        amount,
+        tiltDeg,
+        0,
+        layerOverlap,
+      ).map((layer) => listDepths(layer.points, tiltDeg));
+      const below = Math.min(...(depths[1] ?? []));
+      const surface = Math.min(...(depths[2] ?? []));
+      const boundary = Math.max(...(depths[2] ?? []));
+
+      expect(below).toBeCloseTo(
+        expectedOverlap === null ? surface : boundary - expectedOverlap,
+        6,
+      );
+    });
+  });
+
   describe("注ぎ出して上の層が無くなった場合", () => {
     test("無くなった層は形を持たず、残りの層の上を液面にすること", () => {
-      const liquid = getTiltedLiquid(runs, 3, 70);
+      const liquid = getTiltedLiquid(geometry, runs, 3, 70);
 
-      expect(liquid.layers.map((layer) => layer.points.length > 0)).toEqual([
+      expect(liquid.map((layer) => layer.points.length > 0)).toEqual([
         true,
         true,
         false,
       ]);
-      expect(liquid.boundaries).toHaveLength(1);
     });
   });
 });
 
 describe("getVolume", () => {
-  const slotArea = (TUBE_INNER.right - TUBE_INNER.left) * TUBE_SLOT_HEIGHT;
+  const secondSlotVolume = getVolume(geometry, 2) - getVolume(geometry, 1);
 
-  test("2段目から上は、1段ごとに立てた液の箱の1段分の量を足すこと", () => {
-    for (const slots of [2, 3, 4]) {
-      expect(getVolume(slots) - getVolume(slots - 1)).toBeCloseTo(slotArea, 6);
-    }
-  });
+  test.each([1, 3, 4])(
+    "底の丸いいちばん下の段も含めて、どの段も同じ量にすること: 下から%d段目",
+    (slots) => {
+      const volume =
+        getVolume(geometry, slots) - getVolume(geometry, slots - 1);
 
-  test("いちばん下の段は、底の丸みの外の分だけ1段分より少ないこと", () => {
-    const radiusX = (TUBE_INNER.right - TUBE_INNER.left) / 2;
-    const cornerArea =
-      2 * radiusX * TUBE_INNER.bottomDepth -
-      (Math.PI * radiusX * TUBE_INNER.bottomDepth) / 2;
-
-    // 底の丸みは折れ線で囲むので、楕円の面積とは 0.5% までの差を許す。
-    expect(getVolume(1) / (slotArea - cornerArea)).toBeCloseTo(1, 2);
-  });
+      // 底の丸みは折れ線で囲むので、0.5% までの差を許す。
+      expect(volume / secondSlotVolume).toBeCloseTo(1, 2);
+    },
+  );
 });
 
 describe("getLipReachingTiltDeg", () => {
   const amounts = [4, 3, 2, 1, 0.25] as const;
 
   test("満ちているほど浅く、残りが少ないほど深く傾けること", () => {
-    const tilts = amounts.map(getLipReachingTiltDeg);
+    const tilts = amounts.map((amount) =>
+      getLipReachingTiltDeg(geometry, amount),
+    );
 
     for (let index = 1; index < tilts.length; index += 1) {
       expect(tilts[index]).toBeGreaterThan(tilts[index - 1] ?? 0);
@@ -177,21 +204,24 @@ describe("getLipReachingTiltDeg", () => {
   });
 
   test("液が無ければ、試験管を水平にすること", () => {
-    const tilt = getLipReachingTiltDeg(0);
+    const tilt = getLipReachingTiltDeg(geometry, 0);
 
     expect(tilt).toBeCloseTo(90);
   });
 
   describe("残りの液がちょうど口に届く角度の場合", () => {
-    const tiltDeg = getLipReachingTiltDeg(2.5);
+    const tiltDeg = getLipReachingTiltDeg(geometry, 2.5);
     const sameReagentRuns = getTiltedLiquidRuns([0, 0, 0]);
 
     test("液面が口の縁を通ること", () => {
-      const liquid = getTiltedLiquid(sameReagentRuns, 2.5, tiltDeg);
-      const surfaceEnd = liquid.surface?.[1];
+      const liquid = getTiltedLiquid(geometry, sameReagentRuns, 2.5, tiltDeg);
+      const lipDepth = Math.min(
+        ...listDepths([[geometry.inner.right, TUBE_MOUTH_Y]], tiltDeg),
+      );
 
-      expect(surfaceEnd?.[0]).toBeCloseTo(TUBE_INNER.right, 1);
-      expect(surfaceEnd?.[1]).toBeCloseTo(TUBE_MOUTH_RATIO * 100, 1);
+      expect(
+        Math.min(...listDepths(liquid[0]?.points ?? [], tiltDeg)),
+      ).toBeCloseTo(lipDepth, 1);
     });
   });
 });

@@ -1,17 +1,14 @@
-import { HELD_TUBE_TILT_ORIGIN } from "@/games/water-sort/ui/board/held-tube";
 import {
   getPouredRatio,
   type PourTiming,
 } from "@/games/water-sort/ui/board/pour/pour-timing";
 import { getLipReachingTiltDeg } from "@/games/water-sort/ui/board/pour/tilted-liquid";
-import type { ClampSide } from "@/games/water-sort/ui/board/test-tube/clamp-side";
 import {
-  CLAMP_HANDLE_TIP_POINTS,
-  TUBE_INNER,
-  TUBE_OUTLINE_POINTS,
-  TUBE_RIM,
-  TUBE_SLOT_HEIGHT,
-  TUBE_VIEW_WIDTH,
+  getTubeGeometryOf,
+  getTubeOutlinePoints,
+  TUBE_FULL_SURFACE_Y,
+  TUBE_HEIGHT,
+  TUBE_RIM_HEIGHT,
 } from "@/games/water-sort/ui/board/test-tube/test-tube-geometry";
 
 export type BottleRect = {
@@ -42,7 +39,6 @@ export type PourPath = {
   lip: ScreenPoint;
   source: BottleRect;
   liftY: number;
-  heldTiltDeg: number;
   hoverPx: number;
   sideRetreatPx: number;
   sourceSlotsBefore: number;
@@ -57,25 +53,25 @@ export type SourcePose = {
   amount: number;
 };
 
-/** 右へ傾ける場合の座標。逆向きでは鏡映する。 */
-const RIM_LIP = { x: TUBE_RIM.right - 0.6, y: TUBE_RIM.bottom } as const;
+/** 口の縁の、注ぎ先に当てる角の丸み。 */
+const RIM_LIP_INSET = 1;
 const LIP_INSET_RATIO = 0.1;
 const LIP_DROP_RATIO = 0.03;
-const EMPTYING_OVER_TILT_DEG = 4;
-const EMPTYING_EXTRA_TILT_DEG = 8;
+/** 口の縁を注ぎ先の口の奥へずらす最大。奥の縁までは寄せず、流れを口の中に落とす。 */
+const MAX_LIP_SHIFT_RATIO = 0.3;
+/** 持って行く途中と戻す途中にわずかに大きくはみ出す分。 */
+const LIP_SHIFT_MARGIN_PX = 1;
+/** 幅 345 の盤面で、傾けた試験管を見出しにかけずに注ぐのに要る、試験管の口より上の空き。 */
+export const POUR_HEADROOM = 26;
+const EMPTYING_OVER_TILT_DEG = 2;
+const EMPTYING_EXTRA_TILT_DEG = 3;
 const HOVER_RATIO = 0.14;
 const FLOW_CUT_TILT_DEG = 10;
 const FLOW_CUT_MS = 60;
-/** 注ぎ先は満杯でないので最上段が空いている。口の縁はその半ばまでに収める。 */
-const MAX_EXTRA_DROP_RATIO =
-  (TUBE_INNER.slotTop + TUBE_SLOT_HEIGHT / 2) / 100 - LIP_DROP_RATIO;
 const RETREAT_RATIO = 0.1;
 const SIDE_RETREAT_RATIO = 0.7;
 const BOUNDS_SAMPLE_COUNT = 48;
 const OVERFLOW_TOLERANCE_PX = 0.5;
-
-/** はみ出しを確かめ始める時点までに、ばさみの柄を振り終える。 */
-const CLAMP_SWING_END_RATIO = 0.5;
 
 function clamp01(value: number): number {
   return Math.min(1, Math.max(0, value));
@@ -102,28 +98,18 @@ function rotate(x: number, y: number, tiltDeg: number): ScreenPoint {
   return { x: x * cos - y * sin, y: x * sin + y * cos };
 }
 
-/**
- * 盤面で持った試験管は試験管ばさみの所を中心に `heldTiltDeg` 度傾けているので、上の端の中央を中心に同じだけ傾けたうえで、
- * その姿に重ねる移動量。
- */
-function getHeldTiltShift(path: PourPath): ScreenPoint {
-  const center = {
-    x: (HELD_TUBE_TILT_ORIGIN.x - 0.5) * path.source.width,
-    y: HELD_TUBE_TILT_ORIGIN.y * path.source.height,
-  };
-  const rotated = rotate(center.x, center.y, path.heldTiltDeg);
-  return { x: center.x - rotated.x, y: center.y - rotated.y };
-}
-
 function toPivotOffset(source: BottleRect, x: number, y: number): ScreenPoint {
-  const unit = source.width / TUBE_VIEW_WIDTH;
+  const unit = source.width / getTubeGeometryOf(source).width;
   return { x: x * unit - source.width / 2, y: y * unit };
 }
 
-function getRimLip(direction: PourDirection) {
+function getRimLip(source: BottleRect, direction: PourDirection) {
   return {
-    x: direction > 0 ? RIM_LIP.x : TUBE_VIEW_WIDTH - RIM_LIP.x,
-    y: RIM_LIP.y,
+    x:
+      direction > 0
+        ? getTubeGeometryOf(source).width - RIM_LIP_INSET
+        : RIM_LIP_INSET,
+    y: TUBE_RIM_HEIGHT,
   };
 }
 
@@ -131,7 +117,7 @@ function getTouchingTranslate(
   path: Pick<PourPath, "direction" | "lip" | "source">,
   tiltDeg: number,
 ): ScreenPoint {
-  const rimLip = getRimLip(path.direction);
+  const rimLip = getRimLip(path.source, path.direction);
   const offset = toPivotOffset(path.source, rimLip.x, rimLip.y);
   const rotated = rotate(offset.x, offset.y, tiltDeg);
   return {
@@ -147,7 +133,10 @@ function getPouringTilt(path: PourPath, elapsedMs: number) {
   const amount =
     sourceSlotsBefore -
     (sourceSlotsBefore - sourceSlotsAfter) * getPouredRatio(timing, elapsedMs);
-  const lipReachingTiltDeg = getLipReachingTiltDeg(amount);
+  const lipReachingTiltDeg = getLipReachingTiltDeg(
+    getTubeGeometryOf(path.source),
+    amount,
+  );
   // 残す液がある注ぎで口の縁に届く角度より深く傾けると、残っている液が口の縁より上に溜まり、
   // 注ぎ出している層ではなくその下の残す層が口に来て、流れと口元の色が食い違う。
   if (sourceSlotsAfter > 0) {
@@ -160,24 +149,6 @@ function getPouringTilt(path: PourPath, elapsedMs: number) {
   return { tiltDeg: direction * (lipReachingTiltDeg + overTilt), amount };
 }
 
-/** 傾けたときにばさみの柄が上を向くようにする。 */
-export function getPouringClampSide(direction: PourDirection): ClampSide {
-  return direction > 0 ? "left" : "right";
-}
-
-/** 柄を試験管の後ろへ回す動きを横方向の倍率で表す。 */
-export function getClampSwingScale(
-  path: Pick<PourPath, "direction" | "timing">,
-  heldSide: ClampSide,
-  elapsedMs: number,
-): number {
-  if (heldSide === getPouringClampSide(path.direction)) {
-    return 1;
-  }
-  const progress = elapsedMs / (path.timing.touchMs * CLAMP_SWING_END_RATIO);
-  return -1 + 2 * easeInOutCubic(progress);
-}
-
 export function getSourcePose(path: PourPath, elapsedMs: number): SourcePose {
   const { timing, sourceSlotsBefore, sourceSlotsAfter, liftY } = path;
 
@@ -186,18 +157,13 @@ export function getSourcePose(path: PourPath, elapsedMs: number): SourcePose {
     const eased = easeInOutCubic(progress);
     const arrivalTilt = getPouringTilt(path, timing.touchMs).tiltDeg;
     const arrival = getTouchingTranslate(path, arrivalTilt);
-    const shift = getHeldTiltShift(path);
-    const start = { x: shift.x, y: liftY + shift.y };
     return {
-      x: start.x + (arrival.x - start.x) * eased,
+      x: arrival.x * eased,
       y:
-        start.y +
-        (arrival.y - start.y) * eased -
+        liftY +
+        (arrival.y - liftY) * eased -
         path.hoverPx * Math.sin(Math.PI * progress),
-      tiltDeg:
-        path.heldTiltDeg +
-        (arrivalTilt - path.heldTiltDeg) *
-          easeInOutCubic((progress - 0.1) / 0.9),
+      tiltDeg: arrivalTilt * easeInOutCubic((progress - 0.1) / 0.9),
       amount: sourceSlotsBefore,
     };
   }
@@ -238,30 +204,34 @@ export function getSourcePose(path: PourPath, elapsedMs: number): SourcePose {
   };
 }
 
+/** 注ぎ先は満杯でないので最上段が空いている。口の縁はその半ばまでに収める。 */
+function getMaxExtraDropPx(destination: BottleRect): number {
+  const { slotHeight } = getTubeGeometryOf(destination);
+  return (
+    destination.height *
+    ((TUBE_FULL_SURFACE_Y + slotHeight / 2) / TUBE_HEIGHT - LIP_DROP_RATIO)
+  );
+}
+
 type Overflow = {
   side: number;
   top: number;
 };
 
-/** 持ち上げた姿から柄を振り終えるまでと、ばさみを離した後は検査範囲に含めない。 */
+/** 持ち上げた姿から離れるまでは検査範囲に含めない。 */
 function getOverflow(
   path: PourPath,
   bounds: PourBounds,
   startMs = path.timing.touchMs / 2,
 ): Overflow {
-  const handle = CLAMP_HANDLE_TIP_POINTS.map(([x, y]) =>
-    getPouringClampSide(path.direction) === "left"
-      ? ([TUBE_VIEW_WIDTH - x, y] as const)
-      : ([x, y] as const),
-  );
-  const points = [...TUBE_OUTLINE_POINTS, ...handle].map(([x, y]) =>
-    toPivotOffset(path.source, x, y),
+  const points = getTubeOutlinePoints(getTubeGeometryOf(path.source)).map(
+    ([x, y]) => toPivotOffset(path.source, x, y),
   );
   const pivotX = path.source.left + path.source.width / 2;
   let minX = Number.POSITIVE_INFINITY;
   let maxX = Number.NEGATIVE_INFINITY;
   let minY = Number.POSITIVE_INFINITY;
-  const endMs = path.timing.clampReleaseMs;
+  const endMs = path.timing.durationMs;
   for (let index = 0; index <= BOUNDS_SAMPLE_COUNT; index += 1) {
     const pose = getSourcePose(
       path,
@@ -289,7 +259,6 @@ function getTotalOverflow({ side, top }: Overflow): number {
 export type PourPathInput = {
   source: BottleRect;
   liftY: number;
-  heldTiltDeg: number;
   destination: BottleRect;
   bounds: PourBounds;
   sourceSlotsBefore: number;
@@ -304,6 +273,7 @@ function createPath(
   hoverPx: number,
   extraDropPx: number,
   sideRetreatPx: number,
+  lipShiftPx = 0,
 ): PourPath {
   const { destination } = input;
   return {
@@ -312,13 +282,12 @@ function createPath(
       x:
         destination.left +
         destination.width / 2 -
-        direction * destination.width * LIP_INSET_RATIO,
+        direction * (destination.width * LIP_INSET_RATIO - lipShiftPx),
       // 注ぎ先の口の縁にわずかに重ね、触れて見せる。
       y: destination.top + destination.height * LIP_DROP_RATIO + extraDropPx,
     },
     source: input.source,
     liftY: input.liftY,
-    heldTiltDeg: input.heldTiltDeg,
     hoverPx,
     sideRetreatPx,
     sourceSlotsBefore: input.sourceSlotsBefore,
@@ -328,10 +297,11 @@ function createPath(
 }
 
 /**
- * 注ぎ元の側から注ぎ先へ口を倒すのを基本にし、見出しや画面の端にはみ出すなら逆の側から注ぐ。
+ * 注ぎ元の側から注ぎ先へ口を倒すのを基本にし、それでは見出しや画面の端にはみ出すなら逆の側から注ぐ。
  * 持って行く途中の持ち上げや、戻す途中に注ぎ元の側へ離す動きがはみ出すなら、それをしない。
- * 大きな試験管を上の段で深く傾けると、それでも口の上の縁と試験管ばさみの柄が見出しにかかるので、
- * 口の縁を注ぎ先の口の中へ下ろして当てる。
+ * それでも、上の段で深く傾けて口の上の縁と試験管の底が見出しにかかるなら、口の縁を注ぎ先の口の中へ下ろし、
+ * 長い試験管を倒して底が画面の端を出るなら、口の縁を注ぎ先の口の奥へずらす。
+ * 逆の側へ回ると、注ぎ先を通り越して栓の閉まる所を隠すので、この当て方を先に試す。
  */
 export function planPourPath(input: PourPathInput): PourPath {
   const { source, destination, occupiedDirection, bounds } = input;
@@ -362,16 +332,20 @@ export function planPourPath(input: PourPathInput): PourPath {
         }
       }
     }
-  }
-  for (const direction of directions) {
     const unlowered = createPath(input, direction, 0, 0, 0);
-    const { top } = getOverflow(unlowered, bounds, input.timing.touchMs);
+    const { side, top } = getOverflow(unlowered, bounds, input.timing.touchMs);
     const path = createPath(
       input,
       direction,
       0,
-      Math.min(top, destination.height * MAX_EXTRA_DROP_RATIO),
+      Math.min(top, getMaxExtraDropPx(destination)),
       0,
+      side > 0
+        ? Math.min(
+            side + LIP_SHIFT_MARGIN_PX,
+            destination.width * MAX_LIP_SHIFT_RATIO,
+          )
+        : 0,
     );
     if (fits(path)) {
       return path;

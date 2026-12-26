@@ -1,11 +1,14 @@
 import { useRef } from "react";
+
 import { getDestinationFill } from "@/games/water-sort/ui/board/pour/destination-fill";
 import type { PourClocks } from "@/games/water-sort/ui/board/pour/PourAnimationLayer/animation-view";
-import { getStreamRatioInBox } from "@/games/water-sort/ui/board/pour/PourAnimationLayer/PourDestination/stream-geometry";
 import type { PourAnimation } from "@/games/water-sort/ui/board/pour/pour-animation";
 import { useAnimationFrame } from "@/games/water-sort/ui/board/pour/use-animation-frame";
-import { LiquidSurface } from "@/games/water-sort/ui/board/test-tube/LiquidSurface";
 import { getReagentColor } from "@/games/water-sort/ui/board/test-tube/reagent";
+import {
+  getFillPercent,
+  getTubeGeometryOf,
+} from "@/games/water-sort/ui/board/test-tube/test-tube-geometry";
 
 type IncomingLiquidProps = {
   /** 同じ注ぎ先への注ぎ。成り立った順。 */
@@ -13,87 +16,35 @@ type IncomingLiquidProps = {
   clocks: PourClocks;
 };
 
-const SURFACE_SETTLE_MS = 260;
-
-function easeOutCubic(value: number): number {
-  return 1 - (1 - Math.min(1, Math.max(0, value))) ** 3;
-}
-
 export function IncomingLiquid({ animations, clocks }: IncomingLiquidProps) {
   const liquidRef = useRef<HTMLSpanElement>(null);
-  const formerSurfaceRef = useRef<HTMLSpanElement>(null);
-  const formerLeftRef = useRef<HTMLSpanElement>(null);
-  const formerRightRef = useRef<HTMLSpanElement>(null);
   const first = animations[0];
-  const base = first?.destination.before ?? [];
 
   useAnimationFrame(function drawIncomingLiquid() {
     // 空か同じ試薬の上にしか注げないので、注いだ液をひとつの層として扱える。
     const fill = getDestinationFill(animations, clocks.getElapsedMs);
-    if (!fill || !first) {
+    const liquid = liquidRef.current;
+    if (!fill || !first || !liquid) {
       return;
     }
-    const liquid = liquidRef.current;
-    if (liquid) {
-      liquid.style.visibility = fill.incoming ? "visible" : "hidden";
-      if (fill.incoming) {
-        liquid.style.bottom = `${fill.incoming.fromSlot * 25}%`;
-        liquid.style.height = `calc(${(fill.incoming.toSlot - fill.incoming.fromSlot) * 25}% + 0.5px)`;
-      }
-    }
-
-    const sinceLanding =
-      clocks.getElapsedMs(first.id) - first.timing.landStartMs;
-    const settled = easeOutCubic(sinceLanding / SURFACE_SETTLE_MS);
-    if (formerSurfaceRef.current && sinceLanding >= 0) {
-      const gap = settled * 60;
-      const center = getStreamRatioInBox(first) * 100;
-      formerSurfaceRef.current.style.opacity = String(1 - settled);
-      if (formerLeftRef.current) {
-        formerLeftRef.current.style.right = `${Math.min(100, 100 - (center - gap))}%`;
-      }
-      if (formerRightRef.current) {
-        formerRightRef.current.style.left = `${Math.min(100, center + gap)}%`;
-      }
+    // 遊び方のタブを替えて親が見えなくなったら一緒に隠れるよう、visible にはしない。
+    liquid.style.visibility = fill.incoming ? "inherit" : "hidden";
+    if (fill.incoming) {
+      const geometry = getTubeGeometryOf(first.destination.rect);
+      const bottom = getFillPercent(geometry, fill.incoming.fromSlot);
+      const top = getFillPercent(geometry, fill.incoming.toSlot);
+      liquid.style.bottom = `calc(${bottom}% - 0.5px)`;
+      liquid.style.height = `calc(${top - bottom}% + 0.5px)`;
     }
   });
 
-  if (!first) {
-    return null;
-  }
-  const streamCenter = getStreamRatioInBox(first) * 100;
-
   return (
-    <>
+    first && (
       <span
         ref={liquidRef}
         className="absolute inset-x-0 invisible"
         style={{ backgroundColor: getReagentColor(first.colorIndex) }}
-      >
-        <LiquidSurface />
-      </span>
-      {base.length > 0 && (
-        <span
-          ref={formerSurfaceRef}
-          className="absolute inset-x-0 h-[4px] translate-y-full"
-          style={{ bottom: `${base.length * 25}%` }}
-        >
-          <span
-            ref={formerLeftRef}
-            className="absolute inset-y-0 left-0"
-            style={{ right: `${100 - streamCenter}%` }}
-          >
-            <LiquidSurface />
-          </span>
-          <span
-            ref={formerRightRef}
-            className="absolute inset-y-0 right-0"
-            style={{ left: `${streamCenter}%` }}
-          >
-            <LiquidSurface />
-          </span>
-        </span>
-      )}
-    </>
+      />
+    )
   );
 }

@@ -1,30 +1,44 @@
 import type { PourAnimation } from "@/games/water-sort/ui/board/pour/pour-animation";
 import type { BottleRect } from "@/games/water-sort/ui/board/pour/pour-path";
 import {
-  TUBE_INNER,
-  TUBE_SLOT_HEIGHT,
-  TUBE_VIEW_HEIGHT,
-  TUBE_VIEW_WIDTH,
+  getSurfaceY,
+  getTubeGeometryOf,
+  type TubeGeometry,
 } from "@/games/water-sort/ui/board/test-tube/test-tube-geometry";
 
 const STREAM_THROW_RATIO = 0.03;
 
-/** viewport の px。段は下から数える。 */
+/** viewport の px。 */
 export type LiquidBox = {
   left: number;
   width: number;
   bottom: number;
   slotHeight: number;
+  geometry: TubeGeometry;
+  /** 試験管の寸法の 1 が、画面の何 px か。 */
+  unitPx: number;
 };
 
 export function getLiquidBox(rect: BottleRect): LiquidBox {
+  const geometry = getTubeGeometryOf(rect);
+  const { inner, height, slotHeight } = geometry;
+  const unitPx = rect.height / height;
   return {
-    left: rect.left + (rect.width * TUBE_INNER.left) / TUBE_VIEW_WIDTH,
-    width:
-      (rect.width * (TUBE_INNER.right - TUBE_INNER.left)) / TUBE_VIEW_WIDTH,
-    bottom: rect.top + (rect.height * TUBE_INNER.bottom) / TUBE_VIEW_HEIGHT,
-    slotHeight: (rect.height * TUBE_SLOT_HEIGHT) / TUBE_VIEW_HEIGHT,
+    left: rect.left + inner.left * unitPx,
+    width: (inner.right - inner.left) * unitPx,
+    bottom: rect.top + rect.height,
+    slotHeight: slotHeight * unitPx,
+    geometry,
+    unitPx,
   };
+}
+
+/** 底から液面までの px。 */
+export function getSurfaceHeight(
+  { geometry, unitPx }: LiquidBox,
+  filledSlots: number,
+): number {
+  return (geometry.height - getSurfaceY(geometry, filledSlots)) * unitPx;
 }
 
 export function getStreamX(animation: PourAnimation): number {
@@ -32,9 +46,4 @@ export function getStreamX(animation: PourAnimation): number {
   return (
     path.lip.x + path.direction * destination.rect.width * STREAM_THROW_RATIO
   );
-}
-
-export function getStreamRatioInBox(animation: PourAnimation): number {
-  const box = getLiquidBox(animation.destination.rect);
-  return (getStreamX(animation) - box.left) / box.width;
 }

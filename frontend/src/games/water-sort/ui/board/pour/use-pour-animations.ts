@@ -7,10 +7,7 @@ import {
 } from "react";
 
 import type { WaterSortOperation } from "@/games/water-sort/play/use-water-sort-play";
-import {
-  readHeldTubeLiftY,
-  readHeldTubeTiltDeg,
-} from "@/games/water-sort/ui/board/held-tube";
+import { readHeldTubeLiftY } from "@/games/water-sort/ui/board/held-tube";
 import {
   addPourAnimation,
   createPourAnimation,
@@ -21,14 +18,11 @@ import type {
   BottleRect,
   PourBounds,
 } from "@/games/water-sort/ui/board/pour/pour-path";
-import { measureHeldClampSide } from "@/games/water-sort/ui/board/test-tube/clamp-side";
 import { prefersReducedMotion } from "@/lib/motion";
 
 type UsePourAnimationsOptions = {
   operation: WaterSortOperation | null;
   bottleRefs: RefObject<Array<HTMLButtonElement | null>>;
-  tubeRefs: RefObject<Array<HTMLElement | null>>;
-  boardAreaRef: RefObject<HTMLElement | null>;
   onActivityChange?: (active: boolean) => void;
   onClearingPourEnd: (operationId: number) => void;
 };
@@ -36,8 +30,6 @@ type UsePourAnimationsOptions = {
 export function usePourAnimations({
   operation,
   bottleRefs,
-  tubeRefs,
-  boardAreaRef,
   onActivityChange,
   onClearingPourEnd,
 }: UsePourAnimationsOptions) {
@@ -100,7 +92,6 @@ export function usePourAnimations({
     processedPourIdsRef.current.add(operation.id);
 
     const sourceBottle = bottleRefs.current[operation.sourceBottleIndex];
-    const sourceTube = tubeRefs.current[operation.sourceBottleIndex];
     const destinationBottle =
       bottleRefs.current[operation.destinationBottleIndex];
     const cannotAnimate =
@@ -134,11 +125,6 @@ export function usePourAnimations({
       {
         sourceRect,
         sourceLiftY,
-        sourceTiltDeg: sourceTube ? readHeldTubeTiltDeg(sourceTube) : 0,
-        sourceHeldClampSide: measureHeldClampSide(
-          sourceBottle,
-          boardAreaRef.current,
-        ),
         destinationRect,
         bounds: capturePourBounds(sourceBottle),
       },
@@ -152,14 +138,7 @@ export function usePourAnimations({
     }
 
     replaceAnimations(addPourAnimation(animationsRef.current, animation));
-  }, [
-    bottleRefs,
-    tubeRefs,
-    boardAreaRef,
-    onClearingPourEnd,
-    operation,
-    replaceAnimations,
-  ]);
+  }, [bottleRefs, onClearingPourEnd, operation, replaceAnimations]);
 
   return {
     animations,
@@ -202,7 +181,11 @@ function measureHeadingContentBottom(element: HTMLElement): number {
     if (position === "absolute" || position === "fixed") {
       continue;
     }
-    for (const child of sibling.children) {
+    // 見出しは、文字の色を決める包みの中にもある。
+    const header = sibling.matches("header")
+      ? sibling
+      : sibling.querySelector("header");
+    for (const child of (header ?? sibling).children) {
       bottoms.push(child.getBoundingClientRect().bottom);
     }
   }
@@ -217,3 +200,5 @@ function capturePourBounds(element: HTMLElement): PourBounds {
     right: viewportWidth - POUR_EDGE_MARGIN_PX,
   };
 }
+
+export const _private = { measureHeadingContentBottom };

@@ -8,6 +8,7 @@ import {
 import {
   getLiquidBox,
   getStreamX,
+  getSurfaceHeight,
 } from "@/games/water-sort/ui/board/pour/PourAnimationLayer/PourDestination/stream-geometry";
 import type { PourAnimation } from "@/games/water-sort/ui/board/pour/pour-animation";
 import { POUR_FALL_MS } from "@/games/water-sort/ui/board/pour/pour-timing";
@@ -44,7 +45,7 @@ export function PourStream({ animation, animations, clocks }: PourStreamProps) {
       return;
     }
     const elapsedMs = clocks.getElapsedMs(animation.id);
-    const surface = box.bottom - fill.surfaceSlots * box.slotHeight - top;
+    const surface = box.bottom - getSurfaceHeight(box, fill.surfaceSlots) - top;
     const head = surface * getFallenRatio(elapsedMs - timing.touchMs);
     const tail = surface * getFallenRatio(elapsedMs - timing.flowEndMs);
     if (head <= tail) {
@@ -57,7 +58,8 @@ export function PourStream({ animation, animations, clocks }: PourStreamProps) {
     const sway =
       Math.sin(elapsedMs / STREAM_SWAY_MS_PER_RADIAN) * STREAM_SWAY_PX;
     const center = maxWidth / 2;
-    element.style.visibility = "visible";
+    // 遊び方のタブを替えて親が見えなくなったら一緒に隠れるよう、visible にはしない。
+    element.style.visibility = "inherit";
     element.style.clipPath = `polygon(${center - width / 2}px ${tail}px, ${center + width / 2}px ${tail}px, ${center + sway + landingWidth / 2}px ${head}px, ${center + sway - landingWidth / 2}px ${head}px)`;
   });
 
@@ -65,8 +67,6 @@ export function PourStream({ animation, animations, clocks }: PourStreamProps) {
     <span
       ref={streamRef}
       aria-hidden="true"
-      // 注ぎ先のガラスの奥に描くが、液を収める箱の切り抜きの外（口から上）にも落ちるので、切り抜きから出す。
-      // 注ぎ先は transform を持たないので、fixed の基準は注ぎ先の重なりと同じになる。
       className="invisible fixed"
       style={{
         left: `${getStreamX(animation) - maxWidth / 2}px`,

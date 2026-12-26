@@ -174,11 +174,11 @@ describe("useWaterSortPlay", () => {
       });
     });
 
-    test("開き直して最初の操作の知らせに、開き直す前の知らせと別の番号を付けること", () => {
-      act(() => result.current.selectBottle(firstMove.destinationBottleIndex));
-      const { operation } = result.current;
+    test("開き直したら、注ぎ元に選んだ瓶は残し、最後の操作の知らせは引き継がないこと", () => {
+      const { sourceBottleIndex, operation } = result.current;
 
-      expect(operation?.id).not.toBe(sourceSelected.id);
+      expect(sourceBottleIndex).toBe(firstMove.sourceBottleIndex);
+      expect(operation).toBeNull();
     });
 
     test("パズルのルールが拒否する注ぎ先では盤面と手数を変更しないこと", () => {

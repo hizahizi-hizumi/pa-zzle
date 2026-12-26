@@ -10,7 +10,6 @@ import {
   getPourTiming,
   type PourTiming,
 } from "@/games/water-sort/ui/board/pour/pour-timing";
-import type { ClampSide } from "@/games/water-sort/ui/board/test-tube/clamp-side";
 
 type PourOperation = Extract<WaterSortOperation, { type: "poured" }>;
 
@@ -30,15 +29,12 @@ export type PourAnimation = {
   isClearingMove: boolean;
   timing: PourTiming;
   path: PourPath;
-  heldClampSide: ClampSide;
 };
 
 export type PourPlacement = {
   sourceRect: BottleRect;
   /** viewport の px、上が負。 */
   sourceLiftY: number;
-  sourceTiltDeg: number;
-  sourceHeldClampSide: ClampSide;
   destinationRect: BottleRect;
   bounds: PourBounds;
 };
@@ -83,11 +79,9 @@ export function createPourAnimation(
     colorIndex,
     isClearingMove: operation.isClearingMove,
     timing,
-    heldClampSide: placement.sourceHeldClampSide,
     path: planPourPath({
       source: placement.sourceRect,
       liftY: placement.sourceLiftY,
-      heldTiltDeg: placement.sourceTiltDeg,
       destination: placement.destinationRect,
       bounds: placement.bounds,
       sourceSlotsBefore: sourceBefore.length,

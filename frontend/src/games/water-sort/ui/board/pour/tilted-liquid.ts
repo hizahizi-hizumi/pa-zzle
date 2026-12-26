@@ -1,37 +1,42 @@
 import {
-  TUBE_INNER,
-  TUBE_MOUTH_RATIO,
-  TUBE_SLOT_HEIGHT,
+  getSurfaceY,
+  TUBE_MOUTH_Y,
+  type TubeGeometry,
+  type TubePoint,
 } from "@/games/water-sort/ui/board/test-tube/test-tube-geometry";
 
-export type TubePoint = readonly [number, number];
 type Polygon = readonly TubePoint[];
 
-export type TubeSegment = readonly [TubePoint, TubePoint];
-
-const NECK_TOP = TUBE_MOUTH_RATIO * 100;
 const BOTTOM_ARC_SEGMENTS = 16;
 const SEARCH_STEPS = 30;
 
-const interior: Polygon = createInterior();
+const interiorByGeometry = new WeakMap<TubeGeometry, Polygon>();
 
-/** 立てた試験管の LIQUID_BOX_STYLE の丸みと内側の形を揃える。 */
-function createInterior(): Polygon {
-  const { left, right, bottom, bottomDepth } = TUBE_INNER;
-  const centerX = (left + right) / 2;
-  const centerY = bottom - bottomDepth;
-  const radiusX = (right - left) / 2;
+/** 口の縁から底までの、液が入る所の形。 */
+function getTubeInterior(geometry: TubeGeometry): Polygon {
+  const known = interiorByGeometry.get(geometry);
+  if (known) {
+    return known;
+  }
+  const { left, right } = geometry.inner;
+  const radius = (right - left) / 2;
   const arc = Array.from(
     { length: BOTTOM_ARC_SEGMENTS + 1 },
     (_, index): TubePoint => {
       const angle = (Math.PI * index) / BOTTOM_ARC_SEGMENTS;
       return [
-        centerX + radiusX * Math.cos(angle),
-        centerY + bottomDepth * Math.sin(angle),
+        left + radius + radius * Math.cos(angle),
+        geometry.bottomArcTop + radius * Math.sin(angle),
       ];
     },
   );
-  return [[left, NECK_TOP], [right, NECK_TOP], ...arc];
+  const interior = [
+    [left, TUBE_MOUTH_Y] as const,
+    [right, TUBE_MOUTH_Y] as const,
+    ...arc,
+  ];
+  interiorByGeometry.set(geometry, interior);
+  return interior;
 }
 
 function getDown(tiltDeg: number): TubePoint {
@@ -81,13 +86,24 @@ function areaOf(polygon: Polygon): number {
 
 const UPRIGHT_DOWN: TubePoint = [0, 1];
 
-function getVolume(slots: number): number {
-  const surfaceY = TUBE_INNER.bottom - TUBE_SLOT_HEIGHT * slots;
-  return areaOf(clipByLevel(interior, UPRIGHT_DOWN, surfaceY, true));
+function getVolume(geometry: TubeGeometry, slots: number): number {
+  return areaOf(
+    clipByLevel(
+      getTubeInterior(geometry),
+      UPRIGHT_DOWN,
+      getSurfaceY(geometry, slots),
+      true,
+    ),
+  );
 }
 
-function getLevel(down: TubePoint, slots: number): number {
-  const target = getVolume(slots);
+function getLevel(
+  geometry: TubeGeometry,
+  down: TubePoint,
+  slots: number,
+): number {
+  const interior = getTubeInterior(geometry);
+  const target = getVolume(geometry, slots);
   const depths = interior.map((point) => depthOf(point, down));
   let shallow = Math.min(...depths);
   let deep = Math.max(...depths);
@@ -102,22 +118,27 @@ function getLevel(down: TubePoint, slots: number): number {
   return (shallow + deep) / 2;
 }
 
-function getRetainedVolume(tiltDeg: number): number {
+function getRetainedVolume(geometry: TubeGeometry, tiltDeg: number): number {
   const down = getDown(tiltDeg);
-  const lip: TubePoint = [TUBE_INNER.right, NECK_TOP];
-  return areaOf(clipByLevel(interior, down, depthOf(lip, down), true));
+  const lip: TubePoint = [geometry.inner.right, TUBE_MOUTH_Y];
+  return areaOf(
+    clipByLevel(getTubeInterior(geometry), down, depthOf(lip, down), true),
+  );
 }
 
-export function getLipReachingTiltDeg(slots: number): number {
-  const target = getVolume(slots);
+export function getLipReachingTiltDeg(
+  geometry: TubeGeometry,
+  slots: number,
+): number {
+  const target = getVolume(geometry, slots);
   let low = 0;
   let high = 90;
-  if (getRetainedVolume(low) <= target) {
+  if (getRetainedVolume(geometry, low) <= target) {
     return low;
   }
   for (let step = 0; step < SEARCH_STEPS; step += 1) {
     const middle = (low + high) / 2;
-    if (getRetainedVolume(middle) > target) {
+    if (getRetainedVolume(geometry, middle) > target) {
       low = middle;
     } else {
       high = middle;
@@ -137,36 +158,18 @@ export type TiltedLiquidLayer = {
   points: Polygon;
 };
 
-export type TiltedLiquid = {
-  /** 描画側が runs の添字で参照するので、空になった層も残す。 */
-  layers: readonly TiltedLiquidLayer[];
-  boundaries: readonly TubeSegment[];
-  surface: TubeSegment | null;
-};
-
-function getLevelSegment(down: TubePoint, level: number): TubeSegment | null {
-  const across: TubePoint = [down[1], -down[0]];
-  const onLevel = clipByLevel(interior, down, level, true).filter(
-    (point) => Math.abs(depthOf(point, down) - level) < 1e-6,
-  );
-  if (onLevel.length < 2) {
-    return null;
-  }
-  const sorted = [...onLevel].sort(
-    (a, b) => depthOf(a, across) - depthOf(b, across),
-  );
-  const first = sorted[0];
-  const last = sorted[sorted.length - 1];
-  return first && last ? [first, last] : null;
-}
-
-/** 試験管のローカル座標で、回転は CSS の rotate と同じ。outflowDepth は薄くなった液面の層の色を口元まで保つために下の層の描画面積を借りる深さ。 */
+/** 試験管のローカル座標で、回転は CSS の rotate と同じ。 */
 export function getTiltedLiquid(
+  geometry: TubeGeometry,
   runs: readonly TiltedLiquidRun[],
   amount: number,
   tiltDeg: number,
+  /** 薄くなった液面の層の色を口元まで保つために、下の層の描画面積を借りる深さ。 */
   outflowDepth = 0,
-): TiltedLiquid {
+  /** 下の層を、上の層の裏へ重ねる深さ。上の層を後から描く。 */
+  layerOverlap = 0,
+): readonly TiltedLiquidLayer[] {
+  const interior = getTubeInterior(geometry);
   const down = getDown(tiltDeg);
   const levelCache = new Map<number, number>();
   function levelOf(slots: number): number {
@@ -174,7 +177,7 @@ export function getTiltedLiquid(
     if (cached !== undefined) {
       return cached;
     }
-    const level = getLevel(down, slots);
+    const level = getLevel(geometry, down, slots);
     levelCache.set(slots, level);
     return level;
   }
@@ -188,16 +191,18 @@ export function getTiltedLiquid(
   }
 
   const layers: TiltedLiquidLayer[] = [];
-  const boundaries: TubeSegment[] = [];
   for (const run of runs) {
     const toSlot = Math.min(run.toSlot, amount);
+    // 描画側が runs の添字で参照するので、空になった層も残す。
     if (toSlot <= run.fromSlot) {
       layers.push({ colorIndex: run.colorIndex, points: [] });
       continue;
     }
     const deepLevel = boundaryLevelOf(run.fromSlot);
     const shallowLevel =
-      toSlot >= amount ? levelOf(amount) : boundaryLevelOf(toSlot);
+      toSlot >= amount
+        ? levelOf(amount)
+        : Math.max(levelOf(amount), boundaryLevelOf(toSlot) - layerOverlap);
     if (shallowLevel >= deepLevel) {
       layers.push({ colorIndex: run.colorIndex, points: [] });
       continue;
@@ -208,20 +213,10 @@ export function getTiltedLiquid(
       deepLevel,
       false,
     );
-    if (run.fromSlot > 0) {
-      const boundary = getLevelSegment(down, deepLevel);
-      if (boundary) {
-        boundaries.push(boundary);
-      }
-    }
     layers.push({ colorIndex: run.colorIndex, points });
   }
 
-  return {
-    layers,
-    boundaries,
-    surface: surfaceLevel === null ? null : getLevelSegment(down, surfaceLevel),
-  };
+  return layers;
 }
 
 export function getTiltedLiquidRuns(
@@ -238,7 +233,5 @@ export function getTiltedLiquidRuns(
   });
   return runs;
 }
-
-export const TUBE_INTERIOR_POINTS: readonly TubePoint[] = interior;
 
 export const _private = { getVolume, areaOf };

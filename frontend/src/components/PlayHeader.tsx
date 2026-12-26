@@ -22,9 +22,6 @@ type PlayHeaderProps = {
   onOpenDiagnostics?: () => void;
 };
 
-// 見出しの高さから上余白と PlayHeaderButton の押せる範囲の高さを引いた空き。WaterSortBoard が盤面の動きをこの余白に掛けるため、寸法変更時は合わせて更新する。
-export const PLAY_HEADER_BOTTOM_CLEARANCE_PX = 24;
-
 export function PlayHeader({
   title,
   metrics,

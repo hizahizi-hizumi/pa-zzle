@@ -7,7 +7,7 @@ type BottleSize = "example" | "flowFrame" | "goal";
 
 /** 本番より隣のボトルに深くかからないよう、間隔の比を本番の4列に近づける。 */
 const exampleBottleWidth =
-  "[--water-sort-example-bottle:--spacing(11)] [--water-sort-figure-gap-ratio:0.24] lg:[--water-sort-example-bottle:--spacing(18)] lg:[--water-sort-figure-gap-ratio:0.16]";
+  "[--water-sort-example-bottle:--spacing(10)] [--water-sort-figure-gap-ratio:0.24] lg:[--water-sort-example-bottle:--spacing(15)] lg:[--water-sort-figure-gap-ratio:0.16]";
 
 const figureBottleWidths = {
   example: "[--water-sort-figure-bottle:var(--water-sort-example-bottle)]",

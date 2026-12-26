@@ -9,7 +9,6 @@ import {
   type UndoableGamePlay,
   useSessionElapsedMs,
 } from "@/games/play";
-import { getNextOperationId } from "@/games/play-sound-effects";
 import {
   restorePlayState,
   savePlayState,
@@ -159,8 +158,8 @@ export function useWaterSortPlay(
   avoidedProblemId?: ProblemId,
   playProblemId?: ProblemId,
 ): WaterSortPlay {
-  const [play, setPlay] = useState<WaterSortPlayState>(() =>
-    restorePlayState(
+  const [play, setPlay] = useState<WaterSortPlayState>(() => ({
+    ...restorePlayState(
       "water-sort",
       playProblemId,
       () =>
@@ -170,14 +169,16 @@ export function useWaterSortPlay(
         ),
       { createHistoryEntry: (session) => session.puzzleState },
     ),
-  );
+    // 遊び方などから戻ったときに、最後の操作の動きをもう一度見せない。
+    operation: null,
+  }));
   useEffect(
     () => savePlayState("water-sort", playProblemId, play),
     [playProblemId, play],
   );
   const { session, problemIdentity, optimalMoveCount } = play;
   const elapsedMs = useSessionElapsedMs(session);
-  const nextOperationId = useRef(getNextOperationId(play.operation));
+  const nextOperationId = useRef(0);
 
   const selectBottle = useCallback((bottleIndex: number) => {
     const selectedAt = Date.now();
