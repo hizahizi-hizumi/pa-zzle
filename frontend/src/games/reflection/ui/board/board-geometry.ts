@@ -21,7 +21,7 @@ export const FIGURE_WIDTH_PX = 345;
 /** 遊び方の小さい盤面は、出題する一番小さい盤面と同じマスの大きさで寸法を決める。 */
 const SMALLEST_PROBLEM_SIZE = 5;
 
-/** ストックの受け皿の高さと、中のピースの一辺。どちらも、幅が `FIGURE_WIDTH_PX` のときの px。 */
+/** ストックの並びの高さと、中のピースの一辺。どちらも、幅が `FIGURE_WIDTH_PX` のときの px。 */
 export const STOCK_HEIGHT_PX = 54;
 export const stockPieceSidePx = { roomy: 38, crowded: 31 } as const;
 
@@ -32,7 +32,7 @@ const DIGIT_WIDTH_RATIO = 0.62;
 /** 盤面の外に、外周の数字と枠を置く帯の幅。押せる範囲をマスと同じ大きさにするため、1マス分を取る。 */
 const BOARD_OFFSET = 1;
 
-const STOCK_MINIMUM_HEIGHT = "2.75rem";
+const STOCK_MINIMUM_HEIGHT = "max(2.75rem, 9cqh)";
 const STOCK_MAXIMUM_WIDTH = "28rem";
 
 /** 盤面とストックを縦に並べる大きさ。高さが足りない画面では、マスを小さくしないよう、先にストックを低くする。 */
@@ -58,7 +58,6 @@ export function getReflectionStageStyles({
 }
 
 type ReflectionFigureScale = {
-  frameWidth: number;
   clueNumber: number;
   clueMark: number;
   clueGap: number;
@@ -69,7 +68,6 @@ type ReflectionFigureScale = {
 const figureScales = [
   {
     maximumSize: 6,
-    frameWidth: 6,
     clueNumber: 20,
     clueMark: 11,
     clueGap: 4,
@@ -77,7 +75,6 @@ const figureScales = [
   },
   {
     maximumSize: 7,
-    frameWidth: 6,
     clueNumber: 17,
     clueMark: 9.5,
     clueGap: 3.5,
@@ -85,22 +82,20 @@ const figureScales = [
   },
   {
     maximumSize: 8,
-    frameWidth: 6,
     clueNumber: 16,
     clueMark: 9,
     clueGap: 3,
-    clueTileInset: { along: 2.5, across: 0.5 },
+    clueTileInset: { along: 2, across: 0.5 },
   },
 ] as const satisfies readonly (ReflectionFigureScale & {
   maximumSize: number;
 })[];
 
 const smallestFigureScale = {
-  frameWidth: 5,
   clueNumber: 13,
   clueMark: 8,
   clueGap: 2.5,
-  clueTileInset: { along: 1.75, across: 0.25 },
+  clueTileInset: { along: 1, across: 0.25 },
 } as const satisfies ReflectionFigureScale;
 
 function getFigureScale(size: number): ReflectionFigureScale {
@@ -117,8 +112,11 @@ export function getReflectionCellPx(size: number): number {
   );
 }
 
-export function getReflectionFrameWidth(size: number): number {
-  return getFigureScale(size).frameWidth / getReflectionCellPx(size);
+/** 盤面の縁の線と、外周の数字の面との間。 */
+const FRAME_GAP_PX = 2;
+
+export function getReflectionFrameGap(size: number): number {
+  return FRAME_GAP_PX / getReflectionCellPx(size);
 }
 
 export type ReflectionPoint = { x: number; y: number };
@@ -128,7 +126,7 @@ export function getReflectionFigureExtent(size: number): number {
 }
 
 export function getReflectionFigureTracks(size: number): string {
-  const frame = getReflectionFrameWidth(size);
+  const frame = getReflectionFrameGap(size);
   const clue = BOARD_OFFSET - frame;
   return `${clue}fr ${frame}fr repeat(${size}, minmax(0, 1fr)) ${frame}fr ${clue}fr`;
 }
@@ -144,6 +142,9 @@ type ReflectionClueLayout = {
   numberPx: number;
   markPx: number;
   gapPx: number;
+  /** 光を入れた数字の面。帯の真ん中に置く。 */
+  litTilePx: { width: number; height: number };
+  /** 数字と記号だけを載せる面。`shiftPx` だけ寄せた所に置く。 */
   tilePx: { width: number; height: number };
   /** 縦に積んだ数字と記号は、帯の真ん中に置くと左右だけ盤面から離れて見えるので、上下と同じ近さまで寄せる長さ。右が正。 */
   shiftPx: number;
@@ -154,31 +155,44 @@ const CLUE_TILE_MAXIMUM_PX = 38;
 export function getReflectionClueLayout(
   size: number,
   side: ReflectionSide,
+  distance: number,
 ): ReflectionClueLayout {
-  const { frameWidth, clueNumber, clueMark, clueGap, clueTileInset } =
-    getFigureScale(size);
+  const { clueNumber, clueMark, clueGap, clueTileInset } = getFigureScale(size);
   const cellPx = getReflectionCellPx(size);
   const along = Math.min(
     cellPx - clueTileInset.along * 2,
     CLUE_TILE_MAXIMUM_PX,
   );
   const across = Math.min(
-    cellPx * BOARD_OFFSET - frameWidth - clueTileInset.across * 2,
+    cellPx * BOARD_OFFSET - FRAME_GAP_PX - clueTileInset.across * 2,
     CLUE_TILE_MAXIMUM_PX,
   );
   const vertical = side === "top" || side === "bottom";
   const contentHeight = clueNumber * DIGIT_HEIGHT_RATIO + clueGap + clueMark;
-  const contentWidth = Math.max(clueNumber * DIGIT_WIDTH_RATIO, clueMark);
+  const contentWidth = Math.max(
+    clueNumber * DIGIT_WIDTH_RATIO * String(distance).length,
+    clueMark,
+  );
   const towardBoard = vertical ? 0 : (contentHeight - contentWidth) / 2;
+  const litTilePx = vertical
+    ? { width: along, height: across }
+    : { width: across, height: along };
   return {
     shiftPx: side === "left" ? towardBoard : -towardBoard,
     numberPx: clueNumber,
     markPx: clueMark,
     gapPx: clueGap,
-    tilePx: vertical
-      ? { width: along, height: across }
-      : { width: across - towardBoard * 2, height: along },
+    litTilePx,
+    tilePx: { ...litTilePx, width: litTilePx.width - towardBoard * 2 },
   };
+}
+
+/** 盤面の縁から、光を入れた数字の面までの間。 */
+export function getReflectionLitTileGap(size: number): number {
+  const cellPx = getReflectionCellPx(size);
+  const { height } = getReflectionClueLayout(size, "top", 0).litTilePx;
+  const bandPx = cellPx * BOARD_OFFSET - FRAME_GAP_PX;
+  return (FRAME_GAP_PX + (bandPx - height) / 2) / cellPx;
 }
 
 export type ReflectionLine = { x1: number; y1: number; x2: number; y2: number };
@@ -283,18 +297,6 @@ export function getReflectionCellRect(
   return { x: center.x - 0.5, y: center.y - 0.5, width: 1, height: 1 };
 }
 
-const SELECTION_FRAME_WIDTH = 0.12;
-
-/** マスの縁だけを囲む形。`fill-rule` を `evenodd` にして塗る。 */
-export function getReflectionCellFramePath(
-  size: number,
-  cellIndex: number,
-): string {
-  const { x, y } = getReflectionCellRect(size, cellIndex);
-  const inner = 1 - SELECTION_FRAME_WIDTH * 2;
-  return `M${x},${y}h1v1h-1z M${x + SELECTION_FRAME_WIDTH},${y + SELECTION_FRAME_WIDTH}h${inner}v${inner}h${-inner}z`;
-}
-
 type ReflectionLightHit = ReflectionPoint & {
   /** 光を入れてから当たるまでに進んだ割合。 */
   progress: number;
@@ -352,29 +354,19 @@ type ReflectionRect = {
   height: number;
 };
 
-/** 枠は盤面の外側に描く。内側に描くと、マスの中心が外周の数字と光路からずれる。 */
-export function listReflectionFrameBars(size: number): ReflectionRect[] {
+/** 盤面の縁の線。光の出入りする所で切れる。 */
+export function listReflectionFrameLines(size: number): ReflectionLine[] {
   const start = BOARD_OFFSET;
   const end = start + size;
-  const frameWidth = getReflectionFrameWidth(size);
-  const ports = Array.from({ length: size }, (_, index) => ({
-    from: start + index + 0.5 - PORT_WIDTH / 2,
-    to: start + index + 0.5 + PORT_WIDTH / 2,
-  }));
   return Array.from({ length: size + 1 }, (_, index) => ({
-    from: ports[index - 1]?.to ?? start - frameWidth,
-    to: ports[index]?.from ?? end + frameWidth,
-  })).flatMap(({ from, to }) => {
-    const length = to - from;
-    const horizontal = { x: from, width: length, height: frameWidth };
-    const vertical = { y: from, width: frameWidth, height: length };
-    return [
-      { ...horizontal, y: start - frameWidth },
-      { ...horizontal, y: end },
-      { ...vertical, x: start - frameWidth },
-      { ...vertical, x: end },
-    ];
-  });
+    from: index === 0 ? start : start + index - 0.5 + PORT_WIDTH / 2,
+    to: index === size ? end : start + index + 0.5 - PORT_WIDTH / 2,
+  })).flatMap(({ from, to }) => [
+    { x1: from, y1: start, x2: to, y2: start },
+    { x1: from, y1: end, x2: to, y2: end },
+    { x1: start, y1: from, x2: start, y2: to },
+    { x1: end, y1: from, x2: end, y2: to },
+  ]);
 }
 
 export type ReflectionLaserEndInsets = {

@@ -144,7 +144,7 @@ export function ReflectionHowToPlayDialog({
       rules={
         <>
           {renderPairRule(
-            "数字から/入れた光が/その数だけ/マスを通り/印のとおりに/進むように/ピースを置きます。/合った数字は/紫色になります。",
+            "数字から/入れた光が/その数だけ/マスを通り/印のとおりに/進むように/ピースを置きます。/合った数字は/色が薄くなります。",
             countRuleExamples,
             "match",
           )}
@@ -174,7 +174,7 @@ export function ReflectionHowToPlayDialog({
             "light",
           )}
           <HowToPlayRule
-            text="手持ちのピースを/すべて置いて/どの数字も/紫色になれば/完成です。"
+            text="手持ちのピースを/すべて置いて/どの数字も/合えば/完成です。"
             arrangement="stacked"
             examples={
               <TouchableExample

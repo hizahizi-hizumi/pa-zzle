@@ -1,11 +1,9 @@
 import { useCallback } from "react";
 import { playPartStyles } from "@/components/play-part-styles";
-import { TutorialSpotlight } from "@/components/TutorialSpotlight";
 import type { TapHandlers } from "@/components/touch-tap";
 import type {
   ReflectionClue,
   ReflectionEntry,
-  ReflectionSide,
 } from "@/games/reflection/puzzle/laser";
 import {
   DIGIT_HEIGHT_RATIO,
@@ -18,16 +16,7 @@ import { ReflectionCueLayer } from "@/games/reflection/ui/board/ReflectionCueLay
 import { ReflectionOutcomeMark } from "@/games/reflection/ui/board/ReflectionOutcomeMark";
 import { formatReflectionEntry } from "@/games/reflection/ui/format-entry";
 import { reflectionOutcomeLabels } from "@/games/reflection/ui/outcome-label";
-import {
-  reflectionLightClassNames,
-  reflectionOutcomeToneClassNames,
-} from "@/games/reflection/ui/reflection-tone";
 import { cn } from "@/lib/utils";
-
-const outsideLaserCountClassNames = {
-  top: "bottom-full pb-[0.1em]",
-  bottom: "top-full pt-[0.1em]",
-} as const satisfies Partial<Record<ReflectionSide, string>>;
 
 type ReflectionClueButtonProps = {
   size: number;
@@ -35,6 +24,8 @@ type ReflectionClueButtonProps = {
   clue: ReflectionClue;
   laserPathShown: boolean;
   matched: boolean;
+  /** 手持ちをすべて置いても合っていない。 */
+  unmatchedAtEnd: boolean;
   laserResult: ReflectionClue | null;
   disabled: boolean;
   focusable: boolean;
@@ -51,6 +42,7 @@ export function ReflectionClueButton({
   clue,
   laserPathShown,
   matched,
+  unmatchedAtEnd,
   laserResult,
   disabled,
   focusable,
@@ -61,31 +53,16 @@ export function ReflectionClueButton({
   cues = [],
 }: ReflectionClueButtonProps) {
   const { row, column } = getReflectionClueGridPosition(size, entry);
-  const { numberPx, markPx, gapPx, tilePx, shiftPx } = getReflectionClueLayout(
-    size,
-    entry.side,
-  );
+  const { numberPx, markPx, gapPx, litTilePx, tilePx, shiftPx } =
+    getReflectionClueLayout(size, entry.side, clue.distance);
   const laserCount = laserResult && !matched ? laserResult.distance : null;
-  const outsideCountClassName =
-    entry.side === "top" || entry.side === "bottom"
-      ? outsideLaserCountClassNames[entry.side]
-      : null;
-  const insideLaserCount = outsideCountClassName === null ? laserCount : null;
-  const spotlit = cues.some((cue) => cue.kind === "spotlight");
-  // 記号と入れ替わる数字を、記号と同じ高さに見せる。
-  const laserCountStyle = {
-    fontSize: `${markPx / DIGIT_HEIGHT_RATIO / numberPx}em`,
-  };
-  const numberClassName = laserPathShown
-    ? cn(playPartStyles.given, "text-play-touch")
-    : matched
-      ? playPartStyles.done
-      : playPartStyles.given;
-  const markClassName = laserPathShown
+  const faced = laserPathShown || unmatchedAtEnd;
+  const facePx = laserPathShown ? litTilePx : tilePx;
+  const inkClassName = faced
     ? "text-play-touch"
     : matched
       ? "text-play-done"
-      : reflectionOutcomeToneClassNames[clue.outcome];
+      : "text-play-given";
   const buttonRef = useCallback(
     (element: HTMLButtonElement | null) => onElementChange(focusKey, element),
     [focusKey, onElementChange],
@@ -103,6 +80,7 @@ export function ReflectionClueButton({
       }
       aria-pressed={laserPathShown}
       data-matched={matched}
+      data-unmatched-at-end={unmatchedAtEnd || undefined}
       disabled={disabled}
       tabIndex={focusable ? 0 : -1}
       onPointerUp={selectHandlers.onPointerUp}
@@ -115,21 +93,24 @@ export function ReflectionClueButton({
       }}
       className="group relative min-h-0 min-w-0 touch-manipulation select-none leading-none outline-none focus-visible:z-10 disabled:cursor-default"
     >
+      {/* 重なりの順を閉じる `translate` で寄せると、数字が光の根元の下に沈む。 */}
       <span
         className="relative flex size-full flex-col items-center justify-center"
-        style={{ translate: `${shiftPx / numberPx}em 0` }}
+        style={{ left: `${laserPathShown ? 0 : shiftPx / numberPx}em` }}
       >
         <span
           aria-hidden="true"
           style={{
-            width: `${tilePx.width / numberPx}em`,
-            height: `${tilePx.height / numberPx}em`,
+            width: `${facePx.width / numberPx}em`,
+            height: `${facePx.height / numberPx}em`,
           }}
           className={cn(
             "pointer-events-none absolute top-1/2 left-1/2 -translate-1/2 group-focus-visible:outline-2 group-focus-visible:outline-solid group-focus-visible:outline-play-given",
-            laserPathShown
-              ? reflectionLightClassNames.entryFace
-              : "group-enabled:group-hover:bg-play-own/10 group-enabled:group-active:bg-play-own/20",
+            unmatchedAtEnd
+              ? "bg-play-wrong"
+              : laserPathShown
+                ? "bg-play-own"
+                : "group-enabled:group-hover:bg-play-own/10 group-enabled:group-active:bg-play-own/20",
           )}
         />
         <ReflectionCueLayer cues={cues} place="clue" />
@@ -137,57 +118,48 @@ export function ReflectionClueButton({
         <span
           className={cn(
             "relative top-[0.05em] z-2 leading-[0.72]",
-            numberClassName,
+            matched && !faced ? playPartStyles.done : playPartStyles.given,
+            inkClassName,
           )}
         >
           {clue.distance}
         </span>
-        {/* 一致や光路の変化で記号の位置が動かないよう、記号の場所を残して数字を重ねる。 */}
         <span
           style={{
             marginTop: `${gapPx / numberPx}em`,
-            width: `${markPx / numberPx}em`,
             height: `${markPx / numberPx}em`,
           }}
-          className={cn("relative z-2 flex", markClassName)}
+          className={cn(
+            "relative z-2 flex items-center gap-[0.08em]",
+            inkClassName,
+          )}
         >
           <span
-            className={cn(
-              "flex size-full",
-              insideLaserCount !== null && "invisible",
-            )}
+            className="flex shrink-0"
+            style={{
+              width: `${markPx / numberPx}em`,
+              height: `${markPx / numberPx}em`,
+            }}
           >
             <ReflectionOutcomeMark outcome={clue.outcome} />
           </span>
-          {insideLaserCount !== null ? (
+          {laserCount !== null ? (
             <span
               aria-hidden="true"
               data-laser-count=""
-              style={laserCountStyle}
+              // 数字の高さを、並べる記号とそろえる。
+              style={{
+                fontSize: `${markPx / DIGIT_HEIGHT_RATIO / numberPx}em`,
+              }}
               className={cn(
-                "absolute top-1/2 left-1/2 flex h-[0.98em] -translate-1/2 items-center px-[0.22em] font-sans font-semibold tabular-nums leading-none",
-                reflectionLightClassNames.countOnEntryFace,
+                playPartStyles.touch,
+                "flex h-[0.98em] shrink-0 items-center px-[0.1em] font-sans font-semibold text-play-own leading-none",
               )}
             >
-              {insideLaserCount}
+              {laserCount}
             </span>
           ) : null}
         </span>
-        {laserCount !== null && outsideCountClassName !== null ? (
-          <span
-            aria-hidden="true"
-            data-laser-count=""
-            style={laserCountStyle}
-            className={cn(
-              "pointer-events-none absolute left-1/2 z-20 -translate-x-1/2 font-sans font-semibold tabular-nums leading-none",
-              outsideCountClassName,
-              reflectionLightClassNames.countOnGround,
-            )}
-          >
-            {laserCount}
-            <TutorialSpotlight active={spotlit} className="inset-0" />
-          </span>
-        ) : null}
       </span>
     </button>
   );

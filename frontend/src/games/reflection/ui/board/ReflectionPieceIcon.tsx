@@ -6,7 +6,6 @@ import {
   getReflectionCellPx,
   stockPieceSidePx,
 } from "@/games/reflection/ui/board/board-geometry";
-import { reflectionPieceClassNames } from "@/games/reflection/ui/reflection-tone";
 import { cn } from "@/lib/utils";
 
 export type ReflectionPiecePlace =
@@ -93,6 +92,13 @@ function renderShape(piece: ReflectionPiece, sidePx: number): ReactNode {
   });
 }
 
+function getPieceClassName(piece: ReflectionPiece, spent: boolean): string {
+  if (spent) return "fill-play-recess";
+  return piece === "black-hole"
+    ? "fill-play-line"
+    : "fill-play-touch stroke-play-line";
+}
+
 export function ReflectionPieceIcon({
   piece,
   place,
@@ -123,9 +129,7 @@ export function ReflectionPieceIcon({
       ) : null}
       <g
         filter={recessed ? `url(#${filterId})` : undefined}
-        className={
-          spent ? "fill-play-recess" : reflectionPieceClassNames[piece]
-        }
+        className={getPieceClassName(piece, spent)}
         strokeWidth={sidePx < SMALL_PIECE_SIDE_PX ? 1.3 : 1.6}
         strokeLinejoin="round"
       >

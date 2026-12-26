@@ -9,7 +9,7 @@ import {
   type ReflectionSide,
   reflectionSides,
 } from "@/games/reflection/puzzle/laser";
-import { getReflectionFrameWidth } from "@/games/reflection/ui/board/board-geometry";
+import { getReflectionFrameGap } from "@/games/reflection/ui/board/board-geometry";
 import type { ReflectionCue } from "@/games/reflection/ui/board/cue";
 import { ReflectionCueLayer } from "@/games/reflection/ui/board/ReflectionCueLayer";
 import { ReflectionPieceIcon } from "@/games/reflection/ui/board/ReflectionPieceIcon";
@@ -42,7 +42,7 @@ function getSpotlightInsets(
     bottom: row === size - 1,
     left: column === 0,
   } as const satisfies Record<ReflectionSide, boolean>;
-  const inset = `${-getReflectionFrameWidth(size) * 100}%`;
+  const inset = `${-getReflectionFrameGap(size) * 100}%`;
   return Object.fromEntries(
     reflectionSides
       .filter((side) => touching[side])
