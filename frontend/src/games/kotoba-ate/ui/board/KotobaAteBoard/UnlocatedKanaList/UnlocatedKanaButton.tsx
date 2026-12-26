@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { playPartStyles } from "@/components/play-part-styles";
 import type { KotobaAteKana } from "@/games/kotoba-ate/puzzle/kana";
 import { KotobaAteKanaText } from "@/games/kotoba-ate/ui/board/KotobaAteBoard/KotobaAteKanaText";
 import { kanaAppearClassName } from "@/games/kotoba-ate/ui/board/kana-change-motion";
@@ -28,15 +29,26 @@ export function UnlocatedKanaButton({
       disabled={disabled}
       aria-label={`${kana}、答えのどこかに入る`}
       className={cn(
-        "relative grid size-[min(11cqh,3.125rem)] touch-manipulation select-none place-items-center rounded-full border-3 border-current font-bold text-(--kotoba-known) text-[length:min(6.4cqh,1.75rem)] leading-none",
+        // 見える丸より広く押せるようにする。
+        "grid size-[calc(var(--unit)*52)] touch-manipulation select-none place-items-center rounded-full text-[length:calc(var(--unit)*23)] leading-none",
         kanaAppearClassName,
         keyFocusClassName,
-        placedInCurrentWord && "opacity-30",
       )}
       {...pressHandlers}
     >
-      <KotobaAteKanaText kana={kana} />
-      {overlay}
+      <span
+        className={cn(
+          "relative grid size-[calc(var(--unit)*40)] place-items-center rounded-full",
+          placedInCurrentWord
+            ? [playPartStyles.slot, "font-medium text-play-done"]
+            : disabled
+              ? "border-(length:--border-width-play-line) border-play-given font-semibold text-play-given"
+              : [playPartStyles.touch, "font-semibold text-play-given"],
+        )}
+      >
+        <KotobaAteKanaText kana={kana} />
+        {overlay}
+      </span>
     </button>
   );
 }

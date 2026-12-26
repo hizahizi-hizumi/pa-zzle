@@ -2,7 +2,7 @@ import { type RefObject, useLayoutEffect, useRef } from "react";
 import { PASSED_KANA_MS } from "@/games/kotoba-ate/ui/board/kana-change-motion";
 import { MOTION_EASING, prefersReducedMotion } from "@/lib/motion";
 
-const tinted = { color: "var(--kotoba-placed)" };
+const tinted = { color: "var(--play-own-color)" };
 
 /** 分かった文字を打って通り過ぎたとき、その文字を打った文字の色へ一度変えて戻す。 */
 export function usePassedKanaTint(

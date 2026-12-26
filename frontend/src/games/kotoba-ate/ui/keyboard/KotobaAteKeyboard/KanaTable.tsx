@@ -58,15 +58,15 @@ export function KanaTable({
                   disabled={disabled}
                   onPress={onPressKana}
                   pressTiming={pressTiming}
-                  // 小さい文字は、下の段の文字と間違えないよう元の文字に寄せ、結果が出ても元の文字が動かないよう場所を空けておく。
-                  className="grid grid-rows-[1.35em_0.75em] content-center justify-items-center rounded-[4px] text-(length:--key-text) enabled:hover:bg-(--kotoba-key)/50 enabled:active:bg-(--kotoba-key)"
+                  className="grid place-items-center rounded-[4px] text-(length:--key-text) enabled:hover:bg-play-touch/50 enabled:active:bg-play-touch"
                 >
                   <KanaGlyph
                     kana={kana}
                     mark={kanaMarks.get(kana)}
-                    className="h-full w-[1.6em]"
+                    className="h-[1.35em] w-[1.6em]"
                   />
-                  <span className="flex h-full gap-px">
+                  {/* 下の段の文字と間違えないよう、元の文字にすぐ続けて、キーの下へはみ出させる。 */}
+                  <span className="absolute top-[calc(50%+0.675em)] flex h-[0.75em] gap-px">
                     {getKotobaAteKanaForms(kana)
                       .slice(1)
                       .filter((form) => kanaMarks.has(form))

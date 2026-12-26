@@ -8,6 +8,7 @@ import {
   type KotobaAteKanaSource,
 } from "@/games/kotoba-ate/puzzle/draft";
 import {
+  KOTOBA_ATE_GUESS_LIMIT,
   listKotobaAteOpenedKana,
   readKotobaAteDraftWord,
 } from "@/games/kotoba-ate/puzzle/rules";
@@ -59,7 +60,8 @@ const pressHintPlacements = {
   },
   changeForm: actionKeyHintPlacement,
   erase: actionKeyHintPlacement,
-  submit: actionKeyHintPlacement,
+  // キーの中の残り回数に、指を重ねない。
+  submit: { ...actionKeyHintPlacement, pointer: "outside-corner" },
 } as const satisfies Record<
   KotobaAteExampleStep["type"],
   ComponentProps<typeof HowToPlayPressHint>
@@ -148,6 +150,10 @@ export function TouchableExample({
                 }
                 figure={{
                   rowCapacity: EXAMPLE_ROW_CAPACITY,
+                  reservedRowCount: example.guessLimit,
+                  status: example.actions.includes("submit")
+                    ? undefined
+                    : "guesses-left",
                   renderKanaOverlay: (rowIndex, kanaIndex) =>
                     hintStep?.type === "slot" &&
                     rowIndex === markedWords.length &&
@@ -167,6 +173,7 @@ export function TouchableExample({
                 changeableKana={getChangeableKotobaAteKana(draft)}
                 rowSelection={rowSelection}
                 erasable={canEraseKotobaAteDraft(draft)}
+                guessesLeft={KOTOBA_ATE_GUESS_LIMIT - markedWords.length}
                 // 当たりだと返事より先に分からないよう、返事の間は「決定」の見え方を変えない。
                 complete={
                   readKotobaAteDraftWord(problem, puzzleState) !== null &&

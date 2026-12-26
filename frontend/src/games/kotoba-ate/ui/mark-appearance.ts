@@ -1,31 +1,37 @@
 import type { KotobaAteMark } from "@/games/kotoba-ate/puzzle/rules";
+import { knownKanaFontClassName } from "@/games/kotoba-ate/ui/kana-font";
 
-export type KotobaAteMarkAppearance = {
+type KotobaAteWordMarkAppearance = {
   kana: string;
   ring: string | null;
 };
 
-const knownKana = "font-extrabold text-(--kotoba-known)";
-const absentKana = "font-normal text-(--kotoba-absent)";
+type KotobaAteKeyMarkAppearance = {
+  kana: string;
+  disc: string | null;
+};
 
+const ringLine = "border-(length:--border-width-play-line) border-play-given";
+
+/** 大きさは、場所まで分かった文字を1とした比で決める。 */
 export const kotobaAteWordMarkAppearances = {
-  exact: { kana: knownKana, ring: null },
+  exact: { kana: `${knownKanaFontClassName} text-play-given`, ring: null },
   elsewhere: {
-    kana: "font-semibold text-(--kotoba-known) text-[0.82em]",
-    ring: "size-[1.45em] rounded-full border-[0.075em] border-current",
+    kana: "font-semibold text-play-given text-[0.8em]",
+    ring: `size-[1.54em] rounded-full ${ringLine}`,
   },
-  absent: { kana: absentKana, ring: null },
-} as const satisfies Record<KotobaAteMark, KotobaAteMarkAppearance>;
+  absent: { kana: "font-normal text-play-done text-[0.95em]", ring: null },
+} as const satisfies Record<KotobaAteMark, KotobaAteWordMarkAppearance>;
 
 export const kotobaAteKeyMarkAppearances = {
   exact: {
-    kana: "bg-(--kotoba-known) font-bold text-(--kotoba-on-known)",
-    ring: null,
+    kana: `${knownKanaFontClassName} text-play-touch`,
+    disc: "bg-play-given",
   },
-  elsewhere: {
-    kana: "font-bold text-(--kotoba-known)",
-    ring: "border-2 border-current",
-  },
-  absent: { kana: absentKana, ring: null },
-  unused: { kana: "font-bold text-(--kotoba-key-ink)", ring: null },
-} as const satisfies Record<KotobaAteMark | "unused", KotobaAteMarkAppearance>;
+  elsewhere: { kana: "font-semibold text-play-given", disc: ringLine },
+  absent: { kana: "font-normal text-play-done", disc: null },
+  unused: { kana: "font-semibold text-play-own", disc: null },
+} as const satisfies Record<
+  KotobaAteMark | "unused",
+  KotobaAteKeyMarkAppearance
+>;

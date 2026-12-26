@@ -27,7 +27,6 @@ import {
   useReleaseHandlers,
 } from "@/games/kotoba-ate/ui/keyboard/key-press";
 import { useWideScreen } from "@/games/kotoba-ate/ui/keyboard/use-wide-screen";
-import { kotobaAteSceneColorClassName } from "@/games/kotoba-ate/ui/scene-colors";
 import { cn } from "@/lib/utils";
 
 export type KotobaAteKey =
@@ -61,6 +60,7 @@ type KotobaAteKeyboardProps = {
   rowSelection: KotobaAteRowSelection;
   /** 「消す」で消せる文字があるか。 */
   erasable: boolean;
+  guessesLeft: number;
   /** 「決定」を押せば、文字の足りた言葉になるか。 */
   complete: boolean;
   interactionDisabled: boolean;
@@ -81,9 +81,9 @@ const actionKeyNames = Object.keys(
 ) as KotobaAteActionKeyName[];
 
 const actionWidths = {
-  changeForm: "calc((100% - 1rem) / 3.5)",
-  erase: "calc((100% - 1rem) / 3.5)",
-  submit: "calc((100% - 1rem) * 1.5 / 3.5)",
+  changeForm: "calc((100% - 1.5rem) * 93 / 321)",
+  erase: "calc((100% - 1.5rem) * 93 / 321)",
+  submit: "calc((100% - 1.5rem) * 135 / 321)",
 } as const satisfies Record<KotobaAteActionKeyName, string>;
 
 function isSameKey(left: KotobaAteKey, right: KotobaAteKey): boolean {
@@ -112,6 +112,7 @@ export function KotobaAteKeyboard({
   changeableKana,
   rowSelection,
   erasable,
+  guessesLeft,
   complete,
   interactionDisabled,
   ended,
@@ -176,12 +177,25 @@ export function KotobaAteKeyboard({
         return (
           <ActionKey
             key={name}
-            tone={complete ? "submit-ready" : "submit"}
             disabled={interactionDisabled}
+            state={complete ? "ready" : "waiting"}
+            // 回数は、盤面のお知らせが読み上げる。
+            accessibleName={KOTOBA_ATE_KEY_LABELS.submit}
             handlers={submitHandlers}
             overlay={overlay}
           >
-            {KOTOBA_ATE_KEY_LABELS.submit}
+            <span className="flex w-full items-center justify-evenly whitespace-nowrap text-(length:--key-text)">
+              <span className="font-bold">{KOTOBA_ATE_KEY_LABELS.submit}</span>
+              <span
+                className={cn(
+                  // 面の色と同じ速さで替えて、替わる途中で字が面に沈まないようにする。
+                  "font-medium text-[0.8125em] transition-colors",
+                  !complete && "text-play-given",
+                )}
+              >
+                {`あと${guessesLeft}回`}
+              </span>
+            </span>
           </ActionKey>
         );
     }
@@ -202,8 +216,7 @@ export function KotobaAteKeyboard({
             } as CSSProperties)
       }
       className={cn(
-        kotobaAteSceneColorClassName,
-        "grid w-full gap-2 [--action-height:2.75rem] [--key-height:2.5rem] [--key-text:1rem]",
+        "grid w-full gap-4 [--action-height:2.75rem] [--key-height:2.5rem] [--key-text:1rem]",
         figure === undefined &&
           "lg:landscape:[--action-height:3.5rem] lg:landscape:[--key-height:3.25rem] lg:landscape:[--key-text:1.5rem] 2xl:landscape:[--action-height:4.5rem] 2xl:landscape:[--key-height:4.5rem] 2xl:landscape:[--key-text:2rem]",
         cleared && clearedSurroundingsClassName,
@@ -234,7 +247,7 @@ export function KotobaAteKeyboard({
         <EndedKeys onReplay={onReplay} onStartNewProblem={onStartNewProblem} />
       ) : actions.length === 0 ? null : (
         <div
-          className="grid justify-center gap-2"
+          className="grid justify-center gap-3"
           style={{
             gridTemplateColumns: actions
               .map((name) => actionWidths[name])

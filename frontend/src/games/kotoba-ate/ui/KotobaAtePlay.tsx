@@ -12,6 +12,7 @@ import {
 } from "@/games/kotoba-ate/puzzle/draft";
 import type { KotobaAteKana } from "@/games/kotoba-ate/puzzle/kana";
 import {
+  KOTOBA_ATE_GUESS_LIMIT,
   type KotobaAteMarkedWord,
   listKotobaAteKnownKana,
 } from "@/games/kotoba-ate/puzzle/rules";
@@ -169,7 +170,7 @@ export function KotobaAtePlay({
         onComplete={onClearAnimationComplete}
       >
         <div className="flex min-h-0 flex-1 flex-col lg:landscape:flex-row lg:landscape:items-center lg:landscape:justify-center lg:landscape:gap-10 lg:landscape:px-8 lg:landscape:pb-6">
-          <main className="mx-3 min-h-0 flex-1 [container-type:size] lg:landscape:mx-0 lg:landscape:h-full lg:landscape:max-w-160">
+          <main className="mx-3 -mt-0.5 min-h-0 flex-1 [--notes-top-clearance:1.4375rem] [container-type:size] lg:landscape:mx-0 lg:landscape:mt-0 lg:landscape:h-full lg:landscape:max-w-160 lg:landscape:[--notes-top-clearance:0px]">
             <KotobaAteBoard
               openedKana={openedKana}
               markedWords={markedWords}
@@ -188,7 +189,7 @@ export function KotobaAtePlay({
               onPressUnlocatedKana={input.pressUnlocatedKana}
             />
           </main>
-          <footer className="mx-auto w-full max-w-md shrink-0 px-3 pt-1.5 pb-1 lg:landscape:mx-0 lg:landscape:w-[40vw] lg:landscape:p-0 2xl:landscape:max-w-2xl">
+          <footer className="mx-auto w-full max-w-md shrink-0 px-6 pb-[clamp(0.25rem,100svh-41.625rem,1.5625rem)] lg:landscape:mx-0 lg:landscape:w-[40vw] lg:landscape:p-0 2xl:landscape:max-w-2xl">
             <KotobaAteKeyboard
               kanaMarks={kanaMarks}
               changeableKana={getChangeableKotobaAteKana(draft)}
@@ -198,6 +199,7 @@ export function KotobaAtePlay({
                   onSelectRow(kotobaAteKeyColumns[rowIndex]![0]!),
               }}
               erasable={input.erasable}
+              guessesLeft={KOTOBA_ATE_GUESS_LIMIT - markedWords.length}
               // 当たりだと返事より先に分からないよう、返事の間は「決定」の見え方を変えない。
               complete={
                 input.complete && reveal.settled && !interactionDisabled

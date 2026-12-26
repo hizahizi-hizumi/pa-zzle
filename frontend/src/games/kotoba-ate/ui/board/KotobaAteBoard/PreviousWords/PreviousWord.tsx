@@ -26,7 +26,7 @@ export function PreviousWord({
   return (
     <div
       className={cn(
-        "grid h-(--note-height) grid-cols-[repeat(var(--word-length),var(--cell))] text-[length:calc(var(--note-height)*0.72)] leading-none transition-[height,font-size] duration-(--kana-change) ease-standard motion-reduce:transition-none",
+        "grid h-(--note-height) shrink-0 grid-cols-[repeat(var(--word-length),var(--cell))] text-[length:min(calc(var(--max-note-height)*0.643),calc(var(--note-height)*0.7))] leading-none transition-[height,font-size] duration-(--kana-change) ease-standard motion-reduce:transition-none",
         entering && "starting:h-0",
       )}
     >

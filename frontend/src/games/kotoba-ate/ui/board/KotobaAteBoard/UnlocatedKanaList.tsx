@@ -32,7 +32,7 @@ export function UnlocatedKanaList({
       aria-label="場所の決まらない文字"
       {...markClearPart("surroundings")}
       className={cn(
-        "flex h-(--unlocated-height) shrink-0 items-center justify-center gap-2.5",
+        "mt-[calc(var(--unit)*8)] flex h-[calc(var(--unit)*40)] shrink-0 items-center justify-center",
         cleared && clearedSurroundingsClassName,
       )}
     >

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { kotobaAteSceneColorClassName } from "@/games/kotoba-ate/ui/scene-colors";
+import { getPlaySceneAttributes } from "@/components/play-scene";
+import { kotobaAteGroundDesign } from "@/games/kotoba-ate/ui/kotoba-ate-ground-design";
 import { cn } from "@/lib/utils";
 
 const boardHeightClassNames = {
@@ -23,10 +24,8 @@ export function ExampleFigure({
 }: ExampleFigureProps) {
   return (
     <div
-      className={cn(
-        kotobaAteSceneColorClassName,
-        "flex w-[min(100cqw,20.5rem)] flex-col gap-2 rounded-md bg-(--kotoba-ground) p-2",
-      )}
+      {...getPlaySceneAttributes(kotobaAteGroundDesign)}
+      className="flex w-[min(100cqw,20.5rem)] flex-col gap-2 rounded-md bg-play-ground p-2"
     >
       <div className={cn("[container-type:size]", boardHeightClassNames[rows])}>
         {board}

@@ -25,7 +25,7 @@ export function PreviousWords({
     <div
       {...markClearPart("surroundings")}
       className={cn(
-        "flex min-h-0 flex-1 flex-col justify-end",
+        "mb-[calc(var(--unit)*6)] flex h-(--notes-height) shrink-0 flex-col justify-end",
         cleared && clearedSurroundingsClassName,
       )}
     >

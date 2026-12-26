@@ -18,16 +18,16 @@ export function EndedKeys({ onReplay, onStartNewProblem }: EndedKeysProps) {
   const ignoreUnsettledPress = useSettledPressGuard();
   return (
     <div
-      className="grid grid-cols-2 gap-2"
+      className="grid grid-cols-2 gap-3"
       onPointerDownCapture={ignoreUnsettledPress}
     >
-      <ActionKey tone="edit" handlers={replayHandlers}>
-        <replay.icon />
-        {replay.label}
+      <ActionKey handlers={replayHandlers}>
+        <replay.icon className="size-[1em]" />
+        <span className="font-semibold">{replay.label}</span>
       </ActionKey>
-      <ActionKey tone="edit" handlers={startNewProblemHandlers}>
-        <startNewProblem.icon />
-        {startNewProblem.label}
+      <ActionKey handlers={startNewProblemHandlers}>
+        <startNewProblem.icon className="size-[1em]" />
+        <span className="font-semibold">{startNewProblem.label}</span>
       </ActionKey>
     </div>
   );

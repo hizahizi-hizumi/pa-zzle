@@ -24,12 +24,12 @@ export function EraseKey({
   const handlers = useRepeatingHandlers(onPress, pressTiming, disabled);
   return (
     <ActionKey
-      tone={idle ? "edit-idle" : "edit"}
+      state={idle ? "unavailable" : "available"}
       disabled={disabled}
       handlers={handlers}
       overlay={overlay}
     >
-      {KOTOBA_ATE_KEY_LABELS.erase}
+      <span className="font-semibold">{KOTOBA_ATE_KEY_LABELS.erase}</span>
     </ActionKey>
   );
 }

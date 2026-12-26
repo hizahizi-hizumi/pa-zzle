@@ -1,5 +1,6 @@
 import type { KotobaAteKana } from "@/games/kotoba-ate/puzzle/kana";
 import type { KotobaAteMark } from "@/games/kotoba-ate/puzzle/rules";
+import { kanaCenteringClassName } from "@/games/kotoba-ate/ui/kana-font";
 import { kotobaAteKeyMarkAppearances } from "@/games/kotoba-ate/ui/mark-appearance";
 import { cn } from "@/lib/utils";
 
@@ -15,21 +16,24 @@ export function KanaGlyph({ kana, mark, className }: KanaGlyphProps) {
   return (
     <span
       className={cn(
-        "relative flex items-center justify-center rounded-[4px]",
+        "relative flex items-center justify-center",
         appearance.kana,
         className,
       )}
     >
-      {appearance.ring === null ? null : (
+      {appearance.disc === null ? null : (
         <span
           className={cn(
             "absolute aspect-square h-full rounded-full",
-            appearance.ring,
+            appearance.disc,
           )}
         />
       )}
       <span
-        className={cn("relative", appearance.ring !== null && "text-[0.82em]")}
+        className={cn(
+          kanaCenteringClassName,
+          appearance.disc !== null && "text-[0.84em]",
+        )}
       >
         {kana}
       </span>

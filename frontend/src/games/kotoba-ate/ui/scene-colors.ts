@@ -1,5 +1,0 @@
-export const kotobaAteSceneColorClassName =
-  "[--kotoba-ground:#b5cbd3] [--kotoba-hollow:#86a2ae] [--kotoba-meta:#46596a] " +
-  "[--kotoba-placed:#3f74a3] [--kotoba-known:#0b2852] [--kotoba-on-known:#eef5f7] [--kotoba-absent:#647b88] " +
-  "[--kotoba-key:#edf3f5] [--kotoba-key-ink:#4b6377] [--kotoba-key-idle:#7f94a1] [--kotoba-key-base:#cfdde2] " +
-  "[--kotoba-submit:#0f2f57] [--kotoba-submit-idle:#7590a0]";

@@ -160,6 +160,7 @@ export function GoalScene({
         clearedAnswerSpelling={progress === "playing" ? null : answerSpelling}
         onPressSlot={ignorePress}
         onPressUnlocatedKana={ignorePress}
+        figure={{ reservedRowCount: guesses.length, status: "guesses-left" }}
       />
     </KotobaAteClearAnimation>
   );

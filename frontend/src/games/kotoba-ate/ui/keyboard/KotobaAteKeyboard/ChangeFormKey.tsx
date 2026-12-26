@@ -41,18 +41,27 @@ export function ChangeFormKey({
   const shownKana = changeable ? changeableKana : exampleKana;
   return (
     <ActionKey
-      tone={changeable && !idle ? "edit" : "edit-idle"}
+      state={changeable && !idle ? "available" : "unavailable"}
       disabled={disabled}
       handlers={handlers}
       overlay={overlay}
     >
-      <span className="flex flex-col items-center gap-0.5 text-[length:calc(var(--key-text)*0.9375)] leading-none">
+      <span className="flex flex-col items-center gap-[0.17em] font-medium leading-none">
         <ChangeFormLabel />
         <span
           aria-hidden="true"
-          className="font-normal text-[length:calc(var(--key-text)*0.8125)]"
+          className="flex items-center gap-1 text-[length:calc(var(--key-text)*0.8125)]"
         >
-          {shownKana}→{getNextKotobaAteKanaForm(shownKana)}
+          {shownKana}
+          <svg
+            viewBox="-1 -5 12 10"
+            className="w-[0.92em] fill-none stroke-[1.2] stroke-current"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M0 0h10M6.5 -3.5L10 0L6.5 3.5" />
+          </svg>
+          {getNextKotobaAteKanaForm(shownKana)}
         </span>
       </span>
     </ActionKey>

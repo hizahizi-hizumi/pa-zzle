@@ -3,9 +3,9 @@ import {
   HOW_TO_PLAY_GOAL_REPLAY_ROW_HEIGHT_PX,
   HowToPlayGoalFrame,
 } from "@/components/HowToPlayGoalFrame";
+import { getPlaySceneAttributes } from "@/components/play-scene";
 import { GoalScene } from "@/games/kotoba-ate/ui/KotobaAteHowToPlayDialog/GoalPlayback/GoalScene";
-import { kotobaAteSceneColorClassName } from "@/games/kotoba-ate/ui/scene-colors";
-import { cn } from "@/lib/utils";
+import { kotobaAteGroundDesign } from "@/games/kotoba-ate/ui/kotoba-ate-ground-design";
 
 /** 地の余白（`p-2`）の上下の合計。 */
 const GOAL_GROUND_PADDING = "1rem";
@@ -44,10 +44,8 @@ export function GoalPlayback() {
           role="img"
           aria-label="ゴールの盤面"
           inert
-          className={cn(
-            kotobaAteSceneColorClassName,
-            "rounded-md bg-(--kotoba-ground) p-2",
-          )}
+          {...getPlaySceneAttributes(kotobaAteGroundDesign)}
+          className="rounded-md bg-play-ground p-2"
         >
           <div className="[container-type:size]" style={goalBoardStyle}>
             <GoalScene
