@@ -8,13 +8,10 @@ import {
   type ShikakuRectangle,
 } from "@/games/shikaku/puzzle/board";
 import {
-  isShikakuRoom,
-  type ShikakuDrawnRectangle,
-} from "@/games/shikaku/puzzle/rooms";
-import {
   isShikakuRectangleFitting,
   isShikakuSolved,
 } from "@/games/shikaku/puzzle/rules";
+import type { ShikakuDrawnRectangle } from "@/games/shikaku/puzzle/transitions";
 import {
   drawShikakuRectangle,
   drawShikakuRectangles,
@@ -217,7 +214,7 @@ function listPlacementsLike(
   ).find((cellIndex) => getClue(cellIndex) !== null);
   return clueCellIndex === undefined
     ? null
-    : listPlacements(listRooms(state), clueCellIndex);
+    : listPlacements(listFittingRectangles(state), clueCellIndex);
 }
 
 function followsStep(
@@ -249,10 +246,10 @@ function followsStep(
   }
 }
 
-function listRooms({
+function listFittingRectangles({
   rectangles,
 }: ShikakuTutorialBoardState): ShikakuDrawnRectangle[] {
-  return rectangles.filter(isShikakuRoom);
+  return rectangles.filter(({ isFitting }) => isFitting);
 }
 
 /** 引く数字を探す手順は、引き方が1通りだった数字ならどれを引いても終える。 */
@@ -261,14 +258,14 @@ function isStepDone(
   state: ShikakuTutorialBoardState,
 ): boolean {
   return step.kind === "searched"
-    ? listRooms(state).length > listFinishedTargets(step).length
+    ? listFittingRectangles(state).length > listFinishedTargets(step).length
     : includesRectangle(state.rectangles, step.target);
 }
 
 export function hasShikakuTutorialViolation({
   rectangles,
 }: ShikakuTutorialBoardState): boolean {
-  return !rectangles.every(isShikakuRoom);
+  return rectangles.some(({ isFitting }) => !isFitting);
 }
 
 function getOutcome(
@@ -394,7 +391,7 @@ function describeBrokenRule(
 function findLastBrokenRectangle({
   rectangles,
 }: ShikakuTutorialBoardState): ShikakuDrawnRectangle | undefined {
-  return rectangles.findLast(({ roomKind }) => roomKind === null);
+  return rectangles.findLast(({ isFitting }) => !isFitting);
 }
 
 function describeShikakuTutorialViolation(

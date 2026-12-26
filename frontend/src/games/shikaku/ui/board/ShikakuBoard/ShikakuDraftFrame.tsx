@@ -3,79 +3,48 @@ import type {
   ShikakuBoard,
   ShikakuRectangle,
 } from "@/games/shikaku/puzzle/board";
+import { draftFaceColor } from "@/games/shikaku/ui/board/board-colors";
 import {
-  CELL_UNIT,
   getInnerSeamPath,
   getRectangleBoxStyle,
+  getRectangleFaceBox,
   getRectangleViewBox,
 } from "@/games/shikaku/ui/board/board-geometry";
-import {
-  listWallSegments,
-  type WallOpening,
-} from "@/games/shikaku/ui/board/ShikakuBoard/room-layout";
+import { rectangleOutlineClassName } from "@/games/shikaku/ui/board/ShikakuBoard/rectangle-outline";
 import { ShikakuClues } from "@/games/shikaku/ui/board/ShikakuBoard/ShikakuClues";
-import { ShikakuWalls } from "@/games/shikaku/ui/board/ShikakuBoard/ShikakuWalls";
+import { cn } from "@/lib/utils";
 
 type ShikakuDraftFrameProps = {
   board: ShikakuBoard;
   rectangle: ShikakuRectangle;
-  openings: readonly WallOpening[];
 };
 
-/** これから引く壁を、薄く見せる。 */
+/** これから引く四角を、明るい面と濃い輪郭で見せる。 */
 export function ShikakuDraftFrame({
   board,
   rectangle,
-  openings,
 }: ShikakuDraftFrameProps) {
-  const style = getRectangleBoxStyle(board, rectangle);
-  const viewBox = getRectangleViewBox(rectangle);
   return (
-    <>
-      <span
+    <span
+      aria-hidden="true"
+      data-draft=""
+      className="pointer-events-none absolute"
+      style={getRectangleBoxStyle(board, rectangle)}
+    >
+      <svg
         aria-hidden="true"
-        data-draft=""
-        className="pointer-events-none absolute"
-        style={style}
+        className="absolute inset-0 block size-full"
+        viewBox={getRectangleViewBox(rectangle)}
+        preserveAspectRatio="none"
       >
-        <svg
-          aria-hidden="true"
-          className="absolute inset-0 block size-full"
-          viewBox={viewBox}
-          preserveAspectRatio="none"
-        >
-          <rect
-            className="fill-(--floor-plan-draft-face)"
-            x={rectangle.left * CELL_UNIT}
-            y={rectangle.top * CELL_UNIT}
-            width={rectangle.width * CELL_UNIT}
-            height={rectangle.height * CELL_UNIT}
-          />
-          <path
-            className={playPartStyles.rule}
-            d={getInnerSeamPath(rectangle)}
-          />
-          <ShikakuClues board={board} area={rectangle} ground="paper" />
-        </svg>
-      </span>
-      {/* 隣の部屋や赤い四角に隠れず、重なって消える四角の薄い壁にも紛れないよう、壁だけを全ての四角の上に重ねる。 */}
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute z-4"
-        style={style}
-      >
-        <svg
-          aria-hidden="true"
-          className="absolute inset-0 block size-full overflow-visible stroke-(--floor-plan-draft-wall)"
-          viewBox={viewBox}
-          preserveAspectRatio="none"
-        >
-          <ShikakuWalls
-            board={board}
-            segments={listWallSegments(board, rectangle, openings)}
-          />
-        </svg>
-      </span>
-    </>
+        <rect
+          className={cn(rectangleOutlineClassName, "stroke-play-own")}
+          style={{ fill: draftFaceColor }}
+          {...getRectangleFaceBox(rectangle)}
+        />
+        <path className={playPartStyles.rule} d={getInnerSeamPath(rectangle)} />
+        <ShikakuClues board={board} area={rectangle} ground="open" />
+      </svg>
+    </span>
   );
 }

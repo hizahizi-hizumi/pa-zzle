@@ -1,5 +1,5 @@
 import { PLAY_OPERATION_PHRASES } from "@/games/play-vocabulary";
-import type { ShikakuDrawnRectangle } from "@/games/shikaku/puzzle/rooms";
+import type { ShikakuDrawnRectangle } from "@/games/shikaku/puzzle/transitions";
 import {
   createShikakuSession,
   drawShikakuSessionRectangle,

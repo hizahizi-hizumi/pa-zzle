@@ -29,7 +29,7 @@ const played: ShikakuPlayState = {
   operation: {
     id: 2,
     type: "drawn",
-    rectangle: { ...unfitting, roomKind: null },
+    rectangle: { ...unfitting, isFitting: false },
   },
 };
 
@@ -40,40 +40,27 @@ function store(session: object) {
 }
 
 describe("shikakuPlayStateCodec", () => {
-  describe("今の形で保存した挑戦の場合", () => {
-    const kitchen = { ...fitting, roomKind: "kitchen" };
-    const stored = store({ puzzleState: [kitchen] });
-
-    test("操作の知らせを除き、部屋の種類も保存したとおりに戻すこと", () => {
-      const restored = shikakuPlayStateCodec.deserialize(stored, initial);
-
-      expect(restored).toMatchObject({
-        session: { ...played.session, puzzleState: [kitchen] },
-        operation: null,
-      });
-    });
-  });
-
-  const otherShapes: [string, object][] = [
-    ["無い", { wrapIndex: 3 }],
-    ["今の種類に無い", { roomKind: 3 }],
+  const storedShapes: [string, object, object][] = [
+    ["決まりに合うかを添えた", { isFitting: true }, { isFitting: false }],
+    ["部屋の種類を添えた", { roomKind: "kitchen" }, { roomKind: null }],
   ];
 
-  describe.each(otherShapes)("保存した部屋の種類が%s場合", (_, kind) => {
-    const stored = store({
-      puzzleState: [
-        { ...fitting, ...kind },
-        { ...unfitting, wrapIndex: null },
-      ],
-      history: [[], [{ ...fitting, ...kind }]],
-    });
+  test.each(storedShapes)(
+    "%s形で保存した四角と待ったの履歴を、操作の知らせを除いて戻すこと",
+    (_, fittingItems, unfittingItems) => {
+      const stored = store({
+        puzzleState: [
+          { ...fitting, ...fittingItems },
+          { ...unfitting, ...unfittingItems },
+        ],
+        history: [[], [{ ...fitting, ...fittingItems }]],
+      });
 
-    test("四角と待ったの履歴を、部屋の種類を決め直して戻すこと", () => {
       const restored = shikakuPlayStateCodec.deserialize(stored, initial);
 
-      expect(restored?.session).toEqual(played.session);
-    });
-  });
+      expect(restored).toEqual({ ...played, operation: null });
+    },
+  );
 
   const brokenCases: [string, unknown][] = [
     ["挑戦が無い", {}],

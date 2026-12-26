@@ -13,7 +13,7 @@ import type {
   ShikakuBoard as ShikakuBoardState,
   ShikakuRectangle,
 } from "@/games/shikaku/puzzle/board";
-import type { ShikakuDrawnRectangle } from "@/games/shikaku/puzzle/rooms";
+import type { ShikakuDrawnRectangle } from "@/games/shikaku/puzzle/transitions";
 import { getBoardWidthWithin } from "@/games/shikaku/ui/board/board-geometry";
 import { listShikakuClearSteps } from "@/games/shikaku/ui/board/clear/clear-steps";
 import { ShikakuClearAnimation } from "@/games/shikaku/ui/board/clear/ShikakuClearAnimation";
@@ -29,7 +29,6 @@ type ShikakuPlayProps = GamePlayScreenProps<ShikakuDifficulty, ShikakuResult> &
   UndoableGamePlayScreenProps & {
     board: ShikakuBoardState;
     rectangles: readonly ShikakuDrawnRectangle[];
-    history: readonly (readonly ShikakuDrawnRectangle[])[];
     operation: ShikakuOperation | null;
     onDrawRectangle: (rectangle: ShikakuRectangle) => void;
     onRemoveRectangle: (cellIndex: number) => void;
@@ -43,7 +42,6 @@ export function ShikakuPlay({
   recordFeedback,
   board,
   rectangles,
-  history,
   operation,
   canUndo,
   onDrawRectangle,
@@ -106,13 +104,11 @@ export function ShikakuPlay({
         >
           <ShikakuClearAnimation
             active={progress === "clearing"}
-            stepCount={stepCount}
             onComplete={onClearAnimationComplete}
           >
             <ShikakuBoard
               board={board}
               rectangles={rectangles}
-              history={history}
               interactionDisabled={progress !== "playing"}
               completed={progress !== "playing"}
               onDrawRectangle={onDrawRectangle}

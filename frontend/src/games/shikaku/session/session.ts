@@ -7,11 +7,11 @@ import {
   areSameShikakuRectangles,
   type ShikakuRectangle,
 } from "@/games/shikaku/puzzle/board";
-import type { ShikakuDrawnRectangle } from "@/games/shikaku/puzzle/rooms";
 import {
   isShikakuRectangleFitting,
   isShikakuSolved,
 } from "@/games/shikaku/puzzle/rules";
+import type { ShikakuDrawnRectangle } from "@/games/shikaku/puzzle/transitions";
 import {
   drawShikakuRectangle,
   removeShikakuRectangleAt,
