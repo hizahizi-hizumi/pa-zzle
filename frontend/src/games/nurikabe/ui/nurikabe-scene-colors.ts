@@ -1,8 +1,8 @@
 /** 地と盤面は別々の要素に描くので、それぞれの一番外の要素に付けて同じ色を読む。 */
 export const nurikabeSceneColorClassName =
-  "[--nurikabe-ground:#d9c9a6] [--nurikabe-frame:#6f7069] " +
-  "[--nurikabe-sand:#f3ecdd] [--nurikabe-sand-rule:#a69c84] " +
-  "[--nurikabe-clay:#c4a57c] [--nurikabe-wall:#8f9aa7] [--nurikabe-tile:#77828f] [--nurikabe-wall-rule:#56616e] [--nurikabe-wall-edge:#4b5561] [--nurikabe-ridge:#bcc5ce] [--nurikabe-ridge-seam:#8f9aa7] [--nurikabe-ridge-edge:#5b6673] " +
+  "[--nurikabe-ground:#d9c9a6] [--nurikabe-frame:#544a35] " +
+  "[--nurikabe-sand:#f6efe0] [--nurikabe-sand-rule:#cbbd99] " +
+  "[--nurikabe-clay:#c4a57c] [--nurikabe-wall:#6f7b89] [--nurikabe-tile:#606b79] [--nurikabe-wall-rule:#4f5966] [--nurikabe-wall-edge:#3e4752] [--nurikabe-ridge:#aab4be] [--nurikabe-ridge-seam:#7f8a97] [--nurikabe-ridge-edge:#515c69] " +
   "[--nurikabe-wall-lit:rgb(255_238_200/0.15)] [--nurikabe-wall-crest:rgb(255_252_242/0.78)] " +
   "[--nurikabe-stone:#4d5350] [--nurikabe-stone-top:#646b67] [--nurikabe-clue:#fff] " +
   "[--nurikabe-moss-deep:#3f5a2b] [--nurikabe-moss:#6b8b45] [--nurikabe-moss-tip:#95b368] [--nurikabe-sprout:#5d7b3b] [--nurikabe-sprout-on-moss:#e3efc4] " +
