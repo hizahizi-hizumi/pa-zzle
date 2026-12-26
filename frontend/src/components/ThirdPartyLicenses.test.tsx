@@ -38,6 +38,31 @@ describe("ThirdPartyLicenses", () => {
     });
   });
 
+  describe("配信物ごとの見出しがある場合", () => {
+    beforeEach(() => {
+      fetchLicenses.mockResolvedValue(
+        new Response(
+          "# Licenses\n\n## example - 1.0.0 (MIT)\n\n# Example core license\nCopyright Example",
+          { headers: { "content-type": "text/plain; charset=utf-8" } },
+        ),
+      );
+      render(<ThirdPartyLicenses />);
+    });
+
+    test("配信物の名前だけを見出しとして示し、許諾文は手を加えずに出すこと", async () => {
+      const body = await screen.findByText(/Copyright Example/);
+      const headings = screen.getAllByRole("heading");
+
+      expect(headings.map(({ textContent }) => textContent)).toEqual([
+        "Licenses",
+        "example - 1.0.0 (MIT)",
+      ]);
+      expect(body.textContent).toBe(
+        "# Example core license\nCopyright Example",
+      );
+    });
+  });
+
   describe("応答が来ない場合", () => {
     beforeEach(() => {
       vi.spyOn(AbortSignal, "timeout").mockReturnValue(

@@ -23,6 +23,21 @@ async function fetchLicenses(): Promise<string> {
   return response.text();
 }
 
+type LicenseSection = {
+  heading: { Tag: "h2" | "h3"; title: string } | null;
+  body: string;
+};
+
+function splitLicenses(text: string): LicenseSection[] {
+  return text.split(/^(?=## )/m).map((section) => {
+    const [line = "", marks, title] = /^(##?) (.+)/.exec(section) ?? [];
+    return {
+      heading: title ? { Tag: marks === "#" ? "h2" : "h3", title } : null,
+      body: section.slice(line.length).trim(),
+    };
+  });
+}
+
 export function ThirdPartyLicenses() {
   const [loading, setLoading] = useState<LicensesLoading>({
     status: "loading",
@@ -71,8 +86,20 @@ export function ThirdPartyLicenses() {
     );
   }
   return (
-    <pre className="whitespace-pre-wrap wrap-anywhere font-ui text-meta">
-      {loading.text}
-    </pre>
+    <div className="grid gap-6 wrap-anywhere">
+      {splitLicenses(loading.text).map(({ heading, body }, index) => (
+        // biome-ignore lint/suspicious/noArrayIndexKey: 読み込んだ後は並びが変わらない。
+        <section key={index}>
+          {heading && (
+            <heading.Tag className="mb-1 text-supporting font-semibold">
+              {heading.title}
+            </heading.Tag>
+          )}
+          {body && (
+            <pre className="whitespace-pre-wrap font-ui text-meta">{body}</pre>
+          )}
+        </section>
+      ))}
+    </div>
   );
 }
