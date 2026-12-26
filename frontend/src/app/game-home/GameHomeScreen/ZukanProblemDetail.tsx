@@ -210,9 +210,9 @@ export function ZukanProblemDetail({
       ref={ref}
       aria-label="選んだ問題"
       onAnimationEnd={handleAnimationEnd}
-      className={`absolute inset-x-0 bottom-0 z-10 overflow-y-auto overscroll-contain border-t-(length:--border-width-normal) bg-background px-4 pt-3 pb-[max(--spacing(3),env(safe-area-inset-bottom))] duration-(--duration-normal) motion-reduce:animate-none sm:px-6 lg:static lg:col-start-2 lg:row-start-3 lg:mt-4 lg:min-h-0 lg:animate-none lg:self-start lg:overflow-visible lg:rounded-lg lg:border-0 lg:p-4 ${isClosing ? "pointer-events-none animate-out ease-exit fill-mode-forwards slide-out-to-bottom" : entersWithMotion ? "animate-in ease-enter slide-in-from-bottom" : ""}`}
+      className={`game-home__detail absolute inset-x-0 bottom-0 z-10 overflow-y-auto overscroll-contain border-t-(length:--border-width-normal) bg-background px-4 pt-3 pb-[max(--spacing(3),env(safe-area-inset-bottom))] duration-(--duration-normal) motion-reduce:animate-none sm:px-6 lg:static lg:col-start-2 lg:row-start-3 lg:mt-4 lg:flex lg:max-h-[calc(100%-1rem)] lg:min-h-0 lg:animate-none lg:flex-col lg:self-start lg:overflow-hidden lg:rounded-lg lg:border-0 lg:p-4 ${isClosing ? "pointer-events-none animate-out ease-exit fill-mode-forwards slide-out-to-bottom" : entersWithMotion ? "animate-in ease-enter slide-in-from-bottom" : ""}`}
     >
-      <div className="mx-auto grid max-w-5xl grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-2 gap-y-2 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-y-4">
+      <div className="mx-auto grid max-w-5xl grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-2 gap-y-2 lg:mx-0 lg:min-h-0 lg:grid-cols-[minmax(0,1fr)_auto] lg:grid-rows-[auto_minmax(0,1fr)_auto] lg:gap-y-4">
         <div className="min-w-0 lg:col-span-full">
           <p className="flex flex-wrap items-center gap-x-2">
             <span className="flex items-center gap-2">
@@ -254,7 +254,9 @@ export function ZukanProblemDetail({
           </Button>
         </div>
         {shownProblem.kind === "solved" ? (
-          <dl className="col-span-full grid grid-cols-[auto_minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-x-2 gap-y-1.5 text-meta text-muted-foreground tabular-nums min-[360px]:grid-cols-[auto_auto_auto_minmax(0,1fr)] min-[360px]:gap-x-3 lg:grid-cols-[auto_minmax(0,1fr)]">
+          <dl // 高さが足りないときは成績だけを送らせ、「遊ぶ」と閉じるをいつも見せる。
+            className="col-span-full grid grid-cols-[auto_minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-x-2 gap-y-1.5 text-meta text-muted-foreground tabular-nums min-[360px]:grid-cols-[auto_auto_auto_minmax(0,1fr)] min-[360px]:gap-x-3 lg:max-h-full lg:grid-cols-[auto_minmax(0,1fr)] lg:overflow-y-auto"
+          >
             {listSolvedProblemFacts(shownProblem).map(({ label, value }) => (
               <div
                 key={label}
