@@ -2,7 +2,6 @@ import type { ShuttleParkingColor } from "@/games/shuttle-parking/puzzle/lot";
 import { PERSON_SIZE } from "@/games/shuttle-parking/ui/board/person-dimensions";
 import type { QueueLayout } from "@/games/shuttle-parking/ui/board/queue-layout";
 import { ShuttleParkingPersonShape } from "@/games/shuttle-parking/ui/board/ShuttleParkingPersonShape";
-import { shuttleParkingColorPaints } from "@/games/shuttle-parking/ui/board/shuttle-parking-colors";
 
 export type ShuttleParkingPassengerGroup = {
   color: ShuttleParkingColor;
@@ -65,7 +64,6 @@ export function ShuttleParkingPassengerGroups({
         >
           {Array.from({ length: group.length }, (_, offset) => {
             const index = group.start + offset;
-            const { body } = shuttleParkingColorPaints[group.color];
             return (
               <g
                 key={index}
@@ -79,7 +77,7 @@ export function ShuttleParkingPassengerGroups({
                   {...PERSON_SIZE}
                   fill="none"
                 />
-                <ShuttleParkingPersonShape fill={body} />
+                <ShuttleParkingPersonShape color={group.color} />
                 {index === boardedCount ? (
                   // 次に乗る人の足元に引く。行の間に収め、列の高さを変えない。
                   <rect

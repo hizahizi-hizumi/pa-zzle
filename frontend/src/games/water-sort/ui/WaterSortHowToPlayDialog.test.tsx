@@ -61,7 +61,7 @@ describe("WaterSortHowToPlayDialog", () => {
   test("何のパズルかを、盤面と同じ試験管と液の言葉で言うこと", () => {
     const dialog = screen.queryByRole("dialog", {
       description:
-        "試験管の液を注ぎ分けて色ごとに1本の試験管にそろえるパズルです。",
+        "試験管の液を注ぎ分けて印ごとに1本の試験管にそろえるパズルです。",
     });
 
     expect(dialog).not.toBeNull();
@@ -78,9 +78,9 @@ describe("WaterSortHowToPlayDialog", () => {
       const rules = listHeadings(panel, 3);
 
       expect(rules).toEqual([
-        "いちばん上の色が同じでまだ入る試験管に注げます。空の試験管にも注げます。",
-        "上から同じ色が重なっていれば入るだけまとめて注ぎます。",
-        "1色でいっぱいになった試験管は栓が閉まりもう選べません。",
+        "いちばん上の印が同じでまだ入る試験管に注げます。空の試験管にも注げます。",
+        "上から同じ印が重なっていれば入るだけまとめて注ぎます。",
+        "1種類でいっぱいになった試験管は栓が閉まりもう選べません。",
         "どこにも注げない試験管は選べません。",
       ]);
     });
@@ -92,7 +92,9 @@ describe("WaterSortHowToPlayDialog", () => {
       ];
 
       const grounded = boards.map(
-        (board) => board.querySelector("[data-figure-ground]") !== null,
+        (board) =>
+          board.closest(".bg-play-ground") !== null ||
+          board.querySelector(".bg-play-ground") !== null,
       );
 
       expect(grounded).toEqual(boards.map(() => true));

@@ -8,7 +8,7 @@ describe("formatWaterSortProblemFeatures", () => {
     });
 
     expect(features).toEqual([
-      { label: "色", value: "8種類" },
+      { label: "印", value: "8種類" },
       { label: "空の試験管", value: "2本" },
     ]);
   });

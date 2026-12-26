@@ -112,7 +112,7 @@ function renderScoreRows(item: keyof typeof WATER_SORT_SCORE_MAXIMUMS) {
       return (
         <HowToPlayScoreRow
           measure="基準時間"
-          text="色の数と/最短の手数が/多い問題ほど/長くなります。"
+          text="印の種類と/最短の手数が/多い問題ほど/長くなります。"
         />
       );
     case "accuracy":
@@ -159,14 +159,14 @@ export function WaterSortHowToPlayDialog({
       open={open}
       game={game}
       groundDesign={waterSortGroundDesign}
-      description="試験管の液を/注ぎ分けて/色ごとに/1本の試験管に/そろえる/パズルです。"
+      description="試験管の液を/注ぎ分けて/印ごとに/1本の試験管に/そろえる/パズルです。"
       goal={<GoalPlayback />}
       onClose={onClose}
       onOpenTutorial={onOpenTutorial}
       rules={
         <>
           <HowToPlayRule
-            text="いちばん上の色が/同じで/まだ入る試験管に/注げます。/空の試験管にも/注げます。"
+            text="いちばん上の印が/同じで/まだ入る試験管に/注げます。/空の試験管にも/注げます。"
             arrangement="stacked"
             examples={
               <TouchableExample
@@ -176,12 +176,12 @@ export function WaterSortHowToPlayDialog({
             }
           />
           {renderRule(
-            "上から/同じ色が/重なっていれば/入るだけ/まとめて/注ぎます。",
+            "上から/同じ印が/重なっていれば/入るだけ/まとめて/注ぎます。",
             amountRuleExamples,
             { kind: "amount" },
           )}
           {renderRule(
-            "1色で/いっぱいになった/試験管は/栓が閉まり/もう選べません。",
+            "1種類で/いっぱいになった/試験管は/栓が閉まり/もう選べません。",
             completeRuleExamples,
             { kind: "selection", rule: "complete" },
           )}

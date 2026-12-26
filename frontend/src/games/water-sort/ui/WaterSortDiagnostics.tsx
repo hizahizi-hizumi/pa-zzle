@@ -17,7 +17,7 @@ export function WaterSortDiagnostics({
       difficultyLabel={getDifficultyLabel(snapshot.difficulty)}
       seed={snapshot.problemIdentity.seed}
       generatorVersion={snapshot.problemIdentity.generatorVersion}
-      generationConditions={`色 ${snapshot.problemIdentity.conditions.colorCount} / 容量 ${snapshot.problemIdentity.conditions.capacity} / 空 ${snapshot.problemIdentity.conditions.emptyBottleCount}`}
+      generationConditions={`種類 ${snapshot.problemIdentity.conditions.colorCount} / 容量 ${snapshot.problemIdentity.conditions.capacity} / 空 ${snapshot.problemIdentity.conditions.emptyBottleCount}`}
       generationAttempt={snapshot.problemIdentity.generationAttempt}
       buildRevision={snapshot.buildRevision}
       serializedSnapshot={serializeInternalDiagnosticSnapshot(snapshot)}

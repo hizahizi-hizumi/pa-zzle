@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { GamePlayFrame } from "@/components/GamePlayFrame";
 import { UndoButton } from "@/components/UndoButton";
 import type {
@@ -14,6 +14,7 @@ import type {
   WaterSortResult,
 } from "@/games/water-sort/play/use-water-sort-play";
 import type { WaterSortState } from "@/games/water-sort/puzzle/state";
+import { useElementSize } from "@/games/water-sort/ui/board/use-element-size";
 import { WaterSortBoard } from "@/games/water-sort/ui/board/WaterSortBoard";
 import { DeadlockNotice } from "@/games/water-sort/ui/DeadlockNotice";
 import { WaterSortResultScreen } from "@/games/water-sort/ui/result/WaterSortResultScreen";
@@ -64,6 +65,8 @@ export function WaterSortPlay({
   renderSettingsDialog,
 }: WaterSortPlayProps) {
   const [hasActivePourAnimation, setHasActivePourAnimation] = useState(false);
+  const bottlesRef = useRef<HTMLFieldSetElement>(null);
+  const bottlesSize = useElementSize(bottlesRef);
   const showDeadlockNotice = isDeadlocked && !hasActivePourAnimation;
   useWaterSortSoundEffects(operation, progress);
 
@@ -102,6 +105,7 @@ export function WaterSortPlay({
     >
       <main className="flex min-h-0 flex-1 items-center justify-center px-6">
         <WaterSortBoard
+          bottlesRef={bottlesRef}
           state={state}
           sourceBottleIndex={sourceBottleIndex}
           operation={operation}
@@ -123,6 +127,7 @@ export function WaterSortPlay({
         {showDeadlockNotice ? (
           <DeadlockNotice
             canUndo={canUndo}
+            boardWidthPx={bottlesSize?.width}
             onUndo={onUndo}
             onRestart={onRestart}
           />

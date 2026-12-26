@@ -219,6 +219,68 @@ export function getTiltedLiquid(
   return layers;
 }
 
+function getCentroid(polygon: Polygon): TubePoint {
+  let doubledArea = 0;
+  let sumX = 0;
+  let sumY = 0;
+  polygon.forEach((current, index) => {
+    const next = polygon[(index + 1) % polygon.length] ?? current;
+    const cross = current[0] * next[1] - next[0] * current[1];
+    doubledArea += cross;
+    sumX += (current[0] + next[0]) * cross;
+    sumY += (current[1] + next[1]) * cross;
+  });
+  return [sumX / (3 * doubledArea), sumY / (3 * doubledArea)];
+}
+
+/** 1段の量に対するこの割合から、印を元の大きさで見せる。 */
+const FULL_SIZE_MARK_RATIO = 0.5;
+
+/** 液の量に合わせた、印の大きさの倍率。液が減るときと増えるときに、印を切らずに小さくする。 */
+export function getMarkScale(filledRatio: number): number {
+  return Math.min(1, Math.max(0, filledRatio) / FULL_SIZE_MARK_RATIO);
+}
+
+/** 傾けるほど薄くなる液の帯から印がはみ出さないようにしつつ、形が読める大きさを残す。 */
+const MIN_TILTED_MARK_SCALE = 0.72;
+const TILTED_MARK_SCALE_PER_THICKNESS = 1.8;
+
+function getTiltedMarkScale(tiltDeg: number): number {
+  const thicknessRatio = Math.cos((tiltDeg * Math.PI) / 180);
+  return Math.min(
+    1,
+    Math.max(
+      MIN_TILTED_MARK_SCALE,
+      thicknessRatio * TILTED_MARK_SCALE_PER_THICKNESS,
+    ),
+  );
+}
+
+export type TiltedMark = { center: TubePoint; scale: number };
+
+/** 傾けた試験管の、段ごとの液の真ん中に置く印。注ぎ終えた段は null。 */
+export function getTiltedMarks(
+  geometry: TubeGeometry,
+  slotCount: number,
+  amount: number,
+  tiltDeg: number,
+): readonly (TiltedMark | null)[] {
+  const slots = Array.from({ length: slotCount }, (_, slot) => ({
+    colorIndex: slot,
+    fromSlot: slot,
+    toSlot: slot + 1,
+  }));
+  return getTiltedLiquid(geometry, slots, amount, tiltDeg).map(
+    ({ points }, slot) =>
+      points.length < 3 || areaOf(points) === 0
+        ? null
+        : {
+            center: getCentroid(points),
+            scale: getMarkScale(amount - slot) * getTiltedMarkScale(tiltDeg),
+          },
+  );
+}
+
 export function getTiltedLiquidRuns(
   contents: readonly number[],
 ): TiltedLiquidRun[] {

@@ -20,20 +20,11 @@ type PourImpactProps = {
   clocks: PourClocks;
 };
 
-const BUBBLE_IDS = [0, 1, 2, 3] as const;
-const BUBBLE_LIFE_MS = 380;
-const BUBBLE_SPAWN_GAP_MS = 95;
-const BUBBLE_MIN_DEPTH_SLOTS = 0.3;
 const RIPPLE_PULSE_RATIO = 0.18;
 const RIPPLE_PULSE_MS_PER_RADIAN = 31;
 const RIPPLE_FADE_MS = 90;
 const SPREAD_MS = 200;
 const MERGE_GLOW_MS = 420;
-
-function getNoise(seed: number): number {
-  const value = Math.sin(seed * 12.9898) * 43758.5453;
-  return value - Math.floor(value);
-}
 
 function clamp01(value: number): number {
   return Math.min(1, Math.max(0, value));
@@ -43,7 +34,6 @@ export function PourImpact({ animation, animations, clocks }: PourImpactProps) {
   const rippleRef = useRef<HTMLSpanElement>(null);
   const spreadRef = useRef<HTMLSpanElement>(null);
   const mergeGlowRef = useRef<HTMLSpanElement>(null);
-  const bubbleRefs = useRef<Array<HTMLSpanElement | null>>([]);
   const { timing, destination } = animation;
   const box = getLiquidBox(destination.rect);
   const streamLeft = getStreamX(animation) - box.left;
@@ -80,40 +70,6 @@ export function PourImpact({ animation, animations, clocks }: PourImpactProps) {
       ripple.style.opacity = String(0.85 * intensity);
       ripple.style.transform = `translate(-50%, 50%) scaleX(${pulse})`;
     }
-
-    bubbleRefs.current.forEach((bubble, index) => {
-      if (!bubble) {
-        return;
-      }
-      const sinceSpawn = sinceLanding - index * BUBBLE_SPAWN_GAP_MS;
-      const cycle = Math.floor(sinceSpawn / BUBBLE_LIFE_MS);
-      const age = sinceSpawn - cycle * BUBBLE_LIFE_MS;
-      const spawnedAt = timing.landStartMs + sinceSpawn - age;
-      // 浅い液では泡が底に当たるため、泡を描かない。
-      if (
-        sinceSpawn < 0 ||
-        spawnedAt > timing.landEndMs ||
-        fill.surfaceSlots < BUBBLE_MIN_DEPTH_SLOTS
-      ) {
-        bubble.style.opacity = "0";
-        return;
-      }
-      // 再描画しても同じ seed の泡の形を変えない。
-      const seed = animation.id * 31 + index * 7 + cycle * 13;
-      const progress = age / BUBBLE_LIFE_MS;
-      const maxDepth = Math.min(
-        surfaceBottom - 2,
-        box.slotHeight * (0.25 + 0.4 * getNoise(seed)),
-      );
-      const depth = maxDepth * Math.sin(Math.PI * progress);
-      const drift = (getNoise(seed + 1) - 0.5) * streamWidth * 3 * progress;
-      bubble.style.left = `${streamLeft + drift}px`;
-      bubble.style.bottom = `${surfaceBottom - depth}px`;
-      bubble.style.opacity = String(
-        0.85 * Math.min(1, progress / 0.08) * (1 - progress) ** 0.6,
-      );
-      bubble.style.transform = `translate(-50%, 50%) scale(${0.6 + 0.6 * getNoise(seed + 2)})`;
-    });
 
     const spread = spreadRef.current;
     if (spread) {
@@ -154,15 +110,6 @@ export function PourImpact({ animation, animations, clocks }: PourImpactProps) {
           style={{ left: `${streamLeft}px` }}
         />
       )}
-      {BUBBLE_IDS.map((bubbleId) => (
-        <span
-          key={bubbleId}
-          ref={(element) => {
-            bubbleRefs.current[bubbleId] = element;
-          }}
-          className="absolute size-[3px] rounded-full bg-white/80 opacity-0"
-        />
-      ))}
       <span
         ref={rippleRef}
         className="absolute h-[2px] rounded-full bg-white/85 opacity-0"

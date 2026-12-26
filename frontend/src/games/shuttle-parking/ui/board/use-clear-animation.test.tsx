@@ -14,7 +14,7 @@ function ClearingLot({
   useShuttleParkingClearAnimation(ref, true, departureShown, onComplete);
   return (
     <div ref={ref}>
-      <ShuttleParkingClearCrowd size={4} colors={["a", "b"]} shown={false} />
+      <ShuttleParkingClearCrowd passengers={["a", "b", "a"]} shown={false} />
     </div>
   );
 }
@@ -47,7 +47,7 @@ describe("useShuttleParkingClearAnimation", () => {
 
     render(<ClearingLot onComplete={onComplete} />);
 
-    expect(finishers).toHaveLength(7);
+    expect(finishers).toHaveLength(3);
     for (const finish of finishers.slice(1)) finish();
     await act(() => vi.advanceTimersByTimeAsync(5_000));
     expect(onComplete).not.toHaveBeenCalled();

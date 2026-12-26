@@ -31,6 +31,6 @@ describe("WaterSortDiagnostics", () => {
   test("ウォーターソート固有の診断値を共通ダイアログへ表示すること", () => {
     expect(screen.getByText("レベル 3")).toBeTruthy();
     expect(screen.getByText("diagnostics-ui-seed")).toBeTruthy();
-    expect(screen.getByText("色 5 / 容量 4 / 空 2")).toBeTruthy();
+    expect(screen.getByText("種類 5 / 容量 4 / 空 2")).toBeTruthy();
   });
 });
