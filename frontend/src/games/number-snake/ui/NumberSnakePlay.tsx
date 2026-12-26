@@ -15,6 +15,7 @@ import { NumberSnakeBoard } from "@/games/number-snake/ui/board/NumberSnakeBoard
 import { NumberSnakeGround } from "@/games/number-snake/ui/NumberSnakeGround";
 import { NumberSnakeNumberPad } from "@/games/number-snake/ui/NumberSnakeNumberPad";
 import { NumberSnakeStatusAnnouncement } from "@/games/number-snake/ui/NumberSnakePlay/NumberSnakeStatusAnnouncement";
+import { numberSnakeGroundDesign } from "@/games/number-snake/ui/number-snake-ground-design";
 import { NumberSnakeResultScreen } from "@/games/number-snake/ui/result/NumberSnakeResultScreen";
 import { NUMBER_SNAKE_CORRECTION_LABEL } from "@/games/number-snake/ui/score-vocabulary";
 import { useNumberSnakeSoundEffects } from "@/games/number-snake/ui/use-number-snake-sound-effects";
@@ -82,6 +83,7 @@ export function NumberSnakePlay({
       result={result}
       title={NUMBER_SNAKE_DISPLAY_NAME}
       background={<NumberSnakeGround />}
+      groundDesign={numberSnakeGroundDesign}
       metrics={[
         {
           type: "count",

@@ -9,6 +9,7 @@ import type { PackingPuzzleCell } from "@/games/packing-puzzle/puzzle/shape";
 import { useLidClosing } from "@/games/packing-puzzle/ui/board/clear/use-lid-closing";
 import { PackingPuzzleBoard } from "@/games/packing-puzzle/ui/board/PackingPuzzleBoard";
 import { PackingPuzzleGround } from "@/games/packing-puzzle/ui/PackingPuzzleGround";
+import { packingPuzzleGroundDesign } from "@/games/packing-puzzle/ui/packing-puzzle-ground-design";
 import { PackingPuzzleResultScreen } from "@/games/packing-puzzle/ui/result/PackingPuzzleResultScreen";
 import { usePackingPuzzleSoundEffects } from "@/games/packing-puzzle/ui/use-packing-puzzle-sound-effects";
 import type {
@@ -66,6 +67,7 @@ export function PackingPuzzlePlay({
       result={result}
       title={PACKING_PUZZLE_DISPLAY_NAME}
       background={<PackingPuzzleGround />}
+      groundDesign={packingPuzzleGroundDesign}
       metrics={[{ type: "elapsed-time", elapsedMs }]}
       canRestart={canRestart}
       onRestart={onRestart}

@@ -37,9 +37,8 @@ import {
   type TsumeShogiHandAvailability,
 } from "@/games/tsume-shogi/ui/TsumeShogiHand";
 import { TsumeShogiPlayStatus } from "@/games/tsume-shogi/ui/TsumeShogiPlayStatus";
-import { tsumeShogiToneClassNames } from "@/games/tsume-shogi/ui/tsume-shogi-tone";
+import { tsumeShogiGroundDesign } from "@/games/tsume-shogi/ui/tsume-shogi-ground-design";
 import { useTsumeShogiSoundEffects } from "@/games/tsume-shogi/ui/use-tsume-shogi-sound-effects";
-import { cn } from "@/lib/utils";
 
 type TsumeShogiPlayProps = GamePlayScreenProps<
   TsumeShogiDifficulty,
@@ -169,6 +168,7 @@ export function TsumeShogiPlay({
       title={TSUME_SHOGI_DISPLAY_NAME}
       entryAnimation={false}
       background={<TsumeShogiGround />}
+      groundDesign={tsumeShogiGroundDesign}
       metrics={[
         { type: "problem-fact", text: `${plies}手詰` },
         { type: "count", label: "手数", count: playedPlies, reservedDigits: 1 },
@@ -196,12 +196,7 @@ export function TsumeShogiPlay({
       )}
     >
       <TsumeShogiPieceDefs>
-        <main
-          className={cn(
-            "flex min-h-0 flex-1 items-center justify-center py-1 [container-type:size]",
-            tsumeShogiToneClassNames.tableSurface,
-          )}
-        >
+        <main className="flex min-h-0 flex-1 items-center justify-center py-1 [container-type:size]">
           <TsumeShogiBoardGroup
             board={
               <TsumeShogiClearAnimation

@@ -16,6 +16,7 @@ import type { SlidePuzzleBoard as SlidePuzzleBoardState } from "@/games/slide-pu
 import { SlidePuzzleBoard } from "@/games/slide-puzzle/ui/board/SlidePuzzleBoard";
 import { SlidePuzzleResultScreen } from "@/games/slide-puzzle/ui/result/SlidePuzzleResultScreen";
 import { SlidePuzzleGround } from "@/games/slide-puzzle/ui/SlidePuzzleGround";
+import { slidePuzzleGroundDesign } from "@/games/slide-puzzle/ui/slide-puzzle-ground-design";
 import { useSlidePuzzleSoundEffects } from "@/games/slide-puzzle/ui/use-slide-puzzle-sound-effects";
 
 type SlidePuzzlePlayProps = GamePlayScreenProps<
@@ -102,6 +103,7 @@ export function SlidePuzzlePlay({
       result={result}
       title={SLIDE_PUZZLE_DISPLAY_NAME}
       background={<SlidePuzzleGround />}
+      groundDesign={slidePuzzleGroundDesign}
       metrics={[
         { type: "count", label: "手数", count: moveCount },
         { type: "elapsed-time", elapsedMs },

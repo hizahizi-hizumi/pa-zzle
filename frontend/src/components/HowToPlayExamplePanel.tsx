@@ -4,7 +4,6 @@ import {
   Fragment,
   type KeyboardEvent,
   type ReactNode,
-  type RefObject,
   type SyntheticEvent,
   useCallback,
   useContext,
@@ -425,15 +424,6 @@ export function useReportHowToPlayExampleChange(): (changed: boolean) => void {
   return (changed) => report?.(exampleId, changed);
 }
 
-const PanelElementContext = createContext<RefObject<HTMLElement | null> | null>(
-  null,
-);
-
-// 地が面の中の例に合わせて描けるよう、面の要素を渡す。
-export function useHowToPlayExamplePanelElement(): RefObject<HTMLElement | null> | null {
-  return useContext(PanelElementContext);
-}
-
 type ChangedExample = { exampleId: string; figure: number | null };
 
 export function HowToPlayExamplePanel({
@@ -451,7 +441,6 @@ export function HowToPlayExamplePanel({
   );
   const operatedFigureRef = useRef<number | null>(null);
   const figureBeforePointerRef = useRef<number | null>(null);
-  const panelRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const examplesRef = useRef<HTMLDivElement>(null);
 
@@ -564,7 +553,6 @@ export function HowToPlayExamplePanel({
       : null);
   return (
     <div
-      ref={panelRef}
       data-reset-button-placement={
         resettable ? resetButtonLayout.placement : undefined
       }
@@ -589,7 +577,7 @@ export function HowToPlayExamplePanel({
           aria-hidden="true"
           className="absolute inset-0 -z-10 overflow-hidden rounded-lg"
         >
-          <PanelElementContext value={panelRef}>{ground}</PanelElementContext>
+          {ground}
         </div>
       )}
       <div ref={contentRef} className="@container relative">

@@ -66,11 +66,6 @@ import {
   exampleFigureStyle,
   getExampleEquationStyle,
 } from "@/games/fukumenzan/ui/FukumenzanHowToPlayDialog/figure-size";
-import {
-  getExampleEquationAttributes,
-  gridNudgeClassName,
-  gridNudgeTargetAttributes,
-} from "@/games/fukumenzan/ui/FukumenzanHowToPlayDialog/use-equation-grid";
 import { fukumenzanToneClassNames } from "@/games/fukumenzan/ui/fukumenzan-tone";
 import { FUKUMENZAN_INPUT_LABELS } from "@/games/fukumenzan/ui/input-labels";
 import { useFukumenzanSoundEffects } from "@/games/fukumenzan/ui/use-fukumenzan-sound-effects";
@@ -249,16 +244,13 @@ export function TouchableExample({
       figure={
         <div
           ref={scopeRef}
-          {...gridNudgeTargetAttributes}
           className={cn(
             exampleFigureClassName,
-            gridNudgeClassName,
             !showsCards && cardlessExampleClassName,
           )}
           style={exampleFigureStyle}
         >
           <div
-            {...getExampleEquationAttributes(problem)}
             className="[container-type:size]"
             style={getExampleEquationStyle(problem)}
           >

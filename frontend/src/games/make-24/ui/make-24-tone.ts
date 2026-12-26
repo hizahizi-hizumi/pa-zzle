@@ -1,9 +1,9 @@
-/** 式・目標・ボタン・地を、1つの青の濃淡で塗る。 */
 export const make24ToneClassNames = {
-  ground: "bg-[#c9d9ff]",
+  ground: "bg-[#cbd5ee]",
   ink: "text-[#12235a]",
-  /** 打つ前の目標の「= 24」。 */
-  aimedTarget: "text-[#8296ce]",
+  /** 打ちかけの数字と、補って見せる閉じかっこ。 */
+  pendingInk: "text-[#12235a]/30",
+  unreachedTarget: "text-[#8296ce]",
   numberKey: "bg-[#a9c1fb] text-[#12235a]",
   usedNumberKey: "bg-[#a9c1fb]/40 text-transparent",
   operatorKey: "text-[#12235a]/85",

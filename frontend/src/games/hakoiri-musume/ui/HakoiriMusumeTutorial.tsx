@@ -42,6 +42,7 @@ import type {
 } from "@/games/hakoiri-musume/ui/board/piece-cue";
 import { HakoiriMusumeGround } from "@/games/hakoiri-musume/ui/HakoiriMusumeGround";
 import { HakoiriMusumeHowToPlayDialog } from "@/games/hakoiri-musume/ui/HakoiriMusumeHowToPlayDialog";
+import { hakoiriMusumeGroundDesign } from "@/games/hakoiri-musume/ui/hakoiri-musume-ground-design";
 import { useHakoiriMusumeSoundEffects } from "@/games/hakoiri-musume/ui/use-hakoiri-musume-sound-effects";
 import type { GameProgress } from "@/games/play";
 import {
@@ -504,6 +505,7 @@ export function HakoiriMusumeTutorial({
       title={HAKOIRI_MUSUME_DISPLAY_NAME}
       pictogramSvg={pictogramSvg}
       background={<HakoiriMusumeGround />}
+      groundDesign={hakoiriMusumeGroundDesign}
       intro={hakoiriMusumeTutorial.intro}
       recap={hakoiriMusumeTutorial.rules.map(({ label }) => label)}
       message={getMessage()}

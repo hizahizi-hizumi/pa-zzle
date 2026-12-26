@@ -53,6 +53,7 @@ import { ShikakuGround } from "@/games/shikaku/ui/ShikakuGround";
 import { ShikakuHowToPlayDialog } from "@/games/shikaku/ui/ShikakuHowToPlayDialog";
 import { useAlternatingItem } from "@/games/shikaku/ui/ShikakuTutorial/use-alternating-item";
 import { useHasSettled } from "@/games/shikaku/ui/ShikakuTutorial/use-has-settled";
+import { shikakuGroundDesign } from "@/games/shikaku/ui/shikaku-ground-design";
 import { useShikakuSoundEffects } from "@/games/shikaku/ui/use-shikaku-sound-effects";
 import {
   completeTutorial,
@@ -467,6 +468,7 @@ export function ShikakuTutorial({
       title={SHIKAKU_DISPLAY_NAME}
       pictogramSvg={pictogramSvg}
       background={<ShikakuGround />}
+      groundDesign={shikakuGroundDesign}
       intro={shikakuTutorial.intro}
       recap={shikakuTutorialRecap}
       message={getMessage()}

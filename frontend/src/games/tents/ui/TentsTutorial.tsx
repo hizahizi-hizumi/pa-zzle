@@ -44,6 +44,7 @@ import { TentsBoard } from "@/games/tents/ui/board/TentsBoard";
 import { campColorStyle } from "@/games/tents/ui/camp-colors";
 import { TentsGround } from "@/games/tents/ui/TentsGround";
 import { TentsHowToPlayDialog } from "@/games/tents/ui/TentsHowToPlayDialog";
+import { tentsGroundDesign } from "@/games/tents/ui/tents-ground-design";
 import { useDuskSkip } from "@/games/tents/ui/use-dusk-skip";
 import {
   playTreeRustleSound,
@@ -468,6 +469,7 @@ export function TentsTutorial({
       title={TENTS_DISPLAY_NAME}
       pictogramSvg={pictogramSvg}
       background={<TentsGround dusk={finished} duskSkipped={duskSkipped} />}
+      groundDesign={tentsGroundDesign}
       intro={tentsTutorial.intro}
       recap={recap}
       message={getMessage()}

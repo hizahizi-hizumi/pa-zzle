@@ -251,7 +251,9 @@ export function FormulaPanel({
                   data-written-token={tone === "written" ? "" : undefined}
                   className={cn(
                     "relative flex shrink-0 justify-center",
-                    tone !== "written" && !cleared && "opacity-30",
+                    tone !== "written" &&
+                      !cleared &&
+                      make24ToneClassNames.pendingInk,
                   )}
                   style={{
                     width: `${widthEm}em`,

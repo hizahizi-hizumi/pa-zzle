@@ -1,10 +1,12 @@
 import { BrandMark } from "@/components/BrandMark";
+import { cn } from "@/lib/utils";
 import { Link } from "@/router";
 
 type BrandIdentityHeaderProps = {
   linkToHome?: boolean;
   size?: "compact" | "regular";
   pinned?: boolean;
+  seeThrough?: boolean;
 };
 
 const brandIdentityHeaderClassNames = {
@@ -26,13 +28,20 @@ export function BrandIdentityHeader({
   linkToHome = false,
   size = "compact",
   pinned = false,
+  seeThrough = false,
 }: BrandIdentityHeaderProps) {
   const brandMark = <BrandMark size={brandMarkSize[size]} />;
 
   return (
     <header
       // ブラウザの採色に上端の面を残すため、プレイ・結果では固定する。
-      className={`${brandIdentityHeaderClassNames[size]} bg-[var(--browser-surface,var(--background))] ${pinned ? "sticky top-0 z-20" : ""}`}
+      className={cn(
+        brandIdentityHeaderClassNames[size],
+        "bg-[var(--browser-surface,var(--background))]",
+        pinned && "sticky top-0 z-20",
+        // 採色は計算後の背景色を読むので、地を見せるときも背景色は残し、文字の形に切り抜いて描かない。
+        seeThrough && "bg-clip-text",
+      )}
     >
       {linkToHome ? (
         <Link to="/" aria-label="pa-zzle ホーム" className="flex">

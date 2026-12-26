@@ -29,6 +29,7 @@ import {
   listReflectionStockPieces,
   ReflectionStock,
 } from "@/games/reflection/ui/ReflectionStock";
+import { reflectionGroundDesign } from "@/games/reflection/ui/reflection-ground-design";
 import { ReflectionResultScreen } from "@/games/reflection/ui/result/ReflectionResultScreen";
 import { useReflectionSoundEffects } from "@/games/reflection/ui/use-reflection-sound-effects";
 
@@ -140,6 +141,7 @@ export function ReflectionPlay({
       result={result}
       title={REFLECTION_DISPLAY_NAME}
       background={<ReflectionGround />}
+      groundDesign={reflectionGroundDesign}
       metrics={[{ type: "elapsed-time", elapsedMs }]}
       canRestart={canRestart}
       onRestart={onRestart}

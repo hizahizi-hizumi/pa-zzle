@@ -1,12 +1,13 @@
-import { type ReactNode, type Ref, useState } from "react";
+import { type CSSProperties, type ReactNode, type Ref, useState } from "react";
 
 import { BrandIdentityHeader } from "@/components/BrandIdentityHeader";
 import { BrowserBottomSurface } from "@/components/BrowserBottomSurface";
-import { PlayHeader } from "@/components/PlayHeader";
 import {
-  type PlayGroundTone,
-  playGroundToneClassNames,
-} from "@/components/play-ground-tone";
+  type PlayGroundDesign,
+  PlayGroundOverlay,
+} from "@/components/PlayGroundOverlay";
+import { PlayHeader } from "@/components/PlayHeader";
+import { playGroundTextClassName } from "@/components/play-ground-text";
 import type { PlayHeaderMetric } from "@/components/play-header-metric";
 import type {
   GamePlayScreenProps,
@@ -30,8 +31,7 @@ type GamePlayFrameProps<Result> = Pick<
     title: string;
     entryAnimation?: boolean;
     background?: ReactNode;
-    /** `background` の明るさ。見出しの色を合わせる。 */
-    groundTone?: PlayGroundTone;
+    groundDesign: PlayGroundDesign;
     metrics: readonly PlayHeaderMetric[];
     trailingAction?: ReactNode;
     renderResultScreen: (result: Result) => ReactNode;
@@ -46,7 +46,7 @@ export function GamePlayFrame<Result>({
   title,
   entryAnimation = true,
   background,
-  groundTone = "light",
+  groundDesign,
   metrics,
   trailingAction,
   canRestart,
@@ -71,6 +71,7 @@ export function GamePlayFrame<Result>({
   return (
     <section
       ref={ref}
+      style={{ "--play-line-color": groundDesign.lineColor } as CSSProperties}
       className="fixed inset-0 z-(--layer-overlay) flex min-h-svh flex-col overflow-hidden bg-[var(--browser-surface,var(--background))]"
     >
       <div
@@ -79,10 +80,9 @@ export function GamePlayFrame<Result>({
         className="pointer-events-none absolute inset-0 -z-10"
       >
         {background ?? <div className="size-full bg-background" />}
+        <PlayGroundOverlay design={groundDesign} showsMotif />
       </div>
-      <div className={cn("contents", playGroundToneClassNames[groundTone])}>
-        <BrandIdentityHeader pinned />
-      </div>
+      <BrandIdentityHeader pinned seeThrough />
       <div
         className={cn(
           "flex min-h-0 flex-1 flex-col pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]",
@@ -90,7 +90,7 @@ export function GamePlayFrame<Result>({
             "animate-in duration-(--duration-slow) ease-enter fade-in motion-reduce:animate-none",
         )}
       >
-        <div className={cn("contents", playGroundToneClassNames[groundTone])}>
+        <div className={cn("contents", playGroundTextClassName)}>
           <PlayHeader
             title={title}
             metrics={metrics}
@@ -112,7 +112,7 @@ export function GamePlayFrame<Result>({
         })}
         {children}
       </div>
-      <BrowserBottomSurface />
+      <BrowserBottomSurface seeThrough />
     </section>
   );
 }

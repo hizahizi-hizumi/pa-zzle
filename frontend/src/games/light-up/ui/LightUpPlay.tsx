@@ -13,6 +13,7 @@ import { listLightUpClearSteps } from "@/games/light-up/ui/board/clear/clear-ste
 import { LightUpClearAnimation } from "@/games/light-up/ui/board/clear/LightUpClearAnimation";
 import { LightUpBoard } from "@/games/light-up/ui/board/LightUpBoard";
 import { LightUpGround } from "@/games/light-up/ui/LightUpGround";
+import { lightUpGroundDesign } from "@/games/light-up/ui/light-up-ground-design";
 import { LightUpResultScreen } from "@/games/light-up/ui/result/LightUpResultScreen";
 import { LIGHT_UP_REMOVED_BULB_LABEL } from "@/games/light-up/ui/score-vocabulary";
 import { useLightUpSoundEffects } from "@/games/light-up/ui/use-light-up-sound-effects";
@@ -67,6 +68,7 @@ export function LightUpPlay({
       result={result}
       title={LIGHT_UP_DISPLAY_NAME}
       background={<LightUpGround />}
+      groundDesign={lightUpGroundDesign}
       metrics={[
         {
           type: "count",

@@ -20,6 +20,7 @@ import {
   FUKUMENZAN_SCORE_MAXIMUMS,
   FUKUMENZAN_SPEED_ZERO_SCORE_RATIO,
 } from "@/games/fukumenzan/score";
+import { FukumenzanGround } from "@/games/fukumenzan/ui/FukumenzanGround";
 import { EquationFigure } from "@/games/fukumenzan/ui/FukumenzanHowToPlayDialog/EquationFigure";
 import {
   candidateFigure,
@@ -38,7 +39,6 @@ import {
   usedCandidateOperationExample,
 } from "@/games/fukumenzan/ui/FukumenzanHowToPlayDialog/example-definitions";
 import { GoalPlayback } from "@/games/fukumenzan/ui/FukumenzanHowToPlayDialog/GoalPlayback";
-import { PanelGround } from "@/games/fukumenzan/ui/FukumenzanHowToPlayDialog/PanelGround";
 import { ignoreFigureEvent } from "@/games/fukumenzan/ui/FukumenzanHowToPlayDialog/static-input";
 import { TouchableExample } from "@/games/fukumenzan/ui/FukumenzanHowToPlayDialog/TouchableExample";
 import { FUKUMENZAN_INPUT_LABELS } from "@/games/fukumenzan/ui/input-labels";
@@ -64,8 +64,8 @@ const splitLevels = difficultyLevels
   .map(({ id }) => id)
   .filter((id) => getFukumenzanPoolSplitCount(id) > 0);
 
-/** 例と図を並べる面に敷く地。式のマスは地を透かして描くので、面そのものを本番と同じ方眼の紙にする。 */
-const panelGround = <PanelGround />;
+/** 例と図を並べる面に敷く地。式のマスは地を透かして描くので、面そのものを本番と同じ色の紙にする。 */
+const panelGround = <FukumenzanGround />;
 
 /** 形のルール。できる形とできない形を、どちらも触れる例にして対で並べる。 */
 function renderPairRule(

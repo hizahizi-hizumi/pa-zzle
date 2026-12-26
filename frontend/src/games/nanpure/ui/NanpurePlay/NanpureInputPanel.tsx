@@ -42,12 +42,14 @@ export function NanpureInputPanel({
       <div className="mx-auto grid w-full max-w-xl gap-3">
         <div className="grid grid-cols-3">
           <PlayActionButton
+            onGround
             icon={<Undo2 />}
             label={PLAY_OPERATION_LABELS.undo}
             onClick={onUndo}
             disabled={!interactionEnabled || !canUndo}
           />
           <PlayActionButton
+            onGround
             icon={<Eraser />}
             label={NANPURE_INPUT_LABELS.erase}
             onClick={onErase}
@@ -58,6 +60,7 @@ export function NanpureInputPanel({
             }
           />
           <PlayActionButton
+            onGround
             icon={<Pencil />}
             label={NANPURE_INPUT_LABELS.notes}
             active={notesMode}

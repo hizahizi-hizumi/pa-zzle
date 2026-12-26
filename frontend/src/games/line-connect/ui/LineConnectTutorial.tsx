@@ -46,6 +46,7 @@ import { LineConnectBoard } from "@/games/line-connect/ui/board/LineConnectBoard
 import { LineConnectGround } from "@/games/line-connect/ui/LineConnectGround";
 import { LineConnectHowToPlayDialog } from "@/games/line-connect/ui/LineConnectHowToPlayDialog";
 import { LineConnectTutorialRewind } from "@/games/line-connect/ui/LineConnectTutorial/LineConnectTutorialRewind";
+import { lineConnectGroundDesign } from "@/games/line-connect/ui/line-connect-ground-design";
 import { useLineConnectArrowKeys } from "@/games/line-connect/ui/use-line-connect-arrow-keys";
 import { useLineConnectSoundEffects } from "@/games/line-connect/ui/use-line-connect-sound-effects";
 import type { GameProgress } from "@/games/play";
@@ -450,6 +451,7 @@ export function LineConnectTutorial({
       title={LINE_CONNECT_DISPLAY_NAME}
       pictogramSvg={pictogramSvg}
       background={<LineConnectGround />}
+      groundDesign={lineConnectGroundDesign}
       intro={lineConnectTutorial.intro}
       recap={lineConnectTutorial.rules.map(({ label }) => label)}
       message={getMessage()}

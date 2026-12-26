@@ -1,5 +1,5 @@
 export const iceFloorMazeTone = {
-  snowfield: "#dfe8f1",
+  snowfield: "#c6dfec",
   ice: "#b9e0f4",
   iceDeep: "#3f8fc8",
   iceShallow: "#ffffff",

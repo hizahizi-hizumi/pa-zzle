@@ -315,7 +315,7 @@ export function HowToPlayFigure({
             {hinted ? (
               // 数字のあるマスでは、数字を隠さないよう指を右下の角に寄せる。
               <HowToPlayPressHint
-                ground="dark"
+                ground="light"
                 frame="inside"
                 outline="square"
                 pointer={cell === null ? "center" : "inside-corner"}

@@ -9,6 +9,7 @@ import type { NurikabeCellView } from "@/games/nurikabe/session/session";
 import { NurikabeClearAnimation } from "@/games/nurikabe/ui/board/clear/NurikabeClearAnimation";
 import { NurikabeBoard } from "@/games/nurikabe/ui/board/NurikabeBoard";
 import { NurikabeGround } from "@/games/nurikabe/ui/NurikabeGround";
+import { nurikabeGroundDesign } from "@/games/nurikabe/ui/nurikabe-ground-design";
 import { NurikabeResultScreen } from "@/games/nurikabe/ui/result/NurikabeResultScreen";
 import { NURIKABE_SEA_ERASURE_LABEL } from "@/games/nurikabe/ui/score-vocabulary";
 import { useNurikabeSoundEffects } from "@/games/nurikabe/ui/use-nurikabe-sound-effects";
@@ -80,6 +81,7 @@ export function NurikabePlay({
       result={result}
       title={NURIKABE_DISPLAY_NAME}
       background={<NurikabeGround />}
+      groundDesign={nurikabeGroundDesign}
       metrics={[
         {
           type: "count",

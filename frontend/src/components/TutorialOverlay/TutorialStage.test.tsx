@@ -4,27 +4,19 @@ import {
   fireEvent,
   render,
   screen,
-  waitFor,
   within,
 } from "@testing-library/react";
 import type { ReactNode } from "react";
-import type { PlayGroundTone } from "@/components/play-ground-tone";
 import type { TutorialFinish } from "@/components/TutorialOverlay/TutorialScreen";
 import {
   TutorialStage,
   type TutorialStageBoardIntro,
 } from "@/components/TutorialOverlay/TutorialStage";
-import { TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE } from "@/components/TutorialSpotlight";
 import { useTutorialMusicState } from "@/components/tutorial-music-state";
 import type { TutorialMessage, TutorialPhase } from "@/games/tutorial";
 
 vi.mock("@/components/tutorial-music-state", () => ({
   useTutorialMusicState: vi.fn(),
-}));
-
-// jsdom はキャンバスから色を読めない。
-vi.mock("@/lib/css-color", () => ({
-  readCssColorRgba: () => [56, 74, 133, 255],
 }));
 
 const intro = {
@@ -72,7 +64,6 @@ describe("TutorialStage", () => {
     hintRequestable = false,
     advanceable = false,
     howToPlay = false,
-    groundTone,
     renderPhrase,
   }: {
     open?: boolean;
@@ -83,7 +74,6 @@ describe("TutorialStage", () => {
     hintRequestable?: boolean;
     advanceable?: boolean;
     howToPlay?: boolean;
-    groundTone?: PlayGroundTone;
     renderPhrase?: (phrase: string) => ReactNode;
   } = {}): (nextPhase: TutorialPhase) => void {
     function createStage(shownPhase: TutorialPhase) {
@@ -93,7 +83,7 @@ describe("TutorialStage", () => {
           title="テストパズル"
           pictogramSvg="<svg></svg>"
           background={<div />}
-          groundTone={groundTone}
+          groundDesign={{ motifUrl: "/motif.svg", lineColor: "#1b4f60" }}
           intro={intro}
           recap={recap}
           message={defaultMessage}
@@ -104,13 +94,7 @@ describe("TutorialStage", () => {
           finish={finish}
           renderBoard={(currentIntro) => {
             boardIntro = currentIntro;
-            return (
-              <div
-                role="group"
-                aria-label="盤面"
-                {...{ [TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE]: "" }}
-              />
-            );
+            return <div role="group" aria-label="盤面" />;
           }}
           onIntroEnd={onIntroEnd}
           onRestart={onRestart}
@@ -137,51 +121,15 @@ describe("TutorialStage", () => {
     return (nextPhase) => rerender(createStage(nextPhase));
   }
 
-  describe("地の明るさを渡した場合", () => {
-    beforeEach(() => {
-      vi.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue(
-        new DOMRect(0, 0, 100, 100),
-      );
-    });
-
-    afterEach(() => {
-      vi.restoreAllMocks();
-    });
-
-    test.each([
-      [
-        "明るい地では、文字を明るい配色のままにし、覆いを盤面の色から離す",
-        "light",
-        false,
-        "rgb(116, 128, 170)",
-      ],
-      [
-        "暗い地では、文字を暗い配色にし、覆いを盤面の色に近づける",
-        "dark",
-        true,
-        "rgb(76, 92, 145)",
-      ],
-    ] as const)("%sこと", async (_, groundTone, darkText, wash) => {
-      renderStage({ phase: "playing", spotlighting: true, groundTone });
-      const washPath = await waitFor(function findWashPath() {
-        const path = getScreen().querySelector(
-          "[data-tutorial-focus-scrim] > path",
-        );
-        expect(path).not.toBeNull();
-        return path;
-      });
-      const shown = {
-        darkText: screen.getByText("最初の一言").closest(".dark") !== null,
-        wash: washPath?.getAttribute("fill"),
-      };
-
-      expect(shown).toEqual({ darkText, wash });
-    });
-  });
-
   describe("入口を見せる場合", () => {
     beforeEach(() => {
       renderStage();
+    });
+
+    test("見出しに、押した跡を重ねないこと", () => {
+      const motif = document.querySelector("image[filter]");
+
+      expect(motif).toBeNull();
     });
 
     test("ゴールの盤面に、何をするパズルかとゴールの一言を添え、はじめるだけを出すこと", () => {

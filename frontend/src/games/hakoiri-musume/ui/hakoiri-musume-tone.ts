@@ -8,10 +8,10 @@ import type { HakoiriMusumePieceShape } from "@/games/hakoiri-musume/puzzle/boar
  */
 export const hakoiriMusumeToneClassNames = {
   /**
-   * 箱を置いた畳の地。盤の周りから見出しとブランドの帯までつなげる。桐の縁より緑に寄せた淡い灰色にし、縁と落ち影が浮いて見える
+   * 箱を置いた畳の地。盤の周りから見出しとブランドの帯までつなげる。桐の縁より緑に寄せた淡い色にし、縁と落ち影が浮いて見える
    * 明るさの差を残す。ダークでは箱の縁の明るさが変わらないので、地だけを暗くする。
    */
-  tableSurface: "bg-[#dcdccf] dark:bg-[#22241f]",
+  tableSurface: "bg-[#cfcba0] dark:bg-[#22241f]",
   /** 桐の箱の縁。淡い木の色に、縦に通る細かな柾目を重ねる。 */
   boxRim:
     "bg-[#e3d1ac] bg-[repeating-linear-gradient(90deg,rgb(120_90_50/0.07)_0_1px,transparent_1px_5px),linear-gradient(160deg,#ecdcbc,#d6c196)]",
@@ -22,16 +22,16 @@ export const hakoiriMusumeToneClassNames = {
   boxFloor:
     "bg-[#6f5a3f] shadow-[inset_0_3px_6px_rgb(30_18_5/0.55),inset_0_0_0_1px_rgb(30_18_5/0.35)]",
   /**
-   * 出口の切り欠き。箱の底の色から、縁の外の、箱を置いた畳の地（`tableSurface`）の色へ移し、溝ではなく外へ抜けて見せる。
+   * 出口の切り欠き。箱の底の色から、縁の外の、箱を置いた畳の地（`tableSurface`）の色へ、下と右の出口では地の斜めの濃い側の色へ移し、溝ではなく外へ抜けて見せる。
    * 切り欠いた縁の両側の木口に明るい線を入れる。出口のある辺ごとに、移す向きと木口の線の向きを変える。
    */
   exitOpening: {
     bottom:
-      "bg-[linear-gradient(180deg,#6f5a3f,#dcdccf)] dark:bg-[linear-gradient(180deg,#6f5a3f,#22241f)] shadow-[inset_0_3px_4px_-2px_rgb(30_18_5/0.55),inset_1.5px_0_0_rgb(255_246_225/0.7),inset_-1.5px_0_0_rgb(255_246_225/0.7)]",
-    top: "bg-[linear-gradient(0deg,#6f5a3f,#dcdccf)] dark:bg-[linear-gradient(0deg,#6f5a3f,#22241f)] shadow-[inset_0_-3px_4px_-2px_rgb(30_18_5/0.55),inset_1.5px_0_0_rgb(255_246_225/0.7),inset_-1.5px_0_0_rgb(255_246_225/0.7)]",
+      "bg-[linear-gradient(180deg,#6f5a3f,color-mix(in_srgb,var(--play-line-color,#cfcba0)_10%,#cfcba0))] dark:bg-[linear-gradient(180deg,#6f5a3f,#22241f)] shadow-[inset_0_3px_4px_-2px_rgb(30_18_5/0.55),inset_1.5px_0_0_rgb(255_246_225/0.7),inset_-1.5px_0_0_rgb(255_246_225/0.7)]",
+    top: "bg-[linear-gradient(0deg,#6f5a3f,#cfcba0)] dark:bg-[linear-gradient(0deg,#6f5a3f,#22241f)] shadow-[inset_0_-3px_4px_-2px_rgb(30_18_5/0.55),inset_1.5px_0_0_rgb(255_246_225/0.7),inset_-1.5px_0_0_rgb(255_246_225/0.7)]",
     right:
-      "bg-[linear-gradient(90deg,#6f5a3f,#dcdccf)] dark:bg-[linear-gradient(90deg,#6f5a3f,#22241f)] shadow-[inset_3px_0_4px_-2px_rgb(30_18_5/0.55),inset_0_1.5px_0_rgb(255_246_225/0.7),inset_0_-1.5px_0_rgb(255_246_225/0.7)]",
-    left: "bg-[linear-gradient(270deg,#6f5a3f,#dcdccf)] dark:bg-[linear-gradient(270deg,#6f5a3f,#22241f)] shadow-[inset_-3px_0_4px_-2px_rgb(30_18_5/0.55),inset_0_1.5px_0_rgb(255_246_225/0.7),inset_0_-1.5px_0_rgb(255_246_225/0.7)]",
+      "bg-[linear-gradient(90deg,#6f5a3f,color-mix(in_srgb,var(--play-line-color,#cfcba0)_10%,#cfcba0))] dark:bg-[linear-gradient(90deg,#6f5a3f,#22241f)] shadow-[inset_3px_0_4px_-2px_rgb(30_18_5/0.55),inset_0_1.5px_0_rgb(255_246_225/0.7),inset_0_-1.5px_0_rgb(255_246_225/0.7)]",
+    left: "bg-[linear-gradient(270deg,#6f5a3f,#cfcba0)] dark:bg-[linear-gradient(270deg,#6f5a3f,#22241f)] shadow-[inset_-3px_0_4px_-2px_rgb(30_18_5/0.55),inset_0_1.5px_0_rgb(255_246_225/0.7),inset_0_-1.5px_0_rgb(255_246_225/0.7)]",
   },
   /** 目標の駒が抜け切ったときに出口の縁に差す光。出口の外の端から、箱の底へ向けて薄れる。出口のある辺ごとに向きを変える。 */
   exitLight: {

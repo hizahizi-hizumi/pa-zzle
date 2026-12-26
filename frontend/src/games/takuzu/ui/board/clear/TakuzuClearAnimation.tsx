@@ -18,12 +18,12 @@ export const CLEAR_WAVE_PEAK_MS =
 const CLEAR_HOLD_MS = 240;
 
 const clearWaveKeyframes: Keyframe[] = [
-  { filter: "brightness(1) drop-shadow(0 0 0 rgb(124 242 160 / 0))" },
+  { filter: "brightness(1) drop-shadow(0 0 0 rgb(0 134 63 / 0))" },
   {
-    filter: "brightness(2.4) drop-shadow(0 0 6px rgb(124 242 160 / 0.9))",
+    filter: "brightness(1.25) drop-shadow(0 0 6px rgb(0 134 63 / 0.7))",
     offset: CLEAR_WAVE_PEAK_OFFSET,
   },
-  { filter: "brightness(1) drop-shadow(0 0 0 rgb(124 242 160 / 0))" },
+  { filter: "brightness(1) drop-shadow(0 0 0 rgb(0 134 63 / 0))" },
 ];
 
 function getWaveStep(element: HTMLElement): number {

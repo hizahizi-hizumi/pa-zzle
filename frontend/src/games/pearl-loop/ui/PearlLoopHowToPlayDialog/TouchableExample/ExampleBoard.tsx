@@ -15,6 +15,7 @@ import {
 } from "@/games/pearl-loop/ui/PearlLoopHowToPlayDialog/figure-size";
 import { getPearlLoopHintPlacement } from "@/games/pearl-loop/ui/PearlLoopHowToPlayDialog/TouchableExample/hint-placement";
 import type { PearlLoopTouchableExample } from "@/games/pearl-loop/ui/PearlLoopHowToPlayDialog/use-touchable-example";
+import { skyColors } from "@/games/pearl-loop/ui/sky-colors";
 import { cn } from "@/lib/utils";
 
 type ExampleBoardProps = { touchable: PearlLoopTouchableExample };
@@ -52,10 +53,10 @@ export function ExampleBoard({ touchable }: ExampleBoardProps) {
           <HowToPlayPressHint
             frame="edge"
             pointer="outside-corner"
-            ground="dark"
+            ground="light"
           />
         ) : (
-          <HowToPlayTraceHint ground="dark" />
+          <HowToPlayTraceHint ground="light" />
         )}
       </span>
     );
@@ -67,7 +68,10 @@ export function ExampleBoard({ touchable }: ExampleBoardProps) {
       style={getPearlLoopFigureBoxStyle(board)}
     >
       {/* 盤の外まで広げた押せる範囲を、隣の例と元に戻すボタンに重ねないために切り取る。 */}
-      <div className="size-full overflow-clip rounded-md">
+      <div
+        className="size-full overflow-clip rounded-md"
+        style={{ backgroundColor: skyColors.sky }}
+      >
         <PearlLoopBoard
           board={board}
           edgeStates={example.session.puzzleState}

@@ -42,6 +42,7 @@ import {
 } from "@/games/pearl-loop/ui/board/PearlLoopBoard";
 import { PearlLoopGround } from "@/games/pearl-loop/ui/PearlLoopGround";
 import { PearlLoopHowToPlayDialog } from "@/games/pearl-loop/ui/PearlLoopHowToPlayDialog";
+import { pearlLoopGroundDesign } from "@/games/pearl-loop/ui/pearl-loop-ground-design";
 import { usePearlLoopSoundEffects } from "@/games/pearl-loop/ui/use-pearl-loop-sound-effects";
 import type { GameProgress } from "@/games/play";
 import {
@@ -241,7 +242,7 @@ export function PearlLoopTutorial({
   }
 
   function renderCue(cue: PearlLoopTutorialCellCue) {
-    // 暗い地のための印は縁が黒く、黒い真珠と紛れるので、白い縁の印を使う。
+    // 縁の黒い印は黒い真珠と紛れるので、白い縁の印を使う。
     return cue.kind === "mark" ? (
       <TutorialCue kind="mark" recallId={recallId} ground="light" />
     ) : (
@@ -358,7 +359,7 @@ export function PearlLoopTutorial({
       title={PEARL_LOOP_DISPLAY_NAME}
       pictogramSvg={pictogramSvg}
       background={<PearlLoopGround hasTextBelowBoard />}
-      groundTone="dark"
+      groundDesign={pearlLoopGroundDesign}
       intro={pearlLoopTutorial.intro}
       recap={pearlLoopTutorial.rules.map(({ label }) => label)}
       message={getMessage()}

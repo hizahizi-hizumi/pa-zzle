@@ -50,6 +50,7 @@ import { NumberSnakeBoard } from "@/games/number-snake/ui/board/NumberSnakeBoard
 import { NumberSnakeGround } from "@/games/number-snake/ui/NumberSnakeGround";
 import { NumberSnakeHowToPlayDialog } from "@/games/number-snake/ui/NumberSnakeHowToPlayDialog";
 import { NumberSnakeNumberPad } from "@/games/number-snake/ui/NumberSnakeNumberPad";
+import { numberSnakeGroundDesign } from "@/games/number-snake/ui/number-snake-ground-design";
 import { useNumberSnakeSoundEffects } from "@/games/number-snake/ui/use-number-snake-sound-effects";
 import {
   completeTutorial,
@@ -544,6 +545,7 @@ export function NumberSnakeTutorial({
       title={NUMBER_SNAKE_DISPLAY_NAME}
       pictogramSvg={pictogramSvg}
       background={<NumberSnakeGround />}
+      groundDesign={numberSnakeGroundDesign}
       intro={numberSnakeTutorial.intro}
       recap={numberSnakeTutorial.rules.map(({ label }) => label)}
       message={message}

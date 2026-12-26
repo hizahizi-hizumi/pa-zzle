@@ -1,7 +1,9 @@
+import { playGroundTextClassName } from "@/components/play-ground-text";
 import { TutorialCue } from "@/components/TutorialCue";
 import { InputModeToggle } from "@/games/minesweeper/ui/board/InputModeToggle";
 import type { MinesweeperInputMode } from "@/games/minesweeper/ui/board/MinesweeperBoard";
 import { StatusMetric } from "@/games/minesweeper/ui/MinesweeperTutorial/MinesweeperTutorialStatus/StatusMetric";
+import { cn } from "@/lib/utils";
 
 export type MinesweeperTutorialToggleCue = {
   recallId: number | null;
@@ -25,9 +27,14 @@ export function MinesweeperTutorialStatus({
 }: MinesweeperTutorialStatusProps) {
   return (
     <div className="flex h-11 items-center justify-between">
-      <div className="flex items-center gap-2 text-muted-foreground text-play-meta">
+      <div
+        className={cn(
+          "flex items-center gap-2 text-muted-foreground text-play-meta",
+          playGroundTextClassName,
+        )}
+      >
         <StatusMetric label="地雷" value={mineCount} />
-        <span aria-hidden="true" className="text-border">
+        <span aria-hidden="true" className="opacity-60">
           ·
         </span>
         <StatusMetric label="旗" value={flagCount} />

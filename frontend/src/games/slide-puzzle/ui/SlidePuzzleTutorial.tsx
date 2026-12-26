@@ -37,6 +37,7 @@ import { SlidePuzzleFrameSpace } from "@/games/slide-puzzle/ui/board/SlidePuzzle
 import type { SlidePuzzleTileCue } from "@/games/slide-puzzle/ui/board/tile-cue";
 import { SlidePuzzleGround } from "@/games/slide-puzzle/ui/SlidePuzzleGround";
 import { SlidePuzzleHowToPlayDialog } from "@/games/slide-puzzle/ui/SlidePuzzleHowToPlayDialog";
+import { slidePuzzleGroundDesign } from "@/games/slide-puzzle/ui/slide-puzzle-ground-design";
 import { useSlidePuzzleSoundEffects } from "@/games/slide-puzzle/ui/use-slide-puzzle-sound-effects";
 import {
   completeTutorial,
@@ -403,6 +404,7 @@ export function SlidePuzzleTutorial({
       title={SLIDE_PUZZLE_DISPLAY_NAME}
       pictogramSvg={pictogramSvg}
       background={<SlidePuzzleGround />}
+      groundDesign={slidePuzzleGroundDesign}
       intro={slidePuzzleTutorial.intro}
       recap={slidePuzzleTutorial.rules.map((rule) => rule.label)}
       message={getMessage()}

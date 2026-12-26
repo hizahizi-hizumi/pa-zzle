@@ -57,6 +57,7 @@ import { FleetPuzzleFleetList } from "@/games/fleet-puzzle/ui/FleetPuzzleFleetLi
 import { FleetPuzzleGround } from "@/games/fleet-puzzle/ui/FleetPuzzleGround";
 import { FleetPuzzleHowToPlayDialog } from "@/games/fleet-puzzle/ui/FleetPuzzleHowToPlayDialog";
 import { FleetPuzzleMarkToggle } from "@/games/fleet-puzzle/ui/FleetPuzzleMarkToggle";
+import { fleetPuzzleGroundDesign } from "@/games/fleet-puzzle/ui/fleet-puzzle-ground-design";
 import { useFleetPuzzleSoundEffects } from "@/games/fleet-puzzle/ui/use-fleet-puzzle-sound-effects";
 import type { GameProgress } from "@/games/play";
 import {
@@ -541,6 +542,7 @@ export function FleetPuzzleTutorial({
       title={FLEET_PUZZLE_DISPLAY_NAME}
       pictogramSvg={pictogramSvg}
       background={<FleetPuzzleGround />}
+      groundDesign={fleetPuzzleGroundDesign}
       intro={fleetPuzzleTutorial.intro}
       recap={fleetPuzzleTutorial.rules.map((rule) => rule.label)}
       message={

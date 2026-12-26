@@ -42,6 +42,7 @@ import {
   MagicSquareNumberPad,
   type MagicSquareValueCue,
 } from "@/games/magic-square/ui/MagicSquareNumberPad";
+import { magicSquareGroundDesign } from "@/games/magic-square/ui/magic-square-ground-design";
 import { splitMagicSquareRejection } from "@/games/magic-square/ui/magic-square-rejection";
 import { useMagicSquareSoundEffects } from "@/games/magic-square/ui/use-magic-square-sound-effects";
 import type { GameProgress } from "@/games/play";
@@ -409,6 +410,7 @@ export function MagicSquareTutorial({
       title={MAGIC_SQUARE_DISPLAY_NAME}
       pictogramSvg={pictogramSvg}
       background={<MagicSquareGround />}
+      groundDesign={magicSquareGroundDesign}
       intro={magicSquareTutorial.intro}
       recap={MAGIC_SQUARE_TUTORIAL_RECAP}
       message={message}

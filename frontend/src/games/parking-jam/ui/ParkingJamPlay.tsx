@@ -14,6 +14,7 @@ import type {
 } from "@/games/parking-jam/puzzle/board";
 import { ParkingJamBoard } from "@/games/parking-jam/ui/board/ParkingJamBoard";
 import { ParkingJamGround } from "@/games/parking-jam/ui/ParkingJamGround";
+import { parkingJamGroundDesign } from "@/games/parking-jam/ui/parking-jam-ground-design";
 import { ParkingJamResultScreen } from "@/games/parking-jam/ui/result/ParkingJamResultScreen";
 import { useParkingJamSoundEffects } from "@/games/parking-jam/ui/use-parking-jam-sound-effects";
 import type {
@@ -77,6 +78,7 @@ export function ParkingJamPlay({
       result={result}
       title={PARKING_JAM_DISPLAY_NAME}
       background={<ParkingJamGround />}
+      groundDesign={parkingJamGroundDesign}
       metrics={[
         { type: "count", label: "ミス", count: failedMoveCount },
         { type: "elapsed-time", elapsedMs },

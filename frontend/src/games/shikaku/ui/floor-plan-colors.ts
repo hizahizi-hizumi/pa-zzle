@@ -3,7 +3,7 @@ import type { CSSProperties } from "react";
 import type { ShikakuRoomKind } from "@/games/shikaku/puzzle/rooms";
 
 export const floorPlanColors = {
-  ground: "#c9d6e2",
+  ground: "#b7c9db",
   paper: "#f6f3ea",
   blueprint: "#25527f",
   "blueprint-fine-line": "#31608d",

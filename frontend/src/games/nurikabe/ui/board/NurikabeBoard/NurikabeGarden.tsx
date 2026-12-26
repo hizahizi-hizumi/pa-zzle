@@ -10,14 +10,9 @@ import {
   WALL_CORNER_RADIUS,
 } from "@/games/nurikabe/ui/board/NurikabeBoard/region-outline";
 import {
-  createGrainTextureUrl,
   GRAIN_TEXTURE_SIZE,
+  sandGrainUrl,
 } from "@/games/nurikabe/ui/grain-texture";
-
-const sandGrainUrl = createGrainTextureUrl({
-  color: [0.2, 0.15, 0.1],
-  frequency: 0.8,
-});
 
 type NurikabeGardenProps = {
   width: number;

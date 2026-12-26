@@ -48,6 +48,7 @@ import { LoopPuzzleBoard } from "@/games/loop-puzzle/ui/board/LoopPuzzleBoard";
 import { STATE_MARK_DELAY_MS } from "@/games/loop-puzzle/ui/board/state-mark-timing";
 import { LoopPuzzleGround } from "@/games/loop-puzzle/ui/LoopPuzzleGround";
 import { LoopPuzzleHowToPlayDialog } from "@/games/loop-puzzle/ui/LoopPuzzleHowToPlayDialog";
+import { loopPuzzleGroundDesign } from "@/games/loop-puzzle/ui/loop-puzzle-ground-design";
 import { useLoopPuzzleSoundEffects } from "@/games/loop-puzzle/ui/use-loop-puzzle-sound-effects";
 import type { GameProgress } from "@/games/play";
 import {
@@ -399,7 +400,8 @@ export function LoopPuzzleTutorial({
       open={open}
       title={LOOP_PUZZLE_DISPLAY_NAME}
       pictogramSvg={pictogramSvg}
-      background={<LoopPuzzleGround plain />}
+      background={<LoopPuzzleGround />}
+      groundDesign={loopPuzzleGroundDesign}
       intro={loopPuzzleTutorial.intro}
       recap={loopPuzzleTutorial.rules.map(({ label }) => label)}
       message={getMessage()}

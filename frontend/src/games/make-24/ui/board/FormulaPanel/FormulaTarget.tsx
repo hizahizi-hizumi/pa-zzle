@@ -30,7 +30,7 @@ export function FormulaTarget({
           status === "reached"
             ? // ボタンが消えてから大きくし、数のボタンの面と重ねない。
               "scale-133 text-[#2f6fed] delay-(--duration-fast) motion-reduce:delay-0"
-            : make24ToneClassNames.aimedTarget,
+            : make24ToneClassNames.unreachedTarget,
         )}
         style={status === "reached" ? { translate: reachedOffset } : undefined}
       >

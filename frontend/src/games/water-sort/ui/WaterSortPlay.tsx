@@ -19,6 +19,7 @@ import { DeadlockNotice } from "@/games/water-sort/ui/DeadlockNotice";
 import { WaterSortResultScreen } from "@/games/water-sort/ui/result/WaterSortResultScreen";
 import { useWaterSortSoundEffects } from "@/games/water-sort/ui/use-water-sort-sound-effects";
 import { WaterSortGround } from "@/games/water-sort/ui/WaterSortGround";
+import { waterSortGroundDesign } from "@/games/water-sort/ui/water-sort-ground-design";
 
 type WaterSortPlayProps = GamePlayScreenProps<
   WaterSortDifficulty,
@@ -71,6 +72,7 @@ export function WaterSortPlay({
       result={result}
       title={WATER_SORT_DISPLAY_NAME}
       background={<WaterSortGround bottom="cabinet" />}
+      groundDesign={waterSortGroundDesign}
       metrics={[
         { type: "count", label: "手数", count: moveCount },
         { type: "elapsed-time", elapsedMs },

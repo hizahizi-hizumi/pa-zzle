@@ -28,7 +28,8 @@ export function MagicSquareMemoToggle({
       disabled={disabled}
       className={cn(
         "relative inline-flex size-12 items-center justify-center rounded-full border-(length:--border-width-normal) outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50",
-        !active && "bg-background hover:bg-accent hover:text-accent-foreground",
+        !active &&
+          "border-(--play-line-color,var(--border)) bg-background hover:bg-accent hover:text-accent-foreground",
       )}
       style={
         active

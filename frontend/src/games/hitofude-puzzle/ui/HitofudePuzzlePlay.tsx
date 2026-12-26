@@ -18,6 +18,7 @@ import type { HitofudePuzzleTraceStep } from "@/games/hitofude-puzzle/puzzle/tra
 import { HitofudePuzzleBoard } from "@/games/hitofude-puzzle/ui/board/HitofudePuzzleBoard";
 import { HitofudePuzzleGround } from "@/games/hitofude-puzzle/ui/HitofudePuzzleGround";
 import { HitofudePuzzleStatusAnnouncement } from "@/games/hitofude-puzzle/ui/HitofudePuzzlePlay/HitofudePuzzleStatusAnnouncement";
+import { hitofudePuzzleGroundDesign } from "@/games/hitofude-puzzle/ui/hitofude-puzzle-ground-design";
 import { HitofudePuzzleResultScreen } from "@/games/hitofude-puzzle/ui/result/HitofudePuzzleResultScreen";
 import { useHitofudePuzzleSoundEffects } from "@/games/hitofude-puzzle/ui/use-hitofude-puzzle-sound-effects";
 import type {
@@ -120,7 +121,7 @@ export function HitofudePuzzlePlay({
       result={result}
       title={HITOFUDE_PUZZLE_DISPLAY_NAME}
       background={<HitofudePuzzleGround />}
-      groundTone="dark"
+      groundDesign={hitofudePuzzleGroundDesign}
       metrics={[
         { type: "count", label: "引き直し", count: backtrackCount },
         { type: "elapsed-time", elapsedMs },

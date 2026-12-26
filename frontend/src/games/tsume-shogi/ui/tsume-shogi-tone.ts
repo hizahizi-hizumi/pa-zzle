@@ -18,7 +18,7 @@ export const tsumeShogiToneClassNames = {
   howToPlayOperatedFrame: "border-[#111111]/80",
   figureLine: "stroke-[#2a1b10]/55",
   figureMark: "fill-[#2a1b10] stroke-[#2a1b10]",
-  tableSurface: "bg-[#bbc09e] dark:bg-[#2b2b20]",
+  tableSurface: "bg-[#c5bc93] dark:bg-[#2b2b20]",
   komadaiSurface: "bg-[#d4a65c]",
   komadaiSide: "border-b-[3px] border-b-[#8f6226]",
   komadaiShadow:

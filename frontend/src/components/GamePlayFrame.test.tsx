@@ -2,8 +2,9 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import type { ComponentProps } from "react";
 
 import { GamePlayFrame } from "@/components/GamePlayFrame";
-import type { PlayGroundTone } from "@/components/play-ground-tone";
 import type { GameProgress } from "@/games/play";
+
+const groundDesign = { motifUrl: "/motif.svg", lineColor: "#1b4f60" } as const;
 
 afterEach(cleanup);
 
@@ -19,11 +20,9 @@ function renderFrame(
   result: string | null,
   {
     entryAnimation,
-    groundTone,
     onOpenHowToPlay = vi.fn(),
   }: {
     entryAnimation?: boolean;
-    groundTone?: PlayGroundTone;
     onOpenHowToPlay?: () => void;
   } = {},
 ): void {
@@ -31,8 +30,8 @@ function renderFrame(
     progress,
     result,
     title: "テストパズル",
+    groundDesign,
     entryAnimation,
-    groundTone,
     metrics: [{ type: "elapsed-time", elapsedMs: 0 }],
     onReplay: vi.fn(),
     onStartNewProblem: vi.fn(),
@@ -87,19 +86,16 @@ describe("GamePlayFrame", () => {
     });
   });
 
-  test.each([
-    ["渡さなければ、見出しも盤面も", undefined, false],
-    ["明るい地では、見出しも盤面も", "light", false],
-    ["暗い地では、見出しだけを暗い配色にし、盤面は", "dark", true],
-  ] as const)("%s明るい配色のままにすること", (_, groundTone, expected) => {
-    renderFrame("playing", null, { groundTone });
+  describe("解いている間の場合", () => {
+    beforeEach(() => {
+      renderFrame("playing", null);
+    });
 
-    const shownInDark = {
-      heading: screen.getByRole("heading").closest(".dark") !== null,
-      board: screen.getByText("盤面").closest(".dark") !== null,
-    };
+    test("右上の角に、渡された影絵を押した跡として置くこと", () => {
+      const motif = document.querySelector("image[filter]");
 
-    expect(shownInDark).toEqual({ heading: expected, board: false });
+      expect(motif?.getAttribute("href")).toBe(groundDesign.motifUrl);
+    });
   });
 
   describe("既定の入場演出", () => {

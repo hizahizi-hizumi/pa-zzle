@@ -18,7 +18,7 @@ export function getSolitaireSuitColor(suit: SolitaireSuit): string {
 }
 
 export const solitaireToneClassNames = {
-  ground: "bg-[#8fbf9f] dark:bg-[#183a29]",
+  ground: "bg-[#8fb8a0] dark:bg-[#183a29]",
   emptySlot:
     "bg-[#0f3a22]/12 text-[#0f3a22]/45 dark:bg-white/5 dark:text-white/35",
   emptySlotEdge:

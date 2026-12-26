@@ -20,6 +20,7 @@ import { ShuttleParkingResultScreen } from "@/games/shuttle-parking/ui/result/Sh
 import { ShuttleParkingBlockedAnnouncement } from "@/games/shuttle-parking/ui/ShuttleParkingBlockedAnnouncement";
 import { ShuttleParkingGround } from "@/games/shuttle-parking/ui/ShuttleParkingGround";
 import { ShuttleParkingStuckNotice } from "@/games/shuttle-parking/ui/ShuttleParkingStuckNotice";
+import { shuttleParkingGroundDesign } from "@/games/shuttle-parking/ui/shuttle-parking-ground-design";
 import { useShuttleParkingSoundEffects } from "@/games/shuttle-parking/ui/use-shuttle-parking-sound-effects";
 
 type ShuttleParkingPlayProps = GamePlayScreenProps<
@@ -69,6 +70,7 @@ export function ShuttleParkingPlay({
       result={result}
       title={SHUTTLE_PARKING_DISPLAY_NAME}
       background={<ShuttleParkingGround />}
+      groundDesign={shuttleParkingGroundDesign}
       metrics={[
         {
           type: "count",

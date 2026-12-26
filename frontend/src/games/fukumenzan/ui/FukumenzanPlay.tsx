@@ -1,6 +1,5 @@
 import { Pencil, Undo2 } from "lucide-react";
 import { useRef } from "react";
-
 import { GamePlayFrame } from "@/components/GamePlayFrame";
 import { PlayActionButton } from "@/components/PlayActionButton";
 import type { FukumenzanDifficulty } from "@/games/fukumenzan/difficulty";
@@ -23,6 +22,7 @@ import {
   useFukumenzanInput,
 } from "@/games/fukumenzan/ui/board/use-fukumenzan-input";
 import { FukumenzanGround } from "@/games/fukumenzan/ui/FukumenzanGround";
+import { fukumenzanGroundDesign } from "@/games/fukumenzan/ui/fukumenzan-ground-design";
 import { fukumenzanToneClassNames } from "@/games/fukumenzan/ui/fukumenzan-tone";
 import { FUKUMENZAN_INPUT_LABELS } from "@/games/fukumenzan/ui/input-labels";
 import { FukumenzanResultScreen } from "@/games/fukumenzan/ui/result/FukumenzanResultScreen";
@@ -113,6 +113,7 @@ export function FukumenzanPlay({
       result={result}
       title={FUKUMENZAN_DISPLAY_NAME}
       background={<FukumenzanGround />}
+      groundDesign={fukumenzanGroundDesign}
       metrics={[
         { type: "elapsed-time", elapsedMs },
         { type: "count", label: PLAY_OPERATION_LABELS.undo, count: undoCount },
@@ -166,6 +167,7 @@ export function FukumenzanPlay({
           {}
           <div className="mx-auto grid w-full max-w-sm grid-cols-2">
             <PlayActionButton
+              onGround
               icon={<Undo2 />}
               label={PLAY_OPERATION_LABELS.undo}
               onClick={onUndo}

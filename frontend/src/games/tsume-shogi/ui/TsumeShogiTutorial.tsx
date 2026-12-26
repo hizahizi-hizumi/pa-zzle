@@ -42,6 +42,7 @@ import { TsumeShogiPieceDefs } from "@/games/tsume-shogi/ui/board/TsumeShogiPiec
 import { TsumeShogiGround } from "@/games/tsume-shogi/ui/TsumeShogiGround";
 import { TsumeShogiHowToPlayDialog } from "@/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog";
 import { TsumeShogiTutorialBoard } from "@/games/tsume-shogi/ui/TsumeShogiTutorial/TsumeShogiTutorialBoard";
+import { tsumeShogiGroundDesign } from "@/games/tsume-shogi/ui/tsume-shogi-ground-design";
 import { useTsumeShogiSoundEffects } from "@/games/tsume-shogi/ui/use-tsume-shogi-sound-effects";
 import {
   completeTutorial,
@@ -361,6 +362,7 @@ export function TsumeShogiTutorial({
       title={TSUME_SHOGI_DISPLAY_NAME}
       pictogramSvg={pictogramSvg}
       background={<TsumeShogiGround />}
+      groundDesign={tsumeShogiGroundDesign}
       intro={tsumeShogiTutorial.intro}
       recap={tsumeShogiTutorial.rules.map((rule) => rule.label)}
       message={getMessage()}

@@ -1,4 +1,4 @@
-import { nightSkyColors } from "@/games/pearl-loop/ui/night-sky-colors";
+import { skyColors } from "@/games/pearl-loop/ui/sky-colors";
 import { cn } from "@/lib/utils";
 
 /** 盤と見出しに重ならない所。左右の星は、盤の横に地が空く広い画面にだけ置く。 */
@@ -28,7 +28,7 @@ export function PearlLoopGround({
   return (
     <div
       className="relative size-full"
-      style={{ backgroundColor: nightSkyColors.sky }}
+      style={{ backgroundColor: skyColors.sky }}
     >
       {stars
         .filter(({ wideOnly }) => wideOnly || !hasTextBelowBoard)
@@ -39,7 +39,7 @@ export function PearlLoopGround({
               "absolute size-1 rounded-full",
               wideOnly && "hidden lg:block",
             )}
-            style={{ left, bottom, backgroundColor: nightSkyColors.star }}
+            style={{ left, bottom, backgroundColor: skyColors.star }}
           />
         ))}
     </div>

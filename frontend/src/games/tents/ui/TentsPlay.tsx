@@ -19,6 +19,7 @@ import { TentsBoard } from "@/games/tents/ui/board/TentsBoard";
 import { TentsResultScreen } from "@/games/tents/ui/result/TentsResultScreen";
 import { TENTS_REMOVED_TENT_LABEL } from "@/games/tents/ui/score-vocabulary";
 import { TentsGround } from "@/games/tents/ui/TentsGround";
+import { tentsGroundDesign } from "@/games/tents/ui/tents-ground-design";
 import { useDuskSkip } from "@/games/tents/ui/use-dusk-skip";
 import {
   playTreeRustleSound,
@@ -83,6 +84,7 @@ export function TentsPlay({
       result={result}
       title={TENTS_DISPLAY_NAME}
       background={<TentsGround dusk={cleared} duskSkipped={duskSkipped} />}
+      groundDesign={tentsGroundDesign}
       metrics={[
         {
           type: "count",

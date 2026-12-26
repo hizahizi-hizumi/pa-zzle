@@ -28,10 +28,7 @@ import {
   listThreadTrails,
   type ThreadTrail,
 } from "@/games/pearl-loop/ui/board/thread-path";
-import {
-  nightSkyColors,
-  recedeIntoSky,
-} from "@/games/pearl-loop/ui/night-sky-colors";
+import { recedeIntoSky, skyColors } from "@/games/pearl-loop/ui/sky-colors";
 import { prefersReducedMotion } from "@/lib/motion";
 
 /**
@@ -191,10 +188,10 @@ export function PearlLoopFigure({
         state: status.pearlStates[cell] ?? "pending",
         fill: loopReceded
           ? recedeIntoSky(fill, recededPercent)
-          : nightSkyColors[fill],
+          : skyColors[fill],
         shine: loopReceded
           ? recedeIntoSky(shine, recededPercent)
-          : nightSkyColors[shine],
+          : skyColors[shine],
       },
     ];
   });
@@ -220,10 +217,10 @@ export function PearlLoopFigure({
         data-loose={loose || undefined}
         stroke={
           violated
-            ? nightSkyColors.violation
+            ? skyColors.violation
             : loopReceded && !loose
               ? recededThreadColor
-              : nightSkyColors.thread
+              : skyColors.thread
         }
       >
         <path data-line d={getTrailPath(trail)} />
@@ -246,10 +243,10 @@ export function PearlLoopFigure({
         r={PEARL_RADIUS + (width - RIM_UNDERLAP) / 2}
         stroke={
           broken
-            ? nightSkyColors.violation
+            ? skyColors.violation
             : loopReceded
               ? recededThreadColor
-              : nightSkyColors.thread
+              : skyColors.thread
         }
         strokeWidth={width + RIM_UNDERLAP}
         fill="none"
@@ -271,7 +268,7 @@ export function PearlLoopFigure({
         data-cross={preview ? undefined : edge}
         data-cross-preview={preview ? edge : undefined}
         d={`M${x - reachX} ${y - reachY}L${x + reachX} ${y + reachY}M${x + reachX} ${y - reachY}L${x - reachX} ${y + reachY}`}
-        stroke={loopReceded ? recedeIntoSky("cross", 40) : nightSkyColors.cross}
+        stroke={loopReceded ? recedeIntoSky("cross", 40) : skyColors.cross}
         strokeWidth={CROSS_WIDTH}
         strokeLinecap="round"
         fill="none"
@@ -303,7 +300,7 @@ export function PearlLoopFigure({
         y1={from.y}
         x2={to.x}
         y2={to.y}
-        stroke={nightSkyColors.sky}
+        stroke={skyColors.sky}
         strokeWidth={ERASE_VEIL_WIDTH}
         opacity={0.6}
       />
@@ -315,14 +312,13 @@ export function PearlLoopFigure({
       ref={figureRef}
       aria-hidden="true"
       viewBox={`${-BOARD_MARGIN} ${-BOARD_MARGIN} ${columns + BOARD_MARGIN * 2} ${rows + BOARD_MARGIN * 2}`}
-      className="block size-full rounded-md"
-      style={{ backgroundColor: nightSkyColors.sky }}
+      className="block size-full"
     >
       {!settled && (
         <path
           data-clear-fade
           d={getGridPath(board)}
-          stroke={nightSkyColors.grid}
+          stroke={skyColors.grid}
           strokeWidth={GRID_WIDTH}
           strokeLinejoin="round"
           fill="none"
@@ -345,8 +341,8 @@ export function PearlLoopFigure({
         </g>
       ))}
       <g strokeWidth={THREAD_WIDTH} strokeLinecap="round" fill="none">
-        <g data-vanishing stroke={nightSkyColors.thread} />
-        <g stroke={nightSkyColors.thread} opacity={0.4}>
+        <g data-vanishing stroke={skyColors.thread} />
+        <g stroke={skyColors.thread} opacity={0.4}>
           {erasingTrails.map((trail) => (
             <path
               key={trail.cells.join(" ")}
@@ -360,7 +356,7 @@ export function PearlLoopFigure({
             data-constellation
             d={getConstellationPath(board, loopCells, constellationLine.gap)}
             strokeWidth={constellationLine.width}
-            stroke={nightSkyColors.thread}
+            stroke={skyColors.thread}
           />
         ) : (
           trails.map(renderTrail)
@@ -380,7 +376,7 @@ export function PearlLoopFigure({
             cx={x}
             cy={y}
             r={BRANCHING_DOT_RADIUS}
-            fill={nightSkyColors.violation}
+            fill={skyColors.violation}
           />
         ))}
       {pearls.map(({ cell, x, y, fill, shine }) => (
@@ -421,7 +417,7 @@ export function PearlLoopFigure({
           width={1 - FOCUS_INSET * 2}
           height={1 - FOCUS_INSET * 2}
           rx={0.12}
-          stroke={nightSkyColors.focus}
+          stroke={skyColors.focus}
           strokeWidth={FOCUS_WIDTH}
           fill="none"
         />

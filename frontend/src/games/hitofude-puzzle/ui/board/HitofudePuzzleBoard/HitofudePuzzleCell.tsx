@@ -105,7 +105,7 @@ export function HitofudePuzzleCell({
           data-cell-cue={cue.kind}
           className={cuePlacementClassName}
         >
-          <TutorialCue ground="dark" kind="acknowledgement" id={cue.id} />
+          <TutorialCue ground="light" kind="acknowledgement" id={cue.id} />
         </span>
       )}
       {cue?.kind === "mark" && (
@@ -117,13 +117,13 @@ export function HitofudePuzzleCell({
           {/* 下の縁から指すと、下の段の印では盤面の下の一言に指が重なるので、まだ何も無いマスの中を指す。 */}
           {cue.pointed ? (
             <TutorialCue
-              ground="dark"
+              ground="light"
               kind="pointer"
               recallId={cue.recallId}
               placement="center"
             />
           ) : (
-            <TutorialCue ground="dark" kind="mark" recallId={cue.recallId} />
+            <TutorialCue ground="light" kind="mark" recallId={cue.recallId} />
           )}
         </span>
       )}

@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 
 export const blueprintColors = {
-  ground: "#b8d0f0",
+  ground: "#b9c6dc",
   frame: "#123f7c",
   "blind-floor": "#1f5ca8",
   "covered-floor": "#b4d9f6",
