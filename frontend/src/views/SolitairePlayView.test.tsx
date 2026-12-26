@@ -87,7 +87,7 @@ describe("SolitairePlayView", () => {
     });
 
     test("遊べないことを示し、ゲームのホームへ戻る導線を出すこと", () => {
-      const message = screen.getByText("この問題は現在遊べません");
+      const message = screen.getByText("この問題は遊べません");
       const backLink = screen.getByRole("link", { name: "問題選択へ戻る" });
 
       expect(message).toBeTruthy();

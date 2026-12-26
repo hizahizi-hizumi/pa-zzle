@@ -492,7 +492,7 @@ describe("TsumeShogiPlayView", () => {
       });
 
       test("指定した問題を開けないことを知らせてゲームのホームへ戻る導線を出し、別の問題へ置き換えないこと", () => {
-        const message = screen.getByText("この問題は現在遊べません");
+        const message = screen.getByText("この問題は遊べません");
         const backLink = screen.getByRole("link", { name: "問題選択へ戻る" });
 
         expect(message).toBeTruthy();

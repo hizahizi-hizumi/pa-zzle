@@ -113,7 +113,7 @@ describe("KotobaAtePlayView", () => {
     beforeEach(() => renderAt("/puzzles/kotoba-ate/play/invalid"));
 
     test("別の問題にすり替えず、開けないことを知らせること", () => {
-      const notice = screen.getByText("この問題は現在遊べません");
+      const notice = screen.getByText("この問題は遊べません");
 
       expect(notice).toBeTruthy();
     });

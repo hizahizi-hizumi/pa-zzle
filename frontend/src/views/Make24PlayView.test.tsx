@@ -82,7 +82,7 @@ describe("Make24PlayView", () => {
     });
 
     test("選べない問題であることを示しゲームのホームへ戻る導線を出すこと", () => {
-      const message = screen.getByText("この問題は現在遊べません");
+      const message = screen.getByText("この問題は遊べません");
       const backLink = screen.getByRole("link", { name: "問題選択へ戻る" });
 
       expect(message).toBeTruthy();

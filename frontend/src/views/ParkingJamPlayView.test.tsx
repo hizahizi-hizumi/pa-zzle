@@ -33,7 +33,7 @@ describe("ParkingJamPlayView", () => {
     });
 
     test("プレイ画面を表示すること", () => {
-      const message = screen.queryByText("この問題は現在遊べません");
+      const message = screen.queryByText("この問題は遊べません");
       const cars = screen.queryAllByRole("button", { name: /向きの車/ });
 
       expect(message).toBeNull();
@@ -47,7 +47,7 @@ describe("ParkingJamPlayView", () => {
     });
 
     test("開けないことを知らせ、ゲームのホームへ戻る導線を出すこと", () => {
-      const message = screen.getByText("この問題は現在遊べません");
+      const message = screen.getByText("この問題は遊べません");
       const backLink = screen.getByRole("link", {
         name: "問題選択へ戻る",
       });
