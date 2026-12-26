@@ -13,17 +13,26 @@ import { openGameGuide } from "@/app/navigation/game-guide-navigation";
 import { useRecordResultNavigation } from "@/app/navigation/record-result-navigation";
 import { usePlayAttemptRecord } from "@/features/records/hooks/use-play-attempt-record";
 import { useSavePlayRecord } from "@/features/records/hooks/use-save-play-record";
+import { useSettledPlayEnd } from "@/features/records/hooks/use-settled-play-end";
 import type { PlayAttemptProgress } from "@/features/records/play-attempt";
 import type { PlayRecord } from "@/features/records/play-record";
-import type { PlayRecordDefinition } from "@/features/records/play-record-definition";
+import {
+  getPlayRecordMetricValue,
+  PLAY_SCORE_METRIC_ID,
+  type PlayRecordDefinition,
+} from "@/features/records/play-record-definition";
 import { createResultRecordFeedback } from "@/features/records/ui/result-record-feedback";
 import { SettingsDialog } from "@/features/settings/SettingsDialog";
 import type { GamePlay, GamePlayScreenProps } from "@/games/play";
 import { replacesUnreadablePlay } from "@/games/play-state-persistence";
 import { createProblemId, type ProblemIdentity } from "@/games/problem-id";
 import type { PlayScore, ScoreItem } from "@/games/score";
+import type { SessionTiming } from "@/games/session";
+
+type PausableSession = Pick<SessionTiming, "pausedMs">;
 
 type ScoredResult = {
+  elapsedMs: number;
   score: Pick<PlayScore<ScoreItem>, "total">;
 };
 
@@ -38,7 +47,7 @@ export type CompletedGamePlay<Difficulty, Identity, Result> = {
 type PlayableGameSource<
   Difficulty extends string,
   Identity extends ProblemIdentity,
-  Session extends object,
+  Session extends PausableSession,
   Result extends ScoredResult,
   Snapshot,
 > = {
@@ -64,7 +73,7 @@ export type PlayableGame<Difficulty, Result, Snapshot> = {
 export function usePlayableGame<
   Difficulty extends string,
   Identity extends ProblemIdentity,
-  Session extends object,
+  Session extends PausableSession,
   Result extends ScoredResult,
   Snapshot,
 >({
@@ -82,15 +91,23 @@ export function usePlayableGame<
   Snapshot
 >): PlayableGame<Difficulty, Result, Snapshot> {
   const { difficulty, problemIdentity, startedAt, completedAt, result } = play;
+  const { pausedMs = 0 } = play.session;
+  const endedAt = useSettledPlayEnd(
+    { gameId: playRecordDefinition.gameId, startedAt, pausedMs },
+    completedAt,
+  );
   const playRecord = useMemo(
     () =>
-      result !== null && completedAt !== null
+      result !== null && endedAt !== null
         ? createPlayRecord({
             difficulty,
             problemIdentity,
             startedAt,
-            completedAt,
-            result,
+            completedAt: endedAt,
+            result:
+              endedAt === completedAt
+                ? result
+                : { ...result, elapsedMs: endedAt - startedAt - pausedMs },
           })
         : null,
     [
@@ -98,7 +115,9 @@ export function usePlayableGame<
       difficulty,
       problemIdentity,
       startedAt,
+      pausedMs,
       completedAt,
+      endedAt,
       result,
     ],
   );
@@ -108,7 +127,18 @@ export function usePlayableGame<
     playRecord,
     recordOutcome,
   );
-  useResultRewardSound(play.progress, result?.score.total ?? null);
+  // 端末の時計が戻ったプレイでは、`result` の点が直す前の時間で付いている。
+  const recordedScore =
+    playRecord &&
+    getPlayRecordMetricValue(
+      playRecord,
+      playRecordDefinition,
+      PLAY_SCORE_METRIC_ID,
+    );
+  useResultRewardSound(
+    play.progress,
+    recordedScore ?? result?.score.total ?? null,
+  );
   usePlayScreenMusicState(
     play.progress,
     play.progress === "result" && result !== null && !navigatesToRecordResult,

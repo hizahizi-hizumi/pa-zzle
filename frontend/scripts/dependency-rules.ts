@@ -83,6 +83,7 @@ export const featurePublicModules: Record<FeatureArea, readonly string[]> = {
     "hooks/use-play-records",
     "hooks/use-record-owner-id",
     "hooks/use-save-play-record",
+    "hooks/use-settled-play-end",
     "play-attempt",
     "play-record",
     "play-record-definition",

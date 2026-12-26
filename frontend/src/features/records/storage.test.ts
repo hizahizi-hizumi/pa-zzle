@@ -187,6 +187,17 @@ describe("appendPlayRecord", () => {
     });
   });
 
+  describe("読み出せない形の記録の場合", () => {
+    const storage = createMemoryStorage();
+
+    test("書き込まず、保存の失敗を返すこと", () => {
+      const status = appendPlayRecord(createRecord("backward", 500), storage);
+
+      expect(status).toBe("failed");
+      expect(storage.length).toBe(0);
+    });
+  });
+
   describe("保存容量が足りない場合", () => {
     const storage: PlayRecordStorage = {
       ...createMemoryStorage(),
