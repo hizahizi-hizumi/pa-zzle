@@ -10,7 +10,8 @@ import type {
 } from "@/games/slide-puzzle/puzzle/state";
 import { SlidePuzzleBoard } from "@/games/slide-puzzle/ui/board/SlidePuzzleBoard";
 import {
-  HOW_TO_PLAY_GROUND_INLINE_PADDING,
+  EXAMPLE_GROUND_PADDING_PX,
+  GOAL_GROUND_PADDING_PX,
   HowToPlayGround,
 } from "@/games/slide-puzzle/ui/SlidePuzzleHowToPlayDialog/HowToPlayGround";
 
@@ -29,10 +30,10 @@ type HowToPlayBoardProps = {
 
 const sizeStyles = {
   example: {
-    width: `calc(min(100cqw, 15rem) - ${HOW_TO_PLAY_GROUND_INLINE_PADDING})`,
+    width: `calc(min(100cqw, 15rem) - ${EXAMPLE_GROUND_PADDING_PX * 2}px)`,
   },
   goal: {
-    width: `calc(min(100cqw, var(--how-to-play-goal-board-max, 100cqw), 100cqh - ${HOW_TO_PLAY_GOAL_REPLAY_ROW_HEIGHT_PX}px - var(--how-to-play-goal-below, 0px)) - ${HOW_TO_PLAY_GROUND_INLINE_PADDING})`,
+    width: `calc(min(100cqw, var(--how-to-play-goal-board-max, 100cqw), 100cqh - ${HOW_TO_PLAY_GOAL_REPLAY_ROW_HEIGHT_PX}px - var(--how-to-play-goal-below, 0px)) - ${GOAL_GROUND_PADDING_PX * 2}px)`,
   },
 } as const satisfies Record<HowToPlayBoardSize, CSSProperties>;
 
@@ -91,7 +92,11 @@ export function HowToPlayBoard({
   onClearAnimationComplete = ignore,
 }: HowToPlayBoardProps) {
   return (
-    <HowToPlayGround>
+    <HowToPlayGround
+      padding={
+        size === "goal" ? GOAL_GROUND_PADDING_PX : EXAMPLE_GROUND_PADDING_PX
+      }
+    >
       <div className="aspect-square" style={sizeStyles[size]}>
         <SlidePuzzleBoard
           board={board}

@@ -10,17 +10,17 @@ import {
 import {
   RING_CANVAS_SIZE,
   RING_CENTER,
-  RING_STROKE_WIDTH,
   ringRadiusByBoardSize,
+  ringStrokeWidthClassNames,
 } from "@/games/slide-puzzle/ui/board/ring";
 import { slidePuzzleToneClassNames } from "@/games/slide-puzzle/ui/slide-puzzle-tone";
 import { cn } from "@/lib/utils";
 
-/** 数字はタイル幅の4 割弱にする。`cqw` は盤面の container を基準にする。 */
+/** 数字はタイル幅の4 割弱にする。`cqw` は盤面の container を基準にする。大きく出る数字ほど細い字にして、線の太さをそろえる。 */
 const tileNumberClassByBoardSize: Record<SlidePuzzleBoardSize, string> = {
   3: "font-normal text-[12.44cqw]",
-  4: "font-medium text-[9.33cqw]",
-  5: "text-[7.26cqw]",
+  4: "font-medium text-[9.33cqw] @min-[480px]:font-normal",
+  5: "text-[7.26cqw] @min-[480px]:font-medium",
 };
 
 type SlidePuzzleTileFaceProps = {
@@ -45,7 +45,7 @@ export function SlidePuzzleTileFace({
     <span
       ref={ref}
       className={cn(
-        "relative flex size-full items-center justify-center rounded-md bg-play-touch transition-[filter] duration-(--duration-fast) group-focus-visible:outline-2 group-focus-visible:-outline-offset-4 group-focus-visible:outline-play-given group-active:brightness-92",
+        "relative flex size-full items-center justify-center rounded-md bg-play-touch transition-colors duration-(--duration-fast) group-focus-visible:outline-2 group-focus-visible:-outline-offset-4 group-focus-visible:outline-play-given group-active:bg-[color-mix(in_oklab,var(--play-touch)_70%,var(--play-ground-color))]",
         playPartStyles.given,
         tileNumberClassByBoardSize[boardSize],
         "leading-none",
@@ -59,11 +59,14 @@ export function SlidePuzzleTileFace({
           viewBox={`${left} ${top} ${cellSide} ${cellSide}`}
         >
           <circle
-            className={cn("fill-none", slidePuzzleToneClassNames.ringStroke)}
+            className={cn(
+              "fill-none",
+              slidePuzzleToneClassNames.scatteredRing,
+              ringStrokeWidthClassNames.scattered,
+            )}
             cx={RING_CENTER}
             cy={RING_CENTER}
             r={ringRadiusByBoardSize[boardSize]}
-            strokeWidth={RING_STROKE_WIDTH}
           />
         </svg>
       </span>

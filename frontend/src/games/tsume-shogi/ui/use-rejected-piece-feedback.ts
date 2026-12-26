@@ -12,14 +12,14 @@ const rejectedPieceShakeTiming: RejectionShakeTiming = {
   easing: "ease-in-out",
 };
 
-/** 隣の升へのはみ出しを抑え、往復の回数で見えやすさを補う。 */
+/** 隣の駒に重ならない幅に抑え、往復の回数で見えやすさを補う。 */
 const rejectedPieceShakeKeyframes: Keyframe[] = [
   { transform: "translateX(0)" },
-  { transform: "translateX(-6%)" },
-  { transform: "translateX(6%)" },
-  { transform: "translateX(-6%)" },
-  { transform: "translateX(6%)" },
-  { transform: "translateX(-3%)" },
+  { transform: "translateX(-10%)" },
+  { transform: "translateX(10%)" },
+  { transform: "translateX(-10%)" },
+  { transform: "translateX(10%)" },
+  { transform: "translateX(-5%)" },
   { transform: "translateX(0)" },
 ];
 

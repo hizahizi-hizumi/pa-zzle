@@ -1,23 +1,27 @@
 import type { TakuzuLine } from "@/games/takuzu/puzzle/board";
 
-export const runViolationDigitClassName = "group-data-violated:text-play-wrong";
+/** 3つ以上並んだ数字のうち、直せる入れた数字だけを赤い面に載せ、最初からある数字は字だけを赤くする。 */
+export const runViolationFaceClassName = "bg-play-wrong";
+
+export const runViolationDigitClassNames = {
+  given:
+    "group-data-violated:text-play-wrong group-focus-visible:group-data-violated:text-[color-mix(in_oklab,var(--play-wrong)_75%,black)]",
+  placed: "group-data-violated:text-play-touch",
+} as const;
 
 export const lineViolationTextClassName = "text-play-wrong";
 
-export const overfilledDigitMarkClassName =
-  "left-[22.2%] right-[22.2%] top-[86.3%] h-[5%] bg-play-wrong";
-
 export const lineViolationBarClassName = "bg-play-wrong";
 
-/** マスの下線の1本に見えないよう、行と列の端のマスのすぐ外に、下線と向きの違う太い線で付ける。 */
+/** 数字の「1」やマスの下線に見えないよう、盤の外枠の線の上に、行・列の端から端までの長さで付ける。 */
 export const lineViolationBarPlacementClassNames = {
   row: {
-    start: "top-[13.6%] h-[63.6%] right-0 w-[3px]",
-    end: "top-[13.6%] h-[63.6%] left-0 w-[3px]",
+    start: "inset-y-px left-0 w-1",
+    end: "inset-y-px right-0 w-1",
   },
   column: {
-    start: "left-[22.2%] right-[22.2%] bottom-0 h-[3px]",
-    end: "left-[22.2%] right-[22.2%] top-0 h-[3px]",
+    start: "inset-x-px top-0 h-1",
+    end: "inset-x-px bottom-0 h-1",
   },
 } as const satisfies Record<
   TakuzuLine["axis"],

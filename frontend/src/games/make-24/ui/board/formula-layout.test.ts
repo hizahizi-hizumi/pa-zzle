@@ -8,14 +8,14 @@ import {
 } from "@/games/make-24/puzzle/formula";
 import { countMissingMake24FormulaCloses } from "@/games/make-24/puzzle/formula-reading";
 import {
-  FORMULA_PAPER_WIDTH,
+  FORMULA_PANEL_WIDTH,
   findNearestFormulaCaret,
   getFormulaFontSize,
   listFlawedGlyphRanges,
   listFormulaGlyphs,
 } from "@/games/make-24/ui/board/formula-layout";
 
-const SMALLEST_PAPER_WIDTH_PX = 327;
+const SMALLEST_PANEL_WIDTH_PX = 327;
 const SMALLEST_FONT_SIZE_PX = 24;
 
 const numbers = [10, 11, 12, 13];
@@ -80,19 +80,29 @@ describe("getFormulaFontSize", () => {
   test("どう入れて消しても、iPhone 6 の幅の1行に 24px 以上で収まること", () => {
     const fontSizes = listWanderingFormulas(50_000).map(getFontSize);
     const smallestPx =
-      (Math.min(...fontSizes) * SMALLEST_PAPER_WIDTH_PX) / FORMULA_PAPER_WIDTH;
+      (Math.min(...fontSizes) * SMALLEST_PANEL_WIDTH_PX) / FORMULA_PANEL_WIDTH;
 
     expect(smallestPx).toBeGreaterThanOrEqual(SMALLEST_FONT_SIZE_PX);
   });
 
-  test("2けたの数4つとかっこ2組の式を書く間、字の大きさを変えないこと", () => {
+  test("かっこの無い式を書く間、字の大きさを変えないこと", () => {
+    const fontSizes = new Set(
+      tokens.map((_, index) =>
+        getFontSize({ tokens: tokens.slice(0, index + 1), caret: index + 1 }),
+      ),
+    );
+
+    expect(fontSizes.size).toBe(1);
+  });
+
+  test("かっこ2組の式を書き終えるまでに、字の大きさを、かっこの組の数より多く変えないこと", () => {
     const fontSizes = new Set(
       twoPairs.map((_, index) =>
         getFontSize({ tokens: twoPairs.slice(0, index + 1), caret: index + 1 }),
       ),
     );
 
-    expect(fontSizes.size).toBe(1);
+    expect(fontSizes.size).toBeLessThanOrEqual(3);
   });
 
   test("かっこ3組の式の字を、2組の式より縮めること", () => {

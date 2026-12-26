@@ -16,7 +16,7 @@ export function IceFloorMazeGoalBurst({ ref }: IceFloorMazeGoalBurstProps) {
       strokeWidth={iceFloorMazeGoalRing.width}
       opacity={0}
       fill="none"
-      stroke={iceFloorMazeTone.goal}
+      stroke={iceFloorMazeTone.piece}
       style={{ transformBox: "fill-box", transformOrigin: "center" }}
     />
   );

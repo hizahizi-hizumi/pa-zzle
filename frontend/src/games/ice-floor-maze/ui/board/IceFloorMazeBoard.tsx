@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 
 import { TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE } from "@/components/TutorialSpotlight";
 
@@ -95,8 +95,6 @@ const goalPassKeyframes: Keyframe[] = [
   { transform: "scale(1.5)", opacity: 0 },
 ];
 
-const SPIN_DEGREES_PER_CELL = 26;
-
 const GLIDE_STRETCH_PER_CELL = 0.035;
 const GLIDE_STRETCH_MAX = 0.16;
 const GLIDE_EASING = "linear";
@@ -106,6 +104,7 @@ const COVERED_GOAL_OPACITY = 0.5;
 
 const CLEAR_BURST_DURATION_MS = 560;
 const CLEAR_POP_DURATION_MS = 360;
+const ICE_LIGHT_DURATION_MS = 620;
 const CLEAR_HOLD_MS = 280;
 const CLEAR_REDUCED_MOTION_HOLD_MS = 400;
 
@@ -142,6 +141,7 @@ export function IceFloorMazeBoard({
   const trailRef = useRef<SVGGElement>(null);
   const goalBurstRef = useRef<SVGCircleElement>(null);
   const clearEffectsRef = useRef<SVGGElement>(null);
+  const iceLightRef = useRef<SVGCircleElement>(null);
   const viewBox = getIceFloorMazeBoardViewBox(board);
   const aspectRatio = viewBox.width / viewBox.height;
   const piece = getIceFloorMazeCellCenter(board, position);
@@ -173,11 +173,7 @@ export function IceFloorMazeBoard({
         goal,
       ),
       ...animateIceFloorMazeMovedElements(svgRef.current, lastSlide, board),
-      ...animateGlideReactions(
-        pieceSlideRef.current,
-        piecePopRef.current,
-        lastSlide,
-      ),
+      ...animateGlideStretch(piecePopRef.current, lastSlide),
     ];
     onSlideAnimationActivityChange(true);
     const stopWaiting = waitForAnimations(animations, () =>
@@ -240,7 +236,8 @@ export function IceFloorMazeBoard({
 
   const clearingSlideDistance =
     lastSlide?.isClearingMove === true ? lastSlide.path.length : 0;
-  useEffect(() => {
+  // 広がりきった明かりが一瞬見えてから広がり始めないよう、描く前に動きを始める。
+  useLayoutEffect(() => {
     if (!clearing) {
       return;
     }
@@ -262,14 +259,21 @@ export function IceFloorMazeBoard({
             delay,
             easing: MOTION_EASING.celebrate,
           }),
-          ...animateIceFloorMazeClear(clearEffectsRef.current, delay, board),
+          // 広がりきった姿は描いてあり、解けた盤面の明るさは結果へ移るまで残る。
+          iceLightRef.current?.animate?.([{ transform: "scale(0)" }, {}], {
+            duration: ICE_LIGHT_DURATION_MS,
+            delay,
+            easing: MOTION_EASING.standard,
+            fill: "backwards",
+          }),
+          ...animateIceFloorMazeClear(clearEffectsRef.current, delay),
         ].filter((animation) => animation !== undefined),
       completion: { type: "after-animations", holdMs: CLEAR_HOLD_MS },
       reducedMotionHoldMs: CLEAR_REDUCED_MOTION_HOLD_MS,
       unanimatedHoldMs: 0,
       onFinished: onClearAnimationComplete,
     });
-  }, [board, clearing, clearingSlideDistance, onClearAnimationComplete]);
+  }, [clearing, clearingSlideDistance, onClearAnimationComplete]);
 
   return (
     <div className="flex size-full items-center justify-center [container-type:size]">
@@ -294,6 +298,11 @@ export function IceFloorMazeBoard({
           <IceFloorMazeTerrain
             board={board}
             state={{ cells, blocks }}
+            iceLight={
+              goal === null
+                ? null
+                : { goal, lit: position === goal, ref: iceLightRef }
+            }
             beneathCellFaces={
               <>
                 {lastSlide ? (
@@ -464,33 +473,20 @@ function animateSlideReactions(
   ].filter((animation) => animation !== undefined);
 }
 
-function animateGlideReactions(
-  piece: SVGGElement | null,
+function animateGlideStretch(
   pieceBody: SVGGElement | null,
   slide: IceFloorMazeLastSlide,
 ): Animation[] {
   const distance = slide.path.length;
-  const durationMs = getIceFloorMazeSlideDurationMs(distance);
-  const vector = iceFloorMazeDirectionVectors[slide.direction];
-  const turn = (vector.x + vector.y) * distance * SPIN_DEGREES_PER_CELL;
-  const horizontal = vector.y === 0;
-
-  const spinner = piece?.querySelector("[data-piece-spin]");
-  if (!spinner) {
-    return [];
-  }
-  const timing = { duration: durationMs, easing: GLIDE_EASING };
-
-  return [
-    spinner.animate?.(
-      [{ transform: `rotate(${-turn}deg)` }, { transform: "rotate(0deg)" }],
-      timing,
-    ),
-    pieceBody?.animate?.(
-      createGlideStretchKeyframes(horizontal, distance),
-      timing,
-    ),
-  ].filter((animation) => animation !== undefined);
+  const horizontal = slide.direction === "left" || slide.direction === "right";
+  const stretch = pieceBody?.animate?.(
+    createGlideStretchKeyframes(horizontal, distance),
+    {
+      duration: getIceFloorMazeSlideDurationMs(distance),
+      easing: GLIDE_EASING,
+    },
+  );
+  return stretch ? [stretch] : [];
 }
 
 /** 短い滑りでも勢いよく出たと読めるよう、滑り出しですぐに伸ばす。 */

@@ -81,7 +81,7 @@ function performAll(progress: Progress, moves: readonly VehicleMove[]) {
 
 const playingProgress = finishTutorialIntro(startTutorial(parkingJamTutorial));
 const roadStepProgress = performAll(playingProgress, stepMoves.slice(0, 1));
-const planterStepProgress = performAll(playingProgress, stepMoves.slice(0, 2));
+const pillarStepProgress = performAll(playingProgress, stepMoves.slice(0, 2));
 const carStepProgress = performAll(playingProgress, stepMoves.slice(0, 3));
 const releasedProgress = performAll(playingProgress, stepMoves);
 const beforeSolvedProgress = performAll(releasedProgress, remainingMoves);
@@ -97,9 +97,9 @@ const introEnoughMs = 8000;
 
 const firstHeadline = "車を出したい向きへ スワイプします";
 const roadHeadline = "出口のある向きへ出します";
-const planterHeadline = "植え込みにはぶつかります 植え込みのない向きへ出します";
+const pillarHeadline = "柱にはぶつかります 柱のない向きへ出します";
 const carHeadline =
-  "植え込みだけでなくほかの車にもぶつかります ぶつかる車を先に出します";
+  "柱だけでなくほかの車にもぶつかります ぶつかる車を先に出します";
 const freePlayHeadline = "残りの車も出してみましょう";
 const noRoadHeadline = "この先に出口はありません";
 const oppositeDetail = "反対の向きへ出します";
@@ -112,7 +112,7 @@ const purposeText = "駐車場の車を すべて外へ出すパズルです";
 const recapLabels = [
   "車は前か後ろへ出します",
   "出口のある向きへ出します",
-  "植え込みのない向きへ出します",
+  "柱のない向きへ出します",
   "ぶつかる車を先に出します",
 ];
 
@@ -454,11 +454,11 @@ describe("ParkingJamTutorial", () => {
       expect(cued).toEqual(["b"]);
     });
 
-    test("道路のある向きへ出すと、次のルールの一言と、植え込みのない向きへ滑る指へ進み、印の車とその手を決める植え込みを残すこと", () => {
+    test("道路のある向きへ出すと、次のルールの一言と、柱のない向きへ滑る指へ進み、印の車とその手を決める柱を残すこと", () => {
       moveVehicle(stepMoves[1]);
       advanceTime(exitStepHoldMs);
 
-      const headline = screen.queryByText(planterHeadline);
+      const headline = screen.queryByText(pillarHeadline);
       const cued = getCuedVehicles();
       const swipe = getPointerSwipe();
       const spotlit = getSpotlitTargets();
@@ -470,15 +470,15 @@ describe("ParkingJamTutorial", () => {
     });
   });
 
-  describe("植え込みのルールの手順の場合", () => {
+  describe("柱のルールの手順の場合", () => {
     beforeEach(() => {
-      renderTutorial(planterStepProgress);
+      renderTutorial(pillarStepProgress);
     });
 
-    test("植え込みへ動かすと、植え込みにぶつかったことを言い、残す物を変えないこと", () => {
+    test("柱へ動かすと、柱にぶつかったことを言い、残す物を変えないこと", () => {
       moveVehicle(["c", "ArrowRight"]);
 
-      const headline = screen.queryByText("植え込みにぶつかりました");
+      const headline = screen.queryByText("柱にぶつかりました");
       const spotlit = getSpotlitTargets();
 
       expect(headline).not.toBeNull();

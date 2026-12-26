@@ -26,15 +26,15 @@ export type TsumeShogiSquareHighlight =
   | "rejected"
   | "promotion-target"
   | "last-move"
-  | "refutation"
+  | "wrong-check"
   | "mated";
 
 const highlightClassNames = {
-  selected: tsumeShogiToneClassNames.squareSelected,
+  selected: "",
   rejected: tsumeShogiToneClassNames.squareRejected,
   "promotion-target": tsumeShogiToneClassNames.squarePromotionTarget,
   "last-move": tsumeShogiToneClassNames.squareLastMove,
-  refutation: tsumeShogiToneClassNames.squareRefutation,
+  "wrong-check": tsumeShogiToneClassNames.squareWrongCheck,
   mated: "",
 } as const satisfies Record<TsumeShogiSquareHighlight, string>;
 

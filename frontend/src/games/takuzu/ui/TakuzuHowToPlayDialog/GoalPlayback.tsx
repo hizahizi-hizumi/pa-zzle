@@ -10,6 +10,7 @@ import {
   HOW_TO_PLAY_GOAL_REPLAY_ROW_HEIGHT_PX,
   HowToPlayGoalFrame,
 } from "@/components/HowToPlayGoalFrame";
+import { getPlaySceneAttributes } from "@/components/play-scene";
 import { TakuzuClearAnimation } from "@/games/takuzu/ui/board/clear/TakuzuClearAnimation";
 import {
   createTakuzuExampleBoard,
@@ -17,6 +18,7 @@ import {
 } from "@/games/takuzu/ui/TakuzuHowToPlayDialog/example-board";
 import type { TakuzuHowToPlayFigureBoard } from "@/games/takuzu/ui/TakuzuHowToPlayDialog/figure-boards";
 import { HowToPlayFigure } from "@/games/takuzu/ui/TakuzuHowToPlayDialog/HowToPlayFigure";
+import { takuzuGroundDesign } from "@/games/takuzu/ui/takuzu-ground-design";
 import { prefersReducedMotion } from "@/lib/motion";
 
 type GoalPlaybackProps = {
@@ -24,6 +26,8 @@ type GoalPlaybackProps = {
 };
 
 /** 始まりの盤面を見せておく間。何が最初からあるかを読み取れる長さにする。 */
+const goalGroundAttributes = getPlaySceneAttributes(takuzuGroundDesign);
+
 const GOAL_START_HOLD_MS = 700;
 
 /** 数字を1つずつ入れていく間。本番で入れるときの出方が重なって見える短さにする。 */
@@ -130,20 +134,24 @@ export function GoalPlayback({ goal }: GoalPlaybackProps) {
     >
       <HowToPlayGoalFrame
         board={
-          <TakuzuClearAnimation
-            active={celebrating}
-            onComplete={finishCelebration}
-          >
-            <HowToPlayFigure
-              example={revealPlacedTiles(
-                goalExample,
-                placedCellIndices,
-                revealedCount,
-              )}
-              size="goal"
-              label="ゴールの盤面"
-            />
-          </TakuzuClearAnimation>
+          <div {...goalGroundAttributes} className="flex bg-play-ground">
+            <TakuzuClearAnimation
+              active={celebrating}
+              cleared={celebrating || settled}
+              size={goalExample.columnCount}
+              onComplete={finishCelebration}
+            >
+              <HowToPlayFigure
+                example={revealPlacedTiles(
+                  goalExample,
+                  placedCellIndices,
+                  revealedCount,
+                )}
+                size="goal"
+                label="ゴールの盤面"
+              />
+            </TakuzuClearAnimation>
+          </div>
         }
         skippable={!settled}
         skipLabel="埋め終えた姿まで飛ばす"

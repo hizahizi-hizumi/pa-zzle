@@ -61,7 +61,7 @@ const animate = vi.fn(createUnfinishedAnimation);
 function countClearWaveAnimations(): number {
   return animate.mock.contexts.filter(
     (element) =>
-      element instanceof Element && element.matches("[data-clear-wave-step]"),
+      element instanceof Element && element.matches("[data-clear-light]"),
   ).length;
 }
 
@@ -158,8 +158,8 @@ describe("GoalPlayback", () => {
 
         fireEvent.click(querySkipTarget() as HTMLElement);
 
-        expect(startedAnimations).toBe(tileCount);
-        expect(cancel).toHaveBeenCalledTimes(tileCount);
+        expect(startedAnimations).toBe(1);
+        expect(cancel).toHaveBeenCalledOnce();
         expect(countDrawnTiles()).toBe(tileCount);
         expect(querySkipTarget()).toBeNull();
       });

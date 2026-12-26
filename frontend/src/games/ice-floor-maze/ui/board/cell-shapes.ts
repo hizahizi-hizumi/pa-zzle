@@ -80,36 +80,25 @@ function createIceFloorMazeBlobPath(points: readonly Point[]): string {
   return `M${roundIceFloorMazeCoordinate(start[0])} ${roundIceFloorMazeCoordinate(start[1])}${segments.join("")}Z`;
 }
 
+/** 通れるマスに戻ったことが分かるよう、少なく小さく残す。 */
 export const iceFloorMazeRubbleChips: readonly string[] = [
   createIceFloorMazeBlobPath([
-    [0.18, 0.24],
-    [0.38, 0.18],
-    [0.44, 0.34],
-    [0.24, 0.42],
+    [0.24, 0.3],
+    [0.4, 0.24],
+    [0.44, 0.38],
+    [0.28, 0.44],
   ]),
   createIceFloorMazeBlobPath([
-    [0.58, 0.2],
-    [0.78, 0.22],
-    [0.76, 0.4],
-    [0.58, 0.36],
+    [0.58, 0.44],
+    [0.74, 0.42],
+    [0.74, 0.58],
+    [0.58, 0.58],
   ]),
   createIceFloorMazeBlobPath([
-    [0.4, 0.5],
-    [0.6, 0.46],
-    [0.64, 0.64],
-    [0.42, 0.68],
-  ]),
-  createIceFloorMazeBlobPath([
-    [0.14, 0.64],
-    [0.3, 0.6],
-    [0.34, 0.78],
-    [0.16, 0.82],
-  ]),
-  createIceFloorMazeBlobPath([
-    [0.68, 0.64],
-    [0.86, 0.66],
-    [0.82, 0.82],
-    [0.66, 0.8],
+    [0.3, 0.66],
+    [0.44, 0.62],
+    [0.48, 0.76],
+    [0.32, 0.78],
   ]),
 ];
 
@@ -123,27 +112,3 @@ export const iceFloorMazeSnowDrift = createIceFloorMazeBlobPath([
   [0.16, 0.86],
   [0.06, 0.52],
 ]);
-export const iceFloorMazeSnowGrains = [
-  [0.3, 0.28],
-  [0.52, 0.22],
-  [0.72, 0.34],
-  [0.22, 0.5],
-  [0.44, 0.46],
-  [0.64, 0.54],
-  [0.8, 0.6],
-  [0.3, 0.7],
-  [0.52, 0.76],
-  [0.7, 0.8],
-] as const;
-
-export const ICE_FLOOR_MAZE_RAISED = {
-  left: 0.06,
-  top: 0.06,
-  size: 0.88,
-  radius: 0.1,
-  bevel: 0.07,
-  shadow: 0.09,
-} as const;
-
-export const iceFloorMazeWaves =
-  "M0.3 0.46q0.07 -0.07 0.14 0t0.14 0M0.48 0.7q0.07 -0.07 0.14 0t0.14 0";

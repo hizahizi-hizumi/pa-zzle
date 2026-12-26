@@ -53,8 +53,8 @@ export const roadRuleExample: ParkingJamHowToPlayExample = {
   gesture: "swipe",
 };
 
-/** 車の端の札が植え込みに重ならないよう、間を空ける。 */
-export const planterRuleExample: ParkingJamHowToPlayExample = {
+/** 車の端の札が柱に重ならないよう、間を空ける。 */
+export const pillarRuleExample: ParkingJamHowToPlayExample = {
   taughtBlocker: "fixed-area",
   board: parseParkingJamBoardNotation({
     rows: ["aa.#", "...."],
@@ -110,7 +110,7 @@ export const tapOperationExample: ParkingJamHowToPlayExample = {
   gesture: "tap",
 };
 
-/** 植え込みは最後まで動かない物として見せる。 */
+/** 柱は最後まで動かない物として見せる。 */
 export const goalFigure: ParkingJamHowToPlayGoal = {
   board: parseParkingJamBoardNotation({
     rows: ["abbb.", "a.c#.", "ddcee", "...ff"],

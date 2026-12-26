@@ -17,7 +17,7 @@ import {
   type TakuzuTutorialRuleId,
   takuzuTutorial,
 } from "@/games/takuzu/tutorial/tutorial";
-import { CLEAR_WAVE_STAGGER_MS } from "@/games/takuzu/ui/board/clear/TakuzuClearAnimation";
+import { CLEAR_WAVE_STAGGER_MS } from "@/games/takuzu/ui/board/clear/clear-wave-timing";
 import { TakuzuTutorial } from "@/games/takuzu/ui/TakuzuTutorial";
 import {
   completeTutorial,

@@ -1,20 +1,12 @@
 import type { Make24Rational } from "@/games/make-24/puzzle/rational";
-import type { FormulaPaperLayout } from "@/games/make-24/ui/board/formula-layout";
 import { formatMake24RationalName } from "@/games/make-24/ui/board/formula-names";
 import { cn } from "@/lib/utils";
 
 type FormulaValueProps = {
   value: Make24Rational;
-  layout: FormulaPaperLayout;
 };
 
-/** 分子と分母を重ねた高さが、答えの段に収まる字の大きさ。 */
-const fractionSizeClassNames = {
-  play: "text-[0.68em]",
-  figure: "text-[0.54em]",
-} as const satisfies Record<FormulaPaperLayout, string>;
-
-export function FormulaValue({ value, layout }: FormulaValueProps) {
+export function FormulaValue({ value }: FormulaValueProps) {
   const { numerator, denominator } = value;
   const magnitude = Math.abs(numerator);
   return (
@@ -27,8 +19,8 @@ export function FormulaValue({ value, layout }: FormulaValueProps) {
         ) : (
           <span
             className={cn(
-              "flex flex-col items-center px-[0.067em]",
-              fractionSizeClassNames[layout],
+              // 分子と分母を重ねた高さが、式との間の線に掛からない大きさにする。
+              "flex flex-col items-center px-[0.067em] text-[0.68em]",
               "leading-[1.167]",
             )}
           >

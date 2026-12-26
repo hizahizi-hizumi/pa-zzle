@@ -1,4 +1,7 @@
-import type { TsumeShogiPlayedMove } from "@/games/tsume-shogi/play/use-tsume-shogi-play";
+import {
+  findRefutedTsumeShogiCheck,
+  type TsumeShogiPlayedMove,
+} from "@/games/tsume-shogi/play/use-tsume-shogi-play";
 import type { TsumeShogiSquare } from "@/games/tsume-shogi/puzzle/position";
 import type { TsumeShogiSessionPhase } from "@/games/tsume-shogi/session/session";
 import { formatTsumeShogiMoveNotation } from "@/games/tsume-shogi/ui/move-notation";
@@ -28,6 +31,7 @@ export function TsumeShogiPlayStatus({
   precedingMoveTo,
   layout = "stacked",
 }: TsumeShogiPlayStatusProps) {
+  const wrongCheck = findRefutedTsumeShogiCheck(shownMoves);
   const refutedPlies = phase === "refuted" ? plies : undefined;
   return (
     <p
@@ -39,8 +43,7 @@ export function TsumeShogiPlayStatus({
       )}
     >
       {shownMoves.map((played, index) => {
-        const refutation =
-          played.side === "defender" && played.line === "wrong";
+        const refutation = wrongCheck !== null && played.side === "defender";
         const notation = formatTsumeShogiMoveNotation(
           played,
           index === 0 ? precedingMoveTo : shownMoves[index - 1]?.move.to,
@@ -50,7 +53,7 @@ export function TsumeShogiPlayStatus({
             key={played.side}
             className={cn(
               "flex items-center",
-              refutation && tsumeShogiToneClassNames.refutationText,
+              played === wrongCheck && tsumeShogiToneClassNames.wrongCheckText,
             )}
           >
             <SideMark side={played.side} character={notation.charAt(0)} />
@@ -65,7 +68,7 @@ export function TsumeShogiPlayStatus({
         <span
           className={cn(
             "relative -top-px whitespace-nowrap",
-            tsumeShogiToneClassNames.refutationText,
+            tsumeShogiToneClassNames.wrongCheckText,
           )}
         >
           {refutedPlies}手では詰みません

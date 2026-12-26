@@ -312,7 +312,7 @@ describe("IceFloorMazeTutorial", () => {
       advanceTime(nextStepCueEnoughMs);
 
       const cued = getCuedCell();
-      const headline = screen.queryByText("駒は緑の床に乗ると止まります");
+      const headline = screen.queryByText("駒は斜線の床に乗ると止まります");
 
       expect(position).toBe(steps[0].target);
       expect(cuedBeforeDelay).toBeNull();

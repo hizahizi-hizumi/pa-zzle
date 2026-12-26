@@ -6,6 +6,7 @@ import {
   useId,
   useRef,
 } from "react";
+import { PLAY_LIFTED_SHADOW } from "@/components/play-part-styles";
 import { PARKING_JAM_DISPLAY_NAME } from "@/games/parking-jam/display-name";
 
 import type { ParkingJamOperation } from "@/games/parking-jam/play/use-parking-jam-play";
@@ -18,6 +19,7 @@ import type {
   ParkingJamVehicleId,
 } from "@/games/parking-jam/puzzle/board";
 import { ParkingJamBlockerMark } from "@/games/parking-jam/ui/board/ParkingJamBoard/ParkingJamBlockerMark";
+import { ParkingJamClearedFloor } from "@/games/parking-jam/ui/board/ParkingJamBoard/ParkingJamClearedFloor";
 import { ParkingJamExitMask } from "@/games/parking-jam/ui/board/ParkingJamBoard/ParkingJamExitMask";
 import { ParkingJamCar } from "@/games/parking-jam/ui/board/ParkingJamCar";
 import {
@@ -55,6 +57,15 @@ type ParkingJamBoardProps = {
 };
 
 export type ParkingJamDeparture = ParkingJamMove & { delayMs: number };
+
+/** `parking-jam-board.css` の出ていく動き（`pj-exit`）の長さ。 */
+export const PARKING_JAM_EXIT_MS = 520;
+/** `parking-jam-board.css` の、空になった床を見せる動き（`pj-cleared-floor`）の長さ。 */
+export const PARKING_JAM_CLEARED_FLOOR_MS = 420;
+
+/** 空になった床を、結果へ進める前に見せておく時間。 */
+const CLEARED_FLOOR_HOLD_MS = 260;
+const REDUCED_MOTION_CLEARED_FLOOR_HOLD_MS = 500;
 
 const SWIPE_THRESHOLD = 18;
 
@@ -152,6 +163,7 @@ export function ParkingJamBoard({
       : [];
   });
   const exitingCarRef = useRef<SVGGElement>(null);
+  const clearedFloorRef = useRef<SVGRectElement>(null);
   const boardRef = useRef<SVGSVGElement>(null);
   useVehicleTouchLock(boardRef, touchLock === "vehicles");
 
@@ -162,10 +174,15 @@ export function ParkingJamBoard({
 
     return playAnimations({
       // 出ていく動きは CSS アニメーションなので、要素に付いた Animation を待つ。
-      animate: () => exitingCarRef.current?.getAnimations?.() ?? [],
-      // 動きを減らす設定では CSS が出庫を1msにするので、別の待ちを加えない。
-      completion: { type: "after-animations", holdMs: 0 },
-      reducedMotionHoldMs: 0,
+      animate: () =>
+        [exitingCarRef.current, clearedFloorRef.current].flatMap(
+          (element) => element?.getAnimations?.() ?? [],
+        ),
+      completion: {
+        type: "after-animations",
+        holdMs: CLEARED_FLOOR_HOLD_MS,
+      },
+      reducedMotionHoldMs: REDUCED_MOTION_CLEARED_FLOOR_HOLD_MS,
       unanimatedHoldMs: 0,
       onFinished: onClearAnimationComplete,
     });
@@ -224,8 +241,23 @@ export function ParkingJamBoard({
       aria-label={`${PARKING_JAM_DISPLAY_NAME}盤面`}
       viewBox={`${viewBox.x} ${viewBox.y} ${viewBox.width} ${viewBox.height}`}
       className={`parking-jam-board${frame === "figure" ? " parking-jam-board--figure" : ""}${touchLock === "vehicles" ? " parking-jam-board--vehicle-touch-lock" : ""}`}
+      style={
+        { "--parking-jam-lifted-shadow": PLAY_LIFTED_SHADOW } as CSSProperties
+      }
     >
       <ParkingJamExitMask id={exitMaskId} board={board} frame={frame} />
+      {remaining.size === 0 && (
+        <ParkingJamClearedFloor
+          board={board}
+          delayMs={
+            exits.length === 0
+              ? null
+              : Math.max(...exits.map(({ delayMs }) => delayMs)) +
+                PARKING_JAM_EXIT_MS
+          }
+          ref={clearedFloorRef}
+        />
+      )}
       <ParkingJamLot board={board} frame={frame} />
       {board.vehicles.map((vehicle) => {
         if (!remaining.has(vehicle.id)) return null;

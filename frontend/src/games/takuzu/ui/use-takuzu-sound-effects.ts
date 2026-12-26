@@ -22,7 +22,7 @@ import type { TakuzuTile } from "@/games/takuzu/puzzle/board";
 import {
   CLEAR_WAVE_PEAK_MS,
   CLEAR_WAVE_STAGGER_MS,
-} from "@/games/takuzu/ui/board/clear/TakuzuClearAnimation";
+} from "@/games/takuzu/ui/board/clear/clear-wave-timing";
 import {
   defineSoundEffect,
   playLayeredSound,

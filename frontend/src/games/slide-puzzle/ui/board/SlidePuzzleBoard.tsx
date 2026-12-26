@@ -102,6 +102,13 @@ export function SlidePuzzleBoard({
             slideAnimated={operation !== null}
           />
         ))}
+        {isSlidePuzzleSolved(board) && (
+          <SlidePuzzleClosedRing
+            boardSize={boardSize}
+            clearing={clearing}
+            onClearAnimationComplete={onClearAnimationComplete}
+          />
+        )}
         {tiles.map(({ tile, cellIndex }) => (
           <SlidePuzzleTile
             key={tile}
@@ -124,13 +131,6 @@ export function SlidePuzzleBoard({
             onPress={onSlideTile}
           />
         ))}
-        {isSlidePuzzleSolved(board) && (
-          <SlidePuzzleClosedRing
-            boardSize={boardSize}
-            clearing={clearing}
-            onClearAnimationComplete={onClearAnimationComplete}
-          />
-        )}
       </SlidePuzzleCells>
     </div>
   );

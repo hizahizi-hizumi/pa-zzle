@@ -17,7 +17,10 @@ import type {
 } from "@/games/tsume-shogi/tutorial/tutorial";
 import { TsumeShogiClearAnimation } from "@/games/tsume-shogi/ui/board/clear/TsumeShogiClearAnimation";
 import { TsumeShogiBoard } from "@/games/tsume-shogi/ui/board/TsumeShogiBoard";
-import { TsumeShogiBoardGroup } from "@/games/tsume-shogi/ui/TsumeShogiBoardGroup";
+import {
+  TSUME_SHOGI_TUTORIAL_RANK_COUNT,
+  TsumeShogiBoardGroup,
+} from "@/games/tsume-shogi/ui/TsumeShogiBoardGroup";
 import {
   TsumeShogiHand,
   type TsumeShogiHandAvailability,
@@ -97,6 +100,7 @@ export function TsumeShogiTutorialBoard({
               mark?.type === "square" ? { square: mark.square, recallId } : null
             }
             spotlitSquares={spotlitSquares}
+            shownRankCount={TSUME_SHOGI_TUTORIAL_RANK_COUNT}
             onSelectSquare={(square) => onAction({ type: "square", square })}
             onChoosePromotion={(promote) =>
               onAction({ type: "promotion", promote })

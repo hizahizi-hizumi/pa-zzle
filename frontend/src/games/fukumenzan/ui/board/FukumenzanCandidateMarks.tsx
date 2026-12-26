@@ -44,9 +44,10 @@ export function FukumenzanCandidateMarks({
               data-fukumenzan-used={usedDigits.includes(digit) || undefined}
               className={cn(
                 "flex w-[0.738em] justify-center",
-                usedDigits.includes(digit)
-                  ? playPartStyles.done
-                  : playPartStyles.memo,
+                playPartStyles.memo,
+                // 選んだ面の上でも読めるよう、色は薄くせず、斜めの線で消す。
+                usedDigits.includes(digit) &&
+                  "relative after:absolute after:top-1/2 after:left-1/2 after:h-px after:w-[1.15em] after:-translate-1/2 after:-rotate-60 after:bg-current",
               )}
             >
               {digit}

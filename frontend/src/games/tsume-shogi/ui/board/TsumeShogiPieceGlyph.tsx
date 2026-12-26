@@ -1,3 +1,4 @@
+import { PLAY_LIFTED_SHADOW } from "@/components/play-part-styles";
 import type {
   TsumeShogiPieceType,
   TsumeShogiSide,
@@ -15,14 +16,13 @@ import {
 import { tsumeShogiToneClassNames as tone } from "@/games/tsume-shogi/ui/tsume-shogi-tone";
 import { cn } from "@/lib/utils";
 
-/** 動かせる攻方の駒を、玉方の駒より太い縁で見分ける。持ち上げた駒は影で浮きを示すので細くする。太さは駒の座標0.1mm単位。 */
+/** 動かせる攻方の駒を、玉方の駒より太い縁で見分ける。太さは駒の座標0.1mm単位。 */
 const outlineWidths = {
   attacker: 11.7,
   defender: 4.5,
-  lifted: 8.4,
-} as const satisfies Record<TsumeShogiSide | "lifted", number>;
+} as const satisfies Record<TsumeShogiSide, number>;
 
-const liftedPose = "translate(0px, -23px) scale(1.08)";
+const liftedPose = "translate(0px, -30px) scale(1.14)";
 const restingPose = "translate(0px, 0px) scale(1)";
 const liftTransition =
   "duration-(--duration-normal) ease-(--ease-standard) motion-reduce:transition-none";
@@ -53,8 +53,8 @@ export function TsumeShogiPieceGlyph({
         "pointer-events-none shrink-0 overflow-visible transition-[filter]",
         liftTransition,
         glyphSizeClassNames[size],
-        lifted && tone.liftedPieceShadow,
       )}
+      style={{ filter: lifted ? PLAY_LIFTED_SHADOW : undefined }}
     >
       <g {...{ [pieceMotionAttribute]: "" }}>
         <g
@@ -64,7 +64,7 @@ export function TsumeShogiPieceGlyph({
           <g transform={bodyTransform}>
             <path
               d={outline}
-              strokeWidth={outlineWidths[lifted ? "lifted" : side]}
+              strokeWidth={outlineWidths[side]}
               strokeLinejoin="round"
               className={tone.pieceFace}
             />

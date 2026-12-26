@@ -1,29 +1,22 @@
 import { playPartStyles } from "@/components/play-part-styles";
 
 export const tsumeShogiToneClassNames = {
-  boardLine:
-    "fill-none stroke-play-line stroke-(length:--border-width-play-rule) [vector-effect:non-scaling-stroke]",
-  boardStar: "fill-play-line",
+  boardLine: playPartStyles.rule,
   boardLettering: "text-play-given",
   howToPlayOperatedFrame: "border-[#111111]/80",
   figureMark: "fill-play-given stroke-play-given",
   handCount: playPartStyles.given,
+  // 将棋の駒は木の色が決まっているので、`play-touch` の白ではなく木の色で塗る。
   pieceFace: "fill-[#fbf0d2] stroke-play-line",
   ink: "fill-play-given",
   vermilion: "fill-[#a3341f]",
-  liftedPieceShadow:
-    "drop-shadow-[0_6px_5px_color-mix(in_oklab,transparent_65%,var(--play-own-color))]",
-  // 駒の影と紛れるので、選んだ升と持駒はへこませない。
-  squareSelected: "bg-play-selected",
   squarePromotionTarget: "bg-play-own/30",
   squareLastMove: playPartStyles.relatedFace,
-  squareRefutation: playPartStyles.wrongFace,
+  squareWrongCheck: playPartStyles.wrongFace,
   squareRejected: playPartStyles.wrongFace,
-  handSelected: "bg-play-selected",
   handRejected: playPartStyles.wrongFace,
   handHover: "not-aria-disabled:not-aria-pressed:hover:bg-play-related",
-  /** 盤の外の背景に直に書くので、play-wrong より暗くして、字と背景のコントラスト比を 4.5 以上に保つ。 */
-  refutationText: "text-[color-mix(in_oklab,var(--play-wrong)_70%,black)]",
+  wrongCheckText: playPartStyles.wrong,
   /** 明暗のある盤と駒の上でもフォーカスを見分けられるようにする。 */
   focusRing:
     "focus-visible:outline-[#1a1410] focus-visible:shadow-[0_0_0_2px_rgb(255_248_232)]",

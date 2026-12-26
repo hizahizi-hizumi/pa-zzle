@@ -89,8 +89,8 @@ const steps: readonly IceFloorMazeTutorialStep[] = [
   },
   {
     message: {
-      headline: "駒は緑の床に乗ると止まります",
-      detail: "印の緑の床で止めてみましょう",
+      headline: "駒は斜線の床に乗ると止まります",
+      detail: "印の床で止めてみましょう",
     },
     introducedRuleId: "floor",
     target: cellAt(4, 2),
@@ -346,7 +346,7 @@ export const iceFloorMazeTutorial: Tutorial<
   },
   rules: [
     { id: "slide", label: "駒は岩か壁にぶつかるまで滑ります" },
-    { id: "floor", label: "駒は緑の床に乗ると止まります" },
+    { id: "floor", label: "駒は斜線の床に乗ると止まります" },
     { id: "goal", label: "ゴールで止めると完成です" },
     { id: "stopper", label: "止めたいマスの先の岩に向けて滑らせます" },
   ],

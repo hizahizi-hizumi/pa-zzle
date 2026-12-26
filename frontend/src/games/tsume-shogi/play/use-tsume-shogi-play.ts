@@ -159,6 +159,18 @@ export function listTsumeShogiShownMoves(
   ];
 }
 
+/** 玉方が応じるまでは誤王手だと知らせないので、玉方の手を見せた後にだけ返す。 */
+export function findRefutedTsumeShogiCheck(
+  shownMoves: readonly TsumeShogiPlayedMove[],
+): TsumeShogiPlayedMove | null {
+  const refuted = shownMoves.some(
+    ({ side, line }) => side === "defender" && line === "wrong",
+  );
+  return refuted
+    ? (shownMoves.find(({ side }) => side === "attacker") ?? null)
+    : null;
+}
+
 export type TsumeShogiResult = TsumeShogiSessionResult & {
   workload: TsumeShogiSolveWorkload;
   speedRule: SpeedScoreRule;

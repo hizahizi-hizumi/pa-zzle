@@ -36,12 +36,9 @@ import {
 import {
   getBoxDimensions,
   getBoxExtent,
-  getBoxRect,
-  getExitBand,
   getPieceRect,
   type HakoiriMusumeBoxLayout,
   toBoxCellPoint,
-  toBoxRect,
   toBoxStyle,
 } from "@/games/hakoiri-musume/ui/board/board-geometry";
 import {
@@ -59,18 +56,13 @@ import {
   type DaughterExit,
   playDaughterExit,
 } from "@/games/hakoiri-musume/ui/board/HakoiriMusumeBoard/play-daughter-exit";
-import {
-  EXIT_FLOOR_OVERHANG_PX,
-  HakoiriMusumeBox,
-} from "@/games/hakoiri-musume/ui/board/HakoiriMusumeBox";
-import {
-  getHakoiriMusumeTargetMark,
-  HakoiriMusumePieceFace,
-} from "@/games/hakoiri-musume/ui/board/HakoiriMusumePieceFace";
+import { HakoiriMusumeBox } from "@/games/hakoiri-musume/ui/board/HakoiriMusumeBox";
+import { HakoiriMusumePieceFace } from "@/games/hakoiri-musume/ui/board/HakoiriMusumePieceFace";
 import type {
   HakoiriMusumePieceCue,
   HakoiriMusumeTargetCue,
 } from "@/games/hakoiri-musume/ui/board/piece-cue";
+import { getHakoiriMusumeTargetMark } from "@/games/hakoiri-musume/ui/board/target-mark-paths";
 import { MOTION_EASING, prefersReducedMotion } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
@@ -342,22 +334,6 @@ export function HakoiriMusumeBoard({
   const dimensions = getBoxDimensions(layout);
   const pieceCornerRadius = `${dimensions.pieceCornerRadius * cellCqw}cqw`;
   const targetCount = layout.goals.length;
-  // 出口が動かす先のマスのように浮いて見えないよう、箱の中と一緒に、出口の床と両側の縁も薄める。
-  const { rim, passage, pixel } = dimensions;
-  const dimmedRects = [
-    getBoxRect(layout, { row: 0, column: 0 }, layout),
-    ...layout.goals.map((goal) =>
-      toBoxRect(
-        layout,
-        getExitBand(layout, goal, {
-          // 箱の中と継ぎ目なくつなげる。
-          inward: pixel,
-          outward: rim + passage + EXIT_FLOOR_OVERHANG_PX * pixel,
-          sideways: rim,
-        }),
-      ),
-    ),
-  ];
 
   // なぞりの途中で盤面がなぞり以外の操作で変わったら、押したときの盤面で作った置き場所の判定が使えないので、なぞりをやめる。
   // 指を離した知らせはなぞりが無ければ何もしないので、持ち上げた駒もここで下ろす。
@@ -882,18 +858,13 @@ export function HakoiriMusumeBoard({
       onContextMenu={(event) => event.preventDefault()}
     >
       <HakoiriMusumeBox layout={layout} clearing={clearing}>
-        {spotlitPieceIndices.length > 0 &&
-          dimmedRects.map((rect) => (
-            <span
-              key={`${rect.left},${rect.top}`}
-              aria-hidden="true"
-              {...{ [TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE]: "" }}
-              className="pointer-events-none absolute"
-              style={{
-                ...toBoxStyle(rect),
-              }}
-            />
-          ))}
+        {spotlitPieceIndices.length > 0 && (
+          <span
+            aria-hidden="true"
+            {...{ [TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE]: "" }}
+            className="pointer-events-none absolute -inset-px"
+          />
+        )}
         {targetCue && (
           <span
             aria-hidden="true"
@@ -935,7 +906,7 @@ export function HakoiriMusumeBoard({
               disabled={interactionDisabled}
               data-lifted={lifted || undefined}
               className={cn(
-                "absolute cursor-grab ease-enter motion-reduce:transition-none focus-visible:z-10 focus-visible:shadow-[0_0_0_2px_var(--play-touch)] focus-visible:outline-3 focus-visible:outline-ring focus-visible:outline-offset-2 disabled:cursor-default pointer-fine:hover:brightness-[1.08]",
+                "group absolute cursor-grab ease-enter motion-reduce:transition-none focus-visible:z-10 focus-visible:shadow-[0_0_0_2px_var(--play-touch)] focus-visible:outline-3 focus-visible:outline-ring focus-visible:outline-offset-2 disabled:cursor-default",
                 // L字のボタンはへこみまで覆う四角なので、へこみに入った駒を上に重ね、指が止める駒に当たるようにする。
                 scrollsOverPieces &&
                   (touchLocked ? "z-1 touch-none" : "touch-pan-y"),
@@ -984,6 +955,7 @@ export function HakoiriMusumeBoard({
                   kind={piece.kind}
                   target={piece.target}
                   layout={layout}
+                  lifted={lifted}
                 />
                 <TutorialSpotlight
                   active={spotlitPieceIndices.includes(pieceIndex)}

@@ -5,6 +5,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { playPartStyles } from "@/components/play-part-styles";
 import { TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE } from "@/components/TutorialSpotlight";
 import { TAKUZU_DISPLAY_NAME } from "@/games/takuzu/display-name";
 import type { TakuzuOperation } from "@/games/takuzu/play/use-takuzu-play";
@@ -31,6 +32,7 @@ import {
 import { TakuzuCell } from "@/games/takuzu/ui/board/TakuzuBoard/TakuzuCell";
 import { TakuzuLineViolationMark } from "@/games/takuzu/ui/board/TakuzuBoard/TakuzuLineViolationMark";
 import { getTerminalBoardTracks } from "@/games/takuzu/ui/board/terminal-geometry";
+import { cn } from "@/lib/utils";
 
 type TakuzuBoardProps = {
   size: number;
@@ -142,7 +144,7 @@ export function TakuzuBoard({
       {...(spotlitCellIndices !== null && {
         [TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE]: "",
       })}
-      className="relative grid size-full"
+      className={cn("relative grid size-full", playPartStyles.boardEdge)}
       style={{
         gridTemplateColumns: tracks.columns,
         gridTemplateRows: tracks.rows,
@@ -184,6 +186,7 @@ export function TakuzuBoard({
             size={size}
             line={line}
             violated={lineViolationByKey.has(getLineKey(line))}
+            spotlit={spotlitCellIndices !== null}
           />
         );
       })}

@@ -5,9 +5,13 @@ import {
 import { parseHakoiriMusumeArrangement } from "@/games/hakoiri-musume/puzzle/notation";
 import {
   getBoxCellOrigin,
+  getBoxDimensions,
   getBoxExtent,
   getBoxRect,
+  getExitBand,
+  getExitJambs,
   getPieceOutline,
+  getRimSegments,
   toBoxCellPoint,
 } from "@/games/hakoiri-musume/ui/board/board-geometry";
 
@@ -73,6 +77,42 @@ describe("getPieceOutline", () => {
 
       expect(outline.match(/A/g)).toHaveLength(cornerCount);
       expect(outline.endsWith("Z")).toBe(true);
+    },
+  );
+});
+
+describe("getRimSegments", () => {
+  const cases = Object.entries(layouts).map(([side, layout]) => ({
+    side,
+    layout,
+    rim: getBoxDimensions(layout).rim,
+    segments: getRimSegments(layout),
+  }));
+
+  test.each(cases)(
+    "$side に出口のある箱で、縁の太さを四辺で揃えること",
+    ({ segments, rim }) => {
+      for (const { width, height } of segments) {
+        expect(Math.min(width, height)).toBeCloseTo(rim);
+      }
+    },
+  );
+
+  test.each(cases)(
+    "$side の出口に縁を渡さず、出口の両側の縁とつなげること",
+    ({ segments, layout }) => {
+      const goal = layout.goals[0]!;
+      const opening = getExitBand(layout, goal, { outward: 1 });
+      const overlaps = segments.filter(
+        ({ x, y, width, height }) =>
+          x < opening.x + opening.width - 1e-9 &&
+          opening.x + 1e-9 < x + width &&
+          y < opening.y + opening.height - 1e-9 &&
+          opening.y + 1e-9 < y + height,
+      );
+
+      expect(overlaps).toEqual([]);
+      expect(getExitJambs(layout, goal)).toHaveLength(2);
     },
   );
 });

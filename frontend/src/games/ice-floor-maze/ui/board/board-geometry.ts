@@ -7,9 +7,6 @@ import type { IceFloorMazeDirection } from "@/games/ice-floor-maze/puzzle/rules"
 /** 盤面の端で弾む球が切れないよう、氷の外に空ける幅。 */
 export const ICE_FLOOR_MAZE_BOARD_MARGIN = 0.13;
 
-/** 背景の斜めの塗り分けと同じ傾き。 */
-export const ICE_FLOOR_MAZE_SHEEN_RUN_PER_RISE = 1 / 3;
-
 export type IceFloorMazePoint = { x: number; y: number };
 
 export function getIceFloorMazeCellCenter(
