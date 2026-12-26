@@ -1,0 +1,3 @@
+/** なぞっている間の、まだ引いていない四角の面。重なって消える四角と見分けられるよう、引いた四角の色を混ぜない。 */
+export const draftFaceColor =
+  "color-mix(in oklab, var(--play-touch) 80%, var(--play-ground-color))";

@@ -11,27 +11,27 @@ const topLeft = { top: 0, left: 0, height: 2, width: 2 };
 const topRight = { top: 0, left: 2, height: 2, width: 2 };
 const bottom = { top: 4, left: 0, height: 1, width: 4 };
 const rectangles = drawShikakuRectangles(board, [topLeft, topRight, bottom]);
-const [topLeftRoom, topRightRoom, bottomRoom] = rectangles;
+const [topLeftDrawn, topRightDrawn, bottomDrawn] = rectangles;
 
 describe("drawShikakuRectangle", () => {
   const middle = { top: 2, left: 0, height: 2, width: 4 };
   const overlapping = { top: 1, left: 1, height: 2, width: 2 };
 
-  test("空いている所に引いた合う四角を、接する部屋と違う種類で足し、ほかの部屋を変えないこと", () => {
+  test("空いている所に引いた合う四角を足し、ほかの四角を変えないこと", () => {
     const result = drawShikakuRectangle(board, rectangles, middle);
 
     expect(result).toEqual([
-      topLeftRoom,
-      topRightRoom,
-      bottomRoom,
-      { ...middle, roomKind: "bedroom" },
+      topLeftDrawn,
+      topRightDrawn,
+      bottomDrawn,
+      { ...middle, isFitting: true },
     ]);
   });
 
-  test("重なる四角をすべて消して重ならない四角を残し、反した四角は部屋にしないこと", () => {
+  test("重なる四角をすべて消して重ならない四角を残し、反した四角は合っていないとすること", () => {
     const result = drawShikakuRectangle(board, rectangles, overlapping);
 
-    expect(result).toEqual([bottomRoom, { ...overlapping, roomKind: null }]);
+    expect(result).toEqual([bottomDrawn, { ...overlapping, isFitting: false }]);
   });
 
   const ignoredCases = [
@@ -55,8 +55,8 @@ describe("drawShikakuRectangles", () => {
     const result = drawShikakuRectangles(board, [topLeft, topRight]);
 
     expect(result).toEqual([
-      { ...topLeft, roomKind: "dining" },
-      { ...topRight, roomKind: "bath" },
+      { ...topLeft, isFitting: true },
+      { ...topRight, isFitting: true },
     ]);
   });
 });
@@ -65,7 +65,7 @@ describe("removeShikakuRectangleAt", () => {
   test("そのマスを含む四角だけを消すこと", () => {
     const result = removeShikakuRectangleAt(board, rectangles, 7);
 
-    expect(result).toEqual([topLeftRoom, bottomRoom]);
+    expect(result).toEqual([topLeftDrawn, bottomDrawn]);
   });
 
   test("四角の無いマスでは、受け取った並びをそのまま返すこと", () => {

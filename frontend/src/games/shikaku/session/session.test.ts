@@ -117,7 +117,7 @@ describe("undoShikakuSession", () => {
   const overdrawn = drawAll(twoDrawn, [violating]);
   const removed = removeShikakuSessionRectangle(twoDrawn, 0);
 
-  test("重ねて引いて消えた四角を、1回で部屋の種類ごと全部戻すこと", () => {
+  test("重ねて引いて消えた四角を、1回で全部戻すこと", () => {
     const result = undoShikakuSession(overdrawn);
 
     expect(result.puzzleState).toEqual(twoDrawn.puzzleState);

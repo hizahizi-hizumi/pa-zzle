@@ -280,7 +280,7 @@ describe("ShikakuTutorial", () => {
       fireEvent.keyDown(drawnCell, { key: "Delete" });
     });
 
-    test("本番と同じ、壁を引いて家具を置く音と、消しゴムの音を鳴らすこと", () => {
+    test("本番と同じ、合う四角を引く音と、四角を消す音を鳴らすこと", () => {
       const layers = vi
         .mocked(playLayeredSound)
         .mock.calls.map(([soundLayers]) =>
@@ -299,7 +299,7 @@ describe("ShikakuTutorial", () => {
       wait(0);
     });
 
-    test("本番と同じクリアの音を、明かりをつける段と外の壁に合わせて鳴らすこと", () => {
+    test("本番と同じクリアの音を、四角を照らす段に合わせて鳴らすこと", () => {
       const played = vi
         .mocked(playSound)
         .mock.calls.map(([{ url }, options]) => [

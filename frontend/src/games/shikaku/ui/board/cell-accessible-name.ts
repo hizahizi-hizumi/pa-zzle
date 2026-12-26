@@ -1,5 +1,5 @@
 import type { ShikakuCellPosition } from "@/games/shikaku/puzzle/board";
-import type { ShikakuDrawnRectangle } from "@/games/shikaku/puzzle/rooms";
+import type { ShikakuDrawnRectangle } from "@/games/shikaku/puzzle/transitions";
 
 export function getShikakuCellAccessibleName(
   { row, column }: ShikakuCellPosition,
@@ -12,6 +12,6 @@ export function getShikakuCellAccessibleName(
     ...(rectangle === null
       ? []
       : [`${rectangle.height}行${rectangle.width}列の四角`]),
-    ...(rectangle?.roomKind === null ? ["決まりに反している"] : []),
+    ...(rectangle?.isFitting === false ? ["決まりに反している"] : []),
   ].join(" ");
 }

@@ -75,7 +75,6 @@ export function PlayableShikaku({
         {...screenProps}
         board={play.session.problem.board}
         rectangles={play.rectangles}
-        history={play.session.history}
         operation={play.operation}
         canUndo={play.canUndo}
         onDrawRectangle={play.drawRectangle}
