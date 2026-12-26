@@ -62,7 +62,7 @@ export function flashBlockingBridges(figure: SVGSVGElement | null): void {
   }
   const reduced = prefersReducedMotion();
   for (const outline of figure.querySelectorAll(
-    `[${bridgesFigureParts.blockingOutline}]`,
+    `[${bridgesFigureParts.blockingBridge}]`,
   )) {
     outline.animate?.(outlineKeyframes, {
       duration: OUTLINE_MS,

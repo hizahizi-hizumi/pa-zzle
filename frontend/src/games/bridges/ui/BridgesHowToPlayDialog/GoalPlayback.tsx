@@ -181,7 +181,7 @@ export function GoalPlayback() {
             ref={boxRef}
             role="img"
             aria-label="ゴールの盤面"
-            className="relative overflow-hidden rounded-md"
+            className="relative overflow-hidden rounded-md bg-play-ground"
             style={{
               ...playScene.style,
               width: "var(--bridges-goal-side)",
@@ -194,7 +194,6 @@ export function GoalPlayback() {
               view={view}
               bridges={bridges}
               islandStatuses={listBridgesIslandStatuses(board, { bridges })}
-              sea="surface"
               lit={filled && (celebrating || settled)}
               clearOriginEdge={lastEdge}
               compact={side !== null && side / view.width < COMPACT_CELL_PX}

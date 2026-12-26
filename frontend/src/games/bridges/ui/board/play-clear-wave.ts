@@ -13,6 +13,7 @@ const CLEAR_HOLD_MS = 520;
 /** 光が渡る時間が無い分を足す。 */
 const REDUCED_MOTION_CLEAR_HOLD_MS = 2_000;
 const DECK_SPREAD_EASING = "linear";
+const ISLAND_LIGHT_MS = 140;
 
 function collapsedTransform(axis: string | null): string {
   return axis === "y" ? "scale(1, 0)" : "scale(0, 1)";
@@ -79,6 +80,18 @@ export function playClearWave(
           );
         },
       );
+      const islands = animateAll(
+        figure.querySelectorAll(`[${bridgesFigureParts.litIsland}]`),
+        (island) =>
+          island.animate?.(fadeInKeyframes, {
+            duration: ISLAND_LIGHT_MS,
+            delay:
+              depthStartMs[readNumber(island, bridgesFigureParts.litIsland)] ??
+              0,
+            easing: MOTION_EASING.enter,
+            fill: "backwards",
+          }),
+      );
       const pops = animateAll(
         figure.querySelectorAll(`[${bridgesFigureParts.island}]`),
         (island) =>
@@ -91,7 +104,7 @@ export function playClearWave(
             easing: MOTION_EASING.celebrate,
           }),
       );
-      return [...decks, ...pops];
+      return [...decks, ...islands, ...pops];
     },
     completion: { type: "after-animations", holdMs: CLEAR_HOLD_MS },
     reducedMotionHoldMs: REDUCED_MOTION_CLEAR_HOLD_MS,
