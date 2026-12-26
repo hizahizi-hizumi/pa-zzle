@@ -12,10 +12,11 @@ import type {
   ReflectionOperation,
   ReflectionResult,
 } from "@/games/reflection/play/use-reflection-play";
-import type {
-  ReflectionBoard as ReflectionBoardState,
-  ReflectionInventory,
-  ReflectionPiece,
+import {
+  getReflectionInventoryPieceCount,
+  type ReflectionBoard as ReflectionBoardState,
+  type ReflectionInventory,
+  type ReflectionPiece,
 } from "@/games/reflection/puzzle/board";
 import type {
   ReflectionClue,
@@ -186,6 +187,7 @@ export function ReflectionPlay({
               laser={laser}
               interactionDisabled={!playing}
               progress={progress}
+              allPiecesPlaced={getReflectionInventoryPieceCount(stock) === 0}
               onSelectCell={onSelectCell}
               onSelectClue={onSelectClue}
               onRemovePiece={onRemovePiece}

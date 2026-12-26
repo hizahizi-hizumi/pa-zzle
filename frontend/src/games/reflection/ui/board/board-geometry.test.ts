@@ -1,11 +1,14 @@
 import { parseReflectionBoard } from "@/games/reflection/puzzle/board";
 import { traceReflectionLaser } from "@/games/reflection/puzzle/laser";
 import {
+  DIGIT_HEIGHT_RATIO,
   getReflectionBoardOrigin,
-  getReflectionFrameWidth,
+  getReflectionCellPx,
+  getReflectionClueLayout,
+  getReflectionFrameGap,
   getReflectionLaserPoints,
   listDistinctReflectionLaserTraces,
-  listReflectionFrameBars,
+  listReflectionFrameLines,
   listReflectionLightHits,
   listReflectionLitSteps,
   PORT_WIDTH,
@@ -87,29 +90,84 @@ describe("listDistinctReflectionLaserTraces", () => {
   });
 });
 
-describe("listReflectionFrameBars", () => {
+describe("listReflectionFrameLines", () => {
   const size = 5;
-  const frameWidth = getReflectionFrameWidth(size);
 
   test("どの辺でも、外周の数字ごとに口を1つずつ開けること", () => {
-    const bars = listReflectionFrameBars(size);
-    const topBars = bars.filter(
-      ({ y, height }) =>
-        y < getReflectionBoardOrigin().y && height === frameWidth,
+    const lines = listReflectionFrameLines(size);
+    const topLines = lines.filter(
+      ({ y1, y2 }) =>
+        y1 === getReflectionBoardOrigin().y &&
+        y2 === getReflectionBoardOrigin().y,
     );
-    const barLength = topBars.reduce((total, { width }) => total + width, 0);
+    const lineLength = topLines.reduce(
+      (total, { x1, x2 }) => total + x2 - x1,
+      0,
+    );
 
-    expect(bars).toHaveLength((size + 1) * 4);
-    expect(topBars).toHaveLength(size + 1);
-    expect(barLength).toBeCloseTo(size + frameWidth * 2 - size * PORT_WIDTH);
+    expect(lines).toHaveLength((size + 1) * 4);
+    expect(topLines).toHaveLength(size + 1);
+    expect(lineLength).toBeCloseTo(size - size * PORT_WIDTH);
+  });
+});
+
+describe("getReflectionClueLayout", () => {
+  const sizes = [5, 6, 7, 8, 9, 10];
+
+  /** 数字と記号の、盤面に近い側の端から、枠までの間。 */
+  function measureGapToBoard(
+    size: number,
+    side: "top" | "left",
+    distance: number,
+  ): number {
+    const { numberPx, markPx, gapPx, shiftPx } = getReflectionClueLayout(
+      size,
+      side,
+      distance,
+    );
+    const digitsWidth = numberPx * 0.62 * String(distance).length;
+    const contentPx =
+      side === "top"
+        ? numberPx * DIGIT_HEIGHT_RATIO + gapPx + markPx
+        : Math.max(digitsWidth, markPx);
+    const bandPx =
+      getReflectionCellPx(size) * (1 - getReflectionFrameGap(size));
+    return (bandPx - contentPx) / 2 - shiftPx;
+  }
+
+  test.each([
+    ["1桁", 4],
+    ["2桁", 19],
+  ])("左右の%sの数字を、上下と同じだけ枠から離すこと", (_, distance) => {
+    const gaps = sizes.map((size) => ({
+      top: measureGapToBoard(size, "top", distance),
+      left: measureGapToBoard(size, "left", distance),
+    }));
+
+    for (const { top, left } of gaps) {
+      expect(top).toBeGreaterThan(2);
+      expect(left).toBeCloseTo(top);
+    }
+  });
+
+  test("光を入れた面に、記号と2桁の今の光のマスの数を並べて収めること", () => {
+    const rooms = sizes.flatMap((size) =>
+      (["top", "left"] as const).map((side) => {
+        const { markPx, litTilePx } = getReflectionClueLayout(size, side, 4);
+        const countPx = (markPx / DIGIT_HEIGHT_RATIO) * 0.62 * 2;
+        return litTilePx.width - markPx - countPx;
+      }),
+    );
+
+    expect(Math.min(...rooms)).toBeGreaterThan(3);
   });
 });
 
 describe("listReflectionLitSteps", () => {
-  const board = parseReflectionBoard(["...", "..|", "..."]);
+  const board = parseReflectionBoard(["...", "..o", "..."]);
   const trace = traceReflectionLaser(board, { side: "left", index: 1 });
 
-  test("戻る光が同じマスを2度目に通ったことを区別すること", () => {
+  test("はね返って2回通ったマスだけを、2回通ったマスとすること", () => {
     const steps = listReflectionLitSteps(trace);
 
     expect(steps.map(({ passedAgain }) => passedAgain)).toEqual([

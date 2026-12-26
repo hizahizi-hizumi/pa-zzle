@@ -752,10 +752,10 @@ describe("describeReflectionTutorialMessage", () => {
       otherFreePlacement,
     ].reduce(place, finishSteps(steps.length));
 
-    test("紫色でない数字があることを言うこと", () => {
+    test("赤い数字が合っていないことを言うこと", () => {
       const result = messageOf(wrong);
 
-      expect(result.headline).toBe("紫色でない数字があります");
+      expect(result.headline).toBe("赤い数字が合っていません");
     });
   });
 });

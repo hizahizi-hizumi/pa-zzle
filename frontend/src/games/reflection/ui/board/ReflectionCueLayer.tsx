@@ -18,8 +18,7 @@ const cueOutlineClassNames = {
   // 斜め鏡の両端に枠が重ならないよう、マスの縁に寄せる。
   cell: "inset-px",
   clue: "inset-0.5",
-  // 選んでいる面の縁に重ねる。
-  stock: "inset-[calc(var(--reflection-stock-px)*3)] rounded-md",
+  stock: "inset-0.5",
 } as const satisfies Record<ReflectionCuePlace, string>;
 
 const pointerPlacements = {

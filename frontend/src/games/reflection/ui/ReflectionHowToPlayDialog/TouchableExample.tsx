@@ -6,7 +6,10 @@ import {
 } from "@/components/HowToPlayVerdict";
 import { HowToPlayVerdictLine } from "@/components/HowToPlayVerdictLine";
 import { getPlaySceneAttributes } from "@/components/play-scene";
-import type { ReflectionBoard as ReflectionBoardState } from "@/games/reflection/puzzle/board";
+import {
+  getReflectionInventoryPieceCount,
+  type ReflectionBoard as ReflectionBoardState,
+} from "@/games/reflection/puzzle/board";
 import {
   type ReflectionEntry,
   type ReflectionOutcome,
@@ -34,7 +37,6 @@ import {
 import { useTouchableExample } from "@/games/reflection/ui/ReflectionHowToPlayDialog/TouchableExample/use-touchable-example";
 import { ReflectionStock } from "@/games/reflection/ui/ReflectionStock";
 import { reflectionGroundDesign } from "@/games/reflection/ui/reflection-ground-design";
-import { reflectionOutcomeToneClassNames } from "@/games/reflection/ui/reflection-tone";
 import { cn } from "@/lib/utils";
 
 export type TouchableExampleCaption = "match" | "light" | "completion";
@@ -112,6 +114,7 @@ export function TouchableExample({
     useTouchableExample(example, initialBoard);
   const { session } = board;
   const { puzzleState, problem, selection } = session;
+  const stock = getReflectionSessionStock(session);
   const interactionDisabled = progress !== "playing";
 
   function renderCaptionContent() {
@@ -152,12 +155,7 @@ export function TouchableExample({
               content: (
                 <HowToPlayVerdictLine
                   mark={
-                    <span
-                      className={cn(
-                        "flex size-3",
-                        reflectionOutcomeToneClassNames[outcome],
-                      )}
-                    >
+                    <span className="flex size-3 text-play-given">
                       <ReflectionOutcomeMark outcome={outcome} />
                     </span>
                   }
@@ -209,6 +207,9 @@ export function TouchableExample({
                   laser={getReflectionExampleLaser(board)}
                   interactionDisabled={interactionDisabled}
                   progress={progress}
+                  allPiecesPlaced={
+                    getReflectionInventoryPieceCount(stock) === 0
+                  }
                   onSelectCell={(cellIndex) => tap({ type: "cell", cellIndex })}
                   onSelectClue={(entry) => tap({ type: "clue", entry })}
                   onRemovePiece={removePiece}
@@ -223,7 +224,7 @@ export function TouchableExample({
               <div className="h-11 w-full">
                 <ReflectionStock
                   inventory={problem.inventory}
-                  stock={getReflectionSessionStock(session)}
+                  stock={stock}
                   selection={selection}
                   selectedBoardPiece={
                     selection?.type === "cell"
