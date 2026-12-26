@@ -6,13 +6,14 @@ import {
 } from "@/games/nanpure/puzzle/board";
 import type { NanpureNotes } from "@/games/nanpure/session/session";
 import { getNanpureCellAccessibleName } from "@/games/nanpure/ui/board/cell-accessible-name";
+import { NanpureBoardLines } from "@/games/nanpure/ui/board/NanpureBoardLines";
 import { NanpureCellNotes } from "@/games/nanpure/ui/board/NanpureCellNotes";
 import {
-  getNanpureCellLineClassName,
   getNanpureCellSelectionRelation,
   getNanpureCellToneClassName,
-  nanpureBoardFrameClassName,
+  nanpureBoardFaceClassName,
   nanpureCellFocusClassName,
+  nanpureFigureOutlineClassName,
 } from "@/games/nanpure/ui/board/nanpure-cell-tone";
 import {
   listNanpureExampleCellIndices,
@@ -34,7 +35,7 @@ type HowToPlayBoardProps = {
 };
 
 /** 本番の盤面と数字の大きさの比を近づける。 */
-const digitSizeClassName = "text-[calc(var(--nanpure-figure-cell)*0.48)]";
+const digitSizeClassName = "text-[calc(var(--nanpure-figure-cell)*0.6)]";
 
 export function HowToPlayBoard({
   region,
@@ -64,7 +65,8 @@ export function HowToPlayBoard({
       className={cn(
         // フォーカスの重なり順を図の中に閉じ、送られて上に留まるタブの列より前に出さない。
         "relative isolate inline-grid shrink-0",
-        nanpureBoardFrameClassName,
+        nanpureBoardFaceClassName,
+        nanpureFigureOutlineClassName,
       )}
       style={{
         gridTemplateColumns: `repeat(${region.columnCount}, var(--nanpure-figure-cell))`,
@@ -86,7 +88,11 @@ export function HowToPlayBoard({
         const className = cn(
           "relative flex aspect-square items-center justify-center font-sans leading-none outline-none transition-colors",
           digitSizeClassName,
-          getNanpureCellLineClassName({ row, column, lastRow, lastColumn }),
+          // 指が図の外へはみ出すので盤面では切り抜かず、角のマスの塗りを盤面の角に合わせる。
+          row === region.row && column === region.column && "rounded-tl-lg",
+          row === region.row && column === lastColumn && "rounded-tr-lg",
+          row === lastRow && column === region.column && "rounded-bl-lg",
+          row === lastRow && column === lastColumn && "rounded-br-lg",
           getNanpureCellToneClassName({
             ...relation,
             value,
@@ -146,6 +152,12 @@ export function HowToPlayBoard({
           </button>
         );
       })}
+      <NanpureBoardLines
+        firstRow={region.row}
+        firstColumn={region.column}
+        rowCount={region.rowCount}
+        columnCount={region.columnCount}
+      />
     </span>
   );
 }

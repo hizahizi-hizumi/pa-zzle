@@ -8,9 +8,10 @@ import type { NanpureBoardSpotlight } from "@/games/nanpure/ui/board/board-spotl
 import type { NanpureCellCue } from "@/games/nanpure/ui/board/cell-cue";
 import { NanpureCell } from "@/games/nanpure/ui/board/NanpureBoard/NanpureCell";
 import { NanpureUnitSpotlight } from "@/games/nanpure/ui/board/NanpureBoard/NanpureUnitSpotlight";
+import { NanpureBoardLines } from "@/games/nanpure/ui/board/NanpureBoardLines";
 import {
   getNanpureCellSelectionRelation,
-  nanpureBoardFrameClassName,
+  nanpureBoardFaceClassName,
 } from "@/games/nanpure/ui/board/nanpure-cell-tone";
 import { cn } from "@/lib/utils";
 
@@ -59,7 +60,7 @@ export function NanpureBoard({
       {...(spotlight !== null && { [TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE]: "" })}
       className={cn(
         "relative grid aspect-square grid-cols-9 overflow-hidden [container-type:inline-size]",
-        nanpureBoardFrameClassName,
+        nanpureBoardFaceClassName,
         sizeClassName,
       )}
     >
@@ -88,6 +89,7 @@ export function NanpureBoard({
           />
         );
       })}
+      <NanpureBoardLines rowCount={NANPURE_SIZE} columnCount={NANPURE_SIZE} />
       {spotlight?.units.map((unit) => (
         <NanpureUnitSpotlight key={`${unit.kind}:${unit.index}`} unit={unit} />
       ))}

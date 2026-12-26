@@ -121,11 +121,11 @@ describe("NanpurePlay", () => {
 
     test("ミスと待ったを別のプレイ状況として表示すること", () => {
       const mistakeLabel = screen.getByText("ミス");
-      const undoLabels = screen.getAllByText("待った");
+      const undoLabel = screen.getByText("待った");
       const gameName = screen.getByText("ナンプレ");
 
       expect(mistakeLabel).toBeTruthy();
-      expect(undoLabels).toHaveLength(2);
+      expect(undoLabel).toBeTruthy();
       expect(gameName).toBeTruthy();
     });
 
@@ -205,6 +205,26 @@ describe("NanpurePlay", () => {
       const disabled = erase.hasAttribute("disabled");
 
       expect(disabled).toBe(false);
+    });
+  });
+
+  describe("メモの入力中に、メモがあるマスを選択している場合", () => {
+    let digitInput: HTMLElement;
+
+    beforeEach(() => {
+      const props = createProps();
+      const notes = [...props.notes];
+      notes[0] = [4, 7];
+      render(<NanpurePlay {...props} notes={notes} notesMode />);
+      digitInput = screen.getByRole("group", { name: "数字入力" });
+    });
+
+    test("書いてある数字だけを押した状態で示すこと", () => {
+      const pressedDigits = within(digitInput)
+        .getAllByRole("button", { pressed: true })
+        .map((digit) => digit.textContent);
+
+      expect(pressedDigits).toEqual(["4", "7"]);
     });
   });
 

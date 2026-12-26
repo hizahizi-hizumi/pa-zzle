@@ -265,7 +265,7 @@ function querySpotlightArea(): HTMLElement | null {
 function usesRuleViolationColor(): boolean {
   return (
     document.querySelector(
-      'main [class*="destructive"], main [class*="rose-"]',
+      'main [class*="destructive"], main [class*="play-wrong"]',
     ) !== null
   );
 }

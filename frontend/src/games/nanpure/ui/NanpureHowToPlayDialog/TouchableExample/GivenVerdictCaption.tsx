@@ -1,8 +1,10 @@
 import { HowToPlayVerdict } from "@/components/HowToPlayVerdict";
 import { HowToPlayVerdictLine } from "@/components/HowToPlayVerdictLine";
+import { getPlaySceneAttributes } from "@/components/play-scene";
 import type { NanpureUnitKind } from "@/games/nanpure/puzzle/rules";
 import { nanpureCellToneClassNames } from "@/games/nanpure/ui/board/nanpure-cell-tone";
 import { describeNanpureConflictKinds } from "@/games/nanpure/ui/NanpureHowToPlayDialog/conflict-reason";
+import { nanpureGroundDesign } from "@/games/nanpure/ui/nanpure-ground-design";
 
 type GivenVerdictCaptionProps = {
   changeable: boolean;
@@ -28,6 +30,7 @@ export function GivenVerdictCaption({
       {/* 盤面のマスの読み上げ名が最初からある数字かを伝えるので、凡例は読み上げない。 */}
       <span
         aria-hidden="true"
+        {...getPlaySceneAttributes(nanpureGroundDesign)}
         className="mt-[calc(1lh+--spacing(2))] flex gap-4 text-muted-foreground"
       >
         <HowToPlayVerdictLine

@@ -1,5 +1,3 @@
-import { Undo2 } from "lucide-react";
-
 import {
   type HowToPlayMenuOperation,
   HowToPlayMenuOperations,
@@ -9,8 +7,9 @@ import { HowToPlayOverlay } from "@/components/HowToPlayOverlay";
 import { HowToPlayRule } from "@/components/HowToPlayRule";
 import { HowToPlayScoreRow } from "@/components/HowToPlayScoreRow";
 import { HowToPlaySection } from "@/components/HowToPlaySection";
-import { PlayActionButton } from "@/components/PlayActionButton";
 import { playMenuOperationItems } from "@/components/play-menu-operations";
+import { getPlaySceneAttributes } from "@/components/play-scene";
+import { UndoButton } from "@/components/UndoButton";
 import pictogramSvg from "@/games/nanpure/assets/pictogram.svg?raw";
 import { NANPURE_DISPLAY_NAME } from "@/games/nanpure/display-name";
 import {
@@ -281,12 +280,13 @@ export function NanpureHowToPlayDialog({
           <HowToPlaySection title="やり直し">
             <HowToPlayOperationRow
               visual={
-                <span aria-hidden="true" inert className="flex">
-                  <PlayActionButton
-                    icon={<Undo2 />}
-                    label={undo}
-                    onClick={ignoreFigurePress}
-                  />
+                <span
+                  aria-hidden="true"
+                  inert
+                  className="flex"
+                  {...getPlaySceneAttributes(nanpureGroundDesign)}
+                >
+                  <UndoButton disabled={false} onUndo={ignoreFigurePress} />
                 </span>
               }
               text={`「${undo}」で/数字も/メモも/1つ前に/戻します。`}

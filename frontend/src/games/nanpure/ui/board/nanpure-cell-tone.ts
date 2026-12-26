@@ -1,28 +1,36 @@
+import { playPartStyles } from "@/components/play-part-styles";
 import {
   areNanpureCellsRelated,
-  NANPURE_BLOCK_SIZE,
   type NanpureBoard,
   type NanpureCell,
 } from "@/games/nanpure/puzzle/board";
 import { cn } from "@/lib/utils";
 
 export const nanpureCellToneClassNames = {
-  sameUnitAsSelected: "bg-violet-100/70 dark:bg-violet-950/35",
-  sameDigitAsSelected: "bg-violet-200/75 dark:bg-violet-900/50",
-  selected: "bg-violet-300/80 dark:bg-violet-800/60",
-  clue: "font-semibold text-foreground",
-  entered: "font-medium text-violet-600 dark:text-violet-300",
-  mistake: "bg-rose-50 text-rose-700 dark:bg-rose-950/30 dark:text-rose-300",
-  conflict: "bg-rose-100 text-rose-700 dark:bg-rose-950/45 dark:text-rose-300",
+  sameUnitAsSelected: playPartStyles.relatedFace,
+  sameDigitAsSelected:
+    "bg-[color-mix(in_oklab,var(--play-board)_82%,var(--play-own-color))]",
+  selected: playPartStyles.selectedFace,
+  clue: cn(playPartStyles.given, "font-semibold"),
+  entered: playPartStyles.own,
+  // どこにも重ならない誤りは、決まりに反してはいないので、重なりより薄くする。
+  mistake: `${playPartStyles.wrong} bg-[color-mix(in_oklab,var(--play-wrong-face)_60%,var(--play-board))]`,
+  conflict: `${playPartStyles.wrong} ${playPartStyles.wrongFace}`,
+  selectedWrong:
+    "inset-ring-3 inset-ring-[color-mix(in_oklab,var(--play-board)_50%,var(--play-own-color))]",
 } as const;
 
 export type NanpureCellTone = keyof typeof nanpureCellToneClassNames;
 
-export const nanpureBoardFrameClassName =
-  "border-2 border-foreground/55 bg-background";
+export const nanpureBoardFaceClassName = `rounded-lg ${playPartStyles.board}`;
 
+/** 盤面の一部だけを描く遊び方の図では、ブロックの線になる端も見せる。 */
+export const nanpureFigureOutlineClassName =
+  "outline-(length:--border-width-play-rule-strong) outline-solid outline-play-rule-strong";
+
+// 盤面の線はマスの後に重ねて引くので、輪郭が線に隠れないよう、フォーカスしたマスを線より前に出す。
 export const nanpureCellFocusClassName =
-  "outline-none focus-visible:bg-violet-200 dark:focus-visible:bg-violet-900/55";
+  "outline-none focus-visible:z-1 focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-ring";
 
 export type NanpureCellSelectionRelation = {
   selected: boolean;
@@ -60,7 +68,7 @@ type NanpureCellToneInput = NanpureCellSelectionRelation & {
   conflict: boolean;
 };
 
-/** cn は後のクラスを優先するため、重なりと誤答を選択色より後に置く。 */
+/** cn は後のクラスを優先するため、重なりと誤答を選択色より後に、最初からある数字の太さを最後に置く。 */
 export function getNanpureCellToneClassName({
   selected,
   sameUnitAsSelected,
@@ -78,32 +86,9 @@ export function getNanpureCellToneClassName({
     !clue && value !== null && nanpureCellToneClassNames.entered,
     mistake && nanpureCellToneClassNames.mistake,
     conflict && nanpureCellToneClassNames.conflict,
-  );
-}
-
-type NanpureCellLineInput = {
-  row: number;
-  column: number;
-  /** 描く盤面の最後の行と列。そこには線を引かず、外枠に任せる。 */
-  lastRow: number;
-  lastColumn: number;
-};
-
-export function getNanpureCellLineClassName({
-  row,
-  column,
-  lastRow,
-  lastColumn,
-}: NanpureCellLineInput): string {
-  const lastInBlock = NANPURE_BLOCK_SIZE - 1;
-  return cn(
-    row !== lastRow && "border-b border-b-border",
-    column !== lastColumn && "border-r border-r-border",
-    row % NANPURE_BLOCK_SIZE === lastInBlock &&
-      row !== lastRow &&
-      "border-b-2 border-b-foreground/55",
-    column % NANPURE_BLOCK_SIZE === lastInBlock &&
-      column !== lastColumn &&
-      "border-r-2 border-r-foreground/55",
+    selected &&
+      (mistake || conflict) &&
+      nanpureCellToneClassNames.selectedWrong,
+    clue && "font-semibold",
   );
 }
