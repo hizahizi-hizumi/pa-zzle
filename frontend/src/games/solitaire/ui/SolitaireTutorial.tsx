@@ -36,6 +36,7 @@ import {
   getSolitairePileTopPosition,
   type SolitaireBoardGeometry,
 } from "@/games/solitaire/ui/board/board-geometry";
+import { getSolitaireCardRadius } from "@/games/solitaire/ui/board/card-layout";
 import { SolitaireBoard } from "@/games/solitaire/ui/board/SolitaireBoard";
 import { SolitaireCardText } from "@/games/solitaire/ui/SolitaireCardText";
 import { SolitaireGround } from "@/games/solitaire/ui/SolitaireGround";
@@ -134,6 +135,7 @@ function renderMark(
   mark: SolitaireTutorialMark,
   recallId: number | null,
 ) {
+  const box = getMarkBox(geometry, state, mark);
   return (
     <span
       aria-hidden="true"
@@ -146,15 +148,29 @@ function renderMark(
       }
       className="pointer-events-none absolute"
       style={{
-        ...getMarkBox(geometry, state, mark),
-        borderRadius: geometry.cardWidth * 0.1,
+        ...box,
+        borderRadius: getSolitaireCardRadius(geometry.cardWidth),
       }}
     >
-      <TutorialCue
-        kind="pointer"
-        recallId={recallId}
-        placement={mark.pile.pile === "column" ? "below" : "center"}
-      />
+      {mark.pile.pile === "column" ? (
+        <TutorialCue kind="pointer" recallId={recallId} />
+      ) : (
+        <>
+          <TutorialCue kind="mark" recallId={recallId} />
+          {/* 指が札の印をなるべく隠さないよう、列との間まで広げた枠の中央を指す。 */}
+          <span
+            className="absolute inset-x-0 top-0"
+            style={{ height: geometry.columnTop }}
+          >
+            <TutorialCue
+              kind="pointer"
+              outlined={false}
+              recallId={recallId}
+              placement="center"
+            />
+          </span>
+        </>
+      )}
     </span>
   );
 }

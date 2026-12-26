@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 
 import { HowToPlayPressHint } from "@/components/HowToPlayPressHint";
 import { HowToPlayTraceHint } from "@/components/HowToPlayTraceHint";
+import { getPlaySceneAttributes } from "@/components/play-scene";
 import type { NurikabeOperation } from "@/games/nurikabe/play/stroke-operation";
 import { getNurikabeCellPosition } from "@/games/nurikabe/puzzle/board";
 import type { NurikabeCycleDirection } from "@/games/nurikabe/puzzle/transitions";
@@ -16,6 +17,7 @@ import {
   type HowToPlayFigureSize,
   nurikabeFigureCellClassNames,
 } from "@/games/nurikabe/ui/NurikabeHowToPlayDialog/figure-size";
+import { nurikabeGroundDesign } from "@/games/nurikabe/ui/nurikabe-ground-design";
 import { cn } from "@/lib/utils";
 
 export type HowToPlayFigureInput = {
@@ -38,6 +40,8 @@ type HowToPlayFigureProps = {
   /** 渡さない図は、押せない図にする。 */
   input?: HowToPlayFigureInput;
 };
+
+const playSceneAttributes = getPlaySceneAttributes(nurikabeGroundDesign);
 
 const pressGestures = {
   forward: "press",
@@ -130,12 +134,12 @@ export function HowToPlayFigure({
         "relative block shrink-0",
         nurikabeFigureCellClassNames[size],
       )}
-      style={
-        {
-          width: getNurikabeFigureSpan(width),
-          height: getNurikabeFigureSpan(height),
-        } as CSSProperties
-      }
+      {...playSceneAttributes}
+      style={{
+        ...playSceneAttributes.style,
+        width: getNurikabeFigureSpan(width),
+        height: getNurikabeFigureSpan(height),
+      }}
       inert={input === undefined}
     >
       <NurikabeBoard

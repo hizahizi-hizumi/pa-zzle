@@ -29,8 +29,7 @@ function readCenterTiles(tilePath: string): Record<Side, string> {
       .map(Number);
     const x = (fromX + toX) / 2 - 150;
     const y = (fromY + toY) / 2 - 150;
-    const isHip = fromX !== toX && fromY !== toY;
-    if (isHip || Math.max(Math.abs(x), Math.abs(y)) >= 50) {
+    if (Math.max(Math.abs(x), Math.abs(y)) >= 50) {
       continue;
     }
     const side =
@@ -50,7 +49,7 @@ describe("createRoofPaths", () => {
     ["横へまっすぐ続く塀", ["...", "###", "..."], "||||"],
     ["縦へまっすぐ続く塀", [".#.", ".#.", ".#."], "----"],
     ["1マスだけの塀", ["...", ".#.", "..."], "|-|-"],
-    ["左からの塀の端", ["...", "##.", "..."], "|-||"],
+    ["左からの塀の端", ["...", "##.", "..."], "||||"],
     ["左と下へ曲がる塀", ["...", "##.", ".#."], "|--|"],
   ] as const;
 
@@ -65,13 +64,22 @@ describe("createRoofPaths", () => {
     },
   );
 
-  test("屋根の向きが変わる角だけに、隅棟を通すこと", () => {
-    const { tilePath } = createPaths(["...", "##.", "..."]);
+  test("軒の無い角の内側には、筋を置かないこと", () => {
+    const { tilePath } = createPaths(["...", "##.", ".#."]);
 
-    expect(listSegments(tilePath)).toEqual(
-      expect.arrayContaining(["150 150L200 100", "150 150L200 200"]),
-    );
-    expect(listSegments(tilePath)).not.toContain("150 150L100 100");
+    const innerCornerSegments = listSegments(tilePath).filter((segment) => {
+      const [fromX = 0, fromY = 0, toX = 0, toY = 0] = segment
+        .split(/[ L]/)
+        .map(Number);
+      return (
+        fromX + toX > 200 &&
+        fromX + toX < 300 &&
+        fromY + toY > 300 &&
+        fromY + toY < 400
+      );
+    });
+
+    expect(innerCornerSegments).toEqual([]);
   });
 
   test("棟を、隣り合う塀の中央どうしでつなぐこと", () => {

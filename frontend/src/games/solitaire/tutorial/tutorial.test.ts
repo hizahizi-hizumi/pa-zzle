@@ -451,7 +451,7 @@ describe("solitaireTutorial", () => {
       expect(unearned).toEqual([]);
     });
 
-    test("印の手を打つ途中（置き元を選んだ盤面）は、札を動かさず、ルールに合わない手にならず、手順で動かす札だけを選んで囲むこと", () => {
+    test("印の手を打つ途中（置き元を選んだ盤面）は、札を動かさず、ルールに合わない手にならず、手順で動かす札だけを選ぶこと", () => {
       const midway = solitaireTutorial.steps.flatMap((step, index) => {
         const move = step.move;
         if (move?.kind !== "transfer") {

@@ -11,15 +11,15 @@ type Segment = readonly [
 const HALF = CELL_LENGTH / 2;
 const TILE_WIDTH = CELL_LENGTH / 4;
 
-/** 上の辺を底辺、マスの中心を頂点にした三角形の中の瓦の筋。`along` は隣の塀へ続く屋根、`toward` は軒へ下りる屋根。 */
+const alongDepths = [HALF - TILE_WIDTH / 2, HALF - TILE_WIDTH * 1.5] as const;
+
+/** 上の辺を底辺、マスの中心を頂点にした三角形の中の瓦の筋。`alongLeft`・`alongRight` は隣の塀へ続く屋根の左右の半分、`toward` は軒へ下りる屋根。 */
 const upperSlopes = {
-  along: [HALF - TILE_WIDTH / 2, HALF - TILE_WIDTH * 1.5].map(
-    (depth): Segment => [
-      HALF - depth,
-      HALF - depth,
-      HALF + depth,
-      HALF - depth,
-    ],
+  alongLeft: alongDepths.map(
+    (depth): Segment => [HALF - depth, HALF - depth, HALF, HALF - depth],
+  ),
+  alongRight: alongDepths.map(
+    (depth): Segment => [HALF, HALF - depth, HALF + depth, HALF - depth],
   ),
   toward: [0.5, 1.5, 2.5, 3.5].map((count): Segment => {
     const x = count * TILE_WIDTH;
@@ -45,7 +45,8 @@ function turn([x, y]: readonly [number, number], turns: number) {
  * 塀の屋根の、瓦の筋と棟。
  *
  * 棟は塀の中央を通り、屋根は棟から両側の軒へ下りる。マスを中心から4つの三角形に分け、塀が続く側と軒の側で筋の向きを替えると、
- * まっすぐな塀・角・端のどれでも、棟と軒をつなぐ向きに筋がそろう。
+ * まっすぐな塀・角・枝分かれのどれでも、棟と軒をつなぐ向きに筋がそろう。角の内側は軒が無いので、筋を置かない。塀の端は、続く側から
+ * まっすぐ延ばした屋根にする。
  */
 export function createRoofPaths(
   width: number,
@@ -74,21 +75,27 @@ export function createRoofPaths(
         isWall(neighborRow * width + neighborColumn)
       );
     });
+    const isEnd = continuations.filter(Boolean).length === 1;
+    const roofContinuations = continuations.map(
+      (continues, index) =>
+        continues ||
+        (isEnd && (continuations[(index + 2) % sides.length] ?? false)),
+    );
     for (const [index, side] of sides.entries()) {
-      const continues = continuations[index] ?? false;
-      for (const [fromX, fromY, toX, toY] of upperSlopes[
-        continues ? "along" : "toward"
-      ]) {
+      const hasEavesOnLeft = !roofContinuations.at(index - 1);
+      const hasEavesOnRight = !roofContinuations[(index + 1) % sides.length];
+      const slopes = roofContinuations[index]
+        ? [
+            ...(hasEavesOnLeft ? upperSlopes.alongLeft : []),
+            ...(hasEavesOnRight ? upperSlopes.alongRight : []),
+          ]
+        : upperSlopes.toward;
+      for (const [fromX, fromY, toX, toY] of slopes) {
         const [x1, y1] = turn([fromX, fromY], side.turns);
         const [x2, y2] = turn([toX, toY], side.turns);
         tiles.push(`M${left + x1} ${top + y1}L${left + x2} ${top + y2}`);
       }
-      // 続く側どうし、軒の側どうしが並ぶ角では屋根の向きが変わるので、折れ目に隅棟を通す。
-      if (continues === (continuations[(index + 1) % sides.length] ?? false)) {
-        const [cornerX, cornerY] = turn([CELL_LENGTH, 0], side.turns);
-        tiles.push(`${center}L${left + cornerX} ${top + cornerY}`);
-      }
-      if (continues) {
+      if (continuations[index]) {
         ridges.push(`${center}l${side.column * HALF} ${side.row * HALF}`);
       }
     }

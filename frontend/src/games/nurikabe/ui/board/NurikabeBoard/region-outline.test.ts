@@ -1,15 +1,15 @@
-import { createRegionOutline } from "@/games/nurikabe/ui/board/NurikabeBoard/region-outline";
+import {
+  createDiagonalGapPath,
+  createRegionOutline,
+} from "@/games/nurikabe/ui/board/NurikabeBoard/region-outline";
 
-function outline(
-  rows: readonly string[],
-  options: Parameters<typeof createRegionOutline>[3],
-): string {
+function outline(rows: readonly string[], radius: number): string {
   const cells = rows.join("");
   return createRegionOutline(
     rows[0]?.length ?? 0,
     rows.length,
     (cellIndex) => cells[cellIndex] === "#",
-    options,
+    radius,
   );
 }
 
@@ -29,25 +29,48 @@ describe("createRegionOutline", () => {
   test.each(loopCases)(
     "%sを、離れた集まりと閉じた穴ごとの輪にすること",
     (_, rows, expected) => {
-      const loopCount = countLoops(outline(rows, { radius: 10 }));
+      const loopCount = countLoops(outline(rows, 10));
 
       expect(loopCount).toBe(expected);
     },
   );
 
-  test("内側へ寄せる長さと角の丸みを、輪郭に当てること", () => {
-    const path = outline(["#"], { inset: 9, radius: 6 });
-
-    expect(path).toBe(
-      "M85 9Q91 9 91 15L91 85Q91 91 85 91L15 91Q9 91 9 85L9 15Q9 9 15 9Z",
-    );
-  });
-
-  test("盤の縁に着ける指定では、縁にある角だけを丸めないこと", () => {
-    const path = outline(["#.", ".."], { radius: 6, flushToBoard: true });
+  test("盤の縁にある角だけを丸めないこと", () => {
+    const path = outline(["#.", ".."], 6);
 
     expect(path).toBe(
       "M100 0Q100 0 100 0L100 94Q100 100 94 100L0 100Q0 100 0 100L0 0Q0 0 0 0Z",
     );
   });
+
+  test("斜めに向き合う角は、間の地が細く見えるよう丸みを抑えること", () => {
+    const path = outline(["#.", ".#"], 9);
+
+    expect(path).toContain("L100 97Q100 100 97 100");
+  });
+});
+
+describe("createDiagonalGapPath", () => {
+  const cases = [
+    ["右下がりに角だけで接する", ["#.", ".#"], 1],
+    ["左下がりに角だけで接する", [".#", "#."], 1],
+    ["辺で接する", ["##", ".#"], 0],
+    ["接しない", ["#.", ".."], 0],
+  ] as const;
+
+  test.each(cases)(
+    "%sマスの間には、角だけで接する所の数だけ、すき間を返すこと",
+    (_, rows, expected) => {
+      const cells = rows.join("");
+
+      const path = createDiagonalGapPath(
+        2,
+        2,
+        (cellIndex) => cells[cellIndex] === "#",
+        9,
+      );
+
+      expect(countLoops(path)).toBe(expected);
+    },
+  );
 });

@@ -282,7 +282,7 @@ export function SolitaireHowToPlayDialog({
               {renderSingleRule(
                 {
                   text: "札を/選んでいても/山札を/押すと/1枚めくれます。",
-                  note: "めくると/選んだ札の枠が/消えるので/動かす札を/もう一度/選びます。",
+                  note: "めくると/選んだ札が/元に/戻るので/動かす札を/もう一度/選びます。",
                 },
                 stockWhileSelectedExample,
                 undefined,

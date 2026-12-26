@@ -1,33 +1,35 @@
 import type { ReactNode } from "react";
 
+import { playPartStyles } from "@/components/play-part-styles";
+import { SOLITAIRE_EMPTY_SLOT_ATTRIBUTE } from "@/games/solitaire/ui/board/board-attributes";
 import { SOLITAIRE_CARD_ASPECT_RATIO } from "@/games/solitaire/ui/board/board-geometry";
-import { solitaireToneClassNames } from "@/games/solitaire/ui/solitaire-tone";
+import { getSolitaireCardRadius } from "@/games/solitaire/ui/board/card-layout";
 import { cn } from "@/lib/utils";
 
 type SolitaireEmptySlotProps = {
   width: number;
   children?: ReactNode;
-  // 遊び方の手がかりの破線と跡の縁が二重にならないようにする。
-  edge?: boolean;
+  // 遊び方の手がかりの破線と跡のへこみの縁が二重にならないようにする。
+  recessed?: boolean;
 };
 
 export function SolitaireEmptySlot({
   width,
   children,
-  edge = true,
+  recessed = true,
 }: SolitaireEmptySlotProps) {
   return (
     <span
       aria-hidden="true"
+      {...{ [SOLITAIRE_EMPTY_SLOT_ATTRIBUTE]: "" }}
       className={cn(
-        "flex items-center justify-center",
-        solitaireToneClassNames.emptySlot,
-        edge && solitaireToneClassNames.emptySlotEdge,
+        "relative flex items-center justify-center",
+        recessed ? playPartStyles.slot : "bg-play-recess",
       )}
       style={{
         width,
         height: width * SOLITAIRE_CARD_ASPECT_RATIO,
-        borderRadius: width * 0.1,
+        borderRadius: getSolitaireCardRadius(width),
       }}
     >
       {children}

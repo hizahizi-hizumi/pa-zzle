@@ -91,7 +91,11 @@ export function GoalPlayback() {
     <div style={goalSizeStyle}>
       <HowToPlayGoalFrame
         board={
-          <div role="img" aria-label="ゴールの盤面">
+          <div
+            role="img"
+            aria-label="ゴールの盤面"
+            className="rounded-md bg-play-ground p-2"
+          >
             <NurikabeClearAnimation
               active={celebrating}
               onComplete={finishCelebration}

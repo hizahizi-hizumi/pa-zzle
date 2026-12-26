@@ -95,7 +95,7 @@ export type SolitaireTutorialSituation = TutorialSituation<
 
 const card = createSolitaireCard;
 
-// 選択枠と手順で動かす札が一致するように並びを断ち、山札を1枚にしてめくった後に戻す手順を成立させる。
+// 選ぶと持ち上がる札と手順で動かす札が一致するように並びを断ち、山札を1枚にしてめくった後に戻す手順を成立させる。
 // 手を離した後にJ♥を並びの手前から組札へ運ぶ必要があり、その操作を手順中には使わない配札にしている。
 const startState: SolitaireState = {
   columns: [

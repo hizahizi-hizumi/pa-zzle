@@ -1,5 +1,6 @@
 import { useId } from "react";
 
+import { PlayRecessFilter } from "@/components/PlayRecessFilter";
 import type { ClosedIsland } from "@/games/nurikabe/ui/board/NurikabeBoard/closed-islands";
 import {
   CLOSED_ISLAND_ATTRIBUTE,
@@ -7,70 +8,79 @@ import {
 } from "@/games/nurikabe/ui/board/NurikabeBoard/garden-attributes";
 import {
   CELL_LENGTH,
-  createRegionOutline,
-  WALL_CORNER_RADIUS,
+  createGardenOutline,
 } from "@/games/nurikabe/ui/board/NurikabeBoard/region-outline";
 
-const KERB_WIDTH = 9;
-const MOSS_BED_RADIUS = 6;
+/** 隣り合うマスの苔の間に、下の砂が細い線になって透けないよう、マスより少し広く塗る。 */
+const MOSS_OVERLAP = 1;
 
 type MossGardenProps = {
   width: number;
   height: number;
+  viewBox: string;
   island: ClosedIsland;
 };
 
-export function MossGarden({ width, height, island }: MossGardenProps) {
-  const bedClipId = `${useId()}bed`;
+export function MossGarden({
+  width,
+  height,
+  viewBox,
+  island,
+}: MossGardenProps) {
+  const idPrefix = useId();
+  const bedClipId = `${idPrefix}bed`;
+  const recessId = `${idPrefix}recess`;
   const islandCells = new Set(island.cells.map(({ cellIndex }) => cellIndex));
-  const kerbPath = createRegionOutline(
-    width,
-    height,
-    (cellIndex) => islandCells.has(cellIndex),
-    { radius: WALL_CORNER_RADIUS, flushToBoard: true },
+  const bedPath = createGardenOutline(width, height, (cellIndex) =>
+    islandCells.has(cellIndex),
   );
-  const bedPath = createRegionOutline(
-    width,
-    height,
-    (cellIndex) => islandCells.has(cellIndex),
-    { inset: KERB_WIDTH, radius: MOSS_BED_RADIUS },
-  );
+  const cellsInDrawing = island.cells.map(({ cellIndex, step }) => ({
+    cellIndex,
+    step,
+    left: (cellIndex % width) * CELL_LENGTH,
+    top: Math.floor(cellIndex / width) * CELL_LENGTH,
+  }));
+  const rulePath = cellsInDrawing
+    .flatMap(({ cellIndex, left, top }) => [
+      ...(cellIndex % width < width - 1 && islandCells.has(cellIndex + 1)
+        ? [`M${left + CELL_LENGTH} ${top}v${CELL_LENGTH}`]
+        : []),
+      ...(islandCells.has(cellIndex + width)
+        ? [`M${left} ${top + CELL_LENGTH}h${CELL_LENGTH}`]
+        : []),
+    ])
+    .join("");
 
   return (
     <g {...{ [CLOSED_ISLAND_ATTRIBUTE]: island.clueCell }}>
-      <clipPath id={bedClipId}>
-        <path d={bedPath} />
-      </clipPath>
-      <path d={kerbPath} className="fill-(--nurikabe-stone)" />
-      <path d={bedPath} className="fill-(--nurikabe-moss-deep)" />
-      <g clipPath={`url(#${bedClipId})`}>
-        {island.cells.map(({ cellIndex, step }) => (
-          <g
-            key={cellIndex}
-            transform={`translate(${(cellIndex % width) * CELL_LENGTH} ${Math.floor(cellIndex / width) * CELL_LENGTH})`}
-          >
-            <g
-              {...{ [MOSS_STEP_ATTRIBUTE]: step }}
-              className="origin-center [transform-box:fill-box]"
-            >
+      <PlayRecessFilter id={recessId} depth="shallow" unitsPerPixel={1} />
+      {/* 影の深さを画素の長さで決めるので、盤の座標に縮める前の外側で掛ける。 */}
+      <g filter={`url(#${recessId})`}>
+        <svg aria-hidden="true" viewBox={viewBox}>
+          <clipPath id={bedClipId}>
+            <path d={bedPath} />
+          </clipPath>
+          <path d={bedPath} className="fill-play-board" />
+          <g clipPath={`url(#${bedClipId})`}>
+            {cellsInDrawing.map(({ cellIndex, step, left, top }) => (
               <rect
-                x="3"
-                y="3"
-                width="94"
-                height="94"
-                rx="12"
-                className="fill-(--nurikabe-moss)"
+                key={cellIndex}
+                {...{ [MOSS_STEP_ATTRIBUTE]: step }}
+                x={left - MOSS_OVERLAP}
+                y={top - MOSS_OVERLAP}
+                width={CELL_LENGTH + MOSS_OVERLAP * 2}
+                height={CELL_LENGTH + MOSS_OVERLAP * 2}
+                className="origin-center fill-(--nurikabe-moss) [transform-box:fill-box]"
               />
-              <path
-                d="M14 26q6-9 12 0M74 24q6-9 12 0M14 84q6-9 12 0M74 86q6-9 12 0M44 18q6-9 12 0"
-                fill="none"
-                strokeWidth="5"
-                strokeLinecap="round"
-                className="stroke-(--nurikabe-moss-tip)"
-              />
-            </g>
+            ))}
           </g>
-        ))}
+          <path
+            d={rulePath}
+            strokeWidth="var(--border-width-play-rule)"
+            vectorEffect="non-scaling-stroke"
+            className="stroke-(--nurikabe-moss-rule)"
+          />
+        </svg>
       </g>
     </g>
   );

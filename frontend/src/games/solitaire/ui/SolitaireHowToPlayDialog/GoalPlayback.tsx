@@ -4,6 +4,7 @@ import { HowToPlayGoalFrame } from "@/components/HowToPlayGoalFrame";
 import type { SolitaireOperation } from "@/games/solitaire/play/use-solitaire-play";
 import { applySolitaireMove } from "@/games/solitaire/puzzle/rules";
 import type { SolitaireState } from "@/games/solitaire/puzzle/state";
+import { SOLITAIRE_TIGHT_CARD_OFFSET_RATIO } from "@/games/solitaire/ui/board/board-geometry";
 import { FigureCardSizeScope } from "@/games/solitaire/ui/SolitaireHowToPlayDialog/FigureCardSizeScope";
 import { FigureCardWidth } from "@/games/solitaire/ui/SolitaireHowToPlayDialog/FigureCardWidth";
 import { goalFigure } from "@/games/solitaire/ui/SolitaireHowToPlayDialog/figure-boards";
@@ -124,6 +125,7 @@ export function GoalPlayback() {
                   layout={goalFigure.layout}
                   cardWidth={cardWidth}
                   columnCardCapacity={goalFigure.columnCardCapacity}
+                  cardOffsetRatio={SOLITAIRE_TIGHT_CARD_OFFSET_RATIO}
                   selectedSource={null}
                   operation={shown.operation}
                   groundWidth={areaWidth}

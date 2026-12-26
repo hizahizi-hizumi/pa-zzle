@@ -1,4 +1,10 @@
-import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
+import {
+  Fragment,
+  type ReactNode,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 
 import { useTouchTap } from "@/components/touch-tap";
 import type { SolitaireOperation } from "@/games/solitaire/play/use-solitaire-play";
@@ -15,6 +21,7 @@ import {
   getSolitaireFoundationTop,
   type SolitaireState,
 } from "@/games/solitaire/puzzle/state";
+import { SOLITAIRE_UNDERLAY_ATTRIBUTE } from "@/games/solitaire/ui/board/board-attributes";
 import {
   getSolitaireBoardContentHeight,
   getSolitaireBoardGeometry,
@@ -25,25 +32,28 @@ import {
   type SolitaireBoardLayout,
   type SolitaireTopRowPile,
 } from "@/games/solitaire/ui/board/board-geometry";
+import { getSolitaireCardLayout } from "@/games/solitaire/ui/board/card-layout";
 import {
   getSolitaireCardMotionKey,
   type SolitaireCardMotionKey,
 } from "@/games/solitaire/ui/board/card-motion";
+import {
+  getSolitaireHeldCardLift,
+  getSolitaireHeldCardsShadowStyle,
+  getSolitaireHeldRunBox,
+} from "@/games/solitaire/ui/board/held-cards";
 import { SolitaireCardBack } from "@/games/solitaire/ui/board/SolitaireBoard/SolitaireCardBack";
 import { SolitaireEmptySlot } from "@/games/solitaire/ui/board/SolitaireBoard/SolitaireEmptySlot";
+import { SolitaireFoundationSlotMark } from "@/games/solitaire/ui/board/SolitaireBoard/SolitaireFoundationSlotMark";
 import { SolitaireStockRecycleMark } from "@/games/solitaire/ui/board/SolitaireBoard/SolitaireStockRecycleMark";
 import { SolitaireCardFace } from "@/games/solitaire/ui/board/SolitaireCardFace";
-import { SolitaireSuitMark } from "@/games/solitaire/ui/board/SolitaireSuitMark";
-import {
-  getSolitaireColumnSelectionFrame,
-  getSolitaireSelectionFrameStyle,
-} from "@/games/solitaire/ui/board/selection-frame";
 import { useSolitaireBoardMotion } from "@/games/solitaire/ui/board/use-solitaire-board-motion";
 
 export type SolitaireFixedBoardSize = {
   layout: SolitaireBoardLayout;
   cardWidth: number;
   columnCardCapacity: number;
+  cardOffsetRatio?: number;
 };
 
 type SolitaireBoardProps = {
@@ -133,7 +143,7 @@ export function SolitaireBoard({
     return edgelessPile !== null && isSameSolitairePile(edgelessPile, pile);
   }
   const cardElements = useRef(new Map<SolitaireCardMotionKey, HTMLElement>());
-  const selectionFrameRef = useRef<HTMLSpanElement>(null);
+  const heldCardsShadowRef = useRef<HTMLSpanElement>(null);
   const { getTapHandlers } = useTouchTap();
 
   function getGeometry(columnLengths: readonly number[]) {
@@ -156,7 +166,7 @@ export function SolitaireBoard({
     getGeometry,
     getCardElement: (key) => cardElements.current.get(key),
     getPileElement: (pile) => pileRefs.current.get(getPileKey(pile)),
-    getSelectionFrameElement: () => selectionFrameRef.current ?? undefined,
+    getHeldCardsShadowElement: () => heldCardsShadowRef.current ?? undefined,
     onCardMotionActivityChange,
     onClearAnimationComplete,
   });
@@ -197,7 +207,42 @@ export function SolitaireBoard({
     };
   }
 
-  const selectionFrameStyle = getSolitaireSelectionFrameStyle(cardWidth);
+  const heldCardsShadowStyle = getSolitaireHeldCardsShadowStyle(cardWidth);
+
+  function renderUnderlay(under: ReactNode) {
+    return (
+      <span
+        aria-hidden="true"
+        {...{ [SOLITAIRE_UNDERLAY_ATTRIBUTE]: "" }}
+        className="invisible absolute top-0 left-0"
+      >
+        {under}
+      </span>
+    );
+  }
+
+  function renderStockSlot(recessed: boolean) {
+    return (
+      <SolitaireEmptySlot width={cardWidth} recessed={recessed}>
+        <SolitaireStockRecycleMark
+          size={getSolitaireCardLayout(cardWidth, null).cornerMarkSize}
+        />
+      </SolitaireEmptySlot>
+    );
+  }
+
+  function renderPileSlot(
+    pile: Exclude<SolitairePile, { pile: "stock" }>,
+    recessed: boolean,
+  ) {
+    return (
+      <SolitaireEmptySlot width={cardWidth} recessed={recessed}>
+        {pile.pile === "foundation" ? (
+          <SolitaireFoundationSlotMark suit={pile.suit} cardWidth={cardWidth} />
+        ) : null}
+      </SolitaireEmptySlot>
+    );
+  }
 
   function renderTopRowPile(pile: SolitaireTopRowPile) {
     const style = {
@@ -209,15 +254,9 @@ export function SolitaireBoard({
       width: cardWidth,
       height: cardHeight,
     };
-    const selectionFrame =
-      selectedSource !== null && isSameSolitairePile(selectedSource, pile) ? (
-        <span
-          ref={selectionFrameRef}
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0"
-          style={selectionFrameStyle}
-        />
-      ) : null;
+    const held =
+      selectedSource !== null && isSameSolitairePile(selectedSource, pile);
+    const lift = held ? getSolitaireHeldCardLift(cardWidth, null) : 0;
     switch (pile.pile) {
       case "stock":
         return (
@@ -227,15 +266,19 @@ export function SolitaireBoard({
             style={style}
           >
             {state.stock.length > 0 ? (
-              <span ref={registerCard("stock")} className="relative block">
-                <SolitaireCardBack width={cardWidth} />
-              </span>
+              <>
+                {renderUnderlay(renderStockSlot(true))}
+                <span ref={registerCard("stock")} className="relative block">
+                  <SolitaireCardBack width={cardWidth} />
+                </span>
+              </>
+            ) : state.waste.length > 0 ? (
+              renderStockSlot(!isEdgeless(pile))
             ) : (
-              <SolitaireEmptySlot width={cardWidth} edge={!isEdgeless(pile)}>
-                {state.waste.length > 0 ? (
-                  <SolitaireStockRecycleMark size={cardWidth * 0.6} />
-                ) : null}
-              </SolitaireEmptySlot>
+              <SolitaireEmptySlot
+                width={cardWidth}
+                recessed={!isEdgeless(pile)}
+              />
             )}
           </button>
         );
@@ -245,6 +288,16 @@ export function SolitaireBoard({
           pile.pile === "waste"
             ? (state.waste.at(-1) ?? null)
             : getSolitaireFoundationTop(state.foundations, pile.suit);
+        const cardUnderTop =
+          pile.pile === "waste"
+            ? (state.waste.at(-2) ?? null)
+            : getSolitaireFoundationTop(
+                {
+                  ...state.foundations,
+                  [pile.suit]: Math.max(0, state.foundations[pile.suit] - 1),
+                },
+                pile.suit,
+              );
         return (
           <button
             key={getPileKey(pile)}
@@ -256,22 +309,39 @@ export function SolitaireBoard({
             )}
             style={style}
           >
-            {top === null ? (
-              <SolitaireEmptySlot width={cardWidth} edge={!isEdgeless(pile)}>
-                {pile.pile === "foundation" ? (
-                  <SolitaireSuitMark suit={pile.suit} size={cardWidth * 0.42} />
-                ) : null}
-              </SolitaireEmptySlot>
-            ) : (
+            {held ? (
               <span
-                key={top}
-                ref={registerCard(getSolitaireCardMotionKey(top))}
-                className="relative block"
-              >
-                <SolitaireCardFace card={top} width={cardWidth} />
-              </span>
+                ref={heldCardsShadowRef}
+                aria-hidden="true"
+                className="pointer-events-none absolute left-0"
+                style={{
+                  ...heldCardsShadowStyle,
+                  top: -lift,
+                  height: cardHeight,
+                }}
+              />
+            ) : null}
+            {top === null ? (
+              renderPileSlot(pile, !isEdgeless(pile))
+            ) : (
+              <>
+                {renderUnderlay(
+                  cardUnderTop === null ? (
+                    renderPileSlot(pile, true)
+                  ) : (
+                    <SolitaireCardFace card={cardUnderTop} width={cardWidth} />
+                  ),
+                )}
+                <span
+                  key={top}
+                  ref={registerCard(getSolitaireCardMotionKey(top))}
+                  className="relative block"
+                  style={{ top: -lift }}
+                >
+                  <SolitaireCardFace card={top} width={cardWidth} held={held} />
+                </span>
+              </>
             )}
-            {selectionFrame}
           </button>
         );
       }
@@ -285,6 +355,11 @@ export function SolitaireBoard({
     const selected =
       selectedSource?.pile === "column" &&
       selectedSource.columnIndex === columnIndex;
+    const heldRun =
+      selected && column.length > 0
+        ? getSolitaireHeldRunBox({ column, offset, cardHeight })
+        : null;
+    const lift = getSolitaireHeldCardLift(cardWidth, offset);
     return (
       <button
         key={getPileKey(pile)}
@@ -301,36 +376,46 @@ export function SolitaireBoard({
       >
         {column.length === 0 ? (
           <span className="absolute top-0 left-0">
-            <SolitaireEmptySlot width={cardWidth} edge={!isEdgeless(pile)} />
+            {renderPileSlot(pile, !isEdgeless(pile))}
           </span>
         ) : (
-          column.map((card, cardIndex) => (
-            <span
-              key={card}
-              ref={registerCard(getSolitaireCardMotionKey(card))}
-              className="absolute left-0"
-              style={{ top: cardIndex * offset }}
-            >
-              <SolitaireCardFace card={card} width={cardWidth} />
-            </span>
-          ))
+          <>
+            {renderUnderlay(renderPileSlot(pile, true))}
+            {column.map((card, cardIndex) => {
+              const held = heldRun !== null && cardIndex >= heldRun.runStart;
+              return (
+                <Fragment key={card}>
+                  {heldRun !== null && cardIndex === heldRun.runStart ? (
+                    <span
+                      ref={heldCardsShadowRef}
+                      aria-hidden="true"
+                      className="pointer-events-none absolute left-0"
+                      style={{
+                        ...heldCardsShadowStyle,
+                        top: heldRun.top - lift,
+                        height: heldRun.height,
+                      }}
+                    />
+                  ) : null}
+                  <span
+                    ref={registerCard(getSolitaireCardMotionKey(card))}
+                    className="absolute left-0"
+                    style={{ top: cardIndex * offset - (held ? lift : 0) }}
+                  >
+                    <SolitaireCardFace
+                      card={card}
+                      width={cardWidth}
+                      stripHeight={
+                        cardIndex < column.length - 1 ? offset : null
+                      }
+                      held={held}
+                    />
+                  </span>
+                </Fragment>
+              );
+            })}
+          </>
         )}
-        {selected && column.length > 0 ? (
-          <span
-            ref={selectionFrameRef}
-            aria-hidden="true"
-            className="pointer-events-none absolute left-0"
-            style={{
-              ...selectionFrameStyle,
-              ...getSolitaireColumnSelectionFrame({
-                column,
-                offset,
-                cardHeight,
-              }),
-              width: cardWidth,
-            }}
-          />
-        ) : null}
       </button>
     );
   }

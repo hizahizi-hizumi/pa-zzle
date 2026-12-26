@@ -68,6 +68,28 @@ function listSourceCards(
       ];
 }
 
+/** 動いた札が着く山。 */
+export function getSolitaireArrivalPile(
+  move: SolitaireMove,
+  before: SolitaireBoardSnapshot,
+): SolitairePile | null {
+  switch (move.kind) {
+    case "draw":
+      return { pile: "waste" };
+    case "recycle":
+      return { pile: "stock" };
+    case "transfer": {
+      if (move.destination.pile === "column") {
+        return move.destination;
+      }
+      const [moved] = listSourceCards(before, move.source, 1);
+      return moved === undefined
+        ? null
+        : { pile: "foundation", suit: getSolitaireCardSuit(moved.card) };
+    }
+  }
+}
+
 export function listSolitaireMoveTravels(
   move: SolitaireMove,
   before: SolitaireBoardSnapshot,
@@ -125,8 +147,30 @@ export function listSolitaireMoveTravels(
   }
 }
 
+/** 列の長さが変わって札をずらす幅が変わり、同じ列の中で上下に詰まるか広がる札。 */
+export function listSolitaireColumnShifts(
+  before: SolitaireBoardSnapshot,
+  after: SolitaireBoardSnapshot,
+): SolitaireCardTravel[] {
+  return after.state.columns.flatMap((column, columnIndex) =>
+    column.flatMap((card, cardIndex) => {
+      if (before.state.columns[columnIndex]?.[cardIndex] !== card) {
+        return [];
+      }
+      const [from, to] = [before.geometry, after.geometry].map((geometry) =>
+        getSolitaireColumnCardPosition(geometry, columnIndex, cardIndex),
+      ) as [SolitaireCardPosition, SolitaireCardPosition];
+      return from.top === to.top
+        ? []
+        : [{ key: getSolitaireCardMotionKey(card), from, to }];
+    }),
+  );
+}
+
 export type SolitaireBump = {
   keys: readonly SolitaireCardMotionKey[];
+  /** 選んだ並びのすぐ奥にあり、並びが離れると全体が見える札。 */
+  uncoveredKey: SolitaireCardMotionKey | null;
   dx: number;
   dy: number;
 };
@@ -164,8 +208,13 @@ export function getSolitaireBump(
     geometry.cardHeight * bumpMaximumTravelCardHeightRatio,
     distance,
   );
+  const uncoveredCard = column[column.length - cardCount - 1];
   return {
     keys: cards.map(({ card }) => getSolitaireCardMotionKey(card)),
+    uncoveredKey:
+      uncoveredCard === undefined
+        ? null
+        : getSolitaireCardMotionKey(uncoveredCard),
     dx: (x / distance) * travel,
     dy: (y / distance) * travel,
   };

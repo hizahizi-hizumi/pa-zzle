@@ -693,11 +693,11 @@ describe("動きを減らす設定の場合", () => {
     );
   });
 
-  test("置けない列を押しても、当てて戻す動きと置けない音を出さないこと", () => {
+  test("置けない列を押すと、一番手前の札だけで返し、置けない音を鳴らすこと", () => {
     fireEvent.click(getPile(/^列2、/));
 
-    expect(animated).toEqual([]);
-    expect(listPlayedSounds()).toEqual([]);
+    expect(animated.map((element) => element.textContent)).toEqual(["8"]);
+    expect(listPlayedSounds()).toEqual(["placement-rejected"]);
   });
 });
 

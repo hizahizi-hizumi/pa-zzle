@@ -81,14 +81,12 @@ export function useSolitaireSoundEffects(
       case "source-deselected":
         return;
       case "invalid":
-        if (!prefersReducedMotion()) {
-          playSound(placementRejectedSound, {
-            delayMs:
-              selectedSource === null
-                ? 0
-                : SOLITAIRE_BUMP_DURATION_MS * SOLITAIRE_BUMP_CONTACT_OFFSET,
-          });
-        }
+        playSound(placementRejectedSound, {
+          delayMs:
+            selectedSource === null || prefersReducedMotion()
+              ? 0
+              : SOLITAIRE_BUMP_DURATION_MS * SOLITAIRE_BUMP_CONTACT_OFFSET,
+        });
         return;
       case "moved": {
         const { move } = current;
