@@ -117,10 +117,8 @@ export function LightUpPlay({
           </LightUpClearAnimation>
         </div>
       </main>
-      <footer className="grid h-28 shrink-0 items-end px-4 pb-2">
-        <div className="flex h-14 items-center justify-center">
-          <UndoButton disabled={!canUndo} onUndo={onUndo} />
-        </div>
+      <footer className="flex shrink-0 justify-center px-4 pt-5.5 pb-6.75">
+        <UndoButton disabled={!canUndo} onUndo={onUndo} />
       </footer>
     </GamePlayFrame>
   );

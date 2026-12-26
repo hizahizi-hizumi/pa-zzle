@@ -1,17 +1,24 @@
 import {
+  cameraStateTimingClassName,
   clueStateTimingClassName,
   VIOLATION_MARK_DELAY_MS,
-  violationMarkTimingClassName,
+  violatedFaceTimingClassName,
 } from "@/games/light-up/ui/board/violation-mark-timing";
 
-describe("violationMarkTimingClassName", () => {
-  test("違反の赤を、決めた時間だけ待ってから出すこと", () => {
-    const className = violationMarkTimingClassName;
+describe("違反したカメラとマス", () => {
+  const classNames = [
+    ["カメラの赤", cameraStateTimingClassName],
+    ["マスの赤い面", violatedFaceTimingClassName],
+  ] as const;
 
-    expect(className).toContain(
-      `group-data-violated:delay-[${VIOLATION_MARK_DELAY_MS}ms]`,
-    );
-  });
+  test.each(classNames)(
+    "%s を、決めた時間だけ待ってから出すこと",
+    (_, className) => {
+      expect(className).toContain(
+        `group-data-violated:delay-[${VIOLATION_MARK_DELAY_MS}ms]`,
+      );
+    },
+  );
 });
 
 describe("clueStateTimingClassName", () => {

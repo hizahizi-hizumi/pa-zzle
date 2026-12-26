@@ -2,6 +2,7 @@ import { type CSSProperties, type ReactNode, useMemo } from "react";
 
 import { HOW_TO_PLAY_GOAL_REPLAY_ROW_HEIGHT_PX } from "@/components/HowToPlayGoalFrame";
 import { HowToPlayPressHint } from "@/components/HowToPlayPressHint";
+import { getPlaySceneAttributes } from "@/components/play-scene";
 import type { LightUpOperation } from "@/games/light-up/play/use-light-up-play";
 import type { LightUpPlacement } from "@/games/light-up/puzzle/board";
 import type { LightUpCycleDirection } from "@/games/light-up/puzzle/transitions";
@@ -9,9 +10,9 @@ import {
   createLightUpCellViews,
   type LightUpCellView,
 } from "@/games/light-up/session/session";
-import { LIGHT_UP_BOARD_FRAME_WIDTH_PX } from "@/games/light-up/ui/board/clear/LightUpClearAnimation";
 import { LightUpBoard } from "@/games/light-up/ui/board/LightUpBoard";
 import type { LightUpFigureState } from "@/games/light-up/ui/LightUpHowToPlayDialog/figure-boards";
+import { lightUpGroundDesign } from "@/games/light-up/ui/light-up-ground-design";
 import { cn } from "@/lib/utils";
 
 /** `inherited` のマスの大きさは、図を置く所が `--light-up-figure-cell` で決める。 */
@@ -40,8 +41,17 @@ const cellSizeVariables = {
   inherited: "var(--light-up-figure-cell)",
 } as const satisfies Record<Exclude<HowToPlayFigureSize, "goal">, string>;
 
-/** 盤面の両側に付く 8px の枠の合計。 */
-const GOAL_FRAME_WIDTH_PX = LIGHT_UP_BOARD_FRAME_WIDTH_PX * 2;
+// Tailwind がクラス名を静的に読めるよう、地の `shadow-[…]` と、地の場所を空ける `p-2` には同じ幅を直に書く。
+const GOAL_GROUND_MARGIN_PX = 8;
+
+/** 盤面の両側に付く 8px の地の合計。 */
+const GOAL_GROUND_WIDTH_PX = GOAL_GROUND_MARGIN_PX * 2;
+
+const groundClassNames = {
+  goal: "shadow-[0_0_0_8px_var(--play-ground-color)]",
+  example: "shadow-[0_0_0_4px_var(--play-ground-color)]",
+  inherited: "shadow-[0_0_0_4px_var(--play-ground-color)]",
+} as const satisfies Record<HowToPlayFigureSize, string>;
 
 function getBoardWidth(size: number, cell: string): string {
   return `calc(${size} * ${cell})`;
@@ -52,7 +62,7 @@ function getBoardWidth(size: number, cell: string): string {
  * 広い画面では、マスを例のマスと同じ物に見える大きさまでにとどめる。
  */
 function getGoalBoardWidth(size: number): string {
-  return `min(100cqw - ${GOAL_FRAME_WIDTH_PX}px, var(--how-to-play-goal-board-max, 100cqw), 100cqh - ${GOAL_FRAME_WIDTH_PX}px - ${HOW_TO_PLAY_GOAL_REPLAY_ROW_HEIGHT_PX}px - var(--how-to-play-goal-below, 0px), ${getBoardWidth(size, "var(--light-up-goal-cell-max, 100cqw)")})`;
+  return `min(100cqw - ${GOAL_GROUND_WIDTH_PX}px, var(--how-to-play-goal-board-max, 100cqw), 100cqh - ${GOAL_GROUND_WIDTH_PX}px - ${HOW_TO_PLAY_GOAL_REPLAY_ROW_HEIGHT_PX}px - var(--how-to-play-goal-below, 0px), ${getBoardWidth(size, "var(--light-up-goal-cell-max, 100cqw)")})`;
 }
 
 const goalCellMaxClassName = "lg:[--light-up-goal-cell-max:64px]";
@@ -79,7 +89,7 @@ function renderOutline() {
   return (
     <span
       aria-hidden="true"
-      className="pointer-events-none absolute inset-[8%] border-2 border-(--blueprint-lens) border-dashed"
+      className="pointer-events-none absolute inset-[8%] border-2 border-play-line border-dashed"
     />
   );
 }
@@ -112,7 +122,9 @@ export function HowToPlayFigure({
   if (outlinedCell !== undefined) {
     overlays.set(outlinedCell, renderOutline());
   }
+  const scene = getPlaySceneAttributes(lightUpGroundDesign);
   const style: CSSProperties = {
+    ...scene.style,
     width:
       size === "goal"
         ? getGoalBoardWidth(boardSize)
@@ -132,18 +144,25 @@ export function HowToPlayFigure({
   );
 
   const boxClassName = cn(
-    "aspect-square shrink-0",
+    "aspect-square shrink-0 bg-play-ground",
+    groundClassNames[size],
     size === "goal" && goalCellMaxClassName,
   );
   if (label === undefined) {
     return (
-      <div className={boxClassName} style={style}>
+      <div {...scene} className={boxClassName} style={style}>
         {board}
       </div>
     );
   }
   return (
-    <div role="img" aria-label={label} className={boxClassName} style={style}>
+    <div
+      {...scene}
+      role="img"
+      aria-label={label}
+      className={boxClassName}
+      style={style}
+    >
       <div aria-hidden="true" inert className="size-full">
         {board}
       </div>

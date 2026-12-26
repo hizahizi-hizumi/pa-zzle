@@ -58,7 +58,7 @@ export function TouchableCycleExample({
         return step === undefined ? null : (
           <span
             className={cn(
-              "rounded-xs outline-2 outline-offset-2",
+              "outline-2 outline-offset-4",
               current ? "outline-foreground" : "outline-transparent",
             )}
           >

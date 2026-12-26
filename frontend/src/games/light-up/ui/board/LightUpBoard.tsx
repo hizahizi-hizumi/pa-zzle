@@ -20,10 +20,8 @@ import {
 } from "@/games/light-up/puzzle/board";
 import type { LightUpCycleDirection } from "@/games/light-up/puzzle/transitions";
 import type { LightUpCellView } from "@/games/light-up/session/session";
-import {
-  blueprintColorStyle,
-  blueprintColors,
-} from "@/games/light-up/ui/blueprint-colors";
+import { blueprintColorStyle } from "@/games/light-up/ui/blueprint-colors";
+import { getLightUpBoardProportions } from "@/games/light-up/ui/board/board-proportions";
 import {
   type CellSightBands,
   listCameraSightCells,
@@ -39,6 +37,7 @@ import {
 } from "@/games/light-up/ui/board/keyboard-input";
 import { LightUpCell } from "@/games/light-up/ui/board/LightUpBoard/LightUpCell";
 import { LightUpFloorPlan } from "@/games/light-up/ui/board/LightUpBoard/LightUpFloorPlan";
+import { lightUpGroundDesign } from "@/games/light-up/ui/light-up-ground-design";
 import { prefersReducedMotion } from "@/lib/motion";
 
 type LightUpBoardProps = {
@@ -92,6 +91,7 @@ export function LightUpBoard({
   const { getTapHandlers } = useTouchTap();
   const clearSteps = listLightUpClearSteps(size, cells);
   const sights = listSightBands(size, cells);
+  const proportions = getLightUpBoardProportions(size);
   const cellsBeforeRef = useRef(cells);
   // 動きを流し終えた操作。読み込み直した直後に復元した操作と、操作の無い描き直しでは流さない。
   const animatedOperationIdRef = useRef(operation?.id ?? null);
@@ -191,16 +191,21 @@ export function LightUpBoard({
     <div
       role="group"
       aria-label={`${LIGHT_UP_DISPLAY_NAME}盤面`}
-      {...(spotlightArea && { [TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE]: "" })}
       data-completed={completed || undefined}
-      className="relative grid size-full bg-(--blueprint-line) [container-type:inline-size]"
+      className="relative grid size-full [container-type:inline-size]"
       style={
         {
           ...blueprintColorStyle,
-          ...getTutorialSpotlightAreaColorStyle(blueprintColors.wall),
+          ...getTutorialSpotlightAreaColorStyle(
+            lightUpGroundDesign.groundColor,
+          ),
           gridTemplateColumns: `repeat(${size}, minmax(0, 1fr))`,
           gridTemplateRows: `repeat(${size}, minmax(0, 1fr))`,
-          "--light-up-cell-size": `calc(100cqw / ${size})`,
+          "--light-up-clue-size": `calc(100cqw / ${size} * ${proportions.clueRatio})`,
+          "--light-up-camera-size": `${proportions.cameraRatio * 100}%`,
+          "--light-up-wall-line-width": `${proportions.wallLineWidth}px`,
+          "--light-up-wall-line-inset": `${proportions.wallLineWidth / 2}%`,
+          "--light-up-mark-line-width": `${proportions.markLineWidth}px`,
         } as CSSProperties
       }
       onKeyDown={handleKeyDown}
@@ -230,6 +235,17 @@ export function LightUpBoard({
         );
       })}
       <LightUpFloorPlan size={size} cells={cells} />
+      {spotlightArea && (
+        <span
+          aria-hidden="true"
+          {...{ [TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE]: "" }}
+          className="pointer-events-none absolute"
+          // 外周の壁の線は半分が盤面の外へ出るので、線の外側まで覆う。端数を丸めて線が残らないよう、少し余分に広げる。
+          style={{
+            inset: `calc(-${proportions.wallLineWidth / 2 / size}% - 0.5px)`,
+          }}
+        />
+      )}
     </div>
   );
 }

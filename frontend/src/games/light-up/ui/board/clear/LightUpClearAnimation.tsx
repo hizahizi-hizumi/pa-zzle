@@ -1,9 +1,6 @@
 import { type ReactNode, useLayoutEffect, useRef } from "react";
 
-import {
-  blueprintColorStyle,
-  blueprintColors,
-} from "@/games/light-up/ui/blueprint-colors";
+import { blueprintColors } from "@/games/light-up/ui/blueprint-colors";
 import { MOTION_EASING, playAnimations } from "@/lib/motion";
 
 type LightUpClearAnimationProps = {
@@ -27,7 +24,7 @@ export function getClearStepOffsetMs(step: number): number {
   return step * CLEAR_STEP_INTERVAL_MS;
 }
 
-/** 最後の段のランプが点き切った後、図面の枠が緑に変わる仕上げを始める時刻。 */
+/** 最後の段のランプが点き切った後、壁の線が緑に変わる仕上げを始める時刻。 */
 export function getClearFinishOffsetMs(stepCount: number): number {
   return (
     getClearStepOffsetMs(Math.max(0, stepCount - 1)) +
@@ -51,26 +48,26 @@ const stepKeyframesByPart = {
   floor: [
     { backgroundColor: blueprintColors["covered-floor"] },
     {
-      backgroundColor: blueprintColors.line,
+      backgroundColor: blueprintColors["wall-line"],
       offset: CLEAR_STEP_PEAK_OFFSET,
     },
     { backgroundColor: blueprintColors["completed-floor"] },
   ],
 } as const satisfies Record<string, Keyframe[]>;
 
-// Tailwind がクラス名を静的に読めるよう、枠の `shadow-[…]` と、枠の場所を空ける `p-2` には同じ幅を直に書く。
-export const LIGHT_UP_BOARD_FRAME_WIDTH_PX = 8;
-
 const finishKeyframes: Keyframe[] = [
   {
-    boxShadow: `0 0 0 ${LIGHT_UP_BOARD_FRAME_WIDTH_PX}px ${blueprintColors.frame}`,
+    stroke: blueprintColors["wall-line"],
+    strokeWidth: "var(--light-up-wall-line-width)",
   },
   {
-    boxShadow: `0 0 0 ${LIGHT_UP_BOARD_FRAME_WIDTH_PX + 3}px ${blueprintColors["online-lamp"]}`,
+    stroke: blueprintColors["online-lamp"],
+    strokeWidth: "calc(var(--light-up-wall-line-width) * 1.5)",
     offset: 0.4,
   },
   {
-    boxShadow: `0 0 0 ${LIGHT_UP_BOARD_FRAME_WIDTH_PX}px ${blueprintColors["online-lamp"]}`,
+    stroke: blueprintColors["online-lamp"],
+    strokeWidth: "var(--light-up-wall-line-width)",
   },
 ];
 
@@ -99,7 +96,7 @@ function animateSteps(container: HTMLElement): Animation[] {
   });
 }
 
-/** カメラのランプを上の行から段ごとに点け、最後に図面の枠を緑に変えて結果へ進める。 */
+/** カメラのランプを上の行から段ごとに点け、最後に壁の線を緑に変えて結果へ進める。 */
 export function LightUpClearAnimation({
   active,
   stepCount,
@@ -120,12 +117,14 @@ export function LightUpClearAnimation({
         if (!container) {
           return [];
         }
-        const finish = container.animate?.(finishKeyframes, {
-          duration: CLEAR_FINISH_DURATION_MS,
-          delay: getClearFinishOffsetMs(stepCount),
-          easing: MOTION_EASING.celebrate,
-          fill: "backwards",
-        });
+        const finish = container
+          .querySelector('[data-clear-part="wall"]')
+          ?.animate?.(finishKeyframes, {
+            duration: CLEAR_FINISH_DURATION_MS,
+            delay: getClearFinishOffsetMs(stepCount),
+            easing: MOTION_EASING.celebrate,
+            fill: "backwards",
+          });
         return [...animateSteps(container), ...(finish ? [finish] : [])];
       },
       completion: { type: "after-animations", holdMs: CLEAR_HOLD_MS },
@@ -136,11 +135,7 @@ export function LightUpClearAnimation({
   }, [active, stepCount, onComplete]);
 
   return (
-    <div
-      ref={containerRef}
-      className="size-full shadow-[0_0_0_8px_var(--blueprint-frame)] has-data-completed:shadow-[0_0_0_8px_var(--blueprint-online-lamp)]"
-      style={blueprintColorStyle}
-    >
+    <div ref={containerRef} className="size-full">
       {children}
     </div>
   );

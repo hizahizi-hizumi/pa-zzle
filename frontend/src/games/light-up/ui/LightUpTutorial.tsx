@@ -60,6 +60,10 @@ import {
   type TutorialProgress,
 } from "@/games/tutorial";
 
+// 印の白い縁が、マスを囲む白い壁の線とつながって見えないよう、線との間に床の色を残す。
+const cellCueClassName =
+  "pointer-events-none absolute inset-[calc(var(--light-up-wall-line-inset)+4px)]";
+
 type LightUpTutorialProps = {
   open: boolean;
   playStart?: TutorialPlayStart;
@@ -338,7 +342,7 @@ export function LightUpTutorial({
             <span
               aria-hidden="true"
               data-cell-cue="fitted"
-              className="pointer-events-none absolute inset-1"
+              className={cellCueClassName}
             >
               <TutorialCue
                 kind="acknowledgement"
@@ -351,7 +355,7 @@ export function LightUpTutorial({
             <span
               aria-hidden="true"
               data-cell-cue="hint"
-              className="pointer-events-none absolute inset-1"
+              className={cellCueClassName}
             >
               {pointed ? (
                 <TutorialCue
