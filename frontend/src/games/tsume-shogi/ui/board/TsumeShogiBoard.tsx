@@ -1,9 +1,6 @@
 import { useRef } from "react";
 
-import {
-  getTutorialSpotlightAreaColorStyle,
-  TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE,
-} from "@/components/TutorialSpotlight";
+import { TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE } from "@/components/TutorialSpotlight";
 import { useTouchTap } from "@/components/touch-tap";
 import type { TsumeShogiPlayedMove } from "@/games/tsume-shogi/play/use-tsume-shogi-play";
 import {
@@ -154,7 +151,6 @@ export function TsumeShogiBoard({
         aria-label="盤"
         {...(spotlitSquares !== null && {
           [TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE]: "",
-          style: getTutorialSpotlightAreaColorStyle("var(--play-ground-color)"),
         })}
         className="relative isolate col-start-2 row-start-2 grid grid-cols-9 grid-rows-9"
       >

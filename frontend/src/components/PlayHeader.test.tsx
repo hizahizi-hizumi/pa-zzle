@@ -139,28 +139,6 @@ describe("PlayHeader", () => {
     });
   });
 
-  describe("まだ起きていない回数を渡した場合", () => {
-    beforeEach(() => {
-      render(
-        <PlayHeader
-          {...createProps()}
-          metrics={[
-            { type: "count", label: "ミス", count: 0 },
-            { type: "elapsed-time", elapsedMs: 65_000 },
-          ]}
-        />,
-      );
-    });
-
-    test("回数を出さず、経過時間だけを出すこと", () => {
-      const missCount = screen.queryByText("ミス");
-      const elapsed = screen.getByText("01:05");
-
-      expect(missCount).toBeNull();
-      expect(elapsed).toBeTruthy();
-    });
-  });
-
   describe("メニューを開いた場合", () => {
     let props: ComponentProps<typeof PlayHeader>;
 

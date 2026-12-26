@@ -12,7 +12,6 @@ import { useHowToPlayExampleSelection } from "@/components/how-to-play-example-s
 afterEach(cleanup);
 
 const groundDesign = {
-  motifUrl: "motif.svg",
   groundColor: "#88bbc9",
   lineColor: "#1b5060",
   ownColor: "#1b5060",

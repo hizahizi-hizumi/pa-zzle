@@ -50,7 +50,6 @@ export function ExampleHint({
           style={sweepUnitStyle}
         >
           <HowToPlayPressHint
-            ground="light"
             outline="square"
             pointer="inside-corner"
             corner="bottom-left"
@@ -73,7 +72,6 @@ export function ExampleHint({
       >
         {/* テントや草のあるマスでは、絵を隠さないよう、指を右下の角の外へ半分出して置く。 */}
         <HowToPlayPressHint
-          ground="light"
           outline="square"
           pointer={empty ? "center" : "outside-corner"}
           gesture={gesture}

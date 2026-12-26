@@ -1,9 +1,6 @@
 import type { PlayGroundDesign } from "@/components/PlayGroundOverlay";
-import motifUrl from "@/games/loop-puzzle/assets/ground-motif.svg";
 
 export const loopPuzzleGroundDesign = {
-  motifUrl,
-  motifScale: 0.36,
   groundColor: "#9bc573",
   lineColor: "#38662a",
   ownColor: "oklch(0.48 0.13 149)",

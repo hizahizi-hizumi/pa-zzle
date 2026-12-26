@@ -11,7 +11,6 @@ import {
 import { PLAY_LIFTED_SHADOW } from "@/components/play-part-styles";
 import { TutorialCue } from "@/components/TutorialCue";
 import {
-  getTutorialSpotlightAreaColorStyle,
   TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE,
   TutorialSpotlight,
 } from "@/components/TutorialSpotlight";
@@ -892,7 +891,6 @@ export function HakoiriMusumeBoard({
               className="pointer-events-none absolute"
               style={{
                 ...toBoxStyle(rect),
-                ...getTutorialSpotlightAreaColorStyle("var(--play-recess)"),
               }}
             />
           ))}

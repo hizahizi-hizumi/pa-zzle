@@ -282,11 +282,7 @@ export function HowToPlayBoard({
             style={placeOnSquare(hintedSquare)}
           >
             {/* 升の中央の駒を隠さないよう、指は升の角に半分外へ出して置く。 */}
-            <HowToPlayPressHint
-              ground="light"
-              outline="square"
-              pointer="outside-corner"
-            />
+            <HowToPlayPressHint outline="square" pointer="outside-corner" />
           </span>
         ) : null}
         {promotionChoice && promotingPiece ? (
@@ -317,7 +313,6 @@ export function HowToPlayBoard({
                       // 指は字の無い上の角のうち、もう一方の選択肢から離れた外側の角に置く。
                       [hintedPromotion ? "promote" : "keep"]: (
                         <HowToPlayPressHint
-                          ground="light"
                           frame="outside"
                           outline="square"
                           pointer="outside-corner"

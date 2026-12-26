@@ -1,12 +1,5 @@
-import {
-  getTutorialSpotlightAreaColorStyle,
-  TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE,
-} from "@/components/TutorialSpotlight";
+import { TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE } from "@/components/TutorialSpotlight";
 import type { MinesweeperVisibleCell } from "@/games/minesweeper/session/session";
-import {
-  MINESWEEPER_OPENED_WASH_COLOR,
-  MINESWEEPER_TURF_WASH_COLOR,
-} from "@/games/minesweeper/ui/board/minesweeper-tone";
 
 type BoardSpotlightAreasProps = {
   rows: number;
@@ -40,11 +33,6 @@ export function BoardSpotlightAreas({
         {...{ [TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE]: "" }}
         className="pointer-events-none absolute"
         style={{
-          ...getTutorialSpotlightAreaColorStyle(
-            state === "hidden" || state === "flagged"
-              ? MINESWEEPER_TURF_WASH_COLOR
-              : MINESWEEPER_OPENED_WASH_COLOR,
-          ),
           left: `${(column / columns) * 100}%`,
           top: `${(row / rows) * 100}%`,
           width: right ? `${width}%` : `calc(${width}% + ${AREA_OVERLAP})`,

@@ -54,12 +54,12 @@ export function PlayKey({
           : [
               playPartStyles.touch,
               playPartStyles.own,
-              "disabled:text-play-own/50",
+              "disabled:border-transparent disabled:bg-transparent disabled:text-play-own/50",
               state === "picked"
                 ? playPartStyles.selectedFace
                 : playPartStyles.touchHover,
             ],
-        characterWeightClassNames[characterSize],
+        state !== "spent" && characterWeightClassNames[characterSize],
         className,
         // 文字サイズのクラスは後ろに置くと cn が leading-none を外すため、className の後に置く。
         // 行の高さがキーの高さを超えると、ブラウザは文字を中央ではなく上端から置く。

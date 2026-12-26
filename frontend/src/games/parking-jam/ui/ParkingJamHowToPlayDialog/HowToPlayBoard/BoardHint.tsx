@@ -63,7 +63,6 @@ export function BoardHint({ board, viewBox, hint, gesture }: BoardHintProps) {
           frame="outside"
           outline="round"
           pointer="outside-corner"
-          ground="light"
         />
       </span>
     );
@@ -90,7 +89,6 @@ export function BoardHint({ board, viewBox, hint, gesture }: BoardHintProps) {
           frame="outside"
           outline="rounded"
           pointer="fingertip-on-center"
-          ground="light"
         />
       </span>
       {gesture === "swipe" ? (

@@ -1,6 +1,5 @@
 import { Fragment } from "react";
 
-import { PlayGroundSplitCover } from "@/components/PlayGroundSplitCover";
 import type { FleetPuzzleOperation } from "@/games/fleet-puzzle/play/operation";
 import { listFleetPuzzleLineCells } from "@/games/fleet-puzzle/puzzle/board";
 import type { FleetPuzzleBoardView } from "@/games/fleet-puzzle/puzzle/board-view";
@@ -198,7 +197,6 @@ export function FleetPuzzleChart({
             />
           ))}
       </svg>
-      <PlayGroundSplitCover />
       <FleetPuzzleGridLines size={size} hidden={completed} />
       <svg
         aria-hidden="true"

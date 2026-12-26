@@ -5,7 +5,6 @@ import { GamePlayFrame } from "@/components/GamePlayFrame";
 import type { GameProgress } from "@/games/play";
 
 const groundDesign = {
-  motifUrl: "/motif.svg",
   groundColor: "#8dbecb",
   lineColor: "#1b4f60",
   ownColor: "#a4541a",
@@ -88,18 +87,6 @@ describe("GamePlayFrame", () => {
       expect(heading).not.toBeNull();
       expect(board).not.toBeNull();
       expect(resultScreen).toBeNull();
-    });
-  });
-
-  describe("解いている間の場合", () => {
-    beforeEach(() => {
-      renderFrame("playing", null);
-    });
-
-    test("右上の角に、渡された影絵を押した跡として置くこと", () => {
-      const motif = document.querySelector("image[filter]");
-
-      expect(motif?.getAttribute("href")).toBe(groundDesign.motifUrl);
     });
   });
 

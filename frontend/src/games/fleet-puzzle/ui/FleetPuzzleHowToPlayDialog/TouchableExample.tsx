@@ -151,7 +151,6 @@ function renderCellHint(
     <TraceHint cellCount={hint.cellIndices.length} />
   ) : (
     <HowToPlayPressHint
-      ground={mark === null ? "light" : "dark"}
       outline="square"
       pointer="center"
       gesture={
@@ -162,12 +161,7 @@ function renderCellHint(
 }
 
 const clueHint = (
-  <HowToPlayPressHint
-    ground="light"
-    frame="edge"
-    outline="round"
-    pointer="outside-corner"
-  />
+  <HowToPlayPressHint frame="edge" outline="round" pointer="outside-corner" />
 );
 
 export function TouchableExample({ example, caption }: TouchableExampleProps) {
