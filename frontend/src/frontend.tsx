@@ -3,10 +3,11 @@ import "@/features/error-reports/running-error-reporter";
 import { routes } from "@generouted/react-router";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { createBrowserRouter } from "react-router";
 import { RouterProvider } from "react-router/dom";
 import "@/index.css";
 import { gameCatalog } from "@/app/game-integration/game-catalog";
+import { findResultProblemId } from "@/app/game-integration/result-problem";
+import { createAppRouter } from "@/app/navigation/app-router";
 import { followHomeOrigin } from "@/app/navigation/home-origin";
 import { RandomProblemUnavailableDialog } from "@/app/RandomProblemUnavailableDialog";
 import {
@@ -61,7 +62,7 @@ startAppLaunch({
 });
 
 // 遷移の `flushSync` を使えるよう、generouted の `<Routes />` ではなく react-router/dom の `RouterProvider` で描く。
-const router = createBrowserRouter(routes);
+const router = createAppRouter(routes, findResultProblemId);
 followHomeOrigin(router);
 installScreenTransitions(router, {
   "enter-game": gameFrameEnterCarrier,

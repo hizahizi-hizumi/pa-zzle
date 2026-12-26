@@ -1,5 +1,6 @@
 import {
   useCallback,
+  useEffect,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -19,12 +20,17 @@ import {
 } from "@/app/game-integration/play-timeline";
 import { HomeBackLink } from "@/components/HomeBackLink";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { usePlayRecords } from "@/features/records/hooks/use-play-records";
+import { useArrivingPlayRecords } from "@/features/records/hooks/use-arriving-play-records";
 import type { PlayTimelineEntry } from "@/features/records/play-timeline";
 import {
   readPlayAttemptsSnapshot,
   subscribePlayAttempts,
 } from "@/features/records/read-play-history";
+import { ArrivingRecordsNotice } from "@/features/records/ui/ArrivingRecordsNotice";
+import {
+  isDocumentVisible,
+  subscribeDocumentVisibility,
+} from "@/lib/document-visibility";
 import { Link, useNavigate } from "@/router";
 import { CollectionScreen } from "@/views/PlayRecordsView/CollectionScreen";
 import {
@@ -37,8 +43,7 @@ import {
 } from "@/views/play-records-location-state";
 
 export function PlayRecordsView() {
-  const { records } = usePlayRecords();
-  const [now] = useState(() => Date.now());
+  const { records, isArriving } = useArrivingPlayRecords();
   // 直前のプレイ画面の離脱は、この画面を描画したあとに保存されるので、保存へ追従する。
   const attempts = useSyncExternalStore(
     subscribePlayAttempts,
@@ -47,6 +52,20 @@ export function PlayRecordsView() {
   const entries = useMemo(
     () => listCatalogPlayTimelineEntries(records, attempts),
     [records, attempts],
+  );
+  const [now, setNow] = useState(() => Date.now());
+  const [datedEntries, setDatedEntries] = useState(entries);
+  // 開いた時刻のままでは、開いた後に遊んだ分が、まだ来ていない時刻のものとして外れる。
+  if (datedEntries !== entries) {
+    setDatedEntries(entries);
+    setNow(Date.now());
+  }
+  useEffect(
+    () =>
+      subscribeDocumentVisibility(() => {
+        if (isDocumentVisible()) setNow(Date.now());
+      }),
+    [],
   );
   const navigate = useNavigate();
   const navigateHistory = useReactRouterNavigate();
@@ -123,20 +142,28 @@ export function PlayRecordsView() {
           </TabsList>
         </div>
         <TabsContent value="collection">
-          <CollectionScreen records={records} now={now} />
+          {isArriving && records.length === 0 ? (
+            <ArrivingRecordsNotice />
+          ) : (
+            <CollectionScreen records={records} now={now} />
+          )}
         </TabsContent>
         <div className="max-w-3xl">
           <TabsContent value="history">
-            <PlayRecordsScreen
-              newestFirstEntries={entries}
-              now={now}
-              describeEntry={describePlayTimelineEntry}
-              onOpenEntry={openEntry}
-              shownEntryCount={shownEntryCount}
-              onShownEntryCountChange={changeShownEntryCount}
-              emptyAction={<Link to="/">パズルを選ぶ</Link>}
-              showHeading={false}
-            />
+            {isArriving && entries.length === 0 ? (
+              <ArrivingRecordsNotice />
+            ) : (
+              <PlayRecordsScreen
+                newestFirstEntries={entries}
+                now={now}
+                describeEntry={describePlayTimelineEntry}
+                onOpenEntry={openEntry}
+                shownEntryCount={shownEntryCount}
+                onShownEntryCountChange={changeShownEntryCount}
+                emptyAction={<Link to="/">パズル選択へ</Link>}
+                showHeading={false}
+              />
+            )}
           </TabsContent>
         </div>
       </Tabs>

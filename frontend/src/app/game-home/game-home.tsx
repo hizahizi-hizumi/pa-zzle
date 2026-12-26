@@ -165,22 +165,23 @@ export function useGameHome(game: GameCatalogEntry): GameHome {
             toZukanGameSource(game),
             difficulty,
           );
-          randomProblemUnavailable.show(
-            game.id,
-            game.name,
-            anyProblemId === null
-              ? undefined
-              : () =>
-                  openRecordProblemPlay(
-                    navigate,
-                    {
-                      playPath: game.playPath,
-                      difficulty,
-                      problemId: anyProblemId,
-                    },
-                    { fromGameHome: true },
-                  ),
-          );
+          randomProblemUnavailable.show({
+            gameId: game.id,
+            avoidsCurrentProblem: false,
+            onPlayAny:
+              anyProblemId === null
+                ? undefined
+                : () =>
+                    openRecordProblemPlay(
+                      navigate,
+                      {
+                        playPath: game.playPath,
+                        difficulty,
+                        problemId: anyProblemId,
+                      },
+                      { fromGameHome: true },
+                    ),
+          });
         }
         return problemId;
       },

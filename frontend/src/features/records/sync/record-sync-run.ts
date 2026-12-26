@@ -221,7 +221,7 @@ export async function runRecordSync(
 
   async function sync(): Promise<RecordSyncOutcome> {
     const startedAt = Date.now();
-    if (readRecordSyncState(storage)?.isCaughtUp === false) {
+    if (!readRecordSyncState(storage)?.isCaughtUp) {
       waitForPlayHistory();
     }
     // 持ち主の食い違いは、何も載せずに送っても 409 で分かる。

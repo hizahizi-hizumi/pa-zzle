@@ -41,9 +41,19 @@
       }
       /* すぐ始まるときに一瞬だけ出て消えないよう、待たせてから出す。 */
       #boot-loading {
-        animation: boot-loading-appear 1ms 500ms backwards;
+        position: relative;
+        animation: boot-appear 1ms 500ms backwards;
       }
-      @keyframes boot-loading-appear {
+      /* 出たときに文を動かさないよう、文の下に重ねて置く。 */
+      #boot #boot-reload {
+        position: absolute;
+        top: 100%;
+        left: 50%;
+        translate: -50%;
+        white-space: nowrap;
+        animation: boot-appear 1ms 15s backwards;
+      }
+      @keyframes boot-appear {
         from {
           visibility: hidden;
         }
@@ -111,7 +121,10 @@
   <body>
     <div id="root"></div>
     <div id="boot">
-      <p id="boot-loading">読み込んでいます</p>
+      <div id="boot-loading">
+        <p>読み込んでいます</p>
+        <button id="boot-reload" type="button" onclick="location.reload()">再読み込み</button>
+      </div>
       <div id="boot-failed">
         <p>アプリを読み込めませんでした</p>
         <button type="button" onclick="location.reload()">再読み込み</button>

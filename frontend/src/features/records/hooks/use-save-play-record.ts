@@ -13,13 +13,13 @@ type SavedRecordOutcome = {
 
 export function useSavePlayRecord(
   record: PlayRecord | null,
-  definition: PlayRecordDefinition,
+  definition: PlayRecordDefinition | undefined,
 ): PlayRecordSaveOutcome | null {
   const savedRecordId = useRef<string | null>(null);
   const [saved, setSaved] = useState<SavedRecordOutcome | null>(null);
 
   useEffect(() => {
-    if (!record || savedRecordId.current === record.id) {
+    if (!record || !definition || savedRecordId.current === record.id) {
       return;
     }
 

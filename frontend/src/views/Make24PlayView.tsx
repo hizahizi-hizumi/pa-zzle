@@ -11,7 +11,7 @@ export function Make24PlayView() {
   if (!difficulty) {
     return (
       <PlayUnavailableNotice
-        title="この問題は現在遊べません"
+        title="この問題は遊べません"
         backTo={make24CatalogEntry.homePath}
       />
     );

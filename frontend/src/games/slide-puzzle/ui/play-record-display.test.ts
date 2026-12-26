@@ -43,7 +43,7 @@ describe("slidePuzzlePlayRecordDisplay", () => {
 
     expect(score).toBe("77点");
     expect(timeDelta).toBe("+00:10");
-    expect(moveDelta).toBe("+12");
+    expect(moveDelta).toBe("+12手");
   });
 
   const comparisonLabelCases = [

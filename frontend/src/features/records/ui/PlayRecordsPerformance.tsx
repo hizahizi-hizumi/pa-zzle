@@ -47,17 +47,14 @@ export function PlayRecordsPerformance({
             metricId={metricId}
             onMetricChange={setSelectedMetricId}
           />
-          <div className="flex items-center justify-end gap-1">
-            <p className="text-meta text-muted-foreground tabular-nums">
-              {comparableRecords.length}件
-            </p>
-            {internalDiagnosticsAvailable && (
+          {internalDiagnosticsAvailable && (
+            <div className="flex justify-end">
               <CopyPlayRecordsButton
                 records={comparableRecords}
                 label="記録をJSONでコピー"
               />
-            )}
-          </div>
+            </div>
+          )}
         </>
       )}
     </div>

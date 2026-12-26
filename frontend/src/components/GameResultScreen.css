@@ -465,11 +465,6 @@
   color: var(--color-error, var(--destructive));
 }
 
-.result-record-detail {
-  color: var(--muted-foreground);
-  font-size: 11px;
-}
-
 .result-quiet-feedback .result-record-note.is-first {
   animation: result-06-feedback var(--result-motion-feedback) both;
 }

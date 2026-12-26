@@ -586,6 +586,33 @@ describe("runRecordSync", () => {
     });
   });
 
+  describe("サーバーと一度も送受信できていない端末の場合", () => {
+    const waitingAtRequests: boolean[] = [];
+
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+      waitingAtRequests.length = 0;
+      storage = window.localStorage;
+      server.onRequest = () => {
+        waitingAtRequests.push(isWaitingForPlayHistory());
+      };
+    });
+
+    afterEach(() => {
+      syncStatus.reset();
+      window.localStorage.clear();
+      vi.useRealTimers();
+    });
+
+    test("最初の返事を待ち、送受信を終えたら待たないこと", async () => {
+      await runRecordSync(storage, server.post);
+      const isWaiting = isWaitingForPlayHistory();
+
+      expect(waitingAtRequests[0]).toBe(true);
+      expect(isWaiting).toBe(false);
+    });
+  });
+
   describe("別の人のログインになった端末の場合", () => {
     beforeEach(() => {
       saveRecordSyncState(

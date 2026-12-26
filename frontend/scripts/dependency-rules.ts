@@ -65,6 +65,7 @@ export const featurePublicImports: Record<
   settings: {
     "random-play": ["random-problem-settings"],
     records: ["hooks/use-record-owner-id", "read-record-sync-status"],
+    zukan: ["ui/ZukanPieceSwatch", "ui/zukan-problem-status-appearance"],
   },
   "error-reports": {
     records: ["client-id", "play-record-save-failed", "sync/sync-contract"],
@@ -76,12 +77,14 @@ export const featurePublicModules: Record<FeatureArea, readonly string[]> = {
   records: [
     "cleared-problem",
     "client-id",
+    "hooks/use-arriving-play-records",
     "hooks/use-how-to-play-presence",
     "hooks/use-play-attempt-record",
     "hooks/use-play-history-import",
     "hooks/use-play-records",
     "hooks/use-record-owner-id",
     "hooks/use-save-play-record",
+    "hooks/use-settled-play-end",
     "play-attempt",
     "play-record",
     "play-record-definition",
@@ -92,6 +95,7 @@ export const featurePublicModules: Record<FeatureArea, readonly string[]> = {
     "save-play-record",
     "sync/record-sync",
     "sync/sync-contract",
+    "ui/ArrivingRecordsNotice",
     "ui/PlayRecordsPerformance",
     "ui/format-played-at",
     "ui/play-record-display",
@@ -108,6 +112,7 @@ export const featurePublicModules: Record<FeatureArea, readonly string[]> = {
     "ui/zukan-piece-material",
     "ui/zukan-piece-shape",
     "ui/zukan-play-piece",
+    "ui/zukan-problem-status-appearance",
     "ui/zukan-result-piece-pose",
     "ui/zukan-sheet-handover",
     "ui/zukan-sheet-layout",

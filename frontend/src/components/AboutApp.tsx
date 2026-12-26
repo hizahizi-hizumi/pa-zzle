@@ -14,11 +14,10 @@ export function AboutApp({ recordOwnerId, onOpenLicenses }: AboutAppProps) {
       <div>
         <dt>プレイの記録</dt>
         <dd>
-          ログインしている人の記録として保存され、ほかの端末にも引き継がれます。
+          ログインごとに保存され、同じログインのほかの端末にも引き継がれます。
         </dd>
-        <dd>
-          ブラウザのデータを消すと、途中の盤面と、まだ送れていない記録は消えます。
-        </dd>
+        <dd>途中の盤面は、タブやアプリを閉じると消えます。</dd>
+        <dd>まだ送れていない記録は、ブラウザのデータを消すと消えます。</dd>
       </div>
       <div>
         <dt>プライバシーポリシー</dt>
@@ -45,7 +44,7 @@ export function AboutApp({ recordOwnerId, onOpenLicenses }: AboutAppProps) {
           <button
             type="button"
             onClick={onOpenLicenses}
-            className="rounded-sm underline underline-offset-4 outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring"
+            className="relative touch-target rounded-sm underline underline-offset-4 outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
             第三者の著作権表示
           </button>

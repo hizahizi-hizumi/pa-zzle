@@ -1,9 +1,9 @@
+import { ZukanPieceSwatch } from "@/features/zukan/ui/ZukanPieceSwatch";
 import {
   getZukanProblemStatusColorClassName,
   zukanProblemStatusLabels,
   zukanProblemStatusOrder,
-} from "@/app/game-home/GameHomeScreen/zukan-problem-appearance";
-import { ZukanPieceSwatch } from "@/features/zukan/ui/ZukanPieceSwatch";
+} from "@/features/zukan/ui/zukan-problem-status-appearance";
 import type { ZukanProblemStatus } from "@/features/zukan/zukan-collection";
 
 type ZukanProblemStatusCountsProps = {

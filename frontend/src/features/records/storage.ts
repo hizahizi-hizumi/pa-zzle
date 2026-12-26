@@ -51,6 +51,9 @@ export function appendPlayRecord(
 
   const key = `${PLAY_RECORD_KEY_PREFIX}${record.id}`;
   try {
+    if (!isPlayRecord(record)) {
+      throw new TypeError("The play record would be unreadable");
+    }
     const stored = storage.getItem(key);
     if (stored !== null) {
       return isPlayRecord(parseStoredJson(stored)) ? "duplicate" : "failed";
@@ -65,15 +68,6 @@ export function appendPlayRecord(
     announcePlayRecordSaveFailed(error);
     return "failed";
   }
-}
-
-export function findPlayRecord(
-  recordId: string,
-  storage: PlayRecordStorage | null = getDefaultStorage(),
-): PlayRecord | null {
-  return (
-    readPlayRecords(storage).find((record) => record.id === recordId) ?? null
-  );
 }
 
 export function listPlayRecordIds(storage: PlayRecordStorage): string[] {

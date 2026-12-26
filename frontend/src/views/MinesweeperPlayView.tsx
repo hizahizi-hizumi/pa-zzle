@@ -14,7 +14,7 @@ export function MinesweeperPlayView() {
   if (!difficulty) {
     return (
       <PlayUnavailableNotice
-        title="この問題は現在遊べません"
+        title="この問題は遊べません"
         backTo={minesweeperCatalogEntry.homePath}
       />
     );

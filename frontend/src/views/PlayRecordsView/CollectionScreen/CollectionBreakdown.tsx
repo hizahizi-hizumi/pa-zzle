@@ -1,4 +1,4 @@
-import { ArrowUpRight, ChevronDown } from "lucide-react";
+import { ArrowRight, ChevronDown } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router";
 import type { GameCatalogEntry } from "@/app/game-integration/game-catalog-entry";
@@ -7,17 +7,21 @@ import { getGameResultStyle } from "@/components/game-result-style";
 import { Button } from "@/components/ui/button";
 import type { CollectionGame } from "@/features/collection/collection";
 import { ZukanPieceSwatch } from "@/features/zukan/ui/ZukanPieceSwatch";
-import { gameResultLevelsAscending } from "@/games/result";
+import { getDifficultyLabel } from "@/games/difficulty";
+import { gameResultLevelsDescending } from "@/games/result";
 import { WallLabel } from "@/views/PlayRecordsView/WallLabel";
-
-const levels = [...gameResultLevelsAscending].reverse();
 
 type CollectionBreakdownProps = {
   game: CollectionGame;
   info: GameCatalogEntry;
+  showsCounts: boolean;
 };
 
-export function CollectionBreakdown({ game, info }: CollectionBreakdownProps) {
+export function CollectionBreakdown({
+  game,
+  info,
+  showsCounts,
+}: CollectionBreakdownProps) {
   const [showLevels, setShowLevels] = useState(false);
   const max = Math.max(1, ...game.difficulties.map(({ total }) => total));
 
@@ -32,73 +36,81 @@ export function CollectionBreakdown({ game, info }: CollectionBreakdownProps) {
               size="heading"
               headingLevel="h3"
             />
-            <p className="shrink-0 font-semibold tabular-nums">
-              {game.total}問
-            </p>
+            {showsCounts && (
+              <p className="shrink-0 font-semibold tabular-nums">
+                {game.total}問
+              </p>
+            )}
           </div>
           {info.homePath && (
             <Button asChild size="sm" variant="ghost">
               <Link to={info.homePath}>
-                ゲームへ <ArrowUpRight aria-hidden="true" />
+                問題選択へ <ArrowRight aria-hidden="true" />
               </Link>
             </Button>
           )}
         </div>
-        <div
-          className="mt-4 grid grid-cols-4 gap-2"
-          aria-label={`${info.name}の最高評価別の問題数`}
-        >
-          {levels.map((level) => (
-            <div key={level} className="min-w-0">
-              <div className="flex items-center gap-1.5">
-                <span
-                  className={`size-4 shrink-0 ${getGameResultStyle(level).fillColorClassName}`}
-                >
-                  <ZukanPieceSwatch status={level} />
-                </span>
-                <span className="font-semibold tabular-nums">
-                  {game.counts[level].toLocaleString("ja-JP")}
-                </span>
-              </div>
-              <span className="text-meta text-muted-foreground">{level}</span>
+        {showsCounts && (
+          <>
+            <div
+              className="mt-4 grid grid-cols-4 gap-2"
+              aria-label={`${info.name}の最高評価別の問題数`}
+            >
+              {gameResultLevelsDescending.map((level) => (
+                <div key={level} className="min-w-0">
+                  <div className="flex items-center gap-1.5">
+                    <span
+                      className={`size-4 shrink-0 ${getGameResultStyle(level).fillColorClassName}`}
+                    >
+                      <ZukanPieceSwatch status={level} />
+                    </span>
+                    <span className="font-semibold tabular-nums">
+                      {game.counts[level].toLocaleString("ja-JP")}
+                    </span>
+                  </div>
+                  <span className="text-meta text-muted-foreground">
+                    {level}
+                  </span>
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
-        <div className="mt-1 flex justify-end">
-          <Button
-            type="button"
-            size="sm"
-            variant="ghost"
-            aria-expanded={showLevels}
-            aria-controls="collection-levels"
-            onClick={() => setShowLevels((current) => !current)}
-          >
-            レベル別
-            <ChevronDown
-              aria-hidden="true"
-              className={`transition-transform duration-(--duration-normal) ease-standard motion-reduce:transition-none ${showLevels ? "rotate-180" : ""}`}
-            />
-          </Button>
-        </div>
-        {showLevels && (
+            <div className="mt-1 flex justify-end">
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                aria-expanded={showLevels}
+                aria-controls="collection-levels"
+                onClick={() => setShowLevels((current) => !current)}
+              >
+                レベル別
+                <ChevronDown
+                  aria-hidden="true"
+                  className={`transition-transform duration-(--duration-normal) ease-standard motion-reduce:transition-none ${showLevels ? "rotate-180" : ""}`}
+                />
+              </Button>
+            </div>
+          </>
+        )}
+        {showsCounts && showLevels && (
           <div id="collection-levels" className="mt-4">
             <div className="grid gap-4">
               {game.difficulties.map((difficulty) => (
                 <div
                   key={difficulty.level}
-                  className="grid grid-cols-[2rem_minmax(0,1fr)_2.5rem] items-center gap-3 sm:grid-cols-[3rem_minmax(0,1fr)_3rem]"
+                  className="grid grid-cols-[3rem_minmax(0,1fr)_2.5rem] items-center gap-3 sm:grid-cols-[3rem_minmax(0,1fr)_3rem]"
                 >
                   <span className="text-xs font-medium text-muted-foreground">
-                    Lv{difficulty.level}
+                    {getDifficultyLabel(difficulty.level)}
                   </span>
                   <div className="flex h-2.5 items-center">
                     <div
                       className="flex h-full min-w-0 overflow-hidden rounded-[2px] bg-muted"
                       style={{ width: `${(difficulty.total / max) * 100}%` }}
                       role="img"
-                      aria-label={`レベル${difficulty.level}: ${difficulty.total}問、perfect ${difficulty.counts.perfect}問`}
+                      aria-label={`${getDifficultyLabel(difficulty.level)}: ${difficulty.total}問、perfect ${difficulty.counts.perfect}問`}
                     >
-                      {levels.map((level) => (
+                      {gameResultLevelsDescending.map((level) => (
                         <span
                           key={level}
                           className={`h-full shrink-0 bg-current ${getGameResultStyle(level).fillColorClassName}`}
@@ -110,7 +122,7 @@ export function CollectionBreakdown({ game, info }: CollectionBreakdownProps) {
                     </div>
                   </div>
                   <span className="text-right text-xs font-semibold tabular-nums">
-                    {difficulty.total}
+                    {difficulty.total}問
                   </span>
                 </div>
               ))}

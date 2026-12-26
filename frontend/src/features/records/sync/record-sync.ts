@@ -19,6 +19,7 @@ import {
   setRecordSyncProblem,
   waitForPlayHistory,
 } from "@/features/records/sync/record-sync-status";
+import { createResendablePost } from "@/features/records/sync/resendable-post";
 import {
   hasSendItems,
   listUnsentHistory,
@@ -81,6 +82,8 @@ export function startRecordSync(
   let isRequested = false;
   let timer: number | undefined;
   let publishTimer: number | undefined;
+  const { post, giveUpIfStalled, resetPatience } =
+    createResendablePost(postSync);
 
   function requestSyncAfter(waitMs: number) {
     window.clearTimeout(timer);
@@ -91,6 +94,7 @@ export function startRecordSync(
     lastOutcome = outcome;
     if (outcome !== "unreachable") {
       failureCount = 0;
+      resetPatience();
       setRecordSyncProblem(
         outcome === "login-required" || outcome === "owner-mismatch"
           ? outcome
@@ -110,7 +114,7 @@ export function startRecordSync(
       while (isRequested) {
         isRequested = false;
         window.clearTimeout(timer);
-        settle(await runInOneTab(() => runRecordSync(available, postSync)));
+        settle(await runInOneTab(() => runRecordSync(available, post)));
       }
     } catch {
       settle("unreachable");
@@ -128,6 +132,11 @@ export function startRecordSync(
     if (!isRunning) {
       void run();
     }
+  }
+
+  function syncWithoutStalling() {
+    requestSync();
+    giveUpIfStalled();
   }
 
   /** 返事を見ないので、届いていても印は残る。 */
@@ -185,7 +194,7 @@ export function startRecordSync(
 
   function handleOnline() {
     failureCount = 0;
-    requestSync();
+    syncWithoutStalling();
   }
 
   try {
@@ -201,7 +210,7 @@ export function startRecordSync(
   );
   const unsubscribeVisibility = subscribeDocumentVisibility(() => {
     if (isDocumentVisible()) {
-      requestSync();
+      syncWithoutStalling();
     } else {
       sendBeforeLeaving();
     }

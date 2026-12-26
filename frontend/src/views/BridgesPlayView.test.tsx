@@ -273,7 +273,7 @@ describe("BridgesPlayView", () => {
     beforeEach(() => renderAt("/puzzles/bridges/play/5?problem=invalid"));
 
     test("別の問題にすり替えず、開けないことを知らせてゲームのホームへ戻る導線を出すこと", () => {
-      const message = screen.getByText("この問題は現在遊べません");
+      const message = screen.getByText("この問題は遊べません");
       const backLink = screen.getByRole("link", { name: "問題選択へ戻る" });
 
       expect(message).toBeTruthy();

@@ -15,7 +15,11 @@ import {
   startPlayAttempt,
 } from "@/features/records/play-attempt-storage";
 import type { PlayRecord } from "@/features/records/play-record";
-import { appendPlayRecord } from "@/features/records/storage";
+import { appendPlayRecord, importPlayRecord } from "@/features/records/storage";
+import {
+  announcePlayHistoryImport,
+  publishImportedPlayHistory,
+} from "@/features/records/sync/play-history-import";
 import {
   gameSelectionOrderSetting,
   _private as orderPrivate,
@@ -56,6 +60,23 @@ const abandonment = {
   progress: { elapsedMs: 30_000, mistakeCount: 1 },
 };
 
+const arrival = vi.hoisted(() => ({ isArriving: false }));
+vi.mock(
+  "@/features/records/hooks/use-arriving-play-records",
+  async (importOriginal) => {
+    const original =
+      await importOriginal<
+        typeof import("@/features/records/hooks/use-arriving-play-records")
+      >();
+    return {
+      useArrivingPlayRecords: () => ({
+        ...original.useArrivingPlayRecords(),
+        isArriving: arrival.isArriving,
+      }),
+    };
+  },
+);
+
 type RecordsRouter = ReturnType<typeof createMemoryRouter>;
 
 function renderRecords(
@@ -78,6 +99,7 @@ function renderRecords(
 
 afterEach(() => {
   cleanup();
+  arrival.isArriving = false;
   window.localStorage.clear();
   orderPrivate.resetCache();
 });
@@ -121,6 +143,80 @@ describe("PlayRecordsView", () => {
       });
       expect(screen.getByText("まだ記録がありません")).toBeTruthy();
     });
+    test("実際のパズルを選ぶと近くの内訳とゲームへの導線が変わること", () => {
+      const towers = screen.getByRole("group", { name: "パズルの積み上げ" });
+      fireEvent.click(
+        within(towers).getByRole("button", { name: /ナンプレ .*内訳を見る/ }),
+      );
+
+      const breakdown = screen.getByRole("region", { name: "ナンプレの内訳" });
+      expect(within(breakdown).getByText("ナンプレ")).toBeTruthy();
+      expect(
+        within(breakdown).getByRole("link", { name: /問題選択へ/ }),
+      ).toBeTruthy();
+    });
+  });
+
+  describe("開いたまま月をまたいだ後の場合", () => {
+    const openedAt = new Date(2026, 3, 30, 23, 0);
+    const nextMonth = new Date(2026, 4, 1, 1, 0);
+    const clearedNextMonth = createMinesweeperPlayRecord({
+      difficulty: "1",
+      problemIdentity: minesweeperProblem.identity,
+      startedAt: nextMonth.getTime() - 120_000,
+      completedAt: nextMonth.getTime() - 1_000,
+      result: { elapsedMs: 119_000, mistakeCount: 0, minimumOpenCount: 10 },
+    });
+
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ["Date"] });
+      vi.setSystemTime(openedAt);
+      renderRecords([minesweeperRecord]);
+      vi.setSystemTime(nextMonth);
+    });
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    test("ほかの端末で遊んだ分が届くと、その月の分として積み上げに加えること", async () => {
+      await act(async () => {
+        importPlayRecord(clearedNextMonth, window.localStorage);
+        announcePlayHistoryImport();
+        await publishImportedPlayHistory(window.localStorage);
+      });
+      const monthCell = screen.getByRole("button", {
+        name: /^マインスイーパー 2026年5月/,
+      });
+
+      expect(monthCell).toBeTruthy();
+    });
+
+    test("画面が見えるようになると、その月までを示すこと", () => {
+      fireEvent(document, new Event("visibilitychange"));
+
+      expect(screen.getAllByText("2026年5月").length).toBeGreaterThan(0);
+    });
+  });
+
+  describe("端末に無い記録が届くかもしれない場合", () => {
+    beforeEach(() => {
+      arrival.isArriving = true;
+      renderRecords([]);
+    });
+
+    test("0問と言わずに、読み込んでいることを示すこと", () => {
+      const status = screen.getByRole("status");
+
+      expect(status.textContent).toBe("記録を読み込んでいます");
+      expect(screen.queryByText("問", { exact: true })).toBeNull();
+    });
+  });
+
+  describe("過去のクリア記録がある場合", () => {
+    beforeEach(() => {
+      renderRecords([historical]);
+    });
+
     test("月ごとの評価段階上昇を自己ベスト更新と区別して示すこと", () => {
       const timeline = screen.getByRole("region", {
         name: "時間ごとの積み重ね",
@@ -129,12 +225,13 @@ describe("PlayRecordsView", () => {
         name: "選択中の期間とゲームの記録",
       });
       const monthCell = within(timeline).getByRole("button", {
-        name: /初クリア0問、評価アップ0問/,
+        name: `マインスイーパー ${now.getFullYear()}年${now.getMonth() + 1}月: 初クリア0問、評価アップ0問`,
       });
 
       expect(within(selectedPeriod).getByText("評価アップ")).toBeTruthy();
       expect(monthCell).toBeTruthy();
     });
+
     test("設定の並び替えを積み上げと時間表に即時反映すること", () => {
       const timeline = screen.getByRole("region", {
         name: "時間ごとの積み重ね",
@@ -179,42 +276,25 @@ describe("PlayRecordsView", () => {
       );
       expect(orderedTowers).toHaveLength(gameCatalog.length);
     });
-    test("実際のパズルを選ぶと近くの内訳とゲームへの導線が変わること", () => {
-      const towers = screen.getByRole("group", { name: "パズルの積み上げ" });
-      fireEvent.click(
-        within(towers).getByRole("button", { name: /ナンプレ .*内訳を見る/ }),
-      );
 
-      const breakdown = screen.getByRole("region", { name: "ナンプレの内訳" });
-      expect(within(breakdown).getByText("ナンプレ")).toBeTruthy();
-      expect(
-        within(breakdown).getByRole("link", { name: /ゲームへ/ }),
-      ).toBeTruthy();
-    });
     test("レベル別の集計は必要なときだけ開けること", () => {
       const breakdown = screen.getByRole("region", {
-        name: "ウォーターソートの内訳",
+        name: "マインスイーパーの内訳",
       });
       const toggle = within(breakdown).getByRole("button", {
         name: "レベル別",
       });
       expect(toggle.getAttribute("aria-expanded")).toBe("false");
       expect(
-        within(breakdown).queryByRole("img", { name: /レベル1:/ }),
+        within(breakdown).queryByRole("img", { name: /レベル 1:/ }),
       ).toBeNull();
 
       fireEvent.click(toggle);
 
       expect(toggle.getAttribute("aria-expanded")).toBe("true");
       expect(
-        within(breakdown).getByRole("img", { name: /レベル1:/ }),
+        within(breakdown).getByRole("img", { name: /レベル 1:/ }),
       ).toBeTruthy();
-    });
-  });
-
-  describe("過去のクリア記録がある場合", () => {
-    beforeEach(() => {
-      renderRecords([historical]);
     });
 
     test("履歴のある月へ戻ると積み上げと内訳がその時点の数値に変わること", () => {

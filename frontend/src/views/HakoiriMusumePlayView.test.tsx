@@ -241,7 +241,7 @@ describe("HakoiriMusumePlayView", () => {
         /^\/puzzles\/hakoiri-musume\/result\//,
       );
       expect(resultScreen.getByText("レベル 1")).toBeTruthy();
-      expect(resultScreen.getByLabelText("最短手数と同じ ±0")).toBeTruthy();
+      expect(resultScreen.getByLabelText("最短手数と同じ ±0手")).toBeTruthy();
     });
 
     test("遊んだ問題とプレイの事実と最短手数を記録へ保存すること", async () => {
@@ -298,7 +298,7 @@ describe("HakoiriMusumePlayView", () => {
     });
 
     test("選べない難易度であることを示しゲームのホームへ戻る導線を出すこと", () => {
-      const message = screen.getByText("この問題は現在遊べません");
+      const message = screen.getByText("この問題は遊べません");
       const backLink = screen.getByRole("link", { name: "問題選択へ戻る" });
 
       expect(message).toBeTruthy();

@@ -5,16 +5,14 @@ import {
   getZukanStamp,
   type ZukanChangeStage,
 } from "@/app/game-home/GameHomeScreen/zukan-change-reveal";
-import {
-  describeZukanProblem,
-  getZukanProblemStatusColorClassName,
-} from "@/app/game-home/GameHomeScreen/zukan-problem-appearance";
+import { describeZukanProblem } from "@/app/game-home/GameHomeScreen/zukan-problem-appearance";
 import { getZukanStampTier } from "@/app/game-home/GameHomeScreen/zukan-stamp-effects";
 import {
   getZukanPiecePath,
   ZUKAN_PIECE_VIEW_BOX,
   type ZukanPieceShape,
 } from "@/features/zukan/ui/zukan-piece-shape";
+import { getZukanProblemStatusColorClassName } from "@/features/zukan/ui/zukan-problem-status-appearance";
 import {
   getZukanProblemStatus,
   isSolvedZukanStatus,

@@ -74,10 +74,10 @@ function findFailure(response: Response): SyncFailure | null {
 
 export async function postSync(
   request: SyncRequest,
-  { keepalive = false }: { keepalive?: boolean } = {},
+  options: { keepalive?: boolean; cancelSignal?: AbortSignal } = {},
 ): Promise<SyncReply> {
   try {
-    const response = await postToApi(SYNC_PATH, request, { keepalive });
+    const response = await postToApi(SYNC_PATH, request, options);
     const failure = findFailure(response);
     if (failure) {
       return { kind: failure };

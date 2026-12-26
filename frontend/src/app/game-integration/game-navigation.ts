@@ -80,11 +80,11 @@ export function createGameNavigation(
             level,
             avoidedProblemId,
           );
-        randomProblemUnavailable.show(
-          game.id,
-          game.name,
-          anyProblemId ? () => openProblem(anyProblemId) : undefined,
-        );
+        randomProblemUnavailable.show({
+          gameId: game.id,
+          avoidsCurrentProblem: true,
+          onPlayAny: anyProblemId ? () => openProblem(anyProblemId) : undefined,
+        });
         return;
       }
       openProblem(problemId);

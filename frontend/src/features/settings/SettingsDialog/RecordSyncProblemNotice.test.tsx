@@ -46,14 +46,16 @@ describe("RecordSyncProblemNotice", () => {
       render(<RecordSyncProblemNotice />);
     });
 
-    test("送れないことだけを出すこと", () => {
+    test("送れないことと、アプリのトップへ戻ってくるログアウトの入口を出すこと", () => {
       const notice = screen.getByText(
         "この端末の記録は別のログインのものなので、送れません。",
       );
-      const button = screen.queryByRole("button");
+      const link = screen.getByRole("link", { name: "ログインを替える" });
+      const url = new URL(link.getAttribute("href") ?? "", window.origin);
 
       expect(notice).toBeTruthy();
-      expect(button).toBeNull();
+      expect(url.pathname).toBe("/cdn-cgi/access/logout");
+      expect(url.searchParams.get("returnTo")).toBe(`${window.origin}/`);
     });
   });
 });

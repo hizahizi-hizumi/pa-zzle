@@ -47,7 +47,7 @@ export function GameSelectionGallery({
       <header className="game-selection__header">
         <h1 className="sr-only">パズル選択</h1>
         <div className="game-selection__actions">
-          <SettingsButton />
+          <SettingsButton touchTarget="expanded-left" />
           <Link to={recordsTo} className="game-selection__records">
             記録
           </Link>

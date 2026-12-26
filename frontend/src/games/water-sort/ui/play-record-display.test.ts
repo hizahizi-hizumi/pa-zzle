@@ -44,7 +44,7 @@ describe("waterSortPlayRecordDisplay", () => {
 
     expect(score).toBe("87点");
     expect(timeDelta).toBe("+00:01");
-    expect(moveDelta).toBe("+2");
+    expect(moveDelta).toBe("+2手");
   });
 
   test.each([

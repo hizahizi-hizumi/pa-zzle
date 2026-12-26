@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 
 import { ThirdPartyLicenses } from "@/components/ThirdPartyLicenses";
 
@@ -35,6 +35,31 @@ describe("ThirdPartyLicenses", () => {
         "/licenses.txt",
       ]);
       expect(screen.queryByText(failureMessage)).toBeNull();
+    });
+  });
+
+  describe("配信物ごとの見出しがある場合", () => {
+    beforeEach(() => {
+      fetchLicenses.mockResolvedValue(
+        new Response(
+          "# Licenses\n\n## example - 1.0.0 (MIT)\n\n# Example core license\nCopyright Example",
+          { headers: { "content-type": "text/plain; charset=utf-8" } },
+        ),
+      );
+      render(<ThirdPartyLicenses />);
+    });
+
+    test("配信物の名前だけを見出しとして示し、許諾文は手を加えずに出すこと", async () => {
+      const body = await screen.findByText(/Copyright Example/);
+      const headings = screen.getAllByRole("heading");
+
+      expect(headings.map(({ textContent }) => textContent)).toEqual([
+        "Licenses",
+        "example - 1.0.0 (MIT)",
+      ]);
+      expect(body.textContent).toBe(
+        "# Example core license\nCopyright Example",
+      );
     });
   });
 
@@ -79,12 +104,43 @@ describe("ThirdPartyLicenses", () => {
           headers: { "content-type": "text/html; charset=utf-8" },
         }),
     },
-  ])("$nameなら、読み込めなかったことだけを出すこと", async ({ respond }) => {
+  ])("$name なら、読み込めなかったことを出すこと", async ({ respond }) => {
     fetchLicenses.mockImplementation(respond);
 
-    const { container } = render(<ThirdPartyLicenses />);
-    await screen.findByText(failureMessage);
+    render(<ThirdPartyLicenses />);
+    const message = await screen.findByText(failureMessage);
 
-    expect(container.textContent).toBe(failureMessage);
+    expect(message).toBeTruthy();
+  });
+
+  describe("読み込めなかった後に、読み込めるようになった場合", () => {
+    beforeEach(async () => {
+      fetchLicenses.mockRejectedValue(new TypeError("Failed to fetch"));
+      render(<ThirdPartyLicenses />);
+      await screen.findByText(failureMessage);
+      fetchLicenses.mockImplementation(
+        async () =>
+          new Response("MIT License", {
+            headers: { "content-type": "text/plain; charset=utf-8" },
+          }),
+      );
+    });
+
+    test.each([
+      {
+        name: "通信が戻る",
+        recover: () => window.dispatchEvent(new Event("online")),
+      },
+      {
+        name: "再読み込みを押す",
+        recover: () =>
+          fireEvent.click(screen.getByRole("button", { name: "再読み込み" })),
+      },
+    ])("$name と、本文を出すこと", async ({ recover }) => {
+      recover();
+      const text = await screen.findByText("MIT License");
+
+      expect(text).toBeTruthy();
+    });
   });
 });

@@ -55,12 +55,12 @@ export function GameResultDetails({
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <Button variant="quiet" size="context">
+        <Button variant="quiet" size="context" touchTarget="expanded">
           採点内訳
         </Button>
       </DialogTrigger>
       <DialogContent presentation="score-details">
-        <DialogTitle>スコアの内訳・採点基準</DialogTitle>
+        <DialogTitle>採点内訳</DialogTitle>
         <div className="text-supporting text-muted-foreground">{details}</div>
       </DialogContent>
     </Dialog>

@@ -387,7 +387,7 @@ describe("WaterSortPlay", () => {
     expect(screen.getByText("01:05")).toBeTruthy();
     expect(screen.getByText("手数")).toBeTruthy();
     expect(screen.getByText("12手")).toBeTruthy();
-    expect(screen.getByLabelText("最短手数より多い +2")).toBeTruthy();
+    expect(screen.getByLabelText("最短手数より多い +2手")).toBeTruthy();
     expect(screen.getByLabelText("基準時間より長い +00:01")).toBeTruthy();
     expect(screen.queryByText("手戻り")).toBeNull();
     expect(screen.getByRole("region", { name: "スコア" })).toBeTruthy();

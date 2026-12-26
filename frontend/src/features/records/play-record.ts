@@ -5,6 +5,9 @@ import {
   isRecordObject,
 } from "@/lib/type-guards";
 
+/** 端末ごとの時計のずれとして、今より先の時刻の記録を受け入れる幅。 */
+export const CLOCK_SKEW_ALLOWANCE_MS = 24 * 60 * 60 * 1000;
+
 export type PlayContext = {
   clientId: string | null;
   appRevision: string | null;

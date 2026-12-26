@@ -80,6 +80,8 @@ function TabsTrigger({
         "group-data-[layout=default]/tabs-list:[&_svg:not([class*='size-'])]:size-4 group-data-[layout=stacked]/tabs-list:[&_svg:not([class*='size-'])]:size-4",
         "group-data-[variant=line]/tabs-list:bg-transparent group-data-[variant=line]/tabs-list:data-[state=active]:bg-transparent dark:group-data-[variant=line]/tabs-list:data-[state=active]:border-transparent dark:group-data-[variant=line]/tabs-list:data-[state=active]:bg-transparent",
         "data-[state=active]:bg-background data-[state=active]:text-foreground dark:data-[state=active]:border-input dark:data-[state=active]:bg-input/30 dark:data-[state=active]:text-foreground",
+        // flat は低いので、見た目を変えずに、押せる範囲だけを上下へ 44px まで広げる。
+        "group-data-[variant=flat]/tabs-list:before:absolute group-data-[variant=flat]/tabs-list:before:inset-x-0 group-data-[variant=flat]/tabs-list:before:top-1/2 group-data-[variant=flat]/tabs-list:before:h-11 group-data-[variant=flat]/tabs-list:before:-translate-y-1/2",
         "group-data-[layout=stacked]/tabs-list:h-auto group-data-[layout=stacked]/tabs-list:min-w-0 group-data-[layout=stacked]/tabs-list:flex-col group-data-[layout=stacked]/tabs-list:gap-0 group-data-[layout=stacked]/tabs-list:px-1 group-data-[layout=stacked]/tabs-list:py-1",
         "group-data-[layout=section]/tabs-list:h-auto group-data-[layout=section]/tabs-list:min-w-0 group-data-[layout=section]/tabs-list:px-1 group-data-[layout=section]/tabs-list:py-1 group-data-[layout=section]/tabs-list:text-body",
         // 開いているタブは、額の中のマットの続きにする。
