@@ -6,7 +6,10 @@ import {
   useRef,
 } from "react";
 
-import { playPartStyles } from "@/components/play-part-styles";
+import {
+  playLargeDigitClassNames,
+  playPartStyles,
+} from "@/components/play-part-styles";
 import type { FukumenzanSelection } from "@/games/fukumenzan/play/fukumenzan-play-state";
 import type { FukumenzanProblem } from "@/games/fukumenzan/problem/problem";
 import type { FukumenzanPuzzleState } from "@/games/fukumenzan/puzzle/state";
@@ -18,7 +21,7 @@ import {
   listFukumenzanLetterCells,
 } from "@/games/fukumenzan/ui/board/equation-grid";
 import { FukumenzanCandidateMarks } from "@/games/fukumenzan/ui/board/FukumenzanCandidateMarks";
-import { EquationPaper } from "@/games/fukumenzan/ui/board/FukumenzanEquationBoard/EquationPaper";
+import { EquationBackdrop } from "@/games/fukumenzan/ui/board/FukumenzanEquationBoard/EquationBackdrop";
 import { MiscalculationLines } from "@/games/fukumenzan/ui/board/FukumenzanEquationBoard/MiscalculationLines";
 import {
   type FukumenzanCardDrag,
@@ -54,6 +57,10 @@ export const CLEAR_STEP_MS = 110;
 export const CLEAR_HOP_MS = 360;
 const CLEAR_HOLD_MS = 450;
 const CLEAR_REDUCED_MOTION_HOLD_MS = 700;
+
+/** 濃くした選択の面に沈まないよう、`play-wrong` より暗くする。 */
+export const WRONG_ON_SELECTED_COLOR =
+  "color-mix(in oklab, var(--play-wrong) 75%, black)";
 
 const CENTER_CLASS_NAME = "top-[calc(50%+2*var(--fukumenzan-px))]";
 
@@ -139,6 +146,18 @@ export function FukumenzanEquationBoard({
   );
   const leadingZeroCellKeys = new Set(leadingZeroCells.map(cellKey));
 
+  function getDigitClassName(cell: FukumenzanEquationCell, letter: number) {
+    if (leadingZeroCellKeys.has(cellKey(cell))) {
+      return playPartStyles.onFilledFace;
+    }
+    if (miscalculatedBoardColumns.includes(cell.column)) {
+      return letter === highlightedLetter
+        ? [playPartStyles.wrong, "text-(--fukumenzan-wrong-on-selected)"]
+        : playPartStyles.wrong;
+    }
+    return playPartStyles.own;
+  }
+
   function renderTile(
     letterText: string,
     key: string,
@@ -192,7 +211,7 @@ export function FukumenzanEquationBoard({
                     "text-[length:calc(0.95*var(--fukumenzan-digit-size))]",
                   ],
               playPartStyles.given,
-              "font-medium",
+              playLargeDigitClassNames.given,
             )}
           >
             {letterText}
@@ -211,10 +230,8 @@ export function FukumenzanEquationBoard({
               className={cn(
                 "absolute inset-x-0 flex h-0 items-center justify-center text-[length:var(--fukumenzan-digit-size)]",
                 CENTER_CLASS_NAME,
-                leadingZeroCellKeys.has(cellKey(cell))
-                  ? playPartStyles.onFilledFace
-                  : playPartStyles.own,
-                "font-medium",
+                getDigitClassName(cell, letter),
+                playLargeDigitClassNames.own,
                 drag !== null && drag.fromLetter === letter && "opacity-35",
               )}
             >
@@ -224,7 +241,7 @@ export function FukumenzanEquationBoard({
               aria-hidden="true"
               className={cn(
                 // マスが低い画面でも、残した文字を読める大きさに保つ。
-                "absolute top-[1em] left-[0.846em] flex size-0 items-center justify-center text-[length:max(13*var(--fukumenzan-px),min(0.8125rem,27cqh))]",
+                "absolute top-[calc(50%-0.6*var(--fukumenzan-digit-size))] left-[max(0.7em,calc(50%-0.62*var(--fukumenzan-digit-size)))] flex size-0 items-center justify-center text-[length:max(13*var(--fukumenzan-px),min(0.8125rem,27cqh))]",
                 leadingZeroCellKeys.has(cellKey(cell))
                   ? playPartStyles.onFilledFace
                   : playPartStyles.given,
@@ -269,6 +286,7 @@ export function FukumenzanEquationBoard({
       className="relative grid size-full"
       style={
         {
+          "--fukumenzan-wrong-on-selected": WRONG_ON_SELECTED_COLOR,
           "--fukumenzan-px": `calc(100cqh / ${tileHeight})`,
           "--fukumenzan-digit-size": `calc(${digitSize} * var(--fukumenzan-px))`,
           gridTemplateColumns: `repeat(${columnCount}, minmax(0, 1fr))`,
@@ -276,7 +294,7 @@ export function FukumenzanEquationBoard({
         } as CSSProperties
       }
     >
-      <EquationPaper
+      <EquationBackdrop
         rowCount={rowCount}
         columnCount={columnCount}
         tileHeight={tileHeight}
@@ -294,7 +312,7 @@ export function FukumenzanEquationBoard({
           className={cn(
             "absolute inset-x-0 top-[calc(50%-2*var(--fukumenzan-px))] flex h-0 items-center justify-center text-[length:calc(0.9*var(--fukumenzan-digit-size))]",
             playPartStyles.given,
-            "font-medium",
+            playLargeDigitClassNames.given,
           )}
         >
           +

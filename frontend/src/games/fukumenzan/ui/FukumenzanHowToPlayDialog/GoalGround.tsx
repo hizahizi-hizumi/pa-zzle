@@ -6,7 +6,7 @@ type GoalGroundProps = {
   children: ReactNode;
 };
 
-// 盤面の幅上限は式のマスで守るため、紙自体は狭めない。
+// 盤面の幅上限は式のマスで守るため、背景は狭めない。
 const groundStyle = { width: "100cqw" } satisfies CSSProperties;
 
 export function GoalGround({ children }: GoalGroundProps) {

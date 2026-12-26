@@ -163,7 +163,7 @@ export function FukumenzanPlay({
               onClearAnimationComplete={onClearAnimationComplete}
             />
           </main>
-          <footer className="grid gap-play-groups sm:pt-4.5">
+          <footer className="grid gap-play-groups sm:pt-9">
             <FukumenzanCardRow
               letters={letters}
               puzzleState={puzzleState}
@@ -198,4 +198,4 @@ export function FukumenzanPlay({
 }
 
 /** 札の並びと、待った・メモの段と、その上のすき間を合わせた高さ。 */
-const INPUT_HEIGHT = "11.5rem";
+const INPUT_HEIGHT = "12.5rem";

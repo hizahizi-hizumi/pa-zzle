@@ -61,13 +61,16 @@ export function FukumenzanCardRow({
       letters[puzzleState.placedDigits.indexOf(digit)] ?? null;
     const used = ownerLetter !== null;
     const written = writtenDigits.includes(digit);
-    const picked =
-      written || (selection?.kind === "card" && selection.digit === digit);
-    // 札の入った文字を選んでいる間、その札の場所は押すと札を戻せるので、ほかの札だけを薄くする。
-    const blocked =
-      writingBlocked &&
+    const placedInSelection =
       used &&
-      puzzleState.placedDigits[selection.letter] !== digit;
+      selection?.kind === "letter" &&
+      puzzleState.placedDigits[selection.letter] === digit;
+    const picked =
+      written ||
+      placedInSelection ||
+      (selection?.kind === "card" && selection.digit === digit);
+    // 札の入った文字を選んでいる間、その札の場所は押すと札を戻せるので、ほかの札だけを薄くする。
+    const blocked = writingBlocked && used && !placedInSelection;
     const lifted =
       drag !== null && drag.fromLetter === null && drag.digit === digit;
     const place = used ? "札の場所" : "札";
@@ -112,7 +115,7 @@ export function FukumenzanCardRow({
           )}
           <span
             className={cn(
-              used && [playPartStyles.done, "font-semibold"],
+              used && !picked && [playPartStyles.done, "font-semibold"],
               (lifted || blocked) && "opacity-35",
             )}
           >
