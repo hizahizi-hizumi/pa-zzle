@@ -3,26 +3,18 @@ type Point = { x: number; y: number };
 /** 1マスの辺の長さ。盤面の絵は、この長さを単位にした座標で描く。 */
 export const CELL_LENGTH = 100;
 
-/** 壁・庭・赤い所は互いの縁を共有するので、角の丸みもそろえる。 */
-export const WALL_CORNER_RADIUS = 10;
+/** 壁と囲んだ庭は互いの縁を共有するので、角の丸みもそろえる。 */
+export const WALL_CORNER_RADIUS = 9;
 
-type RegionOutlineOptions = {
-  /** 輪郭を内側へ寄せる長さ。 */
-  inset?: number;
-  radius: number;
-  /** 盤の縁の角を丸めず、斜めに向き合う角の丸みも抑える。縁をそのまま描く輪郭に使う。 */
-  flushToBoard?: boolean;
-};
+/** 斜めに向き合う角を同じだけ丸めると、間の地が太く見えて、斜めの相手どうしがつながって見える。 */
+export const FACING_CORNER_RADIUS = 3;
 
-/** 斜めに向き合う角を丸めると、間の地が太く見えて、斜めの相手どうしがつながって見える。 */
-const FACING_CORNER_RADIUS = 3;
-
-/** マスの集まりの輪郭を、角を丸めた SVG の path にする。離れた集まりと内側の穴は、別の輪にする。 */
+/** マスの集まりの輪郭を、角を丸めた SVG の path にする。盤の縁にある角は丸めない。離れた集まりと内側の穴は、別の輪にする。 */
 export function createRegionOutline(
   width: number,
   height: number,
   includes: (cellIndex: number) => boolean,
-  { inset = 0, radius, flushToBoard = false }: RegionOutlineOptions,
+  radius: number,
 ): string {
   function has(x: number, y: number): boolean {
     return (
@@ -43,9 +35,6 @@ export function createRegionOutline(
   }
 
   function getCornerRadius(point: Point): number {
-    if (!flushToBoard) {
-      return radius;
-    }
     if (isOnBoardEdge(point)) {
       return 0;
     }
@@ -63,9 +52,8 @@ export function createRegionOutline(
       if (incoming.x === outgoing.x && incoming.y === outgoing.y) {
         return [];
       }
-      // 時計回りにたどるので、進む向きの右手が内側になる。
-      const x = point.x * CELL_LENGTH - (incoming.y + outgoing.y) * inset;
-      const y = point.y * CELL_LENGTH + (incoming.x + outgoing.x) * inset;
+      const x = point.x * CELL_LENGTH;
+      const y = point.y * CELL_LENGTH;
       const cornerRadius = getCornerRadius(point);
       return [
         `${x - incoming.x * cornerRadius} ${y - incoming.y * cornerRadius}Q${x} ${y} ${x + outgoing.x * cornerRadius} ${y + outgoing.y * cornerRadius}`,
@@ -75,6 +63,44 @@ export function createRegionOutline(
   }
 
   return traceLoops(width, height, has).map(toRoundedPath).join("");
+}
+
+/** 壁の下に敷く庭の輪郭。角張った輪郭に丸い輪郭も重ね、丸い角の外に盤の色を残さない。 */
+export function createGardenOutline(
+  width: number,
+  height: number,
+  includes: (cellIndex: number) => boolean,
+): string {
+  return [0, WALL_CORNER_RADIUS]
+    .map((radius) => createRegionOutline(width, height, includes, radius))
+    .join("");
+}
+
+/** 角だけで接する2つの集まりの、4つのマスの丸い角の間に残るすき間を、SVG の path にする。 */
+export function createDiagonalGapPath(
+  width: number,
+  height: number,
+  includes: (cellIndex: number) => boolean,
+  radius: number,
+): string {
+  return Array.from({ length: height - 1 }, (_, row) =>
+    Array.from({ length: width - 1 }, (_, column) => {
+      const topLeft = row * width + column;
+      const falling = [topLeft, topLeft + width + 1].map(includes);
+      const rising = [topLeft + 1, topLeft + width].map(includes);
+      const touchesOnlyAtCorner =
+        (falling.every(Boolean) && !rising.some(Boolean)) ||
+        (rising.every(Boolean) && !falling.some(Boolean));
+      if (!touchesOnlyAtCorner) {
+        return "";
+      }
+      const x = (column + 1) * CELL_LENGTH;
+      const y = (row + 1) * CELL_LENGTH;
+      return `M${x - radius} ${y}Q${x} ${y} ${x} ${y - radius}Q${x} ${y} ${x + radius} ${y}Q${x} ${y} ${x} ${y + radius}Q${x} ${y} ${x - radius} ${y}Z`;
+    }),
+  )
+    .flat()
+    .join("");
 }
 
 /** 集まりと外との境の辺を、集まりを右手に見る向きにつないで輪にする。 */

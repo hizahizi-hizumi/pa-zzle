@@ -21,7 +21,7 @@ const ROOF_DELAY_MS = 110;
 const ROOF_DURATION_MS = 170;
 const PAINT_EASING = "cubic-bezier(0.3, 0.2, 0.2, 1)";
 const SPROUT_DURATION_MS = 160;
-const KERB_DURATION_MS = 160;
+const BED_DURATION_MS = 160;
 const MOSS_DURATION_MS = 260;
 const MOSS_STAGGER_MS = 55;
 
@@ -72,8 +72,8 @@ function animateMossGrowing(island: Element | null) {
   if (island === null) {
     return [];
   }
-  const kerbAnimation = island.animate?.([{ opacity: 0 }, { opacity: 1 }], {
-    duration: KERB_DURATION_MS,
+  const bedAnimation = island.animate?.([{ opacity: 0 }, { opacity: 1 }], {
+    duration: BED_DURATION_MS,
     easing: MOTION_EASING.enter,
   });
   const mossAnimations = Array.from(
@@ -93,7 +93,7 @@ function animateMossGrowing(island: Element | null) {
         },
       ),
   );
-  return [kerbAnimation, ...mossAnimations];
+  return [bedAnimation, ...mossAnimations];
 }
 
 /** なぞり始めのマスか、直前に変えたマスから、縦横に数えて近い順。まっすぐ進むなぞりでは、進んだ順になる。 */

@@ -245,7 +245,7 @@ export function NurikabeBoard({
     <div
       ref={gardenRef}
       className={cn(
-        "relative size-full shadow-[0_0_0_1.5px_var(--nurikabe-frame)] [container-type:inline-size]",
+        "relative size-full [container-type:inline-size]",
         nurikabeSceneColorClassName,
       )}
     >
@@ -267,7 +267,7 @@ export function NurikabeBoard({
         style={{
           gridTemplateColumns: `repeat(${width}, minmax(0, 1fr))`,
           gridTemplateRows: `repeat(${height}, minmax(0, 1fr))`,
-          fontSize: `calc(100cqw / ${width} * 0.55)`,
+          fontSize: `calc(100cqw / ${width} * 0.5)`,
         }}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
@@ -283,6 +283,7 @@ export function NurikabeBoard({
             <NurikabeCell
               key={`${row}:${column}`}
               width={width}
+              height={height}
               cellIndex={cellIndex}
               view={view}
               inClosedIsland={closedIslandCells.has(cellIndex)}
@@ -304,7 +305,7 @@ export function NurikabeBoard({
           aria-hidden="true"
           {...{ [TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE]: "" }}
           className="pointer-events-none absolute inset-0"
-          style={getTutorialSpotlightAreaColorStyle("var(--nurikabe-sand)")}
+          style={getTutorialSpotlightAreaColorStyle("var(--play-board)")}
         />
       )}
     </div>

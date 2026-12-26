@@ -1,19 +1,11 @@
-import { CELL_LENGTH } from "@/games/nurikabe/ui/board/NurikabeBoard/region-outline";
-
-/** マスの半分の長さを割り切る長さにし、隣のマスへ続く棟でも継ぎ目の間をそろえる。 */
-const TILE_LENGTH = CELL_LENGTH / 4;
-const SEAM_WIDTH = 4;
-
 const ridgeClassNames = {
   calm: {
-    edge: "stroke-(--nurikabe-ridge-edge)",
+    bed: "stroke-(--nurikabe-wall)",
     top: "stroke-(--nurikabe-ridge)",
-    seam: "stroke-(--nurikabe-ridge-seam)",
   },
   violating: {
-    edge: "stroke-(--nurikabe-shu-wall-rule)",
+    bed: "stroke-(--nurikabe-shu-tile)",
     top: "stroke-(--nurikabe-shu-ridge)",
-    seam: "stroke-(--nurikabe-shu-wall)",
   },
 } as const;
 
@@ -29,22 +21,15 @@ export function Ridge({ path, violating }: RidgeProps) {
     <>
       <path
         d={path}
-        strokeWidth={27}
+        strokeWidth={24}
         strokeLinecap="square"
-        className={classNames.edge}
+        className={classNames.bed}
       />
       <path
         d={path}
-        strokeWidth={18}
+        strokeWidth={17}
         strokeLinecap="square"
         className={classNames.top}
-      />
-      <path
-        d={path}
-        strokeWidth={18}
-        strokeDasharray={`${SEAM_WIDTH} ${TILE_LENGTH - SEAM_WIDTH}`}
-        strokeDashoffset={SEAM_WIDTH / 2 - TILE_LENGTH / 2}
-        className={classNames.seam}
       />
     </>
   );

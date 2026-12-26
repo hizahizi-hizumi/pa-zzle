@@ -17,9 +17,13 @@ export const nurikabeFigureCellClassNames = {
 export const nurikabeFlowFrameCellClassName =
   "[--nurikabe-figure-cell:min(40px,calc((100cqw-124px)/6))] lg:[--nurikabe-figure-cell:44px]";
 
+/** ゴールの盤の周りに見せる地の幅（p-2）。 */
+const GOAL_GROUND_PADDING_PX = 8;
+
 export function getNurikabeGoalCellStyle(columnCount: number): CSSProperties {
+  const groundPadding = GOAL_GROUND_PADDING_PX * 2;
   return {
-    "--nurikabe-figure-cell": `calc(min(100cqw, var(--how-to-play-goal-board-max, 100cqw), 100cqh - ${HOW_TO_PLAY_GOAL_REPLAY_ROW_HEIGHT_PX}px - var(--how-to-play-goal-below, 0px)) / ${columnCount})`,
+    "--nurikabe-figure-cell": `calc(min(100cqw - ${groundPadding}px, var(--how-to-play-goal-board-max, 100cqw), 100cqh - ${HOW_TO_PLAY_GOAL_REPLAY_ROW_HEIGHT_PX + groundPadding}px - var(--how-to-play-goal-below, 0px)) / ${columnCount})`,
   } as CSSProperties;
 }
 

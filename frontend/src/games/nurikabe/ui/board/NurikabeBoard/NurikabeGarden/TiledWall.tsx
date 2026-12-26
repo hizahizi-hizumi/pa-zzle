@@ -26,16 +26,17 @@ export function TiledWall({
   const wallClipId = `${idPrefix}wall`;
   const violationClipId = `${idPrefix}violation`;
 
-  function getOutline(includes: (cellIndex: number) => boolean): string {
-    return createRegionOutline(width, height, includes, {
-      radius: WALL_CORNER_RADIUS,
-      flushToBoard: true,
-    });
-  }
-
-  const wallPath = getOutline(isWall);
-  const violatingPath = getOutline(
+  const wallPath = createRegionOutline(
+    width,
+    height,
+    isWall,
+    WALL_CORNER_RADIUS,
+  );
+  const violatingPath = createRegionOutline(
+    width,
+    height,
     (cellIndex) => isWall(cellIndex) && isViolating(cellIndex),
+    0,
   );
   const { tilePath, ridgePath } = createRoofPaths(width, height, isWall);
 
@@ -48,40 +49,35 @@ export function TiledWall({
         <path d={violatingPath} />
       </clipPath>
       <path d={wallPath} className="fill-(--nurikabe-wall)" />
-      <path d={violatingPath} className="fill-(--nurikabe-shu-wall)" />
       <g clipPath={`url(#${wallClipId})`} fill="none">
         <path
           d={tilePath}
           strokeWidth={5}
           className="stroke-(--nurikabe-tile)"
         />
-        <path
-          d={tilePath}
-          strokeWidth={5}
-          clipPath={`url(#${violationClipId})`}
-          className="stroke-(--nurikabe-shu-tile)"
-        />
         <Ridge path={ridgePath} violating={false} />
         <g clipPath={`url(#${violationClipId})`}>
+          <path d={violatingPath} className="fill-(--nurikabe-shu-wall)" />
+          <path
+            d={tilePath}
+            strokeWidth={5}
+            className="stroke-(--nurikabe-shu-tile)"
+          />
           <Ridge path={ridgePath} violating />
         </g>
         {/* 塀のマスも数えられるよう、升目は棟の上にも通す。 */}
         <path
           d={rulePath}
-          strokeWidth={5}
+          strokeWidth="var(--border-width-play-rule)"
+          vectorEffect="non-scaling-stroke"
           className="stroke-(--nurikabe-wall-rule)"
-        />
-        <path
-          d={rulePath}
-          strokeWidth={5}
-          clipPath={`url(#${violationClipId})`}
-          className="stroke-(--nurikabe-shu-wall-rule)"
         />
       </g>
       <path
         d={wallPath}
         fill="none"
-        strokeWidth={7}
+        strokeWidth="var(--border-width-play-line)"
+        vectorEffect="non-scaling-stroke"
         className="stroke-(--nurikabe-wall-edge)"
       />
     </>

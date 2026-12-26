@@ -13,10 +13,12 @@ import {
 } from "@/games/nurikabe/ui/board/NurikabeBoard/garden-attributes";
 import { ClueStone } from "@/games/nurikabe/ui/board/NurikabeBoard/NurikabeCell/ClueStone";
 import { MossBlooms } from "@/games/nurikabe/ui/board/NurikabeBoard/NurikabeCell/MossBlooms";
+import { Sprout } from "@/games/nurikabe/ui/board/NurikabeBoard/NurikabeCell/Sprout";
 import { cn } from "@/lib/utils";
 
 type NurikabeCellProps = {
   width: number;
+  height: number;
   cellIndex: number;
   view: NurikabeCellView;
   inClosedIsland: boolean;
@@ -42,13 +44,24 @@ function describeCell(
   ].join(" ");
 }
 
-function getSproutColorClassName(violating: boolean, onMoss: boolean): string {
-  if (violating) return "bg-(--nurikabe-shu)";
-  return onMoss ? "bg-(--nurikabe-sprout-on-moss)" : "bg-(--nurikabe-sprout)";
+/** 塗る動きと完成の光の四角が、盤の丸い角からはみ出さないようにする。 */
+function getBoardCornerClassName(
+  row: number,
+  column: number,
+  width: number,
+  height: number,
+): string {
+  return cn(
+    row === 0 && column === 0 && "rounded-tl-lg",
+    row === 0 && column === width - 1 && "rounded-tr-lg",
+    row === height - 1 && column === 0 && "rounded-bl-lg",
+    row === height - 1 && column === width - 1 && "rounded-br-lg",
+  );
 }
 
 export function NurikabeCell({
   width,
+  height,
   cellIndex,
   view,
   inClosedIsland,
@@ -85,7 +98,8 @@ export function NurikabeCell({
           aria-hidden="true"
           data-clear-wave-step={clearWaveStep ?? undefined}
           className={cn(
-            "absolute inset-0",
+            "absolute inset-0 overflow-hidden",
+            getBoardCornerClassName(row, column, width, height),
             solved && "bg-(--nurikabe-wall-lit)",
           )}
         >
@@ -95,7 +109,7 @@ export function NurikabeCell({
           />
           <span
             {...{ [SAND_COVER_ATTRIBUTE]: "" }}
-            className="absolute inset-0 bg-(--nurikabe-sand) opacity-0"
+            className="absolute inset-0 bg-play-board opacity-0"
           />
         </span>
       ) : null}
@@ -117,11 +131,10 @@ export function NurikabeCell({
         <span
           aria-hidden="true"
           {...{ [ISLAND_MARK_ATTRIBUTE]: "" }}
-          className={cn(
-            "relative size-[24%] rounded-full",
-            getSproutColorClassName(violating, inClosedIsland),
-          )}
-        />
+          className="relative size-full"
+        >
+          <Sprout violating={violating} onMoss={inClosedIsland} />
+        </span>
       ) : null}
       <TutorialSpotlight active={spotlit} className="inset-0" />
       {cue === undefined ? null : (
