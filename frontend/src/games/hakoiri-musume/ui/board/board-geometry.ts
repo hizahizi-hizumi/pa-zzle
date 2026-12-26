@@ -12,7 +12,7 @@ const REFERENCE_MAX_CELL_PX = 75.2;
 const REFERENCE_CELLS_HEIGHT_PX = 376;
 const REFERENCE_BOX_WIDTH_PX = 345;
 
-const REFERENCE_RIM_PX = 9;
+const REFERENCE_RIM_PX = 7;
 const REFERENCE_PASSAGE_PX = 15;
 const REFERENCE_PIECE_GAP_PX = 1.5;
 const REFERENCE_PIECE_CORNER_RADIUS_PX = 2;
@@ -138,6 +138,55 @@ export function getExitBand(
     case "left":
       return { x: -outward, y: row - sideways, width: depth, height: length };
   }
+}
+
+/** 出口の両側の縁。箱の縁の内側の面から、延ばした床の先まで。 */
+export function getExitJambs(
+  layout: HakoiriMusumeBoxLayout,
+  goal: HakoiriMusumeGoal,
+): CellRect[] {
+  const { rim, passage } = getBoxDimensions(layout);
+  const { x, y, width, height } = getExitBand(layout, goal, {
+    outward: rim + passage,
+    sideways: rim,
+  });
+  return goal.exitSide === "top" || goal.exitSide === "bottom"
+    ? [
+        { x, y, width: rim, height },
+        { x: x + width - rim, y, width: rim, height },
+      ]
+    : [
+        { x, y, width, height: rim },
+        { x, y: y + height - rim, width, height: rim },
+      ];
+}
+
+/** 箱の縁を、四辺で同じ太さの、出口の所で切れた帯に分ける。 */
+export function getRimSegments(layout: HakoiriMusumeBoxLayout): CellRect[] {
+  const { columns, rows, goals } = layout;
+  const { rim } = getBoxDimensions(layout);
+  return (["top", "bottom", "left", "right"] as const).flatMap((side) => {
+    const horizontal = side === "top" || side === "bottom";
+    const length = horizontal ? columns : rows;
+    const openings = goals
+      .filter((goal) => goal.exitSide === side)
+      .map((goal) => {
+        const band = getExitBand(layout, goal, { outward: rim });
+        return horizontal
+          ? { start: band.x, end: band.x + band.width }
+          : { start: band.y, end: band.y + band.height };
+      })
+      .sort((one, other) => one.start - other.start);
+    const starts = [-rim, ...openings.map((opening) => opening.end)];
+    const ends = [...openings.map((opening) => opening.start), length + rim];
+    const across = side === "bottom" ? rows : side === "right" ? columns : -rim;
+    return starts.map((start, index) => {
+      const span = ends[index]! - start;
+      return horizontal
+        ? { x: start, y: across, width: span, height: rim }
+        : { x: across, y: start, width: rim, height: span };
+    });
+  });
 }
 
 /** % で持つ。 */

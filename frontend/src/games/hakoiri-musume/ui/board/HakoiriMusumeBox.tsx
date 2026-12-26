@@ -2,10 +2,6 @@ import { type CSSProperties, type ReactNode, useId } from "react";
 
 import { PlayRecessFilter } from "@/components/PlayRecessFilter";
 import {
-  PLAY_RECESS_RIM_RATIO,
-  playRecessDepths,
-} from "@/components/play-recess-depths";
-import {
   getHakoiriMusumeCellPosition,
   type HakoiriMusumeLayout,
 } from "@/games/hakoiri-musume/puzzle/board";
@@ -15,33 +11,40 @@ import {
   getBoxDimensions,
   getBoxExtent,
   getExitBand,
+  getExitJambs,
+  getRimSegments,
   toBoxRect,
   toBoxStyle,
 } from "@/games/hakoiri-musume/ui/board/board-geometry";
 import {
-  BOX_WOOD_COLOR,
+  getHakoiriMusumeTargetMark,
+  HAKOIRI_MUSUME_TARGET_MARK_EM,
+  hakoiriMusumeTargetMarkPaths,
+} from "@/games/hakoiri-musume/ui/board/target-mark-paths";
+import {
   hakoiriMusumeToneClassNames,
-  TARGET_PIECE_COLORS,
+  targetPieceColors,
 } from "@/games/hakoiri-musume/ui/hakoiri-musume-tone";
 
 /** 目標の駒が抜け切ったときに出口に差す光が、箱の中へ届く長さ（マス幅に対する割合）。 */
-const EXIT_LIGHT_REACH_CELLS = 0.6;
+const EXIT_LIGHT_REACH_CELLS = 1.6;
+
+/** 娘が2人のとき、出口の床に置く行き先の娘の字の大きさ（px）。 */
+const EXIT_MARK_PX = 17;
 
 /** 出口の床を、箱の床とつなげるために箱の中へ重ねる長さ（px）。 */
 const EXIT_FLOOR_OVERLAP_PX = 1;
 
-/** 出口の床を、両側の縁より外へ出す長さ（px）。 */
-export const EXIT_FLOOR_OVERHANG_PX = 0.5;
-
-/** 壁のマスを、隣の壁との継ぎ目に床の色が残らないよう、周りへ広げる長さ（px）。 */
-const WALL_SPREAD_PX = 0.3;
-
-/** 縁に接する壁を、床の色や床のへこみの外側に出る明るい線が縁との間に残らないよう、縁の上へ広げる長さ（px）。線の端のにじみまで覆う。 */
-const WALL_RIM_SPREAD_PX =
-  playRecessDepths.deep.offset * PLAY_RECESS_RIM_RATIO + 1;
+/** 床の端のにじみが縁や壁との間に残らないよう、床を縁の下へ、壁を隣の壁と縁の上へ広げる長さ（px）。 */
+const SEAM_SPREAD_PX = 0.5;
 
 function toRectPath({ x, y, width, height }: CellRect): string {
   return `M${x} ${y}h${width}v${height}h${-width}z`;
+}
+
+/** `toRectPath` と逆に回り、塗った所を抜く。 */
+function toHolePath({ x, y, width, height }: CellRect): string {
+  return `M${x} ${y}v${height}h${width}v${-height}z`;
 }
 
 type HakoiriMusumeBoxProps = {
@@ -52,7 +55,7 @@ type HakoiriMusumeBoxProps = {
   clearing?: boolean;
 };
 
-/** 出口を抜けた駒が、何も無い所でまっすぐ切れて見えないよう、延ばした床の上で外へ向けて薄れさせるマスク。 */
+/** 出口の先が閉じて見えないよう、延ばした床と光と、そこを抜ける駒を、外へ向けて薄れさせるマスク。 */
 function getExitFadeStyle(layout: HakoiriMusumeLayout): CSSProperties {
   const { width, height } = getBoxExtent(layout);
   const { passage } = getBoxDimensions(layout);
@@ -77,17 +80,32 @@ export function HakoiriMusumeBox({
   const origin = getBoxCellOrigin(layout);
   const { rim, passage, pixel } = getBoxDimensions(layout);
   const exitDepth = rim + passage;
+  const exitFadeStyle = getExitFadeStyle(layout);
+  const seam = SEAM_SPREAD_PX * pixel;
+  const wallRects = walls.map((wall) => {
+    const { row, column } = getHakoiriMusumeCellPosition(layout, wall);
+    return { x: column, y: row, width: 1, height: 1 };
+  });
   const floorPath = [
-    { x: 0, y: 0, width: columns, height: rows },
+    toRectPath({
+      x: -seam,
+      y: -seam,
+      width: columns + seam * 2,
+      height: rows + seam * 2,
+    }),
     ...goals.map((goal) =>
-      getExitBand(layout, goal, {
-        inward: EXIT_FLOOR_OVERLAP_PX * pixel,
-        outward: exitDepth + EXIT_FLOOR_OVERHANG_PX * pixel,
-      }),
+      toRectPath(
+        getExitBand(layout, goal, {
+          inward: EXIT_FLOOR_OVERLAP_PX * pixel,
+          outward: exitDepth * 2,
+          sideways: seam,
+        }),
+      ),
     ),
-  ]
-    .map(toRectPath)
-    .join("");
+    // 壁も、縁と同じように床へ影を落とす。
+    ...wallRects.map(toHolePath),
+  ].join("");
+  const viewBox = `${-origin.x} ${-origin.y} ${extent.width} ${extent.height}`;
   return (
     <div
       data-box=""
@@ -97,81 +115,101 @@ export function HakoiriMusumeBox({
       <svg
         aria-hidden="true"
         focusable="false"
-        viewBox={`${-origin.x} ${-origin.y} ${extent.width} ${extent.height}`}
-        className="absolute inset-0 size-full overflow-visible"
+        viewBox={viewBox}
+        className="absolute inset-0 size-full"
+        style={exitFadeStyle}
       >
         <PlayRecessFilter
           id={floorFilterId}
           depth="deep"
           unitsPerPixel={pixel}
+          rim={false}
         />
-        <rect
-          x={-rim}
-          y={-rim}
-          width={columns + rim * 2}
-          height={rows + rim * 2}
-          fill={BOX_WOOD_COLOR}
-        />
-        {goals.map((goal, target) => (
-          <rect
-            // biome-ignore lint/suspicious/noArrayIndexKey: 行き先の番号は目標の駒の番号で、問題の間は変わらない
-            key={`exit-jambs-${target}`}
-            {...getExitBand(layout, goal, {
-              outward: exitDepth,
-              sideways: rim,
-            })}
-            fill={TARGET_PIECE_COLORS[target]}
-          />
-        ))}
         <path
           d={floorPath}
           filter={`url(#${floorFilterId})`}
-          className="fill-play-recess stroke-play-recess"
-          strokeWidth={3 * pixel}
+          className="fill-play-recess"
         />
-        {walls.map((wall) => {
-          const { row, column } = getHakoiriMusumeCellPosition(layout, wall);
-          const spread = WALL_SPREAD_PX * pixel;
-          const rimSpread = WALL_RIM_SPREAD_PX * pixel;
-          const left = column === 0 ? rimSpread : spread;
-          const right = column === columns - 1 ? rimSpread : spread;
-          const top = row === 0 ? rimSpread : spread;
-          const bottom = row === rows - 1 ? rimSpread : spread;
-          return (
-            <rect
-              key={`wall-${wall}`}
-              data-box-wall=""
-              x={column - left}
-              y={row - top}
-              width={1 + left + right}
-              height={1 + top + bottom}
-              fill={BOX_WOOD_COLOR}
-            />
-          );
-        })}
       </svg>
-      {goals.map((goal, target) => (
-        <div
-          // biome-ignore lint/suspicious/noArrayIndexKey: 行き先の番号は目標の駒の番号で、問題の間は変わらない
-          key={`exit-light-${target}`}
-          data-box-exit-light={target}
-          aria-hidden="true"
-          className={`pointer-events-none absolute opacity-0 ${hakoiriMusumeToneClassNames.exitLight[goal.exitSide]}`}
-          style={toBoxStyle(
-            toBoxRect(
-              layout,
-              getExitBand(layout, goal, {
-                inward: EXIT_LIGHT_REACH_CELLS,
-                outward: exitDepth,
-              }),
-            ),
-          )}
-        />
-      ))}
+      <svg
+        aria-hidden="true"
+        focusable="false"
+        viewBox={viewBox}
+        className="absolute inset-0 size-full"
+      >
+        {getRimSegments(layout).map((segment) => (
+          <rect
+            key={`rim-${segment.x},${segment.y}`}
+            data-box-rim=""
+            {...segment}
+            className="fill-play-wall"
+          />
+        ))}
+        {wallRects.map(({ x, y, width, height }) => (
+          <rect
+            key={`wall-${x},${y}`}
+            data-box-wall=""
+            x={x - seam}
+            y={y - seam}
+            width={width + seam * 2}
+            height={height + seam * 2}
+            className="fill-play-wall"
+          />
+        ))}
+        {goals.flatMap((goal, target) =>
+          getExitJambs(layout, goal).map((jamb) => (
+            <rect
+              key={`exit-jamb-${jamb.x},${jamb.y}`}
+              data-box-exit-jamb={target}
+              {...jamb}
+              fill={targetPieceColors[target]}
+            />
+          )),
+        )}
+        {goals.length > 1 &&
+          goals.map((goal, target) => {
+            const { x, y, width, height } = getExitBand(layout, goal, {
+              outward: exitDepth,
+            });
+            const mark = getHakoiriMusumeTargetMark(target, goals.length);
+            return (
+              <path
+                key={`exit-mark-${mark}`}
+                data-box-exit-mark={mark}
+                d={hakoiriMusumeTargetMarkPaths[mark]}
+                transform={`translate(${x + width / 2} ${y + height / 2}) scale(${(EXIT_MARK_PX * pixel) / HAKOIRI_MUSUME_TARGET_MARK_EM})`}
+                className="fill-play-given"
+              />
+            );
+          })}
+      </svg>
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
+        style={exitFadeStyle}
+      >
+        {goals.map((goal, target) => (
+          <div
+            // biome-ignore lint/suspicious/noArrayIndexKey: 行き先の番号は目標の駒の番号で、問題の間は変わらない
+            key={`exit-light-${target}`}
+            data-box-exit-light={target}
+            className={`absolute opacity-0 ${hakoiriMusumeToneClassNames.exitLight[goal.exitSide]}`}
+            style={toBoxStyle(
+              toBoxRect(
+                layout,
+                getExitBand(layout, goal, {
+                  inward: EXIT_LIGHT_REACH_CELLS,
+                  outward: exitDepth,
+                }),
+              ),
+            )}
+          />
+        ))}
+      </div>
       {/* 出口を抜けた目標の駒が箱の外へはみ出さないよう、駒は箱の外形で切り取る。 */}
       <div
         className="absolute inset-0 overflow-hidden"
-        style={clearing ? getExitFadeStyle(layout) : undefined}
+        style={clearing ? exitFadeStyle : undefined}
       >
         {children}
       </div>
