@@ -1,6 +1,6 @@
 import type { ShikakuRectangle } from "@/games/shikaku/puzzle/board";
 
-const WALL_DURATION_MS = 150;
+const WALL_SIDE_DURATION_MS = 75;
 const FLOOR_DELAY_MS = 70;
 const FLOOR_DURATION_MS = 130;
 const FURNITURE_DELAY_MS = 90;
@@ -24,11 +24,26 @@ function getHidden({ height, width }: ShikakuRectangle) {
 
 const fadeIn: Keyframe[] = [{ opacity: 0 }, { opacity: 1 }];
 
+const drawLine: Keyframe[] = [
+  { strokeDasharray: "0 1" },
+  { strokeDasharray: "1 0" },
+];
+
 const buildingParts = [
+  // なぞったのと同じように、左上の角から2手に分かれて反対の角で出会う。
   {
-    part: "wall",
-    keyframes: [{ strokeDasharray: "0 1" }, { strokeDasharray: "1 0" }],
-    timing: { duration: WALL_DURATION_MS, easing: LINE_EASING },
+    part: "first-wall",
+    keyframes: drawLine,
+    timing: { duration: WALL_SIDE_DURATION_MS },
+  },
+  {
+    part: "second-wall",
+    keyframes: drawLine,
+    timing: {
+      duration: WALL_SIDE_DURATION_MS,
+      delay: WALL_SIDE_DURATION_MS,
+      easing: LINE_EASING,
+    },
   },
   {
     part: "floor",
@@ -36,7 +51,7 @@ const buildingParts = [
     timing: { duration: FLOOR_DURATION_MS, delay: FLOOR_DELAY_MS },
   },
   {
-    part: "plate",
+    part: "clue",
     keyframes: fadeIn,
     timing: { duration: FLOOR_DURATION_MS, delay: FLOOR_DELAY_MS },
   },
@@ -72,13 +87,6 @@ export function animateBuilding(room: Element | null): void {
       element.animate?.(keyframes, { ...timing, fill: "backwards" });
     }
   }
-}
-
-/** 壁を引き終えるまで、継ぎ目の線を見せない。 */
-export function animateWallJoint(element: Element | null): void {
-  element?.animate?.([{ opacity: 0 }, { opacity: 0 }], {
-    duration: WALL_DURATION_MS,
-  });
 }
 
 export function animateHatching(

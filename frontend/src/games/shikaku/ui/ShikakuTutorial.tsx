@@ -47,7 +47,6 @@ import {
 import { listShikakuClearSteps } from "@/games/shikaku/ui/board/clear/clear-steps";
 import { ShikakuClearAnimation } from "@/games/shikaku/ui/board/clear/ShikakuClearAnimation";
 import { SHIKAKU_CANCEL_KEY } from "@/games/shikaku/ui/board/keyboard-input";
-import { isShikakuRoomCell } from "@/games/shikaku/ui/board/room-cell";
 import { ShikakuBoard } from "@/games/shikaku/ui/board/ShikakuBoard";
 import { ShikakuGround } from "@/games/shikaku/ui/ShikakuGround";
 import { ShikakuHowToPlayDialog } from "@/games/shikaku/ui/ShikakuHowToPlayDialog";
@@ -167,7 +166,6 @@ function isInSameDialog(
 
 function renderCues(
   cues: readonly CellCue[],
-  boardState: ShikakuTutorialBoardState,
   recallId: number | null,
 ): Map<number, ReactNode> {
   return new Map(
@@ -187,15 +185,7 @@ function renderCues(
             ? { kind: "pointer", placement: "center", traceTo }
             : { kind: "mark" })}
           recallId={recallId}
-          ground={
-            isShikakuRoomCell(
-              shikakuTutorialBoard,
-              boardState.rectangles,
-              cellIndex,
-            )
-              ? "light"
-              : "dark"
-          }
+          ground="light"
         />
       </span>,
     ]),
@@ -441,7 +431,6 @@ export function ShikakuTutorial({
                 interactionDisabled={phase !== "playing"}
                 cellOverlays={renderCues(
                   scene === null ? listCues() : [],
-                  boardState,
                   notice?.id ?? null,
                 )}
                 outlinedRectangle={outlinedPlacement}

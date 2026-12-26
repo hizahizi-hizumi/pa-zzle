@@ -2,85 +2,67 @@ import {
   floorColors,
   floorPlanColors,
 } from "@/games/shikaku/ui/floor-plan-colors";
+import { shikakuGroundDesign } from "@/games/shikaku/ui/shikaku-ground-design";
+import { createPlayColorMeter } from "@/testing/play-colors";
 
-/** WCAG の相対輝度。`#rrggbb` だけを読む。 */
-function getRelativeLuminance(hex: string): number {
-  const [red = 0, green = 0, blue = 0] = [1, 3, 5].map((start) => {
-    const channel = Number.parseInt(hex.slice(start, start + 2), 16) / 255;
-    return channel <= 0.03928
-      ? channel / 12.92
-      : ((channel + 0.055) / 1.055) ** 2.4;
-  });
-  return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
-}
+const { getContrastRatio, getColorDistance } =
+  createPlayColorMeter(shikakuGroundDesign);
 
-function getContrastRatio(one: string, other: string): number {
-  const luminances = [one, other].map(getRelativeLuminance);
-  return (Math.max(...luminances) + 0.05) / (Math.min(...luminances) + 0.05);
-}
-
-const floorFaces = Object.values(floorColors).map(({ face }) => face);
-const grounds = [
-  floorPlanColors.blueprint,
-  floorPlanColors["violated-face"],
-  ...floorFaces,
-];
+const floors = Object.values(floorColors);
+const wall = "var(--play-own-color)";
+const violatedFace = "var(--play-wrong-face)";
 
 describe("盤面の色", () => {
   const readableCases = [
-    [
-      "方眼の数字",
-      floorPlanColors["blueprint-clue"],
-      floorPlanColors.blueprint,
-      7,
-    ],
-    [
-      "反した四角の数字",
-      floorPlanColors["violated-clue"],
-      floorPlanColors["violated-face"],
-      4.5,
-    ],
-    [
-      "部屋の数字",
-      floorPlanColors["room-clue"],
-      floorPlanColors["clue-plate"],
-      7,
-    ],
+    ["紙の数字と紙", "var(--play-given)", floorPlanColors.paper, 7],
+    ["反した四角の数字と面", "var(--play-wrong)", violatedFace, 4.5],
+    ["囲んだマスの数と札", "var(--play-touch)", wall, 4.5],
+    ["壁と紙", wall, floorPlanColors.paper, 4.5],
+    ["引く前の壁と紙", floorPlanColors["draft-wall"], floorPlanColors.paper, 3],
+    ["引く前の壁と赤い四角", floorPlanColors["draft-wall"], violatedFace, 3],
+    ["マスの区切りと紙", "var(--play-rule)", floorPlanColors.paper, 1.7],
   ] as const;
 
   test.each(readableCases)(
-    "%s を地から読み取れること",
-    (_, clue, ground, minimum) => {
-      const ratio = getContrastRatio(clue, ground);
+    "%s を見分けられること",
+    (_, foreground, ground, minimum) => {
+      const ratio = getContrastRatio(foreground, ground);
 
       expect(ratio).toBeGreaterThanOrEqual(minimum);
     },
   );
 
-  test("まだ引いていない方眼と、どの部屋の床も、輝度比 3 以上で見分けられること", () => {
-    const ratios = floorFaces.map((face) =>
-      getContrastRatio(face, floorPlanColors.blueprint),
-    );
+  const floorCases = [
+    ["部屋の数字", "var(--play-done)", 4],
+    ["壁", wall, 4.5],
+    ["引く前の壁", floorPlanColors["draft-wall"], 3],
+    ["マスの区切り", "var(--play-rule)", 1.7],
+  ] as const;
 
-    expect(Math.min(...ratios)).toBeGreaterThanOrEqual(3);
-  });
+  test.each(floorCases)(
+    "%s を、どの部屋の床の上でも見分けられること",
+    (_, foreground, minimum) => {
+      const ratios = floors.map((floor) => getContrastRatio(foreground, floor));
 
-  test("引く前の枠の2つの線のどちらかが、方眼・部屋・赤い四角のどの上でも輝度比 4.5 以上になること", () => {
-    const ratios = grounds.map((ground) =>
-      Math.max(
-        getContrastRatio(floorPlanColors["draft-line"], ground),
-        getContrastRatio(floorPlanColors["draft-edge"], ground),
-      ),
-    );
-
-    expect(Math.min(...ratios)).toBeGreaterThanOrEqual(4.5);
-  });
+      expect(Math.min(...ratios)).toBeGreaterThanOrEqual(minimum);
+    },
+  );
 });
 
 describe("floorColors", () => {
-  test("部屋の種類ごとに、違う色を持つこと", () => {
-    const faces = new Set(floorFaces);
+  test("どの2種類の部屋の床も、色みで見分けられること", () => {
+    const distances = floors.flatMap((floor, index) =>
+      floors.slice(index + 1).map((other) => getColorDistance(floor, other)),
+    );
 
-    expect(faces.size).toBe(floorFaces.length);
+    expect(Math.min(...distances)).toBeGreaterThanOrEqual(0.02);
+  });
+
+  test("どの部屋の床も、まだ引いていない紙と色みで見分けられること", () => {
+    const distances = floors.map((floor) =>
+      getColorDistance(floor, floorPlanColors.paper),
+    );
+
+    expect(Math.min(...distances)).toBeGreaterThanOrEqual(0.03);
   });
 });

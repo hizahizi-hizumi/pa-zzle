@@ -64,6 +64,7 @@ describe("ShikakuPlay", () => {
         difficulty="1"
         board={board}
         rectangles={[]}
+        history={[]}
         operation={null}
         progress={progress}
         canUndo
