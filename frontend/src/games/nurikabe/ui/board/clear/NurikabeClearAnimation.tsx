@@ -1,5 +1,6 @@
 import { type ReactNode, useLayoutEffect, useRef } from "react";
 
+import { closedGardenColor } from "@/games/nurikabe/ui/board/board-colors";
 import {
   getNurikabeClearWaveStaggerMs,
   NURIKABE_CLEAR_WAVE_DURATION_MS,
@@ -14,24 +15,26 @@ type NurikabeClearAnimationProps = {
 };
 
 const CLEAR_HOLD_MS = 700;
-/** 動きを減らす設定では、光が渡る時間が無い分、花の咲いた庭を長く見せる。 */
+/** 動きを減らす設定では、光が渡る時間が無い分、解き終えた盤面を長く見せる。 */
 const REDUCED_MOTION_CLEAR_HOLD_MS = 1_500;
 
+/** 庭と同じ明るさまで上げると壁が切れて見えるので、壁の濃さが残る光にする。 */
 const seaWaveKeyframes: Keyframe[] = [
   { backgroundColor: "transparent" },
   {
-    backgroundColor: "var(--nurikabe-wall-crest)",
+    backgroundColor:
+      "color-mix(in oklab, var(--play-ground-color) 28%, transparent)",
     offset: NURIKABE_CLEAR_WAVE_PEAK_OFFSET,
   },
-  { backgroundColor: "var(--nurikabe-wall-lit)" },
+  { backgroundColor: "transparent" },
 ];
 
-const bloomKeyframes: Keyframe[] = [
-  { transform: "scale(0)", opacity: 0 },
-  { transform: "scale(1.25)", opacity: 1, offset: 0.6 },
-  { transform: "scale(1)", opacity: 1 },
+const gardenKeyframes: Keyframe[] = [
+  { fill: closedGardenColor },
+  { fill: "var(--play-touch)" },
 ];
 
+/** 最後に塗ったマスから壁をたどって光を渡らせ、光が届いた庭から白く照らす。 */
 export function NurikabeClearAnimation({
   active,
   onComplete,
@@ -39,7 +42,6 @@ export function NurikabeClearAnimation({
 }: NurikabeClearAnimationProps) {
   const containerRef = useRef<HTMLDivElement>(null);
 
-  // 描画の後に始めると、光が届く前の姿に戻すまでの間、完成した姿が一瞬見える。
   useLayoutEffect(() => {
     if (!active) {
       return;
@@ -47,13 +49,10 @@ export function NurikabeClearAnimation({
 
     return playAnimations({
       animate() {
-        const container = containerRef.current;
         const seaElements = Array.from(
-          container?.querySelectorAll<HTMLElement>("[data-clear-wave-step]") ??
-            [],
-        );
-        const bloomElements = Array.from(
-          container?.querySelectorAll<SVGElement>("[data-bloom-step]") ?? [],
+          containerRef.current?.querySelectorAll<HTMLElement>(
+            "[data-clear-wave-step]",
+          ) ?? [],
         );
         const staggerMs = getNurikabeClearWaveStaggerMs(
           Math.max(
@@ -61,37 +60,28 @@ export function NurikabeClearAnimation({
             ...seaElements.map(({ dataset }) => Number(dataset.clearWaveStep)),
           ),
         );
-
-        function animateAtStep(
-          element: Element,
-          keyframes: Keyframe[],
-          step: number,
-        ) {
-          return (
-            element.animate?.(keyframes, {
-              duration: NURIKABE_CLEAR_WAVE_DURATION_MS,
-              delay: step * staggerMs,
-              easing: MOTION_EASING.celebrate,
-              // 盤面は完成した姿で描くので、光が届くまでは解いている間の姿に留める。
-              fill: "backwards",
-            }) ?? []
-          );
-        }
-
+        const gardenElements = Array.from(
+          containerRef.current?.querySelectorAll<SVGElement>(
+            "[data-clear-garden-step]",
+          ) ?? [],
+        );
         return [
-          ...seaElements.flatMap((element) =>
-            animateAtStep(
-              element,
-              seaWaveKeyframes,
-              Number(element.dataset.clearWaveStep),
-            ),
+          ...seaElements.flatMap(
+            (element) =>
+              element.animate?.(seaWaveKeyframes, {
+                duration: NURIKABE_CLEAR_WAVE_DURATION_MS,
+                delay: Number(element.dataset.clearWaveStep) * staggerMs,
+                easing: MOTION_EASING.celebrate,
+              }) ?? [],
           ),
-          ...bloomElements.flatMap((element) =>
-            animateAtStep(
-              element,
-              bloomKeyframes,
-              Number(element.dataset.bloomStep),
-            ),
+          ...gardenElements.flatMap(
+            (element) =>
+              element.animate?.(gardenKeyframes, {
+                duration: NURIKABE_CLEAR_WAVE_DURATION_MS,
+                delay: Number(element.dataset.clearGardenStep) * staggerMs,
+                easing: MOTION_EASING.standard,
+                fill: "backwards",
+              }) ?? [],
           ),
         ];
       },

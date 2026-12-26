@@ -94,7 +94,7 @@ export function GoalPlayback() {
           <div
             role="img"
             aria-label="ゴールの盤面"
-            className="rounded-md bg-play-ground p-2"
+            className="bg-play-ground p-2"
           >
             <NurikabeClearAnimation
               active={celebrating}

@@ -4,11 +4,8 @@ import { getNurikabeCellPosition } from "@/games/nurikabe/puzzle/board";
 import type { NurikabeCellView } from "@/games/nurikabe/session/session";
 import {
   CELL_ATTRIBUTE,
-  CLAY_COVER_ATTRIBUTE,
-  CLOSED_ISLAND_ATTRIBUTE,
   ISLAND_MARK_ATTRIBUTE,
-  MOSS_STEP_ATTRIBUTE,
-  SAND_COVER_ATTRIBUTE,
+  UNPAINTED_COVER_ATTRIBUTE,
 } from "@/games/nurikabe/ui/board/NurikabeBoard/garden-attributes";
 import {
   findPaintHeading,
@@ -16,14 +13,9 @@ import {
 } from "@/games/nurikabe/ui/board/NurikabeBoard/paint-heading";
 import { MOTION_EASING, prefersReducedMotion } from "@/lib/motion";
 
-const CLAY_DURATION_MS = 160;
-const ROOF_DELAY_MS = 110;
-const ROOF_DURATION_MS = 170;
+const PAINT_DURATION_MS = 160;
 const PAINT_EASING = "cubic-bezier(0.3, 0.2, 0.2, 1)";
-const SPROUT_DURATION_MS = 160;
-const BED_DURATION_MS = 160;
-const MOSS_DURATION_MS = 260;
-const MOSS_STAGGER_MS = 55;
+const MARK_DURATION_MS = 160;
 
 /** 塗り終えた側から覆いを切り取る。押した瞬間に手応えが見えるよう、少し塗った所から始める。値は `inset()` の上・右・下・左。 */
 const paintInsets = {
@@ -33,67 +25,24 @@ const paintInsets = {
   up: ["0 0 25% 0", "0 0 100% 0"],
 } as const satisfies Record<PaintHeading, readonly [string, string]>;
 
-/** 砂の上に壁土を伸ばし、その後を追って瓦を載せる。 */
 function animatePainting(cell: Element | null, heading: PaintHeading) {
-  const keyframes = paintInsets[heading].map((inset) => ({
-    opacity: 1,
-    clipPath: `inset(${inset})`,
-  }));
-  return [
-    cell?.querySelector(`[${SAND_COVER_ATTRIBUTE}]`)?.animate?.(keyframes, {
-      duration: CLAY_DURATION_MS,
-      easing: PAINT_EASING,
-    }),
-    cell
-      ?.querySelector(`[${CLAY_COVER_ATTRIBUTE}]`)
-      ?.animate?.(
-        [{ opacity: 1, clipPath: "inset(0 0 0 0)" }, ...keyframes.slice(1)],
-        {
-          delay: ROOF_DELAY_MS,
-          duration: ROOF_DURATION_MS,
-          easing: PAINT_EASING,
-          fill: "backwards",
-        },
-      ),
-  ];
+  return cell?.querySelector(`[${UNPAINTED_COVER_ATTRIBUTE}]`)?.animate?.(
+    paintInsets[heading].map((inset) => ({
+      opacity: 1,
+      clipPath: `inset(${inset})`,
+    })),
+    { duration: PAINT_DURATION_MS, easing: PAINT_EASING },
+  );
 }
 
-function animateSprouting(mark: Element | null) {
+function animateMarking(mark: Element | null) {
   return mark?.animate?.(
     [{ transform: "scale(0.3)" }, { transform: "scale(1)" }],
     {
-      duration: SPROUT_DURATION_MS,
+      duration: MARK_DURATION_MS,
       easing: MOTION_EASING.celebrate,
     },
   );
-}
-
-function animateMossGrowing(island: Element | null) {
-  if (island === null) {
-    return [];
-  }
-  const bedAnimation = island.animate?.([{ opacity: 0 }, { opacity: 1 }], {
-    duration: BED_DURATION_MS,
-    easing: MOTION_EASING.enter,
-  });
-  const mossAnimations = Array.from(
-    island.querySelectorAll(`[${MOSS_STEP_ATTRIBUTE}]`),
-    (moss) =>
-      moss.animate?.(
-        [
-          { transform: "scale(0)", opacity: 0 },
-          { transform: "scale(1)", opacity: 1 },
-        ],
-        {
-          duration: MOSS_DURATION_MS,
-          delay:
-            Number(moss.getAttribute(MOSS_STEP_ATTRIBUTE)) * MOSS_STAGGER_MS,
-          easing: MOTION_EASING.celebrate,
-          fill: "backwards",
-        },
-      ),
-  );
-  return [bedAnimation, ...mossAnimations];
 }
 
 /** なぞり始めのマスか、直前に変えたマスから、縦横に数えて近い順。まっすぐ進むなぞりでは、進んだ順になる。 */
@@ -120,6 +69,7 @@ export function useGardenMotion(
 ): { noteStrokeStart: (cellIndex: number) => void } {
   const previousRef = useRef({ cells, lastChangedCell: 0 });
   const animationsRef = useRef<Animation[]>([]);
+  const paintingRef = useRef<Animation | null>(null);
 
   useLayoutEffect(() => {
     const { cells: before, lastChangedCell } = previousRef.current;
@@ -149,11 +99,17 @@ export function useGardenMotion(
       return;
     }
 
-    const changeAnimations = changedCells.flatMap((cellIndex, index) => {
+    // 前のマスの塗り残しが次のマスとの間に見えないよう、塗っている途中のマスは次へ進んだら塗り終える。
+    paintingRef.current?.cancel();
+    const lastChangeIndex = changedCells.length - 1;
+    const changeAnimations = changedCells.map((cellIndex, index) => {
       const cellSelector = `[${CELL_ATTRIBUTE}="${cellIndex}"]`;
       switch (cells[cellIndex]?.cell) {
-        case "sea":
-          return animatePainting(
+        case "sea": {
+          if (index < lastChangeIndex) {
+            return undefined;
+          }
+          const painting = animatePainting(
             container.querySelector(cellSelector),
             findPaintHeading(
               width,
@@ -161,34 +117,24 @@ export function useGardenMotion(
               cellIndex,
             ),
           );
+          paintingRef.current = painting ?? null;
+          return painting;
+        }
         case "island":
-          return [
-            animateSprouting(
-              container.querySelector(
-                `${cellSelector} [${ISLAND_MARK_ATTRIBUTE}]`,
-              ),
+          return animateMarking(
+            container.querySelector(
+              `${cellSelector} [${ISLAND_MARK_ATTRIBUTE}]`,
             ),
-          ];
+          );
         default:
-          return [];
+          return undefined;
       }
     });
-    const mossAnimations = cells.flatMap((view, cellIndex) =>
-      view.closesIsland && !before[cellIndex]?.closesIsland
-        ? animateMossGrowing(
-            container.querySelector(
-              `[${CLOSED_ISLAND_ATTRIBUTE}="${cellIndex}"]`,
-            ),
-          )
-        : [],
-    );
     animationsRef.current = [
       ...animationsRef.current.filter(
         ({ playState }) => playState === "running",
       ),
-      ...[...changeAnimations, ...mossAnimations].filter(
-        (animation) => animation !== undefined,
-      ),
+      ...changeAnimations.filter((animation) => animation !== undefined),
     ];
   }, [containerRef, width, cells, solved]);
 

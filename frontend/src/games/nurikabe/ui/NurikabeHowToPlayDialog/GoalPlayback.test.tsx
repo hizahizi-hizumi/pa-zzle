@@ -26,7 +26,7 @@ const CLEAR_ANIMATION_HOLD_MS = 1_000;
 const seaCount = goalPaintOrder.length;
 const paintingMs = GOAL_START_HOLD_MS + seaCount * GOAL_PAINT_INTERVAL_MS;
 
-const clearStepSelector = "[data-clear-wave-step], [data-bloom-step]";
+const clearStepSelector = "[data-clear-wave-step]";
 
 const cancel = vi.fn();
 const animate = vi.fn<() => Animation>();
@@ -103,17 +103,19 @@ describe("GoalPlayback", () => {
       });
 
       test("塗った壁のすべてに、本番のクリア演出を流すこと", () => {
-        const animated = countAnimated("[data-clear-wave-step]");
+        const animated = countAnimated(clearStepSelector);
 
         expect(animated).toBe(seaCount);
-        expect(countAnimated("[data-bloom-step]")).toBeGreaterThan(0);
         expect(getReplayButton().disabled).toBe(true);
       });
 
       test("盤面を押すと、演出を止め、塗り終えた姿のまま見せ直すボタンを出すこと", () => {
+        const animatedCount = countAnimated(
+          `${clearStepSelector}, [data-clear-garden-step]`,
+        );
         fireEvent.click(querySkipTarget() as HTMLElement);
 
-        expect(cancel).toHaveBeenCalledTimes(countAnimated(clearStepSelector));
+        expect(cancel).toHaveBeenCalledTimes(animatedCount);
         expect(countPaintedSea()).toBe(seaCount);
         expect(querySkipTarget()).toBeNull();
         expect(getReplayButton().disabled).toBe(false);
