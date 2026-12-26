@@ -174,6 +174,7 @@ export function usePlayableGame<
             onOpenChange={(next) => {
               if (!next) onClose();
             }}
+            initialGameId={game.id}
           />
         );
       },
