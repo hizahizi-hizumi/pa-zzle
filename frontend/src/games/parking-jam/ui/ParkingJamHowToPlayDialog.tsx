@@ -29,7 +29,7 @@ import {
 import {
   carRuleExample,
   type ParkingJamHowToPlayExample,
-  planterRuleExample,
+  pillarRuleExample,
   roadRuleExample,
   straightRuleExample,
   swipeOperationExample,
@@ -177,7 +177,7 @@ export function ParkingJamHowToPlayDialog({
             straightRuleExample,
           )}
           {renderRule("進む先に/出口がないと/出られません。", roadRuleExample)}
-          {renderRule("植え込みがあると/通れません。", planterRuleExample)}
+          {renderRule("柱があると/通れません。", pillarRuleExample)}
           {renderRule(
             "ほかの車があると/通れません。/じゃまな車から/出します。",
             carRuleExample,

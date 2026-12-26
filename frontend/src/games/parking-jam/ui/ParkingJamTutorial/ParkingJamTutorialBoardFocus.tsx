@@ -15,11 +15,11 @@ import type {
 import { parkingJamBoardGeometry } from "@/games/parking-jam/ui/board/parking-jam-board-geometry";
 import {
   getParkingJamBlockingCurbShape,
-  getParkingJamFixedAreaShape,
+  getParkingJamPillarShape,
   getParkingJamVehicleShape,
-  PARKING_JAM_SQUARE_CORNERS,
   type ParkingJamShape,
 } from "@/games/parking-jam/ui/board/parking-jam-shape";
+import { cn } from "@/lib/utils";
 
 export type ParkingJamTutorialFocusTarget =
   | { kind: "vehicle"; vehicleId: ParkingJamVehicleId }
@@ -47,7 +47,7 @@ function getTargetShape(
     case "vehicle":
       return getParkingJamVehicleShape(board, "play", target.vehicleId);
     case "fixed-area":
-      return getParkingJamFixedAreaShape(board, "play", target.cell);
+      return getParkingJamPillarShape(target.cell);
     case "curb":
       return getParkingJamBlockingCurbShape(board, "play", target.move);
   }
@@ -99,14 +99,6 @@ function getPlacementStyle(
   };
 }
 
-/** 覆う間も出口がどこか分かるよう、出口の両端の縁石は覆わない。 */
-function getCoveredShape(board: ParkingJamBoard): ParkingJamShape {
-  return {
-    ...parkingJamBoardGeometry.getLotArea(board, "play"),
-    radii: PARKING_JAM_SQUARE_CORNERS,
-  };
-}
-
 export function ParkingJamTutorialBoardFocus({
   board,
   spotlights,
@@ -130,15 +122,14 @@ export function ParkingJamTutorialBoardFocus({
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 [container-type:inline-size]"
-        // 駐車場は地をそのまま見せていて、覆う範囲の要素の祖先からは色を読めないので、地の色で薄めるよう渡す。
       >
         {spotlights.length > 0 && (
           <span
             {...{ [TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE]: "" }}
-            className="absolute"
-            style={getPlacementStyle(board, getCoveredShape(board))}
+            className="absolute -inset-px"
           />
         )}
+        {/* 車は、縁に重ねる線まで覆いから出す。 */}
         {listSpotlightPlacements(board, spotlights).map(
           ({ key, name, shape }) => (
             <span
@@ -147,7 +138,13 @@ export function ParkingJamTutorialBoardFocus({
               className="absolute"
               style={getPlacementStyle(board, shape)}
             >
-              <TutorialSpotlight active className="inset-0 rounded-[inherit]" />
+              <TutorialSpotlight
+                active
+                className={cn(
+                  "rounded-[inherit]",
+                  name.startsWith("vehicle-") ? "-inset-0.75" : "inset-0",
+                )}
+              />
             </span>
           ),
         )}

@@ -10,11 +10,7 @@ type ParkingJamLotProps = {
   frame: ParkingJamBoardFrame;
 };
 
-const ISLAND_CURB_WIDTH_PX = 6;
-const ISLAND_GREEN_CORNER_RADIUS_PX = 1.5;
-
 export function ParkingJamLot({ board, frame }: ParkingJamLotProps) {
-  const pixelLength = parkingJamBoardGeometry.getPixelLength(board, frame);
   const curbs = [
     ...parkingJamBoardGeometry.getBoundaryCurbs(board, frame),
     ...board.roadOpenings.flatMap((opening) =>
@@ -26,37 +22,24 @@ export function ParkingJamLot({ board, frame }: ParkingJamLotProps) {
     <g className="pointer-events-none">
       <path
         d={parkingJamBoardGeometry.getLotMarksPath(board, frame)}
-        strokeWidth={pixelLength}
         className={parkingJamToneClassNames.lotMark}
       />
       {curbs.map((curb) => (
         <rect
           key={[curb.x, curb.y, curb.width, curb.height].join()}
           {...curb}
-          className={parkingJamToneClassNames.curb}
+          className={parkingJamToneClassNames.obstacle}
         />
       ))}
-      {board.fixedAreas.map((area) => {
-        const island = parkingJamBoardGeometry.getIslandRect(area, pixelLength);
-        const curbWidth = ISLAND_CURB_WIDTH_PX * pixelLength;
-        return (
-          <g key={`${area.row}-${area.column}-${area.width}-${area.height}`}>
-            <rect
-              {...island}
-              rx={parkingJamBoardGeometry.getIslandCornerRadius(pixelLength)}
-              className={parkingJamToneClassNames.curb}
-            />
-            <rect
-              x={island.x + curbWidth}
-              y={island.y + curbWidth}
-              width={island.width - curbWidth * 2}
-              height={island.height - curbWidth * 2}
-              rx={ISLAND_GREEN_CORNER_RADIUS_PX * pixelLength}
-              className={parkingJamToneClassNames.islandGreen}
-            />
-          </g>
-        );
-      })}
+      {board.fixedAreas
+        .flatMap((area) => parkingJamBoardGeometry.listPillarRects(area))
+        .map((pillar) => (
+          <rect
+            key={`pillar-${pillar.x}-${pillar.y}`}
+            {...pillar}
+            className={parkingJamToneClassNames.obstacle}
+          />
+        ))}
     </g>
   );
 }

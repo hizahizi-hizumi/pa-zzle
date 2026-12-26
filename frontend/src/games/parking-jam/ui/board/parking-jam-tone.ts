@@ -1,19 +1,20 @@
 import { playPartStyles } from "@/components/play-part-styles";
-import { cn } from "@/lib/utils";
 
 export const parkingJamToneClassNames = {
-  curb: "fill-white",
-  lotMark: "fill-none stroke-white",
-  islandGreen: "fill-[#6fa36b]",
-  carBody: cn(playPartStyles.touch, "fill-[#f0c04c]"),
-  carWindow: "fill-[#36434c]",
-  truckCab: cn(playPartStyles.touch, "fill-[#2f8a80]"),
-  truckBox: cn(playPartStyles.touch, "fill-[#fbf6ea]"),
+  lotMark: playPartStyles.strongRule,
+  /** 車が通れない、駐車場の縁と柱。 */
+  obstacle: "fill-play-wall",
+  clearedFloor: playPartStyles.touch,
+  carWindow: "fill-play-own",
+  /** 車体に沿う選択の線と見分けられるよう、車体との間に背景を空けて引く。 */
   focusRing:
-    "fill-none stroke-ring stroke-[10px] [stroke-linejoin:round] [vector-effect:non-scaling-stroke]",
-  selectedRing:
-    "fill-none stroke-play-selected stroke-[5px] [stroke-linejoin:round] [vector-effect:non-scaling-stroke]",
-  blockerMark: "pointer-events-none fill-none stroke-play-wrong",
+    "fill-none stroke-ring stroke-[8px] [stroke-linejoin:round] [vector-effect:non-scaling-stroke]",
+  focusRingGap:
+    "fill-play-ground stroke-play-ground stroke-[4px] [stroke-linejoin:round] [vector-effect:non-scaling-stroke]",
+  blockingVehicle:
+    "pointer-events-none fill-none stroke-play-wrong [stroke-linejoin:round]",
+  blockingObstacle: "pointer-events-none fill-play-wrong",
+  directionButton: "fill-play-line",
   directionArrow:
-    "fill-none stroke-play-own stroke-2 [stroke-linecap:round] [stroke-linejoin:round] [vector-effect:non-scaling-stroke]",
+    "fill-none stroke-play-touch stroke-2 [stroke-linecap:round] [stroke-linejoin:round] [vector-effect:non-scaling-stroke]",
 } as const;

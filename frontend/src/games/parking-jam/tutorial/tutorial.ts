@@ -23,11 +23,11 @@ import type {
   TutorialStep,
 } from "@/games/tutorial";
 
-export type ParkingJamTutorialRuleId = "straight" | "road" | "planter" | "car";
+export type ParkingJamTutorialRuleId = "straight" | "road" | "pillar" | "car";
 
 export type ParkingJamTutorialAction = ParkingJamMove;
 
-export type ParkingJamTutorialBlocker = "road" | "planter" | "car";
+export type ParkingJamTutorialBlocker = "road" | "pillar" | "car";
 
 export type ParkingJamTutorialStep = TutorialStep<ParkingJamTutorialRuleId> & {
   vehicleId: ParkingJamVehicleId;
@@ -118,17 +118,17 @@ const steps: readonly ParkingJamTutorialStep[] = [
   },
   {
     message: {
-      headline: "植え込みにはぶつかります\n植え込みのない向きへ出します",
+      headline: "柱にはぶつかります\n柱のない向きへ出します",
       detail: null,
     },
-    introducedRuleId: "planter",
+    introducedRuleId: "pillar",
     vehicleId: "c",
     exitDirection: "left",
     ruledOutMove: { vehicleId: "c", direction: "right" },
   },
   {
     message: {
-      headline: `植え込みだけでなくほかの車にもぶつかります\n${clearTheWayMessage}`,
+      headline: `柱だけでなくほかの車にもぶつかります\n${clearTheWayMessage}`,
       detail: null,
     },
     introducedRuleId: "car",
@@ -156,7 +156,7 @@ function getParkingJamTutorialGoal(): ParkingJamTutorialBoardState {
 
 const contactBlockers = {
   wall: "road",
-  "fixed-area": "planter",
+  "fixed-area": "pillar",
   vehicle: "car",
 } as const satisfies Record<
   ParkingJamExitContact["blocker"]["kind"],
@@ -294,7 +294,7 @@ function describeFix(fix: ParkingJamTutorialFix | null): string | null {
 
 const violationHeadlines = {
   road: "この先に出口はありません",
-  planter: "植え込みにぶつかりました",
+  pillar: "柱にぶつかりました",
   car: "ほかの車にぶつかりました",
 } as const satisfies Record<ParkingJamTutorialBlocker, string>;
 
@@ -433,7 +433,7 @@ export const parkingJamTutorial: Tutorial<
   rules: [
     { id: "straight", label: "車は前か後ろへ出します" },
     { id: "road", label: "出口のある向きへ出します" },
-    { id: "planter", label: "植え込みのない向きへ出します" },
+    { id: "pillar", label: "柱のない向きへ出します" },
     { id: "car", label: "ぶつかる車を先に出します" },
   ],
   steps,

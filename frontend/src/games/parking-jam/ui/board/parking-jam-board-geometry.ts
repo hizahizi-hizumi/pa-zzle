@@ -1,5 +1,6 @@
 import type {
   ParkingJamBoard,
+  ParkingJamCell,
   ParkingJamDirection,
   ParkingJamFixedArea,
   ParkingJamRoadOpening,
@@ -28,7 +29,6 @@ export const PARKING_JAM_FIGURE_PIXEL_LENGTH = PARKING_JAM_CELL / 55;
 
 const CURB_WIDTH_PX = 7;
 const CURB_END_LENGTH_PX = 9;
-const LOT_MARK_ARM_PX = 3.5;
 
 /** `ParkingJamPlay` の `main` の `px-3.75` に合わせる。 */
 const PLAY_SIDE_MARGIN_PX = 15;
@@ -45,11 +45,11 @@ const EXIT_PATH_LENGTH_PX = 24;
 const EXIT_RUN_OUT = 114;
 
 const VEHICLE_BODY_INSET_PX = { along: 3, across: 3 } as const;
-const CAR_CORNER_RADIUS = 13 * PARKING_JAM_CELL_UNIT;
-const TRUCK_CAB_CORNER_RADIUS = 11 * PARKING_JAM_CELL_UNIT;
+const VEHICLE_CORNER_RADIUS = 13 * PARKING_JAM_CELL_UNIT;
 const TRUCK_BOX_CORNER_RADIUS_PX = 2;
-const ISLAND_INSET_PX = 3;
-const ISLAND_CORNER_RADIUS_PX = 3;
+/** 車と見間違えないよう、車体よりひと回り小さくする。 */
+const PILLAR_INSET = 9 * PARKING_JAM_CELL_UNIT;
+const LOT_MARK_ARM_PX = 3.5;
 
 export type ParkingJamRectGeometry = {
   x: number;
@@ -284,38 +284,57 @@ function getLotArea(
   };
 }
 
-/** 区画の角ごとに置く十字を、1つの線にまとめる。 */
+/** 車が入れないマスの1つずつに立つ柱。 */
+function getPillarRect({
+  row,
+  column,
+}: ParkingJamCell): ParkingJamRectGeometry {
+  return {
+    x: column * PARKING_JAM_CELL + PILLAR_INSET,
+    y: row * PARKING_JAM_CELL + PILLAR_INSET,
+    width: PARKING_JAM_CELL - PILLAR_INSET * 2,
+    height: PARKING_JAM_CELL - PILLAR_INSET * 2,
+  };
+}
+
+function listPillarRects(
+  area: ParkingJamFixedArea,
+): readonly ParkingJamRectGeometry[] {
+  return Array.from({ length: area.width * area.height }, (_, index) =>
+    getPillarRect({
+      row: area.row + Math.floor(index / area.width),
+      column: area.column + (index % area.width),
+    }),
+  );
+}
+
+/** 車の列と出口の位置を空いた所でも見比べられるよう、マスの角ごとに置く十字。 */
 function getLotMarksPath(
   board: ParkingJamBoard,
   frame: ParkingJamBoardFrame,
 ): string {
   const arm = LOT_MARK_ARM_PX * getPixelLength(board, frame);
-  const marks: string[] = [];
-  for (let column = 1; column < board.width; column += 1) {
-    for (let row = 1; row < board.height; row += 1) {
-      const x = column * PARKING_JAM_CELL;
-      const y = row * PARKING_JAM_CELL;
-      marks.push(`M${x - arm} ${y}H${x + arm}M${x} ${y - arm}V${y + arm}`);
-    }
-  }
-  return marks.join("");
+  return Array.from({ length: board.height - 1 }, (_, rowIndex) =>
+    Array.from({ length: board.width - 1 }, (_, columnIndex) => {
+      const x = (columnIndex + 1) * PARKING_JAM_CELL;
+      const y = (rowIndex + 1) * PARKING_JAM_CELL;
+      return `M${x - arm} ${y}h${arm * 2}M${x} ${y - arm}v${arm * 2}`;
+    }).join(""),
+  ).join("");
 }
 
-function getIslandRect(
-  area: ParkingJamFixedArea,
+/** 車体の角の丸み。3マスの車は、荷台の側を角ばらせる。横向きの車は左端、縦向きの車は下端を `start` とする。 */
+function getVehicleCornerRadii(
+  { length }: ParkingJamVehicle,
   pixelLength: number,
-): ParkingJamRectGeometry {
-  const inset = ISLAND_INSET_PX * pixelLength;
+): { start: number; end: number } {
   return {
-    x: area.column * PARKING_JAM_CELL + inset,
-    y: area.row * PARKING_JAM_CELL + inset,
-    width: area.width * PARKING_JAM_CELL - inset * 2,
-    height: area.height * PARKING_JAM_CELL - inset * 2,
+    start:
+      length === 3
+        ? TRUCK_BOX_CORNER_RADIUS_PX * pixelLength
+        : VEHICLE_CORNER_RADIUS,
+    end: VEHICLE_CORNER_RADIUS,
   };
-}
-
-function getIslandCornerRadius(pixelLength: number): number {
-  return ISLAND_CORNER_RADIUS_PX * pixelLength;
 }
 
 function getVehicleBody(
@@ -332,19 +351,6 @@ function getVehicleBody(
     width: (horizontal ? vehicle.length : 1) * PARKING_JAM_CELL - insetX * 2,
     height: (horizontal ? 1 : vehicle.length) * PARKING_JAM_CELL - insetY * 2,
   };
-}
-
-/** 横向きの車は左端、縦向きの車は下端を start とする。 */
-function getVehicleCornerRadii(
-  vehicle: ParkingJamVehicle,
-  pixelLength: number,
-): { startRadius: number; endRadius: number } {
-  return vehicle.length === 3
-    ? {
-        startRadius: TRUCK_BOX_CORNER_RADIUS_PX * pixelLength,
-        endRadius: TRUCK_CAB_CORNER_RADIUS,
-      }
-    : { startRadius: CAR_CORNER_RADIUS, endRadius: CAR_CORNER_RADIUS };
 }
 
 function getVehicleExitTranslation(
@@ -434,8 +440,6 @@ function getViewBox(
 export const parkingJamBoardGeometry = {
   findBlockingCurb,
   getBoundaryCurbs,
-  getIslandCornerRadius,
-  getIslandRect,
   getLaneCurb,
   getLotArea,
   getLotMarksPath,
@@ -443,8 +447,10 @@ export const parkingJamBoardGeometry = {
   getPixelLength,
   getExitPath,
   getExitPathsBounds,
+  getPillarRect,
   getVehicleBody,
   getVehicleCornerRadii,
   getVehicleExitTranslation,
   getViewBox,
+  listPillarRects,
 };
