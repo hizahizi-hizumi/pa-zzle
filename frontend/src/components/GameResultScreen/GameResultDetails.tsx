@@ -55,7 +55,7 @@ export function GameResultDetails({
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <Button variant="quiet" size="context">
+        <Button variant="quiet" size="context" touchTarget="expanded">
           採点内訳
         </Button>
       </DialogTrigger>

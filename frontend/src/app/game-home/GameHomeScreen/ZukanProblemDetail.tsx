@@ -247,6 +247,7 @@ export function ZukanProblemDetail({
           <Button
             variant="ghost"
             size="icon"
+            touchTarget="expanded"
             aria-label="閉じる"
             onClick={onClose}
           >

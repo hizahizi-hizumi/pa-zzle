@@ -152,6 +152,7 @@ export function SettingsDialog({
                 type="button"
                 variant="ghost"
                 size="icon"
+                touchTarget="expanded"
                 aria-label={`${panelTitles[parentPanel]}に戻る`}
                 onClick={() => setPanel(parentPanel)}
               >
@@ -164,6 +165,7 @@ export function SettingsDialog({
                 type="button"
                 variant="ghost"
                 size="icon"
+                touchTarget="expanded"
                 aria-label="閉じる"
               >
                 <X />

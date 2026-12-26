@@ -1,14 +1,18 @@
 import { Settings } from "lucide-react";
-import { useState } from "react";
+import { type ComponentProps, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { SettingsDialog } from "@/features/settings/SettingsDialog";
 
 type SettingsButtonProps = {
   initialGameId?: string;
+  touchTarget?: ComponentProps<typeof Button>["touchTarget"];
 };
 
-export function SettingsButton({ initialGameId }: SettingsButtonProps) {
+export function SettingsButton({
+  initialGameId,
+  touchTarget = "expanded",
+}: SettingsButtonProps) {
   const [open, setOpen] = useState(false);
 
   return (
@@ -21,6 +25,7 @@ export function SettingsButton({ initialGameId }: SettingsButtonProps) {
           type="button"
           variant="bare"
           size="icon"
+          touchTarget={touchTarget}
           aria-label="設定"
           title="設定"
         >

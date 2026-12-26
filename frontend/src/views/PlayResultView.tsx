@@ -110,7 +110,7 @@ export function PlayResultView() {
         <h1 className="text-heading">記録が見つかりません</h1>
         <Link
           to="/records"
-          className="mt-6 inline-block text-supporting font-medium underline underline-offset-4"
+          className="relative touch-target mt-6 inline-block text-supporting font-medium underline underline-offset-4"
         >
           記録へ戻る
         </Link>

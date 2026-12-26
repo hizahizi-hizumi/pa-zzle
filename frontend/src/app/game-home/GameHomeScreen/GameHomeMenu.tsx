@@ -48,6 +48,7 @@ export function GameHomeMenu({
           type="button"
           variant="quiet"
           size="sm"
+          touchTarget="expanded"
           aria-label={
             isFiltering
               ? `メニュー、絞り込みの条件${filterConditionCount}つ`
