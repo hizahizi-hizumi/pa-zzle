@@ -442,6 +442,17 @@ describe("HitofudePuzzleTutorial", () => {
       expect(headline).not.toBeNull();
       expect(marked).toEqual([21]);
     });
+
+    test("戻り先の印でないマスを押しても、入れなくなったマスがあることと、戻り先の印を示し続けること", () => {
+      advanceTime(violationMessageDelayMs);
+      fireEvent.click(getCell(4));
+
+      const headline = queryShownText("入れなくなったマスがあります");
+      const marked = getCuedCells("mark");
+
+      expect(headline).not.toBeNull();
+      expect(marked).toEqual([11]);
+    });
   });
 
   describe("通れる隣が少ないマスを伝える手順の場合", () => {

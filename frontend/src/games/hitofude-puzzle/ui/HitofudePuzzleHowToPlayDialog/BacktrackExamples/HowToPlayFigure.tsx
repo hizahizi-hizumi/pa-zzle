@@ -1,18 +1,20 @@
+import { getPlaySceneAttributes } from "@/components/play-scene";
 import type { HitofudePuzzleBoard } from "@/games/hitofude-puzzle/puzzle/board";
 import { isHitofudePuzzleDeadEnd } from "@/games/hitofude-puzzle/puzzle/rules";
 import { HitofudePuzzleFigure } from "@/games/hitofude-puzzle/ui/board/HitofudePuzzleFigure";
-import { hitofudePuzzleGroundClassName } from "@/games/hitofude-puzzle/ui/HitofudePuzzleGround";
 import {
   getHitofudePuzzleFigureCellBoxStyle,
   getHitofudePuzzleFigureSide,
 } from "@/games/hitofude-puzzle/ui/HitofudePuzzleHowToPlayDialog/figure-size";
-import { cn } from "@/lib/utils";
+import { hitofudePuzzleGroundDesign } from "@/games/hitofude-puzzle/ui/hitofude-puzzle-ground-design";
 
 type HowToPlayFigureProps = {
   board: HitofudePuzzleBoard;
   path: readonly number[];
   pressedCell?: number | null;
 };
+
+const sceneAttributes = getPlaySceneAttributes(hitofudePuzzleGroundDesign);
 
 export function HowToPlayFigure({
   board,
@@ -22,9 +24,9 @@ export function HowToPlayFigure({
   const side = getHitofudePuzzleFigureSide(board.size);
   return (
     <span
-      // 穴と縁の欠けを本番と同じ色で見せるため、同じ地を敷く。
-      className={cn("relative block shrink-0", hitofudePuzzleGroundClassName)}
-      style={{ width: side, height: side }}
+      {...sceneAttributes}
+      className="relative block shrink-0"
+      style={{ ...sceneAttributes.style, width: side, height: side }}
     >
       <HitofudePuzzleFigure
         board={board}

@@ -111,6 +111,7 @@ export function HitofudePuzzleBoard({
   const { size } = board;
   const figureRef = useRef<SVGSVGElement>(null);
   const dragRef = useRef<FingerDrag | null>(null);
+  const [fingerCell, setFingerCell] = useState<number | null>(null);
   const pendingTouchPressRef = useRef<PendingTouchPress | null>(null);
   const holes = new Set(board.holes);
   const visited = new Set(path);
@@ -202,6 +203,7 @@ export function HitofudePuzzleBoard({
     }
     event.currentTarget.setPointerCapture?.(event.pointerId);
     dragRef.current = { pointerId: event.pointerId, point, cell };
+    setFingerCell(cell);
     onBeginStroke(cell);
   }
 
@@ -213,6 +215,7 @@ export function HitofudePuzzleBoard({
     const point = toBoardPoint(event);
     const { steps, cell } = listFingerSteps(size, drag.point, point, drag.cell);
     dragRef.current = { ...drag, point, cell };
+    setFingerCell(cell);
     for (const step of steps) {
       if (isCellShown(step.to)) {
         onTraceStroke(step);
@@ -244,6 +247,7 @@ export function HitofudePuzzleBoard({
       return;
     }
     dragRef.current = null;
+    setFingerCell(null);
     onEndStroke();
   }
 
@@ -313,7 +317,10 @@ export function HitofudePuzzleBoard({
         path={path}
         isDeadEnd={isDeadEnd}
         solved={solved}
+        headHeld={fingerCell === head}
         blockedCell={blockedMove?.cell ?? null}
+        outlined={spotlitCells !== null}
+        visibleColumns={visibleColumns}
       />
       <div
         className="relative grid size-full"

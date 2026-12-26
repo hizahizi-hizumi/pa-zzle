@@ -69,9 +69,12 @@ function getGoal(): HTMLElement {
   return screen.getByRole("img", { name: "ゴールの盤面" });
 }
 
-/** ゴールの盤面に描いた道のマスの数。道の線は、隣り合う2マスを結ぶ1本ずつ。 */
 function countPathCells(): number {
-  return getGoal().querySelectorAll("svg > line").length + 1;
+  return Number(
+    getGoal()
+      .querySelector(`[${hitofudePuzzleFigureParts.stroke}]`)
+      ?.getAttribute(hitofudePuzzleFigureParts.stroke),
+  );
 }
 
 function hasPart(part: keyof typeof hitofudePuzzleFigureParts): boolean {
