@@ -116,10 +116,8 @@ const cellShakeKeyframes: Keyframe[] = [
   { transform: "translateX(0)" },
 ];
 
-const violatedSumTagClassName = cn(
-  playPartStyles.wrongFace,
-  "h-[1.5em] min-w-[1.9em] rounded-full px-[0.2em]",
-);
+/** 違反した列と選んだ列の合計は、隣の列の合計とつながって見えないよう、合計ごとに分かれた札に載せる。 */
+const sumTagClassName = "h-[1.5em] min-w-[1.9em] rounded-full px-[0.2em]";
 
 const lineSumClassNames = {
   incomplete: playPartStyles.given,
@@ -172,7 +170,7 @@ function getCellFaceClassName(
   return onSelectedLine ? playPartStyles.relatedFace : null;
 }
 
-/** 合計の面を、帯の外側に広げない。 */
+/** 帯の外側を空け、合計を盤の近くに置く。 */
 function getSumAreaPadding(
   line: MagicSquareLine,
   { sideBand, sumBand }: MagicSquareFigureRatios,
@@ -481,6 +479,7 @@ export function MagicSquareBoard({
           );
           const diagonalFrom = line.kind === "diagonal" ? line.from : null;
           const violated = status === "unmatched" || status === "overreached";
+          const tagged = violated || onSelectedLine;
           const dimmed = spotlighting && !isSpotlit(line);
           const faded =
             status === "matched" &&
@@ -507,17 +506,18 @@ export function MagicSquareBoard({
               </span>
               <span
                 aria-hidden="true"
-                className={cn(
-                  "relative flex size-full items-center justify-center",
-                  onSelectedLine && playPartStyles.relatedFace,
-                )}
+                className="relative flex size-full items-center justify-center"
               >
                 <span
                   data-line-kind={line.kind}
                   className={cn(
                     "flex items-center justify-center leading-none",
+                    tagged && sumTagClassName,
+                    tagged &&
+                      (violated
+                        ? playPartStyles.wrongFace
+                        : playPartStyles.relatedFace),
                     lineSumClassNames[status],
-                    violated && violatedSumTagClassName,
                   )}
                   style={{
                     color: faded ? magicSquareTone.matchedSum : undefined,
@@ -525,7 +525,7 @@ export function MagicSquareBoard({
                     translate:
                       diagonalFrom === null
                         ? undefined
-                        : getDiagonalSumOffset(diagonalFrom, ratios, violated),
+                        : getDiagonalSumOffset(diagonalFrom, ratios, tagged),
                   }}
                 >
                   <span className="[text-box:trim-both_cap_alphabetic]">

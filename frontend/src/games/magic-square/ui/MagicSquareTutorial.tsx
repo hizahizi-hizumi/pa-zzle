@@ -43,7 +43,7 @@ import {
   type MagicSquareValueCue,
 } from "@/games/magic-square/ui/MagicSquareNumberPad";
 import { magicSquareGroundDesign } from "@/games/magic-square/ui/magic-square-ground-design";
-import { splitMagicSquareRejection } from "@/games/magic-square/ui/magic-square-rejection";
+import { findMagicSquareCellRejection } from "@/games/magic-square/ui/magic-square-rejection";
 import { useMagicSquareSoundEffects } from "@/games/magic-square/ui/use-magic-square-sound-effects";
 import type { GameProgress } from "@/games/play";
 import {
@@ -145,7 +145,7 @@ export function MagicSquareTutorial({
       ? findMagicSquareTutorialHint(situation, boardState)
       : null;
   const undecided = playing && undecidedProgress === progress;
-  const rejection = splitMagicSquareRejection(operation);
+  const rejection = findMagicSquareCellRejection(operation);
   const acknowledgementCue =
     playing && acknowledgement?.progress === progress
       ? acknowledgement.cue
@@ -371,7 +371,7 @@ export function MagicSquareTutorial({
                   acknowledgement={
                     showsGoal || scene !== null ? null : acknowledgementCue
                   }
-                  rejection={showsGoal ? null : rejection.cell}
+                  rejection={showsGoal ? null : rejection}
                   fadesMatchedSums={!showsGoal && playing}
                   spotlightLines={
                     showsGoal || scene !== null ? [] : spotlightLines
@@ -396,9 +396,8 @@ export function MagicSquareTutorial({
             puzzleState,
             selectedCellIndex,
           )}
-          interactionDisabled={!solving}
+          canEnterValue={solving && selectedCellIndex !== null}
           cue={scene === null ? valueCue : null}
-          rejection={rejection.value}
           onEnterValue={(value) => perform({ type: "enter", value })}
         />
       </div>

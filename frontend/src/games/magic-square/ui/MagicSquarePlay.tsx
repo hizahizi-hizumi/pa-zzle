@@ -21,7 +21,7 @@ import { MagicSquareBoard } from "@/games/magic-square/ui/board/MagicSquareBoard
 import { MagicSquareGround } from "@/games/magic-square/ui/MagicSquareGround";
 import { MagicSquareNumberPad } from "@/games/magic-square/ui/MagicSquareNumberPad";
 import { magicSquareGroundDesign } from "@/games/magic-square/ui/magic-square-ground-design";
-import { splitMagicSquareRejection } from "@/games/magic-square/ui/magic-square-rejection";
+import { findMagicSquareCellRejection } from "@/games/magic-square/ui/magic-square-rejection";
 import { MagicSquareResultScreen } from "@/games/magic-square/ui/result/MagicSquareResultScreen";
 import { useMagicSquareSoundEffects } from "@/games/magic-square/ui/use-magic-square-sound-effects";
 import type {
@@ -83,7 +83,7 @@ export function MagicSquarePlay({
 }: MagicSquarePlayProps) {
   const playing = progress === "playing";
   const boardUnits = getMagicSquareFrameUnits(board.size);
-  const rejection = splitMagicSquareRejection(operation);
+  const rejection = findMagicSquareCellRejection(operation);
   useMagicSquareSoundEffects(operation, progress);
 
   return (
@@ -138,7 +138,7 @@ export function MagicSquarePlay({
             interactionDisabled={!playing}
             clearing={progress === "clearing"}
             fadesMatchedSums={playing}
-            rejection={rejection.cell}
+            rejection={rejection}
             onSelectCell={onSelectCell}
             onClearAnimationComplete={onClearAnimationComplete}
           />
@@ -146,7 +146,7 @@ export function MagicSquarePlay({
         <footer
           className={cn(
             "max-w-152 shrink-0 self-center lg:landscape:self-auto",
-            // 数が多い盤面では、数のキーが細くならないよう、盤面の左右の余白まで広げる。
+            // 4×4 では、盤面の左右に置く合計の端までの幅に揃える。数が多い盤面では、数のキーが細くならないよう、盤面の左右の余白まで広げる。
             board.size > 4 ? "w-[calc(100%+2rem)]" : "w-full",
             "lg:landscape:w-auto",
           )}
@@ -155,8 +155,7 @@ export function MagicSquarePlay({
             besideBoardOnWideScreen
             size={board.size}
             valueStates={valueStates}
-            interactionDisabled={!playing}
-            rejection={rejection.value}
+            canEnterValue={playing && selectedCellIndex !== null}
             onEnterValue={onEnterValue}
             undoButton={<UndoButton disabled={!canUndo} onUndo={onUndo} />}
             memoToggle={

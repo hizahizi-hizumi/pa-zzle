@@ -535,15 +535,10 @@ describe("MagicSquareTutorial", () => {
         renderTutorial(freePlayProgress);
       });
 
-      test("数を押すと、本番と同じく押した数を揺らすこと", () => {
-        fireEvent.click(getValueButton(1));
+      test("本番と同じく、数を押せなくすること", () => {
+        const disabled = getValueButton(1).hasAttribute("disabled");
 
-        const shaken = animate.mock.contexts.map(
-          (element) =>
-            (element as Element).closest("button") === getValueButton(1),
-        );
-
-        expect(shaken).toEqual([true]);
+        expect(disabled).toBe(true);
       });
     });
 

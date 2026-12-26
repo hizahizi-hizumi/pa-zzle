@@ -210,12 +210,12 @@ describe("列の合計のルールの例を描いた場合", () => {
     expect(resetDisabled).toBe(true);
   });
 
-  test("盤面の下に並んだ数は、盤面ごとに、その盤面にある数をくぼみにすること", () => {
+  test("マスを選ぶまでは、どの盤面の下に並んだ数も押せなくすること", () => {
     const disabled = [getValue(16, 0), getValue(16, 1), getValue(5, 1)].map(
       (button) => button.disabled,
     );
 
-    expect(disabled).toEqual([false, true, false]);
+    expect(disabled).toEqual([true, true, true]);
   });
 
   describe("手がかりのマスを選んだ場合", () => {
@@ -233,27 +233,12 @@ describe("列の合計のルールの例を描いた場合", () => {
       expect(resetDisabled).toBe(false);
     });
 
-    test("ほかの盤面の下に並んだ数を押すと、その盤面のマスを選んでいないので、受け付けずに盤面を変えず、手がかりを残すこと", () => {
-      fireEvent.click(getValue(12, 1));
+    test("選んだマスのある盤面の下に並んだ数だけを、押せるようにすること", () => {
+      const disabled = [getValue(12, 0), getValue(12, 1)].map(
+        (button) => button.disabled,
+      );
 
-      const rowSums = [readRowSum(0), readRowSum(1)];
-      const sounds = readPlayedSounds();
-      const hinted = findHinted();
-
-      expect(rowSums).toEqual([
-        "1行目の合計 34 そろった",
-        "1行目の合計 34 空きがあるのに合計に届いた",
-      ]);
-      expect(sounds).toEqual([expect.stringContaining("rejected")]);
-      expect(hinted).toEqual([getValue(12, 0)]);
-    });
-
-    test("ほかの盤面の下に並んだ数を押すと、本番でマスを選ばずに押したときと同じく、押した盤面の下の数の札だけを揺らすこと", () => {
-      fireEvent.click(getValue(12, 1));
-
-      const shaken = readShaken();
-
-      expect(shaken).toEqual([getValue(12, 1)]);
+      expect(disabled).toEqual([false, true]);
     });
 
     test("手がかりの数を押すと、置き換えた数で行の合計を出し直し、埋まって合計が合わないとしてそろわないにし、手がかりを消すこと", () => {

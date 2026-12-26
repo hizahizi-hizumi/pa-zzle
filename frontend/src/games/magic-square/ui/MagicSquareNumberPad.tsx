@@ -1,10 +1,9 @@
-import { type ReactNode, useLayoutEffect, useRef } from "react";
+import type { ReactNode } from "react";
 
 import { PlayKey } from "@/components/PlayKey";
 import { PlayKeyPad } from "@/components/PlayKeyPad";
 import { TutorialCue } from "@/components/TutorialCue";
 import type { MagicSquareValueState } from "@/games/magic-square/puzzle/rules";
-import { playRejectionShake } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 export type MagicSquareValueCue = {
@@ -12,17 +11,13 @@ export type MagicSquareValueCue = {
   recallId: number | null;
 };
 
-export type MagicSquareValueRejection = {
-  id: number;
-  value: number;
-};
-
 type MagicSquareNumberPadProps = {
   size: number;
 
   valueStates: readonly MagicSquareValueState[];
 
-  interactionDisabled: boolean;
+  /** 数を入れるマスを選んでいるか。選ぶまでは、どの数も押せない。 */
+  canEnterValue: boolean;
   onEnterValue: (value: number) => void;
 
   undoButton?: ReactNode;
@@ -30,20 +25,10 @@ type MagicSquareNumberPadProps = {
   besideBoardOnWideScreen?: boolean;
   memoToggle?: ReactNode;
 
-  rejection?: MagicSquareValueRejection | null;
-
   cue?: MagicSquareValueCue | null;
 
   renderValueOverlay?: (value: number) => ReactNode;
 };
-
-const valueShakeKeyframes: Keyframe[] = [
-  { transform: "translateX(0)" },
-  { transform: "translateX(-0.25em)" },
-  { transform: "translateX(0.25em)" },
-  { transform: "translateX(-0.12em)" },
-  { transform: "translateX(0)" },
-];
 
 type MagicSquarePadLayout = {
   columnCount: number;
@@ -59,7 +44,7 @@ const wideScreenKeyClassName =
 
 const smallPadLayout: MagicSquarePadLayout = {
   columnCount: 8,
-  frameClassName: "gap-play-groups sm:pt-3",
+  frameClassName: "gap-play-groups pt-3",
   memoToggleClassName: "w-1/4",
   keyClassName: "h-11.5 text-[1.1875rem]",
   beside: {
@@ -73,9 +58,9 @@ const padLayoutBySize: Readonly<Record<number, MagicSquarePadLayout>> = {
   4: smallPadLayout,
   5: {
     columnCount: 9,
-    frameClassName: "gap-play-groups sm:pt-2",
+    frameClassName: "gap-play-groups pt-2",
     memoToggleClassName: "w-2/9",
-    keyClassName: "h-12 text-[1.0625rem] [@media(max-height:600px)]:h-11",
+    keyClassName: "h-11 text-[1.0625rem]",
     beside: {
       frameClassName: "lg:landscape:w-80 lg:landscape:[&>fieldset]:grid-cols-5",
       memoToggleClassName: "lg:landscape:w-2/5",
@@ -83,7 +68,7 @@ const padLayoutBySize: Readonly<Record<number, MagicSquarePadLayout>> = {
   },
   6: {
     columnCount: 9,
-    frameClassName: "gap-play-groups sm:pt-2",
+    frameClassName: "gap-play-groups pt-2",
     memoToggleClassName: "w-2/9",
     keyClassName: "h-11 text-[1.0625rem] [@media(max-height:600px)]:h-9",
     beside: {
@@ -105,18 +90,14 @@ const keyStateByValueState = {
 export function MagicSquareNumberPad({
   size,
   valueStates,
-  interactionDisabled,
+  canEnterValue,
   onEnterValue,
   undoButton = null,
   besideBoardOnWideScreen = false,
   memoToggle = null,
-  rejection = null,
   cue = null,
   renderValueOverlay,
 }: MagicSquareNumberPadProps) {
-  const keyFigureRefs = useRef(new Map<number, HTMLSpanElement>());
-  // 復元された過去の操作の知らせでは揺らさない。
-  const shownRejectionIdRef = useRef(rejection?.id ?? null);
   const {
     columnCount,
     frameClassName,
@@ -124,18 +105,6 @@ export function MagicSquareNumberPad({
     keyClassName,
     beside,
   } = padLayoutBySize[size] ?? smallPadLayout;
-
-  useLayoutEffect(() => {
-    if (!rejection || shownRejectionIdRef.current === rejection.id) {
-      return;
-    }
-    shownRejectionIdRef.current = rejection.id;
-    playRejectionShake(
-      keyFigureRefs.current.get(rejection.value),
-      valueShakeKeyframes,
-      { durationMs: 220, easing: "ease-out" },
-    );
-  }, [rejection]);
 
   return (
     <div
@@ -153,16 +122,12 @@ export function MagicSquareNumberPad({
               key={value}
               characterSize="small"
               state={keyStateByValueState[state]}
-              disabled={state === "used"}
+              disabled={!canEnterValue || state === "used"}
               className={cn(
                 keyClassName,
                 besideBoardOnWideScreen && wideScreenKeyClassName,
               )}
-              onClick={() => {
-                if (!interactionDisabled) {
-                  onEnterValue(value);
-                }
-              }}
+              onClick={() => onEnterValue(value)}
               overlay={
                 <>
                   {cue?.value === value && (
@@ -177,21 +142,7 @@ export function MagicSquareNumberPad({
                 </>
               }
             >
-              <span
-                // キーは1枚の板につながっているので、キーごと揺らさず、数だけを揺らす。
-                ref={(element) => {
-                  if (!element) {
-                    return;
-                  }
-                  keyFigureRefs.current.set(value, element);
-                  return () => {
-                    keyFigureRefs.current.delete(value);
-                  };
-                }}
-                className="inline-block"
-              >
-                {value}
-              </span>
+              {value}
             </PlayKey>
           );
         })}
