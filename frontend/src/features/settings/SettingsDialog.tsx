@@ -179,7 +179,9 @@ export function SettingsDialog({
           key={panel}
           // 読み込みの前後でダイアログの大きさが変わらないよう、著作権表示は初めから上限の高さで開く。
           className={cn(
-            "min-h-0 overflow-y-auto",
+            "min-h-0",
+            // 並び順は、一覧だけを送らせて下の操作を見せ続ける。
+            panel === "order" ? "flex flex-col" : "overflow-y-auto",
             panel === "licenses" && "h-dvh",
           )}
         >
