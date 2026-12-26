@@ -56,7 +56,7 @@ export type TentsTutorialStep = TutorialStep<TentsTutorialRuleId> & {
 
 export type TentsTutorialBoardState = {
   placements: TentsPlacements;
-  /** 最後に変えたマス。続けて生やした草では `null`。 */
+  /** 最後に変えたマス。続けて付けた張らない印では `null`。 */
   lastCellIndex: number | null;
 };
 
@@ -483,8 +483,8 @@ function describeFix(
 ): string {
   const target = describePressTarget(state, fixCellIndex);
   return state.placements[fixCellIndex] === "grass"
-    ? `${target}押すと\n草が空き地に戻ります`
-    : `${target}押すとテントが外れて\n張らないマスの目印の草に変わります`;
+    ? `${target}押すと\n張らない印が消えて空き地に戻ります`
+    : `${target}押すとテントが外れて\n張らない印に変わります`;
 }
 
 function describeViolation(
@@ -508,7 +508,7 @@ function describeMistakenTent(cellIndex: number): string {
     : "このテントは外して\n別のマスに張ります";
 }
 
-/** 手を離した後の「ヒント」。答えと違うテントや草があれば、それを先に直す。 */
+/** 手を離した後の「ヒント」。答えと違うテントや張らない印があれば、それを先に直す。 */
 export function findTentsTutorialHint(
   state: TentsTutorialBoardState,
 ): TentsTutorialHint | null {
@@ -542,7 +542,7 @@ export function findTentsTutorialHint(
     return {
       cellIndex,
       message: {
-        headline: "このマスには草を生やさず\nテントを張ります",
+        headline: "このマスには張らない印を付けず\nテントを張ります",
         detail: `${describePressTarget(state, cellIndex)}押すと空き地に戻り\n続けて押すとテントを張れます`,
       },
       focus: null,

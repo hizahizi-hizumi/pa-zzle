@@ -1,39 +1,43 @@
-/** `lit` は、夜に中の灯りで光るテント。 */
-export type TentTone = "normal" | "violated" | "lit";
-
-const toneClassNames = {
-  normal: { cloth: "fill-(--camp-tent)", door: "fill-(--camp-tent-door)" },
-  violated: {
-    cloth: "fill-play-wrong",
-    door: "fill-(--camp-violated-shade)",
-  },
-  lit: { cloth: "fill-(--camp-lit-tent)", door: "fill-(--camp-lamp)" },
-} as const satisfies Record<TentTone, { cloth: string; door: string }>;
+export type TentTone = "normal" | "violated";
 
 type TentShapeProps = {
   tone: TentTone;
 };
 
-const originStyle = { transformOrigin: "0px 16.5px" };
+const CLOTH_PATH = "M0-13.5L18 16.5H-18z";
+const DOOR_PATH = "M0 1L-6.8 16.5H6.8z";
 
-/** マスの中心を原点に、一辺 `CAMP_ICON_CELL_SPAN` のマスに描くテント。`data-tent-part` は、張る動きが部分ごとに動かす目印。 */
+/** マスの中心を原点に、一辺 `CAMP_ICON_CELL_SPAN` のマスに描くテント。 */
 export function TentShape({ tone }: TentShapeProps) {
-  const { cloth, door } = toneClassNames[tone];
   return (
-    <>
+    <g data-tent-cloth="" style={{ transformOrigin: "0px 16.5px" }}>
       <path
-        data-tent-part="poles"
-        style={originStyle}
-        d="M-3.2-18.5L0-13L3.2-18.5"
-        className="fill-none stroke-play-line"
-        strokeWidth="2"
+        d="M-3.6-18.4L0-12.2L3.6-18.4"
+        strokeWidth={2.4}
         strokeLinecap="round"
-        strokeLinejoin="round"
+        className={
+          tone === "normal"
+            ? "fill-none stroke-play-own"
+            : "fill-none stroke-play-touch"
+        }
       />
-      <g data-tent-part="cloth" style={originStyle}>
-        <path d="M0-14Q6 2.5 16.5 16.5H-16.5Q-6 2.5 0-14z" className={cloth} />
-        <path d="M0-4Q2 8 7 16H-7Q-2 8 0-4z" className={door} />
-      </g>
-    </>
+      {tone === "normal" ? (
+        <>
+          <path
+            d={CLOTH_PATH}
+            strokeWidth={2.2}
+            strokeLinejoin="round"
+            className="fill-play-touch stroke-play-own"
+          />
+          <path d={DOOR_PATH} className="fill-play-own" />
+        </>
+      ) : (
+        <path
+          d={`${CLOTH_PATH}${DOOR_PATH}`}
+          fillRule="evenodd"
+          className="fill-play-touch"
+        />
+      )}
+    </g>
   );
 }

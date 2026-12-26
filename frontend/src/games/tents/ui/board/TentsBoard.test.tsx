@@ -22,7 +22,7 @@ const { board: puzzleBoard, solution } = parseTentsSolvedLayout([
   "...",
   "AT.",
 ]);
-/** 0行目に2つ張って数を超え、右のテントの隣には木が無い。左下は草。 */
+/** 0行目に2つ張って数を超え、右のテントの隣には木が無い。左下は張らない印。 */
 const placedView = createTentsBoardView(puzzleBoard, [
   null,
   "tent",
@@ -137,7 +137,7 @@ describe("TentsBoard", () => {
 
     const clearedCases = [
       ["テントを外したときは、たたんで見せる", "tent", "grass", 1],
-      ["草を消したときは、何もたたまない", "grass", null, 0],
+      ["張らない印を消したときは、何もたたまない", "grass", null, 0],
     ] as const;
 
     test.each(clearedCases)("%s こと", (_, before, after, foldedCount) => {
@@ -183,7 +183,7 @@ describe("TentsBoard", () => {
     expect(locked).toEqual([true, true, false]);
   });
 
-  test("なぞれない盤面では、なぞっても離しても打ち切られても、草も押したことも知らせないこと", () => {
+  test("なぞれない盤面では、なぞっても離しても打ち切られても、張らない印も押したことも知らせないこと", () => {
     renderBoard({ sweepable: false });
     vi.spyOn(getBoard(), "getBoundingClientRect").mockReturnValue(
       new DOMRect(0, 0, 375, 375),
@@ -310,10 +310,10 @@ describe("TentsBoard", () => {
       expect(overlaid).toEqual([4]);
     });
 
-    test("木とテントの組のロープを見せないこと", () => {
-      const ropes = getBoard().querySelectorAll('[data-clear-part="rope"]');
+    test("木とテントの組を動かす目印を付けないこと", () => {
+      const pairedCells = getBoard().querySelectorAll("[data-clear-delay]");
 
-      expect(ropes).toHaveLength(0);
+      expect(pairedCells).toHaveLength(0);
     });
   });
 
@@ -477,10 +477,21 @@ describe("TentsBoard", () => {
       expect(exact).toEqual(Array(6).fill(true));
     });
 
-    test("木とテントの組ごとに1本のロープを見せること", () => {
-      const ropes = getBoard().querySelectorAll('[data-clear-part="rope"]');
+    test("木とテントの組ごとに、一緒に動かす目印を付けること", () => {
+      const delays = within(getBoard())
+        .getAllByRole("button")
+        .map((cell) =>
+          cell
+            .querySelector("[data-clear-delay]")
+            ?.getAttribute("data-clear-delay"),
+        );
 
-      expect(ropes).toHaveLength(2);
+      const [firstTree, firstTent] = delays;
+      const [secondTent, secondTree] = delays.slice(6);
+      expect(firstTree).toBe(firstTent);
+      expect(secondTent).toBe(secondTree);
+      expect(firstTent).not.toBe(secondTent);
+      expect(delays.filter((delay) => delay !== undefined)).toHaveLength(4);
     });
   });
 });

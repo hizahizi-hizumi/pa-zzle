@@ -275,7 +275,7 @@ describe("hasTentsExampleDelayedMarkAppeared", () => {
 });
 
 describe("sweepExample", () => {
-  test("手がかりどおりになぞると、テントを残して空き地だけが草になること", () => {
+  test("手がかりどおりになぞると、テントを残して空き地だけが張らない印になること", () => {
     const state = createTentsExampleState(sweepExample);
     const hint = findTentsExampleHint(sweepExample, state);
 

@@ -55,7 +55,7 @@ function getPositionAlong(
   return along === "row" ? cellIndex % size : Math.floor(cellIndex / size);
 }
 
-/** 1本か2本の帯の、くっつかずに張れる数の余裕。除くと足りなくなるマスはテント、張ると足りなくなるマスは草。 */
+/** 1本か2本の帯の、くっつかずに張れる数の余裕。除くと足りなくなるマスはテント、張ると足りなくなるマスは張らない印。 */
 export function readBandRoom(
   board: TentsReadingBoard,
   state: TentsReadingState,
@@ -124,8 +124,8 @@ export function readBandRoom(
 
 /**
  * 帯の残りの数を、必ずそこに張る木と、そこに届く木の本数と比べる。組の決まったテントと木は除いて数える。
- * - 必ず張る木が残りの数と同じなら、帯の中で、その木のどれにも接しないマスは草。
- * - 届く木が残りの数と同じなら、帯の外で、届く木とすんだ木にしか接しないマスは草。
+ * - 必ず張る木が残りの数と同じなら、帯の中で、その木のどれにも接しないマスは張らない印。
+ * - 届く木が残りの数と同じなら、帯の外で、届く木とすんだ木にしか接しないマスは張らない印。
  */
 export function readBandTrees(
   board: TentsReadingBoard,

@@ -271,7 +271,7 @@ export function cycleTentsSessionCell(
   );
 }
 
-/** 1回のなぞり。草はクリアの条件に入らないので、クリアになることは無い。 */
+/** 1回のなぞり。張らない印はクリアの条件に入らないので、クリアになることは無い。 */
 export function sweepTentsSessionGrass(
   session: TentsSession,
   sweptCellIndices: readonly number[],
