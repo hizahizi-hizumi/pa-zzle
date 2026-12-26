@@ -67,7 +67,7 @@ export const featurePublicImports: Record<
     records: ["hooks/use-record-owner-id", "read-record-sync-status"],
   },
   "error-reports": {
-    records: ["client-id", "sync/sync-contract"],
+    records: ["client-id", "play-record-save-failed", "sync/sync-contract"],
   },
 };
 export const featureAreas = Object.keys(featurePublicImports) as FeatureArea[];
@@ -85,6 +85,7 @@ export const featurePublicModules: Record<FeatureArea, readonly string[]> = {
     "play-attempt",
     "play-record",
     "play-record-definition",
+    "play-record-save-failed",
     "play-timeline",
     "read-play-history",
     "read-record-sync-status",
@@ -132,7 +133,7 @@ export const featurePublicModules: Record<FeatureArea, readonly string[]> = {
     "SettingsDialog",
     "game-selection-order-setting",
   ],
-  "error-reports": [],
+  "error-reports": ["running-error-reporter"],
 };
 
 export const libAreas = ["audio"] as const;

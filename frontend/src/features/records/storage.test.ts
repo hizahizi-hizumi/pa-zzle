@@ -1,4 +1,5 @@
 import type { PlayRecord } from "@/features/records/play-record";
+import { subscribePlayRecordSaveFailed } from "@/features/records/play-record-save-failed";
 import {
   appendPlayRecord,
   findPlayRecord,
@@ -221,6 +222,27 @@ describe("appendPlayRecord", () => {
       const saveStatus = appendPlayRecord(record, storage);
 
       expect(saveStatus).toBe("failed");
+    });
+
+    describe("失敗を受け取る先がある場合", () => {
+      const listener = vi.fn();
+      let unsubscribe: () => void;
+
+      beforeEach(() => {
+        listener.mockClear();
+        unsubscribe = subscribePlayRecordSaveFailed(listener);
+      });
+
+      afterEach(() => {
+        unsubscribe();
+      });
+
+      test("失敗した理由を知らせること", () => {
+        appendPlayRecord(record, storage);
+        const reason = listener.mock.calls[0]?.[0];
+
+        expect(reason).toMatchObject({ name: "QuotaExceededError" });
+      });
     });
   });
 

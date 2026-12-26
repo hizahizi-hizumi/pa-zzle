@@ -418,6 +418,7 @@
                       "!@/features/records/play-attempt",
                       "!@/features/records/play-record",
                       "!@/features/records/play-record-definition",
+                      "!@/features/records/play-record-save-failed",
                       "!@/features/records/play-timeline",
                       "!@/features/records/read-play-history",
                       "!@/features/records/read-record-sync-status",
@@ -486,7 +487,10 @@
                     "message": "[dependency/public-feature-settings] settings は公開契約から利用する。"
                   },
                   {
-                    "group": ["@/features/error-reports/**"],
+                    "group": [
+                      "@/features/error-reports/**",
+                      "!@/features/error-reports/running-error-reporter"
+                    ],
                     "message": "[dependency/public-feature-error-reports] error-reports は公開契約から利用する。"
                   }
                 ]
@@ -582,6 +586,7 @@
                       "!@/features/records/play-attempt",
                       "!@/features/records/play-record",
                       "!@/features/records/play-record-definition",
+                      "!@/features/records/play-record-save-failed",
                       "!@/features/records/play-timeline",
                       "!@/features/records/read-play-history",
                       "!@/features/records/read-record-sync-status",
@@ -650,7 +655,10 @@
                     "message": "[dependency/public-feature-settings] settings は公開契約から利用する。"
                   },
                   {
-                    "group": ["@/features/error-reports/**"],
+                    "group": [
+                      "@/features/error-reports/**",
+                      "!@/features/error-reports/running-error-reporter"
+                    ],
                     "message": "[dependency/public-feature-error-reports] error-reports は公開契約から利用する。"
                   }
                 ]
@@ -744,6 +752,7 @@
                       "!@/features/records/play-attempt",
                       "!@/features/records/play-record",
                       "!@/features/records/play-record-definition",
+                      "!@/features/records/play-record-save-failed",
                       "!@/features/records/play-timeline",
                       "!@/features/records/read-play-history",
                       "!@/features/records/read-record-sync-status",
@@ -812,7 +821,10 @@
                     "message": "[dependency/public-feature-settings] settings は公開契約から利用する。"
                   },
                   {
-                    "group": ["@/features/error-reports/**"],
+                    "group": [
+                      "@/features/error-reports/**",
+                      "!@/features/error-reports/running-error-reporter"
+                    ],
                     "message": "[dependency/public-feature-error-reports] error-reports は公開契約から利用する。"
                   }
                 ]
@@ -896,6 +908,7 @@
                       "!@/features/records/play-attempt",
                       "!@/features/records/play-record",
                       "!@/features/records/play-record-definition",
+                      "!@/features/records/play-record-save-failed",
                       "!@/features/records/play-timeline",
                       "!@/features/records/read-play-history",
                       "!@/features/records/read-record-sync-status",
@@ -964,7 +977,10 @@
                     "message": "[dependency/public-feature-settings] settings は公開契約から利用する。"
                   },
                   {
-                    "group": ["@/features/error-reports/**"],
+                    "group": [
+                      "@/features/error-reports/**",
+                      "!@/features/error-reports/running-error-reporter"
+                    ],
                     "message": "[dependency/public-feature-error-reports] error-reports は公開契約から利用する。"
                   }
                 ]
@@ -1048,6 +1064,7 @@
                       "!@/features/records/play-attempt",
                       "!@/features/records/play-record",
                       "!@/features/records/play-record-definition",
+                      "!@/features/records/play-record-save-failed",
                       "!@/features/records/play-timeline",
                       "!@/features/records/read-play-history",
                       "!@/features/records/read-record-sync-status",
@@ -1116,7 +1133,10 @@
                     "message": "[dependency/public-feature-settings] settings は公開契約から利用する。"
                   },
                   {
-                    "group": ["@/features/error-reports/**"],
+                    "group": [
+                      "@/features/error-reports/**",
+                      "!@/features/error-reports/running-error-reporter"
+                    ],
                     "message": "[dependency/public-feature-error-reports] error-reports は公開契約から利用する。"
                   }
                 ]
@@ -1547,6 +1567,7 @@
                     "group": [
                       "@/features/records/**",
                       "!@/features/records/client-id",
+                      "!@/features/records/play-record-save-failed",
                       "!@/features/records/sync/sync-contract"
                     ],
                     "message": "[dependency/feature-public-error-reports] error-reports は records の公開契約だけを参照する。"
@@ -1613,6 +1634,7 @@
                       "!@/features/records/play-attempt",
                       "!@/features/records/play-record",
                       "!@/features/records/play-record-definition",
+                      "!@/features/records/play-record-save-failed",
                       "!@/features/records/play-timeline",
                       "!@/features/records/read-play-history",
                       "!@/features/records/read-record-sync-status",
@@ -1681,7 +1703,10 @@
                     "message": "[dependency/public-feature-settings] settings は公開契約から利用する。"
                   },
                   {
-                    "group": ["@/features/error-reports/**"],
+                    "group": [
+                      "@/features/error-reports/**",
+                      "!@/features/error-reports/running-error-reporter"
+                    ],
                     "message": "[dependency/public-feature-error-reports] error-reports は公開契約から利用する。"
                   }
                 ]
