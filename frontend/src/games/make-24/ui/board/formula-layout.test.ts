@@ -8,18 +8,18 @@ import {
 } from "@/games/make-24/puzzle/formula";
 import { countMissingMake24FormulaCloses } from "@/games/make-24/puzzle/formula-reading";
 import {
-  FORMULA_ROW_WIDTH_EM,
+  FORMULA_PAPER_WIDTH,
   findNearestFormulaCaret,
-  getFormulaRowCapacityEm,
-  getFormulaValueScale,
+  getFormulaFontSize,
   listFlawedGlyphRanges,
   listFormulaGlyphs,
 } from "@/games/make-24/ui/board/formula-layout";
 
-const SMALLEST_PANEL_WIDTH_PX = 343;
-const SMALLEST_FONT_SIZE_PX = 28;
+const SMALLEST_PAPER_WIDTH_PX = 327;
+const SMALLEST_FONT_SIZE_PX = 24;
 
-const twoDigitNumbers = [10, 11, 12, 13].map(
+const numbers = [10, 11, 12, 13];
+const twoDigitNumbers = numbers.map(
   (value, cardIndex): Make24FormulaToken => ({
     kind: "number",
     cardIndex,
@@ -34,8 +34,9 @@ const insertableTokens: readonly Make24FormulaToken[] = [
   { kind: "close" },
 ];
 
-function getCapacity(formula: Make24Formula): number {
-  return getFormulaRowCapacityEm(
+function getFontSize(formula: Make24Formula): number {
+  return getFormulaFontSize(
+    numbers,
     listFormulaGlyphs(formula, countMissingMake24FormulaCloses(formula), null),
   );
 }
@@ -67,49 +68,38 @@ function listWanderingFormulas(stepCount: number): Make24Formula[] {
   });
 }
 
-describe("getFormulaRowCapacityEm", () => {
-  test("どう入れて消しても、iPhone 6 の幅の1行に 28px 以上で収まること", () => {
-    const capacities = listWanderingFormulas(50_000).map(getCapacity);
-
-    expect(
-      SMALLEST_PANEL_WIDTH_PX / Math.max(...capacities),
-    ).toBeGreaterThanOrEqual(SMALLEST_FONT_SIZE_PX);
-  });
-
+describe("getFormulaFontSize", () => {
   const tokens = twoDigitNumbers
     .flatMap((number) => [number, plus])
     .slice(0, -1);
   const open: Make24FormulaToken = { kind: "open" };
   const close: Make24FormulaToken = { kind: "close" };
+  const twoPairs = [open, open, ...tokens, close, close];
+  const threePairs = [open, ...twoPairs, close];
+
+  test("どう入れて消しても、iPhone 6 の幅の1行に 24px 以上で収まること", () => {
+    const fontSizes = listWanderingFormulas(50_000).map(getFontSize);
+    const smallestPx =
+      (Math.min(...fontSizes) * SMALLEST_PAPER_WIDTH_PX) / FORMULA_PAPER_WIDTH;
+
+    expect(smallestPx).toBeGreaterThanOrEqual(SMALLEST_FONT_SIZE_PX);
+  });
 
   test("2けたの数4つとかっこ2組の式を書く間、字の大きさを変えないこと", () => {
-    const written = [open, open, ...tokens, close, close];
-    const capacities = written.map((_, index) =>
-      getCapacity({ tokens: written.slice(0, index + 1), caret: index + 1 }),
+    const fontSizes = new Set(
+      twoPairs.map((_, index) =>
+        getFontSize({ tokens: twoPairs.slice(0, index + 1), caret: index + 1 }),
+      ),
     );
 
-    expect(new Set(capacities)).toEqual(new Set([FORMULA_ROW_WIDTH_EM]));
+    expect(fontSizes.size).toBe(1);
   });
 
-  test("かっこが3組になると、字を縮めること", () => {
-    const capacity = getCapacity({
-      tokens: [open, open, open, ...tokens, close, close, close],
-      caret: 0,
-    });
+  test("かっこ3組の式の字を、2組の式より縮めること", () => {
+    const twoPairsSize = getFontSize({ tokens: twoPairs, caret: 0 });
+    const threePairsSize = getFontSize({ tokens: threePairs, caret: 0 });
 
-    expect(capacity).toBeGreaterThan(FORMULA_ROW_WIDTH_EM);
-  });
-});
-
-describe("getFormulaValueScale", () => {
-  test.each([
-    ["3けたの整数は、「= 24」と同じ大きさにすること", 145, 1, true],
-    ["マイナスの4けたの整数は、縮めること", -1572, 1, false],
-    ["分子が3けたの分数は、縮めないこと", 145, 12, true],
-  ])("%s", (_, numerator, denominator, keepsSize) => {
-    const scale = getFormulaValueScale({ numerator, denominator });
-
-    expect(scale === 1).toBe(keepsSize);
+    expect(threePairsSize).toBeLessThan(twoPairsSize);
   });
 });
 

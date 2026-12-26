@@ -4,7 +4,10 @@ import { HowToPlayGoalFrame } from "@/components/HowToPlayGoalFrame";
 import { emptyMake24Formula } from "@/games/make-24/puzzle/formula";
 import { FormulaBoard } from "@/games/make-24/ui/board/FormulaBoard";
 import { FigureGround } from "@/games/make-24/ui/Make24HowToPlayDialog/FigureGround";
-import { goalBoardClassName } from "@/games/make-24/ui/Make24HowToPlayDialog/figure-size";
+import {
+  figureBoardAttributes,
+  goalBoardClassName,
+} from "@/games/make-24/ui/Make24HowToPlayDialog/figure-size";
 import {
   goalFrames,
   goalNumbers,
@@ -49,7 +52,7 @@ export function GoalPlayback() {
           <div className="absolute inset-0 -z-10">
             <FigureGround />
           </div>
-          <div className={goalBoardClassName}>
+          <div {...figureBoardAttributes} className={goalBoardClassName}>
             <FormulaBoard
               label="ゴールの式"
               numbers={goalNumbers}

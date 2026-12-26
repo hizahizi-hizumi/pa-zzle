@@ -11,6 +11,11 @@ import type { Make24FormulaEvaluation } from "@/games/make-24/puzzle/formula-rea
 import { FormulaKeypad } from "@/games/make-24/ui/board/FormulaKeypad";
 import { FormulaPanel } from "@/games/make-24/ui/board/FormulaPanel";
 import { FormulaStatusAnnouncement } from "@/games/make-24/ui/board/FormulaStatusAnnouncement";
+import {
+  formulaBoardSizes,
+  getFormulaBoardSizeStyle,
+  getFormulaBoardWidth,
+} from "@/games/make-24/ui/board/formula-board-size";
 import { useFormulaClearHold } from "@/games/make-24/ui/board/use-formula-clear-hold";
 import { useFormulaKeyboard } from "@/games/make-24/ui/board/use-formula-keyboard";
 import { useFormulaSoundEffects } from "@/games/make-24/ui/board/use-formula-sound-effects";
@@ -21,6 +26,11 @@ import type {
   GamePlayScreenProps,
   RestartableGamePlayScreenProps,
 } from "@/games/play";
+
+const boardStyle = {
+  ...getFormulaBoardSizeStyle(formulaBoardSizes.play),
+  width: getFormulaBoardWidth(formulaBoardSizes.play),
+};
 
 type Make24PlayProps = GamePlayScreenProps<Make24Difficulty, Make24Result> &
   RestartableGamePlayScreenProps & {
@@ -96,28 +106,37 @@ export function Make24Play({
         />
       )}
     >
-      <main className="mx-auto flex min-h-0 w-full max-w-152 flex-1 px-4 pt-2">
-        <FormulaPanel
-          formula={formula}
-          pendingDigits={pendingDigits}
-          evaluation={evaluation}
-          operation={operation}
-          cleared={progress !== "playing"}
-          interactionDisabled={interactionDisabled}
-          onInput={onInput}
-        />
-      </main>
-      <footer className="mx-auto w-full max-w-152 shrink-0 px-4 pt-2 pb-3">
-        <FormulaKeypad
-          numbers={numbers}
-          formula={formula}
-          pendingDigits={pendingDigits}
-          operation={operation}
-          cleared={progress !== "playing"}
-          interactionDisabled={interactionDisabled}
-          onInput={onInput}
-        />
-      </footer>
+      {/* 結果へ移るとき、画面を切り抜くピースの上の辺と左右の辺のくぼみの間に、式が入る高さに置く。 */}
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pt-1.5 pb-3.5 [container-type:size]">
+        <div
+          className="mx-auto flex min-h-full flex-col justify-center"
+          style={boardStyle}
+        >
+          <main>
+            <FormulaPanel
+              numbers={numbers}
+              formula={formula}
+              pendingDigits={pendingDigits}
+              evaluation={evaluation}
+              operation={operation}
+              cleared={progress !== "playing"}
+              interactionDisabled={interactionDisabled}
+              onInput={onInput}
+            />
+          </main>
+          <footer className="mt-(--formula-paper-gap)">
+            <FormulaKeypad
+              numbers={numbers}
+              formula={formula}
+              pendingDigits={pendingDigits}
+              operation={operation}
+              cleared={progress !== "playing"}
+              interactionDisabled={interactionDisabled}
+              onInput={onInput}
+            />
+          </footer>
+        </div>
+      </div>
       <FormulaStatusAnnouncement
         formula={formula}
         evaluation={evaluation}
