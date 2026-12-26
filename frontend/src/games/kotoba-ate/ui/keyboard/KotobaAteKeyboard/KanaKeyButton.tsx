@@ -41,7 +41,7 @@ export function KanaKeyButton({
         .map((form) => describeKotobaAteKana(form, kanaMarks.get(form)))
         .join("。")}
       className={cn(
-        "relative min-w-0 touch-manipulation select-none font-sans leading-none",
+        "relative min-w-0 touch-manipulation select-none font-ui leading-none",
         keyFocusClassName,
         className,
       )}

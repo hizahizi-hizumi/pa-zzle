@@ -102,7 +102,7 @@ const steps: readonly MinesweeperTutorialStep[] = [
   {
     message: {
       headline: "周り8マスにある\n地雷の数が書かれています",
-      detail: "右上のボタンで旗に切り替えて地雷のマスに旗を置きます",
+      detail: "盤の下の「旗」に切り替えて地雷のマスに旗を置きます",
     },
     introducedRuleId: "number",
     cellIndices: [cellAt(2, 5), cellAt(4, 5)],
@@ -122,8 +122,8 @@ const steps: readonly MinesweeperTutorialStep[] = [
 ];
 
 export const minesweeperTutorialModeSwitchDetails = {
-  flag: "右上のボタンで旗に切り替えて地雷のマスに旗を置きます",
-  reveal: "右上のボタンで旗の切り替えを戻して開きます",
+  flag: "盤の下の「旗」に切り替えて地雷のマスに旗を置きます",
+  reveal: "盤の下の「開く」に切り替えて開きます",
 } as const satisfies Record<MinesweeperTutorialOperation, string>;
 
 function deduceCells(

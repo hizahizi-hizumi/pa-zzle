@@ -273,6 +273,58 @@ describe("useMinesweeperPlay", () => {
       });
     });
 
+    describe("旗に切り替えている場合", () => {
+      let hook: MinesweeperPlayHook;
+
+      beforeEach(() => {
+        hook = renderRestoredPlay(
+          createMinesweeperSession(problem, Date.now()),
+        );
+        act(() => hook.result.current.changeInputMode("flag"));
+      });
+
+      test("画面を離れて戻っても、旗のまま続けること", () => {
+        hook.unmount();
+        const reopened = renderHook(() =>
+          useMinesweeperPlay("5", restored, undefined, problemId),
+        );
+
+        expect(reopened.result.current.inputMode).toBe("flag");
+      });
+
+      test.each([
+        ["リセット", "replay"],
+        ["別の問題", "startNewProblem"],
+      ] as const)("「%s」で、開くに戻すこと", (_, operation) => {
+        act(() => hook.result.current[operation]());
+        const { inputMode } = hook.result.current;
+
+        expect(inputMode).toBe("reveal");
+      });
+    });
+
+    describe("切り替えを持たない保存が残っている場合", () => {
+      const session = stepMine(Date.now());
+
+      beforeEach(() => {
+        const { inputMode: _inputMode, ...saved } = createPlayState(
+          restored,
+          session.startedAt,
+        );
+        savePlayState("minesweeper", problemId, { ...saved, session });
+      });
+
+      test("盤面を捨てずに、開くから続けること", () => {
+        const { result } = renderHook(() =>
+          useMinesweeperPlay("5", restored, undefined, problemId),
+        );
+        const { inputMode, mistakeCount } = result.current;
+
+        expect(inputMode).toBe("reveal");
+        expect(mistakeCount).toBe(1);
+      });
+    });
+
     describe("地雷を踏んだ盤面の場合", () => {
       let hook: MinesweeperPlayHook;
 

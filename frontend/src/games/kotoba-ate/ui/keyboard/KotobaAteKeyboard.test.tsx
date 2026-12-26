@@ -42,6 +42,7 @@ function createKeyboard(
       }
       changeableKana={null}
       erasable
+      guessesLeft={6}
       complete={false}
       interactionDisabled={false}
       ended={false}
@@ -75,8 +76,9 @@ function listKanaKeyNames(): (string | null)[] {
   const rowGroup = screen.queryByRole("group", { name: "行" });
   return within(screen.getByRole("group", { name: "文字のキー" }))
     .getAllByRole("button")
-    .filter((key) => !rowGroup?.contains(key) && key.hasAttribute("aria-label"))
-    .map((key) => key.getAttribute("aria-label"));
+    .filter((key) => !rowGroup?.contains(key))
+    .map((key) => key.getAttribute("aria-label"))
+    .filter((name) => name !== null && name !== "決定");
 }
 
 function listSelectedRows(): (string | null)[] {
@@ -240,7 +242,7 @@ describe("KotobaAteKeyboard", () => {
     test("文字のキーを出さないこと", () => {
       const keys = screen.getAllByRole("button");
 
-      expect(keys.map((key) => key.textContent)).toEqual(["決定"]);
+      expect(keys).toEqual([getKey(/^決定$/)]);
     });
   });
 
@@ -317,6 +319,53 @@ describe("KotobaAteKeyboard", () => {
       const unavailable = getKey(/^消す$/).getAttribute("aria-disabled");
 
       expect(unavailable).toBe(expectedDisabled);
+    });
+  });
+
+  describe.each([
+    ["「消す」", /^消す$/, { erasable: true }, { erasable: false }],
+    ["「決定」", /^決定$/, { complete: true }, { complete: false }],
+  ])("%sにフォーカスしている場合", (_, name, before, after) => {
+    let rerender: ReturnType<typeof renderKeyboard>["rerender"];
+
+    beforeEach(() => {
+      ({ rerender } = renderKeyboard(before));
+      getKey(name).focus();
+    });
+
+    test("文字が消えてキーの見え方が変わっても、フォーカスを残すこと", () => {
+      rerender(createKeyboard(after));
+      const focused = document.activeElement;
+
+      expect(focused).toBe(getKey(name));
+    });
+  });
+
+  describe("あと3回決定できる場合", () => {
+    beforeEach(() => {
+      renderKeyboard({ guessesLeft: 3 });
+    });
+
+    test("残りの回数を「決定」の中に見せること", () => {
+      const guessesLeft = within(getKey(/^決定$/)).queryByText("あと3回");
+
+      expect(guessesLeft).not.toBeNull();
+    });
+  });
+
+  describe.each([
+    ["狭い画面", false, 5],
+    ["広い画面", true, kotobaAteKeyColumns.flat().filter(Boolean).length],
+  ])("%sで回数を使い切った場合", (_, wide, expectedKanaKeyCount) => {
+    beforeEach(() => {
+      stubWideScreen(wide);
+      renderKeyboard({ interactionDisabled: true, ended: true });
+    });
+
+    test("調べた結果を見返せるよう、文字のキーを残すこと", () => {
+      const kanaKeyNames = listKanaKeyNames();
+
+      expect(kanaKeyNames).toHaveLength(expectedKanaKeyCount);
     });
   });
 
@@ -404,7 +453,7 @@ describe("KotobaAteKeyboard", () => {
       capturePointer.mockClear();
       renderKeyboard();
       submitKey = getKey(/^決定$/);
-      submitKey.setPointerCapture = capturePointer;
+      submitKey.parentElement!.setPointerCapture = capturePointer;
       fireEvent.pointerDown(submitKey, mouse);
     });
 

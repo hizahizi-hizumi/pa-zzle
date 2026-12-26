@@ -6,6 +6,7 @@ import {
 import type { KotobaAteMark } from "@/games/kotoba-ate/puzzle/rules";
 import { KanaGlyph } from "@/games/kotoba-ate/ui/keyboard/KotobaAteKeyboard/KanaGlyph";
 import { KanaKeyButton } from "@/games/kotoba-ate/ui/keyboard/KotobaAteKeyboard/KanaKeyButton";
+import { KanaPadSurface } from "@/games/kotoba-ate/ui/keyboard/KotobaAteKeyboard/KanaRowPicker/KanaPadSurface";
 import { KanaRowTab } from "@/games/kotoba-ate/ui/keyboard/KotobaAteKeyboard/KanaRowPicker/KanaRowTab";
 import {
   findRowHintPlace,
@@ -33,8 +34,6 @@ type KanaRowPickerProps = KotobaAteRowSelection & {
   hint: KanaRowPickerHint | null;
 };
 
-const KANA_GAP = "0.375rem";
-
 /** 上の段で「か行」などの行を選び、下の段でその行の文字を選ぶキー。 */
 export function KanaRowPicker({
   kanaMarks,
@@ -56,11 +55,12 @@ export function KanaRowPicker({
   }
 
   return (
-    <div className={cn("@container grid gap-2", faded && "opacity-60")}>
+    <div className={cn("@container relative", faded && "opacity-60")}>
+      <KanaPadSurface selectedRowIndex={selectedRowIndex} />
       <div
         role="group"
         aria-label="行"
-        className="relative grid grid-cols-10 gap-0.5 rounded-[6px] bg-(--kotoba-key-base) p-[3px]"
+        className="relative grid h-10 grid-cols-10"
       >
         {kotobaAteKeyColumns.map(([top], rowIndex) => (
           <KanaRowTab
@@ -77,7 +77,7 @@ export function KanaRowPicker({
         ))}
         {renderHint(({ type }) => type === "every-row")}
       </div>
-      <div className="grid h-13.5 grid-cols-5" style={{ columnGap: KANA_GAP }}>
+      <div className="grid h-15 grid-cols-5">
         {kotobaAteKeyColumns[selectedRowIndex]!.map((kana, position) =>
           kana === null ? null : (
             <div
@@ -91,16 +91,21 @@ export function KanaRowPicker({
                 disabled={disabled}
                 onPress={onPressKana}
                 pressTiming={pressTiming}
-                className="flex items-center justify-center gap-1 @max-[20.5rem]:gap-0.5 rounded-[6px] bg-(--kotoba-key) active:brightness-90"
+                className={cn(
+                  "flex items-center justify-center gap-[4.5px] @max-[20.5rem]:gap-0.5 enabled:active:bg-play-line/12",
+                  // 小さい文字は元の文字より軽く見えるので、組を少し右へ寄せて左右の余白をそろえて見せる。
+                  getKotobaAteKanaForms(kana).length > 1 &&
+                    "pl-[4.5px] @max-[20.5rem]:pl-0",
+                )}
               >
                 {/* 幅の狭い端末では、塗った色がキーの縁に着かないよう縮める。 */}
                 <KanaGlyph
                   kana={kana}
                   mark={kanaMarks.get(kana)}
-                  className="size-8.5 @max-[20.5rem]:size-7.5 text-[1.4375rem]"
+                  className="size-8 @max-[18rem]:size-6.5 @max-[20.5rem]:size-7.5 text-[1.5625rem] @max-[18rem]:text-[1.25rem] @max-[20.5rem]:text-[1.4375rem]"
                 />
                 {getKotobaAteKanaForms(kana).length > 1 ? (
-                  <span className="grid gap-0.5">
+                  <span className="grid gap-1">
                     {getKotobaAteKanaForms(kana)
                       .slice(1)
                       .map((form) => (
@@ -108,7 +113,7 @@ export function KanaRowPicker({
                           key={form}
                           kana={form}
                           mark={kanaMarks.get(form)}
-                          className="size-4.5 text-[0.8125rem]"
+                          className="size-5.25 text-[0.96875rem]"
                         />
                       ))}
                   </span>
@@ -116,10 +121,8 @@ export function KanaRowPicker({
               </KanaKeyButton>
               {hintPlace?.type === "kana" && hintPlace.position === position ? (
                 <span
-                  className="pointer-events-none absolute inset-y-0 left-0 rounded-[6px]"
-                  style={{
-                    width: `calc(${hintPlace.span} * 100% + ${hintPlace.span - 1} * ${KANA_GAP})`,
-                  }}
+                  className="pointer-events-none absolute inset-y-0 left-0"
+                  style={{ width: `${hintPlace.span * 100}%` }}
                 >
                   {hint?.content}
                 </span>

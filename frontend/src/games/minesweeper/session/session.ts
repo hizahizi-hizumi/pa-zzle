@@ -8,6 +8,7 @@ import {
 } from "@/games/minesweeper/puzzle/board";
 import {
   getAdjacentMinesweeperMineCount,
+  inspectMinesweeperNeighbors,
   isMinesweeperCleared,
   isMinesweeperMine,
 } from "@/games/minesweeper/puzzle/rules";
@@ -26,7 +27,12 @@ import {
 export type MinesweeperVisibleCell =
   | { state: "hidden" }
   | { state: "flagged" }
-  | { state: "revealed"; adjacentMineCount: number }
+  | {
+      state: "revealed";
+      adjacentMineCount: number;
+      /** 解いている途中で、周りに開けるマスが残らず、旗と踏んだ地雷が数字と同じ数だけある。 */
+      settled: boolean;
+    }
   | { state: "mine" }
   | { state: "steppedMine" };
 
@@ -88,9 +94,16 @@ function getVisibleCell(
     return { state: "flagged" };
   }
   if (puzzleState.revealedCellIndices.includes(cellIndex)) {
+    const adjacentMineCount = getAdjacentMinesweeperMineCount(board, cellIndex);
+    const { markedMineCount, openableCellIndices } =
+      inspectMinesweeperNeighbors(board, puzzleState, cellIndex);
     return {
       state: "revealed",
-      adjacentMineCount: getAdjacentMinesweeperMineCount(board, cellIndex),
+      adjacentMineCount,
+      settled:
+        !cleared &&
+        markedMineCount === adjacentMineCount &&
+        openableCellIndices.length === 0,
     };
   }
   if (cleared && isMinesweeperMine(board, cellIndex)) {

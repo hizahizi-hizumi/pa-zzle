@@ -51,6 +51,7 @@ export function ExhaustedFigure() {
                 changeableKana={null}
                 rowSelection={noRowSelection}
                 erasable={false}
+                guessesLeft={0}
                 complete={false}
                 interactionDisabled
                 ended

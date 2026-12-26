@@ -4,7 +4,9 @@ export type MinesweeperBoard = {
   mineCellIndices: readonly number[];
 };
 
-export function getMinesweeperCellCount(board: MinesweeperBoard): number {
+type MinesweeperBoardSize = Pick<MinesweeperBoard, "rows" | "columns">;
+
+export function getMinesweeperCellCount(board: MinesweeperBoardSize): number {
   return board.rows * board.columns;
 }
 
@@ -36,7 +38,7 @@ export function assertMinesweeperBoard(board: MinesweeperBoard): void {
 }
 
 export function assertMinesweeperCellIndex(
-  board: MinesweeperBoard,
+  board: MinesweeperBoardSize,
   cellIndex: number,
 ): void {
   const cellCount = getMinesweeperCellCount(board);
@@ -48,7 +50,7 @@ export function assertMinesweeperCellIndex(
 }
 
 export function getMinesweeperNeighborCellIndices(
-  board: MinesweeperBoard,
+  board: MinesweeperBoardSize,
   cellIndex: number,
 ): number[] {
   assertMinesweeperCellIndex(board, cellIndex);

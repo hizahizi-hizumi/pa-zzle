@@ -60,6 +60,8 @@ export function PlayableMinesweeper({
         mistakeCount={play.mistakeCount}
         visibleCells={play.visibleCells}
         operation={play.operation}
+        inputMode={play.inputMode}
+        onChangeInputMode={play.changeInputMode}
         onRevealCell={play.revealCell}
         onToggleFlag={play.toggleFlag}
         onChordCell={play.chordCell}

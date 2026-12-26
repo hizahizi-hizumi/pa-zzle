@@ -1,11 +1,12 @@
 import {
   assertMinesweeperCellIndex,
-  getMinesweeperNeighborCellIndices,
   type MinesweeperBoard,
 } from "@/games/minesweeper/puzzle/board";
 import {
   collectMinesweeperRevealCellIndices,
   getAdjacentMinesweeperMineCount,
+  inspectMinesweeperNeighbors,
+  isMinesweeperCellOpenable,
   isMinesweeperMine,
 } from "@/games/minesweeper/puzzle/rules";
 import type { MinesweeperPuzzleState } from "@/games/minesweeper/puzzle/state";
@@ -16,17 +17,6 @@ function mergeCellIndices(
 ): number[] {
   return [...new Set([...currentCellIndices, ...addedCellIndices])].sort(
     (left, right) => left - right,
-  );
-}
-
-function isOpenableCell(
-  state: MinesweeperPuzzleState,
-  cellIndex: number,
-): boolean {
-  return (
-    !state.revealedCellIndices.includes(cellIndex) &&
-    !state.flaggedCellIndices.includes(cellIndex) &&
-    !state.steppedMineCellIndices.includes(cellIndex)
   );
 }
 
@@ -64,7 +54,7 @@ export function revealMinesweeperCell(
 ): MinesweeperPuzzleState {
   assertMinesweeperCellIndex(board, cellIndex);
 
-  if (!isOpenableCell(state, cellIndex)) {
+  if (!isMinesweeperCellOpenable(state, cellIndex)) {
     return state;
   }
 
@@ -118,22 +108,14 @@ export function chordMinesweeperCell(
     return state;
   }
 
-  const neighbors = getMinesweeperNeighborCellIndices(board, cellIndex);
-  const markedMineCount = neighbors.filter(
-    (neighborCellIndex) =>
-      state.flaggedCellIndices.includes(neighborCellIndex) ||
-      state.steppedMineCellIndices.includes(neighborCellIndex),
-  ).length;
-  if (markedMineCount !== mineCount) {
-    return state;
-  }
-
-  const openableNeighbors = neighbors.filter((neighborCellIndex) =>
-    isOpenableCell(state, neighborCellIndex),
+  const { markedMineCount, openableCellIndices } = inspectMinesweeperNeighbors(
+    board,
+    state,
+    cellIndex,
   );
-  if (openableNeighbors.length === 0) {
+  if (markedMineCount !== mineCount || openableCellIndices.length === 0) {
     return state;
   }
 
-  return openMinesweeperCells(board, state, openableNeighbors);
+  return openMinesweeperCells(board, state, openableCellIndices);
 }

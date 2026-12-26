@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { KotobaAteKana } from "@/games/kotoba-ate/puzzle/kana";
+import { kanaCenteringClassName } from "@/games/kotoba-ate/ui/kana-font";
 import { keyFocusClassName } from "@/games/kotoba-ate/ui/keyboard/key-focus";
 import {
   type KeyPressTiming,
@@ -32,15 +33,14 @@ export function KanaRowTab({
       aria-label={`${kana}行`}
       aria-pressed={selected}
       className={cn(
-        "relative h-10.5 min-w-0 touch-manipulation select-none rounded-[5px] font-sans font-semibold text-[1.0625rem] leading-none",
+        // 見える面より上へ少し広く押せるようにする。
+        "relative before:absolute before:inset-x-0 before:-top-1 before:bottom-0 min-w-0 touch-manipulation select-none font-ui text-play-given text-[1.0625rem] leading-none",
         keyFocusClassName,
-        selected
-          ? "bg-(--kotoba-key) text-(--kotoba-key-ink)"
-          : "text-(--kotoba-meta)",
+        selected ? "font-bold" : "font-medium",
       )}
       {...pressHandlers}
     >
-      {kana}
+      <span className={kanaCenteringClassName}>{kana}</span>
       {overlay}
     </button>
   );

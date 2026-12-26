@@ -7,6 +7,7 @@ import {
 } from "@/components/TutorialOverlay";
 import pictogramSvg from "@/games/minesweeper/assets/pictogram.svg?raw";
 import { MINESWEEPER_DISPLAY_NAME } from "@/games/minesweeper/display-name";
+import type { MinesweeperInputMode } from "@/games/minesweeper/input-mode";
 import {
   createMinesweeperFlagOperation,
   createMinesweeperOpeningOperation,
@@ -33,17 +34,15 @@ import {
 } from "@/games/minesweeper/tutorial/tutorial";
 import type { MinesweeperCellCue } from "@/games/minesweeper/ui/board/cell-cue";
 import { MinesweeperClearAnimation } from "@/games/minesweeper/ui/board/clear/MinesweeperClearAnimation";
-import {
-  MinesweeperBoard,
-  type MinesweeperInputMode,
-} from "@/games/minesweeper/ui/board/MinesweeperBoard";
+import { INPUT_MODE_TOGGLE_AREA_HEIGHT } from "@/games/minesweeper/ui/board/input-mode-toggle-area";
+import { MinesweeperBoard } from "@/games/minesweeper/ui/board/MinesweeperBoard";
 import { MinesweeperGround } from "@/games/minesweeper/ui/MinesweeperGround";
 import { MinesweeperHowToPlayDialog } from "@/games/minesweeper/ui/MinesweeperHowToPlayDialog";
 import { MinesweeperTutorialCover } from "@/games/minesweeper/ui/MinesweeperTutorial/MinesweeperTutorialCover";
 import {
-  MinesweeperTutorialStatus,
+  MinesweeperTutorialModeToggle,
   type MinesweeperTutorialToggleCue,
-} from "@/games/minesweeper/ui/MinesweeperTutorial/MinesweeperTutorialStatus";
+} from "@/games/minesweeper/ui/MinesweeperTutorial/MinesweeperTutorialModeToggle";
 import { minesweeperGroundDesign } from "@/games/minesweeper/ui/minesweeper-ground-design";
 import { useMinesweeperSoundEffects } from "@/games/minesweeper/ui/use-minesweeper-sound-effects";
 import type { GameProgress } from "@/games/play";
@@ -57,6 +56,11 @@ import {
   type TutorialMessage,
   type TutorialProgress,
 } from "@/games/tutorial";
+
+/** 切り替えを指す手の絵は切り替えの下へはみ出すので、その下の説明文に重ならないよう空ける。 */
+const TOGGLE_CUE_HAND_ROOM = "0.75rem";
+/** 盤が、上の進み具合の棒に付いて見えないだけの間。 */
+const BOARD_TOP_ROOM = "0.625rem";
 
 type MinesweeperTutorialProgress = TutorialProgress<
   MinesweeperTutorialRuleId,
@@ -174,7 +178,7 @@ export function MinesweeperTutorial({
     : (hint?.operation ?? null);
   const modeMismatched = requiredMode !== null && requiredMode !== mode;
   const toggleCue: MinesweeperTutorialToggleCue | null = modeMismatched
-    ? { recallId, pointed: true }
+    ? { mode: requiredMode, recallId }
     : null;
   const spotlitCellIndices = getSpotlitCellIndices();
   const message = getMessage();
@@ -291,14 +295,13 @@ export function MinesweeperTutorial({
     const shownBoardState = goalShown ? goalBoardState : boardState;
     const cuesShown = scene === null && playing;
     return (
-      <div className="flex w-[min(100cqw,calc(100cqh-3.25rem),28rem)] flex-col gap-2">
-        <MinesweeperTutorialStatus
-          mineCount={MINESWEEPER_TUTORIAL_MINE_COUNT}
-          flagCount={shownBoardState.puzzle.flaggedCellIndices.length}
-          mode={mode}
-          toggleCue={cuesShown ? toggleCue : null}
-          onModeChange={setMode}
-        />
+      <div
+        className="flex flex-col gap-4.5"
+        style={{
+          width: `min(100cqw, 100cqh - ${INPUT_MODE_TOGGLE_AREA_HEIGHT} - ${TOGGLE_CUE_HAND_ROOM} - ${BOARD_TOP_ROOM}, 28rem)`,
+          paddingBottom: TOGGLE_CUE_HAND_ROOM,
+        }}
+      >
         <MinesweeperClearAnimation
           active={
             progress.phase === "solved" || (scene === "goal" && scenePlaying)
@@ -340,6 +343,13 @@ export function MinesweeperTutorial({
             />
           </MinesweeperTutorialCover>
         </MinesweeperClearAnimation>
+        <MinesweeperTutorialModeToggle
+          mineCount={MINESWEEPER_TUTORIAL_MINE_COUNT}
+          flagCount={shownBoardState.puzzle.flaggedCellIndices.length}
+          mode={mode}
+          cue={cuesShown ? toggleCue : null}
+          onModeChange={setMode}
+        />
       </div>
     );
   }

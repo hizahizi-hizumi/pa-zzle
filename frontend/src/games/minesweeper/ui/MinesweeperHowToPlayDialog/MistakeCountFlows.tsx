@@ -21,9 +21,9 @@ type MistakeCountFrame = {
   move?: MinesweeperMistakeCountMove;
 };
 
-// 6マスのほか、盤面2つの間隔と余白（2×24px）、矢印（28px）、図と矢印の間（2×8px）を確保する。
+// 6マスのほか、矢印（28px）、図と矢印の間（2×8px）を確保する。
 const figureCellSizeClassName =
-  "[--minesweeper-figure-cell:min(40px,calc((100cqw-92px)/6))] lg:[--minesweeper-figure-cell:48px]";
+  "[--minesweeper-figure-cell:min(40px,calc((100cqw-44px)/6))] lg:[--minesweeper-figure-cell:48px]";
 
 function play(move: MinesweeperMistakeCountMove): MistakeCountFrame[] {
   const start = createMinesweeperExampleBoard(mistakeCountStart);

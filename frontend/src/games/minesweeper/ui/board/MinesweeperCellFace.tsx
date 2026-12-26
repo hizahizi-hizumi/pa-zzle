@@ -1,67 +1,18 @@
 import type { MinesweeperVisibleCell } from "@/games/minesweeper/session/session";
-import { RaisedFlag } from "@/games/minesweeper/ui/board/MinesweeperCellFace/RaisedFlag";
-import { RaisedMine } from "@/games/minesweeper/ui/board/MinesweeperCellFace/RaisedMine";
-
-const NUMBER_CLASS_NAMES = [
-  "",
-  "text-blue-700 dark:text-blue-400",
-  "text-emerald-800 dark:text-emerald-400",
-  "text-red-800 dark:text-red-400",
-  "text-violet-700 dark:text-violet-400",
-  "text-amber-800 dark:text-amber-400",
-  "text-cyan-700 dark:text-cyan-400",
-  "text-neutral-900 dark:text-neutral-100",
-  "text-neutral-500 dark:text-neutral-400",
-] as const;
-
-const BOARD_TILE_SURFACE_CLASS_NAME =
-  "bg-[#a5b06d] shadow-[0_2px_0_#6d7741] dark:bg-[linear-gradient(155deg,#56677b_0%,#4d5d72_100%)] dark:shadow-[inset_0_1px_0_#97a7b86c,0_2px_0_#202d3d,0_3px_4px_#050a1388]";
-
-function isRaisedBoardTile(view: MinesweeperVisibleCell): boolean {
-  return view.state === "hidden" || view.state === "flagged";
-}
-
-// 浮いたマスでは面の下に影の2pxの縁が見えるため、その分も含める。
-export function getMinesweeperBoardCellShapeClassName(
-  view: MinesweeperVisibleCell,
-): string {
-  return isRaisedBoardTile(view)
-    ? "inset-x-0 top-0 -bottom-[2px] rounded-[4px]"
-    : "inset-0 rounded-[4px]";
-}
-
-function getBoardStateClassName(view: MinesweeperVisibleCell): string {
-  if (view.state === "steppedMine") {
-    return "bg-rose-200 text-rose-800 shadow-[inset_0_2px_4px_#a65d5d55] dark:bg-rose-900 dark:text-rose-200";
-  }
-  if (view.state === "revealed") {
-    return `bg-[#f0eed2] dark:bg-[#2d3947] dark:shadow-[inset_0_2px_4px_#070d1688,inset_0_-1px_0_#74869b2e] ${NUMBER_CLASS_NAMES[view.adjacentMineCount] ?? ""}`;
-  }
-  if (view.state === "flagged") {
-    return `${BOARD_TILE_SURFACE_CLASS_NAME} text-red-800 dark:text-red-400`;
-  }
-  if (view.state === "mine") {
-    return "bg-[#f0eed2] text-slate-800 dark:bg-[#303c4b] dark:text-slate-200";
-  }
-  return `${BOARD_TILE_SURFACE_CLASS_NAME} text-slate-800 dark:text-slate-100`;
-}
-
-export function getMinesweeperCellFaceClassName(
-  view: MinesweeperVisibleCell,
-): string {
-  return `flex aspect-square min-h-0 items-center justify-center font-sans font-bold leading-none text-[min(clamp(0.8rem,4vw,1.15rem),calc(var(--minesweeper-cell-size)*0.7))] rounded-[4px] ${getBoardStateClassName(view)}`;
-}
+import { FlagMark } from "@/games/minesweeper/ui/board/FlagMark";
+import { MineMark } from "@/games/minesweeper/ui/board/MinesweeperCellFace/MineMark";
 
 type MinesweeperCellFaceProps = {
   view: MinesweeperVisibleCell;
 };
 
+/** マスの面は盤面がまとめて敷くので、その上の数字・旗・地雷だけを描く。 */
 export function MinesweeperCellFace({ view }: MinesweeperCellFaceProps) {
   if (view.state === "flagged") {
-    return <RaisedFlag />;
+    return <FlagMark place="cell" />;
   }
   if (view.state === "mine" || view.state === "steppedMine") {
-    return <RaisedMine />;
+    return <MineMark stepped={view.state === "steppedMine"} />;
   }
   if (view.state === "revealed" && view.adjacentMineCount > 0) {
     return view.adjacentMineCount;

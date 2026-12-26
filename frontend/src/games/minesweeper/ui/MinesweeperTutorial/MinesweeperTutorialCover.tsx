@@ -1,7 +1,7 @@
 import { type ReactNode, useEffect, useRef } from "react";
 
 import { MinesweeperBoardGrid } from "@/games/minesweeper/ui/board/MinesweeperBoardGrid";
-import { getMinesweeperCellFaceClassName } from "@/games/minesweeper/ui/board/MinesweeperCellFace";
+import { minesweeperToneClassNames } from "@/games/minesweeper/ui/board/minesweeper-tone";
 import { MOTION_EASING, playAnimations } from "@/lib/motion";
 
 type MinesweeperTutorialCoverProps = {
@@ -25,10 +25,6 @@ const coverKeyframes: Keyframe[] = [
 function getCellKey(row: number, column: number): string {
   return `${row}:${column}`;
 }
-
-const hiddenFaceClassName = getMinesweeperCellFaceClassName({
-  state: "hidden",
-});
 
 export function MinesweeperTutorialCover({
   active,
@@ -88,7 +84,7 @@ export function MinesweeperTutorialCover({
                 <div
                   key={getCellKey(row, column)}
                   data-cover-step={row + column}
-                  className={hiddenFaceClassName}
+                  className={`aspect-square ${minesweeperToneClassNames.turf}`}
                 />
               ) : (
                 <div key={getCellKey(row, column)} className="aspect-square" />

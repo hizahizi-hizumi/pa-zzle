@@ -6,6 +6,7 @@ import {
 } from "@testing-library/react";
 import type { ComponentProps, ReactElement } from "react";
 import { MemoryRouter } from "react-router";
+import type { MinesweeperInputMode } from "@/games/minesweeper/input-mode";
 import type { MinesweeperVisibleCell } from "@/games/minesweeper/session/session";
 import { MinesweeperPlay } from "@/games/minesweeper/ui/MinesweeperPlay";
 
@@ -27,12 +28,13 @@ describe("MinesweeperPlay", () => {
   describe("プレイ中の場合", () => {
     const visibleCells: readonly MinesweeperVisibleCell[] = [
       { state: "hidden" },
-      { state: "revealed", adjacentMineCount: 1 },
+      { state: "revealed", adjacentMineCount: 1, settled: false },
       { state: "hidden" },
       { state: "hidden" },
     ];
     let onToggleFlag: (cellIndex: number) => void;
     let onRevealCell: (cellIndex: number) => void;
+    let onChangeInputMode: (inputMode: MinesweeperInputMode) => void;
     let onReplay: () => void;
     let onStartNewProblem: () => void;
     let onOpenGameHome: () => void;
@@ -42,6 +44,7 @@ describe("MinesweeperPlay", () => {
     beforeEach(() => {
       onToggleFlag = vi.fn();
       onRevealCell = vi.fn();
+      onChangeInputMode = vi.fn();
       onReplay = vi.fn();
       onStartNewProblem = vi.fn();
       onOpenGameHome = vi.fn();
@@ -62,6 +65,8 @@ describe("MinesweeperPlay", () => {
           result={null}
           recordFeedback={{ kind: "none" }}
           operation={null}
+          inputMode="reveal"
+          onChangeInputMode={onChangeInputMode}
           onRevealCell={onRevealCell}
           onToggleFlag={onToggleFlag}
           onChordCell={vi.fn()}
@@ -140,55 +145,81 @@ describe("MinesweeperPlay", () => {
       });
     });
 
-    test("ヘッダーの旗モード切替が初期状態で押されていないこと", () => {
-      const toggle = screen.getByRole("button", { name: "旗モード" });
+    test("旗モードの切り替えが初期状態で押されていないこと", () => {
+      const toggle = screen.getByRole("button", { name: /^旗 / });
 
       expect(toggle.getAttribute("aria-pressed")).toBe("false");
     });
 
-    test("旗モード切替を押すと旗モードが押された状態になること", () => {
-      const toggle = screen.getByRole("button", { name: "旗モード" });
+    test("「旗」を押すと、旗に切り替えることを通知すること", () => {
+      fireEvent.click(screen.getByRole("button", { name: /^旗 / }));
 
-      fireEvent.click(toggle);
+      expect(onChangeInputMode).toHaveBeenCalledWith("flag");
+    });
+  });
 
-      expect(toggle.getAttribute("aria-pressed")).toBe("true");
+  describe("旗に切り替えている場合", () => {
+    const visibleCells: readonly MinesweeperVisibleCell[] = [
+      { state: "hidden" },
+      { state: "hidden" },
+    ];
+    let onRevealCell: (cellIndex: number) => void;
+    let onToggleFlag: (cellIndex: number) => void;
+    let onChangeInputMode: (inputMode: MinesweeperInputMode) => void;
+
+    beforeEach(() => {
+      onRevealCell = vi.fn();
+      onToggleFlag = vi.fn();
+      onChangeInputMode = vi.fn();
+      render(
+        <MinesweeperPlay
+          renderSettingsDialog={() => null}
+          difficulty="1"
+          rows={1}
+          columns={2}
+          mineCount={1}
+          flagCount={0}
+          mistakeCount={0}
+          elapsedMs={0}
+          visibleCells={visibleCells}
+          progress="playing"
+          result={null}
+          recordFeedback={{ kind: "none" }}
+          operation={null}
+          inputMode="flag"
+          onChangeInputMode={onChangeInputMode}
+          onRevealCell={onRevealCell}
+          onToggleFlag={onToggleFlag}
+          onChordCell={vi.fn()}
+          onReplay={vi.fn()}
+          onStartNewProblem={vi.fn()}
+          onOpenGameHome={vi.fn()}
+          onBackToAppHome={vi.fn()}
+          onOpenHowToPlay={vi.fn()}
+          onClearAnimationComplete={vi.fn()}
+        />,
+      );
     });
 
-    describe("旗モードの場合", () => {
-      beforeEach(() => {
-        fireEvent.click(screen.getByRole("button", { name: "旗モード" }));
-      });
+    test("「旗」を押された状態で見せること", () => {
+      const pressed = screen
+        .getByRole("button", { name: /^旗 / })
+        .getAttribute("aria-pressed");
 
-      test("未開示マスを押すと旗操作を通知すること", () => {
-        fireEvent.click(screen.getByLabelText("マス 1 未開示"));
+      expect(pressed).toBe("true");
+    });
 
-        expect(onToggleFlag).toHaveBeenCalledWith(0);
-        expect(onRevealCell).not.toHaveBeenCalled();
-      });
+    test("未開示マスを押すと旗操作を通知すること", () => {
+      fireEvent.click(screen.getByLabelText("マス 1 未開示"));
 
-      test("旗モード切替をもう一度押すと開示モードへ戻ること", () => {
-        const toggle = screen.getByRole("button", { name: "旗モード" });
+      expect(onToggleFlag).toHaveBeenCalledWith(0);
+      expect(onRevealCell).not.toHaveBeenCalled();
+    });
 
-        fireEvent.click(toggle);
-        fireEvent.click(screen.getByLabelText("マス 1 未開示"));
+    test("「開く」を押すと、開くに切り替えることを通知すること", () => {
+      fireEvent.click(screen.getByRole("button", { name: "開く" }));
 
-        expect(toggle.getAttribute("aria-pressed")).toBe("false");
-        expect(onRevealCell).toHaveBeenCalledWith(0);
-      });
-
-      test("リセットすると開示モードへ戻ること", () => {
-        fireEvent.pointerDown(
-          screen.getByRole("button", { name: "その他の操作" }),
-          { button: 0, ctrlKey: false },
-        );
-        fireEvent.click(screen.getByRole("menuitem", { name: "リセット" }));
-
-        expect(
-          screen
-            .getByRole("button", { name: "旗モード" })
-            .getAttribute("aria-pressed"),
-        ).toBe("false");
-      });
+      expect(onChangeInputMode).toHaveBeenCalledWith("reveal");
     });
   });
 
@@ -209,7 +240,7 @@ describe("MinesweeperPlay", () => {
           elapsedMs={0}
           visibleCells={[
             { state: "hidden" },
-            { state: "revealed", adjacentMineCount: 1 },
+            { state: "revealed", adjacentMineCount: 1, settled: false },
             { state: "hidden" },
             { state: "hidden" },
           ]}
@@ -217,6 +248,8 @@ describe("MinesweeperPlay", () => {
           result={null}
           recordFeedback={{ kind: "none" }}
           operation={null}
+          inputMode="reveal"
+          onChangeInputMode={vi.fn()}
           onRevealCell={vi.fn()}
           onToggleFlag={vi.fn()}
           onChordCell={vi.fn()}
@@ -242,7 +275,7 @@ describe("MinesweeperPlay", () => {
   describe("地雷を踏んだ後の場合", () => {
     const visibleCells: readonly MinesweeperVisibleCell[] = [
       { state: "steppedMine" },
-      { state: "revealed", adjacentMineCount: 1 },
+      { state: "revealed", adjacentMineCount: 1, settled: false },
       { state: "hidden" },
       { state: "hidden" },
     ];
@@ -267,6 +300,8 @@ describe("MinesweeperPlay", () => {
           result={null}
           recordFeedback={{ kind: "none" }}
           operation={null}
+          inputMode="reveal"
+          onChangeInputMode={vi.fn()}
           onRevealCell={onRevealCell}
           onToggleFlag={onToggleFlag}
           onChordCell={vi.fn()}
@@ -309,9 +344,9 @@ describe("MinesweeperPlay", () => {
   describe("クリア演出中の場合", () => {
     const visibleCells: readonly MinesweeperVisibleCell[] = [
       { state: "mine" },
-      { state: "revealed", adjacentMineCount: 1 },
-      { state: "revealed", adjacentMineCount: 1 },
-      { state: "revealed", adjacentMineCount: 1 },
+      { state: "revealed", adjacentMineCount: 1, settled: false },
+      { state: "revealed", adjacentMineCount: 1, settled: false },
+      { state: "revealed", adjacentMineCount: 1, settled: false },
     ];
     let onRevealCell: (cellIndex: number) => void;
 
@@ -323,6 +358,8 @@ describe("MinesweeperPlay", () => {
           visibleCells={visibleCells}
           progress="clearing"
           operation={null}
+          inputMode="reveal"
+          onChangeInputMode={vi.fn()}
           onRevealCell={onRevealCell}
         />,
       );
@@ -338,10 +375,12 @@ describe("MinesweeperPlay", () => {
       expect(mine).toBeTruthy();
     });
 
-    test("旗モード切替を表示しないこと", () => {
-      const toggle = screen.queryByRole("button", { name: "旗モード" });
+    test("旗と地雷の数を残し、切り替えは操作できなくすること", () => {
+      const flagCount = screen.getByText(/^旗 /);
+      const mineCount = screen.getByText(/^地雷 /);
+      const inertArea = flagCount.closest("[inert]");
 
-      expect(toggle).toBeNull();
+      expect(inertArea?.contains(mineCount)).toBe(true);
     });
 
     test("盤面の操作を通知しないこと", () => {
@@ -496,9 +535,9 @@ function createResultProps(): ComponentProps<typeof MinesweeperPlay> {
     elapsedMs: 25_000,
     visibleCells: [
       { state: "steppedMine" },
-      { state: "revealed", adjacentMineCount: 1 },
-      { state: "revealed", adjacentMineCount: 1 },
-      { state: "revealed", adjacentMineCount: 1 },
+      { state: "revealed", adjacentMineCount: 1, settled: false },
+      { state: "revealed", adjacentMineCount: 1, settled: false },
+      { state: "revealed", adjacentMineCount: 1, settled: false },
     ],
     progress: "result",
     result: {
@@ -512,6 +551,8 @@ function createResultProps(): ComponentProps<typeof MinesweeperPlay> {
     },
     recordFeedback: { kind: "none" } as const,
     operation: null,
+    inputMode: "reveal" as const,
+    onChangeInputMode: vi.fn(),
     onRevealCell: vi.fn(),
     onToggleFlag: vi.fn(),
     onChordCell: vi.fn(),

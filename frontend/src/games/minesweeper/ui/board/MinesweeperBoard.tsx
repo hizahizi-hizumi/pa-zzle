@@ -1,12 +1,13 @@
 import type { ReactNode } from "react";
 
 import { MINESWEEPER_DISPLAY_NAME } from "@/games/minesweeper/display-name";
+import type { MinesweeperInputMode } from "@/games/minesweeper/input-mode";
 import type { MinesweeperVisibleCell } from "@/games/minesweeper/session/session";
 import type { MinesweeperCellCue } from "@/games/minesweeper/ui/board/cell-cue";
+import { BoardSpotlightAreas } from "@/games/minesweeper/ui/board/MinesweeperBoard/BoardSpotlightAreas";
+import { MinesweeperBoardSurface } from "@/games/minesweeper/ui/board/MinesweeperBoard/MinesweeperBoardSurface";
 import { MinesweeperCell } from "@/games/minesweeper/ui/board/MinesweeperBoard/MinesweeperCell";
 import { MinesweeperBoardGrid } from "@/games/minesweeper/ui/board/MinesweeperBoardGrid";
-
-export type MinesweeperInputMode = "reveal" | "flag";
 
 export type MinesweeperBoardProps = {
   rows: number;
@@ -93,8 +94,11 @@ export function MinesweeperBoard({
       columns={columns}
       role="group"
       aria-label={`${MINESWEEPER_DISPLAY_NAME}盤面`}
-      spotlightArea={spotlitCellIndices !== null}
     >
+      <MinesweeperBoardSurface rows={rows} columns={columns} cells={cells} />
+      {spotlitCellIndices !== null && (
+        <BoardSpotlightAreas rows={rows} columns={columns} cells={cells} />
+      )}
       {cells.map(function renderCell(cell, cellIndex) {
         return (
           <MinesweeperCell

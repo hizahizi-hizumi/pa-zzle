@@ -1,8 +1,8 @@
-import { useState } from "react";
-
+import type { CSSProperties } from "react";
 import { GamePlayFrame } from "@/components/GamePlayFrame";
 import type { MinesweeperDifficulty } from "@/games/minesweeper/difficulty";
 import { MINESWEEPER_DISPLAY_NAME } from "@/games/minesweeper/display-name";
+import type { MinesweeperInputMode } from "@/games/minesweeper/input-mode";
 import type {
   MinesweeperOperation,
   MinesweeperResult,
@@ -10,11 +10,8 @@ import type {
 import type { MinesweeperVisibleCell } from "@/games/minesweeper/session/session";
 import { MinesweeperClearAnimation } from "@/games/minesweeper/ui/board/clear/MinesweeperClearAnimation";
 import { InputModeToggle } from "@/games/minesweeper/ui/board/InputModeToggle";
-import {
-  MinesweeperBoard,
-  type MinesweeperInputMode,
-} from "@/games/minesweeper/ui/board/MinesweeperBoard";
-import { getMinesweeperBoardNonCellLengthPx } from "@/games/minesweeper/ui/board/MinesweeperBoardGrid";
+import { INPUT_MODE_TOGGLE_AREA_HEIGHT } from "@/games/minesweeper/ui/board/input-mode-toggle-area";
+import { MinesweeperBoard } from "@/games/minesweeper/ui/board/MinesweeperBoard";
 import { MinesweeperGround } from "@/games/minesweeper/ui/MinesweeperGround";
 import { minesweeperGroundDesign } from "@/games/minesweeper/ui/minesweeper-ground-design";
 import { MinesweeperResultScreen } from "@/games/minesweeper/ui/result/MinesweeperResultScreen";
@@ -32,6 +29,8 @@ type MinesweeperPlayProps = GamePlayScreenProps<
   mistakeCount: number;
   visibleCells: readonly MinesweeperVisibleCell[];
   operation: MinesweeperOperation | null;
+  inputMode: MinesweeperInputMode;
+  onChangeInputMode: (inputMode: MinesweeperInputMode) => void;
   onRevealCell: (cellIndex: number) => void;
   onToggleFlag: (cellIndex: number) => void;
   onChordCell: (cellIndex: number) => void;
@@ -50,6 +49,8 @@ export function MinesweeperPlay({
   mistakeCount,
   visibleCells,
   operation,
+  inputMode,
+  onChangeInputMode,
   onRevealCell,
   onToggleFlag,
   onChordCell,
@@ -62,19 +63,8 @@ export function MinesweeperPlay({
   onOpenDiagnostics,
   renderSettingsDialog,
 }: MinesweeperPlayProps) {
-  const [mode, setMode] = useState<MinesweeperInputMode>("reveal");
   const interactionEnabled = progress === "playing";
   useMinesweeperSoundEffects(operation, progress);
-
-  function handleReplay(): void {
-    setMode("reveal");
-    onReplay();
-  }
-
-  function handleStartNewProblem(): void {
-    setMode("reveal");
-    onStartNewProblem();
-  }
 
   return (
     <GamePlayFrame
@@ -84,18 +74,11 @@ export function MinesweeperPlay({
       background={<MinesweeperGround />}
       groundDesign={minesweeperGroundDesign}
       metrics={[
-        { type: "count", label: "地雷", count: mineCount },
-        { type: "count", label: "旗", count: flagCount },
         { type: "count", label: "ミス", count: mistakeCount },
         { type: "elapsed-time", elapsedMs },
       ]}
-      trailingAction={
-        interactionEnabled ? (
-          <InputModeToggle mode={mode} onChange={setMode} />
-        ) : null
-      }
-      onReplay={handleReplay}
-      onStartNewProblem={handleStartNewProblem}
+      onReplay={onReplay}
+      onStartNewProblem={onStartNewProblem}
       onOpenGameHome={onOpenGameHome}
       onBackToAppHome={onBackToAppHome}
       onOpenHowToPlay={onOpenHowToPlay}
@@ -106,34 +89,53 @@ export function MinesweeperPlay({
           difficulty={difficulty}
           result={clearedResult}
           recordFeedback={recordFeedback}
-          onReplay={handleReplay}
-          onStartNewProblem={handleStartNewProblem}
+          onReplay={onReplay}
+          onStartNewProblem={onStartNewProblem}
           onOpenGameHome={onOpenGameHome}
           onOpenDiagnostics={onOpenDiagnostics}
         />
       )}
     >
-      <main className="flex min-h-0 flex-1 items-center justify-center px-2 py-3 [container-type:size] sm:px-6">
-        <div
-          style={{
-            width: `min(100cqw, (100cqh - ${getMinesweeperBoardNonCellLengthPx(rows)}px) / ${rows} * ${columns} + ${getMinesweeperBoardNonCellLengthPx(columns)}px, 32rem)`,
-          }}
-        >
-          <MinesweeperClearAnimation
-            active={progress === "clearing"}
-            onComplete={onClearAnimationComplete}
+      <main className="min-h-0 flex-1 px-6 pb-5.75">
+        <div className="size-full [container-type:size]">
+          <div
+            className="flex size-full flex-col items-center justify-center gap-4.5"
+            style={
+              {
+                "--minesweeper-board-width": `min(100cqw, (100cqh - ${INPUT_MODE_TOGGLE_AREA_HEIGHT}) / ${rows} * ${columns}, 32rem)`,
+              } as CSSProperties
+            }
           >
-            <MinesweeperBoard
-              rows={rows}
-              columns={columns}
-              cells={visibleCells}
-              mode={mode}
-              interactionDisabled={!interactionEnabled}
-              onRevealCell={onRevealCell}
-              onToggleFlag={onToggleFlag}
-              onChordCell={onChordCell}
-            />
-          </MinesweeperClearAnimation>
+            <div className="w-(--minesweeper-board-width)">
+              <MinesweeperClearAnimation
+                active={progress === "clearing"}
+                onComplete={onClearAnimationComplete}
+              >
+                <MinesweeperBoard
+                  rows={rows}
+                  columns={columns}
+                  cells={visibleCells}
+                  mode={inputMode}
+                  interactionDisabled={!interactionEnabled}
+                  onRevealCell={onRevealCell}
+                  onToggleFlag={onToggleFlag}
+                  onChordCell={onChordCell}
+                />
+              </MinesweeperClearAnimation>
+            </div>
+            {/* 縦に長い盤でも数が収まる幅を、切り替えに残す。解き終えた後も、数を見せるために残す。 */}
+            <div
+              inert={!interactionEnabled}
+              className="w-[max(var(--minesweeper-board-width),min(100cqw,17rem))]"
+            >
+              <InputModeToggle
+                mode={inputMode}
+                flagCount={flagCount}
+                mineCount={mineCount}
+                onChange={onChangeInputMode}
+              />
+            </div>
+          </div>
         </div>
       </main>
     </GamePlayFrame>

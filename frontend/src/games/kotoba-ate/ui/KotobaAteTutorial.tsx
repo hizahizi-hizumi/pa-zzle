@@ -23,6 +23,7 @@ import {
   type KotobaAteKanaSource,
 } from "@/games/kotoba-ate/puzzle/draft";
 import {
+  KOTOBA_ATE_GUESS_LIMIT,
   listKotobaAteCarriedKana,
   listKotobaAteOpenedKana,
 } from "@/games/kotoba-ate/puzzle/rules";
@@ -115,7 +116,7 @@ const goalBoardState = kotobaAteTutorial.goal();
 const KEYBOARD_BOTTOM_ROOM = "0.5rem";
 
 const TABLE_WIDTH = "28rem";
-const TABLE_ACTION_HEIGHT = "clamp(2.25rem, 10cqh, 3.25rem)";
+const TABLE_ACTION_HEIGHT = "clamp(2.75rem, 10cqh, 3.25rem)";
 
 const tableKeySize = {
   keyHeight: `clamp(1.75rem, calc((100cqh - ${TABLE_ACTION_HEIGHT} - ${KEYBOARD_BOTTOM_ROOM} - 2.75rem) / 5), 3.25rem)`,
@@ -606,6 +607,10 @@ export function KotobaAteTutorial({
                     onPressUnlocatedKana={input.pressUnlocatedKana}
                     figure={{
                       rowCapacity: TUTORIAL_ROW_CAPACITY,
+                      reservedRowCount: showsGoal
+                        ? goalBoardState.puzzleState.guesses.length
+                        : undefined,
+                      status: showsGoal ? "guesses-left" : "unseen",
                       spotlighting: !showsGoal && reasonPlaces.length > 0,
                       renderKanaOverlay: showsGoal
                         ? undefined
@@ -626,6 +631,7 @@ export function KotobaAteTutorial({
                         onSelectRow: selectRow,
                       }}
                       erasable={input.erasable}
+                      guessesLeft={KOTOBA_ATE_GUESS_LIMIT - markedWords.length}
                       complete={input.complete && reveal.settled}
                       interactionDisabled={interactionDisabled}
                       ended={false}

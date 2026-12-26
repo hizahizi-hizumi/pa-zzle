@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { playPartStyles } from "@/components/play-part-styles";
 import type { KotobaAteKana } from "@/games/kotoba-ate/puzzle/kana";
 import { usePassedKanaTint } from "@/games/kotoba-ate/ui/board/KotobaAteBoard/CurrentWord/WordSlot/use-passed-kana-tint";
 import { KotobaAteKanaText } from "@/games/kotoba-ate/ui/board/KotobaAteBoard/KotobaAteKanaText";
@@ -6,6 +7,7 @@ import type {
   KotobaAteWordSlotContent,
   KotobaAteWordSlotView,
 } from "@/games/kotoba-ate/ui/board/word-slot-view";
+import { knownKanaFontClassName } from "@/games/kotoba-ate/ui/kana-font";
 import { keyFocusClassName } from "@/games/kotoba-ate/ui/keyboard/key-focus";
 import { useReleaseHandlers } from "@/games/kotoba-ate/ui/keyboard/key-press";
 import { describeKotobaAteKana } from "@/games/kotoba-ate/ui/mark-names";
@@ -21,8 +23,8 @@ type WordSlotProps = {
   overlay?: ReactNode;
 };
 
-const knownClassName = "font-extrabold text-(--kotoba-known)";
-const placedClassName = "font-medium text-(--kotoba-placed)";
+const knownClassName = `${knownKanaFontClassName} text-play-given`;
+const placedClassName = "font-medium text-play-own";
 const replyTransitionClassName =
   "transition-[color,opacity] duration-(--kana-change) ease-standard motion-reduce:transition-none";
 
@@ -121,7 +123,8 @@ export function WordSlot({
       {vacatedClassName === null ? null : returningKana === null ? (
         <span
           className={cn(
-            "col-start-1 row-start-1 size-[0.62em] rounded-full bg-(--kotoba-hollow)",
+            playPartStyles.slot,
+            "col-start-1 row-start-1 size-[0.68em] rounded-full",
             vacatedClassName,
           )}
         />
@@ -137,7 +140,7 @@ export function WordSlot({
         </span>
       )}
       {content.type === "empty" ? null : content.type === "pending" ? (
-        <span className="col-start-1 row-start-1 font-medium text-(--kotoba-placed) text-[0.5em]">
+        <span className="col-start-1 row-start-1 font-medium text-play-own text-[0.5em]">
           {content.romaji}
         </span>
       ) : (
@@ -151,13 +154,16 @@ export function WordSlot({
       {content.type === "placed" && content.coveredKana !== null ? (
         <span
           aria-hidden="true"
-          className="absolute top-0 font-bold text-(--kotoba-known) text-[0.24em]"
+          className={cn(
+            knownClassName,
+            "absolute top-0 -translate-y-1/2 text-[0.24em]",
+          )}
         >
           {content.coveredKana}
         </span>
       ) : null}
       {receivesNextKana ? (
-        <span className="absolute bottom-0 h-[3px] w-[0.6em] rounded-full bg-(--kotoba-placed)" />
+        <span className="absolute bottom-0 h-[3px] w-[0.6em] bg-play-own" />
       ) : null}
       {overlay}
     </button>

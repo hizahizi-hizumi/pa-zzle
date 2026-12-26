@@ -1,29 +1,44 @@
 import { HowToPlayPressHint } from "@/components/HowToPlayPressHint";
+import { getPlaySceneAttributes } from "@/components/play-scene";
+import type { MinesweeperInputMode } from "@/games/minesweeper/input-mode";
 import { InputModeToggle } from "@/games/minesweeper/ui/board/InputModeToggle";
-import type { MinesweeperInputMode } from "@/games/minesweeper/ui/board/MinesweeperBoard";
-import { MinesweeperGround } from "@/games/minesweeper/ui/MinesweeperGround";
+import { minesweeperGroundDesign } from "@/games/minesweeper/ui/minesweeper-ground-design";
 
 type ModeToggleProps = {
   mode: MinesweeperInputMode;
+  flagCount: number;
+  mineCount: number;
   hinted: boolean;
   onChange: (mode: MinesweeperInputMode) => void;
 };
 
-// 旗モードの面と例の背景が同色になること、開くボタンの指と手がかりの指が重なることを避ける。
-export function ModeToggle({ mode, hinted, onChange }: ModeToggleProps) {
+export function ModeToggle({
+  mode,
+  flagCount,
+  mineCount,
+  hinted,
+  onChange,
+}: ModeToggleProps) {
   return (
-    <span className="relative flex overflow-visible rounded-lg">
-      <span className="relative flex overflow-hidden rounded-lg p-1">
-        <span aria-hidden="true" className="absolute inset-0">
-          <MinesweeperGround />
-        </span>
-        <span className="relative flex">
-          <InputModeToggle mode={mode} onChange={onChange} />
-        </span>
-      </span>
-      {hinted ? (
-        <HowToPlayPressHint frame="outside" outline="rounded" pointer="none" />
-      ) : null}
-    </span>
+    <div
+      {...getPlaySceneAttributes(minesweeperGroundDesign)}
+      className="w-[min(100cqw,20rem)]"
+    >
+      <InputModeToggle
+        mode={mode}
+        flagCount={flagCount}
+        mineCount={mineCount}
+        onChange={onChange}
+        renderOverlay={(buttonMode) =>
+          hinted && buttonMode === "flag" ? (
+            <HowToPlayPressHint
+              frame="outside"
+              outline="slightly-rounded"
+              pointer="inside-corner"
+            />
+          ) : null
+        }
+      />
+    </div>
   );
 }
