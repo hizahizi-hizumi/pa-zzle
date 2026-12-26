@@ -33,14 +33,6 @@ frontend/node_modules/.bin/vite --config frontend/vite.chatgpt.config.ts --host 
 
 - ChatGPT環境で画面確認する場合は、`docs/メモ/ChatGPT画面確認.md` の手順に従い、`scripts/chatgpt_playwright.py` を使って描画・操作・スクリーンショット・ブラウザエラーまで確認する。
 
-### Backend
-
-```sh
-uv run --directory backend pytest # pytest のテスト実行
-uv run --directory backend mypy . # mypy の型チェック
-uv run --directory backend ruff check . # Ruff の静的解析
-```
-
 ## 検証
 
 - 変更の種類から必要な品質検証を選び、実施した根拠と未確認事項をPRに残す。選び方と判定は `docs/開発/品質検証手順.md` に従う。
