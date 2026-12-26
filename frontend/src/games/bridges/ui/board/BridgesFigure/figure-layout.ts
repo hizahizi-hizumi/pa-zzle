@@ -2,27 +2,21 @@ import { getBridgesNetwork } from "@/games/bridges/puzzle/board";
 import type { BridgeCount } from "@/games/bridges/puzzle/state";
 import {
   GHOST_EXTRA_WIDTH,
-  POST_DISTANCE,
-  POST_RADIUS,
   REMOVAL_EXTRA_WIDTH,
 } from "@/games/bridges/ui/board/BridgesFigure/figure-appearance";
-import type {
-  BridgesBlockedAttempt,
-  PlankLayout,
-} from "@/games/bridges/ui/board/BridgesFigure/figure-contract";
+import type { BridgesBlockedAttempt } from "@/games/bridges/ui/board/BridgesFigure/figure-contract";
 import {
   type BoardPoint,
   type BoardSegment,
   type BoardView,
-  getBridgeLineOffsets,
   getEdgeViewSegment,
+  ISLAND_RADIUS,
 } from "@/games/bridges/ui/board/board-geometry";
-
-/** 小さい盤面では横木が点につぶれるため省き、板の幅と間隔を広げる。 */
-export const plankLayouts = {
-  regular: { single: 0.26, double: 0.18, spacing: 0.3, seams: true },
-  compact: { single: 0.3, double: 0.2, spacing: 0.34, seams: false },
-} as const satisfies Record<string, PlankLayout>;
+import {
+  getFootprintHalfWidth,
+  type PlankLayout,
+  plankLayouts,
+} from "@/games/bridges/ui/board/plank-layout";
 
 export function offsetSegment(
   { start, end }: BoardSegment,
@@ -37,49 +31,27 @@ export function offsetSegment(
   return { start: shift(start), end: shift(end) };
 }
 
-export function getPlankWidth(count: BridgeCount, layout: PlankLayout): number {
-  return count === 2 ? layout.double : layout.single;
-}
-
-export function getPlankOffsets(
-  count: BridgeCount,
-  layout: PlankLayout,
-): readonly number[] {
-  return getBridgeLineOffsets(count, layout.spacing);
-}
-
-export function getFootprintHalfWidth(
-  count: BridgeCount,
-  layout: PlankLayout,
-): number {
-  const offsets = getPlankOffsets(count, layout);
-  return Math.max(...offsets.map(Math.abs)) + getPlankWidth(count, layout) / 2;
-}
-
-export function listPostPoints(
+/** 横木の継ぎ目が、始点の島の岸から、終点の `endInset` だけ手前までを等分するように引く。 */
+export function getSeamPath(
   { start, end }: BoardSegment,
-  count: BridgeCount,
-  layout: PlankLayout,
-): BoardPoint[] {
+  plankWidth: number,
+  seamPitch: number,
+  endInset: number,
+): string {
+  const horizontal = start.y === end.y;
   const length = Math.hypot(end.x - start.x, end.y - start.y);
-  const along = {
-    x: (end.x - start.x) / length,
-    y: (end.y - start.y) / length,
-  };
-  const across = { x: -along.y, y: along.x };
-  const side = getFootprintHalfWidth(count, layout) + POST_RADIUS * 0.4;
-  return ([0, 1] as const).flatMap((endIndex) => {
-    const [origin, direction] = endIndex === 0 ? [start, 1] : [end, -1];
-    const base = {
-      x: origin.x + along.x * POST_DISTANCE * direction,
-      y: origin.y + along.y * POST_DISTANCE * direction,
-    };
-    return [-1, 1].map((sign) => ({
-      x: base.x + across.x * side * sign,
-      y: base.y + across.y * side * sign,
-    }));
-  });
+  const direction = Math.sign(horizontal ? end.x - start.x : end.y - start.y);
+  const span = length - ISLAND_RADIUS - endInset;
+  const deckCount = Math.round(span / seamPitch);
+  return Array.from({ length: deckCount - 1 }, (_, index) => {
+    const along =
+      direction * (ISLAND_RADIUS + (span * (index + 1)) / deckCount);
+    return horizontal
+      ? `M${start.x + along} ${start.y - plankWidth / 2}v${plankWidth}`
+      : `M${start.x - plankWidth / 2} ${start.y + along}h${plankWidth}`;
+  }).join("");
 }
+
 export function getGhostBridgeWidth(
   current: BridgeCount,
   compact = false,
@@ -90,6 +62,7 @@ export function getGhostBridgeWidth(
     ? getFootprintHalfWidth(current, layout) * 2 + REMOVAL_EXTRA_WIDTH
     : getFootprintHalfWidth(next, layout) * 2 + GHOST_EXTRA_WIDTH;
 }
+
 export function getBlockedAttemptSegment(
   view: BoardView,
   { edge, island }: BridgesBlockedAttempt,

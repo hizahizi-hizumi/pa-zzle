@@ -351,12 +351,13 @@ export function BridgesTutorial({
                 edgeNotice={live ? edgeNotice : null}
                 clearing={live && progress.phase === "solved"}
                 solved={
-                  live &&
-                  (progress.phase === "solved" ||
-                    progress.phase === "completed")
+                  showsGoal ||
+                  (live &&
+                    (progress.phase === "solved" ||
+                      progress.phase === "completed"))
                 }
                 interactionDisabled={!live || !solving}
-                showsSea
+                sea="waves"
                 cues={
                   live
                     ? getCues(boardState, markedEdges, guiding, recallId)

@@ -9,14 +9,6 @@ export type BridgesFigureGuide = {
 
 export type BridgesBlockedAttempt = { edge: number; island: number };
 
-/** 図の寸法はマス幅を1とする。 */
-export type PlankLayout = {
-  single: number;
-  double: number;
-  spacing: number;
-  seams: boolean;
-};
-
 export type LitDeckWave = {
   depth: number;
   origin: BoardPoint | null;

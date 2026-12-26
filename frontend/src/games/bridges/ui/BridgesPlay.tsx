@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { type CSSProperties, useEffect, useRef, useState } from "react";
 
 import { GamePlayFrame } from "@/components/GamePlayFrame";
 import { UndoButton } from "@/components/UndoButton";
@@ -15,7 +15,12 @@ import type { BridgesCycleDirection } from "@/games/bridges/puzzle/transitions";
 import { BridgesGround } from "@/games/bridges/ui/BridgesGround";
 import { BridgesSeparationNotice } from "@/games/bridges/ui/BridgesPlay/BridgesSeparationNotice";
 import { BridgesStatusAnnouncement } from "@/games/bridges/ui/BridgesPlay/BridgesStatusAnnouncement";
+import { useOpenSea } from "@/games/bridges/ui/BridgesPlay/use-open-sea";
 import { BridgesBoard } from "@/games/bridges/ui/board/BridgesBoard";
+import {
+  createBoardView,
+  getIslandSpan,
+} from "@/games/bridges/ui/board/board-geometry";
 import { BOARD_SETTLE_DELAY_MS } from "@/games/bridges/ui/board-settle-delay";
 import { bridgesGroundDesign } from "@/games/bridges/ui/bridges-ground-design";
 import { BridgesResultScreen } from "@/games/bridges/ui/result/BridgesResultScreen";
@@ -34,8 +39,8 @@ type BridgesPlayProps = GamePlayScreenProps<BridgesDifficulty, BridgesResult> &
     bridges: readonly BridgeCount[];
     islandStatuses: readonly BridgesIslandStatus[];
     separatedGroupCount: number | null;
-    undoCount: number;
     edgeNotice: BridgesEdgeNotice | null;
+    undoCount: number;
     onCycleEdge: (edge: number, direction?: BridgesCycleDirection) => void;
   };
 
@@ -49,8 +54,8 @@ export function BridgesPlay({
   bridges,
   islandStatuses,
   separatedGroupCount,
-  undoCount,
   edgeNotice,
+  undoCount,
   canUndo,
   canRestart,
   onCycleEdge,
@@ -66,6 +71,10 @@ export function BridgesPlay({
   renderSettingsDialog,
 }: BridgesPlayProps) {
   useBridgesSoundEffects(edgeNotice, progress, board, bridges);
+  const view = createBoardView(board);
+  const seaRef = useRef<HTMLDivElement>(null);
+  const boardFrameRef = useRef<HTMLDivElement>(null);
+  const noticeRef = useRef<HTMLParagraphElement>(null);
   // 盤面ごとに待ち直すので、組の数ではなく今の盤面の橋の並びで、続いた盤面かを見分ける。
   const [settledBridges, setSettledBridges] = useState<
     readonly BridgeCount[] | null
@@ -89,6 +98,14 @@ export function BridgesPlay({
       setSettledBridges(null);
     };
   }, [bridges, separatedGroupCount]);
+
+  const openSea = useOpenSea({
+    board,
+    seaRef,
+    boardFrameRef,
+    noticeRef,
+    noticeShown: shownSeparatedGroupCount !== null,
+  });
 
   return (
     <GamePlayFrame
@@ -122,41 +139,64 @@ export function BridgesPlay({
         />
       )}
     >
-      {/* 盤面の絵は外周の島の周りに海の余白を持ち、画面端から始まるタッチ（ブラウザの戻る操作）から島を離すので、左右の余白は狭くてよい。 */}
-      <main className="flex min-h-0 flex-1 items-center justify-center px-2 py-2 [container-type:size] sm:px-6">
-        <div className="relative aspect-square w-[min(100cqw,100cqh)]">
-          <BridgesBoard
-            board={board}
-            bridges={bridges}
-            islandStatuses={islandStatuses}
-            edgeNotice={edgeNotice}
-            clearing={progress === "clearing"}
-            solved={progress !== "playing"}
-            interactionDisabled={progress !== "playing"}
-            // 盤面は第2引数に押し方を渡すので、プレイの第2引数（回す向き）へ流さないよう包む。
-            onCycleEdge={(edge) => onCycleEdge(edge)}
-            onCycleEdgeBackward={(edge) => onCycleEdge(edge, "backward")}
-            onClearAnimationComplete={onClearAnimationComplete}
+      <div
+        // 待ったの下は、高さ659pxのスマートフォンの画面で23px（1.4375rem）空ける。画面の高さが636px（39.75rem）になるまでに、盤面へ高さを渡して0にする。
+        // 島の左右は24px空ける。マスの多い盤面は橋を押し分けにくいので、外側の指を受ける余白を画面の端から8pxまで広げ、その分だけマスを大きくする。
+        className="contents [--bridges-board-top-clearance:1.875rem] [--bridges-footer-height:calc(6.5rem+clamp(0rem,100svh-39.75rem,1.4375rem))] [--bridges-island-span:min(max(100cqw-3rem,(100cqw-1rem)/var(--bridges-view-ratio)),100cqh)]"
+        style={
+          {
+            "--bridges-view-ratio": view.width / getIslandSpan(board),
+          } as CSSProperties
+        }
+      >
+        <main className="relative flex min-h-0 flex-1 items-center justify-center pt-(--bridges-board-top-clearance) [container-type:size]">
+          <div
+            ref={seaRef}
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-7 -bottom-(--bridges-footer-height)"
           />
-        </div>
-        <BridgesStatusAnnouncement
-          board={board}
-          notice={edgeNotice}
-          solved={progress !== "playing"}
-          separatedGroupCount={shownSeparatedGroupCount}
-        />
-      </main>
-      <footer className="grid h-28 shrink-0 content-end px-4 pb-2">
-        {/* 一言の有無で待ったのボタンと盤面を動かさないよう、一言の場所を空けておく。 */}
-        <div className="flex h-12 items-end justify-center">
-          {shownSeparatedGroupCount !== null && (
-            <BridgesSeparationNotice groupCount={shownSeparatedGroupCount} />
-          )}
-        </div>
-        <div className="flex h-14 items-center justify-center">
-          <UndoButton disabled={!canUndo} onUndo={onUndo} />
-        </div>
-      </footer>
+          <div
+            ref={boardFrameRef}
+            // 盤面は、外周の島の外側にも指を受ける余白を持つ。
+            className="relative aspect-square w-[calc(var(--bridges-island-span)*var(--bridges-view-ratio))] shrink-0"
+          >
+            <BridgesBoard
+              board={board}
+              bridges={bridges}
+              islandStatuses={islandStatuses}
+              edgeNotice={edgeNotice}
+              clearing={progress === "clearing"}
+              solved={progress !== "playing"}
+              interactionDisabled={progress !== "playing"}
+              sea={openSea ?? "none"}
+              // 盤面は第2引数に押し方を渡すので、プレイの第2引数（回す向き）へ流さないよう包む。
+              onCycleEdge={(edge) => onCycleEdge(edge)}
+              onCycleEdgeBackward={(edge) => onCycleEdge(edge, "backward")}
+              onClearAnimationComplete={onClearAnimationComplete}
+            />
+          </div>
+          <BridgesStatusAnnouncement
+            board={board}
+            notice={edgeNotice}
+            solved={progress !== "playing"}
+            separatedGroupCount={shownSeparatedGroupCount}
+          />
+        </main>
+        <footer className="relative h-(--bridges-footer-height) shrink-0 px-4">
+          {/* 一言の有無で待ったのボタンと盤面を動かさないよう、一言の場所を空けておく。 */}
+          <div className="flex h-12 items-end justify-center">
+            {shownSeparatedGroupCount !== null && (
+              <BridgesSeparationNotice
+                ref={noticeRef}
+                groupCount={shownSeparatedGroupCount}
+              />
+            )}
+          </div>
+          <div className="flex h-14 items-center justify-center">
+            <UndoButton disabled={!canUndo} onUndo={onUndo} />
+          </div>
+        </footer>
+      </div>
     </GamePlayFrame>
   );
 }

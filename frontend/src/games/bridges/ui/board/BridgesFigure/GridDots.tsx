@@ -1,3 +1,4 @@
+import { getBridgesNetwork } from "@/games/bridges/puzzle/board";
 import { GRID_DOT_RADIUS } from "@/games/bridges/ui/board/BridgesFigure/figure-appearance";
 import {
   type BoardPoint,
@@ -6,13 +7,24 @@ import {
 } from "@/games/bridges/ui/board/board-geometry";
 import { bridgesToneClassNames } from "@/games/bridges/ui/bridges-tone";
 
-type GridDotsProps = { view: BoardView };
+type GridDotsProps = { view: BoardView; hiddenUnderEdges: readonly number[] };
 
-export function GridDots({ view }: GridDotsProps) {
+export function GridDots({ view, hiddenUnderEdges }: GridDotsProps) {
   const { board } = view;
+  const { edges } = getBridgesNetwork(board);
   const occupied = new Set(
     board.islands.map(({ row, column }) => row * board.width + column),
   );
+  for (const edge of hiddenUnderEdges) {
+    const { from, to, orientation } = edges[edge]!;
+    const [start, end] = [board.islands[from]!, board.islands[to]!].map(
+      ({ row, column }) => row * board.width + column,
+    ) as [number, number];
+    const step = orientation === "horizontal" ? 1 : board.width;
+    for (let cell = start; cell < end; cell += step) {
+      occupied.add(cell);
+    }
+  }
   const dots: BoardPoint[] = [];
   for (let row = 0; row < board.height; row += 1) {
     for (let column = 0; column < board.width; column += 1) {

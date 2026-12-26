@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 
 import { HowToPlayPressHint } from "@/components/HowToPlayPressHint";
 import { HowToPlayVerdictMark } from "@/components/HowToPlayVerdictMark";
+import { getPlaySceneAttributes } from "@/components/play-scene";
 import type { BridgesEdgeNotice } from "@/games/bridges/play/use-bridges-play";
 import {
   type BridgesBoard as BridgesBoardState,
@@ -27,6 +28,7 @@ import {
   getIslandCenter,
   toViewPoint,
 } from "@/games/bridges/ui/board/board-geometry";
+import { bridgesGroundDesign } from "@/games/bridges/ui/bridges-ground-design";
 import { cn } from "@/lib/utils";
 
 type ExampleBoardProps = {
@@ -45,6 +47,8 @@ type ExampleBoardProps = {
   onMissPress: () => void;
   onClearAnimationComplete: () => void;
 };
+
+const playScene = getPlaySceneAttributes(bridgesGroundDesign);
 
 const CANDIDATE_MARK_SIZE =
   "max(18px, calc(var(--bridges-figure-cell) * 0.42))";
@@ -124,11 +128,12 @@ export function ExampleBoard({
 
   return (
     <div
+      {...playScene}
       className={cn(
         "relative shrink-0 overflow-hidden rounded-md",
         bridgesFigureCellClassName,
       )}
-      style={getBridgesFigureBoxStyle(board)}
+      style={{ ...playScene.style, ...getBridgesFigureBoxStyle(board) }}
     >
       <BridgesBoard
         board={board}
@@ -138,7 +143,7 @@ export function ExampleBoard({
         clearing={clearing}
         solved={solved}
         interactionDisabled={solved}
-        showsSea
+        sea="surface"
         touchScrollLock="islands"
         selectedIsland={selectedIsland}
         onCycleEdge={(edge, gesture) =>

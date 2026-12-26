@@ -1,51 +1,49 @@
+import { playPartStyles } from "@/components/play-part-styles";
 import type { BridgesIslandStatus } from "@/games/bridges/puzzle/rules";
 
+/** 線の太さは、盤面の大きさによらず画面の px でそろえる。 */
+const screenPxStroke = "fill-none [vector-effect:non-scaling-stroke]";
+const outline = `stroke-play-line stroke-(length:--border-width-play-line) ${screenPxStroke}`;
+
 export const bridgesToneClassNames = {
-  sea: "bg-[#8dbecb] dark:bg-[#18404f]",
-  seaFill: "fill-[#8dbecb] dark:fill-[#18404f]",
-  seaWave: "stroke-white/55 dark:stroke-[#d9f3f2]/35",
-  gridDot: "fill-white/70 dark:fill-[#d9f3f2]/45",
-  bridgeShadow: "stroke-[#1f5a63]/30 dark:stroke-black/40",
-  bridgeRail: "stroke-[#5a361a] dark:stroke-[#94663a]",
-  bridgeDeck: "stroke-[#9e6a3a] dark:stroke-[#c99358]",
-  bridgeSeam: "stroke-[#5a361a]/45 dark:stroke-[#6e4523]/45",
-  bridgeDeckLit: "stroke-[#e2b277] dark:stroke-[#eec48a]",
-  bridgePost: "fill-[#5a361a] dark:fill-[#94663a]",
-  blockingBridge: "stroke-[#ff5c7a] dark:stroke-[#ff7a91]",
-  blockingCasing: "stroke-white dark:stroke-[#fff1f3]",
-  guideCasing: "stroke-white/90 dark:stroke-[#06202b]/90",
-  guide: "stroke-[#0f4466] dark:stroke-white",
-  guideBand: "fill-[#0f4466]/15 dark:fill-white/12",
-  guideGhost: "stroke-[#9e6a3a]/55 dark:stroke-[#c99358]/55",
-  guideRemoval: "stroke-[#8dbecb]/75 dark:stroke-[#18404f]/75",
+  sea: "fill-play-ground",
+  seaWave: "fill-none stroke-white/55",
+  gridDot: "fill-white/72",
+  bridgeShadow: "stroke-[#1f5a63]/30",
+  bridgeRail: outline,
+  bridgeDeck: "stroke-play-own",
+  bridgeSeam: `stroke-[color-mix(in_oklab,var(--play-own-color)_72%,black)] stroke-1 ${screenPxStroke}`,
+  bridgeDeckLit: "stroke-[#e2b277]",
+  blockingBridge: "stroke-play-wrong",
+  blockingCasing: "stroke-[#ffd9d2]",
+  guide: "fill-none stroke-play-line",
+  ropeCasing: "fill-none stroke-white/45",
+  guideCasing: "fill-none stroke-white/90",
+  openLane: "fill-white/45",
+  guideGhost: "stroke-play-own/55",
+  guideRemoval: "stroke-play-ground/75",
 } as const;
 
 export type BridgesIslandTone = {
   land: string;
-  outline: string;
   clue: string;
   rim?: string;
 };
-
-const islandOutline = "stroke-[#163843] dark:stroke-[#0b1d24]";
 
 export const bridgesIslandTones: Readonly<
   Record<BridgesIslandStatus, BridgesIslandTone>
 > = {
   short: {
-    land: "fill-[#f7e8c6] dark:fill-[#d8c49a]",
-    outline: islandOutline,
-    clue: "fill-[#163843] dark:fill-[#10262d]",
+    land: "fill-[#f6e4b6]",
+    clue: playPartStyles.given,
   },
   exact: {
-    land: "fill-[#2a7f26] dark:fill-[#5aac45]",
-    outline: islandOutline,
-    clue: "fill-white dark:fill-[#0b2e13]",
+    land: "fill-[#2f7a43]",
+    clue: `${playPartStyles.done} fill-white`,
   },
   over: {
-    land: "fill-[#a8243e] dark:fill-[#a8324c]",
-    outline: islandOutline,
-    rim: "stroke-[#ffd6dc]",
-    clue: "fill-white",
+    land: "fill-play-wrong",
+    rim: "stroke-[#ffd9d2]",
+    clue: `${playPartStyles.wrong} fill-white`,
   },
 };

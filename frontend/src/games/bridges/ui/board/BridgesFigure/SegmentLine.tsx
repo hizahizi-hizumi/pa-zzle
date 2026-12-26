@@ -3,7 +3,7 @@ import type { BoardSegment } from "@/games/bridges/ui/board/board-geometry";
 type SegmentLineProps = {
   segment: BoardSegment;
   className: string;
-  strokeWidth: number;
+  strokeWidth?: number;
   strokeDasharray?: string;
   opacity?: number;
 };

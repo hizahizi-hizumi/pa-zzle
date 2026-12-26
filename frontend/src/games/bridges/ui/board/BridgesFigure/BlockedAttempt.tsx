@@ -3,19 +3,23 @@ import {
   BLOCKED_ATTEMPT_OPACITY,
   bridgesFigureParts,
 } from "@/games/bridges/ui/board/BridgesFigure/figure-appearance";
-import type { PlankLayout } from "@/games/bridges/ui/board/BridgesFigure/figure-contract";
-import { getPlankWidth } from "@/games/bridges/ui/board/BridgesFigure/figure-layout";
 import type { BoardSegment } from "@/games/bridges/ui/board/board-geometry";
+import {
+  getPlankWidth,
+  type PlankLayout,
+} from "@/games/bridges/ui/board/plank-layout";
 
 type BlockedAttemptProps = {
   segment: BoardSegment;
   layout: PlankLayout;
+  seamPitch: number;
   opacity: number;
 };
 
 export function BlockedAttempt({
   segment,
   layout,
+  seamPitch,
   opacity,
 }: BlockedAttemptProps) {
   const horizontal = segment.start.y === segment.end.y;
@@ -33,7 +37,8 @@ export function BlockedAttempt({
         <BridgePlank
           segment={segment}
           width={getPlankWidth(1, layout)}
-          seams={layout.seams}
+          seamPitch={seamPitch}
+          endInset={0}
         />
       </g>
     </g>

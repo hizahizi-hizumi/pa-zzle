@@ -13,6 +13,7 @@ import { HowToPlayScoreRow } from "@/components/HowToPlayScoreRow";
 import { HowToPlaySection } from "@/components/HowToPlaySection";
 import { howToPlayAvailabilityClassNames } from "@/components/how-to-play-availability";
 import { playMenuOperationItems } from "@/components/play-menu-operations";
+import { getPlaySceneAttributes } from "@/components/play-scene";
 import { UndoButton } from "@/components/UndoButton";
 import pictogramSvg from "@/games/bridges/assets/pictogram.svg?raw";
 import { BRIDGES_DISPLAY_NAME } from "@/games/bridges/display-name";
@@ -212,7 +213,12 @@ export function BridgesHowToPlayDialog({
           <HowToPlaySection title="やり直し">
             <HowToPlayOperationRow
               visual={
-                <span aria-hidden="true" inert className="flex">
+                <span
+                  aria-hidden="true"
+                  inert
+                  className="flex"
+                  {...getPlaySceneAttributes(bridgesGroundDesign)}
+                >
                   <UndoButton disabled={false} onUndo={ignoreFigurePress} />
                 </span>
               }
