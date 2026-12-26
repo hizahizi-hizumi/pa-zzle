@@ -84,7 +84,6 @@ describe("TutorialStage", () => {
           pictogramSvg="<svg></svg>"
           background={<div />}
           groundDesign={{
-            motifUrl: "/motif.svg",
             groundColor: "#8dbecb",
             lineColor: "#1b4f60",
             ownColor: "#a4541a",
@@ -129,12 +128,6 @@ describe("TutorialStage", () => {
   describe("入口を見せる場合", () => {
     beforeEach(() => {
       renderStage();
-    });
-
-    test("見出しに、押した跡を重ねないこと", () => {
-      const motif = document.querySelector("image[filter]");
-
-      expect(motif).toBeNull();
     });
 
     test("ゴールの盤面に、何をするパズルかとゴールの一言を添え、はじめるだけを出すこと", () => {

@@ -1,8 +1,6 @@
 import type { PlayGroundDesign } from "@/components/PlayGroundOverlay";
-import motifUrl from "@/games/magic-square/assets/ground-motif.svg";
 
 export const magicSquareGroundDesign = {
-  motifUrl,
   groundColor: "#e2c9ba",
   lineColor: "#8a4326",
   ownColor: "oklch(0.44 0.12 48)",

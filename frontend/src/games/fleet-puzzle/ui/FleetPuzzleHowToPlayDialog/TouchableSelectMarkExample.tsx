@@ -44,11 +44,6 @@ export function TouchableSelectMarkExample() {
                       hint.cellIndex,
                       <HowToPlayPressHint
                         key="hint"
-                        ground={
-                          (shownMarks[hint.cellIndex] ?? null) === null
-                            ? "light"
-                            : "dark"
-                        }
                         outline="square"
                         pointer="center"
                       />,
@@ -74,7 +69,6 @@ export function TouchableSelectMarkExample() {
                       mark: hint.mark,
                       overlay: (
                         <HowToPlayPressHint
-                          ground="light"
                           frame="edge"
                           outline="square"
                           pointer="outside-corner"

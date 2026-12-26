@@ -7,10 +7,7 @@ import {
   useState,
 } from "react";
 
-import {
-  getTutorialSpotlightAreaColorStyle,
-  TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE,
-} from "@/components/TutorialSpotlight";
+import { TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE } from "@/components/TutorialSpotlight";
 import {
   type BoardPoint,
   type BoardTraceStep,
@@ -43,7 +40,6 @@ import { useFocusFollowsLine } from "@/games/line-connect/ui/board/LineConnectBo
 import { useNoticeAnimation } from "@/games/line-connect/ui/board/LineConnectBoard/use-notice-animation";
 import { useRecentCuts } from "@/games/line-connect/ui/board/LineConnectBoard/use-recent-cuts";
 import { LineConnectFigure } from "@/games/line-connect/ui/board/LineConnectFigure";
-import { LINE_CONNECT_CLOTH_COLOR } from "@/games/line-connect/ui/board/line-colors";
 import {
   findLineConnectPressedCell,
   getLineConnectGripShift,
@@ -322,7 +318,6 @@ export function LineConnectBoard({
       aria-label={`${LINE_CONNECT_DISPLAY_NAME}盤面 ${height}行${width}列`}
       {...(spotlitCells !== null && {
         [TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE]: "",
-        style: getTutorialSpotlightAreaColorStyle(LINE_CONNECT_CLOTH_COLOR),
       })}
       className={cn(
         "relative size-full select-none [-webkit-touch-callout:none]",

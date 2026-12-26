@@ -170,7 +170,7 @@ export function KotobaAtePlay({
         onComplete={onClearAnimationComplete}
       >
         <div className="flex min-h-0 flex-1 flex-col lg:landscape:flex-row lg:landscape:items-center lg:landscape:justify-center lg:landscape:gap-10 lg:landscape:px-8 lg:landscape:pb-6">
-          <main className="mx-3 -mt-0.5 min-h-0 flex-1 [--notes-top-clearance:1.4375rem] [container-type:size] lg:landscape:mx-0 lg:landscape:mt-0 lg:landscape:h-full lg:landscape:max-w-160 lg:landscape:[--notes-top-clearance:0px]">
+          <main className="mx-3 -mt-0.5 min-h-0 flex-1 [container-type:size] lg:landscape:mx-0 lg:landscape:mt-0 lg:landscape:h-full lg:landscape:max-w-160">
             <KotobaAteBoard
               openedKana={openedKana}
               markedWords={markedWords}

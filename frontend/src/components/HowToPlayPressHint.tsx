@@ -30,15 +30,12 @@ export type HowToPlayPressHintCorner =
 
 export type HowToPlayPressHintGesture = "press" | "secondary-press";
 
-export type HowToPlayPressHintGround = "theme" | "light" | "dark";
-
 type HowToPlayPressHintProps = {
   frame?: HowToPlayPressHintFrame;
   outline?: HowToPlayPressHintOutline;
   pointer?: HowToPlayPressHintPointer;
   corner?: HowToPlayPressHintCorner;
   gesture?: HowToPlayPressHintGesture;
-  ground?: HowToPlayPressHintGround;
   // 親の :hover を使うため、押す物の要素の直下に置く。
   hoverPreview?: ReactNode;
 };
@@ -122,27 +119,6 @@ function getPointerPlacement(
   return { [vertical]: offset, [horizontal]: offset };
 }
 
-const groundClassNames = {
-  theme: {
-    frame: "border-muted-foreground",
-    pointer: "fill-background text-muted-foreground",
-    pointerBacking: "fill-background text-background",
-  },
-  light: {
-    frame: "border-black/70",
-    pointer: "fill-white text-black/80",
-    pointerBacking: "fill-white text-white",
-  },
-  dark: {
-    frame: "border-white/90",
-    pointer: "fill-white text-black/80",
-    pointerBacking: "fill-white text-white",
-  },
-} as const satisfies Record<
-  HowToPlayPressHintGround,
-  { frame: string; pointer: string; pointerBacking: string }
->;
-
 /** 指の形の下に敷く、塗りと同じ色の太い線の太さ。指の輪郭の線の間に下の地が抜けて見えないよう、指の内側を埋める。 */
 const POINTER_BACKING_STROKE_WIDTH = 5;
 
@@ -157,11 +133,9 @@ export function HowToPlayPressHint({
   pointer = "inside-corner",
   corner = "bottom-right",
   gesture = "press",
-  ground = "theme",
   hoverPreview,
 }: HowToPlayPressHintProps) {
   const Icon = gestureIcons[gesture];
-  const tones = groundClassNames[ground];
   const rootStyle = {
     "--how-to-play-hint-unit": "var(--how-to-play-unit, 100cqmin)",
     ...(pointer === "none"
@@ -170,6 +144,10 @@ export function HowToPlayPressHint({
           "--how-to-play-hint-pointer": `clamp(${POINTER_MIN_PX}px, calc(var(--how-to-play-hint-unit) * ${pointerRatios[pointer]}), ${POINTER_MAX_PX}px)`,
         }),
   } as CSSProperties;
+  const frameStyle = {
+    inset: frameInsets[frame],
+    borderRadius: outlineRadii[outline],
+  };
   const pointerStyle =
     pointer === "none"
       ? undefined
@@ -187,12 +165,14 @@ export function HowToPlayPressHint({
       className="group/how-to-play-press-hint pointer-events-none absolute inset-0 z-10 [container-type:size]"
     >
       <span className="absolute inset-0" style={rootStyle}>
+        {/* 白い面でも濃い面でも見えるよう、白い線の上に黒い点線を重ねる。 */}
         <span
-          className={cn("absolute border border-dashed", tones.frame)}
-          style={{
-            inset: frameInsets[frame],
-            borderRadius: outlineRadii[outline],
-          }}
+          className="absolute border-[1.5px] border-white"
+          style={frameStyle}
+        />
+        <span
+          className="absolute border-[1.5px] border-black/75 border-dashed"
+          style={frameStyle}
         />
         {hoverPreview === undefined ? null : (
           <span className="absolute inset-[10%] opacity-0 pointer-fine:group-[:hover>&]/how-to-play-press-hint:opacity-30">
@@ -205,7 +185,7 @@ export function HowToPlayPressHint({
               // 指の輪郭の間から盤面が透けると読みにくいため、下に地の色を敷く。
               className={cn(
                 "absolute",
-                tones.pointerBacking,
+                "fill-white text-white",
                 hoverPreview !== undefined &&
                   "pointer-fine:group-[:hover>&]/how-to-play-press-hint:opacity-0",
               )}
@@ -216,7 +196,7 @@ export function HowToPlayPressHint({
               data-how-to-play-press-hint-pointer={pointer}
               className={cn(
                 "absolute",
-                tones.pointer,
+                "fill-white text-black/80",
                 hoverPreview !== undefined &&
                   "pointer-fine:group-[:hover>&]/how-to-play-press-hint:opacity-0",
               )}

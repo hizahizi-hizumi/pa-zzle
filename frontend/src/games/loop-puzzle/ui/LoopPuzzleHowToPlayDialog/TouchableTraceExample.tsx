@@ -19,14 +19,7 @@ const startDot = traceDots[0];
 const endDot = traceDots[4];
 
 function renderDotHint(pointer: "outside-corner" | "none") {
-  return (
-    <HowToPlayPressHint
-      ground="light"
-      frame="edge"
-      outline="round"
-      pointer={pointer}
-    />
-  );
+  return <HowToPlayPressHint frame="edge" outline="round" pointer={pointer} />;
 }
 
 export function TouchableTraceExample() {

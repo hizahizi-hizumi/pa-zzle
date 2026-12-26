@@ -81,6 +81,9 @@ function getFinishLabel(finish: TutorialFinish): string {
   }
 }
 
+const primaryActionClassName =
+  "bg-play-line text-play-touch hover:bg-play-line/85";
+
 const celebrateClassName =
   "animate-in fade-in-0 zoom-in-75 duration-(--duration-slow) ease-celebrate motion-reduce:animate-none";
 
@@ -256,7 +259,6 @@ export function TutorialStageScreen({
         className="absolute inset-0 -z-10"
       >
         {background}
-        <PlayGroundOverlay design={groundDesign} showsMotif={false} />
       </div>
       <DialogDescription className="sr-only">チュートリアル</DialogDescription>
       <BrandIdentityHeader pinned seeThrough />
@@ -313,10 +315,10 @@ export function TutorialStageScreen({
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={Math.round(progress * 100)}
-            className="h-1 min-w-0 flex-1 overflow-hidden rounded-full bg-foreground/10"
+            className="h-1 min-w-0 flex-1 overflow-hidden rounded-full bg-play-line/20"
           >
             <div
-              className="h-full origin-left rounded-full bg-foreground transition-transform duration-(--duration-slow) ease-standard motion-reduce:transition-none"
+              className="h-full origin-left rounded-full bg-play-line transition-transform duration-(--duration-slow) ease-standard motion-reduce:transition-none"
               style={{ transform: `scaleX(${progress})` }}
             />
           </div>
@@ -406,7 +408,12 @@ export function TutorialStageScreen({
             </p>
           </div>
           {showsGoal && (
-            <Button type="button" size="lg" onClick={handleStart}>
+            <Button
+              type="button"
+              size="lg"
+              className={primaryActionClassName}
+              onClick={handleStart}
+            >
               はじめる
             </Button>
           )}
@@ -414,7 +421,7 @@ export function TutorialStageScreen({
             <Button
               type="button"
               size="sm"
-              className={appearClassName}
+              className={cn(appearClassName, primaryActionClassName)}
               onClick={onAdvance}
             >
               次へ
@@ -463,7 +470,12 @@ export function TutorialStageScreen({
                   animationDelay: `${recap.length * RECAP_STAGGER_MS}ms`,
                 }}
               >
-                <Button type="button" size="lg" onClick={handleFinish}>
+                <Button
+                  type="button"
+                  size="lg"
+                  className={primaryActionClassName}
+                  onClick={handleFinish}
+                >
                   {getFinishLabel(finish)}
                 </Button>
                 <Button
@@ -485,6 +497,7 @@ export function TutorialStageScreen({
         active={spotlighting && introScene === null && phase === "playing"}
         containerRef={rootRef}
       />
+      <PlayGroundOverlay />
     </div>
   );
 }

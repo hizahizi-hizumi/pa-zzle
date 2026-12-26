@@ -5,10 +5,7 @@ import {
   useRef,
   useState,
 } from "react";
-import {
-  getTutorialSpotlightAreaColorStyle,
-  TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE,
-} from "@/components/TutorialSpotlight";
+import { TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE } from "@/components/TutorialSpotlight";
 import { NURIKABE_DISPLAY_NAME } from "@/games/nurikabe/display-name";
 import type { NurikabeOperation } from "@/games/nurikabe/play/stroke-operation";
 import { getNurikabeCellPosition } from "@/games/nurikabe/puzzle/board";
@@ -305,7 +302,6 @@ export function NurikabeBoard({
           aria-hidden="true"
           {...{ [TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE]: "" }}
           className="pointer-events-none absolute inset-0"
-          style={getTutorialSpotlightAreaColorStyle("var(--play-ground-color)")}
         />
       )}
     </div>

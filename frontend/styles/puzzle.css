@@ -1,12 +1,12 @@
 @theme inline {
   --color-play-ground: var(--play-ground-color);
-  --color-play-ground-cut: var(--play-ground-cut);
   --color-play-line: var(--play-line-color);
   --color-play-own: var(--play-own-color);
   --color-play-given: var(--play-given);
   --color-play-rule: var(--play-rule);
   --color-play-rule-strong: var(--play-rule-strong);
   --color-play-fixed: var(--play-fixed);
+  --color-play-wall: var(--play-wall);
   --color-play-recess: var(--play-recess);
   --color-play-touch: var(--play-touch);
   --color-play-memo: var(--play-memo);
@@ -58,13 +58,20 @@
     var(--play-line-color)
   );
   --play-fixed: color-mix(in oklab, var(--play-line-color) 80%, black);
+  --play-wall: color-mix(
+    in oklab,
+    var(--play-ground-color) 42%,
+    var(--play-line-color)
+  );
   --play-recess: color-mix(
     in oklab,
-    var(--play-ground-color) 88%,
+    var(--play-ground-color) 78%,
     var(--play-line-color)
   );
   --play-touch: #fffefb;
-  /* 背景に重ねる `PlayGroundOverlay` の濃い側と、同じ色になる。 */
+  /* `PlayGroundOverlay` が、斜めの境目の右側に乗算する色。 */
+  --play-ground-shade: color-mix(in srgb, var(--play-line-color) 11%, white);
+  /* 上の色を乗算した背景に近い色。背景の濃い側の上でも読めるかを確かめるのに使う。 */
   --play-ground-cut: color-mix(
     in srgb,
     var(--play-ground-color) 90%,
@@ -80,16 +87,22 @@
     var(--play-own-color) 88%,
     var(--play-ground-color)
   );
-  /* 選んでいる所は、どのゲームでも背景との差が同じになるよう、背景の色から計算する。 */
+  /* 面の色は、背景の明るい側に置いても、斜めの境目の濃い側の背景と見分けられるよう、境目の明るさの差より大きく変える。 */
   --play-selected: oklch(
-    from var(--play-ground-color) calc(l - 0.12) min(c + 0.06, 0.115) h
+    from var(--play-ground-color) calc(l - 0.16) min(c + 0.06, 0.115) h
   );
   --play-related: oklch(
-    from var(--play-ground-color) calc(l - 0.05) min(c + 0.025, 0.115) h
+    from var(--play-ground-color) calc(l - 0.095) min(c + 0.035, 0.115) h
+  );
+  /* 濃くした選択の面に沈まないよう、`playPartStyles.selectedFace` の中の字に使う。 */
+  --play-own-on-selected: color-mix(
+    in oklab,
+    var(--play-own-color) 60%,
+    #1b2026
   );
   --play-done: color-mix(
     in oklab,
-    var(--play-line-color) 82%,
+    var(--play-line-color) 70%,
     var(--play-ground-color)
   );
   --play-wrong: #b3261b;

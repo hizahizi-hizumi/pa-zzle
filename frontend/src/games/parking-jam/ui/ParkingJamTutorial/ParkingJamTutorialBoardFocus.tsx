@@ -2,7 +2,6 @@ import type { CSSProperties, ReactNode } from "react";
 
 import { TutorialCue } from "@/components/TutorialCue";
 import {
-  getTutorialSpotlightAreaColorStyle,
   TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE,
   TutorialSpotlight,
 } from "@/components/TutorialSpotlight";
@@ -21,7 +20,6 @@ import {
   PARKING_JAM_SQUARE_CORNERS,
   type ParkingJamShape,
 } from "@/games/parking-jam/ui/board/parking-jam-shape";
-import { parkingJamGroundDesign } from "@/games/parking-jam/ui/parking-jam-ground-design";
 
 export type ParkingJamTutorialFocusTarget =
   | { kind: "vehicle"; vehicleId: ParkingJamVehicleId }
@@ -133,9 +131,6 @@ export function ParkingJamTutorialBoardFocus({
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 [container-type:inline-size]"
         // 駐車場は地をそのまま見せていて、覆う範囲の要素の祖先からは色を読めないので、地の色で薄めるよう渡す。
-        style={getTutorialSpotlightAreaColorStyle(
-          parkingJamGroundDesign.groundColor,
-        )}
       >
         {spotlights.length > 0 && (
           <span
