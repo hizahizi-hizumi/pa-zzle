@@ -342,6 +342,18 @@
   --sidebar-ring: oklch(0.556 0 0);
 }
 
+/* 見た目の大きさを変えずに、押せる範囲だけを 44px 四方まで広げる。位置を持つ要素に付ける。 */
+@utility touch-target {
+  &::after {
+    position: absolute;
+    top: min(0px, (100% - 2.75rem) / 2);
+    left: min(0px, (100% - 2.75rem) / 2);
+    width: max(100%, 2.75rem);
+    height: max(100%, 2.75rem);
+    content: "";
+  }
+}
+
 @layer base {
   * {
     @apply border-border outline-ring;

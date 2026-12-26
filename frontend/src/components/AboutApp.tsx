@@ -44,7 +44,7 @@ export function AboutApp({ recordOwnerId, onOpenLicenses }: AboutAppProps) {
           <button
             type="button"
             onClick={onOpenLicenses}
-            className="rounded-sm underline underline-offset-4 outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring"
+            className="relative touch-target rounded-sm underline underline-offset-4 outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
             第三者の著作権表示
           </button>

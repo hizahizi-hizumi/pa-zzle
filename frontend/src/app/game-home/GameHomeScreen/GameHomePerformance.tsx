@@ -57,7 +57,12 @@ export function GameHomePerformance({
               <SheetDescription>{levelLabel}</SheetDescription>
             </div>
             <SheetClose asChild>
-              <Button variant="ghost" size="icon" aria-label="閉じる">
+              <Button
+                variant="ghost"
+                size="icon"
+                touchTarget="expanded"
+                aria-label="閉じる"
+              >
                 <XIcon aria-hidden="true" />
               </Button>
             </SheetClose>
