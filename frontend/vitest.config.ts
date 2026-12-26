@@ -29,6 +29,9 @@ export default defineConfig({
   test: {
     globals: true,
     passWithNoTests: true,
+    // vmForks のワーカーは、ファイルごとのメモリを溜めていく。既定の上限は全ワーカーの合計がマシンのメモリと同じになり、使い切って落ちる。
+    // プロジェクトごとの設定は読まれない。
+    vmMemoryLimit: "2GB",
     server: {
       deps: {
         // 外部化すると react-router が別インスタンスで読み込まれ、テスト側の Router コンテキストを参照できない。
