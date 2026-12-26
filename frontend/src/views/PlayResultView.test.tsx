@@ -13,7 +13,7 @@ import {
 
 import { createRecordResultLocationState } from "@/app/navigation/record-result-location-state";
 import type { PlayRecord } from "@/features/records/play-record";
-import { appendPlayRecord } from "@/features/records/storage";
+import { appendPlayRecord, readPlayRecords } from "@/features/records/storage";
 import { createNanpurePlayRecord } from "@/games/nanpure/play-record";
 import { createNanpureProblemIdentity } from "@/games/nanpure/problem/problem";
 import { selectNanpureProblemForDifficulty } from "@/games/nanpure/problem-selection";
@@ -294,8 +294,10 @@ describe.each(unrenderableCases)("%sの場合", (_, path) => {
   });
 });
 
-describe("記録の保存に失敗した結果の場合", () => {
-  beforeEach(() => {
+describe("保存に失敗した記録の結果を開き直した場合", () => {
+  const saveFailureMessage = /記録を保存できませんでした/;
+
+  function reopen() {
     renderAt({
       pathname: createResultPath(nanpureRecord),
       state: createRecordResultLocationState(
@@ -303,14 +305,44 @@ describe("記録の保存に失敗した結果の場合", () => {
         nanpureRecord,
       ),
     });
+  }
+
+  describe("空きが無いままの場合", () => {
+    beforeEach(() => {
+      vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+        throw new DOMException("full", "QuotaExceededError");
+      });
+      reopen();
+    });
+
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    test("記録が無くても結果を表示して保存失敗を伝えること", () => {
+      const resultScreen = screen.getByRole("region", { name: "プレイ結果" });
+      const message = screen.getByText(saveFailureMessage);
+
+      expect(resultScreen.textContent).toContain("レベル 3");
+      expect(resultScreen.textContent).toContain("02:00");
+      expect(message).toBeTruthy();
+    });
   });
 
-  test("記録が無くても結果を表示して保存失敗を伝えること", () => {
-    const resultScreen = screen.getByRole("region", { name: "プレイ結果" });
+  describe("空きができている場合", () => {
+    beforeEach(() => {
+      reopen();
+    });
 
-    expect(resultScreen.textContent).toContain("レベル 3");
-    expect(resultScreen.textContent).toContain("02:00");
-    expect(resultScreen.textContent).toContain("保存");
+    test("記録を保存し直し、保存失敗を伝えないこと", () => {
+      const records = readPlayRecords();
+      const resultScreen = screen.getByRole("region", { name: "プレイ結果" });
+      const message = screen.queryByText(saveFailureMessage);
+
+      expect(records.map(({ id }) => id)).toEqual([nanpureRecord.id]);
+      expect(resultScreen.textContent).toContain("レベル 3");
+      expect(message).toBeNull();
+    });
   });
 });
 

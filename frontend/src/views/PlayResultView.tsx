@@ -15,7 +15,9 @@ import {
 } from "@/app/navigation/record-result-location-state";
 import { ResultEmblemContext } from "@/components/GameResultScreen/result-emblem";
 import { useArrivingPlayRecords } from "@/features/records/hooks/use-arriving-play-records";
+import { useSavePlayRecord } from "@/features/records/hooks/use-save-play-record";
 import type { PlayRecord } from "@/features/records/play-record";
+import { readPlayRecords } from "@/features/records/read-play-history";
 import { ArrivingRecordsNotice } from "@/features/records/ui/ArrivingRecordsNotice";
 import { createResultRecordFeedback } from "@/features/records/ui/result-record-feedback";
 import { ZukanResultPiece } from "@/features/zukan/ui/ZukanResultPiece";
@@ -54,14 +56,23 @@ export function PlayResultView() {
     storedResult = findStoredResult(records, recordId);
     if (storedResult) setShownResult(storedResult);
   }
-  const record =
-    storedResult?.record ?? readUnsavedRecord(locationState, gameId, recordId);
   const game = findGameCatalogEntry(gameId);
+  const unsavedRecord = storedResult
+    ? null
+    : readUnsavedRecord(locationState, gameId, recordId);
+  const retriedOutcome = useSavePlayRecord(
+    hasJustCleared ? null : unsavedRecord,
+    game?.playRecordDisplay.definition,
+  );
+  if (retriedOutcome && retriedOutcome.status !== "failed") {
+    storedResult = findStoredResult(readPlayRecords(), recordId);
+    if (storedResult) setShownResult(storedResult);
+  }
+  const record = storedResult?.record ?? unsavedRecord;
   const replayDestination = record && findRecordProblemPlayDestination(record);
-  const noticeOutcome =
-    recordSaveOutcome?.status === "failed" || hasJustCleared
-      ? recordSaveOutcome
-      : null;
+  const failedRetry =
+    retriedOutcome?.status === "failed" ? retriedOutcome : null;
+  const noticeOutcome = hasJustCleared ? recordSaveOutcome : failedRetry;
   const sheetPlace = useMemo(
     () =>
       game && record
