@@ -12,10 +12,10 @@ type HowToPlayEdgeFrameProps = {
   current: boolean;
 };
 
-/** 上の辺の両端の杭と、そのまわりの余白を収める縦横比。 */
+/** 上の辺の両端の点と、そのまわりの余白を収める縦横比。 */
 const edgeFrameAspectRatio = (1 + BOARD_MARGIN * 2) / (BOARD_MARGIN * 2);
 
-/** 1マスの盤面から、上の辺とその両端の杭だけを見せる。 */
+/** 1マスの盤面から、上の辺とその両端の点だけを見せる。 */
 export function HowToPlayEdgeFrame({
   figure,
   label,

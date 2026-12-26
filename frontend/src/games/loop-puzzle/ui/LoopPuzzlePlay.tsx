@@ -105,9 +105,12 @@ export function LoopPuzzlePlay({
       )}
     >
       {/* 画面端から始まるタッチはブラウザの戻る操作に取られるので、盤面の左右に余白を残す。 */}
-      <main className="flex min-h-0 flex-1 items-center justify-center px-1.75 max-sm:-mt-5 [container-type:size]">
+      <main
+        // 見出しの字と「待った」から同じだけ離すため、見出しの字の下の余白を盤の置き場所に含める。下の空きには知らせの文を出す。
+        className="-mt-4.5 grid min-h-0 flex-1 grid-rows-[minmax(1.75rem,1fr)_auto_minmax(1.75rem,1fr)] justify-items-center px-1.75 [container-type:size]"
+      >
         <div
-          className="aspect-(--board-aspect-ratio) w-[min(100cqw,100cqh*var(--board-aspect-ratio),40rem)]"
+          className="row-start-2 aspect-(--board-aspect-ratio) w-[min(100cqw,(100cqh-3.5rem)*var(--board-aspect-ratio),40rem)]"
           style={
             {
               "--board-aspect-ratio": getBoardAspectRatio(board),
@@ -129,18 +132,16 @@ export function LoopPuzzlePlay({
             onClearAnimationComplete={onClearAnimationComplete}
           />
         </div>
-      </main>
-      <footer className="shrink-0 px-4 pb-play-controls">
-        <div className="flex h-12 items-center justify-center">
+        <div className="row-start-3 flex items-center">
           <LoopPuzzleLoopNotice
             splitIntoLoops={
               progress === "playing" && boardStatus.splitIntoLoops
             }
           />
         </div>
-        <div className="flex h-12 items-center justify-center">
-          <UndoButton disabled={!canUndo} onUndo={onUndo} />
-        </div>
+      </main>
+      <footer className="flex h-12 shrink-0 items-center justify-center px-4 mb-play-controls">
+        <UndoButton disabled={!canUndo} onUndo={onUndo} />
       </footer>
     </GamePlayFrame>
   );

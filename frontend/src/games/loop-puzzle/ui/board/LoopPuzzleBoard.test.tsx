@@ -235,7 +235,7 @@ describe("LoopPuzzleBoard", () => {
       );
     });
 
-    test("杭の真上から始めても、なぞった柵を立てること", () => {
+    test("点の真上から始めても、なぞった線を引くこと", () => {
       fireEvent.pointerDown(getInput(), at(1, 1));
       fireEvent.pointerMove(getInput(), at(1.7, 1));
       fireEvent.pointerUp(getInput(), at(2, 1));
@@ -283,17 +283,17 @@ describe("LoopPuzzleBoard", () => {
     });
 
     test("矢印キーで今の点を移し、Shift と矢印でその向きの辺を回すこと", () => {
-      act(() => getDotButton("1行1列の杭").focus());
-      fireEvent.keyDown(getDotButton("1行1列の杭"), { key: "ArrowRight" });
+      act(() => getDotButton("1行1列の点").focus());
+      fireEvent.keyDown(getDotButton("1行1列の点"), { key: "ArrowRight" });
       const focusedDot = getFocusedDot();
       const focusedElement = document.activeElement;
-      fireEvent.keyDown(getDotButton("1行2列の杭"), {
+      fireEvent.keyDown(getDotButton("1行2列の点"), {
         key: "ArrowDown",
         shiftKey: true,
       });
 
       expect(focusedDot).toBe("1");
-      expect(focusedElement).toBe(getDotButton("1行2列の杭"));
+      expect(focusedElement).toBe(getDotButton("1行2列の点"));
       expect(callbacks.onCycleEdge).toHaveBeenCalledExactlyOnceWith(
         10,
         "forward",
@@ -301,9 +301,9 @@ describe("LoopPuzzleBoard", () => {
     });
 
     test("盤の外へ向かう矢印キーでは、点も辺も変えないこと", () => {
-      act(() => getDotButton("1行1列の杭").focus());
-      fireEvent.keyDown(getDotButton("1行1列の杭"), { key: "ArrowUp" });
-      fireEvent.keyDown(getDotButton("1行1列の杭"), {
+      act(() => getDotButton("1行1列の点").focus());
+      fireEvent.keyDown(getDotButton("1行1列の点"), { key: "ArrowUp" });
+      fireEvent.keyDown(getDotButton("1行1列の点"), {
         key: "ArrowLeft",
         shiftKey: true,
       });
@@ -364,18 +364,18 @@ describe("LoopPuzzleBoard", () => {
     });
   });
 
-  describe("柵と×がある盤面の場合", () => {
+  describe("線と×がある盤面の場合", () => {
     beforeEach(() => {
       renderBoard({ edgeStates: empty.with(4, "line").with(12, "cross") });
     });
 
-    test("杭ごとに、柵と×の向きを読み上げること", () => {
+    test("点ごとに、線と×の向きを読み上げること", () => {
       const labels = screen
         .getAllByRole("button")
         .map((button) => button.textContent);
 
-      expect(labels).toContain("2行2列の杭 右に柵");
-      expect(labels).toContain("1行4列の杭 下に×");
+      expect(labels).toContain("2行2列の点 右に線");
+      expect(labels).toContain("1行4列の点 下に×");
     });
 
     test("×を、その辺に描くこと", () => {
@@ -386,7 +386,7 @@ describe("LoopPuzzleBoard", () => {
   });
 
   describe("引きすぎと枝分かれがある盤面の場合", () => {
-    // 中央上のマスを囲む輪は、3 と 1 に1つずつ、0 にも1つを立てる。右へ延ばした柵で 1 も多すぎになる。
+    // 中央上のマスを囲む輪は、3 と 1 に1つずつ、0 にも1つを引く。右へ延ばした線で 1 も多すぎになる。
     const edgeStates = createLoopPuzzleEnclosingLines(board, [1]).with(
       2,
       "line",
@@ -432,14 +432,14 @@ describe("LoopPuzzleBoard", () => {
       });
     });
 
-    test("輪の中の草を青くして羊を入れ、×を片付けること", () => {
-      const lushGrass = getBoard().querySelector("[data-lush-grass]");
-      const sheep = getBoard().querySelector("[data-sheep]");
+    test("輪の中を明るくし、×と使わなかった点を片付けること", () => {
+      const enclosure = getBoard().querySelector("[data-loop-enclosure]");
       const crosses = listCrosses();
+      const unusedDots = getBoard().querySelectorAll("[data-unused-dot]");
 
-      expect(lushGrass).not.toBeNull();
-      expect(sheep).not.toBeNull();
+      expect(enclosure).not.toBeNull();
       expect(crosses).toEqual([]);
+      expect(unusedDots).toHaveLength(0);
     });
 
     test("まわりに×の無い 0 も、ほかの数字と同じ済んだ姿に、待たずに替えること", () => {
@@ -450,8 +450,8 @@ describe("LoopPuzzleBoard", () => {
       expect(delayedMarks).toHaveLength(0);
     });
 
-    test("キーボードで杭に合わせても、完成した絵に枠を重ねないこと", () => {
-      fireEvent.focus(getDotButton(/^1行1列の杭/));
+    test("キーボードで点に合わせても、完成した絵に枠を重ねないこと", () => {
+      fireEvent.focus(getDotButton(/^1行1列の点/));
 
       const focusedDot = getFocusedDot();
 

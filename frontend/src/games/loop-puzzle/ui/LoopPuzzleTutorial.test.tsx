@@ -27,8 +27,8 @@ const completed = { ...started, phase: "completed" } as const;
 
 const IDLE_HINT_DELAY_MS = 6000;
 const deadEndHeadline =
-  "2の右に柵を立てても上が0と1に囲まれて行き止まりになります";
-const clueHeadline = "数字のまわりに数字と同じ数の柵を立てます";
+  "2の右に線を引いても上が0と1に囲まれて行き止まりになります";
+const clueHeadline = "数字のまわりに数字と同じ数の線を引きます";
 
 /** 点に合わせたフォーカスから、その向きの辺を押す。 */
 function pressEdge(dotName: RegExp, arrowKey: string) {
@@ -77,7 +77,7 @@ describe("LoopPuzzleTutorial", () => {
     });
 
     test("なぞり方を言い、始める点と着く点に印を付け、始める点に指を添えること", () => {
-      const headline = screen.getByText("杭から杭へなぞって柵を立てます");
+      const headline = screen.getByText("点から点へなぞって線を引きます");
       const cues = listCues();
 
       expect(headline).toBeTruthy();
@@ -85,7 +85,7 @@ describe("LoopPuzzleTutorial", () => {
     });
 
     test("手順に無い辺を押すと、印を濃くし直すこと", () => {
-      pressEdge(/^3行1列の杭/, "ArrowRight");
+      pressEdge(/^3行1列の点/, "ArrowRight");
 
       const cues = listCues();
 
@@ -93,9 +93,9 @@ describe("LoopPuzzleTutorial", () => {
     });
 
     test("なぞり終えても、間を置くまでは次の一言と印へ替えないこと", () => {
-      pressEdge(/^1行3列の杭/, "ArrowRight");
-      pressEdge(/^1行4列の杭/, "ArrowRight");
-      const lingering = screen.queryByText("杭から杭へなぞって柵を立てます");
+      pressEdge(/^1行3列の点/, "ArrowRight");
+      pressEdge(/^1行4列の点/, "ArrowRight");
+      const lingering = screen.queryByText("点から点へなぞって線を引きます");
       const lingeringCues = listCues();
       act(() => vi.advanceTimersByTime(900));
 
@@ -125,8 +125,8 @@ describe("LoopPuzzleTutorial", () => {
     });
 
     test("引く所を×にすると、もう一度押せるよう印を残すこと", () => {
-      pressEdge(/^2行3列の杭/, "ArrowDown");
-      pressEdge(/^2行3列の杭/, "ArrowDown");
+      pressEdge(/^2行3列の点/, "ArrowDown");
+      pressEdge(/^2行3列の点/, "ArrowDown");
 
       const cues = listCues();
 
@@ -134,14 +134,14 @@ describe("LoopPuzzleTutorial", () => {
     });
 
     test("0のまわりに引くと、赤くなるのを待ってから、何に当たったかを言うこと", () => {
-      pressEdge(/^3行3列の杭/, "ArrowRight");
+      pressEdge(/^3行3列の点/, "ArrowRight");
       const before = screen.queryByText(
-        "0のまわりの柵が数字より多くなっています",
+        "0のまわりの線が数字より多くなっています",
       );
       act(() => vi.advanceTimersByTime(STATE_MARK_DELAY_MS));
 
       const after = screen.queryByText(
-        "0のまわりの柵が数字より多くなっています",
+        "0のまわりの線が数字より多くなっています",
       );
 
       expect(before).toBeNull();
@@ -157,7 +157,7 @@ describe("LoopPuzzleTutorial", () => {
 
       expect(before).toEqual(["mark", "mark", "mark", "mark"]);
       expect(after).toEqual(["mark", "recall"]);
-      expect(screen.queryByText("ここに柵を立てます")).not.toBeNull();
+      expect(screen.queryByText("ここに線を引きます")).not.toBeNull();
     });
   });
 
@@ -174,7 +174,7 @@ describe("LoopPuzzleTutorial", () => {
     });
 
     test("行き止まりになる辺を選ぶと、わけを言い、その辺を除いた、選べる所のすべてに印を付けること", () => {
-      pressEdge(/^4行3列の杭/, "ArrowDown");
+      pressEdge(/^4行3列の点/, "ArrowDown");
 
       const headline = screen.queryByText(deadEndHeadline);
       const markCount = countMarks();
@@ -203,7 +203,7 @@ describe("LoopPuzzleTutorial", () => {
       act(() => vi.advanceTimersByTime(IDLE_HINT_DELAY_MS));
 
       const headline = screen.queryByText(deadEndHeadline);
-      const detail = screen.queryByText("ここに柵を立てます");
+      const detail = screen.queryByText("ここに線を引きます");
       const markCount = countMarks();
 
       expect(headline).not.toBeNull();
@@ -217,7 +217,7 @@ describe("LoopPuzzleTutorial", () => {
       });
 
       test("もう一度その辺を選ぶと、手が止まるまでを測り直すこと", () => {
-        pressEdge(/^4行3列の杭/, "ArrowDown");
+        pressEdge(/^4行3列の点/, "ArrowDown");
         act(() => vi.advanceTimersByTime(IDLE_HINT_DELAY_MS - 1));
 
         const markCount = countMarks();
@@ -242,7 +242,7 @@ describe("LoopPuzzleTutorial", () => {
       const before = listCues();
       fireEvent.click(screen.getByRole("button", { name: "ヒント" }));
       const hinted = listCues();
-      pressEdge(/^1行1列の杭/, "ArrowRight");
+      pressEdge(/^1行1列の点/, "ArrowRight");
 
       const after = listCues();
 

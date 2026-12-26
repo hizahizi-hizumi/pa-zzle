@@ -30,9 +30,9 @@ function getResetButton(): HTMLButtonElement {
   return screen.getByRole<HTMLButtonElement>("button", { name: /元に戻す/ });
 }
 
-/** 0 の下の柵を押す。 */
+/** 0 の下の線を押す。 */
 function pressHintedEdge() {
-  const dot = screen.getByRole("button", { name: /^2行1列の杭/ });
+  const dot = screen.getByRole("button", { name: /^2行1列の点/ });
   fireEvent.focus(dot);
   fireEvent.keyDown(dot, { key: "ArrowRight", shiftKey: true });
 }
@@ -46,7 +46,7 @@ describe("TouchableCrossExample", () => {
     );
   });
 
-  test("柵が1つある0を、変える所の手がかりと一緒に見せること", () => {
+  test("線が1本ある0を、変える所の手がかりと一緒に見せること", () => {
     const clueState = readClueState();
     const hints = countHints();
 
@@ -55,7 +55,7 @@ describe("TouchableCrossExample", () => {
     expect(getResetButton().disabled).toBe(true);
   });
 
-  test("柵を×に変えると、本番の×の音を鳴らし、0を合った数字にして手がかりを消すこと", () => {
+  test("線を×に変えると、本番の×の音を鳴らし、0を合った数字にして手がかりを消すこと", () => {
     pressHintedEdge();
 
     const clueState = readClueState();
@@ -71,7 +71,7 @@ describe("TouchableCrossExample", () => {
     expect(sounds).toEqual(["cross-marked"]);
   });
 
-  test("元に戻すと、柵と手がかりが戻ること", () => {
+  test("元に戻すと、線と手がかりが戻ること", () => {
     pressHintedEdge();
     fireEvent.click(getResetButton());
 
