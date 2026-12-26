@@ -53,7 +53,11 @@ export function SolitaireCardFace({
         }}
       >
         <span
-          className={cn(rank.length > 1 && "-ml-[0.05em] tracking-[-0.07em]")}
+          // 2桁の数は、列に重なった札の印とくっつかないよう、幅を詰める。
+          className={cn(
+            rank.length > 1 &&
+              "-ml-[0.05em] origin-left scale-x-90 tracking-[-0.07em]",
+          )}
         >
           {rank}
         </span>

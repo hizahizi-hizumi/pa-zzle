@@ -13,7 +13,7 @@ export function StuckNoticeFigure() {
         aria-hidden="true"
         inert
         {...getPlaySceneAttributes(solitaireGroundDesign)}
-        className="rounded-md bg-play-ground px-2 py-1"
+        className="bg-play-ground px-2 py-1"
       >
         <SolitaireUndoBar notice={<SolitaireStuckNotice />}>
           <UndoButton disabled={false} onUndo={ignoreFigurePress} />

@@ -1,6 +1,11 @@
 import type { CSSProperties } from "react";
 
 import {
+  PLAY_LIFTED_SHADOW,
+  playLiftedOutlineClassNames,
+  playPartStyles,
+} from "@/components/play-part-styles";
+import {
   findSolitaireRunStart,
   type SolitaireColumn,
 } from "@/games/solitaire/puzzle/state";
@@ -8,7 +13,7 @@ import {
   getSolitaireCardLayout,
   getSolitaireCardRadius,
 } from "@/games/solitaire/ui/board/card-layout";
-import { solitaireTone } from "@/games/solitaire/ui/solitaire-tone";
+import { cn } from "@/lib/utils";
 
 export const SOLITAIRE_CARD_LIFT_RATIO = 5 / 47;
 const rankCapHeightRatio = 0.73;
@@ -31,13 +36,20 @@ export function getSolitaireHeldCardLift(
   );
 }
 
-export function getSolitaireHeldCardsShadowStyle(
+/** 札はもともと同じ色の輪郭を持つので、選んだ並びの範囲が分かるよう、囲む線を太くする。 */
+export const solitaireHeldCardsUnderlayClassName = cn(
+  playPartStyles.touch,
+  playLiftedOutlineClassNames.onLightFace,
+  "[&:not(svg_*)]:outline-(length:--border-width-play-barrier)",
+);
+
+export function getSolitaireHeldCardsUnderlayStyle(
   cardWidth: number,
 ): CSSProperties {
   return {
     width: cardWidth,
     borderRadius: getSolitaireCardRadius(cardWidth),
-    boxShadow: `0 6px 10px ${solitaireTone.heldCardShadow}`,
+    filter: PLAY_LIFTED_SHADOW,
   };
 }
 

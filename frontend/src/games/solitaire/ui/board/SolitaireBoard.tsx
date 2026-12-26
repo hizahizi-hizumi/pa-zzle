@@ -39,8 +39,9 @@ import {
 } from "@/games/solitaire/ui/board/card-motion";
 import {
   getSolitaireHeldCardLift,
-  getSolitaireHeldCardsShadowStyle,
+  getSolitaireHeldCardsUnderlayStyle,
   getSolitaireHeldRunBox,
+  solitaireHeldCardsUnderlayClassName,
 } from "@/games/solitaire/ui/board/held-cards";
 import { SolitaireCardBack } from "@/games/solitaire/ui/board/SolitaireBoard/SolitaireCardBack";
 import { SolitaireEmptySlot } from "@/games/solitaire/ui/board/SolitaireBoard/SolitaireEmptySlot";
@@ -48,6 +49,7 @@ import { SolitaireFoundationSlotMark } from "@/games/solitaire/ui/board/Solitair
 import { SolitaireStockRecycleMark } from "@/games/solitaire/ui/board/SolitaireBoard/SolitaireStockRecycleMark";
 import { SolitaireCardFace } from "@/games/solitaire/ui/board/SolitaireCardFace";
 import { useSolitaireBoardMotion } from "@/games/solitaire/ui/board/use-solitaire-board-motion";
+import { cn } from "@/lib/utils";
 
 export type SolitaireFixedBoardSize = {
   layout: SolitaireBoardLayout;
@@ -143,7 +145,7 @@ export function SolitaireBoard({
     return edgelessPile !== null && isSameSolitairePile(edgelessPile, pile);
   }
   const cardElements = useRef(new Map<SolitaireCardMotionKey, HTMLElement>());
-  const heldCardsShadowRef = useRef<HTMLSpanElement>(null);
+  const heldCardsUnderlayRef = useRef<HTMLSpanElement>(null);
   const { getTapHandlers } = useTouchTap();
 
   function getGeometry(columnLengths: readonly number[]) {
@@ -166,7 +168,8 @@ export function SolitaireBoard({
     getGeometry,
     getCardElement: (key) => cardElements.current.get(key),
     getPileElement: (pile) => pileRefs.current.get(getPileKey(pile)),
-    getHeldCardsShadowElement: () => heldCardsShadowRef.current ?? undefined,
+    getHeldCardsUnderlayElement: () =>
+      heldCardsUnderlayRef.current ?? undefined,
     onCardMotionActivityChange,
     onClearAnimationComplete,
   });
@@ -207,7 +210,7 @@ export function SolitaireBoard({
     };
   }
 
-  const heldCardsShadowStyle = getSolitaireHeldCardsShadowStyle(cardWidth);
+  const heldCardsUnderlayStyle = getSolitaireHeldCardsUnderlayStyle(cardWidth);
 
   function renderUnderlay(under: ReactNode) {
     return (
@@ -311,11 +314,14 @@ export function SolitaireBoard({
           >
             {held ? (
               <span
-                ref={heldCardsShadowRef}
+                ref={heldCardsUnderlayRef}
                 aria-hidden="true"
-                className="pointer-events-none absolute left-0"
+                className={cn(
+                  "pointer-events-none absolute left-0",
+                  solitaireHeldCardsUnderlayClassName,
+                )}
                 style={{
-                  ...heldCardsShadowStyle,
+                  ...heldCardsUnderlayStyle,
                   top: -lift,
                   height: cardHeight,
                 }}
@@ -387,11 +393,14 @@ export function SolitaireBoard({
                 <Fragment key={card}>
                   {heldRun !== null && cardIndex === heldRun.runStart ? (
                     <span
-                      ref={heldCardsShadowRef}
+                      ref={heldCardsUnderlayRef}
                       aria-hidden="true"
-                      className="pointer-events-none absolute left-0"
+                      className={cn(
+                        "pointer-events-none absolute left-0",
+                        solitaireHeldCardsUnderlayClassName,
+                      )}
                       style={{
-                        ...heldCardsShadowStyle,
+                        ...heldCardsUnderlayStyle,
                         top: heldRun.top - lift,
                         height: heldRun.height,
                       }}
