@@ -29,12 +29,12 @@ Cloudflare Workers Builds の GitHub 連携を使い、非本番ブランチを 
 
 Cloudflare 側では GitHub リポジトリを接続し、次のビルド設定を指定する。
 
-- Production branch: `main`（変えるときは「フィーチャーフラグ」の手順に従う）
+- Production branch: `release`（変えるときは「フィーチャーフラグ」の手順に従う）
 - Root directory: `/frontend`
 - Build command: `bun run build`
-- Deploy command: `bun run migrate:production && npx wrangler@4.176.2 deploy --env production`
-- Non-production branch deploy command: `bun run --if-present migrate:preview && npx wrangler@4.176.2 versions upload`
-  - 2つのコマンドの wrangler の版は `package.json` と揃える。版を書くのと `--if-present` を付けるのは、`package.json` に wrangler や `migrate:preview` の無い古いブランチも配信するため。
+- Deploy command: `bun run migrate:production && npx wrangler deploy --env production`
+- Non-production branch deploy command: `bun run --if-present migrate:preview && npx wrangler versions upload`
+  - `--if-present` を付けるのは、`package.json` に `migrate:preview` の無い古いブランチも配信するため。
 - API token: Workers のデプロイに要る権限に加えて、アカウントの D1 の編集
 - Non-production branch builds: 有効
 - Build Variables and Secrets に `BUN_VERSION` を設定しない（`packageManager` を唯一の指定元とする）。本番とプレビューの両方で確認する。
@@ -42,6 +42,21 @@ Cloudflare 側では GitHub リポジトリを接続し、次のビルド設定�
 非本番ブランチのビルドでは、Cloudflare の GitHub 連携が、PRのコメントと、コミットのチェック `Workers Builds: pa-zzle` の結果にプレビューURLを出す。ブランチごとに変わらないURL（Branch Preview URL）は、チェックの結果では Preview Alias URL と表示される。プレビューURLは `wrangler.jsonc` で明示的に有効化している。
 
 プレビューURLはそのままでは公開されるため、Cloudflare Access でこの Worker の **Preview URLs** を保護し、許可した利用者だけが認証後に閲覧できる状態にする。
+
+## 本番に出す
+
+本番は `release` ブランチから配信する。`main` に入れただけでは出ない。利用者に、作りかけや確かめる前の変更を届けないため。
+
+1. `main` のプレビューで、前に出した時からの変更を確かめる。出すゲームに「未公開」が付いていないことも見る。プレビューの DB は本番と別なので、本番の記録は出ない。
+2. `main` から `release` への PR を作り、merge commit でマージする。squash や rebase をすると、次の PR に出し終えた変更がまた並ぶ。
+3. 本番のビルドが終わったら、本番の URL を開いて確かめる。
+
+- 急いで直すとき: `release` からブランチを切って直し、`release` への PR で出す。衝突しても `main` へは rebase しない。出したら、`main` から切ったブランチに `release` を merge し、`main` への PR で戻す。戻さないと、プレビューには直しが無いままで、次に出す時に衝突しうる。
+- 戻すとき: 出した merge commit を `release` で revert する PR を作る。DB の変更は戻らない。
+  - 次に出す前に、`main` から切ったブランチに `release` を merge し、続けて revert のコミットを revert して直し、1つの PR で `main` に入れる。そのまま出すと、戻した変更は `main` にあっても本番に入らない。
+- `main` へ戻すブランチは rebase しない。merge commit が消えると、`release` の直しや revert を戻したことにならない。`main` と衝突したら、`main` を merge して解く。
+
+GitHub では `release` を、削除禁止・force push 禁止・PR 必須・`quality-gate` の成功必須で保護する。入った変更がそのまま本番に出るため。
 
 ## API と記録の DB
 
@@ -79,8 +94,7 @@ Cloudflare 側では GitHub リポジトリを接続し、次のビルド設定�
 値はビルドで決まる。本番に何を出すかを差分でレビューし、リポジトリに残すため、Cloudflare の変数や外部サービスでは切り替えない。
 
 - ゲーム以外の機能を足す: `false` で1行足し、機能の入口を `isFeatureEnabled` で分ける。
-- ゲームを足す: ホームのパスを名前にして `true` で1行足し、`main` に入れた時点で本番に出す。入口はゲームの一覧がまとめて分けるので、ゲームごとの分岐は要らない。
-  - 今は利用者がいないので、公開だけの手間を省く。利用者が出たら、この項目を「`false` で足し、本番に出すと決めてから `true` に変える」に直す。
+- ゲームを足す: ホームのパスを名前にして `false` で1行足し、本番に出すと決めてから `true` に変える。入口はゲームの一覧がまとめて分けるので、ゲームごとの分岐は要らない。
 - 本番に出す: `true` に変え、本番ブランチに入れる。
 - 消す: 本番に出し終えたら、行と分岐を消す。ゲームの行は、後から隠せるよう `true` のまま残す。
 
