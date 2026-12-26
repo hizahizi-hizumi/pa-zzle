@@ -51,8 +51,8 @@ describe("orderDrawnCells", () => {
 
 describe("getGrowingPath", () => {
   test.each([
-    ["引いた向きの糸", [0, 1, 2], "M0 0L0.85 0Q1 0 1.15 0L1.5 0"],
-    ["逆の向きの糸", [2, 1, 0], "M1.5 0L1.15 0Q1 0 0.85 0L0 0"],
+    ["引いた向きの糸", [0, 1, 2], "M0 0L0.88 0Q1 0 1.12 0L1.5 0"],
+    ["逆の向きの糸", [2, 1, 0], "M1.5 0L1.12 0Q1 0 0.88 0L0 0"],
   ])("%s を、伸びた所までだけ描くこと", (_, cells, expected) => {
     const path = getGrowingPath(
       { cells, closed: false },
@@ -86,12 +86,12 @@ describe("getGrowingPath", () => {
         toPoint,
       );
 
-      // 丸い角の真ん中は、角のマスの中央から約 0.106 離れる。
+      // 丸い角の真ん中は、角のマスの中央から約 0.085 離れる。
       const nearestToCorner = Math.min(
         ...listDrawnPoints(path).map(({ x, y }) => Math.hypot(x, y)),
       );
 
-      expect(nearestToCorner).toBeCloseTo(0.106, 2);
+      expect(nearestToCorner).toBeCloseTo(0.085, 2);
     },
   );
 

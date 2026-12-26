@@ -8,7 +8,7 @@ import type { LastDrawnLink } from "@/games/pearl-loop/ui/board/thread-growth";
 import { listThreadTrails } from "@/games/pearl-loop/ui/board/thread-path";
 
 const board = parsePearlLoopBoard(["....", ".W..", "...."]);
-const FULL_PATH = "M0.5 1.5L1.2 1.5Q1.5 1.5 1.8 1.5L2.5 1.5";
+const FULL_PATH = "M0.5 1.5L1.26 1.5Q1.5 1.5 1.74 1.5L2.5 1.5";
 
 const before = parsePearlLoopThreads(["・・・・", "╶╴・・", "・・・・"]);
 const after = parsePearlLoopThreads(["・・・・", "╶─╴・", "・・・・"]);

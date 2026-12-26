@@ -2,17 +2,18 @@ import type { CSSProperties } from "react";
 
 import { HowToPlayPressHint } from "@/components/HowToPlayPressHint";
 import { HowToPlayVerdictMark } from "@/components/HowToPlayVerdictMark";
+import { getPlaySceneAttributes } from "@/components/play-scene";
 import type { HitofudePuzzleBlockedMove } from "@/games/hitofude-puzzle/play/use-hitofude-puzzle-play";
 import type { HitofudePuzzleBoard as HitofudePuzzleBoardState } from "@/games/hitofude-puzzle/puzzle/board";
 import type { HitofudePuzzleTraceStep } from "@/games/hitofude-puzzle/puzzle/transitions";
 import { HitofudePuzzleBoard } from "@/games/hitofude-puzzle/ui/board/HitofudePuzzleBoard";
-import { hitofudePuzzleGroundClassName } from "@/games/hitofude-puzzle/ui/HitofudePuzzleGround";
 import type { HitofudePuzzleExampleCandidate } from "@/games/hitofude-puzzle/ui/HitofudePuzzleHowToPlayDialog/example-board";
 import {
   getHitofudePuzzleFigureCellBoxStyle,
   getHitofudePuzzleFigureSide,
   hitofudePuzzleFigureCellClassNames,
 } from "@/games/hitofude-puzzle/ui/HitofudePuzzleHowToPlayDialog/figure-size";
+import { hitofudePuzzleGroundDesign } from "@/games/hitofude-puzzle/ui/hitofude-puzzle-ground-design";
 import { cn } from "@/lib/utils";
 
 type HowToPlayBoardProps = {
@@ -34,6 +35,8 @@ type HowToPlayBoardProps = {
   onClearAnimationComplete: () => void;
 };
 
+const sceneAttributes = getPlaySceneAttributes(hitofudePuzzleGroundDesign);
+
 // 狭幅で中央の×が手がかりの指と重ならないよう、指の最小14pxと印の腕・線幅から2pxの間隔を取る式を使う。
 const markSide =
   "min(calc(var(--hitofude-figure-cell) * 0.38), calc(var(--hitofude-figure-cell) * 1.76 - 53px))";
@@ -47,8 +50,7 @@ const centerMarkStyle: CSSProperties = {
 };
 
 /**
- * 道が通ったマスの印の置き場所。マスの中央には道の線と始点の印があるので、印で隠さないよう左上の角に寄せる。
- * 道の線（中央の 0.35〜0.65 マス）と始点の印（中央から半径約 0.24 マス）に届かない、角から 0.06 マス・マス幅の 0.26 倍にする。
+ * 道が通ったマスの印の置き場所。マスの中央には始点の印があるので、印で隠さないよう左上の角に寄せる。
  * 右下の角の手がかりの指とは反対の角なので、指にも触れない。
  */
 const cornerMarkStyle: CSSProperties = {
@@ -84,21 +86,19 @@ export function HowToPlayBoard({
   const cropped = visibleColumns < board.size;
   return (
     <div
+      {...sceneAttributes}
       className={cn(
         "relative shrink-0",
         hitofudePuzzleFigureCellClassNames.example,
       )}
       style={{
+        ...sceneAttributes.style,
         width: getHitofudePuzzleFigureSide(visibleColumns),
         height: side,
-        // 外形の線は盤面の縁の外にも描かれるため、その分を切り落とさない。
+        // フォーカスの枠は盤面の縁の外にも描かれるため、その分を切り落とさない。
         clipPath: cropped ? "inset(-4px)" : undefined,
       }}
     >
-      <div
-        aria-hidden="true"
-        className={cn("absolute inset-0", hitofudePuzzleGroundClassName)}
-      />
       <div
         className="absolute top-0 left-0"
         style={{ width: side, height: side }}
@@ -164,6 +164,10 @@ export function HowToPlayBoard({
             className="pointer-events-none absolute"
             style={getHitofudePuzzleFigureCellBoxStyle(board.size, hintedCell)}
           >
+            {path.includes(hintedCell) && (
+              // 手がかりの黒い破線が濃い墨に沈まないよう、破線の下に白い線を敷く。
+              <span className="absolute inset-[calc(10%-1px)] rounded-[22%] border-3 border-white" />
+            )}
             <HowToPlayPressHint
               ground="light"
               frame="inside"

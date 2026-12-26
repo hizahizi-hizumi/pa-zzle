@@ -284,6 +284,12 @@ describe("PearlLoopBoard", () => {
       );
     });
 
+    test("マスの真ん中の点を、真珠のあるマスと糸の通ったマスには置かないこと", () => {
+      const dotted = listMarked("data-cell-dot");
+
+      expect(dotted).toEqual([2, 3, 4, 5, 6, 8, 9, 10, 11]);
+    });
+
     test.each([
       ["糸", [1, 0.5], 0],
       ["×", [2, 0.5], 1],
@@ -303,6 +309,14 @@ describe("PearlLoopBoard", () => {
         expect(previews).toEqual({ erase: [expected], cross: [] });
       },
     );
+  });
+
+  test("離すと消える糸の下に、マスの真ん中の点を出さないこと", () => {
+    renderBoard(empty, { erasingEdges: [3, 4] });
+
+    const dotted = listMarked("data-cell-dot");
+
+    expect(dotted).toEqual([1, 2, 3, 8, 9, 10, 11]);
   });
 
   test("糸と×と、合った真珠を描くこと", () => {
@@ -401,7 +415,7 @@ describe("PearlLoopBoard", () => {
     ["finished-loop", { crosses: [], fading: true, constellation: false }],
     ["constellation", { crosses: [], fading: false, constellation: true }],
   ] as const)(
-    "%s では、×を片付け、星座の姿にするときだけマス目と縁取りも消すこと",
+    "%s では、×を片付け、星座の姿にするときだけマスの点と縁取りも消すこと",
     (stage, expected) => {
       renderBoard(
         parsePearlLoopThreads(["┌──┐", "│・・│", "└──┘"]).with(4, "cross"),

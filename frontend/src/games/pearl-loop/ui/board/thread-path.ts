@@ -88,7 +88,7 @@ export function toPathPoint({ x, y }: BoardPoint): string {
 }
 
 /** 糸が、曲がるマスの中央の手前から丸く曲がり始める長さ。となりの点までの長さを 1 とする。 */
-export const THREAD_CORNER_REACH = 0.3;
+export const THREAD_CORNER_REACH = 0.24;
 
 /** `points` を順に結ぶ糸。閉じない糸の両端は、となりの点までの長さの `endGap` 倍だけ手前で止める。 */
 export function getThreadPath(

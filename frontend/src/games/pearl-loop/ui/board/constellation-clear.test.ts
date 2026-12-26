@@ -91,7 +91,7 @@ describe("playConstellationClear", () => {
     line = createPart("線", "data-line", "");
     figure.append(
       line,
-      createPart("マス目", "data-clear-fade", ""),
+      createPart("マスの点", "data-clear-fade", ""),
       ...[0, 1, 3, 5].map((cell) =>
         createPart(`真珠 ${cell}`, "data-pearl", String(cell)),
       ),
@@ -102,14 +102,14 @@ describe("playConstellationClear", () => {
     vi.unstubAllGlobals();
   });
 
-  test("マス目を消し、線を途切れさせてから、最後に引いた所から順に真珠をまたたかせること", () => {
+  test("マスの点を消し、線を途切れさせてから、最後に引いた所から順に真珠をまたたかせること", () => {
     playClear();
     const parts = started
       .toSorted((earlier, later) => earlier.delay - later.delay)
       .map(({ part }) => part);
 
     expect(parts).toEqual([
-      "マス目",
+      "マスの点",
       "線",
       "真珠 5",
       "真珠 3",

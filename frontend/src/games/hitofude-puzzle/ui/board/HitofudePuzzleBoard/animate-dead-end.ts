@@ -6,7 +6,7 @@ const DEAD_END_PULSE_EASING = "ease-out";
 // 指に隠れた先端の変化にも気づけるようにする。
 const deadEndPulseKeyframes: Keyframe[] = [
   { transform: "scale(1)" },
-  { transform: "scale(1.3)", offset: 0.35 },
+  { transform: "scale(1.4)", offset: 0.35 },
   { transform: "scale(1)" },
 ];
 

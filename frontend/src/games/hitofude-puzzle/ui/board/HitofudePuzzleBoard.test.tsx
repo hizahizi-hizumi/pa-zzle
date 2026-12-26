@@ -73,6 +73,14 @@ describe("HitofudePuzzleBoard", () => {
       expect(lock).toContain("touch-none");
     });
 
+    test("通ったマスにだけ色を付けること", () => {
+      const visited = getBoardGroup()
+        .querySelector("[data-visited-cells]")
+        ?.getAttribute("d");
+
+      expect(visited).toBe("M0 0h1v1h-1ZM1 0h1v1h-1ZM2 0h1v1h-1Z");
+    });
+
     test("道でないマスに指を置くと、すぐに押した手として受けること", () => {
       fireEvent.pointerDown(getBoardGroup(), {
         ...touch,
@@ -82,6 +90,22 @@ describe("HitofudePuzzleBoard", () => {
       const begun = onBeginStroke.mock.calls;
 
       expect(begun).toEqual([[5]]);
+    });
+
+    test.each([
+      ["道の先端に指を置くと、筆先を持ち上げる", 2, "held"],
+      ["先端から離れたマスに指を置いても、筆先を持ち上げない", 6, "resting"],
+    ])("%sこと", (_, cell, expected) => {
+      fireEvent.pointerDown(getBoardGroup(), {
+        ...touch,
+        ...getCellCenter(cell),
+      });
+
+      const head = getBoardGroup()
+        .querySelector("[data-head]")
+        ?.getAttribute("data-head");
+
+      expect(head).toBe(expected);
     });
   });
 

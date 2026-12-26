@@ -435,7 +435,7 @@ export function HitofudePuzzleTutorial({
     if (lingering) {
       return completedStep.message;
     }
-    if (recallId !== null && step !== null) {
+    if (recallId !== null && step !== null && violation === null) {
       return step.message;
     }
     const hintMessage =

@@ -10,16 +10,16 @@ import {
   HOW_TO_PLAY_GOAL_REPLAY_ROW_HEIGHT_PX,
   HowToPlayGoalFrame,
 } from "@/components/HowToPlayGoalFrame";
+import { getPlaySceneAttributes } from "@/components/play-scene";
 import { HitofudePuzzleFigure } from "@/games/hitofude-puzzle/ui/board/HitofudePuzzleFigure";
 import { playClearTrace } from "@/games/hitofude-puzzle/ui/board/play-clear-trace";
-import { hitofudePuzzleGroundClassName } from "@/games/hitofude-puzzle/ui/HitofudePuzzleGround";
 import { goalFigure } from "@/games/hitofude-puzzle/ui/HitofudePuzzleHowToPlayDialog/figure-boards";
 import {
   getHitofudePuzzleFigureSide,
   hitofudePuzzleGoalCellMaxClassName,
 } from "@/games/hitofude-puzzle/ui/HitofudePuzzleHowToPlayDialog/figure-size";
+import { hitofudePuzzleGroundDesign } from "@/games/hitofude-puzzle/ui/hitofude-puzzle-ground-design";
 import { prefersReducedMotion } from "@/lib/motion";
-import { cn } from "@/lib/utils";
 
 const GOAL_START_HOLD_MS = 700;
 
@@ -27,9 +27,13 @@ const GOAL_EXTEND_INTERVAL_MS = 45;
 
 const { board, solution } = goalFigure;
 
+const GOAL_GROUND_PADDING_PX = 12;
+
 const goalSizeStyle = {
-  "--hitofude-figure-cell": `min(calc(min(100cqw, var(--how-to-play-goal-board-max, 100cqw), 100cqh - ${HOW_TO_PLAY_GOAL_REPLAY_ROW_HEIGHT_PX}px - var(--how-to-play-goal-below, 0px)) / ${board.size}), var(--hitofude-goal-cell-max, 100cqw))`,
+  "--hitofude-figure-cell": `min(calc((min(100cqw, var(--how-to-play-goal-board-max, 100cqw), 100cqh - ${HOW_TO_PLAY_GOAL_REPLAY_ROW_HEIGHT_PX}px - var(--how-to-play-goal-below, 0px)) - ${GOAL_GROUND_PADDING_PX * 2}px) / ${board.size}), var(--hitofude-goal-cell-max, 100cqw))`,
 } as CSSProperties;
+
+const sceneAttributes = getPlaySceneAttributes(hitofudePuzzleGroundDesign);
 
 export function GoalPlayback() {
   const [playCount, setPlayCount] = useState(0);
@@ -112,17 +116,22 @@ export function GoalPlayback() {
           <div
             role="img"
             aria-label="ゴールの盤面"
-            // 穴と縁の欠けを本番と同じ色で見せるよう、盤面の下にプレイ画面と同じ地を敷く。
-            className={cn("relative", hitofudePuzzleGroundClassName)}
-            style={{ width: side, height: side }}
+            {...sceneAttributes}
+            className="rounded-lg bg-play-ground"
+            style={{
+              ...sceneAttributes.style,
+              padding: GOAL_GROUND_PADDING_PX,
+            }}
           >
-            <HitofudePuzzleFigure
-              ref={figureRef}
-              board={board}
-              path={solution.slice(0, length)}
-              isDeadEnd={false}
-              solved={filled && (celebrating || settled)}
-            />
+            <div className="relative" style={{ width: side, height: side }}>
+              <HitofudePuzzleFigure
+                ref={figureRef}
+                board={board}
+                path={solution.slice(0, length)}
+                isDeadEnd={false}
+                solved={filled && (celebrating || settled)}
+              />
+            </div>
           </div>
         }
         skippable={!settled}

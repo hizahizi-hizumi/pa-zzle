@@ -2,6 +2,7 @@ import { TutorialCue } from "@/components/TutorialCue";
 import { TutorialSpotlight } from "@/components/TutorialSpotlight";
 import { getHitofudePuzzleCellPosition } from "@/games/hitofude-puzzle/puzzle/board";
 import type { HitofudePuzzleCellCue } from "@/games/hitofude-puzzle/ui/board/cell-cue";
+import { cn } from "@/lib/utils";
 
 export type HitofudePuzzleCellState = "hole" | "unvisited" | "visited";
 
@@ -24,7 +25,7 @@ type HitofudePuzzleCellProps = {
 const CELL_ATTRIBUTE = "data-cell";
 
 /**
- * 印と応えは、盤面の絵のマスと同じ四角に沿って囲む。マスの縁の格子線や外形の線と重ねると線に紛れるので、
+ * 印と応えは、盤面の絵のマスと同じ四角に沿って囲む。マスの縁の格子線や穴の縁と重ねると線に紛れるので、
  * マスの内側へ少し寄せて、格子線と離した四角にする。
  */
 const cuePlacementClassName = "pointer-events-none absolute inset-[7%]";
@@ -94,9 +95,12 @@ export function HitofudePuzzleCell({
           onPress(cell);
         }
       }}
-      // フォーカスの枠は先端の輪（マス幅の8割強の円）と重ならないよう、マスの外側に沿わせる。穴の縁（マスの辺に沿う
-      // 角張った濃い線）とは、角の丸い ring の色の枠と、マスを ring の色で淡く染めることで見分けさせる。
-      className="relative min-h-0 min-w-0 rounded-[22%] outline-none focus-visible:z-10 focus-visible:bg-ring/25 focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-offset-1 focus-visible:outline-ring disabled:cursor-default"
+      // フォーカスの枠は先端の筆先と重ならないよう、マスの外側に沿わせる。
+      className={cn(
+        "relative min-h-0 min-w-0 rounded-[22%] outline-none focus-visible:z-10 focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-offset-1 focus-visible:outline-ring disabled:cursor-default",
+        // 白い筆先を、フォーカスの膜で灰色にしない。
+        !isHead && "focus-visible:bg-ring/25",
+      )}
     >
       <TutorialSpotlight active={spotlit} className="inset-0" />
       {cue?.kind === "extended" && (
@@ -114,6 +118,10 @@ export function HitofudePuzzleCell({
           data-cell-cue="mark"
           className={cuePlacementClassName}
         >
+          {state === "visited" && (
+            // 印の黒い線が濃い墨に沈まないよう、線の下に白い線を敷く。
+            <span className="absolute inset-0 border-4 border-white" />
+          )}
           {/* 下の縁から指すと、下の段の印では盤面の下の一言に指が重なるので、まだ何も無いマスの中を指す。 */}
           {cue.pointed ? (
             <TutorialCue

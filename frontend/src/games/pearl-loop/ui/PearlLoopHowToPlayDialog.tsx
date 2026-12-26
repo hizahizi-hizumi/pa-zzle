@@ -109,11 +109,12 @@ const keyboardKeys: readonly HowToPlayKey[] = [
   { keys: ["↑", "↓", "←", "→"], description: "隣のマスに/移ります。" },
   {
     keys: ["Shift", "↑", "↓", "←", "→"],
-    description: "矢印の向きの境目が/押すたびに/糸・×・なしの順に/変わります。",
+    description:
+      "矢印の向きの/隣のマスとの間が/押すたびに/糸・×・なしの順に/変わります。",
   },
   {
     keys: ["右クリック"],
-    description: "押した境目の糸を/消したり/×を/付け外ししたり/します。",
+    description: "押した所の糸を/消したり/×を/付け外ししたり/します。",
   },
 ];
 
@@ -182,12 +183,12 @@ export function PearlLoopHowToPlayDialog({
               eraseOperationExample,
             )}
             {renderOperation(
-              "マスの境目を/通る糸を/押すと/そこの糸だけが/消えます。",
+              "マスとマスの間の/糸を/押すと/そこの糸だけが/消えます。",
               removeOperationExample,
               "マスの真ん中を/押しても/何も/変わりません。",
             )}
             {renderOperation(
-              "マスの境目のうち/糸の無い所を/押すと/×が付きます。/もう一度/押すと/×が消えます。",
+              "マスとマスの間で/糸の無い所を/押すと/×が付きます。/もう一度/押すと/×が消えます。",
               crossOperationExample,
               "糸を通さない所に/×を付けて/目印にできます。/×の上を/なぞると/×が/糸に/変わります。",
             )}

@@ -64,7 +64,7 @@ type ConstellationClear = {
   onFinished: () => void;
 };
 
-/** 引き終えた盤面の絵を、マス目と縁取りを消し、線を細くして真珠の手前で途切れさせ、真珠を順にまたたかせて、星座の姿にする。 */
+/** 引き終えた盤面の絵を、マスの点と縁取りを消し、線を細くして真珠の手前で途切れさせ、真珠を順にまたたかせて、星座の姿にする。 */
 export function playConstellationClear(
   figure: SVGSVGElement,
   { board, loopCells, lastDrawn, lineShapes, onFinished }: ConstellationClear,

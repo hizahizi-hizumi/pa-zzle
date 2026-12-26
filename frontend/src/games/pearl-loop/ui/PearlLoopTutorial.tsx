@@ -358,7 +358,7 @@ export function PearlLoopTutorial({
       open={open}
       title={PEARL_LOOP_DISPLAY_NAME}
       pictogramSvg={pictogramSvg}
-      background={<PearlLoopGround hasTextBelowBoard />}
+      background={<PearlLoopGround />}
       groundDesign={pearlLoopGroundDesign}
       intro={pearlLoopTutorial.intro}
       recap={pearlLoopTutorial.rules.map(({ label }) => label)}

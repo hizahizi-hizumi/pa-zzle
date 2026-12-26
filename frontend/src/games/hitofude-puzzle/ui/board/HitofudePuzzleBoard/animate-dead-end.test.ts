@@ -41,7 +41,7 @@ describe("animateDeadEnd", () => {
     figure = container.querySelector("svg")!;
   });
 
-  test("先端の輪だけを動かすこと", () => {
+  test("先端の筆先だけを動かすこと", () => {
     animateDeadEnd(figure);
 
     expect(animatedElements).toEqual([
