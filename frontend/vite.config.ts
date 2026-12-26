@@ -69,6 +69,15 @@ export default defineConfig({
       "@": sourceRoot,
     },
   },
+  server: {
+    proxy: {
+      "/api": {
+        target: "http://127.0.0.1:8787",
+        // API は Origin を自分のホストと比べるので、ブラウザが開いたホストのまま渡す。
+        changeOrigin: false,
+      },
+    },
+  },
   build: {
     outDir: outputDir,
     emptyOutDir: true,

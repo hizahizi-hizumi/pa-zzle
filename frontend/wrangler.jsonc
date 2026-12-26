@@ -1,9 +1,53 @@
 {
-  "name": "pa-zzle-preview",
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "pa-zzle",
+  "main": "./worker/index.ts",
   "compatibility_date": "2026-09-16",
   "preview_urls": true,
   "assets": {
     "directory": "./dist",
-    "not_found_handling": "single-page-application"
+    "not_found_handling": "single-page-application",
+    // ここに無いパスは Worker を起動せず、静的ファイルとして返す。
+    "run_worker_first": ["/api/*"]
+  },
+  "observability": {
+    "enabled": true,
+    // 呼び出しごとの自動のログには、IP アドレスなどのリクエストヘッダーが入る。
+    "logs": { "invocation_logs": false }
+  },
+
+  // 環境を指定しないとプレビューの設定になる。指定を忘れても、本番の DB につながらない。
+  "vars": {
+    "API_HOST": "*-pa-zzle.hizahizihizumi.workers.dev",
+    "ACCESS_TEAM_DOMAIN": "https://hizahizihizumi.cloudflareaccess.com",
+    "ACCESS_AUD": "b711ad1916cb0388811c549e6a041258609b0e23d133e98ae311bcc7468b6482",
+    "SYNC_EPOCH": "1"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "pa-zzle-preview",
+      "database_id": "1ab690e6-efe6-4374-a0e1-f02ed71a260e",
+      "migrations_dir": "./worker/migrations"
+    }
+  ],
+  "env": {
+    "production": {
+      "name": "pa-zzle",
+      "vars": {
+        "API_HOST": "pa-zzle.hizahizihizumi.workers.dev",
+        "ACCESS_TEAM_DOMAIN": "https://hizahizihizumi.cloudflareaccess.com",
+        "ACCESS_AUD": "b711ad1916cb0388811c549e6a041258609b0e23d133e98ae311bcc7468b6482",
+        "SYNC_EPOCH": "1"
+      },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "pa-zzle",
+          "database_id": "adfbe82d-6955-4d77-95e7-6ac91b55d264",
+          "migrations_dir": "./worker/migrations"
+        }
+      ]
+    }
   }
 }

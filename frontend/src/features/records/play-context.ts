@@ -2,14 +2,8 @@ import { getClientId } from "@/features/records/client-id";
 import type { PlayStartKey } from "@/features/records/play-attempt";
 import { measureNotThinkingTimes } from "@/features/records/play-presence";
 import { readPlayPresence } from "@/features/records/play-presence-storage";
+import type { PlayContext } from "@/features/records/play-record";
 import { buildRevision } from "@/lib/internal-diagnostics";
-
-export type PlayContext = {
-  clientId: string | null;
-  appRevision: string | null;
-  awayMs: number | null;
-  howToPlayMs: number | null;
-};
 
 export function capturePlayContext(
   play: PlayStartKey,

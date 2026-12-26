@@ -1,5 +1,6 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { cloudflareTest, readD1Migrations } from "@cloudflare/vitest-plugin";
 import react from "@vitejs/plugin-react";
 import { configDefaults, defineConfig } from "vitest/config";
 
@@ -28,6 +29,9 @@ export default defineConfig({
   test: {
     globals: true,
     passWithNoTests: true,
+    // vmForks のワーカーは、ファイルごとのメモリを溜めていく。既定の上限は全ワーカーの合計がマシンのメモリと同じになり、使い切って落ちる。
+    // プロジェクトごとの設定は読まれない。
+    vmMemoryLimit: "2GB",
     server: {
       deps: {
         // 外部化すると react-router が別インスタンスで読み込まれ、テスト側の Router コンテキストを参照できない。
@@ -53,6 +57,25 @@ export default defineConfig({
           pool: "vmForks",
           include: ["src/**/*.{test,spec}.{ts,tsx}"],
           exclude: [...configDefaults.exclude, ...logicTestFiles],
+        },
+      },
+      {
+        plugins: [
+          cloudflareTest(async () => ({
+            wrangler: { configPath: path.join(rootDir, "wrangler.jsonc") },
+            miniflare: {
+              bindings: {
+                TEST_MIGRATIONS: await readD1Migrations(
+                  path.join(rootDir, "worker/migrations"),
+                ),
+              },
+            },
+          })),
+        ],
+        test: {
+          name: "worker",
+          include: ["worker/**/*.test.ts"],
+          setupFiles: ["worker/testing/apply-migrations.ts"],
         },
       },
     ],

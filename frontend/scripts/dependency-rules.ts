@@ -122,6 +122,15 @@ export const featurePublicModules: Record<FeatureArea, readonly string[]> = {
 
 export const libAreas = ["audio"] as const;
 
+// Worker は DOM を持たないので、src からは画面に依存しないモジュールだけを参照する。
+const workerSourceImports = [
+  "@/features/records/play-attempt",
+  "@/features/records/play-record",
+  "@/features/records/sync/sync-contract",
+  "@/games/problem-id",
+  "@/lib/type-guards",
+] as const;
+
 const sourceAreas = [
   "app",
   "assets",
@@ -575,6 +584,40 @@ function createGameIntegrationOverrides(
   );
 }
 
+function createWorkerOverrides(): BiomeOverride[] {
+  return [
+    {
+      includes: ["worker/**/*.ts"],
+      linter: {
+        rules: {
+          style: {
+            noRestrictedImports: {
+              level: "error",
+              options: {
+                patterns: [
+                  {
+                    group: [
+                      "@/**",
+                      ...workerSourceImports.map((module) => `!${module}`),
+                      "**/src/**",
+                    ],
+                    message:
+                      "[dependency/worker-boundary] Worker は src の画面に依存しない公開モジュールだけを参照する。",
+                  },
+                ],
+              },
+            },
+          },
+        },
+      },
+    },
+    {
+      includes: ["worker/index.ts"],
+      linter: { rules: { style: { noDefaultExport: "off" } } },
+    },
+  ];
+}
+
 function createTestOverride(): BiomeOverride {
   return {
     includes: ["src/**/*.test.{ts,tsx,mjs}"],
@@ -603,6 +646,7 @@ export function createDependencyRuleOverrides(
     ...games.flatMap(createConcreteGameOverrides),
     ...createGameIntegrationOverrides(games),
     restrictImports(["src/**/*.test.mjs"], []),
+    ...createWorkerOverrides(),
     createTestOverride(),
   ];
 }
