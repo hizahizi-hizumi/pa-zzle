@@ -101,7 +101,7 @@ type SolitaireBoardMotionOptions = {
   getGeometry: (columnLengths: readonly number[]) => SolitaireBoardGeometry;
   getCardElement: (key: SolitaireCardMotionKey) => HTMLElement | undefined;
   getPileElement: (pile: SolitairePile) => HTMLElement | undefined;
-  getHeldCardsShadowElement: () => HTMLElement | undefined;
+  getHeldCardsUnderlayElement: () => HTMLElement | undefined;
   onCardMotionActivityChange?: (active: boolean) => void;
   onClearAnimationComplete?: () => void;
 };
@@ -166,7 +166,7 @@ export function useSolitaireBoardMotion({
   getGeometry,
   getCardElement,
   getPileElement,
-  getHeldCardsShadowElement,
+  getHeldCardsUnderlayElement,
   onCardMotionActivityChange,
   onClearAnimationComplete,
 }: SolitaireBoardMotionOptions) {
@@ -274,7 +274,7 @@ export function useSolitaireBoardMotion({
       return [
         ...[
           ...bump.keys.map((key) => getCardElement(key)),
-          getHeldCardsShadowElement(),
+          getHeldCardsUnderlayElement(),
         ].flatMap((element) =>
           animateElement(element, bumpKeyframes, {
             duration: SOLITAIRE_BUMP_DURATION_MS,
