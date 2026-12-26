@@ -24,7 +24,7 @@ const goalCellCount = goalShipCells.length;
 const goalClearStepCount = getClearStepCount(goalFigure.board.fleet.length);
 
 const completion: FleetPuzzleCompletion = {
-  mistCellIndices: createGoalMarks(goalCellCount).flatMap((mark, cellIndex) =>
+  blankCellIndices: createGoalMarks(goalCellCount).flatMap((mark, cellIndex) =>
     mark === null ? [cellIndex] : [],
   ),
   originCellIndex: goalShipCells.at(-1) ?? 0,

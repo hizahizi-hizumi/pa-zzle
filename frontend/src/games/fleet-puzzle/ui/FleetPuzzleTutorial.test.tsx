@@ -16,7 +16,7 @@ import {
   type FleetPuzzleTutorialRuleId,
   fleetPuzzleTutorial,
 } from "@/games/fleet-puzzle/tutorial/tutorial";
-import { getMistClearOffsetMs } from "@/games/fleet-puzzle/ui/board/clear/clear-steps";
+import { getBlankClearOffsetMs } from "@/games/fleet-puzzle/ui/board/clear/clear-steps";
 import {
   _private,
   FleetPuzzleTutorial,
@@ -347,16 +347,16 @@ describe("FleetPuzzleTutorial", () => {
       expect(lock).toBeNull();
     });
 
-    test("次の指を離しても、最後に船を置いたマスから霧を晴らすこと", () => {
+    test("次の指を離しても、最後に船を置いたマスから空白を海に変えること", () => {
       fireEvent.pointerUp(getBoard(), touchAt(4, 2, 2));
       const offsets = Array.from(
-        getBoard().querySelectorAll('[data-clear-part="mist"]'),
-        (mist) => Number(mist.getAttribute("data-clear-offset")),
+        getBoard().querySelectorAll('[data-clear-part="blank"]'),
+        (blank) => Number(blank.getAttribute("data-clear-offset")),
       );
 
       expect(offsets).toEqual(
         solvedMarks.flatMap((mark, cellIndex) =>
-          mark === null ? [getMistClearOffsetMs(6, 35, cellIndex)] : [],
+          mark === null ? [getBlankClearOffsetMs(6, 35, cellIndex)] : [],
         ),
       );
     });

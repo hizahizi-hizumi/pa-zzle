@@ -2,7 +2,7 @@ import { getShipPiece } from "@/games/fleet-puzzle/ui/board/ship-piece";
 
 describe("getShipPiece", () => {
   const cases = [
-    ["1マスの船", "single", [], { kind: "gunboat" }],
+    ["1マスの船", "single", [], { kind: "single" }],
     ["左端", "left", ["right"], { kind: "bow", rotation: 0 }],
     ["上端", "top", [], { kind: "bow", rotation: 90 }],
     ["右端", "right", ["left"], { kind: "stern", rotation: 0 }],

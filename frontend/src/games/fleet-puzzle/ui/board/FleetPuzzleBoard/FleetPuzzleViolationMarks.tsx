@@ -39,10 +39,10 @@ export function FleetPuzzleViolationMarks({
             data-violation-mark="overlong"
             className={violationAppearClassName}
           >
-            {/* 赤は深い海と明るさがほとんど変わらないので、白い縁で見分けさせる。 */}
+            {/* 赤は濃い船と明るさが近いので、白い縁で見分けさせる。 */}
             <path
               d={path}
-              className="fill-none stroke-(--sea-alert-ink)"
+              className="fill-none stroke-play-touch"
               strokeWidth={SPAN_LINE_WIDTH + SPAN_HALO_WIDTH * 2}
             />
             <path
@@ -51,16 +51,13 @@ export function FleetPuzzleViolationMarks({
               strokeWidth={SPAN_LINE_WIDTH}
             />
             <g transform={`translate(${label.x} ${label.y})`}>
-              <circle
-                r={0.23 + SPAN_HALO_WIDTH}
-                className="fill-(--sea-alert-ink)"
-              />
+              <circle r={0.23 + SPAN_HALO_WIDTH} className="fill-play-touch" />
               <circle r={0.23} className="fill-play-wrong" />
               <text
                 textAnchor="middle"
                 dominantBaseline="central"
                 fontSize={0.34}
-                className="fill-(--sea-alert-ink) font-bold"
+                className="fill-play-touch font-bold"
               >
                 {run.length}
               </text>
@@ -75,7 +72,7 @@ export function FleetPuzzleViolationMarks({
           transform={`translate(${x} ${y})`}
         >
           <g className={violationAppearClassName}>
-            <circle r={0.21} className="fill-(--sea-alert-ink)" />
+            <circle r={0.21} className="fill-play-touch" />
             <path
               d="M-.09 -.09L.09 .09M.09 -.09L-.09 .09"
               className="stroke-play-wrong"

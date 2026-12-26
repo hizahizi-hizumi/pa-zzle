@@ -4,25 +4,25 @@ import type { FleetPuzzleOperation } from "@/games/fleet-puzzle/play/operation";
 import { listFleetPuzzleLineCells } from "@/games/fleet-puzzle/puzzle/board";
 import type { FleetPuzzleBoardView } from "@/games/fleet-puzzle/puzzle/board-view";
 import { listFleetPuzzleShipGroups } from "@/games/fleet-puzzle/puzzle/ships";
+import { getBlankPath } from "@/games/fleet-puzzle/ui/board/blank-path";
 import {
   getCellCenter,
   getChartViewBox,
 } from "@/games/fleet-puzzle/ui/board/board-geometry";
 import {
+  getBlankClearOffsetMs,
   getClearStepOffsetMs,
-  getMistClearOffsetMs,
   getShipClearSteps,
 } from "@/games/fleet-puzzle/ui/board/clear/clear-steps";
+import { FleetPuzzleBlankCells } from "@/games/fleet-puzzle/ui/board/FleetPuzzleBoard/FleetPuzzleBlankCells";
 import { FleetPuzzleGivenLock } from "@/games/fleet-puzzle/ui/board/FleetPuzzleBoard/FleetPuzzleGivenLock";
-import { FleetPuzzleMist } from "@/games/fleet-puzzle/ui/board/FleetPuzzleBoard/FleetPuzzleMist";
 import { FleetPuzzleViolationMarks } from "@/games/fleet-puzzle/ui/board/FleetPuzzleBoard/FleetPuzzleViolationMarks";
 import { FleetPuzzleViolationOutlines } from "@/games/fleet-puzzle/ui/board/FleetPuzzleBoard/FleetPuzzleViolationOutlines";
 import { FleetPuzzleShip } from "@/games/fleet-puzzle/ui/board/FleetPuzzleShip";
 import { FleetPuzzleShipPieceShape } from "@/games/fleet-puzzle/ui/board/FleetPuzzleShipPieceShape";
 import type { FleetPuzzleCompletion } from "@/games/fleet-puzzle/ui/board/fleet-puzzle-completion";
-import { getMistPath } from "@/games/fleet-puzzle/ui/board/mist-path";
-import { SeaWave } from "@/games/fleet-puzzle/ui/board/SeaWave";
 import { getShipPiece } from "@/games/fleet-puzzle/ui/board/ship-piece";
+import { WaterMark } from "@/games/fleet-puzzle/ui/board/WaterMark";
 import { cn } from "@/lib/utils";
 
 type FleetPuzzleChartProps = {
@@ -31,22 +31,11 @@ type FleetPuzzleChartProps = {
   completion: FleetPuzzleCompletion | null;
 };
 
-const SUNLIGHT_GRADIENT_ID = "fleet-puzzle-sunlight";
-const SUNLIGHT_SLANT_DEGREES = -18;
-const SUNLIGHT_WIDTH_RATIO = 0.6;
-
-/** 完成した海に波を置くか。縦2・横3マスの区画に1つずつ、区画ごとに違う所へ置き、並んで見えないようにする。 */
-function isOpenSeaWave(size: number, cellIndex: number): boolean {
-  const row = Math.floor(cellIndex / size);
-  const blockRow = Math.floor(row / 2);
-  const shiftedColumn = (cellIndex % size) + blockRow;
-  const blockColumn = Math.floor(shiftedColumn / 3);
-  const positionInBlock = (row % 2) * 3 + (shiftedColumn % 3);
-  return (
-    positionInBlock ===
-    (blockRow * 5 + blockColumn * 2 + blockRow * blockColumn * 3 + 1) % 6
-  );
-}
+const SHINE_GRADIENT_ID = "fleet-puzzle-shine";
+const SHINE_CLIP_ID = "fleet-puzzle-shine-area";
+// 背景の斜めの境目と同じく、左上から右下へ、横1に対して縦3で下りる傾き。
+const SHINE_SLANT_DEGREES = 18.4;
+const SHINE_WIDTH_RATIO = 0.6;
 
 type FleetPuzzleGridLinesProps = { size: number; hidden: boolean };
 
@@ -84,7 +73,7 @@ function FleetPuzzleGridLines({ size, hidden }: FleetPuzzleGridLinesProps) {
   );
 }
 
-/** 霧・海・船を、マス幅を 1 とした絵に描く。 */
+/** 空白・海・船を、マス幅を 1 とした絵に描く。 */
 export function FleetPuzzleChart({
   view,
   operation,
@@ -92,8 +81,8 @@ export function FleetPuzzleChart({
 }: FleetPuzzleChartProps) {
   const { size, cells } = view;
   const completed = completion !== null;
-  const mistCells = new Set(
-    completion?.mistCellIndices ??
+  const blankCells = new Set(
+    completion?.blankCellIndices ??
       cells.flatMap(({ mark }, cellIndex) =>
         mark === null ? [cellIndex] : [],
       ),
@@ -107,8 +96,8 @@ export function FleetPuzzleChart({
     getShipClearSteps(size, completion.originCellIndex, shipGroups);
 
   const filled = operation?.type === "line-filled" ? operation : null;
-  const mistBeforeFill = new Set([
-    ...mistCells,
+  const blankBeforeFill = new Set([
+    ...blankCells,
     ...(filled?.cellIndices ?? []),
   ]);
   const placedCell =
@@ -129,7 +118,7 @@ export function FleetPuzzleChart({
         <rect width={size} height={size} className="fill-(--sea-water)" />
         <g data-clear-part="chart" className={chartClassName}>
           {cells.map(({ given }, cellIndex) =>
-            given === null ? null : (
+            given === null || given === "water" ? null : (
               <rect
                 // biome-ignore lint/suspicious/noArrayIndexKey: マスの番号は盤面の中で変わらない。
                 key={cellIndex}
@@ -137,13 +126,13 @@ export function FleetPuzzleChart({
                 y={Math.floor(cellIndex / size)}
                 width={1}
                 height={1}
-                className="fill-(--sea-given-water)"
+                className="fill-(--sea-given-ship)"
               />
             ),
           )}
           {cells.map(({ mark }, cellIndex) =>
-            mark === "water" && !mistCells.has(cellIndex) ? (
-              <SeaWave
+            mark === "water" && !blankCells.has(cellIndex) ? (
+              <WaterMark
                 // biome-ignore lint/suspicious/noArrayIndexKey: マスの番号は盤面の中で変わらない。
                 key={cellIndex}
                 center={getCellCenter(size, cellIndex)}
@@ -151,48 +140,35 @@ export function FleetPuzzleChart({
             ) : null,
           )}
         </g>
-        {completed && (
-          <g data-clear-part="open-sea">
-            {cells.map(({ ship }, cellIndex) =>
-              ship === null && isOpenSeaWave(size, cellIndex) ? (
-                <SeaWave
-                  // biome-ignore lint/suspicious/noArrayIndexKey: マスの番号は盤面の中で変わらない。
-                  key={cellIndex}
-                  center={getCellCenter(size, cellIndex)}
-                />
-              ) : null,
-            )}
-          </g>
-        )}
         {completion ? (
-          [...mistCells].map((cellIndex) => (
+          [...blankCells].map((cellIndex) => (
             <path
               key={cellIndex}
-              data-clear-part="mist"
-              data-clear-offset={getMistClearOffsetMs(
+              data-clear-part="blank"
+              data-clear-offset={getBlankClearOffsetMs(
                 size,
                 completion.originCellIndex,
                 cellIndex,
               )}
-              d={getMistPath(size, mistCells, cellIndex)}
+              d={getBlankPath(size, blankCells, cellIndex)}
               // マスの継ぎ目に下の海を透けさせない。重ねて描くと、薄れる途中で重なった所だけ濃く残って線に見える。
               shapeRendering="crispEdges"
               className="fill-play-ground opacity-0"
             />
           ))
         ) : (
-          <FleetPuzzleMist view={view} />
+          <FleetPuzzleBlankCells view={view} />
         )}
         {!completed &&
           filled?.cellIndices.map((cellIndex) => (
             <path
               key={`${filled.id}:${cellIndex}`}
-              data-motion="mist-clearing"
+              data-motion="blank-clearing"
               data-motion-order={listFleetPuzzleLineCells(
                 size,
                 filled.line,
               ).indexOf(cellIndex)}
-              d={getMistPath(size, mistBeforeFill, cellIndex)}
+              d={getBlankPath(size, blankBeforeFill, cellIndex)}
               className="fill-play-ground opacity-0"
             />
           ))}
@@ -201,8 +177,33 @@ export function FleetPuzzleChart({
       <svg
         aria-hidden="true"
         viewBox={getChartViewBox(size)}
-        className="pointer-events-none absolute inset-0 size-full"
+        className="pointer-events-none absolute inset-0 size-full overflow-visible"
       >
+        {completed && (
+          <>
+            <defs>
+              <linearGradient id={SHINE_GRADIENT_ID}>
+                <stop offset="0" stopColor="white" stopOpacity="0" />
+                <stop offset="0.5" stopColor="white" />
+                <stop offset="1" stopColor="white" stopOpacity="0" />
+              </linearGradient>
+              <clipPath id={SHINE_CLIP_ID}>
+                <rect width={size} height={size} />
+              </clipPath>
+            </defs>
+            <g clipPath={`url(#${SHINE_CLIP_ID})`}>
+              <g transform={`skewX(${SHINE_SLANT_DEGREES})`}>
+                <rect
+                  data-clear-part="shine"
+                  width={size * SHINE_WIDTH_RATIO}
+                  height={size}
+                  fill={`url(#${SHINE_GRADIENT_ID})`}
+                  className="opacity-0 [transform-box:fill-box]"
+                />
+              </g>
+            </g>
+          </>
+        )}
         {!completed && placedCenter && operation && (
           <circle
             key={operation.id}
@@ -210,7 +211,7 @@ export function FleetPuzzleChart({
             cx={placedCenter.x}
             cy={placedCenter.y}
             r={0.5}
-            className="origin-center fill-none stroke-(--sea-given-water) opacity-0 [transform-box:fill-box]"
+            className="origin-center fill-none stroke-(--sea-water) opacity-0 [transform-box:fill-box]"
             strokeWidth={0.05}
           />
         )}
@@ -223,18 +224,18 @@ export function FleetPuzzleChart({
             <g key={cellIndices[0]}>
               {completed && (
                 <g
-                  data-clear-part="wake"
+                  data-clear-part="ring"
                   data-clear-offset={clearOffsetMs}
-                  className="fill-none stroke-(--sea-wave) opacity-0"
+                  className="fill-none stroke-(--sea-mark) opacity-0"
                 >
-                  {cellIndices.map(function renderWake(cellIndex) {
+                  {cellIndices.map(function renderRing(cellIndex) {
                     const ship = cells[cellIndex]?.ship;
                     const { x, y } = getCellCenter(size, cellIndex);
                     return ship ? (
                       <g key={cellIndex} transform={`translate(${x} ${y})`}>
                         <FleetPuzzleShipPieceShape
                           piece={getShipPiece(ship)}
-                          layer="hull"
+                          part="edge"
                         />
                       </g>
                     ) : null;
@@ -264,7 +265,6 @@ export function FleetPuzzleChart({
             }
             width={operation.line.axis === "row" ? size - 0.12 : 0.88}
             height={operation.line.axis === "row" ? 0.88 : size - 0.12}
-            rx={0.2}
             className="fill-none stroke-play-given opacity-0"
             strokeWidth={0.07}
           />
@@ -274,26 +274,6 @@ export function FleetPuzzleChart({
             key={operation.id}
             center={getCellCenter(size, operation.cellIndex)}
           />
-        )}
-        {completed && (
-          <>
-            <defs>
-              <linearGradient id={SUNLIGHT_GRADIENT_ID}>
-                <stop offset="0" stopColor="#fff3d6" stopOpacity="0" />
-                <stop offset="0.5" stopColor="#fff3d6" />
-                <stop offset="1" stopColor="#fff3d6" stopOpacity="0" />
-              </linearGradient>
-            </defs>
-            <g transform={`skewX(${SUNLIGHT_SLANT_DEGREES})`}>
-              <rect
-                data-clear-part="sunlight"
-                width={size * SUNLIGHT_WIDTH_RATIO}
-                height={size}
-                fill={`url(#${SUNLIGHT_GRADIENT_ID})`}
-                className="opacity-0 [transform-box:fill-box]"
-              />
-            </g>
-          </>
         )}
       </svg>
     </>

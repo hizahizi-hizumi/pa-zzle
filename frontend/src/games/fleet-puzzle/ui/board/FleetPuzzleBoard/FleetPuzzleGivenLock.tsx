@@ -14,12 +14,12 @@ export function FleetPuzzleGivenLock({ center }: FleetPuzzleGivenLockProps) {
       >
         <circle
           r={0.32}
-          className="fill-play-given stroke-(--sea-alert-ink)"
+          className="fill-play-given stroke-play-touch"
           strokeWidth={0.04}
         />
         <path
           d="M-.085 -.02V-.08A.085 .085 0 0 1 .085 -.08V-.02"
-          className="fill-none stroke-(--sea-alert-ink)"
+          className="fill-none stroke-play-touch"
           strokeWidth={0.05}
         />
         <rect
@@ -28,7 +28,7 @@ export function FleetPuzzleGivenLock({ center }: FleetPuzzleGivenLockProps) {
           width={0.27}
           height={0.2}
           rx={0.035}
-          className="fill-(--sea-alert-ink)"
+          className="fill-play-touch"
         />
       </g>
     </g>
