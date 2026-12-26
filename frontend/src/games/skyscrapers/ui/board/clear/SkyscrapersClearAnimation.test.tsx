@@ -55,7 +55,7 @@ describe("SkyscrapersClearAnimation", () => {
       expect(called).toBe(0);
     });
 
-    test("明かりのともった街を見せている間は、完了を通知しないこと", () => {
+    test("明るくなった街を見せている間は、完了を通知しないこと", () => {
       act(() => {
         vi.advanceTimersByTime(CLEAR_REDUCED_MOTION_HOLD_MS - 1);
       });
@@ -63,7 +63,7 @@ describe("SkyscrapersClearAnimation", () => {
       expect(onComplete).not.toHaveBeenCalled();
     });
 
-    test("明かりのともった街を見せてから、完了を通知すること", () => {
+    test("明るくなった街を見せてから、完了を通知すること", () => {
       act(() => {
         vi.advanceTimersByTime(CLEAR_REDUCED_MOTION_HOLD_MS);
       });
@@ -90,7 +90,7 @@ describe("SkyscrapersClearAnimation", () => {
       };
     });
 
-    test("下の階から順にともし、屋上を仕上げの和音と同じ瞬間にともすこと", () => {
+    test("下の階から順に明るくし、屋上を仕上げの和音と同じ瞬間に明るくすること", () => {
       render(
         <SkyscrapersClearAnimation
           active
@@ -105,10 +105,6 @@ describe("SkyscrapersClearAnimation", () => {
       const animations = started;
 
       expect(animations).toEqual([
-        // 壁
-        { part: "floor", delay: getClearFloorOffsetMs(0) },
-        { part: "floor", delay: getClearFloorOffsetMs(1) },
-        // 窓
         { part: "floor", delay: getClearFloorOffsetMs(0) },
         { part: "floor", delay: getClearFloorOffsetMs(1) },
         { part: "roof", delay: getClearFinishOffsetMs(3) },

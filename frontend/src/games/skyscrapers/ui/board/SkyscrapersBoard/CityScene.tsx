@@ -10,8 +10,6 @@ import {
   type BuildingLight,
 } from "@/games/skyscrapers/ui/board/BuildingBlock";
 import {
-  formatPoints,
-  getBuildingGeometry,
   LOT_UNITS,
   toLotUnits,
 } from "@/games/skyscrapers/ui/board/building-geometry";
@@ -35,9 +33,6 @@ type CitySceneProps = {
   demolished?: DemolishedBuilding | null;
   completed?: boolean;
 };
-
-const TREE_RADIUS = 5.5;
-const TREE_TOP_RATIO = 0.82;
 
 function getLight(
   lot: SkyscrapersLotView,
@@ -96,26 +91,14 @@ export function CityScene({
   /** 見る所を替えたときに、前の動きが残った要素を使い回さない。 */
   const viewpointKey =
     viewpoint === null ? "" : getSkyscrapersViewpointKey(viewpoint);
-  const columnStreets = Array.from(
+  const columnLines = Array.from(
     { length: columnCount - 1 },
     (_, index) => (index + 1) * LOT_UNITS,
   );
-  const rowStreets = Array.from(
+  const rowLines = Array.from(
     { length: rowCount - 1 },
     (_, index) => (index + 1) * LOT_UNITS,
   );
-
-  const selectedDistance =
-    selected === null || selectedCellIndex === null
-      ? -1
-      : sightline.indexOf(selectedCellIndex);
-
-  function isHiddenLot(cellIndex: number): boolean {
-    const lot = lots[cellIndex];
-    return (
-      lot !== undefined && lot.height !== null && !lot.visibleFromViewpoint
-    );
-  }
 
   function getLotRect({ row, column }: CityScenePosition) {
     return {
@@ -131,26 +114,13 @@ export function CityScene({
     const key = `${position.row}:${position.column}`;
     const onSelectedRow = selected?.row === position.row;
     const onSelectedColumn = selected?.column === position.column;
-    if (onSelectedRow && onSelectedColumn) {
-      return (
-        <PlaySelectedRect
-          key={key}
-          {...getLotRect(position)}
-          unitsPerPixel={toLotUnits(size, 1)}
-        />
-      );
-    }
-    return (
+    return onSelectedRow || onSelectedColumn ? (
       <rect
         key={key}
         {...getLotRect(position)}
-        className={
-          onSelectedRow || onSelectedColumn
-            ? playPartStyles.relatedFace
-            : "fill-(--city-lot)"
-        }
+        className={playPartStyles.relatedFace}
       />
-    );
+    ) : null;
   }
 
   function renderLamp({ side, index }: SkyscrapersViewpoint) {
@@ -176,7 +146,7 @@ export function CityScene({
       className="absolute inset-0 size-full overflow-visible"
     >
       {lots.map((_, cellIndex) => renderLot(cellIndex))}
-      {/* 合った明かり。動きのためだけに置き、動いていない間は見せない。空き地の色を直に変えると、`color-mix` の色からの途中で Chromium が違う色を出す。 */}
+      {/* 合った行や列の、見えるビルのマスを明るくする面。動きのためだけに置き、動いていない間は見せない。空き地の色を直に変えると、`color-mix` の色からの途中で Chromium が違う色を出す。 */}
       {buildings.map(({ cellIndex }) => (
         <rect
           key={cellIndex}
@@ -201,60 +171,20 @@ export function CityScene({
             />
           ),
       )}
-      {/* 選んだマスは、光や陰を途切れさせないよう、その色のまま濃くする。 */}
-      {selectedCellIndex !== null && selectedDistance >= 0 && (
-        <rect
-          key={`${viewpointKey}:selected:${selectedCellIndex}`}
-          data-sight-shade=""
-          data-sight-distance={selectedDistance}
-          transform={getLotTransform(selectedCellIndex)}
-          width={LOT_UNITS}
-          height={LOT_UNITS}
-          fill={
-            isHiddenLot(selectedCellIndex)
-              ? "var(--city-selected-hidden-lot)"
-              : "var(--city-selected-lamp)"
-          }
+      {selected !== null && (
+        <PlaySelectedRect
+          {...getLotRect(selected)}
+          unitsPerPixel={toLotUnits(size, 1)}
         />
       )}
       <path
-        stroke="var(--city-street-line)"
-        strokeWidth={2.6}
-        strokeDasharray="8 8"
+        className={playPartStyles.rule}
         d={[
-          ...columnStreets.map((x) => `M${x} 0V${height}`),
-          ...rowStreets.map((y) => `M0 ${y}H${width}`),
+          ...columnLines.map((x) => `M${x} 0V${height}`),
+          ...rowLines.map((y) => `M0 ${y}H${width}`),
+          `M0 0H${width}V${height}H0Z`,
         ].join("")}
       />
-      {rowStreets.flatMap((y) =>
-        columnStreets.map((x) => (
-          <g key={`${x}:${y}`}>
-            <circle
-              cx={x + 1.2}
-              cy={y + 1.2}
-              r={TREE_RADIUS}
-              fill="var(--city-tree-shade)"
-            />
-            <circle
-              cx={x}
-              cy={y}
-              r={TREE_RADIUS * TREE_TOP_RATIO}
-              fill="var(--city-tree)"
-            />
-          </g>
-        )),
-      )}
-      {buildings.map(({ cellIndex, height: buildingHeight }) => (
-        <polygon
-          key={cellIndex}
-          data-building-shadow={cellIndex}
-          transform={getLotTransform(cellIndex)}
-          points={formatPoints(
-            getBuildingGeometry(size, buildingHeight).shadow,
-          )}
-          fill="var(--city-shadow)"
-        />
-      ))}
       {lots.map(({ memo }, cellIndex) =>
         memo.length === 0 ? null : (
           <g

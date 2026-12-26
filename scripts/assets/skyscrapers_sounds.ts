@@ -1,6 +1,6 @@
 // ビルディングパズルの効果音（frontend/src/games/skyscrapers/assets/sounds/*.flac）を書き出す。
 //
-// 素材は、街の模型を組む木のブロックと、図面に書く鉛筆。クリアは、窓の明かりが階ごとにともる響きを、
+// 素材は、積み重ねる木のブロックと、字を書く鉛筆。クリアは、ビルの壁が階ごとに明るくなるときの響きを、
 // 同じ木の板を叩いた鳴りに薄い光の倍音を重ねて作る。録音は使わず、音の定義を Chromium の OfflineAudioContext で描き、
 // 50ms 窓の最大 RMS をそろえてから ffmpeg で FLAC にする。
 //
@@ -69,7 +69,7 @@ type SoundDefinition = {
 
 type LightStrike = { gainDb: number; decayMs: number; seed: number };
 
-/** 木の板の鳴りに、明かりの薄い倍音（3倍音とわずかにずれた対）を遅れて重ねる。 */
+/** 木の板の鳴りに、薄い倍音（3倍音とわずかにずれた対）を遅れて重ねる。 */
 function lightStrike(
   frequency: number,
   startMs: number,
@@ -116,8 +116,8 @@ const G5 = 783.99;
  * - `built`: 木のブロックを台に置く「とん」。角の当たり（中域の雑音）、塊の鳴り、台が受ける低い鳴り。
  * - `demolished`: つまみ上げる音。縁がこすれる柔らかい立ち上がりと塊の短い鳴りだけで、台の低い鳴りは無い。
  * - `memo-written`: 鉛筆の2画。`memo-erased`: 消しゴムの1こすり。
- * - `cleared-floor`: 1つの階に明かりがともる音。階の高さに応じて再生の速さを変えて鳴らす。
- * - `cleared-finish`: 街全体の明かり。C の長三和音。
+ * - `cleared-floor`: 1つの階の壁が明るくなるときの音。階の高さに応じて再生の速さを変えて鳴らす。
+ * - `cleared-finish`: すべてのビルの屋上が明るくなるときの音。C の長三和音。
  */
 const soundDefinitions: readonly SoundDefinition[] = [
   {

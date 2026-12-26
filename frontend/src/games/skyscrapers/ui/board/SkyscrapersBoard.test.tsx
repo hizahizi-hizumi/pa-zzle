@@ -238,7 +238,7 @@ describe("SkyscrapersBoard", () => {
       rerender(renderOperated({ ...built, id: 6 }, { ...city }));
       const afterRedraw = listAnimatedParts();
 
-      expect(afterOperation).toEqual(["building", "buildingShadow"]);
+      expect(afterOperation).toEqual(["building"]);
       expect(afterRedraw).toEqual(afterOperation);
     });
 
@@ -352,7 +352,7 @@ describe("SkyscrapersBoard", () => {
       vi.unstubAllGlobals();
     });
 
-    test("建てて数字と合うと、その数字から見えるビルだけに明かりをともすこと", () => {
+    test("建てて数字と合うと、その数字から見えるビルだけを明るくすること", () => {
       rerender(createBoard(matched, built));
       const buildings = listGlows().map(({ element }) =>
         element.closest("[data-building]")?.getAttribute("data-building"),
@@ -361,7 +361,7 @@ describe("SkyscrapersBoard", () => {
       expect(buildings).toEqual(["0"]);
     });
 
-    test("操作によらず合った街に変わっても、明かりをともさないこと", () => {
+    test("操作によらず合った街に変わっても、明るくしないこと", () => {
       rerender(createBoard(matched, null));
       const glows = listGlows();
 
@@ -393,7 +393,7 @@ describe("SkyscrapersBoard", () => {
         animated.length = 0;
       });
 
-      test("左の数字から見えるビルの後に、右の数字から見えるビルへ明かりをともすこと", () => {
+      test("左の数字から見えるビルの後に、右の数字から見えるビルを明るくすること", () => {
         rerender(
           createBoard(
             createSkyscrapersCityView(bothEndsBoard, {
@@ -414,12 +414,12 @@ describe("SkyscrapersBoard", () => {
       });
     });
 
-    describe("合った明かりがともっている場合", () => {
+    describe("合って見えるビルが明るくなっている場合", () => {
       beforeEach(() => {
         rerender(createBoard(matched, built));
       });
 
-      test("待ったで合わなくなると、明かりを止めること", () => {
+      test("待ったで合わなくなると、明るくするのを止めること", () => {
         rerender(createBoard(before, null));
         const cancels = listGlows().map(({ cancel }) => cancel);
 

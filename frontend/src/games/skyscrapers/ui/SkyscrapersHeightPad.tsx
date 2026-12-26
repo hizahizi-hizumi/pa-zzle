@@ -5,7 +5,6 @@ import type { SkyscrapersLotView } from "@/games/skyscrapers/session/city-view";
 import type { SkyscrapersInputMode } from "@/games/skyscrapers/session/session";
 import { BuildingBlock } from "@/games/skyscrapers/ui/board/BuildingBlock";
 import { LOT_UNITS } from "@/games/skyscrapers/ui/board/building-geometry";
-import { LotMemo } from "@/games/skyscrapers/ui/board/LotMemo";
 import { cityColorStyle } from "@/games/skyscrapers/ui/city-colors";
 import { cn } from "@/lib/utils";
 
@@ -47,8 +46,7 @@ export function SkyscrapersHeightPad({
     <div
       className={cn(
         "touch-manipulation select-none [-webkit-touch-callout:none]",
-        // 高さを入れられない間は、面も縁も薄くして押せないことを示す。
-        disabled && "opacity-50",
+        disabled && "[&_button>svg]:opacity-50",
         besideBoardOnWideScreen && "lg:landscape:[&>fieldset]:grid-cols-2",
       )}
       style={cityColorStyle}
@@ -73,17 +71,17 @@ export function SkyscrapersHeightPad({
             onClick={() => onInputHeight(height)}
             overlay={renderHeightOverlay?.(height)}
           >
-            <svg
-              aria-hidden="true"
-              viewBox={`0 0 ${LOT_UNITS} ${LOT_UNITS}`}
-              className="absolute inset-0 size-full transition-transform duration-(--duration-fast) motion-safe:group-active/play-key:-translate-y-1"
-            >
-              {inputMode === "memo" ? (
-                <LotMemo size={size} memo={[height]} />
-              ) : (
+            {inputMode === "memo" ? (
+              <span className="font-medium text-xl">{height}</span>
+            ) : (
+              <svg
+                aria-hidden="true"
+                viewBox={`0 0 ${LOT_UNITS} ${LOT_UNITS}`}
+                className="absolute inset-0 size-full transition-transform duration-(--duration-fast) motion-safe:group-active/play-key:-translate-y-1"
+              >
                 <BuildingBlock size={size} height={height} />
-              )}
-            </svg>
+              </svg>
+            )}
           </PlayKey>
         ))}
       </PlayKeyPad>

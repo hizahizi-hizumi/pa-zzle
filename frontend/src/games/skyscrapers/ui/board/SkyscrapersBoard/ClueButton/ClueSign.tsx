@@ -52,8 +52,8 @@ function getLabelClassName(
 }
 
 /**
- * 見る向きへ先の尖った札。合った数字は、見ていない間は札を外して数字だけを残す。
- * 見ている札は、合えば数字を薄くし、合わなければ赤い面に光の色の縁を付けて、見ていることも同時に読めるようにする。
+ * 外の数字。押せることと見る向きを示す、先の尖った札に載せる。合った数字は札を外して薄くし、まだ考える数字だけを明るい札で残す。
+ * 見ている札は、合えば数字を薄くし、合わなければ赤い面に明るい縁を付けて、見ていることも同時に読めるようにする。
  */
 export function ClueSign({ side, clue, state, viewed }: ClueSignProps) {
   const { x, y, angle, labelX, labelY } = signPlaces[side];
@@ -95,7 +95,7 @@ export function ClueSign({ side, clue, state, viewed }: ClueSignProps) {
       {state === "matched" && !viewed ? (
         <>
           {label}
-          {/* 合った瞬間に明かりを送る札。動きのためだけに置き、動いていない間は見せない。 */}
+          {/* 合った瞬間に、見えるビルを明るくする向きを示す札。動きのためだけに置き、動いていない間は見せない。 */}
           <g data-sign-lit="" opacity={0}>
             {renderFace(playPartStyles.touch)}
             {renderLabel(playPartStyles.given)}

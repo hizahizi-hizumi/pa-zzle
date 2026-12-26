@@ -35,7 +35,7 @@ type SkyscrapersBoardProps = {
   operation?: SkyscrapersOperation | null;
   interactionDisabled: boolean;
   completed?: boolean;
-  /** 建てて数字と合った所に、明かりを送るか。 */
+  /** 建てて数字と合った所で、見えるビルを明るくするか。 */
   lightsMatchedClues?: boolean;
   /** 盤面の外でも矢印キーを受ける範囲。渡さなければ、盤面の中にフォーカスがある間だけ受ける。 */
   keyboardAreaRef?: RefObject<HTMLElement | null>;
