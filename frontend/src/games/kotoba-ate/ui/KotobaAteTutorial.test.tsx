@@ -8,6 +8,7 @@ import {
 } from "@testing-library/react";
 import type { ComponentProps } from "react";
 import type { TutorialPlayStart } from "@/components/TutorialOverlay";
+import { TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE } from "@/components/TutorialSpotlight";
 import {
   KOTOBA_ATE_TUTORIAL_ANSWER_SPELLING,
   type KotobaAteTutorialAction,
@@ -305,6 +306,14 @@ describe("KotobaAteTutorial", () => {
 
   describe("使う文字を選ばせる手順の場合", () => {
     beforeEach(() => renderTutorial(firstReplyProgress));
+
+    test("「薄い文字」の意味を伝える間は、ほかの文字を薄めないこと", () => {
+      const spotlit = document.querySelector(
+        `[${TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE}]`,
+      );
+
+      expect(spotlit).toBeNull();
+    });
 
     test("行を選ぶ所を1つだけ示し、選ぶと、選ばせる文字を1つに囲むこと", async () => {
       const before = listCuedKeys();

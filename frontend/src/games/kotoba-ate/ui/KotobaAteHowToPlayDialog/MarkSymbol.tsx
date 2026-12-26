@@ -13,7 +13,7 @@ export function MarkSymbol({ mark }: MarkSymbolProps) {
   return (
     <span
       {...getPlaySceneAttributes(kotobaAteGroundDesign)}
-      className="flex size-full items-center justify-center rounded-[3px] bg-play-ground font-ui text-[0.875rem] leading-none"
+      className="flex size-full items-center justify-center bg-play-ground font-ui text-[0.875rem] leading-none"
     >
       <span className={cn("grid place-items-center", kana, ring)}>
         {exampleKana}

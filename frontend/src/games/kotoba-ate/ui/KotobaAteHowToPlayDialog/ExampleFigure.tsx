@@ -25,7 +25,7 @@ export function ExampleFigure({
   return (
     <div
       {...getPlaySceneAttributes(kotobaAteGroundDesign)}
-      className="flex w-[min(100cqw,20.5rem)] flex-col gap-2 rounded-md bg-play-ground p-2"
+      className="flex w-[min(100cqw,20.5rem)] flex-col gap-2 bg-play-ground p-2"
     >
       <div className={cn("[container-type:size]", boardHeightClassNames[rows])}>
         {board}
