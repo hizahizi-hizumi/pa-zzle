@@ -13,7 +13,7 @@ import {
 import type { PearlLoopBoardOrigin } from "@/games/pearl-loop/play/use-pearl-loop-play";
 import type { PearlLoopBoard } from "@/games/pearl-loop/puzzle/board";
 import type { PearlLoopEdgeStates } from "@/games/pearl-loop/puzzle/edge-state";
-import { getPearlTwinkleStartMs } from "@/games/pearl-loop/ui/board/constellation-clear";
+import { getPearlBounceStartMs } from "@/games/pearl-loop/ui/board/play-pearl-clear";
 import type { GameProgress } from "@/games/play";
 import {
   useClearSound,
@@ -52,7 +52,7 @@ const clearStepSemitones = [0, 5, 7, 9, 12] as const;
 
 type ScheduledSound = { delayMs: number; play: () => void };
 
-/** 真珠の数によらず音の数を抑え、またたく真珠のうち間を均した何個かに旋律の音を、最後の1個に和音を合わせる。 */
+/** 真珠の数によらず音の数を抑え、弾む真珠のうち間を均した何個かに旋律の音を、最後の1個に和音を合わせる。 */
 function createClearSounds(pearlCount: number): ScheduledSound[] {
   const lastPearl = Math.max(0, pearlCount - 1);
   const stepCount = Math.min(clearStepSemitones.length, lastPearl);
@@ -62,13 +62,13 @@ function createClearSounds(pearlCount: number): ScheduledSound[] {
       .map(function createStep(semitones, step): ScheduledSound {
         const pearl = Math.round((step * lastPearl) / stepCount);
         return {
-          delayMs: getPearlTwinkleStartMs(pearl, pearlCount),
+          delayMs: getPearlBounceStartMs(pearl, pearlCount),
           play: () =>
             playSound(clearStepSound, { playbackRate: 2 ** (semitones / 12) }),
         };
       }),
     {
-      delayMs: getPearlTwinkleStartMs(lastPearl, pearlCount),
+      delayMs: getPearlBounceStartMs(lastPearl, pearlCount),
       play: () => playSound(clearChordSound),
     },
   ];
@@ -108,10 +108,7 @@ function useEdgeChangeSounds(
   }, [board, edgeStates, boardOrigin]);
 }
 
-function useConstellationClearSounds(
-  progress: GameProgress,
-  pearlCount: number,
-) {
+function usePearlClearSounds(progress: GameProgress, pearlCount: number) {
   const timersRef = useRef<number[]>([]);
 
   useClearSound(
@@ -122,7 +119,7 @@ function useConstellationClearSounds(
       );
     },
     {
-      // 動きを減らす設定では、完成した星座をそのまま見せるので、その姿に和音だけを添える。
+      // 動きを減らす設定では、完成した輪をそのまま見せるので、その姿に和音だけを添える。
       playReducedMotionClearSound() {
         playSound(clearChordSound);
       },
@@ -150,7 +147,7 @@ export function usePearlLoopSoundEffects(
 ) {
   usePrepareSoundEffects(pearlLoopSounds);
   useEdgeChangeSounds(board, edgeStates, boardOrigin);
-  useConstellationClearSounds(
+  usePearlClearSounds(
     progress,
     board.pearls.filter((pearl) => pearl !== null).length,
   );

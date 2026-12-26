@@ -412,10 +412,10 @@ describe("PearlLoopBoard", () => {
   });
 
   test.each([
-    ["finished-loop", { crosses: [], fading: true, constellation: false }],
-    ["constellation", { crosses: [], fading: false, constellation: true }],
+    ["finished-loop", { crosses: [], fading: true, completed: false }],
+    ["completed", { crosses: [], fading: false, completed: true }],
   ] as const)(
-    "%s では、×を片付け、星座の姿にするときだけマスの点と縁取りも消すこと",
+    "%s では、×を片付け、演出を終えたときだけマスの点と縁取りも消すこと",
     (stage, expected) => {
       renderBoard(
         parsePearlLoopThreads(["┌──┐", "│・・│", "└──┘"]).with(4, "cross"),
@@ -425,7 +425,7 @@ describe("PearlLoopBoard", () => {
       const shown = {
         crosses: listMarked("data-cross"),
         fading: listMarkedTexts("data-clear-fade").length > 0,
-        constellation: listMarkedTexts("data-constellation").length > 0,
+        completed: listMarkedTexts("data-completed").length > 0,
       };
 
       expect(shown).toEqual(expected);

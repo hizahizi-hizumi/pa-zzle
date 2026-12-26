@@ -12,17 +12,17 @@ import { prefersReducedMotion } from "@/lib/motion";
 const GOAL_START_HOLD_MS = 600;
 const GOAL_THREAD_INTERVAL_MS = 160;
 
-/** `finished` は、輪になった盤面のまま見せ終えること。`settled` は、星座の姿にして見せ終えること。 */
+/** `finished` は、輪になった盤面のまま見せ終えること。`settled` は、マスの点と縁取りを消して見せ終えること。 */
 type GoalPhase = "drawing" | "celebrating" | "finished" | "settled";
 
 const stageByPhase = {
   drawing: "playing",
   celebrating: "clearing",
   finished: "finished-loop",
-  settled: "constellation",
+  settled: "completed",
 } as const satisfies Record<GoalPhase, PearlLoopBoardStage>;
 
-/** 動きを減らす設定では、マスの点が急に消えると、輪がマスの上にできたことを見逃すので、星座の姿にはしない。 */
+/** 動きを減らす設定では、マスの点が急に消えると、輪がマスの上にできたことを見逃すので、マスの点を消した姿にはしない。 */
 function chooseLastPhase(): GoalPhase {
   return prefersReducedMotion() ? "finished" : "settled";
 }
@@ -81,7 +81,7 @@ export function GoalPlayback() {
         />
       }
       skippable={!ended}
-      skipLabel="星座ができた姿まで飛ばす"
+      skipLabel="輪ができた姿まで飛ばす"
       onSkip={skipToGoal}
       replayable={ended}
       onReplay={replay}

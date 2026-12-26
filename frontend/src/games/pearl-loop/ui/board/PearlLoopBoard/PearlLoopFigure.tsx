@@ -1,5 +1,6 @@
 import { useLayoutEffect, useMemo, useRef } from "react";
 
+import { playPartStyles } from "@/components/play-part-styles";
 import type {
   PearlLoopBoard,
   PearlLoopPearl,
@@ -20,28 +21,30 @@ import {
   getEdgeCenter,
   PEARL_RADIUS,
 } from "@/games/pearl-loop/ui/board/board-geometry";
-import { playConstellationClear } from "@/games/pearl-loop/ui/board/constellation-clear";
-import { getConstellationPath } from "@/games/pearl-loop/ui/board/constellation-lines";
 import { useChangeResponse } from "@/games/pearl-loop/ui/board/PearlLoopBoard/use-change-response";
 import { useThreadGrowth } from "@/games/pearl-loop/ui/board/PearlLoopBoard/use-thread-growth";
+import { playPearlClear } from "@/games/pearl-loop/ui/board/play-pearl-clear";
 import {
   getThreadPath,
   listThreadTrails,
   type ThreadTrail,
 } from "@/games/pearl-loop/ui/board/thread-path";
-import { recedeIntoSky, skyColors } from "@/games/pearl-loop/ui/sky-colors";
+import {
+  pearlColors,
+  recedeIntoGround,
+} from "@/games/pearl-loop/ui/pearl-colors";
 import { prefersReducedMotion } from "@/lib/motion";
 
 /**
- * - `clearing`: 完成した輪を星座の姿にする、クリア演出の途中
+ * - `clearing`: 完成した輪と真珠だけを残す、クリア演出の途中
  * - `finished-loop`: 答えの輪を、マスの点と縁取りを残したまま見せる姿
- * - `constellation`: 演出を終えた姿
+ * - `completed`: 演出を終えた、輪と真珠だけの姿
  */
 export type PearlLoopBoardStage =
   | "playing"
   | "clearing"
   | "finished-loop"
-  | "constellation";
+  | "completed";
 
 type PearlLoopFigureProps = {
   board: PearlLoopBoard;
@@ -58,18 +61,18 @@ type PearlLoopFigureProps = {
 
 /** マスの一辺を 1 とした寸法。 */
 const CELL_DOT_RADIUS = 0.048;
-const THREAD_WIDTH = 0.11;
+const THREAD_WIDTH = 0.13;
 const PEARL_SHINE_PATH = "M-0.196 -0.091A0.216 0.216 0 0 1 -0.091 -0.196";
 const PEARL_SHINE_WIDTH = 0.055;
+/** 黒い真珠の縁取りも1本の輪に見えるよう、真珠との間に背景をのぞかせる。 */
 const rims = {
-  satisfied: { radius: 0.35, width: 0.05 },
+  satisfied: { radius: 0.387, width: 0.05 },
   /** 縁取りの青と明るさが近いので、太さでも見分けられるようにする。 */
-  broken: { radius: 0.3575, width: 0.065 },
+  broken: { radius: 0.3925, width: 0.065 },
 } as const;
 const BRANCHING_DOT_RADIUS = 0.15;
 /** 隣り合う真珠の赤い縁取りにも触れない長さ。 */
-const CROSS_REACH = 0.058;
-const CROSS_WIDTH = 0.042;
+const CROSS_REACH = 0.07;
 /** 押すと消える物を、残して見せる濃さ。 */
 const ERASE_PREVIEW_OPACITY = 0.4;
 const ERASE_VEIL_REACH = 0.2;
@@ -77,14 +80,13 @@ const ERASE_VEIL_REACH = 0.2;
 const ERASE_VEIL_REACH_TO_PEARL = 0.075;
 const FOCUS_INSET = 0.05;
 const FOCUS_WIDTH = 0.05;
-/** 隣り合う真珠の間にも短く残るだけ、真珠の手前で途切れさせる。 */
-const constellationLine = { gap: 0.4, width: 0.06 } as const;
-
+/** 完成した輪の真ん中に通す光。 */
+const LOOP_LIGHT_WIDTH = 0.045;
 const THREAD_COLOR = "var(--play-own-color)";
 const CROSS_COLOR = "var(--play-mark)";
 const VIOLATION_COLOR = "var(--play-wrong)";
 
-const pearlColors = {
+const pearlAppearances = {
   white: {
     fill: "white-pearl",
     shine: "white-pearl-shine",
@@ -111,18 +113,17 @@ export function PearlLoopFigure({
   const figureRef = useRef<SVGSVGElement>(null);
   const { columns, rows } = board;
   const clearing = stage === "clearing";
-  const settled =
-    stage === "constellation" || (clearing && prefersReducedMotion());
-  const trails = useMemo(
-    () => listThreadTrails(board, edgeStates),
-    [board, edgeStates],
-  );
+  const settled = stage === "completed" || (clearing && prefersReducedMotion());
   const loopCells = useMemo(
     () =>
       clearing || settled
         ? (findPearlLoopOnlyLoop(board, edgeStates) ?? [])
         : [],
     [board, clearing, edgeStates, settled],
+  );
+  const trails = useMemo(
+    () => listThreadTrails(board, edgeStates),
+    [board, edgeStates],
   );
   const lastDrawnRef = useThreadGrowth(
     figureRef,
@@ -137,14 +138,10 @@ export function PearlLoopFigure({
     if (!clearing || figureRef.current === null) {
       return;
     }
-    return playConstellationClear(figureRef.current, {
+    return playPearlClear(figureRef.current, {
       board,
       loopCells,
       lastDrawn: lastDrawnRef.current,
-      lineShapes: {
-        from: { gap: PEARL_RADIUS, width: THREAD_WIDTH },
-        to: constellationLine,
-      },
       onFinished: onClearAnimationComplete,
     });
   }, [board, clearing, lastDrawnRef, loopCells, onClearAnimationComplete]);
@@ -170,23 +167,23 @@ export function PearlLoopFigure({
   const threadedCells = new Set(
     [...trails, ...erasingTrails].flatMap(({ cells }) => cells),
   );
-  const recededThreadColor = recedeIntoSky(THREAD_COLOR, 40);
+  const recededThreadColor = recedeIntoGround(THREAD_COLOR, 40);
   const pearls = board.pearls.flatMap((pearl, cell) => {
     if (pearl === null) {
       return [];
     }
-    const { fill, shine, recededPercent } = pearlColors[pearl];
+    const { fill, shine, recededPercent } = pearlAppearances[pearl];
     return [
       {
         cell,
         ...getCellCenter(board, cell),
         state: status.pearlStates[cell] ?? "pending",
         fill: loopReceded
-          ? recedeIntoSky(skyColors[fill], recededPercent)
-          : skyColors[fill],
+          ? recedeIntoGround(pearlColors[fill], recededPercent)
+          : pearlColors[fill],
         shine: loopReceded
-          ? recedeIntoSky(skyColors[shine], recededPercent)
-          : skyColors[shine],
+          ? recedeIntoGround(pearlColors[shine], recededPercent)
+          : pearlColors[shine],
       },
     ];
   });
@@ -205,8 +202,7 @@ export function PearlLoopFigure({
     const cells = trail.cells.join(" ");
     return (
       <g
-        // 演出が書き換えた線を、次の場面へ残さない。
-        key={`${stage} ${cells}`}
+        key={cells}
         data-thread={cells}
         data-violated={violated || undefined}
         data-loose={loose || undefined}
@@ -259,16 +255,19 @@ export function PearlLoopFigure({
         data-cross-preview={preview ? edge : undefined}
         data-erase-preview={erasing ? edge : undefined}
         d={`M${x - CROSS_REACH} ${y - CROSS_REACH}L${x + CROSS_REACH} ${y + CROSS_REACH}M${x + CROSS_REACH} ${y - CROSS_REACH}L${x - CROSS_REACH} ${y + CROSS_REACH}`}
-        stroke={loopReceded ? recedeIntoSky(CROSS_COLOR, 40) : CROSS_COLOR}
-        strokeWidth={CROSS_WIDTH}
+        className={playPartStyles.mark}
+        style={
+          loopReceded
+            ? { stroke: recedeIntoGround(CROSS_COLOR, 40) }
+            : undefined
+        }
         strokeLinecap="round"
-        fill="none"
         opacity={preview ? 0.45 : erasing ? ERASE_PREVIEW_OPACITY : undefined}
       />
     );
   }
 
-  /** 押すと消えることを、消える所の糸を薄くして示す。背景は2色なので、糸の外へははみ出させない。 */
+  /** 押すと消えることを、消える所の糸を薄くして示す。糸の外へははみ出させない。 */
   function renderEraseVeil(edge: number) {
     const center = getEdgeCenter(board, edge);
     const [from = center, to = center] = getPearlLoopEdgeCells(board, edge).map(
@@ -301,12 +300,20 @@ export function PearlLoopFigure({
   return (
     <svg
       ref={figureRef}
+      data-completed={settled || undefined}
       aria-hidden="true"
       viewBox={`${-BOARD_MARGIN} ${-BOARD_MARGIN} ${columns + BOARD_MARGIN * 2} ${rows + BOARD_MARGIN * 2}`}
       className="block size-full"
     >
       {!settled && (
-        <g data-clear-fade fill={skyColors["cell-dot"]}>
+        <g
+          data-clear-fade
+          fill={
+            loopReceded
+              ? recedeIntoGround(pearlColors["cell-dot"], 40)
+              : pearlColors["cell-dot"]
+          }
+        >
           {board.pearls.map((pearl, cell) => {
             if (pearl !== null || threadedCells.has(cell)) {
               return null;
@@ -335,15 +342,16 @@ export function PearlLoopFigure({
             />
           ))}
         </g>
-        {settled ? (
+        {trails.map(renderTrail)}
+        {loopCells.length > 0 && (
           <path
-            data-constellation
-            d={getConstellationPath(board, loopCells, constellationLine.gap)}
-            strokeWidth={constellationLine.width}
-            stroke={THREAD_COLOR}
+            data-loop-light
+            d={getTrailPath({ cells: loopCells, closed: true })}
+            pathLength={1}
+            strokeWidth={LOOP_LIGHT_WIDTH}
+            strokeLinecap="butt"
+            className="stroke-play-touch"
           />
-        ) : (
-          trails.map(renderTrail)
         )}
       </g>
       {highlightedEdge !== null &&
@@ -405,7 +413,7 @@ export function PearlLoopFigure({
           width={1 - FOCUS_INSET * 2}
           height={1 - FOCUS_INSET * 2}
           rx={0.12}
-          stroke={skyColors.focus}
+          stroke={pearlColors.focus}
           strokeWidth={FOCUS_WIDTH}
           fill="none"
         />
