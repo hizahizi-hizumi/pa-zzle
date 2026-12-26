@@ -221,10 +221,8 @@ export function GameSelectionCarousel({
       setActiveSlide(index);
       const scroller = scrollerRef.current;
       // 中央の額が替わってもフォーカスが元の額に残ると、続けて押した Enter で元の額へ戻ってしまう。
-      if (
-        scroller !== null &&
-        document.activeElement?.parentElement === scroller
-      ) {
+      // マウスで押すと、フォーカスは額の中の台紙に入る。
+      if (scroller?.contains(document.activeElement)) {
         const slide = scroller.children[index] as HTMLElement | undefined;
         slide?.focus({ preventScroll: true });
       }
@@ -400,7 +398,6 @@ export function GameSelectionCarousel({
         role="group"
         aria-roledescription="カルーセル"
         aria-label="左右にスライドしてパズルを切り替え"
-        tabIndex={0}
         ref={scrollerRef}
         data-mouse-dragging={mouseDragging}
         onScroll={(event) => {
