@@ -73,7 +73,7 @@ describe("startRecordSync", () => {
 
   beforeEach(async () => {
     vi.useFakeTimers({
-      toFake: ["setTimeout", "clearTimeout", "Date"],
+      toFake: ["setTimeout", "clearTimeout", "Date", "performance"],
       now,
     });
     vi.stubGlobal("fetch", fetchStub);
@@ -250,6 +250,68 @@ describe("startRecordSync", () => {
       const problem = getRecordSyncProblem();
 
       expect(problem).toBeNull();
+    });
+  });
+
+  describe("返事が遅い場合", () => {
+    let getReplyWaitMs: (request: SyncRequest) => number;
+    let repliedRecordCounts: number[];
+
+    beforeEach(() => {
+      repliedRecordCounts = [];
+      fetchStub.mockImplementation(
+        (_url, init) =>
+          new Promise((resolve, reject) => {
+            const request = JSON.parse(String(init?.body)) as SyncRequest;
+            const replyTimer = setTimeout(() => {
+              repliedRecordCounts.push(request.records.length);
+              resolve(respondNothingNew());
+            }, getReplyWaitMs(request));
+            init?.signal?.addEventListener("abort", () => {
+              clearTimeout(replyTimer);
+              reject(init.signal?.reason);
+            });
+          }),
+      );
+    });
+
+    describe("止まっていた送受信が、送り直せば届く場合", () => {
+      beforeEach(async () => {
+        getReplyWaitMs = () => 60 * 60_000;
+        await triggerSync();
+        await vi.advanceTimersByTimeAsync(10_000);
+        getReplyWaitMs = () => 0;
+      });
+
+      test.each([
+        {
+          name: "通信が戻る",
+          recover: () => window.dispatchEvent(new Event("online")),
+        },
+        { name: "画面が見える", recover: () => setVisibility("visible") },
+      ])("$name と、すぐに送り直すこと", async ({ recover }) => {
+        recover();
+        await vi.advanceTimersByTimeAsync(0);
+
+        expect(repliedRecordCounts.length).toBeGreaterThan(0);
+      });
+    });
+
+    describe("記録を載せた送受信だけに30秒かかる場合", () => {
+      beforeEach(async () => {
+        getReplyWaitMs = ({ records }) => (records.length > 0 ? 30_000 : 0);
+        appendPlayRecord(record);
+        await triggerSync();
+      });
+
+      test("5秒ごとに画面が見え直しても、記録が届くこと", async () => {
+        for (let count = 0; count < 13; count += 1) {
+          setVisibility("visible");
+          await vi.advanceTimersByTimeAsync(5_000);
+        }
+
+        expect(repliedRecordCounts).toContain(1);
+      });
     });
   });
 

@@ -77,7 +77,7 @@ export function isWaitingForPlayHistory(): boolean {
   return historyWaitTimer !== undefined && isRestMissing();
 }
 
-/** 開いて最初の返事か、取り込みの続きを待つ間だけ真になる。待つ時間には上限がある。 */
+/** 最初の返事か、取り込みの続きを待つ間だけ真になる。待つ時間には上限がある。 */
 export function isAwaitingPlayHistoryReply(): boolean {
   return historyWaitTimer !== undefined;
 }
