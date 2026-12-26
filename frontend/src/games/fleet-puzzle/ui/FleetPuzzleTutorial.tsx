@@ -131,7 +131,8 @@ function renderCue(
           kind="pointer"
           placement="center"
           recallId={id}
-          ground={ground}
+          // 指はマスの下の明るい霧まで届くので、置いた物の上を指すときも、縁の見える色にする。
+          ground="light"
         />
       )}
     </span>
@@ -483,7 +484,8 @@ export function FleetPuzzleTutorial({
                   // 解き終えて盤面が縮むときは、押す物が無いので外す。見せる前も場所を取り、現れたときに盤面と一覧を動かさない。
                   <div
                     className={cn(
-                      "-mt-1",
+                      // 切り替えを指す指が、下の一言に重ならないだけ空ける。
+                      "-mt-1 w-[min(18rem,100cqw)] pb-2",
                       !showsGoal &&
                         showsFleetPuzzleTutorialMarkToggle(
                           shownProgress.stepIndex,

@@ -42,7 +42,7 @@ export type FleetPuzzleLineView = {
 export type FleetPuzzleFleetView = {
   length: number;
   requiredCount: number;
-  /** 盤面に軍艦の姿で見えている船に合わせて付ける、一覧の印の数。 */
+  /** 盤面に軍艦の姿で見えている船に合わせてへこませる、一覧の船の数。 */
   markedCount: number;
   /** 両端の決まった船が、一覧の数より多い数。 */
   surplusCount: number;

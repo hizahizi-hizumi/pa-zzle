@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { playPartStyles } from "@/components/play-part-styles";
 import type { FleetPuzzleLineView } from "@/games/fleet-puzzle/puzzle/board-view";
 import { boardFocusClassName } from "@/games/fleet-puzzle/ui/board/FleetPuzzleBoard/board-focus";
 
@@ -17,12 +18,12 @@ const axisNames = { row: "行目", column: "列目" } as const;
 type ClueAppearance = "short" | "fillable" | "settled" | "over";
 
 const appearanceClassNames = {
-  short: "text-(--sea-ink)",
-  // 押すと残りが海になる間だけ、海の色の札にして押せることを示す。
-  fillable: "bg-(--sea-fillable-ground) text-(--sea-fillable-ink)",
-  settled: "text-(--sea-settled-ink)",
-  over: "bg-(--sea-alert) text-(--sea-alert-ink)",
-} as const satisfies Record<ClueAppearance, string>;
+  short: playPartStyles.given,
+  // 押すと残りが海になる間だけ、明るい札にして押せることを示す。
+  fillable: `bg-(--sea-fillable-ground) ${playPartStyles.given}`,
+  settled: playPartStyles.done,
+  over: "bg-play-wrong text-(--sea-alert-ink) font-sans font-medium",
+} satisfies Record<ClueAppearance, string>;
 
 const appearanceDescriptions = {
   short: "",
@@ -68,7 +69,7 @@ export function FleetPuzzleClue({
     >
       <span
         data-clue={`${line.axis}:${line.index}`}
-        className={`flex size-[calc(var(--fleet-puzzle-cell-size)*0.68)] items-center justify-center rounded-full font-bold font-sans text-[length:calc(var(--fleet-puzzle-cell-size)*0.46)] leading-none tabular-nums transition-colors duration-(--duration-normal) motion-reduce:transition-none ${appearanceClassNames[appearance]}`}
+        className={`flex size-[1.44em] items-center justify-center rounded-full text-[length:min(var(--fleet-puzzle-cell-size)*0.48,max(1.375rem,6.38cqw))] leading-none transition-colors duration-(--duration-normal) motion-reduce:transition-none ${appearanceClassNames[appearance]}`}
       >
         {clue}
       </span>

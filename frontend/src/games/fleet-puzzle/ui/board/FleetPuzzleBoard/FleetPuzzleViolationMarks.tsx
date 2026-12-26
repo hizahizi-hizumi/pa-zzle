@@ -39,7 +39,7 @@ export function FleetPuzzleViolationMarks({
             data-violation-mark="overlong"
             className={violationAppearClassName}
           >
-            {/* 赤は海と明るさがほとんど変わらないので、白い縁で見分けさせる。 */}
+            {/* 赤は深い海と明るさがほとんど変わらないので、白い縁で見分けさせる。 */}
             <path
               d={path}
               className="fill-none stroke-(--sea-alert-ink)"
@@ -47,7 +47,7 @@ export function FleetPuzzleViolationMarks({
             />
             <path
               d={path}
-              className="fill-none stroke-(--sea-alert)"
+              className="fill-none stroke-play-wrong"
               strokeWidth={SPAN_LINE_WIDTH}
             />
             <g transform={`translate(${label.x} ${label.y})`}>
@@ -55,7 +55,7 @@ export function FleetPuzzleViolationMarks({
                 r={0.23 + SPAN_HALO_WIDTH}
                 className="fill-(--sea-alert-ink)"
               />
-              <circle r={0.23} className="fill-(--sea-alert)" />
+              <circle r={0.23} className="fill-play-wrong" />
               <text
                 textAnchor="middle"
                 dominantBaseline="central"
@@ -78,7 +78,7 @@ export function FleetPuzzleViolationMarks({
             <circle r={0.21} className="fill-(--sea-alert-ink)" />
             <path
               d="M-.09 -.09L.09 .09M.09 -.09L-.09 .09"
-              className="stroke-(--sea-alert)"
+              className="stroke-play-wrong"
               strokeWidth={0.09}
             />
           </g>

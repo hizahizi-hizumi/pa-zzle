@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import { HOW_TO_PLAY_GOAL_REPLAY_ROW_HEIGHT_PX } from "@/components/HowToPlayGoalFrame";
+import { getPlaySceneAttributes } from "@/components/play-scene";
 import type { FleetPuzzleOperation } from "@/games/fleet-puzzle/play/operation";
 import type {
   FleetPuzzleLine,
@@ -12,6 +13,7 @@ import { CLUE_BAND_WIDTH } from "@/games/fleet-puzzle/ui/board/board-geometry";
 import { FleetPuzzleBoard } from "@/games/fleet-puzzle/ui/board/FleetPuzzleBoard";
 import type { FleetPuzzleCompletion } from "@/games/fleet-puzzle/ui/board/fleet-puzzle-completion";
 import { FleetPuzzleFleetList } from "@/games/fleet-puzzle/ui/FleetPuzzleFleetList";
+import { fleetPuzzleGroundDesign } from "@/games/fleet-puzzle/ui/fleet-puzzle-ground-design";
 import { cn } from "@/lib/utils";
 
 /** `inherited` のマスの大きさは、図を置く所が `--fleet-puzzle-figure-cell` で決める。 */
@@ -44,11 +46,9 @@ type HowToPlayFigureProps = {
   | { label?: undefined; input: HowToPlayFigureInput }
 );
 
-/**
- * 狭い画面では3マスの盤面を2つ横に並べて面に収め、広い画面ではゴールの盤面のマスに近づける。
- * 7.6 は、3マスと数字の帯の盤面2つ分の幅。
- */
+/** 狭い画面では3マスの盤面を2つ横に並べて面に収め、広い画面ではゴールの盤面のマスに近づける。 */
 const exampleCellClassNames = {
+  // 7.6 は、3マスと数字の帯の盤面2つ分の幅。
   withClues:
     "[--fleet-puzzle-figure-cell:min(44px,calc((100cqw-32px)/7.6))] lg:[--fleet-puzzle-figure-cell:56px]",
   withoutClues:
@@ -112,7 +112,9 @@ export function HowToPlayFigure({
     size === "example" &&
       exampleCellClassNames[clueBandShown ? "withClues" : "withoutClues"],
   );
+  const playScene = getPlaySceneAttributes(fleetPuzzleGroundDesign);
   const style = {
+    ...playScene.style,
     width:
       size === "goal"
         ? getGoalWidth(columnCount)
@@ -120,13 +122,19 @@ export function HowToPlayFigure({
   };
   if (label === undefined) {
     return (
-      <div className={boxClassName} style={style}>
+      <div {...playScene} className={boxClassName} style={style}>
         {content}
       </div>
     );
   }
   return (
-    <div role="img" aria-label={label} className={boxClassName} style={style}>
+    <div
+      {...playScene}
+      role="img"
+      aria-label={label}
+      className={boxClassName}
+      style={style}
+    >
       <div aria-hidden="true" inert>
         {content}
       </div>

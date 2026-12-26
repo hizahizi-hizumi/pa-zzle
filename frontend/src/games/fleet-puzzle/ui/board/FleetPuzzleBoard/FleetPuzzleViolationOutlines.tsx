@@ -37,7 +37,7 @@ export function FleetPuzzleViolationOutlines({
         key={cellIndex}
         data-violation-mark={ship.violation}
         transform={`translate(${x} ${y})`}
-        className="fill-none stroke-(--sea-alert)"
+        className="fill-none stroke-play-wrong"
         // 尖った舳先の先でも、縁の外側をマスの中に収める。
         strokeLinejoin="round"
         {...violationOutlines[ship.violation]}

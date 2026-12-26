@@ -13,6 +13,7 @@ import { HowToPlayScoreRow } from "@/components/HowToPlayScoreRow";
 import { HowToPlaySection } from "@/components/HowToPlaySection";
 import { howToPlayAvailabilityClassNames } from "@/components/how-to-play-availability";
 import { playMenuOperationItems } from "@/components/play-menu-operations";
+import { getPlaySceneAttributes } from "@/components/play-scene";
 import { UndoButton } from "@/components/UndoButton";
 import pictogramSvg from "@/games/fleet-puzzle/assets/pictogram.svg?raw";
 import { FLEET_PUZZLE_DISPLAY_NAME } from "@/games/fleet-puzzle/display-name";
@@ -154,7 +155,14 @@ function renderExamples(examples: readonly ExampleWithCaption[]) {
   ));
 }
 
-const ground = <FleetPuzzleGround />;
+const ground = (
+  <div
+    {...getPlaySceneAttributes(fleetPuzzleGroundDesign)}
+    className="size-full"
+  >
+    <FleetPuzzleGround />
+  </div>
+);
 
 function renderRuleExamples(
   rule: Extract<FleetPuzzleExampleCaption, { kind: "rule" }>["rule"],
@@ -188,7 +196,7 @@ export function FleetPuzzleHowToPlayDialog({
           />
           <HowToPlayRule
             text="盤面の下の一覧に/ある船を/全部/見つけます。"
-            note="置いた船には/一覧で/印が/付きます。"
+            note="置いた船は/一覧で/へこみます。"
             examples={renderRuleExamples("fleet", fleetExamples)}
             ground={ground}
           />

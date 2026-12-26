@@ -149,17 +149,19 @@ export function FleetPuzzlePlay({
           </FleetPuzzleClearAnimation>
         </div>
       </main>
-      <footer className="flex h-34 shrink-0 flex-col items-center justify-between px-4 pb-2">
-        <FleetPuzzleFleetList fleet={view.fleet} />
-        <div className="grid h-14 w-full grid-cols-[1fr_auto_1fr] items-center gap-4">
-          <div className="flex justify-end">
-            <FleetPuzzleMarkToggle
-              selectedMark={selectedMark}
-              disabled={completed}
-              onSelect={onSelectMark}
-            />
+      <footer className="flex shrink-0 flex-col items-center pt-1.5 pb-3">
+        <div className="w-full px-4.75">
+          <FleetPuzzleFleetList fleet={view.fleet} />
+        </div>
+        <div className="mt-5.5 flex w-full max-w-md items-center gap-2.5 px-3">
+          <div className="shrink-0">
+            <UndoButton disabled={!canUndo} onUndo={onUndo} />
           </div>
-          <UndoButton disabled={!canUndo} onUndo={onUndo} />
+          <FleetPuzzleMarkToggle
+            selectedMark={selectedMark}
+            disabled={completed}
+            onSelect={onSelectMark}
+          />
         </div>
       </footer>
     </GamePlayFrame>

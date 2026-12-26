@@ -389,7 +389,7 @@ export function FleetPuzzleBoard({
             } as CSSProperties
           }
         >
-          <div className="absolute inset-0 [grid-area:2/2/-1/-1]">
+          <div className="absolute inset-0 overflow-hidden rounded-lg [grid-area:2/2/-1/-1]">
             <FleetPuzzleChart
               view={view}
               operation={operation}

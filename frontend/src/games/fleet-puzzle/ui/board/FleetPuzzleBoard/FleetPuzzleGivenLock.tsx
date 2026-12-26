@@ -14,7 +14,7 @@ export function FleetPuzzleGivenLock({ center }: FleetPuzzleGivenLockProps) {
       >
         <circle
           r={0.32}
-          className="fill-(--sea-ink) stroke-(--sea-alert-ink)"
+          className="fill-play-given stroke-(--sea-alert-ink)"
           strokeWidth={0.04}
         />
         <path

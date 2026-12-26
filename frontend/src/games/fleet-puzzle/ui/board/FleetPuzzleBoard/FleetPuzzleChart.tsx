@@ -21,7 +21,7 @@ import { FleetPuzzleShip } from "@/games/fleet-puzzle/ui/board/FleetPuzzleShip";
 import { FleetPuzzleShipPieceShape } from "@/games/fleet-puzzle/ui/board/FleetPuzzleShipPieceShape";
 import type { FleetPuzzleCompletion } from "@/games/fleet-puzzle/ui/board/fleet-puzzle-completion";
 import { getMistPath } from "@/games/fleet-puzzle/ui/board/mist-path";
-import { getGlintPath } from "@/games/fleet-puzzle/ui/board/sea-glint";
+import { SeaWave } from "@/games/fleet-puzzle/ui/board/SeaWave";
 import { getShipPiece } from "@/games/fleet-puzzle/ui/board/ship-piece";
 import { cn } from "@/lib/utils";
 
@@ -35,8 +35,8 @@ const SUNLIGHT_GRADIENT_ID = "fleet-puzzle-sunlight";
 const SUNLIGHT_SLANT_DEGREES = -18;
 const SUNLIGHT_WIDTH_RATIO = 0.6;
 
-/** 完成した海の照り返しを置くか。縦2・横3マスの区画に1つずつ、区画ごとに違う所へ置き、並んで見えないようにする。 */
-function isOpenSeaGlint(size: number, cellIndex: number): boolean {
+/** 完成した海に波を置くか。縦2・横3マスの区画に1つずつ、区画ごとに違う所へ置き、並んで見えないようにする。 */
+function isOpenSeaWave(size: number, cellIndex: number): boolean {
   const row = Math.floor(cellIndex / size);
   const blockRow = Math.floor(row / 2);
   const shiftedColumn = (cellIndex % size) + blockRow;
@@ -50,11 +50,12 @@ function isOpenSeaGlint(size: number, cellIndex: number): boolean {
 
 type FleetPuzzleGridLinesProps = { size: number; hidden: boolean };
 
-/** マスの境い目。SVG の線は画素の端数で濃さが線ごとに変わるので、画素にそろって描かれる要素の箱で引く。 */
+/** マスの境い目。SVG の線は画素の端数で濃さが線ごとに変わるので、画素にそろって描かれる要素の境界線で引く。 */
 function FleetPuzzleGridLines({ size, hidden }: FleetPuzzleGridLinesProps) {
   const offsets = Array.from(
     { length: size - 1 },
-    (_, index) => `calc(100% * ${index + 1} / ${size} - 0.5px)`,
+    (_, index) =>
+      `calc(100% * ${index + 1} / ${size} - var(--border-width-play-rule) / 2)`,
   );
   return (
     <div
@@ -65,15 +66,15 @@ function FleetPuzzleGridLines({ size, hidden }: FleetPuzzleGridLinesProps) {
         hidden && "opacity-0",
       )}
     >
-      <div className="absolute inset-0 opacity-45">
+      <div className="absolute inset-0">
         {offsets.map((offset) => (
           <Fragment key={offset}>
             <div
-              className="absolute inset-y-0 w-px bg-(--sea-mist-line)"
+              className="absolute inset-y-0 border-play-rule border-l-(length:--border-width-play-rule)"
               style={{ left: offset }}
             />
             <div
-              className="absolute inset-x-0 h-px bg-(--sea-mist-line)"
+              className="absolute inset-x-0 border-play-rule border-t-(length:--border-width-play-rule)"
               style={{ top: offset }}
             />
           </Fragment>
@@ -142,13 +143,10 @@ export function FleetPuzzleChart({
           )}
           {cells.map(({ mark }, cellIndex) =>
             mark === "water" && !mistCells.has(cellIndex) ? (
-              <path
+              <SeaWave
                 // biome-ignore lint/suspicious/noArrayIndexKey: マスの番号は盤面の中で変わらない。
                 key={cellIndex}
-                d={getGlintPath(getCellCenter(size, cellIndex))}
-                className="stroke-(--sea-glint)"
-                strokeWidth={0.055}
-                strokeLinecap="round"
+                center={getCellCenter(size, cellIndex)}
               />
             ) : null,
           )}
@@ -156,14 +154,11 @@ export function FleetPuzzleChart({
         {completed && (
           <g data-clear-part="open-sea">
             {cells.map(({ ship }, cellIndex) =>
-              ship === null && isOpenSeaGlint(size, cellIndex) ? (
-                <path
+              ship === null && isOpenSeaWave(size, cellIndex) ? (
+                <SeaWave
                   // biome-ignore lint/suspicious/noArrayIndexKey: マスの番号は盤面の中で変わらない。
                   key={cellIndex}
-                  d={getGlintPath(getCellCenter(size, cellIndex))}
-                  className="stroke-(--sea-glint)"
-                  strokeWidth={0.06}
-                  strokeLinecap="round"
+                  center={getCellCenter(size, cellIndex)}
                 />
               ) : null,
             )}
@@ -182,7 +177,7 @@ export function FleetPuzzleChart({
               d={getMistPath(size, mistCells, cellIndex)}
               // マスの継ぎ目に下の海を透けさせない。重ねて描くと、薄れる途中で重なった所だけ濃く残って線に見える。
               shapeRendering="crispEdges"
-              className="fill-(--sea-mist) opacity-0"
+              className="fill-play-board opacity-0"
             />
           ))
         ) : (
@@ -198,7 +193,7 @@ export function FleetPuzzleChart({
                 filled.line,
               ).indexOf(cellIndex)}
               d={getMistPath(size, mistBeforeFill, cellIndex)}
-              className="fill-(--sea-mist) opacity-0"
+              className="fill-play-board opacity-0"
             />
           ))}
       </svg>
@@ -215,7 +210,7 @@ export function FleetPuzzleChart({
             cx={placedCenter.x}
             cy={placedCenter.y}
             r={0.5}
-            className="origin-center fill-none stroke-(--sea-hull) opacity-0 [transform-box:fill-box]"
+            className="origin-center fill-none stroke-(--sea-given-water) opacity-0 [transform-box:fill-box]"
             strokeWidth={0.05}
           />
         )}
@@ -230,7 +225,7 @@ export function FleetPuzzleChart({
                 <g
                   data-clear-part="wake"
                   data-clear-offset={clearOffsetMs}
-                  className="fill-none stroke-(--sea-glint) opacity-0"
+                  className="fill-none stroke-(--sea-wave) opacity-0"
                 >
                   {cellIndices.map(function renderWake(cellIndex) {
                     const ship = cells[cellIndex]?.ship;
@@ -270,7 +265,7 @@ export function FleetPuzzleChart({
             width={operation.line.axis === "row" ? size - 0.12 : 0.88}
             height={operation.line.axis === "row" ? 0.88 : size - 0.12}
             rx={0.2}
-            className="fill-none stroke-(--sea-ink) opacity-0"
+            className="fill-none stroke-play-given opacity-0"
             strokeWidth={0.07}
           />
         )}
