@@ -507,7 +507,8 @@ export function NumberSnakeTutorial({
             </TutorialCrossFadeIntroScene>
           </NumberSnakeClearAnimation>
         </div>
-        <div className="w-full max-w-112">
+        {/* 両端の余白の分だけ盤面より広げ、最初の数字を盤面の左の端にそろえる。 */}
+        <div className="w-[min(100cqw,100cqh-3rem,30rem)]">
           <NumberSnakeNumberPad
             board={session.problem.board}
             numbers={padSession.puzzleState}

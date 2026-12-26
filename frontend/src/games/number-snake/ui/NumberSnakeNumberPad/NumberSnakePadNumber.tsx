@@ -1,26 +1,33 @@
 import { playPartStyles } from "@/components/play-part-styles";
 import { cn } from "@/lib/utils";
 
-type NumberSnakePadNumberProps = { number: number; selected: boolean };
+type NumberSnakePadNumberProps = {
+  number: number;
+  selected: boolean;
+  /** 広い画面で、押す範囲が正方形になる。 */
+  fillsButton: boolean;
+};
 
 /** まだ置いていない、胴の1切れ。親の大きさいっぱいに描く。 */
 export function NumberSnakePadNumber({
   number,
   selected,
+  fillsButton,
 }: NumberSnakePadNumberProps) {
   return (
     <span
       aria-hidden="true"
       className={cn(
-        "absolute inset-0 flex items-center justify-center",
+        "absolute inset-x-0 inset-y-1 flex items-center justify-center",
+        fillsButton && "lg:inset-y-0",
         selected && playPartStyles.selectedFace,
       )}
     >
       <span
         className={cn(
-          playPartStyles.outlinedTouch,
+          playPartStyles.touch,
           playPartStyles.own,
-          "flex size-[calc(--spacing(9)+var(--border-width-play-line))] items-center justify-center rounded-full bg-(--snake-body) font-semibold leading-none",
+          "flex size-9 items-center justify-center rounded-full leading-none",
           number < 10 ? "text-[1.25rem]" : "text-[1.15625rem]",
         )}
       >
