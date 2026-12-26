@@ -1,5 +1,6 @@
-import type { CSSProperties, ReactNode } from "react";
-import { useTouchTap } from "@/components/touch-tap";
+import type { ReactNode } from "react";
+import { PlayKey } from "@/components/PlayKey";
+import { PlayKeyPad } from "@/components/PlayKeyPad";
 import type { SkyscrapersLotView } from "@/games/skyscrapers/session/city-view";
 import type { SkyscrapersInputMode } from "@/games/skyscrapers/session/session";
 import { BuildingBlock } from "@/games/skyscrapers/ui/board/BuildingBlock";
@@ -40,39 +41,42 @@ export function SkyscrapersHeightPad({
   renderHeightOverlay,
   onInputHeight,
 }: SkyscrapersHeightPadProps) {
-  const { getTapHandlers } = useTouchTap();
   const heights = Array.from({ length: size }, (_, index) => index + 1);
 
   return (
     <div
-      role="group"
-      aria-label="高さ"
       className={cn(
-        "grid touch-manipulation select-none justify-center gap-1 font-sans [-webkit-touch-callout:none] [grid-template-columns:repeat(var(--pad-columns),minmax(0,4rem))]",
-        besideBoardOnWideScreen &&
-          "lg:landscape:[grid-template-columns:repeat(2,5rem)]",
+        "touch-manipulation select-none [-webkit-touch-callout:none]",
+        // 高さを入れられない間は、面も縁も薄くして押せないことを示す。
+        disabled && "opacity-50",
+        besideBoardOnWideScreen && "lg:landscape:[&>fieldset]:grid-cols-2",
       )}
-      style={{ ...cityColorStyle, "--pad-columns": size } as CSSProperties}
+      style={cityColorStyle}
     >
-      {heights.map((height) => {
-        const entered = isEntered(selectedLot, inputMode, height);
-        return (
-          <button
+      <PlayKeyPad legend="高さ" columns={size}>
+        {heights.map((height) => (
+          <PlayKey
             key={height}
-            type="button"
-            aria-label={`高さ${height}`}
-            aria-pressed={entered}
+            accessibleName={`高さ${height}`}
+            state={
+              isEntered(selectedLot, inputMode, height) ? "picked" : undefined
+            }
             disabled={disabled}
             className={cn(
-              "group relative flex h-14 items-center justify-center bg-(--city-lot) shadow-[inset_0_-3px_0_var(--city-plate-edge-shade)] active:bg-(--city-lot-on-selected-line) outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-45",
-              besideBoardOnWideScreen && "lg:landscape:h-20",
+              "h-14.5",
+              // 2列に並べて1つ余る最後のキーは、板に空いた所を残さないよう、2列分に広げる。
+              besideBoardOnWideScreen && [
+                "lg:landscape:h-20",
+                height === size && size % 2 === 1 && "lg:landscape:col-span-2",
+              ],
             )}
-            {...getTapHandlers(() => onInputHeight(height))}
+            onClick={() => onInputHeight(height)}
+            overlay={renderHeightOverlay?.(height)}
           >
             <svg
               aria-hidden="true"
               viewBox={`0 0 ${LOT_UNITS} ${LOT_UNITS}`}
-              className="h-full max-w-full transition-transform duration-(--duration-fast) motion-safe:group-active:-translate-y-1"
+              className="absolute inset-0 size-full transition-transform duration-(--duration-fast) motion-safe:group-active/play-key:-translate-y-1"
             >
               {inputMode === "memo" ? (
                 <LotMemo size={size} memo={[height]} />
@@ -80,16 +84,9 @@ export function SkyscrapersHeightPad({
                 <BuildingBlock size={size} height={height} />
               )}
             </svg>
-            {entered && (
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 top-0 bottom-[3px] border-[3px] border-(--city-selection)"
-              />
-            )}
-            {renderHeightOverlay?.(height)}
-          </button>
-        );
-      })}
+          </PlayKey>
+        ))}
+      </PlayKeyPad>
     </div>
   );
 }

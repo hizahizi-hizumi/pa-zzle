@@ -2,65 +2,115 @@ import {
   cityColors,
   getBuildingColors,
 } from "@/games/skyscrapers/ui/city-colors";
+import { skyscrapersGroundDesign } from "@/games/skyscrapers/ui/skyscrapers-ground-design";
+import { createPlayColorMeter } from "@/testing/play-colors";
 
-function readChannels(color: string): number[] {
-  return [1, 3, 5].map((start) =>
-    Number.parseInt(color.slice(start, start + 2), 16),
-  );
-}
-
-/** WCAG の相対輝度。 */
-function getRelativeLuminance(color: string): number {
-  const [red, green, blue] = readChannels(color).map((value) => {
-    const channel = value / 255;
-    return channel <= 0.03928
-      ? channel / 12.92
-      : ((channel + 0.055) / 1.055) ** 2.4;
-  });
-  return 0.2126 * (red ?? 0) + 0.7152 * (green ?? 0) + 0.0722 * (blue ?? 0);
-}
-
-function getContrastRatio(foreground: string, background: string): number {
-  const luminances = [foreground, background].map(getRelativeLuminance);
-  return (Math.max(...luminances) + 0.05) / (Math.min(...luminances) + 0.05);
-}
+const { getContrastRatio } = createPlayColorMeter(skyscrapersGroundDesign);
 
 describe("cityColors", () => {
   const cases = [
-    ["いちばん低い屋上の数字と屋上", "roof-ink", "low-roof", 7],
-    ["いちばん高い屋上の数字と屋上", "roof-ink", "tall-roof", 7],
-    ["見えるビルの数字と屋上", "roof-ink", "visible-roof", 7],
-    ["完成したビルの数字と屋上", "roof-ink", "completed-roof", 7],
-    ["並んだビルの数字と赤い屋上", "duplicated-ink", "duplicated-roof", 4.5],
-    ["見えるビルの壁と屋上", "visible-roof", "visible-wall", 1.5],
-    ["外の数字と札", "sign-ink", "sign", 7],
-    ["見ている外の数字と札", "sign-ink", "viewed-sign", 7],
-    ["見ていて合った外の数字と札", "matched-ink", "viewed-sign", 3],
+    [
+      "いちばん低い屋上の数字と屋上",
+      cityColors["roof-ink"],
+      cityColors["low-roof"],
+      7,
+    ],
+    [
+      "いちばん高い屋上の数字と屋上",
+      cityColors["roof-ink"],
+      cityColors["tall-roof"],
+      7,
+    ],
+    [
+      "見えるビルの数字と屋上",
+      cityColors["roof-ink"],
+      cityColors["visible-roof"],
+      7,
+    ],
+    [
+      "完成したビルの数字と屋上",
+      cityColors["roof-ink"],
+      cityColors["completed-roof"],
+      7,
+    ],
+    [
+      "並んだビルの数字と赤い屋上",
+      cityColors["duplicated-ink"],
+      cityColors["duplicated-roof"],
+      4.5,
+    ],
+    [
+      "見えるビルの壁と屋上",
+      cityColors["visible-roof"],
+      cityColors["visible-wall"],
+      1.5,
+    ],
+    ["外の数字と札", "var(--play-given)", "var(--play-touch)", 7],
+    ["見ている外の数字と札", "var(--play-touch)", "var(--play-own-color)", 4.5],
+    [
+      "見ていて合った外の数字と札",
+      cityColors["matched-sign-ink"],
+      "var(--play-own-color)",
+      3,
+    ],
     [
       "見ている印と、合わない外の数字の赤い札",
-      "viewed-sign",
-      "unmatched-sign",
+      cityColors.lamp,
+      "var(--play-wrong)",
       3,
     ],
-    ["合わない外の数字と赤い札", "unmatched-ink", "unmatched-sign", 4.5],
-    ["メモと空き地", "memo", "lot", 4.5],
+    ["合わない外の数字と赤い札", "var(--play-touch)", "var(--play-wrong)", 4.5],
+    ["メモと空き地", cityColors.memo, cityColors.lot, 7],
     [
-      "選んだ枠と、選んだ行と列の空き地",
-      "selection",
-      "lot-on-selected-line",
+      "メモと、選んだ行と列の空き地",
+      cityColors.memo,
+      cityColors["related-lot"],
+      4.5,
+    ],
+    ["メモと、選んだマス", cityColors.memo, "var(--play-selected)", 4.5],
+    ["メモと、見ている行の光", cityColors.memo, cityColors.lamp, 4.5],
+    [
+      "メモと、見ている行の光の中の選んだマス",
+      cityColors.memo,
+      cityColors["selected-lamp"],
+      4.5,
+    ],
+    [
+      "選んだ行と列の空き地と、ほかの空き地",
+      cityColors["related-lot"],
+      cityColors.lot,
+      1.2,
+    ],
+    [
+      "合った外の数字と、地の濃い側",
+      cityColors["matched-ink"],
+      "var(--play-ground-cut)",
       3,
     ],
-    ["選んだ枠と、見ている行の光", "selection", "lamp", 3],
-    ["見えるビルの壁と、赤い屋上", "visible-wall", "duplicated-roof", 2.5],
+    [
+      "選んだマスと、選んだ行と列の空き地",
+      "var(--play-selected)",
+      cityColors["related-lot"],
+      1.2,
+    ],
+    [
+      "見ている行の光の中の選んだマスと、光",
+      cityColors["selected-lamp"],
+      cityColors.lamp,
+      1.2,
+    ],
+    [
+      "見えるビルの壁と、赤い屋上",
+      cityColors["visible-wall"],
+      cityColors["duplicated-roof"],
+      2.5,
+    ],
   ] as const;
 
   test.each(cases)(
     "%s を見分けられること",
     (_, foreground, background, minimum) => {
-      const ratio = getContrastRatio(
-        cityColors[foreground],
-        cityColors[background],
-      );
+      const ratio = getContrastRatio(foreground, background);
 
       expect(ratio).toBeGreaterThanOrEqual(minimum);
     },
@@ -69,13 +119,13 @@ describe("cityColors", () => {
 
 describe("getBuildingColors", () => {
   test("高いビルほど壁を濃くすること", () => {
-    const luminances = [1, 2, 3, 4, 5, 6, 7].map((height) =>
-      getRelativeLuminance(getBuildingColors((height - 1) / 6).wall),
+    const brightnesses = [1, 2, 3, 4, 5, 6, 7].map((height) =>
+      getContrastRatio(getBuildingColors((height - 1) / 6).wall, "black"),
     );
 
-    expect(luminances).toEqual(
-      luminances.toSorted((left, right) => right - left),
+    expect(brightnesses).toEqual(
+      brightnesses.toSorted((left, right) => right - left),
     );
-    expect(new Set(luminances).size).toBe(luminances.length);
+    expect(new Set(brightnesses).size).toBe(brightnesses.length);
   });
 });

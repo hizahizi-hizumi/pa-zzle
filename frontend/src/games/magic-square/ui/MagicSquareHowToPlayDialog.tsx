@@ -9,6 +9,7 @@ import { HowToPlayRule } from "@/components/HowToPlayRule";
 import { HowToPlayScoreRow } from "@/components/HowToPlayScoreRow";
 import { HowToPlaySection } from "@/components/HowToPlaySection";
 import { playMenuOperationItems } from "@/components/play-menu-operations";
+import { getPlaySceneAttributes } from "@/components/play-scene";
 import { UndoButton } from "@/components/UndoButton";
 import pictogramSvg from "@/games/magic-square/assets/pictogram.svg?raw";
 import { MAGIC_SQUARE_DISPLAY_NAME } from "@/games/magic-square/display-name";
@@ -44,6 +45,7 @@ import { OtherBoardSizesTable } from "@/games/magic-square/ui/MagicSquareHowToPl
 import { TouchableExample } from "@/games/magic-square/ui/MagicSquareHowToPlayDialog/TouchableExample";
 import { magicSquareGroundDesign } from "@/games/magic-square/ui/magic-square-ground-design";
 import {
+  MEMO_INPUT_LABEL,
   PLAY_OPERATION_LABELS,
   SCORE_ITEM_LABELS,
 } from "@/games/play-vocabulary";
@@ -79,7 +81,7 @@ const otherBoardSizes = magicSquareBoardSizes.filter(
   (size) => size !== MAGIC_SQUARE_EXAMPLE_SIZE,
 );
 const otherBoardSizesTitle = `${otherBoardSizes.map((size) => `${size}×${size}`).join("と")}の盤面`;
-const otherBoardSizesColumns = ["盤面", "置く数", "左上の合計"] as const;
+const otherBoardSizesColumns = ["盤面", "置く数", "盤面の上の合計"] as const;
 const otherBoardSizesRows = otherBoardSizes.map((size) => [
   `${size}×${size}`,
   `1〜${getMagicSquareMaxValue(size)}`,
@@ -153,8 +155,8 @@ export function MagicSquareHowToPlayDialog({
         rules={
           <>
             <HowToPlayRule
-              text="縦・横・斜めのどの列も/足して/左上の合計に/なれば/完成です。"
-              note="列の端の合計は/そろうと/緑に/なります。/埋まって/合計が/合わないときと/空きがあるのに/左上の合計に/届いたときは/赤に/なります。"
+              text="縦・横・斜めのどの列も/足して/盤面の上の合計に/なれば/完成です。"
+              note="列の端の合計は/そろうと/薄く/なります。/埋まって/合計が/合わないときと/空きがあるのに/盤面の上の合計に/届いたときは/赤に/なります。"
               arrangement={lineRuleExample.arrangement}
               examples={
                 <TouchableExample example={lineRuleExample} caption="line" />
@@ -216,8 +218,8 @@ export function MagicSquareHowToPlayDialog({
               <li>
                 <HowToPlayRule
                   headingLevel={4}
-                  text={`空いたマスを/選んで/鉛筆のボタンを/押してから/数を/押すと/メモを/1マスに/${MAGIC_SQUARE_MEMO_CAPACITY}つまで/書けます。`}
-                  note="同じ数を/もう一度/押すと/消えます。/鉛筆のボタンを/もう一度/押すと/また/数を/置けます。"
+                  text={`空いたマスを/選んで/「${MEMO_INPUT_LABEL}」のボタンを/押してから/数を/押すと/メモを/1マスに/${MAGIC_SQUARE_MEMO_CAPACITY}つまで/書けます。`}
+                  note={`同じ数を/もう一度/押すと/消えます。/「${MEMO_INPUT_LABEL}」のボタンを/もう一度/押すと/また/数を/置けます。`}
                   arrangement={memoOperationExample.arrangement}
                   examples={
                     <TouchableExample
@@ -242,7 +244,12 @@ export function MagicSquareHowToPlayDialog({
             <HowToPlaySection title="やり直し">
               <HowToPlayOperationRow
                 visual={
-                  <span aria-hidden="true" inert className="flex">
+                  <span
+                    {...getPlaySceneAttributes(magicSquareGroundDesign)}
+                    aria-hidden="true"
+                    inert
+                    className="flex"
+                  >
                     <UndoButton disabled={false} onUndo={ignoreFigurePress} />
                   </span>
                 }

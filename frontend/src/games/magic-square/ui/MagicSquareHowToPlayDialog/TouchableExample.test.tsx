@@ -53,8 +53,11 @@ afterEach(() => {
   vi.mocked(playRejectionShake).mockClear();
 });
 
+/** 揺らした数やメモの入っている、マスか数のキー。 */
 function readShaken(): (Element | null | undefined)[] {
-  return vi.mocked(playRejectionShake).mock.calls.map(([element]) => element);
+  return vi
+    .mocked(playRejectionShake)
+    .mock.calls.map(([element]) => element?.closest("button"));
 }
 
 function readPlayedSounds(): string[] {
@@ -505,15 +508,13 @@ describe("メモの操作の例を描いてマスを選んだ場合", () => {
     expect(hinted).toEqual([getMemoButton()]);
   });
 
-  test("本番と同じく、盤面の下に並んだ数の後ろにメモ・待ったの順にボタンを置くこと", () => {
-    const pad = screen.getByRole("group", { name: "盤面の下に並んだ数" });
-
-    const names = within(pad)
+  test("本番と同じく、盤面の下に並んだ数の後ろに待った・メモの順にボタンを置くこと", () => {
+    const names = screen
       .getAllByRole("button")
-      .slice(-2)
-      .map((button) => button.getAttribute("aria-label"));
+      .slice(-4, -1)
+      .map((button) => button.getAttribute("aria-label") ?? button.textContent);
 
-    expect(names).toEqual(["メモ", "待った"]);
+    expect(names).toEqual(["16", "待った", "メモ"]);
   });
 
   test("まだ盤面を変えていないので、待ったを押せなくすること", () => {

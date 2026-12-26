@@ -7,7 +7,7 @@ import type {
 // メモは角まで並ぶため、手がかりの枠や指でマスと札の中身を隠さない。
 export const magicSquareCellHintPlacement = {
   frame: "edge",
-  outline: "rounded",
+  outline: "square",
   pointer: "bottom-edge",
 } as const satisfies {
   frame: HowToPlayPressHintFrame;
@@ -15,10 +15,10 @@ export const magicSquareCellHintPlacement = {
   pointer: HowToPlayPressHintPointer;
 };
 
-// メモの切り替えの鉛筆の絵に、枠や指を重ねない。
+// メモの切り替えの文字に、枠や指を重ねない。
 export const magicSquareControlHintPlacement = {
   frame: "outside",
-  outline: "round",
+  outline: "square",
   pointer: "outside-corner",
 } as const satisfies {
   frame: HowToPlayPressHintFrame;

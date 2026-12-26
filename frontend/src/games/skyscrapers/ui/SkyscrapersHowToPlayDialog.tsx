@@ -12,8 +12,10 @@ import { HowToPlayRule } from "@/components/HowToPlayRule";
 import { HowToPlayScoreRow } from "@/components/HowToPlayScoreRow";
 import { HowToPlaySection } from "@/components/HowToPlaySection";
 import { playMenuOperationItems } from "@/components/play-menu-operations";
+import { getPlaySceneAttributes } from "@/components/play-scene";
 import { UndoButton } from "@/components/UndoButton";
 import {
+  MEMO_INPUT_LABEL,
   PLAY_OPERATION_LABELS,
   SCORE_ITEM_LABELS,
 } from "@/games/play-vocabulary";
@@ -100,7 +102,7 @@ const keyboardKeys: readonly HowToPlayKey[] = [
   },
   {
     keys: [SKYSCRAPERS_MEMO_KEY.toUpperCase()],
-    description: "鉛筆のボタンと/同じです。/メモと/ビルを/切り替えます。",
+    description: `「${MEMO_INPUT_LABEL}」のボタンと/同じです。/メモと/ビルを/切り替えます。`,
   },
 ];
 
@@ -209,8 +211,8 @@ export function SkyscrapersHowToPlayDialog({
             <li>
               <HowToPlayRule
                 headingLevel={4}
-                text="鉛筆のボタンを/押して/メモに/切り替えます。/空き地を/選んで/高さを/押すと/建てる高さの候補を/メモに/書けます。"
-                note="同じ高さを/もう一度/押すと/その高さだけ/消えます。/鉛筆のボタンを/もう一度/押すと/また/ビルを/建てられます。"
+                text={`「${MEMO_INPUT_LABEL}」のボタンを/押して/メモに/切り替えます。/空き地を/選んで/高さを/押すと/建てる高さの候補を/メモに/書けます。`}
+                note={`同じ高さを/もう一度/押すと/その高さだけ/消えます。/「${MEMO_INPUT_LABEL}」のボタンを/もう一度/押すと/また/ビルを/建てられます。`}
                 arrangement="stacked"
                 examples={<TouchableExample example={memoOperationExample} />}
               />
@@ -229,11 +231,16 @@ export function SkyscrapersHowToPlayDialog({
           <HowToPlaySection title="やり直し">
             <HowToPlayOperationRow
               visual={
-                <span aria-hidden="true" inert className="flex">
+                <span
+                  {...getPlaySceneAttributes(skyscrapersGroundDesign)}
+                  aria-hidden="true"
+                  inert
+                  className="flex"
+                >
                   <UndoButton disabled={false} onUndo={ignoreFigurePress} />
                 </span>
               }
-              text={`「${undo}」を/押すと/ビルも/メモも/1つ前に/戻せます。/戻したマスには/選んだときの枠が/付きます。`}
+              text={`「${undo}」を/押すと/ビルも/メモも/1つ前に/戻せます。/戻したマスは/選んだ状態に/なります。`}
               note={`時間と/${SKYSCRAPERS_RETRACTION_LABEL}の回数は/戻りません。`}
             />
             <HowToPlayMenuOperations operations={menuOperations} />

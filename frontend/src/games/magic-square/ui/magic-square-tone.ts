@@ -1,17 +1,5 @@
 export const magicSquareTone = {
-  ground: "#e2c9ba",
-  slab: "#e0b49d",
-  recess: "#c8937a",
-  tablet: "#f4f0e8",
-  givenInk: "#2b2722",
-  placedInk: "#2c4d73",
-  memoInk: "#3d3831",
-  usedInk: "#85705f",
-  sumInk: "#5a544b",
-  magicSumLabel: "#6f685e",
-  selection: "#8a4300",
-  selectedLine: "rgba(138,67,0,0.16)",
-  matched: "#22603a",
-  violated: "#8f2413",
   clearGlint: "rgba(236,186,92,0.6)",
+  /** play-done のままでは、選んだ列の面と背景の濃い側の上で、合った合計の数が読めない。 */
+  matchedSum: "color-mix(in oklab, transparent 15%, var(--play-line-color))",
 } as const;

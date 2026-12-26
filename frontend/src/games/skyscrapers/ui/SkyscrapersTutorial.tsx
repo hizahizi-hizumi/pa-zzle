@@ -335,7 +335,7 @@ export function SkyscrapersTutorial({
     if (cellIndex === achievedCellIndex) {
       return <TutorialCue kind="achievement" placement="corner" />;
     }
-    // 選んだマスの枠に印を重ねない。次に押す高さのボタンのほうに印を付ける。
+    // 選んだマスは色が変わるので、印を重ねない。次に押す高さのボタンのほうに印を付ける。
     if (
       !cueCells.includes(cellIndex) ||
       cellIndex === boardState.selectedCellIndex
@@ -390,7 +390,7 @@ export function SkyscrapersTutorial({
     return (
       <div
         ref={playAreaRef}
-        className="flex h-[100cqh] w-[100cqw] max-w-md flex-col gap-3 pb-3"
+        className="flex h-[100cqh] w-[100cqw] max-w-md flex-col gap-3 py-1.5"
       >
         <div className="min-h-0 flex-1">
           <SkyscrapersClearAnimation

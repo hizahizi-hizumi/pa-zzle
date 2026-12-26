@@ -117,7 +117,7 @@ function findHinted(): Element[] {
 function followHints(): (string | null)[] {
   const names: (string | null)[] = [];
   for (let [hinted] = findHinted(); hinted; [hinted] = findHinted()) {
-    names.push(hinted.getAttribute("aria-label"));
+    names.push(hinted.getAttribute("aria-label") ?? hinted.textContent);
     fireEvent.click(hinted);
     if (names.length > 10) {
       throw new Error("手がかりが終わらない");

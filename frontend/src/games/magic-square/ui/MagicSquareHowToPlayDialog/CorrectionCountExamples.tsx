@@ -1,4 +1,5 @@
 import { HowToPlayFlowFigures } from "@/components/HowToPlayFlowFigures";
+import { getPlaySceneAttributes } from "@/components/play-scene";
 import { getMagicSquareFrameUnits } from "@/games/magic-square/ui/board/board-layout";
 import {
   ExampleBoard,
@@ -6,6 +7,7 @@ import {
 } from "@/games/magic-square/ui/MagicSquareHowToPlayDialog/ExampleBoard";
 import { MAGIC_SQUARE_EXAMPLE_SIZE } from "@/games/magic-square/ui/MagicSquareHowToPlayDialog/example-board";
 import type { MagicSquareHowToPlayFlowFigure } from "@/games/magic-square/ui/MagicSquareHowToPlayDialog/figure-boards";
+import { magicSquareGroundDesign } from "@/games/magic-square/ui/magic-square-ground-design";
 
 type CorrectionCountExample = {
   figure: MagicSquareHowToPlayFlowFigure;
@@ -51,7 +53,11 @@ export function CorrectionCountExamples({
   return (
     <HowToPlayFlowFigures
       renderFrame={({ session, region }) => (
-        <span inert className="flex">
+        <span
+          {...getPlaySceneAttributes(magicSquareGroundDesign)}
+          inert
+          className="flex"
+        >
           <ExampleBoard
             session={session}
             region={region}

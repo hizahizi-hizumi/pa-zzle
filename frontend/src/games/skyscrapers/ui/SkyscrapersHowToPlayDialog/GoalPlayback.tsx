@@ -3,9 +3,9 @@ import {
   HOW_TO_PLAY_GOAL_REPLAY_ROW_HEIGHT_PX,
   HowToPlayGoalFrame,
 } from "@/components/HowToPlayGoalFrame";
+import { getPlaySceneAttributes } from "@/components/play-scene";
 import { SkyscrapersClearAnimation } from "@/games/skyscrapers/ui/board/clear/SkyscrapersClearAnimation";
 import { SkyscrapersBoard } from "@/games/skyscrapers/ui/board/SkyscrapersBoard";
-import { cityColorStyle } from "@/games/skyscrapers/ui/city-colors";
 import {
   createGoalCityView,
   createGoalOperation,
@@ -13,6 +13,7 @@ import {
   goalFrames,
   type SkyscrapersGoalFrame,
 } from "@/games/skyscrapers/ui/SkyscrapersHowToPlayDialog/figure-boards";
+import { skyscrapersGroundDesign } from "@/games/skyscrapers/ui/skyscrapers-ground-design";
 import { prefersReducedMotion } from "@/lib/motion";
 
 type PlaybackPhase = "building" | "celebrating" | "settled";
@@ -29,6 +30,8 @@ const lastFrameIndex = goalFrames.length - 1;
 
 /** 見せ直すボタンの段と、遊び方の層が盤面の下に置くボタンの段を、置き場所の高さから除く。 */
 const goalBoardWidth = `min(100cqw, 24rem, var(--how-to-play-goal-board-max, 100cqw), 100cqh - ${HOW_TO_PLAY_GOAL_REPLAY_ROW_HEIGHT_PX}px - var(--how-to-play-goal-below, 0px))`;
+
+const scene = getPlaySceneAttributes(skyscrapersGroundDesign);
 
 function ignoreOperation(): void {}
 
@@ -75,10 +78,11 @@ export function GoalPlayback() {
     <HowToPlayGoalFrame
       board={
         <div
+          {...scene}
           role="img"
           aria-label="ゴールの盤面"
-          className="aspect-square bg-(--city-mat) p-2"
-          style={{ ...cityColorStyle, width: goalBoardWidth }}
+          className="aspect-square bg-play-ground p-2"
+          style={{ ...scene.style, width: goalBoardWidth }}
         >
           <div aria-hidden="true" inert className="size-full">
             <SkyscrapersClearAnimation

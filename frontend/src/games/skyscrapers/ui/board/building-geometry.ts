@@ -1,5 +1,13 @@
-/** 1マスを 100×100 とした座標。ビルと影は自分のマスの、選択の枠の内側だけに描き、ほかのマスを隠さない。 */
+/** 1マスを 100×100 とした座標。ビルと影は自分のマスの中だけに描き、ほかのマスを隠さない。 */
 export const LOT_UNITS = 100;
+
+/** 決めた長さの基準にする、街の1辺の px。 */
+const CITY_WIDTH = 293;
+
+/** 街の1辺が `CITY_WIDTH` のときの px を、`LOT_UNITS` の座標での長さに変える。 */
+export function toLotUnits(size: number, px: number): number {
+  return (px * size * LOT_UNITS) / CITY_WIDTH;
+}
 
 export type Point = readonly [x: number, y: number];
 
@@ -58,7 +66,7 @@ export function getBuildingGeometry(
   const tallness = getBuildingTallness(size, height);
   const floorHeight = TALLEST_WALL_HEIGHT / size;
   const wallHeight = floorHeight * height;
-  const width = interpolate(52, 66, tallness);
+  const width = interpolate(56, 66, tallness);
   const roofDepth = interpolate(29, 35, tallness);
   const shadowLength = interpolate(3, 5.5, tallness);
   const left = (LOT_UNITS - width - ROOF_SKEW - shadowLength) / 2;
@@ -138,7 +146,7 @@ function getMemoLayout(size: number): MemoLayout {
     : { columnCount: 3, rowCount: 3, fontSize: 31 };
 }
 
-/** 選択の枠の太さを除いた内側。 */
+/** 空き地の縁から少し離した内側。 */
 const MEMO_INSET = 9;
 
 /** 数字を読まなくても位置で分かるよう、高さごとに書く所を決めておく。 */

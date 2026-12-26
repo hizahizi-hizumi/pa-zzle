@@ -1,15 +1,12 @@
 import type { CSSProperties } from "react";
 
-/** 作業台のカッターマットの上に、発泡ボードの台と木のブロックで組んだ街の模型。 */
+const LAMP = "#ffe79a";
+const HIDDEN_LOT = "#bfc7d6";
+
 export const cityColors = {
-  mat: "#a9cfbe",
-  "base-edge": "#a9a08e",
-  /** 札と高さの板の、手前の縁の厚み。板の色に重ねて使う。 */
-  "plate-edge-shade": "rgb(66 50 30 / 0.34)",
-  street: "#e9e4d8",
+  street: "#e2dccd",
   "street-line": "#ffffff",
-  lot: "#fbf8ef",
-  "lot-on-selected-line": "#d8e6f5",
+  lot: "#fdfbf4",
   tree: "#7fae6d",
   "tree-shade": "#5f8f55",
   shadow: "rgb(66 50 30 / 0.24)",
@@ -19,7 +16,19 @@ export const cityColors = {
   "tall-roof": "#e2bd8d",
   "roof-ink": "#33200f",
   window: "rgb(51 32 15 / 0.5)",
-  lamp: "#ffd457",
+  lamp: LAMP,
+  /** メモの字は小さいので、`play-memo` より濃くして、選んだマスや光の上でも読めるようにする。 */
+  memo: "color-mix(in oklab, var(--play-own-color) 80%, black)",
+  "selected-outline": "color-mix(in oklab, var(--play-own-color) 80%, black)",
+  /** `play-related` は、このゲームの空き地や道の色と見分けにくいので、濃くする。 */
+  "related-lot":
+    "color-mix(in oklab, var(--play-board) 86%, var(--play-own-color))",
+  "selected-lamp": `color-mix(in oklab, ${LAMP} 72%, var(--play-own-color))`,
+  "selected-hidden-lot": `color-mix(in oklab, ${HIDDEN_LOT} 88%, var(--play-own-color))`,
+  /** 合った数字は地に直に置くので、`play-done` では薄すぎて読めない。 */
+  "matched-ink": "color-mix(in oklab, transparent 15%, var(--play-line-color))",
+  "matched-sign-ink":
+    "color-mix(in oklab, var(--play-touch) 72%, var(--play-own-color))",
   "visible-roof": "#fff3c2",
   "visible-wall": "#f0ab30",
   "visible-side-wall": "#a9690c",
@@ -27,17 +36,9 @@ export const cityColors = {
   "completed-roof": "#ffd457",
   "hidden-shade": "rgb(38 48 74 / 0.46)",
   "hidden-ink": "#ffffff",
-  "hidden-lot": "#bfc7d6",
+  "hidden-lot": HIDDEN_LOT,
   "duplicated-roof": "#d2302c",
   "duplicated-ink": "#ffffff",
-  selection: "#1668d4",
-  sign: "#ffffff",
-  "sign-ink": "#33200f",
-  "viewed-sign": "#ffcf3d",
-  "matched-ink": "#7d6420",
-  "unmatched-sign": "#d2302c",
-  "unmatched-ink": "#ffffff",
-  memo: "#4c5563",
 } as const;
 
 export const cityColorStyle = Object.fromEntries(
