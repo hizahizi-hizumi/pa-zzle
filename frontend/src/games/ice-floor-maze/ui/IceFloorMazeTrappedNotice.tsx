@@ -1,7 +1,7 @@
 import { Undo2 } from "lucide-react";
 
+import { PlayToolButton } from "@/components/PlayToolButton";
 import { playMenuOperationItems } from "@/components/play-menu-operations";
-import { Button } from "@/components/ui/button";
 import { PLAY_OPERATION_LABELS } from "@/games/play-vocabulary";
 
 export const TRAPPED_NOTICE_LABEL = "もうゴールに止まれない";
@@ -20,24 +20,17 @@ export function IceFloorMazeTrappedNotice({
   onRestart,
 }: IceFloorMazeTrappedNoticeProps) {
   return (
-    <div role="status" className="mx-auto max-w-md px-3 py-2">
-      <div className="text-center">
-        <p className="text-play-context">{TRAPPED_NOTICE_LABEL}</p>
-      </div>
-      <div className="mt-1 flex justify-center gap-1">
-        <Button
-          type="button"
-          variant="secondary"
-          onClick={onUndo}
-          disabled={!canUndo}
-        >
-          <Undo2 />
+    <div role="status" className="mx-auto w-60 pt-4">
+      <p className="text-center text-play-context">{TRAPPED_NOTICE_LABEL}</p>
+      <div className="mt-2 grid grid-cols-2 gap-2">
+        <PlayToolButton onClick={onUndo} disabled={!canUndo}>
+          <Undo2 className="size-4" />
           {PLAY_OPERATION_LABELS.undo}
-        </Button>
-        <Button type="button" variant="secondary" onClick={onRestart}>
-          <RestartIcon />
+        </PlayToolButton>
+        <PlayToolButton onClick={onRestart}>
+          <RestartIcon className="size-4" />
           {PLAY_OPERATION_LABELS.restart}
-        </Button>
+        </PlayToolButton>
       </div>
     </div>
   );

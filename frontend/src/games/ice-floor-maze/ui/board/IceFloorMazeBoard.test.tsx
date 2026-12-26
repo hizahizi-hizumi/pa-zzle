@@ -335,6 +335,83 @@ describe("IceFloorMazeBoard", () => {
     });
   });
 
+  describe("薄い氷のある盤面で、薄い氷を割って滑った直後の場合", () => {
+    const thinIceBoard = parseIceFloorMazeBoard([".c.", "..c"]);
+
+    beforeEach(() => {
+      render(
+        <IceFloorMazeBoard
+          board={thinIceBoard}
+          cells={listInitialCells(thinIceBoard).with(1, "water")}
+          blocks={[]}
+          goal={3}
+          position={2}
+          lastSlide={{
+            ...lastSlide,
+            from: 0,
+            to: 2,
+            path: [1, 2],
+            crackedIce: [1],
+          }}
+          blockedInput={null}
+          clearing={false}
+          onSlideAnimationActivityChange={vi.fn()}
+          onClearAnimationComplete={vi.fn()}
+        />,
+      );
+    });
+
+    test.each([
+      ["水", '[data-water-cell="1"]'],
+      ["薄い氷", '[data-thin-ice-cell="5"]'],
+    ])("直前の滑りの跡の上に%sを重ねること", (_, selector) => {
+      const boardImage = screen.getByRole("img", { name: "盤面" });
+      const cell = boardImage.querySelector(selector);
+      const trail = boardImage.querySelector("[data-trail]");
+
+      expect(cell).not.toBeNull();
+      expect(trail).not.toBeNull();
+      expect(
+        trail!.compareDocumentPosition(cell!) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+    });
+  });
+
+  describe("滑る氷の塊がゴールに載った盤面の場合", () => {
+    const blockBoard = parseIceFloorMazeBoard(["...", "..."]);
+
+    beforeEach(() => {
+      render(
+        <IceFloorMazeBoard
+          board={blockBoard}
+          cells={listInitialCells(blockBoard)}
+          blocks={[5]}
+          goal={5}
+          position={0}
+          lastSlide={null}
+          blockedInput={null}
+          clearing={false}
+          onSlideAnimationActivityChange={vi.fn()}
+          onClearAnimationComplete={vi.fn()}
+        />,
+      );
+    });
+
+    test("塊の上に、下のゴールの印を透かして重ねること", () => {
+      const boardImage = screen.getByRole("img", { name: "盤面" });
+      const block = boardImage.querySelector('[data-sliding-block-cell="5"]');
+      const coveredGoal = boardImage.querySelector("[data-covered-goal]");
+
+      expect(block).not.toBeNull();
+      expect(coveredGoal?.querySelector("[data-goal]")).not.toBeNull();
+      expect(
+        block!.compareDocumentPosition(coveredGoal!) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+    });
+  });
+
   describe("盤面の外がある盤面の場合", () => {
     const outsideBoard = parseIceFloorMazeBoard(["x..", ".x.", "..."]);
 

@@ -1,9 +1,11 @@
 import { useId } from "react";
 
 import type { IceFloorMazeBoard } from "@/games/ice-floor-maze/puzzle/board";
-import { ICE_FLOOR_MAZE_WALL_THICKNESS } from "@/games/ice-floor-maze/ui/board/board-geometry";
 import {
-  createIceFloorMazeBoundaryPath,
+  ICE_FLOOR_MAZE_SHEEN_RUN_PER_RISE,
+  ICE_FLOOR_MAZE_WALL_THICKNESS,
+} from "@/games/ice-floor-maze/ui/board/board-geometry";
+import {
   createIceFloorMazeDrawnCellPath,
   createIceFloorMazeEnclosedOutsidePath,
   createIceFloorMazeJointPath,
@@ -15,8 +17,6 @@ type IceFloorMazeGroundProps = {
   board: IceFloorMazeBoard;
 };
 
-const WALL_BEVEL = 0.04;
-const WALL_CAST_SHADOW_WIDTH = 0.16;
 /** 目地は、氷の継ぎ目のごく薄い線にする。氷は1枚の面に見え、何マス滑るかは線で数えられる。 */
 const JOINT_WIDTH = 0.02;
 
@@ -29,9 +29,9 @@ const ICE_DEPTH = {
   shallowOpacity: 0.17,
 } as const;
 const iceSheenBands = [
-  { at: 0.3, band: 0.07, opacity: 0.16 },
-  { at: 0.37, band: 0.012, opacity: 0.13 },
-  { at: 0.72, band: 0.1, opacity: 0.12 },
+  { at: 0.3, band: 0.07, opacity: 0.2 },
+  { at: 0.375, band: 0.012, opacity: 0.17 },
+  { at: 0.74, band: 0.1, opacity: 0.15 },
 ] as const;
 
 export function IceFloorMazeGround({ board }: IceFloorMazeGroundProps) {
@@ -46,11 +46,7 @@ export function IceFloorMazeGround({ board }: IceFloorMazeGroundProps) {
   const enclosed = listIceFloorMazeEnclosedOutsideCells(board);
   const icePath =
     drawnCellPath + createIceFloorMazeEnclosedOutsidePath(board, enclosed);
-  const wallStroke = {
-    d: drawnCellPath,
-    strokeWidth: ICE_FLOOR_MAZE_WALL_THICKNESS * 2,
-    strokeLinejoin: "round",
-  } as const;
+  const sheenRun = (height + 2) * ICE_FLOOR_MAZE_SHEEN_RUN_PER_RISE;
 
   return (
     <>
@@ -83,36 +79,22 @@ export function IceFloorMazeGround({ board }: IceFloorMazeGroundProps) {
         </clipPath>
       </defs>
       <path
-        {...wallStroke}
-        transform={`translate(${WALL_BEVEL} ${WALL_BEVEL})`}
-        fill={palette.wallShade}
-        stroke={palette.wallShade}
-      />
-      <path
-        {...wallStroke}
-        transform={`translate(${-WALL_BEVEL} ${-WALL_BEVEL})`}
-        fill={palette.wallLit}
-        stroke={palette.wallLit}
-      />
-      <path
         data-wall=""
-        {...wallStroke}
+        d={drawnCellPath}
         fill={palette.wall}
         stroke={palette.wall}
+        strokeWidth={ICE_FLOOR_MAZE_WALL_THICKNESS * 2}
+        strokeLinejoin="round"
       />
       <path d={icePath} fill={palette.ice} />
       <g clipPath={`url(#${iceClipId})`}>
         <rect width={width} height={height} fill={`url(#${iceDepthId})`} />
         {iceSheenBands.map(({ at, band, opacity }) => (
-          <line
+          <path
             key={at}
-            x1={span * at}
-            y1={-1}
-            x2={span * at - height - 2}
-            y2={height + 1}
-            stroke={palette.iceSheen}
-            strokeOpacity={opacity}
-            strokeWidth={span * band}
+            d={`M${width - span * (at + band / 2)} -1h${span * band}l${sheenRun} ${height + 2}h${-span * band}Z`}
+            fill={palette.iceSheen}
+            fillOpacity={opacity}
           />
         ))}
         <path
@@ -120,15 +102,6 @@ export function IceFloorMazeGround({ board }: IceFloorMazeGroundProps) {
           fill="none"
           stroke={palette.iceJoint}
           strokeWidth={JOINT_WIDTH}
-        />
-        {/* 外壁の影を右下にずらして氷の範囲で切ることで、上と左の外壁の影だけを氷に落とす。 */}
-        <path
-          d={createIceFloorMazeBoundaryPath(board, enclosed)}
-          fill="none"
-          stroke={palette.wallCastShadow}
-          strokeWidth={WALL_CAST_SHADOW_WIDTH}
-          strokeLinecap="square"
-          transform={`translate(${WALL_CAST_SHADOW_WIDTH / 2} ${WALL_CAST_SHADOW_WIDTH / 2})`}
         />
       </g>
     </>

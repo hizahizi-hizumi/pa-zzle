@@ -5,7 +5,10 @@ import {
 import type { IceFloorMazeDirection } from "@/games/ice-floor-maze/puzzle/rules";
 
 /** 盤面の SVG 座標は左上のマスの左上を原点とし、1マスを1単位とする。 */
-export const ICE_FLOOR_MAZE_WALL_THICKNESS = 0.18;
+export const ICE_FLOOR_MAZE_WALL_THICKNESS = 0.13;
+
+/** 画面の地の斜めの塗り分けと同じ傾き。 */
+export const ICE_FLOOR_MAZE_SHEEN_RUN_PER_RISE = 1 / 3;
 
 export type IceFloorMazePoint = { x: number; y: number };
 

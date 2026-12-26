@@ -113,32 +113,6 @@ export function createIceFloorMazeJointPath(board: IceFloorMazeBoard): string {
     .join("");
 }
 
-export function createIceFloorMazeBoundaryPath(
-  board: IceFloorMazeBoard,
-  enclosed: ReadonlySet<number>,
-): string {
-  function isInside(x: number, y: number): boolean {
-    return (
-      isIceFloorMazeDrawnCell(board, x, y) ||
-      (x >= 0 && x < board.width && enclosed.has(y * board.width + x))
-    );
-  }
-  return board.cells
-    .flatMap((cell, cellIndex) => {
-      if (cell === "outside") {
-        return [];
-      }
-      const { x, y } = getIceFloorMazeCellPosition(board, cellIndex);
-      return [
-        isInside(x, y - 1) ? "" : `M${x} ${y}h1`,
-        isInside(x + 1, y) ? "" : `M${x + 1} ${y}v1`,
-        isInside(x, y + 1) ? "" : `M${x} ${y + 1}h1`,
-        isInside(x - 1, y) ? "" : `M${x} ${y}v1`,
-      ];
-    })
-    .join("");
-}
-
 /** 各マスを内側へ寄せた矩形にし、上下左右の隣接間と2×2の中央の隙間を埋めて連結形状を作る。 */
 export function createIceFloorMazeMassPath(
   board: Pick<IceFloorMazeBoard, "width" | "height">,

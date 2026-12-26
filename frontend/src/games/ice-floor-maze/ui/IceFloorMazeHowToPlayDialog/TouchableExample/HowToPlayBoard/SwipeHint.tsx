@@ -12,8 +12,17 @@ import type { IceFloorMazeDirection } from "@/games/ice-floor-maze/puzzle/rules"
 import {
   getIceFloorMazeBoardViewBox,
   getIceFloorMazeCellCenter,
+  type IceFloorMazePoint,
   iceFloorMazeDirectionVectors,
 } from "@/games/ice-floor-maze/ui/board/board-geometry";
+
+/** 動けない手の矢印を、駒の枠の外で、指と反対の側に置くずれ。 */
+const blockedArrowShifts = {
+  up: { x: -0.66, y: 0 },
+  right: { x: 0, y: -0.66 },
+  down: { x: -0.66, y: 0 },
+  left: { x: 0, y: -0.66 },
+} as const satisfies Record<IceFloorMazeDirection, IceFloorMazePoint>;
 
 type SwipeHintProps = {
   board: IceFloorMazeBoard;
@@ -27,7 +36,8 @@ const ARROW_COLOR = "rgba(0, 0, 0, 0.7)";
 
 const ARROW_START = 0.5;
 const ARROW_END = 0.95;
-const BLOCKED_ARROW_END = 0.46;
+const BLOCKED_ARROW_START = -0.25;
+const BLOCKED_ARROW_END = 0.25;
 const ARROW_STROKE = 0.07;
 const ARROW_HEAD = 0.16;
 
@@ -62,15 +72,17 @@ export function SwipeHint({
   const viewBox = getIceFloorMazeBoardViewBox(board);
   const center = getIceFloorMazeCellCenter(board, position);
   const vector = iceFloorMazeDirectionVectors[direction];
-  const start = {
-    x: center.x + vector.x * ARROW_START,
-    y: center.y + vector.y * ARROW_START,
-  };
-  // 隣の止め役を指して「押せ」と誤読されないよう、動けない手は駒の枠内に矢じりを置く。
+  // 駒と止め役の間は矢印が入らないほど狭く、止め役に重ねると「押せ」と誤読されるので、動けない手の矢印は駒の横に並べる。
+  const shift = blocked ? blockedArrowShifts[direction] : { x: 0, y: 0 };
+  const startRatio = blocked ? BLOCKED_ARROW_START : ARROW_START;
   const endRatio = blocked ? BLOCKED_ARROW_END : ARROW_END;
+  const start = {
+    x: center.x + shift.x + vector.x * startRatio,
+    y: center.y + shift.y + vector.y * startRatio,
+  };
   const end = {
-    x: center.x + vector.x * endRatio,
-    y: center.y + vector.y * endRatio,
+    x: center.x + shift.x + vector.x * endRatio,
+    y: center.y + shift.y + vector.y * endRatio,
   };
   const across = { x: -vector.y, y: vector.x };
   const headBase = {
@@ -87,7 +99,9 @@ export function SwipeHint({
       x: headBase.x - across.x * ARROW_HEAD * 0.7,
       y: headBase.y - across.y * ARROW_HEAD * 0.7,
     },
-  ];
+  ]
+    .map(({ x, y }) => `${x},${y}`)
+    .join(" ");
   return (
     <div
       aria-hidden="true"
@@ -109,21 +123,19 @@ export function SwipeHint({
         viewBox={`${viewBox.minX} ${viewBox.minY} ${viewBox.width} ${viewBox.height}`}
         className="absolute inset-0 size-full overflow-visible"
       >
-        {blocked ? null : (
-          <line
-            data-hint-arrow=""
-            x1={start.x}
-            y1={start.y}
-            x2={headBase.x}
-            y2={headBase.y}
-            stroke={ARROW_COLOR}
-            strokeWidth={ARROW_STROKE}
-            strokeLinecap="round"
-          />
-        )}
+        <line
+          data-hint-arrow=""
+          x1={start.x}
+          y1={start.y}
+          x2={headBase.x}
+          y2={headBase.y}
+          stroke={ARROW_COLOR}
+          strokeWidth={ARROW_STROKE}
+          strokeLinecap="round"
+        />
         <polygon
           data-hint-arrowhead=""
-          points={head.map(({ x, y }) => `${x},${y}`).join(" ")}
+          points={head}
           fill={ARROW_COLOR}
           stroke={ARROW_COLOR}
           strokeWidth={ARROW_STROKE * 0.5}

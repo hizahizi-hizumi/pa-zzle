@@ -162,7 +162,7 @@ export function IceFloorMazePlay({
             onClearAnimationComplete={onClearAnimationComplete}
           />
         </main>
-        <footer className="grid h-28 shrink-0 items-end px-4 pb-2">
+        <footer className="h-[97px] shrink-0 px-4">
           {showTrappedNotice ? (
             <IceFloorMazeTrappedNotice
               canUndo={canUndo}
@@ -170,7 +170,7 @@ export function IceFloorMazePlay({
               onRestart={onRestart}
             />
           ) : (
-            <div className="flex h-14 items-center justify-center">
+            <div className="flex h-23 items-center justify-center">
               <UndoButton disabled={!canUndo} onUndo={onUndo} />
             </div>
           )}

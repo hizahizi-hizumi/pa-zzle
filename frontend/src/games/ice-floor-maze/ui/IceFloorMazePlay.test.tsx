@@ -282,8 +282,17 @@ describe("IceFloorMazePlay", () => {
   });
 
   describe("もうゴールに止まれないことを知らせる場合", () => {
+    const touchPointer = {
+      pointerId: 1,
+      pointerType: "touch",
+      isPrimary: true,
+      button: 0,
+    } as const;
+    let rerenderPlay: (options: RenderOptions) => void;
+
     beforeEach(() => {
-      renderPlay({ isTrapped: true });
+      const { rerender } = renderPlay({ isTrapped: true });
+      rerenderPlay = (options) => rerender(createPlay(options));
     });
 
     test("もうゴールに止まれないことを知らせ、待ったと盤面を戻すへ導くこと", () => {
@@ -297,6 +306,46 @@ describe("IceFloorMazePlay", () => {
       expect(within(notice).getByText("もうゴールに止まれない")).toBeTruthy();
       expect(callbacks.onUndo).toHaveBeenCalledOnce();
       expect(callbacks.onRestart).toHaveBeenCalledOnce();
+    });
+
+    describe("知らせの待ったに指を置いた場合", () => {
+      let noticeUndoButton: HTMLElement;
+
+      beforeEach(() => {
+        noticeUndoButton = screen.getByRole("button", { name: "待った" });
+        vi.spyOn(noticeUndoButton, "getBoundingClientRect").mockReturnValue(
+          new DOMRect(80, 580, 110, 44),
+        );
+        fireEvent.pointerDown(noticeUndoButton, {
+          ...touchPointer,
+          clientX: 90,
+          clientY: 600,
+        });
+      });
+
+      test("ボタンの上を横へなぞって離しても、待ったを通知しないこと", () => {
+        fireEvent.pointerUp(noticeUndoButton, {
+          ...touchPointer,
+          clientX: 125,
+          clientY: 600,
+        });
+
+        expect(callbacks.onUndo).not.toHaveBeenCalled();
+      });
+
+      test("その場で離すと、待ったを1回だけ通知し、知らせが消えた後に届く click を、入れ替わりに現れた待ったで受けないこと", () => {
+        fireEvent.pointerUp(noticeUndoButton, {
+          ...touchPointer,
+          clientX: 92,
+          clientY: 600,
+        });
+        rerenderPlay({ isTrapped: false });
+        fireEvent.click(screen.getByRole("button", { name: "待った" }), {
+          detail: 1,
+        });
+
+        expect(callbacks.onUndo).toHaveBeenCalledOnce();
+      });
     });
   });
 

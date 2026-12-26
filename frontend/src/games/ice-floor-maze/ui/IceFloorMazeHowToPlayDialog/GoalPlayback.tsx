@@ -75,8 +75,10 @@ const slideStartsMs = listSlideStartsMs();
 
 const finalStep = playback.slides.length;
 
-const goalSizeStyle = {
-  "--ice-floor-maze-figure-cell": `min(calc(min(100cqw, var(--how-to-play-goal-board-max, 100cqw), 100cqh - ${HOW_TO_PLAY_GOAL_REPLAY_ROW_HEIGHT_PX}px - var(--how-to-play-goal-below, 0px)) / ${getIceFloorMazeBoardViewBox(board).width}), var(--ice-floor-maze-goal-cell-max, 100cqw))`,
+const GOAL_SURFACE_PADDING_PX = 8;
+
+const goalStyle = {
+  "--ice-floor-maze-figure-cell": `min(calc((min(100cqw, var(--how-to-play-goal-board-max, 100cqw), 100cqh - ${HOW_TO_PLAY_GOAL_REPLAY_ROW_HEIGHT_PX}px - var(--how-to-play-goal-below, 0px)) - ${GOAL_SURFACE_PADDING_PX * 2}px) / ${getIceFloorMazeBoardViewBox(board).width}), var(--ice-floor-maze-goal-cell-max, 100cqw))`,
 } as CSSProperties;
 
 function createLastSlide(step: number, id: number): IceFloorMazeLastSlide {
@@ -151,27 +153,32 @@ export function GoalPlayback() {
 
   const { cells, blocks, position } = playback.states[step]!;
   return (
-    <div className={iceFloorMazeGoalCellMaxClassName} style={goalSizeStyle}>
+    <div className={iceFloorMazeGoalCellMaxClassName} style={goalStyle}>
       <HowToPlayGoalFrame
         board={
           <div
             role="img"
             aria-label="ゴールの盤面"
-            className="flex flex-col"
-            style={getIceFloorMazeFigureSizeStyle(board)}
+            className="rounded-lg bg-play-ground"
+            style={{ padding: GOAL_SURFACE_PADDING_PX }}
           >
-            <IceFloorMazeBoard
-              board={board}
-              cells={cells}
-              blocks={blocks}
-              goal={goal}
-              position={position}
-              lastSlide={lastSlide}
-              blockedInput={null}
-              clearing={step === finalStep && !settled}
-              onSlideAnimationActivityChange={ignoreSlideAnimationActivity}
-              onClearAnimationComplete={finishCelebration}
-            />
+            <div
+              className="flex flex-col"
+              style={getIceFloorMazeFigureSizeStyle(board)}
+            >
+              <IceFloorMazeBoard
+                board={board}
+                cells={cells}
+                blocks={blocks}
+                goal={goal}
+                position={position}
+                lastSlide={lastSlide}
+                blockedInput={null}
+                clearing={step === finalStep && !settled}
+                onSlideAnimationActivityChange={ignoreSlideAnimationActivity}
+                onClearAnimationComplete={finishCelebration}
+              />
+            </div>
           </div>
         }
         skippable={!settled}
