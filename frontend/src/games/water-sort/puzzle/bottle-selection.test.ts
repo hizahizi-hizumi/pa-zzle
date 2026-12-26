@@ -63,7 +63,7 @@ describe("listWaterSortSourceRejections", () => {
   const cases: [string, WaterSortState, number, string[]][] = [
     ["注げる先があるボトル", [[0, 1], [1]], 0, []],
     ["空のボトル", [[0, 1], []], 1, ["empty"]],
-    ["1色で満杯のボトル", [[0, 0, 0, 0], []], 0, ["complete"]],
+    ["1種類で満杯のボトル", [[0, 0, 0, 0], []], 0, ["complete"]],
     ["注げる先が無いボトル", [[0, 1], [0]], 0, ["no-destination"]],
   ];
 
@@ -79,11 +79,11 @@ describe("listWaterSortSourceRejections", () => {
 
 describe("listWaterSortPourRejections", () => {
   const cases: [string, WaterSortState, string[]][] = [
-    ["上が同じ色で空きのある注ぎ先", [[0, 1], [1]], []],
+    ["上が同じ印で空きのある注ぎ先", [[0, 1], [1]], []],
     ["空の注ぎ先", [[0, 1], []], []],
     ["上の色が違う注ぎ先", [[0, 1], [0]], ["different-color"]],
     [
-      "満杯で上が同じ色の注ぎ先",
+      "満杯で上が同じ印の注ぎ先",
       [
         [0, 1],
         [1, 1, 1, 1],

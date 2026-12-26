@@ -1,4 +1,5 @@
 import { getRowsLayout } from "@/games/water-sort/ui/board/rows-layout";
+import { TUBE_HEIGHT } from "@/games/water-sort/ui/board/test-tube/test-tube-geometry";
 
 function getBoardWidth({
   columnCount,
@@ -20,7 +21,9 @@ describe("getRowsLayout", () => {
       (bottleCount, columnCount, tubeWidth) => {
         const layout = getRowsLayout(bottleCount, boardSize);
 
-        expect(layout).toMatchObject({ columnCount, rowCount: 2 });
+        expect(layout.columnCount).toBe(columnCount);
+        expect(layout.rowsHeight).toBeGreaterThan(TUBE_HEIGHT * 2);
+        expect(layout.rowsHeight).toBeLessThan(TUBE_HEIGHT * 3);
         expect(layout.tubeWidth).toBeCloseTo(tubeWidth, 0);
         expect(getBoardWidth(layout)).toBeLessThanOrEqual(345);
       },

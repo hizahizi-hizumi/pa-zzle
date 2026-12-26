@@ -3,8 +3,16 @@ import type { CSSProperties, Ref } from "react";
 import { HowToPlayPressHint } from "@/components/HowToPlayPressHint";
 import { getPlaySceneAttributes } from "@/components/play-scene";
 import type { WaterSortOperation } from "@/games/water-sort/play/use-water-sort-play";
-import type { WaterSortState } from "@/games/water-sort/puzzle/state";
-import { STANDARD_TUBE_ASPECT_RATIO } from "@/games/water-sort/ui/board/test-tube/test-tube-geometry";
+import {
+  isCompleteWaterSortBottle,
+  type WaterSortBottle,
+  type WaterSortState,
+} from "@/games/water-sort/puzzle/state";
+import {
+  STANDARD_TUBE_ASPECT_RATIO,
+  STOPPER_HEAD_TOP,
+  TUBE_HEIGHT,
+} from "@/games/water-sort/ui/board/test-tube/test-tube-geometry";
 import {
   WATER_SORT_HOW_TO_PLAY_GAP_PROPERTY,
   WaterSortBoard,
@@ -14,7 +22,6 @@ import {
   getBottleRowGap,
   getBottleRowWidth,
 } from "@/games/water-sort/ui/WaterSortHowToPlayDialog/bottle-size";
-import { FigureGround } from "@/games/water-sort/ui/WaterSortHowToPlayDialog/FigureGround";
 import { waterSortGroundDesign } from "@/games/water-sort/ui/water-sort-ground-design";
 import { cn } from "@/lib/utils";
 
@@ -35,6 +42,14 @@ type HowToPlayBoardProps = {
 export const HOW_TO_PLAY_POUR_ROOM_RATIO = 1.7;
 
 function ignoreBottleSelection() {}
+
+/** 試験管の幅を 1 とした、点線で囲む高さ。点線が栓の頭に重ならないよう、口から上に出た頭も含める。 */
+function getHintHeightRatio(bottle: WaterSortBottle): number {
+  const hintedHeight = isCompleteWaterSortBottle(bottle)
+    ? TUBE_HEIGHT - STOPPER_HEAD_TOP
+    : TUBE_HEIGHT;
+  return hintedHeight / TUBE_HEIGHT / STANDARD_TUBE_ASPECT_RATIO;
+}
 
 export function HowToPlayBoard({
   bottles,
@@ -71,7 +86,6 @@ export function HowToPlayBoard({
         } as CSSProperties
       }
     >
-      <FigureGround />
       <WaterSortBoard
         state={bottles}
         sourceBottleIndex={sourceBottleIndex}
@@ -95,7 +109,7 @@ export function HowToPlayBoard({
             className="relative"
             style={{
               gridColumn: hintedBottleIndex + 1,
-              aspectRatio: STANDARD_TUBE_ASPECT_RATIO,
+              height: `calc(var(--water-sort-figure-bottle) * ${getHintHeightRatio(bottles[hintedBottleIndex] ?? [])})`,
             }}
           >
             <HowToPlayPressHint

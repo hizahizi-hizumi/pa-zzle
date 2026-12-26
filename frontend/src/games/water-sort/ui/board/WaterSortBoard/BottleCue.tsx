@@ -3,7 +3,7 @@ import type { CSSProperties } from "react";
 import { TutorialCue } from "@/components/TutorialCue";
 import type { WaterSortBottleCue } from "@/games/water-sort/ui/board/bottle-cue";
 import {
-  getRimBottomRadius,
+  getTubeBoxBottomRadius,
   STOPPER_HEAD_TOP,
   type TubeGeometry,
 } from "@/games/water-sort/ui/board/test-tube/test-tube-geometry";
@@ -12,7 +12,7 @@ const OUTLINE_GAP_PX = 3;
 
 /** ガラスと重ならないよう、外側から囲む。 */
 function getTubeOutlineStyle(geometry: TubeGeometry): CSSProperties {
-  const bottomRadius = getRimBottomRadius(geometry);
+  const bottomRadius = getTubeBoxBottomRadius(geometry);
   return {
     inset: -OUTLINE_GAP_PX,
     borderRadius: `5px 5px 50% 50% / 5px 5px ${bottomRadius} ${bottomRadius}`,

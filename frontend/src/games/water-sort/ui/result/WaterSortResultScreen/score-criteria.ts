@@ -37,7 +37,7 @@ export function getWaterSortScoreCriteria(
           },
           {
             count: result.colorCount,
-            unit: "色",
+            unit: "種類",
             durationMsPerUnit: WATER_SORT_SPEED_PER_COLOR_MS,
           },
           {
