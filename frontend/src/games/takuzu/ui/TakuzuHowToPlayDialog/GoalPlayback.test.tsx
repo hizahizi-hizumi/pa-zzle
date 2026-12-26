@@ -32,7 +32,7 @@ const tileCount = goal.board.cells.filter((cell) => cell !== null).length;
 function countDrawnTiles(): number {
   return screen
     .getByRole("img", { name: "ゴールの盤面" })
-    .querySelectorAll("svg > g").length;
+    .querySelectorAll("[data-takuzu-digit]").length;
 }
 
 function getReplayButton(): HTMLButtonElement {

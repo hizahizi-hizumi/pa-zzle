@@ -1,6 +1,7 @@
 import { useCallback } from "react";
 
 import { useCellSecondaryClick } from "@/components/cell-secondary-click";
+import { playPartStyles } from "@/components/play-part-styles";
 import { TutorialCue } from "@/components/TutorialCue";
 import { TutorialSpotlight } from "@/components/TutorialSpotlight";
 import { getTakuzuCellPosition } from "@/games/takuzu/puzzle/board";
@@ -8,11 +9,22 @@ import type { TakuzuCycleDirection } from "@/games/takuzu/puzzle/transitions";
 import type { TakuzuCellView } from "@/games/takuzu/session/session";
 import { takuzuCellSurfaceClassName } from "@/games/takuzu/ui/board/board-surface-style";
 import { getTakuzuCellAccessibleName } from "@/games/takuzu/ui/board/cell-accessible-name";
-import { takuzuCellButtonClassName } from "@/games/takuzu/ui/board/cell-button-style";
+import {
+  takuzuCellButtonClassName,
+  takuzuFocusFrameClassName,
+} from "@/games/takuzu/ui/board/cell-button-style";
 import type { TakuzuCellCue } from "@/games/takuzu/ui/board/cell-cue";
 import { TakuzuCellFace } from "@/games/takuzu/ui/board/TakuzuCellFace";
-import { runViolationCellClassName } from "@/games/takuzu/ui/board/violation-mark-style";
-import { violationMarkTimingClassName } from "@/games/takuzu/ui/board/violation-mark-timing";
+import { getTerminalBoardPaddingInCell } from "@/games/takuzu/ui/board/terminal-geometry";
+import {
+  runViolationCellClassName,
+  runViolationDigitClassName,
+  violatedCellPressClassName,
+} from "@/games/takuzu/ui/board/violation-mark-style";
+import {
+  violationDigitTimingClassName,
+  violationMarkTimingClassName,
+} from "@/games/takuzu/ui/board/violation-mark-timing";
 import { cn } from "@/lib/utils";
 
 type TakuzuCellProps = {
@@ -32,8 +44,9 @@ type TakuzuCellProps = {
   onFocus: (cellIndex: number) => void;
 };
 
-/** 印と応えの線は、隣り合うマスの線と重ならないよう、マスの縁から少し内側に、角の立ったマスの形で引く。 */
-const cueOutlinePlacementClassName = "pointer-events-none absolute inset-1";
+/** 印と応えの線は、隣り合うマスの線と重ならないよう、マスの縁から少し内側に引く。下の辺は、マスの下線に付かないよう縁へ寄せる。 */
+const cueOutlinePlacementClassName =
+  "pointer-events-none absolute inset-x-1 top-1 bottom-0.5";
 
 export function TakuzuCell({
   size,
@@ -50,6 +63,7 @@ export function TakuzuCell({
 }: TakuzuCellProps) {
   const { handlePointerDown, handleContextMenu } = useCellSecondaryClick();
   const { row, column } = getTakuzuCellPosition(size, cellIndex);
+  const padding = getTerminalBoardPaddingInCell(size);
   const buttonRef = useCallback(
     (element: HTMLButtonElement | null) => onElementChange(cellIndex, element),
     [cellIndex, onElementChange],
@@ -83,7 +97,19 @@ export function TakuzuCell({
         takuzuCellButtonClassName,
         takuzuCellSurfaceClassName,
       )}
+      style={{ gridRow: row + 2, gridColumn: column + 2 }}
     >
+      {/* 画面の縁の余白を押しても、いちばん近いマスに届くよう、端のマスの押せる範囲を余白まで広げる。 */}
+      <span
+        aria-hidden="true"
+        className="absolute"
+        style={{
+          top: row === 0 ? `-${padding.block}` : 0,
+          bottom: row === size - 1 ? `-${padding.block}` : 0,
+          left: column === 0 ? `-${padding.inline}` : 0,
+          right: column === size - 1 ? `-${padding.inline}` : 0,
+        }}
+      />
       <span
         aria-hidden="true"
         className={cn(
@@ -91,8 +117,17 @@ export function TakuzuCell({
           violationMarkTimingClassName,
           runViolationCellClassName,
         )}
+        data-violation-face=""
+      >
+        <span className={violatedCellPressClassName} />
+      </span>
+      <span
+        aria-hidden="true"
+        data-focus-frame=""
+        className={takuzuFocusFrameClassName}
       />
-      <TutorialSpotlight active={spotlit} className="inset-0" />
+      {/* 隣り合うマスを抜いたとき、小数の位置で丸めた継ぎ目に覆いの線が残らないよう、1px ずつ重ねて抜く。 */}
+      <TutorialSpotlight active={spotlit} className="-inset-px" />
       {cue?.kind === "fitted" && (
         <span
           aria-hidden="true"
@@ -131,7 +166,16 @@ export function TakuzuCell({
       <span
         data-takuzu-tile={view.given ? "given" : "placed"}
         data-clear-wave-step={row}
-        className="relative size-[80%] will-change-transform"
+        className={cn(
+          "relative size-full will-change-transform",
+          view.given
+            ? playPartStyles.given
+            : [
+                playPartStyles.own,
+                runViolationDigitClassName,
+                violationDigitTimingClassName,
+              ],
+        )}
       >
         <TakuzuCellFace
           key={view.cell}

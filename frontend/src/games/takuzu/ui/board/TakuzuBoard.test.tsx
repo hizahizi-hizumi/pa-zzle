@@ -95,6 +95,15 @@ describe("TakuzuBoard", () => {
       expect(result).toEqual([0, -1, -1, -1]);
     });
 
+    test("違反の列の印を、マスの外の上と下に1つずつ置くこと", () => {
+      const markedRows = Array.from(
+        board.querySelectorAll<HTMLElement>("span[data-violated]"),
+        (mark) => mark.style.gridRow,
+      );
+
+      expect(markedRows).toEqual(["1 / span 1", "4 / span 1"]);
+    });
+
     test("印も指も描かず、覆う範囲も覆いから抜くマスも示さないこと", () => {
       const marked = getCellPositions(board, '[data-tutorial-cue="mark"]');
       const pointed = getCellPositions(board, '[data-tutorial-cue="pointer"]');
@@ -221,6 +230,39 @@ describe("TakuzuBoard", () => {
 
         expect(onPlaceCell).not.toHaveBeenCalled();
       });
+    });
+  });
+
+  describe("違反のマスがある場合", () => {
+    let violatedCell: HTMLElement;
+
+    beforeEach(() => {
+      render(
+        <TakuzuBoard
+          size={2}
+          cells={cells}
+          lineViolations={[]}
+          operation={null}
+          interactionDisabled={false}
+          onCycleCell={onCycleCell}
+          onPlaceCell={onPlaceCell}
+        />,
+      );
+      board = screen.getByRole("group", { name: "バイナリパズル盤面" });
+      violatedCell = within(board).getByRole("button", {
+        name: "2行1列 1 3連続",
+      });
+    });
+
+    test("選んでいる枠を、違反の面より手前に描くこと", () => {
+      const overlays = Array.from(
+        violatedCell.querySelectorAll(
+          "[data-violation-face],[data-focus-frame]",
+        ),
+        (element) => element.hasAttribute("data-focus-frame"),
+      );
+
+      expect(overlays).toEqual([false, true]);
     });
   });
 

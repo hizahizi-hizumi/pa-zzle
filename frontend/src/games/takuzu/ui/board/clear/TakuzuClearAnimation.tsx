@@ -17,13 +17,19 @@ export const CLEAR_WAVE_PEAK_MS =
   CLEAR_WAVE_DURATION_MS * CLEAR_WAVE_PEAK_OFFSET;
 const CLEAR_HOLD_MS = 240;
 
+const litCell = {
+  color: "var(--play-touch)",
+  backgroundColor: "var(--play-own-color)",
+  // マスの継ぎ目に、画面の地の細い線が見えないようにする。
+  boxShadow: "0 0 0 0.5px var(--play-own-color)",
+} as const satisfies Keyframe;
+
+/** 明るい画面では数字を明るくしても光って見えないので、行の面を緑に、最初からある数字も含めて数字を白く光らせる。 */
 const clearWaveKeyframes: Keyframe[] = [
-  { filter: "brightness(1) drop-shadow(0 0 0 rgb(0 134 63 / 0))" },
-  {
-    filter: "brightness(1.25) drop-shadow(0 0 6px rgb(0 134 63 / 0.7))",
-    offset: CLEAR_WAVE_PEAK_OFFSET,
-  },
-  { filter: "brightness(1) drop-shadow(0 0 0 rgb(0 134 63 / 0))" },
+  {},
+  { ...litCell, offset: CLEAR_WAVE_PEAK_OFFSET - 0.15 },
+  { ...litCell, offset: CLEAR_WAVE_PEAK_OFFSET + 0.15 },
+  {},
 ];
 
 function getWaveStep(element: HTMLElement): number {

@@ -86,8 +86,7 @@ function listPlayedSounds(): (string | undefined)[] {
 function readAppearingCells(): string[] {
   const appearingDigits = animate.mock.contexts.filter(
     (element): element is Element =>
-      element instanceof Element &&
-      element.matches("[data-takuzu-tile] svg > g"),
+      element instanceof Element && element.matches("[data-takuzu-digit]"),
   );
   return readCellNames().filter((name) => {
     const cell = screen.getByRole("button", { name });

@@ -1,13 +1,3 @@
-import { terminalSceneColorClassName } from "@/games/takuzu/ui/terminal-scene-colors";
-import { cn } from "@/lib/utils";
-
 export function TakuzuGround() {
-  return (
-    <div
-      className={cn(
-        "size-full bg-(--terminal-case)",
-        terminalSceneColorClassName,
-      )}
-    />
-  );
+  return <div className="size-full bg-play-ground" />;
 }

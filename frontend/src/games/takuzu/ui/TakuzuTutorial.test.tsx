@@ -149,11 +149,12 @@ afterEach(() => {
   vi.mocked(playSound).mockClear();
   vi.mocked(playLayeredSound).mockClear();
   delete (HTMLElement.prototype as { animate?: Element["animate"] }).animate;
+  delete (Element.prototype as { animate?: Element["animate"] }).animate;
   vi.unstubAllGlobals();
   vi.useRealTimers();
 });
 
-function installAnimate() {
+function installAnimate(prototype: Element = HTMLElement.prototype) {
   const animate = vi.fn(
     () =>
       ({
@@ -161,7 +162,7 @@ function installAnimate() {
         finished: Promise.resolve(),
       }) as unknown as Animation,
   );
-  Object.defineProperty(HTMLElement.prototype, "animate", {
+  Object.defineProperty(prototype, "animate", {
     configurable: true,
     value: animate,
   });
@@ -987,7 +988,7 @@ describe("TakuzuTutorial", () => {
 
   describe("始めの盤面へ替える動きを見せる場合", () => {
     beforeEach(() => {
-      installAnimate();
+      installAnimate(Element.prototype);
       renderTutorial();
     });
 
