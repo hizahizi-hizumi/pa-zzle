@@ -1,6 +1,7 @@
 import {
   findNearestCell,
   findPressedEdge,
+  getBoardToPearlWidthRatio,
   getEdgeCenter,
   toBoardPoint,
 } from "@/games/pearl-loop/ui/board/board-geometry";
@@ -26,15 +27,20 @@ describe("getEdgeCenter", () => {
 });
 
 describe("toBoardPoint", () => {
+  const frame = { left: 10, top: 20, width: 160, height: 120 };
+
   test("盤の外まで広げた押せる範囲の座標から、盤面の座標を求めること", () => {
-    const point = toBoardPoint(
-      grid,
-      { left: 10, top: 20, width: 160, height: 120 },
-      110,
-      60,
-    );
+    const point = toBoardPoint(grid, frame, 110, 60);
 
     expect(point).toEqual({ x: 2, y: 0.5 });
+  });
+});
+
+describe("getBoardToPearlWidthRatio", () => {
+  test("左右の端の真珠の縁から縁までの長さに対する、盤面の絵の幅の比を返すこと", () => {
+    const ratio = getBoardToPearlWidthRatio(grid);
+
+    expect(ratio).toBeCloseTo(3.12 / 2.65);
   });
 });
 

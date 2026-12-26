@@ -125,7 +125,7 @@ describe("GoalPlayback", () => {
     });
   });
 
-  test("動きを減らす設定では、始まりの盤面から輪になった盤面へ1度だけ替え、マス目を残すこと", () => {
+  test("動きを減らす設定では、始まりの盤面から輪になった盤面へ1度だけ替え、マスの点を残すこと", () => {
     vi.mocked(prefersReducedMotion).mockReturnValue(true);
     render(<GoalPlayback />);
 

@@ -22,7 +22,7 @@ const stageByPhase = {
   settled: "constellation",
 } as const satisfies Record<GoalPhase, PearlLoopBoardStage>;
 
-/** 動きを減らす設定では、マス目が急に消えると、輪がマス目の上にできたことを見逃すので、星座の姿にはしない。 */
+/** 動きを減らす設定では、マスの点が急に消えると、輪がマスの上にできたことを見逃すので、星座の姿にはしない。 */
 function chooseLastPhase(): GoalPhase {
   return prefersReducedMotion() ? "finished" : "settled";
 }

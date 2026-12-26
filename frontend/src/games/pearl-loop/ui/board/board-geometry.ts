@@ -12,11 +12,19 @@ export type BoardPoint = { x: number; y: number };
 /** 盤面の絵で、マスの外側に空ける余白。 */
 export const BOARD_MARGIN = 0.06;
 
+/** 真珠の半径。マスの一辺を 1 とする。 */
+export const PEARL_RADIUS = 0.325;
+
 /** 盤の端のマスを外側からもなぞり始められるよう、指を受ける範囲を盤の外へ広げる幅。 */
 export const INPUT_REACH = 0.5;
 
 export function getBoardAspectRatio({ columns, rows }: PearlLoopGrid): number {
   return (columns + BOARD_MARGIN * 2) / (rows + BOARD_MARGIN * 2);
+}
+
+/** 盤面の絵の幅が、左右の端のマスに置いた真珠の縁から縁までの長さの何倍か。 */
+export function getBoardToPearlWidthRatio({ columns }: PearlLoopGrid): number {
+  return (columns + BOARD_MARGIN * 2) / (columns - 1 + PEARL_RADIUS * 2);
 }
 
 export function getCellCenter(grid: PearlLoopGrid, cell: number): BoardPoint {

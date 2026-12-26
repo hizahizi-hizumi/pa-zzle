@@ -18,6 +18,7 @@ import {
   BOARD_MARGIN,
   getCellCenter,
   getEdgeCenter,
+  PEARL_RADIUS,
 } from "@/games/pearl-loop/ui/board/board-geometry";
 import { playConstellationClear } from "@/games/pearl-loop/ui/board/constellation-clear";
 import { getConstellationPath } from "@/games/pearl-loop/ui/board/constellation-lines";
@@ -33,7 +34,7 @@ import { prefersReducedMotion } from "@/lib/motion";
 
 /**
  * - `clearing`: 完成した輪を星座の姿にする、クリア演出の途中
- * - `finished-loop`: 答えの輪を、マス目を残したまま見せる姿
+ * - `finished-loop`: 答えの輪を、マスの点と縁取りを残したまま見せる姿
  * - `constellation`: 演出を終えた姿
  */
 export type PearlLoopBoardStage =
@@ -56,30 +57,33 @@ type PearlLoopFigureProps = {
 };
 
 /** マスの一辺を 1 とした寸法。 */
-const GRID_WIDTH = 0.025;
-const THREAD_WIDTH = 0.1;
-const PEARL_RADIUS = 0.36;
-/** 糸が真珠の縁から入り、ここまで見えて中へ隠れる。 */
-const PEARL_CORE_RADIUS = 0.25;
-const PEARL_SHINE_PATH = "M-0.2175 -0.1014A0.24 0.24 0 0 1 -0.1014 -0.2175";
-const PEARL_SHINE_WIDTH = 0.065;
-const SATISFIED_RIM_WIDTH = 0.06;
-const VIOLATED_RIM_WIDTH = 0.065;
-/** 縁取りと真珠の境に下の色を覗かせないよう、縁取りを真珠の下まで広げる。 */
-const RIM_UNDERLAP = 0.03;
+const CELL_DOT_RADIUS = 0.048;
+const THREAD_WIDTH = 0.11;
+const PEARL_SHINE_PATH = "M-0.196 -0.091A0.216 0.216 0 0 1 -0.091 -0.196";
+const PEARL_SHINE_WIDTH = 0.055;
+const rims = {
+  satisfied: { radius: 0.387, width: 0.05 },
+  /** 縁取りの青と明るさが近いので、太さでも見分けられるようにする。 */
+  broken: { radius: 0.3925, width: 0.065 },
+} as const;
 const BRANCHING_DOT_RADIUS = 0.15;
-/** 隣り合う真珠の赤い縁取りにも触れないよう、真珠の並ぶ向きにだけ狭くする。 */
-const CROSS_REACH_ALONG = 0.06;
-const CROSS_REACH_ACROSS = 0.075;
+/** 隣り合う真珠の赤い縁取りにも触れない長さ。 */
+const CROSS_REACH = 0.058;
 const CROSS_WIDTH = 0.042;
-const ERASE_VEIL_WIDTH = 0.16;
+/** 押すと消える物を、残して見せる濃さ。 */
+const ERASE_PREVIEW_OPACITY = 0.4;
 const ERASE_VEIL_REACH = 0.2;
 /** 真珠の縁に掛からない長さ。 */
 const ERASE_VEIL_REACH_TO_PEARL = 0.075;
 const FOCUS_INSET = 0.05;
 const FOCUS_WIDTH = 0.05;
 /** 隣り合う真珠の間にも短く残るだけ、真珠の手前で途切れさせる。 */
-const constellationLine = { gap: 0.43, width: 0.06 } as const;
+const constellationLine = { gap: 0.4, width: 0.06 } as const;
+
+const THREAD_COLOR = "var(--play-own-color)";
+const CROSS_COLOR = "var(--play-mark)";
+const VIOLATION_COLOR = "var(--play-wrong)";
+const PEARL_OUTLINE_COLOR = "var(--play-line-color)";
 
 const pearlColors = {
   white: {
@@ -90,21 +94,10 @@ const pearlColors = {
   black: {
     fill: "black-pearl",
     shine: "black-pearl-shine",
-    recededPercent: 75,
+    // 残った糸より弱く見える濃さ。
+    recededPercent: 35,
   },
 } as const satisfies Record<PearlLoopPearl, object>;
-
-function getGridPath({ columns, rows }: PearlLoopBoard): string {
-  const verticals = Array.from(
-    { length: columns - 1 },
-    (_, index) => `M${index + 1} 0V${rows}`,
-  );
-  const horizontals = Array.from(
-    { length: rows - 1 },
-    (_, index) => `M0 ${index + 1}H${columns}`,
-  );
-  return [...verticals, ...horizontals, `M0 0H${columns}V${rows}H0Z`].join("");
-}
 
 export function PearlLoopFigure({
   board,
@@ -150,7 +143,7 @@ export function PearlLoopFigure({
       loopCells,
       lastDrawn: lastDrawnRef.current,
       lineShapes: {
-        from: { gap: PEARL_CORE_RADIUS, width: THREAD_WIDTH },
+        from: { gap: PEARL_RADIUS, width: THREAD_WIDTH },
         to: constellationLine,
       },
       onFinished: onClearAnimationComplete,
@@ -175,8 +168,11 @@ export function PearlLoopFigure({
       createEmptyPearlLoopEdgeStates(board),
     ),
   );
-  const recededThreadColor = recedeIntoSky("thread", 40);
-  const pearls = board.pearls.flatMap(function getAppearance(pearl, cell) {
+  const threadedCells = new Set(
+    [...trails, ...erasingTrails].flatMap(({ cells }) => cells),
+  );
+  const recededThreadColor = recedeIntoSky(THREAD_COLOR, 40);
+  const pearls = board.pearls.flatMap((pearl, cell) => {
     if (pearl === null) {
       return [];
     }
@@ -187,11 +183,14 @@ export function PearlLoopFigure({
         ...getCellCenter(board, cell),
         state: status.pearlStates[cell] ?? "pending",
         fill: loopReceded
-          ? recedeIntoSky(fill, recededPercent)
+          ? recedeIntoSky(skyColors[fill], recededPercent)
           : skyColors[fill],
         shine: loopReceded
-          ? recedeIntoSky(shine, recededPercent)
+          ? recedeIntoSky(skyColors[shine], recededPercent)
           : skyColors[shine],
+        outline: loopReceded
+          ? recedeIntoSky(PEARL_OUTLINE_COLOR, recededPercent)
+          : PEARL_OUTLINE_COLOR,
       },
     ];
   });
@@ -217,10 +216,10 @@ export function PearlLoopFigure({
         data-loose={loose || undefined}
         stroke={
           violated
-            ? skyColors.violation
+            ? VIOLATION_COLOR
             : loopReceded && !loose
               ? recededThreadColor
-              : skyColors.thread
+              : THREAD_COLOR
         }
       >
         <path data-line d={getTrailPath(trail)} />
@@ -232,23 +231,22 @@ export function PearlLoopFigure({
     if (state === "pending" || settled) {
       return null;
     }
-    const broken = state === "broken";
-    const width = broken ? VIOLATED_RIM_WIDTH : SATISFIED_RIM_WIDTH;
+    const { radius, width } = rims[state];
     return (
       <circle
         data-rim={cell}
         data-clear-fade
         cx={x}
         cy={y}
-        r={PEARL_RADIUS + (width - RIM_UNDERLAP) / 2}
+        r={radius}
         stroke={
-          broken
-            ? skyColors.violation
+          state === "broken"
+            ? VIOLATION_COLOR
             : loopReceded
               ? recededThreadColor
-              : skyColors.thread
+              : THREAD_COLOR
         }
-        strokeWidth={width + RIM_UNDERLAP}
+        strokeWidth={width}
         fill="none"
         className="origin-center [transform-box:fill-box]"
       />
@@ -257,31 +255,28 @@ export function PearlLoopFigure({
 
   function renderCross(edge: number, preview: boolean) {
     const { x, y } = getEdgeCenter(board, edge);
-    const [one, other] = getPearlLoopEdgeCells(board, edge);
-    const horizontal = Math.abs(one - other) === 1;
-    const [reachX, reachY] = horizontal
-      ? [CROSS_REACH_ALONG, CROSS_REACH_ACROSS]
-      : [CROSS_REACH_ACROSS, CROSS_REACH_ALONG];
+    const erasing = !preview && edge === highlightedEdge;
     return (
       <path
         key={edge}
         data-cross={preview ? undefined : edge}
         data-cross-preview={preview ? edge : undefined}
-        d={`M${x - reachX} ${y - reachY}L${x + reachX} ${y + reachY}M${x + reachX} ${y - reachY}L${x - reachX} ${y + reachY}`}
-        stroke={loopReceded ? recedeIntoSky("cross", 40) : skyColors.cross}
+        data-erase-preview={erasing ? edge : undefined}
+        d={`M${x - CROSS_REACH} ${y - CROSS_REACH}L${x + CROSS_REACH} ${y + CROSS_REACH}M${x + CROSS_REACH} ${y - CROSS_REACH}L${x - CROSS_REACH} ${y + CROSS_REACH}`}
+        stroke={loopReceded ? recedeIntoSky(CROSS_COLOR, 40) : CROSS_COLOR}
         strokeWidth={CROSS_WIDTH}
         strokeLinecap="round"
         fill="none"
-        opacity={preview ? 0.45 : undefined}
+        opacity={preview ? 0.45 : erasing ? ERASE_PREVIEW_OPACITY : undefined}
       />
     );
   }
 
-  /** 押すと消えることを、消える所を薄くして示す。 */
+  /** 押すと消えることを、消える所の糸を薄くして示す。背景は2色なので、糸の外へははみ出させない。 */
   function renderEraseVeil(edge: number) {
     const center = getEdgeCenter(board, edge);
     const [from = center, to = center] = getPearlLoopEdgeCells(board, edge).map(
-      function getVeilEnd(cell) {
+      (cell) => {
         const { x, y } = getCellCenter(board, cell);
         const reach =
           board.pearls[cell] === null
@@ -300,9 +295,9 @@ export function PearlLoopFigure({
         y1={from.y}
         x2={to.x}
         y2={to.y}
-        stroke={skyColors.sky}
-        strokeWidth={ERASE_VEIL_WIDTH}
-        opacity={0.6}
+        strokeWidth={THREAD_WIDTH}
+        opacity={1 - ERASE_PREVIEW_OPACITY}
+        className="stroke-play-ground"
       />
     );
   }
@@ -315,34 +310,27 @@ export function PearlLoopFigure({
       className="block size-full"
     >
       {!settled && (
-        <path
-          data-clear-fade
-          d={getGridPath(board)}
-          stroke={skyColors.grid}
-          strokeWidth={GRID_WIDTH}
-          strokeLinejoin="round"
-          fill="none"
-        />
-      )}
-      {pearls.map((pearl) => (
-        <g
-          key={pearl.cell}
-          data-pearl={pearl.cell}
-          data-pearl-state={pearl.state}
-          className="origin-center [transform-box:fill-box]"
-        >
-          {renderRim(pearl)}
-          <circle
-            cx={pearl.x}
-            cy={pearl.y}
-            r={PEARL_RADIUS}
-            fill={pearl.fill}
-          />
+        <g data-clear-fade fill={skyColors["cell-dot"]}>
+          {board.pearls.map((pearl, cell) => {
+            if (pearl !== null || threadedCells.has(cell)) {
+              return null;
+            }
+            const { x, y } = getCellCenter(board, cell);
+            return (
+              <circle
+                key={`${x} ${y}`}
+                data-cell-dot={cell}
+                cx={x}
+                cy={y}
+                r={CELL_DOT_RADIUS}
+              />
+            );
+          })}
         </g>
-      ))}
+      )}
       <g strokeWidth={THREAD_WIDTH} strokeLinecap="round" fill="none">
-        <g data-vanishing stroke={skyColors.thread} />
-        <g stroke={skyColors.thread} opacity={0.4}>
+        <g data-vanishing stroke={THREAD_COLOR} />
+        <g stroke={THREAD_COLOR} opacity={ERASE_PREVIEW_OPACITY}>
           {erasingTrails.map((trail) => (
             <path
               key={trail.cells.join(" ")}
@@ -356,7 +344,7 @@ export function PearlLoopFigure({
             data-constellation
             d={getConstellationPath(board, loopCells, constellationLine.gap)}
             strokeWidth={constellationLine.width}
-            stroke={skyColors.thread}
+            stroke={THREAD_COLOR}
           />
         ) : (
           trails.map(renderTrail)
@@ -376,24 +364,34 @@ export function PearlLoopFigure({
             cx={x}
             cy={y}
             r={BRANCHING_DOT_RADIUS}
-            fill={skyColors.violation}
+            fill={VIOLATION_COLOR}
           />
         ))}
-      {pearls.map(({ cell, x, y, fill, shine }) => (
-        <g key={cell} transform={`translate(${x} ${y})`}>
-          <g
-            data-pearl={cell}
-            className="origin-center [transform-box:fill-box]"
-          >
-            <circle r={PEARL_CORE_RADIUS} fill={fill} />
-            <path
-              d={PEARL_SHINE_PATH}
-              stroke={shine}
-              strokeWidth={PEARL_SHINE_WIDTH}
-              strokeLinecap="round"
-              fill="none"
-            />
-          </g>
+      {pearls.map((pearl) => (
+        <g
+          key={pearl.cell}
+          data-pearl={pearl.cell}
+          data-pearl-state={pearl.state}
+          className="origin-center [transform-box:fill-box]"
+        >
+          {renderRim(pearl)}
+          <circle
+            cx={pearl.x}
+            cy={pearl.y}
+            r={PEARL_RADIUS}
+            fill={pearl.fill}
+            stroke={pearl.outline}
+            vectorEffect="non-scaling-stroke"
+            className="stroke-(length:--border-width-play-line)"
+          />
+          <path
+            d={PEARL_SHINE_PATH}
+            transform={`translate(${pearl.x} ${pearl.y})`}
+            stroke={pearl.shine}
+            strokeWidth={PEARL_SHINE_WIDTH}
+            strokeLinecap="round"
+            fill="none"
+          />
         </g>
       ))}
       {highlightedEdge !== null &&
@@ -406,9 +404,6 @@ export function PearlLoopFigure({
           )}
         </g>
       )}
-      {highlightedEdge !== null &&
-        highlightedState === "cross" &&
-        renderEraseVeil(highlightedEdge)}
       {focusedCell !== null && (
         <rect
           data-focused-cell={focusedCell}

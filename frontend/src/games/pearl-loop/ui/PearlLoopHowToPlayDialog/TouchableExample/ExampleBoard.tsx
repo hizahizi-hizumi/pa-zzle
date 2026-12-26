@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 
 import { HowToPlayPressHint } from "@/components/HowToPlayPressHint";
 import { HowToPlayTraceHint } from "@/components/HowToPlayTraceHint";
+import { getPlaySceneAttributes } from "@/components/play-scene";
 import { listPearlLoopErasingEdges } from "@/games/pearl-loop/session/session";
 import { BOARD_MARGIN } from "@/games/pearl-loop/ui/board/board-geometry";
 import { PearlLoopBoard } from "@/games/pearl-loop/ui/board/PearlLoopBoard";
@@ -15,8 +16,10 @@ import {
 } from "@/games/pearl-loop/ui/PearlLoopHowToPlayDialog/figure-size";
 import { getPearlLoopHintPlacement } from "@/games/pearl-loop/ui/PearlLoopHowToPlayDialog/TouchableExample/hint-placement";
 import type { PearlLoopTouchableExample } from "@/games/pearl-loop/ui/PearlLoopHowToPlayDialog/use-touchable-example";
-import { skyColors } from "@/games/pearl-loop/ui/sky-colors";
+import { pearlLoopGroundDesign } from "@/games/pearl-loop/ui/pearl-loop-ground-design";
 import { cn } from "@/lib/utils";
+
+const sceneAttributes = getPlaySceneAttributes(pearlLoopGroundDesign);
 
 type ExampleBoardProps = { touchable: PearlLoopTouchableExample };
 
@@ -64,14 +67,12 @@ export function ExampleBoard({ touchable }: ExampleBoardProps) {
 
   return (
     <div
+      {...sceneAttributes}
       className={cn("relative shrink-0", pearlLoopExampleCellClassName)}
-      style={getPearlLoopFigureBoxStyle(board)}
+      style={{ ...sceneAttributes.style, ...getPearlLoopFigureBoxStyle(board) }}
     >
       {/* 盤の外まで広げた押せる範囲を、隣の例と元に戻すボタンに重ねないために切り取る。 */}
-      <div
-        className="size-full overflow-clip rounded-md"
-        style={{ backgroundColor: skyColors.sky }}
-      >
+      <div className="size-full overflow-clip rounded-md bg-play-ground">
         <PearlLoopBoard
           board={board}
           edgeStates={example.session.puzzleState}

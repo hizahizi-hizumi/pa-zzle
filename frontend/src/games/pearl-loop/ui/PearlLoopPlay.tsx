@@ -11,7 +11,10 @@ import type {
 import type { PearlLoopBoard as PearlLoopBoardState } from "@/games/pearl-loop/puzzle/board";
 import type { PearlLoopEdgeStates } from "@/games/pearl-loop/puzzle/edge-state";
 import type { PearlLoopBoardStatus } from "@/games/pearl-loop/puzzle/rules";
-import { getBoardAspectRatio } from "@/games/pearl-loop/ui/board/board-geometry";
+import {
+  getBoardAspectRatio,
+  getBoardToPearlWidthRatio,
+} from "@/games/pearl-loop/ui/board/board-geometry";
 import { ClearSkipButton } from "@/games/pearl-loop/ui/board/ClearSkipButton";
 import {
   PearlLoopBoard,
@@ -87,6 +90,7 @@ export function PearlLoopPlay({
 
   const boardStyle = {
     "--board-aspect-ratio": getBoardAspectRatio(board),
+    "--board-width-ratio": getBoardToPearlWidthRatio(board),
   } as CSSProperties;
 
   return (
@@ -120,9 +124,13 @@ export function PearlLoopPlay({
     >
       <div className="relative flex min-h-0 flex-1 flex-col">
         {/* 盤の外まで広げた押せる範囲を、見出しと待ったのボタンに重ねないために切り取る。 */}
-        <main className="flex min-h-0 flex-1 items-center justify-center overflow-clip px-4 py-2 [container-type:size]">
+        <main
+          // 盤の絵の余白が入るだけ、見出しの下の空きへ広げる。
+          className="-mt-[8.5px] flex min-h-0 flex-1 items-center justify-center overflow-clip px-6 [container-type:size]"
+        >
           <div
-            className="aspect-(--board-aspect-ratio) w-[min(100cqw,100cqh*var(--board-aspect-ratio),40rem)]"
+            // 端のマスの真珠の縁を、画面の左右の余白にそろえる。
+            className="aspect-(--board-aspect-ratio) w-[min(100cqw*var(--board-width-ratio),100cqh*var(--board-aspect-ratio),40rem)] shrink-0"
             style={boardStyle}
           >
             <PearlLoopBoard
@@ -142,10 +150,8 @@ export function PearlLoopPlay({
             />
           </div>
         </main>
-        <footer className="grid h-28 shrink-0 items-end px-4 pb-2">
-          <div className="flex h-14 items-center justify-center">
-            <UndoButton disabled={!canUndo} onUndo={onUndo} />
-          </div>
+        <footer className="flex shrink-0 justify-center px-4 pt-[13.5px] pb-6.75">
+          <UndoButton disabled={!canUndo} onUndo={onUndo} />
         </footer>
         {progress === "clearing" && (
           <ClearSkipButton onSkip={onClearAnimationComplete} />

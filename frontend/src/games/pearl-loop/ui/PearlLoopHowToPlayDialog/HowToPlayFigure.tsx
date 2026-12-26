@@ -1,3 +1,4 @@
+import { getPlaySceneAttributes } from "@/components/play-scene";
 import { inspectPearlLoopBoard } from "@/games/pearl-loop/puzzle/rules";
 import {
   PearlLoopBoard,
@@ -8,7 +9,7 @@ import {
   getPearlLoopFigureBoxStyle,
   pearlLoopGoalCellClassName,
 } from "@/games/pearl-loop/ui/PearlLoopHowToPlayDialog/figure-size";
-import { skyColors } from "@/games/pearl-loop/ui/sky-colors";
+import { pearlLoopGroundDesign } from "@/games/pearl-loop/ui/pearl-loop-ground-design";
 import { cn } from "@/lib/utils";
 
 type HowToPlayFigureProps = {
@@ -18,6 +19,8 @@ type HowToPlayFigureProps = {
   stage: PearlLoopBoardStage;
   onClearAnimationComplete: () => void;
 };
+
+const sceneAttributes = getPlaySceneAttributes(pearlLoopGroundDesign);
 
 function ignoreFigureOperation() {}
 
@@ -31,14 +34,14 @@ export function HowToPlayFigure({
     <div
       role="img"
       aria-label={label}
+      {...sceneAttributes}
       className={cn("shrink-0", pearlLoopGoalCellClassName)}
-      style={getPearlLoopFigureBoxStyle(board)}
+      style={{ ...sceneAttributes.style, ...getPearlLoopFigureBoxStyle(board) }}
     >
       <div
         aria-hidden="true"
         inert
-        className="size-full rounded-md"
-        style={{ backgroundColor: skyColors.sky }}
+        className="size-full rounded-md bg-play-ground"
       >
         <PearlLoopBoard
           board={board}
