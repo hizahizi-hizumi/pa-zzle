@@ -4,6 +4,7 @@ import {
   HOW_TO_PLAY_GOAL_REPLAY_ROW_HEIGHT_PX,
   HowToPlayGoalFrame,
 } from "@/components/HowToPlayGoalFrame";
+import { getPlaySceneAttributes } from "@/components/play-scene";
 import {
   BOARD_RIM_PX,
   getBoardWidthWithin,
@@ -16,7 +17,10 @@ import {
   goalRectangles,
   goalStates,
 } from "@/games/shikaku/ui/ShikakuHowToPlayDialog/figure-boards";
+import { shikakuGroundDesign } from "@/games/shikaku/ui/shikaku-ground-design";
 import { prefersReducedMotion } from "@/lib/motion";
+
+const playScene = getPlaySceneAttributes(shikakuGroundDesign);
 
 const GOAL_START_HOLD_MS = 700;
 const GOAL_DRAW_INTERVAL_MS = 450;
@@ -85,10 +89,12 @@ export function GoalPlayback() {
     <HowToPlayGoalFrame
       board={
         <div
+          {...playScene}
           role="img"
           aria-label="ゴールの盤面"
-          className="lg:[--shikaku-goal-cell-max:64px]"
-          style={{ padding: BOARD_RIM_PX }}
+          // 盤面の端が読めるよう、白いページとの間に背景の色を敷く。
+          className="bg-play-ground lg:[--shikaku-goal-cell-max:64px]"
+          style={{ ...playScene.style, padding: BOARD_RIM_PX }}
         >
           <div
             aria-hidden="true"

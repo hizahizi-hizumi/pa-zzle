@@ -1,36 +1,27 @@
-type LightUpCameraProps = {
-  tone: "normal" | "violated";
-  lampClearStep?: number | null;
-};
+import { cameraStateTimingClassName } from "@/games/light-up/ui/board/violation-mark-timing";
+import { cn } from "@/lib/utils";
 
-const bodyClassNameByTone = {
-  normal: "fill-(--blueprint-camera)",
-  violated: "fill-(--blueprint-violated-camera)",
-} as const satisfies Record<LightUpCameraProps["tone"], string>;
+type LightUpCameraProps = { lampClearStep: number | null };
 
-export function LightUpCamera({ tone, lampClearStep }: LightUpCameraProps) {
+export function LightUpCamera({ lampClearStep }: LightUpCameraProps) {
   return (
     <svg
-      viewBox="0 0 100 100"
+      viewBox="-20 -20 40 40"
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 size-full"
+      className="pointer-events-none absolute inset-0 m-auto size-(--light-up-camera-size)"
     >
-      <circle cx={50} cy={50} r={44} className="fill-(--blueprint-line)" />
-      <g className={bodyClassNameByTone[tone]}>
-        <rect x={17} y={23} width={66} height={19} rx={4} />
-        <path d="M21 47H79A29 29 0 0 1 21 47Z" />
-      </g>
-      <circle cx={50} cy={59} r={10} className="fill-(--blueprint-lens)" />
-      {tone === "normal" && (
-        <circle
-          cx={50}
-          cy={59}
-          r={11}
-          data-clear-part="lamp"
-          data-clear-step={lampClearStep ?? undefined}
-          className="fill-(--blueprint-online-lamp) opacity-0 in-data-completed:opacity-100"
-        />
-      )}
+      <path
+        d="M-20-14.5H20v7H-20zM-16.5-5.5h33a16.5 18.5 0 0 1-33 0z"
+        className={cn("fill-play-own", cameraStateTimingClassName)}
+      />
+      <circle cy={2.5} r={4.8} className="fill-(--blueprint-covered-floor)" />
+      <circle
+        cy={2.5}
+        r={5.4}
+        data-clear-part="lamp"
+        data-clear-step={lampClearStep ?? undefined}
+        className="fill-(--blueprint-online-lamp) opacity-0 in-data-completed:opacity-100"
+      />
     </svg>
   );
 }

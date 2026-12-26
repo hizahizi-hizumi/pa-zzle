@@ -1,6 +1,7 @@
 import { type ReactNode, useCallback } from "react";
 
 import { useCellSecondaryClick } from "@/components/cell-secondary-click";
+import { playPartStyles } from "@/components/play-part-styles";
 import type { TapHandlers } from "@/components/touch-tap";
 import type { LightUpCellView } from "@/games/light-up/session/session";
 import {
@@ -14,7 +15,7 @@ import { LightUpCamera } from "@/games/light-up/ui/board/LightUpBoard/LightUpCel
 import { NoCameraMark } from "@/games/light-up/ui/board/LightUpBoard/LightUpCell/NoCameraMark";
 import {
   clueStateTimingClassName,
-  violationMarkTimingClassName,
+  violatedFaceTimingClassName,
 } from "@/games/light-up/ui/board/violation-mark-timing";
 import { cn } from "@/lib/utils";
 
@@ -43,7 +44,7 @@ const cellButtonClassName =
   "touch-manipulation select-none outline-none disabled:cursor-default aria-disabled:cursor-default";
 
 const pressLayerClassName =
-  "pointer-events-none absolute inset-0 opacity-0 inset-ring-(--blueprint-line) group-focus-visible:inset-ring-6 group-focus-visible:opacity-100 group-enabled:group-not-aria-disabled:group-hover:opacity-60 group-enabled:group-not-aria-disabled:group-active:opacity-100";
+  "pointer-events-none absolute inset-0 opacity-0 group-enabled:group-not-aria-disabled:group-hover:opacity-60 group-enabled:group-not-aria-disabled:group-active:opacity-100";
 
 const sightBandClassNames = {
   horizontal: {
@@ -64,8 +65,6 @@ const sightBandClassNames = {
     end: Record<SightBand["end"], string>;
   }
 >;
-
-const gridClassName = "pointer-events-none absolute inset-0 border-r border-b";
 
 export function LightUpCell({
   row,
@@ -119,15 +118,9 @@ export function LightUpCell({
       className={cn(
         "group relative flex min-h-0 min-w-0 items-center justify-center",
         cellButtonClassName,
-        black ? "bg-(--blueprint-wall)" : "bg-(--blueprint-blind-floor)",
+        !black && "bg-(--blueprint-blind-floor)",
       )}
     >
-      {!black && (
-        <span
-          aria-hidden="true"
-          className={cn(gridClassName, "border-(--blueprint-blind-grid)")}
-        />
-      )}
       {marked && <NoCameraMark floor="blind" />}
       {view.lit && (
         <span
@@ -160,11 +153,17 @@ export function LightUpCell({
               )
             );
           })}
-          <span
-            className={cn(gridClassName, "border-(--blueprint-covered-grid)")}
-          />
           {marked && <NoCameraMark floor="covered" />}
         </span>
+      )}
+      {!black && (
+        <span
+          aria-hidden="true"
+          className={cn(
+            "pointer-events-none absolute inset-0 bg-play-wrong-face",
+            violatedFaceTimingClassName,
+          )}
+        />
       )}
       <span
         aria-hidden="true"
@@ -175,11 +174,17 @@ export function LightUpCell({
             : "bg-(--blueprint-press)",
         )}
       />
+      <span
+        aria-hidden="true"
+        // 壁の線が重なる所を避け、線に接する辺も接しない辺も同じ太さに見せる。
+        className="pointer-events-none absolute inset-(--light-up-wall-line-inset) group-focus-visible:inset-ring-4 group-focus-visible:inset-ring-play-line"
+      />
       {clue !== null && (
         <span
           aria-hidden="true"
           className={cn(
-            "relative font-bold font-sans text-(--blueprint-line) text-[calc(var(--light-up-cell-size)*0.56)] leading-none",
+            playPartStyles.given,
+            "relative text-(length:--light-up-clue-size) leading-none",
             clueStateTimingClassName,
           )}
         >
@@ -193,12 +198,7 @@ export function LightUpCell({
           data-clear-step={bulbClearStep ?? undefined}
           className="relative size-full will-change-transform"
         >
-          <LightUpCamera tone="normal" lampClearStep={bulbClearStep} />
-          <span
-            className={cn("absolute inset-0", violationMarkTimingClassName)}
-          >
-            <LightUpCamera tone="violated" />
-          </span>
+          <LightUpCamera lampClearStep={bulbClearStep} />
         </span>
       )}
       {overlay}

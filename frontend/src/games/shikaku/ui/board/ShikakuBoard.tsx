@@ -5,6 +5,7 @@ import {
   useCallback,
   useEffect,
   useEffectEvent,
+  useMemo,
   useRef,
   useState,
 } from "react";
@@ -34,23 +35,34 @@ import {
   shikakuArrowKeys,
   shikakuRemoveKeys,
 } from "@/games/shikaku/ui/board/keyboard-input";
+import {
+  getHouseLayout,
+  openRoomDoorways,
+  type RoomLayout,
+  replayRoomDoorways,
+} from "@/games/shikaku/ui/board/ShikakuBoard/room-layout";
 import { ShikakuBlueprint } from "@/games/shikaku/ui/board/ShikakuBoard/ShikakuBlueprint";
 import { ShikakuCell } from "@/games/shikaku/ui/board/ShikakuBoard/ShikakuCell";
 import { ShikakuClues } from "@/games/shikaku/ui/board/ShikakuBoard/ShikakuClues";
-import { ShikakuDraft } from "@/games/shikaku/ui/board/ShikakuBoard/ShikakuDraft";
 import { ShikakuDraftFrame } from "@/games/shikaku/ui/board/ShikakuBoard/ShikakuDraftFrame";
+import { ShikakuDraftTag } from "@/games/shikaku/ui/board/ShikakuBoard/ShikakuDraftTag";
 import { ShikakuErasing } from "@/games/shikaku/ui/board/ShikakuBoard/ShikakuErasing";
+import { ShikakuOuterWall } from "@/games/shikaku/ui/board/ShikakuBoard/ShikakuOuterWall";
 import { ShikakuPiece } from "@/games/shikaku/ui/board/ShikakuBoard/ShikakuPiece";
-import { ShikakuWallJoint } from "@/games/shikaku/ui/board/ShikakuBoard/ShikakuWallJoint";
+import { ShikakuRoomLight } from "@/games/shikaku/ui/board/ShikakuBoard/ShikakuRoomLight";
 import { floorPlanColorStyle } from "@/games/shikaku/ui/floor-plan-colors";
 import { cn } from "@/lib/utils";
 
 type ShikakuBoardProps = {
   board: ShikakuBoardState;
   rectangles: readonly ShikakuDrawnRectangle[];
+  /** 今より前の盤面。渡すと、保存した盤面を開き直しても、部屋の戸を引いていたときと同じ所に開ける。 */
+  history?: readonly (readonly ShikakuDrawnRectangle[])[];
   interactionDisabled: boolean;
   /** 家になって明かりのついた姿で描く。 */
   completed?: boolean;
+  /** 家具は、遊び方の図のように、重ねる印の邪魔になる所では置かない。 */
+  furnished?: boolean;
   /** キーはマスの番号。 */
   cellOverlays?: ReadonlyMap<number, ReactNode>;
   /** 四角の引き方の1つを、引く前の枠で見せる。 */
@@ -78,6 +90,11 @@ type Draft = {
   cellSide: number;
 };
 
+type ErasingPiece = {
+  rectangle: ShikakuDrawnRectangle;
+  layout: RoomLayout | undefined;
+};
+
 function getRectangleKey({ top, left, height, width }: ShikakuRectangle) {
   return `${top}:${left}:${height}:${width}`;
 }
@@ -85,8 +102,10 @@ function getRectangleKey({ top, left, height, width }: ShikakuRectangle) {
 export function ShikakuBoard({
   board,
   rectangles,
+  history,
   interactionDisabled,
   completed = false,
+  furnished = true,
   cellOverlays,
   outlinedRectangle = null,
   touchLockCells,
@@ -102,21 +121,56 @@ export function ShikakuBoard({
   const [draft, setDraft] = useState<Draft | null>(null);
   const [focusableCellIndex, setFocusableCellIndex] = useState(0);
   const [initialRectangles] = useState(rectangles);
-  const [shown, setShown] = useState({ board, rectangles });
-  const [erasing, setErasing] = useState<readonly ShikakuDrawnRectangle[]>([]);
+  const replayedDoorways = useMemo(
+    () =>
+      history &&
+      replayRoomDoorways(
+        board,
+        [...history, rectangles].map((drawn) => drawn.filter(isShikakuRoom)),
+      ),
+    [board, history, rectangles],
+  );
+  const [shown, setShown] = useState(() => ({
+    board,
+    rectangles,
+    doorways:
+      replayedDoorways ??
+      openRoomDoorways(board, rectangles.filter(isShikakuRoom)),
+  }));
+  const [erasing, setErasing] = useState<readonly ErasingPiece[]>([]);
+
+  // 部屋の口は、今の四角だけからは決まらず、部屋を引いた順に開けた所を覚えておく。
+  const doorways =
+    replayedDoorways ??
+    (shown.board === board
+      ? openRoomDoorways(
+          board,
+          rectangles.filter(isShikakuRoom),
+          shown.doorways,
+        )
+      : openRoomDoorways(board, rectangles.filter(isShikakuRoom)));
 
   if (shown.board !== board || shown.rectangles !== rectangles) {
-    const removed = shown.rectangles.filter(
-      (rectangle) => !rectangles.includes(rectangle),
+    const shownHouse = getHouseLayout(
+      shown.board,
+      shown.rectangles.filter(isShikakuRoom),
+      shown.doorways,
+      { furnished },
     );
-    setShown({ board, rectangles });
+    const removed = shown.rectangles
+      .filter((rectangle) => !rectangles.includes(rectangle))
+      .map((rectangle) => ({
+        rectangle,
+        layout: shownHouse.rooms.get(rectangle),
+      }));
+    setShown({ board, rectangles, doorways });
     setErasing(
       shown.board === board
         ? [
             ...erasing.filter(
-              (rectangle) =>
+              ({ rectangle }) =>
                 !removed.some((other) =>
-                  areSameShikakuRectangles(rectangle, other),
+                  areSameShikakuRectangles(rectangle, other.rectangle),
                 ),
             ),
             ...removed,
@@ -125,6 +179,12 @@ export function ShikakuBoard({
     );
   }
 
+  const house = getHouseLayout(
+    board,
+    rectangles.filter(isShikakuRoom),
+    doorways,
+    { furnished },
+  );
   const boardArea = { top: 0, left: 0, height: rows, width: columns };
   const draftRectangle =
     draft &&
@@ -135,6 +195,7 @@ export function ShikakuBoard({
     );
   const draftCoversSeveralCells =
     draft !== null && draft.startCellIndex !== draft.endCellIndex;
+  const framedRectangle = draftRectangle ?? outlinedRectangle;
   const { steps: clearSteps } = listShikakuClearSteps(rectangles);
   const rectangleByCellIndex = new Map(
     rectangles.flatMap((rectangle) =>
@@ -333,53 +394,69 @@ export function ShikakuBoard({
       onKeyDown={handleKeyDown}
     >
       {/* 縁に置いた指も、いちばん近い端のマスとして受ける。 */}
-      <span
-        aria-hidden="true"
-        className="absolute -inset-2.5 bg-(--floor-plan-paper)"
-      />
-      <svg
-        aria-hidden="true"
-        className="absolute inset-0 block size-full"
-        viewBox={`0 0 ${columns * CELL_UNIT} ${rows * CELL_UNIT}`}
-        preserveAspectRatio="none"
+      <span aria-hidden="true" className="absolute -inset-2.5" />
+      <div
+        className={cn(
+          "absolute inset-0 isolate overflow-hidden",
+          // 完成した盤面では、外の壁との間に背景が見えないよう、角を丸めない。
+          !completed && "rounded-lg",
+        )}
       >
-        <ShikakuBlueprint board={board} />
-        <ShikakuClues board={board} area={boardArea} ground="blueprint" />
-        {rectangles.filter(isShikakuRoom).map((room) => (
-          <ShikakuWallJoint
-            key={getRectangleKey(room)}
-            room={room}
-            entering={!initialRectangles.includes(room)}
+        <svg
+          aria-hidden="true"
+          className="absolute inset-0 block size-full"
+          viewBox={`0 0 ${columns * CELL_UNIT} ${rows * CELL_UNIT}`}
+          preserveAspectRatio="none"
+        >
+          <ShikakuBlueprint board={board} />
+          <ShikakuClues board={board} area={boardArea} ground="paper" />
+        </svg>
+        {erasing.map((piece) => (
+          <ShikakuErasing
+            key={getRectangleKey(piece.rectangle)}
+            board={board}
+            rectangle={piece.rectangle}
+            layout={piece.layout}
+            onFinished={() =>
+              setErasing((current) =>
+                current.filter((other) => other !== piece),
+              )
+            }
           />
         ))}
-      </svg>
-      {erasing.map((rectangle) => (
-        <ShikakuErasing
-          key={getRectangleKey(rectangle)}
-          board={board}
-          rectangle={rectangle}
-          onFinished={() =>
-            setErasing((current) =>
-              current.filter((other) => other !== rectangle),
-            )
-          }
-        />
-      ))}
-      {rectangles.map((rectangle, index) => (
-        <ShikakuPiece
-          key={getRectangleKey(rectangle)}
-          board={board}
-          rectangle={rectangle}
-          entering={!initialRectangles.includes(rectangle)}
-          faded={
-            draftRectangle !== null &&
-            draftCoversSeveralCells &&
-            doShikakuRectanglesOverlap(rectangle, draftRectangle)
-          }
-          lit={completed}
-          clearStep={clearSteps[index] ?? null}
-        />
-      ))}
+        {framedRectangle && (
+          <ShikakuDraftFrame
+            board={board}
+            rectangle={framedRectangle}
+            openings={house.openings}
+          />
+        )}
+        {rectangles.map((rectangle, index) => (
+          <ShikakuPiece
+            key={getRectangleKey(rectangle)}
+            board={board}
+            rectangle={rectangle}
+            layout={house.rooms.get(rectangle)}
+            entering={!initialRectangles.includes(rectangle)}
+            faded={
+              draftRectangle !== null &&
+              draftCoversSeveralCells &&
+              doShikakuRectanglesOverlap(rectangle, draftRectangle)
+            }
+            lit={completed}
+            clearStep={clearSteps[index] ?? null}
+          />
+        ))}
+        {completed &&
+          rectangles.map((rectangle, index) => (
+            <ShikakuRoomLight
+              key={getRectangleKey(rectangle)}
+              board={board}
+              rectangle={rectangle}
+              clearStep={clearSteps[index] ?? null}
+            />
+          ))}
+      </div>
       <div
         className="absolute inset-0 grid"
         style={{
@@ -416,17 +493,16 @@ export function ShikakuBoard({
         />
       ))}
       {completed && (
-        <span
-          aria-hidden="true"
-          data-clear-part="outer-wall"
-          className="pointer-events-none absolute -inset-2.5 border-10 border-(--floor-plan-wall)"
+        <ShikakuOuterWall
+          board={board}
+          windows={[...house.rooms.values()].flatMap(
+            ({ window }) => window ?? [],
+          )}
         />
       )}
-      {outlinedRectangle && !draft && (
-        <ShikakuDraftFrame board={board} rectangle={outlinedRectangle} />
-      )}
-      {draft && draftRectangle && (
-        <ShikakuDraft
+      {/* 始めのマスだけの間は離しても何も引かないので、札を出さない。 */}
+      {draft && draftRectangle && draftCoversSeveralCells && (
+        <ShikakuDraftTag
           board={board}
           rectangle={draftRectangle}
           endCellIndex={draft.endCellIndex}

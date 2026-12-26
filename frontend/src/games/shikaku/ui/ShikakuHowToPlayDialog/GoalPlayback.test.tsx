@@ -76,14 +76,14 @@ describe("GoalPlayback", () => {
     expect([before, after]).toEqual([0, 2]);
   });
 
-  test("引いた四角ごとに、家具を置く動きを一度だけ流し、最後は外の壁で囲むこと", () => {
+  test("引いた四角ごとに、床を敷く動きを一度だけ流し、最後は外の壁で囲むこと", () => {
     playUntilCelebration();
 
-    const furnishings = animate.mock.contexts.filter((element) =>
-      (element as unknown as Element).matches('[data-room-part="furniture"]'),
+    const floorings = animate.mock.contexts.filter((element) =>
+      (element as unknown as Element).matches('[data-room-part="floor"]'),
     );
 
-    expect(furnishings).toHaveLength(goalCount);
+    expect(floorings).toHaveLength(goalCount);
     expect(countRooms()).toBe(goalCount);
     expect(isHoused()).toBe(true);
   });

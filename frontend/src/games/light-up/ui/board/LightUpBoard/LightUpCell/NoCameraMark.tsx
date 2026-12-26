@@ -18,9 +18,9 @@ export function NoCameraMark({ floor }: NoCameraMarkProps) {
       )}
     >
       <path
-        d="M39 39 61 61M61 39 39 61"
-        strokeWidth={6}
+        d="M38 38 62 62M62 38 38 62"
         strokeLinecap="round"
+        className="stroke-(length:--light-up-mark-line-width)"
       />
     </svg>
   );

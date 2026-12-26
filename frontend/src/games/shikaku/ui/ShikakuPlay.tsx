@@ -29,6 +29,7 @@ type ShikakuPlayProps = GamePlayScreenProps<ShikakuDifficulty, ShikakuResult> &
   UndoableGamePlayScreenProps & {
     board: ShikakuBoardState;
     rectangles: readonly ShikakuDrawnRectangle[];
+    history: readonly (readonly ShikakuDrawnRectangle[])[];
     operation: ShikakuOperation | null;
     onDrawRectangle: (rectangle: ShikakuRectangle) => void;
     onRemoveRectangle: (cellIndex: number) => void;
@@ -42,6 +43,7 @@ export function ShikakuPlay({
   recordFeedback,
   board,
   rectangles,
+  history,
   operation,
   canUndo,
   onDrawRectangle,
@@ -95,7 +97,7 @@ export function ShikakuPlay({
       )}
     >
       {/* 画面の端から始まるタッチはブラウザの戻る操作に取られるので、左右に 16px を残す。 */}
-      <main className="flex min-h-0 flex-1 items-center justify-center px-4 py-2 [container-type:size]">
+      <main className="flex min-h-0 flex-1 items-center justify-center px-4 [container-type:size]">
         <div
           style={{
             aspectRatio: `${board.columns} / ${board.rows}`,
@@ -110,6 +112,7 @@ export function ShikakuPlay({
             <ShikakuBoard
               board={board}
               rectangles={rectangles}
+              history={history}
               interactionDisabled={progress !== "playing"}
               completed={progress !== "playing"}
               onDrawRectangle={onDrawRectangle}
@@ -123,10 +126,8 @@ export function ShikakuPlay({
           solved={progress !== "playing"}
         />
       </main>
-      <footer className="grid h-28 shrink-0 items-end px-4 pb-2">
-        <div className="flex h-14 items-center justify-center">
-          <UndoButton disabled={!canUndo} onUndo={onUndo} />
-        </div>
+      <footer className="flex shrink-0 justify-center px-4 pt-5.5 pb-6.75">
+        <UndoButton disabled={!canUndo} onUndo={onUndo} />
       </footer>
     </GamePlayFrame>
   );

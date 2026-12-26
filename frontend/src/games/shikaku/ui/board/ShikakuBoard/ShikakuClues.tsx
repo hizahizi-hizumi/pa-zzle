@@ -1,30 +1,34 @@
+import { playPartStyles } from "@/components/play-part-styles";
 import {
   getShikakuCellPosition,
   listShikakuRectangleCellIndices,
   type ShikakuBoard,
   type ShikakuRectangle,
 } from "@/games/shikaku/puzzle/board";
-import { CELL_UNIT } from "@/games/shikaku/ui/board/board-geometry";
+import {
+  CELL_UNIT,
+  getPixelLength,
+} from "@/games/shikaku/ui/board/board-geometry";
 import { cn } from "@/lib/utils";
 
 type ShikakuCluesProps = {
   board: ShikakuBoard;
   area: ShikakuRectangle;
-  ground: "blueprint" | "violated" | "room";
+  ground: "paper" | "violated" | "room";
 };
 
-const FONT_SIZE = 56;
-const PLATE_WIDTH = 74;
-const PLATE_HEIGHT = 62;
-const PLATE_RADIUS = 10;
+const FONT_SIZE = 52;
+const HALO_WIDTH_PX = 9;
 
-const colorClassNames = {
-  blueprint: "fill-(--floor-plan-blueprint-clue)",
-  violated: "fill-(--floor-plan-violated-clue)",
-  room: "fill-(--floor-plan-room-clue)",
+const figureClassNames = {
+  paper: playPartStyles.given,
+  violated: cn(
+    playPartStyles.wrong,
+    "stroke-play-wrong-face [paint-order:stroke]",
+  ),
+  room: playPartStyles.done,
 } as const satisfies Record<ShikakuCluesProps["ground"], string>;
 
-/** 部屋の中の数字は、床の模様と家具に紛れないよう、広さの札に載せる。 */
 export function ShikakuClues({ board, area, ground }: ShikakuCluesProps) {
   return listShikakuRectangleCellIndices(board, area).map((cellIndex) => {
     const clue = board.clues[cellIndex] ?? null;
@@ -32,31 +36,25 @@ export function ShikakuClues({ board, area, ground }: ShikakuCluesProps) {
       return null;
     }
     const { row, column } = getShikakuCellPosition(board, cellIndex);
-    const x = (column + 0.5) * CELL_UNIT;
-    const y = (row + 0.5) * CELL_UNIT;
     return (
-      <g key={cellIndex}>
-        {ground === "room" && (
-          <rect
-            className="fill-(--floor-plan-clue-plate)"
-            x={x - PLATE_WIDTH / 2}
-            y={y - PLATE_HEIGHT / 2}
-            width={PLATE_WIDTH}
-            height={PLATE_HEIGHT}
-            rx={PLATE_RADIUS}
-          />
-        )}
-        <text
-          className={cn("font-bold font-sans", colorClassNames[ground])}
-          fontSize={FONT_SIZE}
-          textAnchor="middle"
-          x={x}
-          y={y}
-          dy="0.36em"
-        >
-          {clue}
-        </text>
-      </g>
+      <text
+        key={cellIndex}
+        className={figureClassNames[ground]}
+        // 反した四角では、斜線に紛れないよう、数字のまわりを面の色で空ける。
+        strokeWidth={
+          ground === "violated"
+            ? HALO_WIDTH_PX * getPixelLength(board)
+            : undefined
+        }
+        strokeLinejoin="round"
+        fontSize={FONT_SIZE}
+        textAnchor="middle"
+        x={(column + 0.5) * CELL_UNIT}
+        y={(row + 0.5) * CELL_UNIT}
+        dy="0.355em"
+      >
+        {clue}
+      </text>
     );
   });
 }

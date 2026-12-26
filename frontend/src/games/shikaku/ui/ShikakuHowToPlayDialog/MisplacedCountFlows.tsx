@@ -1,4 +1,5 @@
 import { HowToPlayFlowFigures } from "@/components/HowToPlayFlowFigures";
+import { getPlaySceneAttributes } from "@/components/play-scene";
 import { getShikakuCellPosition } from "@/games/shikaku/puzzle/board";
 import { getRectangleBoxStyle } from "@/games/shikaku/ui/board/board-geometry";
 import { ShikakuBoard } from "@/games/shikaku/ui/board/ShikakuBoard";
@@ -15,7 +16,10 @@ import {
   type ShikakuMisplacedCountFrame,
 } from "@/games/shikaku/ui/ShikakuHowToPlayDialog/misplaced-count-flow";
 import { SHIKAKU_MISPLACED_RECTANGLE_LABEL } from "@/games/shikaku/ui/score-vocabulary";
+import { shikakuGroundDesign } from "@/games/shikaku/ui/shikaku-ground-design";
 import { cn } from "@/lib/utils";
+
+const playScene = getPlaySceneAttributes(shikakuGroundDesign);
 
 function ignoreOperation() {}
 
@@ -35,12 +39,16 @@ function getCellBoxStyle(cellIndex: number) {
 function renderFrame({ rectangles, pressedCell }: ShikakuMisplacedCountFrame) {
   return (
     <span
+      {...playScene}
       inert
       className={cn(
         "block shrink-0 [clip-path:inset(0)]",
         shikakuFlowCellClassName,
       )}
-      style={getShikakuFlowFrameStyle(misplacedCountBoard)}
+      style={{
+        ...playScene.style,
+        ...getShikakuFlowFrameStyle(misplacedCountBoard),
+      }}
     >
       <span className="relative block size-full">
         <ShikakuBoard
@@ -53,7 +61,7 @@ function renderFrame({ rectangles, pressedCell }: ShikakuMisplacedCountFrame) {
         {pressedCell !== null && (
           <span
             data-pressed-cell={pressedCell}
-            className="absolute border-2 border-white"
+            className="absolute border-2 border-play-line border-dashed"
             style={getCellBoxStyle(pressedCell)}
           />
         )}

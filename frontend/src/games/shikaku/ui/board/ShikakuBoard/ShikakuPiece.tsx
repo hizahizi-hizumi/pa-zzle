@@ -6,6 +6,7 @@ import {
   type ShikakuDrawnRectangle,
 } from "@/games/shikaku/puzzle/rooms";
 import { getRectangleBoxStyle } from "@/games/shikaku/ui/board/board-geometry";
+import type { RoomLayout } from "@/games/shikaku/ui/board/ShikakuBoard/room-layout";
 import {
   animateBuilding,
   animateHatching,
@@ -18,6 +19,8 @@ import { cn } from "@/lib/utils";
 type ShikakuPieceProps = {
   board: ShikakuBoard;
   rectangle: ShikakuDrawnRectangle;
+  /** 決まりに反した四角では省く。 */
+  layout?: RoomLayout;
   /** 描き始めに、部屋ができる動きを見せる。 */
   entering: boolean;
   /** 指を離すと消えることを、薄くして知らせる。 */
@@ -30,6 +33,7 @@ type ShikakuPieceProps = {
 export function ShikakuPiece({
   board,
   rectangle,
+  layout,
   entering,
   faded,
   lit,
@@ -55,14 +59,19 @@ export function ShikakuPiece({
       aria-hidden="true"
       data-piece={isShikakuRoom(rectangle) ? "room" : "violated"}
       data-faded={faded || undefined}
-      className={cn("pointer-events-none absolute", faded && "opacity-30")}
+      className={cn(
+        "pointer-events-none absolute",
+        // 壁は隣の四角へ半分はみ出すので、部屋を赤い四角より上に重ねる。
+        faded ? "opacity-30" : isShikakuRoom(rectangle) ? "z-3" : "z-2",
+      )}
       style={getRectangleBoxStyle(board, rectangle)}
     >
-      {isShikakuRoom(rectangle) ? (
+      {isShikakuRoom(rectangle) && layout ? (
         <ShikakuRoom
           ref={drawingRef}
           board={board}
           room={rectangle}
+          layout={layout}
           faded={faded}
           lit={lit}
           clearStep={clearStep}
@@ -73,20 +82,6 @@ export function ShikakuPiece({
           board={board}
           rectangle={rectangle}
         />
-      )}
-      {lit && (
-        <>
-          <span
-            data-clear-part="dusk"
-            data-clear-step={clearStep ?? undefined}
-            className="absolute inset-0 bg-(--floor-plan-dusk) opacity-0"
-          />
-          <span
-            data-clear-part="glow"
-            data-clear-step={clearStep ?? undefined}
-            className="absolute inset-0 bg-(--floor-plan-light) opacity-0"
-          />
-        </>
       )}
     </span>
   );

@@ -6,6 +6,7 @@ import {
   type ShikakuDrawnRectangle,
 } from "@/games/shikaku/puzzle/rooms";
 import { getRectangleBoxStyle } from "@/games/shikaku/ui/board/board-geometry";
+import type { RoomLayout } from "@/games/shikaku/ui/board/ShikakuBoard/room-layout";
 import { animateErasing } from "@/games/shikaku/ui/board/ShikakuBoard/room-motion";
 import { ShikakuRoom } from "@/games/shikaku/ui/board/ShikakuBoard/ShikakuRoom";
 import { ShikakuViolation } from "@/games/shikaku/ui/board/ShikakuBoard/ShikakuViolation";
@@ -14,13 +15,16 @@ import { prefersReducedMotion, waitForAnimations } from "@/lib/motion";
 type ShikakuErasingProps = {
   board: ShikakuBoard;
   rectangle: ShikakuDrawnRectangle;
+  /** 決まりに反した四角では省く。 */
+  layout?: RoomLayout;
   onFinished: () => void;
 };
 
-/** 消えた四角が端から消されて、下の方眼が見えるまで。 */
+/** 消えた四角が端から消されて、下の紙が見えるまで。 */
 export function ShikakuErasing({
   board,
   rectangle,
+  layout,
   onFinished,
 }: ShikakuErasingProps) {
   const drawingRef = useRef<SVGSVGElement>(null);
@@ -44,8 +48,13 @@ export function ShikakuErasing({
       className="pointer-events-none absolute"
       style={getRectangleBoxStyle(board, rectangle)}
     >
-      {isShikakuRoom(rectangle) ? (
-        <ShikakuRoom ref={drawingRef} board={board} room={rectangle} />
+      {isShikakuRoom(rectangle) && layout ? (
+        <ShikakuRoom
+          ref={drawingRef}
+          board={board}
+          room={rectangle}
+          layout={layout}
+        />
       ) : (
         <ShikakuViolation
           ref={drawingRef}

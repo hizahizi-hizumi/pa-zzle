@@ -3,44 +3,26 @@ import type { CSSProperties } from "react";
 import type { ShikakuRoomKind } from "@/games/shikaku/puzzle/rooms";
 
 export const floorPlanColors = {
-  ground: "#b7c9db",
-  paper: "#f6f3ea",
-  blueprint: "#25527f",
-  "blueprint-fine-line": "#31608d",
-  "blueprint-line": "#86b0d6",
-  "blueprint-clue": "#f1f8ff",
-  wall: "#22303f",
-  door: "#cf9354",
-  window: "#a5dcf5",
+  paper: "#e4eefa",
+  furniture: "#fffefb",
+  /** 家具の輪郭と、戸の開く跡。 */
+  "thin-line": "color-mix(in oklab, var(--play-line-color) 55%, white)",
   "window-lit": "#ffd873",
   light: "#ffcf6b",
   dusk: "#14253a",
-  "clue-plate": "#fffdf6",
-  "room-clue": "#1d2a38",
-  "violated-face": "#c93226",
-  "violated-hatch": "#93190f",
-  "violated-line": "#ffd9d3",
-  "violated-clue": "#ffffff",
-  "draft-line": "#ffffff",
-  "draft-edge": "#12304f",
-  "count-tag": "#12304f",
-  "count-text": "#ffffff",
+  "violated-line": "color-mix(in oklab, var(--play-wrong) 45%, white)",
+  "draft-face": "#ffffff",
+  "draft-wall": "color-mix(in oklab, var(--play-own-color) 80%, white)",
 } as const;
 
-export type FloorColors = {
-  face: string;
-  pattern: string;
-  /** マスの区切り。何マスの部屋かを数え直せるようにする。 */
-  seam: string;
-};
-
-export const floorColors: Record<ShikakuRoomKind, FloorColors> = {
-  dining: { face: "#e3b375", pattern: "#d6a263", seam: "#bd8746" },
-  bath: { face: "#aed6e8", pattern: "#c4e2ef", seam: "#82b9d2" },
-  bedroom: { face: "#cfbfe6", pattern: "#bfaddd", seam: "#a891cd" },
-  tatami: { face: "#cdd694", pattern: "#bfca80", seam: "#a5b163" },
-  kitchen: { face: "#efe9dd", pattern: "#e2d9c8", seam: "#c9bca2" },
-  sunroom: { face: "#98d0c2", pattern: "#86c3b4", seam: "#66a998" },
+// 明るさをそろえ、色みで隣の部屋と見分ける。
+export const floorColors: Record<ShikakuRoomKind, string> = {
+  dining: "oklch(0.945 0.032 82)",
+  bath: "oklch(0.945 0.034 185)",
+  bedroom: "oklch(0.945 0.04 305)",
+  tatami: "oklch(0.945 0.036 118)",
+  kitchen: "oklch(0.93 0.008 90)",
+  sunroom: "oklch(0.945 0.045 160)",
 };
 
 export const floorPlanColorStyle = Object.fromEntries(

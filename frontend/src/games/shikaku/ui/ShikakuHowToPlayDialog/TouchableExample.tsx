@@ -1,7 +1,7 @@
 import { HowToPlayExample } from "@/components/HowToPlayExample";
 import { HowToPlayPressHint } from "@/components/HowToPlayPressHint";
 import { HowToPlayVerdict } from "@/components/HowToPlayVerdict";
-import { isShikakuRoomCell } from "@/games/shikaku/ui/board/room-cell";
+import { getPlaySceneAttributes } from "@/components/play-scene";
 import { ShikakuBoard } from "@/games/shikaku/ui/board/ShikakuBoard";
 import {
   judgeShikakuExample,
@@ -16,7 +16,10 @@ import {
   shikakuExampleCellClassName,
 } from "@/games/shikaku/ui/ShikakuHowToPlayDialog/figure-size";
 import { useTouchableExample } from "@/games/shikaku/ui/ShikakuHowToPlayDialog/use-touchable-example";
+import { shikakuGroundDesign } from "@/games/shikaku/ui/shikaku-ground-design";
 import { cn } from "@/lib/utils";
+
+const playScene = getPlaySceneAttributes(shikakuGroundDesign);
 
 type TouchableExampleProps = {
   example: ShikakuHowToPlayExample;
@@ -97,13 +100,16 @@ export function TouchableExample({ example, rule }: TouchableExampleProps) {
     <HowToPlayExample
       figure={
         <div
+          {...playScene}
           className={cn("shrink-0", shikakuExampleCellClassName)}
-          style={getShikakuFigureBoxStyle(board)}
+          style={{ ...playScene.style, ...getShikakuFigureBoxStyle(board) }}
         >
           <ShikakuBoard
             board={board}
             rectangles={rectangles}
             interactionDisabled={false}
+            // 小さな部屋では、なぞる手がかりの指と枠が家具に重なる。
+            furnished={false}
             cellOverlays={
               changed
                 ? undefined
@@ -113,11 +119,7 @@ export function TouchableExample({ example, rule }: TouchableExampleProps) {
                         cellIndex,
                         <HowToPlayPressHint
                           key={cellIndex}
-                          ground={
-                            isShikakuRoomCell(board, rectangles, cellIndex)
-                              ? "light"
-                              : "dark"
-                          }
+                          ground="light"
                           outline="square"
                           pointer={showsPointer ? "center" : "none"}
                         />,

@@ -12,6 +12,7 @@ import { HowToPlayRule } from "@/components/HowToPlayRule";
 import { HowToPlayScoreRow } from "@/components/HowToPlayScoreRow";
 import { HowToPlaySection } from "@/components/HowToPlaySection";
 import { playMenuOperationItems } from "@/components/play-menu-operations";
+import { getPlaySceneAttributes } from "@/components/play-scene";
 import { UndoButton } from "@/components/UndoButton";
 import {
   PLAY_OPERATION_LABELS,
@@ -31,7 +32,6 @@ import {
   shikakuRemoveKeys,
 } from "@/games/shikaku/ui/board/keyboard-input";
 import { ShikakuCountTag } from "@/games/shikaku/ui/board/ShikakuCountTag";
-import { floorPlanColorStyle } from "@/games/shikaku/ui/floor-plan-colors";
 import {
   countShikakuExampleTracedCells,
   type ShikakuExampleRule,
@@ -53,6 +53,8 @@ import { MisplacedCountFlows } from "@/games/shikaku/ui/ShikakuHowToPlayDialog/M
 import { TouchableExample } from "@/games/shikaku/ui/ShikakuHowToPlayDialog/TouchableExample";
 import { SHIKAKU_MISPLACED_RECTANGLE_LABEL } from "@/games/shikaku/ui/score-vocabulary";
 import { shikakuGroundDesign } from "@/games/shikaku/ui/shikaku-ground-design";
+
+const playScene = getPlaySceneAttributes(shikakuGroundDesign);
 
 type ShikakuHowToPlayDialogProps = {
   open: boolean;
@@ -243,7 +245,7 @@ export function ShikakuHowToPlayDialog({
           })}
           {renderRule({
             text: "部屋に/なった四角でも/場所が/違うことが/あります。",
-            note: "数字が/1つだけで/マスの数と/同じ四角は/部屋に/なります。/床と家具の違いは/隣の部屋と/見分けるためです。",
+            note: "数字が/1つだけで/マスの数と/同じ四角は/部屋に/なります。/床の色の違いは/隣の部屋と/見分けるためです。",
             rule: "placement",
             examples: placementExamples,
           })}
@@ -258,7 +260,7 @@ export function ShikakuHowToPlayDialog({
             )}
             <HowToPlayOperationRow
               visual={
-                <span aria-hidden="true" inert style={floorPlanColorStyle}>
+                <span aria-hidden="true" inert {...playScene}>
                   <ShikakuCountTag count={drawExampleCellCount} />
                 </span>
               }
