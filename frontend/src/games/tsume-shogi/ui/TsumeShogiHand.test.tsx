@@ -19,8 +19,11 @@ import {
 } from "@/games/tsume-shogi/ui/TsumeShogiHand";
 import { tsumeShogiToneClassNames } from "@/games/tsume-shogi/ui/tsume-shogi-tone";
 
+const emptyHand = Object.fromEntries(
+  tsumeShogiHandPieceTypes.map((type) => [type, 0]),
+) as TsumeShogiHandCounts;
 const hand = {
-  ...Object.fromEntries(tsumeShogiHandPieceTypes.map((type) => [type, 0])),
+  ...emptyHand,
   gold: 1,
   silver: 2,
 } as TsumeShogiHandCounts;
@@ -80,13 +83,12 @@ describe("TsumeShogiHand", () => {
       { name: "金 1枚", selected: true },
       { name: "銀 2枚", selected: false },
     ])(
-      "$name に選択中の地の色が付くかどうかが $selected であること",
+      "$name に持ち上げた影が付くかどうかが $selected であること",
       ({ name, selected }) => {
-        const highlighted = getHandPiece(name).className.includes(
-          tsumeShogiToneClassNames.handSelected,
-        );
+        const lifted =
+          getHandPiece(name).querySelector("svg")?.style.filter !== "";
 
-        expect(highlighted).toBe(selected);
+        expect(lifted).toBe(selected);
       },
     );
   });
@@ -167,6 +169,26 @@ describe("TsumeShogiHand", () => {
       );
 
       expect(flashed).toBe(false);
+    });
+  });
+
+  describe("持駒が無い場合", () => {
+    beforeEach(() => {
+      render(
+        <TsumeShogiHand
+          hand={emptyHand}
+          selectedPieceType={null}
+          availability="available"
+          rejection={null}
+          onSelectHandPiece={onSelectHandPiece}
+        />,
+      );
+    });
+
+    test("攻方の持駒が無いことを字で示すこと", () => {
+      const pieces = screen.getByRole("group", { name: "攻方の持駒" });
+
+      expect(pieces.textContent).toBe("攻方の持駒なし");
     });
   });
 

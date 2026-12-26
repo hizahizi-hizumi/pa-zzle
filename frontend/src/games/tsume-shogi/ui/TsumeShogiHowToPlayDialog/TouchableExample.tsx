@@ -13,7 +13,10 @@ import {
 import type { TsumeShogiHowToPlayExample } from "@/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/figure-boards";
 import { tsumeShogiFigureSceneAttributes } from "@/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/figure-scene";
 import { tsumeShogiFigureSquareClassName } from "@/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/figure-size";
-import { HowToPlayBoard } from "@/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/HowToPlayBoard";
+import {
+  HowToPlayBoard,
+  tsumeShogiFigureFrameWidths,
+} from "@/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/HowToPlayBoard";
 import { ExampleCaption } from "@/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/TouchableExample/ExampleCaption";
 import {
   describeTsumeShogiExampleCaption,
@@ -110,7 +113,10 @@ export function TouchableExample({ example }: TouchableExampleProps) {
             />
           </TsumeShogiClearAnimation>
           {showsHand ? (
-            <div className="h-(--komadai-height)">
+            <div
+              className="h-(--komadai-height)"
+              style={{ paddingRight: tsumeShogiFigureFrameWidths.labeled }}
+            >
               <TsumeShogiHand
                 hand={view.attackerHand}
                 selectedPieceType={
