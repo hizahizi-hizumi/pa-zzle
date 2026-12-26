@@ -34,9 +34,7 @@ const brittleHalves = [
 const BRITTLE_ROUNDING = 0.06;
 const brittleCrack = `M${left + size * 0.42} ${top + size * 0.3}L${left + size * 0.2} ${top + size * 0.38}M${left + size * 0.6} ${top + size * 0.52}L${left + size * 0.82} ${top + size * 0.46}M${left + size * 0.46} ${top + size * 0.76}L${left + size * 0.26} ${top + size * 0.82}`;
 
-const THIN_ICE_DEPTH = 0.05;
-const WATER_DEPTH = 0.13;
-const NEAR_EDGE = 0.04;
+const WATER_SHADE_DEPTH = 0.1;
 
 const floorGrit = [
   [0.18, 0.32, 0.12],
@@ -59,9 +57,6 @@ const thinIceTurns = [
   { mirrorX: false, mirrorY: true },
   { mirrorX: true, mirrorY: true },
 ] as const;
-
-/** 滑る氷の塊の上の面は少し透かし、下のゴールが塊越しに見えるようにする。 */
-const ICE_BLOCK_FACE_OPACITY = 0.9;
 
 export function IceFloorMazeCellFace({
   kind,
@@ -116,7 +111,7 @@ export function IceFloorMazeCellFace({
       );
     }
     case "thin-ice": {
-      // ひびの形が並んで同じに見えないよう、マスごとに左右・上下を裏返す。縁の明暗は、裏返した後も光の向きに合うよう逆に描く。
+      // ひびの形が並んで同じに見えないよう、マスごとに左右・上下を裏返す。
       const turn = thinIceTurns[cellIndex % thinIceTurns.length]!;
       return (
         <g
@@ -130,13 +125,7 @@ export function IceFloorMazeCellFace({
               clipPath={`url(#${clipId})`}
               style={splitPieceStyle}
             >
-              {renderSunken(
-                palette.thinIce,
-                palette.sunkenEdgeShade,
-                palette.sunkenEdgeLit,
-                THIN_ICE_DEPTH,
-                turn,
-              )}
+              <rect width={1} height={1} fill={palette.thinIce} />
               <path
                 d={crackPath}
                 fill="none"
@@ -182,12 +171,14 @@ export function IceFloorMazeCellFace({
     case "water":
       return (
         <>
-          {renderSunken(
-            palette.water,
-            palette.waterEdgeShade,
-            palette.sunkenEdgeLit,
-            WATER_DEPTH,
-          )}
+          <rect width={1} height={1} fill={palette.waterShade} />
+          <rect
+            x={WATER_SHADE_DEPTH}
+            y={WATER_SHADE_DEPTH}
+            width={1 - WATER_SHADE_DEPTH}
+            height={1 - WATER_SHADE_DEPTH}
+            fill={palette.water}
+          />
           <path
             d={iceFloorMazeWaves}
             fill="none"
@@ -249,7 +240,6 @@ export function IceFloorMazeCellFace({
             palette.iceBlock,
             palette.iceBlockLit,
             palette.iceBlockShade,
-            ICE_BLOCK_FACE_OPACITY,
           )}
         </>
       );
@@ -269,12 +259,7 @@ function renderRaisedShadow() {
   );
 }
 
-function renderRaisedBlock(
-  face: string,
-  lit: string,
-  shaded: string,
-  faceOpacity: number,
-) {
+function renderRaisedBlock(face: string, lit: string, shaded: string) {
   return (
     <>
       <rect
@@ -300,43 +285,6 @@ function renderRaisedBlock(
         height={size - bevel * 2}
         rx={radius * 0.6}
         fill={face}
-        fillOpacity={faceOpacity}
-      />
-    </>
-  );
-}
-
-/**
- * 氷より低い面は立ち上がるものと逆に上・左を陰にする。
- * 親が裏返すときも光源が変わらないよう、turn に応じて縁を反転する。
- */
-function renderSunken(
-  surface: string,
-  shaded: string,
-  lit: string,
-  depth: number,
-  turn: { mirrorX: boolean; mirrorY: boolean } = {
-    mirrorX: false,
-    mirrorY: false,
-  },
-) {
-  const span = 1 - depth - NEAR_EDGE;
-  return (
-    <>
-      <rect width={1} height={1} fill={lit} />
-      <rect
-        x={turn.mirrorX ? NEAR_EDGE : 0}
-        y={turn.mirrorY ? NEAR_EDGE : 0}
-        width={1 - NEAR_EDGE}
-        height={1 - NEAR_EDGE}
-        fill={shaded}
-      />
-      <rect
-        x={turn.mirrorX ? NEAR_EDGE : depth}
-        y={turn.mirrorY ? NEAR_EDGE : depth}
-        width={span}
-        height={span}
-        fill={surface}
       />
     </>
   );

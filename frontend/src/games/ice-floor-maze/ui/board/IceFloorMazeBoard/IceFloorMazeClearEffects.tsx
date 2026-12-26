@@ -1,7 +1,10 @@
 import { type Ref, useId } from "react";
 
 import type { IceFloorMazeBoard } from "@/games/ice-floor-maze/puzzle/board";
-import { getIceFloorMazeCellCenter } from "@/games/ice-floor-maze/ui/board/board-geometry";
+import {
+  getIceFloorMazeCellCenter,
+  ICE_FLOOR_MAZE_SHEEN_RUN_PER_RISE,
+} from "@/games/ice-floor-maze/ui/board/board-geometry";
 import { iceFloorMazeGoalRing } from "@/games/ice-floor-maze/ui/board/IceFloorMazeBoard/IceFloorMazeGoalBurst";
 import {
   createIceFloorMazeDrawnCellPath,
@@ -66,9 +69,9 @@ export function IceFloorMazeClearEffects({
       <g clipPath={`url(#${clipId})`}>
         <line
           data-clear-sweep=""
-          x1={0}
+          x1={-(board.height + 2) * ICE_FLOOR_MAZE_SHEEN_RUN_PER_RISE}
           y1={-1}
-          x2={-board.height - 2}
+          x2={0}
           y2={board.height + 1}
           stroke={iceFloorMazeTone.iceSheen}
           strokeOpacity={SWEEP_OPACITY}

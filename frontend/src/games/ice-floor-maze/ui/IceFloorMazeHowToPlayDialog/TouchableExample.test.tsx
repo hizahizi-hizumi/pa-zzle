@@ -270,16 +270,16 @@ describe("TouchableExample", () => {
       renderExample(example);
     });
 
-    test("動けない手の手がかりは、すぐ隣のもろい岩に重ねる矢印の線を引かず、駒の枠の内側に矢じりだけを置くこと", () => {
-      const hint = getBoard().querySelector("[data-swipe-hint]");
+    test("動けない手の手がかりは、矢印を駒とすぐ隣のもろい岩に重ねず、駒の上の空いたマスに置くこと", () => {
+      const hint = getBoard().querySelector("[data-swipe-hint-blocked]");
+      const arrow = hint?.querySelector("[data-hint-arrow]");
+      const row = Math.floor(example.start / example.board.width);
 
-      const parts = [
-        hint?.hasAttribute("data-swipe-hint-blocked"),
-        hint?.querySelector("[data-hint-arrow]") !== null,
-        hint?.querySelector("[data-hint-arrowhead]") !== null,
-      ];
+      const heights = ["y1", "y2"].map((name) =>
+        Math.floor(Number(arrow?.getAttribute(name))),
+      );
 
-      expect(parts).toEqual([true, false, true]);
+      expect(heights).toEqual([row - 1, row - 1]);
     });
 
     test("動けない手では盤面を変えず、本番の組み立てと同じ動けなかった入力を本番の効果音のフックへ渡して動けない音を鳴らし、手がかりを消すこと", () => {

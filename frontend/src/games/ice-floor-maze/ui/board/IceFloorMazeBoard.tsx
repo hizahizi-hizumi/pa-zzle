@@ -11,6 +11,7 @@ import type { IceFloorMazeStateCell } from "@/games/ice-floor-maze/puzzle/state"
 import {
   getIceFloorMazeBoardViewBox,
   getIceFloorMazeCellCenter,
+  ICE_FLOOR_MAZE_WALL_THICKNESS,
   iceFloorMazeDirectionVectors,
 } from "@/games/ice-floor-maze/ui/board/board-geometry";
 import type { IceFloorMazeCellCue } from "@/games/ice-floor-maze/ui/board/cell-cue";
@@ -100,6 +101,9 @@ const SPIN_DEGREES_PER_CELL = 26;
 const GLIDE_STRETCH_PER_CELL = 0.035;
 const GLIDE_STRETCH_MAX = 0.16;
 const GLIDE_EASING = "linear";
+
+/** 塊は動かせばゴールが空くので、塊の下にゴールがあると分かる濃さで、塊の上に透かして描く。 */
+const COVERED_GOAL_OPACITY = 0.5;
 
 const CLEAR_BURST_DURATION_MS = 560;
 const CLEAR_POP_DURATION_MS = 360;
@@ -279,6 +283,8 @@ export function IceFloorMazeBoard({
           aspectRatio,
           // PC の広い画面でも盤面を読みやすい大きさに留める。
           width: `min(100cqw, min(100cqh, 44rem) * ${aspectRatio})`,
+          // チュートリアルの覆いは角丸を短い辺に対する割合で読むので、外壁の角の丸みをその割合で渡す。
+          borderRadius: `${(ICE_FLOOR_MAZE_WALL_THICKNESS / Math.min(viewBox.width, viewBox.height)) * 100}%`,
         }}
       >
         <svg
@@ -327,6 +333,15 @@ export function IceFloorMazeBoard({
           ) : null}
           {goalCenter === null || goal === null ? null : (
             <>
+              {blocks.includes(goal) ? (
+                <g
+                  data-covered-goal=""
+                  transform={`translate(${goalCenter.x} ${goalCenter.y})`}
+                  opacity={COVERED_GOAL_OPACITY}
+                >
+                  <IceFloorMazeGoalMark />
+                </g>
+              ) : null}
               {/* 輪が周りの地形に隠れないよう、ゴールの印とは別の上の層に描く。 */}
               <g transform={`translate(${goalCenter.x} ${goalCenter.y})`}>
                 <IceFloorMazeGoalBurst ref={goalBurstRef} />

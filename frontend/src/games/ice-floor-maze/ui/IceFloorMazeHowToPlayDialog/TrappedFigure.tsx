@@ -5,7 +5,6 @@ import {
   IceFloorMazeTrappedNotice,
   TRAPPED_NOTICE_LABEL,
 } from "@/games/ice-floor-maze/ui/IceFloorMazeTrappedNotice";
-import { iceFloorMazeTone } from "@/games/ice-floor-maze/ui/ice-floor-maze-tone";
 import { cn } from "@/lib/utils";
 
 function ignoreNoticePress() {}
@@ -16,7 +15,7 @@ export function TrappedFigure() {
       role="img"
       aria-label={`${TRAPPED_NOTICE_LABEL}盤面と知らせ`}
       className={cn(
-        "flex flex-col items-center gap-2",
+        "mx-auto flex w-fit flex-col items-center rounded-lg bg-play-ground p-4",
         iceFloorMazeFigureCellClassNames.example,
       )}
     >
@@ -27,12 +26,7 @@ export function TrappedFigure() {
         trail={trappedFigure.trail}
       />
       {}
-      <span
-        aria-hidden="true"
-        inert
-        className="flex rounded-md"
-        style={{ backgroundColor: iceFloorMazeTone.snowfield }}
-      >
+      <span aria-hidden="true" inert>
         <IceFloorMazeTrappedNotice
           canUndo
           onUndo={ignoreNoticePress}

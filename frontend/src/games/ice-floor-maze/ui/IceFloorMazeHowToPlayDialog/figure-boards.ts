@@ -119,7 +119,7 @@ export const floorRuleExample = defineExample(
 );
 
 export const thinIceRuleExample = defineExample(
-  [".....", "Sc...", "....."],
+  [".....", "S.c..", "....."],
   ["right", "left"],
   { kind: "outcome", focus: "crack" },
 );
