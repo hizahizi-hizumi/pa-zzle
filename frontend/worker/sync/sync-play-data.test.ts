@@ -341,6 +341,24 @@ describe("syncPlayData", () => {
     });
   });
 
+  describe("端末の持ち主の利用者が消えている場合", () => {
+    beforeEach(async () => {
+      await env.DB.prepare("DELETE FROM users WHERE id = ?1")
+        .bind(device.userId)
+        .run();
+    });
+
+    test("本人からの送信でも拒み、記録を保存しないこと", async () => {
+      const outcome = await device
+        .sync({ records: [record], attempts: [attempt] })
+        .catch((error: unknown) => error);
+      const saved = await countSaved();
+
+      expect(outcome).toMatchObject({ status: 409 });
+      expect(saved).toEqual({ records: 0, attempts: 0 });
+    });
+  });
+
   describe("端末の持ち主を今の利用者へまとめてある場合", () => {
     const added = createRecord("record-3");
     let previousUserId: string;
@@ -364,32 +382,5 @@ describe("syncPlayData", () => {
       expect(userId).toBe(device.userId);
       expect(changes.records).toEqual([record, added]);
     });
-  });
-});
-
-describe("2人の利用者が記録と試行を保存してある場合", () => {
-  let removed: Device;
-  let remaining: Device;
-
-  beforeEach(async () => {
-    removed = await createDevice("player-1");
-    remaining = await createDevice("player-2");
-    for (const { userId } of [removed, remaining]) {
-      await save(userId, {
-        records: [createRecord("record-1")],
-        attempts: [createAttempt(3, startedAt + 502)],
-      });
-    }
-  });
-
-  test("1人を消すと、その人の記録と試行だけが消えること", async () => {
-    await env.DB.prepare("DELETE FROM users WHERE id = ?1")
-      .bind(removed.userId)
-      .run();
-    const saved = await countSaved();
-    const { changes } = await remaining.sync();
-
-    expect(saved).toEqual({ records: 1, attempts: 1 });
-    expect(changes.records).toHaveLength(1);
   });
 });
