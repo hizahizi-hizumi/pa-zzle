@@ -44,7 +44,7 @@ import { CornerVerdictMark } from "@/games/magic-square/ui/MagicSquareHowToPlayD
 import { useTouchableExample } from "@/games/magic-square/ui/MagicSquareHowToPlayDialog/use-touchable-example";
 import { MagicSquareNumberPad } from "@/games/magic-square/ui/MagicSquareNumberPad";
 import { magicSquareGroundDesign } from "@/games/magic-square/ui/magic-square-ground-design";
-import { splitMagicSquareRejection } from "@/games/magic-square/ui/magic-square-rejection";
+import { findMagicSquareCellRejection } from "@/games/magic-square/ui/magic-square-rejection";
 import { MEMO_INPUT_LABEL } from "@/games/play-vocabulary";
 
 type TouchableExampleCaption = "line" | "given" | "used-values" | "memo";
@@ -118,7 +118,7 @@ export function TouchableExample({
     toggleMemoInput,
     undo,
   } = useTouchableExample(example.boards, example.hints, startState);
-  const rejection = splitMagicSquareRejection(operation);
+  const rejection = findMagicSquareCellRejection(operation);
   const columns = Math.max(
     ...example.boards.map(
       ({ region }) =>
@@ -135,10 +135,7 @@ export function TouchableExample({
           return null;
         }
         const valueStates = valueStatesFor(boardIndex);
-        const boardRejection =
-          operationBoard === boardIndex
-            ? rejection
-            : { cell: null, value: null };
+        const boardRejection = operationBoard === boardIndex ? rejection : null;
         const hintedCellIndex =
           hint?.kind === "cell" && hint.board === boardIndex
             ? hint.cellIndex
@@ -213,7 +210,7 @@ export function TouchableExample({
                   region={definition.region}
                   selectedCellIndex={session.selectedCellIndex}
                   width={boardWidth}
-                  rejection={boardRejection.cell}
+                  rejection={boardRejection}
                   onSelectCell={(cellIndex) =>
                     selectCell(boardIndex, cellIndex)
                   }
@@ -245,8 +242,9 @@ export function TouchableExample({
                   <MagicSquareNumberPad
                     size={MAGIC_SQUARE_EXAMPLE_SIZE}
                     valueStates={valueStates}
-                    interactionDisabled={cleared}
-                    rejection={boardRejection.value}
+                    canEnterValue={
+                      !cleared && session.selectedCellIndex !== null
+                    }
                     onEnterValue={(value) => enterValue(boardIndex, value)}
                     undoButton={undoButton}
                     memoToggle={memoToggle}

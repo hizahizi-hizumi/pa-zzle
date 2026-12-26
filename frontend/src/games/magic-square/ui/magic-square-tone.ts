@@ -1,4 +1,4 @@
 export const magicSquareTone = {
-  clearGlint: "rgba(236,186,92,0.6)",
+  clearGlint: "color-mix(in oklab, var(--play-touch) 75%, transparent)",
   matchedSum: "var(--play-done)",
 } as const;

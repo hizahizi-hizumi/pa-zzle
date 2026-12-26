@@ -26,7 +26,7 @@ describe("MagicSquareNumberPad", () => {
       <MagicSquareNumberPad
         size={4}
         valueStates={valueStates}
-        interactionDisabled={false}
+        canEnterValue
         onEnterValue={onEnterValue}
       />,
     );
@@ -69,6 +69,27 @@ describe("MagicSquareNumberPad", () => {
   });
 });
 
+describe("数を入れるマスを選んでいない MagicSquareNumberPad", () => {
+  test("どの数も押せなくすること", () => {
+    render(
+      <MagicSquareNumberPad
+        size={4}
+        valueStates={valueStates}
+        canEnterValue={false}
+        onEnterValue={vi.fn()}
+      />,
+    );
+
+    const disabled = within(
+      screen.getByRole("group", { name: "盤面の下に並んだ数" }),
+    )
+      .getAllByRole<HTMLButtonElement>("button")
+      .map((button) => button.disabled);
+
+    expect(disabled).toEqual(Array.from({ length: 16 }, () => true));
+  });
+});
+
 describe("MagicSquareNumberPad の列", () => {
   test.each([
     [4, 8],
@@ -82,7 +103,7 @@ describe("MagicSquareNumberPad の列", () => {
           { length: size * size },
           (): MagicSquareValueState => "available",
         )}
-        interactionDisabled={false}
+        canEnterValue
         onEnterValue={vi.fn()}
       />,
     );
