@@ -35,6 +35,8 @@ import {
   parkingJamTutorial,
 } from "@/games/parking-jam/tutorial/tutorial";
 import {
+  PARKING_JAM_CLEARED_FLOOR_MS,
+  PARKING_JAM_EXIT_MS,
   ParkingJamBoard,
   type ParkingJamDeparture,
 } from "@/games/parking-jam/ui/board/ParkingJamBoard";
@@ -81,10 +83,7 @@ type BoardFocus = {
 
 const noFocus: BoardFocus = { spotlights: [], mark: null };
 
-/** `parking-jam-board.css` の出ていく動き（`pj-exit`）の長さ。 */
-const EXIT_ANIMATION_MS = 520;
-
-const EXIT_STEP_HOLD_MS = EXIT_ANIMATION_MS + 180;
+const EXIT_STEP_HOLD_MS = PARKING_JAM_EXIT_MS + 180;
 
 // 入口のゴールの場面で、盤面が見えきってから車を動かす。
 const DEPARTURE_START_MS = 900;
@@ -99,7 +98,8 @@ const goalDepartures: readonly ParkingJamDeparture[] =
 const GOAL_SCENE_MS =
   DEPARTURE_START_MS +
   (goalDepartures.length - 1) * DEPARTURE_INTERVAL_MS +
-  EXIT_ANIMATION_MS;
+  PARKING_JAM_EXIT_MS +
+  PARKING_JAM_CLEARED_FLOOR_MS;
 
 const goalState = parkingJamTutorial.goal().puzzle;
 

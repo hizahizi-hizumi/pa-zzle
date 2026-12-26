@@ -47,7 +47,7 @@ const { steps } = parkingJamTutorial;
 
 const blockerRules = {
   road: "road",
-  planter: "planter",
+  pillar: "pillar",
   car: "car",
 } as const satisfies Record<
   ParkingJamTutorialBlocker,
@@ -252,7 +252,7 @@ describe("手順", () => {
     });
   });
 
-  const blockerStepCases = (["road", "planter", "car"] as const).map(
+  const blockerStepCases = (["road", "pillar", "car"] as const).map(
     (ruleId) => {
       const index = findStepIndex(ruleId);
       return {
@@ -290,7 +290,7 @@ describe("手順", () => {
       expect(released.earnedRuleIds).toEqual([
         "straight",
         "road",
-        "planter",
+        "pillar",
         "car",
       ]);
       expect(message).toBe(parkingJamTutorial.freePlay);
@@ -393,7 +393,7 @@ describe("findParkingJamTutorialDecider", () => {
     );
   }
 
-  const deciderCases = (["road", "planter", "car"] as const).map((ruleId) => {
+  const deciderCases = (["road", "pillar", "car"] as const).map((ruleId) => {
     const before = playSteps(findStepIndex(ruleId));
     return {
       ruleId,
@@ -513,7 +513,7 @@ describe("performTutorialAction", () => {
 
   const stepViolationCases = [
     ["road", "b", "left", "この先に出口はありません"],
-    ["planter", "c", "right", "植え込みにぶつかりました"],
+    ["pillar", "c", "right", "柱にぶつかりました"],
     ["car", "d", "down", "ほかの車にぶつかりました"],
   ] as const satisfies readonly (readonly [
     ParkingJamTutorialRuleId,

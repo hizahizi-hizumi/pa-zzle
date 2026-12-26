@@ -187,3 +187,30 @@ describe("getVehicleExitTranslation", () => {
     expect(translation.y).toBe(0);
   });
 });
+
+describe("getLotMarksPath", () => {
+  test("駐車場の内側の、マスの角ごとに十字を置くこと", () => {
+    const path = parkingJamBoardGeometry.getLotMarksPath(board, "play");
+
+    expect(path.match(/h/g)).toHaveLength(
+      (board.width - 1) * (board.height - 1),
+    );
+  });
+});
+
+describe("listPillarRects", () => {
+  test("車の入れないマスごとに、マスより小さい柱を1つずつ立てること", () => {
+    const pillars = parkingJamBoardGeometry.listPillarRects({
+      row: 1,
+      column: 2,
+      width: 2,
+      height: 1,
+    });
+
+    expect(pillars.map(({ x }) => Math.floor(x / 100))).toEqual([2, 3]);
+    for (const { width, height } of pillars) {
+      expect(width).toBeLessThan(PARKING_JAM_CELL);
+      expect(height).toBeLessThan(PARKING_JAM_CELL);
+    }
+  });
+});

@@ -23,6 +23,11 @@
     transform: none;
   }
 }
+@keyframes pj-cleared-floor {
+  from {
+    opacity: 0;
+  }
+}
 @keyframes pj-blocker-mark {
   to {
     visibility: hidden;
@@ -57,14 +62,11 @@
   display: none;
 }
 .parking-jam-car--selected .parking-jam-car__selected-ring,
-.parking-jam-car:focus-visible .parking-jam-car__focus-ring,
-.parking-jam-car:focus-visible .parking-jam-car__selected-ring {
+.parking-jam-car:focus-visible .parking-jam-car__focus-ring {
   display: inline;
 }
-/* 車の縁と見分けられるよう、輪郭との間を白く空ける。 */
-.parking-jam-car:not(.parking-jam-car--selected):focus-visible
-.parking-jam-car__selected-ring {
-  stroke: white;
+.parking-jam-car--selected .parking-jam-car__body {
+  filter: var(--parking-jam-lifted-shadow);
 }
 .parking-jam-car--blocked-left {
   animation: pj-block-x-neg 160ms ease-out;
@@ -90,10 +92,16 @@
   );
   pointer-events: none;
 }
+.parking-jam-cleared-floor--appearing {
+  animation: pj-cleared-floor 420ms ease-out backwards;
+}
 .parking-jam-blocker-mark {
   animation: pj-blocker-mark 1300ms steps(1, end) forwards;
 }
 @media (prefers-reduced-motion: reduce) {
+  .parking-jam-cleared-floor--appearing {
+    animation: none;
+  }
   [class*="parking-jam-car--blocked-"],
   [class*="parking-jam-car--exit-"] {
     animation-duration: 1ms;

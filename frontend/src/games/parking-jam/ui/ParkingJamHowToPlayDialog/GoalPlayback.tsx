@@ -10,6 +10,7 @@ import {
   type ParkingJamState,
 } from "@/games/parking-jam/puzzle/board";
 import { applyParkingJamMove } from "@/games/parking-jam/puzzle/rules";
+import { PARKING_JAM_EXIT_MS } from "@/games/parking-jam/ui/board/ParkingJamBoard";
 import { goalFigure } from "@/games/parking-jam/ui/ParkingJamHowToPlayDialog/figure-boards";
 import { getParkingJamGoalCellStyle } from "@/games/parking-jam/ui/ParkingJamHowToPlayDialog/figure-size";
 import { HowToPlayBoard } from "@/games/parking-jam/ui/ParkingJamHowToPlayDialog/HowToPlayBoard";
@@ -18,11 +19,8 @@ import { prefersReducedMotion } from "@/lib/motion";
 /** 最初に車どうしの依存を目で追えるようにする。 */
 const GOAL_START_HOLD_MS = 1500;
 
-/** `parking-jam-board.css` の出ていく動き（`pj-exit`）の長さ。 */
-const EXIT_ANIMATION_MS = 520;
-
 /** どの車が出て次の道が開いたかを追えるよう、出庫を重ねない。 */
-const GOAL_EXIT_INTERVAL_MS = EXIT_ANIMATION_MS + 280;
+const GOAL_EXIT_INTERVAL_MS = PARKING_JAM_EXIT_MS + 280;
 
 const initialGoalState = createParkingJamInitialState(goalFigure.board);
 

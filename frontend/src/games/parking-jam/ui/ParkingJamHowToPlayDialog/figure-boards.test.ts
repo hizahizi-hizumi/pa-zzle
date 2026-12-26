@@ -13,7 +13,7 @@ import {
 import {
   carRuleExample,
   goalFigure,
-  planterRuleExample,
+  pillarRuleExample,
   roadRuleExample,
   straightRuleExample,
   swipeOperationExample,
@@ -45,7 +45,7 @@ function listInitialBlockerKinds(
 const examples = {
   straightRuleExample,
   roadRuleExample,
-  planterRuleExample,
+  pillarRuleExample,
   carRuleExample,
   swipeOperationExample,
   tapOperationExample,
@@ -93,9 +93,9 @@ describe("roadRuleExample", () => {
   });
 });
 
-describe("planterRuleExample", () => {
-  test("右は同じ車線に道路があり、植え込みにだけ当たって出られないこと", () => {
-    const blockers = listInitialBlockerKinds(planterRuleExample.board, {
+describe("pillarRuleExample", () => {
+  test("右は同じ車線に道路があり、柱にだけ当たって出られないこと", () => {
+    const blockers = listInitialBlockerKinds(pillarRuleExample.board, {
       vehicleId: "a",
       direction: "right",
     });
@@ -107,8 +107,8 @@ describe("planterRuleExample", () => {
 describe.each([
   { name: "roadRuleExample", example: roadRuleExample, blocker: "wall" },
   {
-    name: "planterRuleExample",
-    example: planterRuleExample,
+    name: "pillarRuleExample",
+    example: pillarRuleExample,
     blocker: "fixed-area",
   },
 ])("$name", ({ example, blocker }) => {
@@ -175,13 +175,13 @@ describe("goalFigure", () => {
     expect(state && isParkingJamCleared(state)).toBe(true);
   });
 
-  test("植え込みと、2マスの車と3マスの車があること", () => {
+  test("柱と、2マスの車と3マスの車があること", () => {
     const lengths = new Set(
       goalFigure.board.vehicles.map(({ length }) => length),
     );
-    const planters = goalFigure.board.fixedAreas.length;
+    const pillars = goalFigure.board.fixedAreas.length;
 
     expect([...lengths].sort()).toEqual([2, 3]);
-    expect(planters).toBeGreaterThan(0);
+    expect(pillars).toBeGreaterThan(0);
   });
 });
