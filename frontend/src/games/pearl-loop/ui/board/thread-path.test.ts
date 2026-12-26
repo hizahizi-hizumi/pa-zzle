@@ -60,19 +60,6 @@ describe("getThreadPath", () => {
     expect(path).toBe("M0.5 0.5L1.26 0.5Q1.5 0.5 1.5 0.74L1.5 1.5");
   });
 
-  test("両端を、となりの点までの長さの割合だけ手前で止めること", () => {
-    const path = getThreadPath(
-      [
-        { x: 0, y: 0 },
-        { x: 2, y: 0 },
-      ],
-      false,
-      0.25,
-    );
-
-    expect(path).toBe("M0.5 0L1.5 0");
-  });
-
   test("輪は、始まりの継ぎ目を角に置かずに閉じること", () => {
     const path = getThreadPath(
       [

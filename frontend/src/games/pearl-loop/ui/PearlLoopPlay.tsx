@@ -53,7 +53,7 @@ type PearlLoopPlayProps = GamePlayScreenProps<
 const stageByProgress = {
   playing: "playing",
   clearing: "clearing",
-  result: "constellation",
+  result: "completed",
 } as const satisfies Record<GameProgress, PearlLoopBoardStage>;
 
 export function PearlLoopPlay({
