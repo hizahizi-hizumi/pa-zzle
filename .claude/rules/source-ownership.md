@@ -28,8 +28,10 @@ paths:
 - `lib/app-launch.ts` は共有起動ランタイムの限定例外として、タイトルの読み込み進捗・開始・終了・購読を所有する。
 - `lib/feature-flags.ts` は限定例外として、機能を本番に出すか隠すかの一覧と、一覧に照らす判定を所有する。
   - フラグを足す・本番に出す・消すときは `frontend/README.md` の「フィーチャーフラグ」に従う。
-- `frontend/worker/` は `/api/` の入口、本人の確認、記録・不具合・端末の種類を置く DB の読み書きと表の移行を所有する。
+- `frontend/worker/` は `/api/` の入口、本人の確認、記録・不具合・端末の種類を置く DB の読み書きと表の移行、人が DB に流す SQL を所有する。
   - 表・移行・接続先を変えるときは `frontend/README.md` の「API と記録の DB」に従う。
+  - 人が流す SQL は `frontend/worker/operations/` に置く。
+  - 人が流す SQL を足す・変えるときは、同じ変更で `docs/開発/記録DBの運用手順.md` も直す。
   - `frontend/worker/` の中は相対パスで参照する。
   - `src/` のモジュールは `@/...` で参照する。
   - `src/` と `frontend/worker/` の間の参照は、`frontend/worker/` から `src/` への向きにする。
