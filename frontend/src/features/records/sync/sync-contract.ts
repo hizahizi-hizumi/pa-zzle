@@ -4,6 +4,7 @@ import {
   type PlayAttempt,
 } from "@/features/records/play-attempt";
 import {
+  CLOCK_SKEW_ALLOWANCE_MS,
   isPlayRecord,
   type PlayContext,
   type PlayRecord,
@@ -19,7 +20,6 @@ export const SYNC_ITEM_MAX_BYTES = 16 * 1024;
 export const SYNC_CHANGES_MAX = 200;
 
 const EARLIEST_TIMESTAMP = Date.UTC(2025, 0, 1);
-const CLOCK_SKEW_ALLOWANCE_MS = 24 * 60 * 60 * 1000;
 // 問題の種を含むので、盤面を種に持つゲームでは300字ほどになる。
 const RECORD_ID_MAX_LENGTH = 1000;
 const LABEL_MAX_LENGTH = 100;

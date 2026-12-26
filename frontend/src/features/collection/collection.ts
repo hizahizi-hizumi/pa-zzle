@@ -2,7 +2,10 @@ import {
   type ClearedProblemSource,
   toClearedProblem,
 } from "@/features/records/cleared-problem";
-import type { PlayRecord } from "@/features/records/play-record";
+import {
+  CLOCK_SKEW_ALLOWANCE_MS,
+  type PlayRecord,
+} from "@/features/records/play-record";
 import { difficultyLevels } from "@/games/difficulty";
 import {
   type GameResultLevel,
@@ -124,8 +127,12 @@ export function createCollectionJourney(
 
   for (const record of records) {
     // プレイ記録の日時はUnixミリ秒。1970年より前の異常値で月列を肥大化させない。
-    if (record.completedAt < 0 || record.completedAt > now.getTime()) continue;
-    const month = monthNumber(record.completedAt);
+    if (
+      record.completedAt < 0 ||
+      record.completedAt > now.getTime() + CLOCK_SKEW_ALLOWANCE_MS
+    )
+      continue;
+    const month = Math.min(monthNumber(record.completedAt), finalMonth);
     if (!Number.isFinite(month)) continue;
     const game = sources.get(record.gameId);
     if (!game) continue;

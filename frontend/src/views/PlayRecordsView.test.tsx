@@ -15,7 +15,11 @@ import {
   startPlayAttempt,
 } from "@/features/records/play-attempt-storage";
 import type { PlayRecord } from "@/features/records/play-record";
-import { appendPlayRecord } from "@/features/records/storage";
+import { appendPlayRecord, importPlayRecord } from "@/features/records/storage";
+import {
+  announcePlayHistoryImport,
+  publishImportedPlayHistory,
+} from "@/features/records/sync/play-history-import";
 import {
   gameSelectionOrderSetting,
   _private as orderPrivate,
@@ -150,6 +154,47 @@ describe("PlayRecordsView", () => {
       expect(
         within(breakdown).getByRole("link", { name: /ゲームへ/ }),
       ).toBeTruthy();
+    });
+  });
+
+  describe("開いたまま月をまたいだ後の場合", () => {
+    const openedAt = new Date(2026, 3, 30, 23, 0);
+    const nextMonth = new Date(2026, 4, 1, 1, 0);
+    const clearedNextMonth = createMinesweeperPlayRecord({
+      difficulty: "1",
+      problemIdentity: minesweeperProblem.identity,
+      startedAt: nextMonth.getTime() - 120_000,
+      completedAt: nextMonth.getTime() - 1_000,
+      result: { elapsedMs: 119_000, mistakeCount: 0, minimumOpenCount: 10 },
+    });
+
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ["Date"] });
+      vi.setSystemTime(openedAt);
+      renderRecords([minesweeperRecord]);
+      vi.setSystemTime(nextMonth);
+    });
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    test("ほかの端末で遊んだ分が届くと、その月の分として積み上げに加えること", async () => {
+      await act(async () => {
+        importPlayRecord(clearedNextMonth, window.localStorage);
+        announcePlayHistoryImport();
+        await publishImportedPlayHistory(window.localStorage);
+      });
+      const monthCell = screen.getByRole("button", {
+        name: /^マインスイーパー 2026年5月/,
+      });
+
+      expect(monthCell).toBeTruthy();
+    });
+
+    test("画面が見えるようになると、その月までを示すこと", () => {
+      fireEvent(document, new Event("visibilitychange"));
+
+      expect(screen.getAllByText("2026年5月").length).toBeGreaterThan(0);
     });
   });
 
