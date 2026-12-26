@@ -44,7 +44,7 @@ describe("playLineConnectClear", () => {
     Reflect.deleteProperty(Element.prototype, "animate");
   });
 
-  test("線の道筋の順に布を仕上げ、縁をかがり、閉じてからボタンを動かすこと", () => {
+  test("線の道筋の順に布を仕上げ、縁の目の間を縫い閉じてからボタンを動かすこと", () => {
     playLineConnectClear(createFigure(), onFinished);
     const timings = animate.mock.calls.map(([, timing]) => timing);
     const [firstCell, secondCell, firstHem, lastHem, terminal] = timings;

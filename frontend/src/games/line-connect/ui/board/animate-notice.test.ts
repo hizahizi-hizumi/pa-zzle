@@ -92,8 +92,8 @@ describe("animateLineConnectNotice", () => {
       { change: "connected", line: 1 },
       [
         "tighteningThread",
-        "connectedStitches",
         "connectedThread",
+        "connectedStitches",
         "finishedCloth",
         "blockedButton",
         "partnerButton",
@@ -101,9 +101,9 @@ describe("animateLineConnectNotice", () => {
       ],
     ],
     [
-      "離す前から見せていた姿でつながったとき、縫い目と両端のボタン、余りの印だけ",
+      "離す前から見せていた姿でつながったとき、糸と両端のボタン、余りの印だけ",
       { change: "connected", line: 1, previewed: true },
-      ["connectedStitches", "blockedButton", "partnerButton", "leftoverCell"],
+      ["connectedThread", "blockedButton", "partnerButton", "leftoverCell"],
     ],
     [
       "ほかの線を切ったとき、切れた線のほどける縫い目と布",
@@ -115,8 +115,8 @@ describe("animateLineConnectNotice", () => {
       { change: "extended", line: 1, head: 9, previewedFrom: 8 },
       [
         "tighteningThread",
-        "connectedStitches",
         "connectedThread",
+        "connectedStitches",
         "finishedCloth",
       ],
     ],
@@ -135,17 +135,17 @@ describe("animateLineConnectNotice", () => {
     beforeEach(() => {
       delays.clear();
       for (const cell of [4, 5, 6, 7]) {
-        const stitches = document.createElementNS(svgNamespace, "path");
-        stitches.setAttribute(lineConnectFigureParts.connectedStitches, "0");
-        stitches.setAttribute(LINE_CONNECT_PART_CELL_ATTRIBUTE, String(cell));
-        stitches.animate = vi.fn(function recordDelay(_keyframes, timing) {
+        const thread = document.createElementNS(svgNamespace, "path");
+        thread.setAttribute(lineConnectFigureParts.connectedThread, "0");
+        thread.setAttribute(LINE_CONNECT_PART_CELL_ATTRIBUTE, String(cell));
+        thread.animate = vi.fn(function recordDelay(_keyframes, timing) {
           delays.set(
             cell,
             Number((timing as KeyframeAnimationOptions).delay ?? 0),
           );
           return {} as Animation;
         });
-        figure.append(stitches);
+        figure.append(thread);
       }
     });
 

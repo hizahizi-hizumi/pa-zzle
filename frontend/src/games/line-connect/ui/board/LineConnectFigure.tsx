@@ -1,6 +1,7 @@
 import type { Ref } from "react";
 
 import {
+  type LineConnectBasting,
   type LineConnectBastings,
   orientLineConnectBastingFrom,
 } from "@/games/line-connect/puzzle/basting";
@@ -25,20 +26,19 @@ import {
   lineConnectFigureParts,
   lineConnectPartOriginStyle,
 } from "@/games/line-connect/ui/board/figure-parts";
+import { listLineConnectBrokenStretches } from "@/games/line-connect/ui/board/LineConnectFigure/broken-stretches";
 import { LineConnectBastingThread } from "@/games/line-connect/ui/board/LineConnectFigure/LineConnectBastingThread";
 import { LineConnectButton } from "@/games/line-connect/ui/board/LineConnectFigure/LineConnectButton";
 import { LineConnectCloth } from "@/games/line-connect/ui/board/LineConnectFigure/LineConnectCloth";
 import { LineConnectFilledCell } from "@/games/line-connect/ui/board/LineConnectFigure/LineConnectFilledCell";
 import { LineConnectFinishedLine } from "@/games/line-connect/ui/board/LineConnectFigure/LineConnectFinishedLine";
+import { LineConnectGrid } from "@/games/line-connect/ui/board/LineConnectFigure/LineConnectGrid";
 import { LineConnectHeldMark } from "@/games/line-connect/ui/board/LineConnectFigure/LineConnectHeldMark";
 import { LineConnectHem } from "@/games/line-connect/ui/board/LineConnectFigure/LineConnectHem";
 import { LineConnectLooseLine } from "@/games/line-connect/ui/board/LineConnectFigure/LineConnectLooseLine";
 import { LineConnectNeedle } from "@/games/line-connect/ui/board/LineConnectFigure/LineConnectNeedle";
 import { LineConnectUnravelingLine } from "@/games/line-connect/ui/board/LineConnectFigure/LineConnectUnravelingLine";
-import {
-  getLineConnectLineColor,
-  LINE_CONNECT_BASTING_EDGE_COLOR,
-} from "@/games/line-connect/ui/board/line-colors";
+import { getLineConnectLineColor } from "@/games/line-connect/ui/board/line-colors";
 import type { LineConnectRecentCut } from "@/games/line-connect/ui/board/recent-cut";
 
 type LineConnectFigureProps = {
@@ -66,13 +66,14 @@ const LEFTOVER_CORNERS = [
 ]
   .map(
     ([toX, toY]) =>
-      `M${toX! * 0.36} ${toY! * 0.18}V${toY! * 0.36}H${toX! * 0.18}`,
+      `M${toX! * 0.33} ${toY! * 0.17}V${toY! * 0.33}H${toX! * 0.17}`,
   )
   .join("");
+const LEFTOVER_MARK_WIDTH = 0.055;
 
 /** 通れない丸に広がる輪。盤面の端の丸でも、布の縁の中に収まる大きさにする。 */
-const REFUSAL_RING_RADIUS = 0.62;
-const REFUSAL_RING_WIDTH = 0.09;
+const REFUSAL_RING_RADIUS = 0.57;
+const REFUSAL_RING_WIDTH = 0.07;
 
 export function LineConnectFigure({
   board,
@@ -97,18 +98,17 @@ export function LineConnectFigure({
   );
   const heldLinePath =
     loosePaths.find(({ path }) => path.at(-1) === heldHead?.cell)?.path ?? null;
-  const heldPath =
-    heldHead?.path ??
-    heldLinePath ??
-    (heldHead === null
+  const heldBasting =
+    heldHead === null
       ? null
-      : orientLineConnectBastingFrom(bastings, heldHead.cell)?.toReversed()) ??
-    null;
+      : (orientLineConnectBastingFrom(bastings, heldHead.cell)?.toReversed() ??
+        null);
+  const heldPath = heldHead?.path ?? heldLinePath ?? heldBasting;
 
   const heldLine = heldHead?.line ?? null;
   const heldThreadColor =
     heldLine === null
-      ? LINE_CONNECT_BASTING_EDGE_COLOR
+      ? "var(--play-line-color)"
       : getLineConnectLineColor(heldLine);
 
   function renderLooseLine({ line, path }: (typeof loosePaths)[number]) {
@@ -121,6 +121,10 @@ export function LineConnectFigure({
         held={path === heldLinePath}
       />
     );
+  }
+
+  function isHeldBasting(basting: LineConnectBasting) {
+    return heldBasting !== null && basting.includes(heldBasting.at(-1)!);
   }
 
   function getCellRect(cell: number) {
@@ -162,27 +166,11 @@ export function LineConnectFigure({
           {...{ [lineConnectFigureParts.unreachedMark]: blockedStep.cell }}
           {...getCellRect(blockedStep.cell)}
           // 素の布にも、どの色で埋まったマスにも溶けないよう、地の色を透かして暗くする。
-          fill="#5b5347"
+          className="fill-play-given"
           fillOpacity={0.6}
           opacity={0}
         />
       )}
-      {leftoverCells.map(function renderLeftover(cell) {
-        const { x, y } = getLineConnectCellCenter(board, cell);
-        return (
-          <path
-            key={cell}
-            {...{ [lineConnectFigureParts.leftoverCell]: cell }}
-            transform={`translate(${x} ${y})`}
-            d={LEFTOVER_CORNERS}
-            fill="none"
-            stroke="#5b5347"
-            strokeWidth={0.07}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        );
-      })}
       {solved
         ? routes.map((route, line) =>
             route?.map((cell, index) => (
@@ -201,6 +189,23 @@ export function LineConnectFigure({
             )),
           )
         : null}
+      <LineConnectGrid width={width} height={height} />
+      {leftoverCells.map(function renderLeftover(cell) {
+        const { x, y } = getLineConnectCellCenter(board, cell);
+        return (
+          <path
+            key={cell}
+            {...{ [lineConnectFigureParts.leftoverCell]: cell }}
+            transform={`translate(${x} ${y})`}
+            d={LEFTOVER_CORNERS}
+            fill="none"
+            className="stroke-play-line"
+            strokeWidth={LEFTOVER_MARK_WIDTH}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        );
+      })}
       <g fill="none">
         <g data-suspended-lines="">
           {suspendedLines.flatMap((paths, line) =>
@@ -210,7 +215,9 @@ export function LineConnectFigure({
                   // biome-ignore lint/suspicious/noArrayIndexKey: 並びの位置が線の番号と丸の側そのもの
                   key={`${line}-${side}`}
                   data-line={line}
-                  d={describeLineConnectThread(board, path)}
+                  d={listLineConnectBrokenStretches(path, lines[line]!)
+                    .map((stretch) => describeLineConnectThread(board, stretch))
+                    .join("")}
                   stroke={getLineConnectLineColor(line)}
                   strokeWidth={0.05}
                   strokeDasharray="0.05 0.13"
@@ -220,13 +227,16 @@ export function LineConnectFigure({
             ),
           )}
         </g>
-        {bastings.map((basting) => (
-          <LineConnectBastingThread
-            key={basting[0]}
-            board={board}
-            basting={basting}
-          />
-        ))}
+        {bastings.map((basting) =>
+          isHeldBasting(basting) ? null : (
+            <LineConnectBastingThread
+              key={basting[0]}
+              board={board}
+              basting={basting}
+              held={false}
+            />
+          ),
+        )}
         <g data-shown-lines="">
           {loosePaths
             .filter(({ path }) => path !== heldLinePath)
@@ -241,9 +251,6 @@ export function LineConnectFigure({
                 cut={cut}
               />
             ))}
-          {loosePaths
-            .filter(({ path }) => path === heldLinePath)
-            .map(renderLooseLine)}
           {routes.map((route, line) =>
             route === null ? null : (
               <LineConnectFinishedLine
@@ -255,24 +262,33 @@ export function LineConnectFigure({
               />
             ),
           )}
+          {heldHead === null ? null : (
+            <g {...{ [lineConnectFigureParts.heldHead]: heldHead.cell }}>
+              <LineConnectHeldMark
+                board={board}
+                cell={heldHead.cell}
+                threadColor={heldThreadColor}
+              />
+            </g>
+          )}
+          {/* 針へ続く縫い目を枠で切らないよう、握っている糸は枠の上に描く。 */}
+          {loosePaths
+            .filter(({ path }) => path === heldLinePath)
+            .map(renderLooseLine)}
         </g>
+        {heldBasting !== null ? (
+          <LineConnectBastingThread board={board} basting={heldBasting} held />
+        ) : null}
       </g>
-      {heldHead === null ? null : (
+      {heldHead !== null && heldPath !== null && heldPath.length >= 2 ? (
         <g {...{ [lineConnectFigureParts.heldHead]: heldHead.cell }}>
-          <LineConnectHeldMark
+          <LineConnectNeedle
             board={board}
-            cell={heldHead.cell}
+            path={heldPath}
             threadColor={heldThreadColor}
           />
-          {heldPath !== null && heldPath.length >= 2 ? (
-            <LineConnectNeedle
-              board={board}
-              path={heldPath}
-              threadColor={heldThreadColor}
-            />
-          ) : null}
         </g>
-      )}
+      ) : null}
       {blockedStep?.reason === "other-terminal" && blockedStep.cell !== null ? (
         <circle
           {...{ [lineConnectFigureParts.refusalRing]: blockedStep.cell }}

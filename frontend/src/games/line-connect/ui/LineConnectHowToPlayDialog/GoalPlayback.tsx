@@ -11,13 +11,15 @@ import {
   HOW_TO_PLAY_GOAL_REPLAY_ROW_HEIGHT_PX,
   HowToPlayGoalFrame,
 } from "@/components/HowToPlayGoalFrame";
+import { getPlaySceneAttributes } from "@/components/play-scene";
 import { animateLineConnectNotice } from "@/games/line-connect/ui/board/animate-notice";
 import { playLineConnectClear } from "@/games/line-connect/ui/board/clear/play-line-clear";
-import { LINE_CONNECT_CLOTH_MARGIN } from "@/games/line-connect/ui/board/figure-geometry";
+import { getLineConnectClothMargin } from "@/games/line-connect/ui/board/figure-geometry";
 import { LineConnectFigure } from "@/games/line-connect/ui/board/LineConnectFigure";
 import { goalFigure } from "@/games/line-connect/ui/LineConnectHowToPlayDialog/figure-boards";
 import { getLineConnectFigureStyle } from "@/games/line-connect/ui/LineConnectHowToPlayDialog/figure-size";
 import { listLineConnectGoalFrames } from "@/games/line-connect/ui/LineConnectHowToPlayDialog/goal-frames";
+import { lineConnectGroundDesign } from "@/games/line-connect/ui/line-connect-ground-design";
 import { prefersReducedMotion } from "@/lib/motion";
 
 const GOAL_START_HOLD_MS = 700;
@@ -31,10 +33,17 @@ const { board, routes } = goalFigure;
 const frames = listLineConnectGoalFrames(board, routes);
 const lastStep = frames.length - 1;
 
-// 布は盤面の外へはみ出すので、文や下のボタンと端がそろうよう、その分を枠の余白に取る。
+const scene = getPlaySceneAttributes(lineConnectGroundDesign);
+
+/** 布の縁の外に見せる、布を置く台の幅。 */
+const GROUND_PADDING_PX = 8;
+
+// 布は盤面の外へはみ出すので、その分も台の余白に取る。
+const clothMargin = getLineConnectClothMargin(board);
 const goalFrameStyle = {
-  padding: `calc(var(--line-connect-figure-cell) * ${LINE_CONNECT_CLOTH_MARGIN})`,
-  "--line-connect-figure-cell": `min(calc(min(100cqw, var(--how-to-play-goal-board-max, 100cqw), 100cqh - ${HOW_TO_PLAY_GOAL_REPLAY_ROW_HEIGHT_PX}px - var(--how-to-play-goal-below, 0px)) / ${board.width + LINE_CONNECT_CLOTH_MARGIN * 2}), 56px)`,
+  ...scene.style,
+  padding: `calc(var(--line-connect-figure-cell) * ${clothMargin} + ${GROUND_PADDING_PX}px)`,
+  "--line-connect-figure-cell": `min(calc((min(100cqw, var(--how-to-play-goal-board-max, 100cqw), 100cqh - ${HOW_TO_PLAY_GOAL_REPLAY_ROW_HEIGHT_PX}px - var(--how-to-play-goal-below, 0px)) - ${GROUND_PADDING_PX * 2}px) / ${board.width + clothMargin * 2}), 56px)`,
 } as CSSProperties;
 
 function getHoldMs(step: number): number {
@@ -97,7 +106,13 @@ export function GoalPlayback() {
   return (
     <HowToPlayGoalFrame
       board={
-        <div role="img" aria-label="ゴールの盤面" style={goalFrameStyle}>
+        <div
+          {...scene}
+          role="img"
+          aria-label="ゴールの盤面"
+          className="rounded-lg bg-play-ground"
+          style={goalFrameStyle}
+        >
           <div className="relative" style={getLineConnectFigureStyle(board)}>
             <LineConnectFigure
               ref={figureRef}
