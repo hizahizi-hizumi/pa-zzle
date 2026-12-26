@@ -1,4 +1,3 @@
-import { getLightUpCellPosition } from "@/games/light-up/puzzle/board";
 import type { LightUpCellView } from "@/games/light-up/session/session";
 
 type LightUpFloorPlanProps = {
@@ -12,39 +11,31 @@ function describeFloorLines(
   size: number,
   cells: readonly LightUpCellView[],
 ): { grid: string; outline: string } {
-  /** 盤面の外は床ではない。 */
   function isFloor(row: number, column: number): boolean {
-    return (
-      column >= 0 &&
-      column < size &&
-      cells[row * size + column]?.square.kind === "white"
-    );
+    return cells[row * size + column]?.square.kind === "white";
   }
-  const grid: string[] = [];
-  const outline: string[] = [];
-  cells.forEach((_, cellIndex) => {
-    const { row, column } = getLightUpCellPosition(size, cellIndex);
-    if (!isFloor(row, column)) {
-      return;
+  const lines = { grid: "", outline: "" };
+  /** 盤面の外は床ではない。どちらも床でない所の線は、壁のマスの区切りと盤の外枠になる。 */
+  function addLine(beforeFloor: boolean, afterFloor: boolean, path: string) {
+    lines[beforeFloor === afterFloor ? "grid" : "outline"] += path;
+  }
+  for (let line = 0; line <= size; line += 1) {
+    for (let index = 0; index < size; index += 1) {
+      const start = index * CELL;
+      const position = line * CELL;
+      addLine(
+        line > 0 && isFloor(index, line - 1),
+        line < size && isFloor(index, line),
+        `M${position} ${start}v${CELL}`,
+      );
+      addLine(
+        line > 0 && isFloor(line - 1, index),
+        line < size && isFloor(line, index),
+        `M${start} ${position}h${CELL}`,
+      );
     }
-    const left = column * CELL;
-    const top = row * CELL;
-    const right = left + CELL;
-    const bottom = top + CELL;
-    (isFloor(row, column + 1) ? grid : outline).push(
-      `M${right} ${top}V${bottom}`,
-    );
-    (isFloor(row + 1, column) ? grid : outline).push(
-      `M${left} ${bottom}H${right}`,
-    );
-    if (!isFloor(row, column - 1)) {
-      outline.push(`M${left} ${top}V${bottom}`);
-    }
-    if (!isFloor(row - 1, column)) {
-      outline.push(`M${left} ${top}H${right}`);
-    }
-  });
-  return { grid: grid.join(""), outline: outline.join("") };
+  }
+  return lines;
 }
 
 /** つながった壁の角で線が欠けないよう、マスごとの枠ではなく盤面全体の1枚の線で描く。 */
@@ -67,7 +58,7 @@ export function LightUpFloorPlan({ size, cells }: LightUpFloorPlanProps) {
         d={outline}
         strokeLinecap="square"
         data-clear-part="wall"
-        className="stroke-(--blueprint-wall-line) stroke-(length:--light-up-wall-line-width) in-data-completed:stroke-(--blueprint-online-lamp)"
+        className="stroke-(--blueprint-wall-line) stroke-(length:--light-up-wall-line-width) in-data-completed:stroke-(--blueprint-completed-wall-line)"
       />
     </svg>
   );

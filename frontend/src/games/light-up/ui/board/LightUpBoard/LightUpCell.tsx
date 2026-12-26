@@ -48,12 +48,12 @@ const pressLayerClassName =
 
 const sightBandClassNames = {
   horizontal: {
-    base: "inset-y-0",
+    base: "inset-y-[18%]",
     start: { through: "left-0", camera: "left-1/2" },
     end: { through: "right-0", camera: "right-1/2" },
   },
   vertical: {
-    base: "inset-x-0",
+    base: "inset-x-[18%]",
     start: { through: "top-0", camera: "top-1/2" },
     end: { through: "bottom-0", camera: "bottom-1/2" },
   },
@@ -156,15 +156,13 @@ export function LightUpCell({
           {marked && <NoCameraMark floor="covered" />}
         </span>
       )}
-      {!black && (
-        <span
-          aria-hidden="true"
-          className={cn(
-            "pointer-events-none absolute inset-0 bg-play-wrong",
-            violatedFaceTimingClassName,
-          )}
-        />
-      )}
+      <span
+        aria-hidden="true"
+        className={cn(
+          "pointer-events-none absolute inset-0 bg-play-wrong",
+          violatedFaceTimingClassName,
+        )}
+      />
       <span
         aria-hidden="true"
         className={cn(
@@ -184,16 +182,10 @@ export function LightUpCell({
           aria-hidden="true"
           className={cn(
             playPartStyles.given,
-            "relative isolate font-medium text-(length:--light-up-clue-size) leading-none",
+            "relative text-(length:--light-up-clue-size) leading-none",
             clueStateTimingClassName,
           )}
         >
-          <span
-            className={cn(
-              "absolute top-1/2 left-1/2 -z-1 size-[1.4em] -translate-1/2 rounded-full bg-play-wrong",
-              violatedFaceTimingClassName,
-            )}
-          />
           {clue}
         </span>
       )}
@@ -204,7 +196,7 @@ export function LightUpCell({
           data-clear-step={bulbClearStep ?? undefined}
           className="relative size-full will-change-transform"
         >
-          <LightUpCamera lampClearStep={bulbClearStep} />
+          <LightUpCamera />
         </span>
       )}
       {overlay}
