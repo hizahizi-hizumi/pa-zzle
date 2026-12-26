@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import {
   isTsumeShogiProblemPoolLoaded,
@@ -7,29 +7,37 @@ import {
 
 export type TsumeShogiProblemPoolStatus = "loading" | "loaded" | "failed";
 
-export function useTsumeShogiProblemPool(): TsumeShogiProblemPoolStatus {
+type TsumeShogiProblemPoolLoading = {
+  status: TsumeShogiProblemPoolStatus;
+  load: () => Promise<TsumeShogiProblemPoolStatus>;
+};
+
+export function useTsumeShogiProblemPool(): TsumeShogiProblemPoolLoading {
   const [status, setStatus] = useState<TsumeShogiProblemPoolStatus>(() =>
     isTsumeShogiProblemPoolLoaded() ? "loaded" : "loading",
   );
 
-  useEffect(() => {
-    if (status !== "loading") return;
-
-    let active = true;
-    loadTsumeShogiProblemPool().then(
-      function markLoaded() {
-        if (active) setStatus("loaded");
-      },
-      function markFailed() {
-        if (active) setStatus("failed");
-      },
+  const load = useCallback(async () => {
+    setStatus("loading");
+    const loaded = await loadTsumeShogiProblemPool().then(
+      () => "loaded" as const,
+      () => "failed" as const,
     );
-    return () => {
-      active = false;
-    };
-  }, [status]);
+    setStatus(loaded);
+    return loaded;
+  }, []);
 
-  return status;
+  useEffect(() => {
+    if (!isTsumeShogiProblemPoolLoaded()) void load();
+  }, [load]);
+
+  useEffect(() => {
+    if (status !== "failed") return;
+    window.addEventListener("online", load);
+    return () => window.removeEventListener("online", load);
+  }, [status, load]);
+
+  return { status, load };
 }
 
 export function usePreloadTsumeShogiProblemPool(): void {

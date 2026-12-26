@@ -72,7 +72,10 @@ const problemPool = vi.hoisted(() => ({
 }));
 
 vi.mock("@/games/tsume-shogi/play/use-tsume-shogi-problem-pool", () => ({
-  useTsumeShogiProblemPool: () => problemPool.status,
+  useTsumeShogiProblemPool: () => ({
+    status: problemPool.status,
+    load: async () => problemPool.status,
+  }),
 }));
 
 afterEach(() => {
