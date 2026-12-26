@@ -41,7 +41,7 @@ import {
   type PearlLoopBoardStage,
   PearlLoopFigure,
 } from "@/games/pearl-loop/ui/board/PearlLoopBoard/PearlLoopFigure";
-import { nightSkyColors } from "@/games/pearl-loop/ui/night-sky-colors";
+import { skyColors } from "@/games/pearl-loop/ui/sky-colors";
 
 export type { PearlLoopBoardStage };
 
@@ -331,7 +331,7 @@ export function PearlLoopBoard({
       aria-label={`${PEARL_LOOP_DISPLAY_NAME}盤面 ${board.rows}行${board.columns}列`}
       {...(spotlightArea && { [TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE]: "" })}
       className="relative size-full rounded-md"
-      style={getTutorialSpotlightAreaColorStyle(nightSkyColors.sky)}
+      style={getTutorialSpotlightAreaColorStyle(skyColors.sky)}
       onKeyDown={handleKeyDown}
     >
       <PearlLoopFigure

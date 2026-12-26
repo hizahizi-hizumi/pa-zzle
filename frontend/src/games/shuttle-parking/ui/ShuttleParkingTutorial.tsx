@@ -28,6 +28,7 @@ import {
 import { ShuttleParkingScene } from "@/games/shuttle-parking/ui/board/ShuttleParkingScene";
 import { ShuttleParkingGround } from "@/games/shuttle-parking/ui/ShuttleParkingGround";
 import { ShuttleParkingHowToPlayDialog } from "@/games/shuttle-parking/ui/ShuttleParkingHowToPlayDialog";
+import { shuttleParkingGroundDesign } from "@/games/shuttle-parking/ui/shuttle-parking-ground-design";
 import { useShuttleParkingSoundEffects } from "@/games/shuttle-parking/ui/use-shuttle-parking-sound-effects";
 import {
   completeTutorial,
@@ -285,6 +286,7 @@ export function ShuttleParkingTutorial({
       title={SHUTTLE_PARKING_DISPLAY_NAME}
       pictogramSvg={pictogramSvg}
       background={<ShuttleParkingGround />}
+      groundDesign={shuttleParkingGroundDesign}
       intro={shuttleParkingTutorial.intro}
       recap={shuttleParkingTutorial.rules.map((rule) => rule.label)}
       message={message}

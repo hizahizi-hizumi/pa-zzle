@@ -18,6 +18,7 @@ import { getBoxExtent } from "@/games/hakoiri-musume/ui/board/board-geometry";
 import { HakoiriMusumeBoard } from "@/games/hakoiri-musume/ui/board/HakoiriMusumeBoard";
 import { HakoiriMusumeGround } from "@/games/hakoiri-musume/ui/HakoiriMusumeGround";
 import { useHakoiriMusumeElementHint } from "@/games/hakoiri-musume/ui/HakoiriMusumePlay/use-hakoiri-musume-element-hint";
+import { hakoiriMusumeGroundDesign } from "@/games/hakoiri-musume/ui/hakoiri-musume-ground-design";
 import { HakoiriMusumeResultScreen } from "@/games/hakoiri-musume/ui/result/HakoiriMusumeResultScreen";
 import { useHakoiriMusumeSoundEffects } from "@/games/hakoiri-musume/ui/use-hakoiri-musume-sound-effects";
 import type {
@@ -76,6 +77,7 @@ export function HakoiriMusumePlay({
       result={result}
       title={HAKOIRI_MUSUME_DISPLAY_NAME}
       background={<HakoiriMusumeGround />}
+      groundDesign={hakoiriMusumeGroundDesign}
       metrics={[
         { type: "count", label: "手数", count: moveCount },
         { type: "elapsed-time", elapsedMs },

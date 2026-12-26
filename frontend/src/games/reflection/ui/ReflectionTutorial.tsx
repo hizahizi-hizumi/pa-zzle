@@ -39,6 +39,7 @@ import {
   ReflectionTutorialStage,
   type ReflectionTutorialView,
 } from "@/games/reflection/ui/ReflectionTutorial/ReflectionTutorialStage";
+import { reflectionGroundDesign } from "@/games/reflection/ui/reflection-ground-design";
 import { useReflectionSoundEffects } from "@/games/reflection/ui/use-reflection-sound-effects";
 import {
   completeTutorial,
@@ -391,6 +392,7 @@ export function ReflectionTutorial({
       title={REFLECTION_DISPLAY_NAME}
       pictogramSvg={pictogramSvg}
       background={<ReflectionGround />}
+      groundDesign={reflectionGroundDesign}
       intro={reflectionTutorial.intro}
       recap={reflectionTutorial.rules.map((rule) => rule.label)}
       message={message}

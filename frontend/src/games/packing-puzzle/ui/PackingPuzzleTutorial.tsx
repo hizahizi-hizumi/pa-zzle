@@ -40,6 +40,7 @@ import { PackingPuzzleGround } from "@/games/packing-puzzle/ui/PackingPuzzleGrou
 import { PackingPuzzleHowToPlayDialog } from "@/games/packing-puzzle/ui/PackingPuzzleHowToPlayDialog";
 import { CellSpotlight } from "@/games/packing-puzzle/ui/PackingPuzzleTutorial/CellSpotlight";
 import { PieceCue } from "@/games/packing-puzzle/ui/PackingPuzzleTutorial/PieceCue";
+import { packingPuzzleGroundDesign } from "@/games/packing-puzzle/ui/packing-puzzle-ground-design";
 import { usePackingPuzzleSoundEffects } from "@/games/packing-puzzle/ui/use-packing-puzzle-sound-effects";
 import type { GameProgress } from "@/games/play";
 import {
@@ -346,6 +347,7 @@ export function PackingPuzzleTutorial({
       title={PACKING_PUZZLE_DISPLAY_NAME}
       pictogramSvg={pictogramSvg}
       background={<PackingPuzzleGround />}
+      groundDesign={packingPuzzleGroundDesign}
       intro={packingPuzzleTutorial.intro}
       recap={packingPuzzleTutorial.rules.map((rule) => rule.label)}
       message={getMessage()}

@@ -37,6 +37,7 @@ import type {
   BridgesBoardSpotlight,
 } from "@/games/bridges/ui/board/board-cue";
 import { BOARD_SETTLE_DELAY_MS } from "@/games/bridges/ui/board-settle-delay";
+import { bridgesGroundDesign } from "@/games/bridges/ui/bridges-ground-design";
 import { useBridgesSoundEffects } from "@/games/bridges/ui/use-bridges-sound-effects";
 import type { GameProgress } from "@/games/play";
 import {
@@ -422,6 +423,7 @@ export function BridgesTutorial({
       title={BRIDGES_DISPLAY_NAME}
       pictogramSvg={pictogramSvg}
       background={<BridgesGround />}
+      groundDesign={bridgesGroundDesign}
       intro={bridgesTutorial.intro}
       recap={recap}
       message={getMessage()}

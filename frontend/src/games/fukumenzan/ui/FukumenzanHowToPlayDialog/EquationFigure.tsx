@@ -18,7 +18,6 @@ import {
   getStaticLetterHandlers,
   ignoreFigureEvent,
 } from "@/games/fukumenzan/ui/FukumenzanHowToPlayDialog/static-input";
-import { getExampleEquationAttributes } from "@/games/fukumenzan/ui/FukumenzanHowToPlayDialog/use-equation-grid";
 
 type EquationFigureProps = {
   figure: Pick<FukumenzanHowToPlayExample, "placed" | "candidates">;
@@ -39,7 +38,6 @@ export function EquationFigure({ figure, label }: EquationFigureProps) {
       style={candidateFigureStyle}
     >
       <div
-        {...getExampleEquationAttributes(howToPlayProblem)}
         className="[container-type:size]"
         style={getExampleEquationStyle(howToPlayProblem)}
       >

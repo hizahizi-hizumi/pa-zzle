@@ -3,10 +3,10 @@ import type { ReflectionOutcome } from "@/games/reflection/puzzle/laser";
 
 export const reflectionToneClassNames = {
   laserText: "text-orange-600 dark:text-amber-400",
-  laserLabel: "text-orange-700 dark:text-amber-400",
-  clueMatchSurface: "bg-[#cdc6de] dark:bg-[#4a4363]",
+  laserLabel: "text-orange-800 dark:text-amber-400",
+  clueMatchSurface: "bg-[#4f3f96]/20 dark:bg-[#4a4363]",
   clueMatchSurfaceInteractive:
-    "group-focus-visible:bg-[#bdb4d3] group-enabled:group-hover:bg-[#bdb4d3] group-enabled:group-active:bg-[#bdb4d3] dark:group-focus-visible:bg-[#5a5277] dark:group-enabled:group-hover:bg-[#5a5277] dark:group-enabled:group-active:bg-[#5a5277]",
+    "group-focus-visible:bg-[#4f3f96]/30 group-enabled:group-hover:bg-[#4f3f96]/30 group-enabled:group-active:bg-[#4f3f96]/30 dark:group-focus-visible:bg-[#5a5277] dark:group-enabled:group-hover:bg-[#5a5277] dark:group-enabled:group-active:bg-[#5a5277]",
   clueMatchLabel: "text-[#544b7a] dark:text-[#cdc6de]",
 } as const;
 

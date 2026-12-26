@@ -24,7 +24,7 @@ function renderAtSunset(): RenderResult {
 }
 
 describe("TentsGround", () => {
-  const MEADOW = "rgb(203, 224, 168)";
+  const MEADOW = "rgb(188, 207, 154)";
   const TWILIGHT = "rgb(201, 209, 232)";
 
   afterEach(() => {

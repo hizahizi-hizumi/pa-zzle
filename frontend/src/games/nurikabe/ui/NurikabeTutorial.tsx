@@ -38,6 +38,7 @@ import { NurikabeClearAnimation } from "@/games/nurikabe/ui/board/clear/Nurikabe
 import { NurikabeBoard } from "@/games/nurikabe/ui/board/NurikabeBoard";
 import { NurikabeGround } from "@/games/nurikabe/ui/NurikabeGround";
 import { NurikabeHowToPlayDialog } from "@/games/nurikabe/ui/NurikabeHowToPlayDialog";
+import { nurikabeGroundDesign } from "@/games/nurikabe/ui/nurikabe-ground-design";
 import { useNurikabeSoundEffects } from "@/games/nurikabe/ui/use-nurikabe-sound-effects";
 import type { GameProgress } from "@/games/play";
 import {
@@ -502,6 +503,7 @@ export function NurikabeTutorial({
       title={NURIKABE_DISPLAY_NAME}
       pictogramSvg={pictogramSvg}
       background={<NurikabeGround />}
+      groundDesign={nurikabeGroundDesign}
       intro={nurikabeTutorial.intro}
       recap={nurikabeTutorial.rules.map(({ label }) => label)}
       message={getMessage()}

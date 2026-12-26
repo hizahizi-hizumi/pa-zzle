@@ -38,6 +38,7 @@ import { useFormulaSoundEffects } from "@/games/make-24/ui/board/use-formula-sou
 import { Make24Ground } from "@/games/make-24/ui/Make24Ground";
 import { Make24HowToPlayDialog } from "@/games/make-24/ui/Make24HowToPlayDialog";
 import { TutorialBoard } from "@/games/make-24/ui/Make24Tutorial/TutorialBoard";
+import { make24GroundDesign } from "@/games/make-24/ui/make-24-ground-design";
 import type { GameProgress } from "@/games/play";
 import {
   completeTutorial,
@@ -328,6 +329,7 @@ export function Make24Tutorial({
       title={MAKE_24_DISPLAY_NAME}
       pictogramSvg={pictogramSvg}
       background={<Make24Ground />}
+      groundDesign={make24GroundDesign}
       intro={make24Tutorial.intro}
       recap={make24TutorialRecap}
       message={getMessage(finish.entry)}

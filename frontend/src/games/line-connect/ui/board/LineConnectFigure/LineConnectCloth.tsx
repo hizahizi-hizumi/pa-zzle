@@ -4,8 +4,8 @@ import { LINE_CONNECT_CLOTH_COLOR } from "@/games/line-connect/ui/board/line-col
 
 type LineConnectClothProps = Pick<LineConnectBoard, "width" | "height">;
 
-const GRID_COLOR = "#d3c7ad";
-const WEAVE_COLOR = "#e2d9c4";
+const GRID_COLOR = "#e3b9b4";
+const WEAVE_COLOR = "#efd2ce";
 
 /** 布の織り目の数。1マスの幅を、この数の升目に分ける。 */
 const WEAVE_COUNT = 5;

@@ -1,5 +1,6 @@
 import { Check, X } from "lucide-react";
 import {
+  type CSSProperties,
   type ReactNode,
   type Ref,
   type RefObject,
@@ -13,9 +14,10 @@ import { BrowserBottomSurface } from "@/components/BrowserBottomSurface";
 import { GamePictogramPlate } from "@/components/GamePictogramPlate";
 import { PhrasedText } from "@/components/PhrasedText";
 import {
-  type PlayGroundTone,
-  playGroundToneClassNames,
-} from "@/components/play-ground-tone";
+  type PlayGroundDesign,
+  PlayGroundOverlay,
+} from "@/components/PlayGroundOverlay";
+import { playGroundTextClassName } from "@/components/play-ground-text";
 import { TutorialFocusScrim } from "@/components/TutorialOverlay/TutorialFocusScrim";
 import type {
   TutorialFinish,
@@ -50,7 +52,7 @@ type TutorialStageScreenProps = {
   title: string;
   pictogramSvg: string;
   background: ReactNode;
-  groundTone: PlayGroundTone;
+  groundDesign: PlayGroundDesign;
   intro: TutorialIntro;
   recap: readonly string[];
   message: TutorialMessage;
@@ -124,7 +126,7 @@ export function TutorialStageScreen({
   title,
   pictogramSvg,
   background,
-  groundTone,
+  groundDesign,
   intro,
   recap,
   message,
@@ -244,10 +246,8 @@ export function TutorialStageScreen({
     <div
       ref={mergeRefs(rootRef, ref)}
       tabIndex={-1}
-      className={cn(
-        "relative isolate flex min-h-0 flex-1 flex-col outline-none",
-        playGroundToneClassNames[groundTone],
-      )}
+      style={{ "--play-line-color": groundDesign.lineColor } as CSSProperties}
+      className="relative isolate flex min-h-0 flex-1 flex-col outline-none"
     >
       {}
       <div
@@ -256,9 +256,10 @@ export function TutorialStageScreen({
         className="absolute inset-0 -z-10"
       >
         {background}
+        <PlayGroundOverlay design={groundDesign} showsMotif={false} />
       </div>
       <DialogDescription className="sr-only">チュートリアル</DialogDescription>
-      <BrandIdentityHeader pinned />
+      <BrandIdentityHeader pinned seeThrough />
       <div className="flex min-h-0 flex-1 flex-col pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]">
         <header className="flex h-11 shrink-0 items-center gap-2 pr-3 pl-4">
           {}
@@ -300,7 +301,12 @@ export function TutorialStageScreen({
             </DialogClose>
           </div>
         </header>
-        <div className="flex shrink-0 items-center gap-3 px-4">
+        <div
+          className={cn(
+            "flex shrink-0 items-center gap-3 px-4",
+            playGroundTextClassName,
+          )}
+        >
           <div
             role="progressbar"
             aria-label="チュートリアルの進み具合"
@@ -335,7 +341,12 @@ export function TutorialStageScreen({
         </main>
 
         {/* 振り返るルールが多いと最低の高さに収まらないので、操作が画面の外へ出ないよう、欄を伸ばして盤面の側を縮める。 */}
-        <footer className="flex min-h-52 shrink-0 flex-col items-center justify-start gap-3 px-4 pt-2 pb-3">
+        <footer
+          className={cn(
+            "flex min-h-52 shrink-0 flex-col items-center justify-start gap-3 px-4 pt-2 pb-3",
+            playGroundTextClassName,
+          )}
+        >
           {showsGoal && (
             // 上部と同じ並びを同じ比で大きくし、上部へ移すときにピクトグラムと名前が交差しないようにする。
             <div
@@ -468,10 +479,9 @@ export function TutorialStageScreen({
           )}
         </footer>
       </div>
-      <BrowserBottomSurface />
+      <BrowserBottomSurface seeThrough />
       <TutorialFocusScrim
         scope="area"
-        groundTone={groundTone}
         active={spotlighting && introScene === null && phase === "playing"}
         containerRef={rootRef}
       />

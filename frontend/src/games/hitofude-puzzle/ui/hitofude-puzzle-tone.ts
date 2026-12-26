@@ -1,21 +1,19 @@
 export const hitofudePuzzleToneClassNames = {
   pathColorVariables:
-    "[--hitofude-puzzle-from:var(--color-cyan-600)] [--hitofude-puzzle-to:var(--color-violet-600)] [--hitofude-puzzle-cell:var(--color-stone-100)] dark:[--hitofude-puzzle-from:var(--color-cyan-400)] dark:[--hitofude-puzzle-to:var(--color-violet-400)] dark:[--hitofude-puzzle-cell:var(--color-stone-800)]",
+    "[--hitofude-puzzle-from:#0f8175] [--hitofude-puzzle-to:#00594f] [--hitofude-puzzle-cell:#fbfdfc]",
   unvisitedCell: "fill-(--hitofude-puzzle-cell)",
-  gridLine:
-    "stroke-stone-300 stroke-(length:--border-width-normal) dark:stroke-stone-600",
-  outline:
-    "stroke-stone-800 stroke-(length:--border-width-strong) dark:stroke-stone-200",
+  gridLine: "stroke-[#d7e5e2] stroke-(length:--border-width-normal)",
+  outline: "stroke-[#1f6f6b] stroke-(length:--border-width-strong)",
   /** 阻まれたマスの×の縁取り。道の上でも×が読めるよう、マスの地の色で囲む。 */
   blockedMarkOutline: "stroke-(--hitofude-puzzle-cell)",
   /** 始点の印の縁取り。道の上でも印として浮くよう、マスの地の色で囲む。 */
   startMarkOutline: "stroke-(--hitofude-puzzle-cell)",
-  deadEndHead: "fill-stone-800 dark:fill-stone-200",
+  deadEndHead: "fill-[#173b38]",
   deadEndBar: "fill-(--hitofude-puzzle-cell)",
-  clearTrace: "stroke-white/80 dark:stroke-white/70",
+  clearTrace: "stroke-white/80",
 } as const;
 
-const VISITED_CELL_TINT_PERCENT = 28;
+const VISITED_CELL_TINT_PERCENT = 14;
 
 export function getPathColor(progress: number): string {
   const toPercent = Math.round(Math.min(Math.max(progress, 0), 1) * 100);

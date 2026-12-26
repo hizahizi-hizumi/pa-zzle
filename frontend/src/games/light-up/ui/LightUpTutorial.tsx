@@ -45,6 +45,7 @@ import { LightUpClearAnimation } from "@/games/light-up/ui/board/clear/LightUpCl
 import { LightUpBoard } from "@/games/light-up/ui/board/LightUpBoard";
 import { LightUpGround } from "@/games/light-up/ui/LightUpGround";
 import { LightUpHowToPlayDialog } from "@/games/light-up/ui/LightUpHowToPlayDialog";
+import { lightUpGroundDesign } from "@/games/light-up/ui/light-up-ground-design";
 import { useLightUpSoundEffects } from "@/games/light-up/ui/use-light-up-sound-effects";
 import type { GameProgress } from "@/games/play";
 import {
@@ -447,6 +448,7 @@ export function LightUpTutorial({
       title={LIGHT_UP_DISPLAY_NAME}
       pictogramSvg={pictogramSvg}
       background={<LightUpGround />}
+      groundDesign={lightUpGroundDesign}
       intro={lightUpTutorial.intro}
       recap={lightUpTutorial.rules.map((rule) => rule.label)}
       message={message}

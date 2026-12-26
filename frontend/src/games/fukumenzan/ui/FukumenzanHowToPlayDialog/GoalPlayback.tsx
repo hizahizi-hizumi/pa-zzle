@@ -20,7 +20,6 @@ import {
 import { GOAL_GROUND_PADDING_PX } from "@/games/fukumenzan/ui/FukumenzanHowToPlayDialog/figure-size";
 import { GoalGround } from "@/games/fukumenzan/ui/FukumenzanHowToPlayDialog/GoalGround";
 import { getStaticLetterHandlers } from "@/games/fukumenzan/ui/FukumenzanHowToPlayDialog/static-input";
-import { getExampleEquationAttributes } from "@/games/fukumenzan/ui/FukumenzanHowToPlayDialog/use-equation-grid";
 import { prefersReducedMotion } from "@/lib/motion";
 
 const GOAL_START_HOLD_MS = 800;
@@ -117,7 +116,6 @@ export function GoalPlayback() {
         board={
           <GoalGround>
             <div
-              {...getExampleEquationAttributes(howToPlayProblem)}
               role="img"
               aria-label="ゴールの式"
               inert

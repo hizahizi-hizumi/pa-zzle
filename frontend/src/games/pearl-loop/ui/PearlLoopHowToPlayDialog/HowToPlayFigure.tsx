@@ -8,6 +8,7 @@ import {
   getPearlLoopFigureBoxStyle,
   pearlLoopGoalCellClassName,
 } from "@/games/pearl-loop/ui/PearlLoopHowToPlayDialog/figure-size";
+import { skyColors } from "@/games/pearl-loop/ui/sky-colors";
 import { cn } from "@/lib/utils";
 
 type HowToPlayFigureProps = {
@@ -33,7 +34,12 @@ export function HowToPlayFigure({
       className={cn("shrink-0", pearlLoopGoalCellClassName)}
       style={getPearlLoopFigureBoxStyle(board)}
     >
-      <div aria-hidden="true" inert className="size-full">
+      <div
+        aria-hidden="true"
+        inert
+        className="size-full rounded-md"
+        style={{ backgroundColor: skyColors.sky }}
+      >
         <PearlLoopBoard
           board={board}
           edgeStates={edgeStates}

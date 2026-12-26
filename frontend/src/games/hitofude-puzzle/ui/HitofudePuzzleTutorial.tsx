@@ -42,6 +42,7 @@ import { HitofudePuzzleBoard } from "@/games/hitofude-puzzle/ui/board/HitofudePu
 import { HitofudePuzzleGround } from "@/games/hitofude-puzzle/ui/HitofudePuzzleGround";
 import { HitofudePuzzleHowToPlayDialog } from "@/games/hitofude-puzzle/ui/HitofudePuzzleHowToPlayDialog";
 import { HitofudePuzzleTutorialRewind } from "@/games/hitofude-puzzle/ui/HitofudePuzzleTutorial/HitofudePuzzleTutorialRewind";
+import { hitofudePuzzleGroundDesign } from "@/games/hitofude-puzzle/ui/hitofude-puzzle-ground-design";
 import { useHitofudePuzzleSoundEffects } from "@/games/hitofude-puzzle/ui/use-hitofude-puzzle-sound-effects";
 import type { GameProgress } from "@/games/play";
 import {
@@ -510,6 +511,7 @@ export function HitofudePuzzleTutorial({
       title={HITOFUDE_PUZZLE_DISPLAY_NAME}
       pictogramSvg={pictogramSvg}
       background={<HitofudePuzzleGround />}
+      groundDesign={hitofudePuzzleGroundDesign}
       intro={hitofudePuzzleTutorial.intro}
       recap={HITOFUDE_PUZZLE_TUTORIAL_RECAP}
       message={getMessage()}

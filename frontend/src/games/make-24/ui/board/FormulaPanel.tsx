@@ -33,6 +33,7 @@ import {
 } from "@/games/make-24/ui/board/formula-layout";
 import { describeFormula } from "@/games/make-24/ui/board/formula-names";
 import { showFormulaRefusal } from "@/games/make-24/ui/board/formula-refusal";
+import { make24ToneClassNames } from "@/games/make-24/ui/make-24-tone";
 import { MOTION_EASING, prefersReducedMotion } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
@@ -172,7 +173,8 @@ export function FormulaPanel({
     <section
       aria-label="式"
       className={cn(
-        "relative flex select-none flex-col items-center justify-center text-foreground",
+        "relative flex select-none flex-col items-center justify-center",
+        make24ToneClassNames.ink,
         // 式の先頭を指す印と指が欄の左右へ出るので、その外側まで押せるようにする。
         "before:absolute before:-inset-x-4 before:inset-y-0",
         inPlay
@@ -249,7 +251,9 @@ export function FormulaPanel({
                   data-written-token={tone === "written" ? "" : undefined}
                   className={cn(
                     "relative flex shrink-0 justify-center",
-                    tone !== "written" && !cleared && "text-foreground/30",
+                    tone !== "written" &&
+                      !cleared &&
+                      make24ToneClassNames.pendingInk,
                   )}
                   style={{
                     width: `${widthEm}em`,

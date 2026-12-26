@@ -16,6 +16,7 @@ import {
 } from "@/games/minesweeper/ui/board/MinesweeperBoard";
 import { getMinesweeperBoardNonCellLengthPx } from "@/games/minesweeper/ui/board/MinesweeperBoardGrid";
 import { MinesweeperGround } from "@/games/minesweeper/ui/MinesweeperGround";
+import { minesweeperGroundDesign } from "@/games/minesweeper/ui/minesweeper-ground-design";
 import { MinesweeperResultScreen } from "@/games/minesweeper/ui/result/MinesweeperResultScreen";
 import { useMinesweeperSoundEffects } from "@/games/minesweeper/ui/use-minesweeper-sound-effects";
 import type { GamePlayScreenProps } from "@/games/play";
@@ -81,6 +82,7 @@ export function MinesweeperPlay({
       result={result}
       title={MINESWEEPER_DISPLAY_NAME}
       background={<MinesweeperGround />}
+      groundDesign={minesweeperGroundDesign}
       metrics={[
         { type: "count", label: "地雷", count: mineCount },
         { type: "count", label: "旗", count: flagCount },

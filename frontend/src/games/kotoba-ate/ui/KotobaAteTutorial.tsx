@@ -55,6 +55,7 @@ import {
 } from "@/games/kotoba-ate/ui/keyboard/key-layout";
 import { useKotobaAteInput } from "@/games/kotoba-ate/ui/keyboard/use-kotoba-ate-input";
 import { useWideScreen } from "@/games/kotoba-ate/ui/keyboard/use-wide-screen";
+import { kotobaAteGroundDesign } from "@/games/kotoba-ate/ui/kotoba-ate-ground-design";
 import { useKotobaAteReply } from "@/games/kotoba-ate/ui/use-kotoba-ate-reply";
 import { useKotobaAteSoundEffects } from "@/games/kotoba-ate/ui/use-kotoba-ate-sound-effects";
 import type { GameProgress } from "@/games/play";
@@ -666,6 +667,7 @@ export function KotobaAteTutorial({
       title={KOTOBA_ATE_DISPLAY_NAME}
       pictogramSvg={pictogramSvg}
       background={<KotobaAteGround />}
+      groundDesign={kotobaAteGroundDesign}
       intro={kotobaAteTutorial.intro}
       recap={kotobaAteTutorial.rules.map((rule) => rule.label)}
       message={message}

@@ -17,6 +17,7 @@ import { BridgesSeparationNotice } from "@/games/bridges/ui/BridgesPlay/BridgesS
 import { BridgesStatusAnnouncement } from "@/games/bridges/ui/BridgesPlay/BridgesStatusAnnouncement";
 import { BridgesBoard } from "@/games/bridges/ui/board/BridgesBoard";
 import { BOARD_SETTLE_DELAY_MS } from "@/games/bridges/ui/board-settle-delay";
+import { bridgesGroundDesign } from "@/games/bridges/ui/bridges-ground-design";
 import { BridgesResultScreen } from "@/games/bridges/ui/result/BridgesResultScreen";
 import { useBridgesSoundEffects } from "@/games/bridges/ui/use-bridges-sound-effects";
 import type {
@@ -95,6 +96,7 @@ export function BridgesPlay({
       result={result}
       title={BRIDGES_DISPLAY_NAME}
       background={<BridgesGround />}
+      groundDesign={bridgesGroundDesign}
       metrics={[
         { type: "elapsed-time", elapsedMs },
         { type: "count", label: PLAY_OPERATION_LABELS.undo, count: undoCount },

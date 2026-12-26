@@ -44,6 +44,7 @@ import {
   MinesweeperTutorialStatus,
   type MinesweeperTutorialToggleCue,
 } from "@/games/minesweeper/ui/MinesweeperTutorial/MinesweeperTutorialStatus";
+import { minesweeperGroundDesign } from "@/games/minesweeper/ui/minesweeper-ground-design";
 import { useMinesweeperSoundEffects } from "@/games/minesweeper/ui/use-minesweeper-sound-effects";
 import type { GameProgress } from "@/games/play";
 import {
@@ -358,6 +359,7 @@ export function MinesweeperTutorial({
       title={MINESWEEPER_DISPLAY_NAME}
       pictogramSvg={pictogramSvg}
       background={<MinesweeperGround />}
+      groundDesign={minesweeperGroundDesign}
       intro={minesweeperTutorial.intro}
       recap={MINESWEEPER_TUTORIAL_RECAP}
       message={message}

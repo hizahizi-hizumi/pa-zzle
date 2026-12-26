@@ -21,6 +21,7 @@ import { ShikakuBoard } from "@/games/shikaku/ui/board/ShikakuBoard";
 import { ShikakuResultScreen } from "@/games/shikaku/ui/result/ShikakuResultScreen";
 import { ShikakuGround } from "@/games/shikaku/ui/ShikakuGround";
 import { ShikakuStatusAnnouncement } from "@/games/shikaku/ui/ShikakuPlay/ShikakuStatusAnnouncement";
+import { shikakuGroundDesign } from "@/games/shikaku/ui/shikaku-ground-design";
 import { useShikakuSoundEffects } from "@/games/shikaku/ui/use-shikaku-sound-effects";
 
 type ShikakuPlayProps = GamePlayScreenProps<ShikakuDifficulty, ShikakuResult> &
@@ -70,6 +71,7 @@ export function ShikakuPlay({
       result={result}
       title={SHIKAKU_DISPLAY_NAME}
       background={<ShikakuGround />}
+      groundDesign={shikakuGroundDesign}
       metrics={[{ type: "elapsed-time", elapsedMs }]}
       canRestart={canRestart}
       onRestart={onRestart}

@@ -42,6 +42,7 @@ import { NanpureBoard } from "@/games/nanpure/ui/board/NanpureBoard";
 import { NanpureGround } from "@/games/nanpure/ui/NanpureGround";
 import { NanpureHowToPlayDialog } from "@/games/nanpure/ui/NanpureHowToPlayDialog";
 import { NanpureTutorialRewind } from "@/games/nanpure/ui/NanpureTutorial/NanpureTutorialRewind";
+import { nanpureGroundDesign } from "@/games/nanpure/ui/nanpure-ground-design";
 import { NanpureDigitPad } from "@/games/nanpure/ui/play/NanpureDigitPad";
 import { useNanpureSoundEffects } from "@/games/nanpure/ui/use-nanpure-sound-effects";
 import type { GameProgress } from "@/games/play";
@@ -425,6 +426,7 @@ export function NanpureTutorial({
       title={NANPURE_DISPLAY_NAME}
       pictogramSvg={pictogramSvg}
       background={<NanpureGround />}
+      groundDesign={nanpureGroundDesign}
       intro={nanpureTutorial.intro}
       recap={nanpureTutorial.rules.map((rule) => rule.label)}
       message={

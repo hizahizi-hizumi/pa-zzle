@@ -47,6 +47,7 @@ import {
 } from "@/games/fukumenzan/ui/board/use-fukumenzan-input";
 import { FukumenzanGround } from "@/games/fukumenzan/ui/FukumenzanGround";
 import { FukumenzanHowToPlayDialog } from "@/games/fukumenzan/ui/FukumenzanHowToPlayDialog";
+import { fukumenzanGroundDesign } from "@/games/fukumenzan/ui/fukumenzan-ground-design";
 import { fukumenzanToneClassNames } from "@/games/fukumenzan/ui/fukumenzan-tone";
 import { FUKUMENZAN_INPUT_LABELS } from "@/games/fukumenzan/ui/input-labels";
 import { useFukumenzanSoundEffects } from "@/games/fukumenzan/ui/use-fukumenzan-sound-effects";
@@ -514,6 +515,7 @@ export function FukumenzanTutorial({
       title={FUKUMENZAN_DISPLAY_NAME}
       pictogramSvg={pictogramSvg}
       background={<FukumenzanGround />}
+      groundDesign={fukumenzanGroundDesign}
       intro={fukumenzanTutorial.intro}
       recap={fukumenzanTutorial.rules.map((rule) => rule.label)}
       message={

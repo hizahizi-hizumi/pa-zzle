@@ -40,6 +40,7 @@ import {
   type ParkingJamTutorialMark,
 } from "@/games/parking-jam/ui/ParkingJamTutorial/ParkingJamTutorialBoardFocus";
 import { ParkingJamTutorialGoalScene } from "@/games/parking-jam/ui/ParkingJamTutorial/ParkingJamTutorialGoalScene";
+import { parkingJamGroundDesign } from "@/games/parking-jam/ui/parking-jam-ground-design";
 import { useParkingJamSoundEffects } from "@/games/parking-jam/ui/use-parking-jam-sound-effects";
 import type { GameProgress } from "@/games/play";
 import {
@@ -454,6 +455,7 @@ export function ParkingJamTutorial({
       title={PARKING_JAM_DISPLAY_NAME}
       pictogramSvg={pictogramSvg}
       background={<ParkingJamGround />}
+      groundDesign={parkingJamGroundDesign}
       intro={parkingJamTutorial.intro}
       recap={parkingJamTutorial.rules.map((rule) => rule.label)}
       message={getMessage()}

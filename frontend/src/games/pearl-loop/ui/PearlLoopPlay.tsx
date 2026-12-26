@@ -18,6 +18,7 @@ import {
   type PearlLoopBoardStage,
 } from "@/games/pearl-loop/ui/board/PearlLoopBoard";
 import { PearlLoopGround } from "@/games/pearl-loop/ui/PearlLoopGround";
+import { pearlLoopGroundDesign } from "@/games/pearl-loop/ui/pearl-loop-ground-design";
 import { PearlLoopResultScreen } from "@/games/pearl-loop/ui/result/PearlLoopResultScreen";
 import { usePearlLoopSoundEffects } from "@/games/pearl-loop/ui/use-pearl-loop-sound-effects";
 import type {
@@ -94,7 +95,7 @@ export function PearlLoopPlay({
       result={result}
       title={PEARL_LOOP_DISPLAY_NAME}
       background={<PearlLoopGround />}
-      groundTone="dark"
+      groundDesign={pearlLoopGroundDesign}
       metrics={[{ type: "elapsed-time", elapsedMs }]}
       canRestart={canRestart}
       onRestart={onRestart}

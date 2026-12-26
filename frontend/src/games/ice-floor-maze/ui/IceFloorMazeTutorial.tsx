@@ -44,6 +44,7 @@ import { getIceFloorMazeSlideDurationMs } from "@/games/ice-floor-maze/ui/board/
 import { IceFloorMazeGround } from "@/games/ice-floor-maze/ui/IceFloorMazeGround";
 import { IceFloorMazeHowToPlayDialog } from "@/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog";
 import { IceFloorMazeSwipeArea } from "@/games/ice-floor-maze/ui/IceFloorMazeSwipeArea";
+import { iceFloorMazeGroundDesign } from "@/games/ice-floor-maze/ui/ice-floor-maze-ground-design";
 import { useIceFloorMazeSoundEffects } from "@/games/ice-floor-maze/ui/use-ice-floor-maze-sound-effects";
 import type { GameProgress } from "@/games/play";
 import {
@@ -379,6 +380,7 @@ export function IceFloorMazeTutorial({
       title={ICE_FLOOR_MAZE_DISPLAY_NAME}
       pictogramSvg={pictogramSvg}
       background={<IceFloorMazeGround />}
+      groundDesign={iceFloorMazeGroundDesign}
       intro={iceFloorMazeTutorial.intro}
       recap={iceFloorMazeTutorialRecap}
       message={message}

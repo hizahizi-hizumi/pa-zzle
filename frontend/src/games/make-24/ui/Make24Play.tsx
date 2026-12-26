@@ -15,6 +15,7 @@ import { useFormulaClearHold } from "@/games/make-24/ui/board/use-formula-clear-
 import { useFormulaKeyboard } from "@/games/make-24/ui/board/use-formula-keyboard";
 import { useFormulaSoundEffects } from "@/games/make-24/ui/board/use-formula-sound-effects";
 import { Make24Ground } from "@/games/make-24/ui/Make24Ground";
+import { make24GroundDesign } from "@/games/make-24/ui/make-24-ground-design";
 import { Make24ResultScreen } from "@/games/make-24/ui/result/Make24ResultScreen";
 import type {
   GamePlayScreenProps,
@@ -72,6 +73,7 @@ export function Make24Play({
       result={result}
       title={MAKE_24_DISPLAY_NAME}
       background={<Make24Ground />}
+      groundDesign={make24GroundDesign}
       metrics={[{ type: "elapsed-time", elapsedMs }]}
       canRestart={canRestart}
       onRestart={onRestart}

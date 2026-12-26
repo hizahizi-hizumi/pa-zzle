@@ -17,6 +17,7 @@ import { IceFloorMazeBoard } from "@/games/ice-floor-maze/ui/board/IceFloorMazeB
 import { IceFloorMazeGround } from "@/games/ice-floor-maze/ui/IceFloorMazeGround";
 import { IceFloorMazeSwipeArea } from "@/games/ice-floor-maze/ui/IceFloorMazeSwipeArea";
 import { IceFloorMazeTrappedNotice } from "@/games/ice-floor-maze/ui/IceFloorMazeTrappedNotice";
+import { iceFloorMazeGroundDesign } from "@/games/ice-floor-maze/ui/ice-floor-maze-ground-design";
 import { IceFloorMazeResultScreen } from "@/games/ice-floor-maze/ui/result/IceFloorMazeResultScreen";
 import { useIceFloorMazeSoundEffects } from "@/games/ice-floor-maze/ui/use-ice-floor-maze-sound-effects";
 import type {
@@ -120,6 +121,7 @@ export function IceFloorMazePlay({
       result={result}
       title={ICE_FLOOR_MAZE_DISPLAY_NAME}
       background={<IceFloorMazeGround />}
+      groundDesign={iceFloorMazeGroundDesign}
       metrics={[
         { type: "count", label: "手数", count: moveCount },
         { type: "elapsed-time", elapsedMs },

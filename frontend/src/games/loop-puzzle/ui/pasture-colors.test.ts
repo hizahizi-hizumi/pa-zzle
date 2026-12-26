@@ -32,9 +32,10 @@ describe("pastureColors", () => {
     ["数が合った数字と、囲い終えた草", "clue-settled", "lush", 4.5],
     ["×と草", "cross", "field-stripe", 2],
     ["杭と草", "post", "field-stripe", 2.5],
-    ["柵と草", "fence", "field", 2],
+    ["柵と草", "fence", "field", 1.6],
     ["柵の縁と、囲い終えた草", "fence-shade", "lush", 1.5],
-    ["盤と盤のまわり", "field", "ground", 1.7],
+    ["盤と盤のまわり", "field", "ground", 1.2],
+    ["柵の落とす影と草", "shade", "field", 3],
     ["柵と、柵の落とす影", "fence", "shade", 4.5],
     ["立てすぎた数字の丸と、その中の数字", "violation-ink", "violation", 4.5],
   ] as const)(

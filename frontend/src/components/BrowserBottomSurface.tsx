@@ -1,10 +1,22 @@
+import { cn } from "@/lib/utils";
+
+type BrowserBottomSurfaceProps = {
+  seeThrough?: boolean;
+};
+
 /** Safariが全画面の固定枠から前の下端色を引き継がないよう、下端に独立した面を置く。 */
-export function BrowserBottomSurface() {
+export function BrowserBottomSurface({
+  seeThrough = false,
+}: BrowserBottomSurfaceProps) {
   return (
     <div
       aria-hidden="true"
       // WebKitの採色は10px以下の面を除くので、通常の余白3単位（12px）を確保する。
-      className="pointer-events-none sticky bottom-0 z-20 h-3 shrink-0 bg-[var(--browser-surface-bottom,var(--browser-surface,var(--background)))]"
+      className={cn(
+        "pointer-events-none sticky bottom-0 z-20 h-3 shrink-0 bg-[var(--browser-surface-bottom,var(--browser-surface,var(--background)))]",
+        // 採色は計算後の背景色を読むので、地を見せるときも背景色は残し、文字の形に切り抜いて描かない。
+        seeThrough && "bg-clip-text",
+      )}
     />
   );
 }

@@ -1,3 +1,3 @@
 export function ReflectionGround() {
-  return <div className="size-full bg-[#eae7ef] dark:bg-[#272431]" />;
+  return <div className="size-full bg-[#cdc8e2] dark:bg-[#272431]" />;
 }

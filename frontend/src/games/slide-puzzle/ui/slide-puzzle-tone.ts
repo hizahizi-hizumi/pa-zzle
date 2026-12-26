@@ -1,7 +1,7 @@
 export const SLIDE_PUZZLE_TILE_COLOR = "#fffdf8";
 
 export const slidePuzzleToneClassNames = {
-  ground: "bg-[#e9dfd0]",
+  ground: "bg-[#dacbb3]",
   trayFrame: "before:bg-[#fffdf8]",
   trayFloor: "after:bg-[#b3a48f]",
   tile: "bg-[#fffdf8] text-[#3d4650]",

@@ -19,6 +19,7 @@ import { LINE_CONNECT_CLOTH_MARGIN } from "@/games/line-connect/ui/board/figure-
 import { LineConnectBoard } from "@/games/line-connect/ui/board/LineConnectBoard";
 import { LineConnectGround } from "@/games/line-connect/ui/LineConnectGround";
 import { LineConnectStatusAnnouncement } from "@/games/line-connect/ui/LineConnectPlay/LineConnectStatusAnnouncement";
+import { lineConnectGroundDesign } from "@/games/line-connect/ui/line-connect-ground-design";
 import { LineConnectResultScreen } from "@/games/line-connect/ui/result/LineConnectResultScreen";
 import { LINE_CONNECT_REROUTE_LABEL } from "@/games/line-connect/ui/score-vocabulary";
 import { useLineConnectArrowKeys } from "@/games/line-connect/ui/use-line-connect-arrow-keys";
@@ -111,6 +112,7 @@ export function LineConnectPlay({
       result={result}
       title={LINE_CONNECT_DISPLAY_NAME}
       background={<LineConnectGround />}
+      groundDesign={lineConnectGroundDesign}
       metrics={[
         {
           type: "count",

@@ -99,7 +99,7 @@ export function TakuzuCell({
           data-cell-cue={cue.kind}
           className={cueOutlinePlacementClassName}
         >
-          <TutorialCue kind="acknowledgement" id={cue.id} ground="dark" />
+          <TutorialCue kind="acknowledgement" id={cue.id} ground="light" />
         </span>
       )}
       {(cue?.kind === "hint" || cue?.kind === "recall") && (
@@ -112,13 +112,13 @@ export function TakuzuCell({
             <TutorialCue
               kind="pointer"
               placement="center"
-              ground="dark"
+              ground="light"
               recallId={cue.kind === "recall" ? cue.id : null}
             />
           ) : (
             <TutorialCue
               kind="mark"
-              ground="dark"
+              ground="light"
               recallId={cue.kind === "recall" ? cue.id : null}
             />
           )}

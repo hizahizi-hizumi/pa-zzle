@@ -43,6 +43,7 @@ import { SkyscrapersBoard } from "@/games/skyscrapers/ui/board/SkyscrapersBoard"
 import { SkyscrapersGround } from "@/games/skyscrapers/ui/SkyscrapersGround";
 import { SkyscrapersHeightPad } from "@/games/skyscrapers/ui/SkyscrapersHeightPad";
 import { SkyscrapersHowToPlayDialog } from "@/games/skyscrapers/ui/SkyscrapersHowToPlayDialog";
+import { skyscrapersGroundDesign } from "@/games/skyscrapers/ui/skyscrapers-ground-design";
 import { useHeightKeys } from "@/games/skyscrapers/ui/use-height-keys";
 import { useSkyscrapersSoundEffects } from "@/games/skyscrapers/ui/use-skyscrapers-sound-effects";
 import type { TutorialMessage, TutorialPhase } from "@/games/tutorial";
@@ -459,6 +460,7 @@ export function SkyscrapersTutorial({
       title={SKYSCRAPERS_DISPLAY_NAME}
       pictogramSvg={pictogramSvg}
       background={<SkyscrapersGround />}
+      groundDesign={skyscrapersGroundDesign}
       intro={skyscrapersTutorial.intro}
       recap={skyscrapersTutorial.rules.map(({ label }) => label)}
       message={message}

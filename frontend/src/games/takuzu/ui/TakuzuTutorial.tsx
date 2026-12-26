@@ -40,6 +40,7 @@ import { TakuzuBoard } from "@/games/takuzu/ui/board/TakuzuBoard";
 import { TakuzuGround } from "@/games/takuzu/ui/TakuzuGround";
 import { TakuzuHowToPlayDialog } from "@/games/takuzu/ui/TakuzuHowToPlayDialog";
 import { TakuzuTutorialRewind } from "@/games/takuzu/ui/TakuzuTutorial/TakuzuTutorialRewind";
+import { takuzuGroundDesign } from "@/games/takuzu/ui/takuzu-ground-design";
 import { useTakuzuSoundEffects } from "@/games/takuzu/ui/use-takuzu-sound-effects";
 import {
   completeTutorial,
@@ -491,6 +492,7 @@ export function TakuzuTutorial({
       title={TAKUZU_DISPLAY_NAME}
       pictogramSvg={pictogramSvg}
       background={<TakuzuGround />}
+      groundDesign={takuzuGroundDesign}
       intro={takuzuTutorial.intro}
       recap={takuzuTutorial.rules.map((rule) => rule.label)}
       message={message}

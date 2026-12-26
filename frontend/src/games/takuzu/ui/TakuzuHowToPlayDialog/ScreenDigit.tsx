@@ -8,7 +8,6 @@ type ScreenDigitProps = {
   given: boolean;
 };
 
-/** 画面の緑の文字は明るい地では読みにくいため、画面の地を敷く。 */
 export function ScreenDigit({ tile, given }: ScreenDigitProps) {
   return (
     <span

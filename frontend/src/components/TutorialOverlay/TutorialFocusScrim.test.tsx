@@ -377,18 +377,12 @@ describe("TutorialFocusScrim", () => {
 
   describe("shadeWashRgb", () => {
     const cases = [
-      [
-        "明るい盤面は黒へ寄せて沈める",
-        "light",
-        [255, 255, 255],
-        [179, 179, 179],
-      ],
-      ["暗い盤面は白へ寄せて持ち上げる", "light", [14, 28, 21], [86, 96, 91]],
-      ["暗い地では、わずかに寄せる", "dark", [14, 28, 21], [38, 51, 44]],
+      ["明るい盤面は黒へ寄せて沈める", [255, 255, 255], [179, 179, 179]],
+      ["暗い盤面は白へ寄せて持ち上げる", [14, 28, 21], [86, 96, 91]],
     ] as const;
 
-    test.each(cases)("%sこと", (_, groundTone, rgb, expected) => {
-      const result = _private.shadeWashRgb(rgb, groundTone);
+    test.each(cases)("%sこと", (_, rgb, expected) => {
+      const result = _private.shadeWashRgb(rgb);
 
       expect(result).toEqual(expected);
     });

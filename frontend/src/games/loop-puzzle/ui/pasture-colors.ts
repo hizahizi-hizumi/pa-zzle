@@ -3,7 +3,7 @@ import type { CSSProperties } from "react";
 /**
  * 盤面で色が伝える意味の表。
  *
- * - `ground`・`ground-tuft` / `field`・`field-stripe`・`field-tuft`: 盤のまわりの草地と、盤の草
+ * - `ground` / `field`・`field-stripe`・`field-tuft`: 盤のまわりの草地と、盤の草
  * - `shade`: 立っている物が草に落とす影と、草の上で白を見分けるための縁
  * - `post`・`post-top`: 柵の付いていない杭
  * - `fence`・`fence-shade`: 立てた柵と、柵の付いた杭
@@ -16,11 +16,10 @@ import type { CSSProperties } from "react";
  * - `wool`・`sheep-skin` / `sheep-shade`: 羊と、羊の縁と影
  */
 export const pastureColors = {
-  ground: "#e0f0c2",
-  "ground-tuft": "#bfdb8f",
-  field: "#8cc152",
-  "field-stripe": "#85ba4c",
-  "field-tuft": "#74a83d",
+  ground: "#9bc573",
+  field: "#b1d788",
+  "field-stripe": "#aad27f",
+  "field-tuft": "#8ab75e",
   shade: "#487726",
   post: "#8a5a2f",
   "post-top": "#c99a60",

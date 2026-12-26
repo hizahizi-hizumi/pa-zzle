@@ -23,6 +23,7 @@ import { SkyscrapersGround } from "@/games/skyscrapers/ui/SkyscrapersGround";
 import { SkyscrapersHeightPad } from "@/games/skyscrapers/ui/SkyscrapersHeightPad";
 import { SkyscrapersMemoToggle } from "@/games/skyscrapers/ui/SkyscrapersMemoToggle";
 import { SKYSCRAPERS_RETRACTION_LABEL } from "@/games/skyscrapers/ui/score-vocabulary";
+import { skyscrapersGroundDesign } from "@/games/skyscrapers/ui/skyscrapers-ground-design";
 import { useHeightKeys } from "@/games/skyscrapers/ui/use-height-keys";
 import { useSkyscrapersSoundEffects } from "@/games/skyscrapers/ui/use-skyscrapers-sound-effects";
 
@@ -109,6 +110,7 @@ export function SkyscrapersPlay({
       result={result}
       title={SKYSCRAPERS_DISPLAY_NAME}
       background={<SkyscrapersGround />}
+      groundDesign={skyscrapersGroundDesign}
       metrics={[
         {
           type: "count",

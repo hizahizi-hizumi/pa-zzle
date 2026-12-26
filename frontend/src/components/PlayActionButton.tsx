@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { playGroundTextClassName } from "@/components/play-ground-text";
 import { cn } from "@/lib/utils";
 
 export type PlayActionButtonTone = { active: string; inactive: string };
@@ -18,6 +19,8 @@ type PlayActionButtonProps = {
   active?: boolean;
   disabled?: boolean;
   tone?: PlayActionButtonTone;
+  /** ゲームの地の上に直に置くとき。 */
+  onGround?: boolean;
   overlay?: ReactNode;
   onClick: () => void;
 };
@@ -28,6 +31,7 @@ export function PlayActionButton({
   active = false,
   disabled = false,
   tone = defaultTone,
+  onGround = false,
   overlay,
   onClick,
 }: PlayActionButtonProps) {
@@ -37,6 +41,7 @@ export function PlayActionButton({
       aria-pressed={active || undefined}
       className={cn(
         "relative flex min-h-16 flex-col items-center justify-center gap-1 rounded-md transition-colors focus-visible:outline-none disabled:pointer-events-none disabled:opacity-35",
+        onGround && playGroundTextClassName,
         active ? tone.active : tone.inactive,
       )}
       disabled={disabled}

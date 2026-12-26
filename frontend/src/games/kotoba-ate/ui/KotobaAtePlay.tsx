@@ -25,6 +25,7 @@ import {
   kotobaAteKeyColumns,
 } from "@/games/kotoba-ate/ui/keyboard/key-layout";
 import { useKotobaAteInput } from "@/games/kotoba-ate/ui/keyboard/use-kotoba-ate-input";
+import { kotobaAteGroundDesign } from "@/games/kotoba-ate/ui/kotoba-ate-ground-design";
 import { KotobaAteResultScreen } from "@/games/kotoba-ate/ui/result/KotobaAteResultScreen";
 import { useKotobaAteReply } from "@/games/kotoba-ate/ui/use-kotoba-ate-reply";
 import { useKotobaAteSoundEffects } from "@/games/kotoba-ate/ui/use-kotoba-ate-sound-effects";
@@ -142,6 +143,7 @@ export function KotobaAtePlay({
       result={result}
       title={KOTOBA_ATE_DISPLAY_NAME}
       background={<KotobaAteGround />}
+      groundDesign={kotobaAteGroundDesign}
       metrics={[{ type: "elapsed-time", elapsedMs }]}
       onReplay={handleReplay}
       onStartNewProblem={handleStartNewProblem}

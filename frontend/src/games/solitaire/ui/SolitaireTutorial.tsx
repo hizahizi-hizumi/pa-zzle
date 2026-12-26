@@ -40,6 +40,7 @@ import { SolitaireBoard } from "@/games/solitaire/ui/board/SolitaireBoard";
 import { SolitaireCardText } from "@/games/solitaire/ui/SolitaireCardText";
 import { SolitaireGround } from "@/games/solitaire/ui/SolitaireGround";
 import { SolitaireHowToPlayDialog } from "@/games/solitaire/ui/SolitaireHowToPlayDialog";
+import { solitaireGroundDesign } from "@/games/solitaire/ui/solitaire-ground-design";
 import { useSolitaireSoundEffects } from "@/games/solitaire/ui/use-solitaire-sound-effects";
 import {
   completeTutorial,
@@ -390,6 +391,7 @@ export function SolitaireTutorial({
       title={SOLITAIRE_DISPLAY_NAME}
       pictogramSvg={pictogramSvg}
       background={<SolitaireGround />}
+      groundDesign={solitaireGroundDesign}
       intro={solitaireTutorial.intro}
       recap={solitaireTutorial.rules.map((rule) => rule.label)}
       message={getMessage()}

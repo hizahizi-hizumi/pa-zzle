@@ -1,8 +1,8 @@
 import type { BridgesIslandStatus } from "@/games/bridges/puzzle/rules";
 
 export const bridgesToneClassNames = {
-  sea: "bg-[#72aebb] dark:bg-[#18404f]",
-  seaFill: "fill-[#72aebb] dark:fill-[#18404f]",
+  sea: "bg-[#8dbecb] dark:bg-[#18404f]",
+  seaFill: "fill-[#8dbecb] dark:fill-[#18404f]",
   seaWave: "stroke-white/55 dark:stroke-[#d9f3f2]/35",
   gridDot: "fill-white/70 dark:fill-[#d9f3f2]/45",
   bridgeShadow: "stroke-[#1f5a63]/30 dark:stroke-black/40",
@@ -17,7 +17,7 @@ export const bridgesToneClassNames = {
   guide: "stroke-[#0f4466] dark:stroke-white",
   guideBand: "fill-[#0f4466]/15 dark:fill-white/12",
   guideGhost: "stroke-[#9e6a3a]/55 dark:stroke-[#c99358]/55",
-  guideRemoval: "stroke-[#72aebb]/75 dark:stroke-[#18404f]/75",
+  guideRemoval: "stroke-[#8dbecb]/75 dark:stroke-[#18404f]/75",
 } as const;
 
 export type BridgesIslandTone = {

@@ -20,6 +20,7 @@ import { createFleetPuzzleCompletion } from "@/games/fleet-puzzle/ui/board/fleet
 import { FleetPuzzleFleetList } from "@/games/fleet-puzzle/ui/FleetPuzzleFleetList";
 import { FleetPuzzleGround } from "@/games/fleet-puzzle/ui/FleetPuzzleGround";
 import { FleetPuzzleMarkToggle } from "@/games/fleet-puzzle/ui/FleetPuzzleMarkToggle";
+import { fleetPuzzleGroundDesign } from "@/games/fleet-puzzle/ui/fleet-puzzle-ground-design";
 import { FleetPuzzleResultScreen } from "@/games/fleet-puzzle/ui/result/FleetPuzzleResultScreen";
 import { FLEET_PUZZLE_RETRACTED_SHIP_LABEL } from "@/games/fleet-puzzle/ui/score-vocabulary";
 import { useFleetPuzzleSoundEffects } from "@/games/fleet-puzzle/ui/use-fleet-puzzle-sound-effects";
@@ -96,6 +97,7 @@ export function FleetPuzzlePlay({
       result={result}
       title={FLEET_PUZZLE_DISPLAY_NAME}
       background={<FleetPuzzleGround />}
+      groundDesign={fleetPuzzleGroundDesign}
       metrics={[
         {
           type: "count",

@@ -8,7 +8,7 @@ import type { CSSProperties } from "react";
  * `focus` はキーボードの居場所で、配色によらず明るい盤の上に出すので、明るい配色の `ring` と同じ色にする。
  */
 export const numberSnakeTone = {
-  ground: "#dde7dd",
+  ground: "#b4cfb4",
   board: "#f5f8f1",
   empty: "#cfdccd",
   body: "#a9d8a4",

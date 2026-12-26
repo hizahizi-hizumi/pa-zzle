@@ -22,6 +22,7 @@ import { SolitaireGround } from "@/games/solitaire/ui/SolitaireGround";
 import { SolitaireStuckNotice } from "@/games/solitaire/ui/SolitaireStuckNotice";
 import { SolitaireUndoBar } from "@/games/solitaire/ui/SolitaireUndoBar";
 import { SOLITAIRE_RETRACTED_MOVE_LABEL } from "@/games/solitaire/ui/score-vocabulary";
+import { solitaireGroundDesign } from "@/games/solitaire/ui/solitaire-ground-design";
 import { useSolitaireSoundEffects } from "@/games/solitaire/ui/use-solitaire-sound-effects";
 
 type SolitairePlayProps = GamePlayScreenProps<
@@ -74,6 +75,7 @@ export function SolitairePlay({
       result={result}
       title={SOLITAIRE_DISPLAY_NAME}
       background={<SolitaireGround />}
+      groundDesign={solitaireGroundDesign}
       metrics={[
         { type: "elapsed-time", elapsedMs },
         {
