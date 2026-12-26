@@ -1,21 +1,21 @@
 import type { FleetPuzzleBoardView } from "@/games/fleet-puzzle/puzzle/board-view";
 import {
-  getMistPath,
-  MIST_SEAM_OVERLAP,
-} from "@/games/fleet-puzzle/ui/board/mist-path";
+  BLANK_SEAM_OVERLAP,
+  getBlankPath,
+} from "@/games/fleet-puzzle/ui/board/blank-path";
 import { cn } from "@/lib/utils";
 
-type FleetPuzzleMistProps = {
+type FleetPuzzleBlankCellsProps = {
   view: Pick<FleetPuzzleBoardView, "size" | "cells">;
 };
 
-const MIST_FADE_DURATION_MS = 140;
+const BLANK_FADE_DURATION_MS = 140;
 
-/** 空白のマスにかかる霧。マスごとに、今の濃さから引くか戻るので、続けて押しても途中から次へ移る。 */
-export function FleetPuzzleMist({
+/** 海の上に重ねる、空白のマスの淡い面。マスごとに、今の濃さから消えるか戻るので、続けて押しても途中から次へ移る。 */
+export function FleetPuzzleBlankCells({
   view: { size, cells },
-}: FleetPuzzleMistProps) {
-  const mistCells = new Set(
+}: FleetPuzzleBlankCellsProps) {
+  const blankCells = new Set(
     cells.flatMap(({ mark }, cellIndex) => (mark === null ? [cellIndex] : [])),
   );
   return (
@@ -25,12 +25,12 @@ export function FleetPuzzleMist({
           <path
             // biome-ignore lint/suspicious/noArrayIndexKey: マスの番号は盤面の中で変わらない。
             key={cellIndex}
-            d={getMistPath(size, mistCells, cellIndex, MIST_SEAM_OVERLAP)}
+            d={getBlankPath(size, blankCells, cellIndex, BLANK_SEAM_OVERLAP)}
             className={cn(
               "transition-opacity ease-standard motion-reduce:transition-none",
               mark !== null && "opacity-0",
             )}
-            style={{ transitionDuration: `${MIST_FADE_DURATION_MS}ms` }}
+            style={{ transitionDuration: `${BLANK_FADE_DURATION_MS}ms` }}
           />
         ) : null,
       )}

@@ -103,7 +103,7 @@ const soundProgressByPhase = {
 } as const satisfies Record<TutorialPhase, GameProgress>;
 
 /** 解き終えた見本の盤面。動かさずに見せる。 */
-const goalCompletion = { mistCellIndices: [], originCellIndex: 0 } as const;
+const goalCompletion = { blankCellIndices: [], originCellIndex: 0 } as const;
 
 const goalMarks = fillFleetPuzzleBlanks(fleetPuzzleTutorial.goal());
 
@@ -112,7 +112,12 @@ const goalView = createFleetPuzzleBoardView(
   goalMarks,
 );
 
-type FleetPuzzleTutorialCue = "pointer" | "mark" | "acknowledgement";
+/** `fix-pointer` は、決まりに反した船を、縁を隠さずに下から指す。 */
+type FleetPuzzleTutorialCue =
+  | "pointer"
+  | "fix-pointer"
+  | "mark"
+  | "acknowledgement";
 
 function renderCue(
   kind: FleetPuzzleTutorialCue,
@@ -129,9 +134,10 @@ function renderCue(
       ) : (
         <TutorialCue
           kind="pointer"
-          placement="center"
+          placement={kind === "fix-pointer" ? "below" : "center"}
+          outlined={kind !== "fix-pointer"}
           recallId={id}
-          // 指はマスの下の明るい霧まで届くので、置いた物の上を指すときも、縁の見える色にする。
+          // 指はマスの下の明るい空白まで届くので、置いた物の上を指すときも、縁の見える色にする。
           ground="light"
         />
       )}
@@ -357,7 +363,14 @@ export function FleetPuzzleTutorial({
       add(cellIndex, "acknowledgement", operation?.id ?? 0);
     }
     if (pointed !== null) {
-      add(pointed.cellIndex, toggleCue === null ? "pointer" : "mark");
+      add(
+        pointed.cellIndex,
+        toggleCue !== null
+          ? "mark"
+          : fix !== null && marks[fix.cellIndex] === "ship"
+            ? "fix-pointer"
+            : "pointer",
+      );
       return overlays;
     }
     if (lingering || step?.goal.type !== "decide-cells") {

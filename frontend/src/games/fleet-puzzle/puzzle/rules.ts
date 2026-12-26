@@ -33,7 +33,7 @@ type FleetPuzzleFleetCount = {
   requiredCount: number;
   /** 両端の決まった船の数。 */
   completeCount: number;
-  /** 両端が決まったかによらず、盤面に軍艦の姿で見えている船の数。 */
+  /** 両端が決まったかによらず、盤面で1隻の船に見えている船の数。 */
   shownCount: number;
 };
 
@@ -143,7 +143,7 @@ function listFleetPuzzleCompleteShips(
     .map(({ cellIndices }) => cellIndices);
 }
 
-/** 盤面に軍艦の姿で見えている船。ほかの船とくっついた船と、長すぎる船は含めない。 */
+/** 盤面で1隻の船に見えている船。ほかの船とくっついた船と、長すぎる船は含めない。 */
 function listFleetPuzzleShownShips(
   board: FleetPuzzleBoard,
   marks: FleetPuzzleMarks,

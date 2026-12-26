@@ -6,17 +6,17 @@ const blankMarks: FleetPuzzleMarks = Array(size * size).fill(null);
 const marks = blankMarks.with(2, "ship");
 
 describe("createFleetPuzzleCompletion", () => {
-  test("塗っていないマスを、霧の残っていたマスとして返すこと", () => {
-    const { mistCellIndices } = createFleetPuzzleCompletion({
+  test("塗っていないマスを、空白だったマスとして返すこと", () => {
+    const { blankCellIndices } = createFleetPuzzleCompletion({
       size,
       marks,
       operation: null,
     });
 
-    expect(mistCellIndices).toEqual([0, 1, 3, 4, 5, 6, 7, 8]);
+    expect(blankCellIndices).toEqual([0, 1, 3, 4, 5, 6, 7, 8]);
   });
 
-  test("最後の操作で変わったマスから晴らすこと", () => {
+  test("最後の操作で変わったマスから海に変えること", () => {
     const { originCellIndex } = createFleetPuzzleCompletion({
       size,
       marks,
@@ -26,7 +26,7 @@ describe("createFleetPuzzleCompletion", () => {
     expect(originCellIndex).toBe(2);
   });
 
-  test("最後に手を入れたマスが分からないときは、中央から晴らすこと", () => {
+  test("最後に手を入れたマスが分からないときは、中央から海に変えること", () => {
     const { originCellIndex } = createFleetPuzzleCompletion({
       size,
       marks,

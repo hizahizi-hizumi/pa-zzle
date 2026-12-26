@@ -47,7 +47,7 @@ type FleetPuzzleBoardProps = {
   /** 右クリックでは、これによらず海を置く。 */
   selectedMark: FleetPuzzlePlacedMark;
   interactionDisabled: boolean;
-  /** 渡すと、霧も海図の線も無い完成した海として描く。 */
+  /** 渡すと、空白もマスの線も無い完成した海として描く。 */
   completion?: FleetPuzzleCompletion | null;
   /** キーはマスの番号。 */
   cellOverlays?: ReadonlyMap<number, ReactNode>;
@@ -110,6 +110,7 @@ export function FleetPuzzleBoard({
   const { size, cells, lines } = view;
   const clueBandWidth = clueBandHidden ? 0 : CLUE_BAND_WIDTH;
   const gridRef = useRef<HTMLDivElement>(null);
+  const [focusedByMouse, setFocusedByMouse] = useState(false);
   useBoardMotion(gridRef, operation);
   const gestureRef = useRef<BoardGesture | null>(null);
   // biome-ignore lint/correctness/useExhaustiveDependencies: 盤面が替わったことだけを受けるので、値は使わない。
@@ -205,6 +206,7 @@ export function FleetPuzzleBoard({
     // マウスの選択やドラッグを始めない。focus も移らなくなるので、押した所からキーで続けられるよう、自分で移す。
     event.preventDefault();
     if (event.pointerType === "mouse") {
+      setFocusedByMouse(true);
       focusButton(
         target.kind === "line"
           ? getCluePosition(target.line)
@@ -291,6 +293,7 @@ export function FleetPuzzleBoard({
   }
 
   function handleKeyDown(event: ReactKeyboardEvent<HTMLDivElement>): void {
+    setFocusedByMouse(false);
     const move = offsetByArrowKey.get(event.key);
     if (
       interactionDisabled ||
@@ -381,6 +384,7 @@ export function FleetPuzzleBoard({
       <div className="size-full [container-type:inline-size]">
         <div
           ref={gridRef}
+          data-focused-by-mouse={focusedByMouse || undefined}
           className="relative grid size-full"
           style={
             {
@@ -390,7 +394,7 @@ export function FleetPuzzleBoard({
             } as CSSProperties
           }
         >
-          <div className="absolute inset-0 overflow-hidden [grid-area:2/2/-1/-1]">
+          <div className="absolute inset-0 [grid-area:2/2/-1/-1]">
             <FleetPuzzleChart
               view={view}
               operation={operation}

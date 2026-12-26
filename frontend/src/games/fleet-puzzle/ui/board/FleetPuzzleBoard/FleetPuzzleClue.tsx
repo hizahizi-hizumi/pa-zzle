@@ -19,8 +19,8 @@ type ClueAppearance = "short" | "fillable" | "settled" | "over";
 
 const appearanceClassNames = {
   short: playPartStyles.given,
-  // 押すと残りが海になる間だけ、明るい札にして押せることを示す。
-  fillable: `bg-(--sea-fillable-ground) ${playPartStyles.given}`,
+  // 押すと残りが海になる間だけ、札の輪郭を付けて押せることを示す。白い面にすると、まだ合っていない数字より先に目に入る。
+  fillable: `inset-ring-(length:--border-width-play-line) inset-ring-play-line ${playPartStyles.done}`,
   settled: playPartStyles.done,
   over: `bg-play-wrong ${playPartStyles.onFilledFace}`,
 } satisfies Record<ClueAppearance, string>;
