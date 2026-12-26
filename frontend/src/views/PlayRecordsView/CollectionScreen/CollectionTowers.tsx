@@ -44,9 +44,9 @@ export function CollectionTowers({
         ref={scrollRef}
         role="group"
         aria-label="パズルの積み上げ"
-        className="relative flex overflow-x-auto overscroll-x-contain [scrollbar-width:none]"
+        className="relative flex overflow-x-auto overscroll-x-contain [scrollbar-width:none] sm:grid sm:grid-cols-[repeat(auto-fill,minmax(--spacing(16),1fr))] sm:overflow-clip pointer-fine:[scrollbar-width:thin]"
       >
-        {items.map(({ game, info }) => {
+        {items.map(({ game, info }, index) => {
           const isSelected = selectedId === game.id;
           return (
             <button
@@ -56,7 +56,8 @@ export function CollectionTowers({
               aria-label={`${info.name} ${game.total}問、perfect ${game.counts.perfect}問。内訳を見る`}
               aria-pressed={isSelected}
               onClick={() => onSelect(game.id)}
-              className="group flex min-w-16 flex-1 flex-col items-stretch text-center outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+              // 横に送る狭い画面では、端の1つを半分だけ見せて、続きがあると分かるようにする。
+              className="group flex shrink-0 basis-[calc(100%/4.5)] flex-col items-stretch text-center outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-ring min-[22.5rem]:basis-[calc(100%/5.5)] min-[30rem]:basis-[calc(100%/7.5)]"
             >
               <span
                 className={`pt-3 pb-2 text-meta font-semibold tabular-nums ${game.total === 0 ? "text-muted-foreground" : ""}`}
@@ -67,13 +68,17 @@ export function CollectionTowers({
                 <CollectionTowerBoard game={game} maxCount={maxCount} />
               </span>
               <span
-                className={`flex justify-center border-t py-2 ${isSelected ? "border-frame-mat bg-frame-mat" : "border-[#11181d] bg-frame-rail"}`}
+                className={`relative flex justify-center border-t py-2 ${isSelected ? "border-frame-mat bg-frame-mat" : "border-[#11181d] bg-frame-rail"}`}
               >
                 <span
                   className={`block size-11 sm:size-12 ${isSelected ? "" : "opacity-60 group-hover:opacity-100"}`}
                 >
                   <GamePictogramPlate svg={info.pictogramSvg} />
                 </span>
+                {/* 折り返した最後の段が余っても、棚の面を端まで続ける。 */}
+                {index === items.length - 1 && (
+                  <span className="absolute -top-px bottom-0 left-full hidden w-screen bg-frame-rail sm:block" />
+                )}
               </span>
             </button>
           );
