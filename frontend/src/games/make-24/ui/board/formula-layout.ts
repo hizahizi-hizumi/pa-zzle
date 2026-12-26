@@ -21,39 +21,30 @@ const GLYPH_WIDTHS_EM: Readonly<Record<string, number>> = {
 };
 const OPERATOR_WIDTH_EM = 0.667;
 /** 入力位置の線が隣の字に触れないための、字と字の間の空き。線を動かしても字がずれないよう、いつも空けておく。 */
-const TOKEN_GAP_EM = 0.065;
+const TOKEN_GAP_EM = 0.11;
 /** 記号の無い所で並んだ数を、1つの数に見せないための空き。 */
-const ADJACENT_NUMBER_GAP_EM = 0.28;
+const ADJACENT_NUMBER_GAP_EM = 0.32;
 
-/** 用紙の幅。用紙の上の大きさと位置は、この幅のときの px で決める。 */
-export const FORMULA_PAPER_WIDTH = 345;
-export const FORMULA_PAPER_COLUMN_COUNT = 15;
-export const FORMULA_PAPER_CELL =
-  FORMULA_PAPER_WIDTH / FORMULA_PAPER_COLUMN_COUNT;
-export const FORMULA_ROW_WIDTH = FORMULA_PAPER_WIDTH - FORMULA_PAPER_CELL * 2;
-const MAX_FORMULA_FONT_SIZE = 46;
+/** 式と答えの段を合わせた式の面の幅。式の面の上の大きさと位置は、この幅のときの px で決める。 */
+export const FORMULA_PANEL_WIDTH = 345;
+const FORMULA_ROW_WIDTH = 317;
+const MAX_FORMULA_FONT_SIZE = 60;
 
-/** 式の段・答えの段の方眼の行数と、字を乗せる線の、それぞれの段の上からの行数。 */
-export const formulaPaperRows = {
-  // 結果へ移るとき、画面を切り抜くピースの上の辺のくぼみが用紙に掛かるので、式をくぼみの下に置く。
-  play: { formula: 7, formulaBaseline: 6, answer: 5, answerBaseline: 3 },
-  figure: { formula: 4, formulaBaseline: 3, answer: 3, answerBaseline: 2 },
+/** 式の面の高さと、式・線・目標を置く高さ。字は、数字の高さの真ん中で決める。 */
+export const formulaPanelGeometry = {
+  formulaCenter: 38,
+  line: 86,
+  targetCenter: 121,
+  height: 150,
 } as const;
 
-export type FormulaPaperLayout = keyof typeof formulaPaperRows;
-
-export function getFormulaPaperHeight(layout: FormulaPaperLayout): number {
-  const { formula, answer } = formulaPaperRows[layout];
-  return (formula + answer) * FORMULA_PAPER_CELL;
+/** 式の面の幅を100cqwとしたときの長さ。 */
+export function toFormulaPanelLength(size: number): string {
+  return `calc(${size} * 100cqw / ${FORMULA_PANEL_WIDTH})`;
 }
 
-/** 用紙の幅を100cqwとしたときの長さ。 */
-export function toFormulaPaperLength(size: number): string {
-  return `calc(${size} * 100cqw / ${FORMULA_PAPER_WIDTH})`;
-}
-
-/** かっこが3組以上の式だけ字を縮める。1字ごとに大きさを変えないよう、2組までの幅に足す分を段階で持つ。 */
-const extraRowCapacitiesEm = [0, 0.9, 2.7] as const;
+/** 1字ごとに大きさを変えないよう、4つの数を使い切った式に、かっこを何組足したかの段階で字を縮める。 */
+const parenthesisPairSteps = [0, 1, 2, 3, 5] as const;
 
 export type FormulaGlyph = {
   text: string;
@@ -186,23 +177,19 @@ export function listFlawedGlyphRanges(
   return ranges;
 }
 
-/** 4つの数・記号3つ・かっこ2組の式の幅。 */
-function measureFullRowEm(numbers: readonly number[]): number {
+const PARENTHESIS_PAIR_WIDTH_EM = 2 * (measureTextEm("(") + TOKEN_GAP_EM);
+
+/** 4つの数と記号3つの式の幅。 */
+function measureNumberRowEm(numbers: readonly number[]): number {
   return measureFormulaGlyphsEm(
     listFormulaGlyphs(
       {
-        tokens: [
-          { kind: "open" },
-          { kind: "open" },
-          ...numbers.flatMap((value, cardIndex): Make24FormulaToken[] => [
-            ...(cardIndex === 0
-              ? []
-              : [{ kind: "operator", operator: "add" } as const]),
-            { kind: "number", cardIndex, value },
-          ]),
-          { kind: "close" },
-          { kind: "close" },
-        ],
+        tokens: numbers.flatMap((value, cardIndex): Make24FormulaToken[] => [
+          ...(cardIndex === 0
+            ? []
+            : [{ kind: "operator", operator: "add" } as const]),
+          { kind: "number", cardIndex, value },
+        ]),
         caret: 0,
       },
       0,
@@ -215,12 +202,15 @@ export function getFormulaFontSize(
   numbers: readonly number[],
   glyphs: readonly FormulaGlyph[],
 ): number {
-  const fullRowWidth = measureFullRowEm(numbers);
+  const numberRowWidth = measureNumberRowEm(numbers);
   const rowWidth = measureFormulaGlyphsEm(glyphs);
   const capacity =
-    extraRowCapacitiesEm
-      .map((extra) => fullRowWidth + extra)
-      .find((candidate) => rowWidth <= candidate) ?? rowWidth;
+    parenthesisPairSteps
+      .map(
+        (pairCount) => numberRowWidth + pairCount * PARENTHESIS_PAIR_WIDTH_EM,
+      )
+      // 同じ幅を違う順に足すと、最後の桁が食い違う。
+      .find((candidate) => rowWidth <= candidate + 1e-6) ?? rowWidth;
   return Math.min(MAX_FORMULA_FONT_SIZE, FORMULA_ROW_WIDTH / capacity);
 }
 

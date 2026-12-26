@@ -16,6 +16,7 @@ import {
   getFormulaBoardSizeStyle,
   getFormulaBoardWidth,
 } from "@/games/make-24/ui/board/formula-board-size";
+import { formulaPanelGeometry } from "@/games/make-24/ui/board/formula-layout";
 import { useFormulaClearHold } from "@/games/make-24/ui/board/use-formula-clear-hold";
 import { useFormulaKeyboard } from "@/games/make-24/ui/board/use-formula-keyboard";
 import { useFormulaSoundEffects } from "@/games/make-24/ui/board/use-formula-sound-effects";
@@ -26,6 +27,16 @@ import type {
   GamePlayScreenProps,
   RestartableGamePlayScreenProps,
 } from "@/games/play";
+
+/**
+ * 結果へ移るとき、画面は真ん中に置いたピースの形に切り抜かれ、上と左右の辺のくぼみが、画面の短い辺の 0.225 倍まで入る。
+ * 24ができた式を、上のくぼみの下で、左右のくぼみより上に置く。
+ */
+const CLEARED_FORMULA_ABOVE_SCREEN_CENTER = "20vmin";
+/** 式の面の真ん中から上へ、式の真ん中までの長さ。式の面の高さに対する割合。 */
+const FORMULA_ABOVE_PANEL_CENTER = `${50 - (100 * formulaPanelGeometry.formulaCenter) / formulaPanelGeometry.height}%`;
+const FORMULA_ABOVE_SCREEN_BOTTOM = `var(--formula-area-bottom) + (100cqh + var(--formula-keypad-height)) / 2 + ${FORMULA_ABOVE_PANEL_CENTER}`;
+const clearedShift = `max(0px, ${FORMULA_ABOVE_SCREEN_BOTTOM} - 50dvh - ${CLEARED_FORMULA_ABOVE_SCREEN_CENTER})`;
 
 const boardStyle = {
   ...getFormulaBoardSizeStyle(formulaBoardSizes.play),
@@ -106,8 +117,7 @@ export function Make24Play({
         />
       )}
     >
-      {/* 結果へ移るとき、画面を切り抜くピースの上の辺と左右の辺のくぼみの間に、式が入る高さに置く。 */}
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pt-1.5 pb-3.5 max-sm:-mt-5 max-sm:pb-play-controls [container-type:size]">
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pt-1.5 pb-(--formula-area-bottom) [--formula-area-bottom:0.875rem] [--formula-play-panel-gap:2.25rem] max-sm:-mt-5 max-sm:[--formula-play-panel-gap:0rem] max-sm:[--formula-area-bottom:var(--spacing-play-controls)] [container-type:size]">
         <div
           className="mx-auto flex min-h-full flex-col justify-center"
           style={boardStyle}
@@ -121,10 +131,11 @@ export function Make24Play({
               operation={operation}
               cleared={progress !== "playing"}
               interactionDisabled={interactionDisabled}
+              clearedShift={clearedShift}
               onInput={onInput}
             />
           </main>
-          <footer className="sm:mt-(--formula-paper-gap)">
+          <footer className="mt-(--formula-panel-gap)">
             <FormulaKeypad
               numbers={numbers}
               formula={formula}
