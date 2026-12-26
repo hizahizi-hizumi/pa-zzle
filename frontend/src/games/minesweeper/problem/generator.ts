@@ -158,11 +158,10 @@ function createProblemCandidate(
   random: ProblemRandom,
 ): MinesweeperProblem {
   const { rows, columns, mineCount } = conditions;
-  const emptyBoard: MinesweeperBoard = { rows, columns, mineCellIndices: [] };
   const startCellIndex = chooseStartCellIndex(conditions, random);
   const startAreaCells = new Set([
     startCellIndex,
-    ...getMinesweeperNeighborCellIndices(emptyBoard, startCellIndex),
+    ...getMinesweeperNeighborCellIndices(conditions, startCellIndex),
   ]);
   const mineCandidateCells = Array.from(
     { length: rows * columns },

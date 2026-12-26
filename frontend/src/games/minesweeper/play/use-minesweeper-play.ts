@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { MinesweeperDifficulty } from "@/games/minesweeper/difficulty";
+import type { MinesweeperInputMode } from "@/games/minesweeper/input-mode";
 import {
   countMinesweeperMinimumOpenCount,
   type MinesweeperIdentifiedProblem,
@@ -34,12 +35,14 @@ import {
 } from "@/games/play";
 import { getNextOperationId } from "@/games/play-sound-effects";
 import {
+  type PlayStateCodec,
   restorePlayState,
   savePlayState,
 } from "@/games/play-state-persistence";
 import { createProblemId, type ProblemId } from "@/games/problem-id";
 import { selectProblemAvoiding } from "@/games/problem-selection";
 import { calculateTimeDeltaMs, type SpeedScoreRule } from "@/games/score";
+import { isRecordObject } from "@/lib/type-guards";
 
 export type MinesweeperOperation =
   | {
@@ -96,6 +99,8 @@ export type MinesweeperPlay = GamePlay<
   mistakeCount: number;
   visibleCells: MinesweeperVisibleCell[];
   operation: MinesweeperOperation | null;
+  inputMode: MinesweeperInputMode;
+  changeInputMode: (inputMode: MinesweeperInputMode) => void;
   revealCell: (cellIndex: number) => void;
   toggleFlag: (cellIndex: number) => void;
   chordCell: (cellIndex: number) => void;
@@ -107,6 +112,7 @@ type MinesweeperPlayState = {
   session: MinesweeperSession;
   progress: GameProgress;
   operation: MinesweeperOperation | null;
+  inputMode: MinesweeperInputMode;
 };
 
 function createPlayState(
@@ -123,8 +129,22 @@ function createPlayState(
     session,
     progress: getProgressAfterSessionChange("playing", session.status),
     operation: null,
+    inputMode: "reveal",
   };
 }
+
+// 切り替えを持たない保存も、盤面を捨てずに「開く」から続ける。
+const minesweeperPlayStateCodec: PlayStateCodec<MinesweeperPlayState> = {
+  serialize: (state) => state,
+  deserialize(value) {
+    return isRecordObject(value)
+      ? ({
+          ...value,
+          inputMode: value.inputMode === "flag" ? "flag" : "reveal",
+        } as MinesweeperPlayState)
+      : null;
+  },
+};
 
 export function createMinesweeperOpeningOperation(
   id: number,
@@ -206,11 +226,17 @@ export function useMinesweeperPlay(
           initialProblem ?? selectProblem(difficulty, avoidedProblemId),
           Date.now(),
         ),
-      { createHistoryEntry: null },
+      { codec: minesweeperPlayStateCodec, createHistoryEntry: null },
     ),
   );
   useEffect(
-    () => savePlayState("minesweeper", playProblemId, play),
+    () =>
+      savePlayState(
+        "minesweeper",
+        playProblemId,
+        play,
+        minesweeperPlayStateCodec,
+      ),
     [playProblemId, play],
   );
   const { session, problemIdentity, problemFacts } = play;
@@ -265,6 +291,10 @@ export function useMinesweeperPlay(
     );
   }, []);
 
+  const changeInputMode = useCallback((inputMode: MinesweeperInputMode) => {
+    setPlay((current) => ({ ...current, inputMode }));
+  }, []);
+
   const replay = useCallback(() => {
     const startedAt = Date.now();
     setPlay((current) => ({
@@ -273,6 +303,7 @@ export function useMinesweeperPlay(
         createMinesweeperSession(current.session.problem, startedAt),
       ),
       operation: null,
+      inputMode: "reveal",
     }));
   }, []);
 
@@ -313,6 +344,8 @@ export function useMinesweeperPlay(
     mistakeCount: session.mistakeCount,
     visibleCells: getMinesweeperSessionVisibleCells(session),
     operation: play.operation,
+    inputMode: play.inputMode,
+    changeInputMode,
     revealCell,
     toggleFlag,
     chordCell,

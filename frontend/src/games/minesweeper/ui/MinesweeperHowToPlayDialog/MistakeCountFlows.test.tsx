@@ -23,6 +23,12 @@ function listPressedCells(frame: HTMLElement | undefined): number[] {
   );
 }
 
+function listCellNames(frame: Element): (string | null)[] {
+  return Array.from(frame.querySelectorAll("[data-cell-state]"), (cell) =>
+    cell.getAttribute("aria-label"),
+  );
+}
+
 describe("MistakeCountFlows", () => {
   beforeEach(() => {
     render(<MistakeCountFlows measure="踏んだ地雷" />);
@@ -32,7 +38,7 @@ describe("MistakeCountFlows", () => {
     const frames = listFrames();
 
     expect(frames).toHaveLength(4);
-    expect(frames[0]?.innerHTML).toBe(frames[2]?.innerHTML);
+    expect(listCellNames(frames[0]!)).toEqual(listCellNames(frames[2]!));
     expect(frames.map(countStepped)).toEqual([0, 1, 0, 2]);
   });
 

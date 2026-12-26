@@ -3,7 +3,7 @@ import { HowToPlayExample } from "@/components/HowToPlayExample";
 import { HowToPlayMarkLegend } from "@/components/HowToPlayMarkLegend";
 import type { HowToPlayPressHintGesture } from "@/components/HowToPlayPressHint";
 import { HowToPlayVerdict } from "@/components/HowToPlayVerdict";
-import type { MinesweeperInputMode } from "@/games/minesweeper/ui/board/MinesweeperBoard";
+import type { MinesweeperInputMode } from "@/games/minesweeper/input-mode";
 import {
   findMinesweeperExampleNextMove,
   isMinesweeperExampleCleared,
@@ -71,20 +71,22 @@ export function TouchableExample({
     <HowToPlayExample
       figure={
         showsModeToggle ? (
-          <span className="flex flex-col items-end gap-2">
+          <span className="flex flex-col items-center gap-4.5">
+            {board}
             <ModeToggle
               mode={mode}
+              flagCount={example.puzzle.flaggedCellIndices.length}
+              mineCount={example.board.mineCellIndices.length}
               hinted={togglesFirst}
               onChange={changeMode}
             />
-            {board}
           </span>
         ) : showsMineCount ? (
           <span className="flex flex-col items-center gap-2">
+            {board}
             <span className="whitespace-nowrap text-muted-foreground tabular-nums">
               {`地雷 ${example.board.mineCellIndices.length}`}
             </span>
-            {board}
           </span>
         ) : (
           board

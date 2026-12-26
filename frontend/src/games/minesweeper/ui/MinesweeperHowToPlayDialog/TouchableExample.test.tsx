@@ -226,7 +226,7 @@ describe("TouchableExample", () => {
     });
 
     function getModeToggle(): HTMLElement {
-      return screen.getByRole("button", { name: "旗モード" });
+      return screen.getByRole("button", { name: /^旗 / });
     }
 
     function queryToggleHint(): Element | undefined {

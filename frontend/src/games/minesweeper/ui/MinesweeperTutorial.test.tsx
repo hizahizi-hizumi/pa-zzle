@@ -146,7 +146,7 @@ function getCellLabel(position: CellPosition): string | null {
 }
 
 function getModeToggle(): HTMLElement {
-  return within(getScreen()).getByRole("button", { name: "旗モード" });
+  return within(getScreen()).getByRole("button", { name: /^旗 / });
 }
 
 function getCellNumbers(selector: string): number[] {

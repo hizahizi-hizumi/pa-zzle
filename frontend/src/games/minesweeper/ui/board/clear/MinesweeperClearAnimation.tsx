@@ -1,5 +1,6 @@
 import { type ReactNode, useEffect, useRef } from "react";
 
+import { MINESWEEPER_CLEAR_SHINE_COLOR } from "@/games/minesweeper/ui/board/minesweeper-tone";
 import { MOTION_EASING, playAnimations } from "@/lib/motion";
 
 type MinesweeperClearAnimationProps = {
@@ -26,10 +27,15 @@ function animateCompletedCells(container: HTMLElement): Animation[] {
     }
     return [
       cell.animate(
+        // マスの面は縁の線より上にあるので、線を塗りつぶさないよう乗算で重ねる。
         [
-          { filter: "brightness(1)", offset: 0 },
-          { filter: "brightness(1.13)", offset: 0.45 },
-          { filter: "brightness(1)", offset: 1 },
+          { mixBlendMode: "multiply" },
+          {
+            backgroundColor: MINESWEEPER_CLEAR_SHINE_COLOR,
+            mixBlendMode: "multiply",
+            offset: 0.45,
+          },
+          { mixBlendMode: "multiply" },
         ],
         {
           duration: CELL_HIGHLIGHT_MS,

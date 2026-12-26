@@ -1,12 +1,12 @@
 import { useRef, useState } from "react";
 
 import { useReportHowToPlayExampleChange } from "@/components/HowToPlayExamplePanel";
+import type { MinesweeperInputMode } from "@/games/minesweeper/input-mode";
 import {
   createMinesweeperFlagOperation,
   createMinesweeperOpeningOperation,
   type MinesweeperOperation,
 } from "@/games/minesweeper/play/use-minesweeper-play";
-import type { MinesweeperInputMode } from "@/games/minesweeper/ui/board/MinesweeperBoard";
 import {
   chordMinesweeperExampleCell,
   createMinesweeperExampleBoard,

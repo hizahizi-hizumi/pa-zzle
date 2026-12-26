@@ -7,12 +7,15 @@ import { collectMinesweeperRevealCellIndices } from "@/games/minesweeper/puzzle/
 import {
   chordMinesweeperExampleCell,
   createMinesweeperExampleBoard,
+  listMinesweeperExampleVisibleCells,
   revealMinesweeperExampleCell,
+  toggleMinesweeperExampleFlag,
 } from "@/games/minesweeper/ui/MinesweeperHowToPlayDialog/example-board";
 import {
   goalFigure,
   mistakeCountMoves,
   mistakeCountStart,
+  settledNumberExample,
 } from "@/games/minesweeper/ui/MinesweeperHowToPlayDialog/figure-boards";
 
 describe("goalFigure", () => {
@@ -36,6 +39,23 @@ describe("goalFigure", () => {
     expect(goal.puzzle.revealedCellIndices).toEqual(
       problem.initialRevealedCellIndices,
     );
+  });
+});
+
+describe("settledNumberExample", () => {
+  const start = createMinesweeperExampleBoard(settledNumberExample.rows);
+
+  test("旗を置くと、周りに閉じたマスの残らない数字だけが薄くなること", () => {
+    const next = toggleMinesweeperExampleFlag(
+      start,
+      settledNumberExample.moves[0].cellIndex,
+    );
+    const settledCellIndices = listMinesweeperExampleVisibleCells(next).flatMap(
+      (cell, cellIndex) =>
+        cell.state === "revealed" && cell.settled ? [cellIndex] : [],
+    );
+
+    expect(settledCellIndices).toEqual([1, 4, 5]);
   });
 });
 

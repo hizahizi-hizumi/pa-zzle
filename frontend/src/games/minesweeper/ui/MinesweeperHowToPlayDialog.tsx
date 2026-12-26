@@ -24,6 +24,7 @@ import {
   mineCountRuleExample,
   numberRuleExample,
   revealOperationExample,
+  settledNumberExample,
 } from "@/games/minesweeper/ui/MinesweeperHowToPlayDialog/figure-boards";
 import { GoalPlayback } from "@/games/minesweeper/ui/MinesweeperHowToPlayDialog/GoalPlayback";
 import { HowToPlayBoard } from "@/games/minesweeper/ui/MinesweeperHowToPlayDialog/HowToPlayBoard";
@@ -112,7 +113,7 @@ export function MinesweeperHowToPlayDialog({
             }
           />
           <HowToPlayRule
-            text="地雷が/全部で/いくつかは/上の「地雷」に/出ます。/数字と/この数だけで/推測しなくても/どのマスも/地雷か/どうかが/分かります。"
+            text="地雷が/全部で/いくつかは/盤の下の/「地雷」に/出ます。/数字と/この数だけで/推測しなくても/どのマスも/地雷か/どうかが/分かります。"
             arrangement="stacked"
             examples={
               <TouchableExample
@@ -148,7 +149,7 @@ export function MinesweeperHowToPlayDialog({
             <li>
               <HowToPlayRule
                 headingLevel={4}
-                text="数字の/周りに/同じ数だけ/旗を/置いて/その数字を/押すと/残りの/マスが/まとめて/開きます。/旗の/場所が/違うと/地雷を/踏みます。"
+                text="数字の/周りに/同じ数だけ/旗を/置いて/「開く」で/その数字を/押すと/残りの/マスが/まとめて/開きます。/旗の/場所が/違うと/地雷を/踏みます。"
                 arrangement="stacked"
                 examples={<TouchableExample example={chordOperationExample} />}
               />
@@ -158,7 +159,7 @@ export function MinesweeperHowToPlayDialog({
             <li>
               <HowToPlayRule
                 headingLevel={4}
-                text="旗に/切り替えて/マスを押すか/マスを/長押しすると/旗を/置けます。/もう一度/同じように/押すと/外せます。"
+                text="盤の下の/「旗」に/切り替えて/マスを押すか/マスを/長押しすると/旗を/置けます。/もう一度/同じように/押すと/外せます。"
                 arrangement="stacked"
                 examples={
                   <TouchableExample
@@ -188,8 +189,22 @@ export function MinesweeperHowToPlayDialog({
                 </span>
               }
               text="旗は/目印として/自由に/置けます。/違う所に/置いても/ミスには/なりません。"
-              note="旗の/マスは/押しても/開きません。/置いた数は/上の「旗」に/出ます。"
+              note="旗の/マスは/押しても/開きません。/置いた数は/盤の下の/「旗」に/出ます。"
             />
+            <li>
+              <HowToPlayRule
+                headingLevel={4}
+                text="旗と/踏んだ/地雷が/数字と/同じ数に/なり/周りに/ほかの/閉じた/マスが/なくなると/数字が/薄く/なります。"
+                arrangement="stacked"
+                examples={
+                  <TouchableExample
+                    example={settledNumberExample}
+                    showsModeToggle
+                    initialMode="flag"
+                  />
+                }
+              />
+            </li>
           </HowToPlaySection>
           <HowToPlaySection title="やり直し">
             <HowToPlayMenuOperations operations={menuOperations} />

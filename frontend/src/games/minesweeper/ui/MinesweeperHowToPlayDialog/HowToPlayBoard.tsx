@@ -1,18 +1,16 @@
 import type { CSSProperties } from "react";
-
 import { HOW_TO_PLAY_GOAL_REPLAY_ROW_HEIGHT_PX } from "@/components/HowToPlayGoalFrame";
 import type { HowToPlayPressHintGesture } from "@/components/HowToPlayPressHint";
-import {
-  MinesweeperBoard,
-  type MinesweeperInputMode,
-} from "@/games/minesweeper/ui/board/MinesweeperBoard";
-import { getMinesweeperBoardNonCellLengthPx } from "@/games/minesweeper/ui/board/MinesweeperBoardGrid";
+import { getPlaySceneAttributes } from "@/components/play-scene";
+import type { MinesweeperInputMode } from "@/games/minesweeper/input-mode";
+import { MinesweeperBoard } from "@/games/minesweeper/ui/board/MinesweeperBoard";
 import {
   listMinesweeperExampleVisibleCells,
   type MinesweeperExampleBoard,
   type MinesweeperExampleCandidate,
 } from "@/games/minesweeper/ui/MinesweeperHowToPlayDialog/example-board";
 import { CellMarks } from "@/games/minesweeper/ui/MinesweeperHowToPlayDialog/HowToPlayBoard/CellMarks";
+import { minesweeperGroundDesign } from "@/games/minesweeper/ui/minesweeper-ground-design";
 
 type MinesweeperHowToPlayBoardSize = "goal" | "example" | "inherited";
 
@@ -35,14 +33,13 @@ type HowToPlayBoardProps = {
   onChordCell?: (cellIndex: number) => void;
 };
 
-function getBoardWidth(columns: number): string {
-  return `calc(${columns} * var(--minesweeper-figure-cell) + ${getMinesweeperBoardNonCellLengthPx(columns)}px)`;
-}
+/** ゴールの盤面だけは白いページに直に出るので、端が見えるよう、プレイ画面の地を周りに敷く。 */
+const GOAL_GROUND_PADDING = "0.5rem";
 
 const goalBoardWidth = `min(100cqw, var(--how-to-play-goal-board-max, 100cqw), 100cqh - ${HOW_TO_PLAY_GOAL_REPLAY_ROW_HEIGHT_PX}px - var(--how-to-play-goal-below, 0px))`;
 
 const sizeClassNames = {
-  goal: "",
+  goal: "rounded-md bg-play-ground",
   example:
     "[--minesweeper-figure-cell:40px] lg:[--minesweeper-figure-cell:48px]",
   inherited: "",
@@ -69,8 +66,14 @@ export function HowToPlayBoard({
     onRevealCell !== undefined ||
     onToggleFlag !== undefined ||
     onChordCell !== undefined;
+  const sceneAttributes = getPlaySceneAttributes(minesweeperGroundDesign);
   const style: CSSProperties = {
-    width: size === "goal" ? goalBoardWidth : getBoardWidth(columns),
+    ...sceneAttributes.style,
+    width:
+      size === "goal"
+        ? goalBoardWidth
+        : `calc(${columns} * var(--minesweeper-figure-cell))`,
+    padding: size === "goal" ? GOAL_GROUND_PADDING : undefined,
   };
 
   const board = (
@@ -104,13 +107,18 @@ export function HowToPlayBoard({
 
   if (interactive) {
     return (
-      <div className={`shrink-0 ${sizeClassNames[size]}`} style={style}>
+      <div
+        {...sceneAttributes}
+        className={`shrink-0 ${sizeClassNames[size]}`}
+        style={style}
+      >
         {board}
       </div>
     );
   }
   return (
     <div
+      {...sceneAttributes}
       role={label === undefined ? undefined : "img"}
       aria-label={label}
       aria-hidden={label === undefined ? true : undefined}
