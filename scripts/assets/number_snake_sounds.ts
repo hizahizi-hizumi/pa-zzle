@@ -2,10 +2,10 @@
  * ナンバースネークの効果音（frontend/src/games/number-snake/assets/sounds/*.flac）を合成して書き出す。
  *
  * 素材は、やわらかい蛇の胴。硬い物が当たる音は使わず、高さの滑る丸い音だけで作る。置く音は胴の1切れが座る低く丸い音、
- * つながる音は胴が伸びて届く一段高い音、外す音は下へ抜ける音にする。クリアは、つながる音をしっぽから頭まで続けた後の和音に、
- * 舌を出す短い息を添える。
+ * つながる音は胴が伸びて届く一段高い音、外す音は下へ抜ける音にする。クリアは、つながる音をしっぽから頭まで続けた後を、
+ * 和音で終える。
  *
- * 録音は使わず、Chromium の OfflineAudioContext で、種を固定した雑音と減衰する正弦波を重ねて描く。ffmpeg（6.1）と、
+ * 録音は使わず、Chromium の OfflineAudioContext で、減衰する正弦波を重ねて描く。ffmpeg（6.1）と、
  * 環境の全体インストールの playwright（Chromium）が要る。
  *
  *     bun scripts/assets/number_snake_sounds.ts
@@ -27,36 +27,18 @@ const SAMPLE_RATE = 48_000;
 /** 書き出す音のピークの上限。16bit にしたときに割れない余裕を残す。 */
 const PEAK_LIMIT = 0.95;
 
-type Filter = {
-  type: "lowpass" | "highpass" | "bandpass";
-  frequencyHz: number;
-  q?: number;
-};
-
 /**
- * 音に重ねる層。
- * - `noise`: 種 `seed` の白色雑音を `atMs` から鳴らし、`decayMs` で 1/e まで減らす。
- * - `tone`: `atMs` から鳴らし、`decayMs` で 1/e まで減る正弦波。`attackMs` で立ち上がりをやわらげる。
- *   `glide` を渡すと、`ms` をかけて高さを `toFrequencyHz` まで滑らせる。
+ * 音に重ねる層。`atMs` から鳴らし、`decayMs` で 1/e まで減る正弦波。`attackMs` で立ち上がりをやわらげる。
+ * `glide` を渡すと、`ms` をかけて高さを `toFrequencyHz` まで滑らせる。
  */
-type Layer =
-  | {
-      kind: "noise";
-      seed: number;
-      atMs: number;
-      decayMs: number;
-      gain: number;
-      filters: readonly Filter[];
-    }
-  | {
-      kind: "tone";
-      frequencyHz: number;
-      atMs: number;
-      attackMs?: number;
-      glide?: { toFrequencyHz: number; ms: number };
-      decayMs: number;
-      gain: number;
-    };
+type Layer = {
+  frequencyHz: number;
+  atMs: number;
+  attackMs?: number;
+  glide?: { toFrequencyHz: number; ms: number };
+  decayMs: number;
+  gain: number;
+};
 
 /** 書き出す音。`loudnessDbfs` は 50ms 窓の最大 RMS で、音の役割ごとの既存の音の範囲にそろえる。 */
 type Recipe = {
@@ -68,9 +50,6 @@ type Recipe = {
 
 const chordFrequencies = [523.25, 659.25, 783.99, 1046.5] as const;
 
-/** 舌を出し始める時刻（NumberSnakeClearAnimation の `TONGUE_DELAY_MS`）と、その後の小さな一息。 */
-const tongueBreathTimesMs = [160, 250] as const;
-
 const recipes: readonly Recipe[] = [
   {
     name: "placed",
@@ -78,7 +57,6 @@ const recipes: readonly Recipe[] = [
     loudnessDbfs: -39,
     layers: [
       {
-        kind: "tone",
         frequencyHz: 300,
         glide: { toFrequencyHz: 415, ms: 45 },
         atMs: 0,
@@ -87,7 +65,6 @@ const recipes: readonly Recipe[] = [
         gain: 0.42,
       },
       {
-        kind: "tone",
         frequencyHz: 600,
         glide: { toFrequencyHz: 830, ms: 45 },
         atMs: 0,
@@ -103,7 +80,6 @@ const recipes: readonly Recipe[] = [
     loudnessDbfs: -42,
     layers: [
       {
-        kind: "tone",
         frequencyHz: 587.33,
         glide: { toFrequencyHz: 783.99, ms: 35 },
         atMs: 0,
@@ -112,7 +88,6 @@ const recipes: readonly Recipe[] = [
         gain: 0.32,
       },
       {
-        kind: "tone",
         frequencyHz: 1174.66,
         glide: { toFrequencyHz: 1567.98, ms: 35 },
         atMs: 0,
@@ -128,7 +103,6 @@ const recipes: readonly Recipe[] = [
     loudnessDbfs: -42,
     layers: [
       {
-        kind: "tone",
         frequencyHz: 415,
         glide: { toFrequencyHz: 270, ms: 60 },
         atMs: 0,
@@ -144,7 +118,6 @@ const recipes: readonly Recipe[] = [
     loudnessDbfs: -29,
     layers: [
       {
-        kind: "tone",
         frequencyHz: 261.63,
         atMs: 0,
         attackMs: 12,
@@ -153,25 +126,11 @@ const recipes: readonly Recipe[] = [
       },
       ...chordFrequencies.map(
         (frequencyHz, index): Layer => ({
-          kind: "tone",
           frequencyHz,
           atMs: index * 16,
           attackMs: 6,
           decayMs: 320 - index * 30,
           gain: 0.18,
-        }),
-      ),
-      ...tongueBreathTimesMs.map(
-        (atMs, index): Layer => ({
-          kind: "noise",
-          seed: 41 + index,
-          atMs,
-          decayMs: 26,
-          gain: 0.09,
-          filters: [
-            { type: "highpass", frequencyHz: 3800 },
-            { type: "lowpass", frequencyHz: 8200, q: 0.7 },
-          ],
         }),
       ),
     ],
@@ -201,17 +160,6 @@ async function renderRecipes(): Promise<Record<string, Float32Array>> {
           }
           return btoa(binary);
         }
-        /** 種から同じ列を返す乱数（mulberry32）。書き出すたびに同じ音にする。 */
-        function createRandom(seed: number): () => number {
-          let state = seed >>> 0;
-          return () => {
-            state = (state + 0x6d2b79f5) >>> 0;
-            let value = state;
-            value = Math.imul(value ^ (value >>> 15), value | 1);
-            value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
-            return ((value ^ (value >>> 14)) >>> 0) / 0x1_0000_0000;
-          };
-        }
         const result: Record<string, string> = {};
         for (const recipe of recipes) {
           const length = Math.round((recipe.durationMs / 1000) * sampleRate);
@@ -220,52 +168,21 @@ async function renderRecipes(): Promise<Record<string, Float32Array>> {
             const envelope = context.createGain();
             envelope.connect(context.destination);
             const at = layer.atMs / 1000;
-            if (layer.kind === "tone") {
-              const oscillator = context.createOscillator();
-              oscillator.frequency.setValueAtTime(layer.frequencyHz, at);
-              if (layer.glide) {
-                oscillator.frequency.exponentialRampToValueAtTime(
-                  layer.glide.toFrequencyHz,
-                  at + layer.glide.ms / 1000,
-                );
-              }
-              const attack = (layer.attackMs ?? 1) / 1000;
-              envelope.gain.setValueAtTime(0, 0);
-              envelope.gain.setValueAtTime(0, at);
-              envelope.gain.linearRampToValueAtTime(layer.gain, at + attack);
-              envelope.gain.setTargetAtTime(
-                0,
-                at + attack,
-                layer.decayMs / 1000,
+            const oscillator = context.createOscillator();
+            oscillator.frequency.setValueAtTime(layer.frequencyHz, at);
+            if (layer.glide) {
+              oscillator.frequency.exponentialRampToValueAtTime(
+                layer.glide.toFrequencyHz,
+                at + layer.glide.ms / 1000,
               );
-              oscillator.connect(envelope);
-              oscillator.start(at);
-              continue;
             }
-            const random = createRandom(layer.seed);
-            const noise = context.createBuffer(1, length, sampleRate);
-            const samples = noise.getChannelData(0);
-            for (let index = 0; index < samples.length; index += 1) {
-              samples[index] = random() * 2 - 1;
-            }
-            const source = context.createBufferSource();
-            source.buffer = noise;
-            let output: AudioNode = source;
-            for (const filter of layer.filters) {
-              const biquad = context.createBiquadFilter();
-              biquad.type = filter.type;
-              biquad.frequency.value = filter.frequencyHz;
-              if (filter.q !== undefined) {
-                biquad.Q.value = filter.q;
-              }
-              output.connect(biquad);
-              output = biquad;
-            }
-            output.connect(envelope);
+            const attack = (layer.attackMs ?? 1) / 1000;
             envelope.gain.setValueAtTime(0, 0);
-            envelope.gain.setValueAtTime(layer.gain, at);
-            envelope.gain.setTargetAtTime(0, at, layer.decayMs / 1000);
-            source.start(at);
+            envelope.gain.setValueAtTime(0, at);
+            envelope.gain.linearRampToValueAtTime(layer.gain, at + attack);
+            envelope.gain.setTargetAtTime(0, at + attack, layer.decayMs / 1000);
+            oscillator.connect(envelope);
+            oscillator.start(at);
           }
           const buffer = await context.startRendering();
           result[recipe.name] = toBase64(buffer.getChannelData(0).slice());

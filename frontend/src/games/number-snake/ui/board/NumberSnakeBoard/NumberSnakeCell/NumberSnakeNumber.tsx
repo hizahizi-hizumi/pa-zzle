@@ -6,6 +6,8 @@ type NumberSnakeNumberProps = {
   number: number;
   given: boolean;
   separated: boolean;
+  /** 1から最後の数字までつながったか。 */
+  completed: boolean;
   offset: BoardPoint;
 };
 
@@ -15,22 +17,18 @@ const DOUBLE_DIGIT_FONT_SIZE = 40;
 /** 数字の高さの中心を合わせるためにベースラインを下げる量の、字の大きさに対する割合。 */
 const BASELINE_SHIFT_RATIO = 0.355;
 
-function getInkClassName(given: boolean, separated: boolean): string {
-  if (separated) {
-    return playPartStyles.onFilledFace;
-  }
-  return given ? "font-sans fill-play-touch" : playPartStyles.own;
-}
-
 /** 蛇の体に載る数字。親の大きさを1マスとして描く。 */
 export function NumberSnakeNumber({
   number,
   given,
   separated,
+  completed,
   offset,
 }: NumberSnakeNumberProps) {
   const fontSize =
     number < 10 ? SINGLE_DIGIT_FONT_SIZE : DOUBLE_DIGIT_FONT_SIZE;
+
+  const onDarkFace = given || separated;
 
   return (
     <span aria-hidden="true" className="absolute inset-0">
@@ -45,9 +43,11 @@ export function NumberSnakeNumber({
             textAnchor="middle"
             fontSize={fontSize}
             className={cn(
-              getInkClassName(given, separated),
-              given || separated ? "font-semibold" : "font-medium",
+              playPartStyles.own,
+              given && "font-semibold",
+              (onDarkFace || completed) && "fill-play-touch",
             )}
+            data-ink={onDarkFace ? undefined : number}
           >
             {number}
           </text>

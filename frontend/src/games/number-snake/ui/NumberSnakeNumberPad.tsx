@@ -6,6 +6,7 @@ import {
   useRef,
 } from "react";
 
+import { playPartStyles } from "@/components/play-part-styles";
 import { useTouchTap } from "@/components/touch-tap";
 import {
   listUnplacedNumberSnakeNumbers,
@@ -152,6 +153,9 @@ export function NumberSnakeNumberPad({
           "relative flex touch-manipulation select-none items-center gap-(--number-pad-gap) overflow-x-auto overscroll-x-contain px-4 [-webkit-touch-callout:none] [scrollbar-width:none]",
           // 横へ送るために切り落とす範囲を、数字の下へはみ出す物の分だけ下へ広げる。
           numberOverlays ? "h-[calc(100%+1.25rem)] pb-5" : "h-full",
+          // 画面の端まで続かない並びでは、数字が途中で切り落とされて見えないよう、端で薄れさせる。
+          !beside &&
+            "[mask-image:linear-gradient(to_right,transparent,black_1rem,black_calc(100%-2.25rem),transparent)]",
           beside &&
             "lg:h-auto lg:flex-wrap lg:content-start lg:gap-1 lg:overflow-visible lg:p-3",
         )}
@@ -167,7 +171,9 @@ export function NumberSnakeNumberPad({
                   aria-hidden="true"
                   className="hidden size-11 shrink-0 items-center justify-center lg:flex"
                 >
-                  <span className="size-2 rounded-full bg-play-rule" />
+                  <span
+                    className={cn("size-9 rounded-full", playPartStyles.slot)}
+                  />
                 </span>
               )
             );
@@ -194,7 +200,11 @@ export function NumberSnakeNumberPad({
               )}
               {...getTapHandlers(() => onSelectNumber(number))}
             >
-              <NumberSnakePadNumber number={number} selected={selected} />
+              <NumberSnakePadNumber
+                number={number}
+                selected={selected}
+                fillsButton={beside}
+              />
               <span
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0 inset-ring-(--snake-focus) group-focus-visible:inset-ring-3"
