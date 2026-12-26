@@ -56,6 +56,23 @@ const abandonment = {
   progress: { elapsedMs: 30_000, mistakeCount: 1 },
 };
 
+const arrival = vi.hoisted(() => ({ isArriving: false }));
+vi.mock(
+  "@/features/records/hooks/use-arriving-play-records",
+  async (importOriginal) => {
+    const original =
+      await importOriginal<
+        typeof import("@/features/records/hooks/use-arriving-play-records")
+      >();
+    return {
+      useArrivingPlayRecords: () => ({
+        ...original.useArrivingPlayRecords(),
+        isArriving: arrival.isArriving,
+      }),
+    };
+  },
+);
+
 type RecordsRouter = ReturnType<typeof createMemoryRouter>;
 
 function renderRecords(
@@ -78,6 +95,7 @@ function renderRecords(
 
 afterEach(() => {
   cleanup();
+  arrival.isArriving = false;
   window.localStorage.clear();
   orderPrivate.resetCache();
 });
@@ -132,6 +150,20 @@ describe("PlayRecordsView", () => {
       expect(
         within(breakdown).getByRole("link", { name: /ゲームへ/ }),
       ).toBeTruthy();
+    });
+  });
+
+  describe("端末に無い記録が届くかもしれない場合", () => {
+    beforeEach(() => {
+      arrival.isArriving = true;
+      renderRecords([]);
+    });
+
+    test("0問と言わずに、読み込んでいることを示すこと", () => {
+      const status = screen.getByRole("status");
+
+      expect(status.textContent).toBe("記録を読み込んでいます");
+      expect(screen.queryByText("問", { exact: true })).toBeNull();
     });
   });
 

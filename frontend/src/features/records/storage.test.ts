@@ -1,10 +1,6 @@
 import type { PlayRecord } from "@/features/records/play-record";
 import { subscribePlayRecordSaveFailed } from "@/features/records/play-record-save-failed";
-import {
-  appendPlayRecord,
-  findPlayRecord,
-  readPlayRecords,
-} from "@/features/records/storage";
+import { appendPlayRecord, readPlayRecords } from "@/features/records/storage";
 import type { BrowserStorage as PlayRecordStorage } from "@/lib/browser-storage";
 import {
   createMemoryStorage,
@@ -23,25 +19,6 @@ function createRecord(id: string, completedAt = 2_000): PlayRecord {
     payload: { value: 1 },
   };
 }
-
-describe("findPlayRecord", () => {
-  const records = [createRecord("record-1"), createRecord("record-2")];
-  const storage = createMemoryStorage({
-    [LISTED_RECORDS_KEY]: JSON.stringify(records),
-  });
-
-  test("記録 ID の記録を返すこと", () => {
-    const record = findPlayRecord("record-2", storage);
-
-    expect(record).toEqual(records[1]);
-  });
-
-  test("保存されていない記録 ID には null を返すこと", () => {
-    const record = findPlayRecord("record-3", storage);
-
-    expect(record).toBeNull();
-  });
-});
 
 describe("readPlayRecords", () => {
   const first = createRecord("first", 2_000);
@@ -144,11 +121,11 @@ describe("appendPlayRecord", () => {
     test("並べた値を書き換えずに、新しい記録を保存すること", () => {
       const saveStatus = appendPlayRecord(record, storage);
       const persisted = storage.getItem(LISTED_RECORDS_KEY);
-      const found = findPlayRecord(record.id, storage);
+      const records = readPlayRecords(storage);
 
       expect(saveStatus).toBe("saved");
       expect(persisted).toBe(listed);
-      expect(found).toEqual(record);
+      expect(records).toContainEqual(record);
     });
   });
 

@@ -19,12 +19,13 @@ import {
 } from "@/app/game-integration/play-timeline";
 import { HomeBackLink } from "@/components/HomeBackLink";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { usePlayRecords } from "@/features/records/hooks/use-play-records";
+import { useArrivingPlayRecords } from "@/features/records/hooks/use-arriving-play-records";
 import type { PlayTimelineEntry } from "@/features/records/play-timeline";
 import {
   readPlayAttemptsSnapshot,
   subscribePlayAttempts,
 } from "@/features/records/read-play-history";
+import { ArrivingRecordsNotice } from "@/features/records/ui/ArrivingRecordsNotice";
 import { Link, useNavigate } from "@/router";
 import { CollectionScreen } from "@/views/PlayRecordsView/CollectionScreen";
 import {
@@ -37,7 +38,7 @@ import {
 } from "@/views/play-records-location-state";
 
 export function PlayRecordsView() {
-  const { records } = usePlayRecords();
+  const { records, isArriving } = useArrivingPlayRecords();
   const [now] = useState(() => Date.now());
   // 直前のプレイ画面の離脱は、この画面を描画したあとに保存されるので、保存へ追従する。
   const attempts = useSyncExternalStore(
@@ -123,20 +124,28 @@ export function PlayRecordsView() {
           </TabsList>
         </div>
         <TabsContent value="collection">
-          <CollectionScreen records={records} now={now} />
+          {isArriving && records.length === 0 ? (
+            <ArrivingRecordsNotice />
+          ) : (
+            <CollectionScreen records={records} now={now} />
+          )}
         </TabsContent>
         <div className="max-w-3xl">
           <TabsContent value="history">
-            <PlayRecordsScreen
-              newestFirstEntries={entries}
-              now={now}
-              describeEntry={describePlayTimelineEntry}
-              onOpenEntry={openEntry}
-              shownEntryCount={shownEntryCount}
-              onShownEntryCountChange={changeShownEntryCount}
-              emptyAction={<Link to="/">パズルを選ぶ</Link>}
-              showHeading={false}
-            />
+            {isArriving && entries.length === 0 ? (
+              <ArrivingRecordsNotice />
+            ) : (
+              <PlayRecordsScreen
+                newestFirstEntries={entries}
+                now={now}
+                describeEntry={describePlayTimelineEntry}
+                onOpenEntry={openEntry}
+                shownEntryCount={shownEntryCount}
+                onShownEntryCountChange={changeShownEntryCount}
+                emptyAction={<Link to="/">パズルを選ぶ</Link>}
+                showHeading={false}
+              />
+            )}
           </TabsContent>
         </div>
       </Tabs>

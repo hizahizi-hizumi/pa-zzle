@@ -67,15 +67,6 @@ export function appendPlayRecord(
   }
 }
 
-export function findPlayRecord(
-  recordId: string,
-  storage: PlayRecordStorage | null = getDefaultStorage(),
-): PlayRecord | null {
-  return (
-    readPlayRecords(storage).find((record) => record.id === recordId) ?? null
-  );
-}
-
 export function listPlayRecordIds(storage: PlayRecordStorage): string[] {
   return [
     ...new Set([

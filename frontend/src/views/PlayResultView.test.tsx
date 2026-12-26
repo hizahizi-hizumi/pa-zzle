@@ -1,4 +1,10 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from "@testing-library/react";
 import {
   createMemoryRouter,
   type InitialEntry,
@@ -19,8 +25,26 @@ vi.mock("@/lib/internal-diagnostics", () => ({
   buildRevision: null,
 }));
 
+const arrival = vi.hoisted(() => ({ isArriving: false }));
+vi.mock(
+  "@/features/records/hooks/use-arriving-play-records",
+  async (importOriginal) => {
+    const original =
+      await importOriginal<
+        typeof import("@/features/records/hooks/use-arriving-play-records")
+      >();
+    return {
+      useArrivingPlayRecords: () => ({
+        ...original.useArrivingPlayRecords(),
+        isArriving: arrival.isArriving,
+      }),
+    };
+  },
+);
+
 afterEach(() => {
   cleanup();
+  arrival.isArriving = false;
   window.localStorage.clear();
   window.history.replaceState({}, "", "/");
 });
@@ -137,6 +161,20 @@ describe("自己ベスト更新の保存結果を state に持つ場合", () => 
     const bestUpdate = screen.getByLabelText(/スコアの自己ベスト更新/);
 
     expect(bestUpdate.getAttribute("aria-label")).toContain("+10点");
+  });
+});
+
+describe("端末に無い記録が届くかもしれない場合", () => {
+  beforeEach(() => {
+    arrival.isArriving = true;
+    renderAt(createResultPath(nanpureRecord));
+  });
+
+  test("見つからないと言わずに、読み込んでいることを示すこと", () => {
+    const status = screen.getByRole("status");
+
+    expect(status.textContent).toBe("記録を読み込んでいます");
+    expect(screen.queryByText("記録が見つかりません")).toBeNull();
   });
 });
 

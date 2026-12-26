@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useLocation } from "react-router";
 import {
   findGameCatalogEntry,
@@ -14,14 +14,27 @@ import {
   readUnsavedRecord,
 } from "@/app/navigation/record-result-location-state";
 import { ResultEmblemContext } from "@/components/GameResultScreen/result-emblem";
-import {
-  findPlayRecord,
-  readPlayRecords,
-} from "@/features/records/read-play-history";
+import { useArrivingPlayRecords } from "@/features/records/hooks/use-arriving-play-records";
+import type { PlayRecord } from "@/features/records/play-record";
+import { ArrivingRecordsNotice } from "@/features/records/ui/ArrivingRecordsNotice";
 import { createResultRecordFeedback } from "@/features/records/ui/result-record-feedback";
 import { ZukanResultPiece } from "@/features/zukan/ui/ZukanResultPiece";
 import { findZukanSheetPlace } from "@/features/zukan/zukan-collection";
 import { Link, useNavigate, useParams } from "@/router";
+
+type StoredResult = {
+  record: PlayRecord;
+  previousRecords: readonly PlayRecord[];
+};
+
+function findStoredResult(
+  records: readonly PlayRecord[],
+  recordId: string,
+): StoredResult | null {
+  const index = records.findIndex(({ id }) => id === recordId);
+  const record = records[index];
+  return record ? { record, previousRecords: records.slice(0, index) } : null;
+}
 
 export function PlayResultView() {
   const { game: gameId, recordId } = useParams(
@@ -30,14 +43,18 @@ export function PlayResultView() {
   const locationState = useLocation().state;
   const recordSaveOutcome = readRecordSaveOutcome(locationState);
   const navigate = useNavigate();
-  const storedRecord = useMemo(() => findPlayRecord(recordId), [recordId]);
-  const previousRecords = useMemo(() => {
-    const records = readPlayRecords();
-    const index = records.findIndex((item) => item.id === recordId);
-    return index < 0 ? [] : records.slice(0, index);
-  }, [recordId]);
+  const { records, isArriving } = useArrivingPlayRecords();
+  // 見ている間にほかの端末の履歴が届いても、過去の成績との比べ方を変えない。
+  const [shownResult, setShownResult] = useState(() =>
+    findStoredResult(records, recordId),
+  );
+  let storedResult = shownResult;
+  if (storedResult?.record.id !== recordId) {
+    storedResult = findStoredResult(records, recordId);
+    if (storedResult) setShownResult(storedResult);
+  }
   const record =
-    storedRecord ?? readUnsavedRecord(locationState, gameId, recordId);
+    storedResult?.record ?? readUnsavedRecord(locationState, gameId, recordId);
   const game = findGameCatalogEntry(gameId);
   const replayDestination = record && findRecordProblemPlayDestination(record);
   const noticeOutcome = recordSaveOutcome ?? null;
@@ -55,8 +72,11 @@ export function PlayResultView() {
           recordFeedback: createResultRecordFeedback(
             noticeOutcome,
             game.playRecordDisplay,
-            storedRecord
-              ? { currentRecord: storedRecord, previousRecords }
+            storedResult
+              ? {
+                  currentRecord: storedResult.record,
+                  previousRecords: storedResult.previousRecords,
+                }
               : undefined,
           ),
           onReplay: replayDestination
@@ -66,6 +86,9 @@ export function PlayResultView() {
         })
       : null;
 
+  if (!record && isArriving) {
+    return <ArrivingRecordsNotice />;
+  }
   if (!resultScreen) {
     return (
       <section className="mx-auto w-full max-w-3xl py-8 text-center">

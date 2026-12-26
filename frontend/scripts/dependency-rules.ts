@@ -76,6 +76,7 @@ export const featurePublicModules: Record<FeatureArea, readonly string[]> = {
   records: [
     "cleared-problem",
     "client-id",
+    "hooks/use-arriving-play-records",
     "hooks/use-how-to-play-presence",
     "hooks/use-play-attempt-record",
     "hooks/use-play-history-import",
@@ -92,6 +93,7 @@ export const featurePublicModules: Record<FeatureArea, readonly string[]> = {
     "save-play-record",
     "sync/record-sync",
     "sync/sync-contract",
+    "ui/ArrivingRecordsNotice",
     "ui/PlayRecordsPerformance",
     "ui/format-played-at",
     "ui/play-record-display",
