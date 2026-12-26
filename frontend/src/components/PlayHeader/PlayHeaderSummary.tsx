@@ -1,6 +1,5 @@
 import { Fragment } from "react";
 
-import { MetricSeparator } from "@/components/PlayHeader/PlayHeaderSummary/MetricSeparator";
 import { PlayMetric } from "@/components/PlayHeader/PlayHeaderSummary/PlayMetric";
 import type { PlayHeaderMetric } from "@/components/play-header-metric";
 import { formatElapsedTime } from "@/lib/format-elapsed-time";
@@ -18,21 +17,12 @@ const metricsPerGroup = 2;
 // 回数が1桁から2桁になっても周囲の計測値の位置を変えない。
 const defaultCountReservedDigits = 2;
 
-type MetricRowLayout = { row: string; groupSeparator: string };
-
 // Tailwind が静的に読み取れるようクラス名を列挙する。
-const threeMetricsLayout: MetricRowLayout = {
-  row: "flex-col @[14.5rem]:flex-row @[14.5rem]:justify-center @[14.5rem]:gap-2",
-  groupSeparator: "hidden @[14.5rem]:inline",
-};
-const fourMetricsLayout: MetricRowLayout = {
-  row: "flex-col @[16.5rem]:flex-row @[16.5rem]:justify-center @[16.5rem]:gap-2",
-  groupSeparator: "hidden @[16.5rem]:inline",
-};
-const singleLineLayout: MetricRowLayout = {
-  row: "justify-center gap-2",
-  groupSeparator: "inline",
-};
+const threeMetricsLayout =
+  "flex-col @[14.5rem]:flex-row @[14.5rem]:justify-center @[14.5rem]:gap-4";
+const fourMetricsLayout =
+  "flex-col @[16.5rem]:flex-row @[16.5rem]:justify-center @[16.5rem]:gap-4";
+const singleLineLayout = "justify-center";
 
 function groupMetrics(
   metrics: readonly PlayHeaderMetric[],
@@ -55,9 +45,7 @@ function getMetricLabel(metric: PlayHeaderMetric): string {
   }
 }
 
-function selectLayout(
-  metricGroups: readonly PlayHeaderMetricGroup[],
-): MetricRowLayout {
+function selectLayout(metricGroups: readonly PlayHeaderMetricGroup[]): string {
   if (metricGroups.length <= 1) return singleLineLayout;
   const metricCount = metricGroups.reduce(
     (count, group) => count + group.length,
@@ -76,40 +64,35 @@ export function PlayHeaderSummary({ title, metrics }: PlayHeaderSummaryProps) {
       <div
         className={cn(
           "mt-1 flex items-center text-play-meta text-muted-foreground",
-          layout.row,
+          layout,
         )}
       >
-        {metricGroups.map((group, groupIndex) => (
-          <Fragment key={group.map(getMetricLabel).join("/")}>
-            {groupIndex > 0 && (
-              <span className={layout.groupSeparator}>
-                <MetricSeparator />
-              </span>
-            )}
-            <div className="flex items-center justify-center gap-2">
-              {group.map((metric, metricIndex) => (
-                <Fragment key={getMetricLabel(metric)}>
-                  {metricIndex > 0 && <MetricSeparator />}
-                  {metric.type === "count" ? (
-                    <PlayMetric
-                      label={metric.label}
-                      value={String(metric.count)}
-                      reservedDigits={
-                        metric.reservedDigits ?? defaultCountReservedDigits
-                      }
-                    />
-                  ) : metric.type === "problem-fact" ? (
-                    <span className="whitespace-nowrap">{metric.text}</span>
-                  ) : (
-                    <PlayMetric
-                      label={getMetricLabel(metric)}
-                      value={formatElapsedTime(metric.elapsedMs)}
-                    />
-                  )}
-                </Fragment>
-              ))}
-            </div>
-          </Fragment>
+        {metricGroups.map((group) => (
+          <div
+            key={group.map(getMetricLabel).join("/")}
+            className="flex items-center justify-center gap-4"
+          >
+            {group.map((metric) => (
+              <Fragment key={getMetricLabel(metric)}>
+                {metric.type === "count" ? (
+                  <PlayMetric
+                    label={metric.label}
+                    value={String(metric.count)}
+                    reservedDigits={
+                      metric.reservedDigits ?? defaultCountReservedDigits
+                    }
+                  />
+                ) : metric.type === "problem-fact" ? (
+                  <span className="whitespace-nowrap">{metric.text}</span>
+                ) : (
+                  <PlayMetric
+                    label={getMetricLabel(metric)}
+                    value={formatElapsedTime(metric.elapsedMs)}
+                  />
+                )}
+              </Fragment>
+            ))}
+          </div>
         ))}
       </div>
     </div>

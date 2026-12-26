@@ -129,6 +129,7 @@ uv run --directory backend ruff check . # Ruff の静的解析
   - 画面・機能・演出を足す・変える、アプリとゲームの分担を判断する: `APP.md`
   - ゲームを作る・変える: `GAME.md`
   - 画面を足す・変える・レビューする: `docs/プロダクト/画面/` の該当する画面の文書
+  - プレイ画面・チュートリアルの背景・盤・盤の下の操作を作る・変える・レビューする: `PUZZLE-DESIGN.md`。正確な値は `frontend/styles/puzzle.css`
   - UI を作る・変える・レビューする: `DESIGN.md`。正確な値は `frontend/styles/globals.css` の `@theme`
   - 難易度を作る・変える: `docs/パズル/README.md` から難易度文書
   - 決まりを変える・新しく決める前に、関係する過去の意思決定を確かめる: `docs/adr/`（`index.csv` から探す）

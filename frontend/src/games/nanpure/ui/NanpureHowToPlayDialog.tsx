@@ -37,6 +37,7 @@ import {
 import { GoalPlayback } from "@/games/nanpure/ui/NanpureHowToPlayDialog/GoalPlayback";
 import { MistakeCountExamples } from "@/games/nanpure/ui/NanpureHowToPlayDialog/MistakeCountExamples";
 import { TouchableExample } from "@/games/nanpure/ui/NanpureHowToPlayDialog/TouchableExample";
+import { nanpureGroundDesign } from "@/games/nanpure/ui/nanpure-ground-design";
 import { NANPURE_INPUT_LABELS } from "@/games/nanpure/ui/play/input-labels";
 import {
   PLAY_OPERATION_LABELS,
@@ -170,6 +171,7 @@ export function NanpureHowToPlayDialog({
     <HowToPlayOverlay
       open={open}
       game={game}
+      groundDesign={nanpureGroundDesign}
       description="空いたマスに/1〜9の数字を/入れて/盤面を/完成させる/パズルです。"
       goal={<GoalPlayback />}
       onClose={onClose}

@@ -48,6 +48,7 @@ import {
   SKYSCRAPERS_RETRACTION_LABEL,
   SKYSCRAPERS_RETRACTION_UNIT,
 } from "@/games/skyscrapers/ui/score-vocabulary";
+import { skyscrapersGroundDesign } from "@/games/skyscrapers/ui/skyscrapers-ground-design";
 
 type SkyscrapersHowToPlayDialogProps = {
   open: boolean;
@@ -138,6 +139,7 @@ export function SkyscrapersHowToPlayDialog({
     <HowToPlayOverlay
       open={open}
       game={game}
+      groundDesign={skyscrapersGroundDesign}
       description="すべての空き地に/ビルを/建てて/街の外から/見えるビルの数を/外の数字に/合わせる/パズルです。"
       goal={<GoalPlayback />}
       onClose={onClose}

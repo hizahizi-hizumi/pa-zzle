@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+@import "./puzzle.css";
 
 @custom-variant dark (&:is(.dark *));
 @custom-variant on-frame (&:is([data-frame-surface] *));
@@ -117,30 +118,6 @@
   --radius-lg: 3px;
   --shadow-raised: 0 1px 3px rgb(0 0 0 / 0.08);
   --shadow-frame: var(--frame-shadow);
-  --shadow-recess-deep:
-    inset 3px 3px 5.6px
-    color-mix(
-      in oklab,
-      color-mix(in oklab, var(--play-line-color, black) 45%, black) 30%,
-      transparent
-    ),
-    inset -1.35px -1.35px 0 rgb(255 255 255 / 0.6);
-  --shadow-recess:
-    inset 1.8px 1.8px 3.2px
-    color-mix(
-      in oklab,
-      color-mix(in oklab, var(--play-line-color, black) 45%, black) 30%,
-      transparent
-    ),
-    inset -0.8px -0.8px 0 rgb(255 255 255 / 0.6);
-  --shadow-recess-ink:
-    inset 1.8px 1.8px 3.6px
-    color-mix(
-      in oklab,
-      color-mix(in oklab, var(--play-line-color, black) 45%, black) 62%,
-      transparent
-    ),
-    inset -0.8px -0.8px 0 rgb(255 255 255 / 0.6);
   --animate-tutorial-tap: tutorial-tap 1.4s var(--ease-standard) infinite;
   --animate-tutorial-tap-ripple: tutorial-tap-ripple 1.4s var(--ease-enter)
     infinite;

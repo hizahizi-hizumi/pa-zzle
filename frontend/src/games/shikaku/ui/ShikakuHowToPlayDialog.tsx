@@ -52,6 +52,7 @@ import { GoalPlayback } from "@/games/shikaku/ui/ShikakuHowToPlayDialog/GoalPlay
 import { MisplacedCountFlows } from "@/games/shikaku/ui/ShikakuHowToPlayDialog/MisplacedCountFlows";
 import { TouchableExample } from "@/games/shikaku/ui/ShikakuHowToPlayDialog/TouchableExample";
 import { SHIKAKU_MISPLACED_RECTANGLE_LABEL } from "@/games/shikaku/ui/score-vocabulary";
+import { shikakuGroundDesign } from "@/games/shikaku/ui/shikaku-ground-design";
 
 type ShikakuHowToPlayDialogProps = {
   open: boolean;
@@ -215,6 +216,7 @@ export function ShikakuHowToPlayDialog({
     <HowToPlayOverlay
       open={open}
       game={game}
+      groundDesign={shikakuGroundDesign}
       description="数字を/手がかりに/盤面を/四角に/切り分ける/パズルです。"
       goal={<GoalPlayback />}
       onClose={onClose}

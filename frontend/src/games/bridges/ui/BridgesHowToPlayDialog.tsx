@@ -36,6 +36,7 @@ import {
   type BridgesTouchableExampleCaption,
   TouchableExample,
 } from "@/games/bridges/ui/BridgesHowToPlayDialog/TouchableExample";
+import { bridgesGroundDesign } from "@/games/bridges/ui/bridges-ground-design";
 import {
   PLAY_OPERATION_LABELS,
   SCORE_ITEM_LABELS,
@@ -145,6 +146,7 @@ export function BridgesHowToPlayDialog({
     <HowToPlayOverlay
       open={open}
       game={game}
+      groundDesign={bridgesGroundDesign}
       description="縦か横に/橋を架けて/数字の付いた島を/1つに/つなげる/パズルです。"
       goal={<GoalPlayback />}
       onClose={onClose}

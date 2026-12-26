@@ -28,7 +28,7 @@ model: opus
 ## 参照する正本
 
 - 難易度の決まり: `docs/パズル/README.md` から辿る難易度文書
-- ゲームとUIの決まり: `GAME.md`、`APP.md`、`DESIGN.md`、`docs/プロダクト/画面/`、`.claude/rules/game-structure.md`
+- ゲームとUIの決まり: `GAME.md`、`APP.md`、`DESIGN.md`、`PUZZLE-DESIGN.md`、`docs/プロダクト/画面/`、`.claude/rules/game-structure.md`
 - 成果物: `frontend/src/games/<game>/`（問題集は `problem/problem-pool.json`）、`frontend/scripts/generate-<game>-problem-pool.ts`、`docs/パズル/導入調査/<パズル名>/`
 
 ## 手順

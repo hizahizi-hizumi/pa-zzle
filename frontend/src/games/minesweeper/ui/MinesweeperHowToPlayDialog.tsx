@@ -29,6 +29,7 @@ import { GoalPlayback } from "@/games/minesweeper/ui/MinesweeperHowToPlayDialog/
 import { HowToPlayBoard } from "@/games/minesweeper/ui/MinesweeperHowToPlayDialog/HowToPlayBoard";
 import { MistakeCountFlows } from "@/games/minesweeper/ui/MinesweeperHowToPlayDialog/MistakeCountFlows";
 import { TouchableExample } from "@/games/minesweeper/ui/MinesweeperHowToPlayDialog/TouchableExample";
+import { minesweeperGroundDesign } from "@/games/minesweeper/ui/minesweeper-ground-design";
 import { SCORE_ITEM_LABELS } from "@/games/play-vocabulary";
 
 type MinesweeperHowToPlayDialogProps = {
@@ -93,6 +94,7 @@ export function MinesweeperHowToPlayDialog({
     <HowToPlayOverlay
       open={open}
       game={game}
+      groundDesign={minesweeperGroundDesign}
       description="数字を/手がかりに/地雷ではない/マスを/すべて/開く/パズルです。"
       goal={<GoalPlayback />}
       onClose={onClose}

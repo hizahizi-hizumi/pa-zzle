@@ -54,6 +54,7 @@ import { ReplacementCountExamples } from "@/games/takuzu/ui/TakuzuHowToPlayDialo
 import { TouchableCycleExample } from "@/games/takuzu/ui/TakuzuHowToPlayDialog/TouchableCycleExample";
 import { TouchableGivenTileExample } from "@/games/takuzu/ui/TakuzuHowToPlayDialog/TouchableGivenTileExample";
 import { TouchableRuleExample } from "@/games/takuzu/ui/TakuzuHowToPlayDialog/TouchableRuleExample";
+import { takuzuGroundDesign } from "@/games/takuzu/ui/takuzu-ground-design";
 
 type TakuzuHowToPlayDialogProps = {
   open: boolean;
@@ -230,6 +231,7 @@ export function TakuzuHowToPlayDialog({
     <HowToPlayOverlay
       open={open}
       game={game}
+      groundDesign={takuzuGroundDesign}
       description="0と1の/数字で/盤面を/埋める/パズルです。"
       goal={<GoalPlayback goal={goalFigure} />}
       onClose={onClose}

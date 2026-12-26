@@ -38,6 +38,7 @@ import { TouchableCycleExample } from "@/games/loop-puzzle/ui/LoopPuzzleHowToPla
 import { TouchableRuleExample } from "@/games/loop-puzzle/ui/LoopPuzzleHowToPlayDialog/TouchableRuleExample";
 import { TouchableTraceExample } from "@/games/loop-puzzle/ui/LoopPuzzleHowToPlayDialog/TouchableTraceExample";
 import { LoopPuzzleLoopNotice } from "@/games/loop-puzzle/ui/LoopPuzzleLoopNotice";
+import { loopPuzzleGroundDesign } from "@/games/loop-puzzle/ui/loop-puzzle-ground-design";
 import {
   PLAY_OPERATION_LABELS,
   SCORE_ITEM_LABELS,
@@ -112,6 +113,7 @@ export function LoopPuzzleHowToPlayDialog({
     <HowToPlayOverlay
       open={open}
       game={game}
+      groundDesign={loopPuzzleGroundDesign}
       description="杭を/柵で/つないで/1つの輪を/作る/パズルです。"
       goal={<GoalPlayback />}
       onClose={onClose}

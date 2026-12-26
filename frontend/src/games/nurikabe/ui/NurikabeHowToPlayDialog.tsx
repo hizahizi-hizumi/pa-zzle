@@ -39,6 +39,7 @@ import { SeaErasureExamples } from "@/games/nurikabe/ui/NurikabeHowToPlayDialog/
 import { seaErasureFlows } from "@/games/nurikabe/ui/NurikabeHowToPlayDialog/sea-erasure-flow";
 import { TouchableCycleExample } from "@/games/nurikabe/ui/NurikabeHowToPlayDialog/TouchableCycleExample";
 import { TouchableExample } from "@/games/nurikabe/ui/NurikabeHowToPlayDialog/TouchableExample";
+import { nurikabeGroundDesign } from "@/games/nurikabe/ui/nurikabe-ground-design";
 import { NURIKABE_SEA_ERASURE_LABEL } from "@/games/nurikabe/ui/score-vocabulary";
 import {
   PLAY_OPERATION_LABELS,
@@ -174,6 +175,7 @@ export function NurikabeHowToPlayDialog({
     <HowToPlayOverlay
       open={open}
       game={game}
+      groundDesign={nurikabeGroundDesign}
       description="数字と/同じ数のマスを/庭として/残して/ほかのマスに/壁を塗る/パズルです。"
       goal={<GoalPlayback />}
       onClose={onClose}

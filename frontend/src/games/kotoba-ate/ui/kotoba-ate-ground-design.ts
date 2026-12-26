@@ -3,5 +3,7 @@ import motifUrl from "@/games/kotoba-ate/assets/ground-motif.svg";
 
 export const kotobaAteGroundDesign = {
   motifUrl,
+  groundColor: "#b5cbd3",
   lineColor: "#2b5261",
+  ownColor: "oklch(0.5 0.16 251)",
 } as const satisfies PlayGroundDesign;

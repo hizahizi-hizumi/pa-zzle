@@ -211,7 +211,7 @@ Skill は報告を作業ディレクトリの `<Skill 名>-report.md` に書き�
 
 ## 参照する正本
 
-- ゲームとUIの決まり: `GAME.md`、`APP.md`、`DESIGN.md`、画面の文書 `docs/プロダクト/画面/`、`.claude/rules/game-structure.md`。
+- ゲームとUIの決まり: `GAME.md`、`APP.md`、`DESIGN.md`、`PUZZLE-DESIGN.md`、画面の文書 `docs/プロダクト/画面/`、`.claude/rules/game-structure.md`。
 - 文書の置き場所と書き方: `.claude/rules/documents.md`。
 - 導入調査: `docs/パズル/導入調査/<パズル名>/`。
 - 難易度の決まり: `docs/パズル/README.md` から辿る難易度文書。

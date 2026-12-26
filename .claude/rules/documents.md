@@ -4,6 +4,7 @@ paths:
   - "APP.md"
   - "GAME.md"
   - "DESIGN.md"
+  - "PUZZLE-DESIGN.md"
 ---
 
 # 文書ルール
@@ -23,6 +24,7 @@ paths:
 | `APP.md` | アプリ全体の体験で大事にすること。アプリとゲームの分担 |
 | `GAME.md` | 1つのゲームを遊ぶ体験で、全ゲームに共通して大事にすること |
 | `DESIGN.md` | アプリ全体のデザインシステム。見た目・操作への反応・動き・音の使い分け |
+| `PUZZLE-DESIGN.md` | プレイ画面とチュートリアルの、背景・盤・盤の下の操作の見た目で、全ゲームに共通する決まり |
 | `docs/パズル/` の難易度文書 | 難易度の意味と、作るときの手引き |
 | `docs/adr/` | `docs/adr/README.md` の作成基準を満たす意思決定の記録。何を、どんな前提で、何と比べて決め、なぜそうし、何が起きるか |
 
@@ -37,7 +39,7 @@ paths:
 ## 食い違ったときに従う順
 
 - 文書・コード・資料が食い違ったときは、次の順に強い
-  1. 要求・要件、リポジトリ直下の文書（`AGENTS.md`・`CLAUDE.md`・`APP.md`・`GAME.md`・`DESIGN.md`）、`.claude/rules/`
+  1. 要求・要件、リポジトリ直下の文書（`AGENTS.md`・`CLAUDE.md`・`APP.md`・`GAME.md`・`DESIGN.md`・`PUZZLE-DESIGN.md`）、`.claude/rules/`
   2. コードとテスト
   3. 1 以外の正本の文書（共通仕様、パズル仕様、難易度文書、各ディレクトリの README など）
   4. 資料
@@ -72,7 +74,7 @@ paths:
 
 ### リポジトリ直下の文書と画面の文書
 
-- `APP.md`・`GAME.md`・`DESIGN.md` と、`docs/プロダクト/画面/` の画面の文書には、「何を書くか」に加えてこの節を適用する
+- `APP.md`・`GAME.md`・`DESIGN.md`・`PUZZLE-DESIGN.md` と、`docs/プロダクト/画面/` の画面の文書には、「何を書くか」に加えてこの節を適用する
 - `CLAUDE.md` と同じように書く
   - 短く、守れているかを確かめられるほど具体的に書く
   - 見出しと箇条書きで構造化する
@@ -86,7 +88,8 @@ paths:
 - 場面・人・対象の呼び方をそろえる
   - 場面は「選ぶ」（遊ぶものを選んで始めるまでと、過去のプレイを振り返る間）・「解く」（プレイ中）・「結果」と呼ぶ
     - 並べるときはこの順にする
-  - 人は、`APP.md`・`DESIGN.md` では「遊ぶ人」、`GAME.md` では「プレイヤー」と呼ぶ
+  - 人は、`APP.md`・`DESIGN.md`・`PUZZLE-DESIGN.md` では「遊ぶ人」、`GAME.md` では「プレイヤー」と呼ぶ
   - 全ゲームに共通する表示は「共通UI」と呼ぶ
   - 「パズル」はルール・題材・問題の種類を、「ゲーム」は一つのパズルを遊べる形にしたものを指す
 - `APP.md`・`GAME.md`・`DESIGN.md`・画面の文書は、ここに加えてそれぞれ `.claude/rules/app-md.md`・`.claude/rules/game-md.md`・`.claude/rules/design-md.md`・`.claude/rules/screen-docs.md` に従う
+- `PUZZLE-DESIGN.md` は、ここに加えて `.claude/rules/design-md.md` に従う

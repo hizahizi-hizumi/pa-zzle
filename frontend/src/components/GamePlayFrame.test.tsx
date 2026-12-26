@@ -4,7 +4,12 @@ import type { ComponentProps } from "react";
 import { GamePlayFrame } from "@/components/GamePlayFrame";
 import type { GameProgress } from "@/games/play";
 
-const groundDesign = { motifUrl: "/motif.svg", lineColor: "#1b4f60" } as const;
+const groundDesign = {
+  motifUrl: "/motif.svg",
+  groundColor: "#8dbecb",
+  lineColor: "#1b4f60",
+  ownColor: "#a4541a",
+} as const;
 
 afterEach(cleanup);
 

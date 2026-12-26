@@ -83,7 +83,12 @@ describe("TutorialStage", () => {
           title="テストパズル"
           pictogramSvg="<svg></svg>"
           background={<div />}
-          groundDesign={{ motifUrl: "/motif.svg", lineColor: "#1b4f60" }}
+          groundDesign={{
+            motifUrl: "/motif.svg",
+            groundColor: "#8dbecb",
+            lineColor: "#1b4f60",
+            ownColor: "#a4541a",
+          }}
           intro={intro}
           recap={recap}
           message={defaultMessage}

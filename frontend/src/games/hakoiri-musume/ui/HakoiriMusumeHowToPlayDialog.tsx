@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-
 import type { HowToPlayDialogControl } from "@/components/HowToPlayDialog";
 import type { HowToPlayExampleArrangement } from "@/components/HowToPlayExamplePanel";
 import {
@@ -40,6 +39,7 @@ import {
 import { GoalPlayback } from "@/games/hakoiri-musume/ui/HakoiriMusumeHowToPlayDialog/GoalPlayback";
 import { MoveCountExamples } from "@/games/hakoiri-musume/ui/HakoiriMusumeHowToPlayDialog/MoveCountExamples";
 import { TouchableExample } from "@/games/hakoiri-musume/ui/HakoiriMusumeHowToPlayDialog/TouchableExample";
+import { hakoiriMusumeGroundDesign } from "@/games/hakoiri-musume/ui/hakoiri-musume-ground-design";
 import {
   PLAY_OPERATION_LABELS,
   SCORE_ITEM_LABELS,
@@ -179,6 +179,7 @@ export function HakoiriMusumeHowToPlayDialog({
     <HowToPlayOverlay
       open={open}
       game={game}
+      groundDesign={hakoiriMusumeGroundDesign}
       description="ほかの駒を/どかして/娘を/出口の前まで/運ぶ/パズルです。"
       goal={<GoalPlayback />}
       onClose={onClose}

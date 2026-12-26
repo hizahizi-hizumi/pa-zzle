@@ -73,7 +73,7 @@ allowed-tools: Bash(python3 .claude/skills/brush-up-puzzle/scripts/measure-sound
     - driver のポートは、開発サーバーと自分の driver に重ならないものを選ぶ
     - 出力先は、作業メモと同じディレクトリの下に段階ごとに作る
   - 作る側の目線: `general-purpose` のサブエージェントを起動する
-    - 渡すもの: 直前に撮ったスクリーンショット・UI のコード・`GAME.md`・`DESIGN.md`・該当パズルの仕様・`docs/プロダクト/画面/` のプレイ画面とチュートリアルの文書・作業メモのうち PO の発言を除く部分
+    - 渡すもの: 直前に撮ったスクリーンショット・UI のコード・`GAME.md`・`DESIGN.md`・`PUZZLE-DESIGN.md`・該当パズルの仕様・`docs/プロダクト/画面/` のプレイ画面とチュートリアルの文書・作業メモのうち PO の発言を除く部分
     - 見させるもの: 3 と 4 では壊れと崩れ、6 では体験・見た目・正本との食い違い
     - 根拠の画像かコードの位置を添えて、重さ順に返させる
 
@@ -105,7 +105,7 @@ allowed-tools: Bash(python3 .claude/skills/brush-up-puzzle/scripts/measure-sound
 1. 次を読み、今のプレイ画面を実際に遊ぶ
    - 該当パズルの仕様（`docs/プロダクト/パズル/`）の「遊びの核」と「プレイ体験」
    - `docs/プロダクト/要件/`・`仕様/`・`ゲーム/`・`画面/` のうち、プレイ画面とチュートリアルに関わる文書
-   - `GAME.md`・`APP.md`・`DESIGN.md`
+   - `GAME.md`・`APP.md`・`DESIGN.md`・`PUZZLE-DESIGN.md`
 2. 5 で比べる基準として、今の画面を撮り、盤面全体といちばん小さい操作対象の外接矩形を測って作業メモに書く
    - 端末: `docs/開発/画面レビュー手順.md` の「端末」に従って決める
    - 盤面: 部品の数か密度の両端（例: 難易度1と5のプレイ）にする

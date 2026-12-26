@@ -35,6 +35,7 @@ import {
 } from "@/games/pearl-loop/ui/PearlLoopHowToPlayDialog/figure-boards";
 import { GoalPlayback } from "@/games/pearl-loop/ui/PearlLoopHowToPlayDialog/GoalPlayback";
 import { TouchableExample } from "@/games/pearl-loop/ui/PearlLoopHowToPlayDialog/TouchableExample";
+import { pearlLoopGroundDesign } from "@/games/pearl-loop/ui/pearl-loop-ground-design";
 import {
   PLAY_OPERATION_LABELS,
   SCORE_ITEM_LABELS,
@@ -125,6 +126,7 @@ export function PearlLoopHowToPlayDialog({
     <HowToPlayOverlay
       open={open}
       game={game}
+      groundDesign={pearlLoopGroundDesign}
       description="真珠を/糸でつないで/1つの星座を/作る/パズルです。"
       goal={<GoalPlayback />}
       onClose={onClose}

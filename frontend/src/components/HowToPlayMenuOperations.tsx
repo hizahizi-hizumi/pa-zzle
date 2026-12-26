@@ -2,8 +2,8 @@ import { MoreHorizontal } from "lucide-react";
 
 import { HowToPlayPhrases } from "@/components/HowToPlayPhrases";
 import { howToPlayOperationColumnsClassName } from "@/components/how-to-play-layout";
+import { PlayHeaderButton } from "@/components/PlayHeaderButton";
 import type { PlayMenuOperationItem } from "@/components/play-menu-operations";
-import { Button } from "@/components/ui/button";
 import { DropdownMenuStaticSurface } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 
@@ -34,9 +34,9 @@ export function HowToPlayMenuOperations({
       <div className={cn("items-center", howToPlayOperationColumnsClassName)}>
         {/* ボタンの上下の余白を行に数えず、文の1行の高さを行の高さにして、前の行と面の中の項目との間を項目どうしの間とそろえる。 */}
         <span aria-hidden="true" inert className="-my-2 flex">
-          <Button type="button" variant="ghost" size="icon-lg" tabIndex={-1}>
+          <PlayHeaderButton tabIndex={-1}>
             <MoreHorizontal />
-          </Button>
+          </PlayHeaderButton>
         </span>
         <p className="text-body">
           <HowToPlayPhrases text="画面の右上の「…」を/押すと/ここに並ぶ項目を/選べます。" />

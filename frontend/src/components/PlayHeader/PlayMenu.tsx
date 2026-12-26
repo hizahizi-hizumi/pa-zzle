@@ -8,12 +8,12 @@ import {
 } from "lucide-react";
 
 import { withPlayStartSound } from "@/components/app-decision-sound";
+import { PlayHeaderButton } from "@/components/PlayHeaderButton";
 import {
   PLAY_MENU_TRIGGER_LABEL,
   type PlayMenuOperationItem,
   playMenuOperationItems,
 } from "@/components/play-menu-operations";
-import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -56,14 +56,9 @@ export function PlayMenu({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon-lg"
-          aria-label={PLAY_MENU_TRIGGER_LABEL}
-        >
+        <PlayHeaderButton aria-label={PLAY_MENU_TRIGGER_LABEL}>
           <MoreHorizontal />
-        </Button>
+        </PlayHeaderButton>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         {onRestart && (

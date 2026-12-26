@@ -1,6 +1,5 @@
 import { Check, X } from "lucide-react";
 import {
-  type CSSProperties,
   type ReactNode,
   type Ref,
   type RefObject,
@@ -18,6 +17,7 @@ import {
   PlayGroundOverlay,
 } from "@/components/PlayGroundOverlay";
 import { playGroundTextClassName } from "@/components/play-ground-text";
+import { getPlaySceneAttributes } from "@/components/play-scene";
 import { TutorialFocusScrim } from "@/components/TutorialOverlay/TutorialFocusScrim";
 import type {
   TutorialFinish,
@@ -246,7 +246,7 @@ export function TutorialStageScreen({
     <div
       ref={mergeRefs(rootRef, ref)}
       tabIndex={-1}
-      style={{ "--play-line-color": groundDesign.lineColor } as CSSProperties}
+      {...getPlaySceneAttributes(groundDesign)}
       className="relative isolate flex min-h-0 flex-1 flex-col outline-none"
     >
       {}

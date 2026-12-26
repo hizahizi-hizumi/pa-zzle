@@ -11,6 +11,13 @@ import { useHowToPlayExampleSelection } from "@/components/how-to-play-example-s
 
 afterEach(cleanup);
 
+const groundDesign = {
+  motifUrl: "motif.svg",
+  groundColor: "#88bbc9",
+  lineColor: "#1b5060",
+  ownColor: "#1b5060",
+};
+
 function SelectableExample() {
   const [selected, setSelected] = useState(false);
   useHowToPlayExampleSelection(selected, () => setSelected(false));
@@ -46,6 +53,7 @@ type OverlayProps = ComponentProps<typeof HowToPlayOverlay>;
 const overlayProps = {
   open: true,
   game: { name: "橋", pictogramSvg: "<svg></svg>" },
+  groundDesign,
   description: "島を/橋で/つなぐ/パズルです。",
   goal: <span role="img" aria-label="ゴールの盤面" />,
   rules: <SelectableExample />,
@@ -222,6 +230,7 @@ describe("広い画面でタブの中身が送る領域より高い場合", () =
       <HowToPlayOverlay
         open
         game={{ name: "橋", pictogramSvg: "<svg></svg>" }}
+        groundDesign={groundDesign}
         description="島を/橋で/つなぐ/パズルです。"
         goal={<span>ゴール</span>}
         rules={<p>ルール</p>}

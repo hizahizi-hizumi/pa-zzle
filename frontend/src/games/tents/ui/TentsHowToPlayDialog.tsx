@@ -51,6 +51,7 @@ import { RemovalCountFlows } from "@/games/tents/ui/TentsHowToPlayDialog/Removal
 import { TouchableCycleExample } from "@/games/tents/ui/TentsHowToPlayDialog/TouchableCycleExample";
 import { TouchableRuleExample } from "@/games/tents/ui/TentsHowToPlayDialog/TouchableRuleExample";
 import { TouchableSweepExample } from "@/games/tents/ui/TentsHowToPlayDialog/TouchableSweepExample";
+import { tentsGroundDesign } from "@/games/tents/ui/tents-ground-design";
 
 type TentsHowToPlayDialogProps = {
   open: boolean;
@@ -162,6 +163,7 @@ export function TentsHowToPlayDialog({
     <HowToPlayOverlay
       open={open}
       game={game}
+      groundDesign={tentsGroundDesign}
       description="木1本につき/1つずつ/テントを張る/パズルです。/全部の木に/テントを/張って/赤い所が/無ければ/完成です。/空き地は/残っていても/かまいません。"
       goal={<GoalPlayback />}
       onClose={onClose}

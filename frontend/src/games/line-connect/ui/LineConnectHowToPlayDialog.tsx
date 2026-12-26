@@ -34,6 +34,7 @@ import {
 import { GoalPlayback } from "@/games/line-connect/ui/LineConnectHowToPlayDialog/GoalPlayback";
 import { RerouteExamples } from "@/games/line-connect/ui/LineConnectHowToPlayDialog/RerouteExamples";
 import { TouchableExample } from "@/games/line-connect/ui/LineConnectHowToPlayDialog/TouchableExample";
+import { lineConnectGroundDesign } from "@/games/line-connect/ui/line-connect-ground-design";
 import { LINE_CONNECT_REROUTE_LABEL } from "@/games/line-connect/ui/score-vocabulary";
 import {
   PLAY_OPERATION_LABELS,
@@ -144,6 +145,7 @@ export function LineConnectHowToPlayDialog({
     <HowToPlayOverlay
       open={open}
       game={game}
+      groundDesign={lineConnectGroundDesign}
       description="同じ数字の丸どうしを/線でつないで/すべてのマスを/埋める/パズルです。"
       goal={<GoalPlayback />}
       onClose={onClose}

@@ -41,6 +41,7 @@ import {
   TouchableExample,
   type TouchableExampleCaption,
 } from "@/games/reflection/ui/ReflectionHowToPlayDialog/TouchableExample";
+import { reflectionGroundDesign } from "@/games/reflection/ui/reflection-ground-design";
 
 type ReflectionHowToPlayDialogProps = {
   open: boolean;
@@ -135,6 +136,7 @@ export function ReflectionHowToPlayDialog({
     <HowToPlayOverlay
       open={open}
       game={game}
+      groundDesign={reflectionGroundDesign}
       description="外周の数字どおりに/光が進むように/手持ちのピースを/すべて盤面に置く/パズルです。"
       goal={<GoalPlayback />}
       onClose={onClose}
