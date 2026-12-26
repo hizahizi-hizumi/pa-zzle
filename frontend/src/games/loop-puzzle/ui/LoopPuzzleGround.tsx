@@ -1,10 +1,3 @@
-import { pastureColorStyle } from "@/games/loop-puzzle/ui/pasture-colors";
-
 export function LoopPuzzleGround() {
-  return (
-    <div
-      className="size-full bg-(--pasture-ground)"
-      style={pastureColorStyle}
-    />
-  );
+  return <div className="size-full bg-play-ground" />;
 }

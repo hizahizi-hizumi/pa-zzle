@@ -1,22 +1,23 @@
 import { type RefObject, useLayoutEffect, useRef } from "react";
+
+import type { BoardPoint } from "@/games/loop-puzzle/ui/board/board-geometry";
 import {
-  FENCE_FOOT,
-  type FencePost,
+  createFenceBoardPath,
+  type FenceLayer,
+  type FenceSize,
 } from "@/games/loop-puzzle/ui/board/fence-geometry";
+import { FenceBoardShape } from "@/games/loop-puzzle/ui/board/LoopPuzzleBoard/LoopPuzzleFigure/FenceBoardShape";
 import { loopClearParts } from "@/games/loop-puzzle/ui/board/play-loop-clear";
 import { MOTION_EASING, prefersReducedMotion } from "@/lib/motion";
 
 type FencePostFigureProps = {
-  post: FencePost;
+  point: BoardPoint;
+  size: FenceSize;
+  layer: Exclude<FenceLayer, "seam">;
+  /** 盤面を開いたときから柵の付いている杭は、打ち込む動きを見せない。 */
   boardOpenedRef: RefObject<boolean>;
   loopOrder: number | undefined;
 };
-
-const POST_HALF_WIDTH = 0.06;
-const POST_TOP = -0.13;
-const POST_CAP_HEIGHT = 0.03;
-const FENCED_POST_HALF_WIDTH = 0.09;
-const FENCED_POST_TOP = -0.24;
 
 const POST_DRIVE_MS = 160;
 const postDriveKeyframes: Keyframe[] = [
@@ -26,14 +27,16 @@ const postDriveKeyframes: Keyframe[] = [
 ];
 
 export function FencePostFigure({
-  post: { point, fenced },
+  point,
+  size: { width, foot, postHeight, outlineWidth },
+  layer,
   boardOpenedRef,
   loopOrder,
 }: FencePostFigureProps) {
   const pillarRef = useRef<SVGGElement>(null);
 
   useLayoutEffect(() => {
-    if (!fenced || !boardOpenedRef.current || prefersReducedMotion()) {
+    if (!boardOpenedRef.current || prefersReducedMotion()) {
       return;
     }
     const animation = pillarRef.current?.animate?.(postDriveKeyframes, {
@@ -41,41 +44,21 @@ export function FencePostFigure({
       easing: MOTION_EASING.enter,
     });
     return () => animation?.cancel();
-  }, [fenced, boardOpenedRef]);
+  }, [boardOpenedRef]);
 
   return (
-    <g transform={`translate(${point.x} ${point.y})`}>
+    <g transform={`translate(${point.x} ${point.y + foot})`}>
       {/* 動きの transform が、置く位置の transform を上書きしないよう分ける。 */}
       <g {...{ [loopClearParts.loopOrder]: loopOrder }}>
         <g ref={pillarRef}>
-          {fenced ? (
-            <path
-              d={`M${-FENCED_POST_HALF_WIDTH} ${FENCE_FOOT}V${FENCED_POST_TOP + 0.05}L0 ${FENCED_POST_TOP}L${FENCED_POST_HALF_WIDTH} ${FENCED_POST_TOP + 0.05}V${FENCE_FOOT}Z`}
-              strokeWidth={0.022}
-              strokeLinejoin="round"
-              className="fill-(--pasture-fence) stroke-(--pasture-fence-shade)"
-            />
-          ) : (
-            <>
-              <ellipse
-                cx={0.035}
-                cy={0.085}
-                rx={0.1}
-                ry={0.04}
-                className="fill-(--pasture-shade)"
-              />
-              <path
-                d={`M${-POST_HALF_WIDTH} ${POST_TOP}V.07A${POST_HALF_WIDTH} ${POST_CAP_HEIGHT} 0 0 0 ${POST_HALF_WIDTH} .07V${POST_TOP}Z`}
-                className="fill-(--pasture-post)"
-              />
-              <ellipse
-                cy={POST_TOP}
-                rx={POST_HALF_WIDTH}
-                ry={POST_CAP_HEIGHT}
-                className="fill-(--pasture-post-top)"
-              />
-            </>
-          )}
+          <FenceBoardShape
+            path={createFenceBoardPath(
+              width,
+              postHeight,
+              layer === "outline" ? outlineWidth : 0,
+            )}
+            layer={layer}
+          />
         </g>
       </g>
     </g>

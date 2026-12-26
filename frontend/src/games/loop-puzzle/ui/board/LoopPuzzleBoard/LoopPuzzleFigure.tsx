@@ -1,5 +1,6 @@
 import { type Ref, useEffect, useId, useRef } from "react";
 
+import { playPartStyles } from "@/components/play-part-styles";
 import type { LoopPuzzleBoard } from "@/games/loop-puzzle/puzzle/board";
 import type { LoopPuzzleClueState } from "@/games/loop-puzzle/puzzle/clues";
 import type { LoopPuzzleEdgeStates } from "@/games/loop-puzzle/puzzle/edge-state";
@@ -10,13 +11,16 @@ import {
 import type { LoopPuzzleBoardStatus } from "@/games/loop-puzzle/puzzle/rules";
 import {
   getBoardFrame,
+  getBoardPixelLength,
   getCellCenter,
   getDotPoint,
   getEdgeCenter,
 } from "@/games/loop-puzzle/ui/board/board-geometry";
 import {
-  createFenceShadowPath,
+  createFenceBoards,
   type FencePiece,
+  fenceLayers,
+  getFenceSize,
   listFencePieces,
   traceFenceLoop,
 } from "@/games/loop-puzzle/ui/board/fence-geometry";
@@ -43,29 +47,33 @@ type LoopPuzzleFigureProps = {
 };
 
 /** 杭の間隔を 1 とした寸法。 */
-const SHADOW_WIDTH = 0.15;
-const SHADOW_OFFSET = { x: 0.045, y: 0.1 } as const;
 const HIGHLIGHT_WIDTH = 0.34;
 /** 強調を杭に掛けない長さ。 */
 const HIGHLIGHT_INSET = 0.24;
 const FOCUS_RADIUS = 0.24;
 const FOCUS_WIDTH = 0.05;
-const BRANCHING_RADIUS = 0.17;
-const BRANCHING_RIM_WIDTH = 0.06;
-const BRANCHING_CORE_RADIUS = 0.06;
 const CROSS_REACH = 0.1;
-const CROSS_WIDTH = 0.058;
-const CLUE_FONT_SIZE = 0.52;
-const OVER_CLUE_RADIUS = 0.32;
-/** 数字の高さの中央を、マスの中央に合わせるためのずらし。 */
-const CLUE_BASELINE_OFFSET = 0.187;
+const CLUE_FONT_SIZE = 0.54;
+const OVER_CLUE_FONT_SIZE = CLUE_FONT_SIZE * 0.88;
+const OVER_CLUE_RADIUS = 0.29;
+/** 数字の高さの中央をマスの中央に合わせるための、文字の大きさに対するずらし。 */
+const CLUE_BASELINE_RATIO = 0.355;
+
+/** 太さは待たずに変わるので、数が合っても変えず、色だけで知らせる。 */
+const settledClueClassName = cn(playPartStyles.done, "font-semibold");
 
 const clueClassNames = {
-  open: "fill-(--pasture-clue)",
-  settled: "fill-(--pasture-clue-settled)",
+  open: cn(playPartStyles.given, "font-semibold"),
+  settled: settledClueClassName,
   // 多すぎを知らせる印に隠れる。印は待たずに消えるので、下の数字は読める色のままにしておく。
-  over: "fill-(--pasture-clue-settled)",
+  over: settledClueClassName,
 } as const satisfies Record<LoopPuzzleClueState, string>;
+
+/** 白い盤ではなく草の上に付けるので、共通の印より太くし、盤と一緒に大きくする。太さは杭の間隔を 1 とした長さ。 */
+const crossClassName = cn(
+  playPartStyles.mark,
+  "stroke-[0.045px] [vector-effect:none]",
+);
 
 export function LoopPuzzleFigure({
   board,
@@ -77,9 +85,12 @@ export function LoopPuzzleFigure({
   lastChangedEdge,
   ref,
 }: LoopPuzzleFigureProps) {
-  const id = useId();
+  const enclosureClipId = useId();
   const boardOpenedRef = useRef(false);
   const frame = getBoardFrame(board);
+  const pixel = getBoardPixelLength(board);
+  const fenceSize = getFenceSize(board);
+  const fenceBoards = createFenceBoards(fenceSize);
   const branchingDots = new Set(status.branchingDots);
   const fencePieces = listFencePieces(board, edgeStates);
   const fenceLoop = solved
@@ -125,8 +136,8 @@ export function LoopPuzzleFigure({
         // 白い柵の上では白が見えないので、柵は暗くして示す。
         className={
           highlightsFence
-            ? "stroke-(--pasture-shade) opacity-25"
-            : "stroke-(--pasture-highlight) opacity-40"
+            ? "stroke-play-line opacity-25"
+            : "stroke-(--pasture-highlight) opacity-65"
         }
       />
     );
@@ -143,9 +154,9 @@ export function LoopPuzzleFigure({
       // 盤の幅が端数になると、角丸の端が枠の外へ出る。
       className="block size-full overflow-visible"
     >
-      <PastureField board={board} clipId={`${id}-field`} />
+      <PastureField board={board} />
       {fenceLoop !== null && (
-        <LushGrass board={board} loop={fenceLoop} clipId={`${id}-enclosure`} />
+        <LushGrass board={board} loop={fenceLoop} clipId={enclosureClipId} />
       )}
       {!highlightsFence && highlight}
       {board.clues.map(function renderClue(clue, cell) {
@@ -161,16 +172,12 @@ export function LoopPuzzleFigure({
           <g key={cell}>
             <text
               x={x}
-              y={y + CLUE_BASELINE_OFFSET}
+              y={y + CLUE_FONT_SIZE * CLUE_BASELINE_RATIO}
               textAnchor="middle"
               fontSize={CLUE_FONT_SIZE}
               data-clue-state={state}
               data-marked={state === "open" || solved ? undefined : ""}
-              className={cn(
-                "font-sans font-semibold",
-                stateMarkTimingClassName,
-                clueClassNames[state],
-              )}
+              className={cn(clueClassNames[state], stateMarkTimingClassName)}
             >
               {clue}
             </text>
@@ -185,14 +192,14 @@ export function LoopPuzzleFigure({
                 cx={x}
                 cy={y}
                 r={OVER_CLUE_RADIUS}
-                className="fill-(--pasture-violation)"
+                className="fill-play-wrong"
               />
               <text
                 x={x}
-                y={y + CLUE_BASELINE_OFFSET}
+                y={y + OVER_CLUE_FONT_SIZE * CLUE_BASELINE_RATIO}
                 textAnchor="middle"
-                fontSize={CLUE_FONT_SIZE}
-                className="fill-(--pasture-violation-ink) font-sans font-semibold"
+                fontSize={OVER_CLUE_FONT_SIZE}
+                className="fill-play-touch font-sans font-semibold"
               >
                 {clue}
               </text>
@@ -212,36 +219,53 @@ export function LoopPuzzleFigure({
               key={edge}
               data-cross={edge}
               d={`M${x - CROSS_REACH} ${y - CROSS_REACH}l${CROSS_REACH * 2} ${CROSS_REACH * 2}m0 ${-CROSS_REACH * 2}l${-CROSS_REACH * 2} ${CROSS_REACH * 2}`}
-              strokeWidth={CROSS_WIDTH}
               strokeLinecap="round"
-              className="fill-none stroke-(--pasture-cross)"
+              className={crossClassName}
             />
           );
         })}
-      <path
-        d={createFenceShadowPath(fencePieces)}
-        transform={`translate(${SHADOW_OFFSET.x} ${SHADOW_OFFSET.y})`}
-        strokeWidth={SHADOW_WIDTH}
-        strokeLinecap="round"
-        className="fill-none stroke-(--pasture-shade)"
-      />
-      {fencePieces.map((piece) =>
-        piece.kind === "section" ? (
-          <FenceSectionFigure
-            key={`section-${piece.edge}`}
-            section={piece}
-            boardOpenedRef={boardOpenedRef}
-            loopOrder={getLoopOrder(piece)}
+      {fencePieces.map(function renderBarePost(piece) {
+        if (piece.kind === "section" || piece.fenced) {
+          return null;
+        }
+        return (
+          <circle
+            key={piece.dot}
+            cx={piece.point.x}
+            cy={piece.point.y}
+            r={0.045 + 1.2 * pixel}
+            className="fill-(--pasture-post)"
           />
-        ) : (
-          <FencePostFigure
-            key={`post-${piece.dot}`}
-            post={piece}
-            boardOpenedRef={boardOpenedRef}
-            loopOrder={getLoopOrder(piece)}
-          />
-        ),
-      )}
+        );
+      })}
+      {fenceLayers.map((layer) => (
+        <g key={layer} strokeWidth={fenceSize.seamWidth} strokeLinejoin="round">
+          {fencePieces.map(function renderFencePiece(piece) {
+            if (piece.kind === "section") {
+              return (
+                <FenceSectionFigure
+                  key={`section-${piece.edge}`}
+                  section={piece}
+                  boards={fenceBoards[piece.direction]}
+                  layer={layer}
+                  boardOpenedRef={boardOpenedRef}
+                  loopOrder={getLoopOrder(piece)}
+                />
+              );
+            }
+            return piece.fenced && layer !== "seam" ? (
+              <FencePostFigure
+                key={`post-${piece.dot}`}
+                point={piece.point}
+                size={fenceSize}
+                layer={layer}
+                boardOpenedRef={boardOpenedRef}
+                loopOrder={getLoopOrder(piece)}
+              />
+            ) : null;
+          })}
+        </g>
+      ))}
       {highlightsFence && highlight}
       {fenceLoop !== null && (
         <Flock
@@ -269,15 +293,15 @@ export function LoopPuzzleFigure({
               <circle
                 cx={x}
                 cy={y}
-                r={BRANCHING_RADIUS}
-                strokeWidth={BRANCHING_RIM_WIDTH}
-                className="fill-(--pasture-violation) stroke-(--pasture-violation-ink)"
+                r={fenceSize.width * 0.8 + 0.8 * pixel}
+                strokeWidth={1.6 * pixel}
+                className="fill-play-wrong stroke-play-touch"
               />
               <circle
                 cx={x}
                 cy={y}
-                r={BRANCHING_CORE_RADIUS}
-                className="fill-(--pasture-violation-ink)"
+                r={fenceSize.width * 0.28}
+                className="fill-play-touch"
               />
             </g>
           );

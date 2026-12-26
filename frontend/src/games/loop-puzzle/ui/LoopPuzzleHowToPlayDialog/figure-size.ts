@@ -15,6 +15,9 @@ export const spacingClassNames = {
     "[--loop-puzzle-figure-spacing:44px] lg:[--loop-puzzle-figure-spacing:60px]",
 } as const satisfies Record<FigureSize, string>;
 
+/** ゴールの盤面の端が白いページから見えるよう、盤面を載せる `play-ground` の面の余白。 */
+export const GOAL_PANEL_PADDING_PX = 12;
+
 export function getBoardWidth(columns: number): string {
   return `calc(${columns + BOARD_MARGIN * 2} * var(--loop-puzzle-figure-spacing))`;
 }

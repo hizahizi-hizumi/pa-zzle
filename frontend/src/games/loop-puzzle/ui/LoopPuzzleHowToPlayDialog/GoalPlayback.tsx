@@ -5,6 +5,7 @@ import {
   createGoalFigure,
   goalLineCount,
 } from "@/games/loop-puzzle/ui/LoopPuzzleHowToPlayDialog/figure-boards";
+import { GOAL_PANEL_PADDING_PX } from "@/games/loop-puzzle/ui/LoopPuzzleHowToPlayDialog/figure-size";
 import { HowToPlayFigure } from "@/games/loop-puzzle/ui/LoopPuzzleHowToPlayDialog/HowToPlayFigure";
 import { prefersReducedMotion } from "@/lib/motion";
 
@@ -58,16 +59,21 @@ export function GoalPlayback() {
   return (
     <HowToPlayGoalFrame
       board={
-        <HowToPlayFigure
-          // 飛ばしたら盤面を開き直し、残りの柵が一斉に立つ動きを見せない。
-          key={skipCount}
-          figure={figure}
-          size="goal"
-          label="ゴールの盤面"
-          solved={phase !== "drawing"}
-          clearing={phase === "celebrating"}
-          onClearAnimationComplete={finishCelebration}
-        />
+        <div
+          className="rounded-lg bg-play-ground"
+          style={{ padding: GOAL_PANEL_PADDING_PX }}
+        >
+          <HowToPlayFigure
+            // 飛ばしたら盤面を開き直し、残りの柵が一斉に立つ動きを見せない。
+            key={skipCount}
+            figure={figure}
+            size="goal"
+            label="ゴールの盤面"
+            solved={phase !== "drawing"}
+            clearing={phase === "celebrating"}
+            onClearAnimationComplete={finishCelebration}
+          />
+        </div>
       }
       skippable={phase !== "settled"}
       skipLabel="輪ができた姿まで飛ばす"
