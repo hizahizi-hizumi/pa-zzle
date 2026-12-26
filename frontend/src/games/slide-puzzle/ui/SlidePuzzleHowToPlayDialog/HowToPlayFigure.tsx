@@ -9,7 +9,7 @@ import {
 import { SlidePuzzleCells } from "@/games/slide-puzzle/ui/board/SlidePuzzleCells";
 import { SlidePuzzleTileFace } from "@/games/slide-puzzle/ui/board/SlidePuzzleTileFace";
 import {
-  HOW_TO_PLAY_GROUND_INLINE_PADDING,
+  EXAMPLE_GROUND_PADDING_PX,
   HowToPlayGround,
 } from "@/games/slide-puzzle/ui/SlidePuzzleHowToPlayDialog/HowToPlayGround";
 import { cn } from "@/lib/utils";
@@ -28,11 +28,11 @@ type HowToPlayFigureProps = {
 export function HowToPlayFigure({ board, pressedTile }: HowToPlayFigureProps) {
   const boardSize = getSlidePuzzleBoardSize(board);
   return (
-    <HowToPlayGround>
+    <HowToPlayGround padding={EXAMPLE_GROUND_PADDING_PX}>
       <div
         className="aspect-square"
         style={{
-          width: `calc(min((100cqw - 5rem) / 2, 15rem) - ${HOW_TO_PLAY_GROUND_INLINE_PADDING})`,
+          width: `calc(min((100cqw - 5rem) / 2, 15rem) - ${EXAMPLE_GROUND_PADDING_PX * 2}px)`,
         }}
       >
         <SlidePuzzleCells>
