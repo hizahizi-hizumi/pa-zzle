@@ -4,6 +4,7 @@ import {
   useLayoutEffect,
   useRef,
 } from "react";
+import { playPartStyles } from "@/components/play-part-styles";
 import type {
   ShuttleParkingCar,
   ShuttleParkingCarId,
@@ -11,10 +12,7 @@ import type {
 import type { ShuttleParkingWaitingCar } from "@/games/shuttle-parking/puzzle/rules";
 import { fastForwardAnimation } from "@/games/shuttle-parking/ui/board/fast-forward";
 import { ShuttleParkingCarBody } from "@/games/shuttle-parking/ui/board/ShuttleParkingCarBody";
-import {
-  SHUTTLE_PARKING_FLOOR_CLASS_NAME,
-  shuttleParkingColorNames,
-} from "@/games/shuttle-parking/ui/board/shuttle-parking-colors";
+import { shuttleParkingColorNames } from "@/games/shuttle-parking/ui/board/shuttle-parking-colors";
 import type { ShuttleParkingDeparture } from "@/games/shuttle-parking/ui/board/use-exit-playback";
 import { MOTION_EASING, prefersReducedMotion } from "@/lib/motion";
 import { cn } from "@/lib/utils";
@@ -125,64 +123,59 @@ export function ShuttleParkingBays({
     gridTemplateColumns: `repeat(${bayCount}, minmax(0, 1fr))`,
   };
   return (
-    <div className="flex items-end gap-2">
+    <div className="mt-px flex items-center gap-2">
       {leadingAction ? (
-        <div className="relative z-2 mb-1.5 flex">{leadingAction}</div>
+        <div className="relative z-2 -my-px flex">{leadingAction}</div>
       ) : null}
-      <div className="relative min-w-0 flex-1 px-1.5 pt-1.5 pb-1">
-        <div className="relative z-3 font-sans">
-          <div aria-hidden="true" className="grid gap-1.5" style={columns}>
-            {Array.from({ length: bayCount }, (_, index) => (
-              <span
-                // biome-ignore lint/suspicious/noArrayIndexKey: 位置そのものが枠を表す
-                key={index}
-                data-bay={index}
-                className={cn(
-                  "relative h-12 rounded-[12px]",
-                  SHUTTLE_PARKING_FLOOR_CLASS_NAME,
-                )}
-              >
-                {deadEndNotice?.bayIndex === index ? (
-                  <span
-                    key={deadEndNotice.key}
-                    data-dead-end-notice
-                    className="shuttle-parking-dead-end-notice absolute inset-0 rounded-[inherit] flex items-center justify-center whitespace-pre-line bg-white text-center font-bold text-[11px] text-[#22262a] leading-tight"
-                  >
-                    {DEAD_END_NOTICE_LABEL}
-                  </span>
-                ) : null}
-              </span>
-            ))}
-          </div>
-          <ul
-            ref={listRef}
-            aria-label={`待機枠 ${bayCount}か所中${waitingCars.length}台`}
-            className="absolute inset-0 grid grid-rows-1 gap-1.5"
-            style={columns}
-          >
-            {waitingCars.map(({ carId, seatedCount }) => (
-              <li
-                key={carId}
-                ref={(element) => {
-                  if (element) carElements.current.set(carId, element);
-                  else carElements.current.delete(carId);
-                }}
-                data-car-id={carId}
-                className={cn(
-                  "min-h-0",
-                  carId === departure?.carId && "relative z-1",
-                )}
-              >
-                <ShuttleParkingCarBody
-                  car={cars[carId]!}
-                  front="right"
-                  place={{ type: "bay", seatedCount }}
-                  label={describeWaitingCar(cars[carId]!, seatedCount)}
-                />
-              </li>
-            ))}
-          </ul>
+      <div className="relative z-3 min-w-0 flex-1 font-sans">
+        <div aria-hidden="true" className="grid gap-1.25" style={columns}>
+          {Array.from({ length: bayCount }, (_, index) => (
+            <span
+              // biome-ignore lint/suspicious/noArrayIndexKey: 位置そのものが枠を表す
+              key={index}
+              data-bay={index}
+              className={`relative h-11.5 rounded-lg ${playPartStyles.slot}`}
+            >
+              {deadEndNotice?.bayIndex === index ? (
+                <span
+                  key={deadEndNotice.key}
+                  data-dead-end-notice
+                  className="shuttle-parking-dead-end-notice absolute inset-0 rounded-[inherit] flex items-center justify-center whitespace-pre-line bg-play-touch text-center font-bold text-[11px] text-play-given leading-tight"
+                >
+                  {DEAD_END_NOTICE_LABEL}
+                </span>
+              ) : null}
+            </span>
+          ))}
         </div>
+        <ul
+          ref={listRef}
+          aria-label={`待機枠 ${bayCount}か所中${waitingCars.length}台`}
+          className="absolute inset-0 grid grid-rows-1 gap-1.25"
+          style={columns}
+        >
+          {waitingCars.map(({ carId, seatedCount }) => (
+            <li
+              key={carId}
+              ref={(element) => {
+                if (element) carElements.current.set(carId, element);
+                else carElements.current.delete(carId);
+              }}
+              data-car-id={carId}
+              className={cn(
+                "min-h-0",
+                carId === departure?.carId && "relative z-1",
+              )}
+            >
+              <ShuttleParkingCarBody
+                car={cars[carId]!}
+                front="right"
+                place={{ type: "bay", seatedCount }}
+                label={describeWaitingCar(cars[carId]!, seatedCount)}
+              />
+            </li>
+          ))}
+        </ul>
       </div>
     </div>
   );

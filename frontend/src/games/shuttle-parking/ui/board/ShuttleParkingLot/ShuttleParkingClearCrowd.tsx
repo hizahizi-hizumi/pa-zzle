@@ -9,6 +9,9 @@ type ShuttleParkingClearCrowdProps = {
   shown: boolean;
 };
 
+/** 並んだ人と跳ねる動きを駐車場の中に収める余白。長さの単位は、並べる1マス。 */
+const CROWD_MARGIN = 0.35;
+
 /** 全員を送り出したとき、空になった駐車場に左下の角から順に現れ、並んだまま残る人たち。 */
 export function ShuttleParkingClearCrowd({
   size,
@@ -17,7 +20,7 @@ export function ShuttleParkingClearCrowd({
 }: ShuttleParkingClearCrowdProps) {
   return (
     <svg
-      viewBox={`0 0 ${size} ${size}`}
+      viewBox={`${-CROWD_MARGIN} ${-CROWD_MARGIN} ${size + CROWD_MARGIN * 2} ${size + CROWD_MARGIN * 2}`}
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 size-full overflow-visible"
     >

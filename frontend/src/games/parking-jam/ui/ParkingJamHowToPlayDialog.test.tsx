@@ -86,8 +86,8 @@ describe("ParkingJamHowToPlayDialog", () => {
     const rules = listHeadings(panel);
 
     expect(rules).toEqual([
-      "車を前か後ろへまっすぐ進めて道路へ出します。",
-      "進む先に道路がないと出られません。",
+      "車を前か後ろへまっすぐ進めて出口から出します。",
+      "進む先に出口がないと出られません。",
       "植え込みがあると通れません。",
       "ほかの車があると通れません。じゃまな車から出します。",
     ]);

@@ -2,15 +2,25 @@ import type {
   ShuttleParkingCar,
   ShuttleParkingSide,
 } from "@/games/shuttle-parking/puzzle/lot";
-import { ShuttleParkingSeatedPerson } from "@/games/shuttle-parking/ui/board/ShuttleParkingCarBody/ShuttleParkingSeatedPerson";
-import { shuttleParkingColorPaints } from "@/games/shuttle-parking/ui/board/shuttle-parking-colors";
+import {
+  PERSON_SIZE,
+  SEATED_PERSON,
+} from "@/games/shuttle-parking/ui/board/person-dimensions";
+import { ShuttleParkingPersonShape } from "@/games/shuttle-parking/ui/board/ShuttleParkingPersonShape";
+import {
+  SEATED_PERSON_COLOR,
+  shuttleParkingColorPaints,
+} from "@/games/shuttle-parking/ui/board/shuttle-parking-colors";
 
 type ShuttleParkingCarBodyProps = {
   car: Pick<ShuttleParkingCar, "capacity" | "color">;
   /** 出ていく側の辺。 */
   front: ShuttleParkingSide;
-  /** 駐車場では定員のマス数の長さに、待機枠では枠に収まる決まった長さに描く。 */
-  place: { type: "lot" } | { type: "bay"; seatedCount: number };
+  /** 駐車場では定員のマス数の長さに、待機枠では枠に収まる決まった長さに描く。`lengthRatio` は、車の幅を1とした長さ。 */
+  place:
+    | { type: "lot" }
+    | { type: "driving"; lengthRatio: number }
+    | { type: "bay"; seatedCount: number };
   /** 押せる物の中に描くときは、押せる物が名前を持つので渡さない。 */
   label?: string;
 };
@@ -18,16 +28,17 @@ type ShuttleParkingCarBodyProps = {
 /** 車の幅を占める1マスの長さ。 */
 const CELL = 100;
 /** 待機枠では定員によらず同じ大きさにし、座席の数だけを変える。 */
-const BAY_LENGTH = 210;
-const CABIN_TOP = 47;
-const CABIN_BOTTOM_INSET = 13;
-const BODY_INSET = 9;
-const BODY_RADIUS = 27;
-const MAX_SEAT_RADIUS = 21;
+const BAY_LENGTH = 194;
+const BODY_INSET = 6;
+const FRONT_RADIUS = 30;
+const REAR_RADIUS = 5;
+const CABIN_TOP = 43;
+const CABIN_BOTTOM_INSET = 16.5;
+const maxSeatRadii = { lot: 22, driving: 22, bay: 21.1 } as const;
+/** 席の数を数えられるよう、隣の席との間を空ける。 */
+const MAX_SEAT_RADIUS_PITCH_RATIO = 0.4;
 
-const WHEEL = "#3a3a3c";
-const GLASS = "#e3f1f7";
-const LAMP = "#fff3c4";
+const GLASS = "#e6f2f5";
 
 const frontAngles = {
   top: 0,
@@ -45,6 +56,20 @@ export function getBayCarSize(box: { width: number; height: number }): {
   return { width: CELL * scale, length: BAY_LENGTH * scale };
 }
 
+function getBodyLength({
+  car,
+  place,
+}: Pick<ShuttleParkingCarBodyProps, "car" | "place">): number {
+  switch (place.type) {
+    case "lot":
+      return car.capacity * CELL;
+    case "driving":
+      return place.lengthRatio * CELL;
+    case "bay":
+      return BAY_LENGTH;
+  }
+}
+
 /** 上を向けて描いた車を、出ていく側へ向ける。 */
 function getFrontTransform(front: ShuttleParkingSide, length: number): string {
   switch (front) {
@@ -59,7 +84,50 @@ function getFrontTransform(front: ShuttleParkingSide, length: number): string {
   }
 }
 
-/** 真上から見た、丸いおもちゃの車。屋根に定員の数だけ席の穴が開く。 */
+const frontCorners = {
+  top: ["front", "front", "rear", "rear"],
+  right: ["rear", "front", "front", "rear"],
+  bottom: ["rear", "rear", "front", "front"],
+  left: ["front", "rear", "rear", "front"],
+} as const satisfies Record<
+  ShuttleParkingSide,
+  readonly [
+    topLeft: "front" | "rear",
+    topRight: "front" | "rear",
+    bottomRight: "front" | "rear",
+    bottomLeft: "front" | "rear",
+  ]
+>;
+
+/** 車のマスを囲む縁の角を、前だけが丸い車体に合わせる。 */
+export function getCarBorderRadius(
+  front: ShuttleParkingSide,
+  { columns, rows }: { columns: number; rows: number },
+): string {
+  const radii = frontCorners[front].map((end) =>
+    end === "front" ? FRONT_RADIUS : REAR_RADIUS,
+  );
+  return [columns, rows]
+    .map((cells) => radii.map((radius) => `${radius / cells}%`).join(" "))
+    .join(" / ");
+}
+
+function getBodyPath(length: number): string {
+  const near = BODY_INSET;
+  const right = CELL - BODY_INSET;
+  const rear = length - BODY_INSET;
+  return [
+    `M${near} ${near + FRONT_RADIUS}`,
+    `A${FRONT_RADIUS} ${FRONT_RADIUS} 0 0 1 ${near + FRONT_RADIUS} ${near}`,
+    `H${right - FRONT_RADIUS}`,
+    `A${FRONT_RADIUS} ${FRONT_RADIUS} 0 0 1 ${right} ${near + FRONT_RADIUS}`,
+    `V${rear - REAR_RADIUS}`,
+    `A${REAR_RADIUS} ${REAR_RADIUS} 0 0 1 ${right - REAR_RADIUS} ${rear}`,
+    `H${near + REAR_RADIUS}`,
+    `A${REAR_RADIUS} ${REAR_RADIUS} 0 0 1 ${near} ${rear - REAR_RADIUS}Z`,
+  ].join("");
+}
+
 export function ShuttleParkingCarBody({
   car,
   front,
@@ -67,11 +135,14 @@ export function ShuttleParkingCarBody({
   label,
 }: ShuttleParkingCarBodyProps) {
   const paint = shuttleParkingColorPaints[car.color];
-  const length = place.type === "bay" ? BAY_LENGTH : car.capacity * CELL;
+  const length = getBodyLength({ car, place });
   const seatedCount = place.type === "bay" ? place.seatedCount : 0;
   const horizontal = front === "left" || front === "right";
   const seatPitch = (length - CABIN_TOP - CABIN_BOTTOM_INSET) / car.capacity;
-  const seatRadius = Math.min(MAX_SEAT_RADIUS, seatPitch * 0.39);
+  const seatRadius = Math.min(
+    maxSeatRadii[place.type],
+    seatPitch * MAX_SEAT_RADIUS_PITCH_RATIO,
+  );
   return (
     <svg
       viewBox={horizontal ? `0 0 ${length} ${CELL}` : `0 0 ${CELL} ${length}`}
@@ -81,23 +152,11 @@ export function ShuttleParkingCarBody({
       className="block size-full overflow-visible"
     >
       <g transform={getFrontTransform(front, length)}>
-        {[22, length - 56].map((y) => (
-          <g key={y} fill={WHEEL}>
-            <rect x="2" y={y} width="18" height="32" rx="7" />
-            <rect x="80" y={y} width="18" height="32" rx="7" />
-          </g>
-        ))}
-        <rect
-          x={BODY_INSET}
-          y="4"
-          width={CELL - BODY_INSET * 2}
-          height={length - 8}
-          rx={BODY_RADIUS}
-          fill={paint.body}
+        <path d={getBodyPath(length)} fill={paint.body} />
+        <path
+          d="M20 43L24.5 24.5Q50 17 75.5 24.5L80 43Q50 35.6 20 43Z"
+          fill={GLASS}
         />
-        <circle cx="29" cy="13" r="6" fill={LAMP} />
-        <circle cx="71" cy="13" r="6" fill={LAMP} />
-        <path d="M21 41L26 27Q50 19 74 27L79 41Q50 34 21 41Z" fill={GLASS} />
         {Array.from({ length: car.capacity }, (_, seat) => {
           const taken = seat < seatedCount;
           return (
@@ -111,9 +170,9 @@ export function ShuttleParkingCarBody({
               {taken ? (
                 // 車の向きによらず、人は正立させる。
                 <g
-                  transform={`rotate(${-frontAngles[front]}) scale(${seatRadius / 10})`}
+                  transform={`rotate(${-frontAngles[front]}) translate(0 ${seatRadius * SEATED_PERSON.feetY}) scale(${(seatRadius * SEATED_PERSON.width) / PERSON_SIZE.width})`}
                 >
-                  <ShuttleParkingSeatedPerson color={car.color} />
+                  <ShuttleParkingPersonShape fill={SEATED_PERSON_COLOR} />
                 </g>
               ) : null}
             </g>

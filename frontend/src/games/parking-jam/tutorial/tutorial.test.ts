@@ -491,7 +491,7 @@ describe("performTutorialAction", () => {
     expect(blocked.stepIndex).toBe(1);
     expect(blocked.boardState.puzzle).toEqual(afterFirstStep.boardState.puzzle);
     expect(message).toEqual({
-      headline: "この先は道路につながっていません",
+      headline: "この先に出口はありません",
       detail: "反対の向きへ出します",
     });
     expect(blocked.boardState.lastMove).toMatchObject({
@@ -512,7 +512,7 @@ describe("performTutorialAction", () => {
   });
 
   const stepViolationCases = [
-    ["road", "b", "left", "この先は道路につながっていません"],
+    ["road", "b", "left", "この先に出口はありません"],
     ["planter", "c", "right", "植え込みにぶつかりました"],
     ["car", "d", "down", "ほかの車にぶつかりました"],
   ] as const satisfies readonly (readonly [
@@ -556,7 +556,7 @@ describe("performTutorialAction", () => {
         "e",
         "right",
         {
-          headline: "この先は道路につながっていません",
+          headline: "この先に出口はありません",
           detail: "反対の向きへ出します",
         },
       ],
@@ -565,7 +565,7 @@ describe("performTutorialAction", () => {
         "h",
         "right",
         {
-          headline: "この先は道路につながっていません",
+          headline: "この先に出口はありません",
           detail: "左の車を先に出します",
         },
       ],
@@ -612,7 +612,7 @@ describe("performTutorialAction", () => {
           const message = getMessage(blocked);
 
           expect(roadOnSameSide).toBe(true);
-          expect(message.headline).toBe("この先は道路につながっていません");
+          expect(message.headline).toBe("この先に出口はありません");
         },
       );
     });

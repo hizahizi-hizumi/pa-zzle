@@ -23,7 +23,7 @@ const { GOAL_START_HOLD_MS, GOAL_EXIT_INTERVAL_MS, goalStates } = _private;
 
 function readGoalCars(): { name: string | null; exiting: boolean }[] {
   return within(screen.getByRole("img", { name: "ゴールの盤面" }))
-    .queryAllByRole("button")
+    .queryAllByLabelText(/向きの車/)
     .map((car) => ({
       name: car.getAttribute("aria-label"),
       exiting: [...car.classList].some((name) =>
@@ -43,12 +43,15 @@ function describeVehicle(vehicleId: string): string {
 function expectedCars(step: number): { name: string; exiting: boolean }[] {
   const remaining = goalStates[step]?.remainingVehicleIds ?? [];
   const exitingId = goalFigure.moves[step - 1]?.vehicleId;
-  return goalFigure.board.vehicles
-    .filter(({ id }) => remaining.includes(id) || id === exitingId)
-    .map(({ id }) => ({
+  const parkedIds = goalFigure.board.vehicles
+    .map(({ id }) => id)
+    .filter((id) => remaining.includes(id));
+  return [...parkedIds, ...(exitingId === undefined ? [] : [exitingId])].map(
+    (id) => ({
       name: describeVehicle(id),
       exiting: id === exitingId,
-    }));
+    }),
+  );
 }
 
 function getReplayButton(): HTMLButtonElement {

@@ -245,6 +245,7 @@ export function ShuttleParkingTutorial({
         {(showsGoal) => (
           <div className="mx-auto flex size-full max-w-md flex-col">
             <ShuttleParkingScene
+              layout="tutorial"
               problem={shuttleParkingTutorialProblem}
               state={showsGoal ? goalBoard.state : progress.boardState.state}
               operation={showsGoal ? null : operation}

@@ -115,8 +115,6 @@ export function GoalPlayback() {
               state={goalStates[step] ?? initialGoalState}
               selectedVehicleId={null}
               operation={skipped ? null : getExitOperation(step, playCount)}
-              // 本番の盤面部品は、クリアの動きを止めるときに走り去る動きを取り消して車を元の場所へ戻すので、
-              // 出し終えた後も止めずにおき、最後の車を道路の外に置いたままにする。
               clearing={!skipped && step === exitCount}
               onClearAnimationComplete={finishClearing}
             />

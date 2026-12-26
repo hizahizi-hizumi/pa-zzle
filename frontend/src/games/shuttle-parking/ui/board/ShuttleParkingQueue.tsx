@@ -1,4 +1,10 @@
+import { useMemo } from "react";
 import type { ShuttleParkingColor } from "@/games/shuttle-parking/puzzle/lot";
+import {
+  layOutQueue,
+  QUEUE_HEIGHT_RATIO,
+  type QueueScene,
+} from "@/games/shuttle-parking/ui/board/queue-layout";
 import {
   type ShuttleParkingPassengerGroup,
   ShuttleParkingPassengerGroups,
@@ -8,10 +14,9 @@ import { shuttleParkingColorNames } from "@/games/shuttle-parking/ui/board/shutt
 type ShuttleParkingQueueProps = {
   passengers: readonly ShuttleParkingColor[];
   boardedCount: number;
+  /** `fill` は、人数によらず列の下の物の位置が変わらない高さを取る。 */
+  layout?: QueueScene;
 };
-
-/** これより長い列は、幅の狭い端末でも盤面の広さを残せるよう、人を小さくする。 */
-const LONG_QUEUE_LENGTH = 55;
 
 function listGroups(
   passengers: readonly ShuttleParkingColor[],
@@ -28,7 +33,12 @@ function listGroups(
 export function ShuttleParkingQueue({
   passengers,
   boardedCount,
+  layout = "fill",
 }: ShuttleParkingQueueProps) {
+  const queueLayout = useMemo(
+    () => layOutQueue(listGroups(passengers), layout),
+    [passengers, layout],
+  );
   const waiting = passengers.slice(boardedCount);
   return (
     <div
@@ -40,12 +50,14 @@ export function ShuttleParkingQueue({
               .map((color) => shuttleParkingColorNames[color])
               .join(" ")}`
       }
-      className="pb-1"
+      className="flex w-full flex-col justify-center [container-type:inline-size]"
+      style={
+        layout === "fill" ? { aspectRatio: 1 / QUEUE_HEIGHT_RATIO } : undefined
+      }
     >
       <ShuttleParkingPassengerGroups
-        groups={listGroups(passengers)}
+        layout={queueLayout}
         boardedCount={boardedCount}
-        personSize={passengers.length > LONG_QUEUE_LENGTH ? "small" : "regular"}
       />
     </div>
   );

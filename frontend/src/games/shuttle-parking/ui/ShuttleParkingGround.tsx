@@ -1,3 +1,3 @@
 export function ShuttleParkingGround() {
-  return <div className="size-full bg-[#ecd2ae] dark:bg-[#26241f]" />;
+  return <div className="size-full bg-play-ground" />;
 }

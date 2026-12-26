@@ -1,4 +1,5 @@
 import { type CSSProperties, type ReactNode, useEffect, useRef } from "react";
+import { playPartStyles } from "@/components/play-part-styles";
 import { useTouchTap } from "@/components/touch-tap";
 import { SHUTTLE_PARKING_DISPLAY_NAME } from "@/games/shuttle-parking/display-name";
 import type { ShuttleParkingOperation } from "@/games/shuttle-parking/play/use-shuttle-parking-play";
@@ -9,14 +10,13 @@ import {
   type ShuttleParkingLot as ShuttleParkingLotDefinition,
   type ShuttleParkingSide,
 } from "@/games/shuttle-parking/puzzle/lot";
-import { ShuttleParkingCarBody } from "@/games/shuttle-parking/ui/board/ShuttleParkingCarBody";
-import { ShuttleParkingClearCrowd } from "@/games/shuttle-parking/ui/board/ShuttleParkingLot/ShuttleParkingClearCrowd";
 import {
-  SHUTTLE_PARKING_FLOOR_CLASS_NAME,
-  shuttleParkingColorNames,
-} from "@/games/shuttle-parking/ui/board/shuttle-parking-colors";
+  getCarBorderRadius,
+  ShuttleParkingCarBody,
+} from "@/games/shuttle-parking/ui/board/ShuttleParkingCarBody";
+import { ShuttleParkingClearCrowd } from "@/games/shuttle-parking/ui/board/ShuttleParkingLot/ShuttleParkingClearCrowd";
+import { shuttleParkingColorNames } from "@/games/shuttle-parking/ui/board/shuttle-parking-colors";
 import { playRejectionShake, prefersReducedMotion } from "@/lib/motion";
-import { cn } from "@/lib/utils";
 
 type ShuttleParkingLotProps = {
   lot: ShuttleParkingLotDefinition;
@@ -28,24 +28,23 @@ type ShuttleParkingLotProps = {
   onExitCar: (carId: ShuttleParkingCarId) => void;
 };
 
-/** 駐車場の外周に取る、車が通る帯の幅。 */
-export const SHUTTLE_PARKING_ROAD_BAND_CELLS = 0.5;
-const roadBandCells = SHUTTLE_PARKING_ROAD_BAND_CELLS;
-
 function toPercent(cells: number, size: number): string {
-  return `${((cells / (size + roadBandCells * 2)) * 100).toFixed(4)}%`;
+  return `${((cells / size) * 100).toFixed(4)}%`;
 }
 
-function getCarBox(car: ShuttleParkingCar, size: number): CSSProperties {
+function getCarBox(
+  car: ShuttleParkingCar,
+  front: ShuttleParkingSide,
+  size: number,
+): CSSProperties {
   const columns = car.orientation === "horizontal" ? car.capacity : 1;
   const rows = car.orientation === "vertical" ? car.capacity : 1;
   return {
-    left: toPercent(roadBandCells + car.column, size),
-    top: toPercent(roadBandCells + car.row, size),
+    left: toPercent(car.column, size),
+    top: toPercent(car.row, size),
     width: toPercent(columns, size),
     height: toPercent(rows, size),
-    // 押したときと塞いでいるときの縁を、車体の丸みに合わせる。
-    borderRadius: `${30 / columns}% / ${30 / rows}%`,
+    borderRadius: getCarBorderRadius(front, { columns, rows }),
   };
 }
 
@@ -224,21 +223,13 @@ export function ShuttleParkingLot({
     >
       <div
         aria-hidden="true"
-        className={cn(
-          "absolute inset-0 rounded-[12px]",
-          SHUTTLE_PARKING_FLOOR_CLASS_NAME,
-        )}
+        className={`absolute inset-0 rounded-lg ${playPartStyles.board}`}
       />
-      <div
-        className="absolute"
-        style={{ inset: toPercent(roadBandCells, lot.size) }}
-      >
-        <ShuttleParkingClearCrowd
-          size={lot.size}
-          colors={colors}
-          shown={cleared}
-        />
-      </div>
+      <ShuttleParkingClearCrowd
+        size={lot.size}
+        colors={colors}
+        shown={cleared}
+      />
       {readingOrder.map((carId) => {
         const car = lot.cars[carId]!;
         if (!parkedCarIds.includes(carId)) return null;
@@ -254,8 +245,8 @@ export function ShuttleParkingLot({
             data-car-id={carId}
             aria-label={describeCar(car, front)}
             disabled={interactionDisabled}
-            className="absolute flex cursor-pointer items-center justify-center outline-2 outline-transparent outline-offset-[-1px] focus-visible:z-1 focus-visible:outline-foreground enabled:active:z-1 enabled:active:outline-foreground enabled:active:brightness-115 disabled:cursor-default"
-            style={getCarBox(car, lot.size)}
+            className="absolute flex cursor-pointer items-center justify-center outline-2 outline-transparent outline-offset-[-1px] focus-visible:z-1 focus-visible:outline-ring enabled:active:z-1 enabled:active:outline-play-given enabled:active:brightness-115 disabled:cursor-default"
+            style={getCarBox(car, front, lot.size)}
             {...getTapHandlers(() => onExitCar(carId))}
           >
             <ShuttleParkingCarBody

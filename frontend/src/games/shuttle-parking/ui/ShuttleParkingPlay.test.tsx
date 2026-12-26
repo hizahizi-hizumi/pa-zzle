@@ -88,6 +88,12 @@ describe("ShuttleParkingPlay", () => {
     expect(screen.queryByText("レベル 3")).toBeNull();
   });
 
+  test("「待った」を使った回数を見出しに示すこと", () => {
+    const undoCount = screen.getByText("待った").parentElement;
+
+    expect(undoCount?.textContent).toMatch(/待った\s*1/);
+  });
+
   test("駐車場に残る車だけを押せるように出すこと", () => {
     const lot = within(
       screen.getByRole("group", { name: "送迎パーキングの駐車場" }),

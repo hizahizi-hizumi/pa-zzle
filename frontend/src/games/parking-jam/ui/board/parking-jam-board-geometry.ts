@@ -1,14 +1,13 @@
 import type {
   ParkingJamBoard,
   ParkingJamDirection,
+  ParkingJamFixedArea,
   ParkingJamRoadOpening,
   ParkingJamSide,
   ParkingJamVehicle,
 } from "@/games/parking-jam/puzzle/board";
 
 export const PARKING_JAM_CELL = 100;
-export const PARKING_JAM_MARGIN = 90;
-
 /** 小さな図で盤面のマスより余白が場所を取らないようにする。 */
 export type ParkingJamBoardFrame = "play" | "figure";
 
@@ -22,18 +21,35 @@ export type ParkingJamViewBox = {
   height: number;
 };
 
-const PARKING_BAY_EDGE_INSET = 22;
-const PARKING_BAY_DEPTH = 178;
-const ROAD_OVERLAP = 10;
-const ROAD_MARKING_INSET = 16;
-const ROAD_MARKING_LOT_GAP = 18;
+/** 車の部分の長さは、1マスを55とした数で決め、マスと一緒に拡縮する。 */
+export const PARKING_JAM_CELL_UNIT = PARKING_JAM_CELL / 55;
+/** 遊び方の図では、マスの数によらず1マスを55pxと見なして縁石や隙間の太さを決める。 */
+export const PARKING_JAM_FIGURE_PIXEL_LENGTH = PARKING_JAM_CELL / 55;
 
-type LineGeometry = {
-  x1: number;
-  y1: number;
-  x2: number;
-  y2: number;
-};
+const CURB_WIDTH_PX = 7;
+const CURB_END_LENGTH_PX = 9;
+const LOT_MARK_ARM_PX = 3.5;
+
+/** `ParkingJamPlay` の `main` の `px-3.75` に合わせる。 */
+const PLAY_SIDE_MARGIN_PX = 15;
+/** 幅393pxの画面で、出口の両端の縁石までを含めた盤面を置ける広さ。 */
+const PLAY_BOARD_AREA_PX = {
+  width: 393 - PLAY_SIDE_MARGIN_PX * 2,
+  height: 454,
+} as const;
+
+/** 出ていく車を、出口の外のどこまで見せるか。盤面のまわりの余白に収め、見出しや操作に重ねない。 */
+const EXIT_PATH_LENGTH_PX = 24;
+
+/** 出ていく車が見えなくなるまでに走る距離。 */
+const EXIT_RUN_OUT = 114;
+
+const VEHICLE_BODY_INSET_PX = { along: 4, across: 5 } as const;
+const CAR_CORNER_RADIUS = 13 * PARKING_JAM_CELL_UNIT;
+const TRUCK_CAB_CORNER_RADIUS = 11 * PARKING_JAM_CELL_UNIT;
+const TRUCK_BOX_CORNER_RADIUS_PX = 2;
+const ISLAND_INSET_PX = 4;
+const ISLAND_CORNER_RADIUS_PX = 3;
 
 export type ParkingJamRectGeometry = {
   x: number;
@@ -87,256 +103,286 @@ function getCurbSegments(
   return segments;
 }
 
-function getBoundaryCurbLines(board: ParkingJamBoard): LineGeometry[] {
-  const width = board.width * PARKING_JAM_CELL;
-  const height = board.height * PARKING_JAM_CELL;
-  const lines: LineGeometry[] = [];
-
-  for (const segment of getCurbSegments(board, "up")) {
-    lines.push({ x1: segment.start, y1: 0, x2: segment.end, y2: 0 });
+/** 縁石や隙間を、マスの数によらず同じ太さに見せるための、幅393pxの画面での1pxにあたる盤面の長さ。 */
+function getPixelLength(
+  board: ParkingJamBoard,
+  frame: ParkingJamBoardFrame,
+): number {
+  if (frame === "figure") {
+    return PARKING_JAM_FIGURE_PIXEL_LENGTH;
   }
-  for (const segment of getCurbSegments(board, "right")) {
-    lines.push({ x1: width, y1: segment.start, x2: width, y2: segment.end });
-  }
-  for (const segment of getCurbSegments(board, "down")) {
-    lines.push({
-      x1: segment.start,
-      y1: height,
-      x2: segment.end,
-      y2: height,
-    });
-  }
-  for (const segment of getCurbSegments(board, "left")) {
-    lines.push({ x1: 0, y1: segment.start, x2: 0, y2: segment.end });
-  }
-
-  return lines;
+  const curbSpace = (CURB_WIDTH_PX + CURB_END_LENGTH_PX) * 2;
+  return Math.max(
+    (board.width * PARKING_JAM_CELL) / (PLAY_BOARD_AREA_PX.width - curbSpace),
+    (board.height * PARKING_JAM_CELL) / (PLAY_BOARD_AREA_PX.height - curbSpace),
+  );
 }
 
-function getAccessRoadGeometry(
-  opening: ParkingJamRoadOpening,
+/** 辺に沿う区間と辺から外への区間を、盤面の四角に直す。 */
+function getOutsideRect(
   board: ParkingJamBoard,
+  side: ParkingJamSide,
+  { start, end }: AxisSegment,
+  depth: number,
 ): ParkingJamRectGeometry {
-  const { start, end } = getOpeningSegment(opening);
   const length = end - start;
-  const width = board.width * PARKING_JAM_CELL;
-  const height = board.height * PARKING_JAM_CELL;
-
-  if (opening.side === "up") {
-    return {
-      x: start,
-      y: -PARKING_JAM_MARGIN,
-      width: length,
-      height: PARKING_JAM_MARGIN + ROAD_OVERLAP,
-    };
+  switch (side) {
+    case "up":
+      return { x: start, y: -depth, width: length, height: depth };
+    case "down":
+      return {
+        x: start,
+        y: board.height * PARKING_JAM_CELL,
+        width: length,
+        height: depth,
+      };
+    case "left":
+      return { x: -depth, y: start, width: depth, height: length };
+    case "right":
+      return {
+        x: board.width * PARKING_JAM_CELL,
+        y: start,
+        width: depth,
+        height: length,
+      };
   }
-  if (opening.side === "down") {
-    return {
-      x: start,
-      y: height - ROAD_OVERLAP,
-      width: length,
-      height: PARKING_JAM_MARGIN + ROAD_OVERLAP,
-    };
-  }
-  if (opening.side === "left") {
-    return {
-      x: -PARKING_JAM_MARGIN,
-      y: start,
-      width: PARKING_JAM_MARGIN + ROAD_OVERLAP,
-      height: length,
-    };
-  }
-  return {
-    x: width - ROAD_OVERLAP,
-    y: start,
-    width: PARKING_JAM_MARGIN + ROAD_OVERLAP,
-    height: length,
-  };
 }
 
-function getAccessRoadCurbLines(
+function getBoundaryCurb(
+  board: ParkingJamBoard,
+  frame: ParkingJamBoardFrame,
+  side: ParkingJamSide,
+  segment: AxisSegment,
+): ParkingJamRectGeometry {
+  const curbWidth = CURB_WIDTH_PX * getPixelLength(board, frame);
+  return getOutsideRect(
+    board,
+    side,
+    {
+      start: segment.start === 0 ? -curbWidth : segment.start,
+      end:
+        segment.end === getSideLength(board, side)
+          ? segment.end + curbWidth
+          : segment.end,
+    },
+    curbWidth,
+  );
+}
+
+const sides = [
+  "up",
+  "right",
+  "down",
+  "left",
+] as const satisfies readonly ParkingJamSide[];
+
+function getBoundaryCurbs(
+  board: ParkingJamBoard,
+  frame: ParkingJamBoardFrame,
+): ParkingJamRectGeometry[] {
+  return sides.flatMap((side) =>
+    getCurbSegments(board, side).map((segment) =>
+      getBoundaryCurb(board, frame, side, segment),
+    ),
+  );
+}
+
+function getCurbReach(
+  board: ParkingJamBoard,
+  frame: ParkingJamBoardFrame,
+): number {
+  return (CURB_WIDTH_PX + CURB_END_LENGTH_PX) * getPixelLength(board, frame);
+}
+
+/** 出口の両端で、外へ折れて道が続くことを示す縁石。 */
+function getOpeningCurbs(
   opening: ParkingJamRoadOpening,
   board: ParkingJamBoard,
-): LineGeometry[] {
+  frame: ParkingJamBoardFrame,
+): ParkingJamRectGeometry[] {
   const { start, end } = getOpeningSegment(opening);
-  const width = board.width * PARKING_JAM_CELL;
-  const height = board.height * PARKING_JAM_CELL;
-
-  if (opening.side === "up") {
-    return [
-      { x1: start, y1: -PARKING_JAM_MARGIN, x2: start, y2: 0 },
-      { x1: end, y1: -PARKING_JAM_MARGIN, x2: end, y2: 0 },
-    ];
-  }
-  if (opening.side === "down") {
-    return [
-      { x1: start, y1: height, x2: start, y2: height + PARKING_JAM_MARGIN },
-      { x1: end, y1: height, x2: end, y2: height + PARKING_JAM_MARGIN },
-    ];
-  }
-  if (opening.side === "left") {
-    return [
-      { x1: -PARKING_JAM_MARGIN, y1: start, x2: 0, y2: start },
-      { x1: -PARKING_JAM_MARGIN, y1: end, x2: 0, y2: end },
-    ];
-  }
+  const curbWidth = CURB_WIDTH_PX * getPixelLength(board, frame);
+  const reach = getCurbReach(board, frame);
   return [
-    { x1: width, y1: start, x2: width + PARKING_JAM_MARGIN, y2: start },
-    { x1: width, y1: end, x2: width + PARKING_JAM_MARGIN, y2: end },
-  ];
+    { start: start - curbWidth, end: start },
+    { start: end, end: end + curbWidth },
+  ].map((segment) => getOutsideRect(board, opening.side, segment, reach));
 }
 
-function getAccessRoadCenterLine(
+/** 車が進む車線をふさぐ、出口と出口の間のひと続きの縁石。 */
+function findBlockingCurb(
+  board: ParkingJamBoard,
+  frame: ParkingJamBoardFrame,
+  vehicle: ParkingJamVehicle,
+  direction: ParkingJamDirection,
+): ParkingJamRectGeometry | null {
+  const lane =
+    vehicle.orientation === "horizontal" ? vehicle.row : vehicle.column;
+  const laneCenter = (lane + 0.5) * PARKING_JAM_CELL;
+  const segment = getCurbSegments(board, direction).find(
+    ({ start, end }) => start <= laneCenter && laneCenter <= end,
+  );
+  return segment ? getBoundaryCurb(board, frame, direction, segment) : null;
+}
+
+/** 車の進む先をふさぐ縁石のうち、その車の幅の分。 */
+function getLaneCurb(
+  board: ParkingJamBoard,
+  frame: ParkingJamBoardFrame,
+  vehicle: ParkingJamVehicle,
+  direction: ParkingJamDirection,
+): ParkingJamRectGeometry {
+  const lane =
+    vehicle.orientation === "horizontal" ? vehicle.row : vehicle.column;
+  return getOutsideRect(
+    board,
+    direction,
+    { start: lane * PARKING_JAM_CELL, end: (lane + 1) * PARKING_JAM_CELL },
+    CURB_WIDTH_PX * getPixelLength(board, frame),
+  );
+}
+
+/** 出ていく車が見える、出口の外の範囲。 */
+function getExitPath(
   opening: ParkingJamRoadOpening,
   board: ParkingJamBoard,
-): LineGeometry {
-  const { start, end } = getOpeningSegment(opening);
-  const center = (start + end) / 2;
-  const width = board.width * PARKING_JAM_CELL;
-  const height = board.height * PARKING_JAM_CELL;
+  frame: ParkingJamBoardFrame,
+): ParkingJamRectGeometry {
+  return getOutsideRect(
+    board,
+    opening.side,
+    getOpeningSegment(opening),
+    EXIT_PATH_LENGTH_PX * getPixelLength(board, frame),
+  );
+}
 
-  if (opening.side === "up") {
-    return {
-      x1: center,
-      y1: -PARKING_JAM_MARGIN + ROAD_MARKING_INSET,
-      x2: center,
-      y2: -ROAD_MARKING_LOT_GAP,
-    };
-  }
-  if (opening.side === "down") {
-    return {
-      x1: center,
-      y1: height + ROAD_MARKING_LOT_GAP,
-      x2: center,
-      y2: height + PARKING_JAM_MARGIN - ROAD_MARKING_INSET,
-    };
-  }
-  if (opening.side === "left") {
-    return {
-      x1: -PARKING_JAM_MARGIN + ROAD_MARKING_INSET,
-      y1: center,
-      x2: -ROAD_MARKING_LOT_GAP,
-      y2: center,
-    };
-  }
+/** 出ていく車が見える範囲を、すべて囲む四角。 */
+function getExitPathsBounds(
+  board: ParkingJamBoard,
+  frame: ParkingJamBoardFrame,
+): ParkingJamRectGeometry {
+  const length = EXIT_PATH_LENGTH_PX * getPixelLength(board, frame);
   return {
-    x1: width + ROAD_MARKING_LOT_GAP,
-    y1: center,
-    x2: width + PARKING_JAM_MARGIN - ROAD_MARKING_INSET,
-    y2: center,
+    x: -length,
+    y: -length,
+    width: board.width * PARKING_JAM_CELL + length * 2,
+    height: board.height * PARKING_JAM_CELL + length * 2,
   };
 }
 
-function isBayDividerInsideOpening(
-  position: number,
-  openings: readonly ParkingJamRoadOpening[],
-): boolean {
-  return openings.some((opening) => {
-    const segment = getOpeningSegment(opening);
-    return position >= segment.start && position <= segment.end;
-  });
+/** 縁石までの、出口の外を含まない駐車場。 */
+function getLotArea(
+  board: ParkingJamBoard,
+  frame: ParkingJamBoardFrame,
+): ParkingJamRectGeometry {
+  const curbWidth = CURB_WIDTH_PX * getPixelLength(board, frame);
+  return {
+    x: -curbWidth,
+    y: -curbWidth,
+    width: board.width * PARKING_JAM_CELL + curbWidth * 2,
+    height: board.height * PARKING_JAM_CELL + curbWidth * 2,
+  };
 }
 
-function getParkingBayLines(board: ParkingJamBoard): LineGeometry[] {
-  const width = board.width * PARKING_JAM_CELL;
-  const height = board.height * PARKING_JAM_CELL;
-  const openingsBySide = {
-    up: board.roadOpenings.filter((opening) => opening.side === "up"),
-    right: board.roadOpenings.filter((opening) => opening.side === "right"),
-    down: board.roadOpenings.filter((opening) => opening.side === "down"),
-    left: board.roadOpenings.filter((opening) => opening.side === "left"),
-  };
-  const lines: LineGeometry[] = [];
-
+/** 区画の角ごとに置く十字を、1つの線にまとめる。 */
+function getLotMarksPath(
+  board: ParkingJamBoard,
+  frame: ParkingJamBoardFrame,
+): string {
+  const arm = LOT_MARK_ARM_PX * getPixelLength(board, frame);
+  const marks: string[] = [];
   for (let column = 1; column < board.width; column += 1) {
-    const x = column * PARKING_JAM_CELL;
-    if (!isBayDividerInsideOpening(x, openingsBySide.up)) {
-      lines.push({
-        x1: x,
-        y1: PARKING_BAY_EDGE_INSET,
-        x2: x,
-        y2: PARKING_BAY_DEPTH,
-      });
-    }
-    if (!isBayDividerInsideOpening(x, openingsBySide.down)) {
-      lines.push({
-        x1: x,
-        y1: height - PARKING_BAY_EDGE_INSET,
-        x2: x,
-        y2: height - PARKING_BAY_DEPTH,
-      });
+    for (let row = 1; row < board.height; row += 1) {
+      const x = column * PARKING_JAM_CELL;
+      const y = row * PARKING_JAM_CELL;
+      marks.push(`M${x - arm} ${y}H${x + arm}M${x} ${y - arm}V${y + arm}`);
     }
   }
-
-  for (let row = 2; row < board.height - 1; row += 1) {
-    const y = row * PARKING_JAM_CELL;
-    if (!isBayDividerInsideOpening(y, openingsBySide.left)) {
-      lines.push({
-        x1: PARKING_BAY_EDGE_INSET,
-        y1: y,
-        x2: PARKING_BAY_DEPTH,
-        y2: y,
-      });
-    }
-    if (!isBayDividerInsideOpening(y, openingsBySide.right)) {
-      lines.push({
-        x1: width - PARKING_BAY_EDGE_INSET,
-        y1: y,
-        x2: width - PARKING_BAY_DEPTH,
-        y2: y,
-      });
-    }
-  }
-
-  return lines;
+  return marks.join("");
 }
 
-function getVehicleBody(vehicle: ParkingJamVehicle): ParkingJamRectGeometry {
-  const horizontal = vehicle.orientation === "horizontal";
+function getIslandRect(
+  area: ParkingJamFixedArea,
+  pixelLength: number,
+): ParkingJamRectGeometry {
+  const inset = ISLAND_INSET_PX * pixelLength;
   return {
-    x: vehicle.column * PARKING_JAM_CELL + 10,
-    y: vehicle.row * PARKING_JAM_CELL + 10,
-    width: (horizontal ? vehicle.length : 1) * PARKING_JAM_CELL - 20,
-    height: (horizontal ? 1 : vehicle.length) * PARKING_JAM_CELL - 20,
+    x: area.column * PARKING_JAM_CELL + inset,
+    y: area.row * PARKING_JAM_CELL + inset,
+    width: area.width * PARKING_JAM_CELL - inset * 2,
+    height: area.height * PARKING_JAM_CELL - inset * 2,
   };
+}
+
+function getIslandCornerRadius(pixelLength: number): number {
+  return ISLAND_CORNER_RADIUS_PX * pixelLength;
+}
+
+function getVehicleBody(
+  vehicle: ParkingJamVehicle,
+  pixelLength: number,
+): ParkingJamRectGeometry {
+  const horizontal = vehicle.orientation === "horizontal";
+  const along = VEHICLE_BODY_INSET_PX.along * pixelLength;
+  const across = VEHICLE_BODY_INSET_PX.across * pixelLength;
+  const [insetX, insetY] = horizontal ? [along, across] : [across, along];
+  return {
+    x: vehicle.column * PARKING_JAM_CELL + insetX,
+    y: vehicle.row * PARKING_JAM_CELL + insetY,
+    width: (horizontal ? vehicle.length : 1) * PARKING_JAM_CELL - insetX * 2,
+    height: (horizontal ? 1 : vehicle.length) * PARKING_JAM_CELL - insetY * 2,
+  };
+}
+
+/** 横向きの車は左端、縦向きの車は下端を start とする。 */
+function getVehicleCornerRadii(
+  vehicle: ParkingJamVehicle,
+  pixelLength: number,
+): { startRadius: number; endRadius: number } {
+  return vehicle.length === 3
+    ? {
+        startRadius: TRUCK_BOX_CORNER_RADIUS_PX * pixelLength,
+        endRadius: TRUCK_CAB_CORNER_RADIUS,
+      }
+    : { startRadius: CAR_CORNER_RADIUS, endRadius: CAR_CORNER_RADIUS };
 }
 
 function getVehicleExitTranslation(
   board: ParkingJamBoard,
   vehicle: ParkingJamVehicle,
   direction: ParkingJamDirection,
+  pixelLength: number,
 ): { x: number; y: number } {
   const {
     x,
     y,
     width: vehicleWidth,
     height: vehicleHeight,
-  } = getVehicleBody(vehicle);
+  } = getVehicleBody(vehicle, pixelLength);
   const boardWidth = board.width * PARKING_JAM_CELL;
   const boardHeight = board.height * PARKING_JAM_CELL;
-  const outsidePadding = 24;
 
   if (direction === "left") {
     return {
-      x: -(x + vehicleWidth + PARKING_JAM_MARGIN + outsidePadding),
+      x: -(x + vehicleWidth + EXIT_RUN_OUT),
       y: 0,
     };
   }
   if (direction === "right") {
     return {
-      x: boardWidth + PARKING_JAM_MARGIN + outsidePadding - x,
+      x: boardWidth + EXIT_RUN_OUT - x,
       y: 0,
     };
   }
   if (direction === "up") {
     return {
       x: 0,
-      y: -(y + vehicleHeight + PARKING_JAM_MARGIN + outsidePadding),
+      y: -(y + vehicleHeight + EXIT_RUN_OUT),
     };
   }
   return {
     x: 0,
-    y: boardHeight + PARKING_JAM_MARGIN + outsidePadding - y,
+    y: boardHeight + EXIT_RUN_OUT - y,
   };
 }
 
@@ -357,7 +403,7 @@ function getFrameMargin(
   side: ParkingJamSide,
 ): number {
   if (frame === "play") {
-    return PARKING_JAM_MARGIN;
+    return getCurbReach(board, frame);
   }
   return hasRoadOpening(board, side) ||
     hasRoadOpening(board, oppositeSides[side])
@@ -386,18 +432,19 @@ function getViewBox(
 }
 
 export const parkingJamBoardGeometry = {
-  getAccessRoadCenterLine,
-  getAccessRoadCurbLines,
-  getAccessRoadGeometry,
-  getBoundaryCurbLines,
-  getParkingBayLines,
+  findBlockingCurb,
+  getBoundaryCurbs,
+  getIslandCornerRadius,
+  getIslandRect,
+  getLaneCurb,
+  getLotArea,
+  getLotMarksPath,
+  getOpeningCurbs,
+  getPixelLength,
+  getExitPath,
+  getExitPathsBounds,
   getVehicleBody,
+  getVehicleCornerRadii,
   getVehicleExitTranslation,
   getViewBox,
-};
-
-export const _private = {
-  getCurbSegments,
-  getOpeningSegment,
-  isBayDividerInsideOpening,
 };

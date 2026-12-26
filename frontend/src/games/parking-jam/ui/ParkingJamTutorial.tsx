@@ -1,4 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useDeferredValue,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { TutorialCrossFadeIntroScene } from "@/components/TutorialCrossFadeIntroScene";
 import {
   type TutorialFinish,
@@ -172,11 +178,6 @@ export function ParkingJamTutorial({
     holdingStep && steppedHold
       ? { ...steppedHold.before, violated: false }
       : progress;
-  const shownSituation = getTutorialSituation(
-    parkingJamTutorial,
-    shownProgress,
-  );
-  const shownGuiding = playing && shownSituation.step !== null;
   const hintRequestable = playing && !guiding && !holdingStep;
   const hint =
     hintRequestable && hintRequestedProgress === progress
@@ -330,14 +331,9 @@ export function ParkingJamTutorial({
             contact: lastMove.contact,
           })
         : [];
-    const step = shownSituation.step;
-    if (!shownGuiding || step === null) {
-      if (
-        !playing ||
-        hint ||
-        !progress.violated ||
-        lastMove?.type !== "blocked"
-      ) {
+    const { step } = situation;
+    if (step === null) {
+      if (hint || !progress.violated || lastMove?.type !== "blocked") {
         return [];
       }
       const fixVehicleIds =
@@ -352,25 +348,25 @@ export function ParkingJamTutorial({
         ),
       ];
     }
-    const decider = findParkingJamTutorialDecider(
-      shownSituation,
-      shownProgress.boardState,
-    );
+    const decider = findParkingJamTutorialDecider(situation, boardState);
     if (decider === null) {
       return [];
     }
     return [
       { kind: "vehicle", vehicleId: step.vehicleId },
       ...listContactedMoveTargets(decider),
-      ...listParkingJamTutorialStepContacts(
-        shownSituation,
-        shownProgress.boardState,
-      ).flatMap(listContactedMoveTargets),
+      ...listParkingJamTutorialStepContacts(situation, boardState).flatMap(
+        listContactedMoveTargets,
+      ),
       ...blockedTargets,
     ];
   }
 
-  const spotlights = playing ? getSpotlights() : [];
+  // 覆いは走る車より手前にしか出せず、車の一部だけが暗くなるので、車が出ていく間は覆わない。
+  const spotlights = playing && !holdingStep ? getSpotlights() : [];
+  // 覆いは、消えていく間も最後に抜いた所を残す。走り出した車の跡が残らないよう、抜く所の無い覆いに描き直してから消す。
+  const settledHoldingStep = useDeferredValue(holdingStep);
+  const clearingSpotlights = holdingStep && !settledHoldingStep;
 
   function getBoardFocus(): BoardFocus {
     return {
@@ -460,7 +456,7 @@ export function ParkingJamTutorial({
       recap={parkingJamTutorial.rules.map((rule) => rule.label)}
       message={getMessage()}
       phase={progress.phase}
-      spotlighting={spotlights.length > 0}
+      spotlighting={spotlights.length > 0 || clearingSpotlights}
       progress={
         progress.phase === "solved" || progress.phase === "completed"
           ? 1
