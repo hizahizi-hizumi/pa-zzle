@@ -1,4 +1,4 @@
-export const PERSON_HEAD_RADIUS = 10;
-export const STANDING_PERSON = { width: 28, height: 40, headY: 11 } as const;
-/** 席の中心から見た、乗った人の頭の高さ。席の半径を10とする。 */
-export const SEATED_PERSON_HEAD_Y = -3;
+/** 足元の中央を原点に描く人の、1人分の場所。 */
+export const PERSON_SIZE = { width: 100, height: 144 } as const;
+/** 席の半径を1とした、乗った人の大きさと足元の高さ。 */
+export const SEATED_PERSON = { width: 1.75, feetY: 0.95 } as const;

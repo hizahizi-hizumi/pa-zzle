@@ -1,17 +1,17 @@
 import { type ReactNode, useRef } from "react";
+import { getPlaySceneAttributes } from "@/components/play-scene";
 import type { ShuttleParkingOperation } from "@/games/shuttle-parking/play/use-shuttle-parking-play";
 import type { ShuttleParkingProblem } from "@/games/shuttle-parking/problem/problem";
 import type { ShuttleParkingCarId } from "@/games/shuttle-parking/puzzle/lot";
 import type { ShuttleParkingState } from "@/games/shuttle-parking/puzzle/rules";
+import { QUEUE_HEIGHT_RATIO } from "@/games/shuttle-parking/ui/board/queue-layout";
 import { ShuttleParkingBays } from "@/games/shuttle-parking/ui/board/ShuttleParkingBays";
-import {
-  SHUTTLE_PARKING_ROAD_BAND_CELLS,
-  ShuttleParkingLot,
-} from "@/games/shuttle-parking/ui/board/ShuttleParkingLot";
+import { ShuttleParkingLot } from "@/games/shuttle-parking/ui/board/ShuttleParkingLot";
 import { ShuttleParkingQueue } from "@/games/shuttle-parking/ui/board/ShuttleParkingQueue";
 import { ShuttleParkingTraffic } from "@/games/shuttle-parking/ui/board/ShuttleParkingTraffic";
 import { useShuttleParkingClearAnimation } from "@/games/shuttle-parking/ui/board/use-clear-animation";
 import { useShuttleParkingExitPlayback } from "@/games/shuttle-parking/ui/board/use-exit-playback";
+import { shuttleParkingGroundDesign } from "@/games/shuttle-parking/ui/shuttle-parking-ground-design";
 import { cn } from "@/lib/utils";
 
 type ShuttleParkingSceneProps = {
@@ -28,14 +28,19 @@ type ShuttleParkingSceneProps = {
   /** クリアの演出を見せ終えた後。 */
   cleared?: boolean;
   onClearAnimationComplete?: () => void;
-  /** `fill` は残りの高さに、`figure` は置き場所の幅に合わせる。 */
-  layout?: "fill" | "figure";
+  /**
+   * `fill` は、列・待機枠・駐車場を同じ幅で残りの高さに合わせる。`figure` は置き場所の幅に合わせる。
+   * `tutorial` は、低い置き場所で全部が小さくならないよう、列と待機枠を幅いっぱいに、駐車場を残りの高さに合わせる。
+   */
+  layout?: "fill" | "tutorial" | "figure";
 };
 
 function ignoreClearAnimationComplete() {}
 
-/** `ShuttleParkingStuckNotice` の1行が収まる高さ。 */
-const LOT_NOTICE_HEIGHT = "2.25rem";
+/** `ShuttleParkingStuckNotice` の1行と、駐車場との間。 */
+const LOT_NOTICE_SPACE = "2.375rem";
+/** 待機枠の段と、その上下の間。 */
+const BAYS_SPACE = "4.1875rem";
 
 /**
  * 盤面を包む側の下の余白。知らせが盤面の入れ物に収まらない画面では、この余白まで重ねて置く。
@@ -46,12 +51,9 @@ const lotNoticeOverhangs = {
   none: "0rem",
 } as const;
 
-/** 知らせを置き場の下端にそろえても、車のマスに重ならない大きさまでにする。 */
-function getFilledLotSide(size: number, overhang: string): string {
-  const spanCells = size + SHUTTLE_PARKING_ROAD_BAND_CELLS * 2;
-  const cellsEndRatio =
-    (spanCells - SHUTTLE_PARKING_ROAD_BAND_CELLS) / spanCells;
-  return `min(100cqw, 100cqh, (100cqh + ${overhang} - ${LOT_NOTICE_HEIGHT}) / ${cellsEndRatio.toFixed(6)})`;
+/** 列・待機枠・駐車場を同じ幅にそろえて、知らせまでが高さに収まるいちばん大きい幅。 */
+function getFilledSceneWidth(overhang: string): string {
+  return `min(100cqw, (100cqh + ${overhang} - ${LOT_NOTICE_SPACE} - ${BAYS_SPACE}) / ${(1 + QUEUE_HEIGHT_RATIO).toFixed(4)})`;
 }
 
 export function ShuttleParkingScene({
@@ -72,8 +74,6 @@ export function ShuttleParkingScene({
   const lotRef = useRef<HTMLDivElement>(null);
   // 知らせは保存されるので、開き直したときに、前の知らせをもう一度出さない。
   const openedOperationIdRef = useRef(operation?.id ?? null);
-  const lotNoticeOverhang = lotNoticeOverhangs[lotNoticeSpace];
-  const lotSide = getFilledLotSide(problem.lot.size, lotNoticeOverhang);
   // すぐ次の車を押せるよう駐車場は今の状態で描き、列と待機枠だけを動きの時刻どおりに進める。
   const { frame, departure, motions } =
     useShuttleParkingExitPlayback(operation);
@@ -87,12 +87,11 @@ export function ShuttleParkingScene({
     onClearAnimationComplete,
   );
 
+  const playScene = getPlaySceneAttributes(shuttleParkingGroundDesign);
+  const notice = layout === "fill" && frame === null ? lotNotice : null;
+
   const lot = (
-    <div
-      ref={lotRef}
-      className="relative"
-      style={layout === "fill" ? { width: lotSide } : undefined}
-    >
+    <div ref={lotRef} className="relative z-1">
       <ShuttleParkingLot
         lot={problem.lot}
         parkedCarIds={state.parkedCarIds}
@@ -104,15 +103,23 @@ export function ShuttleParkingScene({
       />
     </div>
   );
-  const notice = frame === null ? lotNotice : null;
 
-  return (
+  const scene = (
     <div
       data-scene=""
+      {...(layout === "figure" && playScene)}
       className={cn(
-        "relative isolate flex flex-col gap-1.5",
-        layout === "fill" && "min-h-0 flex-1",
+        "relative isolate flex flex-col gap-2.5",
+        layout === "figure" && "rounded-lg bg-play-ground p-4.5",
+        layout === "tutorial" && "min-h-0 flex-1 pt-2",
       )}
+      style={
+        layout === "fill"
+          ? { width: getFilledSceneWidth(lotNoticeOverhangs[lotNoticeSpace]) }
+          : layout === "figure"
+            ? playScene.style
+            : undefined
+      }
     >
       <ShuttleParkingQueue
         passengers={problem.passengers}
@@ -121,6 +128,7 @@ export function ShuttleParkingScene({
             ? boardingMotion.passengerIndex + 1
             : (frame?.boardedCount ?? state.boardedCount)
         }
+        layout={layout}
       />
       <ShuttleParkingBays
         cars={problem.lot.cars}
@@ -136,28 +144,18 @@ export function ShuttleParkingScene({
         }
         leadingAction={leadingAction}
       />
-      {layout === "fill" ? (
-        <div
-          className="relative z-1 -mt-1.5 flex min-h-0 flex-1 items-start justify-center"
-          style={{ containerType: "size" }}
-        >
-          {lot}
-          {notice ? (
-            // 収まれば駐車場のすぐ下（mb-auto）に、収まらなければ置き場の下端にそろえて、駐車場の下端に重ねる（justify-end）。
-            <div
-              className="pointer-events-none absolute inset-x-0 flex flex-col items-center justify-end"
-              style={{
-                top: `calc(${lotSide} + 0.5rem)`,
-                bottom: `calc(-1 * ${lotNoticeOverhang})`,
-              }}
-            >
-              <div className="mb-auto max-w-full">{notice}</div>
-            </div>
-          ) : null}
+      {layout === "tutorial" ? (
+        <div className="relative z-1 flex min-h-0 flex-1 justify-center [container-type:size]">
+          <div className="w-[min(100cqw,100cqh)]">{lot}</div>
         </div>
       ) : (
-        <div className="relative z-1 -mt-1.5">{lot}</div>
+        lot
       )}
+      {notice ? (
+        <div className="pointer-events-none absolute inset-x-0 top-full mt-1.5">
+          {notice}
+        </div>
+      ) : null}
       {motions.map(({ key, ...playing }) => (
         <ShuttleParkingTraffic
           key={key}
@@ -167,5 +165,13 @@ export function ShuttleParkingScene({
         />
       ))}
     </div>
+  );
+
+  return layout === "fill" ? (
+    <div className="flex min-h-0 flex-1 items-start justify-center [container-type:size]">
+      {scene}
+    </div>
+  ) : (
+    scene
   );
 }

@@ -8,6 +8,7 @@ import { HowToPlayRule } from "@/components/HowToPlayRule";
 import { HowToPlayScoreRow } from "@/components/HowToPlayScoreRow";
 import { HowToPlaySection } from "@/components/HowToPlaySection";
 import { playMenuOperationItems } from "@/components/play-menu-operations";
+import { getPlaySceneAttributes } from "@/components/play-scene";
 import { UndoButton } from "@/components/UndoButton";
 import {
   PLAY_OPERATION_LABELS,
@@ -196,7 +197,12 @@ export function ShuttleParkingHowToPlayDialog({
                 text={`出せる車が/無くなると/駐車場の下に/出ます。/「${undo}」か/「${restart}」で/戻して/続けます。`}
                 arrangement="stacked"
                 examples={
-                  <span aria-hidden="true" inert className="flex">
+                  <span
+                    aria-hidden="true"
+                    inert
+                    className="flex"
+                    {...getPlaySceneAttributes(shuttleParkingGroundDesign)}
+                  >
                     <ShuttleParkingStuckNotice />
                   </span>
                 }

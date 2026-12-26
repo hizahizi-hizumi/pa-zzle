@@ -129,7 +129,7 @@ export function TouchableExample({ example, caption }: TouchableExampleProps) {
               board.operation === null && carId === example.hintCarId ? (
                 <span className="pointer-events-none absolute inset-0 [container-type:size]">
                   <HowToPlayPressHint
-                    frame="outside"
+                    frame="edge"
                     outline="rounded"
                     pointer="outside-corner"
                     ground="theme"

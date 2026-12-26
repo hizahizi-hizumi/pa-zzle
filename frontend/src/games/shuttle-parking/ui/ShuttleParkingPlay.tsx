@@ -101,7 +101,7 @@ export function ShuttleParkingPlay({
         />
       )}
     >
-      <main className="mx-auto flex min-h-0 w-full max-w-xl flex-1 flex-col overflow-hidden px-2 pt-2 pb-4 sm:px-4">
+      <main className="mx-auto flex min-h-0 w-full max-w-xl flex-1 flex-col overflow-hidden -mt-3 px-6 pt-2 pb-4">
         <ShuttleParkingBlockedAnnouncement operation={operation} />
         <ShuttleParkingScene
           lotNoticeSpace="play"
