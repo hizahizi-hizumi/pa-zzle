@@ -20,13 +20,15 @@ paths:
 - `features/collection/` はゲーム横断の集計・推移を所有する。
 - `features/random-play/` は出題条件と候補の選択を所有する。
 - `features/settings/` は設定UIとゲームの並び順を所有する。
+- `features/error-reports/` は画面で起きた不具合と端末の種類の収集、残してよい項目と形、サーバーへの送信を所有する。
+  - 残してよいものを変えるときは `docs/プロダクト/仕様/SPEC-011-不具合の報告.md` に従う。
 - `components/` は複数の画面・ゲームで意味と操作を共有するUIと、`.claude/rules/game-structure.md` の「遊び方」が置き場所に決めた遊び方の共通の部品を所有する。
 - `lib/` は機能固有の意味を知らない技術基盤を所有する。
 - `lib/audio/` は音声の取得・復号・再生・音量保持を所有する。
 - `lib/app-launch.ts` は共有起動ランタイムの限定例外として、タイトルの読み込み進捗・開始・終了・購読を所有する。
-- `lib/feature-flags.ts` は限定例外として、機能を本番に出すか隠すかの一覧と判定を所有する。
+- `lib/feature-flags.ts` は限定例外として、機能を本番に出すか隠すかの一覧と、一覧に照らす判定を所有する。
   - フラグを足す・本番に出す・消すときは `frontend/README.md` の「フィーチャーフラグ」に従う。
-- `frontend/worker/` は `/api/` の入口、本人の確認、記録の DB の読み書きと表の移行を所有する。
+- `frontend/worker/` は `/api/` の入口、本人の確認、記録・不具合・端末の種類を置く DB の読み書きと表の移行を所有する。
   - 表・移行・接続先を変えるときは `frontend/README.md` の「API と記録の DB」に従う。
   - `frontend/worker/` の中は相対パスで参照する。
   - `src/` のモジュールは `@/...` で参照する。

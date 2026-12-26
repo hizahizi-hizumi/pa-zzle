@@ -46,6 +46,10 @@ export function isFeatureEnabled(flag: FeatureFlag): boolean {
   );
 }
 
+export function isRegisteredFeature(name: string): name is FeatureFlag {
+  return Object.hasOwn(releasedFeatures, name);
+}
+
 export function isFeatureUnreleased(flag: FeatureFlag): boolean {
   return !releasedFeatures[flag];
 }

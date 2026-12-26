@@ -90,6 +90,14 @@ function formatLane(lane: number): string {
     .padStart(problemIdDigitsPerLane, "0");
 }
 
+const problemIdPattern = new RegExp(
+  `^[0-9a-v]{${problemIdDigitsPerLane * 2}}$`,
+);
+
+export function isProblemId(value: string): value is ProblemId {
+  return problemIdPattern.test(value);
+}
+
 export function createProblemId(identity: ProblemIdentity): ProblemId {
   const [high, low] = hashProblemIdentityText(
     canonicalizeProblemIdentity(identity),

@@ -1,3 +1,5 @@
+import "@/features/error-reports/running-error-reporter";
+
 import { routes } from "@generouted/react-router";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
@@ -21,6 +23,7 @@ import {
   zukanPieceStowCarrier,
 } from "@/app/shell/zukan-piece-transit";
 import { UnreadablePlayDialog } from "@/app/UnreadablePlayDialog";
+import { errorReporter } from "@/features/error-reports/running-error-reporter";
 import { startRecordSync } from "@/features/records/sync/record-sync";
 import { GameCatalogProvider } from "@/features/settings/GameCatalogContext";
 import { startAppLaunch } from "@/lib/app-launch";
@@ -73,7 +76,17 @@ installScreenTransitions(router, {
 createRoot(root).render(
   <StrictMode>
     <GameCatalogProvider games={gameCatalog}>
-      <RouterProvider router={router} />
+      <RouterProvider
+        router={router}
+        onError={(error) => {
+          // onError を渡すと、React Router は例外をコンソールに出さなくなる。
+          console.error(
+            "React Router caught the following error during render",
+            error,
+          );
+          errorReporter.report("render", error);
+        }}
+      />
       <RandomProblemUnavailableDialog />
       <PortraitNotice />
       <UnreadablePlayDialog />

@@ -9,14 +9,17 @@ export class ApiError extends Error {
   }
 }
 
+const apiHeaders = {
+  "Cache-Control": "no-store",
+  "X-Content-Type-Options": "nosniff",
+};
+
 export function createJsonResponse(body: unknown, status = 200): Response {
-  return Response.json(body, {
-    status,
-    headers: {
-      "Cache-Control": "no-store",
-      "X-Content-Type-Options": "nosniff",
-    },
-  });
+  return Response.json(body, { status, headers: apiHeaders });
+}
+
+export function createEmptyResponse(): Response {
+  return new Response(null, { status: 204, headers: apiHeaders });
 }
 
 export function createErrorResponse({ status, code }: ApiError): Response {

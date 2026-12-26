@@ -2,6 +2,7 @@ import {
   _private,
   createProblemId,
   createProblemPoolIndex,
+  isProblemId,
   isRecordedProblemIdentity,
 } from "@/games/problem-id";
 
@@ -13,6 +14,19 @@ const identity = {
   conditions: { rows: 9, columns: 9, mineCount: 9 },
   generationAttempt: 1,
 };
+
+describe("isProblemId", () => {
+  test.each([
+    ["作った問題 ID", createProblemId(identity), true],
+    ["使わない文字のあるもの", "012345678w", false],
+    ["短いもの", "012345678", false],
+    ["長いもの", "01234567890", false],
+  ])("%sを見分けること", (_name, value, expected) => {
+    const isId = isProblemId(value);
+
+    expect(isId).toBe(expected);
+  });
+});
 
 describe("canonicalizeProblemIdentity", () => {
   describe("キーの順序だけが違う identity", () => {

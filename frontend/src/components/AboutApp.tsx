@@ -27,6 +27,9 @@ export function AboutApp({ recordOwnerId, onOpenLicenses }: AboutAppProps) {
           に保存します。
         </dd>
         <dd>
+          不具合を直すために、端末の種類（OS・ブラウザなど）と起きたエラー（場所・問題など）も保存し、エラーは90日を過ぎると消します。
+        </dd>
+        <dd>
           配信に使う Cloudflare に、IP
           アドレスなどのアクセス情報が残ることがあります。
         </dd>

@@ -1,4 +1,5 @@
 import { isPlayRecord, type PlayRecord } from "@/features/records/play-record";
+import { announcePlayRecordSaveFailed } from "@/features/records/play-record-save-failed";
 import { markUnsent } from "@/features/records/sync/unsent-marks";
 import {
   getDefaultStorage,
@@ -60,7 +61,8 @@ export function appendPlayRecord(
     storage.setItem(key, JSON.stringify(record));
     markUnsent("record", record.id, storage);
     return "saved";
-  } catch {
+  } catch (error) {
+    announcePlayRecordSaveFailed(error);
     return "failed";
   }
 }

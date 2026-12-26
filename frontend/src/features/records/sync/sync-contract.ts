@@ -110,7 +110,7 @@ function isPlainText(value: unknown, maxLength: number): value is string {
   );
 }
 
-function isGameId(value: string): boolean {
+export function isGameId(value: string): boolean {
   return /^[a-z0-9-]{1,40}$/.test(value);
 }
 

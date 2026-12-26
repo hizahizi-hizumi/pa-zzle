@@ -39,7 +39,8 @@ type FeatureArea =
   | "zukan"
   | "collection"
   | "random-play"
-  | "settings";
+  | "settings"
+  | "error-reports";
 
 // 別featureの内部実装ではなく、ここに明示した公開契約だけを参照する。
 export const featurePublicImports: Record<
@@ -65,12 +66,16 @@ export const featurePublicImports: Record<
     "random-play": ["random-problem-settings"],
     records: ["hooks/use-record-owner-id", "read-record-sync-status"],
   },
+  "error-reports": {
+    records: ["client-id", "play-record-save-failed", "sync/sync-contract"],
+  },
 };
 export const featureAreas = Object.keys(featurePublicImports) as FeatureArea[];
 // app・viewsが使うfeatureの公開契約。内部の保存実装はここへ公開しない。
 export const featurePublicModules: Record<FeatureArea, readonly string[]> = {
   records: [
     "cleared-problem",
+    "client-id",
     "hooks/use-how-to-play-presence",
     "hooks/use-play-attempt-record",
     "hooks/use-play-history-import",
@@ -80,11 +85,13 @@ export const featurePublicModules: Record<FeatureArea, readonly string[]> = {
     "play-attempt",
     "play-record",
     "play-record-definition",
+    "play-record-save-failed",
     "play-timeline",
     "read-play-history",
     "read-record-sync-status",
     "save-play-record",
     "sync/record-sync",
+    "sync/sync-contract",
     "ui/PlayRecordsPerformance",
     "ui/format-played-at",
     "ui/play-record-display",
@@ -126,12 +133,14 @@ export const featurePublicModules: Record<FeatureArea, readonly string[]> = {
     "SettingsDialog",
     "game-selection-order-setting",
   ],
+  "error-reports": ["running-error-reporter"],
 };
 
 export const libAreas = ["audio"] as const;
 
 // Worker は DOM を持たないので、src からは画面に依存しないモジュールだけを参照する。
 const workerSourceImports = [
+  "@/features/error-reports/error-report-contract",
   "@/features/records/play-attempt",
   "@/features/records/play-record",
   "@/features/records/sync/sync-contract",

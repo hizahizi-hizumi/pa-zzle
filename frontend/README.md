@@ -45,7 +45,7 @@ Cloudflare 側では GitHub リポジトリを接続し、次のビルド設定�
 
 ## API と記録の DB
 
-`/api/` だけを Worker（`worker/`）が受け、ほかのパスは Worker を起動せずに静的ファイルを返す。記録は D1 に保存する。預かる記録と本人の扱いは `docs/プロダクト/仕様/SPEC-010-記録の預かり.md` に従う。
+`/api/` だけを Worker（`worker/`）が受け、ほかのパスは Worker を起動せずに静的ファイルを返す。記録と不具合は D1 に保存する。預かる記録と本人の扱いは `docs/プロダクト/仕様/SPEC-010-記録の預かり.md` に従う。
 
 ### 接続先
 
@@ -71,6 +71,33 @@ Cloudflare 側では GitHub リポジトリを接続し、次のビルド設定�
 1. 戻す前に、`users` と `identities` の中身を書き出す。
 2. DB を戻し、書き出した中身のうち無くなった行を入れ直す。戻した時点より後に作られた利用者は、入れ直さないと別の利用者 ID になり、その人の端末は持ち主の食い違いとして断られ続ける。
 3. その DB の `SYNC_EPOCH` を1つ上げて配信する。
+
+### 不具合を調べる
+
+画面で起きた不具合は `error_reports`、端末の種類は `clients` に残る。残すものと期間は `docs/プロダクト/仕様/SPEC-011-不具合の報告.md` に従う。開発サーバーで起きた例外は、位置が配信したスクリプトの中ではないので、ほとんど残らない。
+
+次は本番の DB を見る。プレビューの DB を見るときは `--env=production` を `--env=` にする。
+
+```sh
+bunx wrangler d1 execute DB --remote --env=production --command "SELECT datetime(e.occurred_at / 1000, 'unixepoch', '+9 hours') AS occurred, e.viewport_width || 'x' || e.viewport_height AS viewport, e.* FROM error_reports e ORDER BY e.received_at DESC LIMIT 20"
+```
+
+- 端末の種類と画面の大きさは、`error_reports` の列で見る。`clients` は最後に開いたときのものなので、起きたときと違うことがある。
+- 知っている文でなければ、`message` は空になる。`stack` があれば、先頭の位置から投げた行をたどる。
+- プレイ画面で起きたものは、`play_attempts` か `play_records` を同じ `user_id`・`game_id`・`problem_id` で引くと、遊んでいたプレイが分かる。
+
+`stack` の位置を元のコードの行に直すには、`app_revision` のコミットに切り替えて `bun install --frozen-lockfile` をした後、`frontend/` で次を実行する。ビルドしたファイルの名前が `stack` と同じなら、同じ配信物になっている。プレビューで起きたものは、ビルドに `WORKERS_CI_BRANCH=preview` も渡す。
+
+```sh
+WORKERS_CI_COMMIT_SHA=<app_revision> bunx vite build --sourcemap hidden
+node -e '
+const { readFileSync } = require("node:fs");
+const { SourceMap } = require("node:module");
+const [file, line, column] = process.argv[1].split(":");
+const map = new SourceMap(JSON.parse(readFileSync(`dist${file}.map`, "utf8")));
+console.log(map.findOrigin(Number(line), Number(column)));
+' '<stack の1行>'
+```
 
 ## フィーチャーフラグ
 
