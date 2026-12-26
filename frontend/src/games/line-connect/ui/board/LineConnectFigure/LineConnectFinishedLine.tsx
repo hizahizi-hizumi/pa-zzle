@@ -1,45 +1,43 @@
 import type { LineConnectBoard } from "@/games/line-connect/puzzle/board";
 import {
-  LINE_CONNECT_PART_CELL_ATTRIBUTE,
+  LINE_CONNECT_ROUTE_CELLS_ATTRIBUTE,
   lineConnectFigureParts,
 } from "@/games/line-connect/ui/board/figure-parts";
-import { LineConnectRope } from "@/games/line-connect/ui/board/LineConnectFigure/LineConnectRope";
-import { LineConnectRunningStitch } from "@/games/line-connect/ui/board/LineConnectFigure/LineConnectRunningStitch";
-import { getLineConnectLineColor } from "@/games/line-connect/ui/board/line-colors";
+import { LineConnectSolvedLine } from "@/games/line-connect/ui/board/LineConnectFigure/LineConnectSolvedLine";
+import { LineConnectThickLine } from "@/games/line-connect/ui/board/LineConnectFigure/LineConnectThickLine";
+import { LineConnectThinLine } from "@/games/line-connect/ui/board/LineConnectFigure/LineConnectThinLine";
 
 type LineConnectFinishedLineProps = {
   board: LineConnectBoard;
   line: number;
   route: readonly number[];
+  solved: boolean;
 };
 
-/** つながった線。隙間なく縫い、1本に締める。 */
 export function LineConnectFinishedLine({
   board,
   line,
   route,
+  solved,
 }: LineConnectFinishedLineProps) {
   return (
-    <g data-line={line} data-cells={route.join("-")}>
-      {/* 引き締まっていく間だけ、まだ締まっていない所に見せる並縫い。 */}
+    <g
+      data-line={line}
+      {...{ [LINE_CONNECT_ROUTE_CELLS_ATTRIBUTE]: route.join("-") }}
+    >
+      {/* 太くなっていく間だけ、まだ太くなっていない所に見せる細い線。 */}
       <g {...{ [lineConnectFigureParts.tighteningThread]: line }} opacity={0}>
-        <LineConnectRunningStitch
-          board={board}
-          path={route}
-          color={getLineConnectLineColor(line)}
-        />
+        <LineConnectThinLine board={board} path={route} />
       </g>
-      <LineConnectRope
+      <LineConnectThickLine
         board={board}
         line={line}
-        route={route}
-        getPartAttributes={(layer, cell) => ({
-          [layer === "thread"
-            ? lineConnectFigureParts.connectedThread
-            : lineConnectFigureParts.connectedStitches]: line,
-          [LINE_CONNECT_PART_CELL_ATTRIBUTE]: cell,
-        })}
+        path={route}
+        part={lineConnectFigureParts.connectedThread}
       />
+      {solved && (
+        <LineConnectSolvedLine board={board} line={line} route={route} />
+      )}
     </g>
   );
 }

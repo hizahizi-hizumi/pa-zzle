@@ -15,7 +15,7 @@ type LineConnectCellProps = {
   onFocus: (cell: number) => void;
 };
 
-// 布は、テーマによらず明るい。
+// 盤面は、テーマによらず明るい。
 function renderCue(cue: LineConnectCellCue): ReactNode {
   if (cue.kind === "connected") {
     return <TutorialCue kind="acknowledgement" id={cue.id} ground="light" />;

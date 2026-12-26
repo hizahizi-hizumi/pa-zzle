@@ -51,7 +51,7 @@ export type LineConnectNotice =
       cuts: readonly LineConnectCut[];
     } & HeadMove)
   | {
-      /** しつけ糸だけが延びた・縮んだか外れた。 */
+      /** 下書きの線だけが延びた・縮んだか外れた。 */
       change: "basted" | "unbasted";
       /** 握っている端のマス。外れて握るものが無ければ `null`。 */
       head: number | null;

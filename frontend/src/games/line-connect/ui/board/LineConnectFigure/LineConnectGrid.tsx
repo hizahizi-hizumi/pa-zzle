@@ -13,6 +13,9 @@ export function LineConnectGrid({ width, height }: LineConnectGridProps) {
     (_, index) => `M${index + 1} 0V${height}`,
   );
   return (
-    <path d={[...rows, ...columns].join("")} className={playPartStyles.rule} />
+    <path
+      d={[...rows, ...columns, `M0 0H${width}V${height}H0Z`].join("")}
+      className={playPartStyles.rule}
+    />
   );
 }

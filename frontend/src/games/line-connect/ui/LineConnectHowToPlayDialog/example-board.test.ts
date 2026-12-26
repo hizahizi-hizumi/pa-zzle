@@ -125,7 +125,7 @@ describe("findLineConnectExampleHint", () => {
       { lines: [[1, 4]], bastings: 0 },
     ],
     [
-      "しつけ糸を引く操作",
+      "下書きの線を引く操作",
       bastingExamples.draw,
       [
         [1, 4],
@@ -135,14 +135,14 @@ describe("findLineConnectExampleHint", () => {
       { lines: [], bastings: 1 },
     ],
     [
-      "しつけ糸を線にする操作",
+      "下書きの線を線にする操作",
       bastingExamples.join,
       [[4], [5]],
       [4, 5, null],
       { lines: [[0, 3, 4, 1, 2, 5]], bastings: 0 },
     ],
     [
-      "しつけ糸を消す操作",
+      "下書きの線を消す操作",
       bastingExamples.remove,
       [[4], [4]],
       [4, 4, null],
@@ -320,9 +320,9 @@ describe("例の盤面でする、遊び方の文のとおりの操作", () => {
 
   test.each([
     ["線", [[0, 1]]],
-    ["しつけ糸", [[1, 2]]],
+    ["下書きの線", [[1, 2]]],
   ])(
-    "%sを選んでいる間は、離れた空いたマスを押しても選べず、なぞるとしつけ糸を引けること",
+    "%sを選んでいる間は、離れた空いたマスを押しても選べず、なぞると下書きの線を引けること",
     (_, strokes) => {
       const before = draw(strokes);
       const pressed = stroke(before, [7]);
@@ -344,7 +344,7 @@ describe("例の盤面でする、遊び方の文のとおりの操作", () => {
     ["端から沿ってなぞって離す", [3, 4, 1], [[0, 3, 4, 1, 2]], []],
     ["端から入って途中で外れる", [3, 4, 7], [[0, 3, 4, 7]], [[1, 2]]],
   ])(
-    "しつけ糸の%sと、言葉のとおりの姿になること",
+    "下書きの線の%sと、言葉のとおりの姿になること",
     (_, cells, lines, bastings) => {
       const joined = stroke(
         createLineConnectExampleBoard(bastingExamples.join),
@@ -355,7 +355,7 @@ describe("例の盤面でする、遊び方の文のとおりの操作", () => {
     },
   );
 
-  test("しつけ糸の途中を線で横切ると、そこで切れること", () => {
+  test("下書きの線の途中を線で横切ると、そこで切れること", () => {
     const crossed = stroke(draw([[2, 1, 4, 7]]), [0, 1]);
 
     expect(listThreads(crossed)).toEqual({

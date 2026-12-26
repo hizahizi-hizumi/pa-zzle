@@ -10,21 +10,21 @@ import {
 } from "@/games/line-connect/puzzle/state";
 
 /**
- * どの組の線かを決めないまま、線の通る所だけを仮に残すしつけ糸。2マス以上続き、向きは持たない。
- * マスを埋めたことには数えず、しつけ糸どうしも、線とも、同じマスを通らない。
+ * どの組の線かを決めないまま、線の通る所だけを仮に残す下書きの線。2マス以上続き、向きは持たない。
+ * マスを埋めたことには数えず、下書きの線どうしも、線とも、同じマスを通らない。
  */
 export type LineConnectBasting = readonly number[];
 
 export type LineConnectBastings = readonly LineConnectBasting[];
 
-/** しつけ糸の握った所。 */
+/** 下書きの線の握った所。 */
 export type LineConnectBastingGrip = {
   line: null;
   /** 引き始めのマスから、握っている端まで。空いたマスから引き始めたときは、そのマスだけ。 */
   path: readonly number[];
   /** 握ったときの `path`。 */
   gripped: readonly number[];
-  /** 握っていないしつけ糸。途中を握って分けた残りも含む。 */
+  /** 握っていない下書きの線。途中を握って分けた残りも含む。 */
   others: LineConnectBastings;
   /** 途中を握ったときの、握ったマスの隣から反対の端まで。 */
   splitTail?: readonly number[];
@@ -54,7 +54,7 @@ export function findLineConnectBastingAt(
   return bastings.find((basting) => basting.includes(cell)) ?? null;
 }
 
-/** 端が `cell` のしつけ糸を、`cell` から始まる向きで返す。途中のマスなら `null`。 */
+/** 端が `cell` の下書きの線を、`cell` から始まる向きで返す。途中のマスなら `null`。 */
 export function orientLineConnectBastingFrom(
   bastings: LineConnectBastings,
   cell: number,
@@ -70,8 +70,8 @@ export function orientLineConnectBastingFrom(
 }
 
 /**
- * `path` がしつけ糸の端から入り、糸に沿って先端まで来ているときの、先端より先に残る糸。つながっていなければ空。
- * 糸から離れれば空に戻るので、途中を横切ったときと同じに、通ったマスだけで糸が切れる。
+ * `path` が下書きの線の端から入り、線に沿って先端まで来ているときの、先端より先に残る線。つながっていなければ空。
+ * 線から離れれば空に戻るので、途中を横切ったときと同じに、通ったマスだけで線が切れる。
  */
 export function findLineConnectJoinedTail(
   bastings: LineConnectBastings,
@@ -106,7 +106,7 @@ export function findLineConnectJoinedTail(
   return [];
 }
 
-/** 通られたマスで切れたしつけ糸。1マスだけの切れ端は残さない。 */
+/** 通られたマスで切れた下書きの線。1マスだけの切れ端は残さない。 */
 export function cutLineConnectBastings(
   bastings: LineConnectBastings,
   crossedCells: ReadonlySet<number>,
@@ -130,13 +130,13 @@ export function cutLineConnectBastings(
   });
 }
 
-/** 途中を握ったしつけ糸の、どちらの端の側を握るか。糸に沿って動いたら、つながる前の線と同じに、動いた先が続きになる側。離れたら長い側。 */
+/** 途中を握った下書きの線の、どちらの端の側を握るか。線に沿って動いたら、つながる前の線と同じに、動いた先が続きになる側。離れたら長い側。 */
 function gripsStartSide(
   basting: LineConnectBasting,
   index: number,
   toward: number | null,
 ): boolean {
-  // 角を斜めになぞると、糸に沿って2つ先のマスへ移る。
+  // 角を斜めになぞると、線に沿って2つ先のマスへ移る。
   for (const distance of [1, 2]) {
     if (toward !== null && toward === basting[index - distance]) {
       return false;
@@ -148,7 +148,7 @@ function gripsStartSide(
   return index >= basting.length - 1 - index;
 }
 
-/** `cell` のしつけ糸か、空いた `cell` を握る。`toward` は、これから進むマス。 */
+/** `cell` の下書きの線か、空いた `cell` を握る。`toward` は、これから進むマス。 */
 export function gripLineConnectBasting(
   bastings: LineConnectBastings,
   cell: number,
@@ -177,7 +177,7 @@ export function gripLineConnectBasting(
   };
 }
 
-/** 握っている先端より先に、そのまま続いている糸。続きが無ければ空。 */
+/** 握っている先端より先に、そのまま続いている線。続きが無ければ空。 */
 export function findLineConnectBastingGripTail({
   path,
   gripped,
@@ -189,7 +189,7 @@ export function findLineConnectBastingGripTail({
     : findLineConnectJoinedTail(others, path);
 }
 
-/** 握っているしつけ糸を、ほかのしつけ糸を通ったマスで切りながら引いた姿。1マスに縮めば残さない。 */
+/** 握っている下書きの線を、ほかの下書きの線を通ったマスで切りながら引いた姿。1マスに縮めば残さない。 */
 export function drawLineConnectBastingGrip({
   path,
   others,
@@ -198,7 +198,7 @@ export function drawLineConnectBastingGrip({
   return path.length >= 2 ? [...rest, path] : rest;
 }
 
-/** しつけ糸の端をつなげる、色の糸の先端。まだ引いていない側は、丸が先端になる。 */
+/** 下書きの線の端をつなげる、線の先端。まだ引いていない側は、丸が先端になる。 */
 export type LineConnectOpenTip = {
   line: number;
   side: 0 | 1;
@@ -230,7 +230,7 @@ export function findLineConnectOpenTip(
 
 export type LineConnectBastingStep =
   | { kind: "extended" | "retracted"; path: readonly number[] }
-  /** 色の糸の先端に入り、しつけ糸がその色の糸の続きになった。 */
+  /** 線の先端に入り、下書きの線がその線の続きになった。 */
   | { kind: "joined"; tip: LineConnectOpenTip }
   | {
       kind: "rejected";

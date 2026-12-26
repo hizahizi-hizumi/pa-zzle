@@ -377,7 +377,7 @@ describe("traceLineConnectBastingGrip", () => {
   );
 
   test.each(cases)(
-    "途中を握って角を斜めになぞると、しつけ糸に沿って曲がること: %s",
+    "途中を握って角を斜めになぞると、下書きの線に沿って曲がること: %s",
     (_, step, path) => {
       const trace = traceLineConnectBastingGrip(
         openBoard,

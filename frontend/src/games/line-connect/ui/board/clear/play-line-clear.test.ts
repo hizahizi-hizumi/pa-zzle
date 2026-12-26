@@ -8,16 +8,13 @@ const svgNamespace = "http://www.w3.org/2000/svg";
 
 function createFigure(): SVGSVGElement {
   const figure = document.createElementNS(svgNamespace, "svg");
-  for (const [attribute, value, order] of [
-    [lineConnectFigureParts.clearCell, "1", "0"],
-    [lineConnectFigureParts.clearCell, "1", "0.5"],
-    [lineConnectFigureParts.clearHem, "", "0"],
-    [lineConnectFigureParts.clearHem, "", "0.9"],
-    [lineConnectFigureParts.terminal, "0", ""],
+  for (const [attribute, value] of [
+    [lineConnectFigureParts.solvedThread, "0"],
+    [lineConnectFigureParts.solvedThread, "1"],
+    [lineConnectFigureParts.terminal, "0"],
   ] as const) {
     const part = document.createElementNS(svgNamespace, "g");
     part.setAttribute(attribute, value);
-    part.setAttribute("data-order", order);
     figure.append(part);
   }
   return figure;
@@ -44,17 +41,15 @@ describe("playLineConnectClear", () => {
     Reflect.deleteProperty(Element.prototype, "animate");
   });
 
-  test("線の道筋の順に布を仕上げ、縁の目の間を縫い閉じてからボタンを動かすこと", () => {
+  test("線を番号の順に動かし、全部の線が完成した姿になってから丸を動かすこと", () => {
     playLineConnectClear(createFigure(), onFinished);
     const timings = animate.mock.calls.map(([, timing]) => timing);
-    const [firstCell, secondCell, firstHem, lastHem, terminal] = timings;
+    const [firstLine, secondLine, terminal] = timings;
 
-    expect(timings).toHaveLength(5);
-    expect(secondCell.delay).toBeGreaterThan(firstCell.delay);
-    expect(firstHem.delay).toBeGreaterThan(secondCell.delay);
-    expect(lastHem.delay).toBeGreaterThan(firstHem.delay);
+    expect(timings).toHaveLength(3);
+    expect(secondLine.delay).toBeGreaterThan(firstLine.delay);
     expect(terminal.delay).toBeGreaterThanOrEqual(
-      lastHem.delay + lastHem.duration,
+      secondLine.delay + secondLine.duration,
     );
   });
 

@@ -1,11 +1,13 @@
+import type { LineConnectBlockedStep } from "@/games/line-connect/puzzle/drawing";
 import type { LineConnectNotice } from "@/games/line-connect/puzzle/drawing-notice";
 import {
-  LINE_CONNECT_LOOSE_THREAD_WIDTH,
+  LINE_CONNECT_THREAD_UNIT,
   LINE_CONNECT_TIGHT_THREAD_WIDTH,
+  lineConnectTightThreadLayerWidths,
 } from "@/games/line-connect/ui/board/figure-geometry";
 import {
-  LINE_CONNECT_CUT_DISTANCE_ATTRIBUTE,
-  LINE_CONNECT_PART_CELL_ATTRIBUTE,
+  LINE_CONNECT_ROUTE_CELLS_ATTRIBUTE,
+  LINE_CONNECT_THREAD_LAYER_ATTRIBUTE,
   lineConnectFigureParts,
 } from "@/games/line-connect/ui/board/figure-parts";
 import {
@@ -31,43 +33,52 @@ const shakeKeyframes: Keyframe[] = [
   { transform: "translateX(0)" },
 ];
 
-/** 進めなかったマスの印が消えるまで。 */
+/** 進めなかった丸とマスの印が消えるまで。 */
 export const LINE_CONNECT_BLOCKED_MARK_MS = 450;
 const fadingMarkKeyframes: Keyframe[] = [
-  { opacity: 0.85 },
-  { opacity: 0.85, offset: 0.4 },
+  { opacity: 1 },
+  { opacity: 1, offset: 0.6 },
   { opacity: 0 },
 ];
-/** ボタンの外へ広がる輪で、押し返したことを見せる。布の縁を越えないよう、輪の大きさまでで止める。 */
-const spreadingRingKeyframes: Keyframe[] = [
-  { opacity: 0.9, transform: "scale(0.45)" },
-  { opacity: 0.9, transform: "scale(0.94)", offset: 0.55 },
-  { opacity: 0, transform: "scale(1)" },
-];
 
-/** 引き締めと刺し埋めが、つないだ先端からいちばん遠い丸へ届くまで。 */
-const TIGHTEN_SWEEP_MS = 240;
-/** 1マス分の縫い目が締まるまで。 */
-const TIGHTEN_CELL_MS = 140;
-/** 締まった手応えに、いったん太るか縮んで戻るまで。 */
+/** 太い線の先が、線の端まで伸びるまでか、縮むまで。 */
+const THREAD_SWEEP_MS = 260;
+/** 先細りの先が通り過ぎるまで。重ねた線を、この間に1枚ずつずらして動かす。 */
+const THREAD_TAPER_MS = 100;
+const THREAD_CHANGE_MS = THREAD_SWEEP_MS + THREAD_TAPER_MS;
+/** つながった手応えに、いったん太るか縮んで戻るまで。 */
 const TIGHTEN_PULSE_MS = 210;
-/** 糸が締まり始めてから、そのマスの目の境が見え、布が埋まり始めるまで。 */
-const FILL_DELAY_MS = 70;
-const TIGHTEN_MS = TIGHTEN_SWEEP_MS + TIGHTEN_CELL_MS;
-
-/** 離す前から見せていたつながった線を、消さずに締める。 */
-const PULSED_THREAD_WIDTH = LINE_CONNECT_TIGHT_THREAD_WIDTH * 1.3;
-/** 1マス分の糸より長い、破線の1本。ずらして、糸を端から少しずつ見せる。 */
-const THREAD_DASH_LENGTH = 1.3;
-const THREAD_DASH = `${THREAD_DASH_LENGTH}px ${THREAD_DASH_LENGTH}px`;
-
-/** 切れた所から、いちばん遠い所までほどけるまで。 */
-const UNRAVEL_SWEEP_MS = 240;
-const UNRAVEL_CELL_MS = 160;
-/** ほどける前の糸を見せてから、ほどき始めるまで。 */
+/** 線と両端の丸が、つながった動きを終えるまで。 */
+export const LINE_CONNECT_CONNECTED_MS =
+  THREAD_CHANGE_MS + TIGHTEN_PULSE_MS / 2;
+/** 切れる前の線を見せてから、引き始めるまで。 */
 const UNRAVEL_DELAY_MS = 60;
 
-const buttonTightenKeyframes: Keyframe[] = [
+const LEFTOVER_APPEAR_MS = 140;
+
+const PULSED_THREAD_WIDTH = LINE_CONNECT_TIGHT_THREAD_WIDTH * 1.3;
+const threadPulseKeyframes: Keyframe[] = [
+  LINE_CONNECT_TIGHT_THREAD_WIDTH,
+  PULSED_THREAD_WIDTH,
+  LINE_CONNECT_TIGHT_THREAD_WIDTH,
+].map((width) => ({ strokeWidth: `${width * LINE_CONNECT_THREAD_UNIT}px` }));
+
+// 破線は、`pathLength` を 1 にした線で使う。
+const shrinkingThreadKeyframes: Keyframe[] = [
+  { strokeDasharray: "1 1", strokeDashoffset: "0" },
+  { strokeDasharray: "1 1", strokeDashoffset: "1" },
+];
+
+/** `from` は、線の始めを 0、終わりを 1 とした、両端へ伸び始める所。 */
+function createSpreadingThreadKeyframes(from: number): Keyframe[] {
+  return [
+    { strokeDasharray: "0 1", strokeDashoffset: String(-from), opacity: 0 },
+    { opacity: 1, offset: 0.05 },
+    { strokeDasharray: "1 1", strokeDashoffset: "0", opacity: 1 },
+  ];
+}
+
+const terminalTightenKeyframes: Keyframe[] = [
   { transform: "scale(1)" },
   { transform: "scale(0.92)", offset: 0.45 },
   { transform: "scale(1)" },
@@ -96,13 +107,26 @@ function animateAll(
   }
 }
 
+const blockedMarkParts = {
+  "outside-board": null,
+  "own-line": null,
+  "other-terminal": "refusedTerminal",
+  "not-adjacent": "unreachedMark",
+  "stitched-line": "unreachedMark",
+} as const satisfies Record<
+  LineConnectBlockedStep["reason"],
+  FigurePart | null
+>;
+
 function animateBlocked(
   figure: SVGSVGElement,
   { cell, reason }: Extract<LineConnectNotice, { change: "blocked" }>,
 ): void {
-  const blockedButton =
+  const blockedTerminal =
     cell === null ? undefined : listParts(figure, "terminal", cell)[0];
-  const line = blockedButton?.getAttribute(lineConnectFigureParts.terminalLine);
+  const line = blockedTerminal?.getAttribute(
+    lineConnectFigureParts.terminalLine,
+  );
   const shakenParts =
     line == null
       ? listParts(figure, "heldHead")
@@ -110,46 +134,40 @@ function animateBlocked(
   for (const part of shakenParts) {
     playRejectionShake(part, shakeKeyframes, shakeTiming);
   }
-  const markOptions = {
-    duration: LINE_CONNECT_BLOCKED_MARK_MS,
-    easing: "ease-out",
-  };
-  animateAll(
-    listParts(figure, "refusalRing"),
-    prefersReducedMotion() ? fadingMarkKeyframes : spreadingRingKeyframes,
-    markOptions,
-  );
-  if (reason === "not-adjacent" || reason === "stitched-line") {
-    animateAll(
-      listParts(figure, "unreachedMark"),
-      fadingMarkKeyframes,
-      markOptions,
-    );
+  const mark = blockedMarkParts[reason];
+  if (mark !== null) {
+    animateAll(listParts(figure, mark), fadingMarkKeyframes, {
+      duration: LINE_CONNECT_BLOCKED_MARK_MS,
+      easing: "ease-out",
+    });
   }
 }
 
-/**
- * 糸の部品を、`from` のマスから両側へ離れる順に並べ、いちばん遠いものを 1 とした順番を添える。
- * `direction` は、`from` から道筋の先へ離れるなら 1、手前へ離れるなら -1。
- */
-function listPartsAlongThread(
-  parts: readonly Element[],
-  from: number | undefined,
-): { element: Element; order: number; direction: 1 | -1 }[] {
-  const cells = parts.map((part) =>
-    Number(part.getAttribute(LINE_CONNECT_PART_CELL_ATTRIBUTE)),
+/** 重ねた線の細い方からの順番を、いちばん太いものを 1 として返す。 */
+function readLayerRatio(thread: Element): number {
+  return (
+    Number(thread.getAttribute(LINE_CONNECT_THREAD_LAYER_ATTRIBUTE)) /
+    (lineConnectTightThreadLayerWidths.length - 1)
   );
-  const found = from === undefined ? -1 : cells.indexOf(from);
-  const start = found < 0 ? parts.length - 1 : found;
-  const farthest = Math.max(start, parts.length - 1 - start, 1);
-  return parts.map((element, index) => ({
-    element,
-    order: Math.abs(index - start) / farthest,
-    direction: index > start ? 1 : -1,
-  }));
 }
 
-/** 並縫いが、つないだ先端から丸へ向かって引き締まり、追いかけるようにマスが刺し埋まる。 */
+/** `cell` が、線の始めを 0、終わりを 1 として、どこにあるか。分からなければ終わりとみなす。 */
+function getRoutePosition(
+  figure: SVGSVGElement,
+  line: number,
+  cell: number | undefined,
+): number {
+  const cells = listParts(figure, "connectedThread", line)[0]
+    ?.closest(`[${LINE_CONNECT_ROUTE_CELLS_ATTRIBUTE}]`)
+    ?.getAttribute(LINE_CONNECT_ROUTE_CELLS_ATTRIBUTE)
+    ?.split("-")
+    .map(Number);
+  const index =
+    cells === undefined || cell === undefined ? -1 : cells.indexOf(cell);
+  return cells === undefined || index === -1 ? 1 : index / (cells.length - 1);
+}
+
+/** 細い線が、つないだ先端から両端の丸へ向かって太くなる。 */
 function animateTightening(
   figure: SVGSVGElement,
   line: number,
@@ -158,49 +176,18 @@ function animateTightening(
   animateAll(
     listParts(figure, "tighteningThread", line),
     [{ opacity: 1 }, { opacity: 1 }],
-    { duration: TIGHTEN_MS },
+    { duration: THREAD_CHANGE_MS },
   );
-  for (const { element, order, direction } of listPartsAlongThread(
-    listParts(figure, "connectedThread", line),
-    from,
-  )) {
-    // まだ締まっていない隣のマスへ先に出ないよう、締まった側から伸ばす。
-    element.animate?.(
-      [
-        {
-          strokeWidth: `${LINE_CONNECT_LOOSE_THREAD_WIDTH}px`,
-          strokeDasharray: THREAD_DASH,
-          strokeDashoffset: `${THREAD_DASH_LENGTH * direction}px`,
-          opacity: 0,
-        },
-        { opacity: 1, offset: 0.3 },
-        {
-          strokeWidth: `${LINE_CONNECT_TIGHT_THREAD_WIDTH}px`,
-          strokeDasharray: THREAD_DASH,
-          strokeDashoffset: "0px",
-          opacity: 1,
-        },
-      ],
-      {
-        duration: TIGHTEN_CELL_MS,
-        delay: order * TIGHTEN_SWEEP_MS,
-        easing: MOTION_EASING.standard,
-        fill: "backwards",
-      },
-    );
-  }
-  for (const part of ["connectedStitches", "finishedCloth"] as const) {
-    for (const { element, order } of listPartsAlongThread(
-      listParts(figure, part, line),
-      from,
-    )) {
-      element.animate?.([{ opacity: 0 }, { opacity: 1 }], {
-        duration: TIGHTEN_CELL_MS,
-        delay: FILL_DELAY_MS + order * TIGHTEN_SWEEP_MS,
-        easing: MOTION_EASING.enter,
-        fill: "backwards",
-      });
-    }
+  const keyframes = createSpreadingThreadKeyframes(
+    getRoutePosition(figure, line, from),
+  );
+  for (const thread of listParts(figure, "connectedThread", line)) {
+    thread.animate?.(keyframes, {
+      duration: THREAD_SWEEP_MS,
+      delay: readLayerRatio(thread) * THREAD_TAPER_MS,
+      easing: MOTION_EASING.standard,
+      fill: "backwards",
+    });
   }
 }
 
@@ -212,95 +199,54 @@ function animateConnected(
     previewed,
   }: Extract<LineConnectNotice, { change: "connected" }>,
 ): void {
+  // 離す前から見せていたつながった線は、消さずに太さだけで応える。
   if (previewed) {
-    for (const { element, order } of listPartsAlongThread(
-      listParts(figure, "connectedThread", line),
-      from,
-    )) {
-      element.animate?.(
-        [
-          { strokeWidth: `${LINE_CONNECT_TIGHT_THREAD_WIDTH}px` },
-          { strokeWidth: `${PULSED_THREAD_WIDTH}px`, offset: 0.4 },
-          { strokeWidth: `${LINE_CONNECT_TIGHT_THREAD_WIDTH}px` },
-        ],
-        {
-          duration: TIGHTEN_PULSE_MS,
-          delay: order * TIGHTEN_SWEEP_MS,
-          easing: MOTION_EASING.standard,
-        },
-      );
-    }
+    animateAll(
+      listParts(figure, "connectedThread", line).filter(
+        (thread) => readLayerRatio(thread) === 1,
+      ),
+      threadPulseKeyframes,
+      { duration: TIGHTEN_PULSE_MS, easing: MOTION_EASING.standard },
+    );
   } else {
     animateTightening(figure, line, from);
   }
-  animateAll(listParts(figure, "terminalLine", line), buttonTightenKeyframes, {
-    duration: TIGHTEN_PULSE_MS,
-    delay: TIGHTEN_SWEEP_MS,
-    easing: MOTION_EASING.standard,
-  });
+  animateAll(
+    listParts(figure, "terminalLine", line),
+    terminalTightenKeyframes,
+    {
+      duration: TIGHTEN_PULSE_MS,
+      delay: previewed ? 0 : LINE_CONNECT_CONNECTED_MS - TIGHTEN_PULSE_MS,
+      easing: MOTION_EASING.standard,
+    },
+  );
   animateAll(
     listParts(figure, "leftoverCell"),
     [{ opacity: 0 }, { opacity: 1 }],
     {
-      duration: TIGHTEN_CELL_MS,
-      delay: TIGHTEN_MS,
+      duration: LEFTOVER_APPEAR_MS,
+      delay: THREAD_CHANGE_MS,
       easing: MOTION_EASING.enter,
       fill: "backwards",
     },
   );
 }
 
-/** 切れた所から両側へ、締まった糸がほどけて下の並縫いに替わり、連れ立って布の埋まりが引く。 */
+/** 切れた所から両側へ、太い線が引いて、下の細い線に替わる。 */
 function animateUnraveling(figure: SVGSVGElement, line: number): void {
-  function listCutParts(part: FigurePart) {
-    return listParts(figure, part, line).map((element) => ({
-      element,
-      distance: Number(
-        element.getAttribute(LINE_CONNECT_CUT_DISTANCE_ATTRIBUTE),
-      ),
-    }));
-  }
-  const cloths = listCutParts("unravelingCloth");
-  const farthest = Math.max(
-    ...cloths.map(({ distance }) => Math.abs(distance)),
-    2,
-  );
-
-  function animateFromCut(
-    parts: ReturnType<typeof listCutParts>,
-    getKeyframes: (side: number) => Keyframe[],
-  ) {
-    for (const { element, distance } of parts) {
-      element.animate?.(getKeyframes(Math.sign(distance)), {
-        duration: UNRAVEL_CELL_MS,
-        delay:
-          UNRAVEL_DELAY_MS +
-          ((Math.abs(distance) - 1) / (farthest - 1)) * UNRAVEL_SWEEP_MS,
-        easing: MOTION_EASING.standard,
-        fill: "both",
-      });
-    }
-  }
-
   animateAll(
     listParts(figure, "unravelingLine", line),
     [{ opacity: 1 }, { opacity: 1 }],
-    { duration: UNRAVEL_DELAY_MS + UNRAVEL_SWEEP_MS + UNRAVEL_CELL_MS },
+    { duration: UNRAVEL_DELAY_MS + THREAD_CHANGE_MS },
   );
-  animateFromCut(cloths, () => [{ opacity: 1 }, { opacity: 0 }]);
-  animateFromCut(listCutParts("unravelingStitches"), () => [
-    { opacity: 1 },
-    // 糸が抜けた後に、目の境だけを残さない。
-    { opacity: 0, offset: 0.35 },
-    { opacity: 0 },
-  ]);
-  animateFromCut(listCutParts("unravelingThread"), (side) => [
-    { strokeDasharray: THREAD_DASH, strokeDashoffset: "0px" },
-    {
-      strokeDasharray: THREAD_DASH,
-      strokeDashoffset: `${-THREAD_DASH_LENGTH * side}px`,
-    },
-  ]);
+  for (const thread of listParts(figure, "unravelingThread", line)) {
+    thread.animate?.(shrinkingThreadKeyframes, {
+      duration: THREAD_SWEEP_MS,
+      delay: UNRAVEL_DELAY_MS + (1 - readLayerRatio(thread)) * THREAD_TAPER_MS,
+      easing: MOTION_EASING.standard,
+      fill: "both",
+    });
+  }
 }
 
 /** 操作の結果のうち、描き直しただけでは伝わらないものを動きで見せる。 */

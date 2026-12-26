@@ -147,7 +147,7 @@ describe("TouchableExample", () => {
       expect(readCaption()).toBe("通れない・違う数字の丸");
       expect(marksDuringRing).toEqual(["5:allowed"]);
       expect(listCandidateMarks()).toEqual(["5:allowed", "7:disallowed"]);
-      expect(countParts("refusalRing")).toBe(1);
+      expect(countParts("refusedTerminal")).toBe(2);
       expect(listPlayedSounds()).toEqual(["blocked"]);
     });
 
@@ -241,7 +241,7 @@ describe("TouchableExample", () => {
     });
   });
 
-  describe("しつけ糸の例の場合", () => {
+  describe("下書きの線の例の場合", () => {
     beforeEach(() => {
       renderInPanel(<TouchableExample example={bastingExamples.draw} />);
     });

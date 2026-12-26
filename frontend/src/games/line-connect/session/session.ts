@@ -39,7 +39,7 @@ export type LineConnectSession = GameSession<
   connectedRoutes: readonly (readonly number[] | null)[];
   undoCount: number;
   restartCount: number;
-  /** 線が変わった操作の数。押してから離すまでを1回と数え、しつけ糸だけの変化は数えない。 */
+  /** 線が変わった操作の数。押してから離すまでを1回と数え、下書きの線だけの変化は数えない。 */
   inputCount: number;
   history: readonly LineConnectThreads[];
 };

@@ -72,7 +72,7 @@ const keyboardKeys: readonly HowToPlayKey[] = [
   {
     keys: ["↑", "↓", "←", "→"],
     description:
-      "隣のマスに/移ります。/盤面のマスを/選んでいる間は/押した向きへ/線か/しつけ糸を/1マス/引き/来た道を/戻る向きなら/1マス/縮めます。",
+      "隣のマスに/移ります。/盤面のマスを/選んでいる間は/押した向きへ/線か/下書きの線を/1マス/引き/来た道を/戻る向きなら/1マス/縮めます。",
   },
   {
     keys: ["Enter", "Space"],
@@ -231,14 +231,14 @@ export function LineConnectHowToPlayDialog({
             </li>
           </HowToPlaySection>
           <HowToPlaySection
-            title="しつけ糸"
-            lead="どの数字の線が/通るか/迷う所に/しつけ糸で/下書きの線を/引いておけます。/引いただけでは/マスは/埋まらず/点も/変わりません。"
+            title="下書きの線"
+            lead="どの数字の線が/通るか/迷う所に/下書きの線を/引いておけます。/引いただけでは/マスは/埋まらず/点も/変わりません。"
           >
             <li>
               <HowToPlayRule
                 headingLevel={4}
-                text="空いたマスを/続けて/なぞると/しつけ糸を/引けます。"
-                note="空いたマスを/押してから/隣のマスを/1つずつ/押しても/引けます。/線やしつけ糸を/選んでいる間は/離れた空いたマスを/押しても/選べないので/なぞって/引きます。"
+                text="空いたマスを/続けて/なぞると/下書きの線を/引けます。"
+                note="空いたマスを/押してから/隣のマスを/1つずつ/押しても/引けます。/線か/下書きの線を/選んでいる間は/離れた空いたマスを/押しても/選べないので/なぞって/引きます。"
                 arrangement="stacked"
                 examples={
                   <TouchableExample
@@ -252,7 +252,7 @@ export function LineConnectHowToPlayDialog({
             <li>
               <HowToPlayRule
                 headingLevel={4}
-                text="丸か線の先端と/しつけ糸の端を/なぞって/つなぐと/しつけ糸が/同じ数字の線に/なります。"
+                text="丸か線の先端と/下書きの線の端を/なぞって/つなぐと/下書きの線が/同じ数字の線に/なります。"
                 arrangement="stacked"
                 examples={<TouchableExample example={bastingExamples.join} />}
               />
@@ -260,7 +260,7 @@ export function LineConnectHowToPlayDialog({
             <li>
               <HowToPlayRule
                 headingLevel={4}
-                text="しつけ糸を/押して/選んでから/もう一度押すと/消えます。"
+                text="下書きの線を/押して/選んでから/もう一度押すと/消えます。"
                 note="途中を/線で/横切ると/そこで/切れます。/端から/沿って/なぞる間は/切れず/途中で/外れると/切れます。"
                 arrangement="stacked"
                 examples={<TouchableExample example={bastingExamples.remove} />}
