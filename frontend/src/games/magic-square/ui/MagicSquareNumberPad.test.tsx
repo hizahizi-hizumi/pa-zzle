@@ -28,30 +28,20 @@ describe("MagicSquareNumberPad", () => {
         valueStates={valueStates}
         interactionDisabled={false}
         onEnterValue={onEnterValue}
-        trailingActions={[
-          <button key="memo" type="button">
-            メモ
-          </button>,
-          <button key="undo" type="button">
-            待った
-          </button>,
-        ]}
       />,
     );
   });
 
-  test("1 から 16 までを小さい順に並べ、最後の数の後ろに操作を順に置くこと", () => {
+  test("1 から 16 までを小さい順に並べること", () => {
     const pad = screen.getByRole("group", { name: "盤面の下に並んだ数" });
 
     const labels = within(pad)
       .getAllByRole("button")
       .map((button) => button.textContent);
 
-    expect(labels).toEqual([
-      ...Array.from({ length: 16 }, (_, index) => String(index + 1)),
-      "メモ",
-      "待った",
-    ]);
+    expect(labels).toEqual(
+      Array.from({ length: 16 }, (_, index) => String(index + 1)),
+    );
   });
 
   test("使った数を押せなくし、選んだマスの数を押された状態にすること", () => {
@@ -82,8 +72,8 @@ describe("MagicSquareNumberPad", () => {
 describe("MagicSquareNumberPad の列", () => {
   test.each([
     [4, 8],
-    [5, 7],
-    [6, 8],
+    [5, 9],
+    [6, 9],
   ])("一辺 %i の盤面の数を %i 列に並べること", (size, columnCount) => {
     render(
       <MagicSquareNumberPad
@@ -99,36 +89,8 @@ describe("MagicSquareNumberPad の列", () => {
 
     const pad = screen.getByRole("group", { name: "盤面の下に並んだ数" });
 
-    expect(pad.style.getPropertyValue("--pad-columns-below")).toBe(
-      String(columnCount),
+    expect(pad.style.getPropertyValue("--play-key-columns")).toBe(
+      `repeat(${columnCount}, minmax(0, 1fr))`,
     );
   });
-
-  test.each([
-    [4, 3],
-    [5, 4],
-    [6, 4],
-  ])(
-    "盤面の横に置くときは、一辺 %i の盤面の数を %i 列に並べること",
-    (size, columnCount) => {
-      render(
-        <MagicSquareNumberPad
-          size={size}
-          valueStates={Array.from(
-            { length: size * size },
-            (): MagicSquareValueState => "available",
-          )}
-          interactionDisabled={false}
-          onEnterValue={vi.fn()}
-          besideBoardOnWideScreen
-        />,
-      );
-
-      const pad = screen.getByRole("group", { name: "盤面の下に並んだ数" });
-
-      expect(pad.style.getPropertyValue("--pad-columns-beside")).toBe(
-        String(columnCount),
-      );
-    },
-  );
 });

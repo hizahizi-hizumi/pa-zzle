@@ -132,7 +132,7 @@ function getCell(row: number, column: number): HTMLElement {
 function getValueButton(value: number): HTMLElement {
   return within(
     screen.getByRole("group", { name: "盤面の下に並んだ数" }),
-  ).getByText(String(value));
+  ).getByRole("button", { name: String(value) });
 }
 
 function hasMark(element: HTMLElement): boolean {
@@ -307,7 +307,7 @@ describe("MagicSquareTutorial", () => {
         message: true,
         mark: true,
         pointer: false,
-        spotlights: 6,
+        spotlights: 4,
       });
     });
   });
@@ -401,7 +401,7 @@ describe("MagicSquareTutorial", () => {
         spotlights: countSpotlights(),
       };
 
-      expect(shown).toEqual({ message: true, spotlights: 6 });
+      expect(shown).toEqual({ message: true, spotlights: 4 });
     });
   });
 
@@ -449,7 +449,7 @@ describe("MagicSquareTutorial", () => {
         spotlights: countSpotlights(),
       };
 
-      expect(shown).toEqual({ message: true, mark: true, spotlights: 6 });
+      expect(shown).toEqual({ message: true, mark: true, spotlights: 4 });
     });
 
     describe("ヒントを押した場合", () => {
@@ -466,7 +466,7 @@ describe("MagicSquareTutorial", () => {
           spotlights: countSpotlights(),
         };
 
-        expect(shown).toEqual({ message: true, spotlights: 6 });
+        expect(shown).toEqual({ message: true, spotlights: 4 });
       });
     });
   });
@@ -535,11 +535,12 @@ describe("MagicSquareTutorial", () => {
         renderTutorial(freePlayProgress);
       });
 
-      test("数を押すと、本番と同じく押した数の札を揺らすこと", () => {
+      test("数を押すと、本番と同じく押した数を揺らすこと", () => {
         fireEvent.click(getValueButton(1));
 
         const shaken = animate.mock.contexts.map(
-          (element) => element === getValueButton(1),
+          (element) =>
+            (element as Element).closest("button") === getValueButton(1),
         );
 
         expect(shaken).toEqual([true]);
@@ -551,11 +552,11 @@ describe("MagicSquareTutorial", () => {
         renderTutorial(performAll(freePlayProgress, [select(1, 2)]));
       });
 
-      test("数を押すと、本番と同じくそのマスを揺らすこと", () => {
+      test("数を押すと、本番と同じくそのマスの数を揺らすこと", () => {
         fireEvent.click(getValueButton(1));
 
         const shaken = animate.mock.contexts.map(
-          (element) => element === getCell(1, 2),
+          (element) => (element as Element).closest("button") === getCell(1, 2),
         );
 
         expect(shaken).toEqual([true]);

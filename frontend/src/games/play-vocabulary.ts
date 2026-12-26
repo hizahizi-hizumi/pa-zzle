@@ -17,6 +17,9 @@ export const PLAY_OPERATION_LABELS = Object.fromEntries(
   ]),
 ) as Record<PlayOperation, string>;
 
+/** 押すと、数などを入れる代わりに候補を書く切り替えの名前。 */
+export const MEMO_INPUT_LABEL = "メモ";
+
 export const SCORE_ITEM_LABELS = {
   accuracy: "正確さ",
   efficiency: "効率",

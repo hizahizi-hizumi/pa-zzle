@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 
 import { GamePlayFrame } from "@/components/GamePlayFrame";
+import { PlayToolButton } from "@/components/PlayToolButton";
 import { UndoButton } from "@/components/UndoButton";
 import type { MagicSquareDifficulty } from "@/games/magic-square/difficulty";
 import { MAGIC_SQUARE_DISPLAY_NAME } from "@/games/magic-square/display-name";
@@ -18,7 +19,6 @@ import type { MagicSquareInputMode } from "@/games/magic-square/session/session"
 import { getMagicSquareFrameUnits } from "@/games/magic-square/ui/board/board-layout";
 import { MagicSquareBoard } from "@/games/magic-square/ui/board/MagicSquareBoard";
 import { MagicSquareGround } from "@/games/magic-square/ui/MagicSquareGround";
-import { MagicSquareMemoToggle } from "@/games/magic-square/ui/MagicSquareMemoToggle";
 import { MagicSquareNumberPad } from "@/games/magic-square/ui/MagicSquareNumberPad";
 import { magicSquareGroundDesign } from "@/games/magic-square/ui/magic-square-ground-design";
 import { splitMagicSquareRejection } from "@/games/magic-square/ui/magic-square-rejection";
@@ -29,6 +29,8 @@ import type {
   RestartableGamePlayScreenProps,
   UndoableGamePlayScreenProps,
 } from "@/games/play";
+import { MEMO_INPUT_LABEL } from "@/games/play-vocabulary";
+import { cn } from "@/lib/utils";
 
 type MagicSquarePlayProps = GamePlayScreenProps<
   MagicSquareDifficulty,
@@ -116,16 +118,17 @@ export function MagicSquarePlay({
         />
       )}
     >
-      {}
       <div
-        className="flex min-h-0 flex-1 flex-col lg:landscape:flex-row lg:landscape:items-center lg:landscape:justify-center lg:landscape:gap-8 lg:landscape:px-8 lg:landscape:pb-6"
+        className="flex min-h-0 flex-1 flex-col px-6 pb-1 lg:landscape:flex-row lg:landscape:items-center lg:landscape:justify-center lg:landscape:gap-8 lg:landscape:px-8 lg:landscape:pb-6"
         style={
           {
             "--board-aspect-ratio": `${boardUnits.columns} / ${boardUnits.rows}`,
           } as CSSProperties
         }
       >
-        <main className="flex min-h-0 flex-1 px-2 py-2 lg:landscape:aspect-(--board-aspect-ratio) lg:landscape:h-full lg:landscape:min-w-0 lg:landscape:flex-[0_1_auto] lg:landscape:p-0">
+        {/* 高さが足りないときは、盤面より先に、盤面の上の間を縮める。 */}
+        <div className="shrink-9999 basis-3.75 lg:landscape:hidden" />
+        <main className="aspect-(--board-aspect-ratio) min-h-0 w-full lg:landscape:h-full lg:landscape:w-auto lg:landscape:min-w-0">
           <MagicSquareBoard
             givens={givens}
             board={board}
@@ -134,29 +137,37 @@ export function MagicSquarePlay({
             selectedCellIndex={selectedCellIndex}
             interactionDisabled={!playing}
             clearing={progress === "clearing"}
+            fadesMatchedSums={playing}
             rejection={rejection.cell}
             onSelectCell={onSelectCell}
             onClearAnimationComplete={onClearAnimationComplete}
           />
         </main>
-        <footer className="mx-auto w-full max-w-xl shrink-0 px-2 pb-2 lg:landscape:mx-0 lg:landscape:w-auto lg:landscape:p-0">
+        <footer
+          className={cn(
+            "max-w-152 shrink-0 self-center lg:landscape:self-auto",
+            // 数が多い盤面では、数のキーが細くならないよう、盤面の左右の余白まで広げる。
+            board.size > 4 ? "w-[calc(100%+2rem)]" : "w-full",
+            "lg:landscape:w-auto",
+          )}
+        >
           <MagicSquareNumberPad
-            size={board.size}
             besideBoardOnWideScreen
+            size={board.size}
             valueStates={valueStates}
-            memoInput={inputMode === "memo"}
             interactionDisabled={!playing}
             rejection={rejection.value}
             onEnterValue={onEnterValue}
-            trailingActions={[
-              <MagicSquareMemoToggle
-                key="memo"
+            undoButton={<UndoButton disabled={!canUndo} onUndo={onUndo} />}
+            memoToggle={
+              <PlayToolButton
                 active={inputMode === "memo"}
                 disabled={!playing}
-                onToggle={onToggleMemoInput}
-              />,
-              <UndoButton key="undo" disabled={!canUndo} onUndo={onUndo} />,
-            ]}
+                onClick={onToggleMemoInput}
+              >
+                {MEMO_INPUT_LABEL}
+              </PlayToolButton>
+            }
           />
         </footer>
       </div>

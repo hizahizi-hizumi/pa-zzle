@@ -1,15 +1,89 @@
-import {
-  getMagicSquareMagicSum,
-  type MagicSquareLine,
-} from "@/games/magic-square/puzzle/board";
+import type { MagicSquareLine } from "@/games/magic-square/puzzle/board";
 
-// 6×6の3桁の合計と盤の縁の間を狭幅でも空けるため、帯を広げる（魔方陣実装前提調査D-04）。
-export function getMagicSquareSumBandRatio(size: number): number {
-  return getMagicSquareMagicSum(size) >= 100 ? 1 : 0.8;
+type MagicSquareFigureMeasure = {
+  cell: number;
+  heading: number;
+  /** 右と左の帯の幅。右の帯の外側は、合計を置かずに空ける。 */
+  sideBand: number;
+  /** 合計を置く帯の幅。盤の面との間も含む。 */
+  sumBand: number;
+  /** 盤の面と、合計の面や斜めの印との間。 */
+  sumGap: number;
+  cellFont: number;
+  sumFont: number;
+  memoFont: number;
+  /** 盤の角から、斜めの合計の中央までの横の間。 */
+  diagonalSum: number;
+  /** 盤の角から、斜めの印の先までの間。 */
+  diagonalMarkEnd: number;
+};
+
+export type MagicSquareFigureRatios = Record<
+  Exclude<keyof MagicSquareFigureMeasure, "cell">,
+  number
+>;
+
+const FRAME_WIDTH = 345;
+
+function toRatios({
+  cell,
+  ...measures
+}: MagicSquareFigureMeasure): MagicSquareFigureRatios {
+  return Object.fromEntries(
+    Object.entries(measures).map(([part, length]) => [part, length / cell]),
+  ) as MagicSquareFigureRatios;
 }
 
-export const MAGIC_SQUARE_CELL_INSET_RATIO = 0.05;
-export const MAGIC_SQUARE_SLAB_RIM_RATIO = MAGIC_SQUARE_CELL_INSET_RATIO;
+function getSideBand(size: number, cell: number): number {
+  return (FRAME_WIDTH - size * cell) / 2;
+}
+
+// 合計の桁数とマスの数が違うので、盤面の大きさごとに、全体の幅を `FRAME_WIDTH` としたときの長さで決める。
+const smallFigureRatios = toRatios({
+  cell: 64,
+  heading: 30,
+  sideBand: getSideBand(4, 64),
+  sumBand: 44.5,
+  sumGap: 4,
+  cellFont: 33,
+  sumFont: 18,
+  memoFont: 17,
+  diagonalSum: 27,
+  diagonalMarkEnd: 13,
+});
+const figureRatiosBySize: Readonly<Record<number, MagicSquareFigureRatios>> = {
+  4: smallFigureRatios,
+  5: toRatios({
+    cell: 52,
+    heading: 30,
+    sideBand: getSideBand(5, 52),
+    sumBand: 42,
+    sumGap: 4,
+    cellFont: 26,
+    sumFont: 16.5,
+    memoFont: 14.5,
+    diagonalSum: 25,
+    diagonalMarkEnd: 12,
+  }),
+  6: toRatios({
+    cell: 41,
+    heading: 30,
+    sideBand: getSideBand(6, 41),
+    sumBand: 40,
+    sumGap: 4,
+    cellFont: 21,
+    sumFont: 15,
+    memoFont: 12.5,
+    diagonalSum: 23,
+    diagonalMarkEnd: 11,
+  }),
+};
+
+export function getMagicSquareFigureRatios(
+  size: number,
+): MagicSquareFigureRatios {
+  return figureRatiosBySize[size] ?? smallFigureRatios;
+}
 
 export const MAGIC_SQUARE_CELL_SIZE_PROPERTY = "--magic-square-cell";
 
@@ -33,15 +107,17 @@ export function getMagicSquareWholeRegion(
 export function getMagicSquareRegionBands(
   size: number,
   region: MagicSquareBoardRegion,
-): { left: boolean; right: boolean; bottom: boolean } {
+): { heading: boolean; left: boolean; right: boolean; bottom: boolean } {
+  const bottom = region.row + region.rowCount === size;
   return {
-    left: region.column === 0,
+    heading: region.column === 0,
+    // 左の帯に置くのは、下の角の斜めの合計だけになる。
+    left: bottom && region.column === 0,
     right: region.column + region.columnCount === size,
-    bottom: region.row + region.rowCount === size,
+    bottom,
   };
 }
 
-// 帯のある辺は盤の縁の張り出しを帯に収めるため、帯のない上だけ高さに足す。
 export function getMagicSquareFrameUnits(
   size: number,
   region: MagicSquareBoardRegion = getMagicSquareWholeRegion(size),
@@ -50,31 +126,36 @@ export function getMagicSquareFrameUnits(
   rows: number;
 } {
   const bands = getMagicSquareRegionBands(size, region);
-  const bandRatio = getMagicSquareSumBandRatio(size);
+  const { heading, sideBand, sumBand } = getMagicSquareFigureRatios(size);
   return {
     columns:
       region.columnCount +
-      bandRatio * (Number(bands.left) + Number(bands.right)),
+      sideBand * (Number(bands.left) + Number(bands.right)),
     rows:
+      (bands.heading ? heading : 0) +
       region.rowCount +
-      (bands.bottom ? bandRatio : 0) +
-      MAGIC_SQUARE_SLAB_RIM_RATIO,
+      (bands.bottom ? sumBand : 0),
   };
 }
 
 export type MagicSquareGridArea = { row: number; column: number };
 
-export function getMagicSquareSlabArea(
+function getFirstCellArea(
   size: number,
-  region: MagicSquareBoardRegion = getMagicSquareWholeRegion(size),
-): {
-  row: string;
-  column: string;
-} {
-  const { left } = getMagicSquareRegionBands(size, region);
+  region: MagicSquareBoardRegion,
+): MagicSquareGridArea {
+  const { heading, left } = getMagicSquareRegionBands(size, region);
+  return { row: heading ? 2 : 1, column: left ? 2 : 1 };
+}
+
+export function getMagicSquareFaceArea(
+  size: number,
+  region: MagicSquareBoardRegion,
+): { row: string; column: string } {
+  const first = getFirstCellArea(size, region);
   return {
-    row: `1 / span ${region.rowCount}`,
-    column: `${left ? 2 : 1} / span ${region.columnCount}`,
+    row: `${first.row} / span ${region.rowCount}`,
+    column: `${first.column} / span ${region.columnCount}`,
   };
 }
 
@@ -83,17 +164,19 @@ export function getMagicSquareLineSumArea(
   line: MagicSquareLine,
   region: MagicSquareBoardRegion = getMagicSquareWholeRegion(size),
 ): MagicSquareGridArea {
-  const { left } = getMagicSquareRegionBands(size, region);
-  const firstCellColumn = left ? 2 : 1;
-  const rightBandColumn = region.columnCount + firstCellColumn;
-  const bottomBandRow = region.rowCount + 1;
+  const first = getFirstCellArea(size, region);
+  const rightBandColumn = first.column + region.columnCount;
+  const bottomBandRow = first.row + region.rowCount;
   switch (line.kind) {
     case "row":
-      return { row: line.index - region.row + 1, column: rightBandColumn };
+      return {
+        row: line.index - region.row + first.row,
+        column: rightBandColumn,
+      };
     case "column":
       return {
         row: bottomBandRow,
-        column: line.index - region.column + firstCellColumn,
+        column: line.index - region.column + first.column,
       };
     case "diagonal":
       return line.from === "top-left"
@@ -142,8 +225,3 @@ export function isMagicSquareCellInRegion(
     column < region.column + region.columnCount
   );
 }
-
-export const MAGIC_SQUARE_MAGIC_SUM_AREA: MagicSquareGridArea = {
-  row: 1,
-  column: 1,
-};

@@ -346,7 +346,8 @@ export function MagicSquareTutorial({
       ? goalBoardState
       : boardState;
     return (
-      <div className="flex h-[100cqh] w-[100cqw] max-w-xl flex-col gap-3 pb-3">
+      // 進み具合の線と、盤面の上の「合計」がくっついて見えないよう、上に間を空ける。
+      <div className="flex h-[100cqh] w-[100cqw] max-w-xl flex-col pt-2 pb-3">
         <div className="min-h-0 flex-1">
           <TutorialCrossFadeIntroScene
             scene={scene}
@@ -371,6 +372,7 @@ export function MagicSquareTutorial({
                     showsGoal || scene !== null ? null : acknowledgementCue
                   }
                   rejection={showsGoal ? null : rejection.cell}
+                  fadesMatchedSums={!showsGoal && playing}
                   spotlightLines={
                     showsGoal || scene !== null ? [] : spotlightLines
                   }

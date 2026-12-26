@@ -9,7 +9,11 @@ import {
 
 import type { ReactNode } from "react";
 
-import { parseMagicSquareBoard } from "@/games/magic-square/puzzle/board";
+import {
+  type MagicSquareBoard as MagicSquareBoardCells,
+  type MagicSquareLine,
+  parseMagicSquareBoard,
+} from "@/games/magic-square/puzzle/board";
 import { listMagicSquareLineEvaluations } from "@/games/magic-square/puzzle/rules";
 import type { MagicSquareBoardRegion } from "@/games/magic-square/ui/board/board-layout";
 import { MagicSquareBoard } from "@/games/magic-square/ui/board/MagicSquareBoard";
@@ -41,14 +45,19 @@ describe("MagicSquareBoard", () => {
     interactionDisabled?: boolean;
     memos?: readonly (readonly number[])[];
     region?: MagicSquareBoardRegion;
+    cells?: MagicSquareBoardCells;
+    spotlightLines?: readonly MagicSquareLine[];
+    fadesMatchedSums?: boolean;
     renderCellOverlay?: (cellIndex: number) => ReactNode;
   }) {
     render(
       <MagicSquareBoard
         givens={givens}
-        board={board}
+        board={props.cells ?? board}
         memos={props.memos}
-        lineEvaluations={listMagicSquareLineEvaluations(board)}
+        lineEvaluations={listMagicSquareLineEvaluations(props.cells ?? board)}
+        spotlightLines={props.spotlightLines}
+        fadesMatchedSums={props.fadesMatchedSums}
         selectedCellIndex={0}
         interactionDisabled={props.interactionDisabled ?? false}
         clearing={props.clearing ?? false}
@@ -212,6 +221,45 @@ describe("MagicSquareBoard", () => {
       expect(overlay.closest("button")?.getAttribute("aria-label")).toBe(
         "2行2列 2",
       );
+    });
+  });
+
+  describe("合計のそろった列がある場合", () => {
+    const matchedBoard = parseMagicSquareBoard([
+      "14 4 5 11",
+      ". 2 . .",
+      ". . 12 1",
+      "3 . 10 6",
+    ]);
+
+    function isFirstRowSumFaded(): boolean {
+      const sum = screen
+        .getByText("1行目の合計 34 そろった")
+        .parentElement?.querySelector<HTMLElement>("[data-line-kind]");
+      return sum?.style.color !== "";
+    }
+
+    test.each([
+      ["解いている間は、薄くすること", {}, true],
+      [
+        "薄くしない場面では、濃いまま出すこと",
+        { fadesMatchedSums: false },
+        false,
+      ],
+      [
+        "その列だけを明るく残して見せる間は、濃いまま出すこと",
+        { spotlightLines: [{ kind: "row", index: 0 }] },
+        false,
+      ],
+      [
+        "ほかの列だけを明るく残して見せる間は、薄くすること",
+        { spotlightLines: [{ kind: "column", index: 0 }] },
+        true,
+      ],
+    ] as const)("そろった合計を、%s", (_, props, faded) => {
+      renderBoard({ ...props, cells: matchedBoard });
+
+      expect(isFirstRowSumFaded()).toBe(faded);
     });
   });
 

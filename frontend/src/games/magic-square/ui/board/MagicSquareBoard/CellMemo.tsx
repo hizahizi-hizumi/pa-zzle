@@ -1,23 +1,25 @@
+import { playPartStyles } from "@/components/play-part-styles";
 import { MAGIC_SQUARE_MEMO_CAPACITY } from "@/games/magic-square/puzzle/rules";
 import type { MagicSquareMemo } from "@/games/magic-square/puzzle/state";
 import { scaleByMagicSquareCell } from "@/games/magic-square/ui/board/board-layout";
-import { magicSquareTone } from "@/games/magic-square/ui/magic-square-tone";
-
-const MEMO_FONT_RATIO = 0.26;
+import { cn } from "@/lib/utils";
 
 type CellMemoProps = {
   memo: MagicSquareMemo;
+  fontRatio: number;
 };
 
-export function CellMemo({ memo }: CellMemoProps) {
+export function CellMemo({ memo, fontRatio }: CellMemoProps) {
   return (
     <span
       aria-hidden="true"
-      className="relative grid size-full grid-cols-2 grid-rows-2 place-items-center font-medium tabular-nums leading-none"
+      className={cn(
+        "relative grid size-full grid-cols-2 grid-rows-2 place-items-center leading-none",
+        playPartStyles.memo,
+      )}
       style={{
-        color: magicSquareTone.memoInk,
-        fontSize: scaleByMagicSquareCell(MEMO_FONT_RATIO),
-        padding: scaleByMagicSquareCell(0.03),
+        fontSize: scaleByMagicSquareCell(fontRatio),
+        padding: `${scaleByMagicSquareCell(0.06)} ${scaleByMagicSquareCell(0.03)}`,
       }}
     >
       {Array.from({ length: MAGIC_SQUARE_MEMO_CAPACITY }, (_, slot) => (

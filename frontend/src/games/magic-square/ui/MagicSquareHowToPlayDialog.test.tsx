@@ -84,7 +84,7 @@ describe("MagicSquareHowToPlayDialog", () => {
         );
 
       expect(rows).toEqual([
-        ["盤面", "置く数", "左上の合計"],
+        ["盤面", "置く数", "盤面の上の合計"],
         ...otherSizes.map((size) => [
           `${size}×${size}`,
           `1〜${getMagicSquareMaxValue(size)}`,

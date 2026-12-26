@@ -1,14 +1,9 @@
-import {
-  type CSSProperties,
-  type ReactNode,
-  useLayoutEffect,
-  useRef,
-} from "react";
+import { type ReactNode, useLayoutEffect, useRef } from "react";
 
+import { PlayKey } from "@/components/PlayKey";
+import { PlayKeyPad } from "@/components/PlayKeyPad";
 import { TutorialCue } from "@/components/TutorialCue";
-import { useTouchTap } from "@/components/touch-tap";
 import type { MagicSquareValueState } from "@/games/magic-square/puzzle/rules";
-import { magicSquareTone } from "@/games/magic-square/ui/magic-square-tone";
 import { playRejectionShake } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
@@ -27,13 +22,14 @@ type MagicSquareNumberPadProps = {
 
   valueStates: readonly MagicSquareValueState[];
 
-  memoInput?: boolean;
   interactionDisabled: boolean;
   onEnterValue: (value: number) => void;
 
-  trailingActions?: readonly ReactNode[];
-
+  undoButton?: ReactNode;
+  /** 広い画面では盤面と横に並ぶので、キーを大きくして、盤面と同じ数の列に並べる。 */
   besideBoardOnWideScreen?: boolean;
+  memoToggle?: ReactNode;
+
   rejection?: MagicSquareValueRejection | null;
 
   cue?: MagicSquareValueCue | null;
@@ -43,93 +39,93 @@ type MagicSquareNumberPadProps = {
 
 const valueShakeKeyframes: Keyframe[] = [
   { transform: "translateX(0)" },
-  { transform: "translateX(-8%)" },
-  { transform: "translateX(8%)" },
-  { transform: "translateX(-4%)" },
+  { transform: "translateX(-0.25em)" },
+  { transform: "translateX(0.25em)" },
+  { transform: "translateX(-0.12em)" },
   { transform: "translateX(0)" },
 ];
 
-const columnCountBySize: Readonly<Record<number, number>> = {
-  4: 8,
-  5: 7,
-  6: 8,
+type MagicSquarePadLayout = {
+  columnCount: number;
+  frameClassName: string;
+  memoToggleClassName: string;
+  keyClassName: string;
+  /** 広い画面で、盤面と横に並べるときの形。縦が余るので、盤面と同じ数の列と行に並べる。 */
+  beside: { frameClassName: string; memoToggleClassName: string };
 };
 
-const besideColumnCountBySize: Readonly<Record<number, number>> = {
-  4: 3,
-  5: 4,
-  6: 4,
+const wideScreenKeyClassName =
+  "lg:landscape:h-14 lg:landscape:text-[1.375rem] [@media(min-width:640px)_and_(min-height:900px)]:h-14 [@media(min-width:640px)_and_(min-height:900px)]:text-[1.375rem]";
+
+const smallPadLayout: MagicSquarePadLayout = {
+  columnCount: 8,
+  frameClassName: "gap-3.75 pt-3",
+  memoToggleClassName: "w-1/4",
+  keyClassName: "h-11.5 text-[1.1875rem]",
+  beside: {
+    frameClassName: "lg:landscape:w-64 lg:landscape:[&>fieldset]:grid-cols-4",
+    memoToggleClassName: "lg:landscape:w-1/2",
+  },
 };
 
-// 横に並べる数の札の幅には丸い48pxの操作ボタンも収める。
-const BESIDE_VALUE_WIDTH = "3.5rem";
+// 盤面の下に並べる間は、行を少なくして、押しやすい高さのまま盤面に高さを残す。
+const padLayoutBySize: Readonly<Record<number, MagicSquarePadLayout>> = {
+  4: smallPadLayout,
+  5: {
+    columnCount: 9,
+    frameClassName: "gap-2.25 pt-2",
+    memoToggleClassName: "w-2/9",
+    keyClassName: "h-12 text-[1.0625rem] [@media(max-height:600px)]:h-11",
+    beside: {
+      frameClassName: "lg:landscape:w-80 lg:landscape:[&>fieldset]:grid-cols-5",
+      memoToggleClassName: "lg:landscape:w-2/5",
+    },
+  },
+  6: {
+    columnCount: 9,
+    frameClassName: "gap-2.25 pt-2",
+    memoToggleClassName: "w-2/9",
+    keyClassName: "h-11 text-[1.0625rem] [@media(max-height:600px)]:h-9",
+    beside: {
+      frameClassName: "lg:landscape:w-84 lg:landscape:[&>fieldset]:grid-cols-6",
+      memoToggleClassName: "lg:landscape:w-1/3",
+    },
+  },
+};
 
-function getTrailingSlotCount(valueCount: number, columnCount: number): number {
-  const remainder = valueCount % columnCount;
-  return remainder === 0 ? columnCount : columnCount - remainder;
-}
-
-/** 縦に並ぶ札を低くし、盤面に高さを回す。 */
-const SHORT_SCREEN_COMPACT_ROW_COUNT = 5;
-const shortScreenCompactValueClassName = "[@media(max-height:600px)]:h-9";
-
-function getValueFaceStyle(state: MagicSquareValueState): CSSProperties {
-  switch (state) {
-    case "available":
-      return {
-        backgroundColor: magicSquareTone.tablet,
-        boxShadow:
-          "inset 0 -3px 0 rgba(43,39,34,0.14), 0 1px 2px rgba(43,39,34,0.38)",
-      };
-    case "selected":
-      return {
-        backgroundColor: magicSquareTone.tablet,
-        boxShadow: `inset 0 0 0 3px ${magicSquareTone.selection}, 0 1px 2px rgba(43,39,34,0.38)`,
-      };
-    case "used":
-      return {
-        backgroundColor: magicSquareTone.recess,
-        boxShadow:
-          "inset 0 2px 3px rgba(43,39,34,0.3), inset 0 -1px 0 rgba(255,255,255,0.3)",
-        color: magicSquareTone.usedInk,
-      };
-  }
-}
+const keyStateByValueState = {
+  available: undefined,
+  selected: "picked",
+  used: "spent",
+} as const satisfies Record<
+  MagicSquareValueState,
+  "picked" | "spent" | undefined
+>;
 
 export function MagicSquareNumberPad({
   size,
   valueStates,
-  memoInput = false,
   interactionDisabled,
   onEnterValue,
-  trailingActions = [],
+  undoButton = null,
   besideBoardOnWideScreen = false,
+  memoToggle = null,
   rejection = null,
   cue = null,
   renderValueOverlay,
 }: MagicSquareNumberPadProps) {
-  const { getTapHandlers } = useTouchTap();
-  const valueElementRefs = useRef(new Map<number, HTMLButtonElement>());
+  const keyFigureRefs = useRef(new Map<number, HTMLSpanElement>());
   // 復元された過去の操作の知らせでは揺らさない。
   const shownRejectionIdRef = useRef(rejection?.id ?? null);
-  const columnCount = columnCountBySize[size] ?? size;
-  const trailingSlotCount = getTrailingSlotCount(
-    valueStates.length,
+  const {
     columnCount,
-  );
-  const besideColumnCount = besideBoardOnWideScreen
-    ? (besideColumnCountBySize[size] ?? columnCount)
-    : columnCount;
-  const besideTrailingSlotCount = getTrailingSlotCount(
-    valueStates.length,
-    besideColumnCount,
-  );
-  const rowCount =
-    Math.ceil(valueStates.length / columnCount) +
-    (trailingActions.length > 0 && valueStates.length % columnCount === 0
-      ? 1
-      : 0);
-  const compactOnShortScreen = rowCount >= SHORT_SCREEN_COMPACT_ROW_COUNT;
+    frameClassName,
+    memoToggleClassName,
+    keyClassName,
+    beside,
+  } = padLayoutBySize[size] ?? smallPadLayout;
+  const blankColumnCount =
+    (columnCount - (valueStates.length % columnCount)) % columnCount;
 
   useLayoutEffect(() => {
     if (!rejection || shownRejectionIdRef.current === rejection.id) {
@@ -137,7 +133,7 @@ export function MagicSquareNumberPad({
     }
     shownRejectionIdRef.current = rejection.id;
     playRejectionShake(
-      valueElementRefs.current.get(rejection.value),
+      keyFigureRefs.current.get(rejection.value),
       valueShakeKeyframes,
       { durationMs: 220, easing: "ease-out" },
     );
@@ -145,92 +141,88 @@ export function MagicSquareNumberPad({
 
   return (
     <div
-      role="group"
-      aria-label="盤面の下に並んだ数"
       className={cn(
-        "grid touch-manipulation select-none items-center gap-1 font-sans [-webkit-touch-callout:none]",
-        "[--pad-columns:var(--pad-columns-below)] [--pad-trailing:var(--pad-trailing-below)] [grid-template-columns:repeat(var(--pad-columns),minmax(0,1fr))]",
-        besideBoardOnWideScreen &&
-          "lg:landscape:w-(--pad-width-beside) lg:landscape:[--pad-columns:var(--pad-columns-beside)] lg:landscape:[--pad-trailing:var(--pad-trailing-beside)]",
+        "flex touch-manipulation select-none flex-col [-webkit-touch-callout:none]",
+        frameClassName,
+        besideBoardOnWideScreen && beside.frameClassName,
       )}
-      style={
-        {
-          "--pad-columns-below": columnCount,
-          "--pad-trailing-below": trailingSlotCount,
-          "--pad-columns-beside": besideColumnCount,
-          "--pad-trailing-beside": besideTrailingSlotCount,
-          "--pad-width-beside": `calc(${besideColumnCount} * ${BESIDE_VALUE_WIDTH} + ${besideColumnCount - 1} * 0.25rem)`,
-        } as CSSProperties
-      }
     >
-      {valueStates.map((state, index) => {
-        const value = index + 1;
-        return (
-          <button
-            key={value}
-            ref={(element) => {
-              if (!element) {
-                return;
-              }
-              valueElementRefs.current.set(value, element);
-              return () => {
-                valueElementRefs.current.delete(value);
-              };
-            }}
-            type="button"
-            aria-pressed={state === "selected"}
-            disabled={state === "used"}
-            className={cn(
-              "relative flex h-11 items-center justify-center rounded-md tabular-nums leading-none outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
-              memoInput ? "text-base font-medium" : "text-lg font-semibold",
-              compactOnShortScreen && shortScreenCompactValueClassName,
-              besideBoardOnWideScreen && "lg:landscape:h-12",
-            )}
-            style={{
-              color: memoInput
-                ? magicSquareTone.memoInk
-                : magicSquareTone.placedInk,
-              ...getValueFaceStyle(state),
-            }}
-            {...getTapHandlers(() => {
-              if (!interactionDisabled) {
-                onEnterValue(value);
-              }
-            })}
-          >
-            {value}
-            {cue?.value === value && (
-              <TutorialCue
-                kind="pointer"
-                // 札が複数行に詰まるため、指を札の外へ出さない。
-                placement="center"
-                recallId={cue.recallId}
-              />
-            )}
-            {renderValueOverlay?.(value)}
-          </button>
-        );
-      })}
-      {trailingActions.length > 0 && (
-        // 狭い画面でも丸い操作ボタンを潰さないため、空き枠をまとめる。
-
-        <div
-          className="flex items-center justify-end gap-1"
-          style={{ gridColumn: "span var(--pad-trailing)" }}
-        >
-          {trailingActions.map((action, slot) => (
-            <div
-              // biome-ignore lint/suspicious/noArrayIndexKey: 最後の数の後ろの枠の順そのものが識別になる
-              key={slot}
-              className="flex min-w-12 items-center justify-center"
-              style={{
-                flexBasis:
-                  "calc((100% - (var(--pad-trailing) - 1) * 0.25rem) / var(--pad-trailing))",
+      <PlayKeyPad legend="盤面の下に並んだ数" columns={columnCount}>
+        {valueStates.map((state, index) => {
+          const value = index + 1;
+          return (
+            <PlayKey
+              key={value}
+              state={keyStateByValueState[state]}
+              disabled={state === "used"}
+              className={cn(
+                keyClassName,
+                besideBoardOnWideScreen && wideScreenKeyClassName,
+              )}
+              onClick={() => {
+                if (!interactionDisabled) {
+                  onEnterValue(value);
+                }
               }}
+              overlay={
+                <>
+                  {cue?.value === value && (
+                    <TutorialCue
+                      kind="pointer"
+                      // 数が複数行に詰まるため、指をキーの外へ出さない。
+                      placement="center"
+                      recallId={cue.recallId}
+                    />
+                  )}
+                  {renderValueOverlay?.(value)}
+                </>
+              }
             >
-              {action}
+              <span
+                // キーは1枚の板につながっているので、キーごと揺らさず、数だけを揺らす。
+                ref={(element) => {
+                  if (!element) {
+                    return;
+                  }
+                  keyFigureRefs.current.set(value, element);
+                  return () => {
+                    keyFigureRefs.current.delete(value);
+                  };
+                }}
+                className="inline-block"
+              >
+                {value}
+              </span>
+            </PlayKey>
+          );
+        })}
+        {blankColumnCount > 0 && (
+          // 最後の数の後ろを背景の色で空け、数の無いキーに見えないようにする。
+          <span
+            aria-hidden="true"
+            className={cn(
+              "border-t-(length:--border-width-play-rule) border-l-(length:--border-width-play-rule) border-play-line bg-play-ground",
+              besideBoardOnWideScreen && "lg:landscape:hidden",
+            )}
+            style={{ gridColumn: `span ${blankColumnCount}` }}
+          />
+        )}
+      </PlayKeyPad>
+      {(undoButton || memoToggle) && (
+        // 「メモ」の押せる範囲は見える面より上へ広いので、一番下の数のすぐ下まで届かないように切る。
+        <div className="flex h-12 items-center [clip-path:inset(-4px_-100vmax_-100vmax)]">
+          {undoButton}
+          {memoToggle && (
+            <div
+              className={cn(
+                "ml-auto",
+                memoToggleClassName,
+                besideBoardOnWideScreen && beside.memoToggleClassName,
+              )}
+            >
+              {memoToggle}
             </div>
-          ))}
+          )}
         </div>
       )}
     </div>

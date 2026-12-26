@@ -5,7 +5,7 @@ import {
   useLayoutEffect,
   useRef,
 } from "react";
-
+import { playPartStyles } from "@/components/play-part-styles";
 import { TutorialCue } from "@/components/TutorialCue";
 import {
   TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE,
@@ -24,25 +24,22 @@ import {
 } from "@/games/magic-square/puzzle/board";
 import {
   isMagicSquareGivenCell,
-  isMagicSquareLineViolation,
   type MagicSquareLineEvaluation,
   type MagicSquareLineStatus,
 } from "@/games/magic-square/puzzle/rules";
 import type { MagicSquareMemo } from "@/games/magic-square/puzzle/state";
 import {
+  getMagicSquareFaceArea,
+  getMagicSquareFigureRatios,
   getMagicSquareFrameUnits,
   getMagicSquareLineSumArea,
   getMagicSquareRegionBands,
-  getMagicSquareSlabArea,
-  getMagicSquareSumBandRatio,
   getMagicSquareWholeRegion,
   isMagicSquareCellInRegion,
   isMagicSquareLineSumInRegion,
-  MAGIC_SQUARE_CELL_INSET_RATIO,
   MAGIC_SQUARE_CELL_SIZE_PROPERTY,
-  MAGIC_SQUARE_MAGIC_SUM_AREA,
-  MAGIC_SQUARE_SLAB_RIM_RATIO,
   type MagicSquareBoardRegion,
+  type MagicSquareFigureRatios,
   scaleByMagicSquareCell,
 } from "@/games/magic-square/ui/board/board-layout";
 import {
@@ -52,6 +49,8 @@ import {
 } from "@/games/magic-square/ui/board/clear-animation";
 import { CellMemo } from "@/games/magic-square/ui/board/MagicSquareBoard/CellMemo";
 import { DiagonalMark } from "@/games/magic-square/ui/board/MagicSquareBoard/DiagonalMark";
+import { MagicSumHeading } from "@/games/magic-square/ui/board/MagicSquareBoard/MagicSumHeading";
+import { RuleLines } from "@/games/magic-square/ui/board/MagicSquareBoard/RuleLines";
 import { magicSquareTone } from "@/games/magic-square/ui/magic-square-tone";
 import { playAnimations, playRejectionShake } from "@/lib/motion";
 import { cn } from "@/lib/utils";
@@ -93,22 +92,15 @@ type MagicSquareBoardProps = {
 
   spotlightLines?: readonly MagicSquareLine[];
 
+  /** 合った列の合計を薄くするか。そろった合計を読ませる場面では薄くしない。 */
+  fadesMatchedSums?: boolean;
+
   region?: MagicSquareBoardRegion;
 
   renderCellOverlay?: (cellIndex: number) => ReactNode;
 };
 
-const SLAB_RADIUS_RATIO = 0.16;
-const CELL_RADIUS_RATIO = 0.12;
-
-const SELECTION_OUTLINE_WIDTH_PX = 3;
-const CELL_FONT_RATIO = 0.42;
-const SUM_FONT_RATIO = 0.34;
-const MAGIC_SUM_LABEL_FONT_RATIO = 0.22;
-const MAGIC_SUM_LABEL_MIN_FONT_PX = 10;
-
-const SELECTED_SUM_INSET_RATIO = 0.1;
-const DIAGONAL_SUM_OFFSET_RATIO = 0.07;
+const SUM_MIN_FONT_PX = 14;
 
 const cellShakeKeyframes: Keyframe[] = [
   { transform: "translateX(0)" },
@@ -118,11 +110,16 @@ const cellShakeKeyframes: Keyframe[] = [
   { transform: "translateX(0)" },
 ];
 
-const lineSumColors = {
-  incomplete: magicSquareTone.sumInk,
-  matched: magicSquareTone.matched,
-  unmatched: magicSquareTone.violated,
-  overreached: magicSquareTone.violated,
+const violatedSumTagClassName = cn(
+  playPartStyles.wrongFace,
+  "h-[1.5em] min-w-[1.9em] rounded-full px-[0.2em]",
+);
+
+const lineSumClassNames = {
+  incomplete: playPartStyles.given,
+  matched: playPartStyles.given,
+  unmatched: playPartStyles.wrong,
+  overreached: playPartStyles.wrong,
 } as const satisfies Record<MagicSquareLineStatus, string>;
 
 export const magicSquareLineStatusPhrases = {
@@ -131,8 +128,6 @@ export const magicSquareLineStatusPhrases = {
   unmatched: "埋まって合計が合わない",
   overreached: "空きがあるのに合計に届いた",
 } as const satisfies Record<MagicSquareLineStatus, string | null>;
-
-const selectedLineImage = `linear-gradient(${magicSquareTone.selectedLine}, ${magicSquareTone.selectedLine})`;
 
 function describeLine(line: MagicSquareLine): string {
   switch (line.kind) {
@@ -161,79 +156,75 @@ function getLineKey(line: MagicSquareLine): string {
     : `${line.kind}-${line.index}`;
 }
 
-function getCellFaceStyle(
-  kind: "empty" | "placed" | "given",
+function getCellFaceClassName(
+  selected: boolean,
   onSelectedLine: boolean,
-): CSSProperties {
-  const lineImage = onSelectedLine ? selectedLineImage : undefined;
-  switch (kind) {
-    case "empty":
-      return {
-        backgroundColor: magicSquareTone.recess,
-        backgroundImage: lineImage,
-        boxShadow: `inset 0 ${scaleByMagicSquareCell(0.05)} ${scaleByMagicSquareCell(0.08)} rgba(43,39,34,0.32), inset 0 -1px 0 rgba(255,255,255,0.3)`,
-      };
-    case "placed":
-      return {
-        backgroundColor: magicSquareTone.tablet,
-        backgroundImage: lineImage,
-        boxShadow: `inset 0 -${scaleByMagicSquareCell(0.05)} 0 rgba(43,39,34,0.14), 0 ${scaleByMagicSquareCell(0.03)} ${scaleByMagicSquareCell(0.05)} rgba(43,39,34,0.38)`,
-      };
-    case "given":
-      return {};
+): string | null {
+  if (selected) {
+    return playPartStyles.selectedFace;
   }
+  return onSelectedLine ? playPartStyles.relatedFace : null;
 }
 
-type MagicSquareSlabSides = { top: boolean; right: boolean; left: boolean };
+/** 盤の角に当たるマスだけを、盤の角の形に丸める。 */
+function getCellRadius(
+  row: number,
+  column: number,
+  region: MagicSquareBoardRegion,
+): string {
+  const top = row === region.row;
+  const bottom = row === region.row + region.rowCount - 1;
+  const left = column === region.column;
+  const right = column === region.column + region.columnCount - 1;
+  return [top && left, top && right, bottom && right, bottom && left]
+    .map((corner) => (corner ? "var(--radius-lg)" : "0"))
+    .join(" ");
+}
 
-const magicSumSlabSides: MagicSquareSlabSides = {
-  top: false,
-  right: true,
-  left: false,
-};
-
-function getLineSumSlabSides(line: MagicSquareLine): MagicSquareSlabSides {
+/** 合計の面を、盤の面から離し、帯の外側にも広げない。 */
+function getSumAreaPadding(
+  line: MagicSquareLine,
+  { sumGap, sideBand, sumBand }: MagicSquareFigureRatios,
+): CSSProperties {
+  const gap = scaleByMagicSquareCell(sumGap);
+  const outside = scaleByMagicSquareCell(sideBand - sumBand);
   switch (line.kind) {
     case "row":
-      return { top: false, right: false, left: true };
+      return { paddingLeft: gap, paddingRight: outside };
     case "column":
-      return { top: true, right: false, left: false };
+      return { paddingTop: gap };
     case "diagonal":
       return line.from === "top-left"
-        ? { top: true, right: false, left: true }
-        : { top: true, right: true, left: false };
+        ? { paddingTop: gap, paddingLeft: gap, paddingRight: outside }
+        : { paddingTop: gap, paddingRight: gap, paddingLeft: outside };
   }
 }
 
-/**
- * 合計を置く枠の内側の余白。盤の縁は帯へ張り出すので、盤の面に接する辺にはその分の余白を取り、
- * 合計の字を帯のうち盤の縁から外の所の中央に置く。
- */
-function getSumAreaPadding({ top, right, left }: MagicSquareSlabSides): string {
-  const rim = scaleByMagicSquareCell(MAGIC_SQUARE_SLAB_RIM_RATIO);
-  return [top ? rim : "0", right ? rim : "0", "0", left ? rim : "0"].join(" ");
-}
-
-// 盤の面に接する辺では、地を盤の縁に付けないよう張り出し分も退く。
-function getSelectedSumInset({
-  top,
-  right,
-  left,
-}: MagicSquareSlabSides): string {
-  function inset(onSlab: boolean): string {
-    return scaleByMagicSquareCell(
-      SELECTED_SUM_INSET_RATIO + (onSlab ? MAGIC_SQUARE_SLAB_RIM_RATIO : 0),
-    );
+function getLineSumFaceClassName(
+  onSelectedLine: boolean,
+  violated: boolean,
+): string | null {
+  if (!onSelectedLine) {
+    return null;
   }
-  return [inset(top), inset(right), inset(false), inset(left)].join(" ");
+  // 選んだ列の面に違反の札を重ねると、札が面に沈んで違反が目立たなくなるので、面ごと違反の色にする。
+  return violated ? playPartStyles.wrongFace : playPartStyles.relatedFace;
 }
 
-function getDiagonalSumOffset(from: "top-left" | "top-right"): string {
-  const horizontal =
-    from === "top-left"
-      ? DIAGONAL_SUM_OFFSET_RATIO
-      : -DIAGONAL_SUM_OFFSET_RATIO;
-  return `${scaleByMagicSquareCell(horizontal)} ${scaleByMagicSquareCell(DIAGONAL_SUM_OFFSET_RATIO)}`;
+/** 札の角が斜めの印にかからないだけ、札にする合計を外へ寄せる。 */
+const TAGGED_DIAGONAL_SUM_OUTSET = "0.3em";
+
+function getDiagonalSumOffset(
+  from: "top-left" | "top-right",
+  ratios: MagicSquareFigureRatios,
+  tagged: boolean,
+): string {
+  const { diagonalSum, sumBand, sumGap, sumFont } = ratios;
+  const outward = scaleByMagicSquareCell(diagonalSum - (sumBand + sumGap) / 2);
+  // 小さい盤で字を下限の大きさにした分、斜めの印に重ならないよう外へ離す。
+  const enlarged = `max(0px, ${SUM_MIN_FONT_PX}px - ${scaleByMagicSquareCell(sumFont)})`;
+  const outset = tagged ? TAGGED_DIAGONAL_SUM_OUTSET : "0px";
+  return `calc((${outward} + ${enlarged} + ${outset}) * ${from === "top-left" ? 1 : -1})`;
 }
 
 function describeCell(
@@ -265,11 +256,12 @@ export function MagicSquareBoard({
   cue = null,
   acknowledgement = null,
   spotlightLines = [],
+  fadesMatchedSums = true,
   region: regionProp,
   renderCellOverlay,
 }: MagicSquareBoardProps) {
   const frameRef = useRef<HTMLDivElement>(null);
-  const cellElementRefs = useRef(new Map<number, HTMLButtonElement>());
+  const cellFigureRefs = useRef(new Map<number, HTMLSpanElement>());
   // 復元された過去の操作の知らせでは揺らさない。
   const shownRejectionIdRef = useRef(rejection?.id ?? null);
   const { getTapHandlers } = useTouchTap();
@@ -277,7 +269,7 @@ export function MagicSquareBoard({
   const region = regionProp ?? getMagicSquareWholeRegion(size);
   const bands = getMagicSquareRegionBands(size, region);
   const units = getMagicSquareFrameUnits(size, region);
-  const bandRatio = getMagicSquareSumBandRatio(size);
+  const ratios = getMagicSquareFigureRatios(size);
   const spotlighting = spotlightLines.length > 0;
   function isSpotlit(line: MagicSquareLine) {
     return spotlightLines.some((spotlightLine) =>
@@ -293,7 +285,7 @@ export function MagicSquareBoard({
   const selectedLineCells = new Set(
     selectedLines.flatMap((line) => getMagicSquareLineCellIndices(size, line)),
   );
-  const slabArea = getMagicSquareSlabArea(size, region);
+  const faceArea = getMagicSquareFaceArea(size, region);
   const magicSum = getMagicSquareMagicSum(size);
   const spotlitCells = new Set(
     spotlightLines.flatMap((line) => getMagicSquareLineCellIndices(size, line)),
@@ -305,7 +297,7 @@ export function MagicSquareBoard({
     }
     shownRejectionIdRef.current = rejection.id;
     playRejectionShake(
-      cellElementRefs.current.get(rejection.cellIndex),
+      cellFigureRefs.current.get(rejection.cellIndex),
       cellShakeKeyframes,
       { durationMs: 220, easing: "ease-out" },
     );
@@ -337,17 +329,17 @@ export function MagicSquareBoard({
     [MAGIC_SQUARE_CELL_SIZE_PROPERTY]: `min(calc(100cqw / ${units.columns}), calc(100cqh / ${units.rows}))`,
     width: scaleByMagicSquareCell(units.columns),
     height: scaleByMagicSquareCell(units.rows),
-    paddingTop: scaleByMagicSquareCell(MAGIC_SQUARE_SLAB_RIM_RATIO),
     gridTemplateColumns: [
-      bands.left ? `${bandRatio}fr` : null,
+      bands.left ? `${ratios.sideBand}fr` : null,
       `repeat(${region.columnCount}, 1fr)`,
-      bands.right ? `${bandRatio}fr` : null,
+      bands.right ? `${ratios.sideBand}fr` : null,
     ]
       .filter((track) => track !== null)
       .join(" "),
     gridTemplateRows: [
+      bands.heading ? `${ratios.heading}fr` : null,
       `repeat(${region.rowCount}, 1fr)`,
-      bands.bottom ? `${bandRatio}fr` : null,
+      bands.bottom ? `${ratios.sumBand}fr` : null,
     ]
       .filter((track) => track !== null)
       .join(" "),
@@ -361,56 +353,23 @@ export function MagicSquareBoard({
         aria-label={`${MAGIC_SQUARE_DISPLAY_NAME}の盤面`}
         className="box-border grid touch-manipulation select-none font-sans [-webkit-touch-callout:none]"
         style={frameStyle}
-        {...(spotlighting && { [TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE]: "" })}
       >
-        {bands.left && (
-          <div
-            className="relative flex flex-col items-center justify-center leading-none"
-            style={{
-              gridRow: MAGIC_SQUARE_MAGIC_SUM_AREA.row,
-              gridColumn: MAGIC_SQUARE_MAGIC_SUM_AREA.column,
-              padding: getSumAreaPadding(magicSumSlabSides),
-            }}
-          >
-            <TutorialSpotlight active={spotlighting} className="inset-0" />
-            <span className="sr-only">{`そろえる合計 ${magicSum}`}</span>
-            <span
-              aria-hidden="true"
-              style={{
-                color: magicSquareTone.magicSumLabel,
-                fontSize: `max(${MAGIC_SUM_LABEL_MIN_FONT_PX}px, ${scaleByMagicSquareCell(MAGIC_SUM_LABEL_FONT_RATIO)})`,
-              }}
-            >
-              合計
-            </span>
-            <span
-              aria-hidden="true"
-              data-magic-sum=""
-              className="font-bold tabular-nums"
-              style={{
-                color: magicSquareTone.givenInk,
-                fontSize: scaleByMagicSquareCell(SUM_FONT_RATIO),
-                marginTop: scaleByMagicSquareCell(0.06),
-              }}
-            >
-              {magicSum}
-            </span>
-          </div>
+        {bands.heading && (
+          <MagicSumHeading
+            headingRatio={ratios.heading}
+            magicSum={magicSum}
+            gridColumn={faceArea.column}
+          />
         )}
         <div
-          className="grid"
+          className={cn("relative grid rounded-lg", playPartStyles.board)}
           style={{
-            gridRow: slabArea.row,
-            gridColumn: slabArea.column,
+            gridRow: faceArea.row,
+            gridColumn: faceArea.column,
             gridTemplateColumns: `repeat(${region.columnCount}, 1fr)`,
             gridTemplateRows: `repeat(${region.rowCount}, 1fr)`,
-            margin: scaleByMagicSquareCell(-MAGIC_SQUARE_SLAB_RIM_RATIO),
-            padding: scaleByMagicSquareCell(MAGIC_SQUARE_SLAB_RIM_RATIO),
-            borderRadius: scaleByMagicSquareCell(SLAB_RADIUS_RATIO),
-            backgroundColor: magicSquareTone.slab,
-            boxShadow:
-              "inset 0 1px 0 rgba(255,255,255,0.45), inset 0 -1px 0 rgba(43,39,34,0.12), 0 1px 3px rgba(43,39,34,0.22)",
           }}
+          {...(spotlighting && { [TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE]: "" })}
         >
           {board.cells.map((cell, cellIndex) => {
             if (!isMagicSquareCellInRegion(size, cellIndex, region)) {
@@ -421,45 +380,24 @@ export function MagicSquareBoard({
             const selected = cellIndex === selectedCellIndex;
             const onSelectedLine = selectedLineCells.has(cellIndex);
             const memo = cell === null ? (memos?.[cellIndex] ?? []) : [];
-            const faceKind =
-              cell === null ? "empty" : given ? "given" : "placed";
             return (
               <div
                 // biome-ignore lint/suspicious/noArrayIndexKey: マスの番号そのものが識別になる
                 key={cellIndex}
                 // キーボードの焦点の輪郭はマスの外へ出るので、焦点のあるマスを隣のマスより手前に描く。
                 className="relative has-[:focus-visible]:z-10"
-                style={{
-                  padding: scaleByMagicSquareCell(
-                    MAGIC_SQUARE_CELL_INSET_RATIO,
-                  ),
-                  backgroundImage: onSelectedLine
-                    ? selectedLineImage
-                    : undefined,
-                }}
               >
                 <button
-                  ref={(element) => {
-                    if (!element) {
-                      return;
-                    }
-                    cellElementRefs.current.set(cellIndex, element);
-                    return () => {
-                      cellElementRefs.current.delete(cellIndex);
-                    };
-                  }}
                   type="button"
                   aria-label={describeCell(row, column, cell, memo)}
                   aria-pressed={selected}
                   data-given={given || undefined}
-                  className="group relative flex size-full items-center justify-center outline-none"
+                  className={cn(
+                    "group relative flex size-full items-center justify-center outline-none",
+                    getCellFaceClassName(selected, onSelectedLine),
+                  )}
                   style={{
-                    ...getCellFaceStyle(faceKind, onSelectedLine),
-                    borderRadius: scaleByMagicSquareCell(CELL_RADIUS_RATIO),
-                    outline: selected
-                      ? `${SELECTION_OUTLINE_WIDTH_PX}px solid ${magicSquareTone.selection}`
-                      : undefined,
-                    outlineOffset: selected ? "-1px" : undefined,
+                    borderRadius: getCellRadius(row, column, region),
                   }}
                   {...getTapHandlers(() => {
                     if (!interactionDisabled) {
@@ -467,7 +405,6 @@ export function MagicSquareBoard({
                     }
                   })}
                 >
-                  {/* 選択の輪郭はマスの内側にあるため、焦点の輪郭は外に離して重ねない。 */}
                   <span
                     aria-hidden="true"
                     className="pointer-events-none absolute inset-0 hidden rounded-[inherit] outline-2 outline-offset-2 outline-ring group-focus-visible:block"
@@ -484,26 +421,37 @@ export function MagicSquareBoard({
                       style={{ backgroundColor: magicSquareTone.clearGlint }}
                     />
                   ))}
-                  {cell !== null && (
-                    <span
-                      className={cn(
-                        "relative tabular-nums leading-none",
-                        given ? "font-bold" : "font-semibold",
-                      )}
-                      style={{
-                        color: given
-                          ? magicSquareTone.givenInk
-                          : magicSquareTone.placedInk,
-                        fontSize: scaleByMagicSquareCell(CELL_FONT_RATIO),
-                        textShadow: given
-                          ? "0 1px 0 rgba(255,255,255,0.4)"
-                          : undefined,
-                      }}
-                    >
-                      {cell}
-                    </span>
-                  )}
-                  {memo.length > 0 && <CellMemo memo={memo} />}
+                  <span
+                    // 面ごと揺らすと、隣のマスや盤の外にはみ出すので、数とメモだけを揺らす。
+                    ref={(element) => {
+                      if (!element) {
+                        return;
+                      }
+                      cellFigureRefs.current.set(cellIndex, element);
+                      return () => {
+                        cellFigureRefs.current.delete(cellIndex);
+                      };
+                    }}
+                    data-cell-figure=""
+                    className="relative flex size-full items-center justify-center"
+                  >
+                    {cell !== null && (
+                      <span
+                        className={cn(
+                          "leading-none",
+                          given ? playPartStyles.given : playPartStyles.own,
+                        )}
+                        style={{
+                          fontSize: scaleByMagicSquareCell(ratios.cellFont),
+                        }}
+                      >
+                        {cell}
+                      </span>
+                    )}
+                    {memo.length > 0 && (
+                      <CellMemo memo={memo} fontRatio={ratios.memoFont} />
+                    )}
+                  </span>
                   {renderCellOverlay?.(cellIndex)}
                   {acknowledgement?.cellIndex === cellIndex && (
                     <TutorialCue
@@ -512,13 +460,7 @@ export function MagicSquareBoard({
                     />
                   )}
                   {cue?.cellIndex === cellIndex && (
-                    // 選んだマスの印は、選んだ縁を覆わないよう、縁の内側に置く。
-                    <span
-                      className="pointer-events-none absolute rounded-[inherit]"
-                      style={{
-                        inset: selected ? SELECTION_OUTLINE_WIDTH_PX : 0,
-                      }}
-                    >
+                    <span className="pointer-events-none absolute inset-0">
                       {cue.pointer ? (
                         <TutorialCue
                           kind="pointer"
@@ -531,7 +473,6 @@ export function MagicSquareBoard({
                     </span>
                   )}
                 </button>
-                {/* 最初から置いてある数は盤の面に刻んだ字で面を持たないので、列は盤の面ごと、マスの枠の形で抜く。 */}
                 <TutorialSpotlight
                   active={spotlitCells.has(cellIndex)}
                   className="inset-0"
@@ -539,67 +480,77 @@ export function MagicSquareBoard({
               </div>
             );
           })}
+          <RuleLines
+            rowCount={region.rowCount}
+            columnCount={region.columnCount}
+          />
         </div>
         {lineEvaluations.map(({ line, sum, status }) => {
           if (!isMagicSquareLineSumInRegion(size, line, region)) {
             return null;
           }
           const area = getMagicSquareLineSumArea(size, line, region);
-          const violated = isMagicSquareLineViolation(status);
           const onSelectedLine = selectedLines.some((selectedLine) =>
             isSameMagicSquareLine(selectedLine, line),
           );
-          const spotlit = isSpotlit(line);
           const diagonalFrom = line.kind === "diagonal" ? line.from : null;
-          const slabSides = getLineSumSlabSides(line);
-          const sumOffset =
-            diagonalFrom === null
-              ? undefined
-              : getDiagonalSumOffset(diagonalFrom);
+          const violated = status === "unmatched" || status === "overreached";
+          const tagged = violated && !onSelectedLine;
+          const dimmed = spotlighting && !isSpotlit(line);
+          const faded =
+            status === "matched" &&
+            fadesMatchedSums &&
+            !(spotlighting && isSpotlit(line));
           return (
             <div
               key={getLineKey(line)}
-              className="relative flex items-center justify-center"
+              // 合計は盤の外の地に置かれるので、覆わずに字を薄くする。覆うと、地の上に板があるように見える。
+              // 盤の覆いと同じ時間で戻し、盤より先に濃くならないようにする。
+              className={cn(
+                "relative transition-opacity duration-(--duration-normal) ease-standard motion-reduce:transition-none",
+                // 合った合計はもともと薄いので、ほかの合計と同じ薄さに見える所で止める。
+                dimmed && (faded ? "opacity-60" : "opacity-40"),
+              )}
               style={{
                 gridRow: area.row,
                 gridColumn: area.column,
-                padding: getSumAreaPadding(slabSides),
+                ...getSumAreaPadding(line, ratios),
               }}
             >
-              {}
-              <TutorialSpotlight active={spotlit} className="inset-0" />
-              {onSelectedLine && (
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute"
-                  style={{
-                    inset: getSelectedSumInset(slabSides),
-                    translate: sumOffset,
-                    borderRadius: scaleByMagicSquareCell(CELL_RADIUS_RATIO),
-                    backgroundColor: magicSquareTone.selectedLine,
-                  }}
-                />
-              )}
-              {diagonalFrom && <DiagonalMark from={diagonalFrom} />}
               <span className="sr-only">
                 {describeLineSum(line, sum, status)}
               </span>
               <span
                 aria-hidden="true"
-                data-line-kind={line.kind}
                 className={cn(
-                  "relative font-semibold tabular-nums leading-none",
-                  violated &&
-                    "underline decoration-wavy decoration-[0.08em] underline-offset-[0.22em]",
+                  "relative flex size-full items-center justify-center rounded-md",
+                  getLineSumFaceClassName(onSelectedLine, violated),
                 )}
-                style={{
-                  color: lineSumColors[status],
-                  fontSize: scaleByMagicSquareCell(SUM_FONT_RATIO),
-                  translate: sumOffset,
-                }}
               >
-                {sum}
+                <span
+                  data-line-kind={line.kind}
+                  className={cn(
+                    "flex items-center justify-center leading-none",
+                    lineSumClassNames[status],
+                    tagged && violatedSumTagClassName,
+                  )}
+                  style={{
+                    color: faded ? magicSquareTone.matchedSum : undefined,
+                    fontSize: `max(${SUM_MIN_FONT_PX}px, ${scaleByMagicSquareCell(ratios.sumFont)})`,
+                    translate:
+                      diagonalFrom === null
+                        ? undefined
+                        : getDiagonalSumOffset(diagonalFrom, ratios, tagged),
+                  }}
+                >
+                  <span className="[text-box:trim-both_cap_alphabetic]">
+                    {sum}
+                  </span>
+                </span>
               </span>
+              {diagonalFrom && (
+                <DiagonalMark from={diagonalFrom} ratios={ratios} />
+              )}
             </div>
           );
         })}

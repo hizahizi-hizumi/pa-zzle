@@ -10,6 +10,8 @@ import {
   HowToPlayVerdictMark,
   type HowToPlayVerdictMarkKind,
 } from "@/components/HowToPlayVerdictMark";
+import { PlayToolButton } from "@/components/PlayToolButton";
+import { getPlaySceneAttributes } from "@/components/play-scene";
 import { UndoButton } from "@/components/UndoButton";
 import {
   findMagicSquareMemoRejection,
@@ -40,9 +42,10 @@ import {
 } from "@/games/magic-square/ui/MagicSquareHowToPlayDialog/press-hint-placement";
 import { CornerVerdictMark } from "@/games/magic-square/ui/MagicSquareHowToPlayDialog/TouchableExample/CornerVerdictMark";
 import { useTouchableExample } from "@/games/magic-square/ui/MagicSquareHowToPlayDialog/use-touchable-example";
-import { MagicSquareMemoToggle } from "@/games/magic-square/ui/MagicSquareMemoToggle";
 import { MagicSquareNumberPad } from "@/games/magic-square/ui/MagicSquareNumberPad";
+import { magicSquareGroundDesign } from "@/games/magic-square/ui/magic-square-ground-design";
 import { splitMagicSquareRejection } from "@/games/magic-square/ui/magic-square-rejection";
+import { MEMO_INPUT_LABEL } from "@/games/play-vocabulary";
 
 type TouchableExampleCaption = "line" | "given" | "used-values" | "memo";
 
@@ -62,20 +65,19 @@ const valueUnitStyle = {
   "--how-to-play-unit": "2.75rem",
 } as CSSProperties;
 
-/** 数字や操作の手がかりに重ねないため、印をマスの外に置く。 */
+/** 数字にも、下の縁に出る操作の手がかりにも重ねないため、印をマスの角に置く。 */
 const cellMarkStyle = {
-  width: "clamp(12px, 28cqmin, 18px)",
-  height: "clamp(12px, 28cqmin, 18px)",
-  left: "50%",
-  bottom: "calc(100% + 4px)",
-  transform: "translateX(-50%)",
+  width: "12px",
+  height: "12px",
+  top: "2px",
+  right: "2px",
 } as const satisfies CSSProperties;
 
 const valueMarkStyle = {
   width: "12px",
   height: "12px",
-  top: "-3px",
-  right: "-1px",
+  top: "2px",
+  right: "2px",
 } as const satisfies CSSProperties;
 
 function listRegionCellIndexes(region: MagicSquareBoardRegion): number[] {
@@ -177,33 +179,35 @@ export function TouchableExample({
                 operation.value,
               )
             : null;
-        const trailingActions = example.controls.map((control) =>
-          control === "undo" ? (
-            <UndoButton
-              key="undo"
-              disabled={!canUndoFor(boardIndex)}
-              onUndo={() => undo(boardIndex)}
-            />
-          ) : (
-            <MagicSquareMemoToggle
-              key="memo"
-              active={state.inputMode === "memo"}
-              disabled={cleared}
-              onToggle={toggleMemoInput}
-              overlay={
-                hint?.kind === "memo" ? (
-                  <HowToPlayPressHint {...magicSquareControlHintPlacement} />
-                ) : null
-              }
-            />
-          ),
-        );
+        const undoButton = example.controls.includes("undo") ? (
+          <UndoButton
+            disabled={!canUndoFor(boardIndex)}
+            onUndo={() => undo(boardIndex)}
+          />
+        ) : null;
+        const memoToggle = example.controls.includes("memo") ? (
+          <PlayToolButton
+            active={state.inputMode === "memo"}
+            disabled={cleared}
+            onClick={toggleMemoInput}
+            overlay={
+              hint?.kind === "memo" ? (
+                <HowToPlayPressHint {...magicSquareControlHintPlacement} />
+              ) : null
+            }
+          >
+            {MEMO_INPUT_LABEL}
+          </PlayToolButton>
+        ) : null;
         return (
           <HowToPlayExample
             // biome-ignore lint/suspicious/noArrayIndexKey: 面の中の盤面は、並び順そのものが識別になる
             key={boardIndex}
             figure={
-              <div className="flex flex-col items-center gap-3">
+              <div
+                {...getPlaySceneAttributes(magicSquareGroundDesign)}
+                className="flex flex-col items-center"
+              >
                 <ExampleBoard
                   session={session}
                   region={definition.region}
@@ -241,11 +245,11 @@ export function TouchableExample({
                   <MagicSquareNumberPad
                     size={MAGIC_SQUARE_EXAMPLE_SIZE}
                     valueStates={valueStates}
-                    memoInput={state.inputMode === "memo"}
                     interactionDisabled={cleared}
                     rejection={boardRejection.value}
                     onEnterValue={(value) => enterValue(boardIndex, value)}
-                    trailingActions={trailingActions}
+                    undoButton={undoButton}
+                    memoToggle={memoToggle}
                     renderValueOverlay={(value) => {
                       const verdict = valueMarks[value - 1] ?? null;
                       if (verdict === null && value !== hintedValue) {

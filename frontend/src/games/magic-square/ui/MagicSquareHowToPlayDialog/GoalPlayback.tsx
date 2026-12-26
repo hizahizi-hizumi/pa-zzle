@@ -4,6 +4,7 @@ import {
   HOW_TO_PLAY_GOAL_REPLAY_ROW_HEIGHT_PX,
   HowToPlayGoalFrame,
 } from "@/components/HowToPlayGoalFrame";
+import { getPlaySceneAttributes } from "@/components/play-scene";
 import type { MagicSquareBoard as MagicSquareBoardCells } from "@/games/magic-square/puzzle/board";
 import { listMagicSquareLineEvaluations } from "@/games/magic-square/puzzle/rules";
 import { getMagicSquareFrameUnits } from "@/games/magic-square/ui/board/board-layout";
@@ -12,6 +13,7 @@ import {
   goalBoard,
   listMagicSquareReadingOrder,
 } from "@/games/magic-square/ui/MagicSquareHowToPlayDialog/figure-boards";
+import { magicSquareGroundDesign } from "@/games/magic-square/ui/magic-square-ground-design";
 import { prefersReducedMotion } from "@/lib/motion";
 
 const GOAL_START_HOLD_MS = 700;
@@ -23,7 +25,9 @@ const GOAL_CLEAR_DELAY_MS = 300;
 function ignore(): void {}
 
 const units = getMagicSquareFrameUnits(goalBoard.answer.size);
-const goalWidth = `min(100cqw, var(--how-to-play-goal-board-max, 100cqw), (100cqh - ${HOW_TO_PLAY_GOAL_REPLAY_ROW_HEIGHT_PX}px - var(--how-to-play-goal-below, 0px)) * ${units.columns / units.rows})`;
+/** 盤面のまわりに見せる地の、左右と上下それぞれの余白の合計。 */
+const GROUND_PADDING = "1rem";
+const goalWidth = `min(100cqw - ${GROUND_PADDING}, var(--how-to-play-goal-board-max, 100cqw) - ${GROUND_PADDING}, (100cqh - ${HOW_TO_PLAY_GOAL_REPLAY_ROW_HEIGHT_PX}px - var(--how-to-play-goal-below, 0px) - ${GROUND_PADDING}) * ${units.columns / units.rows})`;
 
 export function GoalPlayback() {
   const order = useMemo(
@@ -105,7 +109,12 @@ export function GoalPlayback() {
   return (
     <HowToPlayGoalFrame
       board={
-        <div role="img" aria-label="ゴールの盤面">
+        <div
+          {...getPlaySceneAttributes(magicSquareGroundDesign)}
+          role="img"
+          aria-label="ゴールの盤面"
+          className="rounded-lg bg-play-ground p-2"
+        >
           {}
           <div
             aria-hidden="true"
@@ -122,6 +131,7 @@ export function GoalPlayback() {
               selectedCellIndex={null}
               interactionDisabled
               clearing={celebrating}
+              fadesMatchedSums={placedCount < order.length}
               onSelectCell={ignore}
               onClearAnimationComplete={finishCelebration}
             />
