@@ -15,7 +15,6 @@ import type { FukumenzanProblem } from "@/games/fukumenzan/problem/problem";
 import type { FukumenzanPuzzleState } from "@/games/fukumenzan/puzzle/state";
 import type { FukumenzanSessionResult } from "@/games/fukumenzan/session/session";
 import { FukumenzanPlay } from "@/games/fukumenzan/ui/FukumenzanPlay";
-import { fukumenzanToneClassNames } from "@/games/fukumenzan/ui/fukumenzan-tone";
 
 /** 結果画面はブランドの帯からホームへ戻るリンクを持つので、ルーターの中で描く。 */
 function render(ui: ReactElement) {
@@ -46,14 +45,6 @@ const result = createFukumenzanResult(performance, {
   splitCount: 0,
 });
 const touch = { pointerType: "touch", button: 0, isPrimary: true };
-
-function hasClassTokens(element: Element, classNames: string): boolean {
-  const selector = classNames
-    .split(" ")
-    .map((token) => `[class~="${token}"]`)
-    .join("");
-  return element.querySelector(selector) !== null;
-}
 
 type PlayProps = Omit<
   ComponentProps<typeof FukumenzanPlay>,
@@ -210,18 +201,14 @@ describe("FukumenzanPlay", () => {
       renderPlay({});
     });
 
-    test("式の行の数だけ下限のマスを並べる高さを持たせ、収まらないときはプレイの中身を縦に送れること", () => {
+    test("式がつぶれない高さを下限に持たせ、プレイの中身を札ごと縦に送れること", () => {
       const main = screen.getByRole("main");
+      const minHeight = main.style.height.match(/^max\(([^,]+),/)?.[1];
+      const scrollsCards = main
+        .closest(".overflow-y-auto")
+        ?.contains(screen.getByRole("group", { name: "札" }));
 
-      const minHeight = main.style.minHeight;
-      const scrollable =
-        main.parentElement?.classList.contains("overflow-y-auto");
-      const scrollsCards = main.parentElement?.contains(
-        screen.getByRole("group", { name: "札" }),
-      );
-
-      expect(minHeight).toBe("calc(7.5rem)");
-      expect(scrollable).toBe(true);
+      expect(minHeight).toBe("7.5rem");
       expect(scrollsCards).toBe(true);
     });
   });
@@ -289,7 +276,7 @@ describe("FukumenzanPlay", () => {
         .getAttribute("aria-pressed");
 
       expect(undoDisabled).toBe(false);
-      expect(notesPressed).toBeNull();
+      expect(notesPressed).toBe("false");
     });
 
     test("メモを押すと、切り替えを通知すること", () => {
@@ -409,6 +396,33 @@ describe("FukumenzanPlay", () => {
       pressCard("3 の札");
 
       expect(callbacks.onPlaceDigit).toHaveBeenCalledWith(0, 3);
+    });
+  });
+
+  describe("足し算が合わない桁の文字を選んだ場合", () => {
+    beforeEach(() => {
+      renderPlay({
+        puzzleState: {
+          ...emptyState,
+          placedDigits: [null, null, 8, null, 5],
+        },
+        miscalculatedColumns: [0],
+        initialSelection: { kind: "letter", letter: 4 },
+      });
+    });
+
+    test("答えのマスに、選んだ面と赤い面の両方と、赤い線を見せること", () => {
+      const board = screen.getByRole("group", { name: "式" });
+
+      const selectedFaces = board.querySelectorAll(".fill-play-selected");
+      const wrongFaces = board.querySelectorAll(
+        ".fill-play-selected ~ .fill-play-wrong-face",
+      );
+      const lines = board.querySelectorAll("[data-fukumenzan-miscalculated]");
+
+      expect(selectedFaces).toHaveLength(2);
+      expect(wrongFaces).toHaveLength(1);
+      expect(lines).toHaveLength(1);
     });
   });
 
@@ -555,14 +569,13 @@ describe("FukumenzanPlay", () => {
       expect(pressed).toBe("true");
     });
 
-    test("札を、刷った面でなく点線の縁の鉛筆の数字で描くこと", () => {
-      const card = getCardRow().getByRole("button", { name: "8 の札" });
+    test("札の数字を、メモがオフのときより小さく描くこと", () => {
+      const { classList } = getCardRow().getByRole("button", {
+        name: "8 の札",
+      });
 
-      const pencil = hasClassTokens(card, "border-dashed font-medium");
-      const printed = hasClassTokens(card, "border-2 font-semibold");
-
-      expect(pencil).toBe(true);
-      expect(printed).toBe(false);
+      expect(classList.contains("text-[1.0625rem]")).toBe(true);
+      expect(classList.contains("text-[1.625rem]")).toBe(false);
     });
 
     test("札を文字へ運ぶと、札を入れること", () => {
@@ -666,18 +679,16 @@ describe("FukumenzanPlay", () => {
       expect(struck).toEqual([]);
     });
 
-    test("候補のある文字は上寄りに小さく書き、候補の無い文字はマスの中央に元の大きさで書くこと", () => {
+    test("候補のある文字だけを、マスの上寄りに書くこと", () => {
       const [written] = getEquation().getAllByRole("button", {
         name: "K（候補 0 2 4 5 7 8）",
       });
       const [plain] = getEquation().getAllByRole("button", { name: "B" });
 
       expect([
-        written!.firstElementChild?.classList.contains("[font-size:42cqh]"),
-        written!.firstElementChild?.classList.contains("top-[4%]"),
-        plain!.firstElementChild?.classList.contains("[font-size:58cqh]"),
-        plain!.firstElementChild?.classList.contains("absolute"),
-      ]).toEqual([true, true, true, false]);
+        written!.firstElementChild?.classList.contains("top-[34%]"),
+        plain!.firstElementChild?.classList.contains("top-[34%]"),
+      ]).toEqual([true, false]);
     });
   });
 
@@ -694,14 +705,13 @@ describe("FukumenzanPlay", () => {
     });
 
     test("候補を書けないので、列の札を押せない姿にし、押しても何もしないこと", () => {
-      const card = getCardRow().getByRole("button", { name: "3 の札" });
+      const card = getCardRow().getByRole<HTMLButtonElement>("button", {
+        name: "3 の札",
+      });
       fireEvent.click(card);
+      const { disabled } = card;
 
-      const disabled = card.getAttribute("aria-disabled");
-      const faded = card.firstElementChild?.classList.contains("opacity-35");
-
-      expect(disabled).toBe("true");
-      expect(faded).toBe(true);
+      expect(disabled).toBe(true);
       expect(callbacks.onToggleCandidate).not.toHaveBeenCalled();
       expect(callbacks.onPlaceDigit).not.toHaveBeenCalled();
     });
@@ -709,12 +719,12 @@ describe("FukumenzanPlay", () => {
     test("空の文字に選びを移すと、列の札をまた押せる姿に戻すこと", () => {
       pressLetter("K");
 
-      const card = getCardRow().getByRole("button", { name: "3 の札" });
-      const disabled = card.getAttribute("aria-disabled");
-      const faded = card.firstElementChild?.classList.contains("opacity-35");
+      const card = getCardRow().getByRole<HTMLButtonElement>("button", {
+        name: "3 の札",
+      });
+      const { disabled } = card;
 
-      expect(disabled).toBe("false");
-      expect(faded).toBe(false);
+      expect(disabled).toBe(false);
     });
   });
 
@@ -731,14 +741,14 @@ describe("FukumenzanPlay", () => {
       });
     });
 
-    test("空いた所に淡く数字を書き、押すと選んだ文字のその数字の候補を消すこと", () => {
+    test("使った札にも数字を書き、押すと選んだ文字のその数字の候補を消すこと", () => {
       const slot = getCardRow().getByRole("button", {
         name: "8 の札の場所（候補に書いた）",
       });
-      const shown = slot.querySelector(".opacity-30")?.textContent;
+      const shown = slot.textContent;
       fireEvent.click(slot);
 
-      expect(shown).toBe("8");
+      expect(shown).toBe("B8");
       expect(callbacks.onToggleCandidate.mock.calls).toEqual([[2, 8]]);
       expect(callbacks.onReturnDigit).not.toHaveBeenCalled();
     });
@@ -765,24 +775,6 @@ describe("FukumenzanPlay", () => {
       const selected = countSelectedTiles();
 
       expect(selected).toBe(0);
-    });
-
-    test("縦に続く同じ文字のマスは、間の辺を描かずに1つの輪郭で囲むこと", () => {
-      const frames = getEquation()
-        .getAllByRole("button", { pressed: true })
-        .map((tile) => {
-          const { style } = tile.querySelector<HTMLElement>(
-            "span[style*='border-top-width']",
-          )!;
-          return [style.borderTopWidth, style.borderBottomWidth];
-        });
-
-      expect(frames).toEqual([
-        ["3px", "0px"],
-        ["3px", "3px"],
-        ["0px", "3px"],
-        ["3px", "3px"],
-      ]);
     });
 
     test("見出しのメニューを押しても、選びを保つこと", () => {
@@ -826,7 +818,7 @@ describe("FukumenzanPlay", () => {
       });
     });
 
-    test("その文字を選び、書いた候補の札に盤面の候補と同じ地を敷くこと", () => {
+    test("その文字を選び、書いた候補の札を選んだ姿にすること", () => {
       const selectedTiles = getEquation()
         .getAllByRole("button", { pressed: true })
         .map((tile) => tile.getAttribute("aria-label"));
@@ -835,9 +827,7 @@ describe("FukumenzanPlay", () => {
       });
 
       expect(selectedTiles).toEqual(Array(4).fill("K（候補 2）"));
-      expect(
-        hasClassTokens(writtenCard, fukumenzanToneClassNames.candidateFill),
-      ).toBe(true);
+      expect(writtenCard.getAttribute("aria-pressed")).toBe("true");
     });
   });
 });

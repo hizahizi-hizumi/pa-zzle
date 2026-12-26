@@ -170,7 +170,7 @@ export function Make24HowToPlayDialog({
             <li>
               <RuleWithExamples
                 headingLevel={4}
-                text="「)」のボタンの右にある/消すボタンを/押すと/縦の線のすぐ左が/1つ/消えます。"
+                text="「)」のボタンの右にある/「1つ消す」を/押すと/縦の線の/すぐ左が/消えます。"
                 note="数・記号・かっこを/1つずつ/消せます。/消した数は/また/使えます。"
                 examples={[deleteExample]}
               />

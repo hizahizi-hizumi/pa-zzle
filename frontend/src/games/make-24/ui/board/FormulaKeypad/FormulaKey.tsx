@@ -1,13 +1,13 @@
 import type { ReactNode } from "react";
 
+import { playPartStyles } from "@/components/play-part-styles";
 import type { OverlappingTapHandlers } from "@/components/touch-tap";
-import { make24ToneClassNames } from "@/games/make-24/ui/make-24-tone";
 import { cn } from "@/lib/utils";
 
 type FormulaKeyProps = {
   keyId: string;
   label: string;
-  kind: "number" | "operator" | "delete";
+  kind: "number" | "operator" | "parenthesis" | "delete";
   /** 今の式では使えないことを、見た目でも示す。 */
   unavailable?: boolean;
   /** 盤面が操作を受けないこと。クリアの間に見え方を変えないよう、見た目では示さない。 */
@@ -39,25 +39,23 @@ export function FormulaKey({
       aria-disabled={unavailable || interactionDisabled}
       // 2本の指で続けて打つと、ブラウザが拡大の操作として打ち切ることがあるので、既定の操作を受けない。
       className={cn(
-        "relative flex min-w-0 flex-1 select-none items-center justify-center tabular-nums leading-none outline-none transition-[background-color,transform] duration-(--duration-fast) focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-solid focus-visible:-outline-offset-2 motion-reduce:transition-none",
+        // 縁の線を隣と重ね、どの列・段でも同じ太さにする。
+        "relative -mt-(--border-width-play-line) -ml-(--border-width-play-line) flex min-w-0 select-none items-center justify-center leading-none outline-none transition-[background-color,scale] duration-(--duration-fast) focus-visible:z-1 focus-visible:-outline-offset-5 focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-solid",
         allowsScroll ? "touch-pan-y" : "touch-none",
+        keySizeClassNames[kind],
+        kind === "delete" && "col-span-2",
+        kind === "number" && unavailable
+          ? "border-(length:--border-width-play-line) border-transparent"
+          : playPartStyles.touch,
         kind === "number"
-          ? cn(
-              "h-17 rounded-[14px] font-bold text-[1.875rem]",
-              make24ToneClassNames.numberKey,
-            )
-          : cn(
-              "h-14 rounded-[14px] font-semibold text-[1.75rem]",
-              make24ToneClassNames.operatorKey,
-            ),
-        kind === "delete" && make24ToneClassNames.deleteKey,
-        unavailable &&
-          (kind === "number"
-            ? make24ToneClassNames.usedNumberKey
-            : "opacity-40"),
+          ? unavailable
+            ? playPartStyles.done
+            : playPartStyles.own
+          : playPartStyles.given,
+        kind === "delete" && ["font-ui", unavailable && "opacity-50"],
         !unavailable &&
           !interactionDisabled &&
-          "active:scale-95 active:bg-foreground/10 motion-reduce:active:scale-100",
+          "hover:bg-play-related active:scale-95 active:bg-play-selected motion-reduce:active:scale-100",
       )}
       {...tapHandlers}
     >
@@ -66,3 +64,10 @@ export function FormulaKey({
     </button>
   );
 }
+
+const keySizeClassNames = {
+  number: "h-(--formula-number-key-height) text-[1.875rem]",
+  operator: "h-(--formula-operator-key-height) text-[1.625rem]",
+  parenthesis: "h-(--formula-operator-key-height) text-2xl",
+  delete: "h-(--formula-operator-key-height) text-[0.9375rem]",
+} as const satisfies Record<FormulaKeyProps["kind"], string>;

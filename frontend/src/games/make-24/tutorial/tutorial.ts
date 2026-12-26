@@ -73,7 +73,7 @@ function parse(text: string): Make24FormulaToken[] {
 }
 
 const REPLACE_OPERATOR_TEXT = "縦の線の隣の記号は別の記号を押すと替わります";
-const DELETE_TEXT = "右端の消すボタンで\n縦の線のすぐ左の1つが消えます";
+const DELETE_TEXT = "右端の「1つ消す」で\n縦の線のすぐ左の1つが消えます";
 
 const steps: readonly Make24TutorialStep[] = [
   {
@@ -481,7 +481,7 @@ export function describeMake24TutorialHint({
 
   function getHeadline(): string {
     if (gap === tokens.length) {
-      return "式の終わりに余った字を\n消すボタンで消します";
+      return "式の終わりに余った字を\n「1つ消す」で消します";
     }
     if (gap === timesIndex) {
       return "8と3を掛けるので\n×を入れます";

@@ -260,9 +260,10 @@ export function Make24Tutorial({
         edit,
         content: pointsAtNumber(edit) ? (
           // 数のボタンの下には記号のボタンが並ぶので、指を中の右下に置き、数の字も隠さない。
+          // 指をずらすと重なりの順がこの中に閉じるので、ずらす要素ごと記号のボタンより前に出す。
           <>
             <TutorialCue kind="mark" recallId={recallId} />
-            <span className="absolute inset-0 translate-x-[22%] translate-y-[8%]">
+            <span className="absolute inset-0 z-10 translate-x-[22%] translate-y-[8%]">
               <TutorialCue
                 kind="pointer"
                 placement="center"

@@ -14,7 +14,7 @@ export function FormulaCaret({ side, offsetEm, blinks }: FormulaCaretProps) {
       aria-hidden="true"
       data-formula-caret
       className={cn(
-        "absolute top-1/2 h-[1.16em] w-[3px] -translate-y-1/2 rounded-full bg-[#2f6fed]",
+        "absolute inset-y-0 w-[3px] bg-play-given",
         blinks && "animate-pulse motion-reduce:animate-none",
         side === "left" ? "-translate-x-1/2" : "translate-x-1/2",
       )}

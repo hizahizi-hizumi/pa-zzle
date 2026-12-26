@@ -27,7 +27,6 @@ import {
   usedCandidateOperationExample,
 } from "@/games/fukumenzan/ui/FukumenzanHowToPlayDialog/example-definitions";
 import { TouchableExample } from "@/games/fukumenzan/ui/FukumenzanHowToPlayDialog/TouchableExample";
-import { fukumenzanToneClassNames } from "@/games/fukumenzan/ui/fukumenzan-tone";
 import {
   playLayeredSound,
   playSound,
@@ -172,16 +171,17 @@ function hasClassTokens(element: Element, classNames: string): boolean {
 }
 
 function hasNoticeLine(): boolean {
-  return hasClassTokens(
-    getLetter("D に 8").closest("[role=group]")!,
-    fukumenzanToneClassNames.noticeLine,
+  return (
+    getLetter("D に 8")
+      .closest("[role=group]")!
+      .querySelector("[data-fukumenzan-miscalculated]") !== null
   );
 }
 
 function hasNoticeTile(name: string): boolean {
   return getEquation()
     .getAllByRole("button", { name })
-    .some((tile) => hasClassTokens(tile, fukumenzanToneClassNames.notice));
+    .some((tile) => hasClassTokens(tile, "text-play-wrong"));
 }
 
 function startDragByTouch(source: HTMLElement): void {
@@ -283,9 +283,10 @@ describe("TouchableExample", () => {
       const placedLettersLocked = getEquation()
         .getAllByRole("button", { name: "D に 8" })
         .every((tile) => tile.classList.contains("touch-none"));
-      const cardLocked = getCardRow()
-        .getByRole("button", { name: "9 の札" })
-        .classList.contains("touch-none");
+      const cardLocked =
+        getCardRow()
+          .getByRole("button", { name: "9 の札" })
+          .closest(".touch-none") !== null;
 
       expect(emptyLetterScrolls).toBe(true);
       expect(placedLettersLocked).toBe(true);
@@ -630,24 +631,23 @@ describe("TouchableExample", () => {
       const pressed = getNotesToggle().getAttribute("aria-pressed");
       const hint = readHintTarget();
 
-      expect(pressed).toBeNull();
+      expect(pressed).toBe("false");
       expect(hint).toBe("メモ");
     });
 
-    test("メモをオンにすると、押した状態にして U に手がかりを移し、札を鉛筆の数字で描き、元に戻すボタンを押せるようにすること", () => {
+    test("メモをオンにすると、押した状態にして U に手がかりを移し、札の数字を小さくし、元に戻すボタンを押せるようにすること", () => {
       fireEvent.click(getNotesToggle());
 
       const pressed = getNotesToggle().getAttribute("aria-pressed");
       const hint = readHintTarget();
-      const pencilCards = hasClassTokens(
-        getFigures()[0]!,
-        "border-dashed font-medium",
-      );
+      const cardsShrunk = getCardRow()
+        .getAllByRole("button")
+        .every((card) => card.classList.contains("text-[1.0625rem]"));
       const resettable = isResetShown();
 
       expect(pressed).toBe("true");
       expect(hint).toBe("U");
-      expect(pencilCards).toBe(true);
+      expect(cardsShrunk).toBe(true);
       expect(resettable).toBe(true);
     });
   });
@@ -754,13 +754,13 @@ describe("TouchableExample", () => {
       });
     });
 
-    test("D に入っている 8 の点線の枠に手がかりを付けること", () => {
+    test("D に入っている 8 の淡い数字に手がかりを付けること", () => {
       const hint = readHintTarget();
 
       expect(hint).toBe("8 の札の場所（候補に書いた）");
     });
 
-    test("8 の点線の枠を押すと、U の 8 の候補を消すこと", () => {
+    test("8 の淡い数字を押すと、U の 8 の候補を消すこと", () => {
       pressCard("8 の札の場所（候補に書いた）");
 
       const written = countLetters("U（候補 2）");

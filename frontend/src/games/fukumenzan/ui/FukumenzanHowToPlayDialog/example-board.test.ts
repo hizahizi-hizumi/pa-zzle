@@ -316,7 +316,7 @@ describe("findExampleHint", () => {
     const initial = createExamplePuzzleState(usedCandidateOperationExample);
     const erased = toggleFukumenzanCandidate(initial, U, 8);
 
-    test("メモをオンにして U を選ぶと、D に入っている 8 の点線の枠を示し、消した後も選んでいる間は示し続けること", () => {
+    test("メモをオンにして U を選ぶと、D に入っている 8 の淡い数字を示し、消した後も選んでいる間は示し続けること", () => {
       expect([
         findExampleHint(usedCandidateOperationExample, initial, idle()),
         findExampleHint(

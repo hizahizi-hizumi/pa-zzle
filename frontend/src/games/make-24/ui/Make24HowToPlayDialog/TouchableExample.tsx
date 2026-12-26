@@ -16,7 +16,10 @@ import {
   judgeMake24Example,
 } from "@/games/make-24/ui/Make24HowToPlayDialog/example-board";
 import type { Make24HowToPlayExample } from "@/games/make-24/ui/Make24HowToPlayDialog/example-definitions";
-import { exampleBoardClassName } from "@/games/make-24/ui/Make24HowToPlayDialog/figure-size";
+import {
+  exampleBoardClassName,
+  figureBoardAttributes,
+} from "@/games/make-24/ui/Make24HowToPlayDialog/figure-size";
 import { cn } from "@/lib/utils";
 
 /** 縦の線は細く、押す物の短辺から決まる指が小さくなりすぎるので、字の大きさに合わせる。 */
@@ -69,6 +72,7 @@ export function TouchableExample({ example }: TouchableExampleProps) {
           // 式の欄を押した後もキーを受けられるよう、フォーカスを例の中に留める。
           tabIndex={-1}
           onKeyDown={handleKeyDown}
+          {...figureBoardAttributes}
           className={cn(exampleBoardClassName, "outline-none")}
         >
           <FormulaBoard

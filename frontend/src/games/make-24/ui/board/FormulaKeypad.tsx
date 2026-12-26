@@ -1,6 +1,5 @@
-import { Delete } from "lucide-react";
-
 import { useLayoutEffect, useRef } from "react";
+import { playPartStyles } from "@/components/play-part-styles";
 import { useOverlappingTouchTap } from "@/components/touch-tap";
 import type { Make24FormulaOperation } from "@/games/make-24/play/formula-operation";
 import type { Make24FormulaInput } from "@/games/make-24/play/formula-writing";
@@ -37,6 +36,9 @@ const caretMoves = [
   { label: "入力位置を左へ", step: -1 },
   { label: "入力位置を右へ", step: 1 },
 ] as const;
+
+const keyGridClassName =
+  "grid grid-cols-4 pt-(--border-width-play-line) pl-(--border-width-play-line)";
 
 export function FormulaKeypad({
   numbers,
@@ -102,7 +104,7 @@ export function FormulaKeypad({
     <div
       ref={keypadRef}
       className={cn(
-        "relative flex w-full flex-col gap-2 transition-[opacity,visibility] duration-(--duration-fast)",
+        "relative flex w-full flex-col gap-(--formula-key-row-gap) transition-[opacity,visibility] duration-(--duration-fast)",
         cleared && "invisible opacity-0",
       )}
     >
@@ -122,7 +124,10 @@ export function FormulaKeypad({
           </button>
         ))}
       </fieldset>
-      <fieldset aria-label="数" className="flex gap-2">
+      <fieldset
+        aria-label="数"
+        className={cn(keyGridClassName, playPartStyles.spentFace)}
+      >
         {numbers.map((value, cardIndex) => (
           <FormulaKey
             // 同じ値の数も別々のボタンで、並びは問題の間変わらない。
@@ -141,7 +146,7 @@ export function FormulaKeypad({
           </FormulaKey>
         ))}
       </fieldset>
-      <fieldset aria-label="記号" className="flex">
+      <fieldset aria-label="記号" className={keyGridClassName}>
         {make24Operators.map((operator) => (
           <FormulaKey
             key={operator}
@@ -154,14 +159,14 @@ export function FormulaKeypad({
         ))}
         <FormulaKey
           label="かっこを開く"
-          kind="operator"
+          kind="parenthesis"
           {...getInsertKeyProps("open", { kind: "open" })}
         >
           (
         </FormulaKey>
         <FormulaKey
           label="かっこを閉じる"
-          kind="operator"
+          kind="parenthesis"
           {...getInsertKeyProps("close", { kind: "close" })}
         >
           )
@@ -178,7 +183,7 @@ export function FormulaKeypad({
             pressKey("delete", { type: "delete" }),
           )}
         >
-          <Delete aria-hidden="true" className="size-6" />
+          1つ消す
         </FormulaKey>
       </fieldset>
     </div>

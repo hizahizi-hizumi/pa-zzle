@@ -1,4 +1,3 @@
-import { Pencil } from "lucide-react";
 import { useCallback, useRef, useState } from "react";
 
 import { HowToPlayCaptionLayers } from "@/components/HowToPlayCaptionLayers";
@@ -12,7 +11,7 @@ import {
   HowToPlayVerdict,
   type HowToPlayVerdictLabels,
 } from "@/components/HowToPlayVerdict";
-import { PlayActionButton } from "@/components/PlayActionButton";
+import { PlayToolButton } from "@/components/PlayToolButton";
 import type {
   FukumenzanOperation,
   FukumenzanSelection,
@@ -63,10 +62,10 @@ import {
 import {
   cardlessExampleClassName,
   exampleFigureClassName,
-  exampleFigureStyle,
+  exampleRowStyle,
   getExampleEquationStyle,
+  getExampleFigureAttributes,
 } from "@/games/fukumenzan/ui/FukumenzanHowToPlayDialog/figure-size";
-import { fukumenzanToneClassNames } from "@/games/fukumenzan/ui/fukumenzan-tone";
 import { FUKUMENZAN_INPUT_LABELS } from "@/games/fukumenzan/ui/input-labels";
 import { useFukumenzanSoundEffects } from "@/games/fukumenzan/ui/use-fukumenzan-sound-effects";
 import { cn } from "@/lib/utils";
@@ -76,26 +75,22 @@ const verdictLabels = {
   sum: { allowed: "合う", disallowed: "合わない" },
 } as const satisfies Record<FukumenzanExampleVerdict, HowToPlayVerdictLabels>;
 
-// 違反の丸印と選択の輪郭に枠を重ねず、中央の文字を指で隠さない。
+// 中央の文字を指で隠さない。マスはすき間なく並ぶので、枠は隣のマスにかからない内側に描く。
 const emptyLetterHint = (
-  <HowToPlayPressHint
-    frame="outside"
-    outline="rounded"
-    pointer="inside-corner"
-  />
+  <HowToPlayPressHint frame="inside" outline="square" pointer="inside-corner" />
 );
 
-// 札の数字・縁や隣の要素を指で隠さないため、枠だけを使う。
+// 札の数字・縁や隣の要素を指で隠さないため、枠だけを使う。枠は左上の元の文字にかからないよう、マスの縁に描く。
 const placedLetterHint = (
-  <HowToPlayPressHint frame="outside" outline="rounded" pointer="none" />
+  <HowToPlayPressHint frame="edge" outline="square" pointer="none" />
 );
 
-// メモのオン状態の点線と紛れず、アイコンや名前も隠さない位置にする。
+// ボタンの縁と紛れず、名前も隠さない位置にする。
 const notesHint = (
   <HowToPlayPressHint frame="outside" pointer="inside-corner" />
 );
 
-// 札の縁取りに手がかりの枠を重ねない。
+// 札を区切る線に手がかりの枠を重ねない。
 function renderCardHint(pointer: HowToPlayPressHintPointer) {
   return <HowToPlayPressHint frame="inside" pointer={pointer} />;
 }
@@ -246,14 +241,12 @@ export function TouchableExample({
           ref={scopeRef}
           className={cn(
             exampleFigureClassName,
+            exampleRowStyle,
             !showsCards && cardlessExampleClassName,
           )}
-          style={exampleFigureStyle}
+          {...getExampleFigureAttributes(problem, example.shownDigits.length)}
         >
-          <div
-            className="[container-type:size]"
-            style={getExampleEquationStyle(problem)}
-          >
+          <div style={getExampleEquationStyle(problem)}>
             <FukumenzanEquationBoard
               problem={problem}
               letters={listFukumenzanLetters(problem)}
@@ -290,50 +283,48 @@ export function TouchableExample({
               scrollLock="placed-letters"
             />
           </div>
-          {example.notesToggle ? (
-            <div
-              className="grid grid-cols-2 *:col-start-2"
-              style={{ width: getExampleEquationStyle(problem).width }}
-              {...fukumenzanSelectionKeeperAttributes}
-            >
-              <PlayActionButton
-                icon={<Pencil />}
-                tone={fukumenzanToneClassNames.notesToggle}
-                label={FUKUMENZAN_INPUT_LABELS.notes}
-                active={notesMode}
-                disabled={solved}
-                overlay={hint?.kind === "notes" ? notesHint : undefined}
-                onClick={toggleNotesMode}
+          {showsCards ? (
+            <div style={exampleRowStyle}>
+              <FukumenzanCardRow
+                letters={listFukumenzanLetters(problem)}
+                puzzleState={puzzleState}
+                selection={input.selection}
+                drag={input.drag}
+                interactionDisabled={solved}
+                notesMode={notesMode}
+                getCardHandlers={input.getCardHandlers}
+                getEmptySlotHandlers={input.getEmptySlotHandlers}
+                hint={
+                  hint?.kind === "card"
+                    ? {
+                        digit: hint.digit,
+                        content: renderCardHint(
+                          getCardHintPointer(puzzleState, hint.digit),
+                        ),
+                      }
+                    : null
+                }
+                shownDigits={example.shownDigits}
+                scrollLock="cards"
+                size="compact"
               />
             </div>
           ) : null}
-          {showsCards ? (
-            <FukumenzanCardRow
-              puzzleState={puzzleState}
-              selection={input.selection}
-              drag={input.drag}
-              interactionDisabled={solved}
-              notesMode={notesMode}
-              getCardHandlers={input.getCardHandlers}
-              getEmptySlotHandlers={input.getEmptySlotHandlers}
-              hint={
-                hint?.kind === "card"
-                  ? {
-                      digit: hint.digit,
-                      content: renderCardHint(
-                        getCardHintPointer(puzzleState, hint.digit),
-                      ),
-                    }
-                  : null
-              }
-              shownDigits={example.shownDigits}
-              scrollLock="cards"
-              layout="example"
-            />
+          {example.notesToggle ? (
+            <div className="flex justify-end" style={exampleRowStyle}>
+              <div className="w-2/5" {...fukumenzanSelectionKeeperAttributes}>
+                <PlayToolButton
+                  active={notesMode}
+                  disabled={solved}
+                  overlay={hint?.kind === "notes" ? notesHint : undefined}
+                  onClick={toggleNotesMode}
+                >
+                  {FUKUMENZAN_INPUT_LABELS.notes}
+                </PlayToolButton>
+              </div>
+            </div>
           ) : null}
-          {input.drag && (
-            <FukumenzanDraggedCard drag={input.drag} size="compact" />
-          )}
+          {input.drag && <FukumenzanDraggedCard drag={input.drag} />}
         </div>
       }
       caption={renderCaption(example, problem, puzzleState, exampleInput)}

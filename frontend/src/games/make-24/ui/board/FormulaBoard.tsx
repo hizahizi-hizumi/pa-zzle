@@ -42,8 +42,13 @@ export function FormulaBoard({
 }: FormulaBoardProps) {
   const evaluation = evaluateMake24Formula(formula);
   return (
-    <div role="group" aria-label={label} className="flex w-full flex-col gap-4">
+    <div
+      role="group"
+      aria-label={label}
+      className="flex w-full flex-col gap-(--formula-paper-gap)"
+    >
       <FormulaPanel
+        numbers={numbers}
         formula={formula}
         pendingDigits={pendingDigits}
         evaluation={evaluation}

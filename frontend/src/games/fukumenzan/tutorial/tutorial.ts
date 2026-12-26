@@ -449,7 +449,7 @@ const steps: readonly FukumenzanTutorialStep[] = [
     cuedDigit: null,
     candidateDigits: [8, 9],
     notesMode: true,
-    // 答えの行の Y の下はメモの切り替えなので、百の位の Y の下（決め手でない E）から指し、候補の帯と決め手の桁を隠さない。
+    // 答えの行の Y の下は札なので、百の位の Y の下（決め手でない E）から指し、候補の帯と決め手の桁を隠さない。
     pointer: { place: 2, placement: "below" },
     introducedRuleId: null,
     message: {

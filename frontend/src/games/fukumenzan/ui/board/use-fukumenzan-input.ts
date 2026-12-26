@@ -97,7 +97,9 @@ function pressCard(actions: SelectionActions, digit: FukumenzanDigit) {
   const { selection, notesMode, setSelection } = actions;
   if (selection?.kind === "letter") {
     if (notesMode) {
-      actions.onToggleCandidate(selection.letter, digit);
+      if (actions.puzzleState.placedDigits[selection.letter] === null) {
+        actions.onToggleCandidate(selection.letter, digit);
+      }
       return;
     }
     actions.onPlaceDigit(selection.letter, digit);

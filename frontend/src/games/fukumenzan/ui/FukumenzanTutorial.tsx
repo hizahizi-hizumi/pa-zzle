@@ -1,7 +1,6 @@
-import { Pencil } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { PlayActionButton } from "@/components/PlayActionButton";
+import { PlayToolButton } from "@/components/PlayToolButton";
 import { TutorialCrossFadeIntroScene } from "@/components/TutorialCrossFadeIntroScene";
 import { TutorialCue } from "@/components/TutorialCue";
 import {
@@ -38,6 +37,7 @@ import {
   getFukumenzanTutorialViolationLetters,
   isFukumenzanTutorialLetterSelectable,
 } from "@/games/fukumenzan/tutorial/tutorial";
+import { getFukumenzanBoardSize } from "@/games/fukumenzan/ui/board/equation-grid";
 import { FukumenzanCardRow } from "@/games/fukumenzan/ui/board/FukumenzanCardRow";
 import { FukumenzanDraggedCard } from "@/games/fukumenzan/ui/board/FukumenzanDraggedCard";
 import { FukumenzanEquationBoard } from "@/games/fukumenzan/ui/board/FukumenzanEquationBoard";
@@ -48,7 +48,6 @@ import {
 import { FukumenzanGround } from "@/games/fukumenzan/ui/FukumenzanGround";
 import { FukumenzanHowToPlayDialog } from "@/games/fukumenzan/ui/FukumenzanHowToPlayDialog";
 import { fukumenzanGroundDesign } from "@/games/fukumenzan/ui/fukumenzan-ground-design";
-import { fukumenzanToneClassNames } from "@/games/fukumenzan/ui/fukumenzan-tone";
 import { FUKUMENZAN_INPUT_LABELS } from "@/games/fukumenzan/ui/input-labels";
 import { useFukumenzanSoundEffects } from "@/games/fukumenzan/ui/use-fukumenzan-sound-effects";
 import type { GameProgress } from "@/games/play";
@@ -87,6 +86,14 @@ type FukumenzanTutorialNotice = {
   message: TutorialMessage;
   progress: FukumenzanTutorialProgress;
 };
+
+/** 札の並びと、メモの段と、その上のすき間を合わせた高さ。 */
+const INPUT_HEIGHT = "11.25rem";
+
+const boardSize = getFukumenzanBoardSize(
+  FUKUMENZAN_TUTORIAL_PROBLEM,
+  INPUT_HEIGHT,
+);
 
 const NEXT_STEP_CUE_DELAY_MS = 900;
 
@@ -371,35 +378,33 @@ export function FukumenzanTutorial({
     letter,
     place,
     last,
-    result,
   }: {
     letter: number;
     place: number;
     last: boolean;
-    result: boolean;
   }) {
     const marked = markedLetters.includes(letter);
     return (
       <>
         <TutorialSpotlight
           active={spotlighting && (marked || spotlitPlaces.includes(place))}
-          className="inset-[6%] rounded-[14%]"
+          className="inset-0"
         />
-        {}
-        {}
-        {marked &&
-          (pointedLetter === letter &&
-          (stepPointer === null ? last : stepPointer.place === place) ? (
-            <TutorialCue
-              kind="pointer"
-              placement={
-                stepPointer?.placement ?? (result ? "below" : "center")
-              }
-              recallId={recallId}
-            />
-          ) : (
-            <TutorialCue kind="mark" recallId={recallId} />
-          ))}
+        {/* マスはすき間なく並ぶので、印の縁が筆算の線や隣のマスを覆わないよう、マスの内側に付ける。 */}
+        {marked && (
+          <span className="pointer-events-none absolute inset-[3px] rounded-sm">
+            {pointedLetter === letter &&
+            (stepPointer === null ? last : stepPointer.place === place) ? (
+              <TutorialCue
+                kind="pointer"
+                placement={stepPointer?.placement ?? "center"}
+                recallId={recallId}
+              />
+            ) : (
+              <TutorialCue kind="mark" recallId={recallId} />
+            )}
+          </span>
+        )}
         {acknowledgedLetter === letter && (
           <TutorialCue kind="acknowledgement" id={boardState.moveCount} />
         )}
@@ -415,85 +420,83 @@ export function FukumenzanTutorial({
     const cuedDigit: FukumenzanDigit | null =
       cueTarget?.kind === "card" ? cueTarget.digit : null;
     return (
-      <div
-        ref={playBodyRef}
-        className="mx-auto flex size-full max-w-sm flex-col gap-2 pb-2 sm:max-w-3xl"
-      >
-        <div className="flex min-h-0 flex-1 items-center justify-center [container-type:size]">
-          <TutorialCrossFadeIntroScene
-            scene={scene}
-            playing={scenePlaying}
-            onSceneEnd={onSceneEnd}
-          >
-            {(showsGoal) => (
-              <div className="flex size-full items-center justify-center [container-type:size]">
-                <FukumenzanEquationBoard
-                  problem={FUKUMENZAN_TUTORIAL_PROBLEM}
-                  letters={FUKUMENZAN_TUTORIAL_LETTERS}
-                  puzzleState={
-                    showsGoal
-                      ? goalBoardState.puzzleState
-                      : boardState.puzzleState
-                  }
-                  leadingZeroLetters={[]}
-                  miscalculatedColumns={
-                    showsGoal
-                      ? []
-                      : getFukumenzanTutorialMiscalculatedColumns(
-                          situation,
-                          boardState,
-                        )
-                  }
-                  selection={showsGoal ? null : input.selection}
-                  drag={showsGoal ? null : input.drag}
-                  clearing={!showsGoal && progress.phase === "solved"}
-                  interactionDisabled={showsGoal || !playing}
-                  getLetterHandlers={input.getLetterHandlers}
-                  onClearAnimationComplete={handleClearAnimationComplete}
-                  renderTileCue={showsGoal ? undefined : renderTileCue}
-                  framedLetters={showsGoal ? [] : markedLetters}
-                  spotlighting={!showsGoal && spotlighting}
-                />
-              </div>
-            )}
-          </TutorialCrossFadeIntroScene>
-        </div>
-        <div className="mx-auto grid w-full max-w-sm shrink-0 grid-cols-2">
-          {}
+      <div ref={playBodyRef} className="size-full">
+        <div className="size-full pb-2 [container-type:size]">
           <div
-            className="col-start-2 grid"
-            {...fukumenzanSelectionKeeperAttributes}
+            className="mx-auto flex min-h-full flex-col justify-center"
+            style={{ width: boardSize.width }}
           >
-            <PlayActionButton
-              icon={<Pencil />}
-              tone={fukumenzanToneClassNames.notesToggle}
-              label={FUKUMENZAN_INPUT_LABELS.notes}
-              active={notesMode}
-              onClick={handleToggleNotesMode}
-              disabled={!playing}
-              overlay={cueTarget?.kind === "notes" ? renderPointer() : null}
-            />
+            {/* マスと札を指す指は下へはみ出す。導入から替わる間は重なりの順が盤の中に閉じるので、盤・札の順に下の段より前に出す。 */}
+            <div className="relative z-2" style={{ height: boardSize.height }}>
+              <TutorialCrossFadeIntroScene
+                scene={scene}
+                playing={scenePlaying}
+                onSceneEnd={onSceneEnd}
+              >
+                {(showsGoal) => (
+                  <FukumenzanEquationBoard
+                    problem={FUKUMENZAN_TUTORIAL_PROBLEM}
+                    letters={FUKUMENZAN_TUTORIAL_LETTERS}
+                    puzzleState={
+                      showsGoal
+                        ? goalBoardState.puzzleState
+                        : boardState.puzzleState
+                    }
+                    leadingZeroLetters={[]}
+                    miscalculatedColumns={
+                      showsGoal
+                        ? []
+                        : getFukumenzanTutorialMiscalculatedColumns(
+                            situation,
+                            boardState,
+                          )
+                    }
+                    selection={showsGoal ? null : input.selection}
+                    drag={showsGoal ? null : input.drag}
+                    clearing={!showsGoal && progress.phase === "solved"}
+                    interactionDisabled={showsGoal || !playing}
+                    getLetterHandlers={input.getLetterHandlers}
+                    onClearAnimationComplete={handleClearAnimationComplete}
+                    renderTileCue={showsGoal ? undefined : renderTileCue}
+                    spotlighting={!showsGoal && spotlighting}
+                  />
+                )}
+              </TutorialCrossFadeIntroScene>
+            </div>
+            <div className="relative z-1 pt-4.5">
+              <FukumenzanCardRow
+                letters={FUKUMENZAN_TUTORIAL_LETTERS}
+                puzzleState={
+                  scene === "goal"
+                    ? goalBoardState.puzzleState
+                    : boardState.puzzleState
+                }
+                selection={input.selection}
+                drag={input.drag}
+                interactionDisabled={!playing}
+                notesMode={notesMode}
+                getCardHandlers={input.getCardHandlers}
+                getEmptySlotHandlers={input.getEmptySlotHandlers}
+                hint={
+                  cuedDigit === null
+                    ? null
+                    : { digit: cuedDigit, content: renderPointer() }
+                }
+              />
+            </div>
+            <div className="flex justify-end pt-3.5">
+              <div className="w-2/5" {...fukumenzanSelectionKeeperAttributes}>
+                <PlayToolButton
+                  active={notesMode}
+                  disabled={!playing}
+                  overlay={cueTarget?.kind === "notes" ? renderPointer() : null}
+                  onClick={handleToggleNotesMode}
+                >
+                  {FUKUMENZAN_INPUT_LABELS.notes}
+                </PlayToolButton>
+              </div>
+            </div>
           </div>
-        </div>
-        <div className="shrink-0">
-          <FukumenzanCardRow
-            puzzleState={
-              scene === "goal"
-                ? goalBoardState.puzzleState
-                : boardState.puzzleState
-            }
-            selection={input.selection}
-            drag={input.drag}
-            interactionDisabled={!playing}
-            notesMode={notesMode}
-            getCardHandlers={input.getCardHandlers}
-            getEmptySlotHandlers={input.getEmptySlotHandlers}
-            hint={
-              cuedDigit === null
-                ? null
-                : { digit: cuedDigit, content: renderPointer() }
-            }
-          />
         </div>
         {input.drag && <FukumenzanDraggedCard drag={input.drag} />}
       </div>

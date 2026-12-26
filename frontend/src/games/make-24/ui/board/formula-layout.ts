@@ -3,27 +3,57 @@ import type {
   Make24FormulaToken,
 } from "@/games/make-24/puzzle/formula";
 import { make24OperatorSymbols } from "@/games/make-24/puzzle/operator";
-import type { Make24Rational } from "@/games/make-24/puzzle/rational";
 
-const DIGIT_WIDTH_EM = 0.637;
-const OPERATOR_WIDTH_EM = 0.62;
-const PARENTHESIS_WIDTH_EM = 0.38;
+/** 1字ごとに取る枠の幅。`font-sans` は端末の標準の書体で描き、字の幅が端末で違うので、Inter の字の幅に決めて枠の中央に字を置く。 */
+const GLYPH_WIDTHS_EM: Readonly<Record<string, number>> = {
+  "0": 0.646,
+  "1": 0.415,
+  "2": 0.616,
+  "3": 0.627,
+  "4": 0.656,
+  "5": 0.603,
+  "6": 0.63,
+  "7": 0.571,
+  "8": 0.629,
+  "9": 0.63,
+  "(": 0.369,
+  ")": 0.369,
+};
+const OPERATOR_WIDTH_EM = 0.667;
 /** 入力位置の線が隣の字に触れないための、字と字の間の空き。線を動かしても字がずれないよう、いつも空けておく。 */
-const TOKEN_GAP_EM = 0.05;
+const TOKEN_GAP_EM = 0.065;
 /** 記号の無い所で並んだ数を、1つの数に見せないための空き。 */
 const ADJACENT_NUMBER_GAP_EM = 0.28;
 
-/** 式の行の幅。2けたの数4つ・記号3つ・かっこ2組が、ちょうど入る。 */
-export const FORMULA_ROW_WIDTH_EM = 9.1;
-/** かっこが3組以上の式だけ字を縮める。1字ごとに大きさを変えないよう、段階で持つ。 */
-const formulaRowCapacitiesEm = [FORMULA_ROW_WIDTH_EM, 10, 11.8] as const;
+/** 用紙の幅。用紙の上の大きさと位置は、この幅のときの px で決める。 */
+export const FORMULA_PAPER_WIDTH = 345;
+export const FORMULA_PAPER_COLUMN_COUNT = 15;
+export const FORMULA_PAPER_CELL =
+  FORMULA_PAPER_WIDTH / FORMULA_PAPER_COLUMN_COUNT;
+export const FORMULA_ROW_WIDTH = FORMULA_PAPER_WIDTH - FORMULA_PAPER_CELL * 2;
+const MAX_FORMULA_FONT_SIZE = 46;
 
-/** 式の字に対する「= 24」の字の大きさ。 */
-export const FORMULA_TARGET_SCALE = 1.75;
-/** 「= 24」の行のうち、24以外の値に使える幅（「= 24」の字の大きさの em）。 */
-const VALUE_MAX_WIDTH_EM = 2.45;
-export const FRACTION_DIGIT_SCALE = 0.54;
-const FRACTION_PADDING_EM = 0.1;
+/** 式の段・答えの段の方眼の行数と、字を乗せる線の、それぞれの段の上からの行数。 */
+export const formulaPaperRows = {
+  // 結果へ移るとき、画面を切り抜くピースの上の辺のくぼみが用紙に掛かるので、式をくぼみの下に置く。
+  play: { formula: 7, formulaBaseline: 6, answer: 5, answerBaseline: 3 },
+  figure: { formula: 4, formulaBaseline: 3, answer: 3, answerBaseline: 2 },
+} as const;
+
+export type FormulaPaperLayout = keyof typeof formulaPaperRows;
+
+export function getFormulaPaperHeight(layout: FormulaPaperLayout): number {
+  const { formula, answer } = formulaPaperRows[layout];
+  return (formula + answer) * FORMULA_PAPER_CELL;
+}
+
+/** 用紙の幅を100cqwとしたときの長さ。 */
+export function toFormulaPaperLength(size: number): string {
+  return `calc(${size} * 100cqw / ${FORMULA_PAPER_WIDTH})`;
+}
+
+/** かっこが3組以上の式だけ字を縮める。1字ごとに大きさを変えないよう、2組までの幅に足す分を段階で持つ。 */
+const extraRowCapacitiesEm = [0, 0.9, 2.7] as const;
 
 export type FormulaGlyph = {
   text: string;
@@ -34,13 +64,21 @@ export type FormulaGlyph = {
   gapBeforeEm: number;
 };
 
+function measureTextEm(text: string): number {
+  return [...text].reduce(
+    (width, character) =>
+      width + (GLYPH_WIDTHS_EM[character] ?? OPERATOR_WIDTH_EM),
+    0,
+  );
+}
+
 function createTokenGlyph(
   token: Make24FormulaToken,
 ): Pick<FormulaGlyph, "text" | "widthEm"> {
   switch (token.kind) {
     case "number": {
       const text = String(token.value);
-      return { text, widthEm: text.length * DIGIT_WIDTH_EM };
+      return { text, widthEm: measureTextEm(text) };
     }
     case "operator":
       return {
@@ -48,9 +86,9 @@ function createTokenGlyph(
         widthEm: OPERATOR_WIDTH_EM,
       };
     case "open":
-      return { text: "(", widthEm: PARENTHESIS_WIDTH_EM };
+      return { text: "(", widthEm: measureTextEm("(") };
     case "close":
-      return { text: ")", widthEm: PARENTHESIS_WIDTH_EM };
+      return { text: ")", widthEm: measureTextEm(")") };
   }
 }
 
@@ -94,7 +132,7 @@ export function listFormulaGlyphs(
             text: pendingDigits,
             tone: "pending",
             tokenIndex: null,
-            widthEm: pendingDigits.length * DIGIT_WIDTH_EM,
+            widthEm: measureTextEm(pendingDigits),
             gapBeforeEm: caret === 0 ? 0 : TOKEN_GAP_EM,
           },
         ];
@@ -148,30 +186,42 @@ export function listFlawedGlyphRanges(
   return ranges;
 }
 
-export function getFormulaRowCapacityEm(
-  glyphs: readonly FormulaGlyph[],
-): number {
-  const rowWidth = measureFormulaGlyphsEm(glyphs);
-  return (
-    formulaRowCapacitiesEm.find((capacity) => rowWidth <= capacity) ?? rowWidth
+/** 4つの数・記号3つ・かっこ2組の式の幅。 */
+function measureFullRowEm(numbers: readonly number[]): number {
+  return measureFormulaGlyphsEm(
+    listFormulaGlyphs(
+      {
+        tokens: [
+          { kind: "open" },
+          { kind: "open" },
+          ...numbers.flatMap((value, cardIndex): Make24FormulaToken[] => [
+            ...(cardIndex === 0
+              ? []
+              : [{ kind: "operator", operator: "add" } as const]),
+            { kind: "number", cardIndex, value },
+          ]),
+          { kind: "close" },
+          { kind: "close" },
+        ],
+        caret: 0,
+      },
+      0,
+      null,
+    ),
   );
 }
 
-/** 24以外の値を「≠ 24」の左の空きに収める、字の大きさの倍率。 */
-export function getFormulaValueScale({
-  numerator,
-  denominator,
-}: Make24Rational): number {
-  const digitCount = Math.max(
-    ...[Math.abs(numerator), denominator].map((part) => String(part).length),
-  );
-  const magnitudeWidth =
-    denominator === 1
-      ? digitCount * DIGIT_WIDTH_EM
-      : digitCount * DIGIT_WIDTH_EM * FRACTION_DIGIT_SCALE +
-        FRACTION_PADDING_EM;
-  const width = magnitudeWidth + (numerator < 0 ? OPERATOR_WIDTH_EM : 0);
-  return Math.min(1, VALUE_MAX_WIDTH_EM / width);
+export function getFormulaFontSize(
+  numbers: readonly number[],
+  glyphs: readonly FormulaGlyph[],
+): number {
+  const fullRowWidth = measureFullRowEm(numbers);
+  const rowWidth = measureFormulaGlyphsEm(glyphs);
+  const capacity =
+    extraRowCapacitiesEm
+      .map((extra) => fullRowWidth + extra)
+      .find((candidate) => rowWidth <= candidate) ?? rowWidth;
+  return Math.min(MAX_FORMULA_FONT_SIZE, FORMULA_ROW_WIDTH / capacity);
 }
 
 /** 字の並びの左右の端から、`x` にいちばん近い入力位置を選ぶ。 */

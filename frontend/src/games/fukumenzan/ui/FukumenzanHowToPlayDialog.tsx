@@ -1,4 +1,3 @@
-import { Undo2 } from "lucide-react";
 import { HowToPlayExample } from "@/components/HowToPlayExample";
 import {
   type HowToPlayMenuOperation,
@@ -9,8 +8,9 @@ import { HowToPlayOverlay } from "@/components/HowToPlayOverlay";
 import { HowToPlayRule } from "@/components/HowToPlayRule";
 import { HowToPlayScoreRow } from "@/components/HowToPlayScoreRow";
 import { HowToPlaySection } from "@/components/HowToPlaySection";
-import { PlayActionButton } from "@/components/PlayActionButton";
 import { playMenuOperationItems } from "@/components/play-menu-operations";
+import { getPlaySceneAttributes } from "@/components/play-scene";
+import { UndoButton } from "@/components/UndoButton";
 import { difficultyLevels } from "@/games/difficulty";
 import pictogramSvg from "@/games/fukumenzan/assets/pictogram.svg?raw";
 import { FUKUMENZAN_DISPLAY_NAME } from "@/games/fukumenzan/display-name";
@@ -64,7 +64,6 @@ const splitLevels = difficultyLevels
   .map(({ id }) => id)
   .filter((id) => getFukumenzanPoolSplitCount(id) > 0);
 
-/** 例と図を並べる面に敷く地。式のマスは地を透かして描くので、面そのものを本番と同じ色の紙にする。 */
 const panelGround = <FukumenzanGround />;
 
 /** 形のルール。できる形とできない形を、どちらも触れる例にして対で並べる。 */
@@ -184,7 +183,7 @@ export function FukumenzanHowToPlayDialog({
             carryTwoRuleExample,
           )}
           {renderSingleRule(
-            "足し算が/合わない桁には/答えの下に/赤い線が/出ます。/線は一の位から/すき間なく/埋まっている桁にだけ/出ます。",
+            "足し算が/合わない桁は/薄い赤に/なり/答えの下に/赤い線が/出ます。/知らせは/一の位から/すき間なく/埋まっている桁にだけ/出ます。",
             miscalculationLineRuleExample,
           )}
         </>
@@ -205,19 +204,19 @@ export function FukumenzanHowToPlayDialog({
               moveOperationExample,
             )}
             {renderOperation(
-              "札の入った文字を/押してから/点線の枠を/押すと/札が/元の所へ/戻ります。/札の並びへ/運んでも/戻ります。",
+              "札の入った文字を/押してから/札の並びの/淡い数字を/押すと/札が/元の所へ/戻ります。/札の並びへ/運んでも/戻ります。",
               returnOperationExample,
             )}
           </HowToPlaySection>
           <HowToPlaySection title="メモの書き方">
             {renderOperation(
-              `「${notes}」を/オンにして/文字と/札を/押すと/その文字に/入るかもしれない/数字を/候補として/書けます。/同じ札を/もう一度/押すと/消えます。/「${notes}」が/オンの間は/札が/鉛筆で/書く数字に/変わります。`,
+              `「${notes}」を/オンにして/文字と/札を/押すと/その文字に/入るかもしれない/数字を/候補として/書けます。/同じ札を/もう一度/押すと/消えます。/「${notes}」が/オンの間は/札の数字が/小さく/なり、/書いた数字は/青い地に/なります。`,
               candidateOperationExample,
             )}
             <li>
               <HowToPlayRule
                 headingLevel={4}
-                text={`候補は/その文字の/全部の場所に/出て、/「${notes}」を/オフにしても/残ります。/ほかの文字に/入っている数字の/候補は/淡く/描かれます。/文字に/札を/入れると/候補は/札の下に/隠れます。`}
+                text={`候補は/その文字の/全部の場所に/出て、/「${notes}」を/オフにしても/残ります。/ほかの文字に/入っている数字の/候補は/淡く/描かれます。/文字に/札を/入れると/候補は/隠れます。`}
                 arrangement="stacked"
                 resettable={false}
                 ground={panelGround}
@@ -234,20 +233,20 @@ export function FukumenzanHowToPlayDialog({
               />
             </li>
             {renderOperation(
-              `「${notes}」が/オンなら/ほかの文字に/入っている数字も/淡い数字の枠を/押して/書いたり/消したり/できます。`,
+              `「${notes}」が/オンなら/ほかの文字に/入っている数字も/札の並びの/淡い数字を/押して/書いたり/消したり/できます。`,
               usedCandidateOperationExample,
             )}
           </HowToPlaySection>
           <HowToPlaySection title="やり直し">
             <HowToPlayOperationRow
               visual={
-                // 本番の待ったのボタンそのままの、押しても何も起きない静止の図。
-                <span aria-hidden="true" inert className="flex">
-                  <PlayActionButton
-                    icon={<Undo2 />}
-                    label={undo}
-                    onClick={ignoreFigureEvent}
-                  />
+                <span
+                  aria-hidden="true"
+                  inert
+                  className="flex"
+                  {...getPlaySceneAttributes(fukumenzanGroundDesign)}
+                >
+                  <UndoButton disabled={false} onUndo={ignoreFigureEvent} />
                 </span>
               }
               text={`「${undo}」を/押すと/最後に/動かした札か/書いたり/消したりした/候補が/元に/戻ります。`}
