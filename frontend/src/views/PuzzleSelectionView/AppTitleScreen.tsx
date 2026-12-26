@@ -1,5 +1,5 @@
 import { Dialog as DialogPrimitive } from "radix-ui";
-import { type MouseEvent, useRef } from "react";
+import { type CSSProperties, type MouseEvent, useRef } from "react";
 import { Link } from "react-router";
 
 import { playGameSelectSound } from "@/components/app-decision-sound";
@@ -12,6 +12,7 @@ import { Progress } from "@/components/ui/progress";
 import { SettingsButton } from "@/features/settings/SettingsButton";
 import type { AppLaunchTitle } from "@/lib/app-launch";
 import type { Path } from "@/router";
+import "@/views/PuzzleSelectionView/AppTitleScreen.css";
 
 type AppTitleScreenGame = {
   name: string;
@@ -78,18 +79,17 @@ export function AppTitleScreen({ title, games, onEnter }: AppTitleScreenProps) {
             <SettingsButton />
           </div>
 
-          <div className="flex shrink-0 grow flex-col items-center justify-center gap-10 px-6 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] sm:gap-12 landscape-phone:gap-5">
-            <DialogTitle className="flex justify-center">
+          <div
+            className="app-title"
+            style={{ "--game-count": games.length } as CSSProperties}
+          >
+            <DialogTitle className="app-title__logo">
               <BrandMark size="title" />
             </DialogTitle>
 
-            {}
-            <ul className="flex max-w-68 flex-wrap justify-center gap-3 sm:max-w-92 sm:gap-4 lg:max-w-188 landscape-phone:max-w-120 landscape-phone:gap-3">
+            <ul className="app-title__games">
               {games.map((game) => (
-                <li
-                  key={game.to}
-                  className="relative size-14 sm:size-20 landscape-phone:size-14"
-                >
+                <li key={game.to} className="app-title__game">
                   {/* 読み込み中も同じ要素のまま押せなくし、入れるようになったときにピクトグラムを描き直さない。 */}
                   <Link
                     to={game.to}
@@ -112,23 +112,25 @@ export function AppTitleScreen({ title, games, onEnter }: AppTitleScreenProps) {
               ))}
             </ul>
 
-            <div className="flex h-10 w-40 items-center justify-center">
-              {title.status === "loading" ? (
-                <Progress
-                  value={Math.round(title.progressRatio * 100)}
-                  aria-label="効果音の読み込み"
-                  appearance="launch"
-                />
-              ) : (
-                <Button
-                  type="button"
-                  variant="title-entry"
-                  size="fill"
-                  onClick={enter}
-                >
-                  タップしてはじめる
-                </Button>
-              )}
+            <div className="app-title__start">
+              <div className="flex h-10 w-40 items-center justify-center">
+                {title.status === "loading" ? (
+                  <Progress
+                    value={Math.round(title.progressRatio * 100)}
+                    aria-label="効果音の読み込み"
+                    appearance="launch"
+                  />
+                ) : (
+                  <Button
+                    type="button"
+                    variant="title-entry"
+                    size="fill"
+                    onClick={enter}
+                  >
+                    タップしてはじめる
+                  </Button>
+                )}
+              </div>
             </div>
           </div>
         </DialogPrimitive.Content>
