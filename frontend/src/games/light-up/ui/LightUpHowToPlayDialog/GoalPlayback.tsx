@@ -91,21 +91,19 @@ export function GoalPlayback() {
   return (
     <HowToPlayGoalFrame
       board={
-        <div className="p-2">
-          <LightUpClearAnimation
-            active={celebrating}
-            stepCount={goalClearStepCount}
-            onComplete={finishCelebration}
-          >
-            <HowToPlayFigure
-              figure={figure}
-              size="goal"
-              label="ゴールの盤面"
-              operation={operation}
-              completed={celebrating || settled}
-            />
-          </LightUpClearAnimation>
-        </div>
+        <LightUpClearAnimation
+          active={celebrating}
+          stepCount={goalClearStepCount}
+          onComplete={finishCelebration}
+        >
+          <HowToPlayFigure
+            figure={figure}
+            size="goal"
+            label="ゴールの盤面"
+            operation={operation}
+            completed={celebrating || settled}
+          />
+        </LightUpClearAnimation>
       }
       skippable={!settled}
       skipLabel="映し終えた姿まで飛ばす"

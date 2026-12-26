@@ -2,11 +2,11 @@ import type { CSSProperties } from "react";
 
 export const blueprintColors = {
   "blind-floor": "#7090c6",
-  "covered-floor": "#eaeef6",
-  "completed-floor": "#ecf4ff",
+  "covered-floor": "#e0ecfc",
+  "completed-floor": "#ffffff",
   sight: "rgb(255 255 255 / 0.85)",
   "wall-line": "#ffffff",
-  "online-lamp": "#4fdb93",
+  "completed-wall-line": "var(--play-own-color)",
   "mark-blind": "#ffffff",
   "mark-covered": "#3f63a5",
   press: "rgb(255 255 255 / 0.2)",

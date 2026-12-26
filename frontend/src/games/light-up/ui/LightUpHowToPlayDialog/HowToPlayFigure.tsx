@@ -41,14 +41,14 @@ const cellSizeVariables = {
   inherited: "var(--light-up-figure-cell)",
 } as const satisfies Record<Exclude<HowToPlayFigureSize, "goal">, string>;
 
-// Tailwind がクラス名を静的に読めるよう、地の `shadow-[…]` と、地の場所を空ける `p-2` には同じ幅を直に書く。
+// Tailwind がクラス名を静的に読めるよう、地の `p-2` には同じ幅を直に書く。
 const GOAL_GROUND_MARGIN_PX = 8;
 
 /** 盤面の両側に付く 8px の地の合計。 */
 const GOAL_GROUND_WIDTH_PX = GOAL_GROUND_MARGIN_PX * 2;
 
 const groundClassNames = {
-  goal: "shadow-[0_0_0_8px_var(--play-ground-color)]",
+  goal: "box-content p-2",
   example: "shadow-[0_0_0_4px_var(--play-ground-color)]",
   inherited: "shadow-[0_0_0_4px_var(--play-ground-color)]",
 } as const satisfies Record<HowToPlayFigureSize, string>;

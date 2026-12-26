@@ -13,7 +13,7 @@ type LightUpClearAnimationProps = {
 const CLEAR_STEP_INTERVAL_MS = 260;
 const CLEAR_STEP_DURATION_MS = 520;
 const CLEAR_STEP_PEAK_OFFSET = 0.3;
-/** 段の中で、カメラのランプが点き切るまでの時間。段の音はここに合わせる。 */
+/** 段の中で、映した床が白くなり切るまでの時間。段の音はここに合わせる。 */
 export const CLEAR_STEP_PEAK_MS =
   CLEAR_STEP_DURATION_MS * CLEAR_STEP_PEAK_OFFSET;
 const CLEAR_FINISH_DURATION_MS = 760;
@@ -24,7 +24,7 @@ export function getClearStepOffsetMs(step: number): number {
   return step * CLEAR_STEP_INTERVAL_MS;
 }
 
-/** 最後の段のランプが点き切った後、壁の線が緑に変わる仕上げを始める時刻。 */
+/** 最後の段の床が白くなった後、壁の線の色が変わる仕上げを始める時刻。 */
 export function getClearFinishOffsetMs(stepCount: number): number {
   return (
     getClearStepOffsetMs(Math.max(0, stepCount - 1)) +
@@ -39,16 +39,11 @@ const stepKeyframesByPart = {
     { transform: "scale(1.14)", offset: CLEAR_STEP_PEAK_OFFSET },
     { transform: "scale(1)" },
   ],
-  lamp: [
-    { opacity: 0 },
-    { opacity: 1, offset: CLEAR_STEP_PEAK_OFFSET },
-    { opacity: 1 },
-  ],
   sight: [{ opacity: 1 }, { opacity: 0 }],
   floor: [
     { backgroundColor: blueprintColors["covered-floor"] },
     {
-      backgroundColor: blueprintColors["wall-line"],
+      backgroundColor: blueprintColors["completed-floor"],
       offset: CLEAR_STEP_PEAK_OFFSET,
     },
     { backgroundColor: blueprintColors["completed-floor"] },
@@ -61,12 +56,12 @@ const finishKeyframes: Keyframe[] = [
     strokeWidth: "var(--light-up-wall-line-width)",
   },
   {
-    stroke: blueprintColors["online-lamp"],
+    stroke: blueprintColors["completed-wall-line"],
     strokeWidth: "calc(var(--light-up-wall-line-width) * 1.5)",
     offset: 0.4,
   },
   {
-    stroke: blueprintColors["online-lamp"],
+    stroke: blueprintColors["completed-wall-line"],
     strokeWidth: "var(--light-up-wall-line-width)",
   },
 ];
@@ -96,7 +91,7 @@ function animateSteps(container: HTMLElement): Animation[] {
   });
 }
 
-/** カメラのランプを上の行から段ごとに点け、最後に壁の線を緑に変えて結果へ進める。 */
+/** 映した床を上のカメラから段ごとに白くし、最後に壁の線の色を変えて結果へ進める。 */
 export function LightUpClearAnimation({
   active,
   stepCount,
