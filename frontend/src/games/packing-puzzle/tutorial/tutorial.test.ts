@@ -197,7 +197,7 @@ describe("packingPuzzleTutorial", () => {
       carryStep,
       drop(turnedPieceIndex, { row: 3, column: 1 }),
       "枠からはみ出しました",
-      "濃い影が印に重なったら離します",
+      "灰色の影が印に重なったら離します",
     ],
     [
       "ピースを選ぶ手順で、違うピースが置いてあるピースに重なる所",
@@ -218,7 +218,7 @@ describe("packingPuzzleTutorial", () => {
       performAll(chooseStep, listTurns(longPieceIndex)),
       drop(longPieceIndex, { row: 0, column: 0 }),
       "丸いクッキーに重なりました",
-      "濃い影が印に重なったら離します",
+      "灰色の影が印に重なったら離します",
     ],
     [
       "置く所を選ぶ手順で違う所に置いた後に、ほかのピースが丸いクッキーに重なる所",
@@ -232,7 +232,7 @@ describe("packingPuzzleTutorial", () => {
       freePlay,
       drop(lastPieceIndexes[0], { row: 1, column: 0 }),
       "置いてあるピースに重なりました",
-      "濃い影が出る所で離します",
+      "灰色の影が出る所で離します",
     ],
   ] as const;
 
@@ -279,7 +279,7 @@ describe("describePackingPuzzleTutorialOffStep", () => {
       "合うピースを合う向きで違う所に置いた手",
       turned,
       drop(longPieceIndex, elsewhere),
-      "濃い影が印に重なったら離します",
+      "灰色の影が印に重なったら離します",
     ],
     [
       "違うピースを置いた手",

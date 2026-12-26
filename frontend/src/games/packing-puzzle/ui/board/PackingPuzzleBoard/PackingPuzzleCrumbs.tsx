@@ -94,7 +94,7 @@ export function PackingPuzzleCrumbs({
           width={0.07 + (index % 2) * 0.03}
           height={0.07}
           rx={0.02}
-          fill={index % 2 === 0 ? dough.edge : dough.toasted}
+          fill={index % 2 === 0 ? dough.mark : dough.face}
           opacity={0}
         />
       ))}

@@ -7,10 +7,9 @@ function getPointKey([x, y]: OutlinePoint): string {
   return `${x},${y}`;
 }
 
-/** 占めるマスの外周を `inset` だけ内側へずらした、曲がり角の並び。外周は時計回りで、穴の周りは反時計回りになる。 */
-function listOutlineLoops(
+/** 占めるマスの外周の、マスの角の並び。外周は時計回りで、穴の周りは反時計回りになる。 */
+function listCellCornerLoops(
   cells: readonly PackingPuzzleCell[],
-  inset: number,
 ): OutlinePoint[][] {
   // マスごとの4辺を時計回りに集め、隣のマスと共有する辺を除くと外周が残る。
   const occupied = new Set(cells.map(({ row, column }) => `${row},${column}`));
@@ -58,9 +57,16 @@ function listOutlineLoops(
     }
     loops.push(loop);
   }
+  return loops;
+}
 
+/** 占めるマスの外周を `inset` だけ内側へずらした、曲がり角の並び。 */
+function listOutlineLoops(
+  cells: readonly PackingPuzzleCell[],
+  inset: number,
+): OutlinePoint[][] {
   // 向きの変わる所だけを残し、前後の辺の内側（進む向きの右手）へずらす。
-  return loops.map((loop) =>
+  return listCellCornerLoops(cells).map((loop) =>
     loop.flatMap(([x, y], index): OutlinePoint[] => {
       const [previousX, previousY] = loop.at(index - 1)!;
       const [nextX, nextY] = loop[(index + 1) % loop.length]!;
@@ -95,35 +101,78 @@ export function createStraightOutlinePath(
     .join("");
 }
 
-/** クッキーの縁の、マスの境からの引っ込みと波1つの幅（1マスを 1 とした長さ）。波の幅がこの値のとき、波の先がマスの境に届く。 */
-export const COOKIE_EDGE_INSET_CELLS = 0.063;
-export const COOKIE_CRINKLE_WIDTH_CELLS = 0.25;
+/** クッキーの縁の波が、マスの境から張り出す深さ（1マスを 1 とした長さ）。 */
+export const COOKIE_WAVE_DEPTH_CELLS = 0.045;
+/** 1マスの辺に並べる波の数。整数にすると、どちらの向きになぞっても同じ波になる。 */
+const WAVES_PER_CELL = 3;
+const SAMPLES_PER_CELL = 36;
+/** 曲がり角の丸みに使う、辺の両端の長さ。 */
+const CORNER_CELLS = 0.14;
+/** 曲がり角へ向けて波を静める長さ。 */
+const WAVE_FADE_CELLS = 0.12;
 
-/** 弧の半径を弧の幅の何倍にするか。大きいほど波が浅い。 */
-export const CRINKLE_RADIUS_RATIO = 0.62;
+function smoothStep(value: number): number {
+  const ratio = Math.min(1, Math.max(0, value));
+  return ratio * ratio * (3 - 2 * ratio);
+}
 
-/** 外へふくらむ弧を並べた、型抜きの菓子の縁。弧の幅は `crinkleWidth` に近い、辺を割り切る長さにする。 */
-export function createCrinkledOutlinePath(
+/**
+ * 型抜きの菓子の縁。どのマスの辺にも同じ波を付け、どの形をどう回しても隣の縁とすき間なくかみ合わせる。曲がる所は、波を静めてから
+ * 丸みでつなぐ。
+ */
+export function createCookieOutlinePath(
   cells: readonly PackingPuzzleCell[],
-  inset: number,
-  crinkleWidth: number,
 ): string {
-  return listOutlineLoops(cells, inset)
+  return listCellCornerLoops(cells)
     .map((loop) => {
-      const arcs = loop.flatMap(([x, y], index) => {
-        const [nextX, nextY] = loop[(index + 1) % loop.length]!;
-        const length = Math.hypot(nextX - x, nextY - y);
-        const count = Math.max(1, Math.round(length / crinkleWidth));
-        const radius = formatLength((length / count) * CRINKLE_RADIUS_RATIO);
-        return Array.from({ length: count }, (_, step) => {
-          const ratio = (step + 1) / count;
-          return `A${radius} ${radius} 0 0 1 ${formatPoint([
-            x + (nextX - x) * ratio,
-            y + (nextY - y) * ratio,
-          ])}`;
-        });
+      const sides = loop.map((from, index) => {
+        const to = loop[(index + 1) % loop.length]!;
+        return { from, along: [to[0] - from[0], to[1] - from[1]] as const };
       });
-      return `M${formatPoint(loop[0]!)}${arcs.join("")}Z`;
+      function turnsAt(index: number) {
+        const { along } = sides[index % sides.length]!;
+        const previous = sides.at((index % sides.length) - 1)!.along;
+        return along[0] !== previous[0] || along[1] !== previous[1];
+      }
+      /** 辺を `ratio` だけ進んだ所の、波に乗った点。 */
+      function pointAt(index: number, ratio: number) {
+        const sideIndex = index % sides.length;
+        const {
+          from: [x, y],
+          along: [alongX, alongY],
+        } = sides[sideIndex]!;
+        const fadeIn = turnsAt(sideIndex)
+          ? smoothStep((ratio - WAVE_FADE_CELLS) / WAVE_FADE_CELLS)
+          : 1;
+        const fadeOut = turnsAt(sideIndex + 1)
+          ? smoothStep((1 - WAVE_FADE_CELLS - ratio) / WAVE_FADE_CELLS)
+          : 1;
+        const outward =
+          COOKIE_WAVE_DEPTH_CELLS *
+          Math.sin(2 * Math.PI * WAVES_PER_CELL * ratio) *
+          fadeIn *
+          fadeOut;
+        return formatPoint([
+          x + alongX * ratio + alongY * outward,
+          y + alongY * ratio - alongX * outward,
+        ]);
+      }
+      const lines = sides.map((_, index) => {
+        const start = turnsAt(index) ? CORNER_CELLS : 0;
+        const end = turnsAt(index + 1) ? 1 - CORNER_CELLS : 1;
+        const samples = Array.from(
+          { length: SAMPLES_PER_CELL - 1 },
+          (_, sample) => (sample + 1) / SAMPLES_PER_CELL,
+        ).filter((ratio) => ratio > start && ratio < end);
+        const line = [...samples, end]
+          .map((ratio) => `L${pointAt(index, ratio)}`)
+          .join("");
+        const corner = sides[(index + 1) % sides.length]!.from;
+        return turnsAt(index + 1)
+          ? `${line}Q${formatPoint(corner)} ${pointAt(index + 1, CORNER_CELLS)}`
+          : line;
+      });
+      return `M${pointAt(0, turnsAt(0) ? CORNER_CELLS : 0)}${lines.join("")}Z`;
     })
     .join("");
 }

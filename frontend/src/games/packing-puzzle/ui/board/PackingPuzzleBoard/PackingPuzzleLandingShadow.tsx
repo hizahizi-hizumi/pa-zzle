@@ -6,11 +6,7 @@ import {
   type BoardLayout,
   getCellPoint,
 } from "@/games/packing-puzzle/ui/board/board-geometry";
-import {
-  COOKIE_CRINKLE_WIDTH_CELLS,
-  COOKIE_EDGE_INSET_CELLS,
-  createCrinkledOutlinePath,
-} from "@/games/packing-puzzle/ui/board/cell-outline";
+import { createCookieOutlinePath } from "@/games/packing-puzzle/ui/board/cell-outline";
 
 type PackingPuzzleLandingShadowProps = {
   layout: BoardLayout;
@@ -31,7 +27,7 @@ export function PackingPuzzleLandingShadow({
     <svg
       aria-hidden="true"
       data-landing-shadow=""
-      className="pointer-events-none absolute"
+      className="pointer-events-none absolute overflow-visible"
       style={{
         left: x,
         top: y,
@@ -41,12 +37,8 @@ export function PackingPuzzleLandingShadow({
       viewBox={`0 0 ${columnCount} ${rowCount}`}
     >
       <path
-        d={createCrinkledOutlinePath(
-          cells,
-          COOKIE_EDGE_INSET_CELLS,
-          COOKIE_CRINKLE_WIDTH_CELLS,
-        )}
-        fill="var(--packing-landing)"
+        d={createCookieOutlinePath(cells)}
+        fill="color-mix(in oklab, var(--play-board) 55%, var(--play-line-color))"
       />
     </svg>
   );

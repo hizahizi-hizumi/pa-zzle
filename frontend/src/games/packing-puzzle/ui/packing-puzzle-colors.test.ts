@@ -5,7 +5,7 @@ import { cookieDoughs } from "@/games/packing-puzzle/ui/packing-puzzle-colors";
 
 describe("cookieDoughs", () => {
   const looks = new Set(
-    cookieDoughs.map(({ face, mixIn }) => `${face}/${mixIn?.type}`),
+    cookieDoughs.map(({ face, mixIn }) => `${face}/${mixIn}`),
   );
 
   test("問題集のどの問題でも、ピースの見た目が重ならないだけの種類があること", () => {

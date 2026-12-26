@@ -123,14 +123,15 @@ const steps: readonly PackingPuzzleTutorialStep[] = [
     pieceIndex: turnedPieceIndex,
     message: {
       headline: "このピースを印の所へ運んで置きます",
-      detail: "濃い影が印に重なったら離します",
+      detail: "灰色の影が印に重なったら離します",
     },
     introducedRuleId: null,
     offStepMessage: {
-      headline: "このピースを押さえたまま運び\n濃い影が印に重なったら離します",
+      headline:
+        "このピースを押さえたまま運び\n灰色の影が印に重なったら離します",
       detail: "指で運ぶとピースは指の少し上に見えます",
     },
-    correction: "濃い影が印に重なったら離します",
+    correction: "灰色の影が印に重なったら離します",
   },
   {
     kind: "choose",
@@ -156,7 +157,7 @@ const steps: readonly PackingPuzzleTutorialStep[] = [
       headline: "先にこのピースを置く所を選びます",
       detail: "小さなすき間が残らない所に置きます",
     },
-    correction: "濃い影が出る所で離します",
+    correction: "灰色の影が出る所で離します",
   },
 ];
 
@@ -503,7 +504,7 @@ function describeCorrection(
   pieceIndex: number,
 ): string {
   if (step === null) {
-    return "濃い影が出る所で離します";
+    return "灰色の影が出る所で離します";
   }
   if (step.kind === "avoid" && guideMisplacedPiece(puzzleState) !== null) {
     return "先にこのピースを押して手元に戻します";
@@ -511,7 +512,7 @@ function describeCorrection(
   // 選んだピースは合っているので、選び直させない。
   if (step.kind === "choose" && step.pieceIndex === pieceIndex) {
     return puzzleState[pieceIndex]?.rotation === solution[pieceIndex]?.rotation
-      ? "濃い影が印に重なったら離します"
+      ? "灰色の影が印に重なったら離します"
       : "手元で押してすき間に合う向きに回します";
   }
   return step.correction;

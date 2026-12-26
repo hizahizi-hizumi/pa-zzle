@@ -31,7 +31,6 @@ import { PackingPuzzleLid } from "@/games/packing-puzzle/ui/board/PackingPuzzleB
 import { PackingPuzzleNest } from "@/games/packing-puzzle/ui/board/PackingPuzzleBoard/PackingPuzzleNest";
 import { PackingPuzzlePieceButton } from "@/games/packing-puzzle/ui/board/PackingPuzzleBoard/PackingPuzzlePieceButton";
 import { PackingPuzzleRoundCookies } from "@/games/packing-puzzle/ui/board/PackingPuzzleBoard/PackingPuzzleRoundCookies";
-import { PackingPuzzleSheet } from "@/games/packing-puzzle/ui/board/PackingPuzzleBoard/PackingPuzzleSheet";
 import { PackingPuzzleTin } from "@/games/packing-puzzle/ui/board/PackingPuzzleBoard/PackingPuzzleTin";
 import { PackingPuzzleTrace } from "@/games/packing-puzzle/ui/board/PackingPuzzleBoard/PackingPuzzleTrace";
 import {
@@ -258,7 +257,6 @@ export function PackingPuzzleBoard({
       )}
       style={packingPuzzleColorStyle}
     >
-      {layout.tray !== null && <PackingPuzzleSheet tray={layout.tray} />}
       {trayOrder.map((pieceIndex) => {
         const shape = shapes[pieceIndex]!;
         const placement = getPiecePlacement(layout, shape, pieceIndex, null);
@@ -286,7 +284,7 @@ export function PackingPuzzleBoard({
       />
       {placedPiece !== null && (
         // 並ぶ部品と `key` が重なると、替わった後も前の影が画面に残る。
-        // 置いた所の影は、クッキーがほとんど覆ってから見せる。着いた後では、1コマだけ紙の白が覗く。
+        // 置いた所の影は、クッキーがほとんど覆ってから見せる。着いた後では、1コマだけ缶の底の白が覗く。
         <PackingPuzzleNest
           key={`nest-${placedPiece.operationId}`}
           frame={board.frame}

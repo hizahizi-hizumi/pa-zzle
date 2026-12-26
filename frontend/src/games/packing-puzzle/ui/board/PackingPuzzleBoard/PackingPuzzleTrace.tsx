@@ -1,11 +1,8 @@
-import { memo } from "react";
+import { memo, useId } from "react";
 
+import { PlayRecessFilter } from "@/components/PlayRecessFilter";
 import type { PackingPuzzleShape } from "@/games/packing-puzzle/puzzle/shape";
-import {
-  COOKIE_CRINKLE_WIDTH_CELLS,
-  COOKIE_EDGE_INSET_CELLS,
-  createCrinkledOutlinePath,
-} from "@/games/packing-puzzle/ui/board/cell-outline";
+import { createCookieOutlinePath } from "@/games/packing-puzzle/ui/board/cell-outline";
 import { TRACE_HOLD_MS } from "@/games/packing-puzzle/ui/board/PackingPuzzleBoard/place-timing";
 import { cn } from "@/lib/utils";
 
@@ -18,7 +15,7 @@ type PackingPuzzleTraceProps = {
   shown: boolean;
 };
 
-/** クッキーを取った天板の紙に残る焼き跡。 */
+/** クッキーを取った所に残る、クッキーの形のへこみ。 */
 function PackingPuzzleTraceArt({
   shape: { rowCount, columnCount, cells },
   x,
@@ -26,6 +23,7 @@ function PackingPuzzleTraceArt({
   cellPx,
   shown,
 }: PackingPuzzleTraceProps) {
+  const recessFilterId = `packing-trace-recess-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   return (
     <svg
       aria-hidden="true"
@@ -44,13 +42,15 @@ function PackingPuzzleTraceArt({
       }}
       viewBox={`0 0 ${columnCount} ${rowCount}`}
     >
+      <PlayRecessFilter
+        id={recessFilterId}
+        depth="shallow"
+        unitsPerPixel={1 / cellPx}
+      />
       <path
-        d={createCrinkledOutlinePath(
-          cells,
-          COOKIE_EDGE_INSET_CELLS,
-          COOKIE_CRINKLE_WIDTH_CELLS,
-        )}
-        fill="var(--packing-sheet-trace)"
+        d={createCookieOutlinePath(cells)}
+        className="fill-play-recess"
+        filter={`url(#${recessFilterId})`}
       />
     </svg>
   );

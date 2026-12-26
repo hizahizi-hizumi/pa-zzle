@@ -1,25 +1,12 @@
 import type { CSSProperties } from "react";
 
-export const packingPuzzleColors = {
-  cloth: "#a5d0c9",
-  tin: "#1c6166",
-  "tin-lip": "#3b9092",
+const packingPuzzleColors = {
+  tin: "#2c7475",
+  "tin-lip": "#8fc4bf",
   "tin-print": "#ecc987",
-  "tin-paper": "#fffaf0",
-  "tin-paper-crease": "#eadfca",
-  sheet: "#8b939a",
-  "sheet-paper": "#e9dcc4",
-  "sheet-trace": "#d9c6a3",
-  shadow: "rgb(66 40 30 / 0.24)",
-  nest: "#7d6552",
-  landing: "rgb(66 40 30 / 0.55)",
-  blocked: "#a00016",
-  "blocked-edge": "#fffaf0",
   focus: "#1b5fd0",
   "round-cookie-card": "#dcc29a",
-  "round-cookie-edge": "#9b7650",
-  "round-cookie-toasted": "#b08a60",
-  "round-cookie": "#c6a47b",
+  "round-cookie": "#a87d4c",
 } as const;
 
 export const packingPuzzleColorStyle = Object.fromEntries(
@@ -30,94 +17,70 @@ export const packingPuzzleColorStyle = Object.fromEntries(
 ) as CSSProperties;
 
 export type CookieDough = {
-  /** よく焼けた縁。 */
-  edge: string;
-  /** 縁の内側の、焼き色が薄く付いた帯。 */
-  toasted: string;
   face: string;
-  /** 1マスに1つ開けた焼き穴。 */
-  hole: string;
-  /** `core`: 真ん中に別の生地を通した。`chips`・`sesame`: 粒を混ぜた。 */
-  mixIn: { type: "core" | "chips" | "sesame"; color: string } | null;
+  /** 1マスに1つ付ける、焼き穴か混ぜ物の色。 */
+  mark: string;
+  /** 印の形。`null` は焼き穴だけ、`core` は真ん中に通した別の生地、`chips`・`sesame` は混ぜた粒。 */
+  mixIn: "core" | "chips" | "sesame" | null;
 };
 
 export const plainDough: CookieDough = {
-  edge: "#ad6625",
-  toasted: "#dda052",
-  face: "#f3cd8b",
-  hole: "#b97a35",
+  face: "#eebf77",
+  mark: "#a8691f",
   mixIn: null,
 };
 
 export const cocoaDough: CookieDough = {
-  edge: "#3f2217",
-  toasted: "#613625",
-  face: "#7d4c38",
-  hole: "#432519",
+  face: "#85523d",
+  mark: "#4b291c",
   mixIn: null,
 };
 
 const strawberryDough: CookieDough = {
-  edge: "#ad6625",
-  toasted: "#e08f74",
-  face: "#f2ada3",
-  hole: "#c06a5a",
+  face: "#eda597",
+  mark: "#b85f52",
   mixIn: null,
 };
 
 const matchaDough: CookieDough = {
-  edge: "#8a5f22",
-  toasted: "#a29a45",
-  face: "#b9c272",
-  hole: "#7d7f35",
+  face: "#b3c06b",
+  mark: "#6f7a2c",
   mixIn: null,
 };
 
 const sesameDough: CookieDough = {
-  edge: "#634735",
-  toasted: "#937d68",
-  face: "#b9a995",
-  hole: "#6f5b49",
-  mixIn: { type: "sesame", color: "#2f2824" },
+  face: "#cdc2b1",
+  mark: "#51463c",
+  mixIn: "sesame",
 };
 
 const purpleSweetPotatoDough: CookieDough = {
-  edge: "#7b4a3a",
-  toasted: "#9a7196",
-  face: "#b797bd",
-  hole: "#77507a",
+  face: "#a98cb8",
+  mark: "#694a7a",
   mixIn: null,
 };
 
 const chocolateChipDough: CookieDough = {
-  edge: "#8a4a1c",
-  toasted: "#c07a38",
-  face: "#dc9c57",
-  hole: "#9a5a26",
-  mixIn: { type: "chips", color: "#4a271a" },
+  face: "#d18a45",
+  mark: "#552d1b",
+  mixIn: "chips",
 };
 
 const lemonDough: CookieDough = {
-  edge: "#ad6625",
-  toasted: "#ebbd45",
-  face: "#fae382",
-  hole: "#c08f2c",
+  face: "#f7e07a",
+  mark: "#b48a1c",
   mixIn: null,
 };
 
 const cocoaCoreDough: CookieDough = {
-  edge: "#ad6625",
-  toasted: "#dda052",
-  face: "#f7ddac",
-  hole: "#5a3425",
-  mixIn: { type: "core", color: "#94604a" },
+  face: "#f6e6c9",
+  mark: "#85523d",
+  mixIn: "core",
 };
 
 const berryDough: CookieDough = {
-  edge: "#6b2820",
-  toasted: "#a2453f",
-  face: "#c1605a",
-  hole: "#7f332d",
+  face: "#bb554e",
+  mark: "#75241f",
   mixIn: null,
 };
 
