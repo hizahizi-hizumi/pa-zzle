@@ -39,7 +39,7 @@ const GOAL_GROUND_PADDING = "0.5rem";
 const goalBoardWidth = `min(100cqw, var(--how-to-play-goal-board-max, 100cqw), 100cqh - ${HOW_TO_PLAY_GOAL_REPLAY_ROW_HEIGHT_PX}px - var(--how-to-play-goal-below, 0px))`;
 
 const sizeClassNames = {
-  goal: "rounded-md bg-play-ground",
+  goal: "bg-play-ground",
   example:
     "[--minesweeper-figure-cell:40px] lg:[--minesweeper-figure-cell:48px]",
   inherited: "",

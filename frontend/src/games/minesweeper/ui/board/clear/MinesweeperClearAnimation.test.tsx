@@ -31,10 +31,17 @@ describe("MinesweeperClearAnimation", () => {
     }
   });
 
-  test("完成演出では旗と盤面全体を動かさず開示済みのマスだけを照らすこと", () => {
+  test("完成演出では、盤面全体を動かさず、開いたマスと地雷の絵だけを動かすこと", () => {
     render(
       <MinesweeperClearAnimation active onComplete={onComplete}>
-        <button type="button" data-cell-state="flagged" aria-label="旗">
+        <button
+          type="button"
+          data-cell-state="steppedMine"
+          aria-label="踏んだ地雷"
+        >
+          <svg aria-hidden="true" />
+        </button>
+        <button type="button" data-cell-state="mine" aria-label="地雷">
           <svg aria-hidden="true" />
         </button>
         <button type="button" data-cell-state="revealed" aria-label="開示済み">
@@ -42,11 +49,9 @@ describe("MinesweeperClearAnimation", () => {
         </button>
       </MinesweeperClearAnimation>,
     );
+    const mine = screen.getByRole("button", { name: "地雷" });
     const revealedCell = screen.getByRole("button", { name: "開示済み" });
 
-    expect(animatedElements).toEqual([revealedCell]);
-    expect(
-      screen.getByRole("button", { name: "旗" }).querySelector("svg"),
-    ).not.toBeNull();
+    expect(animatedElements).toEqual([mine.querySelector("svg"), revealedCell]);
   });
 });

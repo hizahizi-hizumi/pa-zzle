@@ -1,31 +1,38 @@
-/** 題材の色。盤と操作の部品の色は `play-*` に従う。 */
+import { playPartStyles } from "@/components/play-part-styles";
+import { cn } from "@/lib/utils";
+
+/** 伏せたマスは、開いたマスの明るい面とも背景とも見分けられる中間の濃さにするので、共通の色とは別に決める。 */
 export const minesweeperToneClassNames = {
-  opened: "fill-[#fbfbf7]",
-  openedShine: "stroke-[#fbfbf7]",
-  turf: "bg-[#b3c174] fill-[#b3c174]",
-  turfRule:
-    "stroke-[color-mix(in_oklab,#b3c174_30%,var(--play-line-color))] stroke-(length:--border-width-play-rule) fill-none [vector-effect:non-scaling-stroke]",
+  covered: "bg-[#98a852] fill-[#98a852]",
+  coveredRule:
+    "outline-[color-mix(in_oklab,#98a852_40%,var(--play-line-color))] stroke-[color-mix(in_oklab,#98a852_40%,var(--play-line-color))] stroke-(length:--border-width-play-rule) fill-none [vector-effect:non-scaling-stroke]",
+  coveredEdge:
+    "stroke-play-line stroke-(length:--border-width-play-line) fill-none [vector-effect:non-scaling-stroke]",
+  clearedMineFace: "fill-play-line",
 } as const;
 
-/** チュートリアルの覆いで、開いたマスを塗る色。開いたマスの面と同じ色にする。 */
-export const MINESWEEPER_OPENED_WASH_COLOR = "#fbfbf7";
+const ONE_CLASS_NAME = "font-medium text-play-line";
+const TWO_CLASS_NAME =
+  "font-semibold text-[color-mix(in_oklab,var(--play-line-color),var(--play-given))]";
+const LARGE_NUMBER_CLASS_NAME = "font-extrabold text-play-given";
 
-/** チュートリアルの覆いで、伏せたマスを塗る色。抜いた伏せたマスが明るく浮いて見える濃さにする。 */
-export const MINESWEEPER_TURF_WASH_COLOR =
-  "color-mix(in oklab, #b3c174 50%, var(--play-line-color))";
-
-/** 解き終えたときに、開いたマスを順に光らせる色。 */
-export const MINESWEEPER_CLEAR_SHINE_COLOR = "#ffe98a";
-
-/** 数字の値ごとの色。数字の大きさを、読む前に見分けられるようにする。 */
-export const minesweeperNumberClassNames: readonly string[] = [
-  "",
-  "text-[#2458c5]",
-  "text-[#1d7340]",
-  "text-[#b42a22]",
-  "text-[#6a3fb5]",
-  "text-[#8f4a0c]",
-  "text-[#0b7285]",
-  "text-[#23291a]",
-  "text-[#565b4d]",
-];
+/** 大きい数字ほど濃く太くして、手がかりの多い所を、字を1つずつ読む前に見つけられるようにする。 */
+export function getMinesweeperNumberClassName({
+  adjacentMineCount,
+  settled,
+}: {
+  adjacentMineCount: number;
+  settled: boolean;
+}): string {
+  if (settled) {
+    return cn(playPartStyles.done, "font-normal");
+  }
+  return cn(
+    playPartStyles.given,
+    adjacentMineCount === 1
+      ? ONE_CLASS_NAME
+      : adjacentMineCount === 2
+        ? TWO_CLASS_NAME
+        : LARGE_NUMBER_CLASS_NAME,
+  );
+}

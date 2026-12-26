@@ -21,23 +21,28 @@ export function InputModeToggle({
 }: InputModeToggleProps) {
   const isFlagMode = mode === "flag";
   return (
-    <div className="grid w-full grid-cols-2">
+    <div className="@container grid w-full grid-cols-2">
       <PlayToolButton
         active={!isFlagMode}
         overlay={renderOverlay?.("reveal")}
         onClick={() => onChange("reveal")}
       >
-        <span className="text-[1rem]">開く</span>
+        開く
       </PlayToolButton>
       <PlayToolButton
         active={isFlagMode}
         overlay={renderOverlay?.("flag")}
         onClick={() => onChange("flag")}
       >
-        <span className="flex items-center whitespace-nowrap">
-          <FlagMark place="modeToggle" tone={isFlagMode ? "inherit" : "own"} />
-          <span className="text-[1rem]">{`旗 ${flagCount}`}</span>
-          <span className="ml-3.5 text-[0.8125rem]">{`地雷 ${mineCount}`}</span>
+        <span className="flex items-center gap-3.5 whitespace-nowrap @max-[16.5rem]:gap-2 @max-[16.5rem]:text-[0.875rem]">
+          <span className="flex items-center">
+            <FlagMark
+              place="modeToggle"
+              tone={isFlagMode ? "inherit" : "own"}
+            />
+            {`旗 ${flagCount}`}
+          </span>
+          <span>{`地雷 ${mineCount}`}</span>
         </span>
       </PlayToolButton>
     </div>

@@ -12,7 +12,7 @@ export function MinesweeperCellFace({ view }: MinesweeperCellFaceProps) {
     return <FlagMark place="cell" />;
   }
   if (view.state === "mine" || view.state === "steppedMine") {
-    return <MineMark stepped={view.state === "steppedMine"} />;
+    return <MineMark />;
   }
   if (view.state === "revealed" && view.adjacentMineCount > 0) {
     return view.adjacentMineCount;

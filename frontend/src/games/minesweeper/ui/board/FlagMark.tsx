@@ -19,14 +19,13 @@ export function FlagMark({ place, tone = "own" }: FlagMarkProps) {
     >
       <path
         d="M-8 -11.5h2.6v24h-2.6zM-13 11h12.6v2.6h-12.6z"
-        className={own ? "fill-play-given" : "fill-current"}
+        className={own ? "fill-play-own" : "fill-current"}
       />
       <path
         d="M-6 -11.5L12.5 -4L-6 3.5z"
-        strokeWidth={1.6}
+        strokeWidth={2.2}
         strokeLinejoin="round"
-        // 布と伏せたマスは明るさが近く、色を見分けにくい人にも形が分かるよう、濃い縁を付ける。
-        className={own ? "fill-play-own stroke-play-given" : "fill-current"}
+        className={own ? "fill-play-touch stroke-play-own" : "fill-current"}
       />
     </svg>
   );
