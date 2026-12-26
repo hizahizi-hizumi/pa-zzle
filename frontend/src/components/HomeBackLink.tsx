@@ -1,3 +1,4 @@
+import { BackLink } from "@/components/BackLink";
 import { PuzzleBackIcon } from "@/components/PuzzleBackIcon";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/router";
@@ -16,13 +17,5 @@ export function HomeBackLink({ iconOnly = false }: HomeBackLinkProps) {
       </Button>
     );
   }
-  return (
-    <Link
-      to="/"
-      className="inline-flex items-center gap-1 text-supporting text-muted-foreground hover:text-foreground [&>svg]:size-4"
-    >
-      <PuzzleBackIcon />
-      戻る
-    </Link>
-  );
+  return <BackLink to="/" />;
 }

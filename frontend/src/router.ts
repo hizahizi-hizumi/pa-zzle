@@ -5,6 +5,8 @@ import { components, hooks, utils } from '@generouted/react-router/client'
 
 export type Path =
   | `/`
+  | `/about`
+  | `/about/licenses`
   | `/puzzles/:game/how-to`
   | `/puzzles/:game/result/:recordId`
   | `/puzzles/:game/tutorial`

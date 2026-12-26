@@ -266,7 +266,7 @@ describe("設定一覧", () => {
       renderDialog();
     });
 
-    test("並び順・ランダム出題・サウンドの順に、現在値とともに表示すること", () => {
+    test("並び順・ランダム出題・サウンドを現在値とともに並べ、最後にこのアプリについてを並べること", () => {
       const navigation = screen.getByRole("navigation", { name: "設定項目" });
       const items = within(navigation).getAllByRole("button");
       const contents = items.map((item) => item.textContent);
@@ -275,9 +275,58 @@ describe("設定一覧", () => {
         "パズルの並び順初期順",
         "ランダム出題出題対象 6/6",
         "サウンド効果音 5 · BGM 5",
+        "このアプリについて",
       ]);
       expect(screen.queryByRole("slider")).toBeNull();
       expect(screen.queryByRole("checkbox")).toBeNull();
+    });
+  });
+
+  describe("このアプリについてを選んだ場合", () => {
+    beforeEach(() => {
+      renderDialog();
+      fireEvent.click(
+        screen.getByRole("button", { name: "このアプリについて" }),
+      );
+    });
+
+    test("設定のダイアログの中に、このアプリの情報を出すこと", () => {
+      const dialog = screen.getByRole("dialog", { name: "このアプリについて" });
+
+      expect(within(dialog).getByText("プライバシーポリシー")).toBeTruthy();
+    });
+
+    describe("第三者の著作権表示を開いた場合", () => {
+      beforeEach(() => {
+        vi.stubGlobal(
+          "fetch",
+          vi.fn(async () => new Response("MIT License")),
+        );
+        fireEvent.click(
+          screen.getByRole("button", { name: "第三者の著作権表示" }),
+        );
+      });
+
+      test("設定のダイアログの中に、著作権表示の本文を出すこと", async () => {
+        const dialog = screen.getByRole("dialog", {
+          name: "第三者の著作権表示",
+        });
+        const text = await within(dialog).findByText("MIT License");
+
+        expect(text).toBeTruthy();
+      });
+
+      test("戻るを押すと、このアプリについてへ戻ること", () => {
+        fireEvent.click(
+          screen.getByRole("button", { name: "このアプリについてに戻る" }),
+        );
+
+        const dialog = screen.getByRole("dialog", {
+          name: "このアプリについて",
+        });
+
+        expect(dialog).toBeTruthy();
+      });
     });
   });
 
