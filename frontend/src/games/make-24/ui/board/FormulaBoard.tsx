@@ -45,7 +45,7 @@ export function FormulaBoard({
     <div
       role="group"
       aria-label={label}
-      className="flex w-full flex-col gap-(--formula-paper-gap)"
+      className="flex w-full flex-col gap-(--formula-panel-gap)"
     >
       <FormulaPanel
         numbers={numbers}
@@ -55,7 +55,8 @@ export function FormulaBoard({
         operation={operation}
         cleared={cleared}
         interactionDisabled={interactionDisabled}
-        layout="figure"
+        // ボタンの消えた空きを上下に分け、できた式を面の真ん中に置く。
+        clearedShift="var(--formula-keypad-height) / 2"
         allowsScroll={allowsScroll}
         caretBlinks={caretBlinks}
         cue={cue}

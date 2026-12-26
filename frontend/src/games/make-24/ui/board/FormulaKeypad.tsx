@@ -1,5 +1,4 @@
 import { useLayoutEffect, useRef } from "react";
-import { playPartStyles } from "@/components/play-part-styles";
 import { useOverlappingTouchTap } from "@/components/touch-tap";
 import type { Make24FormulaOperation } from "@/games/make-24/play/formula-operation";
 import type { Make24FormulaInput } from "@/games/make-24/play/formula-writing";
@@ -104,7 +103,7 @@ export function FormulaKeypad({
     <div
       ref={keypadRef}
       className={cn(
-        "relative flex w-full flex-col gap-(--formula-key-row-gap) transition-[opacity,visibility] duration-(--duration-fast)",
+        "relative flex w-full flex-col gap-play-groups transition-[opacity,visibility] duration-(--duration-fast)",
         cleared && "invisible opacity-0",
       )}
     >
@@ -124,10 +123,7 @@ export function FormulaKeypad({
           </button>
         ))}
       </fieldset>
-      <fieldset
-        aria-label="数"
-        className={cn(keyGridClassName, playPartStyles.slot)}
-      >
+      <fieldset aria-label="数" className={keyGridClassName}>
         {numbers.map((value, cardIndex) => (
           <FormulaKey
             // 同じ値の数も別々のボタンで、並びは問題の間変わらない。

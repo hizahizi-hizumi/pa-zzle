@@ -13,9 +13,9 @@ import {
   type Make24FormulaEvaluation,
 } from "@/games/make-24/puzzle/formula-reading";
 import { MAKE_24_TARGET } from "@/games/make-24/puzzle/rules";
+import { FormulaAnswerLine } from "@/games/make-24/ui/board/FormulaPanel/FormulaAnswerLine";
 import { FormulaCaret } from "@/games/make-24/ui/board/FormulaPanel/FormulaCaret";
 import { FormulaCaretCue } from "@/games/make-24/ui/board/FormulaPanel/FormulaCaretCue";
-import { FormulaPaper } from "@/games/make-24/ui/board/FormulaPanel/FormulaPaper";
 import { FormulaTarget } from "@/games/make-24/ui/board/FormulaPanel/FormulaTarget";
 import { FormulaValue } from "@/games/make-24/ui/board/FormulaPanel/FormulaValue";
 import type {
@@ -23,24 +23,20 @@ import type {
   FormulaHighlight,
 } from "@/games/make-24/ui/board/formula-cue";
 import {
-  FORMULA_PAPER_CELL,
-  FORMULA_PAPER_WIDTH,
-  FORMULA_ROW_WIDTH,
+  FORMULA_PANEL_WIDTH,
   type FormulaGlyph,
-  type FormulaPaperLayout,
   findNearestFormulaCaret,
-  formulaPaperRows,
+  formulaPanelGeometry,
   getFormulaCaretOffsetEm,
   getFormulaFontSize,
   getFormulaGlyphRangeEm,
-  getFormulaPaperHeight,
   listFlawedGlyphRanges,
   listFormulaGlyphs,
-  toFormulaPaperLength,
+  toFormulaPanelLength,
 } from "@/games/make-24/ui/board/formula-layout";
 import { describeFormula } from "@/games/make-24/ui/board/formula-names";
 import { showFormulaRefusal } from "@/games/make-24/ui/board/formula-refusal";
-import { make24ToneClassNames } from "@/games/make-24/ui/make-24-tone";
+import { PROVISIONAL_INK_COLOR } from "@/games/make-24/ui/make-24-tone";
 import { MOTION_EASING, prefersReducedMotion } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
@@ -52,8 +48,8 @@ type FormulaPanelProps = {
   operation: Make24FormulaOperation | null;
   cleared: boolean;
   interactionDisabled: boolean;
-  /** `figure` は、チュートリアルと遊び方の例の、行の少ない用紙。 */
-  layout?: FormulaPaperLayout;
+  /** 24ができて、ボタンが消えた後に、式を下へ動かす長さ。 */
+  clearedShift: string;
   /** 遊び方の例で、指の縦のスクロールを式の上からも始められるようにする。 */
   allowsScroll?: boolean;
   /** 縦の線を点滅させるか。遊び方の例は、触る前は静止させる。 */
@@ -66,15 +62,8 @@ type FormulaPanelProps = {
 
 const WRITTEN_GLYPH_APPEAR_MS = 120;
 
-/**
- * 結果へ移るとき、画面はピースの形に切り抜かれ、辺のくぼみが画面の短い辺の 0.225 倍まで入る。
- * 「= 24」の右端をくぼみの手前に置き、「24」が欠けないようにする。
- */
-const REACHED_TARGET_OFFSET = `min(0px, 26.5vmin - ${toFormulaPaperLength(FORMULA_ROW_WIDTH / 2)})`;
-
-const TARGET_FONT_SIZE = 44;
-/** 数字の高さの真ん中から、字を乗せる線までの長さ。 */
-const DIGIT_CENTER_TO_BASELINE_EM = 0.36;
+/** 式の字より小さくして、式を主役にする。 */
+const TARGET_FONT_SIZE = 34;
 /** 入力位置の線の高さ。式の字の真ん中から上下に等しく伸ばす。 */
 const FORMULA_FIELD_HEIGHT_EM = 1.24;
 
@@ -124,7 +113,7 @@ export function FormulaPanel({
   operation,
   cleared,
   interactionDisabled,
-  layout = "play",
+  clearedShift,
   allowsScroll = false,
   caretBlinks = true,
   cue = null,
@@ -143,6 +132,8 @@ export function FormulaPanel({
     (evaluation.status === "valued" ||
       evaluation.status === "division-by-zero");
   const flawedIndexes = listFlawedTokenIndexes(evaluation);
+  // 閉じる前の「(」は書いている途中で、決まりに反していない。
+  const breaksRule = evaluation.status !== "awaiting-close";
 
   // 断られたか、どの字が入ったかは、式の状態を更新した後の描画で初めて分かる。
   useLayoutEffect(() => {
@@ -161,7 +152,6 @@ export function FormulaPanel({
     }
   }, [operation, caret]);
 
-  const paperRows = formulaPaperRows[layout];
   const caretCue = cue?.edit.type === "move-caret" ? cue.edit.caret : null;
 
   /** 触れた時はスクロールの始まりと見分けられないので、離すまで入力位置を動かさない。スクロールが始まると、離した知らせは来ない。 */
@@ -189,19 +179,16 @@ export function FormulaPanel({
       aria-label="式"
       className={cn(
         "relative w-full select-none [container-type:inline-size]",
-        // 式の先頭を指す印と指が用紙の左右へ出るので、その外側まで押せるようにする。
+        // 式の先頭を指す印と指が式の面の左右へ出るので、その外側まで押せるようにする。
         "before:absolute before:-inset-x-4 before:inset-y-0",
-        // 遊び方の指が、下のボタンに隠れないようにする。
-        layout === "figure" &&
-          "z-10 transition-transform duration-(--duration-slow) motion-reduce:transition-none",
-        // ボタンの消えた空きを上下に分け、できた式を面の真ん中に置く。
-        layout === "figure" &&
-          cleared &&
-          "translate-y-[calc(var(--formula-keypad-height)/2)] delay-(--duration-fast) motion-reduce:delay-0",
+        // 遊び方の指が、下のボタンに隠れないように、ボタンより前に出す。
+        "z-10 transition-[translate] duration-(--duration-slow) motion-reduce:transition-none",
+        cleared && "delay-(--duration-fast) motion-reduce:delay-0",
         allowsScroll ? "touch-pan-y" : "touch-none",
       )}
       style={{
-        aspectRatio: `${FORMULA_PAPER_WIDTH} / ${getFormulaPaperHeight(layout)}`,
+        aspectRatio: `${FORMULA_PANEL_WIDTH} / ${formulaPanelGeometry.height}`,
+        translate: cleared ? `0 calc(${clearedShift})` : "0 0",
       }}
       onPointerDown={(event) => {
         if (!event.isPrimary || event.button !== 0 || mayStartScroll(event)) {
@@ -226,27 +213,24 @@ export function FormulaPanel({
         }
       }}
     >
-      <FormulaPaper layout={layout} />
+      <FormulaAnswerLine />
       <div
         data-formula-row
         role="img"
         aria-label={`${describeFormula({ formula, suppliedCloseCount, pendingDigits })}。${missesTarget ? "24ではない" : `目標は${MAKE_24_TARGET}`}`}
-        className={cn("absolute leading-none", playPartStyles.own)}
+        className={cn(
+          "absolute inset-x-0 flex h-0 items-center justify-center leading-none",
+          playPartStyles.own,
+        )}
         style={{
-          left: toFormulaPaperLength(FORMULA_PAPER_CELL),
-          top: toFormulaPaperLength(
-            FORMULA_PAPER_CELL * paperRows.formulaBaseline,
-          ),
-          fontSize: toFormulaPaperLength(getFormulaFontSize(numbers, glyphs)),
+          top: toFormulaPanelLength(formulaPanelGeometry.formulaCenter),
+          fontSize: toFormulaPanelLength(getFormulaFontSize(numbers, glyphs)),
         }}
       >
         <div
           ref={fieldRef}
-          className="relative flex items-center"
-          style={{
-            height: `${FORMULA_FIELD_HEIGHT_EM}em`,
-            marginTop: `${-(DIGIT_CENTER_TO_BASELINE_EM + FORMULA_FIELD_HEIGHT_EM / 2)}em`,
-          }}
+          className="relative flex shrink-0 items-center"
+          style={{ height: `${FORMULA_FIELD_HEIGHT_EM}em` }}
         >
           {glyphs.map(
             ({ text, tone, tokenIndex, widthEm, gapBeforeEm }, index) => (
@@ -262,13 +246,18 @@ export function FormulaPanel({
                 data-written-token={tone === "written" ? "" : undefined}
                 className={cn(
                   "relative flex h-full shrink-0 items-center justify-center",
-                  tone !== "written" &&
-                    !cleared &&
-                    make24ToneClassNames.pendingInk,
+                  breaksRule &&
+                    tokenIndex !== null &&
+                    flawedIndexes.includes(tokenIndex) &&
+                    "text-play-wrong",
                 )}
                 style={{
                   width: `${widthEm}em`,
                   marginLeft: `${gapBeforeEm}em`,
+                  color:
+                    tone === "written" || cleared
+                      ? undefined
+                      : PROVISIONAL_INK_COLOR,
                 }}
               >
                 {tokenIndex === caret && pendingDigits === null && !cleared && (
@@ -330,11 +319,8 @@ export function FormulaPanel({
               key={range.start}
               aria-hidden="true"
               className={cn(
-                "pointer-events-none absolute top-[calc(50%+0.65em)] h-[0.09em]",
-                // 閉じる前の「(」は書いている途中で、決まりに反していない。
-                evaluation.status === "awaiting-close"
-                  ? "bg-play-given"
-                  : "bg-play-wrong",
+                "pointer-events-none absolute top-[calc(50%+0.52em)] h-[0.07em]",
+                breaksRule ? "bg-play-wrong" : "bg-play-given",
               )}
               style={getGlyphRangeStyle(glyphs, range)}
             />
@@ -350,26 +336,18 @@ export function FormulaPanel({
         </div>
       </div>
       <div
-        className="absolute"
+        className="absolute inset-x-0"
         style={{
-          right: toFormulaPaperLength(FORMULA_PAPER_CELL),
-          top: toFormulaPaperLength(
-            FORMULA_PAPER_CELL *
-              (paperRows.formula + paperRows.answerBaseline) -
-              TARGET_FONT_SIZE * DIGIT_CENTER_TO_BASELINE_EM,
-          ),
-          fontSize: toFormulaPaperLength(TARGET_FONT_SIZE),
+          top: toFormulaPanelLength(formulaPanelGeometry.targetCenter),
+          fontSize: toFormulaPanelLength(TARGET_FONT_SIZE),
         }}
       >
         <FormulaTarget
           status={cleared ? "reached" : missesTarget ? "missed" : "aimed"}
           value={
             evaluation.status === "valued" &&
-            missesTarget && (
-              <FormulaValue value={evaluation.value} layout={layout} />
-            )
+            missesTarget && <FormulaValue value={evaluation.value} />
           }
-          reachedOffset={layout === "play" ? REACHED_TARGET_OFFSET : "0px"}
         />
       </div>
     </section>
