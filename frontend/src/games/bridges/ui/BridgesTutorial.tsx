@@ -357,7 +357,6 @@ export function BridgesTutorial({
                       progress.phase === "completed"))
                 }
                 interactionDisabled={!live || !solving}
-                sea="waves"
                 cues={
                   live
                     ? getCues(boardState, markedEdges, guiding, recallId)

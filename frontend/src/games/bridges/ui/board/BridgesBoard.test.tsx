@@ -131,6 +131,48 @@ describe("BridgesBoard", () => {
     });
   });
 
+  describe("マウスで橋の上を指している場合", () => {
+    const board = parseBridgesBoard(["1.1", "...", "..."]);
+    const onEdge = [1.5, 0.5] as const;
+
+    function moveMouse(at: readonly [number, number]): void {
+      fireEvent.pointerMove(readBoardSurface(), {
+        ...toPointer(at),
+        pointerType: "mouse",
+      });
+    }
+
+    function listGhosts(): Element[] {
+      return [...readBoardSurface().querySelectorAll("[data-bridges-ghost]")];
+    }
+
+    beforeEach(() => {
+      render(renderBoard(board));
+      placeBoard(board);
+      moveMouse(onEdge);
+    });
+
+    test("次に押すとどうなるかの予告を重ねること", () => {
+      const ghosts = listGhosts();
+
+      expect(ghosts).toHaveLength(1);
+    });
+
+    test("押して架けた直後は、別の所を指すまで予告を重ねないこと", () => {
+      const mouse = { ...toPointer(onEdge), pointerType: "mouse", button: 0 };
+      fireEvent.pointerDown(readBoardSurface(), mouse);
+      fireEvent.pointerUp(readBoardSurface(), mouse);
+      moveMouse([1.55, 0.5]);
+      const justCycled = listGhosts();
+      moveMouse([2.5, 2.5]);
+      moveMouse(onEdge);
+      const pointedAgain = listGhosts();
+
+      expect(justCycled).toHaveLength(0);
+      expect(pointedAgain).toHaveLength(1);
+    });
+  });
+
   describe("島の多い盤面の最後の島を選んでから、島の少ない盤面へ移った場合", () => {
     const manyIslands = parseBridgesBoard([
       "2.2.2.",
@@ -261,7 +303,7 @@ describe("BridgesBoard", () => {
       });
     });
 
-    describe("島を押して離してから、線から離れた海を押した場合", () => {
+    describe("島を押して離してから、線から離れた余白を押した場合", () => {
       beforeEach(() => {
         press([0.5, 0.5]);
         press([1.5, 1.5]);
@@ -279,7 +321,7 @@ describe("BridgesBoard", () => {
       });
     });
 
-    test("線の当たり範囲の外の海から縦になぞっても、近くの辺の橋を回さないこと", () => {
+    test("線の当たり範囲の外の余白から縦になぞっても、近くの辺の橋を回さないこと", () => {
       drag([1.9, 1.5], [1.9, 3.5]);
 
       expect(onCycleEdge).not.toHaveBeenCalled();
@@ -291,7 +333,7 @@ describe("BridgesBoard", () => {
       expect(onCycleEdge).toHaveBeenCalledExactlyOnceWith(0, "drag");
     });
 
-    test("島からなぞって相手の島に届く前の海の上で離すと、橋を回さず回さなかったことを知らせること", () => {
+    test("島からなぞって相手の島に届く前に島の間で離すと、橋を回さず回さなかったことを知らせること", () => {
       drag([0.5, 0.5], [1.4, 0.6]);
 
       expect(onCycleEdge).not.toHaveBeenCalled();
@@ -361,16 +403,16 @@ describe("BridgesBoard", () => {
     function listHintEdges(): number[] {
       return [
         ...document.querySelectorAll(
-          "[data-bridges-candidate-hint] [data-bridges-rope]",
+          "[data-bridges-candidate-hint] [data-bridges-guide-line]",
         ),
-      ].map((rope) => Number(rope.getAttribute("data-bridges-rope")));
+      ].map((line) => Number(line.getAttribute("data-bridges-guide-line")));
     }
 
     test.each([
       ["橋の無い交点", {}, [1.5, 3.5]],
       ["縦に橋が2本ある交点", { [vertical]: 2 }, [1.5, 3.5]],
     ] as const)(
-      "%sを押すと、どちらの橋も回さず、2辺にロープを張って候補を示すこと",
+      "%sを押すと、どちらの橋も回さず、2辺に点線を引いて候補を示すこと",
       (_, counts, point) => {
         renderWithBridges(counts);
         press(point);
@@ -403,7 +445,7 @@ describe("BridgesBoard", () => {
     });
   });
 
-  describe("ロープを張る相手", () => {
+  describe("線で示す相手", () => {
     const crossingBoard = parseBridgesBoard([
       "1.1..",
       ".....",
@@ -412,9 +454,9 @@ describe("BridgesBoard", () => {
       "..1..",
     ]);
 
-    function listRopeEdges(): number[] {
-      return [...document.querySelectorAll("[data-bridges-rope]")].map((rope) =>
-        Number(rope.getAttribute("data-bridges-rope")),
+    function listGuideLineEdges(): number[] {
+      return [...document.querySelectorAll("[data-bridges-guide-line]")].map(
+        (line) => Number(line.getAttribute("data-bridges-guide-line")),
       );
     }
 
@@ -434,22 +476,22 @@ describe("BridgesBoard", () => {
       placeBoard(crossingBoard);
     });
 
-    test("島を選ぶと、交わる橋に阻まれて今は架けられない相手にはロープを張らないこと", () => {
+    test("島を選ぶと、交わる橋に阻まれて今は架けられない相手には点線を引かないこと", () => {
       press([2.5, 0.5]);
 
-      expect(listRopeEdges()).toEqual([0]);
+      expect(listGuideLineEdges()).toEqual([0]);
     });
 
-    test("マウスを島に乗せると、その島から架けられる相手へロープを張ること", () => {
+    test("マウスを島に乗せると、その島から架けられる相手へ点線を引くこと", () => {
       fireEvent.pointerMove(readBoardSurface(), {
         ...toPointer([0.5, 0.5]),
         pointerType: "mouse",
       });
 
-      expect(listRopeEdges()).toEqual([0, 1]);
+      expect(listGuideLineEdges()).toEqual([0, 1]);
     });
 
-    describe("マウスを島に乗せてロープを張っている場合", () => {
+    describe("マウスを島に乗せて点線を引いている場合", () => {
       beforeEach(() => {
         fireEvent.pointerMove(readBoardSurface(), {
           ...toPointer([0.5, 0.5]),
@@ -457,10 +499,10 @@ describe("BridgesBoard", () => {
         });
       });
 
-      test("相手の島へドラッグして離すと、ポインタを動かさなくてもロープを消すこと", () => {
+      test("相手の島へドラッグして離すと、ポインタを動かさなくても点線を消すこと", () => {
         drag([0.5, 0.5], [2.5, 0.5]);
 
-        expect(listRopeEdges()).toEqual([]);
+        expect(listGuideLineEdges()).toEqual([]);
       });
     });
   });

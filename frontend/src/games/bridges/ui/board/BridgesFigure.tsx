@@ -1,5 +1,4 @@
 import type { Ref } from "react";
-import { playPartStyles } from "@/components/play-part-styles";
 import {
   type BridgesBoard,
   getBridgesNetwork,
@@ -9,30 +8,29 @@ import type { BridgeCount } from "@/games/bridges/puzzle/state";
 import { BlockedAttempt } from "@/games/bridges/ui/board/BridgesFigure/BlockedAttempt";
 import { BridgePlanks } from "@/games/bridges/ui/board/BridgesFigure/BridgePlanks";
 import {
-  BLOCKING_CASING_SIDE,
-  BLOCKING_OUTLINE_SIDE,
   bridgesFigureParts,
   CLUE_BASELINE_OFFSET,
   CLUE_FONT_SIZE,
   FOCUS_RING_RADIUS,
   GUIDE_LINE_PX,
   HOVER_GHOST_OPACITY,
-  ISLAND_INSET_PX,
-  OVER_RIM_DASH,
   OVER_RIM_RADIUS,
   OVER_RIM_WIDTH,
   TARGET_RING_RADIUS,
-  UNFOCUSED_ROPE_OPACITY,
+  UNFOCUSED_GUIDE_LINE_OPACITY,
 } from "@/games/bridges/ui/board/BridgesFigure/figure-appearance";
 import type {
   BridgesBlockedAttempt,
   BridgesFigureGuide,
   LitDeckWave,
 } from "@/games/bridges/ui/board/BridgesFigure/figure-contract";
-import { getBlockedAttemptSegment } from "@/games/bridges/ui/board/BridgesFigure/figure-layout";
+import {
+  getBlockedAttemptSegment,
+  offsetSegment,
+} from "@/games/bridges/ui/board/BridgesFigure/figure-layout";
 import { GhostBridge } from "@/games/bridges/ui/board/BridgesFigure/GhostBridge";
 import { GridDots } from "@/games/bridges/ui/board/BridgesFigure/GridDots";
-import { Rope } from "@/games/bridges/ui/board/BridgesFigure/Rope";
+import { GuideLine } from "@/games/bridges/ui/board/BridgesFigure/GuideLine";
 import { SegmentLine } from "@/games/bridges/ui/board/BridgesFigure/SegmentLine";
 import {
   type BoardView,
@@ -46,19 +44,10 @@ import {
 } from "@/games/bridges/ui/board/board-geometry";
 import { listClearWaveDepths } from "@/games/bridges/ui/board/clear-wave";
 import {
-  getFootprintHalfWidth,
-  getSeamPitch,
+  getPlankOffsets,
+  getPlankWidth,
   plankLayouts,
 } from "@/games/bridges/ui/board/plank-layout";
-import { SeaWaves } from "@/games/bridges/ui/board/SeaWaves";
-import {
-  FIGURE_WAVE_SPACING,
-  listOpenSeaWaves,
-  listSeaWaves,
-  type OpenSea,
-  type SeaWave,
-  SHORE_INSET,
-} from "@/games/bridges/ui/board/sea-waves";
 import {
   bridgesIslandTones,
   bridgesToneClassNames,
@@ -72,15 +61,11 @@ export type {
 } from "@/games/bridges/ui/board/BridgesFigure/figure-contract";
 export { getGhostBridgeWidth } from "@/games/bridges/ui/board/BridgesFigure/figure-layout";
 
-/** `waves` は、海の地の上に置く盤面に、絵の中の波だけを描く。`OpenSea` は、絵の外の海にも波を描く。 */
-export type BridgesFigureSea = "surface" | "waves" | "none" | OpenSea;
-
 type BridgesFigureProps = {
   board: BridgesBoard;
   view?: BoardView;
   bridges: readonly BridgeCount[];
   islandStatuses: readonly BridgesIslandStatus[];
-  sea?: BridgesFigureSea;
   guide?: BridgesFigureGuide | null;
   hoverEdge?: number | null;
   candidateEdges?: readonly number[] | null;
@@ -100,9 +85,6 @@ type BridgesFigureProps = {
   ref?: Ref<SVGSVGElement>;
 };
 
-/** 図の端で波が切れないようにする。 */
-const FIGURE_EDGE_CLEARANCE = 0.08;
-
 const centerOrigin = {
   transformBox: "fill-box",
   transformOrigin: "center",
@@ -113,7 +95,6 @@ export function BridgesFigure({
   view = createBoardView(board),
   bridges,
   islandStatuses,
-  sea = "none",
   guide = null,
   hoverEdge = null,
   candidateEdges = null,
@@ -172,54 +153,14 @@ export function BridgesFigure({
         ? edges[previewEdge]!.to
         : edges[previewEdge]!.from;
 
-  const linedEdges = edges.flatMap((_, edge) =>
-    bridges[edge] !== 0 ||
-    edge === ghostEdge ||
-    edge === pressedEdge ||
-    guide?.edges.includes(edge) ||
-    candidateEdges?.includes(edge) ||
-    openLaneEdges.includes(edge)
-      ? [edge]
-      : [],
+  const bridgedEdges = edges.flatMap((_, edge) =>
+    bridges[edge] === 0 ? [] : [edge],
   );
   const phoneCell = getPhoneCellSize(board);
   const pixel = 1 / phoneCell;
-  const seamPitch = getSeamPitch(layout, phoneCell);
-  const islandRadius = ISLAND_RADIUS - ISLAND_INSET_PX * pixel;
-  const selectedRingRadius = islandRadius + (GUIDE_LINE_PX.strong / 2) * pixel;
-  const seaOrigin = view.margin + SHORE_INSET;
-
-  /** 橋が架かった後の姿まで避け、押している間に波が半透明の橋から透けないようにする。 */
-  function getBridgesOverWaves(): BridgeCount[] {
-    return edges.map((_, edge) => {
-      if (edge === ghostEdge || openLaneEdges.includes(edge)) {
-        return 2;
-      }
-      return linedEdges.includes(edge) && bridges[edge] === 0
-        ? 1
-        : bridges[edge]!;
-    });
-  }
-
-  function listWaves(): SeaWave[] {
-    if (sea === "none") {
-      return [];
-    }
-    if (typeof sea === "object") {
-      return listOpenSeaWaves(board, getBridgesOverWaves(), sea);
-    }
-    return listSeaWaves(
-      board,
-      getBridgesOverWaves(),
-      {
-        left: (FIGURE_EDGE_CLEARANCE - seaOrigin) * phoneCell,
-        top: (FIGURE_EDGE_CLEARANCE - seaOrigin) * phoneCell,
-        right: (view.width - FIGURE_EDGE_CLEARANCE - seaOrigin) * phoneCell,
-        bottom: (view.height - FIGURE_EDGE_CLEARANCE - seaOrigin) * phoneCell,
-      },
-      sea === "surface" ? FIGURE_WAVE_SPACING : undefined,
-    );
-  }
+  const selectedRingRadius =
+    ISLAND_RADIUS +
+    (GUIDE_LINE_PX.casingSide + GUIDE_LINE_PX.strong / 2) * pixel;
 
   function renderRing(island: number | null, radius: number) {
     if (island === null) {
@@ -227,13 +168,24 @@ export function BridgesFigure({
     }
     const { x, y } = islandCenters[island]!;
     return (
-      <circle
-        cx={x}
-        cy={y}
-        r={radius}
-        strokeWidth={GUIDE_LINE_PX.strong * pixel}
-        className={bridgesToneClassNames.guide}
-      />
+      <>
+        <circle
+          cx={x}
+          cy={y}
+          r={radius}
+          strokeWidth={
+            (GUIDE_LINE_PX.strong + 2 * GUIDE_LINE_PX.casingSide) * pixel
+          }
+          className={bridgesToneClassNames.guideCasing}
+        />
+        <circle
+          cx={x}
+          cy={y}
+          r={radius}
+          strokeWidth={GUIDE_LINE_PX.strong * pixel}
+          className={bridgesToneClassNames.guide}
+        />
+      </>
     );
   }
 
@@ -242,26 +194,10 @@ export function BridgesFigure({
       ref={ref}
       viewBox={`0 0 ${view.width} ${view.height}`}
       className="absolute inset-0 size-full"
-      // 海の地を塗らない絵は画面全体の海の上に置くので、弾んだ島を絵の外まで描く。
-      overflow={sea === "surface" ? "hidden" : "visible"}
+      // 弾んだ外周の島は、絵の外へはみ出す。
+      overflow="visible"
       aria-hidden="true"
     >
-      {sea === "surface" && (
-        <rect
-          width={view.width}
-          height={view.height}
-          className={bridgesToneClassNames.sea}
-        />
-      )}
-      {sea !== "none" && (
-        <g
-          transform={`translate(${seaOrigin} ${seaOrigin}) scale(${pixel})`}
-          // 絵の外の波を押しても、盤面を押したことにしない。
-          className="pointer-events-none"
-        >
-          <SeaWaves waves={listWaves()} />
-        </g>
-      )}
       {openLaneEdges.length > 0 && (
         <g
           {...{ [bridgesFigureParts.openLanes]: "" }}
@@ -272,7 +208,7 @@ export function BridgesFigure({
           ))}
         </g>
       )}
-      <GridDots view={view} hiddenUnderEdges={linedEdges} />
+      {!lit && <GridDots view={view} hiddenUnderEdges={bridgedEdges} />}
       {ghostEdge !== null && bridges[ghostEdge] !== 2 && (
         <GhostBridge
           segment={getEdgeViewSegment(view, ghostEdge)}
@@ -291,7 +227,6 @@ export function BridgesFigure({
             layout,
           )}
           layout={layout}
-          seamPitch={seamPitch}
           opacity={showsBlockingEdges ? 1 : 0}
         />
       )}
@@ -310,40 +245,27 @@ export function BridgesFigure({
                 orientation === "horizontal" ? "y" : "x",
             }}
           >
-            {blockingEdges.includes(edge) && (
-              <g
-                {...{ [bridgesFigureParts.blockingOutline]: edge }}
-                opacity={showsBlockingEdges ? 1 : 0}
-                strokeLinecap="round"
-              >
-                <SegmentLine
-                  segment={segment}
-                  className={bridgesToneClassNames.blockingCasing}
-                  strokeWidth={
-                    (getFootprintHalfWidth(count, layout) +
-                      BLOCKING_OUTLINE_SIDE +
-                      BLOCKING_CASING_SIDE) *
-                    2
-                  }
-                />
-                <SegmentLine
-                  segment={segment}
-                  className={bridgesToneClassNames.blockingBridge}
-                  strokeWidth={
-                    (getFootprintHalfWidth(count, layout) +
-                      BLOCKING_OUTLINE_SIDE) *
-                    2
-                  }
-                />
-              </g>
-            )}
             <BridgePlanks
               segment={segment}
               count={count}
               layout={layout}
-              seamPitch={seamPitch}
               litWave={lit ? getLitDeckWave(from, to) : null}
             />
+            {blockingEdges.includes(edge) && (
+              <g
+                {...{ [bridgesFigureParts.blockingBridge]: edge }}
+                opacity={showsBlockingEdges ? 1 : 0}
+              >
+                {getPlankOffsets(count, layout).map((offset) => (
+                  <SegmentLine
+                    key={offset}
+                    segment={offsetSegment(segment, offset)}
+                    className={bridgesToneClassNames.blockingBridge}
+                    strokeWidth={getPlankWidth(count, layout)}
+                  />
+                ))}
+              </g>
+            )}
           </g>
         );
       })}
@@ -357,7 +279,6 @@ export function BridgesFigure({
             segment={getEdgeViewSegment(view, retractingEdge)}
             count={2}
             layout={layout}
-            seamPitch={seamPitch}
           />
         </g>
       )}
@@ -372,16 +293,16 @@ export function BridgesFigure({
       {guide && (
         <g>
           {guide.edges.map((edge) => (
-            <Rope
+            <GuideLine
               key={`guide-${edge}`}
               edge={edge}
               segment={getEdgeViewSegment(view, edge)}
               variant={edge === guide.previewEdge ? "aimed" : "candidate"}
-              onPlank={bridges[edge] !== 0}
+              bridgeCount={bridges[edge]!}
               pixel={pixel}
               opacity={
                 guide.aimEdge !== null && edge !== guide.aimEdge
-                  ? UNFOCUSED_ROPE_OPACITY
+                  ? UNFOCUSED_GUIDE_LINE_OPACITY
                   : 1
               }
             />
@@ -390,11 +311,11 @@ export function BridgesFigure({
       )}
       {pressedEdge !== null && (
         <g {...{ [bridgesFigureParts.pressedEdge]: pressedEdge }}>
-          <Rope
+          <GuideLine
             edge={pressedEdge}
             segment={getEdgeViewSegment(view, pressedEdge)}
             variant="aimed"
-            onPlank={bridges[pressedEdge] !== 0}
+            bridgeCount={bridges[pressedEdge]!}
             pixel={pixel}
           />
         </g>
@@ -402,12 +323,12 @@ export function BridgesFigure({
       {candidateEdges && (
         <g {...{ [bridgesFigureParts.candidateHint]: "" }}>
           {candidateEdges.map((edge) => (
-            <Rope
+            <GuideLine
               key={`crossing-${edge}`}
               edge={edge}
               segment={getEdgeViewSegment(view, edge)}
               variant="candidate"
-              onPlank={bridges[edge] !== 0}
+              bridgeCount={bridges[edge]!}
               pixel={pixel}
             />
           ))}
@@ -425,9 +346,18 @@ export function BridgesFigure({
             <circle
               cx={center.x}
               cy={center.y}
-              r={islandRadius}
-              className={cn(playPartStyles.touch, tone.land)}
+              r={ISLAND_RADIUS}
+              className={tone.land}
             />
+            {depths[index] != null && (
+              <circle
+                {...{ [bridgesFigureParts.litIsland]: depths[index] }}
+                cx={center.x}
+                cy={center.y}
+                r={ISLAND_RADIUS}
+                className={bridgesToneClassNames.islandLit}
+              />
+            )}
             {tone.rim && (
               <circle
                 cx={center.x}
@@ -435,7 +365,6 @@ export function BridgesFigure({
                 r={OVER_RIM_RADIUS}
                 fill="none"
                 strokeWidth={OVER_RIM_WIDTH}
-                strokeDasharray={OVER_RIM_DASH}
                 className={tone.rim}
               />
             )}

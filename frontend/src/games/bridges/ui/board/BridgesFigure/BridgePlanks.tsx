@@ -14,7 +14,6 @@ type BridgePlanksProps = {
   segment: BoardSegment;
   count: BridgeCount;
   layout: PlankLayout;
-  seamPitch: number;
   litWave?: LitDeckWave | null;
 };
 
@@ -22,7 +21,6 @@ export function BridgePlanks({
   segment,
   count,
   layout,
-  seamPitch,
   litWave = null,
 }: BridgePlanksProps) {
   return getPlankOffsets(count, layout).map((offset, plank) => (
@@ -30,7 +28,6 @@ export function BridgePlanks({
       <BridgePlank
         segment={offsetSegment(segment, offset)}
         width={getPlankWidth(count, layout)}
-        seamPitch={seamPitch}
         litWave={litWave}
       />
     </g>

@@ -1,21 +1,14 @@
 import { playPartStyles } from "@/components/play-part-styles";
 import type { BridgesIslandStatus } from "@/games/bridges/puzzle/rules";
 
-/** 線の太さは、盤面の大きさによらず画面の px でそろえる。 */
-const screenPxStroke = "fill-none [vector-effect:non-scaling-stroke]";
-
 export const bridgesToneClassNames = {
-  sea: "fill-play-ground",
-  seaWave: "fill-none stroke-white/55",
-  gridDot: "fill-white/72",
-  bridgeShadow: "stroke-[#1f5a63]/30",
+  gridDot: "fill-play-rule",
   bridgeDeck: "stroke-play-own",
-  bridgeSeam: `stroke-[color-mix(in_oklab,var(--play-own-color)_72%,black)] stroke-1 ${screenPxStroke}`,
-  bridgeDeckLit: "stroke-[#e2b277]",
+  bridgeDeckLit: "stroke-[color-mix(in_oklab,var(--play-own-color)_72%,black)]",
+  islandLit: "fill-[color-mix(in_oklab,var(--play-own-color)_72%,black)]",
   blockingBridge: "stroke-play-wrong",
-  blockingCasing: "stroke-[#ffd9d2]",
   guide: "fill-none stroke-play-line",
-  ropeCasing: "fill-none stroke-white/45",
+  guideOnPlank: "fill-none stroke-play-touch",
   guideCasing: "fill-none stroke-white/90",
   openLane: "fill-white/45",
   guideGhost: "stroke-play-own/55",
@@ -32,16 +25,17 @@ export const bridgesIslandTones: Readonly<
   Record<BridgesIslandStatus, BridgesIslandTone>
 > = {
   short: {
-    land: "fill-[#f6e4b6]",
+    land: playPartStyles.touch,
     clue: playPartStyles.given,
   },
   exact: {
-    land: "fill-[#2f7a43]",
+    // 背景の上で本数のそろった島と、上に載る白い数字の両方を読める濃さにする。
+    land: "fill-[color-mix(in_oklab,var(--play-ground-color)_38%,var(--play-line-color))]",
     clue: playPartStyles.onFilledFace,
   },
   over: {
-    land: "fill-play-wrong",
-    rim: "stroke-[#ffd9d2]",
+    land: playPartStyles.wrongFace,
+    rim: "stroke-play-touch",
     clue: playPartStyles.onFilledFace,
   },
 };
