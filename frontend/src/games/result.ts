@@ -5,6 +5,9 @@ export const gameResultLevelsAscending = [
   "perfect",
 ] as const;
 
+export const gameResultLevelsDescending =
+  gameResultLevelsAscending.toReversed();
+
 export type GameResultLevel = (typeof gameResultLevelsAscending)[number];
 
 export function getGameResultLevel(score: number): GameResultLevel {
