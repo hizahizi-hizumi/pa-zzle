@@ -1,6 +1,5 @@
 import type { IceFloorMazeBoard } from "@/games/ice-floor-maze/puzzle/board";
 import type { IceFloorMazeStateCell } from "@/games/ice-floor-maze/puzzle/state";
-import { ICE_FLOOR_MAZE_RAISED } from "@/games/ice-floor-maze/ui/board/cell-shapes";
 import { createIceFloorMazeMassPath } from "@/games/ice-floor-maze/ui/board/terrain-paths";
 import { iceFloorMazeTone } from "@/games/ice-floor-maze/ui/ice-floor-maze-tone";
 
@@ -18,48 +17,17 @@ export function IceFloorMazeRockMass({
   cells,
   enclosedOutside,
 }: IceFloorMazeRockMassProps) {
-  const palette = iceFloorMazeTone;
-  const { bevel, shadow } = ICE_FLOOR_MAZE_RAISED;
   function isRockMassCell(cellIndex: number): boolean {
     return cells[cellIndex] === "rock" || enclosedOutside.has(cellIndex);
   }
-  const outline = {
-    d: createIceFloorMazeMassPath(board, isRockMassCell, MASS_INSET),
-    strokeWidth: MASS_ROUNDING,
-    strokeLinejoin: "round",
-  } as const;
 
   return (
-    <g>
-      <path
-        {...outline}
-        transform={`translate(${shadow} ${shadow})`}
-        fill={palette.shadow}
-        stroke={palette.shadow}
-      />
-      <path
-        {...outline}
-        transform={`translate(${bevel / 2} ${bevel / 2})`}
-        fill={palette.rockShade}
-        stroke={palette.rockShade}
-      />
-      <path
-        {...outline}
-        transform={`translate(${-bevel / 2} ${-bevel / 2})`}
-        fill={palette.rockLit}
-        stroke={palette.rockLit}
-      />
-      <path
-        d={createIceFloorMazeMassPath(
-          board,
-          isRockMassCell,
-          MASS_INSET + bevel / 2,
-        )}
-        fill={palette.rock}
-        stroke={palette.rock}
-        strokeWidth={MASS_ROUNDING}
-        strokeLinejoin="round"
-      />
-    </g>
+    <path
+      d={createIceFloorMazeMassPath(board, isRockMassCell, MASS_INSET)}
+      fill={iceFloorMazeTone.rock}
+      stroke={iceFloorMazeTone.rock}
+      strokeWidth={MASS_ROUNDING}
+      strokeLinejoin="round"
+    />
   );
 }

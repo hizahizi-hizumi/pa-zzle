@@ -98,6 +98,37 @@ export function createIceFloorMazeEnclosedOutsidePath(
   }).join("");
 }
 
+/** 盤面の外周と、欠けたマスとの境目。盤面に囲まれた盤面の外（`enclosed`）は岩場なので、境目に入れない。 */
+export function createIceFloorMazeEdgePath(
+  board: IceFloorMazeBoard,
+  enclosed: ReadonlySet<number>,
+): string {
+  const { width, height } = board;
+  function isGround(x: number, y: number): boolean {
+    return (
+      isIceFloorMazeDrawnCell(board, x, y) ||
+      (x >= 0 &&
+        y >= 0 &&
+        x < width &&
+        y < height &&
+        enclosed.has(y * width + x))
+    );
+  }
+  const edges: string[] = [];
+  for (let y = 0; y <= height; y += 1) {
+    for (let x = 0; x <= width; x += 1) {
+      const ground = isGround(x, y);
+      if (ground !== isGround(x, y - 1)) {
+        edges.push(`M${x} ${y}h1`);
+      }
+      if (ground !== isGround(x - 1, y)) {
+        edges.push(`M${x} ${y}v1`);
+      }
+    }
+  }
+  return edges.join("");
+}
+
 export function createIceFloorMazeJointPath(board: IceFloorMazeBoard): string {
   return board.cells
     .flatMap((cell, cellIndex) => {
