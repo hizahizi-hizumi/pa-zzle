@@ -12,7 +12,7 @@ import {
 import type { HakoiriMusumeDirection } from "@/games/hakoiri-musume/puzzle/rules";
 import type { HakoiriMusumeState } from "@/games/hakoiri-musume/puzzle/state";
 import {
-  BOX_RIM_CELLS,
+  getBoxCellOrigin,
   getBoxExtent,
   getPieceRect,
   toBoxStyle,
@@ -35,7 +35,7 @@ const ARROW_HEAD = { length: 0.26, halfWidth: 0.19 } as const;
 
 const ARROW_STROKE_CELLS = 0.1;
 
-/** 矢印の周りに敷く暗い縁取りの太さ。明るい木の駒の上でも白い矢印を読ませる。 */
+/** 矢印の周りに敷く明るい縁取りの太さ。白い床の上で読める濃い矢印を、駒の上でも読ませる。 */
 const ARROW_HALO_CELLS = 0.07;
 
 /** 指の印が、矢印の出る辺に掛からない角。 */
@@ -48,9 +48,10 @@ const pointerCorners = {
 
 export function MoveHint({ layout, state, hint, reach }: MoveHintProps) {
   const extent = getBoxExtent(layout);
+  const origin = getBoxCellOrigin(layout);
   const piece = state.pieces[hint.pieceIndex]!;
   const points = listHakoiriMusumeHintPoints(layout, state, hint, reach).map(
-    ({ x, y }) => ({ x: x + BOX_RIM_CELLS, y: y + BOX_RIM_CELLS }),
+    ({ x, y }) => ({ x: x + origin.x, y: y + origin.y }),
   );
   const tip = points.at(-1)!;
   const beforeTip = points.at(-2)!;
@@ -119,13 +120,13 @@ export function MoveHint({ layout, state, hint, reach }: MoveHintProps) {
         strokeLinejoin="round"
       >
         <g
-          className="fill-black/55 stroke-black/55"
+          className="fill-play-touch stroke-play-touch"
           strokeWidth={ARROW_STROKE_CELLS + ARROW_HALO_CELLS}
         >
           <polyline points={line} fill="none" />
           <polygon points={head} strokeWidth={ARROW_HALO_CELLS} />
         </g>
-        <g className="fill-white stroke-white">
+        <g className="fill-play-line stroke-play-line">
           <polyline
             points={line}
             fill="none"

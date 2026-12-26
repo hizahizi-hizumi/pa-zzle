@@ -8,6 +8,7 @@ import {
 import type { ReactElement } from "react";
 
 import { HowToPlayExamplePanel } from "@/components/HowToPlayExamplePanel";
+import { getBoxExtent } from "@/games/hakoiri-musume/ui/board/board-geometry";
 import {
   bendRuleExample,
   exitRuleExamples,
@@ -78,6 +79,12 @@ function isResettable(): boolean {
   return !screen.getByRole<HTMLButtonElement>("button", {
     name: "例を元に戻す",
   }).disabled;
+}
+
+/** 1マス 100 px の箱を (0, 0) に置いた大きさ。 */
+function getBoxPixelRect(layout: Parameters<typeof getBoxExtent>[0]): DOMRect {
+  const { width, height } = getBoxExtent(layout);
+  return new DOMRect(0, 0, width * 100, height * 100);
 }
 
 describe("TouchableExample", () => {
@@ -222,11 +229,10 @@ describe("TouchableExample", () => {
           example={{ layout, pieces, hints, markedPieceIndex }}
         />,
       );
-      // 2 × 3 のマスの箱を、1マス 100 px で (0, 0) に置く。縁の太さは 0.2 マス。
       vi.spyOn(
         screen.getByRole("group"),
         "getBoundingClientRect",
-      ).mockReturnValue(new DOMRect(0, 0, 240, 340));
+      ).mockReturnValue(getBoxPixelRect(layout));
     });
 
     test("へこみの駒をL字より手前に置いてスクロールを止め、上へなぞると戻ること", () => {
@@ -272,8 +278,7 @@ describe("TouchableExample", () => {
   });
 
   describe("例を指でなぞる場合", () => {
-    /** 3 × 3 のマスの箱を、1マス 100 px で (0, 0) に置く。縁の太さは 0.2 マス。 */
-    const boxRect = new DOMRect(0, 0, 340, 340);
+    const boxRect = getBoxPixelRect(slideRuleExample.layout);
 
     beforeEach(() => {
       renderInPanel(

@@ -5,13 +5,12 @@ import {
   hakoiriMusumePieceShapes,
 } from "@/games/hakoiri-musume/puzzle/board";
 import {
-  getBoxExtent,
   getPieceRect,
   toBoxStyle,
 } from "@/games/hakoiri-musume/ui/board/board-geometry";
 import { HakoiriMusumeBox } from "@/games/hakoiri-musume/ui/board/HakoiriMusumeBox";
 import { HakoiriMusumePieceFace } from "@/games/hakoiri-musume/ui/board/HakoiriMusumePieceFace";
-import { getHakoiriMusumeFigureBoxStyle } from "@/games/hakoiri-musume/ui/HakoiriMusumeHowToPlayDialog/figure-size";
+import { getHakoiriMusumeFigureBoxAttributes } from "@/games/hakoiri-musume/ui/HakoiriMusumeHowToPlayDialog/figure-size";
 
 type HowToPlayFigureProps = {
   layout: HakoiriMusumeLayout;
@@ -29,7 +28,7 @@ export function HowToPlayFigure({
     <span
       inert
       className="block shrink-0"
-      style={getHakoiriMusumeFigureBoxStyle(layout)}
+      {...getHakoiriMusumeFigureBoxAttributes(layout)}
     >
       <HakoiriMusumeBox layout={layout}>
         {pieces.map((piece, pieceIndex) => (
@@ -50,9 +49,7 @@ export function HowToPlayFigure({
             <HakoiriMusumePieceFace
               kind={piece.kind}
               target={piece.target}
-              targetCount={layout.goals.length}
-              cellCqw={100 / getBoxExtent(layout).width}
-              grainSeed={pieceIndex}
+              layout={layout}
             />
             {pieceIndex === operatedPieceIndex ? (
               // 木の駒の色はテーマで変わらないので、枠もテーマによらない濃い色にする。

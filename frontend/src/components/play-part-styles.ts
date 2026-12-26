@@ -27,3 +27,7 @@ export const playPartStyles = {
   spentFace: "bg-play-spent shadow-recess",
   pressedFace: "bg-play-line text-play-touch shadow-recess-ink",
 } as const;
+
+/** 持ち上げた物が落とす影。CSS の `filter` の値。 */
+export const PLAY_LIFTED_SHADOW =
+  "drop-shadow(0 6px 5px color-mix(in oklab, transparent 65%, var(--play-own-color)))";

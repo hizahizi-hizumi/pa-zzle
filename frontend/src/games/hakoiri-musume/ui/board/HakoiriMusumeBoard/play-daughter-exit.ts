@@ -59,41 +59,24 @@ function getExitLightKeyframes(side: HakoiriMusumeExitSide): Keyframe[] {
 }
 
 /**
- * クリアした瞬間に、目標の駒を見せていた姿（CSS の値）。つかんでいた駒か、弾いて行き先へ動かした駒のとき。
- * - `lean`: 行き先のマスからのずれ（`translate`）。指へ寄せて見せていたずれか、弾いて動かす前に見せていた位置。
- * - `scale`・`boxShadow`: 持ち上げて見せていた大きさと影。持ち上げていなければ `RESTING_DAUGHTER_LOOK` の値。
- */
-export type DaughterHeldLook = {
-  lean: string;
-  scale: string;
-  boxShadow: string;
-};
-
-/** 持ち上げを下ろした目標の駒の、マスに収まった姿。影は、持ち上げた影のずれ・ぼかし・濃さを 0 へ縮めた形。 */
-export const RESTING_DAUGHTER_LOOK = {
-  translate: "0px 0px",
-  scale: "1",
-  boxShadow: "0 0 0 -3px rgb(30 18 5 / 0)",
-};
-
-/**
  * 抜けていく1つの目標の駒。
  * - `element`: 目標の駒。
  * - `exitLight`: その駒の出口の縁に差す光。駒が抜け切ったときに一度だけ見せる。
  * - `side`: 出口のある辺。駒はこの向きへ抜ける。
  * - `travelPercent`: 抜け切るまでに動かす距離（駒の見た目の、抜ける向きの長さに対する %）。
- * - `heldLook`: クリアした瞬間に見せていた姿。つかんでいた駒か、弾いて行き先へ動かした駒のときだけで、ほかは `null`。
+ * - `heldLean`: クリアした瞬間に見せていた位置の、行き先のマスからのずれ（CSS の `translate` の値）。つかんでいた駒か、弾いて行き先へ
+ *   動かした駒のときだけで、ほかは `null`。
  */
 export type DaughterExit = {
   element: HTMLElement | null;
   exitLight: HTMLElement | null;
   side: HakoiriMusumeExitSide;
   travelPercent: number;
-  heldLook: DaughterHeldLook | null;
+  heldLean: string | null;
 };
 
 /**
- * クリアした目標の駒を、指へ寄せていたずれを収めて持ち上げを下ろし、行き先で少し止めてから、`exits` の順に1つずつ出口の外へ出す。
+ * クリアした目標の駒を、指へ寄せていたずれを収め、行き先で少し止めてから、`exits` の順に1つずつ出口の外へ出す。
  * 1つ抜け切るたびに `box` を沈め、その出口の縁に光を差す。最後の駒が抜けた後に `onFinished` を呼ぶ。戻り値は演出を取り消す関数。
  * 演出の時刻は呼んだ時を始まりとして刻み、同じ時に `getDaughterExitStartMs`・`getDaughterLandingMs` で予約した音とずらさない。
  * 動きを減らす設定では、行き先に着いた目標の駒を動かさずに見せてから、箱から消して、空いた箱を見せてから呼ぶ。
@@ -114,7 +97,7 @@ export function playDaughterExit(
     animate() {
       const animations: Animation[] = [];
       exits.forEach((exit, order) => {
-        const { element, exitLight, side, travelPercent, heldLook } = exit;
+        const { element, exitLight, side, travelPercent, heldLean } = exit;
         if (!element?.animate) {
           return;
         }
@@ -129,17 +112,10 @@ export function playDaughterExit(
         );
         exitAnimations.push(exitAnimation);
         animations.push(exitAnimation);
-        if (heldLook) {
+        if (heldLean) {
           animations.push(
             element.animate(
-              [
-                {
-                  translate: heldLook.lean,
-                  scale: heldLook.scale,
-                  boxShadow: heldLook.boxShadow,
-                },
-                RESTING_DAUGHTER_LOOK,
-              ],
+              [{ translate: heldLean }, { translate: "0px 0px" }],
               {
                 duration: DAUGHTER_EXIT_SETTLE_MS,
                 easing: MOTION_EASING.standard,

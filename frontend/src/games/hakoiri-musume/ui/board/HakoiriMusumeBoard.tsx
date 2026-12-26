@@ -8,6 +8,7 @@ import {
   useState,
 } from "react";
 
+import { PLAY_LIFTED_SHADOW } from "@/components/play-part-styles";
 import { TutorialCue } from "@/components/TutorialCue";
 import {
   getTutorialSpotlightAreaColorStyle,
@@ -34,12 +35,14 @@ import {
   hakoiriMusumeStepByDirection,
 } from "@/games/hakoiri-musume/puzzle/rules";
 import {
-  BOX_RIM_CELLS,
+  getBoxDimensions,
   getBoxExtent,
   getBoxRect,
+  getExitBand,
   getPieceRect,
-  PIECE_GAP_CELLS,
+  type HakoiriMusumeBoxLayout,
   toBoxCellPoint,
+  toBoxRect,
   toBoxStyle,
 } from "@/games/hakoiri-musume/ui/board/board-geometry";
 import {
@@ -55,11 +58,12 @@ import {
 } from "@/games/hakoiri-musume/ui/board/finger-trace";
 import {
   type DaughterExit,
-  type DaughterHeldLook,
   playDaughterExit,
-  RESTING_DAUGHTER_LOOK,
 } from "@/games/hakoiri-musume/ui/board/HakoiriMusumeBoard/play-daughter-exit";
-import { HakoiriMusumeBox } from "@/games/hakoiri-musume/ui/board/HakoiriMusumeBox";
+import {
+  EXIT_FLOOR_OVERHANG_PX,
+  HakoiriMusumeBox,
+} from "@/games/hakoiri-musume/ui/board/HakoiriMusumeBox";
 import {
   getHakoiriMusumeTargetMark,
   HakoiriMusumePieceFace,
@@ -68,11 +72,6 @@ import type {
   HakoiriMusumePieceCue,
   HakoiriMusumeTargetCue,
 } from "@/games/hakoiri-musume/ui/board/piece-cue";
-import {
-  BOX_FLOOR_COLOR,
-  LIFTED_PIECE_SHADOW,
-  RESTING_OUTLINED_PIECE_SHADOW,
-} from "@/games/hakoiri-musume/ui/hakoiri-musume-tone";
 import { MOTION_EASING, prefersReducedMotion } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
@@ -162,12 +161,9 @@ type HeldPiece = {
 const LEAN_AXIS_SWITCH_MS = 80;
 
 /** 1マスの幅（箱の外形の幅に対する cqw）。 */
-function getCellCqw(size: HakoiriMusumeBoardSize): number {
-  return 100 / getBoxExtent(size).width;
+function getCellCqw(layout: HakoiriMusumeBoxLayout): number {
+  return 100 / getBoxExtent(layout).width;
 }
-
-/** つかんだ駒を持ち上げて見せる大きさ。`scale-[1.04]` と同じ値。 */
-const LIFTED_PIECE_SCALE = "1.04";
 
 /** 弾いた手の速さを測るのに残す、指の位置の数。 */
 const FLICK_PATH_LENGTH = 16;
@@ -228,16 +224,21 @@ function getPieceLabel(piece: HakoiriMusumePiece, targetCount: number) {
 }
 
 /**
- * 抜け切るまでに動かす距離（駒の見た目の、抜ける向きの長さに対する %）。駒の後ろの端が、箱の縁の外の端を少し越えるまで。
+ * 抜け切るまでに動かす距離（駒の見た目の、抜ける向きの長さに対する %）。駒の後ろの端が、出口の外の端を少し越えるまで。
  * 長方形の駒の見た目は隙間の分だけ短いので、その分を見込む。
  */
-function getExitTravelPercent(kind: HakoiriMusumePieceKind, vertical: boolean) {
+function getExitTravelPercent(
+  layout: HakoiriMusumeBoxLayout,
+  kind: HakoiriMusumePieceKind,
+  vertical: boolean,
+) {
+  const { rim, passage, pieceGap } = getBoxDimensions(layout);
   const shape = hakoiriMusumePieceShapes[kind];
   const length = vertical ? shape.rows : shape.columns;
   const shown = isHakoiriMusumeRectangularKind(kind)
-    ? length - PIECE_GAP_CELLS * 2
+    ? length - pieceGap * 2
     : length;
-  return Math.ceil(((length + BOX_RIM_CELLS) / shown) * 100) + 1;
+  return Math.ceil(((length + rim + passage) / shown) * 100) + 1;
 }
 
 const directionByArrowKey: Readonly<Record<string, HakoiriMusumeDirection>> = {
@@ -339,7 +340,25 @@ export function HakoiriMusumeBoard({
     setHeld(next);
   }
   const cellCqw = getCellCqw(layout);
+  const dimensions = getBoxDimensions(layout);
+  const pieceCornerRadius = `${dimensions.pieceCornerRadius * cellCqw}cqw`;
   const targetCount = layout.goals.length;
+  // 出口が動かす先のマスのように浮いて見えないよう、箱の中と一緒に、出口の床と両側の縁も薄める。
+  const { rim, passage, pixel } = dimensions;
+  const dimmedRects = [
+    getBoxRect(layout, { row: 0, column: 0 }, layout),
+    ...layout.goals.map((goal) =>
+      toBoxRect(
+        layout,
+        getExitBand(layout, goal, {
+          // 箱の中と継ぎ目なくつなげる。
+          inward: pixel,
+          outward: rim + passage + EXIT_FLOOR_OVERHANG_PX * pixel,
+          sideways: rim,
+        }),
+      ),
+    ),
+  ];
 
   // なぞりの途中で盤面がなぞり以外の操作で変わったら、押したときの盤面で作った置き場所の判定が使えないので、なぞりをやめる。
   // 指を離した知らせはなぞりが無ければ何もしないので、持ち上げた駒もここで下ろす。
@@ -387,32 +406,23 @@ export function HakoiriMusumeBoard({
     notifyHolding(dragging);
   }, [dragging]);
 
-  // クリアしたときにつかんでいた目標の駒は、指へ寄せて見せていた姿から収めるので、そのときの寄せと持ち上げを読んでなぞりを終える。
+  // クリアしたときにつかんでいた目標の駒は、指へ寄せて見せていた所から収めるので、そのときの寄せを読んでなぞりを終える。
   const startDaughterExit = useEffectEvent(() => {
     const surface = surfaceRef.current;
     function find(selector: string) {
       return surface?.querySelector<HTMLElement>(selector) ?? null;
     }
-    // クリアした瞬間につかんでいた駒。目標の駒ならその寄せと持ち上げから収める。
     const heldAtClear = held;
     const flicked = flickedLeanRef.current;
     dragRef.current = null;
     flickedLeanRef.current = null;
     changeHeld(null);
-    function findHeldLook(pieceIndex: number): DaughterHeldLook | null {
+    function findHeldLean(pieceIndex: number): string | null {
       if (heldAtClear?.pieceIndex === pieceIndex) {
-        return {
-          lean: toTranslate(findLean(heldAtClear), cellCqw),
-          scale: LIFTED_PIECE_SCALE,
-          boxShadow: LIFTED_PIECE_SHADOW,
-        };
+        return toTranslate(findLean(heldAtClear), cellCqw);
       }
       if (flicked?.pieceIndex === pieceIndex) {
-        return {
-          lean: toTranslate(flicked.lean, cellCqw),
-          scale: RESTING_DAUGHTER_LOOK.scale,
-          boxShadow: RESTING_DAUGHTER_LOOK.boxShadow,
-        };
+        return toTranslate(flicked.lean, cellCqw);
       }
       return null;
     }
@@ -428,10 +438,11 @@ export function HakoiriMusumeBoard({
           exitLight: find(`[data-box-exit-light="${target}"]`),
           side: goal.exitSide,
           travelPercent: getExitTravelPercent(
+            layout,
             pieces[pieceIndex]!.kind,
             vertical,
           ),
-          heldLook: findHeldLook(pieceIndex),
+          heldLean: findHeldLean(pieceIndex),
         },
       ];
     });
@@ -871,30 +882,35 @@ export function HakoiriMusumeBoard({
       onLostPointerCapture={handlePointerCancel}
       onContextMenu={(event) => event.preventDefault()}
     >
-      <HakoiriMusumeBox layout={layout}>
-        {spotlitPieceIndices.length > 0 && (
-          <span
-            aria-hidden="true"
-            {...{ [TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE]: "" }}
-            className="pointer-events-none absolute"
-            style={{
-              ...toBoxStyle(getBoxRect(layout, { row: 0, column: 0 }, layout)),
-              ...getTutorialSpotlightAreaColorStyle(BOX_FLOOR_COLOR),
-            }}
-          />
-        )}
+      <HakoiriMusumeBox layout={layout} clearing={clearing}>
+        {spotlitPieceIndices.length > 0 &&
+          dimmedRects.map((rect) => (
+            <span
+              key={`${rect.left},${rect.top}`}
+              aria-hidden="true"
+              {...{ [TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE]: "" }}
+              className="pointer-events-none absolute"
+              style={{
+                ...toBoxStyle(rect),
+                ...getTutorialSpotlightAreaColorStyle("var(--play-board)"),
+              }}
+            />
+          ))}
         {targetCue && (
           <span
             aria-hidden="true"
             data-target-cue={targetCue.cell}
-            className="pointer-events-none absolute rounded-[2.4cqw]"
-            style={toBoxStyle(
-              getPieceRect(
-                layout,
-                getHakoiriMusumeCellPosition(layout, targetCue.cell),
-                hakoiriMusumePieceShapes.small,
+            className="pointer-events-none absolute"
+            style={{
+              ...toBoxStyle(
+                getPieceRect(
+                  layout,
+                  getHakoiriMusumeCellPosition(layout, targetCue.cell),
+                  hakoiriMusumePieceShapes.small,
+                ),
               ),
-            )}
+              borderRadius: pieceCornerRadius,
+            }}
           >
             <TutorialSpotlight active className="inset-0 rounded-[inherit]" />
             <TutorialCue kind="mark" recallId={targetCue.recallId} />
@@ -909,7 +925,7 @@ export function HakoiriMusumeBoard({
           const lifted = shownHeld?.pieceIndex === pieceIndex;
           const touchLocked =
             touchLockPieceIndices?.includes(pieceIndex) ?? false;
-          // クリアした目標の駒は、寄せと持ち上げを収める演出で動かすので、移る動きと持ち上げの移り変わりを重ねない。
+          // クリアした目標の駒は、寄せを収める演出で動かすので、移る動きを重ねない。
           const exiting = clearing && piece.target !== null;
           return (
             <button
@@ -921,12 +937,11 @@ export function HakoiriMusumeBoard({
               disabled={interactionDisabled}
               data-lifted={lifted || undefined}
               className={cn(
-                "absolute cursor-grab rounded-[2.4cqw] ease-enter motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2 disabled:cursor-default pointer-fine:hover:brightness-[1.08]",
+                "absolute cursor-grab ease-enter motion-reduce:transition-none focus-visible:z-10 focus-visible:shadow-[0_0_0_2px_var(--play-touch)] focus-visible:outline-3 focus-visible:outline-ring focus-visible:outline-offset-2 disabled:cursor-default pointer-fine:hover:brightness-[1.08]",
                 // L字のボタンはへこみまで覆う四角なので、へこみに入った駒を上に重ね、指が止める駒に当たるようにする。
                 scrollsOverPieces &&
                   (touchLocked ? "z-1 touch-none" : "touch-pan-y"),
-                lifted &&
-                  "z-10 scale-[1.04] cursor-grabbing motion-reduce:scale-100",
+                lifted && "z-10 cursor-grabbing",
               )}
               style={{
                 ...toBoxStyle(
@@ -936,20 +951,13 @@ export function HakoiriMusumeBoard({
                     hakoiriMusumePieceShapes[piece.kind],
                   ),
                 ),
-                borderRadius: outlined ? 0 : undefined,
+                borderRadius: outlined ? 0 : pieceCornerRadius,
                 translate:
                   lifted && heldLean
                     ? toTranslate(heldLean, cellCqw)
                     : undefined,
-                transformOrigin: getLiftOrigin(layout, position, piece.kind),
-                boxShadow:
-                  lifted && !outlined ? LIFTED_PIECE_SHADOW : undefined,
                 // つかんでいる間は、指へ寄せる見せ方とマスを移る動きが重なって戻って見えないよう、位置を動かさずに置く。
-                transitionProperty: exiting
-                  ? "none"
-                  : lifted
-                    ? "scale, box-shadow"
-                    : "left, top, scale, box-shadow",
+                transitionProperty: exiting || lifted ? "none" : "left, top",
                 transitionDuration: `${stepDurationMs}ms`,
               }}
               onKeyDown={(event) => handlePieceKeyDown(event, pieceIndex)}
@@ -960,40 +968,41 @@ export function HakoiriMusumeBoard({
                   aria-hidden="true"
                   data-touch-scroll-lock={pieceIndex}
                   className="absolute touch-none"
-                  style={{ inset: `${-PIECE_GAP_CELLS * cellCqw}cqw` }}
+                  style={{ inset: `${-dimensions.pieceGap * cellCqw}cqw` }}
                 />
               ) : null}
-              {/* L字は面を形に切り抜くので、落ち影は切り抜いた形から落とす。 */}
               <span
-                className="block size-full"
-                style={
-                  outlined
-                    ? {
-                        filter: `drop-shadow(${lifted ? LIFTED_PIECE_SHADOW : RESTING_OUTLINED_PIECE_SHADOW})`,
-                      }
-                    : undefined
-                }
+                className={cn(
+                  "relative block size-full rounded-[inherit] transition-[scale,filter] ease-enter motion-reduce:transition-none",
+                  lifted && "scale-[1.04] motion-reduce:scale-100",
+                )}
+                style={{
+                  transformOrigin: getLiftOrigin(layout, position, piece.kind),
+                  filter: lifted ? PLAY_LIFTED_SHADOW : undefined,
+                  transitionDuration: `${stepDurationMs}ms`,
+                }}
               >
                 <HakoiriMusumePieceFace
                   kind={piece.kind}
                   target={piece.target}
-                  targetCount={targetCount}
-                  cellCqw={cellCqw}
-                  grainSeed={pieceIndex}
+                  layout={layout}
+                />
+                <TutorialSpotlight
+                  active={spotlitPieceIndices.includes(pieceIndex)}
+                  className="inset-0 rounded-[inherit]"
                 />
               </span>
-              <TutorialSpotlight
-                active={spotlitPieceIndices.includes(pieceIndex)}
-                className="inset-0 rounded-[inherit]"
-              />
               {cue?.kind === "pointer" && (
-                <TutorialCue
-                  kind="pointer"
-                  placement="center"
-                  swipe={cue.swipe}
-                  outlined={cue.outlined}
-                  recallId={cue.recallId}
-                />
+                // どの駒にも縁の線があるので、印の枠を太くして見分けさせる。
+                <span className="contents rounded-[inherit] [--border-width-strong:4px]">
+                  <TutorialCue
+                    kind="pointer"
+                    placement="center"
+                    swipe={cue.swipe}
+                    outlined={cue.outlined}
+                    recallId={cue.recallId}
+                  />
+                </span>
               )}
               {cue?.kind === "acknowledgement" && (
                 <TutorialCue kind="acknowledgement" id={cue.id} />

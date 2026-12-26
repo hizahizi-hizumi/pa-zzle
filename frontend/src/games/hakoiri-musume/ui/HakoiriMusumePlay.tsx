@@ -14,7 +14,10 @@ import type {
   HakoiriMusumePiece,
 } from "@/games/hakoiri-musume/puzzle/board";
 import type { HakoiriMusumeDirection } from "@/games/hakoiri-musume/puzzle/rules";
-import { getBoxExtent } from "@/games/hakoiri-musume/ui/board/board-geometry";
+import {
+  getBoxDimensions,
+  getBoxExtent,
+} from "@/games/hakoiri-musume/ui/board/board-geometry";
 import { HakoiriMusumeBoard } from "@/games/hakoiri-musume/ui/board/HakoiriMusumeBoard";
 import { HakoiriMusumeGround } from "@/games/hakoiri-musume/ui/HakoiriMusumeGround";
 import { useHakoiriMusumeElementHint } from "@/games/hakoiri-musume/ui/HakoiriMusumePlay/use-hakoiri-musume-element-hint";
@@ -26,6 +29,7 @@ import type {
   RestartableGamePlayScreenProps,
   UndoableGamePlayScreenProps,
 } from "@/games/play";
+import { cn } from "@/lib/utils";
 
 type HakoiriMusumePlayProps = GamePlayScreenProps<
   HakoiriMusumeDifficulty,
@@ -69,7 +73,16 @@ export function HakoiriMusumePlay({
 }: HakoiriMusumePlayProps) {
   useHakoiriMusumeSoundEffects(stepNotice, progress, layout.goals.length);
   const extent = getBoxExtent(layout);
+  const { rim, passage } = getBoxDimensions(layout);
+  // 上下の出口の数が違う盤でも、マスを同じ大きさにする。
+  const reservedHeight = layout.rows + (rim + passage) * 2;
   const elementHint = useHakoiriMusumeElementHint(layout, pieces);
+  const hinted = elementHint.hint !== null;
+  // 横の出口の外へ延ばした床は左右の余白に出し、出口の向きで駒の大きさを変えない。画面の端までは 0.75rem を残す。
+  const boxWidth = `min(100cqw * ${extent.width / (layout.columns + rim * 2)}, 100cqw + 1.5rem)`;
+  // 低い画面では、盤面を小さくしないよう、上下の余白を先に詰める。
+  const reservedHeightLimit =
+    "min(100cqh - var(--board-margin), max(26.5rem, 100cqh - 1.625rem), 44rem)";
 
   return (
     <GamePlayFrame
@@ -107,10 +120,17 @@ export function HakoiriMusumePlay({
       <div className="flex min-h-0 flex-1 flex-col [@media(max-height:30rem)]:flex-row">
         {/* 画面端から始まるタッチはブラウザの戻る操作に取られるので、盤面の左右に余白を残す。 */}
         {/* 長い辺（縦）の上限は、ほかのゲームの盤面の長い辺と同じ 44rem にそろえる。 */}
-        <main className="flex min-h-0 flex-1 items-center justify-center px-4 py-2 [container-type:size] sm:px-6">
+        <main
+          className={cn(
+            "flex min-h-0 flex-1 items-center justify-center px-6 [container-type:size] [@media(max-height:30rem)]:[--board-margin:1rem]",
+            // 案内を下に出す問題では、案内の場所を取った分だけ、上下の余白を詰める。
+            hinted ? "[--board-margin:0rem]" : "[--board-margin:1rem]",
+          )}
+        >
           <div
+            className="shrink-0"
             style={{
-              width: `min(100cqw, min(100cqh, 44rem) * ${extent.width} / ${extent.height})`,
+              width: `min(${boxWidth}, ${reservedHeightLimit} * ${extent.width / reservedHeight})`,
             }}
           >
             <HakoiriMusumeBoard
@@ -123,30 +143,39 @@ export function HakoiriMusumePlay({
             />
           </div>
         </main>
-        <footer className="grid h-28 shrink-0 items-end px-4 pb-2 [@media(max-height:30rem)]:h-auto [@media(max-height:30rem)]:items-center [@media(max-height:30rem)]:pb-0">
-          {/* 新しい要素の案内は、盤面を隠さないよう、待ったの上の空いた所に短く出す。 */}
-          {elementHint.hint && progress === "playing" && (
+        <footer
+          className={cn(
+            "flex shrink-0 flex-col items-center justify-end gap-1 px-4 pb-6.75 [@media(max-height:30rem)]:h-auto [@media(max-height:30rem)]:justify-center [@media(max-height:30rem)]:pb-0",
+            hinted ? "pt-1" : "h-24.25",
+          )}
+        >
+          {/* 新しい要素の案内は、盤面を隠さない所に出す。閉じても盤面が動かないよう、問題が替わるまで場所を空けておく。 */}
+          {elementHint.hint && (
             <Alert
               role="note"
-              className="mx-auto flex max-w-sm items-start gap-2 self-end bg-background/90 px-3 py-2 shadow-sm"
+              className="flex w-auto items-center gap-1 bg-background/90 py-1 pr-1 pl-2 shadow-sm"
+              style={{
+                visibility:
+                  elementHint.dismissed || progress !== "playing"
+                    ? "hidden"
+                    : undefined,
+              }}
             >
-              <AlertDescription className="flex-1 text-foreground">
+              <AlertDescription className="text-play-meta text-foreground">
                 {elementHint.hint.message}
               </AlertDescription>
               <Button
                 variant="ghost"
                 size="icon-sm"
                 aria-label="案内を閉じる"
-                className="-m-1 text-muted-foreground"
+                className="-my-1 text-muted-foreground"
                 onClick={elementHint.dismiss}
               >
                 <X aria-hidden />
               </Button>
             </Alert>
           )}
-          <div className="flex h-14 items-center justify-center">
-            <UndoButton disabled={!canUndo} onUndo={onUndo} />
-          </div>
+          <UndoButton disabled={!canUndo} onUndo={onUndo} />
         </footer>
       </div>
     </GamePlayFrame>

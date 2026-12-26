@@ -9,12 +9,17 @@ import {
 
 import type { TutorialPlayStart } from "@/components/TutorialOverlay";
 import { HAKOIRI_MUSUME_DISPLAY_NAME } from "@/games/hakoiri-musume/display-name";
+import { hakoiriMusumeClassicLayout } from "@/games/hakoiri-musume/puzzle/classic-board";
 import type { HakoiriMusumeDirection } from "@/games/hakoiri-musume/puzzle/rules";
 import {
   type HakoiriMusumeTutorialBoardState,
   type HakoiriMusumeTutorialRuleId,
   hakoiriMusumeTutorial,
 } from "@/games/hakoiri-musume/tutorial/tutorial";
+import {
+  getBoxCellOrigin,
+  getBoxExtent,
+} from "@/games/hakoiri-musume/ui/board/board-geometry";
 import { HakoiriMusumeTutorial } from "@/games/hakoiri-musume/ui/HakoiriMusumeTutorial";
 import {
   completeTutorial,
@@ -124,8 +129,16 @@ function strokeFrom(
   act(() => sendFinger("pointerUp", row + rows, column + columns));
 }
 
-/** 4 × 5 のマスの箱を、1マス 100 px で (0, 0) に置く。縁の太さは 0.2 マス。 */
-const boxRect = new DOMRect(0, 0, 440, 540);
+const boxExtent = getBoxExtent(hakoiriMusumeClassicLayout);
+const boxCellOrigin = getBoxCellOrigin(hakoiriMusumeClassicLayout);
+
+/** 1マス 100 px の箱を (0, 0) に置く。 */
+const boxRect = new DOMRect(
+  0,
+  0,
+  boxExtent.width * 100,
+  boxExtent.height * 100,
+);
 
 /** 行・列（1から数える）のマスの中心へ、指の知らせを1つ送る。 */
 function sendFinger(
@@ -137,8 +150,8 @@ function sendFinger(
     pointerId: 1,
     pointerType: "touch",
     isPrimary: true,
-    clientX: 20 + (column - 0.5) * 100,
-    clientY: 20 + (row - 0.5) * 100,
+    clientX: (boxCellOrigin.x + column - 0.5) * 100,
+    clientY: (boxCellOrigin.y + row - 0.5) * 100,
   });
 }
 
@@ -235,6 +248,18 @@ describe("HakoiriMusumeTutorial", () => {
   describe("操作を教える手順の場合", () => {
     beforeEach(() => {
       renderTutorial(swipeStep);
+    });
+
+    test("動かす先のマスと見間違えないよう、箱の外へ延びる出口の床まで薄めること", () => {
+      const dimmedBottoms = Array.from(
+        getBoard().querySelectorAll<HTMLElement>(
+          "[data-tutorial-spotlight-area]",
+        ),
+        ({ style }) =>
+          Number.parseFloat(style.top) + Number.parseFloat(style.height),
+      );
+
+      expect(Math.max(...dimmedBottoms)).toBeGreaterThanOrEqual(100);
     });
 
     test("動かす駒を、上へ滑る指で示し、手を引いているのでヒントを出さないこと", () => {

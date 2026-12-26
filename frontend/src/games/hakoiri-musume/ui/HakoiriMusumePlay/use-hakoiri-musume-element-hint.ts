@@ -41,7 +41,12 @@ function findHint(
 export function useHakoiriMusumeElementHint(
   layout: HakoiriMusumeLayout,
   pieces: readonly HakoiriMusumePiece[],
-): { hint: HakoiriMusumeElementHint | null; dismiss: () => void } {
+): {
+  /** 閉じた後も、問題が替わるまで返す。 */
+  hint: HakoiriMusumeElementHint | null;
+  dismissed: boolean;
+  dismiss: () => void;
+} {
   const [current, setCurrent] = useState(() => findHint(layout, pieces));
   let shown = current;
   if (current.layout !== layout) {
@@ -55,7 +60,8 @@ export function useHakoiriMusumeElementHint(
     }
   }, [hintId]);
   return {
-    hint: shown.dismissed ? null : shown.hint,
+    hint: shown.hint,
+    dismissed: shown.dismissed,
     dismiss: () => setCurrent((previous) => ({ ...previous, dismissed: true })),
   };
 }

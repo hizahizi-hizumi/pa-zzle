@@ -15,6 +15,7 @@ import { HowToPlayRule } from "@/components/HowToPlayRule";
 import { HowToPlayScoreRow } from "@/components/HowToPlayScoreRow";
 import { HowToPlaySection } from "@/components/HowToPlaySection";
 import { playMenuOperationItems } from "@/components/play-menu-operations";
+import { getPlaySceneAttributes } from "@/components/play-scene";
 import { UndoButton } from "@/components/UndoButton";
 import pictogramSvg from "@/games/hakoiri-musume/assets/pictogram.svg?raw";
 import { HAKOIRI_MUSUME_DISPLAY_NAME } from "@/games/hakoiri-musume/display-name";
@@ -275,7 +276,12 @@ export function HakoiriMusumeHowToPlayDialog({
           <HowToPlaySection title="やり直し">
             <HowToPlayOperationRow
               visual={
-                <span aria-hidden="true" inert className="flex">
+                <span
+                  aria-hidden="true"
+                  inert
+                  className="flex"
+                  {...getPlaySceneAttributes(hakoiriMusumeGroundDesign)}
+                >
                   <UndoButton disabled={false} onUndo={ignoreFigurePress} />
                 </span>
               }
