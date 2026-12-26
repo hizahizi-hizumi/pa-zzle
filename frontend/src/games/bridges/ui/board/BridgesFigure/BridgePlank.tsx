@@ -1,19 +1,12 @@
 import { bridgesFigureParts } from "@/games/bridges/ui/board/BridgesFigure/figure-appearance";
 import type { LitDeckWave } from "@/games/bridges/ui/board/BridgesFigure/figure-contract";
-import { getSeamPath } from "@/games/bridges/ui/board/BridgesFigure/figure-layout";
 import { SegmentLine } from "@/games/bridges/ui/board/BridgesFigure/SegmentLine";
-import {
-  type BoardSegment,
-  ISLAND_RADIUS,
-} from "@/games/bridges/ui/board/board-geometry";
+import type { BoardSegment } from "@/games/bridges/ui/board/board-geometry";
 import { bridgesToneClassNames } from "@/games/bridges/ui/bridges-tone";
 
 type BridgePlankProps = {
   segment: BoardSegment;
   width: number;
-  seamPitch: number;
-  /** 終点の側で、島の下に隠れて継ぎ目を引かない長さ。 */
-  endInset?: number;
   litWave?: LitDeckWave | null;
 };
 
@@ -21,20 +14,10 @@ type BridgePlankProps = {
 export function BridgePlank({
   segment,
   width,
-  seamPitch,
-  endInset = ISLAND_RADIUS,
   litWave = null,
 }: BridgePlankProps) {
   return (
     <>
-      {/* 影は板の真下に隠れ、板を架ける動きの間だけ、浮いた分ずれて見える。 */}
-      <g {...{ [bridgesFigureParts.plankShadow]: "" }}>
-        <SegmentLine
-          segment={segment}
-          className={bridgesToneClassNames.bridgeShadow}
-          strokeWidth={width}
-        />
-      </g>
       <SegmentLine
         segment={segment}
         className={bridgesToneClassNames.bridgeDeck}
@@ -61,10 +44,6 @@ export function BridgePlank({
           />
         </g>
       )}
-      <path
-        d={getSeamPath(segment, width, seamPitch, endInset)}
-        className={bridgesToneClassNames.bridgeSeam}
-      />
     </>
   );
 }

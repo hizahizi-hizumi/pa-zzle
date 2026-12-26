@@ -10,7 +10,7 @@ function createResult(workload: LoopPuzzleSolveWorkload) {
 }
 
 describe("getLoopPuzzleScoreCriteria", () => {
-  test("速さは、輪の柵・角や輪の形から決める所・先を読む所から基準時間を求める式を言うこと", () => {
+  test("速さは、輪の線・角や輪の形から決める所・先を読む所から基準時間を求める式を言うこと", () => {
     const [speed] = getLoopPuzzleScoreCriteria(
       createResult({
         lineCount: 40,
@@ -20,7 +20,7 @@ describe("getLoopPuzzleScoreCriteria", () => {
     );
 
     expect(speed?.description).toContain(
-      "盤面把握20秒 + 輪の柵40か所 × 1.5秒 + 角や輪の形から決める所3回 × 6秒 + 先を読む所2回 × 20秒",
+      "盤面把握20秒 + 輪の線40本 × 1.5秒 + 角や輪の形から決める所3回 × 6秒 + 先を読む所2回 × 20秒",
     );
   });
 
@@ -39,7 +39,7 @@ describe("getLoopPuzzleScoreCriteria", () => {
     expect(speed?.description).not.toContain(label);
   });
 
-  test("立て直し・×の付け外し・待った・盤面を戻すでは減点しないと言うこと", () => {
+  test("引き直し・×の付け外し・待った・盤面を戻すでは減点しないと言うこと", () => {
     const [speed] = getLoopPuzzleScoreCriteria(
       createResult({
         lineCount: 26,
@@ -49,7 +49,7 @@ describe("getLoopPuzzleScoreCriteria", () => {
     );
 
     expect(speed?.description).toContain(
-      "柵の立て直し・×の付け外し・「待った」・「盤面を戻す」では減点しない。",
+      "線の引き直し・×の付け外し・「待った」・「盤面を戻す」では減点しない。",
     );
   });
 });

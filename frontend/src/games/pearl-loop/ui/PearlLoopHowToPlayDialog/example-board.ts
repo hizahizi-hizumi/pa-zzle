@@ -53,7 +53,7 @@ export function createPearlLoopExampleBoard(
   };
 }
 
-/** 輪ができた姿から始まる例は、輪を戻しても星座の姿にせず、続けて触れるままにする。 */
+/** 輪ができた姿から始まる例は、輪を戻しても完成の姿にせず、続けて触れるままにする。 */
 function keepSolvedStartPlaying(
   { board, edgeStates }: PearlLoopHowToPlayExample,
   session: PearlLoopSession,

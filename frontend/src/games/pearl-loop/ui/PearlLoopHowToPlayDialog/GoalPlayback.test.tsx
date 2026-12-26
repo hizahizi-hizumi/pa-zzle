@@ -26,8 +26,8 @@ function getFigure(): HTMLElement {
   return screen.getByRole("img", { name: "ゴールの盤面" });
 }
 
-function hasConstellation(): boolean {
-  return getFigure().querySelector("[data-constellation]") !== null;
+function isCompleted(): boolean {
+  return getFigure().querySelector("[data-completed]") !== null;
 }
 
 /** 開いた糸はマスを1つずつ、閉じた輪は始めのマスを数えずに並べるので、本数へ直して返す。 */
@@ -51,7 +51,7 @@ function getReplayButton(): HTMLButtonElement {
 
 /** 読み上げ対象外なので role ではなくラベルで検索する。 */
 function querySkipTarget(): HTMLElement | null {
-  return screen.queryByLabelText("星座ができた姿まで飛ばす");
+  return screen.queryByLabelText("輪ができた姿まで飛ばす");
 }
 
 function advance(ms: number): void {
@@ -92,23 +92,23 @@ describe("GoalPlayback", () => {
       expect(counts).toEqual([1, 2]);
     });
 
-    test("引き終えると、星座の姿にし、見せ直すボタンだけを残すこと", () => {
+    test("引き終えると、完成の姿にし、見せ直すボタンだけを残すこと", () => {
       advance(GOAL_START_HOLD_MS + goalThreadCount * GOAL_THREAD_INTERVAL_MS);
-      const finished = hasConstellation();
+      const finished = isCompleted();
       advance(CLEAR_ANIMATION_MS);
 
       expect(finished).toBe(true);
-      expect(hasConstellation()).toBe(true);
+      expect(isCompleted()).toBe(true);
       expect(getReplayButton().disabled).toBe(false);
       expect(querySkipTarget()).toBeNull();
     });
 
-    test("途中で飛ばすと、星座ができた姿を見せ、続きを引かないこと", () => {
+    test("途中で飛ばすと、輪ができた姿を見せ、続きを引かないこと", () => {
       advance(GOAL_START_HOLD_MS);
       fireEvent.click(querySkipTarget() as HTMLElement);
       advance(GOAL_THREAD_INTERVAL_MS);
 
-      expect(hasConstellation()).toBe(true);
+      expect(isCompleted()).toBe(true);
       expect(querySkipTarget()).toBeNull();
     });
 
@@ -119,7 +119,7 @@ describe("GoalPlayback", () => {
       advance(GOAL_START_HOLD_MS);
 
       expect(restarted).toBe(0);
-      expect(hasConstellation()).toBe(false);
+      expect(isCompleted()).toBe(false);
       expect(countDrawnThreads()).toBe(1);
       expect(getReplayButton().disabled).toBe(true);
     });
@@ -131,7 +131,7 @@ describe("GoalPlayback", () => {
 
     const shown = [0, GOAL_START_HOLD_MS, CLEAR_ANIMATION_MS].map((ms) => {
       advance(ms);
-      return hasConstellation() ? "constellation" : countDrawnThreads();
+      return isCompleted() ? "completed" : countDrawnThreads();
     });
 
     expect(shown).toEqual([0, goalThreadCount, goalThreadCount]);

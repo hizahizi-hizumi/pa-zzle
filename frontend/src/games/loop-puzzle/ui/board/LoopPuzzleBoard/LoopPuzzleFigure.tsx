@@ -1,4 +1,4 @@
-import { type Ref, useEffect, useId, useRef } from "react";
+import { type Ref, useId } from "react";
 
 import { playPartStyles } from "@/components/play-part-styles";
 import type { LoopPuzzleBoard } from "@/games/loop-puzzle/puzzle/board";
@@ -16,19 +16,9 @@ import {
   getDotPoint,
   getEdgeCenter,
 } from "@/games/loop-puzzle/ui/board/board-geometry";
-import {
-  createFenceBoards,
-  type FencePiece,
-  fenceLayers,
-  getFenceSize,
-  listFencePieces,
-  traceFenceLoop,
-} from "@/games/loop-puzzle/ui/board/fence-geometry";
-import { FencePostFigure } from "@/games/loop-puzzle/ui/board/LoopPuzzleBoard/LoopPuzzleFigure/FencePostFigure";
-import { FenceSectionFigure } from "@/games/loop-puzzle/ui/board/LoopPuzzleBoard/LoopPuzzleFigure/FenceSectionFigure";
-import { Flock } from "@/games/loop-puzzle/ui/board/LoopPuzzleBoard/LoopPuzzleFigure/Flock";
-import { GrassTufts } from "@/games/loop-puzzle/ui/board/LoopPuzzleBoard/LoopPuzzleFigure/GrassTufts";
-import { LushGrass } from "@/games/loop-puzzle/ui/board/LoopPuzzleBoard/LoopPuzzleFigure/LushGrass";
+import { LoopEnclosure } from "@/games/loop-puzzle/ui/board/LoopPuzzleBoard/LoopPuzzleFigure/LoopEnclosure";
+import { LoopLines } from "@/games/loop-puzzle/ui/board/LoopPuzzleBoard/LoopPuzzleFigure/LoopLines";
+import { traceLoop } from "@/games/loop-puzzle/ui/board/loop-geometry";
 import { stateMarkTimingClassName } from "@/games/loop-puzzle/ui/board/state-mark-timing";
 import { cn } from "@/lib/utils";
 
@@ -39,23 +29,30 @@ type LoopPuzzleFigureProps = {
   solved: boolean;
   /** 押すと変わる辺。 */
   highlightedEdge: number | null;
-  /** キーボードの今の杭。 */
+  /** キーボードの今の点。 */
   focusedDot: number | null;
-  /** 最後に変えた辺。クリアでは、この辺の柵から順に跳ねる。 */
+  /** 最後に変えた辺。クリアでは、この辺の線から順に太くなる。 */
   lastChangedEdge: number | null;
   ref?: Ref<SVGSVGElement>;
 };
 
-/** 杭の間隔を 1 とした寸法。 */
+/** 点の間隔を 1 とした寸法。 */
 const HIGHLIGHT_WIDTH = 0.34;
-/** 強調を杭に掛けない長さ。 */
+/** 強調を点に掛けない長さ。 */
 const HIGHLIGHT_INSET = 0.24;
+const DOT_RADIUS = 0.05;
 const FOCUS_RADIUS = 0.24;
 const FOCUS_WIDTH = 0.05;
 const CROSS_REACH = 0.1;
 const CLUE_FONT_SIZE = 0.54;
 const OVER_CLUE_FONT_SIZE = CLUE_FONT_SIZE * 0.88;
 const OVER_CLUE_RADIUS = 0.29;
+/** 枝分かれの印の寸法。小さい盤でも見つけられるよう、画面の px で決めた分（`_EXTRA_PX`）を足す。 */
+const BRANCHING_MARK_RADIUS = 0.136;
+const BRANCHING_MARK_RADIUS_EXTRA_PX = 2.08;
+const BRANCHING_MARK_OUTLINE_PX = 1.6;
+const BRANCHING_CENTER_RADIUS = 0.048;
+const BRANCHING_CENTER_RADIUS_EXTRA_PX = 0.45;
 /** 数字の高さの中央をマスの中央に合わせるための、文字の大きさに対するずらし。 */
 const CLUE_BASELINE_RATIO = 0.355;
 
@@ -69,10 +66,10 @@ const clueClassNames = {
   over: settledClueClassName,
 } as const satisfies Record<LoopPuzzleClueState, string>;
 
-/** 草の模様の上に付けるので、共通の印より太くし、盤と一緒に大きくする。太さは杭の間隔を 1 とした長さ。 */
+/** 盤と一緒に大きくする。太さは点の間隔を 1 とした長さ。 */
 const crossClassName = cn(
   playPartStyles.mark,
-  "stroke-[0.045px] [vector-effect:none]",
+  "stroke-[0.035px] [vector-effect:none]",
 );
 
 export function LoopPuzzleFigure({
@@ -86,37 +83,15 @@ export function LoopPuzzleFigure({
   ref,
 }: LoopPuzzleFigureProps) {
   const enclosureClipId = useId();
-  const boardOpenedRef = useRef(false);
   const frame = getBoardFrame(board);
   const pixel = getBoardPixelLength(board);
-  const fenceSize = getFenceSize(board);
-  const fenceBoards = createFenceBoards(fenceSize);
   const branchingDots = new Set(status.branchingDots);
-  const fencePieces = listFencePieces(board, edgeStates);
-  const fenceLoop = solved
-    ? traceFenceLoop(board, edgeStates, lastChangedEdge)
-    : null;
-
-  useEffect(() => {
-    boardOpenedRef.current = true;
-    return () => {
-      boardOpenedRef.current = false;
-    };
-  }, []);
-
-  function getLoopOrder(piece: FencePiece): number | undefined {
-    const order =
-      (piece.kind === "section"
-        ? fenceLoop?.edges.indexOf(piece.edge)
-        : fenceLoop?.dots.indexOf(piece.dot)) ?? -1;
-    if (order === -1) {
-      return undefined;
-    }
-    return piece.kind === "section" ? order : order + 0.5;
-  }
-
-  const highlightsFence =
-    highlightedEdge !== null && edgeStates[highlightedEdge] === "line";
+  const lineDots = new Set(
+    edgeStates.flatMap((state, edge) =>
+      state === "line" ? getLoopPuzzleEdgeDots(board, edge) : [],
+    ),
+  );
+  const loop = solved ? traceLoop(board, edgeStates, lastChangedEdge) : null;
 
   function renderHighlight(edge: number) {
     const [from, to] = getLoopPuzzleEdgeDots(board, edge);
@@ -133,32 +108,23 @@ export function LoopPuzzleFigure({
         y2={end.y - alongY}
         strokeWidth={HIGHLIGHT_WIDTH}
         strokeLinecap="round"
-        // 白い柵の上では白が見えないので、柵は暗くして示す。
-        className={
-          highlightsFence
-            ? "stroke-play-line opacity-25"
-            : "stroke-(--pasture-highlight) opacity-65"
-        }
+        className="stroke-white opacity-65"
       />
     );
   }
-
-  const highlight =
-    highlightedEdge === null ? null : renderHighlight(highlightedEdge);
 
   return (
     <svg
       ref={ref}
       aria-hidden="true"
       viewBox={`${frame.x} ${frame.y} ${frame.width} ${frame.height}`}
-      // 盤の幅が端数になると、端の杭と柵が枠の外へ出る。
+      // 盤の幅が端数になると、端の点と線が枠の外へ出る。
       className="block size-full overflow-visible"
     >
-      <GrassTufts board={board} />
-      {fenceLoop !== null && (
-        <LushGrass board={board} loop={fenceLoop} clipId={enclosureClipId} />
+      {loop !== null && (
+        <LoopEnclosure board={board} loop={loop} clipId={enclosureClipId} />
       )}
-      {!highlightsFence && highlight}
+      {highlightedEdge !== null && renderHighlight(highlightedEdge)}
       {board.clues.map(function renderClue(clue, cell) {
         const inspectedState = status.clueStates[cell] ?? null;
         if (clue === null || inspectedState === null) {
@@ -224,56 +190,21 @@ export function LoopPuzzleFigure({
             />
           );
         })}
-      {fencePieces.map(function renderBarePost(piece) {
-        if (piece.kind === "section" || piece.fenced) {
-          return null;
-        }
-        return (
-          <circle
-            key={piece.dot}
-            cx={piece.point.x}
-            cy={piece.point.y}
-            r={0.045 + 1.2 * pixel}
-            className="fill-(--pasture-post)"
-          />
-        );
-      })}
-      {fenceLayers.map((layer) => (
-        <g key={layer} strokeWidth={fenceSize.seamWidth} strokeLinejoin="round">
-          {fencePieces.map(function renderFencePiece(piece) {
-            if (piece.kind === "section") {
-              return (
-                <FenceSectionFigure
-                  key={`section-${piece.edge}`}
-                  section={piece}
-                  boards={fenceBoards[piece.direction]}
-                  layer={layer}
-                  boardOpenedRef={boardOpenedRef}
-                  loopOrder={getLoopOrder(piece)}
-                />
-              );
-            }
-            return piece.fenced && layer !== "seam" ? (
-              <FencePostFigure
-                key={`post-${piece.dot}`}
-                point={piece.point}
-                size={fenceSize}
-                layer={layer}
-                boardOpenedRef={boardOpenedRef}
-                loopOrder={getLoopOrder(piece)}
-              />
-            ) : null;
-          })}
-        </g>
-      ))}
-      {highlightsFence && highlight}
-      {fenceLoop !== null && (
-        <Flock
-          board={board}
-          edgeStates={edgeStates}
-          closedEdge={fenceLoop.edges[0] ?? 0}
-        />
-      )}
+      {!solved &&
+        Array.from({ length: countLoopPuzzleDots(board) }, (_, dot) =>
+          lineDots.has(dot) ? null : (
+            <circle
+              // biome-ignore lint/suspicious/noArrayIndexKey: 点の番号が識別になる。
+              key={dot}
+              data-unused-dot={dot}
+              cx={getDotPoint(board, dot).x}
+              cy={getDotPoint(board, dot).y}
+              r={DOT_RADIUS}
+              className="fill-play-rule-strong"
+            />
+          ),
+        )}
+      <LoopLines board={board} edgeStates={edgeStates} loop={loop} />
       {Array.from(
         { length: countLoopPuzzleDots(board) },
         function renderBranchingMark(_, dot) {
@@ -281,7 +212,7 @@ export function LoopPuzzleFigure({
           const branching = branchingDots.has(dot);
           return (
             <g
-              // biome-ignore lint/suspicious/noArrayIndexKey: 点の番号が杭の識別になる。
+              // biome-ignore lint/suspicious/noArrayIndexKey: 点の番号が識別になる。
               key={dot}
               data-branching={branching ? dot : undefined}
               data-marked={branching ? "" : undefined}
@@ -293,14 +224,19 @@ export function LoopPuzzleFigure({
               <circle
                 cx={x}
                 cy={y}
-                r={fenceSize.width * 0.8 + 0.8 * pixel}
-                strokeWidth={1.6 * pixel}
+                r={
+                  BRANCHING_MARK_RADIUS + BRANCHING_MARK_RADIUS_EXTRA_PX * pixel
+                }
+                strokeWidth={BRANCHING_MARK_OUTLINE_PX * pixel}
                 className="fill-play-wrong stroke-play-touch"
               />
               <circle
                 cx={x}
                 cy={y}
-                r={fenceSize.width * 0.28}
+                r={
+                  BRANCHING_CENTER_RADIUS +
+                  BRANCHING_CENTER_RADIUS_EXTRA_PX * pixel
+                }
                 className="fill-play-touch"
               />
             </g>
@@ -314,7 +250,7 @@ export function LoopPuzzleFigure({
           cy={getDotPoint(board, focusedDot).y}
           r={FOCUS_RADIUS}
           strokeWidth={FOCUS_WIDTH}
-          className="fill-none stroke-(--pasture-focus)"
+          className="fill-none stroke-play-given"
         />
       )}
     </svg>

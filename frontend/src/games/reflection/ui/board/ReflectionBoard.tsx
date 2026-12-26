@@ -23,11 +23,10 @@ import type { ReflectionSelection } from "@/games/reflection/session/session";
 import {
   FIGURE_WIDTH_PX,
   getReflectionBoardGridArea,
-  getReflectionCellFramePath,
   getReflectionCellRect,
   getReflectionFigureExtent,
   getReflectionFigureTracks,
-  listReflectionFrameBars,
+  listReflectionFrameLines,
   listReflectionGridLines,
 } from "@/games/reflection/ui/board/board-geometry";
 import { ReflectionClearLight } from "@/games/reflection/ui/board/clear/ReflectionClearLight";
@@ -38,7 +37,6 @@ import {
 import { ReflectionCell } from "@/games/reflection/ui/board/ReflectionBoard/ReflectionCell";
 import { ReflectionClueButton } from "@/games/reflection/ui/board/ReflectionBoard/ReflectionClueButton";
 import { ReflectionLaserBeam } from "@/games/reflection/ui/board/ReflectionBoard/ReflectionLaserBeam";
-import { reflectionFrameClassName } from "@/games/reflection/ui/reflection-tone";
 
 type ReflectionBoardProps = {
   board: ReflectionBoardState;
@@ -48,6 +46,8 @@ type ReflectionBoardProps = {
   laser: ReflectionLaserView | null;
   interactionDisabled: boolean;
   progress: GameProgress;
+  /** 手持ちをすべて置いた盤面。合っていない外周ヒントを、反している所として見せる。 */
+  allPiecesPlaced: boolean;
   onSelectCell: (cellIndex: number) => void;
   onSelectClue: (entry: ReflectionEntry) => void;
   onRemovePiece: (cellIndex: number) => void;
@@ -137,6 +137,7 @@ export function ReflectionBoard({
   laser,
   interactionDisabled,
   progress,
+  allPiecesPlaced,
   onSelectCell,
   onSelectClue,
   onRemovePiece,
@@ -153,51 +154,9 @@ export function ReflectionBoard({
   const entries = listReflectionEntries(size);
   const extent = getReflectionFigureExtent(size);
   const tracks = getReflectionFigureTracks(size);
-  const gridLines = listReflectionGridLines(size);
-  const frameBars = listReflectionFrameBars(size);
+  const playing = progress === "playing";
   const selectedCellIndex =
     selection?.type === "cell" ? selection.cellIndex : null;
-
-  // 灯ったマスに選んだマスと区切りが隠れず、光の線は隠さないよう、灯ったマスと光の線の間に描く。
-  function isLit(cellIndex: number): boolean {
-    return (
-      laser?.trace.path.some((step) => step.cellIndex === cellIndex) ?? false
-    );
-  }
-
-  const cellMarks = (
-    <>
-      {selectedCellIndex === null ||
-      board.cells[selectedCellIndex] === null ? null : isLit(
-          selectedCellIndex,
-        ) ? (
-        // 光が通ったマスを灯りで数えられるよう、縁だけを塗る。
-        <path
-          d={getReflectionCellFramePath(size, selectedCellIndex)}
-          fillRule="evenodd"
-          data-selection-mark=""
-          className="fill-play-own"
-        />
-      ) : (
-        <PlaySelectedRect
-          {...getReflectionCellRect(size, selectedCellIndex)}
-          unitsPerPixel={extent / FIGURE_WIDTH_PX}
-          data-selection-mark=""
-        />
-      )}
-      <g>
-        {gridLines.map(function renderGridLine(line) {
-          return (
-            <line
-              key={`${line.x1},${line.y1}`}
-              {...line}
-              className={playPartStyles.rule}
-            />
-          );
-        })}
-      </g>
-    </>
-  );
 
   const handleElementChange = useCallback(
     (key: string, element: HTMLButtonElement | null) => {
@@ -238,6 +197,37 @@ export function ReflectionBoard({
     }
   }
 
+  const boardLines = (
+    <>
+      {selectedCellIndex === null ||
+      board.cells[selectedCellIndex] === null ? null : (
+        <PlaySelectedRect
+          {...getReflectionCellRect(size, selectedCellIndex)}
+          unitsPerPixel={extent / FIGURE_WIDTH_PX}
+          data-selection-mark=""
+        />
+      )}
+      {listReflectionGridLines(size).map(function renderGridLine(line) {
+        return (
+          <line
+            key={`${line.x1},${line.y1}`}
+            {...line}
+            className={playPartStyles.rule}
+          />
+        );
+      })}
+      {listReflectionFrameLines(size).map(function renderFrameLine(line) {
+        return (
+          <line
+            key={`${line.x1},${line.y1},${line.x2}`}
+            {...line}
+            className={playPartStyles.strongRule}
+          />
+        );
+      })}
+    </>
+  );
+
   return (
     <div
       {...(cues.some((cue) => cue.kind === "spotlight") && {
@@ -259,11 +249,6 @@ export function ReflectionBoard({
         viewBox={`0 0 ${extent} ${extent}`}
         className="pointer-events-none absolute inset-0 z-1 size-full"
       >
-        <g className={reflectionFrameClassName}>
-          {frameBars.map(function renderFrameBar(bar) {
-            return <rect key={`${bar.x},${bar.y},${bar.width}`} {...bar} />;
-          })}
-        </g>
         {laser ? (
           <ReflectionLaserBeam
             // 光路が変わるたびに、光を入れた所から描き直す。
@@ -272,12 +257,12 @@ export function ReflectionBoard({
             entry={laser.entry}
             trace={laser.trace}
           >
-            {progress === "playing" ? cellMarks : null}
+            {playing ? boardLines : null}
           </ReflectionLaserBeam>
         ) : null}
-        {progress === "playing" ? (
+        {playing ? (
           laser ? null : (
-            cellMarks
+            boardLines
           )
         ) : (
           <ReflectionClearLight
@@ -285,7 +270,7 @@ export function ReflectionBoard({
             active={progress === "clearing"}
             onComplete={onClearAnimationComplete}
           >
-            {cellMarks}
+            {boardLines}
           </ReflectionClearLight>
         )}
       </svg>
@@ -336,6 +321,9 @@ export function ReflectionBoard({
               laser !== null && isSameReflectionEntry(laser.entry, entry)
             }
             matched={clueMatches[clueIndex] ?? false}
+            unmatchedAtEnd={
+              playing && allPiecesPlaced && !clueMatches[clueIndex]
+            }
             laserResult={
               laser !== null && isSameReflectionEntry(laser.entry, entry)
                 ? laser.trace

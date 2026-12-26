@@ -28,7 +28,6 @@ import {
   type BridgesBlockedAttempt,
   BridgesFigure,
   type BridgesFigureGuide,
-  type BridgesFigureSea,
 } from "@/games/bridges/ui/board/BridgesFigure";
 import type {
   BridgesBoardCue,
@@ -65,8 +64,6 @@ type BridgesBoardProps = {
   clearing: boolean;
   solved?: boolean;
   interactionDisabled: boolean;
-
-  sea?: BridgesFigureSea;
 
   cues?: readonly BridgesBoardCue[];
 
@@ -110,6 +107,8 @@ type Hover = {
   edge: number | null;
   island: number | null;
   candidates: readonly [number, number] | null;
+  /** 架けたばかりの橋に、次に押すとどうなるかの予告を重ねると、架けた橋がその姿に見えない。別の所を指すまで予告しない。 */
+  justCycled?: boolean;
 };
 
 type CandidatePress = {
@@ -167,7 +166,6 @@ export function BridgesBoard({
   clearing,
   solved = clearing,
   interactionDisabled,
-  sea,
   cues = [],
   guidedEdges = [],
   touchScrollLock = "board",
@@ -286,7 +284,11 @@ export function BridgesBoard({
       ? candidatePress.edges
       : null);
   const hoverEdge =
-    pointedEdge !== null && !isBlocked(pointedEdge) ? pointedEdge : null;
+    pointedEdge !== null &&
+    currentHover?.justCycled !== true &&
+    !isBlocked(pointedEdge)
+      ? pointedEdge
+      : null;
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: 板は操作の知らせのたびに1度だけ動かし、盤面の大きさが変わっただけでは動かさない。
   useLayoutEffect(() => {
@@ -380,7 +382,7 @@ export function BridgesBoard({
     };
   }, [hasSelection, candidatePress]);
 
-  // 光が渡る前の、明るい木の色の板を1コマも見せないよう、描いた直後に演出を始める。
+  // 光が渡る前の、光った板を1コマも見せないよう、描いた直後に演出を始める。
   useLayoutEffect(() => {
     if (!clearing) {
       return;
@@ -421,6 +423,9 @@ export function BridgesBoard({
     setMotionOrigin({ edge, island: originIsland });
     setCandidatePress(null);
     changeSelection(null);
+    setHover((current) =>
+      current?.edge === edge ? { ...current, justCycled: true } : current,
+    );
     if (direction === "backward") {
       onCycleEdgeBackward?.(edge);
     } else {
@@ -682,7 +687,6 @@ export function BridgesBoard({
         view={view}
         bridges={bridges}
         islandStatuses={islandStatuses}
-        sea={sea}
         guide={guide}
         hoverEdge={hoverEdge}
         candidateEdges={candidateEdges}

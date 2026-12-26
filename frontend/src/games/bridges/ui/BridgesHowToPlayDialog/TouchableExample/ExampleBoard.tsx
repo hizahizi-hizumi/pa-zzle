@@ -130,7 +130,7 @@ export function ExampleBoard({
     <div
       {...playScene}
       className={cn(
-        "relative shrink-0 overflow-hidden rounded-md",
+        "relative shrink-0 overflow-hidden rounded-md bg-play-ground",
         bridgesFigureCellClassName,
       )}
       style={{ ...playScene.style, ...getBridgesFigureBoxStyle(board) }}
@@ -143,7 +143,6 @@ export function ExampleBoard({
         clearing={clearing}
         solved={solved}
         interactionDisabled={solved}
-        sea="surface"
         touchScrollLock="islands"
         selectedIsland={selectedIsland}
         onCycleEdge={(edge, gesture) =>

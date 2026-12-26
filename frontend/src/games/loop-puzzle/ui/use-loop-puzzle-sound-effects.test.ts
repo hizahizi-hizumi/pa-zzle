@@ -12,7 +12,7 @@ vi.mock("@/lib/audio/sound-effects", () => ({
   REPEATED_SOUND_VARIATION: { pitchCents: 30, volumeRatio: 0.12 },
 }));
 
-/** 柵が 1,000ms で1周跳ねる輪。 */
+/** 線が 1,000ms で1周太くなる輪。 */
 const lineCount = 1_000 / 24;
 
 type SoundProps = {
@@ -107,7 +107,7 @@ describe("useLoopPuzzleSoundEffects", () => {
       expect(listPlayedSounds()).toEqual(["line-drawn@0", "line-drawn@0"]);
     });
 
-    test("クリアで、柵が1周跳ねる間に5回上がり、羊が入る所で和音を鳴らすこと", () => {
+    test("クリアで、線が1周太くなる間に5回上がり、輪の中が明るくなり始める所で和音を鳴らすこと", () => {
       rerender({ operations: [], progress: "clearing" });
       const playbackRates = vi
         .mocked(playSound)
@@ -132,7 +132,7 @@ describe("useLoopPuzzleSoundEffects", () => {
       renderSoundEffects({ reduced: true });
     });
 
-    test("クリアで、羊の入った盤面に和音だけを鳴らすこと", () => {
+    test("クリアで、完成した盤面に和音だけを鳴らすこと", () => {
       rerender({ operations: [], progress: "clearing" });
 
       expect(listPlayedSounds()).toEqual(["clear-chord@0"]);

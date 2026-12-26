@@ -8,11 +8,6 @@ export type BoardPoint = { x: number; y: number };
 /** 蛇の形を描く座標は、マスの一辺を100とする。 */
 export const SHAPE_CELL_SIZE = 100;
 
-/** チュートリアルの覆いからマスを抜く形の、角丸の半径。マスの一辺に対する割合。 */
-export const SPOTLIGHT_CORNER_RATIO = 0.26;
-// Tailwind が動的に組み立てたクラス名を拾えないため、同じ値をリテラルで書く。
-export const SPOTLIGHT_CORNER_CLASS_NAME = "rounded-[26%]";
-
 /** `SHAPE_CELL_SIZE` の座標での、胴の太さ。 */
 export const BODY_WIDTH = 56;
 

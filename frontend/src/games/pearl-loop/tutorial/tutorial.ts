@@ -887,7 +887,7 @@ export const pearlLoopTutorial: Tutorial<
   PearlLoopTutorialAction
 > = {
   intro: {
-    purpose: "真珠を糸でつないで\n1つの星座を作るパズルです",
+    purpose: "真珠を糸でつないで\n1つの輪を作るパズルです",
     goalCaption: "全部の真珠を通る1つの輪を作ります",
   },
   rules: [
@@ -912,11 +912,11 @@ export const pearlLoopTutorial: Tutorial<
   },
   completion: {
     home: {
-      headline: "星座ができました",
+      headline: "輪ができました",
       detail: "全てのレベルが同じルールです",
     },
     play: {
-      headline: "星座ができました",
+      headline: "輪ができました",
       detail: "プレイ中の盤面と同じルールです",
     },
   },

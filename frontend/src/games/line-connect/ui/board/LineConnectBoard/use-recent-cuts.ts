@@ -22,7 +22,7 @@ function updateRecentCuts(
 
 /**
  * 線ごとの、いちばん新しい切れ方。
- * ほどける動きの途中に、続きのなぞりや指を離したことの知らせが届いても、動きの部品を盤面に残すために持つ。
+ * 太い線が引く動きの途中に、続きのなぞりや指を離したことの知らせが届いても、動きの部品を盤面に残すために持つ。
  */
 export function useRecentCuts(
   notice: LineConnectPlayNotice | null,

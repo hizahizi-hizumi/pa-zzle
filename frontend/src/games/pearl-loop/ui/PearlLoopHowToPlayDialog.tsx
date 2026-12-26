@@ -128,7 +128,7 @@ export function PearlLoopHowToPlayDialog({
       open={open}
       game={game}
       groundDesign={pearlLoopGroundDesign}
-      description="真珠を/糸でつないで/1つの星座を/作る/パズルです。"
+      description="真珠を/糸でつないで/1つの輪を/作る/パズルです。"
       goal={<GoalPlayback />}
       onClose={onClose}
       onOpenTutorial={onOpenTutorial}

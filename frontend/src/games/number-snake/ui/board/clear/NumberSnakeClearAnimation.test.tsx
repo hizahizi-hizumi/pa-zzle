@@ -56,6 +56,7 @@ describe("NumberSnakeClearAnimation", () => {
           <g data-face="1" />
           <g data-face="3" />
           <g data-face="2" />
+          <text data-ink="2" />
         </svg>
       </NumberSnakeClearAnimation>,
     );
@@ -103,6 +104,20 @@ describe("NumberSnakeClearAnimation", () => {
         starts.toSorted((left, right) => Number(left) - Number(right)),
       );
       expect(new Set(starts).size).toBe(3);
+    });
+  });
+
+  describe("置いた数字のある盤面をクリアした場合", () => {
+    beforeEach(() => {
+      renderAnimation(true);
+    });
+
+    test("字の色を、同じ数字の節の色と同時に替えること", () => {
+      const [ink] = listAnimationStarts('[data-ink="2"]');
+      const [face] = listAnimationStarts('[data-face="2"]');
+
+      expect(ink).toBe(face);
+      expect(ink).toBeGreaterThan(0);
     });
   });
 

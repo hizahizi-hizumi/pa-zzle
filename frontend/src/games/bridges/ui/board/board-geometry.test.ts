@@ -30,7 +30,7 @@ describe("getIslandCenter", () => {
 describe("getEdgeViewSegment", () => {
   const view = createBoardView(board);
 
-  test("両端の島の中心を、周りの海の余白だけずらして結ぶこと", () => {
+  test("両端の島の中心を、周りの余白だけずらして結ぶこと", () => {
     const segment = getEdgeViewSegment(view, 2);
 
     expect(segment).toEqual({
@@ -41,7 +41,7 @@ describe("getEdgeViewSegment", () => {
 });
 
 describe("createBoardView", () => {
-  test("9×9 より小さい盤面には、周りに広い海の余白を置くこと", () => {
+  test("9×9 より小さい盤面には、周りに広い余白を置くこと", () => {
     const view = createBoardView(board);
 
     expect(view).toMatchObject({
@@ -50,7 +50,7 @@ describe("createBoardView", () => {
     });
   });
 
-  test("9×9 以上の盤面では、海の余白を詰めて島を大きく描くこと", () => {
+  test("9×9 以上の盤面では、余白を詰めて島を大きく描くこと", () => {
     const wide = parseBridgesBoard(
       Array.from({ length: 9 }, (_, row) =>
         row % 2 === 0 ? "1.......1" : ".........",
@@ -75,7 +75,7 @@ describe("toBoardPoint", () => {
     height: view.height * 100,
   };
 
-  test("絵の上の点を、周りの海の余白を除いた盤面の座標へ戻すこと", () => {
+  test("絵の上の点を、周りの余白を除いた盤面の座標へ戻すこと", () => {
     const point = toBoardPoint(
       view,
       frame,
@@ -92,17 +92,11 @@ describe("getBridgeLineOffsets", () => {
   test.each([
     [0, []],
     [1, [0]],
-    [2, [-0.15, 0.15]],
+    [2, [-0.17, 0.17]],
   ] as const)("%s本の橋の線のずれが %j であること", (count, expected) => {
-    const offsets = getBridgeLineOffsets(count);
+    const offsets = getBridgeLineOffsets(count, 0.34);
 
     expect(offsets).toEqual(expected);
-  });
-
-  test("2枚の板の間隔を渡すと、その間隔で中心線を挟むこと", () => {
-    const offsets = getBridgeLineOffsets(2, 0.34);
-
-    expect(offsets).toEqual([-0.17, 0.17]);
   });
 });
 
@@ -123,11 +117,11 @@ describe("findBoardTarget", () => {
     ["横の線の近く", { x: 1.5, y: 0.75 }, { kind: "edge", edge: 0 }],
     ["縦の線の近く", { x: 0.25, y: 1.5 }, { kind: "edge", edge: 1 }],
     [
-      "横の線から 0.4 マス離れた海",
+      "横の線から 0.4 マス離れた余白",
       { x: 1.5, y: 0.9 },
       { kind: "edge", edge: 0 },
     ],
-    ["どの線からも 1 マス離れた海", { x: 1.5, y: 1.5 }, null],
+    ["どの線からも 1 マス離れた余白", { x: 1.5, y: 1.5 }, null],
     ["両端の島の外側", { x: 3.5, y: 0.5 }, null],
     [
       "交点から縦の線に沿って離れた所",

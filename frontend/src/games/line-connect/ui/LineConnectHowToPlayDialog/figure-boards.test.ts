@@ -38,9 +38,9 @@ describe("例の盤面", () => {
     ["線の先どうしをつなぐ操作", joinOperationExample],
     ["途中から変える操作", redrawOperationExample],
     ["ほかの線を選ぶ操作", pressLineOperationExample],
-    ["しつけ糸を引く操作", bastingExamples.draw],
-    ["しつけ糸を線にする操作", bastingExamples.join],
-    ["しつけ糸を消す操作", bastingExamples.remove],
+    ["下書きの線を引く操作", bastingExamples.draw],
+    ["下書きの線を線にする操作", bastingExamples.join],
+    ["下書きの線を消す操作", bastingExamples.remove],
   ])("%sの例は、触る前に最初の手がかりを盤面の中に出すこと", (_, example) => {
     const cell = findLineConnectExampleHint(
       createLineConnectExampleBoard(example),

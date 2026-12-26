@@ -3,10 +3,11 @@ import { useState } from "react";
 import type { TutorialStageBoardIntro } from "@/components/TutorialOverlay";
 import type { GameProgress } from "@/games/play";
 import type { ReflectionLaserView } from "@/games/reflection/play/use-reflection-play";
-import type {
-  ReflectionBoard as ReflectionBoardState,
-  ReflectionInventory,
-  ReflectionPiece,
+import {
+  getReflectionInventoryPieceCount,
+  type ReflectionBoard as ReflectionBoardState,
+  type ReflectionInventory,
+  type ReflectionPiece,
 } from "@/games/reflection/puzzle/board";
 import type {
   ReflectionClue,
@@ -43,9 +44,9 @@ type ReflectionTutorialStageProps = {
   onClearAnimationComplete: () => void;
 };
 
-// 縦に使うのは、盤面とストックの間（gap-3.5）と、上下の余白（pt-4・pb-8）。
+// 縦に使うのは、盤面とストックの間（gap-3.5）と、下の余白（pb-8）。
 const stageStyles = getReflectionStageStyles({
-  reservedHeight: "3.875rem",
+  reservedHeight: "2.875rem",
   maximumWidth: "28rem",
 });
 
@@ -77,9 +78,8 @@ export function ReflectionTutorialStage({
   }
 
   return (
-    // 上下に余白を取る。上は、上の辺の外周ヒントの外に出す今の光のマスの数を、上の進み具合に重ねないため。
-    // 下は、ストックを指す指を、盤面の下の一言に重ねないため。
-    <div className="flex flex-col items-center gap-3.5 pt-4 pb-8">
+    // 下の余白は、ストックを指す指を、盤面の下の一言に重ねないため。
+    <div className="flex flex-col items-center gap-3.5 pb-8">
       <div className="relative aspect-square" style={stageStyles.board}>
         <ReflectionTutorialRewind
           active={scene === "start" && playing}
@@ -94,6 +94,7 @@ export function ReflectionTutorialStage({
             laser={view.laser}
             interactionDisabled={interactionDisabled || scene !== null}
             progress={boardProgress}
+            allPiecesPlaced={getReflectionInventoryPieceCount(view.stock) === 0}
             cues={view.cues}
             onSelectCell={onSelectCell}
             onSelectClue={onSelectClue}

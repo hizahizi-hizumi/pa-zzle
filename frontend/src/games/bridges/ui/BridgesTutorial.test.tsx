@@ -262,7 +262,7 @@ describe("BridgesTutorial", () => {
       expect(getCuedEdges("pointer")).toEqual([]);
     });
 
-    test("解き終えた盤面の橋を、クリアの演出を終えた後と同じ明るい木の色にすること", () => {
+    test("解き終えた盤面の橋を、クリアの演出を終えた後と同じ光った姿にすること", () => {
       const litDecks = getBoard().querySelectorAll("[data-bridges-lit-deck]");
       const planks = getBoard().querySelectorAll("[data-bridges-plank]");
 

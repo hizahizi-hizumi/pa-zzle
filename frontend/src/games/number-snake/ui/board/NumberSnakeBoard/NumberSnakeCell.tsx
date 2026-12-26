@@ -1,10 +1,7 @@
 import { type ReactNode, useCallback } from "react";
 
 import { TutorialSpotlight } from "@/components/TutorialSpotlight";
-import {
-  type BoardPoint,
-  SPOTLIGHT_CORNER_CLASS_NAME,
-} from "@/games/number-snake/ui/board/board-geometry";
+import type { BoardPoint } from "@/games/number-snake/ui/board/board-geometry";
 import {
   getNumberSnakeCellAccessibleName,
   type NumberSnakeCellView,
@@ -17,6 +14,8 @@ type NumberSnakeCellProps = {
   column: number;
   cellIndex: number;
   view: NumberSnakeCellView;
+  /** 1から最後の数字までつながったか。 */
+  completed: boolean;
   /** 数字の無いマスでは `null`。 */
   numberOffset: BoardPoint | null;
   disabled: boolean;
@@ -38,6 +37,7 @@ export function NumberSnakeCell({
   column,
   cellIndex,
   view,
+  completed,
   numberOffset,
   disabled,
   focusable,
@@ -76,24 +76,22 @@ export function NumberSnakeCell({
       {view.number === null || numberOffset === null ? (
         <span
           aria-hidden="true"
-          className="size-[18%] rounded-full group-enabled:group-active:size-[60%] group-enabled:group-hover:bg-(--snake-body) group-enabled:group-active:bg-(--snake-body)"
+          className="size-[18%] rounded-full group-enabled:group-active:size-[60%] group-enabled:group-hover:bg-play-touch group-enabled:group-active:bg-play-touch"
         />
       ) : (
         <NumberSnakeNumber
           number={view.number}
           given={view.given}
           separated={view.separated}
+          completed={completed}
           offset={numberOffset}
         />
       )}
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute inset-[3%] rounded-[24%] inset-ring-(--snake-focus) group-focus-visible:inset-ring-3"
+        className="pointer-events-none absolute inset-0 inset-ring-(--snake-focus) group-focus-visible:inset-ring-3"
       />
-      <TutorialSpotlight
-        active={spotlit}
-        className={cn("inset-0", SPOTLIGHT_CORNER_CLASS_NAME)}
-      />
+      <TutorialSpotlight active={spotlit} className="inset-0" />
       {overlay}
     </button>
   );

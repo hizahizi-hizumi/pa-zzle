@@ -3,9 +3,8 @@ import type {
   ReflectionLaserTrace,
 } from "@/games/reflection/puzzle/laser";
 import {
-  getReflectionCellPx,
-  getReflectionFrameWidth,
   getReflectionLaserEnd,
+  getReflectionLitTileGap,
   getReflectionOutwardVector,
   PORT_WIDTH,
   type ReflectionPoint,
@@ -15,10 +14,9 @@ import {
   formatLaserPoints,
   getLaserArrowLength,
   getLaserArrowTipInset,
-  getLaserLinePoints,
+  getLaserLinePath,
   getLaserWidth,
 } from "@/games/reflection/ui/board/laser-line";
-import { reflectionLightClassNames } from "@/games/reflection/ui/reflection-tone";
 
 type ReflectionLaserPathProps = {
   size: number;
@@ -28,8 +26,8 @@ type ReflectionLaserPathProps = {
 };
 
 const ARROW_HALF_WIDTH_RATIO = 0.66;
-/** 押した外周ヒントの面とすき間なくつながるよう、面の下まで伸ばす。 */
-const ENTRY_MARK_OVERLAP_PX = 4;
+/** 押した外周ヒントの面とすき間なくつながるよう、面の下まで伸ばす長さ。 */
+const ENTRY_MARK_OVERLAP = 0.03;
 
 function getArrowPoints(
   tip: ReflectionPoint,
@@ -52,24 +50,18 @@ export function ReflectionLaserPath({
   endMarksShown,
 }: ReflectionLaserPathProps) {
   const { exit } = trace;
-  const entryMarkEnd =
-    -getReflectionFrameWidth(size) -
-    ENTRY_MARK_OVERLAP_PX / getReflectionCellPx(size);
+  const entryMarkEnd = -getReflectionLitTileGap(size) - ENTRY_MARK_OVERLAP;
 
   return (
     <g>
-      <polyline
+      <path
         data-laser-line=""
-        points={getLaserLinePoints(size, entry, trace, endMarksShown)}
+        d={getLaserLinePath(size, entry, trace, endMarksShown)}
         pathLength={1}
         fill="none"
         strokeWidth={endMarksShown ? getLaserWidth(size) : CLEAR_LASER_WIDTH}
         strokeLinejoin="round"
-        className={
-          endMarksShown
-            ? reflectionLightClassNames.ray
-            : reflectionLightClassNames.clearRay
-        }
+        className="stroke-play-own"
       />
       {endMarksShown ? (
         <polyline
@@ -81,7 +73,7 @@ export function ReflectionLaserPath({
           pathLength={1}
           fill="none"
           strokeWidth={PORT_WIDTH}
-          className={reflectionLightClassNames.ray}
+          className="stroke-play-own"
         />
       ) : null}
       {endMarksShown && exit ? (
@@ -96,7 +88,7 @@ export function ReflectionLaserPath({
             getReflectionOutwardVector(exit.side),
             getLaserArrowLength(size, trace),
           )}
-          className={reflectionLightClassNames.arrow}
+          className="fill-play-own"
         />
       ) : null}
     </g>

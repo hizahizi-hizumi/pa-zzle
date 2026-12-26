@@ -53,7 +53,6 @@ import {
   type EdgeTap,
   resolveTappedEdge,
 } from "@/games/loop-puzzle/ui/board/repeated-tap";
-import { pastureColorStyle } from "@/games/loop-puzzle/ui/pasture-colors";
 import { cn } from "@/lib/utils";
 
 type LoopPuzzleBoardProps = {
@@ -63,7 +62,7 @@ type LoopPuzzleBoardProps = {
   solved: boolean;
   clearing: boolean;
   interactionDisabled: boolean;
-  /** 最後に変えた辺。クリアでは、この辺の柵から順に跳ねる。渡さなければ、最上段の左の杭から始める。 */
+  /** 最後に変えた辺。クリアでは、この辺の線から順に太くなる。渡さなければ、最上段の左の点から始める。 */
   lastChangedEdge?: number | null;
   /** キーは辺の番号。隣の辺と重ならない大きさの正方形を、辺の中央に合わせて置く。 */
   edgeOverlays?: ReadonlyMap<number, ReactNode>;
@@ -136,7 +135,7 @@ export function LoopPuzzleBoard({
   const { width, height } = getBoardFrame(board);
   const outsideReach = INPUT_REACH - BOARD_MARGIN;
 
-  // 羊の入った完成の盤面を先に1コマも見せないよう、描く前に演出を始める。
+  // 輪の中が明るい完成の盤面を先に1コマも見せないよう、描く前に演出を始める。
   useLayoutEffect(() => {
     if (!clearing) {
       return;
@@ -408,7 +407,6 @@ export function LoopPuzzleBoard({
       aria-label={`${LOOP_PUZZLE_DISPLAY_NAME}盤面 ${board.rows}行${board.columns}列`}
       data-completed={solved || undefined}
       className="relative size-full"
-      style={pastureColorStyle}
       onKeyDown={handleKeyDown}
     >
       <LoopPuzzleFigure

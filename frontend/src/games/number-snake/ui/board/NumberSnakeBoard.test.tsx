@@ -110,19 +110,34 @@ describe("NumberSnakeBoard", () => {
 
       expect(separated).toEqual(["4", "3"]);
     });
+
+    test("離れた組のうち、置いた数字だけの胴を赤くすること", () => {
+      const reddened = [3, 4].map((number) => {
+        const faces = getBoard().querySelectorAll<SVGElement>(
+          `[data-face="${number}"]`,
+        );
+        return [...faces].at(-1)?.style.color === "var(--play-wrong)";
+      });
+
+      expect(reddened).toEqual([true, false]);
+    });
   });
 
   const completionCases = [
-    ["途中の盤面では、舌を出さない", ["1 3 4", ". 2 5", "9 7 6"], false],
-    ["1匹につながった盤面では、舌を出す", ["1 3 4", "8 2 5", "9 7 6"], true],
+    ["途中の盤面では、完成した色にしない", ["1 3 4", ". 2 5", "9 7 6"], false],
+    [
+      "1匹につながった盤面では、完成した色にする",
+      ["1 3 4", "8 2 5", "9 7 6"],
+      true,
+    ],
   ] as const;
 
-  test.each(completionCases)("%sこと", (_, rows, showsTongue) => {
+  test.each(completionCases)("%sこと", (_, rows, showsCompletedColor) => {
     renderBoard({ rows });
 
-    const tongue = getBoard().querySelector("[data-tongue]");
+    const recoloredFace = getBoard().querySelector("[data-unfinished-color]");
 
-    expect(tongue !== null).toBe(showsTongue);
+    expect(recoloredFace !== null).toBe(showsCompletedColor);
   });
 
   test("なぞりが進めないわけの数字を渡すと、その数字だけを揺らすこと", () => {

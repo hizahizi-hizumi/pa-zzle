@@ -25,7 +25,7 @@ function findNearestTerminal(
   return nearest?.cell ?? null;
 }
 
-/** 押した所から、握るマスを決める。丸のすぐ外の空いたマスでは、しつけ糸を引き始めず、丸を握る。 */
+/** 押した所から、握るマスを決める。丸のすぐ外の空いたマスでは、下書きの線を引き始めず、丸を握る。 */
 export function findLineConnectPressedCell(
   board: LineConnectBoard,
   drawing: LineConnectDrawing,

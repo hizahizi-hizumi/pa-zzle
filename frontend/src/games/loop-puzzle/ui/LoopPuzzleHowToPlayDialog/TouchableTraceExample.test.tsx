@@ -59,7 +59,7 @@ function getResetButton(): HTMLButtonElement {
 }
 
 function countDotsWithLine(): number {
-  return screen.getAllByRole("button", { name: /に柵/ }).length;
+  return screen.getAllByRole("button", { name: /に線/ }).length;
 }
 
 function countHints(): number {
@@ -112,7 +112,7 @@ describe("TouchableTraceExample", () => {
     expect(hints).toBe(0);
   });
 
-  test("離さずに来た道を戻ると、今立てた柵が消えること", () => {
+  test("離さずに来た道を戻ると、今引いた線が消えること", () => {
     trace([
       [0, 0],
       [2, 0],
@@ -148,14 +148,14 @@ describe("TouchableTraceExample", () => {
       [0, 0],
     ]);
 
-    const lines = screen.queryAllByRole("button", { name: /に柵/ });
+    const lines = screen.queryAllByRole("button", { name: /に線/ });
     const hints = countHints();
 
     expect(lines).toHaveLength(0);
     expect(hints).toBe(2);
   });
 
-  test("通った柵の数だけ、本番の柵の音を鳴らすこと", () => {
+  test("通った線の数だけ、本番の線の音を鳴らすこと", () => {
     trace([
       [0, 0],
       [2, 0],
@@ -166,7 +166,7 @@ describe("TouchableTraceExample", () => {
     expect(sounds).toEqual(["line-drawn", "line-drawn"]);
   });
 
-  test("元に戻すと、柵を消して手がかりをまた見せること", () => {
+  test("元に戻すと、線を消して手がかりをまた見せること", () => {
     trace([
       [0, 0],
       [2, 0],
@@ -174,14 +174,14 @@ describe("TouchableTraceExample", () => {
     ]);
     fireEvent.click(getResetButton());
 
-    const lines = screen.queryAllByRole("button", { name: /に柵/ });
+    const lines = screen.queryAllByRole("button", { name: /に線/ });
     const hints = countHints();
 
     expect(lines).toHaveLength(0);
     expect(hints).toBe(2);
   });
 
-  test("押して立てた柵では、なぞる手がかりを進めないこと", () => {
+  test("押して引いた線では、なぞる手がかりを進めないこと", () => {
     trace([[0.5, 0]]);
 
     const dots = countDotsWithLine();

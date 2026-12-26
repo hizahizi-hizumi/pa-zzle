@@ -1,10 +1,10 @@
 /**
  * ループパズルの効果音（frontend/src/games/loop-puzzle/assets/sounds/*.flac）を合成して書き出す。
  *
- * 素材は、牧場の杭と柵と草。柵を立てる音は木の杭を木づちで打つ短い音、× は草を2度踏む擦れ、空白に戻す音は
- * 踏んだ草を手で1度ならす音にする。クリアは、柵が順に跳ねる間に高さを変えて鳴らす木の板の1音と、羊の首の鈴を重ねた和音。
+ * 素材は、木の板と、乾いた物の擦れ。線を引く音は木を打つ短い音、× は2度続く短い擦れ、空白に戻す音は
+ * 1度のやわらかい擦れにする。クリアは、線が順に太くなる間に高さを変えて鳴らす木の板の1音と、その後の木の板の和音。
  *
- * 録音は使わず、叩いた木と鈴の振動の模型（減衰する倍音の和）と、種を固定した雑音を重ねて描く。ffmpeg（6.1）が要る。
+ * 録音は使わず、叩いた木の振動の模型（減衰する倍音の和）と、種を固定した雑音を重ねて描く。ffmpeg（6.1）が要る。
  *
  *     bun scripts/assets/loop_puzzle_sounds.ts
  */
@@ -34,19 +34,9 @@ const woodPartials: readonly Overtone[] = [
   { ratio: 5.4, level: 0.18, decayRatio: 0.22 },
 ];
 
-/** 小さな鈴。わずかにずれた2本の低い部分音が、ゆっくりうなる。 */
-const bellPartials: readonly Overtone[] = [
-  { ratio: 1, level: 1, decayRatio: 1 },
-  { ratio: 1.006, level: 0.6, decayRatio: 0.9 },
-  { ratio: 2.4, level: 0.28, decayRatio: 0.5 },
-  { ratio: 4.1, level: 0.1, decayRatio: 0.3 },
-];
-
-const partialsByMaterial = { wood: woodPartials, bell: bellPartials } as const;
-
 /**
  * 音に重ねる層。`gain` は、層ごとに RMS を 1 にそろえてから掛ける。
- * - `strike`: `material` の物を叩く。`frequencyHz` で鳴り、`decayMs` で 1/e まで減る。
+ * - `strike`: 木の板を叩く。`frequencyHz` で鳴り、`decayMs` で 1/e まで減る。
  * - `rub`: `lowHz`〜`highHz` の擦れる雑音。`attackMs` で立ち上がり、`decayMs` で 1/e まで減る。
  */
 type Layer = {
@@ -56,7 +46,6 @@ type Layer = {
 } & (
   | {
       kind: "strike";
-      material: keyof typeof partialsByMaterial;
       frequencyHz: number;
       decayMs: number;
     }
@@ -91,17 +80,15 @@ const recipes: readonly Recipe[] = [
         atMs: 0,
         durationMs: 90,
         gain: 1,
-        material: "wood",
         frequencyHz: 415,
         decayMs: 15,
       },
-      // 杭が土に入る低い手応え。
+      // 打った手応えになる低い音。
       {
         kind: "strike",
         atMs: 2,
         durationMs: 88,
         gain: 0.7,
-        material: "wood",
         frequencyHz: 165,
         decayMs: 20,
       },
@@ -164,7 +151,6 @@ const recipes: readonly Recipe[] = [
         atMs: 0,
         durationMs: 260,
         gain: 1,
-        material: "wood",
         frequencyHz: 523.25,
         decayMs: 62,
       },
@@ -181,21 +167,8 @@ const recipes: readonly Recipe[] = [
           atMs: index * 16,
           durationMs: 900 - index * 16,
           gain: 1,
-          material: "wood",
           frequencyHz,
           decayMs: 210,
-        }),
-      ),
-      // 羊が入ってくるのに合わせて、首の鈴が2度揺れる。
-      ...[140, 300].map(
-        (atMs, index): Layer => ({
-          kind: "strike",
-          atMs,
-          durationMs: 900 - atMs,
-          gain: 0.42 - index * 0.12,
-          material: "bell",
-          frequencyHz: index === 0 ? 1567.98 : 1318.51,
-          decayMs: 170,
         }),
       ),
     ],
@@ -222,7 +195,6 @@ function toSampleCount(durationMs: number): number {
 const STRIKE_ATTACK_MS = 0.6;
 
 function renderStrike({
-  material,
   frequencyHz,
   decayMs,
   durationMs,
@@ -232,7 +204,7 @@ function renderStrike({
     (_, index) => {
       const seconds = index / SAMPLE_RATE;
       const ms = seconds * 1000;
-      const vibration = partialsByMaterial[material].reduce(
+      const vibration = woodPartials.reduce(
         (sum, { ratio, level, decayRatio }) =>
           sum +
           level *

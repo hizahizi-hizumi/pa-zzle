@@ -36,19 +36,32 @@ function getStockLength(px: number): string {
   return `calc(var(--reflection-stock-px) * ${px})`;
 }
 
-const trayStyle = {
-  // 受け皿が FIGURE_WIDTH_PX × STOCK_HEIGHT_PX のときの px。小さい図でも絵を見分けられる大きさを残す。
-  "--reflection-stock-px": `max(0.7px, min(100cqw / ${FIGURE_WIDTH_PX}, 100cqh / ${STOCK_HEIGHT_PX}))`,
-} as CSSProperties;
+/** 1種類分のピースと数を、はみ出さずに並べられる幅。 */
+const pieceKeyWidthPx = {
+  roomy: 58,
+  crowded: 49,
+} as const satisfies Record<keyof typeof stockPieceSidePx, number>;
+
+function getTrayStyle(
+  kindCount: number,
+  density: keyof typeof stockPieceSidePx,
+): CSSProperties {
+  // 小さい図でも、隣へはみ出さない限り、絵を見分けられる大きさを残す。
+  const smallestPx = `min(0.7px, 100cqw / ${kindCount * pieceKeyWidthPx[density]})`;
+  return {
+    // 並びが FIGURE_WIDTH_PX × STOCK_HEIGHT_PX のときの px。
+    "--reflection-stock-px": `max(${smallestPx}, min(100cqw / ${FIGURE_WIDTH_PX}, 100cqh / ${STOCK_HEIGHT_PX}))`,
+  } as CSSProperties;
+}
 
 const layoutClassNames = {
   roomy: {
     gap: "gap-[calc(var(--reflection-stock-px)*3)]",
-    count: "text-[length:max(11px,calc(var(--reflection-stock-px)*15))]",
+    count: "text-[length:calc(var(--reflection-stock-px)*15)]",
   },
   crowded: {
     gap: "gap-[calc(var(--reflection-stock-px)*2.5)]",
-    count: "text-[length:max(10px,calc(var(--reflection-stock-px)*13))]",
+    count: "text-[length:calc(var(--reflection-stock-px)*13)]",
   },
 } as const satisfies Record<keyof typeof stockPieceSidePx, unknown>;
 
@@ -94,7 +107,10 @@ export function ReflectionStock({
       }
       className="relative size-full [container-type:size]"
     >
-      <div style={trayStyle} className="flex size-full justify-center">
+      <div
+        style={getTrayStyle(pieces.length, density)}
+        className="flex size-full justify-center gap-play-pieces"
+      >
         {pieces.map(function renderPiece(piece) {
           const remaining = stock[piece];
           const selected =
@@ -107,26 +123,22 @@ export function ReflectionStock({
               type="button"
               aria-label={`${reflectionPieceLabels[piece]} 残り${remaining}`}
               aria-pressed={selected}
+              data-selection-mark={selected ? "" : undefined}
+              data-return-target={returnTarget ? "" : undefined}
               disabled={disabled || spent}
               {...getTapHandlers(() => onSelectStockPiece(piece))}
               className={cn(
-                "relative flex min-w-0 max-w-[calc(var(--reflection-stock-px)*82)] flex-1 touch-manipulation pr-[calc(var(--reflection-stock-px)*4)] select-none items-center justify-center outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-play-given enabled:hover:bg-play-related",
+                "relative flex min-w-0 max-w-[calc(var(--reflection-stock-px)*82)] flex-1 touch-manipulation pr-[calc(var(--reflection-stock-px)*4)] select-none items-center justify-center outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-play-given",
+                spent
+                  ? playPartStyles.slot
+                  : selected
+                    ? playPartStyles.selectedFace
+                    : returnTarget
+                      ? playPartStyles.relatedFace
+                      : cn(playPartStyles.touch, playPartStyles.touchHover),
                 layoutClassNames[density].gap,
               )}
             >
-              {selected || returnTarget ? (
-                <span
-                  aria-hidden="true"
-                  data-selection-mark={selected ? "" : undefined}
-                  data-return-target={selected ? undefined : ""}
-                  className={cn(
-                    "pointer-events-none absolute inset-[calc(var(--reflection-stock-px)*3)]",
-                    selected
-                      ? playPartStyles.selectedFace
-                      : playPartStyles.touch,
-                  )}
-                />
-              ) : null}
               <ReflectionCueLayer
                 cues={filterReflectionCues(cues, { type: "stock", piece })}
                 place="stock"

@@ -15,9 +15,10 @@ const CLEAR_TRACE_HOLD_MS = 1_000;
 // 動きを減らす設定でも、完成した道を見渡す時間を確保する。
 const REDUCED_MOTION_CLEAR_HOLD_MS = 2_000;
 
+// `pathLength` を 1 にした線で使う。
 const clearTraceKeyframes: Keyframe[] = [
-  { strokeDashoffset: 1 },
-  { strokeDashoffset: 0 },
+  { strokeDasharray: "1 1", strokeDashoffset: 1 },
+  { strokeDasharray: "1 1", strokeDashoffset: 0 },
 ];
 
 export function getClearTraceDurationMs(cellCount: number): number {

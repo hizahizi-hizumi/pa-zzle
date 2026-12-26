@@ -25,7 +25,7 @@ import { useLineConnectSoundEffects } from "@/games/line-connect/ui/use-line-con
 export type LineConnectTouchableExample = {
   example: LineConnectExampleBoard;
   notice: LineConnectPlayNotice | null;
-  /** 弾いた輪が広がっている丸。 */
+  /** 弾いて赤く見せている丸。 */
   blockedMarkCell: number | null;
   solved: boolean;
   clearing: boolean;

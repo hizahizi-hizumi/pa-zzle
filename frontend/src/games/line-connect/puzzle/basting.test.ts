@@ -35,13 +35,13 @@ describe("gripLineConnectBasting", () => {
     ["途中から終わりの向き", 6, 10, [4, 5, 6], [[10, 14]]],
     ["角を斜めに始めの向き", 10, 5, [14, 10], [[4, 5, 6]]],
     ["角を斜めに終わりの向き", 5, 10, [4, 5], [[6, 10, 14]]],
-    ["始めに近い途中から糸を離れる向き", 5, 1, [14, 10, 6, 5], []],
-    ["真ん中から糸を離れる向き", 6, 2, [4, 5, 6], [[10, 14]]],
+    ["始めに近い途中から線を離れる向き", 5, 1, [14, 10, 6, 5], []],
+    ["真ん中から線を離れる向き", 6, 2, [4, 5, 6], [[10, 14]]],
     ["空いたマス", 9, 13, [9], [basting]],
   ] as const;
 
   test.each(cases)(
-    "%sへ握ると、握る側と、残す糸を返すこと",
+    "%sへ握ると、握る側と、残す線を返すこと",
     (_, cell, toward, path, rest) => {
       const grip = gripLineConnectBasting([basting, other], cell, toward);
 
@@ -69,7 +69,7 @@ describe("findLineConnectJoinedTail", () => {
   ] as const;
 
   test.each(cases)(
-    "%sで、先端より先につながる糸を返すこと",
+    "%sで、先端より先につながる線を返すこと",
     (_, bastings, path, expected) => {
       const tail = findLineConnectJoinedTail(bastings, path);
 
@@ -114,7 +114,7 @@ describe("drawLineConnectBastingGrip", () => {
     ["1マスに縮めば、残さない", [6], [[8, 9]]],
   ] as const;
 
-  test.each(cases)("握っているしつけ糸が%sこと", (_, path, expected) => {
+  test.each(cases)("握っている下書きの線が%sこと", (_, path, expected) => {
     const drawn = drawLineConnectBastingGrip({
       ...createGrip(path),
       others: [[8, 9]],
@@ -139,7 +139,7 @@ describe("findLineConnectOpenTip", () => {
   ] as const;
 
   test.each(cases)(
-    "%sが、しつけ糸をつなげる先端かを返すこと",
+    "%sが、下書きの線をつなげる先端かを返すこと",
     (_, drawnLines, cell, expected) => {
       const tip = findLineConnectOpenTip(board, drawnLines, cell);
 
@@ -156,7 +156,7 @@ describe("stepLineConnectBastingGrip", () => {
     ["直前のマス", [5, 6], 5, { kind: "retracted", path: [5] }],
     ["離れたマス", [5, 6], 8, { kind: "rejected", reason: "not-adjacent" }],
     [
-      "自分の糸の、直前でないマス",
+      "自分の線の、直前でないマス",
       [5, 6, 10, 9],
       5,
       { kind: "rejected", reason: "own-line" },

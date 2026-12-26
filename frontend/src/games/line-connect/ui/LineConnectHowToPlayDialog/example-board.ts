@@ -46,7 +46,7 @@ import {
   strokeLineConnectSession,
 } from "@/games/line-connect/ui/LineConnectHowToPlayDialog/stroke-session";
 
-/** 画面に見えている糸と、握っているか選んでいる端。 */
+/** 画面に見えている線と、握っているか選んでいる端。 */
 type ShownThreads = LineConnectThreads & { head: number | null };
 
 export type LineConnectExampleBoard = {

@@ -17,7 +17,6 @@ type GoalPhase = "drawing" | "celebrating" | "settled";
 export function GoalPlayback() {
   const [phase, setPhase] = useState<GoalPhase>("drawing");
   const [drawnCount, setDrawnCount] = useState(0);
-  const [skipCount, setSkipCount] = useState(0);
 
   useEffect(() => {
     if (phase !== "drawing") {
@@ -40,7 +39,7 @@ export function GoalPlayback() {
     return () => window.clearTimeout(timer);
   }, [phase]);
 
-  // クリア演出の途中で描き直しても演出を流し直さないよう、立てた数が変わるときだけ作る。
+  // クリア演出の途中で描き直しても演出を流し直さないよう、引いた数が変わるときだけ作る。
   const figure = useMemo(() => createGoalFigure(drawnCount), [drawnCount]);
 
   const finishCelebration = useCallback(() => setPhase("settled"), []);
@@ -48,7 +47,6 @@ export function GoalPlayback() {
   function skipToGoal() {
     setDrawnCount(goalLineCount);
     setPhase("settled");
-    setSkipCount((count) => count + 1);
   }
 
   function replay() {
@@ -64,8 +62,6 @@ export function GoalPlayback() {
           style={{ padding: GOAL_PANEL_PADDING_PX }}
         >
           <HowToPlayFigure
-            // 飛ばしたら盤面を開き直し、残りの柵が一斉に立つ動きを見せない。
-            key={skipCount}
             figure={figure}
             size="goal"
             label="ゴールの盤面"

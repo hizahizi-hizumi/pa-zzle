@@ -110,7 +110,7 @@ export function GoalPlayback() {
             role="img"
             aria-label="ゴールの盤面"
             // 白いページの上でも盤面の端が見えるよう、背景の色を敷く。
-            className="relative rounded-md bg-play-ground"
+            className="relative bg-play-ground"
             style={{ ...playScene.style, width: side, height: side }}
           >
             <ReflectionBoard
@@ -121,6 +121,7 @@ export function GoalPlayback() {
               laser={null}
               interactionDisabled
               progress={progress}
+              allPiecesPlaced={count === pieceCount}
               onSelectCell={ignoreBoardPress}
               onSelectClue={ignoreBoardPress}
               onRemovePiece={ignoreBoardPress}

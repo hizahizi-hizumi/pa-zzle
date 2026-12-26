@@ -18,7 +18,7 @@ type HintLayerProps = {
   framesMark: boolean;
 };
 
-/** 次に押すマスか、なぞる向きの手がかり。布は、テーマによらず明るい。 */
+/** 次に押すマスか、なぞる向きの手がかり。盤面は、テーマによらず明るい。 */
 export function HintLayer({ board, hint, framesMark }: HintLayerProps) {
   const { cell, traceFrom } = hint;
   const direction =
@@ -46,7 +46,6 @@ export function HintLayer({ board, hint, framesMark }: HintLayerProps) {
           pointer="outside-corner"
         />
       ) : (
-        // なぞる範囲は、布より暗い線の上にもかかる。
         <HowToPlayTraceHint direction={direction} />
       )}
     </span>

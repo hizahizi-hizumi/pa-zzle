@@ -412,7 +412,7 @@ function findRouteViolation(
 }
 
 /**
- * しつけ糸は遊び方に任せるので、空いたマスからは引き始めない。空いたマスを押すのは、選んだ先端を延ばすときだけ受ける。
+ * 下書きの線は遊び方に任せるので、空いたマスからは引き始めない。空いたマスを押すのは、選んだ先端を延ばすときだけ受ける。
  */
 function isDrawable(
   before: LineConnectDrawing,
@@ -655,7 +655,7 @@ export function describeLineConnectTutorialFreePlay({
   };
 }
 
-/** しつけ糸を引き始める空いたマスを押したときの答え。 */
+/** 下書きの線を引き始める空いたマスを押したときの答え。 */
 export const lineConnectTutorialEmptyCellMessage: TutorialMessage = {
   headline: "チュートリアルでは数字の丸か\n引きかけの線の先からなぞります",
   detail: "空いたマスからの引き方は「遊び方」にあります",

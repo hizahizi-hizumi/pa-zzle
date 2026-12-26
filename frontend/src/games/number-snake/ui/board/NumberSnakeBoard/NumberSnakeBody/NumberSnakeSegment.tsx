@@ -5,7 +5,6 @@ import {
 import type { BodySegment } from "@/games/number-snake/ui/board/NumberSnakeBoard/body-shape";
 import { NumberSnakeEyes } from "@/games/number-snake/ui/board/NumberSnakeBoard/NumberSnakeBody/NumberSnakeSegment/NumberSnakeEyes";
 import { NumberSnakeSegmentBody } from "@/games/number-snake/ui/board/NumberSnakeBoard/NumberSnakeBody/NumberSnakeSegment/NumberSnakeSegmentBody";
-import { NumberSnakeTongue } from "@/games/number-snake/ui/board/NumberSnakeBoard/NumberSnakeBody/NumberSnakeSegment/NumberSnakeTongue";
 
 /** `separated-` は、続く数字が離れている節。 */
 export type SegmentKind = "own" | "given" | "separated-own" | "separated-given";
@@ -15,21 +14,44 @@ type NumberSnakeSegmentProps = {
   segment: BodySegment;
   kind: SegmentKind;
   /** この節の縁の上に、胴の色だけを重ねて描く、1つ小さい数字の節。 */
-  coveringSegment: BodySegment | null;
+  coveringSegment: (BodySegment & { kind: SegmentKind }) | null;
   /** 1から最後の数字までつながったか。 */
   completed: boolean;
 };
 
-const OUTLINE_WIDTH_UNITS = 1.3;
-/** 濃い節の縁は、交わった所で道の境が読めるよう、太くする。 */
-const GIVEN_OUTLINE_WIDTH_UNITS = 1.8;
+type Outline = { color: string; widthUnits: number };
 
-const segmentColors = {
-  own: "var(--snake-body)",
-  given: "var(--play-fixed)",
-  "separated-own": "var(--play-wrong)",
-  "separated-given": "var(--play-wrong)",
-} as const satisfies Record<SegmentKind, string>;
+const OUTLINE_WIDTH_UNITS = 1.5;
+
+/** 背景と同じ色の縁は、交わった胴を切り分け、道の境を見せる。 */
+const groundOutline: Outline = {
+  color: "var(--play-ground-color)",
+  widthUnits: OUTLINE_WIDTH_UNITS,
+};
+
+const segmentAppearances = {
+  own: {
+    face: "var(--play-touch)",
+    outlines: [
+      { color: "var(--play-line-color)", widthUnits: OUTLINE_WIDTH_UNITS },
+    ],
+  },
+  given: { face: "var(--play-fixed)", outlines: [groundOutline] },
+  "separated-own": { face: "var(--play-wrong)", outlines: [groundOutline] },
+  // 外せない数字は、面を残して赤い線で囲む。
+  "separated-given": {
+    face: "var(--play-fixed)",
+    outlines: [
+      { color: "var(--play-wrong)", widthUnits: 4.6 },
+      { color: "var(--play-touch)", widthUnits: OUTLINE_WIDTH_UNITS },
+    ],
+  },
+} as const satisfies Record<
+  SegmentKind,
+  { face: string; outlines: readonly Outline[] }
+>;
+
+const COMPLETED_COLOR = "var(--snake-completed)";
 
 // 頭としっぽは、マスの中心を原点に、右を向いた姿で描く。
 const tailPath =
@@ -50,8 +72,16 @@ function getEndPath({ end, body }: BodySegment): string | null {
   return body ? connectedHeadPath : looseHeadPath;
 }
 
-function getCompletedColor(kind: SegmentKind): string {
-  return kind === "given" ? "var(--snake-spot-done)" : "var(--snake-body-done)";
+/** クリア演出が、完成する前の色から完成した色へ替えていく。 */
+function getColorAttributes(
+  unfinishedColor: string,
+  completedColor: string,
+  completed: boolean,
+) {
+  return {
+    "data-unfinished-color": completed ? unfinishedColor : undefined,
+    style: { color: completed ? completedColor : unfinishedColor },
+  };
 }
 
 /** 蛇の体の、数字1つ分の節。 */
@@ -63,23 +93,15 @@ export function NumberSnakeSegment({
   completed,
 }: NumberSnakeSegmentProps) {
   const { number, center, body, end } = segment;
-  const outlineWidth =
-    getBoardUnit(size) *
-    (kind === "given" ? GIVEN_OUTLINE_WIDTH_UNITS : OUTLINE_WIDTH_UNITS);
-  const outlineColor =
-    kind === "given" ? "var(--snake-given-outline)" : "var(--play-line-color)";
+  const { face, outlines } = segmentAppearances[kind];
+  const boardUnit = getBoardUnit(size);
   const endPath = getEndPath(segment);
   const endTransform =
     end === null
       ? undefined
       : `translate(${center.x} ${center.y}) rotate(${end.outwardAngle})`;
-  const headMark = end?.kind === "head" ? { "data-head": "" } : {};
-
-  const faceAttributes = {
-    // クリア演出が、この色から完成した色へ替えていく。
-    "data-unfinished-color": completed ? segmentColors[kind] : undefined,
-    style: { color: completed ? getCompletedColor(kind) : segmentColors[kind] },
-  };
+  const isHead = end?.kind === "head";
+  const headMark = isHead ? { "data-head": "" } : {};
 
   return (
     <g
@@ -87,30 +109,41 @@ export function NumberSnakeSegment({
       data-loose={body === null || undefined}
       style={{ transformOrigin: `${center.x}px ${center.y}px` }}
     >
-      <g fill={outlineColor} stroke={outlineColor}>
-        <NumberSnakeSegmentBody
-          segment={segment}
-          layer="outline"
-          width={BODY_WIDTH + outlineWidth * 2}
-        />
-        {endPath !== null && (
-          <g transform={endTransform}>
-            <g {...headMark}>
-              {end?.kind === "head" && completed && <NumberSnakeTongue />}
-              <path
-                d={endPath}
-                strokeWidth={outlineWidth * 2}
-                strokeLinejoin="round"
-              />
-            </g>
+      {outlines.map(({ color, widthUnits }) => {
+        const width = boardUnit * widthUnits;
+        return (
+          <g
+            key={color}
+            data-face={number}
+            fill="currentColor"
+            stroke="currentColor"
+            {...getColorAttributes(color, groundOutline.color, completed)}
+          >
+            <NumberSnakeSegmentBody
+              segment={segment}
+              layer="outline"
+              width={BODY_WIDTH + width * 2}
+            />
+            {endPath !== null && (
+              <g transform={endTransform}>
+                <g {...headMark}>
+                  <path
+                    d={endPath}
+                    strokeWidth={width * 2}
+                    strokeLinejoin="round"
+                  />
+                  {isHead && <NumberSnakeEyes outlineWidth={width} />}
+                </g>
+              </g>
+            )}
           </g>
-        )}
-      </g>
+        );
+      })}
       <g
         data-face={number}
         fill="currentColor"
         stroke="currentColor"
-        {...faceAttributes}
+        {...getColorAttributes(face, COMPLETED_COLOR, completed)}
       >
         <NumberSnakeSegmentBody
           segment={segment}
@@ -121,13 +154,20 @@ export function NumberSnakeSegment({
           <g transform={endTransform} stroke="none">
             <g {...headMark}>
               <path d={endPath} />
-              {end?.kind === "head" && <NumberSnakeEyes />}
+              {isHead && <NumberSnakeEyes />}
             </g>
           </g>
         )}
       </g>
       {coveringSegment?.body && (
-        <g data-face={coveringSegment.number} {...faceAttributes}>
+        <g
+          data-face={coveringSegment.number}
+          {...getColorAttributes(
+            coveringSegment.kind === kind ? face : "transparent",
+            COMPLETED_COLOR,
+            completed,
+          )}
+        >
           <path
             data-body={coveringSegment.number}
             data-covered-segment={number}

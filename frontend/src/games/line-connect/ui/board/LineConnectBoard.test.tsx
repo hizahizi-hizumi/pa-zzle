@@ -51,7 +51,6 @@ function renderBoard(
       board={board}
       drawing={drawing}
       notice={null}
-      solved={false}
       clearing={false}
       interactionDisabled={false}
       {...callbacks}
@@ -105,7 +104,6 @@ describe("LineConnectBoard", () => {
         }),
       });
       element = renderBoard({
-        solved: true,
         clearing: true,
         interactionDisabled: true,
         onClearSkip,
@@ -163,7 +161,7 @@ describe("LineConnectBoard", () => {
       ["丸", "1行1列 丸1"],
       ["選んだ先端", "2行2列 線2 選択中"],
       ["空いたマス", "3行3列 空いたマス"],
-      ["しつけ糸", "3行1列 しつけ糸"],
+      ["下書きの線", "3行1列 下書きの線"],
     ] as const;
 
     test.each(nameCases)("%sの位置と中身を読み上げること", (_, name) => {
@@ -238,9 +236,9 @@ describe("LineConnectBoard", () => {
     });
   });
 
-  test("キーボードで選んだしつけ糸の端を押すと、指で押したときと同じ操作として伝えること", () => {
+  test("キーボードで選んだ下書きの線の端を押すと、指で押したときと同じ操作として伝えること", () => {
     const element = renderBoard({ drawing: { ...drawing, selectedCell: 7 } });
-    fireEvent.click(getCell(element, "3行2列 しつけ糸 選択中"));
+    fireEvent.click(getCell(element, "3行2列 下書きの線 選択中"));
 
     expect(callbacks.onBeginStroke).toHaveBeenCalledExactlyOnceWith(7);
     expect(callbacks.onReleaseSelection).not.toHaveBeenCalled();
@@ -259,7 +257,7 @@ describe("LineConnectBoard", () => {
       );
     }
 
-    test("丸・線・しつけ糸の上だけで、画面を送らせないこと", () => {
+    test("丸・線・下書きの線の上だけで、画面を送らせないこと", () => {
       const locked = Array.from(
         element.querySelectorAll("[data-touch-lock-cell]"),
         (lock) => Number(lock.getAttribute("data-touch-lock-cell")),
@@ -393,7 +391,6 @@ describe("LineConnectBoard", () => {
     const props = {
       board,
       notice: null,
-      solved: false,
       clearing: false,
       interactionDisabled: false,
       ...callbacks,

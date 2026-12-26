@@ -87,10 +87,10 @@ describe("LineConnectHowToPlayDialog", () => {
     ]);
   });
 
-  test("操作のタブで、しつけ糸をほかの引き方と別のまとまりにすること", () => {
+  test("操作のタブで、下書きの線をほかの引き方と別のまとまりにすること", () => {
     const titles = listHeadings(openTab("操作"), 3);
 
-    expect(titles).toEqual(["引き方", "しつけ糸", "やり直し", "キーボード"]);
+    expect(titles).toEqual(["引き方", "下書きの線", "やり直し", "キーボード"]);
   });
 
   test("採点のタブで、満点・減点・0点になる回数を、今の採点規則どおりに言うこと", () => {

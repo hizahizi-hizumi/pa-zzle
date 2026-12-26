@@ -53,13 +53,13 @@ export function TouchableRuleExample({
 
   function getRuleReason(): string | undefined {
     if (rule === "clue") {
-      return `柵は${countLoopPuzzleExampleClueLines(shown)}つ`;
+      return `線は${countLoopPuzzleExampleClueLines(shown)}本`;
     }
     if (judgement.verdict === "incomplete" && judgement.deadEnd) {
       return "行き止まり";
     }
     // ×は、操作のタブより先にこの例で出ることがある。
-    return hasCross ? "×は柵を立てない印" : undefined;
+    return hasCross ? "×は線を引かない印" : undefined;
   }
 
   return (
@@ -82,7 +82,7 @@ export function TouchableRuleExample({
                   : initialViolations[rule]
               ],
           }}
-          reason={branching ? "枝分かれした柵" : undefined}
+          reason={branching ? "枝分かれした線" : undefined}
           ruleReason={getRuleReason()}
         />
       }

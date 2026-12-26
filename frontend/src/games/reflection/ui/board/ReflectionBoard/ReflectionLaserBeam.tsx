@@ -10,7 +10,7 @@ import {
   listReflectionLitSteps,
 } from "@/games/reflection/ui/board/board-geometry";
 import { ReflectionLaserPath } from "@/games/reflection/ui/board/ReflectionLaserPath";
-import { reflectionLightClassNames } from "@/games/reflection/ui/reflection-tone";
+import { reflectionLightColors } from "@/games/reflection/ui/reflection-light-colors";
 import { MOTION_EASING, prefersReducedMotion } from "@/lib/motion";
 
 type ReflectionLaserBeamProps = {
@@ -117,25 +117,19 @@ export function ReflectionLaserBeam({
 
   return (
     <g ref={groupRef}>
-      {listReflectionLitSteps(trace).map(function renderLitCell({
-        cellIndex,
-        progress,
-        passedAgain,
-      }) {
-        return (
+      {listReflectionLitSteps(trace).map(
+        ({ cellIndex, progress, passedAgain }) => (
           <rect
             key={progress}
             {...getReflectionCellRect(size, cellIndex)}
-            data-lit-cell=""
+            data-lit-cell={passedAgain ? "again" : "once"}
             data-light-progress={progress}
-            className={
-              passedAgain
-                ? reflectionLightClassNames.cellPassedAgain
-                : reflectionLightClassNames.cell
+            fill={
+              reflectionLightColors[passedAgain ? "passed-again" : "passed"]
             }
           />
-        );
-      })}
+        ),
+      )}
       {children}
       <g strokeDasharray="1 1">
         <ReflectionLaserPath
@@ -156,7 +150,7 @@ export function ReflectionLaserBeam({
           strokeWidth={SPARK_WIDTH}
           data-light-spark=""
           data-light-progress={progress}
-          className={reflectionLightClassNames.spark}
+          className="stroke-play-own"
         />
       ))}
     </g>

@@ -1,5 +1,6 @@
 import type { BridgeCount } from "@/games/bridges/puzzle/state";
 import {
+  bridgesFigureParts,
   GHOST_EXTRA_WIDTH,
   REMOVAL_EXTRA_WIDTH,
 } from "@/games/bridges/ui/board/BridgesFigure/figure-appearance";
@@ -30,18 +31,19 @@ export function GhostBridge({
   const next = ((current + 1) % 3) as BridgeCount;
   if (next === 0) {
     return (
-      <SegmentLine
-        segment={segment}
-        className={bridgesToneClassNames.guideRemoval}
-        strokeWidth={
-          getFootprintHalfWidth(current, layout) * 2 + REMOVAL_EXTRA_WIDTH
-        }
-        opacity={opacity}
-      />
+      <g {...{ [bridgesFigureParts.ghostBridge]: next }} opacity={opacity}>
+        <SegmentLine
+          segment={segment}
+          className={bridgesToneClassNames.guideRemoval}
+          strokeWidth={
+            getFootprintHalfWidth(current, layout) * 2 + REMOVAL_EXTRA_WIDTH
+          }
+        />
+      </g>
     );
   }
   return (
-    <g opacity={opacity}>
+    <g {...{ [bridgesFigureParts.ghostBridge]: next }} opacity={opacity}>
       {getPlankOffsets(next, layout).map((offset) => (
         <SegmentLine
           key={offset}
