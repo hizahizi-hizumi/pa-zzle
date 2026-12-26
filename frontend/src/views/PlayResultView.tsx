@@ -108,9 +108,6 @@ export function PlayResultView() {
     return (
       <section className="mx-auto w-full max-w-3xl py-8 text-center">
         <h1 className="text-heading">記録が見つかりません</h1>
-        <p className="mt-2 text-supporting text-muted-foreground">
-          元の記録が削除されたか、この端末に保存されていません。
-        </p>
         <Link
           to="/records"
           className="mt-6 inline-block text-supporting font-medium underline underline-offset-4"

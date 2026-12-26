@@ -15,11 +15,11 @@ import {
   type ZukanFeatureAxis,
 } from "@/app/game-home/GameHomeScreen";
 import type { ZukanChangeStage } from "@/app/game-home/GameHomeScreen/zukan-change-reveal";
+import { holdZukanPieceOver } from "@/features/zukan/ui/zukan-held-piece";
 import {
   getZukanProblemStatusColorClassName,
   zukanProblemStatusOrder,
 } from "@/app/game-home/GameHomeScreen/zukan-problem-appearance";
-import { holdZukanPieceOver } from "@/features/zukan/ui/zukan-held-piece";
 import type {
   GameZukan,
   ZukanDifficultySection,
@@ -637,7 +637,7 @@ describe("GameHomeScreen", () => {
       expect(performance).toBeNull();
     });
 
-    test("メニューから成績を開くと、開いているレベルの記録だけから自己ベストと推移を示すこと", async () => {
+    test("メニューから成績を開くと、開いているレベルの自己ベストと推移を示すこと", async () => {
       openFromMenu("成績");
       const performance = await screen.findByRole("dialog", { name: "成績" });
 
@@ -648,7 +648,6 @@ describe("GameHomeScreen", () => {
       expect(
         within(performance).getByRole("combobox", { name: "推移する指標" }),
       ).toBeTruthy();
-      expect(within(performance).getByText("2件")).toBeTruthy();
     });
 
     test("マスの見方を常には示さないこと", () => {

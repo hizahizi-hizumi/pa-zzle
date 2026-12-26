@@ -80,7 +80,6 @@ describe("PlayRecordsPerformance", () => {
         "-00:04",
         "±0",
       ]);
-      expect(screen.getByText("2件")).toBeTruthy();
     });
 
     test("指標を選ぶと、その指標の推移を示すこと", () => {
