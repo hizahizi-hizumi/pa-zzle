@@ -6,12 +6,13 @@ import {
   zukanPerformanceAxisLabels,
   zukanPerformanceConditionLabels,
 } from "@/app/game-home/GameHomeScreen/zukan-filter-appearance";
+import { ToggleGroup } from "@/components/ui/toggle-group";
+import { ZukanPieceSwatch } from "@/features/zukan/ui/ZukanPieceSwatch";
 import {
   getZukanProblemStatusColorClassName,
   zukanProblemStatusLabels,
   zukanProblemStatusOrder,
-} from "@/app/game-home/GameHomeScreen/zukan-problem-appearance";
-import { ToggleGroup } from "@/components/ui/toggle-group";
+} from "@/features/zukan/ui/zukan-problem-status-appearance";
 import type { ZukanProblemStatus } from "@/features/zukan/zukan-collection";
 import {
   getZukanFeatureOptionKey,
@@ -78,8 +79,10 @@ export function ZukanFilterPanel({
                 sample={
                   <span
                     aria-hidden="true"
-                    className={`size-3 shrink-0 bg-current ${getZukanProblemStatusColorClassName(status)}`}
-                  />
+                    className={`size-3 shrink-0 ${getZukanProblemStatusColorClassName(status)}`}
+                  >
+                    <ZukanPieceSwatch status={status} />
+                  </span>
                 }
                 isSelected={conditions.statuses.includes(status)}
                 count={optionCounts.statuses[status]}

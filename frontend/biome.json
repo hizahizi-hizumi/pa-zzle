@@ -448,6 +448,7 @@
                       "!@/features/zukan/ui/zukan-piece-material",
                       "!@/features/zukan/ui/zukan-piece-shape",
                       "!@/features/zukan/ui/zukan-play-piece",
+                      "!@/features/zukan/ui/zukan-problem-status-appearance",
                       "!@/features/zukan/ui/zukan-result-piece-pose",
                       "!@/features/zukan/ui/zukan-sheet-handover",
                       "!@/features/zukan/ui/zukan-sheet-layout",
@@ -619,6 +620,7 @@
                       "!@/features/zukan/ui/zukan-piece-material",
                       "!@/features/zukan/ui/zukan-piece-shape",
                       "!@/features/zukan/ui/zukan-play-piece",
+                      "!@/features/zukan/ui/zukan-problem-status-appearance",
                       "!@/features/zukan/ui/zukan-result-piece-pose",
                       "!@/features/zukan/ui/zukan-sheet-handover",
                       "!@/features/zukan/ui/zukan-sheet-layout",
@@ -788,6 +790,7 @@
                       "!@/features/zukan/ui/zukan-piece-material",
                       "!@/features/zukan/ui/zukan-piece-shape",
                       "!@/features/zukan/ui/zukan-play-piece",
+                      "!@/features/zukan/ui/zukan-problem-status-appearance",
                       "!@/features/zukan/ui/zukan-result-piece-pose",
                       "!@/features/zukan/ui/zukan-sheet-handover",
                       "!@/features/zukan/ui/zukan-sheet-layout",
@@ -947,6 +950,7 @@
                       "!@/features/zukan/ui/zukan-piece-material",
                       "!@/features/zukan/ui/zukan-piece-shape",
                       "!@/features/zukan/ui/zukan-play-piece",
+                      "!@/features/zukan/ui/zukan-problem-status-appearance",
                       "!@/features/zukan/ui/zukan-result-piece-pose",
                       "!@/features/zukan/ui/zukan-sheet-handover",
                       "!@/features/zukan/ui/zukan-sheet-layout",
@@ -1106,6 +1110,7 @@
                       "!@/features/zukan/ui/zukan-piece-material",
                       "!@/features/zukan/ui/zukan-piece-shape",
                       "!@/features/zukan/ui/zukan-play-piece",
+                      "!@/features/zukan/ui/zukan-problem-status-appearance",
                       "!@/features/zukan/ui/zukan-result-piece-pose",
                       "!@/features/zukan/ui/zukan-sheet-handover",
                       "!@/features/zukan/ui/zukan-sheet-layout",
@@ -1522,7 +1527,11 @@
                     "message": "[dependency/feature-public-settings] settings は records の公開契約だけを参照する。"
                   },
                   {
-                    "group": ["@/features/zukan/**"],
+                    "group": [
+                      "@/features/zukan/**",
+                      "!@/features/zukan/ui/ZukanPieceSwatch",
+                      "!@/features/zukan/ui/zukan-problem-status-appearance"
+                    ],
                     "message": "[dependency/feature-public-settings] settings は zukan の公開契約だけを参照する。"
                   },
                   {
@@ -1679,6 +1688,7 @@
                       "!@/features/zukan/ui/zukan-piece-material",
                       "!@/features/zukan/ui/zukan-piece-shape",
                       "!@/features/zukan/ui/zukan-play-piece",
+                      "!@/features/zukan/ui/zukan-problem-status-appearance",
                       "!@/features/zukan/ui/zukan-result-piece-pose",
                       "!@/features/zukan/ui/zukan-sheet-handover",
                       "!@/features/zukan/ui/zukan-sheet-layout",

@@ -1,29 +1,35 @@
-import { getGameResultStyle } from "@/components/game-result-style";
 import {
   type RandomProblemStatus,
   randomProblemStatuses,
 } from "@/features/random-play/random-problem-settings";
+import { ZukanPieceSwatch } from "@/features/zukan/ui/ZukanPieceSwatch";
+import {
+  getZukanProblemStatusColorClassName,
+  zukanProblemStatusLabels,
+} from "@/features/zukan/ui/zukan-problem-status-appearance";
 
 type RandomProblemStatusChecklistProps = {
   selected: readonly RandomProblemStatus[];
   onChange: (statuses: readonly RandomProblemStatus[]) => void;
 };
 
-const statusLabels: Record<
-  RandomProblemStatus,
-  { name: string; scoreRange?: string }
-> = {
-  untouched: { name: "未挑戦" },
-  attempted: { name: "挑戦中" },
-  clear: { name: "clear", scoreRange: "80点未満" },
-  good: { name: "good", scoreRange: "80〜89点" },
-  great: { name: "great", scoreRange: "90〜99点" },
-  perfect: { name: "perfect", scoreRange: "100点" },
-};
-
-const statusGroups = [
-  { title: "プレイ状況", statuses: randomProblemStatuses.slice(0, 2) },
-  { title: "クリア済み", statuses: randomProblemStatuses.slice(2) },
+const statusGroups: readonly {
+  title: string;
+  statuses: readonly { status: RandomProblemStatus; scoreRange?: string }[];
+}[] = [
+  {
+    title: "クリア済み",
+    statuses: [
+      { status: "perfect", scoreRange: "100点" },
+      { status: "great", scoreRange: "90〜99点" },
+      { status: "good", scoreRange: "80〜89点" },
+      { status: "clear", scoreRange: "80点未満" },
+    ],
+  },
+  {
+    title: "プレイ状況",
+    statuses: [{ status: "attempted" }, { status: "untouched" }],
+  },
 ];
 
 export function RandomProblemStatusChecklist({
@@ -46,13 +52,8 @@ export function RandomProblemStatusChecklist({
         <div key={title} className="grid gap-1">
           <p className="text-xs text-muted-foreground">{title}</p>
           <div className="divide-y divide-border overflow-hidden rounded-md border border-border">
-            {statuses.map((status) => {
+            {statuses.map(({ status, scoreRange }) => {
               const checked = selected.includes(status);
-              const label = statusLabels[status];
-              const resultStyle =
-                status === "untouched" || status === "attempted"
-                  ? null
-                  : getGameResultStyle(status);
               return (
                 <label
                   key={status}
@@ -67,14 +68,18 @@ export function RandomProblemStatusChecklist({
                       toggleStatus(status, event.target.checked)
                     }
                   />
-                  <span
-                    className={`min-w-0 flex-1 text-supporting font-medium ${resultStyle?.scoreClassName ?? ""}`}
-                  >
-                    {label.name}
+                  <span className="flex min-w-0 flex-1 items-center gap-2 text-supporting font-medium">
+                    <span
+                      aria-hidden="true"
+                      className={`size-4 shrink-0 ${getZukanProblemStatusColorClassName(status)}`}
+                    >
+                      <ZukanPieceSwatch status={status} />
+                    </span>
+                    {zukanProblemStatusLabels[status]}
                   </span>
-                  {label.scoreRange && (
+                  {scoreRange && (
                     <span className="text-xs text-muted-foreground">
-                      {label.scoreRange}
+                      {scoreRange}
                     </span>
                   )}
                 </label>
