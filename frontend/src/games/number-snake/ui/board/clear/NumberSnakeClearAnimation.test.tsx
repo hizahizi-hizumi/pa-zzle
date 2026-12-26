@@ -32,8 +32,8 @@ describe("NumberSnakeClearAnimation", () => {
   const onComplete = vi.fn();
   let animate: FakeAnimate;
 
-  /** `selector` に当たる物の動きの、始まりと終わりの時刻。 */
-  function listAnimationTimes(selector: string) {
+  /** `selector` に当たる物の動きの始まりの時刻。 */
+  function listAnimationStarts(selector: string) {
     return animate.mock.contexts.flatMap((element, call) => {
       const options = animate.mock.calls[call]?.[1];
       if (
@@ -42,8 +42,7 @@ describe("NumberSnakeClearAnimation", () => {
       ) {
         return [];
       }
-      const start = Number(options?.delay ?? 0);
-      return [{ start, end: start + Number(options?.duration) }];
+      return [Number(options?.delay ?? 0)];
     });
   }
 
@@ -54,15 +53,9 @@ describe("NumberSnakeClearAnimation", () => {
         <span data-number="1" />
         <span data-number="2" />
         <svg aria-hidden="true">
-          <g data-done-link="1">
-            <path />
-          </g>
-          <g data-done-link="2">
-            <path />
-          </g>
-          <circle data-done-joint="1" />
-          <circle data-done-joint="2" />
-          <circle data-done-joint="3" />
+          <g data-face="1" />
+          <g data-face="3" />
+          <g data-face="2" />
         </svg>
       </NumberSnakeClearAnimation>,
     );
@@ -100,22 +93,16 @@ describe("NumberSnakeClearAnimation", () => {
       expect(new Set(order).size).toBe(3);
     });
 
-    test("完成した色を、しっぽの組から順に、前の組を通り終えてから次の組へ通すこと", () => {
-      const [first, second] = listAnimationTimes("[data-done-link] path");
-
-      expect(first?.start).toBe(0);
-      expect(second?.start).toBeCloseTo(first?.end ?? Number.NaN);
-    });
-
-    test("関節の丸みを、色が1つ前の数字を過ぎる前に満たし始めないこと", () => {
-      const links = listAnimationTimes("[data-done-link] path");
-      const joints = listAnimationTimes("[data-done-joint]");
-
-      const startsAfterPreviousNumber = links.map(
-        ({ start }, index) => (joints[index + 1]?.start ?? -1) >= start,
+    test("完成した色を、重ねて描いた順ではなく、数字の小さい順に節へ通すこと", () => {
+      const starts = ["1", "2", "3"].map(
+        (number) => listAnimationStarts(`[data-face="${number}"]`)[0],
       );
 
-      expect(startsAfterPreviousNumber).toEqual([true, true]);
+      expect(starts[0]).toBe(0);
+      expect(starts).toEqual(
+        starts.toSorted((left, right) => Number(left) - Number(right)),
+      );
+      expect(new Set(starts).size).toBe(3);
     });
   });
 

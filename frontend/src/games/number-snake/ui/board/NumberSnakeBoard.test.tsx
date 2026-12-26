@@ -29,6 +29,14 @@ function getCell(row: number, column: number): HTMLElement {
   });
 }
 
+function listMarkedNumbers(): (string | null | undefined)[] {
+  const cells = within(getBoard()).getAllByRole("button");
+  return Array.from(
+    getBoard().querySelectorAll("[data-marked-cell]"),
+    (mark) => cells[Number(mark.getAttribute("data-marked-cell"))]?.textContent,
+  );
+}
+
 /** 1マス 100px の盤面として指を動かす。 */
 function pointAt(
   type: "pointerDown" | "pointerMove" | "pointerUp" | "pointerCancel",
@@ -54,11 +62,9 @@ describe("NumberSnakeBoard", () => {
   function renderBoard({
     rows = ["1 . 4", ". 2 .", "9 . ."],
     interactionDisabled = false,
-    unringedCellIndices,
     blockingNumber,
     touchScrollLock,
   }: {
-    unringedCellIndices?: readonly number[];
     blockingNumber?: number;
     rows?: readonly string[];
     interactionDisabled?: boolean;
@@ -70,7 +76,6 @@ describe("NumberSnakeBoard", () => {
         numbers={parseNumberSnakeNumbers(rows)}
         selectedNumber={3}
         interactionDisabled={interactionDisabled}
-        unringedCellIndices={unringedCellIndices}
         blockingNumber={blockingNumber}
         onPressCell={onPressCell}
         trace={trace}
@@ -88,13 +93,14 @@ describe("NumberSnakeBoard", () => {
       renderBoard({ rows: ["1 . 4", ". 2 .", "9 . 3"] });
     });
 
-    test("隣り合う組だけを胴でつなぐこと", () => {
-      const links = Array.from(
-        getBoard().querySelectorAll("[data-link]"),
-        (link) => link.getAttribute("data-link"),
+    test("隣り合う組の数字の節だけから、胴を伸ばすこと", () => {
+      const joined = new Set(
+        Array.from(getBoard().querySelectorAll("[data-body]"), (body) =>
+          body.getAttribute("data-body"),
+        ),
       );
 
-      expect(links).toEqual(["1", "2"]);
+      expect([...joined]).toEqual(["1", "2", "3"]);
     });
 
     test("離れた組の両方の数字だけを赤い知らせにすること", () => {
@@ -107,42 +113,16 @@ describe("NumberSnakeBoard", () => {
   });
 
   const completionCases = [
-    [
-      "途中の盤面では、完成した色の胴も舌も重ねない",
-      ["1 3 4", ". 2 5", "9 7 6"],
-      0,
-      false,
-    ],
-    [
-      "1匹につながった盤面では、完成した色の胴と舌を重ねる",
-      ["1 3 4", "8 2 5", "9 7 6"],
-      8,
-      true,
-    ],
+    ["途中の盤面では、舌を出さない", ["1 3 4", ". 2 5", "9 7 6"], false],
+    ["1匹につながった盤面では、舌を出す", ["1 3 4", "8 2 5", "9 7 6"], true],
   ] as const;
 
-  test.each(completionCases)(
-    "%sこと",
-    (_, rows, expectedLinkCount, showsTongue) => {
-      renderBoard({ rows });
+  test.each(completionCases)("%sこと", (_, rows, showsTongue) => {
+    renderBoard({ rows });
 
-      const doneLinks = getBoard().querySelectorAll("[data-done-link]");
-      const tongue = getBoard().querySelector("[data-tongue]");
+    const tongue = getBoard().querySelector("[data-tongue]");
 
-      expect(doneLinks).toHaveLength(expectedLinkCount);
-      expect(tongue !== null).toBe(showsTongue);
-    },
-  );
-
-  test("印を付けないマスの数字は、前後の数字でも印を付けないこと", () => {
-    renderBoard({ unringedCellIndices: [2] });
-
-    const ringed = Array.from(
-      getBoard().querySelectorAll("[data-ring]"),
-      (ring) => ring.closest("button")?.textContent,
-    );
-
-    expect(ringed).toEqual(["2"]);
+    expect(tongue !== null).toBe(showsTongue);
   });
 
   test("なぞりが進めないわけの数字を渡すと、その数字だけを揺らすこと", () => {
@@ -195,12 +175,7 @@ describe("NumberSnakeBoard", () => {
     });
 
     test("選んでいる数字の、盤面の前後でいちばん近い数字だけに印を付けること", () => {
-      const ringed = Array.from(
-        getBoard().querySelectorAll("[data-ring]"),
-        (ring) => ring.closest("button")?.textContent,
-      );
-
-      expect(ringed).toEqual(["4", "2"]);
+      expect(listMarkedNumbers()).toEqual(["4", "2"]);
     });
 
     test("別のマスへ入らずに指を離すと、そのマスを押したことを知らせること", () => {

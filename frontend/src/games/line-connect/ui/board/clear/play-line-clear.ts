@@ -31,7 +31,7 @@ export type LineConnectClearPlayback = {
   skip: () => boolean;
 };
 
-/** 線ごとに布が濃く仕上がり、縁のかがりが左上から両回りに走って、右下で閉じる。閉じたら、ボタンがそろって締まる。 */
+/** 線ごとに布が濃く仕上がり、縁の目の間を、左上から両回りに右下まで縫い閉じる。閉じたら、ボタンがそろって締まる。 */
 export function playLineConnectClear(
   figure: SVGSVGElement | null,
   onFinished: () => void,

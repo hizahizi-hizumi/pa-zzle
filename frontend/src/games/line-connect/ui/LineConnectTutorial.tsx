@@ -41,7 +41,7 @@ import {
   lineConnectTutorialEmptyCellMessage,
 } from "@/games/line-connect/tutorial/tutorial";
 import type { LineConnectCellCue } from "@/games/line-connect/ui/board/cell-cue";
-import { LINE_CONNECT_CLOTH_MARGIN } from "@/games/line-connect/ui/board/figure-geometry";
+import { getLineConnectClothMargin } from "@/games/line-connect/ui/board/figure-geometry";
 import { LineConnectBoard } from "@/games/line-connect/ui/board/LineConnectBoard";
 import { LineConnectGround } from "@/games/line-connect/ui/LineConnectGround";
 import { LineConnectHowToPlayDialog } from "@/games/line-connect/ui/LineConnectHowToPlayDialog";
@@ -114,11 +114,12 @@ type LineConnectTutorialRefusal = {
 const boardAreaStyle = getBoardAreaStyle(lineConnectTutorialBoard);
 
 function getBoardAreaStyle({ width, height }: LineConnectBoardState) {
-  const cellSide = `min(100cqw / ${width}, 100cqh / ${height + LINE_CONNECT_CLOTH_MARGIN * 2}, 5.25rem)`;
+  const clothMargin = getLineConnectClothMargin({ width });
+  const cellSide = `min(100cqw / ${width}, 100cqh / ${height + clothMargin * 2}, 5.25rem)`;
   return {
     width: `calc(${cellSide} * ${width})`,
     height: `calc(${cellSide} * ${height})`,
-    marginBlock: `calc(${cellSide} * ${LINE_CONNECT_CLOTH_MARGIN})`,
+    marginBlock: `calc(${cellSide} * ${clothMargin})`,
   } satisfies CSSProperties;
 }
 

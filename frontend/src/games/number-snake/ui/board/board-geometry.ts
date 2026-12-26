@@ -1,3 +1,5 @@
+import { getBoardLineUnit } from "@/games/board-line-unit";
+import { numberSnakeBoardSizes } from "@/games/number-snake/problem/problem";
 import { getNumberSnakeCellPosition } from "@/games/number-snake/puzzle/board";
 
 /** 盤面の左上を原点に、マスの一辺を1とした座標。 */
@@ -6,8 +8,24 @@ export type BoardPoint = { x: number; y: number };
 /** 蛇の形を描く座標は、マスの一辺を100とする。 */
 export const SHAPE_CELL_SIZE = 100;
 
+/** チュートリアルの覆いからマスを抜く形の、角丸の半径。マスの一辺に対する割合。 */
+export const SPOTLIGHT_CORNER_RATIO = 0.26;
+// Tailwind が動的に組み立てたクラス名を拾えないため、同じ値をリテラルで書く。
+export const SPOTLIGHT_CORNER_CLASS_NAME = "rounded-[26%]";
+
 /** `SHAPE_CELL_SIZE` の座標での、胴の太さ。 */
-export const BODY_WIDTH = 54;
+export const BODY_WIDTH = 56;
+
+const smallestBoardSize = Math.min(...numberSnakeBoardSizes);
+
+/** `SHAPE_CELL_SIZE` の座標での、線の太さの単位。 */
+export function getBoardUnit(size: number): number {
+  return getBoardLineUnit({
+    columnCount: size,
+    minimumColumnCount: smallestBoardSize,
+    cellSize: SHAPE_CELL_SIZE,
+  });
+}
 
 /**
  * なぞる指が入ったとみなす、マスの中心からの距離。

@@ -13,7 +13,7 @@ type LineConnectFinishedLineProps = {
   route: readonly number[];
 };
 
-/** つながった線。綱のように、すき間なく縫った線にする。 */
+/** つながった線。隙間なく縫い、1本に締める。 */
 export function LineConnectFinishedLine({
   board,
   line,

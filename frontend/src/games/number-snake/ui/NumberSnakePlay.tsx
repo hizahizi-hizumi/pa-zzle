@@ -113,10 +113,11 @@ export function NumberSnakePlay({
         />
       )}
     >
-      <div className="flex min-h-0 flex-1 flex-col lg:flex-row lg:justify-center lg:gap-6 lg:px-8 lg:pb-4">
-        {/* 端のマスから始めるなぞりを、画面端から始まるブラウザの戻る操作に取られないよう、盤面の左右を空ける。 */}
-        <main className="flex min-h-0 flex-1 items-center justify-center px-4 py-2 [container-type:size] lg:aspect-square lg:h-full lg:max-w-224 lg:flex-[0_1_auto] lg:px-0">
-          <div className="aspect-square w-[min(100cqw,100cqh,56rem)]">
+      <div className="min-h-0 flex-1 [--number-snake-undo-height:clamp(3.5rem,100svh-35.125rem,6.0625rem)] [container-type:size]">
+        {/* 盤面と数字の欄をひとまとまりにして、見出しと待ったの間のまん中に置く。 */}
+        <div className="grid h-full grid-cols-1 grid-rows-[minmax(0,1fr)_auto_auto_minmax(0,1fr)_var(--number-snake-undo-height)] justify-items-center lg:grid-cols-[auto_auto] lg:grid-rows-[minmax(0,1fr)_auto_auto_minmax(0,1fr)] lg:justify-center lg:gap-x-6">
+          {/* 端のマスから始めるなぞりを、画面端から始まるブラウザの戻る操作に取られないよう、盤面の左右を空ける。 */}
+          <main className="row-start-2 aspect-square w-[min(100cqw-2rem,100cqh-4.75rem-var(--number-snake-undo-height),56rem)] lg:row-span-full lg:w-[min(100cqw-21.75rem,100cqh-1.5rem,56rem)] lg:self-center">
             <NumberSnakeClearAnimation
               active={progress === "clearing"}
               onComplete={onClearAnimationComplete}
@@ -135,21 +136,21 @@ export function NumberSnakePlay({
                 }}
               />
             </NumberSnakeClearAnimation>
+          </main>
+          <div className="row-start-3 mt-5 w-full lg:col-start-2 lg:row-start-2 lg:mt-0 lg:w-65">
+            <NumberSnakeNumberPad
+              board={board}
+              placement="beside-on-wide"
+              numbers={numbers}
+              selectedNumber={selectedNumber}
+              interactionDisabled={interactionDisabled}
+              onSelectNumber={onSelectNumber}
+            />
           </div>
-        </main>
-        <footer className="mx-auto w-full max-w-160 shrink-0 px-4 pb-2 lg:mx-0 lg:flex lg:w-65 lg:flex-col lg:justify-center lg:px-0">
-          <NumberSnakeNumberPad
-            board={board}
-            placement="beside-on-wide"
-            numbers={numbers}
-            selectedNumber={selectedNumber}
-            interactionDisabled={interactionDisabled}
-            onSelectNumber={onSelectNumber}
-          />
-          <div className="flex h-14 items-center justify-center">
+          <footer className="row-start-5 flex items-center pb-1.25 lg:col-start-2 lg:row-start-3 lg:h-14 lg:pb-0">
             <UndoButton disabled={!canUndo} onUndo={onUndo} />
-          </div>
-        </footer>
+          </footer>
+        </div>
       </div>
       <NumberSnakeStatusAnnouncement
         board={board}

@@ -13,7 +13,10 @@ type LineConnectLooseLineProps = {
   held: boolean;
 };
 
-/** まだつながっていない線。進んだ向きに1目ずつ並ぶ縫い目で、先端に糸の輪を残す。 */
+const TIP_RING_RADIUS = 0.15;
+const TIP_RING_WIDTH = 0.07;
+
+/** まだつながっていない線。進んだ向きに1目ずつ並ぶ縫い目で、両側から引いた線が隣どうしになってもつながって見えないよう、先端に糸の輪を残す。 */
 export function LineConnectLooseLine({
   board,
   line,
@@ -21,23 +24,22 @@ export function LineConnectLooseLine({
   held,
 }: LineConnectLooseLineProps) {
   const color = getLineConnectLineColor(line);
-  const head = getLineConnectCellCenter(board, path.at(-1)!);
+  const tip = getLineConnectCellCenter(board, path.at(-1)!);
   return (
     <g data-line={line} data-cells={path.join("-")}>
       <LineConnectRunningStitch
         board={board}
         path={path}
         color={color}
-        // 先端のマスでは、針に通した糸だけを見せる。
-        endInset={held ? 0.5 : 0}
+        held={held}
       />
       {held ? null : (
         <circle
-          cx={head.x}
-          cy={head.y}
-          r={0.15}
+          cx={tip.x}
+          cy={tip.y}
+          r={TIP_RING_RADIUS}
           stroke={color}
-          strokeWidth={0.09}
+          strokeWidth={TIP_RING_WIDTH}
           fill={LINE_CONNECT_CLOTH_COLOR}
         />
       )}

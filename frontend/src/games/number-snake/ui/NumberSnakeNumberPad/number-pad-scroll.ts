@@ -8,21 +8,26 @@ type NumberPadView = {
   numbersChanged: boolean;
 };
 
-/** 欄の丸い端で欠けずに見える、端からの幅。 */
-const EDGE_INSET_PX = 8;
+/** 欄の両端に空ける、盤面の左右と同じ幅。 */
+const EDGE_INSET_PX = 24;
 
-const NUMBER_WIDTH_PX = 44;
-const MIN_GAP_PX = 2;
-/** 欄の端で切れて見せる数字の幅。 */
-const PEEKED_WIDTH_PX = 20;
+const NUMBER_WIDTH_PX = 48;
+/** 欄の端で切れて見せる数字の幅。この範囲なら、続きがあると分かる。 */
+const PEEKED_WIDTH_PX = { minimum: 20, target: 20, maximum: 38 } as const;
 
 /** 欄に入り切らない数字があるとき、右の端の数字が途中まで見えるようにする、数字の間隔。 */
 export function getNumberPadGap(viewWidth: number): number {
-  const spreadWidth = viewWidth - EDGE_INSET_PX - PEEKED_WIDTH_PX;
-  const wholeCount = Math.floor(spreadWidth / (NUMBER_WIDTH_PX + MIN_GAP_PX));
-  return wholeCount < 1
-    ? MIN_GAP_PX
-    : spreadWidth / wholeCount - NUMBER_WIDTH_PX;
+  const numbersWidth = viewWidth - EDGE_INSET_PX;
+  const peekedWidth = numbersWidth % NUMBER_WIDTH_PX;
+  if (
+    peekedWidth >= PEEKED_WIDTH_PX.minimum &&
+    peekedWidth <= PEEKED_WIDTH_PX.maximum
+  ) {
+    return 0;
+  }
+  const spreadWidth = numbersWidth - PEEKED_WIDTH_PX.target;
+  const wholeCount = Math.floor(spreadWidth / NUMBER_WIDTH_PX);
+  return wholeCount < 1 ? 0 : spreadWidth / wholeCount - NUMBER_WIDTH_PX;
 }
 
 /**

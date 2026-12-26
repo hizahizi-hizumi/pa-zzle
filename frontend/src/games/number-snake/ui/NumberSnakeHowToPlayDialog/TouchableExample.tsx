@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 
 import { HowToPlayExample } from "@/components/HowToPlayExample";
 import { HowToPlayPressHint } from "@/components/HowToPlayPressHint";
+import { getPlaySceneAttributes } from "@/components/play-scene";
 import { NumberSnakeBoard } from "@/games/number-snake/ui/board/NumberSnakeBoard";
 import type { NumberSnakeExampleHintMark } from "@/games/number-snake/ui/NumberSnakeHowToPlayDialog/example-board";
 import { describeNumberSnakeExample } from "@/games/number-snake/ui/NumberSnakeHowToPlayDialog/example-caption";
@@ -13,6 +14,7 @@ import {
 import { ExampleCaption } from "@/games/number-snake/ui/NumberSnakeHowToPlayDialog/TouchableExample/ExampleCaption";
 import { useTouchableExample } from "@/games/number-snake/ui/NumberSnakeHowToPlayDialog/use-touchable-example";
 import { NumberSnakeNumberPad } from "@/games/number-snake/ui/NumberSnakeNumberPad";
+import { numberSnakeGroundDesign } from "@/games/number-snake/ui/number-snake-ground-design";
 
 type TouchableExampleProps = {
   example: NumberSnakeExampleDefinition;
@@ -91,7 +93,10 @@ export function TouchableExample({
   return (
     <HowToPlayExample
       figure={
-        <div className="flex flex-col items-center gap-4">
+        <div
+          {...getPlaySceneAttributes(numberSnakeGroundDesign)}
+          className="flex flex-col items-center gap-4"
+        >
           <div
             className="aspect-square"
             style={{ width: getExampleBoardWidth(board.size) }}

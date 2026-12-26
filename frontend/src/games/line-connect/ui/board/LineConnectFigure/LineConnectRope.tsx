@@ -1,11 +1,13 @@
 import type { LineConnectBoard } from "@/games/line-connect/puzzle/board";
 import {
-  describeLineConnectStitches,
+  describeLineConnectSeams,
   describeLineConnectThreadPiece,
-  LINE_CONNECT_ROPE_STITCH_WIDTH,
+  getLineConnectClothUnit,
+  LINE_CONNECT_TIGHT_THREAD_WIDTH,
 } from "@/games/line-connect/ui/board/figure-geometry";
 import {
   getLineConnectLineColor,
+  LINE_CONNECT_CLOTH_COLOR,
   mixLineConnectColor,
 } from "@/games/line-connect/ui/board/line-colors";
 
@@ -15,22 +17,14 @@ type LineConnectRopeProps = {
   board: LineConnectBoard;
   line: number;
   route: readonly number[];
-  /** そのマスの綱に付ける属性。描かないマスは `null`。 */
+  /** そのマスの糸に付ける属性。描かないマスは `null`。 */
   getPartAttributes: (
     layer: RopeLayer,
     cell: number,
   ) => Record<string, number> | null;
 };
 
-const ROPE_WIDTH = 0.46;
-
-const ropeStitch = {
-  interval: 0.24,
-  length: 0.84,
-  reach: (ROPE_WIDTH - LINE_CONNECT_ROPE_STITCH_WIDTH) / 2,
-};
-
-/** 長い目を寝かせて重ねた、綱のような縫い目と、目の下の暗い糸。1マスずつ動かせるように分けて描く。 */
+/** 斜めの目が隙間なく並び、1本に締まった糸。1マスずつ動かせるように、糸と目の境を分けて描く。 */
 export function LineConnectRope({
   board,
   line,
@@ -38,7 +32,7 @@ export function LineConnectRope({
   getPartAttributes,
 }: LineConnectRopeProps) {
   const color = getLineConnectLineColor(line);
-  const stitches = describeLineConnectStitches(board, route, ropeStitch);
+  const seams = describeLineConnectSeams(board, route);
 
   function renderPieces(
     layer: RopeLayer,
@@ -54,21 +48,16 @@ export function LineConnectRope({
 
   return (
     <g fill="none">
-      <g
-        stroke={mixLineConnectColor(color, 68, "#000000")}
-        strokeWidth={ROPE_WIDTH - LINE_CONNECT_ROPE_STITCH_WIDTH * 0.7}
-      >
+      <g stroke={color} strokeWidth={LINE_CONNECT_TIGHT_THREAD_WIDTH}>
         {renderPieces("thread", (index) =>
           describeLineConnectThreadPiece(board, route, index),
         )}
       </g>
       <g
-        stroke={mixLineConnectColor(color, 86, "#ffffff")}
-        strokeWidth={LINE_CONNECT_ROPE_STITCH_WIDTH}
-        strokeLinecap="round"
-        strokeLinejoin="round"
+        stroke={mixLineConnectColor(color, 58, LINE_CONNECT_CLOTH_COLOR)}
+        strokeWidth={getLineConnectClothUnit(board)}
       >
-        {renderPieces("stitches", (index) => stitches[index])}
+        {renderPieces("stitches", (index) => seams[index])}
       </g>
     </g>
   );

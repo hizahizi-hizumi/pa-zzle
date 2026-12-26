@@ -1,41 +1,43 @@
 import type { LineConnectBasting } from "@/games/line-connect/puzzle/basting";
 import type { LineConnectBoard } from "@/games/line-connect/puzzle/board";
-import { describeLineConnectThread } from "@/games/line-connect/ui/board/figure-geometry";
 import {
-  LINE_CONNECT_BASTING_COLOR,
-  LINE_CONNECT_BASTING_EDGE_COLOR,
-} from "@/games/line-connect/ui/board/line-colors";
+  describeLineConnectRunningStitches,
+  getLineConnectClothUnit,
+} from "@/games/line-connect/ui/board/figure-geometry";
 
 type LineConnectBastingThreadProps = {
   board: LineConnectBoard;
+  /** 握っているしつけ糸は、握っている端を最後に並べる。 */
   basting: LineConnectBasting;
+  held: boolean;
 };
 
-/** 1つの針目と、次の針目までの間。丸い端の分だけ、見える針目は長く、間は短くなる。 */
-const STITCH_DASH = "0.22 0.28";
+const THREAD_WIDTH = 0.16;
+const EDGE_WIDTH_UNITS = 1.4;
 
 /** 色の糸より細く、間の空いた、色の付かない縫い目。 */
 export function LineConnectBastingThread({
   board,
   basting,
+  held,
 }: LineConnectBastingThreadProps) {
   const thread = {
-    d: describeLineConnectThread(board, basting),
+    d: describeLineConnectRunningStitches(board, basting, { held }),
     strokeLinecap: "round",
-    strokeDasharray: STITCH_DASH,
-    strokeDashoffset: -0.14,
   } as const;
   return (
     <g data-basting={basting.join("-")}>
       <path
         {...thread}
-        stroke={LINE_CONNECT_BASTING_EDGE_COLOR}
-        strokeWidth={0.21}
+        className="stroke-play-line"
+        strokeWidth={THREAD_WIDTH}
       />
       <path
         {...thread}
-        stroke={LINE_CONNECT_BASTING_COLOR}
-        strokeWidth={0.13}
+        className="stroke-play-touch"
+        strokeWidth={
+          THREAD_WIDTH - getLineConnectClothUnit(board) * EDGE_WIDTH_UNITS * 2
+        }
       />
     </g>
   );

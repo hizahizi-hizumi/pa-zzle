@@ -1,8 +1,10 @@
 import {
-  describeLineConnectStitches,
+  describeLineConnectRunningStitches,
+  describeLineConnectSeams,
   describeLineConnectThread,
   describeLineConnectThreadPiece,
   getLineConnectHeadAngle,
+  LINE_CONNECT_TIGHT_THREAD_WIDTH,
 } from "@/games/line-connect/ui/board/figure-geometry";
 
 // 0 1 2
@@ -17,9 +19,9 @@ describe("describeLineConnectThread", () => {
       "M0.5 0.5L2.5 0.5",
     ],
     [
-      "曲がるマスの角を弧で丸める",
+      "曲がるマスの角を曲線で丸める",
       [0, 1, 4],
-      "M0.5 0.5L1.08 0.5A0.42 0.42 0 0 1 1.5 0.92L1.5 1.5",
+      "M0.5 0.5L1.2 0.5Q1.5 0.5 1.5 0.8L1.5 1.5",
     ],
   ] as const;
 
@@ -42,7 +44,7 @@ describe("describeLineConnectThreadPiece", () => {
     [
       "途中のマスを、境から境まで",
       1,
-      "M0.98 0.5L1.08 0.5A0.42 0.42 0 0 1 1.5 0.92L1.5 1.02",
+      "M0.98 0.5L1.2 0.5Q1.5 0.5 1.5 0.8L1.5 1.02",
     ],
     ["終わりのマスを、境から中心まで", 2, "M1.5 0.98L1.5 1.5"],
   ] as const;
@@ -54,44 +56,60 @@ describe("describeLineConnectThreadPiece", () => {
   });
 });
 
-describe("describeLineConnectStitches", () => {
-  const shape = { interval: 0.27, length: 0.6, reach: 0.2 };
+describe("describeLineConnectRunningStitches", () => {
+  const cases = [
+    [
+      "まっすぐな線の、マスのまん中と境に1目ずつ置く",
+      [0, 1],
+      {},
+      "M0.41 0.5L0.59 0.5M0.91 0.5L1.09 0.5M1.41 0.5L1.59 0.5",
+    ],
+    [
+      "曲がるマスの目を曲げる",
+      [0, 1, 4],
+      {},
+      "M0.41 0.5L0.59 0.5M0.91 0.5L1.09 0.5M1.38 0.5Q1.5 0.5 1.5 0.62M1.5 0.91L1.5 1.09M1.5 1.41L1.5 1.59",
+    ],
+    [
+      "握っている端のマスには目を置かず、手前の境で終える",
+      [0, 1],
+      { held: true },
+      "M0.41 0.5L0.59 0.5M0.91 0.5L1 0.5",
+    ],
+  ] as const;
 
-  function listStitches(path: readonly number[]): { x: number; y: number }[][] {
-    return describeLineConnectStitches(board, path, shape)
-      .join("")
-      .split("M")
-      .slice(1)
-      .map((stitch) =>
-        stitch.split("L").map(function toPoint(pair) {
-          const [x, y] = pair.split(" ").map(Number) as [number, number];
-          return { x, y };
-        }),
-      );
-  }
+  test.each(cases)("%sこと", (_, path, options, expected) => {
+    const stitches = describeLineConnectRunningStitches(board, path, options);
 
-  test("まっすぐな線に、片側から反対側へ渡る目を等しい間隔で並べること", () => {
-    const stitches = listStitches([0, 1, 2]);
-    const inner = stitches.slice(2, -2).map((stitch) => stitch[0]!.x);
-    const intervals = inner
-      .slice(1)
-      .map((x, index) => Number((x - inner[index]!).toFixed(2)));
-    const crossesThread = stitches.every(
-      (stitch) => stitch[0]!.y === 0.3 && stitch.at(-1)!.y === 0.7,
+    expect(stitches).toBe(expected);
+  });
+});
+
+describe("describeLineConnectSeams", () => {
+  test("まっすぐなマスに4本、曲がるマスに斜めの1本と先の境の1本を置くこと", () => {
+    const straight = describeLineConnectSeams(board, [0, 1, 2]);
+    const corner = describeLineConnectSeams(board, [0, 1, 4]);
+    const counts = [straight, corner].map((seams) =>
+      seams.map((seam) => seam.split("M").length - 1),
     );
 
-    expect(stitches).toHaveLength(7);
-    expect(Math.max(...intervals) - Math.min(...intervals)).toBeLessThan(0.02);
-    expect(crossesThread).toBe(true);
+    expect(counts).toEqual([
+      [1, 4, 0],
+      [1, 2, 0],
+    ]);
   });
 
-  test("曲がる線でも、目を通ったマスの中に収めること", () => {
-    const points = listStitches([0, 1, 4]).flat();
-    const outside = points.filter(
-      ({ x, y }) => x < 0.3 || x > 1.71 || y < 0.29 || (x < 1 && y > 0.71),
-    );
+  test("曲がり角の目の境を、締まった線の太さの中に収めること", () => {
+    const [, corner] = describeLineConnectSeams(board, [0, 1, 4]);
+    const [from, to] = corner!
+      .split("M")[1]!
+      .split("L")
+      .map((point) => point.split(" ").map(Number)) as [number[], number[]];
 
-    expect(outside).toEqual([]);
+    expect(Math.hypot(to[0]! - from[0]!, to[1]! - from[1]!)).toBeCloseTo(
+      LINE_CONNECT_TIGHT_THREAD_WIDTH,
+      2,
+    );
   });
 });
 

@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 
 import { HowToPlayVerdictMark } from "@/components/HowToPlayVerdictMark";
+import { getPlaySceneAttributes } from "@/components/play-scene";
 import {
   LineConnectBoard,
   type LineConnectTouchScrollLock,
@@ -16,6 +17,7 @@ import {
 } from "@/games/line-connect/ui/LineConnectHowToPlayDialog/figure-size";
 import { HintLayer } from "@/games/line-connect/ui/LineConnectHowToPlayDialog/TouchableExample/HintLayer";
 import type { LineConnectTouchableExample } from "@/games/line-connect/ui/LineConnectHowToPlayDialog/use-touchable-example";
+import { lineConnectGroundDesign } from "@/games/line-connect/ui/line-connect-ground-design";
 import { cn } from "@/lib/utils";
 
 type HowToPlayBoardProps = {
@@ -23,6 +25,8 @@ type HowToPlayBoardProps = {
   candidates: readonly LineConnectExampleCandidate[];
   touchScrollLock: LineConnectTouchScrollLock;
 };
+
+const scene = getPlaySceneAttributes(lineConnectGroundDesign);
 
 /** 丸の数字と、右下の角の手がかりの指を隠さないよう、左上の角に寄せる。手がかりの枠は、この印を囲む外側に出す。 */
 const candidateMarkStyle: CSSProperties = {
@@ -47,11 +51,12 @@ export function HowToPlayBoard({
   );
   return (
     <div
+      {...scene}
       className={cn(
         "relative shrink-0",
         lineConnectFigureCellClassNames.example,
       )}
-      style={getLineConnectFigureStyle(board)}
+      style={{ ...scene.style, ...getLineConnectFigureStyle(board) }}
       onKeyDown={touchable.handleKeyDown}
     >
       <LineConnectBoard

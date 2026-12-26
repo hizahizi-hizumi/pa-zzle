@@ -15,7 +15,7 @@ import type {
 } from "@/games/line-connect/puzzle/board";
 import type { LineConnectDrawing } from "@/games/line-connect/puzzle/drawing";
 import { listLineConnectLeftoverCells } from "@/games/line-connect/puzzle/rules";
-import { LINE_CONNECT_CLOTH_MARGIN } from "@/games/line-connect/ui/board/figure-geometry";
+import { getLineConnectClothMargin } from "@/games/line-connect/ui/board/figure-geometry";
 import { LineConnectBoard } from "@/games/line-connect/ui/board/LineConnectBoard";
 import { LineConnectGround } from "@/games/line-connect/ui/LineConnectGround";
 import { LineConnectStatusAnnouncement } from "@/games/line-connect/ui/LineConnectPlay/LineConnectStatusAnnouncement";
@@ -96,12 +96,12 @@ export function LineConnectPlay({
     board.pairs.length,
   );
 
-  // 布は盤面の外へ出る。マスの大きい盤面でも、布の縁を余白の中に収める。
+  // 布は盤面の外へ出る。マスを狭めないよう、左右では布の縁を余白へはみ出させる。
+  const clothMargin = getLineConnectClothMargin(board);
   const cellSide = `min(${[
     `100cqw / ${board.width}`,
-    `100cqh / ${board.height}`,
-    `(100cqw + ${CLOTH_OVERHANG_PX * 2}px) / ${board.width + LINE_CONNECT_CLOTH_MARGIN * 2}`,
-    `(100cqh + ${CLOTH_OVERHANG_PX * 2}px) / ${board.height + LINE_CONNECT_CLOTH_MARGIN * 2}`,
+    `(100cqw + ${CLOTH_OVERHANG_PX * 2}px) / ${board.width + clothMargin * 2}`,
+    `100cqh / ${board.height + clothMargin * 2}`,
     `40rem / ${board.width}`,
   ].join(", ")})`;
 
@@ -176,10 +176,8 @@ export function LineConnectPlay({
           solved={!playing}
         />
       </main>
-      <footer className="grid h-28 shrink-0 items-end px-4 pb-2">
-        <div className="flex h-14 items-center justify-center">
-          <UndoButton disabled={!canUndo} onUndo={onUndo} />
-        </div>
+      <footer className="flex h-24.25 shrink-0 justify-center pt-5.5">
+        <UndoButton disabled={!canUndo} onUndo={onUndo} />
       </footer>
     </GamePlayFrame>
   );
