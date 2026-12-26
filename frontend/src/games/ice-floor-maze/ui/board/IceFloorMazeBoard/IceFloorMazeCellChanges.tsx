@@ -88,7 +88,7 @@ export function IceFloorMazeCellChanges({
             r={RIPPLE_RADIUS}
             fill="none"
             strokeWidth={RIPPLE_WIDTH}
-            stroke={iceFloorMazeTone.wave}
+            stroke={iceFloorMazeTone.waterRipple}
             style={{ transformBox: "fill-box", transformOrigin: "center" }}
           />
           <IceFloorMazeCellFace

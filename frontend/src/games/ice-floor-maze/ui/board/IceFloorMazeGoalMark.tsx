@@ -1,10 +1,10 @@
 import { iceFloorMazeTone } from "@/games/ice-floor-maze/ui/ice-floor-maze-tone";
 
 /** 駒が止まっても印が見えるよう、枠を駒より外に出す。 */
-const GOAL_BAY = 0.74;
-const GOAL_BAY_ARM = 0.2;
-const GOAL_BAY_WIDTH = 0.085;
-const GOAL_DOT_RADIUS = 0.07;
+const GOAL_BAY = 0.76;
+const GOAL_BAY_ARM = 0.22;
+const GOAL_BAY_WIDTH = 0.09;
+const GOAL_DOT_RADIUS = 0.1;
 
 export function IceFloorMazeGoalMark() {
   const half = GOAL_BAY / 2;
