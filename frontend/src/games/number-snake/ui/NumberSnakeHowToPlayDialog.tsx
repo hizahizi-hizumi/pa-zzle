@@ -37,6 +37,7 @@ import {
 } from "@/games/number-snake/ui/NumberSnakeHowToPlayDialog/figure-boards";
 import { GoalPlayback } from "@/games/number-snake/ui/NumberSnakeHowToPlayDialog/GoalPlayback";
 import { TouchableExample } from "@/games/number-snake/ui/NumberSnakeHowToPlayDialog/TouchableExample";
+import { numberSnakeGroundDesign } from "@/games/number-snake/ui/number-snake-ground-design";
 import { NUMBER_SNAKE_CORRECTION_LABEL } from "@/games/number-snake/ui/score-vocabulary";
 import {
   PLAY_OPERATION_LABELS,
@@ -252,6 +253,7 @@ export function NumberSnakeHowToPlayDialog({
     <HowToPlayOverlay
       open={open}
       game={game}
+      groundDesign={numberSnakeGroundDesign}
       description="数字を/順に/つないで/1匹の蛇に/する/パズルです。"
       goal={<GoalPlayback />}
       onClose={onClose}

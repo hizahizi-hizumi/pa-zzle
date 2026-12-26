@@ -34,6 +34,7 @@ import {
 } from "@/games/hitofude-puzzle/ui/HitofudePuzzleHowToPlayDialog/figure-boards";
 import { GoalPlayback } from "@/games/hitofude-puzzle/ui/HitofudePuzzleHowToPlayDialog/GoalPlayback";
 import { TouchableExample } from "@/games/hitofude-puzzle/ui/HitofudePuzzleHowToPlayDialog/TouchableExample";
+import { hitofudePuzzleGroundDesign } from "@/games/hitofude-puzzle/ui/hitofude-puzzle-ground-design";
 import {
   PLAY_OPERATION_LABELS,
   SCORE_ITEM_LABELS,
@@ -183,6 +184,7 @@ export function HitofudePuzzleHowToPlayDialog({
     <HowToPlayOverlay
       open={open}
       game={game}
+      groundDesign={hitofudePuzzleGroundDesign}
       description="穴をよけて/すべてのマスを/1回ずつ/通る道を/1本引く/パズルです。"
       goal={<GoalPlayback />}
       onClose={onClose}

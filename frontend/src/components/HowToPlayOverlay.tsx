@@ -9,6 +9,8 @@ import {
   createHowToPlayExampleSelections,
   HowToPlayExampleSelectionsContext,
 } from "@/components/how-to-play-example-selection";
+import type { PlayGroundDesign } from "@/components/PlayGroundOverlay";
+import { getPlaySceneAttributes } from "@/components/play-scene";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -28,6 +30,7 @@ export type HowToPlayGame = {
 type HowToPlayOverlayProps = {
   open: boolean;
   game: HowToPlayGame;
+  groundDesign: PlayGroundDesign;
   description: string;
   goal: ReactNode;
   rules: ReactNode;
@@ -56,6 +59,7 @@ const hiddenPaneMaxLgClassName =
 export function HowToPlayOverlay({
   open,
   game,
+  groundDesign,
   description,
   goal,
   rules,
@@ -134,6 +138,7 @@ export function HowToPlayOverlay({
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent
+        {...getPlaySceneAttributes(groundDesign)}
         presentation="full-screen"
         showCloseButton={false}
         onOpenAutoFocus={handleOpenAutoFocus}

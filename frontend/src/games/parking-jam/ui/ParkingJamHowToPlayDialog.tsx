@@ -37,6 +37,7 @@ import {
 } from "@/games/parking-jam/ui/ParkingJamHowToPlayDialog/figure-boards";
 import { GoalPlayback } from "@/games/parking-jam/ui/ParkingJamHowToPlayDialog/GoalPlayback";
 import { TouchableExample } from "@/games/parking-jam/ui/ParkingJamHowToPlayDialog/TouchableExample";
+import { parkingJamGroundDesign } from "@/games/parking-jam/ui/parking-jam-ground-design";
 import {
   PLAY_OPERATION_LABELS,
   SCORE_ITEM_LABELS,
@@ -164,6 +165,7 @@ export function ParkingJamHowToPlayDialog({
     <HowToPlayOverlay
       open={open}
       game={game}
+      groundDesign={parkingJamGroundDesign}
       description="駐車場の車を/すべて/道路へ出す/パズルです。"
       goal={<GoalPlayback />}
       onClose={onClose}

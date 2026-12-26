@@ -1,4 +1,4 @@
-import { type CSSProperties, type ReactNode, type Ref, useState } from "react";
+import { type ReactNode, type Ref, useState } from "react";
 
 import { BrandIdentityHeader } from "@/components/BrandIdentityHeader";
 import { BrowserBottomSurface } from "@/components/BrowserBottomSurface";
@@ -9,6 +9,7 @@ import {
 import { PlayHeader } from "@/components/PlayHeader";
 import { playGroundTextClassName } from "@/components/play-ground-text";
 import type { PlayHeaderMetric } from "@/components/play-header-metric";
+import { getPlaySceneAttributes } from "@/components/play-scene";
 import type {
   GamePlayScreenProps,
   RestartableGamePlayScreenProps,
@@ -71,7 +72,7 @@ export function GamePlayFrame<Result>({
   return (
     <section
       ref={ref}
-      style={{ "--play-line-color": groundDesign.lineColor } as CSSProperties}
+      {...getPlaySceneAttributes(groundDesign)}
       className="fixed inset-0 z-(--layer-overlay) flex min-h-svh flex-col overflow-hidden bg-[var(--browser-surface,var(--background))]"
     >
       <div

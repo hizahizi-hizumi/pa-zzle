@@ -39,6 +39,8 @@ model: opus
 
 - `GAME.md` の「目指すゲーム」「判断の優先順位」「やらないこと」: 盤面と操作の観察で判定するとき
 - `APP.md` の「判断の優先順位」「アプリとゲームの分担」: 共通UIとゲーム固有の境界を比べるとき
+- `PUZZLE-DESIGN.md`: プレイ画面とチュートリアルの背景・盤・盤の下の操作の見た目を判定するとき
+  - 値の正本は `frontend/styles/puzzle.css`
 - `DESIGN.md`: 画面と CSS の値を照合するとき
   - 値の正本は `frontend/styles/globals.css` の `@theme`
 - `.claude/skills/design-game-pictogram/SKILL.md` の「描き方」と「見る観点」: ピクトグラムを見るとき
@@ -75,7 +77,7 @@ model: opus
 
 ### 5. 見た目・動き・音（DESIGN.md、`@theme`）
 
-- 描画と CSS を対照し、形と強弱の使い方を `DESIGN.md`「形」「奥行き」「色」で判定する。寸法や色の値は `@theme` のトークンと照合する
+- 描画と CSS を対照し、形と強弱の使い方を、プレイ画面とチュートリアルの背景・盤・盤の下の操作は `PUZZLE-DESIGN.md`、ほかは `DESIGN.md`「形」「奥行き」「色」で判定する。寸法や色の値は `frontend/styles/globals.css`・`frontend/styles/puzzle.css` のトークンと照合する
 - がたつき（操作のたびに周りが動く）、はみ出し、位置のずれ、重なり順（線・記号が盤面の枠や他の要素の下に回る）、窮屈な詰め込み
 - 共通UIの動きが DESIGN.md「動き」に沿うか（画像で見えない動きはコードから読み `[推測]` とする）。「すべきこと・避けること」に当たる表現が無いか
 - GAME.md「やらないこと」に当たっていないか

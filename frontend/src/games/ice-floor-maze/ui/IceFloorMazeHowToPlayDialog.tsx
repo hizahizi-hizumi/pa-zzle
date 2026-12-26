@@ -38,6 +38,7 @@ import { moveCountFlows } from "@/games/ice-floor-maze/ui/IceFloorMazeHowToPlayD
 import { TouchableExample } from "@/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/TouchableExample";
 import { TrappedFigure } from "@/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/TrappedFigure";
 import { TRAPPED_NOTICE_LABEL } from "@/games/ice-floor-maze/ui/IceFloorMazeTrappedNotice";
+import { iceFloorMazeGroundDesign } from "@/games/ice-floor-maze/ui/ice-floor-maze-ground-design";
 import {
   PLAY_OPERATION_LABELS,
   SCORE_ITEM_LABELS,
@@ -162,6 +163,7 @@ export function IceFloorMazeHowToPlayDialog({
     <HowToPlayOverlay
       open={open}
       game={game}
+      groundDesign={iceFloorMazeGroundDesign}
       description="駒を/氷の上で/滑らせて/ゴールで/ぴたりと止める/パズルです。"
       goal={<GoalPlayback />}
       onClose={onClose}

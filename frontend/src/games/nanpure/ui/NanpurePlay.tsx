@@ -85,8 +85,8 @@ export function NanpurePlay({
     selectedCellIndex !== null && clues[selectedCellIndex] === null;
   const selectedHasAnswer =
     selectedCellIndex !== null && board[selectedCellIndex] !== null;
-  const selectedHasNotes =
-    selectedCellIndex !== null && (notes[selectedCellIndex]?.length ?? 0) > 0;
+  const selectedNotes =
+    selectedCellIndex === null ? [] : (notes[selectedCellIndex] ?? []);
 
   return (
     <GamePlayFrame
@@ -121,40 +121,42 @@ export function NanpurePlay({
         />
       )}
     >
-      {/* 入力の並びを盤面のすぐ下に保つため、余った高さを占めず、足りない分だけ縮む。 */}
-      <main className="mt-1 flex min-h-0 shrink basis-[min(96vw,38rem)] justify-center px-2 [container-type:size] sm:mt-3 sm:px-6">
-        <div className="w-[100cqh] shrink-0">
-          <NanpureClearAnimation
-            active={progress === "clearing"}
-            onComplete={onClearAnimationComplete}
-          >
-            <NanpureBoard
-              board={board}
-              clues={clues}
-              notes={notes}
-              selectedCellIndex={selectedCellIndex}
-              conflictCellIndices={conflictCellIndices}
-              mistakeCellIndices={mistakeCellIndices}
-              interactionDisabled={!interactionEnabled}
-              onSelectCell={onSelectCell}
-            />
-          </NanpureClearAnimation>
+      <div className="min-h-0 flex-1 px-2 pb-3 sm:px-6 [container-type:size]">
+        {/* 入力の並びを盤面のすぐ下に、盤面と同じ幅で置くため、入力の高さを除いた残りで盤面の大きさを決める。
+            入力の高さは、上の余白 1.125rem・数字 3.75rem・間 1rem・操作 3rem に、縁の端数を足して丸めた値。 */}
+        <div className="mx-auto mt-[min(--spacing(5),calc(100cqh-var(--nanpure-input-height)-var(--nanpure-board-size)))] w-(--nanpure-board-size) [--nanpure-board-size:min(100cqw,38rem,calc(100cqh-var(--nanpure-input-height)))] [--nanpure-input-height:9rem]">
+          <main>
+            <NanpureClearAnimation
+              active={progress === "clearing"}
+              onComplete={onClearAnimationComplete}
+            >
+              <NanpureBoard
+                board={board}
+                clues={clues}
+                notes={notes}
+                selectedCellIndex={selectedCellIndex}
+                conflictCellIndices={conflictCellIndices}
+                mistakeCellIndices={mistakeCellIndices}
+                interactionDisabled={!interactionEnabled}
+                onSelectCell={onSelectCell}
+              />
+            </NanpureClearAnimation>
+          </main>
+          <NanpureInputPanel
+            notesMode={notesMode}
+            interactionEnabled={interactionEnabled}
+            selectedIsEditable={selectedIsEditable}
+            selectedHasAnswer={selectedHasAnswer}
+            selectedNotes={selectedNotes}
+            completedDigits={completedDigits}
+            canUndo={canUndo}
+            onUndo={onUndo}
+            onErase={onErase}
+            onToggleNotesMode={onToggleNotesMode}
+            onInputDigit={onInputDigit}
+          />
         </div>
-      </main>
-
-      <NanpureInputPanel
-        notesMode={notesMode}
-        interactionEnabled={interactionEnabled}
-        selectedIsEditable={selectedIsEditable}
-        selectedHasAnswer={selectedHasAnswer}
-        selectedHasNotes={selectedHasNotes}
-        completedDigits={completedDigits}
-        canUndo={canUndo}
-        onUndo={onUndo}
-        onErase={onErase}
-        onToggleNotesMode={onToggleNotesMode}
-        onInputDigit={onInputDigit}
-      />
+      </div>
     </GamePlayFrame>
   );
 }

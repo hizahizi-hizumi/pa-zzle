@@ -41,6 +41,7 @@ import {
 import { GoalPlayback } from "@/games/slide-puzzle/ui/SlidePuzzleHowToPlayDialog/GoalPlayback";
 import { HowToPlayFigure } from "@/games/slide-puzzle/ui/SlidePuzzleHowToPlayDialog/HowToPlayFigure";
 import { TouchableExample } from "@/games/slide-puzzle/ui/SlidePuzzleHowToPlayDialog/TouchableExample";
+import { slidePuzzleGroundDesign } from "@/games/slide-puzzle/ui/slide-puzzle-ground-design";
 
 type SlidePuzzleHowToPlayDialogProps = {
   open: boolean;
@@ -165,6 +166,7 @@ export function SlidePuzzleHowToPlayDialog({
     <HowToPlayOverlay
       open={open}
       game={game}
+      groundDesign={slidePuzzleGroundDesign}
       description="タイルを/スライドさせて/左上から/番号順に/並べる/パズルです。"
       goal={<GoalPlayback />}
       onClose={onClose}

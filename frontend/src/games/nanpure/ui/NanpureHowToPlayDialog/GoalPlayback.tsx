@@ -10,11 +10,13 @@ import {
   HOW_TO_PLAY_GOAL_REPLAY_ROW_HEIGHT_PX,
   HowToPlayGoalFrame,
 } from "@/components/HowToPlayGoalFrame";
+import { getPlaySceneAttributes } from "@/components/play-scene";
 import type { NanpureBoard as NanpureBoardState } from "@/games/nanpure/puzzle/board";
 import { NanpureClearAnimation } from "@/games/nanpure/ui/board/clear/NanpureClearAnimation";
 import { NanpureBoard } from "@/games/nanpure/ui/board/NanpureBoard";
 import { createNanpureExampleSession } from "@/games/nanpure/ui/NanpureHowToPlayDialog/example-board";
 import { goalBoard } from "@/games/nanpure/ui/NanpureHowToPlayDialog/figure-boards";
+import { nanpureGroundDesign } from "@/games/nanpure/ui/nanpure-ground-design";
 import { prefersReducedMotion } from "@/lib/motion";
 
 /** 最初からある数字の並びを読み取るための間を置く。 */
@@ -30,7 +32,7 @@ const noIndices: readonly number[] = [];
 
 /** 高さ方向のコンテナがない場合、cqh は小さいビューポートの高さを基準にする。 */
 const goalSizeClassName =
-  "w-[min(100cqw,var(--how-to-play-goal-board-max,100cqw),calc(100cqh-var(--nanpure-goal-reserved-block)-var(--how-to-play-goal-below,0px)))]";
+  "w-[calc(min(100cqw,var(--how-to-play-goal-board-max,100cqw),calc(100cqh-var(--nanpure-goal-reserved-block)-var(--how-to-play-goal-below,0px)))-1rem)]";
 
 export function GoalPlayback() {
   const { clues, solution } = useMemo(
@@ -124,7 +126,12 @@ export function GoalPlayback() {
         board={
           <div role="img" aria-label="ゴールの盤面">
             {/* 盤面は本番の部品で描くが押せないので、マスのボタンを読み上げとフォーカスから外し、1枚の絵として名前で伝える。 */}
-            <div aria-hidden="true" inert>
+            <div
+              {...getPlaySceneAttributes(nanpureGroundDesign)}
+              aria-hidden="true"
+              inert
+              className="rounded-lg bg-play-ground p-2"
+            >
               <NanpureClearAnimation
                 active={celebrating}
                 onComplete={finishCelebration}

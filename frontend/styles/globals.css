@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+@import "./puzzle.css";
 
 @custom-variant dark (&:is(.dark *));
 @custom-variant on-frame (&:is([data-frame-surface] *));

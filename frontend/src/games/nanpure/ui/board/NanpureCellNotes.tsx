@@ -14,9 +14,15 @@ type NanpureCellNotesProps = {
 };
 
 const textSizeClassNames: Record<NanpureCellNotesSize, string> = {
-  board: "text-[clamp(0.58rem,2.4vw,0.9rem)]",
-  figure: "text-[calc(var(--nanpure-figure-cell)*0.24)]",
+  board: "text-[3.33cqw]",
+  figure: "text-[calc(var(--nanpure-figure-cell)*0.3)]",
 };
+
+/** メモの字はどれも小さく、同じ色味のままでは見比べないと探せないので、選んだ数字は濃く、ほかは灰色に寄せて薄くする。 */
+const highlightedNoteClassName =
+  "font-bold text-[color-mix(in_oklab,var(--play-own-color)_85%,black)]";
+const recededNoteClassName =
+  "text-[color-mix(in_oklab,var(--play-given)_50%,var(--play-board))]";
 
 export function NanpureCellNotes({
   notes,
@@ -29,16 +35,17 @@ export function NanpureCellNotes({
       className={cn(
         // 文字サイズのクラスは後ろに置くと cn が leading-none を外すため、先に置く。
         textSizeClassNames[size],
-        "grid h-full w-full grid-cols-3 grid-rows-3 place-items-center leading-none font-normal text-muted-foreground/60",
+        "grid size-[90%] grid-cols-3 grid-rows-3 place-items-center leading-none font-medium text-play-memo",
       )}
     >
       {NANPURE_DIGITS.map((digit) => (
         <span
           key={digit}
           className={cn(
-            selectedValue === digit &&
-              notes.includes(digit) &&
-              "font-semibold text-violet-700 dark:text-violet-300",
+            selectedValue !== null &&
+              (selectedValue === digit
+                ? highlightedNoteClassName
+                : recededNoteClassName),
           )}
         >
           {notes.includes(digit) ? digit : ""}

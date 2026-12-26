@@ -1,6 +1,5 @@
-import { Eraser, Pencil } from "lucide-react";
 import { HowToPlayPressHint } from "@/components/HowToPlayPressHint";
-import { PlayActionButton } from "@/components/PlayActionButton";
+import { PlayToolButton } from "@/components/PlayToolButton";
 import type { NanpureDigit } from "@/games/nanpure/puzzle/board";
 import type { NanpureExampleInputAvailability } from "@/games/nanpure/ui/NanpureHowToPlayDialog/example-board";
 import type { NanpureExamplePress } from "@/games/nanpure/ui/NanpureHowToPlayDialog/example-group";
@@ -13,6 +12,7 @@ type InputControlsProps = {
   controls: readonly NanpureExampleControl[];
   availability: NanpureExampleInputAvailability;
   notesMode: boolean;
+  notedDigits: readonly NanpureDigit[];
   hint: NanpureExamplePress | null;
   onInputDigit: (digit: NanpureDigit) => void;
   onErase: () => void;
@@ -20,58 +20,26 @@ type InputControlsProps = {
 };
 
 /** 単独の消す・メモのボタンは片側に浮いて見えないように中央に置く。 */
+const toolPlacementClassName = "mx-auto w-[calc(2*var(--nanpure-figure-cell))]";
+
 export function InputControls({
   controls,
   availability,
   notesMode,
+  notedDigits,
   hint,
   onInputDigit,
   onErase,
   onToggleNotesMode,
 }: InputControlsProps) {
-  const showsErase = controls.includes("erase");
-  const showsNotes = controls.includes("notes");
   return (
-    <div className="grid w-[calc(9*var(--nanpure-figure-cell)+4px)] gap-2">
-      {showsErase || showsNotes ? (
-        <div className="grid grid-cols-3">
-          {showsErase ? (
-            <span className="col-start-2 grid">
-              <PlayActionButton
-                icon={<Eraser />}
-                label={NANPURE_INPUT_LABELS.erase}
-                disabled={!availability.canErase}
-                overlay={
-                  hint?.kind === "erase" ? (
-                    <HowToPlayPressHint {...nanpurePressHintPlacement} />
-                  ) : null
-                }
-                onClick={onErase}
-              />
-            </span>
-          ) : null}
-          {showsNotes ? (
-            <span className="col-start-2 grid">
-              <PlayActionButton
-                icon={<Pencil />}
-                label={NANPURE_INPUT_LABELS.notes}
-                active={notesMode}
-                overlay={
-                  hint?.kind === "notes" ? (
-                    <HowToPlayPressHint {...nanpurePressHintPlacement} />
-                  ) : null
-                }
-                onClick={onToggleNotesMode}
-              />
-            </span>
-          ) : null}
-        </div>
-      ) : null}
+    <div className="grid w-[calc(9*var(--nanpure-figure-cell))] gap-4">
       {controls.includes("digits") ? (
         <NanpureDigitPad
           notesMode={notesMode}
           canEnterDigit={availability.canEnterDigit}
           completedDigits={availability.completedDigits}
+          notedDigits={notedDigits}
           size="compact"
           renderDigitOverlay={(digit) =>
             hint?.kind === "digit" && hint.digit === digit ? (
@@ -80,6 +48,36 @@ export function InputControls({
           }
           onInputDigit={onInputDigit}
         />
+      ) : null}
+      {controls.includes("erase") ? (
+        <div className={toolPlacementClassName}>
+          <PlayToolButton
+            disabled={!availability.canErase}
+            overlay={
+              hint?.kind === "erase" ? (
+                <HowToPlayPressHint {...nanpurePressHintPlacement} />
+              ) : null
+            }
+            onClick={onErase}
+          >
+            {NANPURE_INPUT_LABELS.erase}
+          </PlayToolButton>
+        </div>
+      ) : null}
+      {controls.includes("notes") ? (
+        <div className={toolPlacementClassName}>
+          <PlayToolButton
+            active={notesMode}
+            overlay={
+              hint?.kind === "notes" ? (
+                <HowToPlayPressHint {...nanpurePressHintPlacement} />
+              ) : null
+            }
+            onClick={onToggleNotesMode}
+          >
+            {NANPURE_INPUT_LABELS.notes}
+          </PlayToolButton>
+        </div>
       ) : null}
     </div>
   );

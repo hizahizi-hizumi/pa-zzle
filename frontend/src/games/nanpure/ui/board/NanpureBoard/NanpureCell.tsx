@@ -3,7 +3,6 @@ import { TutorialSpotlight } from "@/components/TutorialSpotlight";
 import {
   getNanpureColumnIndex,
   getNanpureRowIndex,
-  NANPURE_SIZE,
   type NanpureCell as NanpureCellValue,
   type NanpureDigit,
 } from "@/games/nanpure/puzzle/board";
@@ -12,7 +11,6 @@ import { getNanpureCellAccessibleName } from "@/games/nanpure/ui/board/cell-acce
 import type { NanpureCellCue } from "@/games/nanpure/ui/board/cell-cue";
 import { NanpureCellNotes } from "@/games/nanpure/ui/board/NanpureCellNotes";
 import {
-  getNanpureCellLineClassName,
   getNanpureCellToneClassName,
   nanpureCellFocusClassName,
 } from "@/games/nanpure/ui/board/nanpure-cell-tone";
@@ -73,14 +71,8 @@ export function NanpureCell({
       aria-invalid={conflict || mistake || undefined}
       disabled={disabled}
       className={cn(
-        "relative flex aspect-square min-h-0 items-center justify-center font-sans text-[min(clamp(1rem,5vw,2rem),6.5cqw)] transition-colors",
+        "relative flex aspect-square min-h-0 items-center justify-center font-sans text-[6.67cqw] transition-colors",
         nanpureCellFocusClassName,
-        getNanpureCellLineClassName({
-          row,
-          column,
-          lastRow: NANPURE_SIZE - 1,
-          lastColumn: NANPURE_SIZE - 1,
-        }),
         getNanpureCellToneClassName({
           selected,
           sameUnitAsSelected,

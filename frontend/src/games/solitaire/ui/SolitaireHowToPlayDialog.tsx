@@ -43,6 +43,7 @@ import {
   type TouchableExampleCaption,
 } from "@/games/solitaire/ui/SolitaireHowToPlayDialog/TouchableExample";
 import { SOLITAIRE_RETRACTED_MOVE_LABEL } from "@/games/solitaire/ui/score-vocabulary";
+import { solitaireGroundDesign } from "@/games/solitaire/ui/solitaire-ground-design";
 import { SOLITAIRE_STUCK_NOTICE_LABEL } from "@/games/solitaire/ui/stuck-notice";
 
 type SolitaireHowToPlayDialogProps = {
@@ -198,6 +199,7 @@ export function SolitaireHowToPlayDialog({
     <HowToPlayOverlay
       open={open}
       game={game}
+      groundDesign={solitaireGroundDesign}
       description="札を/マークごとに/AからKまで/右上の組札に/積み上げる/パズルです。/札は/下に並ぶ/7つの列と/左上の山札に/配ってあります。"
       goal={<GoalPlayback />}
       onClose={onClose}

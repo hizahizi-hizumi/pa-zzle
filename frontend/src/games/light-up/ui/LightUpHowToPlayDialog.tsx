@@ -43,6 +43,7 @@ import { lightUpExampleCellClassName } from "@/games/light-up/ui/LightUpHowToPla
 import { RemovalCountFlows } from "@/games/light-up/ui/LightUpHowToPlayDialog/RemovalCountFlows";
 import { TouchableCycleExample } from "@/games/light-up/ui/LightUpHowToPlayDialog/TouchableCycleExample";
 import { TouchableRuleExample } from "@/games/light-up/ui/LightUpHowToPlayDialog/TouchableRuleExample";
+import { lightUpGroundDesign } from "@/games/light-up/ui/light-up-ground-design";
 import { LIGHT_UP_REMOVED_BULB_LABEL } from "@/games/light-up/ui/score-vocabulary";
 import {
   PLAY_OPERATION_LABELS,
@@ -171,6 +172,7 @@ export function LightUpHowToPlayDialog({
     <HowToPlayOverlay
       open={open}
       game={game}
+      groundDesign={lightUpGroundDesign}
       description="カメラを/置いて/床を/全部/映す/パズルです。"
       goal={<GoalPlayback />}
       onClose={onClose}

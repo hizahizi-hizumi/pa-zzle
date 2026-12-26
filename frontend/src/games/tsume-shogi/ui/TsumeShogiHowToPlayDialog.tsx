@@ -44,6 +44,7 @@ import { PieceMovementChart } from "@/games/tsume-shogi/ui/TsumeShogiHowToPlayDi
 import { PromotionFigure } from "@/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/PromotionFigure";
 import { TouchableExample } from "@/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/TouchableExample";
 import { WrongCheckFlows } from "@/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/WrongCheckFlows";
+import { tsumeShogiGroundDesign } from "@/games/tsume-shogi/ui/tsume-shogi-ground-design";
 
 type TsumeShogiHowToPlayDialogProps = {
   open: boolean;
@@ -159,6 +160,7 @@ export function TsumeShogiHowToPlayDialog({
       <HowToPlayOverlay
         open={open}
         game={game}
+        groundDesign={tsumeShogiGroundDesign}
         description="手前向きの/攻方の駒で/逆向きの/玉方の玉に/王手を/かけ続けて/詰ませる/パズルです。"
         goal={<GoalPlayback />}
         onClose={onClose}

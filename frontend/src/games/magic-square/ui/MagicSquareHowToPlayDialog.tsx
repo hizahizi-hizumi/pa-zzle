@@ -42,6 +42,7 @@ import {
 import { GoalPlayback } from "@/games/magic-square/ui/MagicSquareHowToPlayDialog/GoalPlayback";
 import { OtherBoardSizesTable } from "@/games/magic-square/ui/MagicSquareHowToPlayDialog/OtherBoardSizesTable";
 import { TouchableExample } from "@/games/magic-square/ui/MagicSquareHowToPlayDialog/TouchableExample";
+import { magicSquareGroundDesign } from "@/games/magic-square/ui/magic-square-ground-design";
 import {
   PLAY_OPERATION_LABELS,
   SCORE_ITEM_LABELS,
@@ -144,6 +145,7 @@ export function MagicSquareHowToPlayDialog({
       <HowToPlayOverlay
         open={open}
         game={game}
+        groundDesign={magicSquareGroundDesign}
         description="1・2・3…と続く数を/1回ずつ/マスに/置いて/縦・横・斜めのどの列も/同じ合計に/そろえる/パズルです。"
         goal={<GoalPlayback />}
         onClose={onClose}

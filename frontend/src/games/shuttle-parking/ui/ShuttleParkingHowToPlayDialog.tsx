@@ -33,6 +33,7 @@ import {
   ShuttleParkingStuckNotice,
   STUCK_NOTICE_LABEL,
 } from "@/games/shuttle-parking/ui/ShuttleParkingStuckNotice";
+import { shuttleParkingGroundDesign } from "@/games/shuttle-parking/ui/shuttle-parking-ground-design";
 
 type ShuttleParkingHowToPlayDialogProps = {
   open: boolean;
@@ -109,6 +110,7 @@ export function ShuttleParkingHowToPlayDialog({
     <HowToPlayOverlay
       open={open}
       game={game}
+      groundDesign={shuttleParkingGroundDesign}
       description="駐車場の車を/待機枠へ出して/列の乗客を/同じ色の車に/乗せて/全員を/送り出す/パズルです。"
       goal={<GoalPlayback />}
       onClose={onClose}

@@ -1,11 +1,35 @@
 import { useId } from "react";
 
-import { cn } from "@/lib/utils";
+import {
+  PLAY_RECESS_RIM_RATIO,
+  playRecessDepths,
+} from "@/components/play-recess-depths";
+
+type PlayPartColor =
+  | "ground-cut"
+  | "board"
+  | "rule"
+  | "rule-strong"
+  | "fixed"
+  | "given"
+  | "recess"
+  | "spent"
+  | "memo"
+  | "mark"
+  | "selected"
+  | "related"
+  | "done"
+  | "wrong-face";
 
 export type PlayGroundDesign = {
   /** 題材を象徴する物の影絵。右上の角に合わせて描いた `MOTIF_SIZE` の SVG で、押す所だけを塗る。 */
   motifUrl: string;
+  /** 見出しのすぐ横まで伸びる影絵で渡す。見出しは画面の真ん中に置くので、狭い画面では影絵も同じだけ右へ寄せる。 */
+  motifReachesHeading?: boolean;
+  groundColor: string;
   lineColor: string;
+  ownColor: string;
+  partColors?: Partial<Record<PlayPartColor, string>>;
 };
 
 type PlayGroundOverlayProps = {
@@ -15,20 +39,24 @@ type PlayGroundOverlayProps = {
 
 const MOTIF_SIZE = { width: 240, height: 280 } as const;
 
+/** 影絵の位置を決めたときの、画面の幅 393px から狭くなった分の半分。 */
+const NARROW_SCREEN_MOTIF_CLASS_NAME =
+  "[transform:translateX(max(0px,calc(196.5px-50vw)))]";
+
 /** 境目は、ロゴの斜めの切り口と同じく、左上から右下へ、横1に対して縦3の傾きで下りる。 */
 const SPLIT_ANGLE_DEG = 90 - (Math.atan(1 / 3) * 180) / Math.PI;
 
-const IMPRINT_DEPTH = { offset: 3, blur: 2.8, rimOffset: 1.35 } as const;
-
-const MENU_ICON_CLEARING_CLASS_NAME =
-  "[mask-image:radial-gradient(circle_at_calc(100%-2.5rem-env(safe-area-inset-right))_calc(3.5rem+env(safe-area-inset-top)),transparent_11px,black_24px)]";
+const IMPRINT_RIM_OFFSET = playRecessDepths.deep.offset * PLAY_RECESS_RIM_RATIO;
 
 export function PlayGroundOverlay({
-  design: { motifUrl, lineColor },
+  design: { motifUrl, motifReachesHeading = false, lineColor, partColors },
   showsMotif,
 }: PlayGroundOverlayProps) {
   const filterId = `play-ground-motif-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
-  const shade = `color-mix(in srgb, ${lineColor} 10%, transparent)`;
+  // 海の波など、背景に描いた物を消さないよう、濃い側は線の色を薄く重ねて作る。
+  const shade =
+    partColors?.["ground-cut"] ??
+    `color-mix(in srgb, ${lineColor} 10%, transparent)`;
 
   return (
     <>
@@ -39,13 +67,7 @@ export function PlayGroundOverlay({
         }}
       />
       {showsMotif && (
-        <svg
-          className={cn(
-            "absolute top-0 right-0",
-            MENU_ICON_CLEARING_CLASS_NAME,
-          )}
-          {...MOTIF_SIZE}
-        >
+        <svg className="absolute top-0 right-0" {...MOTIF_SIZE}>
           <filter
             id={filterId}
             filterUnits="userSpaceOnUse"
@@ -59,13 +81,13 @@ export function PlayGroundOverlay({
             </feComponentTransfer>
             <feOffset
               in="outside"
-              dx={IMPRINT_DEPTH.offset}
-              dy={IMPRINT_DEPTH.offset}
+              dx={playRecessDepths.deep.offset}
+              dy={playRecessDepths.deep.offset}
               result="moved-outside"
             />
             <feGaussianBlur
               in="moved-outside"
-              stdDeviation={IMPRINT_DEPTH.blur}
+              stdDeviation={playRecessDepths.deep.blur}
               result="soft-outside"
             />
             <feComposite
@@ -75,7 +97,7 @@ export function PlayGroundOverlay({
               result="shadow-area"
             />
             <feFlood
-              floodOpacity={0.3}
+              floodOpacity={playRecessDepths.deep.shade}
               style={{
                 floodColor: `color-mix(in oklab, ${lineColor} 45%, black)`,
               }}
@@ -83,8 +105,8 @@ export function PlayGroundOverlay({
             <feComposite in2="shadow-area" operator="in" result="shadow" />
             <feOffset
               in="SourceAlpha"
-              dx={IMPRINT_DEPTH.rimOffset}
-              dy={IMPRINT_DEPTH.rimOffset}
+              dx={IMPRINT_RIM_OFFSET}
+              dy={IMPRINT_RIM_OFFSET}
               result="moved-shape"
             />
             <feFlood floodColor="white" floodOpacity={0.6} />
@@ -98,7 +120,14 @@ export function PlayGroundOverlay({
               <feMergeNode in="shadow" />
             </feMerge>
           </filter>
-          <image href={motifUrl} {...MOTIF_SIZE} filter={`url(#${filterId})`} />
+          <image
+            href={motifUrl}
+            {...MOTIF_SIZE}
+            filter={`url(#${filterId})`}
+            className={
+              motifReachesHeading ? NARROW_SCREEN_MOTIF_CLASS_NAME : undefined
+            }
+          />
         </svg>
       )}
     </>

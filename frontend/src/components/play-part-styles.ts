@@ -1,0 +1,29 @@
+const figure = "font-sans font-medium";
+const figureOutline = "[vector-effect:non-scaling-stroke]";
+
+/** 意味と使い分けは `PUZZLE-DESIGN.md` に従う。同じ名前を、HTML の要素にも SVG の図形にも付けられる。 */
+export const playPartStyles = {
+  board: "bg-play-board fill-play-board",
+  rule: `border-play-rule stroke-play-rule stroke-(length:--border-width-play-rule) fill-none ${figureOutline}`,
+  strongRule: `border-play-rule-strong stroke-play-rule-strong stroke-(length:--border-width-play-rule-strong) fill-none ${figureOutline}`,
+  barrier: `border-play-line stroke-play-line stroke-(length:--border-width-play-barrier) fill-none ${figureOutline}`,
+  fixed: "bg-play-fixed fill-play-fixed",
+
+  touch: `border-(length:--border-width-play-line) border-play-line bg-play-touch fill-play-touch stroke-play-line stroke-(length:--border-width-play-line) ${figureOutline}`,
+
+  given: `${figure} text-play-given fill-play-given`,
+  own: `${figure} text-play-own fill-play-own`,
+  wrong: `${figure} text-play-wrong fill-play-wrong`,
+  done: `${figure} text-play-done fill-play-done`,
+  memo: `${figure} text-play-memo fill-play-memo`,
+  mark: `border-play-mark stroke-play-mark stroke-(length:--border-width-play-mark) fill-none ${figureOutline}`,
+
+  selectedFace: "bg-play-selected fill-play-selected",
+  relatedFace: "bg-play-related fill-play-related",
+  wrongFace: "bg-play-wrong-face fill-play-wrong-face",
+
+  slot: "bg-play-recess shadow-recess",
+  hollow: "bg-play-recess shadow-recess-deep",
+  spentFace: "bg-play-spent shadow-recess",
+  pressedFace: "bg-play-line text-play-touch shadow-recess-ink",
+} as const;

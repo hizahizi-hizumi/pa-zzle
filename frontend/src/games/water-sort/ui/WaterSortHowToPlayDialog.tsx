@@ -36,6 +36,7 @@ import {
   TouchableExample,
   type TouchableExampleCaption,
 } from "@/games/water-sort/ui/WaterSortHowToPlayDialog/TouchableExample";
+import { waterSortGroundDesign } from "@/games/water-sort/ui/water-sort-ground-design";
 
 type WaterSortHowToPlayDialogProps = {
   open: boolean;
@@ -157,6 +158,7 @@ export function WaterSortHowToPlayDialog({
     <HowToPlayOverlay
       open={open}
       game={game}
+      groundDesign={waterSortGroundDesign}
       description="試験管の液を/注ぎ分けて/色ごとに/1本の試験管に/そろえる/パズルです。"
       goal={<GoalPlayback />}
       onClose={onClose}

@@ -1,16 +1,15 @@
-import { Eraser, Pencil, Undo2 } from "lucide-react";
-import { PlayActionButton } from "@/components/PlayActionButton";
+import { PlayToolButton } from "@/components/PlayToolButton";
+import { UndoButton } from "@/components/UndoButton";
 import type { NanpureDigit } from "@/games/nanpure/puzzle/board";
 import { NANPURE_INPUT_LABELS } from "@/games/nanpure/ui/play/input-labels";
 import { NanpureDigitPad } from "@/games/nanpure/ui/play/NanpureDigitPad";
-import { PLAY_OPERATION_LABELS } from "@/games/play-vocabulary";
 
 type NanpureInputPanelProps = {
   notesMode: boolean;
   interactionEnabled: boolean;
   selectedIsEditable: boolean;
   selectedHasAnswer: boolean;
-  selectedHasNotes: boolean;
+  selectedNotes: readonly NanpureDigit[];
   completedDigits: readonly NanpureDigit[];
   canUndo: boolean;
   onUndo: () => void;
@@ -24,7 +23,7 @@ export function NanpureInputPanel({
   interactionEnabled,
   selectedIsEditable,
   selectedHasAnswer,
-  selectedHasNotes,
+  selectedNotes,
   completedDigits,
   canUndo,
   onUndo,
@@ -38,42 +37,42 @@ export function NanpureInputPanel({
     (!notesMode || !selectedHasAnswer);
 
   return (
-    <footer className="shrink-0 px-3 pb-3 pt-2">
-      <div className="mx-auto grid w-full max-w-xl gap-3">
-        <div className="grid grid-cols-3">
-          <PlayActionButton
-            onGround
-            icon={<Undo2 />}
-            label={PLAY_OPERATION_LABELS.undo}
-            onClick={onUndo}
+    <footer className="grid gap-4 pt-4.5">
+      <NanpureDigitPad
+        notesMode={notesMode}
+        canEnterDigit={canEnterDigit}
+        completedDigits={completedDigits}
+        notedDigits={notesMode ? selectedNotes : undefined}
+        onInputDigit={onInputDigit}
+      />
+      <div className="flex h-12 items-center gap-4">
+        <div className="mr-auto flex">
+          <UndoButton
             disabled={!interactionEnabled || !canUndo}
+            onUndo={onUndo}
           />
-          <PlayActionButton
-            onGround
-            icon={<Eraser />}
-            label={NANPURE_INPUT_LABELS.erase}
+        </div>
+        <div className="w-1/3">
+          <PlayToolButton
             onClick={onErase}
             disabled={
               !interactionEnabled ||
               !selectedIsEditable ||
-              (!selectedHasAnswer && !selectedHasNotes)
+              (!selectedHasAnswer && selectedNotes.length === 0)
             }
-          />
-          <PlayActionButton
-            onGround
-            icon={<Pencil />}
-            label={NANPURE_INPUT_LABELS.notes}
+          >
+            {NANPURE_INPUT_LABELS.erase}
+          </PlayToolButton>
+        </div>
+        <div className="w-1/3">
+          <PlayToolButton
             active={notesMode}
             onClick={onToggleNotesMode}
             disabled={!interactionEnabled}
-          />
+          >
+            {NANPURE_INPUT_LABELS.notes}
+          </PlayToolButton>
         </div>
-        <NanpureDigitPad
-          notesMode={notesMode}
-          canEnterDigit={canEnterDigit}
-          completedDigits={completedDigits}
-          onInputDigit={onInputDigit}
-        />
       </div>
     </footer>
   );

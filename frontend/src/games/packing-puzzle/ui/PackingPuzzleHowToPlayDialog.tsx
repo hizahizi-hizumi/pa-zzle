@@ -30,6 +30,7 @@ import {
 } from "@/games/packing-puzzle/ui/PackingPuzzleHowToPlayDialog/figure-boards";
 import { GoalPlayback } from "@/games/packing-puzzle/ui/PackingPuzzleHowToPlayDialog/GoalPlayback";
 import { TouchableExample } from "@/games/packing-puzzle/ui/PackingPuzzleHowToPlayDialog/TouchableExample";
+import { packingPuzzleGroundDesign } from "@/games/packing-puzzle/ui/packing-puzzle-ground-design";
 import {
   PLAY_OPERATION_LABELS,
   SCORE_ITEM_LABELS,
@@ -111,6 +112,7 @@ export function PackingPuzzleHowToPlayDialog({
     <HowToPlayOverlay
       open={open}
       game={game}
+      groundDesign={packingPuzzleGroundDesign}
       description="形の違うピースを/すべて使って/枠を/すき間なく/埋める/パズルです。"
       goal={<GoalPlayback />}
       onClose={onClose}

@@ -52,7 +52,7 @@ export function NanpureClearAnimation({
       {active && (
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-violet-200/15 dark:bg-violet-700/10"
+          className="pointer-events-none absolute inset-0 rounded-lg bg-play-own/5"
         />
       )}
     </div>

@@ -1,5 +1,3 @@
-import { Undo2 } from "lucide-react";
-
 import {
   type HowToPlayMenuOperation,
   HowToPlayMenuOperations,
@@ -9,8 +7,9 @@ import { HowToPlayOverlay } from "@/components/HowToPlayOverlay";
 import { HowToPlayRule } from "@/components/HowToPlayRule";
 import { HowToPlayScoreRow } from "@/components/HowToPlayScoreRow";
 import { HowToPlaySection } from "@/components/HowToPlaySection";
-import { PlayActionButton } from "@/components/PlayActionButton";
 import { playMenuOperationItems } from "@/components/play-menu-operations";
+import { getPlaySceneAttributes } from "@/components/play-scene";
+import { UndoButton } from "@/components/UndoButton";
 import pictogramSvg from "@/games/nanpure/assets/pictogram.svg?raw";
 import { NANPURE_DISPLAY_NAME } from "@/games/nanpure/display-name";
 import {
@@ -37,6 +36,7 @@ import {
 import { GoalPlayback } from "@/games/nanpure/ui/NanpureHowToPlayDialog/GoalPlayback";
 import { MistakeCountExamples } from "@/games/nanpure/ui/NanpureHowToPlayDialog/MistakeCountExamples";
 import { TouchableExample } from "@/games/nanpure/ui/NanpureHowToPlayDialog/TouchableExample";
+import { nanpureGroundDesign } from "@/games/nanpure/ui/nanpure-ground-design";
 import { NANPURE_INPUT_LABELS } from "@/games/nanpure/ui/play/input-labels";
 import {
   PLAY_OPERATION_LABELS,
@@ -170,6 +170,7 @@ export function NanpureHowToPlayDialog({
     <HowToPlayOverlay
       open={open}
       game={game}
+      groundDesign={nanpureGroundDesign}
       description="空いたマスに/1〜9の数字を/入れて/盤面を/完成させる/パズルです。"
       goal={<GoalPlayback />}
       onClose={onClose}
@@ -279,12 +280,13 @@ export function NanpureHowToPlayDialog({
           <HowToPlaySection title="やり直し">
             <HowToPlayOperationRow
               visual={
-                <span aria-hidden="true" inert className="flex">
-                  <PlayActionButton
-                    icon={<Undo2 />}
-                    label={undo}
-                    onClick={ignoreFigurePress}
-                  />
+                <span
+                  aria-hidden="true"
+                  inert
+                  className="flex"
+                  {...getPlaySceneAttributes(nanpureGroundDesign)}
+                >
+                  <UndoButton disabled={false} onUndo={ignoreFigurePress} />
                 </span>
               }
               text={`「${undo}」で/数字も/メモも/1つ前に/戻します。`}

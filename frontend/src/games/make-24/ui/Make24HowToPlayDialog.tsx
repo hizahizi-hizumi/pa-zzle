@@ -36,6 +36,7 @@ import {
 } from "@/games/make-24/ui/Make24HowToPlayDialog/example-definitions";
 import { GoalPlayback } from "@/games/make-24/ui/Make24HowToPlayDialog/GoalPlayback";
 import { RuleWithExamples } from "@/games/make-24/ui/Make24HowToPlayDialog/RuleWithExamples";
+import { make24GroundDesign } from "@/games/make-24/ui/make-24-ground-design";
 import { MAKE_24_MISSED_TARGET_LABEL } from "@/games/make-24/ui/score-vocabulary";
 import {
   PLAY_OPERATION_LABELS,
@@ -91,6 +92,7 @@ export function Make24HowToPlayDialog({
     <HowToPlayOverlay
       open={open}
       game={game}
+      groundDesign={make24GroundDesign}
       description="4つの数を/全部/使って/24になる/式を/作る/パズルです。"
       goal={<GoalPlayback />}
       onClose={onClose}

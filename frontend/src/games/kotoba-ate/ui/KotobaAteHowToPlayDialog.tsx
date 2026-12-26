@@ -49,6 +49,7 @@ import { MarkSymbol } from "@/games/kotoba-ate/ui/KotobaAteHowToPlayDialog/MarkS
 import { TouchableExample } from "@/games/kotoba-ate/ui/KotobaAteHowToPlayDialog/TouchableExample";
 import { KOTOBA_ATE_KEY_LABELS } from "@/games/kotoba-ate/ui/keyboard/key-labels";
 import { useWideScreen } from "@/games/kotoba-ate/ui/keyboard/use-wide-screen";
+import { kotobaAteGroundDesign } from "@/games/kotoba-ate/ui/kotoba-ate-ground-design";
 import { kotobaAteMarkNames } from "@/games/kotoba-ate/ui/mark-names";
 import {
   PLAY_OPERATION_LABELS,
@@ -163,6 +164,7 @@ export function KotobaAteHowToPlayDialog({
     <HowToPlayOverlay
       open={open}
       game={game}
+      groundDesign={kotobaAteGroundDesign}
       description={`隠れている/言葉を/${KOTOBA_ATE_GUESS_LIMIT}回以内に/当てる/パズルです。`}
       goal={<GoalPlayback />}
       onClose={onClose}

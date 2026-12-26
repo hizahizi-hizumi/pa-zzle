@@ -1,5 +1,4 @@
 import { Undo2 } from "lucide-react";
-
 import { HowToPlayExample } from "@/components/HowToPlayExample";
 import {
   type HowToPlayMenuOperation,
@@ -41,6 +40,7 @@ import {
 import { GoalPlayback } from "@/games/fukumenzan/ui/FukumenzanHowToPlayDialog/GoalPlayback";
 import { ignoreFigureEvent } from "@/games/fukumenzan/ui/FukumenzanHowToPlayDialog/static-input";
 import { TouchableExample } from "@/games/fukumenzan/ui/FukumenzanHowToPlayDialog/TouchableExample";
+import { fukumenzanGroundDesign } from "@/games/fukumenzan/ui/fukumenzan-ground-design";
 import { FUKUMENZAN_INPUT_LABELS } from "@/games/fukumenzan/ui/input-labels";
 import {
   PLAY_OPERATION_LABELS,
@@ -156,6 +156,7 @@ export function FukumenzanHowToPlayDialog({
     <HowToPlayOverlay
       open={open}
       game={game}
+      groundDesign={fukumenzanGroundDesign}
       description="文字に/0〜9の数字を/入れて/足し算を/正しい式に/する/パズルです。"
       goal={<GoalPlayback />}
       onClose={onClose}

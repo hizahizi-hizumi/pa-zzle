@@ -46,6 +46,7 @@ import {
   TouchableExample,
 } from "@/games/fleet-puzzle/ui/FleetPuzzleHowToPlayDialog/TouchableExample";
 import { TouchableSelectMarkExample } from "@/games/fleet-puzzle/ui/FleetPuzzleHowToPlayDialog/TouchableSelectMarkExample";
+import { fleetPuzzleGroundDesign } from "@/games/fleet-puzzle/ui/fleet-puzzle-ground-design";
 import { FLEET_PUZZLE_RETRACTED_SHIP_LABEL } from "@/games/fleet-puzzle/ui/score-vocabulary";
 import {
   PLAY_OPERATION_LABELS,
@@ -173,6 +174,7 @@ export function FleetPuzzleHowToPlayDialog({
     <HowToPlayOverlay
       open={open}
       game={game}
+      groundDesign={fleetPuzzleGroundDesign}
       description="海に/隠れた船を/数字から/推理して/全部/見つける/パズルです。"
       goal={<GoalPlayback />}
       onClose={onClose}

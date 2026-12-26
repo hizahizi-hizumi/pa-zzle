@@ -14,12 +14,12 @@ export function UndoButton({ disabled, onUndo }: UndoButtonProps) {
   return (
     <button
       type="button"
-      className="inline-flex size-12 items-center justify-center rounded-full border-(length:--border-width-normal) border-(--play-line-color,var(--border)) bg-background transition-colors hover:bg-accent hover:text-accent-foreground outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50"
+      className="inline-flex size-12 items-center justify-center rounded-full border-(length:--border-width-play-line) border-(--play-line-color,var(--border)) bg-(--play-touch,var(--background)) text-(--play-given,var(--foreground)) transition-colors hover:bg-(--play-related,var(--accent)) outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50"
       aria-label={PLAY_OPERATION_LABELS.undo}
       {...getTapHandlers(onUndo)}
       disabled={disabled}
     >
-      <Undo2 className="size-5" />
+      <Undo2 className="size-6" strokeWidth={1.5} />
     </button>
   );
 }

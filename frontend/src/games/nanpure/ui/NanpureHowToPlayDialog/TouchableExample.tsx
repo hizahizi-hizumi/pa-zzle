@@ -1,4 +1,5 @@
 import { HowToPlayExample } from "@/components/HowToPlayExample";
+import { getPlaySceneAttributes } from "@/components/play-scene";
 import {
   getNanpureExampleMarks,
   judgeNanpureExampleUnit,
@@ -11,6 +12,7 @@ import { GivenVerdictCaption } from "@/games/nanpure/ui/NanpureHowToPlayDialog/T
 import { InputControls } from "@/games/nanpure/ui/NanpureHowToPlayDialog/TouchableExample/InputControls";
 import { UnitVerdictCaption } from "@/games/nanpure/ui/NanpureHowToPlayDialog/TouchableExample/UnitVerdictCaption";
 import { useTouchableExample } from "@/games/nanpure/ui/NanpureHowToPlayDialog/use-touchable-example";
+import { nanpureGroundDesign } from "@/games/nanpure/ui/nanpure-ground-design";
 import { cn } from "@/lib/utils";
 
 type TouchableExampleCaption = "unit" | "given";
@@ -22,7 +24,7 @@ type TouchableExampleProps = {
 
 /** ゴールの盤面と見比べても同じ物に見える大きさにする。 */
 const figureCellSizeClassName =
-  "[--nanpure-figure-cell:min(40px,calc((100cqw-4px)/9))] lg:[--nanpure-figure-cell:52px] [--how-to-play-unit:var(--nanpure-figure-cell)]";
+  "[--nanpure-figure-cell:min(40px,calc(100cqw/9))] lg:[--nanpure-figure-cell:52px] [--how-to-play-unit:var(--nanpure-figure-cell)]";
 
 export function TouchableExample({ example, caption }: TouchableExampleProps) {
   const {
@@ -34,6 +36,12 @@ export function TouchableExample({ example, caption }: TouchableExampleProps) {
     erase,
     toggleNotesMode,
   } = useTouchableExample(example.boards, example.hints);
+  const notedDigits =
+    state.notesMode && state.selection !== null
+      ? (state.sessions[state.selection.board]?.notes[
+          state.selection.cellIndex
+        ] ?? [])
+      : [];
 
   return (
     <>
@@ -52,7 +60,10 @@ export function TouchableExample({ example, caption }: TouchableExampleProps) {
             // biome-ignore lint/suspicious/noArrayIndexKey: 面の中の盤面は、並び順そのものが識別になる
             key={boardIndex}
             figure={
-              <span className={cn("flex", figureCellSizeClassName)}>
+              <span
+                {...getPlaySceneAttributes(nanpureGroundDesign)}
+                className={cn("flex", figureCellSizeClassName)}
+              >
                 <HowToPlayBoard
                   region={definition.region}
                   board={session.puzzleState}
@@ -101,6 +112,7 @@ export function TouchableExample({ example, caption }: TouchableExampleProps) {
       })}
       {/* 元に戻すボタンの置き場所を決める際に入力段も計測できるよう、面の直下に置く。 */}
       <div
+        {...getPlaySceneAttributes(nanpureGroundDesign)}
         className={cn(
           "flex w-full basis-full justify-center",
           figureCellSizeClassName,
@@ -112,6 +124,7 @@ export function TouchableExample({ example, caption }: TouchableExampleProps) {
           controls={example.controls}
           availability={availability}
           notesMode={state.notesMode}
+          notedDigits={notedDigits}
           hint={hint}
           onInputDigit={inputDigit}
           onErase={erase}
