@@ -1,5 +1,4 @@
 import { type CSSProperties, type ReactNode, useEffect, useRef } from "react";
-import { playPartStyles } from "@/components/play-part-styles";
 import { useTouchTap } from "@/components/touch-tap";
 import { SHUTTLE_PARKING_DISPLAY_NAME } from "@/games/shuttle-parking/display-name";
 import type { ShuttleParkingOperation } from "@/games/shuttle-parking/play/use-shuttle-parking-play";
@@ -80,37 +79,31 @@ const blockedShakeKeyframes = {
 
 const BLOCKER_FLASH_MS = 1300;
 
-/** どの色の車でも、混んだ盤面でも見えるよう、白い縁の外に黒い太い縁を重ね、隣の車より手前に出す。 */
+/** どの色の車でも、混んだ盤面でも見えるよう、車の縁の内側に黒い太い線を付け、隣の車より手前に出す。 */
 function createBlockerKeyframes(element: HTMLElement): {
   flash: Keyframe[];
   still: Keyframe[];
 } {
   // 小さいマスで隣の車の席を隠さないよう、縁の太さを車の幅に合わせる。
   const width = Math.min(element.offsetWidth, element.offsetHeight);
-  const line = Math.min(3, Math.max(2, width * 0.08));
-  const halo = line * 2;
+  const line = width * 0.066;
   const on = {
-    outlineColor: "rgb(255 255 255 / 1)",
-    outlineWidth: `${line}px`,
-    boxShadow: `0 0 0 ${halo}px rgb(17 17 17)`,
+    boxShadow: `inset 0 0 0 ${line}px rgb(17 17 17)`,
     filter: "brightness(1.25)",
     transform: "scale(1.06)",
     zIndex: 2,
   };
   const dim = {
     ...on,
-    outlineColor: "rgb(255 255 255 / 0.3)",
-    boxShadow: `0 0 0 ${halo}px rgb(17 17 17 / 0.3)`,
+    boxShadow: `inset 0 0 0 ${line}px rgb(17 17 17 / 0.3)`,
     filter: "none",
     transform: "scale(1)",
   };
   const off = {
     ...dim,
-    outlineColor: "rgb(255 255 255 / 0)",
     boxShadow: "none",
   };
   const still = {
-    outline: `${line}px solid rgb(255 255 255)`,
     boxShadow: on.boxShadow,
     zIndex: 2,
   };
@@ -223,7 +216,7 @@ export function ShuttleParkingLot({
     >
       <div
         aria-hidden="true"
-        className={`absolute inset-0 rounded-lg ${playPartStyles.board}`}
+        className="absolute -inset-[5px] border-3 border-[#fffdf9]"
       />
       <ShuttleParkingClearCrowd
         size={lot.size}

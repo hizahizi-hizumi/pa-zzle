@@ -4,7 +4,7 @@ type SproutProps = {
 };
 
 function getFillClassName(violating: boolean, onMoss: boolean): string {
-  if (violating) return "fill-play-wrong";
+  if (violating) return "fill-play-touch";
   return onMoss
     ? "fill-(--nurikabe-sprout-on-moss)"
     : "fill-(--nurikabe-sprout)";

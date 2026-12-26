@@ -41,7 +41,6 @@ import {
   lineConnectTutorialEmptyCellMessage,
 } from "@/games/line-connect/tutorial/tutorial";
 import type { LineConnectCellCue } from "@/games/line-connect/ui/board/cell-cue";
-import { getLineConnectClothMargin } from "@/games/line-connect/ui/board/figure-geometry";
 import { LineConnectBoard } from "@/games/line-connect/ui/board/LineConnectBoard";
 import { LineConnectGround } from "@/games/line-connect/ui/LineConnectGround";
 import { LineConnectHowToPlayDialog } from "@/games/line-connect/ui/LineConnectHowToPlayDialog";
@@ -110,16 +109,13 @@ type LineConnectTutorialRefusal = {
   onEmptyCell: boolean;
 };
 
-// 布は盤面の外へはみ出すので、上部の進み具合と下の一言に重ならないよう、その分を上下に空ける。
 const boardAreaStyle = getBoardAreaStyle(lineConnectTutorialBoard);
 
 function getBoardAreaStyle({ width, height }: LineConnectBoardState) {
-  const clothMargin = getLineConnectClothMargin({ width });
-  const cellSide = `min(100cqw / ${width}, 100cqh / ${height + clothMargin * 2}, 5.25rem)`;
+  const cellSide = `min(100cqw / ${width}, 100cqh / ${height}, 5.25rem)`;
   return {
     width: `calc(${cellSide} * ${width})`,
     height: `calc(${cellSide} * ${height})`,
-    marginBlock: `calc(${cellSide} * ${clothMargin})`,
   } satisfies CSSProperties;
 }
 

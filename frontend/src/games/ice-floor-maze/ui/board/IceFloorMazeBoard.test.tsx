@@ -432,14 +432,14 @@ describe("IceFloorMazeBoard", () => {
       );
     });
 
-    test("盤面の外を描かず、外壁を盤面として描くマスの形に沿わせること", () => {
-      const wall = screen
+    test("氷を、描くマスと、囲まれた盤面の外の形に沿わせること", () => {
+      const ice = screen
         .getByRole("img", { name: "盤面" })
-        .querySelector("[data-wall]");
+        .querySelector("[data-ice]");
 
-      const wallCells = wall?.getAttribute("d")?.match(/M\d+ \d+/g);
+      const iceCells = ice?.getAttribute("d")?.match(/M\d+ \d+/g);
 
-      expect(wallCells).toEqual([
+      expect(iceCells).toEqual([
         "M1 0",
         "M2 0",
         "M0 1",
@@ -447,6 +447,7 @@ describe("IceFloorMazeBoard", () => {
         "M0 2",
         "M1 2",
         "M2 2",
+        "M1 1",
       ]);
     });
   });

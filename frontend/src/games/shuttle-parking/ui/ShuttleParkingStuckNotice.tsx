@@ -6,7 +6,7 @@ export function ShuttleParkingStuckNotice() {
   return (
     <p
       role="status"
-      className="mx-auto w-fit max-w-full whitespace-nowrap rounded-lg bg-play-given px-3 py-1.5 text-play-board text-play-context"
+      className="mx-auto w-fit max-w-full whitespace-nowrap bg-play-given px-3 py-1.5 text-play-touch text-play-context"
     >
       {STUCK_NOTICE_LABEL}
     </p>

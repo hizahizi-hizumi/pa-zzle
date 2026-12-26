@@ -10,11 +10,7 @@ import {
   type TakuzuCycleDirection,
 } from "@/games/takuzu/puzzle/transitions";
 import type { TakuzuLineViolationView } from "@/games/takuzu/session/session";
-import {
-  takuzuCellSurfaceClassName,
-  takuzuCurrentFigureClassName,
-  takuzuScreenClassName,
-} from "@/games/takuzu/ui/board/board-surface-style";
+import { takuzuCurrentFigureClassName } from "@/games/takuzu/ui/board/board-surface-style";
 import {
   getTakuzuCellAccessibleName,
   listTakuzuLineViolationNames,
@@ -38,9 +34,7 @@ import {
   lineViolationBarClassName,
   lineViolationBarPlacementClassNames,
   overfilledDigitMarkClassName,
-  runViolationCellClassName,
   runViolationDigitClassName,
-  violatedCellPressClassName,
 } from "@/games/takuzu/ui/board/violation-mark-style";
 import {
   violationDigitImmediateTimingClassName,
@@ -251,7 +245,6 @@ export function HowToPlayFigure({
       className={cn(
         // フォーカスの重なり順を図の中に閉じ、送られて上に留まるタブの列より前に出さない。
         "relative isolate inline-grid shrink-0",
-        takuzuScreenClassName,
         outlined && takuzuCurrentFigureClassName,
       )}
       style={{
@@ -283,26 +276,13 @@ export function HowToPlayFigure({
               className="group pointer-events-none absolute inset-0"
             >
               <span
-                className={cn(
-                  "absolute inset-0",
-                  markTimingClassName,
-                  runViolationCellClassName,
-                )}
-              >
-                <span className={violatedCellPressClassName} />
-              </span>
-              <span
                 data-takuzu-tile={given ? "given" : "placed"}
                 data-clear-wave-step={row}
                 className={cn(
                   "absolute inset-0 will-change-transform",
-                  given
-                    ? playPartStyles.given
-                    : [
-                        playPartStyles.own,
-                        runViolationDigitClassName,
-                        digitTimingClassName,
-                      ],
+                  given ? playPartStyles.given : playPartStyles.own,
+                  runViolationDigitClassName,
+                  digitTimingClassName,
                 )}
               >
                 <TakuzuCellFace
@@ -323,7 +303,10 @@ export function HowToPlayFigure({
             {rowEdge !== null ? (
               <span
                 data-violated={marks.violatedRows.includes(row) || undefined}
-                className="group pointer-events-none absolute inset-0"
+                className={cn(
+                  "group pointer-events-none absolute inset-y-0 w-(--takuzu-screen-padding-inline)",
+                  rowEdge === "start" ? "right-full" : "left-full",
+                )}
               >
                 <span
                   className={cn(
@@ -340,7 +323,10 @@ export function HowToPlayFigure({
                 data-violated={
                   marks.violatedColumns.includes(column) || undefined
                 }
-                className="group pointer-events-none absolute inset-0"
+                className={cn(
+                  "group pointer-events-none absolute inset-x-0 h-(--takuzu-screen-padding-block)",
+                  columnEdge === "start" ? "bottom-full" : "top-full",
+                )}
               >
                 <span
                   className={cn(
@@ -399,7 +385,6 @@ export function HowToPlayFigure({
         );
         const cellClassName = cn(
           "relative flex items-center justify-center",
-          takuzuCellSurfaceClassName,
           currentCells.includes(figureIndex) && takuzuCurrentCellClassName,
         );
         if (!interactive) {
@@ -451,7 +436,7 @@ export function HowToPlayFigure({
       {...sceneAttributes}
       className={cn(
         "inline-flex shrink-0 items-center",
-        size === "goal" && "rounded-lg bg-play-ground",
+        size === "goal" && "bg-play-ground",
         cellSizeClassNames[size],
       )}
       style={{

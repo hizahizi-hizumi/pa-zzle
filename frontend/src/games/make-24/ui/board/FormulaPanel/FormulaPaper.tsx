@@ -7,7 +7,6 @@ import {
   formulaPaperRows,
   getFormulaPaperHeight,
 } from "@/games/make-24/ui/board/formula-layout";
-import { cn } from "@/lib/utils";
 
 type FormulaPaperProps = {
   layout: FormulaPaperLayout;
@@ -29,10 +28,7 @@ export function FormulaPaper({ layout }: FormulaPaperProps) {
   return (
     <svg
       aria-hidden="true"
-      className={cn(
-        "absolute inset-0 size-full rounded-lg",
-        playPartStyles.board,
-      )}
+      className="absolute inset-0 size-full"
       viewBox={`0 0 ${FORMULA_PAPER_WIDTH} ${height}`}
     >
       <path

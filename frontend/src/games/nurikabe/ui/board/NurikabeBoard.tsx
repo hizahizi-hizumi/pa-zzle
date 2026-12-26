@@ -305,7 +305,7 @@ export function NurikabeBoard({
           aria-hidden="true"
           {...{ [TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE]: "" }}
           className="pointer-events-none absolute inset-0"
-          style={getTutorialSpotlightAreaColorStyle("var(--play-board)")}
+          style={getTutorialSpotlightAreaColorStyle("var(--play-ground-color)")}
         />
       )}
     </div>

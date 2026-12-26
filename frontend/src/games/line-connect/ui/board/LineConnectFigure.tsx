@@ -29,7 +29,6 @@ import {
 import { listLineConnectBrokenStretches } from "@/games/line-connect/ui/board/LineConnectFigure/broken-stretches";
 import { LineConnectBastingThread } from "@/games/line-connect/ui/board/LineConnectFigure/LineConnectBastingThread";
 import { LineConnectButton } from "@/games/line-connect/ui/board/LineConnectFigure/LineConnectButton";
-import { LineConnectCloth } from "@/games/line-connect/ui/board/LineConnectFigure/LineConnectCloth";
 import { LineConnectFilledCell } from "@/games/line-connect/ui/board/LineConnectFigure/LineConnectFilledCell";
 import { LineConnectFinishedLine } from "@/games/line-connect/ui/board/LineConnectFigure/LineConnectFinishedLine";
 import { LineConnectGrid } from "@/games/line-connect/ui/board/LineConnectFigure/LineConnectGrid";
@@ -71,7 +70,7 @@ const LEFTOVER_CORNERS = [
   .join("");
 const LEFTOVER_MARK_WIDTH = 0.055;
 
-/** 通れない丸に広がる輪。盤面の端の丸でも、布の縁の中に収まる大きさにする。 */
+/** 通れない丸に広がる輪。盤面の端の丸では、盤の外へ少しはみ出す。 */
 const REFUSAL_RING_RADIUS = 0.57;
 const REFUSAL_RING_WIDTH = 0.07;
 
@@ -139,8 +138,6 @@ export function LineConnectFigure({
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 size-full overflow-visible"
     >
-      <LineConnectCloth width={width} height={height} />
-      <LineConnectHem width={width} height={height} finished={solved} />
       {routes.map((route, line) =>
         route === null ? null : (
           <g
@@ -190,6 +187,8 @@ export function LineConnectFigure({
           )
         : null}
       <LineConnectGrid width={width} height={height} />
+      {/* 端のマスの塗りに縫い目の内側の半分が隠れないよう、塗りの後に描く。 */}
+      <LineConnectHem width={width} height={height} finished={solved} />
       {leftoverCells.map(function renderLeftover(cell) {
         const { x, y } = getLineConnectCellCenter(board, cell);
         return (

@@ -150,7 +150,7 @@ export function PearlLoopPlay({
             />
           </div>
         </main>
-        <footer className="flex shrink-0 justify-center px-4 pt-[13.5px] pb-6.75">
+        <footer className="flex shrink-0 justify-center px-4 pt-[13.5px] pb-play-controls">
           <UndoButton disabled={!canUndo} onUndo={onUndo} />
         </footer>
         {progress === "clearing" && (

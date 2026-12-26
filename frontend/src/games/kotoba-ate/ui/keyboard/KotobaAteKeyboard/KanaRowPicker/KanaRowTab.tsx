@@ -34,9 +34,8 @@ export function KanaRowTab({
       aria-pressed={selected}
       className={cn(
         // 見える面より上へ少し広く押せるようにする。
-        "relative before:absolute before:inset-x-0 before:-top-1 before:bottom-0 min-w-0 touch-manipulation select-none font-ui text-play-given text-[1.0625rem] leading-none",
+        "relative before:absolute before:inset-x-0 before:-top-1 before:bottom-0 min-w-0 touch-manipulation select-none font-medium font-ui text-play-given text-[1.0625rem] leading-none",
         keyFocusClassName,
-        selected ? "font-bold" : "font-medium",
       )}
       {...pressHandlers}
     >

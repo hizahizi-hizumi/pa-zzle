@@ -8,25 +8,19 @@ import { cn } from "@/lib/utils";
 
 export const nanpureCellToneClassNames = {
   sameUnitAsSelected: playPartStyles.relatedFace,
-  sameDigitAsSelected:
-    "bg-[color-mix(in_oklab,var(--play-board)_82%,var(--play-own-color))]",
+  sameDigitAsSelected: "bg-play-own/18",
   selected: playPartStyles.selectedFace,
-  clue: cn(playPartStyles.given, "font-semibold"),
+  clue: playPartStyles.given,
   entered: playPartStyles.own,
-  // どこにも重ならない誤りは、決まりに反してはいないので、重なりより薄くする。
-  mistake: `${playPartStyles.wrong} bg-[color-mix(in_oklab,var(--play-wrong-face)_60%,var(--play-board))]`,
-  conflict: `${playPartStyles.wrong} ${playPartStyles.wrongFace}`,
-  selectedWrong:
-    "inset-ring-3 inset-ring-[color-mix(in_oklab,var(--play-board)_50%,var(--play-own-color))]",
+  wrong: `${playPartStyles.wrongFace} ${playPartStyles.onFilledFace}`,
+  selectedWrong: "inset-ring-3 inset-ring-play-selected",
 } as const;
 
 export type NanpureCellTone = keyof typeof nanpureCellToneClassNames;
 
-export const nanpureBoardFaceClassName = `rounded-lg ${playPartStyles.board}`;
-
-/** 盤面の一部だけを描く遊び方の図では、ブロックの線になる端も見せる。 */
-export const nanpureFigureOutlineClassName =
-  "outline-(length:--border-width-play-rule-strong) outline-solid outline-play-rule-strong";
+/** 盤面の端もブロックの端なので、ブロックの線で囲む。 */
+export const nanpureBoardOutlineClassName =
+  "outline-(length:--border-width-play-rule-strong) outline-solid outline-play-rule-strong outline-offset-[calc(var(--border-width-play-rule-strong)/-2)]";
 
 // 盤面の線はマスの後に重ねて引くので、輪郭が線に隠れないよう、フォーカスしたマスを線より前に出す。
 export const nanpureCellFocusClassName =
@@ -68,7 +62,7 @@ type NanpureCellToneInput = NanpureCellSelectionRelation & {
   conflict: boolean;
 };
 
-/** cn は後のクラスを優先するため、重なりと誤答を選択色より後に、最初からある数字の太さを最後に置く。 */
+/** cn は後のクラスを優先するため、重なりと誤答を選択色より後に置く。 */
 export function getNanpureCellToneClassName({
   selected,
   sameUnitAsSelected,
@@ -84,11 +78,9 @@ export function getNanpureCellToneClassName({
     selected && nanpureCellToneClassNames.selected,
     clue && nanpureCellToneClassNames.clue,
     !clue && value !== null && nanpureCellToneClassNames.entered,
-    mistake && nanpureCellToneClassNames.mistake,
-    conflict && nanpureCellToneClassNames.conflict,
+    (mistake || conflict) && nanpureCellToneClassNames.wrong,
     selected &&
       (mistake || conflict) &&
       nanpureCellToneClassNames.selectedWrong,
-    clue && "font-semibold",
   );
 }

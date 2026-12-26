@@ -107,12 +107,12 @@ export function Make24Play({
       )}
     >
       {/* 結果へ移るとき、画面を切り抜くピースの上の辺と左右の辺のくぼみの間に、式が入る高さに置く。 */}
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pt-1.5 pb-3.5 [container-type:size]">
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pt-1.5 pb-3.5 max-sm:-mt-5 max-sm:pb-play-controls [container-type:size]">
         <div
           className="mx-auto flex min-h-full flex-col justify-center"
           style={boardStyle}
         >
-          <main>
+          <main className="max-sm:my-auto">
             <FormulaPanel
               numbers={numbers}
               formula={formula}
@@ -124,7 +124,7 @@ export function Make24Play({
               onInput={onInput}
             />
           </main>
-          <footer className="mt-(--formula-paper-gap)">
+          <footer className="sm:mt-(--formula-paper-gap)">
             <FormulaKeypad
               numbers={numbers}
               formula={formula}

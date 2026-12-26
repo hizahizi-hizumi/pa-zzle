@@ -31,11 +31,7 @@ export function TentShape({ tone }: TentShapeProps) {
         strokeLinejoin="round"
       />
       <g data-tent-part="cloth" style={originStyle}>
-        <path
-          d="M0-14Q6 2.5 16.5 16.5H-16.5Q-6 2.5 0-14z"
-          className={`stroke-play-line stroke-(length:--border-width-play-line) [vector-effect:non-scaling-stroke] ${cloth}`}
-          strokeLinejoin="round"
-        />
+        <path d="M0-14Q6 2.5 16.5 16.5H-16.5Q-6 2.5 0-14z" className={cloth} />
         <path d="M0-4Q2 8 7 16H-7Q-2 8 0-4z" className={door} />
       </g>
     </>

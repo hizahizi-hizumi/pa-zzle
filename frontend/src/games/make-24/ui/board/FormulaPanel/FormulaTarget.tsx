@@ -25,6 +25,7 @@ export function FormulaTarget({
       className={cn(
         "flex h-0 items-center justify-end gap-[0.24em]",
         playPartStyles.given,
+        "font-medium",
       )}
     >
       {value}

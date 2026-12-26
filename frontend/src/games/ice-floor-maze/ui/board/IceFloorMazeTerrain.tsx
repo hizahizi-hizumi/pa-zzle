@@ -96,7 +96,7 @@ export function IceFloorMazeTerrain({
       {floorFaces.map(renderCellFace)}
       {beneathCellFaces}
       {facesUnderRockShadow.map(renderCellFace)}
-      {/* 盤の端の岩場・もろい岩・雪山・氷の塊の影と陰を、外壁へはみ出させない。 */}
+      {/* 盤の端の岩場・もろい岩・雪山・氷の塊の影と陰を、氷の外へはみ出させない。 */}
       <g clipPath={`url(#${iceAreaClipId})`}>
         <IceFloorMazeRockMass
           board={board}

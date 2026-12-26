@@ -51,12 +51,12 @@ import {
   TENTS_CELL_INDEX_ATTRIBUTE,
   TentsCell,
 } from "@/games/tents/ui/board/TentsBoard/TentsCell";
+import { TentsLandLayer } from "@/games/tents/ui/board/TentsBoard/TentsLandLayer";
 import {
   type TentsLineAttention,
   TentsLineNumber,
 } from "@/games/tents/ui/board/TentsBoard/TentsLineNumber";
 import { TentsNightLights } from "@/games/tents/ui/board/TentsBoard/TentsNightLights";
-import { TentsSoil } from "@/games/tents/ui/board/TentsBoard/TentsSoil";
 import {
   campColorStyle,
   FINAL_NIGHT_OPACITY,
@@ -340,7 +340,7 @@ export function TentsBoard({
         onContextMenu={handleContextMenu}
         onKeyDown={handleKeyDown}
       >
-        <TentsSoil
+        <TentsLandLayer
           size={size}
           lands={lands}
           spotlightArea={spotlight !== null}
@@ -380,7 +380,7 @@ export function TentsBoard({
             <span
               aria-hidden="true"
               data-clear-part="board-dusk"
-              className="pointer-events-none z-1 rounded-lg bg-(--camp-night)"
+              className="pointer-events-none z-1 bg-(--camp-night)"
               style={{
                 gridRow: "2 / -1",
                 gridColumn: "2 / -2",

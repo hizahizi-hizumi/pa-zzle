@@ -5,6 +5,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { PlaySelectedRect } from "@/components/PlaySelectedRect";
 import { playPartStyles } from "@/components/play-part-styles";
 import { TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE } from "@/components/TutorialSpotlight";
 import { useTouchTap } from "@/components/touch-tap";
@@ -20,13 +21,12 @@ import {
 } from "@/games/reflection/puzzle/laser";
 import type { ReflectionSelection } from "@/games/reflection/session/session";
 import {
+  FIGURE_WIDTH_PX,
   getReflectionBoardGridArea,
-  getReflectionBoardOrigin,
   getReflectionCellFramePath,
   getReflectionCellRect,
   getReflectionFigureExtent,
   getReflectionFigureTracks,
-  getReflectionFrameWidth,
   listReflectionFrameBars,
   listReflectionGridLines,
 } from "@/games/reflection/ui/board/board-geometry";
@@ -154,8 +154,6 @@ export function ReflectionBoard({
   const extent = getReflectionFigureExtent(size);
   const tracks = getReflectionFigureTracks(size);
   const gridLines = listReflectionGridLines(size);
-  const boardOrigin = getReflectionBoardOrigin();
-  const frameWidth = getReflectionFrameWidth(size);
   const frameBars = listReflectionFrameBars(size);
   const selectedCellIndex =
     selection?.type === "cell" ? selection.cellIndex : null;
@@ -181,10 +179,10 @@ export function ReflectionBoard({
           className="fill-play-own"
         />
       ) : (
-        <rect
+        <PlaySelectedRect
           {...getReflectionCellRect(size, selectedCellIndex)}
+          unitsPerPixel={extent / FIGURE_WIDTH_PX}
           data-selection-mark=""
-          className={playPartStyles.selectedFace}
         />
       )}
       <g>
@@ -261,13 +259,6 @@ export function ReflectionBoard({
         viewBox={`0 0 ${extent} ${extent}`}
         className="pointer-events-none absolute inset-0 z-1 size-full"
       >
-        <rect
-          x={boardOrigin.x - frameWidth}
-          y={boardOrigin.y - frameWidth}
-          width={size + frameWidth * 2}
-          height={size + frameWidth * 2}
-          className={playPartStyles.board}
-        />
         <g className={reflectionFrameClassName}>
           {frameBars.map(function renderFrameBar(bar) {
             return <rect key={`${bar.x},${bar.y},${bar.width}`} {...bar} />;

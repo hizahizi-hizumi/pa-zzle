@@ -27,8 +27,8 @@ import {
 import { FencePostFigure } from "@/games/loop-puzzle/ui/board/LoopPuzzleBoard/LoopPuzzleFigure/FencePostFigure";
 import { FenceSectionFigure } from "@/games/loop-puzzle/ui/board/LoopPuzzleBoard/LoopPuzzleFigure/FenceSectionFigure";
 import { Flock } from "@/games/loop-puzzle/ui/board/LoopPuzzleBoard/LoopPuzzleFigure/Flock";
+import { GrassTufts } from "@/games/loop-puzzle/ui/board/LoopPuzzleBoard/LoopPuzzleFigure/GrassTufts";
 import { LushGrass } from "@/games/loop-puzzle/ui/board/LoopPuzzleBoard/LoopPuzzleFigure/LushGrass";
-import { PastureField } from "@/games/loop-puzzle/ui/board/LoopPuzzleBoard/LoopPuzzleFigure/PastureField";
 import { stateMarkTimingClassName } from "@/games/loop-puzzle/ui/board/state-mark-timing";
 import { cn } from "@/lib/utils";
 
@@ -69,7 +69,7 @@ const clueClassNames = {
   over: settledClueClassName,
 } as const satisfies Record<LoopPuzzleClueState, string>;
 
-/** 白い盤ではなく草の上に付けるので、共通の印より太くし、盤と一緒に大きくする。太さは杭の間隔を 1 とした長さ。 */
+/** 草の模様の上に付けるので、共通の印より太くし、盤と一緒に大きくする。太さは杭の間隔を 1 とした長さ。 */
 const crossClassName = cn(
   playPartStyles.mark,
   "stroke-[0.045px] [vector-effect:none]",
@@ -151,10 +151,10 @@ export function LoopPuzzleFigure({
       ref={ref}
       aria-hidden="true"
       viewBox={`${frame.x} ${frame.y} ${frame.width} ${frame.height}`}
-      // 盤の幅が端数になると、角丸の端が枠の外へ出る。
+      // 盤の幅が端数になると、端の杭と柵が枠の外へ出る。
       className="block size-full overflow-visible"
     >
-      <PastureField board={board} />
+      <GrassTufts board={board} />
       {fenceLoop !== null && (
         <LushGrass board={board} loop={fenceLoop} clipId={enclosureClipId} />
       )}
@@ -199,7 +199,7 @@ export function LoopPuzzleFigure({
                 y={y + OVER_CLUE_FONT_SIZE * CLUE_BASELINE_RATIO}
                 textAnchor="middle"
                 fontSize={OVER_CLUE_FONT_SIZE}
-                className="fill-play-touch font-sans font-semibold"
+                className="fill-play-touch font-sans font-bold"
               >
                 {clue}
               </text>

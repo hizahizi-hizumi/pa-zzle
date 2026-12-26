@@ -892,7 +892,7 @@ export function HakoiriMusumeBoard({
               className="pointer-events-none absolute"
               style={{
                 ...toBoxStyle(rect),
-                ...getTutorialSpotlightAreaColorStyle("var(--play-board)"),
+                ...getTutorialSpotlightAreaColorStyle("var(--play-recess)"),
               }}
             />
           ))}

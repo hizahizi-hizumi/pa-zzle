@@ -31,7 +31,7 @@ export function MinesweeperBoardGrid({
     <div
       ref={ref}
       className={cn(
-        "grid w-full rounded-lg [container-type:inline-size]",
+        "grid w-full [container-type:inline-size]",
         presentation === "board"
           ? "relative"
           : "pointer-events-none absolute inset-0",

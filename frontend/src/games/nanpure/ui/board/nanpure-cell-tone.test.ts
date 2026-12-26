@@ -17,11 +17,11 @@ describe("getNanpureCellToneClassName", () => {
   test.each([
     ["入れた数字", conflictingCell],
     ["最初からある数字", { ...conflictingCell, clue: true, mistake: false }],
-  ])("ほかと重なった%sを、赤い字と赤い面にすること", (_name, cell) => {
+  ])("ほかと重なった%sを、赤い面の白い字にすること", (_name, cell) => {
     const classNames = getNanpureCellToneClassName(cell).split(" ");
 
     expect(classNames).toEqual(
-      expect.arrayContaining(["text-play-wrong", "bg-play-wrong-face"]),
+      expect.arrayContaining(["text-play-touch", "bg-play-wrong"]),
     );
   });
 
@@ -31,7 +31,7 @@ describe("getNanpureCellToneClassName", () => {
       selected: true,
     });
 
-    expect(className).toContain("bg-play-wrong-face");
+    expect(className).toContain("bg-play-wrong");
     expect(className).toContain(nanpureCellToneClassNames.selectedWrong);
   });
 });

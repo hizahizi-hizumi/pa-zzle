@@ -22,7 +22,7 @@ const appearanceClassNames = {
   // 押すと残りが海になる間だけ、明るい札にして押せることを示す。
   fillable: `bg-(--sea-fillable-ground) ${playPartStyles.given}`,
   settled: playPartStyles.done,
-  over: "bg-play-wrong text-(--sea-alert-ink) font-sans font-medium",
+  over: `bg-play-wrong ${playPartStyles.onFilledFace}`,
 } satisfies Record<ClueAppearance, string>;
 
 const appearanceDescriptions = {

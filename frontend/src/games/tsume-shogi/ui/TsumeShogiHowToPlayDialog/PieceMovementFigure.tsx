@@ -2,7 +2,6 @@ import type { TsumeShogiPieceType } from "@/games/tsume-shogi/puzzle/position";
 import { TsumeShogiPieceGlyph } from "@/games/tsume-shogi/ui/board/TsumeShogiPieceGlyph";
 import { tsumeShogiFigureSceneAttributes } from "@/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/figure-scene";
 import { tsumeShogiToneClassNames } from "@/games/tsume-shogi/ui/tsume-shogi-tone";
-import { cn } from "@/lib/utils";
 
 /** dxは画面の右、dyは下を正とする。 */
 type PieceMovement = { dx: number; dy: number; ranging: boolean };
@@ -77,16 +76,12 @@ export function PieceMovementFigure({ type }: PieceMovementFigureProps) {
       <svg
         viewBox={`0 0 ${extent} ${extent}`}
         aria-hidden="true"
-        className={cn("size-28", tsumeShogiToneClassNames.boardSurface)}
+        className="size-28 bg-play-ground"
       >
         {Array.from({ length: gridSize - 1 }, (_, index) => {
           const offset = (index + 1) * cellSize;
           return (
-            <g
-              key={offset}
-              strokeWidth={0.3}
-              className={tsumeShogiToneClassNames.boardLine}
-            >
+            <g key={offset} className={tsumeShogiToneClassNames.boardLine}>
               <line x1={offset} y1={0} x2={offset} y2={extent} />
               <line x1={0} y1={offset} x2={extent} y2={offset} />
             </g>

@@ -8,6 +8,8 @@ type PlayRecessFilterProps = {
   depth: keyof typeof playRecessDepths;
   /** 画面の1pxが、この図の座標でいくつに当たるか。 */
   unitsPerPixel: number;
+  /** 右下の縁の外に光を出すか。隣とすき間なく並ぶ図形では出さない。 */
+  rim?: boolean;
 };
 
 /** 四角でない図形を、`filter="url(#id)"` でへこませる。 */
@@ -15,6 +17,7 @@ export function PlayRecessFilter({
   id,
   depth,
   unitsPerPixel,
+  rim = true,
 }: PlayRecessFilterProps) {
   const { offset, blur, shade } = playRecessDepths[depth];
   const shadeOffset = offset * unitsPerPixel;
@@ -46,7 +49,7 @@ export function PlayRecessFilter({
         dy={rimOffset}
         result="shifted"
       />
-      <feFlood floodColor="white" floodOpacity={0.6} />
+      <feFlood floodColor="white" floodOpacity={rim ? 0.6 : 0} />
       <feComposite in2="shifted" operator="in" />
       <feComposite in2="SourceAlpha" operator="out" result="rim" />
       <feMerge>

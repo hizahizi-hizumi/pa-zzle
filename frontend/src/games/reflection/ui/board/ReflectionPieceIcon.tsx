@@ -123,7 +123,9 @@ export function ReflectionPieceIcon({
       ) : null}
       <g
         filter={recessed ? `url(#${filterId})` : undefined}
-        className={spent ? "fill-play-spent" : reflectionPieceClassNames[piece]}
+        className={
+          spent ? "fill-play-recess" : reflectionPieceClassNames[piece]
+        }
         strokeWidth={sidePx < SMALL_PIECE_SIDE_PX ? 1.3 : 1.6}
         strokeLinejoin="round"
       >

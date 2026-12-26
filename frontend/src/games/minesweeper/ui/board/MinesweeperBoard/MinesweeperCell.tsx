@@ -60,10 +60,7 @@ function getCellClassName(view: MinesweeperVisibleCell): string {
     view.state === "revealed" &&
       (view.settled
         ? playPartStyles.done
-        : [
-            "font-semibold",
-            minesweeperNumberClassNames[view.adjacentMineCount],
-          ]),
+        : ["font-bold", minesweeperNumberClassNames[view.adjacentMineCount]]),
   );
 }
 

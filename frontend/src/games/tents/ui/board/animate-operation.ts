@@ -42,8 +42,8 @@ const foldMotion: CellMotion = {
   durationMs: 150,
 };
 
-/** マスを抜いて見せている野原のまわりを、広がる間だけ空き地で囲む。 */
-const surroundingSoil = "0 0 0 var(--tents-cell-size) var(--play-board)";
+/** 広がる途中の野原のまわりを、空き地の色で隠す。 */
+const surroundingSoil = "0 0 0 var(--tents-cell-size) var(--play-ground-color)";
 
 /** 野原がマスの中ほどから広がり、草が伸びる。 */
 const growMotions: readonly CellMotion[] = [

@@ -192,7 +192,7 @@ export function TsumeShogiPlay({
         />
       )}
     >
-      <main className="flex min-h-0 flex-1 items-center justify-center py-1 [container-type:size]">
+      <main className="flex min-h-0 flex-1 items-center justify-center py-1 max-sm:pt-2 max-sm:pb-[calc(var(--spacing-play-controls)-0.625rem)] [container-type:size]">
         <TsumeShogiBoardGroup
           board={
             <TsumeShogiClearAnimation

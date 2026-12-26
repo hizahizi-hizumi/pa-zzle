@@ -127,8 +127,8 @@ export function FleetPuzzlePlay({
         />
       )}
     >
-      <main className="flex min-h-0 flex-1 items-center justify-center [container-type:size]">
-        <div className="aspect-square w-[min(100cqw,100cqh,44rem)]">
+      <main className="flex min-h-0 flex-1 flex-col items-center justify-center max-sm:-mt-5 [container-type:size]">
+        <div className="aspect-square w-[min(100cqw,100cqh-3rem,44rem)]">
           <FleetPuzzleClearAnimation
             active={progress === "clearing"}
             stepCount={clearStepCount}
@@ -148,12 +148,12 @@ export function FleetPuzzlePlay({
             />
           </FleetPuzzleClearAnimation>
         </div>
-      </main>
-      <footer className="flex shrink-0 flex-col items-center pt-1.5 pb-3">
         <div className="w-full px-4.75">
           <FleetPuzzleFleetList fleet={view.fleet} />
         </div>
-        <div className="mt-5.5 flex w-full max-w-md items-center gap-2.5 px-3">
+      </main>
+      <footer className="flex shrink-0 justify-center pt-play-groups pb-play-controls">
+        <div className="flex w-full max-w-md items-center gap-play-groups px-3">
           <div className="shrink-0">
             <UndoButton disabled={!canUndo} onUndo={onUndo} />
           </div>

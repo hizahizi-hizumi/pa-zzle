@@ -2,6 +2,9 @@ import type { CSSProperties } from "react";
 
 const packingPuzzleColors = {
   tin: "#2c7475",
+  /** 缶の底。背景と同じ色みのまま暗くし、物が入る所に見せる。 */
+  "tin-floor":
+    "color-mix(in oklab, var(--play-ground-color) 84%, var(--play-line-color))",
   "tin-lip": "#8fc4bf",
   "tin-print": "#ecc987",
   focus: "#1b5fd0",

@@ -6,7 +6,6 @@ import {
   useRef,
 } from "react";
 
-import { playPartStyles } from "@/components/play-part-styles";
 import { useTouchTap } from "@/components/touch-tap";
 import {
   listUnplacedNumberSnakeNumbers,
@@ -142,14 +141,7 @@ export function NumberSnakeNumberPad({
 
   return (
     <div
-      className={cn(
-        "h-14 w-full",
-        // 空になった欄は、画面を動かさないよう場所だけを残す。横に並べる欄では、置いた数字の場所を見せ続ける。
-        unplacedNumbers.length > 0
-          ? playPartStyles.board
-          : beside && "lg:bg-play-board",
-        beside && "lg:h-auto lg:rounded-lg",
-      )}
+      className={cn("h-14 w-full", beside && "lg:h-auto")}
       style={numberSnakeToneStyle}
     >
       <div
@@ -157,7 +149,7 @@ export function NumberSnakeNumberPad({
         role="group"
         aria-label="並んだ数字"
         className={cn(
-          "relative flex touch-manipulation select-none items-center gap-(--number-pad-gap) overflow-x-auto overscroll-x-contain px-6 [-webkit-touch-callout:none] [scrollbar-width:none]",
+          "relative flex touch-manipulation select-none items-center gap-(--number-pad-gap) overflow-x-auto overscroll-x-contain px-4 [-webkit-touch-callout:none] [scrollbar-width:none]",
           // 横へ送るために切り落とす範囲を、数字の下へはみ出す物の分だけ下へ広げる。
           numberOverlays ? "h-[calc(100%+1.25rem)] pb-5" : "h-full",
           beside &&
@@ -205,7 +197,7 @@ export function NumberSnakeNumberPad({
               <NumberSnakePadNumber number={number} selected={selected} />
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 rounded-lg inset-ring-(--snake-focus) group-focus-visible:inset-ring-3"
+                className="pointer-events-none absolute inset-0 inset-ring-(--snake-focus) group-focus-visible:inset-ring-3"
               />
               {numberOverlays?.get(number)}
             </button>

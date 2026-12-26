@@ -3,7 +3,7 @@ import type { CSSProperties } from "react";
 /**
  * 牧場の物の色の表。数字・×・柵の縁取り・間違いなど、どのゲームにもある意味の色は `play-*` を使う。
  *
- * - `field`・`field-tuft`: 盤の草
+ * - `tuft`: 盤の草の束
  * - `post`: 柵の付いていない杭
  * - `fence`・`fence-seam`: 立てた柵と柵の付いた杭の板と、板の継ぎ目
  * - `highlight`: 押すと変わる所
@@ -12,8 +12,7 @@ import type { CSSProperties } from "react";
  * - `wool`・`sheep-skin` / `sheep-shade`: 羊と、羊の縁と影
  */
 export const pastureColors = {
-  field: "#b1d788",
-  "field-tuft": "#8ab75e",
+  tuft: "#74a34b",
   post: "#6d4b24",
   fence: "#fffefb",
   "fence-seam": "#adb996",

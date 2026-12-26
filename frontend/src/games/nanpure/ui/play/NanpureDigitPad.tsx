@@ -53,6 +53,7 @@ export function NanpureDigitPad({
           return (
             <PlayKey
               key={digit}
+              characterSize="large"
               state={completed ? "spent" : noted ? "picked" : undefined}
               className={cn(
                 // 狭い幅でも数字がボタンからはみ出さないよう、数字の大きさをボタンの並びの幅で抑える。

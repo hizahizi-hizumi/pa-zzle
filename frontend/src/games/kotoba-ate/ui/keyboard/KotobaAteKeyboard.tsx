@@ -81,9 +81,9 @@ const actionKeyNames = Object.keys(
 ) as KotobaAteActionKeyName[];
 
 const actionWidths = {
-  changeForm: "calc((100% - 1.5rem) * 93 / 321)",
-  erase: "calc((100% - 1.5rem) * 93 / 321)",
-  submit: "calc((100% - 1.5rem) * 135 / 321)",
+  changeForm: "calc((100% - 2 * var(--spacing-play-groups)) * 93 / 321)",
+  erase: "calc((100% - 2 * var(--spacing-play-groups)) * 93 / 321)",
+  submit: "calc((100% - 2 * var(--spacing-play-groups)) * 135 / 321)",
 } as const satisfies Record<KotobaAteActionKeyName, string>;
 
 function isSameKey(left: KotobaAteKey, right: KotobaAteKey): boolean {
@@ -185,7 +185,9 @@ export function KotobaAteKeyboard({
             overlay={overlay}
           >
             <span className="flex w-full items-center justify-evenly whitespace-nowrap text-(length:--key-text)">
-              <span className="font-bold">{KOTOBA_ATE_KEY_LABELS.submit}</span>
+              <span className="font-medium">
+                {KOTOBA_ATE_KEY_LABELS.submit}
+              </span>
               <span
                 className={cn(
                   // 面の色と同じ速さで替えて、替わる途中で字が面に沈まないようにする。
@@ -216,7 +218,7 @@ export function KotobaAteKeyboard({
             } as CSSProperties)
       }
       className={cn(
-        "grid w-full gap-4 [--action-height:2.75rem] [--key-height:2.5rem] [--key-text:1rem]",
+        "grid w-full gap-play-groups [--action-height:3rem] [--key-height:2.5rem] [--key-text:1rem]",
         figure === undefined &&
           "lg:landscape:[--action-height:3.5rem] lg:landscape:[--key-height:3.25rem] lg:landscape:[--key-text:1.5rem] 2xl:landscape:[--action-height:4.5rem] 2xl:landscape:[--key-height:4.5rem] 2xl:landscape:[--key-text:2rem]",
         cleared && clearedSurroundingsClassName,
@@ -247,7 +249,7 @@ export function KotobaAteKeyboard({
         <EndedKeys onReplay={onReplay} onStartNewProblem={onStartNewProblem} />
       ) : actions.length === 0 ? null : (
         <div
-          className="grid justify-center gap-3"
+          className="grid justify-center gap-play-groups"
           style={{
             gridTemplateColumns: actions
               .map((name) => actionWidths[name])

@@ -3,9 +3,10 @@ import type { CSSProperties } from "react";
 import { tentsGroundDesign } from "@/games/tents/ui/tents-ground-design";
 
 export const campColors = {
-  meadow: tentsGroundDesign.groundColor,
-  "grass-blade": "#4e8434",
-  canopy: "#1f6540",
+  ground: tentsGroundDesign.groundColor,
+  meadow: "#84a55a",
+  "grass-blade": "#2f6421",
+  canopy: "#174f31",
   trunk: "#76502f",
   tent: "#f58a2c",
   "tent-door": "#6a300f",
@@ -15,15 +16,15 @@ export const campColors = {
   "evening-light": "#e8873a",
   nightfall: "#5c4a6a",
   twilight: "#c9d1e8",
-  night: "#25398f",
+  night: "#3c4a96",
   glow: "#ffb548",
-  "lit-tent": "#ffb640",
+  "lit-tent": "#f07f14",
   lamp: "#fff0b0",
   rope: "#d9c79a",
 } as const;
 
 /** 灯りがそろった後の、盤面に重ねる夜の濃さ。 */
-export const FINAL_NIGHT_OPACITY = 0.66;
+export const FINAL_NIGHT_OPACITY = 0.1;
 
 export const campColorStyle = Object.fromEntries(
   Object.entries(campColors).map(([name, color]) => [`--camp-${name}`, color]),

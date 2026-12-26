@@ -3,14 +3,12 @@ import type { BridgesIslandStatus } from "@/games/bridges/puzzle/rules";
 
 /** 線の太さは、盤面の大きさによらず画面の px でそろえる。 */
 const screenPxStroke = "fill-none [vector-effect:non-scaling-stroke]";
-const outline = `stroke-play-line stroke-(length:--border-width-play-line) ${screenPxStroke}`;
 
 export const bridgesToneClassNames = {
   sea: "fill-play-ground",
   seaWave: "fill-none stroke-white/55",
   gridDot: "fill-white/72",
   bridgeShadow: "stroke-[#1f5a63]/30",
-  bridgeRail: outline,
   bridgeDeck: "stroke-play-own",
   bridgeSeam: `stroke-[color-mix(in_oklab,var(--play-own-color)_72%,black)] stroke-1 ${screenPxStroke}`,
   bridgeDeckLit: "stroke-[#e2b277]",
@@ -39,11 +37,11 @@ export const bridgesIslandTones: Readonly<
   },
   exact: {
     land: "fill-[#2f7a43]",
-    clue: `${playPartStyles.done} fill-white`,
+    clue: playPartStyles.onFilledFace,
   },
   over: {
     land: "fill-play-wrong",
     rim: "stroke-[#ffd9d2]",
-    clue: `${playPartStyles.wrong} fill-white`,
+    clue: playPartStyles.onFilledFace,
   },
 };

@@ -3,7 +3,6 @@ import type { CSSProperties } from "react";
 import type { ShikakuRoomKind } from "@/games/shikaku/puzzle/rooms";
 
 export const floorPlanColors = {
-  paper: "#e4eefa",
   furniture: "#fffefb",
   /** 家具の輪郭と、戸の開く跡。 */
   "thin-line": "color-mix(in oklab, var(--play-line-color) 55%, white)",

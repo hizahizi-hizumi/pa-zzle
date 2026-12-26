@@ -59,7 +59,7 @@ const wideScreenKeyClassName =
 
 const smallPadLayout: MagicSquarePadLayout = {
   columnCount: 8,
-  frameClassName: "gap-3.75 pt-3",
+  frameClassName: "gap-play-groups sm:pt-3",
   memoToggleClassName: "w-1/4",
   keyClassName: "h-11.5 text-[1.1875rem]",
   beside: {
@@ -73,7 +73,7 @@ const padLayoutBySize: Readonly<Record<number, MagicSquarePadLayout>> = {
   4: smallPadLayout,
   5: {
     columnCount: 9,
-    frameClassName: "gap-2.25 pt-2",
+    frameClassName: "gap-play-groups sm:pt-2",
     memoToggleClassName: "w-2/9",
     keyClassName: "h-12 text-[1.0625rem] [@media(max-height:600px)]:h-11",
     beside: {
@@ -83,7 +83,7 @@ const padLayoutBySize: Readonly<Record<number, MagicSquarePadLayout>> = {
   },
   6: {
     columnCount: 9,
-    frameClassName: "gap-2.25 pt-2",
+    frameClassName: "gap-play-groups sm:pt-2",
     memoToggleClassName: "w-2/9",
     keyClassName: "h-11 text-[1.0625rem] [@media(max-height:600px)]:h-9",
     beside: {
@@ -124,8 +124,6 @@ export function MagicSquareNumberPad({
     keyClassName,
     beside,
   } = padLayoutBySize[size] ?? smallPadLayout;
-  const blankColumnCount =
-    (columnCount - (valueStates.length % columnCount)) % columnCount;
 
   useLayoutEffect(() => {
     if (!rejection || shownRejectionIdRef.current === rejection.id) {
@@ -153,6 +151,7 @@ export function MagicSquareNumberPad({
           return (
             <PlayKey
               key={value}
+              characterSize="small"
               state={keyStateByValueState[state]}
               disabled={state === "used"}
               className={cn(
@@ -196,17 +195,6 @@ export function MagicSquareNumberPad({
             </PlayKey>
           );
         })}
-        {blankColumnCount > 0 && (
-          // 最後の数の後ろを背景の色で空け、数の無いキーに見えないようにする。
-          <span
-            aria-hidden="true"
-            className={cn(
-              "border-t-(length:--border-width-play-rule) border-l-(length:--border-width-play-rule) border-play-line bg-play-ground",
-              besideBoardOnWideScreen && "lg:landscape:hidden",
-            )}
-            style={{ gridColumn: `span ${blankColumnCount}` }}
-          />
-        )}
       </PlayKeyPad>
       {(undoButton || memoToggle) && (
         // 「メモ」の押せる範囲は見える面より上へ広いので、一番下の数のすぐ下まで届かないように切る。
