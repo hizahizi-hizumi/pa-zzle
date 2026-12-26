@@ -8,10 +8,8 @@ import { Button } from "@/components/ui/button";
 import type { CollectionGame } from "@/features/collection/collection";
 import { ZukanPieceSwatch } from "@/features/zukan/ui/ZukanPieceSwatch";
 import { getDifficultyLabel } from "@/games/difficulty";
-import { gameResultLevelsAscending } from "@/games/result";
+import { gameResultLevelsDescending } from "@/games/result";
 import { WallLabel } from "@/views/PlayRecordsView/WallLabel";
-
-const levels = [...gameResultLevelsAscending].reverse();
 
 type CollectionBreakdownProps = {
   game: CollectionGame;
@@ -58,7 +56,7 @@ export function CollectionBreakdown({
               className="mt-4 grid grid-cols-4 gap-2"
               aria-label={`${info.name}の最高評価別の問題数`}
             >
-              {levels.map((level) => (
+              {gameResultLevelsDescending.map((level) => (
                 <div key={level} className="min-w-0">
                   <div className="flex items-center gap-1.5">
                     <span
@@ -112,7 +110,7 @@ export function CollectionBreakdown({
                       role="img"
                       aria-label={`${getDifficultyLabel(difficulty.level)}: ${difficulty.total}問、perfect ${difficulty.counts.perfect}問`}
                     >
-                      {levels.map((level) => (
+                      {gameResultLevelsDescending.map((level) => (
                         <span
                           key={level}
                           className={`h-full shrink-0 bg-current ${getGameResultStyle(level).fillColorClassName}`}

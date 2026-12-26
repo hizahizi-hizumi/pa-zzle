@@ -8,11 +8,10 @@ import type {
   CollectionActivity,
   CollectionJourney,
 } from "@/features/collection/collection";
-import { gameResultLevelsAscending } from "@/games/result";
+import { gameResultLevelsDescending } from "@/games/result";
 import { formatCollectionMonth } from "@/views/PlayRecordsView/CollectionScreen/format-collection-month";
 import { WallLabel } from "@/views/PlayRecordsView/WallLabel";
 
-const levels = gameResultLevelsAscending;
 const pageSize = 6;
 
 type CollectionTimelineProps = {
@@ -201,7 +200,7 @@ export function CollectionTimeline({
                     className={`relative flex h-12 min-w-0 items-end rounded-[3px] px-1 py-1 outline-offset-2 focus-visible:outline-2 focus-visible:outline-ring ${period === pageStart + index ? "bg-muted ring-1 ring-foreground/40" : "bg-muted hover:bg-accent"} ${pageStart + index > period ? "opacity-40" : ""}`}
                   >
                     <span className="flex h-full w-full flex-col-reverse gap-px overflow-hidden">
-                      {levels.map((level) => {
+                      {gameResultLevelsDescending.map((level) => {
                         const count = change?.addedByLevel[level] ?? 0;
                         return count > 0 ? (
                           <span
