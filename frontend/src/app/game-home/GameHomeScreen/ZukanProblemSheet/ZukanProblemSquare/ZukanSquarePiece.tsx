@@ -1,8 +1,8 @@
 import { useId } from "react";
-import { getZukanProblemStatusColorClassName } from "@/app/game-home/GameHomeScreen/zukan-problem-appearance";
 import { ZukanPieceMaterialDefs } from "@/features/zukan/ui/ZukanPieceMaterialDefs";
 import { ZukanPieceSurface } from "@/features/zukan/ui/ZukanPieceSurface";
 import { ZUKAN_SHEET_MATERIAL } from "@/features/zukan/ui/zukan-piece-material";
+import { getZukanProblemStatusColorClassName } from "@/features/zukan/ui/zukan-problem-status-appearance";
 import type { ZukanProblemStatus } from "@/features/zukan/zukan-collection";
 import type { GameResultLevel } from "@/games/result";
 

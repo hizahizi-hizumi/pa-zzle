@@ -404,6 +404,7 @@ export function GameHomeScreen({
   const scrollerRef = useRef<HTMLDivElement>(null);
   const detailRef = useRef<HTMLElement>(null);
   const headerActionsRef = useRef<HTMLDivElement>(null);
+  const statusCountsRef = useRef<HTMLDivElement>(null);
   const playRandomRef = useRef<HTMLButtonElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const sections = zukan.sections.filter(({ problems }) => problems.length > 0);
@@ -828,7 +829,7 @@ export function GameHomeScreen({
           <ZukanLegend
             open={openLayer === "legend"}
             onOpenChange={(open) => changeLayerOpen("legend", open)}
-            anchorRef={menuButtonRef}
+            statusCountsRef={statusCountsRef}
           />
           <ZukanFilter
             conditions={filterConditions}
@@ -868,6 +869,7 @@ export function GameHomeScreen({
               {/* 当たった数は条件が無い間も場所を取っておくので、条件を付け外ししても状態ごとの数の折り返し方は変わらない。
               状態ごとの数がレベルによって2行に折り返す狭い画面では、レベルを切り替えても台紙が動かないよう、常に2行分を取っておく。 */}
               <div
+                ref={statusCountsRef}
                 data-screen-content=""
                 className="game-home__status-counts col-start-1 row-start-1 flex items-start justify-between gap-x-3 px-2 pt-2 max-[359px]:min-h-11 sm:px-3 sm:pt-3 lg:col-start-2 lg:row-start-2 lg:mt-4 lg:flex-col lg:gap-y-3 lg:rounded-lg lg:bg-background lg:p-4"
               >

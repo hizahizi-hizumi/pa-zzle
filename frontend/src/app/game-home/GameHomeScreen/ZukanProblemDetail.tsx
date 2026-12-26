@@ -9,13 +9,13 @@ import {
   useState,
 } from "react";
 import { DifficultyLevelPieces } from "@/app/game-home/GameHomeScreen/ZukanProblemDetail/DifficultyLevelPieces";
-import { zukanProblemStatusLabels } from "@/app/game-home/GameHomeScreen/zukan-problem-appearance";
 import { withPlayStartSound } from "@/components/app-decision-sound";
 import { getGameResultStyle } from "@/components/game-result-style";
 import type { ProblemFeature } from "@/components/problem-features";
 import { Button } from "@/components/ui/button";
 import { formatPlayedDate } from "@/features/records/ui/format-played-at";
 import { formatZukanNumber } from "@/features/zukan/ui/zukan-number-format";
+import { zukanProblemStatusLabels } from "@/features/zukan/ui/zukan-problem-status-appearance";
 import {
   getZukanProblemStatus,
   type ZukanProblem,

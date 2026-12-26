@@ -19,7 +19,7 @@ import { holdZukanPieceOver } from "@/features/zukan/ui/zukan-held-piece";
 import {
   getZukanProblemStatusColorClassName,
   zukanProblemStatusOrder,
-} from "@/app/game-home/GameHomeScreen/zukan-problem-appearance";
+} from "@/features/zukan/ui/zukan-problem-status-appearance";
 import type {
   GameZukan,
   ZukanDifficultySection,
