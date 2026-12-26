@@ -1,4 +1,6 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+
+import { Button } from "@/components/ui/button";
 
 const LICENSES_URL = "/licenses.txt";
 // 応答が来ないまま待たせ続けないための上限。
@@ -26,23 +28,36 @@ export function ThirdPartyLicenses() {
     status: "loading",
   });
 
-  useEffect(() => {
-    let active = true;
-    fetchLicenses().then(
-      function showLicenses(text) {
-        if (active) setLoading({ status: "loaded", text });
-      },
-      function showFailure() {
-        if (active) setLoading({ status: "failed" });
-      },
+  const load = useCallback(async () => {
+    setLoading({ status: "loading" });
+    setLoading(
+      await fetchLicenses().then(
+        (text) => ({ status: "loaded" as const, text }),
+        () => ({ status: "failed" as const }),
+      ),
     );
-    return () => {
-      active = false;
-    };
   }, []);
 
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const { status } = loading;
+  useEffect(() => {
+    if (status !== "failed") return;
+    window.addEventListener("online", load);
+    return () => window.removeEventListener("online", load);
+  }, [status, load]);
+
   if (loading.status === "failed") {
-    return <p className="text-supporting">読み込めませんでした</p>;
+    return (
+      <>
+        <p className="text-supporting">読み込めませんでした</p>
+        <Button type="button" className="mt-2" onClick={load}>
+          再読み込み
+        </Button>
+      </>
+    );
   }
   if (loading.status === "loading") {
     return (

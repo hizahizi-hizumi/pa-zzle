@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 
 import { ThirdPartyLicenses } from "@/components/ThirdPartyLicenses";
 
@@ -79,12 +79,43 @@ describe("ThirdPartyLicenses", () => {
           headers: { "content-type": "text/html; charset=utf-8" },
         }),
     },
-  ])("$nameなら、読み込めなかったことだけを出すこと", async ({ respond }) => {
+  ])("$name なら、読み込めなかったことを出すこと", async ({ respond }) => {
     fetchLicenses.mockImplementation(respond);
 
-    const { container } = render(<ThirdPartyLicenses />);
-    await screen.findByText(failureMessage);
+    render(<ThirdPartyLicenses />);
+    const message = await screen.findByText(failureMessage);
 
-    expect(container.textContent).toBe(failureMessage);
+    expect(message).toBeTruthy();
+  });
+
+  describe("読み込めなかった後に、読み込めるようになった場合", () => {
+    beforeEach(async () => {
+      fetchLicenses.mockRejectedValue(new TypeError("Failed to fetch"));
+      render(<ThirdPartyLicenses />);
+      await screen.findByText(failureMessage);
+      fetchLicenses.mockImplementation(
+        async () =>
+          new Response("MIT License", {
+            headers: { "content-type": "text/plain; charset=utf-8" },
+          }),
+      );
+    });
+
+    test.each([
+      {
+        name: "通信が戻る",
+        recover: () => window.dispatchEvent(new Event("online")),
+      },
+      {
+        name: "再読み込みを押す",
+        recover: () =>
+          fireEvent.click(screen.getByRole("button", { name: "再読み込み" })),
+      },
+    ])("$name と、本文を出すこと", async ({ recover }) => {
+      recover();
+      const text = await screen.findByText("MIT License");
+
+      expect(text).toBeTruthy();
+    });
   });
 });
