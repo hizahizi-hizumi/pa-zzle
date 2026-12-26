@@ -30,7 +30,7 @@ type ShuttleParkingSceneProps = {
   onClearAnimationComplete?: () => void;
   /**
    * `fill` は、列・待機枠・駐車場を同じ幅で残りの高さに合わせる。`figure` は置き場所の幅に合わせる。
-   * `tutorial` は、低い置き場所で全部が小さくならないよう、列と待機枠を幅いっぱいに、駐車場を残りの高さに合わせる。
+   * `tutorial` は、低い置き場所で人が小さくならないよう、列だけを幅いっぱいにし、待機枠と駐車場を残りの高さに合わせる。
    */
   layout?: "fill" | "tutorial" | "figure";
 };
@@ -103,6 +103,7 @@ export function ShuttleParkingScene({
     <div ref={lotRef} className="relative z-1">
       <ShuttleParkingLot
         lot={problem.lot}
+        passengers={problem.passengers}
         parkedCarIds={state.parkedCarIds}
         operation={operation}
         interactionDisabled={interactionDisabled}
@@ -111,6 +112,23 @@ export function ShuttleParkingScene({
         onExitCar={onExitCar}
       />
     </div>
+  );
+
+  const bays = (
+    <ShuttleParkingBays
+      cars={problem.lot.cars}
+      bayCount={problem.bayCount}
+      waitingCars={frame?.waitingCars ?? state.waitingCars}
+      departure={departure}
+      deadEndNotice={
+        operation?.type === "blocked" &&
+        operation.reason === "dead-end" &&
+        operation.id !== openedOperationIdRef.current
+          ? { key: operation.id, bayIndex: state.waitingCars.length }
+          : null
+      }
+      leadingAction={leadingAction}
+    />
   );
 
   const scene = (
@@ -124,7 +142,7 @@ export function ShuttleParkingScene({
             "h-full justify-center gap-[clamp(0.625rem,(100cqh-var(--scene-content-height))/3,1.5rem)]"
           : "gap-2.5",
         layout === "figure" && "bg-play-ground p-4.5",
-        layout === "tutorial" && "min-h-0 flex-1 pt-2",
+        layout === "tutorial" && "min-h-0 flex-1 py-2",
       )}
       style={
         layout === "fill"
@@ -143,33 +161,30 @@ export function ShuttleParkingScene({
         }
         layout={layout}
       />
-      <ShuttleParkingBays
-        cars={problem.lot.cars}
-        bayCount={problem.bayCount}
-        waitingCars={frame?.waitingCars ?? state.waitingCars}
-        departure={departure}
-        deadEndNotice={
-          operation?.type === "blocked" &&
-          operation.reason === "dead-end" &&
-          operation.id !== openedOperationIdRef.current
-            ? { key: operation.id, bayIndex: state.waitingCars.length }
-            : null
-        }
-        leadingAction={leadingAction}
-      />
       {layout === "tutorial" ? (
         <div className="relative z-1 flex min-h-0 flex-1 justify-center [container-type:size]">
-          <div className="w-[min(100cqw,100cqh)]">{lot}</div>
+          <div
+            className="flex flex-col gap-2.5"
+            style={{
+              width: `min(100cqw, 100cqh - ${BAYS_HEIGHT} - 0.625rem)`,
+            }}
+          >
+            {bays}
+            {lot}
+          </div>
         </div>
       ) : (
-        <div className="relative">
-          {lot}
-          {notice ? (
-            <div className="pointer-events-none absolute inset-x-0 top-full mt-2">
-              {notice}
-            </div>
-          ) : null}
-        </div>
+        <>
+          {bays}
+          <div className="relative">
+            {lot}
+            {notice ? (
+              <div className="pointer-events-none absolute inset-x-0 top-full mt-2">
+                {notice}
+              </div>
+            ) : null}
+          </div>
+        </>
       )}
       {motions.map(({ key, ...playing }) => (
         <ShuttleParkingTraffic

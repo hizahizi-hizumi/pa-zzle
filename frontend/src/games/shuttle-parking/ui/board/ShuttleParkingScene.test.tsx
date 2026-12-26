@@ -29,6 +29,25 @@ function listCrowdOpacities(cleared: boolean): (string | null)[] {
 }
 
 describe("ShuttleParkingScene", () => {
+  test("クリアの後に並べる人を、列に並んでいた人数にすること", () => {
+    const { container } = render(
+      <ShuttleParkingScene
+        problem={shuttleParkingTutorialProblem}
+        state={createShuttleParkingInitialState(shuttleParkingTutorialProblem)}
+        operation={null}
+        interactionDisabled
+        onExitCar={vi.fn()}
+        cleared
+      />,
+    );
+
+    const people = container.querySelectorAll("[data-clear-person]");
+
+    expect(people).toHaveLength(
+      shuttleParkingTutorialProblem.passengers.length,
+    );
+  });
+
   test("クリアの演出を見せ終えた後は、送り出した人たちを並べたままにすること", () => {
     const opacities = listCrowdOpacities(true);
 
