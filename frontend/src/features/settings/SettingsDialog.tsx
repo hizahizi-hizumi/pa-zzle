@@ -145,8 +145,9 @@ export function SettingsDialog({
     <Dialog open={open} onOpenChange={handleOpenChange}>
       {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
       <DialogContent showCloseButton={false} presentation="settings">
-        <DialogHeader className="shrink-0 text-left">
-          <div className="flex items-center justify-between gap-4">
+        <DialogHeader className="shrink-0">
+          {/* 項目を行き来しても見出しの位置が動かないよう、戻るが無い間もその場所を空けて、中央に置く。 */}
+          <div className="grid grid-cols-[--spacing(9)_1fr_--spacing(9)] items-center gap-4">
             {panel !== "settings" && (
               <Button
                 type="button"
@@ -159,7 +160,9 @@ export function SettingsDialog({
                 <ArrowLeft />
               </Button>
             )}
-            <DialogTitle className="mr-auto">{panelTitles[panel]}</DialogTitle>
+            <DialogTitle className="col-start-2 text-center">
+              {panelTitles[panel]}
+            </DialogTitle>
             <DialogClose asChild>
               <Button
                 type="button"
