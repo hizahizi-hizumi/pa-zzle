@@ -28,7 +28,6 @@ import type {
 } from "@/games/tsume-shogi/session/session";
 import { TsumeShogiClearAnimation } from "@/games/tsume-shogi/ui/board/clear/TsumeShogiClearAnimation";
 import { TsumeShogiBoard } from "@/games/tsume-shogi/ui/board/TsumeShogiBoard";
-import { TsumeShogiPieceDefs } from "@/games/tsume-shogi/ui/board/TsumeShogiPieceDefs";
 import { TsumeShogiResultScreen } from "@/games/tsume-shogi/ui/result/TsumeShogiResultScreen";
 import { TsumeShogiBoardGroup } from "@/games/tsume-shogi/ui/TsumeShogiBoardGroup";
 import { TsumeShogiGround } from "@/games/tsume-shogi/ui/TsumeShogiGround";
@@ -54,7 +53,6 @@ type TsumeShogiPlayProps = GamePlayScreenProps<
     shownMoves: readonly TsumeShogiPlayedMove[];
     shownMovesRestored: boolean;
     precedingMoveTo: TsumeShogiSquare | null;
-    boardPieceIds: ReadonlyMap<string, string>;
     selection: TsumeShogiSelection | null;
     promotionChoice: TsumeShogiPromotionChoice | null;
     rejection: TsumeShogiRejection | null;
@@ -95,7 +93,6 @@ export function TsumeShogiPlay({
   shownMoves,
   shownMovesRestored,
   precedingMoveTo,
-  boardPieceIds,
   selection,
   promotionChoice,
   rejection,
@@ -195,62 +192,54 @@ export function TsumeShogiPlay({
         />
       )}
     >
-      <TsumeShogiPieceDefs>
-        <main className="flex min-h-0 flex-1 items-center justify-center py-1 [container-type:size]">
-          <TsumeShogiBoardGroup
-            board={
-              <TsumeShogiClearAnimation
-                active={progress === "clearing"}
-                onClearAnimationComplete={onClearAnimationComplete}
-              >
-                <TsumeShogiBoard
-                  boardPieces={boardPieces}
-                  boardPieceIds={boardPieceIds}
-                  selection={selection}
-                  shownMoves={shownMoves}
-                  shownMovesRestored={shownMovesRestored}
-                  promotionChoice={promotionChoice}
-                  rejection={rejection}
-                  mated={!playing}
-                  interactionDisabled={!acceptsInput}
-                  onSelectSquare={onSelectSquare}
-                  onChoosePromotion={onChoosePromotion}
-                />
-              </TsumeShogiClearAnimation>
-            }
-            hand={
-              <TsumeShogiHand
-                hand={attackerHand}
-                selectedPieceType={
-                  selection?.type === "hand" ? selection.pieceType : null
-                }
-                availability={handAvailability}
-                rejection={rejection}
-                leadingAction={
-                  <UndoButton disabled={!canUndo} onUndo={onUndo} />
-                }
-                layout="wide"
-                onSelectHandPiece={onSelectHandPiece}
-              />
-            }
-            status={
-              <TsumeShogiPlayStatus
-                plies={plies}
-                phase={phase}
+      <main className="flex min-h-0 flex-1 items-center justify-center py-1 [container-type:size]">
+        <TsumeShogiBoardGroup
+          board={
+            <TsumeShogiClearAnimation
+              active={progress === "clearing"}
+              onClearAnimationComplete={onClearAnimationComplete}
+            >
+              <TsumeShogiBoard
+                boardPieces={boardPieces}
+                selection={selection}
                 shownMoves={shownMoves}
-                precedingMoveTo={precedingMoveTo}
+                shownMovesRestored={shownMovesRestored}
+                promotionChoice={promotionChoice}
+                rejection={rejection}
+                mated={!playing}
+                interactionDisabled={!acceptsInput}
+                onSelectSquare={onSelectSquare}
+                onChoosePromotion={onChoosePromotion}
               />
-            }
-          />
-          <p aria-live="polite" className="sr-only">
-            {rejection && (
-              <span key={getRejectionAnnouncementKey(rejection)}>
-                指せません
-              </span>
-            )}
-          </p>
-        </main>
-      </TsumeShogiPieceDefs>
+            </TsumeShogiClearAnimation>
+          }
+          hand={
+            <TsumeShogiHand
+              hand={attackerHand}
+              selectedPieceType={
+                selection?.type === "hand" ? selection.pieceType : null
+              }
+              availability={handAvailability}
+              rejection={rejection}
+              leadingAction={<UndoButton disabled={!canUndo} onUndo={onUndo} />}
+              status={
+                <TsumeShogiPlayStatus
+                  plies={plies}
+                  phase={phase}
+                  shownMoves={shownMoves}
+                  precedingMoveTo={precedingMoveTo}
+                />
+              }
+              onSelectHandPiece={onSelectHandPiece}
+            />
+          }
+        />
+        <p aria-live="polite" className="sr-only">
+          {rejection && (
+            <span key={getRejectionAnnouncementKey(rejection)}>指せません</span>
+          )}
+        </p>
+      </main>
     </GamePlayFrame>
   );
 }

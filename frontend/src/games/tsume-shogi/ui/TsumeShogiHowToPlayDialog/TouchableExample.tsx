@@ -2,7 +2,6 @@ import { HowToPlayExample } from "@/components/HowToPlayExample";
 import { HowToPlayPressHint } from "@/components/HowToPlayPressHint";
 import { getTsumeShogiHand } from "@/games/tsume-shogi/puzzle/position";
 import { TsumeShogiClearAnimation } from "@/games/tsume-shogi/ui/board/clear/TsumeShogiClearAnimation";
-import { tsumeShogiBoardFrameStyle } from "@/games/tsume-shogi/ui/TsumeShogiBoardGroup";
 import {
   TsumeShogiHand,
   type TsumeShogiHandAvailability,
@@ -12,6 +11,7 @@ import {
   listTsumeShogiCandidateMarks,
 } from "@/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/example-board";
 import type { TsumeShogiHowToPlayExample } from "@/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/figure-boards";
+import { tsumeShogiFigureSceneAttributes } from "@/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/figure-scene";
 import { tsumeShogiFigureSquareClassName } from "@/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/figure-size";
 import { HowToPlayBoard } from "@/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/HowToPlayBoard";
 import { ExampleCaption } from "@/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/TouchableExample/ExampleCaption";
@@ -45,6 +45,15 @@ export function TouchableExample({ example }: TouchableExampleProps) {
     getTsumeShogiHand(example.problem.initialPosition, "attacker"),
   ).some((count) => count > 0);
   const hint = getTsumeShogiExampleHint(board, example);
+  const status = example.showsStatus ? (
+    <TsumeShogiPlayStatus
+      layout={showsHand ? "stacked" : "row"}
+      plies={session.problem.plies}
+      phase={view.phase}
+      shownMoves={view.shownMoves}
+      precedingMoveTo={view.precedingMoveTo}
+    />
+  ) : null;
   const caption =
     example.caption.kind === "none" ? undefined : (
       <ExampleCaption
@@ -61,7 +70,7 @@ export function TouchableExample({ example }: TouchableExampleProps) {
             "inline-flex flex-col gap-1",
             tsumeShogiFigureSquareClassName,
           )}
-          style={tsumeShogiBoardFrameStyle}
+          {...tsumeShogiFigureSceneAttributes}
         >
           {example.showsPieceBox ? (
             <div className="h-(--piece-box-height)">
@@ -76,7 +85,6 @@ export function TouchableExample({ example }: TouchableExampleProps) {
               crop={example.crop}
               coordinates
               boardPieces={view.boardPieces}
-              boardPieceIds={view.boardPieceIds}
               selection={session.selection}
               shownMoves={view.shownMoves}
               // 例の最初の姿に指してある手は、開いたときと元に戻したときに動かして見せない。
@@ -112,6 +120,7 @@ export function TouchableExample({ example }: TouchableExampleProps) {
                 }
                 availability={handAvailability}
                 rejection={session.rejection}
+                status={status}
                 hint={
                   hint?.type === "hand"
                     ? {
@@ -120,6 +129,7 @@ export function TouchableExample({ example }: TouchableExampleProps) {
                         mark: (
                           <HowToPlayPressHint
                             ground="light"
+                            frame="edge"
                             outline="square"
                             pointer="inside-corner"
                             corner="top-right"
@@ -134,16 +144,7 @@ export function TouchableExample({ example }: TouchableExampleProps) {
               />
             </div>
           ) : null}
-          {example.showsStatus ? (
-            <div className="relative h-5">
-              <TsumeShogiPlayStatus
-                plies={session.problem.plies}
-                phase={view.phase}
-                shownMoves={view.shownMoves}
-                precedingMoveTo={view.precedingMoveTo}
-              />
-            </div>
-          ) : null}
+          {showsHand ? null : status}
         </div>
       }
       caption={caption}

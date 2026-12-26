@@ -100,7 +100,6 @@ export function PlayableTsumeShogi({
         shownMoves={play.shownMoves}
         shownMovesRestored={play.shownMovesRestored}
         precedingMoveTo={play.precedingMoveTo}
-        boardPieceIds={play.boardPieceIds}
         selection={play.selection}
         promotionChoice={play.promotionChoice}
         rejection={play.rejection}

@@ -2,6 +2,7 @@ import type { TsumeShogiPlayedMove } from "@/games/tsume-shogi/play/use-tsume-sh
 import type { TsumeShogiSquare } from "@/games/tsume-shogi/puzzle/position";
 import type { TsumeShogiSessionPhase } from "@/games/tsume-shogi/session/session";
 import { formatTsumeShogiMoveNotation } from "@/games/tsume-shogi/ui/move-notation";
+import { SideMark } from "@/games/tsume-shogi/ui/TsumeShogiPlayStatus/SideMark";
 import { tsumeShogiToneClassNames } from "@/games/tsume-shogi/ui/tsume-shogi-tone";
 import { cn } from "@/lib/utils";
 
@@ -11,43 +12,63 @@ type TsumeShogiPlayStatusProps = {
   shownMoves: readonly TsumeShogiPlayedMove[];
   /** 表示する最初の手でも、直前の手と同じ升なら棋譜を「同」と表記するために使う。 */
   precedingMoveTo: TsumeShogiSquare | null;
+  layout?: "stacked" | "row";
 };
+
+const layoutClassNames = {
+  // 手が増えても初めの行が動かないよう、2行分の高さを保ち、3行目は下へはみ出させる。
+  stacked: "h-[2lh] flex-col leading-[1.125rem]",
+  row: "h-5 items-center gap-2",
+} as const;
 
 export function TsumeShogiPlayStatus({
   plies,
   phase,
   shownMoves,
   precedingMoveTo,
+  layout = "stacked",
 }: TsumeShogiPlayStatusProps) {
+  const refutedPlies = phase === "refuted" ? plies : undefined;
   return (
     <p
       role="status"
-      className="flex min-w-0 items-baseline gap-2 text-supporting"
+      className={cn(
+        "flex min-w-0 font-medium text-[0.875rem] tabular-nums",
+        layoutClassNames[layout],
+        tsumeShogiToneClassNames.boardLettering,
+      )}
     >
       {shownMoves.map((played, index) => {
         const refutation =
           played.side === "defender" && played.line === "wrong";
+        const notation = formatTsumeShogiMoveNotation(
+          played,
+          index === 0 ? precedingMoveTo : shownMoves[index - 1]?.move.to,
+        );
         return (
           <span
             key={played.side}
             className={cn(
-              "min-w-0 truncate tabular-nums",
+              "flex items-center",
               refutation && tsumeShogiToneClassNames.refutationText,
             )}
           >
-            {formatTsumeShogiMoveNotation(
-              played,
-              index === 0 ? precedingMoveTo : shownMoves[index - 1]?.move.to,
-            )}
-            {refutation && phase === "attacker" && "で逃れる"}
+            <SideMark side={played.side} character={notation.charAt(0)} />
+            <span className="relative -top-px whitespace-nowrap">
+              {notation.slice(1)}
+              {refutation && phase === "attacker" && "で逃れる"}
+            </span>
           </span>
         );
       })}
-      {phase === "refuted" && plies !== undefined && (
+      {refutedPlies !== undefined && (
         <span
-          className={cn("shrink-0", tsumeShogiToneClassNames.refutationText)}
+          className={cn(
+            "relative -top-px whitespace-nowrap",
+            tsumeShogiToneClassNames.refutationText,
+          )}
         >
-          {plies}手では詰みません
+          {refutedPlies}手では詰みません
         </span>
       )}
     </p>

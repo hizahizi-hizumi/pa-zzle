@@ -24,8 +24,11 @@ export const PIECE_SCALE = 1.1;
 
 export const glyphSizeClassNames = {
   board: "size-full",
-  choice: "mb-2 aspect-[352/386] h-[78%]",
-  hand: "aspect-[352/386] h-10",
+  // 駒の絵の上下には余白があるので、絵の本体が字と縁を除いた高さに収まる大きさまで広げる。
+  choice:
+    "aspect-[352/386] h-[min(78cqh,calc((100cqh-var(--promotion-label-size)-4px)/0.87))]",
+  hand: "aspect-[352/386] h-[2.43rem]",
+  "hand-compact": "aspect-[352/386] h-[2.04rem]",
   movement: "aspect-[352/386] h-6",
 } as const;
 
@@ -34,22 +37,6 @@ export const pieceMotionAttribute = "data-piece-motion";
 export const pieceMotionSelector = `[${pieceMotionAttribute}]`;
 
 export type TsumeShogiPieceGlyphSize = keyof typeof glyphSizeClassNames;
-
-const miniatureGlyphSizes: ReadonlySet<TsumeShogiPieceGlyphSize> = new Set([
-  "movement",
-]);
-
-export function isMiniatureGlyphSize(size: TsumeShogiPieceGlyphSize): boolean {
-  return miniatureGlyphSizes.has(size);
-}
-
-export type TsumeShogiPieceGlyphProps = {
-  type: TsumeShogiPieceType;
-  side: TsumeShogiSide;
-  size: TsumeShogiPieceGlyphSize;
-  lifted?: boolean;
-  grainSeed?: string;
-};
 
 export function getPieceGlyphLayout(
   shape: TsumeShogiPieceShape,
@@ -61,8 +48,6 @@ export function getPieceGlyphLayout(
     : shape.glyphCenterY;
   return {
     outline: defender ? shape.defenderOutline : shape.outline,
-    face: defender ? shape.defenderFace : shape.face,
-    solid: defender ? shape.defenderSolid : shape.solid,
     bodyTransform: `scale(${PIECE_SCALE}) translate(0 ${-shape.height / 2})`,
     glyphTransform: `translate(0 ${glyphY})${defender ? " rotate(180)" : ""}`,
   };

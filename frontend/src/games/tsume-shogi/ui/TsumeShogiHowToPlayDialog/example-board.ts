@@ -3,7 +3,6 @@ import {
   type TsumeShogiOperationType,
 } from "@/games/tsume-shogi/play/tsume-shogi-operation";
 import {
-  listTsumeShogiBoardPieceIds,
   listTsumeShogiShownMoves,
   type TsumeShogiPlayedMove,
 } from "@/games/tsume-shogi/play/use-tsume-shogi-play";
@@ -396,7 +395,6 @@ export function findTsumeShogiExampleRejectionReason(
 
 export type TsumeShogiExampleView = {
   boardPieces: readonly TsumeShogiBoardPiece[];
-  boardPieceIds: ReadonlyMap<string, string>;
   attackerHand: TsumeShogiHand;
   shownMoves: readonly TsumeShogiPlayedMove[];
   precedingMoveTo: TsumeShogiSquare | null;
@@ -412,11 +410,6 @@ export function getTsumeShogiExampleView(
     turns.at(-2)?.positionAfterDefense ?? problem.initialPosition;
   return {
     boardPieces: listTsumeShogiBoardPieces(position),
-    boardPieceIds: listTsumeShogiBoardPieceIds(
-      problem.initialPosition,
-      turns,
-      defenderReplyPending,
-    ),
     attackerHand: getTsumeShogiHand(position, "attacker"),
     shownMoves: listTsumeShogiShownMoves(
       turns.at(-1),

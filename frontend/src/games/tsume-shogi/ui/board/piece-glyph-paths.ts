@@ -4,7 +4,7 @@ import type { TsumeShogiPieceType } from "@/games/tsume-shogi/puzzle/position";
  * 駒に書く1文字の字形。0.1mm 単位の相対座標で、字の外接矩形の中心を原点に置く。駒の上の位置は `piece-shape.ts` が持つ。
  * 書体は Zen Old Mincho Black（Copyright 2021 The Zen Old Mincho Project Authors、SIL Open Font License 1.1、
  * `@fontsource/zen-old-mincho` 5.3.0 の 900）。fontTools で輪郭を読み、字形の横だけを 0.9 倍に詰める。
- * 字の大きさは駒の高さに比例させ（1em ＝ 駒の高さ × 0.66）、面取りの内側から 1mm の余白に入らない字だけを縮めた。
+ * 字の大きさは駒の高さに比例させ（1em ＝ 駒の高さ × 0.66）、駒の縁から 1.9mm の余白を空けた内側に入らない字だけを縮めた。
  * 座標は 1（0.1mm）に丸めた。`scripts/assets/tsume_shogi_glyph_paths.py` が書き出す。
  * 実行時に書体を読み込まず、どの端末でも同じ字形で描くため、書体ではなく輪郭で持つ。
  * 書体の使用許諾は同じ階層の `piece-glyph-paths.OFL.txt` にある。

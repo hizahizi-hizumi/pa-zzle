@@ -17,13 +17,14 @@ import type {
   TsumeShogiRejection,
   TsumeShogiSelection,
 } from "@/games/tsume-shogi/session/session";
+import { isCoveredByTsumeShogiPromotionPicker } from "@/games/tsume-shogi/ui/board/promotion-picker-placement";
 import {
   findTsumeShogiBoardPiece,
   getTsumeShogiSquareHighlight,
   TSUME_SHOGI_SELECTED_PIECE_GLYPH_SELECTOR,
 } from "@/games/tsume-shogi/ui/board/TsumeShogiBoard";
+import { TsumeShogiBoardLines } from "@/games/tsume-shogi/ui/board/TsumeShogiBoardLines";
 import { TsumeShogiBoardWood } from "@/games/tsume-shogi/ui/board/TsumeShogiBoardWood";
-import { TsumeShogiCoordinateLabel } from "@/games/tsume-shogi/ui/board/TsumeShogiCoordinateLabel";
 import { TsumeShogiPromotionPicker } from "@/games/tsume-shogi/ui/board/TsumeShogiPromotionPicker";
 import { TsumeShogiSquareButton } from "@/games/tsume-shogi/ui/board/TsumeShogiSquareButton";
 import { formatTsumeShogiRank } from "@/games/tsume-shogi/ui/piece-label";
@@ -40,7 +41,6 @@ type HowToPlayBoardProps = {
   crop: TsumeShogiFigureCrop;
   coordinates: boolean;
   boardPieces: readonly TsumeShogiBoardPiece[];
-  boardPieceIds: ReadonlyMap<string, string>;
   selection: TsumeShogiSelection | null;
   shownMoves: readonly TsumeShogiPlayedMove[];
   shownMovesRestored: boolean;
@@ -83,7 +83,6 @@ export function HowToPlayBoard({
   crop,
   coordinates,
   boardPieces,
-  boardPieceIds,
   selection,
   shownMoves,
   shownMovesRestored,
@@ -114,6 +113,7 @@ export function HowToPlayBoard({
   const highlightSource = {
     boardPieces,
     selection,
+    promotionChoice,
     lastMove,
     mated,
     rejectedPieceFlashing,
@@ -125,12 +125,12 @@ export function HowToPlayBoard({
   const frameWidth = frameWidths[frameKind];
   const fadeWidth = `calc(var(--tsume-shogi-figure-square) * ${fadeRatios[frameKind]})`;
   const fadeHeight = `calc(${squareHeight} * ${fadeRatios[frameKind]})`;
+  const fadeMaskStyle = createFadeMaskStyle(fadeWidth, fadeHeight);
   const gridStyle = {
-    "--board-thickness": "0px",
     // 押す所の手がかりの枠と指の大きさを、升の幅に比べて決めさせる。
     "--how-to-play-unit": "var(--tsume-shogi-figure-square)",
     gridTemplateColumns: `${fadeWidth} calc(var(--tsume-shogi-figure-square) * ${crop.files}) ${frameWidth}`,
-    gridTemplateRows: `${frameWidth} calc(${squareHeight} * ${crop.ranks}) ${fadeHeight} 0px`,
+    gridTemplateRows: `${frameWidth} calc(${squareHeight} * ${crop.ranks}) ${fadeHeight}`,
   } as CSSProperties;
 
   function placeOnSquare(square: TsumeShogiSquare): CSSProperties {
@@ -151,66 +151,32 @@ export function HowToPlayBoard({
       {}
       <div
         aria-hidden="true"
-        className="pointer-events-none col-start-1 col-end-4 row-start-1 row-end-5 grid grid-cols-subgrid grid-rows-subgrid"
-        style={createFadeMaskStyle(fadeWidth, fadeHeight)}
+        className="pointer-events-none col-start-1 col-end-4 row-start-1 row-end-4 grid grid-cols-subgrid grid-rows-subgrid"
+        style={fadeMaskStyle}
       >
         <TsumeShogiBoardWood />
-        <div
-          className="col-start-1 row-start-2 grid"
-          style={{ gridTemplateRows: `repeat(${crop.ranks}, minmax(0, 1fr))` }}
-        >
-          {ranks.map((rank) => (
-            <span
-              key={rank}
-              className={cn(
-                "border-r border-b",
-                rank === 1 && "border-t",
-                tsumeShogiToneClassNames.boardLine,
-              )}
-            />
-          ))}
-        </div>
-        <div
-          className="col-start-2 row-start-3 grid"
-          style={{
-            gridTemplateColumns: `repeat(${crop.files}, minmax(0, 1fr))`,
-          }}
-        >
-          {files.map((file) => (
-            <span
-              key={file}
-              className={cn("border-r", tsumeShogiToneClassNames.boardLine)}
-            />
-          ))}
-        </div>
-        <span
-          className={cn(
-            "col-start-1 row-start-3 border-r",
-            tsumeShogiToneClassNames.boardLine,
-          )}
-        />
       </div>
       {coordinates ? (
         <>
           <div
             aria-hidden="true"
             className={cn(
-              "relative col-start-2 row-start-1 grid items-center text-[0.75rem] leading-none",
-              tsumeShogiToneClassNames.coordinate,
+              "relative col-start-2 row-start-1 grid items-center text-center font-semibold text-[0.75rem] leading-none",
+              tsumeShogiToneClassNames.boardLettering,
             )}
             style={{
               gridTemplateColumns: `repeat(${crop.files}, minmax(0, 1fr))`,
             }}
           >
             {files.map((file) => (
-              <TsumeShogiCoordinateLabel key={file} text={String(file)} />
+              <span key={file}>{file}</span>
             ))}
           </div>
           <div
             aria-hidden="true"
             className={cn(
-              "relative col-start-3 row-start-2 grid text-[0.75rem] leading-none",
-              tsumeShogiToneClassNames.coordinate,
+              "relative col-start-3 row-start-2 grid font-semibold text-[0.6875rem] leading-none",
+              tsumeShogiToneClassNames.boardLettering,
             )}
             style={{
               gridTemplateRows: `repeat(${crop.ranks}, minmax(0, 1fr))`,
@@ -218,7 +184,7 @@ export function HowToPlayBoard({
           >
             {ranks.map((rank) => (
               <span key={rank} className="flex items-center justify-center">
-                <TsumeShogiCoordinateLabel text={formatTsumeShogiRank(rank)} />
+                {formatTsumeShogiRank(rank)}
               </span>
             ))}
           </div>
@@ -250,9 +216,6 @@ export function HowToPlayBoard({
                 key={`${file}-${rank}`}
                 square={square}
                 piece={findTsumeShogiBoardPiece(boardPieces, square)}
-                pieceId={
-                  boardPieceIds.get(formatTsumeShogiSquareKey(square)) ?? null
-                }
                 clearGlow={mated}
                 arrivedMove={arrivedMove}
                 highlight={getTsumeShogiSquareHighlight(
@@ -265,25 +228,37 @@ export function HowToPlayBoard({
                 tapHandlers={getTapHandlers(() =>
                   (onSelectSquare ?? ignoreSquare)(square),
                 )}
-                onLeftEdge={false}
-                onTopEdge={rank === 1}
+                pieceCovered={
+                  promotionChoice !== null &&
+                  isCoveredByTsumeShogiPromotionPicker(
+                    square,
+                    promotionChoice.to,
+                  )
+                }
               />
             );
           }),
         )}
-        {crop.files >= 4 && crop.ranks >= 4 ? (
-          <span
-            aria-hidden="true"
-            className={cn(
-              "pointer-events-none absolute size-[clamp(3px,calc(var(--tsume-shogi-figure-square)*0.08),4px)] -translate-1/2 rounded-full",
-              tsumeShogiToneClassNames.boardStar,
-            )}
-            style={{
-              left: `${((crop.files - 3) * 100) / crop.files}%`,
-              top: `${(3 * 100) / crop.ranks}%`,
-            }}
-          />
-        ) : null}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute"
+          style={{
+            ...fadeMaskStyle,
+            // 上と右の端の線がマスクで切れないよう、縁まで広げた箱に掛ける。
+            inset: `calc(-1 * ${frameWidth}) calc(-1 * ${frameWidth}) calc(-1 * ${fadeHeight}) calc(-1 * ${fadeWidth})`,
+          }}
+        >
+          <div
+            className="absolute bottom-0 left-0"
+            style={{ top: frameWidth, right: frameWidth }}
+          >
+            <TsumeShogiBoardLines
+              files={crop.files}
+              ranks={crop.ranks}
+              extension={fadeRatios[frameKind]}
+            />
+          </div>
+        </div>
         {candidateMarks.map(({ square, allowed }) => (
           <span
             key={formatTsumeShogiSquareKey(square)}
@@ -304,7 +279,7 @@ export function HowToPlayBoard({
             aria-hidden="true"
             data-operated-square=""
             className={cn(
-              "pointer-events-none absolute border-2",
+              "pointer-events-none absolute z-10 border-2",
               tsumeShogiToneClassNames.howToPlayOperatedFrame,
             )}
             style={placeOnSquare(operatedSquare)}
@@ -312,7 +287,7 @@ export function HowToPlayBoard({
         ) : null}
         {hintedSquare ? (
           <span
-            className="pointer-events-none absolute"
+            className="pointer-events-none absolute z-10"
             style={placeOnSquare(hintedSquare)}
           >
             {/* 升の中央の駒を隠さないよう、指は升の角に半分外へ出して置く。 */}

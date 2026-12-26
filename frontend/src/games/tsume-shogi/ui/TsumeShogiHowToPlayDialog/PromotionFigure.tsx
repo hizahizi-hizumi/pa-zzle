@@ -3,6 +3,7 @@ import { HowToPlayTransition } from "@/components/HowToPlayTransition";
 import type { TsumeShogiPieceType } from "@/games/tsume-shogi/puzzle/position";
 import { TsumeShogiPieceGlyph } from "@/games/tsume-shogi/ui/board/TsumeShogiPieceGlyph";
 import { tsumeShogiPieceNames } from "@/games/tsume-shogi/ui/piece-label";
+import { tsumeShogiFigureSceneAttributes } from "@/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/figure-scene";
 
 const promotions = [
   ["rook", "dragon"],
@@ -20,7 +21,10 @@ export function PromotionFigure() {
   return (
     <HowToPlayExample
       figure={
-        <ul className="grid grid-cols-2 gap-x-8 gap-y-3">
+        <ul
+          {...tsumeShogiFigureSceneAttributes}
+          className="grid grid-cols-2 gap-x-8 gap-y-3"
+        >
           {promotions.map(([type, promotedType]) => (
             <li
               key={type}

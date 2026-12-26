@@ -24,6 +24,7 @@ import { cn } from "@/lib/utils";
 export type TsumeShogiSquareHighlight =
   | "selected"
   | "rejected"
+  | "promotion-target"
   | "last-move"
   | "refutation"
   | "mated";
@@ -31,6 +32,7 @@ export type TsumeShogiSquareHighlight =
 const highlightClassNames = {
   selected: tsumeShogiToneClassNames.squareSelected,
   rejected: tsumeShogiToneClassNames.squareRejected,
+  "promotion-target": tsumeShogiToneClassNames.squarePromotionTarget,
   "last-move": tsumeShogiToneClassNames.squareLastMove,
   refutation: tsumeShogiToneClassNames.squareRefutation,
   mated: "",
@@ -42,7 +44,6 @@ const ARRIVAL_EASING = "cubic-bezier(0.2, 0.8, 0.2, 1)";
 type TsumeShogiSquareButtonProps = {
   square: TsumeShogiSquare;
   piece: TsumeShogiPiece | null;
-  pieceId: string | null;
   clearGlow: boolean;
   arrivedMove: TsumeShogiPlayedMove | null;
   highlight: TsumeShogiSquareHighlight | null;
@@ -50,8 +51,7 @@ type TsumeShogiSquareButtonProps = {
   spotlit: boolean;
   disabled: boolean;
   tapHandlers: TapHandlers;
-  onLeftEdge: boolean;
-  onTopEdge: boolean;
+  pieceCovered: boolean;
 };
 
 function useArrivalAnimation(arrivedMove: TsumeShogiPlayedMove | null) {
@@ -95,7 +95,6 @@ function useArrivalAnimation(arrivedMove: TsumeShogiPlayedMove | null) {
 export function TsumeShogiSquareButton({
   square,
   piece,
-  pieceId,
   clearGlow,
   arrivedMove,
   highlight,
@@ -103,8 +102,7 @@ export function TsumeShogiSquareButton({
   spotlit,
   disabled,
   tapHandlers,
-  onLeftEdge,
-  onTopEdge,
+  pieceCovered,
 }: TsumeShogiSquareButtonProps) {
   const pieceRef = useArrivalAnimation(arrivedMove);
   const pieceLabel = piece
@@ -127,11 +125,6 @@ export function TsumeShogiSquareButton({
       onClick={tapHandlers.onClick}
       className={cn(
         "relative flex min-h-0 min-w-0 touch-manipulation select-none items-center justify-center outline-none transition-colors duration-(--duration-fast) focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 aria-disabled:cursor-default",
-        tsumeShogiToneClassNames.boardLine,
-        // 盤と升の線を別々に重ねず、外枠も升の線で一体に描く。
-        "border-r border-b",
-        onLeftEdge && "border-l",
-        onTopEdge && "border-t",
         tsumeShogiToneClassNames.focusRing,
         highlight && highlightClassNames[highlight],
       )}
@@ -153,9 +146,10 @@ export function TsumeShogiSquareButton({
           data-piece=""
           data-selected-piece={selected ? "" : undefined}
           className={cn(
-            "absolute inset-0 flex items-center justify-center transition-transform duration-(--duration-fast)",
-            // 持ち上げた駒と影は隣の升へはみ出すので、後ろの升の地に切られないよう前に出す。
-            selected && "z-1",
+            // 升の線は升の地の上に重ねて描くので、駒はその線より前に出す。
+            "absolute inset-0 z-1 flex items-center justify-center transition-transform duration-(--duration-fast)",
+            // 持ち上げた駒と影は隣の升へはみ出すので、隣の駒より前に出す。
+            selected && "z-2",
             highlight === "mated" && tsumeShogiToneClassNames.matedPieceTilt,
           )}
         >
@@ -163,14 +157,16 @@ export function TsumeShogiSquareButton({
             type={piece.type}
             side={piece.side}
             size="board"
-            lifted={selected}
-            grainSeed={pieceId ?? formatTsumeShogiSquare(square)}
+            // 成・不成の選択肢の下に隠れる駒は、持ち上げると影だけがはみ出すので、置いたままにする。
+            lifted={selected && !pieceCovered}
           />
         </span>
       )}
       <TutorialSpotlight active={spotlit} className="inset-0" />
       {tutorialMarkRecallId !== undefined && (
-        <TutorialCue kind="mark" recallId={tutorialMarkRecallId} />
+        <span className="pointer-events-none absolute inset-0 z-10">
+          <TutorialCue kind="mark" recallId={tutorialMarkRecallId} />
+        </span>
       )}
     </button>
   );

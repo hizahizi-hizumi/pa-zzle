@@ -61,7 +61,6 @@ function renderBoard({
   return (
     <TsumeShogiBoard
       boardPieces={boardPieces}
-      boardPieceIds={new Map()}
       selection={selection}
       shownMoves={shownMoves}
       shownMovesRestored={false}
@@ -206,6 +205,12 @@ describe("TsumeShogiBoard", () => {
   describe("盤上の駒の成・不成を選んでいる場合", () => {
     beforeEach(() => {
       render(renderBoard({ promoting: true }));
+    });
+
+    test("移動先の升に、成るかを選んでいる手の行き先の地を付けること", () => {
+      const target = getSquareButton("4二").className;
+
+      expect(target).toContain(tsumeShogiToneClassNames.squarePromotionTarget);
     });
 
     test("成・不成の選択肢を出し、押した方を返すこと", () => {

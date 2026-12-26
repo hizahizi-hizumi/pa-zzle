@@ -348,6 +348,35 @@ describe("TsumeShogiTutorial", () => {
 
       expect(getMessageText()).toContain("成ると裏返って");
     });
+
+    test("王手になる升へ動かすと、成・不成の選択肢を覆いから抜くこと", () => {
+      tapSquare("7二");
+
+      const spotlit = getSpotlit();
+
+      expect(spotlit).toContain("成・不成");
+    });
+  });
+
+  describe("王手を伝える手順で、成・不成を選んでいる場合", () => {
+    beforeEach(() => {
+      renderTutorial(
+        performAll(checkStepProgress, [selectSquare(6, 1), selectSquare(7, 2)]),
+      );
+    });
+
+    test("本番と同じくEscで選択肢だけを閉じ、チュートリアルは閉じないこと", () => {
+      fireEvent.keyDown(screen.getByRole("button", { name: "成" }), {
+        key: "Escape",
+      });
+
+      const picker = screen.queryByRole("group", { name: "成・不成" });
+      const silver = getSquare("6一").getAttribute("aria-pressed");
+
+      expect(picker).toBeNull();
+      expect(silver).toBe("true");
+      expect(onClose).not.toHaveBeenCalled();
+    });
   });
 
   describe("王手した駒を取られて詰まなくなることを伝える手順の場合", () => {

@@ -14,9 +14,9 @@ import {
   tapTsumeShogiSessionSquare,
 } from "@/games/tsume-shogi/session/session";
 import { TsumeShogiClearAnimation } from "@/games/tsume-shogi/ui/board/clear/TsumeShogiClearAnimation";
-import { tsumeShogiBoardFrameStyle } from "@/games/tsume-shogi/ui/TsumeShogiBoardGroup";
 import { TsumeShogiHand } from "@/games/tsume-shogi/ui/TsumeShogiHand";
 import { goalFigure } from "@/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/figure-boards";
+import { tsumeShogiFigureSceneAttributes } from "@/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/figure-scene";
 import { tsumeShogiFigureSquareClassName } from "@/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/figure-size";
 import {
   HowToPlayBoard,
@@ -77,15 +77,16 @@ const goalFrames = listGoalFrames();
 const lastStep = goalFrames.length - 1;
 
 /**
- * 升の幅。スマートフォンでは例と同じ升にする。PC では、置き場所の幅に盤（5筋と淡く消える半升と縁）が収まり、
- * 高さに盤（4段と淡く消える半段と縁）・駒台・見せ直すボタンの段・遊び方の層が下に置くボタンの段が収まる大きさにし、例の升より大きくしない。
+ * 升の幅。盤と駒台は、周りに余白のある地の面に載せる。スマートフォンでは、例の升から余白の分だけ狭める。PC では、置き場所の幅に盤（5筋と淡く消える半升と縁）と余白が収まり、
+ * 高さに盤（4段と淡く消える半段と縁）・駒台・余白・見せ直すボタンの段・遊び方の層が下に置くボタンの段が収まる大きさにし、例の升より大きくしない。
  */
 const goalSquareClassName =
-  "lg:[--tsume-shogi-figure-square:min(4rem,calc((100cqw-var(--tsume-shogi-goal-frame))/5.5),calc((100cqh-var(--tsume-shogi-goal-replay-row)-var(--how-to-play-goal-below,0px)-var(--komadai-height)-4px-var(--tsume-shogi-goal-frame))*352/386/4.5))]";
+  "[--tsume-shogi-figure-square:min(3.75rem,calc((100vw-3.25rem-2*var(--tsume-shogi-goal-padding))/5.5))] lg:[--tsume-shogi-figure-square:min(4rem,calc((100cqw-2*var(--tsume-shogi-goal-padding)-var(--tsume-shogi-goal-frame))/5.5),calc((100cqh-2*var(--tsume-shogi-goal-padding)-var(--tsume-shogi-goal-replay-row)-var(--how-to-play-goal-below,0px)-var(--komadai-height)-4px-var(--tsume-shogi-goal-frame))*352/386/4.5))]";
 
 const goalSizeStyle = {
-  ...tsumeShogiBoardFrameStyle,
+  ...tsumeShogiFigureSceneAttributes.style,
   "--tsume-shogi-goal-replay-row": `${HOW_TO_PLAY_GOAL_REPLAY_ROW_HEIGHT_PX}px`,
+  "--tsume-shogi-goal-padding": "0.5rem",
   "--tsume-shogi-goal-frame": `${TSUME_SHOGI_FIGURE_LABELED_FRAME_MAX_PX}px`,
 } as CSSProperties;
 
@@ -142,11 +143,16 @@ export function GoalPlayback() {
         tsumeShogiFigureSquareClassName,
         goalSquareClassName,
       )}
+      {...tsumeShogiFigureSceneAttributes}
       style={goalSizeStyle}
     >
       <HowToPlayGoalFrame
         board={
-          <div role="img" aria-label="ゴールの盤面">
+          <div
+            role="img"
+            aria-label="ゴールの盤面"
+            className="rounded-lg bg-play-ground p-(--tsume-shogi-goal-padding)"
+          >
             <div inert className="inline-flex flex-col gap-1">
               <TsumeShogiClearAnimation
                 active={mated && !settled}
@@ -158,7 +164,6 @@ export function GoalPlayback() {
                   crop={goalFigure.crop}
                   coordinates
                   boardPieces={view.boardPieces}
-                  boardPieceIds={view.boardPieceIds}
                   selection={session.selection}
                   shownMoves={view.shownMoves}
                   shownMovesRestored={skipped}

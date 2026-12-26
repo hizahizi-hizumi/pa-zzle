@@ -6,12 +6,6 @@ export const TSUME_SHOGI_SQUARE_HEIGHT = 386;
 
 const BASE_ANGLE_DEGREES = 81;
 const APEX_ANGLE_DEGREES = 144;
-const CHAMFER = 9;
-
-export const TSUME_SHOGI_PIECE_SIDE_DEPTH = {
-  attacker: 9,
-  defender: 6,
-} as const;
 
 type PieceBody = { height: number; width: number };
 
@@ -44,7 +38,6 @@ const GLYPH_CENTER_RATIO = 0.55;
 
 type Point = readonly [x: number, y: number];
 
-/** insetPolygonで内側を求めるため、頂点は時計回り（yは下向き）に並べる。 */
 function createOutline({ height, width }: PieceBody): Point[] {
   const baseSlope = 1 / Math.tan((BASE_ANGLE_DEGREES * Math.PI) / 180);
   const roofSlope = Math.tan(
@@ -63,61 +56,6 @@ function createOutline({ height, width }: PieceBody): Point[] {
   ];
 }
 
-/** 凸多角形の各辺を `distance` だけ内側へ平行に移した多角形。 */
-function insetPolygon(points: readonly Point[], distance: number): Point[] {
-  const edges = points.map(([x1, y1], index) => {
-    const [x2, y2] = points[(index + 1) % points.length]!;
-    const dx = x2 - x1;
-    const dy = y2 - y1;
-    const length = Math.hypot(dx, dy);
-    return {
-      x: x1 - (dy / length) * distance,
-      y: y1 + (dx / length) * distance,
-      dx,
-      dy,
-    };
-  });
-  return edges.map((edge, index) => {
-    const previous = edges.at(index - 1)!;
-    const t =
-      ((edge.x - previous.x) * edge.dy - (edge.y - previous.y) * edge.dx) /
-      (previous.dx * edge.dy - previous.dy * edge.dx);
-    return [previous.x + previous.dx * t, previous.y + previous.dy * t];
-  });
-}
-
-function cross(origin: Point, a: Point, b: Point): number {
-  return (
-    (a[0] - origin[0]) * (b[1] - origin[1]) -
-    (a[1] - origin[1]) * (b[0] - origin[0])
-  );
-}
-
-function convexHull(points: readonly Point[]): Point[] {
-  const sorted = [...points].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
-  function buildChain(ordered: readonly Point[]): Point[] {
-    const chain: Point[] = [];
-    for (const point of ordered) {
-      while (
-        chain.length >= 2 &&
-        cross(chain.at(-2)!, chain.at(-1)!, point) <= 0
-      ) {
-        chain.pop();
-      }
-      chain.push(point);
-    }
-    return chain.slice(0, -1);
-  }
-  return [...buildChain(sorted), ...buildChain(sorted.toReversed())];
-}
-
-function extrudeTowardViewer(points: readonly Point[], depth: number): Point[] {
-  return convexHull([
-    ...points,
-    ...points.map(([x, y]): Point => [x, y + depth]),
-  ]);
-}
-
 function toPath(points: readonly Point[]): string {
   return `M${points.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join("L")}Z`;
 }
@@ -129,34 +67,17 @@ function flip(points: readonly Point[], height: number): Point[] {
 export type TsumeShogiPieceShape = {
   height: number;
   outline: string;
-  face: string;
-  solid: string;
   defenderOutline: string;
-  defenderFace: string;
-  defenderSolid: string;
   glyphCenterY: number;
 };
 
 function createPieceShape(type: TsumeShogiPieceType): TsumeShogiPieceShape {
   const body = pieceBodies[type];
   const outline = createOutline(body);
-  const face = insetPolygon(outline, CHAMFER);
-  const defenderOutline = flip(outline, body.height);
   return {
     height: body.height,
     outline: toPath(outline),
-    face: toPath(face),
-    solid: toPath(
-      extrudeTowardViewer(outline, TSUME_SHOGI_PIECE_SIDE_DEPTH.attacker),
-    ),
-    defenderOutline: toPath(defenderOutline),
-    defenderFace: toPath(flip(face, body.height)),
-    defenderSolid: toPath(
-      extrudeTowardViewer(
-        defenderOutline,
-        TSUME_SHOGI_PIECE_SIDE_DEPTH.defender,
-      ),
-    ),
+    defenderOutline: toPath(flip(outline, body.height)),
     glyphCenterY: body.height * GLYPH_CENTER_RATIO,
   };
 }
