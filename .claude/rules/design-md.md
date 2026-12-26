@@ -6,7 +6,8 @@ paths:
 
 # DESIGN.md 作成ルール
 
-- `PUZZLE-DESIGN.md` には「用語」と「値とトークン」だけを当てる
+- `DESIGN.md` には「`PUZZLE-DESIGN.md` の書く範囲」を除くすべての節を当てる
+- `PUZZLE-DESIGN.md` には「`PUZZLE-DESIGN.md` の書く範囲」「用語」「値とトークン」の3節だけを当てる
 
 ## 書く範囲
 
@@ -39,6 +40,13 @@ paths:
 - 一つの決まりは一か所にだけ書く
   - 複数の節に関わる決まりは、最も近い節に置き、他の節で言い直さない
 
+## `PUZZLE-DESIGN.md` の書く範囲
+
+- どのゲームにも当てはまる見せ方の決まりだけを書く
+- 決まりは「どの意味・状態のときに、どのトークン・線・形で見せるか」の単位で書く
+- 1つのゲームだけの見せ方は、そのパズルの仕様かコードに書く
+- ゲームと題材の物の名前は、決まりを当てる物の例としてだけ書く
+
 ## 用語
 
 - 表現の強さの段階は、平常・操作・解く場面・達成と呼ぶ
@@ -46,11 +54,12 @@ paths:
 ## 値とトークン
 
 - 正確な値（色値・数値・フォント名など）は書かない
+  - `PUZZLE-DESIGN.md` では、色の組を見分けられるかを判定するコントラスト比の下限は書いてよい
 - 値の正本への参照を、最初の `##` 節より前に1か所だけ置く
-  - `DESIGN.md` では `frontend/styles/globals.css` の `@theme`、`PUZZLE-DESIGN.md` では `frontend/styles/puzzle.css` を正本とする
+  - `DESIGN.md` では `frontend/styles/globals.css` の `@theme`、`PUZZLE-DESIGN.md` では `frontend/styles/puzzle.css` の `@theme` と `[data-play-scene]` を正本とする
 - YAML front matter やトークンのコードブロックは置かない
-- トークン名を書く・変える前に `@theme` を読み、そこにあるトークンだけを書く
-- トークン名は `@theme` の名前から先頭の `--` を除き、色のトークンは `--color-` も除いて書く（`--color-primary` は `primary`、`--radius-sm` は `radius-sm`）
+- トークン名を書く・変える前に正本を読み、そこにあるトークンだけを書く
+- トークン名は正本の名前から先頭の `--` を除き、色のトークンは `--color-` も除いて書く（`--color-primary` は `primary`、`--radius-sm` は `radius-sm`）
 - トークンは、名前と、そのトークンを使う意味・状態を言葉で定義した文で書く
 - トークンの定義を足す・変える・消すときは、同じ変更で、正本の CSS も揃える
 - 意味と使い分けを決めないまま、トークンや段階の定義を足さない

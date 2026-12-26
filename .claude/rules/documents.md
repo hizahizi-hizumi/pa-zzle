@@ -24,7 +24,7 @@ paths:
 | `APP.md` | アプリ全体の体験で大事にすること。アプリとゲームの分担 |
 | `GAME.md` | 1つのゲームを遊ぶ体験で、全ゲームに共通して大事にすること |
 | `DESIGN.md` | アプリ全体のデザインシステム。見た目・操作への反応・動き・音の使い分け |
-| `PUZZLE-DESIGN.md` | プレイ画面とチュートリアルの、背景・盤・盤の下の操作の見た目で、全ゲームに共通する決まり |
+| `PUZZLE-DESIGN.md` | プレイ画面とチュートリアルの背景・盤・盤の下の操作、プレイ画面の見出しの操作、遊び方の図の見た目で、全ゲームに共通する決まり |
 | `docs/パズル/` の難易度文書 | 難易度の意味と、作るときの手引き |
 | `docs/adr/` | `docs/adr/README.md` の作成基準を満たす意思決定の記録。何を、どんな前提で、何と比べて決め、なぜそうし、何が起きるか |
 
@@ -92,4 +92,4 @@ paths:
   - 全ゲームに共通する表示は「共通UI」と呼ぶ
   - 「パズル」はルール・題材・問題の種類を、「ゲーム」は一つのパズルを遊べる形にしたものを指す
 - `APP.md`・`GAME.md`・`DESIGN.md`・画面の文書は、ここに加えてそれぞれ `.claude/rules/app-md.md`・`.claude/rules/game-md.md`・`.claude/rules/design-md.md`・`.claude/rules/screen-docs.md` に従う
-- `PUZZLE-DESIGN.md` は、ここに加えて `.claude/rules/design-md.md` に従う
+- `PUZZLE-DESIGN.md` は、ここに加えて `.claude/rules/design-md.md` が `PUZZLE-DESIGN.md` に当てる節に従う

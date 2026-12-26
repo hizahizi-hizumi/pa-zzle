@@ -2,6 +2,8 @@
 paths:
   - "frontend/styles/globals.css"
   - "frontend/styles/puzzle.css"
+  - "frontend/src/components/play-recess-depths.ts"
+  - "frontend/src/components/PlayRecessFilter.tsx"
   - "frontend/src/assets/brand/pa-zzle-mark-filled.svg"
 ---
 
@@ -9,7 +11,9 @@ paths:
 
 - `PUZZLE-DESIGN.md` に定義するトークンは `puzzle.css` に、ほかは `globals.css` に置く
 - `puzzle.css` のトークンでは、以下の `DESIGN.md` を `PUZZLE-DESIGN.md` に読み替える
-- `shadow-recess*` の影の値を変えたら、同じ値を持つ `frontend/src/components/play-recess-depths.ts` も揃える
+- `puzzle.css` の `shadow-recess*` と、四角でない部品を同じ深さにへこませる `play-recess-depths.ts`・`PlayRecessFilter.tsx` は、どれかを変えたら同じ変更で揃える
+  - 影のずれ・ぼかし・濃さと、縁の光のずれは `play-recess-depths.ts` で揃え、ぼかしは CSS の値の半分にする
+  - 影の色と、縁の光の濃さは `PlayRecessFilter.tsx` で揃える
 - トークンを追加・削除・改名する前と、値の変更でトークンの意味や使い分けが変わる前に、`DESIGN.md` を読む
 - 追加するトークンは、意味と使い分けを `DESIGN.md` に定義する
   - 定義できないものは足さない
