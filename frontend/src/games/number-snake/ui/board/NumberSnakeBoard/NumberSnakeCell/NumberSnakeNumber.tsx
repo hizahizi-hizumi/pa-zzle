@@ -1,5 +1,8 @@
 import { playPartStyles } from "@/components/play-part-styles";
-import type { BoardPoint } from "@/games/number-snake/ui/board/board-geometry";
+import {
+  type BoardPoint,
+  V,
+} from "@/games/number-snake/ui/board/board-geometry";
 import { cn } from "@/lib/utils";
 
 type NumberSnakeNumberProps = {
@@ -11,9 +14,9 @@ type NumberSnakeNumberProps = {
   offset: BoardPoint;
 };
 
-const SINGLE_DIGIT_FONT_SIZE = 44;
+const SINGLE_DIGIT_FONT_SIZE = V === "now" ? 44 : 36;
 /** 2桁の数字も、胴に収める。 */
-const DOUBLE_DIGIT_FONT_SIZE = 40;
+const DOUBLE_DIGIT_FONT_SIZE = V === "now" ? 40 : 32;
 /** 数字の高さの中心を合わせるためにベースラインを下げる量の、字の大きさに対する割合。 */
 const BASELINE_SHIFT_RATIO = 0.355;
 
@@ -38,8 +41,11 @@ export function NumberSnakeNumber({
           className="absolute inset-0 size-full overflow-visible"
         >
           <text
-            x={offset.x}
-            y={offset.y + fontSize * BASELINE_SHIFT_RATIO}
+            x={V !== "now" && !completed ? 0 : offset.x}
+            y={
+              (V !== "now" && !completed ? 0 : offset.y) +
+              fontSize * BASELINE_SHIFT_RATIO
+            }
             textAnchor="middle"
             fontSize={fontSize}
             className={cn(

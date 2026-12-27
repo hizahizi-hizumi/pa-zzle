@@ -9,7 +9,8 @@ export type BoardPoint = { x: number; y: number };
 export const SHAPE_CELL_SIZE = 100;
 
 /** `SHAPE_CELL_SIZE` の座標での、胴の太さ。 */
-export const BODY_WIDTH = 56;
+export const V: string = (globalThis as { __v?: string }).__v ?? "c";
+export const BODY_WIDTH = V === "now" ? 56 : 46;
 
 const smallestBoardSize = Math.min(...numberSnakeBoardSizes);
 

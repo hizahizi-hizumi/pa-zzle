@@ -27,6 +27,7 @@ import {
   type BoardPoint,
   findCellAt,
   listFingerCells,
+  V,
 } from "@/games/number-snake/ui/board/board-geometry";
 import {
   hasModifierKey,
@@ -276,7 +277,7 @@ export function NumberSnakeBoard({
       })}
       className={cn(
         "relative size-full select-none [-webkit-touch-callout:none]",
-        playPartStyles.boardEdge,
+        V !== "c" && playPartStyles.boardEdge,
         trace && touchScrollLock === "board"
           ? "touch-none"
           : "touch-manipulation",

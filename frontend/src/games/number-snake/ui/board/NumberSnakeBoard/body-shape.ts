@@ -5,6 +5,7 @@ import {
   type BoardPoint,
   getCellCenter,
   SHAPE_CELL_SIZE,
+  V,
 } from "@/games/number-snake/ui/board/board-geometry";
 
 export type BodyEnd = {
@@ -51,7 +52,8 @@ const BORDER = 0.5;
 const BEND_START = 0.25;
 
 /** 顔としっぽの先を避けて、数字をつながる側へ寄せる幅。 */
-const endNumberShifts = { head: 13, tail: 4 } as const;
+const endNumberShifts =
+  V === "now" ? { head: 13, tail: 4 } : { head: 1, tail: 2 };
 
 function mix(from: BoardPoint, to: BoardPoint, ratio: number): BoardPoint {
   return {

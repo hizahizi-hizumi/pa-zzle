@@ -1,5 +1,6 @@
 import { playPartStyles } from "@/components/play-part-styles";
 import { getNumberSnakeCellPosition } from "@/games/number-snake/puzzle/board";
+import { V } from "@/games/number-snake/ui/board/board-geometry";
 import { cn } from "@/lib/utils";
 
 type NumberSnakeGridProps = {
@@ -40,7 +41,19 @@ export function NumberSnakeGrid({
         viewBox={`0 0 ${size} ${size}`}
         className="absolute inset-0 size-full"
       >
-        <path d={lines.join("")} className={playPartStyles.rule} />
+        {V === "c" ? (
+          Array.from({ length: size * size }, (_, i) => (
+            <circle
+              key={`${i}`}
+              cx={(i % size) + 0.5}
+              cy={Math.floor(i / size) + 0.5}
+              r={0.05}
+              className="fill-(--play-line-color)"
+            />
+          ))
+        ) : (
+          <path d={lines.join("")} className={playPartStyles.rule} />
+        )}
       </svg>
     </div>
   );

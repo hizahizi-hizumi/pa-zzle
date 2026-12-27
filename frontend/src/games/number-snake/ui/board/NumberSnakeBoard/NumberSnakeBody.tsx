@@ -1,10 +1,14 @@
 import type { NumberSnakeNumbers } from "@/games/number-snake/puzzle/board";
-import { SHAPE_CELL_SIZE } from "@/games/number-snake/ui/board/board-geometry";
+import {
+  SHAPE_CELL_SIZE,
+  V,
+} from "@/games/number-snake/ui/board/board-geometry";
 import type { BodySegment } from "@/games/number-snake/ui/board/NumberSnakeBoard/body-shape";
 import {
   NumberSnakeSegment,
   type SegmentKind,
 } from "@/games/number-snake/ui/board/NumberSnakeBoard/NumberSnakeBody/NumberSnakeSegment";
+import { ThinSnake } from "@/games/number-snake/ui/board/NumberSnakeBoard/NumberSnakeBody/ThinSnake";
 
 type NumberSnakeBodyProps = {
   size: number;
@@ -47,16 +51,20 @@ export function NumberSnakeBody({
       className="pointer-events-none absolute inset-0 size-full overflow-visible"
       fill="none"
     >
-      {segments.map((segment) => (
-        <NumberSnakeSegment
-          key={segment.number}
-          size={size}
-          segment={segment}
-          kind={getKind(segment.number)}
-          coveringSegment={findCoveringSegment(segment)}
-          completed={completed}
-        />
-      ))}
+      {V !== "now" && !completed && (
+        <ThinSnake size={size} segments={segments} getKind={getKind} />
+      )}
+      {(V === "now" || completed) &&
+        segments.map((segment) => (
+          <NumberSnakeSegment
+            key={segment.number}
+            size={size}
+            segment={segment}
+            kind={getKind(segment.number)}
+            coveringSegment={findCoveringSegment(segment)}
+            completed={completed}
+          />
+        ))}
     </svg>
   );
 }

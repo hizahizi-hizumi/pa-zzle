@@ -1,6 +1,7 @@
 import {
   BODY_WIDTH,
   getBoardUnit,
+  V,
 } from "@/games/number-snake/ui/board/board-geometry";
 import type { BodySegment } from "@/games/number-snake/ui/board/NumberSnakeBoard/body-shape";
 import { NumberSnakeEyes } from "@/games/number-snake/ui/board/NumberSnakeBoard/NumberSnakeBody/NumberSnakeSegment/NumberSnakeEyes";
@@ -69,6 +70,9 @@ function getEndPath({ end, body }: BodySegment): string | null {
   if (end.kind === "tail") {
     return tailPath;
   }
+  if (V !== "now") {
+    return "M0 -28C13 -28 24 -26 33 -19.5C42 -13 48.5 -8 48.5 0C48.5 8 42 13 33 19.5C24 26 13 28 0 28Z";
+  }
   return body ? connectedHeadPath : looseHeadPath;
 }
 
@@ -99,7 +103,7 @@ export function NumberSnakeSegment({
   const endTransform =
     end === null
       ? undefined
-      : `translate(${center.x} ${center.y}) rotate(${end.outwardAngle})`;
+      : `translate(${center.x} ${center.y}) rotate(${end.outwardAngle}) scale(${BODY_WIDTH / 56})`;
   const isHead = end?.kind === "head";
   const headMark = isHead ? { "data-head": "" } : {};
 
