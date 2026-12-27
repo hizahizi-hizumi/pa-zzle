@@ -14,30 +14,9 @@ import {
   hakoiriMusumeClassicLayout,
   parseHakoiriMusumeClassicBoard,
 } from "@/games/hakoiri-musume/puzzle/classic-board";
-import * as problemSeed from "@/games/problem-seed";
-
-// 問題集から引く問題は、seed をそのまま identity の seed にした同じ盤面の問題にする（どの問題を引いたかを seed で見分ける）。
-vi.mock("@/games/hakoiri-musume/problem-selection", async () => {
-  const { hakoiriMusumeClassicLayout, parseHakoiriMusumeClassicBoard } =
-    await import("@/games/hakoiri-musume/puzzle/classic-board");
-  return {
-    selectHakoiriMusumeProblemForDifficulty: (
-      _difficulty: string,
-      seed: string,
-    ) => ({
-      problem: {
-        layout: hakoiriMusumeClassicLayout,
-        pieces: parseHakoiriMusumeClassicBoard("v..vwssw.AAv.AAws...")!,
-      },
-      identity: { generatorVersion: "1", seed, conditions: {} },
-      workload: { optimalMoveCount: 1, preparationLength: 0 },
-    }),
-  };
-});
 
 afterEach(() => {
   cleanup();
-  vi.restoreAllMocks();
 });
 
 /**
@@ -61,7 +40,9 @@ describe("useHakoiriMusumePlay", () => {
   let result: RenderHookResult<HakoiriMusumePlay, unknown>["result"];
 
   beforeEach(() => {
-    result = renderHook(() => useHakoiriMusumePlay("1", problem)).result;
+    result = renderHook(() =>
+      useHakoiriMusumePlay("1", problem, createProblemId(problem.identity)),
+    ).result;
   });
 
   describe("同じ駒を続けて動かした場合", () => {
@@ -196,45 +177,5 @@ describe("useHakoiriMusumePlay", () => {
       expect(result.current.restartCount).toBe(0);
       expect(result.current.stepNotice).toBeNull();
     });
-  });
-});
-
-describe("最初に避ける問題を渡し、最初に引いた seed がその問題を指す場合", () => {
-  let result: RenderHookResult<HakoiriMusumePlay, unknown>["result"];
-
-  beforeEach(() => {
-    vi.spyOn(problemSeed, "createProblemSeed")
-      .mockReturnValueOnce("hakoiri-avoided")
-      .mockReturnValueOnce("hakoiri-other");
-    const avoidedProblemId = createProblemId({
-      generatorVersion: "1",
-      seed: "hakoiri-avoided",
-      conditions: {},
-    });
-    ({ result } = renderHook(() =>
-      useHakoiriMusumePlay("1", undefined, avoidedProblemId),
-    ));
-  });
-
-  test("seed を引き直して避ける問題と別の問題で始めること", () => {
-    expect(result.current.problemIdentity.seed).toBe("hakoiri-other");
-  });
-});
-
-describe("別の問題で最初に引いた seed が今と同じ問題を指す場合", () => {
-  let result: RenderHookResult<HakoiriMusumePlay, unknown>["result"];
-
-  beforeEach(() => {
-    vi.spyOn(problemSeed, "createProblemSeed")
-      .mockReturnValueOnce("hakoiri-current")
-      .mockReturnValueOnce("hakoiri-current")
-      .mockReturnValueOnce("hakoiri-other");
-    ({ result } = renderHook(() => useHakoiriMusumePlay("1")));
-  });
-
-  test("seed を引き直して今と別の問題を始めること", () => {
-    act(() => result.current.startNewProblem());
-
-    expect(result.current.problemIdentity.seed).toBe("hakoiri-other");
   });
 });

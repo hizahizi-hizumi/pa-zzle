@@ -5,7 +5,6 @@ import {
   type RenderHookResult,
   renderHook,
 } from "@testing-library/react";
-import { isInMinesweeperDifficultyBoardRange } from "@/games/minesweeper/difficulty";
 import {
   _private,
   type MinesweeperOperation,
@@ -16,6 +15,7 @@ import {
   listMinesweeperPoolEntries,
   toMinesweeperPoolIdentity,
 } from "@/games/minesweeper/problem/problem-pool";
+import { selectMinesweeperProblemForDifficulty } from "@/games/minesweeper/problem-selection";
 import {
   createMinesweeperSession,
   getMinesweeperSessionVisibleCells,
@@ -35,23 +35,23 @@ type MinesweeperPlayHook = RenderHookResult<
 const { createPlayState } = _private;
 
 describe("useMinesweeperPlay", () => {
-  describe("難易度だけを渡した場合", () => {
+  describe("問題集の問題を渡した場合", () => {
+    const selected = selectMinesweeperProblemForDifficulty(
+      "3",
+      "use-minesweeper-play",
+    );
     let hook: MinesweeperPlayHook;
 
     beforeEach(() => {
-      hook = renderHook(() => useMinesweeperPlay("3"));
+      hook = renderHook(() =>
+        useMinesweeperPlay("3", selected, createProblemId(selected.identity)),
+      );
     });
 
-    test("seedを生成してその難易度の問題集から選んだ問題を始めること", () => {
+    test("渡した問題を始めること", () => {
       const play = hook.result.current;
 
-      expect(play.problemIdentity.seed).not.toBe("");
-      expect(
-        isInMinesweeperDifficultyBoardRange(
-          "3",
-          play.problemIdentity.conditions,
-        ),
-      ).toBe(true);
+      expect(play.problemIdentity).toEqual(selected.identity);
       expect([play.rows, play.columns, play.mineCount]).toEqual([
         play.problemIdentity.conditions.rows,
         play.problemIdentity.conditions.columns,
@@ -124,16 +124,14 @@ describe("useMinesweeperPlay", () => {
         session,
         operation,
       } satisfies ReturnType<typeof createPlayState>);
-      return renderHook(() =>
-        useMinesweeperPlay("5", restored, undefined, problemId),
-      );
+      return renderHook(() => useMinesweeperPlay("5", restored, problemId));
     }
 
     describe("初期開示の盤面の場合", () => {
       let hook: MinesweeperPlayHook;
 
       beforeEach(() => {
-        hook = renderHook(() => useMinesweeperPlay("5", restored));
+        hook = renderHook(() => useMinesweeperPlay("5", restored, problemId));
       });
 
       test("その問題を初期開示から始めること", () => {
@@ -205,19 +203,6 @@ describe("useMinesweeperPlay", () => {
         });
       });
 
-      test("別の問題で同じ難易度の異なる問題を始めること", () => {
-        act(() => hook.result.current.startNewProblem());
-        const play = hook.result.current;
-
-        expect(play.problemIdentity.seed).not.toBe(identity.seed);
-        expect(
-          isInMinesweeperDifficultyBoardRange(
-            "5",
-            play.problemIdentity.conditions,
-          ),
-        ).toBe(true);
-      });
-
       describe("旗を立てた場合", () => {
         let firstId: number | undefined;
 
@@ -285,17 +270,14 @@ describe("useMinesweeperPlay", () => {
       test("画面を離れて戻っても、旗のまま続けること", () => {
         hook.unmount();
         const reopened = renderHook(() =>
-          useMinesweeperPlay("5", restored, undefined, problemId),
+          useMinesweeperPlay("5", restored, problemId),
         );
 
         expect(reopened.result.current.inputMode).toBe("flag");
       });
 
-      test.each([
-        ["リセット", "replay"],
-        ["別の問題", "startNewProblem"],
-      ] as const)("「%s」で、開くに戻すこと", (_, operation) => {
-        act(() => hook.result.current[operation]());
+      test("リセットで、開くに戻すこと", () => {
+        act(() => hook.result.current.replay());
         const { inputMode } = hook.result.current;
 
         expect(inputMode).toBe("reveal");
@@ -315,7 +297,7 @@ describe("useMinesweeperPlay", () => {
 
       test("盤面を捨てずに、開くから続けること", () => {
         const { result } = renderHook(() =>
-          useMinesweeperPlay("5", restored, undefined, problemId),
+          useMinesweeperPlay("5", restored, problemId),
         );
         const { inputMode, mistakeCount } = result.current;
 

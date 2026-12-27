@@ -48,12 +48,7 @@ export function PlayablePearlLoop({
     difficulty,
     problemId,
   );
-  const play = usePearlLoopPlay(
-    difficulty,
-    requestedProblem,
-    undefined,
-    problemId,
-  );
+  const play = usePearlLoopPlay(difficulty, requestedProblem, problemId);
   const { screenProps, diagnostics } = usePlayableGame({
     game: pearlLoopCatalogEntry,
     play,

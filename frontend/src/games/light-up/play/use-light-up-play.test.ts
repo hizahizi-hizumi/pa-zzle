@@ -15,20 +15,16 @@ import {
   placeLightUpSessionCell,
 } from "@/games/light-up/session/session";
 import { savePlayState } from "@/games/play-state-persistence";
-import { createProblemSeed } from "@/games/problem-seed";
-
-vi.mock("@/games/problem-seed", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/games/problem-seed")>()),
-  createProblemSeed: vi.fn(),
-}));
 
 type HookResult = { current: ReturnType<typeof useLightUpPlay> };
 
 const { createPlayState } = _private;
 
 const difficulty = "1";
-const initialSeed = "use-light-up-play";
-const initial = selectLightUpProblemForDifficulty(difficulty, initialSeed);
+const initial = selectLightUpProblemForDifficulty(
+  difficulty,
+  "use-light-up-play",
+);
 const startedAt = 1_000;
 
 /** seed で選ばれる L1 の問題（7×7）の答えのカメラ。 */
@@ -57,27 +53,25 @@ function renderRestoredPlay(
     session,
     operation,
   } satisfies ReturnType<typeof createPlayState>);
-  return renderHook(() =>
-    useLightUpPlay(difficulty, pooled, undefined, problemId),
-  ).result;
+  return renderHook(() => useLightUpPlay(difficulty, pooled, problemId)).result;
 }
 
 afterEach(() => {
   cleanup();
   window.localStorage.clear();
-  vi.mocked(createProblemSeed).mockReset();
 });
 
 describe("useLightUpPlay", () => {
-  describe("難易度だけを渡した場合", () => {
+  describe("問題を渡した場合", () => {
     let result: HookResult;
 
     beforeEach(() => {
-      vi.mocked(createProblemSeed).mockReturnValueOnce(initialSeed);
-      ({ result } = renderHook(() => useLightUpPlay(difficulty)));
+      ({ result } = renderHook(() =>
+        useLightUpPlay(difficulty, initial, createProblemId(initial.identity)),
+      ));
     });
 
-    test("seed で問題集から選んだ問題の、何も置いていない盤面でプレイを始めること", () => {
+    test("渡した問題の、何も置いていない盤面でプレイを始めること", () => {
       const { size, cells, progress, problemIdentity, operation } =
         result.current;
 

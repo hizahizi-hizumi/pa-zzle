@@ -48,12 +48,7 @@ export function PlayableShikaku({
     difficulty,
     problemId,
   );
-  const play = useShikakuPlay(
-    difficulty,
-    requestedProblem,
-    undefined,
-    problemId,
-  );
+  const play = useShikakuPlay(difficulty, requestedProblem, problemId);
   const { screenProps, diagnostics } = usePlayableGame({
     game: shikakuCatalogEntry,
     play,

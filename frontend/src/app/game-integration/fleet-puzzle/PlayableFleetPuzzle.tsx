@@ -48,12 +48,7 @@ export function PlayableFleetPuzzle({
     difficulty,
     problemId,
   );
-  const play = useFleetPuzzlePlay(
-    difficulty,
-    requestedProblem,
-    undefined,
-    problemId,
-  );
+  const play = useFleetPuzzlePlay(difficulty, requestedProblem, problemId);
   const { screenProps, diagnostics } = usePlayableGame({
     game: fleetPuzzleCatalogEntry,
     play,

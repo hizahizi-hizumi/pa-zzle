@@ -28,12 +28,7 @@ export function PlayableSolitaire({
     difficulty,
     problemId,
   );
-  const play = useSolitairePlay(
-    difficulty,
-    requestedProblem,
-    undefined,
-    problemId,
-  );
+  const play = useSolitairePlay(difficulty, requestedProblem, problemId);
   const { screenProps, diagnostics } = usePlayableGame({
     game: solitaireCatalogEntry,
     play,

@@ -4,17 +4,18 @@ import {
   createIceFloorMazeDiagnosticSnapshot,
 } from "@/games/ice-floor-maze/diagnostics";
 import { analyzeIceFloorMazeDifficulty } from "@/games/ice-floor-maze/problem/difficulty-analysis";
-import { selectIceFloorMazeProblemForDifficulty } from "@/games/ice-floor-maze/problem-selection";
+import { listIceFloorMazePoolProblemIds } from "@/games/ice-floor-maze/problem/problem-pool";
+import { selectIceFloorMazeProblemById } from "@/games/ice-floor-maze/problem-selection";
 
 const {
   parseIceFloorMazeDiagnosticSnapshot,
   restoreIceFloorMazeProblemFromDiagnosticSnapshot,
 } = _private;
 
-const selected = selectIceFloorMazeProblemForDifficulty(
+const selected = selectIceFloorMazeProblemById(
   "5",
-  "ice-floor-maze-diagnostics",
-);
+  listIceFloorMazePoolProblemIds("5")[0]!,
+)!;
 
 describe("createIceFloorMazeDiagnosticSnapshot", () => {
   const snapshot = createIceFloorMazeDiagnosticSnapshot({

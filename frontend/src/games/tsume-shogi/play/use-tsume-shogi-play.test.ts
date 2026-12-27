@@ -1,7 +1,6 @@
 import { createProblemId } from "@pa-zzle/shared/problem-id";
 import { act, cleanup, renderHook } from "@testing-library/react";
 import { savePlayState } from "@/games/play-state-persistence";
-import { createProblemSeed } from "@/games/problem-seed";
 import type { TsumeShogiOperation } from "@/games/tsume-shogi/play/tsume-shogi-operation";
 import {
   type TsumeShogiPlayState,
@@ -32,11 +31,6 @@ import {
   tapTsumeShogiSessionSquare,
   undoTsumeShogiSession,
 } from "@/games/tsume-shogi/session/session";
-
-vi.mock("@/games/problem-seed", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/games/problem-seed")>()),
-  createProblemSeed: vi.fn(),
-}));
 
 // 問題集の本体は画面を開いたときに読み込むので、テストではファイルの内容を先に置いておく。
 storeTsumeShogiProblemPool(problemPoolJson);
@@ -107,8 +101,7 @@ function saveFivePlyPlay(state: TsumeShogiPlayState): void {
 }
 
 function renderFivePlyPlay(): HookResult {
-  return renderHook(() => useTsumeShogiPlay("3", fivePly, undefined, fivePlyId))
-    .result;
+  return renderHook(() => useTsumeShogiPlay("3", fivePly, fivePlyId)).result;
 }
 
 function formatShownMoves(result: HookResult): string[] {
@@ -119,19 +112,19 @@ function formatShownMoves(result: HookResult): string[] {
 
 afterEach(() => {
   cleanup();
-  vi.mocked(createProblemSeed).mockReset();
 });
 
 describe("useTsumeShogiPlay", () => {
-  describe("難易度だけを渡した場合", () => {
+  describe("問題集の問題を渡した場合", () => {
     let result: HookResult;
 
     beforeEach(() => {
-      vi.mocked(createProblemSeed).mockReturnValueOnce(seed);
-      ({ result } = renderHook(() => useTsumeShogiPlay(difficulty)));
+      ({ result } = renderHook(() =>
+        useTsumeShogiPlay(difficulty, pooled, createProblemId(pooled.identity)),
+      ));
     });
 
-    test("問題集から選んだ問題の作業の量と問題集の中の位置を返すこと", () => {
+    test("渡した問題の作業の量と問題集の中の位置を返すこと", () => {
       const {
         problemIdentity,
         workload,
@@ -149,48 +142,6 @@ describe("useTsumeShogiPlay", () => {
       const { operation } = result.current;
 
       expect(operation).toBeNull();
-    });
-  });
-
-  describe("避ける問題を渡した場合", () => {
-    const otherSeed = "use-tsume-shogi-play-b";
-    const other = selectTsumeShogiProblemForDifficulty(difficulty, otherSeed);
-    let result: HookResult;
-
-    beforeEach(() => {
-      vi.mocked(createProblemSeed)
-        .mockReturnValueOnce(seed)
-        .mockReturnValueOnce(otherSeed);
-      ({ result } = renderHook(() =>
-        useTsumeShogiPlay(
-          difficulty,
-          undefined,
-          createProblemId(pooled.identity),
-        ),
-      ));
-    });
-
-    test("避ける問題を選ばずに選び直した問題で始めること", () => {
-      const { problemIdentity } = result.current;
-
-      expect(other.identity).not.toEqual(pooled.identity);
-      expect(problemIdentity).toEqual(other.identity);
-    });
-  });
-
-  describe("問題集の問題を指定した場合", () => {
-    let result: HookResult;
-
-    beforeEach(() => {
-      ({ result } = renderHook(() => useTsumeShogiPlay(difficulty, pooled)));
-    });
-
-    test("指定した問題と作業の量と問題集の中の位置で始めること", () => {
-      const { problemIdentity, workload, poolReference } = result.current;
-
-      expect(problemIdentity).toEqual(pooled.identity);
-      expect(workload).toEqual(pooled.workload);
-      expect(poolReference).toEqual(pooled.poolReference);
     });
   });
 

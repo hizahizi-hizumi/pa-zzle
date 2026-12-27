@@ -48,12 +48,7 @@ export function PlayableMagicSquare({
     difficulty,
     problemId,
   );
-  const play = useMagicSquarePlay(
-    difficulty,
-    requestedProblem,
-    undefined,
-    problemId,
-  );
+  const play = useMagicSquarePlay(difficulty, requestedProblem, problemId);
   const { screenProps, diagnostics } = usePlayableGame({
     game: magicSquareCatalogEntry,
     play,

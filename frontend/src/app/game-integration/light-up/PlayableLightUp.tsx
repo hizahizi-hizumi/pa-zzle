@@ -48,12 +48,7 @@ export function PlayableLightUp({
     difficulty,
     problemId,
   );
-  const play = useLightUpPlay(
-    difficulty,
-    requestedProblem,
-    undefined,
-    problemId,
-  );
+  const play = useLightUpPlay(difficulty, requestedProblem, problemId);
   const { screenProps, diagnostics } = usePlayableGame({
     game: lightUpCatalogEntry,
     play,

@@ -45,12 +45,7 @@ export function PlayableMake24({ difficulty, problemId }: PlayableMake24Props) {
     difficulty,
     problemId,
   );
-  const play = useMake24Play(
-    difficulty,
-    requestedProblem,
-    undefined,
-    problemId,
-  );
+  const play = useMake24Play(difficulty, requestedProblem, problemId);
   const { screenProps, diagnostics } = usePlayableGame({
     game: make24CatalogEntry,
     play,

@@ -48,12 +48,7 @@ export function PlayableNurikabe({
     difficulty,
     problemId,
   );
-  const play = useNurikabePlay(
-    difficulty,
-    requestedProblem,
-    undefined,
-    problemId,
-  );
+  const play = useNurikabePlay(difficulty, requestedProblem, problemId);
   const { screenProps, diagnostics } = usePlayableGame({
     game: nurikabeCatalogEntry,
     play,

@@ -7,24 +7,8 @@ import {
   findKotobaAtePoolEntry,
   findKotobaAtePoolEntryByProblemId,
   type KotobaAtePooledProblem,
-  listKotobaAtePoolEntries,
   toKotobaAtePooledProblem,
 } from "@/games/kotoba-ate/problem/problem-pool";
-import type { ProblemSeed } from "@/games/problem-seed";
-import { selectProblemPoolEntry } from "@/games/problem-selection";
-
-export function selectKotobaAteProblemForDifficulty(
-  difficulty: KotobaAteDifficulty,
-  seed: ProblemSeed,
-): KotobaAtePooledProblem {
-  return toKotobaAtePooledProblem(
-    selectProblemPoolEntry(
-      listKotobaAtePoolEntries(difficulty),
-      seed,
-      `level ${difficulty} Kotoba-ate`,
-    ),
-  );
-}
 
 export function restoreKotobaAteProblem(
   identity: KotobaAteRecordedProblemIdentity,

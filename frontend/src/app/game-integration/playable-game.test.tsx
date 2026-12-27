@@ -107,7 +107,6 @@ function createPlayingPlay(): TestPlay {
     elapsedMs: 5_000,
     result: null,
     replay: vi.fn(),
-    startNewProblem: vi.fn(),
     completeClearAnimation: vi.fn(),
   };
 }

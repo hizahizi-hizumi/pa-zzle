@@ -28,12 +28,7 @@ export function PlayableIceFloorMaze({
     difficulty,
     problemId,
   );
-  const play = useIceFloorMazePlay(
-    difficulty,
-    requestedProblem,
-    undefined,
-    problemId,
-  );
+  const play = useIceFloorMazePlay(difficulty, requestedProblem, problemId);
   const { screenProps, diagnostics } = usePlayableGame({
     game: iceFloorMazeCatalogEntry,
     play,

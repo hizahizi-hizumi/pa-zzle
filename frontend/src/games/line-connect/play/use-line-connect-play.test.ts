@@ -85,9 +85,8 @@ function renderPlay(
       },
     });
   }
-  return renderHook(() =>
-    useLineConnectPlay(difficulty, initial, undefined, problemId),
-  ).result;
+  return renderHook(() => useLineConnectPlay(difficulty, initial, problemId))
+    .result;
 }
 
 function press(result: HookResult, cells: readonly number[]): void {

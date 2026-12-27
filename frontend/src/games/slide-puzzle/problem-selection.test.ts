@@ -1,7 +1,6 @@
 import { difficultyLevels } from "@/games/difficulty";
 import {
   assessSlidePuzzleDifficulty,
-  type SlidePuzzleDifficulty,
   slidePuzzleDifficultyCriteria,
 } from "@/games/slide-puzzle/difficulty";
 import { analyzeSlidePuzzleDifficulty } from "@/games/slide-puzzle/problem/difficulty-analysis";
@@ -11,10 +10,11 @@ import type { SlidePuzzleProblemIdentity } from "@/games/slide-puzzle/problem/pr
 import {
   decodeSlidePuzzlePoolEntry,
   listSlidePuzzlePoolEntries,
+  listSlidePuzzlePoolProblemIds,
 } from "@/games/slide-puzzle/problem/problem-pool";
 import {
   restoreSlidePuzzlePooledProblem,
-  selectSlidePuzzleProblemForDifficulty,
+  selectSlidePuzzleProblemById,
 } from "@/games/slide-puzzle/problem-selection";
 import { isSolvableSlidePuzzleBoard } from "@/games/slide-puzzle/puzzle/rules";
 
@@ -85,32 +85,18 @@ describe("問題集", () => {
   );
 });
 
-describe("selectSlidePuzzleProblemForDifficulty", () => {
-  const difficulty: SlidePuzzleDifficulty = "3";
-  const poolEntries = listSlidePuzzlePoolEntries(difficulty);
-
-  test("同じ seed で同じ問題を選ぶこと", () => {
-    const first = selectSlidePuzzleProblemForDifficulty(difficulty, "seed-a");
-    const second = selectSlidePuzzleProblemForDifficulty(difficulty, "seed-a");
-
-    expect(second).toEqual(first);
-  });
+describe("selectSlidePuzzleProblemById", () => {
+  const [seed, size, scrambleLength, optimalMoveCount] =
+    listSlidePuzzlePoolEntries("3")[0]!;
+  const [problemId] = listSlidePuzzlePoolProblemIds("3");
 
   test("渡したレベルの問題集の項目を、その最短手数とともに選ぶこと", () => {
-    const selected = selectSlidePuzzleProblemForDifficulty(
-      difficulty,
-      "seed-a",
-    );
+    const selected = selectSlidePuzzleProblemById("3", problemId!);
 
-    expect(
-      poolEntries.some(
-        ([seed, boardSize, scrambleLength, optimalMoveCount]) =>
-          seed === selected.identity.seed &&
-          boardSize === selected.identity.conditions.size &&
-          scrambleLength === selected.identity.conditions.scrambleLength &&
-          optimalMoveCount === selected.optimalMoveCount,
-      ),
-    ).toBe(true);
+    expect(selected).toMatchObject({
+      identity: { seed, conditions: { size, scrambleLength } },
+      optimalMoveCount,
+    });
   });
 });
 

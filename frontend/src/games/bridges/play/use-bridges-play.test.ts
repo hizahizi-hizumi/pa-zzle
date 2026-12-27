@@ -19,22 +19,16 @@ import {
   cycleBridgesSessionEdge,
 } from "@/games/bridges/session/session";
 import { savePlayState } from "@/games/play-state-persistence";
-import { createProblemSeed } from "@/games/problem-seed";
-
-vi.mock("@/games/problem-seed", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/games/problem-seed")>()),
-  createProblemSeed: vi.fn(),
-}));
 
 type HookResult = { current: ReturnType<typeof useBridgesPlay> };
 
 const { createPlayState } = _private;
 
 const difficulty: BridgesDifficulty = "2";
-const initialSeed = "use-bridges-play-a";
-const otherSeed = "use-bridges-play-b";
-const initial = selectBridgesProblemForDifficulty(difficulty, initialSeed);
-const other = selectBridgesProblemForDifficulty(difficulty, otherSeed);
+const initial = selectBridgesProblemForDifficulty(
+  difficulty,
+  "use-bridges-play-a",
+);
 const solution = [1, 2, 1, 2, 2, 1, 2, 2, 1, 0, 2, 0, 1, 1, 1, 2, 0, 1, 1];
 const solutionSteps = solution.flatMap((count, edge) =>
   Array.from({ length: count }, () => edge),
@@ -73,26 +67,25 @@ function renderRestoredPlay(
   edgeNotice: BridgesEdgeNotice | null = null,
 ): HookResult {
   const problemId = storePlayState(pooled, session, edgeNotice);
-  return renderHook(() =>
-    useBridgesPlay(hookDifficulty, pooled, undefined, problemId),
-  ).result;
+  return renderHook(() => useBridgesPlay(hookDifficulty, pooled, problemId))
+    .result;
 }
 
 afterEach(() => {
   cleanup();
-  vi.mocked(createProblemSeed).mockReset();
 });
 
 describe("useBridgesPlay", () => {
-  describe("seed で問題を選んで始めた場合", () => {
+  describe("問題を渡した場合", () => {
     let result: HookResult;
 
     beforeEach(() => {
-      vi.mocked(createProblemSeed).mockReturnValueOnce(initialSeed);
-      ({ result } = renderHook(() => useBridgesPlay(difficulty)));
+      ({ result } = renderHook(() =>
+        useBridgesPlay(difficulty, initial, createProblemId(initial.identity)),
+      ));
     });
 
-    test("seed で選んだ問題を、橋の無い盤面で始めること", () => {
+    test("渡した問題を、橋の無い盤面で始めること", () => {
       const { problemIdentity, bridges, progress } = result.current;
 
       expect({ problemIdentity, bridges, progress }).toEqual({
@@ -107,7 +100,9 @@ describe("useBridgesPlay", () => {
     let result: HookResult;
 
     beforeEach(() => {
-      ({ result } = renderHook(() => useBridgesPlay(difficulty, initial)));
+      ({ result } = renderHook(() =>
+        useBridgesPlay(difficulty, initial, createProblemId(initial.identity)),
+      ));
     });
 
     test("橋を1本架けると、架けた辺と本数を橋の変化として返すこと", () => {
@@ -301,38 +296,6 @@ describe("useBridgesPlay", () => {
         problemId: createProblemId(initial.identity),
         status: "playing",
         empty: true,
-      });
-    });
-  });
-
-  describe("seed で選んだ問題に橋を架けた盤面の場合", () => {
-    let result: HookResult;
-
-    beforeEach(() => {
-      vi.mocked(createProblemSeed)
-        .mockReturnValueOnce(initialSeed)
-        .mockReturnValue(otherSeed);
-      const problemId = storePlayState(
-        initial,
-        placeBridges(initial.problem, [firstEdge], Date.now()),
-      );
-      ({ result } = renderHook(() =>
-        useBridgesPlay(difficulty, undefined, undefined, problemId),
-      ));
-    });
-
-    test("別の問題を始めると、今の問題を避けて選んだ問題を、橋の無い盤面で始めること", () => {
-      act(() => result.current.startNewProblem());
-      const { problemIdentity, bridges, status } = result.current;
-
-      expect({
-        problemIdentity,
-        empty: bridges.every((count) => count === 0),
-        status,
-      }).toEqual({
-        problemIdentity: other.identity,
-        empty: true,
-        status: "playing",
       });
     });
   });

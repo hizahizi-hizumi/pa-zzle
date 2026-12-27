@@ -28,12 +28,7 @@ export function PlayableWaterSort({
     difficulty,
     problemId,
   );
-  const play = useWaterSortPlay(
-    difficulty,
-    requestedProblem,
-    undefined,
-    problemId,
-  );
+  const play = useWaterSortPlay(difficulty, requestedProblem, problemId);
   const { screenProps, diagnostics } = usePlayableGame({
     game: waterSortCatalogEntry,
     play,

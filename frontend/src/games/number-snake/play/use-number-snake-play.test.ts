@@ -22,8 +22,9 @@ type HookResult = { current: ReturnType<typeof useNumberSnakePlay> };
 const { createPlayState } = _private;
 
 const difficulty = "1";
+const selected = selectNumberSnakeProblemForDifficulty(difficulty, "seed");
 const pooled: NumberSnakePooledProblem = {
-  ...selectNumberSnakeProblemForDifficulty(difficulty, "seed"),
+  ...selected,
   problem: { board: parseNumberSnakeBoard(["1 . 4", ". . .", "9 . ."]) },
 };
 const problemId = createProblemId(pooled.identity);
@@ -34,9 +35,8 @@ function renderRestoredPlay(session: NumberSnakeSession): HookResult {
     ...createPlayState(pooled, session.startedAt),
     session,
   } satisfies ReturnType<typeof createPlayState>);
-  return renderHook(() =>
-    useNumberSnakePlay(difficulty, pooled, undefined, problemId),
-  ).result;
+  return renderHook(() => useNumberSnakePlay(difficulty, pooled, problemId))
+    .result;
 }
 
 afterEach(() => {
@@ -45,14 +45,20 @@ afterEach(() => {
 });
 
 describe("useNumberSnakePlay", () => {
-  describe("難易度だけを渡した場合", () => {
+  describe("問題集の問題を渡した場合", () => {
     let result: HookResult;
 
     beforeEach(() => {
-      ({ result } = renderHook(() => useNumberSnakePlay(difficulty)));
+      ({ result } = renderHook(() =>
+        useNumberSnakePlay(
+          difficulty,
+          selected,
+          createProblemId(selected.identity),
+        ),
+      ));
     });
 
-    test("その難易度の問題を、見えている数字だけの盤面で始めること", () => {
+    test("渡した問題を、見えている数字だけの盤面で始めること", () => {
       const { board, numbers, progress, canUndo, canRestart } = result.current;
 
       expect(board.size).toBe(5);

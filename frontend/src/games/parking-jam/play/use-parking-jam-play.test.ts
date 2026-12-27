@@ -17,11 +17,9 @@ import {
   undoParkingJamSession,
 } from "@/games/parking-jam/session/session";
 import { savePlayState } from "@/games/play-state-persistence";
-import * as problemSeed from "@/games/problem-seed";
 
 afterEach(() => {
   cleanup();
-  vi.restoreAllMocks();
 });
 
 type HookResult = ReturnType<typeof useParkingJamPlay>;
@@ -38,34 +36,14 @@ const { solvabilityAnalysis, difficultyAnalysis } = restoreParkingJamProblem(
 );
 
 describe("useParkingJamPlay", () => {
-  describe("難易度だけを渡した場合", () => {
-    const difficulty: ParkingJamDifficulty = "2";
-    const seed = "parking-jam-level-2-selection";
-    const expected = selectParkingJamProblemForDifficulty(difficulty, seed);
-    let result: { current: HookResult };
-
-    beforeEach(() => {
-      vi.spyOn(problemSeed, "createProblemSeed").mockReturnValue(seed);
-      ({ result } = renderHook(() => useParkingJamPlay(difficulty)));
-    });
-
-    test("seedを生成してそのレベルの問題集から選んだ問題でプレイを開始すること", () => {
-      const { problemIdentity, board } = result.current;
-
-      expect(problemIdentity).toEqual(expected.identity);
-      expect(board).toEqual(expected.problem.board);
-    });
-  });
-
   describe("開始時に問題を渡す場合", () => {
     const given = selectParkingJamProblemForDifficulty("5", "given-problem");
     let result: { current: HookResult };
 
     beforeEach(() => {
-      vi.spyOn(problemSeed, "createProblemSeed").mockReturnValue(
-        "parking-jam-level-1-selection",
-      );
-      ({ result } = renderHook(() => useParkingJamPlay("1", given)));
+      ({ result } = renderHook(() =>
+        useParkingJamPlay("1", given, createProblemId(given.identity)),
+      ));
     });
 
     test("渡した問題でプレイを開始すること", () => {
@@ -73,18 +51,6 @@ describe("useParkingJamPlay", () => {
 
       expect(problemIdentity).toEqual(given.identity);
       expect(board).toEqual(given.problem.board);
-    });
-
-    test("新しい問題は開始時のレベルの問題集から選ぶこと", () => {
-      act(() => result.current.startNewProblem());
-      const { problemIdentity } = result.current;
-
-      expect(problemIdentity).toEqual(
-        selectParkingJamProblemForDifficulty(
-          "1",
-          "parking-jam-level-1-selection",
-        ).identity,
-      );
     });
   });
 
@@ -116,7 +82,7 @@ describe("useParkingJamPlay", () => {
         operation,
       } satisfies ReturnType<typeof createPlayState>);
       return renderHook(() =>
-        useParkingJamPlay(pooledDifficulty, pooled, undefined, problemId),
+        useParkingJamPlay(pooledDifficulty, pooled, problemId),
       ).result;
     }
 
@@ -125,7 +91,11 @@ describe("useParkingJamPlay", () => {
 
       beforeEach(() => {
         ({ result } = renderHook(() =>
-          useParkingJamPlay(pooledDifficulty, pooled),
+          useParkingJamPlay(
+            pooledDifficulty,
+            pooled,
+            createProblemId(pooled.identity),
+          ),
         ));
       });
 
@@ -259,7 +229,11 @@ describe("useParkingJamPlay", () => {
 
     beforeEach(() => {
       ({ result } = renderHook(() =>
-        useParkingJamPlay(pooledDifficulty, oneMoveProblem),
+        useParkingJamPlay(
+          pooledDifficulty,
+          oneMoveProblem,
+          createProblemId(oneMoveProblem.identity),
+        ),
       ));
     });
 

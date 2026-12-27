@@ -48,12 +48,7 @@ export function PlayableHitofudePuzzle({
     difficulty,
     problemId,
   );
-  const play = useHitofudePuzzlePlay(
-    difficulty,
-    requestedProblem,
-    undefined,
-    problemId,
-  );
+  const play = useHitofudePuzzlePlay(difficulty, requestedProblem, problemId);
   const { screenProps, diagnostics } = usePlayableGame({
     game: hitofudePuzzleCatalogEntry,
     play,

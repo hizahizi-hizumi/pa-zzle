@@ -5,10 +5,7 @@ import {
   _private,
   useShikakuPlay,
 } from "@/games/shikaku/play/use-shikaku-play";
-import {
-  listShikakuPoolProblemIds,
-  toShikakuPooledProblem,
-} from "@/games/shikaku/problem/problem-pool";
+import { toShikakuPooledProblem } from "@/games/shikaku/problem/problem-pool";
 import type { ShikakuRectangle } from "@/games/shikaku/puzzle/board";
 import {
   createShikakuSession,
@@ -46,9 +43,7 @@ function renderRestoredPlay(session: ShikakuSession): HookResult {
     ...createPlayState(pooled, session.startedAt),
     session,
   });
-  return renderHook(() =>
-    useShikakuPlay(difficulty, pooled, undefined, problemId),
-  ).result;
+  return renderHook(() => useShikakuPlay(difficulty, pooled, problemId)).result;
 }
 
 afterEach(() => {
@@ -57,21 +52,21 @@ afterEach(() => {
 });
 
 describe("useShikakuPlay", () => {
-  describe("難易度だけを渡した場合", () => {
+  describe("問題を渡した場合", () => {
     let result: HookResult;
 
     beforeEach(() => {
-      ({ result } = renderHook(() => useShikakuPlay(difficulty)));
+      ({ result } = renderHook(() =>
+        useShikakuPlay(difficulty, pooled, createProblemId(pooled.identity)),
+      ));
     });
 
-    test("その難易度の問題集の、何も引いていない盤面でプレイを始めること", () => {
+    test("渡した問題の、何も引いていない盤面でプレイを始めること", () => {
       const { rectangles, progress, problemIdentity } = result.current;
 
       expect(rectangles).toEqual([]);
       expect(progress).toBe("playing");
-      expect(listShikakuPoolProblemIds(difficulty)).toContain(
-        createProblemId(problemIdentity),
-      );
+      expect(problemIdentity).toEqual(pooled.identity);
     });
   });
 

@@ -54,8 +54,7 @@ function createWrittenSession(
 type HookResult = { current: ReturnType<typeof useMake24Play> };
 
 function renderPlay(): HookResult {
-  return renderHook(() => useMake24Play("2", pooled, undefined, problemId))
-    .result;
+  return renderHook(() => useMake24Play("2", pooled, problemId)).result;
 }
 
 function renderRestoredPlay(state: Partial<PlayState>): HookResult {

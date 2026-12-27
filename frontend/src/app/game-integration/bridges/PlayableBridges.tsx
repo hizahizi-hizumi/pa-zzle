@@ -48,12 +48,7 @@ export function PlayableBridges({
     difficulty,
     problemId,
   );
-  const play = useBridgesPlay(
-    difficulty,
-    requestedProblem,
-    undefined,
-    problemId,
-  );
+  const play = useBridgesPlay(difficulty, requestedProblem, problemId);
   const { screenProps, diagnostics } = usePlayableGame({
     game: bridgesCatalogEntry,
     play,

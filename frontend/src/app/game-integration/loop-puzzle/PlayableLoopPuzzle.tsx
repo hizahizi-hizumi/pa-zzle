@@ -48,12 +48,7 @@ export function PlayableLoopPuzzle({
     difficulty,
     problemId,
   );
-  const play = useLoopPuzzlePlay(
-    difficulty,
-    requestedProblem,
-    undefined,
-    problemId,
-  );
+  const play = useLoopPuzzlePlay(difficulty, requestedProblem, problemId);
   const { screenProps, diagnostics } = usePlayableGame({
     game: loopPuzzleCatalogEntry,
     play,

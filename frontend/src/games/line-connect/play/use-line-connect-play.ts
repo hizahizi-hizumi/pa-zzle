@@ -1,5 +1,5 @@
-import { createProblemId, type ProblemId } from "@pa-zzle/shared/problem-id";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
+import { useCallback, useRef, useState } from "react";
 import type { BoardTraceStep } from "@/games/board-finger-trace";
 import type { LineConnectDifficulty } from "@/games/line-connect/difficulty";
 import type {
@@ -7,7 +7,6 @@ import type {
   LineConnectSolveWorkload,
 } from "@/games/line-connect/problem/problem";
 import type { LineConnectPooledProblem } from "@/games/line-connect/problem/problem-pool";
-import { selectLineConnectProblemForDifficulty } from "@/games/line-connect/problem-selection";
 import type {
   LineConnectBoard,
   LineConnectDirection,
@@ -41,22 +40,20 @@ import {
 } from "@/games/line-connect/session/session";
 import {
   applyPlaySession,
-  completePlayClearAnimation,
   type GamePlay,
   type GameProgress,
   type RestartableGamePlay,
-  startPlaySession,
   type UndoableGamePlay,
-  useSessionElapsedMs,
 } from "@/games/play";
 import { getNextOperationId } from "@/games/play-sound-effects";
-import {
-  type PlayStateCodec,
-  restorePlayState,
-  savePlayState,
-} from "@/games/play-state-persistence";
-import { selectProblemAvoiding } from "@/games/problem-selection";
+import type { PlayStateCodec } from "@/games/play-state-persistence";
 import { calculateTimeDeltaMs, type SpeedScoreRule } from "@/games/score";
+import {
+  createReplay,
+  defineGamePlay,
+  restoreGamePlay,
+  useGamePlay,
+} from "@/games/use-game-play";
 
 export type LineConnectResult = LineConnectSessionResult & {
   workload: LineConnectSolveWorkload;
@@ -168,46 +165,37 @@ function applySessionChange(
     : { ...applied, notice: { id: operationId, ...notice } };
 }
 
-function selectProblem(
-  difficulty: LineConnectDifficulty,
-  avoidedProblemId: ProblemId | undefined,
-): LineConnectPooledProblem {
-  return selectProblemAvoiding(
-    (seed) => selectLineConnectProblemForDifficulty(difficulty, seed),
-    avoidedProblemId,
-  ).problem;
-}
+const lineConnectPlayDefinition = defineGamePlay({
+  gameId: "line-connect",
+  createState: createPlayState,
+  codec: playStateCodec,
+  createHistoryEntry: ({ puzzleState: { lines, bastings } }) => ({
+    lines,
+    bastings,
+  }),
+  replay: createReplay<LineConnectPlayState>(createLineConnectSession, {
+    notice: null,
+  }),
+  getSessionResult: getLineConnectSessionResult,
+  createResult: (sessionResult, { workload }) =>
+    createLineConnectResult(sessionResult, workload),
+});
 
 export function useLineConnectPlay(
   difficulty: LineConnectDifficulty,
-  initialProblem?: LineConnectPooledProblem,
-  avoidedProblemId?: ProblemId,
-  playProblemId?: ProblemId,
+  pooledProblem: LineConnectPooledProblem,
+  problemId: ProblemId,
 ): LineConnectPlay {
   const [play, setPlay] = useState(() =>
-    restorePlayState(
-      "line-connect",
-      playProblemId,
-      () =>
-        createPlayState(
-          initialProblem ?? selectProblem(difficulty, avoidedProblemId),
-          Date.now(),
-        ),
-      {
-        codec: playStateCodec,
-        createHistoryEntry: ({ puzzleState: { lines, bastings } }) => ({
-          lines,
-          bastings,
-        }),
-      },
-    ),
+    restoreGamePlay(lineConnectPlayDefinition, pooledProblem, problemId),
   );
-  useEffect(
-    () => savePlayState("line-connect", playProblemId, play, playStateCodec),
-    [playProblemId, play],
-  );
-  const { session, progress, problemIdentity, workload, notice } = play;
-  const elapsedMs = useSessionElapsedMs(session);
+  const gamePlay = useGamePlay(lineConnectPlayDefinition, {
+    difficulty,
+    problemId,
+    play,
+    setPlay,
+  });
+  const { session, notice } = play;
   const { problem, puzzleState } = session;
 
   // 同じ拒否や同じ変化が続いても、別の操作として知らせる。
@@ -305,47 +293,8 @@ export function useLineConnectPlay(
     });
   }, []);
 
-  const replay = useCallback(() => {
-    const startedAt = Date.now();
-    setPlay((current) => ({
-      ...startPlaySession(
-        current,
-        createLineConnectSession(current.session.problem, startedAt),
-      ),
-      notice: null,
-    }));
-  }, []);
-
-  const startNewProblem = useCallback(() => {
-    setPlay(
-      createPlayState(
-        selectProblem(difficulty, createProblemId(problemIdentity)),
-        Date.now(),
-      ),
-    );
-  }, [difficulty, problemIdentity]);
-
-  const completeClearAnimation = useCallback(() => {
-    setPlay(completePlayClearAnimation);
-  }, []);
-
-  const result = useMemo(() => {
-    const sessionResult = getLineConnectSessionResult(session);
-    return sessionResult
-      ? createLineConnectResult(sessionResult, workload)
-      : null;
-  }, [session, workload]);
-
   return {
-    difficulty,
-    problemIdentity,
-    session,
-    status: session.status,
-    progress,
-    startedAt: session.startedAt,
-    completedAt: session.clearedAt,
-    elapsedMs,
-    result,
+    ...gamePlay,
     board: problem.board,
     drawing: puzzleState,
     notice,
@@ -360,9 +309,6 @@ export function useLineConnectPlay(
     releaseSelection,
     undo,
     restart,
-    replay,
-    startNewProblem,
-    completeClearAnimation,
   };
 }
 

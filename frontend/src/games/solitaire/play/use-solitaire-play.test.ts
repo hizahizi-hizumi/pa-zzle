@@ -1,7 +1,6 @@
 import { createProblemId } from "@pa-zzle/shared/problem-id";
 import { act, cleanup, renderHook } from "@testing-library/react";
 import { savePlayState } from "@/games/play-state-persistence";
-import { createProblemSeed } from "@/games/problem-seed";
 import {
   _private,
   type SolitaireOperation,
@@ -49,34 +48,9 @@ vi.mock(
   },
 );
 
-vi.mock("@/games/problem-seed", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/games/problem-seed")>()),
-  createProblemSeed: vi.fn(),
-}));
-
-const { initialSeed, otherSeed } = vi.hoisted(() => ({
-  initialSeed: "use-solitaire-play-a",
-  otherSeed: "use-solitaire-play-b",
-}));
-
-// 問題選択自体はproblem-selectionのテストに任せ、ここでは選択結果を固定する。
-vi.mock("@/games/solitaire/problem-selection", async () => {
-  const { listSolitairePoolEntries, restoreSolitairePoolEntry } = await import(
-    "@/games/solitaire/problem/problem-pool"
-  );
-  return {
-    selectSolitaireProblemForDifficulty(_difficulty: string, seed: string) {
-      return restoreSolitairePoolEntry(
-        listSolitairePoolEntries(seed === otherSeed ? "2" : "1")[0]!,
-      );
-    },
-  };
-});
-
 afterEach(() => {
   cleanup();
   progressOverride.value = null;
-  vi.mocked(createProblemSeed).mockReset();
 });
 
 const { createPlayState, solitairePlayStateCodec } = _private;
@@ -144,8 +118,7 @@ function renderRestoredPlay(
     } satisfies ReturnType<typeof createPlayState>,
     solitairePlayStateCodec,
   );
-  return renderHook(() => useSolitairePlay("1", pooled, undefined, problemId))
-    .result;
+  return renderHook(() => useSolitairePlay("1", pooled, problemId)).result;
 }
 
 describe("useSolitairePlay", () => {
@@ -153,7 +126,7 @@ describe("useSolitairePlay", () => {
     let result: HookResult;
 
     beforeEach(() => {
-      ({ result } = renderHook(() => useSolitairePlay("1", pooled)));
+      ({ result } = renderHook(() => useSolitairePlay("1", pooled, problemId)));
     });
 
     test("知らせを出さず、待ったも盤面を戻すもできないこと", () => {
@@ -353,38 +326,20 @@ describe("useSolitairePlay", () => {
     });
   });
 
-  describe("seed で問題を選んで始めた場合", () => {
-    const other = restoreSolitairePoolEntry(listSolitairePoolEntries("2")[0]!);
+  describe("問題を渡した場合", () => {
     let result: HookResult;
 
     beforeEach(() => {
-      vi.mocked(createProblemSeed)
-        .mockReturnValueOnce(initialSeed)
-        .mockReturnValue(otherSeed);
-      ({ result } = renderHook(() => useSolitairePlay("1")));
+      ({ result } = renderHook(() => useSolitairePlay("1", pooled, problemId)));
     });
 
-    test("seed で選んだ問題を、配った直後の盤面で始めること", () => {
+    test("渡した問題を、配った直後の盤面で始めること", () => {
       const { problemIdentity, state, progress } = result.current;
 
       expect({ problemIdentity, state, progress }).toEqual({
         problemIdentity: pooled.identity,
         state: dealtState,
         progress: "playing",
-      });
-    });
-
-    test("別の問題では、今の問題を避けて選んだ問題を配った直後の盤面で始めること", () => {
-      act(() => result.current.startNewProblem());
-      const { problemIdentity, state, moveCount } = result.current;
-
-      expect({ problemIdentity, state, moveCount }).toEqual({
-        problemIdentity: other.identity,
-        state: createSolitaireInitialState(
-          other.problem.columns,
-          other.problem.stock,
-        ),
-        moveCount: 0,
       });
     });
   });

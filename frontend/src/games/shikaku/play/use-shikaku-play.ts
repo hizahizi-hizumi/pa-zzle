@@ -1,20 +1,12 @@
-import { createProblemId, type ProblemId } from "@pa-zzle/shared/problem-id";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
+import { useCallback, useRef, useState } from "react";
 import {
   applyPlaySession,
-  completePlayClearAnimation,
   type GamePlay,
   type RestartableGamePlay,
-  startPlaySession,
   type UndoableGamePlay,
-  useSessionElapsedMs,
 } from "@/games/play";
 import { getNextOperationId } from "@/games/play-sound-effects";
-import {
-  restorePlayState,
-  savePlayState,
-} from "@/games/play-state-persistence";
-import { selectProblemAvoiding } from "@/games/problem-selection";
 import { calculateTimeDeltaMs, type SpeedScoreRule } from "@/games/score";
 import type { ShikakuDifficulty } from "@/games/shikaku/difficulty";
 import {
@@ -27,7 +19,6 @@ import type {
   ShikakuSolveWorkload,
 } from "@/games/shikaku/problem/problem";
 import type { ShikakuPooledProblem } from "@/games/shikaku/problem/problem-pool";
-import { selectShikakuProblemForDifficulty } from "@/games/shikaku/problem-selection";
 import type { ShikakuRectangle } from "@/games/shikaku/puzzle/board";
 import type { ShikakuDrawnRectangle } from "@/games/shikaku/puzzle/transitions";
 import { findRemovedShikakuRectangle } from "@/games/shikaku/puzzle/transitions";
@@ -48,6 +39,12 @@ import {
   type ShikakuSessionResult,
   undoShikakuSession,
 } from "@/games/shikaku/session/session";
+import {
+  createReplay,
+  defineGamePlay,
+  restoreGamePlay,
+  useGamePlay,
+} from "@/games/use-game-play";
 
 export type ShikakuResult = ShikakuSessionResult & {
   workload: ShikakuSolveWorkload;
@@ -132,44 +129,34 @@ function applyOperation(
       };
 }
 
-function selectProblem(
-  difficulty: ShikakuDifficulty,
-  avoidedProblemId: ProblemId | undefined,
-): ShikakuPooledProblem {
-  return selectProblemAvoiding(
-    (seed) => selectShikakuProblemForDifficulty(difficulty, seed),
-    avoidedProblemId,
-  ).problem;
-}
+const shikakuPlayDefinition = defineGamePlay({
+  gameId: "shikaku",
+  createState: createPlayState,
+  codec: shikakuPlayStateCodec,
+  createHistoryEntry: (session) => session.puzzleState,
+  replay: createReplay<ShikakuPlayState>(createShikakuSession, {
+    operation: null,
+  }),
+  getSessionResult: getShikakuSessionResult,
+  createResult: (sessionResult, { workload }) =>
+    createShikakuResult(sessionResult, workload),
+});
 
 export function useShikakuPlay(
   difficulty: ShikakuDifficulty,
-  // 問題集から引けない記録を遊び直せないものとして呼び出し側で扱えるよう、identity ではなく引いた問題を受け取る。
-  initialProblem?: ShikakuPooledProblem,
-  avoidedProblemId?: ProblemId,
-  playProblemId?: ProblemId,
+  pooledProblem: ShikakuPooledProblem,
+  problemId: ProblemId,
 ): ShikakuPlay {
   const [play, setPlay] = useState(() =>
-    restorePlayState(
-      "shikaku",
-      playProblemId,
-      () =>
-        createPlayState(
-          initialProblem ?? selectProblem(difficulty, avoidedProblemId),
-          Date.now(),
-        ),
-      {
-        codec: shikakuPlayStateCodec,
-        createHistoryEntry: (session) => session.puzzleState,
-      },
-    ),
+    restoreGamePlay(shikakuPlayDefinition, pooledProblem, problemId),
   );
-  useEffect(
-    () => savePlayState("shikaku", playProblemId, play, shikakuPlayStateCodec),
-    [playProblemId, play],
-  );
-  const { session, progress, problemIdentity, workload } = play;
-  const elapsedMs = useSessionElapsedMs(session);
+  const gamePlay = useGamePlay(shikakuPlayDefinition, {
+    difficulty,
+    problemId,
+    play,
+    setPlay,
+  });
+  const { session } = play;
   const nextOperationId = useRef(getNextOperationId(play.operation));
 
   const drawRectangle = useCallback((rectangle: ShikakuRectangle) => {
@@ -205,45 +192,8 @@ export function useShikakuPlay(
     );
   }, []);
 
-  const replay = useCallback(() => {
-    const startedAt = Date.now();
-    setPlay((current) => ({
-      ...startPlaySession(
-        current,
-        createShikakuSession(current.session.problem, startedAt),
-      ),
-      operation: null,
-    }));
-  }, []);
-
-  const startNewProblem = useCallback(() => {
-    setPlay(
-      createPlayState(
-        selectProblem(difficulty, createProblemId(problemIdentity)),
-        Date.now(),
-      ),
-    );
-  }, [difficulty, problemIdentity]);
-
-  const completeClearAnimation = useCallback(() => {
-    setPlay(completePlayClearAnimation);
-  }, []);
-
-  const result = useMemo(() => {
-    const sessionResult = getShikakuSessionResult(session);
-    return sessionResult ? createShikakuResult(sessionResult, workload) : null;
-  }, [session, workload]);
-
   return {
-    difficulty,
-    problemIdentity,
-    session,
-    status: session.status,
-    progress,
-    startedAt: session.startedAt,
-    completedAt: session.clearedAt,
-    elapsedMs,
-    result,
+    ...gamePlay,
     rectangles: session.puzzleState,
     operation: play.operation,
     canUndo: canUndoShikakuSession(session),
@@ -252,9 +202,6 @@ export function useShikakuPlay(
     removeRectangle,
     undo,
     restart,
-    replay,
-    startNewProblem,
-    completeClearAnimation,
   };
 }
 

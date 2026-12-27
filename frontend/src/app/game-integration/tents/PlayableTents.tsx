@@ -45,7 +45,7 @@ export function PlayableTents({ difficulty, problemId }: PlayableTentsProps) {
     difficulty,
     problemId,
   );
-  const play = useTentsPlay(difficulty, requestedProblem, undefined, problemId);
+  const play = useTentsPlay(difficulty, requestedProblem, problemId);
   const { screenProps, diagnostics } = usePlayableGame({
     game: tentsCatalogEntry,
     play,

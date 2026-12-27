@@ -1,6 +1,6 @@
-import { createProblemId, type ProblemId } from "@pa-zzle/shared/problem-id";
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
 import { isRecordObject } from "@pa-zzle/shared/type-guards";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import type { MinesweeperDifficulty } from "@/games/minesweeper/difficulty";
 import type { MinesweeperInputMode } from "@/games/minesweeper/input-mode";
 import {
@@ -8,7 +8,6 @@ import {
   type MinesweeperIdentifiedProblem,
   type MinesweeperProblemIdentity,
 } from "@/games/minesweeper/problem/problem";
-import { selectMinesweeperProblemForDifficulty } from "@/games/minesweeper/problem-selection";
 import type { MinesweeperPuzzleState } from "@/games/minesweeper/puzzle/state";
 import {
   calculateMinesweeperPlayScore,
@@ -28,21 +27,19 @@ import {
 } from "@/games/minesweeper/session/session";
 import {
   applyPlaySession,
-  completePlayClearAnimation,
   type GamePlay,
   type GameProgress,
   getProgressAfterSessionChange,
-  startPlaySession,
-  useSessionElapsedMs,
 } from "@/games/play";
 import { getNextOperationId } from "@/games/play-sound-effects";
-import {
-  type PlayStateCodec,
-  restorePlayState,
-  savePlayState,
-} from "@/games/play-state-persistence";
-import { selectProblemAvoiding } from "@/games/problem-selection";
+import type { PlayStateCodec } from "@/games/play-state-persistence";
 import { calculateTimeDeltaMs, type SpeedScoreRule } from "@/games/score";
+import {
+  createReplay,
+  defineGamePlay,
+  restoreGamePlay,
+  useGamePlay,
+} from "@/games/use-game-play";
 
 export type MinesweeperOperation =
   | {
@@ -201,46 +198,35 @@ function applyOperation(
       };
 }
 
-function selectProblem(
-  difficulty: MinesweeperDifficulty,
-  avoidedProblemId: ProblemId | undefined,
-): MinesweeperIdentifiedProblem {
-  return selectProblemAvoiding(
-    (seed) => selectMinesweeperProblemForDifficulty(difficulty, seed),
-    avoidedProblemId,
-  ).problem;
-}
+const minesweeperPlayDefinition = defineGamePlay({
+  gameId: "minesweeper",
+  createState: createPlayState,
+  codec: minesweeperPlayStateCodec,
+  createHistoryEntry: null,
+  replay: createReplay<MinesweeperPlayState>(createMinesweeperSession, {
+    operation: null,
+    inputMode: "reveal",
+  }),
+  getSessionResult: getMinesweeperSessionResult,
+  createResult: (sessionResult, { problemFacts }) =>
+    createMinesweeperResult(sessionResult, problemFacts),
+});
 
 export function useMinesweeperPlay(
   difficulty: MinesweeperDifficulty,
-  initialProblem?: MinesweeperIdentifiedProblem,
-  avoidedProblemId?: ProblemId,
-  playProblemId?: ProblemId,
+  pooledProblem: MinesweeperIdentifiedProblem,
+  problemId: ProblemId,
 ): MinesweeperPlay {
   const [play, setPlay] = useState(() =>
-    restorePlayState(
-      "minesweeper",
-      playProblemId,
-      () =>
-        createPlayState(
-          initialProblem ?? selectProblem(difficulty, avoidedProblemId),
-          Date.now(),
-        ),
-      { codec: minesweeperPlayStateCodec, createHistoryEntry: null },
-    ),
+    restoreGamePlay(minesweeperPlayDefinition, pooledProblem, problemId),
   );
-  useEffect(
-    () =>
-      savePlayState(
-        "minesweeper",
-        playProblemId,
-        play,
-        minesweeperPlayStateCodec,
-      ),
-    [playProblemId, play],
-  );
-  const { session, problemIdentity, problemFacts } = play;
-  const elapsedMs = useSessionElapsedMs(session);
+  const gamePlay = useGamePlay(minesweeperPlayDefinition, {
+    difficulty,
+    problemId,
+    play,
+    setPlay,
+  });
+  const { session, problemFacts } = play;
   const nextOperationId = useRef(getNextOperationId(play.operation));
 
   const revealCell = useCallback((cellIndex: number) => {
@@ -295,48 +281,8 @@ export function useMinesweeperPlay(
     setPlay((current) => ({ ...current, inputMode }));
   }, []);
 
-  const replay = useCallback(() => {
-    const startedAt = Date.now();
-    setPlay((current) => ({
-      ...startPlaySession(
-        current,
-        createMinesweeperSession(current.session.problem, startedAt),
-      ),
-      operation: null,
-      inputMode: "reveal",
-    }));
-  }, []);
-
-  const startNewProblem = useCallback(() => {
-    setPlay(
-      createPlayState(
-        selectProblem(difficulty, createProblemId(problemIdentity)),
-        Date.now(),
-      ),
-    );
-  }, [difficulty, problemIdentity]);
-
-  const completeClearAnimation = useCallback(() => {
-    setPlay(completePlayClearAnimation);
-  }, []);
-
-  const result = useMemo(() => {
-    const sessionResult = getMinesweeperSessionResult(session);
-    return sessionResult
-      ? createMinesweeperResult(sessionResult, problemFacts)
-      : null;
-  }, [problemFacts, session]);
-
   return {
-    difficulty,
-    problemIdentity,
-    session,
-    status: session.status,
-    progress: play.progress,
-    startedAt: session.startedAt,
-    completedAt: session.clearedAt,
-    elapsedMs,
-    result,
+    ...gamePlay,
     rows: session.problem.board.rows,
     columns: session.problem.board.columns,
     mineCount: problemFacts.mineCount,
@@ -349,9 +295,6 @@ export function useMinesweeperPlay(
     revealCell,
     toggleFlag,
     chordCell,
-    replay,
-    startNewProblem,
-    completeClearAnimation,
   };
 }
 

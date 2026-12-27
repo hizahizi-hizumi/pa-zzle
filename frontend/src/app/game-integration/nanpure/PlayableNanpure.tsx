@@ -28,12 +28,7 @@ export function PlayableNanpure({
     difficulty,
     problemId,
   );
-  const play = useNanpurePlay(
-    difficulty,
-    requestedProblem,
-    undefined,
-    problemId,
-  );
+  const play = useNanpurePlay(difficulty, requestedProblem, problemId);
   const { screenProps, diagnostics } = usePlayableGame({
     game: nanpureCatalogEntry,
     play,

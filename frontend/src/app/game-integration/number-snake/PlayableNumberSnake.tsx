@@ -48,12 +48,7 @@ export function PlayableNumberSnake({
     difficulty,
     problemId,
   );
-  const play = useNumberSnakePlay(
-    difficulty,
-    requestedProblem,
-    undefined,
-    problemId,
-  );
+  const play = useNumberSnakePlay(difficulty, requestedProblem, problemId);
   const { screenProps, diagnostics } = usePlayableGame({
     game: numberSnakeCatalogEntry,
     play,

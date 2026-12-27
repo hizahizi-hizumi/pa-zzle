@@ -52,12 +52,7 @@ export function PlayableTsumeShogi({
     difficulty,
     problemId,
   );
-  const play = useTsumeShogiPlay(
-    difficulty,
-    requestedProblem,
-    undefined,
-    problemId,
-  );
+  const play = useTsumeShogiPlay(difficulty, requestedProblem, problemId);
   const { poolReference } = play;
   // 問題が替わるまでは同じ関数を渡し、記録を作り直さない。
   const createPoolPlayRecord = useCallback(

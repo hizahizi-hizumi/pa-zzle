@@ -48,12 +48,7 @@ export function PlayablePackingPuzzle({
     difficulty,
     problemId,
   );
-  const play = usePackingPuzzlePlay(
-    difficulty,
-    requestedProblem,
-    undefined,
-    problemId,
-  );
+  const play = usePackingPuzzlePlay(difficulty, requestedProblem, problemId);
   const { screenProps, diagnostics } = usePlayableGame({
     game: packingPuzzleCatalogEntry,
     play,

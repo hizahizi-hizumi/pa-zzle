@@ -1,21 +1,14 @@
-import { createProblemId, type ProblemId } from "@pa-zzle/shared/problem-id";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
+import { useCallback, useMemo, useRef, useState } from "react";
 import {
   applyPlaySession,
-  completePlayClearAnimation,
   type GamePlay,
   type GameProgress,
   type RestartableGamePlay,
-  startPlaySession,
   type UndoableGamePlay,
-  useSessionElapsedMs,
 } from "@/games/play";
 import { getNextOperationId } from "@/games/play-sound-effects";
-import {
-  restorePlayState,
-  savePlayState,
-} from "@/games/play-state-persistence";
-import { selectProblemAvoiding } from "@/games/problem-selection";
+import type { PlayStateCodec } from "@/games/play-state-persistence";
 import { calculateTimeDeltaMs, type SpeedScoreRule } from "@/games/score";
 import type { TentsDifficulty } from "@/games/tents/difficulty";
 import type {
@@ -23,7 +16,6 @@ import type {
   TentsSolveWorkload,
 } from "@/games/tents/problem/problem";
 import type { TentsPooledProblem } from "@/games/tents/problem/problem-pool";
-import { selectTentsProblemForDifficulty } from "@/games/tents/problem-selection";
 import type {
   TentsPlacement,
   TentsPlacements,
@@ -51,6 +43,12 @@ import {
   takeTentsSessionSnapshot,
   undoTentsSession,
 } from "@/games/tents/session/session";
+import {
+  createReplay,
+  defineGamePlay,
+  restoreGamePlay,
+  useGamePlay,
+} from "@/games/use-game-play";
 
 /** 効果音と盤面の反応を操作ごとに流すため、`id` は操作ごとに増やす。 */
 export type TentsOperation = {
@@ -148,6 +146,16 @@ function createPlayState(
   };
 }
 
+// なぞりの途中で開き直したら、その後のなぞりが前の張らない印を消さないよう、付いた所までで終わったことにする。
+const tentsPlayStateCodec: PlayStateCodec<TentsPlayState> = {
+  serialize(state) {
+    return { ...state, sweepBase: null };
+  },
+  deserialize(value) {
+    return value as TentsPlayState;
+  },
+};
+
 function applyBoardOperation(
   state: TentsPlayState,
   operationId: number,
@@ -202,16 +210,6 @@ function cancelSweepState(state: TentsPlayState): TentsPlayState {
       };
 }
 
-function selectProblem(
-  difficulty: TentsDifficulty,
-  avoidedProblemId: ProblemId | undefined,
-): TentsPooledProblem {
-  return selectProblemAvoiding(
-    (seed) => selectTentsProblemForDifficulty(difficulty, seed),
-    avoidedProblemId,
-  ).problem;
-}
-
 function clearOperationIfChanged(
   current: TentsPlayState,
   next: TentsPlayState,
@@ -221,33 +219,35 @@ function clearOperationIfChanged(
     : { ...next, operation: null, sweepBase: null };
 }
 
+const tentsPlayDefinition = defineGamePlay({
+  gameId: "tents",
+  createState: createPlayState,
+  codec: tentsPlayStateCodec,
+  createHistoryEntry: takeTentsSessionSnapshot,
+  replay: createReplay<TentsPlayState>(createTentsSession, {
+    operation: null,
+    sweepBase: null,
+  }),
+  getSessionResult: getTentsSessionResult,
+  createResult: (sessionResult, { workload }) =>
+    createTentsResult(sessionResult, workload),
+});
+
 export function useTentsPlay(
   difficulty: TentsDifficulty,
-  // 問題集から引けない記録を遊び直せないものとして呼び出し側で扱えるよう、identity ではなく引いた問題を受け取る。
-  initialProblem?: TentsPooledProblem,
-  avoidedProblemId?: ProblemId,
-  playProblemId?: ProblemId,
+  pooledProblem: TentsPooledProblem,
+  problemId: ProblemId,
 ): TentsPlay {
   const [play, setPlay] = useState(() =>
-    restorePlayState(
-      "tents",
-      playProblemId,
-      () =>
-        createPlayState(
-          initialProblem ?? selectProblem(difficulty, avoidedProblemId),
-          Date.now(),
-        ),
-      { createHistoryEntry: takeTentsSessionSnapshot },
-    ),
+    restoreGamePlay(tentsPlayDefinition, pooledProblem, problemId),
   );
-  useEffect(
-    () =>
-      // なぞりの途中で開き直したら、その後のなぞりが前の張らない印を消さないよう、付いた所までで終わったことにする。
-      savePlayState("tents", playProblemId, { ...play, sweepBase: null }),
-    [playProblemId, play],
-  );
-  const { session, progress, problemIdentity, workload } = play;
-  const elapsedMs = useSessionElapsedMs(session);
+  const gamePlay = useGamePlay(tentsPlayDefinition, {
+    difficulty,
+    problemId,
+    play,
+    setPlay,
+  });
+  const { session } = play;
   const nextOperationId = useRef(getNextOperationId(play.operation));
 
   const cycleCell = useCallback(
@@ -303,48 +303,10 @@ export function useTentsPlay(
     );
   }, []);
 
-  const replay = useCallback(() => {
-    const startedAt = Date.now();
-    setPlay((current) => ({
-      ...startPlaySession(
-        current,
-        createTentsSession(current.session.problem, startedAt),
-      ),
-      operation: null,
-      sweepBase: null,
-    }));
-  }, []);
-
-  const startNewProblem = useCallback(() => {
-    setPlay(
-      createPlayState(
-        selectProblem(difficulty, createProblemId(problemIdentity)),
-        Date.now(),
-      ),
-    );
-  }, [difficulty, problemIdentity]);
-
-  const completeClearAnimation = useCallback(() => {
-    setPlay(completePlayClearAnimation);
-  }, []);
-
   const board = useMemo(() => getTentsSessionBoardView(session), [session]);
 
-  const result = useMemo(() => {
-    const sessionResult = getTentsSessionResult(session);
-    return sessionResult ? createTentsResult(sessionResult, workload) : null;
-  }, [session, workload]);
-
   return {
-    difficulty,
-    problemIdentity,
-    session,
-    status: session.status,
-    progress,
-    startedAt: session.startedAt,
-    completedAt: session.clearedAt,
-    elapsedMs,
-    result,
+    ...gamePlay,
     board,
     removedTentCount: getTentsSessionRemovedTentCount(session),
     operation: play.operation,
@@ -357,9 +319,6 @@ export function useTentsPlay(
     cancelSweep,
     undo,
     restart,
-    replay,
-    startNewProblem,
-    completeClearAnimation,
   };
 }
 

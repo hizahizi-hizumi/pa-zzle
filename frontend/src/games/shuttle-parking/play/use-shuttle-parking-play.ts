@@ -1,21 +1,13 @@
-import { createProblemId, type ProblemId } from "@pa-zzle/shared/problem-id";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
+import { useCallback, useRef, useState } from "react";
 import {
   applyPlaySession,
-  completePlayClearAnimation,
   type GamePlay,
   type GameProgress,
   type RestartableGamePlay,
-  startPlaySession,
   type UndoableGamePlay,
-  useSessionElapsedMs,
 } from "@/games/play";
 import { getNextOperationId } from "@/games/play-sound-effects";
-import {
-  restorePlayState,
-  savePlayState,
-} from "@/games/play-state-persistence";
-import { selectProblemAvoiding } from "@/games/problem-selection";
 import { calculateTimeDeltaMs, type SpeedScoreRule } from "@/games/score";
 import type { ShuttleParkingDifficulty } from "@/games/shuttle-parking/difficulty";
 import {
@@ -27,7 +19,6 @@ import type {
   ShuttleParkingProblem,
   ShuttleParkingProblemIdentity,
 } from "@/games/shuttle-parking/problem/problem";
-import { selectShuttleParkingProblemForDifficulty } from "@/games/shuttle-parking/problem-selection";
 import type { ShuttleParkingGuardedExitBlock } from "@/games/shuttle-parking/puzzle/guarded-exit";
 import type {
   ShuttleParkingCarId,
@@ -52,6 +43,12 @@ import {
   type ShuttleParkingSessionResult,
   undoShuttleParkingSession,
 } from "@/games/shuttle-parking/session/session";
+import {
+  createReplay,
+  defineGamePlay,
+  restoreGamePlay,
+  useGamePlay,
+} from "@/games/use-game-play";
 
 const SHUTTLE_PARKING_GAME_ID = "shuttle-parking";
 
@@ -141,40 +138,33 @@ function createPlayState(
   };
 }
 
-function selectProblem(
-  difficulty: ShuttleParkingDifficulty,
-  avoidedProblemId: ProblemId | undefined,
-): ShuttleParkingIdentifiedProblem {
-  return selectProblemAvoiding(
-    (seed) => selectShuttleParkingProblemForDifficulty(difficulty, seed),
-    avoidedProblemId,
-  ).problem;
-}
+const shuttleParkingPlayDefinition = defineGamePlay({
+  gameId: SHUTTLE_PARKING_GAME_ID,
+  createState: createPlayState,
+  createHistoryEntry: (session) => session.puzzleState,
+  replay: createReplay<ShuttleParkingPlayState>(createShuttleParkingSession, {
+    operation: null,
+  }),
+  getSessionResult: getShuttleParkingSessionResult,
+  createResult: (sessionResult, { speedReference }) =>
+    createShuttleParkingResult(sessionResult, speedReference),
+});
 
 export function useShuttleParkingPlay(
   difficulty: ShuttleParkingDifficulty,
-  initialProblem?: ShuttleParkingIdentifiedProblem,
-  avoidedProblemId?: ProblemId,
-  playProblemId?: ProblemId,
+  pooledProblem: ShuttleParkingIdentifiedProblem,
+  problemId: ProblemId,
 ): ShuttleParkingPlay {
-  const [play, setPlay] = useState<ShuttleParkingPlayState>(() =>
-    restorePlayState(
-      SHUTTLE_PARKING_GAME_ID,
-      playProblemId,
-      () =>
-        createPlayState(
-          initialProblem ?? selectProblem(difficulty, avoidedProblemId),
-          Date.now(),
-        ),
-      { createHistoryEntry: (session) => session.puzzleState },
-    ),
+  const [play, setPlay] = useState(() =>
+    restoreGamePlay(shuttleParkingPlayDefinition, pooledProblem, problemId),
   );
-  useEffect(
-    () => savePlayState(SHUTTLE_PARKING_GAME_ID, playProblemId, play),
-    [playProblemId, play],
-  );
-  const { session, problemIdentity, speedReference } = play;
-  const elapsedMs = useSessionElapsedMs(session);
+  const gamePlay = useGamePlay(shuttleParkingPlayDefinition, {
+    difficulty,
+    problemId,
+    play,
+    setPlay,
+  });
+  const { session } = play;
   const nextOperationId = useRef(getNextOperationId(play.operation));
 
   const exitCar = useCallback((carId: ShuttleParkingCarId) => {
@@ -236,49 +226,10 @@ export function useShuttleParkingPlay(
     });
   }, []);
 
-  const replay = useCallback(() => {
-    const startedAt = Date.now();
-    setPlay((current) => ({
-      ...startPlaySession(
-        current,
-        createShuttleParkingSession(current.session.problem, startedAt),
-      ),
-      operation: null,
-    }));
-  }, []);
-
-  const startNewProblem = useCallback(() => {
-    setPlay(
-      createPlayState(
-        selectProblem(difficulty, createProblemId(problemIdentity)),
-        Date.now(),
-      ),
-    );
-  }, [difficulty, problemIdentity]);
-
-  const completeClearAnimation = useCallback(() => {
-    setPlay(completePlayClearAnimation);
-  }, []);
-
   const isStuck = isShuttleParkingSessionStuck(session);
 
-  const result = useMemo(() => {
-    const sessionResult = getShuttleParkingSessionResult(session);
-    return sessionResult
-      ? createShuttleParkingResult(sessionResult, speedReference)
-      : null;
-  }, [session, speedReference]);
-
   return {
-    difficulty,
-    problemIdentity,
-    session,
-    status: session.status,
-    progress: play.progress,
-    startedAt: session.startedAt,
-    completedAt: session.clearedAt,
-    elapsedMs,
-    result,
+    ...gamePlay,
     problem: session.problem,
     state: session.puzzleState,
     operation: play.operation,
@@ -289,8 +240,5 @@ export function useShuttleParkingPlay(
     exitCar,
     undo,
     restart,
-    replay,
-    startNewProblem,
-    completeClearAnimation,
   };
 }

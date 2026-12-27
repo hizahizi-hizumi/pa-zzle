@@ -48,12 +48,7 @@ export function PlayableFukumenzan({
     difficulty,
     problemId,
   );
-  const play = useFukumenzanPlay(
-    difficulty,
-    requestedProblem,
-    undefined,
-    problemId,
-  );
+  const play = useFukumenzanPlay(difficulty, requestedProblem, problemId);
   const { screenProps, diagnostics } = usePlayableGame({
     game: fukumenzanCatalogEntry,
     play,

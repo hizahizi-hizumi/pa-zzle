@@ -48,12 +48,7 @@ export function PlayableKotobaAte({
     difficulty,
     problemId,
   );
-  const play = useKotobaAtePlay(
-    difficulty,
-    requestedProblem,
-    undefined,
-    problemId,
-  );
+  const play = useKotobaAtePlay(difficulty, requestedProblem, problemId);
   const { screenProps, diagnostics } = usePlayableGame({
     game: kotobaAteCatalogEntry,
     play,

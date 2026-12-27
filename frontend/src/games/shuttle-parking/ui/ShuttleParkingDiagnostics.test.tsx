@@ -1,15 +1,16 @@
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { createShuttleParkingDiagnosticSnapshot } from "@/games/shuttle-parking/diagnostics";
-import { selectShuttleParkingProblemForDifficulty } from "@/games/shuttle-parking/problem-selection";
+import { listShuttleParkingPoolProblemIds } from "@/games/shuttle-parking/problem/problem-pool";
+import { selectShuttleParkingProblemById } from "@/games/shuttle-parking/problem-selection";
 import { ShuttleParkingDiagnostics } from "@/games/shuttle-parking/ui/ShuttleParkingDiagnostics";
 
 afterEach(cleanup);
 
 describe("ShuttleParkingDiagnostics", () => {
-  const selected = selectShuttleParkingProblemForDifficulty(
+  const selected = selectShuttleParkingProblemById(
     "4",
-    "shuttle-parking-diagnostics-dialog",
-  );
+    listShuttleParkingPoolProblemIds("4")[0]!,
+  )!;
 
   beforeEach(() => {
     render(

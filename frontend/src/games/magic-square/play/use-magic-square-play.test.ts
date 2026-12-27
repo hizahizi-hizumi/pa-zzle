@@ -19,12 +19,6 @@ import {
   selectMagicSquareSessionCell,
 } from "@/games/magic-square/session/session";
 import { savePlayState } from "@/games/play-state-persistence";
-import { createProblemSeed } from "@/games/problem-seed";
-
-vi.mock("@/games/problem-seed", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/games/problem-seed")>()),
-  createProblemSeed: vi.fn(),
-}));
 
 type HookResult = { current: ReturnType<typeof useMagicSquarePlay> };
 
@@ -86,19 +80,17 @@ function renderRestoredPlay(
     inputMode,
     operation,
   });
-  return renderHook(() =>
-    useMagicSquarePlay(difficulty, pooled, undefined, problemId),
-  ).result;
+  return renderHook(() => useMagicSquarePlay(difficulty, pooled, problemId))
+    .result;
 }
 
 afterEach(() => {
   cleanup();
-  vi.mocked(createProblemSeed).mockReset();
   window.sessionStorage.clear();
 });
 
 describe("useMagicSquarePlay", () => {
-  describe("難易度だけを渡した場合", () => {
+  describe("問題集の問題を渡した場合", () => {
     let result: HookResult;
     const selected = selectMagicSquareProblemForDifficulty(
       difficulty,
@@ -106,11 +98,16 @@ describe("useMagicSquarePlay", () => {
     );
 
     beforeEach(() => {
-      vi.mocked(createProblemSeed).mockReturnValue("use-magic-square-play");
-      ({ result } = renderHook(() => useMagicSquarePlay(difficulty)));
+      ({ result } = renderHook(() =>
+        useMagicSquarePlay(
+          difficulty,
+          selected,
+          createProblemId(selected.identity),
+        ),
+      ));
     });
 
-    test("問題集から選んだ問題の盤面で、どのマスも選ばずにプレイを始めること", () => {
+    test("渡した問題の盤面で、どのマスも選ばずにプレイを始めること", () => {
       const { board, selectedCellIndex, progress, problemIdentity } =
         result.current;
 
@@ -132,7 +129,13 @@ describe("useMagicSquarePlay", () => {
     let result: HookResult;
 
     beforeEach(() => {
-      ({ result } = renderHook(() => useMagicSquarePlay(difficulty, initial)));
+      ({ result } = renderHook(() =>
+        useMagicSquarePlay(
+          difficulty,
+          initial,
+          createProblemId(initial.identity),
+        ),
+      ));
     });
 
     test("マスを選ばずに数を押すと、選んだマスの無い不成立の知らせを返すこと", () => {
@@ -365,51 +368,6 @@ describe("useMagicSquarePlay", () => {
         "value",
         null,
       ]);
-    });
-  });
-
-  describe("別の問題がある難易度の場合", () => {
-    let result: HookResult;
-    const otherDifficulty = "2";
-    const seeds = ["other-a", "other-b", "other-c", "other-d"];
-    const problemIds = seeds.map((seed) =>
-      createProblemId(
-        selectMagicSquareProblemForDifficulty(otherDifficulty, seed).identity,
-      ),
-    );
-
-    beforeEach(() => {
-      for (const seed of seeds) {
-        vi.mocked(createProblemSeed).mockReturnValueOnce(seed);
-      }
-      vi.mocked(createProblemSeed).mockReturnValue("other-e");
-      ({ result } = renderHook(() => useMagicSquarePlay(otherDifficulty)));
-    });
-
-    test("別の問題を選ぶと今と違う問題を始めること", () => {
-      act(() => result.current.startNewProblem());
-
-      const problemId = createProblemId(result.current.problemIdentity);
-
-      expect(problemId).not.toBe(problemIds[0]);
-    });
-  });
-
-  describe("記録から復元した問題を渡した場合", () => {
-    let result: HookResult;
-    const restored = selectMagicSquareProblemForDifficulty("5", "restored");
-
-    beforeEach(() => {
-      ({ result } = renderHook(() => useMagicSquarePlay("5", restored)));
-    });
-
-    test("seed を引かずにその問題でプレイを始めること", () => {
-      const { problemIdentity } = result.current;
-
-      expect([
-        problemIdentity,
-        vi.mocked(createProblemSeed).mock.calls,
-      ]).toEqual([restored.identity, []]);
     });
   });
 });

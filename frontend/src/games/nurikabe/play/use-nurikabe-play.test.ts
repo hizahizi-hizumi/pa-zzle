@@ -9,7 +9,6 @@ import {
   encodeNurikabePoolEntry,
   toNurikabePooledProblem,
 } from "@/games/nurikabe/problem/problem-pool";
-import { selectNurikabeProblemForDifficulty } from "@/games/nurikabe/problem-selection";
 import {
   createInitialNurikabeBoard,
   parseNurikabeClueRows,
@@ -23,12 +22,6 @@ import {
   startNurikabeSessionStroke,
 } from "@/games/nurikabe/session/session";
 import { savePlayState } from "@/games/play-state-persistence";
-import { createProblemSeed } from "@/games/problem-seed";
-
-vi.mock("@/games/problem-seed", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/games/problem-seed")>()),
-  createProblemSeed: vi.fn(),
-}));
 
 type HookResult = { current: ReturnType<typeof useNurikabePlay> };
 
@@ -67,53 +60,23 @@ function renderRestoredPlay(
     session,
     operation,
   } satisfies ReturnType<typeof createPlayState>);
-  return renderHook(() =>
-    useNurikabePlay(difficulty, pooled, undefined, problemId),
-  ).result;
+  return renderHook(() => useNurikabePlay(difficulty, pooled, problemId))
+    .result;
 }
 
 afterEach(() => {
   cleanup();
   window.sessionStorage.clear();
-  vi.mocked(createProblemSeed).mockReset();
 });
 
 describe("useNurikabePlay", () => {
-  describe("難易度だけを渡した場合", () => {
-    const initialSeed = "use-nurikabe-play-a";
-    const otherSeed = "use-nurikabe-play-b";
-    const initial = selectNurikabeProblemForDifficulty(difficulty, initialSeed);
-    const other = selectNurikabeProblemForDifficulty(difficulty, otherSeed);
-    let result: HookResult;
-
-    beforeEach(() => {
-      vi.mocked(createProblemSeed)
-        .mockReturnValueOnce(initialSeed)
-        .mockReturnValueOnce(initialSeed)
-        .mockReturnValueOnce(otherSeed);
-      ({ result } = renderHook(() => useNurikabePlay(difficulty)));
-    });
-
-    test("seed で問題集から選んだ問題でプレイを始めること", () => {
-      const { problemIdentity, progress } = result.current;
-
-      expect(problemIdentity).toEqual(initial.identity);
-      expect(progress).toBe("playing");
-    });
-
-    test("別の問題を始めると、今の問題を避けて選んだ問題で始めること", () => {
-      act(() => result.current.startNewProblem());
-      const { problemIdentity } = result.current;
-
-      expect(problemIdentity).toEqual(other.identity);
-    });
-  });
-
   describe("問題を渡した場合", () => {
     let result: HookResult;
 
     beforeEach(() => {
-      ({ result } = renderHook(() => useNurikabePlay(difficulty, pooled)));
+      ({ result } = renderHook(() =>
+        useNurikabePlay(difficulty, pooled, problemId),
+      ));
     });
 
     test("渡した問題の数字だけがある盤面でプレイを始めること", () => {

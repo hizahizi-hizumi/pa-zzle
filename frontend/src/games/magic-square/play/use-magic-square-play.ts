@@ -1,12 +1,11 @@
-import { createProblemId, type ProblemId } from "@pa-zzle/shared/problem-id";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
+import { useCallback, useMemo, useRef, useState } from "react";
 import type { MagicSquareDifficulty } from "@/games/magic-square/difficulty";
 import type {
   MagicSquareProblemIdentity,
   MagicSquareSolveWorkload,
 } from "@/games/magic-square/problem/problem";
 import type { MagicSquarePooledProblem } from "@/games/magic-square/problem/problem-pool";
-import { selectMagicSquareProblemForDifficulty } from "@/games/magic-square/problem-selection";
 import type { MagicSquareBoard } from "@/games/magic-square/puzzle/board";
 import {
   listMagicSquareLineEvaluations,
@@ -37,21 +36,19 @@ import {
 } from "@/games/magic-square/session/session";
 import {
   applyPlaySession,
-  completePlayClearAnimation,
   type GamePlay,
   type GameProgress,
   type RestartableGamePlay,
-  startPlaySession,
   type UndoableGamePlay,
-  useSessionElapsedMs,
 } from "@/games/play";
 import { getNextOperationId } from "@/games/play-sound-effects";
-import {
-  restorePlayState,
-  savePlayState,
-} from "@/games/play-state-persistence";
-import { selectProblemAvoiding } from "@/games/problem-selection";
 import { calculateTimeDeltaMs, type SpeedScoreRule } from "@/games/score";
+import {
+  createReplay,
+  defineGamePlay,
+  restoreGamePlay,
+  useGamePlay,
+} from "@/games/use-game-play";
 
 // 操作のidは効果音と拒否時の反応を操作ごとに識別するために使う。
 export type MagicSquareOperation =
@@ -128,16 +125,6 @@ function createPlayState(
   };
 }
 
-function selectProblem(
-  difficulty: MagicSquareDifficulty,
-  avoidedProblemId: ProblemId | undefined,
-): MagicSquarePooledProblem {
-  return selectProblemAvoiding(
-    (seed) => selectMagicSquareProblemForDifficulty(difficulty, seed),
-    avoidedProblemId,
-  ).problem;
-}
-
 function operateInPlay(
   current: MagicSquarePlayState,
   operate: (session: MagicSquareSession) => MagicSquareSession,
@@ -196,35 +183,37 @@ function inputValueInPlay(
     : { ...applyPlaySession(current, session), operation };
 }
 
+const magicSquarePlayDefinition = defineGamePlay({
+  gameId: "magic-square",
+  createState: createPlayState,
+  createHistoryEntry: ({ puzzleState }) => ({
+    puzzleState,
+    cellIndex: 0,
+  }),
+  replay: createReplay<MagicSquarePlayState>(createMagicSquareSession, {
+    inputMode: "value",
+    operation: null,
+  }),
+  getSessionResult: getMagicSquareSessionResult,
+  createResult: (sessionResult, { workload }) =>
+    createMagicSquareResult(sessionResult, workload),
+});
+
 export function useMagicSquarePlay(
   difficulty: MagicSquareDifficulty,
-  initialProblem?: MagicSquarePooledProblem,
-  avoidedProblemId?: ProblemId,
-  playProblemId?: ProblemId,
+  pooledProblem: MagicSquarePooledProblem,
+  problemId: ProblemId,
 ): MagicSquarePlay {
-  const [play, setPlay] = useState<MagicSquarePlayState>(() =>
-    restorePlayState(
-      "magic-square",
-      playProblemId,
-      () =>
-        createPlayState(
-          initialProblem ?? selectProblem(difficulty, avoidedProblemId),
-          Date.now(),
-        ),
-      {
-        createHistoryEntry: ({ puzzleState }) => ({
-          puzzleState,
-          cellIndex: 0,
-        }),
-      },
-    ),
+  const [play, setPlay] = useState(() =>
+    restoreGamePlay(magicSquarePlayDefinition, pooledProblem, problemId),
   );
-  useEffect(
-    () => savePlayState("magic-square", playProblemId, play),
-    [playProblemId, play],
-  );
-  const { session, problemIdentity, workload, inputMode } = play;
-  const elapsedMs = useSessionElapsedMs(session);
+  const gamePlay = useGamePlay(magicSquarePlayDefinition, {
+    difficulty,
+    problemId,
+    play,
+    setPlay,
+  });
+  const { session, inputMode } = play;
   const nextOperationId = useRef(getNextOperationId(play.operation));
 
   const selectCell = useCallback((cellIndex: number) => {
@@ -262,37 +251,6 @@ export function useMagicSquarePlay(
     setPlay((current) => operateInPlay(current, restartMagicSquareSession));
   }, []);
 
-  const replay = useCallback(() => {
-    const startedAt = Date.now();
-    setPlay((current) => ({
-      ...startPlaySession(
-        current,
-        createMagicSquareSession(current.session.problem, startedAt),
-      ),
-      inputMode: "value",
-      operation: null,
-    }));
-  }, []);
-
-  const startNewProblem = useCallback(() => {
-    setPlay(
-      createPlayState(
-        selectProblem(difficulty, createProblemId(problemIdentity)),
-        Date.now(),
-      ),
-    );
-  }, [difficulty, problemIdentity]);
-
-  const completeClearAnimation = useCallback(() => {
-    setPlay(completePlayClearAnimation);
-  }, []);
-
-  const result = useMemo(() => {
-    const sessionResult = getMagicSquareSessionResult(session);
-    return sessionResult
-      ? createMagicSquareResult(sessionResult, workload)
-      : null;
-  }, [session, workload]);
   const lineEvaluations = useMemo(
     () => listMagicSquareLineEvaluations(session.puzzleState),
     [session.puzzleState],
@@ -303,15 +261,7 @@ export function useMagicSquarePlay(
   );
 
   return {
-    difficulty,
-    problemIdentity,
-    session,
-    status: session.status,
-    progress: play.progress,
-    startedAt: session.startedAt,
-    completedAt: session.clearedAt,
-    elapsedMs,
-    result,
+    ...gamePlay,
     givens: session.problem.givens,
     board: session.puzzleState,
     selectedCellIndex: session.selectedCellIndex,
@@ -327,8 +277,5 @@ export function useMagicSquarePlay(
     toggleMemoInput,
     undo,
     restart,
-    replay,
-    startNewProblem,
-    completeClearAnimation,
   };
 }

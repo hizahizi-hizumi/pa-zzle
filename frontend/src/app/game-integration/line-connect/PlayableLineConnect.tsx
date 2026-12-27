@@ -4,6 +4,7 @@ import {
   type CompletedGamePlay,
   usePlayableGame,
 } from "@/app/game-integration/playable-game";
+import { useRequestedProblem } from "@/app/game-integration/requested-problem";
 import { createLineConnectDiagnosticSnapshot } from "@/games/line-connect/diagnostics";
 import type { LineConnectDifficulty } from "@/games/line-connect/difficulty";
 import {
@@ -42,15 +43,12 @@ export function PlayableLineConnect({
   difficulty,
   problemId,
 }: PlayableLineConnectProps) {
-  const requestedProblem = selectLineConnectProblemById(difficulty, problemId);
-  if (requestedProblem === null)
-    throw new Error("指定された問題を復元できません");
-  const play = useLineConnectPlay(
+  const requestedProblem = useRequestedProblem(
+    selectLineConnectProblemById,
     difficulty,
-    requestedProblem,
-    undefined,
     problemId,
   );
+  const play = useLineConnectPlay(difficulty, requestedProblem, problemId);
   const { screenProps, diagnostics } = usePlayableGame({
     game: lineConnectCatalogEntry,
     play,

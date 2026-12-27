@@ -4,18 +4,21 @@ import {
   createHakoiriMusumeDiagnosticSnapshot,
 } from "@/games/hakoiri-musume/diagnostics";
 import { createHakoiriMusumeProblemIdentity } from "@/games/hakoiri-musume/problem/problem";
-import { listHakoiriMusumePoolEntries } from "@/games/hakoiri-musume/problem/problem-pool";
-import { selectHakoiriMusumeProblemForDifficulty } from "@/games/hakoiri-musume/problem-selection";
+import {
+  listHakoiriMusumePoolEntries,
+  listHakoiriMusumePoolProblemIds,
+} from "@/games/hakoiri-musume/problem/problem-pool";
+import { selectHakoiriMusumeProblemById } from "@/games/hakoiri-musume/problem-selection";
 
 const {
   parseHakoiriMusumeDiagnosticSnapshot,
   restoreHakoiriMusumeProblemFromDiagnosticSnapshot,
 } = _private;
 
-const selected = selectHakoiriMusumeProblemForDifficulty(
+const selected = selectHakoiriMusumeProblemById(
   "1",
-  "hakoiri-musume-diagnostics",
-);
+  listHakoiriMusumePoolProblemIds("1")[0]!,
+)!;
 
 describe("parseHakoiriMusumeDiagnosticSnapshot", () => {
   const snapshot = createHakoiriMusumeDiagnosticSnapshot({

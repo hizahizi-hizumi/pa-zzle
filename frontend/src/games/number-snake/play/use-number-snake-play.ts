@@ -1,12 +1,11 @@
-import { createProblemId, type ProblemId } from "@pa-zzle/shared/problem-id";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
+import { useCallback, useRef, useState } from "react";
 import type { NumberSnakeDifficulty } from "@/games/number-snake/difficulty";
 import type {
   NumberSnakeProblemIdentity,
   NumberSnakeSolveWorkload,
 } from "@/games/number-snake/problem/problem";
 import type { NumberSnakePooledProblem } from "@/games/number-snake/problem/problem-pool";
-import { selectNumberSnakeProblemForDifficulty } from "@/games/number-snake/problem-selection";
 import type {
   NumberSnakeBoard,
   NumberSnakeNumbers,
@@ -36,21 +35,19 @@ import {
 } from "@/games/number-snake/session/session";
 import {
   applyPlaySession,
-  completePlayClearAnimation,
   type GamePlay,
   type GameProgress,
   type RestartableGamePlay,
-  startPlaySession,
   type UndoableGamePlay,
-  useSessionElapsedMs,
 } from "@/games/play";
 import { getNextOperationId } from "@/games/play-sound-effects";
-import {
-  restorePlayState,
-  savePlayState,
-} from "@/games/play-state-persistence";
-import { selectProblemAvoiding } from "@/games/problem-selection";
 import { calculateTimeDeltaMs, type SpeedScoreRule } from "@/games/score";
+import {
+  createReplay,
+  defineGamePlay,
+  restoreGamePlay,
+  useGamePlay,
+} from "@/games/use-game-play";
 
 /** 効果音と盤面の反応を操作ごとに流すため、`id` は操作ごとに増やす。 */
 export type NumberSnakeOperation = { id: number } & (
@@ -171,41 +168,33 @@ function clearOperationIfChanged(
   return next === current ? current : { ...next, operation: null };
 }
 
-function selectProblem(
-  difficulty: NumberSnakeDifficulty,
-  avoidedProblemId: ProblemId | undefined,
-): NumberSnakePooledProblem {
-  return selectProblemAvoiding(
-    (seed) => selectNumberSnakeProblemForDifficulty(difficulty, seed),
-    avoidedProblemId,
-  ).problem;
-}
+const numberSnakePlayDefinition = defineGamePlay({
+  gameId: "number-snake",
+  createState: createPlayState,
+  createHistoryEntry: takeNumberSnakeSessionSnapshot,
+  replay: createReplay<NumberSnakePlayState>(createNumberSnakeSession, {
+    operation: null,
+  }),
+  getSessionResult: getNumberSnakeSessionResult,
+  createResult: (sessionResult, { workload }) =>
+    createNumberSnakeResult(sessionResult, workload),
+});
 
 export function useNumberSnakePlay(
   difficulty: NumberSnakeDifficulty,
-  // 問題集から引けない記録を遊び直せないものとして呼び出し側で扱えるよう、identity ではなく引いた問題を受け取る。
-  initialProblem?: NumberSnakePooledProblem,
-  avoidedProblemId?: ProblemId,
-  playProblemId?: ProblemId,
+  pooledProblem: NumberSnakePooledProblem,
+  problemId: ProblemId,
 ): NumberSnakePlay {
   const [play, setPlay] = useState(() =>
-    restorePlayState(
-      "number-snake",
-      playProblemId,
-      () =>
-        createPlayState(
-          initialProblem ?? selectProblem(difficulty, avoidedProblemId),
-          Date.now(),
-        ),
-      { createHistoryEntry: takeNumberSnakeSessionSnapshot },
-    ),
+    restoreGamePlay(numberSnakePlayDefinition, pooledProblem, problemId),
   );
-  useEffect(
-    () => savePlayState("number-snake", playProblemId, play),
-    [playProblemId, play],
-  );
-  const { session, progress, problemIdentity, workload } = play;
-  const elapsedMs = useSessionElapsedMs(session);
+  const gamePlay = useGamePlay(numberSnakePlayDefinition, {
+    difficulty,
+    problemId,
+    play,
+    setPlay,
+  });
+  const { session } = play;
 
   const nextOperationId = useRef(getNextOperationId(play.operation));
 
@@ -279,47 +268,8 @@ export function useNumberSnakePlay(
     );
   }, []);
 
-  const replay = useCallback(() => {
-    const startedAt = Date.now();
-    setPlay((current) => ({
-      ...startPlaySession(
-        current,
-        createNumberSnakeSession(current.session.problem, startedAt),
-      ),
-      operation: null,
-    }));
-  }, []);
-
-  const startNewProblem = useCallback(() => {
-    setPlay(
-      createPlayState(
-        selectProblem(difficulty, createProblemId(problemIdentity)),
-        Date.now(),
-      ),
-    );
-  }, [difficulty, problemIdentity]);
-
-  const completeClearAnimation = useCallback(() => {
-    setPlay(completePlayClearAnimation);
-  }, []);
-
-  const result = useMemo(() => {
-    const sessionResult = getNumberSnakeSessionResult(session);
-    return sessionResult
-      ? createNumberSnakeResult(sessionResult, workload)
-      : null;
-  }, [session, workload]);
-
   return {
-    difficulty,
-    problemIdentity,
-    session,
-    status: session.status,
-    progress,
-    startedAt: session.startedAt,
-    completedAt: session.clearedAt,
-    elapsedMs,
-    result,
+    ...gamePlay,
     board: session.problem.board,
     numbers: session.puzzleState,
     selectedNumber: session.selectedNumber,
@@ -335,9 +285,6 @@ export function useNumberSnakePlay(
     selectNumber,
     undo,
     restart,
-    replay,
-    startNewProblem,
-    completeClearAnimation,
   };
 }
 

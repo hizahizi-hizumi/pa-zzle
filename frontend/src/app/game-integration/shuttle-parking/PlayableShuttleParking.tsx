@@ -48,12 +48,7 @@ export function PlayableShuttleParking({
     difficulty,
     problemId,
   );
-  const play = useShuttleParkingPlay(
-    difficulty,
-    requestedProblem,
-    undefined,
-    problemId,
-  );
+  const play = useShuttleParkingPlay(difficulty, requestedProblem, problemId);
   const { screenProps, diagnostics } = usePlayableGame({
     game: shuttleParkingCatalogEntry,
     play,

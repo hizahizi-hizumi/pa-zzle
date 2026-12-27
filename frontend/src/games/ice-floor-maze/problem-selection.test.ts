@@ -26,12 +26,12 @@ import { getIceFloorMazeSymmetryKey } from "@/games/ice-floor-maze/problem/gener
 import {
   type IceFloorMazePooledProblem,
   listIceFloorMazePoolEntries,
+  listIceFloorMazePoolProblemIds,
   restoreIceFloorMazePoolEntry,
 } from "@/games/ice-floor-maze/problem/problem-pool";
 import {
   canSelectIceFloorMazeProblemById,
   selectIceFloorMazeProblemById,
-  selectIceFloorMazeProblemForDifficulty,
 } from "@/games/ice-floor-maze/problem-selection";
 
 const difficulties = difficultyLevels.map(({ id }) => id);
@@ -202,35 +202,10 @@ describe("問題集", () => {
   });
 });
 
-describe("selectIceFloorMazeProblemForDifficulty", () => {
-  test.each(difficulties)(
-    "レベル %s の問題集から同じ seed で同じ問題を選ぶこと",
-    (difficulty) => {
-      const first = selectIceFloorMazeProblemForDifficulty(
-        difficulty,
-        "seed-a",
-      );
-      const second = selectIceFloorMazeProblemForDifficulty(
-        difficulty,
-        "seed-a",
-      );
-
-      expect(second).toEqual(first);
-      expect(
-        listIceFloorMazePoolEntries(difficulty).some(
-          ([seed, width, height, optimalMoveCount]) =>
-            seed === first.identity.seed &&
-            width === first.identity.conditions.width &&
-            height === first.identity.conditions.height &&
-            optimalMoveCount === first.optimalMoveCount,
-        ),
-      ).toBe(true);
-    },
-  );
-});
-
 describe("selectIceFloorMazeProblemById", () => {
-  const selected = selectIceFloorMazeProblemForDifficulty("4", "seed-b");
+  const selected = restoreIceFloorMazePoolEntry(
+    listIceFloorMazePoolEntries("4")[0]!,
+  );
   const problemId = createProblemId(selected.identity);
 
   test("選んだ問題の問題 ID で同じ問題を引くこと", () => {
@@ -247,9 +222,8 @@ describe("selectIceFloorMazeProblemById", () => {
 });
 
 describe("canSelectIceFloorMazeProblemById", () => {
-  const selected = selectIceFloorMazeProblemForDifficulty("2", "seed-c");
   const cases = [
-    ["問題集の問題 ID", createProblemId(selected.identity), true],
+    ["問題集の問題 ID", listIceFloorMazePoolProblemIds("2")[0]!, true],
     ["問題集に無い問題 ID", "0000000000", false],
   ] as const;
 

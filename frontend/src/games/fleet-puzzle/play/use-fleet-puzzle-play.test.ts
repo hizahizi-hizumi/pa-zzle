@@ -20,12 +20,6 @@ import {
   paintFleetPuzzleSessionStroke,
 } from "@/games/fleet-puzzle/session/session";
 import { savePlayState } from "@/games/play-state-persistence";
-import { createProblemSeed } from "@/games/problem-seed";
-
-vi.mock("@/games/problem-seed", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/games/problem-seed")>()),
-  createProblemSeed: vi.fn(),
-}));
 
 type HookResult = { current: ReturnType<typeof useFleetPuzzlePlay> };
 
@@ -60,9 +54,8 @@ const lastCellSession = solvingCells
     freshSession,
   );
 function reopenPlay(): HookResult {
-  return renderHook(() =>
-    useFleetPuzzlePlay(difficulty, initial, undefined, problemId),
-  ).result;
+  return renderHook(() => useFleetPuzzlePlay(difficulty, initial, problemId))
+    .result;
 }
 
 function renderPlay(session: FleetPuzzleSession): HookResult {
@@ -95,20 +88,23 @@ function press(
 afterEach(() => {
   cleanup();
   window.sessionStorage.clear();
-  vi.mocked(createProblemSeed).mockReset();
 });
 
 describe("useFleetPuzzlePlay", () => {
-  describe("難易度だけを渡した場合", () => {
-    const seed = "use-fleet-puzzle-play";
-    const selected = selectFleetPuzzleProblemForDifficulty(difficulty, seed);
+  describe("問題集の問題を渡した場合", () => {
+    const selected = selectFleetPuzzleProblemForDifficulty(
+      difficulty,
+      "use-fleet-puzzle-play",
+    );
 
-    beforeEach(() => {
-      vi.mocked(createProblemSeed).mockReturnValueOnce(seed);
-    });
-
-    test("seed で問題集から選んだ問題の、最初の盤面でプレイを始めること", () => {
-      const { result } = renderHook(() => useFleetPuzzlePlay(difficulty));
+    test("渡した問題の、最初の盤面でプレイを始めること", () => {
+      const { result } = renderHook(() =>
+        useFleetPuzzlePlay(
+          difficulty,
+          selected,
+          createProblemId(selected.identity),
+        ),
+      );
       const { problemIdentity, marks, progress, operation } = result.current;
 
       expect(problemIdentity).toEqual(selected.identity);
@@ -117,30 +113,6 @@ describe("useFleetPuzzlePlay", () => {
       );
       expect(progress).toBe("playing");
       expect(operation).toBeNull();
-    });
-  });
-
-  describe("問題を選び直す場合", () => {
-    const seed = "use-fleet-puzzle-play";
-    const otherSeed = "use-fleet-puzzle-play-other";
-    const selected = selectFleetPuzzleProblemForDifficulty(difficulty, seed);
-    const other = selectFleetPuzzleProblemForDifficulty(difficulty, otherSeed);
-
-    test("最初の新しい seed が今と同じ問題を指すなら、引き直して別の問題を始めること", () => {
-      vi.mocked(createProblemSeed)
-        .mockReturnValueOnce(seed)
-        .mockReturnValueOnce(seed)
-        .mockReturnValueOnce(otherSeed);
-      const { result } = renderHook(() => useFleetPuzzlePlay(difficulty));
-      const firstIdentity = result.current.problemIdentity;
-
-      act(() => result.current.startNewProblem());
-      const { problemIdentity, marks, progress } = result.current;
-
-      expect(firstIdentity).toEqual(selected.identity);
-      expect(problemIdentity).toEqual(other.identity);
-      expect(marks).toEqual(createInitialFleetPuzzleMarks(other.problem.board));
-      expect(progress).toBe("playing");
     });
   });
 
@@ -366,14 +338,9 @@ describe("useFleetPuzzlePlay", () => {
     });
 
     describe("始めからやり直す場合", () => {
-      beforeEach(() => {
-        vi.mocked(createProblemSeed).mockReturnValue("other-problem");
-      });
-
       test.each([
         ["盤面を戻す", "restart"],
         ["リセット", "replay"],
-        ["別の問題", "startNewProblem"],
       ] as const)("「%s」で、船に戻すこと", (_, action) => {
         act(() => result.current[action]());
         const { selectedMark } = result.current;

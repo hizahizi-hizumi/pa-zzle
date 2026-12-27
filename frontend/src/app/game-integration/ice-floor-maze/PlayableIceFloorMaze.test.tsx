@@ -1,4 +1,3 @@
-import { createProblemId } from "@pa-zzle/shared/problem-id";
 import { cleanup, fireEvent, screen, within } from "@testing-library/react";
 import { PlayableIceFloorMaze } from "@/app/game-integration/ice-floor-maze/PlayableIceFloorMaze";
 import { renderPlayable } from "@/app/game-integration/playable-game.test-support";
@@ -6,10 +5,9 @@ import type { DifficultyLevel } from "@/games/difficulty";
 import { isIceFloorMazeBoardShapeOfDifficulty } from "@/games/ice-floor-maze/difficulty";
 import { ICE_FLOOR_MAZE_DISPLAY_NAME } from "@/games/ice-floor-maze/display-name";
 import type { IceFloorMazeBoardShape } from "@/games/ice-floor-maze/problem/problem";
-import { selectIceFloorMazeProblemForDifficulty } from "@/games/ice-floor-maze/problem-selection";
+import { listIceFloorMazePoolProblemIds } from "@/games/ice-floor-maze/problem/problem-pool";
 
 const internalDiagnostics = vi.hoisted(() => ({ available: false }));
-const problemSeed = "ice-floor-maze-play";
 
 vi.mock("@/lib/internal-diagnostics", () => ({
   get internalDiagnosticsAvailable() {
@@ -27,9 +25,7 @@ afterEach(() => {
 function renderPlay(difficulty: DifficultyLevel): void {
   renderPlayable(PlayableIceFloorMaze, "ice-floor-maze", {
     difficulty,
-    problemId: createProblemId(
-      selectIceFloorMazeProblemForDifficulty(difficulty, problemSeed).identity,
-    ),
+    problemId: listIceFloorMazePoolProblemIds(difficulty)[0]!,
   });
 }
 

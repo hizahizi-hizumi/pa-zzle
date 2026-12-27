@@ -48,12 +48,7 @@ export function PlayableSkyscrapers({
     difficulty,
     problemId,
   );
-  const play = useSkyscrapersPlay(
-    difficulty,
-    requestedProblem,
-    undefined,
-    problemId,
-  );
+  const play = useSkyscrapersPlay(difficulty, requestedProblem, problemId);
   const { screenProps, diagnostics } = usePlayableGame({
     game: skyscrapersCatalogEntry,
     play,

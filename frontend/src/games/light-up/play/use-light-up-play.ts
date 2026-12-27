@@ -1,12 +1,11 @@
-import { createProblemId, type ProblemId } from "@pa-zzle/shared/problem-id";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
+import { useCallback, useMemo, useRef, useState } from "react";
 import type { LightUpDifficulty } from "@/games/light-up/difficulty";
 import type {
   LightUpProblemIdentity,
   LightUpSolveWorkload,
 } from "@/games/light-up/problem/problem";
 import type { LightUpPooledProblem } from "@/games/light-up/problem/problem-pool";
-import { selectLightUpProblemForDifficulty } from "@/games/light-up/problem-selection";
 import type { LightUpPlacement } from "@/games/light-up/puzzle/board";
 import type { LightUpCycleDirection } from "@/games/light-up/puzzle/transitions";
 import {
@@ -32,21 +31,19 @@ import {
 } from "@/games/light-up/session/session";
 import {
   applyPlaySession,
-  completePlayClearAnimation,
   type GamePlay,
   type GameProgress,
   type RestartableGamePlay,
-  startPlaySession,
   type UndoableGamePlay,
-  useSessionElapsedMs,
 } from "@/games/play";
 import { getNextOperationId } from "@/games/play-sound-effects";
-import {
-  restorePlayState,
-  savePlayState,
-} from "@/games/play-state-persistence";
-import { selectProblemAvoiding } from "@/games/problem-selection";
 import { calculateTimeDeltaMs, type SpeedScoreRule } from "@/games/score";
+import {
+  createReplay,
+  defineGamePlay,
+  restoreGamePlay,
+  useGamePlay,
+} from "@/games/use-game-play";
 
 /** 効果音と盤面の反応を操作ごとに流すため、`id` は操作ごとに増やす。 */
 export type LightUpOperation = {
@@ -152,16 +149,6 @@ function applyCellOperation(
   };
 }
 
-function selectProblem(
-  difficulty: LightUpDifficulty,
-  avoidedProblemId: ProblemId | undefined,
-): LightUpPooledProblem {
-  return selectProblemAvoiding(
-    (seed) => selectLightUpProblemForDifficulty(difficulty, seed),
-    avoidedProblemId,
-  ).problem;
-}
-
 function clearOperationIfChanged(
   current: LightUpPlayState,
   next: LightUpPlayState,
@@ -169,31 +156,33 @@ function clearOperationIfChanged(
   return next === current ? current : { ...next, operation: null };
 }
 
+const lightUpPlayDefinition = defineGamePlay({
+  gameId: "light-up",
+  createState: createPlayState,
+  createHistoryEntry: takeLightUpSessionSnapshot,
+  replay: createReplay<LightUpPlayState>(createLightUpSession, {
+    operation: null,
+  }),
+  getSessionResult: getLightUpSessionResult,
+  createResult: (sessionResult, { workload }) =>
+    createLightUpResult(sessionResult, workload),
+});
+
 export function useLightUpPlay(
   difficulty: LightUpDifficulty,
-  // 問題集から引けない記録を遊び直せないものとして呼び出し側で扱えるよう、identity ではなく引いた問題を受け取る。
-  initialProblem?: LightUpPooledProblem,
-  avoidedProblemId?: ProblemId,
-  playProblemId?: ProblemId,
+  pooledProblem: LightUpPooledProblem,
+  problemId: ProblemId,
 ): LightUpPlay {
   const [play, setPlay] = useState(() =>
-    restorePlayState(
-      "light-up",
-      playProblemId,
-      () =>
-        createPlayState(
-          initialProblem ?? selectProblem(difficulty, avoidedProblemId),
-          Date.now(),
-        ),
-      { createHistoryEntry: takeLightUpSessionSnapshot },
-    ),
+    restoreGamePlay(lightUpPlayDefinition, pooledProblem, problemId),
   );
-  useEffect(
-    () => savePlayState("light-up", playProblemId, play),
-    [playProblemId, play],
-  );
-  const { session, progress, problemIdentity, workload } = play;
-  const elapsedMs = useSessionElapsedMs(session);
+  const gamePlay = useGamePlay(lightUpPlayDefinition, {
+    difficulty,
+    problemId,
+    play,
+    setPlay,
+  });
+  const { session } = play;
   const nextOperationId = useRef(getNextOperationId(play.operation));
 
   const cycleCell = useCallback(
@@ -240,47 +229,10 @@ export function useLightUpPlay(
     );
   }, []);
 
-  const replay = useCallback(() => {
-    const startedAt = Date.now();
-    setPlay((current) => ({
-      ...startPlaySession(
-        current,
-        createLightUpSession(current.session.problem, startedAt),
-      ),
-      operation: null,
-    }));
-  }, []);
-
-  const startNewProblem = useCallback(() => {
-    setPlay(
-      createPlayState(
-        selectProblem(difficulty, createProblemId(problemIdentity)),
-        Date.now(),
-      ),
-    );
-  }, [difficulty, problemIdentity]);
-
-  const completeClearAnimation = useCallback(() => {
-    setPlay(completePlayClearAnimation);
-  }, []);
-
   const cells = useMemo(() => getLightUpSessionCellViews(session), [session]);
 
-  const result = useMemo(() => {
-    const sessionResult = getLightUpSessionResult(session);
-    return sessionResult ? createLightUpResult(sessionResult, workload) : null;
-  }, [session, workload]);
-
   return {
-    difficulty,
-    problemIdentity,
-    session,
-    status: session.status,
-    progress,
-    startedAt: session.startedAt,
-    completedAt: session.clearedAt,
-    elapsedMs,
-    result,
+    ...gamePlay,
     size: session.problem.board.size,
     cells,
     removedBulbCount: getLightUpSessionRemovedBulbCount(session),
@@ -291,9 +243,6 @@ export function useLightUpPlay(
     placeCell,
     undo,
     restart,
-    replay,
-    startNewProblem,
-    completeClearAnimation,
   };
 }
 

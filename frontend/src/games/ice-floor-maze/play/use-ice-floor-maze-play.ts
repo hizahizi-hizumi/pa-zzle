@@ -1,12 +1,11 @@
-import { createProblemId, type ProblemId } from "@pa-zzle/shared/problem-id";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
+import { useCallback, useRef, useState } from "react";
 import type { IceFloorMazeDifficulty } from "@/games/ice-floor-maze/difficulty";
 import type {
   IceFloorMazeProblemIdentity,
   IceFloorMazeRecordedProblemIdentity,
 } from "@/games/ice-floor-maze/problem/problem";
 import type { IceFloorMazePooledProblem } from "@/games/ice-floor-maze/problem/problem-pool";
-import { selectIceFloorMazeProblemForDifficulty } from "@/games/ice-floor-maze/problem-selection";
 import type { IceFloorMazeBoard } from "@/games/ice-floor-maze/puzzle/board";
 import {
   findIceFloorMazeDeadlock,
@@ -44,21 +43,19 @@ import {
 } from "@/games/ice-floor-maze/session/session";
 import {
   applyPlaySession,
-  completePlayClearAnimation,
   type GamePlay,
   type GameProgress,
   type RestartableGamePlay,
-  startPlaySession,
   type UndoableGamePlay,
-  useSessionElapsedMs,
 } from "@/games/play";
 import { getNextOperationId } from "@/games/play-sound-effects";
-import {
-  restorePlayState,
-  savePlayState,
-} from "@/games/play-state-persistence";
-import { selectProblemAvoiding } from "@/games/problem-selection";
 import { calculateTimeDeltaMs, type SpeedScoreRule } from "@/games/score";
+import {
+  createReplay,
+  defineGamePlay,
+  restoreGamePlay,
+  useGamePlay,
+} from "@/games/use-game-play";
 
 export type IceFloorMazeLastSlide = {
   id: number;
@@ -233,16 +230,6 @@ function createPlayState(
   };
 }
 
-function selectProblem(
-  difficulty: IceFloorMazeDifficulty,
-  avoidedProblemId: ProblemId | undefined,
-): IceFloorMazePooledProblem {
-  return selectProblemAvoiding(
-    (seed) => selectIceFloorMazeProblemForDifficulty(difficulty, seed),
-    avoidedProblemId,
-  ).problem;
-}
-
 function slideInPlay(
   current: IceFloorMazePlayState,
   direction: IceFloorMazeDirection,
@@ -309,19 +296,10 @@ function returnInPlay(
   };
 }
 
-function replayInPlay(
-  current: IceFloorMazePlayState,
-  startedAt: number,
-): IceFloorMazePlayState {
-  return {
-    ...startPlaySession(
-      current,
-      createIceFloorMazeSession(current.session.problem, startedAt),
-    ),
-    ...notDeadlocked,
-    ...clearedInputs,
-  };
-}
+const replayInPlay = createReplay<IceFloorMazePlayState>(
+  createIceFloorMazeSession,
+  { ...notDeadlocked, ...clearedInputs },
+);
 
 /**
  * 状態ごとの、詰みの判定。判定は状態のグラフをたどるので、同じ状態を何度も判定しない。
@@ -365,30 +343,31 @@ function noticeDeadlockAfterSlide(
   };
 }
 
+const iceFloorMazePlayDefinition = defineGamePlay({
+  gameId: "ice-floor-maze",
+  createState: createPlayState,
+  createHistoryEntry: (session) => session.puzzleState,
+  replay: replayInPlay,
+  getSessionResult: getIceFloorMazeSessionResult,
+  createResult: (sessionResult, { problemIdentity, optimalMoveCount }) =>
+    createIceFloorMazeResult(sessionResult, problemIdentity, optimalMoveCount),
+});
+
 export function useIceFloorMazePlay(
   difficulty: IceFloorMazeDifficulty,
-  initialProblem?: IceFloorMazePooledProblem,
-  avoidedProblemId?: ProblemId,
-  playProblemId?: ProblemId,
+  pooledProblem: IceFloorMazePooledProblem,
+  problemId: ProblemId,
 ): IceFloorMazePlay {
-  const [play, setPlay] = useState<IceFloorMazePlayState>(() =>
-    restorePlayState(
-      "ice-floor-maze",
-      playProblemId,
-      () =>
-        createPlayState(
-          initialProblem ?? selectProblem(difficulty, avoidedProblemId),
-          Date.now(),
-        ),
-      { createHistoryEntry: (session) => session.puzzleState },
-    ),
+  const [play, setPlay] = useState(() =>
+    restoreGamePlay(iceFloorMazePlayDefinition, pooledProblem, problemId),
   );
-  useEffect(
-    () => savePlayState("ice-floor-maze", playProblemId, play),
-    [playProblemId, play],
-  );
-  const { session, problemIdentity, optimalMoveCount } = play;
-  const elapsedMs = useSessionElapsedMs(session);
+  const gamePlay = useGamePlay(iceFloorMazePlayDefinition, {
+    difficulty,
+    problemId,
+    play,
+    setPlay,
+  });
+  const { session, optimalMoveCount } = play;
   const nextInputId = useRef(
     getNextOperationId(play.lastSlide, play.blockedInput),
   );
@@ -411,48 +390,12 @@ export function useIceFloorMazePlay(
     );
   }, []);
 
-  const replay = useCallback(() => {
-    const startedAt = Date.now();
-    setPlay((current) => replayInPlay(current, startedAt));
-  }, []);
-
-  const startNewProblem = useCallback(() => {
-    setPlay(
-      createPlayState(
-        selectProblem(difficulty, createProblemId(problemIdentity)),
-        Date.now(),
-      ),
-    );
-  }, [difficulty, problemIdentity]);
-
-  const completeClearAnimation = useCallback(() => {
-    setPlay(completePlayClearAnimation);
-  }, []);
-
   const { board, goal } = session.problem;
   const { puzzleState } = session;
   const isTrapped = session.status === "playing" && play.trapNoticed;
-  const result = useMemo(() => {
-    const sessionResult = getIceFloorMazeSessionResult(session);
-    return sessionResult
-      ? createIceFloorMazeResult(
-          sessionResult,
-          problemIdentity,
-          optimalMoveCount,
-        )
-      : null;
-  }, [optimalMoveCount, problemIdentity, session]);
 
   return {
-    difficulty,
-    problemIdentity,
-    session,
-    status: session.status,
-    progress: play.progress,
-    startedAt: session.startedAt,
-    completedAt: session.clearedAt,
-    elapsedMs,
-    result,
+    ...gamePlay,
     board,
     goal,
     position: puzzleState.position,
@@ -470,9 +413,6 @@ export function useIceFloorMazePlay(
     slide,
     undo,
     restart,
-    replay,
-    startNewProblem,
-    completeClearAnimation,
   };
 }
 

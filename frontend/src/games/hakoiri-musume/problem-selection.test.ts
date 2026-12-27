@@ -1,5 +1,4 @@
 import { createProblemId } from "@pa-zzle/shared/problem-id";
-import { difficultyLevels } from "@/games/difficulty";
 import { createHakoiriMusumeProblemIdentity } from "@/games/hakoiri-musume/problem/problem";
 import {
   listHakoiriMusumePoolEntries,
@@ -8,23 +7,7 @@ import {
 import {
   canSelectHakoiriMusumeProblemById,
   selectHakoiriMusumeProblemById,
-  selectHakoiriMusumeProblemForDifficulty,
 } from "@/games/hakoiri-musume/problem-selection";
-
-describe("selectHakoiriMusumeProblemForDifficulty", () => {
-  const cases = difficultyLevels.map(({ id }) => id);
-
-  test.each(cases)("レベル %s の問題集から1問を選ぶこと", (difficulty) => {
-    const selected = selectHakoiriMusumeProblemForDifficulty(
-      difficulty,
-      "hakoiri-selection",
-    );
-
-    expect(listHakoiriMusumePoolProblemIds(difficulty)).toContain(
-      createProblemId(selected.identity),
-    );
-  });
-});
 
 describe("selectHakoiriMusumeProblemById", () => {
   const [problemId] = listHakoiriMusumePoolProblemIds("1");

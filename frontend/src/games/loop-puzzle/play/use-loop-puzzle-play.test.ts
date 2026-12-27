@@ -46,9 +46,8 @@ function renderRestoredPlay(session: LoopPuzzleSession): HookResult {
     ...createPlayState(pooled, session.startedAt),
     session,
   } satisfies ReturnType<typeof createPlayState>);
-  return renderHook(() =>
-    useLoopPuzzlePlay(difficulty, pooled, undefined, problemId),
-  ).result;
+  return renderHook(() => useLoopPuzzlePlay(difficulty, pooled, problemId))
+    .result;
 }
 
 afterEach(() => {
@@ -57,14 +56,16 @@ afterEach(() => {
 });
 
 describe("useLoopPuzzlePlay", () => {
-  describe("難易度だけを渡した場合", () => {
+  describe("問題を渡した場合", () => {
     let result: HookResult;
 
     beforeEach(() => {
-      ({ result } = renderHook(() => useLoopPuzzlePlay(difficulty)));
+      ({ result } = renderHook(() =>
+        useLoopPuzzlePlay(difficulty, pooled, createProblemId(pooled.identity)),
+      ));
     });
 
-    test("問題集の問題の、何も引いていない盤面でプレイを始めること", () => {
+    test("渡した問題の、何も引いていない盤面でプレイを始めること", () => {
       const { edgeStates, progress, operations, canUndo } = result.current;
 
       expect(edgeStates.every((state) => state === null)).toBe(true);

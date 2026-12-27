@@ -1,11 +1,8 @@
-import type { ProblemSeed } from "@/games/problem-seed";
-import { selectProblemPoolEntry } from "@/games/problem-selection";
 import type { WaterSortDifficulty } from "@/games/water-sort/difficulty";
 import { restoreWaterSortProblemWithOptimalMoveCount } from "@/games/water-sort/problem/generator";
 import {
   decodeWaterSortPoolEntry,
   findWaterSortPoolEntryByProblemId,
-  listWaterSortPoolEntries,
   type WaterSortPooledProblem,
   type WaterSortProblemPoolEntry,
 } from "@/games/water-sort/problem/problem-pool";
@@ -18,18 +15,6 @@ function restorePoolEntry(
     identity,
     optimalMoveCount,
   );
-}
-
-export function selectWaterSortProblemForDifficulty(
-  difficulty: WaterSortDifficulty,
-  seed: ProblemSeed,
-): WaterSortPooledProblem {
-  const entry = selectProblemPoolEntry(
-    listWaterSortPoolEntries(difficulty),
-    seed,
-    `level ${difficulty} water sort`,
-  );
-  return restorePoolEntry(entry);
 }
 
 export function selectWaterSortProblemById(

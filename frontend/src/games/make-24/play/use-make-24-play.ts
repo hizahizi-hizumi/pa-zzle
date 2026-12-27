@@ -1,5 +1,5 @@
-import { createProblemId, type ProblemId } from "@pa-zzle/shared/problem-id";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
+import { useCallback, useRef, useState } from "react";
 import type { Make24Difficulty } from "@/games/make-24/difficulty";
 import {
   getPendingMake24Digits,
@@ -15,7 +15,6 @@ import type {
   Make24SolveWorkload,
 } from "@/games/make-24/problem/problem";
 import type { Make24PooledProblem } from "@/games/make-24/problem/problem-pool";
-import { selectMake24ProblemForDifficulty } from "@/games/make-24/problem-selection";
 import type { Make24Formula } from "@/games/make-24/puzzle/formula";
 import {
   evaluateMake24Formula,
@@ -37,20 +36,18 @@ import {
 } from "@/games/make-24/session/session";
 import {
   applyPlaySession,
-  completePlayClearAnimation,
   type GamePlay,
   type GameProgress,
   type RestartableGamePlay,
-  startPlaySession,
-  useSessionElapsedMs,
 } from "@/games/play";
 import { getNextOperationId } from "@/games/play-sound-effects";
-import {
-  restorePlayState,
-  savePlayState,
-} from "@/games/play-state-persistence";
-import { selectProblemAvoiding } from "@/games/problem-selection";
 import { calculateTimeDeltaMs, type SpeedScoreRule } from "@/games/score";
+import {
+  createReplay,
+  defineGamePlay,
+  restoreGamePlay,
+  useGamePlay,
+} from "@/games/use-game-play";
 
 export type Make24Result = Make24SessionResult & {
   workload: Make24SolveWorkload;
@@ -111,16 +108,6 @@ function createPlayState(
   };
 }
 
-function selectProblem(
-  difficulty: Make24Difficulty,
-  avoidedProblemId: ProblemId | undefined,
-): Make24PooledProblem {
-  return selectProblemAvoiding(
-    (seed) => selectMake24ProblemForDifficulty(difficulty, seed),
-    avoidedProblemId,
-  ).problem;
-}
-
 function applyInput(
   state: Make24PlayState,
   input: Make24FormulaInput,
@@ -149,38 +136,34 @@ function applyInput(
   };
 }
 
+const make24PlayDefinition = defineGamePlay({
+  gameId: "make-24",
+  createState: createPlayState,
+  createHistoryEntry: null,
+  replay: createReplay<Make24PlayState>(createMake24Session, {
+    digitTyping: null,
+    operation: null,
+  }),
+  getSessionResult: getMake24SessionResult,
+  createResult: (sessionResult, { workload }) =>
+    createMake24Result(sessionResult, workload),
+});
+
 export function useMake24Play(
   difficulty: Make24Difficulty,
-  // 問題集から引けない記録を遊び直せないものとして呼び出し側で扱えるよう、identity ではなく引いた問題を受け取る。
-  initialProblem?: Make24PooledProblem,
-  avoidedProblemId?: ProblemId,
-  playProblemId?: ProblemId,
+  pooledProblem: Make24PooledProblem,
+  problemId: ProblemId,
 ): Make24Play {
   const [play, setPlay] = useState(() =>
-    restorePlayState(
-      "make-24",
-      playProblemId,
-      () =>
-        createPlayState(
-          initialProblem ?? selectProblem(difficulty, avoidedProblemId),
-          Date.now(),
-        ),
-      { createHistoryEntry: null },
-    ),
+    restoreGamePlay(make24PlayDefinition, pooledProblem, problemId),
   );
-  useEffect(
-    () => savePlayState("make-24", playProblemId, play),
-    [playProblemId, play],
-  );
-  const {
-    session,
-    progress,
-    problemIdentity,
-    workload,
-    digitTyping,
-    operation,
-  } = play;
-  const elapsedMs = useSessionElapsedMs(session);
+  const gamePlay = useGamePlay(make24PlayDefinition, {
+    difficulty,
+    problemId,
+    play,
+    setPlay,
+  });
+  const { session, digitTyping, operation } = play;
   const nextOperationId = useRef(getNextOperationId(operation));
 
   const write = useCallback((input: Make24FormulaInput) => {
@@ -202,46 +185,8 @@ export function useMake24Play(
     });
   }, []);
 
-  const replay = useCallback(() => {
-    const startedAt = Date.now();
-    setPlay((current) => ({
-      ...startPlaySession(
-        current,
-        createMake24Session(current.session.problem, startedAt),
-      ),
-      digitTyping: null,
-      operation: null,
-    }));
-  }, []);
-
-  const startNewProblem = useCallback(() => {
-    setPlay(
-      createPlayState(
-        selectProblem(difficulty, createProblemId(problemIdentity)),
-        Date.now(),
-      ),
-    );
-  }, [difficulty, problemIdentity]);
-
-  const completeClearAnimation = useCallback(() => {
-    setPlay(completePlayClearAnimation);
-  }, []);
-
-  const result = useMemo(() => {
-    const sessionResult = getMake24SessionResult(session);
-    return sessionResult ? createMake24Result(sessionResult, workload) : null;
-  }, [session, workload]);
-
   return {
-    difficulty,
-    problemIdentity,
-    session,
-    status: session.status,
-    progress,
-    startedAt: session.startedAt,
-    completedAt: session.clearedAt,
-    elapsedMs,
-    result,
+    ...gamePlay,
     formula: session.puzzleState,
     pendingDigits: getPendingMake24Digits(session.puzzleState, digitTyping),
     evaluation: evaluateMake24Formula(session.puzzleState),
@@ -249,9 +194,6 @@ export function useMake24Play(
     canRestart: canRestartMake24Session(session),
     write,
     restart,
-    replay,
-    startNewProblem,
-    completeClearAnimation,
   };
 }
 

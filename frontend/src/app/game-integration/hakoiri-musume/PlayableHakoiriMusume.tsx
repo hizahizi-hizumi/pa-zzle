@@ -28,12 +28,7 @@ export function PlayableHakoiriMusume({
     difficulty,
     problemId,
   );
-  const play = useHakoiriMusumePlay(
-    difficulty,
-    requestedProblem,
-    undefined,
-    problemId,
-  );
+  const play = useHakoiriMusumePlay(difficulty, requestedProblem, problemId);
   const { screenProps, diagnostics } = usePlayableGame({
     game: hakoiriMusumeCatalogEntry,
     play,

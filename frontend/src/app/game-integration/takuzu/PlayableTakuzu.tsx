@@ -45,12 +45,7 @@ export function PlayableTakuzu({ difficulty, problemId }: PlayableTakuzuProps) {
     difficulty,
     problemId,
   );
-  const play = useTakuzuPlay(
-    difficulty,
-    requestedProblem,
-    undefined,
-    problemId,
-  );
+  const play = useTakuzuPlay(difficulty, requestedProblem, problemId);
   const { screenProps, diagnostics } = usePlayableGame({
     game: takuzuCatalogEntry,
     play,

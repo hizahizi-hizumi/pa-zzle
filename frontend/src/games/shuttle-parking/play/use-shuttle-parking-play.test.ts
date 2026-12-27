@@ -1,14 +1,13 @@
 import { createProblemId } from "@pa-zzle/shared/problem-id";
 import { act, cleanup, renderHook } from "@testing-library/react";
-import * as problemSeed from "@/games/problem-seed";
 import { useShuttleParkingPlay } from "@/games/shuttle-parking/play/use-shuttle-parking-play";
 import type { ShuttleParkingIdentifiedProblem } from "@/games/shuttle-parking/problem/problem";
 import { createShuttleParkingProblemIdentity } from "@/games/shuttle-parking/problem/problem";
-import { selectShuttleParkingProblemForDifficulty } from "@/games/shuttle-parking/problem-selection";
+import { listShuttleParkingPoolProblemIds } from "@/games/shuttle-parking/problem/problem-pool";
+import { selectShuttleParkingProblemById } from "@/games/shuttle-parking/problem-selection";
 
 afterEach(() => {
   cleanup();
-  vi.restoreAllMocks();
   window.sessionStorage.clear();
 });
 
@@ -41,19 +40,23 @@ const given: ShuttleParkingIdentifiedProblem = {
 
 describe("useShuttleParkingPlay", () => {
   describe.each(["1", "5"] as const)("レベル %s の場合", (difficulty) => {
+    const selected = selectShuttleParkingProblemById(
+      difficulty,
+      listShuttleParkingPoolProblemIds(difficulty)[0]!,
+    )!;
     let result: { current: HookResult };
 
     beforeEach(() => {
-      vi.spyOn(problemSeed, "createProblemSeed").mockReturnValue("selection");
-      ({ result } = renderHook(() => useShuttleParkingPlay(difficulty)));
+      ({ result } = renderHook(() =>
+        useShuttleParkingPlay(
+          difficulty,
+          selected,
+          createProblemId(selected.identity),
+        ),
+      ));
     });
 
-    test("そのレベルの問題集の問題でプレイを始めること", () => {
-      const selected = selectShuttleParkingProblemForDifficulty(
-        difficulty,
-        "selection",
-      );
-
+    test("渡した問題でプレイを始めること", () => {
       expect(result.current.problemIdentity).toEqual(selected.identity);
       expect(result.current.problem).toEqual(selected.problem);
     });
@@ -63,7 +66,9 @@ describe("useShuttleParkingPlay", () => {
     let result: { current: HookResult };
 
     beforeEach(() => {
-      ({ result } = renderHook(() => useShuttleParkingPlay("2", given)));
+      ({ result } = renderHook(() =>
+        useShuttleParkingPlay("2", given, createProblemId(given.identity)),
+      ));
     });
 
     test("進路を塞がれた車を押すと、盤面を変えずに出られなかったことを知らせること", () => {
@@ -168,25 +173,13 @@ describe("useShuttleParkingPlay", () => {
       expect(result.current.session.restartCount).toBe(1);
       expect(result.current.operation).toBeNull();
     });
-
-    test("新しい問題は始めたレベルの問題集から選ぶこと", () => {
-      vi.spyOn(problemSeed, "createProblemSeed").mockReturnValue("next");
-
-      act(() => result.current.startNewProblem());
-
-      expect(result.current.problemIdentity).toEqual(
-        selectShuttleParkingProblemForDifficulty("2", "next").identity,
-      );
-    });
   });
 
   describe("車を1台出してから開き直した場合", () => {
     const problemId = createProblemId(given.identity);
 
     function openPlay() {
-      return renderHook(() =>
-        useShuttleParkingPlay("2", given, undefined, problemId),
-      );
+      return renderHook(() => useShuttleParkingPlay("2", given, problemId));
     }
 
     test("次の操作の知らせに、開き直す前の知らせと別の番号を付けること", () => {

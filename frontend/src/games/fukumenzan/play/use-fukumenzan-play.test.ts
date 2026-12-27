@@ -7,10 +7,7 @@ import {
 } from "@/games/fukumenzan/play/fukumenzan-play-state";
 import { useFukumenzanPlay } from "@/games/fukumenzan/play/use-fukumenzan-play";
 import { createFukumenzanProblemIdentity } from "@/games/fukumenzan/problem/problem";
-import {
-  type FukumenzanPooledProblem,
-  listFukumenzanPoolProblemIds,
-} from "@/games/fukumenzan/problem/problem-pool";
+import type { FukumenzanPooledProblem } from "@/games/fukumenzan/problem/problem-pool";
 import type { FukumenzanWorkload } from "@/games/fukumenzan/problem/workload";
 import {
   selectFukumenzanProblemById,
@@ -25,12 +22,6 @@ import {
   undoFukumenzanSession,
 } from "@/games/fukumenzan/session/session";
 import { savePlayState } from "@/games/play-state-persistence";
-import { createProblemSeed } from "@/games/problem-seed";
-
-vi.mock("@/games/problem-seed", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/games/problem-seed")>()),
-  createProblemSeed: vi.fn(),
-}));
 
 type HookResult = { current: ReturnType<typeof useFukumenzanPlay> };
 
@@ -91,33 +82,23 @@ function renderRestoredPlay(
     },
     fukumenzanPlayStateCodec,
   );
-  return renderHook(() => useFukumenzanPlay("1", pooled, undefined, problemId))
-    .result;
+  return renderHook(() => useFukumenzanPlay("1", pooled, problemId)).result;
 }
 
 afterEach(() => {
   cleanup();
   window.sessionStorage.clear();
-  vi.mocked(createProblemSeed).mockReset();
   vi.restoreAllMocks();
 });
-
-function findSeedSelecting(problemIdToSelect: string): string {
-  for (let index = 0; ; index += 1) {
-    const seed = `use-fukumenzan-play-${index}`;
-    const { identity } = selectFukumenzanProblemForDifficulty("1", seed);
-    if (createProblemId(identity) === problemIdToSelect) {
-      return seed;
-    }
-  }
-}
 
 describe("useFukumenzanPlay", () => {
   describe("問題を渡して始めた場合", () => {
     let hook: HookResult;
 
     beforeEach(() => {
-      hook = renderHook(() => useFukumenzanPlay("1", pooled)).result;
+      hook = renderHook(() =>
+        useFukumenzanPlay("1", pooled, createProblemId(pooled.identity)),
+      ).result;
     });
 
     test("式の文字と空の盤面で、メモをオフにして始めること", () => {
@@ -369,32 +350,6 @@ describe("useFukumenzanPlay", () => {
         expect(selection).toBeNull();
       });
     });
-
-    describe("新しい seed が別の問題を指す場合", () => {
-      const otherProblemId = listFukumenzanPoolProblemIds("1").find(
-        (id) => id !== problemId,
-      )!;
-      const seeds = [
-        findSeedSelecting(problemId),
-        findSeedSelecting(otherProblemId),
-      ] as const;
-
-      beforeEach(() => {
-        vi.mocked(createProblemSeed)
-          .mockReturnValueOnce(seeds[0])
-          .mockReturnValueOnce(seeds[1]);
-      });
-
-      test("別の問題を始めると、今の問題を避けて選んだ問題を、空の盤面で選びを外して始めること", () => {
-        act(() => hook.current.startNewProblem());
-
-        const { problemIdentity, puzzleState, selection } = hook.current;
-
-        expect(createProblemId(problemIdentity)).toBe(otherProblemId);
-        expect(puzzleState.placedDigits).toEqual(emptyDigits);
-        expect(selection).toBeNull();
-      });
-    });
   });
 
   describe.each([
@@ -421,17 +376,20 @@ describe("useFukumenzanPlay", () => {
     },
   );
 
-  describe("難易度だけを渡した場合", () => {
-    const seed = "use-fukumenzan-play-seeded";
-    const selected = selectFukumenzanProblemForDifficulty("3", seed);
+  describe("問題集の問題を渡して始めた場合", () => {
+    const selected = selectFukumenzanProblemForDifficulty(
+      "3",
+      "use-fukumenzan-play-seeded",
+    );
     let hook: HookResult;
 
     beforeEach(() => {
-      vi.mocked(createProblemSeed).mockReturnValue(seed);
-      hook = renderHook(() => useFukumenzanPlay("3")).result;
+      hook = renderHook(() =>
+        useFukumenzanPlay("3", selected, createProblemId(selected.identity)),
+      ).result;
     });
 
-    test("seed で選んだ問題を、空の盤面で始めること", () => {
+    test("渡した問題を、空の盤面で始めること", () => {
       const { problemIdentity, problem, puzzleState } = hook.current;
 
       expect(problemIdentity).toEqual(selected.identity);

@@ -28,12 +28,7 @@ export function PlayableMinesweeper({
     difficulty,
     problemId,
   );
-  const play = useMinesweeperPlay(
-    difficulty,
-    requestedProblem,
-    undefined,
-    problemId,
-  );
+  const play = useMinesweeperPlay(difficulty, requestedProblem, problemId);
   const { screenProps, diagnostics } = usePlayableGame({
     game: minesweeperCatalogEntry,
     play,

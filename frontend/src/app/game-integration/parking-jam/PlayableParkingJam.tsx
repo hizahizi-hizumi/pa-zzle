@@ -48,12 +48,7 @@ export function PlayableParkingJam({
     difficulty,
     problemId,
   );
-  const play = useParkingJamPlay(
-    difficulty,
-    requestedProblem,
-    undefined,
-    problemId,
-  );
+  const play = useParkingJamPlay(difficulty, requestedProblem, problemId);
   const { screenProps, diagnostics } = usePlayableGame({
     game: parkingJamCatalogEntry,
     play,

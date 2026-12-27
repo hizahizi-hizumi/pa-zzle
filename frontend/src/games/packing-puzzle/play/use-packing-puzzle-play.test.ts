@@ -47,22 +47,23 @@ function renderRestoredPlay(session: PackingPuzzleSession): HookResult {
     ...createPlayState(pooled, session.startedAt),
     session,
   });
-  return renderHook(() =>
-    usePackingPuzzlePlay(difficulty, pooled, undefined, problemId),
-  ).result;
+  return renderHook(() => usePackingPuzzlePlay(difficulty, pooled, problemId))
+    .result;
 }
 
 afterEach(cleanup);
 
 describe("usePackingPuzzlePlay", () => {
-  describe("難易度だけを渡した場合", () => {
+  describe("問題を渡した場合", () => {
     let result: HookResult;
 
     beforeEach(() => {
-      ({ result } = renderHook(() => usePackingPuzzlePlay(difficulty)));
+      ({ result } = renderHook(() =>
+        usePackingPuzzlePlay(difficulty, pooled, problemId),
+      ));
     });
 
-    test("問題集の問題を、全部のピースが手元にある状態で始めること", () => {
+    test("渡した問題を、全部のピースが手元にある状態で始めること", () => {
       const { progress, session, canRestart } = result.current;
 
       expect(progress).toBe("playing");
@@ -86,7 +87,9 @@ describe("usePackingPuzzlePlay", () => {
     let pieceIndex: number;
 
     beforeEach(() => {
-      ({ result } = renderHook(() => usePackingPuzzlePlay(difficulty)));
+      ({ result } = renderHook(() =>
+        usePackingPuzzlePlay(difficulty, pooled, problemId),
+      ));
       pieceIndex = findTurnablePieceIndex(result);
       act(() => result.current.tapPiece(pieceIndex));
     });

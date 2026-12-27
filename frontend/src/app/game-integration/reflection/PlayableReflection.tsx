@@ -48,12 +48,7 @@ export function PlayableReflection({
     difficulty,
     problemId,
   );
-  const play = useReflectionPlay(
-    difficulty,
-    requestedProblem,
-    undefined,
-    problemId,
-  );
+  const play = useReflectionPlay(difficulty, requestedProblem, problemId);
   const { screenProps, diagnostics } = usePlayableGame({
     game: reflectionCatalogEntry,
     play,

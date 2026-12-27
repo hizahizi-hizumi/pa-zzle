@@ -28,12 +28,7 @@ export function PlayableSlidePuzzle({
     difficulty,
     problemId,
   );
-  const play = useSlidePuzzlePlay(
-    difficulty,
-    requestedProblem,
-    undefined,
-    problemId,
-  );
+  const play = useSlidePuzzlePlay(difficulty, requestedProblem, problemId);
   const { screenProps, diagnostics } = usePlayableGame({
     game: slidePuzzleCatalogEntry,
     play,
