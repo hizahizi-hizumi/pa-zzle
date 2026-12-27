@@ -3,7 +3,6 @@ import { GamePlayFrame } from "@/components/GamePlayFrame";
 import { PlayToolButton } from "@/components/PlayToolButton";
 import { UndoButton } from "@/components/UndoButton";
 import type { FukumenzanDifficulty } from "@/games/fukumenzan/difficulty";
-import { FUKUMENZAN_DISPLAY_NAME } from "@/games/fukumenzan/display-name";
 import type {
   FukumenzanOperation,
   FukumenzanSelection,
@@ -22,8 +21,7 @@ import {
   fukumenzanSelectionKeeperAttributes,
   useFukumenzanInput,
 } from "@/games/fukumenzan/ui/board/use-fukumenzan-input";
-import { FukumenzanGround } from "@/games/fukumenzan/ui/FukumenzanGround";
-import { fukumenzanGroundDesign } from "@/games/fukumenzan/ui/fukumenzan-ground-design";
+import { fukumenzanGameIdentity } from "@/games/fukumenzan/ui/fukumenzan-game-identity";
 import { FUKUMENZAN_INPUT_LABELS } from "@/games/fukumenzan/ui/input-labels";
 import { FukumenzanResultScreen } from "@/games/fukumenzan/ui/result/FukumenzanResultScreen";
 import { useFukumenzanSoundEffects } from "@/games/fukumenzan/ui/use-fukumenzan-sound-effects";
@@ -112,9 +110,7 @@ export function FukumenzanPlay({
       ref={playAreaRef}
       progress={progress}
       result={result}
-      title={FUKUMENZAN_DISPLAY_NAME}
-      background={<FukumenzanGround />}
-      groundDesign={fukumenzanGroundDesign}
+      game={fukumenzanGameIdentity}
       metrics={[
         { type: "elapsed-time", elapsedMs },
         { type: "count", label: PLAY_OPERATION_LABELS.undo, count: undoCount },

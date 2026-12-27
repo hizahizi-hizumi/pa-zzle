@@ -1,5 +1,5 @@
 name: Offline Dependencies
-description: ChatGPTのオフライン開発に必要なBun runtimeとFrontend依存を生成します。
+description: ChatGPTのオフライン開発に必要な依存を生成します。
 
 inputs:
   repo-root:
@@ -20,10 +20,19 @@ outputs:
 runs:
   using: composite
   steps:
+    - name: Resolve Bun version
+      id: bun
+      shell: bash
+      env:
+        REPO_ROOT: ${{ inputs.repo-root }}
+      run: |
+        version="$(python3 -S "$GITHUB_ACTION_PATH/scripts/artifact_state.py" bun-version --repo-root "$REPO_ROOT")"
+        echo "version=$version" >> "$GITHUB_OUTPUT"
+
     - name: Setup Bun
       uses: oven-sh/setup-bun@v2.2.0
       with:
-        bun-version-file: frontend/package.json
+        bun-version: ${{ steps.bun.outputs.version }}
 
     - name: Build offline dependencies
       id: build

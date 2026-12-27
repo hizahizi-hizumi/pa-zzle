@@ -1,10 +1,10 @@
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
 import {
   type CompletedGamePlay,
   usePlayableGame,
 } from "@/app/game-integration/playable-game";
 import { useRequestedProblem } from "@/app/game-integration/requested-problem";
 import { skyscrapersCatalogEntry } from "@/app/game-integration/skyscrapers/skyscrapers-catalog-entry";
-import type { ProblemId } from "@/games/problem-id";
 import { createSkyscrapersDiagnosticSnapshot } from "@/games/skyscrapers/diagnostics";
 import type { SkyscrapersDifficulty } from "@/games/skyscrapers/difficulty";
 import {
@@ -48,12 +48,7 @@ export function PlayableSkyscrapers({
     difficulty,
     problemId,
   );
-  const play = useSkyscrapersPlay(
-    difficulty,
-    requestedProblem,
-    undefined,
-    problemId,
-  );
+  const play = useSkyscrapersPlay(difficulty, requestedProblem, problemId);
   const { screenProps, diagnostics } = usePlayableGame({
     game: skyscrapersCatalogEntry,
     play,

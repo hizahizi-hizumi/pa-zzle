@@ -1,13 +1,13 @@
-import { isPlayAttempt } from "@/features/records/play-attempt";
-import { isPlayRecord } from "@/features/records/play-record";
+import { isPlayAttempt } from "@pa-zzle/shared/records/play-attempt";
+import { isPlayRecord } from "@pa-zzle/shared/records/play-record";
 import {
   isSyncCursor,
   SYNC_PATH,
   type SyncRequest,
   type SyncResponse,
-} from "@/features/records/sync/sync-contract";
+} from "@pa-zzle/shared/records/sync-contract";
+import { isNonEmptyString, isRecordObject } from "@pa-zzle/shared/type-guards";
 import { postToApi } from "@/lib/api-request";
-import { isNonEmptyString, isRecordObject } from "@/lib/type-guards";
 
 export type SyncFailure =
   | "login-required"

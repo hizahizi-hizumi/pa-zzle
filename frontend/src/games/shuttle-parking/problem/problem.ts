@@ -1,8 +1,9 @@
+import { isPositiveInteger, isRecordObject } from "@pa-zzle/shared/type-guards";
+import type { ProblemSeed } from "@/games/problem-seed";
 import {
   isRecordedProblemIdentity,
   type RecordedProblemIdentity,
-} from "@/games/problem-id";
-import type { ProblemSeed } from "@/games/problem-seed";
+} from "@/games/recorded-problem-identity";
 import {
   SHUTTLE_PARKING_SIDES,
   type ShuttleParkingCapacity,
@@ -14,7 +15,6 @@ import {
   assertShuttleParkingPuzzle,
   type ShuttleParkingPuzzle,
 } from "@/games/shuttle-parking/puzzle/rules";
-import { isPositiveInteger, isRecordObject } from "@/lib/type-guards";
 
 export type ShuttleParkingProblem = ShuttleParkingPuzzle;
 

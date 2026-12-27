@@ -1,4 +1,4 @@
-import type { PlayAttemptProgress } from "@/features/records/play-attempt";
+import type { PlayAttemptProgress } from "@pa-zzle/shared/records/play-attempt";
 import { findLineConnectRoute } from "@/games/line-connect/puzzle/state";
 import type { LineConnectSession } from "@/games/line-connect/session/session";
 import { getSessionElapsedMs } from "@/games/session";

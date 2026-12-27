@@ -1,5 +1,6 @@
+import type { PlayRecord } from "@pa-zzle/shared/records/play-record";
+import type { SyncRequest } from "@pa-zzle/shared/records/sync-contract";
 import { announcePlayEnded } from "@/features/records/play-ended";
-import type { PlayRecord } from "@/features/records/play-record";
 import { appendPlayRecord } from "@/features/records/storage";
 import {
   subscribePlayHistoryImport,
@@ -16,7 +17,6 @@ import {
   isWaitingForPlayHistory,
   _private as syncStatus,
 } from "@/features/records/sync/record-sync-status";
-import type { SyncRequest } from "@/features/records/sync/sync-contract";
 
 const now = Date.UTC(2026, 11, 1);
 const state: RecordSyncState = {

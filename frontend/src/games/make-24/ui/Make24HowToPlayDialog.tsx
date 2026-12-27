@@ -10,7 +10,6 @@ import { HowToPlayOverlay } from "@/components/HowToPlayOverlay";
 import { HowToPlayScoreRow } from "@/components/HowToPlayScoreRow";
 import { HowToPlaySection } from "@/components/HowToPlaySection";
 import { playMenuOperationItems } from "@/components/play-menu-operations";
-import { MAKE_24_DISPLAY_NAME } from "@/games/make-24/display-name";
 import { make24Operators } from "@/games/make-24/puzzle/operator";
 import {
   MAKE_24_SCORE_MAXIMUMS,
@@ -35,8 +34,7 @@ import {
 } from "@/games/make-24/ui/Make24HowToPlayDialog/example-definitions";
 import { GoalPlayback } from "@/games/make-24/ui/Make24HowToPlayDialog/GoalPlayback";
 import { RuleWithExamples } from "@/games/make-24/ui/Make24HowToPlayDialog/RuleWithExamples";
-import { make24GroundDesign } from "@/games/make-24/ui/make-24-ground-design";
-import { make24Pictogram } from "@/games/make-24/ui/make-24-pictogram";
+import { make24GameIdentity } from "@/games/make-24/ui/make-24-game-identity";
 import { MAKE_24_MISSED_TARGET_LABEL } from "@/games/make-24/ui/score-vocabulary";
 import {
   PLAY_OPERATION_LABELS,
@@ -48,8 +46,6 @@ type Make24HowToPlayDialogProps = {
   onClose: () => void;
   onOpenTutorial?: () => void;
 };
-
-const game = { name: MAKE_24_DISPLAY_NAME, pictogram: make24Pictogram };
 
 const menuOperations: readonly HowToPlayMenuOperation[] = [
   {
@@ -91,8 +87,7 @@ export function Make24HowToPlayDialog({
   return (
     <HowToPlayOverlay
       open={open}
-      game={game}
-      groundDesign={make24GroundDesign}
+      game={make24GameIdentity}
       description="4つの数を/全部/使って/24になる/式を/作る/パズルです。"
       goal={<GoalPlayback />}
       onClose={onClose}

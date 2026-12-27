@@ -1,3 +1,4 @@
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
 import { hitofudePuzzleCatalogEntry } from "@/app/game-integration/hitofude-puzzle/hitofude-puzzle-catalog-entry";
 import {
   type CompletedGamePlay,
@@ -19,7 +20,6 @@ import type { HitofudePuzzleProblemIdentity } from "@/games/hitofude-puzzle/prob
 import { selectHitofudePuzzleProblemById } from "@/games/hitofude-puzzle/problem-selection";
 import { HitofudePuzzleDiagnostics } from "@/games/hitofude-puzzle/ui/HitofudePuzzleDiagnostics";
 import { HitofudePuzzlePlay } from "@/games/hitofude-puzzle/ui/HitofudePuzzlePlay";
-import type { ProblemId } from "@/games/problem-id";
 
 type PlayableHitofudePuzzleProps = {
   difficulty: HitofudePuzzleDifficulty;
@@ -48,12 +48,7 @@ export function PlayableHitofudePuzzle({
     difficulty,
     problemId,
   );
-  const play = useHitofudePuzzlePlay(
-    difficulty,
-    requestedProblem,
-    undefined,
-    problemId,
-  );
+  const play = useHitofudePuzzlePlay(difficulty, requestedProblem, problemId);
   const { screenProps, diagnostics } = usePlayableGame({
     game: hitofudePuzzleCatalogEntry,
     play,

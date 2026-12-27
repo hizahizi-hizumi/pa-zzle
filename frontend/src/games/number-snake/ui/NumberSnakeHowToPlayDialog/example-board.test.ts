@@ -4,15 +4,15 @@ import {
 } from "@/games/number-snake/puzzle/board";
 import type { NumberSnakeSession } from "@/games/number-snake/session/session";
 import {
+  type NumberSnakeExampleDefinition,
+  operationExamples,
+} from "@/games/number-snake/tutorial/figure-boards";
+import {
   createNumberSnakeExampleSession,
   findNumberSnakeExampleHintMark,
   type NumberSnakeExampleOperation,
   operateNumberSnakeExample,
 } from "@/games/number-snake/ui/NumberSnakeHowToPlayDialog/example-board";
-import {
-  type NumberSnakeExampleDefinition,
-  operationExamples,
-} from "@/games/number-snake/ui/NumberSnakeHowToPlayDialog/figure-boards";
 
 function operateAll(
   example: NumberSnakeExampleDefinition,

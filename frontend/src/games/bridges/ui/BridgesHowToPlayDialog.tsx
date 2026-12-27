@@ -15,7 +15,6 @@ import { howToPlayAvailabilityClassNames } from "@/components/how-to-play-availa
 import { playMenuOperationItems } from "@/components/play-menu-operations";
 import { getPlaySceneAttributes } from "@/components/play-scene";
 import { UndoButton } from "@/components/UndoButton";
-import { BRIDGES_DISPLAY_NAME } from "@/games/bridges/display-name";
 import {
   BRIDGES_SCORE_MAXIMUMS,
   BRIDGES_SPEED_ZERO_SCORE_RATIO_RANGE,
@@ -36,8 +35,8 @@ import {
   type BridgesTouchableExampleCaption,
   TouchableExample,
 } from "@/games/bridges/ui/BridgesHowToPlayDialog/TouchableExample";
+import { bridgesGameIdentity } from "@/games/bridges/ui/bridges-game-identity";
 import { bridgesGroundDesign } from "@/games/bridges/ui/bridges-ground-design";
-import { bridgesPictogram } from "@/games/bridges/ui/bridges-pictogram";
 import {
   PLAY_OPERATION_LABELS,
   SCORE_ITEM_LABELS,
@@ -48,8 +47,6 @@ type BridgesHowToPlayDialogProps = {
   onClose: () => void;
   onOpenTutorial?: () => void;
 };
-
-const game = { name: BRIDGES_DISPLAY_NAME, pictogram: bridgesPictogram };
 
 const { undo, restart } = PLAY_OPERATION_LABELS;
 
@@ -146,8 +143,7 @@ export function BridgesHowToPlayDialog({
   return (
     <HowToPlayOverlay
       open={open}
-      game={game}
-      groundDesign={bridgesGroundDesign}
+      game={bridgesGameIdentity}
       description="縦か横に/橋を架けて/数字の付いた島を/1つに/つなげる/パズルです。"
       goal={<GoalPlayback />}
       onClose={onClose}

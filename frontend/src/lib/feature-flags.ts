@@ -30,7 +30,7 @@ const releasedFeatures = {
   "/puzzles/fleet-puzzle": true,
 } satisfies Record<string, boolean>;
 
-type FeatureFlag = keyof typeof releasedFeatures;
+export type FeatureFlag = keyof typeof releasedFeatures;
 
 function isFeatureShown(
   isReleased: boolean,

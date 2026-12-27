@@ -28,14 +28,6 @@ export function createLightUpCellSet(board: LightUpReadingBoard): Uint8Array {
   return new Uint8Array(board.cellCount);
 }
 
-export function countLightUpCells(cells: Uint8Array): number {
-  let count = 0;
-  for (const cell of cells) {
-    count += cell;
-  }
-  return count;
-}
-
 export function isLightUpUndecided(
   state: LightUpReadingState,
   cellIndex: number,

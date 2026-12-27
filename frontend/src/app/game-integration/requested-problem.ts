@@ -1,5 +1,5 @@
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
 import { useMemo } from "react";
-import type { ProblemId } from "@/games/problem-id";
 
 export function useRequestedProblem<Difficulty extends string, Problem>(
   selectProblemById: (

@@ -1,20 +1,12 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
+import { useCallback, useMemo, useRef, useState } from "react";
 import {
   applyPlaySession,
-  completePlayClearAnimation,
   type GamePlay,
   type GameProgress,
   type RestartableGamePlay,
-  startPlaySession,
-  useSessionElapsedMs,
 } from "@/games/play";
 import { getNextOperationId } from "@/games/play-sound-effects";
-import {
-  restorePlayState,
-  savePlayState,
-} from "@/games/play-state-persistence";
-import { createProblemId, type ProblemId } from "@/games/problem-id";
-import { selectProblemAvoiding } from "@/games/problem-selection";
 import type { ReflectionDifficulty } from "@/games/reflection/difficulty";
 import type {
   ReflectionProblemIdentity,
@@ -24,7 +16,6 @@ import type {
   ReflectionPooledProblem,
   ReflectionProblemPoolReference,
 } from "@/games/reflection/problem/problem-pool";
-import { selectReflectionProblemForDifficulty } from "@/games/reflection/problem-selection";
 import type {
   ReflectionBoard,
   ReflectionInventory,
@@ -57,6 +48,12 @@ import {
   tapReflectionSessionStock,
 } from "@/games/reflection/session/session";
 import { calculateTimeDeltaMs, type SpeedScoreRule } from "@/games/score";
+import {
+  createReplay,
+  defineGamePlay,
+  restoreGamePlay,
+  useGamePlay,
+} from "@/games/use-game-play";
 
 export type ReflectionLaserView = {
   entry: ReflectionEntry;
@@ -136,16 +133,6 @@ export function createReflectionOperation(
   return { id, type: "piece-placed" };
 }
 
-function selectProblem(
-  difficulty: ReflectionDifficulty,
-  avoidedProblemId: ProblemId | undefined,
-): ReflectionPooledProblem {
-  return selectProblemAvoiding(
-    (seed) => selectReflectionProblemForDifficulty(difficulty, seed),
-    avoidedProblemId,
-  ).problem;
-}
-
 export function createReflectionResult(
   sessionResult: ReflectionSessionResult,
   workload: ReflectionSolveWorkload,
@@ -163,30 +150,33 @@ export function createReflectionResult(
   };
 }
 
+const reflectionPlayDefinition = defineGamePlay({
+  gameId: "reflection",
+  createState: createPlayState,
+  createHistoryEntry: null,
+  replay: createReplay<ReflectionPlayState>(createReflectionSession, {
+    operation: null,
+  }),
+  getSessionResult: getReflectionSessionResult,
+  createResult: (sessionResult, { workload }) =>
+    createReflectionResult(sessionResult, workload),
+});
+
 export function useReflectionPlay(
   difficulty: ReflectionDifficulty,
-  initialProblem?: ReflectionPooledProblem,
-  avoidedProblemId?: ProblemId,
-  playProblemId?: ProblemId,
+  pooledProblem: ReflectionPooledProblem,
+  problemId: ProblemId,
 ): ReflectionPlay {
-  const [play, setPlay] = useState<ReflectionPlayState>(() =>
-    restorePlayState(
-      "reflection",
-      playProblemId,
-      () =>
-        createPlayState(
-          initialProblem ?? selectProblem(difficulty, avoidedProblemId),
-          Date.now(),
-        ),
-      { createHistoryEntry: null },
-    ),
+  const [play, setPlay] = useState(() =>
+    restoreGamePlay(reflectionPlayDefinition, pooledProblem, problemId),
   );
-  useEffect(
-    () => savePlayState("reflection", playProblemId, play),
-    [playProblemId, play],
-  );
-  const { session, progress, problemIdentity, workload } = play;
-  const elapsedMs = useSessionElapsedMs(session);
+  const gamePlay = useGamePlay(reflectionPlayDefinition, {
+    difficulty,
+    problemId,
+    play,
+    setPlay,
+  });
+  const { session } = play;
   const nextOperationId = useRef(getNextOperationId(play.operation));
 
   const updateSession = useCallback(
@@ -260,37 +250,7 @@ export function useReflectionPlay(
     });
   }, []);
 
-  const replay = useCallback(() => {
-    const startedAt = Date.now();
-    setPlay((current) => ({
-      ...startPlaySession(
-        current,
-        createReflectionSession(current.session.problem, startedAt),
-      ),
-      operation: null,
-    }));
-  }, []);
-
-  const completeClearAnimation = useCallback(() => {
-    setPlay(completePlayClearAnimation);
-  }, []);
-
-  const startNewProblem = useCallback(() => {
-    setPlay(
-      createPlayState(
-        selectProblem(difficulty, createProblemId(problemIdentity)),
-        Date.now(),
-      ),
-    );
-  }, [difficulty, problemIdentity]);
-
   const stock = useMemo(() => getReflectionSessionStock(session), [session]);
-  const result = useMemo(() => {
-    const sessionResult = getReflectionSessionResult(session);
-    return sessionResult
-      ? createReflectionResult(sessionResult, workload)
-      : null;
-  }, [session, workload]);
   const laser = useMemo<ReflectionLaserView | null>(() => {
     const entry = session.laserEntry;
     return entry
@@ -299,15 +259,7 @@ export function useReflectionPlay(
   }, [session.laserEntry, session.puzzleState]);
 
   return {
-    difficulty,
-    problemIdentity,
-    session,
-    status: session.status,
-    progress,
-    startedAt: session.startedAt,
-    completedAt: session.clearedAt,
-    elapsedMs,
-    result,
+    ...gamePlay,
     poolReference: play.poolReference,
     board: session.puzzleState,
     clues: session.problem.clues,
@@ -323,9 +275,6 @@ export function useReflectionPlay(
     removePiece,
     clearSelection,
     restart,
-    replay,
-    completeClearAnimation,
-    startNewProblem,
   };
 }
 

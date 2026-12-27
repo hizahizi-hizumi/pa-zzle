@@ -1,3 +1,4 @@
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
 import type { MagicSquareDifficulty } from "@/games/magic-square/difficulty";
 import {
   countMagicSquareSeedEmptyLines,
@@ -16,7 +17,7 @@ import {
   createCountFeatureValue,
   type ProblemFeatureAxis,
 } from "@/games/problem-feature";
-import { createProblemPoolIndex, type ProblemId } from "@/games/problem-id";
+import { createProblemPoolIndex } from "@/games/problem-pool-index";
 
 /**
  * 問題集の1問。問題の identity の `seed`（記法は `MagicSquareProblemIdentity`）と、読みの量（`MagicSquareReadingWorkload`）。
@@ -39,7 +40,7 @@ type MagicSquareProblemPool = {
 };
 
 /**
- * レベルごとの問題。`scripts/generate-magic-square-problem-pool.ts` で作り、どれも完全な解法器で答えが1つで、
+ * レベルごとの問題。`problem-pools/magic-square/generate.ts` で作り、どれも完全な解法器で答えが1つで、
  * 読み方の部品の1〜3つの組み合わせの全部でそのレベルになると確かめた。
  */
 const problemPool = problemPoolJson as unknown as MagicSquareProblemPool;

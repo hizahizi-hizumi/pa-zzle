@@ -7,7 +7,7 @@ import {
   within,
 } from "@testing-library/react";
 
-import { goalPlacementCount } from "@/games/number-snake/ui/NumberSnakeHowToPlayDialog/figure-boards";
+import { goalPlacementCount } from "@/games/number-snake/tutorial/figure-boards";
 import {
   _private,
   GoalPlayback,

@@ -290,7 +290,7 @@ describe("classifyMagicSquareReadingOnBoard", () => {
 
 describe("assessMagicSquareDifficulty", () => {
   // 全組み合わせの検査が重いため、テストでは検査量を制限する。
-  // ほかの範囲内の候補は scripts/analyze-magic-square-difficulty.ts の reference で確かめる。
+  // ほかの範囲内の候補は problem-pools/magic-square/analyze.ts の reference で確かめる。
   const MAXIMUM_CHECKED_COMBINATIONS = 500;
   const lightClassifiedIds = new Set(["ms4-T1-k0-1", "ms5-T2-k1-13"]);
   const assessedCases = analyzedCases

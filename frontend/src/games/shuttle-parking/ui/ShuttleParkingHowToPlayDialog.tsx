@@ -14,7 +14,6 @@ import {
   PLAY_OPERATION_LABELS,
   SCORE_ITEM_LABELS,
 } from "@/games/play-vocabulary";
-import { SHUTTLE_PARKING_DISPLAY_NAME } from "@/games/shuttle-parking/display-name";
 import {
   SHUTTLE_PARKING_SCORE_MAXIMUMS,
   SHUTTLE_PARKING_SPEED_ZERO_SCORE_RATIO,
@@ -33,18 +32,13 @@ import {
   ShuttleParkingStuckNotice,
   STUCK_NOTICE_LABEL,
 } from "@/games/shuttle-parking/ui/ShuttleParkingStuckNotice";
+import { shuttleParkingGameIdentity } from "@/games/shuttle-parking/ui/shuttle-parking-game-identity";
 import { shuttleParkingGroundDesign } from "@/games/shuttle-parking/ui/shuttle-parking-ground-design";
-import { shuttleParkingPictogram } from "@/games/shuttle-parking/ui/shuttle-parking-pictogram";
 
 type ShuttleParkingHowToPlayDialogProps = {
   open: boolean;
   onClose: () => void;
   onOpenTutorial?: () => void;
-};
-
-const game = {
-  name: SHUTTLE_PARKING_DISPLAY_NAME,
-  pictogram: shuttleParkingPictogram,
 };
 
 const { undo, restart } = PLAY_OPERATION_LABELS;
@@ -113,8 +107,7 @@ export function ShuttleParkingHowToPlayDialog({
   return (
     <HowToPlayOverlay
       open={open}
-      game={game}
-      groundDesign={shuttleParkingGroundDesign}
+      game={shuttleParkingGameIdentity}
       description="駐車場の車を/待機枠へ出して/列の乗客を/同じ色の車に/乗せて/全員を/送り出す/パズルです。"
       goal={<GoalPlayback />}
       onClose={onClose}

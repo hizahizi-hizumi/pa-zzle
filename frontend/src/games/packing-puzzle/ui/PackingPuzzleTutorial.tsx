@@ -5,7 +5,6 @@ import {
   useRef,
   useState,
 } from "react";
-
 import { TutorialCrossFadeIntroScene } from "@/components/TutorialCrossFadeIntroScene";
 import {
   type TutorialFinish,
@@ -13,7 +12,6 @@ import {
   type TutorialPlayStart,
   type TutorialStageBoardIntro,
 } from "@/components/TutorialOverlay";
-import { PACKING_PUZZLE_DISPLAY_NAME } from "@/games/packing-puzzle/display-name";
 import {
   describePackingPuzzleOperation,
   type PackingPuzzleOperation,
@@ -34,13 +32,11 @@ import {
 } from "@/games/packing-puzzle/tutorial/tutorial";
 import { useClearHold } from "@/games/packing-puzzle/ui/board/clear/use-clear-hold";
 import { PackingPuzzleBoard } from "@/games/packing-puzzle/ui/board/PackingPuzzleBoard";
-import { PackingPuzzleGround } from "@/games/packing-puzzle/ui/PackingPuzzleGround";
 import { PackingPuzzleHowToPlayDialog } from "@/games/packing-puzzle/ui/PackingPuzzleHowToPlayDialog";
 import { CellSpotlight } from "@/games/packing-puzzle/ui/PackingPuzzleTutorial/CellSpotlight";
 import { LandingCue } from "@/games/packing-puzzle/ui/PackingPuzzleTutorial/LandingCue";
 import { PieceCue } from "@/games/packing-puzzle/ui/PackingPuzzleTutorial/PieceCue";
-import { packingPuzzleGroundDesign } from "@/games/packing-puzzle/ui/packing-puzzle-ground-design";
-import { packingPuzzlePictogram } from "@/games/packing-puzzle/ui/packing-puzzle-pictogram";
+import { packingPuzzleGameIdentity } from "@/games/packing-puzzle/ui/packing-puzzle-game-identity";
 import { usePackingPuzzleSoundEffects } from "@/games/packing-puzzle/ui/use-packing-puzzle-sound-effects";
 import type { GameProgress } from "@/games/play";
 import {
@@ -335,12 +331,8 @@ export function PackingPuzzleTutorial({
 
   return (
     <TutorialOverlay
-      presentation="stage"
       open={open}
-      title={PACKING_PUZZLE_DISPLAY_NAME}
-      pictogram={packingPuzzlePictogram}
-      background={<PackingPuzzleGround />}
-      groundDesign={packingPuzzleGroundDesign}
+      game={packingPuzzleGameIdentity}
       intro={packingPuzzleTutorial.intro}
       recap={packingPuzzleTutorial.rules.map((rule) => rule.label)}
       message={getMessage()}

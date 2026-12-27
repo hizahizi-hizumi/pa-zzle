@@ -1,5 +1,4 @@
 import { useState } from "react";
-
 import { GamePlayFrame } from "@/components/GamePlayFrame";
 import { UndoButton } from "@/components/UndoButton";
 import type {
@@ -8,7 +7,6 @@ import type {
   UndoableGamePlayScreenProps,
 } from "@/games/play";
 import type { SolitaireDifficulty } from "@/games/solitaire/difficulty";
-import { SOLITAIRE_DISPLAY_NAME } from "@/games/solitaire/display-name";
 import type {
   SolitaireOperation,
   SolitaireResult,
@@ -18,11 +16,10 @@ import type { SolitaireSource } from "@/games/solitaire/puzzle/rules";
 import type { SolitaireState } from "@/games/solitaire/puzzle/state";
 import { SolitaireBoard } from "@/games/solitaire/ui/board/SolitaireBoard";
 import { SolitaireResultScreen } from "@/games/solitaire/ui/result/SolitaireResultScreen";
-import { SolitaireGround } from "@/games/solitaire/ui/SolitaireGround";
 import { SolitaireStuckNotice } from "@/games/solitaire/ui/SolitaireStuckNotice";
 import { SolitaireUndoBar } from "@/games/solitaire/ui/SolitaireUndoBar";
 import { SOLITAIRE_RETRACTED_MOVE_LABEL } from "@/games/solitaire/ui/score-vocabulary";
-import { solitaireGroundDesign } from "@/games/solitaire/ui/solitaire-ground-design";
+import { solitaireGameIdentity } from "@/games/solitaire/ui/solitaire-game-identity";
 import { useSolitaireSoundEffects } from "@/games/solitaire/ui/use-solitaire-sound-effects";
 
 type SolitairePlayProps = GamePlayScreenProps<
@@ -74,9 +71,7 @@ export function SolitairePlay({
     <GamePlayFrame
       progress={progress}
       result={result}
-      title={SOLITAIRE_DISPLAY_NAME}
-      background={<SolitaireGround />}
-      groundDesign={solitaireGroundDesign}
+      game={solitaireGameIdentity}
       metrics={[
         { type: "elapsed-time", elapsedMs },
         {

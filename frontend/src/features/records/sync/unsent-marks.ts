@@ -1,5 +1,5 @@
+import type { SyncRejection } from "@pa-zzle/shared/records/sync-contract";
 import { requestFullSend } from "@/features/records/sync/record-sync-state";
-import type { SyncRejection } from "@/features/records/sync/sync-contract";
 import { type BrowserStorage, listStoredItems } from "@/lib/browser-storage";
 
 export type PlayHistoryKind = SyncRejection["kind"];

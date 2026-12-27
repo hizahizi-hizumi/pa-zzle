@@ -9,7 +9,6 @@ import type {
 } from "@/games/play";
 import { MEMO_INPUT_LABEL } from "@/games/play-vocabulary";
 import type { SkyscrapersDifficulty } from "@/games/skyscrapers/difficulty";
-import { SKYSCRAPERS_DISPLAY_NAME } from "@/games/skyscrapers/display-name";
 import type {
   SkyscrapersOperation,
   SkyscrapersResult,
@@ -21,10 +20,9 @@ import { SkyscrapersClearAnimation } from "@/games/skyscrapers/ui/board/clear/Sk
 import type { SkyscrapersKeyCommand } from "@/games/skyscrapers/ui/board/keyboard-input";
 import { SkyscrapersBoard } from "@/games/skyscrapers/ui/board/SkyscrapersBoard";
 import { SkyscrapersResultScreen } from "@/games/skyscrapers/ui/result/SkyscrapersResultScreen";
-import { SkyscrapersGround } from "@/games/skyscrapers/ui/SkyscrapersGround";
 import { SkyscrapersHeightPad } from "@/games/skyscrapers/ui/SkyscrapersHeightPad";
 import { SKYSCRAPERS_RETRACTION_LABEL } from "@/games/skyscrapers/ui/score-vocabulary";
-import { skyscrapersGroundDesign } from "@/games/skyscrapers/ui/skyscrapers-ground-design";
+import { skyscrapersGameIdentity } from "@/games/skyscrapers/ui/skyscrapers-game-identity";
 import { useHeightKeys } from "@/games/skyscrapers/ui/use-height-keys";
 import { useSkyscrapersSoundEffects } from "@/games/skyscrapers/ui/use-skyscrapers-sound-effects";
 
@@ -109,9 +107,7 @@ export function SkyscrapersPlay({
       ref={playAreaRef}
       progress={progress}
       result={result}
-      title={SKYSCRAPERS_DISPLAY_NAME}
-      background={<SkyscrapersGround />}
-      groundDesign={skyscrapersGroundDesign}
+      game={skyscrapersGameIdentity}
       metrics={[
         {
           type: "count",

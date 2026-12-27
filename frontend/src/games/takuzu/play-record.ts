@@ -1,8 +1,16 @@
 import {
   createPlayRecordId,
   type PlayRecord,
-} from "@/features/records/play-record";
-import type { PlayRecordDefinition } from "@/features/records/play-record-definition";
+} from "@pa-zzle/shared/records/play-record";
+import {
+  isNonNegativeFiniteNumber,
+  isNonNegativeInteger,
+  isRecordObject,
+} from "@pa-zzle/shared/type-guards";
+import {
+  createPlayRecordDefinition,
+  createPlayRecordValueReader,
+} from "@/features/records/play-record-definition";
 import { parseDifficultyLevel } from "@/games/difficulty";
 import type { TakuzuDifficulty } from "@/games/takuzu/difficulty";
 import {
@@ -22,11 +30,6 @@ import {
   calculateTakuzuTimeDeltaMs,
 } from "@/games/takuzu/score";
 import type { TakuzuSessionResult } from "@/games/takuzu/session/session";
-import {
-  isNonNegativeFiniteNumber,
-  isNonNegativeInteger,
-  isRecordObject,
-} from "@/lib/type-guards";
 
 const TAKUZU_GAME_ID = "takuzu";
 const TAKUZU_PLAY_RECORD_PAYLOAD_VERSION = 1;
@@ -165,67 +168,37 @@ export function createTakuzuPlayRecord({
   };
 }
 
-export function getTakuzuPlayRecordScore(record: PlayRecord): number | null {
-  if (!isTakuzuPlayRecord(record)) {
-    return null;
-  }
+export const getTakuzuPlayRecordScore = createPlayRecordValueReader(
+  isTakuzuPlayRecord,
+  ({ payload: { workload, performance } }) =>
+    calculateTakuzuPlayScore({
+      ...readTakuzuPerformance(performance),
+      workload,
+    }).total,
+);
 
-  const { workload, performance } = record.payload;
-  return calculateTakuzuPlayScore({
-    ...readTakuzuPerformance(performance),
-    workload,
-  }).total;
-}
+export const getTakuzuPlayRecordTimeDelta = createPlayRecordValueReader(
+  isTakuzuPlayRecord,
+  ({ payload: { workload, performance } }) =>
+    calculateTakuzuTimeDeltaMs({
+      elapsedMs: performance.elapsedMs,
+      workload,
+    }),
+);
 
-export function getTakuzuPlayRecordTimeDelta(
-  record: PlayRecord,
-): number | null {
-  if (!isTakuzuPlayRecord(record)) {
-    return null;
-  }
-
-  const { workload, performance } = record.payload;
-  return calculateTakuzuTimeDeltaMs({
-    elapsedMs: performance.elapsedMs,
-    workload,
-  });
-}
-
-export type TakuzuPlayRecordMetricId =
-  | "play-score"
-  | "time-delta-ms"
-  | "correction-count";
-
-export const takuzuPlayRecordDefinition = {
+export const takuzuPlayRecordDefinition = createPlayRecordDefinition({
   gameId: TAKUZU_GAME_ID,
   isRecord: isTakuzuPlayRecord,
-  getComparisonKey(record) {
-    return isTakuzuPlayRecord(record) ? record.payload.difficulty : null;
-  },
-  getClearPerformance(record) {
-    return isTakuzuPlayRecord(record)
-      ? { elapsedMs: record.payload.performance.elapsedMs }
-      : null;
-  },
-  personalBestMetrics: [
-    {
-      id: "play-score",
-      direction: "higher",
-      getValue: getTakuzuPlayRecordScore,
-    },
-    {
-      id: "time-delta-ms",
-      direction: "lower",
-      getValue: getTakuzuPlayRecordTimeDelta,
-    },
+  getScore: getTakuzuPlayRecordScore,
+  getTimeDelta: getTakuzuPlayRecordTimeDelta,
+  additionalMetrics: [
     {
       id: "correction-count",
       direction: "lower",
-      getValue(record) {
-        return isTakuzuPlayRecord(record)
-          ? record.payload.performance.correctionCount
-          : null;
-      },
+      getValue: createPlayRecordValueReader(
+        isTakuzuPlayRecord,
+        ({ payload }) => payload.performance.correctionCount,
+      ),
     },
   ],
-} satisfies PlayRecordDefinition<TakuzuPlayRecordMetricId>;
+});

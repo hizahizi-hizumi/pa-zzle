@@ -1,3 +1,4 @@
+import { createProblemId } from "@pa-zzle/shared/problem-id";
 import { difficultyLevels } from "@/games/difficulty";
 import {
   decodeIceFloorMazePoolEntry,
@@ -6,7 +7,6 @@ import {
   listIceFloorMazePoolEntries,
   restoreIceFloorMazePoolEntry,
 } from "@/games/ice-floor-maze/problem/problem-pool";
-import { createProblemId } from "@/games/problem-id";
 
 describe("decodeIceFloorMazePoolEntry", () => {
   const entry: IceFloorMazeProblemPoolEntry = [

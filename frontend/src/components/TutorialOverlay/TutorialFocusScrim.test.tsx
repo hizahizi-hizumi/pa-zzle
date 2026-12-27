@@ -73,9 +73,7 @@ function getScrim(): SVGSVGElement | null {
 }
 
 function getHolePaths(): string[] {
-  return Array.from(document.querySelectorAll("svg mask path")).map(
-    (path) => path.getAttribute("d") ?? "",
-  );
+  return getMaskPaths("black");
 }
 
 describe("TutorialFocusScrim", () => {
@@ -92,7 +90,7 @@ describe("TutorialFocusScrim", () => {
       renderScrim(true);
     });
 
-    test("画面全体に覆いを出し、印の付いた要素ごとに覆いを抜くこと", () => {
+    test("覆いを出し、印の付いた要素ごとに覆いを抜くこと", () => {
       const scrim = getScrim();
       const holes = getHolePaths();
 
@@ -181,27 +179,21 @@ describe("TutorialFocusScrim", () => {
     });
   });
 
-  describe("覆う範囲を印の付いた範囲に限った場合", () => {
+  describe("範囲の印の付いた要素がある場合", () => {
     beforeEach(() => {
       addSpotlight(
         { left: 0, top: 0, width: 100, height: 100, radius: "8px" },
         TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE,
       );
       addSpotlight({ left: 10, top: 10, width: 20, height: 20 });
-      render(
-        <TutorialFocusScrim
-          active={true}
-          containerRef={{ current: container }}
-          scope="area"
-        />,
-      );
+      renderScrim(true);
     });
 
     test("画面全体ではなく、範囲の印の付いた要素の形だけを覆い、その中の抜く所を抜くこと", () => {
       const scrim = getScrim();
       const screenRects = document.querySelectorAll("svg mask rect");
       const areas = getMaskPaths("white");
-      const holes = getMaskPaths("black");
+      const holes = getHolePaths();
 
       expect(scrim).not.toBeNull();
       expect(screenRects).toHaveLength(0);
@@ -224,13 +216,7 @@ describe("TutorialFocusScrim", () => {
         { left: 40, top: 0, width: 60, height: 100 },
         TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE,
       );
-      render(
-        <TutorialFocusScrim
-          active={true}
-          containerRef={{ current: container }}
-          scope="area"
-        />,
-      );
+      renderScrim(true);
     });
 
     test("重なった所を二重に薄めないよう、範囲をつないだ1つの形で薄めること", () => {
@@ -241,27 +227,6 @@ describe("TutorialFocusScrim", () => {
       expect(washes).toEqual([
         "M0,0 H60 A0,0 0 0 1 60,0 V100 A0,0 0 0 1 60,100 H0 A0,0 0 0 1 0,100 V0 A0,0 0 0 1 0,0 Z M40,0 H100 A0,0 0 0 1 100,0 V100 A0,0 0 0 1 100,100 H40 A0,0 0 0 1 40,100 V0 A0,0 0 0 1 40,0 Z",
       ]);
-    });
-  });
-
-  describe("覆う範囲を指定しない場合", () => {
-    beforeEach(() => {
-      addSpotlight(
-        { left: 0, top: 0, width: 100, height: 100 },
-        TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE,
-      );
-      addSpotlight({ left: 10, top: 10, width: 20, height: 20 });
-      renderScrim(true);
-    });
-
-    test("範囲の印を読まず、画面全体を覆って抜く所だけを抜くこと", () => {
-      const screenRects = document.querySelectorAll("svg mask rect");
-      const areas = getMaskPaths("white");
-      const holes = getMaskPaths("black");
-
-      expect(screenRects).toHaveLength(1);
-      expect(areas).toEqual([]);
-      expect(holes).toHaveLength(1);
     });
   });
 

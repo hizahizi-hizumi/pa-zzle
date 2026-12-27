@@ -125,7 +125,7 @@ describe.each([
     navigation.startNewProblem("3", "problem-1");
 
     expect(navigate).toHaveBeenCalledWith(
-      { pathname: game.playPath },
+      { pathname: "/puzzles/:game/play/:problemId" },
       expect.objectContaining({ flushSync: expected }),
     );
   });
@@ -143,7 +143,7 @@ describe("openRecordProblemPlay", () => {
   test("記録の難易度のプレイ画面を、問題 ID を URL に載せて開くこと", () => {
     act(() =>
       openRecordProblemPlay(result.current.navigate, {
-        playPath: game.playPath,
+        gameId: game.id,
         difficulty: "2",
         problemId: "problem-1",
       }),

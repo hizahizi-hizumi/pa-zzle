@@ -9,7 +9,6 @@ import {
 } from "@/components/TutorialOverlay";
 import { UndoButton } from "@/components/UndoButton";
 import type { GameProgress } from "@/games/play";
-import { SHUTTLE_PARKING_DISPLAY_NAME } from "@/games/shuttle-parking/display-name";
 import { createShuttleParkingExitTimeline } from "@/games/shuttle-parking/play/exit-timeline";
 import type { ShuttleParkingOperation } from "@/games/shuttle-parking/play/use-shuttle-parking-play";
 import type { ShuttleParkingCarId } from "@/games/shuttle-parking/puzzle/lot";
@@ -25,10 +24,8 @@ import {
   shuttleParkingTutorialProblem,
 } from "@/games/shuttle-parking/tutorial/tutorial";
 import { ShuttleParkingScene } from "@/games/shuttle-parking/ui/board/ShuttleParkingScene";
-import { ShuttleParkingGround } from "@/games/shuttle-parking/ui/ShuttleParkingGround";
 import { ShuttleParkingHowToPlayDialog } from "@/games/shuttle-parking/ui/ShuttleParkingHowToPlayDialog";
-import { shuttleParkingGroundDesign } from "@/games/shuttle-parking/ui/shuttle-parking-ground-design";
-import { shuttleParkingPictogram } from "@/games/shuttle-parking/ui/shuttle-parking-pictogram";
+import { shuttleParkingGameIdentity } from "@/games/shuttle-parking/ui/shuttle-parking-game-identity";
 import { useShuttleParkingSoundEffects } from "@/games/shuttle-parking/ui/use-shuttle-parking-sound-effects";
 import {
   completeTutorial,
@@ -282,12 +279,8 @@ export function ShuttleParkingTutorial({
 
   return (
     <TutorialOverlay
-      presentation="stage"
       open={open}
-      title={SHUTTLE_PARKING_DISPLAY_NAME}
-      pictogram={shuttleParkingPictogram}
-      background={<ShuttleParkingGround />}
-      groundDesign={shuttleParkingGroundDesign}
+      game={shuttleParkingGameIdentity}
       intro={shuttleParkingTutorial.intro}
       recap={shuttleParkingTutorial.rules.map((rule) => rule.label)}
       message={message}

@@ -3,7 +3,8 @@ import {
   _private,
   createKotobaAteDiagnosticSnapshot,
 } from "@/games/kotoba-ate/diagnostics";
-import { selectKotobaAteProblemForDifficulty } from "@/games/kotoba-ate/problem-selection";
+import { listKotobaAtePoolProblemIds } from "@/games/kotoba-ate/problem/problem-pool";
+import { selectKotobaAteProblemById } from "@/games/kotoba-ate/problem-selection";
 
 const {
   parseKotobaAteDiagnosticSnapshot,
@@ -11,7 +12,10 @@ const {
 } = _private;
 
 describe("KotobaAteDiagnosticSnapshot", () => {
-  const pooled = selectKotobaAteProblemForDifficulty("3", "diagnostics");
+  const pooled = selectKotobaAteProblemById(
+    "3",
+    listKotobaAtePoolProblemIds("3")[0]!,
+  )!;
   const snapshot = createKotobaAteDiagnosticSnapshot({
     difficulty: "3",
     problemIdentity: pooled.identity,

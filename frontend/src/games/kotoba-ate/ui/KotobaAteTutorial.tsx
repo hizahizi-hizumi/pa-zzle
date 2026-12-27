@@ -15,7 +15,6 @@ import {
   type TutorialStageBoardIntro,
 } from "@/components/TutorialOverlay";
 import { TutorialSpotlight } from "@/components/TutorialSpotlight";
-import { KOTOBA_ATE_DISPLAY_NAME } from "@/games/kotoba-ate/display-name";
 import type { KotobaAteOperation } from "@/games/kotoba-ate/play/kotoba-ate-play-state";
 import {
   getChangeableKotobaAteKana,
@@ -46,7 +45,6 @@ import {
 import { KotobaAteClearAnimation } from "@/games/kotoba-ate/ui/board/clear/KotobaAteClearAnimation";
 import { KotobaAteBoard } from "@/games/kotoba-ate/ui/board/KotobaAteBoard";
 import { revealedKotobaAteWord } from "@/games/kotoba-ate/ui/board/use-word-reveal";
-import { KotobaAteGround } from "@/games/kotoba-ate/ui/KotobaAteGround";
 import { KotobaAteHowToPlayDialog } from "@/games/kotoba-ate/ui/KotobaAteHowToPlayDialog";
 import { KotobaAteKeyboard } from "@/games/kotoba-ate/ui/keyboard/KotobaAteKeyboard";
 import {
@@ -55,8 +53,7 @@ import {
 } from "@/games/kotoba-ate/ui/keyboard/key-layout";
 import { useKotobaAteInput } from "@/games/kotoba-ate/ui/keyboard/use-kotoba-ate-input";
 import { useWideScreen } from "@/games/kotoba-ate/ui/keyboard/use-wide-screen";
-import { kotobaAteGroundDesign } from "@/games/kotoba-ate/ui/kotoba-ate-ground-design";
-import { kotobaAtePictogram } from "@/games/kotoba-ate/ui/kotoba-ate-pictogram";
+import { kotobaAteGameIdentity } from "@/games/kotoba-ate/ui/kotoba-ate-game-identity";
 import { useKotobaAteReply } from "@/games/kotoba-ate/ui/use-kotoba-ate-reply";
 import { useKotobaAteSoundEffects } from "@/games/kotoba-ate/ui/use-kotoba-ate-sound-effects";
 import type { GameProgress } from "@/games/play";
@@ -670,12 +667,8 @@ export function KotobaAteTutorial({
     shownProgress.phase === "solved" || shownProgress.phase === "completed";
   return (
     <TutorialOverlay
-      presentation="stage"
       open={open}
-      title={KOTOBA_ATE_DISPLAY_NAME}
-      pictogram={kotobaAtePictogram}
-      background={<KotobaAteGround />}
-      groundDesign={kotobaAteGroundDesign}
+      game={kotobaAteGameIdentity}
       intro={kotobaAteTutorial.intro}
       recap={kotobaAteTutorial.rules.map((rule) => rule.label)}
       message={message}

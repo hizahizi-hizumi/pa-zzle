@@ -1,6 +1,5 @@
 import { GamePlayFrame } from "@/components/GamePlayFrame";
 import type { PackingPuzzleDifficulty } from "@/games/packing-puzzle/difficulty";
-import { PACKING_PUZZLE_DISPLAY_NAME } from "@/games/packing-puzzle/display-name";
 import type { PackingPuzzleOperation } from "@/games/packing-puzzle/play/operation";
 import type { PackingPuzzleResult } from "@/games/packing-puzzle/play/use-packing-puzzle-play";
 import type { PackingPuzzleProblem } from "@/games/packing-puzzle/problem/problem";
@@ -8,8 +7,7 @@ import type { PackingPuzzleState } from "@/games/packing-puzzle/puzzle/board";
 import type { PackingPuzzleCell } from "@/games/packing-puzzle/puzzle/shape";
 import { useClearHold } from "@/games/packing-puzzle/ui/board/clear/use-clear-hold";
 import { PackingPuzzleBoard } from "@/games/packing-puzzle/ui/board/PackingPuzzleBoard";
-import { PackingPuzzleGround } from "@/games/packing-puzzle/ui/PackingPuzzleGround";
-import { packingPuzzleGroundDesign } from "@/games/packing-puzzle/ui/packing-puzzle-ground-design";
+import { packingPuzzleGameIdentity } from "@/games/packing-puzzle/ui/packing-puzzle-game-identity";
 import { PackingPuzzleResultScreen } from "@/games/packing-puzzle/ui/result/PackingPuzzleResultScreen";
 import { usePackingPuzzleSoundEffects } from "@/games/packing-puzzle/ui/use-packing-puzzle-sound-effects";
 import type {
@@ -62,9 +60,7 @@ export function PackingPuzzlePlay({
     <GamePlayFrame
       progress={progress}
       result={result}
-      title={PACKING_PUZZLE_DISPLAY_NAME}
-      background={<PackingPuzzleGround />}
-      groundDesign={packingPuzzleGroundDesign}
+      game={packingPuzzleGameIdentity}
       metrics={[{ type: "elapsed-time", elapsedMs }]}
       canRestart={canRestart}
       onRestart={onRestart}

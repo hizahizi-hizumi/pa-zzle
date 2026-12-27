@@ -1,4 +1,8 @@
 import {
+  isNonNegativeInteger,
+  isRecordObject,
+} from "@pa-zzle/shared/type-guards";
+import {
   listPackingPuzzleOpenCells,
   type PackingPuzzleBoard,
   type PackingPuzzleState,
@@ -15,8 +19,7 @@ import {
 import {
   isRecordedProblemIdentity,
   type RecordedProblemIdentity,
-} from "@/games/problem-id";
-import { isNonNegativeInteger, isRecordObject } from "@/lib/type-guards";
+} from "@/games/recorded-problem-identity";
 
 /** 全部のピースが重ならずに枠へ入ればクリアなので、答えの置き方は持たない。 */
 export type PackingPuzzleProblem = PackingPuzzleBoard;

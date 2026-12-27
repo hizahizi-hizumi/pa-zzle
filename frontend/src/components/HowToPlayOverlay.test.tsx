@@ -8,15 +8,11 @@ import {
 import { type ComponentProps, type ReactNode, useState } from "react";
 import { HowToPlayOverlay } from "@/components/HowToPlayOverlay";
 import { useHowToPlayExampleSelection } from "@/components/how-to-play-example-selection";
-import { samplePictogram } from "@/testing/sample-pictogram";
+import { sampleGameIdentity } from "@/testing/sample-game-identity";
 
 afterEach(cleanup);
 
-const groundDesign = {
-  groundColor: "#88bbc9",
-  lineColor: "#1b5060",
-  ownColor: "#1b5060",
-};
+const game = { ...sampleGameIdentity, name: "橋" };
 
 function SelectableExample() {
   const [selected, setSelected] = useState(false);
@@ -52,8 +48,7 @@ type OverlayProps = ComponentProps<typeof HowToPlayOverlay>;
 
 const overlayProps = {
   open: true,
-  game: { name: "橋", pictogram: samplePictogram },
-  groundDesign,
+  game,
   description: "島を/橋で/つなぐ/パズルです。",
   goal: <span role="img" aria-label="ゴールの盤面" />,
   rules: <SelectableExample />,
@@ -86,6 +81,14 @@ describe("HowToPlayOverlay", () => {
 
       expect(focused).toBe(heading);
       expect(firstTabbableLabel).toBe("閉じる");
+    });
+
+    test("閉じるボタンで層を閉じること", () => {
+      fireEvent.click(
+        within(getDialog()).getByRole("button", { name: "閉じる" }),
+      );
+
+      expect(onClose).toHaveBeenCalledOnce();
     });
 
     test("ルール・操作・採点のタブを、ルールを開いて置くこと", () => {
@@ -229,8 +232,7 @@ describe("広い画面でタブの中身が送る領域より高い場合", () =
     render(
       <HowToPlayOverlay
         open
-        game={{ name: "橋", pictogram: samplePictogram }}
-        groundDesign={groundDesign}
+        game={game}
         description="島を/橋で/つなぐ/パズルです。"
         goal={<span>ゴール</span>}
         rules={<p>ルール</p>}

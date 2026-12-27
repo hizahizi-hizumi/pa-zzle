@@ -1,3 +1,4 @@
+import { createProblemId } from "@pa-zzle/shared/problem-id";
 import {
   discardSavedPlay,
   hasSavedPlay,
@@ -6,7 +7,6 @@ import {
   restorePlayState,
   savePlayState,
 } from "@/games/play-state-persistence";
-import { createProblemId } from "@/games/problem-id";
 import type { GameSession } from "@/games/session";
 
 const identity = { seed: "saved-problem" };

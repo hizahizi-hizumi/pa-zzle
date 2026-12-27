@@ -1,9 +1,12 @@
-import { isPlayRecord, type PlayRecord } from "@/features/records/play-record";
+import {
+  isPlayRecord,
+  type PlayRecord,
+} from "@pa-zzle/shared/records/play-record";
+import { isRecordObject } from "@pa-zzle/shared/type-guards";
 import {
   isPlayRecordSaveOutcome,
   type PlayRecordSaveOutcome,
 } from "@/features/records/save-play-record";
-import { isRecordObject } from "@/lib/type-guards";
 
 export type RecordResultLocationState = {
   recordSaveOutcome: PlayRecordSaveOutcome;

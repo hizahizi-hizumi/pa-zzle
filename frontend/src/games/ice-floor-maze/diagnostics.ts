@@ -1,3 +1,4 @@
+import { isRecordObject } from "@pa-zzle/shared/type-guards";
 import {
   createInternalDiagnosticSnapshot,
   type InternalDiagnosticFormat,
@@ -21,7 +22,6 @@ import {
   isCurrentIceFloorMazeProblemIdentity,
   restoreIceFloorMazeProblem,
 } from "@/games/ice-floor-maze/problem/problem";
-import { isRecordObject } from "@/lib/type-guards";
 
 export type IceFloorMazeDiagnosticSnapshot = InternalDiagnosticSnapshot<
   "ice-floor-maze",

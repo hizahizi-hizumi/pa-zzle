@@ -1,9 +1,0 @@
-import { GameHomeScreen } from "@/app/game-home/GameHomeScreen";
-import { useGameHome } from "@/app/game-home/game-home";
-import { parkingJamCatalogEntry } from "@/app/game-integration/parking-jam/parking-jam-catalog-entry";
-
-export function ParkingJamHomeView() {
-  const { screenProps } = useGameHome(parkingJamCatalogEntry);
-
-  return <GameHomeScreen {...screenProps} />;
-}

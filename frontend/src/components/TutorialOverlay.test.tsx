@@ -6,267 +6,382 @@ import {
   screen,
   within,
 } from "@testing-library/react";
+import type { ReactNode } from "react";
 import {
-  type TutorialBoardIntro,
   type TutorialFinish,
   TutorialOverlay,
-  type TutorialRuleListItem,
+  type TutorialStageBoardIntro,
 } from "@/components/TutorialOverlay";
 import { useTutorialMusicState } from "@/components/tutorial-music-state";
 import type { TutorialMessage, TutorialPhase } from "@/games/tutorial";
-import { samplePictogram } from "@/testing/sample-pictogram";
+import { sampleGameIdentity } from "@/testing/sample-game-identity";
 
 vi.mock("@/components/tutorial-music-state", () => ({
   useTutorialMusicState: vi.fn(),
 }));
 
 const intro = {
-  purpose: "テスト用のパズルです",
-  goalCaption: "この形がゴールです",
-  startCaption: "最初はこの形です",
+  purpose: "テスト用のパズル",
+  goalCaption: "この形がゴール",
 };
 
-const longWaitMs = 60_000;
-
-afterEach(() => {
-  cleanup();
-  delete (HTMLElement.prototype as { animate?: Element["animate"] }).animate;
-  vi.unstubAllGlobals();
-  vi.useRealTimers();
-});
-
-function installAnimate(): void {
-  Object.defineProperty(HTMLElement.prototype, "animate", {
-    configurable: true,
-    value: vi.fn(
-      () =>
-        ({
-          cancel: vi.fn(),
-          finished: Promise.resolve(),
-        }) as unknown as Animation,
-    ),
-  });
-}
-
-function stubReducedMotion(): void {
-  vi.stubGlobal(
-    "matchMedia",
-    vi.fn(() => ({ matches: true }) as MediaQueryList),
-  );
-}
-
-function advanceTime(ms: number): void {
-  act(() => {
-    vi.advanceTimersByTime(ms);
-  });
-}
-
-function pressNext(): void {
-  fireEvent.pointerDown(screen.getByRole("button", { name: "次へ" }));
-  fireEvent.click(screen.getByRole("button", { name: "次へ" }));
-}
-
-const defaultRules: readonly TutorialRuleListItem[] = [
-  { id: "rule", label: "ルール", earned: false, current: false },
-];
+const recap = ["1つ目のルール", "2つ目のルール"];
 
 const defaultMessage: TutorialMessage = {
   headline: "最初の一言",
-  detail: null,
+  detail: "補う一文",
 };
+
+afterEach(cleanup);
+
+function getScreen(): HTMLElement {
+  return screen.getByRole("dialog", { name: "テストパズル" });
+}
 
 describe("TutorialOverlay", () => {
   let onIntroEnd: ReturnType<typeof vi.fn<() => void>>;
   let onRestart: ReturnType<typeof vi.fn<() => void>>;
   let onClose: ReturnType<typeof vi.fn<() => void>>;
-  let boardIntro: TutorialBoardIntro | undefined;
+  let onRequestHint: ReturnType<typeof vi.fn<() => void>>;
+  let onAdvance: ReturnType<typeof vi.fn<() => void>>;
+  let boardIntro: TutorialStageBoardIntro | undefined;
 
   beforeEach(() => {
-    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     vi.mocked(useTutorialMusicState).mockClear();
     onIntroEnd = vi.fn<() => void>();
     onRestart = vi.fn<() => void>();
     onClose = vi.fn<() => void>();
+    onRequestHint = vi.fn<() => void>();
+    onAdvance = vi.fn<() => void>();
+    boardIntro = undefined;
   });
 
   function renderOverlay({
     open = true,
     phase = "intro",
-    guiding = false,
+    progress = 0,
+    spotlighting = false,
     finish = { entry: "play", onReturnToPlay: vi.fn() },
-    rules = defaultRules,
-    message = defaultMessage,
+    hintRequestable = false,
+    advanceable = false,
+    howToPlay = false,
+    renderPhrase,
   }: {
     open?: boolean;
     phase?: TutorialPhase;
-    guiding?: boolean;
+    progress?: number;
+    spotlighting?: boolean;
     finish?: TutorialFinish;
-    rules?: readonly TutorialRuleListItem[];
-    message?: TutorialMessage;
-  } = {}): void {
-    render(
-      <TutorialOverlay
-        open={open}
-        title="テストパズル"
-        pictogram={samplePictogram}
-        intro={intro}
-        rules={rules}
-        message={message}
-        phase={phase}
-        guiding={guiding}
-        finish={finish}
-        renderBoard={(currentIntro) => {
-          boardIntro = currentIntro;
-          return <div role="group" aria-label="盤面" />;
-        }}
-        onIntroEnd={onIntroEnd}
-        onRestart={onRestart}
-        onClose={onClose}
-      />,
-    );
+    hintRequestable?: boolean;
+    advanceable?: boolean;
+    howToPlay?: boolean;
+    renderPhrase?: (phrase: string) => ReactNode;
+  } = {}): (nextPhase: TutorialPhase) => void {
+    function createOverlay(shownPhase: TutorialPhase) {
+      return (
+        <TutorialOverlay
+          open={open}
+          game={sampleGameIdentity}
+          intro={intro}
+          recap={recap}
+          message={defaultMessage}
+          phase={shownPhase}
+          spotlighting={spotlighting}
+          progress={progress}
+          progressStepCount={6}
+          finish={finish}
+          renderBoard={(currentIntro) => {
+            boardIntro = currentIntro;
+            return <div role="group" aria-label="盤面" />;
+          }}
+          onIntroEnd={onIntroEnd}
+          onRestart={onRestart}
+          onRequestHint={hintRequestable ? onRequestHint : null}
+          onAdvance={advanceable ? onAdvance : null}
+          renderHowToPlayDialog={
+            howToPlay
+              ? ({ open: shown, onClose: onCloseHowToPlay }) =>
+                  shown && (
+                    <div role="region" aria-label="遊び方の説明">
+                      <button type="button" onClick={onCloseHowToPlay}>
+                        遊び方を閉じる
+                      </button>
+                    </div>
+                  )
+              : undefined
+          }
+          renderPhrase={renderPhrase}
+          onClose={onClose}
+        />
+      );
+    }
+    const { rerender } = render(createOverlay(phase));
+    return (nextPhase) => rerender(createOverlay(nextPhase));
   }
 
-  function pressBoard(): void {
-    fireEvent.pointerDown(screen.getByRole("group", { name: "盤面" }));
-  }
-
-  describe("動きで導入を見せる場合", () => {
+  describe("入口を見せる場合", () => {
     beforeEach(() => {
-      installAnimate();
       renderOverlay();
     });
 
-    test("名前を見せている間に次へを押すと、待たずにゴールの盤面へ進むこと", () => {
-      pressNext();
+    test("ゴールの盤面に、何をするパズルかとゴールの一言を添え、はじめるだけを出すこと", () => {
+      const purpose = within(getScreen()).queryByText(intro.purpose);
+      const caption = within(getScreen()).queryByText(intro.goalCaption);
+      const message = within(getScreen()).queryByText(defaultMessage.headline);
+      const buttons = within(getScreen())
+        .getAllByRole("button")
+        .map(
+          (button) => button.textContent || button.getAttribute("aria-label"),
+        );
 
-      const goalCaption = screen.queryByText(intro.goalCaption);
-
-      expect(goalCaption).not.toBeNull();
-      expect(boardIntro?.scene).toBe("goal");
-      expect(onIntroEnd).not.toHaveBeenCalled();
-    });
-
-    test("次へでEnterを押しても、導入を終えないこと", () => {
-      fireEvent.keyDown(screen.getByRole("button", { name: "次へ" }), {
-        key: "Enter",
-      });
-
-      expect(onIntroEnd).not.toHaveBeenCalled();
-    });
-
-    test("名前を見せている間に盤面を押すと、ゴールの盤面を動きを終えた姿で見せ、次へを待つこと", () => {
-      pressBoard();
-      advanceTime(longWaitMs);
-
-      const goalCaption = screen.queryByText(intro.goalCaption);
-      const nextButton = screen.queryByRole("button", { name: "次へ" });
-
-      expect(goalCaption).not.toBeNull();
+      expect(purpose).not.toBeNull();
+      expect(caption).not.toBeNull();
+      expect(message).toBeNull();
       expect(boardIntro?.scene).toBe("goal");
       expect(boardIntro?.playing).toBe(false);
-      expect(nextButton).not.toBeNull();
-      expect(onIntroEnd).not.toHaveBeenCalled();
+      expect(buttons).toEqual(["閉じる", "はじめる"]);
+    });
+
+    test("はじめるを押すと、入口を終えたと知らせ、始めの盤面へ替える動きを盤面に任せて一言を出すこと", () => {
+      fireEvent.click(
+        within(getScreen()).getByRole("button", { name: "はじめる" }),
+      );
+
+      const message = within(getScreen()).queryByText(defaultMessage.headline);
+      const startButton = within(getScreen()).queryByRole("button", {
+        name: "はじめる",
+      });
+
+      expect(onIntroEnd).toHaveBeenCalledOnce();
+      expect(boardIntro?.scene).toBe("start");
+      expect(boardIntro?.playing).toBe(true);
+      expect(message).not.toBeNull();
+      expect(startButton).toBeNull();
+    });
+
+    test("始めの盤面へ替える動きを終えると、盤面に解いている盤面を見せさせること", () => {
+      fireEvent.click(
+        within(getScreen()).getByRole("button", { name: "はじめる" }),
+      );
+      act(() => boardIntro?.onSceneEnd());
+
+      const scene = boardIntro?.scene;
+
+      expect(scene).toBeNull();
+      expect(boardIntro?.playing).toBe(false);
     });
   });
 
-  describe("動きで導入を見せ、ゴールの盤面へ進んだ場合", () => {
+  describe("盤面を解いている場合", () => {
     beforeEach(() => {
-      installAnimate();
-      renderOverlay();
-      pressNext();
+      renderOverlay({ phase: "playing", progress: 0.5 });
     });
 
-    test("次へを押すと、待たずに始まりの盤面へ進むこと", () => {
-      pressNext();
+    test("達成を返す輪を出さないこと", () => {
+      const celebration = getScreen().querySelector(
+        "[data-tutorial-celebration]",
+      );
 
-      const startCaption = screen.queryByText(intro.startCaption);
-
-      expect(startCaption).not.toBeNull();
-      expect(boardIntro?.scene).toBe("start");
-      expect(onIntroEnd).not.toHaveBeenCalled();
+      expect(celebration).toBeNull();
     });
 
-    describe("ゴールの場面の動きを終えた場合", () => {
+    test("入口を見せず、一言の見出しと補う一文を出すこと", () => {
+      const headline = within(getScreen()).queryByText(defaultMessage.headline);
+      const detail = within(getScreen()).queryByText(
+        defaultMessage.detail ?? "",
+      );
+      const startButton = within(getScreen()).queryByRole("button", {
+        name: "はじめる",
+      });
+
+      expect(boardIntro?.scene).toBeNull();
+      expect(headline).not.toBeNull();
+      expect(detail).not.toBeNull();
+      expect(startButton).toBeNull();
+    });
+
+    test("進み具合を百分率で示すこと", () => {
+      const progressbar = within(getScreen()).getByRole("progressbar", {
+        name: "チュートリアルの進み具合",
+      });
+
+      const value = progressbar.getAttribute("aria-valuenow");
+
+      expect(value).toBe("50");
+    });
+
+    test("画面を覆わず、終えたときの操作を出さないこと", () => {
+      const scrim = document.querySelector("[data-tutorial-focus-scrim]");
+      const restartButton = within(getScreen()).queryByRole("button", {
+        name: "もう一度",
+      });
+
+      expect(scrim).toBeNull();
+      expect(restartButton).toBeNull();
+    });
+
+    test("閉じるを押すと、閉じる操作を知らせること", () => {
+      fireEvent.click(
+        within(getScreen()).getByRole("button", { name: "閉じる" }),
+      );
+
+      expect(onClose).toHaveBeenCalledOnce();
+    });
+  });
+
+  describe("盤面が決め手を示している場合", () => {
+    function getScrim(): Element | null {
+      return document.querySelector("[data-tutorial-focus-scrim]");
+    }
+
+    describe("盤面を解いている間", () => {
       beforeEach(() => {
+        renderOverlay({ phase: "playing", spotlighting: true });
+      });
+
+      test("盤面の中を覆い、一言を覆いから抜くこと", () => {
+        const scrim = getScrim();
+        const spotlit = within(getScreen())
+          .getByText(defaultMessage.headline)
+          .closest("[data-tutorial-spotlight]");
+
+        expect(scrim).not.toBeNull();
+        expect(spotlit).not.toBeNull();
+      });
+    });
+
+    const hiddenCases = [
+      ["入口を見せている", "intro"],
+      ["解き終えて完成演出を見せている", "solved"],
+    ] as const;
+
+    test.each(hiddenCases)("%s間は、覆わないこと", (_, phase) => {
+      renderOverlay({ phase, spotlighting: true });
+
+      const scrim = getScrim();
+
+      expect(scrim).toBeNull();
+    });
+
+    describe("はじめるを押して、始めの盤面へ替える場面を見せている間", () => {
+      beforeEach(() => {
+        const rerenderOverlay = renderOverlay({ spotlighting: true });
+        fireEvent.click(
+          within(getScreen()).getByRole("button", { name: "はじめる" }),
+        );
+        rerenderOverlay("playing");
+      });
+
+      test("覆わず、場面を終えると覆うこと", () => {
+        const scrimDuringScene = getScrim();
         act(() => boardIntro?.onSceneEnd());
-      });
 
-      test("待っても始まりの盤面へ進まず、ゴールの盤面を止めて見せ続けること", () => {
-        advanceTime(longWaitMs);
+        const scrim = getScrim();
 
-        const goalCaption = screen.queryByText(intro.goalCaption);
-        const startCaption = screen.queryByText(intro.startCaption);
-
-        expect(goalCaption).not.toBeNull();
-        expect(startCaption).toBeNull();
-        expect(boardIntro?.playing).toBe(false);
-      });
-
-      test("盤面を押すと、始まりの盤面へ進まずにゴールの盤面を見せ続けること", () => {
-        pressBoard();
-
-        const goalCaption = screen.queryByText(intro.goalCaption);
-        const startCaption = screen.queryByText(intro.startCaption);
-
-        expect(goalCaption).not.toBeNull();
-        expect(startCaption).toBeNull();
-        expect(onIntroEnd).not.toHaveBeenCalled();
+        expect(scrimDuringScene).toBeNull();
+        expect(scrim).not.toBeNull();
       });
     });
   });
 
-  describe("動きで導入を見せられ、解き終えてからもう一度を押した場合", () => {
-    beforeEach(() => {
-      installAnimate();
-      renderOverlay({ phase: "completed" });
-      fireEvent.click(screen.getByRole("button", { name: "もう一度" }));
-    });
+  describe("一言を先へ進める操作を渡した場合", () => {
+    function queryAdvanceButton(): HTMLElement | null {
+      return within(getScreen()).queryByRole("button", { name: "次へ" });
+    }
 
-    test("始めの盤面へ移る間に盤面を押すと、始めの盤面を動きを終えた姿で見せ、次へを待つこと", () => {
-      pressBoard();
-
-      const startCaption = screen.queryByText(intro.startCaption);
-      const nextButton = screen.queryByRole("button", { name: "次へ" });
-
-      expect(startCaption).not.toBeNull();
-      expect(boardIntro?.scene).toBe("start");
-      expect(boardIntro?.playing).toBe(false);
-      expect(nextButton).not.toBeNull();
-      expect(onIntroEnd).not.toHaveBeenCalled();
-    });
-  });
-
-  describe("動きを減らす設定の場合", () => {
-    beforeEach(() => {
-      installAnimate();
-      stubReducedMotion();
-      renderOverlay();
-    });
-
-    test("開いたときからゴールの盤面を見せ、次へを押すと待たずに始まりの盤面へ進むこと", () => {
-      const goalCaption = screen.queryByText(intro.goalCaption);
-      pressNext();
-
-      const startCaption = screen.queryByText(intro.startCaption);
-
-      expect(goalCaption).not.toBeNull();
-      expect(startCaption).not.toBeNull();
-      expect(onIntroEnd).not.toHaveBeenCalled();
-    });
-
-    describe("始まりの盤面へ進んだ場合", () => {
+    describe("盤面を解いている間", () => {
       beforeEach(() => {
-        pressNext();
+        renderOverlay({ phase: "playing", advanceable: true });
       });
 
-      test("次へを押すと、待たずに導入を終えて次へを下げること", () => {
-        pressNext();
+      test("次へを押すと、先へ進める操作を知らせること", () => {
+        fireEvent.click(
+          within(getScreen()).getByRole("button", { name: "次へ" }),
+        );
 
-        const nextButton = screen.queryByRole("button", { name: "次へ" });
-
-        expect(onIntroEnd).toHaveBeenCalledOnce();
-        expect(nextButton).toBeNull();
+        expect(onAdvance).toHaveBeenCalledOnce();
       });
+    });
+
+    test("解き終えた後は、次へを出さないこと", () => {
+      renderOverlay({ phase: "solved", advanceable: true });
+
+      const advanceButton = queryAdvanceButton();
+
+      expect(advanceButton).toBeNull();
+    });
+  });
+
+  describe("手がかりを求める操作を渡した場合", () => {
+    function queryHintButton(): HTMLElement | null {
+      return within(getScreen()).queryByRole("button", { name: "ヒント" });
+    }
+
+    describe("盤面を解いている間", () => {
+      beforeEach(() => {
+        renderOverlay({ phase: "playing", hintRequestable: true });
+      });
+
+      test("ヒントを出すこと", () => {
+        const hintButton = queryHintButton();
+
+        expect(hintButton).not.toBeNull();
+      });
+
+      test("ヒントを押すと、手がかりを求める操作を知らせること", () => {
+        fireEvent.click(
+          within(getScreen()).getByRole("button", { name: "ヒント" }),
+        );
+
+        expect(onRequestHint).toHaveBeenCalledOnce();
+      });
+    });
+
+    const hiddenCases = [
+      ["入口を見せている", "intro"],
+      ["解き終えて完成演出を見せている", "solved"],
+    ] as const;
+
+    test.each(hiddenCases)("%s間は、ヒントを出さないこと", (_, phase) => {
+      renderOverlay({ phase, hintRequestable: true });
+
+      const hintButton = queryHintButton();
+
+      expect(hintButton).toBeNull();
+    });
+
+    describe("はじめるを押して、始めの盤面へ替える場面を見せている間", () => {
+      beforeEach(() => {
+        const rerenderOverlay = renderOverlay({ hintRequestable: true });
+        fireEvent.click(
+          within(getScreen()).getByRole("button", { name: "はじめる" }),
+        );
+        rerenderOverlay("playing");
+      });
+
+      test("ヒントを出さず、場面を終えると出すこと", () => {
+        const hintButtonDuringScene = queryHintButton();
+        act(() => boardIntro?.onSceneEnd());
+
+        const hintButton = queryHintButton();
+
+        expect(hintButtonDuringScene).toBeNull();
+        expect(hintButton).not.toBeNull();
+      });
+    });
+  });
+
+  describe("手がかりを求める操作を渡さずに盤面を解いている場合", () => {
+    beforeEach(() => {
+      renderOverlay({ phase: "playing" });
+    });
+
+    test("ヒントを出さないこと", () => {
+      const hintButton = within(getScreen()).queryByRole("button", {
+        name: "ヒント",
+      });
+
+      expect(hintButton).toBeNull();
     });
   });
 
@@ -277,67 +392,164 @@ describe("TutorialOverlay", () => {
       onStartPlay = vi.fn<() => void>();
       renderOverlay({
         phase: "completed",
+        progress: 1,
         finish: { entry: "home", difficulty: "4", onStartPlay },
       });
     });
 
+    test("完成の一言の後ろに、達成を返す輪を出すこと", () => {
+      const celebration = getScreen().querySelector(
+        "[data-tutorial-celebration]",
+      );
+
+      expect(celebration).not.toBeNull();
+    });
+
+    test("覚えたルールを並べること", () => {
+      const items = within(
+        within(getScreen()).getByRole("list", { name: "覚えたルール" }),
+      )
+        .getAllByRole("listitem")
+        .map((item) => item.textContent);
+
+      expect(items).toEqual(recap);
+    });
+
     test("ゲームのホームで開いているレベルを遊ぶ操作を出し、押すとそのプレイを始めること", () => {
-      fireEvent.click(screen.getByRole("button", { name: "レベル 4を遊ぶ" }));
+      fireEvent.click(
+        within(getScreen()).getByRole("button", { name: "レベル 4を遊ぶ" }),
+      );
 
       expect(onStartPlay).toHaveBeenCalledOnce();
     });
   });
 
-  describe("画面全体の覆い", () => {
-    function getScrim(): Element | null {
-      return document.querySelector("[data-tutorial-focus-scrim]");
-    }
-
-    describe("手を引いている場合", () => {
-      beforeEach(() => {
-        renderOverlay({ phase: "playing", guiding: true });
-      });
-
-      test("画面全体に覆いを重ね、一言の面を覆いから抜くこと", () => {
-        const scrim = getScrim();
-        const spotlit = screen
-          .getByText("最初の一言")
-          .closest("[data-tutorial-spotlight]");
-
-        expect(scrim).not.toBeNull();
-        expect(spotlit).not.toBeNull();
+  describe("文節の描き方を渡して解き終えた場合", () => {
+    beforeEach(() => {
+      renderOverlay({
+        phase: "completed",
+        progress: 1,
+        renderPhrase: (phrase) => <b data-phrase="">{phrase}</b>,
       });
     });
 
-    describe("手を離した場合", () => {
-      beforeEach(() => {
-        renderOverlay({ phase: "playing", guiding: false });
-      });
+    test("完成の一言と補足と覚えたルールを、渡した描き方で描き、文字は元の文のまま読めること", () => {
+      const drawn = Array.from(
+        getScreen().querySelectorAll("[data-phrase]"),
+        (element) => element.textContent,
+      ).join("");
+      const items = within(
+        within(getScreen()).getByRole("list", { name: "覚えたルール" }),
+      )
+        .getAllByRole("listitem")
+        .map((item) => item.textContent);
 
-      test("覆いを重ねないこと", () => {
-        const scrim = getScrim();
+      expect(drawn).toBe(
+        `${defaultMessage.headline}${defaultMessage.detail}${recap.join("")}`,
+      );
+      expect(items).toEqual(recap);
+    });
+  });
 
-        expect(scrim).toBeNull();
+  describe("プレイ中のメニューから開いて解き終えた場合", () => {
+    let onReturnToPlay: ReturnType<typeof vi.fn<() => void>>;
+
+    beforeEach(() => {
+      onReturnToPlay = vi.fn<() => void>();
+      renderOverlay({
+        phase: "completed",
+        progress: 1,
+        finish: { entry: "play", onReturnToPlay },
       });
     });
 
-    describe("導入を見せている場合", () => {
-      beforeEach(() => {
-        installAnimate();
-        renderOverlay({ phase: "intro", guiding: true });
+    test("プレイに戻る操作を出し、押すとプレイへ戻ること", () => {
+      fireEvent.click(
+        within(getScreen()).getByRole("button", { name: "プレイに戻る" }),
+      );
+
+      expect(onReturnToPlay).toHaveBeenCalledOnce();
+    });
+
+    test("もう一度を押すと、入口を見せずに、もう一度始める操作を知らせること", () => {
+      fireEvent.click(
+        within(getScreen()).getByRole("button", { name: "もう一度" }),
+      );
+
+      const startButton = within(getScreen()).queryByRole("button", {
+        name: "はじめる",
       });
 
-      test("手を引く手順があっても、覆いを重ねないこと", () => {
-        const scrim = getScrim();
+      expect(onRestart).toHaveBeenCalledOnce();
+      expect(startButton).toBeNull();
+      expect(boardIntro?.scene).toBeNull();
+    });
+  });
 
-        expect(scrim).toBeNull();
+  describe("遊び方の説明を渡した場合", () => {
+    const phases = ["intro", "completed"] as const;
+
+    test.each(phases)("%s の間も、上部に「遊び方」を出すこと", (phase) => {
+      renderOverlay({
+        phase,
+        progress: phase === "completed" ? 1 : 0,
+        howToPlay: true,
+      });
+
+      const button = within(getScreen()).queryByRole("button", {
+        name: "遊び方",
+      });
+
+      expect(button).not.toBeNull();
+    });
+
+    describe("盤面を解いている間", () => {
+      beforeEach(() => {
+        renderOverlay({ phase: "playing", howToPlay: true });
+      });
+
+      test("「遊び方」を押すまでは、遊び方の説明を開かないこと", () => {
+        const howToPlay = screen.queryByRole("region", {
+          name: "遊び方の説明",
+        });
+
+        expect(howToPlay).toBeNull();
+      });
+
+      test("「遊び方」を押すと遊び方の説明を開き、閉じるとチュートリアルに戻ること", () => {
+        fireEvent.click(
+          within(getScreen()).getByRole("button", { name: "遊び方" }),
+        );
+        const opened = screen.queryByRole("region", { name: "遊び方の説明" });
+        fireEvent.click(screen.getByRole("button", { name: "遊び方を閉じる" }));
+
+        const closed = screen.queryByRole("region", { name: "遊び方の説明" });
+
+        expect(opened).not.toBeNull();
+        expect(closed).toBeNull();
+        expect(onClose).not.toHaveBeenCalled();
       });
     });
   });
+
+  describe("遊び方の説明を渡さずに盤面を解いている場合", () => {
+    beforeEach(() => {
+      renderOverlay({ phase: "playing" });
+    });
+
+    test("「遊び方」を出さないこと", () => {
+      const button = within(getScreen()).queryByRole("button", {
+        name: "遊び方",
+      });
+
+      expect(button).toBeNull();
+    });
+  });
+
   describe("BGM の場面", () => {
     const cases = [
       ["閉じている", false, "playing", "closed"],
-      ["導入を見せている", true, "intro", "solving"],
+      ["入口を見せている", true, "intro", "solving"],
       ["盤面を解いている", true, "playing", "solving"],
       ["解き終えて完成演出を見せている", true, "solved", "solved"],
       ["終えたときの操作を待っている", true, "completed", "solved"],
@@ -353,98 +565,5 @@ describe("TutorialOverlay", () => {
         expect(state).toBe(expected);
       },
     );
-  });
-
-  describe("盤面を解いている場合", () => {
-    beforeEach(() => {
-      renderOverlay({
-        phase: "playing",
-        rules: [
-          { id: "first", label: "1つ目のルール", earned: true, current: false },
-          { id: "second", label: "2つ目のルール", earned: true, current: true },
-          {
-            id: "third",
-            label: "3つ目のルール",
-            earned: false,
-            current: false,
-          },
-        ],
-        message: { headline: "見出しの一言", detail: "補う一文" },
-      });
-    });
-
-    test("手に入れたルールを並べ、まだ出ていないルールは中身を伏せること", () => {
-      const ruleList = screen.getByRole("list", { name: "ルール" });
-
-      const items = within(ruleList)
-        .getAllByRole("listitem")
-        .map((item) => item.textContent);
-
-      expect(items).toEqual([
-        "1つ目のルール",
-        "2つ目のルール",
-        "まだ出ていないルール",
-      ]);
-    });
-
-    test("今の手順で示しているルールを、今のルールとして示すこと", () => {
-      const ruleList = screen.getByRole("list", { name: "ルール" });
-
-      const current = ruleList.querySelector("[aria-current='step']");
-
-      expect(current?.textContent).toBe("2つ目のルール");
-    });
-
-    test("一言の見出しと補う一文を出すこと", () => {
-      const headline = screen.queryByText("見出しの一言");
-      const detail = screen.queryByText("補う一文");
-
-      expect(headline).not.toBeNull();
-      expect(detail).not.toBeNull();
-    });
-
-    test("導入の次へも、終えたときの操作も出さないこと", () => {
-      const nextButton = screen.queryByRole("button", { name: "次へ" });
-      const restartButton = screen.queryByRole("button", { name: "もう一度" });
-
-      expect(nextButton).toBeNull();
-      expect(restartButton).toBeNull();
-    });
-
-    test("閉じるを押すと、閉じる操作を知らせること", () => {
-      fireEvent.click(screen.getByRole("button", { name: "閉じる" }));
-
-      expect(onClose).toHaveBeenCalledOnce();
-    });
-  });
-
-  describe("プレイ中のメニューから開いて解き終えた場合", () => {
-    let onReturnToPlay: ReturnType<typeof vi.fn<() => void>>;
-
-    beforeEach(() => {
-      onReturnToPlay = vi.fn<() => void>();
-      renderOverlay({
-        phase: "completed",
-        finish: { entry: "play", onReturnToPlay },
-      });
-    });
-
-    test("プレイに戻る操作を出し、押すとプレイへ戻ること", () => {
-      fireEvent.click(screen.getByRole("button", { name: "プレイに戻る" }));
-
-      expect(onReturnToPlay).toHaveBeenCalledOnce();
-    });
-
-    test("もう一度を押すと、進行を始めからにし、始まりの盤面から導入を見せ直すこと", () => {
-      fireEvent.click(screen.getByRole("button", { name: "もう一度" }));
-
-      const startCaption = screen.queryByText(intro.startCaption);
-      const nextButton = screen.queryByRole("button", { name: "次へ" });
-
-      expect(onRestart).toHaveBeenCalledOnce();
-      expect(startCaption).not.toBeNull();
-      expect(boardIntro?.scene).toBe("start");
-      expect(nextButton).not.toBeNull();
-    });
   });
 });

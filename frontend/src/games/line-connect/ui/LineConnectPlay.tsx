@@ -1,10 +1,8 @@
 import { useRef } from "react";
-
 import { GamePlayFrame } from "@/components/GamePlayFrame";
 import { UndoButton } from "@/components/UndoButton";
 import type { BoardTraceStep } from "@/games/board-finger-trace";
 import type { LineConnectDifficulty } from "@/games/line-connect/difficulty";
-import { LINE_CONNECT_DISPLAY_NAME } from "@/games/line-connect/display-name";
 import type {
   LineConnectPlayNotice,
   LineConnectResult,
@@ -16,9 +14,8 @@ import type {
 import type { LineConnectDrawing } from "@/games/line-connect/puzzle/drawing";
 import { listLineConnectLeftoverCells } from "@/games/line-connect/puzzle/rules";
 import { LineConnectBoard } from "@/games/line-connect/ui/board/LineConnectBoard";
-import { LineConnectGround } from "@/games/line-connect/ui/LineConnectGround";
 import { LineConnectStatusAnnouncement } from "@/games/line-connect/ui/LineConnectPlay/LineConnectStatusAnnouncement";
-import { lineConnectGroundDesign } from "@/games/line-connect/ui/line-connect-ground-design";
+import { lineConnectGameIdentity } from "@/games/line-connect/ui/line-connect-game-identity";
 import { LineConnectResultScreen } from "@/games/line-connect/ui/result/LineConnectResultScreen";
 import { LINE_CONNECT_REROUTE_LABEL } from "@/games/line-connect/ui/score-vocabulary";
 import { useLineConnectArrowKeys } from "@/games/line-connect/ui/use-line-connect-arrow-keys";
@@ -103,9 +100,7 @@ export function LineConnectPlay({
       ref={playAreaRef}
       progress={progress}
       result={result}
-      title={LINE_CONNECT_DISPLAY_NAME}
-      background={<LineConnectGround />}
-      groundDesign={lineConnectGroundDesign}
+      game={lineConnectGameIdentity}
       metrics={[
         {
           type: "count",

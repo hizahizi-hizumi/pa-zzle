@@ -1,3 +1,4 @@
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
 import { nanpureCatalogEntry } from "@/app/game-integration/nanpure/nanpure-catalog-entry";
 import { usePlayableGame } from "@/app/game-integration/playable-game";
 import { useRequestedProblem } from "@/app/game-integration/requested-problem";
@@ -12,7 +13,6 @@ import {
 import { selectNanpureProblemById } from "@/games/nanpure/problem-selection";
 import { NanpureDiagnostics } from "@/games/nanpure/ui/NanpureDiagnostics";
 import { NanpurePlay } from "@/games/nanpure/ui/NanpurePlay";
-import type { ProblemId } from "@/games/problem-id";
 
 type PlayableNanpureProps = {
   difficulty: NanpureDifficulty;
@@ -28,12 +28,7 @@ export function PlayableNanpure({
     difficulty,
     problemId,
   );
-  const play = useNanpurePlay(
-    difficulty,
-    requestedProblem,
-    undefined,
-    problemId,
-  );
+  const play = useNanpurePlay(difficulty, requestedProblem, problemId);
   const { screenProps, diagnostics } = usePlayableGame({
     game: nanpureCatalogEntry,
     play,

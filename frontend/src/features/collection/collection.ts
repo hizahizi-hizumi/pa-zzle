@@ -1,11 +1,11 @@
 import {
+  CLOCK_SKEW_ALLOWANCE_MS,
+  type PlayRecord,
+} from "@pa-zzle/shared/records/play-record";
+import {
   type ClearedProblemSource,
   toClearedProblem,
 } from "@/features/records/cleared-problem";
-import {
-  CLOCK_SKEW_ALLOWANCE_MS,
-  type PlayRecord,
-} from "@/features/records/play-record";
 import { type DifficultyLevel, difficultyLevels } from "@/games/difficulty";
 import {
   type GameResultLevel,

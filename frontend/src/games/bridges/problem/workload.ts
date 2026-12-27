@@ -1,10 +1,10 @@
-import type { BridgesPooledProblem } from "@/games/bridges/problem/problem-pool";
-import { getBridgesNetwork } from "@/games/bridges/puzzle/board";
 import {
   isNonNegativeInteger,
   isPositiveInteger,
   isRecordObject,
-} from "@/lib/type-guards";
+} from "@pa-zzle/shared/type-guards";
+import type { BridgesPooledProblem } from "@/games/bridges/problem/problem-pool";
+import { getBridgesNetwork } from "@/games/bridges/puzzle/board";
 
 export type BridgesSolveWorkload = {
   islandCount: number;

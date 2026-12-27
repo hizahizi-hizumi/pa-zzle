@@ -16,7 +16,6 @@ import {
 } from "@/components/TutorialOverlay";
 import { getFittedBoardStyle } from "@/games/fitted-board-style";
 import type { GameProgress } from "@/games/play";
-import { TENTS_DISPLAY_NAME } from "@/games/tents/display-name";
 import {
   createTentsOperation,
   type TentsOperation,
@@ -41,10 +40,8 @@ import { getTentsBoardLayout } from "@/games/tents/ui/board/board-geometry";
 import { TentsClearAnimation } from "@/games/tents/ui/board/clear/TentsClearAnimation";
 import { STATE_MARK_DELAY_MS } from "@/games/tents/ui/board/state-mark-timing";
 import { TentsBoard } from "@/games/tents/ui/board/TentsBoard";
-import { TentsGround } from "@/games/tents/ui/TentsGround";
 import { TentsHowToPlayDialog } from "@/games/tents/ui/TentsHowToPlayDialog";
-import { tentsGroundDesign } from "@/games/tents/ui/tents-ground-design";
-import { tentsPictogram } from "@/games/tents/ui/tents-pictogram";
+import { tentsGameIdentity } from "@/games/tents/ui/tents-game-identity";
 import {
   playTreeRustleSound,
   useTentsSoundEffects,
@@ -452,12 +449,8 @@ export function TentsTutorial({
 
   return (
     <TutorialOverlay
-      presentation="stage"
       open={open}
-      title={TENTS_DISPLAY_NAME}
-      pictogram={tentsPictogram}
-      background={<TentsGround />}
-      groundDesign={tentsGroundDesign}
+      game={tentsGameIdentity}
       intro={tentsTutorial.intro}
       recap={recap}
       message={getMessage()}

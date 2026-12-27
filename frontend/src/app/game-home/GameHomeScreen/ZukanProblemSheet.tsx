@@ -1,3 +1,4 @@
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
 import {
   type CSSProperties,
   type KeyboardEvent,
@@ -31,7 +32,6 @@ import {
   peekOpeningZukanSheetRow,
 } from "@/features/zukan/zukan-sheet-opening";
 import { type DifficultyLevel, getDifficultyLabel } from "@/games/difficulty";
-import type { ProblemId } from "@/games/problem-id";
 import {
   MOTION_DURATION_MS,
   MOTION_EASING,

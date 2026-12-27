@@ -1,3 +1,5 @@
+import type { PlayAttempt } from "@pa-zzle/shared/records/play-attempt";
+import type { PlayRecord } from "@pa-zzle/shared/records/play-record";
 import {
   act,
   cleanup,
@@ -8,8 +10,6 @@ import {
 } from "@testing-library/react";
 import type { PlayTimelineEntryDescription } from "@/app/game-integration/play-timeline-entry-description";
 import { getGameResultStyle } from "@/components/game-result-style";
-import type { PlayAttempt } from "@/features/records/play-attempt";
-import type { PlayRecord } from "@/features/records/play-record";
 import {
   listPlayTimelineEntries,
   type PlayTimelineEntry,

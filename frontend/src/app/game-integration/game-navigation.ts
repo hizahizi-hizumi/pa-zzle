@@ -1,3 +1,4 @@
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
 import { useMemo } from "react";
 import { useLocation } from "react-router";
 import type {
@@ -13,7 +14,6 @@ import {
 } from "@/features/random-play/random-problem-selection";
 import { randomProblemUnavailable } from "@/features/random-play/random-problem-unavailable";
 import { parseDifficultyLevel } from "@/games/difficulty";
-import type { ProblemId } from "@/games/problem-id";
 import { useNavigate } from "@/router";
 
 type Navigate = ReturnType<typeof useNavigate>;
@@ -47,13 +47,17 @@ export function createGameNavigation(
       }
       navigate(
         {
-          pathname: game.homePath,
+          pathname: "/puzzles/:game",
           search:
             selectedProblemId === undefined
               ? ""
               : createProblemIdSearch(selectedProblemId),
         },
-        { replace: options?.replacesHistory ?? false, flushSync: true },
+        {
+          params: { game: game.id },
+          replace: options?.replacesHistory ?? false,
+          flushSync: true,
+        },
       );
     },
     backToAppHome() {
@@ -62,9 +66,9 @@ export function createGameNavigation(
     startNewProblem(difficulty, avoidedProblemId, options) {
       function openProblem(problemId: ProblemId) {
         navigate(
-          { pathname: game.playPath },
+          { pathname: "/puzzles/:game/play/:problemId" },
           {
-            params: { problemId },
+            params: { game: game.id, problemId },
             state: cameFromGameHome(locationState)
               ? { fromGameHome: true }
               : null,
@@ -113,8 +117,8 @@ export function openRecordProblemPlay(
   destination: RecordProblemPlayDestination,
   options?: { fromGameHome: boolean },
 ): void {
-  navigate(destination.playPath, {
-    params: { problemId: destination.problemId },
+  navigate("/puzzles/:game/play/:problemId", {
+    params: { game: destination.gameId, problemId: destination.problemId },
     state: options?.fromGameHome ? { fromGameHome: true } : null,
   });
 }

@@ -1,3 +1,4 @@
+import { isRecordObject } from "@pa-zzle/shared/type-guards";
 import {
   isKotobaAteWord,
   type KotobaAteWord,
@@ -5,8 +6,7 @@ import {
 import {
   isRecordedProblemIdentity,
   type RecordedProblemIdentity,
-} from "@/games/problem-id";
-import { isRecordObject } from "@/lib/type-guards";
+} from "@/games/recorded-problem-identity";
 
 export type KotobaAteProblem = {
   answer: KotobaAteWord;

@@ -12,13 +12,11 @@ import { playMenuOperationItems } from "@/components/play-menu-operations";
 import { getPlaySceneAttributes } from "@/components/play-scene";
 import { UndoButton } from "@/components/UndoButton";
 import { difficultyLevels } from "@/games/difficulty";
-import { FUKUMENZAN_DISPLAY_NAME } from "@/games/fukumenzan/display-name";
 import { getFukumenzanPoolSplitCount } from "@/games/fukumenzan/problem/problem-pool";
 import {
   FUKUMENZAN_SCORE_MAXIMUMS,
   FUKUMENZAN_SPEED_ZERO_SCORE_RATIO,
 } from "@/games/fukumenzan/score";
-import { FukumenzanGround } from "@/games/fukumenzan/ui/FukumenzanGround";
 import { EquationFigure } from "@/games/fukumenzan/ui/FukumenzanHowToPlayDialog/EquationFigure";
 import {
   candidateFigure,
@@ -39,8 +37,8 @@ import {
 import { GoalPlayback } from "@/games/fukumenzan/ui/FukumenzanHowToPlayDialog/GoalPlayback";
 import { ignoreFigureEvent } from "@/games/fukumenzan/ui/FukumenzanHowToPlayDialog/static-input";
 import { TouchableExample } from "@/games/fukumenzan/ui/FukumenzanHowToPlayDialog/TouchableExample";
+import { fukumenzanGameIdentity } from "@/games/fukumenzan/ui/fukumenzan-game-identity";
 import { fukumenzanGroundDesign } from "@/games/fukumenzan/ui/fukumenzan-ground-design";
-import { fukumenzanPictogram } from "@/games/fukumenzan/ui/fukumenzan-pictogram";
 import { FUKUMENZAN_INPUT_LABELS } from "@/games/fukumenzan/ui/input-labels";
 import {
   PLAY_OPERATION_LABELS,
@@ -54,8 +52,6 @@ type FukumenzanHowToPlayDialogProps = {
   onOpenTutorial?: () => void;
 };
 
-const game = { name: FUKUMENZAN_DISPLAY_NAME, pictogram: fukumenzanPictogram };
-
 const { undo, restart } = PLAY_OPERATION_LABELS;
 const { notes } = FUKUMENZAN_INPUT_LABELS;
 
@@ -63,8 +59,6 @@ const { notes } = FUKUMENZAN_INPUT_LABELS;
 const splitLevels = difficultyLevels
   .map(({ id }) => id)
   .filter((id) => getFukumenzanPoolSplitCount(id) > 0);
-
-const panelGround = <FukumenzanGround />;
 
 /** 形のルール。できる形とできない形を、どちらも触れる例にして対で並べる。 */
 function renderPairRule(
@@ -77,7 +71,6 @@ function renderPairRule(
   return (
     <HowToPlayRule
       text={text}
-      ground={panelGround}
       examples={
         <>
           <TouchableExample example={allowed} />
@@ -94,7 +87,6 @@ function renderSingleRule(text: string, example: FukumenzanHowToPlayExample) {
     <HowToPlayRule
       text={text}
       arrangement="stacked"
-      ground={panelGround}
       examples={<TouchableExample example={example} />}
     />
   );
@@ -108,7 +100,6 @@ function renderOperation(text: string, example: FukumenzanHowToPlayExample) {
         headingLevel={4}
         text={text}
         arrangement="stacked"
-        ground={panelGround}
         examples={<TouchableExample example={example} />}
       />
     </li>
@@ -154,8 +145,7 @@ export function FukumenzanHowToPlayDialog({
   return (
     <HowToPlayOverlay
       open={open}
-      game={game}
-      groundDesign={fukumenzanGroundDesign}
+      game={fukumenzanGameIdentity}
       description="文字に/0〜9の数字を/入れて/足し算を/正しい式に/する/パズルです。"
       goal={<GoalPlayback />}
       onClose={onClose}
@@ -219,7 +209,6 @@ export function FukumenzanHowToPlayDialog({
                 text={`候補は/その文字の/全部の場所に/出て、/「${notes}」を/オフにしても/残ります。/ほかの文字に/入っている数字の/候補は/淡く/描かれます。/文字に/札を/入れると/候補は/隠れます。`}
                 arrangement="stacked"
                 resettable={false}
-                ground={panelGround}
                 examples={
                   <HowToPlayExample
                     figure={

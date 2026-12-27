@@ -39,10 +39,3 @@ export function useTsumeShogiProblemPool(): TsumeShogiProblemPoolLoading {
 
   return { status, load };
 }
-
-export function usePreloadTsumeShogiProblemPool(): void {
-  useEffect(() => {
-    // 読み込めなくても知らせず、プレイ画面を開いたときに読み込み直す。
-    loadTsumeShogiProblemPool().catch(function ignorePreloadFailure() {});
-  }, []);
-}

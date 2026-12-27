@@ -14,6 +14,7 @@ import {
   RouterProvider,
   Routes,
 } from "react-router";
+import { gameCatalog } from "@/app/game-integration/game-catalog";
 import {
   followHomeOrigin,
   _private as homeOriginPrivate,
@@ -23,32 +24,9 @@ import {
   _private as gameOrderPrivate,
   gameSelectionOrderSetting,
 } from "@/features/settings/game-selection-order-setting";
-import { BRIDGES_DISPLAY_NAME } from "@/games/bridges/display-name";
-import { FLEET_PUZZLE_DISPLAY_NAME } from "@/games/fleet-puzzle/display-name";
-import { FUKUMENZAN_DISPLAY_NAME } from "@/games/fukumenzan/display-name";
-import { HAKOIRI_MUSUME_DISPLAY_NAME } from "@/games/hakoiri-musume/display-name";
-import { HITOFUDE_PUZZLE_DISPLAY_NAME } from "@/games/hitofude-puzzle/display-name";
-import { ICE_FLOOR_MAZE_DISPLAY_NAME } from "@/games/ice-floor-maze/display-name";
-import { KOTOBA_ATE_DISPLAY_NAME } from "@/games/kotoba-ate/display-name";
-import { LIGHT_UP_DISPLAY_NAME } from "@/games/light-up/display-name";
-import { LINE_CONNECT_DISPLAY_NAME } from "@/games/line-connect/display-name";
-import { LOOP_PUZZLE_DISPLAY_NAME } from "@/games/loop-puzzle/display-name";
-import { MAGIC_SQUARE_DISPLAY_NAME } from "@/games/magic-square/display-name";
-import { MAKE_24_DISPLAY_NAME } from "@/games/make-24/display-name";
 import { createNanpurePlayRecord } from "@/games/nanpure/play-record";
 import { listNanpurePoolProblemIds } from "@/games/nanpure/problem/problem-pool";
 import { selectNanpureProblemById } from "@/games/nanpure/problem-selection";
-import { NUMBER_SNAKE_DISPLAY_NAME } from "@/games/number-snake/display-name";
-import { NURIKABE_DISPLAY_NAME } from "@/games/nurikabe/display-name";
-import { PACKING_PUZZLE_DISPLAY_NAME } from "@/games/packing-puzzle/display-name";
-import { PEARL_LOOP_DISPLAY_NAME } from "@/games/pearl-loop/display-name";
-import { REFLECTION_DISPLAY_NAME } from "@/games/reflection/display-name";
-import { SHIKAKU_DISPLAY_NAME } from "@/games/shikaku/display-name";
-import { SHUTTLE_PARKING_DISPLAY_NAME } from "@/games/shuttle-parking/display-name";
-import { SKYSCRAPERS_DISPLAY_NAME } from "@/games/skyscrapers/display-name";
-import { SOLITAIRE_DISPLAY_NAME } from "@/games/solitaire/display-name";
-import { TENTS_DISPLAY_NAME } from "@/games/tents/display-name";
-import { TSUME_SHOGI_DISPLAY_NAME } from "@/games/tsume-shogi/display-name";
 import { _private, startAppLaunch } from "@/lib/app-launch";
 import { goBackInBrowser } from "@/testing/browser-history";
 import { PuzzleSelectionView } from "@/views/PuzzleSelectionView";
@@ -151,38 +129,6 @@ afterEach(() => {
 });
 
 describe("PuzzleSelectionView", () => {
-  const games = [
-    ["ウォーターソート", "/puzzles/water-sort"],
-    ["ナンプレ", "/puzzles/nanpure"],
-    ["マインスイーパー", "/puzzles/minesweeper"],
-    ["パーキングジャム", "/puzzles/parking-jam"],
-    ["スライドパズル", "/puzzles/slide-puzzle"],
-    ["バイナリパズル", "/puzzles/takuzu"],
-    [REFLECTION_DISPLAY_NAME, "/puzzles/reflection"],
-    [HITOFUDE_PUZZLE_DISPLAY_NAME, "/puzzles/hitofude-puzzle"],
-    [LINE_CONNECT_DISPLAY_NAME, "/puzzles/line-connect"],
-    [ICE_FLOOR_MAZE_DISPLAY_NAME, "/puzzles/ice-floor-maze"],
-    [TSUME_SHOGI_DISPLAY_NAME, "/puzzles/tsume-shogi"],
-    [HAKOIRI_MUSUME_DISPLAY_NAME, "/puzzles/hakoiri-musume"],
-    [BRIDGES_DISPLAY_NAME, "/puzzles/bridges"],
-    [SOLITAIRE_DISPLAY_NAME, "/puzzles/solitaire"],
-    [FUKUMENZAN_DISPLAY_NAME, "/puzzles/fukumenzan"],
-    [LIGHT_UP_DISPLAY_NAME, "/puzzles/light-up"],
-    [MAGIC_SQUARE_DISPLAY_NAME, "/puzzles/magic-square"],
-    [SHUTTLE_PARKING_DISPLAY_NAME, "/puzzles/shuttle-parking"],
-    [NURIKABE_DISPLAY_NAME, "/puzzles/nurikabe"],
-    [LOOP_PUZZLE_DISPLAY_NAME, "/puzzles/loop-puzzle"],
-    [SHIKAKU_DISPLAY_NAME, "/puzzles/shikaku"],
-    [PACKING_PUZZLE_DISPLAY_NAME, "/puzzles/packing-puzzle"],
-    [SKYSCRAPERS_DISPLAY_NAME, "/puzzles/skyscrapers"],
-    [MAKE_24_DISPLAY_NAME, "/puzzles/make-24"],
-    [TENTS_DISPLAY_NAME, "/puzzles/tents"],
-    [NUMBER_SNAKE_DISPLAY_NAME, "/puzzles/number-snake"],
-    [PEARL_LOOP_DISPLAY_NAME, "/puzzles/pearl-loop"],
-    [KOTOBA_ATE_DISPLAY_NAME, "/puzzles/kotoba-ate"],
-    [FLEET_PUZZLE_DISPLAY_NAME, "/puzzles/fleet-puzzle"],
-  ] as const;
-
   describe("タイトルを閉じた後の場合", () => {
     beforeEach(() => {
       renderAtHome();
@@ -197,7 +143,7 @@ describe("PuzzleSelectionView", () => {
       ]);
 
       expect(shown).toEqual(
-        games.map(([name, homePath], index) => [
+        gameCatalog.map(({ name, homePath }, index) => [
           `${name}${index === 0 ? "を開く" : "を選択"}`,
           homePath,
         ]),
@@ -231,7 +177,7 @@ describe("PuzzleSelectionView", () => {
       );
 
       expect(gameLinks.map((link) => link.getAttribute("href"))).toEqual(
-        games.map(([, homePath]) => homePath),
+        gameCatalog.map(({ homePath }) => homePath),
       );
     });
 

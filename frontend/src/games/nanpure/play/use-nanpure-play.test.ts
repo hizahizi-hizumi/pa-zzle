@@ -1,6 +1,5 @@
+import { createProblemId } from "@pa-zzle/shared/problem-id";
 import { act, cleanup, renderHook } from "@testing-library/react";
-
-import type { NanpureDifficulty } from "@/games/nanpure/difficulty";
 import {
   _private,
   type NanpureOperation,
@@ -15,12 +14,9 @@ import {
   toggleNanpureSessionNote,
 } from "@/games/nanpure/session/session";
 import { savePlayState } from "@/games/play-state-persistence";
-import { createProblemId } from "@/games/problem-id";
-import * as problemSeed from "@/games/problem-seed";
 
 afterEach(() => {
   cleanup();
-  vi.restoreAllMocks();
 });
 
 type HookResult = ReturnType<typeof useNanpurePlay>;
@@ -28,66 +24,29 @@ type HookResult = ReturnType<typeof useNanpurePlay>;
 const { createPlayState } = _private;
 
 describe("useNanpurePlay", () => {
-  describe("難易度だけを渡した場合", () => {
+  describe("問題を渡した場合", () => {
     const difficulty = "3";
-    const seed = "nanpure-selection-3";
-    const expected = selectNanpureProblemForDifficulty(difficulty, seed);
+    const selected = selectNanpureProblemForDifficulty(
+      difficulty,
+      "nanpure-selection-3",
+    );
     let result: { current: HookResult };
 
     beforeEach(() => {
-      vi.spyOn(problemSeed, "createProblemSeed").mockReturnValue(seed);
-      ({ result } = renderHook(() => useNanpurePlay(difficulty)));
-    });
-
-    test("その難易度の問題集から選んだ問題でプレイを開始すること", () => {
-      const { clues, problemIdentity } = result.current;
-
-      expect(problemIdentity).toEqual(expected.identity);
-      expect(clues).toEqual(expected.problem.clues);
-    });
-  });
-
-  describe("再プレイする問題を渡した場合", () => {
-    const initialProblem = selectNanpureProblemForDifficulty("4", "replayed");
-    let result: { current: HookResult };
-
-    beforeEach(() => {
-      vi.spyOn(problemSeed, "createProblemSeed").mockReturnValue("other");
-      ({ result } = renderHook(() => useNanpurePlay("4", initialProblem)));
+      ({ result } = renderHook(() =>
+        useNanpurePlay(
+          difficulty,
+          selected,
+          createProblemId(selected.identity),
+        ),
+      ));
     });
 
     test("渡した問題でプレイを開始すること", () => {
-      const { problemIdentity } = result.current;
+      const { clues, problemIdentity } = result.current;
 
-      expect(problemIdentity).toEqual(initialProblem.identity);
-    });
-  });
-
-  describe("始めた後に難易度が変わった場合", () => {
-    const initialProps: { difficulty: NanpureDifficulty } = {
-      difficulty: "1",
-    };
-    const expected = selectNanpureProblemForDifficulty("5", "nanpure-next");
-    let result: { current: HookResult };
-
-    beforeEach(() => {
-      vi.spyOn(problemSeed, "createProblemSeed")
-        .mockReturnValueOnce("nanpure-first")
-        .mockReturnValue("nanpure-next");
-      let rerender: (props: { difficulty: NanpureDifficulty }) => void;
-      ({ result, rerender } = renderHook(
-        ({ difficulty }: { difficulty: NanpureDifficulty }) =>
-          useNanpurePlay(difficulty),
-        { initialProps },
-      ));
-      rerender({ difficulty: "5" });
-    });
-
-    test("新しい問題を、現在選択中の難易度の問題集から選び直すこと", () => {
-      act(() => result.current.startNewProblem());
-      const { problemIdentity } = result.current;
-
-      expect(problemIdentity).toEqual(expected.identity);
+      expect(problemIdentity).toEqual(selected.identity);
+      expect(clues).toEqual(selected.problem.clues);
     });
   });
 
@@ -121,8 +80,7 @@ describe("useNanpurePlay", () => {
         notesMode,
         operation,
       } satisfies ReturnType<typeof createPlayState>);
-      return renderHook(() => useNanpurePlay("2", pooled, undefined, problemId))
-        .result;
+      return renderHook(() => useNanpurePlay("2", pooled, problemId)).result;
     }
 
     describe("数字を入れる前の場合", () => {

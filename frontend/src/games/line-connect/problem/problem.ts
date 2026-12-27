@@ -1,19 +1,19 @@
+import {
+  isNonEmptyString,
+  isNonNegativeInteger,
+  isRecordObject,
+} from "@pa-zzle/shared/type-guards";
 import type { NumericRange } from "@/games/difficulty";
 import { isInNumericRange } from "@/games/difficulty";
 import {
   assertLineConnectBoard,
   type LineConnectBoard,
 } from "@/games/line-connect/puzzle/board";
+import type { ProblemSeed } from "@/games/problem-seed";
 import {
   isRecordedProblemIdentity,
   type RecordedProblemIdentity,
-} from "@/games/problem-id";
-import type { ProblemSeed } from "@/games/problem-seed";
-import {
-  isNonEmptyString,
-  isNonNegativeInteger,
-  isRecordObject,
-} from "@/lib/type-guards";
+} from "@/games/recorded-problem-identity";
 
 /** どの問題も答えは1通りなので、答えの線は持たず、決まりを満たしたかでクリアを決める。 */
 export type LineConnectProblem = {

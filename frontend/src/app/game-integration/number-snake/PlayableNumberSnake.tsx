@@ -1,3 +1,4 @@
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
 import { numberSnakeCatalogEntry } from "@/app/game-integration/number-snake/number-snake-catalog-entry";
 import {
   type CompletedGamePlay,
@@ -19,7 +20,6 @@ import type { NumberSnakeProblemIdentity } from "@/games/number-snake/problem/pr
 import { selectNumberSnakeProblemById } from "@/games/number-snake/problem-selection";
 import { NumberSnakeDiagnostics } from "@/games/number-snake/ui/NumberSnakeDiagnostics";
 import { NumberSnakePlay } from "@/games/number-snake/ui/NumberSnakePlay";
-import type { ProblemId } from "@/games/problem-id";
 
 type PlayableNumberSnakeProps = {
   difficulty: NumberSnakeDifficulty;
@@ -48,12 +48,7 @@ export function PlayableNumberSnake({
     difficulty,
     problemId,
   );
-  const play = useNumberSnakePlay(
-    difficulty,
-    requestedProblem,
-    undefined,
-    problemId,
-  );
+  const play = useNumberSnakePlay(difficulty, requestedProblem, problemId);
   const { screenProps, diagnostics } = usePlayableGame({
     game: numberSnakeCatalogEntry,
     play,

@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
+import { useCallback, useMemo, useRef, useState } from "react";
 import type { BridgesDifficulty } from "@/games/bridges/difficulty";
 import type {
   BridgesProblem,
@@ -9,7 +10,6 @@ import {
   type BridgesSolveWorkload,
   measureBridgesSolveWorkload,
 } from "@/games/bridges/problem/workload";
-import { selectBridgesProblemForDifficulty } from "@/games/bridges/problem-selection";
 import {
   type BridgesIslandStatus,
   countBridgesSeparatedIslandGroups,
@@ -35,22 +35,19 @@ import {
 } from "@/games/bridges/session/session";
 import {
   applyPlaySession,
-  completePlayClearAnimation,
   type GamePlay,
   type GameProgress,
   type RestartableGamePlay,
-  startPlaySession,
   type UndoableGamePlay,
-  useSessionElapsedMs,
 } from "@/games/play";
 import { getNextOperationId } from "@/games/play-sound-effects";
-import {
-  restorePlayState,
-  savePlayState,
-} from "@/games/play-state-persistence";
-import { createProblemId, type ProblemId } from "@/games/problem-id";
-import { selectProblemAvoiding } from "@/games/problem-selection";
 import { calculateTimeDeltaMs, type SpeedScoreRule } from "@/games/score";
+import {
+  createReplay,
+  defineGamePlay,
+  restoreGamePlay,
+  useGamePlay,
+} from "@/games/use-game-play";
 
 export type BridgesResult = BridgesSessionResult & {
   workload: BridgesSolveWorkload;
@@ -121,40 +118,33 @@ export function createBridgesResult(
   };
 }
 
-function selectProblem(
-  difficulty: BridgesDifficulty,
-  avoidedProblemId: ProblemId | undefined,
-): BridgesPooledProblem {
-  return selectProblemAvoiding(
-    (seed) => selectBridgesProblemForDifficulty(difficulty, seed),
-    avoidedProblemId,
-  ).problem;
-}
+const bridgesPlayDefinition = defineGamePlay({
+  gameId: "bridges",
+  createState: createPlayState,
+  createHistoryEntry: (session) => session.puzzleState,
+  replay: createReplay<BridgesPlayState>(createBridgesSession, {
+    edgeNotice: null,
+  }),
+  getSessionResult: getBridgesSessionResult,
+  createResult: (sessionResult, { workload }) =>
+    createBridgesResult(sessionResult, workload),
+});
 
 export function useBridgesPlay(
   difficulty: BridgesDifficulty,
-  initialProblem?: BridgesPooledProblem,
-  avoidedProblemId?: ProblemId,
-  playProblemId?: ProblemId,
+  pooledProblem: BridgesPooledProblem,
+  problemId: ProblemId,
 ): BridgesPlay {
   const [play, setPlay] = useState(() =>
-    restorePlayState(
-      "bridges",
-      playProblemId,
-      () =>
-        createPlayState(
-          initialProblem ?? selectProblem(difficulty, avoidedProblemId),
-          Date.now(),
-        ),
-      { createHistoryEntry: (session) => session.puzzleState },
-    ),
+    restoreGamePlay(bridgesPlayDefinition, pooledProblem, problemId),
   );
-  useEffect(
-    () => savePlayState("bridges", playProblemId, play),
-    [playProblemId, play],
-  );
-  const { session, progress, problemIdentity, workload } = play;
-  const elapsedMs = useSessionElapsedMs(session);
+  const gamePlay = useGamePlay(bridgesPlayDefinition, {
+    difficulty,
+    problemId,
+    play,
+    setPlay,
+  });
+  const { session } = play;
   const { problem, puzzleState } = session;
 
   // 同じ変化が連続しても別々に通知するため、操作ごとに識別子を変える。
@@ -218,30 +208,6 @@ export function useBridgesPlay(
     });
   }, []);
 
-  const replay = useCallback(() => {
-    const startedAt = Date.now();
-    setPlay((current) => ({
-      ...startPlaySession(
-        current,
-        createBridgesSession(current.session.problem, startedAt),
-      ),
-      edgeNotice: null,
-    }));
-  }, []);
-
-  const startNewProblem = useCallback(() => {
-    setPlay(
-      createPlayState(
-        selectProblem(difficulty, createProblemId(problemIdentity)),
-        Date.now(),
-      ),
-    );
-  }, [difficulty, problemIdentity]);
-
-  const completeClearAnimation = useCallback(() => {
-    setPlay(completePlayClearAnimation);
-  }, []);
-
   const islandStatuses = useMemo(
     () => listBridgesIslandStatuses(problem, puzzleState),
     [problem, puzzleState],
@@ -252,21 +218,8 @@ export function useBridgesPlay(
     [problem, puzzleState, islandStatuses],
   );
 
-  const result = useMemo(() => {
-    const sessionResult = getBridgesSessionResult(session);
-    return sessionResult ? createBridgesResult(sessionResult, workload) : null;
-  }, [session, workload]);
-
   return {
-    difficulty,
-    problemIdentity,
-    session,
-    status: session.status,
-    progress,
-    startedAt: session.startedAt,
-    completedAt: session.clearedAt,
-    elapsedMs,
-    result,
+    ...gamePlay,
     board: problem,
     bridges: puzzleState.bridges,
     islandStatuses,
@@ -278,9 +231,6 @@ export function useBridgesPlay(
     cycleEdge,
     undo,
     restart,
-    replay,
-    startNewProblem,
-    completeClearAnimation,
   };
 }
 

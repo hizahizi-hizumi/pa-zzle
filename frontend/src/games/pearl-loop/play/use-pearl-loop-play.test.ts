@@ -1,5 +1,5 @@
+import { createProblemId } from "@pa-zzle/shared/problem-id";
 import { act, cleanup, renderHook } from "@testing-library/react";
-
 import {
   _private,
   usePearlLoopPlay,
@@ -19,7 +19,6 @@ import {
   undoPearlLoopSession,
 } from "@/games/pearl-loop/session/session";
 import { savePlayState } from "@/games/play-state-persistence";
-import { createProblemId } from "@/games/problem-id";
 
 type HookResult = { current: ReturnType<typeof usePearlLoopPlay> };
 
@@ -61,9 +60,8 @@ function renderRestoredPlay(session: PearlLoopSession): HookResult {
     ...createPlayState(pooled, session.startedAt),
     session,
   } satisfies ReturnType<typeof createPlayState>);
-  return renderHook(() =>
-    usePearlLoopPlay(difficulty, pooled, undefined, problemId),
-  ).result;
+  return renderHook(() => usePearlLoopPlay(difficulty, pooled, problemId))
+    .result;
 }
 
 afterEach(() => {
@@ -72,14 +70,16 @@ afterEach(() => {
 });
 
 describe("usePearlLoopPlay", () => {
-  describe("難易度だけを渡した場合", () => {
+  describe("問題を渡した場合", () => {
     let result: HookResult;
 
     beforeEach(() => {
-      ({ result } = renderHook(() => usePearlLoopPlay(difficulty)));
+      ({ result } = renderHook(() =>
+        usePearlLoopPlay(difficulty, pooled, createProblemId(pooled.identity)),
+      ));
     });
 
-    test("問題集の問題の、何も引いていない盤面でプレイを始めること", () => {
+    test("渡した問題の、何も引いていない盤面でプレイを始めること", () => {
       const { edgeStates, progress, canUndo, canRestart } = result.current;
 
       expect(edgeStates.every((state) => state === null)).toBe(true);

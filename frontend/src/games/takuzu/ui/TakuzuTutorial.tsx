@@ -6,7 +6,6 @@ import {
   type TutorialStageBoardIntro,
 } from "@/components/TutorialOverlay";
 import type { GameProgress } from "@/games/play";
-import { TAKUZU_DISPLAY_NAME } from "@/games/takuzu/display-name";
 import type { TakuzuOperation } from "@/games/takuzu/play/use-takuzu-play";
 import {
   getTakuzuLineCellIndices,
@@ -37,11 +36,9 @@ import type { TakuzuCellCue } from "@/games/takuzu/ui/board/cell-cue";
 import { TakuzuClearAnimation } from "@/games/takuzu/ui/board/clear/TakuzuClearAnimation";
 import { TakuzuBoard } from "@/games/takuzu/ui/board/TakuzuBoard";
 import { getFittedTerminalBoardStyle } from "@/games/takuzu/ui/board/terminal-geometry";
-import { TakuzuGround } from "@/games/takuzu/ui/TakuzuGround";
 import { TakuzuHowToPlayDialog } from "@/games/takuzu/ui/TakuzuHowToPlayDialog";
 import { TakuzuTutorialRewind } from "@/games/takuzu/ui/TakuzuTutorial/TakuzuTutorialRewind";
-import { takuzuGroundDesign } from "@/games/takuzu/ui/takuzu-ground-design";
-import { takuzuPictogram } from "@/games/takuzu/ui/takuzu-pictogram";
+import { takuzuGameIdentity } from "@/games/takuzu/ui/takuzu-game-identity";
 import { useTakuzuSoundEffects } from "@/games/takuzu/ui/use-takuzu-sound-effects";
 import {
   completeTutorial,
@@ -503,12 +500,8 @@ export function TakuzuTutorial({
 
   return (
     <TutorialOverlay
-      presentation="stage"
       open={open}
-      title={TAKUZU_DISPLAY_NAME}
-      pictogram={takuzuPictogram}
-      background={<TakuzuGround />}
-      groundDesign={takuzuGroundDesign}
+      game={takuzuGameIdentity}
       intro={takuzuTutorial.intro}
       recap={takuzuTutorial.rules.map((rule) => rule.label)}
       message={message}

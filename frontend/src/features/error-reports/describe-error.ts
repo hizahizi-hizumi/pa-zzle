@@ -1,8 +1,8 @@
 import {
   redactErrorMessage,
   selectCodeLocations,
-} from "@/features/error-reports/error-redaction";
-import type { ErrorDescription } from "@/features/error-reports/error-report-contract";
+} from "@pa-zzle/shared/error-reports/error-redaction";
+import type { ErrorDescription } from "@pa-zzle/shared/error-reports/error-report-contract";
 
 const STACK_LINE_MAX_LENGTH = 500;
 

@@ -1,8 +1,8 @@
+import type { PlayRecord } from "@pa-zzle/shared/records/play-record";
 import {
   type CollectionSource,
   createCollectionJourney,
 } from "@/features/collection/collection";
-import type { PlayRecord } from "@/features/records/play-record";
 import {
   deriveGameZukan,
   type ZukanGameSource,

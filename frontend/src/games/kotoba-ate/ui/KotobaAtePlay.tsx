@@ -1,7 +1,6 @@
 import { useRef } from "react";
 import { GamePlayFrame } from "@/components/GamePlayFrame";
 import type { KotobaAteDifficulty } from "@/games/kotoba-ate/difficulty";
-import { KOTOBA_ATE_DISPLAY_NAME } from "@/games/kotoba-ate/display-name";
 import type { KotobaAteOperation } from "@/games/kotoba-ate/play/kotoba-ate-play-state";
 import type { KotobaAteResult } from "@/games/kotoba-ate/play/use-kotoba-ate-play";
 import {
@@ -19,14 +18,13 @@ import {
 import { getKotobaAteBoardNotice } from "@/games/kotoba-ate/ui/board/board-notice";
 import { KotobaAteClearAnimation } from "@/games/kotoba-ate/ui/board/clear/KotobaAteClearAnimation";
 import { KotobaAteBoard } from "@/games/kotoba-ate/ui/board/KotobaAteBoard";
-import { KotobaAteGround } from "@/games/kotoba-ate/ui/KotobaAteGround";
 import { KotobaAteKeyboard } from "@/games/kotoba-ate/ui/keyboard/KotobaAteKeyboard";
 import {
   findKotobaAteRowIndex,
   kotobaAteKeyColumns,
 } from "@/games/kotoba-ate/ui/keyboard/key-layout";
 import { useKotobaAteInput } from "@/games/kotoba-ate/ui/keyboard/use-kotoba-ate-input";
-import { kotobaAteGroundDesign } from "@/games/kotoba-ate/ui/kotoba-ate-ground-design";
+import { kotobaAteGameIdentity } from "@/games/kotoba-ate/ui/kotoba-ate-game-identity";
 import { KotobaAteResultScreen } from "@/games/kotoba-ate/ui/result/KotobaAteResultScreen";
 import { useKotobaAteReply } from "@/games/kotoba-ate/ui/use-kotoba-ate-reply";
 import { useKotobaAteSoundEffects } from "@/games/kotoba-ate/ui/use-kotoba-ate-sound-effects";
@@ -142,9 +140,7 @@ export function KotobaAtePlay({
       ref={playAreaRef}
       progress={progress}
       result={result}
-      title={KOTOBA_ATE_DISPLAY_NAME}
-      background={<KotobaAteGround />}
-      groundDesign={kotobaAteGroundDesign}
+      game={kotobaAteGameIdentity}
       metrics={[{ type: "elapsed-time", elapsedMs }]}
       onReplay={handleReplay}
       onStartNewProblem={handleStartNewProblem}

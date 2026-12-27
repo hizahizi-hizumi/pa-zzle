@@ -13,7 +13,6 @@ type HowToPlayRuleProps = {
   arrangement?: HowToPlayExampleArrangement;
   headingLevel?: 3 | 4;
   resettable?: boolean;
-  ground?: ReactNode;
 };
 
 export function HowToPlayRule({
@@ -23,7 +22,6 @@ export function HowToPlayRule({
   arrangement = "side-by-side",
   headingLevel = 3,
   resettable = true,
-  ground,
 }: HowToPlayRuleProps) {
   const Heading = headingLevel === 3 ? "h3" : "h4";
   return (
@@ -38,11 +36,7 @@ export function HowToPlayRule({
           </p>
         )}
       </div>
-      <HowToPlayExamplePanel
-        arrangement={arrangement}
-        resettable={resettable}
-        ground={ground}
-      >
+      <HowToPlayExamplePanel arrangement={arrangement} resettable={resettable}>
         {examples}
       </HowToPlayExamplePanel>
     </section>

@@ -67,13 +67,14 @@ def mismatched_refs():
     return FakeClient(), FakeReader()
 
 
-@pytest.fixture
-def committed_repository(tmp_path: Path) -> Path:
+@pytest.fixture(params=[".", "frontend"], ids=["直下に依存を入れる構成", "frontend に依存を入れる構成"])
+def committed_repository(request: pytest.FixtureRequest, tmp_path: Path) -> Path:
     for path, value in {
         ".github/actions/offline-dependencies/inputs.env": "SOURCE=fixture\n",
-        "frontend/package.json": '{"packageManager":"bun@1.2.3"}',
+        f"{request.param}/package.json": '{"packageManager":"bun@1.2.3"}',
         ".node-version": "24\n",
-        "frontend/bun.lock": "lock contents",
+        f"{request.param}/bun.lock": "lock contents",
+        "bunfig.toml": "[install]\n",
     }.items():
         target = tmp_path / path
         target.parent.mkdir(parents=True, exist_ok=True)

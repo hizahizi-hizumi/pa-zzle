@@ -5,7 +5,6 @@ import {
   useRef,
   useState,
 } from "react";
-
 import { TutorialCrossFadeIntroScene } from "@/components/TutorialCrossFadeIntroScene";
 import { TutorialCue, type TutorialCueGround } from "@/components/TutorialCue";
 import {
@@ -15,7 +14,6 @@ import {
   type TutorialStageBoardIntro,
 } from "@/components/TutorialOverlay";
 import { TutorialSpotlight } from "@/components/TutorialSpotlight";
-import { LIGHT_UP_DISPLAY_NAME } from "@/games/light-up/display-name";
 import {
   getLightUpOperationType,
   type LightUpOperation,
@@ -42,10 +40,8 @@ import {
 import { listLightUpClearSteps } from "@/games/light-up/ui/board/clear/clear-steps";
 import { LightUpClearAnimation } from "@/games/light-up/ui/board/clear/LightUpClearAnimation";
 import { LightUpBoard } from "@/games/light-up/ui/board/LightUpBoard";
-import { LightUpGround } from "@/games/light-up/ui/LightUpGround";
 import { LightUpHowToPlayDialog } from "@/games/light-up/ui/LightUpHowToPlayDialog";
-import { lightUpGroundDesign } from "@/games/light-up/ui/light-up-ground-design";
-import { lightUpPictogram } from "@/games/light-up/ui/light-up-pictogram";
+import { lightUpGameIdentity } from "@/games/light-up/ui/light-up-game-identity";
 import { useLightUpSoundEffects } from "@/games/light-up/ui/use-light-up-sound-effects";
 import type { GameProgress } from "@/games/play";
 import {
@@ -447,12 +443,8 @@ export function LightUpTutorial({
 
   return (
     <TutorialOverlay
-      presentation="stage"
       open={open}
-      title={LIGHT_UP_DISPLAY_NAME}
-      pictogram={lightUpPictogram}
-      background={<LightUpGround />}
-      groundDesign={lightUpGroundDesign}
+      game={lightUpGameIdentity}
       intro={lightUpTutorial.intro}
       recap={lightUpTutorial.rules.map((rule) => rule.label)}
       message={message}

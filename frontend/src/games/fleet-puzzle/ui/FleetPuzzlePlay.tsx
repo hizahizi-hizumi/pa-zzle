@@ -1,7 +1,6 @@
 import { GamePlayFrame } from "@/components/GamePlayFrame";
 import { UndoButton } from "@/components/UndoButton";
 import type { FleetPuzzleDifficulty } from "@/games/fleet-puzzle/difficulty";
-import { FLEET_PUZZLE_DISPLAY_NAME } from "@/games/fleet-puzzle/display-name";
 import type { FleetPuzzleOperation } from "@/games/fleet-puzzle/play/operation";
 import type { FleetPuzzleResult } from "@/games/fleet-puzzle/play/use-fleet-puzzle-play";
 import {
@@ -18,9 +17,8 @@ import { FleetPuzzleClearAnimation } from "@/games/fleet-puzzle/ui/board/clear/F
 import { FleetPuzzleBoard } from "@/games/fleet-puzzle/ui/board/FleetPuzzleBoard";
 import { createFleetPuzzleCompletion } from "@/games/fleet-puzzle/ui/board/fleet-puzzle-completion";
 import { FleetPuzzleFleetList } from "@/games/fleet-puzzle/ui/FleetPuzzleFleetList";
-import { FleetPuzzleGround } from "@/games/fleet-puzzle/ui/FleetPuzzleGround";
 import { FleetPuzzleMarkToggle } from "@/games/fleet-puzzle/ui/FleetPuzzleMarkToggle";
-import { fleetPuzzleGroundDesign } from "@/games/fleet-puzzle/ui/fleet-puzzle-ground-design";
+import { fleetPuzzleGameIdentity } from "@/games/fleet-puzzle/ui/fleet-puzzle-game-identity";
 import { FleetPuzzleResultScreen } from "@/games/fleet-puzzle/ui/result/FleetPuzzleResultScreen";
 import { FLEET_PUZZLE_RETRACTED_SHIP_LABEL } from "@/games/fleet-puzzle/ui/score-vocabulary";
 import { useFleetPuzzleSoundEffects } from "@/games/fleet-puzzle/ui/use-fleet-puzzle-sound-effects";
@@ -99,9 +97,7 @@ export function FleetPuzzlePlay({
     <GamePlayFrame
       progress={progress}
       result={result}
-      title={FLEET_PUZZLE_DISPLAY_NAME}
-      background={<FleetPuzzleGround />}
-      groundDesign={fleetPuzzleGroundDesign}
+      game={fleetPuzzleGameIdentity}
       metrics={[
         {
           type: "count",

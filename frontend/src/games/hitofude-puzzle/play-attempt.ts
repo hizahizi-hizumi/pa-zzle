@@ -1,4 +1,4 @@
-import type { PlayAttemptProgress } from "@/features/records/play-attempt";
+import type { PlayAttemptProgress } from "@pa-zzle/shared/records/play-attempt";
 import { listHitofudePuzzleOpenCells } from "@/games/hitofude-puzzle/puzzle/board";
 import type { HitofudePuzzleSession } from "@/games/hitofude-puzzle/session/session";
 import { getSessionElapsedMs } from "@/games/session";

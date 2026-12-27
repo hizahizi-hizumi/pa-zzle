@@ -1,11 +1,11 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
+import { useCallback, useMemo, useState } from "react";
 import type { PearlLoopDifficulty } from "@/games/pearl-loop/difficulty";
 import type {
   PearlLoopPlayWorkload,
   PearlLoopProblemIdentity,
 } from "@/games/pearl-loop/problem/problem";
 import type { PearlLoopPooledProblem } from "@/games/pearl-loop/problem/problem-pool";
-import { selectPearlLoopProblemForDifficulty } from "@/games/pearl-loop/problem-selection";
 import type { PearlLoopBoard } from "@/games/pearl-loop/puzzle/board";
 import type { PearlLoopEdgeStates } from "@/games/pearl-loop/puzzle/edge-state";
 import {
@@ -36,21 +36,18 @@ import {
 } from "@/games/pearl-loop/session/session";
 import {
   applyPlaySession,
-  completePlayClearAnimation,
   type GamePlay,
   type GameProgress,
   type RestartableGamePlay,
-  startPlaySession,
   type UndoableGamePlay,
-  useSessionElapsedMs,
 } from "@/games/play";
-import {
-  restorePlayState,
-  savePlayState,
-} from "@/games/play-state-persistence";
-import { createProblemId, type ProblemId } from "@/games/problem-id";
-import { selectProblemAvoiding } from "@/games/problem-selection";
 import { calculateTimeDeltaMs, type SpeedScoreRule } from "@/games/score";
+import {
+  createReplay,
+  defineGamePlay,
+  restoreGamePlay,
+  useGamePlay,
+} from "@/games/use-game-play";
 
 export type PearlLoopResult = PearlLoopSessionResult & {
   workload: PearlLoopPlayWorkload;
@@ -135,42 +132,34 @@ function changeSession(
     : applyPlaySession({ ...play, boardOrigin }, session);
 }
 
-function selectProblem(
-  difficulty: PearlLoopDifficulty,
-  avoidedProblemId: ProblemId | undefined,
-): PearlLoopPooledProblem {
-  return selectProblemAvoiding(
-    (seed) => selectPearlLoopProblemForDifficulty(difficulty, seed),
-    avoidedProblemId,
-  ).problem;
-}
+const pearlLoopPlayDefinition = defineGamePlay({
+  gameId: "pearl-loop",
+  createState: createPlayState,
+  createHistoryEntry: (session) => session.puzzleState,
+  replay: createReplay<PearlLoopPlayState>(createPearlLoopSession, {
+    boardOrigin: "returned",
+  }),
+  getSessionResult: getPearlLoopSessionResult,
+  createResult: (sessionResult, { workload }) =>
+    createPearlLoopResult(sessionResult, workload),
+});
 
 export function usePearlLoopPlay(
   difficulty: PearlLoopDifficulty,
-  // 問題集から引けない記録を遊び直せないものとして呼び出し側で扱えるよう、identity ではなく引いた問題を受け取る。
-  initialProblem?: PearlLoopPooledProblem,
-  avoidedProblemId?: ProblemId,
-  playProblemId?: ProblemId,
+  pooledProblem: PearlLoopPooledProblem,
+  problemId: ProblemId,
 ): PearlLoopPlay {
   const [play, setPlay] = useState(() =>
-    restorePlayState(
-      "pearl-loop",
-      playProblemId,
-      () =>
-        createPlayState(
-          initialProblem ?? selectProblem(difficulty, avoidedProblemId),
-          Date.now(),
-        ),
-      { createHistoryEntry: (session) => session.puzzleState },
-    ),
+    restoreGamePlay(pearlLoopPlayDefinition, pooledProblem, problemId),
   );
-  useEffect(
-    () => savePlayState("pearl-loop", playProblemId, play),
-    [playProblemId, play],
-  );
-  const { session, progress, problemIdentity, workload } = play;
+  const gamePlay = useGamePlay(pearlLoopPlayDefinition, {
+    difficulty,
+    problemId,
+    play,
+    setPlay,
+  });
+  const { session } = play;
   const { board } = session.problem;
-  const elapsedMs = useSessionElapsedMs(session);
 
   const operate = useCallback(
     (change: (current: PearlLoopSession) => PearlLoopSession) => {
@@ -244,52 +233,13 @@ export function usePearlLoopPlay(
     [returnBoard],
   );
 
-  const replay = useCallback(() => {
-    const startedAt = Date.now();
-    setPlay((current) => ({
-      ...startPlaySession(
-        current,
-        createPearlLoopSession(current.session.problem, startedAt),
-      ),
-      boardOrigin: "returned",
-    }));
-  }, []);
-
-  const startNewProblem = useCallback(() => {
-    setPlay(
-      createPlayState(
-        selectProblem(difficulty, createProblemId(problemIdentity)),
-        Date.now(),
-      ),
-    );
-  }, [difficulty, problemIdentity]);
-
-  const completeClearAnimation = useCallback(() => {
-    setPlay(completePlayClearAnimation);
-  }, []);
-
   const boardStatus = useMemo(
     () => inspectPearlLoopBoard(board, session.puzzleState),
     [board, session.puzzleState],
   );
 
-  const result = useMemo(() => {
-    const sessionResult = getPearlLoopSessionResult(session);
-    return sessionResult
-      ? createPearlLoopResult(sessionResult, workload)
-      : null;
-  }, [session, workload]);
-
   return {
-    difficulty,
-    problemIdentity,
-    session,
-    status: session.status,
-    progress,
-    startedAt: session.startedAt,
-    completedAt: session.clearedAt,
-    elapsedMs,
-    result,
+    ...gamePlay,
     board,
     edgeStates: session.puzzleState,
     boardOrigin: play.boardOrigin,
@@ -305,9 +255,6 @@ export function usePearlLoopPlay(
     cancelStroke,
     undo,
     restart,
-    replay,
-    startNewProblem,
-    completeClearAnimation,
   };
 }
 

@@ -22,7 +22,7 @@ import {
 
 const difficulties = difficultyLevels.map(({ id }) => id);
 
-// 全問の検証は `bun run generate:takuzu-pool -- --verify` で行う。
+// 全問の検証は `bun run --cwd problem-pools generate takuzu --verify` で行う。
 const analyzedEntryCountPerDifficulty = 40;
 const regeneratedEntryCountPerDifficulty = 4;
 

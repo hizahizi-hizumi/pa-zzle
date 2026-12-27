@@ -1,10 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-
 import { GamePlayFrame } from "@/components/GamePlayFrame";
 import { UndoButton } from "@/components/UndoButton";
 import { findArrowKeyDirection } from "@/games/arrow-key-direction";
 import type { HitofudePuzzleDifficulty } from "@/games/hitofude-puzzle/difficulty";
-import { HITOFUDE_PUZZLE_DISPLAY_NAME } from "@/games/hitofude-puzzle/display-name";
 import type {
   HitofudePuzzleBlockedMove,
   HitofudePuzzlePathNotice,
@@ -16,9 +14,8 @@ import type {
 } from "@/games/hitofude-puzzle/puzzle/board";
 import type { HitofudePuzzleTraceStep } from "@/games/hitofude-puzzle/puzzle/transitions";
 import { HitofudePuzzleBoard } from "@/games/hitofude-puzzle/ui/board/HitofudePuzzleBoard";
-import { HitofudePuzzleGround } from "@/games/hitofude-puzzle/ui/HitofudePuzzleGround";
 import { HitofudePuzzleStatusAnnouncement } from "@/games/hitofude-puzzle/ui/HitofudePuzzlePlay/HitofudePuzzleStatusAnnouncement";
-import { hitofudePuzzleGroundDesign } from "@/games/hitofude-puzzle/ui/hitofude-puzzle-ground-design";
+import { hitofudePuzzleGameIdentity } from "@/games/hitofude-puzzle/ui/hitofude-puzzle-game-identity";
 import { HitofudePuzzleResultScreen } from "@/games/hitofude-puzzle/ui/result/HitofudePuzzleResultScreen";
 import { useHitofudePuzzleSoundEffects } from "@/games/hitofude-puzzle/ui/use-hitofude-puzzle-sound-effects";
 import type {
@@ -119,9 +116,7 @@ export function HitofudePuzzlePlay({
       ref={playAreaRef}
       progress={progress}
       result={result}
-      title={HITOFUDE_PUZZLE_DISPLAY_NAME}
-      background={<HitofudePuzzleGround />}
-      groundDesign={hitofudePuzzleGroundDesign}
+      game={hitofudePuzzleGameIdentity}
       metrics={[
         { type: "count", label: "引き直し", count: backtrackCount },
         { type: "elapsed-time", elapsedMs },

@@ -1,8 +1,16 @@
 import {
   createPlayRecordId,
   type PlayRecord,
-} from "@/features/records/play-record";
-import type { PlayRecordDefinition } from "@/features/records/play-record-definition";
+} from "@pa-zzle/shared/records/play-record";
+import {
+  isNonNegativeFiniteNumber,
+  isNonNegativeInteger,
+  isRecordObject,
+} from "@pa-zzle/shared/type-guards";
+import {
+  createPlayRecordDefinition,
+  createPlayRecordValueReader,
+} from "@/features/records/play-record-definition";
 import { parseDifficultyLevel } from "@/games/difficulty";
 import type { ShikakuDifficulty } from "@/games/shikaku/difficulty";
 import {
@@ -22,11 +30,6 @@ import {
   calculateShikakuTimeDeltaMs,
 } from "@/games/shikaku/score";
 import type { ShikakuSessionResult } from "@/games/shikaku/session/session";
-import {
-  isNonNegativeFiniteNumber,
-  isNonNegativeInteger,
-  isRecordObject,
-} from "@/lib/type-guards";
 
 const SHIKAKU_GAME_ID = "shikaku";
 const SHIKAKU_PLAY_RECORD_PAYLOAD_VERSION = 1;
@@ -154,65 +157,37 @@ export function createShikakuPlayRecord({
   };
 }
 
-function getShikakuPlayRecordScore(record: PlayRecord): number | null {
-  if (!isShikakuPlayRecord(record)) {
-    return null;
-  }
+const getShikakuPlayRecordScore = createPlayRecordValueReader(
+  isShikakuPlayRecord,
+  ({ payload: { workload, performance } }) =>
+    calculateShikakuPlayScore({ ...performance, workload }).total,
+);
 
-  const { workload, performance } = record.payload;
-  return calculateShikakuPlayScore({ ...performance, workload }).total;
-}
+const getShikakuPlayRecordTimeDelta = createPlayRecordValueReader(
+  isShikakuPlayRecord,
+  ({ payload: { workload, performance } }) =>
+    calculateShikakuTimeDeltaMs({
+      elapsedMs: performance.elapsedMs,
+      workload,
+    }),
+);
 
-function getShikakuPlayRecordTimeDelta(record: PlayRecord): number | null {
-  if (!isShikakuPlayRecord(record)) {
-    return null;
-  }
-
-  const { workload, performance } = record.payload;
-  return calculateShikakuTimeDeltaMs({
-    elapsedMs: performance.elapsedMs,
-    workload,
-  });
-}
-
-export type ShikakuPlayRecordMetricId =
-  | "play-score"
-  | "time-delta-ms"
-  | "misplaced-rectangle-count";
-
-export const shikakuPlayRecordDefinition = {
+export const shikakuPlayRecordDefinition = createPlayRecordDefinition({
   gameId: SHIKAKU_GAME_ID,
   isRecord: isShikakuPlayRecord,
-  getComparisonKey(record) {
-    return isShikakuPlayRecord(record) ? record.payload.difficulty : null;
-  },
-  getClearPerformance(record) {
-    return isShikakuPlayRecord(record)
-      ? { elapsedMs: record.payload.performance.elapsedMs }
-      : null;
-  },
-  personalBestMetrics: [
-    {
-      id: "play-score",
-      direction: "higher",
-      getValue: getShikakuPlayRecordScore,
-    },
-    {
-      id: "time-delta-ms",
-      direction: "lower",
-      getValue: getShikakuPlayRecordTimeDelta,
-    },
+  getScore: getShikakuPlayRecordScore,
+  getTimeDelta: getShikakuPlayRecordTimeDelta,
+  additionalMetrics: [
     {
       id: "misplaced-rectangle-count",
       direction: "lower",
-      getValue(record) {
-        return isShikakuPlayRecord(record)
-          ? record.payload.performance.misplacedRectangleCount
-          : null;
-      },
+      getValue: createPlayRecordValueReader(
+        isShikakuPlayRecord,
+        ({ payload }) => payload.performance.misplacedRectangleCount,
+      ),
     },
   ],
-} satisfies PlayRecordDefinition<ShikakuPlayRecordMetricId>;
+});
 
 export const _private = {
   getShikakuPlayRecordScore,

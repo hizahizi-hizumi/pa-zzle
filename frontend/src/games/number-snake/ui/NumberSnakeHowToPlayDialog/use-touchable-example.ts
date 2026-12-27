@@ -6,6 +6,7 @@ import {
   type NumberSnakeOperation,
 } from "@/games/number-snake/play/use-number-snake-play";
 import type { NumberSnakeSession } from "@/games/number-snake/session/session";
+import type { NumberSnakeExampleDefinition } from "@/games/number-snake/tutorial/figure-boards";
 import {
   createNumberSnakeExampleSession,
   findNumberSnakeExampleHintMark,
@@ -14,7 +15,6 @@ import {
   type NumberSnakeExampleOperation,
   operateNumberSnakeExample,
 } from "@/games/number-snake/ui/NumberSnakeHowToPlayDialog/example-board";
-import type { NumberSnakeExampleDefinition } from "@/games/number-snake/ui/NumberSnakeHowToPlayDialog/figure-boards";
 import { useNumberSnakeSoundEffects } from "@/games/number-snake/ui/use-number-snake-sound-effects";
 
 type ExampleState = {

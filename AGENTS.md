@@ -7,6 +7,7 @@
 ### リポジトリ全体
 
 ```sh
+bun install --frozen-lockfile # 全パッケージの依存をリポジトリの直下に入れる
 ./scripts/verify.sh # 通常開発環境での全品質検証
 ./scripts/chatgpt-verify.sh <offline-dependencies.tar.zst> # ChatGPT実行環境での全品質検証
 ```
@@ -15,11 +16,37 @@
 
 ```sh
 bun run --cwd frontend dev # PC環境の開発サーバー起動
-bun run --cwd frontend dev:api # API の手元サーバー起動
 bun run --cwd frontend check # Biome のチェック
 bun run --cwd frontend typecheck # TypeScript の型検査
 bun run --cwd frontend test # Vitest の1回実行
 bun run --cwd frontend build # プロダクションビルド
+```
+
+### Backend
+
+```sh
+bun run --cwd backend dev # API の手元サーバー起動
+bun run --cwd backend check # Biome のチェック
+bun run --cwd backend typecheck # TypeScript の型検査
+bun run --cwd backend test # Vitest の1回実行
+```
+
+### Shared
+
+```sh
+bun run --cwd shared check # Biome のチェック
+bun run --cwd shared typecheck # TypeScript の型検査
+bun run --cwd shared test # Vitest の1回実行
+```
+
+### Problem pools
+
+```sh
+bun run --cwd problem-pools generate <game> --verify # 同梱の問題集の検証（付けないと作り直して上書きする）
+bun run --cwd problem-pools analyze <game> # 問題の分布の分析
+bun run --cwd problem-pools check # Biome のチェック
+bun run --cwd problem-pools typecheck # TypeScript の型検査
+bun run --cwd problem-pools test # Vitest の1回実行
 ```
 
 ### Semantic lint
@@ -29,13 +56,7 @@ bun run --cwd frontend build # プロダクションビルド
 ### ChatGPT 実行環境
 
 - Repository Snapshot と Offline Dependencies を使うときは、対象 Snapshot と同じ workflow run の `repository-environment-<target>-<sha>.json` から依存アーティファクトを取得し、全品質検証ではそのアーカイブを `scripts/chatgpt-verify.sh` に渡す。
-- Vite を直接使う画面確認では、依存アーティファクトの `frontend/node_modules` を配置し、次を実行する。
-
-```sh
-frontend/node_modules/.bin/vite --config frontend/vite.chatgpt.config.ts --host 127.0.0.1 --port 3000
-```
-
-- 画面確認は、`docs/メモ/ChatGPT画面確認.md` の手順に従い、`scripts/chatgpt_playwright.py` を使って描画・操作・スクリーンショット・ブラウザエラーまで確認する。
+- 画面確認は、`docs/開発/ChatGPT画面確認.md` の手順に従い、`scripts/chatgpt_playwright.py` を使って描画・操作・スクリーンショット・ブラウザエラーまで確認する。
 
 ## 検証
 
@@ -43,7 +64,7 @@ frontend/node_modules/.bin/vite --config frontend/vite.chatgpt.config.ts --host 
 - 恒久的な検証には、既存のテスト基盤・静的解析・ビルドツールなどの汎用的な検証手段を用いること。
   - 特定の変更や不具合だけを対象とする検証を、再発防止だけを理由に追加しない。
 - 画面変更の確認は、`docs/開発/画面レビュー手順.md` に従って、実際の描画・操作・途中状態・画面遷移・エラーを確認する。
-- 人間の動作確認は、Cloudflare のプレビューURLで行う。仕組みと設定は `frontend/README.md` の「PRプレビュー」を参照。
+- 人間の動作確認は、Cloudflare のプレビューURLで行う。仕組みと設定は `README.md` の「PRプレビュー」を参照。
   - 確認を頼むときは、スキルの手順が別のURLを決めていなければ、Branch Preview URL を渡す。
   - Branch Preview URL は、リモートへ push したブランチの最新コミットのチェック `Workers Builds: pa-zzle` の結果に Preview Alias URL として出ているものをそのまま使う。PR が無くても出る。
   - リモートへ push した後は、そのチェックが終わるまで PO に返信しない。

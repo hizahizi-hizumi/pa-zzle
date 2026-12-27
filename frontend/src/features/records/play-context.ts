@@ -1,8 +1,8 @@
+import type { PlayStartKey } from "@pa-zzle/shared/records/play-attempt";
+import type { PlayContext } from "@pa-zzle/shared/records/play-record";
 import { getClientId } from "@/features/records/client-id";
-import type { PlayStartKey } from "@/features/records/play-attempt";
 import { measureNotThinkingTimes } from "@/features/records/play-presence";
 import { readPlayPresence } from "@/features/records/play-presence-storage";
-import type { PlayContext } from "@/features/records/play-record";
 import { buildRevision } from "@/lib/internal-diagnostics";
 
 export function capturePlayContext(

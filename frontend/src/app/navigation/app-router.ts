@@ -1,12 +1,11 @@
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
 import {
   createBrowserRouter,
   type DataRouter,
   matchPath,
   type RouteObject,
 } from "react-router";
-
 import { createProblemIdSearch } from "@/app/navigation/problem-id-query";
-import type { ProblemId } from "@/games/problem-id";
 
 type FindResultProblemId = (
   gameId: string,

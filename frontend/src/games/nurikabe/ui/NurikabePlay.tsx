@@ -1,15 +1,13 @@
 import { GamePlayFrame } from "@/components/GamePlayFrame";
 import { UndoButton } from "@/components/UndoButton";
 import type { NurikabeDifficulty } from "@/games/nurikabe/difficulty";
-import { NURIKABE_DISPLAY_NAME } from "@/games/nurikabe/display-name";
 import type { NurikabeOperation } from "@/games/nurikabe/play/stroke-operation";
 import type { NurikabeResult } from "@/games/nurikabe/play/use-nurikabe-play";
 import type { NurikabeCycleDirection } from "@/games/nurikabe/puzzle/transitions";
 import type { NurikabeCellView } from "@/games/nurikabe/session/session";
 import { NurikabeClearAnimation } from "@/games/nurikabe/ui/board/clear/NurikabeClearAnimation";
 import { NurikabeBoard } from "@/games/nurikabe/ui/board/NurikabeBoard";
-import { NurikabeGround } from "@/games/nurikabe/ui/NurikabeGround";
-import { nurikabeGroundDesign } from "@/games/nurikabe/ui/nurikabe-ground-design";
+import { nurikabeGameIdentity } from "@/games/nurikabe/ui/nurikabe-game-identity";
 import { NurikabeResultScreen } from "@/games/nurikabe/ui/result/NurikabeResultScreen";
 import { NURIKABE_SEA_ERASURE_LABEL } from "@/games/nurikabe/ui/score-vocabulary";
 import { useNurikabeSoundEffects } from "@/games/nurikabe/ui/use-nurikabe-sound-effects";
@@ -79,9 +77,7 @@ export function NurikabePlay({
     <GamePlayFrame
       progress={progress}
       result={result}
-      title={NURIKABE_DISPLAY_NAME}
-      background={<NurikabeGround />}
-      groundDesign={nurikabeGroundDesign}
+      game={nurikabeGameIdentity}
       metrics={[
         {
           type: "count",

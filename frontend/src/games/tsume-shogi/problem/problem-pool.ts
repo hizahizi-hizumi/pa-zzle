@@ -1,9 +1,10 @@
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
 import { difficultyLevels } from "@/games/difficulty";
 import {
   createCountFeatureValue,
   type ProblemFeatureAxis,
 } from "@/games/problem-feature";
-import { createProblemPoolIndex, type ProblemId } from "@/games/problem-id";
+import { createProblemPoolIndex } from "@/games/problem-pool-index";
 import type { TsumeShogiDifficulty } from "@/games/tsume-shogi/difficulty";
 import {
   createTsumeShogiProblemIdentity,

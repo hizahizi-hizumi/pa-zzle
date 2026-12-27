@@ -1,7 +1,6 @@
+import type { PlayRecord } from "@pa-zzle/shared/records/play-record";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
-
-import type { PlayRecord } from "@/features/records/play-record";
 import { createMinesweeperPlayRecord } from "@/games/minesweeper/play-record";
 import { selectMinesweeperProblemForDifficulty } from "@/games/minesweeper/problem-selection";
 import { createNanpurePlayRecord } from "@/games/nanpure/play-record";

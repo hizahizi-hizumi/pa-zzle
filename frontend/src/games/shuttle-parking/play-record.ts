@@ -1,6 +1,15 @@
-import type { PlayRecord } from "@/features/records/play-record";
-import { createPlayRecordId } from "@/features/records/play-record";
-import type { PlayRecordDefinition } from "@/features/records/play-record-definition";
+import type { PlayRecord } from "@pa-zzle/shared/records/play-record";
+import { createPlayRecordId } from "@pa-zzle/shared/records/play-record";
+import {
+  isNonNegativeFiniteNumber,
+  isNonNegativeInteger,
+  isPositiveInteger,
+  isRecordObject,
+} from "@pa-zzle/shared/type-guards";
+import {
+  createPlayRecordDefinition,
+  createPlayRecordValueReader,
+} from "@/features/records/play-record-definition";
 import { parseDifficultyLevel } from "@/games/difficulty";
 import {
   SHUTTLE_PARKING_DIFFICULTY_MODEL_VERSION,
@@ -23,12 +32,6 @@ import {
   type ShuttleParkingSpeedReference,
 } from "@/games/shuttle-parking/score";
 import type { ShuttleParkingSessionResult } from "@/games/shuttle-parking/session/session";
-import {
-  isNonNegativeFiniteNumber,
-  isNonNegativeInteger,
-  isPositiveInteger,
-  isRecordObject,
-} from "@/lib/type-guards";
 
 const SHUTTLE_PARKING_PLAY_RECORD_PAYLOAD_VERSION = 1;
 const SHUTTLE_PARKING_GAME_ID = "shuttle-parking";
@@ -185,74 +188,42 @@ export function restoreShuttleParkingRecordedResult(
   };
 }
 
-export function getShuttleParkingPlayRecordScore(
-  record: PlayRecord,
-): number | null {
-  if (!isShuttleParkingPlayRecord(record)) {
-    return null;
-  }
+export const getShuttleParkingPlayRecordScore = createPlayRecordValueReader(
+  isShuttleParkingPlayRecord,
+  ({ payload: { performance, problemFacts } }) =>
+    calculateShuttleParkingPlayScore({
+      speedReference: problemFacts,
+      elapsedMs: performance.elapsedMs,
+      stuckCount: performance.stuckCount,
+    }).total,
+);
 
-  const { performance, problemFacts } = record.payload;
-  return calculateShuttleParkingPlayScore({
-    speedReference: problemFacts,
-    elapsedMs: performance.elapsedMs,
-    stuckCount: performance.stuckCount,
-  }).total;
-}
+export const getShuttleParkingPlayRecordTimeDelta = createPlayRecordValueReader(
+  isShuttleParkingPlayRecord,
+  (record) =>
+    calculateShuttleParkingTimeDeltaMs({
+      elapsedMs: record.payload.performance.elapsedMs,
+      speedReference: record.payload.problemFacts,
+    }),
+);
 
-export function getShuttleParkingPlayRecordTimeDelta(
-  record: PlayRecord,
-): number | null {
-  if (!isShuttleParkingPlayRecord(record)) {
-    return null;
-  }
-
-  return calculateShuttleParkingTimeDeltaMs({
-    elapsedMs: record.payload.performance.elapsedMs,
-    speedReference: record.payload.problemFacts,
-  });
-}
-
-export type ShuttleParkingPlayRecordMetricId =
-  | "play-score"
-  | "time-delta-ms"
-  | "stuck-count";
-
-export const shuttleParkingPlayRecordDefinition = {
+export const shuttleParkingPlayRecordDefinition = createPlayRecordDefinition({
   gameId: SHUTTLE_PARKING_GAME_ID,
   isRecord: isShuttleParkingPlayRecord,
-  getComparisonKey(record) {
-    return isShuttleParkingPlayRecord(record)
-      ? record.payload.difficulty
-      : null;
-  },
-  // 戻した車を除いた手数は、必ず問題の車の数と同じになり、比べる値にならない。
-  getClearPerformance(record) {
-    if (!isShuttleParkingPlayRecord(record)) {
-      return null;
-    }
-    const { elapsedMs, stuckCount } = record.payload.performance;
-    return { elapsedMs, mistakeCount: stuckCount };
-  },
-  personalBestMetrics: [
-    {
-      id: "play-score",
-      direction: "higher",
-      getValue: getShuttleParkingPlayRecordScore,
-    },
-    {
-      id: "time-delta-ms",
-      direction: "lower",
-      getValue: getShuttleParkingPlayRecordTimeDelta,
-    },
+  getScore: getShuttleParkingPlayRecordScore,
+  getTimeDelta: getShuttleParkingPlayRecordTimeDelta,
+  additionalMetrics: [
     {
       id: "stuck-count",
       direction: "lower",
-      getValue(record) {
-        return isShuttleParkingPlayRecord(record)
-          ? record.payload.performance.stuckCount
-          : null;
-      },
+      getValue: createPlayRecordValueReader(
+        isShuttleParkingPlayRecord,
+        ({ payload }) => payload.performance.stuckCount,
+      ),
     },
   ],
-} satisfies PlayRecordDefinition<ShuttleParkingPlayRecordMetricId>;
+  // 戻した車を除いた手数は、必ず問題の車の数と同じになり、比べる値にならない。
+  getClearCounts: ({ payload }) => ({
+    mistakeCount: payload.performance.stuckCount,
+  }),
+});

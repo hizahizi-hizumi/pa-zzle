@@ -1,8 +1,16 @@
 import {
   createPlayRecordId,
   type PlayRecord,
-} from "@/features/records/play-record";
-import type { PlayRecordDefinition } from "@/features/records/play-record-definition";
+} from "@pa-zzle/shared/records/play-record";
+import {
+  isNonNegativeFiniteNumber,
+  isNonNegativeInteger,
+  isRecordObject,
+} from "@pa-zzle/shared/type-guards";
+import {
+  createPlayRecordDefinition,
+  createPlayRecordValueReader,
+} from "@/features/records/play-record-definition";
 import { parseDifficultyLevel } from "@/games/difficulty";
 import type { NurikabeDifficulty } from "@/games/nurikabe/difficulty";
 import {
@@ -22,11 +30,6 @@ import {
   calculateNurikabeTimeDeltaMs,
 } from "@/games/nurikabe/score";
 import type { NurikabeSessionResult } from "@/games/nurikabe/session/session";
-import {
-  isNonNegativeFiniteNumber,
-  isNonNegativeInteger,
-  isRecordObject,
-} from "@/lib/type-guards";
 
 const NURIKABE_GAME_ID = "nurikabe";
 const NURIKABE_PLAY_RECORD_PAYLOAD_VERSION = 1;
@@ -151,67 +154,40 @@ export function createNurikabePlayRecord({
   };
 }
 
-function getNurikabePlayRecordScore(record: PlayRecord): number | null {
-  if (!isNurikabePlayRecord(record)) {
-    return null;
-  }
+const getNurikabePlayRecordScore = createPlayRecordValueReader(
+  isNurikabePlayRecord,
+  ({ payload: { workload, performance } }) =>
+    calculateNurikabePlayScore({ ...performance, workload }).total,
+);
 
-  const { workload, performance } = record.payload;
-  return calculateNurikabePlayScore({ ...performance, workload }).total;
-}
+const getNurikabePlayRecordTimeDelta = createPlayRecordValueReader(
+  isNurikabePlayRecord,
+  ({ payload: { workload, performance } }) =>
+    calculateNurikabeTimeDeltaMs({
+      elapsedMs: performance.elapsedMs,
+      workload,
+    }),
+);
 
-function getNurikabePlayRecordTimeDelta(record: PlayRecord): number | null {
-  if (!isNurikabePlayRecord(record)) {
-    return null;
-  }
-
-  const { workload, performance } = record.payload;
-  return calculateNurikabeTimeDeltaMs({
-    elapsedMs: performance.elapsedMs,
-    workload,
-  });
-}
-
-export type NurikabePlayRecordMetricId =
-  | "play-score"
-  | "time-delta-ms"
-  | "sea-erasure-count";
-
-export const nurikabePlayRecordDefinition = {
+export const nurikabePlayRecordDefinition = createPlayRecordDefinition({
   gameId: NURIKABE_GAME_ID,
   isRecord: isNurikabePlayRecord,
-  getComparisonKey(record) {
-    return isNurikabePlayRecord(record) ? record.payload.difficulty : null;
-  },
-  getClearPerformance(record) {
-    if (!isNurikabePlayRecord(record)) {
-      return null;
-    }
-    const { elapsedMs, seaErasureCount } = record.payload.performance;
-    return { elapsedMs, mistakeCount: seaErasureCount };
-  },
-  personalBestMetrics: [
-    {
-      id: "play-score",
-      direction: "higher",
-      getValue: getNurikabePlayRecordScore,
-    },
-    {
-      id: "time-delta-ms",
-      direction: "lower",
-      getValue: getNurikabePlayRecordTimeDelta,
-    },
+  getScore: getNurikabePlayRecordScore,
+  getTimeDelta: getNurikabePlayRecordTimeDelta,
+  additionalMetrics: [
     {
       id: "sea-erasure-count",
       direction: "lower",
-      getValue(record) {
-        return isNurikabePlayRecord(record)
-          ? record.payload.performance.seaErasureCount
-          : null;
-      },
+      getValue: createPlayRecordValueReader(
+        isNurikabePlayRecord,
+        ({ payload }) => payload.performance.seaErasureCount,
+      ),
     },
   ],
-} satisfies PlayRecordDefinition<NurikabePlayRecordMetricId>;
+  getClearCounts: ({ payload }) => ({
+    mistakeCount: payload.performance.seaErasureCount,
+  }),
+});
 
 export const _private = {
   getNurikabePlayRecordScore,

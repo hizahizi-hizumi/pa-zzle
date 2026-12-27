@@ -15,7 +15,6 @@ import {
   PLAY_OPERATION_LABELS,
   SCORE_ITEM_LABELS,
 } from "@/games/play-vocabulary";
-import { REFLECTION_DISPLAY_NAME } from "@/games/reflection/display-name";
 import {
   REFLECTION_SCORE_MAXIMUMS,
   REFLECTION_SPEED_ZERO_SCORE_RATIO,
@@ -40,16 +39,13 @@ import {
   TouchableExample,
   type TouchableExampleCaption,
 } from "@/games/reflection/ui/ReflectionHowToPlayDialog/TouchableExample";
-import { reflectionGroundDesign } from "@/games/reflection/ui/reflection-ground-design";
-import { reflectionPictogram } from "@/games/reflection/ui/reflection-pictogram";
+import { reflectionGameIdentity } from "@/games/reflection/ui/reflection-game-identity";
 
 type ReflectionHowToPlayDialogProps = {
   open: boolean;
   onClose: () => void;
   onOpenTutorial?: () => void;
 };
-
-const game = { name: REFLECTION_DISPLAY_NAME, pictogram: reflectionPictogram };
 
 const { restart } = PLAY_OPERATION_LABELS;
 
@@ -135,8 +131,7 @@ export function ReflectionHowToPlayDialog({
   return (
     <HowToPlayOverlay
       open={open}
-      game={game}
-      groundDesign={reflectionGroundDesign}
+      game={reflectionGameIdentity}
       description="外周の数字どおりに/光が進むように/手持ちのピースを/すべて盤面に置く/パズルです。"
       goal={<GoalPlayback />}
       onClose={onClose}

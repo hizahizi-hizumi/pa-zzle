@@ -176,7 +176,7 @@ export function useGameHome(game: GameCatalogEntry): GameHome {
                     openRecordProblemPlay(
                       navigate,
                       {
-                        playPath: game.playPath,
+                        gameId: game.id,
                         difficulty,
                         problemId: anyProblemId,
                       },
@@ -192,7 +192,7 @@ export function useGameHome(game: GameCatalogEntry): GameHome {
         openRecordProblemPlay(
           navigate,
           {
-            playPath: game.playPath,
+            gameId: game.id,
             difficulty,
             problemId,
           },

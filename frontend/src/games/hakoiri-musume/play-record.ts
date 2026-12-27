@@ -1,8 +1,17 @@
 import {
   createPlayRecordId,
   type PlayRecord,
-} from "@/features/records/play-record";
-import type { PlayRecordDefinition } from "@/features/records/play-record-definition";
+} from "@pa-zzle/shared/records/play-record";
+import {
+  isNonNegativeFiniteNumber,
+  isNonNegativeInteger,
+  isPositiveInteger,
+  isRecordObject,
+} from "@pa-zzle/shared/type-guards";
+import {
+  createPlayRecordDefinition,
+  createPlayRecordValueReader,
+} from "@/features/records/play-record-definition";
 import { parseDifficultyLevel } from "@/games/difficulty";
 import type { HakoiriMusumeDifficulty } from "@/games/hakoiri-musume/difficulty";
 import {
@@ -20,12 +29,6 @@ import {
   calculateHakoiriMusumePlayScore,
   calculateHakoiriMusumeTimeDeltaMs,
 } from "@/games/hakoiri-musume/score";
-import {
-  isNonNegativeFiniteNumber,
-  isNonNegativeInteger,
-  isPositiveInteger,
-  isRecordObject,
-} from "@/lib/type-guards";
 
 const HAKOIRI_MUSUME_GAME_ID = "hakoiri-musume";
 const HAKOIRI_MUSUME_PLAY_RECORD_PAYLOAD_VERSION = 1;
@@ -179,88 +182,38 @@ export function restoreHakoiriMusumeRecordedResult(
   };
 }
 
-function getHakoiriMusumePlayRecordScore(record: PlayRecord): number | null {
-  if (!isHakoiriMusumePlayRecord(record)) {
-    return null;
-  }
+const getHakoiriMusumePlayRecordScore = createPlayRecordValueReader(
+  isHakoiriMusumePlayRecord,
+  ({ payload }) => calculateHakoiriMusumePlayScore(payload.performance).total,
+);
 
-  const { elapsedMs, moveCount, optimalMoveCount, preparationLength } =
-    record.payload.performance;
-  return calculateHakoiriMusumePlayScore({
-    elapsedMs,
-    moveCount,
-    optimalMoveCount,
-    preparationLength,
-  }).total;
-}
+const getHakoiriMusumePlayRecordTimeDelta = createPlayRecordValueReader(
+  isHakoiriMusumePlayRecord,
+  ({ payload }) => calculateHakoiriMusumeTimeDeltaMs(payload.performance),
+);
 
-function getHakoiriMusumePlayRecordTimeDelta(
-  record: PlayRecord,
-): number | null {
-  if (!isHakoiriMusumePlayRecord(record)) {
-    return null;
-  }
+const getHakoiriMusumePlayRecordMoveDelta = createPlayRecordValueReader(
+  isHakoiriMusumePlayRecord,
+  ({ payload }) => calculateHakoiriMusumeMoveDelta(payload.performance),
+);
 
-  const { elapsedMs, optimalMoveCount, preparationLength } =
-    record.payload.performance;
-  return calculateHakoiriMusumeTimeDeltaMs({
-    elapsedMs,
-    optimalMoveCount,
-    preparationLength,
-  });
-}
-
-function getHakoiriMusumePlayRecordMoveDelta(
-  record: PlayRecord,
-): number | null {
-  if (!isHakoiriMusumePlayRecord(record)) {
-    return null;
-  }
-
-  const { moveCount, optimalMoveCount } = record.payload.performance;
-  return calculateHakoiriMusumeMoveDelta({ moveCount, optimalMoveCount });
-}
-
-export type HakoiriMusumePlayRecordMetricId =
-  | "play-score"
-  | "time-delta-ms"
-  | "move-delta";
-
-export const hakoiriMusumePlayRecordDefinition = {
+export const hakoiriMusumePlayRecordDefinition = createPlayRecordDefinition({
   gameId: HAKOIRI_MUSUME_GAME_ID,
   isRecord: isHakoiriMusumePlayRecord,
-  getComparisonKey(record) {
-    return isHakoiriMusumePlayRecord(record) ? record.payload.difficulty : null;
-  },
-  getClearPerformance(record) {
-    if (!isHakoiriMusumePlayRecord(record)) {
-      return null;
-    }
-    const { elapsedMs, completionMoveCount, optimalMoveCount } =
-      record.payload.performance;
-    return {
-      elapsedMs,
-      moves: { completionMoveCount, optimalMoveCount },
-    };
-  },
-  personalBestMetrics: [
-    {
-      id: "play-score",
-      direction: "higher",
-      getValue: getHakoiriMusumePlayRecordScore,
-    },
-    {
-      id: "time-delta-ms",
-      direction: "lower",
-      getValue: getHakoiriMusumePlayRecordTimeDelta,
-    },
+  getScore: getHakoiriMusumePlayRecordScore,
+  getTimeDelta: getHakoiriMusumePlayRecordTimeDelta,
+  additionalMetrics: [
     {
       id: "move-delta",
       direction: "lower",
       getValue: getHakoiriMusumePlayRecordMoveDelta,
     },
   ],
-} satisfies PlayRecordDefinition<HakoiriMusumePlayRecordMetricId>;
+  getClearCounts({ payload }) {
+    const { completionMoveCount, optimalMoveCount } = payload.performance;
+    return { moves: { completionMoveCount, optimalMoveCount } };
+  },
+});
 
 export const _private = {
   getHakoiriMusumePlayRecordScore,

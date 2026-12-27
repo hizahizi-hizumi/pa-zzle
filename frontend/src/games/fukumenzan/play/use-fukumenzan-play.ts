@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
+import { useCallback, useMemo, useRef, useState } from "react";
 import type { FukumenzanDifficulty } from "@/games/fukumenzan/difficulty";
 import {
   type FukumenzanOperation,
@@ -18,7 +19,6 @@ import {
   type FukumenzanWorkload,
   measureFukumenzanWorkload,
 } from "@/games/fukumenzan/problem/workload";
-import { selectFukumenzanProblemForDifficulty } from "@/games/fukumenzan/problem-selection";
 import { listFukumenzanLetters } from "@/games/fukumenzan/puzzle/equation";
 import {
   listFukumenzanLeadingZeroLetters,
@@ -48,21 +48,18 @@ import {
 } from "@/games/fukumenzan/session/session";
 import {
   applyPlaySession,
-  completePlayClearAnimation,
   type GamePlay,
   type RestartableGamePlay,
-  startPlaySession,
   type UndoableGamePlay,
-  useSessionElapsedMs,
 } from "@/games/play";
 import { getNextOperationId } from "@/games/play-sound-effects";
-import {
-  restorePlayState,
-  savePlayState,
-} from "@/games/play-state-persistence";
-import { createProblemId, type ProblemId } from "@/games/problem-id";
-import { selectProblemAvoiding } from "@/games/problem-selection";
 import { calculateTimeDeltaMs, type SpeedScoreRule } from "@/games/score";
+import {
+  createReplay,
+  defineGamePlay,
+  restoreGamePlay,
+  useGamePlay,
+} from "@/games/use-game-play";
 
 export type FukumenzanResult = FukumenzanSessionResult & {
   workload: FukumenzanWorkload;
@@ -149,36 +146,31 @@ function withOperation(
     : { ...next, operation: createOperation(next.session.puzzleState) };
 }
 
-function selectProblem(
-  difficulty: FukumenzanDifficulty,
-  avoidedProblemId: ProblemId | undefined,
-): FukumenzanPooledProblem {
-  return selectProblemAvoiding(
-    (seed) => selectFukumenzanProblemForDifficulty(difficulty, seed),
-    avoidedProblemId,
-  ).problem;
-}
+const fukumenzanPlayDefinition = defineGamePlay({
+  gameId: "fukumenzan",
+  createState: createPlayState,
+  codec: fukumenzanPlayStateCodec,
+  createHistoryEntry: (session) => session.puzzleState,
+  replay: createReplay<FukumenzanPlayState>(createFukumenzanSession, {
+    notesMode: false,
+    selection: null,
+  }),
+  getSessionResult: getFukumenzanSessionResult,
+  createResult: (sessionResult, { workload }) =>
+    createFukumenzanResult(sessionResult, workload),
+});
 
 export function useFukumenzanPlay(
   difficulty: FukumenzanDifficulty,
-  initialProblem?: FukumenzanPooledProblem,
-  avoidedProblemId?: ProblemId,
-  playProblemId?: ProblemId,
+  pooledProblem: FukumenzanPooledProblem,
+  problemId: ProblemId,
 ): FukumenzanPlay {
   // 作業の量は、挑戦を始めたときも戻したときも、問題とレベルから数え直す。
-  const [play, setPlay] = useState<FukumenzanPlayState>(() => {
-    const restored = restorePlayState(
-      "fukumenzan",
-      playProblemId,
-      () =>
-        createPlayState(
-          initialProblem ?? selectProblem(difficulty, avoidedProblemId),
-          Date.now(),
-        ),
-      {
-        codec: fukumenzanPlayStateCodec,
-        createHistoryEntry: (session) => session.puzzleState,
-      },
+  const [play, setPlay] = useState(() => {
+    const restored = restoreGamePlay(
+      fukumenzanPlayDefinition,
+      pooledProblem,
+      problemId,
     );
     return {
       ...restored,
@@ -188,18 +180,13 @@ export function useFukumenzanPlay(
       ),
     };
   });
-  useEffect(
-    () =>
-      savePlayState(
-        "fukumenzan",
-        playProblemId,
-        play,
-        fukumenzanPlayStateCodec,
-      ),
-    [playProblemId, play],
-  );
-  const { session, progress, problemIdentity, workload } = play;
-  const elapsedMs = useSessionElapsedMs(session);
+  const gamePlay = useGamePlay(fukumenzanPlayDefinition, {
+    difficulty,
+    problemId,
+    play,
+    setPlay,
+  });
+  const { session } = play;
   const { problem, puzzleState } = session;
 
   const nextOperationId = useRef(getNextOperationId(play.operation));
@@ -280,18 +267,6 @@ export function useFukumenzanPlay(
     });
   }, []);
 
-  const replay = useCallback(() => {
-    const startedAt = Date.now();
-    setPlay((current) => ({
-      ...startPlaySession(
-        current,
-        createFukumenzanSession(current.session.problem, startedAt),
-      ),
-      notesMode: false,
-      selection: null,
-    }));
-  }, []);
-
   const toggleNotesMode = useCallback(() => {
     setPlay((current) => ({ ...current, notesMode: !current.notesMode }));
   }, []);
@@ -300,19 +275,6 @@ export function useFukumenzanPlay(
     setPlay((current) =>
       current.selection === selection ? current : { ...current, selection },
     );
-  }, []);
-
-  const startNewProblem = useCallback(() => {
-    setPlay(
-      createPlayState(
-        selectProblem(difficulty, createProblemId(problemIdentity)),
-        Date.now(),
-      ),
-    );
-  }, [difficulty, problemIdentity]);
-
-  const completeClearAnimation = useCallback(() => {
-    setPlay(completePlayClearAnimation);
   }, []);
 
   const letters = useMemo(() => listFukumenzanLetters(problem), [problem]);
@@ -325,23 +287,8 @@ export function useFukumenzanPlay(
     [problem, puzzleState],
   );
 
-  const result = useMemo(() => {
-    const sessionResult = getFukumenzanSessionResult(session);
-    return sessionResult
-      ? createFukumenzanResult(sessionResult, workload)
-      : null;
-  }, [session, workload]);
-
   return {
-    difficulty,
-    problemIdentity,
-    session,
-    status: session.status,
-    progress,
-    startedAt: session.startedAt,
-    completedAt: session.clearedAt,
-    elapsedMs,
-    result,
+    ...gamePlay,
     problem,
     letters,
     puzzleState,
@@ -360,8 +307,5 @@ export function useFukumenzanPlay(
     setSelection,
     undo,
     restart,
-    replay,
-    startNewProblem,
-    completeClearAnimation,
   };
 }

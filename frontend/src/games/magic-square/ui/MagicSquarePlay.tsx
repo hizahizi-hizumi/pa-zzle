@@ -1,10 +1,8 @@
 import type { CSSProperties } from "react";
-
 import { GamePlayFrame } from "@/components/GamePlayFrame";
 import { PlayToolButton } from "@/components/PlayToolButton";
 import { UndoButton } from "@/components/UndoButton";
 import type { MagicSquareDifficulty } from "@/games/magic-square/difficulty";
-import { MAGIC_SQUARE_DISPLAY_NAME } from "@/games/magic-square/display-name";
 import type {
   MagicSquareOperation,
   MagicSquareResult,
@@ -18,9 +16,8 @@ import type { MagicSquareState } from "@/games/magic-square/puzzle/state";
 import type { MagicSquareInputMode } from "@/games/magic-square/session/session";
 import { getMagicSquareFrameUnits } from "@/games/magic-square/ui/board/board-layout";
 import { MagicSquareBoard } from "@/games/magic-square/ui/board/MagicSquareBoard";
-import { MagicSquareGround } from "@/games/magic-square/ui/MagicSquareGround";
 import { MagicSquareNumberPad } from "@/games/magic-square/ui/MagicSquareNumberPad";
-import { magicSquareGroundDesign } from "@/games/magic-square/ui/magic-square-ground-design";
+import { magicSquareGameIdentity } from "@/games/magic-square/ui/magic-square-game-identity";
 import { findMagicSquareCellRejection } from "@/games/magic-square/ui/magic-square-rejection";
 import { MagicSquareResultScreen } from "@/games/magic-square/ui/result/MagicSquareResultScreen";
 import { useMagicSquareSoundEffects } from "@/games/magic-square/ui/use-magic-square-sound-effects";
@@ -90,9 +87,7 @@ export function MagicSquarePlay({
     <GamePlayFrame
       progress={progress}
       result={result}
-      title={MAGIC_SQUARE_DISPLAY_NAME}
-      background={<MagicSquareGround />}
-      groundDesign={magicSquareGroundDesign}
+      game={magicSquareGameIdentity}
       metrics={[
         { type: "count", label: "置き直し", count: correctionCount },
         { type: "elapsed-time", elapsedMs },

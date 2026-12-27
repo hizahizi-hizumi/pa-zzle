@@ -1,31 +1,17 @@
+import { createProblemId } from "@pa-zzle/shared/problem-id";
 import { createKotobaAteProblemIdentity } from "@/games/kotoba-ate/problem/problem";
-import { listKotobaAtePoolProblemIds } from "@/games/kotoba-ate/problem/problem-pool";
+import {
+  listKotobaAtePoolEntries,
+  toKotobaAtePooledProblem,
+} from "@/games/kotoba-ate/problem/problem-pool";
 import {
   canSelectKotobaAteProblemById,
   restoreKotobaAteProblem,
   selectKotobaAteProblemById,
-  selectKotobaAteProblemForDifficulty,
 } from "@/games/kotoba-ate/problem-selection";
-import { createProblemId } from "@/games/problem-id";
-
-describe("selectKotobaAteProblemForDifficulty", () => {
-  test.each(["1", "5"] as const)(
-    "レベル %s の問題集にある問題を選ぶこと",
-    (difficulty) => {
-      const { identity } = selectKotobaAteProblemForDifficulty(
-        difficulty,
-        "seed",
-      );
-
-      expect(listKotobaAtePoolProblemIds(difficulty)).toContain(
-        createProblemId(identity),
-      );
-    },
-  );
-});
 
 describe("selectKotobaAteProblemById", () => {
-  const selected = selectKotobaAteProblemForDifficulty("2", "seed");
+  const selected = toKotobaAtePooledProblem(listKotobaAtePoolEntries("2")[0]!);
   const problemId = createProblemId(selected.identity);
 
   test("選んだ問題をその問題 ID で引けること", () => {
@@ -45,7 +31,7 @@ describe("selectKotobaAteProblemById", () => {
 });
 
 describe("restoreKotobaAteProblem", () => {
-  const selected = selectKotobaAteProblemForDifficulty("4", "seed");
+  const selected = toKotobaAtePooledProblem(listKotobaAtePoolEntries("4")[0]!);
 
   test("識別情報から問題集の問題を作り直すこと", () => {
     const restored = restoreKotobaAteProblem(selected.identity);

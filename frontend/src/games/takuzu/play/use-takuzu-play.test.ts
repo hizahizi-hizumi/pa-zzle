@@ -1,8 +1,6 @@
+import { createProblemId } from "@pa-zzle/shared/problem-id";
 import { act, cleanup, renderHook } from "@testing-library/react";
-
 import { savePlayState } from "@/games/play-state-persistence";
-import { createProblemId } from "@/games/problem-id";
-import { createProblemSeed } from "@/games/problem-seed";
 import {
   _private,
   type TakuzuOperation,
@@ -17,20 +15,15 @@ import {
   type TakuzuSession,
 } from "@/games/takuzu/session/session";
 
-vi.mock("@/games/problem-seed", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/games/problem-seed")>()),
-  createProblemSeed: vi.fn(),
-}));
-
 type HookResult = { current: ReturnType<typeof useTakuzuPlay> };
 
 const { createPlayState } = _private;
 
 const difficulty = "3";
-const initialSeed = "use-takuzu-play-a";
-const otherSeed = "use-takuzu-play-b";
-const initial = selectTakuzuProblemForDifficulty(difficulty, initialSeed);
-const other = selectTakuzuProblemForDifficulty(difficulty, otherSeed);
+const initial = selectTakuzuProblemForDifficulty(
+  difficulty,
+  "use-takuzu-play-a",
+);
 const firstEmptyCellIndex = initial.problem.givens.cells.indexOf(null);
 const givenCellIndex = initial.problem.givens.cells.findIndex(
   (cell) => cell !== null,
@@ -65,26 +58,24 @@ function renderRestoredPlay(
     session,
     operation,
   } satisfies ReturnType<typeof createPlayState>);
-  return renderHook(() =>
-    useTakuzuPlay(difficulty, pooled, undefined, problemId),
-  ).result;
+  return renderHook(() => useTakuzuPlay(difficulty, pooled, problemId)).result;
 }
 
 afterEach(() => {
   cleanup();
-  vi.mocked(createProblemSeed).mockReset();
 });
 
 describe("useTakuzuPlay", () => {
-  describe("難易度だけを渡した場合", () => {
+  describe("問題を渡した場合", () => {
     let result: HookResult;
 
     beforeEach(() => {
-      vi.mocked(createProblemSeed).mockReturnValueOnce(initialSeed);
-      ({ result } = renderHook(() => useTakuzuPlay(difficulty)));
+      ({ result } = renderHook(() =>
+        useTakuzuPlay(difficulty, initial, createProblemId(initial.identity)),
+      ));
     });
 
-    test("seed で問題集から選んだ問題の 8×8 盤面でプレイを始めること", () => {
+    test("渡した問題の 8×8 盤面でプレイを始めること", () => {
       const {
         difficulty: currentDifficulty,
         size,
@@ -181,59 +172,6 @@ describe("useTakuzuPlay", () => {
 
       expect(operation).toBeNull();
     });
-
-    describe("新しい seed が別の問題を指す場合", () => {
-      beforeEach(() => {
-        vi.mocked(createProblemSeed).mockReturnValueOnce(otherSeed);
-      });
-
-      test("別の問題でその問題をプレイ中から始めること", () => {
-        act(() => result.current.startNewProblem());
-        const {
-          progress: currentProgress,
-          result: playResult,
-          problemIdentity,
-        } = result.current;
-        const cells = listCells(result);
-
-        expect(currentProgress).toBe("playing");
-        expect(playResult).toBeNull();
-        expect(problemIdentity).toEqual(other.identity);
-        expect(cells).toEqual(other.problem.givens.cells);
-      });
-    });
-
-    describe("最初の新しい seed が今と同じ問題を指す場合", () => {
-      beforeEach(() => {
-        vi.mocked(createProblemSeed)
-          .mockReturnValueOnce(initialSeed)
-          .mockReturnValueOnce(otherSeed);
-      });
-
-      test("別の問題で seed を引き直して別の問題を始めること", () => {
-        act(() => result.current.startNewProblem());
-        const { problemIdentity } = result.current;
-
-        expect(problemIdentity).toEqual(other.identity);
-      });
-    });
-  });
-
-  describe("記録から復元した問題を渡した場合", () => {
-    let result: HookResult;
-
-    beforeEach(() => {
-      ({ result } = renderHook(() => useTakuzuPlay(difficulty, other)));
-    });
-
-    test("seed を引かずにその問題でプレイを始めること", () => {
-      const { problemIdentity } = result.current;
-      const cells = listCells(result);
-
-      expect(createProblemSeed).not.toHaveBeenCalled();
-      expect(problemIdentity).toEqual(other.identity);
-      expect(cells).toEqual(other.problem.givens.cells);
-    });
   });
 
   describe("空きマスへ数字を入れた盤面の場合", () => {
@@ -290,7 +228,11 @@ describe("useTakuzuPlay", () => {
 
     beforeEach(() => {
       ({ result } = renderHook(() =>
-        useTakuzuPlay(difficulty, lastCellProblem),
+        useTakuzuPlay(
+          difficulty,
+          lastCellProblem,
+          createProblemId(lastCellProblem.identity),
+        ),
       ));
     });
 

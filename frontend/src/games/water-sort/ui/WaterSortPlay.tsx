@@ -8,7 +8,6 @@ import type {
 } from "@/games/play";
 import { PLAY_OPERATION_LABELS } from "@/games/play-vocabulary";
 import type { WaterSortDifficulty } from "@/games/water-sort/difficulty";
-import { WATER_SORT_DISPLAY_NAME } from "@/games/water-sort/display-name";
 import type {
   WaterSortOperation,
   WaterSortResult,
@@ -19,8 +18,7 @@ import { WaterSortBoard } from "@/games/water-sort/ui/board/WaterSortBoard";
 import { DeadlockNotice } from "@/games/water-sort/ui/DeadlockNotice";
 import { WaterSortResultScreen } from "@/games/water-sort/ui/result/WaterSortResultScreen";
 import { useWaterSortSoundEffects } from "@/games/water-sort/ui/use-water-sort-sound-effects";
-import { WaterSortGround } from "@/games/water-sort/ui/WaterSortGround";
-import { waterSortGroundDesign } from "@/games/water-sort/ui/water-sort-ground-design";
+import { waterSortGameIdentity } from "@/games/water-sort/ui/water-sort-game-identity";
 import { cn } from "@/lib/utils";
 
 type WaterSortPlayProps = GamePlayScreenProps<
@@ -74,9 +72,7 @@ export function WaterSortPlay({
     <GamePlayFrame
       progress={progress}
       result={result}
-      title={WATER_SORT_DISPLAY_NAME}
-      background={<WaterSortGround />}
-      groundDesign={waterSortGroundDesign}
+      game={waterSortGameIdentity}
       metrics={[
         { type: "count", label: "手数", count: moveCount },
         { type: "elapsed-time", elapsedMs },

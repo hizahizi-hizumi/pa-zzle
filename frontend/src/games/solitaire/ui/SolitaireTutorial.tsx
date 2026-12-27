@@ -8,7 +8,6 @@ import {
   type TutorialStageBoardIntro,
 } from "@/components/TutorialOverlay";
 import type { GameProgress } from "@/games/play";
-import { SOLITAIRE_DISPLAY_NAME } from "@/games/solitaire/display-name";
 import {
   createSolitaireOperation,
   type SolitaireOperation,
@@ -38,10 +37,8 @@ import {
 import { getSolitaireCardRadius } from "@/games/solitaire/ui/board/card-layout";
 import { SolitaireBoard } from "@/games/solitaire/ui/board/SolitaireBoard";
 import { SolitaireCardText } from "@/games/solitaire/ui/SolitaireCardText";
-import { SolitaireGround } from "@/games/solitaire/ui/SolitaireGround";
 import { SolitaireHowToPlayDialog } from "@/games/solitaire/ui/SolitaireHowToPlayDialog";
-import { solitaireGroundDesign } from "@/games/solitaire/ui/solitaire-ground-design";
-import { solitairePictogram } from "@/games/solitaire/ui/solitaire-pictogram";
+import { solitaireGameIdentity } from "@/games/solitaire/ui/solitaire-game-identity";
 import { useSolitaireSoundEffects } from "@/games/solitaire/ui/use-solitaire-sound-effects";
 import {
   completeTutorial,
@@ -413,12 +410,8 @@ export function SolitaireTutorial({
 
   return (
     <TutorialOverlay
-      presentation="stage"
       open={open}
-      title={SOLITAIRE_DISPLAY_NAME}
-      pictogram={solitairePictogram}
-      background={<SolitaireGround />}
-      groundDesign={solitaireGroundDesign}
+      game={solitaireGameIdentity}
       intro={solitaireTutorial.intro}
       recap={solitaireTutorial.rules.map((rule) => rule.label)}
       message={getMessage()}

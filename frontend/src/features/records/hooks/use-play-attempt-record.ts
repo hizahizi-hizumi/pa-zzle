@@ -1,20 +1,19 @@
-import { useEffect, useRef } from "react";
-
-import { usePlayPresence } from "@/features/records/hooks/use-play-presence";
 import {
   isSamePlayStart,
   type PlayAttempt,
   type PlayAttemptAbandonment,
   type PlayAttemptProgress,
   type PlayAttemptStart,
-} from "@/features/records/play-attempt";
+} from "@pa-zzle/shared/records/play-attempt";
+import type { PlayContext } from "@pa-zzle/shared/records/play-record";
+import { useEffect, useRef } from "react";
+import { usePlayPresence } from "@/features/records/hooks/use-play-presence";
 import {
   abandonPlayAttempt,
   startPlayAttempt,
 } from "@/features/records/play-attempt-storage";
 import { correctPlayTime } from "@/features/records/play-clock";
 import { capturePlayContext } from "@/features/records/play-context";
-import type { PlayContext } from "@/features/records/play-record";
 
 type PlayAttemptSource = Pick<PlayAttempt, "gameId" | "startedAt"> & {
   start: PlayAttemptStart;

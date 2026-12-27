@@ -1,8 +1,6 @@
+import { createProblemId } from "@pa-zzle/shared/problem-id";
 import { act, cleanup, renderHook } from "@testing-library/react";
-
 import { savePlayState } from "@/games/play-state-persistence";
-import { createProblemId } from "@/games/problem-id";
-import { createProblemSeed } from "@/games/problem-seed";
 import {
   _private,
   type ReflectionOperation,
@@ -22,18 +20,15 @@ import {
   tapReflectionSessionStock,
 } from "@/games/reflection/session/session";
 
-vi.mock("@/games/problem-seed", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/games/problem-seed")>()),
-  createProblemSeed: vi.fn(),
-}));
-
 type HookResult = { current: ReturnType<typeof useReflectionPlay> };
 
 const { createPlayState } = _private;
 
 const difficulty = "3";
-const seed = "use-reflection-play-a";
-const pooled = selectReflectionProblemForDifficulty(difficulty, seed);
+const pooled = selectReflectionProblemForDifficulty(
+  difficulty,
+  "use-reflection-play-a",
+);
 const problemId = createProblemId(pooled.identity);
 const solutionCells = pooled.problem.solution.cells;
 const placedCellIndex = solutionCells.findIndex((cell) => cell !== null);
@@ -75,26 +70,25 @@ function renderRestoredPlay(
     session,
     operation,
   } satisfies ReturnType<typeof createPlayState>);
-  return renderHook(() =>
-    useReflectionPlay(difficulty, pooled, undefined, problemId),
-  ).result;
+  return renderHook(() => useReflectionPlay(difficulty, pooled, problemId))
+    .result;
 }
 
 afterEach(() => {
   cleanup();
-  vi.mocked(createProblemSeed).mockReset();
 });
 
 describe("useReflectionPlay", () => {
-  describe("難易度だけを渡した場合", () => {
+  describe("問題を渡した場合", () => {
     let result: HookResult;
 
     beforeEach(() => {
-      vi.mocked(createProblemSeed).mockReturnValueOnce(seed);
-      ({ result } = renderHook(() => useReflectionPlay(difficulty)));
+      ({ result } = renderHook(() =>
+        useReflectionPlay(difficulty, pooled, problemId),
+      ));
     });
 
-    test("問題集から選んだ問題と問題集の中の位置を返すこと", () => {
+    test("渡した問題と問題集の中の位置を返すこと", () => {
       const {
         problemIdentity,
         poolReference,

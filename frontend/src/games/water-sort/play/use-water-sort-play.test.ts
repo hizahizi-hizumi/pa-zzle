@@ -1,7 +1,6 @@
+import { createProblemId } from "@pa-zzle/shared/problem-id";
 import { act, cleanup, renderHook } from "@testing-library/react";
 import { savePlayState } from "@/games/play-state-persistence";
-import { createProblemId } from "@/games/problem-id";
-import * as problemSeed from "@/games/problem-seed";
 import {
   _private,
   useWaterSortPlay,
@@ -12,24 +11,8 @@ import type { WaterSortMove } from "@/games/water-sort/puzzle/state";
 import {
   applyWaterSortSessionMove,
   createWaterSortSession,
-  undoWaterSortSession,
   type WaterSortSession,
 } from "@/games/water-sort/session/session";
-
-vi.mock("@/games/water-sort/problem-selection", () => ({
-  selectWaterSortProblemForDifficulty: (_difficulty: string, seed: string) => ({
-    problem: {
-      initialState: [[0, 0, 0, 1], [1, 1, 1, 0], [], []],
-    },
-    identity: {
-      generatorVersion: "1",
-      seed,
-      conditions: { colorCount: 2, capacity: 4, emptyBottleCount: 2 },
-      generationAttempt: 1,
-    },
-    optimalMoveCount: 3,
-  }),
-}));
 
 const initialState = [[0, 0, 0, 1], [1, 1, 1, 0], [], []];
 const initialProblem: WaterSortPooledProblem = {
@@ -79,25 +62,25 @@ function renderRestoredPlay(
     sourceBottleIndex,
     operation,
   } satisfies ReturnType<typeof createPlayState>);
-  return renderHook(() =>
-    useWaterSortPlay("1", initialProblem, undefined, problemId),
-  ).result;
+  return renderHook(() => useWaterSortPlay("1", initialProblem, problemId))
+    .result;
 }
 
 afterEach(() => {
   cleanup();
-  vi.restoreAllMocks();
 });
 
 describe("useWaterSortPlay", () => {
-  describe("難易度だけを渡した場合", () => {
+  describe("問題を渡した場合", () => {
     let result: HookResult;
 
     beforeEach(() => {
-      ({ result } = renderHook(() => useWaterSortPlay("1")));
+      ({ result } = renderHook(() =>
+        useWaterSortPlay("1", initialProblem, problemId),
+      ));
     });
 
-    test("選んだ問題の盤面と最短手数でプレイを始めること", () => {
+    test("渡した問題の盤面と最短手数でプレイを始めること", () => {
       const { state, optimalMoveCount, moveCount } = result.current;
 
       expect(state).toEqual(initialState);
@@ -119,25 +102,6 @@ describe("useWaterSortPlay", () => {
 
       expect(undoCount).toBe(0);
       expect(canUndo).toBe(false);
-    });
-  });
-
-  describe("別の問題で最初に引いた seed が今と同じ問題を指す場合", () => {
-    let result: HookResult;
-
-    beforeEach(() => {
-      vi.spyOn(problemSeed, "createProblemSeed")
-        .mockReturnValueOnce("water-sort-current")
-        .mockReturnValueOnce("water-sort-current")
-        .mockReturnValueOnce("water-sort-other");
-      ({ result } = renderHook(() => useWaterSortPlay("1")));
-    });
-
-    test("seed を引き直して今と別の問題を始めること", () => {
-      act(() => result.current.startNewProblem());
-      const { problemIdentity } = result.current;
-
-      expect(problemIdentity.seed).toBe("water-sort-other");
     });
   });
 
@@ -236,29 +200,6 @@ describe("useWaterSortPlay", () => {
       expect(restartCount).toBe(1);
       expect(currentStartedAt).toBe(startedAt);
       expect(canUndo).toBe(false);
-    });
-  });
-
-  describe("待ったと盤面を戻すを数えた盤面の場合", () => {
-    const countedSession = {
-      ...undoWaterSortSession(firstMovedSession),
-      restartCount: 1,
-    };
-    let result: HookResult;
-
-    beforeEach(() => {
-      result = renderRestoredPlay(countedSession);
-    });
-
-    test("新しい問題では別シードへ切り替えてプレイ成績を初期化すること", () => {
-      act(() => result.current.startNewProblem());
-      const { problemIdentity, moveCount, undoCount, restartCount } =
-        result.current;
-
-      expect(problemIdentity.seed).not.toBe(initialProblem.identity.seed);
-      expect(moveCount).toBe(0);
-      expect(undoCount).toBe(0);
-      expect(restartCount).toBe(0);
     });
   });
 

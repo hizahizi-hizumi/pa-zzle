@@ -7,7 +7,6 @@ import {
   useRef,
   useState,
 } from "react";
-
 import { TutorialCrossFadeIntroScene } from "@/components/TutorialCrossFadeIntroScene";
 import { TutorialCue } from "@/components/TutorialCue";
 import {
@@ -16,7 +15,6 @@ import {
   type TutorialPlayStart,
   type TutorialStageBoardIntro,
 } from "@/components/TutorialOverlay";
-import { LOOP_PUZZLE_DISPLAY_NAME } from "@/games/loop-puzzle/display-name";
 import {
   countLoopPuzzleLines,
   type LoopPuzzleEdgeStates,
@@ -45,10 +43,8 @@ import {
 } from "@/games/loop-puzzle/ui/board/board-geometry";
 import { LoopPuzzleBoard } from "@/games/loop-puzzle/ui/board/LoopPuzzleBoard";
 import { STATE_MARK_DELAY_MS } from "@/games/loop-puzzle/ui/board/state-mark-timing";
-import { LoopPuzzleGround } from "@/games/loop-puzzle/ui/LoopPuzzleGround";
 import { LoopPuzzleHowToPlayDialog } from "@/games/loop-puzzle/ui/LoopPuzzleHowToPlayDialog";
-import { loopPuzzleGroundDesign } from "@/games/loop-puzzle/ui/loop-puzzle-ground-design";
-import { loopPuzzlePictogram } from "@/games/loop-puzzle/ui/loop-puzzle-pictogram";
+import { loopPuzzleGameIdentity } from "@/games/loop-puzzle/ui/loop-puzzle-game-identity";
 import { useLoopPuzzleSoundEffects } from "@/games/loop-puzzle/ui/use-loop-puzzle-sound-effects";
 import type { GameProgress } from "@/games/play";
 import {
@@ -406,12 +402,8 @@ export function LoopPuzzleTutorial({
 
   return (
     <TutorialOverlay
-      presentation="stage"
       open={open}
-      title={LOOP_PUZZLE_DISPLAY_NAME}
-      pictogram={loopPuzzlePictogram}
-      background={<LoopPuzzleGround />}
-      groundDesign={loopPuzzleGroundDesign}
+      game={loopPuzzleGameIdentity}
       intro={loopPuzzleTutorial.intro}
       recap={loopPuzzleTutorial.rules.map(({ label }) => label)}
       message={getMessage()}

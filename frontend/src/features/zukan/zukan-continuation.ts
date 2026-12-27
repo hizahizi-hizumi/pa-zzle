@@ -1,8 +1,8 @@
 import {
   getAbandonedPlayAttempts,
   type PlayAttempt,
-} from "@/features/records/play-attempt";
-import type { PlayRecord } from "@/features/records/play-record";
+} from "@pa-zzle/shared/records/play-attempt";
+import type { PlayRecord } from "@pa-zzle/shared/records/play-record";
 import {
   deriveZukanContinuation,
   type ZukanContinuation,

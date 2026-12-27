@@ -1,3 +1,4 @@
+import type { PlayRecord } from "@pa-zzle/shared/records/play-record";
 import {
   cleanup,
   fireEvent,
@@ -5,8 +6,6 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react";
-
-import type { PlayRecord } from "@/features/records/play-record";
 import { serializePlayRecordsForCopy } from "@/features/records/play-record-copy";
 import { CopyPlayRecordsButton } from "@/features/records/ui/PlayRecordsPerformance/CopyPlayRecordsButton";
 

@@ -1,4 +1,7 @@
-import { isPlayRecord, type PlayRecord } from "@/features/records/play-record";
+import {
+  isPlayRecord,
+  type PlayRecord,
+} from "@pa-zzle/shared/records/play-record";
 import { announcePlayRecordSaveFailed } from "@/features/records/play-record-save-failed";
 import { markUnsent } from "@/features/records/sync/unsent-marks";
 import {

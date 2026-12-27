@@ -13,7 +13,6 @@ import { HowToPlayScoreRow } from "@/components/HowToPlayScoreRow";
 import { HowToPlaySection } from "@/components/HowToPlaySection";
 import { playMenuOperationItems } from "@/components/play-menu-operations";
 import { UndoButton } from "@/components/UndoButton";
-import { LINE_CONNECT_DISPLAY_NAME } from "@/games/line-connect/display-name";
 import {
   LINE_CONNECT_REROUTE_PENALTY,
   LINE_CONNECT_SCORE_MAXIMUMS,
@@ -33,8 +32,7 @@ import {
 import { GoalPlayback } from "@/games/line-connect/ui/LineConnectHowToPlayDialog/GoalPlayback";
 import { RerouteExamples } from "@/games/line-connect/ui/LineConnectHowToPlayDialog/RerouteExamples";
 import { TouchableExample } from "@/games/line-connect/ui/LineConnectHowToPlayDialog/TouchableExample";
-import { lineConnectGroundDesign } from "@/games/line-connect/ui/line-connect-ground-design";
-import { lineConnectPictogram } from "@/games/line-connect/ui/line-connect-pictogram";
+import { lineConnectGameIdentity } from "@/games/line-connect/ui/line-connect-game-identity";
 import { LINE_CONNECT_REROUTE_LABEL } from "@/games/line-connect/ui/score-vocabulary";
 import {
   PLAY_OPERATION_LABELS,
@@ -45,11 +43,6 @@ type LineConnectHowToPlayDialogProps = {
   open: boolean;
   onClose: () => void;
   onOpenTutorial?: () => void;
-};
-
-const game = {
-  name: LINE_CONNECT_DISPLAY_NAME,
-  pictogram: lineConnectPictogram,
 };
 
 const { undo, restart } = PLAY_OPERATION_LABELS;
@@ -147,8 +140,7 @@ export function LineConnectHowToPlayDialog({
   return (
     <HowToPlayOverlay
       open={open}
-      game={game}
-      groundDesign={lineConnectGroundDesign}
+      game={lineConnectGameIdentity}
       description="同じ数字の丸どうしを/線でつないで/すべてのマスを/埋める/パズルです。"
       goal={<GoalPlayback />}
       onClose={onClose}

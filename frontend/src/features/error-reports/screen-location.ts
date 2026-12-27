@@ -1,4 +1,4 @@
-import type { ScreenLocation } from "@/features/error-reports/error-report-contract";
+import type { ScreenLocation } from "@pa-zzle/shared/error-reports/error-report-contract";
 import { isRegisteredFeature } from "@/lib/feature-flags";
 
 const gameScreens = {

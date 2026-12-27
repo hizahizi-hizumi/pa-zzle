@@ -1,8 +1,16 @@
 import {
   createPlayRecordId,
   type PlayRecord,
-} from "@/features/records/play-record";
-import type { PlayRecordDefinition } from "@/features/records/play-record-definition";
+} from "@pa-zzle/shared/records/play-record";
+import {
+  isNonNegativeFiniteNumber,
+  isNonNegativeInteger,
+  isRecordObject,
+} from "@pa-zzle/shared/type-guards";
+import {
+  createPlayRecordDefinition,
+  createPlayRecordValueReader,
+} from "@/features/records/play-record-definition";
 import { parseDifficultyLevel } from "@/games/difficulty";
 import type { Make24Difficulty } from "@/games/make-24/difficulty";
 import {
@@ -30,11 +38,6 @@ import {
   calculateMake24TimeDeltaMs,
 } from "@/games/make-24/score";
 import type { Make24SessionResult } from "@/games/make-24/session/session";
-import {
-  isNonNegativeFiniteNumber,
-  isNonNegativeInteger,
-  isRecordObject,
-} from "@/lib/type-guards";
 
 const MAKE_24_GAME_ID = "make-24";
 const MAKE_24_PLAY_RECORD_PAYLOAD_VERSION = 1;
@@ -176,55 +179,27 @@ export function createMake24PlayRecord({
   };
 }
 
-export function getMake24PlayRecordScore(record: PlayRecord): number | null {
-  if (!isMake24PlayRecord(record)) {
-    return null;
-  }
+export const getMake24PlayRecordScore = createPlayRecordValueReader(
+  isMake24PlayRecord,
+  ({ payload: { workload, performance } }) =>
+    calculateMake24PlayScore({
+      elapsedMs: performance.elapsedMs,
+      workload,
+    }).total,
+);
 
-  const { workload, performance } = record.payload;
-  return calculateMake24PlayScore({
-    elapsedMs: performance.elapsedMs,
-    workload,
-  }).total;
-}
+export const getMake24PlayRecordTimeDelta = createPlayRecordValueReader(
+  isMake24PlayRecord,
+  ({ payload: { workload, performance } }) =>
+    calculateMake24TimeDeltaMs({
+      elapsedMs: performance.elapsedMs,
+      workload,
+    }),
+);
 
-export function getMake24PlayRecordTimeDelta(
-  record: PlayRecord,
-): number | null {
-  if (!isMake24PlayRecord(record)) {
-    return null;
-  }
-
-  const { workload, performance } = record.payload;
-  return calculateMake24TimeDeltaMs({
-    elapsedMs: performance.elapsedMs,
-    workload,
-  });
-}
-
-export type Make24PlayRecordMetricId = "play-score" | "time-delta-ms";
-
-export const make24PlayRecordDefinition = {
+export const make24PlayRecordDefinition = createPlayRecordDefinition({
   gameId: MAKE_24_GAME_ID,
   isRecord: isMake24PlayRecord,
-  getComparisonKey(record) {
-    return isMake24PlayRecord(record) ? record.payload.difficulty : null;
-  },
-  getClearPerformance(record) {
-    return isMake24PlayRecord(record)
-      ? { elapsedMs: record.payload.performance.elapsedMs }
-      : null;
-  },
-  personalBestMetrics: [
-    {
-      id: "play-score",
-      direction: "higher",
-      getValue: getMake24PlayRecordScore,
-    },
-    {
-      id: "time-delta-ms",
-      direction: "lower",
-      getValue: getMake24PlayRecordTimeDelta,
-    },
-  ],
-} satisfies PlayRecordDefinition<Make24PlayRecordMetricId>;
+  getScore: getMake24PlayRecordScore,
+  getTimeDelta: getMake24PlayRecordTimeDelta,
+});

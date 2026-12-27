@@ -1,5 +1,5 @@
+import { isRecordObject } from "@pa-zzle/shared/type-guards";
 import type { ZukanProblemStatus } from "@/features/zukan/zukan-collection";
-import { isRecordObject } from "@/lib/type-guards";
 
 export const randomProblemStatuses = [
   "untouched",

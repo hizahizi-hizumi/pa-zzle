@@ -6,7 +6,7 @@ description: >
   PR 番号やほかのブランチを指定してレビューを頼まれたときは使わない。
   指摘を直すまで繰り返すときは `loop-review` を使う。
 argument-hint: "[変更の意図]"
-allowed-tools: Bash(bash .claude/skills/review-changes/scripts/prepare.sh), Bash(git log --format=%B *), Bash(mkdir -p /tmp/review-changes/run-*/playtest), Bash(bun install --cwd frontend), Bash(bun run --cwd frontend dev *), TaskStop
+allowed-tools: Bash(bash .claude/skills/review-changes/scripts/prepare.sh), Bash(git log --format=%B *), Bash(mkdir -p /tmp/review-changes/run-*/playtest), Bash(bun install --frozen-lockfile), Bash(bun run --cwd frontend dev *), TaskStop
 ---
 
 # review-changes
@@ -24,7 +24,7 @@ allowed-tools: Bash(bash .claude/skills/review-changes/scripts/prepare.sh), Bash
      - 画面の見え方・操作・流れが変わらず書けないときは、3 の残りと試遊を飛ばす
    - `frontend/src/pages/` のファイルの置き場所から、変わった所へ行く入口パスを決める
    - `docs/開発/画面レビュー手順.md` の「2. 実ブラウザで描画する」を読み、その「端末」と「動きを減らす設定」に従って、確かめる端末（`iphone-16`・`iphone-6`・`pc`）と、動きを減らす設定で開く項目を決め、`iphone-16` を先頭に通す順に並べる
-   - `frontend/node_modules` が無ければ `bun install --cwd frontend` を実行する
+   - リポジトリの直下に `node_modules` が無ければ `bun install --frozen-lockfile` を実行する
    - 開発サーバーを `bun run --cwd frontend dev -- --port <ポート> --strictPort` で `run_in_background` で起動し、出力に出た URL を控える
      - ポートが使われていて起動に失敗したら、別のポートで起動し直す
    - 出力先 `<work>/playtest/` を作る

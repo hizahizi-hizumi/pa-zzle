@@ -3,6 +3,7 @@ import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import subsetFont from "subset-font";
 import type { Plugin, Rolldown } from "vite";
+import { installedPackageDir } from "./installed-package-dir.ts";
 
 const FONT_WEIGHTS = [400, 500, 600, 700] as const;
 export const UI_FONT_PACKAGE = "@fontsource/m-plus-2";
@@ -42,12 +43,7 @@ export function uiFontSubset({
   outputDir,
   fontFamily,
 }: UiFontSubsetOptions): Plugin {
-  const sourceFontsDir = path.join(
-    root,
-    "node_modules",
-    UI_FONT_PACKAGE,
-    "files",
-  );
+  const fontPackageDir = installedPackageDir(UI_FONT_PACKAGE, root);
   let pending: Promise<void> = Promise.resolve();
   let base = "/";
 
@@ -56,7 +52,7 @@ export function uiFontSubset({
     pending = pending
       .catch(() => undefined)
       .then(() =>
-        generateUiFont({ root, outputDir, fontFamily, sourceFontsDir }),
+        generateUiFont({ root, outputDir, fontFamily, fontPackageDir }),
       );
     return pending;
   }
@@ -154,10 +150,10 @@ async function generateUiFont({
   root,
   outputDir,
   fontFamily,
-  sourceFontsDir,
-}: UiFontSubsetOptions & { sourceFontsDir: string }): Promise<void> {
+  fontPackageDir,
+}: UiFontSubsetOptions & { fontPackageDir: string }): Promise<void> {
   const text = await collectUiText(root);
-  const fontsourceVersion = await readFontsourceVersion(root);
+  const fontsourceVersion = await readFontsourceVersion(fontPackageDir);
   const key = createHash("sha256")
     .update(
       JSON.stringify({ text, fontsourceVersion, fontFamily, FONT_WEIGHTS }),
@@ -176,7 +172,9 @@ async function generateUiFont({
         weight,
       },
       font: await subsetFont(
-        await readFile(path.join(sourceFontsDir, sourceFontFileName(weight))),
+        await readFile(
+          path.join(fontPackageDir, "files", sourceFontFileName(weight)),
+        ),
         text,
         { targetFormat: "woff2" },
       ),
@@ -238,12 +236,9 @@ async function collectUiText(root: string): Promise<string> {
   return [...characters].sort().join("");
 }
 
-async function readFontsourceVersion(root: string): Promise<string> {
+async function readFontsourceVersion(fontPackageDir: string): Promise<string> {
   const packageJson = JSON.parse(
-    await readFile(
-      path.join(root, "node_modules", UI_FONT_PACKAGE, "package.json"),
-      "utf8",
-    ),
+    await readFile(path.join(fontPackageDir, "package.json"), "utf8"),
   ) as { version: string };
   return packageJson.version;
 }

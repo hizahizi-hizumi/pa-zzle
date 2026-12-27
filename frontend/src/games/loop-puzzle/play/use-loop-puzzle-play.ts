@@ -1,11 +1,11 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
+import { useCallback, useMemo, useState } from "react";
 import type { LoopPuzzleDifficulty } from "@/games/loop-puzzle/difficulty";
 import type {
   LoopPuzzleProblemIdentity,
   LoopPuzzleSolveWorkload,
 } from "@/games/loop-puzzle/problem/problem";
 import type { LoopPuzzlePooledProblem } from "@/games/loop-puzzle/problem/problem-pool";
-import { selectLoopPuzzleProblemForDifficulty } from "@/games/loop-puzzle/problem-selection";
 import type { LoopPuzzleBoard } from "@/games/loop-puzzle/puzzle/board";
 import type { LoopPuzzleEdgeStates } from "@/games/loop-puzzle/puzzle/edge-state";
 import {
@@ -38,21 +38,18 @@ import {
 } from "@/games/loop-puzzle/session/session";
 import {
   applyPlaySession,
-  completePlayClearAnimation,
   type GamePlay,
   type GameProgress,
   type RestartableGamePlay,
-  startPlaySession,
   type UndoableGamePlay,
-  useSessionElapsedMs,
 } from "@/games/play";
-import {
-  restorePlayState,
-  savePlayState,
-} from "@/games/play-state-persistence";
-import { createProblemId, type ProblemId } from "@/games/problem-id";
-import { selectProblemAvoiding } from "@/games/problem-selection";
 import { calculateTimeDeltaMs, type SpeedScoreRule } from "@/games/score";
+import {
+  createReplay,
+  defineGamePlay,
+  restoreGamePlay,
+  useGamePlay,
+} from "@/games/use-game-play";
 
 export type LoopPuzzleResult = LoopPuzzleSessionResult & {
   workload: LoopPuzzleSolveWorkload;
@@ -139,16 +136,6 @@ function applyBoardOperation(
   };
 }
 
-function selectProblem(
-  difficulty: LoopPuzzleDifficulty,
-  avoidedProblemId: ProblemId | undefined,
-): LoopPuzzlePooledProblem {
-  return selectProblemAvoiding(
-    (seed) => selectLoopPuzzleProblemForDifficulty(difficulty, seed),
-    avoidedProblemId,
-  ).problem;
-}
-
 function clearOperationsIfChanged(
   current: LoopPuzzlePlayState,
   next: LoopPuzzlePlayState,
@@ -156,33 +143,35 @@ function clearOperationsIfChanged(
   return next === current ? current : { ...next, operations: [] };
 }
 
+const loopPuzzlePlayDefinition = defineGamePlay({
+  gameId: "loop-puzzle",
+  createState: createPlayState,
+  createHistoryEntry: (session) => session.puzzleState,
+  replay: createReplay<LoopPuzzlePlayState>(createLoopPuzzleSession, {
+    operations: [],
+  }),
+  getSessionResult: getLoopPuzzleSessionResult,
+  createResult: (sessionResult, { workload }) =>
+    createLoopPuzzleResult(sessionResult, workload),
+});
+
 export function useLoopPuzzlePlay(
   difficulty: LoopPuzzleDifficulty,
-  // 問題集から引けない記録を遊び直せないものとして呼び出し側で扱えるよう、identity ではなく引いた問題を受け取る。
-  initialProblem?: LoopPuzzlePooledProblem,
-  avoidedProblemId?: ProblemId,
-  playProblemId?: ProblemId,
+  pooledProblem: LoopPuzzlePooledProblem,
+  problemId: ProblemId,
 ): LoopPuzzlePlay {
   const [play, setPlay] = useState(() =>
-    restorePlayState(
-      "loop-puzzle",
-      playProblemId,
-      () =>
-        createPlayState(
-          initialProblem ?? selectProblem(difficulty, avoidedProblemId),
-          Date.now(),
-        ),
-      { createHistoryEntry: (session) => session.puzzleState },
-    ),
+    restoreGamePlay(loopPuzzlePlayDefinition, pooledProblem, problemId),
   );
-  useEffect(
-    () => savePlayState("loop-puzzle", playProblemId, play),
-    [playProblemId, play],
-  );
-  const { session, progress, problemIdentity, workload } = play;
+  const gamePlay = useGamePlay(loopPuzzlePlayDefinition, {
+    difficulty,
+    problemId,
+    play,
+    setPlay,
+  });
+  const { session } = play;
   const { board } = session.problem;
   const edgeStates = session.puzzleState;
-  const elapsedMs = useSessionElapsedMs(session);
 
   const operateBoard = useCallback(
     (
@@ -244,52 +233,13 @@ export function useLoopPuzzlePlay(
     );
   }, []);
 
-  const replay = useCallback(() => {
-    const startedAt = Date.now();
-    setPlay((current) => ({
-      ...startPlaySession(
-        current,
-        createLoopPuzzleSession(current.session.problem, startedAt),
-      ),
-      operations: [],
-    }));
-  }, []);
-
-  const startNewProblem = useCallback(() => {
-    setPlay(
-      createPlayState(
-        selectProblem(difficulty, createProblemId(problemIdentity)),
-        Date.now(),
-      ),
-    );
-  }, [difficulty, problemIdentity]);
-
-  const completeClearAnimation = useCallback(() => {
-    setPlay(completePlayClearAnimation);
-  }, []);
-
   const boardStatus = useMemo(
     () => inspectLoopPuzzleBoard(board, edgeStates),
     [board, edgeStates],
   );
 
-  const result = useMemo(() => {
-    const sessionResult = getLoopPuzzleSessionResult(session);
-    return sessionResult
-      ? createLoopPuzzleResult(sessionResult, workload)
-      : null;
-  }, [session, workload]);
-
   return {
-    difficulty,
-    problemIdentity,
-    session,
-    status: session.status,
-    progress,
-    startedAt: session.startedAt,
-    completedAt: session.clearedAt,
-    elapsedMs,
-    result,
+    ...gamePlay,
     board,
     edgeStates,
     boardStatus,
@@ -302,9 +252,6 @@ export function useLoopPuzzlePlay(
     endStroke,
     undo,
     restart,
-    replay,
-    startNewProblem,
-    completeClearAnimation,
   };
 }
 

@@ -1,14 +1,14 @@
-import { MAKE_24_CARD_COUNT } from "@/games/make-24/puzzle/rules";
-import {
-  isRecordedProblemIdentity,
-  type RecordedProblemIdentity,
-} from "@/games/problem-id";
-import type { ProblemSeed } from "@/games/problem-seed";
 import {
   isNonNegativeFiniteNumber,
   isPositiveInteger,
   isRecordObject,
-} from "@/lib/type-guards";
+} from "@pa-zzle/shared/type-guards";
+import { MAKE_24_CARD_COUNT } from "@/games/make-24/puzzle/rules";
+import type { ProblemSeed } from "@/games/problem-seed";
+import {
+  isRecordedProblemIdentity,
+  type RecordedProblemIdentity,
+} from "@/games/recorded-problem-identity";
 
 /** 作り方はどれでも正解なので、答えは持たず、書いた式の値が24かでクリアを決める。 */
 export type Make24Problem = {

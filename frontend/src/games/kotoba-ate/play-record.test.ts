@@ -1,3 +1,4 @@
+import { createProblemId } from "@pa-zzle/shared/problem-id";
 import { createKotobaAteResult } from "@/games/kotoba-ate/play/use-kotoba-ate-play";
 import {
   createKotobaAtePlayRecord,
@@ -8,7 +9,6 @@ import {
   restoreKotobaAteRecordedResult,
 } from "@/games/kotoba-ate/play-record";
 import { createKotobaAteProblemIdentity } from "@/games/kotoba-ate/problem/problem";
-import { createProblemId } from "@/games/problem-id";
 
 const answer = "か".repeat(4);
 const problemIdentity = createKotobaAteProblemIdentity({

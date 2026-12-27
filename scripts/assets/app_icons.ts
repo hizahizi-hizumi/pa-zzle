@@ -6,14 +6,10 @@
 //
 // playwright（scripts/playwright-load.cjs が探す所にあるもの）が要る。
 import { mkdirSync, readFileSync } from "node:fs";
-import { createRequire } from "node:module";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { withChromiumPage } from "./chromium_page";
 
-const REPOSITORY = path.resolve(
-  path.dirname(fileURLToPath(import.meta.url)),
-  "../..",
-);
+const REPOSITORY = path.resolve(import.meta.dirname, "../..");
 const OUTPUT = path.join(REPOSITORY, "frontend/public/app-icons");
 const MARK = path.join(
   REPOSITORY,
@@ -50,19 +46,12 @@ const html = iconHtml(
   readThemeColor(css, "brand-foreground"),
 );
 
-const { loadPlaywright } = createRequire(import.meta.url)(
-  "../playwright-load.cjs",
-) as { loadPlaywright: () => typeof import("playwright") };
 mkdirSync(OUTPUT, { recursive: true });
-const browser = await loadPlaywright().chromium.launch();
-try {
-  const page = await browser.newPage();
+await withChromiumPage(async (page) => {
   for (const { name, size } of ICONS) {
     await page.setViewportSize({ width: size, height: size });
     await page.setContent(html);
     await page.screenshot({ path: path.join(OUTPUT, `${name}.png`) });
     console.log(`${name}: ${size}x${size}`);
   }
-} finally {
-  await browser.close();
-}
+});

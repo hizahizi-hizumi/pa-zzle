@@ -1,6 +1,15 @@
-import type { PlayRecord } from "@/features/records/play-record";
-import { createPlayRecordId } from "@/features/records/play-record";
-import type { PlayRecordDefinition } from "@/features/records/play-record-definition";
+import type { PlayRecord } from "@pa-zzle/shared/records/play-record";
+import { createPlayRecordId } from "@pa-zzle/shared/records/play-record";
+import {
+  isNonEmptyString,
+  isNonNegativeFiniteNumber,
+  isNonNegativeInteger,
+  isRecordObject,
+} from "@pa-zzle/shared/type-guards";
+import {
+  createPlayRecordDefinition,
+  createPlayRecordValueReader,
+} from "@/features/records/play-record-definition";
 import {
   type LegacyDifficulty,
   parseDifficultyLevel,
@@ -27,12 +36,6 @@ import {
   type ParkingJamSpeedReference,
 } from "@/games/parking-jam/score";
 import type { ParkingJamSessionResult } from "@/games/parking-jam/session/session";
-import {
-  isNonEmptyString,
-  isNonNegativeFiniteNumber,
-  isNonNegativeInteger,
-  isRecordObject,
-} from "@/lib/type-guards";
 
 const PARKING_JAM_PLAY_RECORD_PAYLOAD_VERSION = 4;
 const PARKING_JAM_GAME_ID = "parking-jam";
@@ -260,73 +263,45 @@ function getSpeedReference({
   };
 }
 
-export function getParkingJamPlayRecordScore(
-  record: PlayRecord,
-): number | null {
-  if (!isEvaluableParkingJamPlayRecord(record)) {
-    return null;
-  }
+export const getParkingJamPlayRecordScore = createPlayRecordValueReader(
+  isEvaluableParkingJamPlayRecord,
+  (record) => {
+    const { performance } = record.payload;
+    return calculateParkingJamPlayScore({
+      speedReference: getSpeedReference(record),
+      elapsedMs: performance.elapsedMs,
+      failedMoveCount: performance.failedMoveCount,
+      undoCount: performance.undoCount,
+      restartCount: performance.restartCount,
+    }).total;
+  },
+);
 
-  const { performance } = record.payload;
-  return calculateParkingJamPlayScore({
-    speedReference: getSpeedReference(record),
-    elapsedMs: performance.elapsedMs,
-    failedMoveCount: performance.failedMoveCount,
-    undoCount: performance.undoCount,
-    restartCount: performance.restartCount,
-  }).total;
-}
+export const getParkingJamPlayRecordTimeDelta = createPlayRecordValueReader(
+  isEvaluableParkingJamPlayRecord,
+  (record) =>
+    calculateParkingJamTimeDeltaMs({
+      elapsedMs: record.payload.performance.elapsedMs,
+      speedReference: getSpeedReference(record),
+    }),
+);
 
-export function getParkingJamPlayRecordTimeDelta(
-  record: PlayRecord,
-): number | null {
-  if (!isEvaluableParkingJamPlayRecord(record)) {
-    return null;
-  }
-
-  return calculateParkingJamTimeDeltaMs({
-    elapsedMs: record.payload.performance.elapsedMs,
-    speedReference: getSpeedReference(record),
-  });
-}
-
-export type ParkingJamPlayRecordMetricId =
-  | "play-score"
-  | "time-delta-ms"
-  | "failed-move-count";
-
-export const parkingJamPlayRecordDefinition = {
+export const parkingJamPlayRecordDefinition = createPlayRecordDefinition({
   gameId: PARKING_JAM_GAME_ID,
   isRecord: isParkingJamPlayRecord,
-  getComparisonKey(record) {
-    return isParkingJamPlayRecord(record) ? record.payload.difficulty : null;
-  },
-  getClearPerformance(record) {
-    if (!isParkingJamPlayRecord(record)) {
-      return null;
-    }
-    const { elapsedMs, failedMoveCount } = record.payload.performance;
-    return { elapsedMs, mistakeCount: failedMoveCount };
-  },
-  personalBestMetrics: [
-    {
-      id: "play-score",
-      direction: "higher",
-      getValue: getParkingJamPlayRecordScore,
-    },
-    {
-      id: "time-delta-ms",
-      direction: "lower",
-      getValue: getParkingJamPlayRecordTimeDelta,
-    },
+  getScore: getParkingJamPlayRecordScore,
+  getTimeDelta: getParkingJamPlayRecordTimeDelta,
+  additionalMetrics: [
     {
       id: "failed-move-count",
       direction: "lower",
-      getValue(record) {
-        return isEvaluableParkingJamPlayRecord(record)
-          ? record.payload.performance.failedMoveCount
-          : null;
-      },
+      getValue: createPlayRecordValueReader(
+        isEvaluableParkingJamPlayRecord,
+        ({ payload }) => payload.performance.failedMoveCount,
+      ),
     },
   ],
-} satisfies PlayRecordDefinition<ParkingJamPlayRecordMetricId>;
+  getClearCounts: ({ payload }) => ({
+    mistakeCount: payload.performance.failedMoveCount,
+  }),
+});

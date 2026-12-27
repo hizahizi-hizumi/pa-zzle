@@ -1,20 +1,12 @@
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   applyPlaySession,
-  completePlayClearAnimation,
   type GamePlay,
   type RestartableGamePlay,
-  startPlaySession,
   type UndoableGamePlay,
-  useSessionElapsedMs,
 } from "@/games/play";
 import { getNextOperationId } from "@/games/play-sound-effects";
-import {
-  restorePlayState,
-  savePlayState,
-} from "@/games/play-state-persistence";
-import { createProblemId, type ProblemId } from "@/games/problem-id";
-import { selectProblemAvoiding } from "@/games/problem-selection";
 import { calculateTimeDeltaMs, type SpeedScoreRule } from "@/games/score";
 import type { TsumeShogiDifficulty } from "@/games/tsume-shogi/difficulty";
 import {
@@ -33,7 +25,6 @@ import type {
   TsumeShogiPooledProblem,
   TsumeShogiProblemPoolReference,
 } from "@/games/tsume-shogi/problem/problem-pool";
-import { selectTsumeShogiProblemForDifficulty } from "@/games/tsume-shogi/problem-selection";
 import {
   canTsumeShogiMovePromote,
   listTsumeShogiLegalMoves,
@@ -81,6 +72,12 @@ import {
   tapTsumeShogiSessionSquare,
   undoTsumeShogiSession,
 } from "@/games/tsume-shogi/session/session";
+import {
+  createReplay,
+  defineGamePlay,
+  restoreGamePlay,
+  useGamePlay,
+} from "@/games/use-game-play";
 
 export const TSUME_SHOGI_DEFENDER_REPLY_DELAY_MS = 600;
 
@@ -244,16 +241,6 @@ function applySession(
     : { ...applied, operation };
 }
 
-function selectProblem(
-  difficulty: TsumeShogiDifficulty,
-  avoidedProblemId: ProblemId | undefined,
-): TsumeShogiPooledProblem {
-  return selectProblemAvoiding(
-    (seed) => selectTsumeShogiProblemForDifficulty(difficulty, seed),
-    avoidedProblemId,
-  ).problem;
-}
-
 export function createTsumeShogiResult(
   sessionResult: TsumeShogiSessionResult,
   workload: TsumeShogiSolveWorkload,
@@ -272,36 +259,35 @@ export function createTsumeShogiResult(
   };
 }
 
+const tsumeShogiPlayDefinition = defineGamePlay({
+  gameId: "tsume-shogi",
+  createState: createPlayState,
+  codec: tsumeShogiPlayStateCodec,
+  createHistoryEntry: null,
+  replay: createReplay<TsumeShogiPlayState>(createTsumeShogiSession, {
+    restoredTurn: null,
+    operation: null,
+  }),
+  getSessionResult: getTsumeShogiSessionResult,
+  createResult: (sessionResult, { workload }) =>
+    createTsumeShogiResult(sessionResult, workload),
+});
+
 export function useTsumeShogiPlay(
   difficulty: TsumeShogiDifficulty,
-  initialProblem?: TsumeShogiPooledProblem,
-  avoidedProblemId?: ProblemId,
-  playProblemId?: ProblemId,
+  pooledProblem: TsumeShogiPooledProblem,
+  problemId: ProblemId,
 ): TsumeShogiPlay {
-  const [play, setPlay] = useState<TsumeShogiPlayState>(() =>
-    restorePlayState(
-      "tsume-shogi",
-      playProblemId,
-      () =>
-        createPlayState(
-          initialProblem ?? selectProblem(difficulty, avoidedProblemId),
-          Date.now(),
-        ),
-      { codec: tsumeShogiPlayStateCodec, createHistoryEntry: null },
-    ),
+  const [play, setPlay] = useState(() =>
+    restoreGamePlay(tsumeShogiPlayDefinition, pooledProblem, problemId),
   );
-  useEffect(
-    () =>
-      savePlayState(
-        "tsume-shogi",
-        playProblemId,
-        play,
-        tsumeShogiPlayStateCodec,
-      ),
-    [playProblemId, play],
-  );
-  const { session, progress, problemIdentity, workload } = play;
-  const elapsedMs = useSessionElapsedMs(session);
+  const gamePlay = useGamePlay(tsumeShogiPlayDefinition, {
+    difficulty,
+    problemId,
+    play,
+    setPlay,
+  });
+  const { session, workload } = play;
   const nextOperationId = useRef(getNextOperationId(play.operation));
 
   const updateSession = useCallback(
@@ -387,31 +373,6 @@ export function useTsumeShogiPlay(
     updateSession(restartTsumeShogiSession);
   }, [updateSession]);
 
-  const replay = useCallback(() => {
-    const startedAt = Date.now();
-    setPlay((current) => ({
-      ...startPlaySession(
-        current,
-        createTsumeShogiSession(current.session.problem, startedAt),
-      ),
-      restoredTurn: null,
-      operation: null,
-    }));
-  }, []);
-
-  const completeClearAnimation = useCallback(() => {
-    setPlay(completePlayClearAnimation);
-  }, []);
-
-  const startNewProblem = useCallback(() => {
-    setPlay(
-      createPlayState(
-        selectProblem(difficulty, createProblemId(problemIdentity)),
-        Date.now(),
-      ),
-    );
-  }, [difficulty, problemIdentity]);
-
   const position = session.puzzleState;
   const boardPieces = useMemo(
     () => listTsumeShogiBoardPieces(position),
@@ -434,23 +395,9 @@ export function useTsumeShogiPlay(
       ),
     [lastTurn, positionBeforeLastTurn, session.defenderReplyPending],
   );
-  const result = useMemo(() => {
-    const sessionResult = getTsumeShogiSessionResult(session);
-    return sessionResult
-      ? createTsumeShogiResult(sessionResult, workload)
-      : null;
-  }, [session, workload]);
 
   return {
-    difficulty,
-    problemIdentity,
-    session,
-    status: session.status,
-    progress,
-    startedAt: session.startedAt,
-    completedAt: session.clearedAt,
-    elapsedMs,
-    result,
+    ...gamePlay,
     workload,
     poolReference: play.poolReference,
     plies: session.problem.plies,
@@ -475,9 +422,6 @@ export function useTsumeShogiPlay(
     clearSelection,
     undo,
     restart,
-    replay,
-    completeClearAnimation,
-    startNewProblem,
   };
 }
 

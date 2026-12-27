@@ -1,5 +1,5 @@
+import { createProblemId } from "@pa-zzle/shared/problem-id";
 import { act, cleanup, renderHook } from "@testing-library/react";
-
 import { _private, useMake24Play } from "@/games/make-24/play/use-make-24-play";
 import { createMake24ProblemIdentity } from "@/games/make-24/problem/problem";
 import type { Make24Formula } from "@/games/make-24/puzzle/formula";
@@ -10,7 +10,6 @@ import {
   writeMake24SessionFormula,
 } from "@/games/make-24/session/session";
 import { savePlayState } from "@/games/play-state-persistence";
-import { createProblemId } from "@/games/problem-id";
 
 const { createPlayState } = _private;
 type PlayState = ReturnType<typeof createPlayState>;
@@ -55,8 +54,7 @@ function createWrittenSession(
 type HookResult = { current: ReturnType<typeof useMake24Play> };
 
 function renderPlay(): HookResult {
-  return renderHook(() => useMake24Play("2", pooled, undefined, problemId))
-    .result;
+  return renderHook(() => useMake24Play("2", pooled, problemId)).result;
 }
 
 function renderRestoredPlay(state: Partial<PlayState>): HookResult {

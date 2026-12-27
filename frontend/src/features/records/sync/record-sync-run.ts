@@ -1,4 +1,9 @@
 import {
+  SYNC_BODY_MAX_BYTES,
+  SYNC_ITEMS_MAX,
+  type SyncResponse,
+} from "@pa-zzle/shared/records/sync-contract";
+import {
   announcePlayHistoryImport,
   importPlayHistory,
   publishImportedPlayHistory,
@@ -28,11 +33,6 @@ import {
   settleSendBatch,
   takeSendBatch,
 } from "@/features/records/sync/send-queue";
-import {
-  SYNC_BODY_MAX_BYTES,
-  SYNC_ITEMS_MAX,
-  type SyncResponse,
-} from "@/features/records/sync/sync-contract";
 import type {
   PostSync,
   SyncFailure,

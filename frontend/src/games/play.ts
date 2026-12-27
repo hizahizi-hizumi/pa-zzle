@@ -90,7 +90,6 @@ export type GamePlay<Difficulty, ProblemIdentity, Session, Result> = {
   elapsedMs: number;
   result: Result | null;
   replay: () => void;
-  startNewProblem: () => void;
   completeClearAnimation: () => void;
 };
 

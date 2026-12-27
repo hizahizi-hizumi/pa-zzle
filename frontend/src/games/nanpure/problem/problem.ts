@@ -1,3 +1,4 @@
+import { isNonEmptyString, isRecordObject } from "@pa-zzle/shared/type-guards";
 import {
   type NanpureTechnique,
   nanpureTechniques,
@@ -8,12 +9,11 @@ import {
   type NanpureSolution,
 } from "@/games/nanpure/puzzle/board";
 import { isNanpureSolved } from "@/games/nanpure/puzzle/rules";
+import type { ProblemSeed } from "@/games/problem-seed";
 import {
   isRecordedProblemIdentity,
   type RecordedProblemIdentity,
-} from "@/games/problem-id";
-import type { ProblemSeed } from "@/games/problem-seed";
-import { isNonEmptyString, isRecordObject } from "@/lib/type-guards";
+} from "@/games/recorded-problem-identity";
 
 export type NanpureProblem = {
   clues: NanpureBoard;

@@ -1,4 +1,4 @@
-import { isRecordObject } from "@/lib/type-guards";
+import { isRecordObject } from "@pa-zzle/shared/type-guards";
 
 export const INTERNAL_DIAGNOSTIC_FORMAT_VERSION = 1;
 

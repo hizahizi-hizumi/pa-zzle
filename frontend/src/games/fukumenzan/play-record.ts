@@ -1,8 +1,16 @@
 import {
   createPlayRecordId,
   type PlayRecord,
-} from "@/features/records/play-record";
-import type { PlayRecordDefinition } from "@/features/records/play-record-definition";
+} from "@pa-zzle/shared/records/play-record";
+import {
+  isNonNegativeFiniteNumber,
+  isNonNegativeInteger,
+  isRecordObject,
+} from "@pa-zzle/shared/type-guards";
+import {
+  createPlayRecordDefinition,
+  createPlayRecordValueReader,
+} from "@/features/records/play-record-definition";
 import { parseDifficultyLevel } from "@/games/difficulty";
 import type { FukumenzanDifficulty } from "@/games/fukumenzan/difficulty";
 import {
@@ -27,11 +35,6 @@ import {
   calculateFukumenzanTimeDeltaMs,
 } from "@/games/fukumenzan/score";
 import type { FukumenzanSessionResult } from "@/games/fukumenzan/session/session";
-import {
-  isNonNegativeFiniteNumber,
-  isNonNegativeInteger,
-  isRecordObject,
-} from "@/lib/type-guards";
 
 const FUKUMENZAN_GAME_ID = "fukumenzan";
 const FUKUMENZAN_PLAY_RECORD_PAYLOAD_VERSION = 3;
@@ -287,55 +290,27 @@ export function createFukumenzanPlayRecord({
   };
 }
 
-export function getFukumenzanPlayRecordScore(
-  record: PlayRecord,
-): number | null {
-  if (!isFukumenzanPlayRecord(record)) {
-    return null;
-  }
+export const getFukumenzanPlayRecordScore = createPlayRecordValueReader(
+  isFukumenzanPlayRecord,
+  (record) =>
+    calculateFukumenzanPlayScore({
+      elapsedMs: record.payload.performance.elapsedMs,
+      workload: getRecordedWorkload(record),
+    }).total,
+);
 
-  return calculateFukumenzanPlayScore({
-    elapsedMs: record.payload.performance.elapsedMs,
-    workload: getRecordedWorkload(record),
-  }).total;
-}
+export const getFukumenzanPlayRecordTimeDelta = createPlayRecordValueReader(
+  isFukumenzanPlayRecord,
+  (record) =>
+    calculateFukumenzanTimeDeltaMs({
+      elapsedMs: record.payload.performance.elapsedMs,
+      workload: getRecordedWorkload(record),
+    }),
+);
 
-export function getFukumenzanPlayRecordTimeDelta(
-  record: PlayRecord,
-): number | null {
-  if (!isFukumenzanPlayRecord(record)) {
-    return null;
-  }
-
-  return calculateFukumenzanTimeDeltaMs({
-    elapsedMs: record.payload.performance.elapsedMs,
-    workload: getRecordedWorkload(record),
-  });
-}
-
-export type FukumenzanPlayRecordMetricId = "play-score" | "time-delta-ms";
-
-export const fukumenzanPlayRecordDefinition = {
+export const fukumenzanPlayRecordDefinition = createPlayRecordDefinition({
   gameId: FUKUMENZAN_GAME_ID,
   isRecord: isFukumenzanPlayRecord,
-  getComparisonKey(record) {
-    return isFukumenzanPlayRecord(record) ? record.payload.difficulty : null;
-  },
-  getClearPerformance(record) {
-    return isFukumenzanPlayRecord(record)
-      ? { elapsedMs: record.payload.performance.elapsedMs }
-      : null;
-  },
-  personalBestMetrics: [
-    {
-      id: "play-score",
-      direction: "higher",
-      getValue: getFukumenzanPlayRecordScore,
-    },
-    {
-      id: "time-delta-ms",
-      direction: "lower",
-      getValue: getFukumenzanPlayRecordTimeDelta,
-    },
-  ],
-} satisfies PlayRecordDefinition<FukumenzanPlayRecordMetricId>;
+  getScore: getFukumenzanPlayRecordScore,
+  getTimeDelta: getFukumenzanPlayRecordTimeDelta,
+});

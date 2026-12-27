@@ -11,7 +11,6 @@ import { HowToPlaySection } from "@/components/HowToPlaySection";
 import { playMenuOperationItems } from "@/components/play-menu-operations";
 import { getPlaySceneAttributes } from "@/components/play-scene";
 import { UndoButton } from "@/components/UndoButton";
-import { MAGIC_SQUARE_DISPLAY_NAME } from "@/games/magic-square/display-name";
 import { magicSquareBoardSizes } from "@/games/magic-square/problem/problem";
 import {
   getMagicSquareMagicSum,
@@ -42,8 +41,8 @@ import {
 import { GoalPlayback } from "@/games/magic-square/ui/MagicSquareHowToPlayDialog/GoalPlayback";
 import { OtherBoardSizesTable } from "@/games/magic-square/ui/MagicSquareHowToPlayDialog/OtherBoardSizesTable";
 import { TouchableExample } from "@/games/magic-square/ui/MagicSquareHowToPlayDialog/TouchableExample";
+import { magicSquareGameIdentity } from "@/games/magic-square/ui/magic-square-game-identity";
 import { magicSquareGroundDesign } from "@/games/magic-square/ui/magic-square-ground-design";
-import { magicSquarePictogram } from "@/games/magic-square/ui/magic-square-pictogram";
 import {
   MEMO_INPUT_LABEL,
   PLAY_OPERATION_LABELS,
@@ -54,11 +53,6 @@ type MagicSquareHowToPlayDialogProps = {
   open: boolean;
   onClose: () => void;
   onOpenTutorial?: () => void;
-};
-
-const game = {
-  name: MAGIC_SQUARE_DISPLAY_NAME,
-  pictogram: magicSquarePictogram,
 };
 
 const { undo, restart } = PLAY_OPERATION_LABELS;
@@ -149,8 +143,7 @@ export function MagicSquareHowToPlayDialog({
     <MagicSquareExampleSelectionsContext value={exampleSelections}>
       <HowToPlayOverlay
         open={open}
-        game={game}
-        groundDesign={magicSquareGroundDesign}
+        game={magicSquareGameIdentity}
         description="1・2・3…と続く数を/1回ずつ/マスに/置いて/縦・横・斜めのどの列も/同じ合計に/そろえる/パズルです。"
         goal={<GoalPlayback />}
         onClose={onClose}

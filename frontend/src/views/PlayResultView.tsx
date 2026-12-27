@@ -1,3 +1,4 @@
+import type { PlayRecord } from "@pa-zzle/shared/records/play-record";
 import { useMemo, useState } from "react";
 import { useLocation, useNavigationType } from "react-router";
 import {
@@ -17,7 +18,6 @@ import { openSettingsPanel } from "@/app/navigation/settings-navigation";
 import { ResultEmblemContext } from "@/components/GameResultScreen/result-emblem";
 import { useArrivingPlayRecords } from "@/features/records/hooks/use-arriving-play-records";
 import { useSavePlayRecord } from "@/features/records/hooks/use-save-play-record";
-import type { PlayRecord } from "@/features/records/play-record";
 import { readPlayRecords } from "@/features/records/read-play-history";
 import { ArrivingRecordsNotice } from "@/features/records/ui/ArrivingRecordsNotice";
 import { createResultRecordFeedback } from "@/features/records/ui/result-record-feedback";

@@ -1,10 +1,14 @@
-import type { PlayAttempt } from "@/features/records/play-attempt";
+import type { PlayAttempt } from "@pa-zzle/shared/records/play-attempt";
+import type { PlayRecord } from "@pa-zzle/shared/records/play-record";
+import type {
+  SyncRejection,
+  SyncRequest,
+} from "@pa-zzle/shared/records/sync-contract";
 import {
   importPlayAttempt,
   readPlayAttempts,
   startPlayAttempt,
 } from "@/features/records/play-attempt-storage";
-import type { PlayRecord } from "@/features/records/play-record";
 import {
   appendPlayRecord,
   importPlayRecord,
@@ -26,10 +30,6 @@ import {
   isWaitingForPlayHistory,
   _private as syncStatus,
 } from "@/features/records/sync/record-sync-status";
-import type {
-  SyncRejection,
-  SyncRequest,
-} from "@/features/records/sync/sync-contract";
 import type { SyncReply } from "@/features/records/sync/sync-transport";
 import { listUnsentKeys } from "@/features/records/sync/unsent-marks";
 import type { BrowserStorage } from "@/lib/browser-storage";

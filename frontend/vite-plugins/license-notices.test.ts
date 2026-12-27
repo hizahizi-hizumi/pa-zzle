@@ -10,12 +10,11 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { build, type Plugin } from "vite";
+import { installedPackageDir } from "./installed-package-dir";
 import { licenseNotices } from "./license-notices";
 
 const NOTICES_FILE = "licenses.txt";
-const INSTALLED_PACKAGES_DIR = fileURLToPath(
-  new URL("../node_modules", import.meta.url),
-);
+const PLUGIN_DIR = fileURLToPath(new URL("./", import.meta.url));
 const BUILD_TOOLS_WITH_BUNDLED_RUNTIME = ["rolldown", "vite"];
 
 const SAMPLE_NOTICE = "## sample - 1.0.0 (MIT)\n\nCopyright (c) Sample Authors";
@@ -82,7 +81,7 @@ describe("licenseNotices", () => {
     await mkdir(path.join(root, "node_modules"));
     for (const name of BUILD_TOOLS_WITH_BUNDLED_RUNTIME) {
       await symlink(
-        path.join(INSTALLED_PACKAGES_DIR, name),
+        installedPackageDir(name, PLUGIN_DIR),
         path.join(root, "node_modules", name),
       );
     }

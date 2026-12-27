@@ -13,7 +13,10 @@ from playwright.sync_api import (
     sync_playwright,
 )
 
-DEFAULT_TARGET = "http://127.0.0.1:3000"
+# API は localhost で開いた画面からの送信だけを受け付ける。
+DEFAULT_TARGET = "http://localhost:3000"
+ROUTER_MODULE_PATH = "/src/app/navigation/app-router.ts"
+SCREEN_TRANSITIONS_MODULE_PATH = "/src/app/shell/screen-transitions.ts"
 DEFAULT_VIEWPORT = {"width": 1280, "height": 800}
 HTTP_TIMEOUT_MS = 10_000
 HOP_BY_HOP_HEADERS = {
@@ -27,6 +30,8 @@ HOP_BY_HOP_HEADERS = {
     "transfer-encoding",
     "upgrade",
 }
+# about:blank からの要求には、route.fulfill が許可を付ける。Vite が付けた許可が残ると、付け足されずに断られる。
+CORS_HEADERS = {"access-control-allow-origin"}
 REQUEST_HEADERS_TO_DROP = {
     "accept-encoding",
     "connection",
@@ -142,7 +147,7 @@ class ChatGPTBrowser:
         response_headers = {
             key: value
             for key, value in response.headers.items()
-            if key.lower() not in HOP_BY_HOP_HEADERS
+            if key.lower() not in HOP_BY_HOP_HEADERS | CORS_HEADERS
         }
         return response.status, response_headers, response.body()
 
@@ -166,6 +171,9 @@ class ChatGPTBrowser:
             for key, value in request.headers.items()
             if key.lower() not in REQUEST_HEADERS_TO_DROP
         }
+        # about:blank からの送信の Origin は null になる。画面を開いたホストからの送信として API に届ける。
+        if request.method not in ("GET", "HEAD"):
+            headers["origin"] = self.target
         try:
             status, response_headers, body = self._fetch(
                 path,
@@ -174,37 +182,38 @@ class ChatGPTBrowser:
                 data=request.post_data_buffer,
             )
 
-            if url.path == "/src/frontend.tsx":
-                body = self._patch_app_entry(body)
+            if url.path == ROUTER_MODULE_PATH:
+                body = self._patch_router_module(body)
+            elif url.path == SCREEN_TRANSITIONS_MODULE_PATH:
+                body = self._patch_screen_transitions(body)
             elif url.path.startswith("/node_modules/.vite/deps/chunk-"):
                 body = self._patch_router_base(body)
-
-            if url.path == "/src/frontend.tsx" or url.path.startswith(
-                "/node_modules/.vite/deps/chunk-"
-            ):
-                response_headers = {
-                    key: value
-                    for key, value in response_headers.items()
-                    if key.lower() != "content-length"
-                }
 
             route.fulfill(status=status, headers=response_headers, body=body)
         except PlaywrightError:
             route.abort("failed")
 
-    def _patch_app_entry(self, body: bytes) -> bytes:
+    def _patch_router_module(self, body: bytes) -> bytes:
         text = body.decode()
-        import_statement = "import { createBrowserRouter } from"
-        router_statement = "const router = createBrowserRouter(routes);"
+        import_statement = "import { createBrowserRouter,"
+        router_statement = "router = createBrowserRouter(routes);"
         if import_statement not in text or router_statement not in text:
             raise RuntimeError("App browser router was not found")
-        text = text.replace(import_statement, "import { createMemoryRouter } from", 1)
+        text = text.replace(import_statement, "import { createMemoryRouter,", 1)
         text = text.replace(
             router_statement,
-            'const router = createMemoryRouter(routes, { initialEntries: [window.__PLAYWRIGHT_PATH__ || "/"] });',
+            'router = createMemoryRouter(routes, { initialEntries: [window.__PLAYWRIGHT_PATH__ || "/"] });',
             1,
         )
         return text.encode()
+
+    @staticmethod
+    def _patch_screen_transitions(body: bytes) -> bytes:
+        # about:blank は URL を解決する基準にできないので、Vite の base URL を使う。
+        destination = b"new URL(to, window.location.href)"
+        if destination not in body:
+            raise RuntimeError("Screen transition destination was not found")
+        return body.replace(destination, b"new URL(to, document.baseURI)", 1)
 
     @staticmethod
     def _patch_router_base(body: bytes) -> bytes:

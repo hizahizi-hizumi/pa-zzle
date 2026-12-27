@@ -3,10 +3,10 @@ import type { ReactNode } from "react";
 import { HowToPlayExample } from "@/components/HowToPlayExample";
 import { HowToPlayPressHint } from "@/components/HowToPlayPressHint";
 import { getPlaySceneAttributes } from "@/components/play-scene";
+import type { NumberSnakeExampleDefinition } from "@/games/number-snake/tutorial/figure-boards";
 import { NumberSnakeBoard } from "@/games/number-snake/ui/board/NumberSnakeBoard";
 import type { NumberSnakeExampleHintMark } from "@/games/number-snake/ui/NumberSnakeHowToPlayDialog/example-board";
 import { describeNumberSnakeExample } from "@/games/number-snake/ui/NumberSnakeHowToPlayDialog/example-caption";
-import type { NumberSnakeExampleDefinition } from "@/games/number-snake/ui/NumberSnakeHowToPlayDialog/figure-boards";
 import {
   EXAMPLE_PAD_WIDTH,
   getExampleBoardWidth,

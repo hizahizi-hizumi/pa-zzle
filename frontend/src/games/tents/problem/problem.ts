@@ -1,20 +1,20 @@
+import {
+  isNonEmptyString,
+  isNonNegativeInteger,
+  isRecordObject,
+} from "@pa-zzle/shared/type-guards";
 import { isInNumericRange, type NumericRange } from "@/games/difficulty";
+import type { ProblemSeed } from "@/games/problem-seed";
 import {
   isRecordedProblemIdentity,
   type RecordedProblemIdentity,
-} from "@/games/problem-id";
-import type { ProblemSeed } from "@/games/problem-seed";
+} from "@/games/recorded-problem-identity";
 import {
   assertTentsBoard,
   listTentsAdjacentIndices,
   TENTS_MINIMUM_BOARD_SIZE,
   type TentsBoard,
 } from "@/games/tents/puzzle/board";
-import {
-  isNonEmptyString,
-  isNonNegativeInteger,
-  isRecordObject,
-} from "@/lib/type-guards";
 
 /** どの問題も答えは1つなので、答えは持たず、決まりを全部満たしたかでクリアを決める。 */
 export type TentsProblem = {

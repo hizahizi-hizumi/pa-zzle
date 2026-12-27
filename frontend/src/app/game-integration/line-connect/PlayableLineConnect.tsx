@@ -1,8 +1,10 @@
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
 import { lineConnectCatalogEntry } from "@/app/game-integration/line-connect/line-connect-catalog-entry";
 import {
   type CompletedGamePlay,
   usePlayableGame,
 } from "@/app/game-integration/playable-game";
+import { useRequestedProblem } from "@/app/game-integration/requested-problem";
 import { createLineConnectDiagnosticSnapshot } from "@/games/line-connect/diagnostics";
 import type { LineConnectDifficulty } from "@/games/line-connect/difficulty";
 import {
@@ -18,7 +20,6 @@ import type { LineConnectProblemIdentity } from "@/games/line-connect/problem/pr
 import { selectLineConnectProblemById } from "@/games/line-connect/problem-selection";
 import { LineConnectDiagnostics } from "@/games/line-connect/ui/LineConnectDiagnostics";
 import { LineConnectPlay } from "@/games/line-connect/ui/LineConnectPlay";
-import type { ProblemId } from "@/games/problem-id";
 
 type PlayableLineConnectProps = {
   difficulty: LineConnectDifficulty;
@@ -42,15 +43,12 @@ export function PlayableLineConnect({
   difficulty,
   problemId,
 }: PlayableLineConnectProps) {
-  const requestedProblem = selectLineConnectProblemById(difficulty, problemId);
-  if (requestedProblem === null)
-    throw new Error("指定された問題を復元できません");
-  const play = useLineConnectPlay(
+  const requestedProblem = useRequestedProblem(
+    selectLineConnectProblemById,
     difficulty,
-    requestedProblem,
-    undefined,
     problemId,
   );
+  const play = useLineConnectPlay(difficulty, requestedProblem, problemId);
   const { screenProps, diagnostics } = usePlayableGame({
     game: lineConnectCatalogEntry,
     play,

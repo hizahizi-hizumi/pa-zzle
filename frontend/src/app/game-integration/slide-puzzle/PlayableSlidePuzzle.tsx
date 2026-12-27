@@ -1,7 +1,7 @@
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
 import { usePlayableGame } from "@/app/game-integration/playable-game";
 import { useRequestedProblem } from "@/app/game-integration/requested-problem";
 import { slidePuzzleCatalogEntry } from "@/app/game-integration/slide-puzzle/slide-puzzle-catalog-entry";
-import type { ProblemId } from "@/games/problem-id";
 import { createSlidePuzzleDiagnosticSnapshot } from "@/games/slide-puzzle/diagnostics";
 import type { SlidePuzzleDifficulty } from "@/games/slide-puzzle/difficulty";
 import { useSlidePuzzlePlay } from "@/games/slide-puzzle/play/use-slide-puzzle-play";
@@ -28,12 +28,7 @@ export function PlayableSlidePuzzle({
     difficulty,
     problemId,
   );
-  const play = useSlidePuzzlePlay(
-    difficulty,
-    requestedProblem,
-    undefined,
-    problemId,
-  );
+  const play = useSlidePuzzlePlay(difficulty, requestedProblem, problemId);
   const { screenProps, diagnostics } = usePlayableGame({
     game: slidePuzzleCatalogEntry,
     play,

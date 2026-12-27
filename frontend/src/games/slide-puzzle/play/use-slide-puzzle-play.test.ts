@@ -1,6 +1,6 @@
+import { createProblemId } from "@pa-zzle/shared/problem-id";
 import { act, cleanup, renderHook } from "@testing-library/react";
 import { savePlayState } from "@/games/play-state-persistence";
-import { createProblemId } from "@/games/problem-id";
 import {
   _private,
   type SlidePuzzleOperation,
@@ -12,26 +12,6 @@ import {
   type SlidePuzzleSession,
   slideSlidePuzzleSessionTile,
 } from "@/games/slide-puzzle/session/session";
-
-vi.mock("@/games/slide-puzzle/problem-selection", async (importOriginal) => ({
-  ...(await importOriginal<
-    typeof import("@/games/slide-puzzle/problem-selection")
-  >()),
-  selectSlidePuzzleProblemForDifficulty: (
-    _difficulty: string,
-    seed: string,
-  ) => ({
-    problem: {
-      initialBoard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 0, 13, 14, 15],
-    },
-    identity: {
-      generatorVersion: "1",
-      seed,
-      conditions: { size: 4, scrambleLength: 3 },
-    },
-    optimalMoveCount: 3,
-  }),
-}));
 
 const initialBoard = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 0, 13, 14, 15];
 const solvedBoard = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 0];
@@ -64,9 +44,8 @@ function renderRestoredPlay(
     session,
     operation,
   } satisfies ReturnType<typeof createPlayState>);
-  return renderHook(() =>
-    useSlidePuzzlePlay("1", initialProblem, undefined, problemId),
-  ).result;
+  return renderHook(() => useSlidePuzzlePlay("1", initialProblem, problemId))
+    .result;
 }
 
 afterEach(() => {
@@ -74,13 +53,13 @@ afterEach(() => {
 });
 
 describe("useSlidePuzzlePlay", () => {
-  describe("難易度だけを渡した場合", () => {
+  describe("始めたばかりの盤面の場合", () => {
     let result: HookResult;
-    let initialSeed: string;
 
     beforeEach(() => {
-      ({ result } = renderHook(() => useSlidePuzzlePlay("1")));
-      initialSeed = result.current.problemIdentity.seed;
+      ({ result } = renderHook(() =>
+        useSlidePuzzlePlay("1", initialProblem, problemId),
+      ));
     });
 
     test("空白と同じ行のタイルをタップすると間のタイルごと滑らせること", () => {
@@ -150,21 +129,15 @@ describe("useSlidePuzzlePlay", () => {
         moveDelta: 0,
       });
     });
-
-    test("別の問題では新しい seed の問題を始めること", () => {
-      act(() => result.current.startNewProblem());
-      const { problemIdentity, moveCount } = result.current;
-
-      expect(problemIdentity.seed).not.toBe(initialSeed);
-      expect(moveCount).toBe(0);
-    });
   });
 
   describe("問題を渡した場合", () => {
     let result: HookResult;
 
     beforeEach(() => {
-      ({ result } = renderHook(() => useSlidePuzzlePlay("4", initialProblem)));
+      ({ result } = renderHook(() =>
+        useSlidePuzzlePlay("4", initialProblem, problemId),
+      ));
     });
 
     test("渡した問題の初期盤面と最短手数で始めること", () => {

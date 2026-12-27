@@ -1,11 +1,11 @@
+import type { PlayAttempt } from "@pa-zzle/shared/records/play-attempt";
+import type { PlayRecord } from "@pa-zzle/shared/records/play-record";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import {
   type GameCatalogEntry,
   toZukanGameSource,
 } from "@/app/game-integration/game-catalog-entry";
 import { subscribeZukanPieceFramed } from "@/app/shell/zukan-piece-transit";
-import type { PlayAttempt } from "@/features/records/play-attempt";
-import type { PlayRecord } from "@/features/records/play-record";
 import {
   getZukanSheetPreview,
   type ZukanSheetPreview,

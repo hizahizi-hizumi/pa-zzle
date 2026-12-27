@@ -1,3 +1,4 @@
+import { createProblemId } from "@pa-zzle/shared/problem-id";
 import { difficultyLevels, isInNumericRange } from "@/games/difficulty";
 import {
   assessHitofudePuzzleDifficulty,
@@ -27,7 +28,6 @@ import {
   selectHitofudePuzzleProblemById,
   selectHitofudePuzzleProblemForDifficulty,
 } from "@/games/hitofude-puzzle/problem-selection";
-import { createProblemId } from "@/games/problem-id";
 
 const difficulties = difficultyLevels.map(({ id }) => id);
 

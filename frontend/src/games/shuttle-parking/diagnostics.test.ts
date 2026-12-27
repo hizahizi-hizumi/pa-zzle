@@ -4,17 +4,18 @@ import {
   createShuttleParkingDiagnosticSnapshot,
 } from "@/games/shuttle-parking/diagnostics";
 import { SHUTTLE_PARKING_DIFFICULTY_MODEL_VERSION } from "@/games/shuttle-parking/difficulty";
-import { selectShuttleParkingProblemForDifficulty } from "@/games/shuttle-parking/problem-selection";
+import { listShuttleParkingPoolProblemIds } from "@/games/shuttle-parking/problem/problem-pool";
+import { selectShuttleParkingProblemById } from "@/games/shuttle-parking/problem-selection";
 
 const {
   parseShuttleParkingDiagnosticSnapshot,
   restoreShuttleParkingProblemFromDiagnosticSnapshot,
 } = _private;
 
-const selected = selectShuttleParkingProblemForDifficulty(
+const selected = selectShuttleParkingProblemById(
   "3",
-  "shuttle-parking-diagnostics",
-);
+  listShuttleParkingPoolProblemIds("3")[0]!,
+)!;
 const snapshot = createShuttleParkingDiagnosticSnapshot({
   difficulty: "3",
   problemIdentity: selected.identity,

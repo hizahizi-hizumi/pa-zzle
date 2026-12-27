@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
+import { useCallback, useMemo, useRef, useState } from "react";
 import type { FleetPuzzleDifficulty } from "@/games/fleet-puzzle/difficulty";
 import {
   createFleetPuzzleLineOperation,
@@ -11,7 +12,6 @@ import type {
   FleetPuzzleSolveWorkload,
 } from "@/games/fleet-puzzle/problem/problem";
 import type { FleetPuzzlePooledProblem } from "@/games/fleet-puzzle/problem/problem-pool";
-import { selectFleetPuzzleProblemForDifficulty } from "@/games/fleet-puzzle/problem-selection";
 import {
   type FleetPuzzleBoard,
   type FleetPuzzleLine,
@@ -43,23 +43,20 @@ import {
 } from "@/games/fleet-puzzle/session/session";
 import {
   applyPlaySession,
-  completePlayClearAnimation,
   type GamePlay,
   type GameProgress,
   type RestartableGamePlay,
-  startPlaySession,
   type UndoableGamePlay,
-  useSessionElapsedMs,
 } from "@/games/play";
 import { getNextOperationId } from "@/games/play-sound-effects";
-import {
-  type PlayStateCodec,
-  restorePlayState,
-  savePlayState,
-} from "@/games/play-state-persistence";
-import { createProblemId, type ProblemId } from "@/games/problem-id";
-import { selectProblemAvoiding } from "@/games/problem-selection";
+import type { PlayStateCodec } from "@/games/play-state-persistence";
 import { calculateTimeDeltaMs, type SpeedScoreRule } from "@/games/score";
+import {
+  createReplay,
+  defineGamePlay,
+  restoreGamePlay,
+  useGamePlay,
+} from "@/games/use-game-play";
 
 export type FleetPuzzleResult = FleetPuzzleSessionResult & {
   workload: FleetPuzzleSolveWorkload;
@@ -247,45 +244,36 @@ function replaceSession(
       };
 }
 
-function selectProblem(
-  difficulty: FleetPuzzleDifficulty,
-  avoidedProblemId: ProblemId | undefined,
-): FleetPuzzlePooledProblem {
-  return selectProblemAvoiding(
-    (seed) => selectFleetPuzzleProblemForDifficulty(difficulty, seed),
-    avoidedProblemId,
-  ).problem;
-}
+const fleetPuzzlePlayDefinition = defineGamePlay({
+  gameId: "fleet-puzzle",
+  createState: createPlayState,
+  codec: playStateCodec,
+  createHistoryEntry: (session) => session.puzzleState,
+  replay: createReplay<FleetPuzzlePlayState>(createFleetPuzzleSession, {
+    selectedMark: INITIAL_FLEET_PUZZLE_SELECTED_MARK,
+    stroke: null,
+    operation: null,
+  }),
+  getSessionResult: getFleetPuzzleSessionResult,
+  createResult: (sessionResult, { workload }) =>
+    createFleetPuzzleResult(sessionResult, workload),
+});
 
 export function useFleetPuzzlePlay(
   difficulty: FleetPuzzleDifficulty,
-  // 問題集から引けない記録を遊び直せないものとして呼び出し側で扱えるよう、identity ではなく引いた問題を受け取る。
-  initialProblem?: FleetPuzzlePooledProblem,
-  avoidedProblemId?: ProblemId,
-  playProblemId?: ProblemId,
+  pooledProblem: FleetPuzzlePooledProblem,
+  problemId: ProblemId,
 ): FleetPuzzlePlay {
   const [play, setPlay] = useState(() =>
-    restorePlayState(
-      "fleet-puzzle",
-      playProblemId,
-      () =>
-        createPlayState(
-          initialProblem ?? selectProblem(difficulty, avoidedProblemId),
-          Date.now(),
-        ),
-      {
-        codec: playStateCodec,
-        createHistoryEntry: (session) => session.puzzleState,
-      },
-    ),
+    restoreGamePlay(fleetPuzzlePlayDefinition, pooledProblem, problemId),
   );
-  useEffect(
-    () => savePlayState("fleet-puzzle", playProblemId, play, playStateCodec),
-    [playProblemId, play],
-  );
-  const { session, progress, problemIdentity, workload, stroke, selectedMark } =
-    play;
-  const elapsedMs = useSessionElapsedMs(session);
+  const gamePlay = useGamePlay(fleetPuzzlePlayDefinition, {
+    difficulty,
+    problemId,
+    play,
+    setPlay,
+  });
+  const { session, stroke, selectedMark } = play;
   const nextOperationId = useRef(getNextOperationId(play.operation));
 
   const selectMark = useCallback((mark: FleetPuzzlePlacedMark) => {
@@ -327,54 +315,13 @@ export function useFleetPuzzlePlay(
     }));
   }, []);
 
-  const replay = useCallback(() => {
-    const startedAt = Date.now();
-    setPlay((current) => ({
-      ...startPlaySession(
-        current,
-        createFleetPuzzleSession(current.session.problem, startedAt),
-      ),
-      selectedMark: INITIAL_FLEET_PUZZLE_SELECTED_MARK,
-      stroke: null,
-      operation: null,
-    }));
-  }, []);
-
-  const startNewProblem = useCallback(() => {
-    setPlay(
-      createPlayState(
-        selectProblem(difficulty, createProblemId(problemIdentity)),
-        Date.now(),
-      ),
-    );
-  }, [difficulty, problemIdentity]);
-
-  const completeClearAnimation = useCallback(() => {
-    setPlay(completePlayClearAnimation);
-  }, []);
-
   const marks = useMemo(
     () => getShownMarks({ session, stroke }),
     [session, stroke],
   );
 
-  const result = useMemo(() => {
-    const sessionResult = getFleetPuzzleSessionResult(session);
-    return sessionResult
-      ? createFleetPuzzleResult(sessionResult, workload)
-      : null;
-  }, [session, workload]);
-
   return {
-    difficulty,
-    problemIdentity,
-    session,
-    status: session.status,
-    progress,
-    startedAt: session.startedAt,
-    completedAt: session.clearedAt,
-    elapsedMs,
-    result,
+    ...gamePlay,
     board: session.problem.board,
     marks,
     committedMarks: session.puzzleState,
@@ -391,9 +338,6 @@ export function useFleetPuzzlePlay(
     pressLine: handlePressLine,
     undo,
     restart,
-    replay,
-    startNewProblem,
-    completeClearAnimation,
   };
 }
 

@@ -19,7 +19,6 @@ import {
   PLAY_OPERATION_LABELS,
   SCORE_ITEM_LABELS,
 } from "@/games/play-vocabulary";
-import { TAKUZU_DISPLAY_NAME } from "@/games/takuzu/display-name";
 import { TAKUZU_BOARD_SIZE } from "@/games/takuzu/problem/problem";
 import type { TakuzuCell } from "@/games/takuzu/puzzle/board";
 import {
@@ -53,16 +52,13 @@ import { ReplacementCountExamples } from "@/games/takuzu/ui/TakuzuHowToPlayDialo
 import { TouchableCycleExample } from "@/games/takuzu/ui/TakuzuHowToPlayDialog/TouchableCycleExample";
 import { TouchableGivenTileExample } from "@/games/takuzu/ui/TakuzuHowToPlayDialog/TouchableGivenTileExample";
 import { TouchableRuleExample } from "@/games/takuzu/ui/TakuzuHowToPlayDialog/TouchableRuleExample";
-import { takuzuGroundDesign } from "@/games/takuzu/ui/takuzu-ground-design";
-import { takuzuPictogram } from "@/games/takuzu/ui/takuzu-pictogram";
+import { takuzuGameIdentity } from "@/games/takuzu/ui/takuzu-game-identity";
 
 type TakuzuHowToPlayDialogProps = {
   open: boolean;
   onClose: () => void;
   onOpenTutorial?: () => void;
 };
-
-const game = { name: TAKUZU_DISPLAY_NAME, pictogram: takuzuPictogram };
 
 const { undo, restart } = PLAY_OPERATION_LABELS;
 
@@ -230,8 +226,7 @@ export function TakuzuHowToPlayDialog({
   return (
     <HowToPlayOverlay
       open={open}
-      game={game}
-      groundDesign={takuzuGroundDesign}
+      game={takuzuGameIdentity}
       description="0と1の/数字で/盤面を/埋める/パズルです。"
       goal={<GoalPlayback goal={goalFigure} />}
       onClose={onClose}

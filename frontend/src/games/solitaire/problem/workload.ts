@@ -1,4 +1,7 @@
-import { isNonNegativeInteger, isRecordObject } from "@/lib/type-guards";
+import {
+  isNonNegativeInteger,
+  isRecordObject,
+} from "@pa-zzle/shared/type-guards";
 
 export type SolitaireSolveWorkload = {
   extraMoveCount: number;

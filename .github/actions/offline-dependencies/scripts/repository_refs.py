@@ -3,7 +3,7 @@ from __future__ import annotations
 import subprocess
 from pathlib import Path
 
-from artifact_state import BUN_PACKAGE_PATH, BUN_VERSION_INPUT, INPUT_PATHS, bun_version_bytes, compute_key
+from artifact_state import MissingInputError, compute_dependency_key
 
 
 def git(repo_root: Path, *args: str) -> subprocess.CompletedProcess[bytes]:
@@ -45,14 +45,11 @@ class RepositoryReader:
         )
 
     def dependency_key(self, sha: str) -> str | None:
-        contents: dict[str, bytes] = {}
-        for path in INPUT_PATHS:
-            source = BUN_PACKAGE_PATH if path == BUN_VERSION_INPUT else path
-            result = git(self.repo_root, "show", f"{sha}:{source}")
-            if result.returncode:
-                return None
-            value = bun_version_bytes(result.stdout) if path == BUN_VERSION_INPUT else result.stdout
-            if value is None:
-                return None
-            contents[path] = value
-        return compute_key(contents)
+        def read_file(path: str) -> bytes | None:
+            result = git(self.repo_root, "show", f"{sha}:{path}")
+            return None if result.returncode else result.stdout
+
+        try:
+            return compute_dependency_key(read_file)
+        except MissingInputError:
+            return None

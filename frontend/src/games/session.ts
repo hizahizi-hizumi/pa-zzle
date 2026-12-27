@@ -1,4 +1,4 @@
-import { isNonNegativeFiniteNumber } from "@/lib/type-guards";
+import { isNonNegativeFiniteNumber } from "@pa-zzle/shared/type-guards";
 
 export type GameSessionStatus = "playing" | "cleared";
 

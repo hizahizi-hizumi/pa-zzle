@@ -1,15 +1,15 @@
+import type { PlayRecord } from "@pa-zzle/shared/records/play-record";
+import { isRecordObject } from "@pa-zzle/shared/type-guards";
 import {
   isBetterPersonalBestValue,
   type PersonalBestUpdate,
 } from "@/features/records/personal-best";
 import { removeClearedPlayAttempts } from "@/features/records/play-attempt-storage";
 import { announcePlayEnded } from "@/features/records/play-ended";
-import type { PlayRecord } from "@/features/records/play-record";
 import type { PlayRecordDefinition } from "@/features/records/play-record-definition";
 import { appendPlayRecord, readPlayRecords } from "@/features/records/storage";
 import { isWaitingForPlayHistory } from "@/features/records/sync/record-sync-status";
 import type { BrowserStorage as PlayRecordStorage } from "@/lib/browser-storage";
-import { isRecordObject } from "@/lib/type-guards";
 
 export type PlayRecordSaveOutcome =
   | { status: "first-record" }

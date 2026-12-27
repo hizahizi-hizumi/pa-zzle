@@ -1,3 +1,4 @@
+import { createProblemId } from "@pa-zzle/shared/problem-id";
 import { listLightUpPoolProblemIds } from "@/games/light-up/problem/problem-pool";
 import {
   canSelectLightUpProblemById,
@@ -6,7 +7,6 @@ import {
   selectLightUpProblemForDifficulty,
 } from "@/games/light-up/problem-selection";
 import { isLightUpSolved } from "@/games/light-up/puzzle/rules";
-import { createProblemId } from "@/games/problem-id";
 
 describe("selectLightUpProblemForDifficulty", () => {
   const difficulty = "3";

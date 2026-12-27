@@ -13,7 +13,6 @@ import { HowToPlayScoreRow } from "@/components/HowToPlayScoreRow";
 import { HowToPlaySection } from "@/components/HowToPlaySection";
 import { playMenuOperationItems } from "@/components/play-menu-operations";
 import { UndoButton } from "@/components/UndoButton";
-import { ICE_FLOOR_MAZE_DISPLAY_NAME } from "@/games/ice-floor-maze/display-name";
 import {
   ICE_FLOOR_MAZE_EFFICIENCY_SLACK_MOVES,
   ICE_FLOOR_MAZE_SCORE_MAXIMUMS,
@@ -37,8 +36,7 @@ import { moveCountFlows } from "@/games/ice-floor-maze/ui/IceFloorMazeHowToPlayD
 import { TouchableExample } from "@/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/TouchableExample";
 import { TrappedFigure } from "@/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/TrappedFigure";
 import { TRAPPED_NOTICE_LABEL } from "@/games/ice-floor-maze/ui/IceFloorMazeTrappedNotice";
-import { iceFloorMazeGroundDesign } from "@/games/ice-floor-maze/ui/ice-floor-maze-ground-design";
-import { iceFloorMazePictogram } from "@/games/ice-floor-maze/ui/ice-floor-maze-pictogram";
+import { iceFloorMazeGameIdentity } from "@/games/ice-floor-maze/ui/ice-floor-maze-game-identity";
 import {
   PLAY_OPERATION_LABELS,
   SCORE_ITEM_LABELS,
@@ -49,11 +47,6 @@ type IceFloorMazeHowToPlayDialogProps = {
   onClose: () => void;
 
   onOpenTutorial?: () => void;
-};
-
-const game = {
-  name: ICE_FLOOR_MAZE_DISPLAY_NAME,
-  pictogram: iceFloorMazePictogram,
 };
 
 const { undo, restart } = PLAY_OPERATION_LABELS;
@@ -165,8 +158,7 @@ export function IceFloorMazeHowToPlayDialog({
   return (
     <HowToPlayOverlay
       open={open}
-      game={game}
-      groundDesign={iceFloorMazeGroundDesign}
+      game={iceFloorMazeGameIdentity}
       description="駒を/氷の上で/滑らせて/ゴールで/ぴたりと止める/パズルです。"
       goal={<GoalPlayback />}
       onClose={onClose}

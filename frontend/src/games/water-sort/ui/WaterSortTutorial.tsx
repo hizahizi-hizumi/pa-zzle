@@ -17,7 +17,6 @@ import {
   type TutorialMessage,
   type TutorialProgress,
 } from "@/games/tutorial";
-import { WATER_SORT_DISPLAY_NAME } from "@/games/water-sort/display-name";
 import type { WaterSortOperation } from "@/games/water-sort/play/use-water-sort-play";
 import {
   describeWaterSortTutorialFreePlay,
@@ -38,10 +37,8 @@ import {
   WaterSortBoard,
 } from "@/games/water-sort/ui/board/WaterSortBoard";
 import { useWaterSortSoundEffects } from "@/games/water-sort/ui/use-water-sort-sound-effects";
-import { WaterSortGround } from "@/games/water-sort/ui/WaterSortGround";
 import { WaterSortHowToPlayDialog } from "@/games/water-sort/ui/WaterSortHowToPlayDialog";
-import { waterSortGroundDesign } from "@/games/water-sort/ui/water-sort-ground-design";
-import { waterSortPictogram } from "@/games/water-sort/ui/water-sort-pictogram";
+import { waterSortGameIdentity } from "@/games/water-sort/ui/water-sort-game-identity";
 import { prefersReducedMotion } from "@/lib/motion";
 
 type WaterSortTutorialProgress = TutorialProgress<
@@ -346,12 +343,8 @@ export function WaterSortTutorial({
 
   return (
     <TutorialOverlay
-      presentation="stage"
       open={open}
-      title={WATER_SORT_DISPLAY_NAME}
-      pictogram={waterSortPictogram}
-      background={<WaterSortGround />}
-      groundDesign={waterSortGroundDesign}
+      game={waterSortGameIdentity}
       intro={waterSortTutorial.intro}
       recap={waterSortTutorial.rules.map((rule) => rule.label)}
       message={message}

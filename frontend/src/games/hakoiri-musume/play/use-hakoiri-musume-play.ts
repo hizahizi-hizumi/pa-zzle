@@ -1,12 +1,11 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
+import { useCallback, useRef, useState } from "react";
 import type { HakoiriMusumeDifficulty } from "@/games/hakoiri-musume/difficulty";
 import type { HakoiriMusumeProblemIdentity } from "@/games/hakoiri-musume/problem/problem";
 import type {
   HakoiriMusumePooledProblem,
   HakoiriMusumeWorkload,
 } from "@/games/hakoiri-musume/problem/problem-pool";
-import { selectHakoiriMusumeProblemForDifficulty } from "@/games/hakoiri-musume/problem-selection";
 import type {
   HakoiriMusumeLayout,
   HakoiriMusumePiece,
@@ -31,21 +30,18 @@ import {
 } from "@/games/hakoiri-musume/session/session";
 import {
   applyPlaySession,
-  completePlayClearAnimation,
   type GamePlay,
   type GameProgress,
   type RestartableGamePlay,
-  startPlaySession,
   type UndoableGamePlay,
-  useSessionElapsedMs,
 } from "@/games/play";
-import {
-  restorePlayState,
-  savePlayState,
-} from "@/games/play-state-persistence";
-import { createProblemId, type ProblemId } from "@/games/problem-id";
-import { selectProblemAvoiding } from "@/games/problem-selection";
 import { calculateTimeDeltaMs, type SpeedScoreRule } from "@/games/score";
+import {
+  createReplay,
+  defineGamePlay,
+  restoreGamePlay,
+  useGamePlay,
+} from "@/games/use-game-play";
 
 export type HakoiriMusumeResult = HakoiriMusumeSessionResult &
   HakoiriMusumeWorkload & {
@@ -84,7 +80,7 @@ export function createHakoiriMusumeResult(
  * 駒が新しいマスへ移った知らせ。なぞりの途中でも、駒が移るたびに出す。`id` は移るたびに変わる。`target` は動いた駒の
  * `HakoiriMusumePiece.target`。
  * 1回の入力で続けて移ったときは1つにまとめ、`from` は移る前、`to` は移り終えたマス、`cellCount` は移ったマスの数にする。
- * 動けない向きの入力では変わらず、待った・盤面を戻す・リセット・別の問題で消える。
+ * 動けない向きの入力では変わらず、待った・盤面を戻す・リセットで消える。
  */
 export type HakoiriMusumeStepNotice = {
   id: number;
@@ -137,16 +133,6 @@ function createPlayState(
     progress: "playing",
     stepNotice: null,
   };
-}
-
-function selectProblem(
-  difficulty: HakoiriMusumeDifficulty,
-  avoidedProblemId: ProblemId | undefined,
-): HakoiriMusumePooledProblem {
-  return selectProblemAvoiding(
-    (seed) => selectHakoiriMusumeProblemForDifficulty(difficulty, seed),
-    avoidedProblemId,
-  ).problem;
 }
 
 function moveInPlay(
@@ -202,31 +188,33 @@ function returnInPlay(
   return next === current ? current : { ...next, stepNotice: null };
 }
 
-/** `initialProblem` を渡すと、その問題で始める。渡さなければ `avoidedProblemId` の問題を避けて選ぶ。 */
+const hakoiriMusumePlayDefinition = defineGamePlay({
+  gameId: "hakoiri-musume",
+  createState: createPlayState,
+  createHistoryEntry: (session) => session.puzzleState,
+  replay: createReplay<HakoiriMusumePlayState>(createHakoiriMusumeSession, {
+    stepNotice: null,
+  }),
+  getSessionResult: getHakoiriMusumeSessionResult,
+  createResult: (sessionResult, { workload }) =>
+    createHakoiriMusumeResult(sessionResult, workload),
+});
+
 export function useHakoiriMusumePlay(
   difficulty: HakoiriMusumeDifficulty,
-  initialProblem?: HakoiriMusumePooledProblem,
-  avoidedProblemId?: ProblemId,
-  playProblemId?: ProblemId,
+  pooledProblem: HakoiriMusumePooledProblem,
+  problemId: ProblemId,
 ): HakoiriMusumePlay {
-  const [play, setPlay] = useState<HakoiriMusumePlayState>(() =>
-    restorePlayState(
-      "hakoiri-musume",
-      playProblemId,
-      () =>
-        createPlayState(
-          initialProblem ?? selectProblem(difficulty, avoidedProblemId),
-          Date.now(),
-        ),
-      { createHistoryEntry: (session) => session.puzzleState },
-    ),
+  const [play, setPlay] = useState(() =>
+    restoreGamePlay(hakoiriMusumePlayDefinition, pooledProblem, problemId),
   );
-  useEffect(
-    () => savePlayState("hakoiri-musume", playProblemId, play),
-    [playProblemId, play],
-  );
-  const { session, problemIdentity, workload } = play;
-  const elapsedMs = useSessionElapsedMs(session);
+  const gamePlay = useGamePlay(hakoiriMusumePlayDefinition, {
+    difficulty,
+    problemId,
+    play,
+    setPlay,
+  });
+  const { session, workload } = play;
   const nextNoticeId = useRef(0);
 
   const movePiece = useCallback(
@@ -252,47 +240,8 @@ export function useHakoiriMusumePlay(
     );
   }, []);
 
-  const replay = useCallback(() => {
-    const startedAt = Date.now();
-    setPlay((current) => ({
-      ...startPlaySession(
-        current,
-        createHakoiriMusumeSession(current.session.problem, startedAt),
-      ),
-      stepNotice: null,
-    }));
-  }, []);
-
-  const startNewProblem = useCallback(() => {
-    setPlay(
-      createPlayState(
-        selectProblem(difficulty, createProblemId(problemIdentity)),
-        Date.now(),
-      ),
-    );
-  }, [difficulty, problemIdentity]);
-
-  const completeClearAnimation = useCallback(() => {
-    setPlay(completePlayClearAnimation);
-  }, []);
-
-  const result = useMemo(() => {
-    const sessionResult = getHakoiriMusumeSessionResult(session);
-    return sessionResult
-      ? createHakoiriMusumeResult(sessionResult, workload)
-      : null;
-  }, [workload, session]);
-
   return {
-    difficulty,
-    problemIdentity,
-    session,
-    status: session.status,
-    progress: play.progress,
-    startedAt: session.startedAt,
-    completedAt: session.clearedAt,
-    elapsedMs,
-    result,
+    ...gamePlay,
     layout: session.problem.layout,
     pieces: session.puzzleState.pieces,
     moveCount: session.moveCount,
@@ -305,8 +254,5 @@ export function useHakoiriMusumePlay(
     movePiece,
     undo,
     restart,
-    replay,
-    startNewProblem,
-    completeClearAnimation,
   };
 }

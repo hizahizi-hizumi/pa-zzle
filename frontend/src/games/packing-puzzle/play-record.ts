@@ -1,8 +1,16 @@
 import {
   createPlayRecordId,
   type PlayRecord,
-} from "@/features/records/play-record";
-import type { PlayRecordDefinition } from "@/features/records/play-record-definition";
+} from "@pa-zzle/shared/records/play-record";
+import {
+  isNonNegativeFiniteNumber,
+  isNonNegativeInteger,
+  isRecordObject,
+} from "@pa-zzle/shared/type-guards";
+import {
+  createPlayRecordDefinition,
+  createPlayRecordValueReader,
+} from "@/features/records/play-record-definition";
 import { parseDifficultyLevel } from "@/games/difficulty";
 import type { PackingPuzzleDifficulty } from "@/games/packing-puzzle/difficulty";
 import {
@@ -25,11 +33,6 @@ import {
   calculatePackingPuzzleTimeDeltaMs,
 } from "@/games/packing-puzzle/score";
 import type { PackingPuzzleSessionResult } from "@/games/packing-puzzle/session/session";
-import {
-  isNonNegativeFiniteNumber,
-  isNonNegativeInteger,
-  isRecordObject,
-} from "@/lib/type-guards";
 
 const PACKING_PUZZLE_GAME_ID = "packing-puzzle";
 const PACKING_PUZZLE_PLAY_RECORD_PAYLOAD_VERSION = 1;
@@ -185,53 +188,27 @@ export function createPackingPuzzlePlayRecord({
   };
 }
 
-function getPackingPuzzlePlayRecordScore(record: PlayRecord): number | null {
-  if (!isPackingPuzzlePlayRecord(record)) {
-    return null;
-  }
-  const { workload, performance } = record.payload;
-  return calculatePackingPuzzlePlayScore({
-    elapsedMs: performance.elapsedMs,
-    workload,
-  }).total;
-}
+const getPackingPuzzlePlayRecordScore = createPlayRecordValueReader(
+  isPackingPuzzlePlayRecord,
+  ({ payload: { workload, performance } }) =>
+    calculatePackingPuzzlePlayScore({
+      elapsedMs: performance.elapsedMs,
+      workload,
+    }).total,
+);
 
-function getPackingPuzzlePlayRecordTimeDelta(
-  record: PlayRecord,
-): number | null {
-  if (!isPackingPuzzlePlayRecord(record)) {
-    return null;
-  }
-  const { workload, performance } = record.payload;
-  return calculatePackingPuzzleTimeDeltaMs({
-    elapsedMs: performance.elapsedMs,
-    workload,
-  });
-}
+const getPackingPuzzlePlayRecordTimeDelta = createPlayRecordValueReader(
+  isPackingPuzzlePlayRecord,
+  ({ payload: { workload, performance } }) =>
+    calculatePackingPuzzleTimeDeltaMs({
+      elapsedMs: performance.elapsedMs,
+      workload,
+    }),
+);
 
-export type PackingPuzzlePlayRecordMetricId = "play-score" | "time-delta-ms";
-
-export const packingPuzzlePlayRecordDefinition = {
+export const packingPuzzlePlayRecordDefinition = createPlayRecordDefinition({
   gameId: PACKING_PUZZLE_GAME_ID,
   isRecord: isPackingPuzzlePlayRecord,
-  getComparisonKey(record) {
-    return isPackingPuzzlePlayRecord(record) ? record.payload.difficulty : null;
-  },
-  getClearPerformance(record) {
-    return isPackingPuzzlePlayRecord(record)
-      ? { elapsedMs: record.payload.performance.elapsedMs }
-      : null;
-  },
-  personalBestMetrics: [
-    {
-      id: "play-score",
-      direction: "higher",
-      getValue: getPackingPuzzlePlayRecordScore,
-    },
-    {
-      id: "time-delta-ms",
-      direction: "lower",
-      getValue: getPackingPuzzlePlayRecordTimeDelta,
-    },
-  ],
-} satisfies PlayRecordDefinition<PackingPuzzlePlayRecordMetricId>;
+  getScore: getPackingPuzzlePlayRecordScore,
+  getTimeDelta: getPackingPuzzlePlayRecordTimeDelta,
+});

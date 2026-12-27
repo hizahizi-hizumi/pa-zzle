@@ -1,3 +1,6 @@
+import { createProblemId } from "@pa-zzle/shared/problem-id";
+import type { PlayAttempt } from "@pa-zzle/shared/records/play-attempt";
+import type { PlayRecord } from "@pa-zzle/shared/records/play-record";
 import {
   act,
   cleanup,
@@ -7,14 +10,11 @@ import {
   within,
 } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
-
 import { gameCatalog } from "@/app/game-integration/game-catalog";
-import type { PlayAttempt } from "@/features/records/play-attempt";
 import {
   abandonPlayAttempt,
   startPlayAttempt,
 } from "@/features/records/play-attempt-storage";
-import type { PlayRecord } from "@/features/records/play-record";
 import { appendPlayRecord, importPlayRecord } from "@/features/records/storage";
 import {
   announcePlayHistoryImport,
@@ -26,7 +26,6 @@ import {
 } from "@/features/settings/game-selection-order-setting";
 import { createMinesweeperPlayRecord } from "@/games/minesweeper/play-record";
 import { selectMinesweeperProblemForDifficulty } from "@/games/minesweeper/problem-selection";
-import { createProblemId } from "@/games/problem-id";
 import { PlayRecordsView } from "@/views/PlayRecordsView";
 import {
   createPlayRecordsLocationState,

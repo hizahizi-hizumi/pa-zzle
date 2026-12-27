@@ -1,8 +1,8 @@
+import type { PlayRecord } from "@pa-zzle/shared/records/play-record";
 import {
   getPersonalBests,
   listComparableRecords,
 } from "@/features/records/personal-best";
-import type { PlayRecord } from "@/features/records/play-record";
 import type { PlayRecordDefinition } from "@/features/records/play-record-definition";
 
 function createRecord(id: string, value: number): PlayRecord {

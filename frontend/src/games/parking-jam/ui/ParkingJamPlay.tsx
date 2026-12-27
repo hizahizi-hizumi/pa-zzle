@@ -1,7 +1,6 @@
 import { GamePlayFrame } from "@/components/GamePlayFrame";
 import { UndoButton } from "@/components/UndoButton";
 import type { ParkingJamDifficulty } from "@/games/parking-jam/difficulty";
-import { PARKING_JAM_DISPLAY_NAME } from "@/games/parking-jam/display-name";
 import type {
   ParkingJamOperation,
   ParkingJamResult,
@@ -13,8 +12,7 @@ import type {
   ParkingJamVehicleId,
 } from "@/games/parking-jam/puzzle/board";
 import { ParkingJamBoard } from "@/games/parking-jam/ui/board/ParkingJamBoard";
-import { ParkingJamGround } from "@/games/parking-jam/ui/ParkingJamGround";
-import { parkingJamGroundDesign } from "@/games/parking-jam/ui/parking-jam-ground-design";
+import { parkingJamGameIdentity } from "@/games/parking-jam/ui/parking-jam-game-identity";
 import { ParkingJamResultScreen } from "@/games/parking-jam/ui/result/ParkingJamResultScreen";
 import { useParkingJamSoundEffects } from "@/games/parking-jam/ui/use-parking-jam-sound-effects";
 import type {
@@ -76,9 +74,7 @@ export function ParkingJamPlay({
     <GamePlayFrame
       progress={progress}
       result={result}
-      title={PARKING_JAM_DISPLAY_NAME}
-      background={<ParkingJamGround />}
-      groundDesign={parkingJamGroundDesign}
+      game={parkingJamGameIdentity}
       metrics={[
         { type: "count", label: "ミス", count: failedMoveCount },
         { type: "elapsed-time", elapsedMs },

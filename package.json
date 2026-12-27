@@ -1,0 +1,14 @@
+{
+  "name": "pa-zzle",
+  "private": true,
+  "packageManager": "bun@1.4.4",
+  "workspaces": [
+    "frontend",
+    "backend",
+    "shared",
+    "problem-pools"
+  ],
+  "devDependencies": {
+    "wrangler": "4.176.2"
+  }
+}

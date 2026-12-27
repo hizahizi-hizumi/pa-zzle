@@ -1,10 +1,10 @@
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
 import {
   getZukanProblemStatus,
   type ZukanProblem,
   type ZukanProblemStatus,
 } from "@/features/zukan/zukan-collection";
 import type { ZukanProblemChange } from "@/features/zukan/zukan-last-viewed";
-import type { ProblemId } from "@/games/problem-id";
 import {
   type GameResultLevel,
   gameResultLevelsAscending,
@@ -94,10 +94,6 @@ const REVEAL_SCROLL_MARGIN_PX = 32;
 
 export function getZukanStampSlot(order: number): number {
   return Math.min(order, INDIVIDUAL_STAMP_LIMIT);
-}
-
-export function countZukanStampSlots(changeCount: number): number {
-  return changeCount === 0 ? 0 : getZukanStampSlot(changeCount - 1) + 1;
 }
 
 export function groupZukanStampSlots<Item>(items: readonly Item[]): Item[][] {

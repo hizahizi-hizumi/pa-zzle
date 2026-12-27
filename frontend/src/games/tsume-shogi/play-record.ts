@@ -1,8 +1,17 @@
 import {
   createPlayRecordId,
   type PlayRecord,
-} from "@/features/records/play-record";
-import type { PlayRecordDefinition } from "@/features/records/play-record-definition";
+} from "@pa-zzle/shared/records/play-record";
+import {
+  isNonEmptyString,
+  isNonNegativeFiniteNumber,
+  isNonNegativeInteger,
+  isRecordObject,
+} from "@pa-zzle/shared/type-guards";
+import {
+  createPlayRecordDefinition,
+  createPlayRecordValueReader,
+} from "@/features/records/play-record-definition";
 import { parseDifficultyLevel } from "@/games/difficulty";
 import type { TsumeShogiDifficulty } from "@/games/tsume-shogi/difficulty";
 import {
@@ -25,12 +34,6 @@ import {
   calculateTsumeShogiTimeDeltaMs,
 } from "@/games/tsume-shogi/score";
 import type { TsumeShogiSessionResult } from "@/games/tsume-shogi/session/session";
-import {
-  isNonEmptyString,
-  isNonNegativeFiniteNumber,
-  isNonNegativeInteger,
-  isRecordObject,
-} from "@/lib/type-guards";
 
 const TSUME_SHOGI_GAME_ID = "tsume-shogi";
 const TSUME_SHOGI_PLAY_RECORD_PAYLOAD_VERSION = 1;
@@ -213,76 +216,41 @@ export function createTsumeShogiPlayRecord({
   };
 }
 
-export function getTsumeShogiPlayRecordScore(
-  record: PlayRecord,
-): number | null {
-  if (!isTsumeShogiPlayRecord(record)) {
-    return null;
-  }
+export const getTsumeShogiPlayRecordScore = createPlayRecordValueReader(
+  isTsumeShogiPlayRecord,
+  ({ payload: { workload, performance } }) =>
+    calculateTsumeShogiPlayScore({
+      elapsedMs: performance.elapsedMs,
+      wrongCheckCount: performance.wrongCheckCount,
+      workload,
+    }).total,
+);
 
-  const { workload, performance } = record.payload;
-  return calculateTsumeShogiPlayScore({
-    elapsedMs: performance.elapsedMs,
-    wrongCheckCount: performance.wrongCheckCount,
-    workload,
-  }).total;
-}
+export const getTsumeShogiPlayRecordTimeDelta = createPlayRecordValueReader(
+  isTsumeShogiPlayRecord,
+  ({ payload: { workload, performance } }) =>
+    calculateTsumeShogiTimeDeltaMs({
+      elapsedMs: performance.elapsedMs,
+      workload,
+    }),
+);
 
-export function getTsumeShogiPlayRecordTimeDelta(
-  record: PlayRecord,
-): number | null {
-  if (!isTsumeShogiPlayRecord(record)) {
-    return null;
-  }
-
-  const { workload, performance } = record.payload;
-  return calculateTsumeShogiTimeDeltaMs({
-    elapsedMs: performance.elapsedMs,
-    workload,
-  });
-}
-
-export function getTsumeShogiPlayRecordWrongCheckCount(
-  record: PlayRecord,
-): number | null {
-  return isTsumeShogiPlayRecord(record)
-    ? record.payload.performance.wrongCheckCount
-    : null;
-}
-
-export type TsumeShogiPlayRecordMetricId =
-  | "play-score"
-  | "time-delta-ms"
-  | "wrong-check-count";
-
-export const tsumeShogiPlayRecordDefinition = {
+export const tsumeShogiPlayRecordDefinition = createPlayRecordDefinition({
   gameId: TSUME_SHOGI_GAME_ID,
   isRecord: isTsumeShogiPlayRecord,
-  getComparisonKey(record) {
-    return isTsumeShogiPlayRecord(record) ? record.payload.difficulty : null;
-  },
-  getClearPerformance(record) {
-    if (!isTsumeShogiPlayRecord(record)) {
-      return null;
-    }
-    const { elapsedMs, wrongCheckCount } = record.payload.performance;
-    return { elapsedMs, mistakeCount: wrongCheckCount };
-  },
-  personalBestMetrics: [
-    {
-      id: "play-score",
-      direction: "higher",
-      getValue: getTsumeShogiPlayRecordScore,
-    },
-    {
-      id: "time-delta-ms",
-      direction: "lower",
-      getValue: getTsumeShogiPlayRecordTimeDelta,
-    },
+  getScore: getTsumeShogiPlayRecordScore,
+  getTimeDelta: getTsumeShogiPlayRecordTimeDelta,
+  additionalMetrics: [
     {
       id: "wrong-check-count",
       direction: "lower",
-      getValue: getTsumeShogiPlayRecordWrongCheckCount,
+      getValue: createPlayRecordValueReader(
+        isTsumeShogiPlayRecord,
+        ({ payload }) => payload.performance.wrongCheckCount,
+      ),
     },
   ],
-} satisfies PlayRecordDefinition<TsumeShogiPlayRecordMetricId>;
+  getClearCounts: ({ payload }) => ({
+    mistakeCount: payload.performance.wrongCheckCount,
+  }),
+});

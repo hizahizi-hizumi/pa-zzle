@@ -1,21 +1,13 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
+import { useCallback, useMemo, useRef, useState } from "react";
 import {
   applyPlaySession,
-  completePlayClearAnimation,
   type GamePlay,
   type GameProgress,
   type RestartableGamePlay,
-  startPlaySession,
   type UndoableGamePlay,
-  useSessionElapsedMs,
 } from "@/games/play";
 import { getNextOperationId } from "@/games/play-sound-effects";
-import {
-  restorePlayState,
-  savePlayState,
-} from "@/games/play-state-persistence";
-import { createProblemId, type ProblemId } from "@/games/problem-id";
-import { selectProblemAvoiding } from "@/games/problem-selection";
 import { calculateTimeDeltaMs, type SpeedScoreRule } from "@/games/score";
 import type { TakuzuDifficulty } from "@/games/takuzu/difficulty";
 import type {
@@ -23,7 +15,6 @@ import type {
   TakuzuSolveWorkload,
 } from "@/games/takuzu/problem/problem";
 import type { TakuzuPooledProblem } from "@/games/takuzu/problem/problem-pool";
-import { selectTakuzuProblemForDifficulty } from "@/games/takuzu/problem-selection";
 import type { TakuzuCell, TakuzuTile } from "@/games/takuzu/puzzle/board";
 import {
   isTakuzuGivenCell,
@@ -52,6 +43,12 @@ import {
   takeTakuzuSessionSnapshot,
   undoTakuzuSession,
 } from "@/games/takuzu/session/session";
+import {
+  createReplay,
+  defineGamePlay,
+  restoreGamePlay,
+  useGamePlay,
+} from "@/games/use-game-play";
 
 export type TakuzuOperation =
   | { id: number; type: "placed"; tile: TakuzuTile }
@@ -148,16 +145,6 @@ function applyCellOperation(
   };
 }
 
-function selectProblem(
-  difficulty: TakuzuDifficulty,
-  avoidedProblemId: ProblemId | undefined,
-): TakuzuPooledProblem {
-  return selectProblemAvoiding(
-    (seed) => selectTakuzuProblemForDifficulty(difficulty, seed),
-    avoidedProblemId,
-  ).problem;
-}
-
 function clearOperationIfChanged(
   current: TakuzuPlayState,
   next: TakuzuPlayState,
@@ -165,33 +152,33 @@ function clearOperationIfChanged(
   return next === current ? current : { ...next, operation: null };
 }
 
-/**
- * 問題集から引けない記録を再プレイできないものとして呼び出し側で扱えるよう、identity ではなく引いた問題を受け取る。
- */
+const takuzuPlayDefinition = defineGamePlay({
+  gameId: "takuzu",
+  createState: createPlayState,
+  createHistoryEntry: takeTakuzuSessionSnapshot,
+  replay: createReplay<TakuzuPlayState>(createTakuzuSession, {
+    operation: null,
+  }),
+  getSessionResult: getTakuzuSessionResult,
+  createResult: (sessionResult, { workload }) =>
+    createTakuzuResult(sessionResult, workload),
+});
+
 export function useTakuzuPlay(
   difficulty: TakuzuDifficulty,
-  initialProblem?: TakuzuPooledProblem,
-  avoidedProblemId?: ProblemId,
-  playProblemId?: ProblemId,
+  pooledProblem: TakuzuPooledProblem,
+  problemId: ProblemId,
 ): TakuzuPlay {
   const [play, setPlay] = useState(() =>
-    restorePlayState(
-      "takuzu",
-      playProblemId,
-      () =>
-        createPlayState(
-          initialProblem ?? selectProblem(difficulty, avoidedProblemId),
-          Date.now(),
-        ),
-      { createHistoryEntry: takeTakuzuSessionSnapshot },
-    ),
+    restoreGamePlay(takuzuPlayDefinition, pooledProblem, problemId),
   );
-  useEffect(
-    () => savePlayState("takuzu", playProblemId, play),
-    [playProblemId, play],
-  );
-  const { session, progress, problemIdentity, workload } = play;
-  const elapsedMs = useSessionElapsedMs(session);
+  const gamePlay = useGamePlay(takuzuPlayDefinition, {
+    difficulty,
+    problemId,
+    play,
+    setPlay,
+  });
+  const { session } = play;
   const nextOperationId = useRef(getNextOperationId(play.operation));
 
   const cycleCell = useCallback(
@@ -235,51 +222,14 @@ export function useTakuzuPlay(
     );
   }, []);
 
-  const replay = useCallback(() => {
-    const startedAt = Date.now();
-    setPlay((current) => ({
-      ...startPlaySession(
-        current,
-        createTakuzuSession(current.session.problem, startedAt),
-      ),
-      operation: null,
-    }));
-  }, []);
-
-  const startNewProblem = useCallback(() => {
-    setPlay(
-      createPlayState(
-        selectProblem(difficulty, createProblemId(problemIdentity)),
-        Date.now(),
-      ),
-    );
-  }, [difficulty, problemIdentity]);
-
-  const completeClearAnimation = useCallback(() => {
-    setPlay(completePlayClearAnimation);
-  }, []);
-
   const cells = useMemo(() => getTakuzuSessionCellViews(session), [session]);
   const lineViolations = useMemo(
     () => getTakuzuSessionLineViolations(session),
     [session],
   );
 
-  const result = useMemo(() => {
-    const sessionResult = getTakuzuSessionResult(session);
-    return sessionResult ? createTakuzuResult(sessionResult, workload) : null;
-  }, [session, workload]);
-
   return {
-    difficulty,
-    problemIdentity,
-    session,
-    status: session.status,
-    progress,
-    startedAt: session.startedAt,
-    completedAt: session.clearedAt,
-    elapsedMs,
-    result,
+    ...gamePlay,
     size: session.puzzleState.size,
     cells,
     lineViolations,
@@ -292,9 +242,6 @@ export function useTakuzuPlay(
     placeCell,
     undo,
     restart,
-    replay,
-    startNewProblem,
-    completeClearAnimation,
   };
 }
 

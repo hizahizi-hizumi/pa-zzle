@@ -1,19 +1,19 @@
 import {
-  assertHitofudePuzzleBoard,
-  type HitofudePuzzleBoard,
-} from "@/games/hitofude-puzzle/puzzle/board";
-import { areHitofudePuzzleOpenCellsConnected } from "@/games/hitofude-puzzle/puzzle/rules";
-import {
-  isRecordedProblemIdentity,
-  type RecordedProblemIdentity,
-} from "@/games/problem-id";
-import type { ProblemSeed } from "@/games/problem-seed";
-import {
   isNonEmptyString,
   isNonNegativeInteger,
   isPositiveInteger,
   isRecordObject,
-} from "@/lib/type-guards";
+} from "@pa-zzle/shared/type-guards";
+import {
+  assertHitofudePuzzleBoard,
+  type HitofudePuzzleBoard,
+} from "@/games/hitofude-puzzle/puzzle/board";
+import { areHitofudePuzzleOpenCellsConnected } from "@/games/hitofude-puzzle/puzzle/rules";
+import type { ProblemSeed } from "@/games/problem-seed";
+import {
+  isRecordedProblemIdentity,
+  type RecordedProblemIdentity,
+} from "@/games/recorded-problem-identity";
 
 // 一意解の問題だけを扱うため、クリア判定に解との照合は要らない。
 export type HitofudePuzzleProblem = HitofudePuzzleBoard;

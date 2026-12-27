@@ -1,0 +1,23 @@
+{
+  "name": "@pa-zzle/problem-pools",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "generate": "bun run-tool.ts generate",
+    "analyze": "bun run-tool.ts analyze",
+    "check": "biome check .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@pa-zzle/shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.5.13",
+    "@types/bun": "^1.4.2",
+    "vitest": "^5.0.0"
+  },
+  "peerDependencies": {
+    "typescript": "^7"
+  }
+}

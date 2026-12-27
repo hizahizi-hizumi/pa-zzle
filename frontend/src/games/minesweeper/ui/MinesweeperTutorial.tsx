@@ -5,7 +5,6 @@ import {
   type TutorialPlayStart,
   type TutorialStageBoardIntro,
 } from "@/components/TutorialOverlay";
-import { MINESWEEPER_DISPLAY_NAME } from "@/games/minesweeper/display-name";
 import type { MinesweeperInputMode } from "@/games/minesweeper/input-mode";
 import {
   createMinesweeperFlagOperation,
@@ -35,15 +34,13 @@ import type { MinesweeperCellCue } from "@/games/minesweeper/ui/board/cell-cue";
 import { MinesweeperClearAnimation } from "@/games/minesweeper/ui/board/clear/MinesweeperClearAnimation";
 import { INPUT_MODE_TOGGLE_AREA_HEIGHT } from "@/games/minesweeper/ui/board/input-mode-toggle-area";
 import { MinesweeperBoard } from "@/games/minesweeper/ui/board/MinesweeperBoard";
-import { MinesweeperGround } from "@/games/minesweeper/ui/MinesweeperGround";
 import { MinesweeperHowToPlayDialog } from "@/games/minesweeper/ui/MinesweeperHowToPlayDialog";
 import { MinesweeperTutorialCover } from "@/games/minesweeper/ui/MinesweeperTutorial/MinesweeperTutorialCover";
 import {
   MinesweeperTutorialModeToggle,
   type MinesweeperTutorialToggleCue,
 } from "@/games/minesweeper/ui/MinesweeperTutorial/MinesweeperTutorialModeToggle";
-import { minesweeperGroundDesign } from "@/games/minesweeper/ui/minesweeper-ground-design";
-import { minesweeperPictogram } from "@/games/minesweeper/ui/minesweeper-pictogram";
+import { minesweeperGameIdentity } from "@/games/minesweeper/ui/minesweeper-game-identity";
 import { useMinesweeperSoundEffects } from "@/games/minesweeper/ui/use-minesweeper-sound-effects";
 import type { GameProgress } from "@/games/play";
 import {
@@ -364,12 +361,8 @@ export function MinesweeperTutorial({
 
   return (
     <TutorialOverlay
-      presentation="stage"
       open={open}
-      title={MINESWEEPER_DISPLAY_NAME}
-      pictogram={minesweeperPictogram}
-      background={<MinesweeperGround />}
-      groundDesign={minesweeperGroundDesign}
+      game={minesweeperGameIdentity}
       intro={minesweeperTutorial.intro}
       recap={MINESWEEPER_TUTORIAL_RECAP}
       message={message}

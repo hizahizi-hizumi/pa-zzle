@@ -1,8 +1,16 @@
 import {
   createPlayRecordId,
   type PlayRecord,
-} from "@/features/records/play-record";
-import type { PlayRecordDefinition } from "@/features/records/play-record-definition";
+} from "@pa-zzle/shared/records/play-record";
+import {
+  isNonNegativeFiniteNumber,
+  isNonNegativeInteger,
+  isRecordObject,
+} from "@pa-zzle/shared/type-guards";
+import {
+  createPlayRecordDefinition,
+  createPlayRecordValueReader,
+} from "@/features/records/play-record-definition";
 import { parseDifficultyLevel } from "@/games/difficulty";
 import type { TentsDifficulty } from "@/games/tents/difficulty";
 import {
@@ -22,11 +30,6 @@ import {
   calculateTentsTimeDeltaMs,
 } from "@/games/tents/score";
 import type { TentsSessionResult } from "@/games/tents/session/session";
-import {
-  isNonNegativeFiniteNumber,
-  isNonNegativeInteger,
-  isRecordObject,
-} from "@/lib/type-guards";
 
 const TENTS_GAME_ID = "tents";
 const TENTS_PLAY_RECORD_PAYLOAD_VERSION = 1;
@@ -153,62 +156,34 @@ export function createTentsPlayRecord({
   };
 }
 
-export function getTentsPlayRecordScore(record: PlayRecord): number | null {
-  if (!isTentsPlayRecord(record)) {
-    return null;
-  }
+export const getTentsPlayRecordScore = createPlayRecordValueReader(
+  isTentsPlayRecord,
+  ({ payload: { workload, performance } }) =>
+    calculateTentsPlayScore({ ...performance, workload }).total,
+);
 
-  const { workload, performance } = record.payload;
-  return calculateTentsPlayScore({ ...performance, workload }).total;
-}
+export const getTentsPlayRecordTimeDelta = createPlayRecordValueReader(
+  isTentsPlayRecord,
+  ({ payload: { workload, performance } }) =>
+    calculateTentsTimeDeltaMs({
+      elapsedMs: performance.elapsedMs,
+      workload,
+    }),
+);
 
-export function getTentsPlayRecordTimeDelta(record: PlayRecord): number | null {
-  if (!isTentsPlayRecord(record)) {
-    return null;
-  }
-
-  const { workload, performance } = record.payload;
-  return calculateTentsTimeDeltaMs({
-    elapsedMs: performance.elapsedMs,
-    workload,
-  });
-}
-
-export type TentsPlayRecordMetricId =
-  | "play-score"
-  | "time-delta-ms"
-  | "removed-tent-count";
-
-export const tentsPlayRecordDefinition = {
+export const tentsPlayRecordDefinition = createPlayRecordDefinition({
   gameId: TENTS_GAME_ID,
   isRecord: isTentsPlayRecord,
-  getComparisonKey(record) {
-    return isTentsPlayRecord(record) ? record.payload.difficulty : null;
-  },
-  getClearPerformance(record) {
-    return isTentsPlayRecord(record)
-      ? { elapsedMs: record.payload.performance.elapsedMs }
-      : null;
-  },
-  personalBestMetrics: [
-    {
-      id: "play-score",
-      direction: "higher",
-      getValue: getTentsPlayRecordScore,
-    },
-    {
-      id: "time-delta-ms",
-      direction: "lower",
-      getValue: getTentsPlayRecordTimeDelta,
-    },
+  getScore: getTentsPlayRecordScore,
+  getTimeDelta: getTentsPlayRecordTimeDelta,
+  additionalMetrics: [
     {
       id: "removed-tent-count",
       direction: "lower",
-      getValue(record) {
-        return isTentsPlayRecord(record)
-          ? record.payload.performance.removedTentCount
-          : null;
-      },
+      getValue: createPlayRecordValueReader(
+        isTentsPlayRecord,
+        ({ payload }) => payload.performance.removedTentCount,
+      ),
     },
   ],
-} satisfies PlayRecordDefinition<TentsPlayRecordMetricId>;
+});

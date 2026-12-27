@@ -1,3 +1,4 @@
+import { createProblemId } from "@pa-zzle/shared/problem-id";
 import { listMake24PoolProblemIds } from "@/games/make-24/problem/problem-pool";
 import {
   canSelectMake24ProblemById,
@@ -5,7 +6,6 @@ import {
   selectMake24ProblemById,
   selectMake24ProblemForDifficulty,
 } from "@/games/make-24/problem-selection";
-import { createProblemId } from "@/games/problem-id";
 
 describe("selectMake24ProblemForDifficulty", () => {
   test("その難易度の問題集から問題を引くこと", () => {

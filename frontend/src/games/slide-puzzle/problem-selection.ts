@@ -1,5 +1,3 @@
-import type { ProblemSeed } from "@/games/problem-seed";
-import { selectProblemPoolEntry } from "@/games/problem-selection";
 import type { SlidePuzzleDifficulty } from "@/games/slide-puzzle/difficulty";
 import { restoreSlidePuzzleProblem } from "@/games/slide-puzzle/problem/generator";
 import type { SlidePuzzleProblemIdentity } from "@/games/slide-puzzle/problem/problem";
@@ -7,7 +5,6 @@ import {
   decodeSlidePuzzlePoolEntry,
   findSlidePuzzlePoolEntryByProblemId,
   findSlidePuzzlePooledOptimalMoveCount,
-  listSlidePuzzlePoolEntries,
   type SlidePuzzlePooledProblem,
   type SlidePuzzleProblemPoolEntry,
 } from "@/games/slide-puzzle/problem/problem-pool";
@@ -17,18 +14,6 @@ function restorePoolEntry(
 ): SlidePuzzlePooledProblem {
   const { identity, optimalMoveCount } = decodeSlidePuzzlePoolEntry(entry);
   return { ...restoreSlidePuzzleProblem(identity), optimalMoveCount };
-}
-
-export function selectSlidePuzzleProblemForDifficulty(
-  difficulty: SlidePuzzleDifficulty,
-  seed: ProblemSeed,
-): SlidePuzzlePooledProblem {
-  const entry = selectProblemPoolEntry(
-    listSlidePuzzlePoolEntries(difficulty),
-    seed,
-    `level ${difficulty} slide puzzle`,
-  );
-  return restorePoolEntry(entry);
 }
 
 export function selectSlidePuzzleProblemById(

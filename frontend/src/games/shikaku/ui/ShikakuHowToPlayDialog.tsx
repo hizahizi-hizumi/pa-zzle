@@ -18,7 +18,6 @@ import {
   PLAY_OPERATION_LABELS,
   SCORE_ITEM_LABELS,
 } from "@/games/play-vocabulary";
-import { SHIKAKU_DISPLAY_NAME } from "@/games/shikaku/display-name";
 import {
   calculateShikakuAccuracyScore,
   SHIKAKU_SCORE_MAXIMUMS,
@@ -51,8 +50,8 @@ import { GoalPlayback } from "@/games/shikaku/ui/ShikakuHowToPlayDialog/GoalPlay
 import { MisplacedCountFlows } from "@/games/shikaku/ui/ShikakuHowToPlayDialog/MisplacedCountFlows";
 import { TouchableExample } from "@/games/shikaku/ui/ShikakuHowToPlayDialog/TouchableExample";
 import { SHIKAKU_MISPLACED_RECTANGLE_LABEL } from "@/games/shikaku/ui/score-vocabulary";
+import { shikakuGameIdentity } from "@/games/shikaku/ui/shikaku-game-identity";
 import { shikakuGroundDesign } from "@/games/shikaku/ui/shikaku-ground-design";
-import { shikakuPictogram } from "@/games/shikaku/ui/shikaku-pictogram";
 
 const playScene = getPlaySceneAttributes(shikakuGroundDesign);
 
@@ -61,8 +60,6 @@ type ShikakuHowToPlayDialogProps = {
   onClose: () => void;
   onOpenTutorial?: () => void;
 };
-
-const game = { name: SHIKAKU_DISPLAY_NAME, pictogram: shikakuPictogram };
 
 const { undo, restart } = PLAY_OPERATION_LABELS;
 const misplaced = SHIKAKU_MISPLACED_RECTANGLE_LABEL;
@@ -217,8 +214,7 @@ export function ShikakuHowToPlayDialog({
   return (
     <HowToPlayOverlay
       open={open}
-      game={game}
-      groundDesign={shikakuGroundDesign}
+      game={shikakuGameIdentity}
       description="数字を/手がかりに/盤面を/四角に/切り分ける/パズルです。"
       goal={<GoalPlayback />}
       onClose={onClose}

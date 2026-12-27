@@ -1,3 +1,4 @@
+import { createProblemId } from "@pa-zzle/shared/problem-id";
 import { difficultyLevels } from "@/games/difficulty";
 import { assessHakoiriMusumeDifficulty } from "@/games/hakoiri-musume/difficulty";
 import { analyzeHakoiriMusumeDifficulty } from "@/games/hakoiri-musume/problem/difficulty-analysis";
@@ -16,7 +17,6 @@ import {
   parseHakoiriMusumeClassicBoard,
 } from "@/games/hakoiri-musume/puzzle/classic-board";
 import { parseHakoiriMusumeArrangement } from "@/games/hakoiri-musume/puzzle/notation";
-import { createProblemId } from "@/games/problem-id";
 
 const { measureHakoiriMusumeProblemFeatures } = _private;
 

@@ -1,18 +1,18 @@
-import type { GameProgress } from "@/games/play";
-import { matchesShapeOf } from "@/games/play-state-shape";
 import {
   createProblemId,
   type ProblemId,
   type ProblemIdentity,
-} from "@/games/problem-id";
+} from "@pa-zzle/shared/problem-id";
+import { isFiniteNumber, isRecordObject } from "@pa-zzle/shared/type-guards";
+import type { GameProgress } from "@/games/play";
+import { matchesShapeOf } from "@/games/play-state-shape";
 import { type GameSession, isPausedMs } from "@/games/session";
 import {
   isDocumentVisible,
   subscribeDocumentVisibility,
 } from "@/lib/document-visibility";
-import { isFiniteNumber, isRecordObject } from "@/lib/type-guards";
 
-type PersistablePlayState = {
+export type PersistablePlayState = {
   session: GameSession<unknown, unknown>;
   problemIdentity: ProblemIdentity;
   progress: GameProgress;
@@ -29,7 +29,7 @@ type HistoryEntry<State> = State extends {
   ? Entry
   : never;
 
-type PlayStateReading<State extends PersistablePlayState> = {
+export type PlayStateReading<State extends PersistablePlayState> = {
   codec?: PlayStateCodec<State>;
   /** 始めたばかりのプレイの履歴は空で、1手分の形が分からない。渡されたセッションから1手分を作って見本にする。 */
   createHistoryEntry: [HistoryEntry<State>] extends [never]
@@ -49,12 +49,11 @@ export function replacesUnreadablePlay(session: object): boolean {
 
 export function restorePlayState<State extends PersistablePlayState>(
   gameId: string,
-  problemId: ProblemId | undefined,
+  problemId: ProblemId,
   createInitialState: () => State,
   reading: PlayStateReading<State>,
 ): State {
   const initial = createInitialState();
-  if (problemId === undefined) return initial;
   const saved = findSavedPlay(gameId, problemId);
   if (saved === null) return initial;
 
@@ -161,11 +160,10 @@ function toSavedForm<State>(
 
 export function savePlayState<State extends PersistablePlayState>(
   gameId: string,
-  problemId: ProblemId | undefined,
+  problemId: ProblemId,
   state: State,
   codec?: PlayStateCodec<State>,
 ): void {
-  if (problemId === undefined) return;
   const key = `${storagePrefix}${gameId}`;
   try {
     if (state.progress === "result") {

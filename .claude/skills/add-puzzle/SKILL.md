@@ -147,7 +147,7 @@ Skill は報告を作業ディレクトリの `<Skill 名>-report.md` に書き�
 | worktree | 調査役には作業ブランチの worktree。レビュー役3種・自己点検役・見た目の役には、確かめる版を `git worktree add --detach` で作り、依存を入れたもの。試遊役と見た目の役が開く開発サーバーは、メインがここで起動し、その時点の確かめが終わったら止める | 調査役・レビュー役3種・自己点検役・見た目の役 |
 | 差分と変更ファイル一覧 | 比較基準からの差分と変更ファイル（問題集を除く）。基準は main との分岐点。最終レビューの反映では前回のレビュー版 | コードレビュー役（基準・差分・一覧）・文書レビュー役（一覧） |
 | 画面 | 対象の画面と比較用の既存ゲームの同じ画面（メインが `${CLAUDE_PROJECT_DIR}/.claude/skills/share/playtest-driver.mjs` で撮る）。撮る状態は、ゲームのホームと、`docs/開発/画面レビュー手順.md` の「盤と場面」にあるもの。状態の知らせは、そのパズルにあるもの（違反・不成立・もう進めない、など）をすべて撮り、クリア直前と演出の途中は `wait` で刻む。比較用の既存ゲームは、ゲームのホーム・始め・途中・結果だけを撮る。各画像に、端末と動きを減らす設定で撮ったか・状態と、試遊役の画像を使うならどの試遊のどの段階かを1行ずつ付けた一覧と、browser-errors.log。体験レビュー役には、作り込みから、`/design-game-pictogram` の報告にある一覧の画像も渡す | 体験レビュー役・自己点検役 |
-| 見た目の入力 | アプリの URL、変わったこと（作り込みでは「すべて」、山場2では「プレイ画面。チュートリアルと遊び方はまだ作っていない」、最終レビューの反映では直した所）、`iphone-16`・`iphone-6`・`pc` の driver のポート、出力先（メインが作ってから渡す） | 見た目の役 |
+| 見た目の入力 | アプリの URL、変わったこと（作り込みでは「すべて」、山場2では「プレイ画面。チュートリアルと遊び方は最初の版だけで、まだ作り込んでいない」、最終レビューの反映では直した所）、`iphone-16`・`iphone-6`・`pc` の driver のポート、出力先（メインが作ってから渡す） | 見た目の役 |
 | 文書の場所と使用中の番号 | パズル仕様・導入調査・台帳のパス、origin の全ブランチで使われている PZL・候補 ID の番号（ADR を足したときは ADR の番号も。`scripts/used-ids.sh` の出力） | 文書レビュー役 |
 | 難易度の計測 | 作業ディレクトリの `difficulty-checks.md`、難易度の資料、頼まれた確かめ（難易度の Skill の報告） | 自己点検役 |
 | 試遊の入力 | アプリの URL、入口パス（`references/build-order.md` の「完成時に開ける入口」。プレイ画面のパスにはレベルを添える）、端末プロファイルの一覧（動きを減らす設定で開く項目はそう添える）、遊ぶレベルと問題数、問題ごとの見てほしいこと（山場2。難易度の Skill の報告の「試遊に渡す問題」にある、それぞれ何を見てほしいか）、遊び直す問題（作り込み）、出力先（メインが作ってから渡す）、driver のポート（一覧の項目ごとに重ならないもの）、まだ作っていない画面・機能、比較用の既存ゲーム（作り込み） | 試遊役 |
@@ -166,7 +166,7 @@ Skill は報告を作業ディレクトリの `<Skill 名>-report.md` に書き�
 - 難易度（difficulty・problem-pool の項目と、難易度の範囲の直し）: 原則 5 の写し。
   - 難易度の範囲の直しは、ルール・補助・状態の知らせ・問題・難易度判定に及ぶ直し。
   - 難易度の範囲の直しでは、その直しで難易度の判定（つまみと境目）を変えてよいか（メインが「所見の振り分け」から決める）も載せる。
-- main への追従（作業ブランチを作った後に main で契約が変わり、それに合わせる直し）: 分岐点のコミット、分岐点からの main のマージのうち契約を変えたもの（`.claude/rules/game-structure.md`・`frontend/src/games/` 直下・`frontend/src/app/game-integration/` を変えた PR の番号と、変わった契約の一言）、範囲。
+- main への追従（作業ブランチを作った後に main で契約が変わり、それに合わせる直し）: 分岐点のコミット、分岐点からの main のマージのうち契約を変えたもの（`.claude/rules/game-structure.md`・`frontend/src/games/` 直下・`frontend/src/app/game-integration/`・`shared/` を変えた PR の番号と、変わった契約の一言）、範囲。
   - 範囲は、今の main の契約に合わせ、`references/build-order.md` の各項目の完成条件を満たし直すこと（「一時的に置くもの」の列は当てない）。
 - spec: 仕様に移す決まりとその意図（仮決定一覧と確かめの記録の「AI が決めたこと」から）、難易度の資料にある「パズル仕様の難易度の節の案」、`/design-puzzle-tutorial` の報告の「決めたこと」（チュートリアルの節に移す）、`docs/adr/README.md` の作成基準を満たす判断があればそれ。
 - プレイ記録の再校正（difficulty の直し）: 最終レビューで届いたプレイ記録 JSON を置いたディレクトリのパス（`references/final-review.md` の「資料」の 7）。
@@ -203,7 +203,7 @@ Skill は報告を作業ディレクトリの `<Skill 名>-report.md` に書き�
 - スクリプトは次だけ。
   - `${CLAUDE_PROJECT_DIR}/.claude/skills/share/playtest-driver.mjs`: 試遊と撮影のための常駐ブラウザ（使い方は冒頭）。
   - `${CLAUDE_PROJECT_DIR}/.claude/skills/share/play-screens-sheet.mjs`: 全ゲームの同じ画面を1枚に並べる（使い方は冒頭）。実装役が play-ui で、見た目の役が確かめで使う。
-  - `${CLAUDE_PROJECT_DIR}/scripts/playwright-load.cjs`: 実装役が `references/build-order.md` の sound で使う。
+  - `${CLAUDE_PROJECT_DIR}/scripts/assets/chromium_page.ts`・`${CLAUDE_PROJECT_DIR}/scripts/assets/sound_synthesis/`: 実装役が `references/build-order.md` の sound で使う。
   - `sh ${CLAUDE_SKILL_DIR}/scripts/used-ids.sh <リポジトリ>`: origin の全ブランチの `docs/` で使われている PZL・候補 ID・ADR の番号と、使っているブランチを出す（番号の予約と文書レビュー役の入力に使う）。
 
 ## 人間への知らせ方

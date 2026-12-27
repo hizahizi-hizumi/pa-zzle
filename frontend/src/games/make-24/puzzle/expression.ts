@@ -1,3 +1,4 @@
+import { isPositiveInteger, isRecordObject } from "@pa-zzle/shared/type-guards";
 import {
   calculateMake24Operation,
   type Make24Operator,
@@ -8,7 +9,6 @@ import {
   createMake24Rational,
   type Make24Rational,
 } from "@/games/make-24/puzzle/rational";
-import { isPositiveInteger, isRecordObject } from "@/lib/type-guards";
 
 export type Make24Expression =
   | { kind: "number"; value: number }

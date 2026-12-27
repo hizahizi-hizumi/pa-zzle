@@ -1,12 +1,11 @@
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
 import { useCallback } from "react";
-
 import {
   type CompletedGamePlay,
   usePlayableGame,
 } from "@/app/game-integration/playable-game";
 import { useRequestedProblem } from "@/app/game-integration/requested-problem";
 import { tsumeShogiCatalogEntry } from "@/app/game-integration/tsume-shogi/tsume-shogi-catalog-entry";
-import type { ProblemId } from "@/games/problem-id";
 import { createTsumeShogiDiagnosticSnapshot } from "@/games/tsume-shogi/diagnostics";
 import type { TsumeShogiDifficulty } from "@/games/tsume-shogi/difficulty";
 import {
@@ -53,12 +52,7 @@ export function PlayableTsumeShogi({
     difficulty,
     problemId,
   );
-  const play = useTsumeShogiPlay(
-    difficulty,
-    requestedProblem,
-    undefined,
-    problemId,
-  );
+  const play = useTsumeShogiPlay(difficulty, requestedProblem, problemId);
   const { poolReference } = play;
   // 問題が替わるまでは同じ関数を渡し、記録を作り直さない。
   const createPoolPlayRecord = useCallback(

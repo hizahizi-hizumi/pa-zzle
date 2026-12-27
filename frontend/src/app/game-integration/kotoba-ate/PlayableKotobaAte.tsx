@@ -1,3 +1,4 @@
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
 import { kotobaAteCatalogEntry } from "@/app/game-integration/kotoba-ate/kotoba-ate-catalog-entry";
 import {
   type CompletedGamePlay,
@@ -19,7 +20,6 @@ import type { KotobaAteProblemIdentity } from "@/games/kotoba-ate/problem/proble
 import { selectKotobaAteProblemById } from "@/games/kotoba-ate/problem-selection";
 import { KotobaAteDiagnostics } from "@/games/kotoba-ate/ui/KotobaAteDiagnostics";
 import { KotobaAtePlay } from "@/games/kotoba-ate/ui/KotobaAtePlay";
-import type { ProblemId } from "@/games/problem-id";
 
 type PlayableKotobaAteProps = {
   difficulty: KotobaAteDifficulty;
@@ -48,12 +48,7 @@ export function PlayableKotobaAte({
     difficulty,
     problemId,
   );
-  const play = useKotobaAtePlay(
-    difficulty,
-    requestedProblem,
-    undefined,
-    problemId,
-  );
+  const play = useKotobaAtePlay(difficulty, requestedProblem, problemId);
   const { screenProps, diagnostics } = usePlayableGame({
     game: kotobaAteCatalogEntry,
     play,

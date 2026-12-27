@@ -42,9 +42,9 @@ model: opus
 - `DESIGN.md`: 画面と CSS の値を照合するとき
   - 値の正本は `frontend/styles/globals.css` の `@theme`
 - `.claude/skills/design-game-pictogram/SKILL.md` の「描き方」と「見る観点」: ピクトグラムを見るとき
-- 画面の文書 `docs/プロダクト/画面/` とゲーム共通仕様 `docs/プロダクト/ゲーム/`（GAME-001〜009）: 観点の見出しに挙げたものを、その観点で判定するとき
+- 画面の文書 `docs/プロダクト/画面/` とゲーム共通仕様 `docs/プロダクト/ゲーム/`（GAME-001〜010）: 観点の見出しに挙げたものを、その観点で判定するとき
 - 対象パズルの仕様: `docs/プロダクト/パズル/` から対象ゲームのものを Grep で探す。無ければ導入調査の実装前提調査を読む
-- 前例: 既存ゲームの `ui/` と View（Glob で直近の2ゲームを並べる）、共通部品 `frontend/src/components/`、`frontend/src/app/game-home/GameHomeScreen/`（表示）、`frontend/src/features/zukan/`（図鑑の状態）
+- 前例: 既存ゲームの `ui/` と `frontend/src/app/game-integration/<game>/`（Glob で直近の2ゲームを並べる）、共通部品 `frontend/src/components/`、`frontend/src/app/game-home/GameHomeScreen/`（表示）、`frontend/src/features/zukan/`（図鑑の状態）
 - `docs/開発/画面レビュー手順.md` の「2. 実ブラウザで描画する」: スクリーンショットに写っていない幅をコードから読むときに、端末の名前が何に当たるかを読む
 - 失敗パターン集: 渡された範囲の行だけを当てる
   - 正本ではないので、正本に無い項目は Minor と人間に残す論点の根拠にだけ使う

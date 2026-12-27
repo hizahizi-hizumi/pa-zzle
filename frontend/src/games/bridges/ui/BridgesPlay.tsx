@@ -1,9 +1,7 @@
 import { type CSSProperties, useEffect, useState } from "react";
-
 import { GamePlayFrame } from "@/components/GamePlayFrame";
 import { UndoButton } from "@/components/UndoButton";
 import type { BridgesDifficulty } from "@/games/bridges/difficulty";
-import { BRIDGES_DISPLAY_NAME } from "@/games/bridges/display-name";
 import type {
   BridgesEdgeNotice,
   BridgesResult,
@@ -12,7 +10,6 @@ import type { BridgesBoard as BridgesBoardState } from "@/games/bridges/puzzle/b
 import type { BridgesIslandStatus } from "@/games/bridges/puzzle/rules";
 import type { BridgeCount } from "@/games/bridges/puzzle/state";
 import type { BridgesCycleDirection } from "@/games/bridges/puzzle/transitions";
-import { BridgesGround } from "@/games/bridges/ui/BridgesGround";
 import { BridgesSeparationNotice } from "@/games/bridges/ui/BridgesPlay/BridgesSeparationNotice";
 import { BridgesStatusAnnouncement } from "@/games/bridges/ui/BridgesPlay/BridgesStatusAnnouncement";
 import { BridgesBoard } from "@/games/bridges/ui/board/BridgesBoard";
@@ -21,7 +18,7 @@ import {
   getIslandSpan,
 } from "@/games/bridges/ui/board/board-geometry";
 import { BOARD_SETTLE_DELAY_MS } from "@/games/bridges/ui/board-settle-delay";
-import { bridgesGroundDesign } from "@/games/bridges/ui/bridges-ground-design";
+import { bridgesGameIdentity } from "@/games/bridges/ui/bridges-game-identity";
 import { BridgesResultScreen } from "@/games/bridges/ui/result/BridgesResultScreen";
 import { useBridgesSoundEffects } from "@/games/bridges/ui/use-bridges-sound-effects";
 import type {
@@ -99,9 +96,7 @@ export function BridgesPlay({
     <GamePlayFrame
       progress={progress}
       result={result}
-      title={BRIDGES_DISPLAY_NAME}
-      background={<BridgesGround />}
-      groundDesign={bridgesGroundDesign}
+      game={bridgesGameIdentity}
       metrics={[
         { type: "elapsed-time", elapsedMs },
         { type: "count", label: PLAY_OPERATION_LABELS.undo, count: undoCount },

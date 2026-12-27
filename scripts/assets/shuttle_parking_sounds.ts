@@ -17,23 +17,11 @@
  * - `cleared`: 全員を送り出した。おもちゃの鉄琴の4音。
  */
 import { spawnSync } from "node:child_process";
-import {
-  existsSync,
-  mkdtempSync,
-  readdirSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-} from "node:fs";
-import { createRequire } from "node:module";
-import { tmpdir } from "node:os";
 import path from "node:path";
-
-const SAMPLE_RATE = 48_000;
-const OUTPUT_DIRECTORY = path.resolve(
-  import.meta.dir,
-  "../../frontend/src/games/shuttle-parking/assets/sounds",
-);
+import { withChromiumPage } from "./chromium_page";
+import { writeFlac } from "./sound_synthesis/flac";
+import { gameSoundDirectory } from "./sound_synthesis/game_sound_directory";
+import { SAMPLE_RATE } from "./sound_synthesis/sample_rate";
 
 /** 音ごとの 400ms 窓の最大ラウドネス（LUFS）。既存のゲームの同じ役割の音の近くに置く。 */
 const LOUDNESS = {
@@ -47,37 +35,6 @@ const LOUDNESS = {
 } as const;
 
 type SoundName = keyof typeof LOUDNESS;
-
-type Playwright = {
-  chromium: {
-    launch: () => Promise<{
-      newPage: () => Promise<{
-        evaluate: <Result, Argument>(
-          pageFunction: (argument: Argument) => Promise<Result>,
-          argument: Argument,
-        ) => Promise<Result>;
-      }>;
-      close: () => Promise<void>;
-    }>;
-  };
-};
-
-function loadPlaywright(): Playwright {
-  const globalModuleDirectories = [
-    ...(process.env.NODE_PATH ?? "").split(path.delimiter).filter(Boolean),
-    ...(existsSync("/opt") ? readdirSync("/opt", { withFileTypes: true }) : [])
-      .filter((entry) => entry.isDirectory() && entry.name.startsWith("node"))
-      .map((entry) => path.join("/opt", entry.name, "lib", "node_modules")),
-  ];
-  for (const directory of globalModuleDirectories) {
-    try {
-      return createRequire(path.join(directory, "_"))("playwright");
-    } catch {}
-  }
-  throw new Error(
-    "playwright が見つからない。NODE_PATH に playwright のある node_modules を指定する",
-  );
-}
 
 /** ページの中で描く。引数で渡すのは標本化周波数だけで、音の中身はこの関数の中に閉じる。 */
 async function renderInPage(
@@ -452,90 +409,21 @@ function trim(signal: Float32Array): Float32Array {
 
 function normalize(signal: Float32Array, loudness: number): Float32Array {
   const gain = 10 ** ((loudness - measureMomentaryMax(signal)) / 20);
-  const result = signal.map((value) => value * gain);
-  const peak = result.reduce((max, value) => Math.max(max, Math.abs(value)), 0);
-  if (peak >= 0.95) {
-    throw new Error(`ピークが大きすぎる: ${peak}`);
-  }
-  return result;
-}
-
-/** FLAC のメタデータから PADDING のブロックを外す。ffmpeg の FLAC は 8KB の PADDING を書くため。 */
-function withoutPadding(flac: Buffer): Buffer {
-  let position = 4;
-  const blocks: Buffer[] = [];
-  for (;;) {
-    const header = flac[position] ?? 0;
-    const length = flac.readUIntBE(position + 1, 3);
-    if ((header & 0x7f) !== 1) {
-      blocks.push(Buffer.from(flac.subarray(position, position + 4 + length)));
-    }
-    position += 4 + length;
-    if (header & 0x80) break;
-  }
-  for (const block of blocks) block[0] = (block[0] ?? 0) & 0x7f;
-  const last = blocks.at(-1);
-  if (last) last[0] = (last[0] ?? 0) | 0x80;
-  return Buffer.concat([
-    flac.subarray(0, 4),
-    ...blocks,
-    flac.subarray(position),
-  ]);
-}
-
-/** STREAMINFO に長さと MD5 を書き戻せるよう、ffmpeg にはパイプではなくファイルへ書かせる。 */
-function writeFlac(name: SoundName, signal: Float32Array): void {
-  const workDirectory = mkdtempSync(
-    path.join(tmpdir(), "shuttle-parking-sounds-"),
-  );
-  const temporary = path.join(workDirectory, `${name}.flac`);
-  try {
-    runFfmpeg(
-      [
-        "-v",
-        "error",
-        "-y",
-        "-f",
-        "f32le",
-        "-ar",
-        String(SAMPLE_RATE),
-        "-ac",
-        "1",
-        "-i",
-        "-",
-        "-c:a",
-        "flac",
-        "-sample_fmt",
-        "s16",
-        temporary,
-      ],
-      toBytes(signal),
-    );
-    writeFileSync(
-      path.join(OUTPUT_DIRECTORY, `${name}.flac`),
-      withoutPadding(readFileSync(temporary)),
-    );
-  } finally {
-    rmSync(workDirectory, { recursive: true, force: true });
-  }
+  return signal.map((value) => value * gain);
 }
 
 async function main(): Promise<void> {
-  const { chromium } = loadPlaywright();
-  const browser = await chromium.launch();
-  try {
-    const page = await browser.newPage();
-    const rendered = await page.evaluate(renderInPage, SAMPLE_RATE);
-    for (const name of Object.keys(LOUDNESS) as SoundName[]) {
-      const samples = rendered[name];
-      if (!samples) throw new Error(`描けなかった: ${name}`);
-      writeFlac(
-        name,
-        normalize(trim(Float32Array.from(samples)), LOUDNESS[name]),
-      );
-    }
-  } finally {
-    await browser.close();
+  const rendered = await withChromiumPage((page) =>
+    page.evaluate(renderInPage, SAMPLE_RATE),
+  );
+  for (const name of Object.keys(LOUDNESS) as SoundName[]) {
+    const samples = rendered[name];
+    if (!samples) throw new Error(`描けなかった: ${name}`);
+    writeFlac(
+      path.join(gameSoundDirectory("shuttle-parking"), `${name}.flac`),
+      normalize(trim(Float32Array.from(samples)), LOUDNESS[name]),
+      [],
+    );
   }
 }
 

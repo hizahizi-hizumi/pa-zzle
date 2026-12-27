@@ -3,17 +3,18 @@ import {
   _private,
   createSolitaireDiagnosticSnapshot,
 } from "@/games/solitaire/diagnostics";
-import { selectSolitaireProblemForDifficulty } from "@/games/solitaire/problem-selection";
+import { listSolitairePoolProblemIds } from "@/games/solitaire/problem/problem-pool";
+import { selectSolitaireProblemById } from "@/games/solitaire/problem-selection";
 
 const {
   parseSolitaireDiagnosticSnapshot,
   restoreSolitaireProblemFromDiagnosticSnapshot,
 } = _private;
 
-const selected = selectSolitaireProblemForDifficulty(
+const selected = selectSolitaireProblemById(
   "3",
-  "solitaire-diagnostics",
-);
+  listSolitairePoolProblemIds("3")[0]!,
+)!;
 
 describe("createSolitaireDiagnosticSnapshot", () => {
   const input = {

@@ -1,25 +1,23 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
+import { useCallback, useMemo, useRef, useState } from "react";
 import {
   applyPlaySession,
   completePlayClearAnimation,
   type GamePlay,
   type GameProgress,
   type RestartableGamePlay,
-  startPlaySession,
   type UndoableGamePlay,
-  useSessionElapsedMs,
 } from "@/games/play";
-import {
-  restorePlayState,
-  savePlayState,
-} from "@/games/play-state-persistence";
-import { createProblemId, type ProblemId } from "@/games/problem-id";
-import { selectProblemAvoiding } from "@/games/problem-selection";
 import { calculateTimeDeltaMs, type SpeedScoreRule } from "@/games/score";
+import {
+  createReplay,
+  defineGamePlay,
+  restoreGamePlay,
+  useGamePlay,
+} from "@/games/use-game-play";
 import type { WaterSortDifficulty } from "@/games/water-sort/difficulty";
 import type { WaterSortProblemIdentity } from "@/games/water-sort/problem/problem";
 import type { WaterSortPooledProblem } from "@/games/water-sort/problem/problem-pool";
-import { selectWaterSortProblemForDifficulty } from "@/games/water-sort/problem-selection";
 import { selectWaterSortBottle } from "@/games/water-sort/puzzle/bottle-selection";
 import { classifyWaterSortDeadlock } from "@/games/water-sort/puzzle/deadlock";
 import type { WaterSortState } from "@/games/water-sort/puzzle/state";
@@ -142,42 +140,40 @@ function createPlayState(
   };
 }
 
-function selectProblem(
-  difficulty: WaterSortDifficulty,
-  avoidedProblemId: ProblemId | undefined,
-): WaterSortPooledProblem {
-  return selectProblemAvoiding(
-    (seed) => selectWaterSortProblemForDifficulty(difficulty, seed),
-    avoidedProblemId,
-  ).problem;
-}
+const waterSortPlayDefinition = defineGamePlay({
+  gameId: "water-sort",
+  createState: createPlayState,
+  createHistoryEntry: (session) => session.puzzleState,
+  replay: createReplay<WaterSortPlayState>(createWaterSortSession, {
+    sourceBottleIndex: null,
+    operation: null,
+  }),
+  getSessionResult: getWaterSortSessionResult,
+  createResult: (sessionResult, { problemIdentity, optimalMoveCount }) =>
+    createWaterSortResult(
+      sessionResult,
+      optimalMoveCount,
+      problemIdentity.conditions.colorCount,
+    ),
+});
 
 export function useWaterSortPlay(
   difficulty: WaterSortDifficulty,
-  initialProblem?: WaterSortPooledProblem,
-  avoidedProblemId?: ProblemId,
-  playProblemId?: ProblemId,
+  pooledProblem: WaterSortPooledProblem,
+  problemId: ProblemId,
 ): WaterSortPlay {
   const [play, setPlay] = useState<WaterSortPlayState>(() => ({
-    ...restorePlayState(
-      "water-sort",
-      playProblemId,
-      () =>
-        createPlayState(
-          initialProblem ?? selectProblem(difficulty, avoidedProblemId),
-          Date.now(),
-        ),
-      { createHistoryEntry: (session) => session.puzzleState },
-    ),
+    ...restoreGamePlay(waterSortPlayDefinition, pooledProblem, problemId),
     // 遊び方などから戻ったときに、最後の操作の動きをもう一度見せない。
     operation: null,
   }));
-  useEffect(
-    () => savePlayState("water-sort", playProblemId, play),
-    [playProblemId, play],
-  );
-  const { session, problemIdentity, optimalMoveCount } = play;
-  const elapsedMs = useSessionElapsedMs(session);
+  const gamePlay = useGamePlay(waterSortPlayDefinition, {
+    difficulty,
+    problemId,
+    play,
+    setPlay,
+  });
+  const { session, optimalMoveCount } = play;
   const nextOperationId = useRef(0);
 
   const selectBottle = useCallback((bottleIndex: number) => {
@@ -248,27 +244,6 @@ export function useWaterSortPlay(
     });
   }, []);
 
-  const replay = useCallback(() => {
-    const startedAt = Date.now();
-    setPlay((current) => ({
-      ...startPlaySession(
-        current,
-        createWaterSortSession(current.session.problem, startedAt),
-      ),
-      sourceBottleIndex: null,
-      operation: null,
-    }));
-  }, []);
-
-  const startNewProblem = useCallback(() => {
-    setPlay(
-      createPlayState(
-        selectProblem(difficulty, createProblemId(problemIdentity)),
-        Date.now(),
-      ),
-    );
-  }, [difficulty, problemIdentity]);
-
   const completeClearAnimation = useCallback(() => {
     setPlay((current) => {
       const next = completePlayClearAnimation(current);
@@ -282,24 +257,9 @@ export function useWaterSortPlay(
       classifyWaterSortDeadlock(session.puzzleState) === "deadlocked",
     [session.status, session.puzzleState],
   );
-  const colorCount = problemIdentity.conditions.colorCount;
-  const result = useMemo(() => {
-    const sessionResult = getWaterSortSessionResult(session);
-    return sessionResult
-      ? createWaterSortResult(sessionResult, optimalMoveCount, colorCount)
-      : null;
-  }, [colorCount, optimalMoveCount, session]);
 
   return {
-    difficulty,
-    problemIdentity,
-    session,
-    status: session.status,
-    progress: play.progress,
-    startedAt: session.startedAt,
-    completedAt: session.clearedAt,
-    elapsedMs,
-    result,
+    ...gamePlay,
     state: session.puzzleState,
     moveCount: session.moveCount,
     undoCount: session.undoCount,
@@ -313,8 +273,6 @@ export function useWaterSortPlay(
     selectBottle,
     undo,
     restart,
-    replay,
-    startNewProblem,
     completeClearAnimation,
   };
 }

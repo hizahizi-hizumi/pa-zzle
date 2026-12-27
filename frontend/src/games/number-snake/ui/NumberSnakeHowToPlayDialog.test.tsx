@@ -5,11 +5,18 @@ import {
   screen,
   within,
 } from "@testing-library/react";
-
+import { difficultyLevels } from "@/games/difficulty";
+import { createNumberSnakeSymmetryKey } from "@/games/number-snake/problem/generation/likeness";
+import {
+  listNumberSnakePoolEntries,
+  toNumberSnakePooledProblem,
+} from "@/games/number-snake/problem/problem-pool";
 import {
   NUMBER_SNAKE_CORRECTION_PENALTY,
   NUMBER_SNAKE_SCORE_MAXIMUMS,
 } from "@/games/number-snake/score";
+import { numberSnakeHowToPlayBoards } from "@/games/number-snake/tutorial/figure-boards";
+import { numberSnakeTutorial } from "@/games/number-snake/tutorial/tutorial";
 import { NumberSnakeHowToPlayDialog } from "@/games/number-snake/ui/NumberSnakeHowToPlayDialog";
 
 afterEach(cleanup);
@@ -97,5 +104,36 @@ describe("NumberSnakeHowToPlayDialog", () => {
     );
 
     expect(onOpenTutorial).toHaveBeenCalledOnce();
+  });
+});
+
+describe("遊び方で見せる盤面", () => {
+  const tutorialBoard = numberSnakeTutorial.start().session.problem.board;
+
+  test("チュートリアルの盤面と、向きと数字の順をそろえても重ならないこと", () => {
+    const keys = numberSnakeHowToPlayBoards.map(createNumberSnakeSymmetryKey);
+
+    expect(keys).not.toContain(createNumberSnakeSymmetryKey(tutorialBoard));
+  });
+
+  test("チュートリアルの盤面とともに、向きと数字の順をそろえても、問題集のどの問題とも重ならないこと", () => {
+    const shownBoards = [tutorialBoard, ...numberSnakeHowToPlayBoards];
+    const sizes = new Set(shownBoards.map(({ size }) => size));
+    const shownKeys = new Set(shownBoards.map(createNumberSnakeSymmetryKey));
+
+    const overlapping = difficultyLevels
+      .flatMap(({ id: difficulty }) =>
+        listNumberSnakePoolEntries(difficulty).map(
+          (entry) =>
+            toNumberSnakePooledProblem(entry, difficulty).problem.board,
+        ),
+      )
+      .filter(
+        (board) =>
+          sizes.has(board.size) &&
+          shownKeys.has(createNumberSnakeSymmetryKey(board)),
+      );
+
+    expect(overlapping).toEqual([]);
   });
 });

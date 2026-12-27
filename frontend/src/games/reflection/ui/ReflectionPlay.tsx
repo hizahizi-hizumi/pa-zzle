@@ -1,12 +1,10 @@
 import { useEffect, useMemo, useRef } from "react";
-
 import { GamePlayFrame } from "@/components/GamePlayFrame";
 import type {
   GamePlayScreenProps,
   RestartableGamePlayScreenProps,
 } from "@/games/play";
 import type { ReflectionDifficulty } from "@/games/reflection/difficulty";
-import { REFLECTION_DISPLAY_NAME } from "@/games/reflection/display-name";
 import type {
   ReflectionLaserView,
   ReflectionOperation,
@@ -26,12 +24,11 @@ import { listReflectionClueMatches } from "@/games/reflection/puzzle/rules";
 import type { ReflectionSelection } from "@/games/reflection/session/session";
 import { getReflectionStageStyles } from "@/games/reflection/ui/board/board-geometry";
 import { ReflectionBoard } from "@/games/reflection/ui/board/ReflectionBoard";
-import { ReflectionGround } from "@/games/reflection/ui/ReflectionGround";
 import {
   listReflectionStockPieces,
   ReflectionStock,
 } from "@/games/reflection/ui/ReflectionStock";
-import { reflectionGroundDesign } from "@/games/reflection/ui/reflection-ground-design";
+import { reflectionGameIdentity } from "@/games/reflection/ui/reflection-game-identity";
 import { ReflectionResultScreen } from "@/games/reflection/ui/result/ReflectionResultScreen";
 import { useReflectionSoundEffects } from "@/games/reflection/ui/use-reflection-sound-effects";
 
@@ -148,9 +145,7 @@ export function ReflectionPlay({
       ref={playAreaRef}
       progress={progress}
       result={result}
-      title={REFLECTION_DISPLAY_NAME}
-      background={<ReflectionGround />}
-      groundDesign={reflectionGroundDesign}
+      game={reflectionGameIdentity}
       metrics={[{ type: "elapsed-time", elapsedMs }]}
       canRestart={canRestart}
       onRestart={onRestart}

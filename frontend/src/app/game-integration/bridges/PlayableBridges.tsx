@@ -1,3 +1,4 @@
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
 import { bridgesCatalogEntry } from "@/app/game-integration/bridges/bridges-catalog-entry";
 import {
   type CompletedGamePlay,
@@ -19,7 +20,6 @@ import type { BridgesProblemIdentity } from "@/games/bridges/problem/problem";
 import { selectBridgesProblemById } from "@/games/bridges/problem-selection";
 import { BridgesDiagnostics } from "@/games/bridges/ui/BridgesDiagnostics";
 import { BridgesPlay } from "@/games/bridges/ui/BridgesPlay";
-import type { ProblemId } from "@/games/problem-id";
 
 type PlayableBridgesProps = {
   difficulty: BridgesDifficulty;
@@ -48,12 +48,7 @@ export function PlayableBridges({
     difficulty,
     problemId,
   );
-  const play = useBridgesPlay(
-    difficulty,
-    requestedProblem,
-    undefined,
-    problemId,
-  );
+  const play = useBridgesPlay(difficulty, requestedProblem, problemId);
   const { screenProps, diagnostics } = usePlayableGame({
     game: bridgesCatalogEntry,
     play,

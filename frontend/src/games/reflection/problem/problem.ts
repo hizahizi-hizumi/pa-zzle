@@ -1,8 +1,13 @@
 import {
+  isNonEmptyString,
+  isNonNegativeInteger,
+  isRecordObject,
+} from "@pa-zzle/shared/type-guards";
+import type { ProblemSeed } from "@/games/problem-seed";
+import {
   isRecordedProblemIdentity,
   type RecordedProblemIdentity,
-} from "@/games/problem-id";
-import type { ProblemSeed } from "@/games/problem-seed";
+} from "@/games/recorded-problem-identity";
 import {
   assertReflectionBoard,
   countReflectionBoardPieces,
@@ -15,11 +20,6 @@ import {
   computeReflectionClues,
   type ReflectionClue,
 } from "@/games/reflection/puzzle/laser";
-import {
-  isNonEmptyString,
-  isNonNegativeInteger,
-  isRecordObject,
-} from "@/lib/type-guards";
 
 export type ReflectionProblem = {
   size: number;

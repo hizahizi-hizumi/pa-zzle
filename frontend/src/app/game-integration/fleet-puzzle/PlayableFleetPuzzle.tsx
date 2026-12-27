@@ -1,3 +1,4 @@
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
 import { fleetPuzzleCatalogEntry } from "@/app/game-integration/fleet-puzzle/fleet-puzzle-catalog-entry";
 import {
   type CompletedGamePlay,
@@ -19,7 +20,6 @@ import type { FleetPuzzleProblemIdentity } from "@/games/fleet-puzzle/problem/pr
 import { selectFleetPuzzleProblemById } from "@/games/fleet-puzzle/problem-selection";
 import { FleetPuzzleDiagnostics } from "@/games/fleet-puzzle/ui/FleetPuzzleDiagnostics";
 import { FleetPuzzlePlay } from "@/games/fleet-puzzle/ui/FleetPuzzlePlay";
-import type { ProblemId } from "@/games/problem-id";
 
 type PlayableFleetPuzzleProps = {
   difficulty: FleetPuzzleDifficulty;
@@ -48,12 +48,7 @@ export function PlayableFleetPuzzle({
     difficulty,
     problemId,
   );
-  const play = useFleetPuzzlePlay(
-    difficulty,
-    requestedProblem,
-    undefined,
-    problemId,
-  );
+  const play = useFleetPuzzlePlay(difficulty, requestedProblem, problemId);
   const { screenProps, diagnostics } = usePlayableGame({
     game: fleetPuzzleCatalogEntry,
     play,

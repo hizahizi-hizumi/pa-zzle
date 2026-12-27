@@ -1,8 +1,9 @@
+import { isRecordObject } from "@pa-zzle/shared/type-guards";
+import type { ProblemSeed } from "@/games/problem-seed";
 import {
   isRecordedProblemIdentity,
   type RecordedProblemIdentity,
-} from "@/games/problem-id";
-import type { ProblemSeed } from "@/games/problem-seed";
+} from "@/games/recorded-problem-identity";
 import {
   isSolitaireCard,
   SOLITAIRE_CARD_COUNT,
@@ -12,7 +13,6 @@ import {
   SOLITAIRE_COLUMN_COUNT,
   type SolitaireColumn,
 } from "@/games/solitaire/puzzle/state";
-import { isRecordObject } from "@/lib/type-guards";
 
 export type SolitaireProblem = {
   columns: readonly SolitaireColumn[];

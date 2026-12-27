@@ -2,7 +2,7 @@ import {
   type ErrorReport,
   type ErrorReportsRequest,
   readErrorReport,
-} from "@/features/error-reports/error-report-contract";
+} from "@pa-zzle/shared/error-reports/error-report-contract";
 import {
   type ErrorReporter,
   startErrorReporter,

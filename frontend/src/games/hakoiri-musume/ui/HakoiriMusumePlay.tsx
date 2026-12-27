@@ -4,7 +4,6 @@ import { UndoButton } from "@/components/UndoButton";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import type { HakoiriMusumeDifficulty } from "@/games/hakoiri-musume/difficulty";
-import { HAKOIRI_MUSUME_DISPLAY_NAME } from "@/games/hakoiri-musume/display-name";
 import type {
   HakoiriMusumeResult,
   HakoiriMusumeStepNotice,
@@ -19,9 +18,8 @@ import {
   getBoxExtent,
 } from "@/games/hakoiri-musume/ui/board/board-geometry";
 import { HakoiriMusumeBoard } from "@/games/hakoiri-musume/ui/board/HakoiriMusumeBoard";
-import { HakoiriMusumeGround } from "@/games/hakoiri-musume/ui/HakoiriMusumeGround";
 import { useHakoiriMusumeElementHint } from "@/games/hakoiri-musume/ui/HakoiriMusumePlay/use-hakoiri-musume-element-hint";
-import { hakoiriMusumeGroundDesign } from "@/games/hakoiri-musume/ui/hakoiri-musume-ground-design";
+import { hakoiriMusumeGameIdentity } from "@/games/hakoiri-musume/ui/hakoiri-musume-game-identity";
 import { HakoiriMusumeResultScreen } from "@/games/hakoiri-musume/ui/result/HakoiriMusumeResultScreen";
 import { useHakoiriMusumeSoundEffects } from "@/games/hakoiri-musume/ui/use-hakoiri-musume-sound-effects";
 import type {
@@ -88,9 +86,7 @@ export function HakoiriMusumePlay({
     <GamePlayFrame
       progress={progress}
       result={result}
-      title={HAKOIRI_MUSUME_DISPLAY_NAME}
-      background={<HakoiriMusumeGround />}
-      groundDesign={hakoiriMusumeGroundDesign}
+      game={hakoiriMusumeGameIdentity}
       metrics={[
         { type: "count", label: "手数", count: moveCount },
         { type: "elapsed-time", elapsedMs },

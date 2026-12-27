@@ -1,13 +1,13 @@
+import { isNonEmptyString, isRecordObject } from "@pa-zzle/shared/type-guards";
 import {
   assertBridgesBoard,
   type BridgesBoard,
 } from "@/games/bridges/puzzle/board";
+import type { ProblemSeed } from "@/games/problem-seed";
 import {
   isRecordedProblemIdentity,
   type RecordedProblemIdentity,
-} from "@/games/problem-id";
-import type { ProblemSeed } from "@/games/problem-seed";
-import { isNonEmptyString, isRecordObject } from "@/lib/type-guards";
+} from "@/games/recorded-problem-identity";
 
 export type BridgesProblem = BridgesBoard;
 

@@ -1,8 +1,13 @@
 import {
+  isNonEmptyString,
+  isNonNegativeInteger,
+  isRecordObject,
+} from "@pa-zzle/shared/type-guards";
+import type { ProblemSeed } from "@/games/problem-seed";
+import {
   isRecordedProblemIdentity,
   type RecordedProblemIdentity,
-} from "@/games/problem-id";
-import type { ProblemSeed } from "@/games/problem-seed";
+} from "@/games/recorded-problem-identity";
 import {
   type TakuzuTechnique,
   takuzuTechniques,
@@ -12,11 +17,6 @@ import {
   type TakuzuBoard,
 } from "@/games/takuzu/puzzle/board";
 import { isTakuzuSolved } from "@/games/takuzu/puzzle/rules";
-import {
-  isNonEmptyString,
-  isNonNegativeInteger,
-  isRecordObject,
-} from "@/lib/type-guards";
 
 export type TakuzuProblem = {
   givens: TakuzuBoard;

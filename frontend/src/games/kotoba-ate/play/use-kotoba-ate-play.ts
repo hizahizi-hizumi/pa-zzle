@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
+import { useCallback, useMemo, useState } from "react";
 import type { KotobaAteDifficulty } from "@/games/kotoba-ate/difficulty";
 import { canReplaceKotobaAteDraft } from "@/games/kotoba-ate/play/draft-input";
 import {
@@ -13,7 +14,6 @@ import {
 } from "@/games/kotoba-ate/play/use-kotoba-ate-draft-input";
 import type { KotobaAteProblemIdentity } from "@/games/kotoba-ate/problem/problem";
 import type { KotobaAtePooledProblem } from "@/games/kotoba-ate/problem/problem-pool";
-import { selectKotobaAteProblemForDifficulty } from "@/games/kotoba-ate/problem-selection";
 import type {
   KotobaAteDraft,
   KotobaAteSlots,
@@ -38,19 +38,14 @@ import {
   type KotobaAteSession,
   type KotobaAteSessionResult,
 } from "@/games/kotoba-ate/session/session";
-import {
-  completePlayClearAnimation,
-  type GamePlay,
-  startPlaySession,
-  useSessionElapsedMs,
-} from "@/games/play";
-import {
-  restorePlayState,
-  savePlayState,
-} from "@/games/play-state-persistence";
-import { createProblemId, type ProblemId } from "@/games/problem-id";
-import { selectProblemAvoiding } from "@/games/problem-selection";
+import type { GamePlay } from "@/games/play";
 import { calculateTimeDeltaMs, type SpeedScoreRule } from "@/games/score";
+import {
+  createReplay,
+  defineGamePlay,
+  restoreGamePlay,
+  useGamePlay,
+} from "@/games/use-game-play";
 
 export type KotobaAteResult = KotobaAteSessionResult & {
   wordLength: number;
@@ -113,83 +108,51 @@ export function createKotobaAteResult(
   };
 }
 
-function selectProblem(
-  difficulty: KotobaAteDifficulty,
-  avoidedProblemId: ProblemId | undefined,
-): KotobaAtePooledProblem {
-  return selectProblemAvoiding(
-    (seed) => selectKotobaAteProblemForDifficulty(difficulty, seed),
-    avoidedProblemId,
-  ).problem;
-}
+const kotobaAtePlayDefinition = defineGamePlay({
+  gameId: "kotoba-ate",
+  createState: createPlayState,
+  codec: kotobaAtePlayStateCodec,
+  createHistoryEntry: null,
+  getClockEndedAt: (session) => getKotobaAteSessionClock(session).clearedAt,
+  replay: createReplay<KotobaAtePlayState>(createKotobaAteSession, {
+    operation: null,
+    latestSubmissionId: null,
+    repliedSubmittedAt: null,
+    selectedRowKana: KOTOBA_ATE_FIRST_ROW_KANA,
+  }),
+  getClock({ session, repliedSubmittedAt }) {
+    const clock = getKotobaAteSessionClock(session);
+    return {
+      ...clock,
+      // 当たりだけで時計が止まると、返事より先に当たりだと分かるので、外れでも返事の間は決定した時刻で止める。
+      clearedAt: repliedSubmittedAt ?? clock.clearedAt,
+    };
+  },
+  getSessionResult: getKotobaAteSessionResult,
+  createResult: (sessionResult, { session }) =>
+    createKotobaAteResult(sessionResult, session.problem.answer.length),
+});
 
 export function useKotobaAtePlay(
   difficulty: KotobaAteDifficulty,
-  initialProblem?: KotobaAtePooledProblem,
-  avoidedProblemId?: ProblemId,
-  playProblemId?: ProblemId,
+  pooledProblem: KotobaAtePooledProblem,
+  problemId: ProblemId,
 ): KotobaAtePlay {
-  const [play, setPlay] = useState<KotobaAtePlayState>(() =>
-    restorePlayState(
-      "kotoba-ate",
-      playProblemId,
-      () =>
-        createPlayState(
-          initialProblem ?? selectProblem(difficulty, avoidedProblemId),
-          Date.now(),
-        ),
-      {
-        codec: kotobaAtePlayStateCodec,
-        createHistoryEntry: null,
-        getClockEndedAt: (session) =>
-          getKotobaAteSessionClock(session).clearedAt,
-      },
-    ),
+  const [play, setPlay] = useState(() =>
+    restoreGamePlay(kotobaAtePlayDefinition, pooledProblem, problemId),
   );
-  useEffect(
-    () =>
-      savePlayState("kotoba-ate", playProblemId, play, kotobaAtePlayStateCodec),
-    [playProblemId, play],
-  );
-  const { session, problemIdentity, answerSpelling } = play;
-  const { problem, puzzleState } = session;
-  const clock = getKotobaAteSessionClock(session);
-  const elapsedMs = useSessionElapsedMs({
-    ...clock,
-    // 当たりだけで時計が止まると、返事より先に当たりだと分かるので、外れでも返事の間は決定した時刻で止める。
-    clearedAt: play.repliedSubmittedAt ?? clock.clearedAt,
+  const gamePlay = useGamePlay(kotobaAtePlayDefinition, {
+    difficulty,
+    problemId,
+    play,
+    setPlay,
   });
+  const { session, answerSpelling } = play;
+  const { problem, puzzleState } = session;
   const draftInput = useKotobaAteDraftInput(play.operation, setPlay);
-
-  const replay = useCallback(() => {
-    const startedAt = Date.now();
-    setPlay((current) => ({
-      ...startPlaySession(
-        current,
-        createKotobaAteSession(current.session.problem, startedAt),
-      ),
-      operation: null,
-      latestSubmissionId: null,
-      repliedSubmittedAt: null,
-      selectedRowKana: KOTOBA_ATE_FIRST_ROW_KANA,
-    }));
-  }, []);
 
   const selectRow = useCallback((selectedRowKana: KotobaAteKana) => {
     setPlay((current) => ({ ...current, selectedRowKana }));
-  }, []);
-
-  const startNewProblem = useCallback(() => {
-    setPlay(
-      createPlayState(
-        selectProblem(difficulty, createProblemId(problemIdentity)),
-        Date.now(),
-      ),
-    );
-  }, [difficulty, problemIdentity]);
-
-  const completeClearAnimation = useCallback(() => {
-    setPlay(completePlayClearAnimation);
   }, []);
 
   const openedKana = useMemo(() => listKotobaAteOpenedKana(problem), [problem]);
@@ -197,23 +160,9 @@ export function useKotobaAtePlay(
     () => listKotobaAteMarkedWords(problem, puzzleState),
     [problem, puzzleState],
   );
-  const result = useMemo(() => {
-    const sessionResult = getKotobaAteSessionResult(session);
-    return sessionResult
-      ? createKotobaAteResult(sessionResult, session.problem.answer.length)
-      : null;
-  }, [session]);
 
   return {
-    difficulty,
-    problemIdentity,
-    session,
-    status: session.status,
-    progress: play.progress,
-    startedAt: session.startedAt,
-    completedAt: session.clearedAt,
-    elapsedMs,
-    result,
+    ...gamePlay,
     openedKana,
     markedWords,
     latestSubmissionId: play.latestSubmissionId,
@@ -225,9 +174,6 @@ export function useKotobaAtePlay(
     selectedRowKana: play.selectedRowKana,
     selectRow,
     draftInput,
-    replay,
-    startNewProblem,
-    completeClearAnimation,
   };
 }
 

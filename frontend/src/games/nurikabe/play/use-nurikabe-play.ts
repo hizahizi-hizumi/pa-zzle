@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
+import { useCallback, useMemo, useRef, useState } from "react";
 import type { NurikabeDifficulty } from "@/games/nurikabe/difficulty";
 import {
   type NurikabeOperation,
@@ -13,7 +13,6 @@ import type {
   NurikabeSolveWorkload,
 } from "@/games/nurikabe/problem/problem";
 import type { NurikabePooledProblem } from "@/games/nurikabe/problem/problem-pool";
-import { selectNurikabeProblemForDifficulty } from "@/games/nurikabe/problem-selection";
 import type { NurikabeCycleDirection } from "@/games/nurikabe/puzzle/transitions";
 import {
   calculateNurikabePlayScore,
@@ -36,22 +35,19 @@ import {
 } from "@/games/nurikabe/session/session";
 import {
   applyPlaySession,
-  completePlayClearAnimation,
   type GamePlay,
   type GameProgress,
   type RestartableGamePlay,
-  startPlaySession,
   type UndoableGamePlay,
-  useSessionElapsedMs,
 } from "@/games/play";
 import { getNextOperationId } from "@/games/play-sound-effects";
-import {
-  restorePlayState,
-  savePlayState,
-} from "@/games/play-state-persistence";
-import { createProblemId, type ProblemId } from "@/games/problem-id";
-import { selectProblemAvoiding } from "@/games/problem-selection";
 import { calculateTimeDeltaMs, type SpeedScoreRule } from "@/games/score";
+import {
+  createReplay,
+  defineGamePlay,
+  restoreGamePlay,
+  useGamePlay,
+} from "@/games/use-game-play";
 
 export type NurikabeResult = NurikabeSessionResult & {
   workload: NurikabeSolveWorkload;
@@ -125,16 +121,6 @@ function applyOperation(
   return operation === null ? next : { ...next, operation };
 }
 
-function selectProblem(
-  difficulty: NurikabeDifficulty,
-  avoidedProblemId: ProblemId | undefined,
-): NurikabePooledProblem {
-  return selectProblemAvoiding(
-    (seed) => selectNurikabeProblemForDifficulty(difficulty, seed),
-    avoidedProblemId,
-  ).problem;
-}
-
 function clearOperationIfChanged(
   current: NurikabePlayState,
   next: NurikabePlayState,
@@ -145,30 +131,33 @@ function clearOperationIfChanged(
 /**
  * 問題集から引けない記録を再プレイできないものとして呼び出し側で扱えるよう、identity ではなく引いた問題を受け取る。
  */
+const nurikabePlayDefinition = defineGamePlay({
+  gameId: "nurikabe",
+  createState: createPlayState,
+  createHistoryEntry: (session) => session.puzzleState,
+  replay: createReplay<NurikabePlayState>(createNurikabeSession, {
+    operation: null,
+  }),
+  getSessionResult: getNurikabeSessionResult,
+  createResult: (sessionResult, { workload }) =>
+    createNurikabeResult(sessionResult, workload),
+});
+
 export function useNurikabePlay(
   difficulty: NurikabeDifficulty,
-  initialProblem?: NurikabePooledProblem,
-  avoidedProblemId?: ProblemId,
-  playProblemId?: ProblemId,
+  pooledProblem: NurikabePooledProblem,
+  problemId: ProblemId,
 ): NurikabePlay {
   const [play, setPlay] = useState(() =>
-    restorePlayState(
-      "nurikabe",
-      playProblemId,
-      () =>
-        createPlayState(
-          initialProblem ?? selectProblem(difficulty, avoidedProblemId),
-          Date.now(),
-        ),
-      { createHistoryEntry: (session) => session.puzzleState },
-    ),
+    restoreGamePlay(nurikabePlayDefinition, pooledProblem, problemId),
   );
-  useEffect(
-    () => savePlayState("nurikabe", playProblemId, play),
-    [playProblemId, play],
-  );
-  const { session, progress, problemIdentity, workload } = play;
-  const elapsedMs = useSessionElapsedMs(session);
+  const gamePlay = useGamePlay(nurikabePlayDefinition, {
+    difficulty,
+    problemId,
+    play,
+    setPlay,
+  });
+  const { session } = play;
   const nextOperationId = useRef(getNextOperationId(play.operation));
 
   const startStroke = useCallback(
@@ -249,51 +238,14 @@ export function useNurikabePlay(
     );
   }, []);
 
-  const replay = useCallback(() => {
-    const startedAt = Date.now();
-    setPlay((current) => ({
-      ...startPlaySession(
-        current,
-        createNurikabeSession(current.session.problem, startedAt),
-      ),
-      operation: null,
-    }));
-  }, []);
-
-  const startNewProblem = useCallback(() => {
-    setPlay(
-      createPlayState(
-        selectProblem(difficulty, createProblemId(problemIdentity)),
-        Date.now(),
-      ),
-    );
-  }, [difficulty, problemIdentity]);
-
-  const completeClearAnimation = useCallback(() => {
-    setPlay(completePlayClearAnimation);
-  }, []);
-
   const noticeClock = useNurikabeNoticeClock(session);
   const cells = useMemo(
     () => getNurikabeSessionCellViews(session, noticeClock),
     [session, noticeClock],
   );
 
-  const result = useMemo(() => {
-    const sessionResult = getNurikabeSessionResult(session);
-    return sessionResult ? createNurikabeResult(sessionResult, workload) : null;
-  }, [session, workload]);
-
   return {
-    difficulty,
-    problemIdentity,
-    session,
-    status: session.status,
-    progress,
-    startedAt: session.startedAt,
-    completedAt: session.clearedAt,
-    elapsedMs,
-    result,
+    ...gamePlay,
     width: session.puzzleState.width,
     height: session.puzzleState.height,
     cells,
@@ -307,9 +259,6 @@ export function useNurikabePlay(
     cancelStroke,
     undo,
     restart,
-    replay,
-    startNewProblem,
-    completeClearAnimation,
   };
 }
 

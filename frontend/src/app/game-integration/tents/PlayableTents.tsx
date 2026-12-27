@@ -1,10 +1,10 @@
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
 import {
   type CompletedGamePlay,
   usePlayableGame,
 } from "@/app/game-integration/playable-game";
 import { useRequestedProblem } from "@/app/game-integration/requested-problem";
 import { tentsCatalogEntry } from "@/app/game-integration/tents/tents-catalog-entry";
-import type { ProblemId } from "@/games/problem-id";
 import { createTentsDiagnosticSnapshot } from "@/games/tents/diagnostics";
 import type { TentsDifficulty } from "@/games/tents/difficulty";
 import {
@@ -45,7 +45,7 @@ export function PlayableTents({ difficulty, problemId }: PlayableTentsProps) {
     difficulty,
     problemId,
   );
-  const play = useTentsPlay(difficulty, requestedProblem, undefined, problemId);
+  const play = useTentsPlay(difficulty, requestedProblem, problemId);
   const { screenProps, diagnostics } = usePlayableGame({
     game: tentsCatalogEntry,
     play,

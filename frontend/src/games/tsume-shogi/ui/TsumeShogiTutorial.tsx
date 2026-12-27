@@ -13,7 +13,6 @@ import {
   type TutorialStageBoardIntro,
 } from "@/components/TutorialOverlay";
 import type { GameProgress } from "@/games/play";
-import { TSUME_SHOGI_DISPLAY_NAME } from "@/games/tsume-shogi/display-name";
 import {
   describeTsumeShogiOperation,
   type TsumeShogiOperation,
@@ -43,11 +42,9 @@ import {
   type TsumeShogiTutorialTarget,
   tsumeShogiTutorial,
 } from "@/games/tsume-shogi/tutorial/tutorial";
-import { TsumeShogiGround } from "@/games/tsume-shogi/ui/TsumeShogiGround";
 import { TsumeShogiHowToPlayDialog } from "@/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog";
 import { TsumeShogiTutorialBoard } from "@/games/tsume-shogi/ui/TsumeShogiTutorial/TsumeShogiTutorialBoard";
-import { tsumeShogiGroundDesign } from "@/games/tsume-shogi/ui/tsume-shogi-ground-design";
-import { tsumeShogiPictogram } from "@/games/tsume-shogi/ui/tsume-shogi-pictogram";
+import { tsumeShogiGameIdentity } from "@/games/tsume-shogi/ui/tsume-shogi-game-identity";
 import { useTsumeShogiSoundEffects } from "@/games/tsume-shogi/ui/use-tsume-shogi-sound-effects";
 import {
   completeTutorial,
@@ -394,12 +391,8 @@ export function TsumeShogiTutorial({
 
   return (
     <TutorialOverlay
-      presentation="stage"
       open={open}
-      title={TSUME_SHOGI_DISPLAY_NAME}
-      pictogram={tsumeShogiPictogram}
-      background={<TsumeShogiGround />}
-      groundDesign={tsumeShogiGroundDesign}
+      game={tsumeShogiGameIdentity}
       intro={tsumeShogiTutorial.intro}
       recap={tsumeShogiTutorial.rules.map((rule) => rule.label)}
       message={getMessage()}

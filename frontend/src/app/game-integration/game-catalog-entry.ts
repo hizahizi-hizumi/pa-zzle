@@ -1,3 +1,10 @@
+import {
+  createProblemId,
+  type ProblemId,
+  type ProblemIdentity,
+} from "@pa-zzle/shared/problem-id";
+import type { PlayAttempt } from "@pa-zzle/shared/records/play-attempt";
+import type { PlayRecord } from "@pa-zzle/shared/records/play-record";
 import type { ReactNode } from "react";
 import type { GamePictogramSource } from "@/components/GamePictogram";
 import type {
@@ -5,8 +12,6 @@ import type {
   ProblemFeatureAxisDisplay,
 } from "@/components/problem-features";
 import type { ClearedProblemSource } from "@/features/records/cleared-problem";
-import type { PlayAttempt } from "@/features/records/play-attempt";
-import type { PlayRecord } from "@/features/records/play-record";
 import type { PlayRecordDisplayDefinition } from "@/features/records/ui/play-record-display";
 import type { ZukanGameSource } from "@/features/zukan/zukan-collection";
 import { type DifficultyLevel, difficultyLevels } from "@/games/difficulty";
@@ -15,19 +20,9 @@ import type {
   ProblemFeatureAxis,
   ProblemFeatureValue,
 } from "@/games/problem-feature";
-import {
-  createProblemId,
-  type ProblemId,
-  type ProblemIdentity,
-} from "@/games/problem-id";
-import type { Path } from "@/router";
+import type { FeatureFlag } from "@/lib/feature-flags";
 
-export type GameHomePath = Exclude<
-  Extract<Path, `/puzzles/${string}`>,
-  `${string}/:${string}`
->;
-
-export type GamePlayPath = Extract<Path, `/puzzles/${string}/play/:problemId`>;
+export type GameHomePath = Extract<FeatureFlag, `/puzzles/${string}`>;
 
 export type RecordProblemPlayTarget = {
   difficulty: string;
@@ -35,7 +30,7 @@ export type RecordProblemPlayTarget = {
 };
 
 export type RecordProblemPlayDestination = RecordProblemPlayTarget & {
-  playPath: GamePlayPath;
+  gameId: string;
 };
 
 export type GameNavigation = {
@@ -79,8 +74,9 @@ export type GameCatalogEntry = {
   nameWords?: readonly string[];
   pictogram: GamePictogramSource;
   homePath: GameHomePath;
-  playPath: GamePlayPath;
   synchronousProblemNavigation?: boolean;
+  /** 問題を選んでいる間に読み込んでおき、プレイ画面で待つ時間を縮める。 */
+  preloadProblemPool?: () => void;
   playRecordDisplay: PlayRecordDisplayDefinition;
   recordProblemPlayTarget: (
     record: PlayRecord,

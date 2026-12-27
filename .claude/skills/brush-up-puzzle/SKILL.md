@@ -184,7 +184,7 @@ allowed-tools: Bash(python3 .claude/skills/brush-up-puzzle/scripts/measure-sound
    - 次の操作を、動きの完了待ちにしない
 3. 効果音を作り、強さを確かめる
    - 置き場所・形式・鳴らし方は `.claude/rules/game-structure.md` の「効果音」に従う
-   - 作り方は、リポジトリのルートにある前例の `scripts/assets/*_sounds.py` を読んで合わせる
+   - 作り方は、リポジトリのルートにある、そのゲームの今の書き出しのスクリプト（`scripts/assets/*_sounds.*`）に合わせ、無ければ `docs/開発/素材再生成.md` の「合成する効果音」に従う
    - `python3 .claude/skills/brush-up-puzzle/scripts/measure-sounds.py <作った音のパス…> <ほかのゲームの同じ種類の音のパス…>` を実行し、最大ラウドネスを長さと並べて読んで P7 を確かめる
      - ほかのゲームの音は `frontend/src/games/*/assets/sounds/` から選ぶ
 4. 部品の呼び方と操作の言葉を、選んだ題材の呼び方にそろえる

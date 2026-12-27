@@ -1,18 +1,18 @@
 import {
-  assertNurikabeClueGrid,
-  type NurikabeClueGrid,
-} from "@/games/nurikabe/puzzle/board";
-import {
-  isRecordedProblemIdentity,
-  type RecordedProblemIdentity,
-} from "@/games/problem-id";
-import type { ProblemSeed } from "@/games/problem-seed";
-import {
   isNonEmptyString,
   isNonNegativeInteger,
   isPositiveInteger,
   isRecordObject,
-} from "@/lib/type-guards";
+} from "@pa-zzle/shared/type-guards";
+import {
+  assertNurikabeClueGrid,
+  type NurikabeClueGrid,
+} from "@/games/nurikabe/puzzle/board";
+import type { ProblemSeed } from "@/games/problem-seed";
+import {
+  isRecordedProblemIdentity,
+  type RecordedProblemIdentity,
+} from "@/games/recorded-problem-identity";
 
 /** 答えはどの問題も1つで、クリアはルールで判定するので、答えを持たない。 */
 export type NurikabeProblem = NurikabeClueGrid;

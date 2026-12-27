@@ -1,3 +1,4 @@
+import { createProblemId } from "@pa-zzle/shared/problem-id";
 import { listPackingPuzzlePoolProblemIds } from "@/games/packing-puzzle/problem/problem-pool";
 import {
   canSelectPackingPuzzleProblemById,
@@ -5,7 +6,6 @@ import {
   selectPackingPuzzleProblemById,
   selectPackingPuzzleProblemForDifficulty,
 } from "@/games/packing-puzzle/problem-selection";
-import { createProblemId } from "@/games/problem-id";
 
 describe("selectPackingPuzzleProblemForDifficulty", () => {
   const poolProblemIds = listPackingPuzzlePoolProblemIds("3");

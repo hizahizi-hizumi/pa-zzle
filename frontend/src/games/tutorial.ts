@@ -32,7 +32,6 @@ export type TutorialMoveOutcome =
 export type TutorialIntro = {
   purpose: string;
   goalCaption: string;
-  startCaption?: string;
 };
 
 export type TutorialEntry = "home" | "play";

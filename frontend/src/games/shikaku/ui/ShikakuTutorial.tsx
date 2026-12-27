@@ -5,7 +5,6 @@ import {
   useRef,
   useState,
 } from "react";
-
 import { TutorialCrossFadeIntroScene } from "@/components/TutorialCrossFadeIntroScene";
 import {
   TutorialCue,
@@ -18,7 +17,6 @@ import {
   type TutorialStageBoardIntro,
 } from "@/components/TutorialOverlay";
 import type { GameProgress } from "@/games/play";
-import { SHIKAKU_DISPLAY_NAME } from "@/games/shikaku/display-name";
 import type { ShikakuOperation } from "@/games/shikaku/play/shikaku-play-state";
 import {
   getShikakuCellPosition,
@@ -47,12 +45,10 @@ import { listShikakuClearSteps } from "@/games/shikaku/ui/board/clear/clear-step
 import { ShikakuClearAnimation } from "@/games/shikaku/ui/board/clear/ShikakuClearAnimation";
 import { SHIKAKU_CANCEL_KEY } from "@/games/shikaku/ui/board/keyboard-input";
 import { ShikakuBoard } from "@/games/shikaku/ui/board/ShikakuBoard";
-import { ShikakuGround } from "@/games/shikaku/ui/ShikakuGround";
 import { ShikakuHowToPlayDialog } from "@/games/shikaku/ui/ShikakuHowToPlayDialog";
 import { useAlternatingItem } from "@/games/shikaku/ui/ShikakuTutorial/use-alternating-item";
 import { useHasSettled } from "@/games/shikaku/ui/ShikakuTutorial/use-has-settled";
-import { shikakuGroundDesign } from "@/games/shikaku/ui/shikaku-ground-design";
-import { shikakuPictogram } from "@/games/shikaku/ui/shikaku-pictogram";
+import { shikakuGameIdentity } from "@/games/shikaku/ui/shikaku-game-identity";
 import { useShikakuSoundEffects } from "@/games/shikaku/ui/use-shikaku-sound-effects";
 import {
   completeTutorial,
@@ -451,12 +447,8 @@ export function ShikakuTutorial({
 
   return (
     <TutorialOverlay
-      presentation="stage"
       open={open}
-      title={SHIKAKU_DISPLAY_NAME}
-      pictogram={shikakuPictogram}
-      background={<ShikakuGround />}
-      groundDesign={shikakuGroundDesign}
+      game={shikakuGameIdentity}
       intro={shikakuTutorial.intro}
       recap={shikakuTutorialRecap}
       message={getMessage()}

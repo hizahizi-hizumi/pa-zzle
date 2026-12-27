@@ -1,3 +1,5 @@
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
+import { isRecordObject } from "@pa-zzle/shared/type-guards";
 import type {
   ZukanViewedStatus,
   ZukanViewedStatuses,
@@ -7,14 +9,12 @@ import {
   difficultyLevels,
   parseDifficultyLevel,
 } from "@/games/difficulty";
-import type { ProblemId } from "@/games/problem-id";
 import { gameResultLevelsAscending } from "@/games/result";
 import {
   getDefaultStorage,
   type BrowserStorage as PlayRecordStorage,
   parseStoredJson,
 } from "@/lib/browser-storage";
-import { isRecordObject } from "@/lib/type-guards";
 
 /**
  * ゲームと難易度ごとのキーに分ける前の、全ゲームを並べた値。読むだけにし、書き換えない。

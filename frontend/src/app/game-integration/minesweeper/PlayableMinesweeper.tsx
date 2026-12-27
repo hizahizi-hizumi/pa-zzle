@@ -1,3 +1,4 @@
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
 import { minesweeperCatalogEntry } from "@/app/game-integration/minesweeper/minesweeper-catalog-entry";
 import { usePlayableGame } from "@/app/game-integration/playable-game";
 import { useRequestedProblem } from "@/app/game-integration/requested-problem";
@@ -12,7 +13,6 @@ import {
 import { selectMinesweeperProblemById } from "@/games/minesweeper/problem-selection";
 import { MinesweeperDiagnostics } from "@/games/minesweeper/ui/MinesweeperDiagnostics";
 import { MinesweeperPlay } from "@/games/minesweeper/ui/MinesweeperPlay";
-import type { ProblemId } from "@/games/problem-id";
 
 type PlayableMinesweeperProps = {
   difficulty: MinesweeperDifficulty;
@@ -28,12 +28,7 @@ export function PlayableMinesweeper({
     difficulty,
     problemId,
   );
-  const play = useMinesweeperPlay(
-    difficulty,
-    requestedProblem,
-    undefined,
-    problemId,
-  );
+  const play = useMinesweeperPlay(difficulty, requestedProblem, problemId);
   const { screenProps, diagnostics } = usePlayableGame({
     game: minesweeperCatalogEntry,
     play,

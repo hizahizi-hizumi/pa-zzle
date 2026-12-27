@@ -1,0 +1,49 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.5.13/schema.json",
+  "root": false,
+  "extends": "//",
+  "files": {
+    "includes": ["**", "!node_modules"]
+  },
+  "linter": {
+    "rules": {
+      "style": {
+        "noRestrictedImports": {
+          "level": "error",
+          "options": {
+            "patterns": [
+              {
+                "group": [
+                  "@/**",
+                  "pa-zzle-frontend",
+                  "pa-zzle-frontend/**",
+                  "@pa-zzle/**",
+                  "!@pa-zzle/shared/**",
+                  "@pa-zzle/**/../**",
+                  "./../**",
+                  "../**/frontend/**",
+                  "../**/shared/**",
+                  "../**/backend/**",
+                  "../**/problem-pools/**"
+                ],
+                "message": "[dependency/backend-boundary] backend は、自分の中を相対パスで、端末と共通の契約を @pa-zzle/shared/... で参照し、frontend・problem-pools へ依存しない。"
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "overrides": [
+    {
+      "includes": ["index.ts", "vitest.config.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noDefaultExport": "off"
+          }
+        }
+      }
+    }
+  ]
+}

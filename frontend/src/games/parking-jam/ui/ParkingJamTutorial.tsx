@@ -12,7 +12,6 @@ import {
   type TutorialPlayStart,
   type TutorialStageBoardIntro,
 } from "@/components/TutorialOverlay";
-import { PARKING_JAM_DISPLAY_NAME } from "@/games/parking-jam/display-name";
 import type { ParkingJamOperation } from "@/games/parking-jam/play/use-parking-jam-play";
 import type {
   ParkingJamDirection,
@@ -39,7 +38,6 @@ import {
   ParkingJamBoard,
   type ParkingJamDeparture,
 } from "@/games/parking-jam/ui/board/ParkingJamBoard";
-import { ParkingJamGround } from "@/games/parking-jam/ui/ParkingJamGround";
 import { ParkingJamHowToPlayDialog } from "@/games/parking-jam/ui/ParkingJamHowToPlayDialog";
 import {
   ParkingJamTutorialBoardFocus,
@@ -47,8 +45,7 @@ import {
   type ParkingJamTutorialMark,
 } from "@/games/parking-jam/ui/ParkingJamTutorial/ParkingJamTutorialBoardFocus";
 import { ParkingJamTutorialGoalScene } from "@/games/parking-jam/ui/ParkingJamTutorial/ParkingJamTutorialGoalScene";
-import { parkingJamGroundDesign } from "@/games/parking-jam/ui/parking-jam-ground-design";
-import { parkingJamPictogram } from "@/games/parking-jam/ui/parking-jam-pictogram";
+import { parkingJamGameIdentity } from "@/games/parking-jam/ui/parking-jam-game-identity";
 import { useParkingJamSoundEffects } from "@/games/parking-jam/ui/use-parking-jam-sound-effects";
 import type { GameProgress } from "@/games/play";
 import {
@@ -446,12 +443,8 @@ export function ParkingJamTutorial({
 
   return (
     <TutorialOverlay
-      presentation="stage"
       open={open}
-      title={PARKING_JAM_DISPLAY_NAME}
-      pictogram={parkingJamPictogram}
-      background={<ParkingJamGround />}
-      groundDesign={parkingJamGroundDesign}
+      game={parkingJamGameIdentity}
       intro={parkingJamTutorial.intro}
       recap={parkingJamTutorial.rules.map((rule) => rule.label)}
       message={getMessage()}

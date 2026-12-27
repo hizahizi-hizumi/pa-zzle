@@ -1,25 +1,17 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
+import { useCallback, useRef, useState } from "react";
 import {
   applyPlaySession,
   completePlayClearAnimation,
   type GamePlay,
   type GameProgress,
   type RestartableGamePlay,
-  startPlaySession,
-  useSessionElapsedMs,
 } from "@/games/play";
 import { getNextOperationId } from "@/games/play-sound-effects";
-import {
-  restorePlayState,
-  savePlayState,
-} from "@/games/play-state-persistence";
-import { createProblemId, type ProblemId } from "@/games/problem-id";
-import { selectProblemAvoiding } from "@/games/problem-selection";
 import { calculateTimeDeltaMs, type SpeedScoreRule } from "@/games/score";
 import type { SlidePuzzleDifficulty } from "@/games/slide-puzzle/difficulty";
 import type { SlidePuzzleProblemIdentity } from "@/games/slide-puzzle/problem/problem";
 import type { SlidePuzzlePooledProblem } from "@/games/slide-puzzle/problem/problem-pool";
-import { selectSlidePuzzleProblemForDifficulty } from "@/games/slide-puzzle/problem-selection";
 import {
   getSlidePuzzleKeyboardSlide,
   getSlidePuzzleSlide,
@@ -45,6 +37,12 @@ import {
   type SlidePuzzleSessionResult,
   slideSlidePuzzleSessionTile,
 } from "@/games/slide-puzzle/session/session";
+import {
+  createReplay,
+  defineGamePlay,
+  restoreGamePlay,
+  useGamePlay,
+} from "@/games/use-game-play";
 
 export type SlidePuzzleOperation =
   | {
@@ -132,16 +130,6 @@ function createPlayState(
   };
 }
 
-function selectProblem(
-  difficulty: SlidePuzzleDifficulty,
-  avoidedProblemId: ProblemId | undefined,
-): SlidePuzzlePooledProblem {
-  return selectProblemAvoiding(
-    (seed) => selectSlidePuzzleProblemForDifficulty(difficulty, seed),
-    avoidedProblemId,
-  ).problem;
-}
-
 function slideTileInPlay(
   current: SlidePuzzlePlayState,
   tileIndex: number,
@@ -177,30 +165,37 @@ function slideTileInPlay(
   };
 }
 
+const slidePuzzlePlayDefinition = defineGamePlay({
+  gameId: "slide-puzzle",
+  createState: createPlayState,
+  createHistoryEntry: null,
+  replay: createReplay<SlidePuzzlePlayState>(createSlidePuzzleSession, {
+    operation: null,
+  }),
+  getSessionResult: getSlidePuzzleSessionResult,
+  createResult: (sessionResult, { problemIdentity, optimalMoveCount }) =>
+    createSlidePuzzleResult(
+      sessionResult,
+      problemIdentity.conditions.size,
+      optimalMoveCount,
+    ),
+});
+
 export function useSlidePuzzlePlay(
   difficulty: SlidePuzzleDifficulty,
-  initialProblem?: SlidePuzzlePooledProblem,
-  avoidedProblemId?: ProblemId,
-  playProblemId?: ProblemId,
+  pooledProblem: SlidePuzzlePooledProblem,
+  problemId: ProblemId,
 ): SlidePuzzlePlay {
-  const [play, setPlay] = useState<SlidePuzzlePlayState>(() =>
-    restorePlayState(
-      "slide-puzzle",
-      playProblemId,
-      () =>
-        createPlayState(
-          initialProblem ?? selectProblem(difficulty, avoidedProblemId),
-          Date.now(),
-        ),
-      { createHistoryEntry: null },
-    ),
+  const [play, setPlay] = useState(() =>
+    restoreGamePlay(slidePuzzlePlayDefinition, pooledProblem, problemId),
   );
-  useEffect(
-    () => savePlayState("slide-puzzle", playProblemId, play),
-    [playProblemId, play],
-  );
-  const { session, problemIdentity, optimalMoveCount } = play;
-  const elapsedMs = useSessionElapsedMs(session);
+  const gamePlay = useGamePlay(slidePuzzlePlayDefinition, {
+    difficulty,
+    problemId,
+    play,
+    setPlay,
+  });
+  const { session, optimalMoveCount } = play;
   const nextOperationId = useRef(getNextOperationId(play.operation));
 
   const slideTile = useCallback((tileIndex: number) => {
@@ -247,26 +242,6 @@ export function useSlidePuzzlePlay(
     });
   }, []);
 
-  const replay = useCallback(() => {
-    const startedAt = Date.now();
-    setPlay((current) => ({
-      ...startPlaySession(
-        current,
-        createSlidePuzzleSession(current.session.problem, startedAt),
-      ),
-      operation: null,
-    }));
-  }, []);
-
-  const startNewProblem = useCallback(() => {
-    setPlay(
-      createPlayState(
-        selectProblem(difficulty, createProblemId(problemIdentity)),
-        Date.now(),
-      ),
-    );
-  }, [difficulty, problemIdentity]);
-
   const completeClearAnimation = useCallback(() => {
     setPlay((current) => {
       const next = completePlayClearAnimation(current);
@@ -274,24 +249,8 @@ export function useSlidePuzzlePlay(
     });
   }, []);
 
-  const boardSize = problemIdentity.conditions.size;
-  const result = useMemo(() => {
-    const sessionResult = getSlidePuzzleSessionResult(session);
-    return sessionResult
-      ? createSlidePuzzleResult(sessionResult, boardSize, optimalMoveCount)
-      : null;
-  }, [boardSize, optimalMoveCount, session]);
-
   return {
-    difficulty,
-    problemIdentity,
-    session,
-    status: session.status,
-    progress: play.progress,
-    startedAt: session.startedAt,
-    completedAt: session.clearedAt,
-    elapsedMs,
-    result,
+    ...gamePlay,
     board: session.puzzleState,
     moveCount: session.moveCount,
     restartCount: session.restartCount,
@@ -301,8 +260,6 @@ export function useSlidePuzzlePlay(
     slideTile,
     slideInDirection,
     restart,
-    replay,
-    startNewProblem,
     completeClearAnimation,
   };
 }

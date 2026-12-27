@@ -21,7 +21,7 @@ import type {
   NumberSnakeExampleDefinition,
   NumberSnakeExampleHint,
   NumberSnakeFigure,
-} from "@/games/number-snake/ui/NumberSnakeHowToPlayDialog/figure-boards";
+} from "@/games/number-snake/tutorial/figure-boards";
 
 const EXAMPLE_OPERATED_AT = 0;
 

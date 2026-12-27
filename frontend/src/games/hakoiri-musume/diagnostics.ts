@@ -1,4 +1,9 @@
 import {
+  isNonNegativeInteger,
+  isPositiveInteger,
+  isRecordObject,
+} from "@pa-zzle/shared/type-guards";
+import {
   createInternalDiagnosticSnapshot,
   type InternalDiagnosticFormat,
   type InternalDiagnosticSnapshot,
@@ -17,11 +22,6 @@ import {
   type HakoiriMusumeWorkload,
   listHakoiriMusumePoolEntries,
 } from "@/games/hakoiri-musume/problem/problem-pool";
-import {
-  isNonNegativeInteger,
-  isPositiveInteger,
-  isRecordObject,
-} from "@/lib/type-guards";
 
 type HakoiriMusumeWorkloadFeatures = HakoiriMusumeWorkload & {
   emptyCellCount: number;

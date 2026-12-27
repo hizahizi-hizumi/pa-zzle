@@ -1,8 +1,6 @@
+import { createProblemId } from "@pa-zzle/shared/problem-id";
 import { act, cleanup, renderHook } from "@testing-library/react";
-
 import { savePlayState } from "@/games/play-state-persistence";
-import { createProblemId } from "@/games/problem-id";
-import { createProblemSeed } from "@/games/problem-seed";
 import {
   _private,
   type TentsOperation,
@@ -20,18 +18,11 @@ import {
   type TentsSession,
 } from "@/games/tents/session/session";
 
-vi.mock("@/games/problem-seed", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/games/problem-seed")>()),
-  createProblemSeed: vi.fn(),
-}));
-
 type HookResult = { current: ReturnType<typeof useTentsPlay> };
 
 const { createPlayState } = _private;
 
 const difficulty = "1";
-const initialSeed = "use-tents-play";
-const otherSeed = "use-tents-play-other";
 const startedAt = 1_000;
 
 const layout = parseTentsSolvedLayout([
@@ -85,9 +76,7 @@ function renderRestoredPlay(
     session,
     operation,
   } satisfies ReturnType<typeof createPlayState>);
-  return renderHook(() =>
-    useTentsPlay(difficulty, pooled, undefined, problemId),
-  ).result;
+  return renderHook(() => useTentsPlay(difficulty, pooled, problemId)).result;
 }
 
 function isEmpty({ board }: ReturnType<typeof useTentsPlay>): boolean {
@@ -96,20 +85,23 @@ function isEmpty({ board }: ReturnType<typeof useTentsPlay>): boolean {
 
 afterEach(() => {
   cleanup();
-  vi.mocked(createProblemSeed).mockReset();
 });
 
 describe("useTentsPlay", () => {
-  describe("難易度だけを渡した場合", () => {
-    const selected = selectTentsProblemForDifficulty(difficulty, initialSeed);
+  describe("問題集の問題を渡した場合", () => {
+    const selected = selectTentsProblemForDifficulty(
+      difficulty,
+      "use-tents-play",
+    );
     let result: HookResult;
 
     beforeEach(() => {
-      vi.mocked(createProblemSeed).mockReturnValueOnce(initialSeed);
-      ({ result } = renderHook(() => useTentsPlay(difficulty)));
+      ({ result } = renderHook(() =>
+        useTentsPlay(difficulty, selected, createProblemId(selected.identity)),
+      ));
     });
 
-    test("seed で問題集から選んだ問題の、何も置いていない盤面でプレイを始めること", () => {
+    test("渡した問題の、何も置いていない盤面でプレイを始めること", () => {
       const play = result.current;
 
       expect(isEmpty(play)).toBe(true);
@@ -247,7 +239,7 @@ describe("useTentsPlay", () => {
       act(() => beforeReopening.current.sweepGrass([0]));
       cleanup();
       result = renderHook(() =>
-        useTentsPlay(difficulty, initial, undefined, problemId),
+        useTentsPlay(difficulty, initial, problemId),
       ).result;
     });
 
@@ -375,54 +367,6 @@ describe("useTentsPlay", () => {
       expect(play.progress).toBe("playing");
       expect(play.problemIdentity).toEqual(initial.identity);
       expect(isEmpty(play)).toBe(true);
-    });
-  });
-
-  describe("問題集の問題を遊んでいる場合", () => {
-    const current = selectTentsProblemForDifficulty(difficulty, initialSeed);
-    const other = selectTentsProblemForDifficulty(difficulty, otherSeed);
-    let result: HookResult;
-
-    beforeEach(() => {
-      result = renderRestoredPlay(
-        current,
-        cycleTentsSessionCell(
-          createTentsSession(current.problem, startedAt),
-          current.problem.board.squares.indexOf("ground"),
-          "forward",
-          2_000,
-        ),
-      );
-    });
-
-    describe("新しい seed が別の問題を指す場合", () => {
-      beforeEach(() => {
-        vi.mocked(createProblemSeed).mockReturnValueOnce(otherSeed);
-      });
-
-      test("別の問題で、その問題を何も置いていない盤面から始めること", () => {
-        act(() => result.current.startNewProblem());
-        const play = result.current;
-
-        expect(play.progress).toBe("playing");
-        expect(play.problemIdentity).toEqual(other.identity);
-        expect(isEmpty(play)).toBe(true);
-      });
-    });
-
-    describe("最初の新しい seed が今と同じ問題を指す場合", () => {
-      beforeEach(() => {
-        vi.mocked(createProblemSeed)
-          .mockReturnValueOnce(initialSeed)
-          .mockReturnValueOnce(otherSeed);
-      });
-
-      test("別の問題で、seed を引き直して別の問題を始めること", () => {
-        act(() => result.current.startNewProblem());
-        const { problemIdentity } = result.current;
-
-        expect(problemIdentity).toEqual(other.identity);
-      });
     });
   });
 });

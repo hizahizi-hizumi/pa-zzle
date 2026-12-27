@@ -1,3 +1,4 @@
+import { createProblemId } from "@pa-zzle/shared/problem-id";
 import { difficultyLevels } from "@/games/difficulty";
 import { generateNanpureProblem } from "@/games/nanpure/problem/generator";
 import { createNanpureProblemIdentity } from "@/games/nanpure/problem/problem";
@@ -10,7 +11,6 @@ import {
   toNanpurePooledProblem,
   toNanpurePoolIdentity,
 } from "@/games/nanpure/problem/problem-pool";
-import { createProblemId } from "@/games/problem-id";
 
 const { problem } = generateNanpureProblem(
   createNanpureProblemIdentity("naked-single", 0),

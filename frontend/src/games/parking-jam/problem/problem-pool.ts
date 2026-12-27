@@ -1,3 +1,4 @@
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
 import type { ParkingJamDifficulty } from "@/games/parking-jam/difficulty";
 import {
   PARKING_JAM_GENERATOR_VERSION,
@@ -10,7 +11,7 @@ import {
   createCountFeatureValue,
   type ProblemFeatureAxis,
 } from "@/games/problem-feature";
-import { createProblemPoolIndex, type ProblemId } from "@/games/problem-id";
+import { createProblemPoolIndex } from "@/games/problem-pool-index";
 
 export type ParkingJamProblemPoolConditions = readonly [
   width: number,

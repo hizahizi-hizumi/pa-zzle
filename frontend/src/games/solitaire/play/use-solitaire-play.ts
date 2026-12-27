@@ -1,28 +1,24 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
+import {
+  isPositiveInteger,
+  isRecordObject,
+  matchesFieldGuards,
+} from "@pa-zzle/shared/type-guards";
+import { useCallback, useRef, useState } from "react";
 import {
   applyPlaySession,
-  completePlayClearAnimation,
   type GamePlay,
   type GameProgress,
   type RestartableGamePlay,
-  startPlaySession,
   type UndoableGamePlay,
-  useSessionElapsedMs,
 } from "@/games/play";
 import { getNextOperationId } from "@/games/play-sound-effects";
-import {
-  type PlayStateCodec,
-  restorePlayState,
-  savePlayState,
-} from "@/games/play-state-persistence";
-import { createProblemId, type ProblemId } from "@/games/problem-id";
-import { selectProblemAvoiding } from "@/games/problem-selection";
+import type { PlayStateCodec } from "@/games/play-state-persistence";
 import type { SpeedScoreRule } from "@/games/score";
 import type { SolitaireDifficulty } from "@/games/solitaire/difficulty";
 import type { SolitaireProblemIdentity } from "@/games/solitaire/problem/problem";
 import type { SolitairePooledProblem } from "@/games/solitaire/problem/problem-pool";
 import type { SolitaireSolveWorkload } from "@/games/solitaire/problem/workload";
-import { selectSolitaireProblemForDifficulty } from "@/games/solitaire/problem-selection";
 import {
   findSolitaireFoundationProgress,
   type SolitaireFoundationProgress,
@@ -61,10 +57,11 @@ import {
   undoSolitaireSession,
 } from "@/games/solitaire/session/session";
 import {
-  isPositiveInteger,
-  isRecordObject,
-  matchesFieldGuards,
-} from "@/lib/type-guards";
+  createReplay,
+  defineGamePlay,
+  restoreGamePlay,
+  useGamePlay,
+} from "@/games/use-game-play";
 
 export type SolitaireOperation =
   | {
@@ -198,16 +195,6 @@ function createPlayState(
   };
 }
 
-function selectProblem(
-  difficulty: SolitaireDifficulty,
-  avoidedProblemId: ProblemId | undefined,
-): SolitairePooledProblem {
-  return selectProblemAvoiding(
-    (seed) => selectSolitaireProblemForDifficulty(difficulty, seed),
-    avoidedProblemId,
-  ).problem;
-}
-
 function selectPileInPlay(
   current: SolitairePlayState,
   pile: SolitairePile,
@@ -277,37 +264,38 @@ function findProgress(state: SolitaireState): SolitaireFoundationProgress {
   return progress;
 }
 
+const solitairePlayDefinition = defineGamePlay({
+  gameId: "solitaire",
+  createState: createPlayState,
+  codec: solitairePlayStateCodec,
+  createHistoryEntry: ({ puzzleState }) => ({
+    state: puzzleState,
+    move: { kind: "draw" },
+  }),
+  replay: createReplay<SolitairePlayState>(createSolitaireSession, {
+    selectedSource: null,
+    operation: null,
+  }),
+  getSessionResult: getSolitaireSessionResult,
+  createResult: (sessionResult, { workload }) =>
+    createSolitaireResult(sessionResult, workload),
+});
+
 export function useSolitairePlay(
   difficulty: SolitaireDifficulty,
-  initialProblem?: SolitairePooledProblem,
-  avoidedProblemId?: ProblemId,
-  playProblemId?: ProblemId,
+  pooledProblem: SolitairePooledProblem,
+  problemId: ProblemId,
 ): SolitairePlay {
-  const [play, setPlay] = useState<SolitairePlayState>(() =>
-    restorePlayState(
-      "solitaire",
-      playProblemId,
-      () =>
-        createPlayState(
-          initialProblem ?? selectProblem(difficulty, avoidedProblemId),
-          Date.now(),
-        ),
-      {
-        codec: solitairePlayStateCodec,
-        createHistoryEntry: ({ puzzleState }) => ({
-          state: puzzleState,
-          move: { kind: "draw" },
-        }),
-      },
-    ),
+  const [play, setPlay] = useState(() =>
+    restoreGamePlay(solitairePlayDefinition, pooledProblem, problemId),
   );
-  useEffect(
-    () =>
-      savePlayState("solitaire", playProblemId, play, solitairePlayStateCodec),
-    [playProblemId, play],
-  );
-  const { session, problemIdentity, workload } = play;
-  const elapsedMs = useSessionElapsedMs(session);
+  const gamePlay = useGamePlay(solitairePlayDefinition, {
+    difficulty,
+    problemId,
+    play,
+    setPlay,
+  });
+  const { session } = play;
   const nextOperationId = useRef(getNextOperationId(play.operation));
 
   const selectPile = useCallback((pile: SolitairePile) => {
@@ -331,31 +319,6 @@ export function useSolitairePlay(
     );
   }, []);
 
-  const replay = useCallback(() => {
-    const startedAt = Date.now();
-    setPlay((current) => ({
-      ...startPlaySession(
-        current,
-        createSolitaireSession(current.session.problem, startedAt),
-      ),
-      selectedSource: null,
-      operation: null,
-    }));
-  }, []);
-
-  const startNewProblem = useCallback(() => {
-    setPlay(
-      createPlayState(
-        selectProblem(difficulty, createProblemId(problemIdentity)),
-        Date.now(),
-      ),
-    );
-  }, [difficulty, problemIdentity]);
-
-  const completeClearAnimation = useCallback(() => {
-    setPlay(completePlayClearAnimation);
-  }, []);
-
   const { puzzleState } = session;
   const isStuck =
     session.status === "playing" && findProgress(puzzleState) === "unreachable";
@@ -364,23 +327,9 @@ export function useSolitairePlay(
     isStuck &&
     operation?.type === "moved" &&
     findProgress(operation.stateBefore) !== "unreachable";
-  const result = useMemo(() => {
-    const sessionResult = getSolitaireSessionResult(session);
-    return sessionResult
-      ? createSolitaireResult(sessionResult, workload)
-      : null;
-  }, [session, workload]);
 
   return {
-    difficulty,
-    problemIdentity,
-    session,
-    status: session.status,
-    progress: play.progress,
-    startedAt: session.startedAt,
-    completedAt: session.clearedAt,
-    elapsedMs,
-    result,
+    ...gamePlay,
     state: puzzleState,
     moveCount: session.moveCount,
     retractedMoveCount: session.retractedMoveCount,
@@ -393,9 +342,6 @@ export function useSolitairePlay(
     selectPile,
     undo,
     restart,
-    replay,
-    startNewProblem,
-    completeClearAnimation,
   };
 }
 

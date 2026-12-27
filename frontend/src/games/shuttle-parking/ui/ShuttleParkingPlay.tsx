@@ -7,7 +7,6 @@ import type {
 } from "@/games/play";
 import { PLAY_OPERATION_LABELS } from "@/games/play-vocabulary";
 import type { ShuttleParkingDifficulty } from "@/games/shuttle-parking/difficulty";
-import { SHUTTLE_PARKING_DISPLAY_NAME } from "@/games/shuttle-parking/display-name";
 import type {
   ShuttleParkingOperation,
   ShuttleParkingResult,
@@ -18,9 +17,8 @@ import type { ShuttleParkingState } from "@/games/shuttle-parking/puzzle/rules";
 import { ShuttleParkingScene } from "@/games/shuttle-parking/ui/board/ShuttleParkingScene";
 import { ShuttleParkingResultScreen } from "@/games/shuttle-parking/ui/result/ShuttleParkingResultScreen";
 import { ShuttleParkingBlockedAnnouncement } from "@/games/shuttle-parking/ui/ShuttleParkingBlockedAnnouncement";
-import { ShuttleParkingGround } from "@/games/shuttle-parking/ui/ShuttleParkingGround";
 import { ShuttleParkingStuckNotice } from "@/games/shuttle-parking/ui/ShuttleParkingStuckNotice";
-import { shuttleParkingGroundDesign } from "@/games/shuttle-parking/ui/shuttle-parking-ground-design";
+import { shuttleParkingGameIdentity } from "@/games/shuttle-parking/ui/shuttle-parking-game-identity";
 import { useShuttleParkingSoundEffects } from "@/games/shuttle-parking/ui/use-shuttle-parking-sound-effects";
 
 type ShuttleParkingPlayProps = GamePlayScreenProps<
@@ -68,9 +66,7 @@ export function ShuttleParkingPlay({
     <GamePlayFrame
       progress={progress}
       result={result}
-      title={SHUTTLE_PARKING_DISPLAY_NAME}
-      background={<ShuttleParkingGround />}
-      groundDesign={shuttleParkingGroundDesign}
+      game={shuttleParkingGameIdentity}
       metrics={[
         {
           type: "count",

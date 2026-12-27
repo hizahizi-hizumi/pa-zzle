@@ -1,5 +1,6 @@
 import { useId } from "react";
 import { Link } from "react-router";
+import type { GameHomePath } from "@/app/game-integration/game-catalog-entry";
 import { SettingsLink } from "@/app/navigation/SettingsLink";
 import type { GamePictogramSource } from "@/components/GamePictogram";
 import type { DifficultyLevel } from "@/games/difficulty";
@@ -18,7 +19,7 @@ type GameSelectionGalleryProps = {
     name: string;
     pictogram: GamePictogramSource;
     sheetPreview?: GameSelectionSheetPreview;
-    to: Path;
+    to: GameHomePath;
     isUnreleased: boolean;
   }[];
   recordsTo: Path;

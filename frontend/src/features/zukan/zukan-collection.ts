@@ -1,19 +1,19 @@
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
+import {
+  getAbandonedPlayAttempts,
+  type PlayAttempt,
+} from "@pa-zzle/shared/records/play-attempt";
+import type { PlayRecord } from "@pa-zzle/shared/records/play-record";
 import {
   type ClearedProblemSource,
   toClearedProblem,
 } from "@/features/records/cleared-problem";
-import {
-  getAbandonedPlayAttempts,
-  type PlayAttempt,
-} from "@/features/records/play-attempt";
-import type { PlayRecord } from "@/features/records/play-record";
 import type { PlayRecordClearPerformance } from "@/features/records/play-record-definition";
 import {
   type DifficultyLevel,
   difficultyLevels,
   parseDifficultyLevel,
 } from "@/games/difficulty";
-import type { ProblemId } from "@/games/problem-id";
 import { type GameResultLevel, getGameResultLevel } from "@/games/result";
 
 export type ZukanPlaySource = ClearedProblemSource & {

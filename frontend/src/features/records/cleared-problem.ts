@@ -1,4 +1,5 @@
-import type { PlayRecord } from "@/features/records/play-record";
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
+import type { PlayRecord } from "@pa-zzle/shared/records/play-record";
 import {
   getPlayRecordMetricValue,
   PLAY_SCORE_METRIC_ID,
@@ -6,7 +7,6 @@ import {
   type PlayRecordDefinition,
 } from "@/features/records/play-record-definition";
 import { type DifficultyLevel, parseDifficultyLevel } from "@/games/difficulty";
-import type { ProblemId } from "@/games/problem-id";
 
 export type ClearedProblemSource = {
   id: string;

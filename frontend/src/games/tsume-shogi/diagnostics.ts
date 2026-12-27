@@ -1,4 +1,9 @@
 import {
+  isNonEmptyString,
+  isNonNegativeInteger,
+  isRecordObject,
+} from "@pa-zzle/shared/type-guards";
+import {
   createInternalDiagnosticSnapshot,
   type InternalDiagnosticFormat,
   type InternalDiagnosticSnapshot,
@@ -26,11 +31,6 @@ import type {
   TsumeShogiProblemPoolReference,
 } from "@/games/tsume-shogi/problem/problem-pool";
 import { restoreTsumeShogiProblem } from "@/games/tsume-shogi/problem-selection";
-import {
-  isNonEmptyString,
-  isNonNegativeInteger,
-  isRecordObject,
-} from "@/lib/type-guards";
 
 export type TsumeShogiDiagnosticSnapshot = InternalDiagnosticSnapshot<
   "tsume-shogi",

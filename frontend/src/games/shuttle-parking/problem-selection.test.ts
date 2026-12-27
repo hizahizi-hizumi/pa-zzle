@@ -1,28 +1,9 @@
-import { createProblemId } from "@/games/problem-id";
+import { createProblemId } from "@pa-zzle/shared/problem-id";
 import { listShuttleParkingPoolProblemIds } from "@/games/shuttle-parking/problem/problem-pool";
 import {
   canSelectShuttleParkingProblemById,
   selectShuttleParkingProblemById,
-  selectShuttleParkingProblemForDifficulty,
 } from "@/games/shuttle-parking/problem-selection";
-
-describe("selectShuttleParkingProblemForDifficulty", () => {
-  test("同じ seed から同じ問題を選ぶこと", () => {
-    const first = selectShuttleParkingProblemForDifficulty("3", "same-seed");
-
-    const second = selectShuttleParkingProblemForDifficulty("3", "same-seed");
-
-    expect(second).toEqual(first);
-  });
-
-  test("そのレベルの問題集から選ぶこと", () => {
-    const selected = selectShuttleParkingProblemForDifficulty("4", "level-4");
-
-    expect(listShuttleParkingPoolProblemIds("4")).toContain(
-      createProblemId(selected.identity),
-    );
-  });
-});
 
 describe("selectShuttleParkingProblemById", () => {
   const [problemId] = listShuttleParkingPoolProblemIds("2");

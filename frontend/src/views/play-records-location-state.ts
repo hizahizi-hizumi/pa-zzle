@@ -2,7 +2,7 @@ import {
   isNonNegativeFiniteNumber,
   isPositiveInteger,
   isRecordObject,
-} from "@/lib/type-guards";
+} from "@pa-zzle/shared/type-guards";
 
 export type PlayRecordsLocationState = {
   shownEntryCount: number;

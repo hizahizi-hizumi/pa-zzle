@@ -9,7 +9,6 @@ import { HowToPlayScoreRow } from "@/components/HowToPlayScoreRow";
 import { HowToPlaySection } from "@/components/HowToPlaySection";
 import { howToPlayAvailabilityClassNames } from "@/components/how-to-play-availability";
 import { playMenuOperationItems } from "@/components/play-menu-operations";
-import { MINESWEEPER_DISPLAY_NAME } from "@/games/minesweeper/display-name";
 import {
   MINESWEEPER_MISTAKE_PENALTY,
   MINESWEEPER_SCORE_MAXIMUMS,
@@ -29,19 +28,13 @@ import { GoalPlayback } from "@/games/minesweeper/ui/MinesweeperHowToPlayDialog/
 import { HowToPlayBoard } from "@/games/minesweeper/ui/MinesweeperHowToPlayDialog/HowToPlayBoard";
 import { MistakeCountFlows } from "@/games/minesweeper/ui/MinesweeperHowToPlayDialog/MistakeCountFlows";
 import { TouchableExample } from "@/games/minesweeper/ui/MinesweeperHowToPlayDialog/TouchableExample";
-import { minesweeperGroundDesign } from "@/games/minesweeper/ui/minesweeper-ground-design";
-import { minesweeperPictogram } from "@/games/minesweeper/ui/minesweeper-pictogram";
+import { minesweeperGameIdentity } from "@/games/minesweeper/ui/minesweeper-game-identity";
 import { SCORE_ITEM_LABELS } from "@/games/play-vocabulary";
 
 type MinesweeperHowToPlayDialogProps = {
   open: boolean;
   onClose: () => void;
   onOpenTutorial?: () => void;
-};
-
-const game = {
-  name: MINESWEEPER_DISPLAY_NAME,
-  pictogram: minesweeperPictogram,
 };
 
 const steppedMineMeasure = "踏んだ地雷";
@@ -97,8 +90,7 @@ export function MinesweeperHowToPlayDialog({
   return (
     <HowToPlayOverlay
       open={open}
-      game={game}
-      groundDesign={minesweeperGroundDesign}
+      game={minesweeperGameIdentity}
       description="数字を/手がかりに/地雷ではない/マスを/すべて/開く/パズルです。"
       goal={<GoalPlayback />}
       onClose={onClose}

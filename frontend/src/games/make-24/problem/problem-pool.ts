@@ -1,3 +1,4 @@
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
 import type { Make24Difficulty } from "@/games/make-24/difficulty";
 import {
   createMake24ProblemIdentity,
@@ -16,7 +17,7 @@ import {
   createCountFeatureValue,
   type ProblemFeatureAxis,
 } from "@/games/problem-feature";
-import { createProblemPoolIndex, type ProblemId } from "@/games/problem-id";
+import { createProblemPoolIndex } from "@/games/problem-pool-index";
 
 /**
  * 問題集の1問。小さい順に並べた4つの数と、生成時の分析結果

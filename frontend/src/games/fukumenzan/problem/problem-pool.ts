@@ -1,3 +1,4 @@
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
 import type { FukumenzanDifficulty } from "@/games/fukumenzan/difficulty";
 import {
   assertFukumenzanProblem,
@@ -18,7 +19,7 @@ import {
   createCountFeatureValue,
   type ProblemFeatureAxis,
 } from "@/games/problem-feature";
-import { createProblemPoolIndex, type ProblemId } from "@/games/problem-id";
+import { createProblemPoolIndex } from "@/games/problem-pool-index";
 
 // identity.seedと同じ符号化を使う。
 export type FukumenzanProblemPoolEntry = string;
@@ -33,7 +34,7 @@ export type FukumenzanProblemPool = {
   levels: Record<FukumenzanDifficulty, readonly FukumenzanProblemPoolEntry[]>;
 };
 
-/** 生成時に一意解とレベルを確かめた問題集（`generate:fukumenzan-pool`）。 */
+/** 生成時に一意解とレベルを確かめた問題集（`problem-pools/fukumenzan/generate.ts`）。 */
 const problemPool = problemPoolJson as FukumenzanProblemPool;
 
 export function decodeFukumenzanPoolProblem(

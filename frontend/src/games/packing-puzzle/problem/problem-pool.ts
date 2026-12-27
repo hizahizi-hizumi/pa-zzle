@@ -1,3 +1,4 @@
+import { createProblemId, type ProblemId } from "@pa-zzle/shared/problem-id";
 import { difficultyLevels } from "@/games/difficulty";
 import type { PackingPuzzleDifficulty } from "@/games/packing-puzzle/difficulty";
 import {
@@ -19,11 +20,7 @@ import {
   createCountFeatureValue,
   type ProblemFeatureAxis,
 } from "@/games/problem-feature";
-import {
-  createProblemId,
-  createProblemPoolIndex,
-  type ProblemId,
-} from "@/games/problem-id";
+import { createProblemPoolIndex } from "@/games/problem-pool-index";
 
 /**
  * 問題集の1問。

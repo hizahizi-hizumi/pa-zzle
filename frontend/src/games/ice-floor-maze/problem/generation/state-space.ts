@@ -245,16 +245,6 @@ function describeLayout({
     : `${mask}:${snowDirections}:${blocks.join(",")}`;
 }
 
-export function getSnowDirection(
-  rules: ElementRules,
-  layout: Layout,
-  element: number,
-): number {
-  return ((layout.mask >>> element) & 1) === 1
-    ? (layout.snowDirections >>> (2 * rules.snowSlot[element]!)) & 3
-    : -1;
-}
-
 // 呼び出しごとに同じ作業用の値を書き換える。
 export type SlideOutcome = {
   end: number;

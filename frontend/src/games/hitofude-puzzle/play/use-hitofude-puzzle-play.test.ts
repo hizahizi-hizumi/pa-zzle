@@ -1,5 +1,5 @@
+import { createProblemId } from "@pa-zzle/shared/problem-id";
 import { act, cleanup, renderHook } from "@testing-library/react";
-
 import {
   _private,
   createHitofudePuzzleResult,
@@ -20,26 +20,16 @@ import {
   type HitofudePuzzleSession,
 } from "@/games/hitofude-puzzle/session/session";
 import { savePlayState } from "@/games/play-state-persistence";
-import { createProblemId } from "@/games/problem-id";
-import { createProblemSeed } from "@/games/problem-seed";
-
-vi.mock("@/games/problem-seed", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/games/problem-seed")>()),
-  createProblemSeed: vi.fn(),
-}));
 
 type HookResult = { current: ReturnType<typeof useHitofudePuzzlePlay> };
 
 const { createPlayState } = _private;
 
 const difficulty = "1";
-const initialSeed = "use-hitofude-puzzle-play-a";
-const otherSeed = "use-hitofude-puzzle-play-b";
 const initial = selectHitofudePuzzleProblemForDifficulty(
   difficulty,
-  initialSeed,
+  "use-hitofude-puzzle-play-a",
 );
-const other = selectHitofudePuzzleProblemForDifficulty(difficulty, otherSeed);
 const { solution } = generateHitofudePuzzleProblem(initial.identity);
 const problemId = createProblemId(initial.identity);
 
@@ -64,9 +54,8 @@ function renderRestoredPlay(
     blockedMove,
     pathNotice,
   } satisfies ReturnType<typeof createPlayState>);
-  return renderHook(() =>
-    useHitofudePuzzlePlay(difficulty, initial, undefined, problemId),
-  ).result;
+  return renderHook(() => useHitofudePuzzlePlay(difficulty, initial, problemId))
+    .result;
 }
 
 function tap(result: HookResult, cell: number): void {
@@ -106,21 +95,19 @@ function findCellAwayFromStart(): number {
 
 afterEach(() => {
   cleanup();
-  vi.mocked(createProblemSeed).mockReset();
 });
 
 describe("useHitofudePuzzlePlay", () => {
-  describe("seed で問題を選んで始めた場合", () => {
+  describe("問題を渡した場合", () => {
     let result: HookResult;
 
     beforeEach(() => {
-      vi.mocked(createProblemSeed)
-        .mockReturnValueOnce(initialSeed)
-        .mockReturnValueOnce(otherSeed);
-      ({ result } = renderHook(() => useHitofudePuzzlePlay(difficulty)));
+      ({ result } = renderHook(() =>
+        useHitofudePuzzlePlay(difficulty, initial, problemId),
+      ));
     });
 
-    test("seed で選んだ問題の、道が始点だけの盤面でプレイを始めること", () => {
+    test("渡した問題の、道が始点だけの盤面でプレイを始めること", () => {
       const { board, path, progress, problemIdentity } = result.current;
 
       expect(board).toEqual(initial.problem);
@@ -134,14 +121,6 @@ describe("useHitofudePuzzlePlay", () => {
 
       expect(playResult).toBeNull();
     });
-
-    test("別の問題を始めると、今の問題を避けて選んだ問題で始めること", () => {
-      act(() => result.current.startNewProblem());
-      const { problemIdentity, board } = result.current;
-
-      expect(createProblemId(problemIdentity)).not.toBe(problemId);
-      expect(board).toEqual(other.problem);
-    });
   });
 
   describe("道が始点だけの盤面の場合", () => {
@@ -149,7 +128,7 @@ describe("useHitofudePuzzlePlay", () => {
 
     beforeEach(() => {
       ({ result } = renderHook(() =>
-        useHitofudePuzzlePlay(difficulty, initial),
+        useHitofudePuzzlePlay(difficulty, initial, problemId),
       ));
     });
 
@@ -379,21 +358,6 @@ describe("useHitofudePuzzlePlay", () => {
       expect(progress).toBe("playing");
       expect(path).toEqual([initial.problem.start]);
       expect(problemIdentity).toEqual(initial.identity);
-    });
-  });
-
-  describe("最初の問題を渡した場合", () => {
-    let result: HookResult;
-
-    beforeEach(() => {
-      ({ result } = renderHook(() => useHitofudePuzzlePlay(difficulty, other)));
-    });
-
-    test("渡した問題で始めること", () => {
-      const { board, problemIdentity } = result.current;
-
-      expect(board).toEqual(other.problem);
-      expect(problemIdentity).toEqual(other.identity);
     });
   });
 });

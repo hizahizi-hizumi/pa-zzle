@@ -1,3 +1,4 @@
+import { createProblemId } from "@pa-zzle/shared/problem-id";
 import { act, cleanup, renderHook } from "@testing-library/react";
 import {
   type KotobaAteOperation,
@@ -14,10 +15,10 @@ import {
   type KotobaAtePooledProblem,
   listKotobaAtePoolProblemIds,
 } from "@/games/kotoba-ate/problem/problem-pool";
+import { selectKotobaAteProblemById } from "@/games/kotoba-ate/problem-selection";
 import { createKotobaAteDraft } from "@/games/kotoba-ate/puzzle/draft";
 import { KOTOBA_ATE_GUESS_LIMIT } from "@/games/kotoba-ate/puzzle/rules";
 import { pauseSavedPlay, savePlayState } from "@/games/play-state-persistence";
-import { createProblemId } from "@/games/problem-id";
 
 function repeatKana(kana: string): string {
   return kana.repeat(4);
@@ -63,9 +64,7 @@ function renderPlay({
     { ...initial, session, operation },
     kotobaAtePlayStateCodec,
   );
-  const { result } = renderHook(() =>
-    useKotobaAtePlay("1", pooled, undefined, problemId),
-  );
+  const { result } = renderHook(() => useKotobaAtePlay("1", pooled, problemId));
   return result;
 }
 
@@ -81,28 +80,24 @@ afterEach(() => {
 describe("useKotobaAtePlay", () => {
   let result: HookResult;
 
-  describe("難易度だけで始めた場合", () => {
+  describe("問題集の問題を渡した場合", () => {
+    const selected = selectKotobaAteProblemById(
+      "3",
+      listKotobaAtePoolProblemIds("3")[0]!,
+    )!;
+
     beforeEach(() => {
-      ({ result } = renderHook(() => useKotobaAtePlay("3")));
+      ({ result } = renderHook(() =>
+        useKotobaAtePlay("3", selected, createProblemId(selected.identity)),
+      ));
     });
 
-    test("その難易度の問題集の問題を、1文字だけ開いた盤面で始めること", () => {
+    test("渡した問題を、1文字だけ開いた盤面で始めること", () => {
       const { problemIdentity, markedWords, openedKana } = result.current;
 
-      expect(listKotobaAtePoolProblemIds("3")).toContain(
-        createProblemId(problemIdentity),
-      );
+      expect(problemIdentity).toEqual(selected.identity);
       expect(markedWords).toEqual([]);
       expect(openedKana.filter((kana) => kana !== null)).toHaveLength(1);
-    });
-
-    test("別の問題を始めると、同じ難易度の違う問題を始めること", () => {
-      const firstProblemId = createProblemId(result.current.problemIdentity);
-      act(() => result.current.startNewProblem());
-      const nextProblemId = createProblemId(result.current.problemIdentity);
-
-      expect(nextProblemId).not.toBe(firstProblemId);
-      expect(listKotobaAtePoolProblemIds("3")).toContain(nextProblemId);
     });
   });
 
@@ -182,7 +177,7 @@ describe("useKotobaAtePlay", () => {
 
     test("戻ると、止める前の経過時間を示すこと", () => {
       const { result: reopened } = renderHook(() =>
-        useKotobaAtePlay("1", pooled, undefined, problemId),
+        useKotobaAtePlay("1", pooled, problemId),
       );
       const { elapsedMs } = reopened.current;
 

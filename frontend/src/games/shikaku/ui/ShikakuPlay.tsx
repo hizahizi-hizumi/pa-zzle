@@ -6,7 +6,6 @@ import type {
   UndoableGamePlayScreenProps,
 } from "@/games/play";
 import type { ShikakuDifficulty } from "@/games/shikaku/difficulty";
-import { SHIKAKU_DISPLAY_NAME } from "@/games/shikaku/display-name";
 import type { ShikakuOperation } from "@/games/shikaku/play/shikaku-play-state";
 import type { ShikakuResult } from "@/games/shikaku/play/use-shikaku-play";
 import type {
@@ -19,9 +18,8 @@ import { listShikakuClearSteps } from "@/games/shikaku/ui/board/clear/clear-step
 import { ShikakuClearAnimation } from "@/games/shikaku/ui/board/clear/ShikakuClearAnimation";
 import { ShikakuBoard } from "@/games/shikaku/ui/board/ShikakuBoard";
 import { ShikakuResultScreen } from "@/games/shikaku/ui/result/ShikakuResultScreen";
-import { ShikakuGround } from "@/games/shikaku/ui/ShikakuGround";
 import { ShikakuStatusAnnouncement } from "@/games/shikaku/ui/ShikakuPlay/ShikakuStatusAnnouncement";
-import { shikakuGroundDesign } from "@/games/shikaku/ui/shikaku-ground-design";
+import { shikakuGameIdentity } from "@/games/shikaku/ui/shikaku-game-identity";
 import { useShikakuSoundEffects } from "@/games/shikaku/ui/use-shikaku-sound-effects";
 
 type ShikakuPlayProps = GamePlayScreenProps<ShikakuDifficulty, ShikakuResult> &
@@ -69,9 +67,7 @@ export function ShikakuPlay({
     <GamePlayFrame
       progress={progress}
       result={result}
-      title={SHIKAKU_DISPLAY_NAME}
-      background={<ShikakuGround />}
-      groundDesign={shikakuGroundDesign}
+      game={shikakuGameIdentity}
       metrics={[{ type: "elapsed-time", elapsedMs }]}
       canRestart={canRestart}
       onRestart={onRestart}

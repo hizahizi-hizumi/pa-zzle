@@ -7,7 +7,6 @@ import type {
   UndoableGamePlayScreenProps,
 } from "@/games/play";
 import type { TentsDifficulty } from "@/games/tents/difficulty";
-import { TENTS_DISPLAY_NAME } from "@/games/tents/display-name";
 import type {
   TentsOperation,
   TentsResult,
@@ -20,8 +19,7 @@ import { TentsClearAnimation } from "@/games/tents/ui/board/clear/TentsClearAnim
 import { TentsBoard } from "@/games/tents/ui/board/TentsBoard";
 import { TentsResultScreen } from "@/games/tents/ui/result/TentsResultScreen";
 import { TENTS_REMOVED_TENT_LABEL } from "@/games/tents/ui/score-vocabulary";
-import { TentsGround } from "@/games/tents/ui/TentsGround";
-import { tentsGroundDesign } from "@/games/tents/ui/tents-ground-design";
+import { tentsGameIdentity } from "@/games/tents/ui/tents-game-identity";
 import {
   playTreeRustleSound,
   useTentsSoundEffects,
@@ -77,9 +75,7 @@ export function TentsPlay({
     <GamePlayFrame
       progress={progress}
       result={result}
-      title={TENTS_DISPLAY_NAME}
-      background={<TentsGround />}
-      groundDesign={tentsGroundDesign}
+      game={tentsGameIdentity}
       metrics={[
         {
           type: "count",

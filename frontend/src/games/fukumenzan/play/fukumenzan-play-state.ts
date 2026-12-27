@@ -1,3 +1,7 @@
+import {
+  isNonNegativeInteger,
+  isRecordObject,
+} from "@pa-zzle/shared/type-guards";
 import type { FukumenzanProblemIdentity } from "@/games/fukumenzan/problem/problem";
 import type { FukumenzanWorkload } from "@/games/fukumenzan/problem/workload";
 import { listFukumenzanLetters } from "@/games/fukumenzan/puzzle/equation";
@@ -10,7 +14,6 @@ import type { FukumenzanSession } from "@/games/fukumenzan/session/session";
 import type { GameProgress } from "@/games/play";
 import type { PlayStateCodec } from "@/games/play-state-persistence";
 import { isPausedMs } from "@/games/session";
-import { isNonNegativeInteger, isRecordObject } from "@/lib/type-guards";
 
 // 遊び方から戻っても選んだまま続けられるよう、選択を挑戦と一緒に保存する。
 export type FukumenzanSelection =

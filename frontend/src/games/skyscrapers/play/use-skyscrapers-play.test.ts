@@ -1,7 +1,6 @@
+import { createProblemId } from "@pa-zzle/shared/problem-id";
 import { act, cleanup, renderHook } from "@testing-library/react";
 import { savePlayState } from "@/games/play-state-persistence";
-import { createProblemId } from "@/games/problem-id";
-import { createProblemSeed } from "@/games/problem-seed";
 import {
   _private,
   type SkyscrapersOperation,
@@ -10,24 +9,12 @@ import {
 import { SKYSCRAPERS_GENERATOR_VERSION } from "@/games/skyscrapers/problem/problem";
 import type { SkyscrapersPooledProblem } from "@/games/skyscrapers/problem/problem-pool";
 import { selectSkyscrapersProblemForDifficulty } from "@/games/skyscrapers/problem-selection";
-import {
-  isSkyscrapersCityEmpty,
-  parseSkyscrapersBoard,
-} from "@/games/skyscrapers/puzzle/board";
+import { parseSkyscrapersBoard } from "@/games/skyscrapers/puzzle/board";
 import {
   inputSkyscrapersSessionHeight,
   type SkyscrapersSession,
   selectSkyscrapersSessionCell,
 } from "@/games/skyscrapers/session/session";
-
-vi.mock("@/games/problem-seed", async (importOriginal) => {
-  const original =
-    await importOriginal<typeof import("@/games/problem-seed")>();
-  return {
-    ...original,
-    createProblemSeed: vi.fn(original.createProblemSeed),
-  };
-});
 
 type HookResult = { current: ReturnType<typeof useSkyscrapersPlay> };
 
@@ -102,8 +89,7 @@ function renderRestoredPlay(
     session,
     operation,
   });
-  return renderHook(() => useSkyscrapersPlay("1", pooled, undefined, problemId))
-    .result;
+  return renderHook(() => useSkyscrapersPlay("1", pooled, problemId)).result;
 }
 
 afterEach(() => {
@@ -112,14 +98,17 @@ afterEach(() => {
 });
 
 describe("useSkyscrapersPlay", () => {
-  describe("難易度だけを渡した場合", () => {
+  describe("問題集の問題を渡した場合", () => {
+    const selected = selectSkyscrapersProblemForDifficulty("1", "current");
     let result: HookResult;
 
     beforeEach(() => {
-      ({ result } = renderHook(() => useSkyscrapersPlay("1")));
+      ({ result } = renderHook(() =>
+        useSkyscrapersPlay("1", selected, createProblemId(selected.identity)),
+      ));
     });
 
-    test("問題集の問題を、何も建っていない街から始めること", () => {
+    test("渡した問題を、何も建っていない街から始めること", () => {
       const { city, progress, canInputHeight, canUndo } = result.current;
 
       expect(city.lots.every(({ height }) => height === null)).toBe(true);
@@ -220,40 +209,6 @@ describe("useSkyscrapersPlay", () => {
         silent: true,
       });
       expect(city.lots[0]?.height).toBeNull();
-    });
-  });
-
-  describe("メモに切り替えてビルとメモを置いた、問題集の問題の場合", () => {
-    const seeds = { current: "current", next: "next" };
-    const [current, next] = [seeds.current, seeds.next].map((seed) =>
-      selectSkyscrapersProblemForDifficulty("1", seed),
-    );
-    let result: HookResult;
-
-    beforeEach(() => {
-      vi.mocked(createProblemSeed)
-        .mockReturnValueOnce(seeds.current)
-        .mockReturnValueOnce(seeds.next);
-      ({ result } = renderHook(() => useSkyscrapersPlay("1", current)));
-      act(() => {
-        result.current.selectCell(0);
-        result.current.inputHeight(1);
-        result.current.selectCell(1);
-        result.current.toggleMemoInput();
-        result.current.inputHeight(2);
-      });
-    });
-
-    test("別の問題を選ぶと、今の問題を避けて選び直し、何も置いていない街から始めること", () => {
-      act(() => result.current.startNewProblem());
-      const { problemIdentity, status, inputMode, operation, session } =
-        result.current;
-
-      expect(problemIdentity).toEqual(next?.identity);
-      expect(status).toBe("playing");
-      expect(inputMode).toBe("building");
-      expect(operation).toBeNull();
-      expect(isSkyscrapersCityEmpty(session.puzzleState)).toBe(true);
     });
   });
 

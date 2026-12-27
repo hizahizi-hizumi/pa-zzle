@@ -1,3 +1,5 @@
+import type { PlayAttempt } from "@pa-zzle/shared/records/play-attempt";
+import type { PlayRecord } from "@pa-zzle/shared/records/play-record";
 import {
   useDeferredValue,
   useEffect,
@@ -5,15 +7,12 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-
 import {
   type GameCatalogEntry,
   toZukanGameSource,
 } from "@/app/game-integration/game-catalog-entry";
 import { usePlayHistoryImport } from "@/features/records/hooks/use-play-history-import";
 import { usePlayRecords } from "@/features/records/hooks/use-play-records";
-import type { PlayAttempt } from "@/features/records/play-attempt";
-import type { PlayRecord } from "@/features/records/play-record";
 import {
   readPlayAttemptsSnapshot,
   subscribePlayAttempts,

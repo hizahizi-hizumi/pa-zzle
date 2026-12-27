@@ -1,8 +1,17 @@
 import {
   createPlayRecordId,
   type PlayRecord,
-} from "@/features/records/play-record";
-import type { PlayRecordDefinition } from "@/features/records/play-record-definition";
+} from "@pa-zzle/shared/records/play-record";
+import {
+  isNonNegativeFiniteNumber,
+  isNonNegativeInteger,
+  isPositiveInteger,
+  isRecordObject,
+} from "@pa-zzle/shared/type-guards";
+import {
+  createPlayRecordDefinition,
+  createPlayRecordValueReader,
+} from "@/features/records/play-record-definition";
 import { parseDifficultyLevel } from "@/games/difficulty";
 import {
   type IceFloorMazeDifficulty,
@@ -24,12 +33,6 @@ import {
   calculateIceFloorMazeTimeDeltaMs,
   getIceFloorMazeSpeedReference,
 } from "@/games/ice-floor-maze/score";
-import {
-  isNonNegativeFiniteNumber,
-  isNonNegativeInteger,
-  isPositiveInteger,
-  isRecordObject,
-} from "@/lib/type-guards";
 
 const ICE_FLOOR_MAZE_GAME_ID = "ice-floor-maze";
 const ICE_FLOOR_MAZE_PLAY_RECORD_PAYLOAD_VERSION = 1;
@@ -175,86 +178,58 @@ export function restoreIceFloorMazeRecordedResult(
   };
 }
 
-function getIceFloorMazePlayRecordScore(record: PlayRecord): number | null {
-  if (!isIceFloorMazePlayRecord(record)) {
-    return null;
-  }
-
-  const { elapsedMs, moveCount, optimalMoveCount } = record.payload.performance;
-  return calculateIceFloorMazePlayScore({
-    elapsedMs,
-    moveCount,
-    speedReference: getIceFloorMazeSpeedReference(
-      record.payload.problemIdentity,
-    ),
-    optimalMoveCount,
-  }).total;
-}
-
-function getIceFloorMazePlayRecordTimeDelta(record: PlayRecord): number | null {
-  if (!isIceFloorMazePlayRecord(record)) {
-    return null;
-  }
-
-  const { elapsedMs, optimalMoveCount } = record.payload.performance;
-  return calculateIceFloorMazeTimeDeltaMs({
-    elapsedMs,
-    speedReference: getIceFloorMazeSpeedReference(
-      record.payload.problemIdentity,
-    ),
-    optimalMoveCount,
-  });
-}
-
-function getIceFloorMazePlayRecordMoveDelta(record: PlayRecord): number | null {
-  if (!isIceFloorMazePlayRecord(record)) {
-    return null;
-  }
-
-  const { moveCount, optimalMoveCount } = record.payload.performance;
-  return calculateIceFloorMazeMoveDelta({ moveCount, optimalMoveCount });
-}
-
-export type IceFloorMazePlayRecordMetricId =
-  | "play-score"
-  | "time-delta-ms"
-  | "move-delta";
-
-export const iceFloorMazePlayRecordDefinition = {
-  gameId: ICE_FLOOR_MAZE_GAME_ID,
-  isRecord: isIceFloorMazePlayRecord,
-  getComparisonKey(record) {
-    return isIceFloorMazePlayRecord(record) ? record.payload.difficulty : null;
-  },
-  getClearPerformance(record) {
-    if (!isIceFloorMazePlayRecord(record)) {
-      return null;
-    }
+const getIceFloorMazePlayRecordScore = createPlayRecordValueReader(
+  isIceFloorMazePlayRecord,
+  (record) => {
     const { elapsedMs, moveCount, optimalMoveCount } =
       record.payload.performance;
-    return {
+    return calculateIceFloorMazePlayScore({
       elapsedMs,
-      moves: { completionMoveCount: moveCount, optimalMoveCount },
-    };
+      moveCount,
+      speedReference: getIceFloorMazeSpeedReference(
+        record.payload.problemIdentity,
+      ),
+      optimalMoveCount,
+    }).total;
   },
-  personalBestMetrics: [
-    {
-      id: "play-score",
-      direction: "higher",
-      getValue: getIceFloorMazePlayRecordScore,
-    },
-    {
-      id: "time-delta-ms",
-      direction: "lower",
-      getValue: getIceFloorMazePlayRecordTimeDelta,
-    },
+);
+
+const getIceFloorMazePlayRecordTimeDelta = createPlayRecordValueReader(
+  isIceFloorMazePlayRecord,
+  (record) => {
+    const { elapsedMs, optimalMoveCount } = record.payload.performance;
+    return calculateIceFloorMazeTimeDeltaMs({
+      elapsedMs,
+      speedReference: getIceFloorMazeSpeedReference(
+        record.payload.problemIdentity,
+      ),
+      optimalMoveCount,
+    });
+  },
+);
+
+const getIceFloorMazePlayRecordMoveDelta = createPlayRecordValueReader(
+  isIceFloorMazePlayRecord,
+  ({ payload }) => calculateIceFloorMazeMoveDelta(payload.performance),
+);
+
+export const iceFloorMazePlayRecordDefinition = createPlayRecordDefinition({
+  gameId: ICE_FLOOR_MAZE_GAME_ID,
+  isRecord: isIceFloorMazePlayRecord,
+  getScore: getIceFloorMazePlayRecordScore,
+  getTimeDelta: getIceFloorMazePlayRecordTimeDelta,
+  additionalMetrics: [
     {
       id: "move-delta",
       direction: "lower",
       getValue: getIceFloorMazePlayRecordMoveDelta,
     },
   ],
-} satisfies PlayRecordDefinition<IceFloorMazePlayRecordMetricId>;
+  getClearCounts({ payload }) {
+    const { moveCount, optimalMoveCount } = payload.performance;
+    return { moves: { completionMoveCount: moveCount, optimalMoveCount } };
+  },
+});
 
 export const _private = {
   getIceFloorMazePlayRecordScore,

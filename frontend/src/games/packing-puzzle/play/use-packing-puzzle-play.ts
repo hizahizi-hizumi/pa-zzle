@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
+import { useCallback, useRef, useState } from "react";
 import type { PackingPuzzleDifficulty } from "@/games/packing-puzzle/difficulty";
 import {
   describePackingPuzzleOperation,
@@ -8,7 +9,6 @@ import {
 import type { PackingPuzzleProblemIdentity } from "@/games/packing-puzzle/problem/problem";
 import type { PackingPuzzlePooledProblem } from "@/games/packing-puzzle/problem/problem-pool";
 import type { PackingPuzzleWorkload } from "@/games/packing-puzzle/problem/workload";
-import { selectPackingPuzzleProblemForDifficulty } from "@/games/packing-puzzle/problem-selection";
 import type { PackingPuzzleCell } from "@/games/packing-puzzle/puzzle/shape";
 import {
   calculatePackingPuzzlePlayScore,
@@ -28,21 +28,18 @@ import {
 } from "@/games/packing-puzzle/session/session";
 import {
   applyPlaySession,
-  completePlayClearAnimation,
   type GamePlay,
   type GameProgress,
   type RestartableGamePlay,
-  startPlaySession,
-  useSessionElapsedMs,
 } from "@/games/play";
 import { getNextOperationId } from "@/games/play-sound-effects";
-import {
-  restorePlayState,
-  savePlayState,
-} from "@/games/play-state-persistence";
-import { createProblemId, type ProblemId } from "@/games/problem-id";
-import { selectProblemAvoiding } from "@/games/problem-selection";
 import type { SpeedScoreRule } from "@/games/score";
+import {
+  createReplay,
+  defineGamePlay,
+  restoreGamePlay,
+  useGamePlay,
+} from "@/games/use-game-play";
 
 export type PackingPuzzleResult = PackingPuzzleSessionResult & {
   workload: PackingPuzzleWorkload;
@@ -130,41 +127,33 @@ function applyAction(
     : { ...next, operation: { ...operation, id: operationId } };
 }
 
-function selectProblem(
-  difficulty: PackingPuzzleDifficulty,
-  avoidedProblemId: ProblemId | undefined,
-): PackingPuzzlePooledProblem {
-  return selectProblemAvoiding(
-    (seed) => selectPackingPuzzleProblemForDifficulty(difficulty, seed),
-    avoidedProblemId,
-  ).problem;
-}
+const packingPuzzlePlayDefinition = defineGamePlay({
+  gameId: "packing-puzzle",
+  createState: createPlayState,
+  createHistoryEntry: null,
+  replay: createReplay<PackingPuzzlePlayState>(createPackingPuzzleSession, {
+    operation: null,
+  }),
+  getSessionResult: getPackingPuzzleSessionResult,
+  createResult: (sessionResult, { workload }) =>
+    createPackingPuzzleResult(sessionResult, workload),
+});
 
 export function usePackingPuzzlePlay(
   difficulty: PackingPuzzleDifficulty,
-  // 問題集から引けない記録を遊び直せないものとして呼び出し側で扱えるよう、identity ではなく引いた問題を受け取る。
-  initialProblem?: PackingPuzzlePooledProblem,
-  avoidedProblemId?: ProblemId,
-  playProblemId?: ProblemId,
+  pooledProblem: PackingPuzzlePooledProblem,
+  problemId: ProblemId,
 ): PackingPuzzlePlay {
   const [play, setPlay] = useState(() =>
-    restorePlayState(
-      "packing-puzzle",
-      playProblemId,
-      () =>
-        createPlayState(
-          initialProblem ?? selectProblem(difficulty, avoidedProblemId),
-          Date.now(),
-        ),
-      { createHistoryEntry: null },
-    ),
+    restoreGamePlay(packingPuzzlePlayDefinition, pooledProblem, problemId),
   );
-  useEffect(
-    () => savePlayState("packing-puzzle", playProblemId, play),
-    [playProblemId, play],
-  );
-  const { session, progress, problemIdentity, workload } = play;
-  const elapsedMs = useSessionElapsedMs(session);
+  const gamePlay = useGamePlay(packingPuzzlePlayDefinition, {
+    difficulty,
+    problemId,
+    play,
+    setPlay,
+  });
+  const { session } = play;
 
   const nextOperationId = useRef(getNextOperationId(play.operation));
 
@@ -195,55 +184,13 @@ export function usePackingPuzzlePlay(
     });
   }, []);
 
-  const replay = useCallback(() => {
-    const startedAt = Date.now();
-    setPlay((current) => ({
-      ...startPlaySession(
-        current,
-        createPackingPuzzleSession(current.session.problem, startedAt),
-      ),
-      operation: null,
-    }));
-  }, []);
-
-  const startNewProblem = useCallback(() => {
-    setPlay(
-      createPlayState(
-        selectProblem(difficulty, createProblemId(problemIdentity)),
-        Date.now(),
-      ),
-    );
-  }, [difficulty, problemIdentity]);
-
-  const completeClearAnimation = useCallback(() => {
-    setPlay(completePlayClearAnimation);
-  }, []);
-
-  const result = useMemo(() => {
-    const sessionResult = getPackingPuzzleSessionResult(session);
-    return sessionResult
-      ? createPackingPuzzleResult(sessionResult, workload)
-      : null;
-  }, [session, workload]);
-
   return {
-    difficulty,
-    problemIdentity,
-    session,
-    status: session.status,
-    progress,
-    startedAt: session.startedAt,
-    completedAt: session.clearedAt,
-    elapsedMs,
-    result,
+    ...gamePlay,
     operation: play.operation,
     canRestart: canRestartPackingPuzzleSession(session),
     tapPiece,
     dropPiece,
     restart,
-    replay,
-    startNewProblem,
-    completeClearAnimation,
   };
 }
 

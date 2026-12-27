@@ -1,3 +1,4 @@
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
 import type { LoopPuzzleDifficulty } from "@/games/loop-puzzle/difficulty";
 import {
   assertLoopPuzzleProblem,
@@ -20,7 +21,7 @@ import {
   createCountFeatureValue,
   type ProblemFeatureAxis,
 } from "@/games/problem-feature";
-import { createProblemPoolIndex, type ProblemId } from "@/games/problem-id";
+import { createProblemPoolIndex } from "@/games/problem-pool-index";
 
 const clueRemovalCheckByCode = {
   d: "clue-and-dot",

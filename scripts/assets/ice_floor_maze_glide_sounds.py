@@ -5,18 +5,14 @@
 
 from __future__ import annotations
 
-import subprocess
 from dataclasses import dataclass
-from pathlib import Path
 
 import numpy as np
-from numpy.typing import NDArray
 
-REPOSITORY = Path(__file__).resolve().parents[2]
-SOUND_DIRECTORY = REPOSITORY / "frontend/src/games/ice-floor-maze/assets/sounds"
-SAMPLE_RATE = 48000
+from sound_synthesis.game_sound_directory import game_sound_directory
+from sound_synthesis.pcm_flac import SAMPLE_RATE, Signal, write_flac
 
-Signal = NDArray[np.float64]
+SOUND_DIRECTORY = game_sound_directory("ice-floor-maze")
 
 
 @dataclass(frozen=True)
@@ -70,24 +66,10 @@ def render(glide: Glide) -> Signal:
     return signal / np.abs(signal).max() * 10 ** (glide.peak_dbfs / 20)
 
 
-def write_flac(signal: Signal, path: Path) -> None:
-    """他の効果音と同じ、モノラル・16bit・48kHz の FLAC（PADDING なし）で書き出す。"""
-    pcm = np.round(signal * 32767).astype("<i2").tobytes()
-    subprocess.run(
-        [
-            "ffmpeg", "-y", "-loglevel", "error",
-            "-f", "s16le", "-ar", str(SAMPLE_RATE), "-ac", "1", "-i", "-",
-            "-c:a", "flac", "-compression_level", "8", "-map_metadata", "-1", "-bitexact",
-            str(path),
-        ],
-        input=pcm,
-        check=True,
-    )
-
-
 def main() -> None:
+    encoder_options = ["-compression_level", "8", "-map_metadata", "-1", "-bitexact"]
     for glide in GLIDES:
-        write_flac(render(glide), SOUND_DIRECTORY / f"{glide.name}.flac")
+        write_flac(SOUND_DIRECTORY / f"{glide.name}.flac", render(glide), encoder_options)
 
 
 if __name__ == "__main__":

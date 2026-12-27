@@ -1,3 +1,4 @@
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
 import { loopPuzzleCatalogEntry } from "@/app/game-integration/loop-puzzle/loop-puzzle-catalog-entry";
 import {
   type CompletedGamePlay,
@@ -19,7 +20,6 @@ import type { LoopPuzzleProblemIdentity } from "@/games/loop-puzzle/problem/prob
 import { selectLoopPuzzleProblemById } from "@/games/loop-puzzle/problem-selection";
 import { LoopPuzzleDiagnostics } from "@/games/loop-puzzle/ui/LoopPuzzleDiagnostics";
 import { LoopPuzzlePlay } from "@/games/loop-puzzle/ui/LoopPuzzlePlay";
-import type { ProblemId } from "@/games/problem-id";
 
 type PlayableLoopPuzzleProps = {
   difficulty: LoopPuzzleDifficulty;
@@ -48,12 +48,7 @@ export function PlayableLoopPuzzle({
     difficulty,
     problemId,
   );
-  const play = useLoopPuzzlePlay(
-    difficulty,
-    requestedProblem,
-    undefined,
-    problemId,
-  );
+  const play = useLoopPuzzlePlay(difficulty, requestedProblem, problemId);
   const { screenProps, diagnostics } = usePlayableGame({
     game: loopPuzzleCatalogEntry,
     play,

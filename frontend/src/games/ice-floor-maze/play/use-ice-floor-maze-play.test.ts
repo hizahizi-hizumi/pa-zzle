@@ -1,5 +1,5 @@
+import { createProblemId } from "@pa-zzle/shared/problem-id";
 import { act, cleanup, renderHook } from "@testing-library/react";
-
 import {
   _private,
   type IceFloorMazeBlockedInput,
@@ -17,40 +17,8 @@ import {
   undoIceFloorMazeSession,
 } from "@/games/ice-floor-maze/session/session";
 import { savePlayState } from "@/games/play-state-persistence";
-import { createProblemId } from "@/games/problem-id";
-import * as problemSeed from "@/games/problem-seed";
 
 // 停止点19から到達できる15・5・7のどこからもゴールに止まれない詰み通知用の盤面。
-vi.mock("@/games/ice-floor-maze/problem-selection", async () => {
-  const { parseIceFloorMazeBoard } = await import(
-    "@/games/ice-floor-maze/puzzle/board"
-  );
-  return {
-    selectIceFloorMazeProblemForDifficulty: (
-      _difficulty: string,
-      seed: string,
-    ) => ({
-      problem: {
-        board: parseIceFloorMazeBoard([
-          "#.#..",
-          "...##",
-          "..###",
-          ".....",
-          "#...#",
-        ]),
-        start: 17,
-        goal: 18,
-      },
-      identity: {
-        generatorVersion: "3",
-        seed,
-        conditions: { width: 5, height: 5 },
-      },
-      optimalMoveCount: 3,
-    }),
-  };
-});
-
 const mazeProblem: IceFloorMazePooledProblem = {
   problem: {
     board: parseIceFloorMazeBoard([
@@ -130,14 +98,11 @@ function renderRestoredPlay(
     problemId,
     createPlayStateWithSession(pooled, session, extras),
   );
-  return renderHook(() =>
-    useIceFloorMazePlay("1", pooled, undefined, problemId),
-  ).result;
+  return renderHook(() => useIceFloorMazePlay("1", pooled, problemId)).result;
 }
 
 afterEach(() => {
   cleanup();
-  vi.restoreAllMocks();
 });
 
 describe("useIceFloorMazePlay", () => {
@@ -145,7 +110,13 @@ describe("useIceFloorMazePlay", () => {
     let result: { current: HookResult };
 
     beforeEach(() => {
-      ({ result } = renderHook(() => useIceFloorMazePlay("1")));
+      ({ result } = renderHook(() =>
+        useIceFloorMazePlay(
+          "1",
+          mazeProblem,
+          createProblemId(mazeProblem.identity),
+        ),
+      ));
     });
 
     test("駒を開始位置に置き、盤面・ゴール・最短手数を持って始めること", () => {
@@ -494,7 +465,11 @@ describe("useIceFloorMazePlay", () => {
 
     beforeEach(() => {
       ({ result } = renderHook(() =>
-        useIceFloorMazePlay("1", confinedProblem),
+        useIceFloorMazePlay(
+          "1",
+          confinedProblem,
+          createProblemId(confinedProblem.identity),
+        ),
       ));
     });
 
@@ -588,7 +563,13 @@ describe("useIceFloorMazePlay", () => {
     let result: { current: HookResult };
 
     beforeEach(() => {
-      ({ result } = renderHook(() => useIceFloorMazePlay("1", initialProblem)));
+      ({ result } = renderHook(() =>
+        useIceFloorMazePlay(
+          "1",
+          initialProblem,
+          createProblemId(initialProblem.identity),
+        ),
+      ));
     });
 
     test("渡した問題の盤面・identity・最短手数で始めること", () => {
@@ -664,7 +645,13 @@ describe("useIceFloorMazePlay", () => {
     let result: { current: HookResult };
 
     beforeEach(() => {
-      ({ result } = renderHook(() => useIceFloorMazePlay("1", floorProblem)));
+      ({ result } = renderHook(() =>
+        useIceFloorMazePlay(
+          "1",
+          floorProblem,
+          createProblemId(floorProblem.identity),
+        ),
+      ));
     });
 
     test("床に入って止まった滑りを直前の滑りで知らせること", () => {
@@ -699,7 +686,13 @@ describe("useIceFloorMazePlay", () => {
     let result: { current: HookResult };
 
     beforeEach(() => {
-      ({ result } = renderHook(() => useIceFloorMazePlay("3", pushedProblem)));
+      ({ result } = renderHook(() =>
+        useIceFloorMazePlay(
+          "3",
+          pushedProblem,
+          createProblemId(pushedProblem.identity),
+        ),
+      ));
     });
 
     test("阻んだもろい岩のマスを渡すこと", () => {
@@ -729,7 +722,13 @@ describe("useIceFloorMazePlay", () => {
       let result: { current: HookResult };
 
       beforeEach(() => {
-        ({ result } = renderHook(() => useIceFloorMazePlay("3", snowProblem)));
+        ({ result } = renderHook(() =>
+          useIceFloorMazePlay(
+            "3",
+            snowProblem,
+            createProblemId(snowProblem.identity),
+          ),
+        ));
       });
 
       test("押し出した雪を直前の滑りで渡すこと", () => {
@@ -785,7 +784,13 @@ describe("useIceFloorMazePlay", () => {
       let result: { current: HookResult };
 
       beforeEach(() => {
-        ({ result } = renderHook(() => useIceFloorMazePlay("3", blockProblem)));
+        ({ result } = renderHook(() =>
+          useIceFloorMazePlay(
+            "3",
+            blockProblem,
+            createProblemId(blockProblem.identity),
+          ),
+        ));
       });
 
       test("始めたときの塊のマスを渡し、塊の元のマスを氷として渡すこと", () => {
@@ -825,49 +830,6 @@ describe("useIceFloorMazePlay", () => {
 
         expect(blockedInput).toMatchObject({ direction: "right", stopper: 3 });
       });
-    });
-  });
-
-  describe("最初に避ける問題を渡し、最初に引いた seed がその問題を指す場合", () => {
-    let result: { current: HookResult };
-
-    beforeEach(() => {
-      vi.spyOn(problemSeed, "createProblemSeed")
-        .mockReturnValueOnce("ice-floor-maze-avoided")
-        .mockReturnValueOnce("ice-floor-maze-other");
-      const avoidedProblemId = createProblemId({
-        generatorVersion: "3",
-        seed: "ice-floor-maze-avoided",
-        conditions: { width: 5, height: 5 },
-      });
-      ({ result } = renderHook(() =>
-        useIceFloorMazePlay("1", undefined, avoidedProblemId),
-      ));
-    });
-
-    test("seed を引き直して避ける問題と別の問題で始めること", () => {
-      const { problemIdentity } = result.current;
-
-      expect(problemIdentity.seed).toBe("ice-floor-maze-other");
-    });
-  });
-
-  describe("別の問題で最初に引いた seed が今と同じ問題を指す場合", () => {
-    let result: { current: HookResult };
-
-    beforeEach(() => {
-      vi.spyOn(problemSeed, "createProblemSeed")
-        .mockReturnValueOnce("ice-floor-maze-current")
-        .mockReturnValueOnce("ice-floor-maze-current")
-        .mockReturnValueOnce("ice-floor-maze-other");
-      ({ result } = renderHook(() => useIceFloorMazePlay("1")));
-    });
-
-    test("seed を引き直して今と別の問題を始めること", () => {
-      act(() => result.current.startNewProblem());
-      const { problemIdentity } = result.current;
-
-      expect(problemIdentity.seed).toBe("ice-floor-maze-other");
     });
   });
 });

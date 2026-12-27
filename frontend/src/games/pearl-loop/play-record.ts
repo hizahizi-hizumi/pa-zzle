@@ -1,8 +1,16 @@
 import {
   createPlayRecordId,
   type PlayRecord,
-} from "@/features/records/play-record";
-import type { PlayRecordDefinition } from "@/features/records/play-record-definition";
+} from "@pa-zzle/shared/records/play-record";
+import {
+  isNonNegativeFiniteNumber,
+  isNonNegativeInteger,
+  isRecordObject,
+} from "@pa-zzle/shared/type-guards";
+import {
+  createPlayRecordDefinition,
+  createPlayRecordValueReader,
+} from "@/features/records/play-record-definition";
 import { parseDifficultyLevel } from "@/games/difficulty";
 import type { PearlLoopDifficulty } from "@/games/pearl-loop/difficulty";
 import {
@@ -22,11 +30,6 @@ import {
   calculatePearlLoopTimeDeltaMs,
 } from "@/games/pearl-loop/score";
 import type { PearlLoopSessionResult } from "@/games/pearl-loop/session/session";
-import {
-  isNonNegativeFiniteNumber,
-  isNonNegativeInteger,
-  isRecordObject,
-} from "@/lib/type-guards";
 
 const PEARL_LOOP_GAME_ID = "pearl-loop";
 const PEARL_LOOP_PLAY_RECORD_PAYLOAD_VERSION = 1;
@@ -150,55 +153,27 @@ export function createPearlLoopPlayRecord({
   };
 }
 
-export function getPearlLoopPlayRecordScore(record: PlayRecord): number | null {
-  if (!isPearlLoopPlayRecord(record)) {
-    return null;
-  }
+export const getPearlLoopPlayRecordScore = createPlayRecordValueReader(
+  isPearlLoopPlayRecord,
+  ({ payload: { workload, performance } }) =>
+    calculatePearlLoopPlayScore({
+      elapsedMs: performance.elapsedMs,
+      workload,
+    }).total,
+);
 
-  const { workload, performance } = record.payload;
-  return calculatePearlLoopPlayScore({
-    elapsedMs: performance.elapsedMs,
-    workload,
-  }).total;
-}
+export const getPearlLoopPlayRecordTimeDelta = createPlayRecordValueReader(
+  isPearlLoopPlayRecord,
+  ({ payload: { workload, performance } }) =>
+    calculatePearlLoopTimeDeltaMs({
+      elapsedMs: performance.elapsedMs,
+      workload,
+    }),
+);
 
-export function getPearlLoopPlayRecordTimeDelta(
-  record: PlayRecord,
-): number | null {
-  if (!isPearlLoopPlayRecord(record)) {
-    return null;
-  }
-
-  const { workload, performance } = record.payload;
-  return calculatePearlLoopTimeDeltaMs({
-    elapsedMs: performance.elapsedMs,
-    workload,
-  });
-}
-
-export type PearlLoopPlayRecordMetricId = "play-score" | "time-delta-ms";
-
-export const pearlLoopPlayRecordDefinition = {
+export const pearlLoopPlayRecordDefinition = createPlayRecordDefinition({
   gameId: PEARL_LOOP_GAME_ID,
   isRecord: isPearlLoopPlayRecord,
-  getComparisonKey(record) {
-    return isPearlLoopPlayRecord(record) ? record.payload.difficulty : null;
-  },
-  getClearPerformance(record) {
-    return isPearlLoopPlayRecord(record)
-      ? { elapsedMs: record.payload.performance.elapsedMs }
-      : null;
-  },
-  personalBestMetrics: [
-    {
-      id: "play-score",
-      direction: "higher",
-      getValue: getPearlLoopPlayRecordScore,
-    },
-    {
-      id: "time-delta-ms",
-      direction: "lower",
-      getValue: getPearlLoopPlayRecordTimeDelta,
-    },
-  ],
-} satisfies PlayRecordDefinition<PearlLoopPlayRecordMetricId>;
+  getScore: getPearlLoopPlayRecordScore,
+  getTimeDelta: getPearlLoopPlayRecordTimeDelta,
+});

@@ -11,12 +11,10 @@ import { HowToPlayRule } from "@/components/HowToPlayRule";
 import { HowToPlayScoreRow } from "@/components/HowToPlayScoreRow";
 import { HowToPlaySection } from "@/components/HowToPlaySection";
 import { playMenuOperationItems } from "@/components/play-menu-operations";
-import { PACKING_PUZZLE_DISPLAY_NAME } from "@/games/packing-puzzle/display-name";
 import {
   PACKING_PUZZLE_SCORE_MAXIMUMS,
   PACKING_PUZZLE_SPEED_ZERO_SCORE_RATIO,
 } from "@/games/packing-puzzle/score";
-import { PackingPuzzleGround } from "@/games/packing-puzzle/ui/PackingPuzzleGround";
 import {
   completionRuleExample,
   moveOperationExample,
@@ -29,8 +27,7 @@ import {
 } from "@/games/packing-puzzle/ui/PackingPuzzleHowToPlayDialog/figure-boards";
 import { GoalPlayback } from "@/games/packing-puzzle/ui/PackingPuzzleHowToPlayDialog/GoalPlayback";
 import { TouchableExample } from "@/games/packing-puzzle/ui/PackingPuzzleHowToPlayDialog/TouchableExample";
-import { packingPuzzleGroundDesign } from "@/games/packing-puzzle/ui/packing-puzzle-ground-design";
-import { packingPuzzlePictogram } from "@/games/packing-puzzle/ui/packing-puzzle-pictogram";
+import { packingPuzzleGameIdentity } from "@/games/packing-puzzle/ui/packing-puzzle-game-identity";
 import {
   PLAY_OPERATION_LABELS,
   SCORE_ITEM_LABELS,
@@ -40,11 +37,6 @@ type PackingPuzzleHowToPlayDialogProps = {
   open: boolean;
   onClose: () => void;
   onOpenTutorial?: () => void;
-};
-
-const game = {
-  name: PACKING_PUZZLE_DISPLAY_NAME,
-  pictogram: packingPuzzlePictogram,
 };
 
 function renderOperation(
@@ -59,7 +51,6 @@ function renderOperation(
         text={text}
         note={note}
         arrangement="stacked"
-        ground={<PackingPuzzleGround />}
         examples={<TouchableExample example={example} />}
       />
     </li>
@@ -114,8 +105,7 @@ export function PackingPuzzleHowToPlayDialog({
   return (
     <HowToPlayOverlay
       open={open}
-      game={game}
-      groundDesign={packingPuzzleGroundDesign}
+      game={packingPuzzleGameIdentity}
       description="形の違うピースを/すべて使って/枠を/すき間なく/埋める/パズルです。"
       goal={<GoalPlayback />}
       onClose={onClose}
@@ -126,7 +116,6 @@ export function PackingPuzzleHowToPlayDialog({
             text="すべてのピースを/使って/枠のマスを/すき間なく/埋めると/完成です。"
             note="枠の中の/マスの無い所は/埋めません。"
             arrangement="stacked"
-            ground={<PackingPuzzleGround />}
             examples={
               <TouchableExample
                 example={completionRuleExample}
@@ -137,7 +126,6 @@ export function PackingPuzzleHowToPlayDialog({
           <HowToPlayRule
             text="枠のマスの/中で/ほかのピースに/重ならない所に/ピースを/置けます。"
             note="置けない所で/離すと/重なったマスや/枠から/はみ出したマスに/印が出ます。/ピースは/手元に/戻ります。"
-            ground={<PackingPuzzleGround />}
             examples={
               <>
                 <TouchableExample example={openGap} caption="placement" />
@@ -147,7 +135,6 @@ export function PackingPuzzleHowToPlayDialog({
           />
           <HowToPlayRule
             text="ピースを/裏返さずに/回して/すき間に/合わせます。"
-            ground={<PackingPuzzleGround />}
             examples={
               <>
                 <TouchableExample example={turnedGap} caption="turn" />

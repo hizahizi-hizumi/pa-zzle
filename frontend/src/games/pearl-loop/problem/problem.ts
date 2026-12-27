@@ -1,14 +1,14 @@
-import type { PearlLoopBoard } from "@/games/pearl-loop/puzzle/board";
-import {
-  isRecordedProblemIdentity,
-  type RecordedProblemIdentity,
-} from "@/games/problem-id";
-import type { ProblemSeed } from "@/games/problem-seed";
 import {
   isNonEmptyString,
   isNonNegativeInteger,
   isRecordObject,
-} from "@/lib/type-guards";
+} from "@pa-zzle/shared/type-guards";
+import type { PearlLoopBoard } from "@/games/pearl-loop/puzzle/board";
+import type { ProblemSeed } from "@/games/problem-seed";
+import {
+  isRecordedProblemIdentity,
+  type RecordedProblemIdentity,
+} from "@/games/recorded-problem-identity";
 
 /** どの問題も答えは1つなので、答えは持たず、決まりを全部満たしたかでクリアを決める。 */
 export type PearlLoopProblem = {

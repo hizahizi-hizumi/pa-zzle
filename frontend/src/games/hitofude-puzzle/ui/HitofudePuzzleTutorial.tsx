@@ -12,7 +12,6 @@ import {
   type TutorialStageBoardIntro,
 } from "@/components/TutorialOverlay";
 import { findArrowKeyDirection } from "@/games/arrow-key-direction";
-import { HITOFUDE_PUZZLE_DISPLAY_NAME } from "@/games/hitofude-puzzle/display-name";
 import type {
   HitofudePuzzleBlockedMove,
   HitofudePuzzlePathNotice,
@@ -38,11 +37,9 @@ import {
 } from "@/games/hitofude-puzzle/tutorial/tutorial";
 import type { HitofudePuzzleCellCue } from "@/games/hitofude-puzzle/ui/board/cell-cue";
 import { HitofudePuzzleBoard } from "@/games/hitofude-puzzle/ui/board/HitofudePuzzleBoard";
-import { HitofudePuzzleGround } from "@/games/hitofude-puzzle/ui/HitofudePuzzleGround";
 import { HitofudePuzzleHowToPlayDialog } from "@/games/hitofude-puzzle/ui/HitofudePuzzleHowToPlayDialog";
 import { HitofudePuzzleTutorialRewind } from "@/games/hitofude-puzzle/ui/HitofudePuzzleTutorial/HitofudePuzzleTutorialRewind";
-import { hitofudePuzzleGroundDesign } from "@/games/hitofude-puzzle/ui/hitofude-puzzle-ground-design";
-import { hitofudePuzzlePictogram } from "@/games/hitofude-puzzle/ui/hitofude-puzzle-pictogram";
+import { hitofudePuzzleGameIdentity } from "@/games/hitofude-puzzle/ui/hitofude-puzzle-game-identity";
 import { useHitofudePuzzleSoundEffects } from "@/games/hitofude-puzzle/ui/use-hitofude-puzzle-sound-effects";
 import type { GameProgress } from "@/games/play";
 import {
@@ -506,12 +503,8 @@ export function HitofudePuzzleTutorial({
 
   return (
     <TutorialOverlay
-      presentation="stage"
       open={open}
-      title={HITOFUDE_PUZZLE_DISPLAY_NAME}
-      pictogram={hitofudePuzzlePictogram}
-      background={<HitofudePuzzleGround />}
-      groundDesign={hitofudePuzzleGroundDesign}
+      game={hitofudePuzzleGameIdentity}
       intro={hitofudePuzzleTutorial.intro}
       recap={HITOFUDE_PUZZLE_TUTORIAL_RECAP}
       message={getMessage()}

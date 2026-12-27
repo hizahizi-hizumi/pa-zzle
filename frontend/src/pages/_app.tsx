@@ -13,26 +13,20 @@ function isNotFoundMatch(match: UIMatch | undefined): boolean {
   return match?.params["*"] !== undefined;
 }
 
-// generouted はページを持たないディレクトリ（`puzzles/[game]` など）にも ID の無いルートを作り、React Router が数字の ID を振る。
+// generouted はページを持たないディレクトリ（`puzzles/[game]/play` など）にも ID の無いルートを作り、React Router が数字の ID を振る。
 
 // 判定は React Router が ID の無いルートへ振る ID の形（位置の番号を `-` でつないだもの）に依るので、その形を変える React Router の更新で壊れる。
 function isPagelessMatch(match: UIMatch | undefined): boolean {
   return match !== undefined && /^\d+(-\d+)*$/.test(match.id);
 }
 
-// ゲームのホームとプレイ画面はゲームごとにルートがあり、ルートの ID だけがゲームを表す。遊び方・チュートリアル・成績・結果は全ゲームで1つのルートを使い、params がゲームを表す。
-function findMatchedGameId(match: UIMatch | undefined): string | undefined {
-  const segment = /^puzzles\/([^/]+)\//.exec(match?.id ?? "")?.[1];
-  return segment === "[game]" ? match?.params.game : segment;
-}
-
 function isUnavailableGameMatch(match: UIMatch | undefined): boolean {
-  const gameId = findMatchedGameId(match);
+  const gameId = match?.params.game;
   return gameId !== undefined && findGameCatalogEntry(gameId) === undefined;
 }
 
 function isViewportRoute(match: UIMatch | undefined): boolean {
-  return match?.id !== undefined && /^puzzles\/[^/]+\/index$/.test(match.id);
+  return match?.id === "puzzles/[game]/index";
 }
 
 export default function AppPage() {

@@ -16,25 +16,13 @@
  */
 
 import { createHash } from "node:crypto";
-import {
-  existsSync,
-  mkdtempSync,
-  readdirSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-} from "node:fs";
-import { createRequire } from "node:module";
-import { tmpdir } from "node:os";
+import { readFileSync } from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
-
-const REPOSITORY = path.resolve(import.meta.dir, "../..");
-const SOUND_DIRECTORY = path.join(
-  REPOSITORY,
-  "frontend/src/games/hakoiri-musume/assets/sounds",
-);
-const SAMPLE_RATE = 48_000;
+import { withChromiumPage } from "./chromium_page";
+import { writeFlac } from "./sound_synthesis/flac";
+import { gameSoundDirectory } from "./sound_synthesis/game_sound_directory";
+import { SAMPLE_RATE } from "./sound_synthesis/sample_rate";
 
 /** 使う録音の、VCSL の中の場所と SHA-256。 */
 const RECORDINGS = {
@@ -292,27 +280,6 @@ const SOUNDS: Record<string, SoundDefinition> = {
   },
 };
 
-// playwright はリポジトリの依存に無く、環境の全体インストール（NODE_PATH や /opt/node*/lib/node_modules）から読む。
-function loadPlaywright(): typeof import("playwright") {
-  const directories = [
-    ...(process.env.NODE_PATH ?? "").split(path.delimiter).filter(Boolean),
-    ...(existsSync("/opt") ? readdirSync("/opt", { withFileTypes: true }) : [])
-      .filter((entry) => entry.isDirectory() && entry.name.startsWith("node"))
-      .map((entry) => path.join("/opt", entry.name, "lib", "node_modules")),
-  ];
-  for (const base of [
-    import.meta.url,
-    ...directories.map((directory) => path.join(directory, "_")),
-  ]) {
-    try {
-      return createRequire(base)("playwright");
-    } catch {}
-  }
-  throw new Error(
-    "playwright が見つからない。NODE_PATH に playwright のある node_modules を指定する",
-  );
-}
-
 function run(command: string[]): Uint8Array {
   const result = Bun.spawnSync(command, { stdout: "pipe", stderr: "pipe" });
   if (result.exitCode !== 0) {
@@ -545,107 +512,6 @@ function finish(signal: readonly number[], settings: Finish): number[] {
   return scaleToLoudness(result.slice(start), settings.loudness);
 }
 
-function toWav(signal: readonly number[]): Uint8Array {
-  const data = new Float32Array(signal);
-  const header = new DataView(new ArrayBuffer(44));
-  function write(offset: number, text: string) {
-    for (let index = 0; index < text.length; index += 1) {
-      header.setUint8(offset + index, text.charCodeAt(index));
-    }
-  }
-  write(0, "RIFF");
-  header.setUint32(4, 36 + data.byteLength, true);
-  write(8, "WAVE");
-  write(12, "fmt ");
-  header.setUint32(16, 16, true);
-  header.setUint16(20, 3, true);
-  header.setUint16(22, 1, true);
-  header.setUint32(24, SAMPLE_RATE, true);
-  header.setUint32(28, SAMPLE_RATE * 4, true);
-  header.setUint16(32, 4, true);
-  header.setUint16(34, 32, true);
-  write(36, "data");
-  header.setUint32(40, data.byteLength, true);
-  const bytes = new Uint8Array(44 + data.byteLength);
-  bytes.set(new Uint8Array(header.buffer), 0);
-  bytes.set(new Uint8Array(data.buffer), 44);
-  return bytes;
-}
-
-/** FLAC のメタデータから PADDING のブロックを外す。ffmpeg の FLAC は 8KB の PADDING を書くため。 */
-function withoutPadding(flac: Uint8Array): Uint8Array {
-  let position = 4;
-  const blocks: Uint8Array[] = [];
-  while (true) {
-    const header = flac[position]!;
-    const length =
-      (flac[position + 1]! << 16) |
-      (flac[position + 2]! << 8) |
-      flac[position + 3]!;
-    if ((header & 0x7f) !== 1) {
-      blocks.push(flac.slice(position, position + 4 + length));
-    }
-    position += 4 + length;
-    if (header & 0x80) {
-      break;
-    }
-  }
-  for (const block of blocks) {
-    block[0]! &= 0x7f;
-  }
-  blocks.at(-1)![0]! |= 0x80;
-  const frames = flac.slice(position);
-  const total = 4 + blocks.reduce((sum, block) => sum + block.length, 0);
-  const output = new Uint8Array(total + frames.length);
-  output.set(flac.slice(0, 4), 0);
-  let offset = 4;
-  for (const block of blocks) {
-    output.set(block, offset);
-    offset += block.length;
-  }
-  output.set(frames, offset);
-  return output;
-}
-
-/** 16bit の FLAC にする。STREAMINFO に長さと MD5 を書き戻せるよう、ffmpeg にはパイプではなくファイルへ書かせる。 */
-function writeFlac(
-  name: string,
-  signal: readonly number[],
-  workDirectory: string,
-) {
-  const peak = Math.max(...signal.map(Math.abs));
-  if (peak >= 0.95) {
-    throw new Error(`ピークが大きすぎる: ${name}`);
-  }
-  const wav = path.join(workDirectory, `${name}.wav`);
-  const flac = path.join(workDirectory, `${name}.flac`);
-  writeFileSync(wav, toWav(signal));
-  run([
-    "ffmpeg",
-    "-nostdin",
-    "-v",
-    "error",
-    "-y",
-    "-i",
-    wav,
-    "-map_metadata",
-    "-1",
-    "-sample_fmt",
-    "s16",
-    "-ar",
-    String(SAMPLE_RATE),
-    "-ac",
-    "1",
-    "-compression_level",
-    "12",
-    flac,
-  ]);
-  writeFileSync(
-    path.join(SOUND_DIRECTORY, `${name}.flac`),
-    withoutPadding(readFileSync(flac)),
-  );
-}
-
 async function main() {
   const { values } = parseArgs({ options: { vcsl: { type: "string" } } });
   if (!values.vcsl) {
@@ -657,27 +523,19 @@ async function main() {
       readRecording(values.vcsl!, name),
     ]),
   );
-  const { chromium } = loadPlaywright();
-  const browser = await chromium.launch();
-  const page = await browser.newPage();
-  const rendered = await page.evaluate(renderInBrowser, {
-    definitions: SOUNDS,
-    recordings,
-    sampleRate: SAMPLE_RATE,
-  });
-  await browser.close();
-
-  const workDirectory = mkdtempSync(path.join(tmpdir(), "hakoiri-sounds-"));
-  try {
-    for (const [name, definition] of Object.entries(SOUNDS)) {
-      writeFlac(
-        name,
-        finish(rendered[name]!, definition.finish),
-        workDirectory,
-      );
-    }
-  } finally {
-    rmSync(workDirectory, { recursive: true, force: true });
+  const rendered = await withChromiumPage((page) =>
+    page.evaluate(renderInBrowser, {
+      definitions: SOUNDS,
+      recordings,
+      sampleRate: SAMPLE_RATE,
+    }),
+  );
+  for (const [name, definition] of Object.entries(SOUNDS)) {
+    writeFlac(
+      path.join(gameSoundDirectory("hakoiri-musume"), `${name}.flac`),
+      Float32Array.from(finish(rendered[name]!, definition.finish)),
+      ["-map_metadata", "-1", "-compression_level", "12"],
+    );
   }
 }
 

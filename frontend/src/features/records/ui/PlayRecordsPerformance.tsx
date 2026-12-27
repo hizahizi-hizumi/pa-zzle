@@ -1,9 +1,9 @@
+import type { PlayRecord } from "@pa-zzle/shared/records/play-record";
 import { useMemo, useState } from "react";
 import {
   getPersonalBests,
   listComparableRecords,
 } from "@/features/records/personal-best";
-import type { PlayRecord } from "@/features/records/play-record";
 import { CopyPlayRecordsButton } from "@/features/records/ui/PlayRecordsPerformance/CopyPlayRecordsButton";
 import { PersonalBests } from "@/features/records/ui/PlayRecordsPerformance/PersonalBests";
 import { PlayRecordsTrend } from "@/features/records/ui/PlayRecordsPerformance/PlayRecordsTrend";

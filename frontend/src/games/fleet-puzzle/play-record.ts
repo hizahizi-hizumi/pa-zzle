@@ -1,8 +1,16 @@
 import {
   createPlayRecordId,
   type PlayRecord,
-} from "@/features/records/play-record";
-import type { PlayRecordDefinition } from "@/features/records/play-record-definition";
+} from "@pa-zzle/shared/records/play-record";
+import {
+  isNonNegativeFiniteNumber,
+  isNonNegativeInteger,
+  isRecordObject,
+} from "@pa-zzle/shared/type-guards";
+import {
+  createPlayRecordDefinition,
+  createPlayRecordValueReader,
+} from "@/features/records/play-record-definition";
 import { parseDifficultyLevel } from "@/games/difficulty";
 import type { FleetPuzzleDifficulty } from "@/games/fleet-puzzle/difficulty";
 import {
@@ -22,11 +30,6 @@ import {
   calculateFleetPuzzleTimeDeltaMs,
 } from "@/games/fleet-puzzle/score";
 import type { FleetPuzzleSessionResult } from "@/games/fleet-puzzle/session/session";
-import {
-  isNonNegativeFiniteNumber,
-  isNonNegativeInteger,
-  isRecordObject,
-} from "@/lib/type-guards";
 
 const FLEET_PUZZLE_GAME_ID = "fleet-puzzle";
 const FLEET_PUZZLE_PLAY_RECORD_PAYLOAD_VERSION = 1;
@@ -150,66 +153,34 @@ export function createFleetPuzzlePlayRecord({
   };
 }
 
-export function getFleetPuzzlePlayRecordScore(
-  record: PlayRecord,
-): number | null {
-  if (!isFleetPuzzlePlayRecord(record)) {
-    return null;
-  }
+export const getFleetPuzzlePlayRecordScore = createPlayRecordValueReader(
+  isFleetPuzzlePlayRecord,
+  ({ payload: { workload, performance } }) =>
+    calculateFleetPuzzlePlayScore({ ...performance, workload }).total,
+);
 
-  const { workload, performance } = record.payload;
-  return calculateFleetPuzzlePlayScore({ ...performance, workload }).total;
-}
+export const getFleetPuzzlePlayRecordTimeDelta = createPlayRecordValueReader(
+  isFleetPuzzlePlayRecord,
+  ({ payload: { workload, performance } }) =>
+    calculateFleetPuzzleTimeDeltaMs({
+      elapsedMs: performance.elapsedMs,
+      workload,
+    }),
+);
 
-export function getFleetPuzzlePlayRecordTimeDelta(
-  record: PlayRecord,
-): number | null {
-  if (!isFleetPuzzlePlayRecord(record)) {
-    return null;
-  }
-
-  const { workload, performance } = record.payload;
-  return calculateFleetPuzzleTimeDeltaMs({
-    elapsedMs: performance.elapsedMs,
-    workload,
-  });
-}
-
-export type FleetPuzzlePlayRecordMetricId =
-  | "play-score"
-  | "time-delta-ms"
-  | "retracted-ship-count";
-
-export const fleetPuzzlePlayRecordDefinition = {
+export const fleetPuzzlePlayRecordDefinition = createPlayRecordDefinition({
   gameId: FLEET_PUZZLE_GAME_ID,
   isRecord: isFleetPuzzlePlayRecord,
-  getComparisonKey(record) {
-    return isFleetPuzzlePlayRecord(record) ? record.payload.difficulty : null;
-  },
-  getClearPerformance(record) {
-    return isFleetPuzzlePlayRecord(record)
-      ? { elapsedMs: record.payload.performance.elapsedMs }
-      : null;
-  },
-  personalBestMetrics: [
-    {
-      id: "play-score",
-      direction: "higher",
-      getValue: getFleetPuzzlePlayRecordScore,
-    },
-    {
-      id: "time-delta-ms",
-      direction: "lower",
-      getValue: getFleetPuzzlePlayRecordTimeDelta,
-    },
+  getScore: getFleetPuzzlePlayRecordScore,
+  getTimeDelta: getFleetPuzzlePlayRecordTimeDelta,
+  additionalMetrics: [
     {
       id: "retracted-ship-count",
       direction: "lower",
-      getValue(record) {
-        return isFleetPuzzlePlayRecord(record)
-          ? record.payload.performance.retractedShipCount
-          : null;
-      },
+      getValue: createPlayRecordValueReader(
+        isFleetPuzzlePlayRecord,
+        ({ payload }) => payload.performance.retractedShipCount,
+      ),
     },
   ],
-} satisfies PlayRecordDefinition<FleetPuzzlePlayRecordMetricId>;
+});

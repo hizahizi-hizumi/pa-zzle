@@ -1,16 +1,16 @@
+import type { PlayRecord } from "@pa-zzle/shared/records/play-record";
+import type { SyncResponse } from "@pa-zzle/shared/records/sync-contract";
 import {
   importPlayAttempt,
   notifyPlayAttemptsChanged,
   removeClearedPlayAttempts,
   selectNewerPlayAttempts,
 } from "@/features/records/play-attempt-storage";
-import type { PlayRecord } from "@/features/records/play-record";
 import {
   importPlayRecord,
   readPlayRecords,
   selectMissingPlayRecords,
 } from "@/features/records/storage";
-import type { SyncResponse } from "@/features/records/sync/sync-contract";
 import type { BrowserStorage } from "@/lib/browser-storage";
 import { yieldToBrowser } from "@/lib/yield-task";
 

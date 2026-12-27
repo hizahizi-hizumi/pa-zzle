@@ -1,4 +1,8 @@
 import {
+  isNonNegativeInteger,
+  isRecordObject,
+} from "@pa-zzle/shared/type-guards";
+import {
   assessBridgesDifficulty,
   type BridgesDifficulty,
   type BridgesDifficultyAssessment,
@@ -25,7 +29,6 @@ import {
   parseInternalDiagnosticSnapshot,
 } from "@/games/diagnostics";
 import { parseDifficultyLevel } from "@/games/difficulty";
-import { isNonNegativeInteger, isRecordObject } from "@/lib/type-guards";
 
 type BridgesUniquenessCheck = {
   solutionCount: number;

@@ -25,9 +25,9 @@ import されないファイルは、下の表で名前を挙げた層に入れ�
 |---|---|
 | 調査（research） | `docs/パズル/導入調査/<パズル名>/`（実装前提調査は「実装で確定した差分」を含む最終版、調査コードは `調査コード/`） |
 | ルールと問題（rules-problem） | ルール・問題・難易度・問題集と、その生成スクリプト |
-| プレイと画面（play-ui） | プレイ・画面・採点・記録と、効果音を書き出したスクリプト `scripts/assets/<ゲーム ID>_sounds.ts` |
-| 掲載（catalog） | カタログ・ルート・View と、一覧のテスト |
-| 文書（docs） | 仕様・台帳の行と候補ファイル・各 README の一覧、作成した ADR（あるときだけ）、最終レビューで足した正本と失敗パターン集への追記、最終レビューで人間が決めた言い回しの「言い方の見本」（`.claude/skills/share/puzzle/explanation-wording.md`）への追記 |
+| プレイと画面（play-ui） | プレイ・画面・採点・記録と、効果音を書き出したスクリプト `scripts/assets/<ゲーム ID の - を _ に替えた名前>_sounds.ts`・`docs/開発/素材再生成.md` の実行例 |
+| 掲載（catalog） | `frontend/src/app/game-integration/` の `<game>/`・`game-catalog.ts`・`game-screens.tsx` と、`frontend/src/lib/feature-flags.ts` の行 |
+| 文書（docs） | 仕様・台帳の行と候補ファイル、作成した ADR（あるときだけ）、最終レビューで足した正本と失敗パターン集への追記、最終レビューで人間が決めた言い回しの「言い方の見本」（`.claude/skills/share/puzzle/explanation-wording.md`）への追記 |
 
 カタログの網羅テスト（`frontend/src/app/game-integration/game-catalog.test.ts`）は `src/games/` の全ゲームが一覧にあることを確かめる。
 掲載より下の層では、このゲームを外す一時的な除外をそのテストに置き、掲載の層で消す（前例は `git log --all -S gamesNotInCatalogYet`）。

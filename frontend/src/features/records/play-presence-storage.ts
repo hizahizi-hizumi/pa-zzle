@@ -1,4 +1,4 @@
-import type { PlayStartKey } from "@/features/records/play-attempt";
+import type { PlayStartKey } from "@pa-zzle/shared/records/play-attempt";
 import { hasStartedPlay } from "@/features/records/play-attempt-storage";
 import {
   isPlayPresence,

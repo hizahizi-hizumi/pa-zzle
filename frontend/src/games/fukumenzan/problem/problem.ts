@@ -1,3 +1,4 @@
+import { isRecordObject } from "@pa-zzle/shared/type-guards";
 import {
   assertFukumenzanEquation,
   type FukumenzanEquation,
@@ -5,8 +6,7 @@ import {
 import {
   isRecordedProblemIdentity,
   type RecordedProblemIdentity,
-} from "@/games/problem-id";
-import { isRecordObject } from "@/lib/type-guards";
+} from "@/games/recorded-problem-identity";
 
 // 問題は一意解なので、クリア判定に保存した解との照合は要らない。
 export type FukumenzanProblem = FukumenzanEquation;

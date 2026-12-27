@@ -8,18 +8,14 @@
 //   bun scripts/assets/kotoba_ate_sounds.ts [--output <書き出し先>]
 //
 // playwright（scripts/playwright-load.cjs が探す所にあるもの）と ffmpeg が要る。
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { createRequire } from "node:module";
+import { mkdirSync } from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
+import { withChromiumPage } from "./chromium_page";
+import { writeFlac } from "./sound_synthesis/flac";
+import { gameSoundDirectory } from "./sound_synthesis/game_sound_directory";
+import { SAMPLE_RATE } from "./sound_synthesis/sample_rate";
 
-const SAMPLE_RATE = 48_000;
-const DEFAULT_OUTPUT = path.resolve(
-  import.meta.dir,
-  "../../frontend/src/games/kotoba-ate/assets/sounds",
-);
-/** 16 ビットの飽和を避ける。 */
-const PEAK_LIMIT = 0.95;
 const FADE_MS = 8;
 
 type LayerEnvelope = {
@@ -236,26 +232,6 @@ const definitions: readonly SoundDefinition[] = [
   },
 ];
 
-type PlaywrightPage = {
-  evaluate: <Result, Argument>(
-    pageFunction: (argument: Argument) => Promise<Result>,
-    argument: Argument,
-  ) => Promise<Result>;
-};
-
-type PlaywrightBrowser = {
-  newPage: () => Promise<PlaywrightPage>;
-  close: () => Promise<void>;
-};
-
-const { loadPlaywright } = createRequire(import.meta.url)(
-  "../playwright-load.cjs",
-) as {
-  loadPlaywright: () => {
-    chromium: { launch: () => Promise<PlaywrightBrowser> };
-  };
-};
-
 /** page.evaluate の別実行文脈で呼ぶため、外の名前を参照しない。 */
 async function renderInPage({
   definition,
@@ -345,7 +321,7 @@ function measureMaxRms50(signal: Float32Array): number {
 
 function finish(
   samples: readonly number[],
-  { name, rms50Db }: SoundDefinition,
+  { rms50Db }: SoundDefinition,
 ): Float32Array {
   const signal = Float32Array.from(samples);
   const fade = countSamples(FADE_MS);
@@ -353,65 +329,16 @@ function finish(
     signal[signal.length - fade + index]! *= ((fade - index) / fade) ** 2;
   }
   const scale = 10 ** (rms50Db / 20) / measureMaxRms50(signal);
-  const scaled = signal.map((value) => value * scale);
-  if (scaled.some((value) => Math.abs(value) >= PEAK_LIMIT)) {
-    throw new Error(`ピークが大きすぎる: ${name}`);
-  }
-  return scaled;
-}
-
-/** ffmpeg が付ける 8KB の空き（PADDING）を外す。 */
-function withoutPadding(flac: Uint8Array): Uint8Array {
-  const PADDING = 1;
-  const LAST_BLOCK = 0x80;
-  const blocks: Uint8Array[] = [];
-  let position = 4;
-  let last = false;
-  while (!last) {
-    const header = flac[position]!;
-    const length =
-      (flac[position + 1]! << 16) |
-      (flac[position + 2]! << 8) |
-      flac[position + 3]!;
-    last = (header & LAST_BLOCK) !== 0;
-    const type = header & ~LAST_BLOCK;
-    if (type !== PADDING) {
-      const block = flac.slice(position, position + 4 + length);
-      block[0] = type;
-      blocks.push(block);
-    }
-    position += 4 + length;
-  }
-  blocks.at(-1)![0]! |= LAST_BLOCK;
-  return Buffer.concat([flac.slice(0, 4), ...blocks, flac.slice(position)]);
-}
-
-function writeFlac(file: string, signal: Float32Array): number {
-  // STREAMINFO に長さと MD5 を書き戻せるよう、ffmpeg にはパイプではなくファイルへ書かせる。
-  const result = Bun.spawnSync(
-    [
-      ...["ffmpeg", "-nostdin", "-v", "error", "-y"],
-      ...["-f", "f32le", "-ar", String(SAMPLE_RATE), "-ac", "1", "-i", "-"],
-      ...["-map_metadata", "-1", "-c:a", "flac", "-sample_fmt", "s16"],
-      ...["-compression_level", "12", file],
-    ],
-    { stdin: new Uint8Array(signal.buffer) },
-  );
-  if (result.exitCode !== 0) {
-    throw new Error(`ffmpeg が失敗した: ${result.stderr.toString()}`);
-  }
-  const flac = withoutPadding(readFileSync(file));
-  writeFileSync(file, flac);
-  return flac.length;
+  return signal.map((value) => value * scale);
 }
 
 const { values } = parseArgs({
-  options: { output: { type: "string", default: DEFAULT_OUTPUT } },
+  options: {
+    output: { type: "string", default: gameSoundDirectory("kotoba-ate") },
+  },
 });
 mkdirSync(values.output, { recursive: true });
-const browser = await loadPlaywright().chromium.launch();
-try {
-  const page = await browser.newPage();
+await withChromiumPage(async (page) => {
   let totalBytes = 0;
   for (const definition of definitions) {
     const samples = await page.evaluate(renderInPage, {
@@ -421,11 +348,10 @@ try {
     const bytes = writeFlac(
       path.join(values.output, `${definition.name}.flac`),
       finish(samples, definition),
+      ["-map_metadata", "-1", "-compression_level", "12"],
     );
     totalBytes += bytes;
     console.log(`${definition.name}: ${bytes} バイト`);
   }
   console.log(`${definitions.length}本、${totalBytes} バイト`);
-} finally {
-  await browser.close();
-}
+});

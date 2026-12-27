@@ -1,7 +1,6 @@
+import type { PlayRecord } from "@pa-zzle/shared/records/play-record";
 import { act, cleanup, renderHook } from "@testing-library/react";
-
 import { usePlayRecords } from "@/features/records/hooks/use-play-records";
-import type { PlayRecord } from "@/features/records/play-record";
 import { importPlayRecord } from "@/features/records/storage";
 import {
   type PublishedPlayHistory,
