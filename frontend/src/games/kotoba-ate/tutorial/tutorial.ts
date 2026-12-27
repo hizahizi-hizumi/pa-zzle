@@ -38,6 +38,7 @@ import {
   placeKotobaAteKana,
   submitKotobaAteDraft,
 } from "@/games/kotoba-ate/puzzle/transitions";
+import { ERASE_BUTTON_NAME } from "@/games/play-vocabulary";
 import type {
   Tutorial,
   TutorialMessage,
@@ -679,7 +680,7 @@ const rejectionMessages = {
   },
   full: {
     headline: `もう${wordLength}文字入っています`,
-    detail: "「消す」を押すと最後に入れた文字が消えて\n入れ直せます",
+    detail: `${ERASE_BUTTON_NAME}を押すと\n最後に入れた文字が消えて入れ直せます`,
   },
   repeated: {
     headline: "前に決定した並びと同じです",
@@ -808,12 +809,12 @@ function guideErasing(
   const target = `${index + 1}文字目の「${draft.placed[index]}」`;
   return index === editableIndex
     ? {
-        detail: `「消す」を押すと\n${target}が消えます`,
+        detail: `${ERASE_BUTTON_NAME}を押すと\n${target}が消えます`,
         key: { type: "erase" },
         slotIndex: null,
       }
     : {
-        detail: `${target}を押してから\n「消す」を押すと消えます`,
+        detail: `${target}を押してから\n${ERASE_BUTTON_NAME}を押すと消えます`,
         key: null,
         slotIndex: index,
       };

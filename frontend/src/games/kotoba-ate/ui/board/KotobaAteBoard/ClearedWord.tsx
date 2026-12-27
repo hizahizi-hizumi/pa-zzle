@@ -2,7 +2,7 @@ import type { CSSProperties } from "react";
 import type { KotobaAteWord } from "@/games/kotoba-ate/puzzle/word";
 import { markClearPart } from "@/games/kotoba-ate/ui/board/clear/clear-parts";
 import { KotobaAteKanaText } from "@/games/kotoba-ate/ui/board/KotobaAteBoard/KotobaAteKanaText";
-import { knownKanaFontClassName } from "@/games/kotoba-ate/ui/kana-font";
+import { knownKanaWeightClassName } from "@/games/kotoba-ate/ui/kana-font";
 import { cn } from "@/lib/utils";
 
 type ClearedWordProps = {
@@ -15,7 +15,7 @@ export function ClearedWord({ word, spelling }: ClearedWordProps) {
   return (
     <div
       className={cn(
-        knownKanaFontClassName,
+        knownKanaWeightClassName,
         "relative h-(--word-height) w-[calc(var(--cell)*var(--word-length))] shrink-0 text-play-given leading-none",
       )}
     >
@@ -40,7 +40,7 @@ export function ClearedWord({ word, spelling }: ClearedWordProps) {
         {spelling === word ? null : (
           <span
             {...markClearPart("reading")}
-            className="-mr-[0.4em] font-semibold font-ui text-[length:calc(var(--cleared-size)*0.3)] tracking-[0.4em]"
+            className="-mr-[0.4em] text-[length:calc(var(--cleared-size)*0.3)] tracking-[0.4em]"
           >
             {word}
           </span>

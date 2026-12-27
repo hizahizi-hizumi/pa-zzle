@@ -52,6 +52,7 @@ import { kotobaAteGroundDesign } from "@/games/kotoba-ate/ui/kotoba-ate-ground-d
 import { kotobaAtePictogram } from "@/games/kotoba-ate/ui/kotoba-ate-pictogram";
 import { kotobaAteMarkNames } from "@/games/kotoba-ate/ui/mark-names";
 import {
+  ERASE_BUTTON_NAME,
   PLAY_OPERATION_LABELS,
   SCORE_ITEM_LABELS,
 } from "@/games/play-vocabulary";
@@ -65,7 +66,7 @@ type KotobaAteHowToPlayDialogProps = {
 
 const game = { name: KOTOBA_ATE_DISPLAY_NAME, pictogram: kotobaAtePictogram };
 
-const { changeForm, erase, submit } = KOTOBA_ATE_KEY_LABELS;
+const { changeForm, submit } = KOTOBA_ATE_KEY_LABELS;
 
 const markLegendItems = (["exact", "elsewhere", "absent"] as const).map(
   (mark) => ({
@@ -305,7 +306,7 @@ export function KotobaAteHowToPlayDialog({
               [typeOperationExample],
             )}
             {renderOperation(
-              `入れたい場所や/直したい文字を/押してから/文字のキーを/押すと/そこに/入ります。/入れた文字を/押してから/「${erase}」や/「${changeForm}」を/押すと/その文字が/消えたり/変わったり/します。`,
+              `入れたい場所や/直したい文字を/押してから/文字のキーを/押すと/そこに/入ります。/入れた文字を/押してから/${ERASE_BUTTON_NAME}や/「${changeForm}」を/押すと/その文字が/消えたり/変わったり/します。`,
               [chooseSlotOperationExample],
             )}
             {renderOperation(
@@ -313,7 +314,7 @@ export function KotobaAteHowToPlayDialog({
               [changeFormOperationExample],
             )}
             {renderOperation(
-              `「${erase}」を/押すと/最後に入れた文字が/消えます。/押し続けると/1文字ずつ/次々に/消えます。`,
+              `${ERASE_BUTTON_NAME}を/押すと/最後に入れた文字が/消えます。/押し続けると/1文字ずつ/次々に/消えます。`,
               [eraseOperationExample],
             )}
             {renderOperation(

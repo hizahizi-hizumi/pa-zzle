@@ -1,5 +1,5 @@
 import type { KotobaAteMark } from "@/games/kotoba-ate/puzzle/rules";
-import { knownKanaFontClassName } from "@/games/kotoba-ate/ui/kana-font";
+import { knownKanaWeightClassName } from "@/games/kotoba-ate/ui/kana-font";
 
 type KotobaAteWordMarkAppearance = {
   kana: string;
@@ -15,7 +15,7 @@ const ringLine = "border-(length:--border-width-play-line) border-play-given";
 
 /** 大きさは、場所まで分かった文字を1とした比で決める。 */
 export const kotobaAteWordMarkAppearances = {
-  exact: { kana: `${knownKanaFontClassName} text-play-given`, ring: null },
+  exact: { kana: `${knownKanaWeightClassName} text-play-given`, ring: null },
   elsewhere: {
     kana: "font-semibold text-play-given text-[0.8em]",
     ring: `size-[1.54em] rounded-full ${ringLine}`,
@@ -25,7 +25,7 @@ export const kotobaAteWordMarkAppearances = {
 
 export const kotobaAteKeyMarkAppearances = {
   exact: {
-    kana: `${knownKanaFontClassName} text-play-touch`,
+    kana: `${knownKanaWeightClassName} text-play-touch`,
     disc: "bg-play-given",
   },
   elsewhere: { kana: "font-semibold text-play-given", disc: ringLine },

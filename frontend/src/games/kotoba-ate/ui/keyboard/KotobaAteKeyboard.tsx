@@ -81,9 +81,9 @@ const actionKeyNames = Object.keys(
 ) as KotobaAteActionKeyName[];
 
 const actionWidths = {
-  changeForm: "calc((100% - 2 * var(--spacing-play-groups)) * 93 / 321)",
-  erase: "calc((100% - 2 * var(--spacing-play-groups)) * 93 / 321)",
-  submit: "calc((100% - 2 * var(--spacing-play-groups)) * 135 / 321)",
+  changeForm: "var(--action-height)",
+  erase: "var(--action-height)",
+  submit: "minmax(0, 1fr)",
 } as const satisfies Record<KotobaAteActionKeyName, string>;
 
 function isSameKey(left: KotobaAteKey, right: KotobaAteKey): boolean {

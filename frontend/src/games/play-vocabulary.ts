@@ -21,6 +21,7 @@ export const PLAY_OPERATION_LABELS = Object.fromEntries(
 export const MEMO_INPUT_LABEL = "メモ";
 /** 「メモ」のボタンは絵だけなので、文ではその絵で呼ぶ。 */
 export const MEMO_BUTTON_NAME = "鉛筆のボタン";
+export const ERASE_BUTTON_NAME = "消しゴムのボタン";
 export const ERASE_INPUT_LABEL = "消す";
 
 export const SCORE_ITEM_LABELS = {
