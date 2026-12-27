@@ -121,12 +121,20 @@ export function ReflectionLaserBeam({
       {listReflectionLitSteps(trace).map(
         ({ cellIndex, progress, passedAgain }) => {
           const rect = getReflectionCellRect(size, cellIndex);
+          const steps = listReflectionLitSteps(trace);
+          const twice = steps.some(
+            (o) => o.cellIndex === cellIndex && o.passedAgain,
+          );
+          const horizontal = steps.some(
+            (o) => Math.abs(o.cellIndex - cellIndex) === 1,
+          );
+          const shift = twice ? (passedAgain ? 0.17 : -0.17) : 0;
           return M !== "now" ? (
             <circle
               key={progress}
-              cx={rect.x + 0.5}
-              cy={rect.y + 0.5}
-              r={passedAgain ? 0.2 : 0.12}
+              cx={rect.x + 0.5 + (horizontal ? shift : 0)}
+              cy={rect.y + 0.5 + (horizontal ? 0 : shift)}
+              r={0.11}
               data-lit-cell={passedAgain ? "again" : "once"}
               data-light-progress={progress}
               className="fill-play-own"
