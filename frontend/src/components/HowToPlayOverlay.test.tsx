@@ -88,6 +88,14 @@ describe("HowToPlayOverlay", () => {
       expect(firstTabbableLabel).toBe("閉じる");
     });
 
+    test("閉じるボタンで層を閉じること", () => {
+      fireEvent.click(
+        within(getDialog()).getByRole("button", { name: "閉じる" }),
+      );
+
+      expect(onClose).toHaveBeenCalledOnce();
+    });
+
     test("ルール・操作・採点のタブを、ルールを開いて置くこと", () => {
       const tabs = readTabs();
 

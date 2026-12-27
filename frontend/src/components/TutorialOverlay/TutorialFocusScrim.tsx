@@ -17,7 +17,6 @@ import { cn } from "@/lib/utils";
 type TutorialFocusScrimProps = {
   active: boolean;
   containerRef: RefObject<HTMLElement | null>;
-  scope?: "screen" | "area";
 };
 
 type Hole = {
@@ -39,9 +38,6 @@ const cornerRadiusProperties = [
   "borderBottomRightRadius",
   "borderBottomLeftRadius",
 ] as const;
-
-// 暗い配色では foreground が明るい色になるため、覆いには background を使う。
-const screenScrimFillClassName = "fill-foreground/55 dark:fill-background/75";
 
 /** 盤面が背景へ薄れて見えるよう、背景の色をこの濃さで重ねる。 */
 const AREA_WASH_OPACITY = 0.72;
@@ -168,7 +164,6 @@ function getHolesKey(holes: readonly Hole[]): string {
 export function TutorialFocusScrim({
   active,
   containerRef,
-  scope = "screen",
 }: TutorialFocusScrimProps) {
   const svgRef = useRef<SVGSVGElement>(null);
   const [holes, setHoles] = useState<readonly Hole[]>([]);
@@ -194,17 +189,18 @@ export function TutorialFocusScrim({
       );
     }
     const next = measureHoles(svg, container, TUTORIAL_SPOTLIGHT_ATTRIBUTE);
-    const nextAreas =
-      scope === "area"
-        ? measureHoles(svg, container, TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE)
-        : [];
+    const nextAreas = measureHoles(
+      svg,
+      container,
+      TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE,
+    );
     const key = `${getHolesKey(next)}|${getHolesKey(nextAreas)}`;
     if (key !== holesKeyRef.current) {
       holesKeyRef.current = key;
       setHoles(next);
       setAreas(nextAreas);
     }
-  }, [containerRef, scope, softHoleId]);
+  }, [containerRef, softHoleId]);
 
   // 描く前に読み、抜く所が替わった瞬間に一言や印が覆いに隠れないようにする。覆いを消す間は、最後に抜いた所のまま消す。
   useLayoutEffect(() => {
@@ -250,35 +246,22 @@ export function TutorialFocusScrim({
           width="100%"
           height="100%"
         >
-          {scope === "screen" ? (
-            <rect width="100%" height="100%" fill="white" />
-          ) : (
-            areas.map((area) => (
-              <path key={getHoleKey(area)} d={getHolePath(area)} fill="white" />
-            ))
-          )}
+          {areas.map((area) => (
+            <path key={getHoleKey(area)} d={getHolePath(area)} fill="white" />
+          ))}
           {holes.map((hole) => (
             <path key={getHoleKey(hole)} d={getHolePath(hole)} fill="black" />
           ))}
           <g ref={handLayerRef} />
         </mask>
       </defs>
-      {scope === "screen" ? (
-        <rect
-          width="100%"
-          height="100%"
-          mask={`url(#${maskId})`}
-          className={screenScrimFillClassName}
-        />
-      ) : (
-        // 範囲を1つずつ塗ると重なった所が二重に薄れるので、1つのパスにつなげる。
-        <path
-          d={areas.map(getHolePath).join(" ")}
-          mask={`url(#${maskId})`}
-          className="fill-play-ground"
-          fillOpacity={AREA_WASH_OPACITY}
-        />
-      )}
+      {/* 範囲を1つずつ塗ると重なった所が二重に薄れるので、1つのパスにつなげる。 */}
+      <path
+        d={areas.map(getHolePath).join(" ")}
+        mask={`url(#${maskId})`}
+        className="fill-play-ground"
+        fillOpacity={AREA_WASH_OPACITY}
+      />
     </svg>
   );
 }

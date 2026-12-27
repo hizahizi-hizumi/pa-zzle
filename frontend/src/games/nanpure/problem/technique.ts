@@ -29,13 +29,6 @@ export function isNanpurePlacementTechnique(
   return placementTechniques.has(technique);
 }
 
-export function compareNanpureTechniqueDepth(
-  left: NanpureTechnique,
-  right: NanpureTechnique,
-): number {
-  return nanpureTechniques.indexOf(left) - nanpureTechniques.indexOf(right);
-}
-
 export function listNanpureTechniquesUpTo(
   limit: NanpureTechnique,
 ): readonly NanpureTechnique[] {

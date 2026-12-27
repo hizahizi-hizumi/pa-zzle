@@ -67,7 +67,7 @@ function DialogContent({
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   showCloseButton?: boolean
-  presentation?: "standard" | "full-screen" | "scrollable" | "settings" | "diagnostics" | "score-details"
+  presentation?: "standard" | "full-screen" | "settings" | "diagnostics" | "score-details"
   size?: "standard" | "compact"
 }) {
   const fullScreen = presentation === "full-screen"
@@ -79,7 +79,6 @@ function DialogContent({
         className={cn(
           "fixed z-50 bg-background outline-none",
           dialogContentFrameClassNames[fullScreen ? "full-screen" : "centered"],
-          presentation === "scrollable" && "max-h-[calc(100svh-2rem)] overflow-y-auto",
           // 中の項目を行き来して高さが変わっても、見出しと操作の位置が動かないよう、上端をそろえる。
           presentation === "settings" && "top-[max(5dvh,50dvh-24rem)] flex max-h-[min(90dvh,48rem)] translate-y-0 flex-col overflow-hidden sm:max-w-md",
           presentation === "diagnostics" && "max-h-[calc(100svh-2rem)] grid-rows-[auto_minmax(0,1fr)_auto]",

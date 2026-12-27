@@ -195,7 +195,7 @@ PO から指摘を受けたとき:
 | `frontend/src/games/<game>/puzzle/` | 動作フローの2で盤面を探し、手を判定するとき |
 | `.claude/rules/game-structure.md` の「チュートリアルと遊び方」節と「依存方向」の `ui/`、`frontend/scripts/dependency-rules.ts` の `tutorial/` の規則 | 動作フローの3でコードを置くとき |
 | `frontend/src/games/tutorial.ts` | 動作フローの3でステップの進行と違反の一言を作るとき |
-| `frontend/src/components/TutorialOverlay.tsx`、`frontend/src/components/TutorialOverlay/TutorialStage.tsx` | 動作フローの3で画面を作るとき（`presentation="stage"` と、その props） |
+| `frontend/src/components/TutorialOverlay.tsx` | 動作フローの3で画面を作るとき（`presentation="stage"` と、その props） |
 | `frontend/src/components/TutorialCrossFadeIntroScene.tsx` | 動作フローの3で入口のゴールの盤面から始まりの盤面へ替えるとき |
 | `frontend/src/components/TutorialCue.tsx`、`frontend/src/components/TutorialSpotlight.tsx` | 動作フローの3で印・合図を描き、覆う範囲と覆いから抜く所を決めるとき |
 | `frontend/src/games/water-sort/`・`frontend/src/games/takuzu/`・`frontend/src/games/nanpure/` の `tutorial/` と `ui/<Game>Tutorial.tsx` | 動作フローの2・3で、基本の形の手本として読むとき（順に、押す所だけを示す形、決め手を見せて違反を自分の手で見せる形、打つ所を自分で探させる形） |

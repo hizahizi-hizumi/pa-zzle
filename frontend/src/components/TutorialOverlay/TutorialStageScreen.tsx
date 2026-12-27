@@ -20,10 +20,6 @@ import {
 import { playGroundTextClassName } from "@/components/play-ground-text";
 import { getPlaySceneAttributes } from "@/components/play-scene";
 import { TutorialFocusScrim } from "@/components/TutorialOverlay/TutorialFocusScrim";
-import type {
-  TutorialFinish,
-  TutorialIntroScene,
-} from "@/components/TutorialOverlay/TutorialScreen";
 import { TUTORIAL_SPOTLIGHT_ATTRIBUTE } from "@/components/TutorialSpotlight";
 import { Button } from "@/components/ui/button";
 import {
@@ -31,7 +27,7 @@ import {
   DialogDescription,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { getDifficultyLabel } from "@/games/difficulty";
+import { type DifficultyLevel, getDifficultyLabel } from "@/games/difficulty";
 import type {
   TutorialIntro,
   TutorialMessage,
@@ -40,6 +36,13 @@ import type {
 import { MOTION_EASING, prefersReducedMotion } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
+export type TutorialFinish =
+  | { entry: "home"; difficulty: DifficultyLevel; onStartPlay: () => void }
+  | { entry: "play"; onReturnToPlay: () => void };
+
+export type TutorialIntroScene = "goal" | "start";
+
+// 動きのない場面・動きを減らす設定では onSceneEnd をすぐ呼ぶ。
 export type TutorialStageBoardIntro = {
   scene: TutorialIntroScene | null;
   playing: boolean;
@@ -494,7 +497,6 @@ export function TutorialStageScreen({
       </div>
       <BrowserBottomSurface seeThrough />
       <TutorialFocusScrim
-        scope="area"
         active={spotlighting && introScene === null && phase === "playing"}
         containerRef={rootRef}
       />

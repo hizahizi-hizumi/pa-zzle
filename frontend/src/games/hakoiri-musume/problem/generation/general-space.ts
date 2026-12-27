@@ -220,12 +220,6 @@ const mirroredKinds = {
   "bend-down-left": "bend-down-right",
 } as const satisfies Record<HakoiriMusumePieceKind, HakoiriMusumePieceKind>;
 
-export function mirrorHakoiriMusumePieceKind(
-  kind: HakoiriMusumePieceKind,
-): HakoiriMusumePieceKind {
-  return mirroredKinds[kind];
-}
-
 /** 壁と、目標ごとの行き先の置き場所が、左右を反転しても同じなら対称。 */
 export function isHakoiriMusumeLayoutMirrorSymmetric(
   layout: HakoiriMusumeLayout,

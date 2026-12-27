@@ -48,7 +48,6 @@ const fakeTutorial: Tutorial<
   intro: {
     purpose: "何をするか",
     goalCaption: "ゴール",
-    startCaption: "始まり",
   },
   freePlay: createMessage("残り"),
   completion: {
