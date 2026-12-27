@@ -7,6 +7,7 @@ const meter = createPlayColorMeter(hakoiriMusumeGroundDesign);
 const colors = {
   ground: "var(--play-ground-color)",
   recess: "var(--play-recess)",
+  line: "var(--play-line-color)",
   wall: "var(--play-wall)",
   touch: "var(--play-touch)",
   given: "var(--play-given)",
@@ -16,8 +17,9 @@ const colors = {
 
 describe("箱入り娘の色", () => {
   test.each([
-    ["箱の縁と背景", "wall", "ground", 2],
-    ["箱の縁と底", "wall", "recess", 1.7],
+    ["箱の縁と背景", "line", "ground", 2],
+    ["箱の縁と底", "line", "recess", 1.7],
+    ["箱の中の壁と底", "wall", "recess", 1.7],
     ["箱の底と背景", "recess", "ground", 1.27],
     ["駒と箱の底", "touch", "recess", 2],
     ["姉の駒と、その字", "touch", "elder", 4.5],

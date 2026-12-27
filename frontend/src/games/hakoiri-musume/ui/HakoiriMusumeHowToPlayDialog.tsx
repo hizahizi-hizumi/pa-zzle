@@ -220,7 +220,7 @@ export function HakoiriMusumeHowToPlayDialog({
           <HowToPlaySection title="一部の問題に出るもの">
             <li>
               {renderRule(
-                "箱の中に/ふちと同じ色の壁が/ある問題も/あります。/壁のマスへは/駒を/動かせません。",
+                "箱の中に/濃い色の壁が/ある問題も/あります。/壁のマスへは/駒を/動かせません。",
                 <TouchableExample caption="marks" example={wallRuleExample} />,
                 { arrangement: "stacked", headingLevel: 4 },
               )}
@@ -252,7 +252,7 @@ export function HakoiriMusumeHowToPlayDialog({
             </li>
             <li>
               {renderRule(
-                "娘が/2人いるときは/姉も妹も/自分と同じ色の出口の前まで/運びます。/2人とも/出口の前に/着くと/完成です。",
+                "娘が/2人いるときは/姉も妹も/自分と同じ字の/出口の前まで/運びます。/2人とも/出口の前に/着くと/完成です。",
                 <TouchableExample
                   caption="arrivals"
                   example={twoTargetsRuleExample}
