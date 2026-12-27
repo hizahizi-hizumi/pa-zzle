@@ -54,7 +54,7 @@ export function ReflectionClueButton({
 }: ReflectionClueButtonProps) {
   const { row, column } = getReflectionClueGridPosition(size, entry);
   const { numberPx, markPx, gapPx, litTilePx, tilePx, shiftPx } =
-    getReflectionClueLayout(size, entry.side, clue.distance);
+    getReflectionClueLayout(size, entry.side);
   const laserCount = laserResult && !matched ? laserResult.distance : null;
   const faced = laserPathShown || unmatchedAtEnd;
   const facePx = laserPathShown ? litTilePx : tilePx;
