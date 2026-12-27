@@ -48,9 +48,6 @@ export const shuttleParkingCatalogEntry = {
     );
   },
   listPoolProblemIds: listShuttleParkingPoolProblemIds,
-  hasRecordResult(record) {
-    return restoreShuttleParkingRecordedResult(record) !== null;
-  },
   renderRecordResult(record, context) {
     const recorded = restoreShuttleParkingRecordedResult(record);
     return recorded ? (

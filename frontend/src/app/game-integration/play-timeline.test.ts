@@ -86,17 +86,12 @@ describe("findPlayTimelineEntryDestination", () => {
     [attempt],
   );
 
-  test("結果画面を描ける記録には、その記録の結果画面を返すこと", () => {
-    const destination =
-      clearedEntry && findPlayTimelineEntryDestination(clearedEntry);
+  test.each([
+    ["完了記録", clearedEntry],
+    ["離脱したプレイ", abandonedEntry],
+  ])("%s から、そのゲームと問題を返すこと", (_, entry) => {
+    const destination = entry && findPlayTimelineEntryDestination(entry);
 
-    expect(destination).toMatchObject({ kind: "result", record });
-  });
-
-  test("離脱したプレイには、その問題を選んだゲームのホームを返すこと", () => {
-    const destination =
-      abandonedEntry && findPlayTimelineEntryDestination(abandonedEntry);
-
-    expect(destination).toMatchObject({ kind: "game-home", problemId });
+    expect(destination).toEqual({ game: minesweeperCatalogEntry, problemId });
   });
 });

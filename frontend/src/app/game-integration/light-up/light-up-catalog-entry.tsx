@@ -48,9 +48,6 @@ export const lightUpCatalogEntry = {
     );
   },
   listPoolProblemIds: listLightUpPoolProblemIds,
-  hasRecordResult(record) {
-    return restoreLightUpRecordedResult(record) !== null;
-  },
   renderRecordResult(record, context) {
     const recorded = restoreLightUpRecordedResult(record);
     return recorded ? (

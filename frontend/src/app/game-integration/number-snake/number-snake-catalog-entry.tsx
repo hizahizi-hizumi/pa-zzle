@@ -48,9 +48,6 @@ export const numberSnakeCatalogEntry = {
     );
   },
   listPoolProblemIds: listNumberSnakePoolProblemIds,
-  hasRecordResult(record) {
-    return restoreNumberSnakeRecordedResult(record) !== null;
-  },
   renderRecordResult(record, context) {
     const recorded = restoreNumberSnakeRecordedResult(record);
     return recorded ? (

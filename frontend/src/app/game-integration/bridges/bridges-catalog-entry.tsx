@@ -48,9 +48,6 @@ export const bridgesCatalogEntry = {
     );
   },
   listPoolProblemIds: listBridgesPoolProblemIds,
-  hasRecordResult(record) {
-    return restoreBridgesRecordedResult(record) !== null;
-  },
   renderRecordResult(record, context) {
     const recorded = restoreBridgesRecordedResult(record);
     return recorded ? (

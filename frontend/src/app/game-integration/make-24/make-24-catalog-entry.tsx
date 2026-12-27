@@ -48,9 +48,6 @@ export const make24CatalogEntry = {
     );
   },
   listPoolProblemIds: listMake24PoolProblemIds,
-  hasRecordResult(record) {
-    return restoreMake24RecordedResult(record) !== null;
-  },
   renderRecordResult(record, context) {
     const recorded = restoreMake24RecordedResult(record);
     return recorded ? (

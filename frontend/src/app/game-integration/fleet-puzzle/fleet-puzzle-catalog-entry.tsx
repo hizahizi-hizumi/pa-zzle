@@ -48,9 +48,6 @@ export const fleetPuzzleCatalogEntry = {
     );
   },
   listPoolProblemIds: listFleetPuzzlePoolProblemIds,
-  hasRecordResult(record) {
-    return restoreFleetPuzzleRecordedResult(record) !== null;
-  },
   renderRecordResult(record, context) {
     const recorded = restoreFleetPuzzleRecordedResult(record);
     return recorded ? (

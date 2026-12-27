@@ -48,9 +48,6 @@ export const hakoiriMusumeCatalogEntry = {
     );
   },
   listPoolProblemIds: listHakoiriMusumePoolProblemIds,
-  hasRecordResult(record) {
-    return restoreHakoiriMusumeRecordedResult(record) !== null;
-  },
   renderRecordResult(record, context) {
     const recorded = restoreHakoiriMusumeRecordedResult(record);
     return recorded ? (

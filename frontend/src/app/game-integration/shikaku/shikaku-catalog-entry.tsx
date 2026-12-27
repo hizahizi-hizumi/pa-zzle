@@ -48,9 +48,6 @@ export const shikakuCatalogEntry = {
     );
   },
   listPoolProblemIds: listShikakuPoolProblemIds,
-  hasRecordResult(record) {
-    return restoreShikakuRecordedResult(record) !== null;
-  },
   renderRecordResult(record, context) {
     const recorded = restoreShikakuRecordedResult(record);
     return recorded ? (

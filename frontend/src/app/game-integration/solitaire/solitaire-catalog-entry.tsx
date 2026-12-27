@@ -48,9 +48,6 @@ export const solitaireCatalogEntry = {
     );
   },
   listPoolProblemIds: listSolitairePoolProblemIds,
-  hasRecordResult(record) {
-    return restoreSolitaireRecordedResult(record) !== null;
-  },
   renderRecordResult(record, context) {
     const recorded = restoreSolitaireRecordedResult(record);
     return recorded ? (

@@ -48,9 +48,6 @@ export const lineConnectCatalogEntry = {
     );
   },
   listPoolProblemIds: listLineConnectPoolProblemIds,
-  hasRecordResult(record) {
-    return restoreLineConnectRecordedResult(record) !== null;
-  },
   renderRecordResult(record, context) {
     const recorded = restoreLineConnectRecordedResult(record);
     return recorded ? (

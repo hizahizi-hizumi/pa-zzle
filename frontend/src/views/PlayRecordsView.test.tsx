@@ -356,19 +356,20 @@ describe("PlayRecordsView", () => {
     });
   });
 
-  describe("結果画面を描ける記録の場合", () => {
+  describe("今の問題集にある問題の記録の場合", () => {
     let router: RecordsRouter;
 
     beforeEach(() => {
       router = renderRecords([minesweeperRecord]);
     });
 
-    test("行を押すと、その記録の結果画面を開くこと", () => {
+    test("行を押すと、その問題を選んだゲームのホームを開くこと", () => {
       fireEvent.click(getRow(/マインスイーパー/));
-      const { pathname } = router.state.location;
+      const { pathname, search } = router.state.location;
 
-      expect(pathname).toBe(
-        `/puzzles/minesweeper/result/${encodeURIComponent(minesweeperRecord.id)}`,
+      expect(pathname).toBe("/puzzles/minesweeper");
+      expect(search).toBe(
+        `?problem=${createProblemId(minesweeperProblem.identity)}`,
       );
     });
 
@@ -405,7 +406,7 @@ describe("PlayRecordsView", () => {
     });
   });
 
-  describe("今の規則で結果を作れない記録の場合", () => {
+  describe("今の問題集に無い問題の記録の場合", () => {
     const oldGeneratorRecord = {
       ...minesweeperRecord,
       payload: {

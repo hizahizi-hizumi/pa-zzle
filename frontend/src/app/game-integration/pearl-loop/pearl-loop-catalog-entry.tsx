@@ -48,9 +48,6 @@ export const pearlLoopCatalogEntry = {
     );
   },
   listPoolProblemIds: listPearlLoopPoolProblemIds,
-  hasRecordResult(record) {
-    return restorePearlLoopRecordedResult(record) !== null;
-  },
   renderRecordResult(record, context) {
     const recorded = restorePearlLoopRecordedResult(record);
     return recorded ? (

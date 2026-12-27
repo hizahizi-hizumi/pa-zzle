@@ -44,9 +44,6 @@ export const kotobaAteCatalogEntry = {
     );
   },
   listPoolProblemIds: listKotobaAtePoolProblemIds,
-  hasRecordResult(record) {
-    return restoreKotobaAteRecordedResult(record) !== null;
-  },
   renderRecordResult(record, context) {
     const recorded = restoreKotobaAteRecordedResult(record);
     return recorded ? (
