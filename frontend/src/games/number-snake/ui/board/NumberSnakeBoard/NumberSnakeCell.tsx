@@ -16,6 +16,7 @@ type NumberSnakeCellProps = {
   view: NumberSnakeCellView;
   /** 1から最後の数字までつながったか。 */
   completed: boolean;
+  marked: boolean;
   /** 数字の無いマスでは `null`。 */
   numberOffset: BoardPoint | null;
   disabled: boolean;
@@ -38,6 +39,7 @@ export function NumberSnakeCell({
   cellIndex,
   view,
   completed,
+  marked,
   numberOffset,
   disabled,
   focusable,
@@ -84,6 +86,7 @@ export function NumberSnakeCell({
           given={view.given}
           separated={view.separated}
           completed={completed}
+          marked={marked}
           offset={numberOffset}
         />
       )}

@@ -11,6 +11,7 @@ type NumberSnakeNumberProps = {
   separated: boolean;
   /** 1から最後の数字までつながったか。 */
   completed: boolean;
+  marked: boolean;
   offset: BoardPoint;
 };
 
@@ -26,6 +27,7 @@ export function NumberSnakeNumber({
   given,
   separated,
   completed,
+  marked,
   offset,
 }: NumberSnakeNumberProps) {
   const fontSize =
@@ -35,7 +37,11 @@ export function NumberSnakeNumber({
 
   return (
     <span aria-hidden="true" className="absolute inset-0">
-      <span data-number={number} className="absolute inset-0">
+      <span
+        data-number={number}
+        className="absolute inset-0 transition-[scale] duration-200 motion-reduce:transition-none"
+        style={{ scale: marked ? (V === "t" ? 1.5 : 1) : 1 }}
+      >
         <svg
           viewBox="-50 -50 100 100"
           className="absolute inset-0 size-full overflow-visible"

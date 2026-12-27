@@ -29,7 +29,7 @@ export function ThinSnake({
       <path d={lines.join("")} stroke="var(--play-fixed)" strokeWidth={LINE} />
       {segments.map(({ number, center, end, cellIndex }) => {
         const isMarked = marked.includes(cellIndex);
-        const r = isMarked && V === "s" ? 36 : R;
+        const scale = isMarked ? (V === "t" ? 1.55 : 1.28) : 1;
         const kind = getKind(number);
         const face =
           kind === "own"
@@ -43,57 +43,65 @@ export function ThinSnake({
             data-segment={number}
             style={{ transformOrigin: `${center.x}px ${center.y}px` }}
           >
-            {kind === "separated-given" && (
-              <>
-                <circle
-                  cx={center.x}
-                  cy={center.y}
-                  r={R + unit * 4.6}
-                  fill="var(--play-wrong)"
-                />
-                <circle
-                  cx={center.x}
-                  cy={center.y}
-                  r={R + unit * 1.5}
-                  fill="var(--play-touch)"
-                />
-              </>
-            )}
-            <circle cx={center.x} cy={center.y} r={r} fill={face} />
-            {isMarked && V === "r" && (
-              <circle
-                cx={center.x}
-                cy={center.y}
-                r={38}
-                stroke="var(--play-own-color)"
-                strokeWidth={unit * 1.6}
-              />
-            )}
-            {end && (
-              <g
-                transform={`translate(${center.x} ${center.y}) rotate(${end.outwardAngle})`}
-              >
-                {end.kind === "tail" ? (
-                  <path
-                    d="M0 -28C18 -28 34 -14 46 0C34 14 18 28 0 28Z"
-                    fill={face}
+            <g
+              className="transition-[scale] duration-200 motion-reduce:transition-none"
+              style={{ scale, transformOrigin: `${center.x}px ${center.y}px` }}
+            >
+              {kind === "separated-given" && (
+                <>
+                  <circle
+                    cx={center.x}
+                    cy={center.y}
+                    r={R + unit * 4.6}
+                    fill="var(--play-wrong)"
                   />
-                ) : (
-                  <>
+                  <circle
+                    cx={center.x}
+                    cy={center.y}
+                    r={R + unit * 1.5}
+                    fill="var(--play-touch)"
+                  />
+                </>
+              )}
+              <circle cx={center.x} cy={center.y} r={R} fill={face} />
+              {isMarked && V === "r" && (
+                <circle
+                  cx={center.x}
+                  cy={center.y}
+                  r={38}
+                  stroke="var(--play-own-color)"
+                  strokeWidth={unit * 1.6}
+                />
+              )}
+              {end && (
+                <g
+                  transform={`translate(${center.x} ${center.y}) rotate(${end.outwardAngle})`}
+                >
+                  {end.kind === "tail" ? (
                     <path
-                      d="M0 -28C13 -28 24 -26 33 -19.5C42 -13 48.5 -8 48.5 0C48.5 8 42 13 33 19.5C24 26 13 28 0 28Z"
+                      d="M0 -28C18 -28 34 -14 46 0C34 14 18 28 0 28Z"
                       fill={face}
                     />
-                    {[-1, 1].map((side) => (
-                      <g key={side} transform={`translate(33 ${side * 11.5})`}>
-                        <circle r={6.5} fill="var(--play-touch)" />
-                        <circle cx={1.5} r={3.4} fill="var(--play-fixed)" />
-                      </g>
-                    ))}
-                  </>
-                )}
-              </g>
-            )}
+                  ) : (
+                    <>
+                      <path
+                        d="M0 -28C13 -28 24 -26 33 -19.5C42 -13 48.5 -8 48.5 0C48.5 8 42 13 33 19.5C24 26 13 28 0 28Z"
+                        fill={face}
+                      />
+                      {[-1, 1].map((side) => (
+                        <g
+                          key={side}
+                          transform={`translate(33 ${side * 11.5})`}
+                        >
+                          <circle r={6.5} fill="var(--play-touch)" />
+                          <circle cx={1.5} r={3.4} fill="var(--play-fixed)" />
+                        </g>
+                      ))}
+                    </>
+                  )}
+                </g>
+              )}
+            </g>
           </g>
         );
       })}

@@ -323,6 +323,7 @@ export function NumberSnakeBoard({
                 separated: separatedCells.has(cellIndex),
               }}
               completed={completed}
+              marked={!completed && markedCellIndices.includes(cellIndex)}
               numberOffset={
                 number === null
                   ? null

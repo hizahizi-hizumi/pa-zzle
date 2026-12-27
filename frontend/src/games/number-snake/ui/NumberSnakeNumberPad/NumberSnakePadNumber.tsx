@@ -32,7 +32,9 @@ export function NumberSnakePadNumber({
           selected &&
             (V === "r" || V === "n") &&
             "ring-2 ring-(--play-own-color) ring-offset-3 ring-offset-(--play-ground-color)",
+          "transition-[scale] duration-200 motion-reduce:transition-none",
           selected && V === "s" && "scale-[1.28]",
+          selected && V === "t" && "scale-[1.45]",
           number < 10 ? "text-[1.25rem]" : "text-[1.15625rem]",
         )}
       >
