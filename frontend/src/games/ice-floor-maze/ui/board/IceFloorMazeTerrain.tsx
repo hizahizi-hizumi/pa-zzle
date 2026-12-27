@@ -19,7 +19,6 @@ import { IceFloorMazeCellFace } from "@/games/ice-floor-maze/ui/board/IceFloorMa
 import {
   IceFloorMazeGround,
   type IceFloorMazeIceLight,
-  IceFloorMazeWall,
 } from "@/games/ice-floor-maze/ui/board/IceFloorMazeTerrain/IceFloorMazeGround";
 import { IceFloorMazeRockMass } from "@/games/ice-floor-maze/ui/board/IceFloorMazeTerrain/IceFloorMazeRockMass";
 import { listIceFloorMazeEnclosedOutsideCells } from "@/games/ice-floor-maze/ui/board/terrain-paths";
@@ -81,7 +80,6 @@ export function IceFloorMazeTerrain({
         enclosedOutside={enclosedOutside}
       />
       {otherFaces.map(renderCellFace)}
-      <IceFloorMazeWall board={board} />
       {blocks.map(renderBlock)}
     </g>
   );

@@ -1,6 +1,9 @@
 import type { IceFloorMazeBoard } from "@/games/ice-floor-maze/puzzle/board";
 import type { IceFloorMazeStateCell } from "@/games/ice-floor-maze/puzzle/state";
-import { createIceFloorMazeMassPath } from "@/games/ice-floor-maze/ui/board/terrain-paths";
+import {
+  createIceFloorMazeCellPath,
+  createIceFloorMazeWallPath,
+} from "@/games/ice-floor-maze/ui/board/terrain-paths";
 import { iceFloorMazeTone } from "@/games/ice-floor-maze/ui/ice-floor-maze-tone";
 
 type IceFloorMazeRockMassProps = {
@@ -9,9 +12,9 @@ type IceFloorMazeRockMassProps = {
   enclosedOutside: ReadonlySet<number>;
 };
 
-const MASS_INSET = 0.1;
-const MASS_ROUNDING = 0.14;
+const WALL_THICKNESS = 0.1;
 
+/** 駒が止まる岩と、盤面の外周の壁。境目に細いすき間が見えないよう、1つの形にまとめて塗る。 */
 export function IceFloorMazeRockMass({
   board,
   cells,
@@ -23,11 +26,12 @@ export function IceFloorMazeRockMass({
 
   return (
     <path
-      d={createIceFloorMazeMassPath(board, isRockMassCell, MASS_INSET)}
-      fill={iceFloorMazeTone.rock}
-      stroke={iceFloorMazeTone.rock}
-      strokeWidth={MASS_ROUNDING}
-      strokeLinejoin="round"
+      data-rock-mass=""
+      d={
+        createIceFloorMazeCellPath(board, isRockMassCell) +
+        createIceFloorMazeWallPath(board, enclosedOutside, WALL_THICKNESS)
+      }
+      fill={iceFloorMazeTone.stopper}
     />
   );
 }

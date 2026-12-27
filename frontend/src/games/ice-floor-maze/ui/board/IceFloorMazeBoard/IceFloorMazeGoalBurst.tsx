@@ -1,8 +1,7 @@
 import type { Ref } from "react";
 
+import { iceFloorMazeGoalRing } from "@/games/ice-floor-maze/ui/board/IceFloorMazeGoalMark";
 import { iceFloorMazeTone } from "@/games/ice-floor-maze/ui/ice-floor-maze-tone";
-
-export const iceFloorMazeGoalRing = { radius: 0.4, width: 0.08 } as const;
 
 type IceFloorMazeGoalBurstProps = {
   ref: Ref<SVGCircleElement>;
@@ -16,7 +15,7 @@ export function IceFloorMazeGoalBurst({ ref }: IceFloorMazeGoalBurstProps) {
       strokeWidth={iceFloorMazeGoalRing.width}
       opacity={0}
       fill="none"
-      stroke={iceFloorMazeTone.piece}
+      stroke={iceFloorMazeTone.goal}
       style={{ transformBox: "fill-box", transformOrigin: "center" }}
     />
   );

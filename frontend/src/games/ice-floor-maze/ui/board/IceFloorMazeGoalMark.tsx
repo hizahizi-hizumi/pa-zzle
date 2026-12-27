@@ -1,28 +1,18 @@
 import { iceFloorMazeTone } from "@/games/ice-floor-maze/ui/ice-floor-maze-tone";
 
-/** 駒が止まっても印が見えるよう、枠を駒より外に出す。 */
-const GOAL_BAY = 0.76;
-const GOAL_BAY_ARM = 0.22;
-const GOAL_BAY_WIDTH = 0.09;
+/** 駒が止まるとちょうど中に収まる輪。 */
+export const iceFloorMazeGoalRing = { radius: 0.4, width: 0.05 } as const;
+
 const GOAL_DOT_RADIUS = 0.1;
 
 export function IceFloorMazeGoalMark() {
-  const half = GOAL_BAY / 2;
-  const arm = GOAL_BAY_ARM;
   return (
     <g data-goal="">
-      <path
-        d={[
-          `M${-half} ${-half + arm}V${-half}H${-half + arm}`,
-          `M${half - arm} ${-half}H${half}V${-half + arm}`,
-          `M${half} ${half - arm}V${half}H${half - arm}`,
-          `M${-half + arm} ${half}H${-half}V${half - arm}`,
-        ].join("")}
+      <circle
+        r={iceFloorMazeGoalRing.radius}
         fill="none"
         stroke={iceFloorMazeTone.goal}
-        strokeWidth={GOAL_BAY_WIDTH}
-        strokeLinecap="round"
-        strokeLinejoin="round"
+        strokeWidth={iceFloorMazeGoalRing.width}
       />
       <circle r={GOAL_DOT_RADIUS} fill={iceFloorMazeTone.goal} />
     </g>
