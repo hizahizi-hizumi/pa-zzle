@@ -30,7 +30,7 @@
       color-mix(in oklab, var(--play-line-color, black) 45%, black) 30%,
       transparent
     ),
-    1.35px 1.35px 0 var(--play-recess-rim, rgb(255 255 255 / 0.6));
+    1.35px 1.35px 0 rgb(255 255 255 / 0.6);
   --shadow-recess:
     inset 1.8px 1.8px 3.2px
     color-mix(

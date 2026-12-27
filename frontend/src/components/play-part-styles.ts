@@ -30,7 +30,6 @@ export const playPartStyles = {
 
   slot: "bg-play-recess shadow-recess",
   hollow: "bg-play-recess shadow-recess-deep",
-  pressedFace: "bg-play-line text-play-touch",
 } as const;
 
 /** 大きい数字は同じ字の太さでも線が太く見えるので、`given`・`own` の後に重ねて、小さい数字と線の太さをそろえる。 */

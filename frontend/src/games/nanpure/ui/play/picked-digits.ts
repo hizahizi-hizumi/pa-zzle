@@ -8,7 +8,7 @@ type NanpurePickedDigitsInput = {
   notes: NanpureNotes[number];
 };
 
-/** 選んだマスにもう入っていて、キーをへこませる数字。 */
+/** 選んだマスにもう入っていて、キーを選んだ面の色にする数字。 */
 export function listNanpurePickedDigits({
   notesMode,
   answer,
