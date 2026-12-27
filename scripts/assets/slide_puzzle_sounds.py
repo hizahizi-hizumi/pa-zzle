@@ -5,40 +5,19 @@
 
 from __future__ import annotations
 
-import subprocess
-from pathlib import Path
-
 import numpy as np
-from numpy.typing import NDArray
 
-REPOSITORY = Path(__file__).resolve().parents[2]
-SOUND_DIRECTORY = REPOSITORY / "frontend/src/games/slide-puzzle/assets/sounds"
-SAMPLE_RATE = 48000
+from sound_synthesis.envelope_time import attack, seconds
+from sound_synthesis.first_order_filters import highpass, lowpass
+from sound_synthesis.game_sound_directory import game_sound_directory
+from sound_synthesis.pcm_flac import SAMPLE_RATE, Signal, write_flac
+from sound_synthesis.rms50_loudness import finish
+
+SOUND_DIRECTORY = game_sound_directory("slide-puzzle")
 
 # frontend/src/games/slide-puzzle/ui/board/ の slide-motion.ts と clear-ring.ts の長さに合わせる。
 SLIDE_SECONDS = 0.19
 RING_TRACE_SECONDS = 0.76
-
-Signal = NDArray[np.float64]
-
-
-def seconds(duration: float) -> Signal:
-    return np.arange(int(SAMPLE_RATE * duration)) / SAMPLE_RATE
-
-
-def lowpass(signal: Signal, cutoff: float) -> Signal:
-    """1次の低域通過。"""
-    coefficient = np.exp(-2 * np.pi * cutoff / SAMPLE_RATE)
-    output = np.empty_like(signal)
-    state = 0.0
-    for index, value in enumerate(signal):
-        state = (1 - coefficient) * value + coefficient * state
-        output[index] = state
-    return output
-
-
-def highpass(signal: Signal, cutoff: float) -> Signal:
-    return signal - lowpass(signal, cutoff)
 
 
 def rubbing(duration: float, low: float, high: float, rng: np.random.Generator) -> Signal:
@@ -51,7 +30,7 @@ def rubbing(duration: float, low: float, high: float, rng: np.random.Generator) 
 def tap(pitch: float, duration: float, rng: np.random.Generator) -> Signal:
     """釉薬の掛かった小さなタイルが当たる音。"""
     time = seconds(duration)
-    onset = np.minimum(1.0, time / 0.0008)
+    onset = attack(time, 0.0008)
     contact = highpass(lowpass(rng.standard_normal(len(time)), 5000), 1500) * np.exp(-time / 0.002)
     body = np.sin(2 * np.pi * pitch * time) * np.exp(-time / 0.014)
     ring = np.sin(2 * np.pi * pitch * 2.76 * time) * np.exp(-time / 0.007)
@@ -61,7 +40,7 @@ def tap(pitch: float, duration: float, rng: np.random.Generator) -> Signal:
 def chime(frequency: float, duration: float, decay: float) -> Signal:
     """タイルを軽く弾いた響き。"""
     time = seconds(duration)
-    onset = np.minimum(1.0, time / 0.004)
+    onset = attack(time, 0.004)
     partials = [(1.0, 1.0, 1.0), (2.0, 0.18, 0.5), (3.93, 0.12, 0.2)]
     return onset * sum(
         weight * np.sin(2 * np.pi * frequency * ratio * time) * np.exp(-time / (decay * length))
@@ -79,28 +58,8 @@ def overlay(duration: float, layers: list[tuple[float, float, Signal]]) -> Signa
     return mixed
 
 
-def finish(signal: Signal, rms50_db: float, fade_ms: float) -> Signal:
-    """終わりを消し、50ms 窓の最大 RMS（dBFS）をそろえる。"""
-    fade = int(SAMPLE_RATE * fade_ms / 1000)
-    shaped = signal.copy()
-    shaped[-fade:] *= np.linspace(1, 0, fade) ** 2
-    window = int(0.05 * SAMPLE_RATE)
-    energy = np.convolve(shaped**2, np.ones(window) / window, "valid")
-    return shaped / np.sqrt(energy.max()) * 10 ** (rms50_db / 20)
-
-
 def write(name: str, signal: Signal) -> None:
-    if np.abs(signal).max() >= 1:
-        raise ValueError(f"{name} clips")
-    samples = np.round(signal * 32767).astype("<i2")
-    subprocess.run(
-        [
-            "ffmpeg", "-loglevel", "error", "-y", "-f", "s16le", "-ar", str(SAMPLE_RATE), "-ac", "1", "-i", "-",
-            "-sample_fmt", "s16", "-compression_level", "12", str(SOUND_DIRECTORY / f"{name}.flac"),
-        ],
-        input=samples.tobytes(),
-        check=True,
-    )
+    write_flac(SOUND_DIRECTORY / f"{name}.flac", signal, ["-sample_fmt", "s16", "-compression_level", "12"])
 
 
 def main() -> None:

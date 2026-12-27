@@ -1,34 +1,10 @@
 /** 覆面算の紙・札・筆記の効果音を合成する。 再生成手順: docs/開発/素材再生成.md */
 
-import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { createRequire } from "node:module";
 import path from "node:path";
-
-const REPOSITORY = path.resolve(import.meta.dir, "../..");
-const SOUND_DIRECTORY = path.join(
-  REPOSITORY,
-  "frontend/src/games/fukumenzan/assets/sounds",
-);
-const SAMPLE_RATE = 48000;
-
-type Playwright = typeof import("playwright");
-
-function loadPlaywright(): Playwright {
-  const globalModuleDirectories = [
-    ...(process.env.NODE_PATH ?? "").split(path.delimiter).filter(Boolean),
-    ...(existsSync("/opt") ? readdirSync("/opt", { withFileTypes: true }) : [])
-      .filter((entry) => entry.isDirectory() && entry.name.startsWith("node"))
-      .map((entry) => path.join("/opt", entry.name, "lib", "node_modules")),
-  ];
-  for (const directory of globalModuleDirectories) {
-    try {
-      return createRequire(path.join(directory, "_"))("playwright");
-    } catch {}
-  }
-  throw new Error(
-    "playwright が見つからない。NODE_PATH に playwright のある node_modules を指定する",
-  );
-}
+import { withChromiumPage } from "./chromium_page";
+import { writeFlac } from "./sound_synthesis/flac";
+import { gameSoundDirectory } from "./sound_synthesis/game_sound_directory";
+import { SAMPLE_RATE } from "./sound_synthesis/sample_rate";
 
 const finishes = {
   // ナンプレの数字・タクズのタイル・マインスイーパーの旗が -37 前後。
@@ -46,8 +22,6 @@ const finishes = {
   // ナンプレ・タクズ・マインスイーパーのクリアの和音が -29〜-30。
   "cleared-chord": { seconds: 0.34, rms50Db: -29.5 },
 } as const;
-
-type SoundName = keyof typeof finishes;
 
 /** page.evaluate の別実行文脈で呼ぶため、外の名前を参照しない。 */
 async function renderInBrowser({
@@ -384,94 +358,20 @@ function finish(samples: readonly number[], rms50Db: number): Float32Array {
   return signal.map((value) => value * scale);
 }
 
-/** ffmpeg が追加する不要な8KBの容量を省く。 */
-function withoutPadding(flac: Uint8Array): Uint8Array {
-  const kept: Uint8Array[] = [];
-  let position = 4;
-  for (;;) {
-    const header = flac[position]!;
-    const length =
-      (flac[position + 1]! << 16) |
-      (flac[position + 2]! << 8) |
-      flac[position + 3]!;
-    if ((header & 0x7f) !== 1) {
-      kept.push(flac.slice(position, position + 4 + length));
-    }
-    position += 4 + length;
-    if (header & 0x80) {
-      break;
-    }
-  }
-  for (const block of kept) {
-    block[0]! &= 0x7f;
-  }
-  kept.at(-1)![0]! |= 0x80;
-  return Uint8Array.from([
-    ...flac.slice(0, 4),
-    ...kept.flatMap((block) => [...block]),
-    ...flac.slice(position),
-  ]);
-}
-
-function writeFlac(name: SoundName, signal: Float32Array): void {
-  let peak = 0;
-  for (const value of signal) {
-    peak = Math.max(peak, Math.abs(value));
-  }
-  if (peak >= 0.95) {
-    throw new Error(`ピークが大きすぎる: ${name}`);
-  }
-  const file = path.join(SOUND_DIRECTORY, `${name}.flac`);
-  // STREAMINFO に長さと MD5 を書き戻せるよう、ffmpeg にはパイプではなくファイルへ書かせる。
-  const result = Bun.spawnSync(
-    [
-      "ffmpeg",
-      "-nostdin",
-      "-v",
-      "error",
-      "-y",
-      "-f",
-      "f32le",
-      "-ar",
-      String(SAMPLE_RATE),
-      "-ac",
-      "1",
-      "-i",
-      "-",
-      "-c:a",
-      "flac",
-      "-sample_fmt",
-      "s16",
-      "-compression_level",
-      "12",
-      file,
-    ],
-    { stdin: new Uint8Array(signal.buffer) },
-  );
-  if (result.exitCode !== 0) {
-    throw new Error(`ffmpeg が失敗した: ${result.stderr.toString()}`);
-  }
-  writeFileSync(file, withoutPadding(readFileSync(file)));
-}
-
 async function main(): Promise<void> {
-  const { chromium } = loadPlaywright();
-  const browser = await chromium.launch();
-  try {
-    const page = await browser.newPage();
-    const specs = Object.entries(finishes).map(([name, { seconds }]) => ({
-      name,
-      seconds,
-    }));
-    const rendered = await page.evaluate(renderInBrowser, {
-      specs,
-      sampleRate: SAMPLE_RATE,
-    });
-    for (const [name, { rms50Db }] of Object.entries(finishes)) {
-      writeFlac(name as SoundName, finish(rendered[name]!, rms50Db));
-    }
-  } finally {
-    await browser.close();
+  const specs = Object.entries(finishes).map(([name, { seconds }]) => ({
+    name,
+    seconds,
+  }));
+  const rendered = await withChromiumPage((page) =>
+    page.evaluate(renderInBrowser, { specs, sampleRate: SAMPLE_RATE }),
+  );
+  for (const [name, { rms50Db }] of Object.entries(finishes)) {
+    writeFlac(
+      path.join(gameSoundDirectory("fukumenzan"), `${name}.flac`),
+      finish(rendered[name]!, rms50Db),
+      ["-compression_level", "12"],
+    );
   }
 }
 

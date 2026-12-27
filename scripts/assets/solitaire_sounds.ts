@@ -1,28 +1,13 @@
 /** 札の録音から効果音を作る。 再生成手順: docs/開発/素材再生成.md */
 
-import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import {
-  existsSync,
-  mkdtempSync,
-  readdirSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-} from "node:fs";
-import { createRequire } from "node:module";
-import { tmpdir } from "node:os";
+import { readFileSync } from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
-
-const REPOSITORY = path.resolve(import.meta.dirname, "../..");
-const SOUND_DIRECTORY = path.join(
-  REPOSITORY,
-  "frontend/src/games/solitaire/assets/sounds",
-);
-const SAMPLE_RATE = 48_000;
-/** 書き出す音のピークの上限。16bit にしたときに割れない余裕を残す。 */
-const PEAK_LIMIT = 0.95;
+import { withChromiumPage } from "./chromium_page";
+import { gameSoundDirectory } from "./sound_synthesis/game_sound_directory";
+import { type Recipe, writeRecipeSound } from "./sound_synthesis/recipe_sounds";
+import { SAMPLE_RATE } from "./sound_synthesis/sample_rate";
 
 const RECORDINGS = {
   cardPlace1:
@@ -80,21 +65,13 @@ type Layer =
       gain: number;
     };
 
-/** 書き出す音。`loudnessDbfs` は 50ms 窓の最大 RMS で、音の役割ごとの既存の音の範囲にそろえる。 */
-type Recipe = {
-  name: string;
-  durationMs: number;
-  loudnessDbfs: number;
-  layers: readonly Layer[];
-};
-
 /** 組札へ運ぶ音の連続回数が多いため2テイクにする（ソリティア音調査.md）。 */
 const foundedFilters: readonly Filter[] = [
   { type: "highpass", frequencyHz: 300 },
   { type: "highshelf", frequencyHz: 3500, gainDb: 4 },
 ];
 
-const recipes: readonly Recipe[] = [
+const recipes: readonly Recipe<Layer>[] = [
   {
     // 重なった列に札を軽く置く、柔らかい音。
     name: "card-placed",
@@ -262,26 +239,6 @@ const recipes: readonly Recipe[] = [
   },
 ];
 
-function loadPlaywright(): typeof import("playwright") {
-  const globalModuleDirectories = [
-    ...(process.env.NODE_PATH ?? "").split(path.delimiter).filter(Boolean),
-    ...(existsSync("/opt") ? readdirSync("/opt", { withFileTypes: true }) : [])
-      .filter((entry) => entry.isDirectory() && entry.name.startsWith("node"))
-      .map((entry) => path.join("/opt", entry.name, "lib", "node_modules")),
-  ];
-  for (const base of [
-    import.meta.url,
-    ...globalModuleDirectories.map((directory) => path.join(directory, "_")),
-  ]) {
-    try {
-      return createRequire(base)("playwright");
-    } catch {}
-  }
-  throw new Error(
-    "playwright が見つからない。NODE_PATH に playwright のある node_modules を指定する",
-  );
-}
-
 function readRecordings(directory: string): Record<RecordingName, string> {
   const entries = Object.entries(RECORDINGS).map(([name, digest]) => {
     const bytes = readFileSync(path.join(directory, `${name}.ogg`));
@@ -295,237 +252,106 @@ function readRecordings(directory: string): Record<RecordingName, string> {
   return Object.fromEntries(entries) as Record<RecordingName, string>;
 }
 
-/** Chromium の OfflineAudioContext で、レシピごとの音を描く。返すのは 48kHz・モノラルの f32 の標本を base64 にしたもの。 */
-async function renderRecipes(
-  recordings: Record<RecordingName, string>,
-): Promise<Record<string, Float32Array>> {
-  const { chromium } = loadPlaywright();
-  const browser = await chromium.launch();
-  try {
-    const page = await browser.newPage();
-    const rendered = await page.evaluate(
-      async ({ recordings, recipes, sampleRate }) => {
-        function toArrayBuffer(base64: string): ArrayBuffer {
-          const binary = atob(base64);
-          const bytes = new Uint8Array(binary.length);
-          for (let index = 0; index < binary.length; index += 1) {
-            bytes[index] = binary.charCodeAt(index);
-          }
-          return bytes.buffer;
-        }
-        function toBase64(samples: Float32Array): string {
-          const bytes = new Uint8Array(samples.buffer);
-          let binary = "";
-          for (const byte of bytes) {
-            binary += String.fromCharCode(byte);
-          }
-          return btoa(binary);
-        }
-        const decoder = new OfflineAudioContext(1, 1, sampleRate);
-        const buffers = new Map<string, AudioBuffer>();
-        for (const [name, base64] of Object.entries(recordings)) {
-          buffers.set(
-            name,
-            await decoder.decodeAudioData(toArrayBuffer(base64)),
-          );
-        }
-        const result: Record<string, string> = {};
-        for (const recipe of recipes) {
-          const length = Math.round((recipe.durationMs / 1000) * sampleRate);
-          const context = new OfflineAudioContext(1, length, sampleRate);
-          for (const layer of recipe.layers) {
-            const envelope = context.createGain();
-            envelope.connect(context.destination);
-            if (layer.kind === "tone") {
-              const oscillator = context.createOscillator();
-              oscillator.frequency.value = layer.frequencyHz;
-              const at = layer.atMs / 1000;
-              envelope.gain.setValueAtTime(0, 0);
-              envelope.gain.setValueAtTime(0, at);
-              envelope.gain.linearRampToValueAtTime(layer.gain, at + 0.002);
-              envelope.gain.setTargetAtTime(
-                0,
-                at + 0.002,
-                layer.decayMs / 1000,
-              );
-              oscillator.connect(envelope);
-              oscillator.start(at);
-              continue;
-            }
-            const source = context.createBufferSource();
-            source.buffer = buffers.get(layer.recording) ?? null;
-            const rate = layer.playbackRate ?? 1;
-            source.playbackRate.value = rate;
-            let output: AudioNode = source;
-            for (const filter of layer.filters ?? []) {
-              const biquad = context.createBiquadFilter();
-              biquad.type = filter.type;
-              biquad.frequency.value = filter.frequencyHz;
-              if (filter.q !== undefined) {
-                biquad.Q.value = filter.q;
-              }
-              if (filter.gainDb !== undefined) {
-                biquad.gain.value = filter.gainDb;
-              }
-              output.connect(biquad);
-              output = biquad;
-            }
-            output.connect(envelope);
-            const at = (layer.atMs ?? 0) / 1000;
-            const played = layer.durationMs / 1000 / rate;
-            const gain = layer.gain ?? 1;
-            const fadeIn = (layer.fadeInMs ?? 0) / 1000;
-            const fadeOut = layer.fadeOutMs / 1000;
-            envelope.gain.setValueAtTime(fadeIn > 0 ? 0 : gain, at);
-            envelope.gain.linearRampToValueAtTime(gain, at + fadeIn);
-            envelope.gain.setValueAtTime(gain, at + played - fadeOut);
-            envelope.gain.linearRampToValueAtTime(0, at + played);
-            source.start(at, layer.startMs / 1000, layer.durationMs / 1000);
-          }
-          const buffer = await context.startRendering();
-          result[recipe.name] = toBase64(buffer.getChannelData(0).slice());
-        }
-        return result;
-      },
-      { recordings, recipes, sampleRate: SAMPLE_RATE },
-    );
-    return Object.fromEntries(
-      Object.entries(rendered).map(([name, base64]) => {
-        const bytes = Buffer.from(base64, "base64");
-        return [
-          name,
-          new Float32Array(
-            bytes.buffer.slice(
-              bytes.byteOffset,
-              bytes.byteOffset + bytes.byteLength,
-            ),
-          ),
-        ];
-      }),
-    );
-  } finally {
-    await browser.close();
-  }
-}
-
-/** 50ms 窓の最大 RMS（dBFS）。窓は 12.5ms ずつずらす。 */
-function measureLoudness(samples: Float32Array): number {
-  const window = Math.round(0.05 * SAMPLE_RATE);
-  const step = Math.round(window / 4);
-  let maxPower = 0;
-  for (
-    let start = 0;
-    start < Math.max(1, samples.length - window);
-    start += step
-  ) {
-    let power = 0;
-    const end = Math.min(samples.length, start + window);
-    for (let index = start; index < end; index += 1) {
-      power += samples[index]! ** 2;
+async function renderInPage({
+  recordings,
+  recipes,
+  sampleRate,
+}: {
+  recordings: Record<RecordingName, string>;
+  recipes: readonly Recipe<Layer>[];
+  sampleRate: number;
+}): Promise<Record<string, number[]>> {
+  function toArrayBuffer(base64: string): ArrayBuffer {
+    const binary = atob(base64);
+    const bytes = new Uint8Array(binary.length);
+    for (let index = 0; index < binary.length; index += 1) {
+      bytes[index] = binary.charCodeAt(index);
     }
-    maxPower = Math.max(maxPower, power / window);
+    return bytes.buffer;
   }
-  return 10 * Math.log10(maxPower + 1e-15);
-}
-
-/** 大きさを 50ms 窓の最大 RMS で `loudnessDbfs` にそろえる。 */
-function normalize(samples: Float32Array, loudnessDbfs: number): Float32Array {
-  const scale = 10 ** ((loudnessDbfs - measureLoudness(samples)) / 20);
-  return samples.map((sample) => sample * scale);
-}
-
-/** ffmpeg が追加する不要な8KBの容量を省く。 */
-function withoutPadding(flac: Buffer): Buffer {
-  let position = 4;
-  const blocks: Buffer[] = [];
-  while (true) {
-    const header = flac[position]!;
-    const length = flac.readUIntBE(position + 1, 3);
-    if ((header & 0x7f) !== 1) {
-      blocks.push(Buffer.from(flac.subarray(position, position + 4 + length)));
+  const decoder = new OfflineAudioContext(1, 1, sampleRate);
+  const buffers = new Map<string, AudioBuffer>();
+  for (const [name, base64] of Object.entries(recordings)) {
+    buffers.set(name, await decoder.decodeAudioData(toArrayBuffer(base64)));
+  }
+  const rendered: Record<string, number[]> = {};
+  for (const recipe of recipes) {
+    const length = Math.round((recipe.durationMs / 1000) * sampleRate);
+    const context = new OfflineAudioContext(1, length, sampleRate);
+    for (const layer of recipe.layers) {
+      const envelope = context.createGain();
+      envelope.connect(context.destination);
+      if (layer.kind === "tone") {
+        const oscillator = context.createOscillator();
+        oscillator.frequency.value = layer.frequencyHz;
+        const at = layer.atMs / 1000;
+        envelope.gain.setValueAtTime(0, 0);
+        envelope.gain.setValueAtTime(0, at);
+        envelope.gain.linearRampToValueAtTime(layer.gain, at + 0.002);
+        envelope.gain.setTargetAtTime(0, at + 0.002, layer.decayMs / 1000);
+        oscillator.connect(envelope);
+        oscillator.start(at);
+        continue;
+      }
+      const source = context.createBufferSource();
+      source.buffer = buffers.get(layer.recording) ?? null;
+      const rate = layer.playbackRate ?? 1;
+      source.playbackRate.value = rate;
+      let output: AudioNode = source;
+      for (const filter of layer.filters ?? []) {
+        const biquad = context.createBiquadFilter();
+        biquad.type = filter.type;
+        biquad.frequency.value = filter.frequencyHz;
+        if (filter.q !== undefined) {
+          biquad.Q.value = filter.q;
+        }
+        if (filter.gainDb !== undefined) {
+          biquad.gain.value = filter.gainDb;
+        }
+        output.connect(biquad);
+        output = biquad;
+      }
+      output.connect(envelope);
+      const at = (layer.atMs ?? 0) / 1000;
+      const played = layer.durationMs / 1000 / rate;
+      const gain = layer.gain ?? 1;
+      const fadeIn = (layer.fadeInMs ?? 0) / 1000;
+      const fadeOut = layer.fadeOutMs / 1000;
+      envelope.gain.setValueAtTime(fadeIn > 0 ? 0 : gain, at);
+      envelope.gain.linearRampToValueAtTime(gain, at + fadeIn);
+      envelope.gain.setValueAtTime(gain, at + played - fadeOut);
+      envelope.gain.linearRampToValueAtTime(0, at + played);
+      source.start(at, layer.startMs / 1000, layer.durationMs / 1000);
     }
-    position += 4 + length;
-    if (header & 0x80) {
-      break;
-    }
+    const buffer = await context.startRendering();
+    rendered[recipe.name] = Array.from(buffer.getChannelData(0));
   }
-  for (const block of blocks) {
-    block[0] = block[0]! & 0x7f;
-  }
-  const last = blocks.at(-1)!;
-  last[0] = last[0]! | 0x80;
-  return Buffer.concat([
-    flac.subarray(0, 4),
-    ...blocks,
-    flac.subarray(position),
-  ]);
-}
-
-/** STREAMINFOに長さとMD5を書き戻せるよう、ffmpegの出力先はファイルにする。 */
-function writeFlac(file: string, samples: Float32Array): void {
-  const peak = samples.reduce(
-    (max, sample) => Math.max(max, Math.abs(sample)),
-    0,
-  );
-  if (peak >= PEAK_LIMIT) {
-    throw new Error(`ピークが大きすぎる: ${path.basename(file)}`);
-  }
-  const work = mkdtempSync(path.join(tmpdir(), "solitaire-sounds-"));
-  try {
-    const raw = path.join(work, "samples.f32");
-    writeFileSync(raw, Buffer.from(samples.buffer));
-    const result = spawnSync(
-      "ffmpeg",
-      [
-        "-nostdin",
-        "-v",
-        "error",
-        "-y",
-        "-f",
-        "f32le",
-        "-ar",
-        String(SAMPLE_RATE),
-        "-ac",
-        "1",
-        "-i",
-        raw,
-        "-c:a",
-        "flac",
-        "-sample_fmt",
-        "s16",
-        "-map_metadata",
-        "-1",
-        "-bitexact",
-        file,
-      ],
-      { stdio: "inherit" },
-    );
-    if (result.status !== 0) {
-      throw new Error(`ffmpeg が失敗した: ${path.basename(file)}`);
-    }
-    writeFileSync(file, withoutPadding(readFileSync(file)));
-  } finally {
-    rmSync(work, { recursive: true, force: true });
-  }
+  return rendered;
 }
 
 async function main(): Promise<void> {
   const { values } = parseArgs({
     options: {
       kenney: { type: "string" },
-      output: { type: "string", default: SOUND_DIRECTORY },
+      output: { type: "string", default: gameSoundDirectory("solitaire") },
     },
   });
   if (values.kenney === undefined) {
     throw new Error("--kenney に Casino Audio の札の録音のディレクトリを渡す");
   }
-  const rendered = await renderRecipes(readRecordings(values.kenney));
+  const recordings = readRecordings(values.kenney);
+  const rendered = await withChromiumPage((page) =>
+    page.evaluate(renderInPage, {
+      recordings,
+      recipes,
+      sampleRate: SAMPLE_RATE,
+    }),
+  );
   for (const recipe of recipes) {
-    const samples = normalize(rendered[recipe.name]!, recipe.loudnessDbfs);
-    const file = path.join(values.output, `${recipe.name}.flac`);
-    writeFlac(file, samples);
-    console.log(
-      `${recipe.name}.flac ${readFileSync(file).byteLength}B ${measureLoudness(samples).toFixed(1)}dBFS`,
+    writeRecipeSound(
+      values.output,
+      recipe,
+      Float32Array.from(rendered[recipe.name]!),
     );
   }
 }

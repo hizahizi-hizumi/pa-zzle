@@ -5,37 +5,15 @@
 
 from __future__ import annotations
 
-import subprocess
-from dataclasses import dataclass
-from pathlib import Path
-
 import numpy as np
-from numpy.typing import NDArray
 
-REPOSITORY = Path(__file__).resolve().parents[2]
-SOUND_DIRECTORY = REPOSITORY / "frontend/src/games/bridges/assets/sounds"
-SAMPLE_RATE = 48000
+from sound_synthesis.envelope_time import attack, seconds
+from sound_synthesis.first_order_filters import highpass, lowpass
+from sound_synthesis.game_sound_directory import game_sound_directory
+from sound_synthesis.pcm_flac import SAMPLE_RATE, Signal, write_flac
+from sound_synthesis.rms50_loudness import finish
 
-Signal = NDArray[np.float64]
-
-
-def seconds(duration: float) -> NDArray[np.float64]:
-    return np.arange(int(SAMPLE_RATE * duration)) / SAMPLE_RATE
-
-
-def lowpass(signal: Signal, cutoff: float) -> Signal:
-    """1次の低域通過。"""
-    coefficient = np.exp(-2 * np.pi * cutoff / SAMPLE_RATE)
-    output = np.empty_like(signal)
-    state = 0.0
-    for index, value in enumerate(signal):
-        state = (1 - coefficient) * value + coefficient * state
-        output[index] = state
-    return output
-
-
-def highpass(signal: Signal, cutoff: float) -> Signal:
-    return signal - lowpass(signal, cutoff)
+SOUND_DIRECTORY = game_sound_directory("bridges")
 
 
 def delayed(signal: Signal, delay: float, length: int) -> Signal:
@@ -44,10 +22,6 @@ def delayed(signal: Signal, delay: float, length: int) -> Signal:
     end = min(length, start + len(signal))
     output[start:end] = signal[: end - start]
     return output
-
-
-def attack(time: NDArray[np.float64], duration: float) -> NDArray[np.float64]:
-    return np.minimum(1.0, time / duration)
 
 
 def wood_knock(frequency: float, decay: float, rng: np.random.Generator, brightness: float = 1.0) -> Signal:
@@ -104,41 +78,8 @@ def wave_wash(duration: float, rng: np.random.Generator) -> Signal:
     return noise * swell
 
 
-def rms50(signal: Signal) -> float:
-    window = int(0.05 * SAMPLE_RATE)
-    if len(signal) <= window:
-        return float(np.sqrt(np.mean(signal**2)))
-    energy = np.convolve(signal**2, np.ones(window) / window, "valid")
-    return float(np.sqrt(energy.max()))
-
-
-@dataclass(frozen=True)
-class Finish:
-    """書き出す前の仕上げ。`rms50_db` は 50ms 窓の最大 RMS（dBFS）、`fade_ms` は終わりを消す長さ。"""
-
-    rms50_db: float
-    fade_ms: float = 8
-
-
-def finish(signal: Signal, settings: Finish) -> Signal:
-    fade = int(SAMPLE_RATE * settings.fade_ms / 1000)
-    shaped = signal.copy()
-    shaped[-fade:] *= np.linspace(1, 0, fade) ** 2
-    return shaped / rms50(shaped) * 10 ** (settings.rms50_db / 20)
-
-
 def write(name: str, signal: Signal) -> None:
-    if np.abs(signal).max() >= 1:
-        raise ValueError(f"{name} clips")
-    samples = np.round(signal * 32767).astype("<i2")
-    subprocess.run(
-        [
-            "ffmpeg", "-loglevel", "error", "-y", "-f", "s16le", "-ar", str(SAMPLE_RATE), "-ac", "1", "-i", "-",
-            "-sample_fmt", "s16", "-compression_level", "12", str(SOUND_DIRECTORY / f"{name}.flac"),
-        ],
-        input=samples.tobytes(),
-        check=True,
-    )
+    write_flac(SOUND_DIRECTORY / f"{name}.flac", signal, ["-sample_fmt", "s16", "-compression_level", "12"])
 
 
 def main() -> None:
@@ -147,16 +88,16 @@ def main() -> None:
     doubled_pitch = placed_pitch * 2 ** (5 / 12)
 
     placed = wood_knock(placed_pitch, 0.02, rng)
-    write("bridge-placed", finish(placed, Finish(rms50_db=-37.0)))
+    write("bridge-placed", finish(placed, rms50_db=-37.0, fade_ms=8))
 
     length = int(SAMPLE_RATE * 0.15)
     doubled = delayed(wood_knock(placed_pitch, 0.018, rng), 0, length) + 0.9 * delayed(
         wood_knock(doubled_pitch, 0.02, rng), 0.06, length
     )
-    write("bridge-doubled", finish(doubled, Finish(rms50_db=-37.0)))
+    write("bridge-doubled", finish(doubled, rms50_db=-37.0, fade_ms=8))
 
-    write("bridge-removed", finish(water_plop(rng), Finish(rms50_db=-38.5)))
-    write("blocked", finish(dull_thud(rng), Finish(rms50_db=-35.5)))
+    write("bridge-removed", finish(water_plop(rng), rms50_db=-38.5, fade_ms=8))
+    write("blocked", finish(dull_thud(rng), rms50_db=-35.5, fade_ms=8))
 
     duration = 1.0
     length = int(SAMPLE_RATE * duration)
@@ -168,7 +109,7 @@ def main() -> None:
     )
     waves = delayed(wave_wash(0.85, rng), 0.05, length)
     chord = chord / np.abs(chord).max() + 0.32 * waves / np.abs(waves).max()
-    write("cleared-chord", finish(chord, Finish(rms50_db=-28.3, fade_ms=60)))
+    write("cleared-chord", finish(chord, rms50_db=-28.3, fade_ms=60))
 
 
 if __name__ == "__main__":
