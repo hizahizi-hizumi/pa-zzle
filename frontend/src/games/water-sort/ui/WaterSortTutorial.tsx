@@ -17,7 +17,6 @@ import {
   type TutorialMessage,
   type TutorialProgress,
 } from "@/games/tutorial";
-import pictogramSvg from "@/games/water-sort/assets/pictogram.svg?raw";
 import { WATER_SORT_DISPLAY_NAME } from "@/games/water-sort/display-name";
 import type { WaterSortOperation } from "@/games/water-sort/play/use-water-sort-play";
 import {
@@ -42,6 +41,7 @@ import { useWaterSortSoundEffects } from "@/games/water-sort/ui/use-water-sort-s
 import { WaterSortGround } from "@/games/water-sort/ui/WaterSortGround";
 import { WaterSortHowToPlayDialog } from "@/games/water-sort/ui/WaterSortHowToPlayDialog";
 import { waterSortGroundDesign } from "@/games/water-sort/ui/water-sort-ground-design";
+import { waterSortPictogram } from "@/games/water-sort/ui/water-sort-pictogram";
 import { prefersReducedMotion } from "@/lib/motion";
 
 type WaterSortTutorialProgress = TutorialProgress<
@@ -349,7 +349,7 @@ export function WaterSortTutorial({
       presentation="stage"
       open={open}
       title={WATER_SORT_DISPLAY_NAME}
-      pictogramSvg={pictogramSvg}
+      pictogram={waterSortPictogram}
       background={<WaterSortGround />}
       groundDesign={waterSortGroundDesign}
       intro={waterSortTutorial.intro}

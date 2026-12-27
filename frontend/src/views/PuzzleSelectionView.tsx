@@ -15,10 +15,10 @@ import { GameSelectionGallery } from "@/views/PuzzleSelectionView/GameSelectionG
 import { useGameSheetPreviews } from "@/views/PuzzleSelectionView/game-sheet-previews";
 
 const games = gameCatalog.map(
-  ({ id, name, pictogramSvg, homePath }: GameCatalogEntry) => ({
+  ({ id, name, pictogram, homePath }: GameCatalogEntry) => ({
     id,
     name,
-    pictogramSvg,
+    pictogram,
     to: homePath,
     isUnreleased: isFeatureUnreleased(homePath),
   }),

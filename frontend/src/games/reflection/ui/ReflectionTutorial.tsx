@@ -6,7 +6,6 @@ import {
   type TutorialStageBoardIntro,
 } from "@/components/TutorialOverlay";
 import type { GameProgress } from "@/games/play";
-import pictogramSvg from "@/games/reflection/assets/pictogram.svg?raw";
 import { REFLECTION_DISPLAY_NAME } from "@/games/reflection/display-name";
 import type { ReflectionLaserView } from "@/games/reflection/play/use-reflection-play";
 import type { ReflectionPiece } from "@/games/reflection/puzzle/board";
@@ -40,6 +39,7 @@ import {
   type ReflectionTutorialView,
 } from "@/games/reflection/ui/ReflectionTutorial/ReflectionTutorialStage";
 import { reflectionGroundDesign } from "@/games/reflection/ui/reflection-ground-design";
+import { reflectionPictogram } from "@/games/reflection/ui/reflection-pictogram";
 import { useReflectionSoundEffects } from "@/games/reflection/ui/use-reflection-sound-effects";
 import {
   completeTutorial,
@@ -390,7 +390,7 @@ export function ReflectionTutorial({
       presentation="stage"
       open={open}
       title={REFLECTION_DISPLAY_NAME}
-      pictogramSvg={pictogramSvg}
+      pictogram={reflectionPictogram}
       background={<ReflectionGround />}
       groundDesign={reflectionGroundDesign}
       intro={reflectionTutorial.intro}

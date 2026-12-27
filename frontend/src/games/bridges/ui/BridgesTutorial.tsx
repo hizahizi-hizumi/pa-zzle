@@ -7,7 +7,6 @@ import {
   type TutorialPlayStart,
   type TutorialStageBoardIntro,
 } from "@/components/TutorialOverlay";
-import pictogramSvg from "@/games/bridges/assets/pictogram.svg?raw";
 import { BRIDGES_DISPLAY_NAME } from "@/games/bridges/display-name";
 import type { BridgesEdgeNotice } from "@/games/bridges/play/use-bridges-play";
 import {
@@ -38,6 +37,7 @@ import type {
 } from "@/games/bridges/ui/board/board-cue";
 import { BOARD_SETTLE_DELAY_MS } from "@/games/bridges/ui/board-settle-delay";
 import { bridgesGroundDesign } from "@/games/bridges/ui/bridges-ground-design";
+import { bridgesPictogram } from "@/games/bridges/ui/bridges-pictogram";
 import { useBridgesSoundEffects } from "@/games/bridges/ui/use-bridges-sound-effects";
 import type { GameProgress } from "@/games/play";
 import {
@@ -421,7 +421,7 @@ export function BridgesTutorial({
       presentation="stage"
       open={open}
       title={BRIDGES_DISPLAY_NAME}
-      pictogramSvg={pictogramSvg}
+      pictogram={bridgesPictogram}
       background={<BridgesGround />}
       groundDesign={bridgesGroundDesign}
       intro={bridgesTutorial.intro}

@@ -5,7 +5,6 @@ import {
 } from "@/app/game-integration/game-catalog-entry";
 import { RecordedTsumeShogiResult } from "@/app/game-integration/tsume-shogi/RecordedTsumeShogiResult";
 import { parseDifficultyLevel } from "@/games/difficulty";
-import pictogramSvg from "@/games/tsume-shogi/assets/pictogram.svg?raw";
 import { TSUME_SHOGI_DISPLAY_NAME } from "@/games/tsume-shogi/display-name";
 import {
   isTsumeShogiPlayRecord,
@@ -23,11 +22,12 @@ import {
   formatTsumeShogiProblemFeatures,
   tsumeShogiProblemFeatureAxisDisplays,
 } from "@/games/tsume-shogi/ui/problem-features";
+import { tsumeShogiPictogram } from "@/games/tsume-shogi/ui/tsume-shogi-pictogram";
 
 export const tsumeShogiCatalogEntry = {
   id: tsumeShogiPlayRecordDefinition.gameId,
   name: TSUME_SHOGI_DISPLAY_NAME,
-  pictogramSvg,
+  pictogram: tsumeShogiPictogram,
   homePath: "/puzzles/tsume-shogi",
   playPath: "/puzzles/tsume-shogi/play/:problemId",
   synchronousProblemNavigation: true,

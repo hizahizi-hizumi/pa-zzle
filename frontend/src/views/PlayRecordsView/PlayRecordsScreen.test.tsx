@@ -14,6 +14,7 @@ import {
   listPlayTimelineEntries,
   type PlayTimelineEntry,
 } from "@/features/records/play-timeline";
+import { samplePictogram } from "@/testing/sample-pictogram";
 import { PlayRecordsScreen } from "@/views/PlayRecordsView/PlayRecordsScreen";
 
 function at(month: number, day: number, hour: number): number {
@@ -49,7 +50,7 @@ const entries = listPlayTimelineEntries(
 function describeEntry(entry: PlayTimelineEntry): PlayTimelineEntryDescription {
   return {
     gameName: "ウォーターソート",
-    pictogramSvg: "<svg></svg>",
+    pictogram: samplePictogram,
     levelLabel: "レベル 3",
     zukanNumber: { number: 42, problemCount: 5000 },
     score:

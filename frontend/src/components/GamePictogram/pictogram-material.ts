@@ -1,16 +1,6 @@
 const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
 
-const ACCENT_TONES = [
-  "red",
-  "orange",
-  "gold",
-  "green",
-  "teal",
-  "blue",
-  "violet",
-  "pink",
-] as const;
-const RAISED_TONES = ["silver", "silver-dim", ...ACCENT_TONES] as const;
+const RAISED_TONES = ["silver", "silver-dim", "accent"] as const;
 type RaisedTone = (typeof RAISED_TONES)[number];
 
 /** 絵は 100 四方の座標で描く。光は、台紙のピースと同じく左上から当てる。 */
@@ -107,7 +97,7 @@ function composePictogram(svg: string): Element {
     const tone = shape.dataset.tone ?? "";
     if (isRaisedTone(tone)) {
       usedTones.add(tone);
-      if (shape.dataset.finish !== "flat") raise(shape, tone);
+      raise(shape, tone);
     } else {
       paint(shape, toneColor(tone));
     }

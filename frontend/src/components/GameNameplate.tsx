@@ -1,11 +1,14 @@
 import type { Ref } from "react";
 
-import { GamePictogram } from "@/components/GamePictogram";
+import {
+  GamePictogram,
+  type GamePictogramSource,
+} from "@/components/GamePictogram";
 import "@/components/GameNameplate.css";
 
 type GameNameplateProps = {
   name: string;
-  pictogramSvg: string;
+  pictogram: GamePictogramSource;
   size: "framed" | "heading";
   inset?: "regular" | "none";
   /** 画面の題名でない所では、置く所の見出しの段に合わせる。 */
@@ -16,7 +19,7 @@ type GameNameplateProps = {
 
 export function GameNameplate({
   name,
-  pictogramSvg,
+  pictogram,
   size,
   inset = "regular",
   headingLevel: Heading = "h1",
@@ -31,7 +34,7 @@ export function GameNameplate({
       data-screen-shared={isCarriedBetweenScreens ? "nameplate" : undefined}
     >
       <span className="game-nameplate__pictogram">
-        <GamePictogram svg={pictogramSvg} />
+        <GamePictogram source={pictogram} />
       </span>
       {size === "heading" ? (
         <Heading

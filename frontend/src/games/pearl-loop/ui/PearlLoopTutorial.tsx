@@ -15,7 +15,6 @@ import {
   type TutorialStageBoardIntro,
 } from "@/components/TutorialOverlay";
 import { TutorialSpotlight } from "@/components/TutorialSpotlight";
-import pictogramSvg from "@/games/pearl-loop/assets/pictogram.svg?raw";
 import { PEARL_LOOP_DISPLAY_NAME } from "@/games/pearl-loop/display-name";
 import type { PearlLoopEdgeStates } from "@/games/pearl-loop/puzzle/edge-state";
 import { listPearlLoopErasingEdges } from "@/games/pearl-loop/session/session";
@@ -43,6 +42,7 @@ import {
 import { PearlLoopGround } from "@/games/pearl-loop/ui/PearlLoopGround";
 import { PearlLoopHowToPlayDialog } from "@/games/pearl-loop/ui/PearlLoopHowToPlayDialog";
 import { pearlLoopGroundDesign } from "@/games/pearl-loop/ui/pearl-loop-ground-design";
+import { pearlLoopPictogram } from "@/games/pearl-loop/ui/pearl-loop-pictogram";
 import { usePearlLoopSoundEffects } from "@/games/pearl-loop/ui/use-pearl-loop-sound-effects";
 import type { GameProgress } from "@/games/play";
 import {
@@ -357,7 +357,7 @@ export function PearlLoopTutorial({
       presentation="stage"
       open={open}
       title={PEARL_LOOP_DISPLAY_NAME}
-      pictogramSvg={pictogramSvg}
+      pictogram={pearlLoopPictogram}
       background={<PearlLoopGround />}
       groundDesign={pearlLoopGroundDesign}
       intro={pearlLoopTutorial.intro}

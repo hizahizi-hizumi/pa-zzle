@@ -1,4 +1,5 @@
 import { type ReactNode, useRef } from "react";
+import type { GamePictogramSource } from "@/components/GamePictogram";
 import {
   type TutorialBoardIntro,
   type TutorialFinish,
@@ -20,7 +21,7 @@ import type {
 export type TutorialScrimFrameProps = {
   open: boolean;
   title: string;
-  pictogramSvg: string;
+  pictogram: GamePictogramSource;
   intro: TutorialIntro;
   rules: readonly TutorialRuleListItem[];
   message: TutorialMessage;
@@ -47,7 +48,7 @@ function getMusicState(
 export function TutorialScrimFrame({
   open,
   title,
-  pictogramSvg,
+  pictogram,
   intro,
   rules,
   message,
@@ -85,7 +86,7 @@ export function TutorialScrimFrame({
         <TutorialScreen
           ref={screenRef}
           title={title}
-          pictogramSvg={pictogramSvg}
+          pictogram={pictogram}
           intro={intro}
           rules={rules}
           message={message}

@@ -13,7 +13,6 @@ import {
   type TutorialStageBoardIntro,
 } from "@/components/TutorialOverlay";
 import { findArrowKeyDirection } from "@/games/arrow-key-direction";
-import pictogramSvg from "@/games/ice-floor-maze/assets/pictogram.svg?raw";
 import { ICE_FLOOR_MAZE_DISPLAY_NAME } from "@/games/ice-floor-maze/display-name";
 import {
   createIceFloorMazeLastSlide,
@@ -45,6 +44,7 @@ import { IceFloorMazeGround } from "@/games/ice-floor-maze/ui/IceFloorMazeGround
 import { IceFloorMazeHowToPlayDialog } from "@/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog";
 import { IceFloorMazeSwipeArea } from "@/games/ice-floor-maze/ui/IceFloorMazeSwipeArea";
 import { iceFloorMazeGroundDesign } from "@/games/ice-floor-maze/ui/ice-floor-maze-ground-design";
+import { iceFloorMazePictogram } from "@/games/ice-floor-maze/ui/ice-floor-maze-pictogram";
 import { useIceFloorMazeSoundEffects } from "@/games/ice-floor-maze/ui/use-ice-floor-maze-sound-effects";
 import type { GameProgress } from "@/games/play";
 import {
@@ -378,7 +378,7 @@ export function IceFloorMazeTutorial({
       presentation="stage"
       open={open}
       title={ICE_FLOOR_MAZE_DISPLAY_NAME}
-      pictogramSvg={pictogramSvg}
+      pictogram={iceFloorMazePictogram}
       background={<IceFloorMazeGround />}
       groundDesign={iceFloorMazeGroundDesign}
       intro={iceFloorMazeTutorial.intro}

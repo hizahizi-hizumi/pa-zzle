@@ -10,7 +10,6 @@ import { HowToPlayOverlay } from "@/components/HowToPlayOverlay";
 import { HowToPlayScoreRow } from "@/components/HowToPlayScoreRow";
 import { HowToPlaySection } from "@/components/HowToPlaySection";
 import { playMenuOperationItems } from "@/components/play-menu-operations";
-import pictogramSvg from "@/games/make-24/assets/pictogram.svg?raw";
 import { MAKE_24_DISPLAY_NAME } from "@/games/make-24/display-name";
 import { make24Operators } from "@/games/make-24/puzzle/operator";
 import {
@@ -37,6 +36,7 @@ import {
 import { GoalPlayback } from "@/games/make-24/ui/Make24HowToPlayDialog/GoalPlayback";
 import { RuleWithExamples } from "@/games/make-24/ui/Make24HowToPlayDialog/RuleWithExamples";
 import { make24GroundDesign } from "@/games/make-24/ui/make-24-ground-design";
+import { make24Pictogram } from "@/games/make-24/ui/make-24-pictogram";
 import { MAKE_24_MISSED_TARGET_LABEL } from "@/games/make-24/ui/score-vocabulary";
 import {
   PLAY_OPERATION_LABELS,
@@ -49,7 +49,7 @@ type Make24HowToPlayDialogProps = {
   onOpenTutorial?: () => void;
 };
 
-const game = { name: MAKE_24_DISPLAY_NAME, pictogramSvg };
+const game = { name: MAKE_24_DISPLAY_NAME, pictogram: make24Pictogram };
 
 const menuOperations: readonly HowToPlayMenuOperation[] = [
   {

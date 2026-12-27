@@ -14,7 +14,6 @@ import { HowToPlaySection } from "@/components/HowToPlaySection";
 import { howToPlayAvailabilityClassNames } from "@/components/how-to-play-availability";
 import { playMenuOperationItems } from "@/components/play-menu-operations";
 import { UndoButton } from "@/components/UndoButton";
-import pictogramSvg from "@/games/light-up/assets/pictogram.svg?raw";
 import { LIGHT_UP_DISPLAY_NAME } from "@/games/light-up/display-name";
 import {
   LIGHT_UP_REMOVED_BULB_PENALTY,
@@ -44,6 +43,7 @@ import { RemovalCountFlows } from "@/games/light-up/ui/LightUpHowToPlayDialog/Re
 import { TouchableCycleExample } from "@/games/light-up/ui/LightUpHowToPlayDialog/TouchableCycleExample";
 import { TouchableRuleExample } from "@/games/light-up/ui/LightUpHowToPlayDialog/TouchableRuleExample";
 import { lightUpGroundDesign } from "@/games/light-up/ui/light-up-ground-design";
+import { lightUpPictogram } from "@/games/light-up/ui/light-up-pictogram";
 import { LIGHT_UP_REMOVED_BULB_LABEL } from "@/games/light-up/ui/score-vocabulary";
 import {
   PLAY_OPERATION_LABELS,
@@ -56,7 +56,7 @@ type LightUpHowToPlayDialogProps = {
   onOpenTutorial?: () => void;
 };
 
-const game = { name: LIGHT_UP_DISPLAY_NAME, pictogramSvg };
+const game = { name: LIGHT_UP_DISPLAY_NAME, pictogram: lightUpPictogram };
 
 const { undo, restart } = PLAY_OPERATION_LABELS;
 

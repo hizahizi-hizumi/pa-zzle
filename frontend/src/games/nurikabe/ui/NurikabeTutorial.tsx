@@ -7,7 +7,6 @@ import {
   type TutorialPlayStart,
   type TutorialStageBoardIntro,
 } from "@/components/TutorialOverlay";
-import pictogramSvg from "@/games/nurikabe/assets/pictogram.svg?raw";
 import { NURIKABE_DISPLAY_NAME } from "@/games/nurikabe/display-name";
 import type { NurikabeOperation } from "@/games/nurikabe/play/stroke-operation";
 import { useNurikabeNoticeClock } from "@/games/nurikabe/play/use-nurikabe-notice-clock";
@@ -39,6 +38,7 @@ import { NurikabeBoard } from "@/games/nurikabe/ui/board/NurikabeBoard";
 import { NurikabeGround } from "@/games/nurikabe/ui/NurikabeGround";
 import { NurikabeHowToPlayDialog } from "@/games/nurikabe/ui/NurikabeHowToPlayDialog";
 import { nurikabeGroundDesign } from "@/games/nurikabe/ui/nurikabe-ground-design";
+import { nurikabePictogram } from "@/games/nurikabe/ui/nurikabe-pictogram";
 import { useNurikabeSoundEffects } from "@/games/nurikabe/ui/use-nurikabe-sound-effects";
 import type { GameProgress } from "@/games/play";
 import {
@@ -503,7 +503,7 @@ export function NurikabeTutorial({
       presentation="stage"
       open={open}
       title={NURIKABE_DISPLAY_NAME}
-      pictogramSvg={pictogramSvg}
+      pictogram={nurikabePictogram}
       background={<NurikabeGround />}
       groundDesign={nurikabeGroundDesign}
       intro={nurikabeTutorial.intro}

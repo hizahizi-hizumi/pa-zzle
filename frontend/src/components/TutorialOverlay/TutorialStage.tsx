@@ -1,5 +1,6 @@
 import { Dialog as DialogPrimitive } from "radix-ui";
 import { type ReactNode, useRef, useState } from "react";
+import type { GamePictogramSource } from "@/components/GamePictogram";
 import type { HowToPlayDialogControl } from "@/components/HowToPlayDialog";
 import type { PlayGroundDesign } from "@/components/PlayGroundOverlay";
 import type { TutorialFinish } from "@/components/TutorialOverlay/TutorialScreen";
@@ -25,7 +26,7 @@ export type { TutorialStageBoardIntro } from "@/components/TutorialOverlay/Tutor
 export type TutorialStageProps = {
   open: boolean;
   title: string;
-  pictogramSvg: string;
+  pictogram: GamePictogramSource;
   background: ReactNode;
   groundDesign: PlayGroundDesign;
   intro: TutorialIntro;
@@ -61,7 +62,7 @@ function getMusicState(
 export function TutorialStage({
   open,
   title,
-  pictogramSvg,
+  pictogram,
   background,
   groundDesign,
   intro,
@@ -109,7 +110,7 @@ export function TutorialStage({
           <TutorialStageScreen
             ref={screenRef}
             title={title}
-            pictogramSvg={pictogramSvg}
+            pictogram={pictogram}
             background={background}
             groundDesign={groundDesign}
             intro={intro}

@@ -5,7 +5,6 @@ import {
 } from "@/app/game-integration/game-catalog-entry";
 import { RecordedTakuzuResult } from "@/app/game-integration/takuzu/RecordedTakuzuResult";
 import { parseDifficultyLevel } from "@/games/difficulty";
-import pictogramSvg from "@/games/takuzu/assets/pictogram.svg?raw";
 import { TAKUZU_DISPLAY_NAME } from "@/games/takuzu/display-name";
 import {
   isTakuzuPlayRecord,
@@ -23,11 +22,12 @@ import {
   formatTakuzuProblemFeatures,
   takuzuProblemFeatureAxisDisplays,
 } from "@/games/takuzu/ui/problem-features";
+import { takuzuPictogram } from "@/games/takuzu/ui/takuzu-pictogram";
 
 export const takuzuCatalogEntry = {
   id: takuzuPlayRecordDefinition.gameId,
   name: TAKUZU_DISPLAY_NAME,
-  pictogramSvg,
+  pictogram: takuzuPictogram,
   homePath: "/puzzles/takuzu",
   playPath: "/puzzles/takuzu/play/:problemId",
   playRecordDisplay: takuzuPlayRecordDisplay,

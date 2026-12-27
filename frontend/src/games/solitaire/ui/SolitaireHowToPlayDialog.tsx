@@ -13,7 +13,6 @@ import {
   PLAY_OPERATION_LABELS,
   SCORE_ITEM_LABELS,
 } from "@/games/play-vocabulary";
-import pictogramSvg from "@/games/solitaire/assets/pictogram.svg?raw";
 import { SOLITAIRE_DISPLAY_NAME } from "@/games/solitaire/display-name";
 import {
   SOLITAIRE_RETRACTED_MOVE_PENALTY,
@@ -44,6 +43,7 @@ import {
 } from "@/games/solitaire/ui/SolitaireHowToPlayDialog/TouchableExample";
 import { SOLITAIRE_RETRACTED_MOVE_LABEL } from "@/games/solitaire/ui/score-vocabulary";
 import { solitaireGroundDesign } from "@/games/solitaire/ui/solitaire-ground-design";
+import { solitairePictogram } from "@/games/solitaire/ui/solitaire-pictogram";
 import { SOLITAIRE_STUCK_NOTICE_LABEL } from "@/games/solitaire/ui/stuck-notice";
 
 type SolitaireHowToPlayDialogProps = {
@@ -53,7 +53,7 @@ type SolitaireHowToPlayDialogProps = {
   onOpenTutorial?: () => void;
 };
 
-const game = { name: SOLITAIRE_DISPLAY_NAME, pictogramSvg };
+const game = { name: SOLITAIRE_DISPLAY_NAME, pictogram: solitairePictogram };
 
 const { undo, restart } = PLAY_OPERATION_LABELS;
 

@@ -5,7 +5,6 @@ import {
 } from "@/app/game-integration/game-catalog-entry";
 import { RecordedMake24Result } from "@/app/game-integration/make-24/RecordedMake24Result";
 import { parseDifficultyLevel } from "@/games/difficulty";
-import pictogramSvg from "@/games/make-24/assets/pictogram.svg?raw";
 import { MAKE_24_DISPLAY_NAME } from "@/games/make-24/display-name";
 import {
   isMake24PlayRecord,
@@ -18,6 +17,7 @@ import {
   make24ProblemFeatureAxes,
 } from "@/games/make-24/problem/problem-pool";
 import { canSelectMake24ProblemById } from "@/games/make-24/problem-selection";
+import { make24Pictogram } from "@/games/make-24/ui/make-24-pictogram";
 import { make24PlayRecordDisplay } from "@/games/make-24/ui/play-record-display";
 import {
   formatMake24ProblemFeatures,
@@ -27,7 +27,7 @@ import {
 export const make24CatalogEntry = {
   id: make24PlayRecordDefinition.gameId,
   name: MAKE_24_DISPLAY_NAME,
-  pictogramSvg,
+  pictogram: make24Pictogram,
   homePath: "/puzzles/make-24",
   playPath: "/puzzles/make-24/play/:problemId",
   playRecordDisplay: make24PlayRecordDisplay,

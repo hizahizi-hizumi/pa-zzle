@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // 候補を、今あるすべてのピクトグラムと、本番と同じ質感・板・大きさで並べた画像を書き出す。
-// 使い方: node render_sheet.cjs --out <png> [候補の svg ...]
+// 使い方: node render_sheet.cjs --out <png> [--game <game> 候補の svg ...]
+//   候補の差し色は、--game のゲームの色にする。
 //   既定では、このスクリプトがあるリポジトリの frontend を使う。別の worktree を見るときは --root <worktree> を付ける。
 const { execFileSync } = require("node:child_process");
 const fs = require("node:fs");
@@ -16,8 +17,13 @@ const out = takeOption("--out");
 const root = path.resolve(
   takeOption("--root") ?? path.join(__dirname, "../../../.."),
 );
+const candidateGame = takeOption("--game");
 if (!out) {
   console.error("--out <png> を付ける");
+  process.exit(1);
+}
+if (args.length > 0 && !candidateGame) {
+  console.error("候補を渡すときは --game <game> を付ける");
   process.exit(1);
 }
 const { loadPlaywright } = require(
@@ -25,17 +31,40 @@ const { loadPlaywright } = require(
 );
 const frontend = path.join(root, "frontend");
 
-function readPicture(file, label, isCandidate) {
-  return { svg: fs.readFileSync(file, "utf8"), label, isCandidate };
+const pictogramColors = JSON.parse(
+  execFileSync(
+    "bun",
+    [
+      "-e",
+      `const colors = {};
+for (const file of new Bun.Glob("src/games/*/ui/*-ground-design.ts").scanSync(".")) {
+  const design = Object.values(await import(process.cwd() + "/" + file)).find((value) => value?.pictogramColor);
+  colors[file.split("/")[2]] = design?.pictogramColor;
+}
+console.log(JSON.stringify(colors));`,
+    ],
+    { cwd: frontend, encoding: "utf8" },
+  ),
+);
+
+function readPicture(file, game, label, isCandidate) {
+  const color = pictogramColors[game];
+  if (color === undefined) {
+    console.error(`${game} の *-ground-design.ts に、表から選んだ色が無い`);
+    process.exit(1);
+  }
+  return { svg: fs.readFileSync(file, "utf8"), color, label, isCandidate };
 }
 
-const candidates = args.map((file) => readPicture(file, file, true));
+const candidates = args.map((file) =>
+  readPicture(file, candidateGame, file, true),
+);
 const gamesDir = path.join(frontend, "src/games");
 const existing = fs
   .readdirSync(gamesDir)
   .map((game) => [game, path.join(gamesDir, game, "assets/pictogram.svg")])
   .filter(([, file]) => fs.existsSync(file))
-  .map(([game, file]) => readPicture(file, game, false));
+  .map(([game, file]) => readPicture(file, game, game, false));
 
 const material = execFileSync(
   "bun",
@@ -121,12 +150,13 @@ function measureRanges(pictures) {
   await page.addScriptTag({ content: `(() => {${material}})()` });
   await page.evaluate((pictures) => {
     for (const row of document.querySelectorAll(".row")) {
-      for (const { svg, label, isCandidate } of pictures) {
+      for (const { svg, color, label, isCandidate } of pictures) {
         if (row.classList.contains("large") && !isCandidate) continue;
         const figure = document.createElement("figure");
         figure.classList.toggle("candidate", isCandidate);
         const plate = document.createElement("span");
         plate.className = "plate";
+        plate.style.setProperty("--pictogram-accent", color);
         plate.append(globalThis.createPictogram(svg));
         const caption = document.createElement("figcaption");
         caption.textContent = label;

@@ -14,7 +14,6 @@ import {
   type TutorialPlayStart,
   type TutorialStageBoardIntro,
 } from "@/components/TutorialOverlay";
-import pictogramSvg from "@/games/fleet-puzzle/assets/pictogram.svg?raw";
 import { FLEET_PUZZLE_DISPLAY_NAME } from "@/games/fleet-puzzle/display-name";
 import {
   createFleetPuzzleLineOperation,
@@ -58,6 +57,7 @@ import { FleetPuzzleGround } from "@/games/fleet-puzzle/ui/FleetPuzzleGround";
 import { FleetPuzzleHowToPlayDialog } from "@/games/fleet-puzzle/ui/FleetPuzzleHowToPlayDialog";
 import { FleetPuzzleMarkToggle } from "@/games/fleet-puzzle/ui/FleetPuzzleMarkToggle";
 import { fleetPuzzleGroundDesign } from "@/games/fleet-puzzle/ui/fleet-puzzle-ground-design";
+import { fleetPuzzlePictogram } from "@/games/fleet-puzzle/ui/fleet-puzzle-pictogram";
 import { useFleetPuzzleSoundEffects } from "@/games/fleet-puzzle/ui/use-fleet-puzzle-sound-effects";
 import type { GameProgress } from "@/games/play";
 import {
@@ -555,7 +555,7 @@ export function FleetPuzzleTutorial({
       presentation="stage"
       open={open}
       title={FLEET_PUZZLE_DISPLAY_NAME}
-      pictogramSvg={pictogramSvg}
+      pictogram={fleetPuzzlePictogram}
       background={<FleetPuzzleGround />}
       groundDesign={fleetPuzzleGroundDesign}
       intro={fleetPuzzleTutorial.intro}

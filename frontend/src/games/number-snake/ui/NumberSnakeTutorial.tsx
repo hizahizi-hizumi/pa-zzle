@@ -15,7 +15,6 @@ import {
   type TutorialPlayStart,
   type TutorialStageBoardIntro,
 } from "@/components/TutorialOverlay";
-import pictogramSvg from "@/games/number-snake/assets/pictogram.svg?raw";
 import { NUMBER_SNAKE_DISPLAY_NAME } from "@/games/number-snake/display-name";
 import {
   findNumberSnakeOperation,
@@ -50,6 +49,7 @@ import { NumberSnakeGround } from "@/games/number-snake/ui/NumberSnakeGround";
 import { NumberSnakeHowToPlayDialog } from "@/games/number-snake/ui/NumberSnakeHowToPlayDialog";
 import { NumberSnakeNumberPad } from "@/games/number-snake/ui/NumberSnakeNumberPad";
 import { numberSnakeGroundDesign } from "@/games/number-snake/ui/number-snake-ground-design";
+import { numberSnakePictogram } from "@/games/number-snake/ui/number-snake-pictogram";
 import { useNumberSnakeSoundEffects } from "@/games/number-snake/ui/use-number-snake-sound-effects";
 import {
   completeTutorial,
@@ -542,7 +542,7 @@ export function NumberSnakeTutorial({
       presentation="stage"
       open={open}
       title={NUMBER_SNAKE_DISPLAY_NAME}
-      pictogramSvg={pictogramSvg}
+      pictogram={numberSnakePictogram}
       background={<NumberSnakeGround />}
       groundDesign={numberSnakeGroundDesign}
       intro={numberSnakeTutorial.intro}

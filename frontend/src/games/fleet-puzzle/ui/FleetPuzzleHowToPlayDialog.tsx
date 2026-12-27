@@ -15,7 +15,6 @@ import { howToPlayAvailabilityClassNames } from "@/components/how-to-play-availa
 import { playMenuOperationItems } from "@/components/play-menu-operations";
 import { getPlaySceneAttributes } from "@/components/play-scene";
 import { UndoButton } from "@/components/UndoButton";
-import pictogramSvg from "@/games/fleet-puzzle/assets/pictogram.svg?raw";
 import { FLEET_PUZZLE_DISPLAY_NAME } from "@/games/fleet-puzzle/display-name";
 import {
   FLEET_PUZZLE_RETRACTED_SHIP_PENALTY,
@@ -48,6 +47,7 @@ import {
 } from "@/games/fleet-puzzle/ui/FleetPuzzleHowToPlayDialog/TouchableExample";
 import { TouchableSelectMarkExample } from "@/games/fleet-puzzle/ui/FleetPuzzleHowToPlayDialog/TouchableSelectMarkExample";
 import { fleetPuzzleGroundDesign } from "@/games/fleet-puzzle/ui/fleet-puzzle-ground-design";
+import { fleetPuzzlePictogram } from "@/games/fleet-puzzle/ui/fleet-puzzle-pictogram";
 import { FLEET_PUZZLE_RETRACTED_SHIP_LABEL } from "@/games/fleet-puzzle/ui/score-vocabulary";
 import {
   PLAY_OPERATION_LABELS,
@@ -60,7 +60,10 @@ type FleetPuzzleHowToPlayDialogProps = {
   onOpenTutorial?: () => void;
 };
 
-const game = { name: FLEET_PUZZLE_DISPLAY_NAME, pictogramSvg };
+const game = {
+  name: FLEET_PUZZLE_DISPLAY_NAME,
+  pictogram: fleetPuzzlePictogram,
+};
 
 const { undo, restart } = PLAY_OPERATION_LABELS;
 

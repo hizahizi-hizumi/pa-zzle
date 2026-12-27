@@ -13,7 +13,6 @@ import { HowToPlayScoreRow } from "@/components/HowToPlayScoreRow";
 import { HowToPlaySection } from "@/components/HowToPlaySection";
 import { playMenuOperationItems } from "@/components/play-menu-operations";
 import { UndoButton } from "@/components/UndoButton";
-import pictogramSvg from "@/games/parking-jam/assets/pictogram.svg?raw";
 import { PARKING_JAM_DISPLAY_NAME } from "@/games/parking-jam/display-name";
 import {
   PARKING_JAM_ACCURACY_ZERO_FAILED_MOVE_COUNT,
@@ -38,6 +37,7 @@ import {
 import { GoalPlayback } from "@/games/parking-jam/ui/ParkingJamHowToPlayDialog/GoalPlayback";
 import { TouchableExample } from "@/games/parking-jam/ui/ParkingJamHowToPlayDialog/TouchableExample";
 import { parkingJamGroundDesign } from "@/games/parking-jam/ui/parking-jam-ground-design";
+import { parkingJamPictogram } from "@/games/parking-jam/ui/parking-jam-pictogram";
 import {
   PLAY_OPERATION_LABELS,
   SCORE_ITEM_LABELS,
@@ -49,7 +49,7 @@ type ParkingJamHowToPlayDialogProps = {
   onOpenTutorial?: () => void;
 };
 
-const game = { name: PARKING_JAM_DISPLAY_NAME, pictogramSvg };
+const game = { name: PARKING_JAM_DISPLAY_NAME, pictogram: parkingJamPictogram };
 
 const { undo, restart } = PLAY_OPERATION_LABELS;
 

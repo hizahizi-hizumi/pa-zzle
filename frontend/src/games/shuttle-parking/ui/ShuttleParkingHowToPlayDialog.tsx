@@ -14,7 +14,6 @@ import {
   PLAY_OPERATION_LABELS,
   SCORE_ITEM_LABELS,
 } from "@/games/play-vocabulary";
-import pictogramSvg from "@/games/shuttle-parking/assets/pictogram.svg?raw";
 import { SHUTTLE_PARKING_DISPLAY_NAME } from "@/games/shuttle-parking/display-name";
 import {
   SHUTTLE_PARKING_SCORE_MAXIMUMS,
@@ -35,6 +34,7 @@ import {
   STUCK_NOTICE_LABEL,
 } from "@/games/shuttle-parking/ui/ShuttleParkingStuckNotice";
 import { shuttleParkingGroundDesign } from "@/games/shuttle-parking/ui/shuttle-parking-ground-design";
+import { shuttleParkingPictogram } from "@/games/shuttle-parking/ui/shuttle-parking-pictogram";
 
 type ShuttleParkingHowToPlayDialogProps = {
   open: boolean;
@@ -42,7 +42,10 @@ type ShuttleParkingHowToPlayDialogProps = {
   onOpenTutorial?: () => void;
 };
 
-const game = { name: SHUTTLE_PARKING_DISPLAY_NAME, pictogramSvg };
+const game = {
+  name: SHUTTLE_PARKING_DISPLAY_NAME,
+  pictogram: shuttleParkingPictogram,
+};
 
 const { undo, restart } = PLAY_OPERATION_LABELS;
 

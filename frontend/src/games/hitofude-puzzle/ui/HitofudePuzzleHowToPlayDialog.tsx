@@ -13,7 +13,6 @@ import { HowToPlayScoreRow } from "@/components/HowToPlayScoreRow";
 import { HowToPlaySection } from "@/components/HowToPlaySection";
 import { playMenuOperationItems } from "@/components/play-menu-operations";
 import { UndoButton } from "@/components/UndoButton";
-import pictogramSvg from "@/games/hitofude-puzzle/assets/pictogram.svg?raw";
 import { HITOFUDE_PUZZLE_DISPLAY_NAME } from "@/games/hitofude-puzzle/display-name";
 import type { HitofudePuzzleExtensionRejection } from "@/games/hitofude-puzzle/puzzle/transitions";
 import {
@@ -35,6 +34,7 @@ import {
 import { GoalPlayback } from "@/games/hitofude-puzzle/ui/HitofudePuzzleHowToPlayDialog/GoalPlayback";
 import { TouchableExample } from "@/games/hitofude-puzzle/ui/HitofudePuzzleHowToPlayDialog/TouchableExample";
 import { hitofudePuzzleGroundDesign } from "@/games/hitofude-puzzle/ui/hitofude-puzzle-ground-design";
+import { hitofudePuzzlePictogram } from "@/games/hitofude-puzzle/ui/hitofude-puzzle-pictogram";
 import {
   PLAY_OPERATION_LABELS,
   SCORE_ITEM_LABELS,
@@ -46,7 +46,10 @@ type HitofudePuzzleHowToPlayDialogProps = {
   onOpenTutorial?: () => void;
 };
 
-const game = { name: HITOFUDE_PUZZLE_DISPLAY_NAME, pictogramSvg };
+const game = {
+  name: HITOFUDE_PUZZLE_DISPLAY_NAME,
+  pictogram: hitofudePuzzlePictogram,
+};
 
 const { undo, restart } = PLAY_OPERATION_LABELS;
 

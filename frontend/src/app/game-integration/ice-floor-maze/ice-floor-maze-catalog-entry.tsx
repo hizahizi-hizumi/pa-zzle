@@ -5,7 +5,6 @@ import {
 } from "@/app/game-integration/game-catalog-entry";
 import { RecordedIceFloorMazeResult } from "@/app/game-integration/ice-floor-maze/RecordedIceFloorMazeResult";
 import { parseDifficultyLevel } from "@/games/difficulty";
-import pictogramSvg from "@/games/ice-floor-maze/assets/pictogram.svg?raw";
 import { ICE_FLOOR_MAZE_DISPLAY_NAME } from "@/games/ice-floor-maze/display-name";
 import {
   iceFloorMazePlayRecordDefinition,
@@ -18,6 +17,7 @@ import {
   iceFloorMazeProblemFeatureAxes,
 } from "@/games/ice-floor-maze/problem-features";
 import { canSelectIceFloorMazeProblemById } from "@/games/ice-floor-maze/problem-selection";
+import { iceFloorMazePictogram } from "@/games/ice-floor-maze/ui/ice-floor-maze-pictogram";
 import { iceFloorMazePlayRecordDisplay } from "@/games/ice-floor-maze/ui/play-record-display";
 import {
   formatIceFloorMazeProblemFeatures,
@@ -27,7 +27,7 @@ import {
 export const iceFloorMazeCatalogEntry = {
   id: iceFloorMazePlayRecordDefinition.gameId,
   name: ICE_FLOOR_MAZE_DISPLAY_NAME,
-  pictogramSvg,
+  pictogram: iceFloorMazePictogram,
   homePath: "/puzzles/ice-floor-maze",
   playPath: "/puzzles/ice-floor-maze/play/:problemId",
   playRecordDisplay: iceFloorMazePlayRecordDisplay,

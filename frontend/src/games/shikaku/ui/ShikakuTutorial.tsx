@@ -18,7 +18,6 @@ import {
   type TutorialStageBoardIntro,
 } from "@/components/TutorialOverlay";
 import type { GameProgress } from "@/games/play";
-import pictogramSvg from "@/games/shikaku/assets/pictogram.svg?raw";
 import { SHIKAKU_DISPLAY_NAME } from "@/games/shikaku/display-name";
 import type { ShikakuOperation } from "@/games/shikaku/play/shikaku-play-state";
 import {
@@ -53,6 +52,7 @@ import { ShikakuHowToPlayDialog } from "@/games/shikaku/ui/ShikakuHowToPlayDialo
 import { useAlternatingItem } from "@/games/shikaku/ui/ShikakuTutorial/use-alternating-item";
 import { useHasSettled } from "@/games/shikaku/ui/ShikakuTutorial/use-has-settled";
 import { shikakuGroundDesign } from "@/games/shikaku/ui/shikaku-ground-design";
+import { shikakuPictogram } from "@/games/shikaku/ui/shikaku-pictogram";
 import { useShikakuSoundEffects } from "@/games/shikaku/ui/use-shikaku-sound-effects";
 import {
   completeTutorial,
@@ -454,7 +454,7 @@ export function ShikakuTutorial({
       presentation="stage"
       open={open}
       title={SHIKAKU_DISPLAY_NAME}
-      pictogramSvg={pictogramSvg}
+      pictogram={shikakuPictogram}
       background={<ShikakuGround />}
       groundDesign={shikakuGroundDesign}
       intro={shikakuTutorial.intro}

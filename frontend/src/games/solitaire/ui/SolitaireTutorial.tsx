@@ -8,7 +8,6 @@ import {
   type TutorialStageBoardIntro,
 } from "@/components/TutorialOverlay";
 import type { GameProgress } from "@/games/play";
-import pictogramSvg from "@/games/solitaire/assets/pictogram.svg?raw";
 import { SOLITAIRE_DISPLAY_NAME } from "@/games/solitaire/display-name";
 import {
   createSolitaireOperation,
@@ -42,6 +41,7 @@ import { SolitaireCardText } from "@/games/solitaire/ui/SolitaireCardText";
 import { SolitaireGround } from "@/games/solitaire/ui/SolitaireGround";
 import { SolitaireHowToPlayDialog } from "@/games/solitaire/ui/SolitaireHowToPlayDialog";
 import { solitaireGroundDesign } from "@/games/solitaire/ui/solitaire-ground-design";
+import { solitairePictogram } from "@/games/solitaire/ui/solitaire-pictogram";
 import { useSolitaireSoundEffects } from "@/games/solitaire/ui/use-solitaire-sound-effects";
 import {
   completeTutorial,
@@ -405,7 +405,7 @@ export function SolitaireTutorial({
       presentation="stage"
       open={open}
       title={SOLITAIRE_DISPLAY_NAME}
-      pictogramSvg={pictogramSvg}
+      pictogram={solitairePictogram}
       background={<SolitaireGround />}
       groundDesign={solitaireGroundDesign}
       intro={solitaireTutorial.intro}

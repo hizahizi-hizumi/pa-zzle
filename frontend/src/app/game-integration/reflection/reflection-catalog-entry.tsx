@@ -5,7 +5,6 @@ import {
 } from "@/app/game-integration/game-catalog-entry";
 import { RecordedReflectionResult } from "@/app/game-integration/reflection/RecordedReflectionResult";
 import { parseDifficultyLevel } from "@/games/difficulty";
-import pictogramSvg from "@/games/reflection/assets/pictogram.svg?raw";
 import { REFLECTION_DISPLAY_NAME } from "@/games/reflection/display-name";
 import {
   isReflectionPlayRecord,
@@ -23,11 +22,12 @@ import {
   formatReflectionProblemFeatures,
   reflectionProblemFeatureAxisDisplays,
 } from "@/games/reflection/ui/problem-features";
+import { reflectionPictogram } from "@/games/reflection/ui/reflection-pictogram";
 
 export const reflectionCatalogEntry = {
   id: reflectionPlayRecordDefinition.gameId,
   name: REFLECTION_DISPLAY_NAME,
-  pictogramSvg,
+  pictogram: reflectionPictogram,
   homePath: "/puzzles/reflection",
   playPath: "/puzzles/reflection/play/:problemId",
   playRecordDisplay: reflectionPlayRecordDisplay,

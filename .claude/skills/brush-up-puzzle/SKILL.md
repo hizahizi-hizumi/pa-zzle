@@ -204,7 +204,7 @@ allowed-tools: Bash(python3 .claude/skills/brush-up-puzzle/scripts/measure-sound
    - `DESIGN.md` の「動き」
    - `.claude/rules/motion.md`
    - `.claude/rules/game-structure.md` の「効果音」のうち、動きを減らす設定の決まり
-8. 部品が固まったら、ピクトグラムの物と差し色が、作り変えた盤面の見た目と合うかを確かめる
+8. 部品が固まったら、ピクトグラムに描いた物が、作り変えた盤面の見た目と合うかを確かめる
    - 合わないときだけ `design-game-pictogram` スキルを起動して直す
 9. `docs/開発/品質検証手順.md` を読んで検証を選び、実行する
 

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-  <path data-tone="silver" d="M12.45 9V87.55H91" fill="none" stroke-width="6.9"/>
-  <circle data-tone="teal" cx="58" cy="42" r="27"/>
-  <path data-tone="silver" d="M48.37 52.97Q52.64 49.72 55.56 47.24Q58.49 44.76 60.23 42.81Q61.98 40.86 62.77 39.22Q63.57 37.57 63.57 36.07Q63.57 31.03 58.08 31.03Q53.77 31.03 48.9 34.36L47.52 30.42Q52.27 26.96 58.73 26.96Q63.36 26.96 65.76 29.12Q68.16 31.27 68.16 35.5Q68.16 37.45 67.45 39.38Q66.74 41.31 65.19 43.38Q63.65 45.45 61.17 47.79Q58.69 50.13 55.16 52.89V52.97H68.48V57.03H48.37Z" data-finish="flat"/>
+  <path data-tone="accent" d="M9 9H39V61H91V91H9Z"/>
+  <rect data-tone="silver" x="43" y="9" width="48" height="48"/>
+  <path data-tone="plate" d="M69.12 48.5V24.12H69.04L58.5 30.37L56.81 25.19L69.12 17.5H75.19V48.5Z"/>
 </svg>

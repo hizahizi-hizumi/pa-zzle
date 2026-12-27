@@ -1,13 +1,20 @@
-import { useLayoutEffect, useRef } from "react";
+import { type CSSProperties, useLayoutEffect, useRef } from "react";
 
 import { createPictogram } from "@/components/GamePictogram/pictogram-material";
 
-type GamePictogramProps = {
+export type GamePictogramSource = {
   svg: string;
+  groundDesign: { pictogramColor: string };
+};
+
+type GamePictogramProps = {
+  source: GamePictogramSource;
 };
 
 /** 板は描かない。板も要るときは `GamePictogramPlate` を使う。 */
-export function GamePictogram({ svg }: GamePictogramProps) {
+export function GamePictogram({
+  source: { svg, groundDesign },
+}: GamePictogramProps) {
   const containerRef = useRef<HTMLSpanElement>(null);
 
   // 描いた最初の描画から絵が見えるよう、描画の前に入れる。
@@ -21,6 +28,9 @@ export function GamePictogram({ svg }: GamePictogramProps) {
     <span
       ref={containerRef}
       className="block size-full [&>svg]:block [&>svg]:size-full"
+      style={
+        { "--pictogram-accent": groundDesign.pictogramColor } as CSSProperties
+      }
       aria-hidden="true"
     />
   );

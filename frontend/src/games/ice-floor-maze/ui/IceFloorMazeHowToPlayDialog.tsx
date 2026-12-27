@@ -13,7 +13,6 @@ import { HowToPlayScoreRow } from "@/components/HowToPlayScoreRow";
 import { HowToPlaySection } from "@/components/HowToPlaySection";
 import { playMenuOperationItems } from "@/components/play-menu-operations";
 import { UndoButton } from "@/components/UndoButton";
-import pictogramSvg from "@/games/ice-floor-maze/assets/pictogram.svg?raw";
 import { ICE_FLOOR_MAZE_DISPLAY_NAME } from "@/games/ice-floor-maze/display-name";
 import {
   ICE_FLOOR_MAZE_EFFICIENCY_SLACK_MOVES,
@@ -39,6 +38,7 @@ import { TouchableExample } from "@/games/ice-floor-maze/ui/IceFloorMazeHowToPla
 import { TrappedFigure } from "@/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/TrappedFigure";
 import { TRAPPED_NOTICE_LABEL } from "@/games/ice-floor-maze/ui/IceFloorMazeTrappedNotice";
 import { iceFloorMazeGroundDesign } from "@/games/ice-floor-maze/ui/ice-floor-maze-ground-design";
+import { iceFloorMazePictogram } from "@/games/ice-floor-maze/ui/ice-floor-maze-pictogram";
 import {
   PLAY_OPERATION_LABELS,
   SCORE_ITEM_LABELS,
@@ -51,7 +51,10 @@ type IceFloorMazeHowToPlayDialogProps = {
   onOpenTutorial?: () => void;
 };
 
-const game = { name: ICE_FLOOR_MAZE_DISPLAY_NAME, pictogramSvg };
+const game = {
+  name: ICE_FLOOR_MAZE_DISPLAY_NAME,
+  pictogram: iceFloorMazePictogram,
+};
 
 const { undo, restart } = PLAY_OPERATION_LABELS;
 

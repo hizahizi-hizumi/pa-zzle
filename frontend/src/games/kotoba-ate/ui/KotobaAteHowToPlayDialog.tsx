@@ -11,7 +11,6 @@ import { HowToPlaySection } from "@/components/HowToPlaySection";
 import { HowToPlaySymbolLegend } from "@/components/HowToPlaySymbolLegend";
 import { HowToPlayVerdict } from "@/components/HowToPlayVerdict";
 import { playMenuOperationItems } from "@/components/play-menu-operations";
-import pictogramSvg from "@/games/kotoba-ate/assets/pictogram.svg?raw";
 import { KOTOBA_ATE_DISPLAY_NAME } from "@/games/kotoba-ate/display-name";
 import type { KotobaAteDraftInputState } from "@/games/kotoba-ate/play/draft-input";
 import { KOTOBA_ATE_GUESS_LIMIT } from "@/games/kotoba-ate/puzzle/rules";
@@ -50,6 +49,7 @@ import { TouchableExample } from "@/games/kotoba-ate/ui/KotobaAteHowToPlayDialog
 import { KOTOBA_ATE_KEY_LABELS } from "@/games/kotoba-ate/ui/keyboard/key-labels";
 import { useWideScreen } from "@/games/kotoba-ate/ui/keyboard/use-wide-screen";
 import { kotobaAteGroundDesign } from "@/games/kotoba-ate/ui/kotoba-ate-ground-design";
+import { kotobaAtePictogram } from "@/games/kotoba-ate/ui/kotoba-ate-pictogram";
 import { kotobaAteMarkNames } from "@/games/kotoba-ate/ui/mark-names";
 import {
   PLAY_OPERATION_LABELS,
@@ -63,7 +63,7 @@ type KotobaAteHowToPlayDialogProps = {
   onOpenTutorial?: () => void;
 };
 
-const game = { name: KOTOBA_ATE_DISPLAY_NAME, pictogramSvg };
+const game = { name: KOTOBA_ATE_DISPLAY_NAME, pictogram: kotobaAtePictogram };
 
 const { changeForm, erase, submit } = KOTOBA_ATE_KEY_LABELS;
 

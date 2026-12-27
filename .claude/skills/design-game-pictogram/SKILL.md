@@ -31,6 +31,7 @@ allowed-tools: Read, Write, Edit, Glob, Grep, Bash(python3 .claude/skills/design
 ## 手順
 
 1. `DESIGN.md` の「ゲームを表す表現」と「ゲームピクトグラム」、対象のパズル仕様（`docs/プロダクト/パズル/`）、プレイ画面のスクリーンショットを見る
+   - ゲームの色（`frontend/src/games/<game>/ui/<game>-ground-design.ts`）がまだ無ければ、`PUZZLE-DESIGN.md` の「色の決め方」で先に選ぶ
 2. プレイ中に見る・触る物を10個ほど書き出し、描く物を1つか2つ選ぶ
    - 名前を隠しても、そのゲームか近い種類のゲームだと分かる物を選ぶ
    - 今あるピクトグラムと、白黒にして同じ形に見える物は選ばない
@@ -39,29 +40,29 @@ allowed-tools: Read, Write, Edit, Glob, Grep, Bash(python3 .claude/skills/design
    - 迷ったら、見た人がゲームの名前を挙げられる物や、ほかのパズルに無い関係を描いたものをおすすめにする
 4. 「描き方」に従って候補を描き、`python3 .claude/skills/design-game-pictogram/scripts/check_svg.py <svg>...` を通す
    - 候補はリポジトリの外の一時ディレクトリに置く
-   - 差し色は1色にする。色を分けること自体が遊びのゲームだけ、`--color-play` を付けて3色まで使う
 5. 今あるピクトグラムと並べた画像を作り、出力の `NG` と「見る観点」で確かめて直す
    - 直して作り直す回数は `AGENTS.md` の「進め方」の測り直しに従う
 
    ```sh
-   node .claude/skills/design-game-pictogram/scripts/render_sheet.cjs --out <png> <候補の svg>...
+   node .claude/skills/design-game-pictogram/scripts/render_sheet.cjs --out <png> --game <game> <候補の svg>...
    ```
 
 6. 画像と候補ごとの一言を人間に見せ、選んでもらう
    - おすすめとその理由を添える
    - 組み合わせを選ばれたら、その絵を描いて 4 と 5 をやり直す
-7. 選ばれた候補を `frontend/src/games/<game>/assets/pictogram.svg` に置き、`frontend/src/app/game-integration/<game>/<game>-catalog-entry.tsx` の `pictogramSvg` に渡す
+7. 選ばれた候補を `frontend/src/games/<game>/assets/pictogram.svg` に置く
+   - `frontend/src/games/<game>/ui/<game>-pictogram.ts` が無ければ、ほかのゲームに倣って作り、カタログエントリ・遊び方・チュートリアルに渡す
 
 ## 描き方
 
 - このスキルの `assets/pictogram.svg` を写し、`frontend/src/games/` の parking-jam・fukumenzan・tsume-shogi の `assets/pictogram.svg` を手本に描く
-- 色は `fill` と `stroke` の代わりに `data-tone` で役を書く
+- 色は書かず、`data-tone` で役を書く。線で描く図形にだけ `fill="none"` と `stroke-width` を付ける
 
   | `data-tone` | 役 |
   |---|---|
   | `silver` | 形の本体 |
   | `silver-dim` | 後ろにある物・つなぐ物 |
-  | `red`・`orange`・`gold`・`green`・`teal`・`blue`・`violet`・`pink` | 差し色 |
+  | `accent` | 差し色。ゲームの色から自動で決まる |
   | `plate` | 板が見える抜き |
 
 - 丸く太い形はおもちゃのように見えるので、角を立てて細く描く
@@ -70,9 +71,9 @@ allowed-tools: Read, Write, Edit, Glob, Grep, Bash(python3 .claude/skills/design
   - 角は丸めず、実物の角が丸い物（トランプ・車）だけ丸くする
 - 差し色を入れるのは、プレイヤーが動かす・置く・選ぶ所か、判断の決め手になる所にする
   - 物が2つあるときは、片方を丸ごと差し色にしてよい
-- 差し色は、入れる所のプレイ画面での色に最も近い色にする
-  - 今あるピクトグラムに、色と部品の両方が似た絵があれば、2番目に近い色か別の部品に替える
-- 銀や差し色の面にはめ込む字と面には `data-finish="flat"` を付け、縁の光と影を付けない
+- 色を分けることが遊びのゲームは、色の代わりに形か、銀と差し色の交互で分かれていることを見せる
+- 銀と差し色の面に載せる字と印は `plate` にする
+  - 差し色に銀の字を載せると、沈んで読めない
 - 100 四方の座標で、線の太さと尖った先を含めた長い辺を 9 から 91 に合わせる
 - 面とその縁取りの間と、区切って並べる面や枠の間は 4 空ける
   - 別々の物は、それより広く離してよい
@@ -90,7 +91,7 @@ allowed-tools: Read, Write, Edit, Glob, Grep, Bash(python3 .claude/skills/design
 
 - 36px の列で、何を描いたかが読める
 - 白黒の列で、ほかのどのピクトグラムとも違う形に見える
-- 並べた中で、大きさ・重さ・色の強さが飛び出していない
+- 並べた中で、大きさ・重さ・差し色の広さが飛び出していない
 - 差し色が、「描き方」で決めた所に入っている
 - 並べた中で、実物が丸い物のほかに、角の丸い物が無い
 - 見た目の中心が板の中央にある

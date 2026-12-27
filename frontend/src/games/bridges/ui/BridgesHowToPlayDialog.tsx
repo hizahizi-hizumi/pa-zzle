@@ -15,7 +15,6 @@ import { howToPlayAvailabilityClassNames } from "@/components/how-to-play-availa
 import { playMenuOperationItems } from "@/components/play-menu-operations";
 import { getPlaySceneAttributes } from "@/components/play-scene";
 import { UndoButton } from "@/components/UndoButton";
-import pictogramSvg from "@/games/bridges/assets/pictogram.svg?raw";
 import { BRIDGES_DISPLAY_NAME } from "@/games/bridges/display-name";
 import {
   BRIDGES_SCORE_MAXIMUMS,
@@ -38,6 +37,7 @@ import {
   TouchableExample,
 } from "@/games/bridges/ui/BridgesHowToPlayDialog/TouchableExample";
 import { bridgesGroundDesign } from "@/games/bridges/ui/bridges-ground-design";
+import { bridgesPictogram } from "@/games/bridges/ui/bridges-pictogram";
 import {
   PLAY_OPERATION_LABELS,
   SCORE_ITEM_LABELS,
@@ -49,7 +49,7 @@ type BridgesHowToPlayDialogProps = {
   onOpenTutorial?: () => void;
 };
 
-const game = { name: BRIDGES_DISPLAY_NAME, pictogramSvg };
+const game = { name: BRIDGES_DISPLAY_NAME, pictogram: bridgesPictogram };
 
 const { undo, restart } = PLAY_OPERATION_LABELS;
 

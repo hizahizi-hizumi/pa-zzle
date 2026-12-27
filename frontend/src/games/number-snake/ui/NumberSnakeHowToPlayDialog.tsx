@@ -13,7 +13,6 @@ import { HowToPlayScoreRow } from "@/components/HowToPlayScoreRow";
 import { HowToPlaySection } from "@/components/HowToPlaySection";
 import { playMenuOperationItems } from "@/components/play-menu-operations";
 import { UndoButton } from "@/components/UndoButton";
-import pictogramSvg from "@/games/number-snake/assets/pictogram.svg?raw";
 import { NUMBER_SNAKE_DISPLAY_NAME } from "@/games/number-snake/display-name";
 import {
   NUMBER_SNAKE_CORRECTION_PENALTY,
@@ -38,6 +37,7 @@ import {
 import { GoalPlayback } from "@/games/number-snake/ui/NumberSnakeHowToPlayDialog/GoalPlayback";
 import { TouchableExample } from "@/games/number-snake/ui/NumberSnakeHowToPlayDialog/TouchableExample";
 import { numberSnakeGroundDesign } from "@/games/number-snake/ui/number-snake-ground-design";
+import { numberSnakePictogram } from "@/games/number-snake/ui/number-snake-pictogram";
 import { NUMBER_SNAKE_CORRECTION_LABEL } from "@/games/number-snake/ui/score-vocabulary";
 import {
   PLAY_OPERATION_LABELS,
@@ -50,7 +50,10 @@ type NumberSnakeHowToPlayDialogProps = {
   onOpenTutorial?: () => void;
 };
 
-const game = { name: NUMBER_SNAKE_DISPLAY_NAME, pictogramSvg };
+const game = {
+  name: NUMBER_SNAKE_DISPLAY_NAME,
+  pictogram: numberSnakePictogram,
+};
 
 const { undo, restart } = PLAY_OPERATION_LABELS;
 

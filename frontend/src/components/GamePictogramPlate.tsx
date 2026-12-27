@@ -1,15 +1,18 @@
-import { GamePictogram } from "@/components/GamePictogram";
+import {
+  GamePictogram,
+  type GamePictogramSource,
+} from "@/components/GamePictogram";
 import "@/components/GamePictogramPlate.css";
 
 type GamePictogramPlateProps = {
-  svg: string;
+  source: GamePictogramSource;
 };
 
 /** 大きさは置く側が決める。 */
-export function GamePictogramPlate({ svg }: GamePictogramPlateProps) {
+export function GamePictogramPlate({ source }: GamePictogramPlateProps) {
   return (
     <span className="game-pictogram-plate">
-      <GamePictogram svg={svg} />
+      <GamePictogram source={source} />
     </span>
   );
 }

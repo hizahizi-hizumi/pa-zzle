@@ -12,7 +12,6 @@ import {
   type TutorialStageBoardIntro,
 } from "@/components/TutorialOverlay";
 import { findArrowKeyDirection } from "@/games/arrow-key-direction";
-import pictogramSvg from "@/games/hitofude-puzzle/assets/pictogram.svg?raw";
 import { HITOFUDE_PUZZLE_DISPLAY_NAME } from "@/games/hitofude-puzzle/display-name";
 import type {
   HitofudePuzzleBlockedMove,
@@ -43,6 +42,7 @@ import { HitofudePuzzleGround } from "@/games/hitofude-puzzle/ui/HitofudePuzzleG
 import { HitofudePuzzleHowToPlayDialog } from "@/games/hitofude-puzzle/ui/HitofudePuzzleHowToPlayDialog";
 import { HitofudePuzzleTutorialRewind } from "@/games/hitofude-puzzle/ui/HitofudePuzzleTutorial/HitofudePuzzleTutorialRewind";
 import { hitofudePuzzleGroundDesign } from "@/games/hitofude-puzzle/ui/hitofude-puzzle-ground-design";
+import { hitofudePuzzlePictogram } from "@/games/hitofude-puzzle/ui/hitofude-puzzle-pictogram";
 import { useHitofudePuzzleSoundEffects } from "@/games/hitofude-puzzle/ui/use-hitofude-puzzle-sound-effects";
 import type { GameProgress } from "@/games/play";
 import {
@@ -509,7 +509,7 @@ export function HitofudePuzzleTutorial({
       presentation="stage"
       open={open}
       title={HITOFUDE_PUZZLE_DISPLAY_NAME}
-      pictogramSvg={pictogramSvg}
+      pictogram={hitofudePuzzlePictogram}
       background={<HitofudePuzzleGround />}
       groundDesign={hitofudePuzzleGroundDesign}
       intro={hitofudePuzzleTutorial.intro}

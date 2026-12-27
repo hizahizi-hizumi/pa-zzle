@@ -15,7 +15,6 @@ import {
   type TutorialStageBoardIntro,
 } from "@/components/TutorialOverlay";
 import { TutorialSpotlight } from "@/components/TutorialSpotlight";
-import pictogramSvg from "@/games/kotoba-ate/assets/pictogram.svg?raw";
 import { KOTOBA_ATE_DISPLAY_NAME } from "@/games/kotoba-ate/display-name";
 import type { KotobaAteOperation } from "@/games/kotoba-ate/play/kotoba-ate-play-state";
 import {
@@ -57,6 +56,7 @@ import {
 import { useKotobaAteInput } from "@/games/kotoba-ate/ui/keyboard/use-kotoba-ate-input";
 import { useWideScreen } from "@/games/kotoba-ate/ui/keyboard/use-wide-screen";
 import { kotobaAteGroundDesign } from "@/games/kotoba-ate/ui/kotoba-ate-ground-design";
+import { kotobaAtePictogram } from "@/games/kotoba-ate/ui/kotoba-ate-pictogram";
 import { useKotobaAteReply } from "@/games/kotoba-ate/ui/use-kotoba-ate-reply";
 import { useKotobaAteSoundEffects } from "@/games/kotoba-ate/ui/use-kotoba-ate-sound-effects";
 import type { GameProgress } from "@/games/play";
@@ -673,7 +673,7 @@ export function KotobaAteTutorial({
       presentation="stage"
       open={open}
       title={KOTOBA_ATE_DISPLAY_NAME}
-      pictogramSvg={pictogramSvg}
+      pictogram={kotobaAtePictogram}
       background={<KotobaAteGround />}
       groundDesign={kotobaAteGroundDesign}
       intro={kotobaAteTutorial.intro}

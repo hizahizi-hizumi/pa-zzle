@@ -5,7 +5,6 @@ import {
 } from "@/app/game-integration/game-catalog-entry";
 import { RecordedMinesweeperResult } from "@/app/game-integration/minesweeper/RecordedMinesweeperResult";
 import { parseDifficultyLevel } from "@/games/difficulty";
-import pictogramSvg from "@/games/minesweeper/assets/pictogram.svg?raw";
 import { MINESWEEPER_DISPLAY_NAME } from "@/games/minesweeper/display-name";
 import {
   isMinesweeperPlayRecord,
@@ -18,6 +17,7 @@ import {
   minesweeperProblemFeatureAxes,
 } from "@/games/minesweeper/problem/problem-pool";
 import { canSelectMinesweeperProblemById } from "@/games/minesweeper/problem-selection";
+import { minesweeperPictogram } from "@/games/minesweeper/ui/minesweeper-pictogram";
 import { minesweeperPlayRecordDisplay } from "@/games/minesweeper/ui/play-record-display";
 import {
   formatMinesweeperProblemFeatures,
@@ -27,7 +27,7 @@ import {
 export const minesweeperCatalogEntry = {
   id: minesweeperPlayRecordDefinition.gameId,
   name: MINESWEEPER_DISPLAY_NAME,
-  pictogramSvg,
+  pictogram: minesweeperPictogram,
   homePath: "/puzzles/minesweeper",
   playPath: "/puzzles/minesweeper/play/:problemId",
   playRecordDisplay: minesweeperPlayRecordDisplay,

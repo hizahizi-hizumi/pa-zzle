@@ -14,6 +14,7 @@ import {
 } from "@/components/TutorialOverlay/TutorialStage";
 import { useTutorialMusicState } from "@/components/tutorial-music-state";
 import type { TutorialMessage, TutorialPhase } from "@/games/tutorial";
+import { samplePictogram } from "@/testing/sample-pictogram";
 
 vi.mock("@/components/tutorial-music-state", () => ({
   useTutorialMusicState: vi.fn(),
@@ -81,7 +82,7 @@ describe("TutorialStage", () => {
         <TutorialStage
           open={open}
           title="テストパズル"
-          pictogramSvg="<svg></svg>"
+          pictogram={samplePictogram}
           background={<div />}
           groundDesign={{
             groundColor: "#8dbecb",

@@ -1,4 +1,4 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-  <path data-tone="orange" d="M9 9H91V38H62V57H38V38H9Z"/>
+  <path data-tone="accent" d="M9 9H91V38H62V57H38V38H9Z"/>
   <path data-tone="silver" d="M11.3 44.3H31.7V63.3H68.3V44.3H88.7V88.7H11.3Z" fill="none" stroke-width="4.6"/>
 </svg>

@@ -5,7 +5,6 @@ import {
 } from "@/app/game-integration/game-catalog-entry";
 import { RecordedKotobaAteResult } from "@/app/game-integration/kotoba-ate/RecordedKotobaAteResult";
 import { parseDifficultyLevel } from "@/games/difficulty";
-import pictogramSvg from "@/games/kotoba-ate/assets/pictogram.svg?raw";
 import { KOTOBA_ATE_DISPLAY_NAME } from "@/games/kotoba-ate/display-name";
 import {
   isKotobaAtePlayRecord,
@@ -17,13 +16,14 @@ import {
   listKotobaAtePoolProblemIds,
 } from "@/games/kotoba-ate/problem/problem-pool";
 import { canSelectKotobaAteProblemById } from "@/games/kotoba-ate/problem-selection";
+import { kotobaAtePictogram } from "@/games/kotoba-ate/ui/kotoba-ate-pictogram";
 import { kotobaAtePlayRecordDisplay } from "@/games/kotoba-ate/ui/play-record-display";
 import { formatKotobaAteProblemFeatures } from "@/games/kotoba-ate/ui/problem-features";
 
 export const kotobaAteCatalogEntry = {
   id: kotobaAtePlayRecordDefinition.gameId,
   name: KOTOBA_ATE_DISPLAY_NAME,
-  pictogramSvg,
+  pictogram: kotobaAtePictogram,
   homePath: "/puzzles/kotoba-ate",
   playPath: "/puzzles/kotoba-ate/play/:problemId",
   playRecordDisplay: kotobaAtePlayRecordDisplay,

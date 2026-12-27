@@ -12,7 +12,6 @@ import { playMenuOperationItems } from "@/components/play-menu-operations";
 import { getPlaySceneAttributes } from "@/components/play-scene";
 import { UndoButton } from "@/components/UndoButton";
 import { difficultyLevels } from "@/games/difficulty";
-import pictogramSvg from "@/games/fukumenzan/assets/pictogram.svg?raw";
 import { FUKUMENZAN_DISPLAY_NAME } from "@/games/fukumenzan/display-name";
 import { getFukumenzanPoolSplitCount } from "@/games/fukumenzan/problem/problem-pool";
 import {
@@ -41,6 +40,7 @@ import { GoalPlayback } from "@/games/fukumenzan/ui/FukumenzanHowToPlayDialog/Go
 import { ignoreFigureEvent } from "@/games/fukumenzan/ui/FukumenzanHowToPlayDialog/static-input";
 import { TouchableExample } from "@/games/fukumenzan/ui/FukumenzanHowToPlayDialog/TouchableExample";
 import { fukumenzanGroundDesign } from "@/games/fukumenzan/ui/fukumenzan-ground-design";
+import { fukumenzanPictogram } from "@/games/fukumenzan/ui/fukumenzan-pictogram";
 import { FUKUMENZAN_INPUT_LABELS } from "@/games/fukumenzan/ui/input-labels";
 import {
   PLAY_OPERATION_LABELS,
@@ -54,7 +54,7 @@ type FukumenzanHowToPlayDialogProps = {
   onOpenTutorial?: () => void;
 };
 
-const game = { name: FUKUMENZAN_DISPLAY_NAME, pictogramSvg };
+const game = { name: FUKUMENZAN_DISPLAY_NAME, pictogram: fukumenzanPictogram };
 
 const { undo, restart } = PLAY_OPERATION_LABELS;
 const { notes } = FUKUMENZAN_INPUT_LABELS;

@@ -14,7 +14,6 @@ import { HowToPlaySection } from "@/components/HowToPlaySection";
 import { howToPlayAvailabilityClassNames } from "@/components/how-to-play-availability";
 import { playMenuOperationItems } from "@/components/play-menu-operations";
 import { UndoButton } from "@/components/UndoButton";
-import pictogramSvg from "@/games/nurikabe/assets/pictogram.svg?raw";
 import { NURIKABE_DISPLAY_NAME } from "@/games/nurikabe/display-name";
 import {
   NURIKABE_SCORE_MAXIMUMS,
@@ -40,6 +39,7 @@ import { seaErasureFlows } from "@/games/nurikabe/ui/NurikabeHowToPlayDialog/sea
 import { TouchableCycleExample } from "@/games/nurikabe/ui/NurikabeHowToPlayDialog/TouchableCycleExample";
 import { TouchableExample } from "@/games/nurikabe/ui/NurikabeHowToPlayDialog/TouchableExample";
 import { nurikabeGroundDesign } from "@/games/nurikabe/ui/nurikabe-ground-design";
+import { nurikabePictogram } from "@/games/nurikabe/ui/nurikabe-pictogram";
 import { NURIKABE_SEA_ERASURE_LABEL } from "@/games/nurikabe/ui/score-vocabulary";
 import {
   PLAY_OPERATION_LABELS,
@@ -52,7 +52,7 @@ type NurikabeHowToPlayDialogProps = {
   onOpenTutorial?: () => void;
 };
 
-const game = { name: NURIKABE_DISPLAY_NAME, pictogramSvg };
+const game = { name: NURIKABE_DISPLAY_NAME, pictogram: nurikabePictogram };
 
 const { undo, restart } = PLAY_OPERATION_LABELS;
 

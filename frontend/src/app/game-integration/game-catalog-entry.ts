@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import type { GamePictogramSource } from "@/components/GamePictogram";
 import type {
   ProblemFeature,
   ProblemFeatureAxisDisplay,
@@ -74,7 +75,7 @@ export type ProblemFeatureFilter = {
 export type GameCatalogEntry = {
   id: string;
   name: string;
-  pictogramSvg: string;
+  pictogram: GamePictogramSource;
   homePath: GameHomePath;
   playPath: GamePlayPath;
   synchronousProblemNavigation?: boolean;

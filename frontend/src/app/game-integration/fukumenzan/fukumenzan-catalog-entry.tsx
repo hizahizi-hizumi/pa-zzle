@@ -5,7 +5,6 @@ import {
   resolveRecordProblemPlayTarget,
 } from "@/app/game-integration/game-catalog-entry";
 import { parseDifficultyLevel } from "@/games/difficulty";
-import pictogramSvg from "@/games/fukumenzan/assets/pictogram.svg?raw";
 import { FUKUMENZAN_DISPLAY_NAME } from "@/games/fukumenzan/display-name";
 import {
   fukumenzanPlayRecordDefinition,
@@ -18,6 +17,7 @@ import {
   listFukumenzanPoolProblemIds,
 } from "@/games/fukumenzan/problem/problem-pool";
 import { canSelectFukumenzanProblemById } from "@/games/fukumenzan/problem-selection";
+import { fukumenzanPictogram } from "@/games/fukumenzan/ui/fukumenzan-pictogram";
 import { fukumenzanPlayRecordDisplay } from "@/games/fukumenzan/ui/play-record-display";
 import {
   formatFukumenzanProblemFeatures,
@@ -27,7 +27,7 @@ import {
 export const fukumenzanCatalogEntry = {
   id: fukumenzanPlayRecordDefinition.gameId,
   name: FUKUMENZAN_DISPLAY_NAME,
-  pictogramSvg,
+  pictogram: fukumenzanPictogram,
   homePath: "/puzzles/fukumenzan",
   playPath: "/puzzles/fukumenzan/play/:problemId",
   playRecordDisplay: fukumenzanPlayRecordDisplay,

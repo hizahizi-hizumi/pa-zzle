@@ -7,6 +7,7 @@ import {
 } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import type { AppLaunchTitle } from "@/lib/app-launch";
+import { samplePictogram } from "@/testing/sample-pictogram";
 import { AppTitleScreen } from "@/views/PuzzleSelectionView/AppTitleScreen";
 
 const { playGameSelectSound, playSoundEffectsVolumePreview } = vi.hoisted(
@@ -24,13 +25,13 @@ vi.mock("@/components/app-decision-sound", () => ({
 const games = [
   {
     name: "ウォーターソート",
-    pictogramSvg: "<svg />",
+    pictogram: samplePictogram,
     to: "/puzzles/water-sort",
     isUnreleased: false,
   },
   {
     name: "ナンプレ",
-    pictogramSvg: "<svg />",
+    pictogram: samplePictogram,
     to: "/puzzles/nanpure",
     isUnreleased: false,
   },

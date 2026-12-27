@@ -7,7 +7,6 @@ import {
   type TutorialPlayStart,
   type TutorialStageBoardIntro,
 } from "@/components/TutorialOverlay";
-import pictogramSvg from "@/games/magic-square/assets/pictogram.svg?raw";
 import { MAGIC_SQUARE_DISPLAY_NAME } from "@/games/magic-square/display-name";
 import type { MagicSquareOperation } from "@/games/magic-square/play/use-magic-square-play";
 import type { MagicSquareLine } from "@/games/magic-square/puzzle/board";
@@ -43,6 +42,7 @@ import {
   type MagicSquareValueCue,
 } from "@/games/magic-square/ui/MagicSquareNumberPad";
 import { magicSquareGroundDesign } from "@/games/magic-square/ui/magic-square-ground-design";
+import { magicSquarePictogram } from "@/games/magic-square/ui/magic-square-pictogram";
 import { findMagicSquareCellRejection } from "@/games/magic-square/ui/magic-square-rejection";
 import { useMagicSquareSoundEffects } from "@/games/magic-square/ui/use-magic-square-sound-effects";
 import type { GameProgress } from "@/games/play";
@@ -409,7 +409,7 @@ export function MagicSquareTutorial({
       presentation="stage"
       open={open}
       title={MAGIC_SQUARE_DISPLAY_NAME}
-      pictogramSvg={pictogramSvg}
+      pictogram={magicSquarePictogram}
       background={<MagicSquareGround />}
       groundDesign={magicSquareGroundDesign}
       intro={magicSquareTutorial.intro}

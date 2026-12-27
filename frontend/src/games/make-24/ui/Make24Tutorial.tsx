@@ -6,7 +6,6 @@ import {
   TutorialOverlay,
   type TutorialPlayStart,
 } from "@/components/TutorialOverlay";
-import pictogramSvg from "@/games/make-24/assets/pictogram.svg?raw";
 import { MAKE_24_DISPLAY_NAME } from "@/games/make-24/display-name";
 import type { Make24FormulaInput } from "@/games/make-24/play/formula-writing";
 import { useFormulaWriting } from "@/games/make-24/play/use-formula-writing";
@@ -39,6 +38,7 @@ import { Make24Ground } from "@/games/make-24/ui/Make24Ground";
 import { Make24HowToPlayDialog } from "@/games/make-24/ui/Make24HowToPlayDialog";
 import { TutorialBoard } from "@/games/make-24/ui/Make24Tutorial/TutorialBoard";
 import { make24GroundDesign } from "@/games/make-24/ui/make-24-ground-design";
+import { make24Pictogram } from "@/games/make-24/ui/make-24-pictogram";
 import type { GameProgress } from "@/games/play";
 import {
   completeTutorial,
@@ -328,7 +328,7 @@ export function Make24Tutorial({
       presentation="stage"
       open={open}
       title={MAKE_24_DISPLAY_NAME}
-      pictogramSvg={pictogramSvg}
+      pictogram={make24Pictogram}
       background={<Make24Ground />}
       groundDesign={make24GroundDesign}
       intro={make24Tutorial.intro}

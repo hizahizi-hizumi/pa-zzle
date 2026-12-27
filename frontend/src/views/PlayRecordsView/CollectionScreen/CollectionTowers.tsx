@@ -72,7 +72,7 @@ export function CollectionTowers({
                 <span
                   className={`block size-11 sm:size-12 ${isSelected ? "" : "opacity-60 group-hover:opacity-100"}`}
                 >
-                  <GamePictogramPlate svg={info.pictogramSvg} />
+                  <GamePictogramPlate source={info.pictogram} />
                 </span>
               </span>
             </button>

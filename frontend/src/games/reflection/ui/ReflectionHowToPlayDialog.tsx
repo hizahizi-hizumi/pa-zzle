@@ -15,7 +15,6 @@ import {
   PLAY_OPERATION_LABELS,
   SCORE_ITEM_LABELS,
 } from "@/games/play-vocabulary";
-import pictogramSvg from "@/games/reflection/assets/pictogram.svg?raw";
 import { REFLECTION_DISPLAY_NAME } from "@/games/reflection/display-name";
 import {
   REFLECTION_SCORE_MAXIMUMS,
@@ -42,6 +41,7 @@ import {
   type TouchableExampleCaption,
 } from "@/games/reflection/ui/ReflectionHowToPlayDialog/TouchableExample";
 import { reflectionGroundDesign } from "@/games/reflection/ui/reflection-ground-design";
+import { reflectionPictogram } from "@/games/reflection/ui/reflection-pictogram";
 
 type ReflectionHowToPlayDialogProps = {
   open: boolean;
@@ -49,7 +49,7 @@ type ReflectionHowToPlayDialogProps = {
   onOpenTutorial?: () => void;
 };
 
-const game = { name: REFLECTION_DISPLAY_NAME, pictogramSvg };
+const game = { name: REFLECTION_DISPLAY_NAME, pictogram: reflectionPictogram };
 
 const { restart } = PLAY_OPERATION_LABELS;
 

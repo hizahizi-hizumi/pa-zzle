@@ -5,7 +5,6 @@ import {
 } from "@/app/game-integration/game-catalog-entry";
 import { RecordedParkingJamResult } from "@/app/game-integration/parking-jam/RecordedParkingJamResult";
 import { parseDifficultyLevel } from "@/games/difficulty";
-import pictogramSvg from "@/games/parking-jam/assets/pictogram.svg?raw";
 import { PARKING_JAM_DISPLAY_NAME } from "@/games/parking-jam/display-name";
 import {
   isParkingJamPlayRecord,
@@ -18,6 +17,7 @@ import {
   parkingJamProblemFeatureAxes,
 } from "@/games/parking-jam/problem/problem-pool";
 import { canSelectParkingJamProblemById } from "@/games/parking-jam/problem-selection";
+import { parkingJamPictogram } from "@/games/parking-jam/ui/parking-jam-pictogram";
 import { parkingJamPlayRecordDisplay } from "@/games/parking-jam/ui/play-record-display";
 import {
   formatParkingJamProblemFeatures,
@@ -27,7 +27,7 @@ import {
 export const parkingJamCatalogEntry = {
   id: parkingJamPlayRecordDefinition.gameId,
   name: PARKING_JAM_DISPLAY_NAME,
-  pictogramSvg,
+  pictogram: parkingJamPictogram,
   homePath: "/puzzles/parking-jam",
   playPath: "/puzzles/parking-jam/play/:problemId",
   playRecordDisplay: parkingJamPlayRecordDisplay,

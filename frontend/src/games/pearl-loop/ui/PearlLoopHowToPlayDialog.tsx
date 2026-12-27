@@ -13,7 +13,6 @@ import { HowToPlayScoreRow } from "@/components/HowToPlayScoreRow";
 import { HowToPlaySection } from "@/components/HowToPlaySection";
 import { playMenuOperationItems } from "@/components/play-menu-operations";
 import { UndoButton } from "@/components/UndoButton";
-import pictogramSvg from "@/games/pearl-loop/assets/pictogram.svg?raw";
 import { PEARL_LOOP_DISPLAY_NAME } from "@/games/pearl-loop/display-name";
 import {
   PEARL_LOOP_SCORE_MAXIMUMS,
@@ -36,6 +35,7 @@ import {
 import { GoalPlayback } from "@/games/pearl-loop/ui/PearlLoopHowToPlayDialog/GoalPlayback";
 import { TouchableExample } from "@/games/pearl-loop/ui/PearlLoopHowToPlayDialog/TouchableExample";
 import { pearlLoopGroundDesign } from "@/games/pearl-loop/ui/pearl-loop-ground-design";
+import { pearlLoopPictogram } from "@/games/pearl-loop/ui/pearl-loop-pictogram";
 import {
   PLAY_OPERATION_LABELS,
   SCORE_ITEM_LABELS,
@@ -47,7 +47,7 @@ type PearlLoopHowToPlayDialogProps = {
   onOpenTutorial?: () => void;
 };
 
-const game = { name: PEARL_LOOP_DISPLAY_NAME, pictogramSvg };
+const game = { name: PEARL_LOOP_DISPLAY_NAME, pictogram: pearlLoopPictogram };
 
 const { undo, restart } = PLAY_OPERATION_LABELS;
 

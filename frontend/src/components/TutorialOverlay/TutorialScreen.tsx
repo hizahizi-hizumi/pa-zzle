@@ -12,6 +12,7 @@ import {
   useState,
 } from "react";
 
+import type { GamePictogramSource } from "@/components/GamePictogram";
 import { GamePictogramPlate } from "@/components/GamePictogramPlate";
 import { TutorialFocusScrim } from "@/components/TutorialOverlay/TutorialFocusScrim";
 import { TUTORIAL_SPOTLIGHT_ATTRIBUTE } from "@/components/TutorialSpotlight";
@@ -58,7 +59,7 @@ export type TutorialBoardIntro = {
 
 type TutorialScreenProps = {
   title: string;
-  pictogramSvg: string;
+  pictogram: GamePictogramSource;
   intro: TutorialIntro;
   rules: readonly TutorialRuleListItem[];
   message: TutorialMessage;
@@ -235,7 +236,7 @@ function getMoveFromIntroName(
 
 export function TutorialScreen({
   title,
-  pictogramSvg,
+  pictogram,
   intro,
   rules,
   message,
@@ -521,7 +522,7 @@ export function TutorialScreen({
             ref={pictogramRef}
             className={cn("size-8 shrink-0", headerNameHidden && "opacity-0")}
           >
-            <GamePictogramPlate svg={pictogramSvg} />
+            <GamePictogramPlate source={pictogram} />
           </span>
           <DialogTitle
             ref={titleRef}
@@ -641,7 +642,7 @@ export function TutorialScreen({
               )}
             >
               <span ref={introPictogramRef} className="size-8 shrink-0">
-                <GamePictogramPlate svg={pictogramSvg} />
+                <GamePictogramPlate source={pictogram} />
               </span>
               <span ref={introTitleRef} className="text-play-context">
                 {title}

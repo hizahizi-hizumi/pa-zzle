@@ -38,6 +38,7 @@ import { createNanpureProblemIdentity } from "@/games/nanpure/problem/problem";
 import { nanpurePlayRecordDisplay } from "@/games/nanpure/ui/play-record-display";
 import type { ProblemId } from "@/games/problem-id";
 import { afterScreenTransition } from "@/lib/screen-transition";
+import { samplePictogram } from "@/testing/sample-pictogram";
 
 vi.mock("@/lib/screen-transition", async (importOriginal) => {
   const original =
@@ -201,7 +202,7 @@ function createScreen(
             <GameHomeScreen
               gameId="nanpure"
               gameTitle="ナンプレ"
-              pictogramSvg="<svg></svg>"
+              pictogram={samplePictogram}
               zukan={shownZukan}
               changes={changes}
               initialSelectedProblemId={initialSelectedProblemId}

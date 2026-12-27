@@ -6,7 +6,6 @@ import {
   type TutorialStageBoardIntro,
 } from "@/components/TutorialOverlay";
 import type { GameProgress } from "@/games/play";
-import pictogramSvg from "@/games/takuzu/assets/pictogram.svg?raw";
 import { TAKUZU_DISPLAY_NAME } from "@/games/takuzu/display-name";
 import type { TakuzuOperation } from "@/games/takuzu/play/use-takuzu-play";
 import {
@@ -42,6 +41,7 @@ import { TakuzuGround } from "@/games/takuzu/ui/TakuzuGround";
 import { TakuzuHowToPlayDialog } from "@/games/takuzu/ui/TakuzuHowToPlayDialog";
 import { TakuzuTutorialRewind } from "@/games/takuzu/ui/TakuzuTutorial/TakuzuTutorialRewind";
 import { takuzuGroundDesign } from "@/games/takuzu/ui/takuzu-ground-design";
+import { takuzuPictogram } from "@/games/takuzu/ui/takuzu-pictogram";
 import { useTakuzuSoundEffects } from "@/games/takuzu/ui/use-takuzu-sound-effects";
 import {
   completeTutorial,
@@ -506,7 +506,7 @@ export function TakuzuTutorial({
       presentation="stage"
       open={open}
       title={TAKUZU_DISPLAY_NAME}
-      pictogramSvg={pictogramSvg}
+      pictogram={takuzuPictogram}
       background={<TakuzuGround />}
       groundDesign={takuzuGroundDesign}
       intro={takuzuTutorial.intro}
