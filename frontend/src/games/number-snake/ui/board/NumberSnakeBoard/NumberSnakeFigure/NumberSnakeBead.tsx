@@ -6,7 +6,6 @@ import type {
 } from "@/games/number-snake/ui/board/NumberSnakeBoard/number-beads";
 import {
   emphasizedScales,
-  S,
   numberEmphasisTransitionClassName,
 } from "@/games/number-snake/ui/board/number-emphasis";
 
@@ -32,6 +31,12 @@ const beadPaths = {
 /** `beadPaths` の丸の半径。形を変えるときは一緒に変える。 */
 const BEAD_RADIUS = 28;
 
+/** 大きくしたしっぽと頭。外の輪が隣の丸や線に掛からないよう、先を短くする。 */
+const emphasizedEndPaths = {
+  tail: "M0 -28C15 -28 27 -13 37 0C27 13 15 28 0 28A28 28 0 0 1 0 -28Z",
+  head: "M0 -28C11 -28 20 -25 27 -18.5C34 -12 37.5 -7 37.5 0C37.5 7 34 12 27 18.5C20 25 11 28 0 28A28 28 0 0 1 0 -28Z",
+} as const satisfies Record<BeadEnd["kind"], string>;
+
 /** 1匹になった後の大きさ。頭のほかは、胴の太さに収まるまで縮める。 */
 const completedScales = {
   // 曲がり角の胴は角の内側を通るので、マスの中心の丸がはみ出さない大きさにする。
@@ -39,6 +44,12 @@ const completedScales = {
   tail: BODY_WIDTH / 2 / BEAD_RADIUS,
   head: 1,
 } as const satisfies Record<keyof typeof beadPaths, number>;
+
+/** 大きくした数字を、すき間を空けて囲む輪。隣どうしを囲んでも触れない太さにする。 */
+const emphasisRings = [
+  { color: "var(--play-fixed)", width: 7.5 },
+  { color: "var(--play-ground-color)", width: 4.5 },
+] as const;
 
 /** 最初から見えている数字は外せないので、面を残して赤い線で囲む。 */
 const separatedGivenOutlines = [
@@ -63,10 +74,12 @@ export function NumberSnakeBead({
   boardUnit,
 }: NumberSnakeBeadProps) {
   const shape = end?.kind ?? "middle";
-  const path = beadPaths[shape];
+  const path =
+    end && nearestToSelected ? emphasizedEndPaths[end.kind] : beadPaths[shape];
   const scale = nearestToSelected
     ? emphasizedScales[end ? "end" : "middle"].bead
     : 1;
+  const outlined = given && separated;
   const unfinishedColor = getUnfinishedColor(given, separated);
   return (
     <g transform={`translate(${center.x} ${center.y})`}>
@@ -94,8 +107,18 @@ export function NumberSnakeBead({
             }}
           >
             <g transform={end ? `rotate(${end.outwardAngle})` : undefined}>
-              {given &&
-                separated &&
+              {nearestToSelected &&
+                !outlined &&
+                emphasisRings.map(({ color, width }) => (
+                  <path
+                    key={color}
+                    d={path}
+                    stroke={color}
+                    strokeWidth={(width * 2) / scale}
+                    strokeLinejoin="round"
+                  />
+                ))}
+              {outlined &&
                 separatedGivenOutlines.map(({ color, widthUnits }) => (
                   <path
                     key={color}
@@ -108,31 +131,9 @@ export function NumberSnakeBead({
                   />
                 ))}
               <path d={path} />
-              {nearestToSelected && S === "q" && (
-                <circle
-                  r={22.5}
-                  fill="none"
-                  stroke={
-                    given || separated
-                      ? "var(--play-touch)"
-                      : "var(--play-own-color)"
-                  }
-                  strokeWidth={1.8}
-                />
+              {shape === "head" && (
+                <NumberSnakeEyes snoutShortened={nearestToSelected} />
               )}
-              {nearestToSelected && (S === "p" || S === "r") && (
-                <g transform={end ? "scale(1)" : undefined}>
-                  <path
-                    d={path}
-                    fill="none"
-                    stroke="var(--play-fixed)"
-                    strokeWidth={2 / scale}
-                    transform={`scale(${S === "p" ? 1.24 : 1.4})`}
-                    vectorEffect="none"
-                  />
-                </g>
-              )}
-              {shape === "head" && <NumberSnakeEyes />}
             </g>
           </g>
         </g>
