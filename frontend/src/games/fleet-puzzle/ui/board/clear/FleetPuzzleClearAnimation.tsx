@@ -34,7 +34,8 @@ const partMotions = {
     easing: MOTION_EASING.standard,
   },
   blank: {
-    keyframes: [{ opacity: 1 }, { opacity: 0 }],
+    // `opacity` で動かすと、マスごとに別の層へ描かれて、継ぎ目に後ろの背景が細く透ける。
+    keyframes: [{ fillOpacity: 0 }, { fillOpacity: 1 }],
     durationMs: BLANK_CLEAR_DURATION_MS,
     easing: MOTION_EASING.standard,
   },
