@@ -5,7 +5,6 @@ import {
   useRef,
   useState,
 } from "react";
-import { playPartStyles } from "@/components/play-part-styles";
 import { TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE } from "@/components/TutorialSpotlight";
 import { TAKUZU_DISPLAY_NAME } from "@/games/takuzu/display-name";
 import type { TakuzuOperation } from "@/games/takuzu/play/use-takuzu-play";
@@ -22,6 +21,7 @@ import type {
   TakuzuLineViolationView,
 } from "@/games/takuzu/session/session";
 import { animateGivenCellRejection } from "@/games/takuzu/ui/board/animate-given-cell-rejection";
+import { getBoardTracks } from "@/games/takuzu/ui/board/board-geometry";
 import { listTakuzuLineViolationNames } from "@/games/takuzu/ui/board/cell-accessible-name";
 import type { TakuzuCellCue } from "@/games/takuzu/ui/board/cell-cue";
 import {
@@ -31,8 +31,6 @@ import {
 } from "@/games/takuzu/ui/board/keyboard-input";
 import { TakuzuCell } from "@/games/takuzu/ui/board/TakuzuBoard/TakuzuCell";
 import { TakuzuLineViolationMark } from "@/games/takuzu/ui/board/TakuzuBoard/TakuzuLineViolationMark";
-import { getTerminalBoardTracks } from "@/games/takuzu/ui/board/terminal-geometry";
-import { cn } from "@/lib/utils";
 
 type TakuzuBoardProps = {
   size: number;
@@ -136,7 +134,7 @@ export function TakuzuBoard({
     onPlaceCell(focusableCellIndex, cellByInputKey.get(event.key) ?? null);
   }
 
-  const tracks = getTerminalBoardTracks(size);
+  const tracks = getBoardTracks(size);
   return (
     <div
       role="group"
@@ -144,10 +142,10 @@ export function TakuzuBoard({
       {...(spotlitCellIndices !== null && {
         [TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE]: "",
       })}
-      className={cn("relative grid size-full", playPartStyles.boardEdge)}
+      className="relative grid size-full"
       style={{
-        gridTemplateColumns: tracks.columns,
-        gridTemplateRows: tracks.rows,
+        gridTemplateColumns: tracks,
+        gridTemplateRows: tracks,
       }}
       onKeyDown={handleKeyDown}
     >

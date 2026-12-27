@@ -18,9 +18,9 @@ import type {
   TakuzuCellView,
   TakuzuLineViolationView,
 } from "@/games/takuzu/session/session";
+import { getFittedBoardStyle } from "@/games/takuzu/ui/board/board-geometry";
 import { TakuzuClearAnimation } from "@/games/takuzu/ui/board/clear/TakuzuClearAnimation";
 import { TakuzuBoard } from "@/games/takuzu/ui/board/TakuzuBoard";
-import { getFittedTerminalBoardStyle } from "@/games/takuzu/ui/board/terminal-geometry";
 import { TakuzuResultScreen } from "@/games/takuzu/ui/result/TakuzuResultScreen";
 import { TakuzuGround } from "@/games/takuzu/ui/TakuzuGround";
 import { takuzuGroundDesign } from "@/games/takuzu/ui/takuzu-ground-design";
@@ -102,10 +102,7 @@ export function TakuzuPlay({
       )}
     >
       <main className="flex min-h-0 flex-1 items-center justify-center px-3 [container-type:size]">
-        <div
-          className="relative"
-          style={getFittedTerminalBoardStyle(size, { maxWidth: "42rem" })}
-        >
+        <div className="relative" style={getFittedBoardStyle("42rem")}>
           <TakuzuClearAnimation
             active={progress === "clearing"}
             cleared={progress !== "playing"}

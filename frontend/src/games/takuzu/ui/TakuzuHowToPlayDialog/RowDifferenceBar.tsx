@@ -1,4 +1,3 @@
-import { lineViolationBarPlacementClassNames } from "@/games/takuzu/ui/board/violation-mark-style";
 import { cn } from "@/lib/utils";
 
 export type RowDifferenceBarPlacement = "below-cell" | "legend";
@@ -8,10 +7,7 @@ type RowDifferenceBarProps = {
 };
 
 const placementClassNames = {
-  "below-cell": cn(
-    "pointer-events-none absolute",
-    lineViolationBarPlacementClassNames.column.end,
-  ),
+  "below-cell": "pointer-events-none absolute inset-x-1 bottom-0 h-0.5",
   legend: "h-0.5 w-5 shrink-0",
 } as const satisfies Record<RowDifferenceBarPlacement, string>;
 

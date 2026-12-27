@@ -3,6 +3,7 @@ import { type ReactNode, useEffect, useRef } from "react";
 import {
   CLEAR_HOLD_MS,
   CLEAR_WAVE_DURATION_MS,
+  CLEAR_WAVE_PEAK_MS,
   CLEAR_WAVE_STAGGER_MS,
 } from "@/games/takuzu/ui/board/clear/clear-wave-timing";
 import { MOTION_EASING, playAnimations } from "@/lib/motion";
@@ -16,14 +17,18 @@ type TakuzuClearAnimationProps = {
   children: ReactNode;
 };
 
-/** 光の帯を、盤の左の外から右の外まで動かす。割合は帯の幅に対する比。 */
-const lightBandKeyframes: Keyframe[] = [
-  { transform: "translateX(-140%) skewX(var(--takuzu-light-slant))" },
-  { transform: "translateX(240%) skewX(var(--takuzu-light-slant))" },
-];
+const digitSelector = "[data-takuzu-digit]";
 
-/** 斜めの切り口と同じ、横1に対して縦3の傾き。 */
-const LIGHT_SLANT_DEG = (Math.atan(1 / 3) * 180) / Math.PI;
+/** いちばんふくらむ時を音の鳴る時に合わせるため、緩急は動き全体ではなく区間ごとに付ける。 */
+const digitSwellKeyframes: Keyframe[] = [
+  { transform: "scale(1)", easing: MOTION_EASING.standard },
+  {
+    transform: "scale(1.25)",
+    offset: CLEAR_WAVE_PEAK_MS / CLEAR_WAVE_DURATION_MS,
+    easing: MOTION_EASING.standard,
+  },
+  { transform: "scale(1)" },
+];
 
 export function TakuzuClearAnimation({
   active,
@@ -32,7 +37,7 @@ export function TakuzuClearAnimation({
   onComplete,
   children,
 }: TakuzuClearAnimationProps) {
-  const lightBandRef = useRef<HTMLSpanElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!active) {
@@ -41,11 +46,16 @@ export function TakuzuClearAnimation({
 
     return playAnimations({
       animate() {
-        const animation = lightBandRef.current?.animate?.(lightBandKeyframes, {
-          duration: CLEAR_WAVE_DURATION_MS + (size - 1) * CLEAR_WAVE_STAGGER_MS,
-          easing: MOTION_EASING.standard,
-        });
-        return animation ? [animation] : [];
+        const digits =
+          containerRef.current?.querySelectorAll<SVGElement>(digitSelector) ??
+          [];
+        return Array.from(digits).flatMap(
+          (digit, cellIndex) =>
+            digit.animate?.(digitSwellKeyframes, {
+              duration: CLEAR_WAVE_DURATION_MS,
+              delay: (cellIndex % size) * CLEAR_WAVE_STAGGER_MS,
+            }) ?? [],
+        );
       },
       completion: { type: "after-animations", holdMs: CLEAR_HOLD_MS },
       reducedMotionHoldMs: 0,
@@ -56,25 +66,11 @@ export function TakuzuClearAnimation({
 
   return (
     <div
+      ref={containerRef}
       data-cleared={cleared || undefined}
-      className="group/clear relative isolate size-full"
+      className="group/clear flex size-full"
     >
-      {/* 帯が通る間も数字を読めるよう、光は数字の下に通す。 */}
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 overflow-hidden"
-      >
-        <span
-          ref={lightBandRef}
-          data-clear-light=""
-          className="absolute inset-y-0 left-0 w-1/2 bg-linear-to-r from-transparent via-play-touch to-transparent"
-          style={{
-            ["--takuzu-light-slant" as string]: `${LIGHT_SLANT_DEG}deg`,
-            transform: "translateX(-140%)",
-          }}
-        />
-      </span>
-      <div className="relative flex size-full">{children}</div>
+      {children}
     </div>
   );
 }
