@@ -3,7 +3,6 @@ import {
   ZUKAN_STAMP_DURATION_MS,
   type ZukanStamp,
 } from "@/app/game-home/GameHomeScreen/zukan-change-reveal";
-import { zukanProblemStatusOrder } from "@/app/game-home/GameHomeScreen/zukan-problem-appearance";
 import { playZukanStampSound } from "@/app/game-home/GameHomeScreen/zukan-stamp-sound";
 import { takeHeldZukanPiece } from "@/features/zukan/ui/zukan-held-piece";
 import { ZUKAN_SHEET_MATERIAL } from "@/features/zukan/ui/zukan-piece-material";
@@ -11,6 +10,7 @@ import {
   getZukanPiecePath,
   ZUKAN_PIECE_VIEW_BOX,
 } from "@/features/zukan/ui/zukan-piece-shape";
+import { zukanProblemStatusOrder } from "@/features/zukan/ui/zukan-problem-status-appearance";
 import type { ZukanProblemStatus } from "@/features/zukan/zukan-collection";
 import type { GameResultLevel } from "@/games/result";
 import { MOTION_EASING, prefersReducedMotion } from "@/lib/motion";

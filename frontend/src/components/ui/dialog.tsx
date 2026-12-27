@@ -80,7 +80,8 @@ function DialogContent({
           "fixed z-50 bg-background outline-none",
           dialogContentFrameClassNames[fullScreen ? "full-screen" : "centered"],
           presentation === "scrollable" && "max-h-[calc(100svh-2rem)] overflow-y-auto",
-          presentation === "settings" && "flex max-h-[min(90dvh,48rem)] flex-col overflow-hidden sm:max-w-md",
+          // 中の項目を行き来して高さが変わっても、見出しと操作の位置が動かないよう、上端をそろえる。
+          presentation === "settings" && "top-[max(5dvh,50dvh-24rem)] flex max-h-[min(90dvh,48rem)] translate-y-0 flex-col overflow-hidden sm:max-w-md",
           presentation === "diagnostics" && "max-h-[calc(100svh-2rem)] grid-rows-[auto_minmax(0,1fr)_auto]",
           presentation === "score-details" && "max-h-[min(78svh,680px)] overflow-y-auto",
           size === "compact" && "sm:max-w-sm",
@@ -96,10 +97,10 @@ function DialogContent({
         {showCloseButton && (
           <DialogPrimitive.Close
             data-slot="dialog-close"
-            className="absolute top-4 right-4 rounded-md opacity-70 transition-opacity hover:opacity-100 outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"
+            className="touch-target absolute top-4 right-4 rounded-md opacity-70 transition-opacity hover:opacity-100 outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"
           >
             <XIcon />
-            <span className="sr-only">Close</span>
+            <span className="sr-only">閉じる</span>
           </DialogPrimitive.Close>
         )}
       </DialogPrimitive.Content>
@@ -137,7 +138,7 @@ function DialogFooter({
       {children}
       {showCloseButton && (
         <DialogPrimitive.Close asChild>
-          <Button variant="outline">Close</Button>
+          <Button variant="outline">閉じる</Button>
         </DialogPrimitive.Close>
       )}
     </div>

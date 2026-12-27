@@ -145,25 +145,30 @@ export function SettingsDialog({
     <Dialog open={open} onOpenChange={handleOpenChange}>
       {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
       <DialogContent showCloseButton={false} presentation="settings">
-        <DialogHeader className="shrink-0 text-left">
-          <div className="flex items-center justify-between gap-4">
+        <DialogHeader className="shrink-0">
+          {/* 項目を行き来しても見出しの位置が動かないよう、戻るが無い間もその場所を空けて、中央に置く。 */}
+          <div className="grid grid-cols-[--spacing(9)_1fr_--spacing(9)] items-center gap-4">
             {panel !== "settings" && (
               <Button
                 type="button"
                 variant="ghost"
                 size="icon"
+                touchTarget="expanded"
                 aria-label={`${panelTitles[parentPanel]}に戻る`}
                 onClick={() => setPanel(parentPanel)}
               >
                 <ArrowLeft />
               </Button>
             )}
-            <DialogTitle className="mr-auto">{panelTitles[panel]}</DialogTitle>
+            <DialogTitle className="col-start-2 text-center">
+              {panelTitles[panel]}
+            </DialogTitle>
             <DialogClose asChild>
               <Button
                 type="button"
                 variant="ghost"
                 size="icon"
+                touchTarget="expanded"
                 aria-label="閉じる"
               >
                 <X />
@@ -179,7 +184,9 @@ export function SettingsDialog({
           key={panel}
           // 読み込みの前後でダイアログの大きさが変わらないよう、著作権表示は初めから上限の高さで開く。
           className={cn(
-            "min-h-0 overflow-y-auto",
+            "min-h-0",
+            // 並び順は、一覧だけを送らせて下の操作を見せ続ける。
+            panel === "order" ? "flex flex-col" : "overflow-y-auto",
             panel === "licenses" && "h-dvh",
           )}
         >

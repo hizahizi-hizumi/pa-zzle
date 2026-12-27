@@ -11,12 +11,16 @@ import {
   type CompletedGamePlay,
   usePlayableGame,
 } from "@/app/game-integration/playable-game";
+import { useResultRewardSound } from "@/app/game-integration/result-reward-sound";
 import { takuzuCatalogEntry } from "@/app/game-integration/takuzu/takuzu-catalog-entry";
 import { unreadablePlayNotice } from "@/app/game-integration/unreadable-play-notice";
 import { readPlayAttempts } from "@/features/records/play-attempt-storage";
 import { enterPlay } from "@/features/records/play-presence-storage";
 import type { PlayRecord } from "@/features/records/play-record";
-import type { PlayRecordDefinition } from "@/features/records/play-record-definition";
+import {
+  PLAY_SCORE_METRIC_ID,
+  type PlayRecordDefinition,
+} from "@/features/records/play-record-definition";
 import { readPlayRecords } from "@/features/records/storage";
 import type { GamePlay } from "@/games/play";
 import { replacesUnreadablePlay } from "@/games/play-state-persistence";
@@ -33,8 +37,12 @@ vi.mock("@/games/play-state-persistence", async (importOriginal) => ({
   replacesUnreadablePlay: vi.fn(() => false),
 }));
 
-type TestSession = { placedCount: number };
-type TestResult = { score: { total: number } };
+vi.mock("@/app/game-integration/result-reward-sound", () => ({
+  useResultRewardSound: vi.fn(),
+}));
+
+type TestSession = { placedCount: number; pausedMs?: number };
+type TestResult = { elapsedMs: number; score: { total: number } };
 type TestPlay = GamePlay<"1", Record<string, unknown>, TestSession, TestResult>;
 
 const { identity: problemIdentity } = selectTakuzuProblemForDifficulty(
@@ -43,13 +51,20 @@ const { identity: problemIdentity } = selectTakuzuProblemForDifficulty(
 );
 const problemId = createProblemId(problemIdentity);
 const playPath = `/puzzles/takuzu/play/${problemId}`;
-const result: TestResult = { score: { total: 80 } };
+const result: TestResult = { elapsedMs: 60_000, score: { total: 80 } };
 
 const playRecordDefinition: PlayRecordDefinition = {
   gameId: "takuzu",
   isRecord: () => true,
   getComparisonKey: () => null,
-  personalBestMetrics: [],
+  personalBestMetrics: [
+    {
+      id: PLAY_SCORE_METRIC_ID,
+      direction: "higher",
+      getValue: ({ payload }) =>
+        (payload as { elapsedMs: number }).elapsedMs < 1_000 ? 100 : 80,
+    },
+  ],
   getClearPerformance: () => null,
 };
 
@@ -65,6 +80,7 @@ function createPlayRecord(
     payload: {
       difficulty: completed.difficulty,
       problemIdentity: completed.problemIdentity,
+      elapsedMs: completed.result.elapsedMs,
       score: completed.result.score.total,
     },
   };
@@ -136,6 +152,7 @@ type RenderedPlayableGame = RenderHookResult<
 afterEach(() => {
   cleanup();
   window.localStorage.clear();
+  window.sessionStorage.clear();
 });
 
 describe("usePlayableGame", () => {
@@ -275,6 +292,61 @@ describe("usePlayableGame", () => {
       const [record] = readPlayRecords();
 
       expect(record?.context).toMatchObject({ awayMs: 20_000, howToPlayMs: 0 });
+    });
+  });
+
+  describe("遊んでいる間に端末の時計が、始めた時刻より前へ戻った場合", () => {
+    const clearedAt = startedAt - 30_000;
+    let rendered: RenderedPlayableGame;
+
+    beforeEach(() => {
+      const now = vi.spyOn(Date, "now").mockReturnValue(startedAt);
+      const pageNow = vi.spyOn(performance, "now").mockReturnValue(0);
+      rendered = renderHook(usePlayableGameWithLocation, {
+        initialProps: createPlayingPlay(),
+        wrapper: RouterWrapper,
+      });
+      now.mockReturnValue(clearedAt);
+      pageNow.mockReturnValue(45_000);
+    });
+
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    test("解き終えると、実際に遊んだ時間の記録を残すこと", () => {
+      rendered.rerender({
+        ...createCompletedPlay(),
+        completedAt: clearedAt,
+        result: { ...result, elapsedMs: 0 },
+      });
+      const [record] = readPlayRecords();
+
+      expect(record).toMatchObject({
+        startedAt,
+        completedAt: startedAt + 45_000,
+        payload: { elapsedMs: 45_000 },
+      });
+    });
+
+    test("解き終えると、実際に遊んだ時間で付けた点の報酬の音にすること", () => {
+      rendered.rerender({
+        ...createCompletedPlay(),
+        completedAt: clearedAt,
+        result: { elapsedMs: 0, score: { total: 100 } },
+      });
+
+      expect(useResultRewardSound).toHaveBeenLastCalledWith("result", 80);
+    });
+
+    test("解かずに画面を離れると、実際に遊んだ時間だけ後の時刻で離脱を記録すること", async () => {
+      rendered.unmount();
+      await act(async () => {
+        await Promise.resolve();
+      });
+      const [attempt] = readPlayAttempts();
+
+      expect(attempt?.abandonment?.abandonedAt).toBe(startedAt + 45_000);
     });
   });
 

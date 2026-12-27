@@ -4,7 +4,7 @@ import { listZukanLevelMosaicPaths } from "@/app/game-home/GameHomeScreen/zukan-
 import {
   getZukanProblemStatusColorClassName,
   zukanProblemStatusOrder,
-} from "@/app/game-home/GameHomeScreen/zukan-problem-appearance";
+} from "@/features/zukan/ui/zukan-problem-status-appearance";
 import type { ZukanProblemStatus } from "@/features/zukan/zukan-collection";
 
 type ZukanLevelMosaicProps = {

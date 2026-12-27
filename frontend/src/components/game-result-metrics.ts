@@ -84,7 +84,7 @@ export function createMoveCountMetric({
     comparison: {
       basis: "minimumMoves",
       difference: moveDelta,
-      display: formatCountDelta(moveDelta),
+      display: `${formatCountDelta(moveDelta)}手`,
     },
   };
 }
@@ -106,7 +106,7 @@ export function createTargetCountMetric({
     comparison: {
       basis: "targetCount",
       difference,
-      display: formatCountDelta(difference),
+      display: `${formatCountDelta(difference)}${unit}`,
     },
   };
 }

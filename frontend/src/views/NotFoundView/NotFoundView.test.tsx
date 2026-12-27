@@ -82,7 +82,7 @@ afterEach(() => {
 });
 
 describe("NotFoundView", () => {
-  test("ギミックを操作しなくても見出しとパズル一覧へ戻るリンクを表示すること", () => {
+  test("ギミックを操作しなくても見出しとパズル選択へ戻るリンクを表示すること", () => {
     renderNotFoundView();
 
     expect(
@@ -90,7 +90,7 @@ describe("NotFoundView", () => {
     ).toBeTruthy();
     expect(
       screen
-        .getByRole("link", { name: "パズル一覧へ戻る" })
+        .getByRole("link", { name: "パズル選択へ戻る" })
         .getAttribute("href"),
     ).toBe("/");
   });

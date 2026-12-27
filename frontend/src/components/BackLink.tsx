@@ -9,7 +9,7 @@ export function BackLink({ to }: BackLinkProps) {
   return (
     <Link
       to={to}
-      className="inline-flex items-center gap-1 text-supporting text-muted-foreground hover:text-foreground [&>svg]:size-4"
+      className="relative touch-target inline-flex items-center gap-1 text-supporting text-muted-foreground hover:text-foreground [&>svg]:size-4"
     >
       <PuzzleBackIcon />
       戻る

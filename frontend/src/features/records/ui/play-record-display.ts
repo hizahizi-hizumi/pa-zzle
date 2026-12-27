@@ -2,7 +2,10 @@ import type {
   PlayRecordDefinition,
   PlayRecordMetricId,
 } from "@/features/records/play-record-definition";
-import { formatDurationInWords } from "@/lib/format-elapsed-time";
+import {
+  formatDurationInWords,
+  formatElapsedTime,
+} from "@/lib/format-elapsed-time";
 import {
   floorTimeDeltaToSecond,
   formatCountDelta,
@@ -93,9 +96,7 @@ export const timeDeltaMetricPresentation: PlayRecordMetricPresentation = {
   formatImprovement(amount: number) {
     return `${formatDurationInWords(amount)}短縮`;
   },
-  formatGap(amount: number) {
-    return formatDurationInWords(amount);
-  },
+  formatGap: formatElapsedTime,
   referenceValue: 0,
   axis: { kind: "duration-ms" },
 };
@@ -122,7 +123,9 @@ export function createCountMetricPresentation(
 
 export const moveDeltaMetricPresentation: PlayRecordMetricPresentation = {
   label: "最短手数との差",
-  formatValue: formatCountDelta,
+  formatValue(value: number) {
+    return `${formatCountDelta(value)}手`;
+  },
   formatImprovement(amount: number) {
     return `${amount}手減`;
   },

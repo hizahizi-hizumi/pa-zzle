@@ -262,11 +262,6 @@
   outline: 2px solid var(--ring);
   outline-offset: 5px;
 }
-/* 画面の端まで広がる面なので、枠が左右で切れないよう内側に引く。 */
-.game-selection__carousel:focus-visible {
-  outline: 2px solid var(--ring);
-  outline-offset: -4px;
-}
 .game-selection__slide[data-selected="true"]:active .game-selection__figure {
   scale: 0.985;
 }

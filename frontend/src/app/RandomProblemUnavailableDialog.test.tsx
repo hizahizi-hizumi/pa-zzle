@@ -43,13 +43,17 @@ describe("出題候補がない場合", () => {
       onPlayAny = vi.fn();
       renderDialog();
       act(() =>
-        randomProblemUnavailable.show("nanpure", "ナンプレ", onPlayAny),
+        randomProblemUnavailable.show({
+          gameId: "nanpure",
+          avoidsCurrentProblem: false,
+          onPlayAny,
+        }),
       );
     });
 
     test("今回だけ全問から遊ぶを押すと、全問から遊び、知らせを閉じること", () => {
       const dialog = within(
-        screen.getByRole("dialog", { name: "条件に合う別の問題がありません" }),
+        screen.getByRole("dialog", { name: "条件に合う問題がありません" }),
       );
 
       fireEvent.click(
@@ -65,12 +69,17 @@ describe("出題候補がない場合", () => {
   describe("今回だけ遊べる候補もない場合", () => {
     beforeEach(() => {
       renderDialog();
-      act(() => randomProblemUnavailable.show("nanpure", "ナンプレ"));
+      act(() =>
+        randomProblemUnavailable.show({
+          gameId: "nanpure",
+          avoidsCurrentProblem: false,
+        }),
+      );
     });
 
     test("今回だけ全問から遊ぶ操作を出さないこと", () => {
       const dialog = within(
-        screen.getByRole("dialog", { name: "条件に合う別の問題がありません" }),
+        screen.getByRole("dialog", { name: "条件に合う問題がありません" }),
       );
 
       const playAny = dialog.queryByRole("button", {
@@ -82,13 +91,33 @@ describe("出題候補がない場合", () => {
 
     test("出題対象を変更を押すと、設定を開くこと", () => {
       const dialog = within(
-        screen.getByRole("dialog", { name: "条件に合う別の問題がありません" }),
+        screen.getByRole("dialog", { name: "条件に合う問題がありません" }),
       );
 
       fireEvent.click(dialog.getByRole("button", { name: "出題対象を変更" }));
       const settings = screen.getByRole("dialog", { name: "設定" });
 
       expect(settings).toBeTruthy();
+    });
+  });
+
+  describe("遊んでいる問題とは別の問題を探した場合", () => {
+    beforeEach(() => {
+      renderDialog();
+      act(() =>
+        randomProblemUnavailable.show({
+          gameId: "nanpure",
+          avoidsCurrentProblem: true,
+        }),
+      );
+    });
+
+    test("別の問題が無いことを知らせること", () => {
+      const dialog = screen.getByRole("dialog", {
+        name: "条件に合う別の問題がありません",
+      });
+
+      expect(dialog).toBeTruthy();
     });
   });
 });

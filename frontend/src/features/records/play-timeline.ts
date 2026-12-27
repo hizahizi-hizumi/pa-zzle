@@ -3,7 +3,10 @@ import {
   getAbandonedPlayAttempts,
   type PlayAttempt,
 } from "@/features/records/play-attempt";
-import type { PlayRecord } from "@/features/records/play-record";
+import {
+  CLOCK_SKEW_ALLOWANCE_MS,
+  type PlayRecord,
+} from "@/features/records/play-record";
 
 export type PlayTimelineEntry =
   | { kind: "cleared"; playedAt: number; record: PlayRecord }
@@ -110,7 +113,10 @@ export function createPlayCalendar(
       // 新しい順なので、ここから先はカレンダーより前の日だけになる。
       break;
     }
-    const dayStart = getDayStart(playedAt);
+    if (playedAt > now + CLOCK_SKEW_ALLOWANCE_MS) {
+      continue;
+    }
+    const dayStart = Math.min(getDayStart(playedAt), today);
     playCounts.set(dayStart, (playCounts.get(dayStart) ?? 0) + 1);
   }
 

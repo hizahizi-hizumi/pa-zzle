@@ -47,7 +47,13 @@ const buttonVariants = cva(
         touch: "h-11 rounded-md px-6 text-body has-[>svg]:px-4",
         // icon-touch: 本文のそばに置く 36px のアイコンのボタン。押せる範囲を周りへ 44px 四方まで広げる。
         "icon-touch":
-          "relative size-9 rounded-md after:absolute after:-inset-1 after:content-[''] [&_svg:not([class*='size-'])]:size-5",
+          "relative touch-target size-9 rounded-md [&_svg:not([class*='size-'])]:size-5",
+      },
+      // 見た目を変えずに、押せる範囲を 44px 四方まで広げる。隣に押せるものがあるときは、広げる側を片方に寄せる。
+      touchTarget: {
+        expanded: "relative touch-target",
+        "expanded-left": "relative touch-target after:right-0 after:left-auto",
+        "expanded-right": "relative touch-target after:left-0",
       },
     },
     defaultVariants: {
@@ -61,6 +67,7 @@ function Button({
   className,
   variant,
   size,
+  touchTarget,
   asChild = false,
   ...props
 }: React.ComponentProps<"button"> &
@@ -72,7 +79,7 @@ function Button({
   return (
     <Comp
       data-slot="button"
-      className={cn(buttonVariants({ variant, size, className }))}
+      className={cn(buttonVariants({ variant, size, touchTarget, className }))}
       {...props}
     />
   );

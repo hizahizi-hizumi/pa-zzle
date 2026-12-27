@@ -165,12 +165,6 @@ export function PlayRecordsTrend({
           />
         </LineChart>
       </ChartContainer>
-
-      {metric.referenceValue !== undefined && (
-        <p className="mt-2 text-right text-meta text-muted-foreground">
-          破線: 基準 {metric.formatValue(metric.referenceValue)}
-        </p>
-      )}
     </div>
   );
 }

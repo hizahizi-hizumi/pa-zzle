@@ -7,6 +7,12 @@ import {
   subscribeRecordSyncStatus,
 } from "@/features/records/read-record-sync-status";
 
+// Cloudflare Access がこのアプリのドメインで受け付ける、ログアウトの入口。
+function createSwitchLoginUrl(): string {
+  const returnTo = new URL("/", window.location.origin).href;
+  return `/cdn-cgi/access/logout?returnTo=${encodeURIComponent(returnTo)}`;
+}
+
 export function RecordSyncProblemNotice() {
   const problem = useSyncExternalStore(
     subscribeRecordSyncStatus,
@@ -33,9 +39,14 @@ export function RecordSyncProblemNotice() {
             </Button>
           </>
         ) : (
-          <p className="text-pretty text-foreground">
-            この端末の記録は別のログインのものなので、送れません。
-          </p>
+          <>
+            <p className="text-pretty text-foreground">
+              この端末の記録は別のログインのものなので、送れません。
+            </p>
+            <Button asChild className="mt-2">
+              <a href={createSwitchLoginUrl()}>ログインを替える</a>
+            </Button>
+          </>
         )}
       </AlertDescription>
     </Alert>

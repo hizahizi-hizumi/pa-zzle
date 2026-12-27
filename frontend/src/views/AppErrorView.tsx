@@ -24,7 +24,7 @@ export function AppErrorView() {
                 再読み込み
               </Button>
               <Button asChild variant="outline">
-                <Link to="/">ホームへ戻る</Link>
+                <Link to="/">パズル選択へ戻る</Link>
               </Button>
               {playGameId && (
                 <Button

@@ -1,4 +1,10 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from "@testing-library/react";
 import {
   createMemoryRouter,
   type InitialEntry,
@@ -7,7 +13,7 @@ import {
 
 import { createRecordResultLocationState } from "@/app/navigation/record-result-location-state";
 import type { PlayRecord } from "@/features/records/play-record";
-import { appendPlayRecord } from "@/features/records/storage";
+import { appendPlayRecord, readPlayRecords } from "@/features/records/storage";
 import { createNanpurePlayRecord } from "@/games/nanpure/play-record";
 import { createNanpureProblemIdentity } from "@/games/nanpure/problem/problem";
 import { selectNanpureProblemForDifficulty } from "@/games/nanpure/problem-selection";
@@ -19,8 +25,26 @@ vi.mock("@/lib/internal-diagnostics", () => ({
   buildRevision: null,
 }));
 
+const arrival = vi.hoisted(() => ({ isArriving: false }));
+vi.mock(
+  "@/features/records/hooks/use-arriving-play-records",
+  async (importOriginal) => {
+    const original =
+      await importOriginal<
+        typeof import("@/features/records/hooks/use-arriving-play-records")
+      >();
+    return {
+      useArrivingPlayRecords: () => ({
+        ...original.useArrivingPlayRecords(),
+        isArriving: arrival.isArriving,
+      }),
+    };
+  },
+);
+
 afterEach(() => {
   cleanup();
+  arrival.isArriving = false;
   window.localStorage.clear();
   window.history.replaceState({}, "", "/");
 });
@@ -119,24 +143,61 @@ describe("今の版の記録の場合", () => {
   });
 });
 
-describe("自己ベスト更新の保存結果を state に持つ場合", () => {
+describe("自己ベストを更新したプレイの結果の場合", () => {
+  const resultState = createRecordResultLocationState({
+    status: "updated",
+    updates: [{ metricId: "play-score", previousValue: 80, currentValue: 90 }],
+  });
+
   beforeEach(() => {
     appendPlayRecord(nanpureRecord);
-    renderAt({
-      pathname: createResultPath(nanpureRecord),
-      state: createRecordResultLocationState({
-        status: "updated",
-        updates: [
-          { metricId: "play-score", previousValue: 80, currentValue: 90 },
-        ],
-      }),
+  });
+
+  describe("クリアから進んだ場合", () => {
+    beforeEach(async () => {
+      const router = renderAt(`/puzzles/nanpure/play/${nanpureProblemId}`);
+      await act(() =>
+        router.navigate(createResultPath(nanpureRecord), {
+          replace: true,
+          state: resultState,
+        }),
+      );
+    });
+
+    test("自己ベスト更新を告知すること", () => {
+      const bestUpdate = screen.getByLabelText(/スコアの自己ベスト更新/);
+
+      expect(bestUpdate.getAttribute("aria-label")).toContain("+10点");
     });
   });
 
-  test("自己ベスト更新を告知すること", () => {
-    const bestUpdate = screen.getByLabelText(/スコアの自己ベスト更新/);
+  describe("再読み込みか、ブラウザの戻る・進むで開いた場合", () => {
+    beforeEach(() => {
+      renderAt({
+        pathname: createResultPath(nanpureRecord),
+        state: resultState,
+      });
+    });
 
-    expect(bestUpdate.getAttribute("aria-label")).toContain("+10点");
+    test("自己ベスト更新を告知し直さないこと", () => {
+      const bestUpdate = screen.queryByLabelText(/自己ベスト更新/);
+
+      expect(bestUpdate).toBeNull();
+    });
+  });
+});
+
+describe("端末に無い記録が届くかもしれない場合", () => {
+  beforeEach(() => {
+    arrival.isArriving = true;
+    renderAt(createResultPath(nanpureRecord));
+  });
+
+  test("見つからないと言わずに、読み込んでいることを示すこと", () => {
+    const status = screen.getByRole("status");
+
+    expect(status.textContent).toBe("記録を読み込んでいます");
+    expect(screen.queryByText("記録が見つかりません")).toBeNull();
   });
 });
 
@@ -178,8 +239,8 @@ describe("保存済みの過去の自己ベストがある場合", () => {
     const score = screen.getByLabelText(/スコアの自己ベストとの差/);
     const mistakes = screen.getByLabelText(/ミスの自己ベストとの差/);
 
-    expect(time.textContent).toContain("+1分");
-    expect(score.textContent).toMatch(/^−\d+点$/);
+    expect(time.textContent).toContain("+01:00");
+    expect(score.textContent).toMatch(/^-\d+点$/);
     expect(mistakes.textContent).toBe("+1回");
     expect(screen.queryByLabelText(/自己ベスト更新/)).toBeNull();
   });
@@ -233,8 +294,10 @@ describe.each(unrenderableCases)("%sの場合", (_, path) => {
   });
 });
 
-describe("記録の保存に失敗した結果の場合", () => {
-  beforeEach(() => {
+describe("保存に失敗した記録の結果を開き直した場合", () => {
+  const saveFailureMessage = /記録を保存できませんでした/;
+
+  function reopen() {
     renderAt({
       pathname: createResultPath(nanpureRecord),
       state: createRecordResultLocationState(
@@ -242,14 +305,44 @@ describe("記録の保存に失敗した結果の場合", () => {
         nanpureRecord,
       ),
     });
+  }
+
+  describe("空きが無いままの場合", () => {
+    beforeEach(() => {
+      vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+        throw new DOMException("full", "QuotaExceededError");
+      });
+      reopen();
+    });
+
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    test("記録が無くても結果を表示して保存失敗を伝えること", () => {
+      const resultScreen = screen.getByRole("region", { name: "プレイ結果" });
+      const message = screen.getByText(saveFailureMessage);
+
+      expect(resultScreen.textContent).toContain("レベル 3");
+      expect(resultScreen.textContent).toContain("02:00");
+      expect(message).toBeTruthy();
+    });
   });
 
-  test("記録が無くても結果を表示して保存失敗を伝えること", () => {
-    const resultScreen = screen.getByRole("region", { name: "プレイ結果" });
+  describe("空きができている場合", () => {
+    beforeEach(() => {
+      reopen();
+    });
 
-    expect(resultScreen.textContent).toContain("レベル 3");
-    expect(resultScreen.textContent).toContain("02:00");
-    expect(resultScreen.textContent).toContain("保存");
+    test("記録を保存し直し、保存失敗を伝えないこと", () => {
+      const records = readPlayRecords();
+      const resultScreen = screen.getByRole("region", { name: "プレイ結果" });
+      const message = screen.queryByText(saveFailureMessage);
+
+      expect(records.map(({ id }) => id)).toEqual([nanpureRecord.id]);
+      expect(resultScreen.textContent).toContain("レベル 3");
+      expect(message).toBeNull();
+    });
   });
 });
 

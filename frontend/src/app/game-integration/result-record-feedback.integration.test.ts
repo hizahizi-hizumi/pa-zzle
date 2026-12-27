@@ -111,8 +111,8 @@ describe("過去の自己ベストとの比較", () => {
     expect(feedback).toMatchObject({
       kind: "none",
       comparisons: [
-        { id: "play-score", delta: "−10点" },
-        { id: "time-delta-ms", delta: "+1分" },
+        { id: "play-score", delta: "-10点" },
+        { id: "time-delta-ms", delta: "+01:00" },
         { id: "mistake-count", delta: "+2回" },
       ],
     });
@@ -140,7 +140,7 @@ describe("過去の自己ベストとの比較", () => {
 
     expect(feedback).toMatchObject({
       comparisons: expect.arrayContaining([
-        expect.objectContaining({ id: "time-delta-ms", delta: "+5秒" }),
+        expect.objectContaining({ id: "time-delta-ms", delta: "+00:05" }),
       ]),
     });
   });
@@ -182,7 +182,7 @@ describe("過去の自己ベストとの比較", () => {
       kind: "none",
       comparisons: [
         { id: "play-score", delta: "±0点" },
-        { id: "time-delta-ms", delta: "±0秒" },
+        { id: "time-delta-ms", delta: "±00:00" },
         { id: "mistake-count", delta: "±0回" },
       ],
     });

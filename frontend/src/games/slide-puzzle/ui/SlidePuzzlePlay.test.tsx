@@ -205,7 +205,7 @@ describe("SlidePuzzlePlay", () => {
     test("スコアと手数・時間を基準との差つきで表示すること", () => {
       const score = screen.getByText("77点（100点満点）");
       const moveCount = screen.getByText("42手");
-      const moveDelta = screen.getByLabelText("最短手数より多い +12");
+      const moveDelta = screen.getByLabelText("最短手数より多い +12手");
       const elapsedTime = screen.getByText("01:20");
       const timeDelta = screen.getByLabelText("基準時間より長い +00:10");
 

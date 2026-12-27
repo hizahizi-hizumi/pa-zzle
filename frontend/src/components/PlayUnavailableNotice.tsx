@@ -11,13 +11,13 @@ type GameHomePath = Exclude<
 
 type PlayUnavailableNoticeProps = {
   title: string;
-  recoverableByReload?: boolean;
+  onReload?: () => void;
   backTo: GameHomePath;
 };
 
 export function PlayUnavailableNotice({
   title,
-  recoverableByReload = false,
+  onReload,
   backTo,
 }: PlayUnavailableNoticeProps) {
   return (
@@ -26,15 +26,12 @@ export function PlayUnavailableNotice({
         <AlertTitle>{title}</AlertTitle>
         <AlertDescription>
           <div className="mt-2 flex flex-wrap gap-2">
-            {recoverableByReload && (
-              <Button type="button" onClick={() => window.location.reload()}>
+            {onReload && (
+              <Button type="button" onClick={onReload}>
                 再読み込み
               </Button>
             )}
-            <Button
-              asChild
-              variant={recoverableByReload ? "outline" : "default"}
-            >
+            <Button asChild variant={onReload ? "outline" : "default"}>
               <Link to={backTo}>問題選択へ戻る</Link>
             </Button>
           </div>

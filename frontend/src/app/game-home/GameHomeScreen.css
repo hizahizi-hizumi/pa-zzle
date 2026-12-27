@@ -47,6 +47,15 @@
     padding: 8px 16px 0;
   }
 }
+/* 右の列に詳細まで並べる高さが無い窓では、問題を選んでいる間、状態ごとの数の所に詳細を置く。 */
+@media (min-width: 1024px) and (max-height: 800px) {
+  .game-home .game-home__detail {
+    grid-row: 2 / -1;
+  }
+  .game-home__board:has(.game-home__detail) .game-home__status-counts {
+    visibility: hidden;
+  }
+}
 /* 横向きのスマホでは、縁に収めたものを薄くまとめ、台紙の高さを残す。 */
 @media (max-height: 480px) and (max-width: 1023px) {
   .game-home .game-home__board {

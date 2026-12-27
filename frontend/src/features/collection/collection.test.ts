@@ -92,6 +92,10 @@ const invalid = [
   record("alpha", "nan", Number.NaN, mar),
   record("alpha", "ancient", 100, -8_000_000_000_000_000),
 ] as const;
+const monthEnd = new Date(2026, 2, 31, 23, 50);
+const clearedOnFastClock = [
+  record("alpha", "fast-clock", 100, new Date(2026, 3, 1, 0, 5).getTime()),
+] as const;
 const updatedSameMonth = [
   record("alpha", "x", 80, feb),
   record("alpha", "x", 100, feb + 100),
@@ -171,6 +175,17 @@ describe("createCollectionJourney", () => {
 
     expect(journey.periods).toHaveLength(1);
     expect(journey.snapshots[0]?.[0]?.total).toBe(0);
+  });
+
+  test("時計の進んだ端末で遊んだ、少し先の時刻の履歴を、今月の分に数えること", () => {
+    const journey = createCollectionJourney(
+      clearedOnFastClock,
+      sources,
+      monthEnd,
+    );
+
+    expect(journey.periods.map(({ key }) => key)).toEqual(["2026-03"]);
+    expect(journey.activity.alpha?.[0]?.added).toBe(1);
   });
 
   test("1つの月に最初のクリアと再挑戦があっても最新評価で1問だけ積み上がること", () => {

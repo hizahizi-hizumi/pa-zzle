@@ -47,7 +47,7 @@ function createResultRecordComparisons(
     if (!metric || !presentation || currentValue === null) return [];
 
     const difference = subtractShownValues(presentation, currentValue, value);
-    const sign = difference === 0 ? "±" : difference > 0 ? "+" : "−";
+    const sign = difference === 0 ? "±" : difference > 0 ? "+" : "-";
     return [
       {
         id: metricId,

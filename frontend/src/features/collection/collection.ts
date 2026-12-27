@@ -2,8 +2,11 @@ import {
   type ClearedProblemSource,
   toClearedProblem,
 } from "@/features/records/cleared-problem";
-import type { PlayRecord } from "@/features/records/play-record";
-import { difficultyLevels } from "@/games/difficulty";
+import {
+  CLOCK_SKEW_ALLOWANCE_MS,
+  type PlayRecord,
+} from "@/features/records/play-record";
+import { type DifficultyLevel, difficultyLevels } from "@/games/difficulty";
 import {
   type GameResultLevel,
   gameResultLevelsAscending,
@@ -19,7 +22,7 @@ export type CollectionMonth = {
 export type CollectionCounts = Readonly<Record<GameResultLevel, number>>;
 
 export type CollectionDifficulty = {
-  level: number;
+  level: DifficultyLevel;
   total: number;
   counts: CollectionCounts;
 };
@@ -41,6 +44,7 @@ export type CollectionJourney = {
   periods: readonly CollectionMonth[];
   snapshots: readonly (readonly CollectionGame[])[];
   activity: Readonly<Record<string, readonly CollectionActivity[]>>;
+  latestClearedGameId: string | null;
 };
 
 export type CollectionSource = ClearedProblemSource;
@@ -94,14 +98,17 @@ function createTally(): GameTally {
 }
 
 function snapshotGame(id: string, tally: GameTally): CollectionGame {
-  const difficulties = tally.difficulties.map((counts, index) => ({
-    level: Number(difficultyLevels[index]?.id ?? index + 1),
-    total: gameResultLevelsAscending.reduce(
-      (sum, level) => sum + counts[level],
-      0,
-    ),
-    counts: { ...counts },
-  }));
+  const difficulties = difficultyLevels.map(({ id: level }, index) => {
+    const counts = { ...emptyCounts(), ...tally.difficulties[index] };
+    return {
+      level,
+      total: gameResultLevelsAscending.reduce(
+        (sum, resultLevel) => sum + counts[resultLevel],
+        0,
+      ),
+      counts,
+    };
+  });
   return {
     id,
     total: tally.scores.size,
@@ -117,18 +124,26 @@ export function createCollectionJourney(
 ): CollectionJourney {
   const finalMonth = monthNumber(now.getTime());
   const sources = new Map(games.map((game) => [game.id, game]));
+  let latestCleared: PlayRecord | null = null;
   const validRecords: (Omit<SolvedRecord, "monthIndex"> & { month: number })[] =
     [];
 
   for (const record of records) {
     // プレイ記録の日時はUnixミリ秒。1970年より前の異常値で月列を肥大化させない。
-    if (record.completedAt < 0 || record.completedAt > now.getTime()) continue;
-    const month = monthNumber(record.completedAt);
+    if (
+      record.completedAt < 0 ||
+      record.completedAt > now.getTime() + CLOCK_SKEW_ALLOWANCE_MS
+    )
+      continue;
+    const month = Math.min(monthNumber(record.completedAt), finalMonth);
     if (!Number.isFinite(month)) continue;
     const game = sources.get(record.gameId);
     if (!game) continue;
     const problem = toClearedProblem(record, game);
     if (problem === null) continue;
+    if (!latestCleared || record.completedAt >= latestCleared.completedAt) {
+      latestCleared = record;
+    }
     validRecords.push({
       gameId: game.id,
       problemKey: `${problem.difficulty}:${problem.problemId}`,
@@ -192,7 +207,12 @@ export function createCollectionJourney(
     );
   }
 
-  return { periods, snapshots, activity };
+  return {
+    periods,
+    snapshots,
+    activity,
+    latestClearedGameId: latestCleared?.gameId ?? null,
+  };
 }
 
 export function totalCollectionCounts(

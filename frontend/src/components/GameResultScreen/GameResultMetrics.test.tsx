@@ -68,19 +68,19 @@ const comparisonCases: {
     metric: {
       label: "手数",
       value: "16手",
-      comparison: { basis: "minimumMoves", difference: 2, display: "+2" },
+      comparison: { basis: "minimumMoves", difference: 2, display: "+2手" },
     },
-    description: "最短手数より多い +2",
-    display: "最短差 +2",
+    description: "最短手数より多い +2手",
+    display: "最短差 +2手",
   },
   {
     metric: {
       label: "手数",
       value: "14手",
-      comparison: { basis: "minimumMoves", difference: 0, display: "±0" },
+      comparison: { basis: "minimumMoves", difference: 0, display: "±0手" },
     },
-    description: "最短手数と同じ ±0",
-    display: "最短差 ±0",
+    description: "最短手数と同じ ±0手",
+    display: "最短差 ±0手",
   },
   {
     metric: createTargetCountMetric({
@@ -89,8 +89,8 @@ const comparisonCases: {
       targetCount: 3,
       unit: "回",
     }),
-    description: "目安の回数より多い +2",
-    display: "目安差 +2",
+    description: "目安の回数より多い +2回",
+    display: "目安差 +2回",
   },
 ];
 
@@ -127,8 +127,8 @@ describe("異なる問題の基準で自己ベストを更新した場合", () =
       {
         id: "move-delta",
         label: "最短差",
-        previous: "+4",
-        current: "+2",
+        previous: "+4手",
+        current: "+2手",
         improvement: "2手減",
       },
     ],
@@ -148,7 +148,7 @@ describe("異なる問題の基準で自己ベストを更新した場合", () =
       metric: createMoveCountMetric({ moveCount: 30, moveDelta: 2 }),
       feedback: updatedMoves,
       actual: "30手",
-      comparison: "最短差 +2",
+      comparison: "最短差 +2手",
       improvement: "最短差 2手減",
     },
   ];

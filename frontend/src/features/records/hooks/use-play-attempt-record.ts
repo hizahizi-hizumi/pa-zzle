@@ -12,6 +12,7 @@ import {
   abandonPlayAttempt,
   startPlayAttempt,
 } from "@/features/records/play-attempt-storage";
+import { correctPlayTime } from "@/features/records/play-clock";
 import { capturePlayContext } from "@/features/records/play-context";
 import type { PlayContext } from "@/features/records/play-record";
 
@@ -64,7 +65,7 @@ export function usePlayAttemptRecord(source: PlayAttemptSource): void {
 
     function captureAbandonment(): CapturedAbandonment | null {
       const { finished, getProgress } = latest.current;
-      const abandonedAt = Date.now();
+      const abandonedAt = correctPlayTime(play, Date.now());
       return finished
         ? null
         : {

@@ -37,6 +37,11 @@ const games = [
   },
 ] as const;
 
+const entryKeys = [
+  ["Enter", "Enter"],
+  ["Space", " "],
+] as const;
+
 let onEnter: ReturnType<typeof vi.fn<() => void>>;
 
 function renderTitle(title: AppLaunchTitle) {
@@ -82,6 +87,12 @@ describe("AppTitleScreen", () => {
       expect(onEnter).not.toHaveBeenCalled();
     });
 
+    test.each(entryKeys)("%s でも入らないこと", (_, key) => {
+      fireEvent.keyDown(screen.getByRole("dialog"), { key });
+
+      expect(onEnter).not.toHaveBeenCalled();
+    });
+
     test("Escape でも入らないこと", () => {
       fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
 
@@ -111,6 +122,12 @@ describe("AppTitleScreen", () => {
 
     test("画面のどこを押しても入ること", () => {
       fireEvent.click(screen.getByRole("dialog"));
+
+      expect(onEnter).toHaveBeenCalledOnce();
+    });
+
+    test.each(entryKeys)("%s で入ること", (_, key) => {
+      fireEvent.keyDown(screen.getByRole("dialog"), { key });
 
       expect(onEnter).toHaveBeenCalledOnce();
     });

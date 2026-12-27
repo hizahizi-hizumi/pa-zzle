@@ -62,7 +62,7 @@ export function GameHomeHeading({
         data-screen-content=""
       >
         {children}
-        <SettingsButton initialGameId={gameId} />
+        <SettingsButton initialGameId={gameId} touchTarget="expanded-right" />
       </div>
     </header>
   );

@@ -125,6 +125,8 @@ function GameSelectionSlideContent({
                 <span
                   className="game-selection__paper"
                   data-resting={wholeSheet !== undefined}
+                  // 送れる要素は、何もしないとブラウザが Tab の止まり先にする。
+                  tabIndex={-1}
                   ref={(paper) => scrollPaperToFirstRow(paper, wholeSheet)}
                 >
                   <span

@@ -503,7 +503,7 @@ describe("IceFloorMazePlay", () => {
     test("スコアと手数・時間を基準との差つきで表示すること", () => {
       const score = screen.getByText("70点（100点満点）");
       const moveCount = screen.getByText("9手");
-      const moveDelta = screen.getByLabelText("最短手数より多い +3");
+      const moveDelta = screen.getByLabelText("最短手数より多い +3手");
       const elapsedTime = screen.getByText("00:51");
       const timeDelta = screen.getByLabelText("基準時間より長い +00:10");
 

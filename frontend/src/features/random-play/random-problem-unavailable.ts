@@ -1,9 +1,10 @@
 type RandomProblemUnavailable = {
   gameId: string;
-  gameName: string;
+  avoidsCurrentProblem: boolean;
   onPlayAny?: () => void;
-} | null;
-let notice: RandomProblemUnavailable = null;
+};
+
+let notice: RandomProblemUnavailable | null = null;
 const listeners = new Set<() => void>();
 
 function notify(): void {
@@ -11,15 +12,15 @@ function notify(): void {
 }
 
 export const randomProblemUnavailable = {
-  getSnapshot(): RandomProblemUnavailable {
+  getSnapshot(): RandomProblemUnavailable | null {
     return notice;
   },
   subscribe(listener: () => void): () => void {
     listeners.add(listener);
     return () => listeners.delete(listener);
   },
-  show(gameId: string, gameName: string, onPlayAny?: () => void): void {
-    notice = { gameId, gameName, onPlayAny };
+  show(unavailable: RandomProblemUnavailable): void {
+    notice = unavailable;
     notify();
   },
   dismiss(): void {

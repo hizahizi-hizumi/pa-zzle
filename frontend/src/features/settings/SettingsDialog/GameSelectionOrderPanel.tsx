@@ -53,7 +53,7 @@ export function GameSelectionOrderPanel() {
   }
 
   return (
-    <div className="grid gap-3">
+    <div className="flex min-h-0 flex-col gap-3">
       <DragDropProvider
         sensors={(defaults) =>
           defaults.map((sensor) =>
@@ -77,7 +77,7 @@ export function GameSelectionOrderPanel() {
         <div
           role="list"
           aria-label="パズルの並び順"
-          className="grid max-h-[calc(90dvh-11rem)] overflow-y-auto overscroll-contain"
+          className="grid min-h-0 overflow-y-auto overscroll-contain"
         >
           {orderedIds.map((id, index) => {
             const game = gameCatalog.find((item) => item.id === id);
@@ -138,7 +138,7 @@ export function GameSelectionOrderPanel() {
       <span role="status" className="sr-only">
         {announcement}
       </span>
-      <div className="flex flex-wrap justify-center gap-2">
+      <div className="flex shrink-0 flex-wrap justify-center gap-2">
         <Button
           type="button"
           variant="ghost"

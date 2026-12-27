@@ -61,7 +61,7 @@ export function PuzzleListLinkPiece({
           lineHeight: `calc(var(--text-body--line-height) * ${textScale})`,
         }}
       >
-        パズル一覧へ戻る
+        パズル選択へ戻る
       </span>
     </Link>
   );

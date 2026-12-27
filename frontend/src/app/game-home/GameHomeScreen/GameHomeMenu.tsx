@@ -48,6 +48,7 @@ export function GameHomeMenu({
           type="button"
           variant="quiet"
           size="sm"
+          touchTarget="expanded"
           aria-label={
             isFiltering
               ? `メニュー、絞り込みの条件${filterConditionCount}つ`
@@ -82,7 +83,11 @@ export function GameHomeMenu({
           <CircleHelp aria-hidden="true" />
           遊び方
         </DropdownMenuItem>
-        <DropdownMenuItem onSelect={() => chooseItem("legend")}>
+        <DropdownMenuItem
+          // PC の幅では、状態ごとの数の行に名前が出ている。
+          className="lg:hidden"
+          onSelect={() => chooseItem("legend")}
+        >
           <InfoIcon aria-hidden="true" />
           見方
         </DropdownMenuItem>

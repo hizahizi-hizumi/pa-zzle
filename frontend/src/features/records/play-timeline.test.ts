@@ -150,4 +150,25 @@ describe("createPlayCalendar", () => {
       null,
     ]);
   });
+
+  describe("時計の進んだ端末で、日付の変わった少し先に遊んだ場合", () => {
+    const fastClockEntries = listPlayTimelineEntries(
+      [createRecord(at(11, 5, 0), at(11, 5, 0))],
+      [],
+    );
+
+    test("今日の分に数えること", () => {
+      const lastWeek = createPlayCalendar(fastClockEntries, at(11, 4, 23))[12];
+
+      expect(lastWeek?.map(({ level }) => level)).toEqual([
+        0,
+        0,
+        0,
+        1,
+        null,
+        null,
+        null,
+      ]);
+    });
+  });
 });

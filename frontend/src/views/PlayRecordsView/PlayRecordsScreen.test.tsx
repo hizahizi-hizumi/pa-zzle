@@ -82,14 +82,14 @@ describe("PlayRecordsScreen", () => {
           onOpenEntry={onOpenEntry}
           shownEntryCount={40}
           onShownEntryCountChange={onShownEntryCountChange}
-          emptyAction={<a href="/">パズルを選ぶ</a>}
+          emptyAction={<a href="/">パズル選択へ</a>}
         />,
       );
     });
 
-    test("まだ記録が無いことと、パズルを選ぶ操作を示すこと", () => {
+    test("まだ記録が無いことと、パズル選択へ移る操作を示すこと", () => {
       const message = screen.getByText("まだ記録がありません");
-      const action = screen.getByRole("link", { name: "パズルを選ぶ" });
+      const action = screen.getByRole("link", { name: "パズル選択へ" });
 
       expect(message).toBeTruthy();
       expect(action).toBeTruthy();
@@ -112,7 +112,7 @@ describe("PlayRecordsScreen", () => {
           onOpenEntry={onOpenEntry}
           shownEntryCount={40}
           onShownEntryCountChange={onShownEntryCountChange}
-          emptyAction={<a href="/">パズルを選ぶ</a>}
+          emptyAction={<a href="/">パズル選択へ</a>}
         />,
       );
     });
@@ -188,7 +188,7 @@ describe("PlayRecordsScreen", () => {
           onOpenEntry={onOpenEntry}
           shownEntryCount={40}
           onShownEntryCountChange={onShownEntryCountChange}
-          emptyAction={<a href="/">パズルを選ぶ</a>}
+          emptyAction={<a href="/">パズル選択へ</a>}
         />,
       );
     });

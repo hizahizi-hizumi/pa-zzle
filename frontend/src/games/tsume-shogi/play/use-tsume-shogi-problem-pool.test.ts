@@ -1,4 +1,4 @@
-import { cleanup, renderHook, waitFor } from "@testing-library/react";
+import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 
 import { useTsumeShogiProblemPool } from "@/games/tsume-shogi/play/use-tsume-shogi-problem-pool";
 import {
@@ -29,14 +29,14 @@ describe("useTsumeShogiProblemPool", () => {
     });
 
     test("読み込み終えるまで読み込み中を返すこと", () => {
-      const status = result.current;
+      const status = result.current.status;
 
       expect(status).toBe("loading");
     });
 
     test("読み込み終えると読み込み済みを返すこと", async () => {
-      await waitFor(() => expect(result.current).not.toBe("loading"));
-      const status = result.current;
+      await waitFor(() => expect(result.current.status).not.toBe("loading"));
+      const status = result.current.status;
 
       expect(status).toBe("loaded");
     });
@@ -52,10 +52,26 @@ describe("useTsumeShogiProblemPool", () => {
     });
 
     test("失敗を返すこと", async () => {
-      await waitFor(() => expect(result.current).not.toBe("loading"));
-      const status = result.current;
+      await waitFor(() => expect(result.current.status).not.toBe("loading"));
+      const status = result.current.status;
 
       expect(status).toBe("failed");
+    });
+
+    describe("後で読み込めるようになった場合", () => {
+      beforeEach(async () => {
+        await waitFor(() => expect(result.current.status).toBe("failed"));
+        vi.mocked(loadTsumeShogiProblemPool).mockResolvedValue();
+      });
+
+      test("通信が戻ると、読み込み直すこと", async () => {
+        await act(async () => {
+          window.dispatchEvent(new Event("online"));
+        });
+        const { status } = result.current;
+
+        expect(status).toBe("loaded");
+      });
     });
   });
 
@@ -66,7 +82,7 @@ describe("useTsumeShogiProblemPool", () => {
     });
 
     test("読み込まずに読み込み済みを返すこと", () => {
-      const status = result.current;
+      const status = result.current.status;
 
       expect(status).toBe("loaded");
       expect(loadTsumeShogiProblemPool).not.toHaveBeenCalled();

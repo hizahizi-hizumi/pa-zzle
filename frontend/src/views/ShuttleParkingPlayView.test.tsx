@@ -118,7 +118,7 @@ describe("ShuttleParkingPlayView", () => {
     test("開けないことを伝え、ゲームのホームへ戻る導線を出すこと", () => {
       const backLink = screen.getByRole("link", { name: "問題選択へ戻る" });
 
-      expect(screen.getByText("この問題は現在遊べません")).toBeTruthy();
+      expect(screen.getByText("この問題は遊べません")).toBeTruthy();
       expect(backLink.getAttribute("href")).toBe("/puzzles/shuttle-parking");
     });
   });

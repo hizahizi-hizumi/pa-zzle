@@ -46,7 +46,7 @@ describe("hakoiriMusumePlayRecordDisplay", () => {
     // 効率 70 × 18 ÷ 25 = 50、速さ 30 × (1 − 10.5 ÷ 116) = 27
     expect(score).toBe("77点");
     expect(timeDelta).toBe("+00:10");
-    expect(moveDelta).toBe("+7");
+    expect(moveDelta).toBe("+7手");
   });
 
   const comparisonLabelCases = [

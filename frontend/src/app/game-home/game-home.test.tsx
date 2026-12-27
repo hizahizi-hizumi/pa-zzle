@@ -599,7 +599,7 @@ describe("useGameHome", () => {
         expect(problemId).toBeNull();
         expect(notice).toEqual({
           gameId: "nanpure",
-          gameName: "ナンプレ",
+          avoidsCurrentProblem: false,
           onPlayAny: expect.any(Function),
         });
       });

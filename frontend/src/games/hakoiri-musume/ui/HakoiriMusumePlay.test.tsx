@@ -140,7 +140,7 @@ describe("HakoiriMusumePlay", () => {
     test("スコアと手数・時間を基準との差つきで表示すること", () => {
       const score = screen.getByText("68点（100点満点）");
       const moveCount = screen.getByText("20手");
-      const moveDelta = screen.getByLabelText("最短手数より多い +7");
+      const moveDelta = screen.getByLabelText("最短手数より多い +7手");
       const elapsedTime = screen.getByText("01:20");
       const timeDelta = screen.getByLabelText("基準時間より長い +00:22");
 
