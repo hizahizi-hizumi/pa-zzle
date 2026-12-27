@@ -29,11 +29,10 @@ function getCell(row: number, column: number): HTMLElement {
   });
 }
 
-function listMarkedNumbers(): (string | null | undefined)[] {
-  const cells = within(getBoard()).getAllByRole("button");
+function listMarkedNumbers(): (string | null)[] {
   return Array.from(
-    getBoard().querySelectorAll("[data-marked-cell]"),
-    (mark) => cells[Number(mark.getAttribute("data-marked-cell"))]?.textContent,
+    getBoard().querySelectorAll("[data-nearest-to-selected]"),
+    (number) => number.textContent,
   );
 }
 
@@ -93,14 +92,13 @@ describe("NumberSnakeBoard", () => {
       renderBoard({ rows: ["1 . 4", ". 2 .", "9 . 3"] });
     });
 
-    test("隣り合う組の数字の節だけから、胴を伸ばすこと", () => {
-      const joined = new Set(
-        Array.from(getBoard().querySelectorAll("[data-body]"), (body) =>
-          body.getAttribute("data-body"),
-        ),
+    test("隣り合う組の間だけを線でつなぐこと", () => {
+      const linked = Array.from(
+        getBoard().querySelectorAll("[data-link]"),
+        (link) => link.getAttribute("data-link"),
       );
 
-      expect([...joined]).toEqual(["1", "2", "3"]);
+      expect(linked).toEqual(["1", "2"]);
     });
 
     test("離れた組の両方の数字だけを赤い知らせにすること", () => {
@@ -111,46 +109,55 @@ describe("NumberSnakeBoard", () => {
       expect(separated).toEqual(["4", "3"]);
     });
 
-    test("離れた組のうち、置いた数字だけの胴を赤くすること", () => {
-      const reddened = [3, 4].map((number) => {
-        const faces = getBoard().querySelectorAll<SVGElement>(
-          `[data-face="${number}"]`,
-        );
-        return [...faces].at(-1)?.style.color === "var(--play-wrong)";
-      });
+    test("離れた組のうち、置いた数字だけの丸を赤くすること", () => {
+      const reddened = [3, 4].map(
+        (number) =>
+          getBoard().querySelector<SVGElement>(`[data-bead-face="${number}"]`)
+            ?.style.color === "var(--play-wrong)",
+      );
 
       expect(reddened).toEqual([true, false]);
     });
   });
 
   const completionCases = [
-    ["途中の盤面では、完成した色にしない", ["1 3 4", ". 2 5", "9 7 6"], false],
+    ["途中の盤面では、太い胴を見せない", ["1 3 4", ". 2 5", "9 7 6"], false],
     [
-      "1匹につながった盤面では、完成した色にする",
+      "1から最後の数字までつながった盤面では、太い胴の蛇にする",
       ["1 3 4", "8 2 5", "9 7 6"],
       true,
     ],
   ] as const;
 
-  test.each(completionCases)("%sこと", (_, rows, showsCompletedColor) => {
+  test.each(completionCases)("%sこと", (_, rows, showsBody) => {
     renderBoard({ rows });
 
-    const recoloredFace = getBoard().querySelector("[data-unfinished-color]");
+    const body = getBoard().querySelector("[data-body-distances]");
 
-    expect(recoloredFace !== null).toBe(showsCompletedColor);
+    expect(body !== null).toBe(showsBody);
   });
 
-  test("なぞりが進めないわけの数字を渡すと、その数字だけを揺らすこと", () => {
+  describe("盤面の動きを当てられる場合", () => {
     const animate = vi.fn();
-    Object.assign(HTMLElement.prototype, { animate });
 
-    renderBoard({ blockingNumber: 2 });
-    const shaken = animate.mock.contexts.map(
-      (element) => (element as HTMLElement).dataset.number,
-    );
-    Reflect.deleteProperty(HTMLElement.prototype, "animate");
+    beforeEach(() => {
+      Object.assign(Element.prototype, { animate });
+    });
 
-    expect(shaken).toEqual(["2"]);
+    afterEach(() => {
+      Reflect.deleteProperty(Element.prototype, "animate");
+    });
+
+    test("なぞりが進めないわけの数字を渡すと、その数字と丸だけを揺らすこと", () => {
+      renderBoard({ blockingNumber: 2 });
+
+      const shaken = animate.mock.contexts.map((element) => {
+        const { number, bead } = (element as HTMLElement | SVGElement).dataset;
+        return { number, bead };
+      });
+
+      expect(shaken).toEqual([{ number: "2" }, { bead: "2" }]);
+    });
   });
 
   const scrollLockCases = [
@@ -189,7 +196,7 @@ describe("NumberSnakeBoard", () => {
       expect(onPressCell).toHaveBeenCalledExactlyOnceWith(5, "keyboard");
     });
 
-    test("選んでいる数字の、盤面の前後でいちばん近い数字だけに印を付けること", () => {
+    test("選んでいる数字の、盤面の前後でいちばん近い数字だけを大きくすること", () => {
       expect(listMarkedNumbers()).toEqual(["4", "2"]);
     });
 

@@ -9,7 +9,6 @@ import {
   useRef,
   useState,
 } from "react";
-import { playPartStyles } from "@/components/play-part-styles";
 import { TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE } from "@/components/TutorialSpotlight";
 import { NUMBER_SNAKE_DISPLAY_NAME } from "@/games/number-snake/display-name";
 import {
@@ -34,10 +33,10 @@ import {
 } from "@/games/number-snake/ui/board/keyboard-input";
 import { animateBlockingNumber } from "@/games/number-snake/ui/board/NumberSnakeBoard/animate-blocking-number";
 import { animatePlacement } from "@/games/number-snake/ui/board/NumberSnakeBoard/animate-placement";
-import { listBodySegments } from "@/games/number-snake/ui/board/NumberSnakeBoard/body-shape";
-import { NumberSnakeBody } from "@/games/number-snake/ui/board/NumberSnakeBoard/NumberSnakeBody";
+import { createCompletedSnake } from "@/games/number-snake/ui/board/NumberSnakeBoard/completed-snake";
 import { NumberSnakeCell } from "@/games/number-snake/ui/board/NumberSnakeBoard/NumberSnakeCell";
-import { NumberSnakeGrid } from "@/games/number-snake/ui/board/NumberSnakeBoard/NumberSnakeGrid";
+import { NumberSnakeDots } from "@/games/number-snake/ui/board/NumberSnakeBoard/NumberSnakeDots";
+import { NumberSnakeFigure } from "@/games/number-snake/ui/board/NumberSnakeBoard/NumberSnakeFigure";
 import { numberSnakeToneStyle } from "@/games/number-snake/ui/number-snake-tone";
 import { cn } from "@/lib/utils";
 
@@ -68,7 +67,7 @@ export type NumberSnakePressSource = "pointer" | "keyboard";
 type NumberSnakeBoardProps = {
   board: NumberSnakeBoardState;
   numbers: NumberSnakeNumbers;
-  /** 盤面の、この数字の前と後ろでいちばん近い数字に印を付ける。 */
+  /** 盤面の、この数字の前と後ろでいちばん近い数字を大きくする。 */
   selectedNumber?: number | null;
   /** なぞりを始めたマスから進めないわけになっている数字。変わったときに、その数字を揺らす。 */
   blockingNumber?: number | null;
@@ -104,42 +103,32 @@ export function NumberSnakeBoard({
     () => listNumberSnakeLinks(size, numbers),
     [size, numbers],
   );
-  const segments = useMemo(
-    () => listBodySegments(size, numbers, links),
-    [size, numbers, links],
-  );
-  const segmentsByNumber = new Map(
-    segments.map((segment) => [segment.number, segment]),
-  );
   const separatedCells = listNumberSnakeSeparatedCells(links);
-  const separatedNumbers = new Set(
-    [...separatedCells].flatMap((cellIndex) => numbers[cellIndex] ?? []),
-  );
-  const completed = links.every(({ state }) => state === "connected");
+  const completedSnake = links.every(({ state }) => state === "connected")
+    ? createCompletedSnake(size, numbers)
+    : null;
   const surrounding =
-    selectedNumber === null
+    selectedNumber === null || completedSnake
       ? null
       : findSurroundingNumberSnakeNumbers(numbers, selectedNumber);
-  const markedCellIndices = numbers.flatMap((number, cellIndex) =>
-    number !== null &&
-    (number === surrounding?.before || number === surrounding?.after)
-      ? [cellIndex]
-      : [],
+  const nearestToSelectedCells = new Set(
+    numbers.flatMap((number, cellIndex) =>
+      number !== null &&
+      (number === surrounding?.before || number === surrounding?.after)
+        ? [cellIndex]
+        : [],
+    ),
   );
 
   // 開いたときから並んでいる数字は動かさず、描いた後に変わった分だけを動かす。
-  const drawnRef = useRef({ numbers, links, segments });
+  const drawnRef = useRef({ numbers, links });
   useLayoutEffect(() => {
     const before = drawnRef.current;
-    drawnRef.current = { numbers, links, segments };
+    drawnRef.current = { numbers, links };
     if (boardRef.current && before.numbers !== numbers) {
-      animatePlacement(boardRef.current, size, before, {
-        numbers,
-        links,
-        segments,
-      });
+      animatePlacement(boardRef.current, size, before, { numbers, links });
     }
-  }, [size, numbers, links, segments]);
+  }, [size, numbers, links]);
 
   useLayoutEffect(() => {
     if (boardRef.current && blockingNumber !== null) {
@@ -276,7 +265,6 @@ export function NumberSnakeBoard({
       })}
       className={cn(
         "relative size-full select-none [-webkit-touch-callout:none]",
-        playPartStyles.boardEdge,
         trace && touchScrollLock === "board"
           ? "touch-none"
           : "touch-manipulation",
@@ -292,13 +280,14 @@ export function NumberSnakeBoard({
       onPointerUp={handlePointerUp}
       onPointerCancel={handlePointerCancel}
     >
-      <NumberSnakeGrid size={size} markedCellIndices={markedCellIndices} />
-      <NumberSnakeBody
-        size={size}
-        segments={segments}
-        givens={board.givens}
-        separatedNumbers={separatedNumbers}
-        completed={completed}
+      <NumberSnakeDots size={size} numbers={numbers} />
+      <NumberSnakeFigure
+        board={board}
+        numbers={numbers}
+        links={links}
+        separatedCells={separatedCells}
+        nearestToSelectedCells={nearestToSelectedCells}
+        completedSnake={completedSnake}
       />
       <div
         className="relative grid size-full"
@@ -320,11 +309,12 @@ export function NumberSnakeBoard({
                 given: isNumberSnakeGivenCell(board, cellIndex),
                 separated: separatedCells.has(cellIndex),
               }}
-              completed={completed}
-              numberOffset={
+              atEnd={number === 1 || number === numbers.length}
+              nearestToSelected={nearestToSelectedCells.has(cellIndex)}
+              completedOffset={
                 number === null
                   ? null
-                  : (segmentsByNumber.get(number)?.numberOffset ?? null)
+                  : (completedSnake?.numberOffsets[number - 1] ?? null)
               }
               disabled={interactionDisabled}
               locksTouchScroll={
