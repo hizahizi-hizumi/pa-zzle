@@ -1,41 +1,37 @@
-/** 1マスを 100×100 とした座標。ビルは自分のマスの中だけに描き、ほかのマスを隠さない。 */
+/** 1マスを 100×100 とした座標。ビルも影も自分のマスの中だけに描き、ほかのマスを隠さない。 */
 export const LOT_UNITS = 100;
 
-export type Point = readonly [x: number, y: number];
-
-export type WallGeometry = { y: number; height: number };
-
 export type BuildingGeometry = {
-  tallness: number;
-  left: number;
-  width: number;
-  wall: WallGeometry;
-  /** 下の階から並べる。 */
-  floors: readonly WallGeometry[];
-  roof: readonly Point[];
-  sideWall: readonly Point[];
-  silhouette: readonly Point[];
+  /** 真上から見た屋上。`start` は左端と上端の両方の位置。 */
+  roof: { start: number; side: number; center: number };
+  /** 屋上の下から右下へ伸びる影の `d`。 */
+  shadow: string;
   label: { x: number; baseline: number; fontSize: number };
 };
 
-const GROUND_Y = 91;
-const TALLEST_WALL_HEIGHT = 51;
+const ROOF_START = 6;
+const ROOF_SIDE = 52;
+const ROOF_CENTER = ROOF_START + ROOF_SIDE / 2;
+const LABEL_FONT_SIZE = 40;
+
+/** ビルの下の段・上の段・塔の太さと、それぞれの影が右下へ伸びる長さ。 */
+const LOWEST_REACH = 6;
+const LOWER_TIER_REACH = 7;
+const UPPER_TIER_SIDE = 30;
+const UPPER_TIER_SHORTEST_REACH = 18;
+const UPPER_TIER_LONGEST_REACH = 43;
+const SPIRE_SIDE = 7;
+const SPIRE_REACH = 62;
+
 /**
  * 数字の上端から下端までの高さの半分が、文字の大きさに占める割合。
  * `dominant-baseline` は字の余白を含めた箱の中心に合わせ、字そのものは上へ寄るので、数字の下端の位置で合わせる。
  */
 const HALF_DIGIT_HEIGHT_RATIO = 0.36;
 
-/** 屋上の奥の辺が、手前の辺から右へずれる幅。 */
-const ROOF_SKEW = 9;
-
 /** 数字の真ん中を `centerY` に置くときの、数字の下端の位置。 */
 function getDigitBaseline(centerY: number, fontSize: number): number {
   return centerY + fontSize * HALF_DIGIT_HEIGHT_RATIO;
-}
-
-function interpolate(low: number, tall: number, tallness: number): number {
-  return low + (tall - low) * tallness;
 }
 
 /** いちばん低いビルを 0、いちばん高いビルを 1 とする高さの割合。 */
@@ -43,64 +39,41 @@ export function getBuildingTallness(size: number, height: number): number {
   return size === 1 ? 1 : (height - 1) / (size - 1);
 }
 
-/** 手前の壁を正面に、屋上と右の壁を斜めに見せる。高いほど、背丈のほかに幅と数字も大きくする。 */
+/** 屋上の真ん中にある一辺 `side` の四角を、右下へ `reach` だけ動かしたときに通る所。 */
+function getSweptSquarePath(side: number, reach: number): string {
+  const start = ROOF_CENTER - side / 2;
+  return `M${start} ${start}h${side}l${reach} ${reach}v${side}h${-side}l${-reach} ${-reach}z`;
+}
+
+/** 高いほど長く、段のあるビルの形に落ちる影。いちばん高いビルだけ、影の先に塔を付ける。 */
+function getShadowPath(size: number, height: number): string {
+  if (height === 1) {
+    return getSweptSquarePath(ROOF_SIDE, LOWEST_REACH);
+  }
+  const upperTierReach =
+    UPPER_TIER_SHORTEST_REACH +
+    (UPPER_TIER_LONGEST_REACH - UPPER_TIER_SHORTEST_REACH) *
+      getBuildingTallness(size, height);
+  return [
+    getSweptSquarePath(ROOF_SIDE, LOWER_TIER_REACH),
+    getSweptSquarePath(UPPER_TIER_SIDE, upperTierReach),
+    height === size ? getSweptSquarePath(SPIRE_SIDE, SPIRE_REACH) : "",
+  ].join("");
+}
+
 export function getBuildingGeometry(
   size: number,
   height: number,
 ): BuildingGeometry {
-  const tallness = getBuildingTallness(size, height);
-  const floorHeight = TALLEST_WALL_HEIGHT / size;
-  const wallHeight = floorHeight * height;
-  const width = interpolate(56, 66, tallness);
-  const roofDepth = interpolate(27, 31, tallness);
-  const left = (LOT_UNITS - width - ROOF_SKEW) / 2;
-  const right = left + width;
-  const backRight = right + ROOF_SKEW;
-  const wallTop = GROUND_Y - wallHeight;
-  const roofBack = wallTop - roofDepth;
-  const groundBack = GROUND_Y - roofDepth;
-  const labelFontSize = interpolate(30, 37, tallness);
-  const wall = { y: wallTop, height: wallHeight };
-
   return {
-    tallness,
-    left,
-    width,
-    wall,
-    floors: Array.from({ length: height }, (_, floor) => ({
-      y: GROUND_Y - floorHeight * (floor + 1),
-      height: floorHeight,
-    })),
-    roof: [
-      [left, wallTop],
-      [left + ROOF_SKEW, roofBack],
-      [backRight, roofBack],
-      [right, wallTop],
-    ],
-    sideWall: [
-      [right, wallTop],
-      [backRight, roofBack],
-      [backRight, groundBack],
-      [right, GROUND_Y],
-    ],
-    silhouette: [
-      [left, GROUND_Y],
-      [left, wallTop],
-      [left + ROOF_SKEW, roofBack],
-      [backRight, roofBack],
-      [backRight, groundBack],
-      [right, GROUND_Y],
-    ],
+    roof: { start: ROOF_START, side: ROOF_SIDE, center: ROOF_CENTER },
+    shadow: getShadowPath(size, height),
     label: {
-      x: left + (width + ROOF_SKEW) / 2,
-      baseline: getDigitBaseline(wallTop - roofDepth / 2, labelFontSize),
-      fontSize: labelFontSize,
+      x: ROOF_CENTER,
+      baseline: getDigitBaseline(ROOF_CENTER, LABEL_FONT_SIZE),
+      fontSize: LABEL_FONT_SIZE,
     },
   };
-}
-
-export function formatPoints(points: readonly Point[]): string {
-  return points.map(([x, y]) => `${x},${y}`).join(" ");
 }
 
 type MemoLayout = { columnCount: number; rowCount: number; fontSize: number };

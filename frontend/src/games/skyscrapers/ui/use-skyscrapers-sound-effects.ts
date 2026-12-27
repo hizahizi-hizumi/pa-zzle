@@ -6,7 +6,7 @@ import {
 } from "@/games/play-sound-effects";
 import builtSoundUrl from "@/games/skyscrapers/assets/sounds/built.flac";
 import clearedFinishSoundUrl from "@/games/skyscrapers/assets/sounds/cleared-finish.flac";
-import clearedFloorSoundUrl from "@/games/skyscrapers/assets/sounds/cleared-floor.flac";
+import clearedStepSoundUrl from "@/games/skyscrapers/assets/sounds/cleared-floor.flac";
 import demolishedSoundUrl from "@/games/skyscrapers/assets/sounds/demolished.flac";
 import memoErasedSoundUrl from "@/games/skyscrapers/assets/sounds/memo-erased.flac";
 import memoWrittenSoundUrl from "@/games/skyscrapers/assets/sounds/memo-written.flac";
@@ -15,7 +15,7 @@ import { BUILDING_LANDING_MS } from "@/games/skyscrapers/ui/board/building-anima
 import { getBuildingTallness } from "@/games/skyscrapers/ui/board/building-geometry";
 import {
   getClearFinishOffsetMs,
-  getClearFloorOffsetMs,
+  getClearStepOffsetMs,
 } from "@/games/skyscrapers/ui/board/clear/SkyscrapersClearAnimation";
 import {
   defineSoundEffect,
@@ -33,12 +33,12 @@ const operationSounds = {
   "memo-erased": defineSoundEffect(memoErasedSoundUrl),
 } as const satisfies Record<SkyscrapersOperation["type"], SoundEffect>;
 
-const clearedFloorSound = defineSoundEffect(clearedFloorSoundUrl);
+const clearedStepSound = defineSoundEffect(clearedStepSoundUrl);
 const clearedFinishSound = defineSoundEffect(clearedFinishSoundUrl);
 
 const skyscrapersSounds: readonly SoundEffect[] = [
   ...Object.values(operationSounds),
-  clearedFloorSound,
+  clearedStepSound,
   clearedFinishSound,
 ];
 
@@ -51,14 +51,14 @@ const BUILDING_SOUND_VARIATION: SoundVariation = {
   pitchCents: 12,
 };
 
-/** ソから始めて和音の音を上がり、どの階数で終えても仕上げの和音へつながる。 */
-const clearedFloorSemitones = [-5, 0, 4, 7, 9, 12, 16] as const;
+/** ソから始めて和音の音を上がり、どの大きさの街で終えても仕上げの和音へつながる。 */
+const clearedStepSemitones = [-5, 0, 4, 7, 9, 12, 16] as const;
 
 function getSemitonesRate(semitones: number): number {
   return 2 ** (semitones / 12);
 }
 
-/** 高いビルほど大きいので、低く鳴る。 */
+/** 高さの違いを音の重さでも伝えるため、高いビルほど低く鳴らす。 */
 function getBuildingPlaybackRate(size: number, height: number): number {
   return getSemitonesRate(
     (0.5 - getBuildingTallness(size, height)) * BUILDING_PITCH_RANGE_SEMITONES,
@@ -101,11 +101,11 @@ export function useSkyscrapersSoundEffects(
   useClearSound(
     progress,
     function playClearSound() {
-      for (const [floor, semitones] of clearedFloorSemitones
+      for (const [step, semitones] of clearedStepSemitones
         .slice(0, size)
         .entries()) {
-        playSound(clearedFloorSound, {
-          delayMs: getClearFloorOffsetMs(floor),
+        playSound(clearedStepSound, {
+          delayMs: getClearStepOffsetMs(step),
           playbackRate: getSemitonesRate(semitones),
         });
       }
