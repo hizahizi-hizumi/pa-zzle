@@ -17,6 +17,8 @@ type PlayToolButtonProps = {
   disabled?: boolean;
   /** フォーカスを残したまま、押せなくする。 */
   unavailable?: boolean;
+  /** 文章ではなく、絵や短い印だけを載せる。 */
+  round?: boolean;
   overlay?: ReactNode;
   onClick: () => void;
 };
@@ -29,6 +31,7 @@ export function PlayToolButton({
   recessed = false,
   disabled = false,
   unavailable = false,
+  round = false,
   overlay,
   onClick,
 }: PlayToolButtonProps) {
@@ -59,6 +62,7 @@ export function PlayToolButton({
                 playPartStyles.touchHover,
                 "text-play-given disabled:bg-transparent aria-disabled:pointer-events-none aria-disabled:bg-transparent aria-disabled:opacity-50",
               ],
+        round && "rounded-full",
       )}
       disabled={disabled}
       {...getTapHandlers(onClick)}
