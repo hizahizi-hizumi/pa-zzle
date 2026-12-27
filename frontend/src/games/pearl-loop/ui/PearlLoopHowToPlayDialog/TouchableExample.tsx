@@ -3,12 +3,12 @@ import {
   HowToPlayVerdict,
   type HowToPlayVerdictLabels,
 } from "@/components/HowToPlayVerdict";
+import { ExampleBoard } from "@/games/pearl-loop/ui/PearlLoopHowToPlayDialog/ExampleBoard";
 import {
   judgePearlLoopExample,
   type PearlLoopExampleRule,
 } from "@/games/pearl-loop/ui/PearlLoopHowToPlayDialog/example-board";
 import type { PearlLoopHowToPlayExample } from "@/games/pearl-loop/ui/PearlLoopHowToPlayDialog/figure-boards";
-import { ExampleBoard } from "@/games/pearl-loop/ui/PearlLoopHowToPlayDialog/TouchableExample/ExampleBoard";
 import { useTouchableExample } from "@/games/pearl-loop/ui/PearlLoopHowToPlayDialog/use-touchable-example";
 
 type TouchableExampleProps = {

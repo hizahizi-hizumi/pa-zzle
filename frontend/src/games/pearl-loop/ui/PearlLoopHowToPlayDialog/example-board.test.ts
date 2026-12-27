@@ -1,10 +1,10 @@
 import { findPearlLoopEdgeBetween } from "@/games/pearl-loop/puzzle/grid";
 import {
   beginPearlLoopSessionStroke,
+  cyclePearlLoopSessionEdge,
   endPearlLoopSessionStroke,
   movePearlLoopSessionStroke,
   type PearlLoopSession,
-  tapPearlLoopSessionEdge,
 } from "@/games/pearl-loop/session/session";
 import {
   createPearlLoopExampleBoard,
@@ -14,19 +14,18 @@ import {
   operatePearlLoopExample,
   type PearlLoopExampleBoard,
   type PearlLoopExampleRule,
+  togglePearlLoopExampleCrossInput,
 } from "@/games/pearl-loop/ui/PearlLoopHowToPlayDialog/example-board";
 import {
   blackRuleExamples,
   branchRuleExamples,
-  crossOperationExample,
+  cycleOperationExample,
   drawOperationExample,
-  eraseOperationExample,
   extendOperationExample,
   leftoverRuleExample,
   loopRuleExamples,
   type PearlLoopHowToPlayExample,
   type PearlLoopHowToPlayHint,
-  removeOperationExample,
   whiteRuleExamples,
 } from "@/games/pearl-loop/ui/PearlLoopHowToPlayDialog/figure-boards";
 
@@ -48,7 +47,7 @@ function followHint(
 ): PearlLoopExampleBoard {
   if (hint.kind === "press") {
     return operatePearlLoopExample(example, (session) =>
-      tapPearlLoopSessionEdge(session, hint.edge, 0),
+      cyclePearlLoopSessionEdge(session, hint.edge, "forward", 0),
     );
   }
   const { from, to } = hint;
@@ -156,13 +155,6 @@ describe("judgePearlLoopExample", () => {
       [6, 7],
       { verdict: "disallowed", reason: "枝分かれしている" },
     ],
-    [
-      "輪を切って途中に戻す",
-      loopAllowed!,
-      "loop",
-      [3, 6],
-      { verdict: "incomplete" },
-    ],
   ])("%s と、判定を出し直すこと", (_, definition, rule, cells, expected) => {
     const touched = operatePearlLoopExample(
       createPearlLoopExampleBoard(definition),
@@ -172,6 +164,18 @@ describe("judgePearlLoopExample", () => {
     const judgement = judgePearlLoopExample(touched, rule);
 
     expect(judgement).toEqual(expected);
+  });
+
+  test("輪の糸を押して×にすると、途中に戻すこと", () => {
+    const edge = findPearlLoopEdgeBetween(loopAllowed!.board, 3, 6)!;
+    const cut = operatePearlLoopExample(
+      createPearlLoopExampleBoard(loopAllowed!),
+      (session) => cyclePearlLoopSessionEdge(session, edge, "forward", 0),
+    );
+
+    const judgement = judgePearlLoopExample(cut, "loop");
+
+    expect(judgement).toEqual({ verdict: "incomplete" });
   });
 
   test("真珠を輪につないでも、ほかの糸が残っていれば、できるにしないこと", () => {
@@ -219,8 +223,7 @@ describe("操作の例", () => {
   test.each([
     ["引く", drawOperationExample, [0, 2]],
     ["延ばす", extendOperationExample, [2, 3]],
-    ["なぞって消す", eraseOperationExample, [3, 1]],
-    ["押して消す", removeOperationExample, [3, 2]],
+    ["押すたびに変える", cycleOperationExample, [0, 1, 0, 0]],
   ])(
     "%s 例が、手がかりどおりに触ると糸の数を変えること",
     (_, definition, expected) => {
@@ -233,17 +236,17 @@ describe("操作の例", () => {
     },
   );
 
-  test("×の例が、続けて押すと×を付けて消し、手がかりを最初に戻すこと", () => {
-    const boards = followHints(crossOperationExample);
+  test("押すたびに変える例が、×を付けて消した後に、手がかりを最初に戻すこと", () => {
+    const boards = followHints(cycleOperationExample);
 
     const crossCounts = boards.map(
       ({ session }) =>
         session.puzzleState.filter((state) => state === "cross").length,
     );
 
-    expect(crossCounts).toEqual([0, 1, 0]);
+    expect(crossCounts).toEqual([0, 0, 1, 0]);
     expect(findPearlLoopExampleHint(boards.at(-1)!)).toEqual(
-      crossOperationExample.hints[0]?.hint,
+      cycleOperationExample.hints[0]?.hint,
     );
   });
 });
@@ -264,15 +267,35 @@ describe("findPearlLoopExampleHint", () => {
   test("手がかりと違う手の後は出さず、元の形に戻すとまた出すこと", () => {
     const edge = findPearlLoopEdgeBetween(drawOperationExample.board, 0, 1)!;
     function press(session: PearlLoopSession) {
-      return tapPearlLoopSessionEdge(session, edge, 0);
+      return cyclePearlLoopSessionEdge(session, edge, "forward", 0);
     }
     const away = operatePearlLoopExample(start, press);
+    const returned = [press, press].reduce(operatePearlLoopExample, away);
 
-    const hints = [away, operatePearlLoopExample(away, press)].map(
-      findPearlLoopExampleHint,
-    );
+    const hints = [away, returned].map(findPearlLoopExampleHint);
 
     expect(hints).toEqual([null, drawOperationExample.hints[0]?.hint]);
+  });
+});
+
+describe("togglePearlLoopExampleCrossInput", () => {
+  const start = createPearlLoopExampleBoard(drawOperationExample);
+
+  test("オンにすると、盤面が最初のままでも、最初の姿と違うとみなすこと", () => {
+    const toggled = togglePearlLoopExampleCrossInput(start);
+    const changed = isPearlLoopExampleChanged(toggled);
+
+    expect(toggled.inputMode).toBe("cross");
+    expect(changed).toBe(true);
+  });
+
+  test("もう一度切り替えると、最初の姿に戻ること", () => {
+    const returned = togglePearlLoopExampleCrossInput(
+      togglePearlLoopExampleCrossInput(start),
+    );
+    const changed = isPearlLoopExampleChanged(returned);
+
+    expect(changed).toBe(false);
   });
 });
 
@@ -286,7 +309,7 @@ describe("operatePearlLoopExample", () => {
 
   test("余った糸を消すと、本番と同じにクリアになること", () => {
     const cleared = operatePearlLoopExample(start, (session) =>
-      tapPearlLoopSessionEdge(session, leftoverEdge, 0),
+      cyclePearlLoopSessionEdge(session, leftoverEdge, "forward", 0),
     );
 
     expect(cleared.session.status).toBe("cleared");

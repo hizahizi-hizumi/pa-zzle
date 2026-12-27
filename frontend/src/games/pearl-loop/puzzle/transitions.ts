@@ -7,26 +7,10 @@ import {
   type PearlLoopGrid,
 } from "@/games/pearl-loop/puzzle/grid";
 
-function replaceEdgeState(
-  edgeStates: PearlLoopEdgeStates,
-  edge: number,
-  getNext: (state: PearlLoopEdgeState) => PearlLoopEdgeState,
-): PearlLoopEdgeStates {
-  const state = edgeStates[edge];
-  return state === undefined
-    ? edgeStates
-    : edgeStates.with(edge, getNext(state));
-}
+export type PearlLoopCycleDirection = "forward" | "backward";
 
-/** 空白と×を行き来し、糸のある所は空白に戻す。 */
-export function tapPearlLoopEdge(
-  edgeStates: PearlLoopEdgeStates,
-  edge: number,
-): PearlLoopEdgeStates {
-  return replaceEdgeState(edgeStates, edge, (state) =>
-    state === null ? "cross" : null,
-  );
-}
+/** `cross` の間は糸を引かず、× だけを付け外しする。 */
+export type PearlLoopInputMode = "thread" | "cross";
 
 const cycleOrder = [
   null,
@@ -34,16 +18,33 @@ const cycleOrder = [
   "cross",
 ] as const satisfies readonly PearlLoopEdgeState[];
 
+export function getNextPearlLoopEdgeState(
+  state: PearlLoopEdgeState,
+  direction: PearlLoopCycleDirection,
+  inputMode: PearlLoopInputMode,
+): PearlLoopEdgeState {
+  if (inputMode === "cross") {
+    return state === "cross" ? null : "cross";
+  }
+  const step = direction === "forward" ? 1 : cycleOrder.length - 1;
+  return (
+    cycleOrder[(cycleOrder.indexOf(state) + step) % cycleOrder.length] ?? null
+  );
+}
+
 export function cyclePearlLoopEdge(
   edgeStates: PearlLoopEdgeStates,
   edge: number,
+  direction: PearlLoopCycleDirection,
+  inputMode: PearlLoopInputMode,
 ): PearlLoopEdgeStates {
-  return replaceEdgeState(
-    edgeStates,
-    edge,
-    (state) =>
-      cycleOrder[(cycleOrder.indexOf(state) + 1) % cycleOrder.length] ?? null,
-  );
+  const state = edgeStates[edge];
+  return state === undefined
+    ? edgeStates
+    : edgeStates.with(
+        edge,
+        getNextPearlLoopEdgeState(state, direction, inputMode),
+      );
 }
 
 /** 1回のなぞりで通ったマス。直前のマスへ戻ると、最後の1マスを取り消す。隣でないマスへは進まない。 */
@@ -80,19 +81,24 @@ function listStrokeEdges(
   });
 }
 
-/** `edgeStates` は、なぞり始める前の盤面。なぞったのが引いてある糸の上だけなら消し、新しい所へ出たら全部引く。 */
+export function getTracedPearlLoopEdgeState(
+  state: PearlLoopEdgeState,
+  inputMode: PearlLoopInputMode,
+): PearlLoopEdgeState {
+  return inputMode === "thread" ? "thread" : (state ?? "cross");
+}
+
+/** `edgeStates` は、なぞり始める前の盤面。 */
 export function applyPearlLoopStroke(
   grid: PearlLoopGrid,
   edgeStates: PearlLoopEdgeStates,
   strokeCells: PearlLoopStrokeCells,
+  inputMode: PearlLoopInputMode,
 ): PearlLoopEdgeStates {
-  const strokeEdges = listStrokeEdges(grid, strokeCells);
-  const erasing = strokeEdges.every((edge) => edgeStates[edge] === "thread");
-  const touched = new Set(strokeEdges);
-  return edgeStates.map(function applyToEdge(state, edge) {
-    if (!touched.has(edge)) {
-      return state;
-    }
-    return erasing ? null : "thread";
-  });
+  const tracedEdges = new Set(listStrokeEdges(grid, strokeCells));
+  return edgeStates.map((state, edge) =>
+    tracedEdges.has(edge)
+      ? getTracedPearlLoopEdgeState(state, inputMode)
+      : state,
+  );
 }

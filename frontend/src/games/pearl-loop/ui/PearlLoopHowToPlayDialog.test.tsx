@@ -57,7 +57,7 @@ describe("PearlLoopHowToPlayDialog", () => {
     );
   });
 
-  test("操作のタブで、引く・延ばす・消す・×の操作に1つずつ触れる例を置くこと", () => {
+  test("操作のタブで、なぞる・延ばす・押す・×を付ける切り替えの操作に1つずつ触れる例を置くこと", () => {
     const panel = openTab("操作");
 
     const boards = within(panel).getAllByRole("group", {
@@ -65,8 +65,8 @@ describe("PearlLoopHowToPlayDialog", () => {
     });
     const headings = within(panel).getAllByRole("heading", { level: 4 });
 
-    expect(boards).toHaveLength(5);
-    expect(headings).toHaveLength(5);
+    expect(boards).toHaveLength(4);
+    expect(headings).toHaveLength(4);
   });
 
   test("採点のタブで、速さの満点と0点になる時間を score.ts の値で言うこと", () => {

@@ -12,6 +12,10 @@ import {
   inspectPearlLoopBoard,
   type PearlLoopBoardStatus,
 } from "@/games/pearl-loop/puzzle/rules";
+import type {
+  PearlLoopCycleDirection,
+  PearlLoopInputMode,
+} from "@/games/pearl-loop/puzzle/transitions";
 import {
   calculatePearlLoopPlayScore,
   calculatePearlLoopSpeedScoreRule,
@@ -19,19 +23,16 @@ import {
 } from "@/games/pearl-loop/score";
 import {
   beginPearlLoopSessionStroke,
-  cancelPearlLoopSessionStroke,
   canRestartPearlLoopSession,
   canUndoPearlLoopSession,
   createPearlLoopSession,
   cyclePearlLoopSessionEdge,
   endPearlLoopSessionStroke,
   getPearlLoopSessionResult,
-  listPearlLoopErasingEdges,
   movePearlLoopSessionStroke,
   type PearlLoopSession,
   type PearlLoopSessionResult,
   restartPearlLoopSession,
-  tapPearlLoopSessionEdge,
   undoPearlLoopSession,
 } from "@/games/pearl-loop/session/session";
 import {
@@ -45,12 +46,14 @@ import {
   useSessionElapsedMs,
 } from "@/games/play";
 import {
+  type PlayStateCodec,
   restorePlayState,
   savePlayState,
 } from "@/games/play-state-persistence";
 import { createProblemId, type ProblemId } from "@/games/problem-id";
 import { selectProblemAvoiding } from "@/games/problem-selection";
 import { calculateTimeDeltaMs, type SpeedScoreRule } from "@/games/score";
+import { isRecordObject } from "@/lib/type-guards";
 
 export type PearlLoopResult = PearlLoopSessionResult & {
   workload: PearlLoopPlayWorkload;
@@ -78,7 +81,7 @@ export function createPearlLoopResult(
 
 /**
  * 今の盤面が、どうして今の姿になったか。
- * `operated` は、盤面をなぞったり押したりした結果。`returned` は、待った・盤面を戻す・打ち切られたなぞりなどで、
+ * `operated` は、盤面をなぞったり押したりした結果。`returned` は、待ったや盤面を戻す操作などで、
  * 前の盤面や何も引いていない盤面にした結果。
  */
 export type PearlLoopBoardOrigin = "operated" | "returned";
@@ -95,13 +98,12 @@ export type PearlLoopPlay = GamePlay<
     edgeStates: PearlLoopEdgeStates;
     boardOrigin: PearlLoopBoardOrigin;
     boardStatus: PearlLoopBoardStatus;
-    erasingEdges: readonly number[];
-    tapEdge: (edge: number) => void;
-    cycleEdge: (edge: number) => void;
+    inputMode: PearlLoopInputMode;
+    toggleCrossInput: () => void;
+    cycleEdge: (edge: number, direction: PearlLoopCycleDirection) => void;
     beginStroke: (cell: number) => void;
     moveStroke: (cell: number) => void;
     endStroke: () => void;
-    cancelStroke: () => void;
   };
 
 type PearlLoopPlayState = {
@@ -110,6 +112,7 @@ type PearlLoopPlayState = {
   session: PearlLoopSession;
   boardOrigin: PearlLoopBoardOrigin;
   progress: GameProgress;
+  inputMode: PearlLoopInputMode;
 };
 
 function createPlayState(
@@ -122,8 +125,22 @@ function createPlayState(
     session: createPearlLoopSession(problem, startedAt),
     boardOrigin: "returned",
     progress: "playing",
+    inputMode: "thread",
   };
 }
+
+// 切り替えを持たない保存も、盤面を捨てずに、糸を引く側から続ける。
+const playStateCodec: PlayStateCodec<PearlLoopPlayState> = {
+  serialize: (state) => state,
+  deserialize(value) {
+    return isRecordObject(value)
+      ? ({
+          ...value,
+          inputMode: value.inputMode === "cross" ? "cross" : "thread",
+        } as PearlLoopPlayState)
+      : null;
+  },
+};
 
 function changeSession(
   play: PearlLoopPlayState,
@@ -133,6 +150,17 @@ function changeSession(
   return session === play.session
     ? play
     : applyPlaySession({ ...play, boardOrigin }, session);
+}
+
+function toggleCrossInputInPlay(play: PearlLoopPlayState): PearlLoopPlayState {
+  return play.progress === "playing"
+    ? {
+        ...play,
+        // 1回のなぞりに糸と×が混ざらないよう、なぞりの途中ならそこまでで終える。
+        session: endPearlLoopSessionStroke(play.session),
+        inputMode: play.inputMode === "cross" ? "thread" : "cross",
+      }
+    : play;
 }
 
 function selectProblem(
@@ -161,11 +189,14 @@ export function usePearlLoopPlay(
           initialProblem ?? selectProblem(difficulty, avoidedProblemId),
           Date.now(),
         ),
-      { createHistoryEntry: (session) => session.puzzleState },
+      {
+        codec: playStateCodec,
+        createHistoryEntry: (session) => session.puzzleState,
+      },
     ),
   );
   useEffect(
-    () => savePlayState("pearl-loop", playProblemId, play),
+    () => savePlayState("pearl-loop", playProblemId, play, playStateCodec),
     [playProblemId, play],
   );
   const { session, progress, problemIdentity, workload } = play;
@@ -173,38 +204,36 @@ export function usePearlLoopPlay(
   const elapsedMs = useSessionElapsedMs(session);
 
   const operate = useCallback(
-    (change: (current: PearlLoopSession) => PearlLoopSession) => {
-      setPlay((current) =>
-        changeSession(current, change(current.session), "operated"),
-      );
-    },
-    [],
-  );
-
-  const returnBoard = useCallback(
-    (change: (current: PearlLoopSession) => PearlLoopSession) => {
-      setPlay((current) =>
-        changeSession(current, change(current.session), "returned"),
-      );
-    },
-    [],
-  );
-
-  const tapEdge = useCallback(
-    (edge: number) => {
+    (
+      change: (
+        current: PearlLoopSession,
+        operatedAt: number,
+        inputMode: PearlLoopInputMode,
+      ) => PearlLoopSession,
+    ) => {
       const operatedAt = Date.now();
-      operate((current) => tapPearlLoopSessionEdge(current, edge, operatedAt));
+      setPlay((current) =>
+        changeSession(
+          current,
+          change(current.session, operatedAt, current.inputMode),
+          "operated",
+        ),
+      );
     },
-    [operate],
+    [],
   );
 
   const cycleEdge = useCallback(
-    (edge: number) => {
-      const operatedAt = Date.now();
-      operate((current) =>
-        cyclePearlLoopSessionEdge(current, edge, operatedAt),
-      );
-    },
+    (edge: number, direction: PearlLoopCycleDirection) =>
+      operate((current, operatedAt, inputMode) =>
+        cyclePearlLoopSessionEdge(
+          current,
+          edge,
+          direction,
+          operatedAt,
+          inputMode,
+        ),
+      ),
     [operate],
   );
 
@@ -215,12 +244,10 @@ export function usePearlLoopPlay(
   );
 
   const moveStroke = useCallback(
-    (cell: number) => {
-      const operatedAt = Date.now();
-      operate((current) =>
-        movePearlLoopSessionStroke(current, cell, operatedAt),
-      );
-    },
+    (cell: number) =>
+      operate((current, operatedAt, inputMode) =>
+        movePearlLoopSessionStroke(current, cell, operatedAt, inputMode),
+      ),
     [operate],
   );
 
@@ -229,20 +256,26 @@ export function usePearlLoopPlay(
     [operate],
   );
 
-  const cancelStroke = useCallback(
-    () => returnBoard(cancelPearlLoopSessionStroke),
-    [returnBoard],
-  );
+  const toggleCrossInput = useCallback(() => {
+    setPlay(toggleCrossInputInPlay);
+  }, []);
 
-  const undo = useCallback(
-    () => returnBoard(undoPearlLoopSession),
-    [returnBoard],
-  );
+  const undo = useCallback(() => {
+    setPlay((current) =>
+      changeSession(current, undoPearlLoopSession(current.session), "returned"),
+    );
+  }, []);
 
-  const restart = useCallback(
-    () => returnBoard(restartPearlLoopSession),
-    [returnBoard],
-  );
+  const restart = useCallback(() => {
+    setPlay((current) => {
+      const next = changeSession(
+        current,
+        restartPearlLoopSession(current.session),
+        "returned",
+      );
+      return next === current ? current : { ...next, inputMode: "thread" };
+    });
+  }, []);
 
   const replay = useCallback(() => {
     const startedAt = Date.now();
@@ -252,6 +285,7 @@ export function usePearlLoopPlay(
         createPearlLoopSession(current.session.problem, startedAt),
       ),
       boardOrigin: "returned",
+      inputMode: "thread",
     }));
   }, []);
 
@@ -294,15 +328,14 @@ export function usePearlLoopPlay(
     edgeStates: session.puzzleState,
     boardOrigin: play.boardOrigin,
     boardStatus,
-    erasingEdges: listPearlLoopErasingEdges(session),
+    inputMode: play.inputMode,
     canUndo: canUndoPearlLoopSession(session),
     canRestart: canRestartPearlLoopSession(session),
-    tapEdge,
+    toggleCrossInput,
     cycleEdge,
     beginStroke,
     moveStroke,
     endStroke,
-    cancelStroke,
     undo,
     restart,
     replay,

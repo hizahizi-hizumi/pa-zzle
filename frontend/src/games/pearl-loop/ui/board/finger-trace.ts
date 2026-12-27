@@ -19,6 +19,18 @@ const TRACE_RELEASE_ADVANCE = 0.5;
 /** 押した所からこの長さだけ動くまでは、押している間の指のずれとみなす。 */
 export const TRACE_START_DISTANCE_PX = 16;
 
+/**
+ * 隣のマスに届かずに離しても、これだけ動いていれば、押したのではなく動いた向きへなぞったとみなす。
+ * 押している間に縦横それぞれ標準偏差 6px で指が動く人が、なぞったことになる割合を 1% 以内に保つ値。
+ */
+export const SWIPE_DISTANCE_PX = 19;
+
+/**
+ * 隣のマスに届かずに離した短い動きを、なぞりとみなす押し始めの範囲（マスの中央から縦横それぞれ）。
+ * これより境目の近くから押し始めたら、押した指が滑ったものとみなし、押した境目を変える。
+ */
+const SWIPE_START_REACH = 0.35;
+
 /** 縦横の小さい方の動きが、大きい方のこの割合を超えたら、なぞった向きが決まらないとみなす。 */
 const SWIPE_DIAGONAL_RATIO = 0.7;
 
@@ -100,6 +112,16 @@ export function listReleasedCells(
   point: BoardPoint,
 ): number[] {
   return listCellsToward(grid, current, point, TRACE_RELEASE_ADVANCE);
+}
+
+/** `point` から押し始めた短い動きを、なぞりとみなすか。 */
+export function canSwipeFrom(grid: PearlLoopGrid, point: BoardPoint): boolean {
+  const { x, y } = clampToCellCenters(grid, point);
+  const center = getCellCenter(grid, findNearestCell(grid, point));
+  return (
+    Math.max(Math.abs(x - center.x), Math.abs(y - center.y)) <=
+    SWIPE_START_REACH
+  );
 }
 
 /** 隣のマスに届かずに離した短いなぞりが指す、始めと終わりのマス。向きが決まらなければ `null`。 */

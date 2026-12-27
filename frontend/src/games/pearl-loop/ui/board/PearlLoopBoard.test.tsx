@@ -14,6 +14,7 @@ import {
 } from "@/games/pearl-loop/puzzle/edge-state";
 import { inspectPearlLoopBoard } from "@/games/pearl-loop/puzzle/rules";
 import { parsePearlLoopThreads } from "@/games/pearl-loop/puzzle/thread-notation";
+import type { PearlLoopInputMode } from "@/games/pearl-loop/puzzle/transitions";
 import {
   PearlLoopBoard,
   type PearlLoopBoardStage,
@@ -34,12 +35,10 @@ const empty = createEmptyPearlLoopEdgeStates(board);
 const CELL_PX = 40;
 
 const callbacks = {
-  onTapEdge: vi.fn(),
   onCycleEdge: vi.fn(),
   onBeginStroke: vi.fn(),
   onMoveStroke: vi.fn(),
   onEndStroke: vi.fn(),
-  onCancelStroke: vi.fn(),
   onClearAnimationComplete: vi.fn(),
 };
 
@@ -47,19 +46,21 @@ function renderBoard(
   edgeStates: PearlLoopEdgeStates,
   {
     stage = "playing",
-    erasingEdges,
+    inputMode,
+    shownBoard = board,
   }: {
     stage?: PearlLoopBoardStage;
-    erasingEdges?: readonly number[];
+    inputMode?: PearlLoopInputMode;
+    shownBoard?: typeof board;
   } = {},
 ) {
   render(
     <PearlLoopBoard
-      board={board}
+      board={shownBoard}
       edgeStates={edgeStates}
-      status={inspectPearlLoopBoard(board, edgeStates)}
+      status={inspectPearlLoopBoard(shownBoard, edgeStates)}
       stage={stage}
-      erasingEdges={erasingEdges}
+      inputMode={inputMode}
       interactionDisabled={stage !== "playing"}
       {...callbacks}
     />,
@@ -122,8 +123,35 @@ describe("PearlLoopBoard", () => {
       fireEvent.pointerMove(getInput(), at(2.2, 0.5));
       fireEvent.pointerUp(getInput(), at(2.2, 0.5));
 
-      expect(callbacks.onTapEdge).toHaveBeenCalledExactlyOnceWith(1);
+      expect(callbacks.onCycleEdge).toHaveBeenCalledExactlyOnceWith(
+        1,
+        "forward",
+      );
       expect(callbacks.onBeginStroke).not.toHaveBeenCalled();
+    });
+
+    test("境目の近くから指が滑っても、押した境目を伝え、なぞったとは伝えないこと", () => {
+      fireEvent.pointerDown(getInput(), at(1.95, 0.5));
+      fireEvent.pointerMove(getInput(), at(1.95, 1));
+      fireEvent.pointerUp(getInput(), at(1.95, 1));
+
+      expect(callbacks.onCycleEdge).toHaveBeenCalledExactlyOnceWith(
+        1,
+        "forward",
+      );
+      expect(callbacks.onBeginStroke).not.toHaveBeenCalled();
+    });
+
+    test("続けて押した2回目がずれて隣の境目に入っても、同じ境目を伝えること", () => {
+      for (const point of [at(1.9, 0.7), at(1.7, 0.9)]) {
+        fireEvent.pointerDown(getInput(), point);
+        fireEvent.pointerUp(getInput(), point);
+      }
+
+      expect(callbacks.onCycleEdge.mock.calls).toEqual([
+        [1, "forward"],
+        [1, "forward"],
+      ]);
     });
 
     test("触れた指の動きを、ブラウザのスクロールやタップの判定に渡さないこと", () => {
@@ -132,14 +160,20 @@ describe("PearlLoopBoard", () => {
       expect(accepted).toBe(false);
     });
 
-    test("右クリックでも境目を押したと伝えること", () => {
+    test.each([
+      ["右クリック", { button: 2 }],
+      ["Control キーを押しながらのクリック", { button: 0, ctrlKey: true }],
+    ])("%sで、境目を逆の順に回すと伝えること", (_, press) => {
       fireEvent.pointerDown(getInput(), {
         ...at(1.5, 1),
         pointerType: "mouse",
-        button: 2,
+        ...press,
       });
 
-      expect(callbacks.onTapEdge).toHaveBeenCalledExactlyOnceWith(10);
+      expect(callbacks.onCycleEdge).toHaveBeenCalledExactlyOnceWith(
+        10,
+        "backward",
+      );
     });
 
     test("マスからマスへなぞると、通ったマスを順に伝え、押したとは伝えないこと", () => {
@@ -151,27 +185,27 @@ describe("PearlLoopBoard", () => {
       expect(callbacks.onBeginStroke).toHaveBeenCalledExactlyOnceWith(0);
       expect(callbacks.onMoveStroke.mock.calls).toEqual([[1], [2], [6]]);
       expect(callbacks.onEndStroke).toHaveBeenCalledOnce();
-      expect(callbacks.onTapEdge).not.toHaveBeenCalled();
+      expect(callbacks.onCycleEdge).not.toHaveBeenCalled();
     });
 
     test("隣のマスに届かずに離した短いなぞりを、動いた向きの1本として伝えること", () => {
-      fireEvent.pointerDown(getInput(), at(0.7, 0.5));
-      fireEvent.pointerMove(getInput(), at(1.14, 0.5));
-      fireEvent.pointerUp(getInput(), at(1.14, 0.5));
+      fireEvent.pointerDown(getInput(), at(0.6, 0.5));
+      fireEvent.pointerMove(getInput(), at(1.1, 0.5));
+      fireEvent.pointerUp(getInput(), at(1.1, 0.5));
 
       expect(callbacks.onBeginStroke).toHaveBeenCalledExactlyOnceWith(0);
       expect(callbacks.onMoveStroke).toHaveBeenCalledExactlyOnceWith(1);
       expect(callbacks.onEndStroke).toHaveBeenCalledOnce();
-      expect(callbacks.onTapEdge).not.toHaveBeenCalled();
+      expect(callbacks.onCycleEdge).not.toHaveBeenCalled();
     });
 
-    test("なぞりの途中で指を取られたら、打ち切りを伝えること", () => {
+    test("なぞりの途中で指を取られたら、そこまでで終えたと伝えること", () => {
       fireEvent.pointerDown(getInput(), at(0.5, 0.5));
       fireEvent.pointerMove(getInput(), at(1.5, 0.5));
       fireEvent.pointerCancel(getInput(), at(1.5, 0.5));
 
-      expect(callbacks.onCancelStroke).toHaveBeenCalledOnce();
-      expect(callbacks.onEndStroke).not.toHaveBeenCalled();
+      expect(callbacks.onMoveStroke).toHaveBeenCalledExactlyOnceWith(1);
+      expect(callbacks.onEndStroke).toHaveBeenCalledOnce();
     });
 
     test("2本目の指を受けないこと", () => {
@@ -186,16 +220,16 @@ describe("PearlLoopBoard", () => {
         isPrimary: false,
       });
 
-      expect(callbacks.onTapEdge).not.toHaveBeenCalled();
+      expect(callbacks.onCycleEdge).not.toHaveBeenCalled();
     });
 
-    test("マウスを境目に乗せると、×が付く所を薄く示すこと", () => {
-      fireEvent.pointerMove(getInput(), {
-        ...at(2, 0.5),
-        pointerType: "mouse",
-      });
+    test("指で押している間は、予告を出さないこと", () => {
+      fireEvent.pointerDown(getInput(), at(2, 0.5));
+      fireEvent.pointerMove(getInput(), at(2.1, 0.5));
 
-      expect(listMarked("data-cross-preview")).toEqual([1]);
+      const previews = listMarked("data-thread-preview");
+
+      expect(previews).toEqual([]);
     });
 
     describe("マウスで境目を押した後の場合", () => {
@@ -219,7 +253,7 @@ describe("PearlLoopBoard", () => {
           pointerType: "mouse",
         });
 
-        const previews = listMarked("data-cross-preview");
+        const previews = listMarked("data-thread-preview");
 
         expect(previews).toEqual(expected);
       });
@@ -252,7 +286,10 @@ describe("PearlLoopBoard", () => {
           shiftKey: true,
         });
 
-        expect(callbacks.onCycleEdge).toHaveBeenCalledExactlyOnceWith(9);
+        expect(callbacks.onCycleEdge).toHaveBeenCalledExactlyOnceWith(
+          9,
+          "forward",
+        );
       });
     });
   });
@@ -289,34 +326,160 @@ describe("PearlLoopBoard", () => {
 
       expect(dotted).toEqual([2, 3, 4, 5, 6, 8, 9, 10, 11]);
     });
-
-    test.each([
-      ["糸", [1, 0.5], 0],
-      ["×", [2, 0.5], 1],
-    ] as const)(
-      "マウスを%sの境目に乗せると、押すと消えることを示すこと",
-      (_, [x, y], expected) => {
-        fireEvent.pointerMove(getInput(), {
-          ...at(x, y),
-          pointerType: "mouse",
-        });
-
-        const previews = {
-          erase: listMarked("data-erase-preview"),
-          cross: listMarked("data-cross-preview"),
-        };
-
-        expect(previews).toEqual({ erase: [expected], cross: [] });
-      },
-    );
   });
 
-  test("離すと消える糸の下に、マスの真ん中の点を出さないこと", () => {
-    renderBoard(empty, { erasingEdges: [3, 4] });
+  describe.each([
+    [
+      "オフ",
+      "thread",
+      { blank: "糸を出す", thread: "糸を×に替える", cross: "×を消す" },
+    ],
+    [
+      "オン",
+      "cross",
+      { blank: "×を出す", thread: "糸を×に替える", cross: "×を消す" },
+    ],
+  ] as const)(
+    "×を付ける切り替えが%sで、マウスを境目に乗せた場合",
+    (_, inputMode, expected) => {
+      const shownByPreview = {
+        糸を出す: { thread: 1, cross: 0, erase: 0 },
+        "×を出す": { thread: 0, cross: 1, erase: 0 },
+        "糸を×に替える": { thread: 0, cross: 1, erase: 1 },
+        "×を消す": { thread: 0, cross: 0, erase: 1 },
+      } as const;
 
-    const dotted = listMarked("data-cell-dot");
+      beforeEach(() => {
+        renderBoard(
+          parsePearlLoopThreads(["╶╴・・", "・・・・", "・・・・"]).with(
+            1,
+            "cross",
+          ),
+          { inputMode },
+        );
+      });
 
-    expect(dotted).toEqual([1, 2, 3, 8, 9, 10, 11]);
+      test.each([
+        ["空白", "blank", [3, 0.5]],
+        ["糸", "thread", [1, 0.5]],
+        ["×", "cross", [2, 0.5]],
+      ] as const)(
+        "%sの境目を押すと変わる姿を、先に見せること",
+        (_state, key, [x, y]) => {
+          fireEvent.pointerMove(getInput(), {
+            ...at(x, y),
+            pointerType: "mouse",
+          });
+
+          const shown = {
+            thread: listMarked("data-thread-preview").length,
+            cross: listMarked("data-cross-preview").length,
+            erase: listMarked("data-erase-preview").length,
+          };
+
+          expect(shown).toEqual(shownByPreview[expected[key]]);
+        },
+      );
+    },
+  );
+
+  describe("×のある盤面で、マウスで短くなぞって離す前の場合", () => {
+    beforeEach(() => {
+      renderBoard(empty.with(0, "cross"));
+      const mouse = { pointerType: "mouse" };
+      fireEvent.pointerDown(getInput(), { ...at(0.6, 0.5), ...mouse });
+      fireEvent.pointerMove(getInput(), { ...at(1.1, 0.5), ...mouse });
+    });
+
+    test("離すと×が糸に替わることを、先に見せること", () => {
+      const shown = {
+        thread: listMarked("data-thread-preview"),
+        erase: listMarked("data-erase-preview"),
+      };
+
+      expect(shown).toEqual({ thread: [0], erase: [0] });
+    });
+  });
+
+  test.each([
+    [
+      "決まりを破った真珠",
+      board,
+      ["・・・・", "・・╶┐", "・・・╵"],
+      7,
+      [null, "7"],
+    ],
+    [
+      "隣のマスで枝分かれした真珠",
+      parsePearlLoopBoard(["....", ".W..", "...."]),
+      ["・・╷・", "╶─┤・", "・・╵・"],
+      5,
+      [null],
+    ],
+  ])(
+    "%sでは、これから出す赤い縁取りと、外れる合った縁取りだけを待たせること",
+    (_, shownBoard, rows, cell, expected) => {
+      renderBoard(parsePearlLoopThreads(rows), { shownBoard });
+
+      const waitingRims = Array.from(
+        getBoard().querySelectorAll(
+          `[data-pearl="${cell}"] circle[data-marked]`,
+        ),
+        (rim) => rim.getAttribute("data-rim"),
+      );
+
+      expect(waitingRims).toEqual(expected);
+    },
+  );
+
+  test("枝分かれの赤い点を、待ってから出すこと", () => {
+    renderBoard(parsePearlLoopThreads(["・╷・・", "╶┼╴・", "・╵・・"]));
+
+    const dot = getBoard().querySelector("[data-branching]");
+
+    expect(dot?.hasAttribute("data-marked")).toBe(true);
+  });
+
+  describe("マウスで続けて押した2回目が、隣の境目へずれた場合", () => {
+    beforeEach(() => {
+      renderBoard(empty);
+      const mouse = { pointerType: "mouse" };
+      fireEvent.pointerDown(getInput(), { ...at(1.9, 0.7), ...mouse });
+      fireEvent.pointerUp(getInput(), { ...at(1.9, 0.7), ...mouse });
+      fireEvent.pointerMove(getInput(), { ...at(1.7, 0.9), ...mouse });
+    });
+
+    test("押している間は、変わらない隣の境目の予告を出さないこと", () => {
+      const before = listMarked("data-thread-preview");
+      fireEvent.pointerDown(getInput(), {
+        ...at(1.7, 0.9),
+        pointerType: "mouse",
+      });
+      const pressing = listMarked("data-thread-preview");
+
+      expect({ before, pressing }).toEqual({ before: [10], pressing: [1] });
+    });
+  });
+
+  describe("真珠が決まりに合った盤面の場合", () => {
+    const loop = ["┌──┐", "│・・│", "└──┘"];
+
+    test.each([
+      ["playing", true],
+      ["clearing", false],
+    ] as const)(
+      "%s で、×へ進む途中かもしれない間だけ、縁取りを待ってから出すこと",
+      (stage, expected) => {
+        renderBoard(parsePearlLoopThreads(loop), { stage });
+
+        const waits = Array.from(
+          getBoard().querySelectorAll("[data-rim]"),
+          (rim) => rim.hasAttribute("data-marked"),
+        );
+
+        expect(waits).toEqual([expected, expected]);
+      },
+    );
   });
 
   test("糸と×と、合った真珠を描くこと", () => {
@@ -378,19 +541,6 @@ describe("PearlLoopBoard", () => {
     },
   );
 
-  test("なぞって消している糸の跡を、残っている糸と分けて示すこと", () => {
-    renderBoard(parsePearlLoopThreads(["╶╴・・", "・・・・", "・・・・"]), {
-      erasingEdges: [1, 2],
-    });
-
-    const marks = {
-      threads: listMarkedTexts("data-thread"),
-      erasing: listMarkedTexts("data-erasing"),
-    };
-
-    expect(marks).toEqual({ threads: ["0 1"], erasing: ["1 2 3"] });
-  });
-
   describe("解き終えた盤面の場合", () => {
     beforeEach(() => {
       renderBoard(
@@ -407,7 +557,7 @@ describe("PearlLoopBoard", () => {
       fireEvent.pointerDown(getInput(), at(2, 0.5));
       fireEvent.pointerUp(getInput(), at(2, 0.5));
 
-      expect(callbacks.onTapEdge).not.toHaveBeenCalled();
+      expect(callbacks.onCycleEdge).not.toHaveBeenCalled();
     });
   });
 

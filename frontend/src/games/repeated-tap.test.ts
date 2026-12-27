@@ -1,4 +1,4 @@
-import { resolveTappedEdge } from "@/games/loop-puzzle/ui/board/repeated-tap";
+import { resolveTappedEdge } from "@/games/repeated-tap";
 
 describe("resolveTappedEdge", () => {
   const previous = { edge: 3, clientX: 100, clientY: 100, timeStamp: 1_000 };
