@@ -1,3 +1,4 @@
+import { Eraser } from "lucide-react";
 import type { ReactNode } from "react";
 import { ActionKey } from "@/games/kotoba-ate/ui/keyboard/KotobaAteKeyboard/ActionKey";
 import { KOTOBA_ATE_KEY_LABELS } from "@/games/kotoba-ate/ui/keyboard/key-labels";
@@ -24,12 +25,18 @@ export function EraseKey({
   const handlers = useRepeatingHandlers(onPress, pressTiming, disabled);
   return (
     <ActionKey
+      round
       state={idle ? "unavailable" : "available"}
       disabled={disabled}
       handlers={handlers}
       overlay={overlay}
     >
-      <span className="font-medium">{KOTOBA_ATE_KEY_LABELS.erase}</span>
+      <Eraser
+        aria-hidden="true"
+        className="size-[calc(var(--action-height)/2)]"
+        strokeWidth={1.5}
+      />
+      <span className="sr-only">{KOTOBA_ATE_KEY_LABELS.erase}</span>
     </ActionKey>
   );
 }

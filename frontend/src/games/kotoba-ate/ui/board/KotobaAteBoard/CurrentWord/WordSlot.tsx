@@ -7,7 +7,7 @@ import type {
   KotobaAteWordSlotContent,
   KotobaAteWordSlotView,
 } from "@/games/kotoba-ate/ui/board/word-slot-view";
-import { knownKanaFontClassName } from "@/games/kotoba-ate/ui/kana-font";
+import { knownKanaWeightClassName } from "@/games/kotoba-ate/ui/kana-font";
 import { keyFocusClassName } from "@/games/kotoba-ate/ui/keyboard/key-focus";
 import { useReleaseHandlers } from "@/games/kotoba-ate/ui/keyboard/key-press";
 import { describeKotobaAteKana } from "@/games/kotoba-ate/ui/mark-names";
@@ -23,7 +23,7 @@ type WordSlotProps = {
   overlay?: ReactNode;
 };
 
-const knownClassName = `${knownKanaFontClassName} text-play-given`;
+const knownClassName = `${knownKanaWeightClassName} text-play-given`;
 const placedClassName = "font-medium text-play-own";
 const replyTransitionClassName =
   "transition-[color,opacity] duration-(--kana-change) ease-standard motion-reduce:transition-none";

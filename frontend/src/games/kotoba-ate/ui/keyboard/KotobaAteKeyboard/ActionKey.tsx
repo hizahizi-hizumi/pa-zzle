@@ -9,6 +9,7 @@ type ActionKeyState = "available" | "ready" | "waiting" | "unavailable";
 type ActionKeyProps = {
   state?: ActionKeyState;
   accessibleName?: string;
+  round?: boolean;
   disabled?: boolean;
   handlers: KeyPressHandlers;
   children: ReactNode;
@@ -20,6 +21,7 @@ function ignoreClick() {}
 export function ActionKey({
   state = "available",
   accessibleName,
+  round = false,
   disabled = false,
   handlers,
   children,
@@ -43,6 +45,7 @@ export function ActionKey({
         recessed={state === "waiting"}
         disabled={disabled}
         unavailable={state === "unavailable"}
+        round={round}
         overlay={overlay}
         onClick={ignoreClick}
       >
