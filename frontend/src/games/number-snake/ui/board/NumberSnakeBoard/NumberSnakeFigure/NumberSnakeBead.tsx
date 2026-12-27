@@ -6,6 +6,7 @@ import type {
 } from "@/games/number-snake/ui/board/NumberSnakeBoard/number-beads";
 import {
   emphasizedScales,
+  S,
   numberEmphasisTransitionClassName,
 } from "@/games/number-snake/ui/board/number-emphasis";
 
@@ -107,6 +108,30 @@ export function NumberSnakeBead({
                   />
                 ))}
               <path d={path} />
+              {nearestToSelected && S === "q" && (
+                <circle
+                  r={22.5}
+                  fill="none"
+                  stroke={
+                    given || separated
+                      ? "var(--play-touch)"
+                      : "var(--play-own-color)"
+                  }
+                  strokeWidth={1.8}
+                />
+              )}
+              {nearestToSelected && (S === "p" || S === "r") && (
+                <g transform={end ? "scale(1)" : undefined}>
+                  <path
+                    d={path}
+                    fill="none"
+                    stroke="var(--play-fixed)"
+                    strokeWidth={2 / scale}
+                    transform={`scale(${S === "p" ? 1.24 : 1.4})`}
+                    vectorEffect="none"
+                  />
+                </g>
+              )}
               {shape === "head" && <NumberSnakeEyes />}
             </g>
           </g>
