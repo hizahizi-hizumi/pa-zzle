@@ -1,3 +1,4 @@
+import { M, MemoTrial, UndoTrial } from "@/components/MemoTrial";
 import { useRef } from "react";
 import { GamePlayFrame } from "@/components/GamePlayFrame";
 import { PlayToolButton } from "@/components/PlayToolButton";
@@ -177,7 +178,8 @@ export function SkyscrapersPlay({
             besideBoardOnWideScreen
             onInputHeight={onInputHeight}
           />
-          <div className="flex h-12 items-center justify-between">
+          <div className="flex min-h-12 items-center justify-between">
+            {M === "now" ? (<>
             <UndoButton disabled={!canUndo} onUndo={onUndo} />
             <div className="w-1/4 lg:landscape:w-24">
               <PlayToolButton
@@ -188,6 +190,10 @@ export function SkyscrapersPlay({
                 {MEMO_INPUT_LABEL}
               </PlayToolButton>
             </div>
+            </>) : (<>
+              <UndoTrial disabled={!canUndo} onUndo={onUndo} />
+              <MemoTrial on={inputMode === "memo"} disabled={!playing} onToggle={onToggleMemoInput} />
+            </>)}
           </div>
         </footer>
       </div>

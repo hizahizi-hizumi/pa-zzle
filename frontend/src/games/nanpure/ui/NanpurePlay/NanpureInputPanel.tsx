@@ -1,3 +1,4 @@
+import { EraseTrial, M, MemoTrial, UndoTrial } from "@/components/MemoTrial";
 import { PlayToolButton } from "@/components/PlayToolButton";
 import { UndoButton } from "@/components/UndoButton";
 import type { NanpureDigit } from "@/games/nanpure/puzzle/board";
@@ -52,6 +53,7 @@ export function NanpureInputPanel({
         })}
         onInputDigit={onInputDigit}
       />
+      {M === "now" ? (
       <div className="flex h-12 items-center gap-play-groups">
         <div className="mr-auto flex">
           <UndoButton
@@ -81,6 +83,16 @@ export function NanpureInputPanel({
           </PlayToolButton>
         </div>
       </div>
+      ) : (
+        <div className="flex min-h-12 items-center justify-between">
+          <UndoTrial disabled={!interactionEnabled || !canUndo} onUndo={onUndo} />
+          <EraseTrial
+            disabled={!interactionEnabled || !selectedIsEditable || (!selectedHasAnswer && selectedNotes.length === 0)}
+            onErase={onErase}
+          />
+          <MemoTrial on={notesMode} disabled={!interactionEnabled} onToggle={onToggleNotesMode} />
+        </div>
+      )}
     </footer>
   );
 }
