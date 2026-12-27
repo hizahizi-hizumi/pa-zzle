@@ -1,6 +1,5 @@
 import { createGameCatalogEntry } from "@/app/game-integration/create-game-catalog-entry";
 import { RecordedFukumenzanResult } from "@/app/game-integration/fukumenzan/RecordedFukumenzanResult";
-import { FUKUMENZAN_DISPLAY_NAME } from "@/games/fukumenzan/display-name";
 import {
   isFukumenzanPlayRecord,
   restoreFukumenzanRecordedResult,
@@ -11,7 +10,7 @@ import {
   listFukumenzanPoolProblemIds,
 } from "@/games/fukumenzan/problem/problem-pool";
 import { canSelectFukumenzanProblemById } from "@/games/fukumenzan/problem-selection";
-import { fukumenzanPictogram } from "@/games/fukumenzan/ui/fukumenzan-pictogram";
+import { fukumenzanGameIdentity } from "@/games/fukumenzan/ui/fukumenzan-game-identity";
 import { fukumenzanPlayRecordDisplay } from "@/games/fukumenzan/ui/play-record-display";
 import {
   formatFukumenzanProblemFeatures,
@@ -19,8 +18,7 @@ import {
 } from "@/games/fukumenzan/ui/problem-features";
 
 export const fukumenzanCatalogEntry = createGameCatalogEntry({
-  name: FUKUMENZAN_DISPLAY_NAME,
-  pictogram: fukumenzanPictogram,
+  identity: fukumenzanGameIdentity,
   homePath: "/puzzles/fukumenzan",
   playRecordDisplay: fukumenzanPlayRecordDisplay,
   isPlayRecord: isFukumenzanPlayRecord,

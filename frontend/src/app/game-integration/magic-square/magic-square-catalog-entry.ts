@@ -1,6 +1,5 @@
 import { createGameCatalogEntry } from "@/app/game-integration/create-game-catalog-entry";
 import { RecordedMagicSquareResult } from "@/app/game-integration/magic-square/RecordedMagicSquareResult";
-import { MAGIC_SQUARE_DISPLAY_NAME } from "@/games/magic-square/display-name";
 import {
   isMagicSquarePlayRecord,
   restoreMagicSquareRecordedResult,
@@ -11,7 +10,7 @@ import {
   magicSquareProblemFeatureAxes,
 } from "@/games/magic-square/problem/problem-pool";
 import { canSelectMagicSquareProblemById } from "@/games/magic-square/problem-selection";
-import { magicSquarePictogram } from "@/games/magic-square/ui/magic-square-pictogram";
+import { magicSquareGameIdentity } from "@/games/magic-square/ui/magic-square-game-identity";
 import { magicSquarePlayRecordDisplay } from "@/games/magic-square/ui/play-record-display";
 import {
   formatMagicSquareProblemFeatures,
@@ -19,8 +18,7 @@ import {
 } from "@/games/magic-square/ui/problem-features";
 
 export const magicSquareCatalogEntry = createGameCatalogEntry({
-  name: MAGIC_SQUARE_DISPLAY_NAME,
-  pictogram: magicSquarePictogram,
+  identity: magicSquareGameIdentity,
   homePath: "/puzzles/magic-square",
   playRecordDisplay: magicSquarePlayRecordDisplay,
   isPlayRecord: isMagicSquarePlayRecord,

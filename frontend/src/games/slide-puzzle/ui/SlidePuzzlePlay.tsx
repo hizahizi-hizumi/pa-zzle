@@ -1,12 +1,10 @@
 import { useEffect, useRef } from "react";
-
 import { GamePlayFrame } from "@/components/GamePlayFrame";
 import type {
   GamePlayScreenProps,
   RestartableGamePlayScreenProps,
 } from "@/games/play";
 import type { SlidePuzzleDifficulty } from "@/games/slide-puzzle/difficulty";
-import { SLIDE_PUZZLE_DISPLAY_NAME } from "@/games/slide-puzzle/display-name";
 import type {
   SlidePuzzleOperation,
   SlidePuzzleResult,
@@ -15,8 +13,7 @@ import type { SlidePuzzleTileDirection } from "@/games/slide-puzzle/puzzle/rules
 import type { SlidePuzzleBoard as SlidePuzzleBoardState } from "@/games/slide-puzzle/puzzle/state";
 import { SlidePuzzleBoard } from "@/games/slide-puzzle/ui/board/SlidePuzzleBoard";
 import { SlidePuzzleResultScreen } from "@/games/slide-puzzle/ui/result/SlidePuzzleResultScreen";
-import { SlidePuzzleGround } from "@/games/slide-puzzle/ui/SlidePuzzleGround";
-import { slidePuzzleGroundDesign } from "@/games/slide-puzzle/ui/slide-puzzle-ground-design";
+import { slidePuzzleGameIdentity } from "@/games/slide-puzzle/ui/slide-puzzle-game-identity";
 import { useSlidePuzzleSoundEffects } from "@/games/slide-puzzle/ui/use-slide-puzzle-sound-effects";
 
 type SlidePuzzlePlayProps = GamePlayScreenProps<
@@ -101,9 +98,7 @@ export function SlidePuzzlePlay({
       ref={playAreaRef}
       progress={progress}
       result={result}
-      title={SLIDE_PUZZLE_DISPLAY_NAME}
-      background={<SlidePuzzleGround />}
-      groundDesign={slidePuzzleGroundDesign}
+      game={slidePuzzleGameIdentity}
       metrics={[
         { type: "count", label: "手数", count: moveCount },
         { type: "elapsed-time", elapsedMs },

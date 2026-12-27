@@ -19,7 +19,6 @@ import {
   PLAY_OPERATION_LABELS,
   SCORE_ITEM_LABELS,
 } from "@/games/play-vocabulary";
-import { SKYSCRAPERS_DISPLAY_NAME } from "@/games/skyscrapers/display-name";
 import { skyscrapersBoardSizes } from "@/games/skyscrapers/problem/problem";
 import {
   SKYSCRAPERS_RETRACTION_PENALTY,
@@ -49,18 +48,13 @@ import {
   SKYSCRAPERS_RETRACTION_LABEL,
   SKYSCRAPERS_RETRACTION_UNIT,
 } from "@/games/skyscrapers/ui/score-vocabulary";
+import { skyscrapersGameIdentity } from "@/games/skyscrapers/ui/skyscrapers-game-identity";
 import { skyscrapersGroundDesign } from "@/games/skyscrapers/ui/skyscrapers-ground-design";
-import { skyscrapersPictogram } from "@/games/skyscrapers/ui/skyscrapers-pictogram";
 
 type SkyscrapersHowToPlayDialogProps = {
   open: boolean;
   onClose: () => void;
   onOpenTutorial?: () => void;
-};
-
-const game = {
-  name: SKYSCRAPERS_DISPLAY_NAME,
-  pictogram: skyscrapersPictogram,
 };
 
 const { undo, restart } = PLAY_OPERATION_LABELS;
@@ -143,8 +137,7 @@ export function SkyscrapersHowToPlayDialog({
   return (
     <HowToPlayOverlay
       open={open}
-      game={game}
-      groundDesign={skyscrapersGroundDesign}
+      game={skyscrapersGameIdentity}
       description="すべての空き地に/ビルを/建てて/街の外から/見えるビルの数を/外の数字に/合わせる/パズルです。"
       goal={<GoalPlayback />}
       onClose={onClose}

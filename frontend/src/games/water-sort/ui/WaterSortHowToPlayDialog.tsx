@@ -13,7 +13,6 @@ import {
   PLAY_OPERATION_LABELS,
   SCORE_ITEM_LABELS,
 } from "@/games/play-vocabulary";
-import { WATER_SORT_DISPLAY_NAME } from "@/games/water-sort/display-name";
 import {
   WATER_SORT_SCORE_MAXIMUMS,
   WATER_SORT_SPEED_ZERO_SCORE_RATIO,
@@ -35,16 +34,13 @@ import {
   TouchableExample,
   type TouchableExampleCaption,
 } from "@/games/water-sort/ui/WaterSortHowToPlayDialog/TouchableExample";
-import { waterSortGroundDesign } from "@/games/water-sort/ui/water-sort-ground-design";
-import { waterSortPictogram } from "@/games/water-sort/ui/water-sort-pictogram";
+import { waterSortGameIdentity } from "@/games/water-sort/ui/water-sort-game-identity";
 
 type WaterSortHowToPlayDialogProps = {
   open: boolean;
   onClose: () => void;
   onOpenTutorial?: () => void;
 };
-
-const game = { name: WATER_SORT_DISPLAY_NAME, pictogram: waterSortPictogram };
 
 const { undo, restart } = PLAY_OPERATION_LABELS;
 
@@ -157,8 +153,7 @@ export function WaterSortHowToPlayDialog({
   return (
     <HowToPlayOverlay
       open={open}
-      game={game}
-      groundDesign={waterSortGroundDesign}
+      game={waterSortGameIdentity}
       description="試験管の液を/注ぎ分けて/印ごとに/1本の試験管に/そろえる/パズルです。"
       goal={<GoalPlayback />}
       onClose={onClose}

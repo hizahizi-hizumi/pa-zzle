@@ -13,7 +13,6 @@ import { HowToPlayScoreRow } from "@/components/HowToPlayScoreRow";
 import { HowToPlaySection } from "@/components/HowToPlaySection";
 import { playMenuOperationItems } from "@/components/play-menu-operations";
 import { UndoButton } from "@/components/UndoButton";
-import { PEARL_LOOP_DISPLAY_NAME } from "@/games/pearl-loop/display-name";
 import {
   PEARL_LOOP_SCORE_MAXIMUMS,
   PEARL_LOOP_SPEED_ZERO_SCORE_RATIO,
@@ -34,8 +33,7 @@ import {
 } from "@/games/pearl-loop/ui/PearlLoopHowToPlayDialog/figure-boards";
 import { GoalPlayback } from "@/games/pearl-loop/ui/PearlLoopHowToPlayDialog/GoalPlayback";
 import { TouchableExample } from "@/games/pearl-loop/ui/PearlLoopHowToPlayDialog/TouchableExample";
-import { pearlLoopGroundDesign } from "@/games/pearl-loop/ui/pearl-loop-ground-design";
-import { pearlLoopPictogram } from "@/games/pearl-loop/ui/pearl-loop-pictogram";
+import { pearlLoopGameIdentity } from "@/games/pearl-loop/ui/pearl-loop-game-identity";
 import {
   PLAY_OPERATION_LABELS,
   SCORE_ITEM_LABELS,
@@ -46,8 +44,6 @@ type PearlLoopHowToPlayDialogProps = {
   onClose: () => void;
   onOpenTutorial?: () => void;
 };
-
-const game = { name: PEARL_LOOP_DISPLAY_NAME, pictogram: pearlLoopPictogram };
 
 const { undo, restart } = PLAY_OPERATION_LABELS;
 
@@ -126,8 +122,7 @@ export function PearlLoopHowToPlayDialog({
   return (
     <HowToPlayOverlay
       open={open}
-      game={game}
-      groundDesign={pearlLoopGroundDesign}
+      game={pearlLoopGameIdentity}
       description="真珠を/糸でつないで/1つの輪を/作る/パズルです。"
       goal={<GoalPlayback />}
       onClose={onClose}

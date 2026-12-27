@@ -2,10 +2,8 @@ import { type ReactNode, type Ref, useState } from "react";
 
 import { BrandIdentityHeader } from "@/components/BrandIdentityHeader";
 import { BrowserBottomSurface } from "@/components/BrowserBottomSurface";
-import {
-  type PlayGroundDesign,
-  PlayGroundOverlay,
-} from "@/components/PlayGroundOverlay";
+import type { GameIdentity } from "@/components/game-identity";
+import { PlayGroundOverlay } from "@/components/PlayGroundOverlay";
 import { PlayHeader } from "@/components/PlayHeader";
 import { playGroundTextClassName } from "@/components/play-ground-text";
 import type { PlayHeaderMetric } from "@/components/play-header-metric";
@@ -29,10 +27,8 @@ type GamePlayFrameProps<Result> = Pick<
   | "renderSettingsDialog"
 > &
   Partial<RestartableGamePlayScreenProps> & {
-    title: string;
+    game: GameIdentity;
     entryAnimation?: boolean;
-    background?: ReactNode;
-    groundDesign: PlayGroundDesign;
     metrics: readonly PlayHeaderMetric[];
     trailingAction?: ReactNode;
     renderResultScreen: (result: Result) => ReactNode;
@@ -44,10 +40,8 @@ type GamePlayFrameProps<Result> = Pick<
 export function GamePlayFrame<Result>({
   progress,
   result,
-  title,
+  game,
   entryAnimation = true,
-  background,
-  groundDesign,
   metrics,
   trailingAction,
   canRestart,
@@ -72,7 +66,7 @@ export function GamePlayFrame<Result>({
   return (
     <section
       ref={ref}
-      {...getPlaySceneAttributes(groundDesign)}
+      {...getPlaySceneAttributes(game.groundDesign)}
       className="fixed inset-0 z-(--layer-overlay) flex min-h-svh flex-col overflow-hidden bg-[var(--browser-surface,var(--background))]"
     >
       <div
@@ -80,7 +74,7 @@ export function GamePlayFrame<Result>({
         data-browser-surface="child"
         className="pointer-events-none absolute inset-0 -z-10"
       >
-        {background ?? <div className="size-full bg-background" />}
+        <div className="size-full bg-play-ground" />
       </div>
       <BrandIdentityHeader pinned seeThrough />
       <div
@@ -92,7 +86,7 @@ export function GamePlayFrame<Result>({
       >
         <div className={cn("contents", playGroundTextClassName)}>
           <PlayHeader
-            title={title}
+            title={game.name}
             metrics={metrics}
             trailingAction={trailingAction}
             canRestart={canRestart}

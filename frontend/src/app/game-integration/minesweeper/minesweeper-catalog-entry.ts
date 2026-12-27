@@ -1,9 +1,6 @@
 import { createGameCatalogEntry } from "@/app/game-integration/create-game-catalog-entry";
 import { RecordedMinesweeperResult } from "@/app/game-integration/minesweeper/RecordedMinesweeperResult";
-import {
-  MINESWEEPER_DISPLAY_NAME,
-  MINESWEEPER_DISPLAY_NAME_WORDS,
-} from "@/games/minesweeper/display-name";
+import { MINESWEEPER_DISPLAY_NAME_WORDS } from "@/games/minesweeper/display-name";
 import {
   isMinesweeperPlayRecord,
   restoreMinesweeperRecordedResult,
@@ -14,7 +11,7 @@ import {
   minesweeperProblemFeatureAxes,
 } from "@/games/minesweeper/problem/problem-pool";
 import { canSelectMinesweeperProblemById } from "@/games/minesweeper/problem-selection";
-import { minesweeperPictogram } from "@/games/minesweeper/ui/minesweeper-pictogram";
+import { minesweeperGameIdentity } from "@/games/minesweeper/ui/minesweeper-game-identity";
 import { minesweeperPlayRecordDisplay } from "@/games/minesweeper/ui/play-record-display";
 import {
   formatMinesweeperProblemFeatures,
@@ -22,9 +19,8 @@ import {
 } from "@/games/minesweeper/ui/problem-features";
 
 export const minesweeperCatalogEntry = createGameCatalogEntry({
-  name: MINESWEEPER_DISPLAY_NAME,
+  identity: minesweeperGameIdentity,
   nameWords: MINESWEEPER_DISPLAY_NAME_WORDS,
-  pictogram: minesweeperPictogram,
   homePath: "/puzzles/minesweeper",
   playRecordDisplay: minesweeperPlayRecordDisplay,
   isPlayRecord: isMinesweeperPlayRecord,

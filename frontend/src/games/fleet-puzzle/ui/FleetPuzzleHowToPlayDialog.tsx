@@ -13,9 +13,7 @@ import { HowToPlayScoreRow } from "@/components/HowToPlayScoreRow";
 import { HowToPlaySection } from "@/components/HowToPlaySection";
 import { howToPlayAvailabilityClassNames } from "@/components/how-to-play-availability";
 import { playMenuOperationItems } from "@/components/play-menu-operations";
-import { getPlaySceneAttributes } from "@/components/play-scene";
 import { UndoButton } from "@/components/UndoButton";
-import { FLEET_PUZZLE_DISPLAY_NAME } from "@/games/fleet-puzzle/display-name";
 import {
   FLEET_PUZZLE_RETRACTED_SHIP_PENALTY,
   FLEET_PUZZLE_SCORE_MAXIMUMS,
@@ -25,7 +23,6 @@ import {
   type FleetPuzzleArrowKeyMove,
   fleetPuzzleArrowKeys,
 } from "@/games/fleet-puzzle/ui/board/keyboard-input";
-import { FleetPuzzleGround } from "@/games/fleet-puzzle/ui/FleetPuzzleGround";
 import {
   apartExamples,
   clueExamples,
@@ -46,8 +43,7 @@ import {
   TouchableExample,
 } from "@/games/fleet-puzzle/ui/FleetPuzzleHowToPlayDialog/TouchableExample";
 import { TouchableSelectMarkExample } from "@/games/fleet-puzzle/ui/FleetPuzzleHowToPlayDialog/TouchableSelectMarkExample";
-import { fleetPuzzleGroundDesign } from "@/games/fleet-puzzle/ui/fleet-puzzle-ground-design";
-import { fleetPuzzlePictogram } from "@/games/fleet-puzzle/ui/fleet-puzzle-pictogram";
+import { fleetPuzzleGameIdentity } from "@/games/fleet-puzzle/ui/fleet-puzzle-game-identity";
 import { FLEET_PUZZLE_RETRACTED_SHIP_LABEL } from "@/games/fleet-puzzle/ui/score-vocabulary";
 import {
   PLAY_OPERATION_LABELS,
@@ -58,11 +54,6 @@ type FleetPuzzleHowToPlayDialogProps = {
   open: boolean;
   onClose: () => void;
   onOpenTutorial?: () => void;
-};
-
-const game = {
-  name: FLEET_PUZZLE_DISPLAY_NAME,
-  pictogram: fleetPuzzlePictogram,
 };
 
 const { undo, restart } = PLAY_OPERATION_LABELS;
@@ -158,15 +149,6 @@ function renderExamples(examples: readonly ExampleWithCaption[]) {
   ));
 }
 
-const ground = (
-  <div
-    {...getPlaySceneAttributes(fleetPuzzleGroundDesign)}
-    className="size-full"
-  >
-    <FleetPuzzleGround />
-  </div>
-);
-
 function renderRuleExamples(
   rule: Extract<FleetPuzzleExampleCaption, { kind: "rule" }>["rule"],
   examples: readonly FleetPuzzleHowToPlayExample[],
@@ -184,8 +166,7 @@ export function FleetPuzzleHowToPlayDialog({
   return (
     <HowToPlayOverlay
       open={open}
-      game={game}
-      groundDesign={fleetPuzzleGroundDesign}
+      game={fleetPuzzleGameIdentity}
       description="海に/隠れた船を/数字から/推理して/全部/見つける/パズルです。"
       goal={<GoalPlayback />}
       onClose={onClose}
@@ -195,23 +176,19 @@ export function FleetPuzzleHowToPlayDialog({
           <HowToPlayRule
             text="左と上の数字には/その行や列に/ある/船のマスの数が/書かれています。"
             examples={renderRuleExamples("clue", clueExamples)}
-            ground={ground}
           />
           <HowToPlayRule
             text="盤面の下の一覧に/ある船を/全部/見つけます。"
             note="置いた船は/一覧で/へこみます。"
             examples={renderRuleExamples("fleet", fleetExamples)}
-            ground={ground}
           />
           <HowToPlayRule
             text="船のマスは/縦か横に/まっすぐ/並んでいます。"
             examples={renderRuleExamples("straight", straightExamples)}
-            ground={ground}
           />
           <HowToPlayRule
             text="船どうしは/縦にも/横にも/斜めにも/離れています。"
             examples={renderRuleExamples("apart", apartExamples)}
-            ground={ground}
           />
           <HowToPlayRule
             text="最初から/見えている/船の形で/どちらへ/続くかが/分かります。/四角は/船の途中で/縦か横の両側へ/続きます。"
@@ -222,7 +199,6 @@ export function FleetPuzzleHowToPlayDialog({
               [givenExamples.middle, { kind: "fact", text: "両側へ続く" }],
               [givenExamples.single, { kind: "fact", text: "1マスの船" }],
             ])}
-            ground={ground}
           />
         </>
       }
@@ -236,7 +212,6 @@ export function FleetPuzzleHowToPlayDialog({
                 note="海は/船が無いと/決めた/マスに/付ける/印です。/付けなくても/クリアできます。"
                 arrangement="stacked"
                 examples={<TouchableSelectMarkExample />}
-                ground={ground}
               />
             </li>
             <li>
@@ -262,7 +237,6 @@ export function FleetPuzzleHowToPlayDialog({
                     },
                   ],
                 ])}
-                ground={ground}
               />
             </li>
             <li>
@@ -280,7 +254,6 @@ export function FleetPuzzleHowToPlayDialog({
                     { kind: "fact", text: "「海」でなぞる" },
                   ],
                 ])}
-                ground={ground}
               />
             </li>
             <li>
@@ -306,7 +279,6 @@ export function FleetPuzzleHowToPlayDialog({
                     },
                   ],
                 ])}
-                ground={ground}
               />
             </li>
             <li className={howToPlayAvailabilityClassNames["fine-pointer"]}>
@@ -324,7 +296,6 @@ export function FleetPuzzleHowToPlayDialog({
                     }}
                   />
                 }
-                ground={ground}
               />
             </li>
             <li>
@@ -338,7 +309,6 @@ export function FleetPuzzleHowToPlayDialog({
                     { kind: "line", line: example.move.line },
                   ]),
                 )}
-                ground={ground}
               />
             </li>
           </HowToPlaySection>

@@ -51,7 +51,7 @@ allowed-tools: Read, Write, Edit, Glob, Grep, Bash(python3 .claude/skills/design
    - おすすめとその理由を添える
    - 組み合わせを選ばれたら、その絵を描いて 4 と 5 をやり直す
 7. 選ばれた候補を `frontend/src/games/<game>/assets/pictogram.svg` に置く
-   - `frontend/src/games/<game>/ui/<game>-pictogram.ts` が無ければ、ほかのゲームに倣って作り、カタログエントリ・遊び方・チュートリアルに渡す
+   - `frontend/src/games/<game>/ui/<game>-game-identity.ts` が無ければ、`.claude/rules/game-structure.md` の「プレイ画面と結果画面の共通契約」を読み、それに従って作って渡す
 
 ## 描き方
 

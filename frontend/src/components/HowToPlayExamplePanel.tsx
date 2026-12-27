@@ -24,7 +24,6 @@ type HowToPlayExamplePanelProps = {
   children: ReactNode;
   arrangement?: HowToPlayExampleArrangement;
   resettable?: boolean;
-  ground?: ReactNode;
 };
 
 type ResetButtonPlacement =
@@ -432,7 +431,6 @@ export function HowToPlayExamplePanel({
   children,
   arrangement = "side-by-side",
   resettable = false,
-  ground,
 }: HowToPlayExamplePanelProps) {
   const [generation, setGeneration] = useState(0);
   const [changedExamples, setChangedExamples] = useState<
@@ -564,8 +562,7 @@ export function HowToPlayExamplePanel({
       className={cn(
         // 例は押したり運んだりして触る物なので、マウスで運ぶ間や長押しで、例の文字と判定の言葉を選ばない。
         "relative select-none px-4 [-webkit-touch-callout:none]",
-        "isolate",
-        ground === undefined && "bg-play-ground",
+        "isolate bg-play-ground",
         playGroundTextClassName,
         placement.panel,
       )}
@@ -575,14 +572,6 @@ export function HowToPlayExamplePanel({
         } as CSSProperties
       }
     >
-      {ground === undefined ? null : (
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 -z-10 overflow-hidden"
-        >
-          {ground}
-        </div>
-      )}
       <div ref={contentRef} className="@container relative">
         <div
           ref={examplesRef}

@@ -1,6 +1,5 @@
 import { createGameCatalogEntry } from "@/app/game-integration/create-game-catalog-entry";
 import { RecordedTentsResult } from "@/app/game-integration/tents/RecordedTentsResult";
-import { TENTS_DISPLAY_NAME } from "@/games/tents/display-name";
 import {
   isTentsPlayRecord,
   restoreTentsRecordedResult,
@@ -16,11 +15,10 @@ import {
   formatTentsProblemFeatures,
   tentsProblemFeatureAxisDisplays,
 } from "@/games/tents/ui/problem-features";
-import { tentsPictogram } from "@/games/tents/ui/tents-pictogram";
+import { tentsGameIdentity } from "@/games/tents/ui/tents-game-identity";
 
 export const tentsCatalogEntry = createGameCatalogEntry({
-  name: TENTS_DISPLAY_NAME,
-  pictogram: tentsPictogram,
+  identity: tentsGameIdentity,
   homePath: "/puzzles/tents",
   playRecordDisplay: tentsPlayRecordDisplay,
   isPlayRecord: isTentsPlayRecord,

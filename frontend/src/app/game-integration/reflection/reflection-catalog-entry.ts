@@ -1,6 +1,5 @@
 import { createGameCatalogEntry } from "@/app/game-integration/create-game-catalog-entry";
 import { RecordedReflectionResult } from "@/app/game-integration/reflection/RecordedReflectionResult";
-import { REFLECTION_DISPLAY_NAME } from "@/games/reflection/display-name";
 import {
   isReflectionPlayRecord,
   restoreReflectionRecordedResult,
@@ -16,11 +15,10 @@ import {
   formatReflectionProblemFeatures,
   reflectionProblemFeatureAxisDisplays,
 } from "@/games/reflection/ui/problem-features";
-import { reflectionPictogram } from "@/games/reflection/ui/reflection-pictogram";
+import { reflectionGameIdentity } from "@/games/reflection/ui/reflection-game-identity";
 
 export const reflectionCatalogEntry = createGameCatalogEntry({
-  name: REFLECTION_DISPLAY_NAME,
-  pictogram: reflectionPictogram,
+  identity: reflectionGameIdentity,
   homePath: "/puzzles/reflection",
   playRecordDisplay: reflectionPlayRecordDisplay,
   isPlayRecord: isReflectionPlayRecord,

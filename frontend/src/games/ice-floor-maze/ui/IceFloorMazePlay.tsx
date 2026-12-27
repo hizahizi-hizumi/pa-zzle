@@ -1,10 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-
 import { GamePlayFrame } from "@/components/GamePlayFrame";
 import { UndoButton } from "@/components/UndoButton";
 import { findArrowKeyDirection } from "@/games/arrow-key-direction";
 import type { IceFloorMazeDifficulty } from "@/games/ice-floor-maze/difficulty";
-import { ICE_FLOOR_MAZE_DISPLAY_NAME } from "@/games/ice-floor-maze/display-name";
 import type {
   IceFloorMazeBlockedInput,
   IceFloorMazeLastSlide,
@@ -14,10 +12,9 @@ import type { IceFloorMazeBoard as IceFloorMazeBoardState } from "@/games/ice-fl
 import type { IceFloorMazeDirection } from "@/games/ice-floor-maze/puzzle/rules";
 import type { IceFloorMazeStateCell } from "@/games/ice-floor-maze/puzzle/state";
 import { IceFloorMazeBoard } from "@/games/ice-floor-maze/ui/board/IceFloorMazeBoard";
-import { IceFloorMazeGround } from "@/games/ice-floor-maze/ui/IceFloorMazeGround";
 import { IceFloorMazeSwipeArea } from "@/games/ice-floor-maze/ui/IceFloorMazeSwipeArea";
 import { IceFloorMazeTrappedNotice } from "@/games/ice-floor-maze/ui/IceFloorMazeTrappedNotice";
-import { iceFloorMazeGroundDesign } from "@/games/ice-floor-maze/ui/ice-floor-maze-ground-design";
+import { iceFloorMazeGameIdentity } from "@/games/ice-floor-maze/ui/ice-floor-maze-game-identity";
 import { IceFloorMazeResultScreen } from "@/games/ice-floor-maze/ui/result/IceFloorMazeResultScreen";
 import { useIceFloorMazeSoundEffects } from "@/games/ice-floor-maze/ui/use-ice-floor-maze-sound-effects";
 import type {
@@ -119,9 +116,7 @@ export function IceFloorMazePlay({
       ref={playAreaRef}
       progress={progress}
       result={result}
-      title={ICE_FLOOR_MAZE_DISPLAY_NAME}
-      background={<IceFloorMazeGround />}
-      groundDesign={iceFloorMazeGroundDesign}
+      game={iceFloorMazeGameIdentity}
       metrics={[
         { type: "count", label: "手数", count: moveCount },
         { type: "elapsed-time", elapsedMs },

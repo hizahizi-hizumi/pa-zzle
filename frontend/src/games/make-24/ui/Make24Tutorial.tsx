@@ -1,12 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
-
 import { TutorialCue } from "@/components/TutorialCue";
 import {
   type TutorialFinish,
   TutorialOverlay,
   type TutorialPlayStart,
 } from "@/components/TutorialOverlay";
-import { MAKE_24_DISPLAY_NAME } from "@/games/make-24/display-name";
 import type { Make24FormulaInput } from "@/games/make-24/play/formula-writing";
 import { useFormulaWriting } from "@/games/make-24/play/use-formula-writing";
 import {
@@ -34,11 +32,9 @@ import type {
 } from "@/games/make-24/ui/board/formula-cue";
 import { useFormulaClearHold } from "@/games/make-24/ui/board/use-formula-clear-hold";
 import { useFormulaSoundEffects } from "@/games/make-24/ui/board/use-formula-sound-effects";
-import { Make24Ground } from "@/games/make-24/ui/Make24Ground";
 import { Make24HowToPlayDialog } from "@/games/make-24/ui/Make24HowToPlayDialog";
 import { TutorialBoard } from "@/games/make-24/ui/Make24Tutorial/TutorialBoard";
-import { make24GroundDesign } from "@/games/make-24/ui/make-24-ground-design";
-import { make24Pictogram } from "@/games/make-24/ui/make-24-pictogram";
+import { make24GameIdentity } from "@/games/make-24/ui/make-24-game-identity";
 import type { GameProgress } from "@/games/play";
 import {
   completeTutorial,
@@ -325,12 +321,8 @@ export function Make24Tutorial({
 
   return (
     <TutorialOverlay
-      presentation="stage"
       open={open}
-      title={MAKE_24_DISPLAY_NAME}
-      pictogram={make24Pictogram}
-      background={<Make24Ground />}
-      groundDesign={make24GroundDesign}
+      game={make24GameIdentity}
       intro={make24Tutorial.intro}
       recap={make24TutorialRecap}
       message={getMessage(finish.entry)}

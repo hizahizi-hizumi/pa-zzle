@@ -1,6 +1,5 @@
 import { createGameCatalogEntry } from "@/app/game-integration/create-game-catalog-entry";
 import { RecordedLineConnectResult } from "@/app/game-integration/line-connect/RecordedLineConnectResult";
-import { LINE_CONNECT_DISPLAY_NAME } from "@/games/line-connect/display-name";
 import {
   isLineConnectPlayRecord,
   restoreLineConnectRecordedResult,
@@ -11,7 +10,7 @@ import {
   listLineConnectPoolProblemIds,
 } from "@/games/line-connect/problem/problem-pool";
 import { canSelectLineConnectProblemById } from "@/games/line-connect/problem-selection";
-import { lineConnectPictogram } from "@/games/line-connect/ui/line-connect-pictogram";
+import { lineConnectGameIdentity } from "@/games/line-connect/ui/line-connect-game-identity";
 import { lineConnectPlayRecordDisplay } from "@/games/line-connect/ui/play-record-display";
 import {
   formatLineConnectProblemFeatures,
@@ -19,8 +18,7 @@ import {
 } from "@/games/line-connect/ui/problem-features";
 
 export const lineConnectCatalogEntry = createGameCatalogEntry({
-  name: LINE_CONNECT_DISPLAY_NAME,
-  pictogram: lineConnectPictogram,
+  identity: lineConnectGameIdentity,
   homePath: "/puzzles/line-connect",
   playRecordDisplay: lineConnectPlayRecordDisplay,
   isPlayRecord: isLineConnectPlayRecord,

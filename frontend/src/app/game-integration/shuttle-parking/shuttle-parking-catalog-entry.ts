@@ -1,6 +1,5 @@
 import { createGameCatalogEntry } from "@/app/game-integration/create-game-catalog-entry";
 import { RecordedShuttleParkingResult } from "@/app/game-integration/shuttle-parking/RecordedShuttleParkingResult";
-import { SHUTTLE_PARKING_DISPLAY_NAME } from "@/games/shuttle-parking/display-name";
 import {
   isShuttleParkingPlayRecord,
   restoreShuttleParkingRecordedResult,
@@ -16,11 +15,10 @@ import {
   formatShuttleParkingProblemFeatures,
   shuttleParkingProblemFeatureAxisDisplays,
 } from "@/games/shuttle-parking/ui/problem-features";
-import { shuttleParkingPictogram } from "@/games/shuttle-parking/ui/shuttle-parking-pictogram";
+import { shuttleParkingGameIdentity } from "@/games/shuttle-parking/ui/shuttle-parking-game-identity";
 
 export const shuttleParkingCatalogEntry = createGameCatalogEntry({
-  name: SHUTTLE_PARKING_DISPLAY_NAME,
-  pictogram: shuttleParkingPictogram,
+  identity: shuttleParkingGameIdentity,
   homePath: "/puzzles/shuttle-parking",
   playRecordDisplay: shuttleParkingPlayRecordDisplay,
   isPlayRecord: isShuttleParkingPlayRecord,

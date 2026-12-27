@@ -7,6 +7,7 @@ import {
   type RecordResultContext,
   resolveRecordProblemPlayTarget,
 } from "@/app/game-integration/game-catalog-entry";
+import type { GameIdentity } from "@/components/game-identity";
 import type {
   ProblemFeature,
   ProblemFeatureAxisDisplay,
@@ -24,15 +25,14 @@ type GameCatalogEntrySource<
   AxisId extends string,
 > = Pick<
   GameCatalogEntry,
-  | "name"
   | "nameWords"
-  | "pictogram"
   | "homePath"
   | "synchronousProblemNavigation"
   | "preloadProblemPool"
   | "playRecordDisplay"
   | "listPoolProblemIds"
 > & {
+  identity: GameIdentity;
   isPlayRecord: (record: PlayRecord) => record is ReplayablePlayRecord;
   canSelectProblemById: (
     difficulty: DifficultyLevel,
@@ -56,6 +56,7 @@ export function createGameCatalogEntry<
   Features,
   AxisId extends string,
 >({
+  identity,
   isPlayRecord,
   canSelectProblemById,
   restoreRecordedResult,
@@ -68,6 +69,8 @@ export function createGameCatalogEntry<
 }: GameCatalogEntrySource<RecordedResult, Features, AxisId>): GameCatalogEntry {
   return {
     ...entry,
+    name: identity.name,
+    pictogram: identity,
     id: entry.playRecordDisplay.definition.gameId,
     recordProblemPlayTarget(record) {
       return isPlayRecord(record)

@@ -1,9 +1,7 @@
 import type { CSSProperties } from "react";
-
 import { GamePlayFrame } from "@/components/GamePlayFrame";
 import { UndoButton } from "@/components/UndoButton";
 import type { LoopPuzzleDifficulty } from "@/games/loop-puzzle/difficulty";
-import { LOOP_PUZZLE_DISPLAY_NAME } from "@/games/loop-puzzle/display-name";
 import type { LoopPuzzleResult } from "@/games/loop-puzzle/play/use-loop-puzzle-play";
 import type { LoopPuzzleBoard as LoopPuzzleBoardState } from "@/games/loop-puzzle/puzzle/board";
 import {
@@ -15,9 +13,8 @@ import type { LoopPuzzleCycleDirection } from "@/games/loop-puzzle/puzzle/transi
 import type { LoopPuzzleOperation } from "@/games/loop-puzzle/session/operation";
 import { getBoardAspectRatio } from "@/games/loop-puzzle/ui/board/board-geometry";
 import { LoopPuzzleBoard } from "@/games/loop-puzzle/ui/board/LoopPuzzleBoard";
-import { LoopPuzzleGround } from "@/games/loop-puzzle/ui/LoopPuzzleGround";
 import { LoopPuzzleLoopNotice } from "@/games/loop-puzzle/ui/LoopPuzzleLoopNotice";
-import { loopPuzzleGroundDesign } from "@/games/loop-puzzle/ui/loop-puzzle-ground-design";
+import { loopPuzzleGameIdentity } from "@/games/loop-puzzle/ui/loop-puzzle-game-identity";
 import { LoopPuzzleResultScreen } from "@/games/loop-puzzle/ui/result/LoopPuzzleResultScreen";
 import { useLoopPuzzleSoundEffects } from "@/games/loop-puzzle/ui/use-loop-puzzle-sound-effects";
 import type {
@@ -79,9 +76,7 @@ export function LoopPuzzlePlay({
     <GamePlayFrame
       progress={progress}
       result={result}
-      title={LOOP_PUZZLE_DISPLAY_NAME}
-      background={<LoopPuzzleGround />}
-      groundDesign={loopPuzzleGroundDesign}
+      game={loopPuzzleGameIdentity}
       metrics={[{ type: "elapsed-time", elapsedMs }]}
       canRestart={canRestart}
       onRestart={onRestart}

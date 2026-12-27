@@ -15,7 +15,6 @@ import { HowToPlaySection } from "@/components/HowToPlaySection";
 import { howToPlayAvailabilityClassNames } from "@/components/how-to-play-availability";
 import { playMenuOperationItems } from "@/components/play-menu-operations";
 import { UndoButton } from "@/components/UndoButton";
-import { LOOP_PUZZLE_DISPLAY_NAME } from "@/games/loop-puzzle/display-name";
 import {
   LOOP_PUZZLE_SCORE_MAXIMUMS,
   LOOP_PUZZLE_SPEED_BASE_ZERO_SCORE_RATIO,
@@ -37,8 +36,7 @@ import { TouchableCycleExample } from "@/games/loop-puzzle/ui/LoopPuzzleHowToPla
 import { TouchableRuleExample } from "@/games/loop-puzzle/ui/LoopPuzzleHowToPlayDialog/TouchableRuleExample";
 import { TouchableTraceExample } from "@/games/loop-puzzle/ui/LoopPuzzleHowToPlayDialog/TouchableTraceExample";
 import { LoopPuzzleLoopNotice } from "@/games/loop-puzzle/ui/LoopPuzzleLoopNotice";
-import { loopPuzzleGroundDesign } from "@/games/loop-puzzle/ui/loop-puzzle-ground-design";
-import { loopPuzzlePictogram } from "@/games/loop-puzzle/ui/loop-puzzle-pictogram";
+import { loopPuzzleGameIdentity } from "@/games/loop-puzzle/ui/loop-puzzle-game-identity";
 import {
   PLAY_OPERATION_LABELS,
   SCORE_ITEM_LABELS,
@@ -49,8 +47,6 @@ type LoopPuzzleHowToPlayDialogProps = {
   onClose: () => void;
   onOpenTutorial?: () => void;
 };
-
-const game = { name: LOOP_PUZZLE_DISPLAY_NAME, pictogram: loopPuzzlePictogram };
 
 const { undo, restart } = PLAY_OPERATION_LABELS;
 
@@ -112,8 +108,7 @@ export function LoopPuzzleHowToPlayDialog({
   return (
     <HowToPlayOverlay
       open={open}
-      game={game}
-      groundDesign={loopPuzzleGroundDesign}
+      game={loopPuzzleGameIdentity}
       description="点を/線で/つないで/1つの輪を/作る/パズルです。"
       goal={<GoalPlayback />}
       onClose={onClose}

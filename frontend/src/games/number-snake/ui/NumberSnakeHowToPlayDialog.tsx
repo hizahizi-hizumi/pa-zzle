@@ -13,7 +13,6 @@ import { HowToPlayScoreRow } from "@/components/HowToPlayScoreRow";
 import { HowToPlaySection } from "@/components/HowToPlaySection";
 import { playMenuOperationItems } from "@/components/play-menu-operations";
 import { UndoButton } from "@/components/UndoButton";
-import { NUMBER_SNAKE_DISPLAY_NAME } from "@/games/number-snake/display-name";
 import {
   NUMBER_SNAKE_CORRECTION_PENALTY,
   NUMBER_SNAKE_SCORE_MAXIMUMS,
@@ -36,8 +35,7 @@ import {
 } from "@/games/number-snake/ui/NumberSnakeHowToPlayDialog/figure-boards";
 import { GoalPlayback } from "@/games/number-snake/ui/NumberSnakeHowToPlayDialog/GoalPlayback";
 import { TouchableExample } from "@/games/number-snake/ui/NumberSnakeHowToPlayDialog/TouchableExample";
-import { numberSnakeGroundDesign } from "@/games/number-snake/ui/number-snake-ground-design";
-import { numberSnakePictogram } from "@/games/number-snake/ui/number-snake-pictogram";
+import { numberSnakeGameIdentity } from "@/games/number-snake/ui/number-snake-game-identity";
 import { NUMBER_SNAKE_CORRECTION_LABEL } from "@/games/number-snake/ui/score-vocabulary";
 import {
   PLAY_OPERATION_LABELS,
@@ -48,11 +46,6 @@ type NumberSnakeHowToPlayDialogProps = {
   open: boolean;
   onClose: () => void;
   onOpenTutorial?: () => void;
-};
-
-const game = {
-  name: NUMBER_SNAKE_DISPLAY_NAME,
-  pictogram: numberSnakePictogram,
 };
 
 const { undo, restart } = PLAY_OPERATION_LABELS;
@@ -255,8 +248,7 @@ export function NumberSnakeHowToPlayDialog({
   return (
     <HowToPlayOverlay
       open={open}
-      game={game}
-      groundDesign={numberSnakeGroundDesign}
+      game={numberSnakeGameIdentity}
       description="数字を/順に/つないで/1匹の蛇に/する/パズルです。"
       goal={<GoalPlayback />}
       onClose={onClose}

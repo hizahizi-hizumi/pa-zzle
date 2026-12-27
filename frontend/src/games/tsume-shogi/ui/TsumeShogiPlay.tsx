@@ -1,5 +1,4 @@
 import { useEffect, useRef } from "react";
-
 import { GamePlayFrame } from "@/components/GamePlayFrame";
 import { UndoButton } from "@/components/UndoButton";
 import type {
@@ -8,7 +7,6 @@ import type {
   UndoableGamePlayScreenProps,
 } from "@/games/play";
 import type { TsumeShogiDifficulty } from "@/games/tsume-shogi/difficulty";
-import { TSUME_SHOGI_DISPLAY_NAME } from "@/games/tsume-shogi/display-name";
 import type { TsumeShogiOperation } from "@/games/tsume-shogi/play/tsume-shogi-operation";
 import type {
   TsumeShogiPlayedMove,
@@ -30,13 +28,12 @@ import { TsumeShogiClearAnimation } from "@/games/tsume-shogi/ui/board/clear/Tsu
 import { TsumeShogiBoard } from "@/games/tsume-shogi/ui/board/TsumeShogiBoard";
 import { TsumeShogiResultScreen } from "@/games/tsume-shogi/ui/result/TsumeShogiResultScreen";
 import { TsumeShogiBoardGroup } from "@/games/tsume-shogi/ui/TsumeShogiBoardGroup";
-import { TsumeShogiGround } from "@/games/tsume-shogi/ui/TsumeShogiGround";
 import {
   TsumeShogiHand,
   type TsumeShogiHandAvailability,
 } from "@/games/tsume-shogi/ui/TsumeShogiHand";
 import { TsumeShogiPlayStatus } from "@/games/tsume-shogi/ui/TsumeShogiPlayStatus";
-import { tsumeShogiGroundDesign } from "@/games/tsume-shogi/ui/tsume-shogi-ground-design";
+import { tsumeShogiGameIdentity } from "@/games/tsume-shogi/ui/tsume-shogi-game-identity";
 import { useTsumeShogiSoundEffects } from "@/games/tsume-shogi/ui/use-tsume-shogi-sound-effects";
 
 type TsumeShogiPlayProps = GamePlayScreenProps<
@@ -162,10 +159,8 @@ export function TsumeShogiPlay({
       ref={playAreaRef}
       progress={progress}
       result={result}
-      title={TSUME_SHOGI_DISPLAY_NAME}
+      game={tsumeShogiGameIdentity}
       entryAnimation={false}
-      background={<TsumeShogiGround />}
-      groundDesign={tsumeShogiGroundDesign}
       metrics={[
         { type: "problem-fact", text: `${plies}手詰` },
         { type: "count", label: "手数", count: playedPlies, reservedDigits: 1 },

@@ -1,6 +1,5 @@
 import { createGameCatalogEntry } from "@/app/game-integration/create-game-catalog-entry";
 import { RecordedTakuzuResult } from "@/app/game-integration/takuzu/RecordedTakuzuResult";
-import { TAKUZU_DISPLAY_NAME } from "@/games/takuzu/display-name";
 import {
   isTakuzuPlayRecord,
   restoreTakuzuRecordedResult,
@@ -16,11 +15,10 @@ import {
   formatTakuzuProblemFeatures,
   takuzuProblemFeatureAxisDisplays,
 } from "@/games/takuzu/ui/problem-features";
-import { takuzuPictogram } from "@/games/takuzu/ui/takuzu-pictogram";
+import { takuzuGameIdentity } from "@/games/takuzu/ui/takuzu-game-identity";
 
 export const takuzuCatalogEntry = createGameCatalogEntry({
-  name: TAKUZU_DISPLAY_NAME,
-  pictogram: takuzuPictogram,
+  identity: takuzuGameIdentity,
   homePath: "/puzzles/takuzu",
   playRecordDisplay: takuzuPlayRecordDisplay,
   isPlayRecord: isTakuzuPlayRecord,

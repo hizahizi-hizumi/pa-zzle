@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-
 import { TutorialCrossFadeIntroScene } from "@/components/TutorialCrossFadeIntroScene";
 import {
   type TutorialFinish,
@@ -7,7 +6,6 @@ import {
   type TutorialPlayStart,
   type TutorialStageBoardIntro,
 } from "@/components/TutorialOverlay";
-import { BRIDGES_DISPLAY_NAME } from "@/games/bridges/display-name";
 import type { BridgesEdgeNotice } from "@/games/bridges/play/use-bridges-play";
 import {
   BRIDGES_TUTORIAL_BOARD,
@@ -27,7 +25,6 @@ import {
   getBridgesTutorialStepEdges,
   getBridgesTutorialStepReason,
 } from "@/games/bridges/tutorial/tutorial";
-import { BridgesGround } from "@/games/bridges/ui/BridgesGround";
 import { BridgesHowToPlayDialog } from "@/games/bridges/ui/BridgesHowToPlayDialog";
 import { BridgesStatusAnnouncement } from "@/games/bridges/ui/BridgesPlay/BridgesStatusAnnouncement";
 import { BridgesBoard } from "@/games/bridges/ui/board/BridgesBoard";
@@ -36,8 +33,7 @@ import type {
   BridgesBoardSpotlight,
 } from "@/games/bridges/ui/board/board-cue";
 import { BOARD_SETTLE_DELAY_MS } from "@/games/bridges/ui/board-settle-delay";
-import { bridgesGroundDesign } from "@/games/bridges/ui/bridges-ground-design";
-import { bridgesPictogram } from "@/games/bridges/ui/bridges-pictogram";
+import { bridgesGameIdentity } from "@/games/bridges/ui/bridges-game-identity";
 import { useBridgesSoundEffects } from "@/games/bridges/ui/use-bridges-sound-effects";
 import type { GameProgress } from "@/games/play";
 import {
@@ -418,12 +414,8 @@ export function BridgesTutorial({
 
   return (
     <TutorialOverlay
-      presentation="stage"
       open={open}
-      title={BRIDGES_DISPLAY_NAME}
-      pictogram={bridgesPictogram}
-      background={<BridgesGround />}
-      groundDesign={bridgesGroundDesign}
+      game={bridgesGameIdentity}
       intro={bridgesTutorial.intro}
       recap={recap}
       message={getMessage()}

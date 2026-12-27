@@ -1,6 +1,5 @@
 import { createGameCatalogEntry } from "@/app/game-integration/create-game-catalog-entry";
 import { RecordedIceFloorMazeResult } from "@/app/game-integration/ice-floor-maze/RecordedIceFloorMazeResult";
-import { ICE_FLOOR_MAZE_DISPLAY_NAME } from "@/games/ice-floor-maze/display-name";
 import {
   isIceFloorMazePlayRecord,
   restoreIceFloorMazeRecordedResult,
@@ -11,7 +10,7 @@ import {
   iceFloorMazeProblemFeatureAxes,
 } from "@/games/ice-floor-maze/problem-features";
 import { canSelectIceFloorMazeProblemById } from "@/games/ice-floor-maze/problem-selection";
-import { iceFloorMazePictogram } from "@/games/ice-floor-maze/ui/ice-floor-maze-pictogram";
+import { iceFloorMazeGameIdentity } from "@/games/ice-floor-maze/ui/ice-floor-maze-game-identity";
 import { iceFloorMazePlayRecordDisplay } from "@/games/ice-floor-maze/ui/play-record-display";
 import {
   formatIceFloorMazeProblemFeatures,
@@ -19,8 +18,7 @@ import {
 } from "@/games/ice-floor-maze/ui/problem-features";
 
 export const iceFloorMazeCatalogEntry = createGameCatalogEntry({
-  name: ICE_FLOOR_MAZE_DISPLAY_NAME,
-  pictogram: iceFloorMazePictogram,
+  identity: iceFloorMazeGameIdentity,
   homePath: "/puzzles/ice-floor-maze",
   playRecordDisplay: iceFloorMazePlayRecordDisplay,
   isPlayRecord: isIceFloorMazePlayRecord,

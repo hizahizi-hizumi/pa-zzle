@@ -6,7 +6,6 @@ import {
   type TutorialStageBoardIntro,
 } from "@/components/TutorialOverlay";
 import type { GameProgress } from "@/games/play";
-import { REFLECTION_DISPLAY_NAME } from "@/games/reflection/display-name";
 import type { ReflectionLaserView } from "@/games/reflection/play/use-reflection-play";
 import type { ReflectionPiece } from "@/games/reflection/puzzle/board";
 import {
@@ -31,15 +30,13 @@ import {
   reflectionTutorial,
 } from "@/games/reflection/tutorial/tutorial";
 import type { ReflectionCue } from "@/games/reflection/ui/board/cue";
-import { ReflectionGround } from "@/games/reflection/ui/ReflectionGround";
 import { ReflectionHowToPlayDialog } from "@/games/reflection/ui/ReflectionHowToPlayDialog";
 import { listReflectionStockPieces } from "@/games/reflection/ui/ReflectionStock";
 import {
   ReflectionTutorialStage,
   type ReflectionTutorialView,
 } from "@/games/reflection/ui/ReflectionTutorial/ReflectionTutorialStage";
-import { reflectionGroundDesign } from "@/games/reflection/ui/reflection-ground-design";
-import { reflectionPictogram } from "@/games/reflection/ui/reflection-pictogram";
+import { reflectionGameIdentity } from "@/games/reflection/ui/reflection-game-identity";
 import { useReflectionSoundEffects } from "@/games/reflection/ui/use-reflection-sound-effects";
 import {
   completeTutorial,
@@ -387,12 +384,8 @@ export function ReflectionTutorial({
 
   return (
     <TutorialOverlay
-      presentation="stage"
       open={open}
-      title={REFLECTION_DISPLAY_NAME}
-      pictogram={reflectionPictogram}
-      background={<ReflectionGround />}
-      groundDesign={reflectionGroundDesign}
+      game={reflectionGameIdentity}
       intro={reflectionTutorial.intro}
       recap={reflectionTutorial.rules.map((rule) => rule.label)}
       message={message}

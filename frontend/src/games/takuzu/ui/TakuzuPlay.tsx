@@ -7,7 +7,6 @@ import type {
 } from "@/games/play";
 import { PLAY_OPERATION_LABELS } from "@/games/play-vocabulary";
 import type { TakuzuDifficulty } from "@/games/takuzu/difficulty";
-import { TAKUZU_DISPLAY_NAME } from "@/games/takuzu/display-name";
 import type {
   TakuzuOperation,
   TakuzuResult,
@@ -22,8 +21,7 @@ import { TakuzuClearAnimation } from "@/games/takuzu/ui/board/clear/TakuzuClearA
 import { TakuzuBoard } from "@/games/takuzu/ui/board/TakuzuBoard";
 import { getFittedTerminalBoardStyle } from "@/games/takuzu/ui/board/terminal-geometry";
 import { TakuzuResultScreen } from "@/games/takuzu/ui/result/TakuzuResultScreen";
-import { TakuzuGround } from "@/games/takuzu/ui/TakuzuGround";
-import { takuzuGroundDesign } from "@/games/takuzu/ui/takuzu-ground-design";
+import { takuzuGameIdentity } from "@/games/takuzu/ui/takuzu-game-identity";
 import { useTakuzuSoundEffects } from "@/games/takuzu/ui/use-takuzu-sound-effects";
 
 type TakuzuPlayProps = GamePlayScreenProps<TakuzuDifficulty, TakuzuResult> &
@@ -72,9 +70,7 @@ export function TakuzuPlay({
     <GamePlayFrame
       progress={progress}
       result={result}
-      title={TAKUZU_DISPLAY_NAME}
-      background={<TakuzuGround />}
-      groundDesign={takuzuGroundDesign}
+      game={takuzuGameIdentity}
       metrics={[
         { type: "count", label: "置き直し", count: correctionCount },
         { type: "elapsed-time", elapsedMs },

@@ -1,6 +1,5 @@
 import { createGameCatalogEntry } from "@/app/game-integration/create-game-catalog-entry";
 import { RecordedPearlLoopResult } from "@/app/game-integration/pearl-loop/RecordedPearlLoopResult";
-import { PEARL_LOOP_DISPLAY_NAME } from "@/games/pearl-loop/display-name";
 import {
   isPearlLoopPlayRecord,
   restorePearlLoopRecordedResult,
@@ -11,7 +10,7 @@ import {
   pearlLoopProblemFeatureAxes,
 } from "@/games/pearl-loop/problem/problem-pool";
 import { canSelectPearlLoopProblemById } from "@/games/pearl-loop/problem-selection";
-import { pearlLoopPictogram } from "@/games/pearl-loop/ui/pearl-loop-pictogram";
+import { pearlLoopGameIdentity } from "@/games/pearl-loop/ui/pearl-loop-game-identity";
 import { pearlLoopPlayRecordDisplay } from "@/games/pearl-loop/ui/play-record-display";
 import {
   formatPearlLoopProblemFeatures,
@@ -19,8 +18,7 @@ import {
 } from "@/games/pearl-loop/ui/problem-features";
 
 export const pearlLoopCatalogEntry = createGameCatalogEntry({
-  name: PEARL_LOOP_DISPLAY_NAME,
-  pictogram: pearlLoopPictogram,
+  identity: pearlLoopGameIdentity,
   homePath: "/puzzles/pearl-loop",
   playRecordDisplay: pearlLoopPlayRecordDisplay,
   isPlayRecord: isPearlLoopPlayRecord,

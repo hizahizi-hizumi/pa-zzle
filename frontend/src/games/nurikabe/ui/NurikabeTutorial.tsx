@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-
 import { TutorialCrossFadeIntroScene } from "@/components/TutorialCrossFadeIntroScene";
 import {
   type TutorialFinish,
@@ -7,7 +6,6 @@ import {
   type TutorialPlayStart,
   type TutorialStageBoardIntro,
 } from "@/components/TutorialOverlay";
-import { NURIKABE_DISPLAY_NAME } from "@/games/nurikabe/display-name";
 import type { NurikabeOperation } from "@/games/nurikabe/play/stroke-operation";
 import { useNurikabeNoticeClock } from "@/games/nurikabe/play/use-nurikabe-notice-clock";
 import type { NurikabeBoard as NurikabeBoardState } from "@/games/nurikabe/puzzle/board";
@@ -35,10 +33,8 @@ import {
 import type { NurikabeCellCue } from "@/games/nurikabe/ui/board/cell-cue";
 import { NurikabeClearAnimation } from "@/games/nurikabe/ui/board/clear/NurikabeClearAnimation";
 import { NurikabeBoard } from "@/games/nurikabe/ui/board/NurikabeBoard";
-import { NurikabeGround } from "@/games/nurikabe/ui/NurikabeGround";
 import { NurikabeHowToPlayDialog } from "@/games/nurikabe/ui/NurikabeHowToPlayDialog";
-import { nurikabeGroundDesign } from "@/games/nurikabe/ui/nurikabe-ground-design";
-import { nurikabePictogram } from "@/games/nurikabe/ui/nurikabe-pictogram";
+import { nurikabeGameIdentity } from "@/games/nurikabe/ui/nurikabe-game-identity";
 import { useNurikabeSoundEffects } from "@/games/nurikabe/ui/use-nurikabe-sound-effects";
 import type { GameProgress } from "@/games/play";
 import {
@@ -500,12 +496,8 @@ export function NurikabeTutorial({
 
   return (
     <TutorialOverlay
-      presentation="stage"
       open={open}
-      title={NURIKABE_DISPLAY_NAME}
-      pictogram={nurikabePictogram}
-      background={<NurikabeGround />}
-      groundDesign={nurikabeGroundDesign}
+      game={nurikabeGameIdentity}
       intro={nurikabeTutorial.intro}
       recap={nurikabeTutorial.rules.map(({ label }) => label)}
       message={getMessage()}

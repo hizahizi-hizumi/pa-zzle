@@ -12,7 +12,6 @@ import {
   type TutorialStageBoardIntro,
 } from "@/components/TutorialOverlay";
 import type { BoardTraceStep } from "@/games/board-finger-trace";
-import { LINE_CONNECT_DISPLAY_NAME } from "@/games/line-connect/display-name";
 import type {
   LineConnectBoard as LineConnectBoardState,
   LineConnectDirection,
@@ -41,11 +40,9 @@ import {
 } from "@/games/line-connect/tutorial/tutorial";
 import type { LineConnectCellCue } from "@/games/line-connect/ui/board/cell-cue";
 import { LineConnectBoard } from "@/games/line-connect/ui/board/LineConnectBoard";
-import { LineConnectGround } from "@/games/line-connect/ui/LineConnectGround";
 import { LineConnectHowToPlayDialog } from "@/games/line-connect/ui/LineConnectHowToPlayDialog";
 import { LineConnectTutorialRewind } from "@/games/line-connect/ui/LineConnectTutorial/LineConnectTutorialRewind";
-import { lineConnectGroundDesign } from "@/games/line-connect/ui/line-connect-ground-design";
-import { lineConnectPictogram } from "@/games/line-connect/ui/line-connect-pictogram";
+import { lineConnectGameIdentity } from "@/games/line-connect/ui/line-connect-game-identity";
 import { useLineConnectArrowKeys } from "@/games/line-connect/ui/use-line-connect-arrow-keys";
 import { useLineConnectSoundEffects } from "@/games/line-connect/ui/use-line-connect-sound-effects";
 import type { GameProgress } from "@/games/play";
@@ -442,12 +439,8 @@ export function LineConnectTutorial({
 
   return (
     <TutorialOverlay
-      presentation="stage"
       open={open}
-      title={LINE_CONNECT_DISPLAY_NAME}
-      pictogram={lineConnectPictogram}
-      background={<LineConnectGround />}
-      groundDesign={lineConnectGroundDesign}
+      game={lineConnectGameIdentity}
       intro={lineConnectTutorial.intro}
       recap={lineConnectTutorial.rules.map(({ label }) => label)}
       message={getMessage()}

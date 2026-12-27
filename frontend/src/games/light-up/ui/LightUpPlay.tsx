@@ -1,7 +1,6 @@
 import { GamePlayFrame } from "@/components/GamePlayFrame";
 import { UndoButton } from "@/components/UndoButton";
 import type { LightUpDifficulty } from "@/games/light-up/difficulty";
-import { LIGHT_UP_DISPLAY_NAME } from "@/games/light-up/display-name";
 import type {
   LightUpOperation,
   LightUpResult,
@@ -12,8 +11,7 @@ import type { LightUpCellView } from "@/games/light-up/session/session";
 import { listLightUpClearSteps } from "@/games/light-up/ui/board/clear/clear-steps";
 import { LightUpClearAnimation } from "@/games/light-up/ui/board/clear/LightUpClearAnimation";
 import { LightUpBoard } from "@/games/light-up/ui/board/LightUpBoard";
-import { LightUpGround } from "@/games/light-up/ui/LightUpGround";
-import { lightUpGroundDesign } from "@/games/light-up/ui/light-up-ground-design";
+import { lightUpGameIdentity } from "@/games/light-up/ui/light-up-game-identity";
 import { LightUpResultScreen } from "@/games/light-up/ui/result/LightUpResultScreen";
 import { LIGHT_UP_REMOVED_BULB_LABEL } from "@/games/light-up/ui/score-vocabulary";
 import { useLightUpSoundEffects } from "@/games/light-up/ui/use-light-up-sound-effects";
@@ -66,9 +64,7 @@ export function LightUpPlay({
     <GamePlayFrame
       progress={progress}
       result={result}
-      title={LIGHT_UP_DISPLAY_NAME}
-      background={<LightUpGround />}
-      groundDesign={lightUpGroundDesign}
+      game={lightUpGameIdentity}
       metrics={[
         {
           type: "count",

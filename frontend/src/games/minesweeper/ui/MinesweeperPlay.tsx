@@ -1,7 +1,6 @@
 import type { CSSProperties } from "react";
 import { GamePlayFrame } from "@/components/GamePlayFrame";
 import type { MinesweeperDifficulty } from "@/games/minesweeper/difficulty";
-import { MINESWEEPER_DISPLAY_NAME } from "@/games/minesweeper/display-name";
 import type { MinesweeperInputMode } from "@/games/minesweeper/input-mode";
 import type {
   MinesweeperOperation,
@@ -12,8 +11,7 @@ import { MinesweeperClearAnimation } from "@/games/minesweeper/ui/board/clear/Mi
 import { InputModeToggle } from "@/games/minesweeper/ui/board/InputModeToggle";
 import { INPUT_MODE_TOGGLE_AREA_HEIGHT } from "@/games/minesweeper/ui/board/input-mode-toggle-area";
 import { MinesweeperBoard } from "@/games/minesweeper/ui/board/MinesweeperBoard";
-import { MinesweeperGround } from "@/games/minesweeper/ui/MinesweeperGround";
-import { minesweeperGroundDesign } from "@/games/minesweeper/ui/minesweeper-ground-design";
+import { minesweeperGameIdentity } from "@/games/minesweeper/ui/minesweeper-game-identity";
 import { MinesweeperResultScreen } from "@/games/minesweeper/ui/result/MinesweeperResultScreen";
 import { useMinesweeperSoundEffects } from "@/games/minesweeper/ui/use-minesweeper-sound-effects";
 import type { GamePlayScreenProps } from "@/games/play";
@@ -70,9 +68,7 @@ export function MinesweeperPlay({
     <GamePlayFrame
       progress={progress}
       result={result}
-      title={MINESWEEPER_DISPLAY_NAME}
-      background={<MinesweeperGround />}
-      groundDesign={minesweeperGroundDesign}
+      game={minesweeperGameIdentity}
       metrics={[
         { type: "count", label: "ミス", count: mistakeCount },
         { type: "elapsed-time", elapsedMs },

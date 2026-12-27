@@ -1,7 +1,6 @@
 import { GamePlayFrame } from "@/components/GamePlayFrame";
 import { UndoButton } from "@/components/UndoButton";
 import type { NumberSnakeDifficulty } from "@/games/number-snake/difficulty";
-import { NUMBER_SNAKE_DISPLAY_NAME } from "@/games/number-snake/display-name";
 import type {
   NumberSnakeOperation,
   NumberSnakeResult,
@@ -12,10 +11,9 @@ import type {
 } from "@/games/number-snake/puzzle/board";
 import { NumberSnakeClearAnimation } from "@/games/number-snake/ui/board/clear/NumberSnakeClearAnimation";
 import { NumberSnakeBoard } from "@/games/number-snake/ui/board/NumberSnakeBoard";
-import { NumberSnakeGround } from "@/games/number-snake/ui/NumberSnakeGround";
 import { NumberSnakeNumberPad } from "@/games/number-snake/ui/NumberSnakeNumberPad";
 import { NumberSnakeStatusAnnouncement } from "@/games/number-snake/ui/NumberSnakePlay/NumberSnakeStatusAnnouncement";
-import { numberSnakeGroundDesign } from "@/games/number-snake/ui/number-snake-ground-design";
+import { numberSnakeGameIdentity } from "@/games/number-snake/ui/number-snake-game-identity";
 import { NumberSnakeResultScreen } from "@/games/number-snake/ui/result/NumberSnakeResultScreen";
 import { NUMBER_SNAKE_CORRECTION_LABEL } from "@/games/number-snake/ui/score-vocabulary";
 import { useNumberSnakeSoundEffects } from "@/games/number-snake/ui/use-number-snake-sound-effects";
@@ -81,9 +79,7 @@ export function NumberSnakePlay({
     <GamePlayFrame
       progress={progress}
       result={result}
-      title={NUMBER_SNAKE_DISPLAY_NAME}
-      background={<NumberSnakeGround />}
-      groundDesign={numberSnakeGroundDesign}
+      game={numberSnakeGameIdentity}
       metrics={[
         {
           type: "count",

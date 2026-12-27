@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-
 import { TutorialCrossFadeIntroScene } from "@/components/TutorialCrossFadeIntroScene";
 import {
   type TutorialFinish,
@@ -7,7 +6,6 @@ import {
   type TutorialPlayStart,
   type TutorialStageBoardIntro,
 } from "@/components/TutorialOverlay";
-import { MAGIC_SQUARE_DISPLAY_NAME } from "@/games/magic-square/display-name";
 import type { MagicSquareOperation } from "@/games/magic-square/play/use-magic-square-play";
 import type { MagicSquareLine } from "@/games/magic-square/puzzle/board";
 import { listMagicSquareValueStates } from "@/games/magic-square/puzzle/rules";
@@ -35,14 +33,12 @@ import {
   type MagicSquareCellAcknowledgement,
   type MagicSquareCellCue,
 } from "@/games/magic-square/ui/board/MagicSquareBoard";
-import { MagicSquareGround } from "@/games/magic-square/ui/MagicSquareGround";
 import { MagicSquareHowToPlayDialog } from "@/games/magic-square/ui/MagicSquareHowToPlayDialog";
 import {
   MagicSquareNumberPad,
   type MagicSquareValueCue,
 } from "@/games/magic-square/ui/MagicSquareNumberPad";
-import { magicSquareGroundDesign } from "@/games/magic-square/ui/magic-square-ground-design";
-import { magicSquarePictogram } from "@/games/magic-square/ui/magic-square-pictogram";
+import { magicSquareGameIdentity } from "@/games/magic-square/ui/magic-square-game-identity";
 import { findMagicSquareCellRejection } from "@/games/magic-square/ui/magic-square-rejection";
 import { useMagicSquareSoundEffects } from "@/games/magic-square/ui/use-magic-square-sound-effects";
 import type { GameProgress } from "@/games/play";
@@ -406,12 +402,8 @@ export function MagicSquareTutorial({
 
   return (
     <TutorialOverlay
-      presentation="stage"
       open={open}
-      title={MAGIC_SQUARE_DISPLAY_NAME}
-      pictogram={magicSquarePictogram}
-      background={<MagicSquareGround />}
-      groundDesign={magicSquareGroundDesign}
+      game={magicSquareGameIdentity}
       intro={magicSquareTutorial.intro}
       recap={MAGIC_SQUARE_TUTORIAL_RECAP}
       message={message}

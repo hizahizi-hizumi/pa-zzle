@@ -10,13 +10,10 @@ import {
 } from "react";
 import { BrandIdentityHeader } from "@/components/BrandIdentityHeader";
 import { BrowserBottomSurface } from "@/components/BrowserBottomSurface";
-import type { GamePictogramSource } from "@/components/GamePictogram";
 import { GamePictogramPlate } from "@/components/GamePictogramPlate";
+import type { GameIdentity } from "@/components/game-identity";
 import { PhrasedText } from "@/components/PhrasedText";
-import {
-  type PlayGroundDesign,
-  PlayGroundOverlay,
-} from "@/components/PlayGroundOverlay";
+import { PlayGroundOverlay } from "@/components/PlayGroundOverlay";
 import { playGroundTextClassName } from "@/components/play-ground-text";
 import { getPlaySceneAttributes } from "@/components/play-scene";
 import { TutorialFocusScrim } from "@/components/TutorialOverlay/TutorialFocusScrim";
@@ -42,10 +39,10 @@ export type TutorialFinish =
 
 export type TutorialIntroScene = "goal" | "start";
 
-// 動きのない場面・動きを減らす設定では onSceneEnd をすぐ呼ぶ。
 export type TutorialStageBoardIntro = {
   scene: TutorialIntroScene | null;
   playing: boolean;
+  /** 動きのない場面・動きを減らす設定ではすぐ呼ぶ。 */
   onSceneEnd: () => void;
 };
 
@@ -53,10 +50,7 @@ export type TutorialStageBoardIntro = {
 export type TutorialStageHintPlacement = "after-message" | "screen-bottom";
 
 type TutorialStageScreenProps = {
-  title: string;
-  pictogram: GamePictogramSource;
-  background: ReactNode;
-  groundDesign: PlayGroundDesign;
+  game: GameIdentity;
   intro: TutorialIntro;
   recap: readonly string[];
   message: TutorialMessage;
@@ -130,10 +124,7 @@ const appearClassName =
   "animate-in fade-in-0 slide-in-from-bottom-1 duration-(--duration-slow) ease-enter motion-reduce:animate-none";
 
 export function TutorialStageScreen({
-  title,
-  pictogram,
-  background,
-  groundDesign,
+  game,
   intro,
   recap,
   message,
@@ -253,7 +244,7 @@ export function TutorialStageScreen({
     <div
       ref={mergeRefs(rootRef, ref)}
       tabIndex={-1}
-      {...getPlaySceneAttributes(groundDesign)}
+      {...getPlaySceneAttributes(game.groundDesign)}
       className="relative isolate flex min-h-0 flex-1 flex-col outline-none"
     >
       {}
@@ -262,7 +253,7 @@ export function TutorialStageScreen({
         data-browser-surface="child"
         className="absolute inset-0 -z-10"
       >
-        {background}
+        <div className="size-full bg-play-ground" />
       </div>
       <DialogDescription className="sr-only">チュートリアル</DialogDescription>
       <BrandIdentityHeader pinned seeThrough />
@@ -273,7 +264,7 @@ export function TutorialStageScreen({
             ref={pictogramRef}
             className={cn("size-8 shrink-0", showsGoal && "opacity-0")}
           >
-            <GamePictogramPlate source={pictogram} />
+            <GamePictogramPlate source={game} />
           </span>
           <DialogTitle
             ref={titleRef}
@@ -282,7 +273,7 @@ export function TutorialStageScreen({
               showsGoal && "opacity-0",
             )}
           >
-            {title}
+            {game.name}
           </DialogTitle>
           <div className="ml-auto flex shrink-0 items-center">
             {onOpenHowToPlay && (
@@ -363,14 +354,14 @@ export function TutorialStageScreen({
               )}
             >
               <span ref={introPictogramRef} className="size-10 shrink-0">
-                <GamePictogramPlate source={pictogram} />
+                <GamePictogramPlate source={game} />
               </span>
               {/* 上部の名前へ移すときに字の太さが変わって見えないよう、上部と同じ太さで大きくする。 */}
               <span
                 ref={introTitleRef}
                 className="font-semibold text-screen-title"
               >
-                {title}
+                {game.name}
               </span>
             </div>
           )}

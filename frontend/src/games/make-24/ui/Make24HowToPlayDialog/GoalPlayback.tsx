@@ -3,7 +3,6 @@ import { useCallback, useEffect, useState } from "react";
 import { HowToPlayGoalFrame } from "@/components/HowToPlayGoalFrame";
 import { emptyMake24Formula } from "@/games/make-24/puzzle/formula";
 import { FormulaBoard } from "@/games/make-24/ui/board/FormulaBoard";
-import { FigureGround } from "@/games/make-24/ui/Make24HowToPlayDialog/FigureGround";
 import {
   figureBoardAttributes,
   goalBoardClassName,
@@ -47,11 +46,8 @@ export function GoalPlayback() {
           role="img"
           aria-label="ゴールの盤面"
           inert
-          className="relative isolate p-4"
+          className="bg-play-ground p-4"
         >
-          <div className="absolute inset-0 -z-10">
-            <FigureGround />
-          </div>
           <div {...figureBoardAttributes} className={goalBoardClassName}>
             <FormulaBoard
               label="ゴールの式"

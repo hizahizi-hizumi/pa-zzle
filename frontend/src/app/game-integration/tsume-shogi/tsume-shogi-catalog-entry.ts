@@ -1,6 +1,5 @@
 import { createGameCatalogEntry } from "@/app/game-integration/create-game-catalog-entry";
 import { RecordedTsumeShogiResult } from "@/app/game-integration/tsume-shogi/RecordedTsumeShogiResult";
-import { TSUME_SHOGI_DISPLAY_NAME } from "@/games/tsume-shogi/display-name";
 import {
   isTsumeShogiPlayRecord,
   restoreTsumeShogiRecordedResult,
@@ -17,16 +16,15 @@ import {
   formatTsumeShogiProblemFeatures,
   tsumeShogiProblemFeatureAxisDisplays,
 } from "@/games/tsume-shogi/ui/problem-features";
-import { tsumeShogiPictogram } from "@/games/tsume-shogi/ui/tsume-shogi-pictogram";
+import { tsumeShogiGameIdentity } from "@/games/tsume-shogi/ui/tsume-shogi-game-identity";
 
 export const tsumeShogiCatalogEntry = createGameCatalogEntry({
-  name: TSUME_SHOGI_DISPLAY_NAME,
-  pictogram: tsumeShogiPictogram,
+  identity: tsumeShogiGameIdentity,
   homePath: "/puzzles/tsume-shogi",
   synchronousProblemNavigation: true,
   preloadProblemPool() {
     // 読み込めなくても知らせず、プレイ画面を開いたときに読み込み直す。
-    loadTsumeShogiProblemPool().catch(function ignorePreloadFailure() {});
+    loadTsumeShogiProblemPool().catch(() => {});
   },
   playRecordDisplay: tsumeShogiPlayRecordDisplay,
   isPlayRecord: isTsumeShogiPlayRecord,

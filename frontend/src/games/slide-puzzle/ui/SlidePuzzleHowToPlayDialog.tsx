@@ -16,7 +16,6 @@ import {
   PLAY_OPERATION_LABELS,
   SCORE_ITEM_LABELS,
 } from "@/games/play-vocabulary";
-import { SLIDE_PUZZLE_DISPLAY_NAME } from "@/games/slide-puzzle/display-name";
 import {
   getSlidePuzzleBoardSize,
   SLIDE_PUZZLE_BOARD_SIZES,
@@ -40,18 +39,12 @@ import {
 import { GoalPlayback } from "@/games/slide-puzzle/ui/SlidePuzzleHowToPlayDialog/GoalPlayback";
 import { HowToPlayFigure } from "@/games/slide-puzzle/ui/SlidePuzzleHowToPlayDialog/HowToPlayFigure";
 import { TouchableExample } from "@/games/slide-puzzle/ui/SlidePuzzleHowToPlayDialog/TouchableExample";
-import { slidePuzzleGroundDesign } from "@/games/slide-puzzle/ui/slide-puzzle-ground-design";
-import { slidePuzzlePictogram } from "@/games/slide-puzzle/ui/slide-puzzle-pictogram";
+import { slidePuzzleGameIdentity } from "@/games/slide-puzzle/ui/slide-puzzle-game-identity";
 
 type SlidePuzzleHowToPlayDialogProps = {
   open: boolean;
   onClose: () => void;
   onOpenTutorial?: () => void;
-};
-
-const game = {
-  name: SLIDE_PUZZLE_DISPLAY_NAME,
-  pictogram: slidePuzzlePictogram,
 };
 
 const { restart } = PLAY_OPERATION_LABELS;
@@ -168,8 +161,7 @@ export function SlidePuzzleHowToPlayDialog({
   return (
     <HowToPlayOverlay
       open={open}
-      game={game}
-      groundDesign={slidePuzzleGroundDesign}
+      game={slidePuzzleGameIdentity}
       description="タイルを/スライドさせて/左上から/番号順に/並べる/パズルです。"
       goal={<GoalPlayback />}
       onClose={onClose}

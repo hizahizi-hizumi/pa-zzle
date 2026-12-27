@@ -11,7 +11,6 @@ import { HowToPlaySection } from "@/components/HowToPlaySection";
 import { HowToPlaySymbolLegend } from "@/components/HowToPlaySymbolLegend";
 import { HowToPlayVerdict } from "@/components/HowToPlayVerdict";
 import { playMenuOperationItems } from "@/components/play-menu-operations";
-import { KOTOBA_ATE_DISPLAY_NAME } from "@/games/kotoba-ate/display-name";
 import type { KotobaAteDraftInputState } from "@/games/kotoba-ate/play/draft-input";
 import { KOTOBA_ATE_GUESS_LIMIT } from "@/games/kotoba-ate/puzzle/rules";
 import {
@@ -48,8 +47,7 @@ import { MarkSymbol } from "@/games/kotoba-ate/ui/KotobaAteHowToPlayDialog/MarkS
 import { TouchableExample } from "@/games/kotoba-ate/ui/KotobaAteHowToPlayDialog/TouchableExample";
 import { KOTOBA_ATE_KEY_LABELS } from "@/games/kotoba-ate/ui/keyboard/key-labels";
 import { useWideScreen } from "@/games/kotoba-ate/ui/keyboard/use-wide-screen";
-import { kotobaAteGroundDesign } from "@/games/kotoba-ate/ui/kotoba-ate-ground-design";
-import { kotobaAtePictogram } from "@/games/kotoba-ate/ui/kotoba-ate-pictogram";
+import { kotobaAteGameIdentity } from "@/games/kotoba-ate/ui/kotoba-ate-game-identity";
 import { kotobaAteMarkNames } from "@/games/kotoba-ate/ui/mark-names";
 import {
   PLAY_OPERATION_LABELS,
@@ -62,8 +60,6 @@ type KotobaAteHowToPlayDialogProps = {
   onClose: () => void;
   onOpenTutorial?: () => void;
 };
-
-const game = { name: KOTOBA_ATE_DISPLAY_NAME, pictogram: kotobaAtePictogram };
 
 const { changeForm, erase, submit } = KOTOBA_ATE_KEY_LABELS;
 
@@ -163,8 +159,7 @@ export function KotobaAteHowToPlayDialog({
   return (
     <HowToPlayOverlay
       open={open}
-      game={game}
-      groundDesign={kotobaAteGroundDesign}
+      game={kotobaAteGameIdentity}
       description={`隠れている/言葉を/${KOTOBA_ATE_GUESS_LIMIT}回以内に/当てる/パズルです。`}
       goal={<GoalPlayback />}
       onClose={onClose}

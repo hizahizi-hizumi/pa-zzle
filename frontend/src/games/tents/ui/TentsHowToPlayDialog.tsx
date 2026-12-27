@@ -18,7 +18,6 @@ import {
   PLAY_OPERATION_LABELS,
   SCORE_ITEM_LABELS,
 } from "@/games/play-vocabulary";
-import { TENTS_DISPLAY_NAME } from "@/games/tents/display-name";
 import {
   TENTS_ALREADY_PITCHED_REMOVED_TENT_PENALTY,
   TENTS_REMOVED_TENT_PENALTY,
@@ -50,16 +49,13 @@ import { RemovalCountFlows } from "@/games/tents/ui/TentsHowToPlayDialog/Removal
 import { TouchableCycleExample } from "@/games/tents/ui/TentsHowToPlayDialog/TouchableCycleExample";
 import { TouchableRuleExample } from "@/games/tents/ui/TentsHowToPlayDialog/TouchableRuleExample";
 import { TouchableSweepExample } from "@/games/tents/ui/TentsHowToPlayDialog/TouchableSweepExample";
-import { tentsGroundDesign } from "@/games/tents/ui/tents-ground-design";
-import { tentsPictogram } from "@/games/tents/ui/tents-pictogram";
+import { tentsGameIdentity } from "@/games/tents/ui/tents-game-identity";
 
 type TentsHowToPlayDialogProps = {
   open: boolean;
   onClose: () => void;
   onOpenTutorial?: () => void;
 };
-
-const game = { name: TENTS_DISPLAY_NAME, pictogram: tentsPictogram };
 
 const { undo, restart } = PLAY_OPERATION_LABELS;
 
@@ -162,8 +158,7 @@ export function TentsHowToPlayDialog({
   return (
     <HowToPlayOverlay
       open={open}
-      game={game}
-      groundDesign={tentsGroundDesign}
+      game={tentsGameIdentity}
       description="木1本につき/1つずつ/テントを張る/パズルです。/全部の木に/テントを/張って/赤い所が/無ければ/完成です。/空き地は/残っていても/かまいません。"
       goal={<GoalPlayback />}
       onClose={onClose}

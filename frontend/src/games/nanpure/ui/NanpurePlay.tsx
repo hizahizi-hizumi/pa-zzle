@@ -1,6 +1,5 @@
 import { GamePlayFrame } from "@/components/GamePlayFrame";
 import type { NanpureDifficulty } from "@/games/nanpure/difficulty";
-import { NANPURE_DISPLAY_NAME } from "@/games/nanpure/display-name";
 import type {
   NanpureOperation,
   NanpureResult,
@@ -12,9 +11,8 @@ import type {
 import type { NanpureNotes } from "@/games/nanpure/session/session";
 import { NanpureClearAnimation } from "@/games/nanpure/ui/board/clear/NanpureClearAnimation";
 import { NanpureBoard } from "@/games/nanpure/ui/board/NanpureBoard";
-import { NanpureGround } from "@/games/nanpure/ui/NanpureGround";
 import { NanpureInputPanel } from "@/games/nanpure/ui/NanpurePlay/NanpureInputPanel";
-import { nanpureGroundDesign } from "@/games/nanpure/ui/nanpure-ground-design";
+import { nanpureGameIdentity } from "@/games/nanpure/ui/nanpure-game-identity";
 import { NanpureResultScreen } from "@/games/nanpure/ui/result/NanpureResultScreen";
 import { useNanpureSoundEffects } from "@/games/nanpure/ui/use-nanpure-sound-effects";
 import type {
@@ -92,9 +90,7 @@ export function NanpurePlay({
     <GamePlayFrame
       progress={progress}
       result={result}
-      title={NANPURE_DISPLAY_NAME}
-      background={<NanpureGround />}
-      groundDesign={nanpureGroundDesign}
+      game={nanpureGameIdentity}
       metrics={[
         { type: "count", label: "ミス", count: mistakeCount },
         { type: "elapsed-time", elapsedMs },

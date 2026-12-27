@@ -1,8 +1,8 @@
 import { X } from "lucide-react";
 import { type ReactNode, useRef, useState } from "react";
 
-import type { GamePictogramSource } from "@/components/GamePictogram";
 import { GamePictogramPlate } from "@/components/GamePictogramPlate";
+import type { GameIdentity } from "@/components/game-identity";
 import { HowToPlayTabContent } from "@/components/HowToPlayOverlay/HowToPlayTabContent";
 import { HowToPlayPhrases } from "@/components/HowToPlayPhrases";
 import { HowToPlayTutorialButton } from "@/components/HowToPlayTutorialButton";
@@ -10,7 +10,6 @@ import {
   createHowToPlayExampleSelections,
   HowToPlayExampleSelectionsContext,
 } from "@/components/how-to-play-example-selection";
-import type { PlayGroundDesign } from "@/components/PlayGroundOverlay";
 import { getPlaySceneAttributes } from "@/components/play-scene";
 import { Button } from "@/components/ui/button";
 import {
@@ -23,15 +22,9 @@ import {
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 
-export type HowToPlayGame = {
-  name: string;
-  pictogram: GamePictogramSource;
-};
-
 type HowToPlayOverlayProps = {
   open: boolean;
-  game: HowToPlayGame;
-  groundDesign: PlayGroundDesign;
+  game: GameIdentity;
   description: string;
   goal: ReactNode;
   rules: ReactNode;
@@ -60,7 +53,6 @@ const hiddenPaneMaxLgClassName =
 export function HowToPlayOverlay({
   open,
   game,
-  groundDesign,
   description,
   goal,
   rules,
@@ -139,7 +131,7 @@ export function HowToPlayOverlay({
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent
-        {...getPlaySceneAttributes(groundDesign)}
+        {...getPlaySceneAttributes(game.groundDesign)}
         presentation="full-screen"
         showCloseButton={false}
         onOpenAutoFocus={handleOpenAutoFocus}
@@ -150,7 +142,7 @@ export function HowToPlayOverlay({
             {}
             <header className="mx-auto flex min-h-14 w-full max-w-7xl shrink-0 items-center gap-2 px-4 pt-2 lg:px-8">
               <span className="size-10 shrink-0">
-                <GamePictogramPlate source={game.pictogram} />
+                <GamePictogramPlate source={game} />
               </span>
               <DialogTitle ref={titleRef} tabIndex={-1} size="banner">
                 {game.name}

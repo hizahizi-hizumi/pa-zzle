@@ -13,7 +13,6 @@ import {
   PLAY_OPERATION_LABELS,
   SCORE_ITEM_LABELS,
 } from "@/games/play-vocabulary";
-import { SOLITAIRE_DISPLAY_NAME } from "@/games/solitaire/display-name";
 import {
   SOLITAIRE_RETRACTED_MOVE_PENALTY,
   SOLITAIRE_SCORE_MAXIMUMS,
@@ -43,8 +42,7 @@ import {
   type TouchableExampleCaption,
 } from "@/games/solitaire/ui/SolitaireHowToPlayDialog/TouchableExample";
 import { SOLITAIRE_RETRACTED_MOVE_LABEL } from "@/games/solitaire/ui/score-vocabulary";
-import { solitaireGroundDesign } from "@/games/solitaire/ui/solitaire-ground-design";
-import { solitairePictogram } from "@/games/solitaire/ui/solitaire-pictogram";
+import { solitaireGameIdentity } from "@/games/solitaire/ui/solitaire-game-identity";
 import { SOLITAIRE_STUCK_NOTICE_LABEL } from "@/games/solitaire/ui/stuck-notice";
 
 type SolitaireHowToPlayDialogProps = {
@@ -53,8 +51,6 @@ type SolitaireHowToPlayDialogProps = {
   /** 遊び方を閉じてチュートリアルを開く。開いた画面が渡す。 */
   onOpenTutorial?: () => void;
 };
-
-const game = { name: SOLITAIRE_DISPLAY_NAME, pictogram: solitairePictogram };
 
 const { undo, restart } = PLAY_OPERATION_LABELS;
 
@@ -199,8 +195,7 @@ export function SolitaireHowToPlayDialog({
   return (
     <HowToPlayOverlay
       open={open}
-      game={game}
-      groundDesign={solitaireGroundDesign}
+      game={solitaireGameIdentity}
       description="札を/マークごとに/AからKまで/右上の組札に/積み上げる/パズルです。/札は/下に並ぶ/7つの列と/左上の山札に/配ってあります。"
       goal={<GoalPlayback />}
       onClose={onClose}

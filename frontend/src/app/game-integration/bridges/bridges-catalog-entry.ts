@@ -1,6 +1,5 @@
 import { RecordedBridgesResult } from "@/app/game-integration/bridges/RecordedBridgesResult";
 import { createGameCatalogEntry } from "@/app/game-integration/create-game-catalog-entry";
-import { BRIDGES_DISPLAY_NAME } from "@/games/bridges/display-name";
 import {
   isBridgesPlayRecord,
   restoreBridgesRecordedResult,
@@ -11,7 +10,7 @@ import {
   listBridgesPoolProblemIds,
 } from "@/games/bridges/problem/problem-pool";
 import { canSelectBridgesProblemById } from "@/games/bridges/problem-selection";
-import { bridgesPictogram } from "@/games/bridges/ui/bridges-pictogram";
+import { bridgesGameIdentity } from "@/games/bridges/ui/bridges-game-identity";
 import { bridgesPlayRecordDisplay } from "@/games/bridges/ui/play-record-display";
 import {
   bridgesProblemFeatureAxisDisplays,
@@ -19,8 +18,7 @@ import {
 } from "@/games/bridges/ui/problem-features";
 
 export const bridgesCatalogEntry = createGameCatalogEntry({
-  name: BRIDGES_DISPLAY_NAME,
-  pictogram: bridgesPictogram,
+  identity: bridgesGameIdentity,
   homePath: "/puzzles/bridges",
   playRecordDisplay: bridgesPlayRecordDisplay,
   isPlayRecord: isBridgesPlayRecord,

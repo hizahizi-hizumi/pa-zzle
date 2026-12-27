@@ -10,7 +10,6 @@ import { HowToPlaySection } from "@/components/HowToPlaySection";
 import { playMenuOperationItems } from "@/components/play-menu-operations";
 import { getPlaySceneAttributes } from "@/components/play-scene";
 import { UndoButton } from "@/components/UndoButton";
-import { NANPURE_DISPLAY_NAME } from "@/games/nanpure/display-name";
 import {
   calculateNanpureSpeedScoreRule,
   NANPURE_MISTAKE_PENALTY,
@@ -35,8 +34,8 @@ import {
 import { GoalPlayback } from "@/games/nanpure/ui/NanpureHowToPlayDialog/GoalPlayback";
 import { MistakeCountExamples } from "@/games/nanpure/ui/NanpureHowToPlayDialog/MistakeCountExamples";
 import { TouchableExample } from "@/games/nanpure/ui/NanpureHowToPlayDialog/TouchableExample";
+import { nanpureGameIdentity } from "@/games/nanpure/ui/nanpure-game-identity";
 import { nanpureGroundDesign } from "@/games/nanpure/ui/nanpure-ground-design";
-import { nanpurePictogram } from "@/games/nanpure/ui/nanpure-pictogram";
 import { NANPURE_INPUT_LABELS } from "@/games/nanpure/ui/play/input-labels";
 import {
   PLAY_OPERATION_LABELS,
@@ -49,8 +48,6 @@ type NanpureHowToPlayDialogProps = {
   onClose: () => void;
   onOpenTutorial?: () => void;
 };
-
-const game = { name: NANPURE_DISPLAY_NAME, pictogram: nanpurePictogram };
 
 const { undo, restart, replay, startNewProblem } = PLAY_OPERATION_LABELS;
 const { erase, notes } = NANPURE_INPUT_LABELS;
@@ -169,8 +166,7 @@ export function NanpureHowToPlayDialog({
   return (
     <HowToPlayOverlay
       open={open}
-      game={game}
-      groundDesign={nanpureGroundDesign}
+      game={nanpureGameIdentity}
       description="空いたマスに/1〜9の数字を/入れて/盤面を/完成させる/パズルです。"
       goal={<GoalPlayback />}
       onClose={onClose}

@@ -3,12 +3,7 @@ import type { ComponentProps } from "react";
 
 import { GamePlayFrame } from "@/components/GamePlayFrame";
 import type { GameProgress } from "@/games/play";
-
-const groundDesign = {
-  groundColor: "#8dbecb",
-  lineColor: "#1b4f60",
-  ownColor: "#a4541a",
-} as const;
+import { sampleGameIdentity } from "@/testing/sample-game-identity";
 
 afterEach(cleanup);
 
@@ -33,8 +28,7 @@ function renderFrame(
   const props: ComponentProps<typeof GamePlayFrame<string>> = {
     progress,
     result,
-    title: "テストパズル",
-    groundDesign,
+    game: sampleGameIdentity,
     entryAnimation,
     metrics: [{ type: "elapsed-time", elapsedMs: 0 }],
     onReplay: vi.fn(),

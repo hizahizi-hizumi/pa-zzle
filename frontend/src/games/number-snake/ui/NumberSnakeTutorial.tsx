@@ -6,7 +6,6 @@ import {
   useRef,
   useState,
 } from "react";
-
 import { TutorialCrossFadeIntroScene } from "@/components/TutorialCrossFadeIntroScene";
 import { TutorialCue } from "@/components/TutorialCue";
 import {
@@ -15,7 +14,6 @@ import {
   type TutorialPlayStart,
   type TutorialStageBoardIntro,
 } from "@/components/TutorialOverlay";
-import { NUMBER_SNAKE_DISPLAY_NAME } from "@/games/number-snake/display-name";
 import {
   findNumberSnakeOperation,
   type NumberSnakeOperation,
@@ -45,11 +43,9 @@ import {
 } from "@/games/number-snake/tutorial/tutorial";
 import { NumberSnakeClearAnimation } from "@/games/number-snake/ui/board/clear/NumberSnakeClearAnimation";
 import { NumberSnakeBoard } from "@/games/number-snake/ui/board/NumberSnakeBoard";
-import { NumberSnakeGround } from "@/games/number-snake/ui/NumberSnakeGround";
 import { NumberSnakeHowToPlayDialog } from "@/games/number-snake/ui/NumberSnakeHowToPlayDialog";
 import { NumberSnakeNumberPad } from "@/games/number-snake/ui/NumberSnakeNumberPad";
-import { numberSnakeGroundDesign } from "@/games/number-snake/ui/number-snake-ground-design";
-import { numberSnakePictogram } from "@/games/number-snake/ui/number-snake-pictogram";
+import { numberSnakeGameIdentity } from "@/games/number-snake/ui/number-snake-game-identity";
 import { useNumberSnakeSoundEffects } from "@/games/number-snake/ui/use-number-snake-sound-effects";
 import {
   completeTutorial,
@@ -539,12 +535,8 @@ export function NumberSnakeTutorial({
 
   return (
     <TutorialOverlay
-      presentation="stage"
       open={open}
-      title={NUMBER_SNAKE_DISPLAY_NAME}
-      pictogram={numberSnakePictogram}
-      background={<NumberSnakeGround />}
-      groundDesign={numberSnakeGroundDesign}
+      game={numberSnakeGameIdentity}
       intro={numberSnakeTutorial.intro}
       recap={numberSnakeTutorial.rules.map(({ label }) => label)}
       message={message}

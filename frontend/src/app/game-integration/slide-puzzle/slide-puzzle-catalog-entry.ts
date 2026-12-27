@@ -1,6 +1,5 @@
 import { createGameCatalogEntry } from "@/app/game-integration/create-game-catalog-entry";
 import { RecordedSlidePuzzleResult } from "@/app/game-integration/slide-puzzle/RecordedSlidePuzzleResult";
-import { SLIDE_PUZZLE_DISPLAY_NAME } from "@/games/slide-puzzle/display-name";
 import {
   isSlidePuzzlePlayRecord,
   restoreSlidePuzzleRecordedResult,
@@ -16,11 +15,10 @@ import {
   formatSlidePuzzleProblemFeatures,
   slidePuzzleProblemFeatureAxisDisplays,
 } from "@/games/slide-puzzle/ui/problem-features";
-import { slidePuzzlePictogram } from "@/games/slide-puzzle/ui/slide-puzzle-pictogram";
+import { slidePuzzleGameIdentity } from "@/games/slide-puzzle/ui/slide-puzzle-game-identity";
 
 export const slidePuzzleCatalogEntry = createGameCatalogEntry({
-  name: SLIDE_PUZZLE_DISPLAY_NAME,
-  pictogram: slidePuzzlePictogram,
+  identity: slidePuzzleGameIdentity,
   homePath: "/puzzles/slide-puzzle",
   playRecordDisplay: slidePuzzlePlayRecordDisplay,
   isPlayRecord: isSlidePuzzlePlayRecord,

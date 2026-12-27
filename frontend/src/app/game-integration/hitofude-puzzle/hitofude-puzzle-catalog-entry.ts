@@ -1,6 +1,5 @@
 import { createGameCatalogEntry } from "@/app/game-integration/create-game-catalog-entry";
 import { RecordedHitofudePuzzleResult } from "@/app/game-integration/hitofude-puzzle/RecordedHitofudePuzzleResult";
-import { HITOFUDE_PUZZLE_DISPLAY_NAME } from "@/games/hitofude-puzzle/display-name";
 import {
   isHitofudePuzzlePlayRecord,
   restoreHitofudePuzzleRecordedResult,
@@ -11,7 +10,7 @@ import {
   listHitofudePuzzlePoolProblemIds,
 } from "@/games/hitofude-puzzle/problem/problem-pool";
 import { canSelectHitofudePuzzleProblemById } from "@/games/hitofude-puzzle/problem-selection";
-import { hitofudePuzzlePictogram } from "@/games/hitofude-puzzle/ui/hitofude-puzzle-pictogram";
+import { hitofudePuzzleGameIdentity } from "@/games/hitofude-puzzle/ui/hitofude-puzzle-game-identity";
 import { hitofudePuzzlePlayRecordDisplay } from "@/games/hitofude-puzzle/ui/play-record-display";
 import {
   formatHitofudePuzzleProblemFeatures,
@@ -19,8 +18,7 @@ import {
 } from "@/games/hitofude-puzzle/ui/problem-features";
 
 export const hitofudePuzzleCatalogEntry = createGameCatalogEntry({
-  name: HITOFUDE_PUZZLE_DISPLAY_NAME,
-  pictogram: hitofudePuzzlePictogram,
+  identity: hitofudePuzzleGameIdentity,
   homePath: "/puzzles/hitofude-puzzle",
   playRecordDisplay: hitofudePuzzlePlayRecordDisplay,
   isPlayRecord: isHitofudePuzzlePlayRecord,

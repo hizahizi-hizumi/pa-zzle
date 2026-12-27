@@ -1,6 +1,5 @@
 import { createGameCatalogEntry } from "@/app/game-integration/create-game-catalog-entry";
 import { RecordedShikakuResult } from "@/app/game-integration/shikaku/RecordedShikakuResult";
-import { SHIKAKU_DISPLAY_NAME } from "@/games/shikaku/display-name";
 import {
   isShikakuPlayRecord,
   restoreShikakuRecordedResult,
@@ -16,11 +15,10 @@ import {
   formatShikakuProblemFeatures,
   shikakuProblemFeatureAxisDisplays,
 } from "@/games/shikaku/ui/problem-features";
-import { shikakuPictogram } from "@/games/shikaku/ui/shikaku-pictogram";
+import { shikakuGameIdentity } from "@/games/shikaku/ui/shikaku-game-identity";
 
 export const shikakuCatalogEntry = createGameCatalogEntry({
-  name: SHIKAKU_DISPLAY_NAME,
-  pictogram: shikakuPictogram,
+  identity: shikakuGameIdentity,
   homePath: "/puzzles/shikaku",
   playRecordDisplay: shikakuPlayRecordDisplay,
   isPlayRecord: isShikakuPlayRecord,

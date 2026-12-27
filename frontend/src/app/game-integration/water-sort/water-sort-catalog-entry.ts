@@ -1,6 +1,5 @@
 import { createGameCatalogEntry } from "@/app/game-integration/create-game-catalog-entry";
 import { RecordedWaterSortResult } from "@/app/game-integration/water-sort/RecordedWaterSortResult";
-import { WATER_SORT_DISPLAY_NAME } from "@/games/water-sort/display-name";
 import {
   isWaterSortPlayRecord,
   restoreWaterSortRecordedResult,
@@ -16,11 +15,10 @@ import {
   formatWaterSortProblemFeatures,
   waterSortProblemFeatureAxisDisplays,
 } from "@/games/water-sort/ui/problem-features";
-import { waterSortPictogram } from "@/games/water-sort/ui/water-sort-pictogram";
+import { waterSortGameIdentity } from "@/games/water-sort/ui/water-sort-game-identity";
 
 export const waterSortCatalogEntry = createGameCatalogEntry({
-  name: WATER_SORT_DISPLAY_NAME,
-  pictogram: waterSortPictogram,
+  identity: waterSortGameIdentity,
   homePath: "/puzzles/water-sort",
   playRecordDisplay: waterSortPlayRecordDisplay,
   isPlayRecord: isWaterSortPlayRecord,

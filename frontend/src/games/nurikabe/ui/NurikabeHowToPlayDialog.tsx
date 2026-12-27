@@ -14,7 +14,6 @@ import { HowToPlaySection } from "@/components/HowToPlaySection";
 import { howToPlayAvailabilityClassNames } from "@/components/how-to-play-availability";
 import { playMenuOperationItems } from "@/components/play-menu-operations";
 import { UndoButton } from "@/components/UndoButton";
-import { NURIKABE_DISPLAY_NAME } from "@/games/nurikabe/display-name";
 import {
   NURIKABE_SCORE_MAXIMUMS,
   NURIKABE_SEA_ERASURE_PENALTY,
@@ -38,8 +37,7 @@ import { SeaErasureExamples } from "@/games/nurikabe/ui/NurikabeHowToPlayDialog/
 import { seaErasureFlows } from "@/games/nurikabe/ui/NurikabeHowToPlayDialog/sea-erasure-flow";
 import { TouchableCycleExample } from "@/games/nurikabe/ui/NurikabeHowToPlayDialog/TouchableCycleExample";
 import { TouchableExample } from "@/games/nurikabe/ui/NurikabeHowToPlayDialog/TouchableExample";
-import { nurikabeGroundDesign } from "@/games/nurikabe/ui/nurikabe-ground-design";
-import { nurikabePictogram } from "@/games/nurikabe/ui/nurikabe-pictogram";
+import { nurikabeGameIdentity } from "@/games/nurikabe/ui/nurikabe-game-identity";
 import { NURIKABE_SEA_ERASURE_LABEL } from "@/games/nurikabe/ui/score-vocabulary";
 import {
   PLAY_OPERATION_LABELS,
@@ -51,8 +49,6 @@ type NurikabeHowToPlayDialogProps = {
   onClose: () => void;
   onOpenTutorial?: () => void;
 };
-
-const game = { name: NURIKABE_DISPLAY_NAME, pictogram: nurikabePictogram };
 
 const { undo, restart } = PLAY_OPERATION_LABELS;
 
@@ -174,8 +170,7 @@ export function NurikabeHowToPlayDialog({
   return (
     <HowToPlayOverlay
       open={open}
-      game={game}
-      groundDesign={nurikabeGroundDesign}
+      game={nurikabeGameIdentity}
       description="数字と/同じ数のマスを/庭として/残して/ほかのマスに/壁を塗る/パズルです。"
       goal={<GoalPlayback />}
       onClose={onClose}

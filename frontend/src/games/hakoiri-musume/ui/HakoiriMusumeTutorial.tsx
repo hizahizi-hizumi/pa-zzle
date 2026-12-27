@@ -5,7 +5,6 @@ import {
   useRef,
   useState,
 } from "react";
-
 import { TutorialCrossFadeIntroScene } from "@/components/TutorialCrossFadeIntroScene";
 import {
   type TutorialFinish,
@@ -13,7 +12,6 @@ import {
   type TutorialPlayStart,
   type TutorialStageBoardIntro,
 } from "@/components/TutorialOverlay";
-import { HAKOIRI_MUSUME_DISPLAY_NAME } from "@/games/hakoiri-musume/display-name";
 import type { HakoiriMusumeStepNotice } from "@/games/hakoiri-musume/play/use-hakoiri-musume-play";
 import { hakoiriMusumeClassicLayout } from "@/games/hakoiri-musume/puzzle/classic-board";
 import type { HakoiriMusumeDirection } from "@/games/hakoiri-musume/puzzle/rules";
@@ -39,10 +37,8 @@ import type {
   HakoiriMusumePieceCue,
   HakoiriMusumeTargetCue,
 } from "@/games/hakoiri-musume/ui/board/piece-cue";
-import { HakoiriMusumeGround } from "@/games/hakoiri-musume/ui/HakoiriMusumeGround";
 import { HakoiriMusumeHowToPlayDialog } from "@/games/hakoiri-musume/ui/HakoiriMusumeHowToPlayDialog";
-import { hakoiriMusumeGroundDesign } from "@/games/hakoiri-musume/ui/hakoiri-musume-ground-design";
-import { hakoiriMusumePictogram } from "@/games/hakoiri-musume/ui/hakoiri-musume-pictogram";
+import { hakoiriMusumeGameIdentity } from "@/games/hakoiri-musume/ui/hakoiri-musume-game-identity";
 import { useHakoiriMusumeSoundEffects } from "@/games/hakoiri-musume/ui/use-hakoiri-musume-sound-effects";
 import type { GameProgress } from "@/games/play";
 import {
@@ -500,12 +496,8 @@ export function HakoiriMusumeTutorial({
 
   return (
     <TutorialOverlay
-      presentation="stage"
       open={open}
-      title={HAKOIRI_MUSUME_DISPLAY_NAME}
-      pictogram={hakoiriMusumePictogram}
-      background={<HakoiriMusumeGround />}
-      groundDesign={hakoiriMusumeGroundDesign}
+      game={hakoiriMusumeGameIdentity}
       intro={hakoiriMusumeTutorial.intro}
       recap={hakoiriMusumeTutorial.rules.map(({ label }) => label)}
       message={getMessage()}

@@ -5,7 +5,6 @@ import {
   type TutorialPlayStart,
   type TutorialStageBoardIntro,
 } from "@/components/TutorialOverlay";
-import { NANPURE_DISPLAY_NAME } from "@/games/nanpure/display-name";
 import {
   createNanpureDigitOperation,
   type NanpureOperation,
@@ -38,11 +37,9 @@ import type { NanpureBoardSpotlight } from "@/games/nanpure/ui/board/board-spotl
 import type { NanpureCellCue } from "@/games/nanpure/ui/board/cell-cue";
 import { NanpureClearAnimation } from "@/games/nanpure/ui/board/clear/NanpureClearAnimation";
 import { NanpureBoard } from "@/games/nanpure/ui/board/NanpureBoard";
-import { NanpureGround } from "@/games/nanpure/ui/NanpureGround";
 import { NanpureHowToPlayDialog } from "@/games/nanpure/ui/NanpureHowToPlayDialog";
 import { NanpureTutorialRewind } from "@/games/nanpure/ui/NanpureTutorial/NanpureTutorialRewind";
-import { nanpureGroundDesign } from "@/games/nanpure/ui/nanpure-ground-design";
-import { nanpurePictogram } from "@/games/nanpure/ui/nanpure-pictogram";
+import { nanpureGameIdentity } from "@/games/nanpure/ui/nanpure-game-identity";
 import { NanpureDigitPad } from "@/games/nanpure/ui/play/NanpureDigitPad";
 import { listNanpurePickedDigits } from "@/games/nanpure/ui/play/picked-digits";
 import { useNanpureSoundEffects } from "@/games/nanpure/ui/use-nanpure-sound-effects";
@@ -433,12 +430,8 @@ export function NanpureTutorial({
 
   return (
     <TutorialOverlay
-      presentation="stage"
       open={open}
-      title={NANPURE_DISPLAY_NAME}
-      pictogram={nanpurePictogram}
-      background={<NanpureGround />}
-      groundDesign={nanpureGroundDesign}
+      game={nanpureGameIdentity}
       intro={nanpureTutorial.intro}
       recap={nanpureTutorial.rules.map((rule) => rule.label)}
       message={

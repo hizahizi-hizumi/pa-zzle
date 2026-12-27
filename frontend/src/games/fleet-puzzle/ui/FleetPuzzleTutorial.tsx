@@ -5,7 +5,6 @@ import {
   useRef,
   useState,
 } from "react";
-
 import { TutorialCrossFadeIntroScene } from "@/components/TutorialCrossFadeIntroScene";
 import { TutorialCue } from "@/components/TutorialCue";
 import {
@@ -14,7 +13,6 @@ import {
   type TutorialPlayStart,
   type TutorialStageBoardIntro,
 } from "@/components/TutorialOverlay";
-import { FLEET_PUZZLE_DISPLAY_NAME } from "@/games/fleet-puzzle/display-name";
 import {
   createFleetPuzzleLineOperation,
   createFleetPuzzleStrokeEndOperation,
@@ -53,11 +51,9 @@ import { FleetPuzzleClearAnimation } from "@/games/fleet-puzzle/ui/board/clear/F
 import { FleetPuzzleBoard } from "@/games/fleet-puzzle/ui/board/FleetPuzzleBoard";
 import { createFleetPuzzleCompletion } from "@/games/fleet-puzzle/ui/board/fleet-puzzle-completion";
 import { FleetPuzzleFleetList } from "@/games/fleet-puzzle/ui/FleetPuzzleFleetList";
-import { FleetPuzzleGround } from "@/games/fleet-puzzle/ui/FleetPuzzleGround";
 import { FleetPuzzleHowToPlayDialog } from "@/games/fleet-puzzle/ui/FleetPuzzleHowToPlayDialog";
 import { FleetPuzzleMarkToggle } from "@/games/fleet-puzzle/ui/FleetPuzzleMarkToggle";
-import { fleetPuzzleGroundDesign } from "@/games/fleet-puzzle/ui/fleet-puzzle-ground-design";
-import { fleetPuzzlePictogram } from "@/games/fleet-puzzle/ui/fleet-puzzle-pictogram";
+import { fleetPuzzleGameIdentity } from "@/games/fleet-puzzle/ui/fleet-puzzle-game-identity";
 import { useFleetPuzzleSoundEffects } from "@/games/fleet-puzzle/ui/use-fleet-puzzle-sound-effects";
 import type { GameProgress } from "@/games/play";
 import {
@@ -552,12 +548,8 @@ export function FleetPuzzleTutorial({
 
   return (
     <TutorialOverlay
-      presentation="stage"
       open={open}
-      title={FLEET_PUZZLE_DISPLAY_NAME}
-      pictogram={fleetPuzzlePictogram}
-      background={<FleetPuzzleGround />}
-      groundDesign={fleetPuzzleGroundDesign}
+      game={fleetPuzzleGameIdentity}
       intro={fleetPuzzleTutorial.intro}
       recap={fleetPuzzleTutorial.rules.map((rule) => rule.label)}
       message={

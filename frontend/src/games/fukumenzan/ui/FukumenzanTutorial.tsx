@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-
 import { PlayToolButton } from "@/components/PlayToolButton";
 import { TutorialCrossFadeIntroScene } from "@/components/TutorialCrossFadeIntroScene";
 import { TutorialCue } from "@/components/TutorialCue";
@@ -10,7 +9,6 @@ import {
   type TutorialStageBoardIntro,
 } from "@/components/TutorialOverlay";
 import { TutorialSpotlight } from "@/components/TutorialSpotlight";
-import { FUKUMENZAN_DISPLAY_NAME } from "@/games/fukumenzan/display-name";
 import type {
   FukumenzanOperation,
   FukumenzanSelection,
@@ -44,10 +42,8 @@ import {
   fukumenzanSelectionKeeperAttributes,
   useFukumenzanInput,
 } from "@/games/fukumenzan/ui/board/use-fukumenzan-input";
-import { FukumenzanGround } from "@/games/fukumenzan/ui/FukumenzanGround";
 import { FukumenzanHowToPlayDialog } from "@/games/fukumenzan/ui/FukumenzanHowToPlayDialog";
-import { fukumenzanGroundDesign } from "@/games/fukumenzan/ui/fukumenzan-ground-design";
-import { fukumenzanPictogram } from "@/games/fukumenzan/ui/fukumenzan-pictogram";
+import { fukumenzanGameIdentity } from "@/games/fukumenzan/ui/fukumenzan-game-identity";
 import { FUKUMENZAN_INPUT_LABELS } from "@/games/fukumenzan/ui/input-labels";
 import { useFukumenzanSoundEffects } from "@/games/fukumenzan/ui/use-fukumenzan-sound-effects";
 import type { GameProgress } from "@/games/play";
@@ -513,12 +509,8 @@ export function FukumenzanTutorial({
 
   return (
     <TutorialOverlay
-      presentation="stage"
       open={open}
-      title={FUKUMENZAN_DISPLAY_NAME}
-      pictogram={fukumenzanPictogram}
-      background={<FukumenzanGround />}
-      groundDesign={fukumenzanGroundDesign}
+      game={fukumenzanGameIdentity}
       intro={fukumenzanTutorial.intro}
       recap={fukumenzanTutorial.rules.map((rule) => rule.label)}
       message={

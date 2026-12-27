@@ -1,9 +1,7 @@
 import type { CSSProperties } from "react";
-
 import { GamePlayFrame } from "@/components/GamePlayFrame";
 import { UndoButton } from "@/components/UndoButton";
 import type { PearlLoopDifficulty } from "@/games/pearl-loop/difficulty";
-import { PEARL_LOOP_DISPLAY_NAME } from "@/games/pearl-loop/display-name";
 import type {
   PearlLoopBoardOrigin,
   PearlLoopResult,
@@ -20,8 +18,7 @@ import {
   PearlLoopBoard,
   type PearlLoopBoardStage,
 } from "@/games/pearl-loop/ui/board/PearlLoopBoard";
-import { PearlLoopGround } from "@/games/pearl-loop/ui/PearlLoopGround";
-import { pearlLoopGroundDesign } from "@/games/pearl-loop/ui/pearl-loop-ground-design";
+import { pearlLoopGameIdentity } from "@/games/pearl-loop/ui/pearl-loop-game-identity";
 import { PearlLoopResultScreen } from "@/games/pearl-loop/ui/result/PearlLoopResultScreen";
 import { usePearlLoopSoundEffects } from "@/games/pearl-loop/ui/use-pearl-loop-sound-effects";
 import type {
@@ -97,9 +94,7 @@ export function PearlLoopPlay({
     <GamePlayFrame
       progress={progress}
       result={result}
-      title={PEARL_LOOP_DISPLAY_NAME}
-      background={<PearlLoopGround />}
-      groundDesign={pearlLoopGroundDesign}
+      game={pearlLoopGameIdentity}
       metrics={[{ type: "elapsed-time", elapsedMs }]}
       canRestart={canRestart}
       onRestart={onRestart}

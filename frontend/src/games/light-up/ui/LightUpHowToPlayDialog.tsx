@@ -14,7 +14,6 @@ import { HowToPlaySection } from "@/components/HowToPlaySection";
 import { howToPlayAvailabilityClassNames } from "@/components/how-to-play-availability";
 import { playMenuOperationItems } from "@/components/play-menu-operations";
 import { UndoButton } from "@/components/UndoButton";
-import { LIGHT_UP_DISPLAY_NAME } from "@/games/light-up/display-name";
 import {
   LIGHT_UP_REMOVED_BULB_PENALTY,
   LIGHT_UP_SCORE_MAXIMUMS,
@@ -42,8 +41,7 @@ import { lightUpExampleCellClassName } from "@/games/light-up/ui/LightUpHowToPla
 import { RemovalCountFlows } from "@/games/light-up/ui/LightUpHowToPlayDialog/RemovalCountFlows";
 import { TouchableCycleExample } from "@/games/light-up/ui/LightUpHowToPlayDialog/TouchableCycleExample";
 import { TouchableRuleExample } from "@/games/light-up/ui/LightUpHowToPlayDialog/TouchableRuleExample";
-import { lightUpGroundDesign } from "@/games/light-up/ui/light-up-ground-design";
-import { lightUpPictogram } from "@/games/light-up/ui/light-up-pictogram";
+import { lightUpGameIdentity } from "@/games/light-up/ui/light-up-game-identity";
 import { LIGHT_UP_REMOVED_BULB_LABEL } from "@/games/light-up/ui/score-vocabulary";
 import {
   PLAY_OPERATION_LABELS,
@@ -55,8 +53,6 @@ type LightUpHowToPlayDialogProps = {
   onClose: () => void;
   onOpenTutorial?: () => void;
 };
-
-const game = { name: LIGHT_UP_DISPLAY_NAME, pictogram: lightUpPictogram };
 
 const { undo, restart } = PLAY_OPERATION_LABELS;
 
@@ -171,8 +167,7 @@ export function LightUpHowToPlayDialog({
   return (
     <HowToPlayOverlay
       open={open}
-      game={game}
-      groundDesign={lightUpGroundDesign}
+      game={lightUpGameIdentity}
       description="カメラを/置いて/床を/全部/映す/パズルです。"
       goal={<GoalPlayback />}
       onClose={onClose}

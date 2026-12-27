@@ -5,7 +5,6 @@ import {
   useEffect,
   useState,
 } from "react";
-
 import { TutorialCrossFadeIntroScene } from "@/components/TutorialCrossFadeIntroScene";
 import { TutorialCue } from "@/components/TutorialCue";
 import {
@@ -15,7 +14,6 @@ import {
   type TutorialStageBoardIntro,
 } from "@/components/TutorialOverlay";
 import { TutorialSpotlight } from "@/components/TutorialSpotlight";
-import { PEARL_LOOP_DISPLAY_NAME } from "@/games/pearl-loop/display-name";
 import type { PearlLoopEdgeStates } from "@/games/pearl-loop/puzzle/edge-state";
 import { listPearlLoopErasingEdges } from "@/games/pearl-loop/session/session";
 import {
@@ -39,10 +37,8 @@ import {
   PearlLoopBoard,
   type PearlLoopBoardStage,
 } from "@/games/pearl-loop/ui/board/PearlLoopBoard";
-import { PearlLoopGround } from "@/games/pearl-loop/ui/PearlLoopGround";
 import { PearlLoopHowToPlayDialog } from "@/games/pearl-loop/ui/PearlLoopHowToPlayDialog";
-import { pearlLoopGroundDesign } from "@/games/pearl-loop/ui/pearl-loop-ground-design";
-import { pearlLoopPictogram } from "@/games/pearl-loop/ui/pearl-loop-pictogram";
+import { pearlLoopGameIdentity } from "@/games/pearl-loop/ui/pearl-loop-game-identity";
 import { usePearlLoopSoundEffects } from "@/games/pearl-loop/ui/use-pearl-loop-sound-effects";
 import type { GameProgress } from "@/games/play";
 import {
@@ -354,12 +350,8 @@ export function PearlLoopTutorial({
 
   return (
     <TutorialOverlay
-      presentation="stage"
       open={open}
-      title={PEARL_LOOP_DISPLAY_NAME}
-      pictogram={pearlLoopPictogram}
-      background={<PearlLoopGround />}
-      groundDesign={pearlLoopGroundDesign}
+      game={pearlLoopGameIdentity}
       intro={pearlLoopTutorial.intro}
       recap={pearlLoopTutorial.rules.map(({ label }) => label)}
       message={getMessage()}

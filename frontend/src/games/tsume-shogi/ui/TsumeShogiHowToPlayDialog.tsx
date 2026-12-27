@@ -17,7 +17,6 @@ import {
   PLAY_OPERATION_LABELS,
   SCORE_ITEM_LABELS,
 } from "@/games/play-vocabulary";
-import { TSUME_SHOGI_DISPLAY_NAME } from "@/games/tsume-shogi/display-name";
 import {
   countTsumeShogiWrongChecksToZeroAccuracy,
   TSUME_SHOGI_SCORE_MAXIMUMS,
@@ -42,16 +41,13 @@ import { PieceMovementChart } from "@/games/tsume-shogi/ui/TsumeShogiHowToPlayDi
 import { PromotionFigure } from "@/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/PromotionFigure";
 import { TouchableExample } from "@/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/TouchableExample";
 import { WrongCheckFlows } from "@/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/WrongCheckFlows";
-import { tsumeShogiGroundDesign } from "@/games/tsume-shogi/ui/tsume-shogi-ground-design";
-import { tsumeShogiPictogram } from "@/games/tsume-shogi/ui/tsume-shogi-pictogram";
+import { tsumeShogiGameIdentity } from "@/games/tsume-shogi/ui/tsume-shogi-game-identity";
 
 type TsumeShogiHowToPlayDialogProps = {
   open: boolean;
   onClose: () => void;
   onOpenTutorial?: () => void;
 };
-
-const game = { name: TSUME_SHOGI_DISPLAY_NAME, pictogram: tsumeShogiPictogram };
 
 const { undo, restart } = PLAY_OPERATION_LABELS;
 
@@ -157,8 +153,7 @@ export function TsumeShogiHowToPlayDialog({
   return (
     <HowToPlayOverlay
       open={open}
-      game={game}
-      groundDesign={tsumeShogiGroundDesign}
+      game={tsumeShogiGameIdentity}
       description="手前向きの/攻方の駒で/逆向きの/玉方の玉に/王手を/かけ続けて/詰ませる/パズルです。"
       goal={<GoalPlayback />}
       onClose={onClose}

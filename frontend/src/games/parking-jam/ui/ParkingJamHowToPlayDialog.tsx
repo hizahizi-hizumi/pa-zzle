@@ -13,7 +13,6 @@ import { HowToPlayScoreRow } from "@/components/HowToPlayScoreRow";
 import { HowToPlaySection } from "@/components/HowToPlaySection";
 import { playMenuOperationItems } from "@/components/play-menu-operations";
 import { UndoButton } from "@/components/UndoButton";
-import { PARKING_JAM_DISPLAY_NAME } from "@/games/parking-jam/display-name";
 import {
   PARKING_JAM_ACCURACY_ZERO_FAILED_MOVE_COUNT,
   PARKING_JAM_FAILED_MOVE_PENALTY,
@@ -36,8 +35,7 @@ import {
 } from "@/games/parking-jam/ui/ParkingJamHowToPlayDialog/figure-boards";
 import { GoalPlayback } from "@/games/parking-jam/ui/ParkingJamHowToPlayDialog/GoalPlayback";
 import { TouchableExample } from "@/games/parking-jam/ui/ParkingJamHowToPlayDialog/TouchableExample";
-import { parkingJamGroundDesign } from "@/games/parking-jam/ui/parking-jam-ground-design";
-import { parkingJamPictogram } from "@/games/parking-jam/ui/parking-jam-pictogram";
+import { parkingJamGameIdentity } from "@/games/parking-jam/ui/parking-jam-game-identity";
 import {
   PLAY_OPERATION_LABELS,
   SCORE_ITEM_LABELS,
@@ -48,8 +46,6 @@ type ParkingJamHowToPlayDialogProps = {
   onClose: () => void;
   onOpenTutorial?: () => void;
 };
-
-const game = { name: PARKING_JAM_DISPLAY_NAME, pictogram: parkingJamPictogram };
 
 const { undo, restart } = PLAY_OPERATION_LABELS;
 
@@ -164,8 +160,7 @@ export function ParkingJamHowToPlayDialog({
   return (
     <HowToPlayOverlay
       open={open}
-      game={game}
-      groundDesign={parkingJamGroundDesign}
+      game={parkingJamGameIdentity}
       description="駐車場の車を/すべて/外へ出す/パズルです。"
       goal={<GoalPlayback />}
       onClose={onClose}

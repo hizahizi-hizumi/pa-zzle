@@ -13,7 +13,6 @@ import { HowToPlayScoreRow } from "@/components/HowToPlayScoreRow";
 import { HowToPlaySection } from "@/components/HowToPlaySection";
 import { playMenuOperationItems } from "@/components/play-menu-operations";
 import { UndoButton } from "@/components/UndoButton";
-import { HITOFUDE_PUZZLE_DISPLAY_NAME } from "@/games/hitofude-puzzle/display-name";
 import type { HitofudePuzzleExtensionRejection } from "@/games/hitofude-puzzle/puzzle/transitions";
 import {
   HITOFUDE_PUZZLE_BACKTRACK_PENALTY,
@@ -33,8 +32,7 @@ import {
 } from "@/games/hitofude-puzzle/ui/HitofudePuzzleHowToPlayDialog/figure-boards";
 import { GoalPlayback } from "@/games/hitofude-puzzle/ui/HitofudePuzzleHowToPlayDialog/GoalPlayback";
 import { TouchableExample } from "@/games/hitofude-puzzle/ui/HitofudePuzzleHowToPlayDialog/TouchableExample";
-import { hitofudePuzzleGroundDesign } from "@/games/hitofude-puzzle/ui/hitofude-puzzle-ground-design";
-import { hitofudePuzzlePictogram } from "@/games/hitofude-puzzle/ui/hitofude-puzzle-pictogram";
+import { hitofudePuzzleGameIdentity } from "@/games/hitofude-puzzle/ui/hitofude-puzzle-game-identity";
 import {
   PLAY_OPERATION_LABELS,
   SCORE_ITEM_LABELS,
@@ -44,11 +42,6 @@ type HitofudePuzzleHowToPlayDialogProps = {
   open: boolean;
   onClose: () => void;
   onOpenTutorial?: () => void;
-};
-
-const game = {
-  name: HITOFUDE_PUZZLE_DISPLAY_NAME,
-  pictogram: hitofudePuzzlePictogram,
 };
 
 const { undo, restart } = PLAY_OPERATION_LABELS;
@@ -186,8 +179,7 @@ export function HitofudePuzzleHowToPlayDialog({
   return (
     <HowToPlayOverlay
       open={open}
-      game={game}
-      groundDesign={hitofudePuzzleGroundDesign}
+      game={hitofudePuzzleGameIdentity}
       description="穴をよけて/すべてのマスを/1回ずつ/通る道を/1本引く/パズルです。"
       goal={<GoalPlayback />}
       onClose={onClose}

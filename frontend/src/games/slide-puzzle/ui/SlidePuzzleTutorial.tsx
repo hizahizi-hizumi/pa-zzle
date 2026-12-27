@@ -13,7 +13,6 @@ import {
   type TutorialStageBoardIntro,
 } from "@/components/TutorialOverlay";
 import type { GameProgress } from "@/games/play";
-import { SLIDE_PUZZLE_DISPLAY_NAME } from "@/games/slide-puzzle/display-name";
 import type { SlidePuzzleOperation } from "@/games/slide-puzzle/play/use-slide-puzzle-play";
 import type {
   SlidePuzzleBoard as SlidePuzzleBoardState,
@@ -33,10 +32,8 @@ import {
 } from "@/games/slide-puzzle/tutorial/tutorial";
 import { SlidePuzzleBoard } from "@/games/slide-puzzle/ui/board/SlidePuzzleBoard";
 import type { SlidePuzzleTileCue } from "@/games/slide-puzzle/ui/board/tile-cue";
-import { SlidePuzzleGround } from "@/games/slide-puzzle/ui/SlidePuzzleGround";
 import { SlidePuzzleHowToPlayDialog } from "@/games/slide-puzzle/ui/SlidePuzzleHowToPlayDialog";
-import { slidePuzzleGroundDesign } from "@/games/slide-puzzle/ui/slide-puzzle-ground-design";
-import { slidePuzzlePictogram } from "@/games/slide-puzzle/ui/slide-puzzle-pictogram";
+import { slidePuzzleGameIdentity } from "@/games/slide-puzzle/ui/slide-puzzle-game-identity";
 import { useSlidePuzzleSoundEffects } from "@/games/slide-puzzle/ui/use-slide-puzzle-sound-effects";
 import {
   completeTutorial,
@@ -398,12 +395,8 @@ export function SlidePuzzleTutorial({
 
   return (
     <TutorialOverlay
-      presentation="stage"
       open={open}
-      title={SLIDE_PUZZLE_DISPLAY_NAME}
-      pictogram={slidePuzzlePictogram}
-      background={<SlidePuzzleGround />}
-      groundDesign={slidePuzzleGroundDesign}
+      game={slidePuzzleGameIdentity}
       intro={slidePuzzleTutorial.intro}
       recap={slidePuzzleTutorial.rules.map((rule) => rule.label)}
       message={getMessage()}

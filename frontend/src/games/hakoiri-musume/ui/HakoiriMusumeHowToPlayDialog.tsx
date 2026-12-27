@@ -17,13 +17,11 @@ import type { HowToPlayDialogControl } from "@/components/how-to-play-dialog-con
 import { playMenuOperationItems } from "@/components/play-menu-operations";
 import { getPlaySceneAttributes } from "@/components/play-scene";
 import { UndoButton } from "@/components/UndoButton";
-import { HAKOIRI_MUSUME_DISPLAY_NAME } from "@/games/hakoiri-musume/display-name";
 import {
   calculateHakoiriMusumePlayScore,
   HAKOIRI_MUSUME_SCORE_MAXIMUMS,
   HAKOIRI_MUSUME_SPEED_ZERO_SCORE_RATIO,
 } from "@/games/hakoiri-musume/score";
-import { HakoiriMusumeGround } from "@/games/hakoiri-musume/ui/HakoiriMusumeGround";
 import {
   bendRuleExample,
   exitRuleExamples,
@@ -39,17 +37,12 @@ import {
 import { GoalPlayback } from "@/games/hakoiri-musume/ui/HakoiriMusumeHowToPlayDialog/GoalPlayback";
 import { MoveCountExamples } from "@/games/hakoiri-musume/ui/HakoiriMusumeHowToPlayDialog/MoveCountExamples";
 import { TouchableExample } from "@/games/hakoiri-musume/ui/HakoiriMusumeHowToPlayDialog/TouchableExample";
+import { hakoiriMusumeGameIdentity } from "@/games/hakoiri-musume/ui/hakoiri-musume-game-identity";
 import { hakoiriMusumeGroundDesign } from "@/games/hakoiri-musume/ui/hakoiri-musume-ground-design";
-import { hakoiriMusumePictogram } from "@/games/hakoiri-musume/ui/hakoiri-musume-pictogram";
 import {
   PLAY_OPERATION_LABELS,
   SCORE_ITEM_LABELS,
 } from "@/games/play-vocabulary";
-
-const game = {
-  name: HAKOIRI_MUSUME_DISPLAY_NAME,
-  pictogram: hakoiriMusumePictogram,
-};
 
 const { undo, restart } = PLAY_OPERATION_LABELS;
 
@@ -78,7 +71,6 @@ function renderRule(
       text={text}
       headingLevel={layout.headingLevel}
       arrangement={layout.arrangement}
-      ground={<HakoiriMusumeGround />}
       examples={examples}
     />
   );
@@ -96,7 +88,6 @@ function renderOperation(
         text={text}
         note={note}
         arrangement="stacked"
-        ground={<HakoiriMusumeGround />}
         examples={<TouchableExample example={example} />}
       />
     </li>
@@ -182,8 +173,7 @@ export function HakoiriMusumeHowToPlayDialog({
   return (
     <HowToPlayOverlay
       open={open}
-      game={game}
-      groundDesign={hakoiriMusumeGroundDesign}
+      game={hakoiriMusumeGameIdentity}
       description="ほかの駒を/どかして/娘を/出口の前まで/運ぶ/パズルです。"
       goal={<GoalPlayback />}
       onClose={onClose}

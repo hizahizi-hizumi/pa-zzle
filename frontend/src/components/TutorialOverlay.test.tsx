@@ -14,7 +14,7 @@ import {
 } from "@/components/TutorialOverlay";
 import { useTutorialMusicState } from "@/components/tutorial-music-state";
 import type { TutorialMessage, TutorialPhase } from "@/games/tutorial";
-import { samplePictogram } from "@/testing/sample-pictogram";
+import { sampleGameIdentity } from "@/testing/sample-game-identity";
 
 vi.mock("@/components/tutorial-music-state", () => ({
   useTutorialMusicState: vi.fn(),
@@ -80,16 +80,8 @@ describe("TutorialOverlay", () => {
     function createOverlay(shownPhase: TutorialPhase) {
       return (
         <TutorialOverlay
-          presentation="stage"
           open={open}
-          title="テストパズル"
-          pictogram={samplePictogram}
-          background={<div />}
-          groundDesign={{
-            groundColor: "#8dbecb",
-            lineColor: "#1b4f60",
-            ownColor: "#a4541a",
-          }}
+          game={sampleGameIdentity}
           intro={intro}
           recap={recap}
           message={defaultMessage}
