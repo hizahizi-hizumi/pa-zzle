@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import { GamePlayFrame } from "@/components/GamePlayFrame";
-import { PlayToolButton } from "@/components/PlayToolButton";
+import { MemoButton } from "@/components/MemoButton";
 import { UndoButton } from "@/components/UndoButton";
 import type { FukumenzanDifficulty } from "@/games/fukumenzan/difficulty";
 import type {
@@ -22,7 +22,6 @@ import {
   useFukumenzanInput,
 } from "@/games/fukumenzan/ui/board/use-fukumenzan-input";
 import { fukumenzanGameIdentity } from "@/games/fukumenzan/ui/fukumenzan-game-identity";
-import { FUKUMENZAN_INPUT_LABELS } from "@/games/fukumenzan/ui/input-labels";
 import { FukumenzanResultScreen } from "@/games/fukumenzan/ui/result/FukumenzanResultScreen";
 import { useFukumenzanSoundEffects } from "@/games/fukumenzan/ui/use-fukumenzan-sound-effects";
 import type {
@@ -175,14 +174,12 @@ export function FukumenzanPlay({
                 disabled={interactionDisabled || !canUndo}
                 onUndo={onUndo}
               />
-              <div className="w-2/5" {...fukumenzanSelectionKeeperAttributes}>
-                <PlayToolButton
+              <div className="flex" {...fukumenzanSelectionKeeperAttributes}>
+                <MemoButton
                   active={notesMode}
                   disabled={interactionDisabled}
-                  onClick={onToggleNotesMode}
-                >
-                  {FUKUMENZAN_INPUT_LABELS.notes}
-                </PlayToolButton>
+                  onToggle={onToggleNotesMode}
+                />
               </div>
             </div>
           </footer>

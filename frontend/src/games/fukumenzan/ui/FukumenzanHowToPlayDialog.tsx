@@ -39,8 +39,9 @@ import { ignoreFigureEvent } from "@/games/fukumenzan/ui/FukumenzanHowToPlayDial
 import { TouchableExample } from "@/games/fukumenzan/ui/FukumenzanHowToPlayDialog/TouchableExample";
 import { fukumenzanGameIdentity } from "@/games/fukumenzan/ui/fukumenzan-game-identity";
 import { fukumenzanGroundDesign } from "@/games/fukumenzan/ui/fukumenzan-ground-design";
-import { FUKUMENZAN_INPUT_LABELS } from "@/games/fukumenzan/ui/input-labels";
 import {
+  MEMO_BUTTON_NAME,
+  MEMO_INPUT_LABEL,
   PLAY_OPERATION_LABELS,
   SCORE_ITEM_LABELS,
 } from "@/games/play-vocabulary";
@@ -53,7 +54,6 @@ type FukumenzanHowToPlayDialogProps = {
 };
 
 const { undo, restart } = PLAY_OPERATION_LABELS;
-const { notes } = FUKUMENZAN_INPUT_LABELS;
 
 /** 基準時間に、数字を仮に置いて確かめる時間が加わるレベル。 */
 const splitLevels = difficultyLevels
@@ -111,15 +111,15 @@ function renderOperation(text: string, example: FukumenzanHowToPlayExample) {
 const menuOperations: readonly HowToPlayMenuOperation[] = [
   {
     item: playMenuOperationItems.restart,
-    text: `札を/全部外し/候補も/全部消して/「${notes}」を/オフにした/最初の式に/戻します。/時間と/「${undo}」の回数は/そのまま続きます。`,
+    text: `札を/全部外し/候補も/全部消して/「${MEMO_INPUT_LABEL}」を/オフにした/最初の式に/戻します。/時間と/「${undo}」の回数は/そのまま続きます。`,
   },
   {
     item: playMenuOperationItems.replay,
-    text: `時間と/「${undo}」の回数も/0に戻して/同じ問題を/最初から/やり直します。/「${notes}」は/オフで/始まります。`,
+    text: `時間と/「${undo}」の回数も/0に戻して/同じ問題を/最初から/やり直します。/「${MEMO_INPUT_LABEL}」は/オフで/始まります。`,
   },
   {
     item: playMenuOperationItems.startNewProblem,
-    text: `同じレベルの別の問題に/替えます。/「${notes}」は/オフで/始まります。`,
+    text: `同じレベルの別の問題に/替えます。/「${MEMO_INPUT_LABEL}」は/オフで/始まります。`,
   },
 ];
 
@@ -190,7 +190,7 @@ export function FukumenzanHowToPlayDialog({
               replaceOperationExample,
             )}
             {renderOperation(
-              `札の入った文字から/別の文字へ/札を/運ぶと/札が/移ります。/「${notes}」が/オンでも/移ります。/押すだけでは/移らず、/押した文字が/選ばれます。`,
+              `札の入った文字から/別の文字へ/札を/運ぶと/札が/移ります。/${MEMO_BUTTON_NAME}で/「${MEMO_INPUT_LABEL}」を/オンにしていても/移ります。/押すだけでは/移らず、/押した文字が/選ばれます。`,
               moveOperationExample,
             )}
             {renderOperation(
@@ -200,13 +200,13 @@ export function FukumenzanHowToPlayDialog({
           </HowToPlaySection>
           <HowToPlaySection title="メモの書き方">
             {renderOperation(
-              `「${notes}」を/オンにして/文字と/札を/押すと/その文字に/入るかもしれない/数字を/候補として/書けます。/同じ札を/もう一度/押すと/消えます。/「${notes}」が/オンの間は/札の数字が/小さく/なり、/書いた数字の/札は/色が/濃く/なります。`,
+              `${MEMO_BUTTON_NAME}で/「${MEMO_INPUT_LABEL}」を/オンにして/文字と/札を/押すと/その文字に/入るかもしれない/数字を/候補として/書けます。/同じ札を/もう一度/押すと/消えます。/「${MEMO_INPUT_LABEL}」が/オンの間は/札の数字が/小さく/なり、/書いた数字の/札は/色が/濃く/なります。`,
               candidateOperationExample,
             )}
             <li>
               <HowToPlayRule
                 headingLevel={4}
-                text={`候補は/その文字の/全部の場所に/出て、/「${notes}」を/オフにしても/残ります。/ほかの文字に/入っている数字の/候補は/淡く/描かれます。/文字に/札を/入れると/候補は/隠れます。`}
+                text={`候補は/その文字の/全部の場所に/出て、/「${MEMO_INPUT_LABEL}」を/オフにしても/残ります。/ほかの文字に/入っている数字の/候補は/淡く/描かれます。/文字に/札を/入れると/候補は/隠れます。`}
                 arrangement="stacked"
                 resettable={false}
                 examples={
@@ -222,7 +222,7 @@ export function FukumenzanHowToPlayDialog({
               />
             </li>
             {renderOperation(
-              `「${notes}」が/オンなら/ほかの文字に/入っている数字も/札の並びの/淡い数字を/押して/書いたり/消したり/できます。`,
+              `「${MEMO_INPUT_LABEL}」が/オンなら/ほかの文字に/入っている数字も/札の並びの/淡い数字を/押して/書いたり/消したり/できます。`,
               usedCandidateOperationExample,
             )}
           </HowToPlaySection>

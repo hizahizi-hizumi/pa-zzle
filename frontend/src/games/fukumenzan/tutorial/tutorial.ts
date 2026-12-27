@@ -15,6 +15,7 @@ import {
   returnFukumenzanDigit,
   toggleFukumenzanCandidate,
 } from "@/games/fukumenzan/puzzle/transitions";
+import { MEMO_BUTTON_NAME } from "@/games/play-vocabulary";
 import type {
   Tutorial,
   TutorialMessage,
@@ -453,8 +454,7 @@ const steps: readonly FukumenzanTutorialStep[] = [
     pointer: { place: 2, placement: "below" },
     introducedRuleId: null,
     message: {
-      headline:
-        "メモをオンにして文字と札を押すと\nその文字に入るかもしれない数字を小さく書けます",
+      headline: `${MEMO_BUTTON_NAME}でメモをオンにして\n文字と札を押すと小さく書けます`,
       detail: "千の位を見て\nYに入るかもしれない数字を全部書きます",
     },
   },

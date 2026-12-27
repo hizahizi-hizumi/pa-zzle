@@ -15,10 +15,10 @@ export const magicSquareCellHintPlacement = {
   pointer: HowToPlayPressHintPointer;
 };
 
-// メモの切り替えの文字に、枠や指を重ねない。
+// メモのボタンの鉛筆の絵に、枠や指を重ねない。
 export const magicSquareControlHintPlacement = {
   frame: "outside",
-  outline: "square",
+  outline: "round",
   pointer: "outside-corner",
 } as const satisfies {
   frame: HowToPlayPressHintFrame;
