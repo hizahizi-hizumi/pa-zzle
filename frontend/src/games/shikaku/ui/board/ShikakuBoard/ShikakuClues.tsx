@@ -11,12 +11,10 @@ import { CELL_UNIT } from "@/games/shikaku/ui/board/board-geometry";
 type ShikakuCluesProps = {
   board: ShikakuBoard;
   area: ShikakuRectangle;
-  /** `open` は背景の上、`rectangle` は引いた四角の面の上、`lit` は完成して白くなった四角の面の上。 */
-  ground: "open" | "rectangle" | "lit";
+  /** `open` は背景の上、`rectangle` は引いた四角の面の上。 */
+  ground: "open" | "rectangle";
   /** 決まりに反した四角に入っているマス。 */
   violatingCells?: ReadonlySet<number>;
-  /** 完成したときに、面と一緒に色を変える段。 */
-  clearStep?: number | null;
 };
 
 const FONT_SIZE = 54;
@@ -24,7 +22,6 @@ const FONT_SIZE = 54;
 const figureClassNames = {
   open: playPartStyles.given,
   rectangle: playPartStyles.onFilledFace,
-  lit: playPartStyles.own,
 } as const satisfies Record<ShikakuCluesProps["ground"], string>;
 
 export function ShikakuClues({
@@ -32,7 +29,6 @@ export function ShikakuClues({
   area,
   ground,
   violatingCells,
-  clearStep = null,
 }: ShikakuCluesProps) {
   return listShikakuRectangleCellIndices(board, area).map((cellIndex) => {
     const clue = board.clues[cellIndex] ?? null;
@@ -44,8 +40,6 @@ export function ShikakuClues({
     return (
       <text
         key={cellIndex}
-        data-clear-part="clue"
-        data-clear-step={clearStep ?? undefined}
         className={violating ? playPartStyles.wrong : figureClassNames[ground]}
         style={violating ? { fill: violatingClueColor } : undefined}
         fontSize={FONT_SIZE}
