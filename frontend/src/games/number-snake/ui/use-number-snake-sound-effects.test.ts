@@ -75,7 +75,7 @@ describe("useNumberSnakeSoundEffects", () => {
     ] as const;
 
     test.each(placedCases)(
-      "置いて胴が%s か所つながると、置く音にその数だけつながる音を重ねること",
+      "置いて%s か所つながると、置く音にその数だけつながる音を重ねること",
       (connectionCount, expected) => {
         rerender({
           operation: { id: 0, type: "placed", connectionCount },

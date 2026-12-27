@@ -18,7 +18,7 @@ import { numberSnakeGroundDesign } from "@/games/number-snake/ui/number-snake-gr
 
 type TouchableExampleProps = {
   example: NumberSnakeExampleDefinition;
-  /** 盤面の下に、数字を選ぶ欄を置くか。置かない例では、選んでいる数字の前後の印も出さない。 */
+  /** 盤面の下に、数字を選ぶ欄を置くか。置かない例では、盤面の前後の数字も大きくしない。 */
   padShown?: boolean;
   /** なぞりを受けるか。 */
   traceable?: boolean;
