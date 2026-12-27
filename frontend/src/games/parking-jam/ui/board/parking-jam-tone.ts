@@ -1,9 +1,9 @@
 import { playPartStyles } from "@/components/play-part-styles";
 
 export const parkingJamToneClassNames = {
-  lotMark: playPartStyles.strongRule,
+  lotMark: "fill-play-rule-strong",
   /** 車が通れない、駐車場の縁と柱。 */
-  obstacle: "fill-play-wall",
+  obstacle: "fill-play-line",
   clearedFloor: playPartStyles.touch,
   carWindow: "fill-play-own",
   /** 車体に沿う選択の線と見分けられるよう、車体との間に背景を空けて引く。 */
@@ -13,7 +13,7 @@ export const parkingJamToneClassNames = {
     "fill-play-ground stroke-play-ground stroke-[4px] [stroke-linejoin:round] [vector-effect:non-scaling-stroke]",
   blockingVehicle:
     "pointer-events-none fill-none stroke-play-wrong [stroke-linejoin:round]",
-  blockingObstacle: "pointer-events-none fill-play-wrong",
+  blockingObstacle: "pointer-events-none fill-play-wrong stroke-play-wrong",
   directionButton: "fill-play-line",
   directionArrow:
     "fill-none stroke-play-touch stroke-2 [stroke-linecap:round] [stroke-linejoin:round] [vector-effect:non-scaling-stroke]",

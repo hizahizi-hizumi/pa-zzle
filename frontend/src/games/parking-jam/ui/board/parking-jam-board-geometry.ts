@@ -27,7 +27,7 @@ export const PARKING_JAM_CELL_UNIT = PARKING_JAM_CELL / 55;
 /** 遊び方の図では、マスの数によらず1マスを55pxと見なして縁石や隙間の太さを決める。 */
 export const PARKING_JAM_FIGURE_PIXEL_LENGTH = PARKING_JAM_CELL / 55;
 
-const CURB_WIDTH_PX = 7;
+const CURB_WIDTH_PX = 2;
 const CURB_END_LENGTH_PX = 9;
 
 /** `ParkingJamPlay` の `main` の `px-3.75` に合わせる。 */
@@ -49,7 +49,7 @@ const VEHICLE_CORNER_RADIUS = 13 * PARKING_JAM_CELL_UNIT;
 const TRUCK_BOX_CORNER_RADIUS_PX = 2;
 /** 車と見間違えないよう、車体よりひと回り小さくする。 */
 const PILLAR_INSET = 9 * PARKING_JAM_CELL_UNIT;
-const LOT_MARK_ARM_PX = 3.5;
+const LOT_MARK_RADIUS_PX = 1.4;
 
 export type ParkingJamRectGeometry = {
   x: number;
@@ -308,17 +308,17 @@ function listPillarRects(
   );
 }
 
-/** 車の列と出口の位置を空いた所でも見比べられるよう、マスの角ごとに置く十字。 */
+/** 車の列と出口の位置を空いた所でも見比べられるよう、マスの角ごとに置く点。 */
 function getLotMarksPath(
   board: ParkingJamBoard,
   frame: ParkingJamBoardFrame,
 ): string {
-  const arm = LOT_MARK_ARM_PX * getPixelLength(board, frame);
+  const radius = LOT_MARK_RADIUS_PX * getPixelLength(board, frame);
   return Array.from({ length: board.height - 1 }, (_, rowIndex) =>
     Array.from({ length: board.width - 1 }, (_, columnIndex) => {
       const x = (columnIndex + 1) * PARKING_JAM_CELL;
       const y = (rowIndex + 1) * PARKING_JAM_CELL;
-      return `M${x - arm} ${y}h${arm * 2}M${x} ${y - arm}v${arm * 2}`;
+      return `M${x - radius} ${y}a${radius} ${radius} 0 1 0 ${radius * 2} 0a${radius} ${radius} 0 1 0 ${-radius * 2} 0Z`;
     }).join(""),
   ).join("");
 }
