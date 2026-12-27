@@ -44,7 +44,7 @@ const cellButtonClassName =
   "touch-manipulation select-none outline-none disabled:cursor-default aria-disabled:cursor-default";
 
 const pressLayerClassName =
-  "pointer-events-none absolute inset-0 opacity-0 group-enabled:group-not-aria-disabled:group-hover:opacity-60 group-enabled:group-not-aria-disabled:group-active:opacity-100";
+  "pointer-events-none absolute inset-0 bg-(--blueprint-press) opacity-0 group-enabled:group-not-aria-disabled:group-hover:opacity-60 group-enabled:group-not-aria-disabled:group-active:opacity-100";
 
 const sightBandClassNames = {
   horizontal: {
@@ -118,10 +118,9 @@ export function LightUpCell({
       className={cn(
         "group relative flex min-h-0 min-w-0 items-center justify-center",
         cellButtonClassName,
-        !black && "bg-(--blueprint-blind-floor)",
+        black && "bg-play-fixed",
       )}
     >
-      {marked && <NoCameraMark floor="blind" />}
       {view.lit && (
         <span
           aria-hidden="true"
@@ -153,9 +152,9 @@ export function LightUpCell({
               )
             );
           })}
-          {marked && <NoCameraMark floor="covered" />}
         </span>
       )}
+      {marked && <NoCameraMark />}
       <span
         aria-hidden="true"
         className={cn(
@@ -163,25 +162,19 @@ export function LightUpCell({
           violatedFaceTimingClassName,
         )}
       />
+      <span aria-hidden="true" className={pressLayerClassName} />
       <span
         aria-hidden="true"
         className={cn(
-          pressLayerClassName,
-          view.lit
-            ? "bg-(--blueprint-press-covered)"
-            : "bg-(--blueprint-press)",
+          "pointer-events-none absolute inset-0 group-focus-visible:inset-ring-4",
+          black ? "inset-ring-play-touch" : "inset-ring-play-line",
         )}
-      />
-      <span
-        aria-hidden="true"
-        // 壁の線が重なる所を避け、線に接する辺も接しない辺も同じ太さに見せる。
-        className="pointer-events-none absolute inset-(--light-up-wall-line-inset) group-focus-visible:inset-ring-4 group-focus-visible:inset-ring-play-line"
       />
       {clue !== null && (
         <span
           aria-hidden="true"
           className={cn(
-            playPartStyles.given,
+            playPartStyles.onFilledFace,
             "relative text-(length:--light-up-clue-size) leading-none",
             clueStateTimingClassName,
           )}

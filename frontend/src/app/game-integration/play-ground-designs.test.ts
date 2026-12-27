@@ -37,18 +37,18 @@ describe("ゲームごとの地の色", () => {
       expect(paletteColors).toContainEqual(colors);
     });
 
-    test("選んだ所・同じ列・へこみの面を、同じ側の背景とも、斜めの境目の向こうの背景とも見分けられること", () => {
+    test("選んだ所・同じ列・へこみの面を、斜めの境目の明るい側の背景とも、濃い側の背景とも見分けられること", () => {
       const meter = createPlayColorMeter(design);
 
-      const weakestOnSameSide = Math.min(
+      const weakestOnLitSide = Math.min(
         ...faces.map((face) => meter.getContrastRatio(face, ground)),
       );
-      const weakestAcrossSplit = Math.min(
-        ...faces.map((face) => meter.getContrastRatioAcrossSplit(face, ground)),
+      const weakestOnShadedSide = Math.min(
+        ...faces.map((face) => meter.getContrastRatioAcrossSplit(face)),
       );
 
-      expect(weakestOnSameSide).toBeGreaterThanOrEqual(1.27);
-      expect(weakestAcrossSplit).toBeGreaterThanOrEqual(1.1);
+      expect(weakestOnLitSide).toBeGreaterThanOrEqual(1.27);
+      expect(weakestOnShadedSide).toBeGreaterThanOrEqual(1.1);
     });
   });
 });

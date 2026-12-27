@@ -19,7 +19,7 @@ const rippleKeyframes: Keyframe[] = [
   { opacity: 0.9, transform: "scale(0.7)" },
   { opacity: 0, transform: "scale(1.25)" },
 ];
-const blankClearingKeyframes: Keyframe[] = [{ opacity: 1 }, { opacity: 0 }];
+const blankClearingKeyframes: Keyframe[] = [{ opacity: 0 }, { opacity: 1 }];
 const lineOutlineKeyframes: Keyframe[] = [
   { opacity: 0 },
   { opacity: 0.8, offset: 0.2 },

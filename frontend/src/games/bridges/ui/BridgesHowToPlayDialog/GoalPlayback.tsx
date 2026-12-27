@@ -181,7 +181,7 @@ export function GoalPlayback() {
             ref={boxRef}
             role="img"
             aria-label="ゴールの盤面"
-            className="relative overflow-hidden bg-play-ground"
+            className="relative overflow-hidden"
             style={{
               ...playScene.style,
               width: "var(--bridges-goal-side)",

@@ -16,7 +16,7 @@ export function ScreenDigit({ tile, given }: ScreenDigitProps) {
       {...getPlaySceneAttributes(takuzuGroundDesign)}
       aria-hidden="true"
       className={cn(
-        "block size-full bg-play-ground p-[4%]",
+        "block size-full p-[4%]",
         given ? playPartStyles.given : playPartStyles.own,
       )}
     >

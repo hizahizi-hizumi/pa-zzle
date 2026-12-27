@@ -36,7 +36,7 @@ describe("箱入り娘の色", () => {
 
   test("境目の明るい側の箱の底を、濃い側の背景と見分けられること", () => {
     expect(
-      meter.getContrastRatioAcrossSplit(colors.recess, colors.ground),
+      meter.getContrastRatioAcrossSplit(colors.recess),
     ).toBeGreaterThanOrEqual(1.1);
   });
 

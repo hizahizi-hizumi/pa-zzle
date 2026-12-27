@@ -583,6 +583,7 @@ export function HowToPlayExamplePanel({
           {ground}
         </div>
       )}
+      <PlayGroundOverlay />
       <div ref={contentRef} className="@container relative">
         <div
           ref={examplesRef}
@@ -614,7 +615,6 @@ export function HowToPlayExamplePanel({
           </span>
         ) : null}
       </div>
-      <PlayGroundOverlay />
     </div>
   );
 }

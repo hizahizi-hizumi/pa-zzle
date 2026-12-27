@@ -25,9 +25,9 @@ export function HowToPlayGoalFrame({
 }: HowToPlayGoalFrameProps) {
   return (
     <div className="flex w-fit flex-col items-end gap-2">
-      <div className="relative isolate">
-        {board}
+      <div className="relative isolate bg-play-ground">
         <PlayGroundOverlay />
+        {board}
         {skippable ? (
           // 盤面部品自身が要素を動かす場合もあるため、演出を飛ばす操作は別の面で受ける。
           <button

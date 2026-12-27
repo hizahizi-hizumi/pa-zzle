@@ -115,7 +115,7 @@ export function HowToPlayFigure({
     aspectRatio: `${layout.width} / ${layout.height}`,
   };
   const className = cn(
-    "relative shrink-0 bg-play-ground",
+    "relative shrink-0",
     size === "example" && exampleCells[lineNumbers],
   );
   const board = (

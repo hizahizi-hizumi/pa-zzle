@@ -90,8 +90,8 @@ export function GoalPlayback() {
           {...playScene}
           role="img"
           aria-label="ゴールの盤面"
-          // 盤面の端が読めるよう、白いページとの間に背景の色を敷く。
-          className="bg-play-ground lg:[--shikaku-goal-cell-max:64px]"
+          // 盤面の端が読めるよう、白いページとの間に背景を見せる。
+          className="lg:[--shikaku-goal-cell-max:64px]"
           style={{ ...playScene.style, padding: BOARD_RIM_PX }}
         >
           <div

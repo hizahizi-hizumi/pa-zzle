@@ -280,12 +280,12 @@ export function createPlayColorMeter(design: PlayGroundDesign) {
     getContrastRatio(foreground: string, ground: string): number {
       return compareLuminance(getRgbOver(foreground, ground), getRgb(ground));
     },
-    /** 斜めの境目の明るい側にある `one` と、濃い側にある `other` の輝度比。透けた色は背景に重ねて測る。 */
-    getContrastRatioAcrossSplit(one: string, other: string): number {
+    /** `face` と、斜めの境目の濃い側の背景の輝度比。透けた色は、明るい側の背景に重ねて測る。 */
+    getContrastRatioAcrossSplit(face: string): number {
       const ground = "var(--play-ground-color)";
       const shade = getRgb("var(--play-ground-shade)");
-      const [red, green, blue] = getRgbOver(other, ground);
-      return compareLuminance(getRgbOver(one, ground), [
+      const [red, green, blue] = getRgb(ground);
+      return compareLuminance(getRgbOver(face, ground), [
         red * shade[0],
         green * shade[1],
         blue * shade[2],

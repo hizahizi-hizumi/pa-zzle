@@ -134,7 +134,7 @@ export function GoalPlayback({ goal }: GoalPlaybackProps) {
     >
       <HowToPlayGoalFrame
         board={
-          <div {...goalGroundAttributes} className="flex bg-play-ground">
+          <div {...goalGroundAttributes} className="flex">
             <TakuzuClearAnimation
               active={celebrating}
               cleared={celebrating || settled}

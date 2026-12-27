@@ -7,7 +7,6 @@ import {
 import type { HakoiriMusumePiece } from "@/games/hakoiri-musume/puzzle/board";
 import type { HakoiriMusumeDirection } from "@/games/hakoiri-musume/puzzle/rules";
 import type { HakoiriMusumeState } from "@/games/hakoiri-musume/puzzle/state";
-import { HakoiriMusumeGround } from "@/games/hakoiri-musume/ui/HakoiriMusumeGround";
 import { moveHakoiriMusumeExamplePiece } from "@/games/hakoiri-musume/ui/HakoiriMusumeHowToPlayDialog/example-board";
 import { goalFigure } from "@/games/hakoiri-musume/ui/HakoiriMusumeHowToPlayDialog/figure-boards";
 import {
@@ -135,12 +134,9 @@ export function GoalPlayback() {
           <div
             role="img"
             aria-label="ゴールの盤面"
-            className="relative isolate overflow-hidden"
+            className="overflow-hidden"
             style={goalGroundStyle}
           >
-            <div className="absolute inset-0 -z-10">
-              <HakoiriMusumeGround />
-            </div>
             <HowToPlayBoard
               // 本番の盤面部品は、抜けていった娘の姿を駒に書き残すので、見せ直すときと飛ばすときは盤面を作り直す。
               key={`${playCount}-${skipped}`}

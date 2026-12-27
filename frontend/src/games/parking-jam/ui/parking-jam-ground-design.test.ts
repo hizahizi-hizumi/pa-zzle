@@ -34,10 +34,7 @@ describe("parkingJamGroundDesign", () => {
   );
 
   test("境目の明るい側の車を、濃い側の背景と見分けられること", () => {
-    const ratio = meter.getContrastRatioAcrossSplit(
-      colors.touch,
-      colors.ground,
-    );
+    const ratio = meter.getContrastRatioAcrossSplit(colors.touch);
 
     expect(ratio).toBeGreaterThanOrEqual(1.4);
   });

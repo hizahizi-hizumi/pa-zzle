@@ -109,8 +109,7 @@ export function GoalPlayback() {
             {...playScene}
             role="img"
             aria-label="ゴールの盤面"
-            // 白いページの上でも盤面の端が見えるよう、背景の色を敷く。
-            className="relative bg-play-ground"
+            className="relative"
             style={{ ...playScene.style, width: side, height: side }}
           >
             <ReflectionBoard

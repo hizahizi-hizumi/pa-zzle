@@ -130,7 +130,7 @@ export function GoalPlayback() {
               {...getPlaySceneAttributes(nanpureGroundDesign)}
               aria-hidden="true"
               inert
-              className="bg-play-ground p-2"
+              className="p-2"
             >
               <NanpureClearAnimation
                 active={celebrating}

@@ -30,7 +30,7 @@ describe("盤面の色", () => {
   );
 
   test("明るい側の枠の底と、濃い側の背景を見分けられること", () => {
-    const ratio = getContrastRatioAcrossSplit(floor, ground);
+    const ratio = getContrastRatioAcrossSplit(floor);
 
     expect(ratio).toBeGreaterThanOrEqual(1.1);
   });

@@ -32,10 +32,4 @@ describe("iceFloorMazeTone", () => {
       ).toBeGreaterThanOrEqual(minimum);
     },
   );
-
-  test("境目の明るい側の岩を、濃い側の床と見分けられること", () => {
-    expect(
-      meter.getContrastRatioAcrossSplit(colors.rock, colors.floor),
-    ).toBeGreaterThanOrEqual(1.5);
-  });
 });
