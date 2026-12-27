@@ -7,7 +7,7 @@ import {
 } from "react";
 
 import { TutorialCrossFadeIntroScene } from "@/components/TutorialCrossFadeIntroScene";
-import { TutorialCue, type TutorialCueGround } from "@/components/TutorialCue";
+import { TutorialCue } from "@/components/TutorialCue";
 import {
   type TutorialFinish,
   TutorialOverlay,
@@ -22,7 +22,6 @@ import {
 } from "@/games/light-up/play/use-light-up-play";
 import type { LightUpPlacement } from "@/games/light-up/puzzle/board";
 import type { LightUpCycleDirection } from "@/games/light-up/puzzle/transitions";
-import type { LightUpCellView } from "@/games/light-up/session/session";
 import {
   findLightUpTutorialHint,
   findLightUpTutorialViolationFixCellIndex,
@@ -60,9 +59,7 @@ import {
   type TutorialProgress,
 } from "@/games/tutorial";
 
-// 印の白い縁が、マスを囲む白い壁の線とつながって見えないよう、線との間に床の色を残す。
-const cellCueClassName =
-  "pointer-events-none absolute inset-[calc(var(--light-up-wall-line-inset)+4px)]";
+const cellCueClassName = "pointer-events-none absolute inset-1";
 
 type LightUpTutorialProps = {
   open: boolean;
@@ -96,10 +93,6 @@ type LightUpTutorialRejection = {
   kind: "recall" | "off-step";
   progress: LightUpTutorialProgress;
 };
-
-function getCueGround(view: LightUpCellView | undefined): TutorialCueGround {
-  return view?.lit ? "light" : "dark";
-}
 
 export function LightUpTutorial({
   open,
@@ -329,7 +322,6 @@ export function LightUpTutorial({
       ...(fitted ? [fitted.cellIndex] : []),
     ]);
     for (const cellIndex of cellIndices) {
-      const ground = getCueGround(cellViews[cellIndex]);
       const cued = cueCellIndices.includes(cellIndex);
       overlays.set(
         cellIndex,
@@ -347,7 +339,7 @@ export function LightUpTutorial({
               <TutorialCue
                 kind="acknowledgement"
                 id={boardState.moveCount}
-                ground={ground}
+                ground="light"
               />
             </span>
           )}
@@ -362,10 +354,10 @@ export function LightUpTutorial({
                   kind="pointer"
                   placement="center"
                   recallId={recallId}
-                  ground={ground}
+                  ground="light"
                 />
               ) : (
-                <TutorialCue kind="mark" recallId={recallId} ground={ground} />
+                <TutorialCue kind="mark" recallId={recallId} ground="light" />
               )}
             </span>
           )}
@@ -384,7 +376,6 @@ export function LightUpTutorial({
       <div className="aspect-square w-[min(100cqw,100cqh,28rem)] p-2">
         <LightUpClearAnimation
           active={progress.phase === "solved"}
-          stepCount={clearStepCount}
           onComplete={handleClearAnimationComplete}
         >
           <TutorialCrossFadeIntroScene

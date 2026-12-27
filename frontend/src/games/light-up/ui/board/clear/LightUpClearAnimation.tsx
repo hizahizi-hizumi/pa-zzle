@@ -5,7 +5,6 @@ import { MOTION_EASING, playAnimations } from "@/lib/motion";
 
 type LightUpClearAnimationProps = {
   active: boolean;
-  stepCount: number;
   onComplete: () => void;
   children: ReactNode;
 };
@@ -16,16 +15,16 @@ const CLEAR_STEP_PEAK_OFFSET = 0.3;
 /** 段の中で、映した床が白くなり切るまでの時間。段の音はここに合わせる。 */
 export const CLEAR_STEP_PEAK_MS =
   CLEAR_STEP_DURATION_MS * CLEAR_STEP_PEAK_OFFSET;
-const CLEAR_FINISH_DURATION_MS = 760;
-const CLEAR_HOLD_MS = 320;
+/** 段の動きが終わってから結果へ進むまでの長さ。仕上げの和音（0.8秒）は、この間に鳴り終わる。 */
+const CLEAR_HOLD_MS = 870;
 const CLEAR_REDUCED_MOTION_HOLD_MS = 900;
 
 export function getClearStepOffsetMs(step: number): number {
   return step * CLEAR_STEP_INTERVAL_MS;
 }
 
-/** 最後の段の床が白くなった後、壁の線の色が変わる仕上げを始める時刻。 */
-export function getClearFinishOffsetMs(stepCount: number): number {
+/** 最後の段の床が白くなった後、仕上げの和音を鳴らす時刻。 */
+export function getClearChordOffsetMs(stepCount: number): number {
   return (
     getClearStepOffsetMs(Math.max(0, stepCount - 1)) +
     CLEAR_STEP_DURATION_MS * 0.6
@@ -49,22 +48,6 @@ const stepKeyframesByPart = {
     { backgroundColor: blueprintColors["completed-floor"] },
   ],
 } as const satisfies Record<string, Keyframe[]>;
-
-const finishKeyframes: Keyframe[] = [
-  {
-    stroke: blueprintColors["wall-line"],
-    strokeWidth: "var(--light-up-wall-line-width)",
-  },
-  {
-    stroke: blueprintColors["completed-wall-line"],
-    strokeWidth: "calc(var(--light-up-wall-line-width) * 1.5)",
-    offset: 0.4,
-  },
-  {
-    stroke: blueprintColors["completed-wall-line"],
-    strokeWidth: "var(--light-up-wall-line-width)",
-  },
-];
 
 function animateSteps(container: HTMLElement): Animation[] {
   return Object.entries(stepKeyframesByPart).flatMap(function animatePart([
@@ -91,10 +74,9 @@ function animateSteps(container: HTMLElement): Animation[] {
   });
 }
 
-/** 映した床を上のカメラから段ごとに白くし、最後に壁の線の色を変えて結果へ進める。 */
+/** 映した床を上のカメラから段ごとに白くし、結果へ進める。 */
 export function LightUpClearAnimation({
   active,
-  stepCount,
   onComplete,
   children,
 }: LightUpClearAnimationProps) {
@@ -108,26 +90,13 @@ export function LightUpClearAnimation({
 
     const container = containerRef.current;
     return playAnimations({
-      animate() {
-        if (!container) {
-          return [];
-        }
-        const finish = container
-          .querySelector('[data-clear-part="wall"]')
-          ?.animate?.(finishKeyframes, {
-            duration: CLEAR_FINISH_DURATION_MS,
-            delay: getClearFinishOffsetMs(stepCount),
-            easing: MOTION_EASING.celebrate,
-            fill: "backwards",
-          });
-        return [...animateSteps(container), ...(finish ? [finish] : [])];
-      },
+      animate: () => (container ? animateSteps(container) : []),
       completion: { type: "after-animations", holdMs: CLEAR_HOLD_MS },
       reducedMotionHoldMs: CLEAR_REDUCED_MOTION_HOLD_MS,
       unanimatedHoldMs: 0,
       onFinished: onComplete,
     });
-  }, [active, stepCount, onComplete]);
+  }, [active, onComplete]);
 
   return (
     <div ref={containerRef} className="size-full">

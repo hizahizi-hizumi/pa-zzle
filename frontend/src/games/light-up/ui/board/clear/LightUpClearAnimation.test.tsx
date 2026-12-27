@@ -2,7 +2,7 @@ import { act, cleanup, render } from "@testing-library/react";
 
 import {
   _private,
-  getClearFinishOffsetMs,
+  getClearChordOffsetMs,
   getClearStepOffsetMs,
   LightUpClearAnimation,
 } from "@/games/light-up/ui/board/clear/LightUpClearAnimation";
@@ -38,7 +38,7 @@ describe("LightUpClearAnimation", () => {
         vi.fn(() => ({ matches: true }) as MediaQueryList),
       );
       render(
-        <LightUpClearAnimation active stepCount={3} onComplete={onComplete}>
+        <LightUpClearAnimation active onComplete={onComplete}>
           <span data-clear-part="camera" data-clear-step={0} />
         </LightUpClearAnimation>,
       );
@@ -70,11 +70,7 @@ describe("LightUpClearAnimation", () => {
   describe("完成演出に入っていない場合", () => {
     beforeEach(() => {
       render(
-        <LightUpClearAnimation
-          active={false}
-          stepCount={3}
-          onComplete={onComplete}
-        >
+        <LightUpClearAnimation active={false} onComplete={onComplete}>
           <span data-clear-part="camera" data-clear-step={0} />
         </LightUpClearAnimation>,
       );
@@ -88,13 +84,13 @@ describe("LightUpClearAnimation", () => {
   });
 });
 
-describe("getClearFinishOffsetMs", () => {
+describe("getClearChordOffsetMs", () => {
   const cases = [3, 4, 5] as const;
 
   test.each(cases)(
-    "%s 段のとき、最後の段が点き始めた後に仕上げを始めること",
+    "%s 段のとき、最後の段が始まった後に仕上げの和音を鳴らすこと",
     (stepCount) => {
-      const offset = getClearFinishOffsetMs(stepCount);
+      const offset = getClearChordOffsetMs(stepCount);
 
       expect(offset).toBeGreaterThan(getClearStepOffsetMs(stepCount - 1));
     },

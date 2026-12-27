@@ -5,28 +5,32 @@ import {
 import { lightUpGroundDesign } from "@/games/light-up/ui/light-up-ground-design";
 import { createPlayColorMeter } from "@/testing/play-colors";
 
-const { getContrastRatio } = createPlayColorMeter(lightUpGroundDesign);
+const { getContrastRatio, getContrastRatioAcrossSplit } =
+  createPlayColorMeter(lightUpGroundDesign);
 
 const colors = {
   ...blueprintColors,
-  wall: "var(--play-ground-color)",
-  "wall-cut": "var(--play-ground-cut)",
-  clue: "var(--play-given)",
-  "exact-clue": "var(--play-done)",
+  "blind-floor": "var(--play-ground-color)",
+  "blind-floor-cut": "var(--play-ground-cut)",
+  wall: "var(--play-fixed)",
+  clue: "var(--play-touch)",
   "on-violation": "var(--play-touch)",
   violation: "var(--play-wrong)",
   camera: "var(--play-own-color)",
+  mark: "var(--play-mark)",
+  "wall-focus": "var(--play-touch)",
+  "floor-focus": "var(--play-line-color)",
 } as const;
 
 describe("blueprintColors", () => {
   const cases = [
-    ["映っている床と死角", "covered-floor", "blind-floor", 2.5],
-    ["壁の線と死角", "wall-line", "blind-floor", 3],
-    ["壁と映っている床", "wall", "covered-floor", 1.4],
-    ["壁の線と壁", "wall-line", "wall", 1.6],
-    ["壁の数字と壁", "clue", "wall-cut", 6.5],
-    ["ちょうどの数字と壁", "exact-clue", "wall-cut", 2.3],
-    ["多すぎる数字の赤と壁", "violation", "wall-cut", 3],
+    ["映っている床と死角", "covered-floor", "blind-floor", 1.4],
+    ["壁と死角", "wall", "blind-floor", 4.5],
+    ["壁と映っている床", "wall", "covered-floor", 4.5],
+    ["並んだ壁の区切りと壁", "wall-rule", "wall", 3],
+    ["壁の数字と壁", "clue", "wall", 6.5],
+    ["ちょうどの数字と壁", "exact-clue", "wall", 3.5],
+    ["まだの数字と、ちょうどの数字", "clue", "exact-clue", 3],
     [
       "映り合うカメラ・多すぎる数字と、その赤い面",
       "on-violation",
@@ -34,13 +38,13 @@ describe("blueprintColors", () => {
       4.5,
     ],
     ["カメラと映っている床", "camera", "covered-floor", 4.5],
-    ["完成した壁の線と床", "completed-wall-line", "completed-floor", 4.5],
-    ["完成した壁の線と壁", "completed-wall-line", "wall", 3],
     ["完成した床と、映っている床", "completed-floor", "covered-floor", 1.15],
-    ["死角の印と死角", "mark-blind", "blind-floor", 3],
-    ["映っている床の印と映っている床", "mark-covered", "covered-floor", 4.5],
-    ["押した死角と死角", "press", "blind-floor", 1.3],
-    ["押した映っている床と映っている床", "press-covered", "covered-floor", 1.3],
+    ["死角の印と死角", "mark", "blind-floor-cut", 3],
+    ["映っている床の印と映っている床", "mark", "covered-floor", 4.5],
+    ["押した死角と死角", "press", "blind-floor", 1.27],
+    ["押した映っている床と映っている床", "press", "covered-floor", 1.27],
+    ["壁のフォーカスの線と壁", "wall-focus", "wall", 4.5],
+    ["死角のフォーカスの線と死角", "floor-focus", "blind-floor", 4.5],
   ] as const;
 
   test.each(cases)(
@@ -51,6 +55,15 @@ describe("blueprintColors", () => {
       expect(ratio).toBeGreaterThanOrEqual(minimum);
     },
   );
+
+  test("斜めの境目の濃い側の映っている床と、明るい側の死角を見分けられること", () => {
+    const ratio = getContrastRatioAcrossSplit(
+      colors["blind-floor"],
+      colors["covered-floor"],
+    );
+
+    expect(ratio).toBeGreaterThanOrEqual(1.1);
+  });
 });
 
 describe("blueprintColorStyle", () => {
