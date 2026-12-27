@@ -5,7 +5,6 @@ import {
   useRef,
   useState,
 } from "react";
-import { PlaySelectedRect } from "@/components/PlaySelectedRect";
 import { playPartStyles } from "@/components/play-part-styles";
 import { TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE } from "@/components/TutorialSpotlight";
 import { useTouchTap } from "@/components/touch-tap";
@@ -21,7 +20,6 @@ import {
 } from "@/games/reflection/puzzle/laser";
 import type { ReflectionSelection } from "@/games/reflection/session/session";
 import {
-  FIGURE_WIDTH_PX,
   getReflectionBoardGridArea,
   getReflectionCellRect,
   getReflectionFigureExtent,
@@ -201,9 +199,9 @@ export function ReflectionBoard({
     <>
       {selectedCellIndex === null ||
       board.cells[selectedCellIndex] === null ? null : (
-        <PlaySelectedRect
+        <rect
           {...getReflectionCellRect(size, selectedCellIndex)}
-          unitsPerPixel={extent / FIGURE_WIDTH_PX}
+          className={playPartStyles.selectedFace}
           data-selection-mark=""
         />
       )}

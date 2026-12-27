@@ -1,4 +1,3 @@
-import { PlaySelectedRect } from "@/components/PlaySelectedRect";
 import { playPartStyles } from "@/components/play-part-styles";
 import { TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE } from "@/components/TutorialSpotlight";
 import {
@@ -46,13 +45,13 @@ export function EquationBackdrop({
         preserveAspectRatio="none"
       >
         {selectedCells.map(({ row, column }) => (
-          <PlaySelectedRect
+          <rect
             key={`${row}:${column}`}
             x={tileWidth * column}
             y={tileHeight * row}
             width={tileWidth + FACE_OVERLAP}
             height={tileHeight + FACE_OVERLAP}
-            unitsPerPixel={1}
+            className={playPartStyles.selectedFace}
           />
         ))}
         {leadingZeroCells.map(({ row, column }) => {
