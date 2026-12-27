@@ -890,7 +890,7 @@ describe("TakuzuTutorial", () => {
       renderTutorial(beforeLastMoveProgress);
     });
 
-    test("最後の1マスを置くと、本番と同じクリア音を、行ごとの光と同じ間合いで鳴らし、完成の演出を終えて完成を伝え、終えたときの操作を出すこと", () => {
+    test("最後の1マスを置くと、本番と同じクリア音を、列ごとに数字がふくらむのと同じ間合いで鳴らし、完成の演出を終えて完成を伝え、終えたときの操作を出すこと", () => {
       pressKeyOnCell(4, 3, "1");
       advanceTime(0);
 

@@ -10,6 +10,10 @@ import {
   type TakuzuCycleDirection,
 } from "@/games/takuzu/puzzle/transitions";
 import type { TakuzuLineViolationView } from "@/games/takuzu/session/session";
+import {
+  BOARD_PADDING,
+  getPaddedFigureSideLength,
+} from "@/games/takuzu/ui/board/board-geometry";
 import { takuzuCurrentFigureClassName } from "@/games/takuzu/ui/board/board-surface-style";
 import {
   getTakuzuCellAccessibleName,
@@ -25,20 +29,13 @@ import {
   getClearedDigitDelayStyle,
 } from "@/games/takuzu/ui/board/clear/cleared-digit-style";
 import { TakuzuCellFace } from "@/games/takuzu/ui/board/TakuzuCellFace";
-import {
-  getTerminalScreenHeight,
-  getTerminalScreenWidth,
-  TERMINAL_CELL_HEIGHT,
-  TERMINAL_CELL_WIDTH,
-  TERMINAL_SCREEN_PADDING,
-  toTerminalCellWidths,
-} from "@/games/takuzu/ui/board/terminal-geometry";
 import { takuzuTileNames } from "@/games/takuzu/ui/board/tile-names";
 import {
-  lineViolationBarClassName,
-  lineViolationBarPlacementClassNames,
+  lineViolationMarkClassName,
+  lineViolationMarkPlacementClassNames,
   runViolationDigitClassNames,
   runViolationFaceClassName,
+  runViolationFacePlacementClassName,
 } from "@/games/takuzu/ui/board/violation-mark-style";
 import {
   violationDigitImmediateTimingClassName,
@@ -80,15 +77,15 @@ type HowToPlayFigureProps = {
 type LineEdge = "start" | "end";
 
 function getFigureLength(length: number): string {
-  return `calc(${toTerminalCellWidths(length)} * var(--takuzu-figure-cell))`;
+  return `calc(${length} * var(--takuzu-figure-cell))`;
 }
 
 /** いちばん横に長い例の、横のマスの数。 */
 const WIDEST_EXAMPLE_COLUMN_COUNT = 8;
 
 const exampleCellSizeStyle = {
-  "--takuzu-widest-example": toTerminalCellWidths(
-    getTerminalScreenWidth(WIDEST_EXAMPLE_COLUMN_COUNT),
+  "--takuzu-widest-example": getPaddedFigureSideLength(
+    WIDEST_EXAMPLE_COLUMN_COUNT,
   ),
 } as CSSProperties;
 
@@ -96,8 +93,7 @@ const exampleCellSizeStyle = {
 const GOAL_GROUND_PADDING_PX = 8;
 
 const figurePaddingStyle = {
-  "--takuzu-screen-padding-inline": `${(100 * TERMINAL_SCREEN_PADDING) / TERMINAL_CELL_WIDTH}%`,
-  "--takuzu-screen-padding-block": `${(100 * TERMINAL_SCREEN_PADDING) / TERMINAL_CELL_HEIGHT}%`,
+  "--takuzu-figure-padding": `${100 * BOARD_PADDING}%`,
 } as CSSProperties;
 
 function getCellSizeStyle(
@@ -107,11 +103,8 @@ function getCellSizeStyle(
   if (size === "goal") {
     // 高さ方向のコンテナがない場合、cqh は小さいビューポートの高さを基準にする。
     const groundSpace = 2 * GOAL_GROUND_PADDING_PX;
-    const widthInCells = toTerminalCellWidths(
-      getTerminalScreenWidth(columnCount),
-    );
-    const heightInCells =
-      rowCount + 2 * toTerminalCellWidths(TERMINAL_SCREEN_PADDING);
+    const widthInCells = getPaddedFigureSideLength(columnCount);
+    const heightInCells = getPaddedFigureSideLength(rowCount);
     return {
       "--takuzu-figure-cell": `min((min(100cqw, var(--how-to-play-goal-board-max, 100cqw)) - ${groundSpace}px) / ${widthInCells}, (100cqh - var(--takuzu-goal-reserved-block, 0px) - var(--how-to-play-goal-below, 0px) - ${groundSpace}px) / ${heightInCells})`,
     } as CSSProperties;
@@ -243,15 +236,12 @@ export function HowToPlayFigure({
       className={cn(
         // フォーカスの重なり順を図の中に閉じ、送られて上に留まるタブの列より前に出さない。
         "relative isolate inline-grid shrink-0",
-        outlined ? takuzuCurrentFigureClassName : playPartStyles.boardEdge,
+        outlined && takuzuCurrentFigureClassName,
       )}
       style={{
         gridTemplateColumns: `repeat(${columnCount}, var(--takuzu-figure-cell))`,
-        // 遊び方の最初の画面で続きのルールまで見えるよう、ゴールの盤面はマスを正方形にして低くする。
-        gridAutoRows: getFigureLength(
-          size === "goal" ? TERMINAL_CELL_WIDTH : TERMINAL_CELL_HEIGHT,
-        ),
-        padding: getFigureLength(TERMINAL_SCREEN_PADDING),
+        gridAutoRows: "var(--takuzu-figure-cell)",
+        padding: getFigureLength(BOARD_PADDING),
       }}
     >
       {cells.map(function renderCell({ cell, given }, figureIndex) {
@@ -276,7 +266,7 @@ export function HowToPlayFigure({
               {given ? null : (
                 <span
                   className={cn(
-                    "absolute inset-0",
+                    runViolationFacePlacementClassName,
                     runViolationFaceClassName,
                     markTimingClassName,
                   )}
@@ -313,15 +303,15 @@ export function HowToPlayFigure({
               <span
                 data-violated={marks.violatedRows.includes(row) || undefined}
                 className={cn(
-                  "group pointer-events-none absolute inset-y-0 w-(--takuzu-screen-padding-inline)",
+                  "group pointer-events-none absolute inset-y-0 w-(--takuzu-figure-padding)",
                   rowEdge === "start" ? "right-full" : "left-full",
                 )}
               >
                 <span
                   className={cn(
                     "absolute",
-                    lineViolationBarClassName,
-                    lineViolationBarPlacementClassNames.row[rowEdge],
+                    lineViolationMarkClassName,
+                    lineViolationMarkPlacementClassNames.row[rowEdge],
                     markTimingClassName,
                   )}
                 />
@@ -333,15 +323,15 @@ export function HowToPlayFigure({
                   marks.violatedColumns.includes(column) || undefined
                 }
                 className={cn(
-                  "group pointer-events-none absolute inset-x-0 h-(--takuzu-screen-padding-block)",
+                  "group pointer-events-none absolute inset-x-0 h-(--takuzu-figure-padding)",
                   columnEdge === "start" ? "bottom-full" : "top-full",
                 )}
               >
                 <span
                   className={cn(
                     "absolute",
-                    lineViolationBarClassName,
-                    lineViolationBarPlacementClassNames.column[columnEdge],
+                    lineViolationMarkClassName,
+                    lineViolationMarkPlacementClassNames.column[columnEdge],
                     markTimingClassName,
                   )}
                 />
@@ -439,7 +429,7 @@ export function HowToPlayFigure({
           ? {}
           : {
               height: getFigureLength(
-                getTerminalScreenHeight(centeredInRowCount),
+                getPaddedFigureSideLength(centeredInRowCount),
               ),
             }),
       }}

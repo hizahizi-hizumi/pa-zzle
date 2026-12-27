@@ -7,6 +7,7 @@ import { TutorialSpotlight } from "@/components/TutorialSpotlight";
 import { getTakuzuCellPosition } from "@/games/takuzu/puzzle/board";
 import type { TakuzuCycleDirection } from "@/games/takuzu/puzzle/transitions";
 import type { TakuzuCellView } from "@/games/takuzu/session/session";
+import { getBoardPaddingPercentage } from "@/games/takuzu/ui/board/board-geometry";
 import { getTakuzuCellAccessibleName } from "@/games/takuzu/ui/board/cell-accessible-name";
 import {
   takuzuCellButtonClassName,
@@ -18,10 +19,10 @@ import {
   getClearedDigitDelayStyle,
 } from "@/games/takuzu/ui/board/clear/cleared-digit-style";
 import { TakuzuCellFace } from "@/games/takuzu/ui/board/TakuzuCellFace";
-import { getTerminalBoardPaddingInCell } from "@/games/takuzu/ui/board/terminal-geometry";
 import {
   runViolationDigitClassNames,
   runViolationFaceClassName,
+  runViolationFacePlacementClassName,
 } from "@/games/takuzu/ui/board/violation-mark-style";
 import {
   violationDigitTimingClassName,
@@ -46,9 +47,8 @@ type TakuzuCellProps = {
   onFocus: (cellIndex: number) => void;
 };
 
-/** 印と応えの線は、隣り合うマスの線と重ならないよう、マスの縁から少し内側に引く。下の辺は、マスの下線に付かないよう縁へ寄せる。 */
-const cueOutlinePlacementClassName =
-  "pointer-events-none absolute inset-x-1 top-1 bottom-0.5";
+/** 印と応えの線は、隣り合うマスの線と重ならないよう、マスの縁から少し内側に引く。 */
+const cueOutlinePlacementClassName = "pointer-events-none absolute inset-1";
 
 export function TakuzuCell({
   size,
@@ -65,7 +65,7 @@ export function TakuzuCell({
 }: TakuzuCellProps) {
   const { handlePointerDown, handleContextMenu } = useCellSecondaryClick();
   const { row, column } = getTakuzuCellPosition(size, cellIndex);
-  const padding = getTerminalBoardPaddingInCell(size);
+  const padding = getBoardPaddingPercentage(size);
   const buttonRef = useCallback(
     (element: HTMLButtonElement | null) => onElementChange(cellIndex, element),
     [cellIndex, onElementChange],
@@ -100,22 +100,22 @@ export function TakuzuCell({
       )}
       style={{ gridRow: row + 2, gridColumn: column + 2 }}
     >
-      {/* 盤の外枠の内側の余白を押しても、いちばん近いマスに届くよう、端のマスの押せる範囲を余白まで広げる。 */}
+      {/* 盤の縁の余白を押しても、いちばん近いマスに届くよう、端のマスの押せる範囲を余白まで広げる。 */}
       <span
         aria-hidden="true"
         className="absolute"
         style={{
-          top: row === 0 ? `-${padding.block}` : 0,
-          bottom: row === size - 1 ? `-${padding.block}` : 0,
-          left: column === 0 ? `-${padding.inline}` : 0,
-          right: column === size - 1 ? `-${padding.inline}` : 0,
+          top: row === 0 ? `-${padding}` : 0,
+          bottom: row === size - 1 ? `-${padding}` : 0,
+          left: column === 0 ? `-${padding}` : 0,
+          right: column === size - 1 ? `-${padding}` : 0,
         }}
       />
       {!view.given && (
         <span
           aria-hidden="true"
           className={cn(
-            "absolute inset-0",
+            runViolationFacePlacementClassName,
             runViolationFaceClassName,
             violationMarkTimingClassName,
           )}
