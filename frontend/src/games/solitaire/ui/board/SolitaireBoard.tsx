@@ -6,7 +6,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { PlayToolButton } from "@/components/PlayToolButton";
+import { PlayRoundButton } from "@/components/PlayRoundButton";
 import { useTouchTap } from "@/components/touch-tap";
 import type { SolitaireOperation } from "@/games/solitaire/play/use-solitaire-play";
 import {
@@ -478,7 +478,7 @@ export function SolitaireBoard({
       >
         {stockPreview && (
           <div
-            className="absolute top-0 flex items-center px-1"
+            className="absolute top-0 flex items-center justify-center"
             style={{
               left: getSolitaireSlotLeft(
                 geometry,
@@ -488,14 +488,13 @@ export function SolitaireBoard({
               height: cardHeight,
             }}
           >
-            <PlayToolButton
+            <PlayRoundButton
+              icon={Search}
               accessibleName="山札の中身を見る"
               active={stockPreviewShown}
               disabled={!hasStockCards(state)}
               onClick={stockPreview.onToggle}
-            >
-              <Search className="size-5" aria-hidden="true" />
-            </PlayToolButton>
+            />
           </div>
         )}
         {geometry.layout.topRow.map((pile) =>
