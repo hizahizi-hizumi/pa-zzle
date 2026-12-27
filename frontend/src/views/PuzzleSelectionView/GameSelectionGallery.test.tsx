@@ -661,12 +661,12 @@ describe("設定", () => {
     renderGallery();
   });
 
-  test("設定を押すと、ゲームを選ぶ音を鳴らさずに設定のダイアログを開くこと", () => {
-    fireEvent.click(screen.getByRole("button", { name: "設定" }));
+  test("設定への入口を押しても、ゲームを選ぶ音を鳴らさないこと", () => {
+    const settings = screen.getByRole("link", { name: "設定" });
 
-    const dialog = screen.getByRole("dialog", { name: "設定" });
+    fireEvent.click(settings);
 
-    expect(dialog).toBeTruthy();
+    expect(settings.getAttribute("href")).toBe("/settings");
     expect(playSound).not.toHaveBeenCalled();
   });
 });

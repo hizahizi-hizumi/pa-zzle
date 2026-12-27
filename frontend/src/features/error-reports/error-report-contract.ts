@@ -24,6 +24,7 @@ const screens = [
   "tutorial",
   "result",
   "records",
+  "settings",
   "about",
   "licenses",
   "other",

@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
 
 beforeEach(() => {
+  window.scrollTo = vi.fn();
   window.localStorage.setItem(
     "pa-zzle.record-sync.v1",
     JSON.stringify({

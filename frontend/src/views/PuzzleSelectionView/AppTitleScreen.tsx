@@ -7,6 +7,7 @@ import {
 } from "react";
 import { Link } from "react-router";
 
+import { SettingsLink } from "@/app/navigation/SettingsLink";
 import { playGameSelectSound } from "@/components/app-decision-sound";
 import { BrandMark } from "@/components/BrandMark";
 import type { GamePictogramSource } from "@/components/GamePictogram";
@@ -15,7 +16,6 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogPortal, DialogTitle } from "@/components/ui/dialog";
 import { Progress } from "@/components/ui/progress";
-import { SettingsButton } from "@/features/settings/SettingsButton";
 import type { AppLaunchTitle } from "@/lib/app-launch";
 import type { Path } from "@/router";
 import "@/views/PuzzleSelectionView/AppTitleScreen.css";
@@ -90,12 +90,12 @@ export function AppTitleScreen({ title, games, onEnter }: AppTitleScreenProps) {
           onKeyDown={enterByKey}
           className="fixed inset-0 z-(--layer-overlay) flex flex-col overflow-y-auto bg-brand [--muted-foreground:var(--brand-muted-foreground)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] font-ui outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:duration-(--duration-normal) data-[state=closed]:ease-exit motion-reduce:animate-none"
         >
-          {/* 設定のボタンと、開いた設定のダイアログの中の操作で入らないよう、押した操作を面へ伝えない。 */}
+          {/* 設定を開く操作で入らないよう、押した操作を面へ伝えない。 */}
           <div
             onClick={stopPropagation}
             className="absolute top-[calc(env(safe-area-inset-top)+0.75rem)] right-[calc(env(safe-area-inset-right)+0.75rem)] sm:right-[calc(env(safe-area-inset-right)+1.5rem)]"
           >
-            <SettingsButton />
+            <SettingsLink />
           </div>
 
           <div

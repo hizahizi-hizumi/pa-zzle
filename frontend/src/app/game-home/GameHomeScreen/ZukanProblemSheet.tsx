@@ -56,6 +56,7 @@ type ZukanProblemSheetProps = {
   changeStages: ReadonlyMap<ProblemId, ZukanChangeStage> | undefined;
 
   scrollerRef: RefObject<HTMLDivElement | null>;
+  returnedScrollTop: number | null;
   coveredBottomHeight: number;
 
   onSelect: (problem: ZukanProblem) => void;
@@ -161,6 +162,7 @@ function ZukanProblemSheetContent({
   changes,
   changeStages,
   scrollerRef,
+  returnedScrollTop,
   coveredBottomHeight,
   onSelect,
   onDeselect,
@@ -279,6 +281,13 @@ function ZukanProblemSheetContent({
         (openingRow - row) * square.height;
     }
   }, [drawsSquares, selectedIndex, scrollerRef]);
+
+  // 選んだマスへ寄せる前に送り、離れたときに見えていたマスを動かさない。
+  useLayoutEffect(() => {
+    if (drawsSquares && returnedScrollTop !== null && scrollerRef.current) {
+      scrollerRef.current.scrollTop = returnedScrollTop;
+    }
+  }, [drawsSquares, returnedScrollTop, scrollerRef]);
 
   // 覆うものが退いて末尾の余白が減ると、末尾まで送っていた台紙はスクロール位置が詰められて跳ぶので、元の位置から滑らせて下ろす。
   useLayoutEffect(() => {

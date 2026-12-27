@@ -69,6 +69,10 @@ export type Path =
   | `/puzzles/water-sort`
   | `/puzzles/water-sort/play/:problemId`
   | `/records`
+  | `/settings`
+  | `/settings/order`
+  | `/settings/random`
+  | `/settings/sound`
 
 export type Params = {
   '/puzzles/:game/how-to': { game: string }

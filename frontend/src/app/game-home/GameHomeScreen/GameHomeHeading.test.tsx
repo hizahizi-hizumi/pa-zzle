@@ -2,16 +2,7 @@ import { render, screen } from "@testing-library/react";
 import { createRef } from "react";
 import { MemoryRouter } from "react-router";
 import { GameHomeHeading } from "@/app/game-home/GameHomeScreen/GameHomeHeading";
-import { SettingsButton } from "@/features/settings/SettingsButton";
 import { samplePictogram } from "@/testing/sample-pictogram";
-
-vi.mock("@/features/settings/SettingsButton", () => ({
-  SettingsButton: vi.fn(() => null),
-}));
-
-afterEach(() => {
-  vi.mocked(SettingsButton).mockClear();
-});
 
 describe("GameHomeHeading", () => {
   beforeEach(() => {
@@ -32,10 +23,10 @@ describe("GameHomeHeading", () => {
     );
   });
 
-  test("設定のボタンに、ゲームの ID を出題設定の適用先の初めの値として渡すこと", () => {
-    const [props] = vi.mocked(SettingsButton).mock.calls.at(-1) ?? [];
+  test("設定への入口で、開いていたゲームを渡すこと", () => {
+    const settings = screen.getByRole("link", { name: "設定" });
 
-    expect(props?.initialGameId).toBe("nanpure");
+    expect(settings.getAttribute("href")).toBe("/settings?game=nanpure");
   });
 
   test("解いた問題の数を、全問の数と並べて読み上げること", () => {

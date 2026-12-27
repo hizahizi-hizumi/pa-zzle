@@ -34,6 +34,8 @@ export function describeScreen(pathname: string): ScreenLocation {
       return { ...nowhere, screen: "home" };
     case "records":
       return { ...nowhere, screen: "records" };
+    case "settings":
+      return { ...nowhere, screen: "settings" };
     case "about":
       return {
         ...nowhere,

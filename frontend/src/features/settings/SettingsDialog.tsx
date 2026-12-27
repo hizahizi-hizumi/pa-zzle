@@ -1,5 +1,5 @@
 import { ArrowLeft, X } from "lucide-react";
-import { type ReactNode, useState } from "react";
+import { useState } from "react";
 
 import { AboutApp } from "@/components/AboutApp";
 import { ThirdPartyLicenses } from "@/components/ThirdPartyLicenses";
@@ -11,7 +11,6 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@/components/ui/dialog";
 import { useRecordOwnerId } from "@/features/records/hooks/use-record-owner-id";
 import { GameSelectionOrderPanel } from "@/features/settings/GameSelectionOrderPanel";
@@ -30,7 +29,6 @@ type SettingsDialogPanel = "settings" | SettingsPanel | "licenses";
 type SettingsDialogProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  trigger?: ReactNode;
   initialGameId?: string;
 };
 
@@ -43,7 +41,6 @@ const panelTitles: Record<SettingsDialogPanel, string> = {
 export function SettingsDialog({
   open,
   onOpenChange,
-  trigger,
   initialGameId,
 }: SettingsDialogProps) {
   const [panel, setPanel] = useState<SettingsDialogPanel>("settings");
@@ -57,7 +54,6 @@ export function SettingsDialog({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
       <DialogContent showCloseButton={false} presentation="settings">
         <DialogHeader className="shrink-0">
           {/* 項目を行き来しても見出しの位置が動かないよう、戻るが無い間もその場所を空けて、中央に置く。 */}

@@ -134,9 +134,14 @@ export const featurePublicModules: Record<FeatureArea, readonly string[]> = {
   ],
   settings: [
     "GameCatalogContext",
-    "SettingsButton",
+    "GameSelectionOrderPanel",
+    "RandomProblemSettingsPanel",
+    "RecordSyncProblemNotice",
     "SettingsDialog",
+    "SettingsMenu",
+    "SoundSettingsPanel",
     "game-selection-order-setting",
+    "settings-panel",
   ],
   "error-reports": ["running-error-reporter"],
 };

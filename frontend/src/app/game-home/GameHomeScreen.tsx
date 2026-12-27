@@ -47,6 +47,7 @@ import type { ZukanFilterFeatureAxis } from "@/app/game-home/GameHomeScreen/zuka
 import { countZukanLevelMosaicColumns } from "@/app/game-home/GameHomeScreen/zukan-level-mosaic";
 import { playZukanPlayEntry } from "@/app/game-home/GameHomeScreen/zukan-play-entry";
 import { openGameGuide } from "@/app/navigation/game-guide-navigation";
+import { useReturnedView } from "@/app/navigation/returned-view";
 import { playPlayStartSound } from "@/components/app-decision-sound";
 import type {
   ProblemFeature,
@@ -145,6 +146,12 @@ type LevelFilter = {
 const noLevelFilter: LevelFilter = {
   difficulty: null,
   conditions: noZukanFilterConditions,
+};
+
+type LeftGameHome = {
+  openDifficulty: DifficultyLevel;
+  levelFilter: LevelFilter;
+  sheetScrollTop: number;
 };
 
 /** 離脱の保存で図鑑が導き直されても、絞り込みで並びが変わっても選んだ問題を保つため、ID から引き直す。 */
@@ -341,9 +348,20 @@ export function GameHomeScreen({
   const [initialSelectedKey] = useState(() =>
     findProblemKey(zukan.sections, initialSelectedProblemId),
   );
+  const scrollerRef = useRef<HTMLDivElement>(null);
+  const returnedView = useReturnedView(
+    (): LeftGameHome => ({
+      openDifficulty,
+      levelFilter,
+      sheetScrollTop: scrollerRef.current?.scrollTop ?? 0,
+    }),
+  );
   const [chosenDifficulty, setChosenDifficulty] =
     useState<DifficultyLevel | null>(
-      urlDifficulty ?? initialSelectedKey?.difficulty ?? null,
+      urlDifficulty ??
+        initialSelectedKey?.difficulty ??
+        returnedView?.openDifficulty ??
+        null,
     );
   const [selectedKey, setSelectedKey] = useState<SelectedProblemKey | null>(
     initialSelectedKey,
@@ -363,7 +381,7 @@ export function GameHomeScreen({
   }, [urlProblemId, urlDifficulty, zukan.sections]);
   const [levelFilter, setLevelFilter] = useState<LevelFilter>(() =>
     initialFilterConditions === undefined
-      ? noLevelFilter
+      ? (returnedView?.levelFilter ?? noLevelFilter)
       : {
           difficulty: findOpenSection(zukan, chosenDifficulty).difficulty,
           conditions: initialFilterConditions,
@@ -402,7 +420,6 @@ export function GameHomeScreen({
   const screenRef = useRef<HTMLDivElement>(null);
   const cancelPlayEntryRef = useRef<(() => void) | null>(null);
   const playRandomRowRef = useRef<HTMLDivElement>(null);
-  const scrollerRef = useRef<HTMLDivElement>(null);
   const detailRef = useRef<HTMLElement>(null);
   const headerActionsRef = useRef<HTMLDivElement>(null);
   const statusCountsRef = useRef<HTMLDivElement>(null);
@@ -898,6 +915,7 @@ export function GameHomeScreen({
                   changes={openChanges}
                   changeStages={changeStages}
                   scrollerRef={scrollerRef}
+                  returnedScrollTop={returnedView?.sheetScrollTop ?? null}
                   coveredBottomHeight={sheetCoveredBottomHeight}
                   onSelect={handleSelect}
                   onDeselect={handleDeselect}

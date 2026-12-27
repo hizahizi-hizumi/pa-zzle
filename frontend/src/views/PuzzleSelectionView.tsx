@@ -2,6 +2,7 @@ import { useMemo, useState, useSyncExternalStore } from "react";
 import { gameCatalog } from "@/app/game-integration/game-catalog";
 import type { GameCatalogEntry } from "@/app/game-integration/game-catalog-entry";
 import { readHomeOriginGameId } from "@/app/navigation/home-origin";
+import { useReturnedView } from "@/app/navigation/returned-view";
 import { gameSelectionOrderSetting } from "@/features/settings/game-selection-order-setting";
 import {
   enterApp,
@@ -31,6 +32,10 @@ export function PuzzleSelectionView() {
   );
   const isCovered = title.status !== "hidden";
   const [originGameId] = useState(readHomeOriginGameId);
+  // 覆われている間に選んでおいたゲームは、遊ぶ人がまだ見ていない。
+  const returnedGameId = useReturnedView<string | null>(() =>
+    isCovered ? null : (selectedId ?? null),
+  );
   const preferredOrder = useSyncExternalStore(
     gameSelectionOrderSetting.subscribe,
     gameSelectionOrderSetting.getSnapshot,
@@ -60,7 +65,7 @@ export function PuzzleSelectionView() {
     attempts,
   } = useAppHome(visibleCatalog, {
     opensCovered: isCovered,
-    originGameId,
+    originGameId: originGameId ?? returnedGameId,
     fallbackGameId: visibleIds[0],
   });
   const selectedId = visibleCatalog[selectedGameIndex]?.id;
