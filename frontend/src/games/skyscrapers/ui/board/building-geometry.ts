@@ -1,14 +1,6 @@
 /** 1マスを 100×100 とした座標。ビルは自分のマスの中だけに描き、ほかのマスを隠さない。 */
 export const LOT_UNITS = 100;
 
-/** 決めた長さの基準にする、街の1辺の px。 */
-const CITY_WIDTH = 293;
-
-/** 街の1辺が `CITY_WIDTH` のときの px を、`LOT_UNITS` の座標での長さに変える。 */
-export function toLotUnits(size: number, px: number): number {
-  return (px * size * LOT_UNITS) / CITY_WIDTH;
-}
-
 export type Point = readonly [x: number, y: number];
 
 export type WallGeometry = { y: number; height: number };
