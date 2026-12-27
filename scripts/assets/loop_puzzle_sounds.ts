@@ -9,20 +9,15 @@
  *     bun scripts/assets/loop_puzzle_sounds.ts
  */
 
-import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
 import path from "node:path";
 import { parseArgs } from "node:util";
-
-const REPOSITORY = path.resolve(import.meta.dirname, "../..");
-const SOUND_DIRECTORY = path.join(
-  REPOSITORY,
-  "frontend/src/games/loop-puzzle/assets/sounds",
-);
-const SAMPLE_RATE = 48_000;
-/** 書き出す音のピークの上限。16bit にしたときに割れない余裕を残す。 */
-const PEAK_LIMIT = 0.95;
+import { writeFlac } from "./sound_synthesis/flac";
+import { gameSoundDirectory } from "./sound_synthesis/game_sound_directory";
+import {
+  measureSlidingRms50,
+  type Recipe,
+} from "./sound_synthesis/recipe_sounds";
+import { SAMPLE_RATE } from "./sound_synthesis/sample_rate";
 
 /** 叩いた物の部分音。`ratio` は基本の高さに対する倍率、`decayRatio` は基本の減衰に対する倍率。 */
 type Overtone = { ratio: number; level: number; decayRatio: number };
@@ -59,17 +54,9 @@ type Layer = {
     }
 );
 
-/** 書き出す音。`loudnessDbfs` は 50ms 窓の最大 RMS で、役割と鳴る頻度が同じ既存の音の範囲にそろえる。 */
-type Recipe = {
-  name: string;
-  durationMs: number;
-  loudnessDbfs: number;
-  layers: readonly Layer[];
-};
-
 const chordFrequencies = [523.25, 659.26, 783.99] as const;
 
-const recipes: readonly Recipe[] = [
+const recipes: readonly Recipe<Layer>[] = [
   {
     name: "line-drawn",
     durationMs: 90,
@@ -248,7 +235,7 @@ function renderRub({
   );
 }
 
-function renderRecipe({ durationMs, layers }: Recipe): Float32Array {
+function renderRecipe({ durationMs, layers }: Recipe<Layer>): Float32Array {
   const output = new Float32Array(toSampleCount(durationMs));
   for (const layer of layers) {
     const samples =
@@ -275,87 +262,15 @@ function fadeOutTail(samples: Float32Array): Float32Array {
   });
 }
 
-/** 50ms の窓を1標本ずつ動かした RMS の最大値（dBFS）。50ms 以下の音は全体の RMS。 */
-function measureLoudness(samples: Float32Array): number {
-  const window = Math.min(samples.length, toSampleCount(50));
-  let power = 0;
-  let maxPower = 0;
-  samples.forEach((sample, index) => {
-    power += sample ** 2 - (samples[index - window] ?? 0) ** 2;
-    if (index >= window - 1) {
-      maxPower = Math.max(maxPower, power / window);
-    }
-  });
-  return 10 * Math.log10(maxPower);
-}
-
 function normalize(samples: Float32Array, loudnessDbfs: number): Float32Array {
-  const scale = 10 ** ((loudnessDbfs - measureLoudness(samples)) / 20);
+  const scale = 10 ** ((loudnessDbfs - measureSlidingRms50(samples)) / 20);
   return samples.map((sample) => sample * scale);
-}
-
-/** FLAC のメタデータから PADDING のブロックを外す。ffmpeg の FLAC は 8KB の PADDING を書くため。 */
-function withoutPadding(flac: Buffer): Buffer {
-  let position = 4;
-  const blocks: Buffer[] = [];
-  while (true) {
-    const header = flac[position] ?? 0;
-    const length = flac.readUIntBE(position + 1, 3);
-    if ((header & 0x7f) !== 1) {
-      blocks.push(Buffer.from(flac.subarray(position, position + 4 + length)));
-    }
-    position += 4 + length;
-    if (header & 0x80) {
-      break;
-    }
-  }
-  blocks.forEach((block, index) => {
-    const lastFlag = index === blocks.length - 1 ? 0x80 : 0;
-    block[0] = ((block[0] ?? 0) & 0x7f) | lastFlag;
-  });
-  return Buffer.concat([
-    flac.subarray(0, 4),
-    ...blocks,
-    flac.subarray(position),
-  ]);
-}
-
-/** 16bit の FLAC にする。STREAMINFO に長さと MD5 を書き戻せるよう、ffmpeg にはパイプではなくファイルへ書かせる。 */
-function writeFlac(file: string, samples: Float32Array): void {
-  const peak = samples.reduce(
-    (max, sample) => Math.max(max, Math.abs(sample)),
-    0,
-  );
-  if (peak >= PEAK_LIMIT) {
-    throw new Error(`ピークが大きすぎる: ${path.basename(file)}`);
-  }
-  const work = mkdtempSync(path.join(tmpdir(), "loop-puzzle-sounds-"));
-  try {
-    const raw = path.join(work, "samples.f32");
-    writeFileSync(raw, Buffer.from(samples.buffer));
-    const result = spawnSync(
-      "ffmpeg",
-      [
-        ["-nostdin", "-v", "error", "-y"],
-        ["-f", "f32le", "-ar", String(SAMPLE_RATE), "-ac", "1", "-i", raw],
-        ["-c:a", "flac", "-compression_level", "12", "-sample_fmt", "s16"],
-        ["-map_metadata", "-1", "-bitexact", file],
-      ].flat(),
-      { stdio: "inherit" },
-    );
-    if (result.status !== 0) {
-      throw new Error(`ffmpeg が失敗した: ${path.basename(file)}`);
-    }
-    writeFileSync(file, withoutPadding(readFileSync(file)));
-  } finally {
-    rmSync(work, { recursive: true, force: true });
-  }
 }
 
 function main(): void {
   const { values } = parseArgs({
     options: {
-      output: { type: "string", default: SOUND_DIRECTORY },
+      output: { type: "string", default: gameSoundDirectory("loop-puzzle") },
     },
   });
   for (const recipe of recipes) {
@@ -363,10 +278,13 @@ function main(): void {
       fadeOutTail(renderRecipe(recipe)),
       recipe.loudnessDbfs,
     );
-    const file = path.join(values.output, `${recipe.name}.flac`);
-    writeFlac(file, samples);
+    const bytes = writeFlac(
+      path.join(values.output, `${recipe.name}.flac`),
+      samples,
+      ["-compression_level", "12", "-map_metadata", "-1", "-bitexact"],
+    );
     console.log(
-      `${recipe.name}.flac ${readFileSync(file).byteLength}B ${measureLoudness(samples).toFixed(1)}dBFS`,
+      `${recipe.name}.flac ${bytes}B ${measureSlidingRms50(samples).toFixed(1)}dBFS`,
     );
   }
 }
