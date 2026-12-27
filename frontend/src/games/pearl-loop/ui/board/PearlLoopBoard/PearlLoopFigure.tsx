@@ -61,14 +61,15 @@ type PearlLoopFigureProps = {
 
 /** マスの一辺を 1 とした寸法。 */
 const CELL_DOT_RADIUS = 0.048;
-const THREAD_WIDTH = 0.13;
+const THREAD_WIDTH = 0.1;
+/** 真珠の半径を 0.325 としたときの、照りの形。 */
 const PEARL_SHINE_PATH = "M-0.196 -0.091A0.216 0.216 0 0 1 -0.091 -0.196";
 const PEARL_SHINE_WIDTH = 0.055;
 /** 黒い真珠の縁取りも1本の輪に見えるよう、真珠との間に背景をのぞかせる。 */
 const rims = {
-  satisfied: { radius: 0.387, width: 0.05 },
+  satisfied: { radius: PEARL_RADIUS + 0.062, width: 0.05 },
   /** 決まりに合った縁取りと明るさが近いので、太さでも見分けられるようにする。 */
-  broken: { radius: 0.3925, width: 0.065 },
+  broken: { radius: PEARL_RADIUS + 0.0675, width: 0.065 },
 } as const;
 const BRANCHING_DOT_RADIUS = 0.15;
 /** 隣り合う真珠の赤い縁取りにも触れない長さ。 */
@@ -331,7 +332,7 @@ export function PearlLoopFigure({
           })}
         </g>
       )}
-      <g strokeWidth={THREAD_WIDTH} strokeLinecap="round" fill="none">
+      <g strokeWidth={THREAD_WIDTH} strokeLinecap="square" fill="none">
         <g data-vanishing stroke={THREAD_COLOR} />
         <g stroke={THREAD_COLOR} opacity={ERASE_PREVIEW_OPACITY}>
           {erasingTrails.map((trail) => (
@@ -387,7 +388,7 @@ export function PearlLoopFigure({
           />
           <path
             d={PEARL_SHINE_PATH}
-            transform={`translate(${pearl.x} ${pearl.y})`}
+            transform={`translate(${pearl.x} ${pearl.y}) scale(${PEARL_RADIUS / 0.325})`}
             stroke={pearl.shine}
             strokeWidth={PEARL_SHINE_WIDTH}
             strokeLinecap="round"
