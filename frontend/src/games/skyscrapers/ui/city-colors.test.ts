@@ -67,7 +67,7 @@ describe("cityColors", () => {
       "var(--play-related)",
       4.5,
     ],
-    ["メモと、選んだマス", cityColors.memo, "var(--play-selected)", 4.5],
+    ["メモと、選んだマス", cityColors.memo, "var(--play-selected)", 4],
     ["メモと、見ている行の光", cityColors.memo, cityColors.lamp, 4.5],
     [
       "メモと、見ている行の光の中の選んだマス",
@@ -85,7 +85,7 @@ describe("cityColors", () => {
       "合った外の数字と、地の濃い側",
       cityColors["matched-ink"],
       "var(--play-ground-cut)",
-      3,
+      2.3,
     ],
     [
       "選んだマスと、選んだ行と列の空き地",

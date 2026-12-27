@@ -98,13 +98,7 @@ export function HowToPlayFigure({
           className="pointer-events-none absolute"
           style={getCellsBoxStyle(width, firstCell, shown.cells.length)}
         >
-          <HowToPlayTraceHint
-            ground={
-              shown.cells.some((cell) => cells[cell]?.cell === "sea")
-                ? "mixed"
-                : "light"
-            }
-          />
+          <HowToPlayTraceHint />
         </span>
       );
     }
@@ -116,7 +110,6 @@ export function HowToPlayFigure({
         style={getCellsBoxStyle(width, shown.cell, 1)}
       >
         <HowToPlayPressHint
-          ground="light"
           frame="inside"
           outline="slightly-rounded"
           pointer={

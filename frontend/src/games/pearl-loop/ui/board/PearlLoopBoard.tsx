@@ -7,10 +7,7 @@ import {
   useState,
 } from "react";
 
-import {
-  getTutorialSpotlightAreaColorStyle,
-  TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE,
-} from "@/components/TutorialSpotlight";
+import { TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE } from "@/components/TutorialSpotlight";
 import { findArrowKeyDirection } from "@/games/arrow-key-direction";
 import { PEARL_LOOP_DISPLAY_NAME } from "@/games/pearl-loop/display-name";
 import type { PearlLoopBoard as PearlLoopBoardState } from "@/games/pearl-loop/puzzle/board";
@@ -41,7 +38,6 @@ import {
   type PearlLoopBoardStage,
   PearlLoopFigure,
 } from "@/games/pearl-loop/ui/board/PearlLoopBoard/PearlLoopFigure";
-import { pearlLoopGroundDesign } from "@/games/pearl-loop/ui/pearl-loop-ground-design";
 
 export type { PearlLoopBoardStage };
 
@@ -331,9 +327,6 @@ export function PearlLoopBoard({
       aria-label={`${PEARL_LOOP_DISPLAY_NAME}盤面 ${board.rows}行${board.columns}列`}
       {...(spotlightArea && { [TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE]: "" })}
       className="relative size-full rounded-md"
-      style={getTutorialSpotlightAreaColorStyle(
-        pearlLoopGroundDesign.groundColor,
-      )}
       onKeyDown={handleKeyDown}
     >
       <PearlLoopFigure

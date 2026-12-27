@@ -116,7 +116,6 @@ export function SwipeHint({
           outline="rounded"
           pointer="outside-corner"
           corner={pointerCorners[direction]}
-          ground="light"
         />
       </span>
       <svg

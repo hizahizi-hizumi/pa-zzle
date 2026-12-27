@@ -128,7 +128,6 @@ export function TouchableExample({ example }: TouchableExampleProps) {
                         // 駒の右下の枚数を隠さず、駒台の縁にもかけないよう、指は右上の角の内側に置く。
                         mark: (
                           <HowToPlayPressHint
-                            ground="light"
                             frame="edge"
                             outline="square"
                             pointer="inside-corner"

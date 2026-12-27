@@ -81,7 +81,6 @@ export function GamePlayFrame<Result>({
         className="pointer-events-none absolute inset-0 -z-10"
       >
         {background ?? <div className="size-full bg-background" />}
-        <PlayGroundOverlay design={groundDesign} showsMotif />
       </div>
       <BrandIdentityHeader pinned seeThrough />
       <div
@@ -113,6 +112,7 @@ export function GamePlayFrame<Result>({
         })}
         {children}
       </div>
+      <PlayGroundOverlay />
       <BrowserBottomSurface seeThrough />
     </section>
   );

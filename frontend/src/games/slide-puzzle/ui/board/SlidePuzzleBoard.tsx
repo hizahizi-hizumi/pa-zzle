@@ -1,9 +1,6 @@
 import { type ReactNode, useLayoutEffect, useRef } from "react";
 
-import {
-  getTutorialSpotlightAreaColorStyle,
-  TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE,
-} from "@/components/TutorialSpotlight";
+import { TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE } from "@/components/TutorialSpotlight";
 import type { SlidePuzzleOperation } from "@/games/slide-puzzle/play/use-slide-puzzle-play";
 import {
   getSlidePuzzleBoardSize,
@@ -89,9 +86,6 @@ export function SlidePuzzleBoard({
       style={{
         // マスの一辺が半端な px だと、画素に丸めたときに隙間の太さが縦と横で変わる。
         width: `calc(round(down, 100% + ${TILE_GAP_PX * 2}px, ${boardSize}px) - ${TILE_GAP_PX * 2}px)`,
-        // 覆ったタイルを、背景より暗くして、盤面の形と空白を見分けられるようにする。
-        ...(spotlitTiles !== null &&
-          getTutorialSpotlightAreaColorStyle("var(--play-recess)")),
       }}
       className="mx-auto aspect-square"
     >

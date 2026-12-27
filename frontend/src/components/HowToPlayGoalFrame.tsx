@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import { HowToPlayExampleResetButton } from "@/components/HowToPlayExampleResetButton";
+import { PlayGroundOverlay } from "@/components/PlayGroundOverlay";
 
 type HowToPlayGoalFrameProps = {
   board: ReactNode;
@@ -24,8 +25,9 @@ export function HowToPlayGoalFrame({
 }: HowToPlayGoalFrameProps) {
   return (
     <div className="flex w-fit flex-col items-end gap-2">
-      <div className="relative">
+      <div className="relative isolate">
         {board}
+        <PlayGroundOverlay />
         {skippable ? (
           // 盤面部品自身が要素を動かす場合もあるため、演出を飛ばす操作は別の面で受ける。
           <button
@@ -34,7 +36,7 @@ export function HowToPlayGoalFrame({
             aria-label={skipLabel}
             tabIndex={-1}
             onClick={onSkip}
-            className="absolute inset-0 cursor-pointer rounded-sm transition-colors duration-(--duration-fast) active:bg-foreground/5"
+            className="absolute inset-0 z-50 cursor-pointer transition-colors duration-(--duration-fast) active:bg-foreground/5"
           />
         ) : null}
       </div>

@@ -9,11 +9,9 @@ import {
 
 import { TUTORIAL_CUE_HAND_ATTRIBUTE } from "@/components/TutorialCue";
 import {
-  readTutorialSpotlightAreaColor,
   TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE,
   TUTORIAL_SPOTLIGHT_ATTRIBUTE,
 } from "@/components/TutorialSpotlight";
-import { type CssColorRgba, readCssColorRgba } from "@/lib/css-color";
 import { cn } from "@/lib/utils";
 
 type TutorialFocusScrimProps = {
@@ -45,96 +43,8 @@ const cornerRadiusProperties = [
 // 暗い配色では foreground が明るい色になるため、覆いには background を使う。
 const screenScrimFillClassName = "fill-foreground/55 dark:fill-background/75";
 
-const AREA_WASH_OPACITY = 0.6;
-
-// 地色そのままでは空白のマスなどを抜いても覆った所と差ができないため、盤面色を中ほどの明るさへ寄せる。
-const WASH_SHADE_RATIO = 0.3;
-
-const MIDDLE_RELATIVE_LUMINANCE = 0.18;
-
-const fallbackWashColor = "white";
-
-type WashedArea = Hole & { washColor: string };
-
-type Rgb = readonly [red: number, green: number, blue: number];
-
-/** 覆いは描くたびに盤面の色を読み直すので、読んだ色を覚えておく。 */
-const readColorRgbaCache = new Map<string, CssColorRgba | null>();
-
-function readColorRgba(color: string): CssColorRgba | null {
-  if (!readColorRgbaCache.has(color)) {
-    readColorRgbaCache.set(color, readCssColorRgba(color));
-  }
-  return readColorRgbaCache.get(color) ?? null;
-}
-
-function isSeeThroughColor(color: string): boolean {
-  const rgba = readColorRgba(color);
-  if (rgba === null) {
-    return (
-      color === "" || color === "transparent" || /^rgba\(.*,\s*0\)$/.test(color)
-    );
-  }
-  return rgba[3] < 255;
-}
-
-function readAreaColor(element: HTMLElement): string {
-  const areaColor = readTutorialSpotlightAreaColor(element);
-  if (areaColor !== null) {
-    return areaColor;
-  }
-  for (
-    let current: HTMLElement | null = element;
-    current !== null;
-    current = current.parentElement
-  ) {
-    const color = getComputedStyle(current).backgroundColor;
-    if (!isSeeThroughColor(color)) {
-      return color;
-    }
-  }
-  return fallbackWashColor;
-}
-
-function linearizeChannel(channel: number): number {
-  const value = channel / 255;
-  return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
-}
-
-function getRelativeLuminance([red, green, blue]: Rgb): number {
-  return (
-    0.2126 * linearizeChannel(red) +
-    0.7152 * linearizeChannel(green) +
-    0.0722 * linearizeChannel(blue)
-  );
-}
-
-function shadeChannel(channel: number, pole: number): number {
-  return Math.round(channel + (pole - channel) * WASH_SHADE_RATIO);
-}
-
-function shadeWashRgb(rgb: Rgb): Rgb {
-  const pole = getRelativeLuminance(rgb) > MIDDLE_RELATIVE_LUMINANCE ? 0 : 255;
-  const [red, green, blue] = rgb;
-  return [
-    shadeChannel(red, pole),
-    shadeChannel(green, pole),
-    shadeChannel(blue, pole),
-  ];
-}
-
-function getWashColor(areaColor: string): string {
-  const rgba = readColorRgba(areaColor);
-  if (rgba === null) {
-    return areaColor;
-  }
-  const [red, green, blue] = shadeWashRgb([rgba[0], rgba[1], rgba[2]]);
-  return `rgb(${red}, ${green}, ${blue})`;
-}
-
-function readWashColor(element: HTMLElement): string {
-  return getWashColor(readAreaColor(element));
-}
+/** 盤面が背景へ薄れて見えるよう、背景の色をこの濃さで重ねる。 */
+const AREA_WASH_OPACITY = 0.72;
 
 /** 指のまわりを抜く丸を、指の置き場所の四角からどれだけ広げるか。縁をぼかして抜くので、指の絵の端までぼかしの内側に入る広さにする。 */
 const HAND_HOLE_MARGIN_PX = 12;
@@ -186,18 +96,10 @@ function measureHoles(
   container: HTMLElement,
   attribute: string,
 ): Hole[] {
-  return measureElements(svg, container, attribute).map(({ hole }) => hole);
-}
-
-function measureElements(
-  svg: SVGSVGElement,
-  container: HTMLElement,
-  attribute: string,
-): { hole: Hole; element: HTMLElement }[] {
   const origin = svg.getBoundingClientRect();
-  const measured = Array.from(
+  const holes = Array.from(
     container.querySelectorAll<HTMLElement>(`[${attribute}]`),
-  ).flatMap((element) => {
+  ).flatMap((element): Hole[] => {
     const rect = element.getBoundingClientRect();
     if (rect.width === 0 && rect.height === 0) {
       return [];
@@ -210,37 +112,21 @@ function measureElements(
       );
     return [
       {
-        element,
-        hole: {
-          x: round(rect.left - origin.left),
-          y: round(rect.top - origin.top),
-          width: round(rect.width),
-          height: round(rect.height),
-          radii: {
-            topLeft: topLeft ?? 0,
-            topRight: topRight ?? 0,
-            bottomRight: bottomRight ?? 0,
-            bottomLeft: bottomLeft ?? 0,
-          },
-        } satisfies Hole,
+        x: round(rect.left - origin.left),
+        y: round(rect.top - origin.top),
+        width: round(rect.width),
+        height: round(rect.height),
+        radii: {
+          topLeft: topLeft ?? 0,
+          topRight: topRight ?? 0,
+          bottomRight: bottomRight ?? 0,
+          bottomLeft: bottomLeft ?? 0,
+        },
       },
     ];
   });
   // スライドで空白へ入るタイルなど、別の対象が同じ位置と形を持つことがある。
-  return [
-    ...new Map(
-      measured.map((entry) => [getHoleKey(entry.hole), entry]),
-    ).values(),
-  ];
-}
-
-function measureWashedAreas(
-  svg: SVGSVGElement,
-  container: HTMLElement,
-): WashedArea[] {
-  return measureElements(svg, container, TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE).map(
-    ({ hole, element }) => ({ ...hole, washColor: readWashColor(element) }),
-  );
+  return [...new Map(holes.map((hole) => [getHoleKey(hole), hole])).values()];
 }
 
 // 指は盤面の物の中に描かれ、覆いの上へ出せない。動き続ける指は描き直しを待たず、そのフレームで穴を更新する。
@@ -279,30 +165,6 @@ function getHolesKey(holes: readonly Hole[]): string {
   return holes.map(getHoleKey).join(";");
 }
 
-/**
- * 同じ色で薄める範囲を、1つの形にまとめる。範囲を1つずつ塗ると、範囲どうしが重なった所が二重に薄まり、継ぎ目が見えるため。
- * 範囲はどれも同じ向きに回る形なので、1つのパスにつなげると重なった所も1度だけ塗られる。
- */
-function listWashes(
-  areas: readonly WashedArea[],
-): { washColor: string; path: string }[] {
-  const paths = new Map<string, string[]>();
-  for (const area of areas) {
-    paths.set(area.washColor, [
-      ...(paths.get(area.washColor) ?? []),
-      getHolePath(area),
-    ]);
-  }
-  return Array.from(paths, ([washColor, colorPaths]) => ({
-    washColor,
-    path: colorPaths.join(" "),
-  }));
-}
-
-function getAreasKey(areas: readonly WashedArea[]): string {
-  return areas.map((area) => `${getHoleKey(area)}/${area.washColor}`).join(";");
-}
-
 export function TutorialFocusScrim({
   active,
   containerRef,
@@ -310,7 +172,7 @@ export function TutorialFocusScrim({
 }: TutorialFocusScrimProps) {
   const svgRef = useRef<SVGSVGElement>(null);
   const [holes, setHoles] = useState<readonly Hole[]>([]);
-  const [areas, setAreas] = useState<readonly WashedArea[]>([]);
+  const [areas, setAreas] = useState<readonly Hole[]>([]);
   const holesKeyRef = useRef("");
   const maskId = `tutorial-focus-scrim-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
 
@@ -333,8 +195,10 @@ export function TutorialFocusScrim({
     }
     const next = measureHoles(svg, container, TUTORIAL_SPOTLIGHT_ATTRIBUTE);
     const nextAreas =
-      scope === "area" ? measureWashedAreas(svg, container) : [];
-    const key = `${getHolesKey(next)}|${getAreasKey(nextAreas)}`;
+      scope === "area"
+        ? measureHoles(svg, container, TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE)
+        : [];
+    const key = `${getHolesKey(next)}|${getHolesKey(nextAreas)}`;
     if (key !== holesKeyRef.current) {
       holesKeyRef.current = key;
       setHoles(next);
@@ -407,18 +271,14 @@ export function TutorialFocusScrim({
           className={screenScrimFillClassName}
         />
       ) : (
-        listWashes(areas).map(({ washColor, path }) => (
-          <path
-            key={washColor}
-            d={path}
-            mask={`url(#${maskId})`}
-            fill={washColor}
-            fillOpacity={AREA_WASH_OPACITY}
-          />
-        ))
+        // 範囲を1つずつ塗ると重なった所が二重に薄れるので、1つのパスにつなげる。
+        <path
+          d={areas.map(getHolePath).join(" ")}
+          mask={`url(#${maskId})`}
+          className="fill-play-ground"
+          fillOpacity={AREA_WASH_OPACITY}
+        />
       )}
     </svg>
   );
 }
-
-export const _private = { shadeWashRgb };

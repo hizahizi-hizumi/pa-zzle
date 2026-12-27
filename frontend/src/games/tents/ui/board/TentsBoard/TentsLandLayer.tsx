@@ -1,8 +1,5 @@
 import { playPartStyles } from "@/components/play-part-styles";
-import {
-  getTutorialSpotlightAreaColorStyle,
-  TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE,
-} from "@/components/TutorialSpotlight";
+import { TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE } from "@/components/TutorialSpotlight";
 import type { TentsLand } from "@/games/tents/ui/board/land";
 import { createTentsSoilPath } from "@/games/tents/ui/board/soil-path";
 import { cn } from "@/lib/utils";
@@ -33,7 +30,6 @@ export function TentsLandLayer({
       className={cn("pointer-events-none size-full", playPartStyles.boardEdge)}
       {...(spotlightArea && { [TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE]: "" })}
       style={{
-        ...getTutorialSpotlightAreaColorStyle("var(--play-ground-color)"),
         gridRow: "2 / -1",
         gridColumn: "2 / -2",
       }}

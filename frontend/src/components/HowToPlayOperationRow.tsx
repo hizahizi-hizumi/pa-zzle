@@ -17,7 +17,10 @@ export function HowToPlayOperationRow({
 }: HowToPlayOperationRowProps) {
   return (
     <li className={cn("items-center", howToPlayOperationColumnsClassName)}>
-      <span className="flex">{visual}</span>
+      {/* 白い紙の上では白いボタンの形が見えないので、輪郭を引かせる。 */}
+      <span className="flex [--play-touch-outline:var(--play-line-color)]">
+        {visual}
+      </span>
       <p>
         <span className="block text-body">
           <HowToPlayPhrases text={text} />

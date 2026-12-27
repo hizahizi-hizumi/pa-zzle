@@ -76,7 +76,6 @@ function renderHint(view: LightUpCellView, direction: LightUpCycleDirection) {
   // カメラや印のある床では、中身を隠さないよう指を右下の角に半分外へ出して置く。
   return (
     <HowToPlayPressHint
-      ground={view.lit ? "light" : "dark"}
       frame="inside"
       outline="square"
       pointer={view.placement === null ? "center" : "outside-corner"}

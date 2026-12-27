@@ -103,12 +103,7 @@ const exampleGroundWidth = `max(18rem, ${SKYSCRAPERS_EXAMPLE_SIZE} * ${SKYSCRAPE
 
 /** 屋根の数字とメモに指を重ねず、枠はマスの縁に置く。街はテーマで色が変わらない。 */
 const lotHint = (
-  <HowToPlayPressHint
-    frame="edge"
-    outline="square"
-    pointer="bottom-edge"
-    ground="light"
-  />
+  <HowToPlayPressHint frame="edge" outline="square" pointer="bottom-edge" />
 );
 
 const clueHint = (
@@ -116,7 +111,6 @@ const clueHint = (
     frame="edge"
     outline="slightly-rounded"
     pointer="bottom-edge"
-    ground="light"
   />
 );
 

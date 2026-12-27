@@ -108,7 +108,6 @@ export function MoveHint({ layout, state, hint, reach }: MoveHintProps) {
           outline="slightly-rounded"
           pointer="inside-corner"
           corner={pointerCorners[hint.directions[0]!]}
-          ground="dark"
         />
       </span>
       <svg

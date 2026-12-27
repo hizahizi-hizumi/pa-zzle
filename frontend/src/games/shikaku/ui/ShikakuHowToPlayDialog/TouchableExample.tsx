@@ -119,7 +119,6 @@ export function TouchableExample({ example, rule }: TouchableExampleProps) {
                         cellIndex,
                         <HowToPlayPressHint
                           key={cellIndex}
-                          ground="light"
                           outline="square"
                           pointer={showsPointer ? "center" : "none"}
                         />,
