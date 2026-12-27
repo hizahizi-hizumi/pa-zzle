@@ -5,7 +5,6 @@ const meter = createPlayColorMeter(parkingJamGroundDesign);
 
 const colors = {
   ground: "var(--play-ground-color)",
-  wall: "var(--play-wall)",
   touch: "var(--play-touch)",
   own: "var(--play-own-color)",
   line: "var(--play-line-color)",
@@ -15,11 +14,11 @@ const colors = {
 
 describe("parkingJamGroundDesign", () => {
   test.each([
-    ["壁・柱と背景", "wall", "ground", 2.6],
+    ["壁・柱と背景", "line", "ground", 2.6],
     ["車と背景", "touch", "ground", 1.27],
     ["車とその窓", "own", "touch", 6],
     ["向きのボタンとその矢印", "touch", "line", 7],
-    ["マスの角の十字と背景", "mark", "ground", 2.5],
+    ["マスの角の点と背景", "mark", "ground", 2.5],
     ["ぶつかった壁と背景", "wrong", "ground", 3],
   ] as const)(
     "%s を、輝度比で見分けられること",

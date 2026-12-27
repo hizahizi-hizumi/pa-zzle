@@ -189,10 +189,10 @@ describe("getVehicleExitTranslation", () => {
 });
 
 describe("getLotMarksPath", () => {
-  test("駐車場の内側の、マスの角ごとに十字を置くこと", () => {
+  test("駐車場の内側の、マスの角ごとに点を置くこと", () => {
     const path = parkingJamBoardGeometry.getLotMarksPath(board, "play");
 
-    expect(path.match(/h/g)).toHaveLength(
+    expect(path.match(/M/g)).toHaveLength(
       (board.width - 1) * (board.height - 1),
     );
   });
