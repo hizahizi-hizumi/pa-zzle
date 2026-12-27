@@ -2,7 +2,7 @@
 
 ChatGPT実行環境で `pa-zzle` のVite開発サーバーをPlaywright / Chromiumから確認するための環境固有手順。
 
-画面レビューの観点と確認工程は `../開発/画面レビュー手順.md` を正とする。
+画面レビューの観点と確認工程は `画面レビュー手順.md` を正とする。
 
 ## 前提
 
@@ -33,7 +33,18 @@ Offline Dependenciesの `node_modules` をリポジトリの直下に展開す�
 tar --zstd -xf /path/to/offline-dependencies.tar.zst -C . ./node_modules
 ```
 
-## 2. Viteを起動する
+## 2. APIサーバーとViteを起動する
+
+画面は開いたときから `/api/` へ送信する。APIサーバーが無いと `/api/` への送信が502になり、ブラウザエラーとして残る。
+
+APIサーバーは `backend/` で起動する。依存ArtifactはBunを含まないため、`node --run` を使う。起動時に `workers.cloudflare.com` へ接続できない警告が出るが、外部のネットワークが無くても8787番で動く。
+
+```sh
+cd backend
+node --run dev
+```
+
+Viteはリポジトリの直下で、別のプロセスとして起動する。
 
 ```sh
 node_modules/.bin/vite \
@@ -58,7 +69,6 @@ Chromiumの `page.goto()` は管理ポリシーで失敗するため、画面確
 `scripts/chatgpt_playwright.py` の `ChatGPTBrowser` を使う。
 
 ```python
-import re
 import sys
 
 sys.path.insert(0, "scripts")
@@ -69,11 +79,11 @@ with ChatGPTBrowser(path="/") as browser:
 
     page.get_by_role(
         "heading",
-        name="今日はどのパズルで遊びますか？",
+        name="パズル選択",
     ).wait_for()
     page.get_by_role(
         "link",
-        name=re.compile("ウォーターソート"),
+        name="ウォーターソートを開く",
     ).click()
     page.get_by_role(
         "heading",
@@ -99,7 +109,7 @@ with ChatGPTBrowser(path="/puzzles/nanpure") as browser:
     browser.page.get_by_role("heading", name="ナンプレ").wait_for()
 ```
 
-レスポンシブ確認では、同じ `page` の画面の大きさを `../開発/画面レビュー手順.md` の端末に合わせて変更する。次は iPhone 16 相当のビューポート。タッチは再現しない。
+レスポンシブ確認では、同じ `page` の画面の大きさを `画面レビュー手順.md` の端末に合わせて変更する。次は iPhone 16 相当のビューポート。タッチは再現しない。
 
 ```python
 page.set_viewport_size({"width": 393, "height": 659})
@@ -113,20 +123,21 @@ Viteは `vite.chatgpt.config.ts` により依存最適化を起動時に完了�
 1. PythonからViteのHTMLを取得し、`page.set_content()` で `about:blank` に描画する。
 2. `<base>` をViteへ向け、JS・CSS・画像などの要求を `page.route()` で捕捉する。
 3. 捕捉した要求をPythonからViteへ送り、`route.fulfill()` でブラウザへ返す。
-4. `about:blank` では `createBrowserRouter` が正しいURLを得られないため、ブラウザへ返す `/src/frontend.tsx` のルーター生成を `createMemoryRouter` に差し替える。
-5. React Router のURL解決が `about:blank` を基準にしないよう、依存モジュールの応答に限ってViteの `<base>` のURLを使用する。
+4. `about:blank` では `createBrowserRouter` が正しいURLを得られないため、ブラウザへ返す `/src/app/navigation/app-router.ts` のルーター生成を `createMemoryRouter` に差し替える。
+5. React Router のURL解決が `about:blank` を基準にしないよう、依存モジュールの応答でViteの `<base>` のURLを使用する。画面を移すときに行き先のURLを解決する `/src/app/shell/screen-transitions.ts` も、同じURLを使用する。
 6. `ChatGPTBrowser(path=...)` の値をMemory Routerの初期ルートとして使う。
+7. `about:blank` からの送信は `Origin` が `null` になり、APIに断られる。GETとHEADのほかの要求には、Viteを開いたURL（`http://localhost:3000`）の `Origin` を付ける。APIは `localhost` からの送信だけを受け付けるため、`127.0.0.1` を `target` にしない。
 
 リポジトリのソースやChromiumの管理ポリシーは変更しない。差し替えは画面確認中のPlaywright応答だけに適用される。
 
 このため `page.url` はアプリのルートを表さず `about:blank` のままになる。ルート確認は表示内容、リンク操作後の状態、または `ChatGPTBrowser(path=...)` で行う。
 
-Memory Routerへ差し替えているため、アドレスバーのURL、ブラウザの戻る・進む、`window.history` / `window.location` に依存する挙動は本手順では忠実に検証できない。それらは別のテストで確認し、この手順では画面描画・アプリ内遷移・操作結果を検証する。
+Memory Routerへ差し替えているため、アドレスバーのURL、画面の行き来で額やピースを運ぶ動き、ブラウザの戻る・進む、`window.history` / `window.location` に依存する挙動は本手順では忠実に検証できない。それらは別のテストで確認し、この手順では画面描画・アプリ内遷移・操作結果を検証する。
 
 ## レビュー項目
 
-画面変更で何を確認するかは `../開発/画面レビュー手順.md` に従う。この環境では `browser.assert_no_browser_errors()` で `pageerror`、意図しない `console.error`、失敗した要求を確認する。
+画面変更で何を確認するかは `画面レビュー手順.md` に従う。この環境では `browser.assert_no_browser_errors()` で `pageerror`、意図しない `console.error`、失敗した要求を確認する。
 
 ## 失敗したとき
 
-`App browser router was not found` が出た場合、アプリのルーター生成またはViteの出力形式が変わっている。白画面と `Failed to construct 'URL': Invalid URL` が出た場合、React RouterのURL解決で `about:blank` が基準として使われていないか確認する。どちらも `scripts/chatgpt_playwright.py` の要求中継を現行の実装に合わせ、直接 `page.goto()` へ戻さない。
+`App browser router was not found` か `Screen transition destination was not found` が出た場合、差し替える箇所の書き方またはViteの出力形式が変わっている。`Failed to construct 'URL': Invalid URL` が出て、白画面になるか画面を移れない場合、React Routerかアプリの中のURL解決で `about:blank` が基準として使われていないか確認する。どちらも `scripts/chatgpt_playwright.py` の要求中継を現行の実装に合わせ、直接 `page.goto()` へ戻さない。
