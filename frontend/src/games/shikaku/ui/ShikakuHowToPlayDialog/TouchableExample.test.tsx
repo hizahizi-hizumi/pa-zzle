@@ -180,7 +180,7 @@ describe("TouchableExample", () => {
           .mock.calls.map(([sound]) => getSoundName(sound))
           .filter((name) => name !== "traced"),
       ).toEqual([]);
-      expect(document.querySelector('[data-clear-part="glow"]')).toBeNull();
+      expect(document.querySelector("[data-clear-step]")).toBeNull();
     });
   });
 
