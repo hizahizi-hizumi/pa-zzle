@@ -23,13 +23,9 @@
   }
 }
 
-.packing-piece-packed [data-piece-face] {
-  fill: var(--play-touch);
-}
-
 @keyframes packing-piece-lighting {
-  from {
-    fill: var(--play-own-color);
+  50% {
+    fill: var(--play-touch);
   }
 }
 
@@ -43,7 +39,7 @@
   }
 
   .packing-piece-lighting [data-piece-face] {
-    animation: packing-piece-lighting 260ms var(--ease-standard)
-      var(--packing-packed-delay) backwards;
+    animation: packing-piece-lighting 520ms var(--ease-standard)
+      var(--packing-packed-delay);
   }
 }

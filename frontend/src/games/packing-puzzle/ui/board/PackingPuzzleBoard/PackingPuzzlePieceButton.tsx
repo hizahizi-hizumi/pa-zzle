@@ -23,9 +23,7 @@ type PackingPuzzlePieceButtonProps = {
   /** 手元の並びでの番号。 */
   trayIndex: number;
   shape: PackingPuzzleShape;
-  /** 全部詰まって、白く照らされている。 */
-  packed: boolean;
-  /** 最後のピースが置かれてから、照らされるまでの時間。初めから詰まっている盤面のように、照らす動きを見せなければ `null`。 */
+  /** 最後のピースが置かれてから、一瞬白く光るまでの時間。詰まっていない間や、初めから詰まっている盤面のように、光らせなければ `null`。 */
   packedDelayMs: number | null;
   position: PackingPuzzleCell | null;
   placement: PiecePlacement;
@@ -47,7 +45,6 @@ export function PackingPuzzlePieceButton({
   pieceIndex,
   trayIndex,
   shape,
-  packed,
   packedDelayMs,
   position,
   placement,
@@ -111,7 +108,6 @@ export function PackingPuzzlePieceButton({
         ref={faceRef}
         className={cn(
           "pointer-events-none absolute origin-top-left",
-          packed && "packing-piece-packed",
           packedDelayMs !== null && "packing-piece-lighting",
         )}
         style={
