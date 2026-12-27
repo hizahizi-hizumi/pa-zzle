@@ -14,7 +14,6 @@ import {
 } from "@/games/hitofude-puzzle/ui/board/board-shapes";
 import {
   getRouteLinePath,
-  ROUTE_PATH_UNIT,
   type RoutePoint,
 } from "@/games/hitofude-puzzle/ui/board/route-line";
 
@@ -36,24 +35,25 @@ type HitofudePuzzleFigureProps = {
 
 /** 影の長さを決めたときの、盤面の一辺の px。盤面の大きさが変わっても、マスに対する影の比を保つ。 */
 const REFERENCE_BOARD_SIDE_PX = 345;
-const LINE_WIDTH = 0.42;
-const START_MARK_RADIUS = 0.075;
-const HEAD_RADIUS = 0.29;
-const HEAD_OUTLINE_WIDTH = 0.07;
+const LINE_WIDTH = 0.12;
+const SOLVED_LINE_WIDTH = 0.16;
+const START_MARK_RADIUS = 0.15;
+const HEAD_RADIUS = 0.2;
+const HEAD_OUTLINE_WIDTH = 0.05;
 const HELD_HEAD_PX = { lift: 2, shadowOffset: 6, shadowBlur: 5 } as const;
 // 指を置いたままでも、行き止まりになったことに気づけるようにする。
-const DEAD_END_HEAD_RADIUS = 0.4;
-const DEAD_END_HEAD_OUTLINE_WIDTH = 0.05;
-const DEAD_END_BAR_HALF_LENGTH = 0.18;
-const DEAD_END_BAR_WIDTH = 0.14;
+const DEAD_END_HEAD_RADIUS = 0.28;
+const DEAD_END_HEAD_OUTLINE_WIDTH = 0.04;
+const DEAD_END_BAR_HALF_LENGTH = 0.13;
+const DEAD_END_BAR_WIDTH = 0.1;
 // 下の道の色を残して光として読めるようにする。
-const CLEAR_TRACE_WIDTH = 0.1;
-const END_MARK_RADIUS = 0.19;
-const END_MARK_OUTLINE_WIDTH = 0.08;
+const CLEAR_TRACE_WIDTH = 0.04;
+const END_MARK_RADIUS = 0.15;
+const END_MARK_OUTLINE_WIDTH = 0.05;
 // 短い表示でも見落とさず、道と重なっても識別できるようにする。
-const BLOCKED_MARK_REACH = 0.26;
-const BLOCKED_MARK_WIDTH = 0.13;
-const BLOCKED_MARK_OUTLINE_WIDTH = 0.25;
+const BLOCKED_MARK_REACH = 0.19;
+const BLOCKED_MARK_WIDTH = 0.095;
+const BLOCKED_MARK_OUTLINE_WIDTH = 0.18;
 const BLOCKED_MARK_PATH = `M${-BLOCKED_MARK_REACH} ${-BLOCKED_MARK_REACH}L${BLOCKED_MARK_REACH} ${BLOCKED_MARK_REACH}M${-BLOCKED_MARK_REACH} ${BLOCKED_MARK_REACH}L${BLOCKED_MARK_REACH} ${-BLOCKED_MARK_REACH}`;
 
 /** 残りのマスをひと目で見つけられるよう、通ったマスの面を背景より濃くする。 */
@@ -139,29 +139,27 @@ export function HitofudePuzzleFigure({
           className={playPartStyles.barrier}
         />
       )}
-      <g transform={`scale(${1 / ROUTE_PATH_UNIT})`}>
+      <path
+        {...{ [hitofudePuzzleFigureParts.stroke]: path.length }}
+        d={routeLinePath}
+        strokeWidth={solved ? SOLVED_LINE_WIDTH : LINE_WIDTH}
+        strokeLinecap="square"
+        className="fill-none stroke-play-own"
+      />
+      {solved ? (
         <path
-          {...{ [hitofudePuzzleFigureParts.stroke]: path.length }}
+          {...{ [hitofudePuzzleFigureParts.clearTrace]: "" }}
           d={routeLinePath}
-          strokeWidth={LINE_WIDTH * ROUTE_PATH_UNIT}
-          strokeLinecap="round"
-          className="fill-none stroke-play-own"
+          pathLength={1}
+          strokeWidth={CLEAR_TRACE_WIDTH}
+          className="fill-none stroke-play-touch/80"
         />
-        {solved ? (
-          <path
-            {...{ [hitofudePuzzleFigureParts.clearTrace]: "" }}
-            d={routeLinePath}
-            pathLength={1}
-            strokeWidth={CLEAR_TRACE_WIDTH * ROUTE_PATH_UNIT}
-            className="fill-none stroke-play-touch/80"
-          />
-        ) : null}
-      </g>
+      ) : null}
       <circle
         cx={start.x}
         cy={start.y}
         r={START_MARK_RADIUS}
-        className="fill-play-touch"
+        className="fill-play-own"
       />
       <g transform={`translate(${head.x} ${head.y})`}>
         {solved ? (
