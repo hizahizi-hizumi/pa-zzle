@@ -11,7 +11,6 @@ type TsumeShogiBoardLinesProps = {
   extension?: number;
 };
 
-const LINE_WIDTH = 5;
 const STAR_RADIUS = 17;
 const starOffsets = [3, 6] as const;
 
@@ -53,7 +52,6 @@ export function TsumeShogiBoardLines({
       <path
         d={[...fileLines, ...rankLines].join("")}
         strokeLinecap="square"
-        strokeWidth={LINE_WIDTH}
         className={tsumeShogiToneClassNames.boardLine}
       />
       {stars.map(({ x, y }) => (

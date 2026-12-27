@@ -10,7 +10,7 @@ import {
 } from "@/games/ice-floor-maze/puzzle/board";
 import type { IceFloorMazeDirection } from "@/games/ice-floor-maze/puzzle/rules";
 import type { IceFloorMazeState } from "@/games/ice-floor-maze/puzzle/state";
-import { ICE_FLOOR_MAZE_WALL_THICKNESS } from "@/games/ice-floor-maze/ui/board/board-geometry";
+import { ICE_FLOOR_MAZE_BOARD_MARGIN } from "@/games/ice-floor-maze/ui/board/board-geometry";
 import { IceFloorMazeBoard } from "@/games/ice-floor-maze/ui/board/IceFloorMazeBoard";
 import {
   getIceFloorMazeFigureSizeStyle,
@@ -45,9 +45,9 @@ function getSwipeStartStyle(
   const { x, y } = getIceFloorMazeCellPosition(board, position);
   const side = `max(var(--ice-floor-maze-figure-cell), ${SWIPE_START_MIN_PX}px)`;
   return {
-    // 盤面は外壁の厚さの分だけ内側から始まる。
-    left: `calc(var(--ice-floor-maze-figure-cell) * ${x + 0.5 + ICE_FLOOR_MAZE_WALL_THICKNESS})`,
-    top: `calc(var(--ice-floor-maze-figure-cell) * ${y + 0.5 + ICE_FLOOR_MAZE_WALL_THICKNESS})`,
+    // 盤面は、氷の外に空けた幅の分だけ内側から始まる。
+    left: `calc(var(--ice-floor-maze-figure-cell) * ${x + 0.5 + ICE_FLOOR_MAZE_BOARD_MARGIN})`,
+    top: `calc(var(--ice-floor-maze-figure-cell) * ${y + 0.5 + ICE_FLOOR_MAZE_BOARD_MARGIN})`,
     width: side,
     height: side,
     transform: "translate(-50%, -50%)",

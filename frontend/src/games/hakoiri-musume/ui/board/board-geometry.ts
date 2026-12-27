@@ -14,7 +14,7 @@ const REFERENCE_BOX_WIDTH_PX = 345;
 
 const REFERENCE_RIM_PX = 9;
 const REFERENCE_PASSAGE_PX = 15;
-const REFERENCE_PIECE_GAP_PX = 1.6;
+const REFERENCE_PIECE_GAP_PX = 1.5;
 const REFERENCE_PIECE_CORNER_RADIUS_PX = 2;
 
 /** 箱の外形を決める盤の作り。出口のある辺は、延ばした床の分だけ外形が広い。 */

@@ -73,13 +73,6 @@ export function TiledWall({
           className="stroke-(--nurikabe-wall-rule)"
         />
       </g>
-      <path
-        d={wallPath}
-        fill="none"
-        strokeWidth="var(--border-width-play-line)"
-        vectorEffect="non-scaling-stroke"
-        className="stroke-(--nurikabe-wall-edge)"
-      />
     </>
   );
 }

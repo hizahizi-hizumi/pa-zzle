@@ -11,7 +11,7 @@ import { NanpureUnitSpotlight } from "@/games/nanpure/ui/board/NanpureBoard/Nanp
 import { NanpureBoardLines } from "@/games/nanpure/ui/board/NanpureBoardLines";
 import {
   getNanpureCellSelectionRelation,
-  nanpureBoardFaceClassName,
+  nanpureBoardOutlineClassName,
 } from "@/games/nanpure/ui/board/nanpure-cell-tone";
 import { cn } from "@/lib/utils";
 
@@ -59,8 +59,7 @@ export function NanpureBoard({
     <div
       {...(spotlight !== null && { [TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE]: "" })}
       className={cn(
-        "relative grid aspect-square grid-cols-9 overflow-hidden [container-type:inline-size]",
-        nanpureBoardFaceClassName,
+        "relative grid aspect-square grid-cols-9 [container-type:inline-size]",
         sizeClassName,
       )}
     >
@@ -90,6 +89,14 @@ export function NanpureBoard({
         );
       })}
       <NanpureBoardLines rowCount={NANPURE_SIZE} columnCount={NANPURE_SIZE} />
+      {/* 選んだ行と列の面に外枠が隠れないよう、マスの後に重ねる。 */}
+      <span
+        aria-hidden="true"
+        className={cn(
+          "pointer-events-none absolute inset-0",
+          nanpureBoardOutlineClassName,
+        )}
+      />
       {spotlight?.units.map((unit) => (
         <NanpureUnitSpotlight key={`${unit.kind}:${unit.index}`} unit={unit} />
       ))}

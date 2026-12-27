@@ -96,17 +96,17 @@ export function MinesweeperPlay({
         />
       )}
     >
-      <main className="min-h-0 flex-1 px-6 pb-5.75">
+      <main className="min-h-0 flex-1 px-6 pb-5.75 max-sm:-mt-5 max-sm:pb-play-controls">
         <div className="size-full [container-type:size]">
           <div
-            className="flex size-full flex-col items-center justify-center gap-4.5"
+            className="flex size-full flex-col items-center justify-center gap-4.5 max-sm:gap-0"
             style={
               {
                 "--minesweeper-board-width": `min(100cqw, (100cqh - ${INPUT_MODE_TOGGLE_AREA_HEIGHT}) / ${rows} * ${columns}, 32rem)`,
               } as CSSProperties
             }
           >
-            <div className="w-(--minesweeper-board-width)">
+            <div className="w-(--minesweeper-board-width) max-sm:my-auto">
               <MinesweeperClearAnimation
                 active={progress === "clearing"}
                 onComplete={onClearAnimationComplete}

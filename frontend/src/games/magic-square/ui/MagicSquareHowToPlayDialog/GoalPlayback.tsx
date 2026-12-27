@@ -113,7 +113,7 @@ export function GoalPlayback() {
           {...getPlaySceneAttributes(magicSquareGroundDesign)}
           role="img"
           aria-label="ゴールの盤面"
-          className="rounded-lg bg-play-ground p-2"
+          className="bg-play-ground p-2"
         >
           {}
           <div

@@ -411,17 +411,13 @@ describe("FukumenzanPlay", () => {
       });
     });
 
-    test("答えのマスに、選んだ面と赤い面の両方と、赤い線を見せること", () => {
+    test("文字のマスを選んだ面にし、答えの下に赤い線を見せること", () => {
       const board = screen.getByRole("group", { name: "式" });
 
       const selectedFaces = board.querySelectorAll(".fill-play-selected");
-      const wrongFaces = board.querySelectorAll(
-        ".fill-play-selected ~ .fill-play-wrong-face",
-      );
       const lines = board.querySelectorAll("[data-fukumenzan-miscalculated]");
 
       expect(selectedFaces).toHaveLength(2);
-      expect(wrongFaces).toHaveLength(1);
       expect(lines).toHaveLength(1);
     });
   });

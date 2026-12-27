@@ -9,6 +9,7 @@ import {
 } from "react";
 import { flushSync } from "react-dom";
 
+import { playPartStyles } from "@/components/play-part-styles";
 import { FLEET_PUZZLE_DISPLAY_NAME } from "@/games/fleet-puzzle/display-name";
 import type { FleetPuzzleOperation } from "@/games/fleet-puzzle/play/operation";
 import type {
@@ -389,13 +390,19 @@ export function FleetPuzzleBoard({
             } as CSSProperties
           }
         >
-          <div className="absolute inset-0 overflow-hidden rounded-lg [grid-area:2/2/-1/-1]">
+          <div className="absolute inset-0 overflow-hidden [grid-area:2/2/-1/-1]">
             <FleetPuzzleChart
               view={view}
               operation={operation}
               completion={completion}
             />
           </div>
+          <div
+            className={cn(
+              "pointer-events-none absolute inset-0 [grid-area:2/2/-1/-1]",
+              playPartStyles.boardEdge,
+            )}
+          />
           <span />
           {lineIndices.map((index) => renderClue({ axis: "column", index }))}
           {lineIndices.flatMap((row) => [

@@ -197,7 +197,7 @@ export function PackingPuzzleLid({
         />
         <g transform={`translate(${width / 2} ${height / 2})`}>
           <circle r={medallionRadius} fill="var(--packing-tin-print)" />
-          <circle r={medallionRadius - 0.09} fill="var(--play-board)" />
+          <circle r={medallionRadius - 0.09} fill="var(--play-touch)" />
           {printedCookies.map(({ row, column, dough, shape }) => (
             <g
               key={`${row},${column}`}
@@ -221,7 +221,7 @@ export function PackingPuzzleLid({
                   d={sparklePath}
                   transform={`scale(${size})`}
                   fill="var(--packing-tin-print)"
-                  stroke="var(--play-board)"
+                  stroke="var(--play-touch)"
                   strokeWidth={0.05}
                 />
               </g>

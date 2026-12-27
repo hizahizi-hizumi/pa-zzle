@@ -233,39 +233,6 @@ describe("TakuzuBoard", () => {
     });
   });
 
-  describe("違反のマスがある場合", () => {
-    let violatedCell: HTMLElement;
-
-    beforeEach(() => {
-      render(
-        <TakuzuBoard
-          size={2}
-          cells={cells}
-          lineViolations={[]}
-          operation={null}
-          interactionDisabled={false}
-          onCycleCell={onCycleCell}
-          onPlaceCell={onPlaceCell}
-        />,
-      );
-      board = screen.getByRole("group", { name: "バイナリパズル盤面" });
-      violatedCell = within(board).getByRole("button", {
-        name: "2行1列 1 3連続",
-      });
-    });
-
-    test("選んでいる枠を、違反の面より手前に描くこと", () => {
-      const overlays = Array.from(
-        violatedCell.querySelectorAll(
-          "[data-violation-face],[data-focus-frame]",
-        ),
-        (element) => element.hasAttribute("data-focus-frame"),
-      );
-
-      expect(overlays).toEqual([false, true]);
-    });
-  });
-
   describe("チュートリアルの印と、元の明るさで見せるマスを渡した場合", () => {
     const cues: TakuzuCellCue[] = [
       { cellIndex: 1, kind: "hint", id: 0, pointed: true },

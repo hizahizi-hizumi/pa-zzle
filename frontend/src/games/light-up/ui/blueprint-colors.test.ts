@@ -13,7 +13,7 @@ const colors = {
   "wall-cut": "var(--play-ground-cut)",
   clue: "var(--play-given)",
   "exact-clue": "var(--play-done)",
-  "wrong-face": "var(--play-wrong-face)",
+  "on-violation": "var(--play-touch)",
   violation: "var(--play-wrong)",
   camera: "var(--play-own-color)",
 } as const;
@@ -27,7 +27,12 @@ describe("blueprintColors", () => {
     ["壁の数字と壁", "clue", "wall-cut", 6.5],
     ["ちょうどの数字と壁", "exact-clue", "wall-cut", 3],
     ["多すぎる数字の赤と壁", "violation", "wall-cut", 3],
-    ["映り合うカメラの赤と、映り合う床の面", "violation", "wrong-face", 4.5],
+    [
+      "映り合うカメラ・多すぎる数字と、その赤い面",
+      "on-violation",
+      "violation",
+      4.5,
+    ],
     ["カメラと映っている床", "camera", "covered-floor", 4.5],
     ["死角の印と死角", "mark-blind", "blind-floor", 3],
     ["映っている床の印と映っている床", "mark-covered", "covered-floor", 4.5],

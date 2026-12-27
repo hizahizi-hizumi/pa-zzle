@@ -10,6 +10,7 @@ import {
 import {
   completedLineStateClassName,
   lineStateTimingClassName,
+  violationMarkTimingClassName,
 } from "@/games/tents/ui/board/state-mark-timing";
 import { cn } from "@/lib/utils";
 
@@ -71,7 +72,7 @@ export function TentsLineNumber({
       data-exact={exact || undefined}
       data-dimmed={attention === "dimmed" || undefined}
       className={cn(
-        "relative flex select-none items-center justify-center leading-none",
+        "group relative isolate flex select-none items-center justify-center leading-none",
         playPartStyles.given,
         completed ? completedLineStateClassName : lineStateTimingClassName,
         attention === "dimmed" && "opacity-40",
@@ -81,7 +82,16 @@ export function TentsLineNumber({
         fontSize: toCellLength(getTentsLineNumberLayout(size).size),
       }}
     >
-      {view.tentCount}
+      <span className="relative">
+        <span
+          className={cn(
+            // 盤の線と1行目のテントにかからない大きさにする。
+            "absolute top-1/2 left-1/2 -z-1 size-[1.15em] -translate-1/2 rounded-full bg-play-wrong",
+            violationMarkTimingClassName,
+          )}
+        />
+        {view.tentCount}
+      </span>
     </span>
   );
 }

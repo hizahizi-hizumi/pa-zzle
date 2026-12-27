@@ -21,8 +21,7 @@ const textSizeClassNames: Record<NanpureCellNotesSize, string> = {
 /** メモの字はどれも小さく、同じ色味のままでは見比べないと探せないので、選んだ数字は濃く、ほかは灰色に寄せて薄くする。 */
 const highlightedNoteClassName =
   "font-bold text-[color-mix(in_oklab,var(--play-own-color)_85%,black)]";
-const recededNoteClassName =
-  "text-[color-mix(in_oklab,var(--play-given)_50%,var(--play-board))]";
+const recededNoteClassName = "text-play-given/50";
 
 export function NanpureCellNotes({
   notes,

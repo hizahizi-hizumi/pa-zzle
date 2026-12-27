@@ -44,11 +44,11 @@ const EXIT_PATH_LENGTH_PX = 24;
 /** 出ていく車が見えなくなるまでに走る距離。 */
 const EXIT_RUN_OUT = 114;
 
-const VEHICLE_BODY_INSET_PX = { along: 4, across: 5 } as const;
+const VEHICLE_BODY_INSET_PX = { along: 3, across: 3 } as const;
 const CAR_CORNER_RADIUS = 13 * PARKING_JAM_CELL_UNIT;
 const TRUCK_CAB_CORNER_RADIUS = 11 * PARKING_JAM_CELL_UNIT;
 const TRUCK_BOX_CORNER_RADIUS_PX = 2;
-const ISLAND_INSET_PX = 4;
+const ISLAND_INSET_PX = 3;
 const ISLAND_CORNER_RADIUS_PX = 3;
 
 export type ParkingJamRectGeometry = {

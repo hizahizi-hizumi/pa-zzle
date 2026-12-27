@@ -121,11 +121,11 @@ export function NanpurePlay({
         />
       )}
     >
-      <div className="min-h-0 flex-1 px-2 pb-3 sm:px-6 [container-type:size]">
-        {/* 入力の並びを盤面のすぐ下に、盤面と同じ幅で置くため、入力の高さを除いた残りで盤面の大きさを決める。
-            入力の高さは、上の余白 1.125rem・数字 3.75rem・間 1rem・操作 3rem に、縁の端数を足して丸めた値。 */}
-        <div className="mx-auto mt-[min(--spacing(5),calc(100cqh-var(--nanpure-input-height)-var(--nanpure-board-size)))] w-(--nanpure-board-size) [--nanpure-board-size:min(100cqw,38rem,calc(100cqh-var(--nanpure-input-height)))] [--nanpure-input-height:9rem]">
-          <main>
+      <div className="min-h-0 flex-1 px-6 pb-3 max-sm:-mt-5 max-sm:pb-play-controls [container-type:size]">
+        {/* 高さの足りない画面でも盤面と入力の両方が収まるよう、入力の高さを除いた残りで盤面の大きさを決める。
+            入力の高さは、上の余白 1.125rem・数字 3.875rem・間 0.75rem・操作 3rem に、端数を足して丸めた値。 */}
+        <div className="mx-auto flex flex-col max-sm:h-full sm:mt-[min(--spacing(5),calc(100cqh-var(--nanpure-input-height)-var(--nanpure-board-size)))] w-(--nanpure-board-size) [--nanpure-board-size:min(100cqw,38rem,calc(100cqh-var(--nanpure-input-height)))] [--nanpure-input-height:9rem]">
+          <main className="max-sm:my-auto">
             <NanpureClearAnimation
               active={progress === "clearing"}
               onComplete={onClearAnimationComplete}

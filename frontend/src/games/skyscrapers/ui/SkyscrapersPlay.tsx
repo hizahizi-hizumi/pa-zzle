@@ -141,10 +141,10 @@ export function SkyscrapersPlay({
         />
       )}
     >
-      <div className="mx-auto flex min-h-0 w-full max-w-172 flex-1 flex-col px-2 pb-1 lg:landscape:max-w-none lg:landscape:flex-row lg:landscape:items-center lg:landscape:justify-center lg:landscape:gap-8 lg:landscape:px-8 lg:landscape:pb-6">
+      <div className="mx-auto flex min-h-0 w-full max-w-172 flex-1 flex-col px-2 pb-1 max-sm:-mt-5 max-sm:pb-play-controls lg:landscape:max-w-none lg:landscape:flex-row lg:landscape:items-center lg:landscape:justify-center lg:landscape:gap-8 lg:landscape:px-8 lg:landscape:pb-6">
         {/* 高さが足りないときは、盤面より先に、盤面の上と下の間を縮める。 */}
-        <div className="shrink-9999 basis-6 lg:landscape:hidden" />
-        <main className="aspect-square min-h-0 w-full lg:landscape:h-full lg:landscape:w-auto lg:landscape:min-w-0">
+        <div className="shrink-9999 basis-6 max-sm:basis-3.5 lg:landscape:hidden" />
+        <main className="aspect-square min-h-0 w-full max-sm:my-auto lg:landscape:h-full lg:landscape:w-auto lg:landscape:min-w-0">
           <SkyscrapersClearAnimation
             active={progress === "clearing"}
             floorCount={city.size}
@@ -163,8 +163,8 @@ export function SkyscrapersPlay({
           </SkyscrapersClearAnimation>
         </main>
         {/* 下の外の数字を押そうとして、高さを押してしまわないよう離す。 */}
-        <div className="min-h-3.5 shrink-9999 basis-8 lg:landscape:hidden" />
-        <footer className="mx-auto flex w-full max-w-164 shrink-0 flex-col gap-3 px-3 lg:landscape:mx-0 lg:landscape:w-44 lg:landscape:px-0">
+        <div className="min-h-3.5 shrink-9999 basis-8 max-sm:basis-3.5 lg:landscape:hidden" />
+        <footer className="mx-auto flex w-full max-w-164 shrink-0 flex-col gap-play-groups px-3 lg:landscape:mx-0 lg:landscape:w-44 lg:landscape:px-0">
           <SkyscrapersHeightPad
             size={city.size}
             selectedLot={

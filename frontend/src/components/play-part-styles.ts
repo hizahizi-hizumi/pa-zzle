@@ -1,31 +1,43 @@
-const figure = "font-sans font-medium";
+const figure = "font-sans";
 const figureOutline = "[vector-effect:non-scaling-stroke]";
 
 /** 意味と使い分けは `PUZZLE-DESIGN.md` に従う。同じ名前を、HTML の要素にも SVG の図形にも付けられる。 */
 export const playPartStyles = {
-  board: "bg-play-board fill-play-board",
   rule: `border-play-rule stroke-play-rule stroke-(length:--border-width-play-rule) fill-none ${figureOutline}`,
   strongRule: `border-play-rule-strong stroke-play-rule-strong stroke-(length:--border-width-play-rule-strong) fill-none ${figureOutline}`,
   barrier: `border-play-line stroke-play-line stroke-(length:--border-width-play-barrier) fill-none ${figureOutline}`,
-  fixed: "bg-play-fixed fill-play-fixed",
+  boardEdge:
+    "outline-(length:--border-width-play-rule) outline-solid outline-play-rule outline-offset-[calc(var(--border-width-play-rule)/-2)]",
 
-  touch: `border-(length:--border-width-play-line) border-play-line bg-play-touch fill-play-touch stroke-play-line stroke-(length:--border-width-play-line) ${figureOutline}`,
+  touch: "bg-play-touch fill-play-touch",
+  /** 載せたマウスで、押せない所のように背景へ沈ませず、明るいまま少しだけ色を付ける。 */
+  touchHover:
+    "hover:bg-[color-mix(in_oklab,var(--play-touch)_85%,var(--play-ground-color))]",
+  outlinedTouch: `border-(length:--border-width-play-line) border-play-line bg-play-touch fill-play-touch stroke-play-line stroke-(length:--border-width-play-line) ${figureOutline}`,
 
-  given: `${figure} text-play-given fill-play-given`,
-  own: `${figure} text-play-own fill-play-own`,
-  wrong: `${figure} text-play-wrong fill-play-wrong`,
-  done: `${figure} text-play-done fill-play-done`,
-  memo: `${figure} text-play-memo fill-play-memo`,
+  given: `${figure} font-bold text-play-given fill-play-given`,
+  own: `${figure} font-medium text-play-own fill-play-own`,
+  wrong: `${figure} font-bold text-play-wrong fill-play-wrong`,
+  done: `${figure} font-bold text-play-done fill-play-done`,
+  memo: `${figure} font-medium text-play-memo fill-play-memo`,
   mark: `border-play-mark stroke-play-mark stroke-(length:--border-width-play-mark) fill-none ${figureOutline}`,
 
-  selectedFace: "bg-play-selected fill-play-selected",
+  /** 隙間なく並ぶマスに使うので、へこみの外の光を隣のマスにかけない。 */
+  selectedFace:
+    "bg-play-selected fill-play-selected shadow-recess-deep [--play-recess-rim:transparent]",
   relatedFace: "bg-play-related fill-play-related",
-  wrongFace: "bg-play-wrong-face fill-play-wrong-face",
+  wrongFace: "bg-play-wrong fill-play-wrong",
+  onFilledFace: `${figure} font-bold text-play-touch fill-play-touch`,
 
   slot: "bg-play-recess shadow-recess",
   hollow: "bg-play-recess shadow-recess-deep",
-  spentFace: "bg-play-spent shadow-recess",
   pressedFace: "bg-play-line text-play-touch shadow-recess-ink",
+} as const;
+
+/** 大きい数字は同じ字の太さでも線が太く見えるので、`given`・`own` の後に重ねて、小さい数字と線の太さをそろえる。 */
+export const playLargeDigitClassNames = {
+  given: "font-semibold",
+  own: "font-normal",
 } as const;
 
 /** 持ち上げた物が落とす影。CSS の `filter` の値。 */

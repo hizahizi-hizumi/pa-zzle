@@ -11,8 +11,8 @@ type PlayKeyPadProps = {
 export function PlayKeyPad({ legend, columns, children }: PlayKeyPadProps) {
   return (
     <fieldset
-      // 縁は、キーの面・区切りの線・へこみの光に覆われないよう、キーの後に重ねて引く。
-      className="relative grid grid-cols-(--play-key-columns) bg-play-touch @container after:pointer-events-none after:absolute after:inset-0 after:border-(length:--border-width-play-line) after:border-play-line"
+      // 端のキーの、上と左の区切りの線だけを切り落とす。下と右は、キーに重ねる印がはみ出してよい。
+      className="@container relative grid grid-cols-(--play-key-columns) [clip-path:inset(var(--border-width-play-rule)_-100vmax_-100vmax_var(--border-width-play-rule))]"
       style={
         {
           "--play-key-columns": `repeat(${columns}, minmax(0, 1fr))`,

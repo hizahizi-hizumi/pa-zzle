@@ -1,10 +1,7 @@
 import { useId } from "react";
 
 import type { IceFloorMazeBoard } from "@/games/ice-floor-maze/puzzle/board";
-import {
-  ICE_FLOOR_MAZE_SHEEN_RUN_PER_RISE,
-  ICE_FLOOR_MAZE_WALL_THICKNESS,
-} from "@/games/ice-floor-maze/ui/board/board-geometry";
+import { ICE_FLOOR_MAZE_SHEEN_RUN_PER_RISE } from "@/games/ice-floor-maze/ui/board/board-geometry";
 import {
   createIceFloorMazeDrawnCellPath,
   createIceFloorMazeEnclosedOutsidePath,
@@ -17,8 +14,9 @@ type IceFloorMazeGroundProps = {
   board: IceFloorMazeBoard;
 };
 
-/** 目地は、氷の継ぎ目のごく薄い線にする。氷は1枚の面に見え、何マス滑るかは線で数えられる。 */
-const JOINT_WIDTH = 0.02;
+/** 氷の面が背景より低く見えるよう、左上の縁の内側に落とす影。長さはマス幅を1とする。 */
+const ICE_EDGE_SHADE = { offset: 0.12, blur: 0.1, opacity: 0.6 } as const;
+const ICE_TINT_OPACITY = 0.26;
 
 /** 光が当たる左上を明るく見せるため、暗い中心を少し右下へ寄せる。 */
 const ICE_DEPTH = {
@@ -38,6 +36,7 @@ export function IceFloorMazeGround({ board }: IceFloorMazeGroundProps) {
   const idPrefix = `ifm${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   const iceDepthId = `${idPrefix}-ice-depth`;
   const iceClipId = `${idPrefix}-ice-clip`;
+  const iceEdgeShadeId = `${idPrefix}-ice-edge-shade`;
   const palette = iceFloorMazeTone;
   const { width, height } = board;
   const span = width + height;
@@ -74,19 +73,14 @@ export function IceFloorMazeGround({ board }: IceFloorMazeGroundProps) {
             stopOpacity={ICE_DEPTH.shallowOpacity}
           />
         </radialGradient>
+        <filter id={iceEdgeShadeId}>
+          <feGaussianBlur stdDeviation={ICE_EDGE_SHADE.blur} />
+        </filter>
         <clipPath id={iceClipId}>
           <path d={icePath} />
         </clipPath>
       </defs>
-      <path
-        data-wall=""
-        d={drawnCellPath}
-        fill={palette.wall}
-        stroke={palette.wall}
-        strokeWidth={ICE_FLOOR_MAZE_WALL_THICKNESS * 2}
-        strokeLinejoin="round"
-      />
-      <path d={icePath} fill={palette.ice} />
+      <path data-ice="" d={icePath} fill={palette.ice} />
       <g clipPath={`url(#${iceClipId})`}>
         <rect width={width} height={height} fill={`url(#${iceDepthId})`} />
         {iceSheenBands.map(({ at, band, opacity }) => (
@@ -101,7 +95,23 @@ export function IceFloorMazeGround({ board }: IceFloorMazeGroundProps) {
           d={createIceFloorMazeJointPath(board)}
           fill="none"
           stroke={palette.iceJoint}
-          strokeWidth={JOINT_WIDTH}
+          vectorEffect="non-scaling-stroke"
+          // 氷は1枚の面に見え、何マス滑るかは線で数えられる、ごく薄い線にする。
+          className="stroke-(length:--border-width-play-rule)"
+        />
+        <rect
+          width={width}
+          height={height}
+          fill={palette.iceTint}
+          fillOpacity={ICE_TINT_OPACITY}
+        />
+        <path
+          d={`${icePath}M-1 -1h${width + 2}v${height + 2}h${-(width + 2)}z`}
+          fillRule="evenodd"
+          transform={`translate(${ICE_EDGE_SHADE.offset} ${ICE_EDGE_SHADE.offset})`}
+          filter={`url(#${iceEdgeShadeId})`}
+          fill={palette.iceEdgeShade}
+          fillOpacity={ICE_EDGE_SHADE.opacity}
         />
       </g>
     </>

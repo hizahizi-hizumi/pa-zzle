@@ -5,10 +5,8 @@ type MagicSquareFigureMeasure = {
   heading: number;
   /** 右と左の帯の幅。右の帯の外側は、合計を置かずに空ける。 */
   sideBand: number;
-  /** 合計を置く帯の幅。盤の面との間も含む。 */
+  /** 合計を置く帯の幅。 */
   sumBand: number;
-  /** 盤の面と、合計の面や斜めの印との間。 */
-  sumGap: number;
   cellFont: number;
   sumFont: number;
   memoFont: number;
@@ -44,7 +42,6 @@ const smallFigureRatios = toRatios({
   heading: 30,
   sideBand: getSideBand(4, 64),
   sumBand: 44.5,
-  sumGap: 4,
   cellFont: 33,
   sumFont: 18,
   memoFont: 17,
@@ -58,7 +55,6 @@ const figureRatiosBySize: Readonly<Record<number, MagicSquareFigureRatios>> = {
     heading: 30,
     sideBand: getSideBand(5, 52),
     sumBand: 42,
-    sumGap: 4,
     cellFont: 26,
     sumFont: 16.5,
     memoFont: 14.5,
@@ -70,7 +66,6 @@ const figureRatiosBySize: Readonly<Record<number, MagicSquareFigureRatios>> = {
     heading: 30,
     sideBand: getSideBand(6, 41),
     sumBand: 40,
-    sumGap: 4,
     cellFont: 21,
     sumFont: 15,
     memoFont: 12.5,

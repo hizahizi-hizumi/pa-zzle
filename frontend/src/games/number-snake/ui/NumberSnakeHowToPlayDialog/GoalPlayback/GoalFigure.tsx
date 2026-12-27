@@ -24,7 +24,7 @@ export function GoalFigure({ figure }: GoalFigureProps) {
       {...scene}
       role="img"
       aria-label="ゴールの盤面"
-      className="aspect-square shrink-0 rounded-lg bg-play-ground"
+      className="aspect-square shrink-0 bg-play-ground"
       style={{
         ...scene.style,
         width: goalFigureWidth,

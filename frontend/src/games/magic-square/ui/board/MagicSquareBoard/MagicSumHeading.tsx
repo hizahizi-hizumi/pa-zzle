@@ -33,11 +33,11 @@ export function MagicSumHeading({
           fontSize: `max(${LABEL_MIN_FONT_PX}px, ${scaleByMagicSquareCell(headingRatio * LABEL_FONT_TO_HEADING_RATIO)})`,
         }}
       >
-        <span className="relative font-ui">合計</span>
+        <span className="relative font-medium font-ui">合計</span>
         {/* 数の上の端を見出しの上の端に合わせ、盤面との間を空ける。 */}
         <span
           data-magic-sum=""
-          className="relative font-semibold leading-[0.73]"
+          className="relative leading-[0.73]"
           style={{
             fontSize: scaleByMagicSquareCell(
               headingRatio * SUM_FONT_TO_HEADING_RATIO,

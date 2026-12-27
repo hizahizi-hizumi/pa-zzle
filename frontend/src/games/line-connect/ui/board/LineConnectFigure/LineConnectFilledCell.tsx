@@ -5,7 +5,6 @@ import {
 } from "@/games/line-connect/ui/board/figure-geometry";
 import {
   getLineConnectLineColor,
-  LINE_CONNECT_CLOTH_COLOR,
   mixLineConnectColor,
 } from "@/games/line-connect/ui/board/line-colors";
 
@@ -17,7 +16,7 @@ type LineConnectFilledCellProps = {
   depth?: keyof typeof fillRatios;
 };
 
-/** 布に混ぜる糸の色の割合（%）。 */
+/** 埋まったマスの色のうち、糸の色の割合（%）。 */
 const fillRatios = { connected: 28, finished: 42 } as const;
 
 /** 線の通ったマスを、糸の色で埋めた布。 */
@@ -39,7 +38,8 @@ export function LineConnectFilledCell({
       fill={mixLineConnectColor(
         getLineConnectLineColor(line),
         fillRatios[depth],
-        LINE_CONNECT_CLOTH_COLOR,
+        // 布の桃色に混ぜると、緑と青が濁って見分けにくい。
+        "var(--play-touch)",
       )}
     />
   );

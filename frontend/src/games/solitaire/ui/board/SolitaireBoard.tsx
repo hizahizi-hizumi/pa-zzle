@@ -338,7 +338,7 @@ export function SolitaireBoard({
                   className="relative block"
                   style={{ top: -lift }}
                 >
-                  <SolitaireCardFace card={top} width={cardWidth} held={held} />
+                  <SolitaireCardFace card={top} width={cardWidth} />
                 </span>
               </>
             )}
@@ -408,7 +408,6 @@ export function SolitaireBoard({
                       stripHeight={
                         cardIndex < column.length - 1 ? offset : null
                       }
-                      held={held}
                     />
                   </span>
                 </Fragment>

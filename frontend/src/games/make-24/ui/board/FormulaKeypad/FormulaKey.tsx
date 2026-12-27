@@ -39,23 +39,23 @@ export function FormulaKey({
       aria-disabled={unavailable || interactionDisabled}
       // 2本の指で続けて打つと、ブラウザが拡大の操作として打ち切ることがあるので、既定の操作を受けない。
       className={cn(
-        // 縁の線を隣と重ね、どの列・段でも同じ太さにする。
-        "relative -mt-(--border-width-play-line) -ml-(--border-width-play-line) flex min-w-0 select-none items-center justify-center leading-none outline-none transition-[background-color,scale] duration-(--duration-fast) focus-visible:z-1 focus-visible:-outline-offset-5 focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-solid",
+        // 区切りの線を隣と重ね、どの列・段でも同じ太さにする。
+        "relative -mt-(--border-width-play-rule) -ml-(--border-width-play-rule) border-(length:--border-width-play-rule) flex min-w-0 select-none items-center justify-center leading-none outline-none transition-[background-color,scale] duration-(--duration-fast) focus-visible:z-1 focus-visible:-outline-offset-5 focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-solid",
         allowsScroll ? "touch-pan-y" : "touch-none",
         keySizeClassNames[kind],
         kind === "delete" && "col-span-2",
-        kind === "number" && unavailable
-          ? "border-(length:--border-width-play-line) border-transparent"
-          : playPartStyles.touch,
+        "border-play-rule-strong",
+        !(kind === "number" && unavailable) && playPartStyles.touch,
         kind === "number"
           ? unavailable
             ? playPartStyles.done
             : playPartStyles.own
           : playPartStyles.given,
+        "font-medium",
         kind === "delete" && ["font-ui", unavailable && "opacity-50"],
         !unavailable &&
           !interactionDisabled &&
-          "hover:bg-play-related active:scale-95 active:bg-play-selected motion-reduce:active:scale-100",
+          `${playPartStyles.touchHover} active:scale-95 active:bg-play-selected motion-reduce:active:scale-100`,
       )}
       {...tapHandlers}
     >

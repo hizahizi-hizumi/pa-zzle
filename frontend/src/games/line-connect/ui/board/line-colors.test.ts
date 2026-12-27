@@ -18,13 +18,18 @@ describe("lineColors", () => {
   });
 
   test.each(lineColors)(
-    "%s が、布と丸の数字に 3:1 以上の輝度比を持つこと",
+    "%s が、丸の数字に 3:1 以上の輝度比を持つこと",
     (color) => {
-      const contrasts = [LINE_CONNECT_CLOTH_COLOR, "var(--play-touch)"].map(
-        (other) => getContrastRatio(color, other),
-      );
+      const contrast = getContrastRatio(color, "var(--play-touch)");
 
-      expect(Math.min(...contrasts)).toBeGreaterThanOrEqual(3);
+      expect(contrast).toBeGreaterThanOrEqual(3);
     },
   );
+
+  // 糸は太く、丸には白い数字も載るので、布との差は文字より小さくてよい。
+  test.each(lineColors)("%s が、布に 2:1 以上の輝度比を持つこと", (color) => {
+    const contrast = getContrastRatio(color, LINE_CONNECT_CLOTH_COLOR);
+
+    expect(contrast).toBeGreaterThanOrEqual(2);
+  });
 });

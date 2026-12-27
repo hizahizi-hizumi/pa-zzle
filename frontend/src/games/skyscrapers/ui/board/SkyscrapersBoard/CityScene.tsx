@@ -1,3 +1,4 @@
+import { PlaySelectedRect } from "@/components/PlaySelectedRect";
 import { playPartStyles } from "@/components/play-part-styles";
 import {
   getSkyscrapersViewpointKey,
@@ -35,11 +36,6 @@ type CitySceneProps = {
   completed?: boolean;
 };
 
-const LOT_INSET = 5;
-const LOT_EXTENT = LOT_UNITS - LOT_INSET * 2;
-const BASE_OVERHANG_PX = 1.5;
-const BASE_RADIUS_PX = 3;
-const STREET_LINE_INSET_PX = 2;
 const TREE_RADIUS = 5.5;
 const TREE_TOP_RATIO = 0.82;
 
@@ -71,8 +67,6 @@ export function CityScene({
 }: CitySceneProps) {
   const width = columnCount * LOT_UNITS;
   const height = rowCount * LOT_UNITS;
-  const baseOverhang = toLotUnits(size, BASE_OVERHANG_PX);
-  const streetLineInset = toLotUnits(size, STREET_LINE_INSET_PX);
 
   function getPosition(cellIndex: number): CityScenePosition {
     return {
@@ -116,12 +110,6 @@ export function CityScene({
       ? -1
       : sightline.indexOf(selectedCellIndex);
 
-  /** 光と陰が続くよう、見る向きには道の上まで塗る。 */
-  const sightedLotShape =
-    viewpoint?.side === "left" || viewpoint?.side === "right"
-      ? { x: 0, y: LOT_INSET, width: LOT_UNITS, height: LOT_EXTENT }
-      : { x: LOT_INSET, y: 0, width: LOT_EXTENT, height: LOT_UNITS };
-
   function isHiddenLot(cellIndex: number): boolean {
     const lot = lots[cellIndex];
     return (
@@ -131,30 +119,36 @@ export function CityScene({
 
   function getLotRect({ row, column }: CityScenePosition) {
     return {
-      x: column * LOT_UNITS + LOT_INSET,
-      y: row * LOT_UNITS + LOT_INSET,
-      width: LOT_EXTENT,
-      height: LOT_EXTENT,
+      x: column * LOT_UNITS,
+      y: row * LOT_UNITS,
+      width: LOT_UNITS,
+      height: LOT_UNITS,
     };
-  }
-
-  function getLotFace(cellIndex: number): string {
-    const { row, column } = getPosition(cellIndex);
-    if (selected?.row === row && selected.column === column) {
-      return playPartStyles.selectedFace;
-    }
-    return selected?.row === row || selected?.column === column
-      ? "fill-(--city-related-lot)"
-      : "fill-(--city-lot)";
   }
 
   function renderLot(cellIndex: number) {
     const position = getPosition(cellIndex);
+    const key = `${position.row}:${position.column}`;
+    const onSelectedRow = selected?.row === position.row;
+    const onSelectedColumn = selected?.column === position.column;
+    if (onSelectedRow && onSelectedColumn) {
+      return (
+        <PlaySelectedRect
+          key={key}
+          {...getLotRect(position)}
+          unitsPerPixel={toLotUnits(size, 1)}
+        />
+      );
+    }
     return (
       <rect
-        key={`${position.row}:${position.column}`}
+        key={key}
         {...getLotRect(position)}
-        className={getLotFace(cellIndex)}
+        className={
+          onSelectedRow || onSelectedColumn
+            ? playPartStyles.relatedFace
+            : "fill-(--city-lot)"
+        }
       />
     );
   }
@@ -166,10 +160,10 @@ export function CityScene({
         key={viewpointKey}
         data-sight-lamp=""
         className="[transform-box:fill-box]"
-        x={alongRow ? 0 : index * LOT_UNITS + LOT_INSET}
-        y={alongRow ? index * LOT_UNITS + LOT_INSET : 0}
-        width={alongRow ? width : LOT_EXTENT}
-        height={alongRow ? LOT_EXTENT : height}
+        x={alongRow ? 0 : index * LOT_UNITS}
+        y={alongRow ? index * LOT_UNITS : 0}
+        width={alongRow ? width : LOT_UNITS}
+        height={alongRow ? LOT_UNITS : height}
         fill="var(--city-lamp)"
       />
     );
@@ -181,27 +175,6 @@ export function CityScene({
       viewBox={`0 0 ${width} ${height}`}
       className="absolute inset-0 size-full overflow-visible"
     >
-      <rect
-        x={-baseOverhang}
-        y={-baseOverhang}
-        width={width + baseOverhang * 2}
-        height={height + baseOverhang * 2}
-        rx={toLotUnits(size, BASE_RADIUS_PX)}
-        fill="var(--city-street)"
-      />
-      <path
-        stroke="var(--city-street-line)"
-        strokeWidth={2.6}
-        strokeDasharray="8 8"
-        d={[
-          ...columnStreets.map(
-            (x) => `M${x} ${streetLineInset}V${height - streetLineInset}`,
-          ),
-          ...rowStreets.map(
-            (y) => `M${streetLineInset} ${y}H${width - streetLineInset}`,
-          ),
-        ].join("")}
-      />
       {lots.map((_, cellIndex) => renderLot(cellIndex))}
       {/* 合った明かり。動きのためだけに置き、動いていない間は見せない。空き地の色を直に変えると、`color-mix` の色からの途中で Chromium が違う色を出す。 */}
       {buildings.map(({ cellIndex }) => (
@@ -222,7 +195,8 @@ export function CityScene({
               data-sight-shade=""
               data-sight-distance={distance}
               transform={getLotTransform(cellIndex)}
-              {...sightedLotShape}
+              width={LOT_UNITS}
+              height={LOT_UNITS}
               fill="var(--city-hidden-lot)"
             />
           ),
@@ -234,7 +208,8 @@ export function CityScene({
           data-sight-shade=""
           data-sight-distance={selectedDistance}
           transform={getLotTransform(selectedCellIndex)}
-          {...sightedLotShape}
+          width={LOT_UNITS}
+          height={LOT_UNITS}
           fill={
             isHiddenLot(selectedCellIndex)
               ? "var(--city-selected-hidden-lot)"
@@ -242,6 +217,15 @@ export function CityScene({
           }
         />
       )}
+      <path
+        stroke="var(--city-street-line)"
+        strokeWidth={2.6}
+        strokeDasharray="8 8"
+        d={[
+          ...columnStreets.map((x) => `M${x} 0V${height}`),
+          ...rowStreets.map((y) => `M0 ${y}H${width}`),
+        ].join("")}
+      />
       {rowStreets.flatMap((y) =>
         columnStreets.map((x) => (
           <g key={`${x}:${y}`}>
@@ -309,15 +293,6 @@ export function CityScene({
           </g>
         </g>
       ))}
-      {/* 高いビルは選んだマスの色をほとんど隠すので、ビルの上から線でも囲む。 */}
-      {selected !== null && (
-        <rect
-          {...getLotRect(selected)}
-          data-selected-lot-outline=""
-          vectorEffect="non-scaling-stroke"
-          className="fill-none stroke-(--city-selected-outline) stroke-[2.5px]"
-        />
-      )}
       {demolished !== null && (
         <g transform={getLotTransform(demolished.cellIndex)}>
           <g data-demolished-building opacity={0}>

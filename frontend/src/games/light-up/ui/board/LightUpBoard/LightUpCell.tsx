@@ -48,12 +48,12 @@ const pressLayerClassName =
 
 const sightBandClassNames = {
   horizontal: {
-    base: "inset-y-[18%]",
+    base: "inset-y-0",
     start: { through: "left-0", camera: "left-1/2" },
     end: { through: "right-0", camera: "right-1/2" },
   },
   vertical: {
-    base: "inset-x-[18%]",
+    base: "inset-x-0",
     start: { through: "top-0", camera: "top-1/2" },
     end: { through: "bottom-0", camera: "bottom-1/2" },
   },
@@ -160,7 +160,7 @@ export function LightUpCell({
         <span
           aria-hidden="true"
           className={cn(
-            "pointer-events-none absolute inset-0 bg-play-wrong-face",
+            "pointer-events-none absolute inset-0 bg-play-wrong",
             violatedFaceTimingClassName,
           )}
         />
@@ -184,10 +184,16 @@ export function LightUpCell({
           aria-hidden="true"
           className={cn(
             playPartStyles.given,
-            "relative text-(length:--light-up-clue-size) leading-none",
+            "relative isolate font-medium text-(length:--light-up-clue-size) leading-none",
             clueStateTimingClassName,
           )}
         >
+          <span
+            className={cn(
+              "absolute top-1/2 left-1/2 -z-1 size-[1.4em] -translate-1/2 rounded-full bg-play-wrong",
+              violatedFaceTimingClassName,
+            )}
+          />
           {clue}
         </span>
       )}

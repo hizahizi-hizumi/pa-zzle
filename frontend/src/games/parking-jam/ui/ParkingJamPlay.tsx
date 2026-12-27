@@ -118,10 +118,8 @@ export function ParkingJamPlay({
           onClearAnimationComplete={onClearAnimationComplete}
         />
       </main>
-      <footer className="h-[97px] shrink-0 px-4">
-        <div className="flex h-23 items-center justify-center">
-          <UndoButton disabled={!canUndo} onUndo={onUndo} />
-        </div>
+      <footer className="flex shrink-0 justify-center px-4 pt-5.5 pb-play-controls">
+        <UndoButton disabled={!canUndo} onUndo={onUndo} />
       </footer>
     </GamePlayFrame>
   );

@@ -28,8 +28,7 @@ export function FukumenzanCandidateMarks({
   return (
     <span
       aria-hidden="true"
-      // 使えない候補も小さい字のまま読めるよう、使い終えたキーの字より濃くする。
-      className="pointer-events-none absolute inset-x-0 [--play-done:color-mix(in_oklab,transparent_30%,var(--play-line-color))] text-[length:max(13*var(--fukumenzan-px),min(0.6875rem,21cqh))]"
+      className="pointer-events-none absolute inset-x-0 text-[length:max(13*var(--fukumenzan-px),min(0.6875rem,21cqh))]"
       style={{ bottom: `calc(${bottom} * var(--fukumenzan-px))` }}
     >
       {rows.map((row) => (
@@ -48,7 +47,6 @@ export function FukumenzanCandidateMarks({
                 usedDigits.includes(digit)
                   ? playPartStyles.done
                   : playPartStyles.memo,
-                "font-semibold",
               )}
             >
               {digit}

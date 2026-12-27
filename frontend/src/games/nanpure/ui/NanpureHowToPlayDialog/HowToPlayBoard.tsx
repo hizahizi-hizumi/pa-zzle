@@ -11,9 +11,8 @@ import { NanpureCellNotes } from "@/games/nanpure/ui/board/NanpureCellNotes";
 import {
   getNanpureCellSelectionRelation,
   getNanpureCellToneClassName,
-  nanpureBoardFaceClassName,
+  nanpureBoardOutlineClassName,
   nanpureCellFocusClassName,
-  nanpureFigureOutlineClassName,
 } from "@/games/nanpure/ui/board/nanpure-cell-tone";
 import {
   listNanpureExampleCellIndices,
@@ -49,8 +48,6 @@ export function HowToPlayBoard({
   onSelectCell,
 }: HowToPlayBoardProps) {
   const cellIndices = listNanpureExampleCellIndices(region);
-  const lastRow = region.row + region.rowCount - 1;
-  const lastColumn = region.column + region.columnCount - 1;
   const conflictCells = new Set(conflictCellIndices);
   const mistakeCells = new Set(mistakeCellIndices);
   const selectedValue =
@@ -65,8 +62,7 @@ export function HowToPlayBoard({
       className={cn(
         // フォーカスの重なり順を図の中に閉じ、送られて上に留まるタブの列より前に出さない。
         "relative isolate inline-grid shrink-0",
-        nanpureBoardFaceClassName,
-        nanpureFigureOutlineClassName,
+        nanpureBoardOutlineClassName,
       )}
       style={{
         gridTemplateColumns: `repeat(${region.columnCount}, var(--nanpure-figure-cell))`,
@@ -88,11 +84,6 @@ export function HowToPlayBoard({
         const className = cn(
           "relative flex aspect-square items-center justify-center font-sans leading-none outline-none transition-colors",
           digitSizeClassName,
-          // 指が図の外へはみ出すので盤面では切り抜かず、角のマスの塗りを盤面の角に合わせる。
-          row === region.row && column === region.column && "rounded-tl-lg",
-          row === region.row && column === lastColumn && "rounded-tr-lg",
-          row === lastRow && column === region.column && "rounded-bl-lg",
-          row === lastRow && column === lastColumn && "rounded-br-lg",
           getNanpureCellToneClassName({
             ...relation,
             value,

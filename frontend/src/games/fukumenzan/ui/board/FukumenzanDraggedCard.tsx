@@ -15,7 +15,6 @@ export function FukumenzanDraggedCard({ drag }: FukumenzanDraggedCardProps) {
         "pointer-events-none fixed top-0 left-0 z-10 flex h-12.5 w-17 items-center justify-center text-[1.625rem] drop-shadow-[0_6px_5px_color-mix(in_oklab,transparent_65%,var(--play-own-color))]",
         playPartStyles.touch,
         playPartStyles.own,
-        "font-semibold",
       )}
       style={{
         transform: `translate(${drag.x}px, ${drag.y}px) translate(-50%, -50%)`,

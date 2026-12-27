@@ -1,5 +1,6 @@
 import { Fragment } from "react";
 
+import { PlayGroundSplitCover } from "@/components/PlayGroundSplitCover";
 import type { FleetPuzzleOperation } from "@/games/fleet-puzzle/play/operation";
 import { listFleetPuzzleLineCells } from "@/games/fleet-puzzle/puzzle/board";
 import type { FleetPuzzleBoardView } from "@/games/fleet-puzzle/puzzle/board-view";
@@ -177,7 +178,7 @@ export function FleetPuzzleChart({
               d={getMistPath(size, mistCells, cellIndex)}
               // マスの継ぎ目に下の海を透けさせない。重ねて描くと、薄れる途中で重なった所だけ濃く残って線に見える。
               shapeRendering="crispEdges"
-              className="fill-play-board opacity-0"
+              className="fill-play-ground opacity-0"
             />
           ))
         ) : (
@@ -193,10 +194,11 @@ export function FleetPuzzleChart({
                 filled.line,
               ).indexOf(cellIndex)}
               d={getMistPath(size, mistBeforeFill, cellIndex)}
-              className="fill-play-board opacity-0"
+              className="fill-play-ground opacity-0"
             />
           ))}
       </svg>
+      <PlayGroundSplitCover />
       <FleetPuzzleGridLines size={size} hidden={completed} />
       <svg
         aria-hidden="true"

@@ -1,8 +1,5 @@
 import type { LineConnectBoard } from "@/games/line-connect/puzzle/board";
-import {
-  getLineConnectClothMargin,
-  getLineConnectClothUnit,
-} from "@/games/line-connect/ui/board/figure-geometry";
+import { getLineConnectClothUnit } from "@/games/line-connect/ui/board/figure-geometry";
 import { lineConnectFigureParts } from "@/games/line-connect/ui/board/figure-parts";
 import {
   LINE_CONNECT_CLOTH_COLOR,
@@ -35,19 +32,18 @@ function listHemStitches({
   height,
 }: Pick<LineConnectBoard, "width" | "height">): HemStitch[] {
   const unit = getLineConnectClothUnit({ width });
-  const offset = getLineConnectClothMargin({ width }) / 2;
 
   function listSide(
     cellCount: number,
     startDistance: number,
     describe: (start: number, length: number) => string,
   ): HemStitch[] {
-    const sideLength = cellCount + offset * 2;
+    const sideLength = cellCount;
     const stitchCount = Math.round(sideLength / (unit * STITCH_INTERVAL_UNITS));
     const interval = sideLength / stitchCount;
     return Array.from({ length: stitchCount }, function createStitch(_, index) {
       function describeCentered(center: number, ratio: number): string {
-        const start = (center - ratio / 2) * interval - offset;
+        const start = (center - ratio / 2) * interval;
         return describe(
           Number(start.toFixed(3)),
           Number((ratio * interval).toFixed(3)),
@@ -64,18 +60,10 @@ function listHemStitches({
     });
   }
   return [
-    ...listSide(width, 0, (x, length) => `M${x} ${-offset}h${length}`),
-    ...listSide(
-      width,
-      height,
-      (x, length) => `M${x} ${height + offset}h${length}`,
-    ),
-    ...listSide(height, 0, (y, length) => `M${-offset} ${y}v${length}`),
-    ...listSide(
-      height,
-      width,
-      (y, length) => `M${width + offset} ${y}v${length}`,
-    ),
+    ...listSide(width, 0, (x, length) => `M${x} 0h${length}`),
+    ...listSide(width, height, (x, length) => `M${x} ${height}h${length}`),
+    ...listSide(height, 0, (y, length) => `M0 ${y}v${length}`),
+    ...listSide(height, width, (y, length) => `M${width} ${y}v${length}`),
   ];
 }
 

@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 
+import { PlayGroundSplitCover } from "@/components/PlayGroundSplitCover";
+import { playPartStyles } from "@/components/play-part-styles";
 import { MINESWEEPER_DISPLAY_NAME } from "@/games/minesweeper/display-name";
 import type { MinesweeperInputMode } from "@/games/minesweeper/input-mode";
 import type { MinesweeperVisibleCell } from "@/games/minesweeper/session/session";
@@ -8,6 +10,7 @@ import { BoardSpotlightAreas } from "@/games/minesweeper/ui/board/MinesweeperBoa
 import { MinesweeperBoardSurface } from "@/games/minesweeper/ui/board/MinesweeperBoard/MinesweeperBoardSurface";
 import { MinesweeperCell } from "@/games/minesweeper/ui/board/MinesweeperBoard/MinesweeperCell";
 import { MinesweeperBoardGrid } from "@/games/minesweeper/ui/board/MinesweeperBoardGrid";
+import { cn } from "@/lib/utils";
 
 export type MinesweeperBoardProps = {
   rows: number;
@@ -96,6 +99,13 @@ export function MinesweeperBoard({
       aria-label={`${MINESWEEPER_DISPLAY_NAME}盤面`}
     >
       <MinesweeperBoardSurface rows={rows} columns={columns} cells={cells} />
+      <PlayGroundSplitCover />
+      <span
+        className={cn(
+          "pointer-events-none absolute inset-0",
+          playPartStyles.boardEdge,
+        )}
+      />
       {spotlitCellIndices !== null && (
         <BoardSpotlightAreas rows={rows} columns={columns} cells={cells} />
       )}

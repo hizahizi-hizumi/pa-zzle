@@ -1,8 +1,5 @@
 type Point = readonly [x: number, y: number];
 
-/** 角の丸み。1マスの幅を1とした長さ。 */
-const CORNER_RADIUS = 0.09;
-
 function isSamePoint(left: Point, right: Point): boolean {
   return left[0] === right[0] && left[1] === right[1];
 }
@@ -81,18 +78,8 @@ function takeLoopCorners(
   return corners;
 }
 
-function describeRoundedLoop(corners: readonly Point[]): string {
-  function approach(corner: Point, other: Point): string {
-    const [x, y] = corner;
-    return `${x + Math.sign(other[0] - x) * CORNER_RADIUS} ${y + Math.sign(other[1] - y) * CORNER_RADIUS}`;
-  }
-
-  const commands = corners.map((corner, index) => {
-    const previous = corners.at(index - 1)!;
-    const next = corners[(index + 1) % corners.length]!;
-    return `${index === 0 ? "M" : "L"}${approach(corner, previous)}Q${corner.join(" ")} ${approach(corner, next)}`;
-  });
-  return `${commands.join("")}z`;
+function describeLoop(corners: readonly Point[]): string {
+  return `M${corners.map((corner) => corner.join(" ")).join("L")}z`;
 }
 
 /** 伏せたマスのまとまりごとに、外側をひと続きの縁で囲むパス。1マスの幅を1とする。 */
@@ -106,7 +93,7 @@ export function buildTurfPath(
   for (const [key, points] of nextPoints) {
     while (points.length > 0) {
       const [x, y] = key.split(",").map(Number);
-      path += describeRoundedLoop(takeLoopCorners([x!, y!], nextPoints));
+      path += describeLoop(takeLoopCorners([x!, y!], nextPoints));
     }
   }
   return path;

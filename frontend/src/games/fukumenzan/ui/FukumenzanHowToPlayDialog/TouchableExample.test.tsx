@@ -181,7 +181,7 @@ function hasNoticeLine(): boolean {
 function hasNoticeTile(name: string): boolean {
   return getEquation()
     .getAllByRole("button", { name })
-    .some((tile) => hasClassTokens(tile, "text-play-wrong"));
+    .some((tile) => hasClassTokens(tile, "text-play-touch"));
 }
 
 function startDragByTouch(source: HTMLElement): void {

@@ -1,9 +1,6 @@
 import { bridgesFigureParts } from "@/games/bridges/ui/board/BridgesFigure/figure-appearance";
 import type { LitDeckWave } from "@/games/bridges/ui/board/BridgesFigure/figure-contract";
-import {
-  getSeamPath,
-  offsetSegment,
-} from "@/games/bridges/ui/board/BridgesFigure/figure-layout";
+import { getSeamPath } from "@/games/bridges/ui/board/BridgesFigure/figure-layout";
 import { SegmentLine } from "@/games/bridges/ui/board/BridgesFigure/SegmentLine";
 import {
   type BoardSegment,
@@ -68,13 +65,6 @@ export function BridgePlank({
         d={getSeamPath(segment, width, seamPitch, endInset)}
         className={bridgesToneClassNames.bridgeSeam}
       />
-      {[-width / 2, width / 2].map((offset) => (
-        <SegmentLine
-          key={offset}
-          segment={offsetSegment(segment, offset)}
-          className={bridgesToneClassNames.bridgeRail}
-        />
-      ))}
     </>
   );
 }

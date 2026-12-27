@@ -142,13 +142,13 @@ export function FukumenzanPlay({
     >
       <div
         ref={playBodyRef}
-        className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pb-5 [container-type:size]"
+        className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pb-5 max-sm:-mt-5 max-sm:pb-play-controls [container-type:size]"
       >
         <div
           className="mx-auto flex min-h-full flex-col justify-center"
           style={{ width: boardSize.width }}
         >
-          <main style={{ height: boardSize.height }}>
+          <main className="max-sm:my-auto" style={{ height: boardSize.height }}>
             <FukumenzanEquationBoard
               problem={problem}
               letters={letters}
@@ -163,7 +163,7 @@ export function FukumenzanPlay({
               onClearAnimationComplete={onClearAnimationComplete}
             />
           </main>
-          <footer className="grid gap-3.5 pt-4.5">
+          <footer className="grid gap-play-groups sm:pt-4.5">
             <FukumenzanCardRow
               letters={letters}
               puzzleState={puzzleState}

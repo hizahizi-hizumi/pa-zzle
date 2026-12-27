@@ -9,7 +9,7 @@ type NumberPadView = {
 };
 
 /** 欄の両端に空ける、盤面の左右と同じ幅。 */
-const EDGE_INSET_PX = 24;
+const EDGE_INSET_PX = 16;
 
 const NUMBER_WIDTH_PX = 48;
 /** 欄の端で切れて見せる数字の幅。この範囲なら、続きがあると分かる。 */

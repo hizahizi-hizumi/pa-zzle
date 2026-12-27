@@ -119,7 +119,7 @@ export function MagicSquarePlay({
       )}
     >
       <div
-        className="flex min-h-0 flex-1 flex-col px-6 pb-1 lg:landscape:flex-row lg:landscape:items-center lg:landscape:justify-center lg:landscape:gap-8 lg:landscape:px-8 lg:landscape:pb-6"
+        className="flex min-h-0 flex-1 flex-col px-6 pb-1 max-sm:-mt-3 max-sm:pb-play-controls lg:landscape:flex-row lg:landscape:items-center lg:landscape:justify-center lg:landscape:gap-8 lg:landscape:px-8 lg:landscape:pb-6"
         style={
           {
             "--board-aspect-ratio": `${boardUnits.columns} / ${boardUnits.rows}`,
@@ -127,8 +127,8 @@ export function MagicSquarePlay({
         }
       >
         {/* 高さが足りないときは、盤面より先に、盤面の上の間を縮める。 */}
-        <div className="shrink-9999 basis-3.75 lg:landscape:hidden" />
-        <main className="aspect-(--board-aspect-ratio) min-h-0 w-full lg:landscape:h-full lg:landscape:w-auto lg:landscape:min-w-0">
+        <div className="shrink-9999 basis-3.75 max-sm:hidden lg:landscape:hidden" />
+        <main className="aspect-(--board-aspect-ratio) min-h-0 w-full max-sm:my-auto lg:landscape:h-full lg:landscape:w-auto lg:landscape:min-w-0">
           <MagicSquareBoard
             givens={givens}
             board={board}

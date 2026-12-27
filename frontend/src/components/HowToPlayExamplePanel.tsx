@@ -562,7 +562,7 @@ export function HowToPlayExamplePanel({
       }
       className={cn(
         // 例は押したり運んだりして触る物なので、マウスで運ぶ間や長押しで、例の文字と判定の言葉を選ばない。
-        "relative select-none rounded-lg px-4 [-webkit-touch-callout:none]",
+        "relative select-none px-4 [-webkit-touch-callout:none]",
         // 地は面の中身の下に敷くので、地を渡した面だけを重なりの単位にする。
         ground === undefined ? "bg-play-ground" : "isolate",
         playGroundTextClassName,
@@ -577,7 +577,7 @@ export function HowToPlayExamplePanel({
       {ground === undefined ? null : (
         <div
           aria-hidden="true"
-          className="absolute inset-0 -z-10 overflow-hidden rounded-lg"
+          className="absolute inset-0 -z-10 overflow-hidden"
         >
           {ground}
         </div>

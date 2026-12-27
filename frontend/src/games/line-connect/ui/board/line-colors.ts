@@ -10,9 +10,8 @@ export function mixLineConnectColor(
   return `color-mix(in oklab, ${color} ${ratio}%, ${other})`;
 }
 
-/** 糸とボタンを載せる布の色。糸の色は、どれもこの色に対して 3:1 以上の輝度比を持つ。 */
-export const LINE_CONNECT_CLOTH_COLOR =
-  lineConnectGroundDesign.partColors.board;
+/** 糸とボタンを載せる布の色。布は背景そのもの。 */
+export const LINE_CONNECT_CLOTH_COLOR = lineConnectGroundDesign.groundColor;
 
 /**
  * 線の番号の順の糸の色。色の見え方の違い（1型・2型・3型）も含めて差の大きい組を選び、

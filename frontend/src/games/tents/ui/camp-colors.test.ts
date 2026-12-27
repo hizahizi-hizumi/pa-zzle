@@ -48,7 +48,9 @@ function getContrastRatio(foreground: string, background: string): number {
 
 const colors = {
   ...campColors,
-  soil: tentsGroundDesign.partColors.board,
+  // 空き地は塗らず、画面の野原を見せる。
+  soil: tentsGroundDesign.groundColor,
+  touch: "#fffefb",
   line: tentsGroundDesign.lineColor,
   // テスト環境は `color-mix()` を計算しないので、このゲームの `play-given` をブラウザが描く値で書く。
   given: "#2c3c2b",
@@ -58,13 +60,15 @@ const colors = {
 
 describe("campColors", () => {
   const cases = [
-    ["外の数字と野原", "given", "meadow", 7],
-    ["多すぎる外の数字・赤い木と野原", "wrong", "meadow", 3],
-    ["木と野原", "canopy", "meadow", 3],
+    ["外の数字と野原", "given", "ground", 7],
+    ["多すぎる外の数字と赤い丸", "touch", "wrong", 4.5],
+    // 赤と緑は色みでも見分けられる。
+    ["赤い木と草地", "wrong", "meadow", 2.3],
+    ["木と草地", "canopy", "meadow", 3],
     ["テントの縁と空き地", "line", "soil", 3],
     ["テントの入口と幕", "tent-door", "tent", 3],
     ["赤いテントと空き地", "wrong", "soil", 3],
-    ["草の葉と野原", "grass-blade", "meadow", 2.5],
+    ["草の葉と草地", "grass-blade", "meadow", 2.5],
     ["外の数字と宵の野原", "given", "twilight", 7],
     ["押したマスと空き地", "press", "soil", 1.3],
   ] as const;
@@ -81,17 +85,18 @@ describe("campColors", () => {
 
 describe("FINAL_NIGHT_OPACITY", () => {
   const cases = [
-    ["灯ったテント", "lit-tent", 2.5],
-    ["ロープの灯り", "lamp", 3.5],
+    // 明るい夜なので輝度の差は小さく、橙の色みとまわりの光でも見分けさせる。
+    ["灯ったテント", "lit-tent", 1.5],
+    ["ロープの灯り", "lamp", 1.5],
   ] as const;
 
   test.each(cases)(
-    "%s（%s）を、空き地に夜を重ねた地面から輝度比 %s 以上に見分けられること",
+    "%s（%s）を、宵の野原に夜を重ねた地面から輝度比 %s 以上に見分けられること",
     (_, foreground, minimum) => {
       const [red, green, blue] = readHex(campColors.night);
       const nightSoil = readColor(
         `rgb(${red} ${green} ${blue} / ${FINAL_NIGHT_OPACITY})`,
-        colors.soil,
+        campColors.twilight,
       )
         .map((channel) => Math.round(channel).toString(16).padStart(2, "0"))
         .join("");

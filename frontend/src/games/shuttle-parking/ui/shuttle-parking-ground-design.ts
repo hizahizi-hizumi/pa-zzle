@@ -5,9 +5,5 @@ export const shuttleParkingGroundDesign = {
   motifUrl,
   groundColor: "#ecd2ae",
   lineColor: "#7c481a",
-  ownColor: "oklch(0.5 0.16 251)",
-  partColors: {
-    related:
-      "color-mix(in oklab, var(--play-board) 91%, var(--play-line-color))",
-  },
+  ownColor: "oklch(0.48 0.1 62)",
 } as const satisfies PlayGroundDesign;

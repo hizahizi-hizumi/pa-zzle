@@ -114,14 +114,14 @@ export function HowToPlayFigure({
     aspectRatio: `${layout.width} / ${layout.height}`,
   };
   const className = cn(
-    "relative shrink-0 rounded-lg bg-play-ground",
+    "relative shrink-0 bg-play-ground",
     size === "example" && exampleCells[lineNumbers],
   );
   const twilight = numbered && completed && (
     <span
       aria-hidden="true"
       data-clear-part="ground-dusk"
-      className="absolute inset-0 rounded-lg bg-(--camp-twilight)"
+      className="absolute inset-0 bg-(--camp-twilight)"
     />
   );
   const board = (

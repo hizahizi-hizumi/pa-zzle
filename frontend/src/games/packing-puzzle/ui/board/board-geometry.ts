@@ -14,8 +14,6 @@ import { COOKIE_WAVE_DEPTH_CELLS } from "@/games/packing-puzzle/ui/board/cell-ou
 const REFERENCE_AREA = { width: 361, height: 535 } as const;
 const REFERENCE_FRAME_CELL_PX = 48;
 const REFERENCE_TIN_WALL_PX = 7;
-/** 缶の壁の内側から、クッキーの縁の波の山まで。 */
-const REFERENCE_TIN_CLEARANCE_PX = 0.65;
 const REFERENCE_FRAME_TO_TRAY_GAP_PX = 18;
 
 /** 手元として受ける所を、並べた四角の外へ広げる幅。 */
@@ -40,9 +38,7 @@ const CELL_SEARCH_STEP_PX = 0.1;
 
 /** 遊び方の図のように、スマホの盤面より小さい所に描く枠の、マスの端から缶の外側まで（枠の1マスを 1 とした長さ）。 */
 export const FIGURE_FRAME_INSET_CELLS =
-  COOKIE_WAVE_DEPTH_CELLS +
-  (REFERENCE_TIN_WALL_PX + REFERENCE_TIN_CLEARANCE_PX) /
-    REFERENCE_FRAME_CELL_PX;
+  COOKIE_WAVE_DEPTH_CELLS + REFERENCE_TIN_WALL_PX / REFERENCE_FRAME_CELL_PX;
 /** 同じ所に描く枠と手元の間（枠の1マスを 1 とした長さ）。 */
 export const FIGURE_FRAME_TO_TRAY_GAP_CELLS =
   REFERENCE_FRAME_TO_TRAY_GAP_PX / REFERENCE_FRAME_CELL_PX;
@@ -86,14 +82,14 @@ function getAreaScale({ width, height }: BoardArea): number {
   return Math.min(width / REFERENCE_AREA.width, height / REFERENCE_AREA.height);
 }
 
-/** 枠のマスの端から缶の壁の内側まで。 */
-function getTinFloorMargin(cellPx: number, scale: number): number {
-  return cellPx * COOKIE_WAVE_DEPTH_CELLS + REFERENCE_TIN_CLEARANCE_PX * scale;
+/** 枠のマスの端から缶の壁の内側まで。クッキーの縁の波の山が、壁に触れる。 */
+function getTinFloorMargin(cellPx: number): number {
+  return cellPx * COOKIE_WAVE_DEPTH_CELLS;
 }
 
 /** 枠のマスの端から缶の外側まで。 */
 function getFrameInset(cellPx: number, scale: number): number {
-  return getTinFloorMargin(cellPx, scale) + REFERENCE_TIN_WALL_PX * scale;
+  return getTinFloorMargin(cellPx) + REFERENCE_TIN_WALL_PX * scale;
 }
 
 /** 並びから答えの隣どうしを読めないよう、形だけで順を決める。 */
@@ -238,9 +234,8 @@ function getLargestCellPx(
   length: number,
   areaScale: number,
 ): number {
-  const fixedInsetPx = REFERENCE_TIN_WALL_PX + REFERENCE_TIN_CLEARANCE_PX;
   return Math.min(
-    (length - fixedInsetPx * areaScale * 2) /
+    (length - REFERENCE_TIN_WALL_PX * areaScale * 2) /
       (cellCount + COOKIE_WAVE_DEPTH_CELLS * 2),
     length / (cellCount + FIGURE_FRAME_INSET_CELLS * 2),
   );
@@ -390,7 +385,7 @@ type TinGeometry = {
   floorMargin: number;
   cornerRadius: number;
   floorCornerRadius: number;
-  /** 壁の上に入れる細い線の、缶の外側からの距離。 */
+  /** 蓋の縁に入れる細い線の、缶の外側からの距離。 */
   lipInset: number;
   lipCornerRadius: number;
 };
@@ -403,7 +398,7 @@ export function getTinGeometry(
   return {
     rect: { x: x - inset, y: y - inset, ...measureTin(frame, cellPx, scale) },
     wall: REFERENCE_TIN_WALL_PX * scale,
-    floorMargin: getTinFloorMargin(cellPx, scale),
+    floorMargin: getTinFloorMargin(cellPx),
     cornerRadius: 10 * scale,
     floorCornerRadius: 3 * scale,
     lipInset: 3 * scale,

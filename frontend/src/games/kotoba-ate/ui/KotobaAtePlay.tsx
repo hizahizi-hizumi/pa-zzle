@@ -189,7 +189,7 @@ export function KotobaAtePlay({
               onPressUnlocatedKana={input.pressUnlocatedKana}
             />
           </main>
-          <footer className="mx-auto w-full max-w-md shrink-0 px-6 pb-[clamp(0.25rem,100svh-41.625rem,1.5625rem)] lg:landscape:mx-0 lg:landscape:w-[40vw] lg:landscape:p-0 2xl:landscape:max-w-2xl">
+          <footer className="mx-auto w-full max-w-md shrink-0 px-6 pb-play-controls lg:landscape:mx-0 lg:landscape:w-[40vw] lg:landscape:p-0 2xl:landscape:max-w-2xl">
             <KotobaAteKeyboard
               kanaMarks={kanaMarks}
               changeableKana={getChangeableKotobaAteKana(draft)}

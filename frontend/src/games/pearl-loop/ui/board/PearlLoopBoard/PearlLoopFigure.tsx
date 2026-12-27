@@ -62,9 +62,9 @@ const THREAD_WIDTH = 0.11;
 const PEARL_SHINE_PATH = "M-0.196 -0.091A0.216 0.216 0 0 1 -0.091 -0.196";
 const PEARL_SHINE_WIDTH = 0.055;
 const rims = {
-  satisfied: { radius: 0.387, width: 0.05 },
+  satisfied: { radius: 0.35, width: 0.05 },
   /** 縁取りの青と明るさが近いので、太さでも見分けられるようにする。 */
-  broken: { radius: 0.3925, width: 0.065 },
+  broken: { radius: 0.3575, width: 0.065 },
 } as const;
 const BRANCHING_DOT_RADIUS = 0.15;
 /** 隣り合う真珠の赤い縁取りにも触れない長さ。 */
@@ -83,7 +83,6 @@ const constellationLine = { gap: 0.4, width: 0.06 } as const;
 const THREAD_COLOR = "var(--play-own-color)";
 const CROSS_COLOR = "var(--play-mark)";
 const VIOLATION_COLOR = "var(--play-wrong)";
-const PEARL_OUTLINE_COLOR = "var(--play-line-color)";
 
 const pearlColors = {
   white: {
@@ -188,9 +187,6 @@ export function PearlLoopFigure({
         shine: loopReceded
           ? recedeIntoSky(skyColors[shine], recededPercent)
           : skyColors[shine],
-        outline: loopReceded
-          ? recedeIntoSky(PEARL_OUTLINE_COLOR, recededPercent)
-          : PEARL_OUTLINE_COLOR,
       },
     ];
   });
@@ -380,9 +376,6 @@ export function PearlLoopFigure({
             cy={pearl.y}
             r={PEARL_RADIUS}
             fill={pearl.fill}
-            stroke={pearl.outline}
-            vectorEffect="non-scaling-stroke"
-            className="stroke-(length:--border-width-play-line)"
           />
           <path
             d={PEARL_SHINE_PATH}

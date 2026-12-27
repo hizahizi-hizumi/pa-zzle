@@ -11,7 +11,6 @@ import type { IceFloorMazeStateCell } from "@/games/ice-floor-maze/puzzle/state"
 import {
   getIceFloorMazeBoardViewBox,
   getIceFloorMazeCellCenter,
-  ICE_FLOOR_MAZE_WALL_THICKNESS,
   iceFloorMazeDirectionVectors,
 } from "@/games/ice-floor-maze/ui/board/board-geometry";
 import type { IceFloorMazeCellCue } from "@/games/ice-floor-maze/ui/board/cell-cue";
@@ -283,8 +282,6 @@ export function IceFloorMazeBoard({
           aspectRatio,
           // PC の広い画面でも盤面を読みやすい大きさに留める。
           width: `min(100cqw, min(100cqh, 44rem) * ${aspectRatio})`,
-          // チュートリアルの覆いは角丸を短い辺に対する割合で読むので、外壁の角の丸みをその割合で渡す。
-          borderRadius: `${(ICE_FLOOR_MAZE_WALL_THICKNESS / Math.min(viewBox.width, viewBox.height)) * 100}%`,
         }}
       >
         <svg

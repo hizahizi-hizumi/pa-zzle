@@ -9,6 +9,7 @@ import {
   createGardenOutline,
   FACING_CORNER_RADIUS,
 } from "@/games/nurikabe/ui/board/NurikabeBoard/region-outline";
+import { cn } from "@/lib/utils";
 
 type NurikabeGardenProps = {
   width: number;
@@ -18,7 +19,7 @@ type NurikabeGardenProps = {
   solved: boolean;
 };
 
-/** 砂の地・苔の庭・土塀・違反の赤。隣り合うマスをまたいで1つの形になるので、マスごとではなく盤面に1枚で描く。 */
+/** 苔の庭・土塀・違反の赤。隣り合うマスをまたいで1つの形になるので、マスごとではなく盤面に1枚で描く。 */
 export function NurikabeGarden({
   width,
   height,
@@ -57,7 +58,10 @@ export function NurikabeGarden({
   return (
     <svg
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 size-full overflow-hidden rounded-lg bg-play-board"
+      className={cn(
+        "pointer-events-none absolute inset-0 size-full overflow-hidden",
+        playPartStyles.boardEdge,
+      )}
     >
       <svg aria-hidden="true" viewBox={viewBox}>
         <path d={violatingGardenPath} className={playPartStyles.wrongFace} />
@@ -73,12 +77,7 @@ export function NurikabeGarden({
         />
       ))}
       <svg aria-hidden="true" viewBox={viewBox}>
-        <path
-          d={wallGapPath}
-          strokeWidth="var(--border-width-play-line)"
-          vectorEffect="non-scaling-stroke"
-          className="fill-(--nurikabe-wall-edge) stroke-(--nurikabe-wall-edge)"
-        />
+        <path d={wallGapPath} className="fill-(--nurikabe-wall-edge)" />
         <TiledWall
           width={width}
           height={height}

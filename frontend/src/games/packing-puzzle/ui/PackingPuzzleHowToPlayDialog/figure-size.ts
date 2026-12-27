@@ -54,9 +54,9 @@ export function getPackingPuzzleFigureBoxAttributes(board: PackingPuzzleBoard) {
   };
 }
 
-/** ゴールの盤面を載せる面に渡す。缶の白い底と手元のへこみの端が、遊び方の白いページの上でも見えるようにする。 */
+/** ゴールの盤面を載せる面に渡す。缶と手元のへこみの端が、遊び方の白いページの上でも見えるようにする。 */
 export const packingPuzzleGoalGroundAttributes = {
-  className: "rounded-lg bg-play-ground",
+  className: "bg-play-ground",
   style: { padding: GOAL_GROUND_PADDING_PX },
 };
 

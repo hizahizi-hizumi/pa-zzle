@@ -284,7 +284,7 @@ export function PackingPuzzleBoard({
       />
       {placedPiece !== null && (
         // 並ぶ部品と `key` が重なると、替わった後も前の影が画面に残る。
-        // 置いた所の影は、クッキーがほとんど覆ってから見せる。着いた後では、1コマだけ缶の底の白が覗く。
+        // 置いた所の影は、クッキーがほとんど覆ってから見せる。着いた後では、1コマだけ缶の底が覗く。
         <PackingPuzzleNest
           key={`nest-${placedPiece.operationId}`}
           frame={board.frame}

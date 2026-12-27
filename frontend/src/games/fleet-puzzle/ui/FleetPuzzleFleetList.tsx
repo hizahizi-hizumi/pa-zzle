@@ -59,7 +59,7 @@ function renderShip(length: number, found: boolean) {
       <path
         d={getHullOutline(length)}
         transform={`translate(0.5 ${middle})`}
-        className={found ? "fill-play-spent" : "fill-play-given"}
+        className={found ? "fill-play-recess" : "fill-play-given"}
       />
       {!found &&
         Array.from({ length }, (_, position) => (
@@ -149,7 +149,7 @@ export function FleetPuzzleFleetList({ fleet }: FleetPuzzleFleetListProps) {
                 </span>
               ))}
               {surplusCount > 0 && (
-                <span className="absolute -top-1.5 -right-3.5 animate-in fade-in-0 rounded-full duration-(--duration-normal) motion-reduce:animate-none bg-play-wrong px-1 font-bold text-(--sea-alert-ink) text-[0.625rem] leading-4 tabular-nums">
+                <span className="absolute -top-1.5 -right-3.5 animate-in fade-in-0 rounded-full duration-(--duration-normal) motion-reduce:animate-none bg-play-wrong px-1 font-bold text-play-touch text-[0.625rem] leading-4 tabular-nums">
                   +{surplusCount}
                 </span>
               )}

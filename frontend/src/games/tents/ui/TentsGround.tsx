@@ -26,7 +26,7 @@ function mixColors(from: string, to: string, ratio: number): string {
 /** 昼の野原が、夕焼けを通って宵の色になるまでの途中の色。`ratio` は 0 から 1。 */
 function getDuskGroundColor(ratio: number): string {
   return ratio < EVENING_OFFSET
-    ? mixColors(campColors.meadow, campColors.evening, ratio / EVENING_OFFSET)
+    ? mixColors(campColors.ground, campColors.evening, ratio / EVENING_OFFSET)
     : mixColors(
         campColors.evening,
         campColors.twilight,

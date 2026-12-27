@@ -1,3 +1,4 @@
+import { PlaySelectedRect } from "@/components/PlaySelectedRect";
 import { playPartStyles } from "@/components/play-part-styles";
 import { TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE } from "@/components/TutorialSpotlight";
 import {
@@ -12,16 +13,15 @@ type EquationPaperProps = {
   tileHeight: number;
   selectedCells: readonly FukumenzanEquationCell[];
   leadingZeroCells: readonly FukumenzanEquationCell[];
-  miscalculatedColumns: readonly number[];
   spotlighting: boolean;
 };
 
 const SUM_LINE_WIDTH = 1.6;
 
-/** 選んでいるマスがルールに合わないとき、赤い面の周りに残す、選んだ面の幅。 */
-const SELECTED_BAND_WIDTH = 5;
+/** 選んでいるマスがルールに合わないとき、赤い面の内側に引く、選んだ面の色の線の太さ。 */
+const SELECTED_WRONG_LINE_WIDTH = 3;
 
-// 隣り合うマスの面の間に、盤の色の筋を見せない。
+// 隣り合うマスの面の間に、背景の色の筋を見せない。
 const FACE_OVERLAP = 0.3;
 
 export function EquationPaper({
@@ -30,7 +30,6 @@ export function EquationPaper({
   tileHeight,
   selectedCells,
   leadingZeroCells,
-  miscalculatedColumns,
   spotlighting,
 }: EquationPaperProps) {
   const tileWidth = FUKUMENZAN_BOARD_WIDTH / columnCount;
@@ -44,38 +43,13 @@ export function EquationPaper({
     (_, index) => `M0 ${tileHeight * (index + 1)}H${FUKUMENZAN_BOARD_WIDTH}`,
   );
 
-  function isWrongCell({ row, column }: FukumenzanEquationCell): boolean {
-    return (
-      miscalculatedColumns.includes(column) ||
-      leadingZeroCells.some(
-        (cell) => cell.row === row && cell.column === column,
-      )
-    );
-  }
-
-  function renderCellFace(
-    { row, column }: FukumenzanEquationCell,
-    className: string,
-  ) {
-    return (
-      <rect
-        key={`${row}:${column}`}
-        x={tileWidth * column}
-        y={tileHeight * row}
-        width={tileWidth + FACE_OVERLAP}
-        height={tileHeight + FACE_OVERLAP}
-        className={className}
-      />
-    );
-  }
-
   return (
     <span
       aria-hidden="true"
       {...(spotlighting && { [TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE]: "" })}
       className={cn(
-        "pointer-events-none absolute inset-0 overflow-hidden rounded-lg",
-        playPartStyles.board,
+        "pointer-events-none absolute inset-0 overflow-hidden",
+        playPartStyles.boardEdge,
       )}
     >
       <svg
@@ -83,31 +57,43 @@ export function EquationPaper({
         viewBox={`0 0 ${FUKUMENZAN_BOARD_WIDTH} ${boardHeight}`}
         preserveAspectRatio="none"
       >
-        {miscalculatedColumns.map((column) => (
-          <rect
-            key={column}
+        {selectedCells.map(({ row, column }) => (
+          <PlaySelectedRect
+            key={`${row}:${column}`}
             x={tileWidth * column}
+            y={tileHeight * row}
             width={tileWidth + FACE_OVERLAP}
-            height={boardHeight}
-            className={playPartStyles.wrongFace}
+            height={tileHeight + FACE_OVERLAP}
+            unitsPerPixel={1}
           />
         ))}
-        {leadingZeroCells.map((cell) =>
-          renderCellFace(cell, playPartStyles.wrongFace),
-        )}
-        {selectedCells.map((cell) =>
-          renderCellFace(cell, playPartStyles.selectedFace),
-        )}
-        {selectedCells.filter(isWrongCell).map(({ row, column }) => (
+        {leadingZeroCells.map(({ row, column }) => (
           <rect
             key={`${row}:${column}`}
-            x={tileWidth * column + SELECTED_BAND_WIDTH}
-            y={tileHeight * row + SELECTED_BAND_WIDTH}
-            width={tileWidth - 2 * SELECTED_BAND_WIDTH}
-            height={tileHeight - 2 * SELECTED_BAND_WIDTH}
+            x={tileWidth * column}
+            y={tileHeight * row}
+            width={tileWidth + FACE_OVERLAP}
+            height={tileHeight + FACE_OVERLAP}
             className={playPartStyles.wrongFace}
           />
         ))}
+        {leadingZeroCells
+          .filter((zero) =>
+            selectedCells.some(
+              ({ row, column }) => row === zero.row && column === zero.column,
+            ),
+          )
+          .map(({ row, column }) => (
+            <rect
+              key={`${row}:${column}`}
+              x={tileWidth * column + SELECTED_WRONG_LINE_WIDTH / 2}
+              y={tileHeight * row + SELECTED_WRONG_LINE_WIDTH / 2}
+              width={tileWidth - SELECTED_WRONG_LINE_WIDTH}
+              height={tileHeight - SELECTED_WRONG_LINE_WIDTH}
+              strokeWidth={SELECTED_WRONG_LINE_WIDTH}
+              className="fill-none stroke-play-selected"
+            />
+          ))}
         <path
           d={[...columnLines, ...rowLines].join("")}
           className={playPartStyles.rule}

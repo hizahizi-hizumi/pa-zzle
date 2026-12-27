@@ -64,7 +64,6 @@ export function ShikakuViolation({
       viewBox={getRectangleViewBox(rectangle)}
       preserveAspectRatio="none"
     >
-      <rect className={playPartStyles.wrongFace} {...box} />
       {/* 入れ子の svg の枠で切り、斜線を四角の外へ出さない。 */}
       <svg
         aria-hidden="true"

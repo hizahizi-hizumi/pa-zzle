@@ -22,7 +22,7 @@ export const formulaBoardSizes = {
     layout: "play",
     numberKeyHeight: "clamp(2.75rem, 27cqh - 3rem, 4.25rem)",
     operatorKeyHeight: "clamp(2.5rem, 18cqh - 1.3rem, 3.5rem)",
-    keyRowGap: "0.875rem",
+    keyRowGap: "var(--spacing-play-groups)",
     paperGap: "1.125rem",
     headroom: "0rem",
   },

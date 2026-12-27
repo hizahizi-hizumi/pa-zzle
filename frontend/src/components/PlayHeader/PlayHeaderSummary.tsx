@@ -24,6 +24,10 @@ const fourMetricsLayout =
   "flex-col @[16.5rem]:flex-row @[16.5rem]:justify-center @[16.5rem]:gap-4";
 const singleLineLayout = "justify-center";
 
+function hasSomethingToShow(metric: PlayHeaderMetric): boolean {
+  return metric.type !== "count" || metric.count > 0;
+}
+
 function groupMetrics(
   metrics: readonly PlayHeaderMetric[],
 ): PlayHeaderMetricGroup[] {
@@ -55,7 +59,7 @@ function selectLayout(metricGroups: readonly PlayHeaderMetricGroup[]): string {
 }
 
 export function PlayHeaderSummary({ title, metrics }: PlayHeaderSummaryProps) {
-  const metricGroups = groupMetrics(metrics);
+  const metricGroups = groupMetrics(metrics.filter(hasSomethingToShow));
   const layout = selectLayout(metricGroups);
 
   return (

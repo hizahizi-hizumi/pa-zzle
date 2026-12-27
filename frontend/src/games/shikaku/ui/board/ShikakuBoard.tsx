@@ -10,6 +10,7 @@ import {
   useState,
 } from "react";
 
+import { playPartStyles } from "@/components/play-part-styles";
 import { SHIKAKU_DISPLAY_NAME } from "@/games/shikaku/display-name";
 import {
   areSameShikakuRectangles,
@@ -398,8 +399,8 @@ export function ShikakuBoard({
       <div
         className={cn(
           "absolute inset-0 isolate overflow-hidden",
-          // 完成した盤面では、外の壁との間に背景が見えないよう、角を丸めない。
-          !completed && "rounded-lg",
+          // 完成した盤面では、外の壁が盤の縁になる。
+          !completed && playPartStyles.boardEdge,
         )}
       >
         <svg

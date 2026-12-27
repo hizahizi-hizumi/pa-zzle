@@ -3,7 +3,7 @@ import { KOTOBA_ATE_KEY_LABELS } from "@/games/kotoba-ate/ui/keyboard/key-labels
 // 濁点・半濁点の字の中での位置は書体で違い、文字で並べると離れたり重なったりするので、線で描く。
 export function ChangeFormLabel() {
   return (
-    <span className="flex items-start gap-[0.2em] pr-[0.28em] font-semibold text-[length:calc(var(--key-text)*0.875)]">
+    <span className="flex items-start gap-[0.2em] pr-[0.28em] font-medium text-[length:calc(var(--key-text)*0.875)]">
       <span className="sr-only">{KOTOBA_ATE_KEY_LABELS.changeForm}</span>
       <svg
         viewBox="-1 -7 21 9"

@@ -8,11 +8,6 @@ export const takuzuGroundDesign = {
   ownColor: "oklch(0.51 0.15 150)",
   partColors: {
     "ground-cut": "#cec7b6",
-    board: "#e4f3e3",
-    "wrong-face": "#f7d5cd",
     given: "#15392b",
-    // 入れた数字が沈まないよう、選んだマスの面は薄くする。
-    selected:
-      "color-mix(in oklab, var(--play-board) 84%, var(--play-own-color))",
   },
 } as const satisfies PlayGroundDesign;

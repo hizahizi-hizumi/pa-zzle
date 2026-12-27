@@ -144,6 +144,22 @@ function mix(
   return { oklab: [mixChannel(0), mixChannel(1), mixChannel(2)], alpha };
 }
 
+function mixOpaqueInSrgb(
+  first: ParsedColor,
+  second: ParsedColor,
+  firstShare: number,
+): ParsedColor {
+  const firstRgb = toRgb(first.oklab);
+  const secondRgb = toRgb(second.oklab);
+  function mixChannel(index: 0 | 1 | 2): number {
+    return firstRgb[index] * firstShare + secondRgb[index] * (1 - firstShare);
+  }
+  return {
+    oklab: toOklab([mixChannel(0), mixChannel(1), mixChannel(2)]),
+    alpha: 1,
+  };
+}
+
 function parseColor(
   text: string,
   variables: ReadonlyMap<string, string>,
@@ -166,6 +182,24 @@ function parseColor(
       break;
     }
     case "oklch": {
+      // `puzzle.css` が背景の色から面の色を計算する書き方だけを読む。
+      const [, base, darkening, chromaGain, maximumChroma] =
+        /^from (\S+) calc\(l - ([\d.]+)\) min\(c \+ ([\d.]+), ([\d.]+)\) h$/.exec(
+          body.trim(),
+        ) ?? [];
+      if (base !== undefined) {
+        const {
+          oklab: [lightness, a, b],
+          alpha,
+        } = parseColor(base, variables);
+        const chroma = Math.hypot(a, b);
+        const scale =
+          Math.min(chroma + Number(chromaGain), Number(maximumChroma)) / chroma;
+        return {
+          oklab: [lightness - Number(darkening), a * scale, b * scale],
+          alpha,
+        };
+      }
       const [lightness = 0, chroma = 0, hue = 0, alpha = 1] = body
         .split(/[\s/]+/)
         .map(Number);
@@ -184,12 +218,18 @@ function parseColor(
     case "color-mix": {
       const [space, first = "", second = ""] = splitTopLevel(body);
       const [, firstColor, share] = /^(.*) ([\d.]+)%$/.exec(first) ?? [];
-      if (space === "in oklab" && firstColor !== undefined) {
-        return mix(
+      if (firstColor !== undefined) {
+        const colors = [
           parseColor(firstColor, variables),
           parseColor(second, variables),
-          Number(share) / 100,
-        );
+        ] as const;
+        const firstShare = Number(share) / 100;
+        if (space === "in oklab") {
+          return mix(...colors, firstShare);
+        }
+        if (space === "in srgb") {
+          return mixOpaqueInSrgb(...colors, firstShare);
+        }
       }
       break;
     }

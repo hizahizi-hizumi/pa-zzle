@@ -34,7 +34,7 @@ type TestTubeProps = {
 };
 
 const edgeClassName = cn(
-  playPartStyles.touch,
+  playPartStyles.outlinedTouch,
   "opacity-(--glass-edge-opacity,1)",
 );
 

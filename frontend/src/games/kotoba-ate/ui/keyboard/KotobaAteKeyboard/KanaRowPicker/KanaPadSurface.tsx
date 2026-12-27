@@ -27,7 +27,7 @@ export function KanaPadSurface({ selectedRowIndex }: KanaPadSurfaceProps) {
         aria-hidden="true"
         viewBox={`0 0 ${ROW_COUNT} ${BOTTOM}`}
         preserveAspectRatio="none"
-        className="absolute inset-0 size-full overflow-visible stroke-play-line stroke-(length:--border-width-play-line)"
+        className="absolute inset-0 size-full overflow-visible stroke-play-rule-strong stroke-(length:--border-width-play-rule)"
         strokeLinejoin="round"
       >
         <path

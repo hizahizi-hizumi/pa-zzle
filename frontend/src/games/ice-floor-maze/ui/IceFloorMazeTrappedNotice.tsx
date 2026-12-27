@@ -22,7 +22,7 @@ export function IceFloorMazeTrappedNotice({
   return (
     <div role="status" className="mx-auto w-60 pt-4">
       <p className="text-center text-play-context">{TRAPPED_NOTICE_LABEL}</p>
-      <div className="mt-2 grid grid-cols-2 gap-2">
+      <div className="mt-2 grid grid-cols-2 gap-play-groups">
         <PlayToolButton onClick={onUndo} disabled={!canUndo}>
           <Undo2 className="size-4" />
           {PLAY_OPERATION_LABELS.undo}

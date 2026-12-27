@@ -18,7 +18,6 @@ import type {
 } from "@/games/tsume-shogi/session/session";
 import { isCoveredByTsumeShogiPromotionPicker } from "@/games/tsume-shogi/ui/board/promotion-picker-placement";
 import { TsumeShogiBoardLines } from "@/games/tsume-shogi/ui/board/TsumeShogiBoardLines";
-import { TsumeShogiBoardWood } from "@/games/tsume-shogi/ui/board/TsumeShogiBoardWood";
 import { pieceMotionSelector } from "@/games/tsume-shogi/ui/board/TsumeShogiPieceGlyph/piece-glyph-frame";
 import { TsumeShogiPromotionPicker } from "@/games/tsume-shogi/ui/board/TsumeShogiPromotionPicker";
 import {
@@ -26,10 +25,7 @@ import {
   type TsumeShogiSquareHighlight,
 } from "@/games/tsume-shogi/ui/board/TsumeShogiSquareButton";
 import { formatTsumeShogiRank } from "@/games/tsume-shogi/ui/piece-label";
-import {
-  tsumeShogiBoardSurfaceColor,
-  tsumeShogiToneClassNames,
-} from "@/games/tsume-shogi/ui/tsume-shogi-tone";
+import { tsumeShogiToneClassNames } from "@/games/tsume-shogi/ui/tsume-shogi-tone";
 import { useRejectedPieceFeedback } from "@/games/tsume-shogi/ui/use-rejected-piece-feedback";
 import { cn } from "@/lib/utils";
 
@@ -140,11 +136,10 @@ export function TsumeShogiBoard({
 
   return (
     <div className="grid size-full grid-cols-[var(--board-frame)_minmax(0,1fr)_var(--board-frame)] grid-rows-[var(--board-frame)_minmax(0,1fr)_var(--board-frame)]">
-      <TsumeShogiBoardWood />
       <div
         aria-hidden="true"
         className={cn(
-          "relative col-start-2 row-start-1 grid grid-cols-9 items-center text-center font-semibold text-[max(0.5625rem,calc(var(--board-width)*0.0261))] leading-none",
+          "relative col-start-2 row-start-1 grid grid-cols-9 items-center text-center font-medium text-[max(0.5625rem,calc(var(--board-width)*0.0261))] leading-none",
           tsumeShogiToneClassNames.boardLettering,
         )}
       >
@@ -159,10 +154,7 @@ export function TsumeShogiBoard({
         aria-label="盤"
         {...(spotlitSquares !== null && {
           [TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE]: "",
-          // 盤の面はこの要素の外に敷いていて、地からは読めないので、木の色で薄めるよう渡す。
-          style: getTutorialSpotlightAreaColorStyle(
-            tsumeShogiBoardSurfaceColor,
-          ),
+          style: getTutorialSpotlightAreaColorStyle("var(--play-ground-color)"),
         })}
         className="relative isolate col-start-2 row-start-2 grid grid-cols-9 grid-rows-9"
       >
@@ -226,7 +218,7 @@ export function TsumeShogiBoard({
       <div
         aria-hidden="true"
         className={cn(
-          "relative col-start-3 row-start-2 grid grid-rows-9 font-semibold text-[max(0.53125rem,calc(var(--board-width)*0.0246))] leading-none",
+          "relative col-start-3 row-start-2 grid grid-rows-9 font-medium text-[max(0.53125rem,calc(var(--board-width)*0.0246))] leading-none",
           tsumeShogiToneClassNames.boardLettering,
         )}
       >
