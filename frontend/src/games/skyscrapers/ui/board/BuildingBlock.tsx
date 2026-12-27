@@ -34,7 +34,7 @@ function getRoofFill(
   return light === "visible" ? "var(--city-visible-roof)" : roof;
 }
 
-const V: string = (globalThis as { __v?: { b?: string } }).__v?.b ?? "S";
+const V: string = (globalThis as { __v?: { b?: string } }).__v?.b ?? "P";
 
 function FlatBuilding({ size, height, light = "day", duplicated = false }: BuildingBlockProps) {
   const lit = light === "visible" || light === "completed";
@@ -88,6 +88,72 @@ function FlatBuilding({ size, height, light = "day", duplicated = false }: Build
         ))}
         <rect x={l} y={base - wall - roof} width={w} height={roof} fill={duplicated ? body : "color-mix(in oklab, var(--play-own-color) 22%, white)"} />
         {text(50, base - wall - roof / 2, 36, duplicated ? white : "var(--play-given)")}
+      </>
+    );
+  }
+  if (V === "P" || V === "Q" || V === "R") {
+    const w = V === "Q" ? 94 : 76;
+    const l = 50 - w / 2;
+    const base0 = 41;
+    const step = 52 / Math.max(size - 1, 1);
+    const top = 100 - base0 - step * (height - 1);
+    const ww = w * 0.17;
+    const gap = (w - ww * 3) / 4;
+    const floors = Array.from({ length: height - 1 }, (_, k) =>
+      [0, 1, 2]
+        .map((c) => `M${l + gap + c * (ww + gap)} ${100 - base0 - step * k - step * 0.62}h${ww}v${step * 0.5}h${-ww}z`)
+        .join(""),
+    );
+    return (
+      <>
+        <rect x={l} y={top} width={w} height={100 - top} fill={body} />
+        <path
+          data-windows=""
+          d={floors.join("")}
+          fill={
+            light === "visible"
+              ? white
+              : V === "R"
+                ? "transparent"
+                : light === "hidden"
+                  ? "rgb(0 0 0 / 0.12)"
+                  : "rgb(0 0 0 / 0.3)"
+          }
+        />
+        {light === "completed" &&
+          floors.map((d, k) => (
+            // biome-ignore lint/suspicious/noArrayIndexKey: 試作
+            <path key={k} data-clear-part="floor" data-clear-step={k} d={d} fill={white} />
+          ))}
+        {text(50, 100 - base0 / 2, 39)}
+      </>
+    );
+  }
+  if (V[0] === "N") {
+    const [, kind, wide] = V;
+    const w = wide === "w" ? 94 : wide === "m" ? 76 : 60;
+    const l = 50 - w / 2;
+    const ground = 100;
+    const base0 = 40;
+    const top1 = 7;
+    const step = (100 - top1 - base0) / Math.max(size - 1, 1);
+    const top = ground - base0 - step * (height - 1);
+    const digitY = kind === "t" ? top + base0 / 2 + 1 : ground - base0 / 2;
+    const cols = kind === "2" ? 2 : 3;
+    const win = kind === "2" || kind === "3";
+    const line = kind === "f";
+    const d = Array.from({ length: height - 1 }, (_, k) => {
+      const y = ground - base0 - step * (k + 1) + step * 0.42;
+      if (line) return `M${l} ${ground - base0 - step * k - 0.8}h${w}v1.6h${-w}z`;
+      const gap = w * 0.16;
+      const ww = (w - gap * (cols + 1)) / cols;
+      return Array.from({ length: cols }, (_, c) => `M${l + gap + c * (ww + gap)} ${y}h${ww}v${step * 0.5}h${-ww}z`).join("");
+    }).join("");
+    return (
+      <>
+        <rect x={l} y={top} width={w} height={ground - top} fill={body} />
+        {(win || line) && <path d={d} fill={line ? "var(--play-ground-color)" : white} opacity={line ? 1 : lit ? 1 : 0.42} />}
+        {text(50, digitY, 38)}
       </>
     );
   }
