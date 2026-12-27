@@ -3,9 +3,9 @@ import type { CSSProperties } from "react";
 import { HowToPlayPressHint } from "@/components/HowToPlayPressHint";
 import { HowToPlayTraceHint } from "@/components/HowToPlayTraceHint";
 import { getPlaySceneAttributes } from "@/components/play-scene";
-import { listPearlLoopErasingEdges } from "@/games/pearl-loop/session/session";
 import { BOARD_MARGIN } from "@/games/pearl-loop/ui/board/board-geometry";
 import { PearlLoopBoard } from "@/games/pearl-loop/ui/board/PearlLoopBoard";
+import { getPearlLoopHintPlacement } from "@/games/pearl-loop/ui/PearlLoopHowToPlayDialog/ExampleBoard/hint-placement";
 import {
   findPearlLoopExampleHint,
   getPearlLoopExampleStatus,
@@ -14,23 +14,26 @@ import {
   getPearlLoopFigureBoxStyle,
   pearlLoopExampleCellClassName,
 } from "@/games/pearl-loop/ui/PearlLoopHowToPlayDialog/figure-size";
-import { getPearlLoopHintPlacement } from "@/games/pearl-loop/ui/PearlLoopHowToPlayDialog/TouchableExample/hint-placement";
 import type { PearlLoopTouchableExample } from "@/games/pearl-loop/ui/PearlLoopHowToPlayDialog/use-touchable-example";
 import { pearlLoopGroundDesign } from "@/games/pearl-loop/ui/pearl-loop-ground-design";
 import { cn } from "@/lib/utils";
 
 const sceneAttributes = getPlaySceneAttributes(pearlLoopGroundDesign);
 
-type ExampleBoardProps = { touchable: PearlLoopTouchableExample };
+type ExampleBoardProps = {
+  touchable: PearlLoopTouchableExample;
+  /** 盤の外に先に押す物があるときに、偽にする。 */
+  hinting?: boolean;
+};
 
 function toFigureLength(cells: number): string {
   return `calc(var(--pearl-loop-figure-cell) * ${cells})`;
 }
 
-export function ExampleBoard({ touchable }: ExampleBoardProps) {
+export function ExampleBoard({ touchable, hinting = true }: ExampleBoardProps) {
   const { example, stage } = touchable;
   const { board } = example.definition;
-  const hint = findPearlLoopExampleHint(example);
+  const hint = hinting ? findPearlLoopExampleHint(example) : null;
 
   function renderHint() {
     if (hint === null) {
@@ -74,14 +77,12 @@ export function ExampleBoard({ touchable }: ExampleBoardProps) {
           edgeStates={example.session.puzzleState}
           status={getPearlLoopExampleStatus(example)}
           stage={stage}
-          erasingEdges={listPearlLoopErasingEdges(example.session)}
+          inputMode={example.inputMode}
           interactionDisabled={stage !== "playing"}
-          onTapEdge={touchable.tapEdge}
           onCycleEdge={touchable.cycleEdge}
           onBeginStroke={touchable.beginStroke}
           onMoveStroke={touchable.moveStroke}
           onEndStroke={touchable.endStroke}
-          onCancelStroke={touchable.cancelStroke}
           onClearAnimationComplete={touchable.completeClearAnimation}
         />
       </div>

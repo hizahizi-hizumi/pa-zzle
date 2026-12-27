@@ -48,6 +48,10 @@ function trace(...cells: readonly number[]): PearlLoopTutorialAction[] {
   ];
 }
 
+function press(edge: number): PearlLoopTutorialAction {
+  return { type: "cycle", edge, direction: "forward" };
+}
+
 const started = finishTutorialIntro(startTutorial(pearlLoopTutorial));
 
 function performAll(
@@ -400,8 +404,8 @@ describe("手を引いている間", () => {
 
   test.each([
     ["真珠を避けて印のマスまで引く", trace(25, 26, 32, 33), blackStep],
-    ["手順に無い境目を押す", [{ type: "tap", edge: 0 }] as const, blackStep],
-    ["前の手順の糸をなぞって消す", trace(18, 19), blackStep],
+    ["手順に無い境目を押す", [press(0)], blackStep],
+    ["前の手順の糸を押す", [press(edgeBetween(18, 19))], blackStep],
     ["離れた所に引く", trace(3, 4), loopStep],
   ])(
     "%s と、離したときに元に戻し、今の手順で何をするかを言えるようにすること",
@@ -582,7 +586,7 @@ describe("手を引いている間", () => {
   );
 
   test.each([
-    ["離れた境目を押して×を付ける", [{ type: "tap", edge: 0 }] as const],
+    ["離れた境目を押して糸を引く", [press(edgeBetween(3, 9))]],
     ["離れた所に糸を引く", trace(3, 4, 5, 11, 10)],
     ["マスの真ん中を押す", [{ type: "press-cell" }] as const],
   ])(
@@ -601,17 +605,15 @@ describe("手を引いている間", () => {
     },
   );
 
-  test("違反の糸を消すと、残った手順の外の糸も一緒に消し、手順に無い手とは言わないこと", () => {
+  test("違反の糸を押すと×に変え、残った手順の外の糸も一緒に消し、手順に無い手とは言わないこと", () => {
     const broken = performAll(trace(25, 31, 32, 26, 20), blackStep);
 
-    const fixed = performAll(
-      [{ type: "tap", edge: edgeBetween(32, 26) }],
-      broken,
-    );
+    const fixed = performAll([press(edgeBetween(32, 26))], broken);
 
     expect(broken.violated).toBe(true);
     expect(fixed.violated).toBe(false);
     expect(fixed.boardState.offStep).toBe(false);
+    expect(getEdgeStates(fixed)[edgeBetween(32, 26)]).toBe("cross");
     expect(
       getEdgeStates(fixed).filter(
         (state, edge) => state === "thread" && solution[edge] !== "thread",
@@ -619,12 +621,12 @@ describe("手を引いている間", () => {
     ).toEqual([]);
   });
 
-  test("キーボードだけでも、全部の手順を終えられること", () => {
+  test("境目を押すだけでも、全部の手順を終えられること", () => {
     const actions = pearlLoopTutorial.steps.flatMap(({ path }) =>
       path
         .slice(1)
         .map((cell, index) => edgeBetween(path[index]!, cell))
-        .map((edge) => ({ type: "cycle", edge }) as const),
+        .map(press),
     );
 
     const progress = performAll(actions);
@@ -633,14 +635,36 @@ describe("手を引いている間", () => {
     expect(getEdgeStates(progress)).toEqual(getEdgeStates(handedOver));
   });
 
-  test("キーボードで手順の糸をもう一度変えると、×にせずに消すこと", () => {
-    const edge = edgeBetween(31, 32);
-    const cycle = { type: "cycle", edge } as const;
+  test("前の手順までに引いた糸の上をなぞっても、手順に無い手とは言わないこと", () => {
+    const progress = performAll(trace(18, 19), blackStep);
 
-    const progress = performAll([cycle, cycle], blackStep);
-
-    expect(getEdgeStates(progress)[edge]).toBeNull();
+    expect(getEdgeStates(progress)).toEqual(getEdgeStates(blackStep));
     expect(progress.boardState.offStep).toBe(false);
+  });
+
+  describe("手順の糸を押して×にした場合", () => {
+    const edge = edgeBetween(31, 32);
+    const crossed = performAll([press(edge), press(edge)], blackStep);
+
+    test("×を残し、手順に無い手とは言わないこと", () => {
+      const { offStep } = crossed.boardState;
+
+      expect(getEdgeStates(crossed)[edge]).toBe("cross");
+      expect(offStep).toBe(false);
+    });
+
+    test("もう一度押すと、×を消すこと", () => {
+      const emptied = performAll([press(edge)], crossed);
+
+      expect(getEdgeStates(emptied)[edge]).toBeNull();
+    });
+
+    test("×の所をなぞって、手順を終えられること", () => {
+      const progress = performAll(trace(19, 25, 31, 32, 33), crossed);
+
+      expect(progress.stepIndex).toBe(2);
+      expect(getEdgeStates(progress)).toEqual(getEdgeStates(whiteStep));
+    });
   });
 });
 
@@ -715,6 +739,17 @@ describe("getPearlLoopTutorialStepGuide", () => {
       expect(shown).toEqual([expected, expected, expected]);
     },
   );
+
+  test("手順の糸を通す所に×があれば、なぞると糸に変わることを言うこと", () => {
+    const edge = edgeBetween(13, 14);
+
+    const guide = guideAfter(loopStep, [press(edge), press(edge)]);
+
+    expect(guide.message).toEqual({
+      headline: guide.step.message.headline,
+      detail: "×の所もなぞると糸に変わります",
+    });
+  });
 
   test("なぞっている間は、触る前の一言のままにすること", () => {
     const [begin, move] = trace(13, 14);
@@ -871,6 +906,15 @@ describe("findPearlLoopTutorialHint", () => {
       expect(hint?.cues.map(({ cell }) => cell)).toEqual(cells);
     },
   );
+
+  test("次に糸を通す所に×があれば、なぞると糸に変わることを言うこと", () => {
+    const edge = edgeBetween(15, 16);
+    const { boardState } = performAll([press(edge), press(edge)], handedOver);
+
+    const hint = findPearlLoopTutorialHint(boardState);
+
+    expect(hint?.message.detail).toBe("×の所もなぞると糸に変わります");
+  });
 
   test("答えに無い糸があれば、その糸を示すこと", () => {
     const { boardState } = performAll(trace(3, 9), handedOver);

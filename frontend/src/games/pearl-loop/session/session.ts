@@ -12,8 +12,9 @@ import {
   applyPearlLoopStroke,
   cyclePearlLoopEdge,
   movePearlLoopStroke,
+  type PearlLoopCycleDirection,
+  type PearlLoopInputMode,
   type PearlLoopStrokeCells,
-  tapPearlLoopEdge,
 } from "@/games/pearl-loop/puzzle/transitions";
 import { type GameSession, getClearedSessionElapsedMs } from "@/games/session";
 
@@ -73,17 +74,24 @@ function clearIfSolved(
     : session;
 }
 
-function changeEdge(
+export function cyclePearlLoopSessionEdge(
   session: PearlLoopSession,
+  edge: number,
+  direction: PearlLoopCycleDirection,
   operatedAt: number,
-  change: (edgeStates: PearlLoopEdgeStates) => PearlLoopEdgeStates,
+  inputMode: PearlLoopInputMode = "thread",
 ): PearlLoopSession {
   if (session.status !== "playing") {
     return session;
   }
 
   const settled = endPearlLoopSessionStroke(session);
-  const puzzleState = change(settled.puzzleState);
+  const puzzleState = cyclePearlLoopEdge(
+    settled.puzzleState,
+    edge,
+    direction,
+    inputMode,
+  );
   return puzzleState === settled.puzzleState
     ? session
     : clearIfSolved(
@@ -94,26 +102,6 @@ function changeEdge(
         },
         operatedAt,
       );
-}
-
-export function tapPearlLoopSessionEdge(
-  session: PearlLoopSession,
-  edge: number,
-  operatedAt: number,
-): PearlLoopSession {
-  return changeEdge(session, operatedAt, (edgeStates) =>
-    tapPearlLoopEdge(edgeStates, edge),
-  );
-}
-
-export function cyclePearlLoopSessionEdge(
-  session: PearlLoopSession,
-  edge: number,
-  operatedAt: number,
-): PearlLoopSession {
-  return changeEdge(session, operatedAt, (edgeStates) =>
-    cyclePearlLoopEdge(edgeStates, edge),
-  );
 }
 
 export function beginPearlLoopSessionStroke(
@@ -134,27 +122,30 @@ export function movePearlLoopSessionStroke(
   session: PearlLoopSession,
   cell: number,
   operatedAt: number,
+  inputMode: PearlLoopInputMode = "thread",
 ): PearlLoopSession {
   if (session.status !== "playing" || session.activeStroke === null) {
     return session;
   }
 
-  const { activeStroke, problem } = session;
+  const { activeStroke, problem, puzzleState } = session;
   const cells = movePearlLoopStroke(problem.board, activeStroke.cells, cell);
-  return cells === activeStroke.cells
-    ? session
-    : clearIfSolved(
-        {
-          ...session,
-          puzzleState: applyPearlLoopStroke(
-            problem.board,
-            activeStroke.edgeStatesBefore,
-            cells,
-          ),
-          activeStroke: { ...activeStroke, cells },
-        },
-        operatedAt,
-      );
+  if (cells === activeStroke.cells) {
+    return session;
+  }
+  const moved: PearlLoopSession = {
+    ...session,
+    activeStroke: { ...activeStroke, cells },
+  };
+  const traced = applyPearlLoopStroke(
+    problem.board,
+    activeStroke.edgeStatesBefore,
+    cells,
+    inputMode,
+  );
+  return haveSamePearlLoopEdges(traced, puzzleState)
+    ? moved
+    : clearIfSolved({ ...moved, puzzleState: traced }, operatedAt);
 }
 
 export function endPearlLoopSessionStroke(
@@ -174,29 +165,6 @@ export function endPearlLoopSessionStroke(
     activeStroke: null,
     ...(changed && { history: [...session.history, edgeStatesBefore] }),
   };
-}
-
-/** 今のなぞりが消している糸。指を離すまでは、離せば消えることを示し、行き過ぎれば引いた糸に戻る。 */
-export function listPearlLoopErasingEdges({
-  puzzleState,
-  activeStroke,
-}: PearlLoopSession): number[] {
-  return (activeStroke?.edgeStatesBefore ?? []).flatMap((before, edge) =>
-    before === "thread" && puzzleState[edge] !== "thread" ? [edge] : [],
-  );
-}
-
-/** 端末がなぞりを打ち切ったときに、なぞる前の盤面へ戻す。 */
-export function cancelPearlLoopSessionStroke(
-  session: PearlLoopSession,
-): PearlLoopSession {
-  return session.activeStroke === null
-    ? session
-    : {
-        ...session,
-        puzzleState: session.activeStroke.edgeStatesBefore,
-        activeStroke: null,
-      };
 }
 
 export function canRestartPearlLoopSession(session: PearlLoopSession): boolean {
