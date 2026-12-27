@@ -11,6 +11,9 @@ import {
 import { LOT_UNITS } from "@/games/skyscrapers/ui/board/building-geometry";
 import { LotMemo } from "@/games/skyscrapers/ui/board/LotMemo";
 
+/** 選んだマスを囲む線の、`LOT_UNITS` の座標での太さ。 */
+const SELECTED_FRAME_WIDTH = 7;
+
 type CityScenePosition = { row: number; column: number };
 
 export type DemolishedBuilding = { cellIndex: number; height: number };
@@ -30,18 +33,11 @@ type CitySceneProps = {
   completed?: boolean;
 };
 
-function getLight(
-  lot: SkyscrapersLotView,
-  onSightline: boolean,
-  completed: boolean,
-): BuildingLight {
+function getLight(hidden: boolean, completed: boolean): BuildingLight {
   if (completed) {
     return "completed";
   }
-  if (!onSightline) {
-    return "day";
-  }
-  return lot.visibleFromViewpoint ? "visible" : "hidden";
+  return hidden ? "hidden" : "day";
 }
 
 /** 街の絵はすべてこの1枚の SVG に描き、マスと絵の座標を1つにそろえる。 */
@@ -75,6 +71,14 @@ export function CityScene({
     selectedCellIndex === null || completed
       ? null
       : getPosition(selectedCellIndex);
+  const selectedLot =
+    selectedCellIndex === null ? null : (lots[selectedCellIndex] ?? null);
+  /** 選んだマスに光が届いている間は、面を塗ると見えるビルの数に入らないように見えるので、内側の線で示す。 */
+  const selectedLotLit =
+    selectedCellIndex !== null &&
+    sightline.includes(selectedCellIndex) &&
+    (selectedLot?.height === null ||
+      selectedLot?.visibleFromViewpoint === true);
   const buildings = lots.flatMap((lot, cellIndex) =>
     lot.height === null ? [] : [{ lot, cellIndex, height: lot.height }],
   );
@@ -142,16 +146,6 @@ export function CityScene({
       className="absolute inset-0 size-full overflow-visible"
     >
       {lots.map((_, cellIndex) => renderLot(cellIndex))}
-      {/* 合った行や列の、見えるビルのマスを明るくする面。動きのためだけに置き、動いていない間は見せない。空き地の色を直に変えると、`color-mix` の色からの途中で Chromium が違う色を出す。 */}
-      {buildings.map(({ cellIndex }) => (
-        <rect
-          key={cellIndex}
-          data-lot-glow={cellIndex}
-          {...getLotRect(getPosition(cellIndex))}
-          fill="var(--city-lamp)"
-          opacity={0}
-        />
-      ))}
       {viewpoint !== null && !completed && renderLamp(viewpoint)}
       {sightedBuildings.map(
         ({ lot, cellIndex, distance }) =>
@@ -167,12 +161,36 @@ export function CityScene({
             />
           ),
       )}
-      {selected !== null && (
+      {selected !== null &&
+        (selectedLotLit ? (
+          <rect
+            x={selected.column * LOT_UNITS + SELECTED_FRAME_WIDTH / 2}
+            y={selected.row * LOT_UNITS + SELECTED_FRAME_WIDTH / 2}
+            width={LOT_UNITS - SELECTED_FRAME_WIDTH}
+            height={LOT_UNITS - SELECTED_FRAME_WIDTH}
+            strokeWidth={SELECTED_FRAME_WIDTH}
+            className="fill-none stroke-play-selected"
+          />
+        ) : (
+          <rect
+            {...getLotRect(selected)}
+            className={playPartStyles.selectedFace}
+          />
+        ))}
+      {/* 合った行や列の見えるビルと、完成した街のビルのマスを明るくする面。合った光は動きのためだけに置き、動いていない間は見せない。空き地の色を直に変えると、`color-mix` の色からの途中で Chromium が違う色を出す。 */}
+      {buildings.map(({ cellIndex, height: buildingHeight }) => (
         <rect
-          {...getLotRect(selected)}
-          className={playPartStyles.selectedFace}
+          key={cellIndex}
+          {...getLotRect(getPosition(cellIndex))}
+          fill="var(--city-lamp)"
+          {...(completed
+            ? {
+                "data-clear-part": "lot",
+                "data-clear-step": buildingHeight - 1,
+              }
+            : { "data-lot-glow": cellIndex, opacity: 0 })}
         />
-      )}
+      ))}
       <path
         className={playPartStyles.rule}
         d={[
@@ -192,33 +210,41 @@ export function CityScene({
           </g>
         ),
       )}
-      {buildings.map(({ lot, cellIndex, height: buildingHeight }) => (
-        <g key={cellIndex} transform={getLotTransform(cellIndex)}>
-          <g data-building={cellIndex}>
-            <BuildingBlock
-              size={size}
-              height={buildingHeight}
-              light={getLight(lot, sightline.includes(cellIndex), completed)}
-              duplicated={lot.duplicated}
-            />
-            {/* 光が届くまでの姿。動きのためだけに置き、動いていない間は見せない。 */}
-            {!completed && sightline.includes(cellIndex) && (
+      {buildings.map(({ lot, cellIndex, height: buildingHeight }) => {
+        const distance = completed ? -1 : sightline.indexOf(cellIndex);
+        const hidden = distance >= 0 && !lot.visibleFromViewpoint;
+        const building = { size, height: buildingHeight };
+        return (
+          <g key={cellIndex} transform={getLotTransform(cellIndex)}>
+            <g data-building={cellIndex}>
               <g
-                key={viewpointKey}
-                data-sight-unlit=""
-                data-sight-distance={sightline.indexOf(cellIndex)}
-                opacity={0}
+                key={`${viewpointKey}:${hidden}`}
+                {...(hidden && {
+                  "data-sight-shade": "",
+                  "data-sight-distance": distance,
+                })}
               >
                 <BuildingBlock
-                  size={size}
-                  height={buildingHeight}
+                  {...building}
+                  light={getLight(hidden, completed)}
                   duplicated={lot.duplicated}
                 />
               </g>
-            )}
+              {/* 光が届くまでの姿。動きのためだけに置き、動いていない間は見せない。 */}
+              {hidden && (
+                <g
+                  key={viewpointKey}
+                  data-sight-unlit=""
+                  data-sight-distance={distance}
+                  opacity={0}
+                >
+                  <BuildingBlock {...building} duplicated={lot.duplicated} />
+                </g>
+              )}
+            </g>
           </g>
-        </g>
-      ))}
+        );
+      })}
       {demolished !== null && (
         <g transform={getLotTransform(demolished.cellIndex)}>
           <g data-demolished-building opacity={0}>

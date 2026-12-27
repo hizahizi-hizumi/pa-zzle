@@ -147,7 +147,7 @@ export function SkyscrapersPlay({
         <main className="aspect-square min-h-0 w-full max-sm:my-auto lg:landscape:h-full lg:landscape:w-auto lg:landscape:min-w-0">
           <SkyscrapersClearAnimation
             active={progress === "clearing"}
-            floorCount={city.size}
+            citySize={city.size}
             onComplete={onClearAnimationComplete}
           >
             <SkyscrapersBoard

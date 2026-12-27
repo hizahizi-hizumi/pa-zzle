@@ -1,7 +1,4 @@
-import {
-  cityColors,
-  getBuildingColors,
-} from "@/games/skyscrapers/ui/city-colors";
+import { cityColors } from "@/games/skyscrapers/ui/city-colors";
 import { skyscrapersGroundDesign } from "@/games/skyscrapers/ui/skyscrapers-ground-design";
 import { createPlayColorMeter } from "@/testing/play-colors";
 
@@ -11,37 +8,41 @@ const { getContrastRatio, getContrastRatioAcrossSplit } = createPlayColorMeter(
 
 describe("cityColors", () => {
   const cases = [
-    [
-      "いちばん低い屋上の数字と屋上",
-      cityColors["roof-ink"],
-      cityColors["low-roof"],
-      7,
-    ],
-    [
-      "いちばん高い屋上の数字と屋上",
-      cityColors["roof-ink"],
-      cityColors["tall-roof"],
-      7,
-    ],
-    [
-      "見えるビルの数字と屋上",
-      cityColors["roof-ink"],
-      cityColors["visible-roof"],
-      7,
-    ],
+    ["ビルの数字と屋上", "var(--play-touch)", "var(--play-own-color)", 4.5],
     [
       "並んだビルの数字と赤い屋上",
-      cityColors["duplicated-ink"],
-      cityColors["duplicated-roof"],
+      "var(--play-touch)",
+      "var(--play-wrong)",
       4.5,
     ],
+    ["ビルの影と空き地", cityColors.shadow, "var(--play-ground-color)", 1.27],
+    [
+      "ビルの影と、選んだ行と列の空き地",
+      cityColors.shadow,
+      "var(--play-related)",
+      1.27,
+    ],
+    ["ビルの影と、選んだマス", cityColors.shadow, "var(--play-selected)", 1.27],
+    ["ビルの影と、見ている行の光", cityColors.shadow, cityColors.lamp, 1.27],
     ["外の数字と札", "var(--play-given)", "var(--play-touch)", 7],
     ["外の数字の札と地", "var(--play-touch)", "var(--play-ground-color)", 1.27],
     [
-      "隠れて陰になったビルの数字と屋上",
-      cityColors["roof-ink"],
-      `color-mix(in oklab, #1c3b28 40%, ${cityColors["tall-roof"]})`,
+      "隠れたビルの数字と屋上",
+      "var(--play-touch)",
+      cityColors["hidden-roof"],
       3,
+    ],
+    [
+      "隠れたビルの屋上とマス",
+      cityColors["hidden-roof"],
+      cityColors["hidden-lot"],
+      1.27,
+    ],
+    [
+      "隠れたビルの影とマス",
+      cityColors["hidden-shadow"],
+      cityColors["hidden-lot"],
+      1.27,
     ],
     ["見ている外の数字と札", "var(--play-touch)", "var(--play-own-color)", 4.5],
     [
@@ -124,29 +125,4 @@ test("境目の明るい側の隠れたビルのマスと、濃い側の空き�
   const ratio = getContrastRatioAcrossSplit(cityColors["hidden-lot"]);
 
   expect(ratio).toBeGreaterThanOrEqual(1.1);
-});
-
-describe("getBuildingColors", () => {
-  test.each([1, 7])(
-    "高さ %i の壁の上で、普段の窓も、見えるビルの明るい窓も見分けられること",
-    (height) => {
-      const { wall } = getBuildingColors((height - 1) / 6);
-      const windowRatio = getContrastRatio(cityColors.window, wall);
-      const litWindowRatio = getContrastRatio(cityColors["lit-window"], wall);
-
-      expect(windowRatio).toBeGreaterThanOrEqual(1.27);
-      expect(litWindowRatio).toBeGreaterThanOrEqual(3);
-    },
-  );
-
-  test("高いビルほど壁を濃くすること", () => {
-    const brightnesses = [1, 2, 3, 4, 5, 6, 7].map((height) =>
-      getContrastRatio(getBuildingColors((height - 1) / 6).wall, "black"),
-    );
-
-    expect(brightnesses).toEqual(
-      brightnesses.toSorted((left, right) => right - left),
-    );
-    expect(new Set(brightnesses).size).toBe(brightnesses.length);
-  });
 });

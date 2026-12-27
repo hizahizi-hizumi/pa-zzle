@@ -401,7 +401,7 @@ export function SkyscrapersTutorial({
         <div className="min-h-0 flex-1">
           <SkyscrapersClearAnimation
             active={phase === "solved"}
-            floorCount={SKYSCRAPERS_TUTORIAL_BOARD_SIZE}
+            citySize={SKYSCRAPERS_TUTORIAL_BOARD_SIZE}
             onComplete={handleClearAnimationComplete}
           >
             <TutorialCrossFadeIntroScene

@@ -87,15 +87,8 @@ const GLOW_HOLD_MS = 480;
 const GLOW_SWITCH_MS = 60;
 const SIGN_FADE_MS = 200;
 
-/** 外の数字を押して見たときの、見えるビルと同じ色。 */
-const buildingGlowFills = {
-  "[data-windows]": "var(--city-lit-window)",
-  // 重複の赤い屋上には付いていない印なので、赤は明るくしている間も変わらない。
-  "[data-roof]": "var(--city-visible-roof)",
-} as const;
-
 function animateGlow(
-  element: Element | null | undefined,
+  element: Element | null,
   lit: Keyframe,
   startMs: number,
   endMs: number,
@@ -120,7 +113,7 @@ export type MatchedSightline = {
   startMs: number;
 };
 
-/** 全部建って数字と合った札から光を送り、見えるビルを手前から順に明るくし、全部を一緒に戻す。 */
+/** 全部建って数字と合った札から光を送り、見えるビルのマスを手前から順に明るくし、全部を一緒に戻す。 */
 export function animateMatchedSightline(
   board: HTMLElement,
   { clueKey, visibleBuildings, startMs }: MatchedSightline,
@@ -150,28 +143,16 @@ export function animateMatchedSightline(
     sign?.querySelectorAll("[data-sign-face]") ?? [],
     (face) => animateGlow(face, { fill: "var(--city-lamp)" }, startMs, endMs),
   );
-  const buildingGlows = visibleBuildings.flatMap(({ cellIndex, distance }) => {
-    const arrivalMs = getArrivalMs(distance);
-    const building = board.querySelector(`[data-building="${cellIndex}"]`);
-    return [
-      animateGlow(
-        board.querySelector(`[data-lot-glow="${cellIndex}"]`),
-        { opacity: 1 },
-        arrivalMs,
-        endMs,
-      ),
-      ...Object.entries(buildingGlowFills).map(([selector, fill]) =>
-        animateGlow(
-          building?.querySelector(selector),
-          { fill },
-          arrivalMs,
-          endMs,
-        ),
-      ),
-    ];
-  });
+  const lotGlows = visibleBuildings.map(({ cellIndex, distance }) =>
+    animateGlow(
+      board.querySelector(`[data-lot-glow="${cellIndex}"]`),
+      { opacity: 1 },
+      getArrivalMs(distance),
+      endMs,
+    ),
+  );
   return {
-    animations: listStarted([signFade, ...signFaces, ...buildingGlows]),
+    animations: listStarted([signFade, ...signFaces, ...lotGlows]),
     endMs,
   };
 }
