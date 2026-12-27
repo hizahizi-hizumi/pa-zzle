@@ -7,7 +7,10 @@ import {
   isNonNegativeInteger,
   isRecordObject,
 } from "@pa-zzle/shared/type-guards";
-import type { PlayRecordDefinition } from "@/features/records/play-record-definition";
+import {
+  createPlayRecordDefinition,
+  createPlayRecordValueReader,
+} from "@/features/records/play-record-definition";
 import { parseDifficultyLevel } from "@/games/difficulty";
 import type { ReflectionDifficulty } from "@/games/reflection/difficulty";
 import {
@@ -175,57 +178,27 @@ export function createReflectionPlayRecord({
   };
 }
 
-export function getReflectionPlayRecordScore(
-  record: PlayRecord,
-): number | null {
-  if (!isReflectionPlayRecord(record)) {
-    return null;
-  }
+export const getReflectionPlayRecordScore = createPlayRecordValueReader(
+  isReflectionPlayRecord,
+  ({ payload: { workload, performance } }) =>
+    calculateReflectionPlayScore({
+      elapsedMs: performance.elapsedMs,
+      workload,
+    }).total,
+);
 
-  const { workload, performance } = record.payload;
-  return calculateReflectionPlayScore({
-    elapsedMs: performance.elapsedMs,
-    workload,
-  }).total;
-}
+export const getReflectionPlayRecordTimeDelta = createPlayRecordValueReader(
+  isReflectionPlayRecord,
+  ({ payload: { workload, performance } }) =>
+    calculateReflectionTimeDeltaMs({
+      elapsedMs: performance.elapsedMs,
+      workload,
+    }),
+);
 
-export function getReflectionPlayRecordTimeDelta(
-  record: PlayRecord,
-): number | null {
-  if (!isReflectionPlayRecord(record)) {
-    return null;
-  }
-
-  const { workload, performance } = record.payload;
-  return calculateReflectionTimeDeltaMs({
-    elapsedMs: performance.elapsedMs,
-    workload,
-  });
-}
-
-export type ReflectionPlayRecordMetricId = "play-score" | "time-delta-ms";
-
-export const reflectionPlayRecordDefinition = {
+export const reflectionPlayRecordDefinition = createPlayRecordDefinition({
   gameId: REFLECTION_GAME_ID,
   isRecord: isReflectionPlayRecord,
-  getComparisonKey(record) {
-    return isReflectionPlayRecord(record) ? record.payload.difficulty : null;
-  },
-  getClearPerformance(record) {
-    return isReflectionPlayRecord(record)
-      ? { elapsedMs: record.payload.performance.elapsedMs }
-      : null;
-  },
-  personalBestMetrics: [
-    {
-      id: "play-score",
-      direction: "higher",
-      getValue: getReflectionPlayRecordScore,
-    },
-    {
-      id: "time-delta-ms",
-      direction: "lower",
-      getValue: getReflectionPlayRecordTimeDelta,
-    },
-  ],
-} satisfies PlayRecordDefinition<ReflectionPlayRecordMetricId>;
+  getScore: getReflectionPlayRecordScore,
+  getTimeDelta: getReflectionPlayRecordTimeDelta,
+});

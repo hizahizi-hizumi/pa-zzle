@@ -7,7 +7,10 @@ import {
   isNonNegativeInteger,
   isRecordObject,
 } from "@pa-zzle/shared/type-guards";
-import type { PlayRecordDefinition } from "@/features/records/play-record-definition";
+import {
+  createPlayRecordDefinition,
+  createPlayRecordValueReader,
+} from "@/features/records/play-record-definition";
 import { parseDifficultyLevel } from "@/games/difficulty";
 import type { LoopPuzzleDifficulty } from "@/games/loop-puzzle/difficulty";
 import {
@@ -152,57 +155,27 @@ export function createLoopPuzzlePlayRecord({
   };
 }
 
-export function getLoopPuzzlePlayRecordScore(
-  record: PlayRecord,
-): number | null {
-  if (!isLoopPuzzlePlayRecord(record)) {
-    return null;
-  }
+export const getLoopPuzzlePlayRecordScore = createPlayRecordValueReader(
+  isLoopPuzzlePlayRecord,
+  ({ payload: { workload, performance } }) =>
+    calculateLoopPuzzlePlayScore({
+      elapsedMs: performance.elapsedMs,
+      workload,
+    }).total,
+);
 
-  const { workload, performance } = record.payload;
-  return calculateLoopPuzzlePlayScore({
-    elapsedMs: performance.elapsedMs,
-    workload,
-  }).total;
-}
+export const getLoopPuzzlePlayRecordTimeDelta = createPlayRecordValueReader(
+  isLoopPuzzlePlayRecord,
+  ({ payload: { workload, performance } }) =>
+    calculateLoopPuzzleTimeDeltaMs({
+      elapsedMs: performance.elapsedMs,
+      workload,
+    }),
+);
 
-export function getLoopPuzzlePlayRecordTimeDelta(
-  record: PlayRecord,
-): number | null {
-  if (!isLoopPuzzlePlayRecord(record)) {
-    return null;
-  }
-
-  const { workload, performance } = record.payload;
-  return calculateLoopPuzzleTimeDeltaMs({
-    elapsedMs: performance.elapsedMs,
-    workload,
-  });
-}
-
-export type LoopPuzzlePlayRecordMetricId = "play-score" | "time-delta-ms";
-
-export const loopPuzzlePlayRecordDefinition = {
+export const loopPuzzlePlayRecordDefinition = createPlayRecordDefinition({
   gameId: LOOP_PUZZLE_GAME_ID,
   isRecord: isLoopPuzzlePlayRecord,
-  getComparisonKey(record) {
-    return isLoopPuzzlePlayRecord(record) ? record.payload.difficulty : null;
-  },
-  getClearPerformance(record) {
-    return isLoopPuzzlePlayRecord(record)
-      ? { elapsedMs: record.payload.performance.elapsedMs }
-      : null;
-  },
-  personalBestMetrics: [
-    {
-      id: "play-score",
-      direction: "higher",
-      getValue: getLoopPuzzlePlayRecordScore,
-    },
-    {
-      id: "time-delta-ms",
-      direction: "lower",
-      getValue: getLoopPuzzlePlayRecordTimeDelta,
-    },
-  ],
-} satisfies PlayRecordDefinition<LoopPuzzlePlayRecordMetricId>;
+  getScore: getLoopPuzzlePlayRecordScore,
+  getTimeDelta: getLoopPuzzlePlayRecordTimeDelta,
+});

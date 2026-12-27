@@ -7,7 +7,10 @@ import {
   isNonNegativeInteger,
   isRecordObject,
 } from "@pa-zzle/shared/type-guards";
-import type { PlayRecordDefinition } from "@/features/records/play-record-definition";
+import {
+  createPlayRecordDefinition,
+  createPlayRecordValueReader,
+} from "@/features/records/play-record-definition";
 import { parseDifficultyLevel } from "@/games/difficulty";
 import type { SkyscrapersDifficulty } from "@/games/skyscrapers/difficulty";
 import {
@@ -151,62 +154,34 @@ export function createSkyscrapersPlayRecord({
   };
 }
 
-function getSkyscrapersPlayRecordScore(record: PlayRecord): number | null {
-  if (!isSkyscrapersPlayRecord(record)) {
-    return null;
-  }
+const getSkyscrapersPlayRecordScore = createPlayRecordValueReader(
+  isSkyscrapersPlayRecord,
+  ({ payload: { workload, performance } }) =>
+    calculateSkyscrapersPlayScore({ ...performance, workload }).total,
+);
 
-  const { workload, performance } = record.payload;
-  return calculateSkyscrapersPlayScore({ ...performance, workload }).total;
-}
+const getSkyscrapersPlayRecordTimeDelta = createPlayRecordValueReader(
+  isSkyscrapersPlayRecord,
+  ({ payload: { workload, performance } }) =>
+    calculateSkyscrapersTimeDeltaMs({
+      elapsedMs: performance.elapsedMs,
+      workload,
+    }),
+);
 
-function getSkyscrapersPlayRecordTimeDelta(record: PlayRecord): number | null {
-  if (!isSkyscrapersPlayRecord(record)) {
-    return null;
-  }
-
-  const { workload, performance } = record.payload;
-  return calculateSkyscrapersTimeDeltaMs({
-    elapsedMs: performance.elapsedMs,
-    workload,
-  });
-}
-
-export type SkyscrapersPlayRecordMetricId =
-  | "play-score"
-  | "time-delta-ms"
-  | "retraction-count";
-
-export const skyscrapersPlayRecordDefinition = {
+export const skyscrapersPlayRecordDefinition = createPlayRecordDefinition({
   gameId: SKYSCRAPERS_GAME_ID,
   isRecord: isSkyscrapersPlayRecord,
-  getComparisonKey(record) {
-    return isSkyscrapersPlayRecord(record) ? record.payload.difficulty : null;
-  },
-  getClearPerformance(record) {
-    return isSkyscrapersPlayRecord(record)
-      ? { elapsedMs: record.payload.performance.elapsedMs }
-      : null;
-  },
-  personalBestMetrics: [
-    {
-      id: "play-score",
-      direction: "higher",
-      getValue: getSkyscrapersPlayRecordScore,
-    },
-    {
-      id: "time-delta-ms",
-      direction: "lower",
-      getValue: getSkyscrapersPlayRecordTimeDelta,
-    },
+  getScore: getSkyscrapersPlayRecordScore,
+  getTimeDelta: getSkyscrapersPlayRecordTimeDelta,
+  additionalMetrics: [
     {
       id: "retraction-count",
       direction: "lower",
-      getValue(record) {
-        return isSkyscrapersPlayRecord(record)
-          ? record.payload.performance.retractionCount
-          : null;
-      },
+      getValue: createPlayRecordValueReader(
+        isSkyscrapersPlayRecord,
+        ({ payload }) => payload.performance.retractionCount,
+      ),
     },
   ],
-} satisfies PlayRecordDefinition<SkyscrapersPlayRecordMetricId>;
+});

@@ -7,7 +7,10 @@ import {
   isNonNegativeInteger,
   isRecordObject,
 } from "@pa-zzle/shared/type-guards";
-import type { PlayRecordDefinition } from "@/features/records/play-record-definition";
+import {
+  createPlayRecordDefinition,
+  createPlayRecordValueReader,
+} from "@/features/records/play-record-definition";
 import { parseDifficultyLevel } from "@/games/difficulty";
 import type { LineConnectDifficulty } from "@/games/line-connect/difficulty";
 import {
@@ -156,66 +159,34 @@ export function createLineConnectPlayRecord({
   };
 }
 
-export function getLineConnectPlayRecordScore(
-  record: PlayRecord,
-): number | null {
-  if (!isLineConnectPlayRecord(record)) {
-    return null;
-  }
+export const getLineConnectPlayRecordScore = createPlayRecordValueReader(
+  isLineConnectPlayRecord,
+  ({ payload: { workload, performance } }) =>
+    calculateLineConnectPlayScore({ ...performance, workload }).total,
+);
 
-  const { workload, performance } = record.payload;
-  return calculateLineConnectPlayScore({ ...performance, workload }).total;
-}
+export const getLineConnectPlayRecordTimeDelta = createPlayRecordValueReader(
+  isLineConnectPlayRecord,
+  ({ payload: { workload, performance } }) =>
+    calculateTimeDeltaMs(
+      performance.elapsedMs,
+      calculateLineConnectSpeedScoreRule(workload),
+    ),
+);
 
-export function getLineConnectPlayRecordTimeDelta(
-  record: PlayRecord,
-): number | null {
-  if (!isLineConnectPlayRecord(record)) {
-    return null;
-  }
-
-  const { workload, performance } = record.payload;
-  return calculateTimeDeltaMs(
-    performance.elapsedMs,
-    calculateLineConnectSpeedScoreRule(workload),
-  );
-}
-
-export type LineConnectPlayRecordMetricId =
-  | "play-score"
-  | "time-delta-ms"
-  | "reroute-count";
-
-export const lineConnectPlayRecordDefinition = {
+export const lineConnectPlayRecordDefinition = createPlayRecordDefinition({
   gameId: LINE_CONNECT_GAME_ID,
   isRecord: isLineConnectPlayRecord,
-  getComparisonKey(record) {
-    return isLineConnectPlayRecord(record) ? record.payload.difficulty : null;
-  },
-  getClearPerformance(record) {
-    return isLineConnectPlayRecord(record)
-      ? { elapsedMs: record.payload.performance.elapsedMs }
-      : null;
-  },
-  personalBestMetrics: [
-    {
-      id: "play-score",
-      direction: "higher",
-      getValue: getLineConnectPlayRecordScore,
-    },
-    {
-      id: "time-delta-ms",
-      direction: "lower",
-      getValue: getLineConnectPlayRecordTimeDelta,
-    },
+  getScore: getLineConnectPlayRecordScore,
+  getTimeDelta: getLineConnectPlayRecordTimeDelta,
+  additionalMetrics: [
     {
       id: "reroute-count",
       direction: "lower",
-      getValue(record) {
-        return isLineConnectPlayRecord(record)
-          ? record.payload.performance.rerouteCount
-          : null;
-      },
+      getValue: createPlayRecordValueReader(
+        isLineConnectPlayRecord,
+        ({ payload }) => payload.performance.rerouteCount,
+      ),
     },
   ],
-} satisfies PlayRecordDefinition<LineConnectPlayRecordMetricId>;
+});

@@ -7,7 +7,10 @@ import {
   isNonNegativeInteger,
   isRecordObject,
 } from "@pa-zzle/shared/type-guards";
-import type { PlayRecordDefinition } from "@/features/records/play-record-definition";
+import {
+  createPlayRecordDefinition,
+  createPlayRecordValueReader,
+} from "@/features/records/play-record-definition";
 import { parseDifficultyLevel } from "@/games/difficulty";
 import type { MagicSquareDifficulty } from "@/games/magic-square/difficulty";
 import {
@@ -258,63 +261,37 @@ export function restoreMagicSquareRecordedResult(
   };
 }
 
-function getMagicSquarePlayRecordScore(record: PlayRecord): number | null {
-  if (!isCurrentMagicSquarePlayRecord(record)) {
-    return null;
-  }
-  const { workload, performance } = record.payload;
-  return calculateMagicSquarePlayScore({ ...performance, workload }).total;
-}
+const getMagicSquarePlayRecordScore = createPlayRecordValueReader(
+  isCurrentMagicSquarePlayRecord,
+  ({ payload: { workload, performance } }) =>
+    calculateMagicSquarePlayScore({ ...performance, workload }).total,
+);
 
-function getMagicSquarePlayRecordTimeDelta(record: PlayRecord): number | null {
-  if (!isCurrentMagicSquarePlayRecord(record)) {
-    return null;
-  }
-  const { workload, performance } = record.payload;
-  return calculateMagicSquareTimeDeltaMs({
-    elapsedMs: performance.elapsedMs,
-    workload,
-  });
-}
+const getMagicSquarePlayRecordTimeDelta = createPlayRecordValueReader(
+  isCurrentMagicSquarePlayRecord,
+  ({ payload: { workload, performance } }) =>
+    calculateMagicSquareTimeDeltaMs({
+      elapsedMs: performance.elapsedMs,
+      workload,
+    }),
+);
 
-export type MagicSquarePlayRecordMetricId =
-  | "play-score"
-  | "time-delta-ms"
-  | "correction-count";
-
-export const magicSquarePlayRecordDefinition = {
+export const magicSquarePlayRecordDefinition = createPlayRecordDefinition({
   gameId: MAGIC_SQUARE_GAME_ID,
   isRecord: isMagicSquarePlayRecord,
-  getComparisonKey(record) {
-    return isMagicSquarePlayRecord(record) ? record.payload.difficulty : null;
-  },
-  getClearPerformance(record) {
-    return isMagicSquarePlayRecord(record)
-      ? { elapsedMs: record.payload.performance.elapsedMs }
-      : null;
-  },
-  personalBestMetrics: [
-    {
-      id: "play-score",
-      direction: "higher",
-      getValue: getMagicSquarePlayRecordScore,
-    },
-    {
-      id: "time-delta-ms",
-      direction: "lower",
-      getValue: getMagicSquarePlayRecordTimeDelta,
-    },
+  getScore: getMagicSquarePlayRecordScore,
+  getTimeDelta: getMagicSquarePlayRecordTimeDelta,
+  additionalMetrics: [
     {
       id: "correction-count",
       direction: "lower",
-      getValue(record) {
-        return isCurrentMagicSquarePlayRecord(record)
-          ? record.payload.performance.correctionCount
-          : null;
-      },
+      getValue: createPlayRecordValueReader(
+        isCurrentMagicSquarePlayRecord,
+        ({ payload }) => payload.performance.correctionCount,
+      ),
     },
   ],
-} satisfies PlayRecordDefinition<MagicSquarePlayRecordMetricId>;
+});
 
 export const _private = {
   getMagicSquarePlayRecordScore,

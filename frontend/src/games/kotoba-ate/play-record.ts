@@ -8,7 +8,10 @@ import {
   isPositiveInteger,
   isRecordObject,
 } from "@pa-zzle/shared/type-guards";
-import type { PlayRecordDefinition } from "@/features/records/play-record-definition";
+import {
+  createPlayRecordDefinition,
+  createPlayRecordValueReader,
+} from "@/features/records/play-record-definition";
 import { parseDifficultyLevel } from "@/games/difficulty";
 import type { KotobaAteDifficulty } from "@/games/kotoba-ate/difficulty";
 import {
@@ -186,43 +189,19 @@ export function createKotobaAtePlayRecord({
   };
 }
 
-export function getKotobaAtePlayRecordScore(record: PlayRecord): number | null {
-  return isKotobaAtePlayRecord(record)
-    ? calculateKotobaAtePlayScore(readScoreInput(record)).total
-    : null;
-}
+export const getKotobaAtePlayRecordScore = createPlayRecordValueReader(
+  isKotobaAtePlayRecord,
+  (record) => calculateKotobaAtePlayScore(readScoreInput(record)).total,
+);
 
-export function getKotobaAtePlayRecordTimeDelta(
-  record: PlayRecord,
-): number | null {
-  return isKotobaAtePlayRecord(record)
-    ? calculateKotobaAteTimeDeltaMs(readScoreInput(record))
-    : null;
-}
+export const getKotobaAtePlayRecordTimeDelta = createPlayRecordValueReader(
+  isKotobaAtePlayRecord,
+  (record) => calculateKotobaAteTimeDeltaMs(readScoreInput(record)),
+);
 
-export type KotobaAtePlayRecordMetricId = "play-score" | "time-delta-ms";
-
-export const kotobaAtePlayRecordDefinition = {
+export const kotobaAtePlayRecordDefinition = createPlayRecordDefinition({
   gameId: KOTOBA_ATE_GAME_ID,
   isRecord: isKotobaAtePlayRecord,
-  getComparisonKey(record) {
-    return isKotobaAtePlayRecord(record) ? record.payload.difficulty : null;
-  },
-  getClearPerformance(record) {
-    return isKotobaAtePlayRecord(record)
-      ? { elapsedMs: record.payload.performance.elapsedMs }
-      : null;
-  },
-  personalBestMetrics: [
-    {
-      id: "play-score",
-      direction: "higher",
-      getValue: getKotobaAtePlayRecordScore,
-    },
-    {
-      id: "time-delta-ms",
-      direction: "lower",
-      getValue: getKotobaAtePlayRecordTimeDelta,
-    },
-  ],
-} satisfies PlayRecordDefinition<KotobaAtePlayRecordMetricId>;
+  getScore: getKotobaAtePlayRecordScore,
+  getTimeDelta: getKotobaAtePlayRecordTimeDelta,
+});

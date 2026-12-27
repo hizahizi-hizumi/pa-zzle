@@ -5,7 +5,10 @@ import {
   isNonNegativeInteger,
   isRecordObject,
 } from "@pa-zzle/shared/type-guards";
-import type { PlayRecordDefinition } from "@/features/records/play-record-definition";
+import {
+  createPlayRecordDefinition,
+  createPlayRecordValueReader,
+} from "@/features/records/play-record-definition";
 import {
   type LegacyDifficulty,
   parseDifficultyLevel,
@@ -163,51 +166,28 @@ export function getNanpurePlayRecordScore(
   return calculateNanpurePlayScore(record.payload.performance).total;
 }
 
-export type NanpurePlayRecordMetricId =
-  | "play-score"
-  | "time-delta-ms"
-  | "mistake-count";
-
-export const nanpurePlayRecordDefinition = {
+export const nanpurePlayRecordDefinition = createPlayRecordDefinition({
   gameId: NANPURE_GAME_ID,
   isRecord: isNanpurePlayRecord,
-  getComparisonKey(record) {
-    return isNanpurePlayRecord(record) ? record.payload.difficulty : null;
-  },
-  getClearPerformance(record) {
-    if (!isNanpurePlayRecord(record)) {
-      return null;
-    }
-    const { elapsedMs, mistakeCount } = record.payload.performance;
-    return { elapsedMs, mistakeCount };
-  },
-  personalBestMetrics: [
-    {
-      id: "play-score",
-      direction: "higher",
-      getValue(record) {
-        return isNanpurePlayRecord(record)
-          ? getNanpurePlayRecordScore(record)
-          : null;
-      },
-    },
-    {
-      id: "time-delta-ms",
-      direction: "lower",
-      getValue(record) {
-        return isNanpurePlayRecord(record)
-          ? calculateNanpureTimeDeltaMs(record.payload.performance)
-          : null;
-      },
-    },
+  getScore: createPlayRecordValueReader(
+    isNanpurePlayRecord,
+    getNanpurePlayRecordScore,
+  ),
+  getTimeDelta: createPlayRecordValueReader(
+    isNanpurePlayRecord,
+    ({ payload }) => calculateNanpureTimeDeltaMs(payload.performance),
+  ),
+  additionalMetrics: [
     {
       id: "mistake-count",
       direction: "lower",
-      getValue(record) {
-        return isNanpurePlayRecord(record)
-          ? record.payload.performance.mistakeCount
-          : null;
-      },
+      getValue: createPlayRecordValueReader(
+        isNanpurePlayRecord,
+        ({ payload }) => payload.performance.mistakeCount,
+      ),
     },
   ],
-} satisfies PlayRecordDefinition<NanpurePlayRecordMetricId>;
+  getClearCounts: ({ payload }) => ({
+    mistakeCount: payload.performance.mistakeCount,
+  }),
+});

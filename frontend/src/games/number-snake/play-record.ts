@@ -7,7 +7,10 @@ import {
   isNonNegativeInteger,
   isRecordObject,
 } from "@pa-zzle/shared/type-guards";
-import type { PlayRecordDefinition } from "@/features/records/play-record-definition";
+import {
+  createPlayRecordDefinition,
+  createPlayRecordValueReader,
+} from "@/features/records/play-record-definition";
 import { parseDifficultyLevel } from "@/games/difficulty";
 import type { NumberSnakeDifficulty } from "@/games/number-snake/difficulty";
 import {
@@ -156,66 +159,34 @@ export function createNumberSnakePlayRecord({
   };
 }
 
-export function getNumberSnakePlayRecordScore(
-  record: PlayRecord,
-): number | null {
-  if (!isNumberSnakePlayRecord(record)) {
-    return null;
-  }
+export const getNumberSnakePlayRecordScore = createPlayRecordValueReader(
+  isNumberSnakePlayRecord,
+  ({ payload: { workload, performance } }) =>
+    calculateNumberSnakePlayScore({ ...performance, workload }).total,
+);
 
-  const { workload, performance } = record.payload;
-  return calculateNumberSnakePlayScore({ ...performance, workload }).total;
-}
+export const getNumberSnakePlayRecordTimeDelta = createPlayRecordValueReader(
+  isNumberSnakePlayRecord,
+  ({ payload: { workload, performance } }) =>
+    calculateNumberSnakeTimeDeltaMs({
+      elapsedMs: performance.elapsedMs,
+      workload,
+    }),
+);
 
-export function getNumberSnakePlayRecordTimeDelta(
-  record: PlayRecord,
-): number | null {
-  if (!isNumberSnakePlayRecord(record)) {
-    return null;
-  }
-
-  const { workload, performance } = record.payload;
-  return calculateNumberSnakeTimeDeltaMs({
-    elapsedMs: performance.elapsedMs,
-    workload,
-  });
-}
-
-export type NumberSnakePlayRecordMetricId =
-  | "play-score"
-  | "time-delta-ms"
-  | "correction-count";
-
-export const numberSnakePlayRecordDefinition = {
+export const numberSnakePlayRecordDefinition = createPlayRecordDefinition({
   gameId: NUMBER_SNAKE_GAME_ID,
   isRecord: isNumberSnakePlayRecord,
-  getComparisonKey(record) {
-    return isNumberSnakePlayRecord(record) ? record.payload.difficulty : null;
-  },
-  getClearPerformance(record) {
-    return isNumberSnakePlayRecord(record)
-      ? { elapsedMs: record.payload.performance.elapsedMs }
-      : null;
-  },
-  personalBestMetrics: [
-    {
-      id: "play-score",
-      direction: "higher",
-      getValue: getNumberSnakePlayRecordScore,
-    },
-    {
-      id: "time-delta-ms",
-      direction: "lower",
-      getValue: getNumberSnakePlayRecordTimeDelta,
-    },
+  getScore: getNumberSnakePlayRecordScore,
+  getTimeDelta: getNumberSnakePlayRecordTimeDelta,
+  additionalMetrics: [
     {
       id: "correction-count",
       direction: "lower",
-      getValue(record) {
-        return isNumberSnakePlayRecord(record)
-          ? record.payload.performance.correctionCount
-          : null;
-      },
+      getValue: createPlayRecordValueReader(
+        isNumberSnakePlayRecord,
+        ({ payload }) => payload.performance.correctionCount,
+      ),
     },
   ],
-} satisfies PlayRecordDefinition<NumberSnakePlayRecordMetricId>;
+});

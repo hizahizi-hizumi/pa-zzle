@@ -8,7 +8,10 @@ import {
   isPositiveInteger,
   isRecordObject,
 } from "@pa-zzle/shared/type-guards";
-import type { PlayRecordDefinition } from "@/features/records/play-record-definition";
+import {
+  createPlayRecordDefinition,
+  createPlayRecordValueReader,
+} from "@/features/records/play-record-definition";
 import { parseDifficultyLevel } from "@/games/difficulty";
 import type { SolitaireDifficulty } from "@/games/solitaire/difficulty";
 import {
@@ -169,55 +172,31 @@ export function restoreSolitaireRecordedResult(
   };
 }
 
-function getSolitairePlayRecordScore(record: PlayRecord): number | null {
-  if (!isSolitairePlayRecord(record)) {
-    return null;
-  }
-  const { workload, performance } = record.payload;
-  return calculateSolitairePlayScore({
-    elapsedMs: performance.elapsedMs,
-    workload,
-    retractedMoveCount: performance.retractedMoveCount,
-  }).total;
-}
+const getSolitairePlayRecordScore = createPlayRecordValueReader(
+  isSolitairePlayRecord,
+  ({ payload: { workload, performance } }) =>
+    calculateSolitairePlayScore({
+      elapsedMs: performance.elapsedMs,
+      workload,
+      retractedMoveCount: performance.retractedMoveCount,
+    }).total,
+);
 
-function getSolitairePlayRecordTimeDelta(record: PlayRecord): number | null {
-  if (!isSolitairePlayRecord(record)) {
-    return null;
-  }
-  const { workload, performance } = record.payload;
-  return calculateSolitaireTimeDeltaMs({
-    elapsedMs: performance.elapsedMs,
-    workload,
-  });
-}
+const getSolitairePlayRecordTimeDelta = createPlayRecordValueReader(
+  isSolitairePlayRecord,
+  ({ payload: { workload, performance } }) =>
+    calculateSolitaireTimeDeltaMs({
+      elapsedMs: performance.elapsedMs,
+      workload,
+    }),
+);
 
-export type SolitairePlayRecordMetricId = "play-score" | "time-delta-ms";
-
-export const solitairePlayRecordDefinition = {
+export const solitairePlayRecordDefinition = createPlayRecordDefinition({
   gameId: SOLITAIRE_GAME_ID,
   isRecord: isSolitairePlayRecord,
-  getComparisonKey(record) {
-    return isSolitairePlayRecord(record) ? record.payload.difficulty : null;
-  },
-  getClearPerformance(record) {
-    return isSolitairePlayRecord(record)
-      ? { elapsedMs: record.payload.performance.elapsedMs }
-      : null;
-  },
-  personalBestMetrics: [
-    {
-      id: "play-score",
-      direction: "higher",
-      getValue: getSolitairePlayRecordScore,
-    },
-    {
-      id: "time-delta-ms",
-      direction: "lower",
-      getValue: getSolitairePlayRecordTimeDelta,
-    },
-  ],
-} satisfies PlayRecordDefinition<SolitairePlayRecordMetricId>;
+  getScore: getSolitairePlayRecordScore,
+  getTimeDelta: getSolitairePlayRecordTimeDelta,
+});
 
 export const _private = {
   getSolitairePlayRecordScore,

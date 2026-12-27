@@ -7,7 +7,10 @@ import {
   isNonNegativeInteger,
   isRecordObject,
 } from "@pa-zzle/shared/type-guards";
-import type { PlayRecordDefinition } from "@/features/records/play-record-definition";
+import {
+  createPlayRecordDefinition,
+  createPlayRecordValueReader,
+} from "@/features/records/play-record-definition";
 import { parseDifficultyLevel } from "@/games/difficulty";
 import type { LightUpDifficulty } from "@/games/light-up/difficulty";
 import {
@@ -154,64 +157,34 @@ export function createLightUpPlayRecord({
   };
 }
 
-export function getLightUpPlayRecordScore(record: PlayRecord): number | null {
-  if (!isLightUpPlayRecord(record)) {
-    return null;
-  }
+export const getLightUpPlayRecordScore = createPlayRecordValueReader(
+  isLightUpPlayRecord,
+  ({ payload: { workload, performance } }) =>
+    calculateLightUpPlayScore({ ...performance, workload }).total,
+);
 
-  const { workload, performance } = record.payload;
-  return calculateLightUpPlayScore({ ...performance, workload }).total;
-}
+export const getLightUpPlayRecordTimeDelta = createPlayRecordValueReader(
+  isLightUpPlayRecord,
+  ({ payload: { workload, performance } }) =>
+    calculateLightUpTimeDeltaMs({
+      elapsedMs: performance.elapsedMs,
+      workload,
+    }),
+);
 
-export function getLightUpPlayRecordTimeDelta(
-  record: PlayRecord,
-): number | null {
-  if (!isLightUpPlayRecord(record)) {
-    return null;
-  }
-
-  const { workload, performance } = record.payload;
-  return calculateLightUpTimeDeltaMs({
-    elapsedMs: performance.elapsedMs,
-    workload,
-  });
-}
-
-export type LightUpPlayRecordMetricId =
-  | "play-score"
-  | "time-delta-ms"
-  | "removed-bulb-count";
-
-export const lightUpPlayRecordDefinition = {
+export const lightUpPlayRecordDefinition = createPlayRecordDefinition({
   gameId: LIGHT_UP_GAME_ID,
   isRecord: isLightUpPlayRecord,
-  getComparisonKey(record) {
-    return isLightUpPlayRecord(record) ? record.payload.difficulty : null;
-  },
-  getClearPerformance(record) {
-    return isLightUpPlayRecord(record)
-      ? { elapsedMs: record.payload.performance.elapsedMs }
-      : null;
-  },
-  personalBestMetrics: [
-    {
-      id: "play-score",
-      direction: "higher",
-      getValue: getLightUpPlayRecordScore,
-    },
-    {
-      id: "time-delta-ms",
-      direction: "lower",
-      getValue: getLightUpPlayRecordTimeDelta,
-    },
+  getScore: getLightUpPlayRecordScore,
+  getTimeDelta: getLightUpPlayRecordTimeDelta,
+  additionalMetrics: [
     {
       id: "removed-bulb-count",
       direction: "lower",
-      getValue(record) {
-        return isLightUpPlayRecord(record)
-          ? record.payload.performance.removedBulbCount
-          : null;
-      },
+      getValue: createPlayRecordValueReader(
+        isLightUpPlayRecord,
+        ({ payload }) => payload.performance.removedBulbCount,
+      ),
     },
   ],
-} satisfies PlayRecordDefinition<LightUpPlayRecordMetricId>;
+});

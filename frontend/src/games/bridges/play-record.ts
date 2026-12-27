@@ -7,7 +7,10 @@ import {
   isNonNegativeInteger,
   isRecordObject,
 } from "@pa-zzle/shared/type-guards";
-import type { PlayRecordDefinition } from "@/features/records/play-record-definition";
+import {
+  createPlayRecordDefinition,
+  createPlayRecordValueReader,
+} from "@/features/records/play-record-definition";
 import type { BridgesDifficulty } from "@/games/bridges/difficulty";
 import {
   type BridgesResult,
@@ -190,55 +193,27 @@ export function createBridgesPlayRecord({
   };
 }
 
-export function getBridgesPlayRecordScore(record: PlayRecord): number | null {
-  if (!isBridgesPlayRecord(record)) {
-    return null;
-  }
+export const getBridgesPlayRecordScore = createPlayRecordValueReader(
+  isBridgesPlayRecord,
+  ({ payload: { workload, performance } }) =>
+    calculateBridgesPlayScore({
+      elapsedMs: performance.elapsedMs,
+      workload,
+    }).total,
+);
 
-  const { workload, performance } = record.payload;
-  return calculateBridgesPlayScore({
-    elapsedMs: performance.elapsedMs,
-    workload,
-  }).total;
-}
+export const getBridgesPlayRecordTimeDelta = createPlayRecordValueReader(
+  isBridgesPlayRecord,
+  ({ payload: { workload, performance } }) =>
+    calculateBridgesTimeDeltaMs({
+      elapsedMs: performance.elapsedMs,
+      workload,
+    }),
+);
 
-export function getBridgesPlayRecordTimeDelta(
-  record: PlayRecord,
-): number | null {
-  if (!isBridgesPlayRecord(record)) {
-    return null;
-  }
-
-  const { workload, performance } = record.payload;
-  return calculateBridgesTimeDeltaMs({
-    elapsedMs: performance.elapsedMs,
-    workload,
-  });
-}
-
-export type BridgesPlayRecordMetricId = "play-score" | "time-delta-ms";
-
-export const bridgesPlayRecordDefinition = {
+export const bridgesPlayRecordDefinition = createPlayRecordDefinition({
   gameId: BRIDGES_GAME_ID,
   isRecord: isBridgesPlayRecord,
-  getComparisonKey(record) {
-    return isBridgesPlayRecord(record) ? record.payload.difficulty : null;
-  },
-  getClearPerformance(record) {
-    return isBridgesPlayRecord(record)
-      ? { elapsedMs: record.payload.performance.elapsedMs }
-      : null;
-  },
-  personalBestMetrics: [
-    {
-      id: "play-score",
-      direction: "higher",
-      getValue: getBridgesPlayRecordScore,
-    },
-    {
-      id: "time-delta-ms",
-      direction: "lower",
-      getValue: getBridgesPlayRecordTimeDelta,
-    },
-  ],
-} satisfies PlayRecordDefinition<BridgesPlayRecordMetricId>;
+  getScore: getBridgesPlayRecordScore,
+  getTimeDelta: getBridgesPlayRecordTimeDelta,
+});
