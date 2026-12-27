@@ -76,6 +76,29 @@ describe("cycleLoopPuzzleSessionEdge", () => {
     expect(session).toBe(initial);
   });
 
+  describe("解けた輪に余計な線が1本付いている場合", () => {
+    const extraLine = createLoopPuzzleSessionFromEdgeStates(
+      problem,
+      empty.map((_, edge) =>
+        [0, 1, 8, 3, 2, 6, 9].includes(edge) ? "line" : null,
+      ),
+      startedAt,
+    );
+
+    test("× を付ける間に余計な線を押すと、×に変えてクリアにすること", () => {
+      const session = cycleLoopPuzzleSessionEdge(
+        extraLine,
+        9,
+        "forward",
+        operatedAt,
+        "cross",
+      );
+
+      expect(session.puzzleState[9]).toBe("cross");
+      expect(session.status).toBe("cleared");
+    });
+  });
+
   describe("最後の1本を引く場合", () => {
     const lastLineLeft = endLoopPuzzleSessionStroke(
       trace(initial, loopDots.slice(0, -1)),

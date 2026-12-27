@@ -12,7 +12,10 @@ import {
   inspectLoopPuzzleBoard,
   type LoopPuzzleBoardStatus,
 } from "@/games/loop-puzzle/puzzle/rules";
-import type { LoopPuzzleCycleDirection } from "@/games/loop-puzzle/puzzle/transitions";
+import type {
+  LoopPuzzleCycleDirection,
+  LoopPuzzleInputMode,
+} from "@/games/loop-puzzle/puzzle/transitions";
 import {
   calculateLoopPuzzlePlayScore,
   calculateLoopPuzzleSpeedScoreRule,
@@ -47,12 +50,14 @@ import {
   useSessionElapsedMs,
 } from "@/games/play";
 import {
+  type PlayStateCodec,
   restorePlayState,
   savePlayState,
 } from "@/games/play-state-persistence";
 import { createProblemId, type ProblemId } from "@/games/problem-id";
 import { selectProblemAvoiding } from "@/games/problem-selection";
 import { calculateTimeDeltaMs, type SpeedScoreRule } from "@/games/score";
+import { isRecordObject } from "@/lib/type-guards";
 
 export type LoopPuzzleResult = LoopPuzzleSessionResult & {
   workload: LoopPuzzleSolveWorkload;
@@ -91,6 +96,8 @@ export type LoopPuzzlePlay = GamePlay<
     boardStatus: LoopPuzzleBoardStatus;
     /** 直前の入力で変わった辺の知らせ。 */
     operations: readonly LoopPuzzleOperation[];
+    inputMode: LoopPuzzleInputMode;
+    toggleCrossInput: () => void;
     cycleEdge: (edge: number, direction: LoopPuzzleCycleDirection) => void;
     beginStroke: (dot: number) => void;
     moveStroke: (dot: number) => void;
@@ -103,6 +110,7 @@ type LoopPuzzlePlayState = {
   session: LoopPuzzleSession;
   progress: GameProgress;
   operations: readonly LoopPuzzleOperation[];
+  inputMode: LoopPuzzleInputMode;
 };
 
 function createPlayState(
@@ -115,17 +123,34 @@ function createPlayState(
     session: createLoopPuzzleSession(problem, startedAt),
     progress: "playing",
     operations: [],
+    inputMode: "line",
   };
 }
 
+// 切り替えを持たない保存も、盤面を捨てずに、線を引く側から続ける。
+const playStateCodec: PlayStateCodec<LoopPuzzlePlayState> = {
+  serialize: (state) => state,
+  deserialize(value) {
+    return isRecordObject(value)
+      ? ({
+          ...value,
+          inputMode: value.inputMode === "cross" ? "cross" : "line",
+        } as LoopPuzzlePlayState)
+      : null;
+  },
+};
+
 function applyBoardOperation(
   state: LoopPuzzlePlayState,
-  operate: (session: LoopPuzzleSession) => LoopPuzzleSession,
+  operate: (
+    session: LoopPuzzleSession,
+    inputMode: LoopPuzzleInputMode,
+  ) => LoopPuzzleSession,
 ): LoopPuzzlePlayState {
   if (state.progress !== "playing") {
     return state;
   }
-  const next = applyPlaySession(state, operate(state.session));
+  const next = applyPlaySession(state, operate(state.session, state.inputMode));
   if (next === state) {
     return state;
   }
@@ -137,6 +162,19 @@ function applyBoardOperation(
       next.session,
     ),
   };
+}
+
+function toggleCrossInputInPlay(
+  state: LoopPuzzlePlayState,
+): LoopPuzzlePlayState {
+  return state.progress === "playing"
+    ? {
+        ...state,
+        // 1回のなぞりに線と×が混ざらないよう、なぞりの途中ならそこまでで終える。
+        session: endLoopPuzzleSessionStroke(state.session),
+        inputMode: state.inputMode === "cross" ? "line" : "cross",
+      }
+    : state;
 }
 
 function selectProblem(
@@ -172,11 +210,14 @@ export function useLoopPuzzlePlay(
           initialProblem ?? selectProblem(difficulty, avoidedProblemId),
           Date.now(),
         ),
-      { createHistoryEntry: (session) => session.puzzleState },
+      {
+        codec: playStateCodec,
+        createHistoryEntry: (session) => session.puzzleState,
+      },
     ),
   );
   useEffect(
-    () => savePlayState("loop-puzzle", playProblemId, play),
+    () => savePlayState("loop-puzzle", playProblemId, play, playStateCodec),
     [playProblemId, play],
   );
   const { session, progress, problemIdentity, workload } = play;
@@ -189,11 +230,14 @@ export function useLoopPuzzlePlay(
       operate: (
         session: LoopPuzzleSession,
         operatedAt: number,
+        inputMode: LoopPuzzleInputMode,
       ) => LoopPuzzleSession,
     ) => {
       const operatedAt = Date.now();
       setPlay((current) =>
-        applyBoardOperation(current, (session) => operate(session, operatedAt)),
+        applyBoardOperation(current, (session, inputMode) =>
+          operate(session, operatedAt, inputMode),
+        ),
       );
     },
     [],
@@ -201,8 +245,14 @@ export function useLoopPuzzlePlay(
 
   const cycleEdge = useCallback(
     (edge: number, direction: LoopPuzzleCycleDirection) =>
-      operateBoard((session, operatedAt) =>
-        cycleLoopPuzzleSessionEdge(session, edge, direction, operatedAt),
+      operateBoard((session, operatedAt, inputMode) =>
+        cycleLoopPuzzleSessionEdge(
+          session,
+          edge,
+          direction,
+          operatedAt,
+          inputMode,
+        ),
       ),
     [operateBoard],
   );
@@ -215,8 +265,8 @@ export function useLoopPuzzlePlay(
 
   const moveStroke = useCallback(
     (dot: number) =>
-      operateBoard((session, operatedAt) =>
-        moveLoopPuzzleSessionStroke(session, dot, operatedAt),
+      operateBoard((session, operatedAt, inputMode) =>
+        moveLoopPuzzleSessionStroke(session, dot, operatedAt, inputMode),
       ),
     [operateBoard],
   );
@@ -225,6 +275,10 @@ export function useLoopPuzzlePlay(
     () => operateBoard(endLoopPuzzleSessionStroke),
     [operateBoard],
   );
+
+  const toggleCrossInput = useCallback(() => {
+    setPlay(toggleCrossInputInPlay);
+  }, []);
 
   const undo = useCallback(() => {
     setPlay((current) =>
@@ -236,12 +290,13 @@ export function useLoopPuzzlePlay(
   }, []);
 
   const restart = useCallback(() => {
-    setPlay((current) =>
-      clearOperationsIfChanged(
+    setPlay((current) => {
+      const next = clearOperationsIfChanged(
         current,
         applyPlaySession(current, restartLoopPuzzleSession(current.session)),
-      ),
-    );
+      );
+      return next === current ? current : { ...next, inputMode: "line" };
+    });
   }, []);
 
   const replay = useCallback(() => {
@@ -252,6 +307,7 @@ export function useLoopPuzzlePlay(
         createLoopPuzzleSession(current.session.problem, startedAt),
       ),
       operations: [],
+      inputMode: "line",
     }));
   }, []);
 
@@ -294,8 +350,10 @@ export function useLoopPuzzlePlay(
     edgeStates,
     boardStatus,
     operations: play.operations,
+    inputMode: play.inputMode,
     canUndo: canUndoLoopPuzzleSession(session),
     canRestart: canRestartLoopPuzzleSession(session),
+    toggleCrossInput,
     cycleEdge,
     beginStroke,
     moveStroke,

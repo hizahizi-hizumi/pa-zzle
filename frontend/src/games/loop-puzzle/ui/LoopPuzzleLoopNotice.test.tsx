@@ -47,17 +47,27 @@ describe("LoopPuzzleLoopNotice", () => {
       expect(textContent).toBe("");
     });
 
-    test("知らせた後に合わなくなり、また合ったときも、改めて待ってから知らせること", () => {
+    test("知らせた後、× へ進む途中で合わなくなっても、文を出し続けること", () => {
       act(() => vi.advanceTimersByTime(STATE_MARK_DELAY_MS));
       rerender(<LoopPuzzleLoopNotice splitIntoLoops={false} />);
-      rerender(<LoopPuzzleLoopNotice splitIntoLoops />);
       act(() => vi.advanceTimersByTime(STATE_MARK_DELAY_MS - 1));
-      const waiting = screen.getByRole("status").textContent;
-      act(() => vi.advanceTimersByTime(1));
-      const settled = screen.getByRole("status").textContent;
+      const passing = screen.getByRole("status").textContent;
+      rerender(<LoopPuzzleLoopNotice splitIntoLoops />);
+      act(() => vi.advanceTimersByTime(STATE_MARK_DELAY_MS));
+      const returned = screen.getByRole("status").textContent;
 
-      expect(waiting).toBe("");
-      expect(settled).toBe(message);
+      expect(passing).toBe(message);
+      expect(returned).toBe(message);
+    });
+
+    test("知らせた後に合わないまま盤面が落ち着いたら、文を消すこと", () => {
+      act(() => vi.advanceTimersByTime(STATE_MARK_DELAY_MS));
+      rerender(<LoopPuzzleLoopNotice splitIntoLoops={false} />);
+      act(() => vi.advanceTimersByTime(STATE_MARK_DELAY_MS));
+
+      const { textContent } = screen.getByRole("status");
+
+      expect(textContent).toBe("");
     });
   });
 });
