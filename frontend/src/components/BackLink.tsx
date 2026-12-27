@@ -1,14 +1,14 @@
+import { Link, type LinkProps } from "react-router";
 import { PuzzleBackIcon } from "@/components/PuzzleBackIcon";
-import { Link } from "@/router";
 
-type BackLinkProps = {
-  to: "/" | "/about";
-};
+type BackLinkProps = Pick<LinkProps, "to" | "replace" | "onClick">;
 
-export function BackLink({ to }: BackLinkProps) {
+export function BackLink({ to, replace, onClick }: BackLinkProps) {
   return (
     <Link
       to={to}
+      replace={replace}
+      onClick={onClick}
       className="relative touch-target inline-flex items-center gap-1 text-supporting text-muted-foreground hover:text-foreground [&>svg]:size-4"
     >
       <PuzzleBackIcon />

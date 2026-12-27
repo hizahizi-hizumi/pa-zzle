@@ -1,7 +1,7 @@
 import { useId } from "react";
 import { Link } from "react-router";
+import { SettingsLink } from "@/app/navigation/SettingsLink";
 import type { GamePictogramSource } from "@/components/GamePictogram";
-import { SettingsButton } from "@/features/settings/SettingsButton";
 import type { DifficultyLevel } from "@/games/difficulty";
 import type { Path } from "@/router";
 import { GameSelectionCarousel } from "@/views/PuzzleSelectionView/GameSelectionGallery/GameSelectionCarousel";
@@ -48,7 +48,7 @@ export function GameSelectionGallery({
       <header className="game-selection__header">
         <h1 className="sr-only">パズル選択</h1>
         <div className="game-selection__actions">
-          <SettingsButton touchTarget="expanded-left" />
+          <SettingsLink touchTarget="expanded-left" />
           <Link to={recordsTo} className="game-selection__records">
             記録
           </Link>

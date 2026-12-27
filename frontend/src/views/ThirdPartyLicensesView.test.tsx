@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
 
 beforeEach(() => {
+  window.scrollTo = vi.fn();
   vi.stubGlobal(
     "fetch",
     vi.fn(async () => new Response("MIT License")),

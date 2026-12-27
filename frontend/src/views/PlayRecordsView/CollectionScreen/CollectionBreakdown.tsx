@@ -5,11 +5,11 @@ import type { GameCatalogEntry } from "@/app/game-integration/game-catalog-entry
 import { GameNameplate } from "@/components/GameNameplate";
 import { getGameResultStyle } from "@/components/game-result-style";
 import { Button } from "@/components/ui/button";
+import { WallLabel } from "@/components/WallLabel";
 import type { CollectionGame } from "@/features/collection/collection";
 import { ZukanPieceSwatch } from "@/features/zukan/ui/ZukanPieceSwatch";
 import { getDifficultyLabel } from "@/games/difficulty";
 import { gameResultLevelsDescending } from "@/games/result";
-import { WallLabel } from "@/views/PlayRecordsView/WallLabel";
 
 type CollectionBreakdownProps = {
   game: CollectionGame;

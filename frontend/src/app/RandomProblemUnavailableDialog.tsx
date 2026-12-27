@@ -30,8 +30,13 @@ export function RandomProblemUnavailableDialog() {
 
   function changeTargets() {
     if (notice === null) return;
-    setSettingsGameId(notice.gameId);
     randomProblemUnavailable.dismiss();
+    if (notice.openTargetsScreen) {
+      notice.openTargetsScreen();
+      return;
+    }
+    // 盤面から離れないよう、プレイ中は重ねて開く。
+    setSettingsGameId(notice.gameId);
     setSettingsOpen(true);
   }
 

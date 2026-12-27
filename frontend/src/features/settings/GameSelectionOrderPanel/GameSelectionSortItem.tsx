@@ -3,6 +3,7 @@ import { useSortable } from "@dnd-kit/react/sortable";
 import { Eye, EyeOff, GripVertical } from "lucide-react";
 import { GamePictogramPlate } from "@/components/GamePictogramPlate";
 import type { GameCatalogOption } from "@/features/settings/GameCatalogContext";
+import type { SettingsPlacement } from "@/features/settings/settings-panel";
 import {
   MOTION_DURATION_MS,
   MOTION_EASING,
@@ -10,6 +11,7 @@ import {
 } from "@/lib/motion";
 
 type GameSelectionSortItemProps = {
+  placement: SettingsPlacement;
   game: GameCatalogOption;
   index: number;
   isHidden: boolean;
@@ -18,6 +20,7 @@ type GameSelectionSortItemProps = {
 };
 
 export function GameSelectionSortItem({
+  placement,
   game,
   index,
   isHidden,
@@ -42,7 +45,7 @@ export function GameSelectionSortItem({
       ref={ref}
       role="listitem"
       data-sort-item={game.id}
-      className={`flex min-h-12 items-center gap-2 border-b border-border py-1 last:border-b-0 ${isDragSource ? "opacity-30" : ""}`}
+      className={`flex min-h-12 items-center gap-2 border-b border-border py-1 last:border-b-0 ${placement === "wall" ? "px-4" : ""} ${isDragSource ? "opacity-30" : ""}`}
     >
       {game.pictogram && (
         <span className={`size-9 shrink-0 ${isHidden ? "opacity-40" : ""}`}>

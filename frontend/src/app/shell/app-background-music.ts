@@ -129,7 +129,7 @@ export function useAppBackgroundMusic(): void {
     subscribeAppLaunchTitle,
     isAppLaunchTitleShown,
   );
-  // タイトルはホームの上に重ねるので、裏のホームの曲を流さない。
+  // タイトルはホームと同じ URL に出て、設定を開いても入るまで続くので、URL からは選べない。
   const scene = titleShown
     ? "silent"
     : getAppBackgroundMusicScene(pathname, playScreen, tutorial);

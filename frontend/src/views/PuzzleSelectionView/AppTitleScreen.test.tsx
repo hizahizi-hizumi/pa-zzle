@@ -5,21 +5,17 @@ import {
   screen,
   within,
 } from "@testing-library/react";
-import { MemoryRouter } from "react-router";
+import { MemoryRouter, Route, Routes } from "react-router";
 import type { AppLaunchTitle } from "@/lib/app-launch";
 import { samplePictogram } from "@/testing/sample-pictogram";
 import { AppTitleScreen } from "@/views/PuzzleSelectionView/AppTitleScreen";
 
-const { playGameSelectSound, playSoundEffectsVolumePreview } = vi.hoisted(
-  () => ({
-    playGameSelectSound: vi.fn(),
-    playSoundEffectsVolumePreview: vi.fn(),
-  }),
-);
+const { playGameSelectSound } = vi.hoisted(() => ({
+  playGameSelectSound: vi.fn(),
+}));
 
 vi.mock("@/components/app-decision-sound", () => ({
   playGameSelectSound,
-  playSoundEffectsVolumePreview,
 }));
 
 const games = [
@@ -48,7 +44,16 @@ function renderTitle(title: AppLaunchTitle) {
   onEnter = vi.fn<() => void>();
   render(
     <MemoryRouter>
-      <AppTitleScreen title={title} games={games} onEnter={onEnter} />
+      <Routes>
+        <Route
+          path="/"
+          element={
+            <AppTitleScreen title={title} games={games} onEnter={onEnter} />
+          }
+        />
+        <Route path="/settings" element={<h1>設定の画面</h1>} />
+        <Route path="*" element={null} />
+      </Routes>
     </MemoryRouter>,
   );
 }
@@ -56,8 +61,6 @@ function renderTitle(title: AppLaunchTitle) {
 afterEach(() => {
   cleanup();
   playGameSelectSound.mockClear();
-  window.localStorage.clear();
-  vi.unstubAllGlobals();
 });
 
 describe("AppTitleScreen", () => {
@@ -75,7 +78,7 @@ describe("AppTitleScreen", () => {
       expect(progress).toBeTruthy();
       expect(within(title).queryByText("タップしてはじめる")).toBeNull();
       expect(
-        within(title)
+        within(within(title).getByRole("list"))
           .getAllByRole("link")
           .every((link) => link.hasAttribute("inert")),
       ).toBe(true);
@@ -138,51 +141,13 @@ describe("AppTitleScreen", () => {
       expect(onEnter).toHaveBeenCalledOnce();
     });
 
-    test("設定を押すと、入らずに設定のダイアログを開くこと", () => {
-      fireEvent.click(screen.getByRole("button", { name: "設定" }));
+    test("設定を押すと、入らずに設定の画面へ移ること", () => {
+      fireEvent.click(screen.getByRole("link", { name: "設定" }));
 
-      const settings = screen.queryByRole("dialog", { name: "設定" });
+      const settings = screen.queryByRole("heading", { name: "設定の画面" });
 
       expect(onEnter).not.toHaveBeenCalled();
       expect(settings).not.toBeNull();
-    });
-
-    describe("設定を開いた場合", () => {
-      beforeEach(() => {
-        // 音量のスライダーが大きさを測るので、jsdom に無い ResizeObserver を置く。
-        vi.stubGlobal(
-          "ResizeObserver",
-          class {
-            observe() {}
-            unobserve() {}
-            disconnect() {}
-          },
-        );
-        fireEvent.click(screen.getByRole("button", { name: "設定" }));
-      });
-
-      test("設定のダイアログの中を押しても入らず、ダイアログの中で応えること", () => {
-        const settings = screen.getByRole("dialog", { name: "設定" });
-
-        fireEvent.click(
-          within(settings).getByRole("button", { name: /サウンド/ }),
-        );
-        const sound = screen.queryByRole("dialog", { name: "サウンド" });
-
-        expect(onEnter).not.toHaveBeenCalled();
-        expect(sound).not.toBeNull();
-      });
-
-      test("設定を閉じると、入らずにタイトルへ戻ること", () => {
-        const settings = screen.getByRole("dialog", { name: "設定" });
-        fireEvent.click(
-          within(settings).getByRole("button", { name: "閉じる" }),
-        );
-
-        expect(onEnter).not.toHaveBeenCalled();
-        expect(screen.queryByRole("dialog", { name: "設定" })).toBeNull();
-        expect(screen.getByRole("button", { name: "設定" })).toBeTruthy();
-      });
     });
 
     test("ゲームのピクトグラムをそのゲームのホームへの入口にすること", () => {

@@ -1,8 +1,9 @@
 import type { ReactNode, Ref } from "react";
+
+import { SettingsLink } from "@/app/navigation/SettingsLink";
 import { GameNameplate } from "@/components/GameNameplate";
 import type { GamePictogramSource } from "@/components/GamePictogram";
 import { HomeBackLink } from "@/components/HomeBackLink";
-import { SettingsButton } from "@/features/settings/SettingsButton";
 
 type GameHomeHeadingProps = {
   gameId: string;
@@ -62,7 +63,7 @@ export function GameHomeHeading({
         data-screen-content=""
       >
         {children}
-        <SettingsButton initialGameId={gameId} touchTarget="expanded-right" />
+        <SettingsLink gameId={gameId} touchTarget="expanded-right" />
       </div>
     </header>
   );

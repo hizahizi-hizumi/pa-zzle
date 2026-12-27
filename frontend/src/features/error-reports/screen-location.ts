@@ -6,6 +6,7 @@ const gameScreens = {
   "how-to": "how-to",
   tutorial: "tutorial",
   result: "result",
+  performance: "performance",
 } as const;
 
 function isGameScreen(segment: string): segment is keyof typeof gameScreens {
@@ -34,6 +35,8 @@ export function describeScreen(pathname: string): ScreenLocation {
       return { ...nowhere, screen: "home" };
     case "records":
       return { ...nowhere, screen: "records" };
+    case "settings":
+      return { ...nowhere, screen: "settings" };
     case "about":
       return {
         ...nowhere,

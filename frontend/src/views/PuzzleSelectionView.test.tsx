@@ -6,11 +6,19 @@ import {
   screen,
   within,
 } from "@testing-library/react";
-import { createMemoryRouter, MemoryRouter, Route, Routes } from "react-router";
+import {
+  createBrowserRouter,
+  createMemoryRouter,
+  MemoryRouter,
+  Route,
+  RouterProvider,
+  Routes,
+} from "react-router";
 import {
   followHomeOrigin,
   _private as homeOriginPrivate,
 } from "@/app/navigation/home-origin";
+import { appendPlayRecord } from "@/features/records/storage";
 import {
   _private as gameOrderPrivate,
   gameSelectionOrderSetting,
@@ -27,6 +35,9 @@ import { LINE_CONNECT_DISPLAY_NAME } from "@/games/line-connect/display-name";
 import { LOOP_PUZZLE_DISPLAY_NAME } from "@/games/loop-puzzle/display-name";
 import { MAGIC_SQUARE_DISPLAY_NAME } from "@/games/magic-square/display-name";
 import { MAKE_24_DISPLAY_NAME } from "@/games/make-24/display-name";
+import { createNanpurePlayRecord } from "@/games/nanpure/play-record";
+import { listNanpurePoolProblemIds } from "@/games/nanpure/problem/problem-pool";
+import { selectNanpureProblemById } from "@/games/nanpure/problem-selection";
 import { NUMBER_SNAKE_DISPLAY_NAME } from "@/games/number-snake/display-name";
 import { NURIKABE_DISPLAY_NAME } from "@/games/nurikabe/display-name";
 import { PACKING_PUZZLE_DISPLAY_NAME } from "@/games/packing-puzzle/display-name";
@@ -39,6 +50,7 @@ import { SOLITAIRE_DISPLAY_NAME } from "@/games/solitaire/display-name";
 import { TENTS_DISPLAY_NAME } from "@/games/tents/display-name";
 import { TSUME_SHOGI_DISPLAY_NAME } from "@/games/tsume-shogi/display-name";
 import { _private, startAppLaunch } from "@/lib/app-launch";
+import { goBackInBrowser } from "@/testing/browser-history";
 import { PuzzleSelectionView } from "@/views/PuzzleSelectionView";
 
 vi.mock("@/lib/internal-diagnostics", () => ({
@@ -214,9 +226,9 @@ describe("PuzzleSelectionView", () => {
 
     test("ホームの上にタイトルを重ね、全ゲームを入口として並べること", () => {
       const title = screen.getByRole("dialog", { name: "pa-zzle" });
-      const gameLinks = screen
-        .getAllByRole("link")
-        .filter((link) => title.contains(link));
+      const gameLinks = within(within(title).getByRole("list")).getAllByRole(
+        "link",
+      );
 
       expect(gameLinks.map((link) => link.getAttribute("href"))).toEqual(
         games.map(([, homePath]) => homePath),
@@ -388,6 +400,118 @@ describe("パズルの非表示", () => {
 
       expect(hrefs).not.toContain("/puzzles/nanpure");
       expect(hrefs).toContain("/puzzles/water-sort");
+    });
+  });
+});
+
+describe("ホームから設定を開いて戻った場合", () => {
+  let router: ReturnType<typeof createBrowserRouter>;
+
+  function renderInBrowser() {
+    router = createBrowserRouter([
+      { path: "/", element: <PuzzleSelectionView /> },
+      { path: "/settings", element: null },
+    ]);
+    render(<RouterProvider router={router} />);
+  }
+
+  function getSelectedGameLabel(): string | null {
+    return (
+      document
+        .querySelector('[data-selected="true"]')
+        ?.getAttribute("aria-label") ?? null
+    );
+  }
+
+  function saveNanpureRecord() {
+    const problem = selectNanpureProblemById(
+      "1",
+      listNanpurePoolProblemIds("1")[0] ?? "",
+    );
+    if (!problem) {
+      throw new Error("No level 1 Nanpure problem");
+    }
+    appendPlayRecord(
+      createNanpurePlayRecord({
+        difficulty: "1",
+        problemIdentity: problem.identity,
+        startedAt: 1_000,
+        completedAt: 121_000,
+        result: {
+          elapsedMs: 120_000,
+          mistakeCount: 0,
+          undoCount: 0,
+          restartCount: 0,
+        },
+      }),
+    );
+  }
+
+  afterEach(() => {
+    cleanup();
+    router.dispose();
+    window.history.replaceState(null, "", "/");
+  });
+
+  describe("スライドパズルを選んでいた場合", () => {
+    beforeEach(async () => {
+      renderInBrowser();
+      selectGameByName("スライドパズル");
+      await act(() => router.navigate("/settings"));
+    });
+
+    test("スライドパズルを選んだままにすること", async () => {
+      await goBackInBrowser(router);
+      const selected = getSelectedGameLabel();
+
+      expect(selected).toBe("スライドパズルを開く");
+    });
+
+    describe("設定でスライドパズルを非表示にした場合", () => {
+      beforeEach(() => {
+        act(() =>
+          gameSelectionOrderSetting.setGameHidden("slide-puzzle", true, [
+            "water-sort",
+            "nanpure",
+            "slide-puzzle",
+          ]),
+        );
+      });
+
+      test("表示するゲームの先頭を選ぶこと", async () => {
+        await goBackInBrowser(router);
+        const selected = getSelectedGameLabel();
+
+        expect(selected).toBe("ウォーターソートを開く");
+      });
+    });
+  });
+
+  describe("タイトルから開いていた場合", () => {
+    beforeEach(async () => {
+      await launchApp(true);
+      renderInBrowser();
+      await act(() => router.navigate("/settings"));
+    });
+
+    test("またタイトルを出すこと", async () => {
+      await goBackInBrowser(router);
+      const title = screen.queryByRole("dialog", { name: "pa-zzle" });
+
+      expect(title).not.toBeNull();
+    });
+
+    describe("設定を開いている間に、ほかの端末のナンプレの記録が届いた場合", () => {
+      beforeEach(() => {
+        saveNanpureRecord();
+      });
+
+      test("ナンプレを、最後に遊んだゲームとして選ぶこと", async () => {
+        await goBackInBrowser(router);
+        const selected = getSelectedGameLabel();
+
+        expect(selected).toBe("ナンプレを開く");
+      });
     });
   });
 });
