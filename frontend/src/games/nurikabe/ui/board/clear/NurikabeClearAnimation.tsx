@@ -1,6 +1,5 @@
 import { type ReactNode, useLayoutEffect, useRef } from "react";
 
-import { closedGardenColor } from "@/games/nurikabe/ui/board/board-colors";
 import {
   getNurikabeClearWaveStaggerMs,
   NURIKABE_CLEAR_WAVE_DURATION_MS,
@@ -18,7 +17,7 @@ const CLEAR_HOLD_MS = 700;
 /** 動きを減らす設定では、光が渡る時間が無い分、解き終えた盤面を長く見せる。 */
 const REDUCED_MOTION_CLEAR_HOLD_MS = 1_500;
 
-/** 庭と同じ明るさまで上げると壁が切れて見えるので、壁の濃さが残る光にする。 */
+/** 庭に近い明るさまで上げると壁が切れて見えるので、壁の濃さが残る光にする。 */
 const seaWaveKeyframes: Keyframe[] = [
   { backgroundColor: "transparent" },
   {
@@ -29,12 +28,9 @@ const seaWaveKeyframes: Keyframe[] = [
   { backgroundColor: "transparent" },
 ];
 
-const gardenKeyframes: Keyframe[] = [
-  { fill: closedGardenColor },
-  { fill: "var(--play-touch)" },
-];
+const gardenKeyframes: Keyframe[] = [{ opacity: 1 }, { opacity: 0 }];
 
-/** 最後に塗ったマスから壁をたどって光を渡らせ、光が届いた庭から白く照らす。 */
+/** 最後に塗ったマスから壁をたどって光を渡らせ、光が届いた庭から背景の色へ戻す。 */
 export function NurikabeClearAnimation({
   active,
   onComplete,

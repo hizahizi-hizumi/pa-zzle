@@ -17,7 +17,6 @@ describe("盤面の色", () => {
     ["囲み終えた庭と空白", closedGardenColor, ground, 1.27],
     ["囲み終えた庭と壁", wall, closedGardenColor, 3],
     ["囲み終えた庭の数字と庭", "var(--play-done)", closedGardenColor, 2.3],
-    ["完成して照らした庭と壁", wall, "var(--play-touch)", 4.5],
     ["壁と背景の濃い側", wall, groundCut, 3],
     ["庭の印と背景の濃い側", "var(--play-mark)", groundCut, 3],
   ] as const;
