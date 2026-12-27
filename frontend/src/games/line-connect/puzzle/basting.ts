@@ -20,7 +20,7 @@ export type LineConnectBastings = readonly LineConnectBasting[];
 /** 下書きの線の握った所。 */
 export type LineConnectBastingGrip = {
   line: null;
-  /** 引き始めのマスから、握っている端まで。空いたマスから引き始めたときは、そのマスだけ。 */
+  /** 引き始めのマスから、握っている端まで。空きマスから引き始めたときは、そのマスだけ。 */
   path: readonly number[];
   /** 握ったときの `path`。 */
   gripped: readonly number[];

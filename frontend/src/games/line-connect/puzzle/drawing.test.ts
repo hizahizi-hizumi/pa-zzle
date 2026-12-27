@@ -568,7 +568,7 @@ describe("beginLineConnectStroke", () => {
     selectedCell: 5,
   };
   const cases = [
-    ["選んだ先端の隣の空いたマス", 6, { line: null, cell: 6 }],
+    ["選んだ先端の隣の空きマス", 6, { line: null, cell: 6 }],
     ["離れた丸", 13, { line: 2, cell: 13 }],
   ] as const;
 
@@ -584,7 +584,7 @@ describe("beginLineConnectStroke", () => {
   );
 });
 
-describe("空いたマスを押しただけで離したときの endLineConnectStroke", () => {
+describe("空きマスを押しただけで離したときの endLineConnectStroke", () => {
   const selected: LineConnectDrawing = {
     lines: [none, [[4, 5], []], none],
     bastings: [],
@@ -616,7 +616,7 @@ describe("空いたマスを押しただけで離したときの endLineConnectS
 
   const startCases = [
     ["何も選んでいなければ", null],
-    ["ほかの空いたマスを選んでいれば", 9],
+    ["ほかの空きマスを選んでいれば", 9],
   ] as const;
 
   test.each(startCases)(
@@ -663,7 +663,7 @@ describe("下書きの線のなぞり", () => {
 
   const cases = [
     [
-      "線の先端を選んでいても、その隣の空いたマスからなぞると、線を延ばさず、下書きの線を引く",
+      "線の先端を選んでいても、その隣の空きマスからなぞると、線を延ばさず、下書きの線を引く",
       {
         ...basted,
         lines: [[[0, 1], []], none],
@@ -917,7 +917,7 @@ describe("下書きの線のなぞり", () => {
     expect(pressed.bastings).toEqual([]);
   });
 
-  test("選んだ空いたマスから矢印の向きへ引けること", () => {
+  test("選んだ空きマスから矢印の向きへ引けること", () => {
     const { drawing } = moveLineConnectSelection(
       wideBoard,
       { ...basted, selectedCell: 9 },
@@ -934,11 +934,11 @@ describe("下書きの線のなぞり", () => {
 
 describe("canLineConnectSelectionReach", () => {
   const cases = [
-    ["隣の空いたマス", 1, true],
+    ["隣の空きマス", 1, true],
     ["隣の下書きの線の端", 9, true],
     ["隣の下書きの線の途中", 6, false],
     ["同じ線の隣のマス", 4, false],
-    ["離れた空いたマス", 15, false],
+    ["離れた空きマス", 15, false],
   ] as const;
 
   test.each(cases)("%sへ延びるかを返すこと", (_, cell, expected) => {
@@ -996,7 +996,7 @@ describe("moveLineConnectSelection", () => {
     selectedCell: 1,
   };
   const cases = [
-    ["空いたマスへ延ばす", "right", [[[0, 1, 2], []], [[4, 5], []], none]],
+    ["空きマスへ延ばす", "right", [[[0, 1, 2], []], [[4, 5], []], none]],
     ["来た向きへ縮める", "left", [none, [[4, 5], []], none]],
     ["ほかの線の上を通って切る", "down", [[[0, 1, 5], []], none, none]],
   ] as const;

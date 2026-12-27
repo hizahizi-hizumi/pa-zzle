@@ -19,8 +19,7 @@ import {
 } from "@/games/line-connect/puzzle/state";
 import {
   describeLineConnectThread,
-  getLineConnectCellCenter,
-  LINE_CONNECT_THREAD_UNIT,
+  LINE_CONNECT_TIP_RING_RADIUS,
 } from "@/games/line-connect/ui/board/figure-geometry";
 import { lineConnectFigureParts } from "@/games/line-connect/ui/board/figure-parts";
 import { listLineConnectBrokenStretches } from "@/games/line-connect/ui/board/LineConnectFigure/broken-stretches";
@@ -28,6 +27,7 @@ import { LineConnectBastingThread } from "@/games/line-connect/ui/board/LineConn
 import { LineConnectFinishedLine } from "@/games/line-connect/ui/board/LineConnectFigure/LineConnectFinishedLine";
 import { LineConnectGrid } from "@/games/line-connect/ui/board/LineConnectFigure/LineConnectGrid";
 import { LineConnectHeldMark } from "@/games/line-connect/ui/board/LineConnectFigure/LineConnectHeldMark";
+import { LineConnectLeftoverMark } from "@/games/line-connect/ui/board/LineConnectFigure/LineConnectLeftoverMark";
 import { LineConnectLooseLine } from "@/games/line-connect/ui/board/LineConnectFigure/LineConnectLooseLine";
 import { LineConnectTerminal } from "@/games/line-connect/ui/board/LineConnectFigure/LineConnectTerminal";
 import { LineConnectUnravelingLine } from "@/games/line-connect/ui/board/LineConnectFigure/LineConnectUnravelingLine";
@@ -49,6 +49,9 @@ type LineConnectFigureProps = {
   solved?: boolean;
   ref?: Ref<SVGSVGElement>;
 };
+
+const SUSPENDED_DASH_LENGTH = 0.05;
+const SUSPENDED_DASH_GAP = 0.13;
 
 export function LineConnectFigure({
   board,
@@ -73,6 +76,11 @@ export function LineConnectFigure({
   );
   const heldLinePath =
     loosePaths.find(({ path }) => path.at(-1) === heldHead?.cell)?.path ?? null;
+  const ringedTips = new Set(
+    loosePaths.flatMap(({ path }) =>
+      path === heldLinePath ? [] : [path.at(-1)!],
+    ),
+  );
   const heldBasting =
     heldHead === null
       ? null
@@ -87,11 +95,6 @@ export function LineConnectFigure({
       ? findLineConnectTerminalLine(board, blockedStep.cell)
       : null;
 
-  function getCellRect(cell: number) {
-    const { x, y } = getLineConnectCellCenter(board, cell);
-    return { x: x - 0.5, y: y - 0.5, width: 1, height: 1 };
-  }
-
   return (
     <svg
       ref={ref}
@@ -99,20 +102,12 @@ export function LineConnectFigure({
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 size-full overflow-visible"
     >
-      {leftoverCells.map((cell) => (
-        <rect
-          key={cell}
-          {...{ [lineConnectFigureParts.leftoverCell]: cell }}
-          {...getCellRect(cell)}
-          className="fill-play-touch"
-        />
-      ))}
       <LineConnectGrid width={width} height={height} />
+      {leftoverCells.map((cell) => (
+        <LineConnectLeftoverMark key={cell} board={board} cell={cell} />
+      ))}
       <g fill="none">
-        <g
-          data-suspended-lines=""
-          transform={`scale(${1 / LINE_CONNECT_THREAD_UNIT})`}
-        >
+        <g data-suspended-lines="">
           {suspendedLines.flatMap((paths, line) =>
             paths.map((path, side) =>
               path.length === 0 ? null : (
@@ -121,11 +116,21 @@ export function LineConnectFigure({
                   key={`${line}-${side}`}
                   data-line={line}
                   d={listLineConnectBrokenStretches(path, lines[line]!)
-                    .map((stretch) => describeLineConnectThread(board, stretch))
+                    .map((stretch) =>
+                      describeLineConnectThread(board, stretch, {
+                        // 輪の中に入る最初の1点を除き、残りの点の並びを変えない。
+                        startGap: ringedTips.has(stretch[0]!)
+                          ? SUSPENDED_DASH_LENGTH + SUSPENDED_DASH_GAP
+                          : 0,
+                        endGap: ringedTips.has(stretch.at(-1)!)
+                          ? LINE_CONNECT_TIP_RING_RADIUS
+                          : 0,
+                      }),
+                    )
                     .join("")}
                   className="stroke-play-own"
-                  strokeWidth={5}
-                  strokeDasharray="5 13"
+                  strokeWidth={0.05}
+                  strokeDasharray={`${SUSPENDED_DASH_LENGTH} ${SUSPENDED_DASH_GAP}`}
                   opacity={0.6}
                 />
               ),
