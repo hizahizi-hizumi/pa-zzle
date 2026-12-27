@@ -26,12 +26,13 @@ describe("fukumenzanGroundDesign", () => {
   });
 
   test.each([
-    ["入れた数字と候補", "var(--play-own-on-selected)"],
-    ["足し算が合わない桁の数字", WRONG_ON_SELECTED_COLOR],
-  ])("%sを、選んだマスの面の上でも読めること", (_, color) => {
+    ["入れた数字", "var(--play-own-on-selected)", 3],
+    ["候補の数字", "var(--play-memo)", 4],
+    ["足し算が合わない桁の数字", WRONG_ON_SELECTED_COLOR, 3],
+  ])("%sを、選んだマスの面の上でも読めること", (_, color, minimumRatio) => {
     const ratio = getContrastRatio(color, "var(--play-selected)");
 
-    expect(ratio).toBeGreaterThanOrEqual(3);
+    expect(ratio).toBeGreaterThanOrEqual(minimumRatio);
   });
 
   test("明るい側で選んだマスを、濃い側の背景と見分けられること", () => {

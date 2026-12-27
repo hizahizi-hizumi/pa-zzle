@@ -212,7 +212,7 @@ export function FleetPuzzleHowToPlayDialog({
           />
           <HowToPlayRule
             text="最初から/見えている/船の形で/どちらへ/続くかが/分かります。/四角は/船の途中で/縦か横の両側へ/続きます。"
-            note="最初から/見えている/マスは/海の色が/濃く/なっています。/押しても/変わりません。"
+            note="最初から/見えている/船は/マスの色が/明るく/なっています。/押しても/変わりません。"
             examples={renderExamples([
               [givenExamples.leftEnd, { kind: "fact", text: "右へ続く" }],
               [givenExamples.rightEnd, { kind: "fact", text: "左へ続く" }],

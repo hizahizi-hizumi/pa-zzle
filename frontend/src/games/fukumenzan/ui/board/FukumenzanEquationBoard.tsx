@@ -192,6 +192,8 @@ export function FukumenzanEquationBoard({
         aria-disabled={interactionDisabled}
         className={cn(
           "relative select-none rounded-md [-webkit-touch-callout:none] [container-type:size]",
+          letter === highlightedLetter &&
+            "[--play-own-color:var(--play-own-on-selected)]",
           scrollLock === "placed-letters" && placed === null
             ? "touch-manipulation"
             : "touch-none",

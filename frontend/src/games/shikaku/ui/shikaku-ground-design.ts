@@ -1,7 +1,6 @@
 import type { PlayGroundDesign } from "@/components/PlayGroundOverlay";
+import { playPalette } from "@/components/play-palette";
 
 export const shikakuGroundDesign = {
-  groundColor: "#b7c9db",
-  lineColor: "#235080",
-  ownColor: "oklch(0.47 0.15 254)",
+  ...playPalette.magenta.deep,
 } as const satisfies PlayGroundDesign;

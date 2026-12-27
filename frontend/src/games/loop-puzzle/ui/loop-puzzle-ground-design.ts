@@ -1,10 +1,11 @@
 import type { PlayGroundDesign } from "@/components/PlayGroundOverlay";
+import { playPalette } from "@/components/play-palette";
 
 export const loopPuzzleGroundDesign = {
-  groundColor: "#9bc573",
-  lineColor: "#38662a",
-  ownColor: "oklch(0.42 0.12 141)",
+  ...playPalette.grass.deep,
   partColors: {
+    // 数の合った数字も、これから使う数字と引いた線より目に入らないよう、計算した色より薄くする。
+    done: "color-mix(in oklab, var(--play-line-color) 67%, var(--play-ground-color))",
     // 引いた線と同じ濃さだと、線がどこを通っているかを目で追いにくい。
     mark: "color-mix(in oklab, var(--play-own-color) 64%, var(--play-ground-color))",
   },

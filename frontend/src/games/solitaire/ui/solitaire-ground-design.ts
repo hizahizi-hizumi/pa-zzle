@@ -1,7 +1,6 @@
 import type { PlayGroundDesign } from "@/components/PlayGroundOverlay";
+import { playPalette } from "@/components/play-palette";
 
 export const solitaireGroundDesign = {
-  groundColor: "#8fb8a0",
-  lineColor: "#1f5637",
-  ownColor: "oklch(0.45 0.13 149)",
+  ...playPalette.green.deep,
 } as const satisfies PlayGroundDesign;

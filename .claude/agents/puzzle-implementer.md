@@ -61,8 +61,8 @@ model: opus
    - 範囲外の失敗は、そのファイルだけを流し直して確かめてから報告に書く。
 6. 画面が変わる項目は、開発サーバー（`bun run --cwd <worktree>/frontend dev -- --port <作業カードの開発サーバーのポート> --strictPort` を `run_in_background`）を開き、`.claude/skills/share/playtest-driver.mjs`（使い方は冒頭）で操作して撮り、自分で見る。
    - 開く端末・盤・場面は `docs/開発/画面レビュー手順.md` の「端末」と「盤と場面」に従う。
-   - 背景・線・遊ぶ人が入れた物の3色を決めたか変えたときと、盤と操作に使う共通の部品やトークンを選び直したときは、`.claude/skills/share/play-screens-sheet.mjs`（使い方は冒頭）に `--root <worktree>` を渡し、始めの画面をほかのゲームと並べて見る。
-     - 3色のときは全ゲームと、部品かトークンだけのときは `--games` で同じ部品を使う数ゲームと並べる。
+   - `PUZZLE-DESIGN.md` の「色の決め方」で色を選んだか選び直したときと、盤と操作に使う共通の部品やトークンを選び直したときは、`.claude/skills/share/play-screens-sheet.mjs`（使い方は冒頭）に `--root <worktree>` を渡し、始めの画面をほかのゲームと並べて見る。
+     - 色のときは全ゲームと、部品かトークンだけのときは `--games` で同じ部品を使う数ゲームと並べる。
    - 押す位置は画像から読まず、driver の `rect` で要素の外接矩形を取って決める。
    - 解いた記録のある状態から確かめるときは、一度解いて `save-storage` で残し、次から `load-storage` で始める。
 7. 変更を論理単位でコミットする（`git -C <worktree> add <パス>`、`git -C <worktree> commit -F <作業ディレクトリのメッセージファイル>`）。直しも新しいコミットとして足す。

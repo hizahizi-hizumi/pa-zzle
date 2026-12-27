@@ -1,18 +1,18 @@
 import type { CSSProperties } from "react";
 
 /** 見ている行や列の空き地。地の色より明るくして、光の届いた所だと分かるようにする。 */
-const LAMP = "#e4f3eb";
+const LAMP = "#eefaf1";
 /** 見ている行や列の、隠れたビルのマス。地の色より暗くして、陰だと分かるようにする。 */
-const HIDDEN_LOT = "#83ab99";
+const HIDDEN_LOT = "#93bda1";
 
 export const cityColors = {
   /** ビルの壁と屋上は、隣り合う高さを背丈だけに頼らず見分けられるよう、高さごとに濃さを変えるので、共通の色とは別に決める。 */
-  "low-wall": "#4f9079",
-  "tall-wall": "#22684f",
-  "low-roof": "#dcefe6",
-  "tall-roof": "#c9e4d7",
-  "roof-ink": "#123528",
-  window: "rgb(8 40 28 / 0.45)",
+  "low-wall": "#529169",
+  "tall-wall": "#236941",
+  "low-roof": "#e7f4eb",
+  "tall-roof": "#d7edde",
+  "roof-ink": "#183423",
+  window: "rgb(14 40 24 / 0.45)",
   /** 見えるビルと完成した街の窓。明かりがともって見えるよう、普段の窓とは逆に壁より明るくする。 */
   "lit-window": "var(--play-touch)",
   lamp: LAMP,
@@ -22,7 +22,7 @@ export const cityColors = {
   "matched-sign-ink":
     "color-mix(in oklab, var(--play-touch) 72%, var(--play-own-color))",
   "visible-roof": "var(--play-touch)",
-  "hidden-shade": "rgb(20 60 46 / 0.4)",
+  "hidden-shade": "rgb(28 59 40 / 0.4)",
   "hidden-lot": HIDDEN_LOT,
   "duplicated-roof": "var(--play-wrong)",
   "duplicated-ink": "var(--play-touch)",

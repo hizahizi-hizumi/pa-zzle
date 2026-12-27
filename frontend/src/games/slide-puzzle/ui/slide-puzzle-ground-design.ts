@@ -1,7 +1,6 @@
 import type { PlayGroundDesign } from "@/components/PlayGroundOverlay";
+import { playPalette } from "@/components/play-palette";
 
 export const slidePuzzleGroundDesign = {
-  groundColor: "#dacbb3",
-  lineColor: "#54473a",
-  ownColor: "oklch(0.48 0.08 62)",
+  ...playPalette.rose.light,
 } as const satisfies PlayGroundDesign;

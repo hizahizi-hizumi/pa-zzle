@@ -1,4 +1,5 @@
 import type { PlayGroundDesign } from "@/components/PlayGroundOverlay";
+import { playPalette } from "@/components/play-palette";
 import { createPlayColorMeter } from "@/testing/play-colors";
 
 const designModules = import.meta.glob<Record<string, unknown>>(
@@ -16,6 +17,10 @@ const designs = Object.entries(designModules).flatMap(([path, module]) =>
     .map((design) => [path.split("/")[3], design] as const),
 );
 
+const paletteColors = Object.values(playPalette).flatMap((tones) =>
+  Object.values(tones),
+);
+
 const ground = "var(--play-ground-color)";
 
 const faces = [
@@ -26,6 +31,16 @@ const faces = [
 
 describe("ゲームごとの地の色", () => {
   describe.each(designs)("%s の場合", (_, design) => {
+    test("背景・線・遊ぶ人が入れた物の3色を、色の表から選んだ1色にそろえること", () => {
+      const { groundColor, lineColor, ownColor } = design;
+
+      expect(paletteColors).toContainEqual({
+        groundColor,
+        lineColor,
+        ownColor,
+      });
+    });
+
     test("選んだ所・同じ列・へこみの面を、同じ側の背景とも、斜めの境目の向こうの背景とも見分けられること", () => {
       const meter = createPlayColorMeter(design);
 

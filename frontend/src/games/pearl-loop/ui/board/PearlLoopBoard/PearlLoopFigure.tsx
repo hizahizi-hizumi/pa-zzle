@@ -67,7 +67,7 @@ const PEARL_SHINE_WIDTH = 0.055;
 /** 黒い真珠の縁取りも1本の輪に見えるよう、真珠との間に背景をのぞかせる。 */
 const rims = {
   satisfied: { radius: 0.387, width: 0.05 },
-  /** 縁取りの青と明るさが近いので、太さでも見分けられるようにする。 */
+  /** 決まりに合った縁取りと明るさが近いので、太さでも見分けられるようにする。 */
   broken: { radius: 0.3925, width: 0.065 },
 } as const;
 const BRANCHING_DOT_RADIUS = 0.15;

@@ -1,7 +1,6 @@
 import type { PlayGroundDesign } from "@/components/PlayGroundOverlay";
+import { playPalette } from "@/components/play-palette";
 
 export const takuzuGroundDesign = {
-  groundColor: "#dbd5c6",
-  lineColor: "#5b4d2c",
-  ownColor: "oklch(0.48 0.12 62)",
+  ...playPalette.teal.medium,
 } as const satisfies PlayGroundDesign;

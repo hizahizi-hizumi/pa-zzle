@@ -1,7 +1,6 @@
 import type { PlayGroundDesign } from "@/components/PlayGroundOverlay";
+import { playPalette } from "@/components/play-palette";
 
 export const reflectionGroundDesign = {
-  groundColor: "#cdc8e2",
-  lineColor: "#4f3f96",
-  ownColor: "oklch(0.5 0.19 298)",
+  ...playPalette.violet.deep,
 } as const satisfies PlayGroundDesign;

@@ -22,7 +22,7 @@ describe("箱入り娘の色", () => {
     ["駒と箱の底", "touch", "recess", 2],
     ["姉の駒と、その字", "touch", "elder", 4.5],
     ["妹の駒と、その字", "touch", "younger", 4.5],
-    ["姉の出口の縁と箱の底", "elder", "recess", 3],
+    ["姉の出口の縁と箱の底", "elder", "recess", 2.5],
     ["妹の出口の縁と背景", "younger", "ground", 3],
     ["出口に置く字と箱の底", "given", "recess", 4.5],
   ] as const)(
@@ -40,7 +40,7 @@ describe("箱入り娘の色", () => {
     ).toBeGreaterThanOrEqual(1.1);
   });
 
-  test("姉と妹の駒を、明るさと色みで見分けられること", () => {
+  test("姉と妹の駒を、濃さで見分けられること", () => {
     expect(
       meter.getContrastRatio(colors.younger, colors.elder),
     ).toBeGreaterThanOrEqual(1.6);

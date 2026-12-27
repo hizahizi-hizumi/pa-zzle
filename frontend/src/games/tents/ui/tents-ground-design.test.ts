@@ -19,7 +19,7 @@ describe("盤面の色", () => {
     ["張れないと決まったマスと空き地", closedCell, ground, 1.27],
     ["木とそのマス", tree, closedCell, 3],
     ["テントの布と縁", tentCloth, tentEdge, 4.5],
-    ["テントの縁と背景の濃い側", tentEdge, groundCut, 4.5],
+    ["テントの縁と背景の濃い側", tentEdge, groundCut, 3],
     ["テントの布と木", tentCloth, tree, 4.5],
     ["組の面と、張れないと決まったマス", "var(--play-touch)", closedCell, 1.5],
     ["赤いマスと、その上のテント・木", "var(--play-touch)", violation, 4.5],

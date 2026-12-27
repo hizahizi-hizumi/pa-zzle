@@ -1,7 +1,6 @@
 import type { PlayGroundDesign } from "@/components/PlayGroundOverlay";
+import { playPalette } from "@/components/play-palette";
 
 export const packingPuzzleGroundDesign = {
-  groundColor: "#a5d0c9",
-  lineColor: "#1c5b5c",
-  ownColor: "oklch(0.45 0.08 192)",
+  ...playPalette.teal.deep,
 } as const satisfies PlayGroundDesign;

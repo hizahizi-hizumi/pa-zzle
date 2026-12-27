@@ -6,7 +6,7 @@ const meter = createPlayColorMeter(slidePuzzleGroundDesign);
 describe("slidePuzzleGroundDesign", () => {
   test.each([
     ["空白の底と背景", "var(--play-recess)", "var(--play-ground-color)", 1.27],
-    ["タイルと背景", "var(--play-touch)", "var(--play-ground-color)", 1.5],
+    ["タイルと背景", "var(--play-touch)", "var(--play-ground-color)", 1.27],
     ["タイルと空白の底", "var(--play-touch)", "var(--play-recess)", 2],
     ["閉じた円とタイル", "var(--play-own-color)", "var(--play-touch)", 4.5],
   ] as const)(

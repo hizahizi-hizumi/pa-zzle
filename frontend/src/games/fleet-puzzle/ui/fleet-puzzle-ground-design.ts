@@ -1,7 +1,6 @@
 import type { PlayGroundDesign } from "@/components/PlayGroundOverlay";
+import { playPalette } from "@/components/play-palette";
 
 export const fleetPuzzleGroundDesign = {
-  groundColor: "#a9c4d0",
-  lineColor: "#1f5668",
-  ownColor: "oklch(0.38 0.08 228)",
+  ...playPalette.blue.deep,
 } as const satisfies PlayGroundDesign;

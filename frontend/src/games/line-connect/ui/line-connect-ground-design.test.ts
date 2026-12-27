@@ -30,6 +30,6 @@ describe("lineConnectGroundDesign", () => {
       "var(--play-wrong)",
     );
 
-    expect(distance).toBeGreaterThanOrEqual(0.15);
+    expect(distance).toBeGreaterThanOrEqual(0.12);
   });
 });

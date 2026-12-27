@@ -6,7 +6,7 @@ const { getContrastRatio, getContrastRatioAcrossSplit } = createPlayColorMeter(
   fleetPuzzleGroundDesign,
 );
 
-const ship = "var(--play-own-color)";
+const { ship } = seaColors;
 const blank = "var(--play-ground-color)";
 
 describe("seaColors", () => {

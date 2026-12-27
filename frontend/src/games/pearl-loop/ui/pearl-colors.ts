@@ -5,8 +5,9 @@
  * - `focus`: キーボードの今のマス
  */
 export const pearlColors = {
-  "cell-dot": "#606fb1",
-  focus: "#1d2766",
+  "cell-dot":
+    "color-mix(in oklab, var(--play-line-color) 70%, var(--play-ground-color))",
+  focus: "var(--play-given)",
   "white-pearl": "#fffefb",
   "white-pearl-shine": "#c0c8de",
   "black-pearl": "#1c2551",

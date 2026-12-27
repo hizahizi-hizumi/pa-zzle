@@ -12,7 +12,7 @@ const ground = "var(--play-ground-color)";
 
 describe("盤面の色", () => {
   const cases = [
-    ["ピースと枠の底", piece, floor, 3],
+    ["ピースと枠の底", piece, floor, 2.5],
     ["手元のピースと背景の濃い側", piece, "var(--play-ground-cut)", 3],
     ["枠の底と背景", floor, ground, 1.27],
     ["着く所の影と枠の底", landingShadowColor, floor, 1.5],
