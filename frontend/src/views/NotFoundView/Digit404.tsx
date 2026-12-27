@@ -11,7 +11,7 @@ export function Digit404({ glyphs }: Digit404Props) {
 
   return (
     <g
-      className="fill-muted-foreground"
+      className="fill-[#3a4650]"
       fontFamily='"Zen Kaku Gothic New", "Hiragino Sans", ui-sans-serif, system-ui, sans-serif'
       fontSize={glyphs.fontSize}
       fontWeight="700"

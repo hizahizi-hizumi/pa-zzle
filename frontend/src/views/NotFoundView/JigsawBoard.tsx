@@ -20,11 +20,10 @@ type JigsawBoardProps = {
   width: number;
 };
 
-// 穴は平常時は静かに見せ、離せばはまる距離までピースが来たときだけ輪郭を強める。
 const holeClassNames = {
-  loose: `fill-muted ${seamStrokeClassNames.back} transition-colors motion-reduce:transition-none`,
-  near: "fill-muted stroke-muted-foreground transition-colors motion-reduce:transition-none",
-  placed: `fill-muted ${seamStrokeClassNames.back}`,
+  loose: `fill-[#cfd6da] ${seamStrokeClassNames.back} transition-colors motion-reduce:transition-none`,
+  near: "fill-[#cfd6da] stroke-muted-foreground transition-colors motion-reduce:transition-none",
+  placed: `fill-[#cfd6da] ${seamStrokeClassNames.back}`,
 } satisfies Record<SnapPieceStatus, string>;
 
 export function JigsawBoard({

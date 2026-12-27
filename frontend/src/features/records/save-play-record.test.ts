@@ -1,15 +1,19 @@
-import type { PlayAttempt } from "@/features/records/play-attempt";
+import type { PlayAttempt } from "@pa-zzle/shared/records/play-attempt";
+import type { PlayRecord } from "@pa-zzle/shared/records/play-record";
 import {
   readPlayAttempts,
   startPlayAttempt,
 } from "@/features/records/play-attempt-storage";
-import type { PlayRecord } from "@/features/records/play-record";
 import type { PlayRecordDefinition } from "@/features/records/play-record-definition";
 import {
   getPlayRecordSaveOutcome,
   isPlayRecordSaveOutcome,
   savePlayRecord,
 } from "@/features/records/save-play-record";
+import {
+  _private as syncStatus,
+  waitForPlayHistory,
+} from "@/features/records/sync/record-sync-status";
 
 function createRecord(id: string, value: number): PlayRecord {
   return {
@@ -140,18 +144,36 @@ describe("savePlayRecord", () => {
 
   beforeEach(() => {
     window.localStorage.clear();
+    vi.spyOn(Date, "now").mockReturnValue(1_000);
     startPlayAttempt(attemptOfRecord);
     startPlayAttempt(abandonedAttempt);
   });
 
   afterEach(() => {
     window.localStorage.clear();
+    vi.restoreAllMocks();
   });
 
   test("保存した記録のプレイの試行を除き、離脱した試行を残すこと", () => {
     savePlayRecord(record, definition);
     const remaining = readPlayAttempts();
 
-    expect(remaining).toEqual([abandonedAttempt]);
+    expect(remaining).toEqual([{ ...abandonedAttempt, updatedAt: 1_000 }]);
+  });
+
+  describe("ほかの端末の履歴を待っている場合", () => {
+    beforeEach(() => {
+      waitForPlayHistory();
+    });
+
+    afterEach(() => {
+      syncStatus.reset();
+    });
+
+    test("初記録とせずに保存すること", () => {
+      const outcome = savePlayRecord(record, definition);
+
+      expect(outcome).toEqual({ status: "recorded" });
+    });
   });
 });

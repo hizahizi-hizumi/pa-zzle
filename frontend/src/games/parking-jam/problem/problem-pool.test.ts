@@ -1,3 +1,4 @@
+import { createProblemId } from "@pa-zzle/shared/problem-id";
 import { difficultyLevels } from "@/games/difficulty";
 import {
   findParkingJamPoolEntryByProblemId,
@@ -5,7 +6,6 @@ import {
   listParkingJamPoolEntries,
   toParkingJamPoolIdentity,
 } from "@/games/parking-jam/problem/problem-pool";
-import { createProblemId } from "@/games/problem-id";
 
 describe("findParkingJamPoolEntryByProblemId", () => {
   const poolEntries = difficultyLevels.flatMap(({ id: difficulty }) =>
@@ -42,7 +42,7 @@ describe("findParkingJamPoolProblemFeatures", () => {
   const identity = toParkingJamPoolIdentity(entry);
   const problemId = createProblemId(identity);
 
-  test("問題集の1問の特徴を、生成条件の駐車場の縦横と車・植え込みの数で返すこと", () => {
+  test("問題集の1問の特徴を、生成条件の駐車場の縦横と車・柱の数で返すこと", () => {
     const features = findParkingJamPoolProblemFeatures("3", problemId);
 
     expect(features).toEqual({

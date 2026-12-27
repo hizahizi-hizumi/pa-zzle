@@ -12,40 +12,36 @@ import type { IceFloorMazeDirection } from "@/games/ice-floor-maze/puzzle/rules"
 import {
   getIceFloorMazeBoardViewBox,
   getIceFloorMazeCellCenter,
+  type IceFloorMazePoint,
   iceFloorMazeDirectionVectors,
 } from "@/games/ice-floor-maze/ui/board/board-geometry";
 
+/** 動けない手の矢印を、駒の枠の外で、指と反対の側に置くずれ。 */
+const blockedArrowShifts = {
+  up: { x: -0.66, y: 0 },
+  right: { x: 0, y: -0.66 },
+  down: { x: -0.66, y: 0 },
+  left: { x: 0, y: -0.66 },
+} as const satisfies Record<IceFloorMazeDirection, IceFloorMazePoint>;
+
 type SwipeHintProps = {
   board: IceFloorMazeBoard;
-  /** 駒のいるマス。 */
   position: number;
   direction: IceFloorMazeDirection;
-  /** その向きへ1マスも動けないか。動けない手では、矢印をすぐ隣の止め役に重ねず、駒の枠の内側の短い矢じりにする。 */
   blocked: boolean;
 };
 
-/**
- * 向きの矢印の色。盤面はテーマで色を変えない明るい氷なので、共通の手がかりを明るい地（`ground="light"`）で描き、
- * 矢印もその破線の枠と同じ色にして、枠と矢印を1つの手がかりとして読ませる。
- */
+/** 明るい氷の上で枠と矢印が1つの手がかりに見えるよう、共通の ground="light" の枠と同じ色を使う。 */
 const ARROW_COLOR = "rgba(0, 0, 0, 0.7)";
 
-/**
- * 滑らせる向きの矢印。駒のマスの縁から、隣のマスの中ほどまで伸ばす。
- * 動けない手では、隣のマスの止め役（岩・もろい岩・塊など）を指して「押せ」と読めないよう、駒と枠の間に矢じりだけを置く。
- */
 const ARROW_START = 0.5;
 const ARROW_END = 0.95;
-const BLOCKED_ARROW_END = 0.46;
+const BLOCKED_ARROW_START = -0.25;
+const BLOCKED_ARROW_END = 0.25;
 const ARROW_STROKE = 0.07;
 const ARROW_HEAD = 0.16;
 
-/**
- * 指を置く角。駒のマスの、矢印と反対の側の角に、半分を外へ出して置く。右へは左下、左と上へは右下、下へは右上。
- * マスの内側の角に置くと、狭い画面では下限の大きさ（14px）の指が駒の玉にかかるので、外の角に置く。
- * 角の外へ出るのは指の半分だけで、隣のマスの角に少しかかるだけなので、例の盤面の物（岩・雪・塊・ゴールの印）は、
- * 手がかりを出す姿で駒のマスの、矢印と反対の側の角の隣に置かない。
- */
+/** 狭い画面でも指の印が駒に重ならないよう、マスの外側の角に置く。 */
 const pointerCorners = {
   up: "bottom-right",
   right: "bottom-left",
@@ -53,7 +49,6 @@ const pointerCorners = {
   left: "bottom-right",
 } as const satisfies Record<IceFloorMazeDirection, HowToPlayPressHintCorner>;
 
-/** 駒のマスの置き場所。盤面の外壁を含めた描画範囲に対する割合で置く。 */
 function getCellBoxStyle(
   board: IceFloorMazeBoard,
   position: number,
@@ -68,11 +63,6 @@ function getCellBoxStyle(
   };
 }
 
-/**
- * 次に滑らせる向きの手がかり。駒のマスを共通の手がかり（破線の枠と指）で囲み、枠の縁から滑らせる向きへ矢印を伸ばす。
- * 盤面と同じ座標で、盤面の上に重ねる。押す物ではないので、指やマウスの操作は下の盤面へ通す。
- * 手がかりの大きさは、例のマスの大きさ（`--ice-floor-maze-figure-cell`）を単位にして決める。
- */
 export function SwipeHint({
   board,
   position,
@@ -82,16 +72,18 @@ export function SwipeHint({
   const viewBox = getIceFloorMazeBoardViewBox(board);
   const center = getIceFloorMazeCellCenter(board, position);
   const vector = iceFloorMazeDirectionVectors[direction];
-  const start = {
-    x: center.x + vector.x * ARROW_START,
-    y: center.y + vector.y * ARROW_START,
-  };
+  // 駒と止め役の間は矢印が入らないほど狭く、止め役に重ねると「押せ」と誤読されるので、動けない手の矢印は駒の横に並べる。
+  const shift = blocked ? blockedArrowShifts[direction] : { x: 0, y: 0 };
+  const startRatio = blocked ? BLOCKED_ARROW_START : ARROW_START;
   const endRatio = blocked ? BLOCKED_ARROW_END : ARROW_END;
-  const end = {
-    x: center.x + vector.x * endRatio,
-    y: center.y + vector.y * endRatio,
+  const start = {
+    x: center.x + shift.x + vector.x * startRatio,
+    y: center.y + shift.y + vector.y * startRatio,
   };
-  // 矢じりは、矢印の先から向きと逆へ戻った所の左右に開く。
+  const end = {
+    x: center.x + shift.x + vector.x * endRatio,
+    y: center.y + shift.y + vector.y * endRatio,
+  };
   const across = { x: -vector.y, y: vector.x };
   const headBase = {
     x: end.x - vector.x * ARROW_HEAD,
@@ -107,12 +99,15 @@ export function SwipeHint({
       x: headBase.x - across.x * ARROW_HEAD * 0.7,
       y: headBase.y - across.y * ARROW_HEAD * 0.7,
     },
-  ];
+  ]
+    .map(({ x, y }) => `${x},${y}`)
+    .join(" ");
   return (
     <div
       aria-hidden="true"
       data-swipe-hint={direction}
       data-swipe-hint-blocked={blocked ? "" : undefined}
+      // 操作する物ではないため、入力を下の盤面へ通す。
       className="pointer-events-none absolute inset-0 [--how-to-play-unit:var(--ice-floor-maze-figure-cell)]"
     >
       <span className="absolute" style={getCellBoxStyle(board, position)}>
@@ -121,28 +116,25 @@ export function SwipeHint({
           outline="rounded"
           pointer="outside-corner"
           corner={pointerCorners[direction]}
-          ground="light"
         />
       </span>
       <svg
         viewBox={`${viewBox.minX} ${viewBox.minY} ${viewBox.width} ${viewBox.height}`}
         className="absolute inset-0 size-full overflow-visible"
       >
-        {blocked ? null : (
-          <line
-            data-hint-arrow=""
-            x1={start.x}
-            y1={start.y}
-            x2={headBase.x}
-            y2={headBase.y}
-            stroke={ARROW_COLOR}
-            strokeWidth={ARROW_STROKE}
-            strokeLinecap="round"
-          />
-        )}
+        <line
+          data-hint-arrow=""
+          x1={start.x}
+          y1={start.y}
+          x2={headBase.x}
+          y2={headBase.y}
+          stroke={ARROW_COLOR}
+          strokeWidth={ARROW_STROKE}
+          strokeLinecap="round"
+        />
         <polygon
           data-hint-arrowhead=""
-          points={head.map(({ x, y }) => `${x},${y}`).join(" ")}
+          points={head}
           fill={ARROW_COLOR}
           stroke={ARROW_COLOR}
           strokeWidth={ARROW_STROKE * 0.5}

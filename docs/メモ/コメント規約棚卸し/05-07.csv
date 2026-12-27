@@ -1,0 +1,128 @@
+record_type,path,line,column,candidate_id,verdict,reason_and_action
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,1,1,,対象外,ASTで確認したdocstring。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,34,64,,対象外,Ruffのnoqa指令（E402）で説明コメントではない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,35,86,,対象外,Ruffのnoqa指令（E402）で説明コメントではない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,36,74,,対象外,Ruffのnoqa指令（E402）で説明コメントではない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,37,70,,対象外,Ruffのnoqa指令（E402）で説明コメントではない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,44,1,,対象外,行コメント。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,45,1,,対象外,行コメント。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,52,1,,対象外,行コメント。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,59,1,,対象外,行コメント。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,60,1,,対象外,行コメント。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,71,24,,対象外,行コメント。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,81,5,,対象外,ASTで確認したdocstring。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,90,5,,対象外,ASTで確認したdocstring。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,151,9,,対象外,ASTで確認したdocstring。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,227,9,,対象外,ASTで確認したdocstring。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,279,1,,対象外,行コメント。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,299,1,,対象外,行コメント。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,300,1,,対象外,行コメント。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,305,5,,対象外,ASTで確認したdocstring。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,337,5,,対象外,ASTで確認したdocstring。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,374,5,,対象外,ASTで確認したdocstring。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,383,5,,対象外,ASTで確認したdocstring。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,415,5,,対象外,ASTで確認したdocstring。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,439,5,,対象外,ASTで確認したdocstring。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,459,5,,対象外,ASTで確認したdocstring。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,467,1,,対象外,行コメント。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,468,1,,対象外,行コメント。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,472,5,,対象外,ASTで確認したdocstring。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,485,27,,対象外,行コメント。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,486,28,,対象外,行コメント。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,501,5,,対象外,ASTで確認したdocstring。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,520,1,,対象外,行コメント。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,521,1,,対象外,行コメント。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,527,17,,対象外,行コメント。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,528,18,,対象外,行コメント。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,529,22,,対象外,行コメント。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,530,23,,対象外,行コメント。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,531,18,,対象外,行コメント。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,532,24,,対象外,行コメント。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,533,16,,対象外,行コメント。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,534,20,,対象外,行コメント。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,535,20,,対象外,行コメント。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,537,18,,対象外,行コメント。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,538,25,,対象外,行コメント。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,540,26,,対象外,行コメント。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,541,26,,対象外,行コメント。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,545,9,,対象外,ASTで確認したdocstring。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,557,9,,対象外,ASTで確認したdocstring。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,561,9,,対象外,ASTで確認したdocstring。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,569,9,,対象外,ASTで確認したdocstring。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,584,5,,対象外,ASTで確認したdocstring。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,646,5,,対象外,ASTで確認したdocstring。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,680,5,,対象外,ASTで確認したdocstring。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,690,1,,対象外,行コメント。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,691,1,,対象外,行コメント。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,696,5,,対象外,ASTで確認したdocstring。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,722,1,,対象外,行コメント。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,723,1,,対象外,行コメント。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,728,24,,対象外,行コメント。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,729,29,,対象外,行コメント。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,731,27,,対象外,行コメント。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,736,26,,対象外,行コメント。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,744,26,,対象外,行コメント。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,745,24,,対象外,行コメント。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,761,28,,対象外,行コメント。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,764,5,,対象外,行コメント。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,766,5,,対象外,行コメント。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,784,1,,対象外,行コメント。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,785,1,,対象外,行コメント。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,790,5,,対象外,ASTで確認したdocstring。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,847,5,,対象外,ASTで確認したdocstring。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,892,5,,対象外,ASTで確認したdocstring。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,988,1,,対象外,行コメント。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,989,1,,対象外,行コメント。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,993,5,,対象外,ASTで確認したdocstring。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,1031,5,,対象外,ASTで確認したdocstring。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,1043,1,,対象外,行コメント。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,1044,1,,対象外,行コメント。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,1051,21,,対象外,行コメント。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,1052,18,,対象外,行コメント。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,1124,1,,対象外,行コメント。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,1125,1,,対象外,行コメント。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,1126,1,,対象外,行コメント。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,1127,1,,対象外,行コメント。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,1130,1,,対象外,行コメント。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,1131,1,,対象外,行コメント。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,1132,1,,対象外,行コメント。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,1135,1,,対象外,行コメント。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,1140,5,,対象外,ASTで確認したdocstring。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,1173,1,,対象外,行コメント。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,1174,1,,対象外,行コメント。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,1178,5,,対象外,ASTで確認したdocstring。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,1224,5,,対象外,ASTで確認したdocstring。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,1247,5,,対象外,ASTで確認したdocstring。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,1259,22,,対象外,行コメント。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,1263,22,,対象外,行コメント。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,1271,22,,対象外,行コメント。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,1275,22,,対象外,行コメント。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,1279,22,,対象外,行コメント。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,1281,22,,対象外,行コメント。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,1284,32,,対象外,行コメント。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,1289,22,,対象外,行コメント。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,1291,22,,対象外,行コメント。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,1293,22,,対象外,行コメント。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,1296,22,,対象外,行コメント。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,1300,26,,対象外,行コメント。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,1301,26,,対象外,行コメント。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,1304,22,,対象外,行コメント。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,1306,22,,対象外,行コメント。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,1308,48,,対象外,行コメント。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,1336,5,,対象外,ASTで確認したdocstring。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,1372,5,,対象外,ASTで確認したdocstring。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,1392,1,,対象外,行コメント。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,1393,1,,対象外,行コメント。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,1420,5,,対象外,ASTで確認したdocstring。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,1510,5,,対象外,ASTで確認したdocstring。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,1564,5,,対象外,ASTで確認したdocstring。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。
+file,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_dynamic_generation_experiment.py,,,,対象外,全1596行をtokenize・ASTで解析。行コメント81件、docstring36件。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度再設計PoC.md 673・842–844行でv3実験と再現手順を確認。保存し変更しない。 初回候補ID一覧は未提供のため個別の抽出差分照合は未確認。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_generation_port_reference.py,1,1,,対象外,ASTで確認したdocstring。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度.md 369・535行およびresearch-reference.test.tsのJSON参照で移植比較用の再現資産と確認。製品テストはPythonを直接実行せずJSONを参照。保存し変更しない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_generation_port_reference.py,25,52,,対象外,Ruffのnoqa指令（E402）で説明コメントではない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_generation_port_reference.py,26,61,,対象外,Ruffのnoqa指令（E402）で説明コメントではない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_generation_port_reference.py,27,63,,対象外,Ruffのnoqa指令（E402）で説明コメントではない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_generation_port_reference.py,28,56,,対象外,Ruffのnoqa指令（E402）で説明コメントではない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_generation_port_reference.py,43,54,,対象外,Ruffのnoqa指令（E402）で説明コメントではない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_generation_port_reference.py,44,55,,対象外,Ruffのnoqa指令（E402）で説明コメントではない。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_generation_port_reference.py,89,1,,対象外,行コメント。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度.md 369・535行およびresearch-reference.test.tsのJSON参照で移植比較用の再現資産と確認。製品テストはPythonを直接実行せずJSONを参照。保存し変更しない。
+file,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_generation_port_reference.py,,,,対象外,全304行をtokenize・ASTで解析。行コメント7件、docstring1件。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。難易度.md 369・535行およびresearch-reference.test.tsのJSON参照で移植比較用の再現資産と確認。製品テストはPythonを直接実行せずJSONを参照。保存し変更しない。 初回候補ID一覧は未提供のため個別の抽出差分照合は未確認。

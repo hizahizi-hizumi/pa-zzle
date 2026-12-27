@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="真珠つなぎ">
+  <path fill="none" stroke="var(--game-pictogram-soft)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M74 46L71.5 48.5M24 90C14 100 20 106 32 106H98"/>
+  <path fill="var(--game-pictogram-strong)" fill-rule="evenodd" d="M106 14L79 47.5A4.6 4.6 0 0 1 72.5 41ZM80.2 38.6L75.6 43.2A1 1 0 0 0 76.8 44.4L81.4 39.8Z"/>
+  <circle cx="59" cy="61" r="14.5" fill="none" stroke="var(--game-pictogram-strong)" stroke-width="4"/><path fill="var(--game-pictogram-soft)" d="M70.21 55.04A12.7 12.7 0 0 1 53.04 72.21A19.68 19.68 0 0 0 70.21 55.04Z"/>
+  <path fill="var(--game-pictogram-strong)" fill-rule="evenodd" d="M17.5 85.5a17 17 0 1 0 34 0a17 17 0 1 0 -34 0ZM23.32 86.48A11.22 11.22 0 0 1 35.48 74.32A19.64 19.64 0 0 0 23.32 86.48Z"/>
+</svg>

@@ -1,25 +1,24 @@
 import {
+  isNonEmptyString,
+  isPositiveInteger,
+  isRecordObject,
+} from "@pa-zzle/shared/type-guards";
+import type { ProblemSeed } from "@/games/problem-seed";
+import {
   isRecordedProblemIdentity,
   type RecordedProblemIdentity,
-} from "@/games/problem-id";
-import type { ProblemSeed } from "@/games/problem-seed";
+} from "@/games/recorded-problem-identity";
 import {
   getSlidePuzzleBoardSize,
   isSlidePuzzleBoardSize,
   type SlidePuzzleBoard,
   type SlidePuzzleBoardSize,
 } from "@/games/slide-puzzle/puzzle/state";
-import {
-  isNonEmptyString,
-  isPositiveInteger,
-  isRecordObject,
-} from "@/lib/type-guards";
 
 export const SLIDE_PUZZLE_GENERATOR_VERSION = "1";
 
 export type SlidePuzzleGenerationConditions = {
   size: SlidePuzzleBoardSize;
-  /** 完成盤面から打つランダムな合法手の数。 */
   scrambleLength: number;
 };
 

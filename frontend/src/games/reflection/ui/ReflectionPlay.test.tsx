@@ -45,8 +45,6 @@ function openPlayMenu(): void {
 }
 
 function createResult(performance: ReflectionSessionResult): ReflectionResult {
-  // 読んで解く時間 28 × 0.5 + 8 × 3.5 + 8 × 1.25 + min(12, 10) × 3.5 = 87秒、試し置きの時間 28 × 0.5 + 13 × 5 = 79秒。
-  // 基準時間はその中間の83秒（01:23）、0点になる時間 04:09。
   const workload = {
     pieceCount: 8,
     clueCount: 28,
@@ -69,7 +67,6 @@ function createResult(performance: ReflectionSessionResult): ReflectionResult {
   };
 }
 
-// 12秒超過で93点。置き直し2回・盤面を戻した1回は点に入らない。
 const performance = {
   elapsedMs: 95_000,
   relocationCount: 2,
@@ -78,7 +75,6 @@ const performance = {
   inputCount: 20,
 };
 const result = createResult(performance);
-// 基準時間以内なら、置き直しや盤面を戻した回数があっても100点。
 const perfectResult = createResult({ ...performance, elapsedMs: 68_000 });
 
 describe("ReflectionPlay", () => {
@@ -102,6 +98,7 @@ describe("ReflectionPlay", () => {
     onStartNewProblem: vi.fn(),
     onOpenGameHome: vi.fn(),
     onBackToAppHome: vi.fn(),
+    onOpenHowToPlay: vi.fn(),
   };
 
   const baseProps: ComponentProps<typeof ReflectionPlay> = {
@@ -135,47 +132,9 @@ describe("ReflectionPlay", () => {
     vi.clearAllMocks();
   });
 
-  describe("メニューから遊び方を開いた場合", () => {
-    function openHowToPlay(): void {
-      openPlayMenu();
-      fireEvent.click(screen.getByRole("menuitem", { name: "遊び方" }));
-    }
-
-    beforeEach(() => {
-      renderPlay({});
-      openHowToPlay();
-    });
-
-    test("ルール・操作・採点のタブで遊び方を開くこと", () => {
-      const dialog = screen.getByRole("dialog", {
-        name: "リフレクションの遊び方",
-      });
-
-      const tabs = within(dialog)
-        .getAllByRole("tab")
-        .map((tab) => tab.textContent);
-
-      expect(tabs).toEqual(["ルール", "操作", "採点"]);
-    });
-
-    test("閉じてもプレイを測り直さないこと", () => {
-      fireEvent.click(screen.getByRole("button", { name: "閉じる" }));
-
-      expect(callbacks.onReplay).not.toHaveBeenCalled();
-    });
-  });
-
   describe("プレイ中の場合", () => {
     beforeEach(() => {
       renderPlay({});
-    });
-
-    test("遊び方を自動では開かないこと", () => {
-      const dialog = screen.queryByRole("dialog", {
-        name: "リフレクションの遊び方",
-      });
-
-      expect(dialog).toBeNull();
     });
 
     test("時間だけをヘッダーに出し、置き直しと待ったを出さないこと", () => {
@@ -239,6 +198,7 @@ describe("ReflectionPlay", () => {
     test.each([
       ["問題選択", "onOpenGameHome"],
       ["パズル選択", "onBackToAppHome"],
+      ["遊び方", "onOpenHowToPlay"],
     ] as const)("メニューの%sで移動を通知すること", (name, callbackName) => {
       renderPlay({});
       openPlayMenu();
@@ -292,6 +252,14 @@ describe("ReflectionPlay", () => {
       expect(screen.queryByText("ここへ戻す")).toBeNull();
     });
 
+    test("残りが無い種類にも残り数を出すこと", () => {
+      const blackHole = screen.getByRole("button", {
+        name: "ブラックホール 残り0",
+      });
+
+      expect(blackHole.textContent).toBe("×0");
+    });
+
     test("Delete でフォーカス中のマスのピースを戻すこと", () => {
       const cell = within(getBoardGroup()).getByRole("button", {
         name: "2行2列 ブラックホール",
@@ -318,7 +286,6 @@ describe("ReflectionPlay", () => {
       });
 
       test("隣のマスを続けて押すと、前に押したマスへ届く click ではなく指を離したマスを知らせること", () => {
-        // iOS Safari は近くを続けて押すと2回目をダブルタップとし、click を1回目の位置へ送る。
         fireEvent.pointerUp(getCell("2行2列 ブラックホール"), touch);
         fireEvent.click(getCell("2行2列 ブラックホール"), { detail: 1 });
         fireEvent.pointerUp(getCell("2行3列 空き"), touch);
@@ -346,7 +313,6 @@ describe("ReflectionPlay", () => {
     test("今の配置での光が一致している外周ヒントだけを一致として示すこと", () => {
       renderPlay({ board: emptyBoard });
 
-      // 空の盤面では、目標が「まっすぐ3マス抜ける」中央の4本だけが一致する。
       const matched = screen
         .getAllByRole("button", { name: matchedName })
         .map((button) => button.getAttribute("aria-label"));
@@ -371,13 +337,12 @@ describe("ReflectionPlay", () => {
   });
 
   describe("光路を表示している場合", () => {
+    const trace = traceReflectionLaser(placedBoard, leftMiddle);
+
     beforeEach(() => {
       renderPlay({
         board: placedBoard,
-        laser: {
-          entry: leftMiddle,
-          trace: traceReflectionLaser(placedBoard, leftMiddle),
-        },
+        laser: { entry: leftMiddle, trace },
       });
     });
 
@@ -393,7 +358,6 @@ describe("ReflectionPlay", () => {
     });
 
     test("表示中の外周ヒントに、今の光の行き先とマスの数を説明し、マスの数を表示すること", () => {
-      const trace = traceReflectionLaser(placedBoard, leftMiddle);
       const clue = screen.getByRole("button", { name: "左2行 退出 3マス" });
 
       expect(clue.getAttribute("aria-description")).toBe(

@@ -1,13 +1,11 @@
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
 import { type DifficultyLevel, difficultyLevels } from "@/games/difficulty";
-import type { ProblemId } from "@/games/problem-id";
 
 export type ZukanNumber = {
   number: number;
-  /** 番号を埋める桁数を決める。 */
   problemCount: number;
 };
 
-/** 今の問題集に無い問題は `null`。 */
 export type FindZukanNumber = (
   difficulty: DifficultyLevel,
   problemId: ProblemId,

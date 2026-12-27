@@ -1,3 +1,4 @@
+import { createProblemId } from "@pa-zzle/shared/problem-id";
 import { createBridgesProblemIdentity } from "@/games/bridges/problem/problem";
 import { listBridgesPoolProblemIds } from "@/games/bridges/problem/problem-pool";
 import {
@@ -6,7 +7,6 @@ import {
   selectBridgesProblemById,
   selectBridgesProblemForDifficulty,
 } from "@/games/bridges/problem-selection";
-import { createProblemId } from "@/games/problem-id";
 
 describe("selectBridgesProblemForDifficulty", () => {
   test("同じ seed からは同じ問題を選ぶこと", () => {

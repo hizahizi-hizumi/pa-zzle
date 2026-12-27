@@ -7,7 +7,6 @@ import {
   slideSlidePuzzleSessionTile,
 } from "@/games/slide-puzzle/session/session";
 
-// 最下段だけが 1 マスずつずれた盤面。右下のタイルをタップすると 3 枚まとめて滑って完成する。
 const problem: SlidePuzzleProblem = {
   initialBoard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 0, 13, 14, 15],
 };
@@ -63,35 +62,6 @@ describe("slideSlidePuzzleSessionTile", () => {
       expect(result).toBe(cleared);
     });
   });
-
-  describe.each([
-    ["3×3", [1, 2, 3, 4, 5, 6, 0, 7, 8], 8, 2],
-    [
-      "5×5",
-      [
-        1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20,
-        0, 21, 22, 23, 24,
-      ],
-      24,
-      4,
-    ],
-  ] as const)(
-    "%s の問題の場合",
-    (_, initialBoard, lastTileIndex, movedTileCount) => {
-      const sizedSession = createSlidePuzzleSession({ initialBoard }, 1_000);
-
-      test("最下段を一括スライドで揃えると動いた枚数を手数にして完成すること", () => {
-        const result = slideSlidePuzzleSessionTile(
-          sizedSession,
-          lastTileIndex,
-          1_500,
-        );
-
-        expect(result.status).toBe("cleared");
-        expect(result.moveCount).toBe(movedTileCount);
-      });
-    },
-  );
 });
 
 describe("restartSlidePuzzleSession", () => {

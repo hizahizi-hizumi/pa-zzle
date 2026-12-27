@@ -16,7 +16,7 @@ export const parkingJamProblemFeatureAxisDisplays = {
     valueFormat: { kind: "count", unit: "台", rangeWidth: 3 },
   },
   "fixed-area-count": {
-    label: "植え込み",
+    label: "柱",
     valueFormat: { kind: "count", unit: "か所", rangeWidth: 2 },
   },
 } as const satisfies Record<
@@ -24,7 +24,6 @@ export const parkingJamProblemFeatureAxisDisplays = {
   ProblemFeatureAxisDisplay
 >;
 
-/** 植え込みは、無い問題では示さない。 */
 export function formatParkingJamProblemFeatures(
   features: ParkingJamProblemFeatures,
 ): ProblemFeature[] {

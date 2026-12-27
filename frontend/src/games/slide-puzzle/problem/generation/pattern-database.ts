@@ -5,12 +5,7 @@ import {
 import type { SlidePuzzleBoardSize } from "@/games/slide-puzzle/puzzle/state";
 
 const UNVISITED = 0xff;
-/**
- * 構築中は、集合内タイルと空白の位置を状態とする（マス数）^(枚数 + 1) バイトの表を一時確保する。
- * 5 枚で 4×4 は 16 MB、5×5 は 244 MB。幅優先探索の 2 本のキューも伸びるので、5×5 の 5 枚の集合を
- * 作るときのプロセスのメモリは約 500 MB になる（実測）。6 枚では状態表だけで 4×4 でも 256 MB、
- * 5×5 は 6 GB になるので、5 枚までに限る。
- */
+// 集合を1枚増やすと一時状態表はマス数倍になり、6枚では5×5の表だけで約6GBになる。
 const MAXIMUM_PATTERN_SIZE = 5;
 
 /**
@@ -21,17 +16,10 @@ const MAXIMUM_PATTERN_SIZE = 5;
 type SlidePuzzlePatternDatabase = {
   boardSize: SlidePuzzleBoardSize;
   patterns: readonly (readonly number[])[];
-  /** 集合内タイルのマス index を（マス数）進の桁として並べた位置で引く最短手数。 */
+  // 添字は集合内タイルのマス番号をマス数進で符号化したもの。
   distances: readonly Uint8Array[];
 };
 
-/**
- * 盤面サイズごとの既定の分割。
- * - 3×3: 4 枚ずつ 2 集合。構築は一瞬で終わる。
- * - 4×4: 5 枚ずつ 3 集合。1 集合あたり数秒で作れ、表は 1 集合 1 MB（16^5 バイト）。
- * - 5×5: 5 枚 4 集合と 4 枚 1 集合。1 集合に数十秒〜数分かかり、表は合計約 39 MB になるので、
- *   問題集の事前生成だけで使う。
- */
 const defaultPatternsByBoardSize: Record<
   SlidePuzzleBoardSize,
   readonly (readonly number[])[]

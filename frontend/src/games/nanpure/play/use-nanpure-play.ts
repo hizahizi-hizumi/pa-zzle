@@ -1,10 +1,10 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
+import { useCallback, useMemo, useRef, useState } from "react";
 import type { NanpureDifficulty } from "@/games/nanpure/difficulty";
 import type {
   NanpureIdentifiedProblem,
   NanpureProblemIdentity,
 } from "@/games/nanpure/problem/problem";
-import { selectNanpureProblemForDifficulty } from "@/games/nanpure/problem-selection";
 import type { NanpureBoard, NanpureDigit } from "@/games/nanpure/puzzle/board";
 import { findNanpureConflictCellIndices } from "@/games/nanpure/puzzle/rules";
 import {
@@ -30,26 +30,20 @@ import {
 } from "@/games/nanpure/session/session";
 import {
   applyPlaySession,
-  completePlayClearAnimation,
   type GamePlay,
   type GameProgress,
   type RestartableGamePlay,
-  startPlaySession,
   type UndoableGamePlay,
-  useSessionElapsedMs,
 } from "@/games/play";
-import {
-  restorePlayState,
-  savePlayState,
-} from "@/games/play-state-persistence";
-import { createProblemId, type ProblemId } from "@/games/problem-id";
-import { selectProblemAvoiding } from "@/games/problem-selection";
+import { getNextOperationId } from "@/games/play-sound-effects";
 import { calculateTimeDeltaMs, type SpeedScoreRule } from "@/games/score";
+import {
+  createReplay,
+  defineGamePlay,
+  restoreGamePlay,
+  useGamePlay,
+} from "@/games/use-game-play";
 
-/**
- * 効果音を鳴らすため、操作ごとに増える `id` を付ける。
- * `mistake-entered` は完成解と異なる数字を入れてミスに数えた入力、`digit-entered` はそれ以外の数字の入力。
- */
 export type NanpureOperation = {
   id: number;
   type: "digit-entered" | "mistake-entered" | "note-added" | "note-removed";
@@ -61,7 +55,6 @@ export type NanpureResult = NanpureSessionResult & {
   score: NanpurePlayScore;
 };
 
-/** プレイ中の結果と、記録から作り直す結果で共用する。 */
 export function createNanpureResult(
   sessionResult: NanpureSessionResult,
 ): NanpureResult {
@@ -123,7 +116,6 @@ function createPlayState(
   };
 }
 
-/** session を進め、盤面が変わったときだけ操作の知らせを添える。 */
 function applyOperatedSession(
   state: NanpurePlayState,
   session: NanpureSession,
@@ -148,37 +140,38 @@ function getNoteOperationType(
   return notes[cellIndex]?.includes(digit) ? "note-removed" : "note-added";
 }
 
-function selectProblem(
-  difficulty: NanpureDifficulty,
-  avoidedProblemId: ProblemId | undefined,
-): NanpureIdentifiedProblem {
-  return selectProblemAvoiding(
-    (seed) => selectNanpureProblemForDifficulty(difficulty, seed),
-    avoidedProblemId,
-  ).problem;
-}
+const nanpurePlayDefinition = defineGamePlay({
+  gameId: "nanpure",
+  createState: createPlayState,
+  createHistoryEntry: ({ puzzleState, notes }) => ({
+    puzzleState,
+    notes,
+  }),
+  replay: createReplay<NanpurePlayState>(createNanpureSession, {
+    selectedCellIndex: null,
+    notesMode: false,
+    operation: null,
+  }),
+  getSessionResult: getNanpureSessionResult,
+  createResult: createNanpureResult,
+});
 
 export function useNanpurePlay(
   difficulty: NanpureDifficulty,
-  initialProblem?: NanpureIdentifiedProblem,
-  avoidedProblemId?: ProblemId,
-  playProblemId?: ProblemId,
+  pooledProblem: NanpureIdentifiedProblem,
+  problemId: ProblemId,
 ): NanpurePlay {
-  const [play, setPlay] = useState<NanpurePlayState>(() =>
-    restorePlayState("nanpure", playProblemId, () =>
-      createPlayState(
-        initialProblem ?? selectProblem(difficulty, avoidedProblemId),
-        Date.now(),
-      ),
-    ),
+  const [play, setPlay] = useState(() =>
+    restoreGamePlay(nanpurePlayDefinition, pooledProblem, problemId),
   );
-  useEffect(
-    () => savePlayState("nanpure", playProblemId, play),
-    [playProblemId, play],
-  );
-  const { session, problemIdentity } = play;
-  const elapsedMs = useSessionElapsedMs(session);
-  const nextOperationId = useRef(0);
+  const gamePlay = useGamePlay(nanpurePlayDefinition, {
+    difficulty,
+    problemId,
+    play,
+    setPlay,
+  });
+  const { session } = play;
+  const nextOperationId = useRef(getNextOperationId(play.operation));
 
   const selectCell = useCallback((cellIndex: number) => {
     setPlay((current) => ({ ...current, selectedCellIndex: cellIndex }));
@@ -267,32 +260,6 @@ export function useNanpurePlay(
     });
   }, []);
 
-  const replay = useCallback(() => {
-    const startedAt = Date.now();
-    setPlay((current) => ({
-      ...startPlaySession(
-        current,
-        createNanpureSession(current.session.problem, startedAt),
-      ),
-      selectedCellIndex: null,
-      notesMode: false,
-      operation: null,
-    }));
-  }, []);
-
-  const startNewProblem = useCallback(() => {
-    setPlay(
-      createPlayState(
-        selectProblem(difficulty, createProblemId(problemIdentity)),
-        Date.now(),
-      ),
-    );
-  }, [difficulty, problemIdentity]);
-
-  const completeClearAnimation = useCallback(() => {
-    setPlay(completePlayClearAnimation);
-  }, []);
-
   const conflictCellIndices = useMemo(
     () => findNanpureConflictCellIndices(session.puzzleState),
     [session.puzzleState],
@@ -305,21 +272,9 @@ export function useNanpurePlay(
     () => findNanpureSessionCompletedDigits(session),
     [session],
   );
-  const result = useMemo(() => {
-    const sessionResult = getNanpureSessionResult(session);
-    return sessionResult ? createNanpureResult(sessionResult) : null;
-  }, [session]);
 
   return {
-    difficulty,
-    problemIdentity,
-    session,
-    status: session.status,
-    progress: play.progress,
-    startedAt: session.startedAt,
-    completedAt: session.clearedAt,
-    elapsedMs,
-    result,
+    ...gamePlay,
     clues: session.problem.clues,
     board: session.puzzleState,
     notes: session.notes,
@@ -340,8 +295,7 @@ export function useNanpurePlay(
     toggleNotesMode,
     undo,
     restart,
-    replay,
-    startNewProblem,
-    completeClearAnimation,
   };
 }
+
+export const _private = { createPlayState };

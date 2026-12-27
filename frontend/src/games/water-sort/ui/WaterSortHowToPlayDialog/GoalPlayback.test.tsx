@@ -9,7 +9,12 @@ import {
 
 import { applyWaterSortMove } from "@/games/water-sort/puzzle/rules";
 import type { WaterSortState } from "@/games/water-sort/puzzle/state";
-import { getWaterColorView } from "@/games/water-sort/ui/board/water-bottle/get-water-color-view";
+import { CLEAR_FINALE_REDUCED_MOTION_HOLD_MS } from "@/games/water-sort/ui/board/clear-finale-timing";
+import {
+  getPourTiming,
+  _private as pourTimingPrivate,
+} from "@/games/water-sort/ui/board/pour/pour-timing";
+import { getReagentName } from "@/games/water-sort/ui/board/test-tube/reagent";
 import { goalFigure } from "@/games/water-sort/ui/WaterSortHowToPlayDialog/figure-boards";
 import {
   _private,
@@ -22,21 +27,19 @@ vi.mock("@/lib/motion", async (importOriginal) => ({
   prefersReducedMotion: vi.fn(() => false),
 }));
 
-const { GOAL_START_HOLD_MS, GOAL_POUR_INTERVAL_MS, getPourOperation } =
-  _private;
+const { GOAL_START_HOLD_MS, goalPourStartTimes, getPourOperation } = _private;
+const { LONGEST_POUR_DURATION_MS } = pourTimingPrivate;
 
-/** 本番の盤面の読み上げ名と同じ書き方の、ボトルの中身。 */
 function describeBottles(state: WaterSortState): string[] {
   return state.map((bottle, bottleIndex) => {
     const contents =
       bottle.length === 0
         ? "空"
-        : bottle.map((color) => getWaterColorView(color).name).join("、");
-    return `ボトル ${bottleIndex + 1}: ${contents}`;
+        : bottle.map((color) => getReagentName(color)).join("、");
+    return `試験管 ${bottleIndex + 1}: ${contents}`;
   });
 }
 
-/** 始まりの盤面から、本番の遷移で `count` 手注いだ盤面。 */
 function pourGoalMoves(count: number): WaterSortState {
   return goalFigure.moves
     .slice(0, count)
@@ -46,10 +49,9 @@ function pourGoalMoves(count: number): WaterSortState {
     );
 }
 
-/** ゴールの盤面の絵に描かれているボトル。本番の盤面部品で描くので、本番と同じ読み上げ名を持つ。 */
 function readGoalBottles(): (string | null)[] {
   return within(screen.getByRole("img", { name: "ゴールの盤面" }))
-    .getAllByRole("button", { name: /^ボトル/ })
+    .getAllByRole("button", { name: /^試験管/ })
     .map((button) => button.getAttribute("aria-label"));
 }
 
@@ -59,7 +61,7 @@ function getReplayButton(): HTMLButtonElement {
   });
 }
 
-/** 注いでいる途中にだけ盤面に重ねる、最後の姿まで飛ばす所。指とマウスだけで受け、読み上げには出さないので、名前で探す。 */
+/** 読み上げに出さない透明なボタンなので、role ではなく名前で探す。 */
 function querySkipTarget(): HTMLElement | null {
   return screen.queryByLabelText("そろえ終えた姿まで飛ばす");
 }
@@ -70,13 +72,13 @@ function advance(ms: number): void {
   });
 }
 
-/** 1手目から最後の手まで、それぞれ注いだ後の盤面の読み上げ名。 */
-const bottlesBySteps = goalFigure.moves.map((_, index) =>
-  describeBottles(pourGoalMoves(index + 1)),
-);
+const lastPourAt = goalPourStartTimes.at(-1) ?? GOAL_START_HOLD_MS;
 
-const lastPourAt =
-  GOAL_START_HOLD_MS + (goalFigure.moves.length - 1) * GOAL_POUR_INTERVAL_MS;
+/** 動きを再生できない環境では ClearFinale の unanimatedHoldMs が使われる。 */
+function advanceUntilSettled(): void {
+  advance(lastPourAt);
+  advance(CLEAR_FINALE_REDUCED_MOTION_HOLD_MS);
+}
 
 afterEach(() => {
   cleanup();
@@ -104,10 +106,39 @@ describe("getPourOperation", () => {
   });
 });
 
+describe("goalPourStartTimes", () => {
+  const pours = goalFigure.moves.slice(0, -1).map((move, index) => {
+    const before = pourGoalMoves(index)[move.destinationBottleIndex] ?? [];
+    const after = pourGoalMoves(index + 1)[move.destinationBottleIndex] ?? [];
+    return {
+      intervalMs:
+        (goalPourStartTimes[index + 1] ?? 0) - (goalPourStartTimes[index] ?? 0),
+      pourDurationMs: getPourTiming(after.length - before.length).durationMs,
+    };
+  });
+
+  test("1手目を、始まりの盤面を見せてから注ぎ始めること", () => {
+    const [first] = goalPourStartTimes;
+
+    expect(first).toBe(GOAL_START_HOLD_MS);
+  });
+
+  test.each(pours.map((pour, index) => [index + 1, pour] as const))(
+    "%i手目の注ぐ動きを終えてから次の手を始め、いちばん長い注ぎの長さまでは待たないこと",
+    (_step, { intervalMs, pourDurationMs }) => {
+      const waitsForPour = intervalMs >= pourDurationMs;
+      const shorterThanLongest = intervalMs < LONGEST_POUR_DURATION_MS;
+
+      expect(waitsForPour).toBe(true);
+      expect(shorterThanLongest).toBe(true);
+    },
+  );
+});
+
 describe("GoalPlayback", () => {
   describe("動きを減らす設定でない場合", () => {
     beforeEach(() => {
-      vi.useFakeTimers();
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
       vi.mocked(prefersReducedMotion).mockReturnValue(false);
       render(<GoalPlayback />);
     });
@@ -120,22 +151,24 @@ describe("GoalPlayback", () => {
       expect(replayDisabled).toBe(true);
     });
 
-    test("1手ずつ、本番の遷移で注いだ盤面に進むこと", () => {
-      const seen: (string | null)[][] = [];
-      for (let step = 1; step <= goalFigure.moves.length; step += 1) {
-        advance(step === 1 ? GOAL_START_HOLD_MS : GOAL_POUR_INTERVAL_MS);
-        seen.push(readGoalBottles());
-      }
+    test("始まりの盤面を見せた後、1手目を本番の遷移で注いだ盤面に進むこと", () => {
+      advance(GOAL_START_HOLD_MS);
 
-      expect(seen).toEqual(bottlesBySteps);
+      const bottles = readGoalBottles();
+
+      expect(bottles).toEqual(describeBottles(pourGoalMoves(1)));
     });
 
-    test("最後の手の完成の動きを終えると、見せ直すボタンを出し、飛ばす所を除くこと", () => {
-      advance(lastPourAt);
+    test("最後の手の完成の動きを終えると、そろえ終えた盤面のまま、見せ直すボタンを出し、飛ばす所を除くこと", () => {
+      advanceUntilSettled();
 
+      const bottles = readGoalBottles();
       const replayDisabled = getReplayButton().disabled;
       const skipTarget = querySkipTarget();
 
+      expect(bottles).toEqual(
+        describeBottles(pourGoalMoves(goalFigure.moves.length)),
+      );
       expect(replayDisabled).toBe(false);
       expect(skipTarget).toBeNull();
     });
@@ -190,7 +223,7 @@ describe("GoalPlayback", () => {
 
     describe("そろえ終えた場合", () => {
       beforeEach(() => {
-        advance(lastPourAt);
+        advanceUntilSettled();
       });
 
       test("見せ直すと、始まりの盤面に戻り、見せ直すボタンを消すこと", () => {
@@ -203,25 +236,20 @@ describe("GoalPlayback", () => {
         expect(replayDisabled).toBe(true);
       });
 
-      describe("見せ直した場合", () => {
-        beforeEach(() => {
-          fireEvent.click(getReplayButton());
-        });
+      test("見せ直すと、始まりの盤面を見せた後、もう一度1手目から注ぐこと", () => {
+        fireEvent.click(getReplayButton());
+        advance(GOAL_START_HOLD_MS);
 
-        test("もう一度1手目から注ぐこと", () => {
-          advance(GOAL_START_HOLD_MS);
+        const bottles = readGoalBottles();
 
-          const bottles = readGoalBottles();
-
-          expect(bottles).toEqual(describeBottles(pourGoalMoves(1)));
-        });
+        expect(bottles).toEqual(describeBottles(pourGoalMoves(1)));
       });
     });
   });
 
   describe("動きを減らす設定の場合", () => {
     beforeEach(() => {
-      vi.useFakeTimers();
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
       vi.mocked(prefersReducedMotion).mockReturnValue(true);
       render(<GoalPlayback />);
     });

@@ -1,0 +1,67 @@
+import { createProblemId } from "@pa-zzle/shared/problem-id";
+import {
+  assertKotobaAteProblem,
+  createKotobaAteProblemIdentity,
+  isCurrentKotobaAteProblemIdentity,
+  isKotobaAteRecordedProblemIdentity,
+} from "@/games/kotoba-ate/problem/problem";
+
+const answer = "き".repeat(4);
+const identity = createKotobaAteProblemIdentity({ answer, openedIndex: 0 });
+
+describe("assertKotobaAteProblem", () => {
+  test.each([
+    ["答えの外の文字を開ける", { answer, openedIndex: answer.length }],
+    ["答えが短すぎる", { answer: "き", openedIndex: 0 }],
+    ["入れられない文字がある", { answer: "カ".repeat(4), openedIndex: 0 }],
+  ])("%s 問題を拒むこと", (_, problem) => {
+    const act = () => assertKotobaAteProblem(problem);
+
+    expect(act).toThrow(RangeError);
+  });
+});
+
+describe("createKotobaAteProblemIdentity", () => {
+  test("開ける場所だけが違う問題に、別の問題 ID を付けること", () => {
+    const other = createKotobaAteProblemIdentity({
+      answer,
+      openedIndex: 1,
+    });
+
+    expect(createProblemId(other)).not.toBe(createProblemId(identity));
+  });
+});
+
+describe("isCurrentKotobaAteProblemIdentity", () => {
+  test.each([
+    ["作った識別情報", identity, true],
+    ["別の版", { ...identity, generatorVersion: "0" }, false],
+    ["答えの無い識別情報", { ...identity, seed: answer }, false],
+    [
+      "条件を持つ識別情報",
+      { ...identity, conditions: { wordLength: 5 } },
+      false,
+    ],
+    ["オブジェクトでない値", null, false],
+  ])("%s を見分けること", (_, value, expected) => {
+    const accepted = isCurrentKotobaAteProblemIdentity(value);
+
+    expect(accepted).toBe(expected);
+  });
+});
+
+describe("isKotobaAteRecordedProblemIdentity", () => {
+  test.each([
+    ["今の版", identity, true],
+    [
+      "別の版",
+      { generatorVersion: "0", seed: "old", conditions: { rows: 6 } },
+      true,
+    ],
+    ["形の合わない今の版", { ...identity, seed: "old" }, false],
+  ])("%s の識別情報を見分けること", (_, value, expected) => {
+    const accepted = isKotobaAteRecordedProblemIdentity(value);
+
+    expect(accepted).toBe(expected);
+  });
+});

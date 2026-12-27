@@ -19,11 +19,6 @@ import {
 
 export type IceFloorMazeDifficulty = DifficultyLevel;
 
-/**
- * 氷と岩（と床）だけのレベルの、挑戦の型（研究用の生成 v2 の手筋の組み合わせ）。
- * - `readingDepth`: 先読みのモデルで解ける読み手数の範囲。
- * - `nearPathCount`: 最少手数+2手以内の近い別解の数の範囲。
- */
 export type IceFloorMazeTacticPattern = {
   optimalMoveCount: NumericRange;
   required: readonly IceFloorMazeTacticTag[];
@@ -38,14 +33,6 @@ export type IceFloorMazeLevelComposition = Exclude<
   "none" | "other"
 >;
 
-/**
- * 要素のあるレベルの、挑戦の型。段は自作依存の点（`IceFloorMazeElementFeatures` の `selfMadeDependence`。前の自分の手が作った
- * 止め役・通り道にどれだけ頼るか）で分け、要素の種類・数・手数は作業の量として範囲を置く。
- * - `usedElementCount`: 最短解で変化させる要素の数の範囲。
- * - `lingeringDecoyCount`: 変化させた直後が閉じ込めにならないおとりの数の範囲。
- * - `distantStopCount`: 2手以上前に作った止め役で止まる回数の範囲。
- * - `floorCount`: 要素のあるレベルには床を置かない（自作依存の点の帯と、要素の盤面の床の働き（目印にならないか）を確かめていないため）。
- */
 export type IceFloorMazeElementPattern = {
   composition: IceFloorMazeLevelComposition;
   optimalMoveCount: NumericRange;
@@ -57,10 +44,6 @@ export type IceFloorMazeElementPattern = {
   floorCount: NumericRange;
 };
 
-/**
- * 1つのレベルの基準。挑戦の型のどれか1つに当たればそのレベル。`largestBoardShape` は、そのレベルで出す盤面
- * （盤面の外を切り落とした外接の長方形）が収まる最も広い形。
- */
 export type IceFloorMazeLevelCriteria =
   | {
       kind: "tactics";
@@ -99,7 +82,6 @@ const dependencePattern = {
   floorCount: noFloors,
 } as const;
 
-/** 自作依存の点の上限 14 は、試遊で点の高い問題のギブアップが続いたため。 */
 const deepDependencePattern = {
   optimalMoveCount: { minimum: 14, maximum: 22 },
   elementCount: { minimum: 7, maximum: 8 },
@@ -110,10 +92,6 @@ const deepDependencePattern = {
   floorCount: noFloors,
 } as const;
 
-/**
- * 要素の数の範囲を、組み合わせごとに置き換える。滑る氷の塊は数が増えると状態の数が大きく増えるので少なめにし、雪は1つで
- * 止め役と通り道を両方作るので薄い氷より少なめにする。
- */
 function withElementCount<T extends object>(
   pattern: T,
   minimum: number,
@@ -122,7 +100,6 @@ function withElementCount<T extends object>(
   return { ...pattern, elementCount: { minimum, maximum } };
 }
 
-/** 手数と要素の数の範囲は試遊で決め直す前の仮の値。 */
 export const iceFloorMazeLevelCriteria = {
   "1": {
     kind: "tactics",
@@ -208,18 +185,6 @@ export const iceFloorMazeLevelCriteria = {
   },
 } as const satisfies Record<IceFloorMazeDifficulty, IceFloorMazeLevelCriteria>;
 
-/**
- * - `forcedShare`: 一本道（戻らない選択肢が1つしかない手）を最少手数のこの割合まで。
- * - `maximumShortSlideShare`: 最短解の1マスだけの滑りを最少手数のこの割合（切り捨て）まで。
- * - `maximumChoicelessStair`: 最短解で、もっともらしい別の手が無い手だけで直交する2つの向きを交互に続ける連なり（選択肢の無い階段）の長さの上限。
- * 要素のある盤面だけの条件:
- * - `minimumUses`: 最短解で要素を使う回数の下限。
- * - `decoyShare`: おとりを要素の数のこの割合（切り上げ、最低1）以上。
- * - `minimumEachInMixed`: 2種類を置く盤面で、それぞれの種類の下限。
- * - `maximumQuickReturns`: 止め役を作った直後の手でそれで止まる手筋（作ってすぐ戻る）の回数の上限。
- * - `minimumVariedUses`: 前の手が作った地形の、作ってすぐ戻る手筋でない使い方（遠くから水面・雪山で止まる・崩れた跡を通るなど）の回数の下限。
- * - `maximumIdleRun`: 要素を変えず使わず、誘いも無い手（読みどころの無い手）が続く長さの上限。
- */
 export const iceFloorMazeCommonConditions = {
   forcedShare: 0.25,
   maximumShortSlideShare: 0.25,
@@ -232,23 +197,6 @@ export const iceFloorMazeCommonConditions = {
   maximumIdleRun: 4,
 } as const;
 
-/**
- * - `forced`: 一本道が多い。
- * - `unreadable`: 先読みのモデルが上限まで読んでも解けない（氷と岩だけ）。
- * - `repeated-direction` / `element-chain`: 同じ向きが続く手がある（条件1）。`element-chain` は要素を働かせた直後に同じ向きで
- *   もう一度同じ種類の要素を働かせる2手（もろい岩を続けて崩す・雪を続けて押し出す・塊を続けて動かす）。床のある盤面では、最短解で床で止まった後に同じ向きへ
- *   続けるか、止まれるどこかに床で止まった後に同じ向きへ1マスだけ進むか別の床で止まる手（連打）がある。
- * - `irrelevant-floor`: 氷にしても最短解・もっともらしい選択肢・詰みが変わらない床がある。
- * - `floor-landmark`: 床があるのに、最短解で止まる床か、おとりの床（最短解では止まらないが、もっともらしい別の手が止まる床）の
- *   どちらかが無い。床が答えの目印（または、避ける目印）になる。
- * - `irrelevant-element` / `few-decoys`: 効かない要素がある・おとりが足りない（条件2）。
- * - `few-uses`: 最短解で要素を使う回数が足りない。
- * - `static-shortcut`: 見た目どおりかもう一方の読みで短く解ける。
- * - `element-mix`: 2種類を置く盤面で、一方が少ない。
- * - `short-slides` / `choiceless-stair`: 1マスだけの滑りが多い・選択肢の無い階段が長い。
- * - `repeated-tactic`: 作ってすぐ戻る手筋が多い、または前の手が作った地形の別の使い方が無い。
- * - `idle-run`: 読みどころの無い手が長く続く。
- */
 export type IceFloorMazeUnmetCondition =
   | "multiple-solutions"
   | "forced"
@@ -267,11 +215,6 @@ export type IceFloorMazeUnmetCondition =
   | "repeated-tactic"
   | "idle-run";
 
-/**
- * - `classified`: 採用条件を満たし、いずれかのレベルの挑戦の型に当たった。
- * - `out-of-range`: 評価できるが提供しない。`unmet-conditions` は採用条件を満たさない。
- *   `unlisted-combination` は要素・手数・手筋・盤面の形の組がどのレベルにも当たらない。
- */
 export type IceFloorMazeDifficultyAssessment = DifficultyAssessment<{
   classified: { composition: IceFloorMazeElementComposition };
   outOfRange:

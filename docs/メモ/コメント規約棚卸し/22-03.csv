@@ -1,0 +1,151 @@
+record_type,path,line,column,candidate_id,verdict,reason_and_action
+comment,frontend/src/games/water-sort/ui/board/pour/PourAnimationLayer/PourDestination/PourImpact.tsx,17,3,,一部違反,"getDestinationFill(animations, clocks.getElapsedMs) で合成液面を得る。配列が同一注ぎ先限定なのは型から読めないので同一先という前提だけ残し、描画内容の説明は削除。"
+comment,frontend/src/games/water-sort/ui/board/pour/PourAnimationLayer/PourDestination/PourImpact.tsx,23,1,,違反,BUBBLE_LIFE_MS・BUBBLE_SPAWN_GAP_MS と sinceSpawn/cycle の計算で寿命と発生間隔を表す。削除。
+comment,frontend/src/games/water-sort/ui/board/pour/PourAnimationLayer/PourDestination/PourImpact.tsx,26,1,,一部違反,fill.surfaceSlots が閾値未満なら泡を非表示にし、深さを surfaceBottom-2 で制限する。底に当たるのを防ぐ理由を条件の直上に移すべきなので定数の単位説明は削除。
+comment,frontend/src/games/water-sort/ui/board/pour/PourAnimationLayer/PourDestination/PourImpact.tsx,28,1,,違反,RIPPLE_PULSE_RATIO と RIPPLE_PULSE_MS_PER_RADIAN、Math.sin の式が幅比と周期を表す。削除。
+comment,frontend/src/games/water-sort/ui/board/pour/PourAnimationLayer/PourDestination/PourImpact.tsx,31,1,,違反,afterLanding / RIPPLE_FADE_MS で着水後の減衰を表す。削除。
+comment,frontend/src/games/water-sort/ui/board/pour/PourAnimationLayer/PourDestination/PourImpact.tsx,33,1,,違反,SPREAD_MS と landsOnEmpty・spread.style.width の増加が表す。削除。
+comment,frontend/src/games/water-sort/ui/board/pour/PourAnimationLayer/PourDestination/PourImpact.tsx,35,1,,違反,MERGE_GLOW_MS と mergesWithSame・mergeGlow.style.opacity が表す。削除。
+comment,frontend/src/games/water-sort/ui/board/pour/PourAnimationLayer/PourDestination/PourImpact.tsx,38,1,,一部違反,getNoise の sin と floor が0以上1未満、呼出側seedが注ぎID・泡番号・周期から決まる。再描画で同一の値になる前提だけ必要なら seed の直上へ、用途と範囲は名前・型で表現。
+comment,frontend/src/games/water-sort/ui/board/pour/PourAnimationLayer/PourDestination/PourImpact.tsx,48,1,,違反,ripple・bubbleRefs・spread・mergeGlow の各描画、landsOnEmpty と mergesWithSame が示す内容。振る舞いは個別関数・テストで表し、見た目の意図が製品の決まりならPZL-002へ。削除。
+comment,frontend/src/games/water-sort/ui/board/pour/PourAnimationLayer/PourDestination/PourStream.tsx,19,3,,一部違反,getDestinationFill で合成液面を計算するため同一注ぎ先という配列の前提は残す。流れの終点は surface/head の式で表すので削除。
+comment,frontend/src/games/water-sort/ui/board/pour/PourAnimationLayer/PourDestination/PourStream.tsx,24,1,,一部違反,STREAM_LANDING_WIDTH_RATIO は割合を表す。落下の加速と流れが細る関係は head/tail の二乗と landingWidth の縮小が根拠なので、縮小式直上に理由だけ残す。
+comment,frontend/src/games/water-sort/ui/board/pour/PourAnimationLayer/PourDestination/PourStream.tsx,26,1,,違反,STREAM_SWAY_PX と STREAM_SWAY_MS_PER_RADIAN、sin の式で表す。削除。
+comment,frontend/src/games/water-sort/ui/board/pour/PourAnimationLayer/PourDestination/PourStream.tsx,30,1,,違反,getFallenRatio と clamp・二乗の式で時間に応じた落下率・加速を表す。必要なら elapsedSinceReleaseMs とテストで表現、削除。
+comment,frontend/src/games/water-sort/ui/board/pour/PourAnimationLayer/PourDestination/PourStream.tsx,35,1,,違反,head/tail/width/clipPath と PourDestination の配置で描画の詳細を表す。製品として守る演出の決まりはPZL-002、実装説明は削除。
+comment,frontend/src/games/water-sort/ui/board/pour/PourAnimationLayer/PourDestination/PourStream.tsx,75,7,,適合,fixed を使って液箱のクリップ外へ流れを伸ばす必要がある。PourDestination と TestTube の重ね方に対応する className の直上の理由を残す。
+comment,frontend/src/games/water-sort/ui/board/pour/PourAnimationLayer/PourDestination/PourStream.tsx,76,7,,適合,注ぎ先の fixed 座標の基準は transform を持たない配置に依存する。PourDestination の配置と対になる非自明な制約として残す。
+comment,frontend/src/games/water-sort/ui/board/pour/PourAnimationLayer/PourDestination/stream-geometry.ts,10,1,,違反,STREAM_THROW_RATIO と path.lip.x + path.direction * destination.rect.width の式で横の飛び出しを表す。削除。
+comment,frontend/src/games/water-sort/ui/board/pour/PourAnimationLayer/PourDestination/stream-geometry.ts,13,1,,一部違反,LiquidBox の left/width/bottom/slotHeight で箱を表すが viewport px と下基準の座標契約は型から不明。座標契約のみ残すか単位付き型にする。
+comment,frontend/src/games/water-sort/ui/board/pour/PourAnimationLayer/PourDestination/stream-geometry.ts,31,1,,違反,getStreamX が横位置を表す。viewport px は関数名または単位付き型にする。削除。
+comment,frontend/src/games/water-sort/ui/board/pour/PourAnimationLayer/PourDestination/stream-geometry.ts,39,1,,違反,getStreamRatioInBox と (x-left)/width の式で分かる。0〜1はclampしておらず型・実装の保証ではないため削除し必要ならテストで保証する。
+comment,frontend/src/games/water-sort/ui/board/pour/PourAnimationLayer/PourSource.tsx,27,1,,一部違反,CLOCK_KEYFRAMES の opacity が不変で時計であることは名前・値で表す。compositor と毎フレーム描画の時刻差で液と管がずれる制約は drawSource と TiltedLiquid の共有時刻実装に対応するので理由だけ残す。
+comment,frontend/src/games/water-sort/ui/board/pour/PourAnimationLayer/PourSource.tsx,39,1,,違反,toClampSwingTransform と center・translate/scale/translate の式で軸を表す。単位と中心を名前で明示し削除。
+comment,frontend/src/games/water-sort/ui/board/pour/PourAnimationLayer/PourSource.tsx,45,1,,違反,getSourcePose・getClampSwingScale・TiltedLiquid と heldBy の組合せが動きの詳細を示す。体験として保証する決まりはPZL-002へ、説明は削除。
+comment,frontend/src/games/water-sort/ui/board/pour/PourAnimationLayer/PourSource/TiltedLiquid.tsx,31,1,,一部違反,SURFACE_HIGHLIGHT_DEPTH_PX の式が深さを表す。立位の LiquidSurface と同じ暗線・明帯の位置関係を維持する理由だけ残す。
+comment,frontend/src/games/water-sort/ui/board/pour/PourAnimationLayer/PourSource/TiltedLiquid.tsx,35,1,,一部違反,SURFACE_LINES_DEPTH_PX の和は名前と式で表す。薄い層が線に隠れず流れとつながるため outflowDepth に流れの幅を加える理由は95行目の計算直上へ移す。
+comment,frontend/src/games/water-sort/ui/board/pour/PourAnimationLayer/PourSource/TiltedLiquid.tsx,46,1,,一部違反,toClipPath の式で内側幅への正規化が分かる。描画要素が管全体ではなく内幅に配置される前提（span の左右）だけ残す。
+comment,frontend/src/games/water-sort/ui/board/pour/PourAnimationLayer/PourSource/TiltedLiquid.tsx,78,1,,一部違反,getTiltedLiquid と useAnimationFrame で毎フレームの描画が分かる。管のローカル座標で水平面を表す制約は getTiltedLiquid の契約に寄せ、描画説明を削除。
+comment,frontend/src/games/water-sort/ui/board/pour/PourAnimationLayer/PourSource/TiltedLiquid.tsx,125,5,,適合,TestTube の upright liquid clip では傾斜時に首まで届く液が切れる。fixed inset-0 の選択理由として残す。
+comment,frontend/src/games/water-sort/ui/board/pour/PourAnimationLayer/PourSource/TiltedLiquid.tsx,126,5,,適合,PourSource の transform で fixed の包含ブロックが管になる。座標依存の前提として同じ位置に残す。
+comment,frontend/src/games/water-sort/ui/board/pour/PourAnimationLayer/animation-view.ts,5,1,,一部違反,POUR_LAYER_ORDER の値で注ぎ先・注ぎ元の順は表す。プレイ画面内の重なりに限定するスコープは名前・型で表現し、盤面や操作部品との契約が製品の決まりなら画面文書へ移す。
+comment,frontend/src/games/water-sort/ui/board/pour/PourAnimationLayer/animation-view.ts,24,1,,一部違反,PourClocks の start/stop/getElapsedMs は時計を表す。共有する Web Animation の currentTime が停止・巻戻しにも追従するという時間基準の制約は残し、利用先列挙は削除。
+comment,frontend/src/games/water-sort/ui/board/pour/PourAnimationLayer/animation-view.ts,31,3,,違反,getElapsedMs の currentTime が number でなければ0という実装で表す。テストを足すならそこで保証し、削除。
+comment,frontend/src/games/water-sort/ui/board/pour/PourAnimationLayer/animation-view.ts,51,1,,違反,STREAM_WIDTH_RATIO・MIN_STREAM_WIDTH_PX・MAX_STREAM_WIDTH_PX の名前と min/max で表す。削除。
+comment,frontend/src/games/water-sort/ui/board/pour/PourAnimationLayer/animation-view.ts,55,1,,違反,THINNEST_STREAM_RATIO と getFlowRate を用いた補間式で表す。削除。
+comment,frontend/src/games/water-sort/ui/board/pour/PourAnimationLayer/animation-view.ts,58,1,,違反,getMaxStreamWidthPx の名前・戻り値と式で表す。削除。
+comment,frontend/src/games/water-sort/ui/board/pour/PourAnimationLayer/animation-view.ts,69,1,,一部違反,getStreamWidthPx と flowProgress/rate で幅の変化は分かる。流出後も残る流れを細く維持するため 0.999 で上限を設ける理由は80行目の直上に移す。
+comment,frontend/src/games/water-sort/ui/board/pour/destination-fill.test.ts,41,3,,違反,first/second の状態配列が同じ色0を注ぎ先2へ連続移送する。色と段数の意味は named fixture で表し、削除。
+comment,frontend/src/games/water-sort/ui/board/pour/destination-fill.ts,5,3,,違反,baseSlots と first.destination.before.length が初期の段数を表す。削除。
+comment,frontend/src/games/water-sort/ui/board/pour/destination-fill.ts,7,3,,違反,incoming.fromSlot/toSlot で描画範囲を表す。同色の既存層と結合する契約は destination-fill.test.ts の fromSlot:0 の検証と while に現れるためテストに委ね、必要なら mergedIncoming の名前にする。
+comment,frontend/src/games/water-sort/ui/board/pour/destination-fill.ts,13,3,,違反,surfaceSlots の名前と base.length + landedSlots が表す。削除。
+comment,frontend/src/games/water-sort/ui/board/pour/destination-fill.ts,17,1,,一部違反,成立順・同一先の前提は型から不明なので契約として残す。前の液が一度に入らないこと・同色結合は destination-fill.test.ts に明示されるため説明は削除。同色しか注げない制約は水ソートの合法手判定に基づく。
+file,frontend/src/games/water-sort/ui/board/pour/pour-animation.test.ts,,,,候補なし,TypeScript構文木のトークン間を照合しコメントなし。
+comment,frontend/src/games/water-sort/ui/board/pour/pour-animation.ts,21,3,,一部違反,rect は置かれた位置という名前にできる。持ち上げ前の基準を使うのは liftY を別に足す getSourcePose の座標契約なので必要なら基準だけ残す。
+comment,frontend/src/games/water-sort/ui/board/pour/pour-animation.ts,33,3,,違反,heldClampSide と sourceHeldClampSide の代入および getClampSwingScale の利用で示す。削除。
+comment,frontend/src/games/water-sort/ui/board/pour/pour-animation.ts,39,3,,一部違反,sourceLiftY と getSourcePose の start/end が移動の始終を表す。上が負・pxという座標契約は単位付き型またはコメントに残す。
+comment,frontend/src/games/water-sort/ui/board/pour/pour-animation.ts,41,3,,違反,sourceTiltDeg と heldTiltDeg の受け渡し、pour-path.test.ts の初期姿勢テストで示す。削除。
+comment,frontend/src/games/water-sort/ui/board/pour/pour-animation.ts,48,1,,違反,getPouredSlotCount と after.length-before.length で表す。削除。
+comment,frontend/src/games/water-sort/ui/board/pour/pour-animation.ts,55,1,,違反,active.findLast で同一注ぎ先を選び occupiedDirection を渡すこと、pour-path.test.ts の逆側テストで表す。active を activeAnimations に改名し削除。
+comment,frontend/src/games/water-sort/ui/board/pour/pour-animation.ts,126,1,,違反,groupPourAnimationsByDestination の Map と push、pour-animation.test.ts の成立順テストで表す。合成液面は getDestinationFill の責務。削除。
+comment,frontend/src/games/water-sort/ui/board/pour/pour-path.test.ts,18,1,,違反,tubeSize=46×128、bounds の値は固定の検証条件であり、WaterSortBoard の寸法は cqw/cqh と列数等の min で決まる。特定iPhoneの実測値である根拠は固定コード・パズル仕様にない。実測を断定せず compactViewportSevenTubeSize 等のfixture名で表す。
+comment,frontend/src/games/water-sort/ui/board/pour/pour-path.test.ts,41,1,,違反,getRimLipPosition と path/pose/elapsedMs の座標式が示す。viewport を関数名で明示し削除。
+comment,frontend/src/games/water-sort/ui/board/pour/pour-path.test.ts,130,5,,違反,HELD_TUBE_TILT_ORIGIN と centerX/centerY の差分式で表す。offset 名にして削除。
+comment,frontend/src/games/water-sort/ui/board/pour/pour-path.test.ts,242,5,,違反,headerBounds、topRowTube、top:158 と describe が上段の検証場面を表す。fixture 名を具体化して削除。
+comment,frontend/src/games/water-sort/ui/board/pour/pour-path.ts,24,1,,一部違反,PourBounds の top/left/right が境界を表す。viewport px は座標契約として残すか型にする。見出し・画面端の具体的取得は getPourBounds に委ねる。
+comment,frontend/src/games/water-sort/ui/board/pour/pour-path.ts,38,1,,一部違反,getSourcePose と pour-path.test.ts で移動・傾斜・復帰を表す。viewport px と transform-origin:top の座標契約は PourSource の描画と一致が必要なので残す。
+comment,frontend/src/games/water-sort/ui/board/pour/pour-path.ts,44,3,,違反,PourDirection と preferred の符号判定で表す。ただし代替方向を選ぶため注ぎ先のある向きとは限らない。right/left の型か名前で示し削除。
+comment,frontend/src/games/water-sort/ui/board/pour/pour-path.ts,46,3,,一部違反,lip と getTouchingTranslate/getStreamX で固定点を表す。注ぎ元の口の縁を合わせる viewport 座標という契約のみ必要なら残す。
+comment,frontend/src/games/water-sort/ui/board/pour/pour-path.ts,50,3,,違反,heldTiltDeg と getSourcePose の初期姿勢、pour-path.test.ts のテストが表す。削除。
+comment,frontend/src/games/water-sort/ui/board/pour/pour-path.ts,52,3,,違反,hoverPx と Math.sin を用いた移動式で表す。削除。
+comment,frontend/src/games/water-sort/ui/board/pour/pour-path.ts,54,3,,違反,sideRetreatPx と退避の式で表す。削除。
+comment,frontend/src/games/water-sort/ui/board/pour/pour-path.ts,65,3,,違反,amount を remainingSlots と改名すれば小数を取る number と合わせて表現できる。削除。
+comment,frontend/src/games/water-sort/ui/board/pour/pour-path.ts,69,1,,一部違反,RIM_LIP の座標は TUBE_RIM から算出する。右傾き基準で反対側は getRimLip が鏡映するという座標前提だけ残し、寸法の重複を削除。
+comment,frontend/src/games/water-sort/ui/board/pour/pour-path.ts,71,1,,違反,LIP_INSET_RATIO と createPath の方向・幅との積で表す。削除。
+comment,frontend/src/games/water-sort/ui/board/pour/pour-path.ts,73,1,,一部違反,LIP_DROP_RATIO と y の式で高さ比を表す。口の縁が触れて見えるようわずかに重ねる意図は lip.y の計算に残す。
+comment,frontend/src/games/water-sort/ui/board/pour/pour-path.ts,75,1,,一部違反,EMPTYING_OVER_TILT_DEG/EMPTYING_EXTRA_TILT_DEG と sourceSlotsAfter 分岐で区別を表す。最後のしずくを落とす意図だけ overTilt の式に残し、残液の説明はテストへ。
+comment,frontend/src/games/water-sort/ui/board/pour/pour-path.ts,82,1,,一部違反,FLOW_CUT_TILT_DEG と FLOW_CUT_MS は名前で分かる。末尾の流れが届くまで口を合わせる理由は getSourcePose の cut 分岐に集約。ただし POUR_FALL_MS=70 と FLOW_CUT_MS=60 は等しくないので時間保証はテストで確かめる。
+comment,frontend/src/games/water-sort/ui/board/pour/pour-path.ts,85,1,,一部違反,MAX_EXTRA_DROP_RATIO と top/extraDrop の式が上限を表す。未満杯で最上段が空く制約とその半ばを限界とする理由は式直上に残す。
+comment,frontend/src/games/water-sort/ui/board/pour/pour-path.ts,94,1,,違反,OVERFLOW_TOLERANCE_PX と fits の比較で表す。削除。
+comment,frontend/src/games/water-sort/ui/board/pour/pour-path.ts,97,1,,一部違反,CLAMP_SWING_END_RATIO と getClampSwingScale で終点は表す。getOverflow の startMs と同じ0.5で柄の確認開始時に振り終わる必要がある制約は残す。前という表現は同時に修正する。
+comment,frontend/src/games/water-sort/ui/board/pour/pour-path.ts,125,1,,適合,盤面の回転中心 HELD_TUBE_TILT_ORIGIN と注ぎ時の上中央が違い、center-rotated で姿を一致させる非自明な補正理由。pour-path.test.ts の centerOnScreen 検証も根拠。残す。
+comment,frontend/src/games/water-sort/ui/board/pour/pour-path.ts,138,1,,違反,toPivotOffset と x*unit-width/2、y*unit で変換を表す。単位は名前か型で明示し削除。
+comment,frontend/src/games/water-sort/ui/board/pour/pour-path.ts,151,1,,違反,getTouchingTranslate と path.lip-rotated の差分、口の位置が一致するテストが表す。削除。
+comment,frontend/src/games/water-sort/ui/board/pour/pour-path.ts,165,1,,違反,getPouringTilt と返り値 tiltDeg/amount で表す。削除。
+comment,frontend/src/games/water-sort/ui/board/pour/pour-path.ts,174,3,,適合,残液ありの場合だけ過傾斜を抑える理由。getLipReachingTiltDeg と getTiltedLiquid の水平面・層保存の実装、残液が口に届く角度のテストと整合。175行と一続きで残す。
+comment,frontend/src/games/water-sort/ui/board/pour/pour-path.ts,175,3,,適合,174行の理由の続き。過傾斜では下層が口へ達して流れの色と不一致になるので、sourceSlotsAfter>0 の分岐で抑える。残す。
+comment,frontend/src/games/water-sort/ui/board/pour/pour-path.ts,185,1,,一部違反,getPouringClampSide の左右分岐が向きを表す。傾斜時に柄を上へ向ける理由だけ残す。
+comment,frontend/src/games/water-sort/ui/board/pour/pour-path.ts,190,1,,一部違反,getClampSwingScale の -1+2*easeInOutCubic とテストで倍率と反転時の動きを表す。反転を柄の横スケールで表す座標上の前提だけ必要なら残す。
+comment,frontend/src/games/water-sort/ui/board/pour/pour-path.ts,214,5,,違反,getHeldTiltShift と start の計算、pour-path.test.ts の初期姿勢テストが表す。削除。
+comment,frontend/src/games/water-sort/ui/board/pour/pour-path.ts,223,7,,違反,heldTiltDeg と arrivalTilt の補間・progress-0.1 が表す。持ち上げ後の遅延は名前付き定数・テストで表し削除。
+comment,frontend/src/games/water-sort/ui/board/pour/pour-path.ts,238,3,,一部違反,sinceFlowEnd/FLOW_CUT_MS と getTouchingTranslate が口を保った動きを表す。最後のしずくを待つ理由は残すが 60ms と落下70ms の差は保証とせず実装に合わせた記述にする。
+comment,frontend/src/games/water-sort/ui/board/pour/pour-path.ts,256,3,,適合,回転中心より下へ管が垂れるので初期に速い移動が必要という幾何上の理由。remaining の二乗と tiltDeg の easeOut が根拠。残す。
+comment,frontend/src/games/water-sort/ui/board/pour/pour-path.ts,258,3,,一部違反,sideRetreatPx と retreat の式で離れ方を表す。栓を入れる口を空ける制約は stopperStartMs と PourDestination の栓描画と対応するので理由だけ残す。
+comment,frontend/src/games/water-sort/ui/board/pour/pour-path.ts,269,3,,違反,side を totalHorizontalOverflowPx などにすれば式の和も含めて表す。削除。
+comment,frontend/src/games/water-sort/ui/board/pour/pour-path.ts,271,3,,違反,top を topOverflowPx にして表現。削除。
+comment,frontend/src/games/water-sort/ui/board/pour/pour-path.ts,275,1,,一部違反,getOverflow・bounds・points で検査内容は分かる。開始を touchMs/2、終了を clampReleaseMs とする理由のうち持った姿・柄の移行を除く制約を残す。離した後の除外は実装範囲に即して説明する。
+comment,frontend/src/games/water-sort/ui/board/pour/pour-path.ts,289,3,,違反,TUBE_OUTLINE_POINTS と handle の結合式が表す。削除。
+comment,frontend/src/games/water-sort/ui/board/pour/pour-path.ts,331,3,,違反,occupiedDirection と directions の優先順および逆側を選ぶテストで表す。削除。
+comment,frontend/src/games/water-sort/ui/board/pour/pour-path.ts,363,1,,適合,方向・持上げ・退避を変えた候補を試し、それでも上にはみ出すなら下げるという複数段の探索の要約。末尾の最小はみ出し選択も要約に補うとよい。単一の名前・型だけでは全体像が分からないため残す。
+file,frontend/src/games/water-sort/ui/board/pour/pour-timing.test.ts,,,,候補なし,TypeScript構文木のトークン間を照合しコメントなし。
+comment,frontend/src/games/water-sort/ui/board/pour/pour-timing.ts,1,1,,違反,量で変わる時間と固定時間、1段920ms・3段1400ms は getPourTiming と pour-timing.test.ts で表す。短時間化は製品の決まりとしてPZL-002へ。problem-pool.json のレベル5全1000問の optimalMoveCount は11〜42（中央値27、40〜50は28問）で、一律40〜50回という前提は最短手数では裏付けられず実プレイ回数の根拠も示されない。数値を削除するか実測に基づく条件付き記述とする。
+comment,frontend/src/games/water-sort/ui/board/pour/pour-timing.ts,6,3,,違反,touchMs と getPourTiming/getPouredRatio で示す。必要なら flowStartMs と併記できる名前へ変更、削除。
+comment,frontend/src/games/water-sort/ui/board/pour/pour-timing.ts,8,3,,違反,flowEndMs がそのまま表す。削除。
+comment,frontend/src/games/water-sort/ui/board/pour/pour-timing.ts,10,3,,違反,landStartMs と落下時間、音の開始側の実装で表す。音の契約は使用箇所のテストに置く。削除。
+comment,frontend/src/games/water-sort/ui/board/pour/pour-timing.ts,12,3,,違反,landEndMs と flowEndMs+POUR_FALL_MS が表す。削除。
+comment,frontend/src/games/water-sort/ui/board/pour/pour-timing.ts,14,3,,違反,stopperStartMs/stopperSeatedMs とタイミングのテストで表す。削除。
+comment,frontend/src/games/water-sort/ui/board/pour/pour-timing.ts,17,3,,違反,clampReleaseMs と CLAMP_RELEASE_LEAD_MS、durationMs との差で表す。削除。
+comment,frontend/src/games/water-sort/ui/board/pour/pour-timing.ts,22,1,,違反,TRAVEL_MS と touchMs の代入で表す。削除。
+comment,frontend/src/games/water-sort/ui/board/pour/pour-timing.ts,24,1,,一部違反,slotCount に比例する式は getPourTiming が示す。流量ランプ部分に固定時間を加える理由だけ FLOW_BASE_MS か式に残す。
+comment,frontend/src/games/water-sort/ui/board/pour/pour-timing.ts,26,1,,違反,POUR_FLOW_PER_SLOT_MS と乗算で表す。削除。
+comment,frontend/src/games/water-sort/ui/board/pour/pour-timing.ts,28,1,,違反,POUR_FALL_MS と landStartMs/landEndMs の加算で表す。削除。
+comment,frontend/src/games/water-sort/ui/board/pour/pour-timing.ts,30,1,,違反,RETURN_MS と durationMs の式で表す。削除。
+comment,frontend/src/games/water-sort/ui/board/pour/pour-timing.ts,32,1,,違反,STOPPER_LEAD_MS と stopperStartMs の式で表す。削除。
+comment,frontend/src/games/water-sort/ui/board/pour/pour-timing.ts,54,1,,違反,LONGEST_POUR_DURATION_MS=getPourTiming(4).durationMs と4段最大のテストが表す。削除。
+comment,frontend/src/games/water-sort/ui/board/pour/pour-timing.ts,57,1,,違反,FLOW_RAMP_IN/FLOW_RAMP_OUT と getFlowRate の式で表す。比率を名前で明示し削除。
+comment,frontend/src/games/water-sort/ui/board/pour/pour-timing.ts,66,1,,違反,getFlowRate の条件・min 式が0〜1を保証。progress を flowProgressRatio と名付けて削除。
+comment,frontend/src/games/water-sort/ui/board/pour/pour-timing.ts,74,1,,一部違反,0〜1の範囲は clamp01 とテストで表す。区分的な面積計算を流量の時間積分として読むための非自明な手続きの要約は getFlowedRatio の二乗・区間・FLOW_AREA 正規化に対応するので積分の説明だけ残す。
+comment,frontend/src/games/water-sort/ui/board/pour/pour-timing.ts,90,1,,違反,getPouredRatio の名前・引数・getFlowedRatio の式が表す。削除。
+comment,frontend/src/games/water-sort/ui/board/pour/pour-timing.ts,97,1,,違反,getLandedRatio と elapsedMs-POUR_FALL_MS、遅れて届くことを検証するテストで表す。削除。
+comment,frontend/src/games/water-sort/ui/board/pour/tilted-liquid.test.ts,24,1,,違反,getVerticalComponent の正規化内積と水平テストが示す。削除。
+comment,frontend/src/games/water-sort/ui/board/pour/tilted-liquid.test.ts,164,5,,適合,"createInterior の底は16分割の折れ線近似で、テストの期待面積は解析的な半楕円を用いる。toBeCloseTo(1,2) の許容差約0.005の理由として残す。"
+comment,frontend/src/games/water-sort/ui/board/pour/tilted-liquid.ts,12,1,,違反,NECK_TOP と createInterior の上辺が管の首まで形を取ることを示す。首まで液が寄ることはテストで表す。削除。
+comment,frontend/src/games/water-sort/ui/board/pour/tilted-liquid.ts,19,1,,一部違反,createInterior の楕円弧の式で形は表す。立位の LIQUID_BOX_STYLE と形を一致させる非自明な依存は理由として残す。
+comment,frontend/src/games/water-sort/ui/board/pour/tilted-liquid.ts,38,1,,違反,getDown と sin/cos の式、getVerticalComponent のテストが表す。ローカル座標の意味を関数名にして削除。
+comment,frontend/src/games/water-sort/ui/board/pour/tilted-liquid.ts,48,1,,違反,keepDeeper と currentDepth>=0/<=0 の条件が示す。削除。
+comment,frontend/src/games/water-sort/ui/board/pour/tilted-liquid.ts,87,1,,違反,getVolume と UPRIGHT_DOWN、surfaceY の式が示す。面積であることは getUprightLiquidArea と改名して削除。
+comment,frontend/src/games/water-sort/ui/board/pour/tilted-liquid.ts,93,1,,違反,getLevel と target/getVolume の二分探索で示す。getLiquidSurfaceLevel と改名し削除。
+comment,frontend/src/games/water-sort/ui/board/pour/tilted-liquid.ts,110,1,,違反,getRetainedVolume と lip の深さで clipByLevel する式が表す。右傾きの契約は名前・引数型で明示し削除。
+comment,frontend/src/games/water-sort/ui/board/pour/tilted-liquid.ts,117,1,,違反,getLipReachingTiltDeg と探索区間0〜90、tilted-liquid.test.ts の満ち具合・水平・口到達の3テストが表す。削除。
+comment,frontend/src/games/water-sort/ui/board/pour/tilted-liquid.ts,141,3,,違反,fromSlot/toSlot と getTiltedLiquidRuns の添字計算で表す。下からの順序は型・名前に明示し削除。
+comment,frontend/src/games/water-sort/ui/board/pour/tilted-liquid.ts,152,3,,一部違反,runs と layers の添字が対応するのは TiltedLiquid.tsx が layerRefs[index] で描く契約。空の層も保持する理由として残す。点が空という具体表現は実装に委ねる。
+comment,frontend/src/games/water-sort/ui/board/pour/tilted-liquid.ts,154,3,,違反,boundaries:readonly TubeSegment[] と境界線追加の処理が表す。削除。
+comment,frontend/src/games/water-sort/ui/board/pour/tilted-liquid.ts,156,3,,違反,surface:TubeSegment|null と surfaceLevel が null の場合の分岐が表す。削除。
+comment,frontend/src/games/water-sort/ui/board/pour/tilted-liquid.ts,160,1,,違反,getLevelSegment と clipByLevel/onLevel の計算で表す。水平線との交差を名前で明示し削除。
+comment,frontend/src/games/water-sort/ui/board/pour/tilted-liquid.ts,177,1,,一部違反,水平面・量・空層は tilted-liquid.test.ts と実装で示す。管ローカルの寸法・時計回りの座標契約は TiltedLiquid.tsx と一致が必要。outflowDepth が薄い層の口元の色を維持するため下層の描画面積を借りる理由は残す。
+comment,frontend/src/games/water-sort/ui/board/pour/tilted-liquid.ts,204,3,,違反,"boundaryLevelOf の Math.max(level,surfaceLevel+outflowDepth) が表す。177行の理由をこの直上に置くなら重複説明は削除。"
+comment,frontend/src/games/water-sort/ui/board/pour/tilted-liquid.ts,249,1,,違反,getTiltedLiquidRuns と同色なら last.toSlot を延ばす実装、同色連続段のテストが表す。削除。
+comment,frontend/src/games/water-sort/ui/board/pour/tilted-liquid.ts,265,1,,違反,TUBE_INTERIOR_POINTS と TiltedLiquid の polygon clipPath で表す。座標契約は TubePoint に集約し削除。
+comment,frontend/src/games/water-sort/ui/board/pour/use-animation-frame.ts,3,1,,違反,useAnimationFrame と requestAnimationFrame の再帰呼出し、useLayoutEffect 内で初回 tick を同期実行するコードで表せる。初回描画順の保証はテストに置き削除。
+comment,frontend/src/games/water-sort/ui/board/pour/use-pour-animations.ts,30,3,,違反,tubeRefs から sourceTube を取得して readHeldTubeTiltDeg を呼ぶ実装と初期姿勢テストが示す。heldTubeRefs 等の名前で対象を明示し削除。
+comment,frontend/src/games/water-sort/ui/board/pour/use-pour-animations.ts,32,3,,違反,boardAreaRef を measureHeldClampSide に渡すコードで利用目的を表す。削除。
+comment,frontend/src/games/water-sort/ui/board/pour/use-pour-animations.ts,35,3,,違反,onClearingPourEnd と operationId の名前・型、finishAnimation と cannotAnimate/rect/animation の早期終了分岐で表す。動かせない場合も呼ぶ契約はテストで保証し削除。
+comment,frontend/src/games/water-sort/ui/board/pour/use-pour-animations.ts,193,1,,違反,POUR_EDGE_MARGIN_PX と capturePourBounds の加減算で示す。削除。
+comment,frontend/src/games/water-sort/ui/board/pour/use-pour-animations.ts,196,1,,一部違反,measureHeadingContentBottom の main/previousElementSibling/children と position 判定が処理を示す。見出しの空白余白ではなく描かれた内容を避けるため子の境界だけを採用する理由は残し、地の除外と0へのフォールバックはコード・テストで示す。
+comment,frontend/src/games/water-sort/ui/board/pour/use-pour-animations.ts,220,1,,違反,capturePourBounds と top:measureHeadingContentBottom、viewportWidth と左右の margin が示す。削除。
+comment,frontend/src/games/water-sort/ui/board/rack-extent.ts,1,1,,違反,WATER_SORT_RACK_OVERHANG_RATIO と RackScene.tsx の overhang=w*同定数、および tutorial の利用から幅比が分かる。削除。
+comment,frontend/src/games/water-sort/ui/board/rejection-timing.ts,1,1,,違反,WATER_SORT_REJECTION_DURATION_MS と WaterSortBoard.tsx の rattleTiming/withdrawTiming で時間を表す。音源との同期は use-water-sort-sound-effects.ts の独立した flac 再生だけでは保証されず、制作・計測の出典を示さない理由として削除し、必要なら同期のテストに置く。
+comment,frontend/src/games/water-sort/ui/board/test-tube/LiquidSurface.tsx,3,1,,違反,LiquidSurface の名前と absolute inset-x-0 top-0 で示す。削除。
+comment,frontend/src/games/water-sort/ui/board/test-tube/TestTube.tsx,16,3,,違反,heldBy?:ClampSide と TestTubeClamp side={heldBy} で表す。削除。
+comment,frontend/src/games/water-sort/ui/board/test-tube/TestTube.tsx,18,3,,違反,continuedClamp と appears={!continuedClamp}・swingRef の引渡しで表す。削除。
+comment,frontend/src/games/water-sort/ui/board/test-tube/TestTube.tsx,21,3,,違反,stopperRef の型・RubberStopper elementRef と PourDestination の drawStopper で示す。削除。
+comment,frontend/src/games/water-sort/ui/board/test-tube/TestTube.tsx,23,3,,違反,sealTiming:TestTubeSealTiming と stoppered&&sealTiming の条件、SealingFuse の時刻計算で表す。削除。
+comment,frontend/src/games/water-sort/ui/board/test-tube/TestTube.tsx,25,3,,違反,liquidOverlay:ReactNode と Liquid の直後の配置で表す。削除。
+comment,frontend/src/games/water-sort/ui/board/test-tube/TestTube.tsx,30,1,,違反,GlassBack/Liquid/GlassFront と SVG が描画の実装を示す。平らな面で描く製品の決まりは既に PZL-002 プレイ体験にあるため重複を削除。
+comment,frontend/src/games/water-sort/ui/board/test-tube/TestTube/GlassBack.tsx,11,1,,一部違反,GlassBack の不透明な fill と配置が描画を表す。注ぎ元が手前を通る時に別色が透けて試薬の欠片に見えるのを防ぐ理由は非自明で、TestTube の背景の上に Liquid を描く構成と PourSource の高い重なり順に整合。理由だけ fill の直上に残す。
+comment,frontend/src/games/water-sort/ui/board/test-tube/TestTube/GlassFront.tsx,12,1,,違反,WALL_PATH の外側から内側へ逆向きに弧をたどる式が帯を表す。外形と内形の経路を名前付き関数で表し削除。
+comment,frontend/src/games/water-sort/ui/board/test-tube/TestTube/GlassFront.tsx,24,1,,一部違反,壁・縁・目盛りの描画は WALL_PATH/tickTops/rect が示す。輪郭と色の識別という製品の決まりはPZL-002へ。実際の色をsRGB D65→CIELABで換算するとライト壁#94a9b4のL*=68.00、薄灰#c4c4c4との差11.16だが緑#01bd6eとの差0.33、ダーク壁#5b6f77は薄灰との差33.63・紫との差3.49。薄灰が明度で最近接という説明は成立せず削除または指標と条件を明示した計測に置き換える。
+comment,frontend/src/games/water-sort/ui/board/test-tube/TestTube/Liquid.tsx,9,3,,違反,receivingSameReagent と isTop&&!receivingSameReagent による LiquidSurface の抑制が示す。同色の層結合は destination-fill.test.ts で保証する。削除。
+comment,frontend/src/games/water-sort/ui/board/test-tube/TestTube/Liquid.tsx,26,11,,適合,height の計算に足す0.5pxは段の境界の隙間から背景が透けないための重なりで、通常の割合指定だけではその意図が分からない。直上に残す。
+comment,frontend/src/games/water-sort/ui/board/test-tube/TestTube/RubberStopper.tsx,14,3,,違反,elementRef の型と SVG ref、PourDestination が stopperRef を更新するコードで表す。削除。
+comment,frontend/src/games/water-sort/ui/board/test-tube/TestTube/RubberStopper.tsx,18,1,,違反,RubberStopper、STOPPER_PATH の形と単色 fill、TestTube の stoppered 条件で表す。製品として守る形状の決まりがあればPZL-002へ置き、実装説明は削除。

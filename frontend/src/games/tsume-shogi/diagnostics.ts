@@ -1,4 +1,9 @@
 import {
+  isNonEmptyString,
+  isNonNegativeInteger,
+  isRecordObject,
+} from "@pa-zzle/shared/type-guards";
+import {
   createInternalDiagnosticSnapshot,
   type InternalDiagnosticFormat,
   type InternalDiagnosticSnapshot,
@@ -26,11 +31,6 @@ import type {
   TsumeShogiProblemPoolReference,
 } from "@/games/tsume-shogi/problem/problem-pool";
 import { restoreTsumeShogiProblem } from "@/games/tsume-shogi/problem-selection";
-import {
-  isNonEmptyString,
-  isNonNegativeInteger,
-  isRecordObject,
-} from "@/lib/type-guards";
 
 export type TsumeShogiDiagnosticSnapshot = InternalDiagnosticSnapshot<
   "tsume-shogi",
@@ -38,10 +38,8 @@ export type TsumeShogiDiagnosticSnapshot = InternalDiagnosticSnapshot<
   TsumeShogiProblemIdentity
 > & {
   problemPool: TsumeShogiProblemPoolReference;
-  /** 初期局面（SFEN）と作意（USI）。人間のレビューで盤面を確かめ、外部の将棋ソフトへ渡せるよう文字列で持つ。 */
   problem: TsumeShogiProblemText;
   difficultyFeatures: TsumeShogiDifficultyFeatures | null;
-  /** 問題集の問題でも分析し直し、問題集のレベルと食い違えば分類の方を見せる。 */
   difficultyAssessment: TsumeShogiDifficultyAssessment;
 };
 
@@ -71,7 +69,7 @@ function isProblemText(value: unknown): value is TsumeShogiProblemText {
   );
 }
 
-/** 診断として見せる値なので、分類に使う数と内訳の形だけを確かめる。 */
+/** 診断情報なので分類に必要な形だけを検査する。 */
 function isDifficultyFeatures(
   value: unknown,
 ): value is TsumeShogiDifficultyFeatures {

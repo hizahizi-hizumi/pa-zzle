@@ -1,0 +1,192 @@
+import {
+  createPlayRecordId,
+  type PlayRecord,
+} from "@pa-zzle/shared/records/play-record";
+import {
+  isNonNegativeFiniteNumber,
+  isNonNegativeInteger,
+  isRecordObject,
+} from "@pa-zzle/shared/type-guards";
+import {
+  createPlayRecordDefinition,
+  createPlayRecordValueReader,
+} from "@/features/records/play-record-definition";
+import { parseDifficultyLevel } from "@/games/difficulty";
+import type { NumberSnakeDifficulty } from "@/games/number-snake/difficulty";
+import {
+  createNumberSnakeResult,
+  type NumberSnakeResult,
+} from "@/games/number-snake/play/use-number-snake-play";
+import {
+  isCurrentNumberSnakeProblemIdentity,
+  isNumberSnakeRecordedProblemIdentity,
+  isNumberSnakeSolveWorkload,
+  type NumberSnakeProblemIdentity,
+  type NumberSnakeRecordedProblemIdentity,
+  type NumberSnakeSolveWorkload,
+} from "@/games/number-snake/problem/problem";
+import {
+  calculateNumberSnakePlayScore,
+  calculateNumberSnakeTimeDeltaMs,
+} from "@/games/number-snake/score";
+import type { NumberSnakeSessionResult } from "@/games/number-snake/session/session";
+
+const NUMBER_SNAKE_GAME_ID = "number-snake";
+const NUMBER_SNAKE_PLAY_RECORD_PAYLOAD_VERSION = 1;
+
+type NumberSnakePlayRecordPayload = {
+  difficulty: NumberSnakeDifficulty;
+  problemIdentity: NumberSnakeRecordedProblemIdentity;
+  workload: NumberSnakeSolveWorkload;
+  performance: NumberSnakeSessionResult;
+};
+
+export type NumberSnakePlayRecord = PlayRecord & {
+  gameId: typeof NUMBER_SNAKE_GAME_ID;
+  payloadVersion: typeof NUMBER_SNAKE_PLAY_RECORD_PAYLOAD_VERSION;
+  payload: NumberSnakePlayRecordPayload;
+};
+
+type CreateNumberSnakePlayRecordInput = {
+  difficulty: NumberSnakeDifficulty;
+  problemIdentity: NumberSnakeProblemIdentity;
+  workload: NumberSnakeSolveWorkload;
+  startedAt: number;
+  completedAt: number;
+  result: NumberSnakeSessionResult;
+};
+
+function isNumberSnakePerformance(
+  value: unknown,
+): value is NumberSnakeSessionResult {
+  return (
+    isRecordObject(value) &&
+    isNonNegativeFiniteNumber(value.elapsedMs) &&
+    isNonNegativeInteger(value.correctionCount) &&
+    isNonNegativeInteger(value.restartCount) &&
+    isNonNegativeInteger(value.undoCount) &&
+    isNonNegativeInteger(value.inputCount) &&
+    // 待ったは盤面を変えた操作を1回ずつ戻すので、その回数を超えない。
+    value.undoCount <= value.inputCount
+  );
+}
+
+export function isNumberSnakePlayRecord(
+  record: PlayRecord,
+): record is NumberSnakePlayRecord {
+  if (
+    record.gameId !== NUMBER_SNAKE_GAME_ID ||
+    record.payloadVersion !== NUMBER_SNAKE_PLAY_RECORD_PAYLOAD_VERSION ||
+    !isRecordObject(record.payload)
+  ) {
+    return false;
+  }
+
+  const { difficulty, problemIdentity, workload, performance } = record.payload;
+  return (
+    typeof difficulty === "string" &&
+    parseDifficultyLevel(difficulty) !== undefined &&
+    isNumberSnakeRecordedProblemIdentity(problemIdentity) &&
+    isNumberSnakeSolveWorkload(workload) &&
+    isNumberSnakePerformance(performance)
+  );
+}
+
+export type NumberSnakeRecordedResult = {
+  difficulty: NumberSnakeDifficulty;
+  problemIdentity: NumberSnakeProblemIdentity;
+  result: NumberSnakeResult;
+};
+
+export function restoreNumberSnakeRecordedResult(
+  record: PlayRecord,
+): NumberSnakeRecordedResult | null {
+  if (
+    !isNumberSnakePlayRecord(record) ||
+    !isCurrentNumberSnakeProblemIdentity(record.payload.problemIdentity)
+  ) {
+    return null;
+  }
+
+  const { difficulty, problemIdentity, workload, performance } = record.payload;
+  return {
+    difficulty,
+    problemIdentity,
+    result: createNumberSnakeResult(performance, workload),
+  };
+}
+
+export function createNumberSnakePlayRecord({
+  difficulty,
+  problemIdentity,
+  workload,
+  startedAt,
+  completedAt,
+  result,
+}: CreateNumberSnakePlayRecordInput): NumberSnakePlayRecord {
+  return {
+    id: createPlayRecordId([
+      NUMBER_SNAKE_GAME_ID,
+      startedAt,
+      completedAt,
+      problemIdentity.seed,
+    ]),
+    gameId: NUMBER_SNAKE_GAME_ID,
+    startedAt,
+    completedAt,
+    payloadVersion: NUMBER_SNAKE_PLAY_RECORD_PAYLOAD_VERSION,
+    payload: {
+      difficulty,
+      problemIdentity: {
+        ...problemIdentity,
+        conditions: { ...problemIdentity.conditions },
+      },
+      workload: {
+        hiddenNumberCount: workload.hiddenNumberCount,
+        cellReadingCount: workload.cellReadingCount,
+        immediateContradictionCount: workload.immediateContradictionCount,
+        lookaheadCount: workload.lookaheadCount,
+        heldNumberCount: workload.heldNumberCount,
+      },
+      performance: {
+        elapsedMs: result.elapsedMs,
+        correctionCount: result.correctionCount,
+        restartCount: result.restartCount,
+        undoCount: result.undoCount,
+        inputCount: result.inputCount,
+      },
+    },
+  };
+}
+
+export const getNumberSnakePlayRecordScore = createPlayRecordValueReader(
+  isNumberSnakePlayRecord,
+  ({ payload: { workload, performance } }) =>
+    calculateNumberSnakePlayScore({ ...performance, workload }).total,
+);
+
+export const getNumberSnakePlayRecordTimeDelta = createPlayRecordValueReader(
+  isNumberSnakePlayRecord,
+  ({ payload: { workload, performance } }) =>
+    calculateNumberSnakeTimeDeltaMs({
+      elapsedMs: performance.elapsedMs,
+      workload,
+    }),
+);
+
+export const numberSnakePlayRecordDefinition = createPlayRecordDefinition({
+  gameId: NUMBER_SNAKE_GAME_ID,
+  isRecord: isNumberSnakePlayRecord,
+  getScore: getNumberSnakePlayRecordScore,
+  getTimeDelta: getNumberSnakePlayRecordTimeDelta,
+  additionalMetrics: [
+    {
+      id: "correction-count",
+      direction: "lower",
+      getValue: createPlayRecordValueReader(
+        isNumberSnakePlayRecord,
+        ({ payload }) => payload.performance.correctionCount,
+      ),
+    },
+  ],
+});

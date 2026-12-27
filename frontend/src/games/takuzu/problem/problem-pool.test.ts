@@ -1,5 +1,5 @@
+import { createProblemId } from "@pa-zzle/shared/problem-id";
 import { difficultyLevels } from "@/games/difficulty";
-import { createProblemId } from "@/games/problem-id";
 import { generateTakuzuProblem } from "@/games/takuzu/problem/generator";
 import { createTakuzuProblemIdentity } from "@/games/takuzu/problem/problem";
 import {

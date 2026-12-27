@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 
-import { useTouchTap } from "@/components/touch-tap";
+import { useOverlappingTouchTap, useTouchTap } from "@/components/touch-tap";
 
 type TapTargetProps = {
   disabled?: boolean;
@@ -102,5 +102,83 @@ describe("useTouchTap の受け口をフォーカスを残したまま押せな�
     fireEvent.click(button, { detail: 1 });
 
     expect(onTap).not.toHaveBeenCalled();
+  });
+});
+
+describe("useOverlappingTouchTap", () => {
+  const onTap = vi.fn();
+  const firstTouch = { pointerType: "touch", pointerId: 1, isPrimary: true };
+  const secondTouch = { pointerType: "touch", pointerId: 2, isPrimary: false };
+
+  function OverlappingTapTargets() {
+    const { getTapHandlers } = useOverlappingTouchTap();
+    return ["先", "後"].map((name) => (
+      <button key={name} type="button" {...getTapHandlers(() => onTap(name))}>
+        {name}
+      </button>
+    ));
+  }
+
+  beforeEach(() => {
+    onTap.mockReset();
+    render(<OverlappingTapTargets />);
+  });
+
+  test.each([
+    ["先に押した指から離す", [firstTouch, secondTouch]],
+    ["後に押した指から離す", [secondTouch, firstTouch]],
+  ])("指が重なっても、%s とき、押した順に1回ずつ受けること", (_, releases) => {
+    const buttons = new Map([
+      [firstTouch, screen.getByText("先")],
+      [secondTouch, screen.getByText("後")],
+    ]);
+    for (const [touchPoint, button] of buttons) {
+      fireEvent.pointerDown(button, touchPoint);
+    }
+
+    for (const touchPoint of releases) {
+      fireEvent.pointerUp(buttons.get(touchPoint) as HTMLElement, touchPoint);
+    }
+
+    expect(onTap.mock.calls).toEqual([["先"], ["後"]]);
+  });
+
+  test("タッチの後に続けて届く click を捨てること", () => {
+    const button = screen.getByText("先");
+    fireEvent.pointerDown(button, firstTouch);
+    fireEvent.pointerUp(button, firstTouch);
+
+    fireEvent.click(button, { detail: 1 });
+
+    expect(onTap).toHaveBeenCalledTimes(1);
+  });
+
+  test("押したまま外へずらして離したタッチは受けないこと", () => {
+    const button = screen.getByText("先");
+    fireEvent.pointerDown(button, firstTouch);
+
+    fireEvent.pointerUp(button, { ...firstTouch, clientX: 10, clientY: 10 });
+
+    expect(onTap).not.toHaveBeenCalled();
+  });
+
+  test("ブラウザが打ち切ったタッチは受けないこと", () => {
+    const button = screen.getByText("先");
+    fireEvent.pointerDown(button, firstTouch);
+    fireEvent.pointerCancel(button, firstTouch);
+
+    fireEvent.pointerDown(screen.getByText("後"), secondTouch);
+
+    expect(onTap).not.toHaveBeenCalled();
+  });
+
+  test("マウスは click で受けること", () => {
+    const button = screen.getByText("先");
+    fireEvent.pointerDown(button, { pointerType: "mouse", pointerId: 1 });
+    fireEvent.pointerUp(button, { pointerType: "mouse", pointerId: 1 });
+
+    fireEvent.click(button, { detail: 1 });
+
+    expect(onTap).toHaveBeenCalledTimes(1);
   });
 });

@@ -2,12 +2,12 @@
 status: accepted
 date: 2026-10-02
 partially_superseded_by:
-  - ADR-0019
+  - ADR-0006
 ---
 
 # 問題IDでプレイ画面と記録の遊び直しを結ぶ
 
-プレイURLの難易度・問題IDの配置と、無効な問題IDを別問題へ自動置換する決定は ADR-0019 で置き換えた。
+プレイURLの難易度・問題IDの配置と、無効な問題IDを別問題へ自動置換する決定は ADR-0006 で置き換えた。
 
 ## 要約
 
@@ -74,5 +74,5 @@ seed は生成の入力の一部にすぎず、seed だけでは問題が決ま�
 
 ## 補足
 
-- 現在の契約は `docs/プロダクト/仕様/ゲーム/SPEC-014.md`（問題ID）、`docs/プロダクト/仕様/アプリ/SPEC-001.md` を正とする。
-- 問題IDの算出は `frontend/src/games/problem-id.ts`、URLの読み書きは `frontend/src/game-catalog/problem-id-query.ts` を正とする。
+- 現在の契約は `docs/プロダクト/ゲーム/GAME-006-問題ID.md`、`docs/プロダクト/仕様/SPEC-001-プレイ履歴.md` を正とする。
+- 問題IDの算出は `frontend/src/games/problem-id.ts`、URLの読み書きは `frontend/src/app/navigation/problem-id-query.ts` を正とする。

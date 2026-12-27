@@ -1,25 +1,10 @@
-import type { NanpureDigit } from "@/games/nanpure/puzzle/board";
-import type { NanpureSession } from "@/games/nanpure/session/session";
 import { isSameNanpureExampleBoard } from "@/games/nanpure/ui/NanpureHowToPlayDialog/example-board";
+import type {
+  NanpureExampleGroupState,
+  NanpureExamplePress,
+} from "@/games/nanpure/ui/NanpureHowToPlayDialog/example-group";
 
-/** 例で押す所。マスは、面に並べた盤面の番号と、9×9 の盤面での番号で指す。 */
-export type NanpureExamplePress =
-  | { kind: "cell"; board: number; cellIndex: number }
-  | { kind: "digit"; digit: NanpureDigit }
-  | { kind: "erase" }
-  | { kind: "notes" };
-
-/** 例の面の、押して変わるもの全体。マスを選んでいるのは、面の中で1つの盤面だけ。 */
-export type NanpureExampleGroupState = {
-  sessions: readonly NanpureSession[];
-  selection: { board: number; cellIndex: number } | null;
-  notesMode: boolean;
-};
-
-/**
- * 手がかりの進み具合。`step` は手がかりの列のうち押し終えた数、`baseline` はその時の盤面とメモの入れ方。
- * 盤面かメモの入れ方が `baseline` から離れたら、手がかりの手から外れたとして、手がかりを出さない。
- */
+/** マスの選び直しだけで手がかりから外れたとみなさないため、選択位置を基準に含めない。 */
 export type NanpureExampleHintProgress = {
   step: number;
   baseline: Pick<NanpureExampleGroupState, "sessions" | "notesMode">;
@@ -57,7 +42,6 @@ function isSamePress(
   }
 }
 
-/** 手がかりの列で `step` より前にある、最後に選ぶマス。手がかりの手はそのマスを選んだまま続ける。 */
 function findRequiredSelection(
   hints: readonly NanpureExamplePress[],
   step: number,
@@ -90,9 +74,6 @@ export function createNanpureExampleHintProgress(
   };
 }
 
-/**
- * 最初の盤面に戻ったときの進み具合。最初の手で選ぶマスをもう選んでいれば、その手は済んだものとして次の手から出し直す。
- */
 function restartHint(
   hints: readonly NanpureExamplePress[],
   initial: NanpureExampleGroupState,
@@ -105,11 +86,6 @@ function restartHint(
     : restarted;
 }
 
-/**
- * 押した後の手がかりの進み具合。手がかりの次の手を押したら進める。
- * ほかの手で盤面かメモの入れ方を変えたら進めず、手がかりを出さない。最初の盤面に戻ったら、最初の手から出し直す（最初の手のマスを選んだままなら次の手から）。
- * マスを選び直すだけでは、盤面は変わらないので外れない。
- */
 export function followNanpureExampleHint(
   hints: readonly NanpureExamplePress[],
   progress: NanpureExampleHintProgress,
@@ -141,10 +117,6 @@ export function followNanpureExampleHint(
   return progress;
 }
 
-/**
- * 今出す手がかり。手がかりの手から外れている間と、手がかりの手を押し終えた後は出さない。
- * 選ぶマスを選んだ後に別のマスを選んだときは、選ぶマスに手がかりを戻す。
- */
 export function findNanpureExampleHint(
   hints: readonly NanpureExamplePress[],
   progress: NanpureExampleHintProgress,

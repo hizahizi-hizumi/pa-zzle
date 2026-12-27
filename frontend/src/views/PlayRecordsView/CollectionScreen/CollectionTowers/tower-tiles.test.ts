@@ -23,15 +23,15 @@ describe("getCollectionTowerTiles", () => {
     const tiles = getCollectionTowerTiles(fullGame, 2, 28);
 
     expect(tiles).toHaveLength(28);
-    expect(tiles.filter(({ level }) => level !== null)).toHaveLength(28);
-    expect(tiles.some(({ level }) => level === "perfect")).toBe(true);
+    expect(tiles.filter((level) => level !== null)).toHaveLength(28);
+    expect(tiles.some((level) => level === "perfect")).toBe(true);
   });
 
   test("問題が無いときは塗らず1問のゲームは少なくとも1片を塗ること", () => {
     const emptyTiles = getCollectionTowerTiles(emptyGame, 200, 28);
     const singleTiles = getCollectionTowerTiles(singleGame, 200, 28);
 
-    expect(emptyTiles.every(({ level }) => level === null)).toBe(true);
-    expect(singleTiles.filter(({ level }) => level !== null)).toHaveLength(1);
+    expect(emptyTiles.every((level) => level === null)).toBe(true);
+    expect(singleTiles.filter((level) => level !== null)).toHaveLength(1);
   });
 });

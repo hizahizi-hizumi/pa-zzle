@@ -87,6 +87,15 @@ export const flagOperationExample = {
 } as const satisfies MinesweeperHowToPlayExample;
 
 /**
+ * 数字が薄くなる例。左上の地雷に旗を置くと、周りに閉じたマスの残らない左の3つの1だけが薄くなる。
+ * 右の2つの1は、周りに閉じたマスが残っているので薄くならない。
+ */
+export const settledNumberExample = {
+  rows: ["*oo*", "ooo."],
+  moves: [{ cellIndex: 0, action: "flag" }],
+} as const satisfies MinesweeperHowToPlayExample;
+
+/**
  * 踏んだ地雷の数え方の流れの、始まりの盤面。2の周りの地雷ではない2マスに、違う旗を置いてある。
  * 左上の地雷を開くと1個、2を押すと旗と同じ数の地雷があるとみなして周りの残りを開き、2個踏む。
  */

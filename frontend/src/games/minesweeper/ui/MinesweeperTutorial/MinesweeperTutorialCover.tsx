@@ -1,11 +1,11 @@
 import { type ReactNode, useEffect, useRef } from "react";
 
 import { MinesweeperBoardGrid } from "@/games/minesweeper/ui/board/MinesweeperBoardGrid";
-import { getMinesweeperCellFaceClassName } from "@/games/minesweeper/ui/board/MinesweeperCellFace";
+import { minesweeperToneClassNames } from "@/games/minesweeper/ui/board/minesweeper-tone";
 import { MOTION_EASING, playAnimations } from "@/lib/motion";
+import { cn } from "@/lib/utils";
 
 type MinesweeperTutorialCoverProps = {
-  /** `true` の間、開いていないマスの面を重ねて保つ。`false` に戻ると重ねた面を外す。 */
   active: boolean;
   rows: number;
   columns: number;
@@ -27,14 +27,6 @@ function getCellKey(row: number, column: number): string {
   return `${row}:${column}`;
 }
 
-const hiddenFaceClassName = getMinesweeperCellFaceClassName({
-  state: "hidden",
-});
-
-/**
- * 解き終えた盤面に、始めの盤面で開いていないマスの面を左上から順に重ねて、始めの盤面へ戻す。
- * 重ねる面は盤面のマスと同じ格子に並べ、盤面が始めの盤面に替わるまで重ねたまま保つ。
- */
 export function MinesweeperTutorialCover({
   active,
   rows,
@@ -93,7 +85,11 @@ export function MinesweeperTutorialCover({
                 <div
                   key={getCellKey(row, column)}
                   data-cover-step={row + column}
-                  className={hiddenFaceClassName}
+                  className={cn(
+                    "aspect-square outline-(length:--border-width-play-rule) outline-solid outline-offset-[calc(var(--border-width-play-rule)/-2)]",
+                    minesweeperToneClassNames.covered,
+                    minesweeperToneClassNames.coveredRule,
+                  )}
                 />
               ) : (
                 <div key={getCellKey(row, column)} className="aspect-square" />

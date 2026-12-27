@@ -3,7 +3,6 @@ import { TutorialSpotlight } from "@/components/TutorialSpotlight";
 import {
   getNanpureColumnIndex,
   getNanpureRowIndex,
-  NANPURE_SIZE,
   type NanpureCell as NanpureCellValue,
   type NanpureDigit,
 } from "@/games/nanpure/puzzle/board";
@@ -12,7 +11,6 @@ import { getNanpureCellAccessibleName } from "@/games/nanpure/ui/board/cell-acce
 import type { NanpureCellCue } from "@/games/nanpure/ui/board/cell-cue";
 import { NanpureCellNotes } from "@/games/nanpure/ui/board/NanpureCellNotes";
 import {
-  getNanpureCellLineClassName,
   getNanpureCellToneClassName,
   nanpureCellFocusClassName,
 } from "@/games/nanpure/ui/board/nanpure-cell-tone";
@@ -31,12 +29,11 @@ type NanpureCellProps = {
   mistake: boolean;
   disabled: boolean;
   cue: NanpureCellCue | undefined;
-  /** チュートリアルで、盤面の覆いからこのマスを抜き、元の明るさで見せる。 */
   spotlit: boolean;
   onSelect: (cellIndex: number) => void;
 };
 
-/** 印と応えの線は、隣り合うマスの線と重ならないよう、マスの縁から少し内側に、角の立ったマスの形で引く。 */
+/** 隣り合うマスの印や応えの線が重ならないよう、縁から離す。 */
 const cueOutlinePlacementClassName = "pointer-events-none absolute inset-0.5";
 
 export function NanpureCell({
@@ -74,14 +71,8 @@ export function NanpureCell({
       aria-invalid={conflict || mistake || undefined}
       disabled={disabled}
       className={cn(
-        "relative flex aspect-square min-h-0 items-center justify-center font-sans text-[min(clamp(1rem,5vw,2rem),6.5cqw)] transition-colors",
+        "relative flex aspect-square min-h-0 items-center justify-center font-sans text-[6.67cqw] transition-colors",
         nanpureCellFocusClassName,
-        getNanpureCellLineClassName({
-          row,
-          column,
-          lastRow: NANPURE_SIZE - 1,
-          lastColumn: NANPURE_SIZE - 1,
-        }),
         getNanpureCellToneClassName({
           selected,
           sameUnitAsSelected,
@@ -94,7 +85,7 @@ export function NanpureCell({
       )}
       onClick={() => onSelect(cellIndex)}
     >
-      {/* マスの形のまま、角の無い四角で覆いから抜く。 */}
+      {}
       <TutorialSpotlight active={spotlit} className="inset-0" />
       {cue?.kind === "fitted" && (
         <span

@@ -5,6 +5,8 @@ import {
   useRef,
   useState,
 } from "react";
+import { PlaySelectedRect } from "@/components/PlaySelectedRect";
+import { playPartStyles } from "@/components/play-part-styles";
 import { TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE } from "@/components/TutorialSpotlight";
 import { useTouchTap } from "@/components/touch-tap";
 import type { GameProgress } from "@/games/play";
@@ -19,9 +21,12 @@ import {
 } from "@/games/reflection/puzzle/laser";
 import type { ReflectionSelection } from "@/games/reflection/session/session";
 import {
+  FIGURE_WIDTH_PX,
   getReflectionBoardGridArea,
+  getReflectionCellRect,
   getReflectionFigureExtent,
   getReflectionFigureTracks,
+  listReflectionFrameLines,
   listReflectionGridLines,
 } from "@/games/reflection/ui/board/board-geometry";
 import { ReflectionClearLight } from "@/games/reflection/ui/board/clear/ReflectionClearLight";
@@ -31,35 +36,27 @@ import {
 } from "@/games/reflection/ui/board/cue";
 import { ReflectionCell } from "@/games/reflection/ui/board/ReflectionBoard/ReflectionCell";
 import { ReflectionClueButton } from "@/games/reflection/ui/board/ReflectionBoard/ReflectionClueButton";
-import { ReflectionLaserPath } from "@/games/reflection/ui/board/ReflectionLaserPath";
-import { reflectionToneClassNames } from "@/games/reflection/ui/reflection-tone";
-import { cn } from "@/lib/utils";
+import { ReflectionLaserBeam } from "@/games/reflection/ui/board/ReflectionBoard/ReflectionLaserBeam";
 
 type ReflectionBoardProps = {
   board: ReflectionBoardState;
   clues: readonly ReflectionClue[];
-  /** 並びは `clues` と同じ。 */
   clueMatches: readonly boolean[];
   selection: ReflectionSelection | null;
   laser: ReflectionLaserView | null;
   interactionDisabled: boolean;
-  /** 盤面が揃った後の完成演出に使う。 */
   progress: GameProgress;
+  /** 手持ちをすべて置いた盤面。合っていない外周ヒントを、反している所として見せる。 */
+  allPiecesPlaced: boolean;
   onSelectCell: (cellIndex: number) => void;
   onSelectClue: (entry: ReflectionEntry) => void;
   onRemovePiece: (cellIndex: number) => void;
   onClearAnimationComplete: () => void;
   cues?: readonly ReflectionCue[];
-  /** 渡すと、この外周の位置の数字だけを描く（遊び方の例で、見せたい数字に絞る）。外周の帯の場所は取ったままにする。 */
   visibleEntries?: readonly ReflectionEntry[];
-  /** 描き始めたときから置いてあるピースを、現れる動き無しで描く（最初からピースを置いて始める遊び方の例）。 */
   initialPiecesStill?: boolean;
 };
 
-/**
- * キーボードで動く位置。外周ヒントと盤面を1つの格子として扱い、盤面の端から外へ進むと外周ヒントへ移る。
- * `row` / `column` は外周を含む格子上の位置で、四隅は使わない。
- */
 type FocusPosition = { row: number; column: number };
 
 const offsetByArrowKey: Readonly<
@@ -122,6 +119,12 @@ function getFocusPosition(size: number, key: string): FocusPosition {
   }
 }
 
+function getLaserKey({ entry, trace }: ReflectionLaserView): string {
+  const cells = trace.path.map(({ cellIndex }) => cellIndex).join(",");
+  const exit = trace.exit ? getClueFocusKey(trace.exit) : trace.outcome;
+  return `${getClueFocusKey(entry)}:${cells}:${exit}`;
+}
+
 function hasModifierKey(event: ReactKeyboardEvent): boolean {
   return event.altKey || event.ctrlKey || event.metaKey || event.shiftKey;
 }
@@ -134,6 +137,7 @@ export function ReflectionBoard({
   laser,
   interactionDisabled,
   progress,
+  allPiecesPlaced,
   onSelectCell,
   onSelectClue,
   onRemovePiece,
@@ -150,7 +154,7 @@ export function ReflectionBoard({
   const entries = listReflectionEntries(size);
   const extent = getReflectionFigureExtent(size);
   const tracks = getReflectionFigureTracks(size);
-  const gridLines = listReflectionGridLines(size);
+  const playing = progress === "playing";
   const selectedCellIndex =
     selection?.type === "cell" ? selection.cellIndex : null;
 
@@ -171,7 +175,6 @@ export function ReflectionBoard({
       row: Math.min(size + 1, Math.max(0, row + rowOffset)),
       column: Math.min(size + 1, Math.max(0, column + columnOffset)),
     });
-    // 描いていない外周の数字（`visibleEntries` の外）へは移らない。
     const element = next === null ? undefined : elementRefs.current.get(next);
     if (next === null || element === undefined) return;
     setFocusableKey(next);
@@ -194,9 +197,39 @@ export function ReflectionBoard({
     }
   }
 
+  const boardLines = (
+    <>
+      {selectedCellIndex === null ||
+      board.cells[selectedCellIndex] === null ? null : (
+        <PlaySelectedRect
+          {...getReflectionCellRect(size, selectedCellIndex)}
+          unitsPerPixel={extent / FIGURE_WIDTH_PX}
+          data-selection-mark=""
+        />
+      )}
+      {listReflectionGridLines(size).map(function renderGridLine(line) {
+        return (
+          <line
+            key={`${line.x1},${line.y1}`}
+            {...line}
+            className={playPartStyles.rule}
+          />
+        );
+      })}
+      {listReflectionFrameLines(size).map(function renderFrameLine(line) {
+        return (
+          <line
+            key={`${line.x1},${line.y1},${line.x2}`}
+            {...line}
+            className={playPartStyles.strongRule}
+          />
+        );
+      })}
+    </>
+  );
+
   return (
     <div
-      // 覆いから抜く所を受け取っている間は、外周ヒントを含む盤面の中だけを薄く覆わせる。
       {...(cues.some((cue) => cue.kind === "spotlight") && {
         [TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE]: "",
       })}
@@ -210,56 +243,35 @@ export function ReflectionBoard({
       }
       onKeyDown={handleKeyDown}
     >
-      {/*
-        重なり順は、盤面の地と外枠 < 罫線と光路 < マス（ピース・選択の印）とし、この要素の中の明示的な z-index で決める。
-        盤面の地と外枠: 外枠は outline で盤面の外側に描く。border にするとマスが枠の内側に詰められ、
-        外周ヒントと光路の座標（grid の列をそのまま等分した位置）からマスの中心がずれる。
-      */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none relative z-0 bg-background outline-2 outline-foreground/55 outline-solid"
-        style={getReflectionBoardGridArea(size)}
-      />
-      {/*
-        罫線と光路は1つの図に、罫線・光路の順で描く。同じ SVG の中は文書順に描かれるので、罫線が光路の上に来ない。
-        マスはこの図より上に重ね、ピースは背景色の縁で光路を切るので、光路がピースの形を隠さない。
-      */}
+      {/* 光路がピースの形を隠さないよう、ピースを描く層を分ける。 */}
       <svg
         aria-hidden="true"
         viewBox={`0 0 ${extent} ${extent}`}
-        className={cn(
-          "pointer-events-none absolute inset-0 z-1 size-full",
-          reflectionToneClassNames.laserText,
-        )}
+        className="pointer-events-none absolute inset-0 z-1 size-full"
       >
-        <g
-          className="stroke-border"
-          strokeWidth={1}
-          shapeRendering="crispEdges"
-        >
-          {gridLines.map(function renderGridLine(line) {
-            return (
-              <line
-                key={`${line.x1},${line.y1}`}
-                {...line}
-                vectorEffect="non-scaling-stroke"
-              />
-            );
-          })}
-        </g>
         {laser ? (
-          <ReflectionLaserPath
+          <ReflectionLaserBeam
+            // 光路が変わるたびに、光を入れた所から描き直す。
+            key={getLaserKey(laser)}
             size={size}
             entry={laser.entry}
             trace={laser.trace}
-          />
+          >
+            {playing ? boardLines : null}
+          </ReflectionLaserBeam>
         ) : null}
-        {progress === "playing" ? null : (
+        {playing ? (
+          laser ? null : (
+            boardLines
+          )
+        ) : (
           <ReflectionClearLight
             board={board}
             active={progress === "clearing"}
             onComplete={onClearAnimationComplete}
-          />
+          >
+            {boardLines}
+          </ReflectionClearLight>
         )}
       </svg>
       <div
@@ -309,6 +321,9 @@ export function ReflectionBoard({
               laser !== null && isSameReflectionEntry(laser.entry, entry)
             }
             matched={clueMatches[clueIndex] ?? false}
+            unmatchedAtEnd={
+              playing && allPiecesPlaced && !clueMatches[clueIndex]
+            }
             laserResult={
               laser !== null && isSameReflectionEntry(laser.entry, entry)
                 ? laser.trace

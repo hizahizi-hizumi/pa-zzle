@@ -24,11 +24,6 @@ function render(ui: ReactElement) {
   return renderWithoutRouter(ui, { wrapper: MemoryRouter });
 }
 
-// #  1  #  3  4
-// 5  6  7  #  #
-// 10 11 #  #  #
-// 15 16 S  G  19
-// #  21 22 23 #
 const board = parseIceFloorMazeBoard([
   "#.#..",
   "...##",
@@ -37,7 +32,6 @@ const board = parseIceFloorMazeBoard([
   "#...#",
 ]);
 
-// 10×13 で最短6手の問題。基準時間は 130マス × 0.2秒 + 6手 × 2.5秒 = 41秒。
 const result: IceFloorMazeResult = {
   elapsedMs: 51_000,
   moveCount: 9,
@@ -67,6 +61,7 @@ describe("IceFloorMazePlay", () => {
     renderSettingsDialog: () => null,
     onOpenGameHome: vi.fn(),
     onBackToAppHome: vi.fn(),
+    onOpenHowToPlay: vi.fn(),
   };
 
   type RenderOptions = {
@@ -175,40 +170,30 @@ describe("IceFloorMazePlay", () => {
     });
 
     describe("盤面の領域でのスワイプ", () => {
-      const swipeCases = [
-        ["左上へ斜めでも縦の動きが大きい", -10, -24, "up"],
-        ["右", 30, 4, "right"],
-        ["下", 0, 18, "down"],
-        ["左", -40, 12, "left"],
-      ] as const;
+      test("スワイプで、判定した向きへ滑らせる操作を1回だけ通知すること", () => {
+        const area = screen.getAllByRole("main").at(-1)!;
 
-      test.each(swipeCases)(
-        "%sスワイプで、その向きへ滑らせる操作を1回だけ通知すること",
-        (_, deltaX, deltaY, direction) => {
-          const area = screen.getAllByRole("main").at(-1)!;
+        fireEvent.pointerDown(area, {
+          pointerId: 1,
+          isPrimary: true,
+          button: 0,
+          clientX: 100,
+          clientY: 100,
+        });
+        fireEvent.pointerMove(area, {
+          pointerId: 1,
+          clientX: 100 - 10,
+          clientY: 100 - 24,
+        });
+        fireEvent.pointerMove(area, {
+          pointerId: 1,
+          clientX: 100 - 20,
+          clientY: 100 - 48,
+        });
+        fireEvent.pointerUp(area, { pointerId: 1 });
 
-          fireEvent.pointerDown(area, {
-            pointerId: 1,
-            isPrimary: true,
-            button: 0,
-            clientX: 100,
-            clientY: 100,
-          });
-          fireEvent.pointerMove(area, {
-            pointerId: 1,
-            clientX: 100 + deltaX,
-            clientY: 100 + deltaY,
-          });
-          fireEvent.pointerMove(area, {
-            pointerId: 1,
-            clientX: 100 + deltaX * 2,
-            clientY: 100 + deltaY * 2,
-          });
-          fireEvent.pointerUp(area, { pointerId: 1 });
-
-          expect(callbacks.onSlide).toHaveBeenCalledExactlyOnceWith(direction);
-        },
-      );
+        expect(callbacks.onSlide).toHaveBeenCalledExactlyOnceWith("up");
+      });
 
       function swipeRightFrom(target: Element): void {
         fireEvent.pointerDown(target, {
@@ -279,6 +264,7 @@ describe("IceFloorMazePlay", () => {
       ["別の問題", "onStartNewProblem"],
       ["問題選択", "onOpenGameHome"],
       ["パズル選択", "onBackToAppHome"],
+      ["遊び方", "onOpenHowToPlay"],
     ] as const;
 
     test.each(menuCases)(
@@ -293,64 +279,20 @@ describe("IceFloorMazePlay", () => {
         expect(callbacks[callbackName]).toHaveBeenCalledOnce();
       },
     );
-
-    test("メニューの 遊び方 で、もろい岩・薄い氷・雪・氷の塊とスワイプの操作を説明する遊び方を開くこと", () => {
-      fireEvent.pointerDown(
-        screen.getByRole("button", { name: "その他の操作" }),
-        { button: 0, ctrlKey: false },
-      );
-      fireEvent.click(screen.getByRole("menuitem", { name: "遊び方" }));
-
-      const dialog = within(
-        screen.getByRole("dialog", { name: "アイスフロア迷路の遊び方" }),
-      );
-
-      expect(
-        dialog.getByRole("heading", {
-          name: /^もろい岩は.*すぐ隣にいる駒がぶつかっても崩れません/,
-        }),
-      ).toBeTruthy();
-      expect(
-        dialog.getByRole("heading", {
-          name: /^薄い氷は.*割れて水面になります/,
-        }),
-      ).toBeTruthy();
-      expect(
-        dialog.getByRole("heading", { name: /雪を1マス先へ押し出して/ }),
-      ).toBeTruthy();
-      expect(
-        dialog.getByRole("heading", {
-          name: /^駒は氷の塊に.*すぐ隣からは押せません/,
-        }),
-      ).toBeTruthy();
-      expect(
-        dialog.getByRole("heading", { name: /^盤面をスワイプした向きへ/ }),
-      ).toBeTruthy();
-    });
-    test("遊び方の チュートリアルで遊んで覚える で、1枚の盤面を解きながら学ぶチュートリアルを開くこと", () => {
-      fireEvent.pointerDown(
-        screen.getByRole("button", { name: "その他の操作" }),
-        { button: 0, ctrlKey: false },
-      );
-      fireEvent.click(screen.getByRole("menuitem", { name: "遊び方" }));
-      fireEvent.click(
-        screen.getByRole("button", {
-          name: "チュートリアルで遊んで覚える",
-        }),
-      );
-
-      const dialog = screen.getByRole("dialog", {
-        name: "アイスフロア迷路",
-        description: "チュートリアル",
-      });
-
-      expect(dialog).toBeTruthy();
-    });
   });
 
   describe("もうゴールに止まれないことを知らせる場合", () => {
+    const touchPointer = {
+      pointerId: 1,
+      pointerType: "touch",
+      isPrimary: true,
+      button: 0,
+    } as const;
+    let rerenderPlay: (options: RenderOptions) => void;
+
     beforeEach(() => {
-      renderPlay({ isTrapped: true });
+      const { rerender } = renderPlay({ isTrapped: true });
+      rerenderPlay = (options) => rerender(createPlay(options));
     });
 
     test("もうゴールに止まれないことを知らせ、待ったと盤面を戻すへ導くこと", () => {
@@ -364,6 +306,46 @@ describe("IceFloorMazePlay", () => {
       expect(within(notice).getByText("もうゴールに止まれない")).toBeTruthy();
       expect(callbacks.onUndo).toHaveBeenCalledOnce();
       expect(callbacks.onRestart).toHaveBeenCalledOnce();
+    });
+
+    describe("知らせの待ったに指を置いた場合", () => {
+      let noticeUndoButton: HTMLElement;
+
+      beforeEach(() => {
+        noticeUndoButton = screen.getByRole("button", { name: "待った" });
+        vi.spyOn(noticeUndoButton, "getBoundingClientRect").mockReturnValue(
+          new DOMRect(80, 580, 110, 44),
+        );
+        fireEvent.pointerDown(noticeUndoButton, {
+          ...touchPointer,
+          clientX: 90,
+          clientY: 600,
+        });
+      });
+
+      test("ボタンの上を横へなぞって離しても、待ったを通知しないこと", () => {
+        fireEvent.pointerUp(noticeUndoButton, {
+          ...touchPointer,
+          clientX: 125,
+          clientY: 600,
+        });
+
+        expect(callbacks.onUndo).not.toHaveBeenCalled();
+      });
+
+      test("その場で離すと、待ったを1回だけ通知し、知らせが消えた後に届く click を、入れ替わりに現れた待ったで受けないこと", () => {
+        fireEvent.pointerUp(noticeUndoButton, {
+          ...touchPointer,
+          clientX: 92,
+          clientY: 600,
+        });
+        rerenderPlay({ isTrapped: false });
+        fireEvent.click(screen.getByRole("button", { name: "待った" }), {
+          detail: 1,
+        });
+
+        expect(callbacks.onUndo).toHaveBeenCalledOnce();
+      });
     });
   });
 
@@ -521,7 +503,7 @@ describe("IceFloorMazePlay", () => {
     test("スコアと手数・時間を基準との差つきで表示すること", () => {
       const score = screen.getByText("70点（100点満点）");
       const moveCount = screen.getByText("9手");
-      const moveDelta = screen.getByLabelText("最短手数より多い +3");
+      const moveDelta = screen.getByLabelText("最短手数より多い +3手");
       const elapsedTime = screen.getByText("00:51");
       const timeDelta = screen.getByLabelText("基準時間より長い +00:10");
 

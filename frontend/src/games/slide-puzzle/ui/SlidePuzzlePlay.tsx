@@ -1,12 +1,10 @@
 import { useEffect, useRef } from "react";
-
 import { GamePlayFrame } from "@/components/GamePlayFrame";
 import type {
   GamePlayScreenProps,
   RestartableGamePlayScreenProps,
 } from "@/games/play";
 import type { SlidePuzzleDifficulty } from "@/games/slide-puzzle/difficulty";
-import { SLIDE_PUZZLE_DISPLAY_NAME } from "@/games/slide-puzzle/display-name";
 import type {
   SlidePuzzleOperation,
   SlidePuzzleResult,
@@ -15,9 +13,7 @@ import type { SlidePuzzleTileDirection } from "@/games/slide-puzzle/puzzle/rules
 import type { SlidePuzzleBoard as SlidePuzzleBoardState } from "@/games/slide-puzzle/puzzle/state";
 import { SlidePuzzleBoard } from "@/games/slide-puzzle/ui/board/SlidePuzzleBoard";
 import { SlidePuzzleResultScreen } from "@/games/slide-puzzle/ui/result/SlidePuzzleResultScreen";
-import { SlidePuzzleGround } from "@/games/slide-puzzle/ui/SlidePuzzleGround";
-import { SlidePuzzleHowToPlayDialog } from "@/games/slide-puzzle/ui/SlidePuzzleHowToPlayDialog";
-import { SlidePuzzleTutorial } from "@/games/slide-puzzle/ui/SlidePuzzleTutorial";
+import { slidePuzzleGameIdentity } from "@/games/slide-puzzle/ui/slide-puzzle-game-identity";
 import { useSlidePuzzleSoundEffects } from "@/games/slide-puzzle/ui/use-slide-puzzle-sound-effects";
 
 type SlidePuzzlePlayProps = GamePlayScreenProps<
@@ -59,12 +55,11 @@ export function SlidePuzzlePlay({
   onOpenGameHome,
   onBackToAppHome,
   onOpenHowToPlay,
-  onOpenTutorial,
   onOpenDiagnostics,
   renderSettingsDialog,
 }: SlidePuzzlePlayProps) {
   const playAreaRef = useRef<HTMLElement>(null);
-  useSlidePuzzleSoundEffects(operation, progress, board.length - 1);
+  useSlidePuzzleSoundEffects(operation, progress);
 
   useEffect(() => {
     if (progress !== "playing") {
@@ -103,8 +98,7 @@ export function SlidePuzzlePlay({
       ref={playAreaRef}
       progress={progress}
       result={result}
-      title={SLIDE_PUZZLE_DISPLAY_NAME}
-      background={<SlidePuzzleGround />}
+      game={slidePuzzleGameIdentity}
       metrics={[
         { type: "count", label: "手数", count: moveCount },
         { type: "elapsed-time", elapsedMs },
@@ -116,19 +110,8 @@ export function SlidePuzzlePlay({
       onOpenGameHome={onOpenGameHome}
       onBackToAppHome={onBackToAppHome}
       onOpenHowToPlay={onOpenHowToPlay}
-      onOpenTutorial={onOpenTutorial}
       onOpenDiagnostics={onOpenDiagnostics}
       renderSettingsDialog={renderSettingsDialog}
-      renderHowToPlayDialog={({ open, onClose, onOpenTutorial }) => (
-        <SlidePuzzleHowToPlayDialog
-          open={open}
-          onClose={onClose}
-          onOpenTutorial={onOpenTutorial}
-        />
-      )}
-      renderTutorial={({ open, onClose }) => (
-        <SlidePuzzleTutorial open={open} onClose={onClose} />
-      )}
       renderResultScreen={(clearedResult) => (
         <SlidePuzzleResultScreen
           difficulty={difficulty}
@@ -141,16 +124,18 @@ export function SlidePuzzlePlay({
         />
       )}
     >
-      <main className="flex min-h-0 flex-1 items-center justify-center px-3 pt-2 pb-6 [container-type:size] sm:px-6 sm:pb-8">
-        <div className="relative aspect-square w-[min(100cqw,100cqh,40rem)]">
-          <SlidePuzzleBoard
-            board={board}
-            operation={operation}
-            interactionDisabled={progress !== "playing"}
-            clearing={progress === "clearing"}
-            onSlideTile={onSlideTile}
-            onClearAnimationComplete={onClearAnimationComplete}
-          />
+      <main className="min-h-0 flex-1 px-3.5 pb-5.25 sm:px-6">
+        <div className="flex size-full items-center justify-center [container-type:size]">
+          <div className="relative aspect-square w-[min(100cqw,100cqh,40rem)]">
+            <SlidePuzzleBoard
+              board={board}
+              operation={operation}
+              interactionDisabled={progress !== "playing"}
+              clearing={progress === "clearing"}
+              onSlideTile={onSlideTile}
+              onClearAnimationComplete={onClearAnimationComplete}
+            />
+          </div>
         </div>
       </main>
     </GamePlayFrame>

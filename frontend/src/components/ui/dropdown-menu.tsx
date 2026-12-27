@@ -30,12 +30,50 @@ function DropdownMenuTrigger({
   )
 }
 
+// 指で押すと、メニューが閉じた後の pointerup と click がブラウザから下の要素へ届く。閉じるための押しで下の操作をしないよう、その押しが終わるまで止める。
+function stopRestOfCurrentPress() {
+  const controller = new AbortController()
+  const options = { capture: true, signal: controller.signal }
+  document.addEventListener(
+    "pointerup",
+    (event) => event.stopPropagation(),
+    options
+  )
+  document.addEventListener(
+    "click",
+    (event) => {
+      controller.abort()
+      event.preventDefault()
+      event.stopPropagation()
+    },
+    options
+  )
+  document.addEventListener("pointerdown", () => controller.abort(), options)
+  document.addEventListener("keydown", () => controller.abort(), options)
+}
+
+// 外側の要素が自分で `pointer-events` を戻していても押せないよう、開いている間は画面の全体を覆う。
+function DropdownMenuBackdrop() {
+  return (
+    <DropdownMenuPrimitive.Portal>
+      <div
+        aria-hidden="true"
+        data-slot="dropdown-menu-backdrop"
+        className="pointer-events-auto fixed inset-0 z-50"
+        onPointerDown={stopRestOfCurrentPress}
+      />
+    </DropdownMenuPrimitive.Portal>
+  )
+}
+
 function DropdownMenuContent({
   className,
   sideOffset = 4,
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Content>) {
   return (
+    <>
+    <DropdownMenuBackdrop />
     <DropdownMenuPrimitive.Portal>
       <DropdownMenuPrimitive.Content
         data-slot="dropdown-menu-content"
@@ -47,6 +85,7 @@ function DropdownMenuContent({
         {...props}
       />
     </DropdownMenuPrimitive.Portal>
+    </>
   )
 }
 

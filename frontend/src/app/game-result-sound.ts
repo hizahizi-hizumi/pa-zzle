@@ -12,7 +12,6 @@ const gameResultSounds: Record<GameResultLevel, SoundEffect> = {
   perfect: defineSoundEffect(resultRewardPerfectSoundUrl),
 };
 
-/** プレイを終える前に読み込んでおくために使う。 */
 export const gameResultSoundList: readonly SoundEffect[] =
   Object.values(gameResultSounds);
 

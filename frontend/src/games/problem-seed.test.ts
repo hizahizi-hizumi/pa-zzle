@@ -1,16 +1,8 @@
 import {
-  createProblemSeed,
   createProblemSeededRandom,
+  pickProblemValue,
   shuffleProblemValues,
 } from "@/games/problem-seed";
-
-describe("createProblemSeed", () => {
-  test("32桁の16進数として問題を識別できるseedを生成すること", () => {
-    const seed = createProblemSeed();
-
-    expect(seed).toMatch(/^[0-9a-f]{32}$/);
-  });
-});
 
 describe("createProblemSeededRandom", () => {
   const seed = "same-source";
@@ -22,6 +14,33 @@ describe("createProblemSeededRandom", () => {
     const second = Array.from({ length: 5 }, () => secondRandom());
 
     expect(second).toEqual(first);
+  });
+});
+
+describe("pickProblemValue", () => {
+  describe("空の配列の場合", () => {
+    function random() {
+      return 0;
+    }
+
+    test("空の配列からの選択を拒否すること", () => {
+      const act = () => pickProblemValue([], random);
+
+      expect(act).toThrow(RangeError);
+    });
+  });
+
+  describe("空でない配列の場合", () => {
+    const values = [1, 2, 3] as const;
+    function random() {
+      return 0.5;
+    }
+
+    test("乱数に対応する値を選ぶこと", () => {
+      const value = pickProblemValue(values, random);
+
+      expect(value).toBe(2);
+    });
   });
 });
 

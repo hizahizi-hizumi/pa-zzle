@@ -25,10 +25,8 @@ type InternalDiagnosticsDialogProps = {
   seed: string;
   generatorVersion: string;
   generationConditions: string;
-  /** 生成を試行して問題を選ぶゲームだけが渡す。 */
   generationAttempt?: number;
   buildRevision: string | null;
-  /** 問題の再現情報に続けて見せる、ゲーム固有の診断値のまとまり。 */
   sections?: readonly InternalDiagnosticSection[];
   serializedSnapshot: string;
   onClose: () => void;

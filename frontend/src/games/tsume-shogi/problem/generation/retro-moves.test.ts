@@ -11,7 +11,6 @@ import {
 } from "@/games/tsume-shogi/puzzle/position";
 
 describe("generateTsumeShogiRetroSteps", () => {
-  // 1手詰（▲5二金打）の局面。
   const position = createTsumeShogiPosition("4k4/9/4P4/9/9/9/9/9/9", {
     gold: 1,
   });

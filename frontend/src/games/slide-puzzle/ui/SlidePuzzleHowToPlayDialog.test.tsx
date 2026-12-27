@@ -21,7 +21,6 @@ import { moveCountFlows } from "@/games/slide-puzzle/ui/SlidePuzzleHowToPlayDial
 vi.mock("@/lib/audio/sound-effects", () => ({
   REPEATED_SOUND_VARIATION: {},
   defineSoundEffect: (url: string) => ({ url }),
-  playLayeredSound: vi.fn(),
   playSound: vi.fn(),
   prepareSoundEffects: vi.fn(),
 }));
@@ -42,8 +41,7 @@ function openTab(name: string): HTMLElement {
   return within(getDialog()).getByRole("tabpanel", { name });
 }
 
-/** 文節ごとに区切って描いた文も1つの文として探す、文字の一致。文全体を持つ要素のうち、いちばん内側のものに当たる。 */
-function hasWholeText(text: string) {
+function hasWholeSegmentedText(text: string) {
   return (_content: string, element: Element | null): boolean =>
     element !== null &&
     element.textContent === text &&
@@ -56,7 +54,6 @@ function listHeadings(panel: HTMLElement, level: 3 | 4): (string | null)[] {
     .map((heading) => heading.textContent);
 }
 
-/** 手数が最短の手数の `times` 倍のときの効率の点。 */
 function getEfficiencyAt(times: number): number {
   return calculateSlidePuzzlePlayScore({
     elapsedMs: 0,
@@ -82,16 +79,19 @@ describe("SlidePuzzleHowToPlayDialog", () => {
     render(<SlidePuzzleHowToPlayDialog open onClose={vi.fn()} />);
   });
 
-  test("何をするパズルかの一文と、ゴールの盤面を1つだけ置くこと", () => {
-    const goals = within(getDialog()).getAllByRole("img", {
+  test("入口に、ゴールの盤面を見せること", () => {
+    const goals = within(getDialog()).queryAllByRole("img", {
       name: "ゴールの盤面",
     });
-    // 読み上げ用の説明にも同じ一文を置くので、目に見える段落を探す。
-    const shownPurposes = within(getDialog())
-      .getAllByText(hasWholeText(purpose))
-      .filter((element) => element.closest("p:not(.sr-only)") !== null);
 
     expect(goals).toHaveLength(1);
+  });
+
+  test("何をするパズルかの一文を、目に見える段落に1つ置くこと", () => {
+    const shownPurposes = within(getDialog())
+      .getAllByText(hasWholeSegmentedText(purpose))
+      .filter((element) => element.closest("p:not(.sr-only)") !== null);
+
     expect(shownPurposes).toHaveLength(1);
   });
 
@@ -114,7 +114,7 @@ describe("SlidePuzzleHowToPlayDialog", () => {
     );
     const undoItem = within(panel).queryByText(new RegExp(undo));
     const keyboardDescription = within(panel).queryByText(
-      hasWholeText(keyboardText),
+      hasWholeSegmentedText(keyboardText),
     );
 
     expect(headings).toEqual(["動かし方", "やり直し", "キーボード"]);
@@ -128,7 +128,7 @@ describe("SlidePuzzleHowToPlayDialog", () => {
 
     const headings = listHeadings(panel, 3);
     const leads = [efficiencyLead, speedLead].map((lead) =>
-      within(panel).queryByText(hasWholeText(lead)),
+      within(panel).queryByText(hasWholeSegmentedText(lead)),
     );
 
     expect(headings).toEqual([
@@ -141,7 +141,9 @@ describe("SlidePuzzleHowToPlayDialog", () => {
   test("基準時間を、score.ts の盤面ごとの時間と1手ごとの時間で言うこと", () => {
     const panel = openTab("採点");
 
-    const text = within(panel).queryByText(hasWholeText(speedFullScoreText));
+    const text = within(panel).queryByText(
+      hasWholeSegmentedText(speedFullScoreText),
+    );
 
     expect(text).not.toBeNull();
   });
@@ -149,7 +151,9 @@ describe("SlidePuzzleHowToPlayDialog", () => {
   test("手数の行で、スライドしなかったタップを数えないと言うこと", () => {
     const panel = openTab("採点");
 
-    const text = within(panel).queryByText(hasWholeText(moveCountText));
+    const text = within(panel).queryByText(
+      hasWholeSegmentedText(moveCountText),
+    );
 
     expect(text).not.toBeNull();
   });

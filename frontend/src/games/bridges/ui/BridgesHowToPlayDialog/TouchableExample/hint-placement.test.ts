@@ -16,7 +16,6 @@ import {
   findBoardTarget,
 } from "@/games/bridges/ui/board/board-geometry";
 
-/** 本番の盤面で、その手を打つために押す所が指す物。 */
 function getExpectedTarget(hint: BridgesHowToPlayHint): BoardTarget | null {
   switch (hint.kind) {
     case "edge":
@@ -38,7 +37,6 @@ function expectedDragStart(hint: BridgesHowToPlayHint): number {
   return hint.kind === "drag" ? hint.island : -1;
 }
 
-/** なぞり始める島の側の角。横の線は左右、縦の線は上下で、なぞり始める島に近い側にする。 */
 function expectedDragCorner(
   example: BridgesHowToPlayExample,
   hint: BridgesHowToPlayHint,
@@ -64,8 +62,12 @@ describe("getBridgesHintPlacement", () => {
     ["交差する所を押す操作", crossingOperationExample],
   ] as const satisfies readonly (readonly [string, BridgesHowToPlayExample])[];
   const hints = examples.flatMap(([name, example]) =>
-    example.hints.map(
-      (hint, index) => [`${name}の${index + 1}手目`, example, hint] as const,
+    example.hints.flatMap((hint, index) =>
+      example.hints.findIndex(
+        (other) => JSON.stringify(other) === JSON.stringify(hint),
+      ) === index
+        ? [[`${name}の${index + 1}手目`, example, hint] as const]
+        : [],
     ),
   );
   const fingertipCases = hints.filter(

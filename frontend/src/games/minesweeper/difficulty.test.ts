@@ -33,7 +33,6 @@ function analyzeIdentity(
   };
 }
 
-/** 問題集合の分析で使った `ms-<rows>x<columns>-<mines>-<index>` 形式の seed から問題を分析する。 */
 function analyzeCorpusProblem(seed: string): AnalyzedProblem {
   const [rows, columns, mineCount] = /^ms-(\d+)x(\d+)-(\d+)-\d+$/
     .exec(seed)!

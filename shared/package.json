@@ -1,0 +1,20 @@
+{
+  "name": "@pa-zzle/shared",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./*": "./*.ts"
+  },
+  "scripts": {
+    "check": "biome check .",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.node.json",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.5.13",
+    "vitest": "^5.0.0"
+  },
+  "peerDependencies": {
+    "typescript": "^7"
+  }
+}

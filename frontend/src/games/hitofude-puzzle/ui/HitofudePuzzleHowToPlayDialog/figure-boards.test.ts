@@ -24,7 +24,6 @@ import {
   rewindOperationExample,
 } from "@/games/hitofude-puzzle/ui/HitofudePuzzleHowToPlayDialog/figure-boards";
 
-/** 触る前の道から、手がかりのマスを本番の遷移で順に押していった結果。弾かれたらそこで止める。 */
 function pressHints({
   board,
   path,
@@ -43,7 +42,6 @@ function pressHints({
   return extensions;
 }
 
-/** 先端から見た4つの向きの先が、来たマス・通れるマス・通れないマス（理由）・盤面の端のどれか。 */
 function describeHeadSurroundings({
   board,
   path,
@@ -216,7 +214,6 @@ describe("allCellsRuleExamples", () => {
   });
 });
 
-/** 触る前の道から、手がかりのマスを本番の指の操作と同じく順に押していった道（道のマスなら戻し、それ以外は延ばす）。 */
 function listPressedPaths({
   board,
   path,

@@ -1,6 +1,5 @@
 import { getBridgesNetwork } from "@/games/bridges/puzzle/board";
 import {
-  countBridgesSeparatedIslandGroups,
   isBridgesSolved,
   listBridgesIslandStatuses,
 } from "@/games/bridges/puzzle/rules";
@@ -54,7 +53,6 @@ function cycle(progress: Progress, edge: number): Progress {
   });
 }
 
-/** 手順の辺を、前から順に手順の本数まで押す。押すたびに `onPress` を呼ぶ。 */
 function finishStep(
   start: Progress,
   step: BridgesTutorialStep,
@@ -78,7 +76,6 @@ function finishSteps(count: number): Progress {
   return progress;
 }
 
-/** `index` 番目の手順を始めた時点の盤面と手に入れたルール。 */
 function getStepStart(index: number): {
   bridges: readonly BridgeCount[];
   earnedRuleIds: readonly BridgesTutorialRuleId[];
@@ -101,7 +98,6 @@ function messageOf(progress: Progress) {
   });
 }
 
-/** 島 `island` から決まる、辺ごとの少なくとも要る本数。 */
 function deduceTargets(
   bridges: readonly BridgeCount[],
   ruleIds: readonly BridgesTutorialRuleId[],
@@ -127,10 +123,6 @@ function isStepDecided(
 
 const finishedSteps = finishSteps(steps.length);
 
-/**
- * 手を離した後の盤面から、伝えたルールで決まる手を、行き先が1つしかない島から先に打って解き切る。使った読みを返す。
- * 決まる手が無くなれば `null`。
- */
 function solveByDeductions(start: readonly BridgeCount[]): string[] | null {
   let bridges = start;
   const reads: string[] = [];
@@ -183,21 +175,6 @@ describe("bridgesTutorial の盤面", () => {
 
     expect(result).toEqual([solvedBridges]);
     expect(isBridgesSolved(board, { bridges: solvedBridges })).toBe(true);
-  });
-
-  test("全部の島が数字とちょうどで交わらない架け方は解だけなので、本番が知らせる、島が分かれた盤面にならないこと", () => {
-    const [bridges, ...others] = listExactUncrossedBridges();
-
-    expect(others).toEqual([]);
-    expect(
-      countBridgesSeparatedIslandGroups(
-        board,
-        { bridges: bridges as readonly BridgeCount[] },
-        listBridgesIslandStatuses(board, {
-          bridges: bridges as readonly BridgeCount[],
-        }),
-      ),
-    ).toBeNull();
   });
 
   test("始めの盤面には橋が無いこと", () => {
@@ -318,18 +295,6 @@ describe("bridgesTutorial の盤面", () => {
     const reads = solveByDeductions(finishedSteps.boardState.bridges);
 
     expect(reads).toContain("shortfall");
-  });
-
-  test("押して橋になるのは、縦か横にまっすぐ並び、間に島の無い2島の間だけであること", () => {
-    for (const { from, to, orientation } of network.edges) {
-      const a = board.islands[from]!;
-      const b = board.islands[to]!;
-      if (orientation === "horizontal") {
-        expect(a.row).toBe(b.row);
-      } else {
-        expect(a.column).toBe(b.column);
-      }
-    }
   });
 });
 

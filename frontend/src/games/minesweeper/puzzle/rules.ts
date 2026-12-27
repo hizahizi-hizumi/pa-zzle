@@ -24,6 +24,39 @@ export function getAdjacentMinesweeperMineCount(
   ).length;
 }
 
+export function isMinesweeperCellOpenable(
+  state: MinesweeperPuzzleState,
+  cellIndex: number,
+): boolean {
+  return (
+    !state.revealedCellIndices.includes(cellIndex) &&
+    !state.flaggedCellIndices.includes(cellIndex) &&
+    !state.steppedMineCellIndices.includes(cellIndex)
+  );
+}
+
+/** 旗は、合っているかを見ずに、置いてあれば数える。 */
+export function inspectMinesweeperNeighbors(
+  board: MinesweeperBoard,
+  state: MinesweeperPuzzleState,
+  cellIndex: number,
+): { markedMineCount: number; openableCellIndices: number[] } {
+  const neighborCellIndices = getMinesweeperNeighborCellIndices(
+    board,
+    cellIndex,
+  );
+  return {
+    markedMineCount: neighborCellIndices.filter(
+      (neighborCellIndex) =>
+        state.flaggedCellIndices.includes(neighborCellIndex) ||
+        state.steppedMineCellIndices.includes(neighborCellIndex),
+    ).length,
+    openableCellIndices: neighborCellIndices.filter((neighborCellIndex) =>
+      isMinesweeperCellOpenable(state, neighborCellIndex),
+    ),
+  };
+}
+
 export function collectMinesweeperRevealCellIndices(
   board: MinesweeperBoard,
   startingCellIndices: readonly number[],

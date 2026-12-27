@@ -5,7 +5,7 @@ import type * as React from "react";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-supporting font-medium transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md on-frame:rounded-none text-supporting font-medium transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive",
   {
     variants: {
       variant: {
@@ -25,6 +25,9 @@ const buttonVariants = cva(
           "text-muted-foreground animate-in fade-in duration-(--duration-slow) ease-enter motion-reduce:animate-none",
         "result-action": "result-action transition-none",
         "result-action-primary": "result-action result-action--primary transition-none",
+        // 縁の面を広く取れない広い画面と横向きのスマートフォンでは、マットの上に置くので primary に戻す。
+        "frame-rail":
+          "rounded-none bg-frame-mat text-[#202a2d] hover:bg-frame-mat/90 focus-visible:outline-[#f3f4f2] lg:bg-primary lg:text-primary-foreground lg:hover:bg-primary/90 lg:focus-visible:outline-ring landscape-phone:bg-primary landscape-phone:text-primary-foreground landscape-phone:hover:bg-primary/90 landscape-phone:focus-visible:outline-ring",
         link: "text-primary underline-offset-4 hover:underline",
       },
       size: {
@@ -35,6 +38,8 @@ const buttonVariants = cva(
         fill: "h-full w-full",
         result: "",
         lg: "h-10 rounded-md px-6 has-[>svg]:px-4",
+        // 横向きのスマートフォンでは、台紙の高さを残すよう低くする。
+        "frame-rail": "h-10 px-6 has-[>svg]:px-4 landscape-phone:h-8",
         icon: "size-9",
         "icon-sm": "size-8",
         "icon-lg": "size-10",
@@ -42,7 +47,13 @@ const buttonVariants = cva(
         touch: "h-11 rounded-md px-6 text-body has-[>svg]:px-4",
         // icon-touch: 本文のそばに置く 36px のアイコンのボタン。押せる範囲を周りへ 44px 四方まで広げる。
         "icon-touch":
-          "relative size-9 rounded-md after:absolute after:-inset-1 after:content-[''] [&_svg:not([class*='size-'])]:size-5",
+          "relative touch-target size-9 rounded-md [&_svg:not([class*='size-'])]:size-5",
+      },
+      // 見た目を変えずに、押せる範囲を 44px 四方まで広げる。隣に押せるものがあるときは、広げる側を片方に寄せる。
+      touchTarget: {
+        expanded: "relative touch-target",
+        "expanded-left": "relative touch-target after:right-0 after:left-auto",
+        "expanded-right": "relative touch-target after:left-0",
       },
     },
     defaultVariants: {
@@ -56,6 +67,7 @@ function Button({
   className,
   variant,
   size,
+  touchTarget,
   asChild = false,
   ...props
 }: React.ComponentProps<"button"> &
@@ -67,7 +79,7 @@ function Button({
   return (
     <Comp
       data-slot="button"
-      className={cn(buttonVariants({ variant, size, className }))}
+      className={cn(buttonVariants({ variant, size, touchTarget, className }))}
       {...props}
     />
   );

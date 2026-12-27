@@ -41,7 +41,7 @@ function listBoardsWithinDistanceFromSolved(
 }
 
 describe("createSlidePuzzlePatternDatabaseHeuristic", () => {
-  // テストでは小さな集合だけを使い、構築を一瞬で終わらせる。
+  // 構築コストを抑えて回帰検査する。
   const database = buildSlidePuzzlePatternDatabase(4, [[1, 2], [5, 6], [3]]);
   const heuristic = createSlidePuzzlePatternDatabaseHeuristic(database);
   const boards = [
@@ -130,7 +130,7 @@ describe("3×3 の既定の分割の場合", () => {
 });
 
 describe("5×5 の小さな集合の場合", () => {
-  // 5×5 の既定の分割は構築に数分かかるので、テストでは 2 枚と 1 枚の集合で性質だけを確かめる。
+  // 既定分割の構築コストを避け、5×5での性質だけを確かめる。
   const heuristic = createSlidePuzzlePatternDatabaseHeuristic(
     buildSlidePuzzlePatternDatabase(5, [[1, 2], [7]]),
   );

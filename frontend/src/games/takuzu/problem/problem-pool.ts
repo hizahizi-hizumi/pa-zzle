@@ -1,8 +1,9 @@
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
 import {
   createCountFeatureValue,
   type ProblemFeatureAxis,
 } from "@/games/problem-feature";
-import { createProblemPoolIndex, type ProblemId } from "@/games/problem-id";
+import { createProblemPoolIndex } from "@/games/problem-pool-index";
 import type { TakuzuDifficulty } from "@/games/takuzu/difficulty";
 import {
   assertTakuzuProblem,
@@ -37,13 +38,7 @@ const codeByRemovalTechniqueLimit = Object.fromEntries(
   ]),
 ) as Record<TakuzuTechnique, TakuzuRemovalTechniqueLimitCode>;
 
-/**
- * 事前生成した問題集の1問。
- * - `encodedProblem` は解と初期配置を16進で並べた32文字（`encodeTakuzuPoolProblem`）。
- *   実行時に生成器・解探索を呼ばずに問題を復元するため、生成結果そのものを持つ。
- * - `roundCount` / `lineReadingRoundCount` は生成時の分析結果（`TakuzuSolveWorkload`）。
- *   速さの基準時間に使う。プレイ時に解法器を動かさずに済むよう、問題集に持たせる。
- */
+/** プレイ時に生成器・解探索・解法分析を走らせずに済むよう、生成結果と作業量を問題集に保存する。 */
 export type TakuzuProblemPoolEntry = readonly [
   removalTechniqueLimitCode: TakuzuRemovalTechniqueLimitCode,
   extraGivenCount: number,
@@ -74,7 +69,6 @@ export function getTakuzuRemovalTechniqueLimitCode(
   return codeByRemovalTechniqueLimit[technique];
 }
 
-/** 行優先の64マスを4マスずつ16進1桁へ詰める。先頭のマスを最上位ビットにする。 */
 function encodeBits(bits: readonly boolean[]): string {
   let encoded = "";
   for (let start = 0; start < bits.length; start += cellsPerHexDigit) {
@@ -100,7 +94,6 @@ function decodeBits(encoded: string): boolean[] {
   });
 }
 
-/** 解（B を 1）と初期配置のマスク（固定マスを 1）を、それぞれ16進16桁で並べる。 */
 export function encodeTakuzuPoolProblem({
   givens,
   solution,
@@ -178,14 +171,12 @@ const poolIndex = createProblemPoolIndex(
   toTakuzuPoolIdentity,
 );
 
-/** 問題 ID を、問題集の並び順で返す。 */
 export function listTakuzuPoolProblemIds(
   difficulty: TakuzuDifficulty,
 ): readonly ProblemId[] {
   return poolIndex.listProblemIds(difficulty);
 }
 
-/** 問題集に無い ID・別の難易度の ID には `null` を返す。 */
 export function findTakuzuPoolEntryByProblemId(
   difficulty: TakuzuDifficulty,
   problemId: string,
@@ -223,7 +214,6 @@ export function findTakuzuPoolEntry(
   return matches ? entry : null;
 }
 
-/** 始めたときの盤面を見れば分かる、問題の特徴。盤面は全問 8×8 なので持たない。 */
 export type TakuzuProblemFeatures = {
   givenCount: number;
 };

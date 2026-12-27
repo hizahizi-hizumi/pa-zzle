@@ -22,7 +22,6 @@ function formatCellSquare(x: number, y: number): string {
   return `M${x} ${y}h1v1h-1Z`;
 }
 
-/** 外壁はこの形の縁を太く描いて、マスの外側へはみ出させる。 */
 export function createIceFloorMazeDrawnCellPath(
   board: IceFloorMazeBoard,
 ): string {
@@ -99,6 +98,37 @@ export function createIceFloorMazeEnclosedOutsidePath(
   }).join("");
 }
 
+/** 盤面の外周と、欠けたマスとの境目。盤面に囲まれた盤面の外（`enclosed`）は岩場なので、境目に入れない。 */
+export function createIceFloorMazeEdgePath(
+  board: IceFloorMazeBoard,
+  enclosed: ReadonlySet<number>,
+): string {
+  const { width, height } = board;
+  function isGround(x: number, y: number): boolean {
+    return (
+      isIceFloorMazeDrawnCell(board, x, y) ||
+      (x >= 0 &&
+        y >= 0 &&
+        x < width &&
+        y < height &&
+        enclosed.has(y * width + x))
+    );
+  }
+  const edges: string[] = [];
+  for (let y = 0; y <= height; y += 1) {
+    for (let x = 0; x <= width; x += 1) {
+      const ground = isGround(x, y);
+      if (ground !== isGround(x, y - 1)) {
+        edges.push(`M${x} ${y}h1`);
+      }
+      if (ground !== isGround(x - 1, y)) {
+        edges.push(`M${x} ${y}v1`);
+      }
+    }
+  }
+  return edges.join("");
+}
+
 export function createIceFloorMazeJointPath(board: IceFloorMazeBoard): string {
   return board.cells
     .flatMap((cell, cellIndex) => {
@@ -114,37 +144,7 @@ export function createIceFloorMazeJointPath(board: IceFloorMazeBoard): string {
     .join("");
 }
 
-/** 盤面として描くマスと、外壁との境目の辺。 */
-export function createIceFloorMazeBoundaryPath(
-  board: IceFloorMazeBoard,
-  enclosed: ReadonlySet<number>,
-): string {
-  function isInside(x: number, y: number): boolean {
-    return (
-      isIceFloorMazeDrawnCell(board, x, y) ||
-      (x >= 0 && x < board.width && enclosed.has(y * board.width + x))
-    );
-  }
-  return board.cells
-    .flatMap((cell, cellIndex) => {
-      if (cell === "outside") {
-        return [];
-      }
-      const { x, y } = getIceFloorMazeCellPosition(board, cellIndex);
-      return [
-        isInside(x, y - 1) ? "" : `M${x} ${y}h1`,
-        isInside(x + 1, y) ? "" : `M${x + 1} ${y}v1`,
-        isInside(x, y + 1) ? "" : `M${x} ${y + 1}h1`,
-        isInside(x - 1, y) ? "" : `M${x} ${y}v1`,
-      ];
-    })
-    .join("");
-}
-
-/**
- * 隣り合うマスをつないだ、ひと続きの塊の形。各マスを `inset` だけ内へ寄せた四角にし、上下左右に隣り合うマスの間を埋める。
- * 2×2 に固まったマスの真ん中のすき間も埋める。丸い角は、描く側が同じ色の太い線で付ける。
- */
+/** 各マスを内側へ寄せた矩形にし、上下左右の隣接間と2×2の中央の隙間を埋めて連結形状を作る。 */
 export function createIceFloorMazeMassPath(
   board: Pick<IceFloorMazeBoard, "width" | "height">,
   isMassCell: (cellIndex: number) => boolean,

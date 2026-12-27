@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-
 import { GamePlayFrame } from "@/components/GamePlayFrame";
 import { UndoButton } from "@/components/UndoButton";
+import { findArrowKeyDirection } from "@/games/arrow-key-direction";
 import type { IceFloorMazeDifficulty } from "@/games/ice-floor-maze/difficulty";
-import { ICE_FLOOR_MAZE_DISPLAY_NAME } from "@/games/ice-floor-maze/display-name";
 import type {
   IceFloorMazeBlockedInput,
   IceFloorMazeLastSlide,
@@ -12,13 +11,10 @@ import type {
 import type { IceFloorMazeBoard as IceFloorMazeBoardState } from "@/games/ice-floor-maze/puzzle/board";
 import type { IceFloorMazeDirection } from "@/games/ice-floor-maze/puzzle/rules";
 import type { IceFloorMazeStateCell } from "@/games/ice-floor-maze/puzzle/state";
-import { findArrowKeyDirection } from "@/games/ice-floor-maze/ui/arrow-key-direction";
 import { IceFloorMazeBoard } from "@/games/ice-floor-maze/ui/board/IceFloorMazeBoard";
-import { IceFloorMazeGround } from "@/games/ice-floor-maze/ui/IceFloorMazeGround";
-import { IceFloorMazeHowToPlayDialog } from "@/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog";
 import { IceFloorMazeSwipeArea } from "@/games/ice-floor-maze/ui/IceFloorMazeSwipeArea";
 import { IceFloorMazeTrappedNotice } from "@/games/ice-floor-maze/ui/IceFloorMazeTrappedNotice";
-import { IceFloorMazeTutorial } from "@/games/ice-floor-maze/ui/IceFloorMazeTutorial";
+import { iceFloorMazeGameIdentity } from "@/games/ice-floor-maze/ui/ice-floor-maze-game-identity";
 import { IceFloorMazeResultScreen } from "@/games/ice-floor-maze/ui/result/IceFloorMazeResultScreen";
 import { useIceFloorMazeSoundEffects } from "@/games/ice-floor-maze/ui/use-ice-floor-maze-sound-effects";
 import type {
@@ -34,12 +30,9 @@ type IceFloorMazePlayProps = GamePlayScreenProps<
   RestartableGamePlayScreenProps &
   UndoableGamePlayScreenProps & {
     board: IceFloorMazeBoardState;
-    /** 今の盤面のマス。 */
     cells: readonly IceFloorMazeStateCell[];
-    /** 滑る氷の塊のあるマス。 */
     blocks: readonly number[];
     goal: number;
-    /** 駒のいるマス。 */
     position: number;
     moveCount: number;
     isTrapped: boolean;
@@ -74,7 +67,6 @@ export function IceFloorMazePlay({
   onOpenGameHome,
   onBackToAppHome,
   onOpenHowToPlay,
-  onOpenTutorial,
   onOpenDiagnostics,
   renderSettingsDialog,
 }: IceFloorMazePlayProps) {
@@ -82,7 +74,6 @@ export function IceFloorMazePlay({
   const [slideAnimating, setSlideAnimating] = useState(false);
   const playing = progress === "playing";
   useIceFloorMazeSoundEffects(lastSlide, blockedInput, goal, progress);
-  // 知らせ始める滑りでは、駒が滑り着いてから知らせる。知らせた後の滑りでは知らせを出したままにする。
   const showTrappedNotice =
     isTrapped && !(slideAnimating && lastSlide?.entersTrap === true);
 
@@ -93,7 +84,7 @@ export function IceFloorMazePlay({
 
     function handleKeyDown(event: KeyboardEvent) {
       const direction = findArrowKeyDirection(event.key);
-      // メニューやダイアログはプレイ画面の外へ描画される。そこでの操作や、矢印キーを自分で扱う部品の操作は盤面へ流さない。
+      // メニューとダイアログはプレイ領域の外へ描画されるため、window のキー入力をプレイ領域に限定する。
       const { target } = event;
       const targetsPlayArea =
         target === document.body ||
@@ -111,7 +102,6 @@ export function IceFloorMazePlay({
       }
 
       event.preventDefault();
-      // 押し続けたときの繰り返しは、止まった後に同じ向きへ押し戻しを重ねるだけなので滑らせない。
       if (!event.repeat) {
         onSlide(direction);
       }
@@ -126,8 +116,7 @@ export function IceFloorMazePlay({
       ref={playAreaRef}
       progress={progress}
       result={result}
-      title={ICE_FLOOR_MAZE_DISPLAY_NAME}
-      background={<IceFloorMazeGround />}
+      game={iceFloorMazeGameIdentity}
       metrics={[
         { type: "count", label: "手数", count: moveCount },
         { type: "elapsed-time", elapsedMs },
@@ -139,19 +128,8 @@ export function IceFloorMazePlay({
       onOpenGameHome={onOpenGameHome}
       onBackToAppHome={onBackToAppHome}
       onOpenHowToPlay={onOpenHowToPlay}
-      onOpenTutorial={onOpenTutorial}
       onOpenDiagnostics={onOpenDiagnostics}
       renderSettingsDialog={renderSettingsDialog}
-      renderHowToPlayDialog={({ open, onClose, onOpenTutorial }) => (
-        <IceFloorMazeHowToPlayDialog
-          open={open}
-          onClose={onClose}
-          onOpenTutorial={onOpenTutorial}
-        />
-      )}
-      renderTutorial={({ open, onClose }) => (
-        <IceFloorMazeTutorial open={open} onClose={onClose} />
-      )}
       renderResultScreen={(clearedResult) => (
         <IceFloorMazeResultScreen
           difficulty={difficulty}
@@ -179,7 +157,7 @@ export function IceFloorMazePlay({
             onClearAnimationComplete={onClearAnimationComplete}
           />
         </main>
-        <footer className="grid h-28 shrink-0 items-end px-4 pb-2">
+        <footer className="h-[97px] shrink-0 px-4">
           {showTrappedNotice ? (
             <IceFloorMazeTrappedNotice
               canUndo={canUndo}
@@ -187,7 +165,7 @@ export function IceFloorMazePlay({
               onRestart={onRestart}
             />
           ) : (
-            <div className="flex h-14 items-center justify-center">
+            <div className="flex h-23 items-center justify-center">
               <UndoButton disabled={!canUndo} onUndo={onUndo} />
             </div>
           )}

@@ -1,17 +1,6 @@
-"""詰将棋の駒の字と、盤の筋・段・札の字の輪郭を、書体から SVG のパスとして書き出す。
+"""駒の字形を SVG パスへ書き出す。字形だけでは書体を特定できないため、入力の書体名と版を検証する。
 
-駒は Zen Old Mincho Black（900）、筋・段・札は同じ書体の Medium（500）。@fontsource/zen-old-mincho（5.3.0）の
-woff2 から読む。パッケージは次のように取り出して、そのディレクトリを渡す。
-
-    npm pack @fontsource/zen-old-mincho@5.3.0
-    mkdir -p zen-old-mincho
-    tar -xzf fontsource-zen-old-mincho-5.3.0.tgz -C zen-old-mincho
-    uv run --with 'fonttools[woff]' python scripts/assets/tsume_shogi_glyph_paths.py \\
-        --zen-old-mincho zen-old-mincho/package
-
-字形を見ても書体を見分けられないことがある（Yuji Syuku・Yuji Boku・Yuji Mai は配布元の TTF でも漢字の字形が同一で、
-違うのは「と」だけ）。そのため書き出した字形からは、どの書体のファイルを読んだかを確かめられない。読み込んだ woff2 ごとに、
-パッケージの名前と版、書体の PostScript 名と太さを確かめ、食い違えば書き出さずに止める。
+再生成手順: docs/開発/素材再生成.md
 """
 
 from __future__ import annotations
@@ -41,9 +30,6 @@ class FontSource:
 
 
 PIECE_FONT = FontSource("@fontsource/zen-old-mincho", "5.3.0", 900, "ZenOldMincho-Black", "zen-old-mincho")
-LETTERING_FONT = FontSource(
-    "@fontsource/zen-old-mincho", "5.3.0", 500, "ZenOldMincho-Medium", "zen-old-mincho"
-)
 
 PIECE_CHARACTERS = {
     "king": "玉",
@@ -61,9 +47,8 @@ PIECE_CHARACTERS = {
     "promLance": "杏",
     "promPawn": "と",
 }
-LETTERING_CHARACTERS = "123456789一二三四五六七八九玉方の持駒残り全部"
 
-# 駒の高さと底辺の幅（0.1mm）。`piece-shape.ts` と同じ値。
+# piece-shape.ts の駒寸法と一致させる（0.1mm）。
 PIECE_BODIES = {
     "king": (315, 280),
     "rook": (305, 270),
@@ -80,17 +65,16 @@ PIECE_BODIES = {
     "pawn": (270, 225),
     "promPawn": (270, 225),
 }
-# 字の中心の、頂点からの高さの、駒の高さに対する比。`piece-shape.ts` の `GLYPH_CENTER_RATIO` と同じ値。
+# piece-shape.ts の GLYPH_CENTER_RATIO と一致させる。
 GLYPH_CENTER_RATIO = 0.55
-# 駒の字の座標の丸め（0.1 単位の数）。0.1mm より細かい差は画面で見えないので、丸めてパスを短くする。
+# パスを短くするため、座標を丸める。
 PIECE_COORDINATE_STEP = 10
 # 字の大きさ（1em の、駒の高さに対する比）と、横の詰め。
 GLYPH_EM_RATIO = 0.66
 HORIZONTAL_SQUEEZE = 0.9
-# 面取り 0.9mm と、その内側の余白 1mm。
+# 駒の縁と字の間に空ける余白（0.1mm）。面取りは描かないが、字の大きさを保つため、面取りの幅 9 を含める。
 FACE_MARGIN = 19
 SHRINK_STEP = 0.98
-LETTERING_EM = 100
 
 
 class FontMismatchError(Exception):
@@ -102,9 +86,6 @@ class Glyph:
     draw: Callable[[BasePen], None]
     bounds: tuple[float, float, float, float]
     units_per_em: int
-    advance: int
-    ascender: int
-    descender: int
 
 
 def read_package(directory: Path, source: FontSource) -> list[Path]:
@@ -145,9 +126,6 @@ def load_glyphs(directory: Path, source: FontSource, characters: str) -> dict[st
                 draw=glyph.draw,
                 bounds=bounds_pen.bounds,
                 units_per_em=font["head"].unitsPerEm,
-                advance=glyph.width,
-                ascender=font["OS/2"].sTypoAscender,
-                descender=font["OS/2"].sTypoDescender,
             )
     missing = [character for character in characters if character not in glyphs]
     if missing:
@@ -175,7 +153,7 @@ def join_numbers(numbers: list[int]) -> str:
 
 
 class RelativePathPen(BasePen):
-    """座標を `step`（0.1 単位の数）に丸め、丸めた点からの相対座標でパスを書く。同じ命令が続くときは命令の文字を省く。"""
+    """丸めた点を次の相対座標の基準にして累積誤差を防ぐ。"""
 
     def __init__(self, transform: Callable[[tuple[float, float]], tuple[float, float]], step: int = 1):
         super().__init__(None)
@@ -239,7 +217,7 @@ def pentagon_half_width(height: float, width: float, y: float) -> float:
 
 
 def fits_face(height: float, width: float, left: float, right: float, top: float, bottom: float) -> bool:
-    """頂点を原点にした駒の座標で、矩形が面取りの内側の余白に収まるか。"""
+    """頂点を原点にした駒の座標で、矩形が駒の縁から余白を空けた内側に収まるか。"""
     half_width = max(-left, right)
     return bottom <= height - FACE_MARGIN and all(
         half_width <= pentagon_half_width(height, width, y) - FACE_MARGIN for y in (top, bottom)
@@ -247,7 +225,7 @@ def fits_face(height: float, width: float, left: float, right: float, top: float
 
 
 def piece_glyph_path(glyph: Glyph, piece_type: str) -> str:
-    """字の大きさは駒の高さに比例させ、面取りの内側の余白に入らない字だけを縮める。字の外接矩形の中心を原点に置く。"""
+    """字の大きさは駒の高さに比例させ、駒の縁から余白を空けた内側に入らない字だけを縮める。字の外接矩形の中心を原点に置く。"""
     height, width = PIECE_BODIES[piece_type]
     center_y = height * GLYPH_CENTER_RATIO
     x0, y0, x1, y1 = glyph.bounds
@@ -270,23 +248,13 @@ def piece_glyph_path(glyph: Glyph, piece_type: str) -> str:
     return pen.path()
 
 
-def lettering_glyph_path(glyph: Glyph) -> str:
-    """1em を 100 にし、字送りの中心と、em の上下の中心を原点に置く。字ごとの位置の違いは書体のまま残す。"""
-    scale = LETTERING_EM / glyph.units_per_em
-    middle_x = glyph.advance / 2
-    middle_y = (glyph.ascender + glyph.descender) / 2
-    pen = RelativePathPen(lambda point: ((point[0] - middle_x) * scale, -(point[1] - middle_y) * scale))
-    glyph.draw(pen)
-    return pen.path()
-
-
 PIECE_HEADER = """import type { TsumeShogiPieceType } from "@/games/tsume-shogi/puzzle/position";
 
 /**
  * 駒に書く1文字の字形。0.1mm 単位の相対座標で、字の外接矩形の中心を原点に置く。駒の上の位置は `piece-shape.ts` が持つ。
  * 書体は Zen Old Mincho Black（Copyright 2021 The Zen Old Mincho Project Authors、SIL Open Font License 1.1、
  * `@fontsource/zen-old-mincho` 5.3.0 の 900）。fontTools で輪郭を読み、字形の横だけを 0.9 倍に詰める。
- * 字の大きさは駒の高さに比例させ（1em ＝ 駒の高さ × 0.66）、面取りの内側から 1mm の余白に入らない字だけを縮めた。
+ * 字の大きさは駒の高さに比例させ（1em ＝ 駒の高さ × 0.66）、駒の縁から 1.9mm の余白を空けた内側に入らない字だけを縮めた。
  * 座標は 1（0.1mm）に丸めた。`scripts/assets/tsume_shogi_glyph_paths.py` が書き出す。
  * 実行時に書体を読み込まず、どの端末でも同じ字形で描くため、書体ではなく輪郭で持つ。
  * 書体の使用許諾は同じ階層の `piece-glyph-paths.OFL.txt` にある。
@@ -294,23 +262,6 @@ PIECE_HEADER = """import type { TsumeShogiPieceType } from "@/games/tsume-shogi/
 export const tsumeShogiPieceGlyphPaths = {
 """
 PIECE_FOOTER = "} as const satisfies Record<TsumeShogiPieceType, string>;\n"
-
-LETTERING_HEADER = """/**
- * 盤の筋・段と、玉方の持駒の札に書く字の字形。1em を 100 とする相対座標で、字送りの中心と em の上下の中心を原点に置く。
- * 書体は Zen Old Mincho Medium（Copyright 2021 The Zen Old Mincho Project Authors、SIL Open Font License 1.1、
- * `@fontsource/zen-old-mincho` 5.3.0 の 500）。字形は変えず、座標を 0.1 に丸めた。
- * `scripts/assets/tsume_shogi_glyph_paths.py` が書き出す。
- * 書体の使用許諾は同じ階層の `lettering-glyph-paths.OFL.txt` にある。
- */
-const letteringGlyphPaths: Readonly<Record<string, string>> = {
-"""
-LETTERING_FOOTER = """};
-
-/** 1文字の字形。字形を持たない字は `null`。 */
-export function getTsumeShogiLetteringGlyphPath(character: string): string | null {
-  return letteringGlyphPaths[character] ?? null;
-}
-"""
 
 
 def write_typescript(path: Path, header: str, entries: dict[str, str], footer: str) -> None:
@@ -328,17 +279,13 @@ def main() -> None:
     arguments = parser.parse_args()
 
     piece_glyphs = load_glyphs(arguments.zen_old_mincho, PIECE_FONT, "".join(PIECE_CHARACTERS.values()))
-    lettering_glyphs = load_glyphs(arguments.zen_old_mincho, LETTERING_FONT, LETTERING_CHARACTERS)
     pieces = {
         piece_type: piece_glyph_path(piece_glyphs[character], piece_type)
         for piece_type, character in PIECE_CHARACTERS.items()
     }
-    lettering = {character: lettering_glyph_path(lettering_glyphs[character]) for character in LETTERING_CHARACTERS}
 
     write_typescript(BOARD_DIRECTORY / "piece-glyph-paths.ts", PIECE_HEADER, pieces, PIECE_FOOTER)
     write_license(BOARD_DIRECTORY / "piece-glyph-paths.OFL.txt", arguments.zen_old_mincho)
-    write_typescript(BOARD_DIRECTORY / "lettering-glyph-paths.ts", LETTERING_HEADER, lettering, LETTERING_FOOTER)
-    write_license(BOARD_DIRECTORY / "lettering-glyph-paths.OFL.txt", arguments.zen_old_mincho)
 
 
 if __name__ == "__main__":

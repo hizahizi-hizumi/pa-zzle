@@ -57,30 +57,21 @@ describe("BridgesHowToPlayDialog", () => {
       );
     });
 
-    test("ルール・操作・採点のタブを、ルールを開いて置くこと", () => {
-      const tabs = within(getDialog())
-        .getAllByRole("tab")
-        .map((tab) => [tab.textContent, tab.getAttribute("aria-selected")]);
-
-      expect(tabs).toEqual([
-        ["ルール", "true"],
-        ["操作", "false"],
-        ["採点", "false"],
-      ]);
-    });
-
-    test("ゴールの盤面を1つだけ描き、その下からチュートリアルを始められること", () => {
-      const goals = within(getDialog()).getAllByRole("img", {
+    test("入口に、ゴールの盤面を見せること", () => {
+      const goals = within(getDialog()).queryAllByRole("img", {
         name: "ゴールの盤面",
       });
 
+      expect(goals).toHaveLength(1);
+    });
+
+    test("チュートリアルのボタンで、渡したチュートリアルを開く操作を通知すること", () => {
       fireEvent.click(
         within(getDialog()).getByRole("button", {
           name: "チュートリアルで遊んで覚える",
         }),
       );
 
-      expect(goals).toHaveLength(1);
       expect(onOpenTutorial).toHaveBeenCalledOnce();
     });
 
@@ -159,7 +150,6 @@ describe("BridgesHowToPlayDialog", () => {
       render(<BridgesHowToPlayDialog open onClose={onClose} />);
       const panel = openTab("操作");
       pairBoard = within(panel).getAllByRole("group", { name: /盤面/ })[2]!;
-      // 3×3 の盤面（周りに 0.4 マスの海）を、マス1つ 100px で置き、右上の3を押して離す。
       vi.spyOn(pairBoard, "getBoundingClientRect").mockReturnValue(
         new DOMRect(0, 0, 380, 380),
       );
@@ -188,17 +178,6 @@ describe("BridgesHowToPlayDialog", () => {
       expect(hintBefore).toBe("pair");
       expect(onClose).not.toHaveBeenCalled();
       expect(hintAfter).toBe("select");
-    });
-
-    test("選びを解いた後にもう一度 Esc を押すと、遊び方を閉じること", () => {
-      fireEvent.keyDown(document.activeElement ?? document.body, {
-        key: "Escape",
-      });
-      fireEvent.keyDown(document.activeElement ?? document.body, {
-        key: "Escape",
-      });
-
-      expect(onClose).toHaveBeenCalledOnce();
     });
   });
 });

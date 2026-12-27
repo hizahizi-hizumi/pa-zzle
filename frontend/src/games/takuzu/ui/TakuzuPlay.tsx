@@ -7,7 +7,6 @@ import type {
 } from "@/games/play";
 import { PLAY_OPERATION_LABELS } from "@/games/play-vocabulary";
 import type { TakuzuDifficulty } from "@/games/takuzu/difficulty";
-import { TAKUZU_DISPLAY_NAME } from "@/games/takuzu/display-name";
 import type {
   TakuzuOperation,
   TakuzuResult,
@@ -20,10 +19,9 @@ import type {
 } from "@/games/takuzu/session/session";
 import { TakuzuClearAnimation } from "@/games/takuzu/ui/board/clear/TakuzuClearAnimation";
 import { TakuzuBoard } from "@/games/takuzu/ui/board/TakuzuBoard";
+import { getFittedTerminalBoardStyle } from "@/games/takuzu/ui/board/terminal-geometry";
 import { TakuzuResultScreen } from "@/games/takuzu/ui/result/TakuzuResultScreen";
-import { TakuzuGround } from "@/games/takuzu/ui/TakuzuGround";
-import { TakuzuHowToPlayDialog } from "@/games/takuzu/ui/TakuzuHowToPlayDialog";
-import { TakuzuTutorial } from "@/games/takuzu/ui/TakuzuTutorial";
+import { takuzuGameIdentity } from "@/games/takuzu/ui/takuzu-game-identity";
 import { useTakuzuSoundEffects } from "@/games/takuzu/ui/use-takuzu-sound-effects";
 
 type TakuzuPlayProps = GamePlayScreenProps<TakuzuDifficulty, TakuzuResult> &
@@ -63,7 +61,6 @@ export function TakuzuPlay({
   onOpenGameHome,
   onBackToAppHome,
   onOpenHowToPlay,
-  onOpenTutorial,
   onOpenDiagnostics,
   renderSettingsDialog,
 }: TakuzuPlayProps) {
@@ -73,8 +70,7 @@ export function TakuzuPlay({
     <GamePlayFrame
       progress={progress}
       result={result}
-      title={TAKUZU_DISPLAY_NAME}
-      background={<TakuzuGround />}
+      game={takuzuGameIdentity}
       metrics={[
         { type: "count", label: "置き直し", count: correctionCount },
         { type: "elapsed-time", elapsedMs },
@@ -87,19 +83,8 @@ export function TakuzuPlay({
       onOpenGameHome={onOpenGameHome}
       onBackToAppHome={onBackToAppHome}
       onOpenHowToPlay={onOpenHowToPlay}
-      onOpenTutorial={onOpenTutorial}
       onOpenDiagnostics={onOpenDiagnostics}
       renderSettingsDialog={renderSettingsDialog}
-      renderHowToPlayDialog={({ open, onClose, onOpenTutorial }) => (
-        <TakuzuHowToPlayDialog
-          open={open}
-          onClose={onClose}
-          onOpenTutorial={onOpenTutorial}
-        />
-      )}
-      renderTutorial={({ open, onClose }) => (
-        <TakuzuTutorial open={open} onClose={onClose} />
-      )}
       renderResultScreen={(clearedResult) => (
         <TakuzuResultScreen
           difficulty={difficulty}
@@ -112,11 +97,15 @@ export function TakuzuPlay({
         />
       )}
     >
-      {/* 行・列の違反の印は盤面の縁の外に出るので、狭い画面でも画面の端に寄らないよう左右に余白を取る。 */}
-      <main className="flex min-h-0 flex-1 items-center justify-center px-3 py-2 [container-type:size]">
-        <div className="relative aspect-square w-[min(100cqw,100cqh,42rem)]">
+      <main className="flex min-h-0 flex-1 items-center justify-center px-3 [container-type:size]">
+        <div
+          className="relative"
+          style={getFittedTerminalBoardStyle(size, { maxWidth: "42rem" })}
+        >
           <TakuzuClearAnimation
             active={progress === "clearing"}
+            cleared={progress !== "playing"}
+            size={size}
             onComplete={onClearAnimationComplete}
           >
             <TakuzuBoard
@@ -131,10 +120,8 @@ export function TakuzuPlay({
           </TakuzuClearAnimation>
         </div>
       </main>
-      <footer className="grid h-28 shrink-0 items-end px-4 pb-2">
-        <div className="flex h-14 items-center justify-center">
-          <UndoButton disabled={!canUndo} onUndo={onUndo} />
-        </div>
+      <footer className="flex shrink-0 justify-center pt-5.5 pb-play-controls">
+        <UndoButton disabled={!canUndo} onUndo={onUndo} />
       </footer>
     </GamePlayFrame>
   );

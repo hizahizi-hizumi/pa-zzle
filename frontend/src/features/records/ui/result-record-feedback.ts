@@ -1,16 +1,27 @@
+import type { PlayRecord } from "@pa-zzle/shared/records/play-record";
 import {
   getPersonalBests,
   listComparableRecords,
 } from "@/features/records/personal-best";
-import type { PlayRecord } from "@/features/records/play-record";
 import type { PlayRecordSaveOutcome } from "@/features/records/save-play-record";
-import type { PlayRecordDisplayDefinition } from "@/features/records/ui/play-record-display";
+import type {
+  PlayRecordDisplayDefinition,
+  PlayRecordMetricDisplay,
+} from "@/features/records/ui/play-record-display";
 import { getPlayRecordMetricDisplay } from "@/features/records/ui/play-record-display";
 import type {
   ResultRecordComparison,
   ResultRecordFeedback,
   ResultRecordImprovement,
 } from "@/games/play";
+
+function subtractShownValues(
+  { toShownValue = (value) => value }: PlayRecordMetricDisplay,
+  value: number,
+  subtracted: number,
+): number {
+  return toShownValue(value) - toShownValue(subtracted);
+}
 
 function createResultRecordComparisons(
   currentRecord: PlayRecord,
@@ -35,8 +46,8 @@ function createResultRecordComparisons(
     const currentValue = metric?.getValue(currentRecord) ?? null;
     if (!metric || !presentation || currentValue === null) return [];
 
-    const difference = currentValue - value;
-    const sign = difference === 0 ? "±" : difference > 0 ? "+" : "−";
+    const difference = subtractShownValues(presentation, currentValue, value);
+    const sign = difference === 0 ? "±" : difference > 0 ? "+" : "-";
     return [
       {
         id: metricId,
@@ -82,8 +93,16 @@ export function createResultRecordFeedback(
       const amount = Math.max(
         0,
         direction === "higher"
-          ? update.currentValue - update.previousValue
-          : update.previousValue - update.currentValue,
+          ? subtractShownValues(
+              metric,
+              update.currentValue,
+              update.previousValue,
+            )
+          : subtractShownValues(
+              metric,
+              update.previousValue,
+              update.currentValue,
+            ),
       );
       return [
         {

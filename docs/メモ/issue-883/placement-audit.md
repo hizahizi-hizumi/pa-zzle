@@ -6,7 +6,7 @@
 
 - 基準ref：`main@2c470846ba31447b5f498bd2646e3121eba439a5`。
 - Repository Snapshot Artifact：`14046136249`、HEAD一致、ZIP SHA-256 `2c96a4889a463d9ff55afb7f44e94fe318a28577088ce95180662f225e1a97a7`。
-- [案2の修正版](./directory-options.md) の**ファイルの現住所・仮配置先**を [file-placement-map.csv](./file-placement-map.csv) に全件記録する。
+- [案2の修正版](./directory-options.md) の**ファイルの現住所・仮配置先**を [file-placement-map.csv](./file-placement-map.csv) に記録する。台帳の文書パスは現行の構成に合わせ、調査時点の計測値は [inventory.md](./inventory.md) に残す。
 - CSV列：`current_path` / `target_path` / `decision` / `rationale`。`A:keep`は責務・ディレクトリ維持確定、`keep`は移動不要の仮判定、`move`は新責務への仮移動、`absorb_A`は既存Aの`views/`へ仮吸収、`outside_scope`は今回のソース構造再編の対象外。
 - ファイル名・パスの判定は、親コンポーネントの私有子やテストを親と一緒に扱う規則で展開した。**各行の意味上の所有権を人手で全件確定したことを意味しない。**
 
@@ -18,8 +18,8 @@
 | A以外で変更しない（汎用UI・技術基盤・資産等） | 116 |
 | `app/`・`features/`へ移動 | 164 |
 | Aの`views/`へ吸収 | 27 |
-| `frontend/src/`以外で今回は移動しない | 657 |
-| **合計** | **2,099** |
+| `frontend/src/`以外で今回は移動しない | 651 |
+| **合計** | **2,093** |
 
 移動が発生するのは`frontend/src/`の191ファイル（テストを含む）。**移動先パスの衝突は0件**。残る1,251ファイルの`frontend/src/`内の配置は変えない。
 

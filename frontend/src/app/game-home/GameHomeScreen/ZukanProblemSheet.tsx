@@ -1,3 +1,4 @@
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
 import {
   type CSSProperties,
   type KeyboardEvent,
@@ -5,112 +6,66 @@ import {
   memo,
   type RefObject,
   type UIEvent,
-  useEffectEvent,
+  useDeferredValue,
+  useEffect,
   useLayoutEffect,
   useMemo,
   useRef,
   useState,
 } from "react";
 import { ZukanProblemSquare } from "@/app/game-home/GameHomeScreen/ZukanProblemSheet/ZukanProblemSquare";
+import { ZukanSheetBoard } from "@/app/game-home/GameHomeScreen/ZukanProblemSheet/ZukanSheetBoard";
 import type { ZukanChangeStage } from "@/app/game-home/GameHomeScreen/zukan-change-reveal";
-import { findZukanPieceShape } from "@/app/game-home/GameHomeScreen/zukan-piece-shape";
-import type { ZukanProblem } from "@/features/zukan/zukan-collection";
+import { ZUKAN_SHEET_MATERIAL } from "@/features/zukan/ui/zukan-piece-material";
+import { findZukanPieceShape } from "@/features/zukan/ui/zukan-piece-shape";
+import {
+  getNarrowZukanSquareSizePx,
+  getWideZukanSquareSizePx,
+} from "@/features/zukan/ui/zukan-sheet-layout";
+import type {
+  ZukanProblem,
+  ZukanProblemStatus,
+} from "@/features/zukan/zukan-collection";
 import type { ZukanProblemChange } from "@/features/zukan/zukan-last-viewed";
+import {
+  clearOpeningZukanSheetRow,
+  peekOpeningZukanSheetRow,
+} from "@/features/zukan/zukan-sheet-opening";
 import { type DifficultyLevel, getDifficultyLabel } from "@/games/difficulty";
-import type { ProblemId } from "@/games/problem-id";
 import {
   MOTION_DURATION_MS,
   MOTION_EASING,
   prefersReducedMotion,
 } from "@/lib/motion";
+import { isScreenTransitionRunning } from "@/lib/screen-transition";
 
 type ZukanProblemSheetProps = {
   difficulty: DifficultyLevel;
-  /** そのレベルの全問。マスはこの順に置き、絞り込んでも置き直さない。 */
   problemsInNumberOrder: readonly ZukanProblem[];
-  /** 台紙に並べて見せる順の全問。絞り込んでいなければ番号の順、絞り込んでいれば当たった問題が前。 */
+
   arrangedProblems: readonly ZukanProblem[];
-  /** 絞り込んでいるとき、前に並べた当たった問題の数。絞り込んでいなければ `null`。 */
+
+  shownStatusesInNumberOrder: readonly ZukanProblemStatus[];
   matchedCount: number | null;
   numberDigitCount: number;
   selectedProblemId: ProblemId | null;
-  /** 見せる変化が無ければ `undefined`。 */
+  enteringProblemId: ProblemId | null;
+
   changes: ReadonlyMap<ProblemId, ZukanProblemChange> | undefined;
-  /** 見せる変化が無ければ `undefined`。 */
+
   changeStages: ReadonlyMap<ProblemId, ZukanChangeStage> | undefined;
-  /** 台紙のスクロール領域。マスは `data-index` に番号の順の位置を持つ。 */
+
   scrollerRef: RefObject<HTMLDivElement | null>;
-  /** スクロール領域の下端に重なって覆っている高さ（px）。覆われたところのマスも、その上へスクロールして見られるようにする。 */
+  returnedScrollTop: number | null;
   coveredBottomHeight: number;
-  onWidthChange: (widthPx: number) => void;
-  /** 選んでいないマスを押したときと、矢印キーなどで動いたとき。 */
+
   onSelect: (problem: ZukanProblem) => void;
-  /** 選んでいるマスをもう一度押したとき。 */
+
   onDeselect: () => void;
 };
 
-/**
- * PC の幅で、マスの1辺を最低この大きさ（px）にする。問題の少ないレベルでも盤が空いて見えないよう、問題が少ないほど大きくする。
- * 並びは問題の数の昇順。
- */
-const WIDE_SQUARE_SIZES = [
-  { maxProblemCount: 250, sizePx: 40 },
-  { maxProblemCount: 500, sizePx: 32 },
-] as const;
-const DEFAULT_WIDE_SQUARE_SIZE_PX = 26;
-
-/** PC より狭い幅で、マスの1辺を最低この大きさ（px）にする。考え方は `WIDE_SQUARE_SIZES` と同じ。 */
-const NARROW_SQUARE_SIZES = [{ maxProblemCount: 250, sizePx: 30 }] as const;
-const DEFAULT_NARROW_SQUARE_SIZE_PX = 24;
-
-function findSquareSizePx(
-  sizes: readonly { maxProblemCount: number; sizePx: number }[],
-  defaultSizePx: number,
-  problemCount: number,
-): number {
-  return (
-    sizes.find(({ maxProblemCount }) => problemCount <= maxProblemCount)
-      ?.sizePx ?? defaultSizePx
-  );
-}
-
-function getWideSquareSizePx(problemCount: number): number {
-  return findSquareSizePx(
-    WIDE_SQUARE_SIZES,
-    DEFAULT_WIDE_SQUARE_SIZE_PX,
-    problemCount,
-  );
-}
-
-function getNarrowSquareSizePx(problemCount: number): number {
-  return findSquareSizePx(
-    NARROW_SQUARE_SIZES,
-    DEFAULT_NARROW_SQUARE_SIZE_PX,
-    problemCount,
-  );
-}
-
-/** 台紙のクラスの `lg:` と同じ境目にする。 */
-const WIDE_MEDIA_QUERY = "(width >= 64rem)";
-
-/**
- * 台紙は、マスを最低の大きさ以上で、幅を等分して並べる。
- * 開いていないレベルの台紙の並びを、描かずに求めるのに使う。
- */
-export function countZukanSheetColumns(
-  widthPx: number,
-  problemCount: number,
-): number {
-  const isWide = window.matchMedia?.(WIDE_MEDIA_QUERY).matches ?? false;
-  const squareSizePx = isWide
-    ? getWideSquareSizePx(problemCount)
-    : getNarrowSquareSizePx(problemCount);
-  return Math.max(1, Math.floor(widthPx / squareSizePx));
-}
-
 type SquareRow = { start: number; length: number };
 
-/** 当たった問題と当たらなかった問題は、それぞれ行の頭から並べる。 */
 function listSquareRows(
   squareCount: number,
   columnCount: number,
@@ -187,36 +142,39 @@ function findSquare(
   return grid?.querySelector<HTMLElement>(`[data-index="${index}"]`) ?? null;
 }
 
+const NO_PROBLEMS: readonly ZukanProblem[] = [];
+
 function listPositions(
   problems: readonly ZukanProblem[],
 ): ReadonlyMap<ProblemId, number> {
   return new Map(problems.map(({ problemId }, index) => [problemId, index]));
 }
 
-/**
- * 難易度の名前と解いた数は、台紙を切り替えるレベルのカードが示す。
- * 絞り込んでいるときは、当たった問題を前に、当たらなかった問題を薄くして区切りの線の後ろに、それぞれ番号の順で並べる。当たった問題が無ければ、その旨を前に示す。
- */
 function ZukanProblemSheetContent({
   difficulty,
   problemsInNumberOrder,
   arrangedProblems,
+  shownStatusesInNumberOrder,
   matchedCount,
   numberDigitCount,
   selectedProblemId,
+  enteringProblemId,
   changes,
   changeStages,
   scrollerRef,
+  returnedScrollTop,
   coveredBottomHeight,
-  onWidthChange,
   onSelect,
   onDeselect,
 }: ZukanProblemSheetProps) {
   const [lastSelectedProblemId, setLastSelectedProblemId] =
     useState<ProblemId | null>(null);
   const [columnCount, setColumnCount] = useState(1);
+  // 画面の行き来の動きの中で開いたときは、マスの描画が動き出しを止めないよう、マスを描かずに開き、後から描く。
+  const drawsSquares = useDeferredValue(true, !isScreenTransitionRunning());
   const gridRef = useRef<HTMLDivElement>(null);
-  const reportWidth = useEffectEvent(onWidthChange);
+  const openingRowRef = useRef(peekOpeningZukanSheetRow());
+  useEffect(() => clearOpeningZukanSheetRow(), []);
   const shownScrollTopRef = useRef(0);
   const previousCoveredBottomHeightRef = useRef(coveredBottomHeight);
   const indices = useMemo(
@@ -238,7 +196,49 @@ function ZukanProblemSheetContent({
         ? lastSelectedProblemId
         : (arrangedProblems[0]?.problemId ?? null);
 
-  // ピースの形は並べた位置で決まり、列の数は画面幅で変わるので、台紙の幅を見張って数え直す。
+  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+  const [focusedIndex, setFocusedIndex] = useState<number | null>(null);
+  const problemCount = arrangedProblems.length;
+  const frontCount = matchedCount ?? problemCount;
+  const pieceShapes = useMemo(
+    () =>
+      arrangedProblems.map((_, position) =>
+        findZukanPieceShape(position, frontCount, problemCount, columnCount),
+      ),
+    [arrangedProblems, frontCount, problemCount, columnCount],
+  );
+  const arrangedStatuses = useMemo(
+    () =>
+      arrangedProblems.map(
+        ({ problemId }): ZukanProblemStatus =>
+          shownStatusesInNumberOrder[indices.get(problemId) ?? 0] ??
+          "untouched",
+      ),
+    [arrangedProblems, shownStatusesInNumberOrder, indices],
+  );
+  // 条件に当たった問題と当たらなかった問題は、行を改めて並べるので、別々の絵にする。
+  const boards = useMemo(
+    () =>
+      [
+        { offset: 0, end: frontCount },
+        { offset: frontCount, end: problemCount },
+      ]
+        .filter(({ offset, end }) => end > offset)
+        .map(({ offset, end }) => ({
+          statuses: arrangedStatuses.slice(offset, end),
+          offset,
+        })),
+    [arrangedStatuses, frontCount, problemCount],
+  );
+  const placements = useMemo(
+    () => ({
+      front: { offset: 0, matchedCount: frontCount, problemCount },
+      back: { offset: frontCount, matchedCount: frontCount, problemCount },
+    }),
+    [frontCount, problemCount],
+  );
+
+  // ピースの形が列数によって変わるため、台紙の実測幅を追う。
   useLayoutEffect(() => {
     const grid = gridRef.current;
     if (grid === null) {
@@ -246,9 +246,6 @@ function ZukanProblemSheetContent({
     }
     function updateColumnCount() {
       setColumnCount(countGridColumns(grid));
-      if (grid !== null) {
-        reportWidth(grid.clientWidth);
-      }
     }
     updateColumnCount();
     if (typeof ResizeObserver === "undefined") {
@@ -258,6 +255,39 @@ function ZukanProblemSheetContent({
     observer.observe(grid);
     return () => observer.disconnect();
   }, []);
+
+  // マスを描くまで台紙に高さが無いので、描いてから送る。問題を選んで開いたときは、選んだマスへ寄せるので送らない。
+  useLayoutEffect(() => {
+    const scroller = scrollerRef.current;
+    const grid = gridRef.current;
+    const openingRow = openingRowRef.current;
+    if (
+      !drawsSquares ||
+      openingRow <= 0 ||
+      scroller === null ||
+      grid === null
+    ) {
+      return;
+    }
+    openingRowRef.current = 0;
+    // 行の高さから求めると端数がずれるので、その行の最初のマスの位置から送る。
+    const row = Math.floor(openingRow);
+    const firstSquare = findSquare(grid, row * countGridColumns(grid));
+    if (selectedIndex === null && firstSquare !== null) {
+      const square = firstSquare.getBoundingClientRect();
+      scroller.scrollTop +=
+        square.top -
+        grid.getBoundingClientRect().top +
+        (openingRow - row) * square.height;
+    }
+  }, [drawsSquares, selectedIndex, scrollerRef]);
+
+  // 選んだマスへ寄せる前に送り、離れたときに見えていたマスを動かさない。
+  useLayoutEffect(() => {
+    if (drawsSquares && returnedScrollTop !== null && scrollerRef.current) {
+      scrollerRef.current.scrollTop = returnedScrollTop;
+    }
+  }, [drawsSquares, returnedScrollTop, scrollerRef]);
 
   // 覆うものが退いて末尾の余白が減ると、末尾まで送っていた台紙はスクロール位置が詰められて跳ぶので、元の位置から滑らせて下ろす。
   useLayoutEffect(() => {
@@ -281,9 +311,8 @@ function ZukanProblemSheetContent({
     }
   }, [coveredBottomHeight, scrollerRef]);
 
-  // 条件を変えても選んだマスへは寄せ直さない。
-  // 下端を覆う高さは描いたあとに分かるので、選んだマスだけでなく覆う高さが変わったときも寄せ直す。
-  // biome-ignore lint/correctness/useExhaustiveDependencies: 覆う高さはスクロールの余白として描かれ、寄せる先を変える。
+  // 下端を覆う高さは描いたあとに分かり、マスは後から描くことがあるので、選んだマスだけでなく、覆う高さが変わったときとマスを描いたときも寄せ直す。
+  // biome-ignore lint/correctness/useExhaustiveDependencies: 覆う高さはスクロールの余白として描かれ、寄せる先を変える。マスを描くまでは寄せる先が無い。
   useLayoutEffect(() => {
     if (selectedIndex === null) {
       return;
@@ -292,7 +321,7 @@ function ZukanProblemSheetContent({
       block: "nearest",
       inline: "nearest",
     });
-  }, [selectedIndex, coveredBottomHeight]);
+  }, [selectedIndex, coveredBottomHeight, drawsSquares]);
 
   function selectSquare(problem: ZukanProblem) {
     setLastSelectedProblemId(problem.problemId);
@@ -358,55 +387,87 @@ function ZukanProblemSheetContent({
       // 押すときに大きく浮くマスが、台紙の端のマスでもスクロール領域で切れないよう、領域を盤の余白とページの余白へ広げ、内側に浮いたマスが収まる余白を取る。
       className="-mx-6 min-h-0 flex-1 scroll-pb-(--covered-bottom) overflow-y-auto overscroll-contain px-6 pt-4 pb-2 sm:-mx-7 sm:px-7 sm:pb-3 lg:pt-3 [scrollbar-width:none] lg:[scrollbar-width:thin]"
     >
-      {/* スクロールした行が台紙の上の数の真下で途切れて見えないよう、上端の余白の中で盤の色を重ねて薄れさせる。選んだマスはこの余白より内側へ寄せる。 */}
-      {/* 薄れは `mask-image` で作らない。iOS の Safari は mask をかけた要素の中身を低い解像度で描き、ピースの輪郭がぼやけるため。 */}
+      {/* ピースの輪郭をぼかさないよう、台紙へのマスクではなく背景を重ねる。 */}
       <div
         aria-hidden="true"
         className="pointer-events-none sticky -top-4 z-10 -mt-4 mb-1 h-3 bg-linear-to-b from-background"
       />
       <div
         ref={gridRef}
+        data-screen-shared="sheet"
         role="group"
         aria-label={`${getDifficultyLabel(difficulty)}の問題`}
         onClick={handleClick}
         onKeyDown={handleKeyDown}
+        onPointerOver={(event) => {
+          if (
+            event.pointerType === "mouse" &&
+            window.matchMedia?.("(hover: hover)").matches
+          ) {
+            setHoveredIndex(findSquareIndex(event.target));
+          }
+        }}
+        onPointerLeave={() => setHoveredIndex(null)}
+        onFocus={(event) => {
+          if (event.target.matches(":focus-visible")) {
+            setFocusedIndex(findSquareIndex(event.target));
+          }
+        }}
+        onBlur={() => setFocusedIndex(null)}
         style={
           {
-            "--wide-square-size": `${getWideSquareSizePx(problemsInNumberOrder.length)}px`,
-            "--narrow-square-size": `${getNarrowSquareSizePx(problemsInNumberOrder.length)}px`,
+            "--wide-square-size": `${getWideZukanSquareSizePx(problemsInNumberOrder.length)}px`,
+            "--narrow-square-size": `${getNarrowZukanSquareSizePx(problemsInNumberOrder.length)}px`,
+            backgroundColor: ZUKAN_SHEET_MATERIAL.boardColor,
           } as CSSProperties
         }
-        // 盤の幅をマスで埋め切るよう、マスは決めた大きさ以上で、列を等分して並べる。
         // 条件を変えるたびに多くのマスを置き直さないよう、マスは番号の順に置いたまま、当たらなかったマスを CSS の `order` で区切りの後ろへ並べて見せる。
-        className="isolate grid grid-cols-[repeat(auto-fill,minmax(var(--narrow-square-size),1fr))] lg:grid-cols-[repeat(auto-fill,minmax(var(--wide-square-size),1fr))] [&>[data-filtered-out]]:order-2"
+        className="relative isolate grid will-change-transform grid-cols-[repeat(auto-fill,minmax(var(--narrow-square-size),1fr))] lg:grid-cols-[repeat(auto-fill,minmax(var(--wide-square-size),1fr))] [&>[data-filtered-out]]:order-2"
       >
+        {drawsSquares &&
+          columnCount > 1 &&
+          boards.map(({ statuses, offset }) => {
+            const isFilteredOut =
+              matchedCount !== null && offset === frontCount;
+            return (
+              <ZukanSheetBoard
+                key={isFilteredOut ? "back" : "front"}
+                difficulty={difficulty}
+                statuses={statuses}
+                columnCount={columnCount}
+                placement={isFilteredOut ? placements.back : placements.front}
+                isFilteredOut={isFilteredOut}
+              />
+            );
+          })}
         {matchedCount === 0 && (
           <p className="col-span-full text-supporting text-muted-foreground">
             条件に当たる問題はありません
           </p>
         )}
-        {problemsInNumberOrder.map((problem, index) => (
-          <ZukanProblemSquare
-            key={problem.problemId}
-            problem={problem}
-            index={index}
-            pieceShape={findZukanPieceShape(
-              positions.get(problem.problemId) ?? index,
-              matchedCount ?? arrangedProblems.length,
-              arrangedProblems.length,
-              columnCount,
-            )}
-            numberDigitCount={numberDigitCount}
-            isTabStop={problem.problemId === tabStopProblemId}
-            isSelected={index === selectedIndex}
-            isFilteredOut={
-              matchedCount !== null &&
-              (positions.get(problem.problemId) ?? 0) >= matchedCount
-            }
-            change={changes?.get(problem.problemId) ?? null}
-            changeStage={changeStages?.get(problem.problemId) ?? null}
-          />
-        ))}
+        {(drawsSquares ? problemsInNumberOrder : NO_PROBLEMS).map(
+          (problem, index) => (
+            <ZukanProblemSquare
+              key={problem.problemId}
+              problem={problem}
+              index={index}
+              pieceShape={
+                pieceShapes[positions.get(problem.problemId) ?? index] ?? ""
+              }
+              numberDigitCount={numberDigitCount}
+              isTabStop={problem.problemId === tabStopProblemId}
+              isSelected={index === selectedIndex}
+              isPointed={index === hoveredIndex || index === focusedIndex}
+              isEnteringPlay={problem.problemId === enteringProblemId}
+              isFilteredOut={
+                matchedCount !== null &&
+                (positions.get(problem.problemId) ?? 0) >= matchedCount
+              }
+              change={changes?.get(problem.problemId) ?? null}
+              changeStage={changeStages?.get(problem.problemId) ?? null}
+            />
+          ),
+        )}
         {hasFilteredOut && (
           <div
             aria-hidden="true"
@@ -416,8 +477,8 @@ function ZukanProblemSheetContent({
         )}
       </div>
       {/* 覆われたところの余白は、領域の余白ではなく末尾の要素で取る。画面が低く、覆う高さが領域より高いときも、領域が縮めずにページをはみ出さないようにする。 */}
+      {/* 覆われたマスも詳細の上までスクロールして見られるようにする。 */}
       <div aria-hidden="true" className="h-(--covered-bottom)" />
-      {/* 盤の下端で途切れた行が、まだ続くと分かるよう、下端でも盤の色を重ねて薄れさせる。 */}
       <div
         aria-hidden="true"
         className="pointer-events-none sticky -bottom-2 z-10 -mt-3 h-3 bg-linear-to-t from-background sm:-bottom-3"
@@ -430,6 +491,4 @@ export const ZukanProblemSheet = memo(ZukanProblemSheetContent);
 
 export const _private = {
   findNextSquareIndex,
-  getWideSquareSizePx,
-  getNarrowSquareSizePx,
 };

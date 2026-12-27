@@ -48,7 +48,6 @@ describe("analyzeReflectionDifficulty", () => {
   });
 
   describe("外周ヒントが同じ配置が2つある問題", () => {
-    // 2つ目の斜め鏡を2行4列と3行3列のどちらに置いても、全外周ヒントが同じになる。
     const problem = toProblem(
       parseReflectionBoard(["/....", ".../.", ".....", ".....", "....."]),
     );

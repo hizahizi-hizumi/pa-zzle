@@ -1,4 +1,4 @@
-import type { PlayRecord } from "@/features/records/play-record";
+import type { PlayRecord } from "@pa-zzle/shared/records/play-record";
 
 export type PersonalBestMetricDefinition<MetricId extends string = string> = {
   id: MetricId;
@@ -6,13 +6,8 @@ export type PersonalBestMetricDefinition<MetricId extends string = string> = {
   getValue: (record: PlayRecord) => number | null;
 };
 
-/** 全ゲームの記録定義が持つ、評価点（100点満点）の指標の ID。 */
 export const PLAY_SCORE_METRIC_ID = "play-score";
 
-/**
- * クリアしたプレイの成績のうち、どのゲームでも同じ意味で読める事実。
- * 手数とミスは、それを数えて評価に使うゲームだけが持つ。
- */
 export type PlayRecordClearPerformance = {
   elapsedMs: number;
   moves?: { completionMoveCount: number; optimalMoveCount: number };
@@ -28,6 +23,69 @@ export type PlayRecordDefinition<MetricId extends string = string> = {
     record: PlayRecord,
   ) => PlayRecordClearPerformance | null;
 };
+
+type ReadablePlayRecord = PlayRecord & {
+  payload: { difficulty: string; performance: { elapsedMs: number } };
+};
+
+export function createPlayRecordValueReader<
+  GameRecord extends PlayRecord,
+  Value,
+>(
+  isReadable: (record: PlayRecord) => record is GameRecord,
+  readValue: (record: GameRecord) => Value,
+): (record: PlayRecord) => Value | null {
+  return (record) => (isReadable(record) ? readValue(record) : null);
+}
+
+type PlayRecordDefinitionSource<
+  GameRecord extends ReadablePlayRecord,
+  AdditionalMetricId extends string,
+> = {
+  gameId: string;
+  isRecord: (record: PlayRecord) => record is GameRecord;
+  getScore: (record: PlayRecord) => number | null;
+  getTimeDelta: (record: PlayRecord) => number | null;
+  additionalMetrics?: readonly PersonalBestMetricDefinition<AdditionalMetricId>[];
+  getClearCounts?: (
+    record: GameRecord,
+  ) => Omit<PlayRecordClearPerformance, "elapsedMs">;
+};
+
+export function createPlayRecordDefinition<
+  GameRecord extends ReadablePlayRecord,
+  AdditionalMetricId extends string = never,
+>({
+  gameId,
+  isRecord,
+  getScore,
+  getTimeDelta,
+  additionalMetrics = [],
+  getClearCounts,
+}: PlayRecordDefinitionSource<
+  GameRecord,
+  AdditionalMetricId
+>): PlayRecordDefinition<
+  typeof PLAY_SCORE_METRIC_ID | "time-delta-ms" | AdditionalMetricId
+> {
+  return {
+    gameId,
+    isRecord,
+    getComparisonKey: createPlayRecordValueReader(
+      isRecord,
+      ({ payload }) => payload.difficulty,
+    ),
+    getClearPerformance: createPlayRecordValueReader(isRecord, (record) => ({
+      elapsedMs: record.payload.performance.elapsedMs,
+      ...getClearCounts?.(record),
+    })),
+    personalBestMetrics: [
+      { id: PLAY_SCORE_METRIC_ID, direction: "higher", getValue: getScore },
+      { id: "time-delta-ms", direction: "lower", getValue: getTimeDelta },
+      ...additionalMetrics,
+    ],
+  };
+}
 
 export type PlayRecordMetricId<Definition extends PlayRecordDefinition> =
   Definition["personalBestMetrics"][number]["id"];

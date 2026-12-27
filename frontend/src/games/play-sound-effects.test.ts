@@ -1,7 +1,11 @@
 import { renderHook } from "@testing-library/react";
 
 import type { GameProgress } from "@/games/play";
-import { useClearSound, useOperationSound } from "@/games/play-sound-effects";
+import {
+  getNextOperationId,
+  useClearSound,
+  useOperationSound,
+} from "@/games/play-sound-effects";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -22,6 +26,28 @@ function renderOperationSound(
     { initialProps: { operation: initialOperation }, reactStrictMode: true },
   );
 }
+
+describe("getNextOperationId", () => {
+  const cases = [
+    { name: "知らせなし", restored: [], expected: 0 },
+    { name: "空の知らせ", restored: [null], expected: 0 },
+    { name: "知らせ1つ", restored: [createOperation(4)], expected: 5 },
+    {
+      name: "空を含む知らせ3つ",
+      restored: [createOperation(2), null, createOperation(7)],
+      expected: 8,
+    },
+  ];
+
+  test.each(cases)(
+    "読み戻した知らせの続きの番号を返すこと: $name",
+    ({ restored, expected }) => {
+      const nextId = getNextOperationId(...restored);
+
+      expect(nextId).toBe(expected);
+    },
+  );
+});
 
 describe("useOperationSound", () => {
   describe("画面を出した後に新しい操作を知らせた場合", () => {

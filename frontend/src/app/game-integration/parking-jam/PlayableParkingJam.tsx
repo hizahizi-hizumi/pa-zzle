@@ -1,8 +1,10 @@
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
 import { parkingJamCatalogEntry } from "@/app/game-integration/parking-jam/parking-jam-catalog-entry";
 import {
   type CompletedGamePlay,
   usePlayableGame,
 } from "@/app/game-integration/playable-game";
+import { useRequestedProblem } from "@/app/game-integration/requested-problem";
 import { createParkingJamDiagnosticSnapshot } from "@/games/parking-jam/diagnostics";
 import type { ParkingJamDifficulty } from "@/games/parking-jam/difficulty";
 import {
@@ -18,7 +20,6 @@ import type { ParkingJamProblemIdentity } from "@/games/parking-jam/problem/prob
 import { selectParkingJamProblemById } from "@/games/parking-jam/problem-selection";
 import { ParkingJamDiagnostics } from "@/games/parking-jam/ui/ParkingJamDiagnostics";
 import { ParkingJamPlay } from "@/games/parking-jam/ui/ParkingJamPlay";
-import type { ProblemId } from "@/games/problem-id";
 
 type PlayableParkingJamProps = {
   difficulty: ParkingJamDifficulty;
@@ -42,15 +43,12 @@ export function PlayableParkingJam({
   difficulty,
   problemId,
 }: PlayableParkingJamProps) {
-  const requestedProblem = selectParkingJamProblemById(difficulty, problemId);
-  if (requestedProblem === null)
-    throw new Error("指定された問題を復元できません");
-  const play = useParkingJamPlay(
+  const requestedProblem = useRequestedProblem(
+    selectParkingJamProblemById,
     difficulty,
-    requestedProblem,
-    undefined,
     problemId,
   );
+  const play = useParkingJamPlay(difficulty, requestedProblem, problemId);
   const { screenProps, diagnostics } = usePlayableGame({
     game: parkingJamCatalogEntry,
     play,
@@ -92,3 +90,5 @@ export function PlayableParkingJam({
     </>
   );
 }
+
+export const _private = { createPlayRecord };

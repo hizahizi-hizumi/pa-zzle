@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="四角に切れ">
+  <path d="M33 28V104M54 70V104M75 70V104M16 45H50M16 66H50M16 87H92" fill="none" stroke="var(--game-pictogram-soft)" stroke-width="2"/>
+  <path d="M14 26H52V68H94V106H14Z" fill="none" stroke="var(--game-pictogram-strong)" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M87 16V50M70 33H104" fill="none" stroke="var(--game-pictogram-soft)" stroke-width="2"/>
+  <rect x="68" y="14" width="38" height="38" rx="2" fill="none" stroke="var(--game-pictogram-strong)" stroke-width="4"/>
+</svg>

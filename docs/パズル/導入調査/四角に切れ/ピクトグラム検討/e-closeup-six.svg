@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="四角に切れ">
+  <path d="M41.33 37v42M62.67 37v42M20 58.0h64" fill="none" stroke="var(--game-pictogram-soft)" stroke-width="2"/>
+  <path d="M17 14V27H69V14M75 14V27H103M103 33H95V83H103M17 106V89H45V106M51 106V89H103" fill="none" stroke="var(--game-pictogram-soft)" stroke-width="2" stroke-linejoin="round"/>
+  <rect x="18" y="35" width="68" height="46" rx="2" fill="none" stroke="var(--game-pictogram-strong)" stroke-width="4"/>
+  <path d="M684 -20C1013 -20 1237 197 1237 498C1237 778 1041 979 778 979C615 979 471 901 404 771H394C394 1065 498 1247 695 1247C813 1247 896 1182 921 1077H1221C1191 1322 988 1510 695 1510C329 1510 94 1211 94 710C94 164 381 -20 684 -20ZM682 222C534 222 425 342 425 489C425 635 538 756 684 756C832 756 940 640 940 490C940 338 829 222 682 222Z" transform="matrix(0.00973 0 0 -0.00973 24.19 54.75)" fill="var(--game-pictogram-strong)"/>
+</svg>

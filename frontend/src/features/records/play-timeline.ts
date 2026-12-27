@@ -2,8 +2,11 @@ import {
   type AbandonedPlayAttempt,
   getAbandonedPlayAttempts,
   type PlayAttempt,
-} from "@/features/records/play-attempt";
-import type { PlayRecord } from "@/features/records/play-record";
+} from "@pa-zzle/shared/records/play-attempt";
+import {
+  CLOCK_SKEW_ALLOWANCE_MS,
+  type PlayRecord,
+} from "@pa-zzle/shared/records/play-record";
 
 export type PlayTimelineEntry =
   | { kind: "cleared"; playedAt: number; record: PlayRecord }
@@ -14,16 +17,13 @@ export type PlayTimelineDay = {
   newestFirstEntries: readonly PlayTimelineEntry[];
 };
 
-/** 0 は遊んでいない日。 */
 export type PlayAmountLevel = 0 | 1 | 2 | 3;
 
 export type PlayCalendarDay = {
   dayStart: number;
-  /** まだ来ていない日は `null`。 */
   level: PlayAmountLevel | null;
 };
 
-/** 日曜から土曜の7日。 */
 export type PlayCalendarWeek = readonly PlayCalendarDay[];
 
 export const PLAY_CALENDAR_WEEK_COUNT = 13;
@@ -55,7 +55,6 @@ export function listPlayTimelineEntries(
   return entries.sort((left, right) => right.playedAt - left.playedAt);
 }
 
-/** 時刻を含む日の0時（端末の時刻）の時刻。 */
 export function getDayStart(time: number): number {
   const date = new Date(time);
   return new Date(
@@ -65,7 +64,6 @@ export function getDayStart(time: number): number {
   ).getTime();
 }
 
-/** 新しい順の時間の流れを、遊んだ日ごとにまとめる。日も新しい順。 */
 export function groupPlayTimelineByDay(
   entries: readonly PlayTimelineEntry[],
 ): PlayTimelineDay[] {
@@ -99,10 +97,6 @@ function addDays(dayStart: number, days: number): number {
   ).getTime();
 }
 
-/**
- * 今日を含む週までの直近の週を、日曜始まりの週ごとに、古い週から並べる。各日には、その日の時間の流れの件数から遊んだ量の段階を添える。
- * 今日より後の日は、まだ来ていない日とする。
- */
 export function createPlayCalendar(
   newestFirstEntries: readonly PlayTimelineEntry[],
   now: number,
@@ -119,7 +113,10 @@ export function createPlayCalendar(
       // 新しい順なので、ここから先はカレンダーより前の日だけになる。
       break;
     }
-    const dayStart = getDayStart(playedAt);
+    if (playedAt > now + CLOCK_SKEW_ALLOWANCE_MS) {
+      continue;
+    }
+    const dayStart = Math.min(getDayStart(playedAt), today);
     playCounts.set(dayStart, (playCounts.get(dayStart) ?? 0) + 1);
   }
 

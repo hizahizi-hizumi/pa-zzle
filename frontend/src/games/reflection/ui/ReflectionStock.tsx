@@ -1,3 +1,6 @@
+import type { CSSProperties } from "react";
+
+import { playPartStyles } from "@/components/play-part-styles";
 import { useTouchTap } from "@/components/touch-tap";
 import {
   type ReflectionInventory,
@@ -6,13 +9,17 @@ import {
 } from "@/games/reflection/puzzle/board";
 import type { ReflectionSelection } from "@/games/reflection/session/session";
 import {
+  FIGURE_WIDTH_PX,
+  STOCK_HEIGHT_PX,
+  stockPieceSidePx,
+} from "@/games/reflection/ui/board/board-geometry";
+import {
   filterReflectionCues,
   type ReflectionCue,
 } from "@/games/reflection/ui/board/cue";
 import { ReflectionCueLayer } from "@/games/reflection/ui/board/ReflectionCueLayer";
 import { ReflectionPieceIcon } from "@/games/reflection/ui/board/ReflectionPieceIcon";
 import { reflectionPieceLabels } from "@/games/reflection/ui/piece-label";
-import { reflectionPieceBarClassNames } from "@/games/reflection/ui/reflection-tone";
 import { cn } from "@/lib/utils";
 
 type ReflectionStockProps = {
@@ -25,7 +32,44 @@ type ReflectionStockProps = {
   cues?: readonly ReflectionCue[];
 };
 
-/** キーボードの数字キーもこの順に対応する。 */
+function getStockLength(px: number): string {
+  return `calc(var(--reflection-stock-px) * ${px})`;
+}
+
+/** 1種類分のピースと数を、はみ出さずに並べられる幅。 */
+const pieceKeyWidthPx = {
+  roomy: 58,
+  crowded: 49,
+} as const satisfies Record<keyof typeof stockPieceSidePx, number>;
+
+function getTrayStyle(
+  kindCount: number,
+  density: keyof typeof stockPieceSidePx,
+): CSSProperties {
+  // 小さい図でも、隣へはみ出さない限り、絵を見分けられる大きさを残す。
+  const smallestPx = `min(0.7px, 100cqw / ${kindCount * pieceKeyWidthPx[density]})`;
+  return {
+    // 並びが FIGURE_WIDTH_PX × STOCK_HEIGHT_PX のときの px。
+    "--reflection-stock-px": `max(${smallestPx}, min(100cqw / ${FIGURE_WIDTH_PX}, 100cqh / ${STOCK_HEIGHT_PX}))`,
+  } as CSSProperties;
+}
+
+const layoutClassNames = {
+  roomy: {
+    gap: "gap-[calc(var(--reflection-stock-px)*3)]",
+    count: "text-[length:calc(var(--reflection-stock-px)*15)]",
+  },
+  crowded: {
+    gap: "gap-[calc(var(--reflection-stock-px)*2.5)]",
+    count: "text-[length:calc(var(--reflection-stock-px)*13)]",
+  },
+} as const satisfies Record<keyof typeof stockPieceSidePx, unknown>;
+
+/** ピースの絵は一辺の両端に余白を持つので、数との間が開きすぎないよう左右を詰める。 */
+const PIECE_SIDE_MARGIN_RATIO = 0.1;
+
+const MAXIMUM_ROOMY_KINDS = 5;
+
 export function listReflectionStockPieces(
   inventory: ReflectionInventory,
 ): ReflectionPiece[] {
@@ -44,6 +88,13 @@ export function ReflectionStock({
   const returning = !disabled && selection?.type === "cell";
   const returnTargetPiece = returning ? selectedBoardPiece : null;
   const pieces = listReflectionStockPieces(inventory);
+  const density = pieces.length > MAXIMUM_ROOMY_KINDS ? "crowded" : "roomy";
+  const pieceSidePx = stockPieceSidePx[density];
+  const pieceStyle = {
+    width: getStockLength(pieceSidePx),
+    height: getStockLength(pieceSidePx),
+    marginInline: getStockLength(-pieceSidePx * PIECE_SIDE_MARGIN_RATIO),
+  } satisfies CSSProperties;
   const { getTapHandlers } = useTouchTap();
 
   return (
@@ -54,49 +105,64 @@ export function ReflectionStock({
           ? "ストック（同じ種類を押すと戻す・別の種類を押すと置き換える）"
           : "ストック"
       }
-      className="relative mx-auto flex w-full max-w-md justify-center gap-1 p-1 sm:gap-1.5"
+      className="relative size-full [container-type:size]"
     >
-      {pieces.map(function renderPiece(piece) {
-        const remaining = stock[piece];
-        const selected =
-          selection?.type === "stock" && selection.piece === piece;
-        return (
-          <button
-            key={piece}
-            type="button"
-            aria-label={`${reflectionPieceLabels[piece]} 残り${remaining}`}
-            aria-pressed={selected}
-            disabled={
-              disabled || (remaining === 0 && piece !== returnTargetPiece)
-            }
-            {...getTapHandlers(() => onSelectStockPiece(piece))}
-            className={cn(
-              "relative flex h-11 min-w-0 max-w-16 flex-1 touch-manipulation select-none items-center justify-center text-foreground outline-none transition-[background-color,color,opacity] duration-(--duration-fast) focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset enabled:hover:bg-accent/60 enabled:active:bg-accent disabled:opacity-40",
-            )}
-          >
-            <ReflectionCueLayer
-              cues={filterReflectionCues(cues, { type: "stock", piece })}
-              place="stock"
-            />
-            {selected || piece === returnTargetPiece ? (
-              <span
-                aria-hidden="true"
-                data-selection-mark={selected ? "" : undefined}
-                data-return-target={selected ? undefined : ""}
-                className={cn(
-                  "pointer-events-none absolute inset-x-[25%] bottom-0 h-[3px]",
-                  reflectionPieceBarClassNames[piece],
-                  !selected && "opacity-35",
-                )}
+      <div
+        style={getTrayStyle(pieces.length, density)}
+        className="flex size-full justify-center gap-play-pieces"
+      >
+        {pieces.map(function renderPiece(piece) {
+          const remaining = stock[piece];
+          const selected =
+            selection?.type === "stock" && selection.piece === piece;
+          const returnTarget = piece === returnTargetPiece;
+          const spent = remaining === 0 && !returnTarget;
+          return (
+            <button
+              key={piece}
+              type="button"
+              aria-label={`${reflectionPieceLabels[piece]} 残り${remaining}`}
+              aria-pressed={selected}
+              data-selection-mark={selected ? "" : undefined}
+              data-return-target={returnTarget ? "" : undefined}
+              disabled={disabled || spent}
+              {...getTapHandlers(() => onSelectStockPiece(piece))}
+              className={cn(
+                "relative flex min-w-0 max-w-[calc(var(--reflection-stock-px)*82)] flex-1 touch-manipulation pr-[calc(var(--reflection-stock-px)*4)] select-none items-center justify-center outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-play-given",
+                spent
+                  ? playPartStyles.slot
+                  : selected
+                    ? playPartStyles.selectedFace
+                    : returnTarget
+                      ? playPartStyles.relatedFace
+                      : cn(playPartStyles.touch, playPartStyles.touchHover),
+                layoutClassNames[density].gap,
+              )}
+            >
+              <ReflectionCueLayer
+                cues={filterReflectionCues(cues, { type: "stock", piece })}
+                place="stock"
               />
-            ) : null}
-            <ReflectionPieceIcon piece={piece} size="stock" />
-            <span className="absolute right-1 bottom-0.5 font-mono text-[0.6875rem] leading-none font-semibold tabular-nums text-muted-foreground">
-              {remaining}
-            </span>
-          </button>
-        );
-      })}
+              <span className="shrink-0" style={pieceStyle}>
+                <ReflectionPieceIcon
+                  piece={piece}
+                  place={{ type: "stock", density }}
+                  spent={spent}
+                />
+              </span>
+              <span
+                className={cn(
+                  "relative w-[1.25em] text-center leading-none whitespace-nowrap",
+                  spent ? playPartStyles.done : playPartStyles.given,
+                  layoutClassNames[density].count,
+                )}
+              >
+                ×{remaining}
+              </span>
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 }

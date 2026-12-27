@@ -9,6 +9,7 @@ type GameResultMomentProps = {
   level: GameResultLevel;
   score: number;
   skipReveal: boolean;
+  waitsToReveal: boolean;
   improvement?: ResultRecordImprovement;
   comparison?: ResultRecordComparison;
 };
@@ -17,6 +18,7 @@ export function GameResultMoment({
   level,
   score,
   skipReveal,
+  waitsToReveal,
   improvement,
   comparison,
 }: GameResultMomentProps) {
@@ -36,6 +38,7 @@ export function GameResultMoment({
         level={level}
         score={score}
         countUp={!skipReveal}
+        waitsToReveal={waitsToReveal}
         improvement={improvement}
         comparison={comparison}
       />

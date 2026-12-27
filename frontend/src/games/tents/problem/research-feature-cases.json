@@ -1,0 +1,1604 @@
+{
+  "about": "導入調査の調査コード tents_zukan.py の移植の期待値（tents_zukan.expected.json）の全問。T は木。",
+  "cases": [
+    {
+      "rows": [
+        ".....T.",
+        "T..T...",
+        "....TT.",
+        ".......",
+        ".T.....",
+        ".T...T.",
+        "T..T..."
+      ],
+      "features": { "size": 7, "treeCount": 10, "isolatedTreeCount": 4 }
+    },
+    {
+      "rows": [
+        "..T....",
+        "...T..T",
+        ".T.....",
+        "......T",
+        ".T...T.",
+        "...T...",
+        ".T...T."
+      ],
+      "features": { "size": 7, "treeCount": 10, "isolatedTreeCount": 6 }
+    },
+    {
+      "rows": [
+        "..T....",
+        "......T",
+        "....T..",
+        ".T.....",
+        "...T...",
+        "......T",
+        ".T..T.T"
+      ],
+      "features": { "size": 7, "treeCount": 9, "isolatedTreeCount": 7 }
+    },
+    {
+      "rows": [
+        "...T...",
+        "T.....T",
+        ".......",
+        "..T....",
+        "......T",
+        "..T....",
+        ".T.T..."
+      ],
+      "features": { "size": 7, "treeCount": 8, "isolatedTreeCount": 5 }
+    },
+    {
+      "rows": [
+        "....T..",
+        "T......",
+        "..T....",
+        "......T",
+        "...T...",
+        ".T.....",
+        "T......"
+      ],
+      "features": { "size": 7, "treeCount": 7, "isolatedTreeCount": 5 }
+    },
+    {
+      "rows": [
+        ".......",
+        ".TT...T",
+        ".T.T...",
+        "T....T.",
+        ".......",
+        "..T....",
+        ".....T."
+      ],
+      "features": { "size": 7, "treeCount": 9, "isolatedTreeCount": 4 }
+    },
+    {
+      "rows": [
+        ".T.T...",
+        "T......",
+        "......T",
+        ".TT....",
+        "......T",
+        ".T...T.",
+        "...T..T"
+      ],
+      "features": { "size": 7, "treeCount": 11, "isolatedTreeCount": 4 }
+    },
+    {
+      "rows": ["..T...", ".....T", ".T.T..", "..T...", "T.....", ".T...T"],
+      "features": { "size": 6, "treeCount": 8, "isolatedTreeCount": 3 }
+    },
+    {
+      "rows": [
+        ".T....T",
+        "...T...",
+        "......T",
+        "T......",
+        "....T..",
+        ".......",
+        ".T.T.T."
+      ],
+      "features": { "size": 7, "treeCount": 9, "isolatedTreeCount": 9 }
+    },
+    {
+      "rows": [
+        "..T....",
+        "....TT.",
+        ".T.....",
+        "...T.T.",
+        "....T..",
+        "......T",
+        "TT....."
+      ],
+      "features": { "size": 7, "treeCount": 10, "isolatedTreeCount": 3 }
+    },
+    {
+      "rows": [
+        ".T.....",
+        "T..T...",
+        ".....T.",
+        "T.T....",
+        "....TT.",
+        "..T....",
+        "..T..T."
+      ],
+      "features": { "size": 7, "treeCount": 11, "isolatedTreeCount": 5 }
+    },
+    {
+      "rows": [
+        ".T.....",
+        "...T..T",
+        "TT.....",
+        "T.....T",
+        "..T...T",
+        ".......",
+        "T..T..."
+      ],
+      "features": { "size": 7, "treeCount": 11, "isolatedTreeCount": 6 }
+    },
+    {
+      "rows": [
+        ".T...T.",
+        "...T..T",
+        "....T..",
+        ".......",
+        "...T.T.",
+        "....T.T",
+        "T...T.."
+      ],
+      "features": { "size": 7, "treeCount": 11, "isolatedTreeCount": 2 }
+    },
+    {
+      "rows": [
+        "....T..",
+        "T....T.",
+        "..T.T..",
+        "T...T..",
+        ".......",
+        ".T....T",
+        "......."
+      ],
+      "features": { "size": 7, "treeCount": 9, "isolatedTreeCount": 5 }
+    },
+    {
+      "rows": [
+        "T.T....",
+        ".....T.",
+        "..T....",
+        ".......",
+        "T...T..",
+        "...T..T",
+        "......."
+      ],
+      "features": { "size": 7, "treeCount": 8, "isolatedTreeCount": 6 }
+    },
+    {
+      "rows": [
+        ".T.....",
+        "...T.T.",
+        "......T",
+        "..T....",
+        ".T.T.T.",
+        "T...T..",
+        ".....T."
+      ],
+      "features": { "size": 7, "treeCount": 11, "isolatedTreeCount": 2 }
+    },
+    {
+      "rows": [
+        "..T....",
+        ".T...T.",
+        "T..T...",
+        "T...T..",
+        "......T",
+        ".......",
+        "....T.."
+      ],
+      "features": { "size": 7, "treeCount": 9, "isolatedTreeCount": 3 }
+    },
+    {
+      "rows": [
+        ".......",
+        ".T.T...",
+        "..T....",
+        ".....T.",
+        ".T.T...",
+        ".......",
+        "T..T.T."
+      ],
+      "features": { "size": 7, "treeCount": 9, "isolatedTreeCount": 6 }
+    },
+    {
+      "rows": [
+        ".......",
+        "..T..T.",
+        "T....TT",
+        "..T....",
+        "...T...",
+        ".T...T.",
+        "...T..T"
+      ],
+      "features": { "size": 7, "treeCount": 11, "isolatedTreeCount": 4 }
+    },
+    {
+      "rows": ["....T.", "T....T", "...T..", "..T..T", "....T.", ".T...."],
+      "features": { "size": 6, "treeCount": 8, "isolatedTreeCount": 2 }
+    },
+    {
+      "rows": [".T....", "T.....", "...T..", "......", "T.....", "....T."],
+      "features": { "size": 6, "treeCount": 5, "isolatedTreeCount": 3 }
+    },
+    {
+      "rows": [
+        "T..T...",
+        ".T....T",
+        "T...T..",
+        ".T....T",
+        ".......",
+        "T..T...",
+        ".....T."
+      ],
+      "features": { "size": 7, "treeCount": 11, "isolatedTreeCount": 7 }
+    },
+    {
+      "rows": [
+        "...T...",
+        "..T....",
+        ".T...T.",
+        "......T",
+        "..T.T..",
+        ".T...T.",
+        "......."
+      ],
+      "features": { "size": 7, "treeCount": 9, "isolatedTreeCount": 0 }
+    },
+    {
+      "rows": [
+        "..T....",
+        "T...T..",
+        "..T...T",
+        "T......",
+        "...T..T",
+        ".......",
+        "T....T."
+      ],
+      "features": { "size": 7, "treeCount": 10, "isolatedTreeCount": 10 }
+    },
+    {
+      "rows": [
+        ".....T..",
+        ".T.....T",
+        "........",
+        "T...T.T.",
+        "T...T...",
+        ".....T..",
+        "..T.T.T.",
+        "........"
+      ],
+      "features": { "size": 8, "treeCount": 12, "isolatedTreeCount": 5 }
+    },
+    {
+      "rows": [
+        ".T...T..",
+        "T..T....",
+        ".......T",
+        "T.T..T..",
+        ".......T",
+        "..T.....",
+        "T......T",
+        ".T......"
+      ],
+      "features": { "size": 8, "treeCount": 13, "isolatedTreeCount": 9 }
+    },
+    {
+      "rows": [
+        ".T....T.",
+        ".......T",
+        ".....T..",
+        "...T....",
+        "T...T...",
+        "......T.",
+        "T...T...",
+        "..T....."
+      ],
+      "features": { "size": 8, "treeCount": 11, "isolatedTreeCount": 7 }
+    },
+    {
+      "rows": [
+        "T......",
+        "..T.T..",
+        ".....T.",
+        "...T...",
+        ".T.....",
+        "TT..T..",
+        "......T"
+      ],
+      "features": { "size": 7, "treeCount": 10, "isolatedTreeCount": 5 }
+    },
+    {
+      "rows": [
+        "....T..",
+        ".T....T",
+        "...T...",
+        "TT.....",
+        "...TTT.",
+        ".....T.",
+        ".T....."
+      ],
+      "features": { "size": 7, "treeCount": 11, "isolatedTreeCount": 5 }
+    },
+    {
+      "rows": [
+        "....T..",
+        ".T.....",
+        "....T.T",
+        ".......",
+        "..T...T",
+        "T......",
+        "...T..."
+      ],
+      "features": { "size": 7, "treeCount": 8, "isolatedTreeCount": 8 }
+    },
+    {
+      "rows": [
+        "..T.....",
+        "....T..T",
+        "...T....",
+        ".T...TT.",
+        "....T...",
+        "T..T.T..",
+        "........",
+        "......T."
+      ],
+      "features": { "size": 8, "treeCount": 12, "isolatedTreeCount": 5 }
+    },
+    {
+      "rows": [
+        "...T.T.",
+        "T...T..",
+        ".......",
+        "..TT..T",
+        "TT....T",
+        ".......",
+        "...T..."
+      ],
+      "features": { "size": 7, "treeCount": 11, "isolatedTreeCount": 2 }
+    },
+    {
+      "rows": [
+        "...T....",
+        ".T......",
+        "....T..T",
+        "..T.....",
+        "...T...T",
+        ".....T..",
+        "..T.....",
+        "...T.T.."
+      ],
+      "features": { "size": 8, "treeCount": 11, "isolatedTreeCount": 7 }
+    },
+    {
+      "rows": [
+        ".....T.",
+        ".T.T...",
+        ".......",
+        "..TT...",
+        "......T",
+        "T..T...",
+        "......."
+      ],
+      "features": { "size": 7, "treeCount": 8, "isolatedTreeCount": 6 }
+    },
+    {
+      "rows": [
+        "........",
+        "T.T....T",
+        "....T...",
+        ".T......",
+        "T.....T.",
+        ".....T.T",
+        "..T.....",
+        "T....T.."
+      ],
+      "features": { "size": 8, "treeCount": 12, "isolatedTreeCount": 7 }
+    },
+    {
+      "rows": [
+        "....T...",
+        ".......T",
+        ".T......",
+        ".......T",
+        "..T.....",
+        "....T...",
+        "T.....T.",
+        "..T.T..."
+      ],
+      "features": { "size": 8, "treeCount": 10, "isolatedTreeCount": 10 }
+    },
+    {
+      "rows": [
+        "....T..",
+        "..T....",
+        ".T.....",
+        ".....T.",
+        ".T..T..",
+        "......T",
+        "...T..."
+      ],
+      "features": { "size": 7, "treeCount": 8, "isolatedTreeCount": 4 }
+    },
+    {
+      "rows": [
+        ".T.T...T",
+        ".T......",
+        ".T......",
+        "........",
+        "..T.T...",
+        "...T...T",
+        "....T...",
+        "T.....T."
+      ],
+      "features": { "size": 8, "treeCount": 12, "isolatedTreeCount": 5 }
+    },
+    {
+      "rows": [
+        "......T.",
+        "...T....",
+        ".T...T..",
+        "...T.T.T",
+        "........",
+        "....T...",
+        ".T....T.",
+        "T....T.."
+      ],
+      "features": { "size": 8, "treeCount": 12, "isolatedTreeCount": 6 }
+    },
+    {
+      "rows": [
+        "..T.....",
+        ".T......",
+        ".......T",
+        ".....T..",
+        "..T.....",
+        "T.....T.",
+        "...T....",
+        ".T...T.T"
+      ],
+      "features": { "size": 8, "treeCount": 11, "isolatedTreeCount": 9 }
+    },
+    {
+      "rows": [
+        "...T.T.",
+        "TT.T...",
+        ".....T.",
+        "....T..",
+        ".......",
+        "T....TT",
+        "..T...."
+      ],
+      "features": { "size": 7, "treeCount": 11, "isolatedTreeCount": 3 }
+    },
+    {
+      "rows": [
+        ".......",
+        ".T.....",
+        "..T...T",
+        ".T..T..",
+        ".......",
+        "...T...",
+        ".T....T"
+      ],
+      "features": { "size": 7, "treeCount": 8, "isolatedTreeCount": 5 }
+    },
+    {
+      "rows": [
+        ".T.TT.T.",
+        "T.......",
+        ".....T.T",
+        ".T......",
+        "...T....",
+        ".T......",
+        ".....T..",
+        "..T.T.T."
+      ],
+      "features": { "size": 8, "treeCount": 14, "isolatedTreeCount": 7 }
+    },
+    {
+      "rows": [
+        "T......",
+        "...T...",
+        "....T..",
+        ".T.....",
+        "...T.T.",
+        "T......",
+        "..T...T"
+      ],
+      "features": { "size": 7, "treeCount": 9, "isolatedTreeCount": 7 }
+    },
+    {
+      "rows": [
+        ".T.....",
+        ".......",
+        ".T.....",
+        "....T..",
+        "T......",
+        ".....T.",
+        ".T.T..."
+      ],
+      "features": { "size": 7, "treeCount": 7, "isolatedTreeCount": 7 }
+    },
+    {
+      "rows": [
+        "T.....T.",
+        "..T.T...",
+        "..T....T",
+        "T....T..",
+        ".T.....T",
+        "T..T.T..",
+        "........",
+        "......T."
+      ],
+      "features": { "size": 8, "treeCount": 14, "isolatedTreeCount": 9 }
+    },
+    {
+      "rows": [
+        ".......",
+        "TT.....",
+        "....T..",
+        ".T...T.",
+        ".T.T...",
+        "..T....",
+        "......."
+      ],
+      "features": { "size": 7, "treeCount": 8, "isolatedTreeCount": 0 }
+    },
+    {
+      "rows": [
+        "....T.T.",
+        ".T......",
+        "....TT..",
+        "........",
+        "T.T....T",
+        "....T...",
+        "..T.....",
+        "T...T.T."
+      ],
+      "features": { "size": 8, "treeCount": 13, "isolatedTreeCount": 11 }
+    },
+    {
+      "rows": [
+        "..T....T.",
+        "T........",
+        "..T..T...",
+        ".........",
+        "T..T....T",
+        "......T..",
+        "....T....",
+        "T........",
+        "...T.T..T"
+      ],
+      "features": { "size": 9, "treeCount": 14, "isolatedTreeCount": 14 }
+    },
+    {
+      "rows": [
+        ".......T.",
+        "...T.....",
+        ".....T...",
+        "T....T..T",
+        "...T.....",
+        "T...T.T..",
+        "........T",
+        ".........",
+        "..TT...T."
+      ],
+      "features": { "size": 9, "treeCount": 14, "isolatedTreeCount": 8 }
+    },
+    {
+      "rows": [
+        ".......T.",
+        ".T..TT...",
+        ".....T...",
+        ".TT.....T",
+        ".........",
+        ".T..T.T..",
+        "......T..",
+        "..T.....T",
+        "..T..T..."
+      ],
+      "features": { "size": 9, "treeCount": 16, "isolatedTreeCount": 7 }
+    },
+    {
+      "rows": [
+        "......T..",
+        ".T.....T.",
+        "T...T....",
+        ".....T...",
+        "..T.....T",
+        ".........",
+        ".........",
+        "T....T...",
+        "...TT..T."
+      ],
+      "features": { "size": 9, "treeCount": 13, "isolatedTreeCount": 4 }
+    },
+    {
+      "rows": [
+        "..T......",
+        ".....T.T.",
+        ".T.T.....",
+        "......T..",
+        "........T",
+        ".........",
+        ".T.T...T.",
+        "....TT..T",
+        "........."
+      ],
+      "features": { "size": 9, "treeCount": 13, "isolatedTreeCount": 8 }
+    },
+    {
+      "rows": [
+        ".....T...",
+        ".....T...",
+        ".........",
+        "T..T...T.",
+        ".....T...",
+        "....T...T",
+        ".T..T....",
+        "........T",
+        "T...T.T.."
+      ],
+      "features": { "size": 9, "treeCount": 14, "isolatedTreeCount": 9 }
+    },
+    {
+      "rows": [
+        "T.....T..",
+        "...T....T",
+        "...T..T..",
+        ".T.......",
+        "....TT.T.",
+        ".T.......",
+        "..T......",
+        ".T..T.TT.",
+        "........."
+      ],
+      "features": { "size": 9, "treeCount": 16, "isolatedTreeCount": 7 }
+    },
+    {
+      "rows": [
+        "......T.",
+        ".T...T..",
+        ".......T",
+        "T.T.....",
+        "....T...",
+        "......TT",
+        "........",
+        "T....T.."
+      ],
+      "features": { "size": 8, "treeCount": 11, "isolatedTreeCount": 7 }
+    },
+    {
+      "rows": [
+        "..T.....",
+        ".....T.T",
+        "T.......",
+        "...T..T.",
+        "T.....T.",
+        "...T....",
+        ".T...TT.",
+        "........"
+      ],
+      "features": { "size": 8, "treeCount": 12, "isolatedTreeCount": 8 }
+    },
+    {
+      "rows": [
+        ".T.......",
+        "....T.T..",
+        "T.......T",
+        ".....T.T.",
+        "....T....",
+        "..T......",
+        ".........",
+        "..T.T..T.",
+        "T.......T"
+      ],
+      "features": { "size": 9, "treeCount": 14, "isolatedTreeCount": 8 }
+    },
+    {
+      "rows": [
+        ".........",
+        "T..T..T..",
+        "T......T.",
+        ".TT.....T",
+        "......T..",
+        "...T....T",
+        "......TT.",
+        ".TT.....T",
+        "........."
+      ],
+      "features": { "size": 9, "treeCount": 16, "isolatedTreeCount": 3 }
+    },
+    {
+      "rows": [
+        ".......T.",
+        "T.T.T.T..",
+        "...T...T.",
+        ".T...T...",
+        ".......T.",
+        ".T...T...",
+        ".........",
+        "...T..T.T",
+        ".T...T..."
+      ],
+      "features": { "size": 9, "treeCount": 17, "isolatedTreeCount": 9 }
+    },
+    {
+      "rows": [
+        ".T.T...T.",
+        "...T.....",
+        ".T...T...",
+        "......T.T",
+        "T..T.....",
+        ".........",
+        "........T",
+        ".T.TT....",
+        ".T.....T."
+      ],
+      "features": { "size": 9, "treeCount": 16, "isolatedTreeCount": 8 }
+    },
+    {
+      "rows": [
+        "......T..",
+        ".T..T....",
+        "........T",
+        "..T...T..",
+        "T.T......",
+        ".........",
+        ".....T.T.",
+        "T.T......",
+        "....T...."
+      ],
+      "features": { "size": 9, "treeCount": 13, "isolatedTreeCount": 11 }
+    },
+    {
+      "rows": [
+        ".T..T.T.",
+        ".....T..",
+        "..T....T",
+        ".T..T...",
+        "........",
+        "..T.....",
+        "T...T...",
+        ".T.....T"
+      ],
+      "features": { "size": 8, "treeCount": 13, "isolatedTreeCount": 6 }
+    },
+    {
+      "rows": [
+        ".T.T.T.T.",
+        "........T",
+        ".....T...",
+        "T..T...T.",
+        "....TT...",
+        "......T..",
+        "...T.....",
+        "T....T..T",
+        "......T.."
+      ],
+      "features": { "size": 9, "treeCount": 17, "isolatedTreeCount": 9 }
+    },
+    {
+      "rows": [
+        "..T..T...",
+        ".T....T..",
+        "...T..T..",
+        ".T.....T.",
+        ".........",
+        "T.......T",
+        "T...T.T..",
+        ".........",
+        "...T....."
+      ],
+      "features": { "size": 9, "treeCount": 14, "isolatedTreeCount": 6 }
+    },
+    {
+      "rows": [
+        ".T.......",
+        ".......T.",
+        ".....T...",
+        "...T....T",
+        "T........",
+        "..T..T...",
+        "T........",
+        ".....T..T",
+        ".T..T...."
+      ],
+      "features": { "size": 9, "treeCount": 13, "isolatedTreeCount": 11 }
+    },
+    {
+      "rows": [
+        ".T.......",
+        "..T.T.T.T",
+        ".T.....T.",
+        "...T.....",
+        ".T....T..",
+        ".........",
+        "T..T.....",
+        ".....T...",
+        "..T....T."
+      ],
+      "features": { "size": 9, "treeCount": 15, "isolatedTreeCount": 9 }
+    },
+    {
+      "rows": [
+        ".T...T..",
+        "T.......",
+        ".T..T.T.",
+        "........",
+        "..T...T.",
+        ".T......",
+        "....T..T",
+        ".T...T.."
+      ],
+      "features": { "size": 8, "treeCount": 13, "isolatedTreeCount": 6 }
+    },
+    {
+      "rows": [
+        "........",
+        "T.T.....",
+        ".......T",
+        "T....T..",
+        "....T...",
+        "..T...T.",
+        "..T..T..",
+        "........"
+      ],
+      "features": { "size": 8, "treeCount": 10, "isolatedTreeCount": 4 }
+    },
+    {
+      "rows": [
+        ".T.......",
+        "T.T.T..T.",
+        "......T..",
+        "...T..T..",
+        ".......T.",
+        "..T......",
+        "T....T.T.",
+        ".....T..T",
+        "T.T...T.."
+      ],
+      "features": { "size": 9, "treeCount": 18, "isolatedTreeCount": 6 }
+    },
+    {
+      "rows": [
+        "..T...T..",
+        ".T...T.T.",
+        "..T......",
+        "T.......T",
+        ".T...T...",
+        "....T....",
+        ".......T.",
+        "TTT...T.T",
+        "........."
+      ],
+      "features": { "size": 9, "treeCount": 17, "isolatedTreeCount": 1 }
+    },
+    {
+      "rows": [
+        "..T.......",
+        "T.....TT.T",
+        "..........",
+        "...T.T....",
+        "......T...",
+        "T.........",
+        "T..T.T....",
+        ".......T..",
+        "...T..T...",
+        ".........."
+      ],
+      "features": { "size": 10, "treeCount": 15, "isolatedTreeCount": 7 }
+    },
+    {
+      "rows": [
+        ".T........",
+        "...T.....T",
+        ".....T....",
+        "..TT....T.",
+        ".....T....",
+        ".T.......T",
+        "...TT...T.",
+        ".T...T....",
+        ".........T",
+        "..T.T...T."
+      ],
+      "features": { "size": 10, "treeCount": 19, "isolatedTreeCount": 10 }
+    },
+    {
+      "rows": [
+        "....T.....",
+        ".T..T...TT",
+        ".T........",
+        "..........",
+        "......T..T",
+        "..T.......",
+        ".T........",
+        "...T...TT.",
+        ".T........",
+        ".....T..T."
+      ],
+      "features": { "size": 10, "treeCount": 16, "isolatedTreeCount": 6 }
+    },
+    {
+      "rows": [
+        "..T.....T.",
+        "T......T..",
+        ".......T..",
+        "....T....T",
+        "T...T.T...",
+        "......T...",
+        "TT........",
+        "....T....T",
+        ".T....T...",
+        "....T....."
+      ],
+      "features": { "size": 10, "treeCount": 18, "isolatedTreeCount": 9 }
+    },
+    {
+      "rows": [
+        "...TT.....",
+        "T......T..",
+        "....T.....",
+        ".T........",
+        "...TT.T...",
+        "........T.",
+        "...T......",
+        "T........T",
+        "....T..T..",
+        "..T......."
+      ],
+      "features": { "size": 10, "treeCount": 16, "isolatedTreeCount": 12 }
+    },
+    {
+      "rows": [
+        "....T...T.",
+        "T........T",
+        ".......T..",
+        "..........",
+        ".T.......T",
+        ".....T.T..",
+        "T..T.....T",
+        "..T.T.....",
+        "..T...T...",
+        ".........."
+      ],
+      "features": { "size": 10, "treeCount": 16, "isolatedTreeCount": 10 }
+    },
+    {
+      "rows": [
+        "..T....T..",
+        ".........T",
+        "..T....T..",
+        "T...T....T",
+        ".....T....",
+        "....T.....",
+        ".T..T...T.",
+        "......T...",
+        "T....T...T",
+        ".........."
+      ],
+      "features": { "size": 10, "treeCount": 17, "isolatedTreeCount": 11 }
+    },
+    {
+      "rows": [
+        "..........",
+        "T.....T..T",
+        "....TT....",
+        ".T.....T..",
+        "...T.....T",
+        ".T..T...T.",
+        ".T.......T",
+        ".......T..",
+        ".....TT.T.",
+        "...T......"
+      ],
+      "features": { "size": 10, "treeCount": 19, "isolatedTreeCount": 5 }
+    },
+    {
+      "rows": [
+        ".T.......T",
+        "...T..T...",
+        ".T........",
+        "........T.",
+        "...T..T...",
+        "TT........",
+        "..........",
+        "........T.",
+        ".T.T..T...",
+        ".......T.."
+      ],
+      "features": { "size": 10, "treeCount": 15, "isolatedTreeCount": 11 }
+    },
+    {
+      "rows": [
+        "....T...T.",
+        "..T...T...",
+        "..T..T....",
+        "........TT",
+        "......T...",
+        "T.........",
+        ".....T....",
+        "........T.",
+        "T.TT......",
+        ".....T...."
+      ],
+      "features": { "size": 10, "treeCount": 16, "isolatedTreeCount": 8 }
+    },
+    {
+      "rows": [
+        "....T...T.",
+        "T.T.......",
+        ".....T...T",
+        "T....T.T.T",
+        "T.........",
+        "...T......",
+        "..........",
+        ".TT.T....T",
+        "......T...",
+        ".T.T....T."
+      ],
+      "features": { "size": 10, "treeCount": 20, "isolatedTreeCount": 12 }
+    },
+    {
+      "rows": [
+        "...T...TT.",
+        "T.........",
+        ".T....T.T.",
+        "...T......",
+        ".T.T..T...",
+        "....T.....",
+        "T.........",
+        ".......T..",
+        "......T...",
+        "..TT......"
+      ],
+      "features": { "size": 10, "treeCount": 17, "isolatedTreeCount": 6 }
+    },
+    {
+      "rows": [
+        "..T....TT.",
+        "T...T.....",
+        ".T....T..T",
+        "....T.....",
+        ".T....T...",
+        ".....T..T.",
+        "........T.",
+        ".T..T.....",
+        "...T.....T",
+        ".T....TT.."
+      ],
+      "features": { "size": 10, "treeCount": 21, "isolatedTreeCount": 9 }
+    },
+    {
+      "rows": [
+        "T....T...T",
+        "...T......",
+        "..........",
+        "..TT.T....",
+        ".......TTT",
+        "..T.......",
+        "...T..T...",
+        "..........",
+        "T.....T...",
+        "...T....T."
+      ],
+      "features": { "size": 10, "treeCount": 17, "isolatedTreeCount": 10 }
+    },
+    {
+      "rows": [
+        "...T..T.T.",
+        "..T.......",
+        "T.........",
+        "..T.....T.",
+        "......T...",
+        ".T........",
+        "....T...T.",
+        "..........",
+        ".T..T.T...",
+        "........TT"
+      ],
+      "features": { "size": 10, "treeCount": 16, "isolatedTreeCount": 12 }
+    },
+    {
+      "rows": [
+        ".....T....",
+        "T.....T...",
+        "..........",
+        "T..T...T..",
+        ".....T....",
+        "......T...",
+        "T.......TT",
+        ".....T....",
+        "..........",
+        ".T..T.T..."
+      ],
+      "features": { "size": 10, "treeCount": 15, "isolatedTreeCount": 9 }
+    },
+    {
+      "rows": [
+        ".T.T..T...",
+        "..T......T",
+        "...T.T.T..",
+        ".T........",
+        ".........T",
+        "......T...",
+        "T.T.T...T.",
+        ".....T....",
+        "........T.",
+        "T.T......."
+      ],
+      "features": { "size": 10, "treeCount": 19, "isolatedTreeCount": 13 }
+    },
+    {
+      "rows": [
+        "..T....TT.",
+        "T.........",
+        "..........",
+        "..T..T....",
+        ".......T..",
+        "T....T..T.",
+        "..........",
+        "..T......T",
+        "..T.T.T...",
+        "........T."
+      ],
+      "features": { "size": 10, "treeCount": 16, "isolatedTreeCount": 10 }
+    },
+    {
+      "rows": [
+        ".T..T.T..",
+        "........T",
+        ".........",
+        ".T.TT..T.",
+        "......T..",
+        "..T......",
+        ".T..T....",
+        "T......T.",
+        "..T.....T"
+      ],
+      "features": { "size": 9, "treeCount": 16, "isolatedTreeCount": 7 }
+    },
+    {
+      "rows": [
+        ".T..T.T.T",
+        "....T....",
+        ".........",
+        "......TT.",
+        ".TTT.....",
+        "T....T...",
+        ".........",
+        "T.......T",
+        "...T....."
+      ],
+      "features": { "size": 9, "treeCount": 15, "isolatedTreeCount": 7 }
+    },
+    {
+      "rows": [
+        ".T..T....",
+        "......T..",
+        ".........",
+        "..T..T...",
+        "....T...T",
+        ".........",
+        ".T...T.T.",
+        ".T..T....",
+        "........."
+      ],
+      "features": { "size": 9, "treeCount": 12, "isolatedTreeCount": 6 }
+    },
+    {
+      "rows": [
+        ".....T..T.",
+        "..T.T...TT",
+        "T....T....",
+        "...T..T...",
+        "..T.......",
+        ".T...T.T.T",
+        "..........",
+        "T.....T...",
+        "..T..T....",
+        "..T....TT."
+      ],
+      "features": { "size": 10, "treeCount": 22, "isolatedTreeCount": 6 }
+    },
+    {
+      "rows": [
+        "....T.....",
+        "T..T...TT.",
+        "..T....T..",
+        "..........",
+        ".T........",
+        "T...T....T",
+        "....T..T..",
+        ".....T...T",
+        ".T.T..T.T.",
+        "..T......."
+      ],
+      "features": { "size": 10, "treeCount": 20, "isolatedTreeCount": 3 }
+    },
+    {
+      "rows": [
+        "..T.T...T.",
+        "......T...",
+        "T........T",
+        "...T...T..",
+        "..........",
+        "....T...T.",
+        "..........",
+        "T......T.T",
+        "..........",
+        "..T..T..T."
+      ],
+      "features": { "size": 10, "treeCount": 16, "isolatedTreeCount": 16 }
+    },
+    {
+      "rows": [
+        ".....T..T.",
+        "TT....T...",
+        "..........",
+        "T.T.TT..T.",
+        "..........",
+        ".T....T...",
+        "........T.",
+        "...T....TT",
+        "T.T.......",
+        ".....TT..."
+      ],
+      "features": { "size": 10, "treeCount": 20, "isolatedTreeCount": 7 }
+    },
+    {
+      "rows": [
+        "..T.T..T..",
+        "..........",
+        "..........",
+        "...T......",
+        ".T.....T..",
+        "T.........",
+        ".....T..TT",
+        "T.........",
+        ".....TT.T.",
+        ".T........"
+      ],
+      "features": { "size": 10, "treeCount": 15, "isolatedTreeCount": 9 }
+    },
+    {
+      "rows": [
+        ".....T....",
+        "...T.....T",
+        "T...T.....",
+        ".T....T.T.",
+        "......T...",
+        ".T..T.....",
+        ".....T...T",
+        "T.........",
+        "..T...T..T",
+        ".T.....T.."
+      ],
+      "features": { "size": 10, "treeCount": 19, "isolatedTreeCount": 7 }
+    },
+    {
+      "rows": [
+        "....T.....",
+        ".TT.T..T..",
+        "........T.",
+        ".T........",
+        ".........T",
+        "..T...T...",
+        "....T.....",
+        ".........T",
+        ".T..T.....",
+        ".......T.."
+      ],
+      "features": { "size": 10, "treeCount": 15, "isolatedTreeCount": 9 }
+    },
+    {
+      "rows": [
+        ".......T..",
+        ".T.TT.....",
+        "..........",
+        "T.T...T..T",
+        "...TT...T.",
+        "..........",
+        ".T......T.",
+        "......T...",
+        "....T....T",
+        ".T.T..T.T."
+      ],
+      "features": { "size": 10, "treeCount": 20, "isolatedTreeCount": 9 }
+    },
+    {
+      "rows": [
+        "..T....T..",
+        "....T.....",
+        "T...T.....",
+        "........T.",
+        "T..T......",
+        ".........T",
+        "..T....T..",
+        "..........",
+        "T..T......",
+        "..T...T.T."
+      ],
+      "features": { "size": 10, "treeCount": 16, "isolatedTreeCount": 12 }
+    },
+    {
+      "rows": [
+        "..T.....T.",
+        ".T...T...T",
+        ".......T..",
+        ".....T....",
+        ".T......T.",
+        "..T.......",
+        ".T.....T.T",
+        "....T.....",
+        "..T.......",
+        ".T...T...T"
+      ],
+      "features": { "size": 10, "treeCount": 18, "isolatedTreeCount": 9 }
+    },
+    {
+      "rows": [
+        "T..T...T..",
+        "..........",
+        "...T....T.",
+        "........T.",
+        "T.TT.T....",
+        ".........T",
+        ".T..T..T..",
+        "..........",
+        ".......T..",
+        ".T..T....."
+      ],
+      "features": { "size": 10, "treeCount": 17, "isolatedTreeCount": 13 }
+    },
+    {
+      "rows": [
+        "....T.T.T.",
+        "T.......TT",
+        "..........",
+        ".T....T...",
+        "T..T..T.T.",
+        "..T.......",
+        "T.........",
+        "........T.",
+        "T.T......T",
+        "......T..."
+      ],
+      "features": { "size": 10, "treeCount": 19, "isolatedTreeCount": 8 }
+    },
+    {
+      "rows": [
+        ".........T",
+        "..T.......",
+        "......T...",
+        "T...T...T.",
+        "..T.......",
+        "......TT..",
+        ".T.T......",
+        ".........T",
+        "T.T....T..",
+        "....T....."
+      ],
+      "features": { "size": 10, "treeCount": 16, "isolatedTreeCount": 14 }
+    },
+    {
+      "rows": [
+        "..T.......",
+        "T...T.T...",
+        "...T....T.",
+        ".T........",
+        ".T..T....T",
+        "..........",
+        ".T.T...T..",
+        "........T.",
+        "....T....T",
+        "..T......."
+      ],
+      "features": { "size": 10, "treeCount": 17, "isolatedTreeCount": 10 }
+    },
+    {
+      "rows": [
+        ".T.......T",
+        "....T.T...",
+        ".T........",
+        ".T......T.",
+        ".....T..T.",
+        "..........",
+        "....T..T.T",
+        "..........",
+        ".....T.T.T",
+        ".T........"
+      ],
+      "features": { "size": 10, "treeCount": 16, "isolatedTreeCount": 12 }
+    },
+    {
+      "rows": [
+        ".T.....T..",
+        "....T....T",
+        "......T...",
+        "........T.",
+        ".T.T......",
+        "T......T..",
+        "..T.....T.",
+        "..T....T..",
+        "....T....T",
+        ".T....T..."
+      ],
+      "features": { "size": 10, "treeCount": 18, "isolatedTreeCount": 11 }
+    },
+    {
+      "rows": [
+        "....T....T",
+        ".T.....T..",
+        "......T...",
+        "..T.T.....",
+        ".........T",
+        ".T....T...",
+        ".....T....",
+        "..........",
+        ".TT.TT...T",
+        "........T."
+      ],
+      "features": { "size": 10, "treeCount": 17, "isolatedTreeCount": 7 }
+    },
+    {
+      "rows": [
+        ".T........",
+        "......T..T",
+        "....T.....",
+        ".T.......T",
+        "T.........",
+        ".T..TT....",
+        "..........",
+        "...T...T..",
+        ".........T",
+        "T.....T..."
+      ],
+      "features": { "size": 10, "treeCount": 15, "isolatedTreeCount": 10 }
+    },
+    {
+      "rows": [
+        "....T....T",
+        "..........",
+        ".T....T...",
+        "......T.T.",
+        ".T.T.....T",
+        "..T.......",
+        "......T...",
+        "....T.....",
+        ".T.T....T.",
+        "....T....."
+      ],
+      "features": { "size": 10, "treeCount": 16, "isolatedTreeCount": 6 }
+    },
+    {
+      "rows": [
+        ".....T.T..",
+        ".T........",
+        "....T.....",
+        "........TT",
+        ".T.T.T....",
+        ".T...T....",
+        ".......T..",
+        "T..T......",
+        ".......T..",
+        ".....T...T"
+      ],
+      "features": { "size": 10, "treeCount": 17, "isolatedTreeCount": 11 }
+    },
+    {
+      "rows": [
+        "T.........",
+        "....T..T..",
+        "..T.....T.",
+        ".....T....",
+        ".T..T...T.",
+        "....T.....",
+        "..T.....T.",
+        "......T...",
+        ".T..T.....",
+        "...T......"
+      ],
+      "features": { "size": 10, "treeCount": 16, "isolatedTreeCount": 9 }
+    },
+    {
+      "rows": [
+        "..T.......",
+        "....T.....",
+        ".....T....",
+        "........T.",
+        "..T...T...",
+        ".........T",
+        "...T...T..",
+        ".T...T...T",
+        "..T...T...",
+        "....T.T..."
+      ],
+      "features": { "size": 10, "treeCount": 16, "isolatedTreeCount": 9 }
+    },
+    {
+      "rows": [
+        ".T.......T",
+        ".T...T....",
+        "...T......",
+        "....T.....",
+        "..T...TT..",
+        "T.........",
+        "......T...",
+        "........T.",
+        "T.........",
+        "..T..T..T."
+      ],
+      "features": { "size": 10, "treeCount": 16, "isolatedTreeCount": 10 }
+    },
+    {
+      "rows": [
+        ".....T.T..",
+        ".T........",
+        "..........",
+        "T.T....T..",
+        "........T.",
+        ".T........",
+        "......T...",
+        "...T......",
+        "T...T...T.",
+        "..T...T..."
+      ],
+      "features": { "size": 10, "treeCount": 15, "isolatedTreeCount": 11 }
+    },
+    {
+      "rows": [
+        "....T.T.T.",
+        "T......T..",
+        "T..T..T.T.",
+        ".T........",
+        "....T.....",
+        ".....T..T.",
+        "...T...T..",
+        "T........T",
+        "..T..T..T.",
+        ".T..T....."
+      ],
+      "features": { "size": 10, "treeCount": 22, "isolatedTreeCount": 4 }
+    },
+    {
+      "rows": [
+        ".T......T.",
+        "...T.T..T.",
+        "....T...T.",
+        ".T....T...",
+        "........T.",
+        ".T...T..T.",
+        ".T...T....",
+        ".T......T.",
+        ".T..TT..T.",
+        ".........."
+      ],
+      "features": { "size": 10, "treeCount": 21, "isolatedTreeCount": 3 }
+    },
+    {
+      "rows": [
+        ".....T.T..",
+        ".T.......T",
+        "...T......",
+        ".T.....T..",
+        "..........",
+        "T..T..T.T.",
+        "..........",
+        ".T.....T..",
+        "....T.....",
+        ".T....T..."
+      ],
+      "features": { "size": 10, "treeCount": 16, "isolatedTreeCount": 16 }
+    }
+  ]
+}

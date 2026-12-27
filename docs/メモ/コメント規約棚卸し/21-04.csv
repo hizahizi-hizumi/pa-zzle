@@ -1,0 +1,147 @@
+record_type,path,line,column,candidate_id,verdict,reason_and_action
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiTutorial.test.tsx,46,1,,適合,固定待ち時間が演出の正確な長さではなく十分な上限であることを示す。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiTutorial.test.tsx,49,1,,適合,入口遷移を完了させるための余裕時間であることを示す。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiTutorial.test.tsx,76,1,,違反,playStep の分岐と defender-reply の言い換え。削除。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiTutorial.test.tsx,110,1,,違反,教材の第2手順のchoice・銀の選択はtutorial.tsとテストの選択操作に現れる。手順定数を意味のある名前にし、教材の狙いは仕様に置く。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiTutorial.test.tsx,113,1,,違反,tutorial.tsの第3手順で金を取るmoveとその応手を定義し、テストもその結果を確認する。教材の狙いは仕様に置き、手順定数の名前で識別する。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiTutorial.test.tsx,116,1,,違反,tutorial.tsの第5手順のchoiceと持駒・金を使う操作が教材定義とテストに現れる。教材の狙いは仕様へ、手順定数は意味のある名前へ。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiTutorial.test.tsx,175,1,,違反,tapSquare と getSquare の言い換え。削除。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiTutorial.test.tsx,190,1,,一部違反,getSpotlit の説明は削り、盤外の要素を除く制約は名前またはテストで表す。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiTutorial.tsx,60,3,,違反,playStart の利用場面は呼出側と型で表す。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiTutorial.tsx,62,3,,一部違反,初期値の説明は削除し、再開時の契約はテスト・仕様へ。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiTutorial.tsx,72,1,,一部違反,定数名の説明を削り、玉の動きと印の同期理由だけ残す。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiTutorial.tsx,75,1,,違反,メッセージ内容の言い換え。削除。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiTutorial.tsx,90,1,,違反,getSpotlitSquares の条件と戻り値の言い換え。教材上の決まりは仕様へ。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiTutorial.tsx,124,3,,一部違反,operation の説明を削り、再開始でもIDを重複させない理由をID生成箇所へ。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiTutorial.tsx,127,3,,一部違反,restoredTurn の説明を削り、再生しない契約をテストへ。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiTutorial.tsx,134,3,,違反,hintRequestedTurns と hintShown の実装・操作仕様の説明。テスト・仕様へ。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiTutorial.tsx,138,3,,違反,missedStepIndex の名前で表す。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiTutorial.tsx,140,3,,違反,印の振る舞いは仕様・テストへ。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiTutorial.tsx,155,3,,一部違反,cueWaiting の説明を削り、同期理由は遅延定数付近へ集約。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiTutorial.tsx,186,3,,違反,ヒントを出さない操作仕様は PZL-009 等へ。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiTutorial.tsx,279,3,,違反,再開始処理は最初の手順の進行を設定し、TsumeShogiTutorial.test.tsxの再開始テストが入口を再表示しないことを確認する。入口省略の演出上の決まりは仕様へ、処理説明は削る。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiTutorial.tsx,303,3,,違反,メッセージ分岐の操作仕様をテスト・仕様へ移す。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiTutorial.tsx,324,7,,適合,performGuidedTutorialMove等は一操作の結果を確定して返し、violationSettledをtrueで通知する。共通tutorial.tsの一時的違反と区別する契約に対し、中間違反がない理由を添えている。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiTutorial/TsumeShogiTutorialBoard.tsx,31,3,,違反,state の説明と入口の表示仕様。呼出側・テストへ。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiTutorial/TsumeShogiTutorialBoard.tsx,33,3,,違反,goalShown の説明と表示仕様。テストへ。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiTutorial/TsumeShogiTutorialBoard.tsx,37,3,,違反,acceptsInput の説明と入力条件。呼出側・テストへ。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiTutorial/TsumeShogiTutorialBoard.tsx,39,3,,違反,solving の説明。待ったの条件はコード・テストへ。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiTutorial/TsumeShogiTutorialBoard.tsx,41,3,,違反,waitingForReply の説明と表示仕様。テストへ。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiTutorial/TsumeShogiTutorialBoard.tsx,46,3,,違反,spotlitSquares と nullable 型の言い換え。削除。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiTutorial/TsumeShogiTutorialBoard.tsx,53,1,,違反,盤・待ったはring、TsumeShogiHandはpointerを描く。指で駒を隠さない選択は画面・教材の設計意図としてPZL-009等へ移し、コンポーネント全体から離れた説明は削る。実測根拠は確認できないため断定しない。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiTutorial/TsumeShogiTutorialBoard.tsx,130,11,,違反,待ったの配置と表示条件は画面仕様・テストへ。
+comment,frontend/src/games/tsume-shogi/ui/TsumeShogiTutorial/TsumeShogiTutorialBoard.tsx,155,9,,一部違反,手数の知らせを出さない仕様はPZL-009に記載済み。TsumeShogiPlayStatusは手数欄がshrink-0、棋譜がmin-w-0 truncateであり、欄を出さないと棋譜の幅を確保できる。表示仕様と幅確保の意図を画面文書へ、切れないという保証は削る。
+file,frontend/src/games/tsume-shogi/ui/board/TsumeShogiBoard.test.tsx,,,,候補なし,TypeScript構文木のコメント範囲抽出およびコメント記号の検索で候補なし。構文解析エラーなし。
+comment,frontend/src/games/tsume-shogi/ui/board/TsumeShogiBoard.tsx,40,3,,違反,listTsumeShogiBoardPieceIdsと駒の移動後もIDを維持するテスト、pieceIdから木目を選ぶ呼出しで表現される。識別の型・名前を明確にして削る。
+comment,frontend/src/games/tsume-shogi/ui/board/TsumeShogiBoard.tsx,43,3,,違反,shownMoves の説明。名前で表す。
+comment,frontend/src/games/tsume-shogi/ui/board/TsumeShogiBoard.tsx,45,3,,違反,shownMovesRestoredで到着アニメーションを抑止する分岐がある。待ったで復元した手を再演しない決まりは仕様・テストへ、propの説明は名前へ。
+comment,frontend/src/games/tsume-shogi/ui/board/TsumeShogiBoard.tsx,51,3,,違反,tutorialMarkの型とTutorialCueのrecallId、チュートリアル側の更新が振る舞いを表す。印の演出は教材仕様・テストへ。
+comment,frontend/src/games/tsume-shogi/ui/board/TsumeShogiBoard.tsx,56,3,,違反,spotlitSquaresのnullable型とTutorialSpotlightへの受け渡しで対象と有無を表す。覆いの表示条件は教材仕様・テストへ。
+comment,frontend/src/games/tsume-shogi/ui/board/TsumeShogiBoard.tsx,64,1,,違反,BOARD_FILESとBOARD_RANKSの並びで向きが読める。攻方からの表示という決まりは画面仕様へ。
+comment,frontend/src/games/tsume-shogi/ui/board/TsumeShogiBoard.tsx,68,1,,違反,揺らす対象の名前で表す。
+comment,frontend/src/games/tsume-shogi/ui/board/TsumeShogiBoard.tsx,71,1,,違反,星の座標の列挙は定数とテストで表す。
+comment,frontend/src/games/tsume-shogi/ui/board/TsumeShogiBoard.tsx,95,3,,違反,状態の説明は名前とテストで表す。
+comment,frontend/src/games/tsume-shogi/ui/board/TsumeShogiBoard.tsx,99,1,,違反,升の状態を返す関数名・分岐とHowToPlayBoardからの共用で表現できる。共有する表示の決まりは画面仕様へ。
+comment,frontend/src/games/tsume-shogi/ui/board/TsumeShogiBoard.tsx,182,11,,適合,木目の描画はTsumeShogiBoardWoodとして外側にあり、TutorialSpotlightは背景色を指定して覆う。木の色を明示する必要性を該当propの直前で説明する。
+comment,frontend/src/games/tsume-shogi/ui/board/TsumeShogiBoardWood.tsx,5,1,,違反,盤の材・見た目・層の仕様を画面文書へ、実装の言い換えは削除。
+comment,frontend/src/games/tsume-shogi/ui/board/TsumeShogiCoordinateLabel.tsx,7,1,,適合,端末の書体に依存させないため輪郭を使う理由が SVG path の実装に対応する。
+file,frontend/src/games/tsume-shogi/ui/board/TsumeShogiPieceDefs.test.tsx,,,,候補なし,TypeScript構文木のコメント範囲抽出およびコメント記号の検索で候補なし。構文解析エラーなし。
+comment,frontend/src/games/tsume-shogi/ui/board/TsumeShogiPieceDefs.tsx,25,1,,違反,TSUGE_GRAIN_OPACITYの値の説明と柘植の質感の設計意図。色・木目の決まりは詰将棋の盤駒のデザイン文書へ。
+comment,frontend/src/games/tsume-shogi/ui/board/TsumeShogiPieceDefs.tsx,27,1,,違反,TSUGE_FIGURE_OPACITYの値の説明。虎斑を目立たせない設計意図は盤駒のデザイン文書へ。
+comment,frontend/src/games/tsume-shogi/ui/board/TsumeShogiPieceDefs.tsx,30,1,,一部違反,模様の幅・高さとずらし方は定数・variantsで読める。0.1mmという座標単位だけを寸法定数に残し、模様の大きさの意図はデザイン文書へ。
+comment,frontend/src/games/tsume-shogi/ui/board/TsumeShogiPieceDefs.tsx,34,1,,一部違反,回転・位置のvariantは配列とpatternTransformに現れる。度と0.1mmの単位は必要なら名前または定数直前へ残し、見え方の決まりはデザイン文書へ。
+comment,frontend/src/games/tsume-shogi/ui/board/TsumeShogiPieceDefs.tsx,48,1,,一部違反,ambient/coreのぼけ量の大小は定数とfilterの利用に現れる。0.1mmの単位を残し、影の見た目の決まりはデザイン文書へ。
+comment,frontend/src/games/tsume-shogi/ui/board/TsumeShogiPieceDefs.tsx,55,3,,違反,facesの配列とselectTsugeFace、共有SVG定義で木目の選択と共有を表現する。重複説明を削り、識別が安定することはテストへ。
+comment,frontend/src/games/tsume-shogi/ui/board/TsumeShogiPieceDefs.tsx,57,3,,違反,面取りの明暗はgradientと描画側の向きの処理に現れる。光源・立体感の設計意図は盤駒のデザイン文書へ。
+comment,frontend/src/games/tsume-shogi/ui/board/TsumeShogiPieceDefs.tsx,64,3,,違反,側面のgradientと色指定の言い換え。光の方向は盤駒のデザイン文書へ。
+comment,frontend/src/games/tsume-shogi/ui/board/TsumeShogiPieceDefs.tsx,66,3,,違反,ambient/coreのfilter分離は名前・描画で読める。成・不成の選択肢も持ち上げた駒を描くため1枚だけとは限らず、フィルタ使用の性能根拠も確認できない。断定を削り、必要なら計測根拠を置く。
+comment,frontend/src/games/tsume-shogi/ui/board/TsumeShogiPieceDefs.tsx,70,3,,違反,glyphsの定義とDetailedPieceGlyphのuse参照に現れる。名前と実装で表し、削る。
+comment,frontend/src/games/tsume-shogi/ui/board/TsumeShogiPieceDefs.tsx,72,3,,違反,glyphClipsのclipPath定義と漆の描画で表現される。彫りの見え方はデザイン文書へ。
+comment,frontend/src/games/tsume-shogi/ui/board/TsumeShogiPieceDefs.tsx,76,1,,違反,selectTsugeFaceの決定的な選択処理と同一識別で同一模様を返すテストがある。削る。
+comment,frontend/src/games/tsume-shogi/ui/board/TsumeShogiPieceDefs.tsx,114,1,,違反,contextの初期値null、useContextの戻り値型で表現される。削る。
+comment,frontend/src/games/tsume-shogi/ui/board/TsumeShogiPieceDefs.tsx,123,1,,違反,共有定義を置くコンポーネントとuseによる参照、定義IDのテストで分かる。共有する制約はコード・テストに置き、総括を削る。
+comment,frontend/src/games/tsume-shogi/ui/board/TsumeShogiPieceDefs.tsx,131,8,,一部違反,size-0のSVGにdefsを置き描画側が参照する構造は確認できる。参照可能な定義を画面に出さない理由は当該SVGに残す。display:noneの端末差の再現根拠は基準資料にないため、断定を削るか根拠を添える。
+comment,frontend/src/games/tsume-shogi/ui/board/TsumeShogiPieceGlyph.tsx,8,1,,違反,玉方の向き・光源・輪郭描画・縮小時の質感省略はDetailed/Miniatureの実装と詰将棋の盤駒の設計意図。第三者画像を使わない決まりは権利調査・仕様へ、総括は削る。
+comment,frontend/src/games/tsume-shogi/ui/board/TsumeShogiPieceGlyph/DetailedPieceGlyph.tsx,21,1,,一部違反,restingShadowsのずらしと不透明度の配列でfilterなしに影を重ねる選択を確認できる。この技術的理由と単位を定数に残す。約8mmとの対応・見た目の決まりはデザイン文書へ、厚みの正確な写しという断定は削る。
+comment,frontend/src/games/tsume-shogi/ui/board/TsumeShogiPieceGlyph/DetailedPieceGlyph.tsx,32,1,,違反,liftedPoseのscaleと上方向の移動量で表現し、pieceMotionAttributeがSVG内の動きを担当する。見え方・重なりの決まりはデザイン文書とテストへ、実測のない見え方の断定は削る。
+comment,frontend/src/games/tsume-shogi/ui/board/TsumeShogiPieceGlyph/DetailedPieceGlyph.tsx,39,1,,違反,liftTransitionの共通指定で同じ時間を使用している。名前で明確にし、同期の仕様はテストへ。
+comment,frontend/src/games/tsume-shogi/ui/board/TsumeShogiPieceGlyph/DetailedPieceGlyph.tsx,42,1,,違反,ambient/coreの影の重ね方はliftedShadowsと描画で表現される。厚みの見え方の意図はデザイン文書へ。
+comment,frontend/src/games/tsume-shogi/ui/board/TsumeShogiPieceGlyph/DetailedPieceGlyph.tsx,50,1,,一部違反,grooveWallShadeの値と描画処理は陰・光の幅を表す。0.1mmと画面方向の座標約束を残す。画面の倍率だけで1画素とは決まらないため、その断定は削るか検証条件を明示する。
+comment,frontend/src/games/tsume-shogi/ui/board/TsumeShogiPieceGlyph/DetailedPieceGlyph.tsx,57,1,,一部違反,GLYPH_STROKE_GAINは溝・縁のstrokeWidthで使われる。単位は残し、線を太くして判読性を確保する設計意図はデザイン文書へ。端末で途切れるとの主張は再現根拠なしに断定しない。
+comment,frontend/src/games/tsume-shogi/ui/board/TsumeShogiPieceGlyph/DetailedPieceGlyph.tsx,62,1,,違反,DetailedPieceGlyph内の木目・面取り・漆・共有定義の有無による描画を長く言い換えている。盤駒の意匠と表示上の制約はデザイン文書へ、構成は名前・テストで表す。
+comment,frontend/src/games/tsume-shogi/ui/board/TsumeShogiPieceGlyph/DetailedPieceGlyph.tsx,81,3,,適合,面の中心ではなく側面を含む姿の中心に合わせるため、depth/2だけ補正する理由が非自明で、計算直前にある。
+comment,frontend/src/games/tsume-shogi/ui/board/TsumeShogiPieceGlyph/DetailedPieceGlyph.tsx,83,3,,適合,字形を玉方で180度回す一方、影・光の方向は画面座標で固定するため、ずれの符号を逆にする理由を計算の直前で説明する。
+comment,frontend/src/games/tsume-shogi/ui/board/TsumeShogiPieceGlyph/MiniaturePieceGlyph.tsx,15,1,,違反,MiniaturePieceGlyphの描画は共有defsなしで構成され、詳細版との差はコードで読める。小さい図で省く質感の決まりはデザイン文書へ。
+comment,frontend/src/games/tsume-shogi/ui/board/TsumeShogiPieceGlyph/piece-glyph-frame.ts,11,1,,違反,成駒の種類と朱色の表示仕様。名前・テスト・画面文書へ。
+comment,frontend/src/games/tsume-shogi/ui/board/TsumeShogiPieceGlyph/piece-glyph-frame.ts,22,1,,違反,centeredSquareViewBoxは升の幅・高さと倍率から描画範囲を作る。実寸比率に関する設計意図は盤駒の文書へ、関数説明は名前で表す。
+comment,frontend/src/games/tsume-shogi/ui/board/TsumeShogiPieceGlyph/piece-glyph-frame.ts,25,1,,違反,PIECE_SCALEと寸法表から玉の幅280×1.1/352≒0.875を再現できる。倍率の選択は盤駒の実寸と表示比率の設計意図として文書へ。
+comment,frontend/src/games/tsume-shogi/ui/board/TsumeShogiPieceGlyph/piece-glyph-frame.ts,31,1,,違反,board/choice/hand/movementの用途と大きさは型・クラス対応と呼出しで表す。共通比率はデザイン文書・テストへ。
+comment,frontend/src/games/tsume-shogi/ui/board/TsumeShogiPieceGlyph/piece-glyph-frame.ts,43,1,,一部違反,SVGのgを動かす対象と升中心基準の座標単位は実装と利用側に対応する。属性名の言い換えを削り座標契約は残す。HTML移動時の端末差は基準資料に再現根拠がなく、断定せず根拠を添えるか削る。
+comment,frontend/src/games/tsume-shogi/ui/board/TsumeShogiPieceGlyph/piece-glyph-frame.ts,53,1,,違反,縮小版の選択と用途はmovementの型・分岐で表せる。質感の省略基準はデザイン文書へ。
+comment,frontend/src/games/tsume-shogi/ui/board/TsumeShogiPieceGlyph/piece-glyph-frame.ts,66,3,,違反,持ち上げ状態と表示の説明。名前・テストへ。
+comment,frontend/src/games/tsume-shogi/ui/board/TsumeShogiPieceGlyph/piece-glyph-frame.ts,68,3,,違反,grainSeedとselectTsugeFace、駒のID維持テストに同一性の契約がある。名前・型・テストで表す。
+comment,frontend/src/games/tsume-shogi/ui/board/TsumeShogiPieceGlyph/piece-glyph-frame.ts,83,5,,違反,solid の意味は型・名前で表す。
+comment,frontend/src/games/tsume-shogi/ui/board/TsumeShogiPromotionPicker.tsx,27,3,,一部違反,promote/keepの受け口は型で読める。盤と選択肢の連続タップを共通のuseTouchTapで扱う理由は共有処理の生成箇所へ、propの説明は削る。
+comment,frontend/src/games/tsume-shogi/ui/board/TsumeShogiPromotionPicker.tsx,29,3,,違反,optionMarksの型とボタンへの描画、呼出し側が渡す条件で表す。印を出す教材の決まりは仕様・テストへ。
+comment,frontend/src/games/tsume-shogi/ui/board/TsumeShogiPromotionPicker.tsx,35,1,,違反,promotion-picker-placement.tsと配置テストが真上・一段目の真下の計算を表す。配置の決まりは画面仕様へ。
+comment,frontend/src/games/tsume-shogi/ui/board/TsumeShogiPromotionPicker.tsx,54,7,,適合,選択肢のunmount後にフォーカスが消えたままになるのを防ぐため、元の升が接続済みか等を確認して戻す理由がcleanupの直前にある。
+file,frontend/src/games/tsume-shogi/ui/board/TsumeShogiPromotionPicker/promotion-picker-placement.test.ts,,,,候補なし,TypeScript構文木のコメント範囲抽出およびコメント記号の検索で候補なし。構文解析エラーなし。
+comment,frontend/src/games/tsume-shogi/ui/board/TsumeShogiPromotionPicker/promotion-picker-placement.ts,4,1,,違反,幅・高さの定数の言い換え。削除。
+comment,frontend/src/games/tsume-shogi/ui/board/TsumeShogiPromotionPicker/promotion-picker-placement.ts,7,1,,違反,row/columnの型・BOARD_SIZEからの変換と配置テストで原点と向きを明確にできる。削るか名前で表す。
+comment,frontend/src/games/tsume-shogi/ui/board/TsumeShogiPromotionPicker/promotion-picker-placement.ts,13,1,,違反,選択肢の配置仕様は PZL-009 と画面文書・テストへ。
+comment,frontend/src/games/tsume-shogi/ui/board/TsumeShogiSquareButton.tsx,24,1,,違反,状態の列挙は union 型・名前で表す。
+comment,frontend/src/games/tsume-shogi/ui/board/TsumeShogiSquareButton.tsx,44,3,,違反,matedの地のクラスとmatedPieceTilt・完成演出の描画が振る舞いを示す。詰みの表示仕様は画面文書へ。
+comment,frontend/src/games/tsume-shogi/ui/board/TsumeShogiSquareButton.tsx,48,1,,違反,攻方140ms・玉方220msの定数と分岐が時間差を表す。玉方の動きを見届ける設計意図は演出仕様・テストへ。
+comment,frontend/src/games/tsume-shogi/ui/board/TsumeShogiSquareButton.tsx,55,3,,違反,pieceIdからgrainSeedへの受け渡しとID維持テストで表現される。削る。
+comment,frontend/src/games/tsume-shogi/ui/board/TsumeShogiSquareButton.tsx,60,3,,違反,undefinedとの分岐とTutorialCueのrecallIdで表す。印の再表示の振る舞いは教材のテスト・仕様へ。
+comment,frontend/src/games/tsume-shogi/ui/board/TsumeShogiSquareButton.tsx,64,3,,違反,覆いから抜く状態の説明。名前で表す。
+comment,frontend/src/games/tsume-shogi/ui/board/TsumeShogiSquareButton.tsx,66,3,,一部違反,disabledの操作停止は型とuseTouchTapで表される。native disabledではなくaria-disabledを使いフォーカスを維持する理由は、該当属性の設定箇所に残す。
+comment,frontend/src/games/tsume-shogi/ui/board/TsumeShogiSquareButton.tsx,88,5,,適合,筋の増加が画面左方向であるため移動量の符号が反転する。keyframesの座標計算の直前に必要な理由を置いている。
+comment,frontend/src/games/tsume-shogi/ui/board/TsumeShogiSquareButton.tsx,129,3,,違反,selectableの攻方条件とaria-pressedの有無が選択操作の意味を表す。アクセシビリティ契約はテストへ、説明は削る。
+comment,frontend/src/games/tsume-shogi/ui/board/TsumeShogiSquareButton.tsx,147,9,,一部違反,端の升にもborderを付けて升の線と外枠を一体化している理由は当該クラスの設定に残す。画素丸めで途切れるという端末差は再現根拠を確認できず、断定を削るか検証根拠を添える。
+comment,frontend/src/games/tsume-shogi/ui/board/TsumeShogiSquareButton.tsx,156,9,,違反,光の層の状態は名前とテストで表す。
+comment,frontend/src/games/tsume-shogi/ui/board/TsumeShogiSquareButton.tsx,167,11,,一部違反,arrivedMoveを使うkeyでspanを作り直す選択と到着アニメーションの再生意図は対応する。ただし再生はuseLayoutEffectの依存にもよるためkeyだけで1回を保証する説明は削り、再生契約はテストへ。
+comment,frontend/src/games/tsume-shogi/ui/board/TsumeShogiSquareButton.tsx,174,13,,適合,DetailedPieceGlyphはoverflow-visibleで持ち上げ・影が升外に出る。選択した駒を上の重なり順にする理由がz-index指定の直前にある。
+comment,frontend/src/games/tsume-shogi/ui/board/clear/TsumeShogiClearAnimation.test.tsx,29,1,,違反,fixtureの座標と空升がリテラルで読める。距離の異なる升を試すことはテスト名・fixture名で表す。
+comment,frontend/src/games/tsume-shogi/ui/board/clear/TsumeShogiClearAnimation.tsx,17,1,,違反,data-file/data-rankおよびdata-clear-glow/data-pieceの取得とBoard側の属性、テストがDOM契約を示す。共有する属性は名前・テストで表す。
+comment,frontend/src/games/tsume-shogi/ui/board/clear/TsumeShogiClearAnimation.tsx,23,1,,違反,matedKingKeyframesの揺れと沈む変換の説明。詰み演出の決まりは画面文書へ。
+comment,frontend/src/games/tsume-shogi/ui/board/clear/TsumeShogiClearAnimation.tsx,32,1,,違反,wavePieceKeyframesとclear-waveの遅延計算で浮いて着く振る舞いが読める。演出仕様・テストへ。
+comment,frontend/src/games/tsume-shogi/ui/board/clear/TsumeShogiClearAnimation.tsx,40,1,,違反,CLEAR_GLOW_PEAK_MSの名前と値の言い換え。削る。
+comment,frontend/src/games/tsume-shogi/ui/board/clear/TsumeShogiClearAnimation.tsx,44,1,,違反,glowKeyframesのopacityの推移で一度現れて消えることを表す。演出仕様・テストへ。
+comment,frontend/src/games/tsume-shogi/ui/board/clear/TsumeShogiClearAnimation.tsx,63,1,,違反,波・揺れ・入力停止・動き軽減の総括で、このコンポーネント外の入力停止と結果遷移も含む。完成演出の意図と軽減設定は仕様・テストへ、総括を削る。
+comment,frontend/src/games/tsume-shogi/ui/board/clear/TsumeShogiClearAnimation.tsx,109,13,,適合,玉の照りに通常の波と同じdurationを渡し、音のピークとCLEAR_GLOW_PEAK_MSを合わせる。玉の他の演出時間と分ける選択の理由を指定箇所に残す。
+file,frontend/src/games/tsume-shogi/ui/board/clear/clear-wave.test.ts,,,,候補なし,TypeScript構文木のコメント範囲抽出およびコメント記号の検索で候補なし。構文解析エラーなし。
+comment,frontend/src/games/tsume-shogi/ui/board/clear/clear-wave.ts,3,1,,違反,完成演出の仕様は画面文書へ。定数群から離れた総括を削除。
+comment,frontend/src/games/tsume-shogi/ui/board/clear/clear-wave.ts,7,1,,違反,CLEAR_START_DELAY_MS の説明。名前で表す。
+comment,frontend/src/games/tsume-shogi/ui/board/clear/clear-wave.ts,9,1,,違反,CLEAR_WAVE_STAGGER_MS の説明。名前で表す。
+comment,frontend/src/games/tsume-shogi/ui/board/clear/clear-wave.ts,13,1,,違反,CLEAR_SETTLE_MS の説明。名前で表す。
+comment,frontend/src/games/tsume-shogi/ui/board/clear/clear-wave.ts,16,1,,違反,型のフィールドと利用側で表す。
+comment,frontend/src/games/tsume-shogi/ui/board/clear/clear-wave.ts,31,3,,一部違反,totalMs の説明は削り、動きを減らす設定の契約はテスト・仕様へ。
+comment,frontend/src/games/tsume-shogi/ui/board/clear/clear-wave.ts,41,1,,違反,関数名と計算式の説明。削除。
+comment,frontend/src/games/tsume-shogi/ui/board/clear/clear-wave.ts,53,1,,違反,ソート・遅延・玉がない分岐の言い換え。テストで表す。
+file,frontend/src/games/tsume-shogi/ui/board/lettering-glyph-paths.test.ts,,,,候補なし,TypeScript構文木のコメント範囲抽出およびコメント記号の検索で候補なし。構文解析エラーなし。
+comment,frontend/src/games/tsume-shogi/ui/board/lettering-glyph-paths.ts,1,1,,適合,座標系・書体の出所・丸めと生成手順は不透明な字形データから読めない。生成スクリプトのヘッダーおよび同階層のOFLと対応し、利用・再生成に必要な情報である。
+comment,frontend/src/games/tsume-shogi/ui/board/piece-glyph-paths.ts,3,1,,適合,字形の単位・原点・変換・寸法制約・書体出所・生成手順が生成スクリプトとOFLに対応する。実行時の書体依存をなくす理由を含み、数値パスから読めない来歴と契約である。
+comment,frontend/src/games/tsume-shogi/ui/board/piece-shape.ts,3,1,,一部違反,寸法・比率・角度はpiece-shapeの定数と詰将棋実装前提調査の盤駒寸法にある。数値の0.1mm単位を定数の近くに残し、実寸・見え方の総括は文書・テストへ。
+comment,frontend/src/games/tsume-shogi/ui/board/piece-shape.ts,14,1,,違反,CHAMFERのinsetPolygonへの引数が内側の面取り幅を表す。単位を共通化し、説明は名前で表す。
+comment,frontend/src/games/tsume-shogi/ui/board/piece-shape.ts,17,1,,違反,SIDE_DEPTHの攻方・玉方の差を描画に使用している。底と頭の見え方の設計意図は盤駒のデザイン文書へ、実際の厚みとの対応は断定しない。
+comment,frontend/src/games/tsume-shogi/ui/board/piece-shape.ts,52,1,,一部違反,GLYPH_CENTER_RATIOの値0.55は字形生成スクリプトにもある。狭い頂点側を避ける理由と生成側との同期制約を定数に残し、比率の言い換えは削る。
+comment,frontend/src/games/tsume-shogi/ui/board/piece-shape.ts,60,1,,一部違反,頂点・底辺の座標はcreateOutlineの配列で読める。insetPolygonが辺の内側を求めるため必要な時計回り・y下向きの座標約束を残す。
+comment,frontend/src/games/tsume-shogi/ui/board/piece-shape.ts,79,1,,適合,insetPolygonの凸多角形という前提と辺ごとの平行オフセットの方式は名前だけでは分からず、法線と交点計算を理解する契約として直前にある。
+comment,frontend/src/games/tsume-shogi/ui/board/piece-shape.ts,127,1,,違反,輪郭と下方向にずらした輪郭のconvexHullを取る実装で表現される。関数名で表し、説明を削る。
+comment,frontend/src/games/tsume-shogi/ui/board/piece-shape.ts,143,1,,違反,PieceShapeのフィールド名・型と生成時の代入を言い換えている。solid等を意味の明確な名前にして削る。
+file,frontend/src/games/tsume-shogi/ui/move-notation.test.ts,,,,候補なし,TypeScript構文木のコメント範囲抽出およびコメント記号の検索で候補なし。構文解析エラーなし。
+comment,frontend/src/games/tsume-shogi/ui/move-notation.ts,14,1,,違反,棋譜の表記仕様は仕様文書と move-notation.test.ts へ。
+comment,frontend/src/games/tsume-shogi/ui/piece-label.ts,24,1,,違反,用途は関数名で表す。
+comment,frontend/src/games/tsume-shogi/ui/piece-label.ts,45,1,,違反,棋譜用の元の駒名は関数名・テストで表す。
+file,frontend/src/games/tsume-shogi/ui/play-record-display.test.ts,,,,候補なし,TypeScript構文木のコメント範囲抽出およびコメント記号の検索で候補なし。構文解析エラーなし。
+file,frontend/src/games/tsume-shogi/ui/play-record-display.ts,,,,候補なし,TypeScript構文木のコメント範囲抽出およびコメント記号の検索で候補なし。構文解析エラーなし。
+file,frontend/src/games/tsume-shogi/ui/problem-features.test.ts,,,,候補なし,TypeScript構文木のコメント範囲抽出およびコメント記号の検索で候補なし。構文解析エラーなし。
+file,frontend/src/games/tsume-shogi/ui/problem-features.ts,,,,候補なし,TypeScript構文木のコメント範囲抽出およびコメント記号の検索で候補なし。構文解析エラーなし。
+comment,frontend/src/games/tsume-shogi/ui/result/TsumeShogiResultScreen.test.tsx,13,1,,適合,GameResultActionsのLink等がルーターを必要とし、テストのrenderをMemoryRouterで包む理由がrender関数の直前にある。
+comment,frontend/src/games/tsume-shogi/ui/result/TsumeShogiResultScreen.test.tsx,29,1,,違反,fixtureの手数・特徴量とscore-criteriaの計算、期待値に現れる。基準時間の式の言い換えは削り、fixture名と期待値で表す。
+file,frontend/src/games/tsume-shogi/ui/result/TsumeShogiResultScreen.tsx,,,,候補なし,TypeScript構文木のコメント範囲抽出およびコメント記号の検索で候補なし。構文解析エラーなし。
+file,frontend/src/games/tsume-shogi/ui/result/TsumeShogiResultScreen/score-criteria.ts,,,,候補なし,TypeScript構文木のコメント範囲抽出およびコメント記号の検索で候補なし。構文解析エラーなし。
+file,frontend/src/games/tsume-shogi/ui/sound-takes.test.ts,,,,候補なし,TypeScript構文木のコメント範囲抽出およびコメント記号の検索で候補なし。構文解析エラーなし。
+comment,frontend/src/games/tsume-shogi/ui/sound-takes.ts,3,1,,一部違反,pick の振る舞いはテストへ。録音差で頻繁な操作音を変える選択理由は残す。
+comment,frontend/src/games/tsume-shogi/ui/sound-takes.ts,25,1,,違反,選択範囲と分岐は実装・sound-takes.test.ts で表す。random の範囲は型または契約テストへ。

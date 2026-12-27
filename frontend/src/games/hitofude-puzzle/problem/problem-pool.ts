@@ -1,3 +1,4 @@
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
 import type { HitofudePuzzleDifficulty } from "@/games/hitofude-puzzle/difficulty";
 import {
   assertHitofudePuzzleProblem,
@@ -21,18 +22,15 @@ import {
   createCountFeatureValue,
   type ProblemFeatureAxis,
 } from "@/games/problem-feature";
-import { createProblemPoolIndex, type ProblemId } from "@/games/problem-id";
+import { createProblemPoolIndex } from "@/games/problem-pool-index";
 
 export type HitofudePuzzleProblemPoolEntry = readonly [
-  // `size`・`targetLookaheadLoad`・`candidateIndex` から `createHitofudePuzzleProblemIdentity` で identity を再構成する。
   size: number,
   targetLookaheadLoad: number,
   candidateIndex: number,
-  // `start` と `encodedHoles`（`encodeHitofudePuzzlePoolHoles`）で盤面を表す。解の道は持たない。
   // 実行時に生成器・解探索を呼ばずに問題を復元するため、生成結果そのものを持つ。
   start: number,
   encodedHoles: string,
-  // 残りは生成時の分析結果（`HitofudePuzzleSolveWorkload`）。速さの基準時間に使う。
   // プレイ時に解法器を動かさずに済むよう、問題集に持たせる。なぞる長さは盤面から求まるので持たない。
   assumptionCount: number,
   refutationStepCount: number,
@@ -60,9 +58,7 @@ function countHoleHexDigits(size: number): number {
   return Math.ceil((size * size) / bitsPerHexDigit);
 }
 
-/**
- * 穴を、枠の全マス（行優先）の順のビット列（穴なら 1）にして16進で表す。先頭のビットを最上位にし、末尾は 0 で埋める。
- */
+// 問題集の永続化形式は行優先の穴ビットを上位から詰め、末尾を0で埋める。
 export function encodeHitofudePuzzlePoolHoles(
   board: HitofudePuzzleBoard,
 ): string {
@@ -222,7 +218,6 @@ export function listHitofudePuzzlePoolProblemIds(
 }
 
 export type HitofudePuzzleProblemFeatures = {
-  /** 盤面の一辺のマスの数。 */
   size: number;
   holeCount: number;
 };

@@ -1,7 +1,7 @@
 <title>ノノグラム 最終レビュー</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="page.css">
+<link rel="stylesheet" href="../../share/puzzle/page.css">
 
 <main class="review">
   <div class="hero">
@@ -9,20 +9,20 @@
       <p class="eyebrow">最終レビュー · 1回目</p>
       <h1>ノノグラム</h1>
       <p class="lead">行と列の数字どおりにマスを塗るパズル。推理だけで解けて、正解・不正解は出ません。</p>
-      <p class="lead">気になる所は、この会話に一言とスクショで。答えがない問いはおすすめで進めます。マージしたら、それで決まりです。</p>
+      <p class="lead">気になる所は、この会話に一言とスクショで。答えがない問いはおすすめで進めます。マージしたら、それで決まりです。「一覧に載せる」の PR をマージすると、本番に出ます。</p>
     </div>
     <div class="hero-board" data-board="hero" role="img" aria-label="レベル3の途中の盤面"></div>
   </div>
 
   <ol class="todo">
-    <li><a href="#play"><span class="k">1</span><b>遊ぶ</b><span>5つ・17分</span></a></li>
+    <li><a href="#play"><span class="k">1</span><b>遊ぶ</b><span>6つ・20分</span></a></li>
     <li><a href="#ask"><span class="k">2</span><b>答える</b><span>質問3つ</span></a></li>
     <li><a href="#merge"><span class="k">3</span><b>マージ</b><span>PR 5つ</span></a></li>
   </ol>
 
   <section id="play">
     <h2>遊ぶ</h2>
-    <p class="hint">上から順に。遊び方は読まずに始めてください。</p>
+    <p class="hint">上から順に。1つ目は遊び方を読まずに始めてください。</p>
     <ul class="cards">
       <li class="play">
         <span class="lv">L1</span><b>説明なしで遊べる？</b>
@@ -30,18 +30,23 @@
         <p>一覧から開いてください。</p>
       </li>
       <li class="play">
+        <span class="lv">チュートリアル</span><b>教わったことで L1 を進められる？</b>
+        <a class="btn" href="https://8f3c2a1e-pa-zzle-preview.example.workers.dev/puzzles/nonogram">遊ぶ<span class="t">3分</span></a>
+        <p>ゲームのホームの「遊び方」から「チュートリアル」を開いて最後まで。そのまま L1 を始めてください。言い回しが気になる一言は、下の「チュートリアルと遊び方の画面」に場面と並べています。</p>
+      </li>
+      <li class="play">
         <span class="lv">L3</span><b>そろったと分かる？</b>
-        <a class="btn" href="https://8f3c2a1e-pa-zzle-preview.example.workers.dev/puzzles/nonogram/play/3?problem=ng-10x10-d0.55-s0-n-812">遊ぶ<span class="t">4分</span></a>
+        <a class="btn" href="https://8f3c2a1e-pa-zzle-preview.example.workers.dev/puzzles/nonogram/play/g4k81tq2m7">遊ぶ<span class="t">4分</span></a>
         <p>そろった行は数字が薄くなります。塗る音も聞いてください（AI は聞けていません）。iPhone で、なぞる途中に画面が動かないかも見てください。</p>
       </li>
       <li class="play">
         <span class="lv">L5</span><b>L3 より難しい？</b>
-        <a class="btn" href="https://8f3c2a1e-pa-zzle-preview.example.workers.dev/puzzles/nonogram/play/5?problem=ng-10x15-d0.45-s0-n-2077">遊ぶ<span class="t">6分</span></a>
+        <a class="btn" href="https://8f3c2a1e-pa-zzle-preview.example.workers.dev/puzzles/nonogram/play/2vb7n0r5hc">遊ぶ<span class="t">6分</span></a>
         <p>ただ広いだけに感じないか。</p>
       </li>
       <li class="play">
         <span class="lv">結果</span><b>点数に納得できる？</b>
-        <a class="btn" href="https://8f3c2a1e-pa-zzle-preview.example.workers.dev/puzzles/nonogram/play/1?problem=ng-7x7-d0.60-s0-n-133">遊ぶ<span class="t">2分</span></a>
+        <a class="btn" href="https://8f3c2a1e-pa-zzle-preview.example.workers.dev/puzzles/nonogram/play/s9d3u6e1jf">遊ぶ<span class="t">2分</span></a>
         <p>わざと塗り直してみてください。満点は100点（速さ70点・塗り直し30点）で、塗り直しは1マスごとに減ります。</p>
       </li>
       <li class="play">
@@ -111,11 +116,20 @@
       </div>
     </details>
     <details>
+      <summary>チュートリアルと遊び方の画面<span class="c">2</span></summary>
+      <div>
+        <ul>
+          <li><b>チュートリアルの一言 7つ</b>　それぞれ出る場面の画像と並べたもの</li>
+          <li><b>遊び方の3つのタブ</b>　iPhone と PC の画像</li>
+        </ul>
+      </div>
+    </details>
+    <details>
       <summary>最初の約束から変えたこと<span class="c">2</span></summary>
       <div>
         <ul>
           <li><b>左右対称の模様は L1 だけ</b>　対称だと L5 が半分の時間で解けた</li>
-          <li><b>リセットで消した塗りも減点</b>　しないとリセットで満点が取れた</li>
+          <li><b>盤面を戻すで消した塗りも減点</b>　しないと盤面を戻すで満点が取れた</li>
         </ul>
       </div>
     </details>
@@ -123,11 +137,12 @@
       <summary>AI が決めたこと<span class="c">11</span></summary>
       <div>
         <ul>
-          <li><b>盤面は最大 10×15</b>　変えると画面・生成・難易度を作り直し</li>
-          <li><b>難易度は、推理の長さと手がかりの少なさで分ける</b>　変えると難易度と問題を作り直し</li>
+          <li><b>盤面は最大 10×15</b>　10×10 と 10×20 とも比べた。10×20 は塗る手間が増えるだけで、読みは深くならなかった。L1 は 7×7 から始めて縦に伸ばす。拡大は、しなくても押せるので使わない。変えると画面・生成・難易度を作り直し</li>
+          <li><b>難易度は、推理の長さと手がかりの少なさで分ける</b>　塗るマスの割合で分ける案は、隣のレベルとの差が出なかった。変えると難易度と問題を作り直し</li>
           <li><b>操作はタップで 塗る → × → 空白、なぞると同じ状態で続けて塗る</b>　変えると画面を作り直し</li>
+          <li><b>図鑑はレベルごとに500問</b>　300問と1000問とも比べた。1000問は似た模様が増えた。変えると問題を作り直し</li>
           <li>クリアすると模様がふくらむ</li>
-          <li>ほか7つ</li>
+          <li>ほか6つ</li>
         </ul>
       </div>
     </details>
@@ -154,21 +169,21 @@
   function col(g, k) { return g.map(function (r) { return r[k]; }); }
   function same(a, b) { return a.join() === b.join(); }
 
-  // sol: 解。state: 0 空白・1 塗り・2 ×。done: 行・列の数字を薄くするか。
-  function svg(sol, state, opt) {
+  var EMPTY = 0, FILLED = 1, CROSSED = 2;
+  function svg(solution, cellStates, opt) {
     opt = opt || {};
-    var H = sol.length, W = sol[0].length, cs = opt.cell || 16;
-    var rowC = sol.map(clues), colC = W ? Array.from({ length: W }, function (_, k) { return clues(col(sol, k)); }) : [];
+    var H = solution.length, W = solution[0].length, cs = opt.cell || 16;
+    var rowC = solution.map(clues), colC = W ? Array.from({ length: W }, function (_, k) { return clues(col(solution, k)); }) : [];
     var fs = Math.max(9, Math.round(cs * 0.6)), left = Math.max.apply(null, rowC.map(function (c) { return c.length; })) * fs * 0.9 + 6;
     var top = Math.max.apply(null, colC.map(function (c) { return c.length; })) * (fs + 2) + 4;
     var o = ['<svg viewBox="0 0 ' + (left + W * cs + 2) + ' ' + (top + H * cs + 2) + '" role="img" aria-label="盤面">'];
-    var cur = state.map(function (r) { return r.map(function (v) { return v === 1 ? 1 : 0; }); });
+    var cur = cellStates.map(function (r) { return r.map(function (v) { return v === FILLED ? FILLED : EMPTY; }); });
     rowC.forEach(function (c, r) { var ok = opt.dim && same(clues(cur[r]), c); o.push('<text x="' + (left - 4) + '" y="' + (top + r * cs + cs * 0.72) + '" text-anchor="end" font-size="' + fs + '" font-weight="600" fill="' + (ok ? DIM : INK) + '" opacity="' + (ok ? (opt.dimOpacity || 0.55) : 1) + '">' + c.join('\u2002') + '</text>'); });
     colC.forEach(function (c, k) { var ok = opt.dim && same(clues(col(cur, k)), c); c.forEach(function (v, i) { o.push('<text x="' + (left + k * cs + cs / 2) + '" y="' + (top - 4 - (c.length - 1 - i) * (fs + 2)) + '" text-anchor="middle" font-size="' + fs + '" font-weight="600" fill="' + (ok ? DIM : INK) + '" opacity="' + (ok ? (opt.dimOpacity || 0.55) : 1) + '">' + v + '</text>'); }); });
     for (var r = 0; r < H; r++) for (var k = 0; k < W; k++) {
-      var x = left + k * cs, y = top + r * cs, v = state[r][k];
-      o.push('<rect data-r="' + r + '" data-k="' + k + '" x="' + x + '" y="' + y + '" width="' + cs + '" height="' + cs + '" fill="' + (v === 1 ? INK : BG) + '" stroke="' + (v === 1 ? INK : LINE) + '"/>');
-      if (v === 2) o.push('<path pointer-events="none" d="M' + (x + cs * 0.3) + ',' + (y + cs * 0.3) + 'l' + cs * 0.4 + ',' + cs * 0.4 + 'm0,-' + cs * 0.4 + 'l-' + cs * 0.4 + ',' + cs * 0.4 + '" stroke="' + DIM + '" stroke-width="1.4"/>');
+      var x = left + k * cs, y = top + r * cs, v = cellStates[r][k];
+      o.push('<rect data-r="' + r + '" data-k="' + k + '" x="' + x + '" y="' + y + '" width="' + cs + '" height="' + cs + '" fill="' + (v === FILLED ? INK : BG) + '" stroke="' + (v === FILLED ? INK : LINE) + '"/>');
+      if (v === CROSSED) o.push('<path pointer-events="none" d="M' + (x + cs * 0.3) + ',' + (y + cs * 0.3) + 'l' + cs * 0.4 + ',' + cs * 0.4 + 'm0,-' + cs * 0.4 + 'l-' + cs * 0.4 + ',' + cs * 0.4 + '" stroke="' + DIM + '" stroke-width="1.4"/>');
     }
     o.push('<rect x="' + left + '" y="' + top + '" width="' + W * cs + '" height="' + H * cs + '" fill="none" stroke="' + INK + '" stroke-width="1.5"/>');
     for (var g = 5; g < W; g += 5) o.push('<path d="M' + (left + g * cs) + ',' + top + 'v' + H * cs + '" stroke="' + INK + '" stroke-width="1.2"/>');

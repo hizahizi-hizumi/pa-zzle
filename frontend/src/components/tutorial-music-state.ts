@@ -1,6 +1,5 @@
 import { useEffect } from "react";
 
-/** `solving` は導入中も含む。 */
 export type TutorialMusicState = "closed" | "solving" | "solved";
 
 let tutorialMusicState: TutorialMusicState = "closed";
@@ -24,7 +23,6 @@ function setTutorialMusicState(state: TutorialMusicState): void {
   }
 }
 
-/** チュートリアルを表示する間、場面の状態を通知する。 */
 export function useTutorialMusicState(state: TutorialMusicState): void {
   useEffect(() => {
     setTutorialMusicState(state);

@@ -1,14 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="ブリッジパズル">
-  <rect x="18" y="18" width="84" height="84" rx="7" fill="none" stroke="var(--game-pictogram-strong)" stroke-width="4"/>
-  <rect x="53.06" y="34.00" width="14.06" height="6" fill="var(--game-pictogram-soft)"/>
-  <path d="M53.06 34.00H67.11M53.06 40.00H67.11" fill="none" stroke="var(--game-pictogram-strong)" stroke-width="2"/>
-  <rect x="53.00" y="43.00" width="14.60" height="6" fill="var(--game-pictogram-soft)"/>
-  <path d="M53.00 43.00H67.61M53.00 49.00H67.61" fill="none" stroke="var(--game-pictogram-strong)" stroke-width="2"/>
-  <rect x="76.00" y="54.09" width="8" height="12.77" fill="var(--game-pictogram-soft)"/>
-  <path d="M76.00 54.09V66.87M84.00 54.09V66.87" fill="none" stroke="var(--game-pictogram-strong)" stroke-width="2"/>
-  <path d="M28 72q4.0 -4.0 8.0 0t8.0 0" fill="none" stroke="var(--game-pictogram-soft)" stroke-width="4" stroke-linecap="round"/>
-  <path d="M38 86q4.0 -4.0 8.0 0t8.0 0" fill="none" stroke="var(--game-pictogram-soft)" stroke-width="4" stroke-linecap="round"/>
-  <circle cx="41.5" cy="41.5" r="13.25" fill="var(--game-pictogram-soft)" stroke="var(--game-pictogram-strong)" stroke-width="4"/>
-  <circle cx="80.0" cy="41.5" r="13.25" fill="var(--game-pictogram-soft)" stroke="var(--game-pictogram-strong)" stroke-width="4"/>
-  <circle cx="80.0" cy="80.0" r="13.25" fill="var(--game-pictogram-soft)" stroke="var(--game-pictogram-strong)" stroke-width="4"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <path data-tone="accent" d="M30 24H79M30 36H79M30 32V79" fill="none" stroke-width="4.6"/>
+  <circle data-tone="silver" cx="30" cy="30" r="21"/>
+  <circle data-tone="plate" cx="79" cy="30" r="11"/>
+  <circle data-tone="plate" cx="30" cy="79" r="11"/>
+  <circle data-tone="silver" cx="79" cy="30" r="9.7" fill="none" stroke-width="4.6"/>
+  <circle data-tone="silver" cx="30" cy="79" r="9.7" fill="none" stroke-width="4.6"/>
+  <path data-tone="plate" d="M29.45 41.73Q27.42 41.73 25.51 41.27Q23.6 40.8 21.57 39.79L22.79 36.23Q24.45 37.1 26.04 37.54Q27.64 37.98 29.23 37.98Q31.52 37.98 32.74 37.12Q33.96 36.26 33.96 34.66Q33.96 32.94 32.35 32.22Q30.74 31.5 26.92 31.5H25.54V27.87H26.92Q30.17 27.87 31.92 27Q33.68 26.12 33.68 24.52Q33.68 23.27 32.61 22.65Q31.55 22.02 29.42 22.02Q28.45 22.02 27.54 22.19Q26.64 22.36 25.59 22.72Q24.54 23.08 23.1 23.74L22.1 20.17Q23.57 19.45 24.81 19.05Q26.04 18.64 27.26 18.45Q28.48 18.27 29.89 18.27Q33.9 18.27 35.98 19.66Q38.06 21.05 38.06 23.74Q38.06 25.81 36.79 27.26Q35.52 28.72 33.05 29.37V29.44Q35.71 29.78 37.07 31.17Q38.43 32.57 38.43 34.91Q38.43 38.1 36.06 39.92Q33.68 41.73 29.45 41.73Z"/>
 </svg>

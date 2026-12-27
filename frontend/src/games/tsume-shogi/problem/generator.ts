@@ -38,7 +38,6 @@ import {
 } from "@/games/tsume-shogi/puzzle/position";
 import { TsumeShogiSearchPosition } from "@/games/tsume-shogi/puzzle/search-position";
 
-/** `validation` は採用した問題の strict validator の結果（`verdict` は必ず `accepted`）。 */
 export type TsumeShogiGeneratedProblem = TsumeShogiIdentifiedProblem & {
   fingerprint: TsumeShogiProblemFingerprint;
   validation: TsumeShogiValidation;
@@ -46,11 +45,9 @@ export type TsumeShogiGeneratedProblem = TsumeShogiIdentifiedProblem & {
   validatedCandidateCount: number;
 };
 
-/** 試行の上限までに条件を満たす問題を作れなかった。問題集の生成では、その seed を飛ばす。 */
 export class TsumeShogiGenerationExhaustedError extends Error {}
 
 const MAXIMUM_MATE_IN_ONE_BASE_COUNT = 12;
-/** 逆算の起点の1手詰を探すときの、乱数局面の作り方。 */
 type BaseSampling = { maximumHandCount: number; maximumSamples: number };
 
 const anyBaseSampling: BaseSampling = {
@@ -112,7 +109,6 @@ function randomInteger(
   return minimum + Math.floor(random() * (maximum - minimum + 1));
 }
 
-/** 詰み上がりの近くの局面を乱数で作る。詰将棋として成り立たない配置なら `null`。 */
 function sampleNearMatePosition(
   random: ProblemRandom,
   maximumHandCount: number,
@@ -165,7 +161,7 @@ function sampleNearMatePosition(
   }
 }
 
-/** 攻方の手番の局面で、`plies` 手より短く詰まず、`plies` 手で詰み、初手で詰む王手が1つだけか。strict validator の前の安い絞り込み。 */
+/** 重い品質検査の前に候補を安価に絞る。 */
 function hasUniqueFirstMove(
   position: TsumeShogiPosition,
   plies: number,
@@ -312,13 +308,7 @@ function validateIdentity(identity: TsumeShogiProblemIdentity): void {
   }
 }
 
-/**
- * identity の seed から逆算で問題を作る。乱数で作った詰み上がり近くの局面から strict validator が採用する1手詰を探し、
- * 王手と応手を1組ずつさかのぼって、各段で strict validator が採用する局面だけを残す。生成条件に初手の王手の数の範囲が
- * あれば、最後の段ではその範囲の局面だけを採る。起点の詰め手の種類があれば、その種類の手で詰める1手詰だけを起点にし、
- * 起点の玉の範囲があれば、その範囲に玉を置いた局面から起点を探す。
- * 同じ identity からは同じ問題を作る。上限までに作れなければ `TsumeShogiGenerationExhaustedError` を投げる。
- */
+/** 乱数で作った1手詰から王手と応手を逆算し、各段で品質検査を通った候補だけを次の起点にする。 */
 export function generateTsumeShogiProblem(
   identity: TsumeShogiProblemIdentity,
 ): TsumeShogiGeneratedProblem {

@@ -18,12 +18,15 @@ type SpotlightBox = {
 let container: HTMLElement;
 
 beforeEach(() => {
+  // jsdom はキャンバスに塗れないので、薄める色は盤面の色のままになる。
+  vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
   container = document.createElement("div");
   document.body.append(container);
 });
 
 afterEach(() => {
   cleanup();
+  vi.restoreAllMocks();
   container.remove();
   vi.useRealTimers();
 });
@@ -70,9 +73,7 @@ function getScrim(): SVGSVGElement | null {
 }
 
 function getHolePaths(): string[] {
-  return Array.from(document.querySelectorAll("svg mask path")).map(
-    (path) => path.getAttribute("d") ?? "",
-  );
+  return getMaskPaths("black");
 }
 
 describe("TutorialFocusScrim", () => {
@@ -89,7 +90,7 @@ describe("TutorialFocusScrim", () => {
       renderScrim(true);
     });
 
-    test("画面全体に覆いを出し、印の付いた要素ごとに覆いを抜くこと", () => {
+    test("覆いを出し、印の付いた要素ごとに覆いを抜くこと", () => {
       const scrim = getScrim();
       const holes = getHolePaths();
 
@@ -106,6 +107,21 @@ describe("TutorialFocusScrim", () => {
       expect(holes[1]).toBe(
         "M108,20 H132 A8,8 0 0 1 140,28 V52 A8,8 0 0 1 132,60 H108 A8,8 0 0 1 100,52 V28 A8,8 0 0 1 108,20 Z",
       );
+    });
+  });
+
+  describe("角丸を割合で決めた物の場合", () => {
+    beforeEach(() => {
+      addSpotlight({ left: 0, top: 0, width: 200, height: 200, radius: "5%" });
+      renderScrim(true);
+    });
+
+    test("短い辺に対する割合の角丸で抜くこと", () => {
+      const holes = getHolePaths();
+
+      expect(holes).toEqual([
+        "M10,0 H190 A10,10 0 0 1 200,10 V190 A10,10 0 0 1 190,200 H10 A10,10 0 0 1 0,190 V10 A10,10 0 0 1 10,0 Z",
+      ]);
     });
   });
 
@@ -163,27 +179,21 @@ describe("TutorialFocusScrim", () => {
     });
   });
 
-  describe("覆う範囲を印の付いた範囲に限った場合", () => {
+  describe("範囲の印の付いた要素がある場合", () => {
     beforeEach(() => {
       addSpotlight(
         { left: 0, top: 0, width: 100, height: 100, radius: "8px" },
         TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE,
       );
       addSpotlight({ left: 10, top: 10, width: 20, height: 20 });
-      render(
-        <TutorialFocusScrim
-          active={true}
-          containerRef={{ current: container }}
-          scope="area"
-        />,
-      );
+      renderScrim(true);
     });
 
     test("画面全体ではなく、範囲の印の付いた要素の形だけを覆い、その中の抜く所を抜くこと", () => {
       const scrim = getScrim();
       const screenRects = document.querySelectorAll("svg mask rect");
       const areas = getMaskPaths("white");
-      const holes = getMaskPaths("black");
+      const holes = getHolePaths();
 
       expect(scrim).not.toBeNull();
       expect(screenRects).toHaveLength(0);
@@ -196,24 +206,27 @@ describe("TutorialFocusScrim", () => {
     });
   });
 
-  describe("覆う範囲を指定しない場合", () => {
+  describe("覆う範囲が重なった場合", () => {
     beforeEach(() => {
       addSpotlight(
-        { left: 0, top: 0, width: 100, height: 100 },
+        { left: 0, top: 0, width: 60, height: 100 },
         TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE,
       );
-      addSpotlight({ left: 10, top: 10, width: 20, height: 20 });
+      addSpotlight(
+        { left: 40, top: 0, width: 60, height: 100 },
+        TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE,
+      );
       renderScrim(true);
     });
 
-    test("範囲の印を読まず、画面全体を覆って抜く所だけを抜くこと", () => {
-      const screenRects = document.querySelectorAll("svg mask rect");
-      const areas = getMaskPaths("white");
-      const holes = getMaskPaths("black");
+    test("重なった所を二重に薄めないよう、範囲をつないだ1つの形で薄めること", () => {
+      const washes = Array.from(
+        document.querySelectorAll("svg[data-tutorial-focus-scrim] > path"),
+      ).map((path) => path.getAttribute("d"));
 
-      expect(screenRects).toHaveLength(1);
-      expect(areas).toEqual([]);
-      expect(holes).toHaveLength(1);
+      expect(washes).toEqual([
+        "M0,0 H60 A0,0 0 0 1 60,0 V100 A0,0 0 0 1 60,100 H0 A0,0 0 0 1 0,100 V0 A0,0 0 0 1 0,0 Z M40,0 H100 A0,0 0 0 1 100,0 V100 A0,0 0 0 1 100,100 H40 A0,0 0 0 1 40,100 V0 A0,0 0 0 1 40,0 Z",
+      ]);
     });
   });
 

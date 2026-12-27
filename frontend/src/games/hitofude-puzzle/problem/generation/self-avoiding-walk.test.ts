@@ -27,7 +27,6 @@ describe("createSerpentinePath", () => {
 });
 
 describe("mutatePath", () => {
-  // 3×3 で 0-1-2-5-4 の道。末端 4 の隣は 1・5・7・3。
   const path = [0, 1, 2, 5, 4];
   const gridNeighbors = [
     [1, 3],

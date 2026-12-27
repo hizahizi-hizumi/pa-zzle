@@ -1,8 +1,13 @@
 import {
+  isNonEmptyString,
+  isPositiveInteger,
+  isRecordObject,
+} from "@pa-zzle/shared/type-guards";
+import type { ProblemSeed } from "@/games/problem-seed";
+import {
   isRecordedProblemIdentity,
   type RecordedProblemIdentity,
-} from "@/games/problem-id";
-import type { ProblemSeed } from "@/games/problem-seed";
+} from "@/games/recorded-problem-identity";
 import {
   countEmptyWaterSortBottles,
   countWaterSortColors,
@@ -10,11 +15,6 @@ import {
   WATER_SORT_BOTTLE_CAPACITY,
   type WaterSortState,
 } from "@/games/water-sort/puzzle/state";
-import {
-  isNonEmptyString,
-  isPositiveInteger,
-  isRecordObject,
-} from "@/lib/type-guards";
 
 export const WATER_SORT_GENERATOR_VERSION = "1";
 

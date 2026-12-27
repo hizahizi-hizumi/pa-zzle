@@ -1,11 +1,17 @@
+import {
+  createProblemId,
+  type ProblemId,
+  type ProblemIdentity,
+} from "@pa-zzle/shared/problem-id";
+import type { PlayAttempt } from "@pa-zzle/shared/records/play-attempt";
+import type { PlayRecord } from "@pa-zzle/shared/records/play-record";
 import type { ReactNode } from "react";
+import type { GamePictogramSource } from "@/components/GamePictogram";
 import type {
   ProblemFeature,
   ProblemFeatureAxisDisplay,
 } from "@/components/problem-features";
 import type { ClearedProblemSource } from "@/features/records/cleared-problem";
-import type { PlayAttempt } from "@/features/records/play-attempt";
-import type { PlayRecord } from "@/features/records/play-record";
 import type { PlayRecordDisplayDefinition } from "@/features/records/ui/play-record-display";
 import type { ZukanGameSource } from "@/features/zukan/zukan-collection";
 import { type DifficultyLevel, difficultyLevels } from "@/games/difficulty";
@@ -14,19 +20,9 @@ import type {
   ProblemFeatureAxis,
   ProblemFeatureValue,
 } from "@/games/problem-feature";
-import {
-  createProblemId,
-  type ProblemId,
-  type ProblemIdentity,
-} from "@/games/problem-id";
-import type { Path } from "@/router";
+import type { FeatureFlag } from "@/lib/feature-flags";
 
-export type GameHomePath = Exclude<
-  Extract<Path, `/puzzles/${string}`>,
-  `${string}/:${string}`
->;
-
-export type GamePlayPath = Extract<Path, `/puzzles/${string}/play/:problemId`>;
+export type GameHomePath = Extract<FeatureFlag, `/puzzles/${string}`>;
 
 export type RecordProblemPlayTarget = {
   difficulty: string;
@@ -34,7 +30,7 @@ export type RecordProblemPlayTarget = {
 };
 
 export type RecordProblemPlayDestination = RecordProblemPlayTarget & {
-  playPath: GamePlayPath;
+  gameId: string;
 };
 
 export type GameNavigation = {
@@ -50,10 +46,8 @@ export type GameNavigation = {
   ) => void;
 };
 
-/** 検証情報はゲームが記録から用意する。 */
 export type RecordResultContext = {
   recordFeedback: ResultRecordFeedback;
-  /** 遊び直せない記録では `undefined`。 */
   onReplay: (() => void) | undefined;
   navigation: GameNavigation;
 };
@@ -65,12 +59,8 @@ export type ProblemFeatureFilterAxis = {
 };
 
 export type ProblemFeatureFilter = {
-  /** 示す順に並ぶ。 */
   axes: readonly ProblemFeatureFilterAxis[];
-  /**
-   * 問題集に無い ID・別の難易度の ID には `null` を返す。
-   * 図鑑で開いているレベルの全問について求めるので、問題を復元せず問題集の項目から求める。
-   */
+  /** 図鑑の全問を対象にするので、問題の生成・解析をせず問題集の項目から求める。 */
   findPoolProblemValues: (
     difficulty: DifficultyLevel,
     problemId: ProblemId,
@@ -78,40 +68,29 @@ export type ProblemFeatureFilter = {
 };
 
 export type GameCatalogEntry = {
-  /** 記録の `gameId` と同じ値。 */
   id: string;
   name: string;
-  pictogramSvg: string;
-  /** 持たないゲームは `pictogramSvg` を見せる。 */
-  pictogramShowcaseSvg?: string;
+  /** 名前を2行に折るときの切れ目。ブラウザの語の分割では切れない名前だけに付ける。 */
+  nameWords?: readonly string[];
+  pictogram: GamePictogramSource;
   homePath: GameHomePath;
-  playPath: GamePlayPath;
   synchronousProblemNavigation?: boolean;
+  /** 問題を選んでいる間に読み込んでおき、プレイ画面で待つ時間を縮める。 */
+  preloadProblemPool?: () => void;
   playRecordDisplay: PlayRecordDisplayDefinition;
-  /** 遊び直せない記録には `null` を返す。 */
   recordProblemPlayTarget: (
     record: PlayRecord,
   ) => RecordProblemPlayTarget | null;
-  /** 遊び直せない試行には `null` を返す。 */
   attemptProblemPlayTarget: (
     attempt: PlayAttempt,
   ) => RecordProblemPlayTarget | null;
-  /** 問題集の並び順で返す。 */
   listPoolProblemIds: (difficulty: DifficultyLevel) => readonly ProblemId[];
-  /**
-   * 問題集に無い ID・別の難易度の ID には `null` を返す。
-   * 図鑑で選んだ1問について求めるので、重い生成・解析をせず問題集の項目から求める。
-   */
+  /** 図鑑で選んだ問題の表示時に重い生成・解析を行わないため、問題集の項目から求める。 */
   describePoolProblem: (
     difficulty: DifficultyLevel,
     problemId: ProblemId,
   ) => readonly ProblemFeature[] | null;
   problemFeatureFilter: ProblemFeatureFilter;
-  /** `renderRecordResult` が結果画面を返すときだけ `true`。 */
-  hasRecordResult: (record: PlayRecord) => boolean;
-  /**
-   * 呼び出し側は記録の `gameId` がこのゲームの `id` と一致することを確かめてから渡す。
-   */
   renderRecordResult: (
     record: PlayRecord,
     context: RecordResultContext,
@@ -138,9 +117,6 @@ export function toZukanGameSource(game: GameCatalogEntry): ZukanGameSource {
   };
 }
 
-/**
- * 難易度が今の難易度区分に無い（`undefined`）か、その難易度の問題集で問題 ID を引けなければ `null` を返す。
- */
 export function resolveRecordProblemPlayTarget<Difficulty extends string>(
   difficulty: Difficulty | undefined,
   problemIdentity: ProblemIdentity,
@@ -188,7 +164,6 @@ export function createProblemFeatureFilter<Features, Id extends string>(
   };
 }
 
-/** 問題IDが現在の問題集に存在する場合だけ、その問題の難易度を返す。 */
 export function findGameProblemDifficulty(
   game: GameCatalogEntry,
   problemId: string,

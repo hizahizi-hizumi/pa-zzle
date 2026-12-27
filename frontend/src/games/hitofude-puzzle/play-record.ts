@@ -1,8 +1,16 @@
 import {
   createPlayRecordId,
   type PlayRecord,
-} from "@/features/records/play-record";
-import type { PlayRecordDefinition } from "@/features/records/play-record-definition";
+} from "@pa-zzle/shared/records/play-record";
+import {
+  isNonNegativeFiniteNumber,
+  isNonNegativeInteger,
+  isRecordObject,
+} from "@pa-zzle/shared/type-guards";
+import {
+  createPlayRecordDefinition,
+  createPlayRecordValueReader,
+} from "@/features/records/play-record-definition";
 import { parseDifficultyLevel } from "@/games/difficulty";
 import type { HitofudePuzzleDifficulty } from "@/games/hitofude-puzzle/difficulty";
 import {
@@ -23,20 +31,10 @@ import {
   calculateHitofudePuzzleTimeDeltaMs,
 } from "@/games/hitofude-puzzle/score";
 import type { HitofudePuzzleSessionResult } from "@/games/hitofude-puzzle/session/session";
-import {
-  isNonNegativeFiniteNumber,
-  isNonNegativeInteger,
-  isRecordObject,
-} from "@/lib/type-guards";
 
 const HITOFUDE_PUZZLE_GAME_ID = "hitofude-puzzle";
 const HITOFUDE_PUZZLE_PLAY_RECORD_PAYLOAD_VERSION = 1;
 
-/**
- * - `problemIdentity`: 再プレイで問題集から同じ問題を引くのに使う。
- * - `performance`: そのプレイで起きた事実。評価点・評価段階・基準時間との差は保存せず、現在の評価規則で導出する。
- *   戻したマスの数・待った・盤面を戻した回数・入力回数は評価に使わないが、評価規則を見直すときの材料として残す。
- */
 type HitofudePuzzlePlayRecordPayload = {
   difficulty: HitofudePuzzleDifficulty;
   problemIdentity: HitofudePuzzleRecordedProblemIdentity;
@@ -109,7 +107,6 @@ export function isHitofudePuzzlePlayRecord(
   );
 }
 
-/** 読み戻した記録に余分な項目があっても結果へ持ち込まない。 */
 function copyPerformance({
   elapsedMs,
   backtrackCount,
@@ -202,72 +199,38 @@ export function createHitofudePuzzlePlayRecord({
   };
 }
 
-export function getHitofudePuzzlePlayRecordScore(
-  record: PlayRecord,
-): number | null {
-  if (!isHitofudePuzzlePlayRecord(record)) {
-    return null;
-  }
+export const getHitofudePuzzlePlayRecordScore = createPlayRecordValueReader(
+  isHitofudePuzzlePlayRecord,
+  ({ payload: { workload, performance } }) =>
+    calculateHitofudePuzzlePlayScore({
+      elapsedMs: performance.elapsedMs,
+      backtrackCount: performance.backtrackCount,
+      workload,
+    }).total,
+);
 
-  const { workload, performance } = record.payload;
-  return calculateHitofudePuzzlePlayScore({
-    elapsedMs: performance.elapsedMs,
-    backtrackCount: performance.backtrackCount,
-    workload,
-  }).total;
-}
+export const getHitofudePuzzlePlayRecordTimeDelta = createPlayRecordValueReader(
+  isHitofudePuzzlePlayRecord,
+  ({ payload: { workload, performance } }) =>
+    calculateHitofudePuzzleTimeDeltaMs({
+      elapsedMs: performance.elapsedMs,
+      workload,
+    }),
+);
 
-export function getHitofudePuzzlePlayRecordTimeDelta(
-  record: PlayRecord,
-): number | null {
-  if (!isHitofudePuzzlePlayRecord(record)) {
-    return null;
-  }
-
-  const { workload, performance } = record.payload;
-  return calculateHitofudePuzzleTimeDeltaMs({
-    elapsedMs: performance.elapsedMs,
-    workload,
-  });
-}
-
-export type HitofudePuzzlePlayRecordMetricId =
-  | "play-score"
-  | "time-delta-ms"
-  | "backtrack-count";
-
-export const hitofudePuzzlePlayRecordDefinition = {
+export const hitofudePuzzlePlayRecordDefinition = createPlayRecordDefinition({
   gameId: HITOFUDE_PUZZLE_GAME_ID,
   isRecord: isHitofudePuzzlePlayRecord,
-  getComparisonKey(record) {
-    return isHitofudePuzzlePlayRecord(record)
-      ? record.payload.difficulty
-      : null;
-  },
-  getClearPerformance(record) {
-    return isHitofudePuzzlePlayRecord(record)
-      ? { elapsedMs: record.payload.performance.elapsedMs }
-      : null;
-  },
-  personalBestMetrics: [
-    {
-      id: "play-score",
-      direction: "higher",
-      getValue: getHitofudePuzzlePlayRecordScore,
-    },
-    {
-      id: "time-delta-ms",
-      direction: "lower",
-      getValue: getHitofudePuzzlePlayRecordTimeDelta,
-    },
+  getScore: getHitofudePuzzlePlayRecordScore,
+  getTimeDelta: getHitofudePuzzlePlayRecordTimeDelta,
+  additionalMetrics: [
     {
       id: "backtrack-count",
       direction: "lower",
-      getValue(record) {
-        return isHitofudePuzzlePlayRecord(record)
-          ? record.payload.performance.backtrackCount
-          : null;
-      },
+      getValue: createPlayRecordValueReader(
+        isHitofudePuzzlePlayRecord,
+        ({ payload }) => payload.performance.backtrackCount,
+      ),
     },
   ],
-} satisfies PlayRecordDefinition<HitofudePuzzlePlayRecordMetricId>;
+});

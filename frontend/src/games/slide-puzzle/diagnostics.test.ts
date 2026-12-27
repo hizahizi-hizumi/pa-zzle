@@ -3,7 +3,8 @@ import {
   _private,
   createSlidePuzzleDiagnosticSnapshot,
 } from "@/games/slide-puzzle/diagnostics";
-import { selectSlidePuzzleProblemForDifficulty } from "@/games/slide-puzzle/problem-selection";
+import { listSlidePuzzlePoolProblemIds } from "@/games/slide-puzzle/problem/problem-pool";
+import { selectSlidePuzzleProblemById } from "@/games/slide-puzzle/problem-selection";
 
 const {
   parseSlidePuzzleDiagnosticSnapshot,
@@ -11,10 +12,10 @@ const {
 } = _private;
 
 describe("SlidePuzzleDiagnosticSnapshot", () => {
-  const problem = selectSlidePuzzleProblemForDifficulty(
+  const problem = selectSlidePuzzleProblemById(
     "3",
-    "diagnostic-reproduction-seed",
-  );
+    listSlidePuzzlePoolProblemIds("3")[0]!,
+  )!;
   const snapshot = createSlidePuzzleDiagnosticSnapshot({
     difficulty: "3",
     problemIdentity: problem.identity,

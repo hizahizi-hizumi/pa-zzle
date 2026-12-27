@@ -1,23 +1,22 @@
 import { HowToPlayExample } from "@/components/HowToPlayExample";
+import { getPlaySceneAttributes } from "@/components/play-scene";
 import {
   getNanpureExampleMarks,
   judgeNanpureExampleUnit,
   listNanpureExampleConflictKinds,
   listNanpureExampleOtherConflictKinds,
 } from "@/games/nanpure/ui/NanpureHowToPlayDialog/example-board";
+import type { NanpureExampleGroupState } from "@/games/nanpure/ui/NanpureHowToPlayDialog/example-group";
 import type { NanpureHowToPlayExample } from "@/games/nanpure/ui/NanpureHowToPlayDialog/figure-boards";
 import { HowToPlayBoard } from "@/games/nanpure/ui/NanpureHowToPlayDialog/HowToPlayBoard";
 import { GivenVerdictCaption } from "@/games/nanpure/ui/NanpureHowToPlayDialog/TouchableExample/GivenVerdictCaption";
 import { InputControls } from "@/games/nanpure/ui/NanpureHowToPlayDialog/TouchableExample/InputControls";
 import { UnitVerdictCaption } from "@/games/nanpure/ui/NanpureHowToPlayDialog/TouchableExample/UnitVerdictCaption";
 import { useTouchableExample } from "@/games/nanpure/ui/NanpureHowToPlayDialog/use-touchable-example";
+import { nanpureGroundDesign } from "@/games/nanpure/ui/nanpure-ground-design";
+import { listNanpurePickedDigits } from "@/games/nanpure/ui/play/picked-digits";
 import { cn } from "@/lib/utils";
 
-/**
- * 例の下に添える言葉。
- * - `unit`: 形のルールの判定（✓ できる / ✕ できない / 途中）。盤面の範囲の行・列・ブロックで判定する。
- * - `given`: 最初からある数字のルールの判定（✓ 変えられる / ✕ 変えられない）と、2つの数字の色の凡例。
- */
 type TouchableExampleCaption = "unit" | "given";
 
 type TouchableExampleProps = {
@@ -25,21 +24,30 @@ type TouchableExampleProps = {
   caption?: TouchableExampleCaption;
 };
 
-/**
- * 例のマスの大きさ。狭い画面では 40px（9マスが面に収まらない幅では収まる大きさ）、広い画面では 52px にし、
- * ゴールの盤面のマスと見比べて同じ物に見える大きさにする。入力の段の数字のボタンも、9マスの盤面と同じ幅に並べる。
- * 押す所の手がかりの大きさは、マスを単位にして決める。
- */
+/** ゴールの盤面と見比べても同じ物に見える大きさにする。 */
 const figureCellSizeClassName =
-  "[--nanpure-figure-cell:min(40px,calc((100cqw-4px)/9))] lg:[--nanpure-figure-cell:52px] [--how-to-play-unit:var(--nanpure-figure-cell)]";
+  "[--nanpure-figure-cell:min(40px,calc(100cqw/9))] lg:[--nanpure-figure-cell:52px] [--how-to-play-unit:var(--nanpure-figure-cell)]";
 
-/**
- * 触れる例の面の中身。盤面を `HowToPlayExample` で並べ、その後に本番と同じ入力の段（数字・消す・メモ）から例に要るボタンを置く。
- * 盤面の並べ方は例を並べる面に任せ、入力の段は面の幅いっぱいの行にして、どの並べ方でも盤面の下に来るようにする。
- * 入力の段も面の子として並べ、面が元に戻すボタンの置き場所を決めるときに、段の大きさも測れるようにする。
- * 本番と同じく、マスを押して選び、ボタンを押して入れる。重なりと答えと違う数字の色は、本番と同じく今の盤面から出す。
- * 次に押す所には、盤面のマスかボタンに手がかりを付ける。
- */
+function listExamplePickedDigits({
+  sessions,
+  selection,
+  notesMode,
+}: NanpureExampleGroupState) {
+  const session = selection === null ? undefined : sessions[selection.board];
+  if (selection === null || session === undefined) {
+    return [];
+  }
+  const { cellIndex } = selection;
+  return listNanpurePickedDigits({
+    notesMode,
+    answer:
+      session.problem.clues[cellIndex] === null
+        ? (session.puzzleState[cellIndex] ?? null)
+        : null,
+    notes: session.notes[cellIndex] ?? [],
+  });
+}
+
 export function TouchableExample({ example, caption }: TouchableExampleProps) {
   const {
     state,
@@ -50,6 +58,7 @@ export function TouchableExample({ example, caption }: TouchableExampleProps) {
     erase,
     toggleNotesMode,
   } = useTouchableExample(example.boards, example.hints);
+  const pickedDigits = listExamplePickedDigits(state);
 
   return (
     <>
@@ -68,7 +77,10 @@ export function TouchableExample({ example, caption }: TouchableExampleProps) {
             // biome-ignore lint/suspicious/noArrayIndexKey: 面の中の盤面は、並び順そのものが識別になる
             key={boardIndex}
             figure={
-              <span className={cn("flex", figureCellSizeClassName)}>
+              <span
+                {...getPlaySceneAttributes(nanpureGroundDesign)}
+                className={cn("flex", figureCellSizeClassName)}
+              >
                 <HowToPlayBoard
                   region={definition.region}
                   board={session.puzzleState}
@@ -115,7 +127,9 @@ export function TouchableExample({ example, caption }: TouchableExampleProps) {
           />
         );
       })}
+      {/* 元に戻すボタンの置き場所を決める際に入力段も計測できるよう、面の直下に置く。 */}
       <div
+        {...getPlaySceneAttributes(nanpureGroundDesign)}
         className={cn(
           "flex w-full basis-full justify-center",
           figureCellSizeClassName,
@@ -127,6 +141,7 @@ export function TouchableExample({ example, caption }: TouchableExampleProps) {
           controls={example.controls}
           availability={availability}
           notesMode={state.notesMode}
+          pickedDigits={pickedDigits}
           hint={hint}
           onInputDigit={inputDigit}
           onErase={erase}

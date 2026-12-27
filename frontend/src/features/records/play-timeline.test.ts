@@ -1,5 +1,5 @@
-import type { PlayAttempt } from "@/features/records/play-attempt";
-import type { PlayRecord } from "@/features/records/play-record";
+import type { PlayAttempt } from "@pa-zzle/shared/records/play-attempt";
+import type { PlayRecord } from "@pa-zzle/shared/records/play-record";
 import {
   createPlayCalendar,
   getPlayAmountLevel,
@@ -116,7 +116,6 @@ describe("getPlayAmountLevel", () => {
 });
 
 describe("createPlayCalendar", () => {
-  // 2026-11-04 は水曜日。
   const now = at(11, 4, 15);
   const entries = listPlayTimelineEntries(
     [
@@ -150,5 +149,26 @@ describe("createPlayCalendar", () => {
       null,
       null,
     ]);
+  });
+
+  describe("時計の進んだ端末で、日付の変わった少し先に遊んだ場合", () => {
+    const fastClockEntries = listPlayTimelineEntries(
+      [createRecord(at(11, 5, 0), at(11, 5, 0))],
+      [],
+    );
+
+    test("今日の分に数えること", () => {
+      const lastWeek = createPlayCalendar(fastClockEntries, at(11, 4, 23))[12];
+
+      expect(lastWeek?.map(({ level }) => level)).toEqual([
+        0,
+        0,
+        0,
+        1,
+        null,
+        null,
+        null,
+      ]);
+    });
   });
 });

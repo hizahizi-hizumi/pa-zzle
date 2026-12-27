@@ -1,11 +1,11 @@
 import {
-  countZukanStampSlots,
   findZukanFollowScrollTop,
   findZukanHeaviestStamp,
   findZukanRevealScrollTop,
   getZukanStamp,
   getZukanStampSlot,
   groupZukanStampSlots,
+  listZukanFirstShownIndices,
   planZukanStamps,
   readZukanStamp,
   type ZukanStamp,
@@ -29,24 +29,6 @@ describe("getZukanStampSlot", () => {
       const slot = getZukanStampSlot(order);
 
       expect(slot).toBe(expected);
-    },
-  );
-});
-
-describe("countZukanStampSlots", () => {
-  const cases = [
-    [0, 0],
-    [3, 3],
-    [13, 13],
-    [100, 13],
-  ] as const;
-
-  test.each(cases)(
-    "変化したマスが %i 個なら %i 回に分けて押すこと",
-    (changeCount, expected) => {
-      const slotCount = countZukanStampSlots(changeCount);
-
-      expect(slotCount).toBe(expected);
     },
   );
 });
@@ -326,6 +308,24 @@ describe("findZukanFollowScrollTop", () => {
       const top = findZukanFollowScrollTop(view, scrollTop, next, fittingRest);
 
       expect(top).toBe(scrollTop + 700 - (500 - 32));
+    });
+  });
+});
+
+describe("listZukanFirstShownIndices", () => {
+  describe("番号の順に押す場合", () => {
+    test("変化の全体を見せること", () => {
+      const indices = listZukanFirstShownIndices([1, 4, 9]);
+
+      expect(indices).toEqual([1, 4, 9]);
+    });
+  });
+
+  describe("開いた問題を番号の順によらず先に押す場合", () => {
+    test("その問題だけを見せること", () => {
+      const indices = listZukanFirstShownIndices([9, 1, 4]);
+
+      expect(indices).toEqual([9]);
     });
   });
 });

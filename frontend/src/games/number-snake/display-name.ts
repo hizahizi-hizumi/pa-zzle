@@ -1,0 +1,3 @@
+export const NUMBER_SNAKE_DISPLAY_NAME_WORDS = ["ナンバー", "スネーク"];
+export const NUMBER_SNAKE_DISPLAY_NAME =
+  NUMBER_SNAKE_DISPLAY_NAME_WORDS.join("");

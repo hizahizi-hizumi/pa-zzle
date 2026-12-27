@@ -1,0 +1,67 @@
+record_type,path,line,column,candidate_id,verdict,reason_and_action
+file,frontend/src/assets/brand/pa-zzle-logo-inline.svg,,,,候補なし,XML構文解析とコメントノードおよび<!--の照合でコメントなし。
+file,frontend/src/assets/brand/pa-zzle-logo-stacked.svg,,,,候補なし,XML構文解析とコメントノードおよび<!--の照合でコメントなし。
+file,frontend/src/assets/brand/pa-zzle-logotype-inline.svg,,,,候補なし,XML構文解析とコメントノードおよび<!--の照合でコメントなし。
+file,frontend/src/assets/brand/pa-zzle-mark-filled.svg,,,,候補なし,XML構文解析とコメントノードおよび<!--の照合でコメントなし。
+file,frontend/src/assets/brand/pa-zzle-mark.svg,,,,候補なし,XML構文解析とコメントノードおよび<!--の照合でコメントなし。
+comment,frontend/src/frontend.tsx,31,1,,適合,未使用ウェイトを遅延取得すると字形が差し替わる理由。ui-font-subset.tsのfont-display: swap・4ウェイトの生成、CSS Font Loading仕様と整合。32行の前半と一続きで残す。
+comment,frontend/src/frontend.tsx,32,1,,一部違反,31行の続きとFontsourceを区別する前提は残す。ただし38行はvoid fontFace.load()で完了を待たず、52行以降へ進む。「読み切る」を「読み込みを開始する」に直す。
+comment,frontend/src/frontend.tsx,33,1,,適合,Fontsource 5.3.1の400/500/600/700.cssはunicode-range別のWOFF2計476ファイル・4314000バイトを参照。全件取得を避ける理由であり残す。転送時間の測定はしていない。
+comment,frontend/src/frontend.tsx,42,1,,適合,WebKit bug 300620（https://bugs.webkit.org/show_bug.cgi?id=300620）で空白を含むCSS由来FontFace.familyの引用符付き返却を確認。Chromium実測は引用符なし。43〜44行の正規化の理由として残す。
+comment,frontend/src/frontend.tsx,47,1,,適合,Viteのglobは通常のimportに展開され、vite.config.tsはFLACをインライン化しない。use-water-sort-sound-effects.ts等と同一アセットを参照し、sound-effects.tsのrequestedSoundLoads・soundBuffersはURLをキーにする。先行読み込みの共有理由を残す。
+comment,frontend/src/frontend.tsx,57,1,,適合,固定版Generouted 1.20.2のdist/index.jsはreact-routerのRouterProviderを利用。React Router 7.18.3の実装はdom版でなければflushSyncを利用できないと警告する。screen-transitions.tsのflushSync:trueに必要な理由として残す。
+file,frontend/src/frontend.tsx,,,,確認済み,全77行確認。TypeScript構文木のコメント範囲と生テキストを照合し6候補を記録。49行のglob文字列はコメントではない。初回個別IDは未提供のため空欄。
+file,frontend/src/index.css,,,,候補なし,PostCSS構文解析と生テキスト照合でコメントなし。全16行確認。
+file,frontend/src/pages/404.tsx,,,,候補なし,全1行確認。Viewの再exportのみ。TypeScript構文解析・生テキスト照合でコメントなし。
+comment,frontend/src/pages/_app.tsx,3,1,,対象外,Biome抑制指令。biome.jsonのpages境界は@/app/**を禁止するが、pages.mdは特殊ファイルにルーター接続処理を許容し、_appはルート外枠を合成する。指令と例外理由を保持。
+comment,frontend/src/pages/_app.tsx,7,1,,適合,Generouted 1.20.2のdist/index.jsが404をpath:*として登録。isNotFoundMatchのparams[*]判定の根拠であり、app-route-layout.test.tsxの未一致URLテストとも整合。残す。
+comment,frontend/src/pages/_app.tsx,12,1,,適合,"generouted/src/core.tsのgenerateRegularRoutesは中間ノードにpathとchildrenだけを生成。React Router 7.18.3のconvertRoutesToDataRoutesがIDをtreePath.join(""-"")で補う。外部実装への依存理由を残す。"
+comment,frontend/src/pages/_app.tsx,13,1,,違反,ページなしURLをNotFoundViewにする振る舞いは27〜39行とapp-route-layout.test.tsxのunknown-gameテストに表現済み。12・14行の外部実装の理由を残し、この行は削除する。
+comment,frontend/src/pages/_app.tsx,14,1,,適合,"React Router 7.18.3のconvertRoutesToDataRoutesがtreePath.join(""-"")でIDを生成。16行の正規表現の非自明な依存と更新時の注意として残す。"
+comment,frontend/src/pages/_app.tsx,19,1,,違反,ゲームホームのviewport選択は21・31〜32行とapp-route-layout.test.tsx、AppShellのviewport実装で表現済み。台紙だけをスクロールさせる画面の決まりはSCR-002に置く内容。必要なら同文書を補い削除する。
+file,frontend/src/pages/_app.tsx,,,,確認済み,全42行確認。TypeScript構文木のコメント範囲と生テキストを照合し6候補を記録。抑制指令1件を含む。初回個別IDは未提供のため空欄。
+file,frontend/src/pages/index.tsx,,,,候補なし,全1行確認。Viewの再exportのみ。TypeScript構文解析・生テキスト照合でコメントなし。
+file,frontend/src/pages/puzzles/[game]/how-to.tsx,,,,候補なし,全1行確認。Viewの再exportのみ。TypeScript構文解析・生テキスト照合でコメントなし。
+file,frontend/src/pages/puzzles/[game]/result/[recordId].tsx,,,,候補なし,全1行確認。Viewの再exportのみ。TypeScript構文解析・生テキスト照合でコメントなし。
+file,frontend/src/pages/puzzles/[game]/tutorial.tsx,,,,候補なし,全1行確認。Viewの再exportのみ。TypeScript構文解析・生テキスト照合でコメントなし。
+file,frontend/src/pages/puzzles/bridges/index.tsx,,,,候補なし,全1行確認。Viewの再exportのみ。TypeScript構文解析・生テキスト照合でコメントなし。
+file,frontend/src/pages/puzzles/bridges/play/[problemId].tsx,,,,候補なし,全1行確認。Viewの再exportのみ。TypeScript構文解析・生テキスト照合でコメントなし。
+file,frontend/src/pages/puzzles/fukumenzan/index.tsx,,,,候補なし,全1行確認。Viewの再exportのみ。TypeScript構文解析・生テキスト照合でコメントなし。
+file,frontend/src/pages/puzzles/fukumenzan/play/[problemId].tsx,,,,候補なし,全1行確認。Viewの再exportのみ。TypeScript構文解析・生テキスト照合でコメントなし。
+file,frontend/src/pages/puzzles/hitofude-puzzle/index.tsx,,,,候補なし,全1行確認。Viewの再exportのみ。TypeScript構文解析・生テキスト照合でコメントなし。
+file,frontend/src/pages/puzzles/hitofude-puzzle/play/[problemId].tsx,,,,候補なし,全1行確認。Viewの再exportのみ。TypeScript構文解析・生テキスト照合でコメントなし。
+file,frontend/src/pages/puzzles/ice-floor-maze/index.tsx,,,,候補なし,全1行確認。Viewの再exportのみ。TypeScript構文解析・生テキスト照合でコメントなし。
+file,frontend/src/pages/puzzles/ice-floor-maze/play/[problemId].tsx,,,,候補なし,全1行確認。Viewの再exportのみ。TypeScript構文解析・生テキスト照合でコメントなし。
+file,frontend/src/pages/puzzles/magic-square/index.tsx,,,,候補なし,全1行確認。Viewの再exportのみ。TypeScript構文解析・生テキスト照合でコメントなし。
+file,frontend/src/pages/puzzles/magic-square/play/[problemId].tsx,,,,候補なし,全1行確認。Viewの再exportのみ。TypeScript構文解析・生テキスト照合でコメントなし。
+file,frontend/src/pages/puzzles/minesweeper/index.tsx,,,,候補なし,全1行確認。Viewの再exportのみ。TypeScript構文解析・生テキスト照合でコメントなし。
+file,frontend/src/pages/puzzles/minesweeper/play/[problemId].tsx,,,,候補なし,全1行確認。Viewの再exportのみ。TypeScript構文解析・生テキスト照合でコメントなし。
+file,frontend/src/pages/puzzles/nanpure/index.tsx,,,,候補なし,全1行確認。Viewの再exportのみ。TypeScript構文解析・生テキスト照合でコメントなし。
+file,frontend/src/pages/puzzles/nanpure/play/[problemId].tsx,,,,候補なし,全1行確認。Viewの再exportのみ。TypeScript構文解析・生テキスト照合でコメントなし。
+file,frontend/src/pages/puzzles/parking-jam/index.tsx,,,,候補なし,全1行確認。Viewの再exportのみ。TypeScript構文解析・生テキスト照合でコメントなし。
+file,frontend/src/pages/puzzles/parking-jam/play/[problemId].tsx,,,,候補なし,全1行確認。Viewの再exportのみ。TypeScript構文解析・生テキスト照合でコメントなし。
+file,frontend/src/pages/puzzles/reflection/index.tsx,,,,候補なし,全1行確認。Viewの再exportのみ。TypeScript構文解析・生テキスト照合でコメントなし。
+file,frontend/src/pages/puzzles/reflection/play/[problemId].tsx,,,,候補なし,全1行確認。Viewの再exportのみ。TypeScript構文解析・生テキスト照合でコメントなし。
+file,frontend/src/pages/puzzles/slide-puzzle/index.tsx,,,,候補なし,全1行確認。Viewの再exportのみ。TypeScript構文解析・生テキスト照合でコメントなし。
+file,frontend/src/pages/puzzles/slide-puzzle/play/[problemId].tsx,,,,候補なし,全1行確認。Viewの再exportのみ。TypeScript構文解析・生テキスト照合でコメントなし。
+file,frontend/src/pages/puzzles/solitaire/index.tsx,,,,候補なし,全1行確認。Viewの再exportのみ。TypeScript構文解析・生テキスト照合でコメントなし。
+file,frontend/src/pages/puzzles/solitaire/play/[problemId].tsx,,,,候補なし,全1行確認。Viewの再exportのみ。TypeScript構文解析・生テキスト照合でコメントなし。
+file,frontend/src/pages/puzzles/takuzu/index.tsx,,,,候補なし,全1行確認。Viewの再exportのみ。TypeScript構文解析・生テキスト照合でコメントなし。
+file,frontend/src/pages/puzzles/takuzu/play/[problemId].tsx,,,,候補なし,全1行確認。Viewの再exportのみ。TypeScript構文解析・生テキスト照合でコメントなし。
+file,frontend/src/pages/puzzles/tsume-shogi/index.tsx,,,,候補なし,全1行確認。Viewの再exportのみ。TypeScript構文解析・生テキスト照合でコメントなし。
+file,frontend/src/pages/puzzles/tsume-shogi/play/[problemId].tsx,,,,候補なし,全1行確認。Viewの再exportのみ。TypeScript構文解析・生テキスト照合でコメントなし。
+file,frontend/src/pages/puzzles/water-sort/index.tsx,,,,候補なし,全1行確認。Viewの再exportのみ。TypeScript構文解析・生テキスト照合でコメントなし。
+file,frontend/src/pages/puzzles/water-sort/play/[problemId].tsx,,,,候補なし,全1行確認。Viewの再exportのみ。TypeScript構文解析・生テキスト照合でコメントなし。
+file,frontend/src/pages/records/index.tsx,,,,候補なし,全1行確認。Viewの再exportのみ。TypeScript構文解析・生テキスト照合でコメントなし。
+comment,frontend/src/router.ts,1,1,,対象外,vite.config.tsのgenerouted outputがsrc/router.tsを指定し、固定版1.20.2のdist/plugin/chunk-LT7IQ3WI.jsの生成テンプレートと一致。生成物の手編集を防ぐ注記として原状維持。
+comment,frontend/src/router.ts,2,1,,対象外,Generouted 1.20.2の生成テンプレート由来のESLint抑制指令。biome.jsonもsrc/router.tsを除外している。生成物を手編集しない。
+file,frontend/src/router.ts,,,,確認済み,全65行確認。TypeScript構文木のコメント範囲と生テキストを照合し2候補を記録。生成物の注記・抑制指令を個別記録。初回個別IDは未提供のため空欄。
+comment,frontend/src/testing/play-url.ts,5,1,,違反,以前という経緯は不要。testPlayUrlの処理、引数型、WaterSortPlayView.test.tsx等の難易度・problemクエリを用いる呼出例が変換内容を表現している。削除する。
+file,frontend/src/testing/play-url.ts,,,,確認済み,全25行確認。TypeScript構文木のコメント範囲と生テキストを照合し1候補を記録。13行のURL文字列はコメントではない。初回個別IDは未提供のため空欄。
+comment,frontend/src/testing/setup-dom.ts,1,1,,適合,固定版jsdom 30.0.1のliving実装にgetAnimationsがない。DOMテストでの補完理由として残す。
+comment,frontend/src/testing/setup-dom.ts,2,1,,適合,@dnd-kit/dom 0.5.3のutilities.jsのDOMRectangleがforceFinishAnimations経由でdocument.getAnimations、getProjectedTransformでelement.getAnimationsを呼ぶ。sortable.jsも呼ぶためスタブの理由として残す。
+comment,frontend/src/testing/setup-dom.ts,12,1,,違反,実ブラウザでの検証は実装の説明ではなく検証手順に置く内容。ADR-0006に継続の要求があり、play-state-persistence.test.tsも保存復元を検証する。テスト間の分離理由は13行に残し、この行は削除。
+comment,frontend/src/testing/setup-dom.ts,13,1,,適合,vitest.config.tsのDOM setupFilesで各テストに適用され、games/play-state-persistence.tsと同じキー接頭辞だけをafterEachで消す。ケース間のプレイ状態を意図的に分離する理由を残す。
+file,frontend/src/testing/setup-dom.ts,,,,確認済み,全21行確認。TypeScript構文木のコメント範囲と生テキストを照合し4候補を記録。初回個別IDは未提供のため空欄。
+comment,frontend/src/vite-env.d.ts,1,1,,対象外,TypeScriptのtriple-slash reference指令でViteのクライアント型を取り込む。tsconfig.jsonのtypesにvite/clientはなく、import.meta.glob等に必要な指令。保持。
+file,frontend/src/vite-env.d.ts,,,,確認済み,全5行確認。TypeScript構文木のコメント範囲と生テキストを照合し1候補を記録。1件は参照指令で説明コメントではない。初回個別IDは未提供のため空欄。

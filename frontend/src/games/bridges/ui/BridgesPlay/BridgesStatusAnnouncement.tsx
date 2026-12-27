@@ -10,7 +10,6 @@ type BridgesStatusAnnouncementProps = {
   board: BridgesBoard;
   notice: BridgesEdgeNotice | null;
   solved: boolean;
-  /** 全島がちょうどなのにつながっていないことを盤面に見せている間の、島の組の数。通常のプレイだけが渡す。 */
   separatedGroupCount?: number | null;
 };
 

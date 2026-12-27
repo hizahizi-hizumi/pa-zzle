@@ -22,9 +22,16 @@ import {
   formatElapsedTimeDelta,
 } from "@/lib/format-performance-delta";
 
-export type GameResultCountUnit = "回" | "手" | "個" | "本" | "台" | "マス";
+export type GameResultCountUnit =
+  | "回"
+  | "手"
+  | "個"
+  | "本"
+  | "台"
+  | "マス"
+  | "か所"
+  | "人";
 
-/** 基準時間は秒未満を含む式から求まるので、全ゲームで1/10秒まで示す。 */
 export function formatScoreReferenceTime(milliseconds: number): string {
   return formatElapsedTimeWithTenths(milliseconds);
 }
@@ -77,7 +84,29 @@ export function createMoveCountMetric({
     comparison: {
       basis: "minimumMoves",
       difference: moveDelta,
-      display: formatCountDelta(moveDelta),
+      display: `${formatCountDelta(moveDelta)}手`,
+    },
+  };
+}
+
+export function createTargetCountMetric({
+  label,
+  count,
+  targetCount,
+  unit,
+}: {
+  label: string;
+  count: number;
+  targetCount: number;
+  unit: GameResultCountUnit;
+}): GameResultMetric {
+  const difference = count - targetCount;
+  return {
+    ...createCountMetric(label, count, unit),
+    comparison: {
+      basis: "targetCount",
+      difference,
+      display: `${formatCountDelta(difference)}${unit}`,
     },
   };
 }

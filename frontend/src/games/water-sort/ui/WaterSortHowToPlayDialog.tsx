@@ -13,8 +13,6 @@ import {
   PLAY_OPERATION_LABELS,
   SCORE_ITEM_LABELS,
 } from "@/games/play-vocabulary";
-import pictogramSvg from "@/games/water-sort/assets/pictogram.svg?raw";
-import { WATER_SORT_DISPLAY_NAME } from "@/games/water-sort/display-name";
 import {
   WATER_SORT_SCORE_MAXIMUMS,
   WATER_SORT_SPEED_ZERO_SCORE_RATIO,
@@ -36,19 +34,16 @@ import {
   TouchableExample,
   type TouchableExampleCaption,
 } from "@/games/water-sort/ui/WaterSortHowToPlayDialog/TouchableExample";
+import { waterSortGameIdentity } from "@/games/water-sort/ui/water-sort-game-identity";
 
 type WaterSortHowToPlayDialogProps = {
   open: boolean;
   onClose: () => void;
-  /** 遊び方を閉じてチュートリアルを開く。開いた画面が渡す。 */
   onOpenTutorial?: () => void;
 };
 
-const game = { name: WATER_SORT_DISPLAY_NAME, pictogramSvg };
-
 const { undo, restart } = PLAY_OPERATION_LABELS;
 
-/** 対の2つの例を、左と右の別の盤面として並べるルール。 */
 function renderRule(
   text: string,
   [left, right]: readonly [
@@ -72,7 +67,6 @@ function renderRule(
 
 function ignoreFigurePress() {}
 
-/** 3つの違い（時間と手数を残すか、0に戻すか、問題を変えるか）を一文ずつで言う。本番のセッションと同じく、盤面を戻すは時間と手数を残し、リセットと別の問題は0から数える。 */
 const menuOperations: readonly HowToPlayMenuOperation[] = [
   {
     item: playMenuOperationItems.restart,
@@ -88,17 +82,11 @@ const menuOperations: readonly HowToPlayMenuOperation[] = [
   },
 ];
 
-/** 結果画面と同じ順に、評価の項目を満点と並べる。 */
 const scoreItems = Object.entries(WATER_SORT_SCORE_MAXIMUMS) as [
   keyof typeof WATER_SORT_SCORE_MAXIMUMS,
   number,
 ][];
 
-/**
- * 点ごとの、何が多いと下がり、どこで0点になるか。score.ts の数え方と同じく、効率はクリア手数が最短の手数の2倍、
- * 正確さは手戻りが最短の手数と同じ数、速さは基準時間の `WATER_SORT_SPEED_ZERO_SCORE_RATIO` 倍で0点になる。
- * どれも最短の手数や基準時間との比で決まり、1回ごとに決まった点を引くものは無い。
- */
 const scoreLeads = {
   efficiency:
     "クリア手数が/最短の手数より/多いほど/下がります。/最短の手数の/2倍で/0点です。",
@@ -107,7 +95,6 @@ const scoreLeads = {
     "手戻りが/多いほど/下がります。/最短の手数と/同じ数に/なると/0点です。",
 } as const satisfies Record<keyof typeof WATER_SORT_SCORE_MAXIMUMS, string>;
 
-/** 点ごとに数えるものを、結果画面の採点基準と同じ呼び名で並べる。 */
 function renderScoreRows(item: keyof typeof WATER_SORT_SCORE_MAXIMUMS) {
   switch (item) {
     case "efficiency":
@@ -121,7 +108,7 @@ function renderScoreRows(item: keyof typeof WATER_SORT_SCORE_MAXIMUMS) {
       return (
         <HowToPlayScoreRow
           measure="基準時間"
-          text="色の数と/最短の手数が/多い問題ほど/長くなります。"
+          text="印の種類と/最短の手数が/多い問題ほど/長くなります。"
         />
       );
     case "accuracy":
@@ -151,7 +138,6 @@ function renderScoreRows(item: keyof typeof WATER_SORT_SCORE_MAXIMUMS) {
           />
           <HowToPlayScoreRow
             measure={`「${undo}」・/「${restart}」`}
-            // 正確さは手戻りの手数だけで決まり、押した回数では点を引かない（score.ts）。
             text="押した回数では/下がりません。"
           />
         </>
@@ -159,10 +145,6 @@ function renderScoreRows(item: keyof typeof WATER_SORT_SCORE_MAXIMUMS) {
   }
 }
 
-/**
- * 遊び方。ルール・操作・採点のタブで、本番と同じボトルの触れる例と話し言葉の一文を並べる。
- * ルールの例は、本番の盤面と同じく選び・注ぎ・揺れ、どこに注げるかの答えや、選べるかの判定を、本番の判定から求めて添える。
- */
 export function WaterSortHowToPlayDialog({
   open,
   onClose,
@@ -171,15 +153,15 @@ export function WaterSortHowToPlayDialog({
   return (
     <HowToPlayOverlay
       open={open}
-      game={game}
-      description="ボトルの水を/注ぎ分けて/色ごとに/1本のボトルに/そろえる/パズルです。"
+      game={waterSortGameIdentity}
+      description="試験管の液を/注ぎ分けて/印ごとに/1本の試験管に/そろえる/パズルです。"
       goal={<GoalPlayback />}
       onClose={onClose}
       onOpenTutorial={onOpenTutorial}
       rules={
         <>
           <HowToPlayRule
-            text="いちばん上の色が/同じで/まだ入るボトルに/注げます。/空のボトルにも/注げます。"
+            text="いちばん上の印が/同じで/まだ入る試験管に/注げます。/空の試験管にも/注げます。"
             arrangement="stacked"
             examples={
               <TouchableExample
@@ -189,17 +171,17 @@ export function WaterSortHowToPlayDialog({
             }
           />
           {renderRule(
-            "上から/同じ色が/重なっていれば/入るだけ/まとめて/注ぎます。",
+            "上から/同じ印が/重なっていれば/入るだけ/まとめて/注ぎます。",
             amountRuleExamples,
             { kind: "amount" },
           )}
           {renderRule(
-            "1色で/いっぱいになった/ボトルは/もう選べません。",
+            "1種類で/いっぱいになった/試験管は/栓が閉まり/もう選べません。",
             completeRuleExamples,
             { kind: "selection", rule: "complete" },
           )}
           {renderRule(
-            "どこにも/注げない/ボトルは/選べません。",
+            "どこにも/注げない/試験管は/選べません。",
             destinationRuleExamples,
             { kind: "selection", rule: "no-destination" },
           )}
@@ -211,7 +193,7 @@ export function WaterSortHowToPlayDialog({
             <li>
               <HowToPlayRule
                 headingLevel={4}
-                text="注ぐ元のボトルを/押して選んでから/注ぐ先のボトルを/押します。/同じボトルを/もう一度押すと/選ぶ前に/戻ります。"
+                text="注ぐ元の/試験管を/押して持ってから/注ぐ先の/試験管を/押します。/持っている/試験管を/もう一度押すと/元に戻します。/注げない/試験管を/押すと/かたかた揺れ、/持っている/試験管は/傾きかけて/戻ります。"
                 arrangement="stacked"
                 examples={<TouchableExample example={pourOperationExample} />}
               />
@@ -220,7 +202,6 @@ export function WaterSortHowToPlayDialog({
           <HowToPlaySection title="やり直し">
             <HowToPlayOperationRow
               visual={
-                // 本番の待ったのボタンそのままの、押しても何も起きない静止の図。
                 <span aria-hidden="true" inert className="flex">
                   <UndoButton disabled={false} onUndo={ignoreFigurePress} />
                 </span>
@@ -230,7 +211,7 @@ export function WaterSortHowToPlayDialog({
             />
             <HowToPlayMenuOperations operations={menuOperations} />
           </HowToPlaySection>
-          {/* 見出しは、プレイ画面の知らせの言葉にそろえる。 */}
+          {}
           <HowToPlaySection title={DEADLOCK_NOTICE_LABEL}>
             <li>
               <HowToPlayRule

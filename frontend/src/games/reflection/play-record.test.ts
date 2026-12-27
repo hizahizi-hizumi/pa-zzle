@@ -11,7 +11,6 @@ import { createReflectionProblemIdentity } from "@/games/reflection/problem/prob
 
 const problemIdentity = createReflectionProblemIdentity(6, 11, 3);
 
-// 試し置きでは解き切れない問題。基準時間は 24×0.5 + 11×3.5 + 15×1.25 + 8×3.5 = 97.25秒。
 const workload = {
   pieceCount: 11,
   clueCount: 24,
@@ -37,7 +36,6 @@ const record = createReflectionPlayRecord({
   result: performance,
 });
 
-// 今の生成器の版でない identity は生成条件を確かめないので、作業の量の形だけを確かめられる。
 const pastProblemIdentity = {
   generatorVersion: "1",
   seed: "rf-old",

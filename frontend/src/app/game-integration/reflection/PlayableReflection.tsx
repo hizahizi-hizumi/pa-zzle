@@ -1,9 +1,10 @@
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
 import {
   type CompletedGamePlay,
   usePlayableGame,
 } from "@/app/game-integration/playable-game";
 import { reflectionCatalogEntry } from "@/app/game-integration/reflection/reflection-catalog-entry";
-import type { ProblemId } from "@/games/problem-id";
+import { useRequestedProblem } from "@/app/game-integration/requested-problem";
 import { createReflectionDiagnosticSnapshot } from "@/games/reflection/diagnostics";
 import type { ReflectionDifficulty } from "@/games/reflection/difficulty";
 import {
@@ -42,15 +43,12 @@ export function PlayableReflection({
   difficulty,
   problemId,
 }: PlayableReflectionProps) {
-  const requestedProblem = selectReflectionProblemById(difficulty, problemId);
-  if (requestedProblem === null)
-    throw new Error("指定された問題を復元できません");
-  const play = useReflectionPlay(
+  const requestedProblem = useRequestedProblem(
+    selectReflectionProblemById,
     difficulty,
-    requestedProblem,
-    undefined,
     problemId,
   );
+  const play = useReflectionPlay(difficulty, requestedProblem, problemId);
   const { screenProps, diagnostics } = usePlayableGame({
     game: reflectionCatalogEntry,
     play,
@@ -95,3 +93,5 @@ export function PlayableReflection({
     </>
   );
 }
+
+export const _private = { createPlayRecord };

@@ -30,5 +30,4 @@ paths:
   ```
 
 - 添える意図は `docs/adr/` の ADR とプロダクトオーナーがマージした PR の本文に書かれたものだけにする
-- ChatGPT など Claude Code 以外のエージェントも従う指示は `AGENTS.md` に書く
-- `CLAUDE.md` には `@AGENTS.md` の取り込みと、サブエージェントのモデル指定のように Claude Code だけに要る指示だけを書く
+- 指示を `AGENTS.md` と `CLAUDE.md` のどちらに書くかは `.claude/rules/context-engineering.md` の「置き場所」に従う

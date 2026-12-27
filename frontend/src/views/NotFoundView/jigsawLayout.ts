@@ -13,7 +13,7 @@ export type BoardPoint = {
 
 export type ZeroPieceId = "upper" | "lower";
 
-/** 404の0から外れた1枚のピース。`slot` は盤面の穴、`start` は外れて置かれている位置の左上。 */
+/** `slot` と `start` は、それぞれ盤面の穴と外れて置かれた位置の左上座標。 */
 export type ZeroPiece = {
   id: ZeroPieceId;
   path: string;
@@ -27,7 +27,6 @@ export type Digit404Glyphs = {
   glyphXs: readonly [number, number, number];
 };
 
-/** 横に連続したセルを結合した1枚のリンク用ピース。 */
 export type LinkPiece = {
   cellAreaHeight: number;
   cellAreaWidth: number;
@@ -42,11 +41,9 @@ export type NotFoundJigsawLayout = {
   headingCenterY: number;
   height: number;
   linkPiece: LinkPiece;
-  /** 見出しとリンクのラベルを等倍から拡大する比率。 */
   textScale: number;
   pieceSize: number;
   snapRadius: number;
-  /** ピースの頭がセルの外へ出る最大の長さ。 */
   tabExtent: number;
   width: number;
   zeroPieces: readonly [ZeroPiece, ZeroPiece];
@@ -74,7 +71,6 @@ type Grid = {
   link: {
     cellCount: number;
     firstColumn: number;
-    /** 凹みを入れてはならない、ラベルの字面に余白を足した範囲。 */
     labelKeepOut: Bounds;
     row: number;
   };
@@ -97,15 +93,14 @@ type BoardSeams = {
 
 type SeamAxis = keyof BoardSeams;
 
-/** ピースの1辺。`sign` は辺の向きをこのピースから見た向きへ変換する符号。 */
 type PieceSide = {
   axis: SeamAxis;
   column: number;
   row: number;
+  // 辺の向きをこのピースから見た向きへ変換する符号。
   sign: SeamDirection;
 };
 
-/** 1枚のピース。`lastCell` は行優先で辿ったときにピースの中で最後に来るセル。 */
 type Piece = {
   lastCell: Cell;
   sides: readonly PieceSide[];
@@ -131,27 +126,23 @@ const maxSeamDepth = seamDepthRange.max;
 
 const pieceSizeRange = { min: 44, max: 96 } as const;
 const pieceSizePerWidth = 0.134;
-// 縦に並ぶ要素がこのピース数ぶんの高さに収まるとき、スクロールせずに表示できる。
+// 縦に並ぶ要素をスクロールなしで収めるためのピース寸法の目安。
 const stackHeightInPieces = 7.1;
 
 // 0 の字面の高さがセル2つ分になる文字サイズ。0 の中心をセルの頂点に合わせると、斜めの2セルが0を4分の1ずつ覆う。
 const digitFontSizePerPiece = 2.74;
-// 0 を縦の2セルで覆うときは、0 の字面の幅がセルの幅に収まる文字サイズにする。
 const verticalPairInkInset = 8;
-// Zen Kaku Gothic New Bold の数字の字面比率。
+// 字面比率は Zen Kaku Gothic New Bold に対応する。
 const digitInkWidth = 0.41;
 const digitInkCenterFromOrigin = 0.245;
 const digitInkCenterFromBaseline = 0.345;
 const digitAdvance = 0.6;
 
-// 文字を等倍で描くピースの大きさ。これより大きいピースでは、盤面に釣り合うよう文字も同じ比率で大きくする。
 const textScaleBasePieceSize = 72;
-// 等倍の text-screen-title の行の高さ。
 const headingBandHeight = 32;
-// 「パズル一覧へ戻る」を等倍の text-body・semibold で描いたときの字面の大きさ。
+// ラベルの書体・文字列を変えるときは字面寸法も見直す。
 const linkLabelInk = { width: 128, height: 18 } as const;
 const linkLabelSidePadding = 24;
-// 凹みと字面の間に最低限空ける距離。
 const linkLabelClearance = 3;
 
 const minimumGapInPieces = 0.08;
@@ -164,7 +155,6 @@ export function createJigsawSeed(): number {
   return Math.floor(Math.random() * 0x1_0000_0000);
 }
 
-/** 同じ領域とシードからは常に同じレイアウトを返す。 */
 export function createNotFoundJigsawLayout(
   area: AvailableArea,
   seed: number,
@@ -191,6 +181,7 @@ export function createNotFoundJigsawLayout(
     }
   }
 
+  // 0 を縦の2セルで覆う場合は字面の幅もセルの幅に収める。
   const fontSize = isDiagonalZeroPair(grid)
     ? pieceSize * digitFontSizePerPiece
     : Math.min(
@@ -239,7 +230,6 @@ export function createNotFoundJigsawLayout(
   };
 }
 
-/** 0 の中心から下へ、外れピース・見出し・リンクピースを縦に並べ、リンクに揃えた格子を決める。 */
 function arrangeBoard({
   width,
   height: availableHeight,
@@ -255,6 +245,7 @@ function arrangeBoard({
     ),
   );
   const tabExtent = pieceSize * maxSeamDepth;
+  // 盤面が大きくなったときに文字の大きさも釣り合わせる。
   const textScale = Math.max(1, pieceSize / textScaleBasePieceSize);
   const scaledHeadingBandHeight = headingBandHeight * textScale;
   const labelInk = {
@@ -268,7 +259,6 @@ function arrangeBoard({
 
   // 見出しは盤面に印刷した文字として継ぎ目線の下に描くため、横の継ぎ目が字面を貫かないよう、リンクのすぐ上の行の中央に置く。
   // 主要操作の色で塗ったリンクのピースは見出しより前に描くので、ピースが小さく頭の出っ張りが字面に掛かるときは、掛からない高さまで見出しを上げる。
-  // 外れピースは 0 と見出しの間の中央に置き、上下とも頭の出っ張り分の間隔を空ける。
   const minimumGap = pieceSize * minimumGapInPieces;
   const headingCenterAboveLink = Math.max(
     pieceSize / 2,
@@ -449,10 +439,6 @@ function cellOrigin(grid: Grid, { row, column }: Cell): BoardPoint {
   };
 }
 
-/**
- * 盤面の辺ごとに凸凹の向き・位置・深さを乱数で決める。そのうえで、どのピースも内側の辺が
- * すべて同じ向きにならないよう向きを揃え直し、リンクのラベルに掛かる凹みを浅くする。
- */
 function createBoardSeams(grid: Grid, seed: number): BoardSeams {
   const random = createSeededRandom(seed);
   function randomSeam(): JigsawSeam {
@@ -545,7 +531,6 @@ function mixDirectionsWithinPieces(
   }
 }
 
-/** 盤面のピースを、各ピースの最後のセルの行優先順に並べる。 */
 function listPiecesInBoardOrder(grid: Grid): Piece[] {
   const pieces: Piece[] = [];
   for (let row = 0; row < grid.rows; row += 1) {
@@ -624,7 +609,6 @@ function cellAcross({ axis, row, column, sign }: PieceSide): Cell {
   return { row: isOwnedByUpperLeft ? row + 1 : row, column };
 }
 
-/** 平らでない辺が2辺以上あり、そのすべてがピースから見て同じ向きか。 */
 function isOneWay(seams: BoardSeams, sides: readonly PieceSide[]): boolean {
   if (sides.length < 2) {
     return false;
@@ -659,10 +643,7 @@ function isLinkCell(grid: Grid, { row, column }: Cell): boolean {
   );
 }
 
-/**
- * リンクの外周で、リンクへ食い込む凹みがラベルの字面へ掛かる場合だけ、字面の手前で止まる深さまで浅くする。
- * 隣接ピースも同じ辺をこの結果から描くため、噛み合わせは保たれる。
- */
+/** 隣接ピースも共有する辺の形を変えるため、噛み合わせが保たれる。 */
 function keepClearOfLinkLabel(
   grid: Grid,
   seam: JigsawSeam,
@@ -711,7 +692,7 @@ function limitDepth(seam: JigsawSeam, maxDepth: number): JigsawSeam {
   return seam.depth <= maxDepth ? seam : { ...seam, depth: maxDepth };
 }
 
-/** シードから [0, 1) の一様な乱数列を作る mulberry32。 */
+/** mulberry32。 */
 function createSeededRandom(seed: number): () => number {
   let state = seed >>> 0;
   return () => {

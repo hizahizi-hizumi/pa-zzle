@@ -5,6 +5,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { playPartStyles } from "@/components/play-part-styles";
 import { TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE } from "@/components/TutorialSpotlight";
 import { TAKUZU_DISPLAY_NAME } from "@/games/takuzu/display-name";
 import type { TakuzuOperation } from "@/games/takuzu/play/use-takuzu-play";
@@ -21,10 +22,6 @@ import type {
   TakuzuLineViolationView,
 } from "@/games/takuzu/session/session";
 import { animateGivenCellRejection } from "@/games/takuzu/ui/board/animate-given-cell-rejection";
-import {
-  takuzuBoardFrameClassName,
-  takuzuCellSurfaceClassName,
-} from "@/games/takuzu/ui/board/board-surface-style";
 import { listTakuzuLineViolationNames } from "@/games/takuzu/ui/board/cell-accessible-name";
 import type { TakuzuCellCue } from "@/games/takuzu/ui/board/cell-cue";
 import {
@@ -34,6 +31,7 @@ import {
 } from "@/games/takuzu/ui/board/keyboard-input";
 import { TakuzuCell } from "@/games/takuzu/ui/board/TakuzuBoard/TakuzuCell";
 import { TakuzuLineViolationMark } from "@/games/takuzu/ui/board/TakuzuBoard/TakuzuLineViolationMark";
+import { getTerminalBoardTracks } from "@/games/takuzu/ui/board/terminal-geometry";
 import { cn } from "@/lib/utils";
 
 type TakuzuBoardProps = {
@@ -42,12 +40,7 @@ type TakuzuBoardProps = {
   lineViolations: readonly TakuzuLineViolationView[];
   operation: TakuzuOperation | null;
   interactionDisabled: boolean;
-  /** 通常のプレイでは渡さない。 */
   cues?: readonly TakuzuCellCue[];
-  /**
-   * チュートリアルで、盤面の覆いから抜いて元の明るさで見せるマス。
-   * 渡している間、盤面を覆う範囲として示す。通常のプレイでは渡さない。
-   */
   spotlitCellIndices?: readonly number[] | null;
   onCycleCell: (cellIndex: number, direction: TakuzuCycleDirection) => void;
   onPlaceCell: (cellIndex: number, cell: TakuzuCellValue) => void;
@@ -143,67 +136,60 @@ export function TakuzuBoard({
     onPlaceCell(focusableCellIndex, cellByInputKey.get(event.key) ?? null);
   }
 
+  const tracks = getTerminalBoardTracks(size);
   return (
-    // 行・列の違反の印を盤面の縁の外に置くため、盤面の周りに余白を取る。
-    <div className="size-full p-3">
-      <div
-        role="group"
-        aria-label={`${TAKUZU_DISPLAY_NAME}盤面`}
-        {...(spotlitCellIndices !== null && {
-          [TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE]: "",
-        })}
-        className={cn(
-          "relative grid size-full",
-          takuzuBoardFrameClassName,
-          takuzuCellSurfaceClassName,
-        )}
-        style={{
-          gridTemplateColumns: `repeat(${size}, minmax(0, 1fr))`,
-          gridTemplateRows: `repeat(${size}, minmax(0, 1fr))`,
-        }}
-        onKeyDown={handleKeyDown}
-      >
-        {cells.map(function renderCell(view, cellIndex) {
-          const { row, column } = getTakuzuCellPosition(size, cellIndex);
-          return (
-            <TakuzuCell
-              key={getCellKey(size, cellIndex)}
-              size={size}
-              cellIndex={cellIndex}
-              view={view}
-              lineViolationNames={[
-                ...listTakuzuLineViolationNames(
-                  lineViolationByKey.get(
-                    getLineKey({ axis: "row", index: row }),
-                  ),
+    <div
+      role="group"
+      aria-label={`${TAKUZU_DISPLAY_NAME}盤面`}
+      {...(spotlitCellIndices !== null && {
+        [TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE]: "",
+      })}
+      className={cn("relative grid size-full", playPartStyles.boardEdge)}
+      style={{
+        gridTemplateColumns: tracks.columns,
+        gridTemplateRows: tracks.rows,
+      }}
+      onKeyDown={handleKeyDown}
+    >
+      {cells.map(function renderCell(view, cellIndex) {
+        const { row, column } = getTakuzuCellPosition(size, cellIndex);
+        return (
+          <TakuzuCell
+            key={getCellKey(size, cellIndex)}
+            size={size}
+            cellIndex={cellIndex}
+            view={view}
+            lineViolationNames={[
+              ...listTakuzuLineViolationNames(
+                lineViolationByKey.get(getLineKey({ axis: "row", index: row })),
+              ),
+              ...listTakuzuLineViolationNames(
+                lineViolationByKey.get(
+                  getLineKey({ axis: "column", index: column }),
                 ),
-                ...listTakuzuLineViolationNames(
-                  lineViolationByKey.get(
-                    getLineKey({ axis: "column", index: column }),
-                  ),
-                ),
-              ]}
-              disabled={interactionDisabled}
-              cue={cueByCellIndex.get(cellIndex)}
-              spotlit={spotlitCellIndices?.includes(cellIndex) ?? false}
-              focusable={cellIndex === focusableCellIndex}
-              onElementChange={handleCellElementChange}
-              onCycle={onCycleCell}
-              onFocus={setFocusableCellIndex}
-            />
-          );
-        })}
-        {listTakuzuLines(size).map(function renderLineMark(line) {
-          return (
-            <TakuzuLineViolationMark
-              key={getLineKey(line)}
-              size={size}
-              line={line}
-              violated={lineViolationByKey.has(getLineKey(line))}
-            />
-          );
-        })}
-      </div>
+              ),
+            ]}
+            disabled={interactionDisabled}
+            cue={cueByCellIndex.get(cellIndex)}
+            spotlit={spotlitCellIndices?.includes(cellIndex) ?? false}
+            focusable={cellIndex === focusableCellIndex}
+            onElementChange={handleCellElementChange}
+            onCycle={onCycleCell}
+            onFocus={setFocusableCellIndex}
+          />
+        );
+      })}
+      {listTakuzuLines(size).map(function renderLineMark(line) {
+        return (
+          <TakuzuLineViolationMark
+            key={getLineKey(line)}
+            size={size}
+            line={line}
+            violated={lineViolationByKey.has(getLineKey(line))}
+            spotlit={spotlitCellIndices !== null}
+          />
+        );
+      })}
     </div>
   );
 }

@@ -4,31 +4,21 @@ import {
   listHitofudePuzzleGridNeighbors,
 } from "@/games/hitofude-puzzle/puzzle/board";
 
-/** 穴の散らばり方の指標。問題を「穴が適度に散らばった盤面」に保つ見た目の基準（`hitofudePuzzleHoleLayoutCriteria`）に使う。 */
 export type HitofudePuzzleHoleLayout = {
   holeCount: number;
-  /** 上下左右につながった穴の塊のうち、最も大きい塊のマスの数。穴が無ければ0。 */
   largestHoleClusterSize: number;
-  /** 枠を上下左右に四分割した区画のうち、穴のある区画の数。奇数の一辺の中央の行・列は両側の区画に数える。 */
   quadrantsWithHolesCount: number;
-  /** 枠の中の 2×2 のブロックのうち、4マスとも穴でないブロックの割合。 */
   openBlockRatio: number;
 };
 
 export const hitofudePuzzleHoleLayoutCriteria = {
-  // 枠のマスのうち穴の割合の範囲（5×5 は 2〜6、8×8 は 6〜16 個）。
   holeRatio: { minimum: 0.08, maximum: 0.25 },
   maximumHoleClusterSize: 3,
   quadrantRuleMinimumHoleCount: 4,
-  // 穴が `quadrantRuleMinimumHoleCount` 個以上あるときに、穴のある区画の数の下限。
   minimumQuadrantsWithHoles: 3,
-  // 4マスとも穴でない 2×2 のブロックの割合の下限。
   minimumOpenBlockRatio: 0.35,
 } as const;
 
-/**
- * 2×2 のブロックの割合の不足を違反の量に直す倍率。割合の 0.05 の不足を違反1つと数える。
- */
 const OPEN_BLOCK_SHORTAGE_SCALE = 20;
 
 function measureLargestHoleClusterSize(board: HitofudePuzzleBoard): number {

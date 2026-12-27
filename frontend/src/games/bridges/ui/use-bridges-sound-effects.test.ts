@@ -8,7 +8,6 @@ function readSoundName(url: string): string {
 
 describe("createClearedSoundLayers", () => {
   test("段の少ない盤面では、島が灯る段ごとに五音音階を下から鳴らし、灯り切ったときに和音を鳴らすこと", () => {
-    // 島0 から2段で全島に届く。
     const square = parseBridgesBoard([
       "3...3",
       ".....",

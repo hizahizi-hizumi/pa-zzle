@@ -1,20 +1,20 @@
 import {
+  isNonEmptyString,
+  isNonNegativeInteger,
+  isPositiveInteger,
+  isRecordObject,
+} from "@pa-zzle/shared/type-guards";
+import {
   type ParkingJamBoard,
   type ParkingJamMove,
   type ParkingJamVehicleId,
   validateParkingJamBoard,
 } from "@/games/parking-jam/puzzle/board";
+import type { ProblemSeed } from "@/games/problem-seed";
 import {
   isRecordedProblemIdentity,
   type RecordedProblemIdentity,
-} from "@/games/problem-id";
-import type { ProblemSeed } from "@/games/problem-seed";
-import {
-  isNonEmptyString,
-  isNonNegativeInteger,
-  isPositiveInteger,
-  isRecordObject,
-} from "@/lib/type-guards";
+} from "@/games/recorded-problem-identity";
 
 export const PARKING_JAM_GENERATOR_VERSION = "2";
 
@@ -44,7 +44,6 @@ export type ParkingJamProblemIdentity = {
   generationAttempt: number;
 };
 
-/** 可解性と難易度の解析を伴わない。 */
 export type ParkingJamIdentifiedProblem = {
   problem: ParkingJamProblem;
   identity: ParkingJamProblemIdentity;
@@ -82,7 +81,7 @@ export function isCurrentParkingJamProblemIdentity(
   );
 }
 
-/** 生成器の版が今と違う記録も、採点に使う車両数が読めれば読み込む。 */
+/** 旧版の記録でも採点に必要な車両数を保持する。 */
 export type ParkingJamRecordedProblemIdentity = RecordedProblemIdentity<{
   vehicleCount: number;
 }>;

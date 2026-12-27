@@ -11,11 +11,9 @@ import {
 
 export type SlidePuzzleHowToPlayExample = {
   board: SlidePuzzleBoard;
-  /** 例が見せる手として、手がかりで順に示すタイル。 */
   hintTiles: readonly SlidePuzzleTile[];
 };
 
-/** 手がかりのタイルを1つ以上持つ例。 */
 export type SlidePuzzleHintedExample = SlidePuzzleHowToPlayExample & {
   hintTiles: readonly [SlidePuzzleTile, ...SlidePuzzleTile[]];
 };
@@ -35,7 +33,6 @@ export function createSlidePuzzleExampleState(
   return { board: example.board, lastMove: null };
 }
 
-/** 本番の盤面と同じく、押したタイルをスライドさせるか弾く。空白を押したときは何も変えず、受け取った状態を返す。 */
 export function tapSlidePuzzleExampleTile(
   state: SlidePuzzleExampleState,
   cellIndex: number,
@@ -67,7 +64,6 @@ export function isSameSlidePuzzleBoard(
   );
 }
 
-/** 手がかりのタイルを最初から順にスライドさせていった盤面。最初の盤面から始まる。 */
 function listHintedBoards(
   example: SlidePuzzleHowToPlayExample,
 ): SlidePuzzleBoard[] {
@@ -83,10 +79,6 @@ function listHintedBoards(
   return boards;
 }
 
-/**
- * 次に押す所の手がかりを付けるタイル。手がかりどおりに押していく途中の盤面でだけ付け、手の続きが無ければ付けない。
- * 弾かれた後は、盤面が変わるまで付けない。
- */
 export function findSlidePuzzleExampleHintTile(
   example: SlidePuzzleHowToPlayExample,
   state: SlidePuzzleExampleState,
@@ -100,7 +92,6 @@ export function findSlidePuzzleExampleHintTile(
   return step < 0 ? null : (example.hintTiles[step] ?? null);
 }
 
-/** 盤面のタイルごとに、今押すとスライドするか。 */
 export function judgeSlidePuzzleExampleTiles(
   board: SlidePuzzleBoard,
 ): ReadonlyMap<SlidePuzzleTile, boolean> {
@@ -113,7 +104,6 @@ export function judgeSlidePuzzleExampleTiles(
   );
 }
 
-/** タイルを押したときにスライドする枚数。スライドしなければ 0。 */
 export function countSlidePuzzleExampleSlidingTiles(
   board: SlidePuzzleBoard,
   tile: SlidePuzzleTile,

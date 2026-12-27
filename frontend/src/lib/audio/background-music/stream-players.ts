@@ -1,9 +1,3 @@
-/**
- * iOS Safari は、利用者の操作の中で一度再生した要素でないと、操作の外での再生（画面が移ったときの曲の切り替えなど）を拒む。
- * そのため BGM の `<audio>` 要素は作り捨てず、最初の操作の中で全ての要素を一度再生させておく（`unlockStreamPlayers`）。
- * それでも再生を拒まれた要素は、次の操作の中で再生し直す。
- */
-
 export type StreamPlayer = {
   readonly element: HTMLAudioElement;
   /** MediaElementAudioSourceNode は要素ごとに一度しか作れないので、作ったら使い回す。 */
@@ -12,11 +6,8 @@ export type StreamPlayer = {
   objectUrl: string | null;
   inUse: boolean;
   playing: boolean;
-  /** ネットワークからの読み込みが一区切りついたか（続けて再生できるだけ読み込んだか、読み込めなかったか）。 */
   settled: boolean;
-  /** 利用者の操作の中で再生を許されたか。`unlocking` は、許されたかの答えを待っている間。 */
   unlock: "locked" | "unlocking" | "unlocked";
-  /** 再生を頼んだが、利用者が操作していないために拒まれているか。 */
   blocked: boolean;
 };
 
@@ -34,11 +25,6 @@ function notifyChange() {
   changeListener?.();
 }
 
-/**
- * `url` の曲を読み込ませた要素を返す。読み込ませた要素が無ければ、使っていない要素に読み込ませる。
- * `file` を渡すと、ネットワークから読み込まず、そのファイルを読み込ませる。全ての要素を使っていれば `null`。
- * `partial` なら、`file` は取得中のファイルの届いた分なので、終わりまで流したら頭に戻らずに止める。
- */
 export function getStreamPlayer(
   url: string,
   file: Blob | null,
@@ -208,7 +194,7 @@ export function streamPlayersNeedUserGesture(): boolean {
   );
 }
 
-/** 利用者の操作の中で呼ぶ。 */
+// Safari の自動再生制限に備え、利用者の操作中に各メディア要素を再生しておく。
 export function unlockStreamPlayers(context: AudioContext): void {
   while (players.length < STREAM_PLAYER_COUNT) {
     createStreamPlayer();

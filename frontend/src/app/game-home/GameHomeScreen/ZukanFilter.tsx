@@ -31,7 +31,6 @@ import {
 type ZukanFilterProps = GameHomeLayerControl & {
   conditions: ZukanFilterConditions;
   matchedCount: number;
-  /** 条件を選ぶ並びを開いている間だけ求める。 */
   featureAxes: readonly ZukanFilterFeatureAxis[];
   performanceAxes: readonly ZukanPerformanceAxis[];
   optionCounts: ZukanFilterOptionCounts;
@@ -106,7 +105,12 @@ export function ZukanFilter({
               </SheetDescription>
             </VisuallyHidden.Root>
             <SheetClose asChild>
-              <Button variant="ghost" size="icon" aria-label="閉じる">
+              <Button
+                variant="ghost"
+                size="icon"
+                touchTarget="expanded"
+                aria-label="閉じる"
+              >
                 <XIcon aria-hidden="true" />
               </Button>
             </SheetClose>

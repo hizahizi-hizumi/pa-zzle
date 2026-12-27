@@ -8,7 +8,6 @@ import {
   applyTsumeShogiMove,
   formatTsumeShogiMoveUsi,
   isTsumeShogiLegalMove,
-  listTsumeShogiAttackerChecks,
   parseTsumeShogiMoveUsi,
 } from "@/games/tsume-shogi/puzzle/moves";
 import {
@@ -58,18 +57,21 @@ describe("isTsumeShogiMateWithin", () => {
 
 describe("findTsumeShogiRefutation", () => {
   describe("正解ではない王手の後", () => {
-    const wrongChecks = listTsumeShogiAttackerChecks(fivePly)
-      .map(formatTsumeShogiMoveUsi)
-      .filter(function isWrong(usi) {
-        return usi !== "4c3b+";
-      })
-      .map(function toCase(usi) {
-        return [usi, play(fivePly, usi)] as const;
-      });
+    const wrongChecks = (
+      [
+        ["4c3b", "銀の不成"],
+        ["1d3b", "馬の移動"],
+        ["L*2b", "玉の隣への香打"],
+        ["L*2i", "遠くからの香打"],
+        ["P*2b", "歩打"],
+      ] as const
+    ).map(function toCase([usi, kind]) {
+      return [usi, kind, play(fivePly, usi)] as const;
+    });
 
     test.each(wrongChecks)(
-      "%s の後、残りの手数以内に詰まなくなる玉方の応手を返すこと",
-      (_, afterCheck) => {
+      "%s（%s）の後、残りの手数以内に詰まなくなる玉方の応手を返すこと",
+      (_, __, afterCheck) => {
         const refutation = findTsumeShogiRefutation(afterCheck, 4);
 
         expect(refutation).not.toBeNull();

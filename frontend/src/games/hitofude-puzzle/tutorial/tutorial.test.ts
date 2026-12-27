@@ -47,7 +47,6 @@ const allRuleIds: readonly HitofudePuzzleTutorialRuleId[] = [
 
 const adjacency = createHitofudePuzzleAdjacency(board);
 
-/** 始点から全マスを通る道をすべて挙げる。 */
 function listSolutions(): number[][] {
   const openCount = listHitofudePuzzleOpenCells(board).length;
   const solutions: number[][] = [];
@@ -72,7 +71,6 @@ function listUnvisitedNeighbors(path: readonly number[]): number[] {
   );
 }
 
-/** 伝えたルールで、全マスを通れなくなったと分からない道か。 */
 function isAcceptable(
   path: readonly number[],
   ruleIds: readonly HitofudePuzzleTutorialRuleId[],
@@ -92,9 +90,6 @@ function getStepStart(step: HitofudePuzzleTutorialStep): number[] {
   return solution.slice(0, solution.indexOf(step.route[0] ?? board.start));
 }
 
-/**
- * 先端から `target` まで、穴と通ったマスをよけて、伝えたルールで全マスを通れなくなったと分からない道筋のうち、最も短いものをすべて挙げる。
- */
 function listShortestRoutes(
   start: readonly number[],
   target: number,
@@ -115,7 +110,6 @@ function listShortestRoutes(
   return [];
 }
 
-/** 先端から一直線に `target` へ向かう、間のマス（`target` を含む）。一直線に並ばなければ `null`。 */
 function listStraightCells(from: number, target: number): number[] | null {
   const origin = getHitofudePuzzleCellPosition(board.size, from);
   const goal = getHitofudePuzzleCellPosition(board.size, target);
@@ -158,7 +152,6 @@ function pressCells(progress: Progress, cells: readonly number[]): Progress {
   );
 }
 
-/** 入口を終えてから、手順を `count` 個、解のとおりに終えた進行。 */
 function playSteps(count: number): Progress {
   return steps
     .slice(0, count)
@@ -173,7 +166,6 @@ const freePlayStart = solution.slice(
   solution.indexOf(steps.at(-1)?.route.at(-1) ?? board.start) + 1,
 );
 
-/** 道の途中の盤面。 */
 function boardStateOf(
   path: readonly number[],
 ): HitofudePuzzleTutorialBoardState {
@@ -261,7 +253,6 @@ describe("hitofudePuzzleTutorial の盤面", () => {
     (step) => {
       const start = getStepStart(step);
       const taught = listTaughtRuleIds(step);
-      // 印へ最も短く進む道筋が、伝えたルールで全マスを通れなくなると分からないまま残るか。
       function listReachableMarks(
         ruleIds: readonly HitofudePuzzleTutorialRuleId[],
       ): number[] {
@@ -340,7 +331,6 @@ describe("hitofudePuzzleTutorial の盤面", () => {
     const step = findStepIntroducing("narrow");
     const atFork = [...getStepStart(step), ...step.route.slice(0, -1)];
     const head = atFork.at(-1) ?? board.start;
-    /** 穴でも通ったマスでもない隣と、先端。 */
     function listPassableNeighbors(cell: number): number[] {
       return (adjacency[cell] ?? []).filter(
         (neighbor) => !atFork.includes(neighbor) || neighbor === head,

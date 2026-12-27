@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
+import { useCallback, useRef, useState } from "react";
 import type { HitofudePuzzleDifficulty } from "@/games/hitofude-puzzle/difficulty";
 import type {
   HitofudePuzzleProblem,
@@ -6,7 +7,6 @@ import type {
   HitofudePuzzleSolveWorkload,
 } from "@/games/hitofude-puzzle/problem/problem";
 import type { HitofudePuzzlePooledProblem } from "@/games/hitofude-puzzle/problem/problem-pool";
-import { selectHitofudePuzzleProblemForDifficulty } from "@/games/hitofude-puzzle/problem-selection";
 import {
   findHitofudePuzzleDirection,
   getHitofudePuzzleNeighborCell,
@@ -40,21 +40,19 @@ import {
 } from "@/games/hitofude-puzzle/session/session";
 import {
   applyPlaySession,
-  completePlayClearAnimation,
   type GamePlay,
   type GameProgress,
   type RestartableGamePlay,
-  startPlaySession,
   type UndoableGamePlay,
-  useSessionElapsedMs,
 } from "@/games/play";
-import {
-  restorePlayState,
-  savePlayState,
-} from "@/games/play-state-persistence";
-import { createProblemId, type ProblemId } from "@/games/problem-id";
-import { selectProblemAvoiding } from "@/games/problem-selection";
+import { getNextOperationId } from "@/games/play-sound-effects";
 import { calculateTimeDeltaMs, type SpeedScoreRule } from "@/games/score";
+import {
+  createReplay,
+  defineGamePlay,
+  restoreGamePlay,
+  useGamePlay,
+} from "@/games/use-game-play";
 
 export type HitofudePuzzleResult = HitofudePuzzleSessionResult & {
   workload: HitofudePuzzleSolveWorkload;
@@ -63,22 +61,12 @@ export type HitofudePuzzleResult = HitofudePuzzleSessionResult & {
   score: HitofudePuzzlePlayScore;
 };
 
-/** 盤面が先端を揺らし、進もうとしたマスに×を点けて返すために持つ。 */
 export type HitofudePuzzleBlockedMove = {
-  /** 操作ごとに変わり、同じ所で続けて阻まれても別の操作として返せるようにする。 */
   id: number;
-  /** 先端に隣り合わないマスを押したときは `null`。 */
   direction: HitofudePuzzleDirection | null;
-  /** 進もうとしたマス（押したマス・指が入ったマス・矢印キーの向きの隣のマス）。盤面の外へ進もうとしたときは `null`。 */
   cell: number | null;
 };
 
-/**
- * プレイ画面が読み上げで知らせるために持つ。
- * `id` は操作ごとに変わり、同じ変化が続いても別の操作として知らせられるようにする。
- * - `shortened`: 道が縮んだ（来た向きへ戻った・道の途中のマスを押した）。
- * - `undone`: 待ったで1つ前の道へ戻した。`lengthChange` は道のマス数の増減。
- */
 export type HitofudePuzzlePathNotice = { id: number } & (
   | {
       change: "blocked";
@@ -113,9 +101,7 @@ export type HitofudePuzzlePlay = GamePlay<
     path: readonly number[];
     isDeadEnd: boolean;
     blockedMove: HitofudePuzzleBlockedMove | null;
-    /** 盤面を戻すの後は `null`。 */
     pathNotice: HitofudePuzzlePathNotice | null;
-    /** なぞりを離したとき・矢印キー・待った・盤面を戻すの後に数える。 */
     backtrackCount: number;
     undoCount: number;
     beginStroke: (cell: number) => void;
@@ -147,7 +133,6 @@ function createPlayState(
   };
 }
 
-/** プレイ中の結果と、記録から作り直す結果で共用する。 */
 export function createHitofudePuzzleResult(
   sessionResult: HitofudePuzzleSessionResult,
   workload: HitofudePuzzleSolveWorkload,
@@ -234,46 +219,40 @@ function targetDirection(
   };
 }
 
-function selectProblem(
-  difficulty: HitofudePuzzleDifficulty,
-  avoidedProblemId: ProblemId | undefined,
-): HitofudePuzzlePooledProblem {
-  return selectProblemAvoiding(
-    (seed) => selectHitofudePuzzleProblemForDifficulty(difficulty, seed),
-    avoidedProblemId,
-  ).problem;
-}
+const hitofudePuzzlePlayDefinition = defineGamePlay({
+  gameId: "hitofude-puzzle",
+  createState: createPlayState,
+  createHistoryEntry: (session) => session.puzzleState,
+  replay: createReplay<HitofudePuzzlePlayState>(createHitofudePuzzleSession, {
+    blockedMove: null,
+    pathNotice: null,
+  }),
+  getSessionResult: getHitofudePuzzleSessionResult,
+  createResult: (sessionResult, { workload }) =>
+    createHitofudePuzzleResult(sessionResult, workload),
+});
 
 export function useHitofudePuzzlePlay(
   difficulty: HitofudePuzzleDifficulty,
-  initialProblem?: HitofudePuzzlePooledProblem,
-  avoidedProblemId?: ProblemId,
-  playProblemId?: ProblemId,
+  pooledProblem: HitofudePuzzlePooledProblem,
+  problemId: ProblemId,
 ): HitofudePuzzlePlay {
   const [play, setPlay] = useState(() =>
-    restorePlayState("hitofude-puzzle", playProblemId, () =>
-      createPlayState(
-        initialProblem ?? selectProblem(difficulty, avoidedProblemId),
-        Date.now(),
-      ),
-    ),
+    restoreGamePlay(hitofudePuzzlePlayDefinition, pooledProblem, problemId),
   );
-  useEffect(
-    () => savePlayState("hitofude-puzzle", playProblemId, play),
-    [playProblemId, play],
-  );
-  const {
-    session,
-    progress,
-    problemIdentity,
-    workload,
-    blockedMove,
-    pathNotice,
-  } = play;
-  const elapsedMs = useSessionElapsedMs(session);
+  const gamePlay = useGamePlay(hitofudePuzzlePlayDefinition, {
+    difficulty,
+    problemId,
+    play,
+    setPlay,
+  });
+  const { session, blockedMove, pathNotice } = play;
   const { problem, puzzleState } = session;
 
-  const nextOperationId = useRef(0);
+  // 同じ場所の拒否や同じ変化が続いても、別の操作として通知できるようにする。
+  const nextOperationId = useRef(
+    getNextOperationId(play.blockedMove, play.pathNotice),
+  );
 
   const beginStroke = useCallback((cell: number) => {
     const operatedAt = Date.now();
@@ -362,48 +341,8 @@ export function useHitofudePuzzlePlay(
     });
   }, []);
 
-  const replay = useCallback(() => {
-    const startedAt = Date.now();
-    setPlay((current) => ({
-      ...startPlaySession(
-        current,
-        createHitofudePuzzleSession(current.session.problem, startedAt),
-      ),
-      blockedMove: null,
-      pathNotice: null,
-    }));
-  }, []);
-
-  const startNewProblem = useCallback(() => {
-    setPlay(
-      createPlayState(
-        selectProblem(difficulty, createProblemId(problemIdentity)),
-        Date.now(),
-      ),
-    );
-  }, [difficulty, problemIdentity]);
-
-  const completeClearAnimation = useCallback(() => {
-    setPlay(completePlayClearAnimation);
-  }, []);
-
-  const result = useMemo(() => {
-    const sessionResult = getHitofudePuzzleSessionResult(session);
-    return sessionResult
-      ? createHitofudePuzzleResult(sessionResult, workload)
-      : null;
-  }, [session, workload]);
-
   return {
-    difficulty,
-    problemIdentity,
-    session,
-    status: session.status,
-    progress,
-    startedAt: session.startedAt,
-    completedAt: session.clearedAt,
-    elapsedMs,
-    result,
+    ...gamePlay,
     board: problem,
     path: puzzleState.path,
     isDeadEnd: isHitofudePuzzleDeadEnd(problem, puzzleState.path),
@@ -419,8 +358,7 @@ export function useHitofudePuzzlePlay(
     moveHeadToward,
     undo,
     restart,
-    replay,
-    startNewProblem,
-    completeClearAnimation,
   };
 }
+
+export const _private = { createPlayState };

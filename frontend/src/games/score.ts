@@ -1,6 +1,5 @@
 export type ScoreItem = "accuracy" | "efficiency" | "speed" | "stability";
 
-/** 並び順は結果画面に出す順。 */
 export type ScoreMaximums<Item extends ScoreItem> = Readonly<
   Record<Item, number>
 >;
@@ -10,10 +9,6 @@ export type PlayScore<Item extends ScoreItem> = {
   breakdown: Record<Item, number>;
 };
 
-/**
- * 速さの採点規則。基準時間以内で満点、0点になる時間以上で0点とし、その間は超過時間に比例して減らす。
- * `overtimeStepMs` があれば、超過時間をその幅で切り上げてから減らす。
- */
 export type SpeedScoreRule = {
   fullScoreMs: number;
   zeroScoreMs: number;

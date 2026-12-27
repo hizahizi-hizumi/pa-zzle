@@ -8,12 +8,12 @@ import {
 } from "lucide-react";
 
 import { withPlayStartSound } from "@/components/app-decision-sound";
+import { PlayHeaderButton } from "@/components/PlayHeaderButton";
 import {
   PLAY_MENU_TRIGGER_LABEL,
   type PlayMenuOperationItem,
   playMenuOperationItems,
 } from "@/components/play-menu-operations";
-import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -29,7 +29,7 @@ type PlayMenuProps = {
   onStartNewProblem: () => void;
   onOpenGameHome: () => void;
   onBackToAppHome: () => void;
-  onOpenHowToPlay?: () => void;
+  onOpenHowToPlay: () => void;
   onOpenSettings: () => void;
   onOpenDiagnostics?: () => void;
 };
@@ -56,14 +56,9 @@ export function PlayMenu({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon-lg"
-          aria-label={PLAY_MENU_TRIGGER_LABEL}
-        >
+        <PlayHeaderButton aria-label={PLAY_MENU_TRIGGER_LABEL}>
           <MoreHorizontal />
-        </Button>
+        </PlayHeaderButton>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         {onRestart && (
@@ -102,12 +97,10 @@ export function PlayMenu({
           パズル選択
         </DropdownMenuItem>
         <DropdownMenuSeparator />
-        {onOpenHowToPlay && (
-          <DropdownMenuItem onSelect={onOpenHowToPlay}>
-            <CircleHelp />
-            遊び方
-          </DropdownMenuItem>
-        )}
+        <DropdownMenuItem onSelect={onOpenHowToPlay}>
+          <CircleHelp />
+          遊び方
+        </DropdownMenuItem>
         <DropdownMenuItem onSelect={onOpenSettings}>
           <Settings />
           設定

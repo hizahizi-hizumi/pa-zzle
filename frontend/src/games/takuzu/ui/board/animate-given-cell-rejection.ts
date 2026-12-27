@@ -1,17 +1,16 @@
 import { playRejectionShake, type RejectionShakeTiming } from "@/lib/motion";
 
 const givenCellShakeTiming: RejectionShakeTiming = {
-  durationMs: 220,
-  easing: "ease-out",
+  durationMs: 260,
+  easing: "linear",
 };
 
-/** マスの幅に対する揺れ幅。1往復目を大きく、2往復目で収める。 */
 const givenCellShakeKeyframes: Keyframe[] = [
-  { transform: "translateX(0)" },
-  { transform: "translateX(-5%)" },
-  { transform: "translateX(5%)" },
-  { transform: "translateX(-2%)" },
-  { transform: "translateX(0)" },
+  { transform: "translateX(0)", opacity: 1 },
+  { transform: "translateX(-8%)", opacity: 0.3, offset: 0.15 },
+  { transform: "translateX(6.4%)", opacity: 1, offset: 0.35 },
+  { transform: "translateX(-3.2%)", opacity: 0.3, offset: 0.6 },
+  { transform: "translateX(0)", opacity: 1 },
 ];
 
 export function animateGivenCellRejection(

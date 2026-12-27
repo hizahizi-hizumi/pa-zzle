@@ -1,7 +1,19 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+@import "./puzzle.css";
 
 @custom-variant dark (&:is(.dark *));
+@custom-variant on-frame (&:is([data-frame-surface] *));
+@custom-variant landscape-phone (
+  @media (max-height: 480px) and (max-width: 1023px)
+);
+/* 縦のまま画面を分割したときは幅が狭く、縦に直しようが無いので、向きではなく幅の下限で横向きを見分ける。
+   小さいタブレットはブラウザの枠を除くと高さがスマートフォンに近いので、端末の大きさで除く。 */
+@custom-variant sideways-phone (
+  @media (max-height: 480px) and (min-width: 560px) and (pointer: coarse) and (
+      not ((min-device-width: 600px) and (min-device-height: 600px))
+    )
+);
 
 @theme inline {
   /* 先頭はビルド時に使用文字だけを切り出したもの（vite.config.ts の uiFontSubsetFamily）。
@@ -11,7 +23,10 @@
   --spacing: 0.25rem;
   --border-width-normal: 1px;
   --border-width-strong: 2px;
+  /* 縁を画素の境目に合わせて描けるよう、太さを 1px の倍数にする。 */
+  --border-width-frame: round(clamp(5px, 1.5vw, 8px), 1px);
   --layer-overlay: 50;
+  --layer-portrait-notice: 60;
   --duration-fast: 100ms;
   --duration-normal: 150ms;
   --duration-slow: 200ms;
@@ -67,12 +82,15 @@
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
-  --color-brand-inverse-foreground: var(--brand-inverse-foreground);
-  --color-brand-inverse: var(--brand-inverse);
   --color-brand-foreground: var(--brand-foreground);
+  --color-brand-muted-foreground: var(--brand-muted-foreground);
   --color-brand-strong: var(--brand-strong);
   --color-brand-subtle: var(--brand-subtle);
   --color-brand: var(--brand);
+  --color-frame-edge: var(--frame-edge);
+  --color-frame-mat: var(--frame-mat);
+  --color-sheet-board: var(--sheet-board);
+  --color-frame-rail: var(--frame-rail-face);
   --color-destructive: var(--destructive);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent: var(--accent);
@@ -99,6 +117,7 @@
   --radius-md: 2px;
   --radius-lg: 3px;
   --shadow-raised: 0 1px 3px rgb(0 0 0 / 0.08);
+  --shadow-frame: var(--frame-shadow);
   --animate-tutorial-tap: tutorial-tap 1.4s var(--ease-standard) infinite;
   --animate-tutorial-tap-ripple: tutorial-tap-ripple 1.4s var(--ease-enter)
     infinite;
@@ -218,8 +237,28 @@
   --brand-subtle: #eef1f4;
   --brand-strong: #aeb8c2;
   --brand-foreground: #27313a;
-  --brand-inverse: #27313a;
-  --brand-inverse-foreground: #fff;
+  --brand-muted-foreground: #4d5961;
+  /* 額。どの画面の額も同じ縁で囲む。 */
+  --frame-edge: #27313a;
+  --frame-mat: #f8f8f6;
+  /* `ZUKAN_SHEET_MATERIAL.boardColor` と揃える。 */
+  --sheet-board: #e4e8ea;
+  /* 上・右・下・左の順。額の面が左上の光を受けて、角で留め継ぎに見えるようにする。 */
+  --frame-edge-sides: color-mix(in srgb, var(--frame-edge), #fff 17%)
+    color-mix(in srgb, var(--frame-edge), #000 12%)
+    color-mix(in srgb, var(--frame-edge), #000 26%)
+    color-mix(in srgb, var(--frame-edge), #fff 8%);
+  /* 広く取った縁の面と、その角に当たる光。 */
+  --frame-rail-face: color-mix(in srgb, var(--frame-edge), #fff 2%);
+  --frame-rail-light: color-mix(in srgb, var(--frame-edge), #fff 24%);
+  --frame-shadow:
+    inset 0 0 0 1px rgb(20 28 35 / 0.5),
+    inset 2px 3px 5px rgb(25 34 42 / 0.2),
+    1px 2px 2px rgb(25 34 42 / 0.3), 5px 9px 18px rgb(25 34 42 / 0.24);
+  /* ゲームピクトグラム。濃い板の上で見せる色なので、画面の配色では変えない。 */
+  --pictogram-silver: #dfe4e8;
+  --pictogram-silver-dim: #8d99a4;
+  --pictogram-plate: var(--frame-rail-face);
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
@@ -295,6 +334,18 @@
   --sidebar-ring: oklch(0.556 0 0);
 }
 
+/* 見た目の大きさを変えずに、押せる範囲だけを 44px 四方まで広げる。位置を持つ要素に付ける。 */
+@utility touch-target {
+  &::after {
+    position: absolute;
+    top: min(0px, (100% - 2.75rem) / 2);
+    left: min(0px, (100% - 2.75rem) / 2);
+    width: max(100%, 2.75rem);
+    height: max(100%, 2.75rem);
+    content: "";
+  }
+}
+
 @layer base {
   * {
     @apply border-border outline-ring;
@@ -304,9 +355,7 @@
   }
 }
 
-/* The sortable overlay lives in the viewport, outside the transformed dialog.
-   Keep its placement independent of dnd-kit's dynamically injected styles,
-   which may be applied asynchronously on mobile Safari. */
+/* Keep the portaled overlay in viewport coordinates, independently of dnd-kit's injected styles. */
 .game-selection-drag-overlay:not([data-dnd-dragging]) {
   display: none;
 }

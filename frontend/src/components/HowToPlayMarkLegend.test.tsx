@@ -7,7 +7,6 @@ import {
 
 afterEach(cleanup);
 
-/** 見えている凡例の読み上げの言葉。隠した並びは `aria-hidden` で読み上げから外れる。 */
 function readShownLegend(container: HTMLElement): string {
   const shown = container.querySelector(
     '[data-how-to-play-caption-layer][aria-hidden="false"]',

@@ -22,7 +22,7 @@ export function RecordedHitofudePuzzleResult(
   const { screenProps, diagnostics } = useRecordedGameResult(
     props,
     function createDiagnosticSnapshot(buildRevision) {
-      // 検証情報は盤面を解き直して作るので、問題集から問題を探して作る。問題集に無い問題は検証情報を開かない。
+      // 検証情報を作る探索には盤面が必要なので、問題集から復元する。
       const pooled = restoreHitofudePuzzleProblem(props.problemIdentity);
       return pooled
         ? createHitofudePuzzleDiagnosticSnapshot({

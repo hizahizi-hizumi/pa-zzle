@@ -1,7 +1,6 @@
 import { createTsumeShogiProblemFingerprint } from "@/games/tsume-shogi/problem/generation/fingerprint";
 import { parseTsumeShogiProblemText } from "@/games/tsume-shogi/problem/problem";
 
-/** 3手詰: ▲3三銀打 △3一玉 ▲2二龍。 */
 const problem = parseTsumeShogiProblemText({
   sfen: "5s3/6k2/9/5P1+R1/9/9/9/9/9 b Sr2b4g2s4n4l17p 1",
   mainLine: ["S*3c", "3b3a", "2d2b"],
@@ -12,7 +11,6 @@ const mirrored = parseTsumeShogiProblemText({
   mainLine: ["S*7c", "7b7a", "8d8b"],
 });
 
-/** 同じ問題を1筋左へ平行移動したもの。 */
 const shifted = parseTsumeShogiProblemText({
   sfen: "4s4/5k3/9/4P1+R2/9/9/9/9/9 b Sr2b4g2s4n4l17p 1",
   mainLine: ["S*4c", "4b4a", "3d3b"],

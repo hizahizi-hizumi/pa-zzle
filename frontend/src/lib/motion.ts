@@ -1,7 +1,3 @@
-/**
- * `frontend/styles/globals.css` の `@theme` にある動きのトークンを、Web Animations API など TS から使う値として写す。
- * 値の正は `@theme` で、ここは `@theme` と同じ値を保つ。
- */
 export const MOTION_DURATION_MS = {
   fast: 100,
   normal: 150,
@@ -61,7 +57,6 @@ export type AnimationCompletion =
   | { type: "after-duration"; durationMs: number };
 
 type PlayAnimationsOptions = {
-  /** 動かせない環境では空の配列を返す。 */
   animate: () => readonly Animation[];
   completion: AnimationCompletion;
   reducedMotionHoldMs: number;
@@ -126,12 +121,12 @@ export function playRejectionShake(
   element: Element | null | undefined,
   keyframes: Keyframe[],
   { durationMs, easing, delayMs }: RejectionShakeTiming,
-): void {
+): Animation | null {
   if (typeof element?.animate !== "function" || prefersReducedMotion()) {
-    return;
+    return null;
   }
 
-  element.animate(keyframes, {
+  return element.animate(keyframes, {
     duration: durationMs,
     easing,
     ...(delayMs === undefined ? {} : { delay: delayMs }),

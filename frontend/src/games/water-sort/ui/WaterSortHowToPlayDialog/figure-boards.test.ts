@@ -35,7 +35,6 @@ import {
   type WaterSortHowToPlayFlowStep,
 } from "@/games/water-sort/ui/WaterSortHowToPlayDialog/figure-boards";
 
-/** 盤面に `moves` を順に注いだ姿。注げない手があれば `null`。 */
 function pourAll(
   state: WaterSortState,
   moves: readonly WaterSortMove[],
@@ -47,7 +46,6 @@ function pourAll(
   return current;
 }
 
-/** 本番で注げる手を `maxMoves` 手まで注いで作れる姿（注がない姿も含む）。 */
 function listReachableStates(
   state: WaterSortState,
   maxMoves: number,
@@ -66,7 +64,6 @@ function listReachableStates(
   return reached;
 }
 
-/** 2手が、どちらも注ぎ先にするボトルのほかに、同じボトルを動かすか。 */
 function sharesMovingBottle(
   left: WaterSortMove,
   right: WaterSortMove,
@@ -100,7 +97,7 @@ describe("goalFigure", () => {
     expect(cleared).toBe(false);
   });
 
-  test("続けて注ぐ2手が、同じ注ぎ先へ注ぐほかは同じボトルを動かさないこと", () => {
+  test("続けて注ぐ2手が、同じ注ぎ先へ注ぐほかは同じ試験管を動かさないこと", () => {
     const overlapping = goalFigure.moves.slice(1).filter((move, index) => {
       const previous = goalFigure.moves[index];
       return previous !== undefined && sharesMovingBottle(previous, move);
@@ -114,13 +111,13 @@ describe("pourDestinationExample", () => {
   const { bottles, selectedBottleIndex } = pourDestinationExample;
   const candidates = [1, 2, 3, 4];
 
-  test("最初に選んでおく左のボトルを、本番の盤面でも選べること", () => {
+  test("最初に選んでおく左の試験管を、本番の盤面でも選べること", () => {
     const selection = selectWaterSortBottle(bottles, null, selectedBottleIndex);
 
     expect(selection.type).toBe("source-selected");
   });
 
-  test("左のボトルから右の候補へ、本番の盤面で順に、注げる・上の色が違って注げない・注げる・いっぱいで注げないこと", () => {
+  test("左の試験管から右の候補へ、本番の盤面で順に、注げる・上の色が違って注げない・注げる・いっぱいで注げないこと", () => {
     const rejections = candidates.map((destination) =>
       listWaterSortPourRejections(bottles, {
         sourceBottleIndex: selectedBottleIndex,
@@ -131,7 +128,7 @@ describe("pourDestinationExample", () => {
     expect(rejections).toEqual([[], ["different-color"], [], ["full"]]);
   });
 
-  test("注げる候補は、いちばん上が左のボトルと同じ色のボトルと、空のボトルであること", () => {
+  test("注げる候補は、いちばん上が左の試験管と同じ印の試験管と、空の試験管であること", () => {
     const tops = [1, 3].map(
       (destination) => bottles[destination]?.at(-1) ?? null,
     );
@@ -146,12 +143,12 @@ describe("completeRuleExamples・destinationRuleExamples", () => {
     WaterSortRejection,
     readonly { bottles: WaterSortState }[],
   ][] = [
-    ["1色でいっぱい", "complete", completeRuleExamples],
+    ["1種類でいっぱい", "complete", completeRuleExamples],
     ["どこにも注げない", "no-destination", destinationRuleExamples],
   ];
 
   test.each(cases)(
-    "%s のルールで、左の例は本番の盤面で左のボトルを選べ、右の例は教えるルールで選べないこと",
+    "%s のルールで、左の例は本番の盤面で左の試験管を選べ、右の例は教えるルールで選べないこと",
     (_, rule, [allowed, denied]) => {
       const rejections = [allowed, denied].map((example) =>
         listWaterSortSourceRejections(example?.bottles ?? [], 0),
@@ -163,7 +160,7 @@ describe("completeRuleExamples・destinationRuleExamples", () => {
 });
 
 describe("amountRuleExamples", () => {
-  test("入るぶんだけ移るルールで、上に続く同じ色の数は同じで、本番で移る量が2つと1つになること", () => {
+  test("入るぶんだけ移るルールで、上に続く同じ印の数は同じで、本番で移る量が2つと1つになること", () => {
     const amounts = amountRuleExamples.map((example) =>
       getWaterSortPourAmount(example.bottles, {
         sourceBottleIndex: 0,
@@ -175,7 +172,6 @@ describe("amountRuleExamples", () => {
   });
 });
 
-/** 図の盤面から始める、本番のプレイ。経過時間は使わない。 */
 function startSession(initialState: WaterSortState): WaterSortSession {
   return {
     status: "playing",
@@ -190,11 +186,7 @@ function startSession(initialState: WaterSortState): WaterSortSession {
   };
 }
 
-/**
- * 図の流れの後にそろえ終えたときの、本番の結果の手戻り。
- * 流れの後は、待ったも盤面を戻すも使わずにそろえれば、注ぐ手が総手数とクリア手数に同じだけ足されて手戻りは変わらないので、
- * 流れの直後にそろえ終えたとみなして、本番の結果を作る。手戻りのほかの値は使わない。
- */
+/** 待った・盤面を戻すを使わずに続けると総手数とクリア手数が同じだけ増えるため、手戻りはこの時点で確定する。 */
 function countBacktrackMoves(session: WaterSortSession): number | null {
   const sessionResult = getWaterSortSessionResult({
     ...session,
@@ -206,7 +198,6 @@ function countBacktrackMoves(session: WaterSortSession): number | null {
     : createWaterSortResult(sessionResult, 1, 1).backtrackMoveCount;
 }
 
-/** 流れの操作を、本番のプレイで1つ行う。 */
 function playStep(
   session: WaterSortSession,
   step: WaterSortHowToPlayFlowStep,
@@ -224,7 +215,6 @@ function playStep(
   }
 }
 
-/** 図の流れのとおりに本番のプレイで操作し、操作ごとの盤面と、最後のプレイを返す。 */
 function playFlow(figure: WaterSortHowToPlayBacktrackFigure): {
   states: WaterSortState[];
   session: WaterSortSession;
@@ -246,7 +236,6 @@ const flows: readonly [string, WaterSortHowToPlayBacktrackFigure][] = [
 describe("backtrackFigures", () => {
   describe.each(flows)("%sの場合", (_, figure) => {
     const frameBottles = figure.frames.map(({ bottles }) => bottles);
-    /** 注ぐ元を選んで見せるコマと、その次の操作。 */
     const selectedFrames = figure.frames.flatMap((frame, index) =>
       frame.selectedBottleIndex === undefined
         ? []
@@ -299,7 +288,7 @@ describe("backtrackFigures", () => {
       expect(reachableEarlier).toEqual(reachableEarlier.map(() => false));
     });
 
-    test("注ぐ元を選んで見せるコマでは、そのボトルが次の操作で最初に注ぐボトルで、本番でも選べること", () => {
+    test("注ぐ元を選んで見せるコマでは、その試験管が次の操作で最初に注ぐ試験管で、本番でも選べること", () => {
       const checks = selectedFrames.map(({ frame, selected, next }) => ({
         firstSource:
           next?.kind === "pour" ? next.moves[0]?.sourceBottleIndex : undefined,

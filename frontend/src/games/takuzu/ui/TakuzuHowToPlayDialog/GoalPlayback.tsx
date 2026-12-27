@@ -10,6 +10,7 @@ import {
   HOW_TO_PLAY_GOAL_REPLAY_ROW_HEIGHT_PX,
   HowToPlayGoalFrame,
 } from "@/components/HowToPlayGoalFrame";
+import { getPlaySceneAttributes } from "@/components/play-scene";
 import { TakuzuClearAnimation } from "@/games/takuzu/ui/board/clear/TakuzuClearAnimation";
 import {
   createTakuzuExampleBoard,
@@ -17,6 +18,7 @@ import {
 } from "@/games/takuzu/ui/TakuzuHowToPlayDialog/example-board";
 import type { TakuzuHowToPlayFigureBoard } from "@/games/takuzu/ui/TakuzuHowToPlayDialog/figure-boards";
 import { HowToPlayFigure } from "@/games/takuzu/ui/TakuzuHowToPlayDialog/HowToPlayFigure";
+import { takuzuGroundDesign } from "@/games/takuzu/ui/takuzu-ground-design";
 import { prefersReducedMotion } from "@/lib/motion";
 
 type GoalPlaybackProps = {
@@ -24,19 +26,19 @@ type GoalPlaybackProps = {
 };
 
 /** 始まりの盤面を見せておく間。何が最初からあるかを読み取れる長さにする。 */
+const goalGroundAttributes = getPlaySceneAttributes(takuzuGroundDesign);
+
 const GOAL_START_HOLD_MS = 700;
 
-/** タイルを1枚ずつ置いていく間。本番で置くときの出方が重なって見える短さにする。 */
+/** 数字を1つずつ入れていく間。本番で入れるときの出方が重なって見える短さにする。 */
 const GOAL_PLACE_INTERVAL_MS = 45;
 
-/** ゴールの盤面の、置くタイルのマスの番号を、盤面を読む順に並べる。 */
 function listPlacedCellIndices(goal: TakuzuExampleBoard): number[] {
   return goal.board.cells.flatMap((cell, cellIndex) =>
     cell !== null && goal.givens.cells[cellIndex] === null ? [cellIndex] : [],
   );
 }
 
-/** 置いたタイルを先頭から `count` 枚だけ残した盤面。 */
 function revealPlacedTiles(
   goal: TakuzuExampleBoard,
   placedCellIndices: readonly number[],
@@ -54,13 +56,6 @@ function revealPlacedTiles(
   };
 }
 
-/**
- * 入口のゴールの盤面。開いたときに1回、始まりの盤面から、置いたタイルを本番で置くときと同じ出方で1枚ずつ置いていき、
- * 埋まり切ったら本番のクリア演出を1回だけ返す。音は鳴らさない。
- * 埋めている途中とクリア演出の途中に盤面を押すと、残りを飛ばして、埋め終えた最後の姿をすぐ見せる。クリア演出は返さない。
- * 埋まり切った後は、再生の形の小さな見せ直すボタンを盤面の右下の外に出す。見せ直すのはこのボタンだけにする。
- * 動きを減らす設定では、始まりの盤面を短く見せてから、ゴールの盤面を動かさずに見せる。
- */
 export function GoalPlayback({ goal }: GoalPlaybackProps) {
   const goalExample = useMemo(() => createTakuzuExampleBoard(goal), [goal]);
   const placedCellIndices = useMemo(
@@ -72,8 +67,6 @@ export function GoalPlayback({ goal }: GoalPlaybackProps) {
   const [celebrating, setCelebrating] = useState(false);
   const [settled, setSettled] = useState(false);
 
-  // 置いていく間合いはタイマーで刻む。見せ直すたびに刻み直すので、見せ直した回数で張り直す。
-  // 最後の姿に落ち着いたら、残りのタイマーを止める。
   // biome-ignore lint/correctness/useExhaustiveDependencies: 見せ直した回数は、刻み直す合図としてだけ使う
   useEffect(() => {
     if (settled) {
@@ -141,20 +134,24 @@ export function GoalPlayback({ goal }: GoalPlaybackProps) {
     >
       <HowToPlayGoalFrame
         board={
-          <TakuzuClearAnimation
-            active={celebrating}
-            onComplete={finishCelebration}
-          >
-            <HowToPlayFigure
-              example={revealPlacedTiles(
-                goalExample,
-                placedCellIndices,
-                revealedCount,
-              )}
-              size="goal"
-              label="ゴールの盤面"
-            />
-          </TakuzuClearAnimation>
+          <div {...goalGroundAttributes} className="flex bg-play-ground">
+            <TakuzuClearAnimation
+              active={celebrating}
+              cleared={celebrating || settled}
+              size={goalExample.columnCount}
+              onComplete={finishCelebration}
+            >
+              <HowToPlayFigure
+                example={revealPlacedTiles(
+                  goalExample,
+                  placedCellIndices,
+                  revealedCount,
+                )}
+                size="goal"
+                label="ゴールの盤面"
+              />
+            </TakuzuClearAnimation>
+          </div>
         }
         skippable={!settled}
         skipLabel="埋め終えた姿まで飛ばす"

@@ -1,0 +1,4 @@
+category,comments,source_partial_records,reason
+docs,0,0,docs配下の調査等は対応対象外
+semantic,58,58,Semantic lint運用停止
+upstream,4,4,shadcn/ui上流形状維持

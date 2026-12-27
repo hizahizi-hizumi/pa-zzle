@@ -1,0 +1,148 @@
+record_type,path,line,column,candidate_id,verdict,reason_and_action
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_mobile.py,1,1,,対象外,docstring「覆面算（fukumenzan）スマホ操作の調査。」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_mobile.py,46,1,,対象外,行コメント「# 端末の表示領域（CSS px）。幅は index.css の min-w-[320px] と既存の調査（橋をかけろスマホ操作調査）から。」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_mobile.py,47,1,,対象外,行コメント「# 高さは推測（ツールバーを出したブラウザの目安）。計算の条件として置き、実機では確かめていない。」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_mobile.py,57,1,,対象外,"行コメント「# 式の形: (名前, 足す数 k, 足す数の桁 a, 答えの桁 L, 文字数 n)」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。"
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_mobile.py,72,13,,対象外,行コメント「# 演算子の列 20 + 間 4」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_mobile.py,82,1,,対象外,行コメント「# ---------------------------------------------------------------- 既存ゲーム」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_mobile.py,112,1,,対象外,行コメント「# ---------------------------------------------------------------- 覆面算の入力の形」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_mobile.py,139,5,,対象外,docstring「A 表。表のマスは幅で決め、式の文字のタイルを残りの高さに入れる。」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_mobile.py,150,5,,対象外,docstring「B 鍵盤・C 札。式は footer の上の残りに入れる。」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_mobile.py,167,5,,対象外,行コメント「# 文字の見出し（上 30%）を除いた所に 2×5 の候補を描く。」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_mobile.py,247,1,,対象外,行コメント「# ---------------------------------------------------------------- 押す所の大きさと手ぶれ」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_mobile.py,251,5,,対象外,docstring「中心を狙い、x・y に独立な正規分布のぶれ σ を足したとき、幅 wd×高さ ht の中に落ちる割合。」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_mobile.py,281,1,,対象外,行コメント「# ---------------------------------------------------------------- 問題を作る（一意解の判定つき）」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_mobile.py,283,37,,対象外,行コメント「# I・O・Q・V は 1・0・0・U と紛れるので外した（仮）」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_mobile.py,372,1,,対象外,行コメント「# ---------------------------------------------------------------- 推理を追う（人の解き方の近似）」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_mobile.py,380,5,,対象外,docstring「候補（文字ごとの 0〜9）と桁の繰り上がりを持ち、次の推理で候補を消す。」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_mobile.py,396,26,,対象外,行コメント「# 「この数字が入りうる文字は1つだけ」で決めた回数（表なら列を見て分かる推理）」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_mobile.py,509,9,,対象外,"docstring「戻り値: (場合分け 1段までで解けたか, 場合分けで消した候補の数)」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。"
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_mobile.py,536,1,,対象外,行コメント「# ---------------------------------------------------------------- 入力の形ごとの操作数」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_mobile.py,544,5,,対象外,docstring「B 鍵盤（ナンプレ型）: 文字を選ぶ・× のメモの切り替え・数字の3つ。始めは何も選ばず、メモは切。」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_mobile.py,559,5,,対象外,docstring「B' 鍵盤（切り替えなし）: 数字を軽く押すと ×、長く押すと入れる。選ぶ＋1回。」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_mobile.py,570,5,,対象外,docstring「C 札: × は文字を選んで札を軽く押す。入れるは札を文字へ運ぶ1回（運んだ文字が選ばれた状態になる）。」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_mobile.py,584,5,,対象外,docstring「同じ推理の結果を文字ごとにまとめて書く人の順（× を書いた文字の ◯ はその文字の × の後に置く）。」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_mobile.py,589,5,,対象外,行コメント「# 推理の順の中で、文字が続けて現れる区切り（ひとまとまりの推理）ごとに文字順へ並べ替える。」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_mobile.py,607,5,,対象外,行コメント「# 4+4+4=5（9 文字）は、ランダムな数から9文字ちょうどの一意解が打ち切り内にほとんど出ないので外した。」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_score.py,1,1,,対象外,docstring「覆面算 採点の前提: 解き方ごとの盤面上の事実（◯の置き方・×の数）を比べる計測。」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_score.py,125,5,,対象外,docstring「人間向けの推理の近似: 桁ごとに成り立つ組み合わせを残す・使い回し禁止・先頭0禁止。」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_score.py,136,9,,対象外,行コメント「# 繰り上がりの上限は、その桁の足す数と下の桁からの繰り上がりから求める（足す数の桁が揃わない式でも成り立つ）。」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_score.py,144,9,,対象外,"docstring「returns (ok, informative_eliminations) ; informative = 未確定の文字から、確定済み文字の」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。"
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_score.py,151,13,,対象外,行コメント「# all-different from fixed」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_score.py,251,5,,対象外,docstring「場合分けする候補の順: 候補の少ない順。同数なら繰り上がりを先、右の桁を先。」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_score.py,282,5,,対象外,docstring「1段の場合分け（仮に置いて推理だけで矛盾が出たら消す）を繰り返して解けるか。」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_score.py,318,5,,対象外,行コメント「# P2: 止まったら、候補の少ない順に変数を選び、値を乱順に仮に置いて結果まで盤面に◯で書く。」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_score.py,319,5,,対象外,行コメント「#     推理で矛盾が出たら消して × にする。矛盾が出なければ（決め手にならないので）消して次を試す。」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_score.py,320,5,,対象外,行コメント「#     1段で決まらないときは、矛盾が出なかった仮置きの中でさらに1段試す（入れ子）。」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_score.py,334,9,,対象外,docstring「1段の仮置きで矛盾を探す。消せた値があれば True。」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_score.py,351,25,,対象外,行コメント「# 入れ子: 仮置きの中でさらに試して矛盾が出るか」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_score.py,364,9,,対象外,docstring「推理と仮置きで、dom の下で解けるか（矛盾なら False）。」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_score.py,374,17,,対象外,行コメント「# これ以上消せない: 解けない分岐とは言えないので矛盾なしとする」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_score.py,394,5,,対象外,docstring「P2e: 1段の場合分けを、矛盾の出る仮置きのうち盤面に書く◯が最も少ないものから選ぶ。」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_score.py,407,17,,対象外,行コメント「# 矛盾が出るまでに書く◯: 分けた文字（文字なら）だけ。結果は頭の中で追う」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_score.py,426,5,,対象外,docstring「P3c: 推理が止まったところから、残りの文字を当てずっぽうで◯にし、赤が出たら戻す。」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_score.py,480,9,,対象外,行コメント「# 使い回し・先頭0 は置く前に避けるので、右から埋まった桁の計算違いだけ見る」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_score.py,508,9,,対象外,行コメント「# P3b: 足す側が右から埋まった桁の答えの文字を、計算で置く」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_score_compare.py,1,1,,対象外,docstring「覆面算 採点の比較: 問題集の問題で、解き方の模型ごとの盤面の事実と時間を作り、採点案ごとの点を比べる。」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_score_compare.py,104,20,,対象外,行コメント「# 札と文字を押す」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_score_compare.py,136,27,,対象外,行コメント「# 速さだけ（基準時間は新しい式）」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_score_compare.py,139,31,,対象外,行コメント「# 前の基準時間」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_score_compare.py,187,1,,対象外,行コメント「# 1回の場合分けを盤面でしたときの評価段階」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_sound.py,1,1,,対象外,docstring「覆面算の導入調査「音」: 既存の効果音の本数・大きさ・長さと、覆面算で鳴る操作の回数の見積もり。」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_sound.py,35,32,,対象外,行コメント「# frontend/src/lib/app-launch.ts の値（読んだ値）」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_sound.py,38,1,,対象外,行コメント「# ---------------------------------------------------------------- 1. 在庫」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_sound.py,117,74,,対象外,静的解析指令であり説明コメントではない。維持。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_sound.py,118,5,,対象外,行コメント「# 4秒の上限の中で転送し終えるのに要る帯域（転送だけ。往復の待ち・復号は含めない）」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_sound.py,134,1,,対象外,行コメント「# ---------------------------------------------------------------- 2. 頻度」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_sound.py,154,5,,対象外,docstring「列ごとの後戻り探索で解の数を limit まで数える。」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_sound.py,200,5,,対象外,"docstring「列の整合・違う数字・残り1つを、変わらなくなるまで当てる。log に (種類, 文字, 数字) を足す。」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。"
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_sound.py,218,9,,対象外,行コメント「# 違う文字は違う数字（決まった文字の数字を、ほかの文字から消す）」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_sound.py,225,9,,対象外,行コメント「# 列ごとの整合」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_sound.py,263,9,,対象外,行コメント「# 10文字なら、その数字が入れる文字が1つだけのとき決まる」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_sound.py,325,5,,対象外,行コメント「# 表を全部埋めた上限（使う文字の行 × 10列から ◯ を除く）」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_sound.py,329,38,,対象外,行コメント「# 空白→◯→×→空白」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_sound.py,333,47,,対象外,行コメント「# 空白→×→◯→空白」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_supply.py,1,1,,対象外,docstring「覆面算（fukumenzan）の問題供給の調査コード。」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_supply.py,54,37,,対象外,静的解析指令であり説明コメントではない。維持。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_supply.py,56,41,,対象外,行コメント「# unique の seed: UNIQUE_SEED + 条件番号 × 100000 + i」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_supply.py,58,1,,対象外,行コメント「# ---------------------------------------------------------------- 同じ問題・近い問題のキー」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_supply.py,62,5,,対象外,docstring「文字の付け替えと足す数の並べ替えで同じ問題を同じキーにする（fukumenzan_difficulty.canonical_key と同じ）。」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_supply.py,76,5,,対象外,docstring「1か所の文字を伏せた並びのキーの集まり。2つの問題がキーを1つでも共有すれば「近い」（1か所の文字だけ違う）。」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_supply.py,92,1,,対象外,行コメント「# ---------------------------------------------------------------- unique」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_supply.py,109,5,,対象外,docstring「生成器が1回で作る候補のうち一意解の割合。文字の数は既定（n_range_for）、10・11 は 7〜9 に寄せる（supply6 と同じ）。」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_supply.py,134,1,,対象外,行コメント「# ---------------------------------------------------------------- fixedn」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_supply.py,137,41,,対象外,行コメント「# fixedn の seed: FIXEDN_SEED + 条件番号 × 100000 + 文字の数 × 10000 + i」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_supply.py,141,5,,対象外,docstring「文字の数を n に固定して1候補を作る（一意解でなければ同じ n のまま 400 回まで作り直す）。今の生成器（supply6）は」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_supply.py,200,1,,対象外,行コメント「# ---------------------------------------------------------------- space2」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_supply.py,204,5,,対象外,docstring「la 桁＋lb 桁の全ての式（順序つき）を、文字の並びの整数キーで数える。文字の数 lo〜hi の式だけ。」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_supply.py,279,1,,対象外,行コメント「# ---------------------------------------------------------------- pool」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_supply.py,283,5,,対象外,docstring「supply6 の行のレベルを、行に残った読み手の結果（f6）から今の採る案（level6・SPLIT_CAP6＝2）で決め直す。」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_supply.py,290,5,,対象外,docstring「レベルに当たった行。L3 は 3s（3つ足しで4桁まで）だけにする（メインの決定。3l の L3 は数えない）。」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_supply.py,341,9,,対象外,行コメント「# 近い問題（1か所の文字だけ違う）」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_supply.py,365,9,,対象外,行コメント「# 近い問題を避けて、生成条件を交互に並べて per 問まで採る（採り方の試し）」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_supply.py,387,5,,対象外,行コメント「# 大きさ」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_supply.py,407,5,,対象外,行コメント「# 識別子の形の比べ: 式の文字列だけ・解の数字つき」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_supply.py,417,1,,対象外,行コメント「# ---------------------------------------------------------------- repeat」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_supply.py,421,5,,対象外,docstring「P 問から m 回、均等に引いたとき（直前の問題を除くのは無視できるほど小さいので入れない）。」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_supply.py,448,1,,対象外,行コメント「# ---------------------------------------------------------------- expected」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_supply.py,481,5,,対象外,行コメント「# 3+3 の L1 を、同じ問題のキーの順に並べ、先に採った問題と近い問題を飛ばして採ったときの数」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_zukan.py,1,1,,対象外,docstring「覆面算（fukumenzan）の図鑑と問題の特徴の調査コード。」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_zukan.py,46,37,,対象外,静的解析指令であり説明コメントではない。維持。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_zukan.py,48,1,,対象外,行コメント「# ---------------------------------------------------------------- 特徴（始めたときの盤面で分かるもの）」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_zukan.py,101,1,,対象外,行コメント「# ---------------------------------------------------------------- 読みの量（事実の数）」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_zukan.py,105,5,,対象外,docstring「規則を当てるたびに、候補が減った変数の数 × 重み（1列と表は1、2列は2、3列は3）を steps に足す。」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_zukan.py,156,5,,対象外,docstring「全部の読みを同時に当てる1回を1段として、解き終えるまでの段の数（読む順に依らない、読みの量の2つ目の近似）。」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_zukan.py,169,5,,対象外,docstring「レベルを決めた弱い端の読み手で、解き終えるまでの事実の数。L4・L5 は場合分けの回数（閉包で枝を読む）も返す。」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_zukan.py,222,1,,対象外,行コメント「# ---------------------------------------------------------------- 問題の読み込み」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_zukan.py,226,5,,対象外,docstring「supply6 の行のレベルを、行に残った読み手の結果（f6）から今の採る案（level6・SPLIT_CAP6）で決め直す。」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_zukan.py,233,5,,対象外,docstring「レベルの付いた問題を seed ごとに1つ読む。supply6 の行は f6 から level6（採る案）で決め直し、family6 の行も level6 で決める。」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_zukan.py,280,1,,対象外,行コメント「# ---------------------------------------------------------------- 報告」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_zukan.py,282,47,,対象外,行コメント「# 値の種類が9以上のときの、まとめる幅の候補（zukan-filter の決まりで試す）」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_zukan.py,283,16,,対象外,行コメント「# frontend/src/features/zukan/zukan-filter.ts の MAX_EXACT_COUNT_OPTION_COUNT」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_zukan.py,330,13,,対象外,行コメント「# 2つ目の近似: L1〜L3 は同時に読む段の数、L4・L5 は閉包で枝を読んだ場合分けの回数」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_zukan.py,357,5,,対象外,行コメント「# レベルとの順位相関（全レベル。L3 は 3s）」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_zukan.py,365,5,,対象外,行コメント「# 各レベルを同じ数に揃えた順位相関（各レベル min(件数) を seed 順に）」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_zukan.py,369,5,,対象外,行コメント「# まとめた選択肢」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/覆面算/調査コード/fukumenzan_zukan.py,384,1,,対象外,行コメント「# ---------------------------------------------------------------- 移植の期待値」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+file,docs/パズル/導入調査/詰将棋/ピクトグラム検討/p1-corner-mate.svg,,,,候補なし,XML構文解析でコメント0件。文字列内の # は色・参照等でありコメントではない。
+file,docs/パズル/導入調査/詰将棋/ピクトグラム検討/p2-full-frame.svg,,,,候補なし,XML構文解析でコメント0件。文字列内の # は色・参照等でありコメントではない。
+file,docs/パズル/導入調査/詰将棋/ピクトグラム検討/p3-face-off.svg,,,,候補なし,XML構文解析でコメント0件。文字列内の # は色・参照等でありコメントではない。
+file,docs/パズル/導入調査/詰将棋/ピクトグラム検討/p4-candidates.svg,,,,候補なし,XML構文解析でコメント0件。文字列内の # は色・参照等でありコメントではない。
+file,docs/パズル/導入調査/詰将棋/ピクトグラム検討/x1-check-ray.svg,,,,候補なし,XML構文解析でコメント0件。文字列内の # は色・参照等でありコメントではない。
+file,docs/パズル/導入調査/詰将棋/ピクトグラム検討/x2-no-escape.svg,,,,候補なし,XML構文解析でコメント0件。文字列内の # は色・参照等でありコメントではない。
+file,docs/パズル/導入調査/詰将棋/ピクトグラム検討/x3-single-king.svg,,,,候補なし,XML構文解析でコメント0件。文字列内の # は色・参照等でありコメントではない。
+file,docs/パズル/導入調査/魔方陣/ピクトグラム検討/a-loshu.svg,,,,候補なし,XML構文解析でコメント0件。文字列内の # は色・参照等でありコメントではない。
+file,docs/パズル/導入調査/魔方陣/ピクトグラム検討/b-three-ends.svg,,,,候補なし,XML構文解析でコメント0件。文字列内の # は色・参照等でありコメントではない。
+file,docs/パズル/導入調査/魔方陣/ピクトグラム検討/c-cross.svg,,,,候補なし,XML構文解析でコメント0件。文字列内の # は色・参照等でありコメントではない。
+file,docs/パズル/導入調査/魔方陣/ピクトグラム検討/d-row-sums.svg,,,,候補なし,XML構文解析でコメント0件。文字列内の # は色・参照等でありコメントではない。
+comment,docs/パズル/導入調査/魔方陣/調査コード/magic_square_adoption.py,1,1,,対象外,docstring「魔方陣（magic-square）の導入判断の調査用スクリプト。標準ライブラリだけで動き、seed を固定する。」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/魔方陣/調査コード/magic_square_adoption.py,58,5,,対象外,docstring「縦・横・斜め2本。マスは r*n+c。」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/魔方陣/調査コード/magic_square_adoption.py,66,1,,対象外,行コメント「# ---------------------------------------------------------------- 全数え上げ」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/魔方陣/調査コード/magic_square_adoption.py,78,5,,対象外,docstring「4×4 の魔方陣を全部挙げる。対角線2本を先に決め、残りを列の和で埋める。」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/魔方陣/調査コード/magic_square_adoption.py,84,22,,対象外,"行コメント「# (0,0),(1,1),(2,2),(3,3)」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。"
+comment,docs/パズル/導入調査/魔方陣/調査コード/magic_square_adoption.py,86,26,,対象外,"行コメント「# (0,3),(1,2),(2,1),(3,0)」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。"
+comment,docs/パズル/導入調査/魔方陣/調査コード/magic_square_adoption.py,93,13,,対象外,"行コメント「# 1行目の (0,1),(0,2)」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。"
+comment,docs/パズル/導入調査/魔方陣/調査コード/magic_square_adoption.py,99,17,,対象外,"行コメント「# 4行目の (3,1),(3,2)」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。"
+comment,docs/パズル/導入調査/魔方陣/調査コード/magic_square_adoption.py,106,21,,対象外,行コメント「# 2列目・3列目は埋まった」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/魔方陣/調査コード/magic_square_adoption.py,110,21,,対象外,"行コメント「# 残り4マス (1,0),(2,0),(1,3),(2,3) は rest2 の4つ」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。"
+comment,docs/パズル/導入調査/魔方陣/調査コード/magic_square_adoption.py,136,1,,対象外,行コメント「# ---------------------------------------------------------------- 構造」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/魔方陣/調査コード/magic_square_adoption.py,140,5,,対象外,docstring「r(i)=n-1-i と交換する並べ替え σ（σ(n-1-i) = n-1-σ(i)）。」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/魔方陣/調査コード/magic_square_adoption.py,145,5,,対象外,docstring「縦・横・斜めの列の集まりを列の集まりへ移すマスの並べ替えを全部挙げる。」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/魔方陣/調査コード/magic_square_adoption.py,175,5,,対象外,docstring「有理数の行基本変形で零空間の基底を求め、整数倍にそろえて返す。」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/魔方陣/調査コード/magic_square_adoption.py,215,5,,対象外,docstring「奇数 n のシャム法（参照用の魔方陣を1つ作る）。」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/魔方陣/調査コード/magic_square_adoption.py,234,5,,対象外,docstring「列の条件（と全体の和）から合計が決まるマスの組のうち、縦・横・斜めでないもの（大きさ max_size 以下）。」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/魔方陣/調査コード/magic_square_adoption.py,265,5,,対象外,行コメント「# a+b = c+d（2組の和が等しい）関係: 2マスの組の零空間での像が等しい、交わらない2組」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/魔方陣/調査コード/magic_square_adoption.py,278,1,,対象外,行コメント「# ---------------------------------------------------------------- 乱択の魔方陣」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/魔方陣/調査コード/magic_square_adoption.py,282,5,,対象外,"docstring「制約を刈り込みながら乱択で魔方陣を1つ作る（一様な乱択ではない）。戻り値: (盤, 試した回数)」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。"
+comment,docs/パズル/導入調査/魔方陣/調査コード/magic_square_adoption.py,317,13,,対象外,行コメント「# 空きの一番少ない列の、空いたマスを1つ選ぶ」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/魔方陣/調査コード/magic_square_adoption.py,355,1,,対象外,行コメント「# ---------------------------------------------------------------- 粗い解法器」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/魔方陣/調査コード/magic_square_adoption.py,361,5,,対象外,"docstring「戻り値: (解けたか, 盤, 技の回数 Counter, 要った一番高い段階)。0 は空き。」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。"
+comment,docs/パズル/導入調査/魔方陣/調査コード/magic_square_adoption.py,380,9,,対象外,docstring「1マスだけ空いた列。置いたら 1、矛盾なら -1、無ければ 0。」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/魔方陣/調査コード/magic_square_adoption.py,395,9,,対象外,docstring「空きがちょうど k マスの列で、組にならない候補を外す。外したら True。」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/魔方陣/調査コード/magic_square_adoption.py,507,5,,対象外,docstring「解き切れる一番低い段階（1〜top_stage）。top_stage でも解けなければ None。」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/魔方陣/調査コード/magic_square_adoption.py,519,1,,対象外,行コメント「# ---------------------------------------------------------------- サブコマンド」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/魔方陣/調査コード/magic_square_adoption.py,586,5,,対象外,docstring「段階1（1マスだけ空いた列）だけで全マスが埋まるか。数の値によらず、与える数の位置だけで決まる。」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/魔方陣/調査コード/magic_square_adoption.py,603,5,,対象外,行コメント「# 段階1だけで解ける与える数の位置: 4×4 は全部の組、5×5 は乱択」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/魔方陣/調査コード/magic_square_adoption.py,640,5,,対象外,"行コメント「# (マス, 数) ごとに、その数がそのマスにある魔方陣の集合をビット列で持つ」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。"
+comment,docs/パズル/導入調査/魔方陣/調査コード/magic_square_adoption.py,681,5,,対象外,docstring「粗い解法器の健全さ: 4×4 で答えが2つ以上の問題を「解けた」と言わず、解けた問題は元の答えに一致する。」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。
+comment,docs/パズル/導入調査/魔方陣/調査コード/magic_square_adoption.py,767,5,,対象外,行コメント「# 置いた数のうち「1マスだけ空いた列」の引き算で置いた割合（機械的な引き算がどれだけを占めるか）」。導入調査の再現資産（調査コード/）であり research-artifacts.md により一律の規約整備対象外。当時の記録として維持。

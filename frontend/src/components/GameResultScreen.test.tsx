@@ -1,4 +1,5 @@
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -10,6 +11,10 @@ import { MemoryRouter, Route, Routes } from "react-router";
 import { _private as appDecisionSound } from "@/components/app-decision-sound";
 import { GameResultScreen } from "@/components/GameResultScreen";
 import { playSound } from "@/lib/audio/sound-effects";
+import {
+  runScreenTransition,
+  _private as screenTransitionPrivate,
+} from "@/lib/screen-transition";
 
 vi.mock("@/lib/audio/sound-effects", () => ({
   defineSoundEffect: (url: string) => ({ url }),
@@ -75,20 +80,12 @@ describe("GameResultScreen", () => {
     expect(grade).toBeTruthy();
   });
 
-  test("結果画面の下端をブランドヘッダーと同じ背景色にすること", () => {
+  test("ブラウザ周辺の色を採る面を、結果画面の地そのものにすること", () => {
     const resultScreen = screen.getByRole("region", { name: "プレイ結果" });
-    const brandHeader = resultScreen.querySelector(
-      "header[data-browser-surface]",
-    );
-    const bottomSurface = resultScreen.lastElementChild;
+    const nestedSurface = resultScreen.querySelector("[data-browser-surface]");
 
-    expect(brandHeader?.classList.contains("bg-brand-inverse")).toBe(true);
-    expect(bottomSurface?.classList.contains("bg-brand-inverse")).toBe(true);
-  });
-
-  test("チェックを上部に重ねず、スコアを主役に表示すること", () => {
-    expect(document.querySelector(".result-grade-complete")).toBeNull();
-    expect(screen.getByText("82点（100点満点）")).toBeTruthy();
+    expect(resultScreen.dataset.browserSurface).toBe("self");
+    expect(nestedSurface).toBeNull();
   });
 
   test("主操作を上段に1つ、副操作3つを下段に並べること", () => {
@@ -182,8 +179,8 @@ describe("GameResultScreen", () => {
     expect(props.onOpenGameHome).toHaveBeenCalledOnce();
   });
 
-  test("ブランドの帯からホームへ戻れること", () => {
-    const homeLink = screen.getByRole("link", { name: "pa-zzle ホーム" });
+  test("ブランドの帯からパズル選択へ戻れること", () => {
+    const homeLink = screen.getByRole("link", { name: "pa-zzle パズル選択" });
 
     const href = homeLink.getAttribute("href");
 
@@ -211,6 +208,86 @@ describe("GameResultScreen のパズル選択", () => {
 
     expect(screen.getByText("パズル選択画面")).toBeTruthy();
     expect(playSound).not.toHaveBeenCalled();
+  });
+});
+
+describe("GameResultScreen の入りの演出", () => {
+  function waitingReveal(): Element | null {
+    return screen
+      .getByRole("region", { name: "プレイ結果" })
+      .querySelector("[data-waits-to-reveal]");
+  }
+
+  describe("画面の行き来が無い場合", () => {
+    beforeEach(() => {
+      render(
+        <MemoryRouter>
+          <GameResultScreen {...createProps()} />
+        </MemoryRouter>,
+      );
+    });
+
+    test("すぐ始めること", () => {
+      const waiting = waitingReveal();
+
+      expect(waiting).toBeNull();
+    });
+  });
+
+  describe("画面の行き来の途中で開いた場合", () => {
+    let finishTransition: () => void;
+
+    beforeEach(async () => {
+      vi.stubGlobal(
+        "matchMedia",
+        vi.fn(() => ({ matches: false })),
+      );
+      const finished = new Promise<void>((resolve) => {
+        finishTransition = resolve;
+      });
+      Object.defineProperty(document, "startViewTransition", {
+        configurable: true,
+        value: (update: () => Promise<void>) => {
+          const updateCallbackDone = update();
+          return {
+            ready: updateCallbackDone,
+            finished,
+            updateCallbackDone,
+            skipTransition: vi.fn(),
+          };
+        },
+      });
+      await runScreenTransition("settle", () => {
+        render(
+          <MemoryRouter>
+            <GameResultScreen {...createProps()} />
+          </MemoryRouter>,
+        );
+      });
+    });
+
+    afterEach(() => {
+      finishTransition();
+      Reflect.deleteProperty(document, "startViewTransition");
+      vi.unstubAllGlobals();
+      screenTransitionPrivate.resetForTest();
+    });
+
+    test("行き来の間は、始まりの姿で止めておくこと", () => {
+      const waiting = waitingReveal();
+
+      expect(waiting).not.toBeNull();
+    });
+
+    test("行き来が終わると始めること", async () => {
+      await act(async () => {
+        finishTransition();
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      });
+      const waiting = waitingReveal();
+
+      expect(waiting).toBeNull();
+    });
   });
 });
 
@@ -287,14 +364,14 @@ describe("GameResultScreen の指標と自己ベスト", () => {
       label: "スコア",
       previous: "90点",
       current: "82点",
-      delta: "−8点",
+      delta: "-8点",
     },
     {
       id: "time-delta-ms",
       label: "基準時間との差",
       previous: "+00:05",
       current: "+00:10",
-      delta: "+5秒",
+      delta: "+00:05",
     },
     {
       id: "mistake-count",
@@ -319,8 +396,8 @@ describe("GameResultScreen の指標と自己ベスト", () => {
     const time = screen.getByLabelText(/基準時間との差の自己ベストとの差/);
     const mistakes = screen.getByLabelText(/ミスの自己ベストとの差/);
 
-    expect(score.textContent).toBe("−8点");
-    expect(time.textContent).toContain("+5秒");
+    expect(score.textContent).toBe("-8点");
+    expect(time.textContent).toContain("+00:05");
     expect(mistakes.textContent).toBe("±0回");
     expect(screen.queryByLabelText(/自己ベスト更新/)).toBeNull();
     expect(screen.getByRole("button", { name: "次の問題" })).toBeTruthy();

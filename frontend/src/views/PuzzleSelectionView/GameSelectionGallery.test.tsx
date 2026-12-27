@@ -6,9 +6,9 @@ import {
   within,
 } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
-
 import { _private as appDecisionSound } from "@/components/app-decision-sound";
 import { playSound } from "@/lib/audio/sound-effects";
+import { samplePictogram } from "@/testing/sample-pictogram";
 import {
   type GameSelectionContinuation,
   GameSelectionGallery,
@@ -23,20 +23,30 @@ vi.mock("@/lib/audio/sound-effects", () => ({
 const games = [
   {
     name: "ウォーターソート",
-    pictogramSvg: '<svg viewBox="0 0 120 120" data-game="water-sort" />',
-    pictogramShowcaseSvg:
-      '<svg viewBox="0 0 120 120" data-game="water-showcase" />',
+    pictogram: {
+      ...samplePictogram,
+      svg: '<svg viewBox="0 0 120 120" data-game="water-sort" />',
+    },
     to: "/puzzles/water-sort",
+    isUnreleased: false,
   },
   {
     name: "ナンプレ",
-    pictogramSvg: '<svg viewBox="0 0 120 120" data-game="nanpure" />',
+    pictogram: {
+      ...samplePictogram,
+      svg: '<svg viewBox="0 0 120 120" data-game="nanpure" />',
+    },
     to: "/puzzles/nanpure",
+    isUnreleased: true,
   },
   {
     name: "マインスイーパー",
-    pictogramSvg: '<svg viewBox="0 0 120 120" data-game="minesweeper" />',
+    pictogram: {
+      ...samplePictogram,
+      svg: '<svg viewBox="0 0 120 120" data-game="minesweeper" />',
+    },
     to: "/puzzles/minesweeper",
+    isUnreleased: false,
   },
 ] as const;
 const onSelect = vi.fn();
@@ -57,7 +67,6 @@ afterEach(() => {
 function renderGallery(
   selectedIndex = 0,
   continuation: GameSelectionContinuation | null = null,
-  isCovered = false,
 ) {
   return render(
     <MemoryRouter>
@@ -67,7 +76,6 @@ function renderGallery(
         selectedIndex={selectedIndex}
         continuation={continuation}
         onSelect={onSelect}
-        isCovered={isCovered}
       />
     </MemoryRouter>,
   );
@@ -117,6 +125,16 @@ describe("パズルの選択", () => {
     ).toBeNull();
     expect(screen.queryByRole("navigation", { name: "パズル一覧" })).toBeNull();
     expect(screen.queryByText("遊ぶ")).toBeNull();
+  });
+
+  test("本番に出していないゲームの額にだけ、未公開と付けること", () => {
+    const unreleasedPaths = new Set(
+      within(getCarousel())
+        .getAllByText("未公開")
+        .map((badge) => badge.closest("a")?.getAttribute("href")),
+    );
+
+    expect([...unreleasedPaths]).toEqual(["/puzzles/nanpure"]);
   });
 
   test("中央の候補は選択確定の待機なしで開けること", () => {
@@ -179,44 +197,53 @@ describe("パズルの選択", () => {
     expect(getCarousel().scrollLeft).toBe((middleLapStart + 2) * 240);
   });
 
-  test.each([1, -1])(
-    "マウスでは、停止を待たずに一方向へ何周もスクロールしても端で止まらないこと: %i",
-    (direction) => {
-      const carousel = getCarousel();
-      carousel.scrollLeft = middleLapStart * 240;
-      fireEvent.pointerDown(carousel, { pointerType: "mouse", pointerId: 1 });
-      const visited: number[] = [];
-      for (let lap = 0; lap < 12; lap++) {
-        for (let index = 0; index < games.length; index++) {
-          fireEvent.pointerDown(carousel, {
-            pointerType: "mouse",
-            pointerId: lap * games.length + index + 2,
-          });
-          carousel.scrollLeft += direction * 240;
-          fireEvent.scroll(carousel);
-          const active = within(carousel)
-            .getAllByRole("link", { hidden: true })
-            .find((item) =>
-              item.getAttribute("aria-label")?.endsWith("を開く"),
-            );
-          visited.push(
-            games.findIndex((game) =>
-              active?.getAttribute("aria-label")?.startsWith(game.name),
-            ),
-          );
-        }
-      }
-      fireEvent(carousel, new Event("scrollend", { bubbles: true }));
+  describe("中央の周から何周も先まで送って止まる前の場合", () => {
+    const sentSlideCount = 3 * games.length + 1;
 
-      expect(visited).toHaveLength(36);
-      expect(visited.every((index) => index >= 0)).toBe(true);
-      expect(carousel.scrollLeft).toBeGreaterThanOrEqual(middleLapStart * 240);
-      expect(carousel.scrollLeft).toBeLessThan(
-        (middleLapStart + games.length) * 240,
-      );
-      expect(onSelect).not.toHaveBeenCalled();
-    },
-  );
+    beforeEach(() => {
+      scrollToSlide(sentSlideCount, false);
+    });
+
+    test("マウスで押すと、同じ候補を中央にしたまま中央の周へ位置を移し、端で止まらないようにすること", () => {
+      const carousel = getCarousel();
+
+      fireEvent.pointerDown(carousel, { pointerType: "mouse", pointerId: 1 });
+      const activeName = within(carousel)
+        .getAllByRole("link", { hidden: true })
+        .find((item) => item.getAttribute("aria-label")?.endsWith("を開く"))
+        ?.getAttribute("aria-label");
+
+      expect(carousel.scrollLeft).toBe((middleLapStart + 1) * 240);
+      expect(activeName).toBe(`${games[1]?.name}を開く`);
+    });
+  });
+
+  describe("中央の周から何周も先まで一度に送った場合", () => {
+    const sentSlides = [
+      ["右", 3 * games.length + 2, 2],
+      ["左", -(3 * games.length + 2), games.length - 2],
+    ] as const;
+
+    test.each(sentSlides)(
+      "%sへ送ると、送った先の候補を中央として見せ、止まると中央の周の同じ候補へ位置を移すこと",
+      (_, slideCount, expectedIndex) => {
+        const carousel = getCarousel();
+
+        carousel.scrollLeft = (middleLapStart + slideCount) * 240;
+        fireEvent.scroll(carousel);
+        const activeName = within(carousel)
+          .getAllByRole("link", { hidden: true })
+          .find((item) => item.getAttribute("aria-label")?.endsWith("を開く"))
+          ?.getAttribute("aria-label");
+        fireEvent(carousel, new Event("scrollend", { bubbles: true }));
+
+        expect(activeName).toBe(`${games[expectedIndex]?.name}を開く`);
+        expect(carousel.scrollLeft).toBe(
+          (middleLapStart + expectedIndex) * 240,
+        );
+      },
+    );
+  });
 
   test("トラック端で次のホイール入力が来ても同じゲームを保って循環できること", () => {
     const carousel = getCarousel();
@@ -302,6 +329,20 @@ describe("パズルの選択", () => {
   });
 });
 
+describe("中央の額にフォーカスがある場合", () => {
+  beforeEach(() => {
+    renderGallery();
+    (getCarousel().children[middleLapStart] as HTMLElement).focus();
+  });
+
+  test("矢印キーで送ると、続けて押した Enter で開けるよう、中央に来た額へフォーカスを移すこと", () => {
+    const carousel = getCarousel();
+    fireEvent.keyDown(carousel, { key: "ArrowRight" });
+
+    expect(document.activeElement).toBe(carousel.children[middleLapStart + 1]);
+  });
+});
+
 describe("候補が1件の場合", () => {
   beforeEach(() => {
     render(
@@ -360,7 +401,7 @@ describe("指で端の周まで送った場合", () => {
   const firstLapLastSlide = -(middleLapStart + 1) + games.length;
 
   beforeEach(() => {
-    vi.useFakeTimers();
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "performance"] });
     renderGallery();
     fireEvent.touchStart(getCarousel(), { touches: [{ identifier: 1 }] });
     scrollToSlide(firstLapLastSlide, false);
@@ -432,24 +473,13 @@ describe("マウスで周の継ぎ目を越える場合", () => {
     onSelect.mockReset();
   });
 
-  test("止まる前から、中央に来た複製と、移す先になる中央の周の複製だけを、選んでいる大きさと動く姿で見せること", () => {
+  test("止まる前から、中央に来た複製と、移す先になる中央の周の複製だけを、選んでいる濃さで見せること", () => {
     scrollToSlide(nextLapFirstSlide, false);
 
     const selectedLaps = copiesOf("ウォーターソート").flatMap((copy, lap) =>
-      copy.style.getPropertyValue("--proximity") === "1.000" &&
-      copy.querySelector(
-        '[data-pictogram-motion="play"] svg[data-game="water-showcase"]',
-      )
-        ? [lap]
-        : [],
+      copy.style.getPropertyValue("--proximity") === "1.000" ? [lap] : [],
     );
-    const shownLaps = copiesOf("ウォーターソート").flatMap((copy, lap) =>
-      copy.querySelector('svg[data-game="water-showcase"]') ? [lap] : [],
-    );
-    expect([selectedLaps, shownLaps]).toEqual([
-      [middleLap, middleLap + 1],
-      [middleLap, middleLap + 1],
-    ]);
+    expect(selectedLaps).toEqual([middleLap, middleLap + 1]);
   });
 
   describe("次の周の先頭まで送った場合", () => {
@@ -530,33 +560,162 @@ describe("選んだゲームの情報", () => {
     });
     expect(current.getAttribute("aria-describedby")).toBeNull();
   });
+});
 
-  test("タイトルに覆われている間はピクトグラムの動きを止めること", () => {
-    renderGallery(0, null, true);
-    const pictogram = screen
-      .getByRole("link", { name: "ウォーターソートを開く" })
-      .querySelector('svg[data-game="water-showcase"]');
-    expect(pictogram?.closest("[data-pictogram-motion]")).toBeNull();
+describe("額の中身", () => {
+  const furnishedDistance = 6;
+
+  function furnishedSlides() {
+    return Array.from(getCarousel().children).flatMap((slide, index) =>
+      within(slide as HTMLElement).queryByText(
+        games[index % games.length]!.name,
+      )
+        ? [index - middleLapStart]
+        : [],
+    );
+  }
+
+  function slidesAround(center: number) {
+    return Array.from(
+      { length: 2 * furnishedDistance + 1 },
+      (_, index) => center - furnishedDistance + index,
+    );
+  }
+
+  beforeEach(() => {
+    renderGallery();
+  });
+
+  test("開いたときは、中央の額とその近くの額だけ中身を作ること", () => {
+    const furnished = furnishedSlides();
+
+    expect(furnished).toEqual(slidesAround(0));
+  });
+
+  test("離れた周まで送ると、送った先の近くと、移す先になる中央の周の近くの中身を作ること", () => {
+    scrollToSlide(5 * games.length, false);
+
+    const furnished = furnishedSlides();
+
+    expect(furnished).toEqual([
+      ...slidesAround(0),
+      ...slidesAround(5 * games.length),
+    ]);
+  });
+});
+
+describe("今の額から遠い候補へ Home キーで飛ぶ場合", () => {
+  const manyGames = Array.from({ length: 20 }, (_, index) => ({
+    ...games[0],
+    to: `/puzzles/water-sort?copy=${index}` as "/puzzles/water-sort",
+  }));
+  const startIndex = 10;
+  const startSlide = manyGames.length * Math.floor(lapCount / 2) + startIndex;
+  let carousel: HTMLElement;
+
+  beforeEach(() => {
+    render(
+      <MemoryRouter>
+        <GameSelectionGallery
+          games={manyGames}
+          recordsTo="/records"
+          selectedIndex={startIndex}
+          continuation={null}
+          onSelect={onSelect}
+        />
+      </MemoryRouter>,
+    );
+    carousel = getCarousel();
+  });
+
+  test("送り始めるときにまだ見えている、止まっていた額の中身を残すこと", () => {
+    fireEvent.keyDown(carousel, { key: "Home" });
+    const nameplate = within(
+      carousel.children[startSlide] as HTMLElement,
+    ).queryByText(games[0].name);
+
+    expect(nameplate).not.toBeNull();
+  });
+
+  describe("止まらずに送っている途中の場合", () => {
+    const passingSlide = startSlide + manyGames.length;
+
+    beforeEach(() => {
+      carousel.scrollLeft = passingSlide * 240;
+      fireEvent.scroll(carousel);
+    });
+
+    test("送り始めるときにまだ見えている、通り過ぎる額の中身を残すこと", () => {
+      fireEvent.keyDown(carousel, { key: "Home" });
+      const nameplate = within(
+        carousel.children[passingSlide] as HTMLElement,
+      ).queryByText(games[0].name);
+
+      expect(nameplate).not.toBeNull();
+    });
   });
 });
 
 describe("設定", () => {
   beforeEach(() => {
-    vi.stubGlobal(
-      "ResizeObserver",
-      class {
-        observe() {}
-        unobserve() {}
-        disconnect() {}
-      },
-    );
     renderGallery();
   });
-  test("設定から音量調整を開けること", () => {
-    fireEvent.click(screen.getByRole("button", { name: "設定" }));
-    const dialog = screen.getByRole("dialog", { name: "設定" });
-    fireEvent.click(within(dialog).getByRole("button", { name: /サウンド/ }));
-    expect(screen.getByRole("dialog", { name: "サウンド" })).toBeTruthy();
+
+  test("設定への入口を押しても、ゲームを選ぶ音を鳴らさないこと", () => {
+    const settings = screen.getByRole("link", { name: "設定" });
+
+    fireEvent.click(settings);
+
+    expect(settings.getAttribute("href")).toBe("/settings");
     expect(playSound).not.toHaveBeenCalled();
+  });
+});
+
+describe("額に台紙の絵の元がある場合", () => {
+  const sheetGames = games.map((game, index) => ({
+    ...game,
+    sheetPreview: {
+      statuses: Array.from({ length: 40 }, () => "untouched" as const),
+      columnCount: 8,
+      rowCount: 5,
+      firstRow: 0,
+      lastOpenableRow: 0,
+      appearanceKey: `sheet-${index}`,
+      gameId: game.to,
+      problemCount: 40,
+      difficulty: "1",
+    },
+  }));
+
+  function sheetGameIdsShown() {
+    return Array.from(
+      getCarousel().querySelectorAll<HTMLElement>("[data-sheet-game-id]"),
+    ).map((sheet) => sheet.dataset.sheetGameId);
+  }
+
+  beforeEach(() => {
+    render(
+      <MemoryRouter>
+        <GameSelectionGallery
+          games={sheetGames}
+          recordsTo="/records"
+          selectedIndex={0}
+          continuation={null}
+          onSelect={onSelect}
+        />
+      </MemoryRouter>,
+    );
+  });
+
+  test("送っている間は、止まっている額だけに台紙の全体を描くこと", () => {
+    scrollToSlide(1, false);
+
+    expect(sheetGameIdsShown()).toEqual(["/puzzles/water-sort"]);
+  });
+
+  test("送り終えたら、中央に止まった額に台紙の全体を描くこと", () => {
+    scrollToSlide(1);
+
+    expect(sheetGameIdsShown()).toEqual(["/puzzles/nanpure"]);
   });
 });

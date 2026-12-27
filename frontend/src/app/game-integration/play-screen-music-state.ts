@@ -34,7 +34,6 @@ function setPlayScreenMusicState(state: PlayScreenMusicState): void {
   }
 }
 
-/** プレイ画面の表示中だけ、BGM選択に必要な進行状態を通知する。 */
 export function usePlayScreenMusicState(
   progress: GameProgress,
   unsavedResultShown: boolean,

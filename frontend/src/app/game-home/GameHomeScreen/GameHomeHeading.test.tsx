@@ -1,23 +1,17 @@
 import { render, screen } from "@testing-library/react";
 import { createRef } from "react";
 import { MemoryRouter } from "react-router";
-
 import { GameHomeHeading } from "@/app/game-home/GameHomeScreen/GameHomeHeading";
+import { samplePictogram } from "@/testing/sample-pictogram";
 
 describe("GameHomeHeading", () => {
-  const pictogramSvg =
-    '<svg xmlns="http://www.w3.org/2000/svg"><rect data-testid="mono"/></svg>';
-  const pictogramShowcaseSvg =
-    '<svg xmlns="http://www.w3.org/2000/svg"><rect data-testid="showcase"/></svg>';
-
-  function renderHeading(showcaseSvg: string | undefined) {
+  beforeEach(() => {
     render(
       <MemoryRouter>
         <GameHomeHeading
           gameId="nanpure"
           gameTitle="ナンプレ"
-          pictogramSvg={pictogramSvg}
-          pictogramShowcaseSvg={showcaseSvg}
+          pictogram={samplePictogram}
           shownSolvedCount={3}
           problemCount={10}
           titleRef={createRef()}
@@ -27,37 +21,17 @@ describe("GameHomeHeading", () => {
         </GameHomeHeading>
       </MemoryRouter>,
     );
-  }
-
-  describe("色と動きのあるピクトグラムを持つゲームの場合", () => {
-    beforeEach(() => {
-      renderHeading(pictogramShowcaseSvg);
-    });
-
-    test("色と動きのあるピクトグラムを、動きを再生する姿で見せること", () => {
-      const showcase = screen.getByTestId("showcase");
-      const mono = screen.queryByTestId("mono");
-
-      expect(showcase.closest('[data-pictogram-motion="play"]')).not.toBeNull();
-      expect(mono).toBeNull();
-    });
-
-    test("解いた問題の数を、全問の数と並べて読み上げること", () => {
-      const count = screen.getByText("10問中3問を解いた");
-
-      expect(count).toBeTruthy();
-    });
   });
 
-  describe("色と動きのあるピクトグラムを持たないゲームの場合", () => {
-    beforeEach(() => {
-      renderHeading(undefined);
-    });
+  test("設定への入口で、開いていたゲームを渡すこと", () => {
+    const settings = screen.getByRole("link", { name: "設定" });
 
-    test("濃淡2色のピクトグラムを、動かさずに見せること", () => {
-      const mono = screen.getByTestId("mono");
+    expect(settings.getAttribute("href")).toBe("/settings?game=nanpure");
+  });
 
-      expect(mono.closest("[data-pictogram-motion]")).toBeNull();
-    });
+  test("解いた問題の数を、全問の数と並べて読み上げること", () => {
+    const count = screen.getByText("10問中3問を解いた");
+
+    expect(count).toBeTruthy();
   });
 });

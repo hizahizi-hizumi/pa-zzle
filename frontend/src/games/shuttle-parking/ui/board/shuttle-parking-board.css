@@ -1,0 +1,14 @@
+@keyframes shuttle-parking-dead-end-notice {
+  0%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+.shuttle-parking-dead-end-notice {
+  animation: shuttle-parking-dead-end-notice 1600ms linear forwards;
+}

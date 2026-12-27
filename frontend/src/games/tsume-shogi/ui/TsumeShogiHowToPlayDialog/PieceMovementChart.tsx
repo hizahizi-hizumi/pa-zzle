@@ -6,10 +6,6 @@ import {
   pieceMovementFigureTypes,
 } from "@/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/PieceMovementFigure";
 
-/**
- * 駒ごとの動ける向きの表。駒を1つずつ、その駒の動ける升の印を付けた小さな盤の図で並べ、下に印の凡例を添える。
- * 盤の升の大きさではなく、10種の駒の動きを見比べられ、駒の字が読める大きさの図にし、面の幅に合わせて折り返して並べる。
- */
 export function PieceMovementChart() {
   return (
     <HowToPlayExample

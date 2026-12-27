@@ -27,7 +27,6 @@ export const TAKUZU_SPEED_PER_EMPTY_CELL_MS = 2_000;
 export const TAKUZU_SPEED_PER_ROUND_MS = 3_000;
 export const TAKUZU_SPEED_PER_LINE_READING_ROUND_MS = 10_000;
 
-/** 速さが0点になる時間の、基準時間に対する倍率。 */
 export const TAKUZU_SPEED_ZERO_SCORE_RATIO = 2;
 
 export type TakuzuPlayScore = PlayScore<keyof typeof TAKUZU_SCORE_MAXIMUMS>;
@@ -65,7 +64,6 @@ export function calculateTakuzuSpeedScoreRule(
   );
 }
 
-/** 基準時間に対するクリア時間の差。負なら基準より速い。 */
 export function calculateTakuzuTimeDeltaMs({
   elapsedMs,
   workload,
@@ -76,7 +74,6 @@ export function calculateTakuzuTimeDeltaMs({
   );
 }
 
-/** 正確さは置き直しの回数、盤面を戻した回数、待ったの回数に応じて減点する。解答との照合は使わない。 */
 export function calculateTakuzuPlayScore({
   elapsedMs,
   correctionCount,

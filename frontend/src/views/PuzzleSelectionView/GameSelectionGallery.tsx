@@ -1,9 +1,12 @@
-import { useId, useState } from "react";
+import { useId } from "react";
 import { Link } from "react-router";
-import { SettingsButton } from "@/features/settings/SettingsButton";
+import type { GameHomePath } from "@/app/game-integration/game-catalog-entry";
+import { SettingsLink } from "@/app/navigation/SettingsLink";
+import type { GamePictogramSource } from "@/components/GamePictogram";
 import type { DifficultyLevel } from "@/games/difficulty";
 import type { Path } from "@/router";
 import { GameSelectionCarousel } from "@/views/PuzzleSelectionView/GameSelectionGallery/GameSelectionCarousel";
+import type { GameSelectionSheetPreview } from "@/views/PuzzleSelectionView/GameSelectionGallery/game-selection-sheet-preview";
 import "@/views/PuzzleSelectionView/GameSelectionGallery.css";
 
 export type GameSelectionContinuation = {
@@ -14,15 +17,15 @@ export type GameSelectionContinuation = {
 type GameSelectionGalleryProps = {
   games: readonly {
     name: string;
-    pictogramSvg: string;
-    pictogramShowcaseSvg?: string;
-    to: Path;
+    pictogram: GamePictogramSource;
+    sheetPreview?: GameSelectionSheetPreview;
+    to: GameHomePath;
+    isUnreleased: boolean;
   }[];
   recordsTo: Path;
   selectedIndex: number;
   continuation: GameSelectionContinuation | null;
   onSelect: (index: number) => void;
-  isCovered?: boolean;
 };
 
 export function GameSelectionGallery({
@@ -31,14 +34,11 @@ export function GameSelectionGallery({
   selectedIndex,
   continuation,
   onSelect,
-  isCovered = false,
 }: GameSelectionGalleryProps) {
   const continuationId = useId();
-  const [colorsInGame, setColorsInGame] = useState<Path | null>(null);
 
   function selectGame(index: number) {
     if (index === selectedIndex || !games[index]) return;
-    setColorsInGame(games[index].to);
     onSelect(index);
   }
 
@@ -49,7 +49,7 @@ export function GameSelectionGallery({
       <header className="game-selection__header">
         <h1 className="sr-only">パズル選択</h1>
         <div className="game-selection__actions">
-          <SettingsButton />
+          <SettingsLink touchTarget="expanded-left" />
           <Link to={recordsTo} className="game-selection__records">
             記録
           </Link>
@@ -60,8 +60,6 @@ export function GameSelectionGallery({
         selectedIndex={selectedIndex}
         continuation={continuation}
         continuationId={continuationId}
-        colorsInGame={colorsInGame}
-        isCovered={isCovered}
         onSelect={selectGame}
       />
     </section>

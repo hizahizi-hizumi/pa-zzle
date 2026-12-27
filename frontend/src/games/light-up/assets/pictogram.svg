@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <path data-tone="silver" d="M9 18.3H91" fill="none" stroke-width="4.6"/>
+  <path data-tone="silver" d="M13 24.6H87V44A37 40 0 0 1 13 44Z"/>
+  <circle data-tone="plate" cx="50" cy="52" r="17"/>
+  <circle data-tone="accent" cx="50" cy="52" r="13"/>
+</svg>

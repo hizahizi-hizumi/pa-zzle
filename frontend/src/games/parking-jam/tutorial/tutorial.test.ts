@@ -47,7 +47,7 @@ const { steps } = parkingJamTutorial;
 
 const blockerRules = {
   road: "road",
-  planter: "planter",
+  pillar: "pillar",
   car: "car",
 } as const satisfies Record<
   ParkingJamTutorialBlocker,
@@ -201,11 +201,17 @@ describe("手順", () => {
   }));
 
   test.each(stepCases)(
-    "$index 番目の手順の車を、印のとおりに出せること",
+    "$index 番目の手順の車を、印の向きへ出せること",
     ({ step, before }) => {
-      const exitable = canExit(before.boardState.puzzle, step.vehicleId);
+      const legalMoves = listParkingJamLegalMoves(
+        board,
+        before.boardState.puzzle,
+      );
 
-      expect(exitable).toBe(true);
+      expect(legalMoves).toContainEqual({
+        vehicleId: step.vehicleId,
+        direction: step.exitDirection,
+      });
     },
   );
 
@@ -246,7 +252,7 @@ describe("手順", () => {
     });
   });
 
-  const blockerStepCases = (["road", "planter", "car"] as const).map(
+  const blockerStepCases = (["road", "pillar", "car"] as const).map(
     (ruleId) => {
       const index = findStepIndex(ruleId);
       return {
@@ -284,7 +290,7 @@ describe("手順", () => {
       expect(released.earnedRuleIds).toEqual([
         "straight",
         "road",
-        "planter",
+        "pillar",
         "car",
       ]);
       expect(message).toBe(parkingJamTutorial.freePlay);
@@ -387,7 +393,7 @@ describe("findParkingJamTutorialDecider", () => {
     );
   }
 
-  const deciderCases = (["road", "planter", "car"] as const).map((ruleId) => {
+  const deciderCases = (["road", "pillar", "car"] as const).map((ruleId) => {
     const before = playSteps(findStepIndex(ruleId));
     return {
       ruleId,
@@ -485,7 +491,7 @@ describe("performTutorialAction", () => {
     expect(blocked.stepIndex).toBe(1);
     expect(blocked.boardState.puzzle).toEqual(afterFirstStep.boardState.puzzle);
     expect(message).toEqual({
-      headline: "この先は道路につながっていません",
+      headline: "この先に出口はありません",
       detail: "反対の向きへ出します",
     });
     expect(blocked.boardState.lastMove).toMatchObject({
@@ -506,8 +512,8 @@ describe("performTutorialAction", () => {
   });
 
   const stepViolationCases = [
-    ["road", "b", "left", "この先は道路につながっていません"],
-    ["planter", "c", "right", "植え込みにぶつかりました"],
+    ["road", "b", "left", "この先に出口はありません"],
+    ["pillar", "c", "right", "柱にぶつかりました"],
     ["car", "d", "down", "ほかの車にぶつかりました"],
   ] as const satisfies readonly (readonly [
     ParkingJamTutorialRuleId,
@@ -550,7 +556,7 @@ describe("performTutorialAction", () => {
         "e",
         "right",
         {
-          headline: "この先は道路につながっていません",
+          headline: "この先に出口はありません",
           detail: "反対の向きへ出します",
         },
       ],
@@ -559,7 +565,7 @@ describe("performTutorialAction", () => {
         "h",
         "right",
         {
-          headline: "この先は道路につながっていません",
+          headline: "この先に出口はありません",
           detail: "左の車を先に出します",
         },
       ],
@@ -606,7 +612,7 @@ describe("performTutorialAction", () => {
           const message = getMessage(blocked);
 
           expect(roadOnSameSide).toBe(true);
-          expect(message.headline).toBe("この先は道路につながっていません");
+          expect(message.headline).toBe("この先に出口はありません");
         },
       );
     });
@@ -631,19 +637,6 @@ describe("getParkingJamTutorialStepMove", () => {
 
     expect(moves).toEqual([{ vehicleId: "a", direction: "right" }, null]);
   });
-
-  test.each(steps.map((step, index) => ({ index, step })))(
-    "$index 番目の手順で出させる向きが、その手順の盤面で出られる向きであること",
-    ({ index, step }) => {
-      const { puzzle } = playSteps(index).boardState;
-      const blocker = findParkingJamTutorialBlocker(puzzle, {
-        vehicleId: step.vehicleId,
-        direction: step.exitDirection,
-      });
-
-      expect(blocker).toBeNull();
-    },
-  );
 });
 
 describe("findParkingJamTutorialHint", () => {

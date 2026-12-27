@@ -1,14 +1,14 @@
+import { createProblemId } from "@pa-zzle/shared/problem-id";
+import type { PlayAttempt } from "@pa-zzle/shared/records/play-attempt";
 import { minesweeperCatalogEntry } from "@/app/game-integration/minesweeper/minesweeper-catalog-entry";
 import {
   describePlayTimelineEntry,
   findPlayTimelineEntryDestination,
   listCatalogPlayTimelineEntries,
 } from "@/app/game-integration/play-timeline";
-import type { PlayAttempt } from "@/features/records/play-attempt";
 import { getPlayRecordMetricValue } from "@/features/records/play-record-definition";
 import { createMinesweeperPlayRecord } from "@/games/minesweeper/play-record";
 import { selectMinesweeperProblemForDifficulty } from "@/games/minesweeper/problem-selection";
-import { createProblemId } from "@/games/problem-id";
 
 vi.mock("@/lib/internal-diagnostics", () => ({
   internalDiagnosticsAvailable: false,
@@ -86,17 +86,12 @@ describe("findPlayTimelineEntryDestination", () => {
     [attempt],
   );
 
-  test("結果画面を描ける記録には、その記録の結果画面を返すこと", () => {
-    const destination =
-      clearedEntry && findPlayTimelineEntryDestination(clearedEntry);
+  test.each([
+    ["完了記録", clearedEntry],
+    ["離脱したプレイ", abandonedEntry],
+  ])("%s から、そのゲームと問題を返すこと", (_, entry) => {
+    const destination = entry && findPlayTimelineEntryDestination(entry);
 
-    expect(destination).toMatchObject({ kind: "result", record });
-  });
-
-  test("離脱したプレイには、その問題を選んだゲームのホームを返すこと", () => {
-    const destination =
-      abandonedEntry && findPlayTimelineEntryDestination(abandonedEntry);
-
-    expect(destination).toMatchObject({ kind: "game-home", problemId });
+    expect(destination).toEqual({ game: minesweeperCatalogEntry, problemId });
   });
 });

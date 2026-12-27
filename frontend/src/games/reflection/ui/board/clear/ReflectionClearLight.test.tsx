@@ -20,7 +20,7 @@ describe("ReflectionClearLight", () => {
     const animate = vi.fn();
 
     beforeEach(() => {
-      vi.useFakeTimers();
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
       animate.mockClear();
       vi.stubGlobal(
         "matchMedia",
@@ -44,6 +44,12 @@ describe("ReflectionClearLight", () => {
       const animated = animate.mock.calls.length;
 
       expect(animated).toBe(0);
+    });
+
+    test("光が通らないマスも含めて、盤面のすべてのマスを灯すこと", () => {
+      const litCells = document.querySelectorAll("[data-lit-cell]");
+
+      expect(litCells).toHaveLength(board.cells.length);
     });
 
     test("全光路を見せる間を置いてから完了を通知すること", () => {

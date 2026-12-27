@@ -23,11 +23,6 @@ describe("HowToPlayVerdict", () => {
       reason: { text: "・3つ続く", tone: foreground },
     },
     {
-      name: "✓ に別のルールのわけを添える",
-      props: { verdict: "allowed", reason: "多すぎの島" },
-      reason: { text: "・多すぎの島", tone: foreground },
-    },
-    {
       name: "✕ にルールそのもののわけを添える",
       props: { verdict: "disallowed", ruleReason: "出た先の数字は2" },
       reason: { text: "・出た先の数字は2", tone: foreground },
@@ -113,6 +108,28 @@ describe("HowToPlayVerdict", () => {
       ];
 
       expect(placed).toEqual([true, false]);
+    });
+  });
+
+  describe("前提を渡す場合", () => {
+    let container: HTMLElement;
+
+    beforeEach(() => {
+      ({ container } = render(
+        <HowToPlayVerdict
+          verdict="allowed"
+          lead="答えが「しんごう」のとき"
+          labels={labels}
+        />,
+      ));
+    });
+
+    test("判定の上に添えること", () => {
+      const lead = container.querySelector(
+        "[data-how-to-play-verdict]",
+      )?.previousElementSibling;
+
+      expect(lead?.textContent).toBe("答えが「しんごう」のとき");
     });
   });
 });

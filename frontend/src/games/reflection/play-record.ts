@@ -1,8 +1,16 @@
 import {
   createPlayRecordId,
   type PlayRecord,
-} from "@/features/records/play-record";
-import type { PlayRecordDefinition } from "@/features/records/play-record-definition";
+} from "@pa-zzle/shared/records/play-record";
+import {
+  isNonNegativeFiniteNumber,
+  isNonNegativeInteger,
+  isRecordObject,
+} from "@pa-zzle/shared/type-guards";
+import {
+  createPlayRecordDefinition,
+  createPlayRecordValueReader,
+} from "@/features/records/play-record-definition";
 import { parseDifficultyLevel } from "@/games/difficulty";
 import type { ReflectionDifficulty } from "@/games/reflection/difficulty";
 import {
@@ -23,25 +31,15 @@ import {
   calculateReflectionTimeDeltaMs,
 } from "@/games/reflection/score";
 import type { ReflectionSessionResult } from "@/games/reflection/session/session";
-import {
-  isNonNegativeFiniteNumber,
-  isNonNegativeInteger,
-  isRecordObject,
-} from "@/lib/type-guards";
 
 const REFLECTION_GAME_ID = "reflection";
 const REFLECTION_PLAY_RECORD_PAYLOAD_VERSION = 2;
 
 type ReflectionPlayRecordPayload = {
   difficulty: ReflectionDifficulty;
-  /**
-   * 問題集の版と番号は問題集を作り直すと変わるので保存せず、必要なら identity の seed から引く。
-   */
+  /** 問題集を作り直すと版と番号が変わるため、記録の識別には使わない。 */
   problemIdentity: ReflectionRecordedProblemIdentity;
   workload: ReflectionSolveWorkload;
-  /**
-   * 置き直し・盤面を戻した回数・光路を確かめた回数・入力回数も、結果・記録画面に出し、評価規則を見直すときの材料として残す。
-   */
   performance: ReflectionSessionResult;
 };
 
@@ -60,7 +58,6 @@ type CreateReflectionPlayRecordInput = {
   result: ReflectionSessionResult;
 };
 
-/** 以前の記録にある `undoCount` のような評価に使わない項目は、読み込みで無視する。 */
 function isReflectionPerformance(
   value: unknown,
 ): value is ReflectionSessionResult {
@@ -71,7 +68,6 @@ function isReflectionPerformance(
     isNonNegativeInteger(value.restartCount) &&
     isNonNegativeInteger(value.laserCheckCount) &&
     isNonNegativeInteger(value.inputCount) &&
-    // 置き直しは盤面を変える入力で起きるので、入力回数を超えない。
     value.relocationCount <= value.inputCount
   );
 }
@@ -125,7 +121,6 @@ export function restoreReflectionRecordedResult(
   }
 
   const { difficulty, problemIdentity, workload, performance } = record.payload;
-  // 以前の記録にある評価に使わない項目を結果へ持ち込まない。
   const sessionResult: ReflectionSessionResult = {
     elapsedMs: performance.elapsedMs,
     relocationCount: performance.relocationCount,
@@ -183,57 +178,27 @@ export function createReflectionPlayRecord({
   };
 }
 
-export function getReflectionPlayRecordScore(
-  record: PlayRecord,
-): number | null {
-  if (!isReflectionPlayRecord(record)) {
-    return null;
-  }
+export const getReflectionPlayRecordScore = createPlayRecordValueReader(
+  isReflectionPlayRecord,
+  ({ payload: { workload, performance } }) =>
+    calculateReflectionPlayScore({
+      elapsedMs: performance.elapsedMs,
+      workload,
+    }).total,
+);
 
-  const { workload, performance } = record.payload;
-  return calculateReflectionPlayScore({
-    elapsedMs: performance.elapsedMs,
-    workload,
-  }).total;
-}
+export const getReflectionPlayRecordTimeDelta = createPlayRecordValueReader(
+  isReflectionPlayRecord,
+  ({ payload: { workload, performance } }) =>
+    calculateReflectionTimeDeltaMs({
+      elapsedMs: performance.elapsedMs,
+      workload,
+    }),
+);
 
-export function getReflectionPlayRecordTimeDelta(
-  record: PlayRecord,
-): number | null {
-  if (!isReflectionPlayRecord(record)) {
-    return null;
-  }
-
-  const { workload, performance } = record.payload;
-  return calculateReflectionTimeDeltaMs({
-    elapsedMs: performance.elapsedMs,
-    workload,
-  });
-}
-
-export type ReflectionPlayRecordMetricId = "play-score" | "time-delta-ms";
-
-export const reflectionPlayRecordDefinition = {
+export const reflectionPlayRecordDefinition = createPlayRecordDefinition({
   gameId: REFLECTION_GAME_ID,
   isRecord: isReflectionPlayRecord,
-  getComparisonKey(record) {
-    return isReflectionPlayRecord(record) ? record.payload.difficulty : null;
-  },
-  getClearPerformance(record) {
-    return isReflectionPlayRecord(record)
-      ? { elapsedMs: record.payload.performance.elapsedMs }
-      : null;
-  },
-  personalBestMetrics: [
-    {
-      id: "play-score",
-      direction: "higher",
-      getValue: getReflectionPlayRecordScore,
-    },
-    {
-      id: "time-delta-ms",
-      direction: "lower",
-      getValue: getReflectionPlayRecordTimeDelta,
-    },
-  ],
-} satisfies PlayRecordDefinition<ReflectionPlayRecordMetricId>;
+  getScore: getReflectionPlayRecordScore,
+  getTimeDelta: getReflectionPlayRecordTimeDelta,
+});

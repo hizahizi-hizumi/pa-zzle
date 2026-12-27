@@ -3,18 +3,24 @@ import { type ReactNode, useEffect, useState } from "react";
 import { prefersReducedMotion } from "@/lib/motion";
 
 type HitofudePuzzleTutorialRewindProps = {
-  /** 巻き戻すゴールの道。始点から始まる。 */
   path: readonly number[];
   active: boolean;
   onComplete: () => void;
   children: (path: readonly number[] | null) => ReactNode;
 };
 
-/** 1マス縮めるごとの間隔。全体が名前を上部へ移す動きより短い間に収まるようにする。 */
 const REWIND_STEP_MS = 45;
 const REWIND_SETTLE_MS = 200;
 
-/** 導入で、ゴールの道を終点から始点まで1マスずつ巻き戻し、始めの盤面へ移す。 */
+function getShorteningDelayMs(index: number): number {
+  return REWIND_SETTLE_MS + index * REWIND_STEP_MS;
+}
+
+function getRewindDurationMs(pathLength: number): number {
+  const lastShorteningIndex = pathLength - 2;
+  return getShorteningDelayMs(lastShorteningIndex) + REWIND_SETTLE_MS;
+}
+
 export function HitofudePuzzleTutorialRewind({
   path,
   active,
@@ -40,13 +46,10 @@ export function HitofudePuzzleTutorialRewind({
       ...shortenings.map((nextLength, index) =>
         window.setTimeout(
           () => setLength(nextLength),
-          REWIND_SETTLE_MS + index * REWIND_STEP_MS,
+          getShorteningDelayMs(index),
         ),
       ),
-      window.setTimeout(
-        onComplete,
-        REWIND_SETTLE_MS * 2 + (shortenings.length - 1) * REWIND_STEP_MS,
-      ),
+      window.setTimeout(onComplete, getRewindDurationMs(path.length)),
     ];
     return () => {
       for (const timer of timers) {
@@ -58,3 +61,5 @@ export function HitofudePuzzleTutorialRewind({
 
   return children(active ? path.slice(0, length) : null);
 }
+
+export const _private = { getRewindDurationMs };

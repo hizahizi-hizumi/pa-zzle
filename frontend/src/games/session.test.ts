@@ -7,6 +7,11 @@ describe("getSessionElapsedMs", () => {
   const cases = [
     ["プレイ中は現在時刻まで", { startedAt: 1_000, clearedAt: null }, 2_500],
     ["クリア後はクリア時刻まで", { startedAt: 1_000, clearedAt: 3_000 }, 2_000],
+    [
+      "止めていた時間は除く",
+      { startedAt: 1_000, clearedAt: null, pausedMs: 700 },
+      1_800,
+    ],
     ["現在時刻が開始より前なら 0", { startedAt: 5_000, clearedAt: null }, 0],
   ] as const;
 

@@ -1,0 +1,2268 @@
+{
+  "about": "導入調査の調査コード nurikabe_difficulty.py の期待値（nurikabe_difficulty.expected.json）を、問題の記法に書き直したもの。rows は盤の行（. は数字の無いマス、数字は36進1文字）、solution は行優先で # が海・. が島。classification は案A の分類（レベル、または out:size（盤の大きさが合わない）・out:long-trial・out:too-light）。",
+  "reader": {
+    "shape_limit": 4000,
+    "shape_node_limit": 60000,
+    "trial_round_limit": 40,
+    "short_trial_rounds": 1,
+    "trial_tiers": [1, 2],
+    "long_trial_rounds": 4
+  },
+  "classificationRule": {
+    "size_range": {
+      "1": [6, 8],
+      "2": [7, 9],
+      "3": [8, 10],
+      "4": [9, 12],
+      "5": [10, 12]
+    },
+    "chain_max": 4,
+    "too_light_rounds": 3
+  },
+  "items": [
+    {
+      "seed": 6,
+      "rows": ["1.....", "..1...", "......", "...4..", "..4...", ".....2"],
+      "solution": ".#######.#.##.##.##.#..##..#######..",
+      "maximumTier": 3,
+      "roundCount": 13,
+      "roundCountByTier": {
+        "1": 10,
+        "2": 2,
+        "3": 1
+      },
+      "cellCountByTier": {
+        "1": 24,
+        "2": 6,
+        "3": 1
+      },
+      "entryCellCount": 8,
+      "thinRoundCount": 9,
+      "hardRoundCount": 1,
+      "longTrialChainMaximum": 0,
+      "shapeAbortCount": 0,
+      "shapeNodeCount": 0,
+      "initialUnknownCount": 31,
+      "classification": "out:size"
+    },
+    {
+      "seed": 7,
+      "rows": ["......", "..1...", "...4..", "3.....", "......", "..4.2."],
+      "solution": "######.#.#.#.##..#.#.#.###.####..#..",
+      "maximumTier": 3,
+      "roundCount": 17,
+      "roundCountByTier": {
+        "1": 12,
+        "2": 1,
+        "3": 4
+      },
+      "cellCountByTier": {
+        "1": 19,
+        "2": 5,
+        "3": 7
+      },
+      "entryCellCount": 5,
+      "thinRoundCount": 13,
+      "hardRoundCount": 4,
+      "longTrialChainMaximum": 0,
+      "shapeAbortCount": 0,
+      "shapeNodeCount": 0,
+      "initialUnknownCount": 31,
+      "classification": "out:size"
+    },
+    {
+      "seed": 8,
+      "rows": ["....2.", "3.....", "......", ".1..6.", "......", ".1..1."],
+      "solution": "..#..#.#######...##.#..####.###.##.#",
+      "maximumTier": 5,
+      "roundCount": 12,
+      "roundCountByTier": {
+        "1": 8,
+        "2": 1,
+        "3": 2,
+        "5": 1
+      },
+      "cellCountByTier": {
+        "1": 21,
+        "2": 2,
+        "3": 3,
+        "5": 4
+      },
+      "entryCellCount": 9,
+      "thinRoundCount": 9,
+      "hardRoundCount": 3,
+      "longTrialChainMaximum": 0,
+      "shapeAbortCount": 0,
+      "shapeNodeCount": 127,
+      "initialUnknownCount": 30,
+      "classification": "out:size"
+    },
+    {
+      "seed": 9,
+      "rows": ["3...2.", "..1...", "....5.", "......", ".1....", "..3..."],
+      "solution": ".###...#.###.##..###...##.######...#",
+      "maximumTier": 3,
+      "roundCount": 14,
+      "roundCountByTier": {
+        "1": 12,
+        "2": 1,
+        "3": 1
+      },
+      "cellCountByTier": {
+        "1": 26,
+        "2": 1,
+        "3": 3
+      },
+      "entryCellCount": 9,
+      "thinRoundCount": 10,
+      "hardRoundCount": 1,
+      "longTrialChainMaximum": 0,
+      "shapeAbortCount": 0,
+      "shapeNodeCount": 0,
+      "initialUnknownCount": 30,
+      "classification": "out:size"
+    },
+    {
+      "seed": 10,
+      "rows": ["....2.", "......", "a...1.", "......", ".2....", "....2."],
+      "solution": "...#.....###...#.#.######..#.#####.#",
+      "maximumTier": 5,
+      "roundCount": 14,
+      "roundCountByTier": {
+        "1": 9,
+        "2": 2,
+        "3": 1,
+        "4": 1,
+        "5": 1
+      },
+      "cellCountByTier": {
+        "1": 17,
+        "2": 7,
+        "3": 1,
+        "4": 1,
+        "5": 5
+      },
+      "entryCellCount": 4,
+      "thinRoundCount": 9,
+      "hardRoundCount": 3,
+      "longTrialChainMaximum": 0,
+      "shapeAbortCount": 0,
+      "shapeNodeCount": 634,
+      "initialUnknownCount": 31,
+      "classification": "out:size"
+    },
+    {
+      "seed": 11,
+      "rows": ["......", ".1....", "...3..", ".2...2", "....2.", "......"],
+      "solution": "#######.#..####.#.#.###.#.#..#######",
+      "maximumTier": 2,
+      "roundCount": 9,
+      "roundCountByTier": {
+        "1": 8,
+        "2": 1
+      },
+      "cellCountByTier": {
+        "1": 24,
+        "2": 7
+      },
+      "entryCellCount": 6,
+      "thinRoundCount": 3,
+      "hardRoundCount": 0,
+      "longTrialChainMaximum": 0,
+      "shapeAbortCount": 0,
+      "shapeNodeCount": 0,
+      "initialUnknownCount": 31,
+      "classification": "1"
+    },
+    {
+      "seed": 12,
+      "rows": [
+        "......1",
+        "2......",
+        "..4....",
+        "....4..",
+        "4..1...",
+        ".......",
+        ".2...2."
+      ],
+      "solution": ".#####..#...####.##.#..##..#..#.#.#########..#..#",
+      "maximumTier": 3,
+      "roundCount": 17,
+      "roundCountByTier": {
+        "1": 13,
+        "2": 3,
+        "3": 1
+      },
+      "cellCountByTier": {
+        "1": 31,
+        "2": 9,
+        "3": 1
+      },
+      "entryCellCount": 6,
+      "thinRoundCount": 10,
+      "hardRoundCount": 1,
+      "longTrialChainMaximum": 0,
+      "shapeAbortCount": 0,
+      "shapeNodeCount": 0,
+      "initialUnknownCount": 41,
+      "classification": "2"
+    },
+    {
+      "seed": 13,
+      "rows": [
+        ".......",
+        ".1...3.",
+        "......1",
+        "..3.1..",
+        ".....1.",
+        "......2",
+        ".1..3.."
+      ],
+      "solution": "########.#...#######.#..#.###.###.####.##.#.#..#.",
+      "maximumTier": 4,
+      "roundCount": 12,
+      "roundCountByTier": {
+        "1": 10,
+        "2": 1,
+        "4": 1
+      },
+      "cellCountByTier": {
+        "1": 36,
+        "2": 2,
+        "4": 2
+      },
+      "entryCellCount": 16,
+      "thinRoundCount": 7,
+      "hardRoundCount": 1,
+      "longTrialChainMaximum": 0,
+      "shapeAbortCount": 0,
+      "shapeNodeCount": 9,
+      "initialUnknownCount": 40,
+      "classification": "out:size"
+    },
+    {
+      "seed": 14,
+      "rows": [
+        "..4....",
+        "2....1.",
+        ".4.....",
+        ".......",
+        ".......",
+        "3..1.4.",
+        "......1"
+      ],
+      "solution": ".#...##.##.#.##.######..#..###.##.#.##.#.#..####.",
+      "maximumTier": 5,
+      "roundCount": 19,
+      "roundCountByTier": {
+        "1": 16,
+        "2": 1,
+        "3": 1,
+        "5": 1
+      },
+      "cellCountByTier": {
+        "1": 35,
+        "2": 1,
+        "3": 1,
+        "5": 4
+      },
+      "entryCellCount": 12,
+      "thinRoundCount": 16,
+      "hardRoundCount": 2,
+      "longTrialChainMaximum": 0,
+      "shapeAbortCount": 0,
+      "shapeNodeCount": 9,
+      "initialUnknownCount": 41,
+      "classification": "out:size"
+    },
+    {
+      "seed": 15,
+      "rows": [
+        "1......",
+        "...2..2",
+        ".......",
+        "..4....",
+        "...1...",
+        ".2...4.",
+        "......."
+      ],
+      "solution": ".#######.#.#..#.#.####..##.####.#.##..#..########",
+      "maximumTier": 6,
+      "roundCount": 13,
+      "roundCountByTier": {
+        "1": 8,
+        "2": 3,
+        "5": 1,
+        "6": 1
+      },
+      "cellCountByTier": {
+        "1": 21,
+        "2": 8,
+        "5": 1,
+        "6": 12
+      },
+      "entryCellCount": 6,
+      "thinRoundCount": 7,
+      "hardRoundCount": 2,
+      "longTrialChainMaximum": 4,
+      "shapeAbortCount": 0,
+      "shapeNodeCount": 120,
+      "initialUnknownCount": 42,
+      "classification": "out:size"
+    },
+    {
+      "seed": 16,
+      "rows": [
+        ".......",
+        "....2..",
+        ".......",
+        "..6..4.",
+        "1..1...",
+        ".......",
+        ".3....."
+      ],
+      "solution": "########..#..##...#####.##.#.##.#.###.#..##..####",
+      "maximumTier": 6,
+      "roundCount": 20,
+      "roundCountByTier": {
+        "1": 15,
+        "2": 3,
+        "3": 1,
+        "6": 1
+      },
+      "cellCountByTier": {
+        "1": 32,
+        "2": 6,
+        "3": 1,
+        "6": 4
+      },
+      "entryCellCount": 7,
+      "thinRoundCount": 13,
+      "hardRoundCount": 2,
+      "longTrialChainMaximum": 2,
+      "shapeAbortCount": 0,
+      "shapeNodeCount": 18,
+      "initialUnknownCount": 43,
+      "classification": "out:size"
+    },
+    {
+      "seed": 17,
+      "rows": [
+        "..2....",
+        "....4..",
+        ".1....1",
+        ".......",
+        ".3.....",
+        "....4..",
+        "1......"
+      ],
+      "solution": "#..########..##.#..#.########..#..###.#..#.######",
+      "maximumTier": 6,
+      "roundCount": 17,
+      "roundCountByTier": {
+        "1": 8,
+        "2": 2,
+        "3": 1,
+        "4": 2,
+        "6": 4
+      },
+      "cellCountByTier": {
+        "1": 27,
+        "2": 4,
+        "3": 1,
+        "4": 5,
+        "6": 5
+      },
+      "entryCellCount": 9,
+      "thinRoundCount": 12,
+      "hardRoundCount": 7,
+      "longTrialChainMaximum": 5,
+      "shapeAbortCount": 0,
+      "shapeNodeCount": 438,
+      "initialUnknownCount": 42,
+      "classification": "out:long-trial"
+    },
+    {
+      "seed": 18,
+      "rows": [
+        "..4....1",
+        "...2..3.",
+        ".1......",
+        ".......1",
+        "...3....",
+        "..3.....",
+        "....4...",
+        ".2.....1"
+      ],
+      "solution": "...####..##.#..##.#.#.#########.#.#...###..###.#####...##..####.",
+      "maximumTier": 2,
+      "roundCount": 18,
+      "roundCountByTier": {
+        "1": 17,
+        "2": 1
+      },
+      "cellCountByTier": {
+        "1": 50,
+        "2": 3
+      },
+      "entryCellCount": 15,
+      "thinRoundCount": 12,
+      "hardRoundCount": 0,
+      "longTrialChainMaximum": 0,
+      "shapeAbortCount": 0,
+      "shapeNodeCount": 0,
+      "initialUnknownCount": 53,
+      "classification": "1"
+    },
+    {
+      "seed": 19,
+      "rows": [
+        ".4.4....",
+        "........",
+        "...3.2..",
+        "........",
+        "1..2..2.",
+        ".1......",
+        ".....2.1",
+        ".2......"
+      ],
+      "solution": "..#....#.#######.#..#..###.#####.##.#..##.#.########..#.#..#####",
+      "maximumTier": 2,
+      "roundCount": 10,
+      "roundCountByTier": {
+        "1": 9,
+        "2": 1
+      },
+      "cellCountByTier": {
+        "1": 41,
+        "2": 12
+      },
+      "entryCellCount": 12,
+      "thinRoundCount": 3,
+      "hardRoundCount": 0,
+      "longTrialChainMaximum": 0,
+      "shapeAbortCount": 0,
+      "shapeNodeCount": 0,
+      "initialUnknownCount": 53,
+      "classification": "1"
+    },
+    {
+      "seed": 20,
+      "rows": [
+        "........",
+        ".1..6.5.",
+        "3.......",
+        "..2....1",
+        "........",
+        "...4...3",
+        ".....1..",
+        ".2......"
+      ],
+      "solution": "#####...#.#..#...###.###.#.#..#..#.##.#####.###.#.#.#.#.#.#..##.",
+      "maximumTier": 6,
+      "roundCount": 29,
+      "roundCountByTier": {
+        "1": 19,
+        "2": 3,
+        "3": 5,
+        "5": 1,
+        "6": 1
+      },
+      "cellCountByTier": {
+        "1": 39,
+        "2": 6,
+        "3": 5,
+        "5": 1,
+        "6": 3
+      },
+      "entryCellCount": 12,
+      "thinRoundCount": 25,
+      "hardRoundCount": 7,
+      "longTrialChainMaximum": 4,
+      "shapeAbortCount": 0,
+      "shapeNodeCount": 422,
+      "initialUnknownCount": 54,
+      "classification": "out:size"
+    },
+    {
+      "seed": 21,
+      "rows": [
+        "....6...",
+        ".......3",
+        "....1...",
+        "..2.....",
+        ".1....2.",
+        "........",
+        "..4.3...",
+        "........"
+      ],
+      "solution": "##...####..###..#.##.#.###..#####.###..###..#####..#...#########",
+      "maximumTier": 4,
+      "roundCount": 17,
+      "roundCountByTier": {
+        "1": 12,
+        "2": 3,
+        "3": 1,
+        "4": 1
+      },
+      "cellCountByTier": {
+        "1": 34,
+        "2": 12,
+        "3": 1,
+        "4": 9
+      },
+      "entryCellCount": 9,
+      "thinRoundCount": 10,
+      "hardRoundCount": 2,
+      "longTrialChainMaximum": 0,
+      "shapeAbortCount": 0,
+      "shapeNodeCount": 71,
+      "initialUnknownCount": 56,
+      "classification": "3"
+    },
+    {
+      "seed": 23,
+      "rows": [
+        "....4...",
+        "..1...2.",
+        "4.......",
+        "....1...",
+        "......2.",
+        "...4....",
+        ".......2",
+        "3.4....."
+      ],
+      "solution": ".##...##.#.#.#.#.#####.#.#.#.#####.##..#.#..####.###.#...#...###",
+      "maximumTier": 5,
+      "roundCount": 20,
+      "roundCountByTier": {
+        "1": 15,
+        "2": 1,
+        "3": 2,
+        "4": 1,
+        "5": 1
+      },
+      "cellCountByTier": {
+        "1": 37,
+        "2": 7,
+        "3": 4,
+        "4": 3,
+        "5": 3
+      },
+      "entryCellCount": 9,
+      "thinRoundCount": 10,
+      "hardRoundCount": 4,
+      "longTrialChainMaximum": 0,
+      "shapeAbortCount": 0,
+      "shapeNodeCount": 59,
+      "initialUnknownCount": 54,
+      "classification": "out:size"
+    },
+    {
+      "seed": 24,
+      "rows": [
+        ".1..4....",
+        "........2",
+        "..2......",
+        "...1...2.",
+        "1........",
+        "...4.3..1",
+        "....1.3..",
+        ".........",
+        "2...4...."
+      ],
+      "solution": "#.#..########..#..#..#########.#.#.#.#.##.#.##...#.##.####.#.##.#.###..#.#...####",
+      "maximumTier": 3,
+      "roundCount": 20,
+      "roundCountByTier": {
+        "1": 15,
+        "2": 3,
+        "3": 2
+      },
+      "cellCountByTier": {
+        "1": 51,
+        "2": 11,
+        "3": 5
+      },
+      "entryCellCount": 18,
+      "thinRoundCount": 11,
+      "hardRoundCount": 2,
+      "longTrialChainMaximum": 0,
+      "shapeAbortCount": 0,
+      "shapeNodeCount": 0,
+      "initialUnknownCount": 67,
+      "classification": "2"
+    },
+    {
+      "seed": 25,
+      "rows": [
+        "..2...2..",
+        "...2.....",
+        ".1...1.2.",
+        "1...1....",
+        ".....3...",
+        "....1....",
+        "..4....4.",
+        ".1.2.....",
+        "........."
+      ],
+      "solution": "#..##..#####.###.##.#.#.#.#.###.######.##...##..#.######.###..##.#..#..##########",
+      "maximumTier": 6,
+      "roundCount": 22,
+      "roundCountByTier": {
+        "1": 14,
+        "2": 3,
+        "4": 1,
+        "5": 2,
+        "6": 2
+      },
+      "cellCountByTier": {
+        "1": 50,
+        "2": 9,
+        "4": 2,
+        "5": 3,
+        "6": 3
+      },
+      "entryCellCount": 21,
+      "thinRoundCount": 17,
+      "hardRoundCount": 5,
+      "longTrialChainMaximum": 5,
+      "shapeAbortCount": 0,
+      "shapeNodeCount": 238,
+      "initialUnknownCount": 67,
+      "classification": "out:long-trial"
+    },
+    {
+      "seed": 26,
+      "rows": [
+        "......1..",
+        ".3..1....",
+        "......4..",
+        ".5......3",
+        "......2..",
+        ".....1...",
+        "....5....",
+        ".1.....2.",
+        "1.......1"
+      ],
+      "solution": "######.###..#.###.##.##..#.#.##..##.#...##..##.###.######..##.##.#...#.#.#######.",
+      "maximumTier": 1,
+      "roundCount": 22,
+      "roundCountByTier": {
+        "1": 22
+      },
+      "cellCountByTier": {
+        "1": 68
+      },
+      "entryCellCount": 19,
+      "thinRoundCount": 14,
+      "hardRoundCount": 0,
+      "longTrialChainMaximum": 0,
+      "shapeAbortCount": 0,
+      "shapeNodeCount": 0,
+      "initialUnknownCount": 68,
+      "classification": "out:size"
+    },
+    {
+      "seed": 27,
+      "rows": [
+        ".........",
+        "...5...1.",
+        "......1..",
+        "3........",
+        ".6......2",
+        "....4....",
+        "2........",
+        "....1..4.",
+        "......1.."
+      ],
+      "solution": "#########.#....#.#.###.#.##.#.#####.#..#...#.##.#.####.#.##...#.#.#.##.#######.##",
+      "maximumTier": 5,
+      "roundCount": 32,
+      "roundCountByTier": {
+        "1": 25,
+        "2": 1,
+        "3": 3,
+        "4": 2,
+        "5": 1
+      },
+      "cellCountByTier": {
+        "1": 50,
+        "2": 5,
+        "3": 6,
+        "4": 6,
+        "5": 3
+      },
+      "entryCellCount": 15,
+      "thinRoundCount": 24,
+      "hardRoundCount": 6,
+      "longTrialChainMaximum": 0,
+      "shapeAbortCount": 0,
+      "shapeNodeCount": 339,
+      "initialUnknownCount": 70,
+      "classification": "4"
+    },
+    {
+      "seed": 28,
+      "rows": [
+        "....1....",
+        ".........",
+        "...5..3..",
+        ".........",
+        "..3.2..2.",
+        ".1.5....4",
+        ".........",
+        ".....2...",
+        "........."
+      ],
+      "solution": "####.#####...##..####..#.###..####.###.#..#.##.#.####.###.#.#..#...#.#.##########",
+      "maximumTier": 2,
+      "roundCount": 23,
+      "roundCountByTier": {
+        "1": 22,
+        "2": 1
+      },
+      "cellCountByTier": {
+        "1": 59,
+        "2": 12
+      },
+      "entryCellCount": 11,
+      "thinRoundCount": 15,
+      "hardRoundCount": 0,
+      "longTrialChainMaximum": 0,
+      "shapeAbortCount": 0,
+      "shapeNodeCount": 0,
+      "initialUnknownCount": 71,
+      "classification": "out:size"
+    },
+    {
+      "seed": 29,
+      "rows": [
+        ".........",
+        ".......3.",
+        "..4......",
+        ".1.......",
+        "...1...2.",
+        ".....5...",
+        "5..1...2.",
+        ".........",
+        ".....2.2."
+      ],
+      "solution": "##########...#...###.#######.##..#.####.#.#.##.###.###..#.#.#..#..##########..#..",
+      "maximumTier": 5,
+      "roundCount": 28,
+      "roundCountByTier": {
+        "1": 20,
+        "2": 2,
+        "3": 3,
+        "4": 2,
+        "5": 1
+      },
+      "cellCountByTier": {
+        "1": 47,
+        "2": 11,
+        "3": 3,
+        "4": 7,
+        "5": 2
+      },
+      "entryCellCount": 14,
+      "thinRoundCount": 20,
+      "hardRoundCount": 6,
+      "longTrialChainMaximum": 0,
+      "shapeAbortCount": 0,
+      "shapeNodeCount": 254,
+      "initialUnknownCount": 70,
+      "classification": "4"
+    },
+    {
+      "seed": 30,
+      "rows": [
+        "1.........",
+        ".2.3......",
+        "......3...",
+        "........4.",
+        "..3......3",
+        "...1.2.2..",
+        "......1...",
+        ".2.3...3..",
+        ".....1....",
+        ".........."
+      ],
+      "solution": ".##########.#.#.#..##.#.#..#.####.####.##..##.#.#.#.#.#.#.#.######.##.#.#..##.###.#.#.#..###########",
+      "maximumTier": 5,
+      "roundCount": 25,
+      "roundCountByTier": {
+        "1": 23,
+        "2": 1,
+        "5": 1
+      },
+      "cellCountByTier": {
+        "1": 70,
+        "2": 13,
+        "5": 2
+      },
+      "entryCellCount": 18,
+      "thinRoundCount": 18,
+      "hardRoundCount": 1,
+      "longTrialChainMaximum": 0,
+      "shapeAbortCount": 0,
+      "shapeNodeCount": 5,
+      "initialUnknownCount": 85,
+      "classification": "4"
+    },
+    {
+      "seed": 32,
+      "rows": [
+        ".......4..",
+        "1.2......1",
+        "..........",
+        "..2...3..4",
+        ".......1..",
+        ".4..3.....",
+        "........3.",
+        ".3....4...",
+        "..........",
+        ".1....2..."
+      ],
+      "solution": "#######.##.#..#...#.###########..#...#...######.#....#...##.########.##..#...#.###.#.###.##.###..###",
+      "maximumTier": 3,
+      "roundCount": 27,
+      "roundCountByTier": {
+        "1": 22,
+        "2": 3,
+        "3": 2
+      },
+      "cellCountByTier": {
+        "1": 65,
+        "2": 17,
+        "3": 3
+      },
+      "entryCellCount": 16,
+      "thinRoundCount": 19,
+      "hardRoundCount": 2,
+      "longTrialChainMaximum": 0,
+      "shapeAbortCount": 0,
+      "shapeNodeCount": 0,
+      "initialUnknownCount": 85,
+      "classification": "out:size"
+    },
+    {
+      "seed": 33,
+      "rows": [
+        "..........",
+        "...3....5.",
+        "..........",
+        "....1.4...",
+        ".3........",
+        "2.........",
+        "...4..1...",
+        ".......4..",
+        "....5.2...",
+        ".........."
+      ],
+      "solution": "###########...#....#########.##..#.#.####.####...#.##..#####.#..##.#.#####.##..##....#.#.#######.###",
+      "maximumTier": 6,
+      "roundCount": 33,
+      "roundCountByTier": {
+        "1": 18,
+        "2": 4,
+        "3": 1,
+        "4": 2,
+        "5": 3,
+        "6": 5
+      },
+      "cellCountByTier": {
+        "1": 54,
+        "2": 10,
+        "3": 3,
+        "4": 2,
+        "5": 5,
+        "6": 15
+      },
+      "entryCellCount": 12,
+      "thinRoundCount": 22,
+      "hardRoundCount": 11,
+      "longTrialChainMaximum": 8,
+      "shapeAbortCount": 0,
+      "shapeNodeCount": 1950,
+      "initialUnknownCount": 89,
+      "classification": "out:long-trial"
+    },
+    {
+      "seed": 34,
+      "rows": [
+        "...1...1.1",
+        "..........",
+        ".....3..1.",
+        ".3.2......",
+        ".....3....",
+        "2........6",
+        ".3..4.....",
+        ".......1..",
+        ".6......1.",
+        ".........."
+      ],
+      "solution": "###.###.#.#.###..####.#.#.##.##.#.##.##..####..#...#.#.###..#..#...##.#######.###......#.###########",
+      "maximumTier": 6,
+      "roundCount": 25,
+      "roundCountByTier": {
+        "1": 16,
+        "2": 3,
+        "3": 3,
+        "4": 1,
+        "6": 2
+      },
+      "cellCountByTier": {
+        "1": 58,
+        "2": 8,
+        "3": 6,
+        "4": 2,
+        "6": 11
+      },
+      "entryCellCount": 22,
+      "thinRoundCount": 14,
+      "hardRoundCount": 6,
+      "longTrialChainMaximum": 7,
+      "shapeAbortCount": 0,
+      "shapeNodeCount": 131,
+      "initialUnknownCount": 85,
+      "classification": "out:long-trial"
+    },
+    {
+      "seed": 35,
+      "rows": [
+        ".....3....",
+        "...3...2..",
+        "1.........",
+        "........3.",
+        ".2........",
+        "........4.",
+        "....8.....",
+        ".2.1......",
+        "......5...",
+        "..1....1.."
+      ],
+      "solution": "#####.#####...#.#..#.####.######..###..##.#...#.###.#..###.#####.#.#.##.#.##.#.##.##...#.###.####.##",
+      "maximumTier": 5,
+      "roundCount": 32,
+      "roundCountByTier": {
+        "1": 25,
+        "2": 1,
+        "3": 2,
+        "4": 3,
+        "5": 1
+      },
+      "cellCountByTier": {
+        "1": 65,
+        "2": 10,
+        "3": 2,
+        "4": 6,
+        "5": 4
+      },
+      "entryCellCount": 14,
+      "thinRoundCount": 21,
+      "hardRoundCount": 6,
+      "longTrialChainMaximum": 0,
+      "shapeAbortCount": 0,
+      "shapeNodeCount": 2116,
+      "initialUnknownCount": 87,
+      "classification": "4"
+    },
+    {
+      "seed": 36,
+      "rows": [
+        "............",
+        ".3...1.3..4.",
+        "....1.2.....",
+        "1..2........",
+        ".4...1......",
+        "....1...2...",
+        "......2..3..",
+        "1...1...1...",
+        ".3...1.2....",
+        "..........4.",
+        ".2....3....2",
+        "............"
+      ],
+      "solution": "#############...#.#..#.#####.#.#.#.#.#..##.###.##.###.##.#.##..#.#.#.#####.###.##..#.###.###.#.##...#.#.###########.#..##..#...#..#.###########.",
+      "maximumTier": 3,
+      "roundCount": 26,
+      "roundCountByTier": {
+        "1": 24,
+        "2": 1,
+        "3": 1
+      },
+      "cellCountByTier": {
+        "1": 103,
+        "2": 16,
+        "3": 1
+      },
+      "entryCellCount": 32,
+      "thinRoundCount": 14,
+      "hardRoundCount": 1,
+      "longTrialChainMaximum": 0,
+      "shapeAbortCount": 0,
+      "shapeNodeCount": 0,
+      "initialUnknownCount": 120,
+      "classification": "out:size"
+    },
+    {
+      "seed": 37,
+      "rows": [
+        ".2.4....1...",
+        "............",
+        ".3..3...2...",
+        "..1........4",
+        ".......2....",
+        ".....3....4.",
+        ".4..........",
+        "....2...4...",
+        "...3..2.....",
+        ".........4..",
+        ".2..2..1....",
+        "............"
+      ],
+      "solution": "..#....#.#############.#..#...#..#.#.#.#######..####..#..####..##.####.##..#.#...#.#####.###.#.##...#..###.#########..###..#..#.#..#############",
+      "maximumTier": 4,
+      "roundCount": 45,
+      "roundCountByTier": {
+        "1": 36,
+        "2": 5,
+        "3": 3,
+        "4": 1
+      },
+      "cellCountByTier": {
+        "1": 92,
+        "2": 21,
+        "3": 3,
+        "4": 8
+      },
+      "entryCellCount": 15,
+      "thinRoundCount": 31,
+      "hardRoundCount": 4,
+      "longTrialChainMaximum": 0,
+      "shapeAbortCount": 0,
+      "shapeNodeCount": 108,
+      "initialUnknownCount": 124,
+      "classification": "out:size"
+    },
+    {
+      "seed": 38,
+      "rows": [
+        "...2.......1",
+        ".1....1.2...",
+        "1.4.........",
+        ".....2......",
+        "....1....6..",
+        "........1...",
+        "...5......2.",
+        "1....6...2..",
+        "..........3.",
+        "..4......2..",
+        "......4.....",
+        "..1.2......1"
+      ],
+      "solution": "###..######.#.####.#..##.#..#.####.###..#.#....##.##.####.###..###.#.#.###..#..###.#.####.##..####.#..#.##..#..####.#.#.#.##.#..#.####.#.######.",
+      "maximumTier": 6,
+      "roundCount": 43,
+      "roundCountByTier": {
+        "1": 32,
+        "2": 2,
+        "4": 5,
+        "5": 3,
+        "6": 1
+      },
+      "cellCountByTier": {
+        "1": 87,
+        "2": 6,
+        "4": 14,
+        "5": 4,
+        "6": 10
+      },
+      "entryCellCount": 31,
+      "thinRoundCount": 31,
+      "hardRoundCount": 9,
+      "longTrialChainMaximum": 3,
+      "shapeAbortCount": 0,
+      "shapeNodeCount": 4040,
+      "initialUnknownCount": 121,
+      "classification": "5"
+    },
+    {
+      "seed": 48,
+      "rows": ["....2.", "2.1...", "...2..", "2....4", "......", ".1...."],
+      "solution": ".###...#.######..#..###.###...#.####",
+      "maximumTier": 2,
+      "roundCount": 13,
+      "roundCountByTier": {
+        "1": 12,
+        "2": 1
+      },
+      "cellCountByTier": {
+        "1": 28,
+        "2": 1
+      },
+      "entryCellCount": 8,
+      "thinRoundCount": 10,
+      "hardRoundCount": 0,
+      "longTrialChainMaximum": 0,
+      "shapeAbortCount": 0,
+      "shapeNodeCount": 0,
+      "initialUnknownCount": 29,
+      "classification": "1"
+    },
+    {
+      "seed": 49,
+      "rows": [".3....", "....1.", "..4...", ".2....", "......", "....2."],
+      "solution": "#..####.##.###..###.#..##.#######..#",
+      "maximumTier": 5,
+      "roundCount": 13,
+      "roundCountByTier": {
+        "1": 9,
+        "2": 3,
+        "5": 1
+      },
+      "cellCountByTier": {
+        "1": 19,
+        "2": 11,
+        "5": 1
+      },
+      "entryCellCount": 6,
+      "thinRoundCount": 11,
+      "hardRoundCount": 1,
+      "longTrialChainMaximum": 0,
+      "shapeAbortCount": 0,
+      "shapeNodeCount": 9,
+      "initialUnknownCount": 31,
+      "classification": "out:size"
+    },
+    {
+      "seed": 50,
+      "rows": [".2....", "..5...", "......", ".3....", "......", "...3.."],
+      "solution": "..######...##.#..##.#####.#..####.##",
+      "maximumTier": 6,
+      "roundCount": 17,
+      "roundCountByTier": {
+        "1": 12,
+        "2": 1,
+        "4": 1,
+        "5": 1,
+        "6": 2
+      },
+      "cellCountByTier": {
+        "1": 16,
+        "2": 3,
+        "4": 2,
+        "5": 1,
+        "6": 10
+      },
+      "entryCellCount": 2,
+      "thinRoundCount": 15,
+      "hardRoundCount": 4,
+      "longTrialChainMaximum": 9,
+      "shapeAbortCount": 0,
+      "shapeNodeCount": 191,
+      "initialUnknownCount": 32,
+      "classification": "out:long-trial"
+    },
+    {
+      "seed": 51,
+      "rows": ["......", "...2..", "..3...", "......", "..1.2.", "2....."],
+      "solution": "#######.#..##..#######.#.#.#.#.#####",
+      "maximumTier": 2,
+      "roundCount": 7,
+      "roundCountByTier": {
+        "1": 6,
+        "2": 1
+      },
+      "cellCountByTier": {
+        "1": 17,
+        "2": 14
+      },
+      "entryCellCount": 6,
+      "thinRoundCount": 3,
+      "hardRoundCount": 0,
+      "longTrialChainMaximum": 0,
+      "shapeAbortCount": 0,
+      "shapeNodeCount": 0,
+      "initialUnknownCount": 31,
+      "classification": "1"
+    },
+    {
+      "seed": 52,
+      "rows": ["...4..", "....2.", "..5...", "......", ".1....", ".....2"],
+      "solution": "....######.##..#.###..###.#.#.#####.",
+      "maximumTier": 5,
+      "roundCount": 12,
+      "roundCountByTier": {
+        "1": 8,
+        "2": 1,
+        "3": 1,
+        "4": 1,
+        "5": 1
+      },
+      "cellCountByTier": {
+        "1": 21,
+        "2": 1,
+        "3": 1,
+        "4": 4,
+        "5": 4
+      },
+      "entryCellCount": 6,
+      "thinRoundCount": 6,
+      "hardRoundCount": 3,
+      "longTrialChainMaximum": 0,
+      "shapeAbortCount": 0,
+      "shapeNodeCount": 32,
+      "initialUnknownCount": 31,
+      "classification": "out:size"
+    },
+    {
+      "seed": 53,
+      "rows": ["......", "...2..", "..5...", "......", "...1.3", "1....."],
+      "solution": "#######.#..##..####.##..#.#.#..#####",
+      "maximumTier": 2,
+      "roundCount": 13,
+      "roundCountByTier": {
+        "1": 12,
+        "2": 1
+      },
+      "cellCountByTier": {
+        "1": 27,
+        "2": 4
+      },
+      "entryCellCount": 8,
+      "thinRoundCount": 10,
+      "hardRoundCount": 0,
+      "longTrialChainMaximum": 0,
+      "shapeAbortCount": 0,
+      "shapeNodeCount": 0,
+      "initialUnknownCount": 31,
+      "classification": "1"
+    },
+    {
+      "seed": 54,
+      "rows": [
+        "....1..",
+        "..3....",
+        "...4...",
+        ".......",
+        ".......",
+        "4...3.4",
+        "..1...."
+      ],
+      "solution": "####.###..##.##.#...########..#..#..###.#..#.##..",
+      "maximumTier": 5,
+      "roundCount": 17,
+      "roundCountByTier": {
+        "1": 12,
+        "2": 1,
+        "3": 2,
+        "5": 2
+      },
+      "cellCountByTier": {
+        "1": 29,
+        "2": 3,
+        "3": 6,
+        "5": 4
+      },
+      "entryCellCount": 9,
+      "thinRoundCount": 11,
+      "hardRoundCount": 4,
+      "longTrialChainMaximum": 0,
+      "shapeAbortCount": 0,
+      "shapeNodeCount": 21,
+      "initialUnknownCount": 42,
+      "classification": "out:size"
+    },
+    {
+      "seed": 55,
+      "rows": [
+        ".......",
+        ".....1.",
+        "1.4.1..",
+        "......2",
+        ".......",
+        ".4...3.",
+        "1......"
+      ],
+      "solution": "########...#.#.#.#.########.#..#.#.#..#..#.######",
+      "maximumTier": 5,
+      "roundCount": 16,
+      "roundCountByTier": {
+        "1": 13,
+        "2": 1,
+        "4": 1,
+        "5": 1
+      },
+      "cellCountByTier": {
+        "1": 33,
+        "2": 2,
+        "4": 1,
+        "5": 5
+      },
+      "entryCellCount": 11,
+      "thinRoundCount": 12,
+      "hardRoundCount": 2,
+      "longTrialChainMaximum": 0,
+      "shapeAbortCount": 0,
+      "shapeNodeCount": 120,
+      "initialUnknownCount": 41,
+      "classification": "out:size"
+    },
+    {
+      "seed": 56,
+      "rows": [
+        "3.1....",
+        "...3...",
+        ".....2.",
+        ".......",
+        ".2.2.2.",
+        ".......",
+        "1.....1"
+      ],
+      "solution": ".#.####.##.#.#.#..#.#########.#.#.##.#.#.#.#####.",
+      "maximumTier": 2,
+      "roundCount": 9,
+      "roundCountByTier": {
+        "1": 8,
+        "2": 1
+      },
+      "cellCountByTier": {
+        "1": 29,
+        "2": 11
+      },
+      "entryCellCount": 10,
+      "thinRoundCount": 4,
+      "hardRoundCount": 0,
+      "longTrialChainMaximum": 0,
+      "shapeAbortCount": 0,
+      "shapeNodeCount": 0,
+      "initialUnknownCount": 40,
+      "classification": "1"
+    },
+    {
+      "seed": 57,
+      "rows": [
+        ".5.....",
+        ".......",
+        "1..5...",
+        ".......",
+        ".....5.",
+        ".......",
+        "...3..."
+      ],
+      "solution": "#.....########.#..#.###.##.##..#..######.##...###",
+      "maximumTier": 6,
+      "roundCount": 19,
+      "roundCountByTier": {
+        "1": 8,
+        "2": 3,
+        "3": 2,
+        "4": 2,
+        "5": 1,
+        "6": 3
+      },
+      "cellCountByTier": {
+        "1": 16,
+        "2": 7,
+        "3": 3,
+        "4": 4,
+        "5": 1,
+        "6": 13
+      },
+      "entryCellCount": 3,
+      "thinRoundCount": 13,
+      "hardRoundCount": 8,
+      "longTrialChainMaximum": 11,
+      "shapeAbortCount": 0,
+      "shapeNodeCount": 969,
+      "initialUnknownCount": 44,
+      "classification": "out:long-trial"
+    },
+    {
+      "seed": 58,
+      "rows": [
+        ".......",
+        "1.5....",
+        ".......",
+        "..6....",
+        "1......",
+        ".....2.",
+        ".1....."
+      ],
+      "solution": "#######.#....######.##...###.#..#.####.#.##.#####",
+      "maximumTier": 5,
+      "roundCount": 18,
+      "roundCountByTier": {
+        "1": 8,
+        "2": 2,
+        "3": 1,
+        "4": 3,
+        "5": 4
+      },
+      "cellCountByTier": {
+        "1": 21,
+        "2": 5,
+        "3": 1,
+        "4": 7,
+        "5": 9
+      },
+      "entryCellCount": 10,
+      "thinRoundCount": 13,
+      "hardRoundCount": 8,
+      "longTrialChainMaximum": 0,
+      "shapeAbortCount": 0,
+      "shapeNodeCount": 854,
+      "initialUnknownCount": 43,
+      "classification": "out:size"
+    },
+    {
+      "seed": 59,
+      "rows": [
+        "1......",
+        "....2.1",
+        "1.2....",
+        "....2..",
+        "..3....",
+        "...2.1.",
+        "......."
+      ],
+      "solution": ".###.####.#.#..#.########..##..#####.#.#.####.###",
+      "maximumTier": 2,
+      "roundCount": 7,
+      "roundCountByTier": {
+        "1": 6,
+        "2": 1
+      },
+      "cellCountByTier": {
+        "1": 32,
+        "2": 8
+      },
+      "entryCellCount": 15,
+      "thinRoundCount": 2,
+      "hardRoundCount": 0,
+      "longTrialChainMaximum": 0,
+      "shapeAbortCount": 0,
+      "shapeNodeCount": 0,
+      "initialUnknownCount": 40,
+      "classification": "1"
+    },
+    {
+      "seed": 60,
+      "rows": [
+        "2.......",
+        "...1....",
+        ".2......",
+        "2...2.4.",
+        "........",
+        ".4....3.",
+        "...1....",
+        ".....1.."
+      ],
+      "solution": "..#########.#..##..###.#.###.#.#.#.#.####..##..##.#.##.######.##",
+      "maximumTier": 5,
+      "roundCount": 22,
+      "roundCountByTier": {
+        "1": 16,
+        "2": 3,
+        "3": 1,
+        "4": 1,
+        "5": 1
+      },
+      "cellCountByTier": {
+        "1": 38,
+        "2": 7,
+        "3": 2,
+        "4": 6,
+        "5": 1
+      },
+      "entryCellCount": 15,
+      "thinRoundCount": 16,
+      "hardRoundCount": 3,
+      "longTrialChainMaximum": 0,
+      "shapeAbortCount": 0,
+      "shapeNodeCount": 40,
+      "initialUnknownCount": 54,
+      "classification": "out:size"
+    },
+    {
+      "seed": 62,
+      "rows": [
+        "5......1",
+        "......1.",
+        "........",
+        "........",
+        "4..4.3..",
+        "........",
+        "....5..1",
+        "........"
+      ],
+      "solution": ".....##.######.##.#..####.#.##.#..#.#..##########.....#.########",
+      "maximumTier": 4,
+      "roundCount": 23,
+      "roundCountByTier": {
+        "1": 14,
+        "2": 3,
+        "3": 3,
+        "4": 3
+      },
+      "cellCountByTier": {
+        "1": 34,
+        "2": 4,
+        "3": 4,
+        "4": 14
+      },
+      "entryCellCount": 8,
+      "thinRoundCount": 15,
+      "hardRoundCount": 6,
+      "longTrialChainMaximum": 0,
+      "shapeAbortCount": 0,
+      "shapeNodeCount": 331,
+      "initialUnknownCount": 56,
+      "classification": "3"
+    },
+    {
+      "seed": 63,
+      "rows": [
+        "......2.",
+        "........",
+        "....1...",
+        "1.5.....",
+        "........",
+        "...5....",
+        "1...1.6.",
+        "........"
+      ],
+      "solution": "#####..##...######.#.#.#.#.###.####.#..##...##.#.#.#.#.#########",
+      "maximumTier": 5,
+      "roundCount": 20,
+      "roundCountByTier": {
+        "1": 12,
+        "2": 2,
+        "3": 4,
+        "5": 2
+      },
+      "cellCountByTier": {
+        "1": 34,
+        "2": 6,
+        "3": 8,
+        "5": 8
+      },
+      "entryCellCount": 14,
+      "thinRoundCount": 12,
+      "hardRoundCount": 6,
+      "longTrialChainMaximum": 0,
+      "shapeAbortCount": 0,
+      "shapeNodeCount": 87,
+      "initialUnknownCount": 56,
+      "classification": "out:size"
+    },
+    {
+      "seed": 64,
+      "rows": [
+        ".......1",
+        ".....5..",
+        "......3.",
+        "1....3..",
+        "........",
+        "......2.",
+        "2.4.....",
+        "...3..2."
+      ],
+      "solution": "#######.#.....########...#.#..#.##.#.###.#.###...#.#.######..#..",
+      "maximumTier": 2,
+      "roundCount": 18,
+      "roundCountByTier": {
+        "1": 16,
+        "2": 2
+      },
+      "cellCountByTier": {
+        "1": 49,
+        "2": 5
+      },
+      "entryCellCount": 12,
+      "thinRoundCount": 11,
+      "hardRoundCount": 0,
+      "longTrialChainMaximum": 0,
+      "shapeAbortCount": 0,
+      "shapeNodeCount": 0,
+      "initialUnknownCount": 54,
+      "classification": "1"
+    },
+    {
+      "seed": 65,
+      "rows": [
+        "........",
+        ".2......",
+        "........",
+        ".2......",
+        "....6...",
+        "........",
+        "..2.....",
+        "3..8...."
+      ],
+      "solution": "#########..#...#####.####..#.#.#####.#.#.#.###.#.#.#...#.##..###",
+      "maximumTier": 4,
+      "roundCount": 17,
+      "roundCountByTier": {
+        "1": 12,
+        "2": 1,
+        "3": 1,
+        "4": 3
+      },
+      "cellCountByTier": {
+        "1": 26,
+        "2": 6,
+        "3": 2,
+        "4": 24
+      },
+      "entryCellCount": 3,
+      "thinRoundCount": 8,
+      "hardRoundCount": 4,
+      "longTrialChainMaximum": 0,
+      "shapeAbortCount": 0,
+      "shapeNodeCount": 1327,
+      "initialUnknownCount": 58,
+      "classification": "3"
+    },
+    {
+      "seed": 66,
+      "rows": [
+        "...3.....",
+        "1....1.2.",
+        ".........",
+        "4...3....",
+        ".......4.",
+        "....4....",
+        "...4.....",
+        ".........",
+        ".1......."
+      ],
+      "solution": "###.#####.#..#.#.########.#..#...####..####.#####..#.##...#.#.####.#.#.##.#######",
+      "maximumTier": 6,
+      "roundCount": 31,
+      "roundCountByTier": {
+        "1": 17,
+        "2": 5,
+        "3": 2,
+        "4": 3,
+        "5": 3,
+        "6": 1
+      },
+      "cellCountByTier": {
+        "1": 45,
+        "2": 14,
+        "3": 2,
+        "4": 5,
+        "5": 4,
+        "6": 1
+      },
+      "entryCellCount": 13,
+      "thinRoundCount": 24,
+      "hardRoundCount": 9,
+      "longTrialChainMaximum": 2,
+      "shapeAbortCount": 0,
+      "shapeNodeCount": 292,
+      "initialUnknownCount": 71,
+      "classification": "out:size"
+    },
+    {
+      "seed": 67,
+      "rows": [
+        ".........",
+        ".3.......",
+        "....3.4..",
+        "2........",
+        ".3.1.....",
+        ".....1.3.",
+        "...4.....",
+        "......2..",
+        "........2"
+      ],
+      "solution": "##########..#.#..#.#.#.#..#.###.#####.#.##..##..##.#.####.######...#..#.########.",
+      "maximumTier": 6,
+      "roundCount": 28,
+      "roundCountByTier": {
+        "1": 22,
+        "2": 3,
+        "5": 1,
+        "6": 2
+      },
+      "cellCountByTier": {
+        "1": 54,
+        "2": 9,
+        "5": 1,
+        "6": 6
+      },
+      "entryCellCount": 11,
+      "thinRoundCount": 17,
+      "hardRoundCount": 3,
+      "longTrialChainMaximum": 4,
+      "shapeAbortCount": 0,
+      "shapeNodeCount": 141,
+      "initialUnknownCount": 70,
+      "classification": "out:size"
+    },
+    {
+      "seed": 68,
+      "rows": [
+        "....7....",
+        ".1....2..",
+        "........1",
+        "..2......",
+        "1........",
+        "..2...4.3",
+        ".2...4...",
+        ".......1.",
+        "2........"
+      ],
+      "solution": "##...#####.#..#..#####.###.#..#.#.##.####..#.##..##.#...###.##.###...#.#..#######",
+      "maximumTier": 5,
+      "roundCount": 16,
+      "roundCountByTier": {
+        "1": 10,
+        "2": 1,
+        "3": 2,
+        "4": 1,
+        "5": 2
+      },
+      "cellCountByTier": {
+        "1": 47,
+        "2": 7,
+        "3": 2,
+        "4": 5,
+        "5": 7
+      },
+      "entryCellCount": 20,
+      "thinRoundCount": 7,
+      "hardRoundCount": 5,
+      "longTrialChainMaximum": 0,
+      "shapeAbortCount": 0,
+      "shapeNodeCount": 206,
+      "initialUnknownCount": 68,
+      "classification": "4"
+    },
+    {
+      "seed": 69,
+      "rows": [
+        ".........",
+        "4........",
+        "..2..4..3",
+        ".........",
+        "....3.1..",
+        ".....4..2",
+        ".........",
+        ".2..3....",
+        "1.....2.."
+      ],
+      "solution": "#########.#.#..#.#.#.#..#...########.#...#.#.#####.##.#.#.#...##.#..####.#####..#",
+      "maximumTier": 5,
+      "roundCount": 31,
+      "roundCountByTier": {
+        "1": 25,
+        "2": 4,
+        "4": 1,
+        "5": 1
+      },
+      "cellCountByTier": {
+        "1": 56,
+        "2": 11,
+        "4": 1,
+        "5": 1
+      },
+      "entryCellCount": 7,
+      "thinRoundCount": 24,
+      "hardRoundCount": 2,
+      "longTrialChainMaximum": 0,
+      "shapeAbortCount": 0,
+      "shapeNodeCount": 31,
+      "initialUnknownCount": 69,
+      "classification": "4"
+    },
+    {
+      "seed": 70,
+      "rows": [
+        "1........",
+        "...3.2.2.",
+        ".........",
+        "...1.1...",
+        ".3....2..",
+        "4...3...2",
+        "......1..",
+        ".........",
+        "..1....4."
+      ],
+      "solution": ".####.####...#.#.########.##.#.#.####..###..#.###.###...#..#.#..##########.#....#",
+      "maximumTier": 5,
+      "roundCount": 21,
+      "roundCountByTier": {
+        "1": 15,
+        "2": 2,
+        "3": 2,
+        "4": 1,
+        "5": 1
+      },
+      "cellCountByTier": {
+        "1": 53,
+        "2": 6,
+        "3": 4,
+        "4": 2,
+        "5": 2
+      },
+      "entryCellCount": 20,
+      "thinRoundCount": 15,
+      "hardRoundCount": 4,
+      "longTrialChainMaximum": 0,
+      "shapeAbortCount": 0,
+      "shapeNodeCount": 66,
+      "initialUnknownCount": 67,
+      "classification": "4"
+    },
+    {
+      "seed": 71,
+      "rows": [
+        ".2.4.....",
+        ".........",
+        ".........",
+        "2......7.",
+        "......3.1",
+        "..3......",
+        ".2..1....",
+        "...2.5...",
+        "........."
+      ],
+      "solution": "..#.########.#...#.#..#...#.######.##..#...#.##.#######.##.#..##.#.#...####.#####",
+      "maximumTier": 6,
+      "roundCount": 36,
+      "roundCountByTier": {
+        "1": 22,
+        "2": 2,
+        "3": 3,
+        "4": 6,
+        "6": 3
+      },
+      "cellCountByTier": {
+        "1": 43,
+        "2": 10,
+        "3": 3,
+        "4": 9,
+        "6": 5
+      },
+      "entryCellCount": 11,
+      "thinRoundCount": 30,
+      "hardRoundCount": 12,
+      "longTrialChainMaximum": 4,
+      "shapeAbortCount": 0,
+      "shapeNodeCount": 1055,
+      "initialUnknownCount": 70,
+      "classification": "out:size"
+    },
+    {
+      "seed": 72,
+      "rows": [
+        "...2...1..",
+        "........1.",
+        ".3...3.3..",
+        "..........",
+        ".....3...2",
+        ".2.....1..",
+        "..........",
+        "4....3.3..",
+        "...2.....3",
+        ".1........"
+      ],
+      "solution": "##..###.###.###.##.##..#..#.########..#.#.#...###.#.#####.####.#..###....##.#.#.###..#..#.#.########",
+      "maximumTier": 5,
+      "roundCount": 25,
+      "roundCountByTier": {
+        "1": 19,
+        "2": 3,
+        "3": 2,
+        "5": 1
+      },
+      "cellCountByTier": {
+        "1": 61,
+        "2": 10,
+        "3": 5,
+        "5": 8
+      },
+      "entryCellCount": 15,
+      "thinRoundCount": 11,
+      "hardRoundCount": 3,
+      "longTrialChainMaximum": 0,
+      "shapeAbortCount": 0,
+      "shapeNodeCount": 33,
+      "initialUnknownCount": 84,
+      "classification": "4"
+    },
+    {
+      "seed": 73,
+      "rows": [
+        "...4......",
+        "2...3.....",
+        "......1.4.",
+        "..........",
+        "...1...1..",
+        ".2..4.....",
+        "........4.",
+        "....4.....",
+        "2....4....",
+        "..1.....1."
+      ],
+      "solution": "##..######.#.#..#..#.#.#.#.#.#########.##.#.#.#.###.##..##.###.##.#..#.#...###.#.####..#####.#..##.#",
+      "maximumTier": 6,
+      "roundCount": 27,
+      "roundCountByTier": {
+        "1": 15,
+        "2": 3,
+        "3": 1,
+        "4": 3,
+        "5": 3,
+        "6": 2
+      },
+      "cellCountByTier": {
+        "1": 58,
+        "2": 9,
+        "3": 1,
+        "4": 4,
+        "5": 4,
+        "6": 9
+      },
+      "entryCellCount": 23,
+      "thinRoundCount": 18,
+      "hardRoundCount": 9,
+      "longTrialChainMaximum": 4,
+      "shapeAbortCount": 0,
+      "shapeNodeCount": 479,
+      "initialUnknownCount": 85,
+      "classification": "5"
+    },
+    {
+      "seed": 74,
+      "rows": [
+        ".2..3..1..",
+        "...2.....2",
+        "2.........",
+        ".....4....",
+        ".2.3......",
+        ".....6....",
+        ".........4",
+        ".1......3.",
+        "...2......",
+        "1...1....1"
+      ],
+      "solution": "..##..#.#.###.#.###...#.###.#######...#.#.#.#####.#.#.#...#.###.#.###.#.###.#..###..#.#.##.###.####.",
+      "maximumTier": 3,
+      "roundCount": 24,
+      "roundCountByTier": {
+        "1": 21,
+        "2": 2,
+        "3": 1
+      },
+      "cellCountByTier": {
+        "1": 75,
+        "2": 5,
+        "3": 3
+      },
+      "entryCellCount": 20,
+      "thinRoundCount": 14,
+      "hardRoundCount": 1,
+      "longTrialChainMaximum": 0,
+      "shapeAbortCount": 0,
+      "shapeNodeCount": 0,
+      "initialUnknownCount": 83,
+      "classification": "out:size"
+    },
+    {
+      "seed": 75,
+      "rows": [
+        "1.2......1",
+        "....1.....",
+        "......3..1",
+        "..3.2.....",
+        "2......4.2",
+        ".6........",
+        ".....2....",
+        "....4.....",
+        "......2..2",
+        ".........."
+      ],
+      "solution": ".#..#####.####.#..###..###.##..#.#..#.##.######.#.#...#.#.#.#.###.#.###.#..####.#.#..#..#.##########",
+      "maximumTier": 6,
+      "roundCount": 29,
+      "roundCountByTier": {
+        "1": 21,
+        "2": 3,
+        "4": 3,
+        "5": 1,
+        "6": 1
+      },
+      "cellCountByTier": {
+        "1": 56,
+        "2": 8,
+        "4": 15,
+        "5": 1,
+        "6": 4
+      },
+      "entryCellCount": 16,
+      "thinRoundCount": 17,
+      "hardRoundCount": 5,
+      "longTrialChainMaximum": 3,
+      "shapeAbortCount": 0,
+      "shapeNodeCount": 667,
+      "initialUnknownCount": 84,
+      "classification": "5"
+    },
+    {
+      "seed": 76,
+      "rows": [
+        "1.1.......",
+        "....1.6...",
+        "..4..2....",
+        "1.........",
+        "......1..1",
+        "........1.",
+        "..9.......",
+        "......4...",
+        ".1........",
+        "....5....."
+      ],
+      "solution": ".#.###########.#...##..##.#..#.#..#.##.#######.##.#.#..###.##...##.######..#...##.#.##########.....#",
+      "maximumTier": 5,
+      "roundCount": 31,
+      "roundCountByTier": {
+        "1": 19,
+        "2": 1,
+        "3": 2,
+        "4": 6,
+        "5": 3
+      },
+      "cellCountByTier": {
+        "1": 56,
+        "2": 2,
+        "3": 2,
+        "4": 19,
+        "5": 7
+      },
+      "entryCellCount": 25,
+      "thinRoundCount": 22,
+      "hardRoundCount": 11,
+      "longTrialChainMaximum": 0,
+      "shapeAbortCount": 2,
+      "shapeNodeCount": 53684,
+      "initialUnknownCount": 86,
+      "classification": "4"
+    },
+    {
+      "seed": 78,
+      "rows": [
+        "...4......2.",
+        ".........2..",
+        "3..1..2.....",
+        "............",
+        ".4..4...2.3.",
+        "1........4..",
+        "...2........",
+        "............",
+        "..4..4...4..",
+        "............",
+        "....4.3.....",
+        "1..........."
+      ],
+      "solution": "###....###....######..##.##.#..###.###.#####.#.##..#...#.#.#.#.###.##.#####..###...##.####.######...#...#..###########.##....#...#.#.###########",
+      "maximumTier": 5,
+      "roundCount": 45,
+      "roundCountByTier": {
+        "1": 34,
+        "2": 3,
+        "3": 3,
+        "4": 4,
+        "5": 1
+      },
+      "cellCountByTier": {
+        "1": 80,
+        "2": 16,
+        "3": 4,
+        "4": 22,
+        "5": 3
+      },
+      "entryCellCount": 15,
+      "thinRoundCount": 29,
+      "hardRoundCount": 8,
+      "longTrialChainMaximum": 0,
+      "shapeAbortCount": 0,
+      "shapeNodeCount": 692,
+      "initialUnknownCount": 125,
+      "classification": "4"
+    },
+    {
+      "seed": 79,
+      "rows": [
+        "....1.4.....",
+        ".1......4..2",
+        "2.........1.",
+        "...4........",
+        "............",
+        "...3..3..3..",
+        ".2........1.",
+        "..4...2..1..",
+        "..........2.",
+        ".......3....",
+        "3.1..4......",
+        "...2......1."
+      ],
+      "solution": "####.#.####.#.#.##.#..#..##.#..#.#.#.#..####.#######.#.##..##.#..#..#.###.########.###...#..#.##.#.#######.#.###..#..#.#.#.##..#.######..#####.#",
+      "maximumTier": 5,
+      "roundCount": 34,
+      "roundCountByTier": {
+        "1": 24,
+        "2": 5,
+        "3": 3,
+        "4": 1,
+        "5": 1
+      },
+      "cellCountByTier": {
+        "1": 97,
+        "2": 14,
+        "3": 5,
+        "4": 4,
+        "5": 1
+      },
+      "entryCellCount": 28,
+      "thinRoundCount": 19,
+      "hardRoundCount": 5,
+      "longTrialChainMaximum": 0,
+      "shapeAbortCount": 0,
+      "shapeNodeCount": 93,
+      "initialUnknownCount": 121,
+      "classification": "4"
+    },
+    {
+      "seed": 80,
+      "rows": [
+        ".......1...2",
+        ".1......2...",
+        "1.4.4.1.....",
+        "........4..2",
+        "......2.....",
+        "2...1.....1.",
+        "..3........1",
+        ".1......6...",
+        "......5.....",
+        ".2..........",
+        "...2......1.",
+        ".1...1..3..."
+      ],
+      "solution": "#######.###.#.#...##..#..#.#.#.#######.#####.#...#..#..#.###.###.##..#.###..#.#####.#.#.#.#...#######..#...#..#.#.#########.###..#.##.###.##.###",
+      "maximumTier": 5,
+      "roundCount": 34,
+      "roundCountByTier": {
+        "1": 21,
+        "2": 2,
+        "3": 1,
+        "4": 5,
+        "5": 5
+      },
+      "cellCountByTier": {
+        "1": 87,
+        "2": 2,
+        "3": 5,
+        "4": 11,
+        "5": 14
+      },
+      "entryCellCount": 37,
+      "thinRoundCount": 21,
+      "hardRoundCount": 11,
+      "longTrialChainMaximum": 0,
+      "shapeAbortCount": 0,
+      "shapeNodeCount": 2389,
+      "initialUnknownCount": 119,
+      "classification": "4"
+    },
+    {
+      "seed": 81,
+      "rows": [
+        ".5..........",
+        "....4.......",
+        "............",
+        "...3...6..2.",
+        "........1...",
+        "...1..3.....",
+        ".2.....1...1",
+        ".........6..",
+        "...2........",
+        "4...........",
+        ".....4.1.3.1",
+        "............"
+      ],
+      "solution": "#.###########.#....#...##.#####..####.#...#.##.##.######.#.####.#..######.###.#.#.#.#.#.#####.#####.#.#....#..###.#######..#..#.#.#.########..##",
+      "maximumTier": 6,
+      "roundCount": 36,
+      "roundCountByTier": {
+        "1": 23,
+        "2": 4,
+        "3": 3,
+        "4": 4,
+        "6": 2
+      },
+      "cellCountByTier": {
+        "1": 78,
+        "2": 15,
+        "3": 4,
+        "4": 20,
+        "6": 9
+      },
+      "entryCellCount": 22,
+      "thinRoundCount": 21,
+      "hardRoundCount": 9,
+      "longTrialChainMaximum": 4,
+      "shapeAbortCount": 0,
+      "shapeNodeCount": 1986,
+      "initialUnknownCount": 126,
+      "classification": "5"
+    },
+    {
+      "seed": 82,
+      "rows": [
+        "....3.....2.",
+        "2.1......5..",
+        ".1...3......",
+        "..2.........",
+        "......2....1",
+        "...6....3.1.",
+        ".4....2.....",
+        ".......3....",
+        ".1.........2",
+        ".........3..",
+        ".....2.2....",
+        "..3........."
+      ],
+      "solution": ".###...###...#.#####..###.##...#...###..########.####..#..#...#.####.#.##.#.#..########.###...#.#.#...#####.#######.#.###..#..#.#..###.#########",
+      "maximumTier": 5,
+      "roundCount": 43,
+      "roundCountByTier": {
+        "1": 28,
+        "2": 5,
+        "3": 2,
+        "4": 4,
+        "5": 4
+      },
+      "cellCountByTier": {
+        "1": 77,
+        "2": 14,
+        "3": 4,
+        "4": 19,
+        "5": 8
+      },
+      "entryCellCount": 21,
+      "thinRoundCount": 31,
+      "hardRoundCount": 10,
+      "longTrialChainMaximum": 0,
+      "shapeAbortCount": 0,
+      "shapeNodeCount": 628,
+      "initialUnknownCount": 122,
+      "classification": "4"
+    }
+  ]
+}

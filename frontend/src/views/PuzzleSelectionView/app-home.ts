@@ -1,3 +1,5 @@
+import type { PlayAttempt } from "@pa-zzle/shared/records/play-attempt";
+import type { PlayRecord } from "@pa-zzle/shared/records/play-record";
 import {
   useDeferredValue,
   useEffect,
@@ -5,14 +7,14 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-
 import {
   type GameCatalogEntry,
   toZukanGameSource,
 } from "@/app/game-integration/game-catalog-entry";
+import { usePlayHistoryImport } from "@/features/records/hooks/use-play-history-import";
+import { usePlayRecords } from "@/features/records/hooks/use-play-records";
 import {
   readPlayAttemptsSnapshot,
-  readPlayRecords,
   subscribePlayAttempts,
 } from "@/features/records/read-play-history";
 import type { ZukanContinuation } from "@/features/zukan/zukan-collection";
@@ -20,26 +22,21 @@ import {
   createZukanContinuations,
   type ZukanContinuations,
 } from "@/features/zukan/zukan-continuation";
+import { scheduleIdleTask } from "@/lib/idle-task";
 
 export type AppHome = {
   selectedGameIndex: number;
   selectedGameContinuation: ZukanContinuation | null;
   selectGame: (index: number) => void;
+  records: readonly PlayRecord[];
+  attempts: readonly PlayAttempt[];
 };
 
 type AppHomeOptions = {
   opensCovered: boolean;
+  originGameId?: string | null;
   fallbackGameId?: string;
 };
-
-function scheduleIdleTask(task: () => void): () => void {
-  if (typeof window.requestIdleCallback === "function") {
-    const handle = window.requestIdleCallback(task);
-    return () => window.cancelIdleCallback(handle);
-  }
-  const handle = window.setTimeout(task, 0);
-  return () => window.clearTimeout(handle);
-}
 
 /** 選んだときに待たせないよう、ゲームの続きを先に求めておく。 */
 function prefetchContinuations(
@@ -60,11 +57,42 @@ function prefetchContinuations(
   return () => cancel();
 }
 
+type GameSelectionCandidates = {
+  chosenGameId: string | null;
+  originGameId?: string | null;
+  findLatestPlayedGameId: () => string | null;
+  fallbackGameId?: string;
+};
+
+function findSelectedGameIndex(
+  games: readonly Pick<GameCatalogEntry, "id">[],
+  {
+    chosenGameId,
+    originGameId,
+    findLatestPlayedGameId,
+    fallbackGameId,
+  }: GameSelectionCandidates,
+): number {
+  const chosenIndex = games.findIndex(({ id }) => id === chosenGameId);
+  if (chosenIndex !== -1) return chosenIndex;
+  const originGameIndex = games.findIndex(({ id }) => id === originGameId);
+  if (originGameIndex !== -1) return originGameIndex;
+  const latestPlayedGameId = findLatestPlayedGameId();
+  const latestPlayedIndex = games.findIndex(
+    ({ id }) => id === latestPlayedGameId,
+  );
+  if (latestPlayedIndex !== -1) return latestPlayedIndex;
+  return Math.max(
+    games.findIndex(({ id }) => id === fallbackGameId),
+    0,
+  );
+}
+
 export function useAppHome(
   games: readonly GameCatalogEntry[],
-  { opensCovered, fallbackGameId }: AppHomeOptions,
+  { opensCovered, originGameId, fallbackGameId }: AppHomeOptions,
 ): AppHome {
-  const [records] = useState(() => readPlayRecords());
+  const { records } = usePlayRecords();
   const attempts = useSyncExternalStore(
     subscribePlayAttempts,
     readPlayAttemptsSnapshot,
@@ -94,23 +122,30 @@ export function useAppHome(
     );
   }, [games, continuations]);
 
-  // 離脱はこの画面を描いたあとに保存されることがあるので、選ぶまでは求め直す。
-  const chosenIndex = games.findIndex(({ id }) => id === chosenGameId);
-  const latestPlayedGameId =
-    chosenIndex === -1
-      ? (continuations?.findLatestPlayedGameId() ?? null)
-      : null;
-  const latestPlayedIndex = games.findIndex(
-    ({ id }) => id === latestPlayedGameId,
-  );
-  const fallbackGameIndex = games.findIndex(({ id }) => id === fallbackGameId);
-  const selectedGameIndex =
-    chosenIndex !== -1
-      ? chosenIndex
-      : latestPlayedIndex === -1
-        ? Math.max(fallbackGameIndex, 0)
-        : latestPlayedIndex;
+  const selectedGameIndex = findSelectedGameIndex(games, {
+    chosenGameId,
+    originGameId,
+    // 離脱はこの画面を描いたあとに保存されることがあるので、選ぶまでは求め直す。
+    findLatestPlayedGameId() {
+      return continuations?.findLatestPlayedGameId() ?? null;
+    },
+    fallbackGameId,
+  });
   const selectedGame = games[selectedGameIndex];
+
+  // 覆われている間に取り込まれた履歴が、覆いが外れた後に描かれることもある。
+  const [wasImportedCovered, setWasImportedCovered] = useState(false);
+  if (wasImportedCovered && !opensCovered && selectedGame && continuations) {
+    setWasImportedCovered(false);
+    setChosenGameId(selectedGame.id);
+  }
+  usePlayHistoryImport(() => {
+    if (opensCovered) {
+      setWasImportedCovered(true);
+    } else if (selectedGame) {
+      setChosenGameId(selectedGame.id);
+    }
+  });
 
   return {
     selectedGameIndex,
@@ -122,5 +157,9 @@ export function useAppHome(
       const game = games[index];
       if (game) setChosenGameId(game.id);
     },
+    records,
+    attempts,
   };
 }
+
+export const _private = { findSelectedGameIndex };

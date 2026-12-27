@@ -33,11 +33,6 @@ import {
   type ProblemSeed,
 } from "@/games/problem-seed";
 
-/**
- * 1問の生成条件。
- * - `tactics`: 氷と岩（と床）だけの盤面で、手筋の点を最大にする山登り（研究用の生成 v2。床は PoC §10 の近傍を足した）。
- * - `elements`: 要素（もろい岩・薄い氷・雪・滑る氷の塊）を置き、難しさの点を最大にする山登り（研究用の生成 v4・v5）。`search` は山登りの止め方。
- */
 export type IceFloorMazeGenerationRecipe =
   | { kind: "tactics"; recipe: TacticRecipe }
   | {
@@ -46,12 +41,6 @@ export type IceFloorMazeGenerationRecipe =
       search: ElementSearchSettings;
     };
 
-/**
- * 生成器が返す問題。盤面は駒が通らないマスを盤面の外にして切り落としてある。
- * - `symmetryKey`: 回転・反転の同型を問題集から除くための正規化キー。
- * - `analysis`: 盤面の外にした後の問題の難易度の特徴。
- * - `searchIterationCount` / `acceptedAtIteration`: 山登りの回数と、要素のある問題で採用条件を初めて満たした回。
- */
 export type IceFloorMazeGeneratedProblem = IceFloorMazeIdentifiedProblem & {
   optimalMoveCount: number;
   symmetryKey: string;
@@ -126,11 +115,6 @@ function toPlayableProblem(
   return playable;
 }
 
-/**
- * 生成条件と seed から1問を作る。同じ条件と seed からは同じ問題を作る。
- * 採否（どのレベルに当たるか）は呼び出し側が分類で決める。範囲の手数で止まれる盤面を作れない、打ち切る方式で
- * 採用条件を満たさない、切り落とした盤面が遊べる形でないときは `null`。
- */
 export function generateIceFloorMazeProblem(
   generation: IceFloorMazeGenerationRecipe,
   seed: ProblemSeed,

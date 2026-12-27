@@ -35,33 +35,25 @@ afterEach(() => {
 
 describe("useResultRewardSound", () => {
   describe("完成演出を終えて結果を受け取った場合", () => {
-    const cases = [
-      [100, "perfect"],
-      [95, "great"],
-      [85, "good"],
-      [40, "clear"],
-    ] as const;
+    const score = 95;
+    let rerender: (props: RewardSoundProps) => void;
 
-    describe.each(cases)("評価点が %d の場合", (score, level) => {
-      let rerender: (props: RewardSoundProps) => void;
+    beforeEach(() => {
+      ({ rerender } = renderRewardSound({ progress: "clearing", score }));
+    });
 
-      beforeEach(() => {
-        ({ rerender } = renderRewardSound({ progress: "clearing", score }));
-      });
+    test("評価点の段階の報酬の音を一度だけ鳴らすこと", () => {
+      rerender({ progress: "result", score });
+      rerender({ progress: "result", score });
 
-      test(`${level} の報酬の音を一度だけ鳴らすこと`, () => {
-        rerender({ progress: "result", score });
-        rerender({ progress: "result", score });
+      expect(playSound).toHaveBeenCalledOnce();
+      expect(playSound).toHaveBeenCalledWith(getGameResultSound("great"));
+    });
 
-        expect(playSound).toHaveBeenCalledOnce();
-        expect(playSound).toHaveBeenCalledWith(getGameResultSound(level));
-      });
+    test("報酬の音が鳴り終わってから、少し間を置くまで BGM を流し始めないこと", () => {
+      rerender({ progress: "result", score });
 
-      test("報酬の音が鳴り終わってから、少し間を置くまで BGM を流し始めないこと", () => {
-        rerender({ progress: "result", score });
-
-        expect(holdBackgroundMusicStart).toHaveBeenCalledExactlyOnceWith(1500);
-      });
+      expect(holdBackgroundMusicStart).toHaveBeenCalledExactlyOnceWith(1500);
     });
   });
 

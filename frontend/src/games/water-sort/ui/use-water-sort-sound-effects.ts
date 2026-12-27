@@ -4,87 +4,144 @@ import {
   useOperationSound,
   usePrepareSoundEffects,
 } from "@/games/play-sound-effects";
-import clearedSoundUrl from "@/games/water-sort/assets/sounds/cleared.flac";
-import invalidSoundUrl from "@/games/water-sort/assets/sounds/invalid.flac";
-import pouredBubble1SoundUrl from "@/games/water-sort/assets/sounds/poured-bubble-1.flac";
-import pouredBubble2SoundUrl from "@/games/water-sort/assets/sounds/poured-bubble-2.flac";
-import pouredBubble3SoundUrl from "@/games/water-sort/assets/sounds/poured-bubble-3.flac";
-import pouredBubble4SoundUrl from "@/games/water-sort/assets/sounds/poured-bubble-4.flac";
-import pouredBubble5SoundUrl from "@/games/water-sort/assets/sounds/poured-bubble-5.flac";
-import pouredBubble6SoundUrl from "@/games/water-sort/assets/sounds/poured-bubble-6.flac";
+import pourDrop1SoundUrl from "@/games/water-sort/assets/sounds/pour-drop-1.flac";
+import pourDrop2SoundUrl from "@/games/water-sort/assets/sounds/pour-drop-2.flac";
+import pourDrop3SoundUrl from "@/games/water-sort/assets/sounds/pour-drop-3.flac";
+import rackChimeSoundUrl from "@/games/water-sort/assets/sounds/rack-chime.flac";
+import stopperPopSoundUrl from "@/games/water-sort/assets/sounds/stopper-pop.flac";
+import tubeLiftSoundUrl from "@/games/water-sort/assets/sounds/tube-lift.flac";
+import tubeRattleSoundUrl from "@/games/water-sort/assets/sounds/tube-rattle.flac";
 import type { WaterSortOperation } from "@/games/water-sort/play/use-water-sort-play";
 import {
-  POUR_ANIMATION_DURATION_MS,
-  POUR_TRANSFER_END_OFFSET,
-  POUR_TRANSFER_START_OFFSET,
-} from "@/games/water-sort/ui/board/pour/pour-animation";
+  isCompleteWaterSortBottle,
+  type WaterSortState,
+} from "@/games/water-sort/puzzle/state";
+import {
+  CLEAR_FINALE_PUT_AWAY_STAGGER_MS,
+  getClearFinaleMarkWaveStartMs,
+} from "@/games/water-sort/ui/board/clear-finale-timing";
+import { getPouredSlotCount } from "@/games/water-sort/ui/board/pour/pour-animation";
+import { getPourTiming } from "@/games/water-sort/ui/board/pour/pour-timing";
 import {
   defineSoundEffect,
-  playLayeredSound,
   playSound,
   REPEATED_SOUND_VARIATION,
   type SoundEffect,
-  type SoundLayer,
 } from "@/lib/audio/sound-effects";
 import { prefersReducedMotion } from "@/lib/motion";
 
-const invalidSound = defineSoundEffect(invalidSoundUrl);
-
-const POUR_TRANSFER_DURATION_MS =
-  POUR_ANIMATION_DURATION_MS *
-  (POUR_TRANSFER_END_OFFSET - POUR_TRANSFER_START_OFFSET);
-
-/** 注いだ水が流れている間を、均等でない間隔で埋めて鳴らす泡の音。`transferProgress` は流れている時間の中での鳴り始め。 */
-const pouredSoundLayers = [
-  { url: pouredBubble1SoundUrl, transferProgress: 0 },
-  { url: pouredBubble2SoundUrl, transferProgress: 0.16 },
-  { url: pouredBubble3SoundUrl, transferProgress: 0.3 },
-  { url: pouredBubble4SoundUrl, transferProgress: 0.48 },
-  { url: pouredBubble5SoundUrl, transferProgress: 0.64 },
-  { url: pouredBubble6SoundUrl, transferProgress: 0.82 },
-].map(function createBubbleLayer({ url, transferProgress }): SoundLayer {
-  return {
-    sound: defineSoundEffect(url),
-    offsetMs: POUR_TRANSFER_DURATION_MS * transferProgress,
-  };
-});
-
-const clearedSound = defineSoundEffect(clearedSoundUrl);
+const pourDropSounds = [
+  defineSoundEffect(pourDrop1SoundUrl),
+  defineSoundEffect(pourDrop2SoundUrl),
+  defineSoundEffect(pourDrop3SoundUrl),
+] as const;
+const stopperPopSound = defineSoundEffect(stopperPopSoundUrl);
+const tubeLiftSound = defineSoundEffect(tubeLiftSoundUrl);
+const tubeRattleSound = defineSoundEffect(tubeRattleSoundUrl);
+const rackChimeSound = defineSoundEffect(rackChimeSoundUrl);
 
 const waterSortSounds: readonly SoundEffect[] = [
-  invalidSound,
-  ...pouredSoundLayers.map(({ sound }) => sound),
-  clearedSound,
+  ...pourDropSounds,
+  stopperPopSound,
+  tubeLiftSound,
+  tubeRattleSound,
+  rackChimeSound,
 ];
 
-/** 動きを減らす設定では注ぐ動きが無いので待たない。 */
-function getPourTransferDelayMs(transferOffset: number): number {
-  return prefersReducedMotion()
-    ? 0
-    : POUR_ANIMATION_DURATION_MS * transferOffset;
+/** 動きを減らす設定では注ぐ動きが無いので、注ぐ・栓をするを間を詰めて続けて鳴らす。 */
+function getPourSoundDelayMs(pourMs: number, reducedDelayMs: number): number {
+  return prefersReducedMotion() ? reducedDelayMs : pourMs;
 }
+
+/** 液面が高くなるほど音高を上げ、空洞の短さを表現する。 */
+const pourDropSemitones = [0, 2, 4, 6] as const;
+
+function getPourDropPlaybackRate(filledSlotCount: number): number {
+  const semitones = pourDropSemitones[filledSlotCount - 1] ?? 0;
+  return 2 ** (semitones / 12);
+}
+
+/** 栓の音の、栓が奥まで収まって管が鳴る所までの長さ。 */
+const STOPPER_POP_SEATED_OFFSET_MS = 45;
 
 function playOperationSound(operation: WaterSortOperation) {
   switch (operation.type) {
     case "invalid":
-      if (!prefersReducedMotion()) {
-        playSound(invalidSound);
+      // 動きを減らす設定でも、注げなかった試験管は一度暗くなって画面が変わるので、同じ音を鳴らす。
+      playSound(tubeRattleSound, { variation: REPEATED_SOUND_VARIATION });
+      return;
+    case "poured": {
+      const timing = getPourTiming(getPouredSlotCount(operation));
+      const destination =
+        operation.stateAfter[operation.destinationBottleIndex] ?? [];
+      const pourDropSound =
+        pourDropSounds[operation.id % pourDropSounds.length] ??
+        pourDropSounds[0];
+      playSound(pourDropSound, {
+        delayMs: getPourSoundDelayMs(timing.landStartMs, 60),
+        variation: REPEATED_SOUND_VARIATION,
+        playbackRate: getPourDropPlaybackRate(destination.length),
+      });
+      if (isCompleteWaterSortBottle(destination)) {
+        playSealSound(
+          operation.stateAfter,
+          getPourSoundDelayMs(
+            timing.stopperSeatedMs - STOPPER_POP_SEATED_OFFSET_MS,
+            480,
+          ),
+        );
       }
       return;
-    case "poured":
-      playLayeredSound(pouredSoundLayers, {
-        delayMs: getPourTransferDelayMs(POUR_TRANSFER_START_OFFSET),
-        variation: REPEATED_SOUND_VARIATION,
-      });
+    }
+    default:
       return;
   }
 }
 
-/** 最後の注水で水が流れ込み終わるのに合わせて、クリア音を鳴らす。 */
-function playClearSound() {
-  playSound(clearedSound, {
-    delayMs: getPourTransferDelayMs(POUR_TRANSFER_END_OFFSET),
+const sealSemitones = [0, 2, 4, 7, 9, 12] as const;
+
+function getSealPlaybackRate(state: WaterSortState): number {
+  const colorCount = new Set(state.flat()).size;
+  const sealedCount = state.filter(isCompleteWaterSortBottle).length;
+  const lastStep = sealSemitones.length - 1;
+  const step =
+    colorCount - 1 <= lastStep
+      ? sealedCount - 1
+      : Math.round(((sealedCount - 1) * lastStep) / (colorCount - 1));
+  const semitones = sealSemitones[Math.min(lastStep, Math.max(0, step))] ?? 0;
+  return 2 ** (semitones / 12);
+}
+
+function playSealSound(stateAfter: WaterSortState, delayMs: number) {
+  playSound(stopperPopSound, {
+    delayMs,
+    playbackRate: getSealPlaybackRate(stateAfter),
   });
+}
+
+function playClearSound(clearingOperation: WaterSortOperation | null) {
+  const isPoured = clearingOperation?.type === "poured";
+  const emptyCount = isPoured
+    ? clearingOperation.stateAfter.filter((contents) => contents.length === 0)
+        .length
+    : 0;
+  const pourDurationMs = isPoured
+    ? getPourTiming(getPouredSlotCount(clearingOperation)).durationMs
+    : 0;
+  for (let index = 0; index < emptyCount; index += 1) {
+    playSound(tubeLiftSound, {
+      delayMs: pourDurationMs + index * CLEAR_FINALE_PUT_AWAY_STAGGER_MS,
+      volume: 0.55,
+      playbackRate: 1 + index * 0.04,
+    });
+  }
+  playSound(rackChimeSound, {
+    delayMs: pourDurationMs + getClearFinaleMarkWaveStartMs(emptyCount),
+  });
+}
+
+function playReducedMotionClearSound() {
+  playSound(rackChimeSound, { delayMs: 500 });
 }
 
 export function useWaterSortSoundEffects(
@@ -93,5 +150,13 @@ export function useWaterSortSoundEffects(
 ) {
   usePrepareSoundEffects(waterSortSounds);
   useOperationSound(operation, playOperationSound);
-  useClearSound(progress, playClearSound);
+  useClearSound(
+    progress,
+    function playClearSoundOfClearingMove() {
+      playClearSound(operation);
+    },
+    { playReducedMotionClearSound },
+  );
 }
+
+export const _private = { getPourDropPlaybackRate, getSealPlaybackRate };

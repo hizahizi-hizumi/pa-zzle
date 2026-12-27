@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="メイク24">
+  <rect x="16" y="18" width="18" height="18" rx="3" fill="var(--game-pictogram-soft)"/>
+  <rect x="39.33" y="18" width="18" height="18" rx="3" fill="var(--game-pictogram-soft)"/>
+  <rect x="62.66" y="18" width="18" height="18" rx="3" fill="var(--game-pictogram-soft)"/>
+  <rect x="85.99" y="18" width="18" height="18" rx="3" fill="var(--game-pictogram-soft)"/>
+  <path fill="none" stroke="var(--game-pictogram-soft)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M25 41V48H95V41M48.33 41V48M71.67 41V48"/>
+  <path fill="none" stroke="var(--game-pictogram-soft)" stroke-width="2" stroke-linejoin="round" d="M24 61H96V96H24ZM18 55L24 61M102 55L96 61M102 102L96 96M18 102L24 96"/>
+  <rect x="18" y="55" width="84" height="47" rx="3" fill="none" stroke="var(--game-pictogram-strong)" stroke-width="4"/>
+  <path fill="var(--game-pictogram-strong)" d="M39.64 91H57.32V86.79H46.75V86.6L50.53 82.88C55.65 78.16 56.99 75.85 56.99 73.05C56.99 68.72 53.46 65.66 48.18 65.66C42.99 65.66 39.4 68.8 39.4 73.67H44.3C44.3 71.23 45.81 69.76 48.15 69.76C50.38 69.76 52.02 71.13 52.02 73.37C52.02 75.38 50.76 76.79 48.5 79L39.64 87.31ZM60.9 86.55H72.86V91H77.78V86.55H80.9V82.43H77.78V66H71.35L60.9 82.51ZM72.96 82.43H66.07V82.22L72.76 71.64H72.96Z"/>
+</svg>

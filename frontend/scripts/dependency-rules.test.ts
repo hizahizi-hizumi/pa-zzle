@@ -20,23 +20,24 @@ import {
   featureAreas,
   featurePublicImports,
   featurePublicModules,
-  listConcreteGames,
+  featureSharedImports,
   listUnregisteredSourceAreas,
+  publicSharedContracts,
 } from "./dependency-rules";
 
 const frontendDirectory = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
   "..",
 );
+const repositoryDirectory = path.join(frontendDirectory, "..");
 
 describe("createDependencyRuleOverrides", () => {
   const biomeConfig = JSON.parse(
     readFileSync(path.join(frontendDirectory, "biome.json"), "utf8"),
   );
-  const games = listConcreteGames(path.join(frontendDirectory, "src/games"));
 
-  test("biome.json の overrides が全ゲームから生成した依存規則と一致すること", () => {
-    const overrides = createDependencyRuleOverrides(games);
+  test("biome.json の overrides が生成した依存規則と一致すること", () => {
+    const overrides = createDependencyRuleOverrides();
 
     expect(
       biomeConfig.overrides,
@@ -119,12 +120,29 @@ describe("公開モジュール登録", () => {
           ).toBe(true);
         }
       }
+      for (const module of featureSharedImports[area]) {
+        expect(
+          existsSync(path.join(repositoryDirectory, "shared", `${module}.ts`)),
+          `sharedの契約: ${area} -> ${module}`,
+        ).toBe(true);
+      }
+    }
+    for (const module of publicSharedContracts) {
+      expect(
+        existsSync(path.join(repositoryDirectory, "shared", `${module}.ts`)),
+        `sharedの公開契約: ${module}`,
+      ).toBe(true);
     }
   });
 });
 
+// ゲーム同士の参照は cross-game-boundary.grit が検査し、そのカテゴリは規則の名前を持たない。
+function isDependencyViolation({ category }: { category: string }) {
+  return category.endsWith("noRestrictedImports") || category === "plugin";
+}
+
 describe("Biomeの依存制約", () => {
-  const biome = path.join(frontendDirectory, "node_modules", ".bin", "biome");
+  const biome = path.join(repositoryDirectory, "node_modules/.bin/biome");
   const cases = [
     ["src/pages/example.tsx", "@/views/PlayRecordsView", true],
     [
@@ -142,41 +160,13 @@ describe("Biomeの依存制約", () => {
       "@/../app/game-integration/game-catalog",
       false,
     ],
-    [
-      "src/app/navigation/example.ts",
-      "@/app/game-integration/game-catalog",
-      false,
-    ],
+    ["src/pages/example.tsx", "@pa-zzle/shared/records/play-record", false],
+    ["src/pages/example.tsx", "@pa-zzle/shared/problem-id", false],
     [
       "src/app/game-integration/example.ts",
-      "@/app/navigation/play-location-state",
+      "@pa-zzle/shared/records/play-record",
       true,
     ],
-    ["src/app/game-integration/example.ts", "@/app/shell/AppShell", false],
-    [
-      "src/app/game-home/example.ts",
-      "@/app/game-integration/game-catalog",
-      true,
-    ],
-    ["src/app/shell/example.ts", "@/app/game-integration/game-catalog", true],
-    ["src/pages/example.tsx", "@/features/records/play-record", false],
-    [
-      "src/app/game-integration/example.ts",
-      "@/features/records/play-record",
-      true,
-    ],
-    [
-      "src/app/navigation/example.ts",
-      "@/app/game-integration/game-catalog",
-      false,
-    ],
-    ["src/app/game-home/example.ts", "@/app/shell/AppShell", false],
-    [
-      "src/features/zukan/example.ts",
-      "@/features/records/cleared-problem",
-      true,
-    ],
-    ["src/features/zukan/example.ts", "@/features/records/storage", false],
     [
       "src/features/zukan/example.ts",
       "@/features/records/ui/PlayRecordsPerformance",
@@ -189,29 +179,9 @@ describe("Biomeの依存制約", () => {
       false,
     ],
     [
-      "src/features/random-play/example.ts",
-      "@/features/records/read-play-history",
-      true,
-    ],
-    [
       "src/features/collection/example.ts",
       "@/features/zukan/zukan-collection",
       false,
-    ],
-    [
-      "src/features/collection/example.ts",
-      "@/app/game-integration/game-catalog",
-      false,
-    ],
-    [
-      "src/features/random-play/example.ts",
-      "@/app/game-integration/game-catalog-entry",
-      false,
-    ],
-    [
-      "src/features/settings/example.ts",
-      "@/features/random-play/random-problem-settings",
-      true,
     ],
     [
       "src/components/PlayHeader/example.tsx",
@@ -221,12 +191,57 @@ describe("Biomeの依存制約", () => {
     ["src/lib/example.ts", "@/features/zukan/zukan-collection", false],
     ["src/lib/audio/example.ts", "@/features/settings/SettingsDialog", false],
     ["src/lib/audio/example.ts", "@/components/app-background-music", false],
-    ["src/lib/audio/example.ts", "@/lib/type-guards", true],
+    ["src/lib/audio/example.ts", "@pa-zzle/shared/type-guards", true],
+    ["src/lib/example.ts", "@pa-zzle/shared/problem-id", false],
+    ["src/lib/example.ts", "@pa-zzle/shared/records/play-record", false],
+    ["src/components/example.tsx", "@pa-zzle/shared/problem-id", true],
+    [
+      "src/components/example.tsx",
+      "@pa-zzle/shared/records/play-record",
+      false,
+    ],
+    ["src/games/bridges/example.ts", "@pa-zzle/shared/problem-id", true],
     ["src/features/zukan/example.ts", "@/games/nanpure/puzzle/board", false],
     ["src/features/zukan/example.ts", "@/games/play", true],
     ["src/components/example.tsx", "@/games/play", true],
-    ["src/views/example.tsx", "@/features/records/storage", false],
-    ["src/app/game-home/example.ts", "@/features/records/storage", false],
+    ["src/games/bridges/example.ts", "@/games/nanpure/puzzle/board", false],
+    ["src/games/bridges/example.ts", "@/games/bridges/puzzle/board", true],
+    ["src/games/bridges/example.ts", "@/games/play", true],
+    [
+      "src/app/game-integration/bridges/example.ts",
+      "@/games/nanpure/puzzle/board",
+      false,
+    ],
+    [
+      "src/app/game-integration/bridges/example.ts",
+      "@/games/bridges/puzzle/board",
+      true,
+    ],
+    [
+      "src/app/game-integration/bridges/example.ts",
+      "@/app/game-integration/nanpure/nanpure-catalog-entry",
+      false,
+    ],
+    [
+      "src/app/game-integration/bridges/example.ts",
+      "@/views/PlayRecordsView",
+      false,
+    ],
+    [
+      "src/app/game-integration/bridges/example.ts",
+      "@/features/records/storage",
+      false,
+    ],
+    [
+      "src/app/game-integration/bridges/example.ts",
+      "@/app/game-integration/bridges/bridges-catalog-entry",
+      true,
+    ],
+    [
+      "src/app/game-integration/bridges/example.ts",
+      "@/app/game-integration/playable-game",
+      true,
+    ],
     ["src/views/example.test.tsx", "@/features/records/storage", true],
     ["src/features/records/ui/example.ts", "@/lib/audio/sound-effects", true],
     [
@@ -236,12 +251,12 @@ describe("Biomeの依存制約", () => {
     ],
     [
       "src/games/bridges/problem/example.ts",
-      "@/features/records/play-record",
+      "@pa-zzle/shared/records/play-record",
       false,
     ],
     [
       "src/games/bridges/play/example.ts",
-      "@/features/records/play-record",
+      "@pa-zzle/shared/records/play-record",
       false,
     ],
     [
@@ -251,7 +266,17 @@ describe("Biomeの依存制約", () => {
     ],
     [
       "src/games/bridges/ui/BridgesPlay.tsx",
-      "@/features/records/play-record",
+      "@pa-zzle/shared/records/play-record",
+      false,
+    ],
+    [
+      "src/games/bridges/session/example.ts",
+      "@pa-zzle/shared/records/play-attempt",
+      false,
+    ],
+    [
+      "src/games/bridges/tutorial/example.ts",
+      "@pa-zzle/shared/records/play-attempt",
       false,
     ],
     [
@@ -270,6 +295,15 @@ describe("Biomeの依存制約", () => {
       false,
     ],
     ["src/features/records/example.test.ts", "bun:test", false],
+    [
+      "src/app/navigation/example.ts",
+      "@pa-zzle/shared/./error-reports/error-redaction",
+      false,
+    ],
+    ["src/views/example.test.tsx", "@pa-zzle/backend/api-response", false],
+    ["scripts/example.ts", "@pa-zzle/shared/problem-id", true],
+    ["scripts/example.ts", "@/../../backend/api-response", false],
+    ["scripts/example.ts", "../../../backend/api-response", false],
   ] as const;
 
   const publicFeatureCases = featureAreas.flatMap((area) => [
@@ -293,6 +327,28 @@ describe("Biomeの依存制約", () => {
     ] as const,
   ]);
 
+  const sharedContracts = [
+    ...new Set(featureAreas.flatMap((area) => featureSharedImports[area])),
+  ];
+  const sharedContractCases = sharedContracts.flatMap((module) => [
+    ...featureAreas.map(
+      (area) =>
+        [
+          `src/features/${area}/example.ts`,
+          `@pa-zzle/shared/${module}`,
+          featureSharedImports[area].includes(module),
+        ] as const,
+    ),
+    ...["src/app/game-home/example.ts", "src/views/example.tsx"].map(
+      (file) =>
+        [
+          file,
+          `@pa-zzle/shared/${module}`,
+          (publicSharedContracts as readonly string[]).includes(module),
+        ] as const,
+    ),
+  ]);
+
   const registeredAppAreaCases = appAreas.flatMap((area) => [
     ...appAreas
       .filter((other) => area !== other)
@@ -310,7 +366,11 @@ describe("Biomeの依存制約", () => {
           ] as const,
         ];
       }),
-    [`src/app/${area}/example.ts`, "@/lib/type-guards", true] as const,
+    [
+      `src/app/${area}/example.ts`,
+      "@pa-zzle/shared/type-guards",
+      true,
+    ] as const,
   ]);
 
   const registeredFeatureAreaCases = featureAreas.flatMap((area) =>
@@ -356,6 +416,7 @@ describe("Biomeの依存制約", () => {
     ...registeredAppAreaCases,
     ...registeredFeatureAreaCases,
     ...publicFeatureCases,
+    ...sharedContractCases,
   ];
 
   describe("許可・禁止される参照", () => {
@@ -409,6 +470,7 @@ describe("Biomeの依存制約", () => {
           "--reporter=json",
           "--max-diagnostics=none",
           "--only=style/noRestrictedImports",
+          "--only=plugin",
           ...probes.map(({ probe }) => probe),
         ],
         { cwd: frontendDirectory, encoding: "utf8" },
@@ -418,9 +480,7 @@ describe("Biomeの依存制約", () => {
       };
       const rejectedPaths = new Set(
         report.diagnostics
-          .filter((diagnostic) =>
-            diagnostic.category.endsWith("noRestrictedImports"),
-          )
+          .filter(isDependencyViolation)
           .map((diagnostic) => diagnostic.location.path),
       );
 
@@ -437,62 +497,221 @@ describe("Biomeの依存制約", () => {
     });
   });
 
-  const adapterBoundaryCases = [
-    ["@/features/records/play-record", true],
-    ["@/features/records/storage", false],
-    ["@/features/records/ui/PlayRecordsPerformance", false],
-  ] as const;
+  describe("ファイル名とパッケージ直下からの位置で決まる参照", () => {
+    // 子ディレクトリに置くprobeでは個別の規則に一致しないので、設定を写した場所の実際のパスに置く。
+    const exactPathCases = [
+      [
+        "frontend/src/games/bridges/play-record.ts",
+        "@pa-zzle/shared/records/play-record",
+        true,
+      ],
+      [
+        "frontend/src/games/bridges/play-attempt.ts",
+        "@pa-zzle/shared/records/play-attempt",
+        true,
+      ],
+      [
+        "frontend/src/games/nanpure/play-record.ts",
+        "@/features/records/storage",
+        false,
+      ],
+      [
+        "frontend/src/games/takuzu/play-record.ts",
+        "@/features/records/ui/PlayRecordsPerformance",
+        false,
+      ],
+      [
+        "frontend/src/games/tents/play-record.ts",
+        "@pa-zzle/shared/records/sync-contract",
+        false,
+      ],
+      [
+        "frontend/src/games/play.ts",
+        "@pa-zzle/shared/records/play-record",
+        false,
+      ],
+      ["frontend/vite.config.ts", "../backend/index", false],
+      [
+        "frontend/scripts/example.ts",
+        "../../problem-pools/tool-scripts",
+        false,
+      ],
+      [
+        "frontend/src/games/bridges/difficulty.ts",
+        "@pa-zzle/problem-pools/tool-scripts",
+        false,
+      ],
+      [
+        "backend/sync/shared-contract.ts",
+        "@pa-zzle/shared/records/sync-contract",
+        true,
+      ],
+      ["backend/sync/own-module.ts", "../auth/user-store", true],
+      ["backend/sync/own-package.ts", "@pa-zzle/backend/api-response", false],
+      ["backend/sync/shared-path.ts", "../../shared/problem-id", false],
+      ["backend/sync/dotted.ts", "./../../frontend/src/router", false],
+      ["backend/sync/frontend.ts", "../../frontend/src/router", false],
+      ["backend/index.ts", "pa-zzle-frontend/src/router", false],
+      ["backend/pools.ts", "../problem-pools/tool-scripts", false],
+      ["shared/own-module.ts", "./type-guards", true],
+      ["shared/example.test.ts", "vitest", true],
+      ["shared/own-package.ts", "@pa-zzle/shared/type-guards", false],
+      ["shared/frontend.ts", "../frontend/src/router", false],
+      ["shared/backend.ts", "@pa-zzle/backend/api-response", false],
+      ["shared/react.ts", "react", false],
+      ["shared/node.ts", "node:fs", false],
+      ["shared/bun.ts", "bun:test", false],
+      ["shared/cloudflare.ts", "cloudflare:workers", false],
+      ["shared/records/problem.ts", "../problem-id", true],
+      ["shared/records/backend.ts", "../../backend/api-response", false],
+      ["shared/pools.ts", "../problem-pools/tool-scripts", false],
+      ["problem-pools/bridges/rules.ts", "@/games/bridges/puzzle/board", true],
+      ["problem-pools/bridges/common.ts", "@/games/problem-seed", true],
+      ["problem-pools/bridges/shared.ts", "@pa-zzle/shared/problem-id", true],
+      ["problem-pools/bridges/own-module.ts", "../tool-scripts", true],
+      [
+        "problem-pools/bridges/tutorial.ts",
+        "@/games/bridges/tutorial/tutorial",
+        true,
+      ],
+      ["problem-pools/bridges/ui.ts", "@/games/bridges/ui/BridgesBoard", false],
+      [
+        "problem-pools/bridges/play.ts",
+        "@/games/bridges/play/use-bridges-play",
+        false,
+      ],
+      ["problem-pools/bridges/common-play.ts", "@/games/play", false],
+      ["problem-pools/app.ts", "@/app/game-integration/game-catalog", false],
+      ["problem-pools/views.ts", "@/views/TopView", false],
+      ["problem-pools/components.ts", "@/components/UndoButton", false],
+      ["problem-pools/features.ts", "@/features/records/client-id", false],
+      ["problem-pools/lib.ts", "@/lib/app-launch", false],
+      ["problem-pools/react.ts", "react", false],
+      ["problem-pools/dotted.ts", "@/games/../router", false],
+      [
+        "problem-pools/bridges/frontend.ts",
+        "../../frontend/src/games/bridges/puzzle/board",
+        false,
+      ],
+      ["problem-pools/backend.ts", "@pa-zzle/backend/api-response", false],
+    ] as const;
+    let scratch: string;
 
-  describe.each(adapterBoundaryCases)(
-    "記録アダプターから %s への参照が %s の場合",
-    (imported, allowed) => {
-      let scratch: string;
-
-      beforeEach(() => {
-        // 実際のアダプターファイル名で検査する。子ディレクトリのprobeでは個別の許可規則に一致しない。
-        scratch = mkdtempSync(path.join(tmpdir(), "pa-zzle-adapter-boundary-"));
-        const directory = path.join(scratch, "src/games/bridges");
-        mkdirSync(directory, { recursive: true });
+    beforeEach(() => {
+      scratch = mkdtempSync(path.join(tmpdir(), "pa-zzle-exact-path-"));
+      for (const directory of [
+        ".",
+        "frontend",
+        "backend",
+        "shared",
+        "problem-pools",
+      ]) {
+        mkdirSync(path.join(scratch, directory), { recursive: true });
         copyFileSync(
-          path.join(frontendDirectory, "biome.json"),
-          path.join(scratch, "biome.json"),
+          path.join(repositoryDirectory, directory, "biome.json"),
+          path.join(scratch, directory, "biome.json"),
         );
+      }
+      mkdirSync(path.join(scratch, "frontend/scripts"));
+      copyFileSync(
+        path.join(frontendDirectory, "scripts/cross-game-boundary.grit"),
+        path.join(scratch, "frontend/scripts/cross-game-boundary.grit"),
+      );
+      for (const [file, imported] of exactPathCases) {
+        mkdirSync(path.join(scratch, path.dirname(file)), { recursive: true });
         writeFileSync(
-          path.join(directory, "play-record.ts"),
+          path.join(scratch, file),
           `import { value } from "${imported}";\nvoid value;\n`,
         );
-      });
+      }
+    });
 
-      afterEach(() => {
-        rmSync(scratch, { recursive: true, force: true });
-      });
+    afterEach(() => {
+      rmSync(scratch, { recursive: true, force: true });
+    });
 
-      test("実際のBiome CLIの判定が公開契約と一致すること", () => {
-        const result = spawnSync(
-          biome,
-          [
-            "lint",
-            "--only=style/noRestrictedImports",
-            "src/games/bridges/play-record.ts",
-          ],
-          { cwd: scratch, encoding: "utf8" },
-        );
-        const output = result.stdout + result.stderr;
+    test("実際のBiome CLIの判定が依存制約と一致すること", () => {
+      const result = spawnSync(
+        biome,
+        [
+          "lint",
+          "--reporter=json",
+          "--max-diagnostics=none",
+          "--only=style/noRestrictedImports",
+          "--only=plugin",
+          ...exactPathCases.map(([file]) => file),
+        ],
+        { cwd: scratch, encoding: "utf8" },
+      );
+      const report = JSON.parse(result.stdout) as {
+        diagnostics: { category: string; location: { path: string } }[];
+      };
+      const rejectedPaths = new Set(
+        report.diagnostics
+          .filter(isDependencyViolation)
+          .map((diagnostic) => diagnostic.location.path),
+      );
 
-        expect(result.error, output).toBeUndefined();
-        if (allowed) {
-          expect(result.status, output).toBe(0);
-        } else {
-          expect(result.status, output).not.toBe(0);
-          expect(output).toContain("noRestrictedImports");
-        }
-      });
-    },
-  );
+      expect(result.error, result.stderr).toBeUndefined();
+      for (const [file, imported, allowed] of exactPathCases) {
+        expect(
+          rejectedPaths.has(file),
+          `${file} -> ${imported}: ${result.stderr}`,
+        ).toBe(!allowed);
+      }
+    });
+  });
+
+  describe("ほかのゲームを参照する書き方", () => {
+    const crossGameReferences = [
+      'import "@/games/nanpure/puzzle/board";',
+      'import type { Board } from "@/games/nanpure/puzzle/board";',
+      'import * as board from "@/games/nanpure/puzzle/board";',
+      'export { value } from "@/games/nanpure/puzzle/board";',
+      'export * from "@/games/nanpure/puzzle/board";',
+      'const board = import("@/games/nanpure/puzzle/board");',
+    ];
+    let directory: string;
+
+    beforeEach(() => {
+      directory = mkdtempSync(
+        path.join(frontendDirectory, "src/games/bridges/dependency-probe-"),
+      );
+      for (const [index, reference] of crossGameReferences.entries()) {
+        writeFileSync(path.join(directory, `${index}.ts`), `${reference}\n`);
+      }
+    });
+
+    afterEach(() => {
+      rmSync(directory, { recursive: true, force: true });
+    });
+
+    test("どの書き方でも検出すること", () => {
+      const result = spawnSync(
+        biome,
+        ["lint", "--reporter=json", "--only=plugin", directory],
+        { cwd: frontendDirectory, encoding: "utf8" },
+      );
+      const report = JSON.parse(result.stdout) as {
+        diagnostics: { category: string; location: { path: string } }[];
+      };
+      const rejected = report.diagnostics
+        .filter(isDependencyViolation)
+        .map(({ location }) => path.basename(location.path, ".ts"))
+        .sort();
+
+      expect(rejected, result.stderr).toEqual(
+        crossGameReferences.map((_, index) => String(index)),
+      );
+    });
+  });
 
   const recordAdapterCases = [
-    ["src/games/bridges/play-record.ts", "@/features/records/play-record"],
-    ["src/games/bridges/play-attempt.ts", "@/features/records/play-attempt"],
+    ["src/games/bridges/play-record.ts", "@pa-zzle/shared/records/play-record"],
+    [
+      "src/games/bridges/play-attempt.ts",
+      "@pa-zzle/shared/records/play-attempt",
+    ],
     [
       "src/games/bridges/ui/play-record-display.ts",
       "@/features/records/ui/play-record-display",
@@ -505,29 +724,5 @@ describe("Biomeの依存制約", () => {
 
       expect(content).toContain(imported);
     });
-
-    test("Biome依存制約を満たすこと", () => {
-      const result = spawnSync(
-        biome,
-        ["lint", "--only=style/noRestrictedImports", file],
-        { cwd: frontendDirectory, encoding: "utf8" },
-      );
-
-      expect(result.status, result.stdout + result.stderr).toBe(0);
-    });
-  });
-
-  test("移行後の出題設定に既存のBiome規則を適用できること", () => {
-    const result = spawnSync(
-      biome,
-      [
-        "lint",
-        "--only=style/noRestrictedImports",
-        "src/features/random-play/random-problem-settings.ts",
-      ],
-      { cwd: frontendDirectory, encoding: "utf8" },
-    );
-
-    expect(result.status, result.stdout + result.stderr).toBe(0);
   });
 });

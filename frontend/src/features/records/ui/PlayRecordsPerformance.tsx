@@ -1,9 +1,9 @@
+import type { PlayRecord } from "@pa-zzle/shared/records/play-record";
 import { useMemo, useState } from "react";
 import {
   getPersonalBests,
   listComparableRecords,
 } from "@/features/records/personal-best";
-import type { PlayRecord } from "@/features/records/play-record";
 import { CopyPlayRecordsButton } from "@/features/records/ui/PlayRecordsPerformance/CopyPlayRecordsButton";
 import { PersonalBests } from "@/features/records/ui/PlayRecordsPerformance/PersonalBests";
 import { PlayRecordsTrend } from "@/features/records/ui/PlayRecordsPerformance/PlayRecordsTrend";
@@ -11,7 +11,6 @@ import type { PlayRecordDisplayDefinition } from "@/features/records/ui/play-rec
 import { internalDiagnosticsAvailable } from "@/lib/internal-diagnostics";
 
 type PlayRecordsPerformanceProps = {
-  /** ゲームをまたいだ全記録。比較単位の記録はこの中から選ぶ。 */
   records: readonly PlayRecord[];
   display: PlayRecordDisplayDefinition;
   comparisonKey: string;
@@ -48,17 +47,14 @@ export function PlayRecordsPerformance({
             metricId={metricId}
             onMetricChange={setSelectedMetricId}
           />
-          <div className="flex items-center justify-end gap-1">
-            <p className="text-meta text-muted-foreground tabular-nums">
-              {comparableRecords.length}件
-            </p>
-            {internalDiagnosticsAvailable && (
+          {internalDiagnosticsAvailable && (
+            <div className="flex justify-end">
               <CopyPlayRecordsButton
                 records={comparableRecords}
                 label="記録をJSONでコピー"
               />
-            )}
-          </div>
+            </div>
+          )}
         </>
       )}
     </div>

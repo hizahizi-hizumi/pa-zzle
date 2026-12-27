@@ -1,8 +1,9 @@
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
 import {
   createBoardSizeFeatureValue,
   type ProblemFeatureAxis,
 } from "@/games/problem-feature";
-import { createProblemPoolIndex, type ProblemId } from "@/games/problem-id";
+import { createProblemPoolIndex } from "@/games/problem-pool-index";
 import type { SlidePuzzleDifficulty } from "@/games/slide-puzzle/difficulty";
 import {
   SLIDE_PUZZLE_GENERATOR_VERSION,
@@ -62,14 +63,12 @@ const poolIndex = createProblemPoolIndex(
   (entry) => decodeSlidePuzzlePoolEntry(entry).identity,
 );
 
-/** 問題 ID を、問題集の並び順で返す。 */
 export function listSlidePuzzlePoolProblemIds(
   difficulty: SlidePuzzleDifficulty,
 ): readonly ProblemId[] {
   return poolIndex.listProblemIds(difficulty);
 }
 
-/** 問題集に無い ID・別の難易度の ID には `null` を返す。 */
 export function findSlidePuzzlePoolEntryByProblemId(
   difficulty: SlidePuzzleDifficulty,
   problemId: string,
@@ -77,7 +76,6 @@ export function findSlidePuzzlePoolEntryByProblemId(
   return poolIndex.findPositionById(difficulty, problemId)?.entry ?? null;
 }
 
-/** 診断用。 */
 export function findSlidePuzzlePooledOptimalMoveCount(
   identity: SlidePuzzleProblemIdentity,
 ): number | null {

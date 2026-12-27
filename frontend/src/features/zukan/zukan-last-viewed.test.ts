@@ -93,6 +93,16 @@ describe("findZukanChanges", () => {
     });
   });
 
+  describe("一部の難易度だけ前回の状態が無い場合", () => {
+    const lastViewed: ZukanViewedStatuses = { "1": {} };
+
+    test("その難易度を変化なしとし、ほかの難易度の変化を返すこと", () => {
+      const { byDifficulty } = findZukanChanges(zukan, lastViewed);
+
+      expect(Object.keys(byDifficulty)).toEqual(["1"]);
+    });
+  });
+
   describe("前回から変わっていない場合", () => {
     const lastViewed = listZukanViewedStatuses(zukan, allDifficulties);
 

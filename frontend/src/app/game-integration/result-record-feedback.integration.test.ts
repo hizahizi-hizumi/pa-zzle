@@ -111,10 +111,58 @@ describe("過去の自己ベストとの比較", () => {
     expect(feedback).toMatchObject({
       kind: "none",
       comparisons: [
-        { id: "play-score", delta: "−10点" },
-        { id: "time-delta-ms", delta: "+1分" },
+        { id: "play-score", delta: "-10点" },
+        { id: "time-delta-ms", delta: "+01:00" },
         { id: "mistake-count", delta: "+2回" },
       ],
+    });
+  });
+
+  function withElapsedMs(record: typeof bestRecord, elapsedMs: number) {
+    return {
+      ...record,
+      payload: {
+        ...record.payload,
+        performance: { ...record.payload.performance, elapsedMs },
+      },
+    };
+  }
+
+  test("秒未満の端数がある時間は、画面に出す秒どうしの差を示すこと", () => {
+    const feedback = createResultRecordFeedback(
+      { status: "recorded" },
+      display,
+      {
+        currentRecord: withElapsedMs(slowerRecord, 65_100),
+        previousRecords: [withElapsedMs(bestRecord, 60_900)],
+      },
+    );
+
+    expect(feedback).toMatchObject({
+      comparisons: expect.arrayContaining([
+        expect.objectContaining({ id: "time-delta-ms", delta: "+00:05" }),
+      ]),
+    });
+  });
+
+  test("更新した時間に秒未満の端数があるときも、画面に出す秒どうしの差だけ短縮したと示すこと", () => {
+    const feedback = createResultRecordFeedback(
+      {
+        status: "updated",
+        updates: [
+          {
+            metricId: "time-delta-ms",
+            previousValue: 5_100,
+            currentValue: 900,
+          },
+        ],
+      },
+      display,
+      comparison,
+    );
+
+    expect(feedback).toMatchObject({
+      improvements: [{ id: "time-delta-ms", improvement: "5秒短縮" }],
     });
   });
 
@@ -134,7 +182,7 @@ describe("過去の自己ベストとの比較", () => {
       kind: "none",
       comparisons: [
         { id: "play-score", delta: "±0点" },
-        { id: "time-delta-ms", delta: "±0秒" },
+        { id: "time-delta-ms", delta: "±00:00" },
         { id: "mistake-count", delta: "±0回" },
       ],
     });

@@ -1,10 +1,9 @@
-/** 盤面に置く2種類のタイル。数字の 0 / 1 ではなく、見た目の異なる2種類として扱う。 */
+/** 盤面に入れる2種類の数字。ルールは2種類を見分けるだけで数として計算しないので、`a`・`b` で持つ。 */
 export type TakuzuTile = "a" | "b";
 
-/** `null` はまだ何も置かれていない空きマス。 */
 export type TakuzuCell = TakuzuTile | null;
 
-/** 一辺 `size` の正方形盤面。`cells` は行優先で並べる。 */
+/** `cells` は行優先。 */
 export type TakuzuBoard = {
   size: number;
   cells: readonly TakuzuCell[];
@@ -37,7 +36,6 @@ export function assertTakuzuBoard(board: TakuzuBoard): void {
   }
 }
 
-/** 固定問題やテストで盤面を読みやすく書くための記法。 */
 export function parseTakuzuBoard(rows: readonly string[]): TakuzuBoard {
   const isSquare = rows.every((row) => row.length === rows.length);
   if (!isSquare) {

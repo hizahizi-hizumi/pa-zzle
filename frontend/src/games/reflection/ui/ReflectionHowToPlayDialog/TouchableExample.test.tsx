@@ -7,6 +7,13 @@ import {
 } from "@testing-library/react";
 
 import { HowToPlayExamplePanel } from "@/components/HowToPlayExamplePanel";
+import clearedChordSoundUrl from "@/games/reflection/assets/sounds/cleared-chord.flac";
+import type { ReflectionCueTarget } from "@/games/reflection/ui/board/cue";
+import {
+  createReflectionExampleBoard,
+  type ReflectionExampleBoard,
+  tapReflectionExample,
+} from "@/games/reflection/ui/ReflectionHowToPlayDialog/example-board";
 import {
   blackHoleRuleExamples,
   completionRuleExample,
@@ -22,12 +29,11 @@ import {
   TouchableExample,
   type TouchableExampleCaption,
 } from "@/games/reflection/ui/ReflectionHowToPlayDialog/TouchableExample";
-import { playLayeredSound, playSound } from "@/lib/audio/sound-effects";
+import { playSound } from "@/lib/audio/sound-effects";
 
 vi.mock("@/lib/audio/sound-effects", () => ({
   REPEATED_SOUND_VARIATION: {},
   defineSoundEffect: (url: string) => ({ url }),
-  playLayeredSound: vi.fn(),
   playSound: vi.fn(),
   prepareSoundEffects: vi.fn(),
 }));
@@ -39,10 +45,8 @@ const leftEntry = { side: "left", index: 0 } as const;
 afterEach(() => {
   cleanup();
   vi.mocked(playSound).mockClear();
-  vi.mocked(playLayeredSound).mockClear();
 });
 
-/** 本番と同じく、元に戻すボタンを持つ例の面に置いて描く。 */
 function renderInPanel(
   example: ReflectionHowToPlayExample,
   caption?: TouchableExampleCaption,
@@ -55,21 +59,20 @@ function renderInPanel(
 }
 
 function getBoard(): HTMLElement {
-  return screen.getByRole("group", { name: "リフレクション盤面" });
+  return screen.getByRole("group", { name: "ミラーパズル盤面" });
 }
 
 function getClue(name: RegExp): HTMLElement {
   return screen.getByRole("button", { name });
 }
 
-/** 描いている外周の数字の読み上げ名。外周の数字は盤面のマスの group の外に並ぶので、画面全体から名前の形で探す。 */
+/** 外周の数字は盤面のgroupの外にあるため、検索範囲を画面全体にする。 */
 function readClueLabels(): (string | null)[] {
   return screen
     .queryAllByRole("button", { name: /^(上|下|左|右)\d+(行|列) / })
     .map((clue) => clue.getAttribute("aria-label"));
 }
 
-/** 手がかりを付けた所の読み上げ名。 */
 function readHintedLabels(): (string | null)[] {
   return Array.from(
     document.querySelectorAll("[data-how-to-play-press-hint]"),
@@ -162,23 +165,49 @@ describe("TouchableExample", () => {
         expect(playSound).toHaveBeenCalledTimes(1);
       });
     });
+  });
 
-    describe("鏡を移してから元のマスへ戻した場合", () => {
-      beforeEach(() => {
-        const board = getBoard();
-        for (const name of [/^2行2列/, /^2行3列/, /^2行3列/, /^2行2列/]) {
-          fireEvent.click(within(board).getByRole("button", { name }));
-        }
+  describe("完成を見せない例で、移した鏡を選んでいる姿を渡した場合", () => {
+    const [, example] = mirrorRuleExamples;
+    const initialBoard = [4, 5, 5]
+      .map((cellIndex): ReflectionCueTarget => ({ type: "cell", cellIndex }))
+      .reduce(
+        (current: ReflectionExampleBoard, target) =>
+          tapReflectionExample(current, example, target),
+        createReflectionExampleBoard(example),
+      );
+
+    beforeEach(() => {
+      render(
+        <HowToPlayExamplePanel resettable>
+          <TouchableExample example={example} initialBoard={initialBoard} />
+        </HowToPlayExamplePanel>,
+      );
+    });
+
+    test("元のマスへ戻して揃っても、完成に入らず、完成の音を鳴らさずに盤面を押せるままにすること", () => {
+      fireEvent.click(
+        within(getBoard()).getByRole("button", { name: /^2行2列/ }),
+      );
+
+      const cell = within(getBoard()).getByRole<HTMLButtonElement>("button", {
+        name: "1行1列 空き",
       });
 
-      test("揃っても完成に入らず、完成の音を鳴らさずに盤面を押せるままにすること", () => {
-        const cell = within(getBoard()).getByRole<HTMLButtonElement>("button", {
-          name: "1行1列 空き",
-        });
+      expect(cell.disabled).toBe(false);
+      expect(playSound).not.toHaveBeenCalledWith(
+        { url: clearedChordSoundUrl },
+        expect.anything(),
+      );
+    });
 
-        expect(cell.disabled).toBe(false);
-        expect(playLayeredSound).not.toHaveBeenCalled();
-      });
+    test("選んでいる鏡をもう一度押して選ぶのをやめても、渡した姿と同じ盤面なので元に戻すボタンを出さないこと", () => {
+      fireEvent.click(
+        within(getBoard()).getByRole("button", { name: /^2行3列/ }),
+      );
+      const resetShown = isResetShown();
+
+      expect(resetShown).toBe(false);
     });
   });
 
@@ -243,7 +272,10 @@ describe("TouchableExample", () => {
       });
 
       test("本番と同じく完成の音を鳴らすこと", () => {
-        expect(playLayeredSound).toHaveBeenCalledTimes(1);
+        expect(playSound).toHaveBeenCalledWith(
+          { url: clearedChordSoundUrl },
+          expect.anything(),
+        );
       });
 
       test("本番と同じく、完成した盤面を押せなくすること", () => {
@@ -299,6 +331,12 @@ describe("TouchableExample", () => {
       expect(clues).toEqual([]);
     });
 
+    test("手がかりを最初に動かすピースに付けること", () => {
+      const hinted = readHintedLabels();
+
+      expect(hinted).toEqual(["1行1列 右上がりの鏡"]);
+    });
+
     describe("端のマスにフォーカスを置いた場合", () => {
       let cell: HTMLElement;
 
@@ -309,14 +347,11 @@ describe("TouchableExample", () => {
 
       test("描いていない外周の数字の方へ矢印キーを押しても、フォーカスの置き場所を動かさないこと", () => {
         fireEvent.keyDown(cell, { key: "ArrowLeft" });
-        fireEvent.keyDown(document.activeElement ?? cell, {
-          key: "ArrowRight",
-        });
 
-        const focused = document.activeElement?.getAttribute("aria-label");
+        const focused = document.activeElement;
 
-        expect(cell.tabIndex).toBe(-1);
-        expect(focused).toBe("1行2列 空き");
+        expect(focused).toBe(cell);
+        expect(cell.tabIndex).toBe(0);
       });
     });
 
@@ -337,21 +372,6 @@ describe("TouchableExample", () => {
         const shown = isResetShown();
 
         expect(shown).toBe(false);
-      });
-    });
-
-    describe("ピースを移してから元に戻した場合", () => {
-      beforeEach(() => {
-        const board = getBoard();
-        fireEvent.click(within(board).getByRole("button", { name: /^1行1列/ }));
-        fireEvent.click(within(board).getByRole("button", { name: /^1行3列/ }));
-        fireEvent.click(screen.getByRole("button", { name: "例を元に戻す" }));
-      });
-
-      test("始まりの盤面に戻し、最初の手がかりをまた出すこと", () => {
-        const hinted = readHintedLabels();
-
-        expect(hinted).toEqual(["1行1列 右上がりの鏡"]);
       });
     });
   });

@@ -29,7 +29,6 @@ function maskOf(digits: readonly number[]): number {
 
 const allDigits = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 
-/** 全マスが空きで、指定したマス以外は1〜9のすべてを候補に持つ局面。手筋の形だけを置いて確かめる。 */
 function createCandidateState(
   candidatesByCell: Readonly<Record<number, readonly number[]>>,
 ) {
@@ -82,7 +81,6 @@ function deepestTechniqueOf(
   return nanpureTechniques[depth] ?? null;
 }
 
-// 生成器の問題集合から、各手筋が最も深い手筋になる問題を1問ずつ取った（seed は np-<条件>-<候補番号>）。
 const problemsByDeepestTechnique = [
   [
     "hidden-single-block",
@@ -256,9 +254,7 @@ function boardWith(digitsByCell: Readonly<Record<number, number>>) {
 
 describe("findByTechnique", () => {
   describe("数字を置く手筋", () => {
-    // 行0・行1・列1・列2 に 1 があるので、ブロック0 で 1 が入るのは r2c0 だけ。
     const hiddenSingleBoard = boardWith({ 3: 1, 15: 1, 37: 1, 56: 1 });
-    // r0c0 から見えるマスに 2〜9 があるので、r0c0 に入るのは 1 だけ。
     const nakedSingleBoard = boardWith({
       1: 2,
       2: 3,

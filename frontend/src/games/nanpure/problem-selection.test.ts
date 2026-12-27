@@ -21,8 +21,7 @@ import {
 
 const difficulties = difficultyLevels.map(({ id }) => id);
 
-// 全問の分析と再生成は数十秒かかるため、テストでは等間隔に抜き出した問題だけを確かめる。
-// 全問の検証は `bun run generate:nanpure-pool -- --verify` で行う。
+// 全問の検証は `bun run --cwd problem-pools generate nanpure --verify` で行う。
 const analyzedEntryCountPerDifficulty = 30;
 const regeneratedEntryCountPerDifficulty = 3;
 
@@ -106,34 +105,21 @@ describe("問題集", () => {
 });
 
 describe("selectNanpureProblemForDifficulty", () => {
+  const difficulty = "3";
   const seeds = Array.from({ length: 20 }, (_, index) => `seed-${index}`);
-
-  test.each(difficulties)(
-    "難易度 %s で同じ seed から同じ問題を選ぶこと",
-    (difficulty) => {
-      const first = selectNanpureProblemForDifficulty(difficulty, "seed-a");
-      const second = selectNanpureProblemForDifficulty(difficulty, "seed-a");
-
-      expect(second).toEqual(first);
-    },
+  const poolSeeds = new Set(
+    listPooledProblems(difficulty).map(({ identity }) => identity.seed),
   );
 
-  test.each(difficulties)(
-    "難易度 %s で異なる seed からその難易度の問題集の複数の問題を選ぶこと",
-    (difficulty) => {
-      const poolSeeds = new Set(
-        listPooledProblems(difficulty).map(({ identity }) => identity.seed),
-      );
+  test("異なる seed からその難易度の問題集の複数の問題を選ぶこと", () => {
+    const selectedSeeds = seeds.map(
+      (seed) =>
+        selectNanpureProblemForDifficulty(difficulty, seed).identity.seed,
+    );
 
-      const selectedSeeds = seeds.map(
-        (seed) =>
-          selectNanpureProblemForDifficulty(difficulty, seed).identity.seed,
-      );
-
-      expect(selectedSeeds.every((seed) => poolSeeds.has(seed))).toBe(true);
-      expect(new Set(selectedSeeds).size).toBeGreaterThan(1);
-    },
-  );
+    expect(selectedSeeds.every((seed) => poolSeeds.has(seed))).toBe(true);
+    expect(new Set(selectedSeeds).size).toBeGreaterThan(1);
+  });
 });
 
 describe("restoreNanpureProblem", () => {

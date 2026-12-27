@@ -1,0 +1,49 @@
+@keyframes packing-piece-arrival {
+  from {
+    rotate: -90deg;
+    scale: 0.86;
+  }
+}
+
+/* 傾いて戻るだけにして、向きが変わったと取り違えさせない。 */
+@keyframes packing-piece-nudge {
+  0%,
+  76%,
+  100% {
+    rotate: 0deg;
+    scale: 1;
+  }
+  84% {
+    rotate: 22deg;
+    scale: 1.08;
+  }
+  92% {
+    rotate: -4deg;
+    scale: 1;
+  }
+}
+
+.packing-piece-packed [data-piece-face] {
+  fill: var(--play-touch);
+}
+
+@keyframes packing-piece-lighting {
+  from {
+    fill: var(--play-own-color);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .packing-piece-arrival {
+    animation: packing-piece-arrival 420ms var(--ease-celebrate) backwards;
+  }
+
+  .packing-piece-nudge {
+    animation: packing-piece-nudge 3.2s var(--ease-standard) 3;
+  }
+
+  .packing-piece-lighting [data-piece-face] {
+    animation: packing-piece-lighting 260ms var(--ease-standard)
+      var(--packing-packed-delay) backwards;
+  }
+}

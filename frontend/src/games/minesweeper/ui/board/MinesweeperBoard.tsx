@@ -1,12 +1,15 @@
 import type { ReactNode } from "react";
 
+import { playPartStyles } from "@/components/play-part-styles";
+import { TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE } from "@/components/TutorialSpotlight";
 import { MINESWEEPER_DISPLAY_NAME } from "@/games/minesweeper/display-name";
+import type { MinesweeperInputMode } from "@/games/minesweeper/input-mode";
 import type { MinesweeperVisibleCell } from "@/games/minesweeper/session/session";
 import type { MinesweeperCellCue } from "@/games/minesweeper/ui/board/cell-cue";
+import { MinesweeperBoardSurface } from "@/games/minesweeper/ui/board/MinesweeperBoard/MinesweeperBoardSurface";
 import { MinesweeperCell } from "@/games/minesweeper/ui/board/MinesweeperBoard/MinesweeperCell";
 import { MinesweeperBoardGrid } from "@/games/minesweeper/ui/board/MinesweeperBoardGrid";
-
-export type MinesweeperInputMode = "reveal" | "flag";
+import { cn } from "@/lib/utils";
 
 export type MinesweeperBoardProps = {
   rows: number;
@@ -18,10 +21,8 @@ export type MinesweeperBoardProps = {
   onToggleFlag: (cellIndex: number) => void;
   onChordCell: (cellIndex: number) => void;
   cues?: readonly MinesweeperCellCue[];
-  /** `null` でない間だけ、盤面を覆う範囲にする。 */
   spotlitCellIndices?: readonly number[] | null;
   onIneffectiveCellPress?: (cellIndex: number) => void;
-  /** 遊び方の例が、マスの面の上に重ねる見せ方を返す。渡さなければ本番と同じに描く。 */
   renderCellOverlay?: (cellIndex: number) => ReactNode;
 };
 
@@ -95,8 +96,21 @@ export function MinesweeperBoard({
       columns={columns}
       role="group"
       aria-label={`${MINESWEEPER_DISPLAY_NAME}盤面`}
-      spotlightArea={spotlitCellIndices !== null}
     >
+      <MinesweeperBoardSurface rows={rows} columns={columns} cells={cells} />
+      <span
+        className={cn(
+          "pointer-events-none absolute inset-0",
+          playPartStyles.boardEdge,
+        )}
+      />
+      {spotlitCellIndices !== null && (
+        <span
+          aria-hidden="true"
+          {...{ [TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE]: "" }}
+          className="pointer-events-none absolute inset-0"
+        />
+      )}
       {cells.map(function renderCell(cell, cellIndex) {
         return (
           <MinesweeperCell

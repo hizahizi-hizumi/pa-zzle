@@ -9,17 +9,11 @@ import {
   toTsumeShogiMove,
 } from "@/games/tsume-shogi/puzzle/search-position";
 
-/**
- * - `"counted"`: 玉方の合駒をすべて1手として数える。合駒を取られて詰むだけの無駄合も逃れの手になる（通常の判定）。
- * - `"ignored"`: 玉方の合駒をどれも逃れの手に数えない。無駄合の判定は解釈やソルバーによって違うが、どの解釈よりも
- *   玉方に厳しい（詰みやすい）上限になる。無駄合の解釈で答えが変わりうるかを、安全側に確かめるために使う。
- */
+/** すべての合駒を除いた場合も調べることで、無駄合の解釈によって答えが変わりうる問題を安全側に検出する。 */
 export type TsumeShogiInterpositionRule = "counted" | "ignored";
 
 type BoundRecord = {
-  /** この手数以内なら詰むと分かった最小の手数。 */
   provenWithin: number;
-  /** この手数以内では詰まないと分かった最大の手数。 */
   disprovenWithin: number;
 };
 
@@ -42,15 +36,11 @@ export class TsumeShogiMateSearch {
     return this.#interpositionRule;
   }
 
-  /** 探索した局面の数（置換表で済んだ局面を除く）。計測用。 */
+  /** 置換表で解決した局面は数えない。 */
   get nodeCount(): number {
     return this.#nodeCount;
   }
 
-  /**
-   * 手番側に関わらず、今の局面から残り `plies` 手以内に必ず詰むか。
-   * 攻方の手番なら攻方の王手から、玉方の手番なら玉方の受けから数える。
-   */
   isMateWithin(state: TsumeShogiSearchPosition, plies: number): boolean {
     return state.sideToMove === "attacker"
       ? this.#attackerMates(state, plies)
@@ -150,7 +140,6 @@ export class TsumeShogiMateSearch {
   }
 }
 
-/** 手番側に関わらず使える。玉方は合駒を含むすべての受けを使える。 */
 export function isTsumeShogiMateWithin(
   position: TsumeShogiPosition,
   plies: number,
@@ -161,11 +150,6 @@ export function isTsumeShogiMateWithin(
   );
 }
 
-/**
- * 攻方の王手の後（玉方の手番）で、残り `remainingPlies` 手（この玉方の手を含む）以内に詰まないことを示す玉方の応手。
- * 合駒でない受けを先に、玉の移動・王手した駒を取る手・合駒の順で最初に見つかった手を返す。
- * 残り手数以内に必ず詰む（その王手が正解の一つ）なら `null`。
- */
 export function findTsumeShogiRefutation(
   position: TsumeShogiPosition,
   remainingPlies: number,
@@ -193,13 +177,7 @@ export function findTsumeShogiRefutation(
   return null;
 }
 
-/**
- * 攻方の王手の後（玉方の手番）で、残り `remainingPlies` 手（この玉方の手を含む）以内に詰む局面での、最も長く逃れる応手。
- * 応手の後の最短の詰み手数が最も長い手を選び、並べば合駒でない応手、残りは列挙の順で最初の手にする。
- * 応手が無い（詰んでいる）、または残り手数以内に詰まない応手があるなら `null`。
- *
- * 作意から外れた詰み筋を続けるときの安全側の応手に使う。作意線上の玉方の手は問題の作意を使う。
- */
+/** 玉方の手番で呼び、remainingPliesには玉方の手を含める。 */
 export function findTsumeShogiLongestResistance(
   position: TsumeShogiPosition,
   remainingPlies: number,

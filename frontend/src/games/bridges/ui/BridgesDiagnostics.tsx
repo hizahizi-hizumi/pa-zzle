@@ -41,7 +41,6 @@ const invalidReasonLabels = {
   "search-limit": "不成立（一意性の探索が上限）",
 } as const;
 
-/** 並びは組み合わせの定義の順。 */
 const levelConditionLabels = {
   boardSize: "盤面の一辺",
   islandCount: "島の数",
@@ -53,7 +52,6 @@ const levelConditionLabels = {
 
 type BridgesLevelRequirement = BridgesLevelReading & BridgesLevelStructure;
 
-/** 並びは手筋の定義の順で、先読みの場所と山場の置き所を後に足す。 */
 const readingConditionLabels = {
   readingRoundCount: "ちょうど以外の読みの手詰まり",
   openingSaturatedIslandCount: "決め打ちの島",
@@ -90,7 +88,6 @@ const qualityConditionLabels = {
   string
 >;
 
-/** ほかの特徴は回数・個数で整数。 */
 const twoDecimalFeatures: ReadonlySet<keyof BridgesAssessedFeatures> = new Set([
   "openingEdgeRatio",
   "countReasoningUndecidedRatio",
@@ -189,7 +186,7 @@ function listLevelConditions(
   );
 }
 
-/** そのレベルが問う条件だけを並べる。問わない項目まで並べると、どの読みでレベルが決まったかが埋もれる。 */
+/** レベル判定に使った読みを埋もれさせないため、不要な条件は並べない。 */
 function listReadingConditions<Key extends keyof BridgesLevelRequirement>(
   assessment: BridgesDifficultyAssessment,
   labels: Record<Key, string>,

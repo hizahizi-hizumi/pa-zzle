@@ -1,3 +1,4 @@
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
 import { useMemo } from "react";
 import { useLocation } from "react-router";
 import type {
@@ -13,7 +14,6 @@ import {
 } from "@/features/random-play/random-problem-selection";
 import { randomProblemUnavailable } from "@/features/random-play/random-problem-unavailable";
 import { parseDifficultyLevel } from "@/games/difficulty";
-import type { ProblemId } from "@/games/problem-id";
 import { useNavigate } from "@/router";
 
 type Navigate = ReturnType<typeof useNavigate>;
@@ -29,10 +29,15 @@ function cameFromGameHome(state: unknown): boolean {
   );
 }
 
+type GameNavigationOptions = {
+  locationState?: unknown;
+  openRandomTargetsScreen?: () => void;
+};
+
 export function createGameNavigation(
   navigate: Navigate,
   game: GameNavigationTarget,
-  locationState?: unknown,
+  { locationState, openRandomTargetsScreen }: GameNavigationOptions = {},
 ): GameNavigation {
   return {
     openGameHome(selectedProblemId, options) {
@@ -42,14 +47,17 @@ export function createGameNavigation(
       }
       navigate(
         {
-          pathname: game.homePath,
+          pathname: "/puzzles/:game",
           search:
             selectedProblemId === undefined
               ? ""
               : createProblemIdSearch(selectedProblemId),
         },
-        // ゲームのホームは台紙のマスを一度に多く描くので、分けて描かずに一度に描き、開くまでの時間を縮める。
-        { replace: options?.replacesHistory ?? false, flushSync: true },
+        {
+          params: { game: game.id },
+          replace: options?.replacesHistory ?? false,
+          flushSync: true,
+        },
       );
     },
     backToAppHome() {
@@ -58,9 +66,9 @@ export function createGameNavigation(
     startNewProblem(difficulty, avoidedProblemId, options) {
       function openProblem(problemId: ProblemId) {
         navigate(
-          { pathname: game.playPath },
+          { pathname: "/puzzles/:game/play/:problemId" },
           {
-            params: { problemId },
+            params: { game: game.id, problemId },
             state: cameFromGameHome(locationState)
               ? { fromGameHome: true }
               : null,
@@ -81,11 +89,12 @@ export function createGameNavigation(
             level,
             avoidedProblemId,
           );
-        randomProblemUnavailable.show(
-          game.id,
-          game.name,
-          anyProblemId ? () => openProblem(anyProblemId) : undefined,
-        );
+        randomProblemUnavailable.show({
+          gameId: game.id,
+          avoidsCurrentProblem: true,
+          onPlayAny: anyProblemId ? () => openProblem(anyProblemId) : undefined,
+          openTargetsScreen: openRandomTargetsScreen,
+        });
         return;
       }
       openProblem(problemId);
@@ -97,7 +106,8 @@ export function useGameNavigation(game: GameNavigationTarget): GameNavigation {
   const navigate = useNavigate();
   const location = useLocation();
   return useMemo(
-    () => createGameNavigation(navigate, game, location.state),
+    () =>
+      createGameNavigation(navigate, game, { locationState: location.state }),
     [navigate, game, location.state],
   );
 }
@@ -107,8 +117,8 @@ export function openRecordProblemPlay(
   destination: RecordProblemPlayDestination,
   options?: { fromGameHome: boolean },
 ): void {
-  navigate(destination.playPath, {
-    params: { problemId: destination.problemId },
+  navigate("/puzzles/:game/play/:problemId", {
+    params: { game: destination.gameId, problemId: destination.problemId },
     state: options?.fromGameHome ? { fromGameHome: true } : null,
   });
 }

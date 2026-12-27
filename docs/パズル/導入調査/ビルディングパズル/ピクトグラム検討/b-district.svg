@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="ビルディングパズル">
+  <path fill="var(--game-pictogram-strong)" d="M39 67.45L60 79V37L39 25.45Z"/>
+  <path fill="var(--game-pictogram-soft)" d="M81 67.45L60 79V37L81 25.45Z"/>
+  <path fill="none" stroke="var(--game-pictogram-strong)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" d="M60 37L81 25.45L60 13.9L39 25.45Z"/>
+  <path fill="var(--game-pictogram-strong)" d="M60 79L81 90.55V78.55L60 67Z"/>
+  <path fill="var(--game-pictogram-soft)" d="M102 79L81 90.55V78.55L102 67Z"/>
+  <path fill="none" stroke="var(--game-pictogram-strong)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" d="M81 78.55L102 67L81 55.45L60 67Z"/>
+  <path fill="var(--game-pictogram-strong)" d="M18 79L39 90.55V62.55L18 51Z"/>
+  <path fill="var(--game-pictogram-soft)" d="M60 79L39 90.55V62.55L60 51Z"/>
+  <path fill="none" stroke="var(--game-pictogram-strong)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" d="M39 62.55L60 51L39 39.45L18 51Z"/>
+  <path fill="var(--game-pictogram-strong)" d="M39 90.55L60 102.1V88.1L39 76.55Z"/>
+  <path fill="var(--game-pictogram-soft)" d="M81 90.55L60 102.1V88.1L81 76.55Z"/>
+  <path fill="none" stroke="var(--game-pictogram-strong)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" d="M60 88.1L81 76.55L60 65L39 76.55Z"/>
+</svg>

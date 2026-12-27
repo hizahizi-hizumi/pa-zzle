@@ -4,7 +4,7 @@ import {
   type SlidePuzzleBoard,
 } from "@/games/slide-puzzle/puzzle/state";
 
-/** 全状態を並べられるのは 3×3（9! = 362,880 通り）だけ。 */
+// 4×4では16!通りに増えるため、全状態の列挙は3×3に限る。
 const ALL_STATE_BOARD_SIZE = 3;
 const CELL_COUNT = ALL_STATE_BOARD_SIZE * ALL_STATE_BOARD_SIZE;
 const UNREACHABLE = 0xff;
@@ -47,7 +47,6 @@ function writeUnranked(rank: number, cells: Uint8Array): void {
   }
 }
 
-/** 完成盤面から幅優先探索で全配置をたどる。構築は 1 秒ほどで終わる。 */
 export function buildSlidePuzzleAllStateDistances(): SlidePuzzleAllStateDistances {
   const neighborCells = getSlidePuzzleNeighborCells(ALL_STATE_BOARD_SIZE);
   const distances = new Uint8Array(factorials[CELL_COUNT] ?? 0).fill(

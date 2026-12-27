@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import {
   isTsumeShogiProblemPoolLoaded,
@@ -7,35 +7,35 @@ import {
 
 export type TsumeShogiProblemPoolStatus = "loading" | "loaded" | "failed";
 
-/** 問題を選ぶ・復元するのは `loaded` になってから。 */
-export function useTsumeShogiProblemPool(): TsumeShogiProblemPoolStatus {
+type TsumeShogiProblemPoolLoading = {
+  status: TsumeShogiProblemPoolStatus;
+  load: () => Promise<TsumeShogiProblemPoolStatus>;
+};
+
+export function useTsumeShogiProblemPool(): TsumeShogiProblemPoolLoading {
   const [status, setStatus] = useState<TsumeShogiProblemPoolStatus>(() =>
     isTsumeShogiProblemPoolLoaded() ? "loaded" : "loading",
   );
 
-  useEffect(() => {
-    if (status !== "loading") return;
-
-    let active = true;
-    loadTsumeShogiProblemPool().then(
-      function markLoaded() {
-        if (active) setStatus("loaded");
-      },
-      function markFailed() {
-        if (active) setStatus("failed");
-      },
+  const load = useCallback(async () => {
+    setStatus("loading");
+    const loaded = await loadTsumeShogiProblemPool().then(
+      () => "loaded" as const,
+      () => "failed" as const,
     );
-    return () => {
-      active = false;
-    };
-  }, [status]);
-
-  return status;
-}
-
-export function usePreloadTsumeShogiProblemPool(): void {
-  useEffect(() => {
-    // 読み込めなくても知らせず、プレイ画面を開いたときに読み込み直す。
-    loadTsumeShogiProblemPool().catch(function ignorePreloadFailure() {});
+    setStatus(loaded);
+    return loaded;
   }, []);
+
+  useEffect(() => {
+    if (!isTsumeShogiProblemPoolLoaded()) void load();
+  }, [load]);
+
+  useEffect(() => {
+    if (status !== "failed") return;
+    window.addEventListener("online", load);
+    return () => window.removeEventListener("online", load);
+  }, [status, load]);
+
+  return { status, load };
 }

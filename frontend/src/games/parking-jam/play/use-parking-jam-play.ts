@@ -1,10 +1,10 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
+import { useCallback, useRef, useState } from "react";
 import type { ParkingJamDifficulty } from "@/games/parking-jam/difficulty";
 import type {
   ParkingJamIdentifiedProblem,
   ParkingJamProblemIdentity,
 } from "@/games/parking-jam/problem/problem";
-import { selectParkingJamProblemForDifficulty } from "@/games/parking-jam/problem-selection";
 import {
   createParkingJamInitialState,
   type ParkingJamBoard,
@@ -32,21 +32,19 @@ import {
 } from "@/games/parking-jam/session/session";
 import {
   applyPlaySession,
-  completePlayClearAnimation,
   type GamePlay,
   type GameProgress,
   type RestartableGamePlay,
-  startPlaySession,
   type UndoableGamePlay,
-  useSessionElapsedMs,
 } from "@/games/play";
-import {
-  restorePlayState,
-  savePlayState,
-} from "@/games/play-state-persistence";
-import { createProblemId, type ProblemId } from "@/games/problem-id";
-import { selectProblemAvoiding } from "@/games/problem-selection";
+import { getNextOperationId } from "@/games/play-sound-effects";
 import { calculateTimeDeltaMs, type SpeedScoreRule } from "@/games/score";
+import {
+  createReplay,
+  defineGamePlay,
+  restoreGamePlay,
+  useGamePlay,
+} from "@/games/use-game-play";
 
 export type ParkingJamOperation = {
   id: number;
@@ -62,7 +60,6 @@ export type ParkingJamResult = ParkingJamSessionResult & {
   score: ParkingJamPlayScore;
 };
 
-/** プレイ中の結果と、記録から作り直す結果で共用する。 */
 export function createParkingJamResult(
   sessionResult: ParkingJamSessionResult,
   speedReference: ParkingJamSpeedReference,
@@ -143,37 +140,35 @@ function createPlayState(
   };
 }
 
-function selectProblem(
-  difficulty: ParkingJamDifficulty,
-  avoidedProblemId: ProblemId | undefined,
-): ParkingJamIdentifiedProblem {
-  return selectProblemAvoiding(
-    (seed) => selectParkingJamProblemForDifficulty(difficulty, seed),
-    avoidedProblemId,
-  ).problem;
-}
+const parkingJamPlayDefinition = defineGamePlay({
+  gameId: "parking-jam",
+  createState: createPlayState,
+  createHistoryEntry: (session) => session.puzzleState,
+  replay: createReplay<ParkingJamPlayState>(createParkingJamSession, {
+    selectedVehicleId: null,
+    operation: null,
+  }),
+  getSessionResult: getParkingJamSessionResult,
+  createResult: (sessionResult, { speedReference }) =>
+    createParkingJamResult(sessionResult, speedReference),
+});
 
 export function useParkingJamPlay(
   difficulty: ParkingJamDifficulty,
-  initialProblem?: ParkingJamIdentifiedProblem,
-  avoidedProblemId?: ProblemId,
-  playProblemId?: ProblemId,
+  pooledProblem: ParkingJamIdentifiedProblem,
+  problemId: ProblemId,
 ): ParkingJamPlay {
-  const [play, setPlay] = useState<ParkingJamPlayState>(() =>
-    restorePlayState("parking-jam", playProblemId, () =>
-      createPlayState(
-        initialProblem ?? selectProblem(difficulty, avoidedProblemId),
-        Date.now(),
-      ),
-    ),
+  const [play, setPlay] = useState(() =>
+    restoreGamePlay(parkingJamPlayDefinition, pooledProblem, problemId),
   );
-  useEffect(
-    () => savePlayState("parking-jam", playProblemId, play),
-    [playProblemId, play],
-  );
-  const { session, problemIdentity, speedReference } = play;
-  const elapsedMs = useSessionElapsedMs(session);
-  const nextOperationId = useRef(0);
+  const gamePlay = useGamePlay(parkingJamPlayDefinition, {
+    difficulty,
+    problemId,
+    play,
+    setPlay,
+  });
+  const { session } = play;
+  const nextOperationId = useRef(getNextOperationId(play.operation));
 
   const selectVehicle = useCallback((vehicleId: ParkingJamVehicleId) => {
     setPlay((current) => {
@@ -245,48 +240,8 @@ export function useParkingJamPlay(
     });
   }, []);
 
-  const replay = useCallback(() => {
-    const startedAt = Date.now();
-    setPlay((current) => ({
-      ...startPlaySession(
-        current,
-        createParkingJamSession(current.session.problem, startedAt),
-      ),
-      selectedVehicleId: null,
-      operation: null,
-    }));
-  }, []);
-
-  const startNewProblem = useCallback(() => {
-    setPlay(
-      createPlayState(
-        selectProblem(difficulty, createProblemId(problemIdentity)),
-        Date.now(),
-      ),
-    );
-  }, [difficulty, problemIdentity]);
-
-  const completeClearAnimation = useCallback(() => {
-    setPlay(completePlayClearAnimation);
-  }, []);
-
-  const result = useMemo(() => {
-    const sessionResult = getParkingJamSessionResult(session);
-    return sessionResult
-      ? createParkingJamResult(sessionResult, speedReference)
-      : null;
-  }, [session, speedReference]);
-
   return {
-    difficulty,
-    problemIdentity,
-    session,
-    status: session.status,
-    progress: play.progress,
-    startedAt: session.startedAt,
-    completedAt: session.clearedAt,
-    elapsedMs,
-    result,
+    ...gamePlay,
     board: session.problem.board,
     state: session.puzzleState,
     selectedVehicleId: play.selectedVehicleId,
@@ -302,8 +257,7 @@ export function useParkingJamPlay(
     attemptMove,
     undo,
     restart,
-    replay,
-    startNewProblem,
-    completeClearAnimation,
   };
 }
+
+export const _private = { createPlayState, getSpeedReference };

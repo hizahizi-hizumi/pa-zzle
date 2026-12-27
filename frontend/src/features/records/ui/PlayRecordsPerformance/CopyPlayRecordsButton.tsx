@@ -1,8 +1,7 @@
+import type { PlayRecord } from "@pa-zzle/shared/records/play-record";
 import { Check, Clipboard } from "lucide-react";
 import { useState } from "react";
-
 import { Button } from "@/components/ui/button";
-import type { PlayRecord } from "@/features/records/play-record";
 import { serializePlayRecordsForCopy } from "@/features/records/play-record-copy";
 
 type CopyState = "idle" | "copied" | "failed";

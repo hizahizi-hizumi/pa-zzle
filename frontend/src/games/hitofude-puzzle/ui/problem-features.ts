@@ -9,7 +9,6 @@ import {
   hitofudePuzzleProblemFeatureAxes,
 } from "@/games/hitofude-puzzle/problem/problem-pool";
 
-/** 絞り込みでは、レベルにある値の種類が多いとき、穴の数は3マスごとにまとめる。 */
 export const hitofudePuzzleProblemFeatureAxisDisplays = {
   "board-size": { label: "盤面", valueFormat: { kind: "square-board-size" } },
   "hole-count": {

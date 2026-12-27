@@ -1,2 +1,2 @@
-/** 内部ID・ディレクトリ・ルートの `minesweeper` とは分けて扱う。 */
-export const MINESWEEPER_DISPLAY_NAME = "マインスイーパー";
+export const MINESWEEPER_DISPLAY_NAME_WORDS = ["マイン", "スイーパー"];
+export const MINESWEEPER_DISPLAY_NAME = MINESWEEPER_DISPLAY_NAME_WORDS.join("");

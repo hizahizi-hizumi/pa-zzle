@@ -11,21 +11,12 @@ import {
 } from "@/games/takuzu/problem/technique";
 import type { TakuzuBoard } from "@/games/takuzu/puzzle/board";
 
-/** 難易度特徴と比べるための問題の規模。挑戦ではなく作業量・生成条件の側の値。 */
 export type TakuzuScaleMetrics = {
   cellCount: number;
   givenCount: number;
   emptyCellCount: number;
 };
 
-/**
- * 「行・列を読む手筋」は C 残り1個・D 重複の回避・E 一般の行候補を指す。
- * - `deepestTechnique`: 使わざるを得なかった最も深い手筋。初期配置だけで埋まっている問題では `null`。
- * - `duplicateAvoidanceRoundCount`: 完成済みの行・列との比較が要ったラウンド数（D と、重複の除外が要った E）。
- * - `longestLineReadingStreak`: 行・列を読む手筋が要るラウンドが続いた最長の回数。深い読みの直後にまた深い読みが要る連続を表す。
- * - `meanSourceCount` / `minimumSourceCount`: ラウンドごとの、確定を与える場所の数の平均・最小。次の一手の見つけやすさを表す。
- * - `firstLineReadingEmptyCellRatio`: 最初に行・列を読む手筋が要った時点の空きマスの割合。深い読みが序盤に要るほど大きい。
- */
 export type TakuzuHumanSolveFeatures = {
   deepestTechnique: TakuzuTechnique | null;
   roundCountByTechnique: Readonly<Record<TakuzuTechnique, number>>;

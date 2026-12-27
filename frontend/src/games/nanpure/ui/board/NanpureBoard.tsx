@@ -8,9 +8,10 @@ import type { NanpureBoardSpotlight } from "@/games/nanpure/ui/board/board-spotl
 import type { NanpureCellCue } from "@/games/nanpure/ui/board/cell-cue";
 import { NanpureCell } from "@/games/nanpure/ui/board/NanpureBoard/NanpureCell";
 import { NanpureUnitSpotlight } from "@/games/nanpure/ui/board/NanpureBoard/NanpureUnitSpotlight";
+import { NanpureBoardLines } from "@/games/nanpure/ui/board/NanpureBoardLines";
 import {
   getNanpureCellSelectionRelation,
-  nanpureBoardFrameClassName,
+  nanpureBoardOutlineClassName,
 } from "@/games/nanpure/ui/board/nanpure-cell-tone";
 import { cn } from "@/lib/utils";
 
@@ -27,10 +28,8 @@ type NanpureBoardProps = {
   conflictCellIndices: readonly number[];
   mistakeCellIndices: readonly number[];
   interactionDisabled?: boolean;
-  /** 盤面の幅。渡さなければ、プレイ画面に合わせて画面の幅と高さから決める。 */
   sizeClassName?: string;
   cues?: readonly NanpureCellCue[];
-  /** チュートリアルで、盤面の覆いから抜く所。渡している間、盤面を覆う範囲として示す。`null` なら覆わない。 */
   spotlight?: NanpureBoardSpotlight | null;
   onSelectCell: (cellIndex: number) => void;
 };
@@ -43,7 +42,7 @@ export function NanpureBoard({
   conflictCellIndices,
   mistakeCellIndices,
   interactionDisabled = false,
-  sizeClassName = "w-[min(96vw,calc(100svh-12rem),38rem)]",
+  sizeClassName = "w-full",
   cues = [],
   spotlight = null,
   onSelectCell,
@@ -60,8 +59,7 @@ export function NanpureBoard({
     <div
       {...(spotlight !== null && { [TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE]: "" })}
       className={cn(
-        "relative grid aspect-square grid-cols-9 overflow-hidden [container-type:inline-size]",
-        nanpureBoardFrameClassName,
+        "relative grid aspect-square grid-cols-9 [container-type:inline-size]",
         sizeClassName,
       )}
     >
@@ -90,6 +88,15 @@ export function NanpureBoard({
           />
         );
       })}
+      <NanpureBoardLines rowCount={NANPURE_SIZE} columnCount={NANPURE_SIZE} />
+      {/* 選んだ行と列の面に外枠が隠れないよう、マスの後に重ねる。 */}
+      <span
+        aria-hidden="true"
+        className={cn(
+          "pointer-events-none absolute inset-0",
+          nanpureBoardOutlineClassName,
+        )}
+      />
       {spotlight?.units.map((unit) => (
         <NanpureUnitSpotlight key={`${unit.kind}:${unit.index}`} unit={unit} />
       ))}

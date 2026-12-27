@@ -1,9 +1,10 @@
 import type { ZukanProblemStatus } from "@/features/zukan/zukan-collection";
 
-/**
- * 状態ごとの SVG パス。マスの1辺を 1 とし、同じ行で続くマスは1つの矩形にまとめる。
- * その状態のマスが無ければ、その状態を持たない。
- */
+/** 横長の縮図でもマスが正方形に見える列の数。 */
+export function countZukanLevelMosaicColumns(problemCount: number): number {
+  return Math.max(1, Math.ceil(Math.sqrt(problemCount * 2)));
+}
+
 export function listZukanLevelMosaicPaths(
   statuses: readonly ZukanProblemStatus[],
   columnCount: number,

@@ -42,7 +42,7 @@ describe("iceFloorMazePlayRecordDisplay", () => {
 
     expect(score).toBe("86点");
     expect(timeDelta).toBe("+00:10");
-    expect(moveDelta).toBe("+5");
+    expect(moveDelta).toBe("+5手");
   });
 
   const comparisonLabelCases = [

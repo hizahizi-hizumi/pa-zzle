@@ -1,4 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+} from "react";
 import { TutorialCrossFadeIntroScene } from "@/components/TutorialCrossFadeIntroScene";
 import {
   type TutorialFinish,
@@ -7,8 +13,6 @@ import {
   type TutorialStageBoardIntro,
 } from "@/components/TutorialOverlay";
 import type { GameProgress } from "@/games/play";
-import pictogramSvg from "@/games/tsume-shogi/assets/pictogram.svg?raw";
-import { TSUME_SHOGI_DISPLAY_NAME } from "@/games/tsume-shogi/display-name";
 import {
   describeTsumeShogiOperation,
   type TsumeShogiOperation,
@@ -38,10 +42,9 @@ import {
   type TsumeShogiTutorialTarget,
   tsumeShogiTutorial,
 } from "@/games/tsume-shogi/tutorial/tutorial";
-import { TsumeShogiPieceDefs } from "@/games/tsume-shogi/ui/board/TsumeShogiPieceDefs";
-import { TsumeShogiGround } from "@/games/tsume-shogi/ui/TsumeShogiGround";
 import { TsumeShogiHowToPlayDialog } from "@/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog";
 import { TsumeShogiTutorialBoard } from "@/games/tsume-shogi/ui/TsumeShogiTutorial/TsumeShogiTutorialBoard";
+import { tsumeShogiGameIdentity } from "@/games/tsume-shogi/ui/tsume-shogi-game-identity";
 import { useTsumeShogiSoundEffects } from "@/games/tsume-shogi/ui/use-tsume-shogi-sound-effects";
 import {
   completeTutorial,
@@ -57,8 +60,8 @@ import {
 
 type TsumeShogiTutorialProps = {
   open: boolean;
-  /** ゲームのホームから開いたときに渡す。渡さなければプレイ中に開いたとする。 */
   playStart?: TutorialPlayStart;
+  initialProgress?: TsumeShogiTutorialProgress;
   onClose: () => void;
 };
 
@@ -67,10 +70,9 @@ type TsumeShogiTutorialProgress = TutorialProgress<
   TsumeShogiTutorialBoardState
 >;
 
-/** 玉方が応じて次の手順へ進んでから、次の印を付けるまでの間。玉が動き終えるのを見届けてから、次の印に替える。 */
+/** 玉の移動が終わる前に次の印を出さないための間合い。 */
 const NEXT_STEP_CUE_DELAY_MS = 450;
 
-/** 成・不成を選ぶ間の一言。銀で王手する手順で、成っても成らなくても王手になる。 */
 const promotionMessage: TutorialMessage = {
   headline: "成ると裏返って\n動きが変わります",
   detail: "成っても成らなくても王手です",
@@ -85,10 +87,6 @@ const soundProgressByPhase = {
   completed: "result",
 } as const satisfies Record<TutorialPhase, GameProgress>;
 
-/**
- * 盤の中を薄く覆い、元の明るさで残す升。決め手（王手をかける玉や、王手した駒を取る駒）と、押す升と、選んでいる駒。
- * 決め手の無い手順（操作を教える手順と待ったの手順）と、手を示していない間と、待ったへ向かわせる間は覆わない。
- */
 function getSpotlitSquares(
   state: TsumeShogiTutorialBoardState,
   keySquares: readonly TsumeShogiSquare[],
@@ -113,28 +111,25 @@ function getSpotlitSquares(
 export function TsumeShogiTutorial({
   open,
   playStart,
+  initialProgress,
   onClose,
 }: TsumeShogiTutorialProps) {
-  const [progress, setProgress] = useState<TsumeShogiTutorialProgress>(() =>
-    startTutorial(tsumeShogiTutorial),
+  const [progress, setProgress] = useState<TsumeShogiTutorialProgress>(
+    () => initialProgress ?? startTutorial(tsumeShogiTutorial),
   );
-  // 盤面の操作の知らせ。最初からやり直しても前の回と重ならない `id` を振る。
   const [operation, setOperation] = useState<TsumeShogiOperation | null>(null);
   const operationIdRef = useRef(0);
-  // 待ったで盤面に戻ってきた最後の組。指し直したときのように動かして見せない。
+  const boardAreaRef = useRef<HTMLDivElement>(null);
   const [restoredTurn, setRestoredTurn] =
     useState<TsumeShogiSessionTurn | null>(null);
   const [steppedProgress, setSteppedProgress] =
     useState<TsumeShogiTutorialProgress | null>(null);
   const [cueReadyProgress, setCueReadyProgress] =
     useState<TsumeShogiTutorialProgress | null>(null);
-  // 「ヒント」を押したときに盤面に指してあった手の組。駒を選ぶ間は手がかりを残し、次の手を指したら消す。
   const [hintRequestedTurns, setHintRequestedTurns] = useState<
     readonly TsumeShogiSessionTurn[] | null
   >(null);
-  // 行き先を自分で選ばせる手順で、ルールに合わない手を指した手順。
   const [missedStepIndex, setMissedStepIndex] = useState<number | null>(null);
-  // 手を引いている間に印の無い所を押されたら、押されるたびに印の線を短く濃くして戻す。
   const [recall, setRecall] = useState<{
     progress: TsumeShogiTutorialProgress;
     id: number;
@@ -149,7 +144,6 @@ export function TsumeShogiTutorial({
   const session = progress.boardState;
   const sessionPhase = getTsumeShogiSessionPhase(session);
   const recallId = recall?.progress === progress ? recall.id : null;
-  // 手順を進めた直後は、玉が動き終えるのを見届けてから次の印を付ける。
   const cueWaiting =
     playing && progress === steppedProgress && cueReadyProgress !== progress;
   const hintShown = playing && !guiding && hintRequestedTurns === session.turns;
@@ -180,7 +174,6 @@ export function TsumeShogiTutorial({
     (hintShown ? getTsumeShogiTutorialHintKeySquares(session) : []);
   const spotlitSquares = getSpotlitSquares(session, keySquares, target, mark);
   const kingSquare = findTsumeShogiDefenderKing(session.puzzleState);
-  // 逃れられた王手を直す間は、待ったに印を付けているので、手がかりを求めさせない。
   const hintRequestable =
     playing &&
     !guiding &&
@@ -236,6 +229,7 @@ export function TsumeShogiTutorial({
         next.boardState,
       );
       if (operationType) {
+        // やり直しても前の回の操作IDと重ならないようにする。
         operationIdRef.current += 1;
         setOperation({ id: operationIdRef.current, type: operationType });
       }
@@ -253,6 +247,36 @@ export function TsumeShogiTutorial({
     );
     return () => window.clearTimeout(timer);
   }, [open, session.defenderReplyPending, dispatch]);
+
+  const choosingPromotion = playing && session.promotionChoice !== null;
+  const cancelPromotionOnEscape = useEffectEvent((event: KeyboardEvent) => {
+    // 遊び方はチュートリアルのダイアログの外へ描かれる。そこでの Esc は遊び方を閉じる操作なので、成るかの選びには効かせない。
+    const { target } = event;
+    const targetsTutorial =
+      target === document.body ||
+      (target instanceof Node &&
+        boardAreaRef.current?.closest('[role="dialog"]')?.contains(target));
+    if (!targetsTutorial || event.key !== "Escape" || event.defaultPrevented) {
+      return;
+    }
+    event.preventDefault();
+    event.stopPropagation();
+    dispatch({ type: "cancel-promotion" });
+  });
+
+  useEffect(() => {
+    if (!open || !choosingPromotion) {
+      return;
+    }
+    // Esc でチュートリアルを閉じる操作は document で受けられるので、それより先に window で受ける。
+    window.addEventListener("keydown", cancelPromotionOnEscape, {
+      capture: true,
+    });
+    return () =>
+      window.removeEventListener("keydown", cancelPromotionOnEscape, {
+        capture: true,
+      });
+  }, [open, choosingPromotion]);
 
   const handleClearAnimationComplete = useCallback(() => {
     setProgress(completeTutorial);
@@ -273,7 +297,6 @@ export function TsumeShogiTutorial({
     setProgress(startTutorial(tsumeShogiTutorial));
   }
 
-  // ゴールはもう見せたので、入口を通さずに最初の手順から始める。
   function handleRestart(): void {
     restart();
     setProgress(finishTutorialIntro);
@@ -297,11 +320,6 @@ export function TsumeShogiTutorial({
       }
     : { entry: "play", onReturnToPlay: handleClose };
 
-  /**
-   * 印の線を濃くし直したときは、印の無い所を押されたときの一言か、印へ向かう手順の一言に戻す。逃れられた王手を待ったで直す間は、違反の一言を残す。
-   * 成・不成を選ぶ間は、成ることの一言を出す。行き先を自分で選ばせる手で駒を選んだら、行き先の印の代わりに、
-   * 王手の升を自分で選ぶことを伝える。
-   */
   function getMessage(): TutorialMessage {
     if (playing && guiding && session.promotionChoice !== null) {
       return promotionMessage;
@@ -329,54 +347,52 @@ export function TsumeShogiTutorial({
     onSceneEnd,
   }: TutorialStageBoardIntro) {
     return (
-      <TsumeShogiPieceDefs>
-        <div className="flex size-full items-start justify-center">
-          <TutorialCrossFadeIntroScene
-            scene={scene}
-            playing={scenePlaying}
-            onSceneEnd={onSceneEnd}
-          >
-            {(showsGoal) => (
-              <div className="flex size-full items-start justify-center">
-                <TsumeShogiTutorialBoard
-                  state={showsGoal ? goalState : session}
-                  goalShown={showsGoal}
-                  clearing={!showsGoal && progress.phase === "solved"}
-                  mated={
-                    showsGoal ||
-                    progress.phase === "solved" ||
-                    progress.phase === "completed"
-                  }
-                  acceptsInput={
-                    !showsGoal && playing && sessionPhase === "attacker"
-                  }
-                  solving={!showsGoal && playing}
-                  waitingForReply={playing && sessionPhase === "defender"}
-                  mark={showsGoal || scene !== null ? null : mark}
-                  recallId={recallId}
-                  restoredTurn={restoredTurn}
-                  spotlitSquares={
-                    showsGoal || scene !== null ? null : spotlitSquares
-                  }
-                  canUndo={canUndoTsumeShogiSession(session)}
-                  onAction={dispatch}
-                  onClearAnimationComplete={handleClearAnimationComplete}
-                />
-              </div>
-            )}
-          </TutorialCrossFadeIntroScene>
-        </div>
-      </TsumeShogiPieceDefs>
+      <div
+        ref={boardAreaRef}
+        className="flex size-full items-start justify-center"
+      >
+        <TutorialCrossFadeIntroScene
+          scene={scene}
+          playing={scenePlaying}
+          onSceneEnd={onSceneEnd}
+        >
+          {(showsGoal) => (
+            <div className="flex size-full items-start justify-center">
+              <TsumeShogiTutorialBoard
+                state={showsGoal ? goalState : session}
+                goalShown={showsGoal}
+                clearing={!showsGoal && progress.phase === "solved"}
+                mated={
+                  showsGoal ||
+                  progress.phase === "solved" ||
+                  progress.phase === "completed"
+                }
+                acceptsInput={
+                  !showsGoal && playing && sessionPhase === "attacker"
+                }
+                solving={!showsGoal && playing}
+                waitingForReply={playing && sessionPhase === "defender"}
+                mark={showsGoal || scene !== null ? null : mark}
+                recallId={recallId}
+                restoredTurn={restoredTurn}
+                spotlitSquares={
+                  showsGoal || scene !== null ? null : spotlitSquares
+                }
+                canUndo={canUndoTsumeShogiSession(session)}
+                onAction={dispatch}
+                onClearAnimationComplete={handleClearAnimationComplete}
+              />
+            </div>
+          )}
+        </TutorialCrossFadeIntroScene>
+      </div>
     );
   }
 
   return (
     <TutorialOverlay
-      presentation="stage"
       open={open}
-      title={TSUME_SHOGI_DISPLAY_NAME}
-      pictogramSvg={pictogramSvg}
-      background={<TsumeShogiGround />}
+      game={tsumeShogiGameIdentity}
       intro={tsumeShogiTutorial.intro}
       recap={tsumeShogiTutorial.rules.map((rule) => rule.label)}
       message={getMessage()}

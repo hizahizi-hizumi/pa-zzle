@@ -1,0 +1,13 @@
+engine biome(1.0)
+language js(typescript, jsx)
+
+// noRestrictedImports は、参照する側のファイルのゲーム名を規則に使えない。ゲームごとに override を並べると、ゲームの数だけ設定が増えて Biome が遅くなる。
+or {
+  JsModuleSource() as $source,
+  `import($source)`
+} where {
+  $filename <: r".*src/(?:games|app/game-integration)/([^/]+)/.+"($game),
+  $source <: r"[\"'`]@/(?:games|app/game-integration)/([^/]+)/.+"($other),
+  ! $other <: $game,
+  register_diagnostic(span=$source, message="[dependency/cross-game-boundary] concrete game 同士を直接依存させない。", severity="error")
+}

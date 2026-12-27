@@ -17,7 +17,6 @@ import {
 } from "@/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/figure-boards";
 import { describeTsumeShogiExampleCaption } from "@/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/TouchableExample/example-caption";
 
-/** 操作を順に行い、玉方の応手を待つ手は応手まで進める。 */
 function performAll(
   example: TsumeShogiHowToPlayExample,
   actions: readonly TsumeShogiExampleAction[],
@@ -61,6 +60,12 @@ describe("describeTsumeShogiExampleCaption", () => {
         reason: null,
         ruleReason: null,
       },
+    ],
+    [
+      "王手にならない升で弾かれた後に、金を押して選ぶのをやめた姿では、凡例も判定も添えない null",
+      checkRuleExample,
+      [square(3, 4), square(3, 3)],
+      null,
     ],
     [
       "金が動けない升で弾かれた姿では、別のルールのわけを添えた判定",

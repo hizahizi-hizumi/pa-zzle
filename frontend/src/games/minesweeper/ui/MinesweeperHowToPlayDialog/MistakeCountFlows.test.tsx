@@ -4,8 +4,8 @@ import { MistakeCountFlows } from "@/games/minesweeper/ui/MinesweeperHowToPlayDi
 
 afterEach(cleanup);
 
-/** 流れの図のコマの盤面。押せない図は読み上げから外してあるので、隠れた要素も含めて探す。左の流れから順に、コマを並べた順。 */
 function listFrames(): HTMLElement[] {
+  // 押せない図は読み上げから外してあるので、隠れた要素も探す。
   return screen.getAllByRole("group", { name: /盤面$/, hidden: true });
 }
 
@@ -13,7 +13,6 @@ function countStepped(frame: HTMLElement | undefined): number {
   return frame?.querySelectorAll('[data-cell-state="steppedMine"]').length ?? 0;
 }
 
-/** コマの中で、前の操作で押したマスとして無彩の枠で囲んだマスの番号（0から数える）。 */
 function listPressedCells(frame: HTMLElement | undefined): number[] {
   return Array.from(
     frame?.querySelectorAll<HTMLElement>("[data-cell-index]") ?? [],
@@ -21,6 +20,12 @@ function listPressedCells(frame: HTMLElement | undefined): number[] {
     cell.querySelector("[data-pressed]") === null
       ? []
       : [Number(cell.dataset.cellIndex)],
+  );
+}
+
+function listCellNames(frame: Element): (string | null)[] {
+  return Array.from(frame.querySelectorAll("[data-cell-state]"), (cell) =>
+    cell.getAttribute("aria-label"),
   );
 }
 
@@ -33,7 +38,7 @@ describe("MistakeCountFlows", () => {
     const frames = listFrames();
 
     expect(frames).toHaveLength(4);
-    expect(frames[0]?.innerHTML).toBe(frames[2]?.innerHTML);
+    expect(listCellNames(frames[0]!)).toEqual(listCellNames(frames[2]!));
     expect(frames.map(countStepped)).toEqual([0, 1, 0, 2]);
   });
 

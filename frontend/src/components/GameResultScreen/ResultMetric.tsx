@@ -11,22 +11,39 @@ type ResultMetricProps = GameResultMetric & {
   bestComparison?: ResultRecordComparison;
 };
 
+type ComparisonBasis = NonNullable<GameResultMetric["comparison"]>["basis"];
+
+const comparisonTerms = {
+  referenceTime: {
+    label: "基準差",
+    reference: "基準時間",
+    less: "より短い",
+    more: "より長い",
+  },
+  minimumMoves: {
+    label: "最短差",
+    reference: "最短手数",
+    less: "より少ない",
+    more: "より多い",
+  },
+  targetCount: {
+    label: "目安差",
+    reference: "目安の回数",
+    less: "より少ない",
+    more: "より多い",
+  },
+} as const satisfies Record<
+  ComparisonBasis,
+  { label: string; reference: string; less: string; more: string }
+>;
+
 function describeComparison({
   basis,
   difference,
   display,
 }: NonNullable<GameResultMetric["comparison"]>): string {
-  const reference = basis === "referenceTime" ? "基準時間" : "最短手数";
-  const meaning =
-    difference === 0
-      ? "と同じ"
-      : difference < 0
-        ? basis === "referenceTime"
-          ? "より短い"
-          : "より少ない"
-        : basis === "referenceTime"
-          ? "より長い"
-          : "より多い";
+  const { reference, less, more } = comparisonTerms[basis];
+  const meaning = difference === 0 ? "と同じ" : difference < 0 ? less : more;
   return `${reference}${meaning} ${display}`;
 }
 
@@ -56,8 +73,7 @@ export function ResultMetric({
         >
           <Direction aria-hidden="true" />
           <span aria-hidden="true">
-            {comparison.basis === "referenceTime" ? "基準差" : "最短差"}{" "}
-            {comparison.display}
+            {comparisonTerms[comparison.basis].label} {comparison.display}
           </span>
         </dd>
       )}
@@ -69,8 +85,7 @@ export function ResultMetric({
         >
           <Award aria-hidden="true" />
           <strong aria-hidden="true">
-            {comparison &&
-              (comparison.basis === "referenceTime" ? "基準差 " : "最短差 ")}
+            {comparison && `${comparisonTerms[comparison.basis].label} `}
             {improvement.improvement}
           </strong>
         </dd>

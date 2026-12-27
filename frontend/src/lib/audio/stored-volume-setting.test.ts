@@ -7,7 +7,6 @@ import {
 const storageKey = "pa-zzle.test-volume.v1";
 const legacyEnabledStorageKey = "pa-zzle.test.v1";
 
-/** 端末に保存した値を、はじめて読む設定を作る。 */
 function createSetting(): VolumeSetting {
   return createStoredVolumeSetting({ storageKey, legacyEnabledStorageKey });
 }

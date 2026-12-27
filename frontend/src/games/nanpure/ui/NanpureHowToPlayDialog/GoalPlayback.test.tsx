@@ -6,6 +6,7 @@ import {
   screen,
 } from "@testing-library/react";
 
+import { nanpureTutorial } from "@/games/nanpure/tutorial/tutorial";
 import { createNanpureExampleSession } from "@/games/nanpure/ui/NanpureHowToPlayDialog/example-board";
 import { goalBoard } from "@/games/nanpure/ui/NanpureHowToPlayDialog/figure-boards";
 import {
@@ -22,15 +23,11 @@ vi.mock("@/lib/motion", async (importOriginal) => ({
 const { GOAL_START_HOLD_MS, GOAL_ENTER_INTERVAL_MS, GOAL_CLEAR_DELAY_MS } =
   _private;
 
-/** クリア演出の動きが終わってから完了するまでの間より長い時間。 */
-const CLEAR_ANIMATION_HOLD_MS = 1000;
-
-const { clues } = createNanpureExampleSession(goalBoard).problem;
+const { clues, solution } = createNanpureExampleSession(goalBoard).problem;
 const clueCount = clues.filter((cell) => cell !== null).length;
 const enteredCount = clues.length - clueCount;
 const fillMs = GOAL_START_HOLD_MS + enteredCount * GOAL_ENTER_INTERVAL_MS;
 
-/** ゴールの盤面に描かれている、最初からある数字と入れた数字の数。 */
 function countDrawnDigits(): { clue: number; entered: number } {
   const board = screen.getByRole("img", { name: "ゴールの盤面" });
   return {
@@ -45,7 +42,7 @@ function getReplayButton(): HTMLButtonElement {
   });
 }
 
-/** 埋めている途中とクリア演出の途中にだけ盤面に重ねる、最後の姿まで飛ばす所。読み上げには出さないので、名前で探す。 */
+/** 読み上げ対象外なので role ではなくラベルで検索する。 */
 function querySkipTarget(): HTMLElement | null {
   return screen.queryByLabelText("埋め終えた姿まで飛ばす");
 }
@@ -76,9 +73,15 @@ afterEach(() => {
 });
 
 describe("GoalPlayback", () => {
+  test("遊び方のゴールはチュートリアルと同じ解を使うこと", () => {
+    const tutorialSolution = nanpureTutorial.goal().board;
+
+    expect(solution).toEqual(tutorialSolution);
+  });
+
   describe("動きを減らす設定でない場合", () => {
     beforeEach(() => {
-      vi.useFakeTimers();
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
       vi.mocked(prefersReducedMotion).mockReturnValue(false);
       render(<GoalPlayback />);
     });
@@ -119,7 +122,9 @@ describe("GoalPlayback", () => {
         );
         advance(fillMs + GOAL_CLEAR_DELAY_MS);
         await act(async () => {});
-        advance(CLEAR_ANIMATION_HOLD_MS);
+        act(() => {
+          vi.runOnlyPendingTimers();
+        });
       });
 
       test("埋め終えた姿のまま、盤面を押す所を消し、見せ直すボタンだけを残すこと", () => {
@@ -131,21 +136,24 @@ describe("GoalPlayback", () => {
       });
     });
 
-    describe("埋めている途中に盤面を押した場合", () => {
+    describe("埋めている途中の場合", () => {
       beforeEach(() => {
         advance(GOAL_START_HOLD_MS + GOAL_ENTER_INTERVAL_MS);
+      });
+
+      test("盤面を押すと、すぐ埋め終えた姿にし、見せ直すボタンを出し、盤面を押す所を消すこと", () => {
         fireEvent.click(querySkipTarget() as HTMLElement);
+        const enteredDigits = countDrawnDigits().entered;
+        const replayDisabled = getReplayButton().disabled;
+        const skipTarget = querySkipTarget();
+
+        expect(enteredDigits).toBe(enteredCount);
+        expect(replayDisabled).toBe(false);
+        expect(skipTarget).toBeNull();
       });
 
-      test("すぐ埋め終えた姿にし、見せ直すボタンを出し、盤面を押す所を消すこと", () => {
-        const drawn = countDrawnDigits();
-
-        expect(drawn.entered).toBe(enteredCount);
-        expect(getReplayButton().disabled).toBe(false);
-        expect(querySkipTarget()).toBeNull();
-      });
-
-      test("その後、クリア演出を再生しないこと", () => {
+      test("盤面を押すと、その後、クリア演出を再生しないこと", () => {
+        fireEvent.click(querySkipTarget() as HTMLElement);
         advance(fillMs + GOAL_CLEAR_DELAY_MS);
 
         expect(animate).not.toHaveBeenCalled();
@@ -176,7 +184,7 @@ describe("GoalPlayback", () => {
 
   describe("動きを減らす設定の場合", () => {
     beforeEach(() => {
-      vi.useFakeTimers();
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
       vi.mocked(prefersReducedMotion).mockReturnValue(true);
       render(<GoalPlayback />);
     });

@@ -1,17 +1,17 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useState } from "react";
 import type { GameCatalogEntry } from "@/app/game-integration/game-catalog-entry";
-import { GamePictogram } from "@/components/GamePictogram";
+import { GamePictogramPlate } from "@/components/GamePictogramPlate";
 import { getGameResultStyle } from "@/components/game-result-style";
 import { Button } from "@/components/ui/button";
+import { WallLabel } from "@/components/WallLabel";
 import type {
   CollectionActivity,
   CollectionJourney,
 } from "@/features/collection/collection";
-import { gameResultLevelsAscending } from "@/games/result";
+import { gameResultLevelsDescending } from "@/games/result";
 import { formatCollectionMonth } from "@/views/PlayRecordsView/CollectionScreen/format-collection-month";
 
-const levels = gameResultLevelsAscending;
 const pageSize = 6;
 
 type CollectionTimelineProps = {
@@ -57,9 +57,11 @@ export function CollectionTimeline({
   const last = visibleMonths.at(-1);
   const rangeLabel =
     first && last
-      ? first.year === last.year
-        ? `${first.year}年${first.month}〜${last.month}月`
-        : `${first.year}年${first.month}月〜${last.year}年${last.month}月`
+      ? first.key === last.key
+        ? formatCollectionMonth(first)
+        : first.year === last.year
+          ? `${first.year}年${first.month}〜${last.month}月`
+          : `${first.year}年${first.month}月〜${last.year}年${last.month}月`
       : "";
 
   return (
@@ -82,11 +84,11 @@ export function CollectionTimeline({
             aria-expanded={showAll}
             onClick={() => setShowAll((current) => !current)}
           >
-            {showAll ? "閉じる" : "全ゲームを見る"}
+            {showAll ? "閉じる" : "全パズルを見る"}
           </Button>
         </div>
       </div>
-      <div className="rounded-lg bg-muted/30 px-2 py-3 sm:px-5 sm:py-4">
+      <WallLabel>
         <div className="mb-2 flex items-center justify-between gap-2">
           <Button
             size="icon-sm"
@@ -114,26 +116,56 @@ export function CollectionTimeline({
             <ChevronRight aria-hidden="true" />
           </Button>
         </div>
-        <div className="grid grid-cols-[2.75rem_repeat(6,minmax(0,1fr))] gap-1 text-center text-[10px] sm:grid-cols-[8rem_repeat(6,minmax(0,1fr))] sm:text-xs">
-          <span />
-          {visibleMonths.map((month, index) => (
-            <button
-              type="button"
-              key={month.key}
-              className={`min-w-0 rounded-sm py-2 font-medium outline-offset-2 focus-visible:outline-2 focus-visible:outline-ring ${period === pageStart + index ? "bg-background text-foreground shadow-xs ring-1 ring-ring" : "text-muted-foreground hover:bg-background/60"}`}
-              aria-pressed={period === pageStart + index}
-              aria-label={`${formatCollectionMonth(month)}の時点を見る`}
-              onClick={() => onPeriodChange(pageStart + index)}
+        {/* 全ゲームの表は画面より長いので、下の行を選んでも数と月が見えるよう、上の端に留める。 */}
+        <div className="sticky top-[env(safe-area-inset-top)] z-1 -mt-2 bg-card py-2">
+          {selectedInfo && selectedActivity && (
+            <div
+              className="mb-2 flex flex-col gap-x-5 text-supporting sm:flex-row sm:items-baseline"
+              role="region"
+              aria-label="選択中の期間とパズルの記録"
+              aria-live="polite"
             >
-              {month.month}月
-            </button>
-          ))}
+              <span className="font-semibold">
+                {selectedInfo.name} ·{" "}
+                {activeMonth ? formatCollectionMonth(activeMonth) : null}
+              </span>
+              <span className="flex gap-x-5 text-muted-foreground tabular-nums">
+                <span>
+                  初クリア{" "}
+                  <strong className="text-foreground">
+                    {selectedActivity.added}問
+                  </strong>
+                </span>
+                <span>
+                  評価アップ{" "}
+                  <strong className="text-foreground">
+                    {selectedActivity.raised}問
+                  </strong>
+                </span>
+              </span>
+            </div>
+          )}
+          <div className="grid grid-cols-[2.75rem_repeat(6,minmax(0,1fr))] gap-1 text-center text-[10px] sm:grid-cols-[11rem_repeat(6,minmax(0,1fr))] sm:text-xs">
+            <span />
+            {visibleMonths.map((month, index) => (
+              <button
+                type="button"
+                key={month.key}
+                className={`min-w-0 rounded-sm py-2 font-medium outline-offset-2 focus-visible:outline-2 focus-visible:outline-ring ${period === pageStart + index ? "bg-background text-foreground ring-1 ring-ring" : "text-muted-foreground hover:bg-background/60"}`}
+                aria-pressed={period === pageStart + index}
+                aria-label={`${formatCollectionMonth(month)}の時点を見る`}
+                onClick={() => onPeriodChange(pageStart + index)}
+              >
+                {month.month}月
+              </button>
+            ))}
+          </div>
         </div>
-        <div className="mt-2 grid gap-1">
+        <div className="grid gap-1">
           {rows.map(({ info, changes }) => (
             <div
               key={info.id}
-              className={`grid grid-cols-[2.75rem_repeat(6,minmax(0,1fr))] gap-1 rounded-sm p-0.5 sm:grid-cols-[8rem_repeat(6,minmax(0,1fr))] ${selectedId === info.id ? "bg-background/65" : ""}`}
+              className={`grid grid-cols-[2.75rem_repeat(6,minmax(0,1fr))] gap-1 rounded-sm p-0.5 sm:grid-cols-[11rem_repeat(6,minmax(0,1fr))] ${selectedId === info.id ? "bg-background/65" : ""}`}
             >
               <button
                 type="button"
@@ -142,8 +174,8 @@ export function CollectionTimeline({
                 onClick={() => onGameSelect(info.id)}
                 className={`flex min-w-0 items-center justify-center rounded-sm py-1 outline-offset-2 focus-visible:outline-2 focus-visible:outline-ring sm:justify-start sm:gap-2 sm:px-1 ${selectedId === info.id ? "ring-1 ring-ring" : "hover:bg-background"}`}
               >
-                <span className="block size-5 shrink-0 sm:size-6">
-                  <GamePictogram svg={info.pictogramSvg} />
+                <span className="block size-8 shrink-0">
+                  <GamePictogramPlate source={info.pictogram} />
                 </span>
                 <span className="hidden truncate text-xs sm:block">
                   {info.name}
@@ -165,10 +197,10 @@ export function CollectionTimeline({
                       onGameSelect(info.id);
                       onPeriodChange(pageStart + index);
                     }}
-                    className={`relative flex h-12 min-w-0 items-end rounded-[3px] px-1 py-1 outline-offset-2 focus-visible:outline-2 focus-visible:outline-ring ${period === pageStart + index ? "bg-background ring-1 ring-foreground/25" : "bg-background/55 hover:bg-background"} ${pageStart + index > period ? "opacity-40" : ""}`}
+                    className={`relative flex h-12 min-w-0 items-end rounded-[3px] px-1 py-1 outline-offset-2 focus-visible:outline-2 focus-visible:outline-ring ${period === pageStart + index ? "bg-muted ring-1 ring-foreground/40" : "bg-muted hover:bg-accent"} ${pageStart + index > period ? "opacity-40" : ""}`}
                   >
                     <span className="flex h-full w-full flex-col-reverse gap-px overflow-hidden">
-                      {levels.map((level) => {
+                      {gameResultLevelsDescending.map((level) => {
                         const count = change?.addedByLevel[level] ?? 0;
                         return count > 0 ? (
                           <span
@@ -187,32 +219,7 @@ export function CollectionTimeline({
             </div>
           ))}
         </div>
-      </div>
-      {selectedInfo && selectedActivity && (
-        <div
-          className="mt-3 flex flex-wrap items-baseline gap-x-5 gap-y-1 text-supporting"
-          role="region"
-          aria-label="選択中の期間とゲームの記録"
-          aria-live="polite"
-        >
-          <span className="font-semibold">
-            {selectedInfo.name} ·{" "}
-            {activeMonth ? formatCollectionMonth(activeMonth) : null}
-          </span>
-          <span className="text-muted-foreground tabular-nums">
-            初クリア{" "}
-            <strong className="text-foreground">
-              {selectedActivity.added}問
-            </strong>
-          </span>
-          <span className="text-muted-foreground tabular-nums">
-            評価アップ{" "}
-            <strong className="text-foreground">
-              {selectedActivity.raised}問
-            </strong>
-          </span>
-        </div>
-      )}
+      </WallLabel>
     </section>
   );
 }

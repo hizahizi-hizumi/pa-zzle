@@ -1,6 +1,47 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from "@testing-library/react";
 
+import { CLEAR_FINALE_REDUCED_MOTION_HOLD_MS } from "@/games/water-sort/ui/board/clear-finale-timing";
+import { WATER_SORT_REJECTION_DURATION_MS } from "@/games/water-sort/ui/board/rejection-timing";
 import { WaterSortBoard } from "@/games/water-sort/ui/board/WaterSortBoard";
+
+type AnimateCall = {
+  target: Element;
+  keyframes: Keyframe[];
+  options: KeyframeAnimationOptions | undefined;
+};
+
+function recordAnimations() {
+  const calls: AnimateCall[] = [];
+  Object.defineProperty(HTMLElement.prototype, "animate", {
+    configurable: true,
+    value: function animate(
+      this: Element,
+      keyframes: Keyframe[],
+      options?: KeyframeAnimationOptions,
+    ) {
+      calls.push({ target: this, keyframes, options });
+      return {
+        finished: new Promise<void>(() => undefined),
+        cancel: vi.fn(),
+      } as unknown as Animation;
+    },
+  });
+  return calls;
+}
+
+function getBottle(name: string): HTMLElement {
+  return screen.getByRole("button", { name });
+}
+
+function isInside(target: Element, bottle: HTMLElement): boolean {
+  return bottle.contains(target);
+}
 
 function installPendingAnimations() {
   const cancelAnimations: Array<ReturnType<typeof vi.fn>> = [];
@@ -23,10 +64,11 @@ afterEach(() => {
   delete (HTMLElement.prototype as { animate?: Element["animate"] }).animate;
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
+  vi.useRealTimers();
 });
 
 describe("WaterSortBoard", () => {
-  describe("注水が終わる前に次のボトルを選ぶ場合", () => {
+  describe("注水が終わる前に次の試験管を選ぶ場合", () => {
     let onSelectBottle: (bottleIndex: number) => void;
     let board: ReturnType<typeof render>;
 
@@ -45,7 +87,7 @@ describe("WaterSortBoard", () => {
     });
 
     test("注水アニメーションの完了を待たずに次の操作を通知できること", () => {
-      fireEvent.click(screen.getByRole("button", { name: "ボトル 2: 空" }));
+      fireEvent.click(screen.getByRole("button", { name: "試験管 2: 空" }));
       board.rerender(
         <WaterSortBoard
           interactionDisabled={false}
@@ -63,7 +105,7 @@ describe("WaterSortBoard", () => {
           onSelectBottle={onSelectBottle}
         />,
       );
-      fireEvent.click(screen.getByRole("button", { name: "ボトル 4: 空" }));
+      fireEvent.click(screen.getByRole("button", { name: "試験管 4: 空" }));
 
       expect(onSelectBottle).toHaveBeenNthCalledWith(1, 1);
       expect(onSelectBottle).toHaveBeenNthCalledWith(2, 3);
@@ -95,10 +137,10 @@ describe("WaterSortBoard", () => {
       );
     });
 
-    test("注水中もボトルの操作領域を残して実盤面の見た目だけ隠すこと", () => {
-      const sourceBottle = screen.getByRole("button", { name: "ボトル 1: 空" });
+    test("注水中も試験管の操作領域を残して実盤面の見た目だけ隠すこと", () => {
+      const sourceBottle = screen.getByRole("button", { name: "試験管 1: 空" });
       const destinationBottle = screen.getByRole("button", {
-        name: "ボトル 2: 赤、赤、赤、赤",
+        name: "試験管 2: 丸、丸、丸、丸",
       });
       expect(sourceBottle.style.visibility).toBe("");
       expect(destinationBottle.style.visibility).toBe("");
@@ -151,9 +193,9 @@ describe("WaterSortBoard", () => {
           onSelectBottle={onSelectBottle}
         />,
       );
-      const sourceBottle = screen.getByRole("button", { name: "ボトル 1: 赤" });
+      const sourceBottle = screen.getByRole("button", { name: "試験管 1: 丸" });
       const destinationBottle = screen.getByRole("button", {
-        name: "ボトル 2: 空",
+        name: "試験管 2: 空",
       });
 
       expect(
@@ -194,7 +236,7 @@ describe("WaterSortBoard", () => {
       firstPourAnimations = animations.cancelAnimations.slice();
     });
 
-    test("同じ注ぎ先への後続注水を開始しても先行注水を終了しないこと", () => {
+    test("同じ注ぎ先への後続注水を開始しても先行注水の注ぎ元を止めないこと", () => {
       board.rerender(
         <WaterSortBoard
           interactionDisabled={false}
@@ -213,11 +255,10 @@ describe("WaterSortBoard", () => {
         />,
       );
 
-      expect(animations.animate).toHaveBeenCalledTimes(8);
-      expect(firstPourAnimations).toHaveLength(4);
-      for (const cancelAnimation of firstPourAnimations) {
-        expect(cancelAnimation).not.toHaveBeenCalled();
-      }
+      // 液と流れは注ぎ元のアニメーションの時刻から描くので、別のアニメーションを作らない。
+      expect(animations.animate).toHaveBeenCalledTimes(2);
+      expect(firstPourAnimations).toHaveLength(1);
+      expect(firstPourAnimations[0]).not.toHaveBeenCalled();
     });
   });
 
@@ -258,9 +299,9 @@ describe("WaterSortBoard", () => {
         />,
       );
 
-      const sourceBottle = screen.getByRole("button", { name: "ボトル 1: 空" });
+      const sourceBottle = screen.getByRole("button", { name: "試験管 1: 空" });
       const destinationBottle = screen.getByRole("button", {
-        name: "ボトル 2: 赤",
+        name: "試験管 2: 丸",
       });
       expect(
         sourceBottle.firstElementChild?.classList.contains("invisible"),
@@ -276,6 +317,7 @@ describe("WaterSortBoard", () => {
     let animate: ReturnType<typeof vi.fn>;
 
     beforeEach(() => {
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
       animate = vi.fn();
       Object.defineProperty(HTMLElement.prototype, "animate", {
         configurable: true,
@@ -307,9 +349,18 @@ describe("WaterSortBoard", () => {
       );
     });
 
-    test("動きを減らす設定では最終注水を待たずに完了通知すること", () => {
-      expect(animate).not.toHaveBeenCalled();
+    test("注ぐ動きを見せず、片付いた姿を見せてから完了を知らせること", () => {
+      const notifiedBeforeHold = vi.mocked(onClearAnimationComplete).mock.calls
+        .length;
+      act(() => {
+        vi.advanceTimersByTime(CLEAR_FINALE_REDUCED_MOTION_HOLD_MS);
+      });
+
+      expect(notifiedBeforeHold).toBe(0);
       expect(onClearAnimationComplete).toHaveBeenCalledOnce();
+      expect(animate.mock.calls.map(([keyframes]) => keyframes)).toEqual([
+        [{ opacity: 0 }],
+      ]);
     });
   });
 
@@ -317,6 +368,7 @@ describe("WaterSortBoard", () => {
     let onClearAnimationComplete: () => void;
 
     beforeEach(() => {
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
       Object.defineProperty(HTMLElement.prototype, "animate", {
         configurable: true,
         value: vi.fn(),
@@ -344,7 +396,201 @@ describe("WaterSortBoard", () => {
     });
 
     test("注水対象のDOMを取得できなくても最終注水の進行を停止しないこと", () => {
+      act(() => {
+        vi.advanceTimersByTime(CLEAR_FINALE_REDUCED_MOTION_HOLD_MS);
+      });
+
       expect(onClearAnimationComplete).toHaveBeenCalledOnce();
+    });
+  });
+
+  describe("1種類でそろった試験管がある場合", () => {
+    beforeEach(() => {
+      render(
+        <WaterSortBoard
+          interactionDisabled={false}
+          state={[
+            [0, 0, 0, 0],
+            [1, 1, 1],
+            [1, 0],
+          ]}
+          sourceBottleIndex={null}
+          operation={null}
+          onSelectBottle={vi.fn()}
+        />,
+      );
+    });
+
+    test("そろった試験管にだけ栓をして描くこと", () => {
+      const stopperedBottles = screen
+        .getAllByRole("button", { name: /^試験管/ })
+        .filter((bottle) => bottle.querySelector("[data-rubber-stopper]"))
+        .map((bottle) => bottle.getAttribute("aria-label"));
+
+      expect(stopperedBottles).toEqual(["試験管 1: 丸、丸、丸、丸"]);
+    });
+  });
+
+  describe("試験管を持たずに注げない試験管を押した場合", () => {
+    let calls: AnimateCall[];
+
+    beforeEach(() => {
+      calls = recordAnimations();
+      render(
+        <WaterSortBoard
+          interactionDisabled={false}
+          state={[[0, 1], []]}
+          sourceBottleIndex={null}
+          operation={{ id: 1, type: "invalid", bottleIndex: 1 }}
+          onSelectBottle={vi.fn()}
+        />,
+      );
+    });
+
+    test("押した試験管だけを、口を支点に揺らすこと", () => {
+      const rejected = getBottle("試験管 2: 空");
+      const other = getBottle("試験管 1: 丸、三角");
+
+      expect(calls).toHaveLength(1);
+      expect(isInside(calls[0]?.target as Element, rejected)).toBe(true);
+      expect(isInside(calls[0]?.target as Element, other)).toBe(false);
+      expect(calls[0]?.keyframes[0]?.transformOrigin).toBe("50% 3%");
+      expect(calls[0]?.options?.duration).toBe(
+        WATER_SORT_REJECTION_DURATION_MS,
+      );
+    });
+  });
+
+  describe("試験管を持って、注げない試験管を押した場合", () => {
+    let calls: AnimateCall[];
+
+    beforeEach(() => {
+      calls = recordAnimations();
+      render(
+        <WaterSortBoard
+          interactionDisabled={false}
+          state={[[0], [1], []]}
+          sourceBottleIndex={0}
+          operation={{ id: 1, type: "invalid", bottleIndex: 1 }}
+          onSelectBottle={vi.fn()}
+        />,
+      );
+    });
+
+    test("押した試験管を揺らし、持っている試験管を傾けかけて引き戻すこと", () => {
+      const rejected = getBottle("試験管 2: 三角");
+      const held = getBottle("試験管 1: 丸");
+      const rattle = calls.find((call) => isInside(call.target, rejected));
+      const withdraw = calls.find((call) => isInside(call.target, held));
+
+      expect(calls).toHaveLength(2);
+      expect(rattle?.keyframes[0]?.transformOrigin).toBe("50% 3%");
+      expect(withdraw?.keyframes.map((keyframe) => keyframe.transform)).toEqual(
+        [
+          "translateX(0) rotate(0deg)",
+          expect.stringContaining("rotate("),
+          expect.stringContaining("rotate("),
+          "translateX(0) rotate(0deg)",
+        ],
+      );
+    });
+  });
+
+  describe("動きを減らす設定で、注げない試験管を押した場合", () => {
+    let calls: AnimateCall[];
+
+    beforeEach(() => {
+      calls = recordAnimations();
+      vi.stubGlobal(
+        "matchMedia",
+        vi.fn(() => ({ matches: true }) as MediaQueryList),
+      );
+      render(
+        <WaterSortBoard
+          interactionDisabled={false}
+          state={[[0], [1], []]}
+          sourceBottleIndex={0}
+          operation={{ id: 1, type: "invalid", bottleIndex: 1 }}
+          onSelectBottle={vi.fn()}
+        />,
+      );
+    });
+
+    test("試験管を動かさず、押した試験管を一度暗くするだけにすること", () => {
+      const rejected = getBottle("試験管 2: 三角");
+
+      expect(calls).toHaveLength(1);
+      expect(isInside(calls[0]?.target as Element, rejected)).toBe(true);
+      expect(calls[0]?.keyframes.map((keyframe) => keyframe.transform)).toEqual(
+        [undefined, undefined, undefined],
+      );
+      expect(calls[0]?.keyframes[1]?.filter).toBe("brightness(0.55)");
+    });
+  });
+
+  describe("試験管を持っている場合", () => {
+    beforeEach(() => {
+      render(
+        <WaterSortBoard
+          interactionDisabled={false}
+          state={[[0, 1], [1], []]}
+          sourceBottleIndex={0}
+          operation={null}
+          onSelectBottle={vi.fn()}
+        />,
+      );
+    });
+
+    test("押した試験管だけを、持っている姿で描くこと", () => {
+      const heldBottles = screen
+        .getAllByRole("button", { name: /^試験管/ })
+        .filter((bottle) => bottle.querySelector("[data-held]"))
+        .map((bottle) => bottle.getAttribute("aria-label"));
+
+      expect(heldBottles).toEqual(["試験管 1: 丸、三角"]);
+    });
+  });
+
+  describe("そろえた後の演出の間", () => {
+    const boardAreaTop = 132;
+
+    beforeEach(() => {
+      installPendingAnimations();
+      // 注ぐ動きを省いて、すぐに片付ける演出へ進める。
+      vi.stubGlobal(
+        "matchMedia",
+        vi.fn(() => ({ matches: true }) as MediaQueryList),
+      );
+      vi.spyOn(
+        HTMLElement.prototype,
+        "getBoundingClientRect",
+      ).mockImplementation(function getRect(this: HTMLElement) {
+        const top = this.tagName === "DIV" ? boardAreaTop : 200;
+        return DOMRect.fromRect({ x: 0, y: top, width: 40, height: 110 });
+      });
+      render(
+        <WaterSortBoard
+          interactionDisabled
+          state={[[], [0, 0, 0, 0]]}
+          sourceBottleIndex={null}
+          operation={{
+            id: 1,
+            type: "poured",
+            sourceBottleIndex: 0,
+            destinationBottleIndex: 1,
+            stateBefore: [[0], [0, 0, 0]],
+            stateAfter: [[], [0, 0, 0, 0]],
+            isClearingMove: true,
+          }}
+          onSelectBottle={vi.fn()}
+        />,
+      );
+    });
+
+    test("触れて飛ばせる所を盤面の上端から下に限り、上の見出しとメニューを覆わないこと", () => {
+      const skip = screen.queryByRole("button", { name: "演出を飛ばす" });
+
+      expect(skip?.style.top).toBe(`${boardAreaTop}px`);
     });
   });
 });

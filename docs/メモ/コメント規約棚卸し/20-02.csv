@@ -1,0 +1,144 @@
+record_type,path,line,column,candidate_id,verdict,reason_and_action
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/HowToPlayFigure.tsx,47,1,,違反,goal/example/inherited の寸法・適用先は getCellSizeStyle と cellSizeClassNames および呼出側に明示。削除し必要なら size の名前を具体化
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/HowToPlayFigure.tsx,56,3,,一部違反,markedExample の優先と即時表示は marks と markTimingClassName で読める。判定文と同一の姿を共有して同期させる理由は残し、TouchableRuleExample の渡し方の近くへ
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/HowToPlayFigure.tsx,62,3,,一部違反,枠・アイコン・静止表示は HowToPlayPressHint の props で表現済み。空きのプレビューを常時出さない理由（入力済みに見える）は hoverPreview の選択箇所へ
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/HowToPlayFigure.tsx,67,3,,一部違反,currentCells と takuzuCurrentCellClassName の説明は削除。押せる手がかりと静止図の選択表示を混同させない意図は GAME-007 の遊び方設計へ
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/HowToPlayFigure.tsx,72,3,,違反,pressDirection の型と getNextTakuzuCell の引数で表現済み。削除
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/HowToPlayFigure.tsx,74,3,,一部違反,配置・形は RowDifferenceBar と marksRowDifferences の分岐で読める。違反の印と区別する意図は GAME-007 の補助表示の決まりへ
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/HowToPlayFigure.tsx,79,3,,違反,marksOverfilledTiles と overfilledDigitMarkClassName で実装済み。数を数えず超過数字を見分けるという遊び方の意図は GAME-007 または PZL-005 へ
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/HowToPlayFigure.tsx,84,3,,違反,centeredInRowCount と getBoardHeight および items-center で表現済み。削除
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/HowToPlayFigure.tsx,88,3,,違反,outlined による枠色の変更はクラスで表現済み。なお shadow も指定するため外枠だけという説明は不正確。削除
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/HowToPlayFigure.tsx,90,3,,違反,label の有無による aria-hidden と role=img の分岐で表現済み。削除
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/HowToPlayFigure.tsx,92,3,,違反,onTapCell の有無と click/contextmenu の方向、TouchableCycleExample.test.tsx のテストで表現済み。削除
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/HowToPlayFigure.tsx,102,1,,違反,frameLineWidthPx の名前と値の言い換え。削除
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/HowToPlayFigure.tsx,107,1,,違反,getBoardHeight の式の言い換え。削除
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/HowToPlayFigure.tsx,112,1,,違反,getCellSizeStyle の名前の言い換え。削除
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/HowToPlayFigure.tsx,118,5,,一部違反,min の計算は式にある。予約領域が見せ直すボタンと層のボタン用であることは変数名・設定側で表し、必要な制約のみ式の直前に残す
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/HowToPlayFigure.tsx,119,5,,一部違反,高さ方向の適格なコンテナがない場合の cqh のビューポート基準へのフォールバックは非自明。幅で決まるとは限らず min の各上限によるため断定を削り、CSS の前提だけ残す
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/HowToPlayFigure.tsx,142,1,,違反,pressGestures の対応表の言い換え。削除
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/HowToPlayFigure.tsx,162,1,,違反,getCellName の getTakuzuCellAccessibleName と追加文字列・引数で表現済み。削除
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/HowToPlayFigure.tsx,205,1,,違反,本番との共有は import と JSX、GAME-007・game-structure.md に明記。余白・タイミングも実装にあり削除
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/HowToPlayFigure.tsx,233,3,,一部違反,initialCells/changedCells の更新説明は重複。初期数字を動かさない理由と再マウント時の契約を settledOnMount の箇所・テストに整理
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/HowToPlayFigure.tsx,234,3,,違反,初期静止は settledOnMount と初期描画テスト、リセットは HowToPlayExamplePanel の Fragment key、タブ復帰は HowToPlayTabContent の forceMount による。233行目と一続き。初期静止の契約をテストへ集約
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/HowToPlayFigure.tsx,260,9,,適合,isolate を付ける理由（フォーカスの重なりを閉じて上のタブ列を覆わない）がクラス名だけでは読めない。直後のクラスに対応
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/HowToPlayFigure.tsx,261,9,,違反,罫線の無い格子は inline-grid と takuzuCellSurfaceClassName で表現。共通の外観は GAME-007 にあり削除
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/HowToPlayFigure.tsx,277,9,,違反,hinted && !given と getNextTakuzuCell の分岐の言い換え。固定数字の不変性は遷移で表現済み
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/HowToPlayFigure.tsx,363,15,,適合,pointer の中心／角の選択理由が数字を隠さないためであり props だけからは読めない。直後の呼出に対応
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/ReplacementCountExamples.tsx,8,3,,違反,howToPress と caption への渡し方で表現済み。削除
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/ReplacementCountExamples.tsx,16,1,,一部違反,40/56px と縮小条件は CSS に明示。100px の内訳は式だけでは読めないため名前付き定数・計算で表すか内訳のみ残す
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/ReplacementCountExamples.tsx,24,1,,違反,pressWord と steps への渡し方で表現済み。削除
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/ReplacementCountExamples.tsx,27,1,,違反,HowToPlayFlowFigures・previous.pressedCells・caption/count の合成と figure-boards.test.tsx の検証で表現済み。削除
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/ReplacementCountExamples.tsx,36,5,,適合,contents を選ぶ理由（サイズ変数の伝達のみで並びの箱を増やさない）はクラス名だけでは分からない。直後に配置済み
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/RowDifferenceBar.tsx,4,1,,違反,below-cell/legend の列挙値と placementClassNames に対応が明示。削除
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/RowDifferenceBar.tsx,22,1,,違反,色・配置・太さはクラスと共有 placement で表現。違反と区別する意図は GAME-007 の補助表示の設計へ
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/ScreenDigit.tsx,11,1,,一部違反,ScreenDigit・size-full・背景色クラスの説明は重複。terminalSceneColorClassName の明るい地 #d9d0bc と緑 #6fe398 の近い明度が背景選択の理由。局所の配色理由を背景指定の近くに残し、視認性の決まりは PZL-005 へ
+file,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/TouchableCycleExample.test.tsx,,,,候補なし,区分内54番・全129行を確認。TypeScript構文木のトークン間とコメント開始記号の照合で候補0。
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/TouchableCycleExample.tsx,15,3,,違反,cycle の型の steps/direction で表現済み。削除
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/TouchableCycleExample.tsx,17,3,,違反,board と cycle の整合は figure-boards.ts の具体データと TouchableCycleExample.test.tsx の初期状態テストにある。削除
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/TouchableCycleExample.tsx,21,1,,違反,useTouchableExample・currentFrame・hintCell と JSX、TouchableCycleExample.test.tsx の巡回テストで表現済み。削除
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/TouchableCycleExample.tsx,38,5,,違反,gap-8 の配置説明。余白をそろえるなら共通の余白トークンで表す。削除
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/TouchableCycleExample/CycleFigure.tsx,15,3,,違反,cycle の型の steps/direction と重複。削除
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/TouchableCycleExample/CycleFigure.tsx,17,3,,違反,returns と renderReturnLineSegment の条件で表現済み。削除
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/TouchableCycleExample/CycleFigure.tsx,19,3,,違反,currentFrame と outlined={index===currentFrame} に明示。削除
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/TouchableCycleExample/CycleFigure.tsx,40,1,,違反,describeCycle の文字列合成と role=img、TouchableCycleExample.test.tsx の読み上げ文検証で表現済み。削除
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/TouchableCycleExample/CycleFigure.tsx,58,1,,違反,returnArrowheadEnds の対応表で表現済み。削除
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/TouchableCycleExample/CycleFigure.tsx,67,1,,一部違反,区切りごとの幅と形状は position 分岐で明示。マス寸法への依存なく両端を中央にそろえるため格子ごとに分ける理由のみ残す
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/TouchableCycleExample/CycleFigure.tsx,99,1,,違反,arrowIcons・returnArrowheadEnds・grid・HowToPlayFigure(size=example) の合成の言い換え。削除
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/TouchableCycleExample/CycleFigure.tsx,124,9,,対象外,Biome の noArrayIndexKey 抑制指令。steps は固定された巡回順で index がコマの位置を識別する説明を伴う。指令として保持
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/TouchableGivenTileExample.test.tsx,17,1,,違反,animate のモックと mock.calls/mock.contexts のアサーションで表現済み。削除
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/TouchableGivenTileExample.test.tsx,27,1,,違反,readVerdict と queryByRole の検索条件に明示。削除
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/TouchableGivenTileExample.test.tsx,44,1,,適合,role では取れない視覚だけの破線を検査するため DOM のクラスを使う理由があり、HowToPlayPressHint の表示と対応。直下の helper に置く
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/TouchableGivenTileExample.test.tsx,49,1,,違反,listPlayedSounds と URL の flac 抽出式の言い換え。削除
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/TouchableGivenTileExample.test.tsx,59,3,,違反,productionShake の名前、TakuzuBoard の operation=invalid、animate.mock.calls の比較で表現済み。削除
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/TouchableGivenTileExample.tsx,10,3,,違反,board の具体値は givenTileStrip と pressedCells にあり、初期状態はテストで検証。削除
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/TouchableGivenTileExample.tsx,19,1,,一部違反,初期判定・揺れ・巡回・凡例は lastTap/rejected と JSX および対応テストで表現済み。押した後は次の手がないため手がかりを消す設計意図は GAME-007 の例の設計へ
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/TouchableGivenTileExample/TileLegend.tsx,8,1,,違反,"legendItems と ScreenDigit(tile=a,given) の JSX に明示。削除"
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/TouchableRuleExample.test.tsx,28,1,,違反,animate のモック・Element.prototype.animate への代入・mock.contexts の検証で表現済み。削除
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/TouchableRuleExample.test.tsx,44,1,,違反,renderInPanel と resettable の JSX で表現済み。削除
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/TouchableRuleExample.test.tsx,49,1,,違反,waitForMarks と VIOLATION_MARK_DELAY_MS の偽タイマー処理で表現済み。削除
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/TouchableRuleExample.test.tsx,60,1,,違反,readVerdict の候補文字列と queryByRole で表現済み。削除
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/TouchableRuleExample.test.tsx,82,1,,違反,listPlayedSounds と flac のファイル名を取り出す式で表現済み。削除
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/TouchableRuleExample.test.tsx,91,1,,違反,readAppearingCells と animate.mock.contexts の絞り込み・contains で表現済み。対象の要素を識別するセレクタは名前付きにする
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/TouchableRuleExample.tsx,23,3,,違反,rule の型および describeOtherViolations の引数と別ルールの表示テストで表現済み。削除
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/TouchableRuleExample.tsx,25,3,,違反,showsTileCounts と tileCounts を渡す分岐で表現済み。削除
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/TouchableRuleExample.tsx,27,3,,違反,marksRowDifferences、HowToPlayFigure と differenceLegend への渡し方に明示。削除
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/TouchableRuleExample.tsx,29,3,,違反,centeredInRowCount の引渡しと HowToPlayFigure の高さ計算の言い換え。削除
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/TouchableRuleExample.tsx,33,1,,違反,waitsForFilledLines の対応表と judgeTakuzuExample、空きの判定テストで表現済み。削除
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/TouchableRuleExample.tsx,51,1,,違反,describeOtherViolations の filter/map/join と undefined の分岐で表現済み。削除
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/TouchableRuleExample.tsx,62,1,,一部違反,本番共有・ヒントの動作は GAME-007・各関数・テストで表現済み。印と判定を同じ描画で替えるため shown.example を共有する理由のみ関連する変数の近くに残し、数と数字の結び付けの意図は遊び方の設計へ
+file,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/TouchableRuleExample/use-shown-verdict.test.ts,,,,候補なし,区分内62番・全58行を確認。TypeScript構文木のトークン間とコメント開始記号の照合で候補0。
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/TouchableRuleExample/use-shown-verdict.ts,9,1,,違反,TakuzuShownVerdict の型と TouchableRuleExample の shown.example の利用で表現済み。削除
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/TouchableRuleExample/use-shown-verdict.ts,15,1,,違反,waits・setTimeout・cleanup・戻り値の分岐および use-shown-verdict.test.ts と TouchableRuleExample.test.tsx のタイミング検証に重複。印と数の同期契約は呼出側の共有とテストへ
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/VerdictCaption.tsx,15,3,,違反,verdict の型と名前の言い換え。削除
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/VerdictCaption.tsx,18,3,,違反,reason を HowToPlayVerdict に渡す実装と describeOtherViolations・表示テストで表現済み。配置は共通部品の責務
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/VerdictCaption.tsx,20,3,,違反,tileCounts の型・renderTileCounts・renderAside の優先分岐で表現済み。排他制約が必要なら union 型で表す
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/VerdictCaption.tsx,22,3,,一部違反,shown/reserved と invisible の説明は重複。凡例の有無で判定が動かないよう場所を残す理由は invisible の行に置く
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/VerdictCaption.tsx,34,1,,一部違反,size/align の値の言い換えは削除。余白を含む箱を字の高さの中央に合わせるための差の計算根拠のみ、定数または式の近くに残す
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/VerdictCaption.tsx,40,1,,違反,renderDifferenceLegend と JSX の言い換え。削除
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/VerdictCaption.tsx,43,5,,適合,aria-hidden の選択理由は別のマスの読み上げ名との重複回避。HowToPlayFigure の getCellName が当該文言を返すことを確認
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/VerdictCaption.tsx,57,1,,違反,renderTileCounts の a/b と overfilledTile による色の分岐で表現済み。削除
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/VerdictCaption.tsx,96,1,,一部違反,共通部品と aside/reason への渡し方は実装済み。判定位置が動かない理由は reserved の処理へ集約し、別ルールの説明を添える設計は GAME-007 へ
+file,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/example-board.test.ts,,,,候補なし,区分内65番・全335行を確認。TypeScript構文木のトークン間とコメント開始記号の照合で候補0。
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/example-board.ts,21,1,,一部違反,左上への配置と本番関数共有は createTakuzuExampleBoard と GAME-007 で表現。空きで埋めることが判定に影響しない理由（rules.ts は空きを連続とせず、個数超過は数字だけを数え、重複は全埋めのみ）は残して配置処理へ
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/example-board.ts,33,1,,違反,TakuzuExampleMarks の型と getTakuzuExampleMarks の変換・対応テストで表現済み。削除
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/example-board.ts,35,3,,違反,runCells と toBoardIndex の変換で表現。座標系は figureCellIndices のような名前または型にする
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/example-board.ts,39,3,,違反,overfilledLines と overfilledInExample の絞り込みで表現済み。削除
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/example-board.ts,41,3,,違反,duplicateLines と duplicateInExample の絞り込みで表現済み。削除
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/example-board.ts,45,1,,違反,counts・overfilledTile の型と getTakuzuExampleLineTileCounts の分岐・テストで表現済み。削除
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/example-board.ts,56,3,,違反,cellIndex の座標系は boardCellIndex の名前や型で明確化可能。toBoardIndex の呼出と重複
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/example-board.ts,58,3,,違反,cell の型と board.cells[cellIndex] で表現済み。削除
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/example-board.ts,60,3,,違反,rejected と isTakuzuGivenCell、固定数字のテストで表現済み。削除
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/example-board.ts,101,1,,違反,listTakuzuExampleCells の Array.from と toBoardIndex に明示。削除
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/example-board.ts,117,1,,違反,tapTakuzuExampleCell の placeTakuzuCell/getNextTakuzuCell と本番遷移との比較テストで表現済み。削除
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/example-board.ts,145,1,,違反,getTakuzuExampleMarks と findTakuzuRuleViolations の呼出・比較テストで表現済み。削除
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/example-board.ts,182,1,,違反,isTakuzuExampleAllowed の名前と否定式で表現済み。削除
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/example-board.ts,187,1,,違反,getTakuzuExampleLineTileCounts の counts と overfilledLines.some の実装・テストで表現済み。削除
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/example-board.ts,202,3,,適合,多い方を選ぶだけでよい数学的根拠（各マスは a/b/null のいずれかで総数が一辺を超えない）が三項演算子だけでは読めない。rules.ts の capacity=length/2 と整合
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/example-board.ts,209,1,,違反,listTakuzuExampleOverfilledTileCells の名前、Set と sort、example-board.test.ts の期待値で表現済み。削除
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/example-board.ts,232,1,,違反,kind の union と tile/count の型、puzzle/rules.ts の実装の言い換え。削除
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/example-board.ts,243,1,,違反,listTakuzuExampleViolations の各 push と配列で順序・種類数が明示。削除
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/example-board.ts,273,1,,違反,TakuzuExampleVerdict の列挙と judgeTakuzuExample の分岐・ケース表で表現済み。削除
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/example-board.ts,281,1,,違反,waitsForFilledLines の名前・対応表・judgeTakuzuExample のテストで表現済み。削除
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/example-board.ts,299,1,,違反,onPath と find の条件および example-board.test.ts の順序違い・2回押し・初期復帰のケースで表現済み。3回押して初期値に戻ると再び手がかりが出るため2回以上という断定も不正確。削除
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/example-board.ts,331,1,,違反,listTakuzuExampleDifferingColumns の rowCount 分岐と top/bottom 条件の言い換え。削除
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/figure-boards.test.tsx,78,1,,違反,pressInOrder と map 内の tapTakuzuExampleCell/listViolationKinds で表現済み。削除
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/figure-boards.test.tsx,89,1,,違反,pressEveryCell の二重ループと kinds.push で表現済み。実際は各マスを単独で3回ずつ押す検査であり任意の押し順・回数ではない。削除し巡回長は定数化可能
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/figure-boards.test.tsx,103,1,,違反,listCellsViolatingOnlyByOnePress と filter 条件の言い換え。削除
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/figure-boards.test.tsx,121,1,,違反,testRuleExampleSet の名前、test.each と各 describe からの呼出で表現済み。削除
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/figure-boards.test.tsx,355,3,,一部違反,空の givens は定義で読める。例を本番サイズに埋める必要性は toBoardIndex の座標系の理由として残すか共通変換を使う
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/figure-boards.test.tsx,385,3,,違反,startFromFirstFrame と reduce 内の cycleTakuzuSessionCell で表現済み。削除
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/figure-boards.test.tsx,402,3,,違反,pressFrames の戻り値型、ループ、getTakuzuSessionCorrectionCount と直後のテストで表現済み。削除
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/figure-boards.ts,3,1,,一部違反,左上配置・本番判定・pressDirection は createTakuzuExampleBoard と型・テストで表現済み。rows の文字符号と pressedCells の2用途は文字列型だけでは読めないため、専用型や名前付き構築関数で表すか必要な符号の契約のみ残す
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/figure-boards.ts,17,1,,違反,TakuzuHowToPlayViolation の列挙値と本番判定の対応で表現済み。削除
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/figure-boards.ts,20,1,,違反,verdict と violates の判別共用体、figure-boards.test.tsx の単一ルール検証で表現済み。削除
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/figure-boards.ts,35,1,,違反,direction/steps の型と具体データ・操作のテストで表現済み。削除
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/figure-boards.ts,41,1,,違反,goalFigure の名前と全盤面のデータ・完成判定テストで表現済み。削除
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/figure-boards.ts,55,1,,違反,rows/pressedCells と図のテストで具体的形・どの姿でも違反しない性質を表現。明るさで識別する決まりは PZL-005 に明記
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/figure-boards.ts,64,1,,違反,run/count/duplicateRuleExamples のデータ、figure-boards.test.tsx の単独違反・押す所・順次操作の検証に重複。縦でも同じルールという遊び方の意図は GAME-007/PZL-005 へ
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/figure-boards.ts,97,1,,違反,frames と pressedCells のデータおよび figure-boards.test.tsx の startFromFirstFrame と pressFrames で検証。削除
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/figure-boards.ts,103,3,,違反,correctionCount の名前と本番 session との比較テストで表現済み。削除
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/figure-boards.ts,107,1,,違反,uncounted/counted の具体データと correctionCount、本番 session による比較テストで表現済み。削除
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/figure-boards.ts,133,1,,違反,cycleSteps と direction=forward、example-board.test.ts の巡回テストで表現済み。削除
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/figure-boards.ts,139,1,,違反,backwardCycleFigures の direction と cycleSteps の共有・テストで表現済み。削除
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/figure-boards.ts,145,1,,違反,cycleTouchBoard の rows/pressedCells と TouchableCycleExample の呼出で表現済み。削除
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/figure-boards.ts,151,1,,違反,backwardCycleTouchBoard の rows/pressedCells/pressDirection で表現済み。削除
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/use-touchable-example.ts,18,1,,違反,TakuzuExampleTap の型の項目と rejected を返す処理で表現済み。削除
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/use-touchable-example.ts,23,3,,違反,lastTap の名前と null の型・初期値の言い換え。削除
+comment,frontend/src/games/takuzu/ui/TakuzuHowToPlayDialog/use-touchable-example.ts,42,1,,一部違反,本番関数・音・変更通知・モードの実装はコードとテストおよび GAME-007 に重複。盤面が変わらない拒否操作でも tap モードでリセットを有効にする理由は changedBy 分岐の直前に、クリア音を流さない契約は進行状態の指定箇所か遊び方の設計へ
+comment,frontend/src/games/takuzu/ui/TakuzuPlay.test.tsx,16,1,,適合,MemoryRouter を使う非自明な依存理由があり、結果画面を描画するテストの wrapper の直前に対応する。リンクの参照先は共通の結果画面
+comment,frontend/src/games/takuzu/ui/TakuzuPlay.test.tsx,28,1,,違反,result のフィールドと score.ts の計算式の言い換え。テスト入力の数値は名前付きデータと計算で表現可能
+comment,frontend/src/games/takuzu/ui/TakuzuPlay.tsx,101,8,,適合,main の px-3 の理由は行列違反の印が盤面外に出るため。TakuzuBoard の印の配置と一致し、余白の指定の直前にある
+comment,frontend/src/games/takuzu/ui/TakuzuTutorial.test.tsx,49,1,,違反,CellPlacement のタプル型と stepPlacements のデータ、tile-names の対応で表現済み。削除
+comment,frontend/src/games/takuzu/ui/TakuzuTutorial.test.tsx,60,1,,違反,remainingPlacements と beforeLastMoveProgress/completedProgress の slice で表現済み。削除
+comment,frontend/src/games/takuzu/ui/TakuzuTutorial.test.tsx,71,1,,違反,towardStepRevealDelayMs の名前と待ち時間を使うテストの期待結果に重複。削除
+comment,frontend/src/games/takuzu/ui/TakuzuTutorial.test.tsx,74,1,,違反,nextStepCueDelayMs と次の印を見せるテストの期待結果で表現済み。削除
+comment,frontend/src/games/takuzu/ui/TakuzuTutorial.test.tsx,77,1,,違反,idlePointerDelayMs と手が止まると指を出すテストで表現済み。削除
+comment,frontend/src/games/takuzu/ui/TakuzuTutorial.test.tsx,80,1,,違反,longIdleMs と手を離した後のテストの advanceTime・印の否定アサーションで表現済み。削除
+comment,frontend/src/games/takuzu/ui/TakuzuTutorial.test.tsx,83,1,,違反,introEnoughMs の名前の言い換え。十分な時間である根拠は演出時間の契約を参照する定数で表す
+comment,frontend/src/games/takuzu/ui/TakuzuTutorial.test.tsx,129,1,,違反,comparedCells の配列と覆いから抜くマスのテストで表現済み。コメントは2行目のみと読めるが実際は2/3行目を含むため削除または名前明確化
+comment,frontend/src/games/takuzu/ui/TakuzuTutorial.test.tsx,196,1,,一部違反,replaceAll の処理はコードで読める。改行が見た目の折返しでありテストのテキスト照合では空白になるという正規化の理由のみ残す
+comment,frontend/src/games/takuzu/ui/TakuzuTutorial.test.tsx,235,1,,違反,pressKeyOnCell と key のリテラル型・keyDown で表現済み。削除
+comment,frontend/src/games/takuzu/ui/TakuzuTutorial.test.tsx,258,1,,違反,getPointedCellPositions と data-tutorial-cue=pointer で表現済み。削除
+comment,frontend/src/games/takuzu/ui/TakuzuTutorial.test.tsx,263,1,,違反,getSpotlitCellPositions と data-tutorial-spotlight で表現済み。削除
+comment,frontend/src/games/takuzu/ui/TakuzuTutorial.test.tsx,268,1,,違反,getScrim と querySelector の null 戻り値型で表現済み。削除
+comment,frontend/src/games/takuzu/ui/TakuzuTutorial.test.tsx,273,1,,適合,印が各行列の両端に1つずつ出るため DOM の件数を2で割る理由があり、getViolatedLineCount の直前に対応

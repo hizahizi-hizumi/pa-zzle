@@ -4,12 +4,11 @@ import {
   gameResultLevelsAscending,
 } from "@/games/result";
 
-/** 各ゲームの実数を一定数の小片に縮約して、異なる問題数を比較できる高さにする。 */
 export function getCollectionTowerTiles(
   game: CollectionGame,
   maxCount: number,
   tileCount: number,
-): { id: string; level: GameResultLevel | null }[] {
+): (GameResultLevel | null)[] {
   const filled =
     game.total === 0
       ? 0
@@ -34,11 +33,9 @@ export function getCollectionTowerTiles(
   const levels = gameResultLevelsAscending.flatMap((level, index) =>
     Array.from({ length: allocated[index] ?? 0 }, () => level),
   );
-  return Array.from({ length: tileCount }, (_, index) => ({
-    id: `brick-${index}`,
-    level:
-      index < tileCount - filled
-        ? null
-        : (levels[index - tileCount + filled] ?? null),
-  }));
+  return Array.from({ length: tileCount }, (_, index) =>
+    index < tileCount - filled
+      ? null
+      : (levels[index - tileCount + filled] ?? null),
+  );
 }

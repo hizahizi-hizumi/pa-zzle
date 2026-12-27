@@ -1,3 +1,4 @@
+import { isNonEmptyString, isRecordObject } from "@pa-zzle/shared/type-guards";
 import {
   type NanpureTechnique,
   nanpureTechniques,
@@ -8,12 +9,11 @@ import {
   type NanpureSolution,
 } from "@/games/nanpure/puzzle/board";
 import { isNanpureSolved } from "@/games/nanpure/puzzle/rules";
+import type { ProblemSeed } from "@/games/problem-seed";
 import {
   isRecordedProblemIdentity,
   type RecordedProblemIdentity,
-} from "@/games/problem-id";
-import type { ProblemSeed } from "@/games/problem-seed";
-import { isNonEmptyString, isRecordObject } from "@/lib/type-guards";
+} from "@/games/recorded-problem-identity";
 
 export type NanpureProblem = {
   clues: NanpureBoard;
@@ -36,15 +36,9 @@ export function assertNanpureProblem(problem: NanpureProblem): void {
   }
 }
 
-/** 生成手順を変えて同じ identity から別の問題ができるようになったら上げる。版 "1" はヒント数を指定した3段階の生成器で、その記録の問題は復元できない。 */
 export const NANPURE_GENERATOR_VERSION = "2";
 
 export type NanpureGenerationConditions = {
-  /**
-   * ヒントを減らすとき、解き切れることを保つのに使ってよい最も深い手筋。
-   * `null` なら手筋で解き切れることは保たず、一意解であることだけを保つ（評価可能範囲の外の問題も作る）。
-   * 生成された問題の難易度はこの値で決めず、できた問題を分析して決める。
-   */
   removalTechniqueLimit: NanpureTechnique | null;
 };
 
@@ -54,7 +48,6 @@ export type NanpureProblemIdentity = {
   conditions: NanpureGenerationConditions;
 };
 
-/** 記録に残した問題の識別情報。生成器の版が今と違う記録も読み込む。 */
 export type NanpureRecordedProblemIdentity = RecordedProblemIdentity;
 
 export type NanpureIdentifiedProblem = {
@@ -74,7 +67,6 @@ export function createNanpureProblemIdentity(
   };
 }
 
-/** 記録など外部から読み戻した値を確かめる。 */
 export function isCurrentNanpureProblemIdentity(
   value: unknown,
 ): value is NanpureProblemIdentity {

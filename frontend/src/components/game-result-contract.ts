@@ -1,10 +1,9 @@
-/** プレイ結果の画面へ渡す表示済みの指標。 */
 export type GameResultMetric = {
   label: string;
   recordMetricId?: string;
   value: string;
   comparison?: {
-    basis: "referenceTime" | "minimumMoves";
+    basis: "referenceTime" | "minimumMoves" | "targetCount";
     difference: number;
     display: string;
   };

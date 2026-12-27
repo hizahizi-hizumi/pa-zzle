@@ -13,7 +13,8 @@ export type ProblemFeatureCountUnit =
   | "か所"
   | "種類"
   | "手"
-  | "枚";
+  | "枚"
+  | "人";
 
 export type ProblemFeatureAxisDisplay = {
   label: string;
@@ -30,7 +31,6 @@ export function formatProblemFeatureCount(
   return `${count}${unit}`;
 }
 
-/** 正方形とは限らない盤面の大きさは、縦と横を取り違えないよう、行と列の数を名前付きで示す。 */
 function formatBoardSize(rows: number, columns: number): string {
   return `${rows}行×${columns}列`;
 }

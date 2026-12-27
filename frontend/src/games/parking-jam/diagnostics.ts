@@ -1,3 +1,4 @@
+import { isRecordObject } from "@pa-zzle/shared/type-guards";
 import {
   createInternalDiagnosticSnapshot,
   type InternalDiagnosticFormat,
@@ -21,12 +22,7 @@ import {
   type ParkingJamIdentifiedProblem,
   type ParkingJamProblemIdentity,
 } from "@/games/parking-jam/problem/problem";
-import { isRecordObject } from "@/lib/type-guards";
 
-/**
- * - `difficultyModelVersion` / `difficultyAssessment`: 診断を開いたときの判定モデルの版と、その問題の判定。
- * - `difficultyAnalysis`: 判定の元にした問題の特徴。
- */
 export type ParkingJamDiagnosticSnapshot = InternalDiagnosticSnapshot<
   "parking-jam",
   ParkingJamDifficulty,
@@ -42,7 +38,7 @@ const parkingJamDiagnosticFormat: InternalDiagnosticFormat<ParkingJamDiagnosticS
     game: "parking-jam",
     parseDifficulty: parseDifficultyLevel,
     isProblemIdentity: isCurrentParkingJamProblemIdentity,
-    // 判定と特徴は診断を開いたときの写しで、問題の再現には identity だけを使う。読み戻しでは形の大枠だけを確かめる。
+    // 診断時の判定と特徴は写しであり、問題の再現には identity だけを使う。
     readDetails({
       difficultyModelVersion,
       difficultyAssessment,

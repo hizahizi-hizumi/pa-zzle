@@ -4,115 +4,91 @@ import type {
 } from "@/games/reflection/puzzle/laser";
 import {
   getReflectionLaserEnd,
-  getReflectionLaserPoints,
+  getReflectionLitTileGap,
   getReflectionOutwardVector,
-  type ReflectionLaserEndInsets,
+  PORT_WIDTH,
   type ReflectionPoint,
 } from "@/games/reflection/ui/board/board-geometry";
+import {
+  CLEAR_LASER_WIDTH,
+  formatLaserPoints,
+  getLaserArrowLength,
+  getLaserArrowTipInset,
+  getLaserLinePath,
+  getLaserWidth,
+} from "@/games/reflection/ui/board/laser-line";
 
 type ReflectionLaserPathProps = {
   size: number;
   entry: ReflectionEntry;
   trace: ReflectionLaserTrace;
-  /** 完成演出で線を伸ばす順番。 */
-  clearStep?: number;
+  endMarksShown: boolean;
 };
 
-const LASER_WIDTH = 0.075;
-/** 入口の印（光路に直交する短い太線）の半分の長さと太さ。 */
-const ENTRY_MARK_HALF_LENGTH = 0.2;
-const ENTRY_MARK_WIDTH = 0.1;
-const ARROW_LENGTH = 0.17;
-const ARROW_HALF_WIDTH = 0.11;
-/**
- * 端の印は盤面の内側に置く。入口の印は外側の縁を、出口の矢印は先を盤面の縁（外枠の内側の縁）にそろえる。
- * 光路の端は印の中に隠れる位置に置き、線の丸い端が印から出ないようにする。
- */
-const LASER_END_INSETS: ReflectionLaserEndInsets = {
-  entry: ENTRY_MARK_WIDTH / 2,
-  exit: ARROW_LENGTH / 2,
-};
-
-function formatPoints(points: readonly ReflectionPoint[]): string {
-  return points.map(({ x, y }) => `${x},${y}`).join(" ");
-}
+const ARROW_HALF_WIDTH_RATIO = 0.66;
+/** 押した外周ヒントの面とすき間なくつながるよう、面の下まで伸ばす長さ。 */
+const ENTRY_MARK_OVERLAP = 0.03;
 
 function getArrowPoints(
   tip: ReflectionPoint,
   { dx, dy }: { dx: number; dy: number },
+  length: number,
 ): string {
-  const base = { x: tip.x - dx * ARROW_LENGTH, y: tip.y - dy * ARROW_LENGTH };
-  return formatPoints([
+  const halfWidth = length * ARROW_HALF_WIDTH_RATIO;
+  const base = { x: tip.x - dx * length, y: tip.y - dy * length };
+  return formatLaserPoints([
     tip,
-    { x: base.x - dy * ARROW_HALF_WIDTH, y: base.y + dx * ARROW_HALF_WIDTH },
-    { x: base.x + dy * ARROW_HALF_WIDTH, y: base.y - dx * ARROW_HALF_WIDTH },
+    { x: base.x - dy * halfWidth, y: base.y + dx * halfWidth },
+    { x: base.x + dy * halfWidth, y: base.y - dx * halfWidth },
   ]);
 }
 
-function getEntryMarkPoints(
-  center: ReflectionPoint,
-  { dx, dy }: { dx: number; dy: number },
-): string {
-  return formatPoints([
-    {
-      x: center.x - dy * ENTRY_MARK_HALF_LENGTH,
-      y: center.y + dx * ENTRY_MARK_HALF_LENGTH,
-    },
-    {
-      x: center.x + dy * ENTRY_MARK_HALF_LENGTH,
-      y: center.y - dx * ENTRY_MARK_HALF_LENGTH,
-    },
-  ]);
-}
-
-/**
- * 1本の光路。座標はマス1辺を1とする図の単位。
- * 光路と端の印は盤面の外枠の内側で止め、外枠をまたいで外へ出さない。
- * 入った位置（押した外周ヒントの前の盤面の縁）に光路と直交する短い太線、外へ出た位置に先が盤面の縁に接する外向きの矢印を置き、向きを示す。
- * 反射は入った位置へ戻って出るので矢印だけ、吸収は入口の印だけになる。
- */
 export function ReflectionLaserPath({
   size,
   entry,
   trace,
-  clearStep,
+  endMarksShown,
 }: ReflectionLaserPathProps) {
-  const points = getReflectionLaserPoints(size, entry, trace, LASER_END_INSETS);
   const { exit } = trace;
+  const entryMarkEnd = -getReflectionLitTileGap(size) - ENTRY_MARK_OVERLAP;
 
   return (
-    <g data-clear-light-step={clearStep}>
-      <polyline
+    <g>
+      <path
         data-laser-line=""
-        points={formatPoints(points)}
+        d={getLaserLinePath(size, entry, trace, endMarksShown)}
         pathLength={1}
         fill="none"
-        stroke="currentColor"
-        strokeWidth={LASER_WIDTH}
-        strokeLinecap="round"
+        strokeWidth={endMarksShown ? getLaserWidth(size) : CLEAR_LASER_WIDTH}
         strokeLinejoin="round"
+        className="stroke-play-own"
       />
-      {trace.outcome === "reflect" ? null : (
+      {endMarksShown ? (
         <polyline
           data-laser-entry=""
-          points={getEntryMarkPoints(
-            getReflectionLaserEnd(size, entry, LASER_END_INSETS.entry),
-            getReflectionOutwardVector(entry.side),
-          )}
+          points={formatLaserPoints([
+            getReflectionLaserEnd(size, entry, 0),
+            getReflectionLaserEnd(size, entry, entryMarkEnd),
+          ])}
+          pathLength={1}
           fill="none"
-          stroke="currentColor"
-          strokeWidth={ENTRY_MARK_WIDTH}
-          strokeLinecap="round"
+          strokeWidth={PORT_WIDTH}
+          className="stroke-play-own"
         />
-      )}
-      {exit ? (
+      ) : null}
+      {endMarksShown && exit ? (
         <polygon
           data-laser-arrow=""
           points={getArrowPoints(
-            getReflectionLaserEnd(size, exit, 0),
+            getReflectionLaserEnd(
+              size,
+              exit,
+              getLaserArrowTipInset(size, trace),
+            ),
             getReflectionOutwardVector(exit.side),
+            getLaserArrowLength(size, trace),
           )}
-          fill="currentColor"
+          className="fill-play-own"
         />
       ) : null}
     </g>

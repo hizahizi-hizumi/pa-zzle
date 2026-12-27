@@ -1,0 +1,8632 @@
+{
+ "generator": "tents_difficulty.candidate（seed ごとに乱数を作り、置けるまで最大400回）",
+ "plan": "I",
+ "endgame": 6,
+ "level_of_deepest": {
+  "P": 1,
+  "A": 2,
+  "R1": 3,
+  "R2": 4,
+  "R3": 4,
+  "W": 5,
+  "C1": 5
+ },
+ "size_ranges": {
+  "1": [
+   6,
+   7
+  ],
+  "2": [
+   7,
+   8
+  ],
+  "3": [
+   8,
+   9
+  ],
+  "4": [
+   9,
+   10
+  ],
+  "5": [
+   10,
+   10
+  ]
+ },
+ "bands": {
+  "1": {
+   "stalls": [
+    1,
+    2
+   ],
+   "pair_stalls": [
+    1,
+    null
+   ],
+   "combining_stalls": [
+    0,
+    null
+   ],
+   "tents_per_reading": [
+    0,
+    1
+   ],
+   "entry": [
+    0.25,
+    0.6
+   ]
+  },
+  "2": {
+   "stalls": [
+    2,
+    4
+   ],
+   "pair_stalls": [
+    1,
+    null
+   ],
+   "combining_stalls": [
+    0,
+    null
+   ],
+   "tents_per_reading": [
+    1,
+    2
+   ],
+   "entry": [
+    0.15,
+    0.5
+   ]
+  },
+  "3": {
+   "stalls": [
+    3,
+    6
+   ],
+   "pair_stalls": [
+    2,
+    null
+   ],
+   "combining_stalls": [
+    1,
+    null
+   ],
+   "tents_per_reading": [
+    2,
+    3
+   ],
+   "entry": [
+    0.1,
+    0.4
+   ]
+  },
+  "4": {
+   "stalls": [
+    4,
+    9
+   ],
+   "pair_stalls": [
+    2,
+    null
+   ],
+   "combining_stalls": [
+    2,
+    null
+   ],
+   "tents_per_reading": [
+    3,
+    5
+   ],
+   "entry": [
+    0,
+    0.3
+   ]
+  },
+  "5": {
+   "stalls": [
+    6,
+    13
+   ],
+   "pair_stalls": [
+    3,
+    null
+   ],
+   "combining_stalls": [
+    3,
+    null
+   ],
+   "tents_per_reading": [
+    4,
+    8
+   ],
+   "entry": [
+    0,
+    0.3
+   ]
+  }
+ },
+ "cases": [
+  {
+   "source": "generated",
+   "seed": 900000,
+   "density": 0.15,
+   "style": "random",
+   "n": 6,
+   "rows": [
+    "..A...",
+    "A.T.TA",
+    "T.....",
+    ".T....",
+    ".A....",
+    "...AT."
+   ],
+   "row_numbers": [
+    1,
+    2,
+    0,
+    0,
+    1,
+    1
+   ],
+   "column_numbers": [
+    1,
+    1,
+    1,
+    1,
+    0,
+    1
+   ],
+   "solutions": 1,
+   "count_nodes": 7,
+   "solved": true,
+   "level": "none",
+   "features": {
+    "deepest": "B",
+    "solvable_without_pairing": true,
+    "pairing_unique": true,
+    "stalls": 0,
+    "pair_stalls": 0,
+    "combining_stalls": 0,
+    "tents_per_reading": 0,
+    "basic_rounds": 4,
+    "entry": 0.4667,
+    "candidates": 15
+   },
+   "stalls": []
+  },
+  {
+   "source": "generated",
+   "seed": 900001,
+   "density": 0.15,
+   "style": "random",
+   "n": 7,
+   "rows": [
+    "AT.....",
+    "..TA...",
+    ".....TA",
+    "...AT..",
+    "....TA.",
+    ".......",
+    "TATA..."
+   ],
+   "row_numbers": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    0,
+    2
+   ],
+   "column_numbers": [
+    1,
+    1,
+    0,
+    3,
+    0,
+    1,
+    1
+   ],
+   "solutions": 1,
+   "count_nodes": 9,
+   "solved": true,
+   "level": "none",
+   "features": {
+    "deepest": "B",
+    "solvable_without_pairing": true,
+    "pairing_unique": true,
+    "stalls": 0,
+    "pair_stalls": 0,
+    "combining_stalls": 0,
+    "tents_per_reading": 0,
+    "basic_rounds": 3,
+    "entry": 0.6471,
+    "candidates": 17
+   },
+   "stalls": []
+  },
+  {
+   "source": "generated",
+   "seed": 900002,
+   "density": 0.15,
+   "style": "random",
+   "n": 8,
+   "rows": [
+    "..TA....",
+    ".A......",
+    "TT...TA.",
+    "A..A....",
+    "T..T..TA",
+    "A.......",
+    ".TATA...",
+    ".....TA."
+   ],
+   "row_numbers": [
+    1,
+    1,
+    1,
+    2,
+    1,
+    1,
+    2,
+    1
+   ],
+   "column_numbers": [
+    2,
+    1,
+    1,
+    2,
+    1,
+    0,
+    2,
+    1
+   ],
+   "solutions": 2,
+   "count_nodes": 25,
+   "solved": false,
+   "level": "none",
+   "left": 4
+  },
+  {
+   "source": "generated",
+   "seed": 900003,
+   "density": 0.15,
+   "style": "random",
+   "n": 9,
+   "rows": [
+    ".TA.A...A",
+    "....T...T",
+    "T.ATATA.T",
+    "A...T...A",
+    ".........",
+    "..T......",
+    "..A......",
+    "T.....T..",
+    "A...ATA.."
+   ],
+   "row_numbers": [
+    3,
+    0,
+    3,
+    2,
+    0,
+    0,
+    1,
+    0,
+    3
+   ],
+   "column_numbers": [
+    2,
+    0,
+    3,
+    0,
+    3,
+    0,
+    2,
+    0,
+    2
+   ],
+   "solutions": 1,
+   "count_nodes": 26,
+   "solved": true,
+   "level": "none",
+   "features": {
+    "deepest": "B",
+    "solvable_without_pairing": true,
+    "pairing_unique": true,
+    "stalls": 0,
+    "pair_stalls": 0,
+    "combining_stalls": 0,
+    "tents_per_reading": 0,
+    "basic_rounds": 3,
+    "entry": 0.6774,
+    "candidates": 31
+   },
+   "stalls": []
+  },
+  {
+   "source": "generated",
+   "seed": 900004,
+   "density": 0.15,
+   "style": "random",
+   "n": 10,
+   "rows": [
+    "...ATA...A",
+    "A....T...T",
+    "T.........",
+    "...A...ATT",
+    "...T.....A",
+    ".TA.TTA...",
+    "....A.T...",
+    ".TA...A...",
+    "T..T...T..",
+    "A..A...A.."
+   ],
+   "row_numbers": [
+    3,
+    1,
+    0,
+    2,
+    1,
+    2,
+    1,
+    2,
+    0,
+    3
+   ],
+   "column_numbers": [
+    2,
+    0,
+    2,
+    3,
+    1,
+    1,
+    2,
+    2,
+    0,
+    2
+   ],
+   "solutions": 1,
+   "count_nodes": 32,
+   "solved": true,
+   "level": "none",
+   "features": {
+    "deepest": "B",
+    "solvable_without_pairing": true,
+    "pairing_unique": true,
+    "stalls": 0,
+    "pair_stalls": 0,
+    "combining_stalls": 0,
+    "tents_per_reading": 0,
+    "basic_rounds": 4,
+    "entry": 0.5122,
+    "candidates": 41
+   },
+   "stalls": []
+  },
+  {
+   "source": "generated",
+   "seed": 900005,
+   "density": 0.175,
+   "style": "random",
+   "n": 6,
+   "rows": [
+    "TA..TA",
+    "....T.",
+    "....A.",
+    "TA....",
+    ".T..AT",
+    ".A...."
+   ],
+   "row_numbers": [
+    2,
+    0,
+    1,
+    1,
+    1,
+    1
+   ],
+   "column_numbers": [
+    0,
+    3,
+    0,
+    0,
+    2,
+    1
+   ],
+   "solutions": 1,
+   "count_nodes": 7,
+   "solved": true,
+   "level": "none",
+   "features": {
+    "deepest": "B",
+    "solvable_without_pairing": true,
+    "pairing_unique": true,
+    "stalls": 0,
+    "pair_stalls": 0,
+    "combining_stalls": 0,
+    "tents_per_reading": 0,
+    "basic_rounds": 2,
+    "entry": 0.9333,
+    "candidates": 15
+   },
+   "stalls": []
+  },
+  {
+   "source": "generated",
+   "seed": 900006,
+   "density": 0.175,
+   "style": "random",
+   "n": 7,
+   "rows": [
+    ".....A.",
+    ".A.ATT.",
+    ".T...AT",
+    ".......",
+    "......A",
+    "TTA.T.T",
+    "A...ATA"
+   ],
+   "row_numbers": [
+    1,
+    2,
+    1,
+    0,
+    1,
+    1,
+    3
+   ],
+   "column_numbers": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    2,
+    2
+   ],
+   "solutions": 1,
+   "count_nodes": 10,
+   "solved": true,
+   "level": "none",
+   "features": {
+    "deepest": "A",
+    "solvable_without_pairing": true,
+    "pairing_unique": true,
+    "stalls": 1,
+    "pair_stalls": 0,
+    "combining_stalls": 0,
+    "tents_per_reading": 2,
+    "basic_rounds": 3,
+    "entry": 0.0909,
+    "candidates": 22
+   },
+   "stalls": [
+    {
+     "tier": "A",
+     "undecided": 20,
+     "decided": 6,
+     "pairing": false,
+     "tents": 2
+    }
+   ]
+  },
+  {
+   "source": "generated",
+   "seed": 900007,
+   "density": 0.175,
+   "style": "random",
+   "n": 8,
+   "rows": [
+    "........",
+    ".AT..TA.",
+    "...A...T",
+    "...T.T.A",
+    "AT...A..",
+    "..TA...T",
+    "T..T.ATA",
+    "A..A...."
+   ],
+   "row_numbers": [
+    0,
+    2,
+    1,
+    1,
+    2,
+    1,
+    2,
+    2
+   ],
+   "column_numbers": [
+    2,
+    1,
+    0,
+    3,
+    0,
+    2,
+    1,
+    2
+   ],
+   "solutions": 1,
+   "count_nodes": 30,
+   "solved": true,
+   "level": "none",
+   "features": {
+    "deepest": "A",
+    "solvable_without_pairing": true,
+    "pairing_unique": true,
+    "stalls": 1,
+    "pair_stalls": 0,
+    "combining_stalls": 0,
+    "tents_per_reading": 1,
+    "basic_rounds": 4,
+    "entry": 0.2727,
+    "candidates": 33
+   },
+   "stalls": [
+    {
+     "tier": "A",
+     "undecided": 24,
+     "decided": 8,
+     "pairing": false,
+     "tents": 1
+    }
+   ]
+  },
+  {
+   "source": "generated",
+   "seed": 900008,
+   "density": 0.175,
+   "style": "random",
+   "n": 9,
+   "rows": [
+    ".AT.....A",
+    "........T",
+    ".A.T.T.TA",
+    ".T.A.A...",
+    ".......T.",
+    "TTA....A.",
+    "A...TA...",
+    "T..AT.T..",
+    "A.....ATA"
+   ],
+   "row_numbers": [
+    2,
+    0,
+    2,
+    2,
+    0,
+    2,
+    2,
+    1,
+    3
+   ],
+   "column_numbers": [
+    2,
+    2,
+    1,
+    2,
+    0,
+    2,
+    1,
+    1,
+    3
+   ],
+   "solutions": 1,
+   "count_nodes": 50,
+   "solved": true,
+   "level": "none",
+   "features": {
+    "deepest": "B",
+    "solvable_without_pairing": true,
+    "pairing_unique": true,
+    "stalls": 0,
+    "pair_stalls": 0,
+    "combining_stalls": 0,
+    "tents_per_reading": 0,
+    "basic_rounds": 4,
+    "entry": 0.2973,
+    "candidates": 37
+   },
+   "stalls": []
+  },
+  {
+   "source": "generated",
+   "seed": 900009,
+   "density": 0.175,
+   "style": "random",
+   "n": 10,
+   "rows": [
+    "AT.A...T.A",
+    "..TT.T.A.T",
+    "..A..A.T..",
+    ".......ATA",
+    ".ATTA.....",
+    "..........",
+    "......TA..",
+    "TA...A.T..",
+    "..T..T.ATA",
+    "ATA..AT..."
+   ],
+   "row_numbers": [
+    3,
+    1,
+    2,
+    2,
+    2,
+    0,
+    1,
+    2,
+    2,
+    3
+   ],
+   "column_numbers": [
+    2,
+    2,
+    2,
+    1,
+    1,
+    3,
+    0,
+    4,
+    0,
+    3
+   ],
+   "solutions": 2,
+   "count_nodes": 34,
+   "solved": false,
+   "level": "none",
+   "left": 4
+  },
+  {
+   "source": "generated",
+   "seed": 900010,
+   "density": 0.2,
+   "style": "random",
+   "n": 6,
+   "rows": [
+    ".AT..A",
+    "...A.T",
+    "..TT..",
+    "..ATA.",
+    ".....T",
+    "..TA.A"
+   ],
+   "row_numbers": [
+    2,
+    1,
+    0,
+    2,
+    0,
+    2
+   ],
+   "column_numbers": [
+    0,
+    1,
+    1,
+    2,
+    1,
+    2
+   ],
+   "solutions": 1,
+   "count_nodes": 11,
+   "solved": true,
+   "level": "none",
+   "features": {
+    "deepest": "B",
+    "solvable_without_pairing": true,
+    "pairing_unique": true,
+    "stalls": 0,
+    "pair_stalls": 0,
+    "combining_stalls": 0,
+    "tents_per_reading": 0,
+    "basic_rounds": 4,
+    "entry": 0.3333,
+    "candidates": 18
+   },
+   "stalls": []
+  },
+  {
+   "source": "generated",
+   "seed": 900011,
+   "density": 0.2,
+   "style": "random",
+   "n": 7,
+   "rows": [
+    "...A...",
+    ".ATT.TA",
+    "...A..T",
+    ".ATTT.A",
+    "T...A..",
+    "ATA....",
+    "....AT."
+   ],
+   "row_numbers": [
+    1,
+    2,
+    1,
+    2,
+    1,
+    2,
+    1
+   ],
+   "column_numbers": [
+    1,
+    2,
+    1,
+    2,
+    2,
+    0,
+    2
+   ],
+   "solutions": 1,
+   "count_nodes": 15,
+   "solved": true,
+   "level": "none",
+   "features": {
+    "deepest": "B",
+    "solvable_without_pairing": true,
+    "pairing_unique": true,
+    "stalls": 0,
+    "pair_stalls": 0,
+    "combining_stalls": 0,
+    "tents_per_reading": 0,
+    "basic_rounds": 5,
+    "entry": 0.1667,
+    "candidates": 24
+   },
+   "stalls": []
+  },
+  {
+   "source": "generated",
+   "seed": 900012,
+   "density": 0.2,
+   "style": "random",
+   "n": 8,
+   "rows": [
+    "ATAT..AT",
+    "T..TA...",
+    "A.A..TA.",
+    "..TT....",
+    ".ATA....",
+    ".....TA.",
+    "........",
+    ".ATATTA."
+   ],
+   "row_numbers": [
+    3,
+    1,
+    3,
+    0,
+    2,
+    1,
+    0,
+    3
+   ],
+   "column_numbers": [
+    2,
+    2,
+    2,
+    2,
+    1,
+    0,
+    4,
+    0
+   ],
+   "solutions": 1,
+   "count_nodes": 13,
+   "solved": true,
+   "level": "none",
+   "features": {
+    "deepest": "B",
+    "solvable_without_pairing": true,
+    "pairing_unique": true,
+    "stalls": 0,
+    "pair_stalls": 0,
+    "combining_stalls": 0,
+    "tents_per_reading": 0,
+    "basic_rounds": 3,
+    "entry": 0.6207,
+    "candidates": 29
+   },
+   "stalls": []
+  },
+  {
+   "source": "generated",
+   "seed": 900013,
+   "density": 0.2,
+   "style": "random",
+   "n": 9,
+   "rows": [
+    "..A...A..",
+    "ATTTA.T..",
+    "..A...ATA",
+    "T.T.....T",
+    "A.....A..",
+    ".T.TA.T.A",
+    ".A......T",
+    "...ATT.T.",
+    "TA...A.A."
+   ],
+   "row_numbers": [
+    2,
+    2,
+    3,
+    0,
+    2,
+    2,
+    1,
+    1,
+    3
+   ],
+   "column_numbers": [
+    2,
+    2,
+    2,
+    1,
+    2,
+    1,
+    3,
+    1,
+    2
+   ],
+   "solutions": 1,
+   "count_nodes": 22,
+   "solved": true,
+   "level": "none",
+   "features": {
+    "deepest": "A",
+    "solvable_without_pairing": true,
+    "pairing_unique": true,
+    "stalls": 1,
+    "pair_stalls": 0,
+    "combining_stalls": 0,
+    "tents_per_reading": 3,
+    "basic_rounds": 5,
+    "entry": 0.0698,
+    "candidates": 43
+   },
+   "stalls": [
+    {
+     "tier": "A",
+     "undecided": 40,
+     "decided": 7,
+     "pairing": false,
+     "tents": 3
+    }
+   ]
+  },
+  {
+   "source": "generated",
+   "seed": 900014,
+   "density": 0.2,
+   "style": "random",
+   "n": 10,
+   "rows": [
+    "...TA.A.TA",
+    ".TA...T...",
+    "A.....AT..",
+    "TT.AT...A.",
+    ".A......T.",
+    "...A...A.A",
+    "...T..TT.T",
+    ".A....A.TA",
+    "TTT..T...T",
+    "A.A..ATA.A"
+   ],
+   "row_numbers": [
+    3,
+    1,
+    2,
+    2,
+    1,
+    3,
+    0,
+    3,
+    0,
+    5
+   ],
+   "column_numbers": [
+    2,
+    2,
+    2,
+    2,
+    1,
+    1,
+    3,
+    2,
+    1,
+    4
+   ],
+   "solutions": 2,
+   "count_nodes": 80,
+   "solved": false,
+   "level": "none",
+   "left": 4
+  },
+  {
+   "source": "generated",
+   "seed": 900015,
+   "density": 0.22,
+   "style": "random",
+   "n": 6,
+   "rows": [
+    "..TA..",
+    "A..T..",
+    "T..A..",
+    ".A..TA",
+    ".TTA..",
+    ".AT.TA"
+   ],
+   "row_numbers": [
+    1,
+    1,
+    1,
+    2,
+    1,
+    2
+   ],
+   "column_numbers": [
+    1,
+    2,
+    0,
+    3,
+    0,
+    2
+   ],
+   "solutions": 1,
+   "count_nodes": 8,
+   "solved": true,
+   "level": "none",
+   "features": {
+    "deepest": "B",
+    "solvable_without_pairing": true,
+    "pairing_unique": true,
+    "stalls": 0,
+    "pair_stalls": 0,
+    "combining_stalls": 0,
+    "tents_per_reading": 0,
+    "basic_rounds": 3,
+    "entry": 0.3684,
+    "candidates": 19
+   },
+   "stalls": []
+  },
+  {
+   "source": "generated",
+   "seed": 900016,
+   "density": 0.22,
+   "style": "random",
+   "n": 7,
+   "rows": [
+    ".A.AT.A",
+    ".T..T.T",
+    "..ATA.T",
+    "AT..T.A",
+    "T.ATA..",
+    "A......",
+    "....TA."
+   ],
+   "row_numbers": [
+    3,
+    0,
+    2,
+    2,
+    2,
+    1,
+    1
+   ],
+   "column_numbers": [
+    2,
+    1,
+    2,
+    1,
+    2,
+    1,
+    2
+   ],
+   "solutions": 1,
+   "count_nodes": 10,
+   "solved": true,
+   "level": "none",
+   "features": {
+    "deepest": "B",
+    "solvable_without_pairing": true,
+    "pairing_unique": true,
+    "stalls": 0,
+    "pair_stalls": 0,
+    "combining_stalls": 0,
+    "tents_per_reading": 0,
+    "basic_rounds": 3,
+    "entry": 0.36,
+    "candidates": 25
+   },
+   "stalls": []
+  },
+  {
+   "source": "generated",
+   "seed": 900017,
+   "density": 0.22,
+   "style": "random",
+   "n": 8,
+   "rows": [
+    "A.AT.ATA",
+    "T....T.T",
+    "ATAT...A",
+    "....AT..",
+    "TA....A.",
+    "......T.",
+    ".TTA.AT.",
+    ".A....TA"
+   ],
+   "row_numbers": [
+    4,
+    0,
+    3,
+    1,
+    2,
+    0,
+    2,
+    2
+   ],
+   "column_numbers": [
+    2,
+    2,
+    2,
+    1,
+    1,
+    2,
+    1,
+    3
+   ],
+   "solutions": 2,
+   "count_nodes": 26,
+   "solved": false,
+   "level": "none",
+   "left": 4
+  },
+  {
+   "source": "generated",
+   "seed": 900018,
+   "density": 0.22,
+   "style": "random",
+   "n": 9,
+   "rows": [
+    "......A.A",
+    "TA.TA.T.T",
+    ".T...TTA.",
+    ".A.A.A...",
+    "...T..TA.",
+    "A....AT..",
+    "T.TA...TA",
+    "A.T.T.T..",
+    "T.A.A.ATA"
+   ],
+   "row_numbers": [
+    2,
+    2,
+    1,
+    3,
+    1,
+    2,
+    2,
+    1,
+    4
+   ],
+   "column_numbers": [
+    2,
+    2,
+    1,
+    2,
+    2,
+    2,
+    2,
+    2,
+    3
+   ],
+   "solutions": 1,
+   "count_nodes": 49,
+   "solved": true,
+   "level": "none",
+   "features": {
+    "deepest": "A",
+    "solvable_without_pairing": true,
+    "pairing_unique": true,
+    "stalls": 1,
+    "pair_stalls": 0,
+    "combining_stalls": 0,
+    "tents_per_reading": 1,
+    "basic_rounds": 5,
+    "entry": 0.0,
+    "candidates": 43
+   },
+   "stalls": [
+    {
+     "tier": "A",
+     "undecided": 43,
+     "decided": 17,
+     "pairing": false,
+     "tents": 1
+    }
+   ]
+  },
+  {
+   "source": "generated",
+   "seed": 900019,
+   "density": 0.22,
+   "style": "random",
+   "n": 10,
+   "rows": [
+    ".ATA.T...A",
+    ".T.T.A.ATT",
+    ".A...T..TA",
+    "...ATA.AT.",
+    ".A........",
+    ".T.AT.AT.A",
+    ".AT......T",
+    "....A..ATA",
+    "T...T.TT..",
+    "A.TA..ATA."
+   ],
+   "row_numbers": [
+    3,
+    2,
+    2,
+    3,
+    1,
+    3,
+    1,
+    3,
+    0,
+    4
+   ],
+   "column_numbers": [
+    1,
+    4,
+    0,
+    4,
+    1,
+    2,
+    2,
+    3,
+    1,
+    4
+   ],
+   "solutions": 1,
+   "count_nodes": 32,
+   "solved": true,
+   "level": "none",
+   "features": {
+    "deepest": "P",
+    "solvable_without_pairing": true,
+    "pairing_unique": true,
+    "stalls": 1,
+    "pair_stalls": 1,
+    "combining_stalls": 0,
+    "tents_per_reading": 1,
+    "basic_rounds": 11,
+    "entry": 0.1481,
+    "candidates": 54
+   },
+   "stalls": [
+    {
+     "tier": "P",
+     "undecided": 41,
+     "decided": 2,
+     "pairing": true,
+     "tents": 1
+    }
+   ]
+  },
+  {
+   "source": "generated",
+   "seed": 900020,
+   "density": 0.15,
+   "style": "shared",
+   "n": 6,
+   "rows": [
+    "TA..TA",
+    "......",
+    "....T.",
+    "..T.A.",
+    "..A.T.",
+    "....A."
+   ],
+   "row_numbers": [
+    2,
+    0,
+    0,
+    1,
+    1,
+    1
+   ],
+   "column_numbers": [
+    0,
+    1,
+    1,
+    0,
+    2,
+    1
+   ],
+   "solutions": 1,
+   "count_nodes": 7,
+   "solved": true,
+   "level": "none",
+   "features": {
+    "deepest": "B",
+    "solvable_without_pairing": true,
+    "pairing_unique": true,
+    "stalls": 0,
+    "pair_stalls": 0,
+    "combining_stalls": 0,
+    "tents_per_reading": 0,
+    "basic_rounds": 2,
+    "entry": 0.6667,
+    "candidates": 15
+   },
+   "stalls": []
+  },
+  {
+   "source": "generated",
+   "seed": 900021,
+   "density": 0.15,
+   "style": "shared",
+   "n": 7,
+   "rows": [
+    "...AT.A",
+    ".AT...T",
+    ".....A.",
+    "....TT.",
+    "A...A..",
+    "T......",
+    ".TA...."
+   ],
+   "row_numbers": [
+    2,
+    1,
+    1,
+    0,
+    2,
+    0,
+    1
+   ],
+   "column_numbers": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "solutions": 2,
+   "count_nodes": 20,
+   "solved": false,
+   "level": "none",
+   "left": 4
+  },
+  {
+   "source": "generated",
+   "seed": 900022,
+   "density": 0.15,
+   "style": "shared",
+   "n": 8,
+   "rows": [
+    "........",
+    ".TA..T..",
+    "A....A..",
+    "T...T..A",
+    "A...A..T",
+    "T.....AT",
+    "ATA.....",
+    "T...AT.."
+   ],
+   "row_numbers": [
+    0,
+    1,
+    2,
+    1,
+    2,
+    1,
+    2,
+    1
+   ],
+   "column_numbers": [
+    3,
+    0,
+    2,
+    0,
+    2,
+    1,
+    1,
+    1
+   ],
+   "solutions": 1,
+   "count_nodes": 12,
+   "solved": true,
+   "level": "none",
+   "features": {
+    "deepest": "B",
+    "solvable_without_pairing": true,
+    "pairing_unique": true,
+    "stalls": 0,
+    "pair_stalls": 0,
+    "combining_stalls": 0,
+    "tents_per_reading": 0,
+    "basic_rounds": 4,
+    "entry": 0.3462,
+    "candidates": 26
+   },
+   "stalls": []
+  },
+  {
+   "source": "generated",
+   "seed": 900023,
+   "density": 0.15,
+   "style": "shared",
+   "n": 9,
+   "rows": [
+    "TA.......",
+    "......ATT",
+    "AT......A",
+    "..A.TA...",
+    "..T...T..",
+    "TA....A..",
+    "......T..",
+    "ATATA.A..",
+    "T........"
+   ],
+   "row_numbers": [
+    1,
+    1,
+    2,
+    2,
+    0,
+    2,
+    0,
+    4,
+    0
+   ],
+   "column_numbers": [
+    2,
+    2,
+    2,
+    0,
+    1,
+    1,
+    3,
+    0,
+    1
+   ],
+   "solutions": 1,
+   "count_nodes": 19,
+   "solved": true,
+   "level": "none",
+   "features": {
+    "deepest": "B",
+    "solvable_without_pairing": true,
+    "pairing_unique": true,
+    "stalls": 0,
+    "pair_stalls": 0,
+    "combining_stalls": 0,
+    "tents_per_reading": 0,
+    "basic_rounds": 5,
+    "entry": 0.5556,
+    "candidates": 36
+   },
+   "stalls": []
+  },
+  {
+   "source": "generated",
+   "seed": 900024,
+   "density": 0.15,
+   "style": "shared",
+   "n": 10,
+   "rows": [
+    "..A.......",
+    "T.T..AT...",
+    "A.T.....A.",
+    "..ATA.T.T.",
+    "..T...ATA.",
+    "..A.......",
+    "A........A",
+    "T.TA..TA.T",
+    "A.........",
+    "T..TA....."
+   ],
+   "row_numbers": [
+    1,
+    1,
+    2,
+    2,
+    2,
+    1,
+    2,
+    2,
+    1,
+    1
+   ],
+   "column_numbers": [
+    3,
+    0,
+    3,
+    1,
+    2,
+    1,
+    1,
+    1,
+    2,
+    1
+   ],
+   "solutions": 1,
+   "count_nodes": 30,
+   "solved": true,
+   "level": "none",
+   "features": {
+    "deepest": "B",
+    "solvable_without_pairing": true,
+    "pairing_unique": true,
+    "stalls": 0,
+    "pair_stalls": 0,
+    "combining_stalls": 0,
+    "tents_per_reading": 0,
+    "basic_rounds": 6,
+    "entry": 0.275,
+    "candidates": 40
+   },
+   "stalls": []
+  },
+  {
+   "source": "generated",
+   "seed": 900025,
+   "density": 0.175,
+   "style": "shared",
+   "n": 6,
+   "rows": [
+    "TA....",
+    ".T..AT",
+    ".A....",
+    "..TATA",
+    "....T.",
+    "....A."
+   ],
+   "row_numbers": [
+    1,
+    1,
+    1,
+    2,
+    0,
+    1
+   ],
+   "column_numbers": [
+    0,
+    2,
+    0,
+    1,
+    2,
+    1
+   ],
+   "solutions": 1,
+   "count_nodes": 8,
+   "solved": true,
+   "level": "none",
+   "features": {
+    "deepest": "B",
+    "solvable_without_pairing": true,
+    "pairing_unique": true,
+    "stalls": 0,
+    "pair_stalls": 0,
+    "combining_stalls": 0,
+    "tents_per_reading": 0,
+    "basic_rounds": 3,
+    "entry": 0.4375,
+    "candidates": 16
+   },
+   "stalls": []
+  },
+  {
+   "source": "generated",
+   "seed": 900026,
+   "density": 0.175,
+   "style": "shared",
+   "n": 7,
+   "rows": [
+    "..TATA.",
+    "TA.T...",
+    "...A...",
+    ".....A.",
+    "..A..T.",
+    "T.T..AT",
+    "ATA...."
+   ],
+   "row_numbers": [
+    2,
+    1,
+    1,
+    1,
+    1,
+    1,
+    2
+   ],
+   "column_numbers": [
+    1,
+    1,
+    2,
+    2,
+    0,
+    3,
+    0
+   ],
+   "solutions": 1,
+   "count_nodes": 13,
+   "solved": true,
+   "level": "none",
+   "features": {
+    "deepest": "B",
+    "solvable_without_pairing": true,
+    "pairing_unique": true,
+    "stalls": 0,
+    "pair_stalls": 0,
+    "combining_stalls": 0,
+    "tents_per_reading": 0,
+    "basic_rounds": 4,
+    "entry": 0.35,
+    "candidates": 20
+   },
+   "stalls": []
+  },
+  {
+   "source": "generated",
+   "seed": 900027,
+   "density": 0.175,
+   "style": "shared",
+   "n": 8,
+   "rows": [
+    "A...AT..",
+    "T......T",
+    ".......A",
+    ".ATA....",
+    "...T....",
+    "..A...A.",
+    "T.T.ATT.",
+    "ATA...AT"
+   ],
+   "row_numbers": [
+    2,
+    0,
+    1,
+    2,
+    0,
+    2,
+    1,
+    3
+   ],
+   "column_numbers": [
+    2,
+    1,
+    2,
+    1,
+    2,
+    0,
+    2,
+    1
+   ],
+   "solutions": 1,
+   "count_nodes": 20,
+   "solved": true,
+   "level": "none",
+   "features": {
+    "deepest": "B",
+    "solvable_without_pairing": true,
+    "pairing_unique": true,
+    "stalls": 0,
+    "pair_stalls": 0,
+    "combining_stalls": 0,
+    "tents_per_reading": 0,
+    "basic_rounds": 4,
+    "entry": 0.4074,
+    "candidates": 27
+   },
+   "stalls": []
+  },
+  {
+   "source": "generated",
+   "seed": 900028,
+   "density": 0.175,
+   "style": "shared",
+   "n": 9,
+   "rows": [
+    "TATA.....",
+    ".....ATAT",
+    ".....T...",
+    "A....A...",
+    "T.TA..TTA",
+    "A.....A..",
+    "T........",
+    "AT.A...TA",
+    "...T.AT.."
+   ],
+   "row_numbers": [
+    2,
+    2,
+    0,
+    2,
+    2,
+    2,
+    0,
+    3,
+    1
+   ],
+   "column_numbers": [
+    3,
+    1,
+    0,
+    3,
+    0,
+    3,
+    1,
+    1,
+    2
+   ],
+   "solutions": 1,
+   "count_nodes": 29,
+   "solved": true,
+   "level": "none",
+   "features": {
+    "deepest": "A",
+    "solvable_without_pairing": true,
+    "pairing_unique": true,
+    "stalls": 1,
+    "pair_stalls": 0,
+    "combining_stalls": 0,
+    "tents_per_reading": 2,
+    "basic_rounds": 4,
+    "entry": 0.3889,
+    "candidates": 36
+   },
+   "stalls": [
+    {
+     "tier": "A",
+     "undecided": 22,
+     "decided": 8,
+     "pairing": false,
+     "tents": 2
+    }
+   ]
+  },
+  {
+   "source": "generated",
+   "seed": 900029,
+   "density": 0.175,
+   "style": "shared",
+   "n": 10,
+   "rows": [
+    "..ATATATA.",
+    "..T..T....",
+    "ATAT.A....",
+    ".......A..",
+    ".......TTA",
+    "ATTA..AT..",
+    "T.........",
+    "A.T..ATA..",
+    "..A..T.TT.",
+    ".....A..A."
+   ],
+   "row_numbers": [
+    4,
+    0,
+    3,
+    1,
+    1,
+    3,
+    0,
+    3,
+    1,
+    2
+   ],
+   "column_numbers": [
+    3,
+    0,
+    3,
+    1,
+    1,
+    3,
+    2,
+    2,
+    2,
+    1
+   ],
+   "solutions": 2,
+   "count_nodes": 20,
+   "solved": false,
+   "level": "none",
+   "left": 11
+  },
+  {
+   "source": "generated",
+   "seed": 900030,
+   "density": 0.2,
+   "style": "shared",
+   "n": 6,
+   "rows": [
+    "..ATA.",
+    "T...T.",
+    "A.....",
+    "..A...",
+    "T.T.AT",
+    "ATA..."
+   ],
+   "row_numbers": [
+    2,
+    0,
+    1,
+    1,
+    1,
+    2
+   ],
+   "column_numbers": [
+    2,
+    0,
+    3,
+    0,
+    2,
+    0
+   ],
+   "solutions": 2,
+   "count_nodes": 14,
+   "solved": false,
+   "level": "none",
+   "left": 4
+  },
+  {
+   "source": "generated",
+   "seed": 900031,
+   "density": 0.2,
+   "style": "shared",
+   "n": 7,
+   "rows": [
+    "..TA...",
+    "TA.T..A",
+    "...A..T",
+    ".......",
+    "..ATATA",
+    "..T.T.T",
+    "ATA...A"
+   ],
+   "row_numbers": [
+    1,
+    2,
+    1,
+    0,
+    3,
+    0,
+    3
+   ],
+   "column_numbers": [
+    1,
+    1,
+    2,
+    2,
+    1,
+    0,
+    3
+   ],
+   "solutions": 1,
+   "count_nodes": 15,
+   "solved": true,
+   "level": "none",
+   "features": {
+    "deepest": "B",
+    "solvable_without_pairing": true,
+    "pairing_unique": true,
+    "stalls": 0,
+    "pair_stalls": 0,
+    "combining_stalls": 0,
+    "tents_per_reading": 0,
+    "basic_rounds": 3,
+    "entry": 0.4348,
+    "candidates": 23
+   },
+   "stalls": []
+  },
+  {
+   "source": "generated",
+   "seed": 900032,
+   "density": 0.2,
+   "style": "shared",
+   "n": 8,
+   "rows": [
+    "..ATA...",
+    "..T.TTA.",
+    "ATATA...",
+    "T.......",
+    "ATA..T.A",
+    ".....A.T",
+    ".ATAT..A",
+    ".......T"
+   ],
+   "row_numbers": [
+    2,
+    1,
+    3,
+    0,
+    3,
+    1,
+    3,
+    0
+   ],
+   "column_numbers": [
+    2,
+    1,
+    3,
+    1,
+    2,
+    1,
+    1,
+    2
+   ],
+   "solutions": 1,
+   "count_nodes": 10,
+   "solved": true,
+   "level": "none",
+   "features": {
+    "deepest": "B",
+    "solvable_without_pairing": true,
+    "pairing_unique": false,
+    "stalls": 0,
+    "pair_stalls": 0,
+    "combining_stalls": 0,
+    "tents_per_reading": 0,
+    "basic_rounds": 5,
+    "entry": 0.4667,
+    "candidates": 30
+   },
+   "stalls": []
+  },
+  {
+   "source": "generated",
+   "seed": 900033,
+   "density": 0.2,
+   "style": "shared",
+   "n": 9,
+   "rows": [
+    "AT...ATA.",
+    "T.A..T.T.",
+    "A.T..ATA.",
+    "........T",
+    ".TATA.ATA",
+    "......T..",
+    ".A....A..",
+    "TT.T..T..",
+    "A..A..A.."
+   ],
+   "row_numbers": [
+    3,
+    1,
+    3,
+    0,
+    4,
+    0,
+    2,
+    0,
+    3
+   ],
+   "column_numbers": [
+    3,
+    1,
+    2,
+    1,
+    1,
+    2,
+    3,
+    2,
+    1
+   ],
+   "solutions": 2,
+   "count_nodes": 33,
+   "solved": false,
+   "level": "none",
+   "left": 4
+  },
+  {
+   "source": "generated",
+   "seed": 900034,
+   "density": 0.2,
+   "style": "shared",
+   "n": 10,
+   "rows": [
+    "A.......A.",
+    "T..ATA..T.",
+    "T..T.T..A.",
+    "A..ATA..T.",
+    "T....T.TA.",
+    "A.A..A....",
+    "T.T....ATA",
+    "ATA...T..T",
+    "T...ATA.TA",
+    "A........."
+   ],
+   "row_numbers": [
+    2,
+    2,
+    1,
+    3,
+    1,
+    3,
+    2,
+    2,
+    3,
+    1
+   ],
+   "column_numbers": [
+    5,
+    0,
+    2,
+    2,
+    1,
+    3,
+    1,
+    1,
+    3,
+    2
+   ],
+   "solutions": 1,
+   "count_nodes": 16,
+   "solved": true,
+   "level": "none",
+   "features": {
+    "deepest": "P",
+    "solvable_without_pairing": true,
+    "pairing_unique": false,
+    "stalls": 1,
+    "pair_stalls": 1,
+    "combining_stalls": 0,
+    "tents_per_reading": 1,
+    "basic_rounds": 6,
+    "entry": 0.2222,
+    "candidates": 45
+   },
+   "stalls": [
+    {
+     "tier": "P",
+     "undecided": 33,
+     "decided": 1,
+     "pairing": true,
+     "tents": 1
+    }
+   ]
+  },
+  {
+   "source": "generated",
+   "seed": 900035,
+   "density": 0.22,
+   "style": "shared",
+   "n": 6,
+   "rows": [
+    ".A....",
+    ".T..A.",
+    "AT..T.",
+    "..ATAT",
+    "T..T..",
+    "A..ATA"
+   ],
+   "row_numbers": [
+    1,
+    1,
+    1,
+    2,
+    0,
+    3
+   ],
+   "column_numbers": [
+    2,
+    1,
+    1,
+    1,
+    2,
+    1
+   ],
+   "solutions": 1,
+   "count_nodes": 11,
+   "solved": true,
+   "level": "none",
+   "features": {
+    "deepest": "P",
+    "solvable_without_pairing": false,
+    "pairing_unique": true,
+    "stalls": 1,
+    "pair_stalls": 1,
+    "combining_stalls": 0,
+    "tents_per_reading": 1,
+    "basic_rounds": 3,
+    "entry": 0.5263,
+    "candidates": 19
+   },
+   "stalls": [
+    {
+     "tier": "P",
+     "undecided": 4,
+     "decided": 2,
+     "pairing": true,
+     "tents": 1
+    }
+   ]
+  },
+  {
+   "source": "generated",
+   "seed": 900036,
+   "density": 0.22,
+   "style": "shared",
+   "n": 7,
+   "rows": [
+    "A..A.A.",
+    "T..T.T.",
+    "..TATA.",
+    ".ATT..T",
+    "...A..A",
+    "A....T.",
+    "T.AT.A."
+   ],
+   "row_numbers": [
+    3,
+    0,
+    2,
+    1,
+    2,
+    1,
+    2
+   ],
+   "column_numbers": [
+    2,
+    1,
+    1,
+    3,
+    0,
+    3,
+    1
+   ],
+   "solutions": 1,
+   "count_nodes": 21,
+   "solved": true,
+   "level": 1,
+   "features": {
+    "deepest": "P",
+    "solvable_without_pairing": false,
+    "pairing_unique": true,
+    "stalls": 2,
+    "pair_stalls": 2,
+    "combining_stalls": 0,
+    "tents_per_reading": 1,
+    "basic_rounds": 7,
+    "entry": 0.3704,
+    "candidates": 27
+   },
+   "stalls": [
+    {
+     "tier": "P",
+     "undecided": 17,
+     "decided": 1,
+     "pairing": true,
+     "tents": 1
+    },
+    {
+     "tier": "P",
+     "undecided": 4,
+     "decided": 2,
+     "pairing": true,
+     "tents": 1
+    }
+   ]
+  },
+  {
+   "source": "generated",
+   "seed": 900037,
+   "density": 0.22,
+   "style": "shared",
+   "n": 8,
+   "rows": [
+    "ATATAT..",
+    ".T..T.A.",
+    ".A..A.T.",
+    "........",
+    "..A...TA",
+    "A.T..A.T",
+    "TT.ATT.A",
+    ".A...AT."
+   ],
+   "row_numbers": [
+    3,
+    1,
+    2,
+    0,
+    2,
+    2,
+    2,
+    2
+   ],
+   "column_numbers": [
+    2,
+    2,
+    2,
+    1,
+    2,
+    2,
+    1,
+    2
+   ],
+   "solutions": 1,
+   "count_nodes": 42,
+   "solved": true,
+   "level": "none",
+   "features": {
+    "deepest": "A",
+    "solvable_without_pairing": true,
+    "pairing_unique": true,
+    "stalls": 1,
+    "pair_stalls": 0,
+    "combining_stalls": 0,
+    "tents_per_reading": 2,
+    "basic_rounds": 4,
+    "entry": 0.0312,
+    "candidates": 32
+   },
+   "stalls": [
+    {
+     "tier": "A",
+     "undecided": 31,
+     "decided": 7,
+     "pairing": false,
+     "tents": 2
+    }
+   ]
+  },
+  {
+   "source": "generated",
+   "seed": 900038,
+   "density": 0.22,
+   "style": "shared",
+   "n": 9,
+   "rows": [
+    "...A.T..A",
+    ".ATT.A..T",
+    ".......TA",
+    "..ATATA.T",
+    "A.T...T.A",
+    "T.A.TTA..",
+    "AT..A.T..",
+    "......A.T",
+    "TATA....A"
+   ],
+   "row_numbers": [
+    2,
+    2,
+    1,
+    3,
+    2,
+    2,
+    2,
+    1,
+    3
+   ],
+   "column_numbers": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    1,
+    3,
+    0,
+    4
+   ],
+   "solutions": 1,
+   "count_nodes": 33,
+   "solved": true,
+   "level": "none",
+   "features": {
+    "deepest": "B",
+    "solvable_without_pairing": true,
+    "pairing_unique": true,
+    "stalls": 0,
+    "pair_stalls": 0,
+    "combining_stalls": 0,
+    "tents_per_reading": 0,
+    "basic_rounds": 5,
+    "entry": 0.2558,
+    "candidates": 43
+   },
+   "stalls": []
+  },
+  {
+   "source": "generated",
+   "seed": 900039,
+   "density": 0.22,
+   "style": "shared",
+   "n": 10,
+   "rows": [
+    ".ATATATA.A",
+    ".T.......T",
+    ".A..ATA..A",
+    ".T..T....T",
+    ".AT.A..A.A",
+    ".T..T..T.T",
+    ".A...ATATA",
+    ".T.AT....T",
+    ".A....T..T",
+    "....ATA..A"
+   ],
+   "row_numbers": [
+    5,
+    0,
+    4,
+    0,
+    4,
+    0,
+    4,
+    1,
+    1,
+    3
+   ],
+   "column_numbers": [
+    0,
+    5,
+    0,
+    2,
+    3,
+    2,
+    2,
+    3,
+    0,
+    5
+   ],
+   "solutions": 1,
+   "count_nodes": 15,
+   "solved": true,
+   "level": "none",
+   "features": {
+    "deepest": "P",
+    "solvable_without_pairing": true,
+    "pairing_unique": true,
+    "stalls": 1,
+    "pair_stalls": 1,
+    "combining_stalls": 0,
+    "tents_per_reading": 1,
+    "basic_rounds": 3,
+    "entry": 0.82,
+    "candidates": 50
+   },
+   "stalls": [
+    {
+     "tier": "P",
+     "undecided": 6,
+     "decided": 2,
+     "pairing": true,
+     "tents": 1
+    }
+   ]
+  },
+  {
+   "source": "generated",
+   "seed": 900040,
+   "density": 0.15,
+   "style": "apart",
+   "n": 6,
+   "rows": [
+    "..TA..",
+    "......",
+    "..A.A.",
+    "ATT.T.",
+    "....T.",
+    "....A."
+   ],
+   "row_numbers": [
+    1,
+    0,
+    2,
+    1,
+    0,
+    1
+   ],
+   "column_numbers": [
+    1,
+    0,
+    1,
+    1,
+    2,
+    0
+   ],
+   "solutions": 1,
+   "count_nodes": 7,
+   "solved": true,
+   "level": "none",
+   "features": {
+    "deepest": "B",
+    "solvable_without_pairing": true,
+    "pairing_unique": true,
+    "stalls": 0,
+    "pair_stalls": 0,
+    "combining_stalls": 0,
+    "tents_per_reading": 0,
+    "basic_rounds": 2,
+    "entry": 0.8571,
+    "candidates": 14
+   },
+   "stalls": []
+  },
+  {
+   "source": "generated",
+   "seed": 900041,
+   "density": 0.15,
+   "style": "apart",
+   "n": 7,
+   "rows": [
+    "A......",
+    "TT...AT",
+    ".A.A...",
+    "...T...",
+    "..AT...",
+    "......A",
+    "..TA..T"
+   ],
+   "row_numbers": [
+    1,
+    1,
+    2,
+    0,
+    1,
+    1,
+    1
+   ],
+   "column_numbers": [
+    1,
+    1,
+    1,
+    2,
+    0,
+    1,
+    1
+   ],
+   "solutions": 2,
+   "count_nodes": 16,
+   "solved": false,
+   "level": "none",
+   "left": 4
+  },
+  {
+   "source": "generated",
+   "seed": 900042,
+   "density": 0.15,
+   "style": "apart",
+   "n": 8,
+   "rows": [
+    "......T.",
+    "TA....A.",
+    "...A....",
+    ".A.T.T.A",
+    ".T...A.T",
+    "AT.....T",
+    "....TA.A",
+    "...AT..."
+   ],
+   "row_numbers": [
+    0,
+    2,
+    1,
+    2,
+    1,
+    1,
+    2,
+    1
+   ],
+   "column_numbers": [
+    1,
+    2,
+    0,
+    2,
+    0,
+    2,
+    1,
+    2
+   ],
+   "solutions": 2,
+   "count_nodes": 11,
+   "solved": false,
+   "level": "none",
+   "left": 4
+  },
+  {
+   "source": "generated",
+   "seed": 900043,
+   "density": 0.15,
+   "style": "apart",
+   "n": 9,
+   "rows": [
+    "...TA...A",
+    ".A......T",
+    "TTT.A....",
+    "A.A.T..AT",
+    "....T....",
+    "....A..TA",
+    ".T.......",
+    ".A..A...A",
+    "....T...T"
+   ],
+   "row_numbers": [
+    2,
+    1,
+    1,
+    3,
+    0,
+    2,
+    0,
+    3,
+    0
+   ],
+   "column_numbers": [
+    1,
+    2,
+    1,
+    0,
+    4,
+    0,
+    0,
+    1,
+    3
+   ],
+   "solutions": 1,
+   "count_nodes": 26,
+   "solved": true,
+   "level": "none",
+   "features": {
+    "deepest": "A",
+    "solvable_without_pairing": true,
+    "pairing_unique": true,
+    "stalls": 1,
+    "pair_stalls": 0,
+    "combining_stalls": 0,
+    "tents_per_reading": 2,
+    "basic_rounds": 5,
+    "entry": 0.6176,
+    "candidates": 34
+   },
+   "stalls": [
+    {
+     "tier": "A",
+     "undecided": 6,
+     "decided": 3,
+     "pairing": false,
+     "tents": 2
+    }
+   ]
+  },
+  {
+   "source": "generated",
+   "seed": 900044,
+   "density": 0.15,
+   "style": "apart",
+   "n": 10,
+   "rows": [
+    "...T.TA...",
+    "AT.A.....A",
+    ".....AT..T",
+    "AT....TTA.",
+    "......A...",
+    "AT.......T",
+    "...A.A...A",
+    "A..T.T....",
+    "T.....A..A",
+    "......T..T"
+   ],
+   "row_numbers": [
+    1,
+    3,
+    1,
+    2,
+    1,
+    1,
+    3,
+    1,
+    2,
+    0
+   ],
+   "column_numbers": [
+    4,
+    0,
+    0,
+    2,
+    0,
+    2,
+    3,
+    0,
+    1,
+    3
+   ],
+   "solutions": 1,
+   "count_nodes": 12,
+   "solved": true,
+   "level": "none",
+   "features": {
+    "deepest": "B",
+    "solvable_without_pairing": true,
+    "pairing_unique": true,
+    "stalls": 0,
+    "pair_stalls": 0,
+    "combining_stalls": 0,
+    "tents_per_reading": 0,
+    "basic_rounds": 3,
+    "entry": 0.4186,
+    "candidates": 43
+   },
+   "stalls": []
+  },
+  {
+   "source": "generated",
+   "seed": 900045,
+   "density": 0.175,
+   "style": "apart",
+   "n": 6,
+   "rows": [
+    "......",
+    ".A..AT",
+    ".T....",
+    "T.A..A",
+    "A.T..T",
+    "....AT"
+   ],
+   "row_numbers": [
+    0,
+    2,
+    0,
+    2,
+    1,
+    1
+   ],
+   "column_numbers": [
+    1,
+    1,
+    1,
+    0,
+    2,
+    1
+   ],
+   "solutions": 1,
+   "count_nodes": 7,
+   "solved": true,
+   "level": "none",
+   "features": {
+    "deepest": "B",
+    "solvable_without_pairing": true,
+    "pairing_unique": true,
+    "stalls": 0,
+    "pair_stalls": 0,
+    "combining_stalls": 0,
+    "tents_per_reading": 0,
+    "basic_rounds": 3,
+    "entry": 0.6,
+    "candidates": 15
+   },
+   "stalls": []
+  },
+  {
+   "source": "generated",
+   "seed": 900046,
+   "density": 0.175,
+   "style": "apart",
+   "n": 7,
+   "rows": [
+    ".A.T.T.",
+    ".T.A.A.",
+    "......T",
+    "A..TA.A",
+    "TT.....",
+    ".A.A.A.",
+    "...T.T."
+   ],
+   "row_numbers": [
+    1,
+    2,
+    0,
+    3,
+    0,
+    3,
+    0
+   ],
+   "column_numbers": [
+    1,
+    2,
+    0,
+    2,
+    1,
+    2,
+    1
+   ],
+   "solutions": 2,
+   "count_nodes": 12,
+   "solved": false,
+   "level": "none",
+   "left": 4
+  },
+  {
+   "source": "generated",
+   "seed": 900047,
+   "density": 0.175,
+   "style": "apart",
+   "n": 8,
+   "rows": [
+    "......TA",
+    "TA...T..",
+    ".....ATA",
+    ".TA.....",
+    "T.....TA",
+    "A.AT.A..",
+    ".....T.A",
+    "..AT...T"
+   ],
+   "row_numbers": [
+    1,
+    1,
+    2,
+    1,
+    1,
+    3,
+    1,
+    1
+   ],
+   "column_numbers": [
+    1,
+    1,
+    3,
+    0,
+    0,
+    2,
+    0,
+    4
+   ],
+   "solutions": 1,
+   "count_nodes": 12,
+   "solved": true,
+   "level": "none",
+   "features": {
+    "deepest": "B",
+    "solvable_without_pairing": true,
+    "pairing_unique": true,
+    "stalls": 0,
+    "pair_stalls": 0,
+    "combining_stalls": 0,
+    "tents_per_reading": 0,
+    "basic_rounds": 3,
+    "entry": 0.6667,
+    "candidates": 30
+   },
+   "stalls": []
+  },
+  {
+   "source": "generated",
+   "seed": 900048,
+   "density": 0.175,
+   "style": "apart",
+   "n": 9,
+   "rows": [
+    "T........",
+    "A.A..TA..",
+    "..T......",
+    "ATTA.AT.T",
+    "........A",
+    "A.AT.....",
+    "T..TA.AT.",
+    "TA.......",
+    "....AT.AT"
+   ],
+   "row_numbers": [
+    0,
+    3,
+    0,
+    3,
+    1,
+    2,
+    2,
+    1,
+    2
+   ],
+   "column_numbers": [
+    3,
+    1,
+    2,
+    1,
+    2,
+    1,
+    2,
+    1,
+    1
+   ],
+   "solutions": 1,
+   "count_nodes": 41,
+   "solved": true,
+   "level": "none",
+   "features": {
+    "deepest": "R2",
+    "solvable_without_pairing": true,
+    "pairing_unique": true,
+    "stalls": 3,
+    "pair_stalls": 1,
+    "combining_stalls": 1,
+    "tents_per_reading": 2,
+    "basic_rounds": 9,
+    "entry": 0.1842,
+    "candidates": 38
+   },
+   "stalls": [
+    {
+     "tier": "A",
+     "undecided": 29,
+     "decided": 4,
+     "pairing": false,
+     "tents": 1
+    },
+    {
+     "tier": "A",
+     "undecided": 24,
+     "decided": 2,
+     "pairing": false,
+     "tents": 1
+    },
+    {
+     "tier": "R2",
+     "undecided": 21,
+     "decided": 3,
+     "pairing": true,
+     "tents": 2
+    }
+   ]
+  },
+  {
+   "source": "generated",
+   "seed": 900049,
+   "density": 0.175,
+   "style": "apart",
+   "n": 10,
+   "rows": [
+    "....A.AT..",
+    ".TA.T.....",
+    "AT..TA.A.T",
+    "..T....T.A",
+    "..A.......",
+    "A..TTA....",
+    "T..A....A.",
+    ".A......TT",
+    ".T...AT..A",
+    "AT.AT..AT."
+   ],
+   "row_numbers": [
+    2,
+    1,
+    3,
+    1,
+    1,
+    2,
+    2,
+    1,
+    2,
+    3
+   ],
+   "column_numbers": [
+    3,
+    1,
+    2,
+    2,
+    1,
+    3,
+    1,
+    2,
+    1,
+    2
+   ],
+   "solutions": 2,
+   "count_nodes": 137,
+   "solved": false,
+   "level": "none",
+   "left": 4
+  },
+  {
+   "source": "generated",
+   "seed": 900050,
+   "density": 0.2,
+   "style": "apart",
+   "n": 6,
+   "rows": [
+    "A.TA.A",
+    "T....T",
+    "..TA..",
+    "TA....",
+    "T.....",
+    "A.AT.."
+   ],
+   "row_numbers": [
+    3,
+    0,
+    1,
+    1,
+    0,
+    2
+   ],
+   "column_numbers": [
+    2,
+    1,
+    1,
+    2,
+    0,
+    1
+   ],
+   "solutions": 1,
+   "count_nodes": 16,
+   "solved": true,
+   "level": "none",
+   "features": {
+    "deepest": "B",
+    "solvable_without_pairing": true,
+    "pairing_unique": true,
+    "stalls": 0,
+    "pair_stalls": 0,
+    "combining_stalls": 0,
+    "tents_per_reading": 0,
+    "basic_rounds": 4,
+    "entry": 0.3333,
+    "candidates": 18
+   },
+   "stalls": []
+  },
+  {
+   "source": "generated",
+   "seed": 900051,
+   "density": 0.2,
+   "style": "apart",
+   "n": 7,
+   "rows": [
+    "TA.TA..",
+    ".......",
+    ".A...AT",
+    "TTTA...",
+    "A....TA",
+    "...AT..",
+    "AT...TA"
+   ],
+   "row_numbers": [
+    2,
+    0,
+    2,
+    1,
+    2,
+    1,
+    2
+   ],
+   "column_numbers": [
+    2,
+    2,
+    0,
+    2,
+    1,
+    1,
+    2
+   ],
+   "solutions": 2,
+   "count_nodes": 13,
+   "solved": false,
+   "level": "none",
+   "left": 4
+  },
+  {
+   "source": "generated",
+   "seed": 900052,
+   "density": 0.2,
+   "style": "apart",
+   "n": 8,
+   "rows": [
+    "A.TA.ATA",
+    "T....T..",
+    "TTA..T.A",
+    "A....A.T",
+    "........",
+    "..AT....",
+    "AT...A.A",
+    "..AT.T.T"
+   ],
+   "row_numbers": [
+    4,
+    0,
+    2,
+    2,
+    0,
+    1,
+    3,
+    1
+   ],
+   "column_numbers": [
+    3,
+    0,
+    3,
+    1,
+    0,
+    3,
+    0,
+    3
+   ],
+   "solutions": 1,
+   "count_nodes": 9,
+   "solved": true,
+   "level": "none",
+   "features": {
+    "deepest": "B",
+    "solvable_without_pairing": true,
+    "pairing_unique": true,
+    "stalls": 0,
+    "pair_stalls": 0,
+    "combining_stalls": 0,
+    "tents_per_reading": 0,
+    "basic_rounds": 2,
+    "entry": 0.7097,
+    "candidates": 31
+   },
+   "stalls": []
+  },
+  {
+   "source": "generated",
+   "seed": 900053,
+   "density": 0.2,
+   "style": "apart",
+   "n": 9,
+   "rows": [
+    "A.AT..A..",
+    "T.....T..",
+    ".TTA.ATTA",
+    ".A.......",
+    "..TA..T.A",
+    "A...T.A.T",
+    "T...A....",
+    "T.A..T..T",
+    "A.T..A..A"
+   ],
+   "row_numbers": [
+    3,
+    0,
+    3,
+    1,
+    2,
+    2,
+    1,
+    1,
+    3
+   ],
+   "column_numbers": [
+    3,
+    1,
+    2,
+    2,
+    1,
+    2,
+    2,
+    0,
+    3
+   ],
+   "solutions": 2,
+   "count_nodes": 49,
+   "solved": false,
+   "level": "none",
+   "left": 8
+  },
+  {
+   "source": "generated",
+   "seed": 900054,
+   "density": 0.2,
+   "style": "apart",
+   "n": 10,
+   "rows": [
+    "T..TA.AT..",
+    "A.A....TA.",
+    "..T.A.T...",
+    "AT..T.A...",
+    "...AT..TA.",
+    "AT........",
+    "..TA.A.T.T",
+    ".AT..T.A.A",
+    "...A..T...",
+    ".ATT..A.AT"
+   ],
+   "row_numbers": [
+    2,
+    3,
+    1,
+    2,
+    2,
+    1,
+    2,
+    3,
+    1,
+    3
+   ],
+   "column_numbers": [
+    3,
+    2,
+    1,
+    3,
+    2,
+    1,
+    3,
+    1,
+    3,
+    1
+   ],
+   "solutions": 2,
+   "count_nodes": 39,
+   "solved": false,
+   "level": "none",
+   "left": 4
+  },
+  {
+   "source": "generated",
+   "seed": 900055,
+   "density": 0.22,
+   "style": "apart",
+   "n": 6,
+   "rows": [
+    "A.....",
+    "T.A..A",
+    "..T..T",
+    ".ATTA.",
+    "...T.T",
+    "TA.A.A"
+   ],
+   "row_numbers": [
+    1,
+    2,
+    0,
+    2,
+    0,
+    3
+   ],
+   "column_numbers": [
+    1,
+    2,
+    1,
+    1,
+    1,
+    2
+   ],
+   "solutions": 1,
+   "count_nodes": 8,
+   "solved": true,
+   "level": "none",
+   "features": {
+    "deepest": "B",
+    "solvable_without_pairing": true,
+    "pairing_unique": true,
+    "stalls": 0,
+    "pair_stalls": 0,
+    "combining_stalls": 0,
+    "tents_per_reading": 0,
+    "basic_rounds": 2,
+    "entry": 0.7059,
+    "candidates": 17
+   },
+   "stalls": []
+  },
+  {
+   "source": "generated",
+   "seed": 900056,
+   "density": 0.22,
+   "style": "apart",
+   "n": 7,
+   "rows": [
+    ".A.A.TA",
+    ".T.T...",
+    "A.A.AT.",
+    "T.TT...",
+    "...A..A",
+    ".A...TT",
+    ".TTA.A."
+   ],
+   "row_numbers": [
+    3,
+    0,
+    3,
+    0,
+    2,
+    1,
+    2
+   ],
+   "column_numbers": [
+    1,
+    2,
+    1,
+    3,
+    1,
+    1,
+    2
+   ],
+   "solutions": 2,
+   "count_nodes": 11,
+   "solved": false,
+   "level": "none",
+   "left": 4
+  },
+  {
+   "source": "generated",
+   "seed": 900057,
+   "density": 0.22,
+   "style": "apart",
+   "n": 8,
+   "rows": [
+    "....ATTA",
+    "A.AT....",
+    "T...TA.A",
+    ".A.AT..T",
+    ".T...AT.",
+    "..T...TA",
+    "A.A.A...",
+    "T...T.TA"
+   ],
+   "row_numbers": [
+    2,
+    2,
+    2,
+    2,
+    1,
+    1,
+    3,
+    1
+   ],
+   "column_numbers": [
+    2,
+    1,
+    2,
+    1,
+    2,
+    2,
+    0,
+    4
+   ],
+   "solutions": 1,
+   "count_nodes": 17,
+   "solved": true,
+   "level": "none",
+   "features": {
+    "deepest": "B",
+    "solvable_without_pairing": true,
+    "pairing_unique": true,
+    "stalls": 0,
+    "pair_stalls": 0,
+    "combining_stalls": 0,
+    "tents_per_reading": 0,
+    "basic_rounds": 7,
+    "entry": 0.0882,
+    "candidates": 34
+   },
+   "stalls": []
+  },
+  {
+   "source": "generated",
+   "seed": 900058,
+   "density": 0.22,
+   "style": "apart",
+   "n": 9,
+   "rows": [
+    ".TA...TA.",
+    "AT..AT...",
+    ".TA.....A",
+    "AT.TA.A.T",
+    "..AT..T..",
+    "T..TA...A",
+    "A.AT.TA.T",
+    "....AT...",
+    ".AT....AT"
+   ],
+   "row_numbers": [
+    2,
+    2,
+    2,
+    3,
+    1,
+    2,
+    3,
+    1,
+    2
+   ],
+   "column_numbers": [
+    3,
+    1,
+    4,
+    0,
+    4,
+    0,
+    2,
+    2,
+    2
+   ],
+   "solutions": 1,
+   "count_nodes": 21,
+   "solved": true,
+   "level": "none",
+   "features": {
+    "deepest": "B",
+    "solvable_without_pairing": true,
+    "pairing_unique": true,
+    "stalls": 0,
+    "pair_stalls": 0,
+    "combining_stalls": 0,
+    "tents_per_reading": 0,
+    "basic_rounds": 9,
+    "entry": 0.1778,
+    "candidates": 45
+   },
+   "stalls": []
+  },
+  {
+   "source": "generated",
+   "seed": 900059,
+   "density": 0.22,
+   "style": "apart",
+   "n": 10,
+   "rows": [
+    "..TA.TA..T",
+    ".AT......A",
+    "..TA.ATT..",
+    ".AT....A.A",
+    "...A.AT..T",
+    "ATTT...ATT",
+    "..A.AT...A",
+    "AT.....AT.",
+    "..T.T.....",
+    "ATA.A.TA.."
+   ],
+   "row_numbers": [
+    2,
+    2,
+    2,
+    3,
+    2,
+    2,
+    3,
+    2,
+    0,
+    4
+   ],
+   "column_numbers": [
+    3,
+    2,
+    2,
+    3,
+    2,
+    2,
+    1,
+    4,
+    0,
+    3
+   ],
+   "solutions": 1,
+   "count_nodes": 21,
+   "solved": true,
+   "level": "none",
+   "features": {
+    "deepest": "B",
+    "solvable_without_pairing": true,
+    "pairing_unique": true,
+    "stalls": 0,
+    "pair_stalls": 0,
+    "combining_stalls": 0,
+    "tents_per_reading": 0,
+    "basic_rounds": 8,
+    "entry": 0.2963,
+    "candidates": 54
+   },
+   "stalls": []
+  },
+  {
+   "source": "classified",
+   "seed": 50221744072,
+   "density": 0.22,
+   "style": "apart",
+   "n": 7,
+   "rows": [
+    "AT....A",
+    "..TA..T",
+    "AT..TA.",
+    "..AT...",
+    "AT..T.T",
+    "..T.A.A",
+    "ATA...."
+   ],
+   "row_numbers": [
+    2,
+    1,
+    2,
+    1,
+    1,
+    2,
+    2
+   ],
+   "column_numbers": [
+    4,
+    0,
+    2,
+    1,
+    1,
+    1,
+    2
+   ],
+   "solutions": 1,
+   "count_nodes": 26,
+   "solved": true,
+   "level": 1,
+   "features": {
+    "deepest": "P",
+    "solvable_without_pairing": false,
+    "pairing_unique": true,
+    "stalls": 1,
+    "pair_stalls": 1,
+    "combining_stalls": 0,
+    "tents_per_reading": 1,
+    "basic_rounds": 6,
+    "entry": 0.3462,
+    "candidates": 26
+   },
+   "stalls": [
+    {
+     "tier": "P",
+     "undecided": 10,
+     "decided": 1,
+     "pairing": true,
+     "tents": 1
+    }
+   ]
+  },
+  {
+   "source": "classified",
+   "seed": 50150056070,
+   "density": 0.15,
+   "style": "random",
+   "n": 7,
+   "rows": [
+    ".......",
+    ".A.AT.A",
+    ".T....T",
+    ".TTATA.",
+    ".A.....",
+    ".......",
+    "....TA."
+   ],
+   "row_numbers": [
+    0,
+    3,
+    0,
+    2,
+    1,
+    0,
+    1
+   ],
+   "column_numbers": [
+    0,
+    2,
+    0,
+    2,
+    0,
+    2,
+    1
+   ],
+   "solutions": 1,
+   "count_nodes": 14,
+   "solved": true,
+   "level": 1,
+   "features": {
+    "deepest": "P",
+    "solvable_without_pairing": false,
+    "pairing_unique": true,
+    "stalls": 1,
+    "pair_stalls": 1,
+    "combining_stalls": 0,
+    "tents_per_reading": 1,
+    "basic_rounds": 5,
+    "entry": 0.5789,
+    "candidates": 19
+   },
+   "stalls": [
+    {
+     "tier": "P",
+     "undecided": 7,
+     "decided": 1,
+     "pairing": true,
+     "tents": 1
+    }
+   ]
+  },
+  {
+   "source": "classified",
+   "seed": 50202391071,
+   "density": 0.2,
+   "style": "shared",
+   "n": 7,
+   "rows": [
+    "ATATA..",
+    "....TTA",
+    ".......",
+    "TA..TA.",
+    "...A...",
+    "T..T..T",
+    "A.TA..A"
+   ],
+   "row_numbers": [
+    3,
+    1,
+    0,
+    2,
+    1,
+    0,
+    3
+   ],
+   "column_numbers": [
+    2,
+    1,
+    1,
+    2,
+    1,
+    1,
+    2
+   ],
+   "solutions": 1,
+   "count_nodes": 16,
+   "solved": true,
+   "level": 1,
+   "features": {
+    "deepest": "P",
+    "solvable_without_pairing": false,
+    "pairing_unique": true,
+    "stalls": 1,
+    "pair_stalls": 1,
+    "combining_stalls": 0,
+    "tents_per_reading": 1,
+    "basic_rounds": 7,
+    "entry": 0.28,
+    "candidates": 25
+   },
+   "stalls": [
+    {
+     "tier": "P",
+     "undecided": 7,
+     "decided": 1,
+     "pairing": true,
+     "tents": 1
+    }
+   ]
+  },
+  {
+   "source": "classified",
+   "seed": 50176075061,
+   "density": 0.175,
+   "style": "shared",
+   "n": 6,
+   "rows": [
+    ".....A",
+    ".AT..T",
+    ".T.A..",
+    ".A.T..",
+    "....TA",
+    "..TA.."
+   ],
+   "row_numbers": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "column_numbers": [
+    0,
+    2,
+    0,
+    2,
+    0,
+    2
+   ],
+   "solutions": 1,
+   "count_nodes": 14,
+   "solved": true,
+   "level": 1,
+   "features": {
+    "deepest": "P",
+    "solvable_without_pairing": false,
+    "pairing_unique": true,
+    "stalls": 1,
+    "pair_stalls": 1,
+    "combining_stalls": 0,
+    "tents_per_reading": 1,
+    "basic_rounds": 5,
+    "entry": 0.4444,
+    "candidates": 18
+   },
+   "stalls": [
+    {
+     "tier": "P",
+     "undecided": 8,
+     "decided": 1,
+     "pairing": true,
+     "tents": 1
+    }
+   ]
+  },
+  {
+   "source": "classified",
+   "seed": 50221586061,
+   "density": 0.22,
+   "style": "shared",
+   "n": 6,
+   "rows": [
+    "AT.T..",
+    "...A..",
+    "T...TA",
+    "ATA...",
+    ".....T",
+    ".ATATA"
+   ],
+   "row_numbers": [
+    1,
+    1,
+    1,
+    2,
+    0,
+    3
+   ],
+   "column_numbers": [
+    2,
+    1,
+    1,
+    2,
+    0,
+    2
+   ],
+   "solutions": 1,
+   "count_nodes": 15,
+   "solved": true,
+   "level": 1,
+   "features": {
+    "deepest": "P",
+    "solvable_without_pairing": false,
+    "pairing_unique": true,
+    "stalls": 1,
+    "pair_stalls": 1,
+    "combining_stalls": 0,
+    "tents_per_reading": 1,
+    "basic_rounds": 5,
+    "entry": 0.45,
+    "candidates": 20
+   },
+   "stalls": [
+    {
+     "tier": "P",
+     "undecided": 9,
+     "decided": 1,
+     "pairing": true,
+     "tents": 1
+    }
+   ]
+  },
+  {
+   "source": "classified",
+   "seed": 50223598070,
+   "density": 0.22,
+   "style": "random",
+   "n": 7,
+   "rows": [
+    "A.ATT.A",
+    "T.T.A.T",
+    "..A..T.",
+    "AT...A.",
+    "T.T....",
+    "A.A.ATA",
+    "......T"
+   ],
+   "row_numbers": [
+    3,
+    1,
+    1,
+    2,
+    0,
+    4,
+    0
+   ],
+   "column_numbers": [
+    3,
+    0,
+    3,
+    0,
+    2,
+    1,
+    2
+   ],
+   "solutions": 1,
+   "count_nodes": 17,
+   "solved": true,
+   "level": 1,
+   "features": {
+    "deepest": "P",
+    "solvable_without_pairing": false,
+    "pairing_unique": true,
+    "stalls": 1,
+    "pair_stalls": 1,
+    "combining_stalls": 0,
+    "tents_per_reading": 1,
+    "basic_rounds": 4,
+    "entry": 0.4583,
+    "candidates": 24
+   },
+   "stalls": [
+    {
+     "tier": "P",
+     "undecided": 12,
+     "decided": 1,
+     "pairing": true,
+     "tents": 1
+    }
+   ]
+  },
+  {
+   "source": "classified",
+   "seed": 50151724080,
+   "density": 0.15,
+   "style": "random",
+   "n": 8,
+   "rows": [
+    "TA....AT",
+    "..TA....",
+    "........",
+    "..TA....",
+    ".A......",
+    ".T.TA.TA",
+    "T.......",
+    "ATA..TA."
+   ],
+   "row_numbers": [
+    2,
+    1,
+    0,
+    1,
+    1,
+    2,
+    0,
+    3
+   ],
+   "column_numbers": [
+    1,
+    2,
+    1,
+    2,
+    1,
+    0,
+    2,
+    1
+   ],
+   "solutions": 1,
+   "count_nodes": 39,
+   "solved": true,
+   "level": 2,
+   "features": {
+    "deepest": "A",
+    "solvable_without_pairing": false,
+    "pairing_unique": true,
+    "stalls": 2,
+    "pair_stalls": 1,
+    "combining_stalls": 0,
+    "tents_per_reading": 1,
+    "basic_rounds": 5,
+    "entry": 0.2222,
+    "candidates": 27
+   },
+   "stalls": [
+    {
+     "tier": "A",
+     "undecided": 21,
+     "decided": 7,
+     "pairing": false,
+     "tents": 1
+    },
+    {
+     "tier": "P",
+     "undecided": 10,
+     "decided": 1,
+     "pairing": true,
+     "tents": 1
+    }
+   ]
+  },
+  {
+   "source": "classified",
+   "seed": 80151097081,
+   "density": 0.15,
+   "style": "shared",
+   "n": 8,
+   "rows": [
+    "A....ATA",
+    "T......T",
+    "..TA....",
+    ".T.....A",
+    ".A.....T",
+    "..T..ATA",
+    "..A....T",
+    ".....TA."
+   ],
+   "row_numbers": [
+    3,
+    0,
+    1,
+    1,
+    1,
+    2,
+    1,
+    1
+   ],
+   "column_numbers": [
+    1,
+    1,
+    1,
+    1,
+    0,
+    2,
+    1,
+    3
+   ],
+   "solutions": 1,
+   "count_nodes": 19,
+   "solved": true,
+   "level": 2,
+   "features": {
+    "deepest": "A",
+    "solvable_without_pairing": false,
+    "pairing_unique": true,
+    "stalls": 2,
+    "pair_stalls": 1,
+    "combining_stalls": 0,
+    "tents_per_reading": 1,
+    "basic_rounds": 6,
+    "entry": 0.2692,
+    "candidates": 26
+   },
+   "stalls": [
+    {
+     "tier": "P",
+     "undecided": 17,
+     "decided": 1,
+     "pairing": true,
+     "tents": 1
+    },
+    {
+     "tier": "A",
+     "undecided": 16,
+     "decided": 3,
+     "pairing": false,
+     "tents": 1
+    }
+   ]
+  },
+  {
+   "source": "classified",
+   "seed": 50150023082,
+   "density": 0.15,
+   "style": "apart",
+   "n": 8,
+   "rows": [
+    "TA..AT.T",
+    "..T..T.A",
+    "..A..A..",
+    "........",
+    "TA...T..",
+    ".....A..",
+    "AT......",
+    "..AT..AT"
+   ],
+   "row_numbers": [
+    2,
+    1,
+    2,
+    0,
+    1,
+    1,
+    1,
+    2
+   ],
+   "column_numbers": [
+    1,
+    2,
+    2,
+    0,
+    1,
+    2,
+    1,
+    1
+   ],
+   "solutions": 1,
+   "count_nodes": 33,
+   "solved": true,
+   "level": 2,
+   "features": {
+    "deepest": "A",
+    "solvable_without_pairing": false,
+    "pairing_unique": true,
+    "stalls": 2,
+    "pair_stalls": 1,
+    "combining_stalls": 0,
+    "tents_per_reading": 1,
+    "basic_rounds": 7,
+    "entry": 0.3214,
+    "candidates": 28
+   },
+   "stalls": [
+    {
+     "tier": "P",
+     "undecided": 13,
+     "decided": 1,
+     "pairing": true,
+     "tents": 1
+    },
+    {
+     "tier": "A",
+     "undecided": 12,
+     "decided": 1,
+     "pairing": false,
+     "tents": 1
+    }
+   ]
+  },
+  {
+   "source": "classified",
+   "seed": 80227356080,
+   "density": 0.22,
+   "style": "random",
+   "n": 8,
+   "rows": [
+    "...ATA.A",
+    "...T...T",
+    ".ATAT...",
+    "..T...AT",
+    "..A.....",
+    "AT.TA.TA",
+    "..T.....",
+    "ATA.ATTA"
+   ],
+   "row_numbers": [
+    3,
+    0,
+    2,
+    1,
+    1,
+    3,
+    0,
+    4
+   ],
+   "column_numbers": [
+    2,
+    1,
+    2,
+    2,
+    2,
+    1,
+    1,
+    3
+   ],
+   "solutions": 1,
+   "count_nodes": 22,
+   "solved": true,
+   "level": 2,
+   "features": {
+    "deepest": "A",
+    "solvable_without_pairing": false,
+    "pairing_unique": true,
+    "stalls": 2,
+    "pair_stalls": 1,
+    "combining_stalls": 0,
+    "tents_per_reading": 1,
+    "basic_rounds": 4,
+    "entry": 0.5,
+    "candidates": 32
+   },
+   "stalls": [
+    {
+     "tier": "A",
+     "undecided": 14,
+     "decided": 4,
+     "pairing": false,
+     "tents": 1
+    },
+    {
+     "tier": "P",
+     "undecided": 8,
+     "decided": 2,
+     "pairing": true,
+     "tents": 1
+    }
+   ]
+  },
+  {
+   "source": "classified",
+   "seed": 70177187080,
+   "density": 0.175,
+   "style": "random",
+   "n": 8,
+   "rows": [
+    "..T.TATA",
+    "..A.....",
+    ".....TA.",
+    "A.TA....",
+    "T.....T.",
+    "......A.",
+    "TTA...T.",
+    "A...ATA."
+   ],
+   "row_numbers": [
+    2,
+    1,
+    1,
+    2,
+    0,
+    1,
+    1,
+    3
+   ],
+   "column_numbers": [
+    2,
+    0,
+    2,
+    1,
+    1,
+    1,
+    3,
+    1
+   ],
+   "solutions": 1,
+   "count_nodes": 20,
+   "solved": true,
+   "level": 2,
+   "features": {
+    "deepest": "A",
+    "solvable_without_pairing": false,
+    "pairing_unique": true,
+    "stalls": 2,
+    "pair_stalls": 1,
+    "combining_stalls": 0,
+    "tents_per_reading": 2,
+    "basic_rounds": 7,
+    "entry": 0.2667,
+    "candidates": 30
+   },
+   "stalls": [
+    {
+     "tier": "A",
+     "undecided": 12,
+     "decided": 2,
+     "pairing": false,
+     "tents": 2
+    },
+    {
+     "tier": "P",
+     "undecided": 8,
+     "decided": 1,
+     "pairing": true,
+     "tents": 1
+    }
+   ]
+  },
+  {
+   "source": "classified",
+   "seed": 50177978072,
+   "density": 0.175,
+   "style": "apart",
+   "n": 7,
+   "rows": [
+    "AT.A..A",
+    "...T..T",
+    "..A..T.",
+    "A.T..A.",
+    "TT.T...",
+    ".A.A.T.",
+    ".....A."
+   ],
+   "row_numbers": [
+    3,
+    0,
+    1,
+    2,
+    0,
+    2,
+    1
+   ],
+   "column_numbers": [
+    2,
+    1,
+    1,
+    2,
+    0,
+    2,
+    1
+   ],
+   "solutions": 1,
+   "count_nodes": 20,
+   "solved": true,
+   "level": 2,
+   "features": {
+    "deepest": "A",
+    "solvable_without_pairing": false,
+    "pairing_unique": true,
+    "stalls": 2,
+    "pair_stalls": 1,
+    "combining_stalls": 0,
+    "tents_per_reading": 1,
+    "basic_rounds": 5,
+    "entry": 0.44,
+    "candidates": 25
+   },
+   "stalls": [
+    {
+     "tier": "A",
+     "undecided": 11,
+     "decided": 3,
+     "pairing": false,
+     "tents": 1
+    },
+    {
+     "tier": "P",
+     "undecided": 8,
+     "decided": 1,
+     "pairing": true,
+     "tents": 1
+    }
+   ]
+  },
+  {
+   "source": "classified",
+   "seed": 50151632092,
+   "density": 0.15,
+   "style": "apart",
+   "n": 9,
+   "rows": [
+    "..A......",
+    "..T..A.TA",
+    ".TTA.T...",
+    ".A.......",
+    "T.T......",
+    "A.A.....T",
+    "........A",
+    "A..T.T...",
+    "T..A.A.AT"
+   ],
+   "row_numbers": [
+    1,
+    2,
+    1,
+    1,
+    0,
+    2,
+    1,
+    1,
+    3
+   ],
+   "column_numbers": [
+    2,
+    1,
+    2,
+    2,
+    0,
+    2,
+    0,
+    1,
+    2
+   ],
+   "solutions": 1,
+   "count_nodes": 38,
+   "solved": true,
+   "level": 3,
+   "features": {
+    "deepest": "R1",
+    "solvable_without_pairing": false,
+    "pairing_unique": true,
+    "stalls": 4,
+    "pair_stalls": 2,
+    "combining_stalls": 1,
+    "tents_per_reading": 2,
+    "basic_rounds": 8,
+    "entry": 0.2353,
+    "candidates": 34
+   },
+   "stalls": [
+    {
+     "tier": "A",
+     "undecided": 26,
+     "decided": 4,
+     "pairing": false,
+     "tents": 2
+    },
+    {
+     "tier": "P",
+     "undecided": 18,
+     "decided": 1,
+     "pairing": true,
+     "tents": 1
+    },
+    {
+     "tier": "A",
+     "undecided": 17,
+     "decided": 1,
+     "pairing": false,
+     "tents": 1
+    },
+    {
+     "tier": "R1",
+     "undecided": 15,
+     "decided": 2,
+     "pairing": true,
+     "tents": 2
+    }
+   ]
+  },
+  {
+   "source": "classified",
+   "seed": 70157947090,
+   "density": 0.15,
+   "style": "random",
+   "n": 9,
+   "rows": [
+    "T..ATAT..",
+    "A......AT",
+    "..A...T..",
+    "..T...A..",
+    "A..AT..TA",
+    "T....T...",
+    ".....A...",
+    ".T....T..",
+    ".A....A.."
+   ],
+   "row_numbers": [
+    2,
+    2,
+    1,
+    1,
+    3,
+    0,
+    1,
+    0,
+    2
+   ],
+   "column_numbers": [
+    2,
+    1,
+    1,
+    2,
+    0,
+    2,
+    2,
+    1,
+    1
+   ],
+   "solutions": 1,
+   "count_nodes": 37,
+   "solved": true,
+   "level": 3,
+   "features": {
+    "deepest": "R1",
+    "solvable_without_pairing": false,
+    "pairing_unique": true,
+    "stalls": 4,
+    "pair_stalls": 2,
+    "combining_stalls": 1,
+    "tents_per_reading": 2,
+    "basic_rounds": 8,
+    "entry": 0.3158,
+    "candidates": 38
+   },
+   "stalls": [
+    {
+     "tier": "P",
+     "undecided": 22,
+     "decided": 1,
+     "pairing": true,
+     "tents": 1
+    },
+    {
+     "tier": "A",
+     "undecided": 21,
+     "decided": 5,
+     "pairing": false,
+     "tents": 1
+    },
+    {
+     "tier": "A",
+     "undecided": 12,
+     "decided": 1,
+     "pairing": false,
+     "tents": 1
+    },
+    {
+     "tier": "R1",
+     "undecided": 11,
+     "decided": 2,
+     "pairing": true,
+     "tents": 2
+    }
+   ]
+  },
+  {
+   "source": "classified",
+   "seed": 70182519090,
+   "density": 0.175,
+   "style": "random",
+   "n": 9,
+   "rows": [
+    "....T.T..",
+    "AT..A.A..",
+    "....T..TA",
+    "A...A....",
+    "T.A......",
+    "..T.TA.AT",
+    "..AT.....",
+    "T..T.A..A",
+    "A..A.T..T"
+   ],
+   "row_numbers": [
+    0,
+    3,
+    1,
+    2,
+    1,
+    2,
+    1,
+    2,
+    2
+   ],
+   "column_numbers": [
+    3,
+    0,
+    2,
+    1,
+    2,
+    2,
+    1,
+    1,
+    2
+   ],
+   "solutions": 1,
+   "count_nodes": 36,
+   "solved": true,
+   "level": 3,
+   "features": {
+    "deepest": "R1",
+    "solvable_without_pairing": false,
+    "pairing_unique": true,
+    "stalls": 3,
+    "pair_stalls": 2,
+    "combining_stalls": 1,
+    "tents_per_reading": 2,
+    "basic_rounds": 7,
+    "entry": 0.2,
+    "candidates": 40
+   },
+   "stalls": [
+    {
+     "tier": "P",
+     "undecided": 15,
+     "decided": 1,
+     "pairing": true,
+     "tents": 1
+    },
+    {
+     "tier": "R1",
+     "undecided": 14,
+     "decided": 2,
+     "pairing": true,
+     "tents": 2
+    },
+    {
+     "tier": "A",
+     "undecided": 12,
+     "decided": 2,
+     "pairing": false,
+     "tents": 2
+    }
+   ]
+  },
+  {
+   "source": "classified",
+   "seed": 50200771090,
+   "density": 0.2,
+   "style": "random",
+   "n": 9,
+   "rows": [
+    "A........",
+    "T.AT...TA",
+    ".....TA.T",
+    "A.......A",
+    "TTA.A.A.T",
+    "....T.T.A",
+    ".ATA.T...",
+    "T..T.A..T",
+    "A..AT...A"
+   ],
+   "row_numbers": [
+    1,
+    2,
+    1,
+    2,
+    3,
+    1,
+    2,
+    1,
+    3
+   ],
+   "column_numbers": [
+    3,
+    1,
+    2,
+    2,
+    1,
+    1,
+    2,
+    0,
+    4
+   ],
+   "solutions": 1,
+   "count_nodes": 76,
+   "solved": true,
+   "level": 3,
+   "features": {
+    "deepest": "R1",
+    "solvable_without_pairing": false,
+    "pairing_unique": true,
+    "stalls": 4,
+    "pair_stalls": 3,
+    "combining_stalls": 1,
+    "tents_per_reading": 2,
+    "basic_rounds": 7,
+    "entry": 0.1136,
+    "candidates": 44
+   },
+   "stalls": [
+    {
+     "tier": "P",
+     "undecided": 23,
+     "decided": 1,
+     "pairing": true,
+     "tents": 1
+    },
+    {
+     "tier": "P",
+     "undecided": 18,
+     "decided": 1,
+     "pairing": true,
+     "tents": 1
+    },
+    {
+     "tier": "A",
+     "undecided": 17,
+     "decided": 1,
+     "pairing": false,
+     "tents": 2
+    },
+    {
+     "tier": "R1",
+     "undecided": 16,
+     "decided": 3,
+     "pairing": true,
+     "tents": 2
+    }
+   ]
+  },
+  {
+   "source": "classified",
+   "seed": 80156932082,
+   "density": 0.15,
+   "style": "apart",
+   "n": 8,
+   "rows": [
+    ".A.AT...",
+    ".T......",
+    ".TA..A..",
+    ".....TTA",
+    "T.......",
+    "A....TA.",
+    ".T..A..T",
+    ".A..T..A"
+   ],
+   "row_numbers": [
+    2,
+    0,
+    2,
+    1,
+    0,
+    2,
+    1,
+    2
+   ],
+   "column_numbers": [
+    1,
+    2,
+    1,
+    1,
+    1,
+    1,
+    1,
+    2
+   ],
+   "solutions": 1,
+   "count_nodes": 44,
+   "solved": true,
+   "level": 3,
+   "features": {
+    "deepest": "R1",
+    "solvable_without_pairing": false,
+    "pairing_unique": true,
+    "stalls": 5,
+    "pair_stalls": 2,
+    "combining_stalls": 1,
+    "tents_per_reading": 2,
+    "basic_rounds": 6,
+    "entry": 0.1935,
+    "candidates": 31
+   },
+   "stalls": [
+    {
+     "tier": "A",
+     "undecided": 24,
+     "decided": 2,
+     "pairing": false,
+     "tents": 2
+    },
+    {
+     "tier": "A",
+     "undecided": 22,
+     "decided": 2,
+     "pairing": false,
+     "tents": 1
+    },
+    {
+     "tier": "P",
+     "undecided": 19,
+     "decided": 1,
+     "pairing": true,
+     "tents": 1
+    },
+    {
+     "tier": "A",
+     "undecided": 18,
+     "decided": 2,
+     "pairing": false,
+     "tents": 1
+    },
+    {
+     "tier": "R1",
+     "undecided": 16,
+     "decided": 2,
+     "pairing": true,
+     "tents": 2
+    }
+   ]
+  },
+  {
+   "source": "classified",
+   "seed": 50151684092,
+   "density": 0.15,
+   "style": "apart",
+   "n": 9,
+   "rows": [
+    "..T..ATTA",
+    "..A......",
+    ".........",
+    "A.AT.TA..",
+    "T........",
+    "...A..TA.",
+    "A..T.....",
+    "T...AT.T.",
+    ".TA....A."
+   ],
+   "row_numbers": [
+    2,
+    1,
+    0,
+    3,
+    0,
+    2,
+    1,
+    1,
+    2
+   ],
+   "column_numbers": [
+    2,
+    0,
+    3,
+    1,
+    1,
+    1,
+    1,
+    2,
+    1
+   ],
+   "solutions": 1,
+   "count_nodes": 66,
+   "solved": true,
+   "level": 3,
+   "features": {
+    "deepest": "R1",
+    "solvable_without_pairing": false,
+    "pairing_unique": true,
+    "stalls": 4,
+    "pair_stalls": 2,
+    "combining_stalls": 2,
+    "tents_per_reading": 3,
+    "basic_rounds": 8,
+    "entry": 0.2222,
+    "candidates": 36
+   },
+   "stalls": [
+    {
+     "tier": "A",
+     "undecided": 28,
+     "decided": 1,
+     "pairing": false,
+     "tents": 3
+    },
+    {
+     "tier": "R1",
+     "undecided": 27,
+     "decided": 2,
+     "pairing": true,
+     "tents": 3
+    },
+    {
+     "tier": "A",
+     "undecided": 25,
+     "decided": 2,
+     "pairing": false,
+     "tents": 2
+    },
+    {
+     "tier": "R1",
+     "undecided": 23,
+     "decided": 2,
+     "pairing": true,
+     "tents": 2
+    }
+   ]
+  },
+  {
+   "source": "classified",
+   "seed": 140201875102,
+   "density": 0.2,
+   "style": "apart",
+   "n": 10,
+   "rows": [
+    "A..T.TA...",
+    "T..A....TA",
+    ".A..TA.T..",
+    ".TT....A.A",
+    "..A.AT...T",
+    "AT........",
+    ".TA.TA.ATT",
+    ".........A",
+    "T.T..A....",
+    "A.A..TTATA"
+   ],
+   "row_numbers": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    1,
+    3,
+    1,
+    1,
+    4
+   ],
+   "column_numbers": [
+    3,
+    1,
+    3,
+    1,
+    1,
+    3,
+    1,
+    3,
+    0,
+    4
+   ],
+   "solutions": 1,
+   "count_nodes": 134,
+   "solved": true,
+   "level": 4,
+   "features": {
+    "deepest": "R2",
+    "solvable_without_pairing": false,
+    "pairing_unique": true,
+    "stalls": 8,
+    "pair_stalls": 3,
+    "combining_stalls": 2,
+    "tents_per_reading": 3,
+    "basic_rounds": 11,
+    "entry": 0.1071,
+    "candidates": 56
+   },
+   "stalls": [
+    {
+     "tier": "A",
+     "undecided": 49,
+     "decided": 5,
+     "pairing": false,
+     "tents": 2
+    },
+    {
+     "tier": "A",
+     "undecided": 44,
+     "decided": 7,
+     "pairing": false,
+     "tents": 3
+    },
+    {
+     "tier": "P",
+     "undecided": 33,
+     "decided": 3,
+     "pairing": true,
+     "tents": 1
+    },
+    {
+     "tier": "A",
+     "undecided": 30,
+     "decided": 2,
+     "pairing": false,
+     "tents": 1
+    },
+    {
+     "tier": "A",
+     "undecided": 27,
+     "decided": 1,
+     "pairing": false,
+     "tents": 2
+    },
+    {
+     "tier": "R1",
+     "undecided": 26,
+     "decided": 4,
+     "pairing": true,
+     "tents": 2
+    },
+    {
+     "tier": "R2",
+     "undecided": 22,
+     "decided": 2,
+     "pairing": true,
+     "tents": 3
+    },
+    {
+     "tier": "A",
+     "undecided": 13,
+     "decided": 1,
+     "pairing": false,
+     "tents": 2
+    }
+   ]
+  },
+  {
+   "source": "classified",
+   "seed": 130153524102,
+   "density": 0.15,
+   "style": "apart",
+   "n": 10,
+   "rows": [
+    ".....AT..T",
+    "TA.A.....A",
+    "...T..AT..",
+    "A.......TA",
+    "T...AT.AT.",
+    "..........",
+    ".......AT.",
+    ".AT.AT....",
+    "........T.",
+    ".AT..TA.A."
+   ],
+   "row_numbers": [
+    1,
+    3,
+    1,
+    2,
+    2,
+    0,
+    1,
+    2,
+    0,
+    3
+   ],
+   "column_numbers": [
+    1,
+    3,
+    0,
+    1,
+    2,
+    1,
+    2,
+    2,
+    1,
+    2
+   ],
+   "solutions": 1,
+   "count_nodes": 42,
+   "solved": true,
+   "level": 4,
+   "features": {
+    "deepest": "R3",
+    "solvable_without_pairing": false,
+    "pairing_unique": true,
+    "stalls": 6,
+    "pair_stalls": 4,
+    "combining_stalls": 4,
+    "tents_per_reading": 4,
+    "basic_rounds": 9,
+    "entry": 0.2,
+    "candidates": 45
+   },
+   "stalls": [
+    {
+     "tier": "R1",
+     "undecided": 36,
+     "decided": 3,
+     "pairing": true,
+     "tents": 1
+    },
+    {
+     "tier": "R1",
+     "undecided": 31,
+     "decided": 1,
+     "pairing": true,
+     "tents": 1
+    },
+    {
+     "tier": "R2",
+     "undecided": 30,
+     "decided": 3,
+     "pairing": true,
+     "tents": 4
+    },
+    {
+     "tier": "R3",
+     "undecided": 23,
+     "decided": 2,
+     "pairing": true,
+     "tents": 3
+    },
+    {
+     "tier": "A",
+     "undecided": 21,
+     "decided": 3,
+     "pairing": false,
+     "tents": 2
+    },
+    {
+     "tier": "A",
+     "undecided": 16,
+     "decided": 1,
+     "pairing": false,
+     "tents": 2
+    }
+   ]
+  },
+  {
+   "source": "classified",
+   "seed": 50178735100,
+   "density": 0.175,
+   "style": "random",
+   "n": 10,
+   "rows": [
+    "A..A....TA",
+    "T..T.TA...",
+    "........AT",
+    "TA.TA....T",
+    "......TA.A",
+    ".......T..",
+    ".ATA.ATA..",
+    ".T......TA",
+    "ATA....A..",
+    "..T.TA.T.."
+   ],
+   "row_numbers": [
+    3,
+    1,
+    1,
+    2,
+    2,
+    0,
+    4,
+    1,
+    3,
+    1
+   ],
+   "column_numbers": [
+    2,
+    2,
+    1,
+    2,
+    1,
+    2,
+    1,
+    3,
+    1,
+    3
+   ],
+   "solutions": 1,
+   "count_nodes": 168,
+   "solved": true,
+   "level": 4,
+   "features": {
+    "deepest": "R2",
+    "solvable_without_pairing": false,
+    "pairing_unique": true,
+    "stalls": 6,
+    "pair_stalls": 4,
+    "combining_stalls": 3,
+    "tents_per_reading": 3,
+    "basic_rounds": 8,
+    "entry": 0.0625,
+    "candidates": 48
+   },
+   "stalls": [
+    {
+     "tier": "A",
+     "undecided": 45,
+     "decided": 15,
+     "pairing": false,
+     "tents": 1
+    },
+    {
+     "tier": "P",
+     "undecided": 26,
+     "decided": 1,
+     "pairing": true,
+     "tents": 1
+    },
+    {
+     "tier": "A",
+     "undecided": 25,
+     "decided": 3,
+     "pairing": false,
+     "tents": 1
+    },
+    {
+     "tier": "R1",
+     "undecided": 22,
+     "decided": 1,
+     "pairing": true,
+     "tents": 3
+    },
+    {
+     "tier": "R1",
+     "undecided": 21,
+     "decided": 1,
+     "pairing": true,
+     "tents": 1
+    },
+    {
+     "tier": "R2",
+     "undecided": 20,
+     "decided": 3,
+     "pairing": true,
+     "tents": 2
+    }
+   ]
+  },
+  {
+   "source": "classified",
+   "seed": 140153024101,
+   "density": 0.15,
+   "style": "shared",
+   "n": 10,
+   "rows": [
+    ".A..AT.AT.",
+    ".T..T.....",
+    "AT..A.....",
+    "........TA",
+    ".......A..",
+    "TA.....T..",
+    "..T..TTATA",
+    "..A..A....",
+    "A.....T..T",
+    "T.....A..A"
+   ],
+   "row_numbers": [
+    3,
+    0,
+    2,
+    1,
+    1,
+    1,
+    2,
+    2,
+    1,
+    2
+   ],
+   "column_numbers": [
+    2,
+    2,
+    1,
+    0,
+    2,
+    1,
+    1,
+    3,
+    0,
+    3
+   ],
+   "solutions": 1,
+   "count_nodes": 195,
+   "solved": true,
+   "level": 4,
+   "features": {
+    "deepest": "R2",
+    "solvable_without_pairing": false,
+    "pairing_unique": true,
+    "stalls": 6,
+    "pair_stalls": 3,
+    "combining_stalls": 3,
+    "tents_per_reading": 3,
+    "basic_rounds": 10,
+    "entry": 0.2558,
+    "candidates": 43
+   },
+   "stalls": [
+    {
+     "tier": "A",
+     "undecided": 31,
+     "decided": 2,
+     "pairing": false,
+     "tents": 2
+    },
+    {
+     "tier": "R1",
+     "undecided": 29,
+     "decided": 1,
+     "pairing": true,
+     "tents": 2
+    },
+    {
+     "tier": "R2",
+     "undecided": 28,
+     "decided": 1,
+     "pairing": true,
+     "tents": 3
+    },
+    {
+     "tier": "P",
+     "undecided": 16,
+     "decided": 1,
+     "pairing": true,
+     "tents": 1
+    },
+    {
+     "tier": "R2",
+     "undecided": 15,
+     "decided": 2,
+     "pairing": false,
+     "tents": 3
+    },
+    {
+     "tier": "A",
+     "undecided": 10,
+     "decided": 1,
+     "pairing": false,
+     "tents": 2
+    }
+   ]
+  },
+  {
+   "source": "classified",
+   "seed": 110201880101,
+   "density": 0.2,
+   "style": "shared",
+   "n": 10,
+   "rows": [
+    "..ATTATATA",
+    "ATT.......",
+    "..A......T",
+    "....TA.T.A",
+    ".ATA...A.T",
+    "...TT..T.A",
+    "AT..A..A.T",
+    ".........A",
+    ".A......T.",
+    ".TTATA..A."
+   ],
+   "row_numbers": [
+    4,
+    1,
+    1,
+    2,
+    3,
+    1,
+    3,
+    1,
+    1,
+    3
+   ],
+   "column_numbers": [
+    2,
+    2,
+    2,
+    2,
+    1,
+    3,
+    0,
+    3,
+    1,
+    4
+   ],
+   "solutions": 1,
+   "count_nodes": 59,
+   "solved": true,
+   "level": 4,
+   "features": {
+    "deepest": "R2",
+    "solvable_without_pairing": false,
+    "pairing_unique": true,
+    "stalls": 4,
+    "pair_stalls": 2,
+    "combining_stalls": 2,
+    "tents_per_reading": 3,
+    "basic_rounds": 7,
+    "entry": 0.0588,
+    "candidates": 51
+   },
+   "stalls": [
+    {
+     "tier": "A",
+     "undecided": 48,
+     "decided": 22,
+     "pairing": false,
+     "tents": 3
+    },
+    {
+     "tier": "R1",
+     "undecided": 14,
+     "decided": 1,
+     "pairing": true,
+     "tents": 2
+    },
+    {
+     "tier": "R2",
+     "undecided": 12,
+     "decided": 1,
+     "pairing": true,
+     "tents": 3
+    },
+    {
+     "tier": "A",
+     "undecided": 10,
+     "decided": 1,
+     "pairing": false,
+     "tents": 2
+    }
+   ]
+  },
+  {
+   "source": "classified",
+   "seed": 110160567102,
+   "density": 0.15,
+   "style": "apart",
+   "n": 10,
+   "rows": [
+    ".T.AT...TA",
+    ".A........",
+    "T..TA.....",
+    "A.AT......",
+    "......TA.A",
+    "..TA.A...T",
+    ".....T.TA.",
+    "TA........",
+    "....T...A.",
+    "....A.ATT."
+   ],
+   "row_numbers": [
+    2,
+    1,
+    1,
+    2,
+    2,
+    2,
+    1,
+    1,
+    1,
+    2
+   ],
+   "column_numbers": [
+    1,
+    2,
+    1,
+    2,
+    2,
+    1,
+    1,
+    1,
+    2,
+    2
+   ],
+   "solutions": 1,
+   "count_nodes": 110,
+   "solved": true,
+   "level": 4,
+   "features": {
+    "deepest": "R2",
+    "solvable_without_pairing": false,
+    "pairing_unique": true,
+    "stalls": 6,
+    "pair_stalls": 3,
+    "combining_stalls": 2,
+    "tents_per_reading": 3,
+    "basic_rounds": 12,
+    "entry": 0.0,
+    "candidates": 47
+   },
+   "stalls": [
+    {
+     "tier": "A",
+     "undecided": 47,
+     "decided": 3,
+     "pairing": false,
+     "tents": 2
+    },
+    {
+     "tier": "R2",
+     "undecided": 44,
+     "decided": 7,
+     "pairing": true,
+     "tents": 3
+    },
+    {
+     "tier": "P",
+     "undecided": 37,
+     "decided": 1,
+     "pairing": true,
+     "tents": 1
+    },
+    {
+     "tier": "A",
+     "undecided": 36,
+     "decided": 1,
+     "pairing": false,
+     "tents": 2
+    },
+    {
+     "tier": "R1",
+     "undecided": 35,
+     "decided": 4,
+     "pairing": true,
+     "tents": 1
+    },
+    {
+     "tier": "A",
+     "undecided": 21,
+     "decided": 2,
+     "pairing": false,
+     "tents": 2
+    }
+   ]
+  },
+  {
+   "source": "classified",
+   "seed": 130158549101,
+   "density": 0.15,
+   "style": "shared",
+   "n": 10,
+   "rows": [
+    "TA........",
+    "...AT..A..",
+    ".T...A.TTA",
+    ".A...T....",
+    "......TA.T",
+    "..A.T....A",
+    "..T.A.....",
+    "A.....A.T.",
+    "T.A...T.A.",
+    "..T...AT.."
+   ],
+   "row_numbers": [
+    1,
+    2,
+    2,
+    1,
+    1,
+    2,
+    1,
+    2,
+    2,
+    1
+   ],
+   "column_numbers": [
+    1,
+    2,
+    2,
+    1,
+    1,
+    1,
+    2,
+    2,
+    1,
+    2
+   ],
+   "solutions": 1,
+   "count_nodes": 182,
+   "solved": true,
+   "level": 5,
+   "features": {
+    "deepest": "W",
+    "solvable_without_pairing": false,
+    "pairing_unique": true,
+    "stalls": 9,
+    "pair_stalls": 4,
+    "combining_stalls": 4,
+    "tents_per_reading": 5,
+    "basic_rounds": 7,
+    "entry": 0.0,
+    "candidates": 48
+   },
+   "stalls": [
+    {
+     "tier": "A",
+     "undecided": 48,
+     "decided": 2,
+     "pairing": false,
+     "tents": 1
+    },
+    {
+     "tier": "R3",
+     "undecided": 46,
+     "decided": 3,
+     "pairing": true,
+     "tents": 5
+    },
+    {
+     "tier": "A",
+     "undecided": 43,
+     "decided": 1,
+     "pairing": false,
+     "tents": 1
+    },
+    {
+     "tier": "R1",
+     "undecided": 42,
+     "decided": 2,
+     "pairing": true,
+     "tents": 1
+    },
+    {
+     "tier": "A",
+     "undecided": 38,
+     "decided": 1,
+     "pairing": false,
+     "tents": 2
+    },
+    {
+     "tier": "R2",
+     "undecided": 37,
+     "decided": 8,
+     "pairing": false,
+     "tents": 3
+    },
+    {
+     "tier": "P",
+     "undecided": 29,
+     "decided": 1,
+     "pairing": true,
+     "tents": 1
+    },
+    {
+     "tier": "W",
+     "undecided": 28,
+     "decided": 2,
+     "pairing": true,
+     "tents": 3
+    },
+    {
+     "tier": "A",
+     "undecided": 11,
+     "decided": 3,
+     "pairing": false,
+     "tents": 1
+    }
+   ]
+  },
+  {
+   "source": "classified",
+   "seed": 130179646101,
+   "density": 0.175,
+   "style": "shared",
+   "n": 10,
+   "rows": [
+    "......AT..",
+    "TA.TA.T.TA",
+    "......A...",
+    ".TA.......",
+    "A..T.AT.AT",
+    "T..A......",
+    ".......ATA",
+    "A.T.AT.T..",
+    "T.A...T.A.",
+    "AT....A.T."
+   ],
+   "row_numbers": [
+    1,
+    3,
+    1,
+    1,
+    3,
+    1,
+    2,
+    2,
+    2,
+    2
+   ],
+   "column_numbers": [
+    3,
+    1,
+    2,
+    1,
+    2,
+    1,
+    3,
+    1,
+    2,
+    2
+   ],
+   "solutions": 1,
+   "count_nodes": 234,
+   "solved": true,
+   "level": 5,
+   "features": {
+    "deepest": "W",
+    "solvable_without_pairing": false,
+    "pairing_unique": true,
+    "stalls": 8,
+    "pair_stalls": 4,
+    "combining_stalls": 3,
+    "tents_per_reading": 5,
+    "basic_rounds": 6,
+    "entry": 0.0,
+    "candidates": 53
+   },
+   "stalls": [
+    {
+     "tier": "A",
+     "undecided": 53,
+     "decided": 3,
+     "pairing": false,
+     "tents": 3
+    },
+    {
+     "tier": "A",
+     "undecided": 50,
+     "decided": 3,
+     "pairing": false,
+     "tents": 2
+    },
+    {
+     "tier": "R3",
+     "undecided": 47,
+     "decided": 2,
+     "pairing": true,
+     "tents": 5
+    },
+    {
+     "tier": "W",
+     "undecided": 45,
+     "decided": 8,
+     "pairing": true,
+     "tents": 4
+    },
+    {
+     "tier": "A",
+     "undecided": 37,
+     "decided": 1,
+     "pairing": false,
+     "tents": 1
+    },
+    {
+     "tier": "R3",
+     "undecided": 36,
+     "decided": 1,
+     "pairing": true,
+     "tents": 4
+    },
+    {
+     "tier": "P",
+     "undecided": 18,
+     "decided": 1,
+     "pairing": true,
+     "tents": 1
+    },
+    {
+     "tier": "A",
+     "undecided": 17,
+     "decided": 3,
+     "pairing": false,
+     "tents": 1
+    }
+   ]
+  },
+  {
+   "source": "classified",
+   "seed": 50153173100,
+   "density": 0.15,
+   "style": "random",
+   "n": 10,
+   "rows": [
+    ".A...A...T",
+    ".T...T.A.A",
+    "..AT.T.T..",
+    "A....A....",
+    "T....T....",
+    "A.T..A..A.",
+    "T.A.....T.",
+    ".......TA.",
+    "..TA......",
+    "AT.....AT."
+   ],
+   "row_numbers": [
+    2,
+    2,
+    1,
+    2,
+    0,
+    3,
+    1,
+    1,
+    1,
+    2
+   ],
+   "column_numbers": [
+    3,
+    1,
+    2,
+    1,
+    0,
+    3,
+    0,
+    2,
+    2,
+    1
+   ],
+   "solutions": 1,
+   "count_nodes": 35,
+   "solved": true,
+   "level": 5,
+   "features": {
+    "deepest": "W",
+    "solvable_without_pairing": false,
+    "pairing_unique": true,
+    "stalls": 7,
+    "pair_stalls": 5,
+    "combining_stalls": 5,
+    "tents_per_reading": 4,
+    "basic_rounds": 7,
+    "entry": 0.2727,
+    "candidates": 44
+   },
+   "stalls": [
+    {
+     "tier": "R1",
+     "undecided": 32,
+     "decided": 1,
+     "pairing": true,
+     "tents": 2
+    },
+    {
+     "tier": "R3",
+     "undecided": 31,
+     "decided": 2,
+     "pairing": true,
+     "tents": 4
+    },
+    {
+     "tier": "A",
+     "undecided": 27,
+     "decided": 1,
+     "pairing": false,
+     "tents": 1
+    },
+    {
+     "tier": "W",
+     "undecided": 26,
+     "decided": 2,
+     "pairing": true,
+     "tents": 3
+    },
+    {
+     "tier": "W",
+     "undecided": 24,
+     "decided": 1,
+     "pairing": true,
+     "tents": 3
+    },
+    {
+     "tier": "R1",
+     "undecided": 23,
+     "decided": 1,
+     "pairing": true,
+     "tents": 1
+    },
+    {
+     "tier": "A",
+     "undecided": 22,
+     "decided": 3,
+     "pairing": false,
+     "tents": 2
+    }
+   ]
+  },
+  {
+   "source": "classified",
+   "seed": 130154088101,
+   "density": 0.15,
+   "style": "shared",
+   "n": 10,
+   "rows": [
+    "A.......A.",
+    "T..A.TA.T.",
+    "...T....TA",
+    "....TA.T..",
+    "TA.....A..",
+    "....AT....",
+    "...T.....T",
+    ".ATATA...A",
+    "..........",
+    ".....ATAT."
+   ],
+   "row_numbers": [
+    2,
+    2,
+    1,
+    1,
+    2,
+    1,
+    0,
+    4,
+    0,
+    2
+   ],
+   "column_numbers": [
+    1,
+    2,
+    0,
+    2,
+    1,
+    3,
+    1,
+    2,
+    1,
+    2
+   ],
+   "solutions": 1,
+   "count_nodes": 131,
+   "solved": true,
+   "level": 5,
+   "features": {
+    "deepest": "W",
+    "solvable_without_pairing": false,
+    "pairing_unique": true,
+    "stalls": 7,
+    "pair_stalls": 3,
+    "combining_stalls": 3,
+    "tents_per_reading": 4,
+    "basic_rounds": 6,
+    "entry": 0.2955,
+    "candidates": 44
+   },
+   "stalls": [
+    {
+     "tier": "P",
+     "undecided": 31,
+     "decided": 2,
+     "pairing": true,
+     "tents": 1
+    },
+    {
+     "tier": "A",
+     "undecided": 29,
+     "decided": 1,
+     "pairing": false,
+     "tents": 1
+    },
+    {
+     "tier": "R2",
+     "undecided": 28,
+     "decided": 2,
+     "pairing": true,
+     "tents": 4
+    },
+    {
+     "tier": "A",
+     "undecided": 26,
+     "decided": 1,
+     "pairing": false,
+     "tents": 1
+    },
+    {
+     "tier": "A",
+     "undecided": 22,
+     "decided": 1,
+     "pairing": false,
+     "tents": 2
+    },
+    {
+     "tier": "R2",
+     "undecided": 21,
+     "decided": 1,
+     "pairing": false,
+     "tents": 3
+    },
+    {
+     "tier": "W",
+     "undecided": 20,
+     "decided": 3,
+     "pairing": true,
+     "tents": 3
+    }
+   ]
+  },
+  {
+   "source": "classified",
+   "seed": 120175948102,
+   "density": 0.175,
+   "style": "apart",
+   "n": 10,
+   "rows": [
+    "......TA.T",
+    "AT..AT...A",
+    "..........",
+    ".AT...TA.A",
+    "....TA..TT",
+    "..A.....A.",
+    "ATT..A.T..",
+    "..TA.T.A..",
+    "TA.......T",
+    "..TA..AT.A"
+   ],
+   "row_numbers": [
+    1,
+    3,
+    0,
+    3,
+    1,
+    2,
+    2,
+    2,
+    1,
+    3
+   ],
+   "column_numbers": [
+    2,
+    2,
+    1,
+    2,
+    1,
+    2,
+    1,
+    3,
+    1,
+    3
+   ],
+   "solutions": 1,
+   "count_nodes": 320,
+   "solved": true,
+   "level": 5,
+   "features": {
+    "deepest": "W",
+    "solvable_without_pairing": false,
+    "pairing_unique": true,
+    "stalls": 11,
+    "pair_stalls": 7,
+    "combining_stalls": 7,
+    "tents_per_reading": 7,
+    "basic_rounds": 10,
+    "entry": 0.0741,
+    "candidates": 54
+   },
+   "stalls": [
+    {
+     "tier": "A",
+     "undecided": 50,
+     "decided": 1,
+     "pairing": false,
+     "tents": 3
+    },
+    {
+     "tier": "R1",
+     "undecided": 49,
+     "decided": 4,
+     "pairing": true,
+     "tents": 3
+    },
+    {
+     "tier": "A",
+     "undecided": 45,
+     "decided": 2,
+     "pairing": false,
+     "tents": 2
+    },
+    {
+     "tier": "R1",
+     "undecided": 43,
+     "decided": 1,
+     "pairing": true,
+     "tents": 2
+    },
+    {
+     "tier": "R1",
+     "undecided": 42,
+     "decided": 1,
+     "pairing": true,
+     "tents": 3
+    },
+    {
+     "tier": "R3",
+     "undecided": 41,
+     "decided": 1,
+     "pairing": true,
+     "tents": 7
+    },
+    {
+     "tier": "W",
+     "undecided": 40,
+     "decided": 6,
+     "pairing": true,
+     "tents": 3
+    },
+    {
+     "tier": "W",
+     "undecided": 23,
+     "decided": 3,
+     "pairing": true,
+     "tents": 4
+    },
+    {
+     "tier": "A",
+     "undecided": 13,
+     "decided": 1,
+     "pairing": false,
+     "tents": 1
+    },
+    {
+     "tier": "R2",
+     "undecided": 12,
+     "decided": 2,
+     "pairing": true,
+     "tents": 3
+    },
+    {
+     "tier": "A",
+     "undecided": 10,
+     "decided": 2,
+     "pairing": false,
+     "tents": 2
+    }
+   ]
+  },
+  {
+   "source": "classified",
+   "seed": 50177975100,
+   "density": 0.175,
+   "style": "random",
+   "n": 10,
+   "rows": [
+    ".ATAT...TA",
+    ".....TA...",
+    "A...A...AT",
+    "T...T..T..",
+    "TA.....A.T",
+    "....AT...A",
+    ".TA..T.A..",
+    "A....A.T..",
+    "T.TA.T..A.",
+    ".....A..T."
+   ],
+   "row_numbers": [
+    3,
+    1,
+    3,
+    0,
+    2,
+    2,
+    2,
+    2,
+    2,
+    1
+   ],
+   "column_numbers": [
+    2,
+    2,
+    1,
+    2,
+    2,
+    2,
+    1,
+    2,
+    2,
+    2
+   ],
+   "solutions": 1,
+   "count_nodes": 117,
+   "solved": true,
+   "level": 5,
+   "features": {
+    "deepest": "W",
+    "solvable_without_pairing": false,
+    "pairing_unique": true,
+    "stalls": 6,
+    "pair_stalls": 4,
+    "combining_stalls": 3,
+    "tents_per_reading": 5,
+    "basic_rounds": 8,
+    "entry": 0.1132,
+    "candidates": 53
+   },
+   "stalls": [
+    {
+     "tier": "P",
+     "undecided": 36,
+     "decided": 1,
+     "pairing": true,
+     "tents": 1
+    },
+    {
+     "tier": "A",
+     "undecided": 35,
+     "decided": 1,
+     "pairing": false,
+     "tents": 1
+    },
+    {
+     "tier": "R3",
+     "undecided": 34,
+     "decided": 1,
+     "pairing": true,
+     "tents": 5
+    },
+    {
+     "tier": "W",
+     "undecided": 33,
+     "decided": 4,
+     "pairing": true,
+     "tents": 3
+    },
+    {
+     "tier": "A",
+     "undecided": 26,
+     "decided": 2,
+     "pairing": false,
+     "tents": 1
+    },
+    {
+     "tier": "R1",
+     "undecided": 24,
+     "decided": 4,
+     "pairing": true,
+     "tents": 1
+    }
+   ]
+  },
+  {
+   "source": "tier",
+   "seed": 50150171062,
+   "density": 0.15,
+   "style": "apart",
+   "n": 6,
+   "rows": [
+    "..TA.A",
+    ".....T",
+    ".T..A.",
+    ".A..T.",
+    "......",
+    "..AT.."
+   ],
+   "row_numbers": [
+    2,
+    0,
+    1,
+    1,
+    0,
+    1
+   ],
+   "column_numbers": [
+    0,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "solutions": 1,
+   "count_nodes": 15,
+   "solved": true,
+   "level": "none",
+   "features": {
+    "deepest": "R1",
+    "solvable_without_pairing": true,
+    "pairing_unique": true,
+    "stalls": 2,
+    "pair_stalls": 1,
+    "combining_stalls": 1,
+    "tents_per_reading": 1,
+    "basic_rounds": 3,
+    "entry": 0.3529,
+    "candidates": 17
+   },
+   "stalls": [
+    {
+     "tier": "R1",
+     "undecided": 11,
+     "decided": 3,
+     "pairing": true,
+     "tents": 1
+    },
+    {
+     "tier": "A",
+     "undecided": 8,
+     "decided": 2,
+     "pairing": false,
+     "tents": 1
+    }
+   ]
+  },
+  {
+   "source": "tier",
+   "seed": 50200413062,
+   "density": 0.2,
+   "style": "apart",
+   "n": 6,
+   "rows": [
+    "TA.T..",
+    "...A..",
+    ".AT...",
+    "....A.",
+    "AT..T.",
+    "..ATTA"
+   ],
+   "row_numbers": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    2
+   ],
+   "column_numbers": [
+    1,
+    2,
+    1,
+    1,
+    1,
+    1
+   ],
+   "solutions": 1,
+   "count_nodes": 18,
+   "solved": true,
+   "level": "none",
+   "features": {
+    "deepest": "R1",
+    "solvable_without_pairing": true,
+    "pairing_unique": true,
+    "stalls": 2,
+    "pair_stalls": 1,
+    "combining_stalls": 1,
+    "tents_per_reading": 2,
+    "basic_rounds": 3,
+    "entry": 0.1111,
+    "candidates": 18
+   },
+   "stalls": [
+    {
+     "tier": "A",
+     "undecided": 16,
+     "decided": 3,
+     "pairing": false,
+     "tents": 1
+    },
+    {
+     "tier": "R1",
+     "undecided": 13,
+     "decided": 1,
+     "pairing": true,
+     "tents": 2
+    }
+   ]
+  },
+  {
+   "source": "tier",
+   "seed": 50175452060,
+   "density": 0.175,
+   "style": "random",
+   "n": 6,
+   "rows": [
+    "......",
+    ".TA.AT",
+    "A.T...",
+    "T.A...",
+    ".....A",
+    "AT...T"
+   ],
+   "row_numbers": [
+    0,
+    2,
+    1,
+    1,
+    1,
+    1
+   ],
+   "column_numbers": [
+    2,
+    0,
+    2,
+    0,
+    1,
+    1
+   ],
+   "solutions": 1,
+   "count_nodes": 14,
+   "solved": true,
+   "level": "none",
+   "features": {
+    "deepest": "R1",
+    "solvable_without_pairing": true,
+    "pairing_unique": true,
+    "stalls": 1,
+    "pair_stalls": 1,
+    "combining_stalls": 1,
+    "tents_per_reading": 1,
+    "basic_rounds": 5,
+    "entry": 0.3529,
+    "candidates": 17
+   },
+   "stalls": [
+    {
+     "tier": "R1",
+     "undecided": 10,
+     "decided": 3,
+     "pairing": true,
+     "tents": 1
+    }
+   ]
+  },
+  {
+   "source": "tier",
+   "seed": 50220503061,
+   "density": 0.22,
+   "style": "shared",
+   "n": 6,
+   "rows": [
+    "ATA.T.",
+    "..T.A.",
+    ".A.T..",
+    ".T.ATA",
+    "...T..",
+    ".ATA.."
+   ],
+   "row_numbers": [
+    2,
+    1,
+    1,
+    2,
+    0,
+    2
+   ],
+   "column_numbers": [
+    1,
+    2,
+    1,
+    2,
+    1,
+    1
+   ],
+   "solutions": 1,
+   "count_nodes": 18,
+   "solved": true,
+   "level": "none",
+   "features": {
+    "deepest": "R1",
+    "solvable_without_pairing": false,
+    "pairing_unique": true,
+    "stalls": 2,
+    "pair_stalls": 1,
+    "combining_stalls": 1,
+    "tents_per_reading": 2,
+    "basic_rounds": 3,
+    "entry": 0.2632,
+    "candidates": 19
+   },
+   "stalls": [
+    {
+     "tier": "A",
+     "undecided": 14,
+     "decided": 2,
+     "pairing": false,
+     "tents": 1
+    },
+    {
+     "tier": "R1",
+     "undecided": 12,
+     "decided": 2,
+     "pairing": true,
+     "tents": 2
+    }
+   ]
+  },
+  {
+   "source": "tier",
+   "seed": 50150136061,
+   "density": 0.15,
+   "style": "shared",
+   "n": 6,
+   "rows": [
+    "..TA..",
+    "AT...T",
+    ".....A",
+    "......",
+    "TA..T.",
+    "....A."
+   ],
+   "row_numbers": [
+    1,
+    1,
+    1,
+    0,
+    1,
+    1
+   ],
+   "column_numbers": [
+    1,
+    1,
+    0,
+    1,
+    1,
+    1
+   ],
+   "solutions": 1,
+   "count_nodes": 10,
+   "solved": true,
+   "level": "none",
+   "features": {
+    "deepest": "R2",
+    "solvable_without_pairing": true,
+    "pairing_unique": true,
+    "stalls": 2,
+    "pair_stalls": 2,
+    "combining_stalls": 2,
+    "tents_per_reading": 2,
+    "basic_rounds": 4,
+    "entry": 0.2,
+    "candidates": 15
+   },
+   "stalls": [
+    {
+     "tier": "R1",
+     "undecided": 12,
+     "decided": 1,
+     "pairing": true,
+     "tents": 1
+    },
+    {
+     "tier": "R2",
+     "undecided": 11,
+     "decided": 1,
+     "pairing": true,
+     "tents": 2
+    }
+   ]
+  },
+  {
+   "source": "tier",
+   "seed": 50200219060,
+   "density": 0.2,
+   "style": "random",
+   "n": 6,
+   "rows": [
+    ".A.TA.",
+    ".T...T",
+    "..AT.A",
+    "AT....",
+    "...AT.",
+    "TA...."
+   ],
+   "row_numbers": [
+    2,
+    0,
+    2,
+    1,
+    1,
+    1
+   ],
+   "column_numbers": [
+    1,
+    2,
+    1,
+    1,
+    1,
+    1
+   ],
+   "solutions": 1,
+   "count_nodes": 20,
+   "solved": true,
+   "level": "none",
+   "features": {
+    "deepest": "R2",
+    "solvable_without_pairing": true,
+    "pairing_unique": true,
+    "stalls": 3,
+    "pair_stalls": 1,
+    "combining_stalls": 2,
+    "tents_per_reading": 3,
+    "basic_rounds": 3,
+    "entry": 0.1818,
+    "candidates": 22
+   },
+   "stalls": [
+    {
+     "tier": "A",
+     "undecided": 18,
+     "decided": 3,
+     "pairing": false,
+     "tents": 1
+    },
+    {
+     "tier": "R1",
+     "undecided": 15,
+     "decided": 1,
+     "pairing": true,
+     "tents": 1
+    },
+    {
+     "tier": "R2",
+     "undecided": 14,
+     "decided": 4,
+     "pairing": false,
+     "tents": 3
+    }
+   ]
+  },
+  {
+   "source": "tier",
+   "seed": 50200595061,
+   "density": 0.2,
+   "style": "shared",
+   "n": 6,
+   "rows": [
+    "....AT",
+    "TA....",
+    "...T.A",
+    "...A.T",
+    "ATT..T",
+    "..A..A"
+   ],
+   "row_numbers": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    2
+   ],
+   "column_numbers": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    2
+   ],
+   "solutions": 1,
+   "count_nodes": 11,
+   "solved": true,
+   "level": "none",
+   "features": {
+    "deepest": "R2",
+    "solvable_without_pairing": true,
+    "pairing_unique": true,
+    "stalls": 3,
+    "pair_stalls": 1,
+    "combining_stalls": 1,
+    "tents_per_reading": 2,
+    "basic_rounds": 4,
+    "entry": 0.0,
+    "candidates": 19
+   },
+   "stalls": [
+    {
+     "tier": "A",
+     "undecided": 19,
+     "decided": 3,
+     "pairing": false,
+     "tents": 1
+    },
+    {
+     "tier": "R2",
+     "undecided": 16,
+     "decided": 2,
+     "pairing": true,
+     "tents": 2
+    },
+    {
+     "tier": "A",
+     "undecided": 14,
+     "decided": 1,
+     "pairing": false,
+     "tents": 1
+    }
+   ]
+  },
+  {
+   "source": "tier",
+   "seed": 50201336062,
+   "density": 0.2,
+   "style": "apart",
+   "n": 6,
+   "rows": [
+    "AT...A",
+    "..T..T",
+    "..A...",
+    "A..TA.",
+    "T....T",
+    "..AT.A"
+   ],
+   "row_numbers": [
+    2,
+    0,
+    1,
+    2,
+    0,
+    2
+   ],
+   "column_numbers": [
+    2,
+    0,
+    2,
+    0,
+    1,
+    2
+   ],
+   "solutions": 1,
+   "count_nodes": 23,
+   "solved": true,
+   "level": "none",
+   "features": {
+    "deepest": "R2",
+    "solvable_without_pairing": true,
+    "pairing_unique": true,
+    "stalls": 2,
+    "pair_stalls": 1,
+    "combining_stalls": 2,
+    "tents_per_reading": 3,
+    "basic_rounds": 5,
+    "entry": 0.35,
+    "candidates": 20
+   },
+   "stalls": [
+    {
+     "tier": "R1",
+     "undecided": 13,
+     "decided": 1,
+     "pairing": true,
+     "tents": 2
+    },
+    {
+     "tier": "R2",
+     "undecided": 12,
+     "decided": 2,
+     "pairing": false,
+     "tents": 3
+    }
+   ]
+  },
+  {
+   "source": "tier",
+   "seed": 50175376080,
+   "density": 0.175,
+   "style": "random",
+   "n": 8,
+   "rows": [
+    "......A.",
+    "A.TA..T.",
+    "T.T..ATA",
+    "..A..TT.",
+    "......A.",
+    "TA.A....",
+    "...T...T",
+    "....AT.A"
+   ],
+   "row_numbers": [
+    1,
+    2,
+    2,
+    1,
+    1,
+    2,
+    0,
+    2
+   ],
+   "column_numbers": [
+    1,
+    1,
+    1,
+    2,
+    1,
+    1,
+    2,
+    2
+   ],
+   "solutions": 1,
+   "count_nodes": 19,
+   "solved": true,
+   "level": "none",
+   "features": {
+    "deepest": "R3",
+    "solvable_without_pairing": true,
+    "pairing_unique": true,
+    "stalls": 3,
+    "pair_stalls": 2,
+    "combining_stalls": 2,
+    "tents_per_reading": 4,
+    "basic_rounds": 8,
+    "entry": 0.1667,
+    "candidates": 30
+   },
+   "stalls": [
+    {
+     "tier": "R2",
+     "undecided": 25,
+     "decided": 2,
+     "pairing": true,
+     "tents": 2
+    },
+    {
+     "tier": "R3",
+     "undecided": 23,
+     "decided": 1,
+     "pairing": true,
+     "tents": 4
+    },
+    {
+     "tier": "A",
+     "undecided": 19,
+     "decided": 1,
+     "pairing": false,
+     "tents": 2
+    }
+   ]
+  },
+  {
+   "source": "tier",
+   "seed": 50200720081,
+   "density": 0.2,
+   "style": "shared",
+   "n": 8,
+   "rows": [
+    "AT..T.AT",
+    "....A...",
+    "T.A.T.TA",
+    "A.T.A...",
+    ".......T",
+    "..AT...A",
+    "...T.A.T",
+    "AT.A.T.A"
+   ],
+   "row_numbers": [
+    2,
+    1,
+    2,
+    2,
+    0,
+    2,
+    1,
+    3
+   ],
+   "column_numbers": [
+    3,
+    0,
+    2,
+    1,
+    2,
+    1,
+    1,
+    3
+   ],
+   "solutions": 1,
+   "count_nodes": 31,
+   "solved": true,
+   "level": "none",
+   "features": {
+    "deepest": "R3",
+    "solvable_without_pairing": false,
+    "pairing_unique": true,
+    "stalls": 6,
+    "pair_stalls": 4,
+    "combining_stalls": 2,
+    "tents_per_reading": 4,
+    "basic_rounds": 7,
+    "entry": 0.1842,
+    "candidates": 38
+   },
+   "stalls": [
+    {
+     "tier": "A",
+     "undecided": 31,
+     "decided": 6,
+     "pairing": false,
+     "tents": 1
+    },
+    {
+     "tier": "P",
+     "undecided": 25,
+     "decided": 2,
+     "pairing": true,
+     "tents": 1
+    },
+    {
+     "tier": "P",
+     "undecided": 22,
+     "decided": 1,
+     "pairing": true,
+     "tents": 1
+    },
+    {
+     "tier": "A",
+     "undecided": 21,
+     "decided": 3,
+     "pairing": false,
+     "tents": 2
+    },
+    {
+     "tier": "R1",
+     "undecided": 18,
+     "decided": 1,
+     "pairing": true,
+     "tents": 2
+    },
+    {
+     "tier": "R3",
+     "undecided": 17,
+     "decided": 1,
+     "pairing": true,
+     "tents": 4
+    }
+   ]
+  },
+  {
+   "source": "tier",
+   "seed": 50201215080,
+   "density": 0.2,
+   "style": "random",
+   "n": 8,
+   "rows": [
+    ".TA.T..A",
+    "A...A..T",
+    "T.AT.TA.",
+    "....AT..",
+    ".AT...AT",
+    "T..A....",
+    "A..T.AT.",
+    "...AT..."
+   ],
+   "row_numbers": [
+    2,
+    2,
+    2,
+    1,
+    2,
+    1,
+    2,
+    1
+   ],
+   "column_numbers": [
+    2,
+    1,
+    2,
+    2,
+    2,
+    1,
+    2,
+    1
+   ],
+   "solutions": 1,
+   "count_nodes": 23,
+   "solved": true,
+   "level": "none",
+   "features": {
+    "deepest": "R3",
+    "solvable_without_pairing": true,
+    "pairing_unique": true,
+    "stalls": 7,
+    "pair_stalls": 1,
+    "combining_stalls": 3,
+    "tents_per_reading": 6,
+    "basic_rounds": 6,
+    "entry": 0.0,
+    "candidates": 40
+   },
+   "stalls": [
+    {
+     "tier": "R2",
+     "undecided": 40,
+     "decided": 1,
+     "pairing": false,
+     "tents": 4
+    },
+    {
+     "tier": "R3",
+     "undecided": 39,
+     "decided": 2,
+     "pairing": true,
+     "tents": 6
+    },
+    {
+     "tier": "A",
+     "undecided": 37,
+     "decided": 2,
+     "pairing": false,
+     "tents": 1
+    },
+    {
+     "tier": "A",
+     "undecided": 35,
+     "decided": 1,
+     "pairing": false,
+     "tents": 1
+    },
+    {
+     "tier": "A",
+     "undecided": 34,
+     "decided": 1,
+     "pairing": false,
+     "tents": 2
+    },
+    {
+     "tier": "A",
+     "undecided": 33,
+     "decided": 1,
+     "pairing": false,
+     "tents": 2
+    },
+    {
+     "tier": "R2",
+     "undecided": 32,
+     "decided": 5,
+     "pairing": false,
+     "tents": 4
+    }
+   ]
+  },
+  {
+   "source": "tier",
+   "seed": 50153512080,
+   "density": 0.15,
+   "style": "random",
+   "n": 8,
+   "rows": [
+    "...T....",
+    "...A..A.",
+    ".....TTT",
+    ".....A.A",
+    ".T..T...",
+    ".A..A..A",
+    "...T.T.T",
+    ".ATA.A.."
+   ],
+   "row_numbers": [
+    0,
+    2,
+    0,
+    2,
+    0,
+    3,
+    0,
+    3
+   ],
+   "column_numbers": [
+    0,
+    2,
+    0,
+    2,
+    1,
+    2,
+    1,
+    2
+   ],
+   "solutions": 1,
+   "count_nodes": 13,
+   "solved": true,
+   "level": "none",
+   "features": {
+    "deepest": "R3",
+    "solvable_without_pairing": true,
+    "pairing_unique": true,
+    "stalls": 3,
+    "pair_stalls": 2,
+    "combining_stalls": 2,
+    "tents_per_reading": 3,
+    "basic_rounds": 6,
+    "entry": 0.3571,
+    "candidates": 28
+   },
+   "stalls": [
+    {
+     "tier": "R1",
+     "undecided": 17,
+     "decided": 1,
+     "pairing": true,
+     "tents": 2
+    },
+    {
+     "tier": "R3",
+     "undecided": 16,
+     "decided": 2,
+     "pairing": true,
+     "tents": 3
+    },
+    {
+     "tier": "A",
+     "undecided": 6,
+     "decided": 3,
+     "pairing": false,
+     "tents": 2
+    }
+   ]
+  },
+  {
+   "source": "tier",
+   "seed": 50151343071,
+   "density": 0.15,
+   "style": "shared",
+   "n": 7,
+   "rows": [
+    "....A..",
+    "AT..T..",
+    ".....A.",
+    "TATA.T.",
+    ".......",
+    "......A",
+    "..AT..T"
+   ],
+   "row_numbers": [
+    1,
+    1,
+    1,
+    2,
+    0,
+    1,
+    1
+   ],
+   "column_numbers": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "solutions": 1,
+   "count_nodes": 29,
+   "solved": true,
+   "level": "none",
+   "features": {
+    "deepest": "W",
+    "solvable_without_pairing": true,
+    "pairing_unique": true,
+    "stalls": 4,
+    "pair_stalls": 3,
+    "combining_stalls": 3,
+    "tents_per_reading": 3,
+    "basic_rounds": 8,
+    "entry": 0.1304,
+    "candidates": 23
+   },
+   "stalls": [
+    {
+     "tier": "A",
+     "undecided": 20,
+     "decided": 1,
+     "pairing": false,
+     "tents": 1
+    },
+    {
+     "tier": "R1",
+     "undecided": 19,
+     "decided": 1,
+     "pairing": true,
+     "tents": 2
+    },
+    {
+     "tier": "R2",
+     "undecided": 18,
+     "decided": 1,
+     "pairing": true,
+     "tents": 2
+    },
+    {
+     "tier": "W",
+     "undecided": 17,
+     "decided": 2,
+     "pairing": true,
+     "tents": 3
+    }
+   ]
+  },
+  {
+   "source": "tier",
+   "seed": 50202249072,
+   "density": 0.2,
+   "style": "apart",
+   "n": 7,
+   "rows": [
+    "TA..A..",
+    "...TT.A",
+    ".A.A..T",
+    ".T..TA.",
+    ".T.A..T",
+    ".A.T..A",
+    "....AT."
+   ],
+   "row_numbers": [
+    2,
+    1,
+    2,
+    1,
+    1,
+    2,
+    1
+   ],
+   "column_numbers": [
+    0,
+    3,
+    0,
+    2,
+    2,
+    1,
+    2
+   ],
+   "solutions": 1,
+   "count_nodes": 22,
+   "solved": true,
+   "level": "none",
+   "features": {
+    "deepest": "W",
+    "solvable_without_pairing": true,
+    "pairing_unique": true,
+    "stalls": 3,
+    "pair_stalls": 1,
+    "combining_stalls": 1,
+    "tents_per_reading": 4,
+    "basic_rounds": 3,
+    "entry": 0.3448,
+    "candidates": 29
+   },
+   "stalls": [
+    {
+     "tier": "A",
+     "undecided": 19,
+     "decided": 3,
+     "pairing": false,
+     "tents": 1
+    },
+    {
+     "tier": "A",
+     "undecided": 16,
+     "decided": 2,
+     "pairing": false,
+     "tents": 1
+    },
+    {
+     "tier": "W",
+     "undecided": 14,
+     "decided": 2,
+     "pairing": true,
+     "tents": 4
+    }
+   ]
+  },
+  {
+   "source": "tier",
+   "seed": 50178774072,
+   "density": 0.175,
+   "style": "apart",
+   "n": 7,
+   "rows": [
+    "TA.TA..",
+    ".....TA",
+    ".TA.T..",
+    "....A.A",
+    "AT....T",
+    ".T.AT..",
+    ".A....."
+   ],
+   "row_numbers": [
+    2,
+    1,
+    1,
+    2,
+    1,
+    1,
+    1
+   ],
+   "column_numbers": [
+    1,
+    2,
+    1,
+    1,
+    2,
+    0,
+    2
+   ],
+   "solutions": 1,
+   "count_nodes": 18,
+   "solved": true,
+   "level": "none",
+   "features": {
+    "deepest": "W",
+    "solvable_without_pairing": true,
+    "pairing_unique": true,
+    "stalls": 4,
+    "pair_stalls": 2,
+    "combining_stalls": 2,
+    "tents_per_reading": 3,
+    "basic_rounds": 9,
+    "entry": 0.1481,
+    "candidates": 27
+   },
+   "stalls": [
+    {
+     "tier": "A",
+     "undecided": 23,
+     "decided": 4,
+     "pairing": false,
+     "tents": 1
+    },
+    {
+     "tier": "W",
+     "undecided": 15,
+     "decided": 1,
+     "pairing": true,
+     "tents": 3
+    },
+    {
+     "tier": "R2",
+     "undecided": 13,
+     "decided": 1,
+     "pairing": true,
+     "tents": 2
+    },
+    {
+     "tier": "A",
+     "undecided": 12,
+     "decided": 1,
+     "pairing": false,
+     "tents": 1
+    }
+   ]
+  },
+  {
+   "source": "tier",
+   "seed": 50150270082,
+   "density": 0.15,
+   "style": "apart",
+   "n": 8,
+   "rows": [
+    "T....TA.",
+    "A.......",
+    ".......A",
+    "A.T.AT.T",
+    "T.A.....",
+    "......AT",
+    "ATTA....",
+    ".....AT."
+   ],
+   "row_numbers": [
+    1,
+    1,
+    1,
+    2,
+    1,
+    1,
+    2,
+    1
+   ],
+   "column_numbers": [
+    3,
+    0,
+    1,
+    1,
+    1,
+    1,
+    2,
+    1
+   ],
+   "solutions": 1,
+   "count_nodes": 37,
+   "solved": true,
+   "level": "none",
+   "features": {
+    "deepest": "W",
+    "solvable_without_pairing": true,
+    "pairing_unique": true,
+    "stalls": 2,
+    "pair_stalls": 1,
+    "combining_stalls": 1,
+    "tents_per_reading": 3,
+    "basic_rounds": 7,
+    "entry": 0.1724,
+    "candidates": 29
+   },
+   "stalls": [
+    {
+     "tier": "W",
+     "undecided": 19,
+     "decided": 3,
+     "pairing": true,
+     "tents": 3
+    },
+    {
+     "tier": "A",
+     "undecided": 8,
+     "decided": 2,
+     "pairing": false,
+     "tents": 1
+    }
+   ]
+  },
+  {
+   "source": "tier",
+   "seed": 50152639070,
+   "density": 0.15,
+   "style": "random",
+   "n": 7,
+   "rows": [
+    "..A....",
+    "..T..TA",
+    "A..TA..",
+    "T......",
+    "AT.T.A.",
+    "...A.T.",
+    "......."
+   ],
+   "row_numbers": [
+    1,
+    1,
+    2,
+    0,
+    2,
+    1,
+    0
+   ],
+   "column_numbers": [
+    2,
+    0,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "solutions": 1,
+   "count_nodes": 11,
+   "solved": true,
+   "level": "none",
+   "features": {
+    "deepest": "C1",
+    "solvable_without_pairing": true,
+    "pairing_unique": true,
+    "stalls": 2,
+    "pair_stalls": 1,
+    "combining_stalls": 2,
+    "tents_per_reading": 2,
+    "basic_rounds": 2,
+    "entry": 0.3333,
+    "candidates": 21
+   },
+   "stalls": [
+    {
+     "tier": "R2",
+     "undecided": 14,
+     "decided": 2,
+     "pairing": true,
+     "tents": 2
+    },
+    {
+     "tier": "C1",
+     "undecided": 12,
+     "decided": 8,
+     "pairing": false,
+     "tents": 1
+    }
+   ]
+  },
+  {
+   "source": "tier",
+   "seed": 50153338070,
+   "density": 0.15,
+   "style": "random",
+   "n": 7,
+   "rows": [
+    ".T..AT.",
+    ".A.....",
+    "..TA...",
+    "AT.....",
+    "..AT...",
+    ".......",
+    ".TA.TA."
+   ],
+   "row_numbers": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    0,
+    2
+   ],
+   "column_numbers": [
+    1,
+    1,
+    2,
+    1,
+    1,
+    1,
+    0
+   ],
+   "solutions": 1,
+   "count_nodes": 23,
+   "solved": true,
+   "level": "none",
+   "features": {
+    "deepest": "C1",
+    "solvable_without_pairing": true,
+    "pairing_unique": true,
+    "stalls": 2,
+    "pair_stalls": 0,
+    "combining_stalls": 1,
+    "tents_per_reading": 1,
+    "basic_rounds": 4,
+    "entry": 0.1818,
+    "candidates": 22
+   },
+   "stalls": [
+    {
+     "tier": "A",
+     "undecided": 18,
+     "decided": 2,
+     "pairing": false,
+     "tents": 1
+    },
+    {
+     "tier": "C1",
+     "undecided": 16,
+     "decided": 3,
+     "pairing": false,
+     "tents": 1
+    }
+   ]
+  },
+  {
+   "source": "tier",
+   "seed": 50153510070,
+   "density": 0.15,
+   "style": "random",
+   "n": 7,
+   "rows": [
+    "A......",
+    "T.....A",
+    "...AT.T",
+    "AT...T.",
+    ".....A.",
+    ".A..T..",
+    ".T..A.."
+   ],
+   "row_numbers": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "column_numbers": [
+    2,
+    1,
+    0,
+    1,
+    1,
+    1,
+    1
+   ],
+   "solutions": 1,
+   "count_nodes": 23,
+   "solved": true,
+   "level": "none",
+   "features": {
+    "deepest": "C1",
+    "solvable_without_pairing": true,
+    "pairing_unique": true,
+    "stalls": 4,
+    "pair_stalls": 1,
+    "combining_stalls": 1,
+    "tents_per_reading": 1,
+    "basic_rounds": 4,
+    "entry": 0.1905,
+    "candidates": 21
+   },
+   "stalls": [
+    {
+     "tier": "P",
+     "undecided": 17,
+     "decided": 1,
+     "pairing": true,
+     "tents": 1
+    },
+    {
+     "tier": "A",
+     "undecided": 16,
+     "decided": 1,
+     "pairing": false,
+     "tents": 1
+    },
+    {
+     "tier": "A",
+     "undecided": 15,
+     "decided": 1,
+     "pairing": false,
+     "tents": 1
+    },
+    {
+     "tier": "C1",
+     "undecided": 14,
+     "decided": 2,
+     "pairing": false,
+     "tents": 1
+    }
+   ]
+  },
+  {
+   "source": "tier",
+   "seed": 50153914070,
+   "density": 0.15,
+   "style": "random",
+   "n": 7,
+   "rows": [
+    ".TA....",
+    "...TA.T",
+    "AT....A",
+    "..AT..T",
+    "......A",
+    "....T..",
+    "....A.."
+   ],
+   "row_numbers": [
+    1,
+    1,
+    2,
+    1,
+    1,
+    0,
+    1
+   ],
+   "column_numbers": [
+    1,
+    0,
+    2,
+    0,
+    2,
+    0,
+    2
+   ],
+   "solutions": 1,
+   "count_nodes": 25,
+   "solved": true,
+   "level": "none",
+   "features": {
+    "deepest": "C1",
+    "solvable_without_pairing": true,
+    "pairing_unique": true,
+    "stalls": 3,
+    "pair_stalls": 2,
+    "combining_stalls": 2,
+    "tents_per_reading": 1,
+    "basic_rounds": 4,
+    "entry": 0.4545,
+    "candidates": 22
+   },
+   "stalls": [
+    {
+     "tier": "P",
+     "undecided": 12,
+     "decided": 1,
+     "pairing": true,
+     "tents": 1
+    },
+    {
+     "tier": "R1",
+     "undecided": 10,
+     "decided": 2,
+     "pairing": true,
+     "tents": 1
+    },
+    {
+     "tier": "C1",
+     "undecided": 8,
+     "decided": 2,
+     "pairing": false,
+     "tents": 1
+    }
+   ]
+  },
+  {
+   "source": "tier",
+   "seed": 50151605091,
+   "density": 0.15,
+   "style": "shared",
+   "n": 9,
+   "rows": [
+    ".ATA.....",
+    "...T...TA",
+    "ATA......",
+    "T....AT..",
+    "..T....A.",
+    "..A....T.",
+    ".....TA..",
+    "TA.T.....",
+    "...A...AT"
+   ],
+   "row_numbers": [
+    2,
+    1,
+    2,
+    1,
+    1,
+    1,
+    1,
+    1,
+    2
+   ],
+   "column_numbers": [
+    1,
+    2,
+    2,
+    2,
+    0,
+    1,
+    1,
+    2,
+    1
+   ],
+   "solutions": 1,
+   "count_nodes": 115,
+   "solved": true,
+   "level": "none",
+   "features": {
+    "deepest": "C2",
+    "solvable_without_pairing": false,
+    "pairing_unique": true,
+    "stalls": 9,
+    "pair_stalls": 4,
+    "combining_stalls": 6,
+    "tents_per_reading": 6,
+    "basic_rounds": 4,
+    "entry": 0.0769,
+    "candidates": 39
+   },
+   "stalls": [
+    {
+     "tier": "A",
+     "undecided": 36,
+     "decided": 1,
+     "pairing": false,
+     "tents": 2
+    },
+    {
+     "tier": "A",
+     "undecided": 35,
+     "decided": 1,
+     "pairing": false,
+     "tents": 2
+    },
+    {
+     "tier": "R2",
+     "undecided": 34,
+     "decided": 1,
+     "pairing": false,
+     "tents": 4
+    },
+    {
+     "tier": "W",
+     "undecided": 33,
+     "decided": 1,
+     "pairing": true,
+     "tents": 3
+    },
+    {
+     "tier": "R3",
+     "undecided": 32,
+     "decided": 2,
+     "pairing": true,
+     "tents": 6
+    },
+    {
+     "tier": "C1",
+     "undecided": 30,
+     "decided": 3,
+     "pairing": false,
+     "tents": 1
+    },
+    {
+     "tier": "P",
+     "undecided": 21,
+     "decided": 1,
+     "pairing": true,
+     "tents": 1
+    },
+    {
+     "tier": "R2",
+     "undecided": 20,
+     "decided": 1,
+     "pairing": true,
+     "tents": 2
+    },
+    {
+     "tier": "C2",
+     "undecided": 19,
+     "decided": 15,
+     "pairing": false,
+     "tents": 1
+    }
+   ]
+  },
+  {
+   "source": "tier",
+   "seed": 50177376091,
+   "density": 0.175,
+   "style": "shared",
+   "n": 9,
+   "rows": [
+    "AT.T...AT",
+    "...A.....",
+    ".A.......",
+    ".T..ATA..",
+    "..ATT....",
+    "AT.TA..TA",
+    "........T",
+    "..T..A..A",
+    "ATA..T..."
+   ],
+   "row_numbers": [
+    2,
+    1,
+    1,
+    2,
+    1,
+    3,
+    0,
+    2,
+    2
+   ],
+   "column_numbers": [
+    3,
+    1,
+    2,
+    1,
+    2,
+    1,
+    1,
+    1,
+    2
+   ],
+   "solutions": 1,
+   "count_nodes": 63,
+   "solved": true,
+   "level": "none",
+   "features": {
+    "deepest": "C2",
+    "solvable_without_pairing": false,
+    "pairing_unique": true,
+    "stalls": 7,
+    "pair_stalls": 2,
+    "combining_stalls": 4,
+    "tents_per_reading": 3,
+    "basic_rounds": 3,
+    "entry": 0.1143,
+    "candidates": 35
+   },
+   "stalls": [
+    {
+     "tier": "A",
+     "undecided": 31,
+     "decided": 2,
+     "pairing": false,
+     "tents": 1
+    },
+    {
+     "tier": "R1",
+     "undecided": 29,
+     "decided": 1,
+     "pairing": true,
+     "tents": 2
+    },
+    {
+     "tier": "A",
+     "undecided": 28,
+     "decided": 1,
+     "pairing": false,
+     "tents": 2
+    },
+    {
+     "tier": "A",
+     "undecided": 27,
+     "decided": 1,
+     "pairing": false,
+     "tents": 2
+    },
+    {
+     "tier": "R2",
+     "undecided": 26,
+     "decided": 4,
+     "pairing": true,
+     "tents": 3
+    },
+    {
+     "tier": "R2",
+     "undecided": 22,
+     "decided": 1,
+     "pairing": false,
+     "tents": 3
+    },
+    {
+     "tier": "C2",
+     "undecided": 21,
+     "decided": 10,
+     "pairing": false,
+     "tents": 1
+    }
+   ]
+  },
+  {
+   "source": "tier",
+   "seed": 50178668091,
+   "density": 0.175,
+   "style": "shared",
+   "n": 9,
+   "rows": [
+    "..A...TA.",
+    "ATTTA....",
+    "......AT.",
+    "..A..T...",
+    "A.T..A...",
+    "T.....TA.",
+    "T.TA.....",
+    "A..T.A.TA",
+    "...A.T..."
+   ],
+   "row_numbers": [
+    2,
+    2,
+    1,
+    1,
+    2,
+    1,
+    1,
+    3,
+    1
+   ],
+   "column_numbers": [
+    3,
+    0,
+    2,
+    2,
+    1,
+    2,
+    1,
+    2,
+    1
+   ],
+   "solutions": 1,
+   "count_nodes": 62,
+   "solved": true,
+   "level": "none",
+   "features": {
+    "deepest": "C2",
+    "solvable_without_pairing": false,
+    "pairing_unique": true,
+    "stalls": 6,
+    "pair_stalls": 2,
+    "combining_stalls": 3,
+    "tents_per_reading": 5,
+    "basic_rounds": 4,
+    "entry": 0.1905,
+    "candidates": 42
+   },
+   "stalls": [
+    {
+     "tier": "A",
+     "undecided": 34,
+     "decided": 1,
+     "pairing": false,
+     "tents": 2
+    },
+    {
+     "tier": "R3",
+     "undecided": 33,
+     "decided": 2,
+     "pairing": true,
+     "tents": 5
+    },
+    {
+     "tier": "A",
+     "undecided": 31,
+     "decided": 1,
+     "pairing": false,
+     "tents": 1
+    },
+    {
+     "tier": "W",
+     "undecided": 30,
+     "decided": 2,
+     "pairing": true,
+     "tents": 3
+    },
+    {
+     "tier": "A",
+     "undecided": 28,
+     "decided": 1,
+     "pairing": false,
+     "tents": 1
+    },
+    {
+     "tier": "C2",
+     "undecided": 27,
+     "decided": 12,
+     "pairing": false,
+     "tents": 1
+    }
+   ]
+  },
+  {
+   "source": "tier",
+   "seed": 50150559101,
+   "density": 0.15,
+   "style": "shared",
+   "n": 10,
+   "rows": [
+    ".....A..TA",
+    "AT.A.T....",
+    ".T.T.TA...",
+    ".A......A.",
+    "T..TA..TT.",
+    "ATA....A..",
+    "......T...",
+    "......A...",
+    ".ATAT...T.",
+    "........A."
+   ],
+   "row_numbers": [
+    2,
+    2,
+    1,
+    2,
+    1,
+    3,
+    0,
+    1,
+    2,
+    1
+   ],
+   "column_numbers": [
+    2,
+    2,
+    1,
+    2,
+    1,
+    1,
+    2,
+    1,
+    2,
+    1
+   ],
+   "solutions": 1,
+   "count_nodes": 138,
+   "solved": true,
+   "level": "none",
+   "features": {
+    "deepest": "C2",
+    "solvable_without_pairing": false,
+    "pairing_unique": true,
+    "stalls": 12,
+    "pair_stalls": 4,
+    "combining_stalls": 6,
+    "tents_per_reading": 4,
+    "basic_rounds": 6,
+    "entry": 0.0652,
+    "candidates": 46
+   },
+   "stalls": [
+    {
+     "tier": "A",
+     "undecided": 43,
+     "decided": 1,
+     "pairing": false,
+     "tents": 2
+    },
+    {
+     "tier": "R2",
+     "undecided": 42,
+     "decided": 8,
+     "pairing": true,
+     "tents": 3
+    },
+    {
+     "tier": "P",
+     "undecided": 32,
+     "decided": 1,
+     "pairing": true,
+     "tents": 1
+    },
+    {
+     "tier": "A",
+     "undecided": 31,
+     "decided": 2,
+     "pairing": false,
+     "tents": 1
+    },
+    {
+     "tier": "R2",
+     "undecided": 29,
+     "decided": 1,
+     "pairing": true,
+     "tents": 2
+    },
+    {
+     "tier": "R2",
+     "undecided": 28,
+     "decided": 1,
+     "pairing": false,
+     "tents": 4
+    },
+    {
+     "tier": "A",
+     "undecided": 27,
+     "decided": 1,
+     "pairing": false,
+     "tents": 1
+    },
+    {
+     "tier": "P",
+     "undecided": 26,
+     "decided": 1,
+     "pairing": true,
+     "tents": 1
+    },
+    {
+     "tier": "A",
+     "undecided": 23,
+     "decided": 1,
+     "pairing": false,
+     "tents": 2
+    },
+    {
+     "tier": "R2",
+     "undecided": 22,
+     "decided": 1,
+     "pairing": false,
+     "tents": 3
+    },
+    {
+     "tier": "C1",
+     "undecided": 21,
+     "decided": 1,
+     "pairing": false,
+     "tents": 1
+    },
+    {
+     "tier": "C2",
+     "undecided": 18,
+     "decided": 14,
+     "pairing": false,
+     "tents": 1
+    }
+   ]
+  },
+  {
+   "source": "tier",
+   "seed": 110152861100,
+   "density": 0.15,
+   "style": "random",
+   "n": 10,
+   "rows": [
+    "..T...A...",
+    "..A...T...",
+    "AT...A....",
+    "...A.TTA.T",
+    "TA.T.....A",
+    "....A.T...",
+    "....T.A...",
+    "...T.T..TA",
+    "AT.A.A....",
+    "........TA"
+   ],
+   "row_numbers": [
+    1,
+    1,
+    2,
+    2,
+    2,
+    1,
+    1,
+    1,
+    3,
+    1
+   ],
+   "column_numbers": [
+    2,
+    1,
+    1,
+    2,
+    1,
+    2,
+    2,
+    1,
+    0,
+    3
+   ],
+   "solutions": 1,
+   "count_nodes": 192,
+   "solved": true,
+   "level": "none",
+   "features": {
+    "deepest": "C3",
+    "solvable_without_pairing": false,
+    "pairing_unique": true,
+    "stalls": 8,
+    "pair_stalls": 4,
+    "combining_stalls": 4,
+    "tents_per_reading": 3,
+    "basic_rounds": 6,
+    "entry": 0.0638,
+    "candidates": 47
+   },
+   "stalls": [
+    {
+     "tier": "A",
+     "undecided": 44,
+     "decided": 7,
+     "pairing": false,
+     "tents": 3
+    },
+    {
+     "tier": "P",
+     "undecided": 37,
+     "decided": 1,
+     "pairing": true,
+     "tents": 1
+    },
+    {
+     "tier": "A",
+     "undecided": 35,
+     "decided": 1,
+     "pairing": false,
+     "tents": 1
+    },
+    {
+     "tier": "R1",
+     "undecided": 34,
+     "decided": 4,
+     "pairing": true,
+     "tents": 3
+    },
+    {
+     "tier": "R2",
+     "undecided": 30,
+     "decided": 2,
+     "pairing": true,
+     "tents": 3
+    },
+    {
+     "tier": "C3",
+     "undecided": 28,
+     "decided": 5,
+     "pairing": false,
+     "tents": 1
+    },
+    {
+     "tier": "R2",
+     "undecided": 23,
+     "decided": 5,
+     "pairing": true,
+     "tents": 2
+    },
+    {
+     "tier": "A",
+     "undecided": 14,
+     "decided": 3,
+     "pairing": false,
+     "tents": 1
+    }
+   ]
+  },
+  {
+   "source": "tier",
+   "seed": 110154615100,
+   "density": 0.15,
+   "style": "random",
+   "n": 10,
+   "rows": [
+    "A......T..",
+    "T..TA..A.T",
+    "AT.......A",
+    ".....TA...",
+    ".A.......T",
+    ".T.A.....A",
+    ".A.T....T.",
+    ".T...AT.A.",
+    "..AT..T...",
+    "...TA.A..."
+   ],
+   "row_numbers": [
+    1,
+    2,
+    2,
+    1,
+    1,
+    2,
+    1,
+    2,
+    1,
+    2
+   ],
+   "column_numbers": [
+    2,
+    2,
+    1,
+    1,
+    2,
+    1,
+    2,
+    1,
+    1,
+    2
+   ],
+   "solutions": 1,
+   "count_nodes": 254,
+   "solved": true,
+   "level": "none",
+   "features": {
+    "deepest": "C3",
+    "solvable_without_pairing": false,
+    "pairing_unique": true,
+    "stalls": 13,
+    "pair_stalls": 9,
+    "combining_stalls": 12,
+    "tents_per_reading": 4,
+    "basic_rounds": 8,
+    "entry": 0.0,
+    "candidates": 47
+   },
+   "stalls": [
+    {
+     "tier": "A",
+     "undecided": 47,
+     "decided": 1,
+     "pairing": false,
+     "tents": 2
+    },
+    {
+     "tier": "R1",
+     "undecided": 46,
+     "decided": 2,
+     "pairing": true,
+     "tents": 2
+    },
+    {
+     "tier": "R2",
+     "undecided": 44,
+     "decided": 3,
+     "pairing": true,
+     "tents": 4
+    },
+    {
+     "tier": "R3",
+     "undecided": 41,
+     "decided": 1,
+     "pairing": true,
+     "tents": 4
+    },
+    {
+     "tier": "W",
+     "undecided": 40,
+     "decided": 1,
+     "pairing": true,
+     "tents": 4
+    },
+    {
+     "tier": "R2",
+     "undecided": 39,
+     "decided": 1,
+     "pairing": true,
+     "tents": 3
+    },
+    {
+     "tier": "C1",
+     "undecided": 38,
+     "decided": 1,
+     "pairing": false,
+     "tents": 1
+    },
+    {
+     "tier": "R1",
+     "undecided": 37,
+     "decided": 1,
+     "pairing": true,
+     "tents": 1
+    },
+    {
+     "tier": "C2",
+     "undecided": 36,
+     "decided": 2,
+     "pairing": false,
+     "tents": 1
+    },
+    {
+     "tier": "C3",
+     "undecided": 34,
+     "decided": 3,
+     "pairing": false,
+     "tents": 1
+    },
+    {
+     "tier": "R1",
+     "undecided": 31,
+     "decided": 1,
+     "pairing": true,
+     "tents": 1
+    },
+    {
+     "tier": "W",
+     "undecided": 30,
+     "decided": 2,
+     "pairing": true,
+     "tents": 4
+    },
+    {
+     "tier": "W",
+     "undecided": 27,
+     "decided": 2,
+     "pairing": true,
+     "tents": 3
+    }
+   ]
+  },
+  {
+   "source": "tier",
+   "seed": 110180265102,
+   "density": 0.175,
+   "style": "apart",
+   "n": 10,
+   "rows": [
+    ".T....TA.A",
+    ".A..TA...T",
+    "......TA.T",
+    "TA...T...A",
+    "..T..A....",
+    "..A...T..A",
+    "AT....A..T",
+    "..A.AT....",
+    "A.T...AT..",
+    "T..AT...AT"
+   ],
+   "row_numbers": [
+    2,
+    2,
+    1,
+    2,
+    1,
+    2,
+    2,
+    2,
+    2,
+    2
+   ],
+   "column_numbers": [
+    2,
+    2,
+    2,
+    1,
+    1,
+    2,
+    2,
+    2,
+    1,
+    3
+   ],
+   "solutions": 1,
+   "count_nodes": 558,
+   "solved": true,
+   "level": "none",
+   "features": {
+    "deepest": "C3",
+    "solvable_without_pairing": false,
+    "pairing_unique": true,
+    "stalls": 13,
+    "pair_stalls": 6,
+    "combining_stalls": 11,
+    "tents_per_reading": 6,
+    "basic_rounds": 10,
+    "entry": 0.0,
+    "candidates": 56
+   },
+   "stalls": [
+    {
+     "tier": "A",
+     "undecided": 56,
+     "decided": 2,
+     "pairing": false,
+     "tents": 1
+    },
+    {
+     "tier": "R3",
+     "undecided": 54,
+     "decided": 5,
+     "pairing": true,
+     "tents": 6
+    },
+    {
+     "tier": "R1",
+     "undecided": 46,
+     "decided": 1,
+     "pairing": true,
+     "tents": 1
+    },
+    {
+     "tier": "R2",
+     "undecided": 45,
+     "decided": 1,
+     "pairing": false,
+     "tents": 3
+    },
+    {
+     "tier": "W",
+     "undecided": 44,
+     "decided": 2,
+     "pairing": true,
+     "tents": 3
+    },
+    {
+     "tier": "C3",
+     "undecided": 42,
+     "decided": 2,
+     "pairing": false,
+     "tents": 1
+    },
+    {
+     "tier": "R2",
+     "undecided": 40,
+     "decided": 3,
+     "pairing": true,
+     "tents": 4
+    },
+    {
+     "tier": "W",
+     "undecided": 36,
+     "decided": 1,
+     "pairing": true,
+     "tents": 4
+    },
+    {
+     "tier": "C1",
+     "undecided": 35,
+     "decided": 1,
+     "pairing": false,
+     "tents": 1
+    },
+    {
+     "tier": "R1",
+     "undecided": 33,
+     "decided": 2,
+     "pairing": true,
+     "tents": 1
+    },
+    {
+     "tier": "C2",
+     "undecided": 31,
+     "decided": 2,
+     "pairing": false,
+     "tents": 1
+    },
+    {
+     "tier": "A",
+     "undecided": 25,
+     "decided": 1,
+     "pairing": false,
+     "tents": 1
+    },
+    {
+     "tier": "R2",
+     "undecided": 24,
+     "decided": 5,
+     "pairing": false,
+     "tents": 3
+    }
+   ]
+  },
+  {
+   "source": "tier",
+   "seed": 140180257102,
+   "density": 0.175,
+   "style": "apart",
+   "n": 10,
+   "rows": [
+    ".T.TA.AT..",
+    ".A...T..TA",
+    "..TA.A....",
+    "T.......AT",
+    "A..ATT....",
+    "..T..A.AT.",
+    "A.A.......",
+    "T....TA.AT",
+    "TA.TA.....",
+    ".......TA."
+   ],
+   "row_numbers": [
+    2,
+    2,
+    2,
+    1,
+    2,
+    2,
+    2,
+    2,
+    2,
+    1
+   ],
+   "column_numbers": [
+    2,
+    2,
+    1,
+    2,
+    2,
+    2,
+    2,
+    1,
+    3,
+    1
+   ],
+   "solutions": 1,
+   "count_nodes": 246,
+   "solved": true,
+   "level": "none",
+   "features": {
+    "deepest": "C3",
+    "solvable_without_pairing": false,
+    "pairing_unique": true,
+    "stalls": 12,
+    "pair_stalls": 5,
+    "combining_stalls": 7,
+    "tents_per_reading": 9,
+    "basic_rounds": 11,
+    "entry": 0.0,
+    "candidates": 56
+   },
+   "stalls": [
+    {
+     "tier": "R3",
+     "undecided": 56,
+     "decided": 2,
+     "pairing": true,
+     "tents": 9
+    },
+    {
+     "tier": "W",
+     "undecided": 54,
+     "decided": 1,
+     "pairing": true,
+     "tents": 4
+    },
+    {
+     "tier": "C2",
+     "undecided": 53,
+     "decided": 1,
+     "pairing": false,
+     "tents": 1
+    },
+    {
+     "tier": "C3",
+     "undecided": 52,
+     "decided": 3,
+     "pairing": false,
+     "tents": 1
+    },
+    {
+     "tier": "R3",
+     "undecided": 49,
+     "decided": 2,
+     "pairing": true,
+     "tents": 6
+    },
+    {
+     "tier": "A",
+     "undecided": 47,
+     "decided": 1,
+     "pairing": false,
+     "tents": 1
+    },
+    {
+     "tier": "R2",
+     "undecided": 46,
+     "decided": 1,
+     "pairing": false,
+     "tents": 4
+    },
+    {
+     "tier": "W",
+     "undecided": 45,
+     "decided": 3,
+     "pairing": true,
+     "tents": 4
+    },
+    {
+     "tier": "A",
+     "undecided": 42,
+     "decided": 3,
+     "pairing": false,
+     "tents": 1
+    },
+    {
+     "tier": "A",
+     "undecided": 37,
+     "decided": 2,
+     "pairing": false,
+     "tents": 1
+    },
+    {
+     "tier": "A",
+     "undecided": 24,
+     "decided": 3,
+     "pairing": false,
+     "tents": 2
+    },
+    {
+     "tier": "P",
+     "undecided": 16,
+     "decided": 2,
+     "pairing": true,
+     "tents": 1
+    }
+   ]
+  },
+  {
+   "source": "two_pairings",
+   "seed": 50221085061,
+   "density": 0.22,
+   "style": "shared",
+   "n": 6,
+   "rows": [
+    "......",
+    ".ATATA",
+    "T..T.T",
+    "A..ATA",
+    ".T..T.",
+    ".A..A."
+   ],
+   "row_numbers": [
+    0,
+    3,
+    0,
+    3,
+    0,
+    2
+   ],
+   "column_numbers": [
+    1,
+    2,
+    0,
+    2,
+    1,
+    2
+   ],
+   "solutions": 1,
+   "count_nodes": 12,
+   "solved": true,
+   "level": "none",
+   "features": {
+    "deepest": "P",
+    "solvable_without_pairing": false,
+    "pairing_unique": false,
+    "stalls": 1,
+    "pair_stalls": 1,
+    "combining_stalls": 0,
+    "tents_per_reading": 1,
+    "basic_rounds": 3,
+    "entry": 0.5789,
+    "candidates": 19
+   },
+   "stalls": [
+    {
+     "tier": "P",
+     "undecided": 4,
+     "decided": 1,
+     "pairing": true,
+     "tents": 1
+    }
+   ]
+  },
+  {
+   "source": "two_pairings",
+   "seed": 50221172061,
+   "density": 0.22,
+   "style": "shared",
+   "n": 6,
+   "rows": [
+    ".ATATA",
+    "T..T.T",
+    "A..ATA",
+    ".T..T.",
+    ".A..A.",
+    "......"
+   ],
+   "row_numbers": [
+    3,
+    0,
+    3,
+    0,
+    2,
+    0
+   ],
+   "column_numbers": [
+    1,
+    2,
+    0,
+    2,
+    1,
+    2
+   ],
+   "solutions": 1,
+   "count_nodes": 13,
+   "solved": true,
+   "level": "none",
+   "features": {
+    "deepest": "P",
+    "solvable_without_pairing": false,
+    "pairing_unique": false,
+    "stalls": 1,
+    "pair_stalls": 1,
+    "combining_stalls": 0,
+    "tents_per_reading": 1,
+    "basic_rounds": 3,
+    "entry": 0.5294,
+    "candidates": 17
+   },
+   "stalls": [
+    {
+     "tier": "P",
+     "undecided": 4,
+     "decided": 1,
+     "pairing": true,
+     "tents": 1
+    }
+   ]
+  },
+  {
+   "source": "two_pairings",
+   "seed": 50223978061,
+   "density": 0.22,
+   "style": "shared",
+   "n": 6,
+   "rows": [
+    "...ATA",
+    "...T.T",
+    "AT.ATA",
+    "......",
+    "T.....",
+    "ATA.TA"
+   ],
+   "row_numbers": [
+    2,
+    0,
+    3,
+    0,
+    0,
+    3
+   ],
+   "column_numbers": [
+    2,
+    0,
+    1,
+    2,
+    0,
+    3
+   ],
+   "solutions": 1,
+   "count_nodes": 11,
+   "solved": true,
+   "level": "none",
+   "features": {
+    "deepest": "P",
+    "solvable_without_pairing": false,
+    "pairing_unique": false,
+    "stalls": 1,
+    "pair_stalls": 1,
+    "combining_stalls": 0,
+    "tents_per_reading": 1,
+    "basic_rounds": 3,
+    "entry": 0.6667,
+    "candidates": 18
+   },
+   "stalls": [
+    {
+     "tier": "P",
+     "undecided": 4,
+     "decided": 3,
+     "pairing": true,
+     "tents": 1
+    }
+   ]
+  },
+  {
+   "source": "two_pairings",
+   "seed": 50220010071,
+   "density": 0.22,
+   "style": "shared",
+   "n": 7,
+   "rows": [
+    "..ATATT",
+    "A.....A",
+    "T......",
+    "ATATA..",
+    "T.T....",
+    "ATA..TA",
+    "...TA.."
+   ],
+   "row_numbers": [
+    2,
+    2,
+    0,
+    3,
+    0,
+    3,
+    1
+   ],
+   "column_numbers": [
+    3,
+    0,
+    3,
+    0,
+    3,
+    0,
+    2
+   ],
+   "solutions": 1,
+   "count_nodes": 12,
+   "solved": true,
+   "level": "none",
+   "features": {
+    "deepest": "P",
+    "solvable_without_pairing": false,
+    "pairing_unique": false,
+    "stalls": 1,
+    "pair_stalls": 1,
+    "combining_stalls": 0,
+    "tents_per_reading": 1,
+    "basic_rounds": 2,
+    "entry": 0.8261,
+    "candidates": 23
+   },
+   "stalls": [
+    {
+     "tier": "P",
+     "undecided": 4,
+     "decided": 1,
+     "pairing": true,
+     "tents": 1
+    }
+   ]
+  }
+ ]
+}

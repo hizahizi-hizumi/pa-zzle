@@ -23,11 +23,6 @@ export type MinesweeperSolverOptions = {
   maximumNodeCount?: number;
 };
 
-/**
- * 可視情報から確実に言えるマス。
- * `withoutTotalMineCount` は数字制約だけから、`withTotalMineCount` は総地雷数も合わせて確定するマス。
- * 列挙が計算量上限を超えた場合は `truncated` になり、確定・未確定を判断しない。
- */
 export type MinesweeperCertainCells =
   | {
       status: "complete";
@@ -357,9 +352,6 @@ export function findMinesweeperCertainCells(
   };
 }
 
-/**
- * 初期状態から、確実に言えるマスを全て確定・開示することを繰り返し、推測なしで全安全マスを開けられるかを判定する。
- */
 function solveMinesweeperLogically(
   problem: MinesweeperProblem,
   options: MinesweeperSolverOptions = {},

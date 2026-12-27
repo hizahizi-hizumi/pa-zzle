@@ -48,7 +48,6 @@ function enumerateBoards(
   return boards;
 }
 
-/** 全配置を外周ヒントで分類し、各配置と同じヒントになる配置の数（2以上は2）を数える。 */
 function countSolutionsByEnumeration(boards: readonly ReflectionBoard[]) {
   const boardCountByClues = new Map<string, number>();
   const clueKeys = boards.map(function toClueKey(board) {

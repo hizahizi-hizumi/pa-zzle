@@ -63,7 +63,6 @@ function finishSteps(count: number): Progress {
   );
 }
 
-/** 滑りの止まる位置を読むのに要るルール。岩か壁で止まる滑りは滑るルールだけで読める。 */
 function readSlideRuleIds(
   slide: IceFloorMazeTutorialSlide,
 ): IceFloorMazeTutorialRuleId[] {
@@ -83,7 +82,6 @@ function stopsAtRock(slide: IceFloorMazeTutorialSlide): boolean {
   );
 }
 
-/** `from` から滑りを重ねて止まれる位置。ゴールで止まると完成するので、ゴールから先はたどらない。 */
 function listReachableStops(from: number): number[] {
   const stops = [from];
   for (let order = 0; order < stops.length; order += 1) {
@@ -100,14 +98,12 @@ function listReachableStops(from: number): number[] {
   return stops;
 }
 
-/** 手順ごとの、始める前の状態と、印のマスへ最も少ない手数で止める滑りの並び。 */
 const stepRoutes = steps.map((step, index) => {
   const before = finishSteps(index).boardState.puzzleState;
   return {
     step,
     before,
     slides: listStepSlides(before, step.target),
-    // 滑るルールは、操作を教える最初の手順で伝える。
     earnedRuleIds: [
       "slide",
       ...steps

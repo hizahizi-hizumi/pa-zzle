@@ -7,7 +7,6 @@ import {
 import type { BridgesResult } from "@/games/bridges/play/use-bridges-play";
 import { BRIDGES_SCORE_MAXIMUMS } from "@/games/bridges/score";
 
-/** 内訳に並ぶ操作の回数は、どれも減点しないと名指しで言い切る。 */
 export function getBridgesScoreCriteria(
   result: BridgesResult,
 ): GameResultScoreCriteria {

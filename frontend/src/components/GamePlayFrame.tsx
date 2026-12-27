@@ -2,9 +2,12 @@ import { type ReactNode, type Ref, useState } from "react";
 
 import { BrandIdentityHeader } from "@/components/BrandIdentityHeader";
 import { BrowserBottomSurface } from "@/components/BrowserBottomSurface";
-import type { HowToPlayDialogControl } from "@/components/HowToPlayDialog";
+import type { GameIdentity } from "@/components/game-identity";
+import { PlayGroundOverlay } from "@/components/PlayGroundOverlay";
 import { PlayHeader } from "@/components/PlayHeader";
+import { playGroundTextClassName } from "@/components/play-ground-text";
 import type { PlayHeaderMetric } from "@/components/play-header-metric";
+import { getPlaySceneAttributes } from "@/components/play-scene";
 import type {
   GamePlayScreenProps,
   RestartableGamePlayScreenProps,
@@ -20,24 +23,16 @@ type GamePlayFrameProps<Result> = Pick<
   | "onOpenGameHome"
   | "onBackToAppHome"
   | "onOpenHowToPlay"
-  | "onOpenTutorial"
   | "onOpenDiagnostics"
   | "renderSettingsDialog"
 > &
   Partial<RestartableGamePlayScreenProps> & {
-    title: string;
+    game: GameIdentity;
     entryAnimation?: boolean;
-    background?: ReactNode;
     metrics: readonly PlayHeaderMetric[];
     trailingAction?: ReactNode;
     renderResultScreen: (result: Result) => ReactNode;
-    renderHowToPlayDialog: (control: HowToPlayDialogControl) => ReactNode;
-    /**
-     * ゲーム固有のチュートリアルを描く。開閉の状態は外枠が持ち、引数で渡す。
-     * チュートリアルは遊び方の中からだけ開く。省略すると、遊び方にチュートリアルを始める操作を出さない。
-     */
-    renderTutorial?: (control: HowToPlayDialogControl) => ReactNode;
-    /** プレイ画面の範囲。盤面の外へ描かれるメニューやダイアログでの操作と見分けるために使う。 */
+    // 盤面の外へ描くメニューやダイアログの操作をプレイ領域内の操作と区別するために使う。
     ref?: Ref<HTMLElement>;
     children: ReactNode;
   };
@@ -45,9 +40,8 @@ type GamePlayFrameProps<Result> = Pick<
 export function GamePlayFrame<Result>({
   progress,
   result,
-  title,
+  game,
   entryAnimation = true,
-  background,
   metrics,
   trailingAction,
   canRestart,
@@ -57,17 +51,12 @@ export function GamePlayFrame<Result>({
   onOpenGameHome,
   onBackToAppHome,
   onOpenHowToPlay,
-  onOpenTutorial,
   onOpenDiagnostics,
   renderResultScreen,
-  renderHowToPlayDialog,
-  renderTutorial,
   renderSettingsDialog,
   ref,
   children,
 }: GamePlayFrameProps<Result>) {
-  const [howToPlayOpen, setHowToPlayOpen] = useState(false);
-  const [tutorialOpen, setTutorialOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
 
   if (progress === "result" && result !== null) {
@@ -77,6 +66,7 @@ export function GamePlayFrame<Result>({
   return (
     <section
       ref={ref}
+      {...getPlaySceneAttributes(game.groundDesign)}
       className="fixed inset-0 z-(--layer-overlay) flex min-h-svh flex-col overflow-hidden bg-[var(--browser-surface,var(--background))]"
     >
       <div
@@ -84,9 +74,9 @@ export function GamePlayFrame<Result>({
         data-browser-surface="child"
         className="pointer-events-none absolute inset-0 -z-10"
       >
-        {background ?? <div className="size-full bg-background" />}
+        <div className="size-full bg-play-ground" />
       </div>
-      <BrandIdentityHeader surface="game" pinned />
+      <BrandIdentityHeader pinned seeThrough />
       <div
         className={cn(
           "flex min-h-0 flex-1 flex-col pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]",
@@ -94,42 +84,30 @@ export function GamePlayFrame<Result>({
             "animate-in duration-(--duration-slow) ease-enter fade-in motion-reduce:animate-none",
         )}
       >
-        <PlayHeader
-          title={title}
-          metrics={metrics}
-          trailingAction={trailingAction}
-          canRestart={canRestart}
-          onRestart={onRestart}
-          onReplay={onReplay}
-          onStartNewProblem={onStartNewProblem}
-          onOpenGameHome={onOpenGameHome}
-          onBackToAppHome={onBackToAppHome}
-          onOpenHowToPlay={onOpenHowToPlay ?? (() => setHowToPlayOpen(true))}
-          onOpenSettings={() => setSettingsOpen(true)}
-          onOpenDiagnostics={onOpenDiagnostics}
-        />
-        {renderHowToPlayDialog({
-          open: howToPlayOpen,
-          onClose: () => setHowToPlayOpen(false),
-          onOpenTutorial:
-            renderTutorial &&
-            (() => {
-              setHowToPlayOpen(false);
-              if (onOpenTutorial) onOpenTutorial();
-              else setTutorialOpen(true);
-            }),
-        })}
-        {renderTutorial?.({
-          open: tutorialOpen,
-          onClose: () => setTutorialOpen(false),
-        })}
+        <div className={cn("contents", playGroundTextClassName)}>
+          <PlayHeader
+            title={game.name}
+            metrics={metrics}
+            trailingAction={trailingAction}
+            canRestart={canRestart}
+            onRestart={onRestart}
+            onReplay={onReplay}
+            onStartNewProblem={onStartNewProblem}
+            onOpenGameHome={onOpenGameHome}
+            onBackToAppHome={onBackToAppHome}
+            onOpenHowToPlay={onOpenHowToPlay}
+            onOpenSettings={() => setSettingsOpen(true)}
+            onOpenDiagnostics={onOpenDiagnostics}
+          />
+        </div>
         {renderSettingsDialog({
           open: settingsOpen,
           onClose: () => setSettingsOpen(false),
         })}
         {children}
       </div>
-      <BrowserBottomSurface surface="game" />
+      <PlayGroundOverlay />
+      <BrowserBottomSurface seeThrough />
     </section>
   );
 }

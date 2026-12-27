@@ -9,19 +9,12 @@ import {
   hitofudePuzzleFigureParts,
 } from "@/games/hitofude-puzzle/ui/board/HitofudePuzzleFigure";
 
-/**
- * 中央の右（5）が穴の 3×3 の盤面。先端は中央。
- * 0 1 2
- * 3 4 #
- * 6 7 8
- */
 const board = parseHitofudePuzzleBoard(["S . .", ". . #", ". . ."]);
 const path = [0, 1, 4];
 
 type Offset = { x: number; y: number };
 type AnimateCall = { element: Element; offsets: Offset[] };
 
-/** 揺れの各キーフレームの、先端の元の位置からのずれ。 */
 function readOffsets(keyframes: Keyframe[]): Offset[] {
   return keyframes.flatMap(({ transform }) => {
     const match = /translate\((-?[\d.]+)px, (-?[\d.]+)px\)/.exec(

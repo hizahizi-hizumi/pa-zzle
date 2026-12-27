@@ -1,3 +1,4 @@
+import { isRecordObject } from "@pa-zzle/shared/type-guards";
 import {
   createInternalDiagnosticSnapshot,
   type InternalDiagnosticFormat,
@@ -19,17 +20,13 @@ import type {
   ReflectionProblemPoolReference,
 } from "@/games/reflection/problem/problem-pool";
 import { restoreReflectionProblem } from "@/games/reflection/problem-selection";
-import { isRecordObject } from "@/lib/type-guards";
 
 type ReflectionDiagnosticAssessment = Extract<
   ReflectionDifficultyAssessment,
   { status: "classified" }
 >;
 
-/**
- * 問題集の問題は、生成時に分析してそのレベルに分類されたもの（`generate:reflection-pool -- --verify` で全問を確かめる）なので、
- * 問題集のレベルと、そのレベルの推論レベルを分類として返す。
- */
+/** 問題集は生成時の分析と `bun run --cwd problem-pools generate reflection --verify` で分類を確かめるため、診断で再分析しない。 */
 function assessPooledProblem(
   poolReference: ReflectionProblemPoolReference,
 ): ReflectionDiagnosticAssessment {

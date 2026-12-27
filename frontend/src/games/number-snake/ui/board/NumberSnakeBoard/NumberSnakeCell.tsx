@@ -1,0 +1,98 @@
+import { type ReactNode, useCallback } from "react";
+
+import { TutorialSpotlight } from "@/components/TutorialSpotlight";
+import type { BoardPoint } from "@/games/number-snake/ui/board/board-geometry";
+import {
+  getNumberSnakeCellAccessibleName,
+  type NumberSnakeCellView,
+} from "@/games/number-snake/ui/board/cell-accessible-name";
+import { NumberSnakeNumber } from "@/games/number-snake/ui/board/NumberSnakeBoard/NumberSnakeCell/NumberSnakeNumber";
+import { cn } from "@/lib/utils";
+
+type NumberSnakeCellProps = {
+  row: number;
+  column: number;
+  cellIndex: number;
+  view: NumberSnakeCellView;
+  /** 1から最後の数字までつながったか。 */
+  completed: boolean;
+  /** 数字の無いマスでは `null`。 */
+  numberOffset: BoardPoint | null;
+  disabled: boolean;
+  focusable: boolean;
+  locksTouchScroll: boolean;
+  spotlit: boolean;
+  /** 押しをマスへ通す物にする。 */
+  overlay?: ReactNode;
+  onPress: (cellIndex: number) => void;
+  onElementChange: (
+    cellIndex: number,
+    element: HTMLButtonElement | null,
+  ) => void;
+  onFocus: (cellIndex: number) => void;
+};
+
+export function NumberSnakeCell({
+  row,
+  column,
+  cellIndex,
+  view,
+  completed,
+  numberOffset,
+  disabled,
+  focusable,
+  locksTouchScroll,
+  spotlit,
+  overlay,
+  onPress,
+  onElementChange,
+  onFocus,
+}: NumberSnakeCellProps) {
+  const buttonRef = useCallback(
+    (element: HTMLButtonElement | null) => onElementChange(cellIndex, element),
+    [cellIndex, onElementChange],
+  );
+
+  return (
+    <button
+      ref={buttonRef}
+      type="button"
+      aria-label={getNumberSnakeCellAccessibleName({ row, column }, view)}
+      disabled={disabled}
+      tabIndex={focusable ? 0 : -1}
+      onClick={(event) => {
+        // 指とマウスの押しは盤面が受けるので、キーボードの押しだけを受ける。
+        if (event.detail === 0) {
+          onPress(cellIndex);
+        }
+      }}
+      onFocus={() => onFocus(cellIndex)}
+      data-separated={view.separated || undefined}
+      className={cn(
+        "group relative flex min-h-0 min-w-0 items-center justify-center outline-none disabled:cursor-default",
+        locksTouchScroll && "touch-none",
+      )}
+    >
+      {view.number === null || numberOffset === null ? (
+        <span
+          aria-hidden="true"
+          className="size-[18%] rounded-full group-enabled:group-active:size-[60%] group-enabled:group-hover:bg-play-touch group-enabled:group-active:bg-play-touch"
+        />
+      ) : (
+        <NumberSnakeNumber
+          number={view.number}
+          given={view.given}
+          separated={view.separated}
+          completed={completed}
+          offset={numberOffset}
+        />
+      )}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 inset-ring-(--snake-focus) group-focus-visible:inset-ring-3"
+      />
+      <TutorialSpotlight active={spotlit} className="inset-0" />
+      {overlay}
+    </button>
+  );
+}

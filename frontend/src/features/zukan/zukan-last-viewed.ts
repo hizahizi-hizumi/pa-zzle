@@ -1,10 +1,10 @@
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
 import {
   type GameZukan,
   getZukanProblemStatus,
   type ZukanProblemStatus,
 } from "@/features/zukan/zukan-collection";
 import type { DifficultyLevel } from "@/games/difficulty";
-import type { ProblemId } from "@/games/problem-id";
 import {
   type GameResultLevel,
   getGameResultLevel,
@@ -15,7 +15,6 @@ export type ZukanViewedStatus = Exclude<ZukanProblemStatus, "untouched">;
 
 export type ZukanViewedSection = Readonly<Record<ProblemId, ZukanViewedStatus>>;
 
-/** 持たない難易度は、まだ見たことが無いものとする。 */
 export type ZukanViewedStatuses = Partial<
   Record<DifficultyLevel, ZukanViewedSection>
 >;
@@ -25,7 +24,6 @@ export type ZukanProblemChange =
   | { kind: "raised"; previousStatus: GameResultLevel };
 
 export type ZukanChanges = {
-  /** 変化の無い難易度は持たない。 */
   byDifficulty: Partial<
     Record<DifficultyLevel, ReadonlyMap<ProblemId, ZukanProblemChange>>
   >;
@@ -88,15 +86,18 @@ export function findZukanChanges(
 
   const changes: ZukanChanges = { byDifficulty: {} };
   for (const { difficulty, problems } of zukan.sections) {
+    const viewedSection = lastViewed[difficulty];
+    if (viewedSection === undefined) {
+      continue;
+    }
     const sectionChanges = new Map<ProblemId, ZukanProblemChange>();
     for (const problem of problems) {
       if (problem.kind !== "solved") {
         continue;
       }
-      // 前回の状態に無い難易度は、その難易度の問題を前回は解いていなかったものとする。
       const change = findProblemChange(
         getGameResultLevel(problem.bestScore),
-        lastViewed[difficulty]?.[problem.problemId],
+        viewedSection[problem.problemId],
       );
       if (change === null) {
         continue;

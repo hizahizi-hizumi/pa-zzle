@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="四角に切れ">
+  <path d="M38.92 20v33.5M57.83 20v33.5M20 36.75h56.75" fill="none" stroke="var(--game-pictogram-soft)" stroke-width="2"/>
+  <path d="M89.75 40h10.25M89.75 60h10.25M89.75 80h10.25" fill="none" stroke="var(--game-pictogram-soft)" stroke-width="2"/>
+  <path d="M36.75 66.5v33.5M20 83.25h33.5" fill="none" stroke="var(--game-pictogram-soft)" stroke-width="2"/>
+  <path d="M66.5 83.25h10.25" fill="none" stroke="var(--game-pictogram-soft)" stroke-width="2"/>
+  <rect x="18" y="18" width="60.75" height="37.5" rx="2" fill="none" stroke="var(--game-pictogram-strong)" stroke-width="4"/>
+  <rect x="87.75" y="18" width="14.25" height="84" rx="2" fill="none" stroke="var(--game-pictogram-strong)" stroke-width="4"/>
+  <rect x="18" y="64.5" width="37.5" height="37.5" rx="2" fill="none" stroke="var(--game-pictogram-strong)" stroke-width="4"/>
+  <rect x="64.5" y="64.5" width="14.25" height="37.5" rx="2" fill="none" stroke="var(--game-pictogram-strong)" stroke-width="4"/>
+</svg>

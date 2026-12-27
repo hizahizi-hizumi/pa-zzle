@@ -40,20 +40,17 @@ export type MinesweeperTutorialStep =
   TutorialStep<MinesweeperTutorialRuleId> & {
     cellIndices: readonly number[];
     operation: MinesweeperTutorialOperation;
-    // 印のマスを決めるマス（決め手）。決めた数字と、その読みに使った、もう地雷と分かったマス。操作を教える手順では空。
     reasonCellIndices: readonly number[];
   };
 
 export type MinesweeperTutorialMove = {
   cellIndex: number;
   steppedMine: boolean;
-  // この手で手順どおりになった、手順の印のマス。開いた数字を押してまとめて開いたときは、押した数字ではなく開いた印のマス。
   fittedCellIndices: readonly number[];
 };
 
 export type MinesweeperTutorialBoardState = {
   puzzle: MinesweeperPuzzleState;
-  // 盤面を変えた手の数。同じマスへの合図をやり直す目印に使う。
   moveCount: number;
   lastMove: MinesweeperTutorialMove | null;
 };
@@ -63,13 +60,11 @@ type MinesweeperTutorialSituation = TutorialSituation<
   MinesweeperTutorialStep
 >;
 
-/** 開いていないマスが、開いた数字と分かった地雷から、数字1つを見るだけで地雷か地雷でないかに決まること。 */
 export type MinesweeperTutorialDeduction = {
   mine: boolean;
   ruleId: MinesweeperTutorialRuleId;
   numberCellIndex: number;
   reasonMineCellIndices: readonly number[];
-  // 何巡目の読みで決まったか。前に決まった地雷を使って決まるほど大きい。
   round: number;
 };
 
@@ -77,16 +72,6 @@ function cellAt(oneBasedRow: number, oneBasedColumn: number): number {
   return (oneBasedRow - 1) * 5 + (oneBasedColumn - 1);
 }
 
-/**
- * ```text
- * 最初    解（*: 地雷）
- * #1.1#   *1.11
- * 11.1#   11.1*
- * ...2#   ...22
- * 1111#   1111*
- * #####   1*111
- * ```
- */
 const board: MinesweeperBoard = {
   rows: 5,
   columns: 5,
@@ -106,11 +91,6 @@ const safeCellIndices = cellIndices.filter(
   (cellIndex) => !isMinesweeperMine(board, cellIndex),
 );
 
-/**
- * 開いたマスから数字が出ることを見せ、その2の周りに2つだけ残った閉じたマスに旗を置かせ、
- * 旗で地雷がそろった1の周りの残りを開かせる。
- * 手順を終えると、左上と下の地雷と、それぞれの地雷で決まる2マスが残る。
- */
 const steps: readonly MinesweeperTutorialStep[] = [
   {
     message: { headline: "このマスを押して開きます", detail: null },
@@ -122,7 +102,7 @@ const steps: readonly MinesweeperTutorialStep[] = [
   {
     message: {
       headline: "周り8マスにある\n地雷の数が書かれています",
-      detail: "右上のボタンで旗に切り替えて地雷のマスに旗を置きます",
+      detail: "盤の下の「旗」に切り替えて地雷のマスに旗を置きます",
     },
     introducedRuleId: "number",
     cellIndices: [cellAt(2, 5), cellAt(4, 5)],
@@ -142,19 +122,16 @@ const steps: readonly MinesweeperTutorialStep[] = [
 ];
 
 export const minesweeperTutorialModeSwitchDetails = {
-  flag: "右上のボタンで旗に切り替えて地雷のマスに旗を置きます",
-  reveal: "右上のボタンで旗の切り替えを戻して開きます",
+  flag: "盤の下の「旗」に切り替えて地雷のマスに旗を置きます",
+  reveal: "盤の下の「開く」に切り替えて開きます",
 } as const satisfies Record<MinesweeperTutorialOperation, string>;
 
-/**
- * `ruleIds` の読みで、数字1つを見るだけで決まるマス。決まったマスを使ってさらに決まるマスも含む。
- * 分かった地雷は踏んだ地雷と、前に地雷と決まったマス。旗は自分用の印で正しいとは限らないので、決め手にしない。
- */
 function deduceCells(
   puzzle: MinesweeperPuzzleState,
   ruleIds: readonly MinesweeperTutorialRuleId[],
 ): Map<number, MinesweeperTutorialDeduction> {
   const revealed = new Set(puzzle.revealedCellIndices);
+  // 旗は正しいとは限らないメモなので、推論の根拠に含めない。
   const knownMines = new Set(puzzle.steppedMineCellIndices);
   const deductions = new Map<number, MinesweeperTutorialDeduction>();
   for (let round = 1; ; round += 1) {
@@ -286,7 +263,6 @@ function fitsStep(
   const target =
     step.cellIndices.includes(action.cellIndex) &&
     !isStepCellDone(step, before, action.cellIndex);
-  // 地雷を踏む反応は1回だけ見せ、残りの地雷には旗を置かせる。踏んで通り抜けると、旗を使わずに手順を終えてしまう。
   const firstStepOnMine =
     step.operation === "flag" &&
     action.type === "reveal" &&
@@ -296,7 +272,6 @@ function fitsStep(
   return target && (action.type === step.operation || firstStepOnMine);
 }
 
-/** 手を引いている間は、印のマスへの手だけを受け付ける。 */
 function performMinesweeperTutorialAction(
   { step }: MinesweeperTutorialSituation,
   state: MinesweeperTutorialBoardState,
@@ -319,6 +294,7 @@ function performMinesweeperTutorialAction(
     state.puzzle.steppedMineCellIndices.length;
   const next: MinesweeperTutorialBoardState = {
     puzzle,
+    // 同じマスの合図を再発火できるよう、盤面を変えた手ごとに識別子を変える。
     moveCount: state.moveCount + 1,
     lastMove: {
       cellIndex: action.cellIndex,
@@ -414,7 +390,6 @@ export function getMinesweeperTutorialStepCellIndices(
 export type MinesweeperTutorialHint = {
   cellIndex: number;
   deduction: MinesweeperTutorialDeduction;
-  // 地雷でないマスでも、旗があれば先に旗を外させるので `flag` にする。
   operation: MinesweeperTutorialOperation;
   reasonCellIndices: readonly number[];
 };

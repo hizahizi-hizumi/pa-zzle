@@ -1,103 +1,58 @@
 ---
 name: pr
 description: >
-  Creates a single open pull request from committed changes on the current branch against a specified
-  base branch. Use for "PRを作って", "プルリクエストを作成して", "PRにして",
-  "現在ブランチでPR作成", "create PR", "open PR".
-argument-hint: "baseBranch=main, preview=false"
-allowed-tools: Read, Glob, Bash(git rev-parse *), Bash(git branch --show-current), Bash(git status *), Bash(git log *), Bash(git diff *), Bash(git push), Bash(git push --set-upstream origin *), Bash(git push --force-with-lease), Bash(git fetch origin *), Bash(git rebase *), Bash(gh pr create *), Bash(gh pr view *), Bash(find . -type f -iname *), TaskCreate, TaskUpdate, TaskGet, TaskList
+  今のブランチのコミット済みの変更を push し、オープンな PR を1つ作る。
+  レビューせずに PR だけ作るよう頼まれたとき（「レビューせずにPRだけ作って」「create PR without review」）に使う。
+  レビューも含めて PR を作るよう頼まれたときは `smart-pr` を使う。
+argument-hint: "[baseBranch=main] [本文に載せること]"
+allowed-tools: Read, Bash(bash .claude/skills/pr/scripts/state.sh *), Bash(bash .claude/skills/pr/scripts/mergeable.sh *), Bash(git log *), Bash(git diff *), Bash(git push --set-upstream origin *), Bash(git push --force-with-lease), Bash(git fetch origin *), Bash(git rebase origin/main), Bash(git rebase --continue), Bash(git rebase --abort), Bash(git rev-parse HEAD), Bash(gh api repos/{owner}/{repo}/commits/*/check-runs *), Bash(gh api repos/{owner}/{repo}/pulls --method POST *)
 ---
 
-# 現在ブランチからのオープンPR作成
+# pr
 
-現在ブランチのコミット済み差分を、指定 base（既定 `main`）に対する1つのオープンPRとして作成する。ブランチは新規作成しない。
+引数で base（既定 `main`）と本文に載せることを受け取り、本文に載せることは本文に載せる。
 
-## 入力
+1. `bash .claude/skills/pr/scripts/state.sh <baseBranch>` で base を取り込み、今のブランチ・未コミットの変更・base に無いコミットを控える
+   - 次のときは理由を伝えて止まる
+     - `fetch-failed`（base が origin に無い）
+     - 今のブランチが空（detached HEAD）
+     - 今のブランチが base と同じ
+       - ブランチを作って PR にするなら `smart-pr` を使うよう伝える
+     - base に無いコミットが無い
+   - 未コミットの変更があれば、PR に入らないことを報告に書く
+2. `git log origin/<baseBranch>..HEAD` と `git diff origin/<baseBranch>...HEAD` で変更を読み、目的と、利用者・契約・運用への影響をつかむ
+3. `${CLAUDE_PROJECT_DIR}/.claude/skills/share/commit.md` のメッセージの形でタイトルを書く
+   - `AGENTS.md` の「検証」と `docs/開発/品質検証手順.md` を読み、次の見出しで本文を書く
+     - What: 何を変えたか
+     - Why: なぜ変えたか
+     - Validation: `docs/開発/品質検証手順.md` の「3. 判定と根拠を残す」の形で書く
+     - Impact / Risk: 利用者に見える挙動・API やデータの契約・CI や運用・移行のうち、当たるものだけ
+     - 差分が大きいなら、分けられない理由とレビューする順番も書く
+4. `git push --set-upstream origin <今のブランチ>` で push する
+   - `origin/main` から切ったブランチは upstream が `origin/main` になっていて、`git push` だけでは失敗する
+5. PR を作り、番号と URL を受け取る
+   - `{owner}` と `{repo}` は `gh` が remote から埋めるので、そのまま書く
 
-- `${input:baseBranch}`: 既定 `main`
-- `${input:preview}`: 既定 `false`。`true` ならpush・PR作成を行わず計画のみ返す。
+   ```bash
+   gh api repos/{owner}/{repo}/pulls --method POST -f title="<タイトル>" -f head="<今のブランチ>" -f base="<baseBranch>" -F body=@- --jq '.number, .html_url' <<'PR_BODY'
+   <本文>
+   PR_BODY
+   ```
 
-## 手順
+6. base が `main` なら、`bash .claude/skills/pr/scripts/mergeable.sh <番号>` で競合を確かめる
+   - GitHub の計算中（`null`）なら5秒おきに5回まで取り直すので、`null` が出たらそのことを報告に書く
+   - `false`（競合している）なら `AGENTS.md` の「Git運用」を読んで従う
+     - rebase するときは `git fetch origin main` の後に `git rebase origin/main` を実行して競合を解き、`git push --force-with-lease` で push する
+     - 解けなければ `git rebase --abort` で戻し、競合したファイルを伝える
+7. `AGENTS.md` の「検証」に従い、push したブランチのプレビューのチェックが終わるのを待つ
+8. PR の base・head、6 の結果、1 で控えた未コミットの変更、`AGENTS.md` の「作業報告」が決める確認先の行を伝える
+   - 途中で git か gh が失敗したら、そこで止めて起きたことを伝える
+     - push は取り消さない
 
-### 1. 入力検証
+## 補助ファイル
 
-- Git管理下であること。
-- detached HEADでないこと。
-- 現在ブランチとbaseBranchが異なること。
-- baseBranchがローカルまたは `origin/<baseBranch>` に存在すること。
-- `git log <baseRef>..HEAD --oneline` にコミット差分があること。
-- `git status --porcelain` に未コミット差分がある場合、それらはPRに含まれないことを明示する。含める必要があるなら `commit-pr` を使う。
-
-### 2. ルールとテンプレート
-
-- `references/pr.md` を読む。
-- `find . -type f -iname "*pull_request*template*"` でリポジトリ内テンプレートを探し、存在すれば優先する。
-- タイトルのラベル・scopeは `${CLAUDE_PROJECT_DIR}/.claude/skills/share/commit.md` に従う。
-
-### 3. 差分把握
-
-```bash
-git log "<baseRef>..HEAD" --oneline
-git diff -M --name-status "<baseRef>...HEAD"
-git diff -M --stat "<baseRef>...HEAD"
-git diff "<baseRef>...HEAD"
-```
-
-変更目的、利用者影響、実装・テスト・文書・運用への影響を把握する。
-
-### 4. PR内容設計
-
-タイトルは「何が変わるか」が1行で分かるものにする。
-
-本文には最低限以下を含める。
-
-- What: 変更内容
-- Why: 背景・理由
-- Validation: 実施した確認。未実施の確認は未実施と書き、実行したと捏造しない。
-- Impact / Risk: 利用者影響、互換性、運用影響など、該当するものだけ
-
-検証コマンドは変更範囲に応じて `AGENTS.md` を参照する。
-
-ADRに関係する重要判断が含まれる場合は、既存ADRへの参照または新規ADR要否を本文に記載してよい。ただしADR作成をこのSkillが勝手に行わない。
-
-### 5. push
-
-`preview=true` ならここで終了する。
-
-upstream未設定なら:
-
-```bash
-git push --set-upstream origin "<currentBranch>"
-```
-
-設定済みなら `git push`。PR の中の修正を元のコミットに含めて履歴を書き換えたときだけ `git push --force-with-lease` を使う。
-
-### 6. PR作成
-
-```bash
-gh pr create --base "<baseBranch>" --title "<title>" --body-file - <<'PR_BODY'
-<PR本文>
-PR_BODY
-```
-
-ドラフトにはしない。作成後にURLを取得する。
-
-### 7. 作業完了時の競合確認
-
-`baseBranch=main` の場合だけ、PR作成後にGitHub上の競合状態を確認する。
-
-- コンフリクトしていなければ `main` を取り込まない。
-- コンフリクトしている場合だけ最新 `origin/main` を取得し、作業ブランチを `origin/main` へ rebase して競合を解消し、`git push --force-with-lease` でpushする。
-- merge commit、squashで追従しない。`--force-with-lease` を伴わない force push はしない。
-
-作業途中では `main` を取り込まない。
-
-## エラー処理
-
-Git / push / gh が失敗したら、その時点で停止して事実だけを報告する。push済みでPR作成だけ失敗した場合、pushを取り消さない。
-
-## 参照
-
-- `references/pr.md` — PR粒度・レビュー容易性・構成ルール
-- `${CLAUDE_PROJECT_DIR}/.claude/skills/share/commit.md` — タイトル用ラベル・scope
-- `AGENTS.md` — Git運用・検証コマンド
+| ファイル | 使う場面 |
+|---|---|
+| `scripts/state.sh` | 1 で手元の状態を確かめるとき |
+| `scripts/mergeable.sh` | 6 で競合を確かめるとき |
+| `${CLAUDE_PROJECT_DIR}/.claude/skills/share/commit.md` | 3 でタイトルを書くとき |

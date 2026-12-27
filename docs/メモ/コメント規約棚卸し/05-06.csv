@@ -1,0 +1,42 @@
+record_type,path,line,column,candidate_id,verdict,reason_and_action
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_difficulty_experiment.py,1,1,,対象外,実験の目的・BFSと特徴量の分離。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。氷の床迷路難易度PoC.md 435–458行に再現コマンドあり。現状保存。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_difficulty_experiment.py,22,44,,対象外,RuffのE402抑制指令。コメント構文だがlint指令のため説明コメントの規約対象外。維持。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_difficulty_experiment.py,45,1,,対象外,評価不能の追加調査条件。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。氷の床迷路難易度PoC.md 435–458行に再現コマンドあり。現状保存。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_difficulty_experiment.py,48,1,,対象外,方向番号と同点優先順位。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。氷の床迷路難易度PoC.md 435–458行に再現コマンドあり。現状保存。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_difficulty_experiment.py,57,5,,対象外,盤面寸法の定義。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。氷の床迷路難易度PoC.md 435–458行に再現コマンドあり。現状保存。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_difficulty_experiment.py,68,9,,対象外,固定seedの過去結果維持。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。氷の床迷路難易度PoC.md 435–458行に再現コマンドあり。現状保存。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_difficulty_experiment.py,77,5,,対象外,寸法引数の形式。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。氷の床迷路難易度PoC.md 435–458行に再現コマンドあり。現状保存。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_difficulty_experiment.py,92,21,,対象外,先読み特徴量と未解決値。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。氷の床迷路難易度PoC.md 435–458行に再現コマンドあり。現状保存。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_difficulty_experiment.py,93,27,,対象外,整列方針の特徴量。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。氷の床迷路難易度PoC.md 435–458行に再現コマンドあり。現状保存。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_difficulty_experiment.py,94,26,,対象外,1手読みの成功条件。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。氷の床迷路難易度PoC.md 435–458行に再現コマンドあり。現状保存。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_difficulty_experiment.py,95,24,,対象外,Undo込み試行量。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。氷の床迷路難易度PoC.md 435–458行に再現コマンドあり。現状保存。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_difficulty_experiment.py,96,18,,対象外,最短経路の迂回量。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。氷の床迷路難易度PoC.md 435–458行に再現コマンドあり。現状保存。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_difficulty_experiment.py,97,21,,対象外,ゴール通過停止点数。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。氷の床迷路難易度PoC.md 435–458行に再現コマンドあり。現状保存。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_difficulty_experiment.py,99,27,,対象外,ゴール進入方向数。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。氷の床迷路難易度PoC.md 435–458行に再現コマンドあり。現状保存。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_difficulty_experiment.py,108,17,,対象外,分類の特殊値。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。氷の床迷路難易度PoC.md 435–458行に再現コマンドあり。現状保存。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_difficulty_experiment.py,138,5,,対象外,整列ヒューリスティック。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。氷の床迷路難易度PoC.md 435–458行に再現コマンドあり。現状保存。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_difficulty_experiment.py,167,5,,対象外,先読みモデルの手続き。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。氷の床迷路難易度PoC.md 435–458行に再現コマンドあり。現状保存。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_difficulty_experiment.py,202,5,,対象外,未解決時の戻り値。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。氷の床迷路難易度PoC.md 435–458行に再現コマンドあり。現状保存。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_difficulty_experiment.py,215,5,,対象外,Undo探索と計数条件。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。氷の床迷路難易度PoC.md 435–458行に再現コマンドあり。現状保存。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_difficulty_experiment.py,262,5,,対象外,優先順位による集約方法。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。氷の床迷路難易度PoC.md 435–458行に再現コマンドあり。現状保存。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_difficulty_experiment.py,307,5,,対象外,計画深さの代理値。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。氷の床迷路難易度PoC.md 435–458行に再現コマンドあり。現状保存。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_difficulty_experiment.py,312,5,,対象外,仮分類の定義。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。氷の床迷路難易度PoC.md 435–458行に再現コマンドあり。現状保存。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_difficulty_experiment.py,361,5,,対象外,G1の抽出条件。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。氷の床迷路難易度PoC.md 435–458行に再現コマンドあり。現状保存。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_difficulty_experiment.py,377,5,,対象外,特徴量分布の検証目的。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。氷の床迷路難易度PoC.md 435–458行に再現コマンドあり。現状保存。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_difficulty_experiment.py,422,5,,対象外,仮レベル分布の実験条件。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。氷の床迷路難易度PoC.md 435–458行に再現コマンドあり。現状保存。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_difficulty_experiment.py,448,5,,対象外,供給実験の採取・重複条件。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。氷の床迷路難易度PoC.md 435–458行に再現コマンドあり。現状保存。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_difficulty_experiment.py,484,5,,対象外,G3局所探索の実験目的。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。氷の床迷路難易度PoC.md 435–458行に再現コマンドあり。現状保存。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_difficulty_experiment.py,508,5,,対象外,床種類別の比較条件。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。氷の床迷路難易度PoC.md 435–458行に再現コマンドあり。現状保存。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_difficulty_experiment.py,538,5,,対象外,優先順位の頑健性検証。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。氷の床迷路難易度PoC.md 435–458行に再現コマンドあり。現状保存。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_difficulty_experiment.py,591,5,,対象外,固定seedの代表問題抽出。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。氷の床迷路難易度PoC.md 435–458行に再現コマンドあり。現状保存。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_difficulty_experiment.py,609,5,,対象外,同一最短手数での比較。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。氷の床迷路難易度PoC.md 435–458行に再現コマンドあり。現状保存。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_difficulty_experiment.py,630,5,,対象外,形状比較・seed・拡張読みの条件。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。氷の床迷路難易度PoC.md 435–458行に再現コマンドあり。現状保存。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_difficulty_experiment.py,680,5,,対象外,強連結成分の手法。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。氷の床迷路難易度PoC.md 435–458行に再現コマンドあり。現状保存。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_difficulty_experiment.py,720,5,,対象外,閉じ込めの定義と比較基準。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。氷の床迷路難易度PoC.md 435–458行に再現コマンドあり。現状保存。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_difficulty_experiment.py,726,37,,対象外,閉じ込め以外の詰みの区別。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。氷の床迷路難易度PoC.md 435–458行に再現コマンドあり。現状保存。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_difficulty_experiment.py,752,5,,対象外,ランダム歩行の計数条件。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。氷の床迷路難易度PoC.md 435–458行に再現コマンドあり。現状保存。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_difficulty_experiment.py,775,5,,対象外,閉じ込め実験の目的とseed。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。氷の床迷路難易度PoC.md 435–458行に再現コマンドあり。現状保存。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_difficulty_experiment.py,830,1,,対象外,画面寸法の測定条件（次行と連続）。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。氷の床迷路難易度PoC.md 435–458行に再現コマンドあり。現状保存。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_difficulty_experiment.py,831,1,,対象外,画面寸法の測定条件（前行と連続）。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。氷の床迷路難易度PoC.md 435–458行に再現コマンドあり。現状保存。
+comment,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_difficulty_experiment.py,848,5,,対象外,セル寸法の出力条件。research-artifacts.mdにより過去の判断の再現資産は一律の規約整備対象外。氷の床迷路難易度PoC.md 435–458行に再現コマンドあり。現状保存。
+file,docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_difficulty_experiment.py,,,,対象外,全913行をASTとtokenizeで確認。40件（指令1件を含む）。初回40件と一致。初回個別位置一覧がないため個別の抽出漏れ・誤検出の差分照合は不可。候補なしファイル0。調査資産のため一律整備対象外。

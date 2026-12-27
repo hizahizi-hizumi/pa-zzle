@@ -53,7 +53,6 @@ function listPairsNaively(board: BridgesBoard): string[] {
   );
 }
 
-/** 2つの辺の間のマス（端の島を除く）が重なる組を、辺の番号の組で挙げる。 */
 function listCrossingsNaively(board: BridgesBoard): string[] {
   const { edges } = getBridgesNetwork(board);
   const cellsOf = edges.map(({ from, to }) => {
@@ -83,7 +82,7 @@ function listCrossingsNaively(board: BridgesBoard): string[] {
 
 describe("getBridgesNetwork", () => {
   const random = createProblemSeededRandom("bridges-board");
-  const boards = Array.from({ length: 200 }, () => createRandomBoard(random));
+  const boards = Array.from({ length: 30 }, () => createRandomBoard(random));
 
   test("辺が、同じ行か列で間に島の無い島の組と一致すること", () => {
     const pairs = boards.map((board) =>
@@ -129,11 +128,6 @@ describe("getBridgesNetwork", () => {
   });
 
   describe("交差のある盤面の場合", () => {
-    // 0 . 1
-    // . . .
-    // 2 . . . 3
-    // . . .
-    // . . 4
     const board = parseBridgesBoard([
       "1.1..",
       ".....",

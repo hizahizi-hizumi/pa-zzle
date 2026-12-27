@@ -1,34 +1,44 @@
 import { HowToPlayPressHint } from "@/components/HowToPlayPressHint";
+import { getPlaySceneAttributes } from "@/components/play-scene";
+import type { MinesweeperInputMode } from "@/games/minesweeper/input-mode";
 import { InputModeToggle } from "@/games/minesweeper/ui/board/InputModeToggle";
-import type { MinesweeperInputMode } from "@/games/minesweeper/ui/board/MinesweeperBoard";
-import { MinesweeperGround } from "@/games/minesweeper/ui/MinesweeperGround";
+import { minesweeperGroundDesign } from "@/games/minesweeper/ui/minesweeper-ground-design";
 
 type ModeToggleProps = {
   mode: MinesweeperInputMode;
-  /** 次に押す所としてボタンに手がかりを付けるか。 */
+  flagCount: number;
+  mineCount: number;
   hinted: boolean;
   onChange: (mode: MinesweeperInputMode) => void;
 };
 
-/**
- * 例の盤面の右上に置く、本番と同じ旗の切り替えのボタン。押すと本番と同じに旗と開くを切り替える。
- * 本番のボタンはプレイ画面の地の上にあり、旗に切り替えた姿の面は例を並べる面と同じ色で消えるので、プレイ画面と同じ地の台に載せる。
- * 次に押す所のときは、台の外側を手がかりの破線で囲む。開くのときのボタンは本番どおり指の絵なので、手がかりの指は置かず、指が2本並ばないようにする。
- */
-export function ModeToggle({ mode, hinted, onChange }: ModeToggleProps) {
+export function ModeToggle({
+  mode,
+  flagCount,
+  mineCount,
+  hinted,
+  onChange,
+}: ModeToggleProps) {
   return (
-    <span className="relative flex overflow-visible rounded-lg">
-      <span className="relative flex overflow-hidden rounded-lg p-1">
-        <span aria-hidden="true" className="absolute inset-0">
-          <MinesweeperGround />
-        </span>
-        <span className="relative flex">
-          <InputModeToggle mode={mode} onChange={onChange} />
-        </span>
-      </span>
-      {hinted ? (
-        <HowToPlayPressHint frame="outside" outline="rounded" pointer="none" />
-      ) : null}
-    </span>
+    <div
+      {...getPlaySceneAttributes(minesweeperGroundDesign)}
+      className="w-[min(100cqw,20rem)]"
+    >
+      <InputModeToggle
+        mode={mode}
+        flagCount={flagCount}
+        mineCount={mineCount}
+        onChange={onChange}
+        renderOverlay={(buttonMode) =>
+          hinted && buttonMode === "flag" ? (
+            <HowToPlayPressHint
+              frame="outside"
+              outline="slightly-rounded"
+              pointer="inside-corner"
+            />
+          ) : null
+        }
+      />
+    </div>
   );
 }
